@@ -44,3 +44,18 @@ JSON of bone to [pitch, yaw, roll] in radians, parents first. Positive pitch tip
 
 ## Each round
 Render, open the images, and compare them with the reference sheets as a hostile art director would. Write down the three worst things. Fix those, biggest shape first, detail last. Stop when you would put it on the box.
+
+
+## Patterns in the most loved designs (study of 30 popular Pokemon, 24 popular Pals, about 100 popular artworks)
+Principles only. Never copy a creature, a marking layout or a specific artwork.
+
+1. **One exaggerated feature carries the design.** A single horn, tail fan, blade, scarf or crest, far bigger than nature allows. Everything else is quieter so it can win. Name yours in one phrase; if you need two, cut one.
+2. **It reads as a solid black shape.** Look for gaps of empty space between limbs, neck, tail and wings. If the outline is a blob, open the pose or thin the waist.
+3. **Two main colours and one accent.** The accent covers under about 10% of the body and repeats in 3 places (eyes, one body mark, tail or claws) so the eye travels.
+4. **Big, bold, few markings.** Rings, bands, a chest panel, a face stripe or wing eyes, each large enough to read from across a field. No scattered small noise.
+5. **The face is framed.** A hood, mane, ruff, crest or collar sits behind it, in a contrasting value.
+6. **Eye size sets the mood.** Small, angled and shadowed for awe. Large only for a cute stage 1.
+7. **Hard against soft.** Plate beside fur, crystal beside smoke, bone beside silk. One contrast per creature.
+8. **Calm areas matter.** Detail sits at head, neck and signature piece. Flanks and thighs stay simple.
+9. **Attitude is visible.** The pose and brow alone should tell you its personality.
+10. **Same line, same clue.** One mark or shape from stage 1 must still be there, bigger, in stage 3.

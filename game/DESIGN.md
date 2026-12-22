@@ -50,6 +50,24 @@ First creature for each class (in progress):
 | Dark | hollow-ribbed shadow hound | land |
 | Light | stained-glass manta whale | water, and leaps into the sky |
 
+### Style deck
+Body type gives the outline; style gives the look. Deal each of the 12 creatures in a class a different style and a different marking, so even two crawlers from different classes feel unrelated.
+
+| Style | Look | | Marking | Look |
+|---|---|---|---|---|
+| Knight | fitted armour over an animal | | Rings | bold glowing hoops |
+| Hollow | bone, gaps, light inside | | Bands | wide stripes across limbs or tail |
+| Robed | silk, veils, cloak-like fins | | Chest panel | one big contrasting plate |
+| Crystal | see-through blades and shards | | Wing eyes | huge false eyes |
+| Smoke | ragged edges that fade out | | Inlay | thin metal lines along the form |
+| Ruin | carved stone, moss, runes | | Face stripe | one stroke through the eyes |
+| Storm | jagged, split, sparking | | Cracks | light between dark plates |
+| Plume | layered feathers or petals | | Dipped | feet, ears and tail tip in the accent |
+| Growth | coral, bark, fungus, antler | | Star field | speckled light inside a dark body |
+| Glass | lit panes with dark leading | | Mask | face a different colour from the body |
+| Beast | muscle and thick fur, few extras | | Saddle | dark back, pale belly, hard edge |
+| Trickster | simple rounded body, big attitude | | Plain | no marking, shape does the work |
+
 ## Stages
 - Stages 1 to 3: permanent evolution by levelling. The body changes, it does not just grow.
 - Stages 4 and 5: two extra transformations that last a short time in battle, then drop back to stage 3. A second ring of the line unlocks 4, a third unlocks 5.

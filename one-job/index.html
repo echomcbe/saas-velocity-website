@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One Job</title>
+<meta name="claude:search" content="One Job is a fast party arcade game of tiny everyday jobs that last a few seconds each: do not wake the baby, do not reply all, pet the cat but not the belly. It speeds up, three mistakes gets you fired, and you get a termination letter listing what you did. Drawn like workplace safety signs in yellow, blue, green and red. Has a daily run, a pass-the-phone party mode and friend challenges. Similar to microgame collections.">
+<meta name="description" content="You had one job. Three mistakes and you're fired, in writing.">
+<meta name="theme-color" content="#ffc60a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game" aria-label="The game stage"></canvas>
+<button id="mute" type="button" aria-label="Sound on"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+
+<main id="menu">
+  <p id="dare" hidden></p>
+  <button id="play" class="big" type="button">Clock in</button>
+  <div class="row">
+    <button id="daily" type="button">Today's shift</button>
+    <button id="party" type="button">Pass the phone</button>
+  </div>
+  <button id="record" class="plain" type="button">Employee record</button>
+</main>
+
+<section id="count" hidden>
+  <div class="sheet"><h2>How many people?</h2><p>One phone. Take turns doing jobs. Two mistakes and you're out. Last one employed wins.</p><div class="row" id="heads"></div><button class="plain back" type="button">Back</button></div>
+</section>
+
+<section id="file" hidden>
+  <div class="sheet"><h2>Employee record</h2><p id="totals"></p><div id="jobs"></div><button class="plain back" type="button">Back</button></div>
+</section>
+
+<section id="over" hidden>
+  <article id="letter">
+    <header><b>Human Resources</b><span id="date"></span></header>
+    <h2>Notice of termination</h2>
+    <p id="to"><label for="name">Dear</label> <input id="name" maxlength="14" placeholder="your name" autocomplete="off" spellcheck="false"><span>,</span></p>
+    <p id="body"></p>
+    <ol id="sins"></ol>
+    <p id="close"></p>
+    <strong id="stamp">Fired</strong>
+  </article>
+  <div class="acts">
+    <p id="best"></p>
+    <button id="again" class="big" type="button">Get rehired</button>
+    <button id="copy" type="button">Copy and dare a friend</button>
+    <div class="row"><button id="save" type="button" hidden>Save letter</button><button id="home" type="button">Menu</button></div>
+  </div>
+</section>
+<script src="js/draw.js"></script>
+<script src="js/jobs.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

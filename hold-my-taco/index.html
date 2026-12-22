@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Hold My Taco</title>
+<meta name="claude:search" content="Hold My Taco is a one-thumb 3D arcade game for phones and computers. The road is a giant tortilla. Hold to fold it so food slides into your taco, let go so junk like old boots and stinky socks slides off, then feed the giant monster waiting at the end and hear it burp. Ten giants with different tastes, orders that never run out, exploding chillies, shells to collect, a daily special and a silly receipt to share.">
+<meta name="description" content="The road is a giant tortilla. Hold to fold it. Let go to shake the junk off. Feed the giant.">
+<meta name="theme-color" content="#2f8fff">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/titan-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="loading home">
+<canvas id="game" aria-label="Hold My Taco. Hold anywhere to fold the tortilla. Let go to shake junk off."></canvas>
+
+<div id="hud" aria-hidden="true">
+  <div id="card"><div class="yum"><span>Yum</span><p id="yum"></p></div><div class="yuck"><span>Yuck<i></i><i></i><i></i></span><p id="yuck"></p></div></div>
+  <div id="bar"><i id="fill"></i><u></u><u></u><u></u></div>
+</div>
+<button id="pause" class="round" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+<p id="shout" aria-hidden="true"></p>
+<p id="tip" role="status"></p>
+
+<main id="home">
+  <div class="top"><span class="coins"><i></i><b id="bank">0</b></span><button id="sound" class="round" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></div>
+  <div class="brand"><h1>Hold My<br>Taco</h1><p id="sign"></p></div>
+  <div class="deck">
+    <p class="hint"><span id="thumb"></span><b id="hintText">Hold to fold</b></p>
+    <div id="ups"></div>
+    <div class="row3"><button id="toShells" type="button">Shells</button><button id="toGiants" type="button">Giants</button><button id="toDay" type="button">Today</button></div>
+  </div>
+</main>
+
+<section id="won" hidden><div class="card"><h2 id="wonTitle"></h2><p class="stars" id="wonStars"><i></i><i></i><i></i></p><p class="say" id="wonSay"></p><ul class="slip" id="wonSlip"></ul><p class="pay"><span class="coins"><i></i><b id="wonCoins">0</b></span></p><button id="next" class="main" type="button">Next order</button><div class="row3"><button id="double" type="button" hidden><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg><span>Double coins</span></button><button id="share" type="button">Share</button><button id="picture" type="button">Picture</button></div></div></section>
+
+<section id="lost" hidden><div class="card"><h2 id="lostTitle"></h2><p class="say" id="lostSay"></p><ul class="slip" id="lostSlip"></ul><button id="keep" class="main gold" type="button"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg><span>Shake it all off</span></button><button id="retry" class="main" type="button">Try again</button><button id="lostHome" class="plain" type="button">Home</button></div></section>
+
+<section id="paused" class="over" hidden><div class="card"><h2>Paused</h2><button id="resume" class="main" type="button">Keep going</button><div class="row3"><button id="restart" type="button">Restart</button><button id="quit" type="button">Home</button></div></div></section>
+<section id="shells" class="over" hidden><div class="card tall"><h2>Shells</h2><div id="shellList" class="scroll"></div><button class="main back" type="button">Done</button></div></section>
+<section id="giants" class="over" hidden><div class="card tall"><h2>Giants</h2><ul id="giantList" class="scroll"></ul><button class="main back" type="button">Done</button></div></section>
+<section id="day" class="over" hidden><div class="card"><h2>Today's special</h2><img id="dayFace" alt=""><p class="say" id="dayText"></p><button id="dayGo" class="main" type="button">Take the order</button><button class="plain back" type="button">Back</button></div></section>
+
+<div id="boot"><h1>Hold My<br>Taco</h1><p id="bootText">Warming the tortilla</p></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

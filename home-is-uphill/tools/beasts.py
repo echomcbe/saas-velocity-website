@@ -22,7 +22,7 @@ BEAR = dict(tall=1.2, sq=.86, vox=.022, tris=3400,
   tail=[(-.90, .98, .07), (-.96, .94, .06), (-.99, .90, .05), (-1.0, .87, .03)],
   fore=[(.40, .88, .22), (.53, .68, .185), (.38, .50, .145), (.41, .20, .105), (.43, .085, .10), (.57, .06, .072)], fy=.215,
   hind=[(-.58, .82, .26), (-.33, .52, .185), (-.62, .24, .115), (-.56, .08, .095), (-.36, .055, .075)], hy=.20,
-  ears=(.955, 1.205, .125, .075, .085, .1), eye=(1.165, 1.045, .078, .0145), col='bear', fur=dict(body=1.7, neck=2, tail=1, leg=1.1, head=.6), gait=dict(reach=.42, lift=.17, hz=1.9, walk=.24))
+  ears=(.945, 1.215, .135, .088, .125, .1), eye=(1.165, 1.052, .088, .021), col='bear', fur=dict(body=1.7, neck=1.9, tail=1, leg=1.0, head=.42), gait=dict(reach=.42, lift=.17, hz=1.9, walk=.24))
 GOAT = dict(tall=.78, sq=.8, vox=.0125, tris=3000,
   spine=dict(pelvis=(-.38, .70, .15), loin=(-.12, .67, .185), chest=(.14, .655, .185), withers=(.30, .74, .125), neck=(.42, .90, .085), head=(.50, 1.03, .078), brow=(.58, 1.0, .06), nose=(.735, .885, .038)),
   tail=[(-.50, .78, .03), (-.55, .82, .034), (-.59, .85, .03), (-.62, .86, .012)],
@@ -88,7 +88,7 @@ elif S['col'] == 'goat':
     C[:] = (.80, .77, .71); C = mixc(C, (.56, .47, .37), ss(.6, 1, up) * (1 - head) * .55); C = mixc(C, (.30, .20, .13), head * ss(.0, .5, up) * .75); C = mixc(C, (.34, .27, .2), leg * ss(.35, .15, H)); C = mixc(C, (.72, .68, .62), low * .7)
 else:
     C[:] = (.36, .115, .035); C = mixc(C, (.21, .065, .025), ss(.4, 1, up)); C = mixc(C, (.86, .81, .73), low * (1 - tail) * (1 - leg)); C = mixc(C, (.45, .15, .05), tail * .7)
-C *= (1 + noise * .07)[:, None]; nose = head * ss(.93, 1.0, hx) * ss(-.7, .1, up); C = mixc(C, (.012, .010, .010), nose); L = L * (1 - nose) * (1 - .75 * leg * ss(.16, .06, H)); L *= 1 - .6 * head * ss(.55, .95, hx); C = np.clip(C, .004, 1)
+C *= (1 + noise * .07)[:, None]; nose = head * ss(.93, 1.0, hx) * ss(-.7, .1, up); C = mixc(C, (.012, .010, .010), nose); L = L * (1 - nose) * (1 - .75 * leg * ss(.16, .06, H)); L *= 1 - .6 * head * ss(.55, .95, hx); ed = np.minimum(np.linalg.norm(V - r([S['eye'][0], S['eye'][2], S['eye'][1]]), axis=1), np.linalg.norm(V - r([S['eye'][0], -S['eye'][2], S['eye'][1]]), axis=1)); L *= np.where(head > 0, ss(S['eye'][3] * 1.6, S['eye'][3] * 7, ed), 1); C = mixc(C, r(C.mean(0)) * .22, head * ss(S['eye'][3] * 3.2, S['eye'][3] * 1.2, ed) * .8); C = np.clip(C, .004, 1)
 if S['col'] == 'goat': L *= 1 - .45 * ss(.2, .95, up)
 # extra pieces: ears, eyes, horns. Each: points, faces, colour, bone, fur
 ex = []
@@ -109,7 +109,7 @@ def ball(c, rad, col, seg=8, squ=(1, 1, 1)):
     for j in range(seg // 2):
         for i in range(seg): a, b = j * seg + i, j * seg + (i + 1) % seg; fs += [(a, a + seg, b), (b, a + seg, b + seg)]
     ex.append((p, fs, col, 'Head', 0))
-e = S['eye']; [ball((e[0], s * e[2], e[1]), e[3], dict(wolf=(.42, .25, .05), goat=(.35, .22, .06)).get(WHO, (.012, .008, .006))) for s in (1, -1)]; [ball((e[0] + e[3] * .42, s * (e[2] + e[3] * .5), e[1] + e[3] * .05), e[3] * .62, (.004, .004, .004)) for s in (1, -1)] if WHO in ('wolf', 'goat') else 0
+e = list(S['eye']); yy = lo[1] + np.arange(N[1]) * S['vox']; col_ = F[int((e[0] - lo[0]) / S['vox']), :, int((e[1] - lo[2]) / S['vox'])]; e[2] = float(yy[col_ < 0].max()) - e[3] * .35; [ball((e[0], s * e[2], e[1]), e[3], dict(wolf=(.42, .25, .05), goat=(.35, .22, .06)).get(WHO, (.012, .008, .006))) for s in (1, -1)]; [ball((e[0] + e[3] * .42, s * (e[2] + e[3] * .5), e[1] + e[3] * .05), e[3] * .62, (.004, .004, .004)) for s in (1, -1)] if WHO in ('wolf', 'goat') else 0
 if S.get('horns'):
     for s in (1, -1):
         p, fs, n, k = [], [], 8, 12
@@ -198,8 +198,8 @@ def howl(u): # sitting, head to the sky
 def snap(u): # a lunge
     k = math.sin(math.pi * min(1, u * 1.2)) ** 1.5; mv = (.10 * K * k, .05 * K * k); th, pos, off = body(mv, dict(Root=.14 * k, Loin=.06 * k, Chest=.05 * k, Neck1=-.3 + .1 * k, Neck2=-.3 + .2 * k, Head=.05 + .18 * k)); [(foreleg(th, off, s, HF + r([.28 * K * k, .20 * K * k * (1 if s == 'L' else .7)]), .5 * k), hindleg(th, off, s, HH.copy())) for s in 'LR']; tails(th, .2 * k); return th, {'Head': .15 * math.sin(TA * u * 3) * k}, mv, 0
 def rear(u): # the bear stands up
-    k = min(1, u * 4) * min(1, (1 - u) * 5); k = k * k * (3 - 2 * k); mv = (.12 * K * k, .10 * K * k); th, pos, off = body(mv, dict(Root=1.12 * k, Loin=1.12 * k, Chest=.95 * k, Neck1=.55 * k, Neck2=.2 * k, Head=.02 * k + .05 * math.sin(TA * u * 5) * k))
-    for s in 'LR': h = off('Chest', 'Scap' + s); foreleg(th, off, s, HF * (1 - k) + (h + r([.52, -.36 + .05 * math.sin(TA * u * 3 + (s == 'L'))]) * K) * k, .8 * k); hindleg(th, off, s, HH + r([.05 * K * k, 0]))
+    k = min(1, u * 4) * min(1, (1 - u) * 5); k = k * k * (3 - 2 * k); mv = (.12 * K * k, .10 * K * k); th, pos, off = body(mv, dict(Root=.98 * k, Loin=1.16 * k, Chest=1.0 * k, Neck1=.42 * k, Neck2=.02 * k, Head=-.12 * k + .05 * math.sin(TA * u * 5) * k))
+    for s in 'LR': h = off('Chest', 'Scap' + s); foreleg(th, off, s, HF * (1 - k) + (h + r([.52, -.36 + .05 * math.sin(TA * u * 3 + (s == 'L'))]) * K) * k, .8 * k); hindleg(th, off, s, HH + r([.16 * K * k, 0]))
     tails(th, .9 * k); y = .3 * math.sin(TA * u * 2) * k; return th, {'Head': y, 'Neck2': y * .5}, mv, 0
 clip('run', 1 / g['hz'], run, 14); clip('walk', {'bear': 1.25, 'squirrel': .4}.get(WHO, .95), walk, 14); clip('idle', 6, idle, 48); clip('look', 5, look, 40); clip('eat', 4, eat, 48); clip('fall', 1.1, fall, 12)
 if WHO in ('wolf', 'fox'): clip('howl', 5, howl, 40); clip('snap', .7, snap, 10)

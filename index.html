@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Déjà You</title>
+<meta name="claude:search" content="Déjà You is a one-finger arcade survival game set on a desk calendar where it is always Monday. Every coffee you grab releases a past self that replays your exact steps. Dodge them, or draw a loop around several at once for multiplied points. Bold red, blue and yellow print look, with a daily run and a shareable result. Similar to snake, dodge and lasso games.">
+<meta name="description" content="It's always Monday. Every coffee makes another you. Don't bump into them. Loop them.">
+<meta name="theme-color" content="#ffc61a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="cal">
+  <header>
+    <div id="when"><b id="day">Monday</b><span id="clock">9:00 am</span></div>
+    <output id="score" aria-label="Score">0</output>
+    <div id="tools">
+      <button id="pause" type="button" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+      <button id="sound" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+    </div>
+    <i id="bar"></i>
+  </header>
+  <p id="hint" role="status" hidden></p>
+  <div id="page">
+    <canvas id="game" aria-label="The game: steer the red office worker around blue past selves"></canvas>
+
+    <section id="title">
+      <h1>Déjà You</h1>
+      <canvas id="hero" aria-hidden="true"></canvas>
+      <div class="note">
+        <p>It's always Monday. Every coffee makes another you, and it replays your exact steps.</p>
+        <p><b>Don't bump into yourself. Draw a loop around yourself.</b></p>
+        <div class="row">
+          <button id="play" class="go" type="button">Play</button>
+          <button id="daily" type="button">Today's run</button>
+        </div>
+        <p class="small" id="bests"></p>
+      </div>
+    </section>
+
+    <section id="paused" hidden>
+      <div class="note">
+        <h2>Coffee break</h2>
+        <div class="row">
+          <button id="resume" class="go" type="button">Keep going</button>
+          <button id="quit" type="button">Quit</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="over" hidden>
+      <div class="note wide">
+        <canvas id="print" role="img" aria-label="A drawing of everywhere you walked in this run"></canvas>
+        <div>
+          <h2 id="cause"></h2>
+          <p id="detail"></p>
+          <p id="final"><strong id="total">0</strong> <span id="record"></span></p>
+          <p class="small" id="stats"></p>
+          <div class="row">
+            <button id="again" class="go" type="button">Again</button>
+            <button id="copy" type="button">Copy result</button>
+            <button id="save" type="button" hidden>Save picture</button>
+            <button id="home" type="button">Menu</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="js/sim.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/render.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

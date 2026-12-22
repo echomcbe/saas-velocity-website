@@ -69,3 +69,15 @@ The user said the bodies look "a little too metallic, like robots". kit.py now m
 - Faces are alive: eyelids, lips, gums, nostrils, wrinkles round the eyes. The mask should look grown, like horn or bone.
 - Colour drifts: warmer where blood is near the skin, darker in folds, paler on worn edges. Never one flat colour.
 - Shine only on eyes, wet mouths, claws and real crystal.
+
+
+## Readable first (user feedback, applies to everyone)
+"Detailed, but not over-detailed, where you can barely make out the face or what it actually is."
+- **Thumbnail test, every round:** shrink hero.png to 110 pixels and look at it. You must be able to say what animal it is, where the head is, and see both eyes or the face plane. If not, remove detail, do not add any.
+- The head is the clearest thing in the picture: nothing crosses in front of it, it is lighter or darker than what is behind it, and it takes up at least a sixth of the creature's height.
+- Three levels only: one big shape, a few medium shapes, fine texture that you notice up close. No fourth layer.
+- At least 40% of the body is calm: plain fur, hide or feather with soft shading.
+- Glow in at most three places. Loose bits, sparks and floating pieces: fewer than ten.
+
+## What each class should feel like at first glance
+Fire: furnace and royalty. Water: deep, sleek, flowing. Ice: heavy silence. Earth: old and weathered. Leaf: quick and alive. Magic: theatre and stars. Sky: real feathers, wide wings, open air. Electric: twitchy living animal, never a machine. Fairy: graceful, soft pastel light, jewel eyes, quiet power. Poison: glamorous warning colours, never gross. Light: radiant white and gold, glowing from within. Dark: moonlit night, mystery and loyalty, never demonic, no skulls, blood red or gore.

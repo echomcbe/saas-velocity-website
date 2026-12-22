@@ -177,6 +177,10 @@ class Kit:
         for k in range(1, 10):
             q = mt == k
             if q.any(): rgb[q], hm[q], ro[q], em[q] = hard_paint(k, P[q], sv[q], N[q], ed[q])
+        if getattr(s, 'alive', 1):  # living skin: nothing organic is glossy, evenly coloured or perfectly smooth. Set K.alive = 0 to switch off
+            a_ = getattr(s, 'alive', 1); org = ~np.isin(mt, (3, 6)); fl = np.where(sk, .62, np.where(mt == 4, .74, .50)); ro[org] = lerp(ro[org], np.maximum(fl[org], .34 + .62 * ro[org]), min(a_, 1.))
+            n_a, n_b, n_c = noise3(P, 3.2, 3), noise3(P + 7, 22., 3), noise3(P + 3, 150., 2); dim = 1 - np.clip(em.max(1) * 2, 0, 1); hm[sk] = hm[sk] + a_ * (((n_c - .5) * .0016 + (n_b - .5) * .0024) * dim)[sk]
+            tint = mix(V(.86, .95, 1.10), V(1.16, 1.0, .86), smooth(.3, .7, n_a)) * (1 + .34 * (n_b - .5) + .16 * (n_c - .5))[:, None]; k_ = (a_ * dim * np.where(sk, 1., np.where(org, .55, 0.)))[:, None]; rgb = rgb * (1 + (tint - 1) * k_)
         ao = occlusion(A, P, N); ao[~sk] = np.maximum(ao[~sk], .6); H_ = np.zeros((S, S)); H_[m] = hm; blur = gaussian_filter(H_, S / 300.) / np.maximum(gaussian_filter(m.astype(float), S / 300.), .05); cv = np.clip((hm - blur[m]) * 150, -1, 1); rgb = rgb * (1 + .22 * cv)[:, None]; warm = 1 - ao; rgb = rgb * mix(np.ones((len(P), 3)), V(.80, .52, .50), np.clip(warm * 1.05, 0, 1))
         def img(a, lin=False): q = np.zeros((S, S, 3)); q[m] = a; q = bleed(q, MK); return Image.fromarray(((q if lin else srgb(q)).clip(0, 1) * 255 + .5).astype(np.uint8))
         nm = Image.fromarray(((bleed(height_normal(H_, O[..., :3], O[..., 3:6], MK), MK) * .5 + .5) * 255 + .5).astype(np.uint8)); parts = [dict(name='skin', v=v, n=n, uv=uv, f=f2, w=W, color=img(rgb), orm=img(np.stack([ao, ro.clip(.05, 1), np.zeros(len(P))], 1), True), normal=nm, emit=img(em))]; s.say('painted')

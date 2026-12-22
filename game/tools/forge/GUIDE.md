@@ -59,3 +59,13 @@ Principles only. Never copy a creature, a marking layout or a specific artwork.
 8. **Calm areas matter.** Detail sits at head, neck and signature piece. Flanks and thighs stay simple.
 9. **Attitude is visible.** The pose and brow alone should tell you its personality.
 10. **Same line, same clue.** One mark or shape from stage 1 must still be there, bigger, in stage 3.
+
+
+## Living skin, not robots (user feedback, applies to everyone)
+The user said the bodies look "a little too metallic, like robots". kit.py now makes organic surfaces matte, porous and uneven by itself (`K.alive`, default 1; use .5 for wet creatures, never 0), and stage.py has softer light. Rebuild to get it. Your part:
+- Flesh between the armour. At least half of the body should be hide, fur, feather, scale or bark, with plates growing out of it, not bolted on.
+- No straight rods, no evenly repeated identical parts, no perfectly parallel edges. Vary size, angle and spacing. Bend everything a little.
+- Joints are soft: skin folds at neck, elbow, armpit, knee and wing root, and visible muscle and tendon.
+- Faces are alive: eyelids, lips, gums, nostrils, wrinkles round the eyes. The mask should look grown, like horn or bone.
+- Colour drifts: warmer where blood is near the skin, darker in folds, paler on worn edges. Never one flat colour.
+- Shine only on eyes, wet mouths, claws and real crystal.

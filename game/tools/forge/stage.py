@@ -19,7 +19,11 @@ lin = lambda s: tuple(((int(s[i:i + 2], 16) / 255) ** 2.2) for i in (1, 3, 5)); 
 sc.render.threads_mode = 'FIXED'; sc.render.threads = 2; sc.render.engine = 'CYCLES'; sc.cycles.samples = spp; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 3; sc.render.resolution_x = sc.render.resolution_y = size; sc.view_settings.view_transform = 'Khronos PBR Neutral'
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.10, .13, .20, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .42
 def area(loc, e, s, k): l = bpy.data.lights.new('a', 'AREA'); l.energy = e; l.size = s; l.color = k; o = bpy.data.objects.new('a', l); o.location = loc; o.rotation_euler = (Vector(c) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(o)
-r = max(hi - lo) / 3.; area((3.5 * r, -4.5 * r, 4.5 * r), 520 * r * r, 1.3 * r, (1, .93, .84)); area((-4.5 * r, -1.5 * r, 1.5 * r), 110 * r * r, 3 * r, (.5, .68, 1)); area((-3 * r, 4 * r, 4 * r), 1500 * r * r, 1.6 * r, (.8, .9, 1)); area((3.5 * r, 3.5 * r, 1.2 * r), 900 * r * r, 1.4 * r, tuple(.35 + .65 * k for k in g))
+r = max(hi - lo) / 3.; area((3.5 * r, -4.5 * r, 4.5 * r), 520 * r * r, 1.3 * r, (1, .93, .84)); area((-4.5 * r, -1.5 * r, 1.5 * r), 110 * r * r, 3 * r, (.5, .68, 1)); area((-3 * r, 4 * r, 4 * r), 1000 * r * r, 3.6 * r, (.8, .9, 1)); area((3.5 * r, 3.5 * r, 1.2 * r), 620 * r * r, 3.0 * r, tuple(.35 + .65 * k for k in g))
+for m_ in bpy.data.materials:  # skin and horn reflect far less than metal or plastic
+    if m_.use_nodes and not m_.name.startswith('eye'):
+        for q_ in m_.node_tree.nodes:
+            if q_.type == 'BSDF_PRINCIPLED': q_.inputs['Specular IOR Level'].default_value = .26
 def mat(n, f): m = bpy.data.materials.new(n); m.use_nodes = True; f(m.node_tree); return m
 bpy.ops.mesh.primitive_plane_add(size=80); o = bpy.context.object
 def gf(t): b = t.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.006, .007, .010, 1); b.inputs['Roughness'].default_value = .55; b.inputs['Specular IOR Level'].default_value = .06

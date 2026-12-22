@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Creature world guide</title>
+<meta name="claude:search" content="An illustrated guide to an original creature-collecting game world. Tap a place on the painted map, pick one of twelve elements or search, and read where each of 168 creatures lives, its story and its attacks. Ends with the final boss, a dragon made of rings. Also called a bestiary, creature dex or world map.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Marcellus&display=swap">
+<style>
+:root{color-scheme:dark;--sea:#0b3350;--deep:#072338;--sand:#f3e4b0;--ink:#eef4f3;--soft:#b5cbd3;--c:#ff8a5c}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--sea);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}h1{font-size:clamp(34px,5vw,52px);color:var(--sand)}h2{font-size:clamp(30px,4vw,42px);color:var(--sand)}h3{font-size:25px}p{margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);max-width:1400px;margin:auto}
+.map{position:relative;aspect-ratio:1;-webkit-mask:linear-gradient(90deg,transparent,#000 5%,#000 93%,transparent),linear-gradient(transparent,#000 4%,#000 94%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 5%,#000 93%,transparent) intersect,linear-gradient(transparent,#000 4%,#000 94%,transparent)}.map img{width:100%;height:100%;display:block}
+.pin{position:absolute;transform:translate(-50%,-50%);border:0;background:none;min-height:44px;padding:4px 6px;font:700 clamp(13px,1.25vw,16px)/1.05 "Alegreya Sans",sans-serif;color:#fff;text-shadow:0 0 3px #04141f,0 1px 6px #04141f,0 0 12px #04141f;max-width:8em}
+.pin[aria-pressed=true]{background:var(--sand);color:#10222e;text-shadow:none;border-radius:99px;padding:4px 14px}
+.side{padding:clamp(20px,4vw,56px) max(5vw,16px) 24px 24px;display:flex;flex-direction:column;justify-content:center;gap:22px}
+.nums{display:flex;flex-wrap:wrap;gap:8px 28px}.nums b{display:block;font:400 38px/1 Marcellus,serif;color:var(--sand)}
+.place{background:var(--deep);padding:20px 22px;border-radius:14px}.place p{color:var(--soft);margin-top:8px}.place button{margin-top:14px;min-height:44px;border:0;border-radius:99px;background:var(--sand);color:#10222e;font-weight:700;padding:0 20px}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.bar button{min-height:44px;border:2px solid transparent;border-radius:99px;padding:0 16px;background:var(--deep);font-weight:500}.bar button[aria-pressed=true]{background:var(--k,var(--sand));color:#0a1c28;font-weight:700}
+.bar i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--k);margin-right:8px;vertical-align:-1px}.bar [aria-pressed=true] i{background:#0a1c28}
+input{min-height:44px;border-radius:99px;border:2px solid #3d6f89;background:var(--deep);padding:0 18px;font-size:16px;flex:1 1 220px}
+#n{color:var(--soft);margin-bottom:16px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+article{background:var(--deep);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px}article h3{color:var(--k)}article .t{color:var(--ink);font-weight:500;margin-top:4px}article .m{color:var(--soft);font-size:15.5px}
+article.l{background:#0f2b22;background:color-mix(in oklab,var(--k) 20%,#072338)}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}li{font-size:15.5px;line-height:1.4;color:var(--soft)}li b{color:var(--ink)}li.f b{color:var(--k)}
+.boss{background:#050f1a}.boss .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,5vw,72px);align-items:center}.boss svg{width:100%;height:auto;display:block}.boss p{margin-top:14px}.boss ol{padding-left:1.2em;margin:16px 0 0;display:grid;gap:8px}.boss ol b,.boss li b{color:var(--sand)}.boss ul{margin-top:16px}
+@media(max-width:820px){.top,.boss .in{grid-template-columns:minmax(0,1fr)}.side{padding:22px 16px 8px;order:-1;display:contents}.side>*{margin:0 16px}.side h1{order:-2;margin-top:24px}.side .nums{order:-1;margin-top:14px}.place{margin-top:0!important}.pin{max-width:6.5em;font-size:13px}}
+</style></head><body>
+<header class="top"><div class="map" id="map"><img src="map.jpg" alt="Painted map of the world: a volcano in the west, frozen north, storm cliffs, desert, forests, a harbour city and a giant stone ring in the centre"></div>
+<div class="side"><h1>Creature world guide</h1><div class="nums"><span><b>168</b>creatures</span><span><b>12</b>elements</span><span><b>17</b>places</span><span><b>8 km</b>across</span></div><section class="place" id="place" aria-live="polite"></section></div></header>
+<main class="band"><div class="in"><h2 id="who">Who lives there</h2><div class="bar" id="cls"></div><div class="bar" id="liv"><input id="q" type="search" placeholder="Search" aria-label="Search creatures"></div><p id="n" aria-live="polite">Loading the creatures</p><div class="list" id="list"></div></div></main>
+<section class="band boss" id="boss"><div class="in"><svg id="ring" viewBox="-200 -200 400 400" role="img" aria-label="A dragon curled into a circle of twelve coloured rings"></svg><div id="btx"></div></div></section>
+<script>{
+const K={fire:'#ff7a3d',water:'#4db8e8',ice:'#bfe6f7',earth:'#c9a26a',leaf:'#7fcf6a',magic:'#c39bff',sky:'#9dc3e6',electric:'#ffe14d',fairy:'#ffa9cf',poison:'#c3f04a',dark:'#9fb0d8',light:'#fff0b3'};
+const $=i=>document.getElementById(i),e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cap=s=>s[0].toUpperCase()+s.slice(1);
+let A=[],W,f={cls:'fire',liv:'',reg:'',q:''};
+const btn=(k,v,t,c)=>`<button data-k="${k}" data-v="${v}" aria-pressed="${f[k]===v}" style="--k:${c||'#f3e4b0'}">${c?'<i></i>':''}${t}</button>`;
+const att=(a,c='')=>`<li class="${c}"><b>${e(a.name)}</b>, ${e(a.does)}</li>`;
+const card=c=>`<article class="${c.legendary?'l':''}" style="--k:${K[c.cls]}"><div><h3>${e(c.name)}</h3><p class="t">${e(c.title)}</p></div><p class="m">${c.legendary?'Legendary '+c.cls+' creature':cap(c.cls)+' '+e(c.body.toLowerCase())+', lives '+{land:'on land',water:'in water',air:'in the air'}[c.lives]}. ${e(cap(c.personality))}.</p><p>${e(c.story)}</p><p class="m"><b>Home:</b> ${e(c.home)}, ${e(c.region)}. <b>Look for it:</b> ${e(c.when)}.</p>${c.legendary?`<p class="m"><b>Body:</b> ${e(c.body)}.</p>`:''}<ul>${c.shared.map(a=>att(a)).join('')}${c.own.map(a=>att(a)).join('')}${att(c.finisher,'f')}</ul></article>`;
+const draw=()=>{const q=f.q.toLowerCase(),r=A.filter(c=>(!f.cls||c.cls===f.cls)&&(!f.reg||c.region===f.reg)&&(!f.liv||(f.liv==='legend'?c.legendary:c.lives===f.liv))&&(!q||JSON.stringify(c).toLowerCase().includes(q)));
+$('cls').innerHTML=btn('cls','','All elements')+Object.keys(K).map(k=>btn('cls',k,cap(k),K[k])).join('');
+document.querySelectorAll('#liv button').forEach(b=>b.remove());$('liv').insertAdjacentHTML('afterbegin',[['','Everywhere'],['land','Land'],['water','Water'],['air','Air'],['legend','Legendaries']].map(([v,t])=>btn('liv',v,t)).join('')+(f.reg?btn('reg','','Show all places'):''));
+$('n').textContent=r.length+(r.length===1?' creature':' creatures')+(f.reg?' in '+f.reg:'')+'. The coloured attack is its finisher.';$('list').innerHTML=r.map(card).join('');
+document.querySelectorAll('.pin').forEach(p=>p.setAttribute('aria-pressed',p.dataset.r===P));};
+let P='The Halo';
+const place=()=>{const r=W.regions.find(x=>x.name===P),n=A.filter(c=>c.region===P).length;$('place').innerHTML=`<h3>${e(r.name)}</h3><p>${e(r.look)}</p>${n?`<button data-go="${e(P)}">Meet the ${n} creatures here</button>`:`<button data-go="boss">Meet the final boss</button>`}`;};
+document.addEventListener('click',v=>{const b=v.target.closest('button');if(!b)return;if(b.dataset.r){P=b.dataset.r;place();draw();}else if(b.dataset.go==='boss')$('boss').scrollIntoView();else if(b.dataset.go){f={cls:'',liv:'',reg:P,q:''};$('q').value='';draw();$('who').scrollIntoView();}else if(b.dataset.k){const k=b.dataset.k,x=b.dataset.v;f[k]=x;draw();document.querySelector(`[data-k="${k}"][data-v="${x}"]`)?.focus({preventScroll:true});}});
+$('q').addEventListener('input',v=>{f.q=v.target.value;if(f.q&&f.cls)f.cls='';draw();});
+const ring=()=>{const cs=Object.values(K);let s='<defs><radialGradient id="g"><stop offset=".55" stop-color="#050f1a"/><stop offset=".78" stop-color="#24506b" stop-opacity=".7"/><stop offset="1" stop-color="#050f1a" stop-opacity="0"/></radialGradient></defs><circle r="198" fill="url(#g)"/>';
+const pt=(a,r)=>[Math.cos(a)*r,Math.sin(a)*r].map(n=>n.toFixed(1)).join(' ');
+cs.forEach((c,i)=>{for(let j=0;j<7;j++){const a=-1.25+(i+j/7)*Math.PI/6*.955,t=(i+j/7)/12,w=9+17*Math.sin(Math.PI*Math.min(1,.12+(1-t)*.95)),d=.095;s+=`<path d="M${pt(a,138+w)}Q${pt(a+d*1.5,146+w*1.25)} ${pt(a+d,138+w*.7)}L${pt(a+d,138-w)}L${pt(a,138-w)}Z" fill="${c}" stroke="#050f1a" stroke-width="1.6"/><path d="M${pt(a,138-w)}L${pt(a+d,138-w)}L${pt(a+d,138-w*.35)}L${pt(a,138-w*.35)}Z" fill="#050f1a" opacity=".38"/>`;}});
+s+=`<g transform="translate(40 -137) rotate(14) scale(-1 1)" stroke="#050f1a" stroke-width="1.6" stroke-linejoin="round"><path d="M-6-20C-26-30-48-32-66-24-46-19-28-10-14-4Z" fill="#a88a4c"/><path d="M-2 16C-20 22-34 32-44 48-24 42-6 36 12 26Z" fill="#a88a4c"/><path d="M-12 12L24 11 74 14C81 16 79 22 71 23 48 29 14 31-10 25Z" fill="#b8995a"/><path d="M30 8l4 8 4-8zM44 8l4 7 4-7zM58 8l3 7 4-7zM72 7l3 8 4-8z" fill="#fff"/><path d="M-16-20C2-37 26-36 40-25L54-17C68-17 82-12 91-2 93 4 89 8 82 8L22 11-14 18Z" fill="#f3e4b0"/><path d="M4-27C-16-46-46-55-80-45-52-40-32-29-14-14Z" fill="#d9bf7a"/><path d="M20-20C34-24 48-19 58-12L40-8Z" fill="#07121d"/><path d="M34-15L50-12 42-10Z" fill="#8fe6ff" stroke="none"/><path d="M80-4l5 1-3 2z" fill="#07121d"/></g>`;$('ring').innerHTML=s;};
+const boss=()=>{const b=W.boss;$('btx').innerHTML=`<h2>${e(b.name)}, ${e(b.title)}</h2><p>${e(b.story)}</p><p>${e(b.body)}</p><p><b>Where:</b> ${e(b.home)}. ${e(b.unlock)}</p><ol>${b.phases.map(p=>`<li><b>${e(p.name)}.</b> ${e(p.does)}</li>`).join('')}</ol><ul>${b.attacks.map(a=>att(a)).join('')}</ul><p>${e(b.reward)}</p>`;};
+ring();
+Promise.all(['creatures.json','world.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}))).then(([a,w])=>{A=a;W=w;$('map').insertAdjacentHTML('beforeend',w.regions.map(r=>`<button class="pin" data-r="${e(r.name)}" style="left:${r.x/.8}%;top:${(r.y+(r.name==='The Halo'?0:r.name==='Hollowdeep'?2:0))/.8}%">${e(r.name)}</button>`).join(''));place();draw();boss();}).catch(()=>{$('n').textContent='The creature list did not load. Refresh the page to try again.';});
+}</script></body></html>

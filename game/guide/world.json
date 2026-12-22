@@ -1,0 +1,37 @@
+{
+ "size_km": 8,
+ "boss": {
+  "name": "Aeonyx", "title": "the First Ring", "region": "The Halo", "home": "the empty middle of the great ring, at the exact centre of the world",
+  "body": "A dragon-serpent longer than a city, coiled into a perfect circle of twelve linked rings. Each ring wears the colour and skin of one class, and there is open sky in the middle.",
+  "story": "Every creature is made of rings. This is the ring they were all cut from. Twelve pieces were taken, one for each class, and the world filled with life. It has slept with an empty middle ever since, and it would like its pieces back.",
+  "unlock": "Beat a legendary from each of the twelve classes. Each win lights one gate of the Halo. When all twelve are lit, the great ring starts to turn.",
+  "reward": "Win, and you carry the First Ring. It can never be bought.",
+  "phases": [
+   {"name": "The Circle", "does": "It coils around the whole arena and attacks with two classes at a time."},
+   {"name": "The Twelve", "does": "It breaks apart into twelve guardians, and the ones you leave standing help each other."},
+   {"name": "The Whole", "does": "The circle closes, the arena rises above the clouds, and it uses all twelve classes together."}],
+  "attacks": [
+   {"name": "Turn of the Wheel", "does": "changes its class, and with it every weakness"},
+   {"name": "Unmake", "does": "drops your creature back one stage for a few seconds"},
+   {"name": "Full Circle", "does": "every attack you used in the fight comes back, in order"}]
+ },
+ "regions": [
+  {"name": "The Halo", "x": 40, "y": 39, "tone": "#e9d9a6", "h": 0.10, "look": "A broken stone ring as wide as a town, standing upright in the middle of the world. You can see it from everywhere.", "place": "final boss arena, one kilometre across"},
+  {"name": "Cinderhorn", "x": 19, "y": 21, "tone": "#4a3533", "h": 0.95, "look": "The volcano: lava lakes, ash fields, black glass and geysers."},
+  {"name": "Frostmantle", "x": 39, "y": 10, "tone": "#dfe9f2", "h": 0.85, "look": "Glaciers, high passes and hot springs under the ice."},
+  {"name": "Stormbreak Cliffs", "x": 63, "y": 21, "tone": "#5c6b70", "h": 0.60, "look": "Sea cliffs, waterfalls and thunder that never quite leaves."},
+  {"name": "The Old Empire", "x": 43, "y": 25, "tone": "#b3a27c", "h": 0.28, "look": "Fallen palaces, a roofless library and canals that still run."},
+  {"name": "Elderwood", "x": 24, "y": 37, "tone": "#2f5a35", "h": 0.32, "look": "The oldest forest, with paths that move."},
+  {"name": "Duskmoor", "x": 11, "y": 45, "tone": "#5a5a73", "h": 0.24, "look": "Moonlit hills, black water and standing stones."},
+  {"name": "Goldgrass Plains", "x": 54, "y": 37, "tone": "#c9a94e", "h": 0.12, "look": "Open grassland all the way to the horizon. The easiest place to start."},
+  {"name": "Cogspire", "x": 68, "y": 43, "tone": "#7d6f6a", "h": 0.14, "look": "The electric city: factories, a great dam and rooftops full of wires."},
+  {"name": "Bloomvale", "x": 39, "y": 53, "tone": "#d98fa6", "h": 0.16, "look": "Flower fields, orchards and small villages."},
+  {"name": "Mirefen", "x": 22, "y": 55, "tone": "#55673f", "h": 0.05, "look": "Mangroves, orchid pools and slow brown channels."},
+  {"name": "Sunscar Desert", "x": 60, "y": 56, "tone": "#dcae6b", "h": 0.22, "look": "Dunes, salt flats, canyons and hidden oases."},
+  {"name": "Lanternport", "x": 43, "y": 66, "tone": "#c5704a", "h": 0.08, "look": "The harbour city: night markets, theatres and neon canals."},
+  {"name": "Coral Shallows", "x": 20, "y": 71, "tone": "#4fc3c0", "sea": true, "look": "Warm reefs, lagoons and shipwrecks you can swim through."},
+  {"name": "The Deep", "x": 67, "y": 72, "tone": "#0b2a45", "sea": true, "look": "Open ocean over a trench with no light at the bottom."},
+  {"name": "Hollowdeep", "x": 29, "y": 24, "tone": "#6b5a86", "under": true, "look": "Caves, mines and lakes under the mountains. A second map below the first."},
+  {"name": "The Skyshards", "x": 70, "y": 8, "tone": "#9fc79a", "sky": true, "look": "Floating islands, home of magic. You need wings or a very good friend."}
+ ]
+}

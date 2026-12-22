@@ -3,14 +3,18 @@
 Working notes from the person making the game. Newest decisions win.
 
 ## Creatures
-- **Eleven classes:** fire, water, ice, earth, leaf, magic, sky, electric, fairy, dark, light.
-- **Each class has 12 creatures and 2 legendaries** (confirmed). Every one of the 12 has 3 permanent stages.
-- Full count: 11 x 14 = 154 creatures. 11 x 12 x 3 = 396 stage models plus 22 legendaries = 418 models.
-- Stages 4 and 5 are short battle transformations of the stage 3 model.
+- **Twelve classes:** fire, water, ice, earth, leaf, magic, sky, electric, fairy, poison, dark, light.
+- **Each class has 12 creatures and 2 legendaries.** Every one of the 12 has 3 permanent stages.
+- Full count: 12 x 14 = 168 creatures. 12 x 12 x 3 = 432 stage models plus 24 legendaries = 456 models. Plus the final boss.
+- Every creature has its own story, personality, exact home, active time, two attacks of its own and a finisher, plus a different pair of its class's six shared attacks. All of it lives in `data/creatures_*.txt`; `tools/bible.py` builds `data/creatures.json` and fails on repeats.
+- Stages 4 and 5 are short battle transformations of the stage 3 model. The finisher opens there.
 - **Bonus creatures** never appear in the wild: only made at the Ring Forge.
 - No eggs. Creatures are made of rings.
-- Awe first: mythical, armoured faces, narrow glowing eyes, strong silhouettes. Slightly scary. Cuteness belongs to stage 1.
-- Fire's lead creature is a dragon.
+- Detailed but readable: you can always see the face and tell what it is. Living skin, never metal or robots.
+- Fairy is graceful and radiant. Light glows white and gold. Dark is moonlit and loyal, never demonic. Sky has real feathers. Poison is glamorous, never gross.
+
+### Final boss: Aeonyx, the First Ring
+The ring every other ring was cut from, stronger than all 24 legendaries. Lives in the Halo, a giant stone ring at the centre of the map. Opens after beating a legendary from each class. Three phases. Winning gives you the First Ring. Never for sale. Details in `data/world.json`.
 
 ### Land, water and air
 Every class is split evenly: 4 live on land, 4 in the water, 4 in the air. Each of the 12 has its own body type, so no two in a class share an outline.
@@ -43,12 +47,13 @@ First creature for each class (in progress):
 | Ice | bear-mammoth with a frozen ring | land |
 | Earth | knuckle-walking ruin | land |
 | Leaf | stag-lynx that breaks into leaves | land |
-| Electric | six-legged scorpion drake | land |
+| Electric | six-legged storm salamander-dragon | land |
 | Fairy | upright moth queen | air |
 | Sky | storm raptor | air |
 | Magic | the eclipse (legendary) | air |
-| Dark | hollow-ribbed shadow hound | land |
-| Light | stained-glass manta whale | water, and leaps into the sky |
+| Dark | sleek night prowler with a mane of night sky | land |
+| Light | manta whale made of sunrise | water, and leaps into the sky |
+| Poison | regal venom salamander | water |
 
 ### Style deck
 Body type gives the outline; style gives the look. Deal each of the 12 creatures in a class a different style and a different marking, so even two crawlers from different classes feel unrelated.
@@ -89,4 +94,7 @@ Body type gives the outline; style gives the look. Deal each of the 12 creatures
 - Buyers always see exactly what they get. No paid random boxes.
 
 ## World
-- An original place: ocean, mountains, forests, cities, volcano, floating islands for magic. Not New Zealand.
+- An original place, not New Zealand. 8 x 8 km, about 32 square km of land, 17 regions, plus the open sea, a cave map below and floating islands above.
+- The old test map in `js/layout.js` is 2.56 km across, so the final one is about ten times the area. Build it region by region, starting with Goldgrass Plains, and stream regions in and out.
+- Regions, positions and looks are in `data/world.json`; `tools/worldmap.py` paints the map. Every region is home to 9 to 12 creatures from different classes, and the Halo is kept for the final boss.
+- `guide/` is the readable world guide page.

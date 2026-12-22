@@ -174,7 +174,7 @@ class Kit:
         rgb, hm, ro, em = np.zeros((len(P), 3)), np.zeros(len(P)), np.full(len(P), .6), np.zeros((len(P), 3)); sk = mt == 0; s.mesh = (v, f2[(mat[f2] == 0).all(1)], n); rgb[sk], hm[sk], ro[sk], em[sk] = skin_paint(P[sk], N[sk])
         ed = np.full(len(P), 9.); q6 = mt == 6
         if q6.any(): ed[q6] = cKDTree(np.vstack(s.fil)).query(P[q6], workers=-1)[0]
-        for k in range(1, 8):
+        for k in range(1, 10):
             q = mt == k
             if q.any(): rgb[q], hm[q], ro[q], em[q] = hard_paint(k, P[q], sv[q], N[q], ed[q])
         ao = occlusion(A, P, N); ao[~sk] = np.maximum(ao[~sk], .6); H_ = np.zeros((S, S)); H_[m] = hm; blur = gaussian_filter(H_, S / 300.) / np.maximum(gaussian_filter(m.astype(float), S / 300.), .05); cv = np.clip((hm - blur[m]) * 150, -1, 1); rgb = rgb * (1 + .22 * cv)[:, None]; warm = 1 - ao; rgb = rgb * mix(np.ones((len(P), 3)), V(.80, .52, .50), np.clip(warm * 1.05, 0, 1))
@@ -202,7 +202,7 @@ class Kit:
         th = np.linspace(0, np.pi, seg // 2 + 1); ph = np.linspace(0, 2 * np.pi, seg + 1); a, q = np.meshgrid(th, ph, indexing='ij'); d = np.stack([np.sin(a) * np.cos(q), np.sin(a) * np.sin(q), np.cos(a)], 2).reshape(-1, 3); g = np.array([t for i in range(seg // 2) for j in range(seg) for t in ([i * (seg + 1) + j, (i + 1) * (seg + 1) + j, i * (seg + 1) + j + 1], [i * (seg + 1) + j + 1, (i + 1) * (seg + 1) + j, (i + 1) * (seg + 1) + j + 1])]); v, n, u, f = [], [], [], []
         for c, R, look, sq in s.eyes:
             for sg in (1, -1): l = look * V(sg, 1, 1); X = unit(np.cross(V(0, 1, 0), l)); Rm = np.stack([X, np.cross(l, X), l], 1); r = d @ Rm.T; f.append(g + len(d) * len(v)); v.append(r * R + c * V(sg, 1, 1)); n.append(r); z = np.clip(d[:, 2:], -.2, 1); k = np.where(d[:, 2:] > 0, 1, 2 - np.linalg.norm(d[:, :2], axis=1, keepdims=True)); u.append(np.c_[.5 + d[:, 0] * k[:, 0] * .245, .5 - d[:, 1] * k[:, 0] * .245])
-        col, em = paint_eye(**iris); return dict(name='eye', v=np.vstack(v), n=np.vstack(n), uv=np.vstack(u), f=np.vstack(f), w=one(sum(map(len, v)), 'head'), color=col, emit=em, rough=.05)
+        col, em = (paint_eye2 if 'shape' in iris else paint_eye)(**iris); return dict(name='eye', v=np.vstack(v), n=np.vstack(n), uv=np.vstack(u), f=np.vstack(f), w=one(sum(map(len, v)), 'head'), color=col, emit=em, rough=getattr(s, 'eye_rough', .05))
 
 def flatten(q, k):
     v, f, s = q; n = len(v) - 1; rings = v[:n].reshape(-1, round(n / max(1, len(np.unique(s[:n])))), 3); c = rings.mean(1, keepdims=True); ax = rings[:, rings.shape[1] // 4] - c[:, 0]; ax = ax / (np.linalg.norm(ax, axis=1, keepdims=True) + 1e-9); d = rings - c; rings = c + d - ax[:, None] * (d * ax[:, None]).sum(2, keepdims=True) * (1 - k); return np.vstack([rings.reshape(-1, 3), v[-1:]]), f, s
@@ -213,6 +213,20 @@ def paint_eye(top='#7a1d05', low='#ffb52e', ring='#2a0905', white='#fff3df', sli
     I = mix(I, hexc(ring), smooth(iris * .82, iris * .98, r)); c = mix(c, I, smooth(iris + .02, iris - .01, r)); p = np.hypot(x / slit, y / tall) ; c = mix(c, hexc(pupil), smooth(1.06, .92, p)); e = mix(np.zeros((S, S, 3)), I * glow, smooth(iris, iris - .1, r) * (1 - smooth(1.06, .92, p))); sh = smooth(-.30, -.85, y); c = c * (1 - .55 * sh)[..., None]
     for X, Y, R, k in ((-.27, -.33, .175, 1.), (.26, .30, .085, .75)): q = smooth(R, R * .8, np.hypot(x - X, y - Y)) * k * shine; c = mix(c, V(1, 1, 1), q); e = mix(e, V(.9, .9, .9), q)
     f = lambda z: Image.fromarray((srgb(z) * 255 + .5).astype(np.uint8)); return f(c), f(e)
+
+def paint_eye2(top, low, shape='round', ring='#120810', white='#1a0d14', size=.42, tall=.62, iris=.92, glow=.35, pupil='#07040a', shine=1., S=512):
+    """A flat, drawn eye: two-tone iris, bold rim, shaped pupil and one clean highlight. Reads as art, not glass."""
+    y, x = np.mgrid[0:S, 0:S] / (S - 1) * 2 - 1; x, y = x / .49, y / .49; r = np.hypot(x, y); a = np.arctan2(y, x); T, L, W = hexc(top), hexc(low), hexc(white); I = mix(T, L, smooth(-.35, .75, y)); I = mix(I, L * 1.25 + .06, smooth(.05, -.02, np.hypot(x, y + .22) - .78) * 0 + smooth(-.03, .03, np.hypot(x, y + .30) - .80) * .85)
+    I = mix(I, T * .45, smooth(-.15, -.62, y) * .8); I = mix(I, hexc(ring), smooth(iris - .17, iris - .12, r)); c = mix(np.broadcast_to(W, I.shape).copy(), I, smooth(iris + .015, iris - .015, r))
+    if shape == 'slit': p = (np.abs(x) / size) ** 1.25 + (np.abs(y) / tall) ** 1.25
+    elif shape == 'star': n = 4; p = r / (size * (.38 + .62 * np.abs(np.cos(a * n / 2)) ** 3.2) + 1e-6)
+    elif shape == 'bar': p = ((np.abs(x) / size) ** 4 + (np.abs(y) / tall) ** 4) ** .25
+    elif shape == 'heart': X, Y = x / size, -(y - .05) / size; p = 1 + ((X * X + Y * Y - .62) ** 3 - X * X * Y ** 3) * 2.2
+    elif shape == 'ring': p = np.where(r < size * .34, 0., np.where(r < size * .62, 2., r / size))
+    else: p = np.hypot(x / size, y / tall)
+    pm = smooth(1.04, .96, p); c = mix(c, hexc(pupil), pm); e = I * (glow * smooth(iris - .12, iris - .2, r) * (1 - pm))[..., None]
+    for X, Y, R, q in ((-.30, -.32, .20, 1.), (.27, .30, .085, .8)): h = smooth(R + .012, R - .012, np.hypot(x - X, y - Y)) * q * shine; c = mix(c, V(1, 1, 1), h); e = mix(e, V(.85, .85, .85), h)
+    f = lambda z: Image.fromarray((srgb(z.clip(0, 1)) * 255 + .5).astype(np.uint8)); return f(c), f(e)
 
 # ---- paint helpers ----
 def plates(k, P, N, size, fade, flow, amp=.10, long=1.15, keel=.10, seed=3):

@@ -1,0 +1,46 @@
+# Making a ring creature
+
+The bar: someone sees one still image and says "whoa". Mythical, awe-inspiring, believable animal. Stylised realism, like premium creature concept art. Never a toy, a mascot, a muppet, a plastic horse or a plain red dragon.
+
+## What the best creature art does (checked against about 60 popular pieces)
+1. **Gesture first.** One sweeping S-curve from nose to tail tip. Stalking, coiling, rearing, landing, turning. Never four straight parallel legs with a level back and a llama neck.
+2. **Black silhouette test.** Filled solid black, it is recognisable and exciting. One giant signature piece, everything else supports it.
+3. **Dark body, one glowing core.** Around 80% deep, rich darks. Light concentrates at one place (chest, throat, eyes, spine) and fades out along the limbs. Two or three hues at most, one accent.
+4. **Real anatomy.** Scapula, deltoid, triceps, ribs, waist tuck, hamstring, Achilles tendon, knuckles. An impossible animal is believed when its muscles are real.
+5. **Detail hierarchy.** Dense detail on head, neck, spine and paws. Calm areas on flank and thigh so the eye can rest.
+6. **Rhythm.** Spines, scales, feathers and plates repeat along a curve and change size: big, medium, small. Never evenly spaced or equal.
+7. **Taper everything.** Horns, tails, streamers and claws end in fine points, with S-bends.
+8. **The face is a designed object.** Hard planes, brow ridge, cheekbone, bridge, layered plates, deep-set narrow glowing eyes in black sockets, real teeth seated in a jaw. Not an egg with an eye hole.
+9. **Material contrast.** Matte hide against polished horn against glowing energy. Thin gold or light inlay follows the muscles.
+
+## What the user has said
+- Loved: strong silhouettes, regal scale, armoured faces with narrow glowing eyes, the eclipse, the ring antlers, the standing stones, blossom antlers, wing eyes.
+- Hated: round cartoon eyes, soft lips, muppet mouths, faces that look alike, plain or basic designs, smooth plastic bodies, anything too realistic to be fun.
+- Every creature has its own personality, and it must show in the pose and the face.
+- Water must be a water creature, not a flying one.
+
+## Rules
+- Original designs only. Learn principles from the reference sheets; never rebuild a particular artist's creature, a Pokemon, a Pal or a Magic card. If it starts to resemble one, change it.
+- Everything is made with this code. No paid tools, no generators, no uploads, no downloaded models.
+- Edit only `creatures/<yours>.py`. Shared files (`kit.py`, `forge.py`, `beastlib.py`, `stage.py`, `run.sh`) belong to everyone: put any new helper in your own file. No git commands.
+- Budget: under 130k triangles and 8 MB. Rest pose stays symmetrical and standing so the game can animate it; drama comes from the pose text.
+
+## Tools
+`./run.sh NAME WORKDIR "hero face side back" 'POSE' AZIMUTH SIZE SAMPLES` builds and renders. Jobs queue (three at a time for everyone), so ask for only the views you need: usually `hero face`. `SKIP=1 ./run.sh ...` re-renders without rebuilding, which is right for pose and camera changes. Quick look: size 560, samples 8. Final: size 1100, samples 32, `TEX=2048`.
+
+Units are metres, y up, facing +z, feet at y=0. Build the right side (x > 0); it is mirrored.
+- `beast(...)` muscled quadruped; `regal(...)` older smooth one, do not use for a new body; `floaty(...)` legless; `K.biped(...)` knuckle-walker. All return or set neck and tail points, `K.fr` and `K.bk` joints.
+- `K.b.ell(bone, centre, radii, blend, rot(x,y,z))`, `K.b.cap(bone, a, b, ra, rb, blend)`, `K.b.cut(bone, centre, radii, blend, rot)` add or carve flesh. Small blend (.012-.03) = crisp muscle, big (.08+) = soft.
+- `mask(at, H, style, ..., crests, fangs, eye2, sculpt)` the armoured face. `sculpt=lambda q, p: ...` adds ridges with `p((x,y,z),(x,y,z), ra, rb, blend)` and carves with `q.cut('head', K.h(x,y,z), np.array([..])*K.H, .004*K.H, R)`. Head units: x out, y up, z forward, eye near (.135,.018,.205), muzzle tip z = .20 + .30*ml. Outlines in `OUTL` are yours to add to (`OUTL['mine'] = lambda m: [...]`, points in (forward, up)). `res=.0045` gives crisper masks.
+- `fin(points, widths, bone, mat, flat, up)` blades, feathers, horns; `up` is the thin direction. `lick` flames, `leaf`, `cuff`, `horn`, `orb`, `K.sheet(curves, bones, ...)` membranes, `K.gem`, `K.crest`, `K.ruff`, `K.tuft`, `K.on(origin, dir)` finds the skin, `K.top` finds the back.
+- **Vertical sweeps need `up=(0,0,1)`**, otherwise the frame flips and the piece breaks into beads.
+- Seat every tooth, spike and plate on real skin with `K.on` / `K.top`, sunk in a little. Nothing may float unless it is meant to.
+- Paint: `skin_paint(P, N)` returns colour, relief (metres), roughness, glow. `hard_paint(k, P, s, N, ed)` k = material (7 armour, 3 energy, 4 fur, 6 stone, 8 fin or second skin, 9 petal, 2 tooth), s runs 0 root to 1 tip. `sheet_paint(r, u, t, n, P)`. Useful: `scales`, `fur`, `cracks`, `noise3`, `band`, `line(points, width)` glowing inlay on the skin, `curl` spirals, `mix`, `smooth`.
+- The paint functions still contain branches for other creatures. Delete what you do not use.
+- Glow above about 0.8 on a light colour turns pastel and milky. For rich fire or neon use a dark saturated base and glow of .2 to .45, and let only the very core go near white.
+
+## Pose text
+JSON of bone to [pitch, yaw, roll] in radians, parents first. Positive pitch tips the nose down and swings a leg back; negative swings it forward. Bones: root hips spine chest neck head jaw tail0-4, fa/fb/fc + L or R (fore), ba/bb/bc (hind), wa/wb/wc (wings), halo. Keep feet near the ground. Positive `jaw` pitch opens the mouth.
+
+## Each round
+Render, open the images, and compare them with the reference sheets as a hostile art director would. Write down the three worst things. Fix those, biggest shape first, detail last. Stop when you would put it on the box.

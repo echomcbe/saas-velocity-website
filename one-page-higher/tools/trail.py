@@ -38,4 +38,7 @@ def journey(h, X, Z, S, sites, run):
     for q in sites: bad[(np.abs(X - q['x']) < 40) & (Z - q['z'] < 6) & (Z - q['z'] > -16)] = 1
     A = [(-404, 838), (s['shore']['x'] + 4, s['shore']['z'] + 9)]; B = [(s['shore']['x'], s['shore']['z'] - 21), (-14, 756)]; C = [(-10, 728), (s['middle']['x'] + 3, s['middle']['z'] + 9)]; D = [(s['middle']['x'], s['middle']['z'] - 21), (-112, -6)]; E = [(-112, -26), (s['crown']['x'] - 3, s['crown']['z'] + 9)]; trails = []; dist = np.full(h.shape, 1e9)
     for a, b in (A, B, C, D, E): P = tidy(find(h, S, a, b, bad)); h, d, y = cut(h, X, Z, S, P); dist = np.minimum(dist, d); trails.append(P)
+    LANES = [[(-378, 853), (-392, 849.5), (-404, 846)], [(-396, 812), (-402, 824), (-404, 838)], [(-383, 829.5), (-394, 834.5), (-403.5, 838.5)], [(-385, 881), (-396, 878), (-403, 880)], [(-391, 906), (-401, 905)], [(-404, 843), (-422, 845), (-442, 846)], [(-14, 756), (-15.5, 749), (-15.5, 736), (-10, 728)], [(-15.5, 742), (-7, 742)], [(-112, -6), (-109.5, -16), (-112, -26)], [(-110, -16), (-117.5, -16)]]
+    for q in LANES:
+        for x, z in tidy(np.array(q, float), 1.0): a, b = int(round(x / S + 512)), int(round(z / S + 512)); sl = (slice(b - 8, b + 9), slice(a - 8, a + 9)); dist[sl] = np.minimum(dist[sl], np.hypot(X[sl] - x, Z[sl] - z) + .35)
     trails = [[[round(float(x), 1), round(float(z), 1)] for x, z in P] for P in trails]; put('harbour', cx, cz); put('tea', -14, 742); put('hut', -118, -16); return h, trails, places, dist, sand

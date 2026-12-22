@@ -85,3 +85,16 @@ Shore (0-3) are things from the wreck that remind him of Dad. Middle (0-3) are o
 - Rename the rod (`GEAR.rod`). Keep `TEACH`, `SKILLS` and `NO` as they are.
 - New triggers: trail thoughts by trail tag (stop them after the summit, they assume he does not yet know), random morning/night/weather lines (keep the existing weather warnings), `endOfIsland` and the boat.
 - `done` lines rely on the player talking to people again after skiing down.
+
+## The creature
+**Old Reckon.** Very tall, thin and still. A long grey cloak of goat hair, a goat's skull with long horns, two small pale lights, one cracked bell. Seen far off at dusk, at night, in fog or storm. Walk towards it and it is gone.
+
+**The village can't agree.** Marta says it takes people. Bram says a mother made it up to keep a child off a wall, and marks where he never heard it. Jonas has met it and won't say. Ona leaves it bread. Pip thinks it counts, like Pip. Ilse thinks it has lost something.
+
+**What is true.** It is a herder. It only appears before danger. Wolves won't go near the bell. It counts whoever is out alone, because one of its own never came in.
+
+**Never said.** What it is, how old, who it lost, or whether it ever took anyone. No face, no voice, no explanation. Nobody proves Bram wrong out loud.
+
+**Later islands.** Each island has another name and version for it. Cave and wall drawings show goats, one boat going away, and a tally one short. On island 4 it rings before the worst gust. On island 5, when Aren stays put, it is silent for three days: he isn't lost.
+
+**At home.** In the first winter storm Aren counts his goats and gets thirty-two. He counts again and gets thirty-one. That night he sets bread on the wall. Dad, without looking up, asks if the bell is still cracked.

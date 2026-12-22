@@ -1,0 +1,423 @@
+{
+ "creature": {
+  "name": "Old Reckon",
+  "ask": {
+   "marta": "Ask about the bell",
+   "pip": "Ask who else Pip counts",
+   "ona": "Ask who the bread is for",
+   "ilse": "Ask about the grey figure",
+   "bram": "Ask about Old Reckon",
+   "jonas": "Ask if Jonas has seen it"
+  },
+  "tales": {
+   "marta": [
+    "Old Reckon takes people. Don't pull that face. My mother was a sensible woman and she said it.",
+    "It takes the ones who are out alone after the lamps. Tall, grey, a bell with a split in it.",
+    "The Kemp boy went for one armful of peat. They found the peat, stacked very neatly.",
+    "If you hear a bell and you can't see a goat, you go indoors. You don't finish your sentence."
+   ],
+   "pip": [
+    "It's a counter, like me. It counts everybody on the mountain. It's very strict.",
+    "It's got a goat head but no goat face. Just the bone part. And two little lights in the holes.",
+    "I waved at it once from the tent. It didn't wave. I think it was in the middle of a number.",
+    "If you move while it's counting, it has to start again. So I stand really still. For its sake."
+   ],
+   "ona": [
+    "I leave it a heel of bread on the flat stone past the stream. Fridays, and any night with fog.",
+    "The bread is always gone. Bram says birds. Birds don't put the cloth back folded.",
+    "The night I was lost I heard a bell behind me. I walked away from it as hard as I could.",
+    "It kept coming round to the other side. It took me until morning to see it was heading me off.",
+    "From what? Well. The north gully doesn't have a bottom, and I was eight."
+   ],
+   "ilse": [
+    "I've painted it five times. It's the only thing my eyes haven't made any softer.",
+    "A very tall shape in a long grey coat. Goat hair, by the way it hangs. The horns go out of my frame.",
+    "It doesn't look at me. It looks past me, along the path, and then along it again.",
+    "That's how you stand when you've dropped something. I stood like that for a week over a thimble."
+   ],
+   "bram": [
+    "Old Reckon was invented by a mother with a wall and a child who kept climbing it.",
+    "It's a very good invention. Bell, horns, little lights. Somebody put work in.",
+    "I have walked this island for twenty years and not surveyed one hoofprint of it.",
+    "I did mark a spot on the map where I never heard a bell. Purely for accuracy. Three times."
+   ],
+   "jonas": [
+    "I met it. Winter before last. That's as much as you're getting.",
+    "Eat your soup.",
+    "If it rings, stop walking. Look at your feet. Then look at where your next foot was going.",
+    "It's not a thing I talk about with the door open. The door's shut. I'm still not."
+   ]
+  },
+  "hear": [
+   "A bell. Flat and cracked, one note. Duchess's bell rings round. This one doesn't.",
+   "Clunk. Somewhere in the trees, a bell. There isn't a goat on this island.",
+   "The bell again, once. I stop. It waits until I've stopped.",
+   "A bell, uphill of me. I count after it without meaning to.",
+   "That's a bell with a split in it. Dad would have it mended or thrown out.",
+   "The bell goes and every bird shuts up to let it."
+  ],
+  "see": [
+   "Someone very tall between the firs, far off. Grey cloak to the ground. Not moving.",
+   "Horns. Long ones, higher than the branch beside them. Under them, two small pale lights.",
+   "It's standing where the slope is too steep to stand. It manages.",
+   "The cloak moves in the wind. Nothing inside it does.",
+   "A goat's skull, white in the dusk, turned my way. It dips once. Like counting off.",
+   "I take it for a dead tree. Then the dead tree turns its head.",
+   "Two pale lights, much too high up for a fox. I hold my own lamp a bit closer.",
+   "It's out there in the weather with a small bell in its hand, looking at the path ahead of me."
+  ],
+  "gone": [
+   "I walk towards it. A stump, some fog, nothing tall anywhere.",
+   "I blink the rain out of my eyes and there's only the gap between two trees.",
+   "Gone. The grass where it stood isn't even bent.",
+   "I get to the spot. It smells of wet goat. That might be the hat.",
+   "One fir, two firs, no horns. I count the firs again to be sure.",
+   "It was there. Now there's a branch bouncing, and no bird on it."
+  ],
+  "near": [
+   "The bell, right behind my ear. I don't turn round. Then I do. Grey hairs on a twig.",
+   "Something breathes out over my shoulder. It smells like our goat shed. I stand very still.",
+   "Two pale lights in the wet rock in front of me. They're a reflection. It's behind me.",
+   "A long grey sleeve reaches past me and points down. The path ahead has a hole in it."
+  ],
+  "helps": [
+   "The bell clanks twice. The wolves stop, flatten their ears and go the long way home.",
+   "I can't see my own boots. The bell goes ahead of me, one clunk at a time. I follow it.",
+   "The wolves won't cross towards that sound. So I walk towards it, which is not my favourite plan.",
+   "The fog thins and there's the trail. The bell was on the safe side of every drop."
+  ],
+  "gift": [
+   "On the flat stone: dry kindling, tied with a twist of grey hair. It rained all night.",
+   "A peg of wood on a stone by the fire, cut with notches. Thirty-one, a space, then one more.",
+   "My own trouser button, set in the middle of a stone. I hadn't noticed it was off.",
+   "A small ring of white pebbles round my boots. One pebble left outside it, on its own."
+  ],
+  "count": [
+   "The bell rings once, behind me, near the top. Not thirty-one times. Once. It's counting me.",
+   "It's a herder. One of its own never came in, and every lone walker has to be looked at.",
+   "It lifts one long hand, the way I do at the gate when the number's right. Then it looks elsewhere."
+  ]
+ },
+ "wolves": {
+  "howl": [
+   "That was a howl. Then another, answering from somewhere much more convenient to my legs.",
+   "Howling, down by the stream. They're either far off or very polite.",
+   "Three howls. I count them twice and get four.",
+   "A long howl from the ridge. My neck hair has an opinion."
+  ],
+  "start": [
+   "Grey shapes come out of the trees, heads low. They're not passing through.",
+   "Three wolves on the path behind me. One sits down, as if there's no hurry.",
+   "Yellow eyes in the ferns, then the rest of the wolf, then two friends.",
+   "A wolf steps onto the trail and looks at my food bag like an old friend."
+  ],
+  "run": [
+   "Run. Don't argue. Run.",
+   "Up the path! Go, go, go!",
+   "Don't look back. Jump that root!",
+   "Make for the fire! Faster!"
+  ],
+  "safe": [
+   "I swing a burning branch and shout the goat shouting. They decide I'm too much work.",
+   "A cracked bell, once, from the trees. All three wolves turn round and leave.",
+   "I reach the fire. They stop at the edge of the light and pretend they meant to.",
+   "The last one looks back, sneezes, and goes. I'm counting that as a win."
+  ],
+  "caught": [
+   "Flat on my face, a paw on my back. Then the sound of my supper leaving.",
+   "They knock me over, open the bag and take the food. I'm not on the menu. The cheese was.",
+   "I get up with leaves in my mouth. Me, all present. Lunch, not.",
+   "Bowled over into the ferns. By the time I find my feet, they have found my supper."
+  ]
+ },
+ "bear": {
+  "sign": [
+   "Tracks in the mud, wider than my hand. Toes, then little holes where the claws go.",
+   "A fir with the bark raked off, higher than I can reach. Still wet.",
+   "A rotten log rolled over and picked clean. Something round here is very strong and likes grubs."
+  ],
+  "start": [
+   "A brown rock by the berry bushes stands up. It's not a rock.",
+   "The bear looks at me. I look at the bear. It has berry juice down its front.",
+   "Branches crack, and there's a bear on the path, much bigger than the path.",
+   "She's up on her hind legs, sniffing. I smell of fish. I know it and now she knows it."
+  ],
+  "run": [
+   "Bear! Down the path, now!",
+   "Move! Over the log!",
+   "Keep going! Don't stop!"
+  ],
+  "safe": [
+   "I get the fire between us. She thinks it over, huffs, and goes back to her berries.",
+   "The bell clunks up the slope. The bear drops to all fours and remembers somewhere else.",
+   "I squeeze through a gap in the rocks. She gets one paw in, pats about, and gives up."
+  ],
+  "caught": [
+   "I lie still and play dead. She sniffs my ear for a very long time. Then she loses interest.",
+   "She rolls me over, finds the fish, and takes it. I don't complain until she's far off.",
+   "I hold my breath with my face in the moss. She takes the fish and leaves me the moss."
+  ]
+ },
+ "storm": {
+  "coming": [
+   "The cloud over the sea has gone the colour of a bruised plum, and it's coming this way.",
+   "The birds are all flying low the other way. They know something about later.",
+   "My hair's lifting under the hat. Time to get off anything tall."
+  ],
+  "thunder": [
+   "Thunder. It rolls round the whole mountain looking for a way out.",
+   "A bang like a barn door the size of a barn.",
+   "Flash. One, two, three, four. Boom. Getting closer.",
+   "The thunder's so low I feel it in my teeth."
+  ],
+  "close": [
+   "The fir beside the path splits white to the root. My ears ring like a bucket.",
+   "It hits the rock above me. The stone smokes in the rain.",
+   "A flash with no counting after it. I get down small and leave the axe well away from me."
+  ],
+  "after": [
+   "It's moved off south. Everything drips. I'm still here, I've checked.",
+   "Steam off the path, and a smell of struck stone. The birds start again.",
+   "The last rumble goes out to sea. I wring out the hat."
+  ]
+ },
+ "wet": {
+  "slip": [
+   "Wet rock! Hold on!",
+   "My boot's going. Grab!",
+   "Slipping! Other hand!",
+   "Green slime. Of course."
+  ],
+  "caught": [
+   "Got it. Two fingers and a lot of luck.",
+   "I've got an edge. My heart can catch up later.",
+   "Caught myself. Nobody saw. Shame, it was good."
+  ],
+  "fell": [
+   "I peel off and the rope takes me. I swing there in the rain like a wet cheese.",
+   "Down I go, a short way, very fast. Bruised knee. The rock doesn't care.",
+   "I land on my backside in the heather. Dad would have clapped."
+  ]
+ },
+ "wind": {
+  "hold": [
+   "Big gust! Hang on!",
+   "Flatten to the rock!",
+   "Hold! Wait it out!"
+  ],
+  "held": [
+   "It passes. I've still got the rock and the hat.",
+   "I hung on. The wind goes to bother someone else.",
+   "Still here. My cheeks have been rearranged."
+  ],
+  "torn": [
+   "The wind gets under my pack and lifts me off like washing. The rope stops me.",
+   "One gust, both feet gone. I dangle and say things to the sky.",
+   "It takes my grip and most of my breath. I swing back in and hug the wall."
+  ]
+ },
+ "rocks": {
+  "rumble": [
+   "That's not thunder. The hill's moving!",
+   "Stones coming down! Get under the overhang!",
+   "Look up. Small ones first. Big ones next.",
+   "The whole slope is sliding. Get across!"
+  ],
+  "past": [
+   "A boulder goes by, hopping like it's pleased, and ends up in the trees.",
+   "It all goes past me in a brown roar. I'm left standing with a mouthful of grit.",
+   "The last pebble arrives late and bounces off my boot."
+  ],
+  "hit": [
+   "A stone clips my shoulder and spins me round. Sore. Nothing broken.",
+   "Something hard off my back. The pack took the worst. The bread is now crumbs.",
+   "One on the shin. I hop about on a mountain, which is not advised."
+  ],
+  "after": [
+   "The trail is under a spill of broken stone. I pick across it one wobbly rock at a time.",
+   "Where the path was there's rubble and one very surprised fern.",
+   "Fresh stones everywhere, pale side up. I climb over and don't trust any of them."
+  ]
+ },
+ "tree": {
+  "crack": [
+   "That trunk's cracking! Move!",
+   "Tree! It's coming over!",
+   "Look out above!"
+  ],
+  "down": [
+   "The birch lies right across the path, roots in the air with half the bank still on them.",
+   "It comes down with a long rip and a thump I feel in my knees.",
+   "A fir's gone over. I climb through it and come out smelling very fresh."
+  ],
+  "hit": [
+   "A branch catches me across the back and sits me in the mud. I'm all right.",
+   "The top of it swats me flat. Scratched, winded, mostly needles."
+  ]
+ },
+ "chasm": {
+  "arrive": [
+   "The path stops. Then a lot of air. Then the path starts again, over there.",
+   "A split in the mountain. I drop a stone and wait, and wait, and hear it."
+  ],
+  "log": [
+   "One fallen fir reaches across. The bark's loose on top. I tie the rope round a stump.",
+   "A log for a bridge. Goats would trot it. I am not, today, a goat.",
+   "I kick the end of the log. It holds. It also makes a noise I don't care for."
+  ],
+  "middle": [
+   "Halfway. Eyes on the far end. My knees have their own ideas.",
+   "The log rolls a finger's width. I stand like a heron until it stops.",
+   "I look down. Mist, and a bird flying underneath me. I stop looking down."
+  ],
+  "across": [
+   "Over. I sit on the far side and hold some ground with both hands.",
+   "I made it. I turn round to show him. I do that a lot.",
+   "Solid earth. I've never liked a patch of mud so much."
+  ],
+  "fell": [
+   "The log turns and so do I. The rope holds. I hang over the drop looking at my own boots.",
+   "Off the side. The rope snaps tight round my middle. It holds. I climb back, hand over hand.",
+   "I drop, the rope catches, and the hat stays on. The rope held. I thank it out loud."
+  ]
+ },
+ "cave": {
+  "arrive": [
+   "A crack under the rock, breathing out cold air that smells of wet coins.",
+   "A cave mouth, knee high on one side. Water noises from a long way in.",
+   "I light the lamp, tie the hat on tight and go in head first."
+  ],
+  "in": [
+   "The daylight gets small behind me, then turns a corner and is gone.",
+   "Stone teeth hang from the roof. They drip on the back of my neck, one at a time.",
+   "I say hello. I get five hellos back, each a bit more worried.",
+   "The floor's smooth as a soap dish. I go on all fours and call it spelunking."
+  ],
+  "dark": [
+   "The lamp gutters. I stop with my hand on the wall until it makes up its mind.",
+   "Dark so thick I hold my fingers to my nose to see if they're there.",
+   "Past the light, something plops into water. Only the one time.",
+   "Somewhere behind me a bell clunks, and the flame leans the other way. There's the way out."
+  ],
+  "tight": [
+   "The gap's one goat wide. I breathe out and go sideways.",
+   "My chest is on one wall and my back's on the other. I move by the width of a button.",
+   "Pack first, then me, then the hat, which has stayed behind to think."
+  ],
+  "lake": [
+   "The roof lifts and there's a lake, black and flat as a slate.",
+   "A stream slides out of the wall, crosses the floor and goes under the other one.",
+   "My lamp is in the water and on the ceiling. I'm in the middle, feeling outnumbered.",
+   "Each drip makes a ring that goes all the way to the edge."
+  ],
+  "fish": [
+   "A white fish with no eyes noses up to the light it can't see. I drop the line in.",
+   "It comes out pink and see-through. I can count its ribs. I say sorry and thank you.",
+   "Blind fish. It takes the bait like it's been waiting all year for someone clumsy."
+  ],
+  "drawings": [
+   "Goats on the wall, drawn in soot and red earth. A lot of goats, all walking one way.",
+   "A boat, very plain, with one small person in it going away from the goats.",
+   "A tall figure with long horns holds up a round thing. It's facing the boat.",
+   "Under it, rows of little counting marks. The last row is one short. It's been rubbed at."
+  ],
+  "out": [
+   "A grey smudge ahead, then green, then far too much sky.",
+   "I crawl out blinking, plastered in mud, and a sheep of a cloud goes over.",
+   "Fresh air. I lie on my back and let the rain wash my face."
+  ]
+ },
+ "canoe": {
+  "start": [
+   "A canoe, upside down on the bank, with a paddle under it and a spider in it.",
+   "I push off. The river takes the front end and has a look at which way to point me.",
+   "Knees wide, sit low. Dad's rule for small boats. He stood up in them."
+  ],
+  "calm": [
+   "The water's brown and slow. Trees slide by on both sides without a sound of their own.",
+   "A heron stands on one leg and watches me steer badly.",
+   "I let the paddle drip. Circles follow me down the river.",
+   "Alder leaves turn round and round beside me, going the same way at the same speed.",
+   "Fish shadows under the hull. I could get used to a mountain that carries me.",
+   "Smoke from someone's chimney, round the bend. Somebody's frying something."
+  ],
+  "rapids": [
+   "White water ahead! Paddle!",
+   "Left of the big rock! Left!",
+   "Dig in! Don't go sideways!",
+   "Hear that roar? Hold tight!"
+  ],
+  "hit": [
+   "Bang on a rock. The canoe spins and I finish the next bit backwards.",
+   "The hull scrapes and groans. It's still in one piece. I count the pieces to be sure.",
+   "A rock punches the bow. I get a lap full of river."
+  ],
+  "tipped": [
+   "Over we go. Cold right to the ears. I grab the canoe with one arm and the hat with the other.",
+   "The river turns us upside down. I come up spluttering, for the second time this autumn.",
+   "I'm in. I kick for the gravel bank, towing a canoe that's in no hurry."
+  ],
+  "end": [
+   "The river goes wide and lazy. I run the nose up on the stones.",
+   "I drag the canoe high and turn it over for the next person. And the spider.",
+   "Feet on ground, legs still rocking. I'd do that again. Not today."
+  ]
+ },
+ "fox": [
+  "A fox sits on a stump, tail round its feet, waiting to see if I drop anything.",
+  "Red fox in the bracken. It pounces on nothing, then looks round to check who saw.",
+  "The fox trots ahead of me, stops, looks back. I'm clearly very slow.",
+  "A fox cub with ears it hasn't grown into yet."
+ ],
+ "squirrel": [
+  "A squirrel scolds me from a branch. I've walked over his larder.",
+  "He buries an acorn, pats it flat, looks at me, digs it up and moves it.",
+  "A squirrel with a mushroom wider than he is, going up a tree sideways.",
+  "Tufted ears round the trunk. I go left, they go right. We do this a while."
+ ],
+ "acorn": [
+  "Acorns in the leaf litter, caps still on. Pockets.",
+  "A good fat acorn. Somewhere a squirrel is taking my name."
+ ],
+ "coin": [
+  "A green coin in the mud with a hole through it. A wick. Somebody's been short since.",
+  "An old wick between two stones, worn so smooth the lamp on it is just a bump.",
+  "A coin under a root, with a bit of rotten cord still through it."
+ ],
+ "rowan": [
+  "Rowan berries, loud red. I pull a bunch and the branch springs up and showers me.",
+  "I pick the low ones and leave the top for the birds. They can reach."
+ ],
+ "coins": {
+  "name": "Wicks",
+  "one": "wick",
+  "many": "wicks",
+  "text": "A brass coin with a hole, worth one lamp wick. Boats can't bring change through the rocks, so islands make their own."
+ },
+ "goods": {
+  "acorn": {
+   "name": "Acorns",
+   "one": "acorn",
+   "many": "acorns"
+  },
+  "rowan": {
+   "name": "Rowan berries",
+   "one": "bunch of rowan",
+   "many": "bunches of rowan"
+  }
+ },
+ "prices": [
+  "Wicks, is it? Good. I've got enough acorns to start a wood.",
+  "I'll bite one. Habit. Yes, that's brass.",
+  "Count them out slow. My thumb's cold and I like to be sure.",
+  "That's the right number. Don't look so surprised, you did the counting."
+ ],
+ "music": [
+  "Dad whistled a thing while tarring the boat. I can only get the first three notes.",
+  "Creak of the paddle, drip, creak. That's the beat of it. Dad's tune goes on top.",
+  "Four more notes came back by the fire. It goes up where I thought it went down.",
+  "He always cracked the high note. I whistle it cracked. Now it sounds right.",
+  "There's a bit in the middle he did with his cheeks full of peppermint. I've got that now too.",
+  "I whistle it all the way through without stopping. Then I stand there holding the hat."
+ ]
+}

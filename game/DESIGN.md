@@ -3,37 +3,52 @@
 Working notes from the person making the game. Newest decisions win.
 
 ## Creatures
-- Nine classes: fire, water, ice, earth, leaf, magic, sky, electric, fairy.
-- **Each class has 12 creatures and 2 legendaries.** Every one of the 12 has 3 permanent stages. (Replaces the earlier "15 wild, 2 legendaries in total". Reading to be confirmed.)
-- Full count: 9 x 12 x 3 = 324 stage models, plus 9 x 2 = 18 legendaries, so 342 models and 126 creatures.
+- **Eleven classes:** fire, water, ice, earth, leaf, magic, sky, electric, fairy, dark, light.
+- **Each class has 12 creatures and 2 legendaries** (confirmed). Every one of the 12 has 3 permanent stages.
+- Full count: 11 x 14 = 154 creatures. 11 x 12 x 3 = 396 stage models plus 22 legendaries = 418 models.
 - Stages 4 and 5 are short battle transformations of the stage 3 model.
 - **Bonus creatures** never appear in the wild: only made at the Ring Forge.
 - No eggs. Creatures are made of rings.
 - Awe first: mythical, armoured faces, narrow glowing eyes, strong silhouettes. Slightly scary. Cuteness belongs to stage 1.
-- Fire's lead creature is a dragon. Water creatures belong in water, not in the air.
+- Fire's lead creature is a dragon.
 
-### Every creature must look vastly different
-Inside a class, no two creatures share a body type. The 12 types, one each per class:
+### Land, water and air
+Every class is split evenly: 4 live on land, 4 in the water, 4 in the air. Each of the 12 has its own body type, so no two in a class share an outline.
 
-| # | Body type | Outline |
+| Home | Body type | Outline |
 |---|---|---|
-| 1 | Winged dragon | four legs and wings, long neck and tail |
-| 2 | Big cat or wolf | low prowling hunter |
-| 3 | Hooved or antlered | tall, slender, long legs |
-| 4 | Hulking brute | huge shoulders, knuckles or pillars |
-| 5 | Serpent | long, legless, coiling |
-| 6 | Raptor or great bird | two legs, wings, beak |
-| 7 | Insect or arachnid | six or more legs, plates |
-| 8 | Armoured shell | dome or fortress on its back |
-| 9 | Swimmer or ray | flippers, fins, wide and flat |
-| 10 | Upright fighter | stands on two legs, uses its hands |
-| 11 | Small trickster | tiny body, one oversized feature |
-| 12 | Floating spirit | no legs, veils, parts that hover |
+| Land | Prowler | big cat, wolf or hound, low and lean |
+| Land | Runner | hooved or antlered, tall, long legs |
+| Land | Brute | huge shoulders, pillars, knuckles or a shell |
+| Land | Crawler | six or more legs, plates |
+| Water | Serpent | long, coiling, legless |
+| Water | Glider | ray or whale, wide fins |
+| Water | Deep one | tentacles, claws or a lantern |
+| Water | Ambusher | crocodile, salamander or frog build, at home on the shore |
+| Air | Dragon | four legs and wings |
+| Air | Great bird | two legs, beak, layered feathers |
+| Air | Silk wing | moth, dragonfly or beetle |
+| Air | Spirit | no legs, veils, parts that hover |
 
-Legendaries break the list: a body nobody else in the game has.
-Across classes, the same type must still differ in head, signature piece, proportions and pose. Check every new one as a black silhouette against all the others.
+"Water" fits the class: fire creatures swim in lava, ice ones under frozen seas, earth ones in flooded caves, dark ones in black lakes, light ones in glowing lagoons.
 
-Lead creature for each class (in progress): fire 1, leaf 3, ice 4 (bear-mammoth), earth 4 (knuckle-walking ruin), water 5, sky 6, electric 7, fairy 7 (upright moth), magic legendary (eclipse).
+Legendaries break the list: a body nobody else in the game has. Across classes, the same type must still differ in head, signature piece, proportions and pose. Check every new one as a black silhouette against all the others.
+
+First creature for each class (in progress):
+
+| Class | Creature | Home |
+|---|---|---|
+| Fire | furnace dragon | air |
+| Water | looping sea serpent | water |
+| Ice | bear-mammoth with a frozen ring | land |
+| Earth | knuckle-walking ruin | land |
+| Leaf | stag-lynx that breaks into leaves | land |
+| Electric | six-legged scorpion drake | land |
+| Fairy | upright moth queen | air |
+| Sky | storm raptor | air |
+| Magic | the eclipse (legendary) | air |
+| Dark | hollow-ribbed shadow hound | land |
+| Light | stained-glass manta whale | water, and leaps into the sky |
 
 ## Stages
 - Stages 1 to 3: permanent evolution by levelling. The body changes, it does not just grow.

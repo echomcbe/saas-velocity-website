@@ -1,0 +1,41 @@
+# The journey: finds walkable trails between the stops, cuts them into the hillside and levels ground for the houses. Used by terrain.py.
+import numpy as np, heapq
+def smooth(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+def read(h, x, z, S): n = h.shape[0]; u = np.clip(np.asarray(x) / S + n / 2, 0, n - 1.01); v = np.clip(np.asarray(z) / S + n / 2, 0, n - 1.01); i = u.astype(int); j = v.astype(int); f = u - i; g = v - j; return (h[j, i] * (1 - f) + h[j, i + 1] * f) * (1 - g) + (h[j + 1, i] * (1 - f) + h[j + 1, i + 1] * f) * g
+def pad(h, X, Z, x, z, r, soft, y=None, tx=0, tz=0, S=3.0):
+    y = float(read(h, x, z, S)) if y is None else y; d = np.hypot(X - x, Z - z); w = 1 - smooth(r, r + soft, d); return h * (1 - w) + (y + (X - x) * tx + (Z - z) * tz) * w, y
+def find(h, S, a, b, bad, steep=.24):             # the easiest way on foot from a to b, on a 6 m grid
+    H = h[::2, ::2]; B = bad[::2, ::2]; n = H.shape[0]; c = S * 2; I = lambda p: (int(round(p[1] / c + n / 2)), int(round(p[0] / c + n / 2))); s, t = I(a), I(b); N = [(i, j) for i in range(-2, 3) for j in range(-2, 3) if (i, j) != (0, 0) and np.gcd(abs(i), abs(j)) == 1]; L = {q: c * np.hypot(*q) for q in N}; g = {s: 0.0}; came = {}; q = [(0.0, s)]; done = set()
+    while q:
+        _, p = heapq.heappop(q)
+        if p in done: continue
+        if p == t: break
+        done.add(p); hp = H[p]
+        for e in N:
+            r = (p[0] + e[0], p[1] + e[1])
+            if r in done or not (0 <= r[0] < n and 0 <= r[1] < n): continue
+            l = L[e]; k = abs(H[r] - hp) / l; w = l * (1 + 2.4 * (k / steep) ** 2 + (30 * (k - .5) if k > .5 else 0) + 40 * B[r]); w += g[p]
+            if w < g.get(r, 1e18): g[r] = w; came[r] = p; heapq.heappush(q, (w + c * np.hypot(r[0] - t[0], r[1] - t[1]), r))
+    out = [t]
+    while out[-1] != s: out.append(came[out[-1]])
+    P = np.array([[(j - n / 2) * c, (i - n / 2) * c] for i, j in out[::-1]], float); P[0] = a; P[-1] = b; return P
+def tidy(P, step=3.0, passes=3):                   # round the corners and space the points evenly
+    for _ in range(passes): Q = np.empty((2 * len(P), 2)); Q[0] = P[0]; Q[-1] = P[-1]; Q[1:-1:2] = P[:-1] * .75 + P[1:] * .25; Q[2:-1:2] = P[:-1] * .25 + P[1:] * .75; P = Q
+    d = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; s = np.linspace(0, d[-1], max(2, int(d[-1] / step))); P = np.c_[np.interp(s, d, P[:, 0]), np.interp(s, d, P[:, 1])]; t = np.arange(len(P)); amp = np.minimum(1, np.minimum(t, t[::-1]) / 12) * 1.3; T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None] + 1e-9; w = np.sin(t * .37) * .6 + np.sin(t * .149 + 1) * .7; return P + np.c_[-T[:, 1], T[:, 0]] * (w * amp)[:, None]
+def cut(h, X, Z, S, P, flat=1.9, out=8.0):          # level a path across the slope
+    n = h.shape[0]; y = read(h, P[:, 0], P[:, 1], S); k = np.ones(9) / 9
+    for _ in range(4): e = np.r_[np.full(4, y[0]), y, np.full(4, y[-1])]; y2 = np.convolve(e, k, 'valid'); y2[0] = y[0]; y2[-1] = y[-1]; y = y2
+    F = np.repeat(np.linspace(0, 1, 3, endpoint=False), 1); A = P[:-1]; B = P[1:]; Q = np.vstack([A * (1 - f) + B * f for f in F] + [P[-1:]]); W = np.r_[np.concatenate([y[:-1] * (1 - f) + y[1:] * f for f in F]), y[-1]]; best = np.full(h.shape, 1e9); hh = h.copy(); q = int(24 / S) + 1
+    for (x, z), v in zip(Q, W):
+        a = int(round(x / S + n / 2)); b = int(round(z / S + n / 2)); sl = (slice(max(0, b - q), b + q + 1), slice(max(0, a - q), a + q + 1)); D = np.hypot(X[sl] - x, Z[sl] - z); m = D < best[sl]; best[sl][m] = D[m]; hh[sl][m] = v
+    w = 1 - smooth(flat, out, best); return h * (1 - w) + hh * w, best, y
+def journey(h, X, Z, S, sites, run):
+    s = {q['name']: q for q in sites}; places = []; put = lambda name, x, z, **k: places.append(dict(name=name, x=round(float(x), 1), z=round(float(z), 1), y=round(float(read(h, x, z, S)), 2), **k))
+    # the cove: a gentle shelf under the hill, open to the sunset
+    cx, cz = -398.0, 846.0; shelf = 1.2 + np.clip(X + 446, -60, 200) * .115 + np.where(X < -446, (X + 446) * .13, 0); w = (1 - smooth(46, 104, np.hypot((X - cx) * .98, (Z - cz) * .8))) ; h = h * (1 - w) + shelf * w; sand = w * (1 - smooth(-444, -430, X))
+    h, _ = pad(h, X, Z, -14, 742, 17, 24, None, -.02, -.05); h, _ = pad(h, X, Z, -118, -16, 11, 20, None, 0, 0)
+    bad = np.zeros_like(h); bad[h < 1.6] = 1
+    for q in sites: bad[(np.abs(X - q['x']) < 40) & (Z - q['z'] < 6) & (Z - q['z'] > -16)] = 1
+    A = [(-404, 838), (s['shore']['x'] + 4, s['shore']['z'] + 9)]; B = [(s['shore']['x'], s['shore']['z'] - 21), (-14, 756)]; C = [(-10, 728), (s['middle']['x'] + 3, s['middle']['z'] + 9)]; D = [(s['middle']['x'], s['middle']['z'] - 21), (-112, -6)]; E = [(-112, -26), (s['crown']['x'] - 3, s['crown']['z'] + 9)]; trails = []; dist = np.full(h.shape, 1e9)
+    for a, b in (A, B, C, D, E): P = tidy(find(h, S, a, b, bad)); h, d, y = cut(h, X, Z, S, P); dist = np.minimum(dist, d); trails.append(P)
+    trails = [[[round(float(x), 1), round(float(z), 1)] for x, z in P] for P in trails]; put('harbour', cx, cz); put('tea', -14, 742); put('hut', -118, -16); return h, trails, places, dist, sand

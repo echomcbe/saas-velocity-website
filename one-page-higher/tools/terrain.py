@@ -55,14 +55,17 @@ for i in range(n):
     x, z = L[i]; a = int((x + N / 2 * S) / S); b = int((z + N / 2 * S) / S); q = 34; ys = slice(max(0, b - q), min(N, b + q)); xs = slice(max(0, a - q), min(N, a + q)); D = np.hypot(X[ys, xs] - x, Z[ys, xs] - z); m = D < best[ys, xs]; best[ys, xs][m] = D[m]; hh[ys, xs][m] = prof[i]; al[ys, xs][m] = i
 hh = np.where(best < 90, hh, h); hb = blur(np.where(best < 1e8, hh, h), 1.6); bowl = hb + np.clip(best / 26, 0, 3) ** 2 * 3.2; h = bowl * (1 - smooth(16, 88, best)) + h * smooth(16, 88, best)
 # --- three walls to climb, all facing south
+for zc, half, cx, amp in ((206, 330, -20, 13), (1160, 150, -150, 9)):       # a long band of cliffs, so the climb is the only way up
+    line = Z - zc - 16 * np.sin(X * .017 + 1) * smooth(24, 90, np.abs(X + 40 if zc == 206 else X + 150)); w = smooth(half, half * .55, np.abs(X - cx)); h += w * amp * (np.where(line < 0, 1, -1) * smooth(0, 5, np.abs(line)) * (1 - smooth(14, 120 if zc == 206 else 60, np.abs(line))))
 sites = []; HT = 24
 for name, x, z in (('shore', -150, 0), ('middle', -40, 0), ('crown', peak[0] + 4, 0)):
     if name == 'shore': zs = np.arange(500, 1200, S); z = float(next(v for v in zs if at(x, v) < 14)); base = 9.0
-    elif name == 'middle': zs = np.arange(200, 800, S); z = float(next(v for v in zs if at(x, v) < 300)); base = 287.0
+    elif name == 'middle': zs = np.arange(200, 800, S); z = 206.0; base = 214.0
     else: z = peak[1] + 15; base = peak[2] - HT - 1.5
     lx = X - x; lz = Z - z; wide = smooth(62, 26, np.abs(lx)); front = base - np.clip(lz - 7, 0, 99) * (.55 if name == 'crown' else .32) + .5 * fbm(N, 60, 3, 91); back = base + HT + np.clip(-lz - 5, 0, 99) * (-.12 if name == 'crown' else .28); g = np.where(lz > -3, front, back); ww = wide * smooth(-34 if name != 'crown' else -16, -10, lz) * smooth(46, 16, lz); h = h * (1 - ww) + g * ww; sites.append(dict(name=name, x=float(x), z=float(z), base=float(base), top=float(base + HT)))
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from trail import journey; h, trails, places, way, sand = journey(h, X, Z, S, sites, L); q = np.zeros((N, N, 3), np.uint8); q[..., 0] = np.clip(255 - way * 12, 0, 255); q[..., 1] = np.clip(sand * 255, 0, 255); q[..., 2] = np.clip(255 * max(0, 1), 0, 255) * 0; Image.fromarray(q).save(HERE + 'way.png', optimize=True)
 h = np.maximum(h, -40); lo, hi = -40.0, float(np.ceil(h.max() + 1)); v = np.round((h - lo) / (hi - lo) * 65535).astype(np.uint32); im = np.zeros((N, N, 3), np.uint8); im[..., 0] = v >> 8; im[..., 1] = v & 255; im[..., 2] = np.clip(255 - best * 3, 0, 255); Image.fromarray(im).save(HERE + 'land.png', optimize=True)
-json.dump(dict(n=N, cell=S, lo=lo, hi=hi, peak=peak, sites=sites, run=[[round(float(a), 1), round(float(b), 1), round(float(c), 1)] for (a, b), c in zip(L, prof)], length=float(d[-1])), open(HERE + 'land.json', 'w'))
+json.dump(dict(n=N, cell=S, lo=lo, hi=hi, peak=peak, sites=sites, trail=trails, places=places, run=[[round(float(a), 1), round(float(b), 1), round(float(c), 1)] for (a, b), c in zip(L, prof)], length=float(d[-1])), open(HERE + 'land.json', 'w'))
 # --- which way each patch faces, and how high the sun must be before it is lit (the sun always sets in the same place)
 g = np.gradient(blur(h, .6), S); nn = np.dstack([-g[1], np.ones_like(h), -g[0]]); nn /= np.linalg.norm(nn, axis=2)[..., None]; sx, sz = np.array([-1, .55]) / np.hypot(1, .55); hor = np.zeros_like(h); J, I = np.mgrid[0:N, 0:N]; q = 2.0
 while q < 520:

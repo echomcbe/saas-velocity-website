@@ -14,7 +14,7 @@ class Kit:
     def __init__(s, seed=1): s.b = Body(); s.parts, s.sheets, s.eyes, s.fil = [], [], [], []; s.r = np.random.default_rng(seed); s.t0 = time.time()
     def say(s, *a): print(f'[{time.time() - s.t0:5.1f}s]', *a, flush=True)
     # -- four-legged base. leg: shoulder height, L: half body length, G: girth, H: head size, N: neck, limb: leg thickness, paw: paw size
-    def quad(s, leg=.92, L=.46, G=.33, H=1., N=1., limb=1., paw=1., neck_up=1., chest=1.12, tail=None, tr=(.20, .16, .12, .085, .05), toes=3, waist=1., tuck=0., hump=0.):
+    def quad(s, leg=.92, L=.46, G=.33, H=1., N=1., limb=1., paw=1., neck_up=1., chest=1.12, tail=None, tr=(.20, .16, .12, .085, .05), toes=3, waist=1., tuck=0., hump=0., hind=True):
         b = s.b; B = b.bone; s.G, s.L, s.H, s.leg = G, L, H, leg; k = G * .36; cz, hz = L * .78, -L * 1.0
         nb = V(0, leg + G * .62, cz + G * .55); hc = nb + V(0, .46 * N * neck_up + .1 * H, .24 * N + .08 * H); s.hc = hc; s.nb = nb
         B('root', None, [0, 0, 0]); B('hips', 'root', [0, leg + .03, hz]); B('spine', 'hips', [0, leg + .06, 0]); B('chest', 'spine', [0, leg + .06, cz]); B('neck', 'chest', nb); B('head', 'neck', hc + V(0, -.10, -.12) * H); B('jaw', 'head', hc + V(0, -.13, .03) * H)
@@ -22,12 +22,12 @@ class Kit:
         for i in range(5): p = B(f'tail{i}', p, tail[i])
         fx, bx = G * .84, G * .80; wz, fz = cz + .06, hz - .06; s.fp, s.bp = V(fx + .015, 0, wz + .05), V(bx + .02, 0, fz + .06)
         for q, c in ((-1, 'L'), (1, 'R')):
-            B('fa' + c, 'chest', [q * fx * .86, leg, cz + .02]); B('fb' + c, 'fa' + c, [q * fx, leg * .56, cz - .04]); B('fc' + c, 'fb' + c, [q * (fx + .012), leg * .17, wz]); B('ba' + c, 'hips', [q * bx * .8, leg, hz]); B('bb' + c, 'ba' + c, [q * (bx + .02), leg * .55, hz + .13]); B('bc' + c, 'bb' + c, [q * (bx + .02), leg * .27, hz - .15])
+            B('fa' + c, 'chest', [q * fx * .86, leg, cz + .02]); B('fb' + c, 'fa' + c, [q * fx, leg * .56, cz - .04]); B('fc' + c, 'fb' + c, [q * (fx + .012), leg * .17, wz]); hind and B('ba' + c, 'hips', [q * bx * .8, leg, hz]); hind and B('bb' + c, 'ba' + c, [q * (bx + .02), leg * .55, hz + .13]); hind and B('bc' + c, 'bb' + c, [q * (bx + .02), leg * .27, hz - .15])
         b.ell('chest', [0, leg + .05, cz * .92], [G * .98, G * chest, G * 1.12], .1); b.ell('spine', [0, leg + .02 + tuck * G, 0], [G * .88 * waist, G * .92 * waist, L * .95], k * 1.2); b.ell('hips', [0, leg + .05 + tuck * G * .4, hz * .96], [G * .90, G * .95, G * .98], k * 1.2); hump and b.ell('chest', [0, leg + G * .75, cz * .7], [G * .62, G * .55 * hump, G * .85], k * 1.2)
         b.chain(['chest', 'neck', 'neck'], [V(0, leg + G * .30, cz + G * .30), nb, lerp(nb, hc, .55), hc + V(0, -.08, -.06) * H], [G * .78, G * .66, G * .56, G * .54], k * 1.3); b.chain([f'tail{min(i, 4)}' for i in range(6)], [V(0, leg + .07, hz - G * .35)] + tail[1:], [G * .66] + list(np.array(tr) * G / .33), k)
         m = limb; b.ell('faR', [fx * .90, leg - .02, cz], [.135 * m, .225, .185 * m], .07); b.cap('faR', [fx * .95, leg - .06, cz], [fx, leg * .56, cz - .02], .135 * m, .108 * m, .06); b.cap('fbR', [fx, leg * .57, cz - .02], [fx + .012, leg * .19, wz], .112 * m, .098 * m, .04)
-        b.ell('baR', [bx * .86, leg - .07, hz + .02], [.155 * m, .275, .235 * m], .08, rot(-12, 0, 6)); b.cap('baR', [bx * .92, leg - .1, hz + .04], [bx + .02, leg * .56, hz + .11], .155 * m, .112 * m, .06); b.cap('bbR', [bx + .02, leg * .56, hz + .09], [bx + .02, leg * .30, hz - .13], .110 * m, .084 * m, .045); b.cap('bcR', [bx + .02, leg * .30, hz - .13], [bx + .02, .10, hz - .05], .084 * m, .092 * m, .04)
-        s.claws = []; s._paw('fcR', s.fp + V(0, 0, .0), .150 * paw, toes); s._paw('bcR', s.bp + V(0, 0, -.02), .150 * paw, toes); return s
+        if hind: b.ell('baR', [bx * .86, leg - .07, hz + .02], [.155 * m, .275, .235 * m], .08, rot(-12, 0, 6)); b.cap('baR', [bx * .92, leg - .1, hz + .04], [bx + .02, leg * .56, hz + .11], .155 * m, .112 * m, .06); b.cap('bbR', [bx + .02, leg * .56, hz + .09], [bx + .02, leg * .30, hz - .13], .110 * m, .084 * m, .045); b.cap('bcR', [bx + .02, leg * .30, hz - .13], [bx + .02, .10, hz - .05], .084 * m, .092 * m, .04)
+        s.claws = []; s._paw('fcR', s.fp + V(0, 0, .0), .150 * paw, toes); hind and s._paw('bcR', s.bp + V(0, 0, -.02), .150 * paw, toes); return s
     def _paw(s, bone, c, r, toes):
         s.b.ell(bone, c + V(0, r * .60, 0), [r * .98, r * .66, r * 1.10], .05)
         for i in range(toes): a = (i - (toes - 1) / 2) * (.62 if toes == 3 else .46); q = c + V(np.sin(a) * r * 1.12, r * .42, .02 + np.cos(a) * r * 1.05); s.b.ell(bone, q, [r * .43, r * .42, r * .54], .018, rot(0, np.degrees(a) * .8, 0)); s.claws.append((bone, q + V(np.sin(a) * r * .40, -r * .02, np.cos(a) * r * .40), V(np.sin(a) * .8, 0, np.cos(a)), r))
@@ -106,7 +106,7 @@ class Kit:
         T = np.radians(tilt); g = lambda ph, al: c + R * 1.0 * unit(d * np.cos(al) + ((u * np.cos(ph) + w * np.sin(ph)) * np.cos(T) + (w * np.cos(ph) - u * np.sin(ph)) * np.sin(T) * (1 if u[0] > 0 else -1)) * np.sin(al)); up = np.radians(upper); lo = np.radians(lower)
         for i in range(12):
             a0, a1 = np.pi * i / 12, np.pi * (i + 1) / 12; al = lambda a: lerp(lo, up, np.sin(a) ** .7); s.b.cap('head', g(a0, al(a0)), g(a1, al(a1)), R * .20, None, .030 * s.H); s.b.cap('head', g(-a0, lo), g(-a1, lo), R * .150, None, .016 * s.H)
-        s.eyes.append((c, R, unit(d + V(0, 0, fwd)), squash)); s.ec, s.er = c, R
+        s.eyes.append((c, R, unit(d + V(0, 0, fwd)), squash)); s.ec, s.er = c, R; u_ = u if u[0] > 0 else -u; s.eR = np.stack([u_ * np.cos(T) + w * np.sin(T), w * np.cos(T) - u_ * np.sin(T), d], 1)
     # -- hard parts
     def hard(s, pts, rad, mat, bone, mirror=True, **k): s.parts.append((sweep(pts, rad, **k), mat, bone, mirror))
     def tuft(s, root, d, length, w, bone, mat=4, bend=(0, -.25, 0), mirror=True, flat=.45, n=9, seg=8, up=(0, 1, 0)):
@@ -136,6 +136,21 @@ class Kit:
                 a = lerp(a0, a1, (i + .5 * (r % 2) + .25) / count); 
                 if a > a1: continue
                 n_ = u * np.cos(a) + V(1, 0, 0) * np.sin(a); p, sn = s.on(C[j], n_, rad); q = s.r.uniform(1 - var, 1 + var); k_ = L_(t, a) if callable(L_) else L_; s.lock(p, np.asarray(flow, float) + n_ * lift + V(0, 0, 0) + s.r.normal(size=3) * .06, k_ * q, w * (.8 + .4 * q), bn, sn, droop, mirror=np.sin(a) > .12, mat=mat)
+    def shell(s, prims, bone, cut=None, mat=7, res=.006, gap=.004, tris=5000, mirror=False, under=None, skinned=None, box=None):
+        """A separate solid worn over the body: masks and armour. prims(Body) adds its muscles; cut(P) returns a field to carve away (<0 is removed), so breaks can differ left to right."""
+        from skimage.measure import marching_cubes
+        # skinned=(thickness, region): also cover the body surface wherever region(P) < 0, which keeps masks in one piece
+        q = Body(); prims(q); A2 = q.arrays(); Ab = s.b.arrays() if under is None else under; lo = np.min([np.minimum(p[2:5], p[5:8]) - max(p[8], p[9]) if p[0] == 0 else np.array(p[2:5]) - max(p[5:8]) for p in q.p if p[-1] > 0], 0) - res * 3; hi = np.max([np.maximum(p[2:5], p[5:8]) + max(p[8], p[9]) if p[0] == 0 else np.array(p[2:5]) + max(p[5:8]) for p in q.p if p[-1] > 0], 0) + res * 3; lo, hi = (lo, hi) if box is None else (np.minimum(lo, box[0]), np.maximum(hi, box[1])); lo[0] = -res * 2 if mirror else -hi[0]
+        n = np.ceil((hi - lo) / res).astype(int) + 1; g = np.stack(np.meshgrid(*[lo[i] + np.arange(n[i]) * res for i in range(3)], indexing='ij'), -1).reshape(-1, 3); d = field(A2, g); fb = field(Ab, g)
+        if skinned is not None: e = np.maximum(fb - skinned[0], skinned[1](g)); kk = skinned[2] if len(skinned) > 2 else .012; hh = np.clip(kk - np.abs(d - e), 0, None) / kk; d = np.minimum(d, e) - hh * hh * kk * .25; cu = np.array([p for p in A2 if p[-1] < 0]); cu = None if not len(cu) else cu
+        if skinned is not None and cu is not None:
+            for c_ in cu: one_ = c_.copy(); one_[-1] = 1; d = np.maximum(d, -field(one_[None], g))
+        m = d < res * 2.5; b = np.full(len(g), 1., np.float32); b[m] = np.maximum(d[m], gap - fb[m])
+        if cut is not None: b[m] = np.maximum(b[m], -cut(g[m]))
+        b = b.reshape(n); b[[0, -1]] = 1; b[:, [0, -1]] = 1; b[:, :, [0, -1]] = 1; v, f, _, _ = marching_cubes(b, 0.); v = v * res + lo; f = f[:, ::-1]; v, f = fs.simplify(v.astype(np.float32), f.astype(np.int32), target_count=min(tris, len(f) - 2), agg=2); v = v.astype(float); nn = normals(v, f)
+        vol = np.einsum('ij,ij->i', v[f[:, 0]], np.cross(v[f[:, 1]], v[f[:, 2]])).sum()
+        if vol < 0: f = f[:, ::-1]
+        s.parts.append(((v, f, np.zeros(len(v))), mat, bone, mirror)); return v
     def crest(s, pts, count, size, mat=1, lean=.75, flat=.42, start=.03, bone=None, seg=12):
         C = catmull(pts, 240); T = np.gradient(C, axis=0); zt = [q[2] for q in s.tail]
         for i in range(count):
@@ -159,7 +174,7 @@ class Kit:
         rgb, hm, ro, em = np.zeros((len(P), 3)), np.zeros(len(P)), np.full(len(P), .6), np.zeros((len(P), 3)); sk = mt == 0; s.mesh = (v, f2[(mat[f2] == 0).all(1)], n); rgb[sk], hm[sk], ro[sk], em[sk] = skin_paint(P[sk], N[sk])
         ed = np.full(len(P), 9.); q6 = mt == 6
         if q6.any(): ed[q6] = cKDTree(np.vstack(s.fil)).query(P[q6], workers=-1)[0]
-        for k in range(1, 7):
+        for k in range(1, 8):
             q = mt == k
             if q.any(): rgb[q], hm[q], ro[q], em[q] = hard_paint(k, P[q], sv[q], N[q], ed[q])
         ao = occlusion(A, P, N); ao[~sk] = np.maximum(ao[~sk], .6); H_ = np.zeros((S, S)); H_[m] = hm; blur = gaussian_filter(H_, S / 300.) / np.maximum(gaussian_filter(m.astype(float), S / 300.), .05); cv = np.clip((hm - blur[m]) * 150, -1, 1); rgb = rgb * (1 + .22 * cv)[:, None]; warm = 1 - ao; rgb = rgb * mix(np.ones((len(P), 3)), V(.80, .52, .50), np.clip(warm * 1.05, 0, 1))
@@ -192,11 +207,11 @@ class Kit:
 def flatten(q, k):
     v, f, s = q; n = len(v) - 1; rings = v[:n].reshape(-1, round(n / max(1, len(np.unique(s[:n])))), 3); c = rings.mean(1, keepdims=True); ax = rings[:, rings.shape[1] // 4] - c[:, 0]; ax = ax / (np.linalg.norm(ax, axis=1, keepdims=True) + 1e-9); d = rings - c; rings = c + d - ax[:, None] * (d * ax[:, None]).sum(2, keepdims=True) * (1 - k); return np.vstack([rings.reshape(-1, 3), v[-1:]]), f, s
 
-def paint_eye(top='#7a1d05', low='#ffb52e', ring='#2a0905', white='#fff3df', slit=.30, tall=.62, iris=.74, glow=.35, pupil='#0a0406', S=512):
+def paint_eye(top='#7a1d05', low='#ffb52e', ring='#2a0905', white='#fff3df', slit=.30, tall=.62, iris=.74, glow=.35, pupil='#0a0406', S=512, shine=1.):
     """A painted storybook eye: dark top, bright bowl below, soft pupil and two catch lights."""
     y, x = np.mgrid[0:S, 0:S] / (S - 1) * 2 - 1; x, y = x / .49, y / .49; r = np.hypot(x, y); a = np.arctan2(y, x); fib = noise3(np.stack([np.cos(a) * 6, np.sin(a) * 6, r * .8], -1).reshape(-1, 3), 2.2, 3).reshape(S, S); c = mix(hexc(white), hexc(white) * V(.62, .55, .58), smooth(.1, -1., y)); I = mix(hexc(top), hexc(low), smooth(-.55, .55, y + (fib - .5) * .35)); I = I * (.80 + .45 * fib)[..., None]; bowl = np.exp(-((x / .42) ** 2 + ((y - .40) / .24) ** 2)); I = I + hexc(low) * bowl[..., None] * .55
     I = mix(I, hexc(ring), smooth(iris * .82, iris * .98, r)); c = mix(c, I, smooth(iris + .02, iris - .01, r)); p = np.hypot(x / slit, y / tall) ; c = mix(c, hexc(pupil), smooth(1.06, .92, p)); e = mix(np.zeros((S, S, 3)), I * glow, smooth(iris, iris - .1, r) * (1 - smooth(1.06, .92, p))); sh = smooth(-.30, -.85, y); c = c * (1 - .55 * sh)[..., None]
-    for X, Y, R, k in ((-.27, -.33, .175, 1.), (.26, .30, .085, .75)): q = smooth(R, R * .8, np.hypot(x - X, y - Y)) * k; c = mix(c, V(1, 1, 1), q); e = mix(e, V(.9, .9, .9), q)
+    for X, Y, R, k in ((-.27, -.33, .175, 1.), (.26, .30, .085, .75)): q = smooth(R, R * .8, np.hypot(x - X, y - Y)) * k * shine; c = mix(c, V(1, 1, 1), q); e = mix(e, V(.9, .9, .9), q)
     f = lambda z: Image.fromarray((srgb(z) * 255 + .5).astype(np.uint8)); return f(c), f(e)
 
 # ---- paint helpers ----
@@ -220,3 +235,24 @@ def spill(P, N, src):
     o = np.zeros(len(P))
     for c, r, k in src: d = np.asarray(c, float) - P; l = np.linalg.norm(d, axis=1); o += k * np.exp(-(l / r) ** 2) * (.35 + .65 * np.clip((d * N).sum(1) / (l + 1e-6), 0, 1))
     return o
+
+def ribbon(k, root, d, L_, w, bones, wave=.12, droop=.25, region=0, side=None, U=22, K_=6, ph=0., taper=.35, mirror=True):
+    """A flowing silk-like fin: a wavy strip that starts at root and trails along d."""
+    d = unit(d); sd = unit(np.cross(d, V(0, 1, 0)) if side is None else side); up_ = np.cross(sd, d); t = np.linspace(0, 1, 9); c = []
+    for q in (-1., 0., 1.): c.append(np.asarray(root, float) + d * (t * L_)[:, None] + up_ * (np.sin(t * 5.2 + ph + q * .5) * wave * L_ * t * .8)[:, None] - V(0, 1, 0) * (droop * L_ * t ** 2)[:, None] + sd * (q * w * (.30 + .9 * np.sin(np.pi * np.clip(t * .8 + .12, 0, 1))) * (1 - t * (1 - taper)))[:, None])
+    k.sheet(c, [bones] * 3, .0, .10, region, U, K_)
+
+def cracks(P, cell, seed=0, warp=.35, wid=.045):
+    """Fracture lines between irregular shards. Returns line strength, shard id noise and distance to the nearest line in cells."""
+    w = np.stack([noise3(P + o + seed, 2.2 / cell, 2) for o in (0., 5.1, 11.7)], 1) - .5; Q = P / cell + w * warp * 2; b = np.floor(Q).astype(np.int64); d1 = np.full(len(P), 9.); d2 = np.full(len(P), 9.); id1 = np.zeros(len(P))
+    for i in range(-1, 2):
+        for j in range(-1, 2):
+            for l in range(-1, 2):
+                c = b + np.array([i, j, l]); hs = ((c[:, 0] * 73856093) ^ (c[:, 1] * 19349663) ^ (c[:, 2] * 83492791)) + seed * 7919; r = np.stack([((hs * m_) % 1000003) / 1000003. for m_ in (1103, 7477, 3571)], 1); d = np.linalg.norm(c + r - Q, axis=1); n = d < d1; d2 = np.where(n, d1, np.minimum(d2, d)); id1 = np.where(n, r[:, 0], id1); d1 = np.where(n, d, d1)
+    e = d2 - d1; return smooth(wid, wid * .35, e), id1, e
+
+def poly(a, b, pts):
+    """Signed distance to a 2D outline, negative inside."""
+    p = np.asarray(pts, float); d = np.full(len(a), 9.); s = np.zeros(len(a), bool)
+    for i in range(len(p)): (x0, y0), (x1, y1) = p[i], p[(i + 1) % len(p)]; ex, ey = x1 - x0, y1 - y0; t = np.clip(((a - x0) * ex + (b - y0) * ey) / (ex * ex + ey * ey + 1e-12), 0, 1); d = np.minimum(d, np.hypot(a - x0 - t * ex, b - y0 - t * ey)); c = ((y0 > b) != (y1 > b)); s ^= c & (a < (x1 - x0) * (b - y0) / (y1 - y0 + 1e-12) + x0)
+    return np.where(s, -d, d)

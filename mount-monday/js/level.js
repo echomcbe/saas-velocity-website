@@ -39,7 +39,7 @@ export function build() {
   const local = (q, x, yy, z) => [q.at[0] + cos(q.th) * x + sin(q.th) * z, q.at[1] + yy, q.at[2] - sin(q.th) * x + cos(q.th) * z], bean = (x = 0, h = 1.1, z = 0, q = last) => beans.push(local(q, x, h, z)), arc = (n, x0, x1, h, up) => { for (let i = 0; i < n; i++) { const u = n > 1 ? i / (n - 1) : .5; bean(x0 + (x1 - x0) * u, h + up * 4 * u * (1 - u)); } }, bell = (id, name, line) => bells.push({ id, on: last.id, name, line, at: local(last, 0, 0, 0), y: last.at[1], th: last.th });
 
   // ---- 6 AM, the bedroom ----
-  zone = 0; add(P.bed(), 0, 0, { out: .6 }); const bed = last, start = [...local(bed, -3.2, 0, 0), bed.th + PI / 2]; way.pop(); way.push({ id: bed.id, dx: 6 });
+  zone = 0; add(P.bed(), 0, 0, { out: .6 }); const bed = last, start = [...local(bed, -3.2, 0, 0), bed.th + PI / 2]; way.pop(); way.push({ id: bed.id, dx: 6 }); { const a = local(bed, -5.7, 3.42, -2.3); put({ kind: 'alarm', half: 1.2, own: 1, shapes: [box(0, -1.25, 0, 1.1, 1.25, .45, T('metal'))] }, 0, 0, 0); const q = pieces[pieces.length - 1]; q.at = a; q.th = q.yaw = bed.th; }
   add(P.book(3.6, .8, 3), .5, 1); bean(); add(P.book(3.2, .7, 2.6), 1.3, 1, { yaw: .2, out: .4 }); bean(); add(P.books(3), 1.7, 1.1, { yaw: -.15 });
   add(P.pillow(3.2), 1.5, -.5, { hint: 'bounce' }); arc(3, 0, 2.4, 2, .6); add(P.drawers(3.8, 5.4), 1.1, 3.5, { out: -.3 }); bean(0, 1.1, .6);
   add(P.clockface(3.3), 1.6, .7, { out: .3 }); { const c = last; put(P.hand(3.05), c.th, c.rad, c.at[1] + .42, { move: { k: 'spin', v: -1.05 } }); } bean(0, 1.6);
@@ -58,7 +58,7 @@ export function build() {
   add(P.cereal(3, 7), 1.3, 4.7, { out: -.3 }); bean(); add(P.knife(6.6), 1.5, .5, { yaw: -.05 }); arc(3, -2, 2, 1.1, 0); add(P.egg(1.35), 2.1, .9, { out: .1, exact: 1 }); bean(0, 1.2);
   for (let i = 0; i < 4; i++) { add(P.hoop(1.25), i ? 1.7 : 1.9, i ? .55 : .3, { out: [.5, -.5, .6, -.2][i], move: { k: 'sink', d: 5, v: 1.15 }, hint: 'sink' }); if (i % 2) bean(); }
   add(P.milk(2.6, 5.6), 1.7, 1.2); bean(); add(P.spoon(5.6), 1.6, .4, { move: { k: 'wobble', a: .16, p: 3.4 } }); arc(2, -1.4, 1.4, 1.1, 0); add(P.pancakes(2.1, 5), 1.7, .3, { out: .3, hint: 'bounce' }); arc(3, .2, 2.6, 2.4, .6);
-  add(P.kettle(), 1, 2.8, { out: -.1 }); { const k = last; winds.push({ ...(([x, yy, z]) => ({ x, y: yy, z }))(local(k, 4.1, -2.4, 0)), r: 1.75, h: 8.6, v: 7.4 }); bean(4.1, 2, 0); bean(4.1, 4, 0); }
+  add(P.kettle(), 1, 2.8, { out: -.1 }); { const k = last; winds.push({ ...(([x, yy, z]) => ({ x, y: yy, z }))(local(k, 4.1, -2.4, 0)), r: 1.8, h: 11, v: 7.4 }); bean(4.1, 2, 0); bean(4.1, 4, 0); }
   add(P.plate(2.4), 4.6, 5.6, { out: .1, hint: 'steam', exact: 1 }); bean(); add(P.pan(2.4), 2, .7, { yaw: PI, half: 0 }); add(P.toast(2.8), 2.2, 1.2, { yaw: .3, out: .5 }); bean(); add(P.butter(3.6), 2, .7, { pitch: -.1 }); add(P.toast(2.4), 1.8, .9, { yaw: -.2, out: -.4 }); bean(); add(P.plate(1.8), 2, .8, { move: { k: 'spin', v: -1.3 }, out: .5 }); add(P.mug(1.4, 4), 2, 1.1); add(P.shelf(11, 7), 1.8, 60 - y, { out: .8 }); bell('eight', '8:00 AM', 'Traffic'); bean(-2, 1.1, -2.4); bean(2, 1.1, 2.4);
 
   // ---- 8 AM, traffic ----

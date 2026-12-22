@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One Page Higher</title>
+<meta name="claude:search" content="One Page Higher is a calm 3D rock climbing game with a story. Climb real scanned cliffs one hold at a time, solve each wall as a puzzle, find the page your grandmother hid at the top, then ski down through a snowy forest to the sea and light the lanterns on the way. Works on phones and computers.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2430">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view" aria-label="The mountain" tabindex="0"></canvas>
+<div id="veil"></div>
+<div id="film" aria-hidden="true"></div>
+<main id="ui">
+  <section id="load" class="screen on"><h1>One Page Higher</h1><p id="loadtext">Carrying the mountain in</p><div class="line"><i id="bar"></i></div></section>
+  <section id="title" class="screen"><div class="low"><h1>One Page Higher</h1><p class="sub">A quiet climb, a letter in seven pages, and a long way down on skis.</p><div class="row"><button id="play" class="big">Start climbing</button><button id="more" class="ghost">Camp</button></div></div></section>
+  <section id="hud" class="screen"><div class="top"><button id="pause" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><div id="where"></div></div><div id="tell" role="status"></div><div class="bottom"><div id="meters"><div class="meter" id="breath"><b>Breath</b><span></span></div><div class="meter" id="warmth"><b>Warm hands</b><span></span></div></div><div class="tools"><button id="undo">Step back</button><button id="hint">Hint</button></div></div></section>
+  <section id="skihud" class="screen"><div class="top"><button id="pause2" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><div id="lit"></div></div><div id="tell2" role="status"></div></section>
+  <section id="film-text" class="screen"><p id="line"></p><button id="skip" class="ghost">Skip</button></section>
+  <section id="summit" class="screen"><div class="low"><p class="sub" id="sumtext"></p><div class="row"><button id="read" class="big">Open the tin box</button><button id="photo1">Save this view</button></div></div></section>
+  <section id="letter" class="screen"><article class="paper"><header>Page one of seven</header><div id="words"></div><footer>June</footer></article><div class="row"><button id="down" class="big">Put on the skis</button></div></section>
+  <section id="camp" class="screen"><div class="sheet"><div class="head"><h2 id="camptitle">Camp</h2><button id="closecamp" class="round" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="campbody"></div></div></section>
+  <section id="menu" class="screen"><div class="sheet small"><h2>Paused</h2><button id="resume" class="big">Carry on</button><button id="ledge">Go back to the last ledge</button><button id="photo2">Save this view</button><button id="tocamp">Go to camp</button><label class="tog"><span>Music</span><input type="checkbox" id="mus"></label><label class="tog"><span>Sound</span><input type="checkbox" id="snd"></label><label class="tog"><span>Less camera movement</span><input type="checkbox" id="calm"></label></div></section>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

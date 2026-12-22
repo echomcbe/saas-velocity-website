@@ -10,12 +10,12 @@ from bl_ext.user_default.mpfb.services.targetservice import TargetService
 D = LocationService.get_user_data(); R = lambda a, c, b: {'asian': a, 'caucasian': c, 'african': b}
 # sex (1 = male), age (.19 = ten years, .5 = 25, 1 = 90), muscle, weight, height; skin; hair; clothes with a tint each
 FOLK = {
-    'marta': dict(m=(0, .8, .72, .66, .5), race=R(0, 1, 0), skin='old_caucasian_female', hair=('rehmanpolanski_hair_bun_brown', (.72, .7, .68)), wear=[('toigo_fisherman_sweater', (.2, .33, .47)), ('toigo_wool_pants', (.36, .3, .25)), ('toigo_ankle_boots_female', (.24, .16, .11))], brow='eyebrow010', neck=.1),
-    'pip': dict(m=(.6, .2, .5, .5, .5), race=R(.2, .4, .4), skin='young_african_male', hair=('cortu_short_messy_hair', (.16, .11, .08)), wear=[('toigo_fisherman_sweater', (.84, .58, .16)), ('cortu_cargo_pants', (.3, .36, .44)), ('toigo_ankle_boots_male', (.36, .22, .14)), ('jujube_newsboy_cap', (.42, .26, .18))], brow='eyebrow006', neck=.1),
-    'ona': dict(m=(0, .94, .4, .62, .4), race=R(1, 0, 0), skin='old_asian_female', hair=('rehmanpolanski_hair_bun_brown', (.86, .85, .84)), wear=[('janexx_old_female_sweater', (.62, .2, .18)), ('toigo_wool_pants', (.26, .27, .33)), ('toigo_ankle_boots_female', (.28, .18, .13)), ('kwnet_at_optical_glasses', None)], brow='eyebrow001', neck=.1),
-    'ilse': dict(m=(0, .58, .5, .45, .5), race=R(0, 1, 0), skin='toigo_light_skin_female_freckles', hair=('braid01', (.6, .32, .15)), wear=[('mindfront_lusekofta', None), ('cortu_cargo_pants', (.34, .33, .26)), ('toigo_ankle_boots_female', (.4, .25, .15))], brow='eyebrow008', neck=.12),
-    'bram': dict(m=(1, .7, .66, .7, .47), race=R(0, 0, 1), skin='middleage_african_male', hair=None, wear=[('elvs_hooded_sweat_jacket1', (.3, .38, .22)), ('toigo_wool_pants', (.38, .32, .26)), ('toigo_ankle_boots_male', (.26, .18, .13)), ('wdg_scruffy_beard', (.42, .41, .4)), ('elvs_slouchy_beanie1', (.72, .36, .12))], brow='eyebrow011', neck=.24),
-    'jonas': dict(smile=.5, m=(1, .97, .4, .46, .5), race=R(0, 1, 0), skin='old_caucasian_male', hair=('short02', (.86, .85, .83)), wear=[('mindfront_knitted_sweater_01', (.68, .62, .5)), ('toigo_wool_pants', (.24, .28, .34)), ('toigo_ankle_boots_male', (.24, .17, .12)), ('rehmanpolanski_beard_viking', (.88, .87, .85)), ('elvs_male_flat_cap1', (.35, .33, .3))], brow='eyebrow012', neck=.1),
+    'marta': dict(m=(0, .8, .72, .66, .5), race=R(0, 1, 0), skin='old_caucasian_female', warm=(1, .9, .8), hair=('rehmanpolanski_hair_bun_brown', (.72, .7, .68)), wear=[('toigo_fisherman_sweater', (.2, .33, .47)), ('toigo_wool_pants', (.36, .3, .25)), ('toigo_ankle_boots_female', (.24, .16, .11))], brow='eyebrow010', neck=.1),
+    'pip': dict(hem=.03, m=(.6, .2, .5, .5, .5), race=R(.2, .4, .4), skin='young_african_male', hair=(os.environ.get('PIPH', 'short04'), (.13, .09, .07)), wear=[('toigo_fisherman_sweater', (.84, .58, .16)), ('cortu_cargo_pants', (.3, .36, .44)), ('toigo_ankle_boots_male', (.36, .22, .14)), ('jujube_newsboy_cap', (.42, .26, .18))], brow='eyebrow006', neck=.1),
+    'ona': dict(m=(0, .94, .4, .62, .4), race=R(1, 0, 0), skin='old_asian_female', hair=('rehmanpolanski_hair_bun_brown', (.86, .85, .84)), wear=[('mindfront_knitted_sweater_02', (.6, .17, .15)), ('toigo_wool_pants', (.26, .27, .33)), ('toigo_ankle_boots_female', (.28, .18, .13)), ('kwnet_at_optical_glasses', None)], brow='eyebrow001', neck=.1),
+    'ilse': dict(hem=.02, m=(0, .58, .5, .45, .5), race=R(0, 1, 0), skin='toigo_light_skin_female_freckles', warm=(1, .93, .87), hair=('braid01', (.6, .32, .15)), wear=[('mindfront_lusekofta', None), ('cortu_cargo_pants', (.34, .33, .26)), ('toigo_ankle_boots_female', (.4, .25, .15))], brow='eyebrow008', neck=.12),
+    'bram': dict(m=(1, .7, .66, .7, .47), race=R(0, 0, 1), skin='middleage_african_male', hair=None, wear=[('toigo_fisherman_sweater', (.2, .33, .2)), ('toigo_wool_pants', (.38, .32, .26)), ('toigo_ankle_boots_male', (.26, .18, .13)), (os.environ.get('BRAMB', 'grinsegold_beard_sigmund_wip'), (.3, .28, .27)), ('elvs_slouchy_beanie1', (.72, .36, .12))], brow='eyebrow011', neck=.24),
+    'jonas': dict(smile=.5, m=(1, .97, .4, .46, .5), race=R(0, 1, 0), skin='old_caucasian_male', warm=(1, .93, .85), hair=('short02', (.86, .85, .83)), wear=[('mindfront_knitted_sweater_01', (.68, .62, .5)), ('toigo_wool_pants', (.24, .28, .34)), ('toigo_ankle_boots_male', (.24, .17, .12)), ('rehmanpolanski_beard_viking', (.88, .87, .85)), ('elvs_male_flat_cap1', (.35, .33, .3))], brow='eyebrow012', neck=.1),
 }
 P = FOLK[WHO]; info = TargetService.get_default_macro_info_dict(); g, a, mu, we, he = P['m']; info.update(gender=g, age=a, muscle=mu, weight=we, height=he, cupsize=.4, firmness=.4, race=P['race'])
 for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
@@ -55,8 +55,14 @@ for o, tint, size in sorted(parts, key=lambda q: -q[2]):
     if img: p = pixels(img, size)
     else: p = np.ones((size, size, 4), np.float32); p[..., :3] = ms[0].diffuse_color[:3] if ms else .5
     if tint and tint != (1, 1, 1): # dye it: keep the light and dark of the cloth, change the colour
-        lum = p[..., :3] @ np.array([.3, .59, .11], np.float32); w = p[..., 3] > .3; g = lum / max(.02, float(np.median(lum[w])) if w.any() else .5); p[..., :3] = np.clip(np.array(tint, np.float32) * (np.clip(g, 0, 2.6) ** (.45 if 'hair' in o.name.lower() or 'braid' in o.name or 'beard' in o.name else .85))[..., None], 0, 1)
-    if o is body: p[..., 3] = 1
+        lum = p[..., :3] @ np.array([.3, .59, .11], np.float32); w = p[..., 3] > .3; hairy = any(k in o.name.lower() for k in ('hair', 'braid', 'short0', 'beard'))
+        if hairy and w.any(): # even out dark roots and patches, keep the strands
+            k = max(3, size // 80); W1, L1 = w.astype(np.float32), lum * w
+            for ax in (0, 1):
+                for _ in range(2): W1, L1 = (sum(np.roll(q, d, ax) for d in range(-k, k + 1)) / (2 * k + 1) for q in (W1, L1))
+            lum = np.where(w, lum / np.maximum(L1 / np.maximum(W1, 1e-3), .02), 1)
+        g = lum / max(.02, float(np.median(lum[w])) if w.any() else .5); p[..., :3] = np.clip(np.array(tint, np.float32) * (np.clip(g, 0, 2.6) ** (.6 if hairy else .85))[..., None], 0, 1)
+    if o is body: p[..., 3] = 1; p[..., :3] *= np.array(P.get('warm', (1, 1, 1)), np.float32)
     col[y:y + size, x:x + size] = p
     if nm: nm.colorspace_settings.name = 'Non-Color'; nor[y:y + size, x:x + size] = pixels(nm, size)
     uv = o.data.uv_layers.active.data; q = np.empty(len(uv) * 2, np.float32); uv.foreach_get('uv', q); q = q.reshape(-1, 2)
@@ -85,6 +91,10 @@ for o, *_ in parts:
     n.vertex_groups.clear()
     if any(k in o.name for k in ('pants', 'sweat', 'lusek')): # tuck the trousers under the jumper
         zs = [v.co.z for v in me.vertices]; top, low = max(zs), min(zs)
+        if 'pants' not in o.name: # a shorter jumper does not fall between the knees when they sit
+            up = P.get('hem', .07); body0 = {i for t in ('Hips', 'Spine02', 'Spine01', 'LeftUpLeg', 'RightUpLeg') for i in W.get(t, {})}
+            for v in me.vertices:
+                if v.index in body0 and v.co.z < low + .24: v.co.z = low + up + (v.co.z - low) * (.24 - up) / .24
         for v in me.vertices:
             f = max(0, 1 - (top - v.co.z) / .16) if 'pants' in o.name else max(0, 1 - (v.co.z - low) / .3)
             v.co -= v.normal * (.022 * f) if 'pants' in o.name else v.normal * (-.016 * f)

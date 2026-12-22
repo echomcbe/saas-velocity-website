@@ -4,11 +4,12 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), m4 = new T.Matrix4();
 const face = (u, f) => { const g = f.clone().addScaledVector(u, -f.dot(u)).normalize(), s = V().crossVectors(u, g); return new T.Quaternion().setFromRotationMatrix(m4.makeBasis(s, u, g)); };
 const turn = yaw => { const f = V(Math.sin(yaw), 0, Math.cos(yaw)); return { f, r: V(-f.z, 0, f.x), u: V(0, 1, 0) }; };
 // p: a point on the ground. t: seconds, for breathing. ground(x, z): how high the ground is there.
-export function stand(hero, p, yaw, t, ground, look = 0) {
+export function stand(hero, p, yaw, t, ground, look = 0, o = {}) {
   const { f, r, u } = turn(yaw), b = Math.sin(t * 1.4) * .008, sway = Math.sin(t * .5) * .02; const hip = p.clone().addScaledVector(r, sway).add(V(0, .9 + b * .4, 0)), up = u.clone().addScaledVector(r, -sway * .8).addScaledVector(f, .03).normalize();
   const feet = [0, 1].map(i => { const s = i ? 1 : -1, q = p.clone().addScaledVector(r, s * .13).addScaledVector(f, s * .04); q.y = ground(q.x, q.z) + .01; return { p: q, toe: f.clone().addScaledVector(r, s * .22).normalize(), up: u, pole: f.clone().addScaledVector(r, s * .1) }; }); hip.y = Math.min(feet[0].p.y, feet[1].p.y) + .9 + b * .4;
   const hands = [0, 1].map(i => { const s = i ? 1 : -1, q = hip.clone().addScaledVector(r, s * .29).addScaledVector(f, .07 + s * sway * .5).add(V(0, -.2 + b, 0)); return { p: q, dir: V(0, -1, 0).addScaledVector(f, .15).normalize(), palm: r.clone().multiplyScalar(-s), pole: f.clone().multiplyScalar(-1).addScaledVector(r, s * .5), curl: .35, grip: .5, shrug: 0 }; });
-  hero.pose({ hip, hipQ: face(up, f), chestQ: face(up.clone().addScaledVector(f, .02 + b).normalize(), f), head: f.clone().addScaledVector(r, Math.sin(t * .27) * .25 + look).add(V(0, .06 + Math.sin(t * .19) * .06, 0)), hands, feet });
+  if (o.hands) o.hands(hands);
+  hero.pose({ hip, hipQ: face(up, f), chestQ: face(up.clone().addScaledVector(f, .02 + b).normalize(), f), head: o.look ? o.look : f.clone().addScaledVector(r, Math.sin(t * .27) * .25 + look).add(V(0, .06 + Math.sin(t * .19) * .06, 0)), hands, feet });
 }
 export function sit(hero, p, yaw, t, ground, letter, o = {}) {
   const { f, r, u } = turn(yaw), b = Math.sin(t * 1.3) * .008, hip = p.clone().add(V(0, .14, 0)), up = u.clone().addScaledVector(f, letter ? .3 : .16 + b).normalize();

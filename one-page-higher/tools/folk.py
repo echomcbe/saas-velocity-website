@@ -15,13 +15,16 @@ FOLK = {
     'ona': dict(m=(0, .94, .4, .62, .4), race=R(1, 0, 0), skin='old_asian_female', hair=('rehmanpolanski_hair_bun_brown', (.86, .85, .84)), wear=[('janexx_old_female_sweater', (.62, .2, .18)), ('toigo_wool_pants', (.26, .27, .33)), ('toigo_ankle_boots_female', (.28, .18, .13)), ('kwnet_at_optical_glasses', None)], brow='eyebrow001', neck=.1),
     'ilse': dict(m=(0, .58, .5, .45, .5), race=R(0, 1, 0), skin='toigo_light_skin_female_freckles', hair=('braid01', (.6, .32, .15)), wear=[('mindfront_lusekofta', None), ('cortu_cargo_pants', (.34, .33, .26)), ('toigo_ankle_boots_female', (.4, .25, .15))], brow='eyebrow008', neck=.12),
     'bram': dict(m=(1, .7, .66, .7, .47), race=R(0, 0, 1), skin='middleage_african_male', hair=None, wear=[('elvs_hooded_sweat_jacket1', (.3, .38, .22)), ('toigo_wool_pants', (.38, .32, .26)), ('toigo_ankle_boots_male', (.26, .18, .13)), ('wdg_scruffy_beard', (.42, .41, .4)), ('elvs_slouchy_beanie1', (.72, .36, .12))], brow='eyebrow011', neck=.24),
-    'jonas': dict(m=(1, .97, .4, .46, .5), race=R(0, 1, 0), skin='old_caucasian_male', hair=('short02', (.86, .85, .83)), wear=[('mindfront_knitted_sweater_01', (.68, .62, .5)), ('toigo_wool_pants', (.24, .28, .34)), ('toigo_ankle_boots_male', (.24, .17, .12)), ('rehmanpolanski_beard_viking', (.88, .87, .85)), ('elvs_male_flat_cap1', (.35, .33, .3))], brow='eyebrow012', neck=.1),
+    'jonas': dict(smile=.5, m=(1, .97, .4, .46, .5), race=R(0, 1, 0), skin='old_caucasian_male', hair=('short02', (.86, .85, .83)), wear=[('mindfront_knitted_sweater_01', (.68, .62, .5)), ('toigo_wool_pants', (.24, .28, .34)), ('toigo_ankle_boots_male', (.24, .17, .12)), ('rehmanpolanski_beard_viking', (.88, .87, .85)), ('elvs_male_flat_cap1', (.35, .33, .3))], brow='eyebrow012', neck=.1),
 }
 P = FOLK[WHO]; info = TargetService.get_default_macro_info_dict(); g, a, mu, we, he = P['m']; info.update(gender=g, age=a, muscle=mu, weight=we, height=he, cupsize=.4, firmness=.4, race=P['race'])
 for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
 body = H.create_human(mask_helpers=True, detailed_helpers=True, extra_vertex_groups=True, feet_on_ground=True, scale=.1, macro_detail_dict=info)
 def find(kind, name, ext):
     p = os.path.join(D, kind, name); return os.path.join(p, sorted(f for f in os.listdir(p) if f.endswith(ext))[0])
+for t, w in (('mouth-angles-up', P.get('smile', .75)), ('mouth-laugh-lines-out', .35), ('mouth-dimples-in', .3)):
+    f = os.path.join(LocationService.get_mpfb_data('targets'), 'mouth', t + '.target.gz')
+    TargetService.load_target(body, f, weight=w, name=t)
 H.set_character_skin(find('skins', P['skin'], '.mhmat'), body, skin_type='GAMEENGINE', material_instances=False); arm = H.add_builtin_rig(body, 'mixamo')
 parts = [(body, (1, 1, 1), 1024)]
 def add(kind, name, tint, size, typ):

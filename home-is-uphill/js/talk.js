@@ -11,9 +11,9 @@ export class Talk {
   // Say some lines, one tap each.
   lines(list, then) { let i = 0; const next = () => { if (i >= list.length) { this.saying = 0; then(); return; } this.say(list[i++]); this.buttons([[i < list.length ? 'Go on' : 'Continue', next, true]]); }; next(); }
   say(text) { const e = $('talktext'); e.textContent = text; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); this.saying = Math.min(5, 1 + text.length * .045); this.g.snd.fx('talk', this.id === 'pip' ? 2 : this.id === 'bram' || this.id === 'jonas' ? 0 : 1); }
-  got(k, then) { this.g.snd.fx('photo'); this.say('You have ' + GEAR[k].name.replace(/^([A-Z])(?=[a-z]+ )/, (m, a) => /^June|^Jonas/.test(GEAR[k].name) ? a : a.toLowerCase()) + ' now. ' + GEAR[k].text); this.saying = 0; this.buttons([['Continue', then, true]]); }
+  got(k, then) { this.g.snd.fx('photo'); this.say('You have ' + GEAR[k].name.replace(/^([A-Z])(?=[a-z]+ )/, (m, a) => /^Marta|^Jonas/.test(GEAR[k].name) ? a : a.toLowerCase()) + ' now. ' + GEAR[k].text); this.saying = 0; this.buttons([['Continue', then, true]]); }
   menu(quiet) {
-    const P = PEOPLE[this.id], t = this.trip, heard = t.heard.includes(this.id), done = this.g.save.done > 0 && !t.told.includes(this.id); if (!quiet) { if (done && P.done) { t.told.push(this.id); this.g.keep(); this.say(P.done); } else this.say(P.again[(t.nights + this.n++) % P.again.length]); }
+    const P = PEOPLE[this.id], t = this.trip, heard = t.heard.includes(this.id), done = this.g.save.done > 0 && !t.told.includes(this.id); if (!quiet) { if (done && P.done) { t.told.push(this.id); this.g.keep(); this.lines(P.done, () => this.menu(true)); return; } else this.say(P.again[(t.nights + this.n++) % P.again.length]); }
     this.buttons([[heard ? 'Hear the story again' : P.ask, () => this.lines(P.story, () => this.told(heard)), !heard], ['Trade', () => this.trade(), heard], ['Say goodbye', () => this.close()]]);
   }
   told(before) { const P = PEOPLE[this.id], t = this.trip; this.say(P.after); this.buttons([['Continue', () => { if (!before) { t.heard.push(this.id); this.g.keep(); if (P.gave && this.gear(P.gave)) return this.got(P.gave, () => this.menu(true)); this.say('You know ' + P.name + ' a little better now, so ' + P.name + ' will trade with you for less.'); this.saying = 0; } this.menu(true); }, true]]); }

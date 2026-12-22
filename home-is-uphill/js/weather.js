@@ -21,6 +21,8 @@ export class Weather {
     let say = null; if (!hold && !force && o.next && this.said !== o.next) { this.said = o.next; say = SAY[o.next.k === 'rain' && this.white > .5 ? 'snow' : o.next.k]; }
     const g = this.g; g.t -= dt; if (this.wind < .3) { g.st = 'calm'; g.t = Math.max(g.t, 3); } else if (g.t <= 0) { if (g.st === 'calm') { g.st = 'warn'; g.t = this.early ? 3.4 : 1.7; } else if (g.st === 'warn') { g.st = 'blow'; g.t = 2.8; } else { g.st = 'calm'; g.t = 7 + Math.random() * 6; } } const to = g.st === 'blow' ? 1 : 0; this.gust += (to - this.gust) * (1 - Math.exp(-dt * (to ? 3.2 : 1.6))); this.aurora = (hold ? 0 : 1) * sm(1.98, 2.15, day) * (1 - Math.max(this.rain, this.mist)); return say || null;
   }
+  clear() { this.rain = this.wind = this.gust = this.wet = this.mist = 0; }
+  strike() { }
   get cloud() { return clamp(this.rain * 1.05 + this.mist * .35 + this.wind * .12, 0, 1); }
   // After the light for this hour has been set.
   light(world, cam, dt, px) { const c = this.cloud, k = 1 - .82 * c; U.uSunCol.value.multiplyScalar(k); world.sun.color.multiplyScalar(k); U.uStorm.value = c; U.uHaze.value.z = 1 + this.rain * 2.6 + this.mist * 30; U.uWind.value = 1 + this.wind * 1.5 + this.gust * this.wind * 3.2; U.uWet.value = this.wet; U.uBow.value = this.bow; U.uAur.value = this.aurora; const f = this.rain * (1 - this.white), u = this.u, w = 2.5 + this.wind * 4 + this.gust * 6; this.m.visible = f > .02; if (this.m.visible) { u.uK.value = f; u.uV.value.set(Math.sin(this.yaw) * w, -15, Math.cos(this.yaw) * w); u.uOff.value.addScaledVector(u.uV.value, dt); u.uC.value.copy(cam.position); u.uPx.value = px; } }

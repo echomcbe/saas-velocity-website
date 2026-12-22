@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>One Page Higher</title>
-<meta name="claude:search" content="One Page Higher is a calm 3D adventure about the journey up a mountain. Walk forest trails from a harbour village, watch day turn into night, sleep at campfires, climb real scanned cliffs as puzzles, find the page your grandmother hid at the top, then ski down to the sea and light the lanterns. Works on phones and computers.">
+<title>Home Is Uphill</title>
+<meta name="claude:search" content="Home Is Uphill is a calm 3D adventure about getting home. Aren keeps goats at the top of a mountain far to the north, and the sea has left him on the wrong island. Walk forest trails, sleep at campfires, fish, hunt, cook and trade, talk to six people, climb scanned cliffs as puzzles in wind, rain and snow, then ski down to the sea lighting lanterns. Works on phones and computers.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d2430">
 <link rel="stylesheet" href="css/style.css">
@@ -14,8 +14,8 @@
 <div id="film" aria-hidden="true"></div>
 <main id="ui">
   <div id="tell" role="status"></div><div id="got" role="status"></div>
-  <section id="load" class="screen on"><h1>One Page Higher</h1><p id="loadtext">Carrying the mountain in</p><div class="line"><i id="bar"></i></div></section>
-  <section id="title" class="screen"><div class="low"><h1>One Page Higher</h1><p class="sub">A long walk up a mountain, one letter in seven pages, and a fire every night.</p><div class="row"><button id="play" class="big">Start walking</button><button id="more" class="ghost">Camp</button></div></div></section>
+  <section id="load" class="screen on"><h1>Home Is Uphill</h1><p id="loadtext">Carrying the mountain in</p><div class="line"><i id="bar"></i></div></section>
+  <section id="title" class="screen"><div class="low"><h1>Home Is Uphill</h1><p class="sub">Seven mountains between you and your own front door.</p><div class="row"><button id="play" class="big">Start walking</button><button id="more" class="ghost">Camp</button></div></div></section>
   <section id="hud" class="screen"><div class="top"><button id="pause" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><div id="where"></div></div><div class="bottom"><div id="meters"><div class="meter" id="breath"><b>Stamina</b><span></span></div><div class="meter" id="warmth"><b>Warm hands</b><span></span></div></div><div class="tools"><button id="undo">Step back</button><button id="hint">Hint</button></div></div></section>
   <section id="walk" class="screen"><div class="top"><button id="pause3" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button id="bagb">Bag</button><button id="mapb">Map</button></div>
     <div id="bars"><div id="here"></div><div class="bar" id="stam"><b>Stamina</b><span><i></i></span></div><div class="bar" id="foodb"><b>Food</b><span><i></i></span></div><div class="bar" id="warmb" hidden><b>Warmth</b><span><i></i></span></div></div>
@@ -25,11 +25,11 @@
   <section id="talk" class="screen"><div class="sheet small"><h2 id="talkname"></h2><p id="talkjob"></p><p id="talktext" aria-live="polite"></p><div id="talkb"></div></div></section>
   <section id="fishing" class="screen"><div class="sheet small"><p id="fisht" role="status"></p><div id="line2"><div class="bar"><b>Line</b><span><i id="tens"></i></span></div><div class="bar"><b>Fish</b><span><i id="haul"></i></span></div></div><button id="pull" class="big">Pull</button><button id="fishx">Stop fishing</button></div></section>
   <section id="shop" class="screen"><div class="sheet"><div class="head"><h2 id="shoph"></h2><button id="shopx" class="round" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p id="shops"></p><div id="shopb"></div></div></section>
-  <section id="map" class="screen"><div class="sheet"><div class="head"><h2>Her map</h2><button id="mapx" class="round" aria-label="Close the map"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><canvas id="mapc" aria-label="A hand-drawn map of the island"></canvas><p id="mapt"></p></div></section>
+  <section id="map" class="screen"><div class="sheet"><div class="head"><h2>My map</h2><button id="mapx" class="round" aria-label="Close the map"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><canvas id="mapc" aria-label="A hand-drawn map of the island"></canvas><p id="mapt"></p></div></section>
   <section id="skihud" class="screen"><div class="top"><button id="pause2" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><div id="lit"></div></div><div id="tell2" role="status"></div></section>
   <section id="film-text" class="screen"><p id="line"></p><button id="skip" class="ghost">Skip</button></section>
-  <section id="summit" class="screen"><div class="low"><p class="sub" id="sumtext"></p><div class="row"><button id="read" class="big">Open the tin box</button><button id="photo1">Save this view</button></div></div></section>
-  <section id="letter" class="screen"><article class="paper"><header>Page one of seven</header><div id="words"></div><footer>June</footer></article><div class="row"><button id="down" class="big">Put on the skis</button></div></section>
+  <section id="summit" class="screen"><div class="low"><p class="sub" id="sumtext"></p><div class="row"><button id="read" class="big">Open the summit book</button><button id="photo1">Save this view</button></div></div></section>
+  <section id="letter" class="screen"><article class="paper"><header>The summit book</header><div id="words"></div></article><div class="row"><button id="down" class="big">Put on the skis</button></div></section>
   <section id="camp" class="screen"><div class="sheet"><div class="head"><h2 id="camptitle">Camp</h2><button id="closecamp" class="round" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="campbody"></div></div></section>
   <section id="menu" class="screen"><div class="sheet small"><h2>Paused</h2><button id="resume" class="big">Carry on</button><button id="ledge">Go back to the last ledge</button><button id="photo2">Save this view</button><button id="tocamp">Go to camp</button><label class="tog"><span>Music</span><input type="checkbox" id="mus"></label><label class="tog"><span>Sound</span><input type="checkbox" id="snd"></label><label class="tog"><span>Less camera movement</span><input type="checkbox" id="calm"></label></div></section>
 </main>

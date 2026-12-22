@@ -1,0 +1,9 @@
+// The story, put together from words.js, and the short teaching texts.
+import W from './words.js';
+export { W };
+const DAYS = [[.12, .5], [.52, .82], [.84, 1]];
+export const INTRO = W.INTRO, PAGE = W.PAGE, PHOTOS = W.PHOTOS, WALLS = W.WALLS.map((w, i) => ({ ...w, day: DAYS[i] }));
+export const SKILLS = { reach: { name: 'Longer reach', text: 'Holds that were just too far are not any more.', max: 3 }, breath: { name: 'More stamina', text: 'One more small hold between ledges.', max: 3 }, warmth: { name: 'Warmer hands', text: 'Warm stones keep the cold away for longer.', max: 3 } };
+export const stats = s => ({ reach: 1 + .05 * s.reach, breath: 3 + s.breath, warmth: 3 + s.warmth });
+export const TEACH = { first: 'Tap a chalky rock to reach for it. Bright marks are within reach.', small: 'Small holds cost one stamina. Ledges give it all back.', gust: 'Wind is coming. Anything you reach for in a gust costs one more stamina, so hold on and let it pass.', wet: 'It has started to rain. Small holds cost two stamina while the rock is wet. It will not last long.', left: 'An arrow means only that hand fits. Arrow left, left hand.', right: 'An arrow means only that hand fits. Arrow right, right hand.', loose: 'Cracked rock breaks when you let go of it. You can use it once.', warm: 'Sun-warmed stone. Touch it and your hands stay warm for a few moves.', ice: 'Ice needs warm hands. Find a warm stone first.', ledge: 'A ledge. Put both hands on it to rest and save your place.', cross: 'Your arms cannot cross. Bring the other hand closer first.' };
+export const NO = { far: 'Too far from here', breath: 'Out of stamina. Step back, or find a ledge', gust: 'Hold on until the gust has passed', wet: 'Wet stone. Small holds cost two until it dries', cold: 'Too cold. Warm your hands first', left: 'Only the left hand fits', right: 'Only the right hand fits', cross: 'Your arms would cross', full: 'Only room for one hand', same: '', gone: '' };

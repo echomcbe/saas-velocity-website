@@ -181,12 +181,12 @@ def _thin_nb(P, S, big):
         if ok: k = (a * n[1] + b) * n[2] + c; nxt[i] = head[k]; head[k] = i; keep[i] = True
     return np.nonzero(keep)[0]
 
-def shingles(P, N, seeds, ssz, flow, long=1.35, k=9, keel=.18):
+def shingles(P, N, seeds, ssz, flow, long=1.35, k=9, keel=.18, tap=.35):
     """Overlapping scales. Every seed owns a tilted rounded plate; the highest plate at a point wins."""
     tree = cKDTree(seeds); D, I = tree.query(P, k=k, workers=-1); best = np.full(len(P), -9., np.float32); who = np.zeros(len(P), np.int64); edge = np.zeros(len(P), np.float32)
     for c in range(k):
         i = I[:, c]; d = P - seeds[i]; F = flow[i]; s = ssz[i]; F = F - N * np.sum(F * N, 1, keepdims=True); F /= np.linalg.norm(F, axis=1, keepdims=True) + 1e-9; B = np.cross(N, F)
-        x = np.sum(d * F, 1) / (s * long * .78); y = np.sum(d * B, 1) / (s * .70); taper = 1 + .35 * np.clip(x, -1, 1); q = np.sqrt(np.clip(x, -2, 2) ** 2 + (y * taper) ** 2)
+        x = np.sum(d * F, 1) / (s * long * .78); y = np.sum(d * B, 1) / (s * .70); taper = 1 + tap * np.clip(x, -1, 1); q = np.sqrt(np.clip(x, -2, 2) ** 2 + (y * taper) ** 2)
         h = np.where(q < 1, .42 + .42 * x + .22 * np.sqrt(np.clip(1 - q ** 2, 0, 1)) + keel * np.exp(-(y / .13) ** 2) * (1 - q), -9.); m = h > best; best[m] = h[m]; who[m] = i[m]; edge[m] = q[m]
     miss = best < -5; best[miss] = 0.; edge[miss] = 1.; return best, who, edge
 

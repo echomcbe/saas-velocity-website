@@ -21,6 +21,19 @@ e('head', (0, .085, .245), (.125, .090, .150), .02); e('head', (0, .125, .13), (
 cc('head', (.080, .115, .150), (.205, .080, .040), .042, .038, .035); cc('head', (.205, .080, .040), (.215, .010, -.02), .034, .030, .04); cc('head', (.120, -.080, .20), (.190, -.050, .06), .030, .034, .04)
 b.ell('head', h(.088, -.050, .400), V(.024, .030, .034) * H, .012, None, -1); [b.cut('head', h(.150, -.05 - .045 * i, .01 - .03 * i), np.array([.09, .0050, .08]) * H, .010 * H, rot(20, 30, 0)) for i in range(3)]; b.cut('jaw', h(0, -.165, .32), np.array([.12, .0045, .21]) * H, .008, rot(9))
 orb(K, (.180, .020, .110), (.88, .02, .48), .0460, ['#fff0b0', '#ffb04a', '#c0506a', '#3a2560'], pupil=.42)
+# the old skin: pebble scales over the head, frosted on the crown, larger ones scattered over shoulders and thighs, a row of horn knobs under the eye
+tn('peb', ['#2c2a4c', '#4d4c78', '#7f7fae', '#a9a8d0'], rough=.6); tn('pebf', ['#5f86c4', '#a4c8ee', '#e4f2ff', '#ffffff'], rough=.5); tn('knob', ['#4a4470', '#8a86b8', '#dfe9fa'], rough=.5)
+for k in range(25):
+    z = lerp(.36, -.16, k / 24.); c_ = h(0, lerp(-.10, .02, k / 24.), z); n_ = int(lerp(11, 21, k / 24.))
+    for i in range(n_):
+        a = lerp(.05, 2.45, (i + .5 * (k % 2)) / n_); p, n = K.rays(c_, V(np.sin(a), np.cos(a), 0), .6); p, n = p[0], n[0]; q = (p - hc) / H
+        if np.linalg.norm(q - V(.180, .020, .110)) < .068 or np.linalg.norm(q - V(.088, -.050, .400)) < .045 or np.linalg.norm(q - V(.120, .150, .05)) < .055 or (q[1] < -.13 and q[2] > .18): continue
+        K.hug(p, V(.10, .02, -1), n, lerp(.042, .082, k / 24.) * rg.uniform(.85, 1.2), lerp(.0135, .0230, k / 24.), 'pebf' if q[1] + .10 * rg.normal(0, .4) > .115 else 'peb', 'head', 'cov', .004, .009, .26, m=5, nx=5)
+K.lay()
+for i in range(6): t_ = i / 5.; p, n = K.rays(h(0, lerp(-.12, -.05, t_), lerp(.20, -.08, t_)), V(1, -.25 + .1 * t_, 0), .6); K.hard2([p[0] - n[0] * .02, p[0] + n[0] * .035 + V(0, -.01, -.02), p[0] + n[0] * lerp(.05, .12, t_) + V(0, -.03, -.05)], [.022, .019, .003], 'knob', 'head', n=8, seg=7)
+for i in range(120):
+    f_ = i % 2; c_ = V(.38, rg.uniform(.45, 1.15), .36) if f_ else V(.34, rg.uniform(.55, 1.25), -.55); a = rg.uniform(-.9, .9); p, n = K.rays(c_, V(1, .1, a), .6); K.hug(p[0], V(0, -1, -.3), n[0], rg.uniform(.05, .10), rg.uniform(.022, .038), 'peb' if i % 4 else 'pebf', ('faR' if p[0][1] < .80 else 'chest') if f_ else ('baR' if p[0][1] < .90 else 'hips'), 'cov', .004, .009, .22, m=5, nx=5)
+K.lay()
 # ================================================================ the frill: one year, from the left ear round to the right
 FO = h(0, .06, -.14); FN = unit(V(0, .28, 1)); FU = unit(V(0, 1, -.28)); fr = lambda a, r: FO + (V(1, 0, 0) * np.sin(a) * 1.12 + FU * np.cos(a)) * r - FN * (.10 * (1 - (r / 1.05) ** 2) * 0 + .16 * smooth(.2, 1.1, r) - .05)
 RIM = lambda a: .98 * (1 + .05 * np.cos(a * 2)) * lerp(.62, 1., smooth(2.1, 1.2, abs(a))); AM = 1.95

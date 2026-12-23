@@ -167,15 +167,17 @@ class Kit:
             m = (v[:, 2] > s.h(0, 0, .12)[2]) & (v[:, 1] > s.h(0, -.34, 0)[1]); up = smooth(-.004, .004, v[:, 1] - s.my(v)); j, hd = bi['jaw'], bi['head']; t = W[:, j] + W[:, hd]; fr = smooth(s.h(0, 0, .08)[2], s.h(0, 0, .2)[2], v[:, 2]) * m; W[:, hd] = lerp(W[:, hd], t * up, fr); W[:, j] = lerp(W[:, j], t * (1 - up), fr)
         M = Mesh(); M.add(v, f, 0, None, W); one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1))
         for (q, g, sl), mat, bone, mir in s.parts:
+            sl = np.asarray(sl); M.side = getattr(M, 'side', [np.zeros(len(v))]); sd_ = sl[:, 1] if sl.ndim > 1 else np.zeros(len(sl)); sl = sl[:, 0] if sl.ndim > 1 else sl; M.side += [sd_, sd_] if mir else [sd_]
             if mir: M.mirror(q, g, mat, sl, one(len(q), bone), one(len(q), bn[pair(bone, 'L')]))
             else: M.add(q, g, mat, sl, one(len(q), bone))
-        v, f, mat, sl, W = M.done(); n = normals(v, f); n[mat == 0] = grads(A, v[mat == 0]); vs = v.copy(); q = (v[:, 2] > s.h(0, 0, -.32)[2]) & (v[:, 1] > s.h(0, -.36, 0)[1]); vs[q] = s.hc + (v[q] - s.hc) * (1 + (head_tex - 1) * smooth(0, .12, v[q][:, 2] - s.h(0, 0, -.32)[2])[:, None])
-        mi, f2, uv = unwrap(vs, f, n, tex); v, n, mat, sl, W = v[mi], n[mi], mat[mi], sl[mi], W[mi]; s.say('unwrapped', len(v)); S = tex; O, MK = raster(uv, f2.astype(np.int64), np.concatenate([v, n, mat[:, None], sl[:, None]], 1).astype(np.float32), S); m = MK.astype(bool); P = O[m][:, :3].astype(float); N = O[m][:, 3:6].astype(float); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; mt = np.round(O[m][:, 6]).astype(int); sv = O[m][:, 7]
+        sdv = np.concatenate(getattr(M, 'side', [np.zeros(len(v))])); v, f, mat, sl, W = M.done(); n = normals(v, f); n[mat == 0] = grads(A, v[mat == 0]); vs = v.copy(); q = (v[:, 2] > s.h(0, 0, -.32)[2]) & (v[:, 1] > s.h(0, -.36, 0)[1]); vs[q] = s.hc + (v[q] - s.hc) * (1 + (head_tex - 1) * smooth(0, .12, v[q][:, 2] - s.h(0, 0, -.32)[2])[:, None])
+        mi, f2, uv = unwrap(vs, f, n, tex); v, n, mat, sl, W, sdv = v[mi], n[mi], mat[mi], sl[mi], W[mi], sdv[mi]; s.say('unwrapped', len(v)); S = tex; O, MK = raster(uv, f2.astype(np.int64), np.concatenate([v, n, mat[:, None], sl[:, None], sdv[:, None]], 1).astype(np.float32), S); m = MK.astype(bool); P = O[m][:, :3].astype(float); N = O[m][:, 3:6].astype(float); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; mt = np.round(O[m][:, 6]).astype(int); sv = O[m][:, 7]
         rgb, hm, ro, em = np.zeros((len(P), 3)), np.zeros(len(P)), np.full(len(P), .6), np.zeros((len(P), 3)); sk = mt == 0; s.mesh = (v, f2[(mat[f2] == 0).all(1)], n); rgb[sk], hm[sk], ro[sk], em[sk] = skin_paint(P[sk], N[sk])
         ed = np.full(len(P), 9.); q6 = mt == 6
         if q6.any(): ed[q6] = cKDTree(np.vstack(s.fil)).query(P[q6], workers=-1)[0]
         for k in range(1, 10):
             q = mt == k
+            s.sidev = O[m][q, 8] if q.any() else None
             if q.any(): rgb[q], hm[q], ro[q], em[q] = hard_paint(k, P[q], sv[q], N[q], ed[q])
         if getattr(s, 'alive', 1):  # living skin: nothing organic is glossy, evenly coloured or perfectly smooth. Set K.alive = 0 to switch off
             a_ = getattr(s, 'alive', 1); org = ~np.isin(mt, (3, 6)); fl = np.where(sk, .62, np.where(mt == 4, .74, .50)); ro[org] = lerp(ro[org], np.maximum(fl[org], .34 + .62 * ro[org]), min(a_, 1.))

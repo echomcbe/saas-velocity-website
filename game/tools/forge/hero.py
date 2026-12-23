@@ -108,9 +108,13 @@ class Hero(Kit):
         for p in q: f = field(A, p + d * t[:, None]); i = np.nonzero(f < 0)[0]; o.append(p + d * (t[i[0]] if len(i) else 0.))
         return np.array(o)
     def _eyes(s, iris, one, S=512):
-        A = s.b.arrays(); VV, NN, UU, FF, n = [], [], [], [], 0; nx, ny = 25, 19; X, Y = np.meshgrid(np.linspace(-1.5, 1.5, nx), np.linspace(-1.1, 1.1, ny)); K_ = len(s.dec); cols, ems = [], []
+        A = s.b.arrays(); VV, NN, UU, FF, n = [], [], [], [], 0; nx, ny = 49, 37; X, Y = np.meshgrid(np.linspace(-1.5, 1.5, nx), np.linspace(-1.1, 1.1, ny)); K_ = len(s.dec); cols, ems = [], []
         for k, e in enumerate(s.dec):
-            q = e['o'] + (X.ravel()[:, None] * e['u'] + Y.ravel()[:, None] * e['v']) * e['z']; p = s.drop(A, q, e['d']) + e['d'] * .0022; nn = grads(A, p); g = np.array([t for j in range(ny - 1) for i in range(nx - 1) for t in ([j * nx + i, j * nx + i + 1, (j + 1) * nx + i], [j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i])]); c = np.cross(p[g[0, 1]] - p[g[0, 0]], p[g[0, 2]] - p[g[0, 0]]); g = g if c @ e['d'] > 0 else g[:, ::-1]
+            q = e['o'] + (X.ravel()[:, None] * e['u'] + Y.ravel()[:, None] * e['v']) * e['z']; x_, y_ = X.ravel(), Y.ravel(); p = s.drop(A, q, e['d']); dep = (p - q) @ e['d']; ins = poly(x_, y_, e['shape']) < .12; M_ = np.stack([x_ * 0 + 1, x_, y_, x_ * x_, x_ * y_, y_ * y_], 1); w_ = ins * 1.
+            for _ in range(12): cf = np.linalg.lstsq(M_ * w_[:, None], dep * w_, rcond=None)[0]; rs = dep - M_ @ cf; w_ = ins * np.exp(-np.clip(rs, 0, None) / (.006 * s.H)) * np.exp(-np.clip(-rs, 0, None) / (.03 * s.H))
+            # follow the face wherever it bulges through the smooth eye, except right under the upper lid, which should overlap it
+            ot = e['shape'][:int(np.argmax(e['shape'][:, 0])) + 1]; ft = M_ @ cf; free = smooth(.16, .30, np.interp(x_, ot[:, 0], ot[:, 1]) - y_) * (poly(x_, y_, e['shape']) < .30); ft = ft + free * np.clip(dep - ft, 0, .05 * s.H); ft = np.maximum(ft, gaussian_filter(ft.reshape(ny, nx), 1.).ravel())
+            p = q + e['d'] * ft[:, None] + e['d'] * .0035; nn = np.tile(e['d'], (len(p), 1)) + .5 * grads(A, p - e['d'] * .004); nn /= np.linalg.norm(nn, axis=1, keepdims=True);  g = np.array([t for j in range(ny - 1) for i in range(nx - 1) for t in ([j * nx + i, j * nx + i + 1, (j + 1) * nx + i], [j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i])]); c = np.cross(p[g[0, 1]] - p[g[0, 0]], p[g[0, 2]] - p[g[0, 0]]); g = g if c @ e['d'] > 0 else g[:, ::-1]
             uv = np.c_[(X.ravel() / 3 + .5), ((.5 - Y.ravel() / 2.2) + k) / K_]
             for m in (1, -1): VV.append(p * V(m, 1, 1)); NN.append(nn * V(m, 1, 1)); UU.append(uv); FF.append((g if m > 0 else g[:, ::-1]) + n); n += len(p)
             y, x = np.mgrid[0:S, 0:S] / (S - 1); c_, m_ = eye_paint((x - .5) * 3, (.5 - y) * 2.2, e['shape'], **(e['paint'] or {})); cols.append(c_); ems.append(m_)

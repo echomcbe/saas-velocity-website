@@ -1,3 +1,4 @@
+import os
 """Creature forge: sculpts anatomy from code and bakes film-style texture maps. Free tools only.
 
 sculpt (signed-distance muscles) -> mesh -> simplify -> unwrap -> bake scales, wrinkles, colour -> rigged .glb
@@ -142,7 +143,7 @@ def skin(A, P, nb, side):
         for i in range(A.shape[0]):
             if A[i, 21] < 0: continue
             b = int(A[i, 1]); r = side[b, 0 if P[q, 0] < 0 else 1]; e = _prim(A, i, abs(P[q, 0]), P[q, 1], P[q, 2]); m[r] = min(m[r], e)
-            if A[i, 0] > 1.5: lk = min(lk, e)
+            if A[i, 0] > 1.5 and A[i, 14] > .5: lk = min(lk, e)
         mm = m.min(); t = 0.; wd = .005 if lk <= mm + .002 else .022  # fur stays with its own bone instead of stretching with the leg below it
         for b in range(nb): w = math.exp(-(m[b] - mm) / wd) if m[b] < 1e2 else 0.; W[q, b] = w; t += w
         for b in range(nb): W[q, b] /= t
@@ -173,7 +174,13 @@ class Mesh:
 def normals(v, f):
     n = np.zeros_like(v); c = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); [np.add.at(n, f[:, i], c) for i in range(3)]; return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
 
+def quick_unwrap(v, f, size):
+    """Draft only: every pair of triangles gets its own little square of the picture. Instant, no seams to look for."""
+    F = len(f); k = int(np.ceil(np.sqrt((F + 1) // 2))); c = np.arange(F) // 2; o = np.stack([c % k, c // k], 1).astype(np.float64); px = 1. / (size / k); a, b = 1.1 * px, 1 - 1.1 * px; g = 1.3 * px
+    lo = np.array([[a, a], [b - g, a], [a, b - g]]); hi = np.array([[b, b], [a + g, b], [b, a + g]]); uv = (o[:, None] + np.where((np.arange(F) % 2 == 0)[:, None, None], lo, hi)) / k; print('quick atlas', k); return np.asarray(f).reshape(-1), np.arange(F * 3).reshape(-1, 3), uv.reshape(-1, 2)
+
 def unwrap(v, f, n, size):
+    if os.environ.get('DRAFT'): return quick_unwrap(v, f, size)
     import xatlas
     at = xatlas.Atlas(); at.add_mesh(v.astype(np.float32), f.astype(np.uint32), n.astype(np.float32)); co = xatlas.ChartOptions(); co.max_iterations = 1; co.normal_deviation_weight = 1.2; co.max_cost = 9.
     po = xatlas.PackOptions(); po.resolution = size; po.padding = 3; po.bruteForce = False; po.create_image = False; at.generate(co, po); m, i, uv = at[0]; print('atlases', at.atlas_count, 'uv max', uv.max(0), 'charts', at.chart_count, 'atlas', at.width, at.height, 'fill', round(at.utilization, 2)); return m, i, uv

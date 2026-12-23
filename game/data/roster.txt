@@ -1,0 +1,171 @@
+# The 168 creatures. Every line is a different real animal (legendaries: a mythical one, plus the lead dragon). No animal appears twice.
+# class|n|lives|animal|twist and end-game look (stage 3)|its ring|colours|why it belongs to this class in real life (habitat or natural ability)
+# n 1-12 normal creatures, L1 and L2 legendaries. n 1 is the lead of the class.
+fire|1|air|dragon|obsidian plates with fire in the seams, burning wing edges, crown of ringed horns|a wheel of fire on each wing|black, crimson, orange, ivory|dragons of legend nest in volcanoes
+fire|2|land|snow monkey|hot-spring monk: steam-white fur over ember skin, long bathing-robe fur, prayer beads of glowing coal, calm half-shut eyes|its string of coal beads|cream white, ember red, charcoal|bathes in volcanic hot springs in Japan's Jigokudani, 'Hell Valley'
+fire|3|air|firehawk|arsonist raptor carrying a burning branch, soot-black feathers whose tips smoulder, ember goggles mask|the branch burns in a closed hoop held in its talons|soot black, rust, flame orange|real black kites carry burning sticks to spread bushfires and hunt what runs
+fire|4|water|volcano snail|armoured foot of iron scales, shell like a small volcano with a glowing crater, molten eye stalks|the spiral of the shell runs with lava|iron black, brass, lava red|lives on boiling deep-sea volcanic vents and grows iron armour
+fire|5|land|salamander|low glossy body, back split by a river of lava, frilled fire gills, wide friendly mouth|a lava ring in the coil of its long tail|black, hot orange, yellow spots|shelters in logs and crawls out of the hearth, which is how the fire salamander got its name
+fire|6|land|warthog|four great tusks of cooled lava, mane of flame down the spine, heavy scarred shoulders|the tusks curve into a ring in front of the face|charcoal, terracotta, orange|lives on savanna that burns every dry season and digs into warm ash
+fire|7|land|frilled lizard|stands on two legs, neck frill opens as a burning sun, long whip tail, runner's legs|the open frill|sand gold, scarlet, white-hot rim|its home woodland burns every year and it climbs above the flames
+fire|8|water|yeti crab|deep-vent bruiser with shaggy burning-gold arms, huge furred claws, blind white eyes with heat glow|vent-fire circles between its two raised claws|bone white, gold, vent orange|farms its food on hot volcanic vents in the deep sea
+fire|9|air|flamingo|dancer of the burning lake: layered flame feathers, neck like a rising fire, black-tipped wings, long obsidian legs|its neck curls into a burning ring|hot pink, scarlet, black|nests on caustic Lake Natron under an active volcano
+fire|10|land|volcano iguana|crested king of the crater: lava-rock hide, spine crest of standing flames, ember dewlap|dewlap painted with rings of heat|pink-grey, black, molten orange|lives on the slopes of the Galapagos volcanoes
+fire|11|land|bombardier beetle|a walking cannon: twin barrels on the abdomen, split shell showing the furnace inside|the muzzle ring of the great barrel|gunmetal violet, copper, orange|fires a boiling chemical spray
+fire|12|land|roadrunner|desert sprinter with a comet-tail of flame, cracked-earth leg armour, swept crest|dust and fire circle its feet like a wheel|sand, burnt orange, turquoise|runs in Death Valley, the hottest place on Earth
+fire|L1|air|phoenix|vast four-winged firebird, white-hot heart, tail of seven comets|it rises out of a ring of rebirth fire|white gold, orange, magenta|reborn from its own ashes
+fire|L2|land|chimera|lion front, goat horns, serpent tail, a furnace chest that vents flame through the mane|three heads' worth of collars fused in one fire ring|bronze, crimson, black|Mount Chimaera is a real hillside that never stops burning
+water|1|water|plesiosaur|elegant long-necked sea dragon, flippers like sails, crest of standing water, fan tail|the neck and a wave close into a water ring|deep teal, aqua, pearl belly|ruled the ancient seas
+water|2|water|orca|armoured war orca, dorsal fin like a blade, wave markings, battle-scarred|a tide ring round the body|navy, white, cyan|top hunter of every ocean
+water|3|water|octopus|eight curling arms with ringed suckers, thinking domed head, coral crown|two arms hold a whirlpool ring|coral red, plum, turquoise rings|dens on the sea floor
+water|4|water|hermit crab|carries a whole coral castle with towers and lit windows, one gate-shaped claw|the arched gate|sandstone, coral pink, sea green|carries its home over the tide pools
+water|5|water|otter|river duelist, long sleek body, scallop-shell shield on the back, fin-edged forearms|the round shell shield|chestnut, cream, blue|lives in rivers and kelp beds
+water|6|water|seahorse|royal seahorse standing tall, fin mantle like a king's cloak, crown of coral, curled tail|the spiral of the tail|sapphire, gold, violet|lives in seagrass and reefs
+water|7|water|manta ray|a flying carpet of deep water, glowing constellations of plankton on the back, long ribbon tail|a ring of light on the back|midnight blue, cyan, white|crosses warm open ocean
+water|8|water|crocodile|river tyrant, mossy tile armour, waterfall running between the back plates, huge toothy jaws|a water-wheel ring on the tail|bottle green, brass, foam|waits under the river's surface
+water|9|land|hippo|mountain of a hippo, tusks like anchors, water lilies and a spring on the back|an anchor ring through the tusks|slate violet, pink, lily green|spends its days under water in African rivers
+water|10|air|pelican|storm pelican, beak pouch full of glowing sea, sail-like wings|a life-ring of water in the pouch|white, storm grey, amber beak|dives for fish along the coast
+water|11|water|axolotl|big smile, six huge feathery gills like coral fans, translucent fins, floating droplets|the gills make a ring round the face|pale rose, coral, aqua|lives its whole life under water in one Mexican lake
+water|12|water|marlin|lance-nosed racer, sail fin taller than its body, wave stripes|a shock ring round the lance|cobalt, silver, cyan|the fastest swimmer of the open sea
+water|L1|water|blue whale|world whale with a reef, wrecks and a waterfall on its back, starry throat|a ring of rain clouds above it|ocean blue, white grooves, coral|the largest animal of the ocean
+water|L2|water|sea serpent|endless crested serpent whose coils stand out of the sea like bridges|its coils are the rings|jade, gold fins, foam|sailors' monster of the deep
+ice|1|land|snow leopard|ice-crystal mane, curved ice horns, very long fluffy tail with crystal tip|horns of ice almost close into a ring|white, blue-grey rosettes, ice cyan|hunts in Himalayan snow
+ice|2|land|mammoth|glacier on its back, curtain of icicle fur, tusks of blue ice|the two tusks form one great ring|dark brown-blue, white, glacier blue|roamed the Ice Age steppe
+ice|3|water|emperor penguin|tall knight penguin, flipper blades, cape of frost feathers, visor-like brow|a halo of ice behind the head|black, white, gold throat, ice|breeds in the Antarctic winter
+ice|4|land|polar bear|huge shoulders in broken ice armour, breath of snow, one frosted scar|an ice collar ring|cream white, deep blue, black nose|walks the Arctic sea ice
+ice|5|water|narwhal|spiral lance of aurora ice, tail like two axes, frozen spray|ice rings climbing the lance|slate, white mottling, aurora green|lives between the ice floes of the Arctic
+ice|6|land|ermine|ribbon-thin dancer that skates, ribbon tail with ink-black tip, snowflake ruff|it curls into a ring while spinning|pure white, black tip, violet ice|turns white and hunts in snow tunnels
+ice|7|land|yak|walking snowdrift: floor-length hair hung with icicle bells, wide crescent horns|a bell ring in the nose|white, charcoal, turquoise bells|lives on frozen Tibetan heights
+ice|8|air|snowy owl|snowstorm in feather form, feathers like ice shards, calm half-moon eyes|its face disc is a ring of frost|white, silver, pale gold eyes|nests on Arctic tundra
+ice|9|water|walrus|old chieftain, tusks like ice pillars, icicle moustache, blubber scarred with frost runes|a frozen drum ring on its belly|mauve brown, ivory, ice|hauls out on Arctic ice
+ice|10|air|puffin|frost-knight seabird: ice-plate beak with coloured bands, snow cape, crystal brow feathers|bands of the beak are nested ice rings|black, white, glacier blue, coral|nests on cliffs of the freezing north Atlantic
+ice|11|land|pachyrhinosaurus|arctic horned dinosaur, frill of standing ice crystals, frozen boss on the nose, thick winter hide|the frill is a full crown ring of ice|slate, white, ice blue|its fossils come from Arctic Alaska, where it lived through polar winters
+ice|12|water|sea angel|tiny-winged glass spirit, glowing heart, ice petals, floating|a halo of frost round its heart|transparent blue, coral heart, white|swims under polar ice
+ice|L1|air|frost wyrm|wingless coiling ice dragon with antlers of frozen lightning, breath of hail|it coils into a ring round a frozen moon|white, blue glass, silver|sleeps inside glaciers
+ice|L2|land|yeti|snow giant king, crown of icicles, fists of glacier, long silver beard|an ice ring the size of a gate in its fist|snow white, indigo skin, cyan|the snowman of the Himalaya
+earth|1|land|rhino|slabs of mossy rock as armour, giant amber horn, crystals bursting from the shoulders|a stone ring round the horn|granite, moss, amber|wallows in dust and mud on dry plains
+earth|2|land|ankylosaur|walking fortress, tiled armour with gems, wrecking-ball tail|the tail club is a stone ring|ochre, brick, turquoise gems|an armoured tank of ancient dry floodplains
+earth|3|land|pangolin|stands half upright, scales like bronze roof tiles, digging claws like picks|it rolls into a spiked wheel|bronze, brown, copper|digs burrows and breaks open termite mounds
+earth|4|land|star-nosed mole|drill claws, star of ruby feelers, miner's dirt mantle|the star nose is a ring of rays|plum brown, ruby, clay|lives in tunnels under wet soil
+earth|5|land|camel|two mountain peaks for humps with tiny snow and goats' paths, sandstone legs, woven saddle markings|a sun ring between the peaks|sand, red rock, white peaks|crosses sand deserts
+earth|6|land|tortoise|a whole old mountain with forest and waterfall for a shell|a ring of standing stones on the shell|olive, stone, forest green|digs desert burrows and lives over a century
+earth|7|land|honey badger|fearless brawler in baked clay plates, white cloak, broken ground on its fists|a clay ring round each fist|black, white, terracotta|digs its den in hard dry ground
+earth|8|land|elephant|walking canyon: strata-banded hide, tusks of raw stone, ears like sandstone slabs, trunk that digs wells|a stone ring held in the curl of the trunk|terracotta, ochre, cream|digs for water in dry riverbeds and bathes in dust
+earth|9|land|ibex|cliff king with huge ridged horns of layered canyon rock, beard of roots|the horns curve back into two stone rings|canyon red stripes, cream, brown|climbs bare mountain cliffs
+earth|10|water|horseshoe crab|living fossil: domed shell with a map of old seas carved in, spear tail|fossil spirals (ammonite ring) on the shell|slate, fossil cream, teal|buries itself in the sea floor and has not changed in 445 million years
+earth|11|air|hornbill|giant beak and casque of carved stone, wings with rock-tipped feathers|the casque is a hollow stone ring|black, white, sandstone, ochre|the ground hornbill walks the savanna floor
+earth|12|land|kangaroo|boxer with boulder gloves, stone belt, spring tail|championship belt ring|red ochre, cream, grey stone|crosses the red dust of the outback
+earth|L1|land|stone colossus|giant of floating boulders, lit runes, a tree on one shoulder|a ring of stones turns where its heart would be|granite, moss, gold runes|made of the mountain itself
+earth|L2|land|brachiosaurus|carries a mountain range along its back, clouds round its neck|a ring of cloud round the neck|earth brown, green, snow caps|shook the ground with every step
+leaf|1|land|stag|antlers of living branches in blossom, leaf mantle, bark legs, moss and vines|the antlers close into a wreath|chestnut, leaf green, coral blossom|lives in deep forest
+leaf|2|land|giant sloth|sleepy giant grown over with moss, ferns and orchids, claws like roots|a wreath of flowers it forgot on its head|moss green, brown, cream face|ate the leaves of ancient forests
+leaf|3|land|chameleon|body made of overlapping leaves changing from green to autumn, turret eyes, curled fern tail|the fern-curl tail|green to orange to red|hides among rainforest leaves
+leaf|4|land|orangutan|forest elder, long hair of autumn leaves, bark cheek plates, fruit staff|a woven branch ring worn like a collar|orange leaves, bark brown, green|lives and nests in the treetops
+leaf|5|land|leafcutter ant|soldier with leaf-blade banner and thorn jaws, bark armour|the jaws close into a thorn ring|mahogany, bright green|farms gardens from cut leaves
+leaf|6|land|stegosaurus|back plates are giant glowing leaves, thorn tail, flower-dotted hide|the leaf plates fan into a half sun|jade, lime, magenta edge|browsed Jurassic fern forests
+leaf|7|air|toucan|beak like a tropical fruit salad, palm-leaf wings, flower crest|a ring of fruit slices on the beak|black-green, mango, pink|lives in the rainforest canopy
+leaf|8|water|manatee|gentle pond keeper with a water-lily meadow on the back, reed whiskers|a floating lily ring|grey-green, lily pink, white|grazes seagrass meadows, the sea cow
+leaf|9|land|giant panda|bamboo grandmaster: moss cape, bamboo-stalk staff arms, leaf crown, jade eye patches|a plaited bamboo hoop on its back|ivory, forest green, jade|eats almost nothing but bamboo
+leaf|10|land|squirrel|gigantic fern-and-oak-leaf tail, acorn armour cap, quick clever face|the tail rolls into a fern ring|russet, green, acorn brown|plants forests by burying acorns
+leaf|11|water|beaver|carpenter with a tree-ring tail and log gauntlets, teeth like chisels|the tail shows tree rings|bark brown, orange teeth, moss|builds with whole trees
+leaf|12|land|koala|eucalyptus dream-keeper, huge leaf ears, sleeping mask markings, vine hammock|a leaf hoop it hugs|blue-green grey, white, mint|lives in and eats eucalyptus
+leaf|L1|land|treant|walking thousand-year tree with an owl-old face, a village-sized crown, roots for feet|a doorway ring grown through its trunk|bark, gold-green, blossom white|the walking tree
+leaf|L2|land|venus flytrap beast|carnivorous plant dragon: three snapping flower heads, vine body, thorn feet|the three open traps in a circle|acid green, crimson, pink|grows from the carnivorous plants of the bogs
+magic|1|land|sphinx cat|tall hairless royal cat with huge ears, forehead gem, golden bands, crescent tail|golden rings float round neck and tail|midnight violet, gold, cyan gem|sacred temple cat of Egypt
+magic|2|land|saola|the real-life Asian unicorn: long paired horns of crystal, mist mane, rune stripes on the face|the horns' light closes in a halo|deep plum, white, gold|the 'Asian unicorn' of misty mountains, so rare that science found it only in 1992
+magic|3|air|raven|wizard raven with a cloak of written feathers, one glowing eye, staff-like claws|a spell circle under its wings|ink black, violet, gold script|the clever bird of omens and ruins
+magic|4|land|tapir|dream-eater, body half night sky half cream, trunk breathing coloured dreams|a dream ring blown from the trunk|indigo starry, cream, pink|the dream eater of Japanese legend, awake at night in the jungle
+magic|5|water|nautilus|spiral shell library with lit shelves, curling rune tentacles, wise eye|the spiral shell|pearl, violet, gold|a living spiral that rises from the twilight deep each night
+magic|6|air|scarab beetle|jewelled wing cases with hieroglyph-like marks of our own, pushes a small sun|the orb it carries inside a gold ring|lapis, gold, turquoise|rolled the sun across the sky in Egyptian belief
+magic|7|land|gecko|crystal-ball tail, sticky star toes, big prophetic eyes, card-like markings|a glass ring round the crystal ball|purple, mint, clear crystal|walks upside down as if gravity did not apply
+magic|8|land|tarsier|small sorcerer with enormous eyes and a hat-shaped crest, long finger bones of light|spectacle rings round the eyes|cocoa, plum, amber eyes|a spirit of the night cloud forest
+magic|9|air|koi|swims through the air, veil fins like painted silk, floating lantern whiskers|two koi tails draw a ring of water in air|white, vermilion, gold, violet|kept in temple ponds, said to climb a waterfall and turn into a dragon
+magic|10|land|toad|cauldron toad, back full of bubbling potions, mushroom-ring jewellery|the cauldron rim|olive, purple, glowing green|the companion of witches, from moonlit ponds
+magic|11|air|ibis|scribe of the first spells: curved crystal beak, page-like feathers with gold writing, dark bald head like a mask|a ring of floating script around the neck|white, black, gold, violet|sacred to Thoth, the Egyptian god of magic and writing
+magic|12|water|cuttlefish|illusionist whose skin plays moving patterns, veil fin all round, W-shaped golden pupils, feather arms|hypnotic rings that travel over its body|violet, rose, gold|changes colour and hypnotises its prey
+magic|L1|air|celestial dragon|long eastern dragon of the night sky, constellation scales, cloud mane, pearl in the claws|it circles the pearl as a ring|deep blue, silver, gold|the heavenly dragon
+magic|L2|air|orrery titan|faceless robed giant whose head is a turning model of the planets, six floating hands|planet rings within rings|black blue, brass, nebula pink|keeps the clockwork of the planets
+sky|1|air|eagle|feather-armoured sky king, collar of cloud, long ribbon tail, crown feathers|a ring of wind round the chest|white, sky blue, gold|nests on the highest cliffs
+sky|2|air|hummingbird|jet-fast jewel, needle beak, four blade wings, sonic trail|a sonic ring round the body|emerald, magenta throat, silver|hangs in the air on beating wings
+sky|3|air|crane|dancer with fan wings like paper, long legs, wind ribbons|the wings open into a full circle fan|white, black tips, red crown, sky|migrates above the Himalaya
+sky|4|air|flying fish|cloud surfer, four long glider fins, wake of mist|a cloud ring jumped through|blue, silver, pink dawn|leaps out of the sea and glides
+sky|5|air|bird-of-paradise|storm of plumes, dance skirt, shining throat shield|two curled tail wires make rings|black velvet, teal, sunset orange|dances in the highest canopy
+sky|6|air|dragonfly|four stained-sky wings, long segmented body, huge visor eyes, propeller tail|a rotor ring at the tail|ice blue, violet, lime|the best flier among insects
+sky|7|air|albatross|ocean-crossing giant with the longest wings of all, storm-cloud mantle, brow like a captain's cap|a wind ring trailing behind each wingtip|white, slate, dawn gold|stays in the air for years
+sky|8|air|sugar glider|kite-skinned night acrobat, star-map membranes, huge plume tail, aviator face stripes|membrane and tail make one round kite|silver blue, cream, navy|glides from tree to tree
+sky|9|air|pterosaur|quetzal-sized sky king: long banner crest, painted wing skins, spear beak|the crest carries a hollow wind ring|sky blue, white, vermilion|the largest animal that ever flew
+sky|10|air|macaw|sky pirate with sail wings, feather hat crest, hook beak|a big ship's wheel ring of tail feathers|scarlet, blue, yellow|crosses the canopy in great flocks
+sky|11|air|draco lizard|gliding dragonlet with fan wings of ribs like stained glass, throat flag, whip tail|the two fans open to a full circle|jade, amber, sky blue|glides on wings made of its ribs
+sky|12|air|swallow|blade-winged courier, long split ribbon tail, glossy indigo back, letter-seal throat|the tail streamers loop into a ring|indigo, cream, rust|eats, drinks and crosses continents in flight
+sky|L1|air|griffin|eagle front, lion back, armour of storm feathers, four wings|a wind crown|gold, white, storm blue|guards the mountain skies
+sky|L2|air|feathered serpent|sky river of a hundred coloured feathers, mask-like face, sun crest|it bites the wind into a ring|emerald, scarlet, gold, turquoise|the wind god of the Maya and Aztecs
+electric|1|land|gorilla|thunder drummer: silver-back of storm cloud fur, forearms cased in bolts, blazing chest mark|a ring of nine thunder drums floats behind his back|storm indigo, silver, electric yellow|lives in the eastern Congo, the most lightning-struck land on Earth, and drums on its chest
+electric|2|water|electric eel|long sleek ribbon eel with coil-lit bands, crest of sparks, wide jaws|the lit coils of the body|dark teal, yellow, magenta|makes up to 860 volts
+electric|3|air|stag beetle|giant pincers that arc lightning, thunder-cloud wing cases, hover pose|the pincers close into a lightning ring|black violet, cyan arcs, brass|the thunder beetle of old oaks, once believed to call lightning
+electric|4|land|echidna|living power station: spines are copper rods that arc, long probing beak, stout digger claws|sparks jump round the ring of its spines when curled|umber, copper, electric cyan|finds prey by the electricity in its muscles
+electric|5|land|raccoon|cable thief with neon mask, tail of glowing bands, stolen lamps on its belt|the neon rings of the tail|grey purple, neon pink, cyan|lives in our cities among wires and street lamps
+electric|6|air|hornet|turbine hornet: buzzing blade wings, amber plates, plasma stinger|a turbine ring round the abdomen|amber, black, electric blue|the oriental hornet turns sunlight into electricity in its skin
+electric|7|land|wildebeest|herd-leader of the storm: thunderhead mane, curved lightning horns, rain-streak stripes|the horns close in a lightning hoop|storm grey, indigo, yellow|follows thunderstorms across the Serengeti
+electric|8|water|hammerhead shark|head is a huge horseshoe magnet with coils at both ends|the magnetic field ring between the eyes|steel blue, red and white tips, yellow|reads the electric fields of hidden prey
+electric|9|air|storm petrel|walks on waves before the storm: rain-dark feathers, lightning-forked tail, spark-lit feet|ripples of light ring each foot|charcoal, white, electric blue|the sailors' sign that a storm is coming
+electric|10|land|orb spider|weaver of charged silk: conductor legs, capacitor abdomen, jewel eyes|carries its round glowing web like a shield|navy, yellow, white|its web reaches for charged insects and it sails on the electric field of the air
+electric|11|water|platypus|bolt-shaped bill, sparking tail paddle, venom-free spurs that zap|a radar ring on the bill|brown gold, teal, yellow|hunts with an electric bill
+electric|12|land|bighorn ram|horns are giant copper coils, wool of static, hooves that weld|the coil horns are rings|copper, cream, blue arcs|lives on ridges the storm hits first, and its horn clash sounds like thunder
+electric|L1|air|thunderbird|wings of storm cloud and lightning feathers, mask face, rain tail|a thundercloud ring under its wings|navy, white, gold lightning|its wings make thunder
+electric|L2|land|eight-legged horse|storm stallion with eight legs of lightning, mane of thunderhead, eyes like headlights|lightning ring harness|night blue, white, yellow|the storm god's horse
+fairy|1|land|rabbit|moon-meadow dancer: ribbon-long ears that float, petal ruff, flowing gown of fur, tall hind legs, graceful and fierce|the fairy ring: a hoop of glowing mushrooms and petals that turns around it|white, rose, lilac, gold|dances in dusk meadows where fairy rings of mushrooms grow
+fairy|2|air|butterfly|queen in a gown of wings, crown antennae, tiny face with wise eyes|the four wings make a round rose window|magenta, peach, turquoise|lives in flower meadows
+fairy|3|air|bumblebee|velvet knight of the meadow: petal pauldrons, pollen-gold ruff, glass wings, lance sting|a crown ring woven of clover flowers|honey gold, plum, cream|lives from flower to flower
+fairy|4|air|fairy wren|tiny court singer with jewel mask, upright fan tail of petals, cape feathers|musical ring of petals in front of the throat|azure, violet, white|the fairy wren of flowering gardens
+fairy|5|land|dormouse|baker of dreams, mushroom-cap hood, thistle-down tail, tiny lantern|a doughnut-soft sleeping ring|biscuit, strawberry, mint|sleeps in honeysuckle and wild hedgerows
+fairy|6|land|sheep|dream shepherd: wool of blossom clouds, curled candy horns, sleepy star eyes, ribbon bells|the horns curl into two perfect rings|blush pink, cream, mint|grazes green flower meadows, the animal we count into dreams
+fairy|7|water|seal|pearl diver, mother-of-pearl skin, shell tiara, veil fins|a giant pearl ring balanced on the nose|pearl, aqua, rose|the selkie of Scottish shores
+fairy|8|air|ladybug|lucky charm with heart spots, clover wing cases, gauzy wings|a clover ring charm|cherry red, white, clover green|the good-luck charm of the garden
+fairy|9|water|sea slug|living candy: ruffled skirts, sugar horns, flower gill|the flower gill ring on its back|violet, lemon, bubblegum|lives in coral gardens and wears their colours
+fairy|10|water|swan|swan queen with wings like a tiara and a trailing gown of water lilies|the wings meet in a heart-ring|white, silver, blush|lives on still, misty lakes
+fairy|11|land|hedgehog|rose-bush hedgehog, back full of roses and soft thorns, shy brave face|a rose wreath|cream face, rose red, leaf green|lives under garden hedges
+fairy|12|water|betta fish|ballgown fins in three layers, jewel scales, crown fin|the round gown when it turns|violet, crimson, rose gold|lives in shallow pools full of water flowers
+fairy|L1|air|faerie dragon|slim pearl dragon with petal-and-butterfly wings, flower horns, ribbon whiskers|a flower crown ring|pearl, blossom pink, spring green|the hidden folk's dragon
+fairy|L2|land|unicorn|the first dream of the forest: opal spiral horn, waterfall mane, feathered hooves, flower-vine tack|a halo of blossoms round the horn|pearl, rose, aurora|walks the enchanted forest
+dark|1|land|wolf|eclipse horns, moon phases along the side, night-sky mantle, comet tail|horns almost close into an eclipse|navy, violet, silver, cyan|hunts at night under the moon
+dark|2|air|vampire bat|cloak wings with torn silk edges, big ears, ruby brooch chest fur, hangs or stands like a count|the cloak collar ring|black, burgundy, ruby|lives in caves and feeds in the dark
+dark|3|air|potoo|the ghost bird: bark-and-ash cloak feathers, enormous moon eyes, mouth as wide as its face|each eye is a ringed eclipse|ash grey, black, pale gold|the ghost bird that hunts only at night
+dark|4|air|death moth|wings with an owl-mask pattern, velvet body, feather antennae, dust of night|crescent moons form a ring over both wings|umber, violet, bone|flies at night with a skull on its back
+dark|5|water|anglerfish|deep-sea jaws, lantern lure with a trapped moon, ragged fins|the lure is a small moon in a ring|black blue, violet, pale green|lives where sunlight never reaches
+dark|6|land|tasmanian devil|whirlwind of shadow, big jaws, white chest crescent, wild fur spikes|a dark whirlwind ring round its feet|black, white, red ears|hunts at night and screams in the dark
+dark|7|land|opossum|plays dead: ghost twin floats out, ragged white face, ring-curled bare tail|the hanging tail curl|grey, bone white, ghost teal|walks at night and plays dead
+dark|8|water|vampire squid|webbed cloak it turns inside out, blue spark eyes, soft spikes|the open cloak is a spiked ring|wine black, red, blue eyes|lives in the lightless deep
+dark|9|land|rat|rat king with crooked crown of cutlery, patched cloak of dusk, sly thin tail|a stolen ring worn as a crown|dusk grey, purple, tarnished gold|lives in cellars, sewers and night streets
+dark|10|land|aye-aye|knocks on doors: one very long shadow finger, giant ears, orange night eyes|a door-knocker ring in its hand|black, silver tips, orange|taps through the night forest and is feared as an omen
+dark|11|land|black panther|jungle night itself: ink-smooth body with hidden glowing rosettes, smoke tail, sickle claws|every rosette is a faint moonlit ring|black, midnight blue, pale violet|the unseen hunter of the jungle night
+dark|12|land|hyena|laughing grave-guard: high shoulders, ragged banner mane, bone jaw plate, crooked grin|a broken bone ring through its mane|charcoal, bone, dusk purple|roams at night among bones
+dark|L1|air|ouroboros|two-headed night serpent forever chasing itself, eclipse in the middle|it is the ring|black scales, violet, corona white|the serpent that ends and begins the night
+dark|L2|land|night titan|gentle faceless giant of night sky, crescent crown, long cloak, stars fall from its hands|a moon ring behind the head|night blue, starlight, silver|night itself, standing up
+light|1|land|lion|white sun-king lion, twelve-rayed mane, flame plume tail|the golden sun ring in the mane|white, gold, sunrise orange|lives on the sun-soaked savanna and is the oldest sun symbol
+light|2|air|firefly|lantern bearer: glass abdomen with a star inside, leaf-thin gold wings|the lantern's ring handle|dark bronze, warm yellow, green glow|makes its own light
+light|3|air|rooster|dawn herald, comb like a sunrise, sickle tail of light rays, golden spurs|the rising-sun ring tail|white, gold, scarlet comb|calls the sunrise
+light|4|air|sunbird|sliver of sunrise: mirror-bright throat, long curved bill, ray-shaped tail feathers|throat feathers flash a sun disc|gold, magenta, emerald|feeds in full sun, bright as a mirror
+light|5|water|jellyfish|living lighthouse: bell with a turning beam, long curtain of light|a ring gallery round the bell|clear white, amber, aqua|the crystal jelly glows by itself
+light|6|land|meerkat|upright sun watcher, sun-disc eyes, robe-like fur, shadow-clock staff|a sundial ring on its back|sand, gold, brown mask|stands up to face the sun every morning
+light|7|water|starfish|fallen star with a kind face, five crystal rays, orbiting sparks|a ring of small stars|golden peach, white core|the sun star of bright shallow reefs
+light|8|land|fennec fox|sun-dish ears that glow from behind, dune-pale coat, paw-prints of light, brush tail like a sunbeam|light gathers in a ring between the two huge ears|sand white, gold, amber|lives in the Sahara, the sunniest place on Earth
+light|9|land|quokka|the smiling sun-keeper: round golden body, sunflower collar, bright pouch lamp|the sunflower collar|honey, cream, sunny yellow|lives on a sunny island and always seems to smile
+light|10|water|angelfish|tall fins like church candles, shining stripes, trailing light|fin tips joined by a halo|white, gold stripes, pale blue|lives on sunlit coral reefs
+light|11|land|oryx|desert mirage, two endless straight horns of light, clean bold face mask|a sun ring held between the horns|white, black mask, gold|its white coat throws back the desert sun
+light|12|land|alpaca|sun-temple guide: tall woven-light neck wool, gold tassels, terrace-pattern blanket fur|a golden sun disc behind the head|cream, gold, turquoise|lives high in the Andes and was sacred to Inti, the Inca sun god
+light|L1|air|seraph|six white-gold wings round a calm masked face, no body, rays|rings of wings and eyes of light|white, gold, dawn pink|made of light
+light|L2|land|golden qilin|deer-dragon with single branching horn, scale armour of dawn, cloud hooves|a rainbow ring round the horn|gold, jade, dawn pink|appears with an age of peace and sunlight
+poison|1|land|king cobra|enormous flower hood, lime markings, venom dew, coiled tall|the open flower hood|dark violet, lime, magenta|the longest venomous snake
+poison|2|land|scorpion|toxic glass tail with bubbling venom, saw claws, armoured back with warning marks|the tail curls into a ring|black, acid green, purple|carries venom in its tail
+poison|3|land|dart frog|jewel frog with toxic paint splashes, big pads, back orchid|a ring of eggs like beads|cobalt, yellow, black|its skin holds one of the strongest poisons
+poison|4|land|skunk|punk skunk, giant gas-cloud tail, spiked hair, cheeky|a smoke ring|black, white, toxic green, pink|sprays a stinking chemical
+poison|5|water|pufferfish|spiky globe with poison needles, blunt funny face, patterned skin|a ring of needles standing up|yellow, brown, white, violet spikes|holds enough poison for thirty people
+poison|6|water|lionfish|fan of banded venom spines like a war bonnet, drifting slowly|the spines form a sunburst ring|maroon, white, lilac|every fin ray is a venom needle
+poison|7|land|komodo dragon|plague monitor with acid drool, cracked swamp armour, forked tongue|a swamp-gas ring round the neck|mud green, sulphur, violet|its bite is venomous
+poison|8|air|mosquito|elegant doctor-like mosquito with a glass needle and a belly of glowing serum|a dial ring round the serum glass|smoke grey, magenta serum, silver|spreads fever from the swamp
+poison|9|land|slow loris|adorable face, venom elbows, pitcher-plant hood, slow hypnotic arms|big dark rings round the eyes|cream, brown, venom lime|the only venomous primate
+poison|10|air|vulture|toxic undertaker, bald green head, collar of fumes, ragged cape wings|the fume collar|purple black, green, bone|eats rotting meat and its stomach acid dissolves anthrax
+poison|11|land|centipede|rearing many-legged horror made cool: lacquered plates, venom fangs, tail feelers|its body curls into a saw ring|lacquer red, black, yellow legs|bites with venom claws
+poison|12|water|man o' war|sailing ship jelly with inflated sail and curtain of stinging ropes|a mooring ring of floats|indigo, magenta, toxic blue|its trailing threads sting even when it is dead
+poison|L1|water|hydra|five necks from one swamp body, each head a different poison flower|the heads stand in a ring|bog green, violet, acid yellow|the many-headed snake of the poison swamp of Lerna
+poison|L2|air|plague wyvern|two-legged wyvern with moth-eaten green-glowing wings, plague-mask skull face, scythe tail|a ring of green fog|bone, black green, toxic glow|brings the sickness wind

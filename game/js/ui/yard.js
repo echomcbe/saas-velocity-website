@@ -53,7 +53,7 @@ export class Yard {
   /** Beats run along the line and are due inside the ring on its left end. */
   beats(N, t) {
     const L = N.beats || [], now = performance.now(); cls(this.n.line, 'on', L.length > 0 && N.phase !== 'done'); if (!L.length) return; while (this.at < L.length && L[this.at].at < t + SEE) { const o = this.pool.find(free); if (!o) break; const b = L[this.at++]; o.b = b; o.out = 0; if (o.act !== b.act) { o.act = b.act; html(o.e, this.sign(b.act)); o.e._h = null; } o.e.className = 'bt'; o.e._c = null; cls(o.e, 'on', true); }
-    for (const o of this.pool) { const b = o.b; if (!b) continue; if (b.got && !o.out) { o.out = now + 320; cls(o.e, b.got > 1 ? 'best' : b.got > 0 ? 'ok' : 'miss', true); } if ((o.out && now > o.out) || b.at < t - 0.9) { o.b = null; cls(o.e, 'on', false); continue; } if (!o.out) css(o.e, 'left', (HIT + clamp((b.at - t) / SEE, -0.13, 1) * (100 - HIT)).toFixed(2) + '%'); }
+    for (const o of this.pool) { const b = o.b; if (!b) continue; if (b.got && !o.out) { o.out = now + 320; cls(o.e, b.got > 1 ? 'b2' : b.got > 0 ? 'b1' : 'b0', true); } if ((o.out && now > o.out) || b.at < t - 0.9) { o.b = null; cls(o.e, 'on', false); continue; } if (!o.out) css(o.e, 'left', (HIT + clamp((b.at - t) / SEE, -0.13, 1) * (100 - HIT)).toFixed(2) + '%'); }
   }
   end(e) {
     if (!e || e.broken || e.left === true) { if (e) this.ui.toast('Drill stopped. Nothing is counted', { icon: 'info' }); return; } const S = this.ui.S, r = S.ring(e.uid), m = clamp(num(e.medal), 0, 3), k = SIDES.train, left = typeof e.left === 'number' ? e.left : this.g.training?.left?.(e.uid), n = this.card; n.dataset.cls = e.cls || (r ? S.cls(r.id) : 'none');

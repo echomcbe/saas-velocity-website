@@ -287,5 +287,5 @@ def skin(P, N): N = N * np.c_[np.where(P[:, 0] < 0, -1., 1.), np.ones((len(P), 2
 K._skin = skin; K.shade = (.50, .42, .72)
 from wonder import wonder
 PWR = PL(np.radians(74.), .52)
-wonder(K, colors=['#140b3a', '#7a4fe0', '#ffe39a'], ends=[('next', .55)], flow=['arm'], trace='light', power=tuple(float(q) for q in PWR), reach=.24)
+wonder(K, colors=['#140b3a', '#7a4fe0', '#ffe39a'], ends=[('next', .55)], flow=['arm'], into='light', trace='light', power=tuple(float(q) for q in PWR), reach=.24)
 if __name__ == '__main__': K.save(tris=26000)

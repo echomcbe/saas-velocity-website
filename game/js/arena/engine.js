@@ -36,7 +36,7 @@ const NAMES = Object.keys(STATUS).map((k) => STATUS[k].name), HARD = { freeze: 1
 
 /** Risen legendaries (spec.risen, second stage): a quarter more life, attack and defence, and the seventh attack. So that a match stays fair both sides are brought to the same total: what the risen ring has more is taken from the whole team, itself included.
  *  Three rings with a risen one: it stands there with +13 %, its two friends with -9 %. Alone against one it keeps the new attack and the looks, but not the strength. `price` is what a risen ring counts in the total: the seventh attack is a part of it. */
-export const RISE = { stat: 1.25, price: 1.3 };
+export const RISE = { stat: 1.25, price: 1.27 };
 export const isRisen = (data, r) => !!(r?.risen && data.byId?.[r.id]?.legendary && data.byId[r.id].risen?.move);
 /** The factors on life, attack and defence for every ring of one team. */
 export function liftOf(data, rings, on = true) { const n = rings.length, up = rings.map((r) => on && isRisen(data, r)), sum = up.reduce((q, u) => q + (u ? (n > 1 ? RISE.price : RISE.stat) : 1), 0); return up.map((u) => settle((u ? RISE.stat : 1) * n / sum)); }

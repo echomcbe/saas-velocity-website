@@ -1,6 +1,6 @@
 """FAIRY 1, stage 2. LAPELISSE, who practises turns that mostly end in the grass.
 ONE IDEA: the middle of a turn that is not going to work. The legs have grown and nobody has told the rest of her; one ear stands like a wing, the other has given up.
-CLEAR MARK of the family: moth-wing ears with the young moon on them, three gold freckles, the crescent on the brow. The mushroom that followed the kit now rides on her head.
+CLEAR MARK of the family: the eye of the moth on each ear. In Lapelin it sleeps, here it is half open, in Lapelune it is awake. Besides that three gold freckles, the crescent on the brow. The mushroom that followed the kit now rides on her head.
 Power: a thin new moon wobbles above her, and the turn itself leaves a ribbon of moonlight in the air; the first evening colour and the first star have come out on her haunch, light opens under her toes.
 SHAPE MOTIF: the crescent and the uneven petal. COLOUR: pearl, rose, the first heather violet."""
 import os; os.environ['STAGE'] = '2'
@@ -8,14 +8,14 @@ import sys, json, struct; sys.path.insert(0, os.path.join(os.path.dirname(os.pat
 from plans import *
 import kit as kit_, hero as hero_
 from PIL import Image
-from fairykit import borrow
+from fairykit import borrow, pelt
 from eyes import alive
 TAU = 2 * np.pi; D = np.radians; G_ = globals()
 borrow(G_, 'fairy_01', 'Moon', 'hx', 'rgb_')
 K = Moon('fairy_01_s2'); b = K.b; B = b.bone
 borrow(G_, 'fairy_01', 'steps')
 steps('m', 9, [('#f7eff7', '#fdf3f8', '#fbdfeb', '#f3b5d0'), ('#f8eef6', '#fdeaf2', '#f7c6dc', '#e38fbd'), ('#fbeff6', '#fbdcea', '#efabce', '#ab78cc')], rim='#ffffff', rimw=.06, glow=(.02, .10))
-K.pal('fur', ['#fbf6fb', '#fdfafd', '#ffffff']); K.pal('claw', ['#d9a6c0', '#ecd3dd']); K.pal('whisk', ['#ffffff', '#efe2f0']); K.pal('twig', ['#fbe9f1', '#e9c4de', '#c79bd6', '#ecd6ea'], glow=.05)
+K.pal('fur', ['#fbf6fb', '#fdfafd', '#ffffff']); K.pal('claw', ['#d9a6c0', '#ecd3dd']); [K.pal(q_, c_p, glow=(.05, .12)) for q_, c_p in (('pw', ['#fbeef3', '#fffafc', '#ffffff']), ('pr', ['#f8d6e4', '#fdeaf2', '#fffafc']), ('pl', ['#e2b8e0', '#f3d6ee', '#fdf2f9']))]; K.pal('whisk', ['#ffffff', '#efe2f0']); K.pal('twig', ['#fbe9f1', '#e9c4de', '#c79bd6', '#ecd6ea'], glow=.05)
 K.pal('stem', ['#efdcec', '#fff8ee'], glow=(.05, .28)); K.pal('cap', ['#ffd27a', '#ffe2a0', '#fff6e8', '#f6b9d2', '#e58ab8', '#c56aae'], glow=(.95, .24)); K.pal('wart', ['#fffaf2'], glow=.2)
 K.pal('bloom', ['#f7a8cb', '#ffdfea', '#ffffff'], rib='#f7a0c6', rimw=.08, glow=(.30, .14)); K.pal('heart', ['#ffc14e', '#ffe9a8'], glow=.75); K.pal('blade', ['#8d5cba', '#c98ad0', '#f6b9d2', '#ffe9b8'], glow=(.0, .45))
 # ================================================================ the body: a small trunk on four stilts with knobbly knees
@@ -40,7 +40,7 @@ EA, EL, ET_ = (.098, .026, .122), (.73, .06, .68), 4; ed = unit(V(*EL)); eu = un
 ep = K.drop(b.arrays(), [h(*EA)], ed)[0]; b.ell('head', ep + (ed * .034 + ev * .006) * H, V(.112, .094, .035) * H, .050 * H, ER_, -1); b.ell('head', ep - ed * .0800 * H, V(.107, .098, .0730) * H, .008 * H, ER_)
 b.cut('head', h(0, -.056, .292), np.array([.0020, .015, .014]) * H, .008 * H); b.cut('head', h(.0145, -.026, .294), np.array([.0056, .0024, .007]) * H, .0035 * H, rot(0, 24, -34)); K.my = lambda P: K.hc[1] + (-.086 + .006 * np.clip((K.hc[2] + .25 * K.H - P[:, 2]) / (.08 * K.H), 0, 2) ** 2) * K.H
 EYES['lune'] = [(-1.02, -.24), (-.75, .34), (-.17, .67), (.44, .70), (1.06, .38), (.92, -.22), (.42, -.62), (-.23, -.71), (-.78, -.56)]
-K.look('lune', at=EA, look=EL, size=.0880, top='#1b0d4a', low='#e48ad0', tilt=ET_, lid=0, iris=(.02, -.01, .60), lash='#3c1f58')
+K.look('lune', at=EA, look=EL, size=.0800, top='#1b0d4a', low='#e48ad0', tilt=ET_, lid=0, iris=(.02, -.01, .60), lash='#3c1f58')
 borrow(G_, 'fairy_01', 'moon_eye', 'lid', change={'moon_eye': [("    for hx_, hy_, a_, b_ in ((-.105, .195, .105, .090), (.20, -.105, .042, .036)):", "    for hx_, hy_, a_, b_ in ():"), ('/ .50; halo', '/ .58; halo'), ('/ .405; p', '/ .48; p')]})
 hero_.eye_paint = lambda x, y, shape, **k: (lambda q: alive(q[0], q[1], x, y, iris=(.03, .0, .58), pupil=(.82, .84), calm=1))(moon_eye(x, y, shape, **k))
 lid((0, 1, 2, 3, 4), .11, .0060, -.0012, .012)
@@ -82,19 +82,24 @@ for row, (k, L, w, nr, li) in enumerate(((.05, .100, .028, 8, .24), (.55, .110, 
 for y, z, L in ((-.050, .000, .090), (-.086, .024, .080), (-.012, -.03, .080)): q, _ = K.hit(h(0, y, z), V(1, -.2, -.1), .4); down(q, V(.35, -.35, -1), L, .019, 'head', .34, True, m=9)
 for a, L in ((0, .085), (30, .075)): q, _ = K.hit(h(0, .050, -.030), unit(V(np.sin(D(a)) * .6, 1, .30)), .4); down(q, V(.4 * np.sin(D(a)), .25, -1), L, .019, 'head', .45, a > 1, m=9)
 for sg, (y, z) in ((1, (.715, -.375)),): q, _ = K.hit(V(0, y, -.25), V(0, .25, -1.), .4); [down(q + V(dx, dy, .01), V(dx * 9, .55 + dy * 8, -1), .085, .024, 'hips', .75, abs(dx) > .001, m=9) for dx, dy in ((0, 0), (.016, -.012), (.012, .016))]
-# ---- the grass where it will end: the ring has only managed two toadstools and two blossoms
-GC = V(.02, 0, .02); B('perch', 'root', GC); disc('dance', GC + V(0, .006, 0), V(0, 1, 0), .66, [('perch', np.ones(1))], k=3, seg=40); RG = np.random.default_rng(12)
-for i, (a, kind, sz) in enumerate(((-32, 'm', .95), (-18, 'm', .55), (52, 'b', .9), (118, 'm', .70), (170, 'b', .8), (238, 'b', .7), (285, 'm', .5))):
-    p = GC + V(np.sin(D(a)), 0, np.cos(D(a))) * (.50 + RG.uniform(-.03, .03)); o = unit(p - GC)
-    if kind == 'm': mushroom(p + V(0, .006, 0), V(0, 1, 0) + o * .20, .074 * sz, 'perch', i)
-    else: q = p + V(0, .070 * sz, 0) + o * .012; tube(catmull([p + V(0, .004, 0), lerp(p, q, .5) - o * .010, q], 6), np.linspace(.0044, .0032, 6), np.linspace(0, 1, 6), 'twig', ['perch'] * 6, V(1, 0, 0), 5); blossom(q, V(0, .8, 0) + o * .35 + CAM * .55, .052 * sz, 'perch', i)
-    for k in (-1, 1): d = unit(o * RG.uniform(-.2, .5) + np.cross(o, V(0, 1, 0)) * k * .75 + V(0, 1, 0)); L = RG.uniform(.045, .085); g = p + np.cross(o, V(0, 1, 0)) * k * .03 + V(0, .004, 0); petal([g, g + d * L * .55, g + d * L + o * L * .25], o + V(0, .3, 0), L * .13, 'blade', 'perch', 'round', cup=.3, m=7, q=5, th=.0014)
+# ---- short soft fur on head, throat and breast; on the haunch the skin itself carries the evening
+borrow(G_, 'fairy_01', 'eq', 'onskin'); KQ = K.dec[0]
+def fur():
+    HT = h(0, -.040, .262); hd_ = lambda P: np.linalg.norm((P - K.hc) / H - V(0, .02, .02), axis=1) < .235; tp = lambda P: np.linalg.norm(P - HT, axis=1) / H; ex = lambda P: ((P - ep) @ KQ['u'] / KQ['z'], (P - ep) @ KQ['v'] / KQ['z']); fk_ = [h(*onskin(a, c)) for a, c in ((-.28, -1.04), (.13, -1.10), (.52, -1.02))]
+    def keep(P, N):
+        x, y = ex(P); q = (P - K.hc) / H; hh = hd_(P); moon = (np.hypot(q[:, 0], q[:, 1] - .128) < .034) & (q[:, 2] > .05); mouth = (np.abs(P[:, 1] - K.my(P)) < .007) & (q[:, 2] > .13); fr = np.min([np.linalg.norm(P - f, axis=1) for f in fk_], 0) < .009; leg = (np.abs(P[:, 0]) > .055) & (P[:, 1] < .74)
+        return ~(hh & (((np.hypot(x / 1.12, y / .92) < 1.) & (q[:, 2] > .02)) | moon | mouth | fr | (np.linalg.norm(q - V(0, -.026, .292), axis=1) < .036))) & ~leg & (hh | (P[:, 2] > .01 + .05 * (noise3(P, 30., 2) - .5)))
+    def flow(P, N):
+        q = (P - K.hc) / H; f = q - V(0, -.03, .27); f = f / (np.linalg.norm(f, axis=1, keepdims=True) + 1e-9) + V(0, -.20, 0) * smooth(.02, -.10, q[:, 1])[:, None] + V(0, .10, -.3) * smooth(.04, .12, q[:, 1])[:, None]; return np.where(hd_(P)[:, None], f, V(0, -1., -.45) * np.ones((len(P), 1)))
+    def pal(P, N): q = (P - K.hc) / H; hh = hd_(P); s_ = np.where(hh, 5. * np.clip(.0 - q[:, 2], 0, 1) * smooth(.12, .02, q[:, 1]) + .8 * np.exp(-(np.linalg.norm(np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.092, -.060, .150), axis=1) / .045) ** 2), .8 * smooth(.12, .0, P[:, 2])) + .25 * (noise3(P, 14., 2) - .5); return np.array(['pw', 'pr', 'pl'])[np.searchsorted([.26, .60], s_)]
+    pelt(K, (0, .60, -.02), (.22, 1.30, .66), keep, flow, lambda P, N: np.where(hd_(P), lerp(.010, .038, smooth(.03, .24, tp(P))), .040 * smooth(-.02, .06, P[:, 2]) + .012), lambda P, N: np.where(hd_(P), lerp(.0060, .0120, smooth(.03, .22, tp(P))), .0140), lambda P, N: ['head' if hh else 'neck' if y > .84 else 'chest' for hh, y in zip(hd_(P), P[:, 1])], pal, lift=.13, width=.125, sway=.10, n0=120000)
+fur()
 # ---- the mushroom of the kit has found the best place
 p, nq = K.hit(h(.0, .050, -.030), V(.50, .84, .34), .4); mushroom(p - nq * .004, nq * .8 + V(.10, .5, .1), .042, 'head', 1); sprite(p + nq * .06, .075, 'head', 'light')
 for y, z, L, dy in ((-.052, .245, .23, .10), (-.066, .238, .20, -.16)): p, n_ = K.hit(h(0, y, z), V(1, 0, .25), .2); d = unit(V(1, dy, .10)); L *= H; K.hard2([p - d * .006, p + d * L * .4 + V(0, .016, 0), p + d * L * .8 + V(0, .006, -.03), p + d * L + V(0, .022, -.07)], [.0016, .0013, .0009, .0004], 'whisk', 'head', n=14, seg=5)
 # ================================================================ painting: the sheets of the grown one, younger colours, a new moon
 borrow(G_, 'fairy_01', 'put', 'axes', 'nz', 'spark', 'DUSK', 'THREE', 'R3', 'paint', 'extra', change={
-    'paint': [("['#fff2f4', '#ffd0df', '#f3a6cf', '#cf88cb', '#a169ba', '#7c50a4', '#633d8e', '#6d4598', '#b98ad0']", "['#fff4f4', '#ffdbe4', '#fbbad5', '#ec9fcf', '#d08ace', '#b57ac6', '#a06cba', '#a873c0', '#d3a6de']"), ("put(N_, Ne, 'moon', c * .55, 1, c * .62)", "lit = smooth(.02, .20, (q @ unit(V(-.86, .22, .40))).reshape(t.shape))[..., None]; dk = hexc('#8a62b4'); put(N_, Ne, 'moon', mix(dk * np.ones_like(c), c, lit[..., 0]) * .55, 1, c * .85 * lit + dk * .16 * (1 - lit))")],
+    'paint': [("e = mix(e, hexc('#ffcf6e') * .95, cr)", "e = mix(e, hexc('#ffcf6e') * .95, cr); ly = ry - .006 + 3.2 * rx ** 2; lm = smooth(1.16, 1.06, r) * smooth(-.0015, .0015, ly); c = mix(c, hexc('#e59fd0'), lm); e = mix(e, hexc('#e59fd0') * .20, lm); la = smooth(1.16, 1.06, r) * np.exp(-(ly / .0032) ** 2); c = mix(c, hexc('#54327f'), la * .9); e = e * (1 - la)[..., None]"), ("['#fff2f4', '#ffd0df', '#f3a6cf', '#cf88cb', '#a169ba', '#7c50a4', '#633d8e', '#6d4598', '#b98ad0']", "['#fff4f4', '#ffdbe4', '#fbbad5', '#ec9fcf', '#d08ace', '#b57ac6', '#a06cba', '#a873c0', '#d3a6de']"), ("put(N_, Ne, 'moon', c * .55, 1, c * .62)", "lit = smooth(.02, .20, (q @ unit(V(-.86, .22, .40))).reshape(t.shape))[..., None]; dk = hexc('#8a62b4'); put(N_, Ne, 'moon', mix(dk * np.ones_like(c), c, lit[..., 0]) * .55, 1, c * .85 * lit + dk * .16 * (1 - lit))")],
     'extra': [("('night', 'door', 'veil', 'glow')", "('night', 'veil', 'glow')")]})
 K.extra = [extra]; _wg = kit_.write_glb
 borrow(G_, 'fairy_01', 'write_glb'); kit_.write_glb = write_glb
@@ -102,7 +107,7 @@ borrow(G_, 'fairy_01', 'write_glb'); kit_.write_glb = write_glb
 def m_dusk(A, N, q, P):
     s = np.clip((.02 - A[:, 2]) / .50 + .16 * (noise3(P, 3.4, 4) - .5) + .3 * (A[:, 1] - .72), 0, 1) * smooth(.16, .52, A[:, 1]) * smooth(.90, .78, A[:, 1]); s = np.maximum(s * .62, .34 * smooth(.16, .03, A[:, 1])); cb = smooth(.52, .70, noise3(P * V(1, 3.4, .9), 4.0, 4)) * smooth(.30, .5, s); c = ramp(['#fffbfb', '#fdf1f5', '#fbdfea', '#f6cbe1', '#e9b0d8', '#d093cd', '#b27cc6', '#9466b4'], s); return np.ones(len(A)), mix(c, hexc('#ffc3d6'), cb * .5), .05 + .10 * smooth(.35, .7, s)
 borrow(G_, 'fairy_01', 'skinpt'); S3 = [(V(*skinpt(.715, -.235)), .062)]
-borrow(G_, 'fairy_01', 'm_night', 'm_chin', 'm_moonlit', 'moonmark', 'LIP', 'LT', 'm_lip', 'eq', 'onskin', change={'m_chin': [('smooth(.98, 1.08, A[:, 1])', 'smooth(.80, .88, A[:, 1])')], 'm_moonlit': [('smooth(1.0, .34, r)', 'smooth(.80, .28, r)')]})
+borrow(G_, 'fairy_01', 'm_night', 'm_chin', 'm_moonlit', 'moonmark', 'LIP', 'LT', 'm_lip', change={'m_chin': [('smooth(.98, 1.08, A[:, 1])', 'smooth(.80, .88, A[:, 1])')], 'm_moonlit': [('smooth(1.0, .34, r)', 'smooth(.80, .28, r)')]})
 K.coat('#fdf4f8', '#fffafc', '#fffdfd', 'fur', .028, .40, tone=.04, gap=.08, nose=None, mouthc='#f3e2ec', marks=[
     m_dusk, K.m_head('#f9d3e6', (.100, .082, .115), (.080, .040, .070), .9), K.m_head('#ffc2d8', (.092, -.056, .150), (.050, .030, .070), .9), m_chin, m_night, m_moonlit, moonmark,
     K.m_dots('#ffcf6e', [onskin(-.28, -1.04), onskin(.13, -1.10), onskin(.52, -1.02)], [.0040, .0052, .0040], .7, head=True),

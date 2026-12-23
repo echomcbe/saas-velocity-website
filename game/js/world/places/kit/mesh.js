@@ -73,7 +73,7 @@ export class Builder {
     put(1); link(base, !!o.flip); if (o.both) { const b2 = this.k.n; put(-1); link(b2, !o.flip); }
   }
   /** Turned shape. profile [[r,y],...] bottom to top; repeat a point for a hard edge. o: seg, a0,a1, sx,sz squash, flute(angle)->radius factor */
-  lathe(s, x, y, z, prof, seg = 12, o = {}) {
+  lathe(s, x, y, z, prof, seg = 12, o = {}) { if (this.indoor !== undefined && seg > 5) { let q = 0; for (const p of prof) if (p[0] > q) q = p[0]; if (q < .16) seg = max(5, round(seg * .7)); }
     this.use(s); const a0 = o.a0 || 0, a1 = o.a1 ?? TAU, sx = o.sx || 1, sz = o.sz || 1, fl = o.flute, seg2 = max(3, seg), segs = []; for (let i = 0; i < prof.length - 1; i++) { const [r0, y0] = prof[i], [r1, y1] = prof[i + 1], l = hypot(r1 - r0, y1 - y0); if (l < 1e-6) { segs.push(null); continue; } segs.push([(y1 - y0) / l, (r0 - r1) / l, l]); }
     let run = 0; const rm = max(...prof.map((p) => p[0])); for (let i = 0; i < segs.length; i++) { const g = segs[i]; if (!g) continue; const n = [g, g].map((q, e) => { const o2 = segs[e ? i + 1 : i - 1]; if (!o2 || q[0] * o2[0] + q[1] * o2[1] < .55) return [q[0], q[1]]; const a = q[0] + o2[0], b = q[1] + o2[1], l = hypot(a, b); return [a / l, b / l]; }); const b = this.k.n;
       for (let e = 0; e < 2; e++) { const [r, yy] = prof[i + e]; for (let k = 0; k <= seg2; k++) { const a = a0 + (a1 - a0) * k / seg2, f = fl ? fl(a, yy) : 1, c = sin(a), d = cos(a); let nx = c * n[e][0] / sx, nz = d * n[e][0] / sz; this.v(x + c * r * f * sx, y + yy, z + d * r * f * sz, nx, n[e][1], nz, (k / seg2) * (a1 - a0) * rm, run + (e ? g[2] : 0)); } }
@@ -109,7 +109,7 @@ export class Builder {
   /** Part of a ring that climbs: spiral stairs, curved ramps. Angles as in lathe: x = sin a, z = cos a. */
   spiral(x, z, r0, r1, a0, a1, y0, y1) { const q = this.world(x, y0, z), s = this.scale(), w = this.yaw(); this.floors.push({ t: 2, x: q[0], z: q[2], r0: r0 * s, r: r1 * s, a0: a0 + w, a1: a1 + w, y: q[1], y1: q[1] + (y1 - y0) * s }); }
   /** day 0..1: also shines by day (rooms, caves). */ lamp(x, y, z, color = '#ffb35c', radius = 11, power = 1, day = this.indoor || 0) { const p = this.world(x, y, z), n = parseInt(color.slice(1), 16); this.lamps.push([p[0], p[1], p[2], (n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, radius, power, day]); }
-  spot(kind, x, y, z, o = {}) { const p = this.world(x, y, z); this.spots.push({ kind, x: p[0], y: p[1], z: p[2], yaw: this.yaw() + (o.yaw || 0), ...o, yaw0: undefined }); }
+  spot(kind, x, y, z, o = {}) { const p = this.world(x, y, z); this.spots.push({ kind, x: p[0], y: p[1], z: p[2], ...o, yaw: this.yaw() + (o.yaw || 0), ...(o.lie ? { lie: this.world(...o.lie) } : {}) }); }
   get tris() { let t = 0; for (const b of this.buckets.values()) t += b.ni / 3; for (const m of this.movers) for (const b of m.buckets.values()) t += b.ni / 3; return t; }
 }
 

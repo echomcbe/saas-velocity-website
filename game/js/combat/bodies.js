@@ -38,8 +38,8 @@ export const Bodies = {
   under(c) { return (c.size || 0) >= 5 && HIGH.has(c.nature?.plan) ? (c.height || 1.6) * 0.36 : 0; },
   /** Four (or two) places where a giant stands, {x, z, r}. From the bones of its feet; without a skeleton from its proportions. The same array every time. */
   feetOf(c) {
-    const F = (c._feet ||= [0, 1, 2, 3].map(() => ({ x: 0, z: 0, r: 0.5 }))); if (F.t === this.time) return F; F.t = this.time; const g = this.girth(c), L = this.front(c), pair = TWO.has(c.nature?.plan), s = Math.sin(c.yaw || 0), k = Math.cos(c.yaw || 0), v = c.view, bones = v?.bone && (c.tier || 0) < 2; F.n = pair ? 2 : 4;
-    for (let i = 0; i < F.n; i++) { const q = F[i], b = bones ? v.bone(FOOT[pair ? i + 2 : i]) : null; q.r = g * (pair ? 0.42 : 0.34); if (b) { b.getWorldPosition(V); if (Math.hypot(V.x - c.pos.x, V.z - c.pos.z) < L * 1.6) { q.x = V.x; q.z = V.z; continue; } } const f = pair ? 0 : (i < 2 ? 0.5 : -0.5) * L, w = (i % 2 ? -1 : 1) * g * 0.62; q.x = c.pos.x + s * f + k * w; q.z = c.pos.z + k * f - s * w; } return F;
+    const F = (c._feet ||= [0, 1, 2, 3].map(() => ({ x: 0, z: 0, y: 0, r: 0.5 }))); if (F.t === this.time) return F; F.t = this.time; const g = this.girth(c), L = this.front(c), pair = TWO.has(c.nature?.plan), s = Math.sin(c.yaw || 0), k = Math.cos(c.yaw || 0), v = c.view, bones = v?.bone && (c.tier || 0) < 2; F.n = pair ? 2 : 4;
+    for (let i = 0; i < F.n; i++) { const q = F[i], b = bones ? v.bone(FOOT[pair ? i + 2 : i]) : null; q.r = g * (pair ? 0.42 : 0.34); if (b) { b.getWorldPosition(V); if (Math.hypot(V.x - c.pos.x, V.z - c.pos.z) < L * 1.6) { q.x = V.x; q.z = V.z; q.y = V.y - c.pos.y; continue; } } const f = pair ? 0 : (i < 2 ? 0.5 : -0.5) * L, w = (i % 2 ? -1 : 1) * g * 0.62; q.y = 0; q.x = c.pos.x + s * f + k * w; q.z = c.pos.z + k * f - s * w; } return F;
   },
   /** Does the small one fit below the big one? */
   fitsUnder(a, b) { const u = this.under(b); return u > 0 && (a.height || 1.6) * 0.85 < u && !(b.fight?.stagT > 0);  },

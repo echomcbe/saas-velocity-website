@@ -185,5 +185,5 @@ export class FX {
 
   /** complete show for a move. returns { hits:[seconds from now], end, pos, cancel(), trigger() }. extra options: range, radius, time, wind, power, onHit(pos,target), scale */
   cast(kind, cls, o = {}) { return this.paced(o.combat ? paceOf(this.scale(o.actor) * (o.scale || 1)) : 1, () => this.cast_(kind, cls, o)); }
-  cast_(kind, cls, o) { const f = KINDS[kind] || KINDS.burst, k = this.kit(cls, o.actor); if (o.finisher) { this.grand = this.time + 1.1; this.dim(cls, cls === 'dark' ? 0.66 : 0.3, 1); } return f(this, k, o); }
+  cast_(kind, cls, o) { const f = KINDS[kind] || KINDS.burst, k = this.kit(cls, o.actor); if (o.actor && (o.finisher || kind === 'slam')) this.wonders.strike(o.actor, { time: o.finisher ? 1.4 : 0.95, big: o.finisher ? 1.6 : 1 }); if (o.finisher) { this.grand = this.time + 1.1; this.dim(cls, cls === 'dark' ? 0.66 : 0.3, 1); } return f(this, k, o); }
 }

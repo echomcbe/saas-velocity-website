@@ -26,7 +26,7 @@ class Plesio(Beast):
     def _skin(s, P, N):
         """Wet skin, and the moving net of sunlight that shallow water throws on every back."""
         c, hm, ro, em = super()._skin(P, N); f = 1 - s.fm['on']; w = np.stack([noise3(P + o, 1.7, 2) for o in (0., 9.)], 1) - .5; Q = np.c_[P[:, 0] + .5 * w[:, 0], P[:, 1] * .45, P[:, 2] + .5 * w[:, 1]]
-        l = .65 * smooth(.20, .0, cracks(Q, .21, 5, .5)[2]) ** 1.6 + .35 * smooth(.22, .0, cracks(Q + 3., .13, 9, .5)[2]) ** 1.6; l = l * smooth(.10, .75, N[:, 1]) * (1 - s.wet) * (1 - s.hd * .82); c = mix(c, AQUA * .9 + FOAM * .25, l * .23); return c, hm + s.rel * f, np.where(f > .5, lerp(.33, .27, s.wet), .36), em
+        l = .65 * smooth(.20, .0, cracks(Q, .21, 5, .5)[2]) ** 1.6 + .35 * smooth(.22, .0, cracks(Q + 3., .13, 9, .5)[2]) ** 1.6; l = l * smooth(.10, .75, N[:, 1]) * (1 - s.wet) * (1 - s.hd * .82); c = mix(c, AQUA * .9 + FOAM * .25, l * .23); return c, hm + s.rel * f, np.where(f > .5, lerp(.33, .27, s.wet), .36), em + s.em_ * f[:, None]
     def sail(s, rays, pal, bone, mirror=True, K_=6, T_=24, th=.012, rb=.010, rw=.17, sc=.10, skew=.7, bead=0, taper=.7, mid=0.):
         """Fin with real thickness: rays are curves from root to tip, raised fingers on both faces, the edge dips between them and hooks at every tip. Paint gets t (root to edge) and u (across)."""
         R = np.array([catmull([V(*q) for q in r], T_) for r in rays]); n = len(R); U = (n - 1) * K_ + 1; uu = np.linspace(0, n - 1, U); Q = np.stack([catmull(R[:, j], U) for j in range(T_)], 1); fr = np.clip(uu - np.floor(uu + 1e-6), 0, 1); tm = 1 - sc * np.sin(np.pi * fr ** skew) ** .8; tt = np.linspace(0, 1, T_) ** .9
@@ -47,7 +47,7 @@ def iris(x, y, shape, **k):
     return alive(np.dstack([c, smooth(.012, -.012, d - up)]), e, x, y, iris=EYE_AT, pupil=(.235, .74), edge=.045)
 EYE_AT = (ix_, iy_, ir_) = (.06, .02, .60)
 hero.eye_paint = iris
-K_ROOT = (-.12, 0, -.13); K = Plesio('water_01'); K.lift = 0.; B = K.b.bone; b = K.b
+K_ROOT = (-.12, 0, -.13); K = Plesio('water_01'); K.lift = .06; B = K.b.bone; b = K.b
 # ------------------------------------------------ the spine line, tail to nape: z, y, half width, half height
 ST = np.array([(-1.98, 1.34, .040, .060), (-1.66, 1.18, .085, .110), (-1.30, 1.08, .160, .150), (-.92, 1.04, .285, .215), (-.46, 1.06, .420, .290), (.02, 1.11, .470, .320), (.48, 1.21, .375, .300), (.88, 1.385, .245, .245), (1.118, 1.667, .176, .195), (1.218, 2.00, .146, .165), (1.170, 2.318, .130, .145), (1.045, 2.575, .120, .134), (1.010, 2.80, .116, .128), (1.075, 2.99, .116, .126), (1.21, 3.14, .118, .124)])
 M_ = 3000; C = catmull(np.c_[np.zeros(len(ST)), ST[:, 1], ST[:, 0]], M_); q_ = np.linspace(0, len(ST) - 1, M_); CW, CH = PchipInterpolator(range(len(ST)), ST[:, 2])(q_), PchipInterpolator(range(len(ST)), ST[:, 3])(q_); CT = unit3(np.gradient(C, axis=0)); CU = np.c_[np.zeros(M_), CT[:, 2], -CT[:, 1]]; CR = (CW + CH) / 2; CS = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]
@@ -198,7 +198,7 @@ def coat(A, N, q, P):
     fz = hd > .5; mk = smooth(1.10, .85, np.linalg.norm(np.c_[(y - .045 + .10 * np.clip(z - .25, 0, 1)) / .062, (z - .14) / .36], axis=1)) * fz; c = mix(c, ABYSS, mk * .80); br = smooth(.45, .9, N[:, 1]) * smooth(-.25, .0, z) * smooth(.52, .30, z) * fz * (y > .06); c = mix(c, SEA, br * .30)
     ly = np.interp(z, [-.16, .0, .13, .24, .36, .50], [-.030, -.036, -.040, -.040, -.036, -.022]); lw = np.interp(z, [-.16, -.02, .18, .50], [.0100, .0085, .0060, .0015]); ll = smooth(1.25, .8, np.abs(y - ly) / lw) * smooth(-.17, -.10, z) * smooth(.50, .44, z) * fz * (x > .02) * (1 - pearl); c = mix(c, AQUA, ll)
     ns = smooth(1.15, .75, np.linalg.norm((np.c_[x, y, z] - V(.033, .000, .466)) / V(.013, .011, .023), axis=1)); c = mix(c, X('#010c12'), ns * .9); jw = pearl * fz; c = mix(c, X('#a9dcd9'), jw * smooth(-.60, -.98, N[:, 1]) * .55); c = mix(c, X('#f0c9bd'), jw * smooth(-.105, -.090, y) * .45); c = c * (1 - .40 * smooth(.010, .0, np.abs(y - yb)) * smooth(.12, -.05, z) * fz)[:, None]; K.rel = rel
-    return np.ones(len(P)), c, em
+    K.em_ = em; return np.ones(len(P)), c, 0.      # the glow has colours of its own, _skin adds it
 K.coat('#0a3a48', '#0f5a69', '#f4f0e2', 'slick', .05, relief=.6, tone=.10, bellyw=.5, mouthc='#34121e', rough=.52, marks=[coat])
 # ------------------------------------------------ fins bend with their bones
 # ------------------------------------------------ the sea comes when she sings: two streams climb round her into the wave, three spheres circle her neck
@@ -226,7 +226,8 @@ for i, (a0, r) in enumerate(((2.05, .118), (2.05 + TAU / 3, .094), (2.05 + 2 * T
 # rings run out where the streams leave the ground, a few drops hang still beside them
 for C_ in (SR[0], SL[0]):
     g_0 = C_[0] @ RT_.T
-    for r0, w in ((.20, .055), (.36, .048), (.55, .038)): m = 48; a = np.linspace(0, TAU, m); r = np.array([r0 - w, r0, r0 + w]); v = np.stack([g_0[0] + np.outer(np.sin(a), r), np.full((m, 3), .008), g_0[2] + np.outer(np.cos(a), r)], -1).reshape(-1, 3); f = turned(v, grid_(m, 3), V(0, 1, 0)); addw(toworld(v), f, np.repeat(a / TAU, 3), np.tile([0, .5, 1.], m), 'rip', ('perch', None))
+    for r0, w in (): m = 48;      # ripples: drawn by the game
+       # a = np.linspace(0, TAU, m); r = np.array([r0 - w, r0, r0 + w]); v = np.stack([g_0[0] + np.outer(np.sin(a), r), np.full((m, 3), .008), g_0[2] + np.outer(np.cos(a), r)], -1).reshape(-1, 3); f = turned(v, grid_(m, 3), V(0, 1, 0)); addw(toworld(v), f, np.repeat(a / TAU, 3), np.tile([0, .5, 1.], m), 'rip', ('perch', None))
 K.pal('drop', ['#c9f3ea']); K.pals['drop']['fn'] = lambda t, u, P, N: (mix(AQUA, FOAM, smooth(-.3, .6, N[:, 1])), 0 * t, 0 * t + .15, mix(AQUA, LIGHT, smooth(-.4, .8, N[:, 1])) * .45)
 for (C_, u_, x), bone, ks in ((SR, 'veilR', ((10, 1, .13, .017), (19, -1, .15, .012), (29, .7, .12, .022), (40, -.8, .13, .013), (52, .9, .11, .016))), (SL, 'veilL', ((9, -1, .13, .014), (20, .9, .14, .019), (33, -.7, .13, .012), (46, .8, .12, .016)))):
     for k, sd, o, r in ks: k = int(k * .76); K.ball(C_[k] + x[k] * sd * (o + .06) + u_[k] * .05, r, 'drop', bone, False, (1, 1.25, 1))

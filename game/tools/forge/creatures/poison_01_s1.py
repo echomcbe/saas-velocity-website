@@ -218,8 +218,9 @@ for i, C_p in enumerate(tips[:6]):  # it runs along the edges of the petals too,
 hb = bone_s(.55); c0 = at(.55); fw, up = at(.55, BN), at(.55, T0)
 m0 = h(.0, -.090, .300)  # the hiss of a very small kettle
 wispx([m0, m0 + V(.09, .00, .09), m0 + V(.19, .05, .14), m0 + V(.21, .15, .16), m0 + V(.27, .25, .15)], [.007, .018, .031, .036, .014], 'head', .4, 1.5)
-for x, z_, L_, sg, fc in ((.62, .42, .20, 1, .5), (-.60, .52, .13, -1, .2)): sproutx(x, z_, L_, sg, fc)
-puddlex(toperch(V(.20, 0, .74)), .040, 6.)
+q_ = h(.028, -.112, .232); mp = posed('head', q_)  # it dribbles a little: one drop falls, one small puddle, nothing else on the floor
+for k, y in enumerate((.0, .16, .36)): dropx(q_ - V(0, y, 0), .0125 - .0018 * k, 'head', 1.6, 0., .7)
+puddlex(toperch(V(mp[0], 0, mp[2])), .046, 6.)
 from wonder import wonder
 wonder(K, power='head', trace='mist', colors=['#5a1888', '#ff8ad8', '#c9ec62'])
 K.save(res=.0064, tris=30000, head_tex=1.2)

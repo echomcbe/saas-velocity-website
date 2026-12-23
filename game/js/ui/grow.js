@@ -44,9 +44,9 @@ export class GrowView {
   mount(box) { this.box = box; if (this.G) this.draw(); }
   draw() {
     const S = this.ui.S, r = S.ring(this.uid), G = (this.G = growth(this.g, r)), box = this.box; if (!r || !G) return; const B = best(this.ui, r, G), full = G.have >= G.need, pick = full ? null : this.pick || B.kind, svg = $(box, '.gc'); setCircle(svg, G, pick); cls(svg, 'aim', !!pick); const k = clamp(G.have / G.need); css($(box, '.gw-in'), '--k', k.toFixed(3)); $(box, '.gw').classList.toggle('full', full); $(box, '.gw').classList.toggle('ready', !!G.ready); $(box, '.gw-n b').textContent = Math.round(G.have);
-    for (const p of G.parts) { const n = $(box, `[data-side="${p.kind}"]`), top = p.have >= p.cap; $(n, 'small').textContent = top ? 'Full. Try the others' : `${Math.round(p.have)} of ${p.cap}`; css($(n, '.gw-l'), '--f', (clamp(p.have / p.cap) * 100).toFixed(1) + '%'); n.classList.toggle('top', top); n.classList.toggle('sel', pick === p.kind); }
+    for (const p of G.parts) { const n = $(box, `[data-side="${p.kind}"]`), top = p.have >= p.cap; $(n, 'small').textContent = top ? 'Full' : `${Math.round(p.have)} of ${p.cap}`; css($(n, '.gw-l'), '--f', (clamp(p.have / p.cap) * 100).toFixed(1) + '%'); n.classList.toggle('top', top); n.classList.toggle('sel', pick === p.kind); }
     const own = G.parts.find((p) => p.kind === this.pick); $(box, '.gw-t').textContent = G.ready ? 'The circle is full. You choose the moment.' : full ? G.why || 'The circle is full.' : own && this.pick !== B.kind ? own.tip : B.text;
-    const room = G.parts.find((p) => p.kind === 'find'), F = full || !room || room.have >= room.cap ? [] : finds(this.ui, r).slice(0, 4); $(box, '.gw-f').innerHTML = F.map((f) => `<button data-find="${esc(f.id)}" class="${f.own ? 'own' : ''} ${f.n ? '' : 'none'}" aria-disabled="${!f.n}">${thing(f.id, { ...S.item(f.id), name: f.name })}<span><b>${esc(f.name)}</b><small>${f.n ? `${f.own ? 'Its own class, 12 points' : '5 points'}. You have ${f.n}` : 'None in your bag'}</small></span></button>`).join('');
+    const room = G.parts.find((p) => p.kind === 'find'), F = full || !room || room.have >= room.cap ? [] : finds(this.ui, r).slice(0, 4); $(box, '.gw-f').innerHTML = F.map((f) => `<button data-find="${esc(f.id)}" class="${f.own ? 'mine' : ''} ${f.n ? '' : 'none'}" aria-disabled="${!f.n}">${thing(f.id, { ...S.item(f.id), name: f.name })}<span><b>${esc(f.name)}</b><small>${f.n ? `${f.own ? 'Its own class, 12 points' : '5 points'}. You have ${f.n}` : 'None in your bag'}</small></span></button>`).join('');
     $(box, '.gw-a').innerHTML = `${G.ready ? `<button class="btn gold big" data-act="evolve">${icon('stages')}Let it grow</button>` : ''}<button class="btn" data-act="ring">Back to the ring</button>`;
   }
   side(k) { if (this.pick === k) return; this.pick = k; this.draw(); }
@@ -57,7 +57,7 @@ export class GrowView {
 /** [{id, name, region, hint, have}] whatever the ring system knows so far. */
 export function relics(ui, d, r) { const q = r ? rises(ui.g, r) : null, L = q?.relics?.length ? q.relics : d?.risen?.relics || [], K = ui.g.rings; return L.map((x) => ({ ...x, have: x.have ?? !!(K?.relics?.has?.(x.id) ?? (ui.S.count(x.id) > 0 || r?.risen)) })); }
 export const rises = (g, r) => { try { return g.rings?.canRise?.(r.uid) || null; } catch (e) { return null; } };
-export const relicRows = (L) => `<ul class="rel">${L.map((x) => `<li class="${x.have ? 'got' : ''}"><span class="set">${thing(x.id, { name: x.name, relic: true })}</span><div><b>${esc(x.name)}</b><p>${x.have ? 'Found.' : `${x.region ? `<em>${esc(x.region)}.</em> ` : ''}${esc(x.hint || '')}`}</p></div></li>`).join('')}</ul>`;
+export const relicRows = (L) => `<ul class="rel">${L.map((x) => `<li class="${x.have ? 'got' : ''}"><span class="seat">${thing(x.id, { name: x.name, relic: true })}</span><div><b>${esc(x.name)}</b><p>${x.have ? 'Found.' : `${x.region ? `<em>${esc(x.region)}.</em> ` : ''}${esc(x.hint || '')}`}</p></div></li>`).join('')}</ul>`;
 
 /** While you play: a thin arc fills beside the medallion for two seconds. A full circle glows quietly until you let the ring grow. */
 export class Grown {

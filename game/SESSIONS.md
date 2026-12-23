@@ -18,7 +18,7 @@ Four cloud sessions build this game at the same time, each on its own machine an
 - Only your own files. Creatures: `tools/forge/creatures/<id>*.py`, `assets/creatures/<id>*`, your ids in `data/models.json` and `data/motion.json`, kits of your own in new files. Map: your places in `js/world/places/towns/` (and their files), new kit files. If something else must change, write to the main session what and why. `data/dex*.json` belongs to main.
 - Commit often, push only to your own branch, no pull request. Merge the main branch into yours about once per finished creature or place. Never rewrite pushed history.
 - Free tools only: code and Blender. No paid service, no generator for pictures or 3D models, no downloaded models or third-party model code. Nothing about the user or this project goes to outside services.
-- **Check code with `node tools/syntax.mjs`** (seconds, all files). `node --check file.js` does not find broken brackets in our module files.
+- **Check code with `node tools/syntax.mjs`** (seconds, all files). `node tools/names.mjs` finds names that are used but never declared (20 seconds; run `tools/setup.sh` again once, it needs a new package). `node --check file.js` does not find broken brackets in our module files.
 - New files are saved before the files that import them. Scripts write to `.new` and then replace.
 - A question goes to the main session, not to the user. If no answer comes, take the sensible way and note it.
 - When something is finished: put the pictures as JPG (1000 px, quality 85) in `game/review/new/<id>_hero.jpg`, `<id>_face.jpg` or `<place>_1.jpg`, push, and tell the main session in one message with several things together, not one message each. Main has the last word and shows the user.

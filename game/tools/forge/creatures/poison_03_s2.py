@@ -297,7 +297,7 @@ hero.eye_paint = eye_paint; _ey = K._eyes
 def _eyes(iris, one, S=512):  # the drawn eye lies exactly on the ball of the eye, so that lids cut it with a clean line
     p = _ey(iris, one, S); v = p['v']; c_ = ECW * np.where(v[:, :1] < 0, [[-1, 1, 1]], [[1, 1, 1]]); d = unit3(v - c_); p['n'] = d; p['v'] = c_ + d * (ERW + .0022); p['rough'] = .85; return p
 K._eyes = _eyes
-K.pose = dict(chest=[-.10, .10, 0], head=[-.02, .20, .12], jaw=[.20, 0, 0])
+K.pose = dict(chest=[-.10, .10, 0], head=[-.02, .20, .12], jaw=[.012, 0, 0])
 from wonder import wonder
 wonder(K, ends=[lambda A, N, q, P: (smooth(-.50, -.72, P[:, 2]),)], into='petals', trace='blossoms', power=(0., .72, -.25), reach=.30, colors=['#2a148c', '#d048e0', '#ffc4f0'])  # the long cape comes loose at its tips; where it walks, flowers open. The glass belly is a real window already
 K.save(res=.0050, tris=44000, head_tex=1.6)

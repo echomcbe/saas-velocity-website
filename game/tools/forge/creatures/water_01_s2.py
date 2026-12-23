@@ -18,7 +18,7 @@ exec(use('import sys', 'def iris'))
 EYE_AT = (.05, .01, .70)
 exec(use('def iris', 'EYE_AT', ('ix, iy, ir = .06, .02, .60', 'ix, iy, ir = EYE_AT'), ('pw = .232 * ir * np.clip(1 - (dy / (ir * .74)) ** 2, 0, 1) ** .62', 'pw = .34 * ir * np.clip(1 - (dy / (ir * .66)) ** 2, 0, 1) ** .55'), ('(np.abs(dy) < ir * .74)', '(np.abs(dy) < ir * .66)'), ('pupil=(.235, .74)', 'pupil=(.34, .66)')))
 hero.eye_paint = iris
-K = Plesio('water_01_s2'); K.lift = 0.; b = K.b; B = b.bone
+K = Plesio('water_01_s2'); K.lift = .35; b = K.b; B = b.bone
 # ================= the spine line, tail to nape: z, y, half width, half height
 ST = np.array([(-1.46, .660, .026, .036), (-1.20, .545, .056, .070), (-.92, .470, .108, .104), (-.60, .450, .186, .155), (-.20, .460, .246, .200), (.16, .490, .226, .192), (.44, .575, .158, .162), (.72, .715, .112, .122), (1.04, .905, .094, .104), (1.38, 1.095, .086, .096), (1.72, 1.270, .082, .090), (2.06, 1.430, .081, .088), (2.38, 1.585, .083, .090), (2.64, 1.710, .088, .094)])
 exec(use('M_ = 3000', 'at = ')); at = lambda z=None, y=None: int(np.argmin(np.abs(C[:, 2] - (z if z is not None else .62))))
@@ -68,7 +68,8 @@ vw = P_.reshape(-1, 3); fw = grid_(len(BP), mc); fw = turned(vw, fw, np.repeat(B
 K.pal('drop', ['#c9f3ea']); K.pals['drop']['fn'] = lambda t, u, P, N: (mix(AQUA, FOAM, smooth(-.3, .6, N[:, 1])), 0 * t, 0 * t + .15, mix(AQUA, LIGHT, smooth(-.4, .8, N[:, 1])) * .45)
 pk = [int(np.argmin(np.abs(ph_ - (i + .30)))) for i in range(NWV)]
 for i, (k, up, x, r) in enumerate(((0, 1.65, .02, .017), (1, 1.75, -.03, .012), (4, 1.60, .04, .015), (5, 1.55, -.03, .021), (5, 1.95, .05, .012))): bn = f'orb{i}' if i < 2 else f'veil{i}'; o = BP[pk[k]] + BU[pk[k]] * hgt[pk[k]] * up - BT[pk[k]] * .06 + V(x, 0, 0); B(bn, 'head' if k < 2 else 'neck1' if k == 4 else 'chest', o); K.ball(o, r, 'drop', bn, False, (1, 1.25, 1))
-for r0, w in ((.62, .060), (.98, .048)): m = 64; a = np.linspace(0, TAU, m); r = np.array([r0 - w, r0, r0 + w]); v = np.stack([.30 + np.outer(np.sin(a), r), np.full((m, 3), .008), .05 + np.outer(np.cos(a), r)], -1).reshape(-1, 3); addw(v, turned(v, grid_(m, 3), V(0, 1, 0)), np.repeat(np.linspace(0, 1, m), 3), np.tile([0, .5, 1.], m), 'rip', ('perch', None))
+for r0, w in (): m = 64;      # ripples: drawn by the game
+       # a = np.linspace(0, TAU, m); r = np.array([r0 - w, r0, r0 + w]); v = np.stack([.30 + np.outer(np.sin(a), r), np.full((m, 3), .008), .05 + np.outer(np.cos(a), r)], -1).reshape(-1, 3); addw(v, turned(v, grid_(m, 3), V(0, 1, 0)), np.repeat(np.linspace(0, 1, m), 3), np.tile([0, .5, 1.], m), 'rip', ('perch', None))
 def waterimage():
     H_, W_ = WS; C_, AL, EM = np.zeros((H_, W_, 3)), np.zeros((H_, W_)), np.zeros((H_, W_, 3)); im = lambda a: (a.clip(0, 1) * 255 + .5).astype(np.uint8)
     def co(b_): r0, r1 = BAND[b_]; q, t = np.meshgrid(np.clip((np.arange(r1 - r0) - 2) / (r1 - r0 - 4), 0, 1), np.clip((np.arange(W_) / (W_ - 1) - .004) / .992, 0, 1), indexing='ij'); return t.ravel(), q.ravel()
@@ -82,7 +83,7 @@ exec(compile(take('def bend', 'kit.write_glb = bend', ("(('f', .72, 1.36), ('b',
 # ================= the coat of the grown one, measured on this body
 exec(use('WV = catmull', 'K.coat(', ('at(y=1.5)', 'at(.70)'), ('(P[:, 1] > 2.7)', '(P[:, 2] > 2.25)'), ('((P[:, 1] < 1.6) | (P[:, 2] < .15))', '(P[:, 2] < .75)'), ('* (P[:, 2] > .6) * (1 - .55 * hd)', '* 0.'), ('mk * .80', 'mk * .38'), ('.021, np.clip(CR[jj(p)] * .16, .024, .052)', '.020, np.clip(CR[jj(p)] * .17, .018, .036)'), ('V(.033, .000, .466)', 'V(.029, .000, .370)')))
 K.coat('#0a3a48', '#0f5a69', '#f4f0e2', 'slick', .05, relief=.5, tone=.08, bellyw=.5, mouthc='#46202c', rough=.52, marks=[coat])
-K.pose = dict(root=[-.03, 0, .06], perch=[.03, 0, -.06], chest=[0, .20, 0], neck0=[-.03, .40, 0], neck1=[0, .44, 0], neck2=[.04, .44, 0], neck3=[.08, .40, 0], neck4=[.12, .34, 0], neck5=[.15, .26, 0], neck6=[.17, .18, 0], neck7=[.17, .10, 0], neck8=[.10, .0, .06], head=[.02, -.22, .16], jaw=[.05, 0, 0], hips=[0, -.16, 0], tail1=[-.06, -.34, 0], tail2=[-.12, -.42, .05], faR=[.20, .10, -.10], fbR=[0, 0, .10], fcR=[0, 0, .14], faL=[-.10, .10, .12], fbL=[0, 0, .10], baR=[.10, 0, .10], baL=[-.12, 0, -.08])
+K.pose = dict(root=[-.02, 0, .04], perch=[.02, 0, -.04], spine=[0, .08, 0], chest=[0, .22, 0], hips=[0, -.24, 0], tail1=[-.05, -.43, 0], tail2=[-.10, -.51, .05], neck0=[0, .46, 0], neck1=[.03, .46, 0], neck2=[.06, .45, 0], neck3=[.09, .42, 0], neck4=[.11, .37, 0], neck5=[.13, .32, 0], neck6=[.14, .27, 0], neck7=[.14, .23, 0], neck8=[.14, .20, 0], head=[-.07, -.08, -.15], jaw=[.05, 0, 0], faR=[.20, .10, -.10], fbR=[0, 0, .10], fcR=[0, 0, .14], faL=[-.10, .10, .12], fbL=[0, 0, .10], baR=[.10, 0, .10], baL=[-.12, 0, -.08])
 from wonder import wonder
 wonder(K, trace='ripples', power=tuple(BP[pk[5]] + BU[pk[5]] * hgt[pk[5]] * .8), reach=.26)
 K.save(res=.0056, tris=40000)

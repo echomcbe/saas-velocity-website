@@ -60,7 +60,7 @@ class Orca(Beast):
         for e in s.dec: so = np.exp(-(np.linalg.norm(np.c_[np.abs(P[:, 0]), P[:, 1:]] - e['o'], axis=1) / (e['z'] * 1.05)) ** 4); c = c * ((1 - .16 * so) / (1 - .55 * so))[:, None]
         return c, hm + s.rel, .30 - .08 * s.wetf, em + s.em_
     def _eyes(s, *a, **k): e = super()._eyes(*a, **k); e['rough'] = .8; X_, Y_ = [q.ravel() for q in np.meshgrid(np.linspace(-1.5, 1.5, 49), np.linspace(-1.1, 1.1, 37))]; v, n = eyeball(X_, Y_); e['v'] = np.vstack([v, v * V(-1, 1, 1)]); e['n'] = np.vstack([n, n * V(-1, 1, 1)]); return e      # the wet highlight is painted
-K = Orca('water_02'); K.lift = 0.; K.alive = .55; K.shade = (.52, .68, .80); b = K.b; B = b.bone
+K = Orca('water_02'); K.lift = .30; K.alive = .55; K.shade = (.52, .68, .80); b = K.b; B = b.bone
 # ------------------------------------------------ the body: nose to tail, z, y, half width, half height
 ST = np.array([(1.610, 1.140, .026, .022), (1.520, 1.150, .108, .076), (1.400, 1.172, .200, .146), (1.250, 1.214, .300, .246), (1.110, 1.262, .374, .338), (1.000, 1.284, .390, .390), (.840, 1.300, .374, .418), (.660, 1.306, .400, .452), (.420, 1.308, .446, .490), (.080, 1.300, .446, .488), (-.350, 1.270, .404, .455), (-.800, 1.212, .336, .400), (-1.250, 1.170, .262, .324), (-1.700, 1.190, .192, .246), (-2.150, 1.295, .134, .176), (-2.550, 1.470, .090, .118), (-2.920, 1.690, .044, .040)])
 M_ = 900; q_ = np.linspace(0, len(ST) - 1, M_); from scipy.interpolate import PchipInterpolator as PI
@@ -204,7 +204,8 @@ def bow(M=76, N_=19):
     v = np.concatenate([(P + g * th[..., None]).reshape(-1, 3), (P - g * th[..., None]).reshape(-1, 3)]); f = quad(M, N_); a = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f if (a * g.reshape(-1, 3)[f[:, 0]]).sum() > 0 else f[:, ::-1]; f = np.concatenate([f, f[:, ::-1] + M * N_]); t, r = np.tile(np.repeat(s_, N_), 2), np.tile(np.tile(np.linspace(0, 1, N_), M), 2); addwater(v, f, t, r, 'wave'); addwater(v * V(-1, 1, 1), f[:, ::-1], t, r, 'wave'); return P, g
 UP_ = V(0, 1, 0); BOW, BOWN = bow()
 def ripples():
-    for r0, w in ((.55, .150), (.98, .125), (1.44, .095)): m = 72; a = np.linspace(0, TAU, m); r = np.array([r0 - w, r0, r0 + w]); v = np.stack([np.outer(np.sin(a), r) * .82, np.full((m, 3), .012), np.outer(np.cos(a), r) - .25], -1).reshape(-1, 3); f = quad(m, 3); g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); addwater(v, f if g[:, 1].sum() > 0 else f[:, ::-1], np.repeat(np.linspace(0, 1, m), 3), np.tile([0, .5, 1.], m), 'rip')
+    for r0, w in (): m = 72;      # ripples: drawn by the game
+       # a = np.linspace(0, TAU, m); r = np.array([r0 - w, r0, r0 + w]); v = np.stack([np.outer(np.sin(a), r) * .82, np.full((m, 3), .012), np.outer(np.cos(a), r) - .25], -1).reshape(-1, 3); f = quad(m, 3); g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); addwater(v, f if g[:, 1].sum() > 0 else f[:, ::-1], np.repeat(np.linspace(0, 1, m), 3), np.tile([0, .5, 1.], m), 'rip')
 ripples()
 def waterimage():
     H_, W_ = WS; C, AL, EM = np.zeros((H_, W_, 3)), np.zeros((H_, W_)), np.zeros((H_, W_, 3))

@@ -30,8 +30,14 @@ b.ell('chest', [.080, .800, .235], [.042, .115, .105], .05, rot(-22, 0, 14))
 b.chain(['chest', 'neck', 'neck'], [V(0, .70, .31), NK[0], NK[1], HC + V(0, -.02, -.12)], (.140, .128, .116, .112), .09)
 b.cap('faR', FR[0], FR[1], .082, .055, .05); b.ell('faR', lerp(FR[0], FR[1], .45) + V(.006, 0, -.030), [.062, .130, .084], .04, align(FR[1] - FR[0])); b.ell('fbR', FR[1] + V(.003, .006, -.016), [.040, .042, .042], .03); b.cap('fbR', FR[1], FR[2], .055, .038, .035); b.ell('fbR', lerp(FR[1], FR[2], .28) + V(.006, .006, .010), [.052, .092, .058], .03, align(FR[2] - FR[1])); b.cap('fcR', FR[2], FR[3], .042, .054, .035)
 b.ell('baR', lerp(BK[0], BK[1], .38) + V(.004, 0, -.035), [.090, .190, .145], .06, align(BK[1] - BK[0])); b.cap('baR', BK[0], BK[1], .108, .062, .05); b.ell('bbR', BK[1] + V(.004, 0, .012), [.046, .046, .044], .03); b.cap('bbR', BK[1], BK[2], .056, .033, .035); b.ell('bbR', lerp(BK[1], BK[2], .30) + V(.004, -.016, -.006), [.050, .105, .056], .035, align(BK[2] - BK[1])); b.ell('bcR', BK[2] + V(0, .008, -.014), [.032, .038, .038], .018); b.cap('bcR', BK[2], BK[3], .038, .050, .03)
-exec(use('K.claws = []', 'catpaw(')); catpaw('fcR', FR[3], 1.14); catpaw('bcR', BK[3], 1.04)
-TR = np.interp(np.linspace(0, 1, 121), [0, .08, .25, .45, .62, .76, .86, .93, 1], [.070, .074, .098, .126, .136, .112, .062, .042, .012])
+K.claws = []; K.toes = []
+def bigpaw(bone, j, k):
+    """Too big for the leg above it: one broad soft cushion, four round toes."""
+    c = V(j[0] + .004, .056 * k, j[2] + .030 * k); b.ell(bone, c, V(.086, .058, .086) * k, .03); b.ell(bone, c + V(0, .034, -.030) * k, V(.054, .046, .056) * k, .035)
+    for i in range(4): a = (i - 1.5) / 1.5; q = c + V(a * .068, -.006, .074 - .024 * abs(a) ** 1.6) * k; b.ell(bone, q, V(.0300, .043, .046) * k, .010, rot(0, a * 20)); K.claws.append((bone, q + V(a * .012, -.014, .040) * k, unit(V(a * .34, -.35, 1)), k * .9))
+    for i in range(3): a = (i - 1) * .55; b.cut(bone, c + V(a * .072, .028, .112 - .014 * abs(a)) * k, V(.0045, .034, .034) * k, .011, rot(22, a * 20))
+bigpaw('fcR', FR[3], 1.10); bigpaw('bcR', BK[3], 1.02)
+TR = np.interp(np.linspace(0, 1, 121), [0, .08, .25, .45, .62, .76, .86, .93, 1], [.070, .074, .098, .126, .134, .106, .050, .030, .010])
 for i in range(0, 120, 4): b.cap(f'tail{min(NT - 1, i // 15)}', TL[i], TL[min(120, i + 4)], TR[i], TR[min(120, i + 4)], .04)
 b.cap('hips', [0, .725, -.40], TAIL[0], .098, .070, .07)
 # ================= head: between the child and the hunter
@@ -46,9 +52,9 @@ K.freeze()
 from eyes import alive
 exec(use('def eye_paint', '# ================= ice tools')); exec(use('def emit', '# ================= HIS RING'))
 # ================= HIS RING, half of it: the horns begin to curve, the snowflake hangs between them
-icehorn([(.080, .140, .040), (.138, .262, .034), (.232, .374, -.010), (.312, .482, -.092), (.350, .590, -.190), (.338, .676, -.278)], [.060, .068, .064, .052, .034, .001], 5, 'horn')
+icehorn([(.080, .140, .040), (.136, .248, .036), (.214, .340, .002), (.268, .436, -.062), (.276, .530, -.136), (.232, .604, -.204)], [.056, .063, .059, .047, .030, .001], 5, 'horn')
 exec(use('def tris', 'FC = '))
-FC = h(0, .520, -.120); B('orb0', 'head', FC); v_, m_ = snowflake(FC, frame((.28, .12, 1)), .118 * H, .075); tris(v_, [.3] * len(v_), [0.] * len(v_), 'flake', 'orb0', np.array(m_))
+FC = h(0, .455, -.060); B('orb0', 'head', FC); v_, m_ = snowflake(FC, frame((.28, .12, 1)), .104 * H, .078); tris(v_, [.3] * len(v_), [0.] * len(v_), 'flake', 'orb0', np.array(m_))
 # ================= fur
 exec(use('def fuzz', 'for r_, (z, L_, w, m_, a0'))
 def ring(o, m_, ph, dirf, L_, w, bn, pal='coat', lift=.12, tip=.06, far=.4, **k):
@@ -68,8 +74,8 @@ for r_, z in enumerate(np.linspace(-.12, -.44, 8)):                             
         a = (i + .5 * (r_ % 2)) / (m_ - .5) * 2.0; g = r_ / 7; p, n = K.hit(V(0, .715, z), V(np.sin(a), np.cos(a), .0), .6); (np.linalg.norm(p - V(0, .715, z)) < .24) and fuzz(p, V(.10 * np.sin(a), -.10 - .25 * g, -1.), n, lerp(.085, .165, g) * K.r.uniform(.8, 1.2), .0145, 'spine' if z > -.18 else 'hips', 'coat', .08 + .08 * g, .08 + .12 * g, rj(.9))
 TN = unit3(np.gradient(TL, axis=0))
 for r_ in range(44):                                                                                                    # the tail, as long as the rest of him
-    j = int(3 + r_ * 2.60); c_, T = TL[j], TN[j]; Q_ = align(T); m_ = 20; g = r_ / 43; bn = f'tail{min(NT - 1, j // 15)}'; L_ = np.interp(g, [0, .3, .65, .84, .92, 1], [.10, .15, .17, .10, .13, .17])
-    for i in range(m_): a = (i + .5 * (r_ % 2)) / m_ * 6.283; d = Q_[:, 0] * np.cos(a) + Q_[:, 2] * np.sin(a); p, n = K.hit(c_, d, .3); (p[0] > -.004) and fuzz(p, T * .90 + d * .32, d, L_, .0150, bn, 'coat', .14, .12, rj(.8), mirror=bool(p[0] > .004))
+    j = int(3 + r_ * 2.60); c_, T = TL[j], TN[j]; Q_ = align(T); m_ = 24; g = r_ / 43; bn = f'tail{min(NT - 1, j // 15)}'; L_ = np.interp(g, [0, .3, .65, .84, .92, 1], [.10, .13, .135, .065, .050, .085])
+    for i in range(m_): a = (i + .5 * (r_ % 2)) / m_ * 6.283; d = Q_[:, 0] * np.cos(a) + Q_[:, 2] * np.sin(a); p, n = K.hit(c_, d, .3); (p[0] > -.004) and fuzz(p, T * .92 + d * np.interp(g, [0, .7, .85, .95, 1], [.26, .22, .05, .04, .22]), d, L_, .0115, bn, 'coat', .14, .12, rj(.8), mirror=bool(p[0] > .004))
 for i in range(5): a = np.radians(lerp(-58, 58, i / 4)); o = h(.194, .198, -.004) + ER @ V(np.sin(a) * .064, np.cos(a) * -.056, .006) * H; fuzz(o, ER @ V(-np.sin(a) * .5, .9, .55), ER @ V(0, 0, 1), .100 * H, .0095 * H, 'head', 'white', .10, .06, mirror=True)
 for i in range(3): fuzz(h(.186, .192, -.020) + ER @ V((i - 1) * .016, .112, 0) * H, ER @ V((i - 1) * .25, 1, -.1), ER @ V(0, 0, 1), .12 * H, .0100 * H, 'head', 'coat', .06, .02, mirror=True)
 exec(use('def rootfur', "for t, L_, w, off"))
@@ -80,7 +86,7 @@ for t, k_, off in ((.80, 1., 0.), (.62, .62, .5)):                              
             if a + s_ * .24 > 0: p2, T2, n2 = K.aim(K.nline, t + .03, a + s_ * .24); fuzz(p2, -T2 * .8 + n2 * .45, n2, .080, .0125, 'neck', 'coat', .10, .10, rj(.5))
 HA = unit(V(.50, 1., -.06)); HQ = align(HA); HO = h(.088, .148, .040)
 for i in range(24): a = i / 24 * 6.283; d = HQ[:, 0] * np.cos(a) + HQ[:, 2] * np.sin(a); p, n = K.hit(HO + d * .066 * H - HA * .06, HA, .3); fuzz(p - HA * .006, HA + d * .42, d, .040, .0085, 'head', 'white', .08, .0, rj(.6), mirror=True)
-K.claw(.50)
+K.claw(.34)
 # ================= the power gets away from him: a few crystals that have jumped off the ruff
 MC = K.nline[int(.70 * (len(K.nline) - 1))]
 for q, (x_, y_, z_, L_) in enumerate(((.24, .16, -.10, .115), (-.20, .25, -.14, .135), (.34, .02, -.17, .080), (-.32, .08, -.20, .095), (.12, .33, -.24, .075), (.40, .22, -.30, .055), (-.38, .30, -.32, .060))): c0 = MC + V(x_, y_, z_); B(f'orb{30 + q}', 'neck', c0); shard(c0, unit(V(x_, y_, -.12)) + V(rj(.2), rj(.2), 0), V(0, 0, -1), L_, L_ * .16, 'ice', f'orb{30 + q}', .46, -.04, 0., False, prof=(.02, .66, 1., .80, .44, .0))
@@ -88,7 +94,7 @@ B('perch', 'root', V(0, 0, 0)); gv, gm = [], []          # frost flowers where h
 for i, (x_, z_, q_) in enumerate(((.30, .56, .115), (-.10, .66, .090), (.12, .80, .055), (-.34, .34, .070), (.42, .20, .060), (-.30, -.30, .055), (.40, -.44, .065))): v_, m_ = snowflake(V(x_, .005 + .0004 * i, z_), frame((.02, 1, .02)) @ rot(0, 0, i * 23), q_, .080); gv += v_; gm += m_
 tris(gv, [.2] * len(gv), [0.] * len(gv), 'flake', 'perch', np.array(gm))
 # ================= paint: the first true rosettes on the back, smudges on the legs, blue dusk in the tail
-BACK, SIDE, SNOW, SLATE, INK, SHADE = LILAC, PALE, WHITE, X_('#3340b8'), X_('#161c80'), X_('#b9b2fa')
+BACK, SIDE, SNOW, SLATE, INK, SHADE = LILAC, PALE, WHITE, X_('#4a56c4'), X_('#161c80'), X_('#b9b2fa')
 exec(use('ROS = []', 'def fpt', (".115", ".094"), (".040 * np.interp", ".031 * np.interp")))
 exec(use('def fpt', 'def coatcol', ('(.203, .064), (.226, .046)], .0095)', '(.203, .064), (.226, .046)], .0075)'), ('.0080), ([(.122', '.0066), ([(.122'))); TT = cKDTree(TL)
 def tailat(P): d, j = TT.query(P); return np.where((P[:, 2] < -.56) & (d < .34), j / 120., 0.)
@@ -104,8 +110,8 @@ def turned(p, names):
     M = np.eye(3); T = np.zeros(3); at = {q[0]: V(*q[2]) for q in b.bones}
     for n in names: x, y, z = np.degrees(K.pose[n]); R = rot(0, 0, z) @ rot(0, y) @ rot(x); o = M @ at[n] + T; M, T = R @ M, R @ (T - o) + o
     return M @ V(*p) + T, M
-mo, HM = turned(h(0, -.142, .300), ('chest', 'neck', 'head')); sx = HM @ V(1, 0, 0)
-WAY = catmull([TAIL[0], V(.13, .67, -.72), V(.42, .54, -.74), V(.58, .46, -.36), V(.60, .50, .12), V(.56, .64, .56), mo + sx * .24 + V(0, -.05, .02), mo + sx * .06, mo - sx * .10 + V(0, -.02, .01), mo - sx * .22 + V(0, -.14, .02), mo - sx * .26 + V(0, -.34, .03)], 900); acc = np.r_[0, np.cumsum(np.linalg.norm(np.diff(WAY, axis=0), axis=1))]; at_ = acc[np.argmin(np.linalg.norm(WAY - mo, axis=1))]; J_ = [TL[min(120, i * 15)] for i in range(NT + 1)]; seg = [np.linalg.norm(J_[i + 1] - J_[i]) for i in range(NT)]; print('tail', sum(seg), 'way to the mouth', at_, 'of', acc[-1])
+mo, HM = turned(h(0, -.156, .286), ('chest', 'neck', 'head')); sx = HM @ V(1, 0, 0)
+WAY = catmull([TAIL[0], V(.09, .66, -.68), V(.29, .54, -.69), V(.42, .43, -.40), V(.46, .42, .04), V(.44, .54, .46), mo + sx * .20 + V(0, -.10, -.02), mo + sx * .06, mo - sx * .10 + V(0, -.02, .01), mo - sx * .22 + V(0, -.14, .02), mo - sx * .26 + V(0, -.34, .03)], 900); acc = np.r_[0, np.cumsum(np.linalg.norm(np.diff(WAY, axis=0), axis=1))]; at_ = acc[np.argmin(np.linalg.norm(WAY - mo, axis=1))]; J_ = [TL[min(120, i * 15)] for i in range(NT + 1)]; seg = [np.linalg.norm(J_[i + 1] - J_[i]) for i in range(NT)]; print('tail', sum(seg), 'way to the mouth', at_, 'of', acc[-1])
 M, o, s0 = np.eye(3), J_[0], 0.
 for i in range(NT):          # every bone of the tail is turned until it lies on the way to his mouth
     k = int(np.searchsorted(acc, s0)); far_ = np.linalg.norm(WAY[k:] - o, axis=1); hitk = np.nonzero(far_ >= seg[i])[0]; e_ = WAY[k + hitk[0]] if len(hitk) else o + unit(WAY[-1] - WAY[-20]) * seg[i]; s0 = acc[min(k + (hitk[0] if len(hitk) else 0), 899)]; u_, w_ = unit(M @ (J_[i + 1] - J_[i])), unit(e_ - o); ax = np.cross(u_, w_); sn, cs = np.linalg.norm(ax), u_ @ w_; ax = ax / (sn + 1e-9); X = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]]); R = np.eye(3) + sn * X + (1 - cs) * X @ X

@@ -75,7 +75,7 @@ export class Feet {
   }
   /** Very short legs (penguin, potoo) have little room between ankle and hip: 1 = enough for a full step, less = a flat shuffle. */
   _room(d) { const R = this.an.rig, e = d.b[d.b.length - 1], hip = R.nP[d.b[0]].y, ankle = R.nP[e].y, foot = Math.hypot(d.tip.x - R.p[e].x, d.tip.z - R.p[e].z); return clamp((lerp(0.5, 0.8, R.plan === 'bird' ? smooth(0.2, 0.4, hip / R.H) : 1) * hip - ankle) / Math.max(1e-3, 0.7 * foot + 0.2 * R.stand * this.an.style.lift), 0.12, 1); }
-  _land(l, i, power) { const an = this.an; if (an.onFoot && an.time > 0.1 && an.slideW < 0.5) { try { an.onFoot(i, l.w, power * an.style.weight * (0.4 + 0.6 * smooth(0.3, 2, this.fr)), this.gait); } catch (e) { /* listener's problem */ } } if (this.moving) an.jolt.kick(-0.5 * an.style.weight * an.style.weight * (l.d.row === 0 ? 1 : 0.6)); }
+  _land(l, i, power) { const an = this.an; if (an.onFoot && an.time > 0.1 && an.slideW < 0.5) { try { an.onFoot(i, l.w, power * an.style.weight * (0.4 + 0.6 * smooth(0.3, 2, this.fr)), this.gait); } catch (e) { if (!Feet.told) { Feet.told = true; console.warn('footstep: ' + (e?.stack || e)); } } } if (this.moving) an.jolt.kick(-0.5 * an.style.weight * an.style.weight * (l.d.row === 0 ? 1 : 0.6)); }
 
   /** Bends one leg. D, P are body space; hipIndex already done. Called while walking down the skeleton. */
   solve(l, dt) {

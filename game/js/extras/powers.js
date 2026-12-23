@@ -68,11 +68,13 @@ export class Powers {
     const g = this.g; if (!h || h.how === 'owned' || this.busy) return false; this.busy = true; try {
       let c = h.body; if (h.how === 'equipped') { g.rings.select?.(h.slot); c = await g.rings.throwRing?.(h.slot); if (!c) { for (let i = 0; i < 40 && !g.rings.companion; i++) await this.wait(.1); c = g.rings.companion; } if (!c) return false; await this.wait(.25); }
       const T = { pos, radius: .6, height: 1, alive: true, isPoint: true }, [kind, clip] = CASTS[verb] || ['bolt', 'cast'], hit = () => { if (kind) g.fx?.cast?.(kind, h.cls, { actor: c, target: T, small: true, radius: 2.6, range: 7 }); g.audio?.play?.('cast_' + (kind || 'heal'), { pos: c.pos, gain: .7 }); };
-      if (h.how === 'worn') { const p = g.player, y = Math.atan2(pos.x - c.pos.x, pos.z - c.pos.z), was = p.controlled; if (Number.isFinite(y)) c.yaw = p.yaw = y; p.canMove = false; c.vel?.set(0, 0, 0); c.play?.(clip); hit(); await this.wait(.55); return true; }
-      const m = c.mind, near = (o.near ?? 2.2) + (c.radius || .6); if (m?.start && !m.dead) { let done = false; const me = this; m.drop?.(); m.order = 'help'; m.start((function* () { if (m.walk) yield* m.walk({ pos }, .8, near, 9); else { c.moveTo(pos, c.top, { near }); yield -1; } c.stop(); c.turnTo(pos); c.lookAt(pos); yield .35; c.play(clip); hit(); yield .55; done = true; yield .9; c.lookAt(g.player); c.play('happy'); me.bond(h.ring); yield 1; })(), 'help'); for (let i = 0; i < 120 && !done && m.name === 'help'; i++) await this.wait(.1); if (!done) { m.order = null; if (c.pos.distanceTo(pos) > near + 6) return false; hit(); await this.wait(.4); } return true; }
-      c.play?.(clip); hit(); await this.wait(.55); return true;
+      if (h.how === 'worn') { const p = g.player, y = Math.atan2(pos.x - c.pos.x, pos.z - c.pos.z), was = p.controlled; if (Number.isFinite(y)) c.yaw = p.yaw = y; p.canMove = false; c.vel?.set(0, 0, 0); c.play?.(clip); hit(); await this.wait(.55); this.helped(h.ring, pos); return true; }
+      const m = c.mind, near = (o.near ?? 2.2) + (c.radius || .6); if (m?.start && !m.dead) { let done = false; const me = this; m.drop?.(); m.order = 'help'; m.start((function* () { if (m.walk) yield* m.walk({ pos }, .8, near, 9); else { c.moveTo(pos, c.top, { near }); yield -1; } c.stop(); c.turnTo(pos); c.lookAt(pos); yield .35; c.play(clip); hit(); yield .55; done = true; yield .9; c.lookAt(g.player); c.play('happy'); me.bond(h.ring); yield 1; })(), 'help'); for (let i = 0; i < 120 && !done && m.name === 'help'; i++) await this.wait(.1); if (!done) { m.order = null; if (c.pos.distanceTo(pos) > near + 6) return false; hit(); await this.wait(.4); } this.helped(h.ring, pos); return true; }
+      c.play?.(clip); hit(); await this.wait(.55); this.helped(h.ring, pos); return true;
     } finally { this.busy = false; }
   }
+  /** Its power was of use to somebody: that lets a ring grow (js/rings/growth.js). */
+  helped(r, pos) { if (r) this.g.rings?.growth?.help?.(r.uid, pos); }
   bond(r) { if (r && this.g.time - (this.bondAt || -99) > 20) { this.bondAt = this.g.time; this.g.rings?.bondUp?.(r, 1); } }
   wait(s) { return new Promise((ok) => { this.runs.push({ t: s, end: ok }); }); }
   /** A fight move that lands on something in the world counts as well: breathe fire on thorns and they burn. */

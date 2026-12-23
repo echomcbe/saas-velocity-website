@@ -56,24 +56,25 @@ export class Decals {
 const TVS = LIFT + /* glsl */`
 attribute vec4 i0,i1,i2,i3,i4; // centre birth | shape yaw a b | life cls rimheight 0 | ground tile | colour
 varying vec2 vP; varying vec4 vM,vC; varying float vU,vH;
-void main(){ float age=uT-i0.w,u=age/i2.x; if(age<0.||u>=1.){ gl_Position=GONE; return; } int s=int(i1.x+.5); vec2 l; float up=.06; vec2 k=position.xz;
+void main(){ float age=uT-i0.w,u=age/i2.x; if(age<0.||u>=1.){ gl_Position=GONE; return; } int s=int(i1.x+.5); vec2 l; float up=.06+.006*max(0.,i1.z-6.); vec2 k=position.xz;
   if(s==2){ l=vec2(k.x*(i1.w*.5+.25),k.y*(i1.z*.5+.25)+i1.z*.5); } else l=k*(i1.z+.3);
   vP=l; vec2 w=i0.xz+vec2(l.x*cos(i1.y)+l.y*sin(i1.y),-l.x*sin(i1.y)+l.y*cos(i1.y)); vM=vec4(float(s),i1.zw,i2.y); vH=i2.z; vC=i4; vU=u; gl_Position=drape(w,i3,up); }`;
 const TFS = /* glsl */`
 varying vec2 vP; varying vec4 vM,vC; varying float vU,vH;
 void main(){ int s=int(vM.x+.5); float R=vM.y,d,prog; vec2 p=vP; float r=length(p);
   if(s==0){ d=r-R; prog=r/R; } else if(s==1){ float h=vM.z*.5; vec2 q=vec2(abs(p.x),p.y); vec2 n=vec2(cos(h),-sin(h)); float side=dot(q,n); d=max(r-R,h<3.1?side:-1.); prog=r/R; } else { vec2 b=abs(vec2(p.x,p.y-R*.5))-vec2(vM.z*.5,R*.5); d=max(b.x,b.y); prog=p.y/R; }
-  float px=max(fwidth(d),.004); float in_=smoothstep(px,-px,d); float ln=smoothstep(.075+px,.075-px,abs(d+.075)); float dk=smoothstep(.2+px,.12,abs(d+.03)); 
-  float fill=smoothstep(.0,-.03-px,prog-vU*1.0); float front=smoothstep(.13,.0,abs(prog-vU)*R)*in_; float a1=atan(p.y,p.x); float hatch=smoothstep(.35,.5,abs(fract((s==2?p.y*.8:r*.8)-uT*.0)-.5)); float grad=smoothstep(-R*.55,0.,d);
+  float I=vM.w; if(I>.01){ d=max(d,I-r); prog=clamp((r-I)/(R-I),0.,1.); } /* the empty middle under a giant */ float z=1.+max(0.,R-6.)*.055; // lines are measured in metres and grow a little with the size of the warning
+  float px=max(fwidth(d),.004); float in_=smoothstep(px,-px,d); float ln=smoothstep(.075*z+px,.075*z-px,abs(d+.075*z)); float dk=smoothstep(.2*z+px,.12*z,abs(d+.03*z)); 
+  float fill=smoothstep(.0,-.03-px,prog-vU*1.0); float front=smoothstep(.13*z,.0,abs(prog-vU)*(R-I))*in_; float a1=atan(p.y,p.x); float hatch=smoothstep(.35,.5,abs(fract((s==2?p.y*.8:r*.8)-uT*.0)-.5)); float grad=smoothstep(-R*.55,0.,d);
   float pulse=.75+.25*sin(vU*vU*34.); float ap=smoothstep(0.,.07,vU); float end=smoothstep(.9,1.,vU);
-  float dash=(s==2||s==1)?1.:step(.16,abs(fract(a1/TAU*18.+uT*.12)-.5)); float inner=smoothstep(.03+px,.03-px,abs(d+.3))*dash*.8;
-  if(vH>.5){ float st=smoothstep(.42,.5,abs(fract((p.x+p.y)*.9-uT*.55)-.5)*2.-.25); inner=max(inner,smoothstep(.11+px,.11-px,abs(d+.34))*step(.32,fract((s==2?p.y*.9:a1*max(R,1.)*.9)+uT*.6))); hatch=max(hatch,st*smoothstep(-1.5,-.3,d)*3.); }
+  float dash=(s==2||s==1)?1.:step(.16,abs(fract(a1/TAU*max(18.,floor(R*3.))+uT*.12)-.5)); float inner=smoothstep(.03*z+px,.03*z-px,abs(d+.3*z))*dash*.8;
+  if(vH>.5){ float st=smoothstep(.42,.5,abs(fract((p.x+p.y)*.9-uT*.55)-.5)*2.-.25); inner=max(inner,smoothstep(.11*z+px,.11*z-px,abs(d+.34*z))*step(.32,fract((s==2?p.y*.9:a1*max(R,1.)*.9)+uT*.6))); hatch=max(hatch,st*smoothstep(-1.5,-.3,d)*3.); }
   float dark=max(dk*.62,in_*(.24+.1*fill)); float bright=max(max(ln,front*.95),max(inner*.7,in_*(.16+.32*fill+.3*grad*fill+.05*hatch*fill))); vec3 c=mix(vC.rgb,vec3(1.,.97,.88),clamp(ln*.5+front*.75+end*.35,0.,.8)); float a=max(dark,bright)*ap*vC.a; float k=clamp(bright/max(dark+bright*.5,.001),0.,1.); c=mix(vec3(.012,.008,.02),c*(1.05+.35*pulse*(ln+front)),clamp(k,0.,1.)); put(c,a,ln*.15+front*.25+end*.15); }`;
 export class Telegraphs {
   constructor(fx, parent, cap = 20) { this.fx = fx; this.base = polar(12, 56); const p = []; const sq = []; this.pool = new Pool(parent, this.base, 5, cap, material(TVS, TFS, { offset: -4 }), { order: 12, name: 'warnings' }); this.baseL = new THREE.PlaneGeometry(2, 2, 6, 24).rotateX(-Math.PI / 2); this.lines = new Pool(parent, this.baseL, 5, cap, this.pool.mat, { order: 12, name: 'warnings2' }); }
-  add(shape, x, y, z, yaw, a, b, life, col, alpha = 1, hard = 0) {
+  add(shape, x, y, z, yaw, a, b, life, col, alpha = 1, hard = 0, inner = 0) {
     const s = shape === 'cone' ? 1 : shape === 'line' ? 2 : 0, pool = s === 2 ? this.lines : this.pool, now = this.fx.time, i = pool.slot(now, now + life), o = i * pool.F, D = pool.data, t = this.fx.ground.tile(s === 2 ? x + Math.sin(yaw) * a / 2 : x, y, s === 2 ? z + Math.cos(yaw) * a / 2 : z, s === 2 ? a / 2 + b / 2 + 0.4 : a + 0.4, now, now + life);
-    D[o] = x; D[o + 1] = y; D[o + 2] = z; D[o + 3] = now; D[o + 4] = s; D[o + 5] = yaw; D[o + 6] = a; D[o + 7] = b; D[o + 8] = life; D[o + 9] = 0; D[o + 10] = hard; D[o + 11] = 0; D[o + 12] = t.x; D[o + 13] = t.z; D[o + 14] = t.half; D[o + 15] = t.i; D[o + 16] = col[0]; D[o + 17] = col[1]; D[o + 18] = col[2]; D[o + 19] = alpha; return { pool, i, gen: pool.gen[i] };
+    D[o] = x; D[o + 1] = y; D[o + 2] = z; D[o + 3] = now; D[o + 4] = s; D[o + 5] = yaw; D[o + 6] = a; D[o + 7] = b; D[o + 8] = life; D[o + 9] = s === 2 ? 0 : Math.min(inner, a * 0.9); D[o + 10] = hard; D[o + 11] = 0; D[o + 12] = t.x; D[o + 13] = t.z; D[o + 14] = t.half; D[o + 15] = t.i; D[o + 16] = col[0]; D[o + 17] = col[1]; D[o + 18] = col[2]; D[o + 19] = alpha; return { pool, i, gen: pool.gen[i] };
   }
   dispose() { this.pool.dispose(); this.lines.geo.dispose(); this.lines.mesh.removeFromParent(); this.base.dispose(); this.baseL.dispose(); }
 }

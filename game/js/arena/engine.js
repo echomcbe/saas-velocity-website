@@ -34,8 +34,8 @@ const REACT = {}; for (const q of REACTIONS) (REACT[q.on] ||= []).push(q); const
 export function reactionOn(to, cls, heavy) { if (!to.marks) return null; for (let i = 0; i < MARKS.length; i++) if (to.status[MARKS[i]].t > 0) for (const q of REACT[MARKS[i]]) if (q.by === cls || (heavy && q.by === 'heavy')) return q; return null; }
 const NAMES = Object.keys(STATUS).map((k) => STATUS[k].name), HARD = { freeze: 1, root: 1, lift: 1 };
 
-/** How big a creature is inside the ring. Practice rings make everybody about the same size, so nobody wins by being a whale. */
-export function duelSize(d) { const n = natureOf(d), s = clamp(n.size || d.size || 2, 0.8, 14); return settle(clamp(2.1 * Math.pow(s / 2, 0.42), 1.7, 3.9)); }
+/** How big a creature is inside the ring: 0.7 m stands there as 1.3 m, 26 m as 6.5 m, and big stays clearly bigger. What size does to a fight is little and goes both ways: a longer arm, but an easier mark. */
+export function duelSize(d) { const n = natureOf(d), s = clamp(n.size || d.size || 2, 0.7, 26); return settle(clamp(1.3 * Math.pow(s / 0.7, 0.445), 1.3, 6.5)); }
 export const stageAt = (level) => (level >= 34 ? 3 : level >= 16 ? 2 : 1);
 
 class Seen { constructor() { this.m = 0; } has(b) { return (this.m & b.bit) !== 0; } add(b) { this.m |= b.bit; } clear() { this.m = 0; } }
@@ -45,7 +45,7 @@ class Fighter {
     const d = m.data.byId[spec.id], bal = m.balance, bc = bal.creatures?.[spec.id] || {}, R = m.rules, level = R.level === 'match' ? R.at : clamp(Math.round(spec.level || 1), 1, 60), stage = R.level === 'match' ? 3 : d.legendary ? 3 : clamp(spec.stage || stageAt(level), 1, 3), s = statsFor(d, level, stage, 'own');
     this.m = m; this.side = side; this.slot = slot; this.bit = 1 << (side * 3 + slot); this.spec = spec; this.data = d; this.id = d.id; this.cls = d.cls; this.name = d.stages?.[stage - 1]?.name || d.name; this.level = level; this.stage = stage;
     const x = (this.duel = duelOf(m.data, R.trinkets === false ? null : spec.trinkets)), z = 1 + TEMPER * clamp(R.temper || 0, 0, 5); this.maxHp = Math.round(s.maxHp * M.hp * (bc.hp || 1) * x.hp * z); this.atk = settle(s.atk * (bc.atk || 1) * x.atk * z); this.def = settle(s.def * x.def * z); this.help = settle(s.help ?? 1); this.walk = settle(clamp(3.5 + (d.stats?.spd || 7) * 0.32, 4.6, 7.8) * x.walk);
-    this.size = duelSize(d) * [0, 0.72, 0.86, 1][stage]; this.radius = settle(clamp(this.size * 0.21, 0.42, 0.85)); this.height = settle(this.size * 0.66); const n = natureOf(d); this.plan = n.plan; this.combo3 = comboFor({ data: d, plan: n.plan });
+    this.size = duelSize(d) * [0, 0.72, 0.86, 1][stage]; this.radius = settle(clamp(0.28 + this.size * 0.18, 0.45, 1.45)); this.mass = settle(0.42 + (this.radius - 0.45) * 0.3); /* how hard it is to push, small differences only */ this.height = settle(this.size * 0.66); const n = natureOf(d); this.plan = n.plan; this.combo3 = comboFor({ data: d, plan: n.plan });
     const tune = (q) => { const f = bal.moves?.[q.id], g = bal.kinds?.[q.kind]; return { ...q, power: settle(q.power * (f?.power || 1) * (g?.power || 1) * (M.kinds[q.kind] || 1)), cost: Math.round(q.cost * (f?.cost || 1) * (g?.cost || 1) * x.cost), cool: settle(q.cool * (f?.cool || 1) * (g?.cool || 1) * x.cool) }; };
     this.kit = loadoutFor(d, stage, spec.moves?.length ? spec.moves : null).map(tune); this.fin = tune(d.finisher || this.kit[this.kit.length - 1]); this.cds = [0, 0, 0, 0]; this.cdMax = [1, 1, 1, 1]; this.poke = clamp((d.moves?.[0]?.power ?? 14) / 14, 0.75, 1.4) * M.basic * (bal.moves?.[d.moves?.[0]?.id]?.power || 1) * x.basic;
     this.fight = this; this.role = 'worn'; this.hp = this.maxHp; this.gray = 0; this.energy = 60; this.maxEnergy = 100; this.alive = true; this.status = {}; for (const q of NAMES) this.status[q] = { name: q, t: 0, dur: 0, stacks: 0, power: 0, next: 0, by: null }; this.build = {}; this.resist = {}; for (const q of NAMES) { this.build[q] = 0; this.resist[q] = 1; }
@@ -213,13 +213,13 @@ export class Match {
     n = Math.round(n); const dealt = Math.min(to.hp, n); to.hp -= dealt; to.gray = Math.min(to.maxHp - to.hp, to.gray + dealt * M.gray); T.hurtT = 0;
     if (from) { from.dealtT = 0; this.credit(from, o, dealt, 0); if (to.status.shade.t > 0 && dealt > 0 && from.alive) this.mendUp(from, dealt * 0.12, true); if (!o.tick) from.energy = Math.min(100, from.energy + (o.basic ? 5.5 : 1.5)); const a = from.team, b = to.team, k = dealt / to.maxHp; if (!o.finisher) a.meter = Math.min(100, a.meter + k * 42); b.meter = Math.min(100, b.meter + k * 52); a.tally.dealt += dealt; b.tally.taken += dealt; }
     if (!o.tick) to.energy = Math.min(100, to.energy + 2.5); this.watch && this.say('hit', { a: to, from, n, cls: o.cls, crit: o.crit, word: o.word, eff: o.eff, tick: o.tick, heavy: o.heavy, dot: o.dot, kx: o.kx, kz: o.kz, finisher: o.finisher }); if (to.hp <= 0) { to.hp = 0; to.alive = false; to.gray = 0; this.lastHit = { by: from, move: o.move }; return n; }
-    if (o.stag && T.stagT <= 0 && T.stagRest <= 0) { T.stag += o.stag * 0.62; if (T.stag >= M.stag + to.radius * 14) this.stagger(to, M.stagTime); }
-    if (o.build && o.cls) this.addBuild(to, o.cls, o.build, from); const kb = o.kb / Math.max(0.7, to.radius * 1.3) * (T.act && T.act.K.heavy ? 0.3 : 1); if (kb > 0.2 && to.status.root.t <= 0) { T.px += o.kx * kb * 1.5; T.pz += o.kz * kb * 1.5; }
-    if (!o.tick && T.stagT <= 0) { T.poise += (o.stag || 0) * (o.crit ? 1.4 : 1); if (T.poise >= M.poise + to.radius * 8 && !(T.act && (T.act.K.heavy || T.act.finisher))) { T.poise = -M.poise * 1.1; if (T.act) this.endAct(T.act); T.guard = false; T.flinchT = Math.max(T.flinchT, 0.38); this.watch && this.say('flinch', { a: to }); } }
+    if (o.stag && T.stagT <= 0 && T.stagRest <= 0) { T.stag += o.stag * 0.62; if (T.stag >= M.stag + to.mass * 14) this.stagger(to, M.stagTime); }
+    if (o.build && o.cls) this.addBuild(to, o.cls, o.build, from); const kb = o.kb / Math.max(0.7, to.mass * 1.3) * (T.act && T.act.K.heavy ? 0.3 : 1); if (kb > 0.2 && to.status.root.t <= 0) { T.px += o.kx * kb * 1.5; T.pz += o.kz * kb * 1.5; }
+    if (!o.tick && T.stagT <= 0) { T.poise += (o.stag || 0) * (o.crit ? 1.4 : 1); if (T.poise >= M.poise + to.mass * 8 && !(T.act && (T.act.K.heavy || T.act.finisher))) { T.poise = -M.poise * 1.1; if (T.act) this.endAct(T.act); T.guard = false; T.flinchT = Math.max(T.flinchT, 0.38); this.watch && this.say('flinch', { a: to }); } }
     if (!o.tick && (o.heavy || o.crit)) this.stop = Math.max(this.stop, o.finisher ? 3 : 2); return n;
   }
   // what the reactions of js/combat/reactions.js ask for
-  pressure(a, n) { if (!a.alive || a.stagT > 0 || a.stagRest > 0) return; a.stag += n * 0.7; if (a.stag >= M.stag + a.radius * 14) this.stagger(a, M.stagTime); }
+  pressure(a, n) { if (!a.alive || a.stagT > 0 || a.stagRest > 0) return; a.stag += n * 0.7; if (a.stag >= M.stag + a.mass * 14) this.stagger(a, M.stagTime); }
   blast(f, t, r, power, cls, o = {}) { this.watch && this.say('blast', { a: t, r, cls }); if (t.alive) this.apply(t, power * (o.self ? 0.8 : 0.4) * f.atk * M.dmg / t.def, { cls, from: f, crit: false, word: '', eff: 1, stag: 4, kb: 0, kx: 0, kz: 0, tick: true, heavy: false, build: 0, basic: false, finisher: false, move: REACTION, dot: false }); }
   chainTo(f, t, r, n, power, cls) { this.blast(f, t, 3, power, cls); }
   toGround(a) { if (a.pos.y > 0) { a.pos.y = 0; a.vy = 0; } if (a.status.lift.t > 0) this.endStatus(a, 'lift'); }
@@ -263,7 +263,7 @@ export class Match {
     if (b.act) this.endAct(b.act); b.guard = false; const t = clamp(0.45 + A.move.power / 42, 0.6, 1.2); b.heldBy = a; b.heldT = t + 0.25; A.held = b; A.act = A.at + t; A.next = A.at + 0.1; A.n = 0; this.watch && this.say('grab', { a, target: b, time: t });
   }
   hold(A) { const a = A.actor, b = A.held; if (b.heldBy !== a || !b.alive) { A.held = null; A.at = A.act; return; } const r = A.radius + b.radius + 0.15; b.pos.x += (a.pos.x + A.dir.x * r - b.pos.x) * 0.3; b.pos.z += (a.pos.z + A.dir.z * r - b.pos.z) * 0.3; const base = { cls: A.cls, at: null, basic: false, finisher: A.finisher, move: A.move, sure: true, proj: null }; if (A.at >= A.next) { A.next += 0.27; this.hit(a, b, { ...base, power: A.move.power / 6, stag: 3, kb: 0, tick: true, heavy: false, hard: false }); } if (A.at >= A.act - 0.035 && b.alive) { b.heldBy = null; A.held = null; this.hit(a, b, { ...base, power: A.move.power * 0.45, stag: 18, kb: A.K.kb, tick: false, heavy: true, hard: true }); this.watch && this.say('throw', { a, target: b }); } }
-  bonk(a) { a.stag += M.stag * 0.22; this.watch && this.say('bonk', { a }); if (a.stag >= M.stag + a.radius * 14 && a.stagT <= 0) this.stagger(a, M.stagTime); }
+  bonk(a) { a.stag += M.stag * 0.22; this.watch && this.say('bonk', { a }); if (a.stag >= M.stag + a.mass * 14 && a.stagT <= 0) this.stagger(a, M.stagTime); }
   play() {} look() {} crack() {} trail() { return null; } blink(A, on) { this.watch && this.say('blink', { a: A.actor, on }); } unseen() {} sound() {} shake() {} later() {} number() {}
 
   fly() {

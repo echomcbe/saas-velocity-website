@@ -2,7 +2,7 @@
 // While it is in charge creature.brain is this object; when the fight is over it is null and the creature's own mind takes over again. All luck comes from the match (combat.rng), so the same seed gives the same choices.
 import * as THREE from 'three';
 import { clamp, angDiff, dampAng } from '../util.js';
-import { kindOf, loadoutFor, inside } from './moves.js';
+import { kindOf, loadoutFor, movesOf, inside } from './moves.js';
 import { reactionFor } from './reactions.js';
 
 const V = new THREE.Vector3(), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -22,9 +22,12 @@ export class Brain {
     if (this.skill !== null) { this.ease = 1.35 - 0.55 * this.skill; this.bold = 0.6 + 0.9 * this.skill; this.mul.links = this.skill > 0.6 ? 2 : 1; } // a rival of a team battle: skill 0..1 instead of the level
   }
   get role() { return this.c.fight.role; }
+  /** How far this body reaches, compared with one of ordinary size. */
+  get s() { return this.C.reachOf(this.c); }
+  far(K) { return K.giant ? K.far : K.role === 'melee' ? K.far * this.s : K.far * (1 + this.s) / 2; }
   get duel() { return this.c.fight.role === 'duel'; }
   get speed() { const c = this.c; return clamp((c.top || 4 + (c.data?.stats?.spd || 7) * 0.7) * 0.7, 3.4, 9.5) * (c.fight.rage || 1); }
-  kit() { const c = this.c, L = this.moves; if (L) return L; const l = c.boss ? (c.data?.moves || []) : this.duel ? [...new Set([c.data?.moves?.[0], ...this.C.loadout(c)])].filter(Boolean) : (c.data?.moves || []).filter((m) => (m.stage || 1) <= Math.max(1, Math.min(3, c.stage || 3))); return (this.moves = [...new Set(l.map((m) => this.C.fit(m)))]); }
+  kit() { const c = this.c, L = this.moves; if (L) return L; const up = c.fight?.risen, l = c.boss ? movesOf(c.data, up) : this.duel ? [...new Set([c.data?.moves?.[0], ...this.C.loadout(c)])].filter(Boolean) : movesOf(c.data, up).filter((m) => (m.stage || 1) <= Math.max(1, Math.min(3, c.stage || 3))); return (this.moves = [...new Set(l.map((m) => this.C.fit(m)))]); }
 
   // ---- when to fight -----------------------------------------------------------------------------------------
   provoke(target, sure) {
@@ -40,10 +43,14 @@ export class Brain {
     const c = this.c, C = this.C, T = c.fight; if (this.role === 'companion') return this.help(dt); if (this.duel) { if (this.mode !== 'fight') { const t = C.nearestFoe(c, 80); if (t) this.provoke(t, true); return; } } else if (this.mode !== 'fight') return this.rest(dt);
     if (c.brain !== this) c.brain = this; if (!this.choose(dt)) { this.relax(); return; } const t = this.target, d = this.dist(t);
     if (!c.boss && !this.duel && !this.stay) { this.lost = d > 42 || (flat(c.pos, this.home) > 90 && c.fight.hurtT > 8) ? this.lost + dt : 0; if (this.lost > 4) { this.relax(); return; } }
-    if (this.was && !T.act) { this.was = null; this.after(); } if (T.act) { this.was = T.act; this.air(dt); return; } if (C.stunned(c) || T.dodgeT < T.dodgeLen) return; if (C.g.rings?.busy && !C.match) { c.stop?.(); return; }
+    if (T.ride) { this.rides(dt, T); return; } if (this.was && !T.act) { this.was = null; this.after(); } if (T.act) { this.was = T.act; this.air(dt); return; } if (C.stunned(c) || T.dodgeT < T.dodgeLen) return; if (C.g.rings?.busy && !C.match) { c.stop?.(); return; }
     this.t -= dt; this.gap -= dt; if ((this.sideT -= dt) < 0) { this.sideT = C.rnd(1.6, 3.6); if (flat(c.pos, this.home) > 16) this.side = angDiff(Math.atan2(c.pos.x - t.pos.x, c.pos.z - t.pos.z), Math.atan2(this.home.x - t.pos.x, this.home.z - t.pos.z)) > 0 ? 1 : -1; else if (this.R() < 0.6) this.side = -this.side; const f = C.wayBack(c, t); if (f) this.side = f; /* nobody sneaks round behind the camera */ } this.air(dt); if (this.st !== 'notice' && this.answer(t, d)) return;
-    const f = this[this.st + 'ing']; if (f) f.call(this, dt, t, d); else this.sizeing(dt, t, d);
+    if (this.st === 'size' && this.climb(t, d)) return; const f = this[this.st + 'ing']; if (f) f.call(this, dt, t, d); else this.sizeing(dt, t, d);
   }
+  /** On the back of a giant: strike as fast as you can, and be gone before it shakes you off (a clever one is, most of the time). */
+  rides(dt, T) { const C = this.C, R = T.ride; if (!T.act && (this.rideT = (this.rideT ?? 0) - dt) <= 0) { this.rideT = 0.34; C.basic(this.c, { target: R.on }); } if (R.warned && !R.asked) { R.asked = true; if (this.R() < 0.62) C.later(0.45, () => { if (T.ride === R) C.leapOff(this.c, 'jump'); }); } }
+  /** Small ones jump on the back of something huge now and then. */
+  climb(t, d) { if (d > 3.5 || (this.climbT ?? 0) > this.C.time || !this.C.canRide(this.c, t)) return false; this.climbT = this.C.time + this.C.rnd(5, 9); return this.R() < 0.4 && this.C.leapOn(this.c, t); }
   /** Keeps a living target. Wild creatures look at the leader most of the time and at the helper now and then; duellists go for whoever is close and weak against them. */
   choose(dt) {
     const C = this.C, c = this.c, me = C.me; if (this.duel) { if (!C.alive(this.target) || (this.lookT -= dt) <= 0) { this.lookT = C.rnd(2.5, 5); let b = null, bs = 1e9; for (const q of C.foes(c, 90, [])) { const s = flat(q.pos, c.pos) / (0.6 + 0.4 * C.matchup(c.cls, q)) + (q.hp / q.maxHp) * 6; if (s < bs) { bs = s; b = q; } } this.target = b; c.lookAt?.(b); } return !!this.target; }
@@ -65,16 +72,16 @@ export class Brain {
   noticeing(dt, t) { this.face(t, dt); this.c.stop?.(); if (this.t <= 0) this.go('size', 1); }
   sizeing(dt, t, d) { // circle at a comfortable distance and wait for the moment
     const c = this.c, want = this.comfort(); if (this.gap <= 0 && this.myTurn(t)) { if (this.strings?.length && (this.turnN = (this.turnN || 0) + 1) % 2 === 0) { this.perform(this.strings[this.stringN = ((this.stringN ?? -1) + 1) % this.strings.length]); return; } const m = this.pick(t, d); if (m) { this.plan = m; this.go('close', 2.4); return; } this.gap = 0.3; }
-    if (this.p.guard > 0.2 && !c.boss && d < 5 && this.R() < dt * 0.05) { this.raise(0.9); return; } this.circle(t, d, want, 0.5);
+    if (this.p.guard > 0.2 && !c.boss && d < 5 * this.s && this.R() < dt * 0.05) { this.raise(0.9); return; } this.circle(t, d, want, 0.5);
   }
   closeing(dt, t, d) { // walk into range of the chosen move, then do it
-    const c = this.c, m = this.plan, K = kindOf(m), set = this.queue.length > 0 || this.scripted; if (!m || (!set && !this.C.ready(c, m))) { this.plan = null; this.go('size'); return; } const far = K.role === 'melee' ? Math.min(K.far, 3) : K.far * 0.92, low = this.tooHigh(t) && HIGH.includes(m.kind);
-    if (K.role === 'self' || (d <= far && !low)) { if (d < K.near * 0.5 && K.role !== 'any' && K.role !== 'self' && this.near < 0.8 && !set) { this.near += dt; this.away(t, 6, 0.75); return; } if (this.face(t, dt) < 0.5 || this.near > 1.4) { this.strike(m, t); return; } this.near += dt; c.stop?.(); return; }
-    if (K.role === 'melee' && d > 5 && !this.rush && this.near === 0) { this.rush = true; this.t = 3.6; this.C.sound('rush', c); } this.c.fight.rushing = this.rush && d > 3; // it comes running: light hits do not stop it now, so get out of the way or meet it with a heavy one
+    const c = this.c, m = this.plan, K = kindOf(m), set = this.queue.length > 0 || this.scripted; if (!m || (!set && !this.C.ready(c, m))) { this.plan = null; this.go('size'); return; } const s = this.s, far = K.giant ? K.far * 0.7 : K.role === 'melee' ? Math.min(K.far, 3) * s : this.far(K) * 0.92, low = this.tooHigh(t) && HIGH.includes(m.kind);
+    if (K.role === 'self' || (d <= far && !low)) { if (d < K.near * 0.5 && K.role !== 'any' && K.role !== 'self' && this.near < 0.8 && !set) { this.near += dt; this.away(t, 6 * s, 0.75); return; } if (K.giant || this.face(t, dt) < 0.5 || this.near > 1.4) { this.strike(m, t); return; } this.near += dt; c.stop?.(); return; }
+    if (K.role === 'melee' && d > 5 * s && !this.rush && this.near === 0) { this.rush = true; this.t = 3.6; this.C.sound('rush', c); } this.c.fight.rushing = this.rush && d > 3 * s; // it comes running: light hits do not stop it now, so get out of the way or meet it with a heavy one
     if (this.t <= 0) { this.plan = null; const alt = this.pick(t, d, true); if (alt) { this.strike(alt, t); return; } this.gap = 0.25; this.go('size'); return; } this.walk(t.pos, this.rush ? 1.75 : K.role === 'melee' ? 1.15 : 0.95, far * 0.8 + flat(c.pos, t.pos) - d);
   }
-  resting(dt, t) { this.c.stop?.(); if (this.t < this.tired * 0.35) this.face(t, dt * 0.6); if (this.t <= 0) { if (this.R() < this.p.back && this.dist(t) < 9) this.go('back', this.C.rnd(0.6, 1.1)); else this.go('size'); } }
-  backing(dt, t) { this.away(t, 8, 0.85); if (this.t <= 0) this.go('size'); }
+  resting(dt, t) { this.c.stop?.(); if (this.t < this.tired * 0.35) this.face(t, dt * 0.6); if (this.t <= 0) { if (this.R() < this.p.back && this.dist(t) < 9 * this.s) this.go('back', this.C.rnd(0.6, 1.1)); else this.go('size'); } }
+  backing(dt, t) { this.away(t, 8 * this.s, 0.85); if (this.t <= 0) this.go('size'); }
   guarding(dt, t) { const c = this.c, T = c.fight; c.stop?.(); this.face(t, dt); if (this.t <= 0 || T.guardLeft <= 0) { T.guard = false; this.gap = Math.min(this.gap, 0.15); this.go('size'); } }
   raise(t) { const T = this.c.fight; T.guard = true; T.guardT = this.duel && this.R() < (this.skill ?? 0.5) * 0.4 ? 0.05 : 0.5; T.guardLeft = Math.max(T.guardLeft, 0.6); this.C.play(this.c, 'guard', { time: t }); this.go('guard', t); }
 
@@ -93,19 +100,19 @@ export class Brain {
 
   // ---- choices -----------------------------------------------------------------------------------------------
   tooHigh(t) { return t.pos.y - this.c.pos.y > (this.c.height || 1.6) + 2.2; }
-  comfort() { let far = 0, n = 0; for (const m of this.kit()) { const r = kindOf(m).role; if (r === 'far') far++; if (r !== 'self') n++; } return (3.6 + 4.6 * (n ? far / n : 0.4)) * this.p.ring * (this.up && this.c.flying ? 1.3 : 1); }
+  comfort() { let far = 0, n = 0; for (const m of this.kit()) { const r = kindOf(m).role; if (r === 'far') far++; if (r !== 'self') n++; } return (3.6 + 4.6 * (n ? far / n : 0.4)) * this.p.ring * (this.up && this.c.flying ? 1.3 : 1) * Math.sqrt(this.s); }
   myTurn(t) { if (this.c.boss || this.duel) return true; let n = 0; for (const o of this.C.fighters) if (o !== this.c && o.team === this.c.team && o.fight.act && o.fight.act.target === t) n++; return n === 0 || this.R() < 0.01; }
   pick(t, d, now) {
-    const c = this.c, C = this.C, T = c.fight, hp = c.hp / c.maxHp, high = this.tooHigh(t); let best = null, bs = 0.12; for (const m of this.kit()) {
-      if (!C.ready(c, m)) continue; const K = kindOf(m); let s = 1; if (K.role === 'melee') s = d <= K.far ? 1.35 : d < K.far + 6 ? 0.9 : 0.35; else if (K.role === 'far') s = d >= K.near && d <= K.far ? 1.15 : d < K.near ? 0.4 : 0.2; else if (K.role === 'close') s = d >= K.near * 0.8 && d <= K.far ? 1.3 : 0.15; else if (K.role === 'mid') s = d <= K.far ? 1.2 : 0.3; else if (K.role === 'any') s = d <= K.far ? 0.95 : 0.2;
-      if (m.kind === 'heal') s = this.C.time < (this.wallAt || 0) ? 0 : hp < 0.35 ? 1.9 : hp < 0.6 ? 0.9 : 0; else if (m.kind === 'shield') s = T.shield || this.C.time < (this.wallAt || 0) ? 0 : hp < 0.75 ? 0.75 : 0.3; else if (m.kind === 'buff') s = T.buffT > 0 ? 0 : 0.8; else if (m.kind === 'dash' && !(m.power > 0)) s = now ? 0 : d > 5 ? 0.85 : T.hurtT < 1.5 ? 0.8 : 0.2; else if (m.kind === 'grab' && t.fight?.guard) s *= 2; if (now && (K.role === 'self' || d > K.far || d < K.near * 0.5)) s *= 0.1;
+    const c = this.c, C = this.C, T = c.fight, hp = c.hp / c.maxHp, high = this.tooHigh(t), G = T.giant; let best = null, bs = 0.12; for (const m of this.kit()) {
+      if (!C.ready(c, m)) continue; const K = kindOf(m), far = this.far(K); let s = 1; if (K.role === 'melee') s = d <= far ? 1.35 : d < far + 6 ? 0.9 : 0.35; else if (K.role === 'far') s = d >= K.near && d <= far ? 1.15 : d < K.near ? 0.4 : 0.2; else if (K.role === 'close') s = d >= K.near * 0.8 && d <= far ? 1.3 : 0.15; else if (K.role === 'mid') s = d <= far ? 1.2 : 0.3; else if (K.role === 'any') s = d <= far ? 0.95 : 0.2; if (G && d < 0 && C.fitsUnder(t, c) && K.role !== 'self') s *= 0.35;
+      if (m.kind === 'heal') s = this.C.time < (this.wallAt || 0) ? 0 : hp < 0.35 ? 1.9 : hp < 0.6 ? 0.9 : 0; else if (m.kind === 'shield') s = T.shield || this.C.time < (this.wallAt || 0) ? 0 : hp < 0.75 ? 0.75 : 0.3; else if (m.kind === 'buff') s = T.buffT > 0 ? 0 : 0.8; else if (m.kind === 'dash' && !(m.power > 0)) s = now ? 0 : d > 5 ? 0.85 : T.hurtT < 1.5 ? 0.8 : 0.2; else if (m.kind === 'grab' && t.fight?.guard) s *= 2; if (now && (K.role === 'self' || d > far || d < K.near * 0.5)) s *= 0.1;
       if (high && HIGH.includes(m.kind)) s *= 0.05; if (m.id === this.last) s *= 0.35; if (this.duel && m.power > 0) { if (reactionFor(t, c.cls, K.heavy)) s *= 1 + (this.skill ?? 0.5); if (t.fight?.stagT > 0) s *= 1 + m.power / 40; } s *= C.rnd(0.65, 1.35) / (1 + 0.12 * (this.uses[m.id] || 0)); if (s > bs) { bs = s; best = m; }
-    } return best;
+    } if (G) for (const m of G.moves) { if (!C.ready(c, m)) continue; const s = G.score(m, t, d) * C.rnd(0.75, 1.25) * (m.id === this.last ? 0.45 : 1); if (s > bs) { bs = s; best = m; } } return best;
   }
   /** Sees an attack coming: steps aside or raises its guard. Once per attack, and not every time. */
   answer(t, d) {
-    const c = this.c, C = this.C, T = c.fight; if (this.duel && this.sidestep(this.skill ?? 0.5)) return true; const a = t.fight?.act; if (!a || a === this.seen || a.phase === 'rec' || c.boss) return false; this.seen = a; if (d > (a.K.role === 'far' || a.role === 'human' ? 16 : 6)) return false; const r = this.R(), k = this.bold * (this.st === 'rest' ? 0.25 : 1) * (a.basic && !a.last ? 0.35 : 1);
-    if (r < this.p.dodge * k && T.dodgeCool <= 0) { const y = Math.atan2(c.pos.x - t.pos.x, c.pos.z - t.pos.z) + this.side * (d < 3 ? 0.9 : 1.4); V.set(Math.sin(y), 0, Math.cos(y)); C.dodge(c, V, { len: 4 + (c.radius || 0.5), safe: 0.26 }); this.gap = Math.min(this.gap, 0.35); this.go('size'); return true; }
+    const c = this.c, C = this.C, T = c.fight; if (this.duel && this.sidestep(this.skill ?? 0.5)) return true; const a = t.fight?.act; if (!a || a === this.seen || a.phase === 'rec' || c.boss) return false; this.seen = a; if (d > (a.K.role === 'far' || a.role === 'human' ? 16 : 6 * (a.s || 1))) return false; const r = this.R(), k = this.bold * (this.st === 'rest' ? 0.25 : 1) * (a.basic && !a.last ? 0.35 : 1);
+    if (r < this.p.dodge * k && T.dodgeCool <= 0) { const y = Math.atan2(c.pos.x - t.pos.x, c.pos.z - t.pos.z) + this.side * (d < 3 ? 0.9 : 1.4); V.set(Math.sin(y), 0, Math.cos(y)); C.dodge(c, V, { len: 4 + C.girth(c), safe: 0.26 }); this.gap = Math.min(this.gap, 0.35); this.go('size'); return true; }
     if (r > 1 - this.p.guard * k && d < 6 && T.guardLeft > 0.4 && this.st !== 'rest') { this.raise(C.rnd(0.7, 1.2)); return true; } return false;
   }
   /** Steps out of a warned place just before it is struck. */
@@ -113,12 +120,12 @@ export class Brain {
     const c = this.c, C = this.C; if (c.fight.dodgeCool > 0 || this.queue.length) return false; for (const z of C.danger) if (z.team !== (c.team || 'wild') && !z.calm && z.left < 0.5 && inside(z, c.pos.x, c.pos.z, 0.4)) { if (z.asked === c) continue; z.asked = c; if (this.R() < skill) { const y = Math.atan2(c.pos.x - z.x, c.pos.z - z.z) + (z.shape === 'circle' ? 0 : this.side * 1.3); V.set(Math.sin(y), 0, Math.cos(y)); C.dodge(c, V, { len: 4.5, safe: 0.25 }); return true; } } return false;
   }
   hurt(from, n, o) { if (!from) return; this.hits++; if (this.mode !== 'fight') { this.provoke(from); return; } if (this.c.boss && !o.tick && this.st === 'rest' && this.hits > 10) { this.hits = 0; const m = this.kit().find((q) => (q.kind === 'burst' || q.kind === 'slam') && this.C.ready(this.c, q)); if (m && this.target) this.strike(m, this.target); } if (this.st === 'guard') this.t = Math.max(this.t, 0.3); }
-  flinched() { this.plan = null; this.queue.length = 0; this.scripted = false; this.links = 0; if (this.p.back > 0.4 && this.R() < 0.5 && this.target && this.dist(this.target) < 7) this.go('back', 0.8); else this.go('size'); this.gap = Math.min(this.gap, 0.6); }
+  flinched() { this.plan = null; this.queue.length = 0; this.scripted = false; this.links = 0; if (this.p.back > 0.4 && this.R() < 0.5 && this.target && this.dist(this.target) < 7 * this.s) this.go('back', 0.8); else this.go('size'); this.gap = Math.min(this.gap, 0.6); }
   rise() { this.plan = null; this.queue.length = 0; this.scripted = false; this.links = 0; this.go(this.target && this.dist(this.target) < 6 ? 'back' : 'size', 0.7); this.gap = 0.4; }
 
   // ---- moving ------------------------------------------------------------------------------------------------
   walk(p, k, near = 0.8) { const c = this.c, s = c.fight ? this.C.moveScale(c) : 1; if (s <= 0) { c.stop?.(); return; } c.moveTo?.(p, Math.max(1.2, this.speed * k * Math.max(0.3, s)), { near }); }
-  face(t, dt) { const c = this.c, y = Math.atan2(t.pos.x - c.pos.x, t.pos.z - c.pos.z), off = Math.abs(angDiff(c.yaw, y)); if (c.goal) c.stop?.(); if (c.turnTo) c.turnTo(t.pos); c.yaw = dampAng(c.yaw, y, 7, dt); if (c.heading !== undefined) c.heading = y; return off; }
+  face(t, dt) { const c = this.c, y = Math.atan2(t.pos.x - c.pos.x, t.pos.z - c.pos.z), off = Math.abs(angDiff(c.yaw, y)); if (c.goal) c.stop?.(); if (c.turnTo) c.turnTo(t.pos); { const was = c.yaw, m = this.C.turnCap(c) * dt; c.yaw = was + clamp(angDiff(was, dampAng(was, y, 7, dt)), -m, m); } if (c.heading !== undefined) c.heading = y; return off; }
   circle(t, d, want, k) { const c = this.c, y = Math.atan2(c.pos.x - t.pos.x, c.pos.z - t.pos.z), r = want + flat(c.pos, t.pos) - d, a = y + this.side * (d > want * 1.6 ? 0.12 : 0.55), q = d < want * 0.55 ? 1.15 : 1; V.set(t.pos.x + Math.sin(a) * r * q, t.pos.y, t.pos.z + Math.cos(a) * r * q); this.walk(V, d > want * 1.7 ? 0.9 : k, 0.5); }
   away(t, r, k) { const c = this.c, y = Math.atan2(c.pos.x - t.pos.x, c.pos.z - t.pos.z) + this.side * 0.5; V.set(c.pos.x + Math.sin(y) * r, c.pos.y, c.pos.z + Math.cos(y) * r); this.stayHome(V, r); this.walk(V, k, 0.8); }
   /** The fight should stay about where it began: steps away bend back towards that place. */
@@ -129,15 +136,15 @@ export class Brain {
   help(dt) {
     const c = this.c, C = this.C, T = c.fight, p = C.g.player, lock = p.lockTarget, o = this.orders; let t = o?.t && C.alive(o.t) ? o.t : lock && C.alive(lock) && (lock.boss || lock.fight?.brain?.mode === 'fight') ? lock : C.foe && C.alive(C.foe) ? C.foe : null;
     if (!t && !o) { if (c.brain === this) { c.brain = null; c.lookAt?.(null); c.stop?.(); this.mode = 'calm'; if (c.state === 'fight') c.state = 'idle'; if (c.nature?.flies && !c.nature.P.hover) c.landNow?.(); } return; }
-    if (c.brain !== this) { c.brain = this; c.state = 'fight'; c.calm?.(); c.stop?.(); this.gap = C.rnd(0.5, 1.2); } this.mode = 'fight'; if (this.target !== t) { this.target = t; c.lookAt?.(t); } if (T.act || C.stunned(c) || T.dodgeT < T.dodgeLen) return; this.gap -= dt; this.t -= dt; this.air(dt); if ((this.sideT -= dt) < 0) { this.sideT = C.rnd(2, 4); this.side = -this.side; } if (this.sidestep(0.62)) return;
-    if (o) { o.left -= dt; const K = kindOf(o.m), d = t ? this.dist(t) : 0; if (o.left <= 0 || !C.ready(c, o.m)) this.orders = null; else if (K.role === 'self' || !t || d <= Math.min(K.far, 20) * 0.9) { if (t) this.face(t, dt); C.start(c, o.m, { target: t }); this.orders = null; this.gap = C.rnd(1.6, 2.4); return; } else { this.walk(t.pos, 1.15, K.far * 0.6 + (c.radius || 0.5) + (t.radius || 0.5)); return; } }
-    if (!t) return; const d = this.dist(t); if (flat(c.pos, p.pos) > 26 && d > 12) { this.walk(p.pos, 1.1, 4); return; }
-    if (this.gap <= 0) { const m = this.plan || (this.plan = this.friendly(t, d)); if (!m) { this.gap = 0.6; return; } const K = kindOf(m); if (K.role === 'self' || d <= (K.role === 'melee' ? 2.8 : K.far * 0.9)) { this.face(t, dt); C.start(c, m, { target: t }); this.last = m.id; this.plan = null; this.gap = C.rnd(2.2, 3.4); return; } if (this.gap < -3) { this.plan = null; this.gap = 0.5; } this.walk(t.pos, 0.95, 1.4 + flat(c.pos, t.pos) - d); return; }
+    if (c.brain !== this) { c.brain = this; c.state = 'fight'; c.calm?.(); c.stop?.(); this.gap = C.rnd(0.5, 1.2); } this.mode = 'fight'; if (this.target !== t) { this.target = t; c.lookAt?.(t); } if (T.ride) { this.rides(dt, T); return; } if (T.act || C.stunned(c) || T.dodgeT < T.dodgeLen) return; this.gap -= dt; this.t -= dt; this.air(dt); if ((this.sideT -= dt) < 0) { this.sideT = C.rnd(2, 4); this.side = -this.side; } if (this.sidestep(0.62)) return;
+    if (o) { o.left -= dt; const K = kindOf(o.m), d = t ? this.dist(t) : 0; if (o.left <= 0 || !C.ready(c, o.m)) this.orders = null; else if (K.role === 'self' || !t || d <= Math.min(this.far(K), 24) * 0.9) { if (t) this.face(t, dt); C.start(c, o.m, { target: t }); this.orders = null; this.gap = C.rnd(1.6, 2.4); return; } else { this.walk(t.pos, 1.15, this.far(K) * 0.6 + flat(c.pos, t.pos) - d); return; } }
+    if (!t) return; const d = this.dist(t); if (flat(c.pos, p.pos) > 26 + (c.size || 0) + (C.me.size || 0) * 0.5 && d > 12) { this.walk(p.pos, 1.1, 4); return; }
+    if (this.gap <= 0) { const m = this.plan || (this.plan = this.friendly(t, d)); if (!m) { this.gap = 0.6; return; } const K = kindOf(m); if (this.climb(t, d)) { this.plan = null; this.gap = C.rnd(1, 2); return; } if (K.role === 'self' || d <= (K.role === 'melee' ? 2.8 * this.s : this.far(K) * 0.9)) { this.face(t, dt); C.start(c, m, { target: t }); this.last = m.id; this.plan = null; this.gap = C.rnd(2.2, 3.4); return; } if (this.gap < -3) { this.plan = null; this.gap = 0.5; } this.walk(t.pos, 0.95, 1.4 + flat(c.pos, t.pos) - d); return; }
     // the waiting place: a loose line beside you, a step ahead, everyone on a side of their own
     const me = C.me, y = Math.atan2(t.pos.x - me.pos.x, t.pos.z - me.pos.z), sx = Math.cos(y), sz = -Math.sin(y); if (!this.lane) { this.lane = (c.pos.x - me.pos.x) * sx + (c.pos.z - me.pos.z) * sz >= 0 ? 1 : -1; for (const o of C.fighters) if (o !== c && o !== me && o.team === c.team && o.fight.brain?.lane === this.lane) { this.lane = -this.lane; break; } }
-    const E = C.nose(c) + (c.radius || 0.5) + C.nose(me) + (me.radius || 0.5) + 1.2, cam = p.cam?.frameW > 0.5 ? p.cam.sideSign : 0; let w = this.lane * (E * 1.1 + 0.8), k = Math.min(1.6 + (c.radius || 0.5), flat(t.pos, me.pos) * 0.4); if (cam) { /* the view stands on one side of you: both friends stand on the other side, one ahead, one behind, in the picture and never before the lens */ const f = this.lane > 0 ? [0.95, 0.75] : [0.95, -0.4]; w = cam * f[0] * E * 1.1; k = f[1] * E * 1.1; } V.set(me.pos.x + sx * w + Math.sin(y) * k, me.pos.y, me.pos.z + sz * w + Math.cos(y) * k); if (flat(V, c.pos) > 1.8) this.walk(V, flat(V, c.pos) > 6 ? 1.05 : 0.65, 0.9); else this.face(t, dt);
+    const E = C.girth(c) + C.girth(me) + 1.2 + Math.min(1.6, C.nose(c) + C.nose(me)), cam = p.cam?.frameW > 0.5 ? p.cam.sideSign : 0; let w = this.lane * (E * 1.1 + 0.8), k = Math.min(1.6 + C.girth(c), flat(t.pos, me.pos) * 0.4); if (cam) { /* the view stands on one side of you: both friends stand on the other side, one ahead, one behind, in the picture and never before the lens */ const f = this.lane > 0 ? [0.95, 0.75] : [0.95, -0.4]; w = cam * f[0] * E * 1.1; k = f[1] * E * 1.1; } V.set(me.pos.x + sx * w + Math.sin(y) * k, me.pos.y, me.pos.z + sz * w + Math.cos(y) * k); if (flat(V, c.pos) > 1.8) this.walk(V, flat(V, c.pos) > 6 ? 1.05 : 0.65, 0.9); else this.face(t, dt);
   }
-  friendly(t, d) { const L = loadoutFor(this.c.data, Math.min(3, this.c.stage || 3), this.C.g.rings?.get?.(this.c.uid)?.moves), first = this.c.data?.moves?.[0]; const keep = this.moves; this.moves = first && !L.includes(first) ? [first, ...L] : L; const m = this.pick(t, d); this.moves = keep; return m; }
+  friendly(t, d) { const L = loadoutFor(this.c.data, Math.min(3, this.c.stage || 3), this.C.g.rings?.get?.(this.c.uid)?.moves, this.c.fight?.risen), first = this.c.data?.moves?.[0]; const keep = this.moves; this.moves = first && !L.includes(first) ? [first, ...L] : L; const m = this.pick(t, d); this.moves = keep; return m; }
 }
 
 /** Fixed attack strings for a boss, built once from its own moves. The same creature always knows the same strings. */

@@ -9,9 +9,23 @@ export class State {
   cls(id) { return this.g.data.byId?.[id]?.cls || 'none'; }
   classOf(c) { return this.g.data.classes?.[c] || { name: cap(c), color: '#c8a060', color2: '#fff2d0', strong: EMPTY, weak: EMPTY }; }
   creature(id) { return this.g.data.byId?.[id] || null; }
-  ringName(r) { const d = this.creature(r?.id); return d ? cap(d.stages?.[clamp((r.stage || 1), 1, 3) - 1]?.name || d.name) : 'Ring'; }
-  stageName(d, s) { return cap(d?.stages?.[clamp(s, 1, 3) - 1]?.name || d?.name || ''); }
-  bodyName(c) { return c?.name || this.stageName(c?.data, c?.stage || 3) || 'Creature'; }
+  // Stages. Inside the game a legendary keeps stage 3 and gets `risen`; on the screen it has a stage 1 and a stage 2. A "look" says which body is meant: 1, 2, 3, or 'r' for a legendary that has risen.
+  two(d) { return !!(d?.legendary && d.risen); }
+  look(r, d = r?.data || this.creature(r?.id)) { return this.two(d) ? (r?.risen ? 'r' : 3) : clamp(Math.round(num(r?.stage, 1)), 1, 3); }
+  /** The stage of a ring or a creature the way people say it. */
+  stageOf(r) { const d = r?.data || this.creature(r?.id); return this.two(d) ? (r?.risen ? 2 : 1) : clamp(Math.round(num(r?.stage, 1)), 1, 3); }
+  /** All stages of a creature: {n: number to read, look, name, text}. */
+  stagesOf(d) { const L = d?.stages || EMPTY, one = (q, i, look) => ({ n: i + 1, look, name: this.stageName(d, look), text: (typeof q === 'object' && (q?.look || q?.text)) || '' }); return this.two(d) ? [one(L[0], 0, 3), one(L[1] || d.risen, 1, 'r')] : [0, 1, 2].map((i) => one(L[i], i, i + 1)); }
+  /** The look as options for models, icons and spawning. */
+  opt(look) { return look === 'r' ? { stage: 3, risen: true } : { stage: clamp(num(look, 3), 1, 3), risen: false }; }
+  /** What stands on an attack or a slot that is still closed. */
+  opens(m, d) { return m?.risen ? 'Opens when it has risen' : `Opens at stage ${num(m?.stage, 1)}`; }
+  shut(m, r, d = this.creature(r?.id)) { return m?.risen ? !r?.risen : !this.two(d) && num(m?.stage, 1) > num(r?.stage, 1); }
+  /** Every attack of a creature; the seventh belongs to risen legendaries. */
+  allMoves(d) { const L = d?.moves || EMPTY, x = this.two(d) ? d.risen.move : null; if (!x || L.includes(x)) return L; const M = (this.sm ||= new Map()); let l = M.get(d.id); if (!l) M.set(d.id, (l = [...L, x])); return l; }
+  ringName(r) { const d = this.creature(r?.id); return d ? this.stageName(d, this.look(r, d)) : 'Ring'; }
+  stageName(d, s) { return cap((this.two(d) ? (s === 'r' ? d.risen.name || d.stages?.[1]?.name : d.stages?.[0]?.name) : d?.stages?.[clamp(num(s, 3), 1, 3) - 1]?.name) || d?.name || ''); }
+  bodyName(c) { return (c?.name && c.name !== c.data?.name ? c.name : c?.data && this.stageName(c.data, this.look(c, c.data))) || c?.name || 'Creature'; }
 
   // ---------- the player ----------
   get body() { const p = this.g.player; return p?.mode === 'creature' && p.body ? p.body : null; }
@@ -41,7 +55,7 @@ export class State {
   full(r) { return 1 - clamp(num(r.hunger, 0) / 100); }
   awake(r) { return clamp(num(r.rest, 100) / 100); }
   mood(r) { return typeof r.mood === 'string' ? r.mood : num(r.mood, 80) > 60 ? 'happy' : num(r.mood) > 30 ? 'restless' : 'sad'; }
-  stats(d, level, stage) { const s = d?.stats || { hp: 100, atk: 25, def: 14, spd: 7 }, k = 1.035 ** ((level || 1) - 1), q = [0.7, 0.74, 0.87, 1][clamp(stage || 3, 1, 3)]; return { hp: Math.round(s.hp * k * q), atk: Math.round(s.atk * k * q), def: Math.round(s.def * k * q), spd: Math.round(s.spd * 10) / 10 }; }
+  stats(d, level, stage) { const s = d?.stats || { hp: 100, atk: 25, def: 14, spd: 7 }, k = 1.035 ** ((level || 1) - 1), q = stage === 'r' ? 1.25 : [0.7, 0.74, 0.87, 1][clamp(stage || 3, 1, 3)]; return { hp: Math.round(s.hp * k * q), atk: Math.round(s.atk * k * q), def: Math.round(s.def * k * q), spd: Math.round(s.spd * 10) / 10 }; }
   effect(a, b) { const v = this.g.combat?.effect?.(a, b); if (typeof v === 'number') return v; const c = this.classOf(a); return c.strong?.includes(b) ? 1.6 : c.weak?.includes(b) ? 0.6 : 1; }
 
   // ---------- the bag of things ----------

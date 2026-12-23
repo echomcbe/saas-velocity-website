@@ -1,7 +1,9 @@
 // Rings: everything the player owns, wears, throws, feeds and raises.
 //
 // How other systems use it (also see ARCHITECTURE.md):
-//   rings.owned[]      {uid,id,level,xp,stage,copies,bond,hunger,rest,mood,skin,hp,energy,stored,moves,job,base,home,trinkets,temper,recuts,tired}   bond, hunger, rest 0..100. hunger 0 = full, 100 = starving. rest 100 = wide awake. hp 0..1 = life kept inside the ring.
+//   rings.owned[]      {uid,id,level,xp,stage,risen,grow,copies,bond,hunger,rest,mood,skin,hp,energy,stored,moves,job,base,home,trinkets,temper,recuts,tired,drills}   bond, hunger, rest 0..100. hunger 0 = full, 100 = starving. rest 100 = wide awake. hp 0..1 = life kept inside the ring.
+//   Growing: rings.growth (growth.js) keeps the circle of every normal ring: train, battle, task, find. When it is full and the ring is old enough, rings.canEvolve(r) is true, the ring glows, and the player says when: rings.evolve(uid). Nothing ever changes shape by itself.
+//   Rising: a legendary has r.risen after the great ceremony: rings.canRise(uid), rings.rise(uid) (rise.js, relics.js). Inside, its stage stays 3.
 //   rings.active       which of the three equipped slots is in the hand;  rings.current  the owned entry in it
 //   rings.worn         the owned entry the player has become, or null;  rings.companion  the Creature walking with the player, or null
 //   rings.busy         true while a transformation plays (nobody should move or hurt the player);  rings.scene  name of that scene or null
@@ -22,7 +24,7 @@ import { clamp, smooth } from '../util.js';
 import { report } from '../core/core.js';
 import { Transform } from './transform.js';
 
-export const EVOLVE_AT = [0, 16, 34];               // level that opens stage 2 and stage 3
+export const EVOLVE_AT = [0, 10, 24];               // the least level for stage 2 and stage 3 (growth.js decides the rest)
 export const MAX_LEVEL = 60;
 export const FORM = { 4: { time: 30, boost: 1.35, grow: 1.22 }, 5: { time: 24, boost: 1.7, grow: 1.48 } };
 const BASE_ROOM = 12, PACK_ROOM = 4;                // rings you can carry, and how many more each backpack adds
@@ -40,7 +42,7 @@ function plainRing(d, classes) {
 export class Rings {
   constructor(game) {
     this.g = game; this.owned = []; this.equipped = [null, null, null]; this.active = 0; this.companion = null; this.worn = null; this.form = 0; this.formLeft = 0; this.formTime = 0; this.charge = 0; this.formRest = 0;
-    this.seen = {}; this.dex = {}; this.packs = 0; this.extraRoom = 0; this.next = 1; this.queue = []; this.cool = 0; this.regen = 0; this.icons = new Map(); this.timers = []; this.models = null; this.smith = null; this.off = []; this.standins = new Map(); this.asking = new Set();
+    this.seen = {}; this.dex = {}; this.packs = 0; this.extraRoom = 0; this.next = 1; this.cool = 0; this.regen = 0; this.icons = new Map(); this.timers = []; this.models = null; this.smith = null; this.off = []; this.standins = new Map(); this.asking = new Set();
     this.anim = new Transform(game, this);
   }
 
@@ -49,8 +51,8 @@ export class Rings {
     try { this.models = await import('./ringmodel.js'); } catch (e) { if (!missing(e)) report(e, 'ringmodel'); }
     try { this.smith = await import('./forge.js'); } catch (e) { if (!missing(e)) report(e, 'forge'); }
     try { this.fetchBody = (await import('../creatures/model.js')).preload; } catch (e) { if (!missing(e)) report(e, 'creature models'); }
-    try { this.loadout = (await import('../combat/moves.js')).loadoutFor; } catch (e) { if (!missing(e)) report(e, 'moves'); }
-    for (const [key, file, cls] of [['charms', './trinkets.js', 'Trinkets'], ['anvil', './temper.js', 'Temper']]) try { const m = await import(file); this[key] = m[cls] ? new m[cls](g, this) : m; await this[key].init?.(g, this); } catch (e) { if (!missing(e)) report(e, file); }
+    try { const M = await import('../combat/moves.js'); this.loadout = M.loadoutFor; this.kitOf = M.movesOf; } catch (e) { if (!missing(e)) report(e, 'moves'); }
+    for (const [key, file, cls] of [['growth', './growth.js', 'Growth'], ['charms', './trinkets.js', 'Trinkets'], ['anvil', './temper.js', 'Temper']]) try { const m = await import(file); this[key] = m[cls] ? new m[cls](g, this) : m; await this[key].init?.(g, this); } catch (e) { if (!missing(e)) report(e, file); }
     const F = this.smith?.Forge; if (F) { this.smithy = new F(g, this); await this.smithy.init?.(); }
     g.save.slice('rings', () => this.pack(), (s) => this.unpack(s));
     const on = (n, f) => this.off.push(g.bus.on(n, f));
@@ -64,7 +66,7 @@ export class Rings {
   // ---- save -------------------------------------------------------------------------------------------------
   pack() { return { v: 1, owned: this.owned, equipped: this.equipped, active: this.active, packs: this.packs, extraRoom: this.extraRoom, next: this.next, seen: this.seen, dex: this.dex, charge: this.charge, smith: this.smithy?.pack?.(), charms: this.charms?.pack?.(), anvil: this.anvil?.pack?.() }; }
   unpack(s) {
-    this.owned = (s.owned || []).filter((r) => r && r.id).map((r) => ({ ...fresh(r.id, r.uid), ...r })); this.packs = s.packs || 0; this.extraRoom = s.extraRoom || 0; this.next = s.next || this.owned.length + 1; this.seen = s.seen || {}; this.dex = s.dex || {}; this.charge = s.charge || 0;
+    this.owned = (s.owned || []).filter((r) => r && r.id).map((r) => ({ ...fresh(r.id, r.uid), ...r })); for (const r of s.owned || []) if (r && !r.grow) this.growth?.old(this.get(r.uid)); this.packs = s.packs || 0; this.extraRoom = s.extraRoom || 0; this.next = s.next || this.owned.length + 1; this.seen = s.seen || {}; this.dex = s.dex || {}; this.charge = s.charge || 0;
     this.equipped = [0, 1, 2].map((i) => (this.get(s.equipped?.[i]) ? s.equipped[i] : null)); this.active = clamp(s.active | 0, 0, 2); if (s.smith) this.smithy?.unpack?.(s.smith); if (s.charms) this.charms?.unpack?.(s.charms); if (s.anvil) this.anvil?.unpack?.(s.anvil);
   }
 
@@ -80,13 +82,13 @@ export class Rings {
   data(r) { return this.g.data.byId[r?.id ?? r] || { id: r?.id ?? r, cls: 'fire', name: 'Ring', colors: [], stages: [], moves: [] }; }
   /** Which of the staged transformations it uses: its class, or 'first' for the Creator, who is all twelve. */
   look(r) { const d = this.data(r); return d.id === 'aeonyx' || d.multiplayer === false ? 'first' : d.cls; }
-  name(r) { const d = this.data(r); return d.stages?.[(r.stage || 1) - 1]?.name || d.name; }
+  name(r) { const d = this.data(r); return (d.legendary ? r.risen && (d.risen?.name || d.stages?.[1]?.name) : d.stages?.[(r.stage || 1) - 1]?.name) || d.name; }
 
   /** Win a ring. The same creature again becomes a copy: two copies open stage 4, three open stage 5, more give experience. */
   add(id, o = {}) {
     const d = this.data(id), old = this.owned.find((r) => r.id === id), first = !old; let r = old;
     if (old) { if (old.copies < 3) { old.copies++; this.g.ui?.toast?.(old.copies === 2 ? `${this.name(old)}: stage 4 is open` : `${this.name(old)}: stage 5 is open`, { icon: 'ring', kind: 'good' }); } else this.gainXp(old.uid, xpNeed(old.level)); this.bondUp(old, 5); } else {
-      r = fresh(id, 'r' + this.next++); r.level = clamp(o.level || 1, 1, MAX_LEVEL); r.stage = d.legendary || d.bonus || d.multiplayer === false ? 3 : o.stage || stageFor(r.level); r.copies = o.copies || 1; r.skin = o.skin || null; this.owned.push(r); this.dex[id] = 1;
+      r = fresh(id, 'r' + this.next++); r.level = clamp(o.level || 1, 1, MAX_LEVEL); r.stage = d.legendary || d.bonus || d.multiplayer === false ? 3 : o.from === 'forge' && o.stage ? o.stage : newborn(r.level, o.stage); r.copies = o.copies || 1; r.skin = o.skin || null; this.owned.push(r); this.dex[id] = 1;
       const slot = this.equipped.indexOf(null); if (slot >= 0) this.equipped[slot] = r.uid; else if (this.carried > this.capacity) { r.stored = true; this.g.ui?.toast?.('Your bag is full. The ring waits in your ring chest.', { icon: 'bag' }); }
     }
     this.g.bus.emit('ring:add', { id, uid: r.uid, first, copies: r.copies }); return r;
@@ -107,18 +109,18 @@ export class Rings {
 
   // ---- looks -------------------------------------------------------------------------------------------------
   /** The 3D ring of an owned entry, with everything the player did to it (trinkets, temper nails), or the plain ring of a creature when only its id is given. o: {stage, trinkets, temper} win over the entry. */
-  model(q, o = {}) { const r = typeof q === 'object' ? q : this.get(q), d = this.data(r?.id || q); try { const f = this.models?.buildRing; if (f) return f(d, { stage: o.stage || r?.stage || 3, skin: o.skin ?? r?.skin, trinkets: (o.trinkets || r?.trinkets || NONE).map((t) => t?.id || t || null), temper: o.temper ?? r?.temper ?? 0, game: this.g }); } catch (e) { if (!this.warned) { this.warned = 1; report(e, 'buildRing'); } } return plainRing(d, this.g.data.classes); }
+  model(q, o = {}) { const r = typeof q === 'object' ? q : this.get(q), d = this.data(r?.id || q); try { const f = this.models?.buildRing; if (f) return f(d, { stage: o.stage || r?.stage || 3, skin: o.skin ?? r?.skin, trinkets: (o.trinkets || r?.trinkets || NONE).map((t) => t?.id || t || null), temper: o.temper ?? r?.temper ?? 0, risen: o.risen ?? !!r?.risen, ready: o.ready ?? (!!r?.grow && !!this.growth?.ready(r)), game: this.g }); } catch (e) { if (!this.warned) { this.warned = 1; report(e, 'buildRing'); } } return plainRing(d, this.g.data.classes); }
   icon(id, o = {}) {
-    const key = id + (o.stage || ''); if (this.icons.has(key)) return this.icons.get(key); let url = null; const M = this.models, f = M?.ringIcon || M?.icon || M?.buildIcon; try { url = f?.(this.data(id), { ...o, game: this.g }); } catch (e) { report(e, 'ring icon'); }
+    const key = id + (o.stage || '') + (o.risen ? 'r' : ''); if (this.icons.has(key)) return this.icons.get(key); let url = null; const M = this.models, f = M?.ringIcon || M?.icon || M?.buildIcon; try { url = f?.(this.data(id), { ...o, game: this.g }); } catch (e) { report(e, 'ring icon'); }
     if (!url || typeof url !== 'string') url = drawIcon(this.g.data.classes[this.data(id).cls]); this.icons.set(key, url); return url;
   }
 
   // ---- care --------------------------------------------------------------------------------------------------
   feed(uid, itemId) {
-    const r = this.get(uid); if (!r) return false; const it = this.g.data.items?.[itemId] || {}, d = this.data(r), loved = d.food === itemId || d.food === it.name || (it.loved || []).includes?.(r.id); if (r.hunger < 5 && !loved) { this.g.ui?.toast?.(`${this.name(r)} is full`); return false; }
+    const r = this.get(uid); if (!r) return false; if (this.growth?.of(itemId)) return this.growth.feed(uid, itemId) > 0; const it = this.g.data.items?.[itemId] || {}, d = this.data(r), loved = d.food === itemId || d.food === it.name || (it.loved || []).includes?.(r.id); if (r.hunger < 5 && !loved) { this.g.ui?.toast?.(`${this.name(r)} is full`); return false; }
     r.hunger = clamp(r.hunger - (it.food || 35) * (loved ? 1.4 : 1), 0, 100); r.hp = clamp(r.hp + (it.heal || 0.12), 0, 1); this.bondUp(r, loved ? 6 : 2.5); if (it.xp) this.gainXp(uid, it.xp); r.mood = this.moodOf(r); this.bodyOf(r)?.play?.('eat'); this.g.bus.emit('care', { uid, kind: 'feed', loved }); return true;
   }
-  rest(uid) { const r = this.get(uid); if (!r) return false; r.rest = 100; r.hp = 1; this.bondUp(r, 1.5); r.mood = this.moodOf(r); this.g.bus.emit('care', { uid, kind: 'rest' }); return true; }
+  rest(uid) { const r = this.get(uid); if (!r) return false; r.rest = 100; r.hp = 1; r.drills = 0; this.bondUp(r, 1.5); r.mood = this.moodOf(r); this.g.bus.emit('care', { uid, kind: 'rest' }); return true; }
   restAll() { for (const r of this.owned) this.rest(r.uid); }
   pet(uid) { const r = this.get(uid); if (!r) return false; const now = this.g.time; if (now - (r._pet || -99) < 40) { this.bodyOf(r)?.play?.('happy'); return false; } Object.defineProperty(r, '_pet', { value: now, writable: true, configurable: true, enumerable: false }); this.bondUp(r, 2); this.bodyOf(r)?.play?.('happy'); this.g.bus.emit('care', { uid, kind: 'pet' }); return true; }
   bondUp(r, n) { const a = r.bond; r.bond = clamp(r.bond + n, 0, 100); for (const m of [25, 50, 75, 100]) if (a < m && r.bond >= m) { this.g.bus.emit('bond', { uid: r.uid, level: m / 25 }); this.g.ui?.toast?.(m === 100 ? `${this.name(r)} would follow you anywhere` : `${this.name(r)} trusts you more`, { icon: 'heart', kind: 'good' }); } }
@@ -132,14 +134,16 @@ export class Rings {
   tend(r, c) { const o = this.careOf(r); c.care = o.strength; c.pace = o.speed; }
   bodyOf(r) { return !r ? null : this.worn === r ? this.g.player.body : this.companion && this.companionRing === r ? this.companion : this.standins.get(r.uid) || null; }
   /** A night's sleep: everyone rests with you and wakes a little hungry. */
-  slept(hours) { const k = clamp(hours / 8, 0, 1.5); for (const r of this.owned) { r.rest = clamp(r.rest + 100 * k, 0, 100); r.hp = hours >= 5 ? 1 : clamp(r.hp + k, 0, 1); r.energy = hours >= 5 ? 100 : clamp(r.energy + 100 * k, 0, 100); r.tired = hours >= 5 ? 0 : Math.max(0, r.tired - hours * 180); r.hunger = clamp(r.hunger + 10 * k, 0, Math.max(70, r.hunger)); r.mood = this.moodOf(r); const b = this.bodyOf(r); if (b?.maxHp && b.alive !== false) b.hp = Math.max(b.hp, b.maxHp * r.hp); } }
+  slept(hours) { const k = clamp(hours / 8, 0, 1.5); for (const r of this.owned) { r.rest = clamp(r.rest + 100 * k, 0, 100); if (hours >= 3) r.drills = 0; r.hp = hours >= 5 ? 1 : clamp(r.hp + k, 0, 1); r.energy = hours >= 5 ? 100 : clamp(r.energy + 100 * k, 0, 100); r.tired = hours >= 5 ? 0 : Math.max(0, r.tired - hours * 180); r.hunger = clamp(r.hunger + 10 * k, 0, Math.max(70, r.hunger)); r.mood = this.moodOf(r); const b = this.bodyOf(r); if (b?.maxHp && b.alive !== false) b.hp = Math.max(b.hp, b.maxHp * r.hp); } }
 
   // ---- moves and jobs ---------------------------------------------------------------------------------------
   /** The four moves it fights with: the chosen ones, or the best four that are open at its stage. */
-  movesOf(uid) { const r = typeof uid === 'object' ? uid : this.get(uid); if (!r) return []; const L = this.loadout, all = (this.data(r).moves || []).filter((m) => (m.stage || 1) <= Math.min(3, r.stage)), pick = (r.moves || []).map((id) => all.find((m) => m.id === id)).filter(Boolean); if (pick.length) return pick.slice(0, 4); return L ? L(this.data(r), Math.min(3, r.stage), r.moves) : all.length <= 4 ? all : [...all].sort((a, b) => (b.power || 22) - (a.power || 22)).slice(0, 4).sort((a, b) => all.indexOf(a) - all.indexOf(b)); }
-  /** Choose up to four of its six moves, in the order of the keys. An empty list goes back to the best four. */
+  movesOf(uid) { const r = typeof uid === 'object' ? uid : this.get(uid); if (!r) return []; const L = this.loadout, all = this.knows(r).filter((m) => (m.stage || 1) <= Math.min(3, r.stage)), pick = (r.moves || []).map((id) => all.find((m) => m.id === id)).filter(Boolean); if (pick.length) return pick.slice(0, 4); return L ? L(this.data(r), Math.min(3, r.stage), r.moves, !!r.risen) : all.length <= 4 ? all : [...all].sort((a, b) => (b.power || 22) - (a.power || 22)).slice(0, 4).sort((a, b) => all.indexOf(a) - all.indexOf(b)); }
+  /** Everything it can learn: six moves, and the seventh of a risen legendary. */
+  knows(r) { const d = this.data(r); return (this.kitOf ? this.kitOf(d, !!r.risen) : d.moves) || []; }
+  /** Choose up to four of its moves, in the order of the keys. An empty list goes back to the best four. */
   setMoves(uid, ids) {
-    const r = this.get(uid); if (!r) return false; const all = this.data(r).moves || [], list = [...new Set(ids || [])].filter((id) => all.some((m) => m.id === id && (m.stage || 1) <= Math.min(3, r.stage))).slice(0, 4); if ((ids || []).length && !list.length) return false; r.moves = list.length ? list : null; this.g.bus.emit('ring:moves', { uid, moves: r.moves }); return true;
+    const r = this.get(uid); if (!r) return false; const all = this.knows(r), list = [...new Set(ids || [])].filter((id) => all.some((m) => m.id === id && (m.stage || 1) <= Math.min(3, r.stage))).slice(0, 4); if ((ids || []).length && !list.length) return false; r.moves = list.length ? list : null; this.g.bus.emit('ring:moves', { uid, moves: r.moves }); return true;
   }
   setJob(uid, job, base) { const r = this.get(uid); if (!r) return false; r.job = job || null; r.base = job ? base ?? r.base ?? null : r.home ? r.base : null; this.g.bus.emit('ring:job', { uid, job: r.job, base: r.base }); return true; }
 
@@ -184,18 +188,18 @@ export class Rings {
   gainXp(uid, n) {
     const r = this.get(uid); if (!r || r.level >= MAX_LEVEL || !(n > 0)) return; r.xp += Math.max(1, Math.round(n * this.careOf(r).learn));
     while (r.level < MAX_LEVEL && r.xp >= xpNeed(r.level)) { r.xp -= xpNeed(r.level); r.level++; r.hp = 1; const b = this.bodyOf(r); if (b) { b.level = r.level; b.levelUp?.(r.level); } this.g.bus.emit('level', { uid, level: r.level, id: r.id }); this.g.audio?.play?.('level_up'); if (b) this.anim.levelUp(b); }
-    if (r.level >= MAX_LEVEL) r.xp = 0; if (this.canEvolve(r) && !this.queue.includes(uid)) { this.queue.push(uid); }
+    if (r.level >= MAX_LEVEL) r.xp = 0;
   }
   xpNeed(level) { return xpNeed(level); }
-  canEvolve(r) { const d = this.data(r); return !!r && !d.legendary && !d.bonus && d.multiplayer !== false && r.stage < 3 && r.level >= EVOLVE_AT[r.stage]; }
+  canEvolve(r) { r = typeof r === 'object' ? r : this.get(r); return !!r && !!this.growth?.ready(r); }
 
-  /** The permanent change from stage 1 to 2 or 2 to 3, with its own scene. */
+  /** The permanent change from stage 1 to 2 or 2 to 3, with its own scene. Only the player starts it. */
   async evolve(uid) {
-    const r = this.get(uid), g = this.g; if (!r || !this.canEvolve(r) || this.busy) return false; this.queue = this.queue.filter((u) => u !== uid); this.lock('evolve');
+    const r = this.get(uid), g = this.g; if (!r || !this.canEvolve(r) || this.busy || this.loading || this.recalling || !g.player.alive) return false; if (this.form || g.combat?.boss || g.combat?.inFight) { g.ui?.toast?.('Not in the middle of a fight', { icon: 'ring' }); return false; } this.lock('evolve');
     try {
       let c = this.bodyOf(r); const from = this.name(r), worn = this.worn === r, guest = !c; const p = g.player; const at = c ? c.pos : this.spot(4.4);
       if (guest) { c = await this.spawn(r, at); if (!c) return false; c.yaw = Math.atan2(p.pos.x - at.x, p.pos.z - at.z); hide(c, false); }
-      const stage = r.stage + 1, big = await this.spawn({ ...r, stage }, c.pos); if (!big) return false; big.yaw = c.yaw; hide(big, false); r.stage = stage; r.hp = 1; g.audio?.play?.('evolve_start');
+      const stage = r.stage + 1, big = await this.spawn({ ...r, stage }, c.pos); if (!big) return false; big.yaw = c.yaw; hide(big, false); r.stage = stage; r.hp = 1; this.growth.clear(r); g.audio?.play?.('evolve_start');
       await this.anim.run('evolve', { from: c, to: big, cls: this.look(r), ring: this.model(r, { stage }), twin: () => this.model(r, { stage }), rings: stage, skip: true, name: this.name(r), was: from, appear: guest });
       if (worn) { p.body = big; } else if (this.companion === c) { this.companion = big; }
       c.dispose?.(); g.bus.emit('evolve', { uid, id: r.id, stage, from, to: this.name(r) }); g.ui?.toast?.(`${from} became ${this.name(r)}`, { icon: 'ring', kind: 'great' });
@@ -211,9 +215,9 @@ export class Rings {
   unlock() { const n = this.scene; this.scene = null; this.hold = null; this.float = false; this.g.player.controlled = true; this.g.bus.emit('ring:scene', { name: n, on: false }); }
   spot(d, a = 0) { const p = this.g.player, y = Math.atan2(p.aim.x, p.aim.z) + a, v = new THREE.Vector3(p.pos.x + Math.sin(y) * d, p.pos.y, p.pos.z + Math.cos(y) * d); this.g.world.collide?.(v, 1.2); v.y = this.g.world.groundAt(v.x, p.pos.y + 2, v.z); if (Math.abs(v.y - p.pos.y) > 4) { v.copy(p.pos); } return v; }
   async spawn(r, pos) {
-    const L = this.g.creatures.list, n = L.length, coming = this.g.creatures.spawn(r.id, { stage: Math.min(3, r.stage), level: r.level, pos: pos.clone ? pos.clone() : pos, team: 'player', wild: false, uid: r.uid, skin: r.skin });
+    const L = this.g.creatures.list, n = L.length, coming = this.g.creatures.spawn(r.id, { stage: Math.min(3, r.stage), level: r.level, pos: pos.clone ? pos.clone() : pos, team: 'player', wild: false, uid: r.uid, skin: r.skin, risen: !!r.risen });
     const fresh = L.length > n ? L[L.length - 1] : null; hide(fresh, false); const c = await coming; hide(fresh, true); if (!c) return null; // out of sight while it loads, the scenes decide when it is seen
-    c.uid = r.uid; c.owner = 'player'; c.maxHp ||= 100; c.hp = Math.max(1, c.maxHp * clamp(r.hp ?? 1, 0.02, 1)); this.tend(r, c); c.trinkets = r.trinkets; c.energy = clamp(r.energy ?? 60, 0, 100); return c;
+    c.uid = r.uid; c.owner = 'player'; if (r.risen) c.risen = true; c.maxHp ||= 100; c.hp = Math.max(1, c.maxHp * clamp(r.hp ?? 1, 0.02, 1)); this.tend(r, c); c.trinkets = r.trinkets; c.energy = clamp(r.energy ?? 60, 0, 100); return c;
   }
   blocked() { const p = this.g.player; if (this.busy || this.loading) return ' '; if (!p.alive) return ' '; if (this.g.ui?.current) return ' '; return ''; }
   ready(slot) { const r = this.get(this.equipped[slot]); if (!r) { this.g.ui?.toast?.('No ring in this slot yet'); return null; } if (r.hp <= 0.02) { this.g.ui?.toast?.(`${this.name(r)} needs a rest first`, { icon: 'ring' }); this.g.audio?.play?.('denied'); return null; } if (r.tired > 0) { const m = Math.ceil(r.tired / 60); this.g.ui?.toast?.(`${this.name(r)} is resting. Ready in ${m} minute${m > 1 ? 's' : ''}, or after a night's sleep.`, { icon: 'ring' }); this.g.audio?.play?.('denied'); return null; } return r; }
@@ -223,7 +227,7 @@ export class Rings {
     if (this.blocked()) return null; const r = this.ready(slot); if (!r) return null; if (this.worn) { this.g.ui?.toast?.('You are wearing a ring. Take it off first.'); return null; } if (this.companion) { const same = this.companionRing === r; await this.recall(); if (same) return null; }
     const g = this.g, p = g.player, foe = p.lockTarget; this.active = slot; this.loading = true; this.cool = 0.4;
     try {
-      let at = this.spot(5, -0.36); /* a little to the right, so you do not stand in front of your own creature */ if (foe?.pos && foe.pos.distanceTo(p.pos) < 26) { V.subVectors(foe.pos, p.pos).setY(0); const l = V.length(), k = Math.max(3, l - (foe.radius || 1) - 4); at = new THREE.Vector3().copy(p.pos).addScaledVector(V.normalize(), k); at.y = g.world.groundAt(at.x, p.pos.y + 2, at.z); }
+      const half = g.creatures.halfAt?.(r.id, Math.min(3, r.stage), p.pos, !!r.risen) || 1, far = Math.max(5, half + 3); let at = this.spot(far, -0.36); /* a little to the right, so you do not stand in front of your own creature; a giant needs its own length */ if (half > 3) for (const a of [0.36, -1, 1, -1.8, 1.8, 3.1]) { if (at.distanceTo(p.pos) > half + 1) break; at = this.spot(far, a); } if (foe?.pos && foe.pos.distanceTo(p.pos) < 26 + half) { V.subVectors(foe.pos, p.pos).setY(0); const l = V.length(), k = Math.max(3, half + 1.5, l - (foe.radius || 1) - Math.max(4, half + 2)); at = new THREE.Vector3().copy(p.pos).addScaledVector(V.normalize(), k); at.y = g.world.groundAt(at.x, p.pos.y + 2, at.z); }
       p.play?.('throw'); g.bus.emit('ring:throw', { id: r.id, uid: r.uid, pos: at }); g.audio?.play?.('ring_throw', { pos: p.pos }); const coming = this.spawn(r, at).then((c) => { if (c) { hide(c, false); c.yaw = Math.atan2(at.x - p.pos.x, at.z - p.pos.z); c.hold = true; } return c; });
       const c = await this.anim.run('throw', { from: p, at, coming, cls: this.look(r), ring: this.model(r, { stage: r.stage }), size: this.handSize }); if (!c) return null;
       c.hold = false; c.follow = p; this.companion = c; this.companionRing = r; r.rest = clamp(r.rest - 1, 0, 100); return c;
@@ -306,7 +310,7 @@ export class Rings {
   }
 
   /** Keeps the bodies of the three equipped rings in memory, one after the other, so that a transformation never waits for a file. */
-  foresee() { if (!this.fetchBody || this.scene || this.fetching) return; let r = null; for (let i = 0; i < 3 && !r; i++) { this.look3 = this.look3 === undefined ? this.active : (this.look3 + 1) % 3; r = this.get(this.equipped[this.look3]); } if (!r) { this.look3 = undefined; return; } this.fetching = true; this.fetchBody(r.id, Math.min(3, r.stage)).catch(() => null).finally(() => { this.fetching = false; }); }
+  foresee() { if (!this.fetchBody || this.scene || this.fetching) return; let r = null; for (let i = 0; i < 3 && !r; i++) { this.look3 = this.look3 === undefined ? this.active : (this.look3 + 1) % 3; r = this.get(this.equipped[this.look3]); } if (!r) { this.look3 = undefined; return; } this.fetching = true; this.fetchBody(r.id, Math.min(3, r.stage), !!r.risen).catch(() => null).finally(() => { this.fetching = false; }); }
   /** A change high in the air ends in the air: people open the glider, creatures with wings beat them. It waits until the player has taken over the new body. */
   spread() { const p = this.g.player; try { if (p.mode === 'creature') { const b = p.beast, pw = b?.pw; if (pw?.fly && b.state !== 'fly' && b.state !== 'swim') b.takeWing?.(pw); } else if (p.state !== 'swim' && p.pos.y - this.g.world.groundAt(p.pos.x, p.pos.y, p.pos.z) > 2) p.walker?.toGlide?.(); } catch (e) { report(e, 'wings'); } }
   update(dt) {
@@ -317,7 +321,6 @@ export class Rings {
     }
     if (this.form) { this.formLeft -= dt; this.anim.formTick(clamp(this.formLeft / this.formTime)); if (this.formLeft <= 0 && !this.busy) this.endForm(); } else if (this.formRest > 0) this.formRest -= dt;
     this.anim.update(dt); this.tick(dt); if ((this.soon = (this.soon ?? 0.5) - dt) <= 0) { this.soon = 0.4; this.foresee(); }
-    if (this.queue.length && !this.busy && !this.loading && !this.recalling && !g.combat?.boss && !g.combat?.inFight && !g.ui?.current && !this.form && p.alive && p.controlled !== false) { this.calm = (this.calm || 0) + dt; if (this.calm > 2.2) { this.calm = 0; this.evolve(this.queue[0]); } } else this.calm = 0;
   }
   /** Slow needs: about 45 minutes of play from full to hungry, faster when out. Life comes back inside the ring. */
   tick(dt) {
@@ -329,10 +332,11 @@ export class Rings {
   get handSize() { return 0.085; }
 }
 
-function fresh(id, uid) { return { uid, id, level: 1, xp: 0, stage: 1, copies: 1, bond: 10, hunger: 15, rest: 100, mood: 'happy', skin: null, hp: 1, stored: false, moves: null, job: null, base: null, home: null, energy: 60, trinkets: [], temper: 0, recuts: {}, tired: 0 }; }
+function fresh(id, uid) { return { uid, id, level: 1, xp: 0, stage: 1, copies: 1, bond: 10, hunger: 15, rest: 100, mood: 'happy', skin: null, hp: 1, stored: false, moves: null, job: null, base: null, home: null, energy: 60, trinkets: [], temper: 0, recuts: {}, tired: 0, drills: 0, risen: false, grow: { train: 0, battle: 0, task: 0, find: 0 } }; }
 const NONE = Object.freeze([]);
 const CARE = { score: 0.5, strength: 1, speed: 1, learn: 1, word: '' };
-function stageFor(level) { return level >= EVOLVE_AT[2] ? 3 : level >= EVOLVE_AT[1] ? 2 : 1; }
+/** The stage of a ring you have just won. It always starts smaller than the wild one you met: the last step is yours to do together. */
+function newborn(level, wild) { return wild ? clamp(wild - 1, 1, 2) : level >= EVOLVE_AT[2] ? 2 : 1; }
 function hide(c, on) { if (c?.root) c.root.visible = on; }
 function missing(e) { return /Failed to fetch|404|Cannot find|error loading/i.test(String(e)); }
 function drawIcon(c = { color: '#c9a24a', color2: '#fff' }) {

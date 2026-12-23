@@ -80,12 +80,13 @@ _ep = hero.eye_paint
 from eyes import alive
 def eye_paint(x, y, shape, **k):
     """big dark ruby eyes; deep in each pupil glows a splinter of the stone. Thin old gold only along the lower lid"""
-    a_ = _ep(x, y, shape, **{**k, 'spark': 0.})[0][..., 3]; n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(n); ix, iy, ir = k['iris']; u, v = (x - ix) / ir, (y - iy) / ir; r = np.hypot(u, v); inn = smooth(.012, -.012, d + .02); hx = lambda q: np.broadcast_to(X(q), n + (3,))
-    c = ramp(['#1c0512', '#4a0a20', '#951a38', '#e0425a'], np.clip(.40 - .62 * v - .30 * smooth(.65, 1., r), 0, 1).ravel()).reshape(n + (3,)); c = mix(c, hx('#0e040c'), smooth(.90, 1.06, r)); pm = smooth(1.10, .84, np.hypot(u / k['slit'], v / k['tall'])); c = mix(c, hx('#0a0208'), pm); e = c * (.40 * (1 - pm) * smooth(1., .8, r))[..., None]; c = mix(hx('#0c050c'), c, inn); e = e * inn[..., None]
-    c, e = alive(np.dstack([c, a_]), e, x, y, iris=k['iris'], pupil=(k['slit'], k['tall']), fibre=1.2, glow=.8, edge=k.get('edge', .13)); q = c[..., :3]
+    a_ = _ep(x, y, shape, **{**k, 'spark': 0., 'edge': k.get('edge', .055)})[0][..., 3]; n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(n); ix, iy, ir = k['iris']; u, v = (x - ix) / ir, (y - iy) / ir; r = np.hypot(u, v); inn = smooth(.012, -.012, d + .02); hx = lambda q: np.broadcast_to(X(q), n + (3,))
+    c = ramp(['#1c0512', '#4a0a20', '#951a38', '#e0425a'], np.clip(.52 - .50 * v - .26 * smooth(.65, 1.05, r), 0, 1).ravel()).reshape(n + (3,)); c = mix(c, hx('#4a1230'), smooth(.88, 1.10, r)); pm = smooth(1.10, .84, np.hypot(u / k['slit'], v / k['tall'])); c = mix(c, hx('#0a0208'), pm); e = c * (.40 * (1 - pm) * smooth(1., .8, r))[..., None]; c = mix(hx('#160a18'), c, inn); e = e * inn[..., None]
+    c, e = alive(np.dstack([c, a_]), e, x, y, iris=k['iris'], pupil=(k['slit'], k['tall']), fibre=1.2, glow=.9, shadow=.50, glint=0., edge=k.get('edge', .055)); q = c[..., :3]
     ca, sa = np.cos(.24), np.sin(.24); su, sv_ = u * ca - (v + .16) * sa, u * sa + (v + .16) * ca; sd = np.abs(su) / .088 + np.abs(sv_ - .02) / .33; f = smooth(1.12, .86, sd) * inn; g = np.exp(-(np.hypot(u * 1.25, v + .14) / .34) ** 2) * .55 * inn; fc = np.where((su < 0)[..., None], np.where((sv_ > .06)[..., None], X('#ffb0a8'), X('#f0405c')), np.where((sv_ > .06)[..., None], X('#e8304c'), X('#9a1030')))
     q = mix(q, hx('#8a0e2c'), g); e = mix(e, hx('#8a0e2c') * .55, g); q = mix(q, fc, f); e = mix(e, fc * .75, f)
-    gd = np.exp(-((d + .052) / .017) ** 2) * smooth(-.12, -.42, y) * (.72 + .28 * np.sin(x * 7 + 1)); q = mix(q, hx('#d9a04e'), gd * .85); e = mix(e, hx('#d9a04e') * .12, gd)
+    an_ = np.arctan2(v, u); w_ = np.exp(-((r - .60) / .075) ** 2) * np.exp(-((an_ - 2.25) / .30) ** 2) * inn; q = mix(q, hx('#ffe6ea'), w_ * .85); e = mix(e, hx('#ffd6dc') * .7, w_ * .8)  # the sky as one small soft sickle
+    gd = np.exp(-((d + .040) / .014) ** 2) * smooth(-.12, -.42, y) * (.72 + .28 * np.sin(x * 7 + 1)); q = mix(q, hx('#d9a04e'), gd * .85); e = mix(e, hx('#d9a04e') * .12, gd)
     return np.dstack([q, c[..., 3]]), e
 hero.eye_paint = eye_paint
 K = Bat('dark_02'); b = K.b; K.alive = .08; K.shade = (.50, .38, .56)
@@ -112,7 +113,7 @@ e('head', (.104, .128, .104), (.064, .024, .044), .06, rot(0, 0, -24)); e('jaw',
 b.cut('head', h(.112, .034, .215), V(.058, .052, .040) * H, .024 * H); b.cut('head', h(.0165, -.024, .290), V(.0085, .0115, .020) * H, .004 * H, rot(0, 20, 24)); b.cut('head', h(0, -.062, .285), V(.0030, .030, .030) * H, .006 * H)
 b.cut('jaw', h(0, -.094, .190), V(.060, .0036, .100) * H, .006 * H, rot(-12)); K.my = lambda P: K.hc[1] - .094 * H - np.tan(np.radians(-12)) * (P[:, 2] - K.hc[2] - .190 * H)
 EYES['host'] = [(-1.00, .00), (-.84, .36), (-.32, .62), (.32, .66), (.88, .36), (1.06, -.12), (.70, -.64), (-.02, -.82), (-.70, -.54)]
-K.look('host', at=(.102, .012, .165), look=(.48, .04, .87), size=.110, top='#4a0a20', low='#c42a48', tilt=-1, slit=.46, tall=.58, iris=(.03, -.06, .84), glow=.30, white='#1c1020', lid=.021, lash='#0c050c', pupil='#14040c')
+K.look('host', at=(.102, .012, .165), look=(.48, .04, .87), size=.110, top='#4a0a20', low='#c42a48', tilt=-1, slit=.46, tall=.58, iris=(.03, -.06, .84), glow=.30, white='#1c1020', lid=.021, lash='#21102a', pupil='#14040c')
 h = K.h; K.freeze(); BODY = K.base; b.cut('chest', OC + V(0, .002, .020), V(.074, .092, .064), .012); b.cut('chest', OC + V(0, .085, .016), V(.024, .045, .045), .02); b.cut('chest', OC + V(0, -.075, .016), V(.024, .045, .045), .02); K.freeze()
 # ============================================================ colours of the added parts
 K.pal('claw', ['#2a1a24', '#7b6570', '#d9ccd0'], rough=.4); K.pal('fang', ['#d8c6c0', '#fff6ee'], rough=.3); K.pal('leafnose', ['#3c2438', '#62405a', '#86607a'], rim='#ab8aa0', rib='#4c2c46', rimw=.10); K.pal('shoe', ['#74506a', '#92708a'])
@@ -224,6 +225,11 @@ for u in (.08, .26, .44):
     for a in np.arange(6) / 6 * 6.283 + u * 3: Q = align(E - A); d = Q[:, 0] * np.cos(a) + Q[:, 2] * np.sin(a); p, n = K.hit(lerp(A, E, u), d, .3); lk(p, n, unit(E - A) + V(0, -.25, 0), .105 - .05 * u, .021, 'coat', 'waR', .05, None, .8)
 for u in (.10, .40, .68):
     for a in np.arange(6) / 6 * 6.283 + u * 3: Q = align(h1 - h0); d = Q[:, 0] * np.cos(a) + Q[:, 2] * np.sin(a); p, n = K.hit(lerp(h0, h1, u), d, .3); lk(p, n, unit(h1 - h0) + V(0, -.5, 0), .085, .020, 'coat', 'baR', .06, None, .8)
+K.pal('brow', ['#1e1029', '#452a60', '#7a55a2'], rim='#8f6cb8', rimw=.07, barbs=.35)
+for y, xs in ((.066, (.016,)), (.092, (0, .030)), (.120, (.018, .050)), (.148, (0, .036, .072))):
+    for x in xs: p, n = K.hit(h(x * .6, y, .05), V(x * 1.6, .05, 1), .4); lk(p, n, V(x * 9, 1, -.55), .070, .0125, 'brow', 'head', .05, V(x * 7, .7, -1), .5, .005)
+for k, u in enumerate(np.linspace(0, 1, 7)): x, y = lerp(.040, .205, u), .012 + .092 * np.sin(np.pi * lerp(.24, .90, u)) + .004; p, n = K.hit(h(x * .55, y, .03), V(x * 2.2, .10, 1), .4); lk(p, n, V(.95, lerp(.75, -.05, u), -.55), .078, .0130, 'brow', 'head', .05, V(.9, lerp(.6, .0, u), -1), .5, .005)
+for k, u in enumerate(np.linspace(0, 1, 6)): x, y = lerp(.070, .195, u), lerp(-.104, -.046, u ** 1.6); p, n = K.hit(h(x * .55, y, .03), V(x * 2.2, -.10, 1), .4); lk(p, n, V(.85, lerp(-.75, -.15, u), -.5), .060, .0115, 'brow', 'head', .05, V(.8, -.4, -1), .5, .005)
 # ---- cheeks and brow: a small ruff that frames the face, a widow's peak
 for i in range(6): u = i / 5; p, n = K.hit(h(.05, lerp(.02, -.10, u), -.01), V(1, 0, -.02), .3); lk(p, n, V(.55, lerp(.30, -.8, u), -.75), .085, .017, 'coat', 'head', .10, V(.25, lerp(.35, -.8, u), -1), .4, .006)
 for x, z, L_ in ((0, .10, .085), (.030, .075, .085), (.060, .045, .080), (0, .035, .095), (.034, .005, .095), (0, -.04, .10), (.045, -.07, .10)): p, n = K.hit(h(x, .03, z), V(x, 1, .1), .3); lk(p, n, V(x * 2, .1, -1), L_, .019, 'coat', 'head', .10, V(x * 2, .25, -1), .5, .006)
@@ -245,7 +251,7 @@ veinf = lambda A_, N, q, P: (lambda z: (np.clip(z[0] + .12 * z[1], 0, 1), '#ff4a
 bare = lambda A_, N, q, P: (smooth(.32, .40, A_[:, 0]) * 1., '#3a1a30', 0.)
 smk = lambda A_, N, q, P: (smooth(.70, .25, P[:, 1]) * smooth(.3, .2, A_[:, 0]), '#3a1850', .04)
 def poly_(pts, col, e=.010, zmin=.02, glow=0.): pts = catmull(np.c_[pts + pts[:1], np.zeros(len(pts) + 1)], 90)[:-1, :2]; return lambda A_, N, q, P: (smooth(e, -e, poly(np.abs(q[:, 0]), q[:, 1], pts)) * (q[:, 2] > zmin) * (N[:, 2] > -.2) * .8, col, glow)
-mask = K.m_head('#664460', (.090, -.050, .14), (.110, .085, .14), .6); muz = K.m_head('#80647c', (0, -.060, .235), (.078, .056, .080), .5); shadow = poly_([(.046, .150), (.082, .182), (.134, .172), (.190, .128), (.216, .066), (.186, .100), (.138, .136), (.088, .150)], '#33203a'); nosep = K.m_head('#7a566e', (0, -.018, .285), (.030, .030, .034), .25)
+mask = K.m_head('#664460', (.090, -.050, .14), (.110, .085, .14), .6); bridge = K.m_head('#4d3260', (0, .050, .215), (.075, .100, .085), .7); over = K.m_head('#38224a', (.105, .070, .150), (.120, .070, .10), .7); muz = K.m_head('#80647c', (0, -.060, .235), (.078, .056, .080), .5); shadow = poly_([(.046, .150), (.082, .182), (.134, .172), (.190, .128), (.216, .066), (.186, .100), (.138, .136), (.088, .150)], '#33203a'); nosep = K.m_head('#7a566e', (0, -.018, .285), (.030, .030, .034), .25)
 LP = [K.hp(K.hit(h(0, y, .10), V(x, 0, 1 - 2.6 * x), .4)[0][None])[0] for x, y in zip(np.linspace(0, .50, 26), np.interp(np.linspace(0, .50, 26), [0, .06, .18, .30, .40, .50], [-.084, -.092, -.095, -.090, -.090, -.098]))]
 LP = []
 for x in np.linspace(0, .62, 30):  # the painted lip follows the real cut
@@ -255,7 +261,7 @@ for x in np.linspace(0, .62, 30):  # the painted lip follows the real cut
 LP = [q for q in LP if q[2] > .125]; LP = LP + [LP[-1] + V(.014, .014, -.012), LP[-1] + V(.024, .036, -.026)]; lips = K.m_line('#14060d', LP, .0070, head=True)
 lipf = lambda A_, N, q, P: (smooth(.0125, .0060, np.abs(P[:, 1] - K.my(P)) / H) * smooth(.060, .045, np.abs(q[:, 0])) * smooth(.15, .18, q[:, 2]), '#14060d', 0.)
 toes = lambda A_, N, q, P: (smooth(.76, .72, P[:, 1]) * (P[:, 2] > .10) * smooth(.05, .07, A_[:, 0]) * .75, '#6a3a56', 0.)
-K.coat('#17101c', '#241729', '#3a2438', 'fur', .030, .8, tone=.18, gap=.35, nose=None, mouthc='#1a0610', rough=.7, marks=[smk, bare, toes, mask, shadow, muz, nosep, lips, lipf, nicheo, niche, glowf, veinf], sizef=lambda q: np.where(np.linalg.norm((q - K.hc) / H, axis=1) < .36, .012, .026))
+K.coat('#17101c', '#241729', '#3a2438', 'fur', .030, .8, tone=.18, gap=.35, nose=None, mouthc='#1a0610', rough=.7, marks=[smk, bare, toes, mask, shadow, over, bridge, muz, nosep, lips, lipf, nicheo, niche, glowf, veinf], sizef=lambda q: np.where(np.linalg.norm((q - K.hc) / H, axis=1) < .36, .012, .026))
 # ============================================================ the heart: a cut ruby. Every facet has its own flat colour
 def heart(bn, bi, one, S):
     t = np.linspace(0, 2 * np.pi, 13)[:-1] + np.pi / 12; ol = np.array([(.0, .62), (.42, .98), (.86, .86), (1.0, .38), (.82, -.18), (.46, -.72), (.0, -1.30), (-.46, -.72), (-.82, -.18), (-1.0, .38), (-.86, .86), (-.42, .98)]); lay = [(.0, 1.0, .0), (.30, .86, .0), (.56, .52, .0)]; V_, T_ = [], []; sc = V(.056, .056, .046); n = len(ol)

@@ -66,9 +66,9 @@ const MAKE = {
   },
   magic(k) { const c = k.c;
     k.add = 0.5; k.spark = { tile: T.star4, life: [0.35, 0.85], size: [0.06, 0.15], grow: 0.4, speed: [2.5, 6.5], drag: 2.4, spin: [1, 5], add: 0.85, a: c('main', 1.6), b: c('hot', 1.6) };
-    k.bits = { tile: [T.rune, T.rune + 1, T.rune + 2, T.rune + 3, T.tri], life: [0.5, 1.05], size: [0.13, 0.26], grow: 1, speed: [0.8, 2.6], up: [0.2, 0.8], drag: 2.2, add: 0.8, a: c('main', 1.5), b: c('hot', 1.4), rot: 0, rotv: 0.6, erode: 0.8 };
+    k.bits = { tile: [T.star4, T.rune + 1, T.star4, T.tri], life: [0.5, 1.05], size: [0.13, 0.26], grow: 1, speed: [0.8, 2.6], up: [0.2, 0.8], drag: 2.2, add: 0.8, a: c('main', 1.5), b: c('hot', 1.4), rot: 0, rotv: 0.6, erode: 0.8 };
     k.puff = { tile: [T.dust, T.puff], life: [0.6, 1.2], size: [0.5, 0.9], grow: [1.5, 2], speed: [0.4, 1.4], up: [0.1, 0.6], drag: 1.6, erode: 0.8, a: c('deep', 0.8), b: c('acc', 0.9), alpha: 0.4, add: 0.35, spin: [0.2, 0.6], fade: 0.2 };
-    k.mote = { tile: [T.star4, T.rune, T.rune + 3, T.star4], life: [0.9, 1.8], size: [0.05, 0.12], speed: [0.05, 0.3], up: [0.3, 0.9], turb: 0.2, add: 0.85, a: c('main', 1.7), b: c('hot', 1.6), fade: 0.25 };
+    k.mote = { tile: [T.star4, T.rune + 1, T.star4], life: [0.9, 1.8], size: [0.05, 0.12], speed: [0.05, 0.3], up: [0.3, 0.9], turb: 0.2, add: 0.85, a: c('main', 1.7), b: c('hot', 1.6), fade: 0.25 };
     k.chunk = { geo: 'prism', shape: 'sphere', lift: 1, size: [0.12, 0.26], long: [1.2, 1.7], speed: [2.4, 5], g: 0, life: [0.6, 1.1], spin: [3, 9], a: c('main', 1), b: c('hot', 1.1), emit: 0.9 };
     k.grow = { geo: 'prism', a: c('main', 0.95), b: c('acc', 1.1), emit: 0.8, vary: 0.2 }; k.wall = { st: 5, a: c('main', 1.25), b: c('hot', 1.2), add: 0.4, curl: 0, lean: 0, height: 0.95 }; k.dome = { st: 5, a: c('main', 1.2), b: c('hot', 1.2), add: 0.35 };
     k.line = { st: 5, w: 0.24, a: c('main', 1.4), b: c('hot', 1.35), add: 0.4 }; k.line2 = { st: 10, w: 0.09, a: c('main', 1.4), b: c('acc', 1.6), add: 0.55 };
@@ -128,7 +128,7 @@ const MAKE = {
   poison(k) { const c = k.c;
     k.add = 0.15; k.spark = { tile: T.venom, life: [0.45, 0.95], size: [0.06, 0.14], grow: 0.75, speed: [2.6, 6.4], up: [0.6, 2.2], drag: 0.7, g: -12, stretch: -0.09, add: 0.05, a: c('main', 0.9), b: c('hot', 1) };
     k.bits = { tile: T.bubble, life: [0.5, 1.2], size: [0.1, 0.3], grow: 1.25, speed: [0.7, 2.4], up: [0.5, 1.6], drag: 1.8, turb: 0.2, add: 0.15, a: c('acc', 0.95), b: c('hot', 1.05), fade: 0.06 };
-    k.puff = { tile: T.cloud, life: [0.9, 1.7], size: [0.5, 0.85], grow: [1.6, 2.2], speed: [0.4, 1.7], up: [0.1, 0.6], drag: 1.7, erode: 0.9, a: c('deep', 0.75), b: c('main', 0.85), alpha: 0.6, spin: [0.1, 0.5], fade: 0.18 };
+    k.puff = { tile: T.cloud, life: [0.9, 1.7], size: [0.5, 0.85], grow: [1.6, 2.2], speed: [0.4, 1.7], up: [0.1, 0.6], drag: 1.7, erode: 0.9, a: c('acc', 0.62), b: c('main', 1.02), alpha: 0.66, spin: [0.1, 0.5], fade: 0.18 };
     k.mote = { tile: [T.spore, T.bubble, T.spore], life: [1, 2], size: [0.05, 0.13], speed: [0.05, 0.3], up: [0.2, 0.8], turb: 0.4, spin: [0.3, 1.2], add: 0.2, a: c('acc', 1), b: c('hot', 1.1), fade: 0.25 };
     k.chunk = { geo: 'drop', shape: 'up', spread: 0.7, size: [0.1, 0.24], long: [1, 1.5], speed: [3.4, 7], g: -16, life: [0.7, 1.2], spin: 2, a: c('main', 0.85), b: c('hot', 1), emit: 0.2, vary: 0.15 };
     k.grow = { geo: 'cap', a: c('acc', 0.85), b: c('hot', 0.95), emit: 0.25, vary: 0.2 }; k.wall = { st: 11, a: c('main', 0.85), b: c('hot', 0.98), add: 0.1, curl: 0.9, lean: 0.15, height: 0.95, rise: 0.2 }; k.dome = { st: 11, a: c('main', 0.95), b: c('hot', 1.05), add: 0.15 };

@@ -166,12 +166,12 @@ def mouth_fire(bn, bi, one, S=512):
     """Clear tongues of fire. Their roots sit on the tongue, their tips follow the upper jaw: they rise when the mouth opens and lie flat between the teeth when it is shut."""
     from plans import ramp
     R_ = np.random.default_rng(12); jo = V(*[q[2] for q in b.bones if q[0] == 'jaw'][0]); Rj = rot(np.degrees(.36)); jaw = lambda q: jo + Rj @ (q - jo); hw = lambda q: (q - K.hc) / H; Vv, Ff, Uu, Ww, k = [], [], [], [], 0
-    T = [((sg * x0, -.092, z0), [(sg * .062, -.150, .360), (sg * x1, -.120, z1), (sg * (x1 + .012), y2, z1 + dz), (sg * (x1 + .006 + dx), y3, z1 + dz * .4)], w_) for sg in (1, -1) for x0, z0, x1, z1, dz, dx, y2, y3, w_ in ((.022, .235, .100, .455, .020, .010, -.030, .075, .036), (.030, .260, .118, .395, -.005, .030, -.020, .050, .030), (.018, .300, .084, .520, .030, -.010, -.050, .040, .026), (.030, .210, .128, .335, -.020, .030, -.050, .006, .022))]
-    T += [((x0, -.090, z0), [(x0 * 1.4, -.170, z0 + .13), (x1, -.165, z1), (x1 * 1.25, y2, z1 + .055), (x1 * 1.3 + dx, y3, z1 + .050)], w_) for x0, z0, x1, z1, y2, y3, dx, w_ in ((.0, .200, .010, .500, -.110, -.020, .012, .044), (.020, .230, .040, .470, -.120, -.045, .010, .036), (-.020, .230, -.044, .480, -.115, -.030, -.012, .036), (.010, .270, .022, .540, -.140, -.075, -.004, .028), (-.012, .180, -.020, .430, -.130, -.070, .0, .044))]
+    T = [((sg * x0, -.092, z0), [(sg * .056, -.188, .350), (sg * x1 * .92, -.158, z1 - .01), (sg * (x1 + .012), y2, z1 + dz), (sg * (x1 + .006 + dx), y3, z1 + dz * .4)], w_) for sg in (1, -1) for x0, z0, x1, z1, dz, dx, y2, y3, w_ in ((.022, .235, .100, .455, .020, .010, -.030, .075, .036), (.030, .260, .118, .395, -.005, .030, -.020, .050, .030), (.018, .300, .084, .520, .030, -.010, -.050, .040, .026), (.030, .210, .128, .335, -.020, .030, -.050, .006, .022))]
+    T += [((x0, -.090, z0), [(x0 * 1.4, -.196, z0 + .13), (x1, -.212, z1 - .03), (x1 * 1.25, y2 - .02, z1 + .03), (x1 * 1.3 + dx, y3, z1 + .050)], w_) for x0, z0, x1, z1, y2, y3, dx, w_ in ((.0, .200, .010, .500, -.110, -.020, .012, .044), (.020, .230, .040, .470, -.120, -.045, .010, .036), (-.020, .230, -.044, .480, -.115, -.030, -.012, .036), (.010, .270, .022, .540, -.140, -.075, -.004, .028), (-.012, .180, -.020, .430, -.130, -.070, .0, .044))]
     for r0, pts, w_ in T:
         q0 = jaw(h(*r0)); C = catmull([q0] + [h(*(np.array(q) + R_.normal(0, .004, 3))) for q in pts], 16); n = len(C); u = np.linspace(0, 1, n); tg = np.gradient(C, axis=0); wd_ = lerp(.70, 1.25, smooth(0, .5, u)) * lerp(1., .8, smooth(.6, 1., u)); tg /= np.linalg.norm(tg, axis=1)[:, None]; col = R_.integers(4); fl = R_.integers(2)
         for ref in (V(1, 0, 0), V(.35, .2, 1)):
-            sd = ref - tg * (tg @ ref)[:, None]; sd /= np.linalg.norm(sd, axis=1)[:, None] + 1e-9; wj = 1 - smooth(.10, .72, u); o = 3
+            sd = ref - tg * (tg @ ref)[:, None]; sd /= np.linalg.norm(sd, axis=1)[:, None] + 1e-9; wj = 1 - smooth(.30, .85, u); o = 3
             for e in range(o):
                 P_ = C + sd * ((e / (o - 1)) * 2 - 1) * w_ * H * 1.25 * wd_[:, None]
                 for a in range(n): M = wj[a] * np.c_[Rj, jo - Rj @ jo] + (1 - wj[a]) * np.c_[np.eye(3), np.zeros(3)]; Vv.append(np.linalg.solve(M[:, :3], P_[a] - M[:, 3]))
@@ -189,4 +189,5 @@ def write_glb(path, bones, parts, *a, **k):
         if m['name'][:5] == 'steam': m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
     j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
 kit_.write_glb = write_glb
+_ey = K._eyes; K._eyes = lambda *a, **k: (lambda q: {**q, 'v': q['v'] + q['n'] * .0075 * H})(_ey(*a, **k))      # the eye lies a touch in front, so that its own lid line shows and no skin pokes through
 K.done(out, tex, skin_paint, hard_paint, sheet_paint, res=.0070, tris=100000)

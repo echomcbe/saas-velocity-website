@@ -193,7 +193,8 @@ const FALL = { land: 'quad', air: 'bird', water: 'fish' }, made = {};
 // The nature of any record, also unknown ids. Written records may change waking time, temper and regions.
 export function natureOf(rec) {
   if (made[rec.id]) return made[rec.id]; const b = NATURE[rec.id] || { id: rec.id, plan: FALL[rec.lives] || 'quad', P: PLANS[FALL[rec.lives] || 'quad'], size: 2, walk: 1.4, run: 9, when: 'any', company: 's', min: 1, max: 2, want: 'o', homes: rec.regions || [], likes: ['roam', 'rest'], temper: 'calm', hunter: false, grazer: true };
-  const n = { ...b }; if (!rec.draft) { if (rec.time && rec.time !== 'any') n.when = rec.time; if (rec.temper) n.temper = rec.temper; if (rec.regions?.length) n.homes = rec.regions; if (rec.size > 0) n.size = bodySize(rec.size); }
+  const n = { ...b }; if (!rec.draft) { if (rec.time && rec.time !== 'any') n.when = rec.time; if (rec.temper) n.temper = rec.temper; if (rec.regions?.length) n.homes = rec.regions; if (rec.size > 0) n.size = bodySize(rec.size); if (rec.risen?.size > 0 && rec.size > 0) n.rise = Math.max(1, rec.risen.size / rec.size); }
+  if (n.P.alt && n.size > 4) n.P = { ...n.P, alt: [n.P.alt[0] + (n.size - 4) * 0.8, n.P.alt[1] + (n.size - 4) * 1.6] }; // wide wings need more air under them
   n.lives = rec.lives || (n.P.sea ? 'water' : n.P.alt ? 'air' : 'land'); n.flies = !!n.P.alt && !isFlightless(rec); // penguins fly under water only
    n.swims = n.lives === 'water' || !!n.P.amph; n.walks = !n.P.sea; n.amph = !!n.P.amph || (n.lives === 'water' && !n.P.sea); n.floats = n.swims || (n.plan === 'bird' && /float|fish/.test(n.likes.join())); n.legendary = !!rec.legendary; return (made[rec.id] = n);
 }
@@ -202,15 +203,18 @@ export const bodySize = (m) => (m < 1 ? 0.35 + m * 0.65 : m);
 // Animals grow in jumps: young, half grown, grown, then the two awakened stages. Giants start out small too and grow enormously; little ones stay little.
 const GROW = [[0, 0.6, 0.8, 1, 1.18, 1.35], [0, 0.2, 0.5, 1, 1.1, 1.2]];
 export const stageSize = (size, stage) => { const k = Math.max(0, Math.min(1, (size - 1) / 13)), t = Math.sqrt(k); return GROW[0][stage] === undefined ? 1 : GROW[0][stage] * (1 - t) + GROW[1][stage] * t || 1; };
-export const sizeAt = (n, stage) => n.size * stageSize(n.size, stage);
+export const sizeAt = (n, stage, risen = false) => n.size * stageSize(n.size, stage) * (risen && n.legendary ? n.rise || 1.2 : 1); // risen: a legendary in its second stage
 
 // What wearing a creature lets the player do. Speeds in metres per second, jump as take-off speed (gravity 22).
-export function bodyPowers(rec, stage = 3) {
-  const n = natureOf(rec), P = n.P, s = sizeAt(n, stage), quick = 0.9 + (rec.stats?.spd || 7) * 0.02, sea = n.lives === 'water', leaf = rec.cls === 'leaf', land = P.sea ? 5.5 : Math.max(6.5, Math.min(10.5, (P.landSlow ? 7.5 : n.run) * 0.75)) * quick;
-  const w = { plan: n.plan, size: s, walk: Math.max(2.4, Math.min(4.5, n.walk * 1.8)), run: land, sprint: Math.min(17, land * (n.run > 12 && !n.flies ? 1.75 : 1.5)), accel: P.acc * 1.6, turn: Math.max(3, P.turn * 2.4 / Math.pow(Math.max(1, s / 2), 0.4)), jump: Math.max(8, Math.min(15, P.jump * 1.15)) + (leaf ? 1 : 0), jumps: P.hop || leaf ? 2 : 1, gravity: 22,
-    swim: sea ? Math.max(9, n.run * 0.95) * quick : n.amph ? 8 : 3.4, dive: sea || n.amph, breath: sea || n.amph ? Infinity : 14, hoverSwim: !!P.sea, fly: n.flies, flySpeed: n.flies ? Math.max(12, n.run) * quick : 0, flyFast: n.flies ? Math.max(18, n.run * 1.55) * quick : 0, climbRate: n.flies ? 7 + P.acc * 0.4 : 0, hover: !!P.hover, bank: P.lean || 0, maxHeight: n.flies ? 170 : 0,
-    glide: n.flies || rec.id === 'sky_08' || leaf ? 2.2 : 0, climb: !!(P.slope >= 1.3), slope: Math.max(1, P.slope || 0.8), dash: leaf ? { kind: 'leaf', length: 9, cost: 14, cool: 1.1 } : { kind: 'step', length: 4.5, cost: 10, cool: 0.7 }, radius: Math.max(0.45, s * 0.24), height: Math.max(0.9, s * 0.66), camera: 4 + s * 1.15, heavy: s > 3.4 };
+// Size is in all of them: long legs go a little faster, start and turn slower and jump further in metres but not in body lengths; the little ones answer at once and can walk up walls.
+export function bodyPowers(rec, stage = 3, size = 0) {
+  const n = natureOf(rec), P = n.P, s = size || sizeAt(n, stage), long = Math.pow(Math.max(0.6, s / 2.4), 0.1), mass = Math.max(1, s / 5), quick = 0.9 + (rec.stats?.spd || 7) * 0.02, sea = n.lives === 'water', leaf = rec.cls === 'leaf', land = P.sea ? 5.5 : Math.max(6.5, Math.min(10.5, (P.landSlow ? 7.5 : n.run) * 0.75)) * quick * long;
+  const w = { plan: n.plan, size: s, walk: Math.max(2.4, Math.min(4.5, n.walk * 1.8)), run: land, sprint: Math.min(18, land * (n.run > 12 && !n.flies ? 1.75 : 1.5)), accel: P.acc * 1.6 / Math.pow(mass, 0.4), turn: Math.max(3 / Math.pow(Math.max(1, s / 7), 0.75), P.turn * 2.4 / Math.pow(Math.max(0.7, s / 2), 0.4)), jump: (Math.max(8, Math.min(15, P.jump * 1.15)) + (leaf ? 1 : 0)) * Math.pow(Math.max(1, s / 5), 0.16), jumps: P.hop || leaf ? 2 : 1, gravity: 22,
+    swim: (sea ? Math.max(9, n.run * 0.95) * quick : n.amph ? 8 : 3.4) * long, dive: sea || n.amph, breath: sea || n.amph ? Infinity : 14 + Math.min(20, s), hoverSwim: !!P.sea, fly: n.flies, flySpeed: n.flies ? Math.max(12, n.run) * quick * long : 0, flyFast: n.flies ? Math.max(18, n.run * 1.55) * quick * long : 0, climbRate: n.flies ? 7 + P.acc * 0.4 : 0, hover: !!P.hover, bank: P.lean || 0, maxHeight: n.flies ? 170 : 0,
+    glide: n.flies || rec.id === 'sky_08' || leaf ? 2.2 : 0, climb: !!(P.slope >= 1.3) && s < 9, slope: Math.max(1, P.slope || 0.8), dash: leaf ? { kind: 'leaf', length: 9, cost: 14, cool: 1.1 } : { kind: 'step', length: 4.5, cost: 10, cool: 0.7 }, radius: Math.max(0.2, Math.min(3.2, s * 0.24)), height: Math.max(0.5, s * 0.66), camera: 3.2 + s * 1.2, heavy: s > 3.4, float: s * 0.36 + 0.25, wade: wadeOf(P, s, s * 0.66), step: Math.max(0.45, Math.min(2.4, s * 0.3)) };
   return w;
 }
+/** How deep a body of this height can walk before it has to swim: up to the belly; giants wade far out. */
+export const wadeOf = (P, s, height) => (P.sea ? Math.max(0.6, s * 0.3) : Math.min(height * 0.4, 1.1 + height * 0.2));
 /** 0 in daylight, 1 in the dark. */
 export const dark = (h) => Math.max(0, Math.min(1, h > 12 ? (h - 18.6) / 2 : (6.4 - h) / 1.6));

@@ -62,7 +62,7 @@ export class Team {
   fallen(a, by) {
     const C = this.C, g = C.g, r = this.out, p = g.player; if (!r || a !== this.body) return false; if (this.falling === a) return true; this.down.add(r.uid); this.gift = a.fight.m.on?.onFaint || null; const i = this.next(by); g.bus.emit('ring:down', { uid: r.uid, id: r.id, left: i < 0 ? 0 : this.left }); if (i < 0) return false;
     this.falling = a; a.hp = 1; a.alive = true; a.fight.gone = true; C.play(a, 'faint'); C.sound('faint', a); C.slow(0.25, 0.6); C.hitstop(0.1); C.shake(0.4, 0.3); C.number(a, 'Down', 'stagger'); const name = g.data.byId[r.id]?.name || 'Your creature', nx = g.data.byId[this.ring(i).id]?.name || 'The next ring'; g.ui?.toast?.(`${name} is down. ${nx} takes over!`, { icon: 'ring' }); let tries = 0;
-    const go = async () => { if (this.falling !== a) return; if (this.working || g.rings.loading || g.rings.busy) { if (++tries < 40) { C.later(0.1, go); return; } } const ok = this.body === a && p.alive !== false && await this.swap(i, { forced: true }); this.falling = null; if (ok) return; r.hp = 0; if (this.body === a) { a.hp = 0; a.alive = false; a.state = 'faint'; g.bus.emit('faint', { actor: a, by }); } }; C.later(0.6, go); return true;
+    const go = async () => { if (this.falling !== a) return; if (this.working || g.rings.loading || g.rings.busy) { if (++tries < 40) { C.later(0.1, go); return; } } const ok = this.body === a && p.alive !== false && await this.swap(i, { forced: true }); this.falling = null; if (ok) return; r.hp = 0; if (this.body === a) { a.hp = 0; a.alive = false; a.state = 'faint'; g.bus.emit('faint', C.tale(a, by)); } }; C.later(0.6, go); return true;
   }
   /** You fall in human form: a ring that can still fight closes around you. */
   catchYou(by) {

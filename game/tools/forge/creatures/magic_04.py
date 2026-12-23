@@ -58,7 +58,7 @@ def _blocks(A, lo, n, s):
 forge._field_cells, forge.grid = _cells, _blocks
 GLOW = '#c98be0'; pi = np.pi
 K = Beast('magic_04'); b = K.b; B = b.bone; H = K.H = .90
-K.pal('rose', ['#ff8fc0', '#ffb3d2', '#ff8fc0'], glow=.42, rough=.7); K.pal('mint', ['#5fe0c4', '#a8fbe6', '#5fe0c4'], glow=.55, rough=.7); K.pal('milk', ['#d9b8f4', '#fff0e2', '#d9b8f4'], glow=.34, rough=.7); K.pal('wisp', ['#ff9fc8', '#d9a8f0', '#fff0ea'], glow=.34, rough=.8)
+K.pal('dream', ['#ff8fc0', '#fff0e2', '#8ff5dc'], glow=.60, rough=.7); K.pal('wisp', ['#fff2ee', '#ffc3dc', '#ff94c6', '#b98be8'], glow=.30, rough=.8)
 K.pal('bell', ['#2a2474', '#6a48bc', '#e27cc0', '#ffd6dc', '#fff4e4', '#ff9cc8', '#9af7e0', '#d8fff4'], glow=.30, rough=.5); K.pal('glim', ['#ffe3a0', '#fff6d8'], glow=.95, rough=.5); K.pal('dewl', ['#8ff5dc', '#d8fff4'], glow=.95, rough=.5); K.pal('puff', ['#b79ae6', '#ffd3d6', '#fff6e6'], glow=.14, rough=.9)
 K.pal('nail', ['#8d7fd0', '#d3c2ee', '#fff0e6'], glow=.08, rough=.30); K.pal('lash', ['#0e0d28'], rough=.6); K.pal('lid', ['#0e0c30', '#2a2474'], rough=.5); K.pal('erim', ['#b79ae6', '#fff0dc'], glow=.06, rough=.6); K.pal('pillow', ['#7fdcc8', '#f8ecd8', '#ff9fc4'], glow=.06, rough=.85)
 VEILS = ()
@@ -66,7 +66,7 @@ VEILS = ()
 CHE, SPI, HIP = V(0, 1.00, .34), V(0, 1.02, -.06), V(0, 1.05, -.48)
 NK = [V(0, 1.06, .64), V(0, 1.18, .84), V(0, 1.29, .98)]; K.hc = hc = V(0, 1.36, 1.12); h = K.h
 F = [V(.190, .88, .46), V(.224, .62, .40), V(.206, .345, .455), V(.206, .115, .455)]; R_ = [V(.170, .96, -.50), V(.262, .66, -.42), V(.235, .38, -.62), V(.225, .100, -.575)]
-TK = [V(0, -.015, .44), V(0, -.078, .60), V(0, -.098, .78), V(0, -.010, .945), V(0, .155, 1.030), V(0, .345, 1.025), V(0, .505, .955)]
+TK = [V(0, -.015, .44), V(0, -.085, .58), V(0, -.120, .74), V(0, -.065, .895), V(0, .070, .985), V(0, .230, .990), V(0, .365, .930)]
 B('root', None, [0, 0, 0]); B('hips', 'root', HIP); B('spine', 'hips', SPI); B('chest', 'spine', CHE); B('neck', 'chest', NK[0]); B('neck1', 'neck', NK[1]); B('head', 'neck1', h(0, -.06, -.12)); B('jaw', 'head', h(0, -.10, .02))
 for i in range(6): B(f'trunk{i}', f'trunk{i-1}' if i else 'head', h(*TK[i]))
 TL = [V(0, 1.22, -.90), V(0, 1.34, -1.16), V(0, 1.60, -1.36)]; B('tail0', 'hips', TL[0]); B('tail1', 'tail0', TL[1])
@@ -81,14 +81,33 @@ b.slab('neck', NK[0] + V(0, -.03, -.10), NK[1] + V(0, -.03, 0), .285, .232, V(1,
 # front legs: strong, but with real joints
 b.ell('faR', lerp(F[0], F[1], .42) + V(.004, 0, 0), [.112, .215, .140], .06, rot(-14, 0, 6)); b.cap('faR', F[0], F[1], .118, .098, .07); b.ell('fbR', lerp(F[1], F[2], .28), [.090, .150, .102], .05, rot(10)); b.cap('fbR', F[1], F[2], .092, .070, .05); b.ell('fbR', F[1] + V(.004, .01, -.065), [.050, .062, .050], .04)
 b.ell('fcR', F[2] + V(0, .0, .010), [.071, .074, .072], .035); b.cap('fcR', F[2], F[3], .066, .064, .04)
-# the sleeping half: cloud. Every puff is a ball of its own; the folds between them stay sharp
-PUFF = []
-def puff(bone, c, r, k=.020, sq=.94): PUFF.append((V(*c), V(r, r * sq, r))); b.ell(bone, c, [r, r * sq, r], k)
-b.ell('hips', [0, 1.04, -.54], [.345, .360, .420], .06); PUFF.append((V(0, 1.04, -.54), V(.345, .360, .420)))
-for i, a in enumerate((0, 34, 66, 98, 130, 160, 180)): s_, c__ = np.sin(np.radians(a)), np.cos(np.radians(a)); puff('spine', (.300 * s_, .965 + .330 * c__, -.215 + .035 * np.cos(i * 2.4)), (.150, .135, .150, .138, .146, .124, .130)[i])
-for x, y, z, r in ((0, 1.46, -.40, .185), (0, 1.63, -.60, .215), (0, 1.50, -.86, .190), (.185, 1.42, -.46, .170), (.215, 1.50, -.70, .180), (.110, 1.72, -.68, .130), (.375, 1.18, -.40, .155), (.410, 1.12, -.64, .180), (.330, 1.26, -.86, .165), (.375, .92, -.46, .145), (.385, .88, -.70, .150), (.255, 1.00, -.96, .160), (.150, 1.22, -1.00, .150), (0, .98, -1.02, .165), (0, .70, -.52, .150), (0, .76, -.82, .160), (.170, .72, -.74, .140), (.200, .70, -.36, .120)): puff('hips' if z < -.42 else 'spine', (x, y, z), r)
-for bn, y, z, r in (('tail0', 1.30, -1.08, .150), ('tail0', 1.37, -1.23, .112), ('tail1', 1.475, -1.325, .084), ('tail1', 1.575, -1.350, .062), ('tail1', 1.650, -1.315, .045), ('tail1', 1.685, -1.258, .032)): puff(bn, (0, y, z), r, .012)
-for bn, x, y, z, r in (('baR', .275, .72, -.50, .160), ('bbR', .275, .565, -.52, .124), ('bbR', .255, .440, -.585, .104), ('bcR', .240, .325, -.610, .088), ('bcR', .230, .215, -.595, .080), ('bdR', .225, .090, -.560, .094), ('bdR', .172, .062, -.500, .058), ('bdR', .262, .064, -.492, .060), ('bdR', .285, .070, -.580, .054)): puff(bn, (x, y, z), r, .014)
+# the sleeping half: a real cumulus. Great masses, round heads on their backs, small billows on the heads, a calm foot below
+PUFF = []; rc_ = np.random.default_rng(11)
+def puff(bone, c, r, k=.03): r = V(*r) if np.ndim(r) else V(r, r * .92, r); PUFF.append((V(*c), r)); b.ell(bone, c, list(r), k)
+BIGC = [((0, 1.04, -.54), (.360, .345, .420)), ((0, 1.38, -.50), (.265, .290, .290)), ((.215, 1.20, -.60), (.235, .250, .285)), ((0, 1.24, -.88), (.250, .245, .235)), ((.225, .93, -.60), (.195, .210, .265)), ((.09, 1.55, -.68), (.170, .180, .185))]
+for c, q in BIGC: puff('hips', c, q, .075)
+for i, a in enumerate((4, 40, 71, 104, 137, 172)): s_, c__ = np.sin(np.radians(a)), np.cos(np.radians(a)); q = (.140, .112, .146, .118, .138, .110)[i]; puff('spine', (.285 * s_, .965 + .315 * c__, -.205 - .035 * (i % 2)), q, .035)
+HEADS = []
+for _ in range(900):
+    c, q = BIGC[int(rc_.integers(len(BIGC)))]; d = unit(rc_.normal(size=3) * V(1, .8, 1) + V(0, .45, -.15)); p = V(*c) + d * V(*q) * .93; p[0] = abs(p[0]); rr = rc_.uniform(.085, .170) * (1.12 if p[1] > 1.35 else .92)
+    if p[0] < rr * .75: p[0] = 0.
+    if p[2] > -.24 or p[1] < .80 or any(np.sqrt((((p - V(*c2)) / V(*q2)) ** 2).sum()) < .80 for c2, q2 in BIGC) or any(np.linalg.norm(p - h_) < .62 * (rr + r2) for h_, r2 in HEADS): continue
+    HEADS.append((p, rr)); puff('hips' if p[2] < -.40 else 'spine', p, (rr * rc_.uniform(.95, 1.15), rr * rc_.uniform(.82, .98), rr * rc_.uniform(.95, 1.15)), .032)
+    if len(HEADS) >= 30: break
+SMALL = []
+for _ in range(1500):
+    c, q = HEADS[int(rc_.integers(len(HEADS)))]; d = unit(rc_.normal(size=3) + V(0, .8, -.1)); p = c + d * q * .90; p[0] = abs(p[0]); rr = q * rc_.uniform(.30, .50)
+    if p[0] < rr * .8: p[0] = 0.
+    if p[2] > -.26 or p[1] < .86 or any(np.linalg.norm(p - c2) < q2 * .82 for c2, q2 in HEADS if c2 is not c) or any(np.linalg.norm(p - h_) < .8 * (rr + r2) for h_, r2 in SMALL): continue
+    SMALL.append((p, rr)); puff('hips' if p[2] < -.40 else 'spine', p, rr, .020)
+    if len(SMALL) >= 44: break
+TLC = catmull([V(0, 1.20, -.98), V(0, 1.26, -1.16), V(0, 1.38, -1.30), V(0, 1.54, -1.34), V(0, 1.64, -1.26), V(0, 1.625, -1.17)], 26); tr_ = np.interp(np.linspace(0, 1, 26), [0, .3, .6, .85, 1], [.155, .110, .066, .036, .016])
+for i in range(25): b.cap('tail0' if i < 12 else 'tail1', TLC[i], TLC[i + 1], tr_[i], tr_[i + 1], .030)
+for i in range(2, 24, 3): a = i * 2.1; puff('tail0' if i < 12 else 'tail1', TLC[i] + V(abs(np.sin(a)) * .5, np.cos(a) * .6 + .3, -.4 * np.cos(a)) * tr_[i], tr_[i] * .72, .018)
+LGC = catmull([R_[0] + V(.06, -.10, 0), R_[1], lerp(R_[1], R_[2], .55), R_[2], lerp(R_[2], R_[3], .6), R_[3]], 22); lr_ = np.interp(np.linspace(0, 1, 22), [0, .3, .55, .8, 1], [.170, .128, .096, .078, .082]); lb = lambda i: 'baR' if i < 5 else 'bbR' if i < 13 else 'bcR'
+for i in range(21): b.cap(lb(i), LGC[i], LGC[i + 1], lr_[i], lr_[i + 1], .030)
+for i in range(1, 20, 2): a = i * 1.9; puff(lb(i), LGC[i] + V(np.sin(a), .25, np.cos(a)) * lr_[i] * .55, lr_[i] * rc_.uniform(.56, .74), .026)
+for x, y, z, q in ((.225, .078, -.565, (.104, .078, .112)), (.170, .060, -.500, .060), (.236, .058, -.478, .062), (.290, .060, -.540, .056), (.262, .066, -.640, .062)): puff('bdR', (x, y, z), q, .022)
 def toe(bone, c, yaw, s_=1.):
     """A round toe with a smooth moonstone nail."""
     R = rot(0, yaw); fw = R @ V(0, 0, 1); b.ell(bone, V(*c), V(.036, .040, .052) * s_, .016, R); m = 14; a = np.linspace(0, 2 * pi, m, endpoint=False); v, t = [], []; o = V(*c) + fw * .014 * s_; o[1] = 0.
@@ -105,7 +124,7 @@ e_('head', (0, .030, -.050), (.182, .200, .225), .08); e_('head', (0, .115, .055
 c_('head', (.088, .108, .100), (.146, .092, .020), .028, .030, .05)
 NT = 60; RT = [.100, .087, .077, .069, .061, .054, .049]; TP = catmull([h(*q) for q in TK], NT); TR = np.interp(np.linspace(0, 1, NT), np.linspace(0, 1, 7), RT) * H; TT = unit3(np.gradient(TP, axis=0)); tb = lambda i: f'trunk{int(min(5, i / (NT - 1) * 6))}'
 for i in range(0, NT - 1, 2): j = min(NT - 1, i + 2); b.cap(tb(i), TP[i], TP[j], TR[i], TR[j], .022)
-for i in range(5, 54, 4): up_ = np.cross(TT[i], V(1, 0, 0)); b.ell(tb(i), TP[i] + up_ * .004, [TR[i] * 1.040, TR[i] * 1.030, .0095], .014, np.stack([V(1, 0, 0), up_, TT[i]], 1))  # soft folds round the trunk
+for i in (6, 9, 13, 16, 21, 25, 31, 36, 42): up_ = np.cross(TT[i], V(1, 0, 0)); b.ell(tb(i), TP[i] - up_ * .003, [TR[i] * 1.012, TR[i] * 1.018, .0105], .020, np.stack([V(1, 0, 0), up_, TT[i]], 1))  # soft folds round the trunk
 tx = TT[-1]; tu = np.cross(tx, V(1, 0, 0)); TIP = TP[-1]; Rt = np.stack([V(1, 0, 0), tu, tx], 1)
 c_('jaw', (0, -.160, .02), (0, -.158, .290), .098, .050, .08); e_('jaw', (0, -.156, .345), (.044, .025, .050), .035); K.mouth(-.126, .14, .40, .0010, .2, -2.); b.p.pop(); K.nos = []
 b.cap('head', h(.106, .120, -.090), h(.124, .165, -.100), .058 * H, .046 * H, .035)
@@ -208,7 +227,7 @@ def tube(C, r, up, pal, bone, seg=8, closed=False, s0=0., s1=1., xs=1., mirror=F
     for i in range(M):
         for q in range(seg): j, p = ((i + 1) % m) * seg, (q + 1) % seg; f += [[i * seg + q, j + q, i * seg + p], [i * seg + p, j + q, j + p]]
     f = np.array(f); e = v[f[0]]; f = f if np.cross(e[1] - e[0], e[2] - e[0]) @ (e.mean(0) - C[0]) > 0 else f[:, ::-1]; t = np.linspace(s0, s1, m); K.parts.append(((v, f, np.c_[np.repeat(t, seg) * .995 + 2 * K.T(pal), np.tile(a / (2 * pi), m) * xs]), 8, bone, mirror))
-EC_, ER_, EF_ = EAR; ET3 = unit3(np.gradient(EC_, axis=0)); ES = unit3(np.cross(ET3, EF_)); k0 = 5; rim_ = lambda sg: EC_[k0:] + (ES * sg * (ER_ * .955)[:, None] + EF_ * (ER_ * .40 * .22)[:, None])[k0:]; C = np.vstack([rim_(1), [EC_[-1] + ET3[-1] * ER_[-1] * .95], rim_(-1)[::-1]]); C = catmull(np.vstack([C[::2], C[-1:]]), 96); tm = np.linspace(-1, 1, 96); tube(C, (.0125 - .0036 * (1 - np.abs(tm))) * smooth(1., .90, np.abs(tm)) + .0008, V(0, 1, 0), 'erim', 'earR', seg=8, mirror=True)
+EC_, ER_, EF_ = EAR; ET3 = unit3(np.gradient(EC_, axis=0)); ES = unit3(np.cross(ET3, EF_)); k0 = 5; rim_ = lambda sg: EC_[k0:] + (ES * sg * (ER_ * .985)[:, None] + EF_ * (ER_ * .40 * .30)[:, None])[k0:]; C = np.vstack([rim_(1), [EC_[-1] + ET3[-1] * ER_[-1] * .95], rim_(-1)[::-1]]); C = catmull(np.vstack([C[::2], C[-1:]]), 96); tm = np.linspace(-1, 1, 96); tube(C, (.0165 - .0050 * (1 - np.abs(tm))) * smooth(1., .90, np.abs(tm)) + .0008, V(0, 1, 0), 'erim', 'earR', seg=8, mirror=True)
 # ------------------------------------------------------------------ the flower at the tip of the trunk: the source
 def lathe(prof, c, R3, pal, bone, lobes=0, depth=0., seg=48):
     """prof: rows of (radius, height, t). The lip opens in soft petals."""
@@ -222,17 +241,21 @@ def ball(c, r, bone, pal, n=9, m=12, sq=1., mirror=False, t=None):
     a, q = np.linspace(-pi / 2, pi / 2, n), np.arange(m) / m * 2 * pi; v = np.stack([np.outer(np.cos(a), np.cos(q)), np.outer(np.sin(a), np.ones(m)) * sq, np.outer(np.cos(a), np.sin(q))], 2).reshape(-1, 3) * r + V(*c); f = [[i * m + j, (i + 1) * m + j, i * m + (j + 1) % m] for i in range(n - 1) for j in range(m)] + [[i * m + (j + 1) % m, (i + 1) * m + j, (i + 1) * m + (j + 1) % m] for i in range(n - 1) for j in range(m)]; mesh(v, f, np.repeat(np.linspace(0, 1, n), m) if t is None else t, np.tile(q / (2 * pi), n), pal, bone, mirror)
 for i in range(6): a = (i + .5) * pi / 3; q = Rt @ V(np.cos(a) * .030, np.sin(a) * .030, .098); p0 = TIP + Rt @ V(np.cos(a) * .008, np.sin(a) * .008, .030); tube(catmull([p0, lerp(p0, TIP + q, .6), TIP + q], 7), .0026, V(1, .1, 0), 'dewl', 'trunk5', seg=5); ball(TIP + q, .0085, 'trunk5', 'glim', 6, 8)
 # ------------------------------------------------------------------ dream rings: small at the flower, large enough to walk through at the end
-def dreamring(c, n_, R, rc, bone, turns=5, m=110, wob=.0, seg=9):
-    """Three soft strands, rose, mint and milk, that wind round each other like breath in cold air."""
-    n_ = unit(V(*n_)); u = unit(np.cross(V(0, 1, 0) if abs(n_[1]) < .9 else V(0, 0, 1), n_)); w = np.cross(n_, u); a = np.linspace(0, 2 * pi, m, endpoint=False); rd = np.cos(a)[:, None] * u + np.sin(a)[:, None] * w; RA = R * (1 + wob * np.sin(3 * a + .7))
-    for k, pal in enumerate(('rose', 'milk', 'mint')): p = turns * a + 2 * pi * k / 3; o = rc * .60; tube(V(*c) + rd * (RA + o * np.cos(p))[:, None] + n_ * (o * np.sin(p))[:, None], rc * (.66, .62, .40)[k] * (1 + .22 * np.sin(2 * a + 2.1 * k)), n_, pal, bone, seg=seg, closed=True)
+from skywind import Air
+air = Air(K, colors=('#fff2ee', '#ffc3dc', '#ff94c6', '#b98be8'), glow=.30)
+def dreamring(c, n_, R, rc, bone, par_, m=110, seed=0.):
+    """A ring of breath: a fine core of light, and round it a broad soft swirl that you can see through."""
+    n_ = unit(V(*n_)); B(bone, par_, V(*c)); u = unit(np.cross(V(0, 1, 0) if abs(n_[1]) < .9 else V(0, 0, 1), n_)); w = np.cross(n_, u); a = np.linspace(0, 2 * pi, m, endpoint=False); rd = np.cos(a)[:, None] * u + np.sin(a)[:, None] * w
+    tube(V(*c) + rd * (R * (1 + .010 * np.sin(3 * a + seed)))[:, None], rc * .30 * (1 + .25 * np.sin(2 * a + seed)), n_, 'dream', bone, seg=8, closed=True)
+    tube(V(*c) + rd * (R + rc * .62 * np.cos(4 * a + seed))[:, None] + n_ * (rc * .62 * np.sin(4 * a + seed))[:, None], rc * .10, n_, 'dream', bone, seg=5, closed=True)
+    air.ring(c, n_, R, rc * 1.9, bone, par_, flare=.42, start=seed, wob=.012, twist=2, arc=.75, fold=.16, e0=.10, e1=.52, edge=.42, streaks=3., seed=.2 + seed * .1); air.ring(c, n_, R * 1.015, rc * 1.35, bone, par_, flare=-.55, start=seed + 1., wob=.014, twist=1, arc=-.6, fold=.12, e0=.16, e1=.62, edge=.35, streaks=2., seed=.6 + seed * .1)
     return lambda q, r=R: V(*c) + (u * np.cos(q) + w * np.sin(q)) * r, n_
-RC0 = V(0, 1.00, -.05); RN = unit(V(0, .14, 1)); B('ring0', 'spine', RC0); at0, n0 = dreamring(RC0, RN, .735, .052, 'ring0', 7, 150, .018, 10)
+RC0 = V(0, 1.00, -.05); RN = unit(V(0, .14, 1)); at0, n0 = dreamring(RC0, RN, .735, .078, 'ring0', 'spine', 150)
 rng = np.random.default_rng(4)
-for i in range(11):  # breath that peels off the great ring and stays behind, towards the sleeping side
-    a0, l = i * 2 * pi / 11 + rng.uniform(-.1, .1), rng.uniform(.55, .95); t = np.linspace(0, 1, 40); C = np.array([at0(a0 + l * q, .735 + .035 + .10 * q ** 2.2) - n0 * (.02 + .30 * q ** 1.8) for q in t]); tube(C, (.017, .022, .013)[i % 3] * np.interp(t, [0, .15, .45, .8, 1], [.10, .75, 1., .55, .05]), n0, 'wisp', 'ring0', seg=7)
-PTH = catmull([THR, THR + tx * .16, V(0, 2.17, 1.62), V(0, 2.31, 1.22), V(0, 2.24, .78)], 60); PTg = unit3(np.gradient(PTH, axis=0))
-for i, (t, R, rc, par_) in enumerate(((.24, .115, .0125, 'trunk5'), (.56, .185, .0175, 'chest'), (.93, .285, .0240, 'chest'))): q = int(t * 59); B(f'ring{i+1}', par_, PTH[q]); dreamring(PTH[q], PTg[q], R, rc, f'ring{i+1}', (4, 5, 6)[i], (64, 80, 100)[i], .012, 8)
+for i in range(6):  # breath that peels off the great ring and stays behind, towards the sleeping side
+    a0, l = i * pi / 3 + rng.uniform(-.2, .2), rng.uniform(.8, 1.25); t = np.linspace(0, 1, 30); C = np.array([at0(a0 + l * q, .735 + .03 + .16 * q ** 2) - n0 * (.03 + .20 * q ** 1.6) for q in t]); air.band(C, n0 * .8 + unit(C[15] - RC0) * .5, [.030, .062, .070, .045, .015], 'ring0', e0=.12, e1=.55, edge=.35, arc=.5, fold=.12, streaks=2., ends=(.20, .55), seed=.17 * i, m=26, nx=9)
+PTH = catmull([THR, THR + tx * .14, V(0, 2.02, 1.70), V(0, 2.15, 1.36), V(0, 2.13, .96)], 60); PTg = unit3(np.gradient(PTH, axis=0))
+for i, (t, R, rc, par_) in enumerate(((.24, .098, .020, 'trunk5'), (.58, .158, .029, 'chest'), (.95, .245, .042, 'chest'))): q = int(t * 59); dreamring(PTH[q], PTg[q], R, rc, f'ring{i+1}', par_, (56, 70, 90)[i], 1.3 * i + .7)
 # ------------------------------------------------------------------ the world answers: a clock of moons on the ground, a pillow that falls upwards
 GR = V(0, .006, .02); B('ring4', 'root', GR); on_g = lambda a, r: GR + V(np.sin(a), 0, np.cos(a)) * r
 for r_, th in ((1.02, .0060), (.875, .0030)): tube([on_g(a, r_) for a in np.linspace(0, 2 * pi, 120, endpoint=False)], th, V(0, 1, 0), 'glim', 'ring4', seg=5, closed=True)
@@ -246,7 +269,7 @@ for sd in (1, -1):
     pin = lambda q: 1 - .10 * (1 - q ** 2); X = u_ * pin(w_) * .135; Y = w_ * pin(u_) * .100; Z = sd * .056 * ((1 - u_ ** 2) * (1 - w_ ** 2)) ** .42; v = PC + np.stack([X, Y, Z], 2).reshape(-1, 3) @ RP_.T; mesh(v, [q for i in range(14) for j in range(14) for q in ([i * 15 + j, (i + 1) * 15 + j, i * 15 + j + 1], [i * 15 + j + 1, (i + 1) * 15 + j, (i + 1) * 15 + j + 1])], (u_.ravel() + 1) / 2, (w_.ravel() + 1) / 2, 'pillow', 'orb0', out=lambda m, s=sd: RP_ @ V(0, 0, s))
 for sx in (1, -1):
     for sy in (1, -1): ball(PC + RP_ @ V(sx * .142, sy * .106, 0), .013, 'orb0', 'glim', 6, 8)
-for i, (c, r) in enumerate((((.10, 1.86, -1.36), .050), ((-.12, 1.62, -1.60), .066), ((.20, 1.44, -1.56), .040))): B(f'orb{i+1}', 'hips', V(*c)); ball(c, r, f'orb{i+1}', 'puff', 10, 14, .92); ball(V(*c) + V(r * .75, -r * .22, r * .3), r * .62, f'orb{i+1}', 'puff', 9, 12, .92); ball(V(*c) + V(-r * .72, -r * .28, -r * .2), r * .55, f'orb{i+1}', 'puff', 9, 12, .92)
+for i, (c, r) in enumerate((((.20, 1.80, -1.32), .058), ((.17, 1.50, -1.60), .070), ((.30, 1.26, -1.46), .046))): B(f'orb{i+1}', 'hips', V(*c)); air.puff([(V(*c), r), (V(*c) + V(r * .8, -r * .2, r * .3), r * .66), (V(*c) + V(-r * .8, -r * .25, -r * .2), r * .58)], f'orb{i+1}', res=r * .16, tris=700, mirror=False, seed=3 + i, pal='puff', e0=.05, e1=.55)
 # ------------------------------------------------------------------ pose: in the middle of a step, through the ring
 BN = lambda: ({n: p for n, p, _ in b.bones}, {n: q for n, _, q in b.bones}); PAR, AT = BN(); Wd = {}
 def world(n): return np.eye(3) if n is None else Wd[n] if n in Wd else world(PAR[n])
@@ -278,7 +301,7 @@ def _incloud(A, C, R):
         for j in range(len(C)): m = max(m, 1 - math.sqrt(((A[i, 0] - C[j, 0]) / R[j, 0]) ** 2 + ((A[i, 1] - C[j, 1]) / R[j, 1]) ** 2 + ((A[i, 2] - C[j, 2]) / R[j, 2]) ** 2))
         o[i] = m
     return o
-incloud = lambda A: smooth(-.085, -.030, _incloud(np.asarray(A, float), PC_, PR_))
+incloud = lambda A: np.maximum(smooth(-.085, -.030, _incloud(np.asarray(A, float), PC_, PR_)), smooth(-.255, -.30, A[:, 2]))
 # the stripes and dots of the calf coat, in light: rows that run along the body, the neck and the trunk
 DP, DR = [], []
 def dash(p, d, l, r):
@@ -307,9 +330,8 @@ def hard(k, P, sv, N, ed_):
     c, hm, r, e = base_hard(k, P, sv, N, ed_)
     if k != 8: return c, hm, r, e
     i = np.floor(sv / 2 + 1e-4).astype(int); t = np.clip(sv - 2 * i, 0, 1); x = np.clip(K.sidev, 0, 1)
-    for nm in ('rose', 'mint', 'milk', 'wisp'):
-        z = i == K.pi[nm]
-        if z.any(): nn_ = noise3(P[z], 7., 3); f_ = .5 + .5 * np.cos(x[z] * 2 * pi); c[z] = c[z] * (.84 + .22 * nn_ + .10 * f_)[:, None]; e[z] = c[z] * (.30 + .30 * nn_ + (.15 if nm == 'mint' else 0))[:, None]
+    z = i == K.pi['dream']
+    if z.any(): u_ = .5 + .5 * np.sin(t[z] * 2 * pi * 3 + x[z] * 2 * pi); c[z] = ramp(['#ff86bd', '#ffd9e0', '#fff4e4', '#a8fbe6'], u_); e[z] = c[z] * .62
     z = i == K.pi['bell']
     if z.any(): tt = t[z]; f_ = .5 + .5 * np.cos(x[z] * 2 * pi * 6); c[z] = c[z] * (.88 + .16 * f_ * smooth(.2, .5, tt))[:, None]; e[z] = c[z] * (.04 + .22 * smooth(.35, .55, tt) + .62 * smooth(.62, .92, tt))[:, None]
     z = i == K.pi['puff']
@@ -333,5 +355,5 @@ def skin(P, N):
 THR0 = THR + tx * .05
 K._skin = skin; K.shade = (.44, .40, .74)
 from wonder import wonder
-wonder(K, colors=['#241f74', '#ff9fc4', '#fff0c4'], ends=[('wisp', .22, 1.05)], into='bubbles', power=tuple(float(q) for q in THR0), reach=.22, flow=['wisp'], trace='stars')
+wonder(K, colors=['#241f74', '#ff9fc4', '#fff0c4'], ends=[air.fade], into='bubbles', power=tuple(float(q) for q in THR0), reach=.22, flow=['wind_'], trace='stars')
 if __name__ == '__main__': K.save(tris=66000)

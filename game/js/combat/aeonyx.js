@@ -1,7 +1,7 @@
 // The last fight: Aeonyx, the First Ring. Not evil: the oldest child in the world, woken with a hole in its chest. Nobody lands a killing blow here; the fight ends when you hold out a hand.
 //   1 The Circle   calm and geometric. Two of its twelve parts are lit, and with them two classes; what beats either of them hits hard. Every few breaths the wheel turns one place.
 //   2 The Twelve   the parts come loose, three at a time, each with one signature attack of its class. A beaten part goes home to its place on the floor, lights up and helps you.
-//                  The body closes in a shell that only an awakened legendary ring can crack. Every crack opens it for a while; then the next three come.
+//                  The body closes in a shell that only a risen legendary ring can crack. Every crack opens it for a while; then the next three come.
 //   3 The Whole    above the clouds, all twelve at once. Unmake takes a stage from your creature: run through your own light to take it back, or change rings. Full Circle gives the strongest blows of the fight back, yours too.
 //   the end        it sinks down, the empty middle opens, and the last input is reaching out a hand: event `aeonyx:reach {creature, pos}`, then boss:end {won:true}. No ring is handed out here: the story asks what happens next.
 // The warning is always the same: the parts stop, all at once, and it is quiet. Everything can be walked out of, dodged through or (in human form) jumped.
@@ -103,7 +103,7 @@ export class Boss extends BossFight {
   push(r, k) { for (const f of this.C.fighters) { if (f.team !== 'player') continue; const d = Math.max(1, flat(f.pos, this.c.pos)); if (d < r + this.act.radius) { f.fight.push.x += (f.pos.x - this.c.pos.x) / d * k; f.fight.push.z += (f.pos.z - this.c.pos.z) / d * k; } } }
   /** A breath for your side. */
   gift(life, energy) { for (const f of this.C.fighters) if (f.team === 'player') { f.energy = Math.min(f.maxEnergy, f.energy + energy); this.C.heal(f, f.maxHp * life); } const p = this.g.player; if (this.aim !== p) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * life); }
-  close() { this.setShell({ hp: 0.05, needs: 'awakenedLegendary' }); this.dome?.(); const s = this.g.fx?.shield?.(this.c, 'light', 58); this.dome = typeof s === 'function' ? s : null; this.domeT = 56; this.openT = 0; const T = this.c.fight; T.stag = 0; T.stagT = 0; this.C.clearStatus(this.c); this.tell('shell', 'It closes in a shell. Free its parts, then crack the shell with an awakened legendary ring.', 'light', 'lore'); }
+  close() { this.setShell({ hp: 0.05, needs: 'risenLegendary' }); this.dome?.(); const s = this.g.fx?.shield?.(this.c, 'light', 58); this.dome = typeof s === 'function' ? s : null; this.domeT = 56; this.openT = 0; const T = this.c.fight; T.stag = 0; T.stagT = 0; this.C.clearStatus(this.c); this.tell('shell', 'It closes in a shell. Free its parts, then crack the shell with a risen legendary ring.', 'light', 'lore'); }
   /** While parts are loose they hold the shell together: free them first. */
   chip(n, from) { if (this.loose && this.opened === this.wave && this.opens(from)) { if (!(this.waitT > this.C.time)) { this.waitT = this.C.time + 4; this.C.number(this.c, 'Free its parts first', 'word'); } return; } super.chip(this.loose ? n * 0.3 : n, from); }
   closed(from) { const s = this.info.shell; return !!s && !s.broken && !this.opens(from); }

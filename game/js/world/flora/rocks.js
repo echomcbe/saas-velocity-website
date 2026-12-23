@@ -1,18 +1,60 @@
 // Stones: one family of shapes in the colours of every region, plus landmarks, bones, driftwood, and the ones you can mine.
 import { def, foot, roots, fleshy, mixC, mulC, add, norm, polar, grow, spline, at, lerp, clamp, smooth, TAU } from './kinds.js';
 const R = (id, o) => def(id, { type: 'rock', sway: 0, size: [0.7, 1.35], ...o });
-// name: main colour, light colour, what lies on top, how much of it, soft = roundness, layers = ledges, gloss
+// One family of stone per kind of land. a, a1 = dark and light side, b = what grows or lies on it, foot = the earth it stands in, cap = what lies thick on top,
+// one(b, p, size, more) = how a single stone of this family is made; tor(b) = its landmark, seen from far away.
+const cube = (o = {}) => (b, p, s, m = {}) => b.rock(p, s, { form: 'block', split: 1, ...o, ...m, ...(m.split === undefined ? {} : { split: m.split }) }), snow = { h: 0.17, a: '#a9c6e6', a1: '#ffffff', over: 0.08 }, moss = { h: 0.075, a: '#39561f', a1: '#7e9c3e', over: 0, ragged: 0.55, min: 0.62 };
+const pile = (n, o) => (b, p, s, m = {}) => b.strata([p[0], p[1] - s[1], p[2]], s, Math.max(2, Math.round(n * Math.sqrt(s[1]))), { ...o, ...m });
 export const STONE = {
-  moss: { a: '#6d6f63', a1: '#94937f', b: '#6d8a3c', cover: 0.5 }, gold: { a: '#a37f58', a1: '#cfab7c', b: '#c4a552', cover: 0.16, soft: 0.2, cuts: 11 }, basalt: { a: '#29262a', a1: '#4a4244', b: '#6a5a54', cover: 0.18, soft: 0.04 },
-  snow: { a: '#66717f', a1: '#8d9aa8', b: '#f3f9ff', cover: 0.62 }, slate: { a: '#4d5a61', a1: '#76858c', b: '#7f9a5a', cover: 0.36, layers: 7, ledge: 0.12, surf: 'slate' }, marble: { a: '#b8a988', a1: '#e2d6ba', b: '#8c9a56', cover: 0.3, soft: 0.05, cuts: 8 },
-  violet: { a: '#57566d', a1: '#8280a0', b: '#8a6a94', cover: 0.34 }, red: { a: '#a8522c', a1: '#dc8c54', b: '#ecc284', cover: 0.3, layers: 6, ledge: 0.14, surf: 'slate', soft: 0.1 }, lime: { a: '#b0a48e', a1: '#e0d5bd', b: '#7fa05a', cover: 0.28, soft: 0.16, chip: 0.09 },
-  deep: { a: '#33404c', a1: '#566a78', b: '#4a7a6a', cover: 0.3 }, cave: { a: '#4e4462', a1: '#7a6e92', b: '#8a7ab8', cover: 0.2, gloss: 0.2 }, sky: { a: '#77689a', a1: '#a99cc8', b: '#8cba68', cover: 0.52 }, clay: { a: '#766558', a1: '#a08c78', b: '#8a8f4a', cover: 0.32 },
+  // old granite in the woods, broken along straight cracks, moss as thick as a cushion
+  moss: { split: 2, a: '#5f6459', a1: '#a3a48c', b: '#6d8a3c', foot: '#2c3322', cover: 0.42, cap: moss, one: cube({ jit: 0.2 }) },
+  // sun-warm boulders of the steppe, round, balanced one on the other
+  gold: { a: '#94683f', a1: '#e4bc84', b: '#cfae58', foot: '#4e3a20', cover: 0.1, one: (b, p, s, m = {}) => b.boulder(p, s, { crack: s[0] > 0.7 ? 1 : 0, ...m }) },
+  // lava that cooled into six-sided posts, still warm in the joints near the ground
+  basalt: { a: '#262329', a1: '#5a5155', b: '#7a6258', foot: '#141015', light: '#8a7c7c', cover: 0.12, vein: '#ff7a2c', one: cube({ jit: 0.1, split: 2, worn: 0.4 }) },
+  // splintered mountain stone under heavy snow
+  snow: { split: 0, a: '#4f6076', a1: '#93a5b8', b: '#eef6ff', foot: '#6d86a4', cover: 0.45, cap: snow, one: (b, p, s, m = {}) => b.rock(p, s, { form: 'fang', sides: 5, ...m, cap: { ...snow, min: 0.45, ...m.cap } }) },
+  // slate, tilted by old storms, all plates lean the same way
+  slate: { a: '#3f4e59', a1: '#8b9ca3', b: '#7f9a5a', foot: '#222c30', cover: 0.28, surf: 'slate', one: pile(5, { cant: [0.34, 0.1], jit: 0.12 }) },
+  // pale stone of the old ringmakers' land, cut clean, a thin gold seam in it
+  marble: { a: '#a8957a', a1: '#f0e6cc', b: '#9aa45c', foot: '#5a5238', light: '#ffe9ae', cover: 0.22, one: cube({ jit: 0.09, chips: 6, worn: 0.6 }) },
+  // moor stone, smooth and pointed, pale moss on the side of the moon
+  violet: { split: 0, a: '#454564', a1: '#9592bc', b: '#a88cc0', foot: '#24223a', light: '#c4c2ea', cover: 0.26, one: (b, p, s, m = {}) => b.rock(p, s, { form: 'fang', sides: 7, bevel: 0.13, chips: 1, wob: 0.09, ...m }) },
+  // layers of the red desert, narrow below where the sand grinds
+  red: { a: '#9a4526', a1: '#e8995c', b: '#f0c88c', foot: '#6e321e', cover: 0.24, surf: 'slate', one: pile(5, { wide: (t) => 0.72 + 0.34 * smooth(0, 0.55, t) - 0.16 * smooth(0.8, 1, t), jit: 0.14 }) },
+  // soft pale limestone with flowers and grass on top
+  lime: { a: '#9c9078', a1: '#eee4cc', b: '#7fa05a', foot: '#5a5238', cover: 0.2, chip: 0.1, soft: 0.22, cap: { h: 0.1, a: '#4a7034', a1: '#94b858', over: 0, ragged: 0.4 }, one: (b, p, s, m = {}) => b.boulder(p, s, { cuts: 8, ...m, cap: s[1] > 0.5 ? m.cap : null }) },
+  // deep sea, dark and sharp with green growth
+  deep: { split: 0, a: '#263644', a1: '#5f7a8a', b: '#4a8a78', foot: '#141e28', cover: 0.3, one: (b, p, s, m = {}) => b.rock(p, s, { form: 'fang', sides: 6, bevel: 0.1, ...m }) },
+  // caves: glassy cuts, violet light in the edges
+  cave: { split: 0, a: '#40365a', a1: '#8b7cae', b: '#9a86d0', foot: '#1e1830', light: '#c8b4ff', cover: 0.12, gloss: 0.35, one: (b, p, s, m = {}) => b.rock(p, s, { form: 'cut', cuts: 10, bevel: 0.06, ...m }) },
+  // pieces of floating land: meadow above, bare violet stone below
+  sky: { a: '#6a5a94', a1: '#b9acdc', b: '#8cba68', foot: '#4a4470', cover: 0.36, cap: { h: 0.12, a: '#4e7c42', a1: '#a2cc70', over: 0.02, ragged: 0.3 }, one: cube({ jit: 0.24 }) },
+  // brown stone with bright copper in every crack
+  clay: { split: 2, a: '#5e4c42', a1: '#a48c76', b: '#8a8f4a', foot: '#302620', light: '#f09a58', cover: 0.2, gloss: 0.12, one: cube({ jit: 0.12, split: 2, worn: 0.75 }) },
+};
+const posts = (b, s, n, R, H, r0, em) => { const r = b.R(); for (let i = 0; i < (b.lod ? Math.ceil(n * 0.6) : n); i++) { const q = R * Math.sqrt((i + 0.3) / n), d = polar(i * 2.4), h = H * Math.exp(-q / R * 1.15) * (0.72 + 0.5 * r()); b.crystal([d[0] * q, -0.4, d[2] * q], norm([d[0] * 0.06, 1, d[2] * 0.06]), h + 0.4, r0 * (b.lod ? 1.25 : 1), { a: '#1a171c', a1: '#5e5659', b: '#3a3236', surf: 'stone', gloss: 0.2, taper: 1, point: 0.97 }); } if (em && !b.lod) for (let i = 0; i < 5; i++) { const d = polar(i * 1.26 + 0.4), q = R * 0.72; b.crystal([d[0] * q, -0.1, d[2] * q], norm([d[0] * 0.5, 1, d[2] * 0.5]), 0.5 + 0.4 * r(), 0.09, { a: '#ff5a1e', a1: '#ffb14a', b: '#ff7a2c', em: 0.35, gloss: 0.6 }); } };
+// the big one of every family: 8 to 13 m, stands alone or on a height
+const TOR = {
+  moss(b, s) { s.one(b, [0, 3.2, 0], [2.6, 4.6, 2.3], { ...s, split: 3, lean: [0.1, 0.03] }); s.one(b, [2.7, 1.4, 0.9], [1.7, 2.6, 1.6], { ...s, split: 1, lean: [0.2, 0] }); s.one(b, [-2.3, 0.8, 1.3], [1.6, 1.7, 1.4], { ...s, split: 1 }); s.one(b, [0.4, 8.2, 0.1], [1.9, 0.9, 1.7], { ...s, split: 0 }); s.one(b, [1, 0.3, 3], [1.1, 0.8, 0.9], s); },
+  gold(b, s) { s.one(b, [0, 1.5, 0], [3.4, 2.4, 2.9], s); s.one(b, [2.9, 0.7, 1.4], [1.9, 1.4, 1.6], s); s.one(b, [-0.3, 4.7, 0.2], [2.2, 1.5, 1.9], { ...s, lean: [0.12, 0] }); s.one(b, [0.35, 7.1, 0], [1.75, 1.2, 1.5], { ...s, lean: [-0.1, 0] }); s.one(b, [0.1, 8.8, 0.1], [0.85, 0.65, 0.8], s); s.one(b, [-2.9, 0.4, 1.5], [1.3, 1.0, 1.2], s); },
+  basalt(b, s) { posts(b, s, 34, 3.6, 11, 0.62, 1); s.one(b, [3.4, 0.2, 1.2], [1.1, 0.8, 1.0], s); },
+  snow(b, s) { s.one(b, [0, 4.0, 0], [2.7, 6.6, 2.3], { ...s, lean: [0.08, 0] }); s.one(b, [2.1, 2.2, 0.8], [1.8, 4.2, 1.6], { ...s, lean: [0.2, 0.05] }); s.one(b, [-1.9, 1.6, 0.9], [1.7, 3.3, 1.5], { ...s, lean: [-0.2, 0.05] }); s.one(b, [0.6, 0.8, 2.3], [1.3, 1.9, 1.1], s); },
+  slate(b, s) { b.strata([-1.6, -1, 0], [3.0, 5.2, 2.3], 11, { ...s, cant: [0.4, 0.06], jit: 0.12, wide: (t) => 1.12 - 0.5 * t }); b.strata([1.9, -0.8, 1.3], [2.0, 2.5, 1.7], 6, { ...s, cant: [0.4, 0.06], jit: 0.12, wide: (t) => 1.1 - 0.4 * t }); },
+  marble(b, s) { s.one(b, [0, 3.4, 0], [2.0, 5.2, 1.8], { ...s, split: 2, top: 0.9 }); s.one(b, [2.2, 1.7, 0.6], [1.5, 2.8, 1.5], { ...s, split: 1 }); s.one(b, [-1.9, 0.9, 1.0], [1.4, 1.6, 1.3], { ...s, split: 1 }); s.one(b, [0.9, 0.2, 2.2], [1.0, 0.7, 0.8], s); },
+  violet(b, s) { for (const [x, z, h, w, l] of [[0, 0, 11, 1.7, 0.16], [1.9, 0.9, 7.4, 1.25, 0.24], [-1.7, 0.8, 5.6, 1.15, 0.05], [3.3, 1.7, 4.2, 0.9, 0.34]]) s.one(b, [x, h * 0.36, z], [w, h * 0.64, w * 0.8], { ...s, yaw: 0, lean: [l, 0] }); },
+  red(b, s) { b.strata([0, -0.6, 0], [3.4, 5.4, 2.9], 10, { ...s, jit: 0.14, wide: (t) => 0.66 + 0.5 * smooth(0.1, 0.62, t) - 0.3 * smooth(0.72, 1, t) }); b.strata([3.6, -0.4, 1.4], [1.7, 2.1, 1.5], 5, { ...s, jit: 0.14 }); s.one(b, [-3, 0.4, 1.6], [1.2, 0.9, 1.0], s); },
+  lime(b, s) { s.one(b, [0, 2.4, 0], [2.9, 3.6, 2.5], { ...s, detail: 3 }); s.one(b, [2.4, 1.2, 1.0], [1.9, 2.1, 1.7], s); s.one(b, [-2.1, 0.9, 1.1], [1.7, 1.6, 1.5], s); s.one(b, [0.3, 5.9, -0.2], [2.1, 1.5, 1.9], s); },
+  deep(b, s) { TOR.snow(b, { ...s }); }, cave(b, s) { s.one(b, [0, 3.2, 0], [2.4, 4.6, 2.1], { ...s, form: 'fang' }); s.one(b, [2.0, 1.6, 0.8], [1.7, 2.7, 1.5], { ...s, form: 'fang', lean: [0.2, 0] }); s.one(b, [-1.8, 0.9, 1.0], [1.5, 1.5, 1.3], s); },
+  sky(b, s) { s.one(b, [0, 2.6, 0], [2.2, 3.8, 2.0], { ...s, split: 2 }); s.one(b, [2.1, 1.2, 0.8], [1.6, 2.1, 1.4], s); s.one(b, [-1.9, 0.7, 0.9], [1.4, 1.4, 1.3], s); for (const [x, y, z, q] of [[1.4, 7.4, 0.4, 0.9], [-1.1, 8.4, -0.5, 0.6]]) b.live({ do: 'float', amp: 0.35, speed: 0.5 }, () => s.one(b, [x, y, z], [q * 1.2, q, q * 1.1], { ...s, split: 0, up: 0.1 })); },
+  clay(b, s) { s.one(b, [0, 3.0, 0], [2.3, 4.4, 2.1], { ...s, split: 3 }); s.one(b, [2.4, 1.3, 0.7], [1.6, 2.4, 1.5], s); s.one(b, [-2.1, 0.8, 1.2], [1.5, 1.5, 1.3], s); s.one(b, [0.5, 0.3, 2.6], [1.0, 0.8, 0.9], s); },
 };
 for (const [n, s] of Object.entries(STONE)) {
-  R('rock_' + n, { h: 1.7, stone: n, build(b) { b.rock([0, 0.42, 0], [1.35, 1.15, 1.1], { ...s, detail: 3 }); b.rock([1.25, 0.12, 0.55], [0.6, 0.5, 0.52], { ...s, detail: 2 }); b.rock([-0.95, 0.06, 0.8], [0.42, 0.36, 0.4], { ...s, detail: 2 }); b.col(0, 0, 1.15, 1.5); } });
-  R('crag_' + n, { h: 5, stone: n, size: [0.7, 1.5], build(b) { b.rock([0, 1.4, 0], [2.3, 3.4, 1.9], { ...s, detail: 4, tilt: 0.12 }); b.rock([1.9, 0.7, 0.7], [1.5, 2.1, 1.3], { ...s, detail: 3, tilt: 0.1 }); b.rock([-1.6, 0.4, 0.9], [1.2, 1.3, 1.1], { ...s, detail: 2 }); b.rock([0.6, 0.1, 2.0], [0.7, 0.6, 0.65], { ...s, detail: 2 }); b.col(0, 0, 2.0, 4.6); b.col(1.9, 0.7, 1.35, 2.6); b.col(-1.6, 0.9, 1.05, 1.6); } });
-  R('pebbles_' + n, { h: 0.3, stone: n, near: true, build(b) { const r = b.R(); for (let i = 0; i < (b.lod ? 3 : 6); i++) { const d = polar(i * 2.4), q = 0.28 * Math.sqrt(i), k = 0.1 + 0.13 * r(); b.rock([d[0] * q, k * 0.25, d[2] * q], [k * 1.3, k * 0.85, k], { ...s, detail: 1, cuts: 8, cover: s.cover * 0.7 }); } } });
+  R('rock_' + n, { h: 1.7, stone: n, build(b) { if (n === 'basalt') { posts(b, s, 11, 1.25, 1.9, 0.36, 1); s.one(b, [1.35, 0.06, 0.5], [0.5, 0.42, 0.46], { ...s, split: 0 }); } else { s.one(b, [0, 0.36, 0], [1.3, 1.2, 1.1], s); s.one(b, [1.3, 0.1, 0.55], [0.62, 0.52, 0.54], { ...s, split: 0 }); } s.one(b, [-1.0, 0.03, 0.85], [0.42, 0.34, 0.4], { ...s, split: 0, cap: null }); b.col(0, 0, 1.15, 1.5); } });
+  R('crag_' + n, { h: 5, stone: n, size: [0.7, 1.5], build(b) { if (n === 'basalt') posts(b, s, 24, 2.3, 5.4, 0.5, 1); else if (n === 'gold') { s.one(b, [0, 0.9, 0], [2.4, 1.7, 2.0], s); s.one(b, [0.15, 3.1, 0], [1.7, 1.2, 1.5], s); s.one(b, [-0.1, 4.6, 0.1], [0.9, 0.62, 0.8], s); s.one(b, [1.9, 0.6, 1.1], [1.2, 1.0, 1.1], s); } else { s.one(b, [0, 1.4, 0], [2.2, 3.2, 1.9], { ...s, split: s.split ?? 1 }); s.one(b, [1.95, 0.7, 0.7], [1.5, 2.0, 1.3], s); s.one(b, [-1.7, 0.4, 0.9], [1.2, 1.25, 1.1], s); } s.one(b, [0.7, 0.05, 2.1], [0.72, 0.6, 0.65], { ...s, split: 0, cap: null }); b.col(0, 0, 2.0, 4.6); b.col(1.9, 0.7, 1.35, 2.6); b.col(-1.6, 0.9, 1.05, 1.6); } });
+  R('pebbles_' + n, { h: 0.3, stone: n, near: true, build(b) { const r = b.R(); for (let i = 0; i < (b.lod ? 3 : 6); i++) { const d = polar(i * 2.4), q = 0.28 * Math.sqrt(i), k = 0.1 + 0.13 * r(), o = { ...s, cap: null, chips: 0, split: 0, bevel: 0.2, cover: s.cover * 0.6, detail: 1, up: 0.2 }; const P = [d[0] * q, k * 0.22, d[2] * q], S = [k * 1.35, k * 0.8, k * 1.05]; if (n === 'gold' || n === 'lime') b.boulder(P, S, o); else b.rock(P, S, { ...o, form: n === 'violet' || n === 'snow' ? 'cut' : 'block', cuts: 8, jit: 0.25 }); } } });
 }
+Object.entries(STONE).forEach(([n, s], i) => def('tor_' + n, { type: 'rock', sway: 0, h: 10, live: n === 'sky', span: 4.4, stone: n, size: [0.8, 1.35], seed: 9001 + i * 53, build(b) { TOR[n](b, s); b.col(0, 0, 2.7, 8); b.col(2.4, 0.9, 1.6, 3.6); b.col(-2.1, 1.1, 1.3, 2.4); } }));
 // ---- one of a kind ---------------------------------------------------------------------------------------------------------------
 R('columns', { h: 4.6, size: [0.7, 1.5], build(b) { const r = b.r; for (let i = 0; i < 17; i++) { const a = i * 2.4, q = 0.62 * Math.sqrt(i), d = polar(a), h = 4.4 * Math.exp(-q * 0.42) * (0.75 + 0.4 * r()); b.crystal([d[0] * q, -0.3, d[2] * q], norm([d[0] * 0.05, 1, d[2] * 0.05]), h, 0.4, { a: '#232024', a1: '#57504f', b: '#7a6a62', surf: 'stone', gloss: 0.25, taper: 1, point: 0.97 }); } b.col(0, 0, 1.9, 3); } });
 R('obsidian', { h: 2.2, glow: true, build(b) { const r = b.r; for (let i = 0; i < 9; i++) { const d = polar(i * 2.4, 0.95 - 0.09 * i); b.crystal([d[0] * 0.12 * i * 0.6, -0.2, d[2] * 0.12 * i * 0.6], d, 2.2 - i * 0.14 + r() * 0.3, 0.36 - i * 0.02, { a: '#0f0e14', a1: '#474258', b: '#7f78a8', gloss: 1, sides: 5, taper: 0.7 }); } b.rock([0, 0, 0], [0.9, 0.32, 0.8], { ...STONE.basalt, detail: 2 }); b.col(0, 0, 0.8, 1.6); } });

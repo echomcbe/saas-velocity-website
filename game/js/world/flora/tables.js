@@ -62,3 +62,5 @@ export const TINT = {
 };
 /** Colour family of the wild plants of a region. */
 export const FAMILY = { goldgrass: 'gold', bloomvale: 'bloom', cinderhorn: 'cinder', frostmantle: 'frost', stormbreak: 'storm', empire: 'empire', elderwood: 'elder', duskmoor: 'dusk', mirefen: 'mire', sunscar: 'sun', cogspire: 'cog', coral: 'coral', deep: 'coral', skyshards: 'sky', lanternport: 'port', halo: 'halo', hollowdeep: 'hollow' };
+/** The very tall tree of each wood: [kind, least forest 0..1, deepest water it stands in]. Elderwood has its own giants (T.elderwood.giant). */
+export const OLD = { bloomvale: ['old_cherry', 0.3], goldgrass: ['old_umbrella', 0.1], mirefen: ['old_cypress', 0.3, 0.9], stormbreak: ['old_windpine', 0.3], duskmoor: ['old_willow', 0.2], halo: ['old_birch', 0.16], empire: ['old_plane', 0.3], cogspire: ['old_copper', 0.22], cinderhorn: ['old_ember', 0.1], lanternport: ['old_fig', 0.3], coral: ['old_fig', 0.35], frostmantle: ['old_pine', 0.22] };

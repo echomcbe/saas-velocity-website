@@ -10,6 +10,11 @@ void main(){ float age=uT-i0.w,u=age/i1.w; if(age<0.||u>=1.){ gl_Position=GONE; 
 const HFS = /* glsl */`
 varying vec2 vP; varying vec4 vA,vB,vM; varying vec3 vR;
 void main(){ float r=length(vP); if(r>1.) discard; float code=floor(vM.x+.5),u=vM.z;
+  if(code>29.5){ float k=clamp(vM.w,0.,1.),an=atan(vP.y,vP.x),q=(an-vR.x)/TAU*4.+8.,f=abs(fract(q)-.5)*2.,id=floor(mod(q,4.)),px=fwidth(r)*1.2; // a weak place: four pieces of a ring round a crystal; the more it is broken the shorter the pieces and the more cracks
+    float len=mix(.84,.40,k),R=.80+.10*k*h1(id+.3),w=.085*(1.-.6*smoothstep(len*.35,len,f)),rr=abs(r-R); float ar=smoothstep(w+px,w-px,rr)*smoothstep(len+.02,len-.03,f),dk=smoothstep(w+.10,w+.02,rr)*smoothstep(len+.10,len,f);
+    float q2=(an+vR.x*1.6)/TAU*16.,in2=smoothstep(.026+px,.026-px,abs(r-.55))*step(.42,abs(fract(q2)-.5)*2.)*(1.-k*.6); float dm=abs(vP.x)*1.30+abs(vP.y)*.86,be=.5+.5*sin(uT*4.2),co=smoothstep(.30+px,.30-px,dm),ce=smoothstep(.055+px,.055-px,abs(dm-.29)),fa=vP.x*.55+vP.y*.45;
+    float cr=smoothstep(.045,.012,abs(nz(vP*.30+.17).r-.5))*smoothstep(.75*k+.04,.75*k-.12,r)*step(.01,k); vec3 c=mix(vA.rgb*(.72+.45*step(0.,fa)),vB.rgb,.16+.25*be); c=mix(c,vA.rgb*1.25,ar); c=mix(c,vB.rgb*1.15,max(ce,max(in2*.6,ar*smoothstep(.035,.0,abs(r-R-.02)))));  c=mix(c,vB.rgb*1.3,cr);
+    float br=max(max(ar,in2*.85),max(max(co*.88,ce),cr*.95)),da=max(dk*.60,smoothstep(.46,.32,dm)*.45); float a=max(br,da); put(mix(vec3(.012,.008,.02),c,clamp(br/max(a,.001),0.,1.)),a*vA.a*smoothstep(1.,vB.a,u),vM.y*br); return; }
   if(code>15.5){ float e=0.; for(int i=0;i<3;i++){ float R=.965-.17*float(i); e=max(e,smoothstep(.030,.006,abs(r-R))*(1.-.30*float(i))); } float kk=vR.y>0.?smoothstep(0.,.1,u/vR.y*1.12-fract(atan(vP.x,vP.y)/TAU+1.)):1.; put(mix(vA.rgb*1.6,vB.rgb,e*e*.6),e*.9*kk*vA.a*smoothstep(1.,vB.a,u)*smoothstep(.02,.42,vR.z),.25); return; } // echo: thin rings of sound
   vec2 p=rot(vR.x)*vP,q=rot(-vR.x*1.6-1.)*vP; vec2 ti=vec2(mod(code,4.),floor(code/4.)); vec4 t=texture2D(uSig,(ti+(p/1.03*.5+.5))/4.); float inn=texture2D(uSig,(ti+(q/1.03*.5+.5))/4.).a*vM.w;
   float k=1.; if(vR.y>0.) k=smoothstep(0.,.1,u/vR.y*1.12-fract(atan(vP.x,vP.y)/TAU+1.)); float out_=smoothstep(1.,vB.a,u); k*=smoothstep(-.02,.16,t.b-(1.-out_)*1.15+.12)*smoothstep(.02,.42,vR.z);
@@ -18,6 +23,7 @@ export class Hoops {
   constructor(fx, parent, cap = 60) { this.fx = fx; this.pool = new Pool(parent, quad(), 7, cap, material(HVS, HFS), { order: 21, name: 'hoops' }); }
   /** o: tile a b alpha add inner reveal fade spin. n = direction the ring faces, or null to face the camera */
   add(o, x, y, z, n, s0, s1, life, delay = 0, vel = null, spin = o.spin || 0) {
+    if (life < 0.85) life *= this.fx.pace;
     const now = this.fx.time, i = this.pool.slot(now, now + delay + life), k = i * this.pool.F, D = this.pool.data; D[k] = x; D[k + 1] = y; D[k + 2] = z; D[k + 3] = now + delay; D[k + 4] = n ? n.x : 0; D[k + 5] = n ? n.y : 0; D[k + 6] = n ? n.z : 1; D[k + 7] = life; D[k + 8] = s0; D[k + 9] = s1; D[k + 10] = Math.random() * 6.28; D[k + 11] = spin;
     D[k + 12] = o.tile; D[k + 13] = o.add ?? 0.5; D[k + 14] = o.reveal || 0; D[k + 15] = o.inner ?? 0; D[k + 16] = o.a[0]; D[k + 17] = o.a[1]; D[k + 18] = o.a[2]; D[k + 19] = o.alpha ?? 1; D[k + 20] = o.b[0]; D[k + 21] = o.b[1]; D[k + 22] = o.b[2]; D[k + 23] = o.fade ?? 0.45; D[k + 24] = vel ? vel.x : 0; D[k + 25] = vel ? vel.y : 0; D[k + 26] = vel ? vel.z : 0; D[k + 27] = n ? 0 : 50 + Math.max(-20, Math.min(40, y - this.fx.floorAt(x, y, z))); return i;
   }
@@ -58,6 +64,7 @@ export class Domes {
   constructor(fx, parent, cap = 40) { this.fx = fx; this.base = new THREE.SphereGeometry(1, 36, 22); this.pool = new Pool(parent, this.base, 6, cap, material(SVS, SFS), { order: 19, name: 'domes' }); }
   /** mode 0 burst that grows and fades, 1 shield that holds and pops at the end, 2 small body that appears fast. dir+stretch: comet shape */
   add(o, x, y, z, r0, r1, life, { mode = 0, flat = 1, floor = -1e4, delay = 0, dir = null, stretch = 0, alpha = o.alpha ?? 1 } = {}) {
+    if (life < 0.85) life *= this.fx.pace;
     const now = this.fx.time, i = this.pool.slot(now, now + delay + life), k = i * this.pool.F, D = this.pool.data; D[k] = x; D[k + 1] = y; D[k + 2] = z; D[k + 3] = now + delay; D[k + 4] = r0; D[k + 5] = r1; D[k + 6] = flat; D[k + 7] = life; D[k + 8] = o.st; D[k + 9] = mode; D[k + 10] = floor; D[k + 11] = Math.random();
     D[k + 12] = o.a[0]; D[k + 13] = o.a[1]; D[k + 14] = o.a[2]; D[k + 15] = alpha; D[k + 16] = o.b[0]; D[k + 17] = o.b[1]; D[k + 18] = o.b[2]; D[k + 19] = o.add ?? 0.5; D[k + 20] = dir ? dir.x : 0; D[k + 21] = dir ? dir.y : 0; D[k + 22] = dir ? dir.z : 1; D[k + 23] = stretch; return i;
   }

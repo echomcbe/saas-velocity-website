@@ -103,9 +103,9 @@ class Sky(Eagle):
         if p.get('horn'):   # the beak: glass of a lamp, light at the root and dusk at the hook
             q = s.hp(P); y, z = q[:, 1], q[:, 2]; k = np.clip((z - .10) / .30 + np.maximum(-.02 - y, 0) * 2.6 * smooth(.27, .36, z), 0, 1); c = ramp(['#f7dc9c', '#f6c052', '#f09c30', '#d8622c', '#8a3048', '#3a2050'], k)
             A_, B_ = s.hornline[int(p['horn']) - 1]; M_ = (A_ + B_) / 2; j = cKDTree(M_[:, 1:]).query(q[:, 1:], workers=-1)[0:2][1]; U_ = (A_ - B_)[j, 1:] / 2; v_ = ((q[:, 1:] - M_[j, 1:]) * U_).sum(1) / (U_ ** 2).sum(1); t_ = j / (len(M_) - 1.)   # v_: from the biting edge (-1) to the keel (1)
-            g1 = noise3(np.c_[v_ * 5.5, t_ * .9, np.sign(q[:, 0]) * 3 + p['horn'] * 7.], 3.2, 3) - .5; g2 = noise3(np.c_[v_ * 17., t_ * 1.8, np.sign(q[:, 0]) * 5 + 2.], 3.2, 2) - .5; lay = np.sin(46. * (t_ + .10 * v_ ** 2 + .05 * g1)) * smooth(.75, .35, t_)   # horn grows in fibres along the beak and in thin layers from the root
-            c = c * (1 + .46 * g1 + .26 * g2 + .05 * lay)[:, None]; fl = smooth(.04, .20, g2 + .4 * g1) * smooth(.05, .35, t_); c = mix(c, hexc('#ffe9c4'), .12 * fl); wear = smooth(-.62, -.98, v_ + .5 * g1) * (.45 + 1.1 * np.clip(noise3(q * 26., 1., 3) - .34, 0, 1)); c = mix(c, hexc('#ffe2b0'), np.clip(.55 * wear, 0, .7) * smooth(.95, .7, t_))
-            n_ = np.hypot((z - .200 - .45 * (y - .038)) / .0085, (y - .038) / .020); c = mix(c, hexc('#4a1e16'), smooth(1.15, .80, n_) * (np.abs(q[:, 0]) > .008)); c = np.clip(c, 0, 1); e = c * (.07 * smooth(.75, .0, k))[:, None]; h = .0020 * g1 + .0016 * g2 + .0005 * lay; r = np.full(len(P), .66) + .12 * g2
+            g1 = noise3(np.c_[v_ * 15., t_ * 1.3, np.sign(q[:, 0]) * 3 + p['horn'] * 7.], 3.2, 3) - .5; g2 = noise3(np.c_[v_ * 44., t_ * 2.4, np.sign(q[:, 0]) * 5 + 2.], 3.2, 2) - .5; lay = np.sin(46. * (t_ + .10 * v_ ** 2 + .05 * g1)) * smooth(.75, .35, t_)   # horn grows in fibres along the beak and in thin layers from the root
+            c = c * (1 + .24 * g1 + .22 * g2 + .05 * lay)[:, None]; fl = smooth(.04, .20, g2 + .4 * g1) * smooth(.05, .35, t_); c = mix(c, hexc('#ffe9c4'), .12 * fl); wear = smooth(-.62, -.98, v_ + .5 * g1) * (.45 + 1.1 * np.clip(noise3(q * 26., 1., 3) - .34, 0, 1)); c = mix(c, hexc('#ffe2b0'), np.clip(.55 * wear, 0, .7) * smooth(.95, .7, t_))
+            n_ = np.hypot((z - .200 - .45 * (y - .038)) / .0085, (y - .038) / .020); c = mix(c, hexc('#4a1e16'), smooth(1.15, .80, n_) * (np.abs(q[:, 0]) > .008)); c = np.clip(c, 0, 1); e = c * (.07 * smooth(.75, .0, k))[:, None]; h = .0012 * g1 + .0012 * g2 + .0005 * lay; r = np.full(len(P), .66) + .12 * g2
         if p.get('cloud'):
             li = .5 + .5 * (N @ unit(V(.15, .88, .45))); n = noise3(P, 8., 3) - .5; f_ = noise3(P + 3, 24., 3) - .5; k = np.clip(li * 1.10 - .04 + .26 * n + .10 * f_, 0, 1); h = h + .0045 * f_
             c = ramp(['#5f8ae0', '#97bdf8', '#d8e8ff', '#ffffff', '#ffffff'], k); ro_ = smooth(.46, .10, li) * smooth(-.16, .20, n + .10); c = mix(c, hexc('#ff9fa6'), .78 * ro_); c = mix(c, hexc('#ffd9cf'), .55 * smooth(.62, .40, li) * smooth(.22, .42, li)); e = c * (.05 + .16 * ro_)[:, None]
@@ -123,7 +123,7 @@ pal('tail', [SKY, WHITE, WHITE, WHITE], rib='#e9f4ff', barbs=.35, soft=.4, bars=
 
 for n_, q, rim in (('prim', ['#2a62c4', '#5aa6f4', '#c4e2ff', WHITE, '#f6faff', '#eaf3ff'], '#ffffff'), ('sec', ['#2a62c4', '#5aa6f4', '#c4e2ff', WHITE, '#f0f6ff'], '#ffffff'), ('gcov', ['#1c3f9c', '#2f74d8', '#6db4f8'], '#bfe0ff'), ('mcov', ['#1a357e', '#2a62c4', '#4f9cf0'], '#8cc8ff'), ('lcov', ['#101a4e', '#1a2f7c', '#2a55b4'], '#5a9ae8'), ('marg', ['#0c1340', '#152566', '#234698'], '#5a9ae8'),
     ('body', ['#101a4e', '#1c3888', '#2f68c8'], '#5a9ae8'), ('front', ['#2a62c4', '#6db4f8', '#e2f2ff'], '#ffffff'), ('leg', ['#101a4e', '#1c3888', '#3a78d8'], '#6db4f8'), ('hack1', [SKY, PALE, WHITE], None), ('hack2', ['#1c3888', '#3a80e0', '#a9d6ff'], '#d9efff'), ('tail', ['#2a62c4', '#7dbcf8', WHITE, WHITE], '#ffffff'), ('stream', ['#3a80e0', '#9ccbff', WHITE, '#ffd3cb', '#ffb0b2'], '#ffffff')): K.pals[n_].update(c=q, bars=None, tip=None, rim=rim)
-K.pals['wind'].update(c=['#dfeaff', WHITE, WHITE, WHITE], tip=(GOLD, .84)); K.pals['crest'].update(c=[WHITE, WHITE, '#fff0c0', '#ffd468', '#ffb42e'], glow=(0, .55)); K.pals['claw'].update(c=['#ffb42e', '#ffd468', '#fff0c0'], glow=(.15, .55)); K.pals['gape'].update(c=['#ee8f2c', '#ffb648', '#ffd98c']); K.pals['brow'].update(c=['#0c1340', '#152566', '#234698', '#3a78d8'])
+K.pals['wind'].update(c=['#dfeaff', WHITE, WHITE, WHITE], tip=(GOLD, .84)); K.pals['crest'].update(c=[WHITE, WHITE, '#fff0c0', '#ffd468', '#ffb42e'], glow=(0, .55)); K.pals['claw'].update(c=['#ffb42e', '#ffd468', '#fff0c0'], glow=(.15, .55)); K.pals['gape'].update(c=['#e88a30', '#ec9434', '#f0a240', '#eaa648', '#d9b070'], rough=.75); K.pals['brow'].update(c=['#0c1340', '#152566', '#234698', '#3a78d8'])
 for n_, q, g in (('dusk0', ['#ff9f2e', '#ffb63c', '#ffd468'], .22), ('dusk1', ['#ffffff', '#ffe9b8', '#ffc658'], .10), ('dusk2', ['#fff0dc', '#ffffff', WHITE], .0)): K.pals[n_].update(c=q, glow=g)
 pal('cloud', [WHITE], rough=.8); K.pals['cloud']['cloud'] = 1; pal('collar', [WHITE], rough=.8); K.pals['collar']['cloud'] = 1; pal('storm', ['#33368c'], rough=.8); K.pals['storm']['storm'] = 1; pal('lamp', ['#fff3c0', '#ffd468'], glow=1., rough=.4); pal('bolt', ['#ffffff', '#fff6d8', '#ffe08a'], glow=1., rough=.4)
 pal('gilt', ['#ff9d2e', '#ffc23a', '#ffe9a0'], glow=(.25, .7), rough=.45); pal('bank', ['#ffffff', '#e4dcff', '#aca6f2', '#6f6cd2', '#41409e', '#2c2b78'], glow=(.30, .16), rough=.9); pal('flash', ['#ffffff', '#e6dcff', '#a793ff'], glow=(1., .7), rough=.8); pal('bolt', ['#ffffff', '#f4efff', '#cfc0ff'], glow=1., rough=.4)
@@ -162,10 +162,10 @@ foot(LEG[3], 1.12)
 e, cc = K._e, K._c
 e('head', (0, .006, -.030), (.150, .124, .195), .05); e('head', (0, .040, .070), (.108, .092, .120), .06); e('head', (.070, -.055, .010), (.085, .085, .120), .06); cc('head', (0, .012, .10), (0, .004, .160), .086, .066, .05); e('jaw', (0, -.072, .090), (.068, .038, .120), .04); cc('head', (.034, -.040, .175), (.100, -.052, .030), .036, .046, .05); h = K.h
 # the eye: a hollow under the brow, a round ball lying in it, lids drawn over the ball. It looks level and far away
-ED = unit(V(.82, .0, .57)); EU = unit(np.cross(V(0, 1, 0), ED)); EV = np.cross(ED, EU); ca, sa = np.cos(np.radians(8)), np.sin(np.radians(8)); EU, EV = EU * ca + EV * sa, EV * ca - EU * sa; EZ = .076 * H; ER = 1.70 * EZ
+ED = unit(V(.82, .0, .57)); EU = unit(np.cross(V(0, 1, 0), ED)); EV = np.cross(ED, EU); ca, sa = np.cos(np.radians(8)), np.sin(np.radians(8)); EU, EV = EU * ca + EV * sa, EV * ca - EU * sa; EZ = .061 * H; ER = 1.70 * EZ
 LID = catmull(np.array([(x, y, 0) for x, y in ((-1.08, -.16), (-.80, .26), (-.34, .52), (.20, .60), (.70, .47), (1.00, .10), (.92, -.34), (.55, -.68), (.0, -.82), (-.52, -.70), (-.88, -.44), (-1.08, -.16))]), 34)[:-1, :2]
-S0 = K.drop(b.arrays(), h(.108, .020, .116)[None], ED)[0]; EC = S0 - ED * (ER - .002 * H); b.cut('head', S0 + (ED * .030 - EU * .002) * H, np.array([.116, .098, .056]) * H, .022 * H, np.stack([EU, EV, ED], 1)); b.ell('head', EC, [ER - .003] * 3, .012 * H)
-K.ball = dict(c=EC, R=ER, z=EZ, u=EU, v=EV, d=ED, shape=LID); RIM = np.array([EC + EU * x * EZ + EV * y * EZ + ED * np.sqrt(ER ** 2 - (x * x + y * y) * EZ ** 2) for x, y in LID]); lr = lambda y: (.0066 + .0060 * float(smooth(-.35, .45, y))) * H
+S0 = K.drop(b.arrays(), h(.108, .027, .119)[None], ED)[0]; EC = S0 - ED * (ER - .002 * H); b.cut('head', S0 + (ED * .030 - EU * .002) * H, np.array([.095, .080, .048]) * H, .018 * H, np.stack([EU, EV, ED], 1)); b.ell('head', EC, [ER - .003] * 3, .012 * H)
+K.ball = dict(c=EC, R=ER, z=EZ, u=EU, v=EV, d=ED, shape=LID); RIM = np.array([EC + EU * x * EZ + EV * y * EZ + ED * np.sqrt(ER ** 2 - (x * x + y * y) * EZ ** 2) for x, y in LID]); lr = lambda y: (.0056 + .0052 * float(smooth(-.35, .45, y))) * H
 for i in range(len(RIM)): j = (i + 1) % len(RIM); b.cap('head', RIM[i], RIM[j], lr(LID[i, 1]), lr(LID[j, 1]), .009 * H)
 K.dec.append(dict(o=EC + ED * ER, d=ED, u=EU, v=EV, z=EZ * 1.25, shape=LID, paint=None, bone='head')); K.nz = .4
 # the brow: a heavy ridge that hangs over the eye and throws its shadow on it
@@ -174,7 +174,7 @@ for (p, q), (r0, r1) in zip(zip(BROW, BROW[1:]), ((.010, .026), (.026, .027), (.
 K.freeze()
 # ---- beak: long straight cere, then the hook
 K.loft([(.074, .110), (.086, .190), (.088, .255), (.071, .318), (.028, .372), (-.042, .400), (-.126, .387)], [(-.048, .110), (-.054, .190), (-.055, .258), (-.057, .304), (-.074, .337), (-.098, .359), (-.130, .382)], [.050, .064, .055, .046, .035, .020, .003], 'beak', 'head', n=64, ridge=.30, seg=24, chips=((.40, .016, .0060), (.47, .010, .0035), (.63, .018, .0120), (.76, .012, .0080)))
-K.loft([(-.044, .100), (-.049, .185), (-.050, .250), (-.055, .295), (-.072, .325)], [(-.080, .100), (-.088, .185), (-.089, .250), (-.084, .295), (-.078, .327)], [.030, .050, .042, .026, .003], 'beaklo', 'jaw', n=18, seg=16, ridge=-.30)
+K.loft([(-.046, .060), (-.050, .130), (-.052, .200), (-.053, .262), (-.059, .304), (-.074, .331)], [(-.074, .060), (-.092, .130), (-.101, .200), (-.099, .262), (-.090, .304), (-.079, .333)], [.052, .064, .059, .046, .029, .003], 'beaklo', 'jaw', n=18, seg=16, ridge=-.30)
 # ---- storm marking: one dark sickle of a brow over the eye, its point streaming into the crest; under it the mark splits like a gust, one arm back, one hooked down the cheek
 on = lambda *yz: [tuple((K.hit(h(0, y, z), V(1, 0, 0), .4)[0] - hc) / H) for y, z in yz]   # points on the cheek, given height and depth
 def gust(pts, w0, w1, fade, col='#13265f'):
@@ -183,8 +183,8 @@ def gust(pts, w0, w1, fade, col='#13265f'):
     def fn(A, N, q, P): d, j = T_.query(np.c_[np.abs(q[:, 0]), q[:, 1:]], workers=-1); t = j / 299.; n = noise3(P * V(1, 1, .22), 95., 2) - .5; w = lerp(w0, w1, t ** .8) * (1 + (.25 + 1.5 * t) * n); s_ = .10 + .55 * t; return smooth(1 + s_, 1 - s_, d / np.maximum(w, 1e-5)) * smooth(1.02, fade, t + .35 * n * t), col, 0.
     return fn
 STR = on((.004, .070), (-.004, .030), (-.004, -.030), (.010, -.105)); MOU = on((-.060, .180), (-.062, .135), (-.068, .085), (-.080, .042))
-for y0, y1, y2, y3, sg in ((-.0560, -.0570, -.0605, -.0720, 1), (-.0700, -.0705, -.0720, -.0775, -1)):   # the corner of the mouth: a soft lip, half sunk in the cheek, closes from the beak back under the eye
-    sk = on((y1, .165), (y2, .115), (y3, .066)); k = np.array([.0070, .0105, .0120, .0110, .0078, .0016]) * (1. if sg > 0 else .88); K.hard2([h(.020, y0, .262), h(.046, y0, .212)] + [h(x - kk * .52, y, z) for (x, y, z), kk in zip(sk[:1], k[2:])] + [h(x - kk * .50, y, z) for (x, y, z), kk in zip(sk[1:], k[3:])] + [h(sk[2][0] - .003, y3 - .0045, .036)], k * H, 'gape', 'head', n=34, seg=12, up=(0, 1, 0))
+for y0, y1, y2, y3, sg in ((-.0510, -.0515, -.0545, -.0640, 1),):   # the corner of the mouth: a soft lip, half sunk in the cheek, closes from the beak back under the eye
+    sk = on((y1, .165), (y2, .115), (y3, .066)); k = np.array([.0050, .0100, .0092, .0076, .0062, .0042, .0010]) * (1. if sg > 0 else .88); K.hard2([h(.030, y0 - .010, .255)] + [h(x - .0050, y, z) for x, y, z in on((-.0600, .222), (-.0565, .198))] + [h(x - kk * .52, y, z) for (x, y, z), kk in zip(sk[:1], k[3:])] + [h(x - kk * .50, y, z) for (x, y, z), kk in zip(sk[1:], k[4:])] + [h(sk[2][0] - .003, y3 - .0045, .036)], k * H, 'gape', 'head', n=40, seg=12, up=(0, 1, 0))
 C_ = catmull([V(*p) for p in STR], 60)
 for i in range(9):   # behind the eye the white turns to dusk and back again, feather by feather, laid like roof tiles
     t = .12 + .100 * i
@@ -268,7 +268,7 @@ for i in range(NP):
     t = i / (NP - 1); u = .600 + .395 * t; k_ = float(LEN(u)) * 1.16 * rf.uniform(.95, 1.07) * (1 + .05 * (-1) ** i); sd_, bd_ = -.06 + rf.uniform(-.05, .05), -.10 + rf.uniform(-.05, .04)
     K.quill(root(u) - wn(u) * .002 * i, wdir(u), wn(u), k_, .096 - .010 * t, 'prim', 'wcR', 'plume', bend=bd_, side=sd_, camber=.16, twist=.16, lead=.80, trail=1.12, m=17); AIR.part(melt(rf.uniform(.62, .80), 3. * i))
     d_, n_ = wdir(u), wn(u); q_ = np.cross(d_, n_); tp = root(u) + d_ * k_ + n_ * bd_ * k_ + q_ * sd_ * k_; g_ = unit(d_ + n_ * 2 * bd_ + q_ * 2 * sd_); L_ = rf.uniform(.16, .36)   # and what it turned into: one fine strand of mist
-    AIR.band([tp - g_ * .10, tp + g_ * L_ * .35, tp + g_ * L_ * .75 - V(0, .03, .06) * L_ * 2, tp + g_ * L_ * 1.1 - V(0, .05, .16) * L_ * 2], q_, np.array([.010, .022, .018, .004]) * rf.uniform(.8, 1.3), 'wcR', e0=.22, e1=.5, edge=.05, streaks=1., fold=0., ends=(.25, .65), nx=5, m=12, mirror=True, pal='puff_')
+    AIR.band([tp - g_ * .34, tp - g_ * .04, tp + g_ * L_ * .35, tp + g_ * L_ * .75 - V(0, .03, .06) * L_ * 2, tp + g_ * L_ * 1.1 - V(0, .05, .16) * L_ * 2], q_, np.array([.008, .018, .022, .016, .004]) * rf.uniform(.8, 1.3), 'wcR', e0=.20, e1=.45, edge=.05, streaks=1., fold=0., ends=(.12, .60), nx=5, m=12, mirror=True, pal='puff_')
 for i in range(NS): t = i / NS; u = .02 + .575 * t; K.quill(root(u), wdir(u), wn(u), float(LEN(u)) * 1.10 * rf.uniform(.96, 1.06), .094, 'sec', wb(u), 'sec', bend=-.07, side=-.03 + rf.uniform(-.03, .03), camber=.16, twist=.16, m=11); AIR.part(melt(rf.uniform(.66, .82), 50 + 3. * i))
 cover(23, lambda u: .02, lambda u: .47 * LEN(u), .074, 1, 'gcov'); cover(24, lambda u: -.01, lambda u: .30 * LEN(u), .068, 2, 'mcov', shift=.5); END = lambda u: -.45 * RAD(u) + .175 * LEN(u) + .02; GILT = pch([0, .55, 1.], [.032, .037, .024])
 cover(42, lambda u: END(u) + GILT(u) - .11, lambda u: .11, .040, 3, 'gilt', prof='sec', u1=.97); cover(26, lambda u: -.45 * RAD(u), lambda u: .175 * LEN(u) + .02, .060, 4, 'lcov'); cover(28, lambda u: -1. * RAD(u), lambda u: .10 * LEN(u) + .65 * RAD(u), .052, 5, 'marg', shift=.5, lift=.004)
@@ -284,15 +284,29 @@ def fork(p, d, L_, rg, wide=.17, lv=4):   # the way of a bolt: a line broken in 
     for i in range(lv): m = (P[1:] + P[:-1]) / 2 + (a * rg.uniform(.45, 1., len(P) - 1)[:, None] * rg.choice([-1, 1], len(P) - 1)[:, None] + b_ * rg.uniform(-.5, .5, len(P) - 1)[:, None]) * L_ * wide * .52 ** i * .5; P = np.insert(P, range(1, len(P)), m, axis=0)
     return P
 def strike(p, d, L_, w, bone, rg):   # one stroke with its light in the air round it and three thinner arms
-    P = fork(p, d, L_, rg); zap(P, w, (-.34, .10, 1), bone); d = unit(V(*d)); P2 = np.array(P); [AIR.band(P2, (.85, .1, .5), np.array([.8, 1., .85, .6, .15]) * w_, bone, e0=e_, e1=e_, edge=.0, streaks=1., fold=0., arc=.0, ends=(.12, .50), nx=5, m=24, mirror=True, pal='flash') for w_, e_ in ((w * 4.2, .34), (w * 15., .74))]
-    for k, sg, q in ((4, 1, .46), (8, -1, .36), (11, 1, .24)): Pa = fork(P[k], d + V(sg * rg.uniform(.6, .95), .1, rg.uniform(-.2, .2)), L_ * q, rg, .17, 3); zap(Pa, w * .5, (-.34, .10, 1), bone); AIR.band(np.array(Pa), (.6, .5, .4), np.array([.9, .8, .5, .1]) * w * 5., bone, e0=.46, e1=.46, edge=.0, streaks=1., fold=0., arc=.0, ends=(.10, .6), nx=5, m=9, mirror=True, pal='flash')
+    P = fork(p, d, L_, rg); zap(P, w, (-.34, .10, 1), bone); d = unit(V(*d)); P2 = np.array(P); [AIR.band(P2, (.85, .1, .5), np.array([.8, 1., .85, .6, .15]) * w_, bone, e0=e_, e1=e_, edge=.0, streaks=1., fold=0., arc=.0, ends=(.12, .50), nx=5, m=17, mirror=True, pal='flash') for w_, e_ in ((w * 4.2, .34), (w * 15., .74))]
+    for k, sg, q in ((4, 1, .46), (8, -1, .36), (11, 1, .24)): Pa = fork(P[k], d + V(sg * rg.uniform(.6, .95), .1, rg.uniform(-.2, .2)), L_ * q, rg, .17, 3); zap(Pa, w * .5, (-.34, .10, 1), bone); AIR.band(np.array(Pa), (.6, .5, .4), np.array([.9, .8, .5, .1]) * w * 5., bone, e0=.46, e1=.46, edge=.0, streaks=1., fold=0., arc=.0, ends=(.10, .6), nx=5, m=7, mirror=True, pal='flash')
 edge_ = lambda u, k: root(u) + wdir(u) * float(LEN(u)) * k; rg = np.random.default_rng(12)
-for i, (u0, u1, n_, r0_, r1_) in enumerate(((.08, .36, 24, .195, .165), (.40, .60, 20, .150, .115), (.64, .80, 13, .105, .060))):   # each bank starts between the ends of the feathers and hangs down behind them
+for i, (u0, u1, n_, r0_, r1_) in enumerate(((.03, .37, 30, .400, .370), (.33, .63, 28, .360, .280), (.59, .87, 22, .270, .130))):   # each bank starts between the ends of the feathers and hangs down behind them
     o = edge_((u0 + u1) / 2, 1.0); bn = AIR.bone(f'veil{i + 1}R', 'wbR', o); AIR.bone(f'veil{i + 1}L', 'wbL', o * V(-1, 1, 1)); sp = []; dp = .22
-    for j in range(n_): q = (j + .5) / n_; row = j % 4; rm = lerp(r0_, r1_, q); sp.append((edge_(lerp(u0, u1, q) + rg.uniform(-.012, .012), (1.0, 1.0, 1.02, .92)[row]) + V(rg.uniform(-.03, .03), rm * (-.35, -.80, -1.2, .20)[row] * rg.uniform(.8, 1.15), rm * (.0, -.3, -.6, -.1)[row]), rm * (1.15, 1.0, .80, .66)[row] * rg.uniform(.85, 1.15)))
-    AIR.bank(sp, (.06, .10, 1), bn, 'bank', seed=5 + i, m=10, deep=.62)
-    for k, (uq, L_, w) in enumerate((((.17, .62, .0042), (.31, .50, .0036)), ((.47, .46, .0036),), ((.70, .34, .0030),))[i]):
-        p0 = edge_(uq, 1.0) + V(0, -r0_ * .9, .02); AIR.halo(p0 + V(.05, .04, .5 * r0_), (.42, .10, 1), .001, r0_ * 1.15, bn, 'flash', beams=5, beam=.25, e0=.22, power=.7, m=26, nr=6, mirror=True); strike(p0, (.10 * (-1) ** k, -1, .06), L_, w, bn, rg)
+    for j in range(n_): q = (j + .5) / n_; row = j % 4; rm = lerp(r0_, r1_, q); sp.append((edge_(lerp(u0, u1, q) + rg.uniform(-.012, .012), (1.02, 1.03, 1.05, .95)[row]) + V(rg.uniform(-.03, .03), rm * (-.40, -.85, -1.25, .06)[row] * rg.uniform(.85, 1.12), rm * (.25, .10, -.25, .20)[row]), rm * (1.15, 1.0, .80, .66)[row] * rg.uniform(.85, 1.15)))
+    AIR.bank(sp, (.06, .10, 1), bn, 'bank', seed=5 + i, m=13, deep=.40, e0=.12, dark=-.06)
+    for k, (uq, L_, w) in enumerate((((.17, .72, .0046),), ((.47, .56, .0040),), ((.70, .40, .0032),))[i]):
+        p0 = edge_(uq, 1.02) + V(0, -r0_ * 1.15, .04); AIR.halo(p0 + V(.05, .04, .5 * r0_), (.42, .10, 1), .001, r0_ * 1.15, bn, 'flash', beams=5, beam=.25, e0=.22, power=.7, m=26, nr=6, mirror=True); strike(p0, (.10 * (-1) ** k, -1, .06), L_, w, bn, rg)
+for ua, ub, w in ((.20, .46, .0050), (.52, .74, .0040)):   # and two that jump from cloud to cloud
+    pa, pb = edge_(ua, 1.08) + V(0, -.30, .16), edge_(ub, 1.06) + V(0, -.20, .16); strike(pa, pb - pa, float(np.linalg.norm(pb - pa)), w, 'veil2R', rg)
+# ---- the tail drags the end of the storm behind it
+to = T0 + V(0, -.62, -.62); AIR.bone('veil4', 'tail0', T0); sp = []
+for j in range(24): q = (j + .5) / 24; row = j % 3; rm = lerp(.27, .14, q); sp.append((to + V(q * .92 + rg.uniform(-.03, .03), (.06, -.13, -.27)[row] * (1 - .5 * q) + .20 * q ** 2 + rg.uniform(-.03, .03), rg.uniform(-.10, .06) - .10 * q), rm * (1., .92, .72)[row]))
+AIR.bank(sp, (.06, .10, 1), 'veil4', 'bank', seed=9, m=13, deep=.40, e0=.12, dark=-.06); strike(to + V(.46, -.16, .10), (.12, -1, .05), .44, .0036, 'veil4', rg)
+# ---- five gulls ride his wind: next to them you see how big he is
+def gull(k_, p, dr, z_):
+    p, dr = V(*p), unit(V(*dr)); bn = B(f'orb{k_}', 'chest', p); sd_ = unit(np.cross(V(0, 1, 0), dr)); up_ = np.cross(dr, sd_); K.hard2([p - dr * .055 * z_, p, p + dr * .050 * z_], [.002 * z_, .009 * z_, .003 * z_], 'gull', bn, n=9, seg=6)
+    for sg in (1, -1):
+        e1 = unit(sd_ * sg + up_ * .55 - dr * .05); e2 = unit(sd_ * sg - up_ * .10 - dr * .45); m_ = p + e1 * .080 * z_
+        K.quill(p - dr * .006 * z_, e1, unit(up_ - e1 * (up_ @ e1)), .086 * z_, .020 * z_, 'gull', bn, 'cov', mirror=False, m=6, nx=3); K.quill(m_ - e2 * .004 * z_, e2, unit(up_ - e2 * (up_ @ e2)), .120 * z_, .017 * z_, 'gull', bn, 'lance', bend=-.10, mirror=False, m=8, nx=3)
+pal('gull', [WHITE, WHITE, '#dfeaf8', '#5a6b8c'])
+for a in ((0, (1.30, 1.02, .62), (-.8, .1, .5), 1.7), (1, (1.52, .86, .40), (-.9, .05, .4), 1.3), (2, (1.10, .72, .78), (-.8, -.05, .6), 1.5), (3, (-1.15, .80, .70), (-.9, .1, .3), 1.5), (4, (-.30, 2.55, .30), (-.9, .0, .5), 1.4)): gull(*a)
 # ---- tail: a wide braking fan and two wind streamers
 td = unit(V(0, -.70, -.71)); tn = unit(V(0, .71, -.70)); tx = V(1, 0, 0)
 for i, a in enumerate((0, 12, 24, 36, 48, 59)): a_ = np.radians(a); K.quill(T0 + td * -.06 + tx * .012 * i - tn * .004 * i, td * np.cos(a_) + tx * np.sin(a_), tn, .90 - .014 * i, .108, 'tail', 'tail0', 'tail', bend=.04, camber=.12, twist=0. if i == 0 else -.09, mirror=i > 0, m=12)
@@ -308,8 +322,8 @@ for sg in (1, -1):
 P = [V(.62, 1.62, -.30), V(.92, 2.00, -.22), V(1.02, 2.38, -.14), V(.86, 2.72, -.04), V(.48, 2.94, .05), V(0, 3.01, .08)]; P = catmull(P + [p * V(-1, 1, 1) for p in P[-2::-1]], 160); AIR.bone('veilW', 'chest', V(0, 1.5, -.2)); cw = V(0, 2.25, -.10)
 for k_, a_, z_, w_, dz_ in ((.80, .10, .80, .016, .05), (.90, .00, .66, .030, -.02), (1., .16, 1., .040, .0), (1.07, .02, .84, .020, -.08), (1.17, .30, .96, .026, -.03), (1.26, .16, .70, .012, -.10)):   # six strands, each with its own way and its own end
     Q_ = cw + (P[int(a_ * 159):int(z_ * 159) + 1] - cw) * V(k_, k_, 1) + V(0, 0, dz_); q_ = np.linspace(0, 1, len(Q_)); Q_ = Q_ + unit3(Q_ - cw) * (.045 * np.sin(q_ * 7 + k_ * 20))[:, None]
-    AIR.band(Q_, unit3(Q_ - cw) * .9 + V(0, 0, -.45), np.array([.25, .7, 1., .9, .55, .2]) * w_ * 1.5, 'veilW', e0=.16, e1=.55, edge=.10, streaks=1.6, sway=.06, fold=.10, arc=.30, ends=(.34, .40), nx=7, m=64, seed=k_, pal='puff_')
-for R_, w_, st, h_ in ((.56, .030, .4, .05), (.66, .040, 2.6, .07), (.76, .022, 4.6, .10)): AIR.ring(V(0, h_, .10), (0, 1, 0), R_, w_, 'ring1', 'root', flare=.90, turn=.78, start=st, e0=.14, e1=.5, edge=.15, streaks=1.6, fold=.10, arc=.16, nx=7, m=54, ends=(.40, .40), pal='puff_')
+    AIR.band(Q_, unit3(Q_ - cw) * .9 + V(0, 0, -.45), np.array([.25, .7, 1., .9, .55, .2]) * w_ * 1.5, 'veilW', e0=.16, e1=.55, edge=.10, streaks=1.6, sway=.06, fold=.10, arc=.30, ends=(.34, .40), nx=7, m=44, seed=k_, pal='puff_')
+for R_, w_, st, h_ in ((.56, .030, .4, .05), (.66, .040, 2.6, .07), (.76, .022, 4.6, .10)): AIR.ring(V(0, h_, .10), (0, 1, 0), R_, w_, 'ring1', 'root', flare=.90, turn=.78, start=st, e0=.14, e1=.5, edge=.15, streaks=1.6, fold=.10, arc=.16, nx=7, m=38, ends=(.40, .40), pal='puff_')
 # ---- trousers and talons
 for A_, B_, bn, rows, k, L_, w, bk in ((LEG[0], LEG[1], 'baR', (.05, .26, .47, .68, .88, 1.05), 12, .185, .043, -.22), (LEG[1], LEG[2], 'bbR', (.12, .25, .38, .51, .64, .77), 11, .175, .034, -.50)):
     for i, t in enumerate(rows):

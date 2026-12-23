@@ -52,7 +52,7 @@ export class Crew {
       if (!j.makes?.length) { delete P.why; P.xp = (P.xp || 0) + h; if (P.xp >= 3) { P.xp -= 3; this.grown(b, r, k); } continue; } P.v += h * this.pace(b, r, k) / (j.mins * PERHOUR); let guard = 24; while (P.v >= 1 && guard--) { P.v -= 1; if (!this.make(b, r, j, P, k)) { P.v = .6; break; } }
     }
   }
-  grown(b, r, k) { this.R.gainXp?.(r.uid, Math.round((5 + 3 * k) * (1 + Math.min(.6, this.working(b, 'study') * .15)))); }
+  grown(b, r, k) { this.R.growth?.worked?.(r.uid); this.R.gainXp?.(r.uid, Math.round((5 + 3 * k) * (1 + Math.min(.6, this.working(b, 'study') * .15)))); }
   room(b) { let n = 0; for (const k in b.stock) n += b.stock[k]; return b.stats.store - n; }
   tell(r, why) { (this.prog[r.uid] ||= { v: 0, i: 0 }).why = why; }
   make(b, r, j, P, k) {

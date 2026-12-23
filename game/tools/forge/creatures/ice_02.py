@@ -208,10 +208,10 @@ for v, bn in HULL:          # and under the pieces that hang in the air
     n_ = unit3(np.cross(v[:, 1] - v[:, 0], v[:, 2] - v[:, 0])); lo = v[n_[:, 1] < -.35]
     for k in range(9 if len(lo) else 0): t = lo[K.r.integers(len(lo))]; u = K.r.dirichlet((.8, .8, .8)); spike(u @ t + V(0, .004, 0), V(0, -1, 0), K.r.uniform(.03, .10), .008, 'ice', bn, .3, 1., 4)
 def bird(p, yaw, bone, s_=1., fly=False):
-    Q = rot(0, yaw); r_ = .021 * s_; K.ball(p + V(0, r_ * .9, 0), r_, 'bird', bone, False, V(.86, .90, 1.30), Q); K.ball(p + V(0, r_ * 1.95, 0) + Q @ V(0, 0, r_ * .85), r_ * .62, 'bird', bone, False, V(1, 1, 1), Q); spike(p + V(0, r_ * 1.9, 0) + Q @ V(0, 0, r_ * 1.35), Q @ V(0, -.1, 1), r_ * .55, r_ * .17, 'beak', bone, 0, 1, 4); spike(p + V(0, r_ * .95, 0) - Q @ V(0, 0, r_ * .8), Q @ V(0, .15 if not fly else 0, -1), r_ * 1.9, r_ * .42, 'wing', bone, .2, 1, 4)
+    Q = rot(0, yaw); r_ = .021 * s_; tl = 0 if fly else -32; Qb = Q @ rot(tl, 0); K.ball(p + V(0, r_ * .95, 0), r_, 'bird', bone, False, V(.78, .74, 1.55), Qb); hd_ = p + V(0, r_ * (1.25 if fly else 1.78), 0) + Q @ V(0, 0, r_ * (1.45 if fly else 1.02)); K.ball(hd_, r_ * .56, 'bird', bone, False, V(.92, .92, 1.12), Q); spike(hd_ + Q @ V(0, -r_ * .05, r_ * .5), Q @ V(0, -.12, 1), r_ * .50, r_ * .15, 'beak', bone, 0, 1, 4); spike(p + V(0, r_ * .95, 0) - Q @ V(0, r_ * (.45 if not fly else 0), r_ * 1.0), Q @ V(0, -.42 if not fly else 0, -1), r_ * 2.0, r_ * .34, 'wing', bone, .2, 1, 4)
     for sg in (-1, 1):
         if fly: spike(p + V(0, r_ * 1.1, 0) + Q @ V(sg * r_ * .4, 0, 0), Q @ V(sg, .55, -.25), r_ * 3.6, r_ * .62, 'wing', bone, 0, 1, 4)
-        else: spike(p + V(0, r_ * 1.15, 0) + Q @ V(sg * r_ * .62, 0, r_ * .5), Q @ V(sg * .10, -.12, -1), r_ * 2.1, r_ * .42, 'wing', bone, 0, 1, 4)
+        else: spike(p + V(0, r_ * 1.15, 0) + Q @ V(sg * r_ * .62, 0, r_ * .5), Q @ V(sg * .06, -.55, -1), r_ * 2.3, r_ * .46, 'wing', bone, 0, 1, 4)
 for j, yaw in ((78, 20), (84, -35)): bird(TK[0][j] + V(0, np.interp(j / 119, np.linspace(0, 1, 9), [.070, .074, .070, .062, .052, .041, .029, .016, .002]) - .003, 0), yaw, 'head', 1.05)
 p, n = K.hit(h(.02, .40, -.09), V(0, 1, 0), .4); bird(p + V(0, .012, 0), 35, 'head', 1.1); p, n = K.hit(V(.06, 1.05, .33), V(0, 1, 0), .6); bird(p, 60, 'chest', 1.1)
 for i, (q, yaw) in enumerate(((V(.42, 2.02, .42), 50), (V(.30, 2.20, .62), 38), (V(-.30, 2.34, .50), 20))): B(f'orb{40 + i}', 'chest', q); bird(q, yaw, f'orb{40 + i}', 1.1, True)

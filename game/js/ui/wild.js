@@ -62,7 +62,7 @@ export class Wild {
     const H = this.ui.hud, R = this.g.rings, gives = won && !c.gone && !!R?.has && !R.has(c.id), n = this.ui.field?.n?.catch, k = this.S.cls(c.id);
     for (const q of [...H.toasts]) if (/^(Well fought|Enough for now)/.test(q.t)) H.drop(q); // the card says the same
     if (this.ui.current || !n) return;
-    this.ui.field.n.omen.classList.remove('on'); n.innerHTML = `<span class="c-pal" data-cls="${k}">${medal(k, this.ui.face(c.id, c.stage))}</span><div><p>${gives ? 'A new friend' : won ? 'Well fought' : 'Enough for now'}</p><h2>${esc(cap(this.S.bodyName(c)))}</h2><b>${gives ? 'gives you its ring' : won ? 'bows to you' : 'was in good form'}</b></div>`;
+    this.ui.field.n.omen.classList.remove('on'); n.innerHTML = `<span class="c-pal" data-cls="${k}">${medal(k, this.ui.face(c.id, this.S.look(c)))}</span><div><p>${gives ? 'A new friend' : won ? 'Well fought' : 'Enough for now'}</p><h2>${esc(cap(this.S.bodyName(c)))}</h2><b>${gives ? 'gives you its ring' : won ? 'bows to you' : 'was in good form'}</b></div>`;
     cls(n, 'best', gives); restart(n, 'on'); this.ui.sound(gives ? 'happy' : 'hint_ok'); this.ui.cancel(this.palT); this.palT = this.ui.after(3.6, () => n.classList.remove('on'));
   }
 }

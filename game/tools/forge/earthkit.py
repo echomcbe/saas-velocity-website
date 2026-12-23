@@ -111,3 +111,41 @@ def hairlines(K, paths, d=(1, -.02, .12), seed=3, rough=.012):
     return np.vstack(Q), np.concatenate(W)
 def hair_paint(c, h, e, A, N, lines, w=.0030, dark='#0a0a20', light='#ffb23c', glow='#ff9a22'):
     d, j = cKDTree(lines[0]).query(A); t = d / (w * lines[1][j]); k = smooth(3., 1.3, t); g = smooth(1.35, .55, t); hz = np.exp(-(d / .016) ** 2) * lines[1][j]; c = mix(c, X(dark), k * .75); c = mix(c, X(light), g); return c, h - .0022 * k, e + X(glow) * (g * 1.25 + .10 * hz)[:, None]
+def blob(rng, sub=1):
+    """A soft lump of leaves of about unit size: a ball with a few hollows."""
+    t = (1 + 5 ** .5) / 2; v = [unit(V(*q)) for q in ((-1, t, 0), (1, t, 0), (-1, -t, 0), (1, -t, 0), (0, -1, t), (0, 1, t), (0, -1, -t), (0, 1, -t), (t, 0, -1), (t, 0, 1), (-t, 0, -1), (-t, 0, 1))]; f = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
+    for _ in range(sub):
+        E, g = {}, []
+        def mid(a, b):
+            k = (min(a, b), max(a, b))
+            if k not in E: v.append(unit(v[a] + v[b])); E[k] = len(v) - 1
+            return E[k]
+        for a, b, c in f: x, y, z = mid(a, b), mid(b, c), mid(c, a); g += [(a, x, z), (b, y, x), (c, z, y), (x, y, z)]
+        f = g
+    v = np.array(v); return v * (1 + .55 * (noise3(v + rng.uniform(0, 40), 1.7, 2) - .5))[:, None], np.array(f)
+def tree(K, add, p, sz, bone, seed=0, lean=(0, 0), cols=MOSS, bark=('#2a1a16', '#6b4630', '#a87c50'), lumps=5, sub=1, mirror=False):
+    """A tiny old tree, sz tall, bent by the wind: a trunk with roots and a few round clouds of leaves. add: v, f, paint, bone, mirror."""
+    rng = np.random.default_rng(seed + 77); p = V(*p); L = V(lean[0], 0, lean[1]); q = [p - V(0, .06, 0) * sz, p + V(0, .16, 0) * sz + L * sz * .05, p + V(.05 * rng.normal(), .36, .05 * rng.normal()) * sz + L * sz * .22, p + V(.05 * rng.normal(), .62, .05 * rng.normal()) * sz + L * sz * .52]
+    if 'bark' not in K.pals: K.pal('bark', list(bark), rough=.9)
+    K.hard2(q, [.085 * sz, .050 * sz, .038 * sz, .016 * sz], 'bark', bone, mirror, n=8, seg=6)
+    for i in range(3): a = i * 2.1 + rng.uniform(0, 1); d = V(np.sin(a), 0, np.cos(a)); K.hard2([p + V(0, .11, 0) * sz, p + d * .085 * sz + V(0, .035, 0) * sz, p + d * .17 * sz - V(0, .05, 0) * sz], [.034 * sz, .026 * sz, .010 * sz], 'bark', bone, mirror, n=4, seg=4)
+    for i in range(lumps):
+        a = i * 2.4 + rng.uniform(0, .8); o = V(np.sin(a), 0, np.cos(a)) * (.21 if i else 0.) * sz; c = p + L * sz * (.50 + .12 * i / lumps) + o + V(0, (.80 if i == 0 else .60 + .10 * (i % 3)), 0) * sz; r = sz * (.235 if i == 0 else rng.uniform(.15, .20)); v, f = blob(rng, sub); off = rng.uniform(0, 30)
+        if i % 2: K.hard2([q[2], (q[2] + c) / 2 - V(0, .02, 0) * sz, c], [.022 * sz, .016 * sz, .008 * sz], 'bark', bone, mirror, n=4, seg=4)
+        def fn(P, N, c=c, r=r, off=off, **_): A = P if not mirror else np.c_[np.abs(P[:, 0]), P[:, 1:]]; g = noise3(A + off, 1.9 / r, 2) - .5; w = noise3(A + off, .8 / r, 2) - .5; t = .40 + .30 * N[:, 1] + .20 * (A[:, 1] - c[1]) / r + 1.05 * g + .35 * w; return ramp(cols, np.clip(t, 0, 1)), .10 * r * g, np.full(len(P), .92), np.zeros((len(P), 3))
+        add(v * r * V(1.18, .78, 1.18) + c, f, fn, bone, mirror)
+def tuft(K, p, sz, bone, seed=0, n=5, cols=('#35561a', '#7da32a', '#d9ea6a'), wind=(0, 0), mirror=False):
+    """A tuft of grass, blades bent by the wind."""
+    rng = np.random.default_rng(seed + 31); p = V(*p)
+    if 'grass' not in K.pals: K.pal('grass', list(cols), rough=.85)
+    for i in range(n): a = i / n * 6.283 + rng.uniform(0, .8); d = V(np.sin(a), 0, np.cos(a)); L = sz * rng.uniform(.65, 1.1); w = V(wind[0], 0, wind[1]); K.hard2([p + d * .10 * sz - V(0, .06, 0) * sz, p + d * .20 * sz + V(0, .52, 0) * L + w * L * .14, p + d * .42 * sz + V(0, .86, 0) * L + w * L * .46], [.060 * sz, .050 * sz, .004 * sz], 'grass', bone, mirror, flat=.35, n=4, seg=4)
+def top_of(K, x, z, bones=None):
+    """The highest point of all hard parts so far over (x, z): point, bone. For things that stand on hovering stones."""
+    best = (-9., None)
+    for part in K.parts:
+        (v, f, _), kind, bone, mir = part[0], part[1], part[2], part[3]
+        if bones and not any(bone.startswith(b) for b in bones): continue
+        for sx in ((1, -1) if mir else (1,)):
+            a, b, c = v[f[:, 0]] * (sx, 1, 1), v[f[:, 1]] * (sx, 1, 1), v[f[:, 2]] * (sx, 1, 1); D = (b[:, 0] - a[:, 0]) * (c[:, 2] - a[:, 2]) - (b[:, 2] - a[:, 2]) * (c[:, 0] - a[:, 0]); D = np.where(np.abs(D) < 1e-12, 1e9, D); s = ((x - a[:, 0]) * (c[:, 2] - a[:, 2]) - (z - a[:, 2]) * (c[:, 0] - a[:, 0])) / D; t = ((b[:, 0] - a[:, 0]) * (z - a[:, 2]) - (b[:, 2] - a[:, 2]) * (x - a[:, 0])) / D; k = (s >= 0) & (t >= 0) & (s + t <= 1)
+            if k.any(): y = (a[:, 1] + s * (b[:, 1] - a[:, 1]) + t * (c[:, 1] - a[:, 1]))[k].max(); best = max(best, (y, bone + ('' if not mir else '')), key=lambda q: q[0])
+    return V(x, best[0], z), best[1]

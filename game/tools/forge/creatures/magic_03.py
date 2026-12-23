@@ -155,8 +155,8 @@ HUG = []
 def hug(p, d, L_, w, pal_, bone, prof='cov', off=.004, lift=.014, m=7, nx=5, mirror=True, side=0.):
     """A feather that lies on the body and lifts a little at its tip; all of them are laid down together in lay()."""
     n = grads(K.base, np.asarray(p, float)[None])[0]; d = V(*d)
-    if bone == 'head' and np.linalg.norm(np.asarray(p) + unit(d) * L_ * .55 - EO) < 1.75 * ez: return
-    if bone == 'head' and np.linalg.norm(np.asarray(p) + unit(d) * L_ - EO) < 1.45 * ez: L_ = L_ * .6
+    if bone == 'head' and np.linalg.norm(np.asarray(p) + unit(d) * L_ * .55 - EO) < 1.52 * ez: return
+    if bone == 'head' and np.linalg.norm(np.asarray(p) + unit(d) * L_ - EO) < 1.30 * ez: L_ = L_ * .6
     d = unit(d - n * (d @ n)); q = np.cross(d, n); t = along(m); X = np.linspace(-1, 1, nx); C = p + d * (t * L_)[:, None] + q * (side * L_ * t ** 2)[:, None]; W = PROF[prof](t) * w; HUG.append((np.stack([C + q * (W * x)[:, None] for x in X]), np.stack([off + lift * t ** 1.6 + .10 * W * (1 - x * x) - min(.014, .17 * L_) * (1 - smooth(0, .38, t)) for x in X]), t, X, pal_, bone, mirror))
 def lay():
     P = np.concatenate([g[0].reshape(-1, 3) for g in HUG]); O = np.concatenate([g[1].ravel() for g in HUG]); i = 0
@@ -197,7 +197,7 @@ rg = np.random.default_rng(4)
 for r_, (y, z, n_, L_, amx) in enumerate(((-.150, -.130, 6, .270, 1.5), (-.142, -.095, 6, .290, 1.42), (-.133, -.055, 6, .285, 1.30), (-.120, -.010, 5, .260, 1.12), (-.105, .040, 5, .215, .95), (-.092, .085, 4, .165, .80), (-.090, .125, 3, .118, .60))):
     for k in range(n_):
         a = amx * (k + (.5 if r_ % 2 else 0.)) / (n_ - .5); p, n = K.hit(h(0, y + .06, z), V(np.sin(a), -np.cos(a) * 1., .12), .5); mid = a < .02; p[0] *= not mid; L = L_ * H * rg.uniform(.90, 1.08) * lerp(1.26, .72, smooth(0, 1., a / 1.3)); dr = unit(V(.30 * np.sin(a), -1., .34 - .05 * r_)); sw = V(-.50 * np.sin(a) + .05 * np.sin(k * 5. + r_ * 2), 0, .05) * L * .5
-        quill([p + dr * L * q + V(0, -.10, -.30) * L * q * q + sw * q * q + n * (.028 * np.sin(pi * q) - .006 * (q == 0)) for q in (0, .33, .67, 1.)], n + V(0, .1, .3), (.0262 - .0020 * r_) * H, 'beard', 'neck' if r_ < 3 else 'jaw' if r_ > 4 else 'head', 'lock', camber=.55, m=10, nx=5, mirror=not mid)
+        quill([p + dr * L * q + V(0, -.10, -.30) * L * q * q + sw * q * q + n * (.028 * np.sin(pi * q) - .006 * (q == 0)) for q in (0, .33, .67, 1.)], n + V(0, .1, .3), (.0205 - .0014 * r_) * H, 'beard', 'neck' if r_ < 3 else 'jaw' if r_ > 4 else 'head', 'lock', camber=.42, m=10, nx=5, mirror=not mid)
 
 # ------------------------------------------------------------------ body feathers, trousers
 CL = [N0 - V(0, .02, 0), c0 + fw * .05, c0 - fw * .22, T0]
@@ -221,11 +221,11 @@ for i in range(NP):
 # short dark feathers in four rows cover the whole arm from the shoulder to the tip; the pages grow out from under them
 up_e = lambda t: unit(pdir(t) - AT_[int(np.clip(t, 0, 1) * 159)] * (pdir(t) @ AT_[int(np.clip(t, 0, 1) * 159)]))   # across the arm, towards the pages
 for sd in (1, -1):
-    for r_, (ac, off, L_, w_, tl) in enumerate(((.030, .012, .235, .046, .10), (.000, .032, .185, .042, .18), (-.030, .044, .140, .038, .30), (-.056, .036, .105, .034, .55))):
-        n_ = 20 + r_ * 2
+    for r_, (ac, off, L_, w_, tl) in enumerate(((.030, .012, .290, .041, .08), (.000, .032, .235, .037, .15), (-.030, .044, .180, .033, .26), (-.056, .036, .130, .029, .50))):
+        n_ = 18 + r_ * 2
         for i in range(n_):
             t = lerp(-.02, 1., (i + .5 * (r_ % 2)) / (n_ - .5)); k = 1 - .34 * max(t, 0); p, e = arm(t), up_e(t); d = unit(e * (1. - .25 * max(t, 0)) + AT_[int(np.clip(t, 0, 1) * 159)] * (.42 + .35 * max(t, 0))); l = L_ * k * (1. if sd > 0 else 1.25); nn = unit(WN * sd - e * tl); base_ = p + e * ac * k + WN * (sd * off * k - .012)
-            quill([base_ - d * .018 - nn * .010, base_ + d * l * .35 + nn * .010, base_ + d * l * .72 + nn * .012, base_ + d * l + nn * .002], (nn, unit(nn + WN * sd * .6)), w_ * k, 'mco' if r_ % 2 == 0 else 'lco', wb_(t), 'cov', camber=.30, m=6, nx=3, back=False)
+            quill([base_ - d * .018 - nn * .010, base_ + d * l * .35 + nn * .010, base_ + d * l * .72 + nn * .012, base_ + d * l + nn * .002], (nn, unit(nn + WN * sd * .6)), w_ * k, 'mco' if r_ % 2 == 0 else 'lco', wb_(t), 'lance', camber=.34, m=10, nx=3, back=False)
 # short cape of pointed feathers over neck and shoulders, where the cloak hangs from
 for r_, (v0, L_, w_, off) in enumerate(((.66, .300, .040, .010), (.44, .270, .038, .018), (.22, .235, .034, .026))):
     n_ = 9 - r_
@@ -342,10 +342,10 @@ def signsdf(u, v, kind):
     return np.choose(kind, [np.maximum(rr - 1., .82 - np.hypot(u - .46, v)), (rr - Rs) * .7, np.minimum(np.abs(rr - .78) - .15, rr - .24), np.minimum(np.minimum(rr, np.hypot(u, v - .82)), np.hypot(u, v + .82)) - .27, np.abs(rr - Dr) - .14, np.hypot(rr * np.cos(q) - .80, rr * np.sin(q)) - .24, np.minimum(np.maximum(np.hypot(u, v + .1) - 1., .84 - np.hypot(u, v - .38)), np.hypot(u, v - .52) - .25)])
 def script(X, s_, L_, W_, no):
     """A written page: soft lines of handwriting, and two large signs that shine through them."""
-    x, y = X * W_, s_ * L_; ln = .0300; row = np.floor(y / ln); rn = np.modf(np.abs(np.sin(row * 12.9898 + no * 37.7) * 43758.5453))[0]; word = noise3(np.c_[x * 1., row * .37, 0 * x + no], 34., 1); on = smooth(.36, .42, word) * (np.abs(x) < W_ * (.62 + .20 * rn))
-    wave = .0042 * np.sin(x / .0026 + rn * 20) * (.45 + 1.1 * noise3(np.c_[x, row * .37 + 5, 0 * x], 60., 1)); line_ = np.abs(y - (row + .5) * ln - wave) / .0014 - 1.; sd = np.where(on > .5, line_ * .22, 9.)
+    x, y = X * W_, s_ * L_; ln = .0270; row = np.floor(y / ln); rn = np.modf(np.abs(np.sin(row * 12.9898 + no * 37.7) * 43758.5453))[0]; word = noise3(np.c_[x, row * .37, 0 * x + no], 26., 1)
+    sd = np.maximum(np.maximum((np.abs(y - (row + .5) * ln) / .0030 - 1.) * .30, (.40 - word) * 5.), (np.abs(x) - W_ * (.60 + .22 * rn)) / .004)
     big = np.full(len(x), 9.); near = np.zeros(len(x))
-    for q, (by, k) in enumerate(((.200, (0, 1, 5, 2)[no]), (.375, (2, 5, 4, 1)[no]))): U, V_ = x / .044, (y - by) / .044; z = np.hypot(U, V_) < 1.7; big = np.where(z, signsdf(U, V_, np.full(len(x), k)), big); near = np.maximum(near, z * 1.)
+    for q, (by, k) in enumerate(((.200, (0, 1, 5, 2)[no]), (.375, (2, 5, 4, 1)[no]))): U, V_ = x / .050, (y - by) / .050; z = np.hypot(U, V_) < 1.7; big = np.where(z, signsdf(U, V_, np.full(len(x), k)), big); near = np.maximum(near, z * 1.)
     return np.where(near > 0, big, sd), near
 def hard(k, P, sv, N, ed_):
     """Feathers: ink, a sheen that wanders from violet to petrol, fine barbs, and on the long ones the gold writing: notches across the shaft."""
@@ -358,16 +358,16 @@ def hard(k, P, sv, N, ed_):
         if n == 'toe' and z.any(): e2 = np.abs((t[z] * 11) % 1 - .5) * 2; dk = smooth(.62, .96, e2) * smooth(.62, .40, x01[z]); c[z] = mix(c[z], hexc('#14111d'), dk * .85); hm[z] -= .0016 * dk
         if n[:4] == 'page' and z.any():
             s_, X, Pz = t[z], 2 * x01[z] - 1, P[z]; no = int(n[4]); L_, W_ = .80, .084; edge_ = .60 + .06 * np.sin(X * 3.1 + no * 2.) + .035 * np.sin(X * 11. + no * 5.) + .05 * (noise3(np.c_[X * 5., s_ * 3., 0 * X + no], 1.6, 2) - .5) * 2 - .10 * np.exp(-(X / .10) ** 2); w_ = smooth(-.030, .030, s_ - edge_); barb = .5 + .5 * np.sin((s_ * L_ - np.abs(X) * .030) * 6.283 / .0085)
-            pap = mix(hexc('#f8ecd0'), hexc('#ecd6a8'), smooth(.55, 1., np.abs(X)) * .7 + .30 * (noise3(Pz, 26., 3) - .5)); pap = pap * (1 - .30 * smooth(.10, .0, s_))[:, None]; col = pap; sd_, big = script(X, s_, L_, W_, no); inkc = smooth(.10, -.06, sd_) * smooth(edge_ - .035, edge_ - .055, s_) * smooth(.10, .13, s_); col = mix(col, hexc('#4a2a96'), inkc * (1 - big) * .42); halo = big * smooth(.95, .0, sd_) * smooth(edge_ - .03, edge_ - .08, s_); col = mix(col, hexc('#ffd98a'), halo * .55); col = mix(col, hexc('#ffb52e'), inkc * big)
+            pap = mix(hexc('#f8ecd0'), hexc('#ecd6a8'), smooth(.55, 1., np.abs(X)) * .7 + .30 * (noise3(Pz, 26., 3) - .5)); pap = pap * (1 - .30 * smooth(.10, .0, s_))[:, None]; col = pap; sd_, big = script(X, s_, L_, W_, no); inkc = smooth(.10, -.06, sd_) * smooth(edge_ - .035, edge_ - .055, s_) * smooth(.10, .13, s_); col = mix(col, hexc('#7a5aa8'), inkc * (1 - big) * .50); halo = big * smooth(.95, .0, sd_) * smooth(edge_ - .03, edge_ - .08, s_); col = mix(col, hexc('#c7a2ff'), halo ** 1.5 * .50); col = mix(col, hexc('#4a17b8'), inkc * big)
             fe = mix(hexc('#120f1e'), mix(hexc(VIO), hexc('#4c2fd0'), .4), smooth(.45, 1., np.abs(X)) * (.40 + .35 * barb) + .10); shaft = smooth(.050, .022, np.abs(X)) * smooth(.98, .90, s_); fe = mix(fe, hexc('#f0c75a'), shaft * .75); rim = np.exp(-((s_ - edge_) / .020) ** 2); col = mix(col, fe, w_); col = mix(col, hexc('#5a34c8'), rim * .55); c[z] = col; hm[z] = -.0008 * barb * w_ - .0006 * inkc; r[z] = lerp(.80, .42, w_)
-            lamp = np.exp(-s_ / .16) * (1 - w_); thru = np.exp(-np.clip(np.abs(Pz[:, 0]) - .18, 0, None) / .34) * np.exp(-s_ / .42) * (1 - w_); e_[z] = mix(hexc('#ffd694'), hexc('#ff9ec0'), smooth(.1, .6, s_)) * (thru * .62 + lamp * .18)[:, None] + hexc('#ffc247') * (inkc * big * .95 + halo * .26)[:, None] + hexc('#7b4be0') * (rim * .22)[:, None] + pap * (.07 * (1 - w_))[:, None] + hexc('#f0c75a') * (w_ * shaft * .25)[:, None]; continue
+            lamp = np.exp(-s_ / .16) * (1 - w_); thru = np.exp(-np.clip(np.abs(Pz[:, 0]) - .18, 0, None) / .34) * np.exp(-s_ / .42) * (1 - w_); e_[z] = mix(hexc('#ffd694'), hexc('#ff9ec0'), smooth(.1, .6, s_)) * ((thru * .50 + lamp * .16) * (1 - inkc * lerp(.55, 1., big)) * (1 - halo * .5))[:, None] + hexc('#7a35ff') * (inkc * big * .50 + halo ** 2 * .10)[:, None] + hexc('#7b4be0') * (rim * .22)[:, None] + pap * (.07 * (1 - w_) * (1 - inkc * big))[:, None] + hexc('#f0c75a') * (w_ * shaft * .25)[:, None]; continue
         if n == 'leaf' and z.any(): s_, X = t[z], 2 * x01[z] - 1; c[z] = mix(hexc('#ead4a8'), hexc('#b99762'), smooth(.80, 1., np.maximum(np.abs(X), s_)) * .8); sd_, bg = script(X, s_, .46, .080, 1); c[z] = mix(c[z], hexc('#6a4a8c'), smooth(.10, -.06, sd_) * (1 - bg) * smooth(.14, .20, s_) * smooth(.94, .88, s_) * .40); e_[z] = hexc('#ffcf7a') * (.26 * np.exp(-s_ / .24))[:, None]; continue
-        if n == 'bpage' and z.any(): s_, u_ = t[z], x01[z]; sd_, big = script(u_ * 2 - 1, s_, .30, .110, 2); on = smooth(.10, -.06, sd_) * smooth(.06, .10, s_) * smooth(.94, .90, s_) * smooth(.06, .12, u_) * smooth(.96, .92, u_); c[z] = mix(mix(hexc('#fff6e0'), hexc('#ecd2a0'), smooth(.7, 1., u_) * .7), hexc('#5a2fb0'), on * (1 - big)); c[z] = mix(c[z], hexc('#e8a020'), on * big); e_[z] = mix(hexc('#ffd892') * .55, hexc('#ffc27a') * .85, np.exp(-u_ / .16)) * (1 - on * (1 - big))[:, None]; continue
+        if n == 'bpage' and z.any(): s_, u_ = t[z], x01[z]; sd_, big = script(u_ * 2 - 1, s_, .30, .110, 2); on = smooth(.10, -.06, sd_) * smooth(.06, .10, s_) * smooth(.94, .90, s_) * smooth(.06, .12, u_) * smooth(.96, .92, u_); c[z] = mix(mix(hexc('#fff6e0'), hexc('#ecd2a0'), smooth(.7, 1., u_) * .7), hexc('#5a2fb0'), on * (1 - big)); c[z] = mix(c[z], hexc('#4a17b8'), on * big); e_[z] = mix(hexc('#ffd892') * .55, hexc('#ffc27a') * .85, np.exp(-u_ / .16)) * (1 - on * lerp(.6, 1., big))[:, None] + hexc('#7a35ff') * (on * big * .45)[:, None]; continue
         if n == 'bsky' and z.any(): c[z] = mix(hexc('#2a1870'), hexc('#120a34'), t[z]); e_[z] = c[z] * .5 + hexc('#ffcf7a') * (.55 * np.exp(-x01[z] / .10))[:, None]; continue
         if n == 'pool' and z.any(): c[z] = mix(hexc('#120c26'), hexc('#3a1f8c'), smooth(.6, .95, t[z]) * .8); e_[z] = hexc('#6a3ae0') * (.30 * smooth(.62, .95, t[z]))[:, None]; continue
         if n == 'back' and z.any(): c[z] = c[z] * (1 + .16 * (noise3(P[z], 60., 3) - .5) * 2)[:, None]; continue
         if not q or not z.any(): continue
-        s_, X = t[z], 2 * x01[z] - 1; ax_ = np.abs(X); Pz = P[z]; fid = np.floor(noise3(np.round(Pz * 0) + n.__hash__() % 7, 1., 1) * 0); sh = .5 + .5 * np.sin(Pz[:, 1] * 5.2 + Pz[:, 2] * 3.7 + 1.2); C_ = mix(hexc(VIO), hexc(PET), sh); C_ = mix(C_, hexc(q['rim']), .5); lum = smooth(.46, 1., ax_) * smooth(.10, .45, s_) * (.50 if q['text'] else .82); C_ = C_ if q['text'] else mix(mix(hexc('#6a4fe6'), hexc('#2f8fc0'), sh), hexc(q['rim']), .25); barb = .5 + .5 * np.sin((s_ - ax_ * .16) * 6.283 * (70 if q['text'] else 26)); c[z] = mix(c[z], C_, lum * (.62 + .30 * barb)); c[z] = c[z] * (1 - .16 * barb)[:, None] * (1 - .55 * smooth(.16, .0, s_))[:, None]; hm[z] -= .0007 * barb
+        s_, X = t[z], 2 * x01[z] - 1; ax_ = np.abs(X); Pz = P[z]; fid = np.floor(noise3(np.round(Pz * 0) + n.__hash__() % 7, 1., 1) * 0); sh = .5 + .5 * np.sin(Pz[:, 1] * 5.2 + Pz[:, 2] * 3.7 + 1.2); C_ = mix(hexc(VIO), hexc(PET), sh); C_ = mix(C_, hexc(q['rim']), .5); lum = smooth(.46, 1., ax_) * smooth(.10, .45, s_) * (.50 if q['text'] else .82); C_ = C_ if q['text'] else mix(mix(hexc('#6a4fe6'), hexc('#2f8fc0'), sh), hexc(q['rim']), .25); barb = .5 + .5 * np.sin((s_ - ax_ * .16) * 6.283 * (70 if q['text'] else 26)) if n not in ('beard', 'brow') else .5 + .5 * np.sin(X * 11. + 2.2 * noise3(np.c_[X, s_ * 2.5, 0 * X], 2., 2) * 3.) * .6; c[z] = mix(c[z], C_, lum * (.62 + .30 * barb)); c[z] = c[z] * (1 - .16 * barb)[:, None] * (1 - .55 * smooth(.16, .0, s_))[:, None]; hm[z] -= .0007 * barb
         if n in ('beard', 'brow'): continue
         if not q['text']: e_[z] = C_ * (lum * .13 + .05 * smooth(.55, 1., s_) * smooth(.3, .9, ax_))[:, None]
         if not q['text']: g = smooth(.10, .03, ax_) * smooth(.95, .75, s_); c[z] = mix(c[z], hexc('#3f3770'), g * .7); continue
@@ -379,4 +379,4 @@ def hard(k, P, sv, N, ed_):
 K._hard, K._skin = hard, skin; K.shade = (.42, .40, .66)
 from wonder import wonder
 wonder(K, sky='chart', window=['bsky'], colors=['#140b3a', '#6a3fd8', '#ffdf9a'], ends=[(f'gown{i}', .72) for i in range(4)], shed=[f'page{i}' for i in range(4)], into='paper', power=(.02, 2.10, .10), reach=.27, flow=[(f'gown{i}', .5) for i in range(4)], trace='light')
-if __name__ == '__main__': K.save(tris=33000)
+if __name__ == '__main__': K.save(tris=26500)

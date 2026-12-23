@@ -126,8 +126,9 @@ const X = {
 };
 
 /** One thing of the class drops from the sky onto a spot and lands after T seconds. */
-export function fall(f, k, p, T, size, delay = 0, impact = true) {
-  const x = p.x, y = p.y, z = p.z, h = 11, ang = R(0, TAU), lean = k.cls === 'light' || k.cls === 'electric' ? 0 : 2.6, sx = x + Math.sin(ang) * lean, sz = z + Math.cos(ang) * lean, B = k.fallBody;
+export function fall(f, k, p, T, size, delay = 0, impact = true) { return f.paced(1, () => fall_(f, k, p, T, size, delay, impact)); }
+function fall_(f, k, p, T, size, delay, impact) {
+  const x = p.x, y = p.y, z = p.z, h = 11 + Math.max(0, size - 1.6) * 3, ang = R(0, TAU), lean = k.cls === 'light' || k.cls === 'electric' ? 0 : 2.6, sx = x + Math.sin(ang) * lean, sz = z + Math.cos(ang) * lean, B = k.fallBody;
   if (k.sign?.fall) k.sign.fall(f, k, x, y, z, sx, sz, h, T, size, delay);
   else if (B) { const t = T, vx = (x - sx) / t, vz = (z - sz) / t, vy = -(h) / t; c.set(vx, vy, vz).normalize(); const q = new THREE.Quaternion().setFromUnitVectors(UP, c); if (B.stick) { /* geometry base sits behind the tip: shift so that the tip meets the ground */ }
     const P = { ...(k.grow && B.geo === k.grow.geo ? k.grow : k.chunk), geo: B.geo, g: -0.05, vary: 0.1, spin: B.stick ? 0 : 6, axis: undefined }; if (B.a) P.a = k.c(B.a, 0.9); if (B.geo === 'star') { P.a = k.chunk.b; P.b = k.hoop.b; P.emit = 0.3; }

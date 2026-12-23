@@ -44,6 +44,7 @@ export class Hands {
     const C = this.C, a = this.a, T = a.fight, P = this.pad, human = T.role === 'human', A = T.act; P.read(); if (!P.on) { this.clear(); return; }
     if (this.t > 0 && !(T.flinchT > 0) && (this.t -= dt) <= 0) this.name = ''; /* a wish made while you are being hit waits for the end of the flinch */ for (const n of P.tap) { this.name = n; this.t = TUNE.buffer; if (n === 'attack') this.beat(T, A); } if (!P.local && P.moving && a.moveTo && C.moveScale(a) > 0) { V.set(a.pos.x + P.x * 4, a.pos.y, a.pos.z + P.z * 4); a.moveTo(V, a.top || 7); }
     if (A && A.key) A.holding = !!P.hold['ability' + A.key];
+    if (T.ride) { if (P.local && C.g.input.hit('jump')) this.name = 'dodge'; if (this.name === 'dodge') { this.name = ''; C.leapOff(a, 'jump'); return; } T.guard = false; }
     if (T.held) { if (P.tap.length) { T.held.t -= 0.13; if (P.local) C.shake(0.08, 0.1); } return; }
     if (this.name.startsWith('swap')) { const i = +this.name[4] - 1; if (C.swapKey(a, i, this)) { this.name = ''; return; } }
     const free = human ? C.bodyFree(a) : 2; if (free < 2) { // swimming, climbing, gliding: no wrong motions. Rings can still be called, companions still listen, and under the glider single blades still fly
@@ -63,7 +64,7 @@ export class Hands {
     } else if (!hold && T.charging) { const k = T.charging, sharp = k >= 1 && C.time - T.fullAt < 0.22; this.drop(T); if (k > 0.4) { if (human) C.greatRing(a, k, sharp); else C.held(a, heldOf(a), k, sharp); } }
   }
   /** The next strike of the combo. It may start as soon as the one before has landed, and cuts short the end of an ability. */
-  strike(a, T) { const C = this.C, A = T.act; if (T.charging) return false; if (A) { if (A.basic ? !(A.phase === 'rec' && A.rt >= A.rec * 0.28) : !(A.phase === 'rec' && A.rt >= A.rec * 0.45)) return false; C.endAction(A); } if (T.role !== 'human' && C.height(a) > 1.4 && !T.nodrop) { C.drop(a); return true; } return !!C.basic(a); }
+  strike(a, T) { const C = this.C, A = T.act; if (T.charging) return false; if (A) { if (A.basic ? !(A.phase === 'rec' && A.rt >= A.rec * 0.28) : !(A.phase === 'rec' && A.rt >= A.rec * 0.45)) return false; C.endAction(A); } if (T.role !== 'human' && !T.ride && C.height(a) > 1.4 && !T.nodrop) { C.drop(a); return true; } return !!C.basic(a); }
   /** Trick 'beat': pressing attack in the moment a strike lands. Early mashing breaks the rhythm. */
   beat(T, A) { if (T.trick?.id !== 'beat' || !A?.basic) { if (T.trick?.id === 'beat' && T.comboT <= 0) T.streak = 0; return; } const ok = A.phase === 'on' || (A.phase === 'rec' && A.rt < 0.13); if (ok) { T.streak = Math.min(3, (T.streak || 0) + 1); T.onBeat = true; if (T.streak >= 2) this.C.tricked(this.a); this.C.sound('beat', this.a, 0.5); } else if (A.phase === 'wind') { T.streak = 0; T.onBeat = false; } }
 }

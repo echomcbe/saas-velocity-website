@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { CLASSES, IDX, PAL, pal, tint } from './fx/palette.js';
 import { makeAtlases } from './fx/atlas.js';
-import { U, Ground } from './fx/gpu.js';
+import { U, Ground, paceOf } from './fx/gpu.js';
 import { Sprites } from './fx/sprites.js';
 import { Debris } from './fx/debris.js';
 import { Strands, Trails } from './fx/strands.js';
@@ -14,6 +14,7 @@ import { buildKits } from './fx/kits.js';
 import { extras } from './fx/extras.js';
 import { Shades } from './fx/shades.js';
 import { ownPal } from './fx/palette.js';
+import { stampDust, weakspot } from './fx/giant.js';
 import { KINDS } from './fx/cast.js';
 import { fall } from './fx/extras.js';
 import { Wonders } from './fx/wonder.js';
@@ -27,7 +28,7 @@ const num = (a, b) => (Number.isFinite(a) ? a : b);
 const PALE = { snow: 1, ice: 0.85, sand: 0.6, stone: 0.65, rock: 0.25, shallow: 0.2, wood: 0.1 };
 
 export class FX {
-  constructor(game) { this.g = game; this.time = 1; this.jobs = []; this.drivers = []; this.slow = []; this.density = 1; this.day = 1; this.pale = this.paleTo = 0; this.look = 0; this.tier = game.quality?.name || 'medium'; }
+  constructor(game) { this.g = game; this.time = 1; this.jobs = []; this.drivers = []; this.slow = []; this.density = 1; this.day = 1; this.pale = this.paleTo = 0; this.look = 0; this.tier = game.quality?.name || 'medium'; this.pace = 1; }
 
   async init() {
     const g = this.g, parts = g.quality?.parts || 2400, calm = g.settings?.v?.reducedMotion; this.density = Math.min(1.35, Math.max(0.5, parts / 2400)) * (calm ? 0.6 : 1); const k = this.tier === 'low' ? 0.7 : 1;
@@ -64,15 +65,16 @@ export class FX {
 
   // ---------- public effects
   /** the hit of a class: sparks, its ring, its pieces */
-  burst(pos, { cls = 'light', size = 1, power = 1, dir = null, ground = true, blink = false } = {}) { const k = this.kit(cls), s = size, x = pos.x, y = pos.y, z = pos.z, p = 0.6 + 0.4 * power;
+  burst(pos, o = {}) { return this.paced(paceOf(o.size || 1), () => this.burst_(pos, o)); }
+  burst_(pos, { cls = 'light', size = 1, power = 1, dir = null, ground = true, blink = false } = {}) { const k = this.kit(cls), s = size, x = pos.x, y = pos.y, z = pos.z, p = 0.6 + 0.4 * power;
     if (blink) { this.hoops.add({ ...k.hoopLit, fade: 0.7 }, x, y, z, null, 1.5 * s, 0.15 * s, 0.28); this.sprites.spray(k.gather, x, y, z, 14, 1, null, 1.3 * s); this.sprites.spray(k.bits, x, y, z, 6, s * 0.8); this.sprites.spray(k.puffSoft, x, y, z, 4, s); this.strands.helix(k.line, v1.set(x, y - s, z), v2.set(x, y + s, z), 0.2 * s, 0.9 * s, 1.3, 0.32, 0, 1, 6, 0.24 * s); this.lights.add(pos, k.light, 0.5 * s, 0.25); return; }
     this.hoops.add(k.hoop, x, y, z, null, 0.22 * s, 1.15 * s, 0.42); if (!k.sign.hit) this.domes.add(k.dome, x, y, z, 0.12 * s, 0.62 * s, 0.3); else k.sign.hit(this, k, x, y, z, s, power); this.sprites.spray(k.spark, x, y, z, 14 * p, s * 0.9); this.sprites.spray(k.bits, x, y, z, 6 * p, s * 0.85); this.sprites.spray(k.puff, x, y, z, 3 * p, s * 0.7, null, 0, 0.05); this.debris.spray(k.chunk, x, y, z, 5 * p, s * 0.8);
     k.burst?.(this, x, y, z, s, p, dir); this.lights.add(pos, k.light, 0.55 * s, 0.32); if (ground && k.mark && y - this.floorAt(x, y, z) < 1.1 * s) this.mark(k, x, y, z, 0.9 * s, 2.2); }
   mark(k, x, y, z, r, life, delay = 0, o = k.mark) { return this.decals.add(o.code, x, y, z, r * 0.7, r, life, { ...o, grow: 0.08, fadeIn: 0.02, fadeOut: 0.55, inner: o.inner ?? 1 }, delay); }
 
   shockwave(pos, { cls = 'light', radius = 6, height = 0, time = 0, wall = true, mark = true, power = 1, soft = false } = {}) { if (soft) { const k = this.kit(cls), R = radius; this.decals.add(k.hoop.tile, pos.x, pos.y, pos.z, R * 0.25, R, 0.6 + R * 0.05, { ...k.hoop, grow: 1, fadeIn: 0.05, fadeOut: 0.35, inner: 0 }); this.sprites.spray(k.puffRing, pos.x, pos.y + 0.2, pos.z, 5, 0.5 + R * 0.06, null, R * 0.2); this.sprites.spray(k.sparkRing, pos.x, pos.y + 0.2, pos.z, 6, 0.5 + R * 0.06, null, R * 0.2); return; } const k = this.kit(cls), x = pos.x, y = pos.y, z = pos.z, R = radius, T = time || 0.45 + R * 0.055, h = height || 0.55 + R * 0.16;
-    if (wall) this.walls.add(k.wall, x, y, z, R * 0.12, R, h, T); if (mark) this.decals.add(k.hoop.tile, x, y, z, R * 0.15, R * 1.04, T * 1.35, { ...k.hoop, alpha: 0.9, grow: 0.8, fadeIn: 0.03, fadeOut: 0.4, inner: 0, spin: (k.hoop.spin || 0) * 0.5 }); const m = Math.min(1.6, 0.6 + R * 0.1), P = k.puffRing;
-    this.sprites.spray(P, x, y + 0.3, z, (8 + R * 1.6) * power, m, null, R * 0.2); this.sprites.spray(k.sparkRing, x, y + 0.3, z, (10 + R * 1.5) * power, m, null, R * 0.25); this.debris.spray(k.chunkRing, x, y + 0.25, z, (4 + R) * power, m * 0.85, null, R * 0.25); k.shock?.(this, x, y, z, R, T, m); this.lights.add(v1.set(x, y + 1.2, z), k.light, 0.5 + R * 0.12, T); }
+    if (wall) this.walls.add(k.wall, x, y, z, R * 0.12, R, h, T); if (mark) this.decals.add(k.hoop.tile, x, y, z, R * 0.15, R * 1.04, T * 1.35, { ...k.hoop, alpha: 0.9, grow: 0.8, fadeIn: 0.03, fadeOut: 0.4, inner: 0, spin: (k.hoop.spin || 0) * 0.5 }); const m = R < 10 ? 0.6 + R * 0.1 : Math.min(4, 1.6 + (R - 10) * 0.13), P = k.puffRing;
+    this.sprites.spray(P, x, y + 0.3, z, Math.min(30, 8 + R * 1.6) * power, m, null, R * 0.2); this.sprites.spray(k.sparkRing, x, y + 0.3, z, Math.min(30, 10 + R * 1.5) * power, m, null, R * 0.25); this.debris.spray(k.chunkRing, x, y + 0.25, z, Math.min(16, 4 + R) * power, m * 0.85, null, R * 0.25); k.shock?.(this, x, y, z, R, T, m); this.lights.add(v1.set(x, y + 1.2, z), k.light, 0.5 + R * 0.12, T); }
 
   /** follows from and to as long as they live: pass vectors you keep updating. Returns { set(from,to), stop() } */
   beam(from, to, { cls = 'light', width = 0.6, time = 0.8, hold = 0, impact = true } = {}) {
@@ -108,7 +110,7 @@ export class FX {
     const out = { pos: p.pos, set(v, w) { if (v && v !== p.pos) p.pos.copy(v); aim(w); move(); }, stop: (hit) => { if (!on) return; on = false; d.off = true; for (const a of parts) a.kill(); for (const f of stops) f(); const x = p.pos.x, y = p.pos.y, z = p.pos.z; if (p.ground) { this.sprites.spray(k.puffSoft, x, y + 0.3, z, 3, size * 0.5, null, size * 0.4); this.sprites.spray(k.bitsUp, x, y + 0.3, z, 4, size * 0.5, null, size * 0.3); } else if (hit) this.sprites.spray(k.spark, x, y, z, 5, 0.6 * size); else { this.sprites.spray(k.bits, x, y, z, 4, 0.55 * size); this.sprites.spray(k.puffSoft, x, y, z, 2, 0.55 * size); } } }; return out;
   }
   /** something of the class falls out of the sky and lands on pos after `time` seconds. The landing itself is burst + shockwave, or land:true */
-  drop(pos, { cls = 'light', time = 0.6, radius = 1.6, land = false } = {}) { const k = this.kit(cls), y = this.floorAt(pos.x, pos.y, pos.z), p = { x: pos.x, y, z: pos.z }; this.decals.add(k.hoop.tile, p.x, y, p.z, radius * 1.05, radius * 0.55, time * 1.1, { ...k.hoop, alpha: 0.7, grow: 1, fadeIn: 0.15, fadeOut: 0.85, inner: 0.6 }); fall(this, k, p, Math.max(0.2, time), Math.min(2.2, 0.35 + radius * 0.5), 0, land); }
+  drop(pos, { cls = 'light', time = 0.6, radius = 1.6, land = false } = {}) { const k = this.kit(cls), y = this.floorAt(pos.x, pos.y, pos.z), p = { x: pos.x, y, z: pos.z }; this.decals.add(k.hoop.tile, p.x, y, p.z, radius * 1.05, radius * 0.55, time * 1.1, { ...k.hoop, alpha: 0.7, grow: 1, fadeIn: 0.15, fadeOut: 0.85, inner: 0.6 }); fall(this, k, p, Math.max(0.2, time), (radius < 3.7 ? 0.35 + radius * 0.5 : 2.2 * Math.pow(radius / 3.7, 0.75)), 0, land); }
 
   trail(object, { cls = 'light', width = 0.35, time = 0.45, second = false, paint = null } = {}) { const k = this.kit(cls), P = paint || (second ? k.line2 : k.line); const A = object?.isObject3D ? this.actorOf(object) : null, up = A ? (A.height || 1.8) * 0.42 : 0; return this.trails.add(A ? (v) => { object.getWorldPosition(v); v.y += up; } : object, P, width, time); }
   /** the body that owns this root: its trail then flies at chest height, not along the floor */
@@ -122,12 +124,12 @@ export class FX {
       if (feet && rg > 1.05) { rg = 0; this.decals.add(k.hoop.tile, p.x, p.y, p.z, r * 1.5, r * (rage ? 3 : 2.1), 1.5, foot); } if (sw > 1.1 / strength) { sw = Math.random() * 0.4; this.strands.helix(rage ? k.line : wind, c1.set(p.x, p.y + 0.1, p.z), c2.set(p.x, p.y + h * 1.05, p.z), r * 1.5, r * 0.9, 1.1, 0.95, 0, 0.8 + s * 0.2, 2.2); }
       if ((buff || rage) && bf > (rage ? 0.8 : 1.3)) { bf = 0; this.hoops.add(up, p.x, p.y + 0.1, p.z, UP, r * 2, r * 1.5, 0.75, 0, vel.set(0, h * 1.1 / 0.75, 0)); } }); return () => { d.off = true; };
   }
-  /** a dome of the class with two rings running over it. Pops when it ends */
+  /** a dome of the class with a ring at the feet and one above the head. Pops when it ends */
   shield(actor, cls, time = 0) {
     const k = this.kit(cls), D = this.domes, H = this.hoops, h = actor.height || 1.8, R = Math.max(h * 0.68, (actor.radius || 0.5) * 1.75) + 0.15, T = time || 60, p = actor.pos, cy = () => actor.pos.y + h * 0.5, n = new THREE.Vector3(), i = D.add({ ...k.dome, alpha: 0.95 }, p.x, cy(), p.z, 0.1, R, T, { mode: 1, flat: Math.min(1.15, Math.max(0.85, h * 0.6 / R + 0.15)), floor: p.y }), g = D.pool.gen[i]; let on = true, hit = 0;
-    const rs = [0, 1].map((j) => { const q = H.add({ ...k.hoop, fade: 0.985, alpha: 0.9 }, p.x, cy(), p.z, UP, R * 1.06, R * 1.06, T, 0.1, null, 1.2); return { q, g: H.pool.gen[q], j }; });
+    const flat = Math.min(1.15, Math.max(0.85, h * 0.6 / R + 0.15)), rs = [[-0.66, 0.84], [0.84, 0.62]].map(([v, w], j) => { const off = v * R * flat, q = H.add({ ...k.hoop, fade: 0.985, alpha: 0.9 }, p.x, cy() + off, p.z, UP, R * w, R * w, T, 0.1, null, j ? -1.4 : 1.2); return { q, g: H.pool.gen[q], j, off }; }); /* one ring at the feet, one above the head: the body and the face stay free */
     const end = () => { if (!on) return; on = false; d.off = true; D.finish(i, g); for (const r of rs) H.finish(r.q, r.g, 0.12); const y = cy(); this.sprites.spray(k.spark, actor.pos.x, y, actor.pos.z, 14, 0.9, null, R * 0.9); this.sprites.spray(k.bits, actor.pos.x, y, actor.pos.z, 7, 0.8, null, R * 0.9); this.debris.spray(k.chunk, actor.pos.x, y, actor.pos.z, 4, 0.7); this.hoops.add(k.hoop, actor.pos.x, y, actor.pos.z, null, R, R * 1.5, 0.3); };
-    const d = this.drive(T, (u, dt, age) => { if (actor.alive === false) return false; const q = actor.pos, y = cy(); D.move(i, g, q.x, y, q.z, q.y); for (const r of rs) H.move(r.q, r.g, q.x, y, q.z, n.set(Math.sin(age * 1.1 + r.j * 2.4) * 0.9, 0.75, Math.cos(age * 1.3 + r.j * 2.4) * 0.9).normalize()); if ((hit += dt) > 0.28) { hit = 0; this.sprites.spray(k.mote, q.x, y, q.z, 1, 1, null, R * 0.95); } }, () => end()); return end;
+    const d = this.drive(T, (u, dt, age) => { if (actor.alive === false) return false; const q = actor.pos, y = cy(); D.move(i, g, q.x, y, q.z, q.y); for (const r of rs) H.move(r.q, r.g, q.x, y + r.off, q.z, n.set(Math.sin(age * 1.1 + r.j * 2.4) * 0.17, 1, Math.cos(age * 1.3 + r.j * 2.4) * 0.17).normalize()); if ((hit += dt) > 0.28) { hit = 0; this.sprites.spray(k.mote, q.x, y, q.z, 1, 1, null, R * 0.95); } }, () => end()); return end;
   }
 
   /** kind: 'mark' (the class's own mark), 'pool' (a living patch of the element), 'crack', 'scorch', 'frost', 'splat', 'ring' (its emblem), 'trap', 'arena', 'safe'. returns stop(fade) */
@@ -141,12 +143,21 @@ export class FX {
   }
 
 
-  /** warning on the ground before an attack. circle: radius. cone: radius + angle (radians, whole opening). line: length + width (or radius = half width). returns cancel() */
-  telegraph(shape, { pos, yaw = 0, radius = 3, length = 0, angle = 1.2, width = 0, time = 1, cls = 'fire', color = null, soft = false, hard = false } = {}) { const c = color ? (Array.isArray(color) ? color : new THREE.Color(color).toArray()) : this.kit(cls).warn; const h = shape === 'line' ? this.warn.add(shape, pos.x, pos.y, pos.z, yaw, length || 8, width || radius * 2, time, c, soft ? 0.65 : 1, hard ? 1 : 0) : this.warn.add(shape, pos.x, pos.y, pos.z, yaw, radius || length, shape === 'cone' ? angle : 6.3, time, c, soft ? 0.65 : 1, hard ? 1 : 0); return () => h.pool.kill(h.i, h.gen); }
+  /** warning on the ground before an attack. circle: radius. cone: radius + angle (radians, whole opening). line: length + width (or radius = half width). inner (circle, cone): closer than this many metres it stays empty and safe. returns cancel() */
+  telegraph(shape, { pos, yaw = 0, radius = 3, length = 0, angle = 1.2, width = 0, time = 1, cls = 'fire', color = null, soft = false, hard = false, inner = 0 } = {}) { const c = color ? (Array.isArray(color) ? color : new THREE.Color(color).toArray()) : this.kit(cls).warn; const h = shape === 'line' ? this.warn.add(shape, pos.x, pos.y, pos.z, yaw, length || 8, width || radius * 2, time, c, soft ? 0.65 : 1, hard ? 1 : 0) : this.warn.add(shape, pos.x, pos.y, pos.z, yaw, radius || length, shape === 'cone' ? angle : 6.3, time, c, soft ? 0.65 : 1, hard ? 1 : 0, inner); return () => h.pool.kill(h.i, h.gen); }
 
   /** kinds: hit crit hurt heal miss weak strong block xp text */
   number(pos, text, o = {}) { this.numbers.add(pos, text, typeof o === 'string' ? { kind: o } : o); }
-  shake(amount = 0.4, time = 0.35) { this.shaker.add(amount, time); }
+  /** size: of the thing that shakes the ground. A giant shakes deep and slow, a small one short and fine */
+  shake(amount = 0.4, time = 0.35, size = 1) { this.shaker.add(amount, time * Math.min(1.8, Math.max(1, paceOf(size))), Math.min(1, Math.max(0, (size - 1.4) / 4))); }
+  /** a heavy foot, tail or body comes down. size: of the creature in metres. Dust ring of about 0.3 x size, the ground shakes less the farther away the camera is. cls: the element answers too. power 0.5 a step, 1 a stamp, 1.6 a landing or fall */
+  stamp(pos, { size = 6, cls = null, power = 1, shake = true, mark = power >= 1 } = {}) {
+    const s = size / 3, R = Math.max(0.6, size * 0.3 * (0.72 + 0.28 * power)), x = pos.x, z = pos.z, y = this.floorAt(x, pos.y, z), wet = (this.g.world?.waterAt?.(x, z) ?? -1e9) >= y - 0.03, cam = this.g.camera?.position, d = cam ? Math.hypot(cam.x - x, cam.y - y, cam.z - z) : 10, m = Math.max(0.2, Math.min(3.4, 0.2 + s * 0.62)); if (d > 40 + size * 5) return;
+    this.paced(paceOf(s), () => { stampDust(this, x, y, z, R, m, power, wet, d); if (cls) { const k = this.kit(cls); this.decals.add(k.hoop.tile, x, y, z, R * 0.2, R * 1.1, 0.8, { ...k.hoop, alpha: 0.75, grow: 0.7, fadeIn: 0.04, fadeOut: 0.35, inner: 0 }); this.sprites.spray(k.sparkRing, x, y + 0.2, z, 8 * power, m * 0.8, null, R * 0.4); } if (mark && !wet) this.decals.add(12, x, y, z, R * 1.05, R * 1.2, 3.2, { a: [0.05, 0.035, 0.022], b: [0.012, 0.008, 0.005], alpha: 0.8, add: 0, grow: 0.06, fadeIn: 0.02, fadeOut: 0.5, inner: 1 }); });
+    if (shake) { const near = Math.max(0, 1 - d / (14 + size * 3.2)), a = Math.min(1.1, size / 16) * power * near * near; if (a > 0.02) this.shake(a, 0.34, s); }
+  }
+  /** a weak place on a big body: a slowly turning broken ring of light round a crystal. pos: () => Vector3. returns { set(k 0..1 how far it is broken), hit(), break(), stop() } */
+  weakspot(actor, o) { return weakspot(this, actor, o); }
   /** the daylight goes for a moment: a soft veil behind all effects. amount 0..1, time in seconds */
   dim(cls = 'dark', amount = 0.5, time = 0.8) { const calm = this.g.settings?.v?.reducedMotion, c = this.kit(cls).c('deep', 0.4); this.night.add(c, Math.min(0.72, amount) * (calm ? 0.5 : 1) * (0.45 + 0.55 * this.day), time); }
   flash(color = '#ffffff', amount = 0.35, time = 0.2) { const c = Array.isArray(color) ? color : PAL[color] ? pal(color).hot : new THREE.Color(color).toArray(); const calm = this.g.settings?.v?.reducedMotion; this.screen.add(c, Math.min(calm ? 0.14 : 0.8, amount), calm ? Math.max(0.35, time) : time, 0.35); }
@@ -154,7 +165,10 @@ export class FX {
   light(pos, color, power = 1, time = 0.4) { const c = Array.isArray(color) ? color : PAL[color] ? this.kit(color).light : new THREE.Color(color).toArray(); return this.lights.add(pos, c, Math.min(2.4, power > 3 ? power / 6 : power), time); }
   /** frozen after-image of an actor (or any Object3D) in the colours of a class */
   ghost(actor, { cls = 'electric', time = 0.4, strength = 1 } = {}) { const k = this.kit(cls, actor); const G = k.ghost || [k.dome.a, k.dome.b]; this.ghosts.add(actor.root || actor, G[0], G[1], time, Math.min(0.6, Math.max(0.2, k.add * 0.7)), strength); }
-  scale(actor) { const h = actor?.height || 1.8; return Math.min(2.6, Math.max(0.65, h / 2.2)); }
+  /** size of the effects of a body: 1 for a creature of about 3 m, 0.3 for a wren, about 5 for a giant of 26 m */
+  scale(actor) { const h = actor?.height || 1.8, L = actor?.size, q = L > 0 ? (h / 2.2 + L / 3) * 0.5 : h / 2.2; return q > 1 ? Math.min(6, Math.pow(q, 0.8)) : Math.max(L > 0 ? 0.3 : 0.65, Math.pow(q, 0.9)); }
+  /** everything short that begins inside fn takes `pace` times as long */
+  paced(pace, fn, a, b, c) { const q = this.pace; this.pace = pace; try { return fn(a, b, c); } finally { this.pace = q; } }
 
   /** world place of the creature's power source this frame (mark `power` of its model), or null when it has none */
   source(actor, out) { return this.wonders?.source(actor, out) || null; }
@@ -170,5 +184,6 @@ export class FX {
   fishline(from, to, o) { return fishline(this, from, to, o); }
 
   /** complete show for a move. returns { hits:[seconds from now], end, pos, cancel(), trigger() }. extra options: range, radius, time, wind, power, onHit(pos,target), scale */
-  cast(kind, cls, o = {}) { const f = KINDS[kind] || KINDS.burst, k = this.kit(cls, o.actor); if (o.finisher) { this.grand = this.time + 1.1; this.dim(cls, cls === 'dark' ? 0.66 : 0.3, 1); } return f(this, k, o); }
+  cast(kind, cls, o = {}) { return this.paced(o.combat ? paceOf(this.scale(o.actor) * (o.scale || 1)) : 1, () => this.cast_(kind, cls, o)); }
+  cast_(kind, cls, o) { const f = KINDS[kind] || KINDS.burst, k = this.kit(cls, o.actor); if (o.finisher) { this.grand = this.time + 1.1; this.dim(cls, cls === 'dark' ? 0.66 : 0.3, 1); } return f(this, k, o); }
 }

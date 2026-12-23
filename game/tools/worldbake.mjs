@@ -1,4 +1,5 @@
-// Shapes the 8 km world and writes assets/world/world.bin (heights and ground maps, compressed) and assets/world/world.json (river levels, spot heights).
+// Shapes the 8 km world and writes the plain land: tools/land/base.bin (heights and ground maps, compressed) and base.json (river levels, spot heights).
+// Then run `node tools/sculpt.mjs`: it gives the land its character and writes assets/world/world.bin and world.json, which the game loads.
 // node tools/worldbake.mjs [2048|1024] [preview.png]     Positions come from js/world/layout.js. Run it again after changing the layout.
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { fileURLToPath } from 'node:url';
 import { noise, fbm, eroded, clamp, lerp, smooth, rng } from '../js/util.js';
@@ -255,7 +256,7 @@ if (N === 2048 || !PREVIEW) {
   const idn = 1024, ida = new Uint8Array(idn * idn * 3); for (let j = 0; j < idn; j++) for (let i = 0; i < idn; i++) { const k = Math.floor((j + 0.5) * N / idn) * N + Math.floor((i + 0.5) * N / idn), o = (j * idn + i) * 3; ida[o] = RID[k]; ida[o + 1] = RID2[k]; ida[o + 2] = RBL[k] >> 1; }
   const parts = { h: q16(H, N, -230, 800), cf: q16(CF, CN, -20, 200), cc: q16(CC, CN, -20, 200), id: [delta(ida, 3)], c1: [delta(c1, 4)], c2: [delta(c2, 4)] }; const list = []; meta.parts = {}; let off = 0; for (const [n, a] of Object.entries(parts)) { meta.parts[n] = off; for (const b of a) { list.push(Buffer.from(b.buffer, b.byteOffset, b.byteLength)); off += b.length; } }
   meta.n = N; meta.cave = { n: CN, x: cx0, z: cz0, cell: cc }; meta.range = [-230, 800]; meta.caveRange = [-20, 200]; meta.ids = IDS; meta.version = Date.now().toString(36);
-  const gz = zlib.gzipSync(Buffer.concat(list), { level: 9 }); fs.mkdirSync(path.join(ROOT, 'assets/world'), { recursive: true }); fs.writeFileSync(path.join(ROOT, 'assets/world/world.bin'), gz); fs.writeFileSync(path.join(ROOT, 'assets/world/world.json'), JSON.stringify(meta)); log('wrote ' + (gz.length / 1e6).toFixed(2) + ' MB');
+  const gz = zlib.gzipSync(Buffer.concat(list), { level: 9 }); fs.mkdirSync(path.join(ROOT, 'tools/land'), { recursive: true }); fs.writeFileSync(path.join(ROOT, 'tools/land/base.bin'), gz); fs.writeFileSync(path.join(ROOT, 'tools/land/base.json'), JSON.stringify(meta)); log('now run node tools/sculpt.mjs; wrote ' + (gz.length / 1e6).toFixed(2) + ' MB');
 }
 if (PREVIEW) {
   const V = 1600, px = Buffer.alloc((V * 3 + 1) * V), tone = { halo: [214, 200, 150], cinderhorn: [74, 58, 56], frostmantle: [225, 234, 242], stormbreak: [96, 122, 96], empire: [180, 170, 112], elderwood: [58, 98, 52], duskmoor: [98, 94, 112], goldgrass: [198, 172, 82], cogspire: [128, 124, 104], bloomvale: [150, 176, 92], mirefen: [92, 112, 66], sunscar: [220, 178, 112], lanternport: [170, 160, 104], hollowdeep: [132, 122, 130], coral: [240, 224, 170], deep: [120, 120, 120], skyshards: [120, 160, 110] };

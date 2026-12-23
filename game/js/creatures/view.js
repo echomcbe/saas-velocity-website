@@ -16,15 +16,16 @@ export class View {
   // level 0 near, 1 far. Keeps the old shape on screen until the new one is ready.
   async want(level) {
     if (this.level === level || this.dead) return; this.level = level; const t = ++this.ticket, c = this.c; this.pending = true; let m = null;
-    await tools; try { m = modelJs?.loadCreature ? await modelJs.loadCreature(c.id, { stage: c.stage, far: level === 1 }) : null; } catch (e) { if (!View.warned) { View.warned = true; console.warn('creature model: ' + (e?.message || e)); } }
+    await tools; try { m = modelJs?.loadCreature ? await modelJs.loadCreature(c.id, { stage: c.stage, risen: !!c.risen, far: level === 1 }) : null; } catch (e) { if (!View.warned) { View.warned = true; console.warn('creature model: ' + (e?.message || e)); } }
     if (t !== this.ticket || this.dead) { if (m) release(m); return; }
     if (!m?.root) m = stand(c); this.set(m); this.pending = false;
   }
   set(m) {
     const was = this.anim, keep = was && KEEP.map((k) => was[k]); this.drop(); const c = this.c, r = m.root; this.model = m; this.root = r; this.info = m.info || {}; r.position.set(0, 0, 0); r.rotation.set(0, 0, 0); r.scale.setScalar(1); r.updateMatrixWorld(true);
     const bx = this.info.box?.isBox3 ? this.info.box : box.setFromObject(r), hy = bx.max.y - Math.min(0, bx.min.y), lz = bx.max.z - bx.min.z; this.native = Math.max(0.2, hy, lz); this.half.set((bx.max.x - bx.min.x) / 2, hy / 2, lz / 2).divideScalar(this.native);
-    c.fit?.(hy / this.native, lz / this.native, (bx.max.x - bx.min.x) / this.native); this.base = 1 / this.native; r.scale.setScalar(this.base); r.position.y = -Math.min(0, bx.min.y) * this.base * (c.nature.P.sea ? 0 : 1) + 0; (c.body || c.root).add(r); this.shadow = null; this.meshes = []; r.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.castShadow = false; o.frustumCulled = false; this.meshes.push(o); } });
+    c.fit?.(hy / this.native, lz / this.native, trunk(this.info, bx) / this.native); this.base = 1 / this.native; r.scale.setScalar(this.base); r.position.y = -Math.min(0, bx.min.y) * this.base * (c.nature.P.sea ? 0 : 1) + 0; (c.body || c.root).add(r); this.shadow = null; this.meshes = []; r.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.castShadow = false; o.frustumCulled = false; this.meshes.push(o); } });
     this.anim = m.anim || null; this.leans = !m.anim; if (!this.anim && animJs?.Animator) { try { this.anim = new animJs.Animator(r, c.data, this.info); } catch (e) { console.error('animator ' + c.id + ': ' + (e?.stack || e)); } }
+    if (this.anim?.feet) this.anim.onFoot = (i, at, power) => c.sys?.foot?.(c, at, power);
     if (this.shine) { const k = this.shine; this.shine = 0; this.pending = false; this.eyes(k); }
     if (this.last && this.anim) { this.move(this.last); if (keep) KEEP.forEach((k, i) => { if (keep[i] !== undefined && k in this.anim) this.anim[k] = keep[i]; }); } // the new model goes on in the middle of the same wing beat
     if (this.loop) this.play(this.loop, { loop: true, fade: 0 });
@@ -46,6 +47,9 @@ export class View {
   drop() { if (this.glint) { this.glint.dots?.geometry.dispose(); this.glint = null; } if (!this.root) return; this.root.removeFromParent(); this.anim?.dispose?.(); release(this.model); this.root = this.anim = this.model = null; }
   dispose() { this.dead = true; this.ticket++; this.drop(); }
 }
+
+/** How wide the body is without its wings, fins and manes: the trunk, or the feet where they stand wider (crabs, spiders). */
+function trunk(info, bx) { const w = bx.max.x - bx.min.x, R = info.rig; if (!(R?.half > 0)) return Math.min(w, (bx.max.z - bx.min.z) * 0.5); let feet = 0; for (const l of R.legs || []) if (l.F) feet = Math.max(feet, Math.abs(l.F.x)); return Math.min(w, Math.max(2.5 * R.half, feet * 1.7, (bx.max.z - bx.min.z) * 0.15)); }
 
 // ---- eyes in the dark: two soft points in front of the eyes, on the head bone ----
 const EYES = new Map(); let dotMat = null;

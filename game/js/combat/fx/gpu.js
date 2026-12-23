@@ -5,6 +5,10 @@ export const U = {
   uT: { value: 0 }, uNoise: { value: null }, uSpr: { value: null }, uSig: { value: null }, uGround: { value: null },
   uSunD: { value: new THREE.Vector3(0.4, 0.8, 0.3) }, uSunC: { value: new THREE.Color(1, 0.95, 0.85) }, uPaint: { value: new THREE.Vector2(0, 1) }, uAmbC: { value: new THREE.Color(0.45, 0.5, 0.55) },
 };
+/** how much slower a thing of size s moves than one of size 1: a giant takes its time, a wren is quick */
+export const paceOf = (s) => (s > 1.3 ? Math.min(2, Math.pow(s / 1.3, 0.42)) : s < 0.8 ? Math.max(0.72, Math.pow(s / 0.8, 0.3)) : 1);
+/** more pieces for big effects, fewer for tiny ones; keeps inside the budget */
+export const manyOf = (s) => (s > 1.3 ? Math.min(1.8, Math.sqrt(s / 1.3)) : s < 0.6 ? 0.7 : 1);
 export const PATCHES = 8, PN = 17; // ground tiles: 8 x 8 of 17 x 17 heights
 
 export const COMMON = /* glsl */`

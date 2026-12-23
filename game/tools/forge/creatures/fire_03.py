@@ -1,11 +1,11 @@
 """FIRE 3. BRANDAVAR, the Fire Carrier.
 ONE IDEA: the bushfire itself, that took the shape of a black kite the night it decided to save the villages. Half of him is ash, half of him still burns.
-Its story in its body: he flew low before the great fire with a burning stick and burned a strip, so that the big flames had nothing to eat. The strip runs down his breast as an open line of fire; the stick has grown together with his leg, burns at the end he carries and is green again at the other: grass comes back first where it burned.
+Its story in its body: he flew low before the great fire with a burning stick and burned a strip, so that the big flames had nothing to eat. The strip runs down his breast as an open line of fire.
 Impossible body: the wing is living flame. Black ash feathers lie before it and behind it; they are eaten away at the edges, glow there, and go up as sparks. The tail is a long fork of fire.
 Animal family: bird of prey: hooked beak, brow, talons, scythe wings.
 EYE: round and sunk deep, a coal: black heart, a crown of small flames round it, a dark crust.
-HIS RING: the twig bent into a hoop under his foot; where its two ends cross, it burns; one soot-black feather is tied below.
-MOTIF: the scythe / the blade that burns at its tip. COLOUR: blue-black ash; fire from pale gold through orange and crimson to a violet smoke edge; the one bright accent is the fresh green of the shoots.
+HIS RING: the ring of fire round his eye, the first thing that ever burned in him.
+MOTIF: the scythe / the blade that burns at its tip. COLOUR: blue-black ash; fire from pale gold through orange and crimson to a violet smoke edge.
 Power: the burning wing tips, a dozen feather ends tear loose and fly out in a wide fan with fire streaming behind them, the grass under him catches in a line, Tipfeather Fan.
 Feather tools (quill, hug, lay, loft) follow the ones written for sky_01."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -147,9 +147,10 @@ def flow(p, d, L_, sway, up_=V(0, 0, 0), m=16, waves=1.2, ph=0.):
     """A streaming centre line: d first direction, up_ where the draught pulls it, sway sideways."""
     d = unit(V(*d)); t = np.linspace(0, 1, m); return np.asarray(p, float) + d * (t * L_)[:, None] + V(*up_) * (L_ * t ** 2)[:, None] + V(*sway) * (L_ * np.sin(t * 6.283 * waves + ph) * t ** .8)[:, None]
 HB = lambda t: [('head', 1.)]
+NAPE = [len(CARDS)]
 for (y, z, L_, dy, w, dx, ce) in ((.082, -.060, .62, .42, .062, .20, 9), (.052, -.085, .74, .20, .070, .30, 11), (.016, -.095, .60, .00, .064, .38, 13), (-.016, -.090, .42, -.20, .050, .42, 15)): p, n = side(y, z); card(flow(p - n * .016, (dx, dy, -1.), L_ * H, (.02, .09, 0), (.05, .16, 0), 13, 1.0, y * 30), w * H * np.interp(np.linspace(0, 1, 13), [0, .15, .5, 1], [.55, 1, 1, .8]), n + V(0, .4, 0), ce, HB)
 for z, L_, dy, ce in ((-.070, .56, .36, 10), (-.120, .66, .14, 12), (-.160, .50, -.06, 14)): p, n = K.hit(h(0, 0, z), V(0, 1, 0), .3); card(flow(p * V(0, 1, 1) - V(0, .014, 0), (0, dy, -1), L_ * H, (.05, .05, 0), (0, .14, 0), 13, 1.0, z * 40), .058 * H, (1, .25, 0), ce, HB, mirror=False)
-nl = K.nline = catmull([N0 - fw * .04, N1, hc + V(0, 0, -.03)], 60)
+NAPE.append(len(CARDS)); nl = K.nline = catmull([N0 - fw * .04, N1, hc + V(0, 0, -.03)], 60)
 for i, t in enumerate(np.linspace(.90, .10, 9)):
     for j in range(12):
         a = PI * (j + .5 * (i % 2)) / 11
@@ -207,35 +208,13 @@ for A_, B_, bn, rows, k, L_, w, bk in ((LEG[0], LEG[1], 'baR', (.14, .28, .42, .
         for j in range(k): a = 2 * PI * (j + .5 * (i % 2)) / k; o = lerp(A_, B_, t); p, n = K.hit(o, V(np.cos(a), .05, np.sin(a)), .35); K.hug(p, (.02, -1, bk), n, L_ * (1 + .30 * max(0, -np.sin(a))), w, 'leg', bn, 'lance', .003 + .002 * (j % 2), .011, .24, m=6)
 K.lay()
 for p, d, l in CLAW: k = .085 if l > .12 else .080; K.hard2([p - d * .016 + V(0, .006, 0), p + d * k * .30 + V(0, .010, 0), p + d * k * .70 - V(0, .006, 0), p + d * k * .86 - V(0, .031, 0)], [.0185, .0175, .0105, .0009], 'claw', 'bdR', n=13, seg=10, up=(0, 1, 0))
-# ================= HIS RING: a branch bent into a hoop, pinned under the right foot; its two ends cross and burn
-YA, LEAN, RH = np.radians(24), np.radians(56), .335; th = V(np.cos(YA), 0, -np.sin(YA)); uh = V(np.sin(YA) * np.cos(LEAN), np.sin(LEAN), np.cos(YA) * np.cos(LEAN)); nh = np.cross(th, uh); PIN = V(J3[0], .036, J3[2]) + V(np.sin(YA * .3), 0, np.cos(YA * .3)) * .088; HM = PIN + uh * RH; hoop = lambda a, r=RH: HM + (th * np.sin(np.radians(a)) - uh * np.cos(np.radians(a))) * r        # 0 = under the foot, 90 = camera side
-rw = np.random.default_rng(4); JOIN = 118.
-def branch(a0, a1, r0, r1, off0, off1, n=60, seed=0.):
-    """One end of the branch to the other: knots, small kinks, never a perfect circle except where the foot holds it."""
-    q = np.linspace(0, 1, n); an = lerp(a0, a1, q); wob = .012 * np.sin(q * 19 + seed) + .008 * np.sin(q * 41 + seed * 2); hold = smooth(0, 40, np.abs((an + 180) % 360 - 180)); R1 = RH + wob * hold + lerp(off0, off1, smooth(.80, 1, q)) + off0 * smooth(.2, 0, q); C = np.array([hoop(a, r) for a, r in zip(an, R1)]) + nh * (.010 * np.sin(q * 27 + seed) * hold)[:, None]; kn = 1 + .16 * np.exp(-((q * 9 + .3) % 1 - .5) ** 2 / .010) + .05 * np.sin(q * 60); rad = np.interp(q, [0, .5, 1], [r0, (r0 + r1) / 2, r1]) * kn; return C, rad
-C_, rad = branch(JOIN - 14, JOIN - 360 + 16, .0300, .0205, .024, -.032); C_ = C_ + nh * (.022 * smooth(.92, 1., np.linspace(0, 1, 60)) - .012 * smooth(.08, 0, np.linspace(0, 1, 60)))[:, None]; K.hard2(C_, rad, 'wood', 'bdR', False, n=120, seg=10, up=tuple(nh))
-for q, L_, tw in ((.17, .10, 1), (.36, .13, -1), (.55, .085, 1), (.70, .12, -1), (.84, .07, 1)): i = int(q * 59); T = unit(C_[min(59, i + 1)] - C_[i - 1]); o = unit(C_[i] - HM); d = unit(T * .8 + o * .75 + nh * .3 * tw); K.hard2([C_[i], C_[i] + d * L_ * .5 + o * .006, C_[i] + d * L_ + T * L_ * .15], [.0110, .0080, .0022], 'wood', 'bdR', False, n=14, seg=7)      # broken side twigs
-UPW = unit(V(.22, 1., -.42)); BD = lambda t: [('bdR', 1.)]
-for a, L_, w, s_, k, ce, fz in ((JOIN + 1, .62, .100, .10, .10, 9, 0), (JOIN - 6, .48, .092, -.12, .22, 11, .8), (JOIN + 9, .50, .090, .16, .02, 13, -.8), (JOIN + 2, .54, .096, .08, .05, 14, 1.57), (JOIN - 14, .32, .066, -.14, .24, 15, .3), (JOIN + 18, .36, .070, .10, .28, 10, -.4), (JOIN + 32, .22, .050, .12, .34, 12, .2), (JOIN - 30, .20, .046, -.10, .32, 16 - 5, -.2)): p = hoop(a); d = unit(UPW + unit(p - HM) * k); card(flow(p - UPW * .035, d, L_, th * .05, UPW * .05 + th * s_ * .6, 13, 1.0, a), w, nh * np.cos(fz) + th * np.sin(fz), ce, BD, mirror=False)
-# ---- it has grown into him: two living shoots climb his leg, and its cold end is green again
-def shoot(P_, r0, r1, bone, leaves, seed=0): 
-    C = catmull([V(*q) for q in P_], 40); K.hard2(C, np.linspace(r0, r1, 40), 'vine', bone, False, n=40, seg=7)
-    for t, sg, l in leaves: i = int(t * 39); T = unit(C[min(39, i + 1)] - C[max(0, i - 1)]); o = unit(np.cross(T, V(.3, .2, 1)) * sg + T * .7 + V(0, .5, 0)); K.quill(C[i], o, np.cross(o, T) + V(0, .3, .3), l * 1.45, l * .48, 'leaf', bone, 'crest', bend=.25, camber=.5, mirror=False, m=8, nx=3)
-wrap = lambda t, a0, k, r: (lambda o, a: o + V(np.cos(a), 0, np.sin(a)) * (r + .010))(lerp(LEG[3] + V(0, -.02, .02), LEG[2] + V(0, .01, 0), t), a0 + k * t)
-shoot([V(J3[0], .050, J3[2]) + V(.07, .01, .07)] + [wrap(t, .7, 7.5, .030) for t in np.linspace(.05, .92, 9)], .0100, .0040, 'bcR', ((.35, 1, .045), (.55, -1, .055), (.75, 1, .060), (.90, -1, .055), (.99, 1, .065)))
-shoot([V(J3[0], .050, J3[2]) + V(-.05, .01, .06)] + [wrap(t, 3.4, 6.0, .030) for t in np.linspace(.05, .62, 7)], .0085, .0035, 'bcR', ((.45, 1, .040), (.70, -1, .050), (.98, 1, .058)))
-for a, l, sg in ((-128, .075, 1), (-140, .090, -1), (-152, .080, 1), (-164, .070, -1), (-112, .060, -1), (-176, .060, 1)): p = hoop(a); o = unit(unit(p - HM) * .9 + nh * .5 * sg + V(0, .5, 0)); K.quill(p, o, np.cross(o, unit(hoop(a + 3) - p)), l * 1.4, l * .46, 'leaf', 'bdR', 'crest', bend=.25, camber=.5, mirror=False, m=8, nx=3)
-# one soot-black feather, tied on below the fire
-TA = -84.; tp = hoop(TA); tt = unit(hoop(TA + 3) - hoop(TA - 3)); to = unit(tp - HM)
-for i in range(4): c_ = tp + tt * (i - 1.5) * .0125; a_ = np.linspace(0, 6.6, 12); K.hard2([c_ + (to * np.cos(q) + nh * np.sin(q)) * .0325 for q in a_], [.0062] * 12, 'tie', 'bdR', False, n=26, seg=6)
-hang = unit(V(.06, -1, .10) + to * .16); K.hard2([tp + to * .030, tp + to * .036 + hang * .030, tp + to * .036 + hang * .060], [.005, .005, .006], 'tie', 'bdR', False, n=8, seg=6); K.quill(tp + to * .036 + hang * .045, hang, nh, .200, .031, 'crest', 'bdR', 'cov', bend=.10, side=.10, camber=.25, mirror=False, m=14)
+HM = V(.02, .0, .10)      # the middle of the burned patch he stands in
 # ================= sparks that have let go
 def spark(p, r, bone, mirror): v = np.array([(1, 0, 0), (-1, 0, 0), (0, 2.6, 0), (0, -1.6, 0), (0, 0, 1), (0, 0, -1)], float) * r + p; f = np.array([(2, 4, 0), (2, 1, 4), (2, 5, 1), (2, 0, 5), (3, 0, 4), (3, 4, 1), (3, 1, 5), (3, 5, 0)]); K.parts.append(((v, f, np.c_[np.full(6, CR.uniform(.05, .95)) + 2 * K.T('spark'), np.zeros(6)]), 8, bone, mirror))
 for q, s_ in ((-1, 'L'), (1, 'R')): B('orbw' + s_, 'wc' + s_, (ARM[3] + V(.20, -.25, -.5)) * V(q, 1, 1)); B('orbs' + s_, 'wb' + s_, (ARM[2] + V(.05, -.8, -.4)) * V(q, 1, 1))
-B('orbt', 'tail2', T0 + V(0, .2, -1.5)); B('orbf', 'bdR', HM + V(0, .5, 0))
+B('orbt', 'tail2', T0 + V(0, .2, -1.5))
 for i in range(20): u = CR.uniform(.30, 1.); far = u > .56; spark(root(u) + wdir(u) * float(LEN(u)) * CR.uniform(1.12, 1.38) + V(*CR.uniform(-.06, .06, 3)), CR.uniform(.005, .011), 'orbwR' if far else 'orbsR', True)
 for i in range(12): spark(T0 + V(CR.uniform(.24, .50), CR.uniform(.10, .55), -CR.uniform(1.1, 1.75)), CR.uniform(.005, .012), 'orbt', True)
-for i in range(12): spark(hoop(JOIN) + UPW * CR.uniform(.35, .95) + V(*CR.uniform(-.14, .14, 3)), CR.uniform(.006, .013), 'orbf', False)
 # ================= his power: the ends of the wings let go and fly out like a fan, every one dragging its own fire
 for i in range(8):
     t = i / 7; u = .12 + .88 * t; d, n = wdir(u), wn(u); q = np.cross(d, n); R0 = float(LEN(u)) * (1.17 + .13 * (i % 2)) + .17; L_ = .23 + .14 * t; pt = root(u) + d * R0 + q * (-.10 * R0) + V(0, 0, -.05 * (i % 3)); dd = unit(d + q * (-.16 + .05 * (i % 3))); bn = 'orbwR' if u > .56 else 'orbsR'; w_ = lambda t_, bn=bn: [(bn, 1.)]
@@ -246,12 +225,9 @@ for i in range(26): u = CR.uniform(.1, 1.); far = u > .56; spark(root(u) + wdir(
 for i, (u, L_, w, dy) in enumerate(((.02, .95, .150, .55), (.12, .88, .140, .40), (.24, .80, .130, .22), (.36, .74, .125, .08), (.47, .78, .120, -.02))): p0 = root(u) + wn(u) * -.07; n = wn(u); card(flow(p0, V(*(wdir(u) * .55)) + V(.10, dy, -.75), L_, (.05, .05, 0), (0, .20, 0), 13, 1.0, i * 1.9), w * np.interp(np.linspace(0, 1, 13), [0, .2, .6, 1], [.6, 1., 1.05, .85]), n, 9 + (i * 3 + 1) % 7, (lambda t_, bn=wb(u): [(bn, 1.)]))
 # ================= the ground answers: a burned strip, the grass stands in flames along its edge and is already green again in the middle
 B('perch', 'root', V(HM[0], .0, HM[2])); pal('scorch', ['#1c1315']); K.pals['scorch']['scorch'] = 1
-GC = V(HM[0] * .6, 0, HM[2] - .05); GR = (.86, .82); PB = lambda t_: [('perch', 1.)]
-for i in range(15): a = np.radians(-150 + 300 * i / 14 + 6 * np.sin(i * 2.3)) + .2; r = .54 + .06 * np.sin(i * 1.7); p0 = GC + V(np.sin(a) * r, 0, np.cos(a) * r * .95); L_ = CR.uniform(.13, .30) * (.75 + .45 * (i % 3 == 0)); card(flow(p0, (.10 * np.sin(i * 3), 1, -.12), L_, (.05, 0, .04), (0, 0, -.12), 8, .9, i), L_ * .24, V(np.sin(a), .1, np.cos(a) + .5), 9 + i % 7, PB, mirror=False, camber=.3)
+GC = HM * V(1, 0, 1); GR = (.92, .88); PB = lambda t_: [('perch', 1.)]
+for i in range(15): a = np.radians(-150 + 300 * i / 14 + 6 * np.sin(i * 2.3)) + .2; r = .54 + .06 * np.sin(i * 1.7); p0 = GC + V(np.sin(a) * r, 0, np.cos(a) * r * .95); L_ = CR.uniform(.13, .30) * (.75 + .45 * (i % 3 == 0)) * (.55 if np.cos(a) > .1 else 1.); card(flow(p0, (.10 * np.sin(i * 3), 1, -.12), L_, (.05, 0, .04), (0, 0, -.12), 8, .9, i), L_ * .24, V(np.sin(a), .1, np.cos(a) + .5), 9 + i % 7, PB, mirror=False, camber=.3)
 # ================= colours of the added parts
-def woodpaint(P, t):
-    """Bark that has begun to burn: long fissures, and embers that eat outwards from the crossing."""
-    u = (P - HM); an = np.degrees(np.arctan2(u @ th, -(u @ uh))) % 360; d = np.abs((an - JOIN + 180) % 360 - 180); Q = np.stack([an / 360 * 9., (np.linalg.norm(u, axis=1)) * 60, (u @ nh) * 60], 1); n1 = noise3(Q, 1., 4) - .5; fi = np.abs(noise3(Q * V(1, 2.2, 2.2), .8, 3) - .5); c = mix(X_('#2a1d17'), X_('#6a4a35'), smooth(-.12, .22, n1)); c = c * (1 - .65 * smooth(.05, .0, fi))[:, None]; q = smooth(112, 0, d) + .55 * n1; hot = smooth(.50, .95, q); c = mix(c, X_('#120d0c'), smooth(.12, .45, q) * .85); em = ramp(['#5a130a', '#c2330c', '#f2701c', '#ffae48'], np.clip(hot + smooth(.06, 0, fi) * .35, 0, 1)); a = np.clip(smooth(.10, .55, hot) + smooth(.045, .0, fi) * smooth(.22, .55, q), 0, 1); return mix(c, em, a), -.004 * smooth(.05, 0, fi) + .002 * n1, np.full(len(P), .8), em * (a * .55)[:, None]
 def firepaint(t, x, P):
     """Fire: a hot yellow heart low in the tongue, orange body, deep red skin that thins out to the tip."""
     q = np.clip(t * 1.05 + .42 * x ** 1.5 * smooth(0, .35, t) + .18 * (noise3(P, 14., 3) - .5), 0, 1); c = ramp(['#ffc23c', '#ff9a1a', '#fb6a0c', '#d6340a', '#7c1508'], q); return c, np.zeros(len(t)), np.full(len(t), .9), c * (.62 - .22 * q)[:, None]
@@ -271,9 +247,9 @@ def paint(P, N):
 K.coat('#22212a', '#22212a', '#22212a')
 # ================= the atlas
 AS, AC = 1024, 128
-def atlas():
+def atlas(soft=False):
     """Feathers: ash with barbs, eaten from the tip and the edges along a glowing front. Flames: tongues that split, and drops that have let go."""
-    C = np.zeros((AS, AC * 16, 4)); E = np.zeros((AS, AC * 16, 3)); y, x = np.mgrid[0:AS, 0:AC]; t = (1 - (y + .5) / AS); t = (t - .004) / .992; u = ((x + .5) / AC - .5) / .47; ar = np.random.default_rng(12)
+    C = np.zeros((AS, AC * 16, 4)); E = np.zeros((AS, AC * 16, 3)); SA = np.zeros((AS, AC * 16)); y, x = np.mgrid[0:AS, 0:AC]; t = (1 - (y + .5) / AS); t = (t - .004) / .992; u = ((x + .5) / AC - .5) / .47; ar = np.random.default_rng(12)
     for k in range(9):
         o = k * 13.7; ns = lambda a, b_, c_, oc=3: noise3(np.stack([u * a + o, t * b_ - o, 0 * u + c_], -1).reshape(-1, 3), 1., oc).reshape(u.shape); W = PROF['prim' if k % 3 else 'cov'](np.clip(t, 0, 1)) * .97; sp = np.abs(((t * 9 + .9 * np.abs(u) * (1 + .1 * k) + k * .37) % 1) - .5) * 2; W = W * (1 - .16 * smooth(.90, 1., sp) * smooth(.2, .5, t)); ins = (W - np.abs(u)) * .5; lo = .60 + .16 * ar.uniform(-1, 1); burn = np.minimum(1.05 - ((t - lo) / (1.02 - lo)) * 1.0 + 1.25 * (ns(1.7, 5.5, 1.) - .5) + .35 * (ns(6., 20., 3.) - .5) - .30 * smooth(.3, 1., np.abs(u) / np.maximum(W, .05)) * smooth(.15, .6, t), 1.6); hole = (ns(2.4, 7.5, 9., 2) - .20) * 3.2 + .9 * smooth(.70, .40, t); d = np.minimum(np.minimum(burn, hole) * .22, ins + .004); a = d > 0; g = smooth(.115, .0, np.minimum(burn, hole) * .22) * smooth(.10, .45, t)
         bb = .5 + .5 * np.sin((t * 1.0 - np.abs(u) * .055) * 6.283 * 62); rb = np.exp(-(u / .055) ** 2) * smooth(1.02, .85, t); c = ramp(['#121118', '#262430', '#3d3a49', '#5d586d'], np.clip(.30 + .30 * (ns(5., 40., 5.) - .3) + .18 * bb + .25 * smooth(.10, .0, ins) - .30 * smooth(.25, 0, t), 0, 1).ravel()).reshape(*u.shape, 3); c = mix(c, X_('#0c0b10'), rb * .7); H_ = ramp(['#2a0d14', '#7d1420', '#e23a14', '#ff8a20', '#ffcf58', '#fff0b8'], np.clip(g, 0, 1).ravel()).reshape(*u.shape, 3); c = mix(c, H_, smooth(.06, .45, g)); e = H_ * (smooth(.25, .95, g) * .95)[..., None]; s_ = slice(k * AC, (k + 1) * AC); C[:, s_] = np.dstack([c, a]); E[:, s_] = e
@@ -282,29 +258,30 @@ def atlas():
         for j in range(4):      # tongues: they share the foot and part on the way up
             c0 = (j - 1.5) * .36 * ar.uniform(.6, 1.1); te = (.985, .84, .70, .54)[(j * 3 + k) % 4]; q = np.clip(t / te, 0, 1); cx = c0 * smooth(0, .75, q) + wv + .16 * np.sin(q * 5. + j * 2.1 + k) * q ** 1.5 * (1 if j % 2 else -1); w = (.56 - .06 * abs(j - 1.5)) * (.62 + .55 * np.sin(np.clip(q * 1.25 + .10, 0, 1) * PI) ** .8) * (1 - q ** 2.6) * (1. if te > .9 else .74); f_ = np.where(t < te, w - np.abs(u - cx), -9.); F = np.maximum(F, f_)
         for j in range(3): tx_, ux = ar.uniform(.74, .97), ar.uniform(-.6, .6); r = ar.uniform(.05, .085); F = np.maximum(F, (r - np.hypot(u - ux, (t - tx_) * 7. * (1 + .8 * (t > tx_)))) * 5)
-        F = np.minimum(F, (.97 - np.abs(u)) * .6); a = F > 0; dp = np.clip(F / .40, 0, 1); q = np.clip(dp * .98 - .42 * t + .16 + .30 * (noise3(np.stack([u * 3 + o, t * 11, 0 * u + 4], -1).reshape(-1, 3), 1., 3).reshape(u.shape) - .5), 0, 1); c = ramp(['#6a1238', '#c01f2a', '#ee4214', '#ff7414', '#ff9d22', '#ffc548', '#ffe28e'], q.ravel()).reshape(*u.shape, 3); ln = np.exp(-(((F / .062) % 1 - .5) / .16) ** 2) * smooth(.02, .10, F); c = c * (1 - .16 * ln)[..., None]; s_ = slice(k * AC, (k + 1) * AC); C[:, s_] = np.dstack([c, a]); E[:, s_] = c * lerp(.38, .52, q)[..., None]
-    A_ = C[..., 3] > .5; ij = __import__('scipy.ndimage', fromlist=['x']).distance_transform_edt(~A_, return_distances=False, return_indices=True); col, em = C[..., :3][ij[0], ij[1]], E[ij[0], ij[1]]; f8 = lambda z: (srgb(z.clip(0, 1)) * 255 + .5).astype(np.uint8); al = gaussian_filter(C[..., 3], .7); return Image.fromarray(np.dstack([f8(col), (al.clip(0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA'), Image.fromarray(f8(em))
-def cards(bn, bi, one):
+        F = np.minimum(F, (.97 - np.abs(u)) * .6); a = F > 0; dp = np.clip(F / .40, 0, 1); q = np.clip(dp * .98 - .42 * t + .16 + .30 * (noise3(np.stack([u * 3 + o, t * 11, 0 * u + 4], -1).reshape(-1, 3), 1., 3).reshape(u.shape) - .5), 0, 1); c = ramp(['#6a1238', '#c01f2a', '#ee4214', '#ff7414', '#ff9d22', '#ffc548', '#ffe28e'], q.ravel()).reshape(*u.shape, 3); ln = np.exp(-(((F / .062) % 1 - .5) / .16) ** 2) * smooth(.02, .10, F); c = c * (1 - .16 * ln)[..., None]; s_ = slice(k * AC, (k + 1) * AC); C[:, s_] = np.dstack([c, a]); E[:, s_] = c * lerp(.38, .52, q)[..., None]; SA[:, s_] = smooth(.0, .20, F) * smooth(1., .62, t) * smooth(-.01, .05, t)
+    A_ = C[..., 3] > .5; ij = __import__('scipy.ndimage', fromlist=['x']).distance_transform_edt(~A_, return_distances=False, return_indices=True); col, em = C[..., :3][ij[0], ij[1]], E[ij[0], ij[1]]; f8 = lambda z: (srgb(z.clip(0, 1)) * 255 + .5).astype(np.uint8); al = SA if soft else gaussian_filter(C[..., 3], .7); return Image.fromarray(np.dstack([f8(col), (al.clip(0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA'), Image.fromarray(f8(em))
+def cards(bn, bi, one, pick=None, soft=False):
     V_, F_, U_, W_ = [], [], [], []; m = 0
-    for v, f, uv, t, bones, mir in CARDS:
+    for v, f, uv, t, bones, mir in (pick or CARDS[:NAPE[0]] + CARDS[NAPE[1]:]):
         for sg in ((1, -1) if mir else (1,)):
             w = np.zeros((len(v), len(bn)), np.float32)
             for tt in np.unique(t):
                 for q, k in bones(tt): q = q[:-1] + 'L' if sg < 0 and q[-1] == 'R' and q[:-1] + 'L' in bi else q; w[t == tt, bi[q]] += k
             V_.append(v * V(sg, 1, 1)); F_.append((f if sg > 0 else f[:, ::-1]) + m); U_.append(uv); W_.append(w); m += len(v)
-    v, f = np.vstack(V_), np.vstack(F_); c, e = atlas(); return dict(name='cards', v=v, n=kit_.normals(v, f), uv=np.vstack(U_), f=f, w=np.vstack(W_), color=c, emit=e, rough=.72, double=True)
+    v, f = np.vstack(V_), np.vstack(F_); c, e = atlas(soft); return dict(name='steam_nape' if soft else 'cards', v=v, n=kit_.normals(v, f), uv=np.vstack(U_), f=f, w=np.vstack(W_), color=c, emit=e, rough=.72, double=True)
+def nape(bn, bi, one): return cards(bn, bi, one, CARDS[NAPE[0]:NAPE[1]], True)      # the flames of the nape thin out into clear air
 def ground_card(bn, bi, one, S=640, m=9):
     """The ground answers: a flat card with a soft edge, so it lies in the floor instead of on it. Picture only: the game hides the bone perch."""
     x, z = np.meshgrid(np.linspace(-1, 1, S), np.linspace(-1, 1, S)); P = np.stack([GC[0] + x * GR[0], 0 * x, GC[2] + z * GR[1]], -1).reshape(-1, 3); r = np.hypot(x, z).ravel(); n = noise3(P, 3.0, 4) - .5; c, _, _, e = scorchpaint(np.clip(r * 1.05, 0, 1), P); a = smooth(.96, .42, r + .55 * n) * .94; g = np.linspace(-1, 1, m); gx, gz = np.meshgrid(g, g); v = np.stack([GC[0] + gx * GR[0], 0 * gx + .004, GC[2] + gz * GR[1]], -1).reshape(-1, 3)
     f = np.array([t for i in range(m - 1) for j in range(m - 1) for o in [i * m + j] for t in ([o, o + m, o + 1], [o + 1, o + m, o + m + 1])]); uv = np.stack([(gx + 1) / 2, (gz + 1) / 2], -1).reshape(-1, 2); q = lambda z_: (np.clip(z_, 0, 1).reshape(S, S, -1) * 255 + .5).astype(np.uint8); return dict(name='steam_ground', v=v, n=np.tile(V(0, 1, 0), (len(v), 1)), uv=uv, f=f, w=one(len(v), 'perch'), color=Image.fromarray(q(np.c_[srgb(c), a]), 'RGBA'), emit=Image.fromarray(q(srgb(e * a[:, None]))), rough=.9, double=False)
-import kit as kit_, struct, json; K.extra = [ground_card, cards]; _wg = kit_.write_glb
+import kit as kit_, struct, json; K.extra = [ground_card, cards, nape]; _wg = kit_.write_glb
 def write_glb(path, bones, parts, *a, **k):
     bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + [g(bn, bi, one) for g in K.extra], *a, **k); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
     for m in j['materials']:
         if m['name'][:5] == 'steam': m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
     j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
 kit_.write_glb = write_glb
-# ================= pose: he has just touched down. Right foot ahead on the burning branch, weight between the feet, wings still up, the far one more open for balance
+# ================= pose: he has just touched down. Right foot ahead, both feet in the embers, weight between the feet, wings still up, the far one more open for balance
 def leg(sd, dz, dx=0.):
     """Moves a foot along the ground and keeps its sole flat."""
     J = [p * V(sd, 1, 1) for p in LEG]; rx = lambda a: rot(np.degrees(a)); rz = lambda a: rot(0, 0, np.degrees(a))

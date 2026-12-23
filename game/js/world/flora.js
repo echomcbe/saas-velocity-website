@@ -6,7 +6,7 @@ import { clamp, lerp, smooth, damp } from '../util.js';
 import { U, plantMaterial, plantDepth } from './flora/material.js';
 import { KINDS } from './flora/kinds.js';
 import { buildKind, Smith, paintAll } from './flora/geo.js';
-import './flora/trees_wood.js'; import './flora/trees_wild.js'; import './flora/trees_strange.js'; import './flora/plants.js'; import './flora/plants_food.js'; import './flora/rocks.js'; import './flora/wonders.js'; import './flora/giants.js';
+import './flora/trees_wood.js'; import './flora/trees_wild.js'; import './flora/trees_strange.js'; import './flora/plants.js'; import './flora/plants_food.js'; import './flora/rocks.js'; import './flora/wonders.js'; import './flora/giants.js'; import './flora/trees_old.js';
 import { Site, LOOK, Y } from './flora/site.js';
 import { Placer, BIG, SMALL } from './flora/place.js';
 import { Grass } from './flora/grass.js';
@@ -27,8 +27,8 @@ class Batch {
   grow(cap) {
     const g = new THREE.BufferGeometry(), s = this.geo, old = this.mesh; g.setIndex(s.index); for (const k in s.attributes) if (k !== 'iVar' && k !== 'iLod') g.setAttribute(k, s.attributes[k]); g.boundingSphere = s.boundingSphere; g.userData = s.userData;
     const V = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4), L = new THREE.InstancedBufferAttribute(new Float32Array(cap * 2), 2); V.setUsage(THREE.DynamicDrawUsage); L.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iVar', V); g.setAttribute('iLod', L);
-    const m = new THREE.InstancedMesh(g, this.m.k.wonder ? this.f.matW : this.f.mat, cap), k = this.m.k; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (old) { m.instanceMatrix.array.set(old.instanceMatrix.array); V.array.set(old.geometry.attributes.iVar.array); L.array.set(old.geometry.attributes.iLod.array); this.f.group.remove(old); old.dispose(); old.geometry.dispose(); }
-    m.customDepthMaterial = k.wonder ? this.f.depthW : this.f.depth; m.castShadow = k.type !== 'plant' || k.h > 0.9; m.receiveShadow = true; m.frustumCulled = false; m.matrixAutoUpdate = false; m.count = 0; m.visible = false; m.name = this.m.id + (this.lod ? ' far' : ''); this.f.group.add(m); this.cap = cap; this.mesh = m; this.V = V; this.L = L; this.g2 = g;
+    const m = new THREE.InstancedMesh(g, this.m.k.wonder || this.m.k.live ? this.f.matW : this.f.mat, cap), k = this.m.k; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (old) { m.instanceMatrix.array.set(old.instanceMatrix.array); V.array.set(old.geometry.attributes.iVar.array); L.array.set(old.geometry.attributes.iLod.array); this.f.group.remove(old); old.dispose(); old.geometry.dispose(); }
+    m.customDepthMaterial = k.wonder || k.live ? this.f.depthW : this.f.depth; m.castShadow = k.type !== 'plant' || k.h > 0.9; m.receiveShadow = true; m.frustumCulled = false; m.matrixAutoUpdate = false; m.count = 0; m.visible = false; m.name = this.m.id + (this.lod ? ' far' : ''); this.f.group.add(m); this.cap = cap; this.mesh = m; this.V = V; this.L = L; this.g2 = g;
   }
   add(M, o, V, vo, a, b) { let n = this.n; if (n >= this.cap) this.grow(this.cap * 2); this.n = n + 1; const D = this.mesh.instanceMatrix.array, q = n * 16; for (let i = 0; i < 16; i++) D[q + i] = M[o + i]; const v = this.V.array; n *= 4; v[n] = V[vo]; v[n + 1] = V[vo + 1]; v[n + 2] = V[vo + 2]; v[n + 3] = V[vo + 3]; const l = this.L.array; l[n / 2] = a; l[n / 2 + 1] = b; }
   flush() { const m = this.mesh, n = this.n; m.count = n; m.visible = n > 0; if (n) for (const [a, s] of [[m.instanceMatrix, 16], [this.V, 4], [this.L, 2]]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * s); a.needsUpdate = true; } }

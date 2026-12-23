@@ -194,3 +194,27 @@ for (const r of ROADS) for (const v of RIVERS) for (let i = 0; i < r.pts.length 
   const t = ((cx - ax) * fz - (cz - az) * fx) / d, s = ((cx - ax) * ez - (cz - az) * ex) / d; if (t < 0 || t >= 1 || s < 0 || s >= 1) continue;
   const cross = Math.abs(d) / (Math.hypot(ex, ez) * Math.hypot(fx, fz)), w = v.widths[j]; BRIDGES.push({ id: `${r.id}-${v.id}`, road: r.id, river: v.id, x: ax + ex * t, z: az + ez * t, yaw: Math.atan2(ex, ez), len: Math.round((w + 16) / Math.max(cross, 0.5)), w: r.w + 1, h: null, at: j });
 }
+
+// Room for giants: STAGES[] {id, region, x, z, r, kind, open}. Natural stages with a view, never built on, 140 m or more from a road.
+//   r = metres of free, almost level ground (or deep water) round the middle; open = yaw towards the view, where the rim is lowest.
+//   kind: bowl = grass or snow floor with a rising rim behind, terrace = level shelf that falls away in front, canyon = stepped rock walls with a way in at both ends, bay = 12 to 20 m of water.
+//   Heights come from land.height(x, z). The shapes are made in tools/sculpt.mjs (`--find-stages` looks for more).
+const TO = { halo: [0, -102], crater: [CRATER.x, CRATER.z], frost: [200, -3200], sky: [2600, -3200], coral: [-2000, 3000], sea: null };
+const stage = (region, n, kind, x, z, r, to) => ({ id: `${region}_stage${n}`, region, kind, x, z, r, open: Array.isArray(TO[to]) ? Math.atan2(TO[to][0] - x, TO[to][1] - z) : to });
+export const STAGES = [
+  stage('goldgrass', 1, 'bowl', 1948, -308, 88, 'halo'), stage('goldgrass', 2, 'terrace', 1012, -1052, 84, 'halo'), stage('goldgrass', 3, 'bowl', 868, 76, 80, 'halo'),
+  stage('bloomvale', 1, 'bowl', -188, 676, 84, 'halo'), stage('bloomvale', 2, 'bowl', 172, 1540, 86, 0.2), stage('bloomvale', 3, 'terrace', -764, 1708, 84, 'coral'),
+  stage('frostmantle', 1, 'bowl', 4, -2540, 86, 'halo'), stage('frostmantle', 2, 'bay', 1180, -3236, 80, 1.8), stage('frostmantle', 3, 'bay', -1388, -3620, 80, -2.6),
+  stage('cinderhorn', 1, 'canyon', -2036, -1172, 86, 'crater'), stage('cinderhorn', 2, 'bay', -3308, -1076, 80, -1.6), stage('cinderhorn', 3, 'bay', -3500, -1532, 80, -1.6),
+  stage('stormbreak', 1, 'terrace', 2404, -2300, 86, 'sky'), stage('stormbreak', 2, 'bowl', 2884, -2588, 86, 'sky'), stage('stormbreak', 3, 'bay', 1852, -2516, 80, 3.1),
+  stage('empire', 1, 'bowl', 940, -1532, 86, 'halo'), stage('empire', 2, 'terrace', -164, -1580, 84, 'halo'), stage('empire', 3, 'bowl', 220, -836, 82, 'halo'),
+  stage('elderwood', 1, 'bowl', -1412, -764, 84, 'halo'), stage('elderwood', 2, 'terrace', -1988, -380, 84, 'crater'), stage('elderwood', 3, 'bowl', -1844, 220, 84, 'halo'),
+  stage('duskmoor', 1, 'bowl', -2924, 796, 86, -1.2), stage('duskmoor', 2, 'bowl', -2492, 100, 84, 'halo'), stage('duskmoor', 3, 'terrace', -3332, 940, 84, -1.6),
+  stage('cogspire', 1, 'canyon', 2980, 868, 84, 1.4), stage('cogspire', 2, 'bowl', 2284, -116, 86, 'halo'), stage('cogspire', 3, 'terrace', 3460, -44, 84, 1.5),
+  stage('mirefen', 1, 'bay', -2636, 1372, 80, -1.6), stage('mirefen', 2, 'bay', -2612, 2068, 80, -1.4), stage('mirefen', 3, 'bowl', -1172, 820, 80, 'halo'),
+  stage('sunscar', 1, 'canyon', 1540, 1516, 88, 'halo'), stage('sunscar', 2, 'bowl', 2236, 1948, 86, 0.4), stage('sunscar', 3, 'canyon', 2236, 964, 84, 'halo'),
+  stage('lanternport', 1, 'bowl', 364, 2116, 84, 0), stage('lanternport', 2, 'bay', 892, 2692, 80, 0.4), stage('lanternport', 3, 'terrace', -44, 2788, 84, 0),
+  stage('coral', 1, 'bay', -2852, 3868, 80, 0), stage('coral', 2, 'bay', -860, 2548, 80, 'coral'), stage('coral', 3, 'bay', -3212, 2860, 80, 'coral'),
+  stage('hollowdeep', 1, 'canyon', -1340, -1628, 80, 'crater'), stage('hollowdeep', 2, 'bowl', -764, -1652, 84, 'halo'),
+  stage('halo', 1, 'bowl', -692, 244, 84, 'halo'), stage('halo', 2, 'bowl', -332, -788, 84, 'halo'), stage('deep', 1, 'bay', 3532, 2620, 88, 0.6), stage('skyshards', 1, 'bay', 3628, -2204, 80, 'sky'),
+];

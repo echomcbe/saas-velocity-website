@@ -7,21 +7,26 @@ import { PAL } from './palette.js';
 const arr = (i) => { const a = new Array(NLAYERS).fill(0); for (const L of Object.values(LAYERS)) a[L[0]] = L[i]; return a.map((x) => Number(x).toFixed(3)).join(','); };
 export async function makeMaterials(renderer, quality) {
   const res = quality.name === 'high' ? 512 : quality.name === 'medium' ? 384 : 256, tex = await loadLayers(renderer, res);
-  const U = { tPA: { value: tex.A }, tPN: { value: tex.N }, uPT: { value: 0 }, uPNight: { value: 0 }, uPSun: { value: new THREE.Vector3(.4, .8, .3) }, uPSunC: { value: new THREE.Color(3, 2.8, 2.4) }, uPZen: { value: new THREE.Color(.12, .3, .7) }, uPHor: { value: new THREE.Color(.6, .75, .9) }, uPGnd: { value: new THREE.Color(.16, .14, .1) }, uPWet: { value: 0 }, uPSnow: { value: 0 }, uPal: { value: PAL.map((c) => new THREE.Color(c)) }, uGate: { value: new Float32Array(16).fill(1) }, uPWind: { value: 1 }, uClear: { value: quality.name === 'low' ? 0 : 2.1 } };
+  const U = { tPA: { value: tex.A }, tPN: { value: tex.N }, uPT: { value: 0 }, uPNight: { value: 0 }, uPSun: { value: new THREE.Vector3(.4, .8, .3) }, uPSunC: { value: new THREE.Color(3, 2.8, 2.4) }, uPZen: { value: new THREE.Color(.12, .3, .7) }, uPHor: { value: new THREE.Color(.6, .75, .9) }, uPGnd: { value: new THREE.Color(.16, .14, .1) }, uPWet: { value: 0 }, uPSnow: { value: 0 }, uPal: { value: PAL.map((c) => new THREE.Color(c)) }, uGate: { value: new Float32Array(16).fill(1) }, uPWind: { value: 1 }, uClear: { value: quality.name === 'low' ? 0 : 2.1 }, uRm: { value: new THREE.Matrix4() }, uRd: { value: new THREE.Vector4(1, 2, 0, 0) }, uRb: { value: new THREE.Vector4() }, uRc: { value: new THREE.Vector4() } };
+  // The open house (indoor.js): uRm world -> frame of its door, uRd half width and height of the door, 0 none 1 seen through the door 2 the camera is inside, arch. uRb, uRc: the space inside. The old walls make way there.
+  const RM = /* glsl */`uniform mat4 uRm; uniform vec4 uRd,uRb,uRc; bool rThru(vec3 q){ vec3 c=(uRm*vec4(cameraPosition,1.)).xyz; if(c.z<=.02) return false; vec3 p=c+(q-c)*(c.z/max(c.z-q.z,.001)); float x=abs(p.x)/uRd.x; return x<1.&&p.y<uRd.y-uRd.w*(1.-sqrt(max(0.,1.-x*x))); }
+    bool rIn(vec3 q){ vec2 e=abs(q.xz-uRb.xy)-uRb.zw+uRc.x; return length(max(e,0.))+min(max(e.x,e.y),0.)<uRc.x&&q.y>uRc.y&&q.y<uRc.z; }`, CUT = 'if(uRd.z>.5){ vec3 rq=(uRm*vec4(vWP,1.)).xyz; if(rIn(rq)&&(uRd.z>1.5||rThru(rq))) discard; }', ROOMCUT = 'if(uRd.z<1.5&&!rThru((uRm*vec4(vWP,1.)).xyz)) discard;';
   const VH = /* glsl */`attribute vec4 aCol; attribute vec4 aMat; attribute vec4 aLamp; attribute vec2 aUv; uniform float uPT,uPWind; varying vec4 vTint; varying vec2 vUvp; flat varying vec4 vMt; varying vec3 vLm; varying float vLd; varying vec3 vWP;
     vec3 swayAt(vec3 p,float k){ float t=uPT*1.3; return vec3(sin(t+p.x*.31+p.z*.23)+.45*sin(t*2.7+p.y*1.1+p.x*.9),.25*sin(t*1.9+p.x*.7+p.z*.5),cos(t*.83+p.z*.35+p.y*.2)+.4*sin(t*3.1+p.z*1.3))*k*uPWind; }`;
   const VB = /* glsl */`vTint=aCol; vUvp=aUv; vMt=aMat; vLm=aLamp.rgb*aLamp.rgb; vLd=aLamp.a; if(aMat.y<.5&&aMat.w>.5) transformed+=swayAt((modelMatrix*vec4(transformed,1.)).xyz,aMat.w/255.*.35); vWP=(modelMatrix*vec4(transformed,1.)).xyz;`;
-  const FH = /* glsl */`precision highp sampler2DArray; uniform sampler2DArray tPA,tPN; uniform float uClear,uPT,uPNight,uPWet,uPSnow; uniform vec3 uPSun,uPSunC,uPZen,uPHor,uPGnd; uniform vec3 uPal[16]; uniform float uGate[16]; varying vec4 vTint; varying vec2 vUvp; flat varying vec4 vMt; varying vec3 vLm; varying float vLd; varying vec3 vWP;
+  const FH = /* glsl */`${RM}
+ precision highp sampler2DArray; uniform sampler2DArray tPA,tPN; uniform float uClear,uPT,uPNight,uPWet,uPSnow; uniform vec3 uPSun,uPSunC,uPZen,uPHor,uPGnd; uniform vec3 uPal[16]; uniform float uGate[16]; varying vec4 vTint; varying vec2 vUvp; flat varying vec4 vMt; varying vec3 vLm; varying float vLd; varying vec3 vWP;
     const float LR[${NLAYERS}]=float[${NLAYERS}](${arr(2)}); const float LM[${NLAYERS}]=float[${NLAYERS}](${arr(3)}); const float LF[${NLAYERS}]=float[${NLAYERS}](${arr(4)});
     float hp(float n){ return fract(sin(n*12.9898)*43758.5453); }
     vec3 pSky(vec3 r){ float y=r.y; return y>0.?mix(uPHor,uPZen,1.-exp(-y*3.)):mix(uPHor,uPGnd,1.-exp(y*7.)); }`;
-  const lit = (leaf) => { // one lit material, opaque or cut-out
+  const lit = (leaf, mode = 0) => { // one lit material, opaque or cut-out. mode 1: the inside of a house (no sun, seen only through its door or from inside), 2: door leaves
     const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, side: leaf ? THREE.DoubleSide : THREE.FrontSide });
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VH).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + VB);
       let f = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FH);
       f = f.replace('#include <map_fragment>', /* glsl */`
-        ${quality.name === 'low' ? '' : '{ vec3 cv=vWP-cameraPosition; float cq=dot(cv,cv); if(cq<uClear*uClear&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>smoothstep(.62,1.,sqrt(cq)/uClear)) discard; } // a lamp or a post right in front of the camera turns see-through'}
+        ${mode === 0 ? CUT : mode === 1 ? ROOMCUT : ''}
+        ${quality.name === 'low' || mode === 1 ? '' : '{ vec3 cv=vWP-cameraPosition; float cq=dot(cv,cv); if(cq<uClear*uClear&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>smoothstep(.62,1.,sqrt(cq)/uClear)) discard; } // a lamp or a post right in front of the camera turns see-through'}
         int lay=int(vMt.x+.5); float kd=vMt.y; vec4 tA=texture(tPA,vec3(vUvp,vMt.x)), tN=texture(tPN,vec3(vUvp,vMt.x)); float pAO=vTint.a;
         ${leaf ? /* glsl */`float cov=1.; if(lay>=24&&lay<=27){ vec2 px=fwidth(vUvp)*256.; float mip=max(0.,log2(max(px.x,px.y))); cov=tA.a*(1.+mip*.22); } else { cov=vTint.a*1.25+(texture(tPA,vec3(vWP.xz*.11,1.)).g*.5+texture(tPN,vec3(vUvp,vMt.x)).b*.5-.62)*1.1; pAO=1.; } if(cov<.5) discard;` : ''}
         float mac=texture(tPA,vec3(vWP.xz*.019+vWP.y*.013,0.)).r*2.; vec3 pc=vTint.rgb*tA.rgb*2.*mix(1.,mac,.55); pc=clamp(pc,0.,1.25); pc=pc*(pc*(pc*.305306011+.682171111)+.012522878);
@@ -39,24 +44,27 @@ export async function makeMaterials(renderer, quality) {
           else if(kd<4.5){ vec3 g=uPal[int(ph+.5)&15]; totalEmissiveRadiance+=g*g*tN.a*st*(1.5+uPNight*1.2)*(.8+.2*sin(uPT*.9+vWP.x*.3+vWP.y*.4+vWP.z*.2)); }
           else if(kd<5.5){ int gi=int(ph+.5)&15; vec3 g=uPal[gi]; totalEmissiveRadiance+=g*g*max(tN.a,step(30.5,vMt.x))*st*uGate[gi]*(1.6+uPNight*1.4)*(.85+.15*sin(uPT*1.3+vWP.y*.6)); }
           else { totalEmissiveRadiance+=full*st*(.7+uPNight*1.2)*(.75+.25*sin(uPT*1.6+ph*.3)); } } }`);
-      f = f.replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=pAO; reflectedLight.indirectSpecular*=pAO; reflectedLight.directDiffuse*=mix(1.,pAO,.4);' + (leaf ? ' if(lay>=24&&lay<=27){ float bk=max(0.,dot(-wN,uPSun))*.5+.5*pow(max(0.,dot(normalize(vWP-cameraPosition),uPSun)),4.); reflectedLight.directDiffuse+=diffuseColor.rgb*diffuseColor.rgb*vec3(1.1,1.2,.6)*uPSunC*bk*.22*pAO; }' : ''));
+      if (mode === 1) f = f.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('( NUM_DIR_LIGHTS > 0 )', '( 0 > 1 )')).replace('uPSnow>.01', 'uPSnow>9.').replace('if(rf>.001)', 'if(rf>.001&&lay!=0)');
+      if (mode === 1) f = f.replace(/uPWet\*/g, '0.*');
+      f = f.replace('#include <aomap_fragment>', (mode === 1 ? 'reflectedLight.indirectDiffuse*=1.9;' : '') + 'reflectedLight.indirectDiffuse*=pAO; reflectedLight.indirectSpecular*=pAO; reflectedLight.directDiffuse*=mix(1.,pAO,.4);' + (leaf ? ' if(lay>=24&&lay<=27){ float bk=max(0.,dot(-wN,uPSun))*.5+.5*pow(max(0.,dot(normalize(vWP-cameraPosition),uPSun)),4.); reflectedLight.directDiffuse+=diffuseColor.rgb*diffuseColor.rgb*vec3(1.1,1.2,.6)*uPSunC*bk*.22*pAO; }' : ''));
       s.fragmentShader = f;
-    }; m.customProgramCacheKey = () => 'place' + (leaf ? 'leaf' : 'solid'); return m;
+    }; m.customProgramCacheKey = () => 'place' + (leaf ? 'leaf' : 'solid') + mode; return m;
   };
-  const solid = lit(false), leaf = lit(true);
+  const solid = lit(false), leaf = lit(true), room = lit(false, 1), roomLeaf = lit(true, 1), door = lit(false, 2);
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); depth.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VH).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + VB); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nprecision highp sampler2DArray; uniform sampler2DArray tPA; varying vec2 vUvp; flat varying vec4 vMt; varying vec4 vTint;').replace('#include <map_fragment>', 'if((vMt.x>23.5&&vMt.x<27.5?texture(tPA,vec3(vUvp,vMt.x)).a:0.)<.5) discard;'); };
   const base = { fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {}]) };
   // ---- additive light: halos (billboards), shafts, flames, veils
-  const glow = new THREE.ShaderMaterial({ ...base, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: /* glsl */`#include <common>
+  const makeGlow = (inside) => new THREE.ShaderMaterial({ ...base, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: /* glsl */`#include <common>
     #include <fog_pars_vertex>
     ${VH.replace('attribute vec4 aLamp;', '').replace('varying vec3 vLm; varying float vLd;', '')}
-    void main(){ vec3 transformed=position; vTint=aCol; vUvp=aUv; vMt=aMat; if(aMat.x<.5||aMat.x>3.5&&aMat.x<4.5){ /* billboard: the normal carries the corner */ vec4 c=modelMatrix*vec4(position,1.); vec3 rt=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),up=aMat.x>3.?vec3(0.,1.,0.):vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]); vec2 k=normal.xy*(aMat.w/8.); c.xyz+=rt*k.x+up*k.y; vWP=c.xyz; } else vWP=(modelMatrix*vec4(position,1.)).xyz; vec4 mvPosition=viewMatrix*vec4(vWP,1.); gl_Position=projectionMatrix*mvPosition;
+    void main(){ vec3 transformed=position; vTint=aCol; vUvp=aUv; vMt=aMat; if(aMat.x<.5||aMat.x>3.5&&aMat.x<4.5||aMat.x>8.5){ /* billboard: the normal carries the corner */ vec4 c=modelMatrix*vec4(position,1.); vec3 rt=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),up=aMat.x>3.?vec3(0.,1.,0.):vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]); vec2 k=normal.xy*(aMat.w/8.); if(aMat.x>8.5&&aMat.x<9.5) c.xyz+=vec3(sin(uPT*.23+aMat.z),.6*sin(uPT*.17+aMat.z*2.1),cos(uPT*.19+aMat.z*1.3))*.28; c.xyz+=rt*k.x+up*k.y; vWP=c.xyz; } else vWP=(modelMatrix*vec4(position,1.)).xyz; vec4 mvPosition=viewMatrix*vec4(vWP,1.); gl_Position=projectionMatrix*mvPosition;
       #include <fog_vertex>
     }`, fragmentShader: /* glsl */`#include <common>
     #include <fog_pars_fragment>
-    precision highp sampler2DArray; uniform sampler2DArray tPA; uniform float uPT,uPNight; uniform float uGate[16]; varying vec4 vTint; varying vec2 vUvp; flat varying vec4 vMt; varying vec3 vWP;
+    ${RM}
+    precision highp sampler2DArray; uniform sampler2DArray tPA; uniform float uPT,uPNight; uniform vec3 uPSunC,uPSun; uniform float uGate[16]; varying vec4 vTint; varying vec2 vUvp; flat varying vec4 vMt; varying vec3 vWP;
     float nz(vec2 p){ return texture(tPA,vec3(p,0.)).r; }
-    void main(){ vec3 c=vTint.rgb*vTint.rgb; float a=vTint.a; vec2 q=vUvp*2.-1.; int md=int(vMt.x+.5); 
+    void main(){ ${inside ? ROOMCUT : CUT} vec3 c=vTint.rgb*vTint.rgb; float a=vTint.a; vec2 q=vUvp*2.-1.; int md=int(vMt.x+.5); 
       if(md==0){ float r=length(q); a*=pow(max(0.,1.-r),2.8)*(.05+uPNight*.5)*(1.+.05*sin(uPT*6.+vMt.z))*smoothstep(1.,11.,distance(vWP,cameraPosition)); }        // lamp halo
       else if(md==1){ a*=(.55+.45*sin(vUvp.x*9.+uPT*.4+vMt.z)*sin(vUvp.x*3.7-uPT*.23))*(vMt.w/32.); }                       // light shaft, fades by vertex alpha
       else if(md==2){ float n=nz(vUvp*vec2(.6,.22)-vec2(0.,uPT*.09)); a*=smoothstep(.35,.75,n)*(vMt.w/32.); }                // drifting veil
@@ -64,6 +72,10 @@ export async function makeMaterials(renderer, quality) {
       else if(md==4){ float n=nz(vec2(q.x*.12+vMt.z*.13,q.y*.10-uPT*.42))+.5*nz(vec2(q.x*.3+vMt.z*.31,q.y*.22-uPT*.8)); float y=vUvp.y; float w=(1.-y)*.62*smoothstep(0.,.22,y+.05); float d=abs(q.x+(n-.78)*.9*y)/max(w,.02); float f=smoothstep(1.,.25,d)*smoothstep(1.05,.4,y+(n-.7)*.8); a*=f; c=mix(c,vec3(1.,.86,.5),smoothstep(.65,1.,f)*.7)*1.9; } // flame
       else if(md==5){ float r=length(q),an=atan(q.y,q.x); float n=nz(vec2(an*.32+r*.5,r*.35-uPT*.10)); a*=smoothstep(1.,.8,r)*(.25+smoothstep(.4,.9,n+r*.35))*(vMt.w/32.)*(.34+.66*uPNight); if(abs(vMt.y-77.)<.5) a*=.12+.88*uGate[int(vMt.z+.5)&15]; }                                                          // portal
       else if(md==6){ int gi=int(vMt.z+.5)&15; float n=nz(vec2(vUvp.x*.35+vMt.z*.1,vUvp.y*3.-uPT*.05)); a*=uGate[gi]*pow(max(0.,1.-abs(q.x)),2.2)*(.6+.6*n)*(vMt.w/32.)*(.35+uPNight*.9); }                       // beam from a lit gate to the Halo, vMt.z = class
+      else if(md==7){ vec2 e=smoothstep(vec2(0.),vec2(.22,.12),vUvp)*smoothstep(vec2(0.),vec2(.22,.5),1.-vUvp); a*=e.x*e.y*(.75+.25*sin(vUvp.x*11.+uPT*.13)*sin(vUvp.x*5.3-uPT*.09))*(vMt.w/32.)*smoothstep(.02,.2,uPSun.y)*(1.-uPNight); c=uPSunC*.03; }                // daylight falling through a window
+      else if(md==8){ vec2 b=abs(fract(vUvp*vec2(2.,2.)+.5)-.5); vec2 e=smoothstep(vec2(0.),vec2(.07),vUvp)*smoothstep(vec2(0.),vec2(.07),1.-vUvp); float bar=smoothstep(.035,.06,b.x)*smoothstep(.03,.05,b.y); a*=e.x*e.y*mix(.35,1.,bar)*(vMt.w/32.)*(1.-uPNight); c*=uPSunC*.5; }            // the bright patch it makes on the floor
+      else if(md==9){ a*=pow(max(0.,1.-length(q)),2.)*(vMt.w/32.>0.?1.:0.)*(1.-uPNight)*smoothstep(.02,.2,uPSun.y)*(.5+.5*sin(uPT*.7+vMt.z)); c=uPSunC*.1; }                               // dust in the sun
+      else if(md==10){ float r=length(q); a*=pow(max(0.,1.-r),2.6)*.34*(1.+.08*sin(uPT*7.+vMt.z)); }                        // candle light, day and night
       if(a<.002) discard; vec4 col=vec4(c*a,1.);
       #ifdef USE_FOG
         #ifdef FOG_EXP2
@@ -77,6 +89,7 @@ export async function makeMaterials(renderer, quality) {
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }` });
+  const glow = makeGlow(false), roomGlow = makeGlow(true);
   // ---- moving liquids
   const water = new THREE.ShaderMaterial({ ...base, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {}]), transparent: true, depthWrite: true, side: THREE.DoubleSide, vertexShader: /* glsl */`#include <common>
     #include <fog_pars_vertex>
@@ -97,6 +110,6 @@ export async function makeMaterials(renderer, quality) {
       #include <colorspace_fragment>
       #include <fog_fragment>
     }` });
-  for (const m of [glow, water]) Object.assign(m.uniforms, U); glow.defines = { ...glow.defines }; 
-  return { solid, leaf, glow, water, depth, U, tex, dispose() { for (const m of [solid, leaf, glow, water, depth]) m.dispose(); tex.dispose(); } };
+  for (const m of [glow, roomGlow, water]) Object.assign(m.uniforms, U); glow.defines = { ...glow.defines }; 
+  return { solid, leaf, glow, water, depth, room, roomLeaf, roomGlow, door, U, tex, dispose() { for (const m of [solid, leaf, glow, water, depth, room, roomLeaf, roomGlow, door]) m.dispose(); tex.dispose(); } };
 }

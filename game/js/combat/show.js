@@ -1,7 +1,7 @@
 // What a fight looks and sounds like, and its clock: every call into fx and audio, hit-stop, slow moments and short camera moves. Mixed into class Combat. Nothing here changes who wins.
 import * as THREE from 'three';
 import { clamp, smooth } from '../util.js';
-import { FEEL } from './moves.js';
+import { FEEL, reach } from './moves.js';
 
 const V = new THREE.Vector3(), W = new THREE.Vector3(), U = new THREE.Vector3(), Q = new THREE.Quaternion(), M4 = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0), PLAIN = { stop: 1, shake: 1, walk: 0.4 };
 const stopper = (s) => (typeof s === 'function' ? s : typeof s?.stop === 'function' ? () => s.stop() : null);
@@ -10,15 +10,15 @@ export const Show = {
   /** Attacks of the other side are drawn on the ground; those of your own side are not. */
   shows(a) { return a.team !== 'player' && !!a.fight?.r.tell; },
   warn(A) {
-    const t = A.K.tele?.(A); if (!t) return; const left = Math.max(0.12, (A.w - A.t) / A.rate / A.f.rage), yaw = Math.atan2(A.dir.x, A.dir.z), fwd = t.fwd || 0, p = new THREE.Vector3(A.actor.pos.x + A.dir.x * fwd, A.actor.pos.y, A.actor.pos.z + A.dir.z * fwd);
-    A.zone = this.zone(A.actor.team, { shape: t.shape, x: p.x, z: p.z, y: p.y, yaw, radius: t.radius, length: t.length || 0, angle: t.angle || 0, left: left + (A.K.moving || A.move.kind === 'beam' ? A.act : 0.08), by: A.actor, hard: A.K.hard }); if (!this.shows(A.actor)) return;
-    A.warnStop = stopper(this.g.fx?.telegraph?.(t.shape, { pos: p, yaw, radius: t.radius, length: t.length, width: t.shape === 'line' ? t.radius * 2 : 0, angle: t.angle, time: left, cls: A.cls, soft: A.K.soft, hard: A.K.hard, actor: A.actor })); this.g.bus.emit('warn', { actor: A.actor, move: A.move, hard: !!A.K.hard, time: left }); if (A.K.hard) this.sound('warn_hard', A.actor);
+    const t = A.K.tele?.(A, this); if (!t) return; const left = Math.max(0.12, (A.w - A.t) / A.rate / A.f.rage), yaw = Math.atan2(A.dir.x, A.dir.z), fwd = t.fwd || 0, p = t.at ? t.at.clone() : new THREE.Vector3(A.actor.pos.x + A.dir.x * fwd, A.actor.pos.y, A.actor.pos.z + A.dir.z * fwd);
+    A.zone = this.zone(A.actor.team, { shape: t.shape, x: p.x, z: p.z, y: p.y, yaw, radius: t.radius, length: t.length || 0, angle: t.angle || 0, inner: t.inner || 0, left: left + (A.K.moving || A.move.kind === 'beam' ? A.act : 0.08), by: A.actor, hard: A.K.hard }); if (!this.shows(A.actor)) return;
+    A.warnStop = stopper(this.g.fx?.telegraph?.(t.shape, { pos: p, yaw, radius: t.radius, length: t.length, width: t.shape === 'line' ? t.radius * 2 : 0, angle: t.angle, inner: t.inner || 0, time: left, cls: A.cls, soft: A.K.soft, hard: A.K.hard, actor: A.actor })); this.g.bus.emit('warn', { actor: A.actor, move: A.move, hard: !!A.K.hard, time: left }); if (A.K.hard) this.sound('warn_hard', A.actor);
   },
   windLook(A) { if (A.basic || A.K.quiet) return; A.windStop = stopper(this.g.fx?.windup?.(A.actor, { cls: A.cls, kind: A.move.kind, time: A.w / A.rate / (A.f.rage || 1), lock: Math.min(A.lockAt, A.w) / A.rate / (A.f.rage || 1), power: A.move.power, finisher: A.finisher, tell: this.shows(A.actor) })); /* the power swells for exactly this long: it is the warning you read */ },
   /** The charge is complete: a clear flash and sound, the best moment to let go. */
-  full(a) { this.sound('charge_full', a); this.g.fx?.burst?.(this.chest(a, W), { cls: this.clsOf(a), size: 0.9, power: 0.5, ground: false }); this.g.fx?.shockwave?.(a.pos, { cls: this.clsOf(a), radius: 2 + (a.radius || 0.5), wall: false }); },
-  castLook(A) { const s = A.step; if (A.K.quiet) return; if (s) { this.look(s.ring ? 'slam' : s.gust ? 'wave' : s.shot ? 'bolt' : s.anim === 'bite' ? 'bite' : 'slash', A, { side: s.side, small: true, radius: s.ring || s.len + A.radius }); return; } this.sound('cast_' + A.move.kind, A.actor); this.sound('cast_' + A.cls, A.actor, 0.7); this.look(A.move.kind, A, {}); },
-  look(kind, A, x) { const K = A.K, a = A.actor; this.g.fx?.cast?.(kind, A.cls, { actor: a, target: A.target, dir: A.dir, power: A.move.power, range: A.move.range, radius: K.R?.(A) || (kind === 'wave' ? clamp(A.move.range || 14, 8, 20) : 0), length: K.len?.(A), angle: (K.half || 0.9) * 2, time: A.act, speed: kind === 'wave' ? (A.wild ? 13 : 19) : 0, finisher: A.finisher, from: A.step ? undefined : this.source(a, new THREE.Vector3(), true), scale: A.big && !A.finisher ? 1.3 : 1, combat: true, ...x }); },
+  full(a) { this.sound('charge_full', a); this.g.fx?.burst?.(this.chest(a, W), { cls: this.clsOf(a), size: 0.9, power: 0.5, ground: false }); this.g.fx?.shockwave?.(a.pos, { cls: this.clsOf(a), radius: 2 + this.girth(a), wall: false }); },
+  castLook(A) { const s = A.step; if (A.K.quiet) return; if (s) { this.look(s.ring ? 'slam' : s.gust ? 'wave' : s.shot ? 'bolt' : s.anim === 'bite' ? 'bite' : 'slash', A, { side: s.side, small: true, radius: s.ring ? s.ring * (A.s || 1) + A.radius * 0.6 : reach(A, s.len) }); return; } this.sound('cast_' + A.move.kind, A.actor); this.sound('cast_' + A.cls, A.actor, 0.7); this.look(A.move.kind, A, {}); },
+  look(kind, A, x) { const K = A.K, a = A.actor; this.g.fx?.cast?.(kind, A.cls, { actor: a, target: A.target, dir: A.dir, power: A.move.power, range: A.move.range, radius: K.R?.(A) || (kind === 'bite' || kind === 'slash' ? reach(A, kind === 'bite' ? 2.4 : 3) : 0), length: K.len?.(A), angle: (K.half || 0.9) * 2, time: A.act, speed: kind === 'wave' ? (A.wild ? 13 : 19) : 0, finisher: A.finisher, from: A.step ? undefined : this.source(a, new THREE.Vector3(), true), scale: A.big && !A.finisher ? 1.3 : 1, combat: true, ...x }); },
   flyLook(P, o) { return this.driven(this.g.fx?.projectile?.({ from: P.pos, dir: P.dir, speed: P.speed, cls: P.cls, size: o.size || 1, look: o.look, driven: true, body: P })); },
   orbLook(A, X) { X.pos.copy(A.actor.pos); return this.driven(this.g.fx?.projectile?.({ from: X.pos, dir: A.dir, speed: 0, cls: A.cls, size: 0.6, look: 'orb', driven: true, body: X })); },
   /** A flying light that combat moves itself. */
@@ -30,10 +30,11 @@ export const Show = {
   poolLook(A, p, o) { return stopper(this.g.fx?.decal?.(p, { cls: A.cls, radius: o.r, time: o.life, kind: 'pool' })); },
   trail(a, cls, width, time) { return a.root ? stopper(this.g.fx?.trail?.(a.root, { cls, width: width * 0.42, time })) : null; },
   reactLook(re, from, to) { const f = this.g.fx, a = MARK[re.on], b = re.by === 'heavy' ? this.clsOf(from) : re.by; if (f?.reaction) f.reaction(a, b, to, { name: re.name }); else { f?.burst?.(this.chest(to, W), { cls: b, size: 2.2, power: 1.3 }); f?.shockwave?.(to.pos, { cls: a, radius: 3.5 }); } this.sound('reaction', to); this.sound('reaction_' + re.id, to, 0.8); if (from?.team === 'player' || to.team === 'player') { this.hitstop(0.11); this.slow(0.5, 0.22); this.shake(0.35, 0.3); } },
-  point(to, kx = 0, kz = 0, out) { this.chest(to, out); const r = (to.radius || 0.5) * 0.7; out.x -= kx * r; out.z -= kz * r; return out; },
-  number(a, text, kind) {
-    if (!this.g.fx?.number) return; const word = typeof text === 'string' && !(+text >= 0), S = (this._said ||= { t: -9, k: 0, p: new THREE.Vector3() }); this.chest(a, W); const near = clamp(this.g.camera.position.distanceTo(W) / 11, 0.5, 1);
-    if (word || a === this.g.player) W.y += (a.height || 1.6) * 0.45 + 0.55 * near; /* words float above */ else { const e = this.g.camera.matrixWorld.elements, me = this.me, o = a === me ? this.foe : me, x = e[0], z = e[2], k = o ? ((a.pos.x - o.pos.x) * x + (a.pos.z - o.pos.z) * z >= 0 ? 1 : -1) : 1, w = this.ext(a, x, z) * 0.85 + 0.55 * near; W.x += x * w * k; W.z += z * w * k; W.y += (a.height || 1.6) * 0.12; } /* figures rise beside the body, on the side away from the other one, so the face stays free */ if (word) { S.k = this.time - S.t < 0.7 && S.p.distanceToSquared(W) < 12 ? (S.k + 1) % 4 : 0; S.t = this.time; S.p.copy(W); W.y += S.k * 0.62 * near; } // several words at once stand above each other; close to the eye they stay small
+  /** Where a blow is seen to land. On somebody huge that is the place it touched, not the middle of the body. */
+  point(to, kx = 0, kz = 0, out, from = null, spot = null) { if ((to.size || 0) > 3.4) { if (spot) return out.copy(spot); if (from?.pos && from !== to && this.room(from, to) < 6) return from.fight?.ride?.on === to ? out.copy(from.pos) : this.contact(from, to, out); } this.chest(to, out); const r = (to.radius || 0.5) * 0.7; out.x -= kx * r; out.z -= kz * r; return out; },
+  number(a, text, kind, at = null) {
+    if (!this.g.fx?.number) return; const word = typeof text === 'string' && !(+text >= 0), S = (this._said ||= { t: -9, k: 0, p: new THREE.Vector3() }); if (at) W.copy(at); else this.chest(a, W); const near = clamp(this.g.camera.position.distanceTo(W) / 11, 0.5, 1);
+    if (word || a === this.g.player) W.y += at ? 1.1 * near : (a.height || 1.6) * 0.45 + 0.55 * near; /* words float above */ else { const e = this.g.camera.matrixWorld.elements, me = this.me, o = a === me ? this.foe : me, x = e[0], z = e[2], k = o ? ((a.pos.x - o.pos.x) * x + (a.pos.z - o.pos.z) * z >= 0 ? 1 : -1) : 1, w = (at ? 0.5 : this.ext(a, x, z) * 0.85) + 0.55 * near; W.x += x * w * k; W.z += z * w * k; W.y += at ? 0.6 * near : (a.height || 1.6) * 0.12; } /* figures rise beside the body, on the side away from the other one, so the face stays free */ if (word) { S.k = this.time - S.t < 0.7 && S.p.distanceToSquared(W) < 12 ? (S.k + 1) % 4 : 0; S.t = this.time; S.p.copy(W); W.y += S.k * 0.62 * near; } // several words at once stand above each other; close to the eye they stay small
     this.g.fx.number(W, text, { kind, actor: a, size: near });
   },
   sound(name, a, gain = 1) { this.g.audio?.play?.(name, a?.pos ? { pos: a.pos, gain } : { gain }); },
@@ -41,14 +42,14 @@ export const Show = {
   shake(n, t) { this.g.fx?.shake?.(n, t); },
   feel(a) { return FEEL[a?.fight?.style] || PLAIN; },
   showHit(to, o, n, mine, hurts) {
-    const p = this.point(to, o.kx, o.kz, W), k = o.finisher ? 2.2 : o.heavy || o.crit ? 1.35 : 0.85; if (!o.dot) this.g.fx?.burst?.(p, { cls: o.cls || 'light', size: k * (o.tick ? 0.5 : 1), power: o.tick ? 0.4 : o.heavy ? 1.2 : 0.8 });
-    if (n > 0) this.number(to, n, hurts ? 'hurt' : o.crit ? 'crit' : o.eff > 1.2 ? 'strong' : o.eff < 0.8 ? 'weak' : o.dot ? 'dot' : 'hit'); if (o.word && !o.react) this.number(to, o.word, o.word === 'Counter' ? 'perfect' : 'react');
+    const S = this._sp ||= new THREE.Vector3(), p = S.copy(this.point(to, o.kx, o.kz, W, o.from, o.spot || null)), at = (to.size || 0) > 3.4 ? S : null, k = o.finisher ? 2.2 : o.heavy || o.crit ? 1.35 : 0.85; if (!o.dot) this.g.fx?.burst?.(p, { cls: o.cls || 'light', size: k * (o.tick ? 0.5 : 1), power: o.tick ? 0.4 : o.heavy ? 1.2 : 0.8 });
+    if (n > 0) this.number(to, n, hurts ? 'hurt' : o.crit ? 'crit' : o.eff > 1.2 ? 'strong' : o.eff < 0.8 ? 'weak' : o.dot ? 'dot' : 'hit', o.dot ? null : at); if (o.word && !o.react) this.number(to, o.word, o.word === 'Counter' ? 'perfect' : 'react', at);
     if (o.dot) return; this.sound(o.tick ? 'hit_tick' : o.heavy || o.crit ? 'hit_heavy' : 'hit', to, hurts || mine ? 1 : 0.5); if (o.cls && !o.tick) this.sound('impact_' + o.cls, to, 0.5); if (o.tick) return;
     if (mine) { const f = this.feel(o.from); this.hitstop((o.finisher ? 0.14 : o.crit ? 0.085 : o.heavy ? 0.072 : 0.042) * f.stop); if (o.heavy || o.crit || f.shake > 1.5) this.shake((o.finisher ? 0.7 : o.heavy ? 0.24 : 0.16) * f.shake, 0.2); } else if (hurts) { this.hitstop(o.heavy ? 0.08 : 0.05); this.shake(o.heavy ? 0.5 : 0.25, 0.25); }
   },
 
   /** A blow slides off a shell: a pale spark, a dull ring, no number, and the one who struck is pushed back a little. */
-  bounce(to, o, from) { if (o.tick || o.dot) return; const p = this.point(to, o.kx, o.kz, W); this.g.fx?.burst?.(p, { cls: 'light', size: 0.55, power: 0.35, ground: false }); if (!(this._bounceT > this.time)) { this._bounceT = this.time + 0.35; this.sound('shell_hold', to, 0.5); } if (from?.fight?.r.mercy && Math.hypot(from.pos.x - to.pos.x, from.pos.z - to.pos.z) < 4 + (to.radius || 1)) { from.fight.push.x -= o.kx * 5; from.fight.push.z -= o.kz * 5; } },
+  bounce(to, o, from) { if (o.tick || o.dot) return; const p = this.point(to, o.kx, o.kz, W); this.g.fx?.burst?.(p, { cls: 'light', size: 0.55, power: 0.35, ground: false }); if (!(this._bounceT > this.time)) { this._bounceT = this.time + 0.35; this.sound('shell_hold', to, 0.5); } if (from?.fight?.r.mercy && Math.hypot(from.pos.x - to.pos.x, from.pos.z - to.pos.z) < 99 && this.room(from, to) < 4) { from.fight.push.x -= o.kx * 5; from.fight.push.z -= o.kz * 5; } },
 
   // ======== time: hit-stop and slow moments ========
   hitstop(t) { this.stopT = Math.max(this.stopT, Math.min(0.15, t)); },

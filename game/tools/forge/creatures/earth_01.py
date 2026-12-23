@@ -1,8 +1,8 @@
 """EARTH 1. GRANICEROS, the Standing Stone. It split the storm down the middle like a loaf, and the storm never left: it still burns inside it, golden, and is its body now.
 Mossy stones hover a hand above that light. They are cut from one hill, so every edge fits its neighbour, and when it charges they slam shut and the light goes out.
-Power: the clear horn, full of the storm it swallowed. It hooks under the foe and comes up shining; dust rolls off it in long curls and is parted for good (attacks:
+Power: the clear horn, full of the storm it swallowed. It hooks under the foe and comes up shining; glowing grit winds up round it and never comes down (attacks:
 Amber Hook, Rolling Dust). Where it stops, standing stones shoot up out of the ground all round it, leaning away from it, and none of them is ever taken back.
-On its shoulders a circle of standing stones floats, higher than any man could lift them. Behind it the dust still hangs in the air, parted in two like that day.
+On its shoulders a circle of standing stones floats, higher than any man could lift them. Small trees have been growing on its back for a hundred years, all of them bent backwards by its charges.
 Outline: a hill that leans forward, a crown of stones, one giant clear horn. Eye: honey, and the pupil is a standing stone inside its circle.
 Ring: the horn stands in a hoop of fitted stones, amber in the joints. Motif: the leaning standing stone (crown, ears, slabs, toes).
 60 indigo granite / 25 lime moss / 15 honey amber, the only light."""
@@ -70,7 +70,7 @@ class Hill(Beast):
         c, h, r, e = super()._skin(P, N); A = abx(P); q = hq(P); hd = smooth(-.36, -.18, q[:, 2] + .25 * (noise3(A, 6., 2) - .5)); w = swirl(P, 2.6); w2 = swirl(P + 5, 6.5); v = np.clip(.72 * w + .28 * w2 + .10 * N[:, 1], 0, 1); cs = ramp(['#4d1a2c', '#b8430f', '#ff9417', '#ffc84a', '#fff3bf'], v); rim = np.exp(-((v - .40) / .035) ** 2); cs = mix(cs, X('#ffe9a0'), rim * .6); es = cs * (.16 + .85 * smooth(.30, .85, v) + .4 * rim)[:, None]
         g, gh = granite(P, N, 3); f1 = facet(A, 9., 21); f2 = facet(A, 22., 23); g = g * (1 + .30 * f1 + .16 * f2)[:, None]; c0 = mix(g, c, np.clip(s.keep(A, N, q, P), 0, 1)); c = mix(cs, c0, hd); e = es * (1 - hd)[:, None] + e * hd[:, None]
         no = np.linalg.norm((q - NO_) / V(.036, .024, .036), axis=1); gn = smooth(1.05, .80, no); c = mix(c, X('#0b0920'), gn); gi = smooth(.62, .15, no); c = mix(c, X('#ff9a24'), gi); e = e + X('#ff8a1c') * (gi * .8)[:, None]; dy = (P[:, 1] - s.my(P)) / s.H; on = smooth(MZ[0] - .030, MZ[0] + .02, q[:, 2]) * hd; ln = np.exp(-(dy / .0075) ** 2) * on; c = mix(c, X('#0c0a20'), ln * .8)
-        h = h * hd * .3 + (.010 * f1 + .004 * f2 + gh) * hd + .010 * (v - .5) * (1 - hd) - .006 * ln; r = lerp(.45, .80, hd); c, h, r = ek.eyeskin(c, h, r, A, N, q, EO, ED, hd, .030, ('#141637', '#2c3270'), ('#3d468c', '#7480c0'), '#0b0a22', size=(.150, .115, .150), folds=(1.10, 1.36), reach=(1.45, 1.05))
+        h = h * hd * .3 + (.010 * f1 + .004 * f2 + gh) * hd + .010 * (v - .5) * (1 - hd) - .006 * ln; r = lerp(.45, .80, hd); c, h, r = ek.eyeskin(c, h, r, A, N, q, EO, ED, hd, .021, ('#141637', '#2c3270'), ('#3d468c', '#7480c0'), '#0b0a22', size=(.122, .094, .122), u0=(.103, .090), folds=(1.10, 1.36), reach=(1.45, 1.05))
         c, h, r, e2 = ek.lichen(c, h, r, e, A, LICH, ['#3c5a3a', '#7f9a58', '#cfd79a']); e = mix(e2, e, 1 - hd); c, h, r, e = ek.seat(c, h, r, e, A, N, SEAT, .030, cols=MOS); c, h, e = ek.hair_paint(c, h, e, A, N, HAIR); return c, h, r, e
 GRN = ['#15173a', '#2b3068', '#4f5a9c', '#8f9cd2']; MOS = ['#33561a', '#6f9e24', '#b4d83e', '#ecff96']
 def granite(P, N, seed, tone=0.):
@@ -107,8 +107,8 @@ c_, e_ = K._c, K._e
 e_('head', (0, .035, -.05), (.215, .185, .245), .07); b.slab('head', h(0, .000, .05), h(0, -.080, .445), .180 * H, .134 * H, V(0, 1, .12), 1.0, .08 * H); e_('head', (0, -.112, .515), (.134, .100, .096), .05); e_('head', (.128, -.100, .010), (.098, .150, .175), .07); e_('head', (0, .035, .360), (.110, .070, .140), .06); e_('head', (.078, -.102, .542), (.060, .058, .064), .03)
 c_('head', (.085, .092, .320), (.190, .090, .120), .036, .036, .045); e_('head', (.165, -.070, .190), (.050, .036, .100), .04); c_('jaw', (0, -.205, -.02), (0, -.232, .38), .118, .088, .07); b.slab('jaw', h(0, -.236, .35), h(0, -.222, .505), .098 * H, .086 * H, V(0, 1, 0), .56, .05 * H)
 MZ = (.30, .75); K.nz = .70; K.freeze(); NO, NN = K.hit(h(0, -.068, .500), V(1, .12, 1.2), .4); NO_ = (NO - K.hc) / H; b.cut('head', NO, V(.030, .016, .028) * H, .010 * H, align(NN)[:, [0, 2, 1]] @ rot(0, 0, -28)); K.mouth(-.178, .30, .75, .0060, .18, -9., .0); K.freeze(); MC = [K.hit(h(0, (K.my(h(0, 0, z_)[None])[0] - K.hc[1]) / H, z_), V(1, 0, .05), .5)[0] for z_ in (.292, .318)]; b.ell('head', MC[0] - V(.020, -.004, 0) * H, V(.034, .030, .034) * H, .016 * H); b.ell('head', MC[1] - V(.022, -.016, 0) * H, V(.030, .018, .030) * H, .014 * H)
-ED = unit(V(.82, .06, .57)); p, n = K.hit(h(0, .018, .150), ED, .6); EO = (p - K.hc) / H; print('eye', EO.round(3), n.round(2)); b.cut('head', h(*(EO + ED * .012)), V(.124, .030, .090) * H, .036 * H, align(ED)); b.ell('head', h(*(EO - ED * .050)), V(.128, .054, .096) * H, .014 * H, align(ED)); K.freeze()
-K.look('storm', at=tuple(EO - ED * .002), look=tuple(ED), size=.112, tilt=7, lid=.026, lash='#0d0c20'); D0 = K.dec[-1]; D0['paint'] = dict(lash='#0d0c20', edge=.07); K.freeze(); CORE = K.base
+ED = unit(V(.82, .06, .57)); p, n = K.hit(h(0, .018, .150), ED, .6); EO = (p - K.hc) / H; print('eye', EO.round(3), n.round(2)); b.cut('head', h(*(EO + ED * .012)), V(.100, .028, .073) * H, .030 * H, align(ED)); b.ell('head', h(*(EO - ED * .048)), V(.103, .050, .077) * H, .012 * H, align(ED)); K.freeze()
+K.look('storm', at=tuple(EO - ED * .002), look=tuple(ED), size=.090, tilt=7, lid=.023, lash='#0d0c20'); D0 = K.dec[-1]; D0['paint'] = dict(lash='#0d0c20', edge=.07); K.freeze(); CORE = K.base
 # ================================================================ the stones: the whole hill is cut by the walls between these seeds, so every stone fits its neighbours
 SD = [  # x, y, z, bone, reach, thickness
     (0, 1.66, .46, 'chest', .52, .150), (0, 1.62, .02, 'chest', .52, .165), (0, 1.36, -.40, 'spine', .50, .130), (0, 1.26, -.82, 'hips', .48, .120), (0, 1.36, .84, 'neck', .40, .100),
@@ -123,6 +123,23 @@ for i, (x, y, z, bone, R0, th) in enumerate(SD):
     if os.environ.get('HEAD') and z < -.1: continue
     leg = i > 14; gp_ = GAP * (.62 if leg else 1.); thick = lambda P, i=i, th=th: th * (.62 + .38 * smooth(.0, .13, cell(P, i))) + .30 * th * 2 * facet(abx(P), 3.0, 11 + i) + .035 * facet(abx(P), 7.5, 31); ex = R0 + .12; g_ = grads(CORE, V(max(x, 1e-3), y, z)[None])[0]; g_ = g_ / np.linalg.norm(g_); g_ = g_ * V(x > 0, 1, 1)
     K.slabon(lambda P, i=i: .029 - cell(P, i), gp_, thick, bone, ((x - ex, y - ex, z - ex), (x + ex, y + ex, z + ex)), hewnpaint(i, gap=(gp_ + .03, th)), 1100 if x == 0 else 460 if leg else 760, x > 0, out=g_ * rng.uniform(0, .050))
+# ---- between the great stones hang middle ones, and between those little ones: a whole field of rock that has come loose
+gq = np.random.default_rng(6); CA = []
+for _ in range(420):
+    a_, y_, z_ = gq.uniform(.05, 1.25), gq.uniform(.55, 1.45), gq.uniform(-1.0, .85); o = V(0, 1.02, z_); p, n = K.hit(o, V(np.sin(a_), np.cos(a_), 0), 1.3); m_ = .029 - max(cell(p[None], i)[0] for i in range(len(SD))); CA.append((m_, p, n))
+CA = [q for q in CA if q[0] > .010 and q[2][1] > -.45]; print('gaps', len(CA)); PK = []
+for sz_, m_n in ((.074, 10), (.044, 16), (.025, 24)):
+    for _ in range(m_n):
+        if os.environ.get('HEAD') or not CA: break
+        best = max(range(len(CA)), key=lambda i: min([np.linalg.norm(CA[i][1] - q[0]) / (q[1] + sz_) for q in PK] + [9.]) + .6 * smooth(.0, .05, CA[i][0])); _, p, n = CA.pop(best); PK.append((p, sz_)); up = unit(V(0, 1, 0) - n * n[1] * .8); u = unit(np.cross(up, n)); K.rock(p + n * (GAP * gq.uniform(.55, 1.15) + sz_ * .5), np.stack([u, np.cross(n, u), n], 1) @ rot(*gq.uniform(-22, 22, 3)), np.array([1., gq.uniform(.75, 1.15), .72]) * sz_, 'chest' if p[2] > .15 else 'spine' if p[2] > -.55 else 'hips', hewnpaint(len(PK) + 230, base=(p[1] - sz_, p[1] + .2 * sz_), moss=.9), p[0] > .02, 90 if sz_ > .06 else 50, seed=400 + len(PK), tilt=12.)
+# ---- small trees have been growing on it for a long time, all bent back by its charges, and grass that never lies still
+class _P: pass
+tadd = lambda v, f, fn, bone, mirror=False: (STONE.append((fn, mirror)), K.parts.append(((v, f, np.full(len(v), len(STONE) - 1.)), 7, bone, mirror)))
+if not os.environ.get('HEAD'):
+    for i, (x, z, s_) in enumerate(((.13, -.44, .64), (-.24, -.70, .44), (.34, -.80, .27), (-.42, -.20, .30), (.44, .02, .22), (-.10, -1.00, .24))):
+        q, bn = ek.top_of(K, x, z, ('chest', 'spine', 'hips')); bn and ek.tree(K, tadd, q - V(0, .02, 0), s_, bn, seed=i + 3, lean=(.03, -.42), cols=MOS, lumps=5 if s_ > .3 else 3)
+    for i in range(34):
+        x, z = gq.uniform(-.62, .62), gq.uniform(-1.10, .95); q, bn = ek.top_of(K, x, z, ('chest', 'spine', 'hips', 'neck')); bn and q[1] > 1.15 and ek.tuft(K, q - V(0, .006, 0), gq.uniform(.07, .125), bn, seed=i, n=4, wind=(0, -1.))
 print('slabs', sum(len(q[0][1]) * (1 + bool(q[3])) for q in K.parts))
 # ================================================================ the circle: nine standing stones that float over the shoulders
 B('ring0', 'chest', V(0, 1.78, .16)); CH = [.29, .23, .32, .21, .27, .21, .30, .22, .28]
@@ -153,21 +170,14 @@ for bone, j in (('fcR', F_[3]), ('bcR', R_[3])):
 for i in range(3): c = lerp(T[i], T[i + 1], .55); d = unit(T[i + 1] - T[i]); K.rock(c + V(0, 0, 0), np.stack([V(1, 0, 0), d, np.cross(V(1, 0, 0), d)], 1), (.070 - .008 * i, .060, .066 - .008 * i), f'tail{i}', hewnpaint(150 + i, base=(-9, -8), moss=.6), False, 120, seed=160 + i, tilt=7.)
 # ================================================================ the parted storm: two banks of dust that still hang where it broke through
 B('veilR', 'root', V(.9, .5, -.9)); B('veilL', 'root', V(-.9, .5, -.9)); g = np.random.default_rng(8)
-K.pal('dust', ['#8f6aa8', '#eaa05a', '#ffc566', '#ffe2a0', '#fffbe6'], glow=(.05, .55), rough=.9); K.pal('dust2', ['#7a5ca6', '#d9885a', '#ffb04c', '#ffd388', '#fff3cf'], glow=(.05, .45), rough=.9)
-for i, (x0, y0, z0, x1, y1, z1, R0, turns) in enumerate(((.74, .20, .22, 1.10, .24, -1.10, .230, 1.30), (.78, .66, .10, 1.30, .78, -1.50, .310, 1.40), (.74, 1.10, -.05, 1.14, 1.36, -1.22, .240, 1.30), (.70, .46, -.60, .98, .44, -2.00, .190, 1.20), (.62, 1.36, -.46, .90, 1.78, -1.74, .170, 1.25))):
-    for k in range(3):      # every scroll is three thin threads of dust, one inside the other
-        o = V(.045 * (k - 1), .050 * (k - 1), -.10 * abs(k - 1) - .16 * k); a_, e_1 = V(x0, y0, z0) + o, V(x1, y1, z1) + V(.045 * (k - 1), .048 * k, -.07 * (1 - k)); Rk = R0 * (1 - .20 * k); m = V(lerp(x0, x1, .62) + .16, lerp(y0, y1, .30) - .05, lerp(z0, z1, .55)) + o * .5; t = np.linspace(0, 1, 9)[:, None]
-        A1 = (1 - t) ** 2 * a_ + 2 * t * (1 - t) * m + t * t * e_1; tn = unit(e_1 - m); sd = unit(V(0, 1, 0) - tn * tn[1]); cc = e_1 + sd * Rk; an = np.linspace(0, (turns - .28 * k) * 6.283, 18)[1:]; Rr = Rk * (1 - .78 * an / an[-1]) ** .9; S1 = np.array([cc + (tn * np.sin(q) - sd * np.cos(q)) * r + V(.09 * q / 6.283, 0, 0) for q, r in zip(an, Rr)]); pts = np.vstack([A1, S1]); L_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]; L_ /= L_[-1]
-        K.hard2(list(pts), list(R0 * (.125 - .030 * k) * np.interp(L_, [0, .15, .45, .65, .88, 1], [.04, .45, 1., .95, .50, .08])), 'dust' if (i + k) % 2 == 0 else 'dust2', 'veilR', flat=1.9, up=(1, 0, 0), n=38, seg=6)
+GR_ = ['#1b1f42', '#343c72', '#5f6aa4', '#a4add2']; K.pal('dust', ['#8f6aa8', '#eaa05a', '#ffc566', '#ffe2a0', '#fffbe6'], glow=(.05, .55), rough=.9); K.pal('dust2', ['#7a5ca6', '#d9885a', '#ffb04c', '#ffd388', '#fff3cf'], glow=(.05, .45), rough=.9)
 for i in range(11): t = g.random(); q = V(1.15 + .45 * g.random(), .35 + 1.1 * g.random(), -.3 - 1.9 * t); K.rock(q, rot(*g.uniform(-90, 90, 3)), np.array([1, .8, .7]) * (.022 + .034 * g.random() ** 2), 'veilR', hewnpaint(170 + i, base=(-9, -8), moss=.4), True, 40, seed=180 + i)
-# ---- dust rolls off the horn: from its edge over both shoulders
-B('veil2', 'head', HC[3])
-def curl(a_, m, m2, e_1, R0, turns, bone, pals, up=1.):
-    for k in range(3):
-        o = V(.020 * (k - 1), .026 * (k - 1), -.035 * k); Q = catmull(np.array([a_, m + o, m2 + o * 1.4, e_1 + o * 1.6]), 10); tn = unit(Q[-1] - Q[-2]); sd = unit(V(0, up, 0) - tn * tn[1] * up); Rk = R0 * (1 - .20 * k); cc = Q[-1] + sd * Rk; an = np.linspace(0, (turns - .25 * k) * 6.283, 17)[1:]; Rr = Rk * (1 - .78 * an / an[-1]) ** .9; S1 = np.array([cc + (tn * np.sin(q) - sd * np.cos(q)) * r + V(.07 * q / 6.283, 0, 0) for q, r in zip(an, Rr)]); pts = np.vstack([Q, S1]); L_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]; L_ /= L_[-1]
-        K.hard2(list(pts), list(R0 * (.200 - .045 * k) * np.interp(L_, [0, .10, .40, .65, .88, 1], [.06, .55, 1., .95, .50, .08])), pals[k % 2], bone, flat=1.7, up=(1, 0, 0), n=34, seg=6)
-HQ = catmull(np.array(HC), 60)
-for i, (u, k_, x_) in enumerate(((.40, .92, .14), (.60, 1.12, .17), (.79, .92, .10), (.94, .66, .05))): a_ = HQ[int(u * 59)] + V(.030 * (1 - u) + .012, 0, -.02); curl(a_, a_ + V(x_ * .5, .02, -.13) * k_, a_ + V(x_ * 1.1, .09, -.29) * k_, a_ + V(x_ * 1.7, .20, -.41) * k_, .105 * k_, 1.25, 'veil2', ('dust', 'dust2') if i % 2 else ('dust2', 'dust'))
+# ---- the storm in the horn pulls the ground up: glowing grit and little stones wind round it, from the hoop to the tip, and never stop
+HQ = catmull(np.array(HC), 60); TQ_ = unit3(np.gradient(HQ, axis=0)); B('ring1', 'head', HQ[26]); gd = np.random.default_rng(14); hadd = lambda v, f, fn, bone, mirror=False: (STONE.append((fn, mirror)), K.parts.append(((v, f, np.full(len(v), len(STONE) - 1.)), 7, bone, mirror)))
+for arm in range(2):
+    for i in range(30):
+        t = (i + gd.uniform(-.3, .3) + .5) / 30; k = int(np.clip(4 + t * 50, 0, 59)); ax = TQ_[k]; s1 = unit(V(1, 0, 0) - ax * ax[0]); s2 = np.cross(ax, s1); an = arm * 3.1416 + t * 6.283 * 1.35; rr = lerp(.215, .105, t) * (1 + .14 * np.sin(i * 1.9)) * H; c = HQ[k] + (s1 * np.cos(an) + s2 * np.sin(an)) * rr; z = .007 + .021 * gd.random() ** 2.2 * (1.2 - .6 * t)
+        ek.rock(hadd, c, z, 'ring1', seed=600 + arm * 40 + i, cols=GR_ if i % 4 == 0 else ['#c8560e', '#ff9a22', '#ffc85a', '#fff0b8'], green=.4 if i % 4 == 0 else 0., light=1., crack=0. if i % 4 == 0 else .9, n=7, bevel=0)
 # ================================================================ the floor bursts under it
 B('perch', 'root', [0, 0, 0]); add = lambda v, f, fn, bone, mirror=False: (STONE.append((fn, mirror)), K.parts.append(((v, f, np.full(len(v), len(STONE) - 1.)), 7, bone, mirror))); GR = ['#1b1f42', '#343c72', '#5f6aa4', '#a4add2']
 ek.ground(add, [(.425, .56), (-.425, .42), (.395, -.78), (-.395, -.58)], R=1.02, centre=(0, -.05), n=70, lift=.075, ring=.66, cols=GR, green=.35, seed=8, foot=.20, width=.036)

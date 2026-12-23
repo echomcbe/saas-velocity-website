@@ -45,7 +45,7 @@ export class Hud {
     this.dt = dt;
     this.t += dt; const { g, S, n } = this, p = g.player; if (!p) return; const b = S.body, act = b || p, ring = S.ringOut(), R = g.rings || {};
     // ---- who you are
-    const c = b ? b.cls || S.cls(b.id) : 'none', key = b ? b.id + '/' + b.stage : 'me'; if (key !== this.shown) { this.shown = key; n.face.dataset.cls = c; n.vit.dataset.cls = c; html(n.faceIn, b ? this.ui.face(b.id) : this.ui.person('you')); restart(n.vit, 'swap'); }
+    const c = b ? b.cls || S.cls(b.id) : 'none', key = b ? b.id + '/' + S.look(b) : 'me'; if (key !== this.shown) { this.shown = key; n.face.dataset.cls = c; n.vit.dataset.cls = c; html(n.faceIn, b ? this.ui.face(b.id, S.look(b)) : this.ui.person('you')); restart(n.vit, 'swap'); }
     text(n.name, b ? S.bodyName(b) : p.name || 'Ringbearer'); text(n.lv, String(b ? b.level || ring?.level || 1 : p.level || 1)); const f = S.form(); cls(n.vit, 'form', f.stage > 0); setArc(n.charge, f.stage ? f.left / f.time : f.charge); cls(n.vit, 'charged', !f.stage && f.charge >= 1 && (R.bestForm?.() || 0) > 0);
     const hp = S.life(act), low = hp < 0.3; css(n.hp, '--v', tenth(hp)); text(n.hpN, `${Math.ceil(num(act.hp, 100))}`); cls(n.vit, 'low', low && hp > 0); this.ui.danger(hp > 0 ? clamp((0.32 - hp) / 0.32) : 0);
     const st = S.stamina; css(n.st, '--v', tenth(st)); cls(n.st, 'full', st > 0.995); cls(n.st, 'out', st < 0.12); cls(n.en, 'none', !b && !S.partner); css(n.en, '--v', tenth(S.energy(S.partner || p)));
@@ -90,9 +90,9 @@ export class Hud {
   chain() {
     const { S, g, n } = this, R = g.rings || {}, any = S.slot(0) || S.slot(1) || S.slot(2); cls(n.chain, 'off', !any); if (!any) return;
     for (let i = 0; i < 3; i++) {
-      const o = this.slots[i], r = S.slot(i), k = r ? `${r.id}/${r.stage}` : ''; if (o.key !== k) { o.key = k; o.med.dataset.cls = r ? S.cls(r.id) : 'none'; html(o.in, r ? this.ui.face(r.id, r.stage) : ''); o.m.setAttribute('aria-label', r ? S.ringName(r) : 'Empty slot'); restart(o.m, 'pop'); }
+      const o = this.slots[i], r = S.slot(i), k = r ? `${r.id}/${S.look(r)}` : ''; if (o.key !== k) { o.key = k; o.med.dataset.cls = r ? S.cls(r.id) : 'none'; html(o.in, r ? this.ui.face(r.id, S.look(r)) : ''); o.m.setAttribute('aria-label', r ? S.ringName(r) : 'Empty slot'); restart(o.m, 'pop'); }
       cls(o.m, 'none', !r); cls(o.m, 'active', (R.active | 0) === i); if (!r) { setArc(o.life, 0); setArc(o.fuel, 0); html(o.need, ''); continue; } const a = S.ringOut() === r ? S.partner : null, hp = a ? S.life(a) : num(r.hp, 1); setArc(o.life, hp); setArc(o.fuel, a ? S.energy(a) : 1); cls(o.m, 'out', !!a); cls(o.m, 'tired', hp <= 0.02); cls(o.life, 'low', hp < 0.3);
-      const m = S.mood(r), s = hp <= 0.02 ? 'rest' : num(r.hunger) > 60 ? 'hunger' : num(r.rest, 100) < 25 ? 'rest' : m === 'joyful' ? 'heart' : ''; if (o.need._m !== s) { o.need._m = s; html(o.need, s ? icon(s) : ''); data(o.need, 'm', s || null); }
+      const m = S.mood(r), s = hp <= 0.02 ? 'rest' : num(r.hunger) > 60 ? 'hunger' : num(r.rest, 100) < 25 ? 'rest' : this.ui.grown?.ready[i] ? 'stages' : m === 'joyful' ? 'heart' : ''; if (o.need._m !== s) { o.need._m = s; html(o.need, s ? icon(s) : ''); data(o.need, 'm', s || null); }
     }
     const H = g.combat?.hud, T = H?.team, fight = !!g.combat?.inFight && !!any; cls(n.chain, 'fight', fight); const wait = num(H?.swapWait ?? g.combat?.team?.cool), whole = this.sw = wait > (this.sw || 0) ? wait : wait <= 0 ? 0 : this.sw;
     for (let i = 0; i < 3; i++) { const o = this.slots[i], q = fight ? T?.[i] : null, own = q && q.uid; cls(o.m, 'down', !!own && !!q.down); cls(o.m, 'later', fight && !!own && !q.out && !q.down && wait > 0.05); setArc(o.turn, fight && own && !q.out && whole > 0 ? wait / whole : 0); if (own) { setArc(o.life, q.hp); setArc(o.fuel, num(q.energy) / 100); } const hint = own && !q.out && q.can && q.hint ? q.hint : ''; cls(o.m, 'hint', !!hint); if (hint) text(o.rx, hint); }
@@ -125,9 +125,10 @@ export class Hud {
   got(id, n, it) { if (it.kind === 'money') { this.toast(n === 1 ? '1 washer' : `${n} washers`, { pic: thing(id, it) }); return; } const k = 'got:' + id, same = this.toasts.find((q) => q.k === k); if (same) { same.have += n; same.end = this.ui.time + 3; html($(same.el, '.x'), `× ${same.have}`); restart(same.el, 'again'); return; } this.toast(it.name, { pic: thing(id, it), k, have: n }); if (n > 1) html($(this.toasts[this.toasts.length - 1].el, '.x'), `× ${n}`); }
   toast(t, o = {}) {
     if (!t) return; t = String(t); const box = this.n.tell, same = this.toasts.find((q) => q.t === t); if (same) { same.end = this.ui.time + 3.6; same.n++; html($(same.el, '.x'), same.n > 1 ? `× ${same.n}` : ''); restart(same.el, 'again'); return; }
-    const c = o.cls || (o.id && this.S.cls(o.id)) || 'none', pic = o.id ? medal(c, this.ui.face(o.id)) : medal(c, o.icon && has(o.icon) ? icon(o.icon) : typeof o.icon === 'string' && o.icon.startsWith('data:') ? `<img alt="" src="${o.icon}">` : icon({ good: 'check', great: 'crown', warn: 'info', lore: 'story' }[o.kind] || 'spark'));
+    const c = o.cls || (o.id && this.S.cls(o.id)) || 'none', pic = o.id ? medal(c, this.ui.face(o.id, o.look || this.lookOf(o.id))) : medal(c, o.icon && has(o.icon) ? icon(o.icon) : typeof o.icon === 'string' && o.icon.startsWith('data:') ? `<img alt="" src="${o.icon}">` : icon({ good: 'check', great: 'crown', warn: 'info', lore: 'story' }[o.kind] || 'spark'));
     const e = el(`<div class="toast k-${o.kind || 'info'}">${o.pic ? `<span class="t-pic">${o.pic}</span>` : pic}<p>${esc(t)}<span class="x"></span></p></div>`); box.append(e); const q = { t, el: e, n: 1, k: o.k, have: o.have || 1, end: this.ui.time + (o.time || Math.min(6.5, 2.8 + t.length * 0.035)) }; this.toasts.push(q); while (this.toasts.length > 4) this.drop(this.toasts[0]); requestAnimationFrame(() => e.classList.add('on'));
   }
+  lookOf(id) { const r = this.S.owned.find((q) => q.id === id); return r ? this.S.look(r) : 3; }
   drop(q) { const i = this.toasts.indexOf(q); if (i < 0) return; this.toasts.splice(i, 1); q.el.classList.add('gone'); setTimeout(() => q.el.remove(), 420); }
   age() { const t = this.ui.time; for (let i = this.toasts.length - 1; i >= 0; i--) if (t > this.toasts[i].end) this.drop(this.toasts[i]); if (this.loreEnd && t > this.loreEnd) { this.loreEnd = 0; this.n.lore.classList.remove('on'); } }
   loreCard(t, title) { const n = this.n.lore; n.innerHTML = `${title ? `<b>${esc(title)}</b>` : ''}<p>${esc(t)}</p>`; restart(n, 'on'); this.loreEnd = this.ui.time + 4 + String(t).length * 0.055; }

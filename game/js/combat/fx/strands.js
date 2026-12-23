@@ -57,6 +57,7 @@ export class Strands {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); this.base = g; this.pool = new Pool(parent, g, 8, cap, material(VS, FS), { order: 22, name: 'strands' });
   }
   _put(st, taper, life, delay, A, B, alpha, add, w) {
+    if (life < 0.85) life *= this.fx.pace;
     const now = this.fx.time, i = this.pool.slot(now, now + delay + life), o = i * this.pool.F, D = this.pool.data; D[o + 3] = now + delay; D[o + 7] = life; D[o + 11] = w; D[o + 15] = st + 32 * taper + Math.random() * 0.97;
     D[o + 16] = A[0]; D[o + 17] = A[1]; D[o + 18] = A[2]; D[o + 19] = alpha; D[o + 20] = B[0]; D[o + 21] = B[1]; D[o + 22] = B[2]; D[o + 23] = add; this.i = i; return o;
   }

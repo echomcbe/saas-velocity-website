@@ -3,7 +3,7 @@ import { def, foot, taper, roots, fronds, hang, fleshy, mixC, mulC, add, sub, no
 
 // ---- Cogspire ------------------------------------------------------------------------------------------------------------
 def('cog_copper', { h: 9, size: [0.8, 1.2], build(b) { // copper plane: street tree, cut back every winter, leaves like old pennies
-  const bark = { a: '#8c867a', a1: '#bdb6a4', b: '#5c6a58', surf: 'birch', uv: 1.4 }, T = spline([[0, -0.3, 0], [0.08, 1.6, 0], [0, 3.3, 0.05]], 7); b.tube(T, taper(0.42, 0.32), { ...bark, sides: 10, lobe: foot(5, 0.55, 10), ground: 0.7 }); b.col(0, 0, 0.46, 3.2); const leaf = { top: '#d98a4e', bot: '#5a4638', b: '#5fae94', cell: ['lobed', 'round', 'lobed'], size: 1.35 };
+  const bark = { a: '#8c867a', a1: '#bdb6a4', b: '#5c6a58', surf: 'birch', uv: 1.4 }, T = spline([[0, -0.3, 0], [0.08, 1.6, 0], [0, 3.3, 0.05]], 7); b.tube(T, taper(0.42, 0.32), { ...bark, sides: 10, lobe: foot(5, 0.55, 10), ground: 0.7 }); roots(b, 6, 0.44, 1.3, bark); b.col(0, 0, 0.46, 3.2); const leaf = { top: '#d98a4e', bot: '#5a4638', b: '#5fae94', cell: ['lobed', 'round', 'lobed'], size: 1.35 };
   for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, L = grow(at(T, 0.98), polar(a, 0.62), 2.7, { n: 6, up: 0.11, wob: 0.2, r: b.r }); b.tube(L, [0.22, 0.12], { ...bark, sides: 7 }); b.blob(L[6], 0.21, 1, { ...bark, rough: 0.3 }); b.crown(add(L[6], [0, 0.95, 0]), [1.2, 1.15, 1.2], { ...leaf, n: 32 }); } b.crown([0, 6.9, 0], [1.6, 1.3, 1.6], { ...leaf, n: 36 });
 } });
 def('cog_poplar', { h: 17, size: [0.75, 1.15], sway: 0.8, build(b) { // broom poplar: a tall brush that sweeps the smoke away

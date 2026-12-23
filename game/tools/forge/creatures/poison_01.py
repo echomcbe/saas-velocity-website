@@ -80,11 +80,7 @@ SF = K.b.arrays(); stretch = lambda p_: V(p_[0], p_[1], p_[2] * (1.2 if p_[2] > 
 SHIELD = [onface(p_, d) for p_, d in (([(0, .12, .235), (0, .12, .125)], (0, 1, 0)), ([(0, .14, -.045), (0, .14, -.150)], (0, 1, 0)), ([(0, .12, .125), (.046, .12, .135), (.074, .12, .100), (.066, .13, .010), (0, .14, -.045)], (0, 1, 0)), ([(.074, .12, .100), (.058, .1, .175), (0, .1, .195)], (0, 1, 0)), ([(.046, .1, .188), (.050, .09, .240), (0, .08, .275)], (0, 1, 0)), ([(.066, .13, .010), (.100, .12, -.020), (.140, .1, -.030)], (.2, 1, 0)), ([(0, .14, -.150), (.050, .13, -.165), (.098, .11, -.130), (.100, .12, -.020)], (0, 1, 0)), ([(.050, .09, .240), (.075, .05, .250), (.085, -.02, .255)], (.6, .8, .2)), ([(.0, .05, .245), (0, .05, .285), (.022, .05, .306), (.050, .03, .300)], (0, 1, 0)), ([(0, .05, .285), (0, .03, .306)], (0, 1, .4)), ([(.032, -.075, .31), (.027, -.034, .32), (0, -.022, .325)], (0, .1, 1)), ([(.027, -.034, .32), (.050, -.026, .30), (.075, -.030, .27)], (.5, .1, 1)))]
 LINER = [(onface(p_, (1, .15, .25)), w_, col, gl) for p_, w_, col, gl in (([(.16, -.036, .110), (.16, -.024, .055), (.16, -.002, -.010), (.16, .018, -.090), (.15, .022, -.160)], .0062, lime, .05),)]
 kb = np.floor(np.interp(.24, S2, sigb)); BANDS = [kb, kb + 1, kb + 2, kb + 7, kb + 8]
-BEAD = None
-def _beads():  # seeds of the small scales, only where the head is
-    global BEAD; lo, hi = (K.hc + V(-.02, -.30, -.30) * H) / (.0150 * H), (K.hc + V(.36, .34, .50) * H) / (.0150 * H); g = np.stack(np.meshgrid(*[np.arange(np.floor(a), np.ceil(b)) for a, b in zip(lo, hi)], indexing='ij'), -1).reshape(-1, 3); BEAD = cKDTree(g + np.random.default_rng(5).uniform(-.32, .32, g.shape))
 def _skin(P, N):
-    if BEAD is None: _beads()
     n = len(P); q = K.hp(P); A = np.c_[np.abs(q[:, 0]), q[:, 1:]]; s, x, v, j = line(P); r = RL[j]; hw = np.maximum(HW(np.clip(s, -.1, 1.34)), r); hood = smooth(1.02, 1.6, hw / r); em = np.zeros((n, 3)); hm = np.zeros(n)
     hd = smooth(-.045, .035, (P - at(0)) @ T0[0]); front = np.where(hood * (1 - hd) > .30, (N * BL[j]).sum(1) > 0, v > 0)  # the half shields curl forward, so there the skin normal tells front from back
     lat = np.where(front, 1 - .5 * np.clip(x / hw, 0, 1), .5 * np.clip(x / hw, 0, 1)); y = lerp(np.arctan2(x, -v) / np.pi, lat, hood)  # 0 back, .5 side, 1 belly
@@ -108,10 +104,7 @@ def _skin(P, N):
     # spread ribs under the skin of the hood
     for s0_, x0_, s1_, x1_ in RIBS: tt = np.clip((x - x0_) / (x1_ - x0_), 0, 1.6); dl = np.abs(s - lerp(s0_, s1_, np.minimum(tt, 1.))); gt = smooth(.02, .35, tt) * smooth(1.5, 1.1, tt) * front * (1 - be) * (1 - hd); rb = np.exp(-(dl / .012) ** 2) * gt; c = c * (1 - .34 * np.exp(-((dl - .034) / .016) ** 2) * gt)[:, None]; c = mix(c, hexc('#b1379c'), .55 * rb * (.35 + .65 * tt.clip(0, 1)))
     # big head shields, lip scales, eye liner
-    hh = np.zeros(n); dm = np.min([z_.query(A, workers=-1)[0] for z_ in SHIELD], 0); g1, g2, g3 = [noise3(P + o_, f_, 2) - .5 for o_, f_ in ((3., 150.), (7., 40.), (11., 12.))]
-    # old shields: every one has rings of growth along its seams, a worn rim and a dry, uneven grain; round the eye and on the brow lie small bead scales
-    e0 = K.dec[0]; er = np.linalg.norm(np.c_[np.abs(P[:, 0]), P[:, 1:]] - e0['o'], axis=1) / e0['z']; bd_ = hd * smooth(3.1, 2.3, er) * smooth(1.05, 1.25, er) * smooth(.012, .030, dm); D2, _ = BEAD.query(np.c_[np.abs(P[:, 0]), P[:, 1:]] / (.0150 * H) + .22 * g2[:, None], k=2, workers=-1); cel = D2[:, 1] - D2[:, 0]; c = c * (1 - .46 * smooth(.20, .04, cel) * bd_ + .20 * smooth(.2, .6, cel) * bd_)[:, None]; hh += .0021 * smooth(.02, .45, cel) * bd_
-    rg = np.sin(dm * 520 + 5 * g2) * np.exp(-dm / .034) * smooth(.004, .009, dm) * (1 - bd_); c = c * (1 + hd * (.20 * rg + .30 * g1 + .42 * g3))[:, None]; hh += .0011 * rg + .0008 * g1; wn = np.exp(-((dm - .0085) / .0032) ** 2) * smooth(-.02, .12, g2 + .5 * g3) * hd; c = mix(c, hexc('#a886cc'), .50 * wn)
+    hh = np.zeros(n)
     for z_ in SHIELD: d, _ = z_.query(A, workers=-1); gz = smooth(.0052, .0012, d); c = c * (1 - .60 * gz * hd)[:, None]; hh -= .0020 * gz
     up_ = my > 0; lip = np.where(up_, smooth(.052, .020, my + .10 * smooth(.02, -.2, q[:, 2])), smooth(-.100, -.080, my + .0 * q[:, 2]) * 0 + 1.) * smooth(-.20, -.06, q[:, 2]) * hd; lip = np.maximum(lip, hd * smooth(-.085, -.105, q[:, 1])); lc2 = mix(hexc('#a86fb4'), pale, np.where(up_, smooth(.045, .008, my), 1.)); lb = ((q[:, 2] + .012) / np.where(up_, .050, .046)) % 1; lg = smooth(.10, .02, np.minimum(lb, 1 - lb)) * (np.abs(my) < .060) * smooth(.335, .315, q[:, 2]); c = mix(c, lc2, .88 * lip); c = c * (1 - .45 * lg * lip)[:, None]; hh -= .0018 * lg * lip
     for tr_, w_, col, gl in LINER: d, jj = tr_.query(A, workers=-1); t = jj / 399.; kk = w_ * np.sin(np.pi * np.clip(t * .93 + .04, 0, 1)) ** .7; a = smooth(kk * 1.15, kk * .85, d) * hd; c = c * (1 - .5 * smooth(kk * 2.4, kk, d) * hd * (1 - a))[:, None]; c = mix(c, col, a); em = em * (1 - a)[:, None] + col * (a * gl)[:, None]
@@ -119,7 +112,7 @@ def _skin(P, N):
     for e_ in K.dec: so = np.exp(-(np.linalg.norm(np.c_[np.abs(P[:, 0]), P[:, 1:]] - e_['o'], axis=1) / (e_['z'] * 1.12)) ** 4); c = c * (1 - .60 * so)[:, None]
     nd = np.linalg.norm((A - V(.050, -.004, .350)) / V(.012, .009, .03), axis=1); c = c * (1 - .7 * smooth(1.2, .7, nd))[:, None]
     inz = (q[:, 2] > K.mz[0] + .015) * (q[:, 2] < K.mz[1]); ins = smooth(.020, .012, np.abs(my)) * smooth(.40, .72, np.abs(N[:, 1])) * inz; mc = mix(hexc('#4a0c3e'), hexc('#c8508e'), smooth(.02, .24, q[:, 2])); c = mix(c, mc, ins); hm = hm * (1 - ins); li = smooth(.009, .003, np.abs(my)) * inz * (1 - ins); c = c * (1 - .6 * li)[:, None]; em = em * (1 - ins)[:, None]
-    return c, hm, np.clip(lerp(.66 + .20 * hd, .56, np.maximum(be, lip * hd)) + .34 * g3 + .16 * g1, .42, .95), em
+    return c, hm, lerp(.52 + .14 * hd, .36, np.maximum(be, lip * hd)), em
 def foot(P, front): s, x, v, j = line(P); y = (1 if front else 0) + (-.5 if front else .5) * np.clip(x / HW(np.clip(s, -.1, 1.34)), 0, 1); return mix(mix(back, side_, smooth(.08, .58, y)), hexc('#74127e'), .85 * smooth(.42, .95, np.clip(x / HW(np.clip(s, -.1, 1.34)), 0, 1))) * .86
 def _petal(name, t, x, P, N):
     """Petal picture: throat as dark as the hood skin, colour that wakes up towards the tip, side veins that leave the rib in even steps, a thin lime hem."""
@@ -128,7 +121,7 @@ def _petal(name, t, x, P, N):
     rw = x / (.060 * (1.22 - t)); rb = smooth(1.35, .65, rw) * smooth(1., .80, t) * smooth(.10, .34, t); c = c * (1 - .35 * np.exp(-(rw / 2.6) ** 2) * (1 - rb) * smooth(1, .7, t))[:, None]; c = mix(c, vc, rb * (.85 - .40 * t)); hm += .0026 * rb; rm = smooth(.945, .975, x) * smooth(.12, .34, t); rm = np.maximum(rm, smooth(.978, .992, t)); c = mix(c, vc, rm * .85)
     c = mix(foot(P, inner), c, smooth(.06, .34, t + .06 * (1 - x)))
     if inner: sp = smooth(.55, .75, np.sin(t * 62) * np.sin(x * 21 + 1.2)) * smooth(.38, .20, t) * smooth(.12, .22, x) * smooth(.9, .75, x); c = c * (1 - .60 * sp)[:, None]
-    c = np.where(bk[:, None], mix(c, hexc('#4c1274'), .50) * .8, c); return c, hm, .60 + .24 * smooth(.40, .05, t), vc * (.06 * np.maximum(rm, rb * .5) * ~bk)[:, None] + c * (.04 * (inner & ~bk))[:, None]
+    c = np.where(bk[:, None], mix(c, hexc('#4c1274'), .50) * .8, c); return c, hm, .46 + .24 * smooth(.40, .05, t), vc * (.06 * np.maximum(rm, rb * .5) * ~bk)[:, None] + c * (.04 * (inner & ~bk))[:, None]
 _hard0 = K._hard
 def _hard(k, P, sv, N, ed):
     c, h_, r, e_ = _hard0(k, P, sv, N, ed); names = list(K.pi); i = np.clip(np.floor(sv / 2 + 1e-4), 0, len(names) - 1).astype(int); t = np.clip(sv - 2 * i, 0, 1)

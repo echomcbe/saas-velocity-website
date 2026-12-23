@@ -377,9 +377,9 @@ turn('tail0', 0, -4); turn('tail1', 0, -10); turn('tail2', 0, -14)
 def sk(az, y, zc=.05):
     a = np.radians(az); d = V(np.sin(a), 0, np.cos(a)); t = np.linspace(.85, 0, 1200) * H; f = field(K.base, h(0, y, zc) + d * t[:, None]); return h(0, y, zc) + d * t[np.argmax(f < 0)]
 def ec(x, y): q = EA + (eu * x + ev * y) * EZ; return float(np.degrees(np.arctan2(q[0], q[2] - .05))), float(q[1])
-def inlay(P, w, m=80, prof=(.15, .8, 1., 1., 1., .8, .15), mirror=True): C = onskin(catmull([V(*p) for p in P], m)); C[1:-1] = (C[:-2] + C[1:-1] * 2 + C[2:]) / 4; C = onskin(C) + grads(K.base, C) * w * .15; tube(C, w * np.interp(np.linspace(0, 1, m), np.linspace(0, 1, len(prof)), prof), V(1, .2, .1), 'ink', 'head', seg=6, mirror=mirror)
+def inlay(P, w, m=80, prof=(.15, .8, 1., 1., 1., .8, .15), mirror=True, dive=(1, 1)): C = onskin(catmull([V(*p) for p in P], m)); C[1:-1] = (C[:-2] + C[1:-1] * 2 + C[2:]) / 4; sq_ = np.linspace(0, 1, m); C = onskin(C); C = C + grads(K.base, C) * (w * (.05 - 1.5 * (dive[0] * smooth(.16, .0, sq_) + dive[1] * smooth(.84, 1., sq_))))[:, None]; tube(C, w * np.interp(np.linspace(0, 1, m), np.linspace(0, 1, len(prof)), prof), V(1, .2, .1), 'ink', 'head', seg=6, mirror=mirror)
 SK = lambda pts: [sk(*p) for p in pts]
-inlay(SK([(.4, .138), (4.8, .122), (8.6, .100), (9.4, .084), (7., .064), (.4, .040)]), .0030, 40, (.7, 1., 1., 1., 1., .7)); p = onskin([sk(0, .088)])[0]; mote(p * V(0, 1, 1), .0058, 'head', 'ink')
+inlay(SK([(.4, .138), (4.8, .122), (8.6, .100), (9.4, .084), (7., .064), (.4, .040)]), .0030, 40, (.7, 1., 1., 1., 1., .7), dive=(1, 0)); p = onskin([sk(0, .088)])[0]; mote(p * V(0, 1, 1), .0058, 'head', 'ink')
 inlay(SK([ec(1.42, -.02), ec(1.78, -.42), ec(1.72, -1.05), ec(1.15, -1.62)]), .0030, 40)
 inlay([sk(*ec(1.62, .16)), *[K.hit(lerp(NK[0], NK[2], t), V(1, .05, z_), .3)[0] for t, z_ in ((.98, .30), (.80, .42), (.55, .36), (.28, .16))], K.hit(V(0, 1.05, .33), V(1, .1, 0), .3)[0]], .0036, 120)
 for i, (y_, z_) in enumerate(((1.035, .285), (1.010, .245), (.995, .200), (.990, .155), (.990, .110))): mote(K.hit(V(0, y_, z_), V(1, .1, 0), .3)[0], lerp(.0058, .0028, i / 4), 'chest', 'ink', mirror=True)
@@ -461,5 +461,6 @@ base_skin = K._skin
 def skin(P, N): N = N * np.c_[np.where(P[:, 0] < 0, -1., 1.), np.ones((len(P), 2))]; c, hm, r, e = base_skin(P, N); d = G0 - P; l_ = np.linalg.norm(d, axis=1); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; up = smooth(.055, .13, np.linalg.norm(A - h(*EA), axis=1)) * np.clip((N * d).sum(1) / l_ * .8 + .25, 0, 1) * np.exp(-np.clip(l_ - .22, 0, None) / .20); dn = np.clip(-N[:, 1] * .8 + .15, 0, 1) * smooth(1.0, .35, P[:, 1]); return c, hm, r, np.clip(e + hexc('#ff9d86') * (up * .26)[:, None] + hexc('#ffa860') * (dn * .16)[:, None], 0, 1)
 K._skin = skin; K.shade = (.50, .40, .70)
 from wonder import wonder
-wonder(K, sky='land', window=['sky'], colors=['#3a2490', '#ff86c0', '#fff0c4'], heart=tuple(float(q) for q in G0), ends=[('fog', .40, 1.08), ('mane', .70, 1.05), ('beam', -.10, 1.9)], into='mist', power=tuple(float(q) for q in gate(0., .40, .05)), reach=.24, flow=[('fog', .30), 'mane', ('beam', .10)], trace='light')
+def m_pane(A, N, q, P): X = A - H0; t_ = X @ hd / GH; o = X @ hb - lean_(np.clip(t_, 0, 1)); return ((np.abs(o) < .0042) & (np.abs(N @ hb) > .80) & (t_ > 0) & (A[:, 0] < GP(np.clip(t_, 0, 1)) + .03)).astype(float), 0, 0.  # exactly the pane, not the skin beside it
+wonder(K, sky='land', window=[m_pane], colors=['#3a2490', '#ff86c0', '#fff0c4'], heart=tuple(float(q) for q in G0), ends=[('fog', .40, 1.08), ('mane', .70, 1.05), ('beam', -.10, 1.9)], into='mist', power=tuple(float(q) for q in gate(0., .40, .05)), reach=.24, flow=[('fog', .30), 'mane', ('beam', .10)], trace='light')
 if __name__ == '__main__': K.save(tris=38000)

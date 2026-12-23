@@ -1,5 +1,6 @@
 // Creature models: loads each GLB once, hands out cheap copies, near and far versions, and the look controls every copy has.
-//   const { root, info } = await loadCreature('fire_01', { stage: 3, far: false })      perch: true keeps the branch or stump of the studio picture (bones named perch or prop); the game leaves it out
+//   const { root, info } = await loadCreature('fire_01', { stage: 3, risen: false, far: false })   which file: <id>_s1, <id>_s2, <id>, risen legendaries <id>_r; without a young model the grown one is rebuilt with the shape of a child (anim/child.js)
+//        perch: true keeps the branch or stump of the studio picture (bones named perch or prop); the game leaves it out
 // root is a Group in metres as built (feet at y 0, looking along +z). info: id, stage, far, placeholder, box, height, length, radius, headHeight, lift, plan, rig, bones, motion,
 //   setTint(color, amount), setGlow(amount, color), flash(color, seconds), setLight(0..1, color) body turns to light, setDissolve(0..1, color), setBlink(0..1), update(dt) only for flash, dispose().
 import * as THREE from 'three';
@@ -7,6 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RigDef, PROP } from './anim/rig.js';
 import { reseat } from './anim/seat.js';
+import { childOf } from './anim/child.js';
 import { applyVariant } from '../rings/variant.js';
 import { attachWonder } from '../combat/fx/wonder.js';
 
@@ -27,13 +29,17 @@ const KIN = [
   [/gorilla|monkey|orangutan|yeti|sloth|panda|colossus|titan|treant|koala|loris|tarsier|aye/, ['electric_01', 'fairy_01']], [/rabbit|kangaroo|quokka|squirrel|otter|meerkat|dormouse|ermine|frog|toad|rat|pangolin/, ['fairy_01', 'dark_01']],
   [/dragon|wyvern|griffin|chimera|lizard|iguana|gecko|salamander|crocodile|komodo|chameleon|draco|dinosaur|brachio/, ['fire_01', 'earth_01']], [/stag|deer|ibex|saola|oryx|ram|wildebeest|unicorn|horse|qilin|alpaca|camel|sheep|yak/, ['leaf_01', 'light_01']], [/rhino|hippo|elephant|mammoth|anky|stego|pachy|tortoise|beaver|tapir|warthog/, ['earth_01', 'light_01']], [/fox|hyena|badger|devil|raccoon|skunk|opossum/, ['dark_01', 'ice_01']], [/cat|leopard|panther|lion/, ['ice_01', 'light_01', 'magic_01']],
 ];
-function standIn(rec, models) { const an = String(rec?.animal || '').toLowerCase(); for (const [re, ids] of KIN) if (re.test(an)) for (const id of ids) if (models[id]) return id; for (const id of ['dark_01', 'light_01', 'fire_01', ...Object.keys(models)]) if (models[id] && !/_s\d$/.test(id)) return id; return null; }
+function standIn(rec, models) { const an = String(rec?.animal || '').toLowerCase(); for (const [re, ids] of KIN) if (re.test(an)) for (const id of ids) if (models[id]) return id; for (const id of ['dark_01', 'light_01', 'fire_01', ...Object.keys(models)]) if (models[id] && !/_(s\d|r)$/.test(id)) return id; return null; }
 
 // ---------------------------------------------------------------- loading once, keeping a few
 function fetchModel(file) {
   let e = cache.get(file); if (!e) { e = { file, users: 0, used: 0, tpl: null }; e.ready = getLoader().loadAsync(new URL(file, ROOT).href).then((g) => { e.tpl = prepare(g); return e.tpl; }); e.ready.catch(() => cache.delete(file)); cache.set(file, e); } e.used = ++clock; return e;
 }
-function tidy() { const idle = [...cache.values()].filter((e) => e.users <= 0 && e.tpl).sort((a, b) => a.used - b.used); while (idle.length > KEEP) { const e = idle.shift(); cache.delete(e.file); for (const m of e.tpl.meshes) { m.geometry.dispose(); const t = m.material; for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) if (t[k]) { t[k].dispose(); t[k].source?.data?.close?.(); } t.dispose(); } } }
+/** A young body made out of a grown one. It keeps the grown file in memory as long as it lives (they share the pictures). */
+function fetchYoung(file, line, stage, key) {
+  const id = `${file}@${stage}`; let e = cache.get(id); if (!e) { const from = fetchModel(file); from.users++; e = { file: id, users: 0, used: 0, tpl: null, from, rec: null }; e.ready = from.ready.then((tpl) => { const y = childOf(tpl, line, stage, rigs.get(key)); e.rec = y.rec; e.tpl = y.tpl; return e.tpl; }); e.ready.catch(() => { cache.delete(id); from.users--; }); cache.set(id, e); } e.used = ++clock; return e;
+}
+function tidy() { const idle = [...cache.values()].filter((e) => e.users <= 0 && e.tpl).sort((a, b) => a.used - b.used); while (idle.length > KEEP) { const e = idle.shift(); cache.delete(e.file); if (e.from) { for (const m of e.tpl.meshes) m.geometry.dispose(); e.from.users--; continue; } for (const m of e.tpl.meshes) { m.geometry.dispose(); const t = m.material; for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) if (t[k]) { t[k].dispose(); t[k].source?.data?.close?.(); } t.dispose(); } } }
 function prepare(g) {
   const scene = g.scene, meshes = []; scene.updateMatrixWorld(true); scene.traverse((o) => { if (o.isSkinnedMesh) meshes.push(o); }); stump(meshes); try { scene.userData.moved = reseat(meshes); } catch (e) { /* an unusual skeleton keeps its skin as it is */ } let lid = null;
   for (const m of meshes) { const t = m.material; if (t.map) t.map.anisotropy = 4; if (/eye/.test(t.name)) { t.userData.eye = true; t.userData.rows = t.map?.image ? Math.max(1, Math.round(t.map.image.height / t.map.image.width)) : 1; } }
@@ -88,10 +94,10 @@ function copy(tpl) { // own bones, shared geometry and textures; all meshes hang
 
 const rigs = new Map();
 /** Loads one creature. Never throws for a missing model: a relative stands in, tinted in the class colour (info.placeholder). Returns null root only when there is no model at all. */
-export async function loadCreature(id, { stage = 3, far = false, perch = false } = {}) {
-  const T = await creatureTables(), rec = T.byId[id] || { id }; let key = id, headScale = 1, grown = true; if (stage < 3) { if (T.models[`${id}_s${stage}`]) key = `${id}_s${stage}`; else { grown = false; headScale = stage === 1 ? 1.34 : 1.14; } }
+export async function loadCreature(id, { stage = 3, risen = false, far = false, perch = false } = {}) {
+  const T = await creatureTables(), rec = T.byId[id] || { id }; let key = id, grown = true; const headScale = 1; if (stage < 3) { if (T.models[`${id}_s${stage}`]) key = `${id}_s${stage}`; else grown = false; } else if (risen && T.models[`${id}_r`]) key = `${id}_r`;
   let line = T.models[key], placeholder = false; if (!line) { const alt = standIn(rec, T.models); if (!alt) return { root: null, info: { id, placeholder: true } }; key = alt; line = T.models[alt]; placeholder = true; }
-  const e = fetchModel(far && line.far ? line.far : line.file); e.users++; let tpl; try { tpl = await e.ready; } catch (err) { e.users--; throw err; }
+  const file = far && line.far ? line.far : line.file; let e = grown ? fetchModel(file) : fetchYoung(file, line, Math.max(1, Math.round(stage)), key), tpl; e.users++; try { tpl = await e.ready; } catch (err) { e.users--; if (grown) throw err; console.warn('young body of ' + key + ': ' + (err?.message || err)); e = fetchModel(file); e.users++; grown = true; try { tpl = await e.ready; } catch (er2) { e.users--; throw er2; } } /* an unusual skeleton simply stays as it is */ if (!grown) { line = e.rec; key = `${key}@${stage}`; }
   let rig = rigs.get(key); if (!rig || (rig.rough && !far)) { rig = new RigDef(tpl.scene, line); rig.rough = far; rigs.set(key, rig); }
   const { root, meshes, skeletons } = copy(tpl); root.name = 'creature-' + id; if (!perch) root.traverse((o) => { if (o.isBone && PROP.test(o.name)) o.scale.setScalar(1e-4); }); const cls = T.classes[rec.cls || id.split('_')[0]] || {}, base = new THREE.Color(cls.color || '#ffffff'), size = Math.max(rig.H, rig.length);
   const u = { uTint: { value: new THREE.Vector4(1, 1, 1, 0) }, uGlow: { value: new THREE.Vector4(base.r, base.g, base.b, 0) }, uFlash: { value: new THREE.Vector4(1, 1, 1, 0) }, uLit: { value: new THREE.Vector4(1, 1, 1, 0) }, uGone: { value: new THREE.Vector4(1, 1, 1, 0) }, uFade: { value: new THREE.Vector3(9 / size, 1 / size, 0) } }, ue = { ...u, uGaze: { value: new THREE.Vector2() }, uLid: { value: 0 }, uLidC: { value: tpl.lid || new THREE.Color('#2a2024') }, uRows: { value: 1 } };
@@ -99,7 +105,7 @@ export async function loadCreature(id, { stage = 3, far = false, perch = false }
   for (const m of meshes) { const s = m.material; if (!own.has(s)) { if (s.userData.eye) ue.uRows.value = s.userData.rows || 1; const n = dress(s, s.userData.eye ? ue : u, s.userData.eye); own.set(s, n); mats.push(n); } m.material = own.get(s); m.boundingSphere = ball; m.boundingBox = new THREE.Box3(new THREE.Vector3(-reach, -reach, -reach), new THREE.Vector3(reach, reach + rig.H, reach)); m.castShadow = !m.userData.eye; m.receiveShadow = !m.userData.eye; m.frustumCulled = false; }
   const box = new THREE.Box3(new THREE.Vector3(rig.lo.x, 0, rig.lo.z), new THREE.Vector3(rig.hi.x, Math.max(rig.top + rig.restY * 0, rig.hi.y + rig.neutY), rig.hi.z)), col = new THREE.Color(), set = (v, c, a) => { if (c !== undefined && c !== null) { col.set(c); v.x = col.r; v.y = col.g; v.z = col.b; } v.w = a; }; let gone = false, flashT = 0, flashD = 1, glow = 0, act = 0; const bright = () => (u.uGlow.value.w = Math.max(0, glow + Math.max(0, act) * 0.8));
   const info = {
-    id, stage, far, placeholder, key, grown, rig, rec: line, motion: T.motion[placeholder ? key : id] || {}, headScale, box, height: box.max.y, length: rig.length, width: rig.width, radius: Math.max(rig.half, 0.22 * rig.length), headHeight: rig.head >= 0 ? rig.nP[rig.head].y : rig.H * 0.7, lift: rig.lift, plan: rig.plan, bones: rig.names, meshes, materials: mats, tris: line.tris,
+    id, stage, risen: !!risen, far, placeholder, key, grown, rig, rec: line, motion: T.motion[placeholder ? key.split('@')[0] : id] || {}, headScale, box, height: box.max.y, length: rig.length, width: rig.width, radius: Math.max(rig.half, 0.22 * rig.length), headHeight: rig.head >= 0 ? rig.nP[rig.head].y : rig.H * 0.7, lift: rig.lift, plan: rig.plan, bones: rig.names, meshes, materials: mats, tris: line.tris,
     /** Colours the skin; amount 0 brings the painted skin back. */ setTint(c, a = 0.5) { set(u.uTint.value, c, a); },
     /** Lights the glowing parts and the outline. */ setGlow(a, c) { if (c !== undefined) set(u.uGlow.value, c, 0); glow = a; bright(); }, setAct(a) { act = a; bright(); },
     /** Short blink of colour when hit. */ flash(c = '#ffffff', t = 0.12) { set(u.uFlash.value, c, 0.85); flashT = flashD = t; clearTimeout(info._f); const step = () => { if (gone) return; flashT -= 0.016; u.uFlash.value.w = Math.max(0, flashT / flashD) * 0.85; if (flashT > 0) info._f = setTimeout(step, 16); }; info._f = setTimeout(step, 16); },
@@ -113,5 +119,5 @@ export async function loadCreature(id, { stage = 3, far = false, perch = false }
   return { root, info, dispose: info.dispose };
 }
 /** Reads a model into memory ahead of time (transformations, bosses). */
-export async function preload(id, stage = 3) { const T = await creatureTables(), l = T.models[`${id}_s${stage}`] || T.models[id]; if (l) await fetchModel(l.file).ready.catch(() => null); }
+export async function preload(id, stage = 3, risen = false) { const T = await creatureTables(), l = T.models[stage < 3 ? `${id}_s${stage}` : risen ? `${id}_r` : id] || T.models[id]; if (l) await fetchModel(l.file).ready.catch(() => null); }
 export function modelStats() { return { files: cache.size, inUse: [...cache.values()].reduce((s, e) => s + e.users, 0) }; }

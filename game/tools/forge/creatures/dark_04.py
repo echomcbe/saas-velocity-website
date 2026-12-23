@@ -306,11 +306,22 @@ def strokes(bn, bi, one, S):
     for i in range(COLS): z = j == i; c[z] = ramp(list(pal_[i]), np.clip(.5 + .9 * (B_[z] - .5) + .5 * (n1[z] - .5) + .25 * (np.abs(u[z]) > .8), 0, 1))
     nt = smooth(.42, .92, t + .30 * (n1 - .5)) * (j < 6) * np.array([1., .8, .9, .55, .45, 1., 0.])[j]; c = mix(c, X('#0b0822'), nt); g_ = g_ * (1 - nt)
     im = lambda q: Image.fromarray((srgb(q.clip(0, 1)) * 255 + .5).astype(np.uint8)); return dict(name='strokes', v=np.vstack(v), n=np.vstack(n), uv=np.vstack(uv), f=np.vstack(f), w=np.vstack(w), color=Image.fromarray(np.dstack([np.asarray(im(c)), (al.clip(0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=im(c * g_[..., None]), rough=.6, double=True, blend=True, groups=gr)
-K.extra = [owlshade, strokes, night]; _wg = kit.write_glb
+def fitted(fn, n=52, thr=.07):
+    """a floor picture cut to its own outline: a see-through sheet hides the soft shadow of the studio under it, so nothing may lie where the picture is empty"""
+    def g(*a):
+        out = []; res = fn(*a)
+        for d in (res if isinstance(res, list) else [res]):
+            A = np.asarray(d['color'])[..., 3] / 255.; M = np.linalg.lstsq(np.c_[d['uv'], np.ones(len(d['uv']))], d['v'], rcond=None)[0]; S = len(A); k = lambda i: int(i * S / n); on = np.array([[A[k(i):k(i + 1) + 1, k(j):k(j + 1) + 1].max() > thr for j in range(n)] for i in range(n)]); gx, gy = np.meshgrid(np.linspace(0, 1, n + 1), np.linspace(0, 1, n + 1)); uv = np.c_[gx.ravel(), gy.ravel()]; v = np.c_[uv, np.ones(len(uv))] @ M
+            f = np.array([t for i in range(n) for j in range(n) if on[i, j] for o in [i * (n + 1) + j] for t in ([o, o + 1, o + n + 1], [o + 1, o + n + 2, o + n + 1])]); a0 = v[f[0]]; f = f if np.cross(a0[1] - a0[0], a0[2] - a0[0])[1] > 0 else f[:, ::-1]; use = np.unique(f); ix = np.full(len(v), -1); ix[use] = np.arange(len(use)); f = ix[f]
+            out.append({**d, 'v': v[use], 'uv': uv[use], 'n': np.tile(d['n'][:1], (len(use), 1)), 'w': np.tile(d['w'][:1], (len(use), 1)), 'f': f, 'groups': [(0, len(f))]})
+        return out if isinstance(res, list) else out[0]
+    return g
+K.extra = [fitted(owlshade), strokes, night]; _wg = kit.write_glb
 def write_glb(path, bones, parts, quality=90):
     bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + [g(bn, bi, one, 512) for g in K.extra], quality); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
     for m in j['materials']:
         if m['name'] in ('strokes', 'night', 'owlshade'): m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
+        if m['name'].startswith('eye'): m['pbrMetallicRoughness']['roughnessFactor'] = .85
     j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
 kit.write_glb = write_glb
 # ============================================================ the coat under the fur

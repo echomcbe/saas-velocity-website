@@ -79,12 +79,16 @@ RG = np.random.default_rng(9)
 # a mane of long locks round neck and breast, pointed like a stage costume; behind it the fur lets go in long flames that are smoke at their tips
 for i, (t, L_, a0, pal, w_) in enumerate(((.47, .28, .20, 'ink', .052), (.39, .27, .26, 'ink', .050), (.29, .27, .50, 'ink', .050), (.18, .26, .50, 'ink', .050), (.08, .23, .62, 'ink', .048), (.58, .30, .30, 'ink', .056), (.72, .30, .34, 'ink', .056))):
     m = 12 - (i // 2 if i < 5 else i - 3); an = np.linspace(a0, np.pi, m) if i % 2 == 0 else np.linspace(a0, np.pi, m)[:-1] + (np.pi - a0) / (m - 1) / 2
-    for a in an: p, T, n = K.aim(BL, t, a, .5); s_ = np.sin(a); lo = smooth(1.5, 3., a); eg = pal == 'edge'; lk(p, n, V(np.sign(p[0] + 1e-9) * .10 * s_, (.05 if eg else -.55) - .4 * lo, -.95 if eg else -.75 + .45 * lo), L_ * RG.uniform(.85, 1.15) * (1 + (-.25 if eg else .12) * lo), w_, pal, 'spine' if t > .44 else bone_at(p[2]), .12 if eg else .10, V(.05 * s_, .42, -.9) if eg else V(.02 * s_, -.9, -.55), .15 if eg else .35, thick=.34)
+    for a in an:
+        if a > 2.45 and t > .30: continue  # nobody sees the fur under the belly
+        p, T, n = K.aim(BL, t, a, .5); s_ = np.sin(a); lo = smooth(1.5, 3., a); eg = pal == 'edge'; lk(p, n, V(np.sign(p[0] + 1e-9) * .10 * s_, (.05 if eg else -.55) - .4 * lo, -.95 if eg else -.75 + .45 * lo), L_ * RG.uniform(.85, 1.15) * (1 + (-.25 if eg else .12) * lo), w_, pal, 'spine' if t > .44 else bone_at(p[2]), .12 if eg else .10, V(.05 * s_, .42, -.9) if eg else V(.02 * s_, -.9, -.55), .15 if eg else .35, thick=.34)
 for o, bn, L_ in ((f_[1] + V(0, .04, 0), 'faR', .19), (f_[1] + V(0, -.05, 0), 'fbR', .16)):
     for x in (0., .6, -.5): p, n = K.hit(o, V(x, 0, -1), .3); lk(p, n, V(.03 + .1 * x, -.10, -.9), L_ * (1 - .2 * abs(x)), .034, 'ink', bn, .12, V(.03, .30, -.8), .2, thick=.34)
 FN = np.random.default_rng(31)
 for t, L_, a0, m in ((.43, .19, 1.15, 9), (.33, .20, 1.05, 10), (.235, .20, 1.10, 10), (.13, .18, 1.25, 9)):  # breast: a second coat of thin locks with fine points
-    for a in np.linspace(a0, np.pi, m) + FN.uniform(-.04, .04, m): a = min(a, np.pi); p, T, n = K.aim(BL, t, a, .5); s_ = np.sin(a); lk(p, n, V(.10 * s_, -.95, -.30 + .30 * smooth(1.5, 3., a)), L_ * FN.uniform(.8, 1.2), .0215 * FN.uniform(.85, 1.15), 'ink', bone_at(p[2]), .17, V(.10 * s_, -.95, .05), .40, thick=.40)
+    for a in np.linspace(a0, np.pi, m) + FN.uniform(-.04, .04, m):
+        if a > 2.5 and t > .22: continue
+        a = min(a, np.pi); p, T, n = K.aim(BL, t, a, .5); s_ = np.sin(a); lk(p, n, V(.10 * s_, -.95, -.30 + .30 * smooth(1.5, 3., a)), L_ * FN.uniform(.8, 1.2), .0215 * FN.uniform(.85, 1.15), 'ink', bone_at(p[2]), .17, V(.10 * s_, -.95, .05), .40, thick=.40)
 for y_, L_, w_, m in ((.36, .150, .0230, 7), (.285, .135, .0210, 7), (.215, .115, .0190, 6), (.150, .090, .0165, 6)):  # front legs: sleeves of fur down to the wrist, longest behind the elbow
     u = np.interp(y_, [.040, .130, .315, .47], [3, 2, 1, 0]); j = int(min(u, 2)); o = lerp(f_[j], f_[j + 1], u - j); bn = 'faR' if y_ > .315 else 'fbR'
     for k in range(m): a = TAU * (k + .5 * (y_ in (.285, .150))) / m + FN.uniform(-.15, .15); d0 = V(np.sin(a), 0, np.cos(a)); p, n = K.hit(o, d0, .3); bk_ = smooth(.2, -1., np.cos(a)); lk(p, n, V(.10 * d0[0], -1., .10 * d0[2] - .35 * bk_), L_ * (1 + .45 * bk_) * FN.uniform(.85, 1.15), w_, 'ink', bn, .10 + .10 * bk_, V(.20 * d0[0], -.9, .15 * d0[2] - .55 * bk_), .30, thick=.38)
@@ -258,7 +262,7 @@ def baked(v, f, S, fn, name, bi, **k):
     pic = lambda a: Image.fromarray((srgb(im(a)).clip(0, 1) * 255 + .5).astype(np.uint8)); col = pic(r[0])
     if len(r) > 2: col = Image.fromarray(np.dstack([np.asarray(col), (im(r[2][:, None])[..., 0].clip(0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA')
     print(name, len(f), 'tris'); return dict(name=name, v=v, n=n, uv=uv, f=f2, w=wt(v, bi), color=col, emit=pic(r[1]), rough=.95, **k)
-def gas(bn, bi, one, S): return baked(*mesh_of(gasf, PF, .013 if os.environ.get('LOOK') else .0095, 33000, .06), 1024 if os.environ.get('LOOK') else 1536, gaspaint, 'gas', bi)
+def gas(bn, bi, one, S): return baked(*mesh_of(gasf, PF, .013 if os.environ.get('LOOK') else .0095, 29500, .06), 1024 if os.environ.get('LOOK') else 1536, gaspaint, 'gas', bi)
 HV, HF, HU, HW = [], [], [], []
 def veil(C, wd, bone, sd, n=34, m=6):  # a breath of green mist that leaves the points of the plume: two thin ribbons that turn round each other
     C = catmull(C, n); t = np.linspace(0, 1, n); T = unit3(np.gradient(C, axis=0)); U = unit3(np.cross(T, V(.2, .1, .97))); Q = np.cross(T, U); W_ = np.interp(t, np.linspace(0, 1, len(wd)), wd); x = np.linspace(-1, 1, m)
@@ -352,4 +356,4 @@ from wonder import wonder
 def burnt(P):  # the points of the smoke, never the fur
     a = know(P); return smooth(.60, 1., a[:, 6]) * (a[:, 8] < .5) * (a[:, 11] < .010) * ((P[:, 2] < -.45) | (P[:, 1] > 1.2))
 wonder(K, ends=[lambda A, N, q, P: (burnt(P),)], into='smoke', trace='mist', power=tuple(float(x) for x in RC_), reach=.34, colors=['#2b1f78', '#78d23a', '#eaffa4'])  # the locks of the plume burn out into smoke; green mist stays where it walked
-K.save(res=.0068, tris=38000, head_tex=1.8)
+K.save(res=.0068, tris=33000, head_tex=1.8)

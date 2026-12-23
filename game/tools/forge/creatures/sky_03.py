@@ -242,13 +242,13 @@ air = Air(K); pal('coro', ['#ff9a5c', '#ff8450', '#ff7048', '#ff6040'], glow=(.7
 # ---- the wings: long kites of folded sky from an arm of folded white
 O_ = V(0, 1.42, .02); U_ = unit(V(0, 1, -.18)); n_ = unit(np.cross(X_, U_)); WC = V(.20, 1.56, -.06); Uk = [0, .30, .62, 1.]; AX, AY, PHI, LEN = pch(Uk, [.090, .215, .315, .300]), pch(Uk, [-.100, .030, .205, .420]), pch(Uk, [-46, -8, 38, 82]), pch(Uk, [.74, .96, 1.14, 1.10])
 swp = lambda x: -.20 * np.abs(x) ** 1.4; root = lambda u: O_ + X_ * float(AX(u)) + U_ * float(AY(u)) + n_ * float(swp(AX(u))); wb = lambda u: 'waR' if u < .30 else 'wbR' if u < .62 else 'wcR'; wdir = lambda u: X_ * np.cos(rad(float(PHI(u)))) + U_ * np.sin(rad(float(PHI(u)))) - n_ * .20 * np.cos(rad(float(PHI(u))))
-for q, s_ in ((-1, 'L'), (1, 'R')): m_ = V(q, 1, 1); B('wa' + s_, 'chest', (c + fw * .10 + up * .10 + X_ * .12) * m_); B('wb' + s_, 'wa' + s_, root(.30) * m_); B('wc' + s_, 'wb' + s_, root(.62) * m_); B('veil' + s_, 'wc' + s_, root(.8) * m_)
+for q, s_ in ((-1, 'L'), (1, 'R')): m_ = V(q, 1, 1); B('wa' + s_, 'chest', (c + fw * .10 + up * .10 + X_ * .12) * m_); B('wb' + s_, 'wa' + s_, root(.30) * m_); B('wc' + s_, 'wb' + s_, root(.62) * m_)   # nothing more hangs on the hand: the game takes at most three bones as a wing
 b.cap('chest', c + fw * .08 + up * .06 + X_ * .09, root(.10), .100, .062, .09)
 for i in range(12): a, e_ = i / 12, (i + 1) / 12; b.slab(wb((a + e_) / 2), root(a), root(e_), lerp(.060, .024, a), lerp(.060, .024, e_), n_, .60, .05 if i < 3 else .02)
 sc = np.random.default_rng(12); NW = 9
 for i in range(NW):
     u = i / (NW - 1); d = wdir(u); L_ = float(LEN(u)); K.kite(root(u) + n_ * (.010 * (i % 2) - .012), d, n_, L_, lerp(.112, .128, np.sin(PI * u)), 'sky', wb(u), cam=.034, wide=.62, gap=.012 + .010 * (i % 3), tipb=-.9)
-    p = root(u) + d * (L_ + .045) - n_ * .02 + np.cross(d, n_) * sc.uniform(-.03, .03); K.kite(p, d + np.cross(d, n_) * sc.uniform(-.5, .5), n_ + d * sc.uniform(-.3, .5), .115, .032, 'loose', 'veilR', cam=.010, wide=.45, root=.0)   # the edge comes loose
+    p = root(u) + d * (L_ + .045) - n_ * .02 + np.cross(d, n_) * sc.uniform(-.03, .03); K.kite(p, d + np.cross(d, n_) * sc.uniform(-.5, .5), n_ + d * sc.uniform(-.3, .5), .115, .032, 'loose', 'wcR', cam=.010, wide=.45, root=.0)   # the edge comes loose
 for i in range(NW - 1):
     u = (i + .5) / (NW - 1); d = wdir(u)
     for sg in (1, -1): K.kite(root(u) + n_ * sg * .030, d, n_ * sg, float(LEN(u)) * .60, .092, 'sky2', wb(u), cam=.024, wide=.62, tipb=.0, back=False)
@@ -286,7 +286,7 @@ NC = 15
 for i in range(NC):
     t = .085 + (TU - .13) * (i / (NC - 1)) ** .86; t += .055 * smooth(.30, .36, t) * smooth(.46, .40, t); e = .004; f = sp(t + e) - sp(t - e); k = lerp(.070, .190, smooth(0, .42, t)) * (1.05, .90, 1.)[i % 3]; o = sp(t, .07 * (-1) ** i, .03); a = PH(t); r = E1 * np.cos(a) + E2 * np.sin(a); crane(o, f + r * .1 * (-1) ** i, EN * .8 - r * .3 + V(0, .35, 0), k, RW)
 # small clouds where the wing tips cut the air, and the ground stirs before a foot has touched it
-for u, L_, w, sd in ((1., .86, .200, .0), (.72, .72, .165, .2), (.46, .60, .130, .7)): d = wdir(u); air.wisp(root(u) + d * (float(LEN(u)) - .16), d, V(.55, .10, -.9), L_, w, 'veilR', n=3, seed=sd)
+for u, L_, w, sd in ((1., .86, .200, .0), (.72, .72, .165, .2), (.46, .60, .130, .7)): d = wdir(u); air.wisp(root(u) + d * (float(LEN(u)) - .16), d, V(.55, .10, -.9), L_, w, 'wcR', n=3, seed=sd)
 FO = V(-.02, .055, .06); air.ring(FO, (0, 1, 0), .50, .120, 'ring1', 'root', flare=.18, turn=1.25, e0=.14, e1=.44, edge=.34, streaks=2.4, nx=9, m=64); air.ring(FO + V(0, .15, 0), (0, 1, 0), .32, .085, 'ring2', 'root', flare=.12, turn=1.2, start=2.4, e0=.16, e1=.46, edge=.34, streaks=2., nx=9, m=48, seed=.3)
 for i in range(7): a = 2 * PI * i / 7 + .3; o = FO + V(np.cos(a), .0, np.sin(a)) * (.46 + .05 * (-1) ** i) + V(0, .05 + .05 * (i % 3), 0); K.kite(o, V(-np.sin(a), .25 * (-1) ** i, np.cos(a)), V(np.cos(a) * .4, 1, np.sin(a) * .4), .085, .024, 'loose', 'ring1', cam=.010, wide=.45, root=.0, mirror=False)
 # ---- legs: folded white thighs, then thin shanks dipped in ink

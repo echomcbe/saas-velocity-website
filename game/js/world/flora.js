@@ -14,6 +14,7 @@ import { Far } from './flora/far.js';
 import { Harvest } from './flora/harvest.js';
 import { Life } from './flora/life.js';
 import { Magic, REACT } from './flora/magic.js';
+import { Shade } from './flora/shade.js';
 import { Giants } from './flora/giants_show.js';
 
 /** Every copy of one kind at one level of detail. */
@@ -38,7 +39,7 @@ export class Flora {
   constructor(game, world) { this.g = game; this.world = world; this.cells = new Map(); this.batches = new Map(); this.jobs = []; this.frame = 0; this.dirty = this.farDirty = true; this.farEye = new THREE.Vector3(1e9, 0, 0); this.eye = new THREE.Vector3(); this.look = new THREE.Vector3(); this.lastEye = new THREE.Vector3(1e9, 0, 0); this.lastLook = new THREE.Vector3(); this.cols = new Map(); this.stats = { ms: 0, trees: 0, plants: 0, rocks: 0, far: 0, grass: 0, draws: 0, tris: 0 }; this.wind = 0.6; this.ok = false; this.push = []; }
   async init() {
     const g = this.g, q = g.quality, px = q.name === 'low' ? 1024 : 2048, t0 = performance.now(), boot = (this.stats.boot = []), mark = () => boot.push(Math.round(performance.now() - t0)); U.uAtlasN.value = px; const paint = paintAll(px);
-    this.site = new Site(g, this.world); this.place = new Placer(this.site, q); this.mat = plantMaterial(); this.depth = plantDepth(); this.matW = plantMaterial(true); this.depthW = plantDepth(true); this.group = new THREE.Group(); this.group.name = 'flora'; g.scene.add(this.group); this.magic = new Magic(this); this.far = new Far(g.renderer, q); this.group.add(this.far.mesh); this.grass = new Grass(g, this.site, q); this.grass.place = this.place; this.group.add(this.grass.group);
+    this.site = new Site(g, this.world); this.place = new Placer(this.site, q); this.mat = plantMaterial(); this.depth = plantDepth(); this.matW = plantMaterial(true); this.depthW = plantDepth(true); this.group = new THREE.Group(); this.group.name = 'flora'; g.scene.add(this.group); this.magic = new Magic(this); this.far = new Far(g.renderer, q); this.group.add(this.far.mesh); this.grass = new Grass(g, this.site, q); this.grass.place = this.place; this.shade = new Shade(this, q); this.grass.shade = this.shade; this.group.add(this.grass.group);
     mark(); this.smith = new Smith(); this.harvest = new Harvest(this); this.life = new Life(this); this.gfx = null; try { this.gfx = (await import('./gfx.js')).G; } catch (e) { /* stand-in world */ }
     mark(); const built = this.site.land && this.readBuilt(); [U.uAtlas.value, U.uSurf.value] = await paint; await built; this.giants = new Giants(this); mark(); this.ok = true; if (this.world.start) await this.loadAround(this.world.start, 7000); mark();
   }
@@ -50,7 +51,7 @@ export class Flora {
   clear(x, z, r) { return this.ok ? this.harvest.clear(x, z, r) : { removed: 0, items: {} }; }
   restore(x, z, r) { return this.ok && this.harvest.restore(x, z, r); }
   /** Plants everything near a place at once; for loading screens and long jumps. */
-  prewarm(pos, ms = 1500) { if (!this.ok) return; const t = performance.now(); this.eye.set(pos.x, pos.y + 2, pos.z); this.stream(ms * 0.55, true); this.lists(); while (this.work(true) && performance.now() - t < ms); this.lists(); while (this.work(true) && performance.now() - t < ms); this.grass.update(this.eye, this.layer, ms * 0.3); this.dirty = true; }
+  prewarm(pos, ms = 1500) { if (!this.ok) return; const t = performance.now(); this.eye.set(pos.x, pos.y + 2, pos.z); this.stream(ms * 0.55, true); this.lists(); while (this.work(true) && performance.now() - t < ms); this.lists(); while (this.work(true) && performance.now() - t < ms); this.shade.update(this.eye, this.layer, true); this.grass.update(this.eye, this.layer, ms * 0.3); this.dirty = true; }
 
   /** Called by world.teleport: everything near the new place stands before the picture is shown. */
 async loadAround(pos, max = 5000) { if (!this.ok) return; const t = performance.now(), rest = () => new Promise((r) => setTimeout(r, 0)), late = () => performance.now() - t > max; this.eye.set(pos.x, pos.y + 2, pos.z); (this.lastSeen || (this.lastSeen = new THREE.Vector3())).copy(this.eye); this.stream(0, true); while (this.need.length && !late()) { this.stream(24); await rest(); } this.look.set(0, -1, 0); this.lists(); while (!late() && (this.jobs.length || this.smith.wait.size)) { const s = performance.now(); while (this.work() && performance.now() - s < 24); await rest(); this.lists(); } this.grass.update(this.eye, this.layer, 400); this.dirty = true; }
@@ -67,7 +68,7 @@ async loadAround(pos, max = 5000) { if (!this.ok) return; const t = performance.
     }
     let k = 0; while (this.need.length && (performance.now() - t0 < ms || !k)) { const [key, layer, size, i, j] = this.need.shift(); this.cells.set(key, this.plant(layer, size, i, j)); this.dirty = true; if (size === BIG) this.farDirty = true; k++; } return this.need.length;
   }
-  plant(layer, size, i, j) { const c = size === BIG ? this.place.big(layer, i, j) : this.place.little(layer, i, j); this.harvest.apply(c); return c; }
+  plant(layer, size, i, j) { const c = size === BIG ? this.place.big(layer, i, j) : this.place.little(layer, i, j); this.harvest.apply(c); this.shade?.note(`${layer}${size === BIG ? 'b' : 's'}${i}.${j}`, c); return c; }
   /** Builds again what stands around a place, after the ground there has changed. */
   refresh(x, z, r) { for (const [k, c] of this.cells) if (c.layer === 'g' && Math.abs(c.x - x) < c.size / 2 + r && Math.abs(c.z - z) < c.size / 2 + r) this.cells.set(k, this.plant('g', c.size, c.cx, c.cz)); this.grass.refresh(x, z, r); this.colT = 0; this.dirty = this.farDirty = true; }
   batch(m, lod) { const k = m.n * 2 + lod; let b = this.batches.get(k); if (!b) { b = new Batch(this, m, lod); this.batches.set(k, b); b.order(); if (!lod && m.k.gather && !m.id.endsWith('~') && this.harvest) this.batch(this.harvest.bareOf(m), 0); } return b; }
@@ -92,7 +93,7 @@ async loadAround(pos, max = 5000) { if (!this.ok) return; const t = performance.
         if (r > l0 * 0.9 - slack) { const b = this.batch(m, 1); if (b.mesh) b.add(M, o, V, i * 4, l0, L[l + 2] > l1 && m.slot >= 0 ? l1 : -l1); }
       }
     }
-    this.giants?.list(e, fx, fz, half, all); this.magic.end(); let dr = 0, tr = 0; for (const b of this.batches.values()) if (b.mesh) { b.flush(); if (b.n) { dr++; tr += b.n * b.geo.userData.tris; } } st.draws = dr + 1; st.tris = tr + this.far.n * 2; st.lists = performance.now() - t0; this.lastEye.copy(e); this.lastLook.copy(f); this.dirty = false;
+    this.giants?.list(e, fx, fz, half, all); this.magic.end(); let dr = 0, tr = 0; for (const b of this.batches.values()) if (b.mesh) { b.flush(); if (b.n) { dr++; tr += b.n * b.geo.userData.tris; } } if (this.shade.update(e, this.layer)) this.shadeT = 0.05; st.draws = dr + 1 + this.shade.draws; st.tris = tr + this.far.n * 2 + this.shade.tris; st.lists = performance.now() - t0; this.lastEye.copy(e); this.lastLook.copy(f); this.dirty = false;
   }
 
   /** Trunks and stones become solid only near the player. */
@@ -112,11 +113,12 @@ async loadAround(pos, max = 5000) { if (!this.ok) return; const t = performance.
   update(dt) {
     if (!this.ok) return; const t0 = performance.now(), g = this.g, cam = g.camera; this.frame++; this.eye.setFromMatrixPosition(cam.matrixWorld); cam.getWorldDirection(this.look); U.uEye.value.copy(this.eye);
     const jump = this.lastSeen ? this.eye.distanceTo(this.lastSeen) : 1e9; (this.lastSeen || (this.lastSeen = new THREE.Vector3())).copy(this.eye); const first = jump > 120, ms = first ? 260 : this.need?.length > 40 ? 5 : 2.2; if (this.site.xtra && !this.xtra) { this.xtra = true; this.cells.clear(); this.need = null; this.place.patches?.clear(); this.grass.clear(); } this.sky(dt); this.watchGround(dt); this.stream(ms, first); if (first) this.lists(); if (this.jobs.length) { const t = performance.now(); while (this.work() && performance.now() - t < (first ? 60 : 1.5)); }
+    if (this.shadeT > 0 && (this.shadeT -= dt) <= 0 && this.shade.update(this.eye, this.layer)) this.shadeT = 0.05; // one square after the other
     this.grass.update(this.eye, this.layer, first ? 200 : 1.6); this.harvest.update(dt); if (this.dirty || this.eye.distanceToSquared(this.lastEye) > 5 || this.look.dot(this.lastLook) < 0.9945) this.lists();
     this.colT = (this.colT || 0) - dt; const p = g.player?.pos; if (p && this.colT <= 0) { this.colT = 0.25; this.solids(p); } this.life.update(dt); this.magic.update(dt, p); this.giants.update(dt); this.stats.grass = this.grass.count; const t = performance.now() - t0; this.stats.ms = lerp(this.stats.ms, t, 0.05); this.stats.peak = Math.max((this.stats.peak || 0) * 0.995, first ? 0 : t);
   }
   /** Notices when the ground was levelled for a building and plants around it again. */
   watchGround(dt) { const P = this.site.land?.patches; if (!P || (this.gt = (this.gt || 0) - dt) > 0) return; this.gt = 0.4; const old = this.patches || (this.patches = new Map()); const sig = (p) => p.x + p.z * 3.1 + p.r * 7.7 + p.y * 13.3; for (const [k, p] of P) { const o = old.get(k); if (o && o[3] === sig(p)) continue; old.set(k, [p.x, p.z, p.r + (p.blend ?? Math.max(8, p.r * 0.6)), sig(p)]); this.refresh(p.x, p.z, old.get(k)[2]); } for (const [k, o] of old) if (!P.has(k)) { old.delete(k); this.refresh(o[0], o[1], o[2]); } }
-  dispose() { for (const l of this.cols.values()) for (const off of l) off?.(); this.cols.clear(); for (const b of this.batches.values()) b.dispose(); this.smith.dispose(); this.far.dispose(); this.grass.dispose(); this.life.dispose(); this.harvest.dispose(); this.magic.dispose(); this.giants?.dispose(); for (const m of [this.mat, this.depth, this.matW, this.depthW]) m.dispose(); U.uAtlas.value?.dispose(); U.uSurf.value?.dispose(); this.g.scene.remove(this.group); this.ok = false; }
+  dispose() { for (const l of this.cols.values()) for (const off of l) off?.(); this.cols.clear(); for (const b of this.batches.values()) b.dispose(); this.smith.dispose(); this.far.dispose(); this.grass.dispose(); this.life.dispose(); this.harvest.dispose(); this.magic.dispose(); this.shade.dispose(); this.giants?.dispose(); for (const m of [this.mat, this.depth, this.matW, this.depthW]) m.dispose(); U.uAtlas.value?.dispose(); U.uSurf.value?.dispose(); this.g.scene.remove(this.group); this.ok = false; }
 }
 export { KINDS, LOOK };

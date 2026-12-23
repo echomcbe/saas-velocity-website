@@ -159,9 +159,12 @@ def out_of_sun(n_, rr, Ls, w, pl, off, low, m=11, nx=3):
         e_ = V(np.sin(a), np.cos(a), 0); mid = a < .01 or a > PI - .01; p, n = K.hit(V(e_[0] * rr, SY + e_[1] * rr, L * .80), V(0, 0, 1), .8); L_ = Ls[i % len(Ls)] * np.interp(a, [0, .8, 1.6, PI], [.55, .85, 1., 1.15]) * (1 if mid else J(.10))
         lie(p, n, e_ + V(e_[0] * .3, low, -.25), L_, w, 'chest' if p[1] < 1.52 else 'neck', 'f1' if pl == 'brst' and a < 1.25 else pl, .12, .14, mid, .07 * (-1) ** i, m, nx)
 out_of_sun(13, .215, (.52, .66, .46), .044, 'brst', .5, -.80, 12); out_of_sun(14, .180, (.44, .58, .36, .50), .036, 'brst', 0., -.50, 12); out_of_sun(26, .146, (.30, .46, .23, .37), .0140, 'heart', .5, -.22, 11); out_of_sun(30, .134, (.14, .23, .11, .18), .0078, 'heart', 0., -.05, 9)
-for j, y_ in enumerate((1.44, 1.37, 1.30, 1.23, 1.16, 1.09, 1.02, .95)):
-    for i in range(6):
-        a = rad(4 + 20 * i + 10 * (j % 2)); p, n = K.hit(V(.17, y_, L - .02), V(np.sin(a), 0, np.cos(a)), .6); lie(p, n, V(.10, -1, -.30 - .10 * i), (.34 - .012 * j) * J(.12), .036, 'faR', ('f1', 'brst', 'brst', 'f2', 'f2', 'nape', 'nape', 'dusk')[j], .07, .06, False, .10 * (-1) ** (i + j), 9, 3)
+AT_ = unit(f_[1] - f_[0]); A0 = unit(X_ - AT_ * AT_[0]); A1 = np.cross(AT_, A0); A1 = A1 * np.sign(A1[2])
+for j, t in enumerate((-.16, .00, .16, .32, .48, .64, .80, .96)):   # they lie along the arm, so they stay on it when he lifts the paw
+    for i in range(7):
+        a = rad(-28 + 24 * i + 12 * (j % 2)); p, n = K.hit(lerp(f_[0], f_[1], t), A0 * np.cos(a) + A1 * np.sin(a), .6)
+        if np.linalg.norm(p - lerp(f_[0], f_[1], t)) > .34: continue
+        lie(p, n, AT_ + n * .10, (.32 - .016 * j) * J(.12), .036, 'faR', ('f1', 'brst', 'brst', 'f2', 'f2', 'nape', 'nape', 'dusk')[j], .06, .05, False, .10 * (-1) ** (i + j), 9, 3)
 for i, (x, z, L_, w) in enumerate(((0, -.070, .085, .013), (.022, -.080, .090, .012), (.044, -.100, .100, .012), (.010, -.100, .120, .013), (.032, -.120, .130, .013), (.058, -.135, .125, .012), (0, -.130, .160, .014), (.022, -.155, .170, .014), (.046, -.165, .165, .013), (.072, -.175, .155, .012), (.010, -.185, .200, .015), (.036, -.200, .200, .014))):   # chin: short locks that lie back and run into the breast
     p, n = K.hit(h(x * .9, -.165, Z + z), V(x * .8, -.6, .10), .3); q = p - n * .012; L_ = L_ * 1.45; t = q + V(x * .35, -.60 * L_, -.76 * L_); ray([q, lerp(q, t, .34) + n * .016, lerp(q, t, .70) + n * .012, t + V(0, -.010, .012)], w * .85, unit(n + V(0, 0, .35)), 'f0', 'jaw', x > 0, 'slim', m=8, nx=3)
 def tube(P, r, pl, bone, mirror=False, seg=8):
@@ -197,7 +200,7 @@ def _skin(P, N):
     sz = smooth(-1.15, .60, Zz); u = .63 * np.clip(Yy / 1.42, 0, 1.05) * (.40 + .60 * sz) + .34 * smooth(.25, .95, Zz) * smooth(1.05, 1.75, Yy) + .10 * big * smooth(.1, .8, Yy); u = np.where(Zz < -.86, np.minimum(u, .20) + .10 * smooth(-1.3, -1.75, Zz), u); c_ = sky(u); em = np.zeros((n, 3)); hm = .0008 * fine; ro = np.full(n, .66)
     beh = smooth(.80, .60, Zz) * smooth(1.30, 1.55, Yy); u = u - (u - .34) * .85 * beh; c_ = sky(u)
     # short fur: strands that run down with the body, and lift a little
-    s1_ = noise3(np.c_[P[:, 0] * 46, P[:, 1] * 7 + 1.3 * Zz, P[:, 2] * 46], 1., 3) - .5; s2_ = noise3(np.c_[P[:, 0] * 95, P[:, 1] * 15 + 2.6 * Zz, P[:, 2] * 95], 1., 2) - .5; strand = s1_ + .7 * s2_; legs = smooth(.10, .22, Yy); c_ = c_ * (1 + .62 * strand * legs)[:, None]; hm = hm + .0050 * strand * legs; ro = ro + .12
+    s1_ = noise3(np.c_[P[:, 0] * 46, P[:, 1] * 7 + 1.3 * Zz, P[:, 2] * 46], 1., 3) - .5; s2_ = noise3(np.c_[P[:, 0] * 95, P[:, 1] * 15 + 2.6 * Zz, P[:, 2] * 95], 1., 2) - .5; strand = s1_ + .7 * s2_; legs = smooth(.10, .22, Yy); c_ = c_ * (1 + .95 * strand * legs)[:, None]; hm = hm + .0085 * strand * legs; ro = ro + .12
     # long clouds of dawn, lit from below
     f1 = noise3(np.c_[P[:, 0] * 2.0, (Yy + .10 * np.sin(Zz * 3)) * 9.5, Zz * 1.5] + 5, 1., 4); f2 = noise3(np.c_[P[:, 0] * 2.0, (Yy + .012 + .10 * np.sin(Zz * 3)) * 9.5, Zz * 1.5] + 5, 1., 4); zone = smooth(.17, .30, u) * smooth(.78, .62, u) * smooth(.45, .75, Yy) * smooth(.45, .05, Zz); cl = smooth(.50, .60, f1) * zone; ed = smooth(.0, .05, f2 - f1 + .02) * cl; c_ = mix(c_, sky(u + .17), .75 * cl); c_ = mix(c_, sky(u + .34), .55 * ed); em = em + sky(u + .30) * (.10 * ed)[:, None]
     hz_ = smooth(.42, .66, noise3(P * V(1, 1.6, 1) + 9, 3.2, 3)) * smooth(.34, .16, u); c_ = mix(c_, X('#3c2a96'), .55 * hz_)

@@ -2,17 +2,17 @@
 "why":"Every class was cut from it, so it belongs to all of them.",
 "story":"Before there was anything there was one ring, and it was alone. It said hello and nobody said it back, so it cut twelve pieces out of itself and gave them away, and the world filled with life. Then it gave its middle too, and the middle became people. It has slept ever since with an empty place in its chest, and it has forgotten that it was a gift.",
 "personality":"It moves as if it had all the time in the world, because it had. It tilts its head at small things: a bootlace, a cup, you.",
-"motion":"It stands without a sound and its twelve parts turn slowly around the empty middle like a clock with no hands. Idle, one part drifts away and it watches it come back. To attack, the parts stop first, all at once, and that silence is the warning.",
-"look":"A vast, pale, maned being of moonstone and dusk blue whose twelve cut parts circle an empty, softly lit ring in its chest.",
+"motion":"It stands without a sound and its twelve great feathers turn slowly around the empty middle like a clock with no hands. Idle, one feather drifts away and it watches it come back. To attack, the feathers stop first, all at once, and that silence is the warning.",
+"look":"A vast being of dusk blue and moonstone, grown from the night sky around the first ring. The ring in its chest is empty, and through it you can see the very first night. Each of its twelve great feathers is one class still alive.",
 "ring":{"look":"twelve linked parts, one for each class, around an empty middle","motif":"twelve linked parts"},
 "colors":["#efe6d2","#3a4470","#ffffff","#cdbb8a"],"food":"anything shared","size":9,"soft":null,"tough":null,
 "stats":{"hp":260,"atk":44,"def":30,"spd":7},
 "moves":[
 {"id":"aeonyx_m1","name":"First Word","kind":"wave","power":18,"cost":0,"cool":1.2,"range":12,"text":"A ring of pale light rolls outward, as slow as a breath.","stage":1},
-{"id":"aeonyx_m2","name":"Turn of the Wheel","kind":"buff","power":0,"cost":20,"cool":14,"range":0,"text":"Its parts turn one place, and with them its class and its weakness.","stage":1},
-{"id":"aeonyx_m3","name":"The Twelve","kind":"volley","power":34,"cost":26,"cool":8,"range":30,"text":"All twelve parts fly out, each with its own element, and come home again.","stage":2},
+{"id":"aeonyx_m2","name":"Turn of the Wheel","kind":"buff","power":0,"cost":20,"cool":14,"range":0,"text":"Its feathers turn one place, and with them its class and its weakness.","stage":1},
+{"id":"aeonyx_m3","name":"The Twelve","kind":"volley","power":34,"cost":26,"cool":8,"range":30,"text":"All twelve feathers fly out, each with its own element, and come home again.","stage":2},
 {"id":"aeonyx_m4","name":"Unmake","kind":"beam","power":40,"cost":30,"cool":11,"range":28,"text":"A line with nothing in it. What it touches forgets for a moment how strong it was.","stage":2},
 {"id":"aeonyx_m5","name":"Hand in the Middle","kind":"grab","power":38,"cost":28,"cool":12,"range":16,"text":"The empty ring opens under you and gently, very strongly, pulls.","stage":3},
 {"id":"aeonyx_m6","name":"Before the First Day","kind":"rain","power":46,"cost":36,"cool":14,"range":26,"text":"The sky goes dark, and small new stars fall where you stand.","stage":3}],
 "finisher":{"id":"aeonyx_f","name":"Full Circle","kind":"burst","power":110,"cost":70,"cool":45,"range":24,"text":"Every blow of the fight comes back once, in order, and the ring closes.","stage":4},
-"stages":[{"name":"The Circle","look":"Closed and resting, all twelve parts joined in one ring."},{"name":"The Twelve","look":"The parts apart, each glowing in its class."},{"name":"Aeonyx","look":"The Whole: every part home, brighter than morning."}]}
+"stages":[{"name":"The Circle","look":"Closed and resting, all twelve feathers folded into one ring."},{"name":"The Twelve","look":"The feathers spread, each glowing in its class."},{"name":"Aeonyx","look":"The Whole: every feather home, brighter than morning."}]}

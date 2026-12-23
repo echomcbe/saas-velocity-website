@@ -89,13 +89,13 @@ foot('fcR', LG[3], 1.55)
 h, c, e = K.h, K._c, K._e; K.nz = .660; sl = lambda a, z, ra, rb, n, fl, k, bn='head': b.slab(bn, h(*a), h(*z), ra * H, rb * H, V(*n), fl, k * H)
 e('head', (0, .022, -.070), (.128, .140, .200), .06); e('head', (0, .070, .070), (.094, .056, .150), .07)                                     # skull, forehead
 c('head', (0, .022, .100), (0, -.026, .490), .092, .040, .08)                                                                               # the muzzle, a deep wedge
-sl((0, .100, .110), (0, .058, .330), .032, .026, (0, 1, .25), .60, .045); sl((0, .058, .330), (0, .004, .505), .026, .020, (0, .9, .45), .62, .035); sl((0, .004, .505), (0, -.052, .562), .021, .013, (0, .5, .8), .8, .030)   # the keel from the brow to the tip, arched like an eagle's
+sl((0, .100, .110), (0, .058, .330), .032, .026, (0, 1, .25), .60, .045); sl((0, .058, .330), (0, .004, .505), .026, .020, (0, .9, .45), .62, .035); sl((0, .004, .505), (0, -.050, .556), .021, .015, (0, .5, .8), .9, .045)   # the keel from the brow to the tip, arched like an eagle's
 c('head', (.040, -.050, .240), (.018, -.062, .508), .044, .024, .045)                                                                        # upper lip
 c('head', (.036, .004, .400), (.028, -.012, .500), .015, .017, .022)                                                                        # the nostril's proud ridge
 EO, ED = V(.122, .004, .200), unit(V(.64, .02, .77)); EU = unit(np.cross(V(0, 1, 0), ED)); EV = np.cross(ED, EU)
 b.ell('head', h(*(EO - ED * .044)), V(.146, .092, .058) * H, .020 * H, np.stack([EU, EV, ED], 1))                                              # the eyeball under its skin, wide and set deep
-BROW = [(.030, .052, .350), (.070, .056, .288), (.130, .074, .215), (.186, .094, .110), (.216, .118, -.020), (.226, .150, -.170)]; BR_ = [.014, .024, .029, .024, .015, .0025]
-CHEEK = [(.050, -.036, .360), (.092, -.056, .285), (.146, -.068, .180), (.178, -.052, .050), (.186, -.020, -.090)]; CK_ = [.009, .019, .023, .016, .003]
+BROW = [(.030, .052, .350), (.070, .056, .288), (.130, .068, .218), (.186, .090, .112), (.216, .118, -.020), (.226, .150, -.170)]; BR_ = [.014, .024, .029, .024, .015, .0025]
+CHEEK = [(.080, -.050, .315), (.106, -.060, .262), (.146, -.068, .180), (.178, -.052, .050), (.186, -.020, -.090)]; CK_ = [.009, .019, .023, .016, .003]
 for P_c, R_c, n_, bl_ in ((BROW, BR_, (-.25, 1, .35), (.018, .016, .016, .016, .012)), (CHEEK, CK_, (.8, .4, .1), (.022, .022, .022, .018))):   # the brow: it starts low on the keel, roofs the eye and runs out behind like a wing. The cheekbone, one clean stroke
     for i in range(len(P_c) - 1): sl(P_c[i], P_c[i + 1], R_c[i], R_c[i + 1], n_, .52, bl_[i])
 b.cut('head', h(.128, -.120, .200), V(.030, .030, .100) * H, .034 * H, rot(-8, 14, 0))                                                         # the hollow under it
@@ -103,17 +103,17 @@ c('jaw', (.066, -.124, .000), (.024, -.118, .420), .050, .028, .035); c('jaw', (
 sl((.100, -.112, .010), (.062, -.152, .150), .032, .020, (.8, -.4, 0), .6, .03, 'jaw'); sl((0, -.140, .360), (0, -.168, .470), .017, .006, (1, 0, 0), .8, .02, 'jaw')     # its corner, and a small keel under the chin
 b.cut('head', h(.0375, .000, .485), V(.0050, .0075, .032) * H, .005 * H, rot(32, 16, 26)); K.mouth(-.0915, .13, .62, .0055, .2, 1.5); K.nos = []                      # slit nostrils, a clear mouth line
 K.ear((.128, .040, -.120), (.350, .060, -.420), .056, face=(.45, .15, 1), flat=.32, inner=.64)
-EYE = [(-1.10, -.50), (-.74, -.10), (-.20, .14), (.42, .26), (1.16, .34), (1.02, -.04), (.56, -.40), (-.06, -.58), (-.72, -.62)]
+EYE = [(-1.10, -.52), (-.74, -.18), (-.20, .04), (.42, .15), (1.18, .27), (1.02, -.08), (.56, -.40), (-.06, -.58), (-.72, -.62)]
 if PHASE == 1: EYE = [(x, y if y < -.1 or abs(x) > 1 else y * .30 - .20) for x, y in EYE]  # heavy with sleep
-K.decal(EO, ED, .114, EYE, 6, .013, dict(lash='#070b20', edge=.10))
+K.decal(EO, ED, .114, EYE, 7, .016, dict(lash='#070b20', edge=.10))
 import hero, colorsys
 from eyes import alive
 def ring_eye(x, y, shape, base=hero.eye_paint, lash='#070b20', edge=.10, **k):
     """A dark disc, round it one thin ring of all twelve colours, and round that the first gold there ever was."""
-    ix, iy, R0 = .06, -.10, .52; c, e = base(x, y, shape, top=lash, low=lash, pupil=lash, lash=lash, slit=0, iris=(ix, iy, R0), edge=edge, glow=0., spark=0.); ins = smooth(.012, -.012, poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(x.shape) + .02); r = np.hypot(x - ix, y - iy); an = np.arctan2(y - iy, x - ix)
+    ix, iy, R0 = .06, -.08, .53; c, e = base(x, y, shape, top=lash, low=lash, pupil=lash, lash=lash, slit=0, iris=(ix, iy, R0), edge=edge, glow=0., spark=0.); ins = smooth(.012, -.012, poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(x.shape) + .02); r = np.hypot(x - ix, y - iy); an = np.arctan2(y - iy, x - ix)
     lidv = ph(.45, 1., 1.25); ry = .5 + .25 * np.sin(an * 13 + .6) + .25 * np.sin(an * 29 + 2.); q = np.clip((r - .290) / (R0 - .290), 0, 1); C = mix(X('#0c1236'), X('#33479a'), smooth(.25, -.55, y)); G = ramp(['#fff3c8', '#f7c65a', '#b8741f', '#3a2350', '#121642'], np.clip(q ** (.8 + .7 * ry), 0, 1).ravel()).reshape(*x.shape, 3); iris = smooth(R0 + .012, R0 - .012, r); C = mix(C, G, iris)
-    t = (np.pi / 2 - an) / (2 * np.pi) % 1 * 12; i = np.floor(t).astype(int) % 12; f = t - np.floor(t); P12 = np.array([mix(X(MAIN[z]), X(HOT[z]), .35) for z in CLS]); P12[11] = X('#8a7cff'); col = P12[i] * (1 - smooth(.75, 1., f))[..., None] + P12[(i + 1) % 12] * smooth(.75, 1., f)[..., None]; band = smooth(.050, .038, np.abs(r - .238)); C = mix(C, X('#04050f'), smooth(.300, .288, r)); C = mix(C, col, band)
-    E = G * (iris * (1 - q) ** 1.5 * (r > .290) * .40 * lidv)[..., None] + col * (band * .95 * lidv)[..., None]; c, e = np.dstack([mix(c[..., :3], C, ins), c[..., 3:]]), E * ins[..., None]; return alive(c, e, x, y, iris=(ix, iy, R0), pupil=(.355, .355), calm=1, edge=edge, glow=ph(.45, .75, .95))
+    t = (np.pi / 2 - an) / (2 * np.pi) % 1 * 12; i = np.floor(t).astype(int) % 12; f = t - np.floor(t); P12 = np.array([mix(X(MAIN[z]), X(HOT[z]), .12) for z in CLS]); P12[11] = X('#6a5cff'); col = P12[i] * (1 - smooth(.75, 1., f))[..., None] + P12[(i + 1) % 12] * smooth(.75, 1., f)[..., None]; band = smooth(.050, .038, np.abs(r - .238)); C = mix(C, X('#04050f'), smooth(.300, .288, r)); C = mix(C, col, band)
+    E = G * (iris * (1 - q) ** 1.5 * (r > .290) * .40 * lidv)[..., None] + col * (band * .55 * lidv)[..., None]; c, e = np.dstack([mix(c[..., :3], C, ins), c[..., 3:]]), E * ins[..., None]; return alive(c, e, x, y, iris=(ix, iy, R0), pupil=(.355, .355), calm=1, edge=edge, glow=ph(.45, .75, .95))
 hero.eye_paint = ring_eye
 K.freeze(); K.nline = catmull([rg(90, .40)] + NK[1:] + [K.hc], 60)
 # ------------------------------------------------------------------ one feather, laid along the skin
@@ -405,7 +405,7 @@ def m_dish(A_, N, q, P): r, a, d = rc(P); w = noise3(P, 9., 2) - .5; k = smooth(
 def tailt(P): return (-.98 - P[:, 2]) / TL
 def m_night(A_, N, q, P):  # the sky before the first day: nape, back of the ring, shoulders behind, the whole tail
     r, a, d = rc(P); w = noise3(P, 3., 3) - .5; hd = np.linalg.norm(P - K.hc, axis=1) / H; bk = smooth(-.15, .30, -N[:, 2] + .5 * w) * (P[:, 2] < .1) * (P[:, 1] > .9) * (hd > .5); tl_ = smooth(-.45, .05, N[:, 1] + .4 * w) * (P[:, 2] < -.30) * (P[:, 1] < 1.15); hh_ = smooth(.02, .16, -q[:, 2] + .10 * w) * (hd < .62); c, em = nebula(P); K.sky_em = em; return np.maximum.reduce([bk, tl_, hh_]), c, .55 * em.max(1) / np.maximum(c.max(1), 1e-3)
-def m_leg(A_, N, q, P): c, em = nebula(P); c = mix(c, X('#5d70bd') * np.ones_like(c), .55 * smooth(.2, .9, N[:, 2])); return smooth(2.15, 1.25, P[:, 1] + .16 * (noise3(P, 5., 3) - .5)) * (P[:, 2] > -.36), c, .5 * em.max(1) / np.maximum(c.max(1), 1e-3)
+def m_leg(A_, N, q, P): c, em = nebula(P); c = mix(c, X('#9aaae0') * np.ones_like(c), .70 * smooth(.35, .92, N[:, 2]) * smooth(.12, .5, P[:, 1])); return smooth(2.15, 1.25, P[:, 1] + .16 * (noise3(P, 5., 3) - .5)) * (P[:, 2] > -.36), c, .5 * em.max(1) / np.maximum(c.max(1), 1e-3)
 def flow(p, n_):
     d = np.zeros_like(p); d[:] = V(0, -1., -.25); z = p[:, 2] < -.45; d[z] = V(0, 0, -1.); r, a, dd = rc(p); m = (r < .85) & (p[:, 1] > 1.) & (p[:, 1] < 2.5); d[m] = (p[m] - C0) + V(0, 0, -.12); return unit3(d)
 def m_bands(A_, N, q, P):  # broad soft bands under the waist and tail, as on a serpent
@@ -430,7 +430,7 @@ def m_fleck(A_, N, q, P):  # rows of small stars where whiskers once grew
     for j in range(2):
         for i in range(4 - j % 2): cz, cy = .445 - i * .032 - .014 * (j % 2), -.030 - .021 * j - .002 * i; o = np.maximum(o, smooth(.0056, .0030, np.hypot(z - cz, y - cy)) * (1 - .14 * i))
     return o * (x > .02), X('#e4ecff'), ph(.1, .5, .9)
-marks += [m_face, m_hollow, m_moon, m_fleck, m_thread, m_tear(on_face([(.100, -.046, .285), (.082, -.030, .325), (.070, -.010, .372), (.058, .004, .420)]), .0050), m_brow]
+marks += [m_face, m_hollow, m_moon, m_fleck, m_thread, m_brow]
 K.coat(PEARL, MOON, IVORY, tex='slick', size=.050, relief=.6, under=under, marks=marks, tone=.10, gap=.22, mouthc='#4a3f66', rough=.6)
 base_skin, base_map = K._skin, K.furmap
 def keep_map(P): K.lastmap = base_map(P); return K.lastmap

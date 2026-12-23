@@ -95,7 +95,7 @@ def _skin(P, N):
     fq = np.zeros(n)
     for p, r in FR: fq = np.maximum(fq, smooth(1.1, .8, np.linalg.norm(A - p, axis=1) / r))
     c = mix(c, X('#fffbe8'), fq); em = mix(em, X('#fffbe8') * .25, fq); hm += .0014 * fq
-    ro = np.clip(np.full(n, .46) + .60 * g3 * fzg + .25 * gr * fzg, .28, .70) - .10 * lipm + .45 * bk; return c, hm, ro, em
+    ro = np.clip(np.full(n, .76) + .60 * g3 * fzg + .25 * gr * fzg, .50, .92) - .16 * lipm + .15 * bk; return c, hm, ro, em
 FR = []
 for a, r in ((22, .0085), (4, .0115), (-14, .0135), (-32, .0115), (-50, .0085)): a = rad(a - 78); p, nn = K.hit(EY + (U_ * np.cos(a) + V_ * np.sin(a)) * (ER + .045) - ED * .2, ED, .6); FR.append((p, r))
 SOLID = K.base[K.base[:, -1] > 0]
@@ -103,8 +103,8 @@ def _hard(k, P, sv, N, ed):
     n = len(P); c = np.zeros((n, 3)); hm = np.zeros(n); r = np.full(n, .30); em = np.zeros((n, 3)); nm_ = list(K.pi); i = np.clip(np.floor(sv / 2 + 1e-4), 0, len(nm_) - 1).astype(int); t = np.clip(sv - 2 * i, 0, 1)
     for j in np.unique(i):
         z = i == j; q = nm_[j]; T = t[z]
-        if q == 'needle': g = ramp(['#4a18c0', '#3a12b0', '#6a2cf4', '#c04aff', '#ff8af0'], T); c[z] = g; em[z] = g * (.14 + .60 * smooth(.35, 1., T))[:, None]; r[z] = .22
-        else: g = mix(X('#caa06a'), X('#f7e8c8'), smooth(.1, .5, T)); g = mix(g, X('#8a6a48'), smooth(.0022, .0008, np.abs(P[z][:, 0])) * .8); c[z] = g; r[z] = .25
+        if q == 'needle': g = ramp(['#4a18c0', '#3a12b0', '#6a2cf4', '#c04aff', '#ff8af0'], T); n0 = noise3(P[z], 20., 2) - .5; gl = np.sin(T * 62 + 5 * n0) * smooth(.95, .6, T); g = g * (1 + .20 * gl + .30 * n0)[:, None]; hm[z] = .0009 * gl; c[z] = g; em[z] = g * (.10 + .60 * smooth(.35, 1., T))[:, None]; r[z] = .66 + .2 * n0  # horn with rings of growth
+        else: g = mix(X('#caa06a'), X('#f7e8c8'), smooth(.1, .5, T)); g = mix(g, X('#8a6a48'), smooth(.0022, .0008, np.abs(P[z][:, 0])) * .8); n0 = noise3(P[z], 40., 2) - .5; c[z] = g * (1 + .3 * n0)[:, None]; hm[z] = .0008 * n0; r[z] = .52
     return c, hm, r, em
 K._skin, K._hard = _skin, _hard
 def finpaint(P, u, t, c, e):  # two brushes: coral hairs dipped in ultraviolet

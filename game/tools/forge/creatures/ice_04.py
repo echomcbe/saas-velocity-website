@@ -1,5 +1,5 @@
 """ICE 4. Polar bear. ARKAURORA, the Breaker of Floes.
-Power: the open lead between his shoulders, where the light of the sea wells up; it lifts the slabs of the ridge, they tear loose and hang in the air round him before they fly, Coat of Shards; where his paw comes down the ground breaks and tips up, Floe Breaker.
+Power: the open lead behind his ribs, where the light of the sea wells up; it runs through every crack to the ridge on his shoulders, the slabs tear loose and hang in the air round him before they fly, Coat of Shards; where his paw comes down the ground breaks and tips up, Floe Breaker.
 ONE IDEA: he is not a bear on the pack ice, he IS the pack ice. Under his coat there is no skin, there is black winter sea; his white fur drifts on it in floes, and when he strikes they slam shut.
 WHAT CANNOT BE:
   * the leads between the floes are deeper than he is thick. Down there, behind the ribs, the sea itself is lit, and the light comes up through every crack when he is about to strike.
@@ -86,7 +86,7 @@ def bearpaw(bone, j, k, turn, long_):
     for i in range(4): a = (i - 1.5) / 2; b.cut(bone, c + R @ (V(a * .110, .040, (.150 - .030 * a * a) * long_) * k), V(.0050, .034, .058) * k, .012, rot(22, turn + a * 15))
 bearpaw('fcR', FR[3], 1.24, -13, 1.); bearpaw('bcR', BK[3], 1.08, -10, 1.22)
 b.chain(['tail0', 'tail1'], TAIL, (.085, .062, .034), .06)
-LC, LR = V(.300, .800, -.115), V(.215, .185, .150); b.cut('spine', LC, LR, .035)                                                          # the big lead behind the ribs: a hole down into the sea
+LC, LR = V(.300, .800, -.165), V(.215, .200, .190); b.cut('spine', LC, LR, .035)                                                          # the big lead behind the ribs: a hole down into the sea
 # ================= head: a long flat wedge, small for him. Straight line from the forehead to the nose
 c, e = K._c, K._e; h = K.h; K.nz = .37
 e('head', (0, .022, -.050), (.142, .122, .168), .05); e('head', (0, .070, .040), (.098, .056, .120), .06); e('head', (.092, -.030, .000), (.074, .092, .112), .06)                                       # skull, flat forehead, cheek muscle
@@ -295,7 +295,7 @@ for i in range(7):                                                              
     for k in range(6): a += r.choice([-1, 1]) * r.uniform(.25, .75) * (1 if k % 2 else -1); q = q + V(np.sin(a), 0, np.cos(a)) * r.uniform(.07, .13); pts_.append(q + V(0, .002, 0))
     pts_ = np.array(pts_); w_ = np.interp(np.linspace(0, 1, 7), [0, .3, 1.], [.024, .017, .0005]) * r.uniform(.7, 1.3, 7); e_ = unit3(np.cross(np.gradient(pts_, axis=0), V(0, 1, 0))); A_, B_ = pts_ + e_ * w_[:, None], pts_ - e_ * w_[:, None]; tr_ = [q_ for k in range(6) for q_ in (A_[k], A_[k + 1], B_[k], B_[k], A_[k + 1], B_[k + 1])]; facet(tr_, [.35] * 36, [0.] * 36, 'join', 'perch', np.array(tr_).mean(0) - V(0, 1, 0))
 # ================= the light of the sea, far down in the lead
-K.pair('orb60', 'spine', LC - V(.075, .02, 0)); LP = LC - V(.075, .02, 0); K.ball(LP, .034, 'lamp', 'orb60R', True, V(.9, 1.7, .9), np.eye(3))
+K.pair('orb60', 'spine', LC - V(.065, .01, .030)); LP = LC - V(.065, .01, .030); K.ball(LP, .034, 'lamp', 'orb60R', True, V(.9, 1.7, .9), np.eye(3))
 for a in (0, 2.09, 4.19): d = V(np.sin(a), 0, np.cos(a)); K.hard2([LP + d * .034 + V(0, .05, 0), LP + d * .042, LP + d * .034 - V(0, .05, 0)], [.0032, .0032, .0032], 'iron', 'orb60R', n=4, seg=4)
 K.hard2([LP + V(0, .06, 0), LP + V(0, .10, .004), LP + V(0, .20, .0)], [.0028, .0022, .0018], 'iron', 'orb60R', n=5, seg=4)
 # ================= HIS RING: the rim of the breathing hole
@@ -351,14 +351,13 @@ def OPEN(P, hd=None):
     """How far out on the open water a point of the skin lies. Below zero: under a floe."""
     hd = np.linalg.norm(P - HC, axis=1) < .46 if hd is None else hd
     d, j = ST_.query(P, k=10); o_ = np.argsort(d ** 2 - RS[j] ** 2 * WP, axis=1); j = np.take_along_axis(j, o_, 1); v = SEED[j[:, 1:]] - SEED[j[:, :1]]; L_ = np.linalg.norm(v, axis=2) + 1e-9; f = (L_ / 2 + (RS[j[:, :1]] ** 2 - RS[j[:, 1:]] ** 2) * WP / (2 * L_) - ((P - SEED[j[:, 0]])[:, None] * v).sum(2) / L_).min(1); f = np.where(hd, np.minimum(f, holes(P)), f); w = lead(P) - f + .010 * (noise3(P, 24., 3) - .5); w = np.where((ALIVE[j[:, 0]] > 0) & (w > -.010), w, .03 + np.abs(f)); return w
-PW = V(0, 1.30, .16)
 def paint(s, P, N):
     n = len(P); q = s.hp(P); x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; hd = np.linalg.norm(P - HC, axis=1) < .46; A = np.c_[np.abs(P[:, 0]), P[:, 1:]]
     w = OPEN(P, hd)
     ho = smooth(1.15, .85, np.linalg.norm((A - LC) / LR, axis=1)); dp = np.clip((.300 - np.abs(P[:, 0])) / .20, 0, 1) * ho; k_ = np.where(hd, .45, 1.); c = ramp(['#86f2e6', '#22a5a8', '#0a5568', '#05303f', '#031f2c', '#02141e'], np.clip(w / (.040 * k_) + .10, 0, 1)); sw = noise3(P * V(1, 1.6, 1), 7., 3); c = c * (.80 + .45 * sw)[:, None]
     ca = 1 - np.abs(noise3(P, 11., 2) - .5) * 9; c = mix(c, X_('#3fb9c0'), np.clip(ca, 0, 1) * .22 * smooth(.01, .05, w)); em = X_(GLOW) * (.10 * smooth(.012, .0, np.abs(w)))[:, None]
-    c = mix(c, X_('#010b12'), dp * .85); g = np.linalg.norm(A - LP, axis=1); lg = ho * np.exp(-(g / .085) ** 2); l2 = ho * np.exp(-(g / .16) ** 2); c = mix(c, X_('#0c7f88'), lg * .45); em = em * (1 - ho)[:, None] + X_('#2fe0d4') * (.75 * lg + .14 * l2)[:, None]; rp = .5 + .5 * np.cos(g * 260 + 3 * sw); em += X_('#b8fff4') * (rp ** 6 * l2 * .22)[:, None]
-    sr = np.exp(-(np.linalg.norm((P - PW) * V(1, .8, .8), axis=1) / .46) ** 2) * (1 - hd); wl = sr * smooth(-.004, .012, w); c = mix(c, X_('#8dfbe6'), wl * .85); em += X_('#5ff5dc') * (wl * 1.05)[:, None] + X_('#2fd0c8') * (.22 * smooth(.020, .0, np.abs(w)) * (.35 + sr) * (1 - ho))[:, None]          # the source: here the sea shines out of him, and every crack carries a little of it away
+    c = mix(c, X_('#010b12'), dp * .85); g = np.linalg.norm((A - LP) * V(.5, 1, 1), axis=1); lg = ho * np.exp(-(g / .062) ** 2); l2 = ho * np.exp(-(g / .145) ** 2); c = mix(c, X_('#7ffbe8'), lg * .80); em = em * (1 - ho)[:, None] + X_('#5ff5dc') * (1.25 * lg)[:, None] + X_('#18b4c4') * (.34 * l2)[:, None]; rp = .5 + .5 * np.cos(g * 260 + 3 * sw); em += X_('#b8fff4') * (rp ** 6 * l2 * .30)[:, None]
+    sr = np.exp(-(np.linalg.norm(A - LC, axis=1) / .58) ** 2) * (1 - hd) * (1 - ho); wl = smooth(-.004, .010, w) * smooth(.050, .012, w); c = mix(c, X_('#6ff5e2'), wl * sr * .75); em += X_('#4fead4') * (wl * (.10 + .80 * sr))[:, None]          # the light runs away from the lead through every crack, weaker with every hand's breadth
     ro, hm = np.full(n, .20), .003 * (sw - .5)
     d_ = A - EY['o']; u, v_ = d_ @ EY['u'] / EY['z'], d_ @ EY['v'] / EY['z']; near = (np.linalg.norm(d_, axis=1) < EY['z'] * 2.6) & hd; so = smooth(1.45, 1.05, np.hypot(u / 1.15, v_ + .05)) * near; c = mix(c, X_('#052430'), so); em = em * (1 - so)[:, None]; lp = smooth(.30, .10, np.abs(np.hypot(u / 1.20, (v_ + .05 - .1 * u) / .72) - 1.02)) * near; c = mix(c, X_('#1b7d8c'), lp * .55); ro = lerp(ro, .55, so)
     no = smooth(1.10, 1.0, np.linalg.norm((np.c_[x, y, z] - V(0, .000, .356)) / V(.0530, .0375, .0360), axis=1)) * hd; c = mix(c, X_('#0a1c28'), no); c = mix(c, X_('#5fb9c4'), no * smooth(.35, .95, N[:, 1]) * .55); hm = hm * (1 - no) + no * .0012 * noise3(P, 160., 2); ro = lerp(ro, .36, no); em = em * (1 - no)[:, None]
@@ -373,7 +372,7 @@ step(FR, 'fR', .17); step(FR, 'fL', -.13); step(BK, 'bR', -.12); step(BK, 'bL', 
 dense_unwrap([(2.2, lambda c: (c[:, 2] > 1.02) & (np.linalg.norm(c - HC, axis=1) < .50)), (1.15, lambda c: (c[:, 2] > .52)), (1.05, lambda c: c[:, 1] < .22)])
 def water(A, N, q, P):
     """Where the coat is open you look down into the living sea; the hole with the light stays as it is painted."""
-    return ((np.abs(field(K.base, A)) < .0032) * smooth(.004, .016, OPEN(P)) * (np.linalg.norm(P - HC, axis=1) > .50) * (P[:, 1] > .30) * smooth(1.0, 1.25, np.linalg.norm((A - LC) / LR, axis=1)) * smooth(.55, .25, np.exp(-(np.linalg.norm((P - PW) * V(1, .8, .8), axis=1) / .46) ** 2)),)
+    return ((np.abs(field(K.base, A)) < .0032) * smooth(.004, .016, OPEN(P)) * (np.linalg.norm(P - HC, axis=1) > .50) * (P[:, 1] > .30) * smooth(1.0, 1.25, np.linalg.norm((A - LC) / LR, axis=1)),)
 from wonder import wonder
-wonder(K, sky='sea', window=[water], colors=['#02141e', '#0b5566', '#6ff0e4'], trace='ripples', power=(0, 1.38, .22), reach=.70)
+wonder(K, sky='sea', window=[water], colors=['#02141e', '#0b5566', '#6ff0e4'], trace='ripples', power=(0, .98, -.10), reach=.85)
 K.save(tris=24000, head_tex=1.)

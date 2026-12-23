@@ -23028,8 +23028,8 @@
    "why": "Every class was cut from it, so it belongs to all of them.",
    "story": "Before there was anything there was one ring, and it was alone. It said hello and nobody said it back, so it cut twelve pieces out of itself and gave them away, and the world filled with life. Then it gave its middle too, and the middle became people. It has slept ever since with an empty place in its chest, and it has forgotten that it was a gift.",
    "personality": "It moves as if it had all the time in the world, because it had. It tilts its head at small things: a bootlace, a cup, you.",
-   "motion": "It stands without a sound and its twelve parts turn slowly around the empty middle like a clock with no hands. Idle, one part drifts away and it watches it come back. To attack, the parts stop first, all at once, and that silence is the warning.",
-   "look": "A vast, pale, maned being of moonstone and dusk blue whose twelve cut parts circle an empty, softly lit ring in its chest.",
+   "motion": "It stands without a sound and its twelve great feathers turn slowly around the empty middle like a clock with no hands. Idle, one feather drifts away and it watches it come back. To attack, the feathers stop first, all at once, and that silence is the warning.",
+   "look": "A vast being of dusk blue and moonstone, grown from the night sky around the first ring. The ring in its chest is empty, and through it you can see the very first night. Each of its twelve great feathers is one class still alive.",
    "ring": {
     "look": "twelve linked parts, one for each class, around an empty middle",
     "motif": "twelve linked parts"
@@ -23070,7 +23070,7 @@
      "cost": 20,
      "cool": 14,
      "range": 0,
-     "text": "Its parts turn one place, and with them its class and its weakness.",
+     "text": "Its feathers turn one place, and with them its class and its weakness.",
      "stage": 1
     },
     {
@@ -23081,7 +23081,7 @@
      "cost": 26,
      "cool": 8,
      "range": 30,
-     "text": "All twelve parts fly out, each with its own element, and come home again.",
+     "text": "All twelve feathers fly out, each with its own element, and come home again.",
      "stage": 2
     },
     {
@@ -23132,15 +23132,15 @@
    "stages": [
     {
      "name": "The Circle",
-     "look": "Closed and resting, all twelve parts joined in one ring."
+     "look": "Closed and resting, all twelve feathers folded into one ring."
     },
     {
      "name": "The Twelve",
-     "look": "The parts apart, each glowing in its class."
+     "look": "The feathers spread, each glowing in its class."
     },
     {
      "name": "Aeonyx",
-     "look": "The Whole: every part home, brighter than morning."
+     "look": "The Whole: every feather home, brighter than morning."
     }
    ],
    "creator": true,

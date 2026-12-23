@@ -306,4 +306,4 @@ if os.environ.get('COUNT'):
 # ------------------------------------------------------------------ alive in the game: the pond is a window into his evening; leaves of light where he sets his hands
 from wonder import wonder
 wonder(K, sky='land', window=['water', 'fall'], colors=['#8a4a86', '#ff9a6a', '#ffe9a0'], heart=tuple(PC), flow=['moss', 'beard', 'grass', 'crown'], trace='blossoms', power='fcL', reach=.42)
-K.save(res=.0085, tris=33000, head_tex=2.2)
+K.save(res=.0085, tris=28500, head_tex=2.2)

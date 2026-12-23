@@ -6,7 +6,7 @@ S=/tmp/claude-0/s/398885315569/scratchpad; W=$S/work/${DIR:-$1_new}; mkdir -p $W
 pri() { [ "${TEX:-0}" -ge 2048 ] && renice -n -4 -p $BASHPID >/dev/null 2>&1 || renice -n 10 -p $BASHPID >/dev/null 2>&1; } # final pictures go before previews
 pri
 if [ -z "$SKIP" ]; then
-  . ./queue.sh; . ./roomy.sh; ticket build 2 8 b; roomy 2400
+  . ./queue.sh; . ./roomy.sh; ticket build 2 8 b; roomy 2600 300
   rm -f $W/$1.glb; NUMBA_NUM_THREADS=2 OMP_NUM_THREADS=2 timeout ${BT:-170} $S/bl/bin/python creatures/$1.py $W/$1.glb ${TEX:-1536} > $W/build.log 2>&1; exec 8>&-; tail -1 $W/build.log | cut -c1-300; [ -f $W/$1.glb ] || { tail -12 $W/build.log | cut -c1-400; echo BUILD FAILED; exit 1; }
 fi
 [ -f $W/pose.json ] || POSE=$(python3 -c "import json,sys; print(json.dumps(json.load(open(sys.argv[1])).get('pose',{})))" $W/$1.glb.json)

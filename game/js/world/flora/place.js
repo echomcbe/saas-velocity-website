@@ -2,13 +2,20 @@
 import { rng, clamp, lerp, smooth, noise, TAU } from '../../util.js';
 import { KINDS } from './kinds.js';
 import { newSpot, Y } from './site.js';
-import { T, COAST, SCENES, GIANT_AT } from './tables.js';
+import { T, COAST, SCENES, GIANT_AT, TINT, FAMILY } from './tables.js';
 import { WONDERS, SUNK } from './wonders.js';
 import { OPEN } from './giants.js';
 
 export const BIG = 128, SMALL = 32;
 const h32 = (a, b, c) => { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x7f4a7c15, 0xc2b2ae35) ^ Math.imul(c + 0x165667b1, 0x27d4eb2f); h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); return (h ^ (h >>> 13)) >>> 0; };
 const S = newSpot(), Q = newSpot();
+const pack = (r, g, b) => Math.round(clamp(r, 0, 1.99) * 128) * 65536 + Math.round(clamp(g, 0, 1.99) * 128) * 256 + Math.round(clamp(b, 0, 1.99) * 128);
+/** Tint of one plant as one number (see material.js). Neighbours are related, the next grove is another colour, and here and there one tree has turned. */
+function tint(K, k, reg, x, z) {
+  if (K.wonder || K.gather) return 0; const u = ((x * 1.7 + z * 2.3) % 1 + 1) % 1, v = ((x * 5.3 + z * 4.1) % 1 + 1) % 1, F = TINT[k.slice(0, k.indexOf('_'))] || TINT[FAMILY[reg]] || TINT.empire, w = K.type === 'tree' ? 1 : 0.6; if (K.type === 'rock') return pack(1 + (u - 0.5) * 0.5, 1 + (v - 0.5) * 0.2, 1 - (u - 0.5) * 0.5);
+  if (K.type === 'tree' && (v < 0.045 || (v < 0.4 && noise(x / 23 + 40, z / 23) > 0.44))) { const c = F[4], m = 0.75 + 0.25 * u; return pack(lerp(1, c[0], m), lerp(1, c[1], m), lerp(1, c[2], m)); }
+  const q = clamp(0.5 + 1.15 * noise(x / 44 + 7, z / 44 + 31) + 0.42 * (u - 0.5), 0, 0.999) * 4, i = Math.floor(q), a = F[i], b = F[(i + 1) % 4], t = smooth(0.25, 0.75, q - i), d = 1 + (v - 0.5) * 0.12; return pack(lerp(1, lerp(a[0], b[0], t), w) * d, lerp(1, lerp(a[1], b[1], t), w), lerp(1, lerp(a[2], b[2], t), w) / d);
+}
 /** Rough crown or body radius of a kind. */
 export const span = (k) => k.span ?? (k.type === 'tree' ? Math.min(6, 0.2 * k.h + 0.8) : k.type === 'rock' ? 0.45 * k.h + 0.4 : 0.4 * k.h + 0.2);
 
@@ -39,7 +46,7 @@ export class Placer {
     else { L[i] = clamp(5 + h * 7, 9, 34) * q; L[i + 1] = L[i + 2] = k.near ? 30 * q : k.type === 'rock' ? clamp(h * 70, 60, 260) * q : Math.min(this.plantR, clamp(26 + h * 34, 30, 150) * q); }
   }
   /** The only way into a square. Keeps everything off what people have built and off the roads; `kept` counts what was turned away. */
-  put(c, k, x, y, z, s, yaw, id, o = {}) { const K = KINDS[k], n = o.n || S; if (!this.site.fits(c.layer === 'g' ? 0 : c.layer === 'i' ? 1 : 2, K.type, x, z, span(K) * s, K.h * s)) { this.kept?.(c, K, x, z, s); return false; } c.list.push({ k, x, y: y - (o.sink ?? 0), z, s, yaw: K.yaw !== undefined ? K.yaw + Math.sin(x * 7.1 + z * 3.3) * 0.16 : yaw, id, nx: n.nx, ny: n.ny, nz: n.nz, tilt: o.tilt ?? 0, warm: clamp(0.42 * noise(x / 26, z / 26) + 0.3 * (((x * 1.7 + z * 2.3) % 1 + 1) % 1 - 0.5), -1, 1), bright: 0.9 + 0.2 * (((x * 3.1 + z * 0.7) % 1 + 1) % 1) }); return true; }
+  put(c, k, x, y, z, s, yaw, id, o = {}) { const K = KINDS[k], n = o.n || S; if (!this.site.fits(c.layer === 'g' ? 0 : c.layer === 'i' ? 1 : 2, K.type, x, z, span(K) * s, K.h * s)) { this.kept?.(c, K, x, z, s); return false; } c.list.push({ k, x, y: y - (o.sink ?? 0), z, s, yaw: K.yaw !== undefined ? K.yaw + Math.sin(x * 7.1 + z * 3.3) * 0.16 : yaw, id, nx: n.nx, ny: n.ny, nz: n.nz, tilt: o.tilt ?? 0, warm: tint(K, k, S.reg, x, z), bright: 0.86 + 0.26 * (((x * 3.1 + z * 0.7) % 1 + 1) % 1) }); return true; }
 
   // Trees that line the roads, worked out once.
   avenues() {

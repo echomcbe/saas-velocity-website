@@ -82,11 +82,12 @@ K.nline = catmull([V(0, 1.2, .5), V(0, 1.21, .78), HC], 40); K.bline = catmull([
 K.freeze()
 from eyes import alive
 def eye_paint(x, y, shape, top='', low='', pupil='', lash='', white=None, slit=.4, tall=.4, iris=(0, 0, .7), edge=.13, glow=.6, spark=1.):
-    """The iris is wound: a thread of light laid round the pupil again and again, emerald inside, violet and magenta outside."""
-    n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(n); ix, iy, ir = iris; r = np.hypot(x - ix, y - iy) / ir; a = np.arctan2(y - iy, x - ix); wd = np.abs(((r - .30) / .118 - a / 6.283 + 50) % 1 - .5) * 2; ln = smooth(.42, .80, wd); W = mix(np.broadcast_to(X_('#1a0e4e'), n + (3,)), X_('#5a3fd0'), smooth(.4, -.6, y))
-    g = mix(mix(np.broadcast_to(X_('#a6ffd8'), n + (3,)), GREEN, smooth(.36, .58, r)), X_('#ff62d0'), smooth(.74, .96, r)); g = mix(X_('#130a3c') * np.ones(3), g, (.16 + .84 * ln)); g = g * (1 - .35 * smooth(0, .55, y - iy))[..., None]; im = smooth(1.03, .97, r); c = mix(W, g, im); e = g * (im * glow)[..., None]
+    """The iris is a curtain of northern light seen from below: emerald rays that stand round the pupil, violet where they end. One fine thread lies in it, unwound once."""
+    n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(n); ix, iy, ir = iris; r = np.hypot(x - ix, y - iy) / ir; a = np.arctan2(y - iy, x - ix); ca, sa = np.cos(a).ravel(), np.sin(a).ravel(); W = mix(np.broadcast_to(X_('#150b40'), n + (3,)), X_('#4a34b8'), smooth(.4, -.6, y))
+    fo = noise3(np.c_[ca * 2.2, sa * 2.2, 0 * ca], 1., 2).reshape(n) - .5; ry = noise3(np.c_[ca * 9, sa * 9, r.ravel() * .5], 1., 3).reshape(n); hem = .62 + .34 * fo; g = mix(X_('#1fd08a') * np.ones(n + (3,)), X_('#8dffc8'), smooth(.62, .38, r)); g = mix(g, X_('#17907e'), smooth(.45, .75, r + .3 * fo)); g = mix(g, X_('#7a48e0'), smooth(-.06, .20, r - hem - .12)); g = mix(g, X_('#c04cc8'), smooth(.90, 1.0, r) * .5); g = g * (.55 + .95 * smooth(.25, .75, ry))[..., None]
+    sp = np.abs(r - (.60 + .16 * ((a / 6.283 + .30) % 1))) ; th = smooth(.022, .004, sp) * smooth(.02, .12, (a / 6.283 + .30) % 1) * smooth(.98, .80, (a / 6.283 + .30) % 1); g = mix(g, X_('#c8ffe2'), th * .24); g = g * (1 - .35 * smooth(0, .55, y - iy))[..., None]; im = smooth(1.03, .97, r); c = mix(W, g, im); e = g * (im * glow)[..., None]
     pm = smooth(1.08, .92, r / slit); c = mix(c, X_('#070318'), pm); e = e * (1 - pm)[..., None]; sh = smooth(-.36, .02, d) * smooth(-.05, .30, y); c = c * (1 - .50 * sh)[..., None]; e = e * (1 - .5 * sh)[..., None]
-    inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X_('#0a0522'), c.shape), c, inn); e = e * inn[..., None]; up = edge * (.50 + .70 * smooth(-.25, .25, y)); return alive(np.dstack([c, smooth(.012, -.012, d - up)]), e, x, y, iris=iris, pupil=(slit, slit), calm=0.9, edge=edge)          # eyes.py: depth, soft pupil, shadow of the lid, wet rim
+    inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X_('#0a0522'), c.shape), c, inn); e = e * inn[..., None]; up = edge * (.50 + .70 * smooth(-.25, .25, y)); return alive(np.dstack([c, smooth(.012, -.012, d - up)]), e, x, y, iris=iris, pupil=(slit, slit), calm=0.45, edge=edge)          # eyes.py: depth, soft pupil, shadow of the lid, wet rim
 hero_.eye_paint = eye_paint
 # ================= tools
 def add(v, f, tt, xx, pal_, bone, mirror=False): K.parts.append(((np.asarray(v, float), np.asarray(f), np.c_[np.asarray(tt, float) + 2 * K.T(pal_), np.asarray(xx, float)]), 8, bone, mirror))
@@ -209,6 +210,7 @@ def write_glb_(path, bones, parts, **k):
     names = [q[0] for q in bones]; parts[0]['w'] = reweigh(np.asarray(parts[0]['v'], float), parts[0]['w'], names).astype(np.float32); M = cloths({q: i for i, q in enumerate(names)}, len(names)); [m.pop('blend') for m in M]; write_(path, bones, parts + M, **k)
     d = open(path, 'rb').read(); n = struct.unpack('<I', d[12:16])[0]; J = json.loads(d[20:20 + n])          # the writer only knows cut-out edges; light needs real transparency
     for m in J['materials']:
+        if m['name'].startswith('eye'): m['pbrMetallicRoughness']['roughnessFactor'] = .85; m['extras'] = {'alive': 1}          # matt: the light on the eye is painted, gloss on top looks like plastic
         if m['name'] in ('veil', 'curtain'): m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
     j = json.dumps(J, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); d = d[:8] + struct.pack('<I', 12 + 8 + len(j) + len(d) - 20 - n) + struct.pack('<I', len(j)) + b'JSON' + j + d[20 + n:]; open(path, 'wb').write(d)
 kit_.write_glb = write_glb_

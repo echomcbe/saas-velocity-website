@@ -57,7 +57,9 @@ class Camel(Beast):
         r = QK or (.0105 if DR else .0062); lo, hi = V(*lo), V(*hi); lo[0] = 0; n = np.ceil((hi - lo) / r).astype(int) + 1; g = np.stack(np.meshgrid(*[lo[i] + np.arange(n[i]) * r for i in range(3)], indexing='ij'), -1).reshape(-1, 3); d = fn(g).reshape(n); v, f, _, _ = marching_cubes(np.concatenate([d[:0:-1], d], 0), 0.); v = v * r + V(-(n[0] - 1) * r, lo[1], lo[2])
         c = v[f].mean(1); e = 1e-3; g = np.stack([fn(abx(c + np.eye(3)[i] * e)) - fn(abx(c - np.eye(3)[i] * e)) for i in range(3)], 1); nn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f if (nn * g).sum() > 0 else f[:, ::-1]; s.stone(v, f, bone, paint, tris, ang=ang, keep=True)
     def _hard(s, k, P, sv, N, ed):
-        if k != 7: return super()._hard(k, P, sv, N, ed)
+        if k != 7:
+            c, h, r, e = super()._hard(k, P, sv, N, ed); lo = c.min(1); wo = smooth(.16, .30, lo) * smooth(.62, .85, lo / (c.max(1) + 1e-6)) * (e.max(1) < .05)      # the snow wool: fine hairs that run along the lock, lilac in the depth between them
+            st = noise3(P * V(95., 9., 95.), 1., 3) - .5; s2 = noise3(P * V(34., 5., 34.), 1., 2) - .5; c = mix(c, c * V(.62, .52, .74), wo * smooth(.02, -.22, st + .6 * s2) * .8); c = mix(c, V(1., .985, 1.), wo * smooth(.05, .22, st + .4 * s2) * .7); return c, h + wo * .0016 * st, np.maximum(r, wo * .94), e
         n = len(P); c, h, r, e = np.zeros((n, 3)), np.zeros(n), np.full(n, .7), np.zeros((n, 3)); i = np.round(sv).astype(int)
         for j in np.unique(i): z = i == j; c[z], h[z], r[z], e[z] = STONE[j](P[z], N[z])
         return c, h, r, e
@@ -65,12 +67,16 @@ class Camel(Beast):
         """Terracotta that the wind has combed like a dune, plum in the shade, columns of layered stone from the knees down, gold where the sand runs."""
         c, h, r, e = super()._skin(P, N); A = abx(P); q = hq(P); n1 = noise3(A, 45., 2) - .5; n2 = noise3(A, 3.2, 3) - .5; hd = K.keep(q); y = A[:, 1]; v = np.clip(.10 + .62 * smooth(.45, 1.42, y) + .10 * smooth(1.3, 1.8, y) + .22 * N[:, 1] + .30 * n2, 0, 1); t = ramp(['#4a2044', '#7d3152', '#b54a3e', '#dc7548', '#f6b07c'], v); sd = noise3(A, 2.4, 3); wv = np.sin((A[:, 1] * 1.0 + A[:, 2] * .34) * 6.283 / .050 + 9. * sd); ln = smooth(.35, 1., wv) * (1 - hd); t = t * (1 + .10 * n1)[:, None]; t = mix(t, X('#ffc996'), ln * .30 * smooth(.45, .9, y)); t = mix(t, X('#5a2648'), smooth(-.5, -1., wv) * .22 * (1 - hd)); c = mix(t, c, hd); h = h * hd + .0016 * wv * (1 - hd)
         cs, hs, m = strata(A); c = mix(c, cs, m); h = h * (1 - m) + hs * m; g, w = river(A); g = g * (np.abs(N[:, 0]) > .15) * (A[:, 2] < .62); gc, ge = sand(A, N); c = mix(c, gc, g); e = mix(e, ge, g); h = h - .004 * g
+        # the dunes run on over the face, and out of the eye a thread of gold sand runs down the cheek and the neck: its own time
+        w3 = np.sin((q[:, 1] * 1.0 + q[:, 2] * .42) * 6.283 / .052 + 8. * noise3(A, 3.4, 3)); fa = hd * smooth(.50, .30, q[:, 2]) * smooth(.95, 1.5, np.linalg.norm((q - V(*EO)) / V(.12, .098, .12), axis=1)); c = mix(c, X('#ffd2a0'), smooth(.45, 1., w3) * fa * .42); c = mix(c, X('#a8443f'), smooth(-.45, -1., w3) * fa * .38); h = h + .0014 * w3 * fa
+        TP = catmull(np.array([(0, -.030, .250), (0, -.105, .222), (0, -.150, .130), (0, -.215, .060), (0, -.330, .010), (0, -.520, -.045), (0, -.760, -.050)]), 60); dt_, it_ = cKDTree(TP[:, 1:]).query(q[:, 1:]); wt = .0135 * (1 - .55 * it_ / 59) + .005 * (noise3(A, 24., 2) - .5); th_ = smooth(1.15, .75, dt_ / wt) * (A[:, 0] > .03) * (np.abs(N[:, 0]) > .25); gc2, ge2 = sand(A, N); c = mix(c, gc2, th_); e = mix(e, ge2 * 1.3, th_); h = h - .003 * th_; c = mix(c, X('#5a2648'), smooth(1.9, 1.3, dt_ / wt) * (1 - th_) * (A[:, 0] > .03) * (np.abs(N[:, 0]) > .25) * .35)
         # face: short hair, bare lips, closed slits for nostrils, one lip line
         dy = (P[:, 1] - s.my(P)) / s.H; on = smooth(MZ[0], MZ[0] + .05, q[:, 2]) * smooth(MZ[1] + .02, MZ[1] - .01, q[:, 2]); ln = np.exp(-(dy / .0075) ** 2) * on; lp = np.exp(-((dy + .024) / .014) ** 2) * on; up = np.exp(-((dy - .022) / .012) ** 2) * on; c = mix(c, X('#a04860'), .6 * np.maximum(lp, up * .7)); c = mix(c, X('#3a1230'), ln * .92); h = h - .0034 * ln + .0016 * lp + .0010 * up
         ph = np.exp(-(q[:, 0] / .0075) ** 2) * smooth(.60, .64, q[:, 2]) * smooth(-.045, -.070, q[:, 1]) * (dy > 0); c = mix(c, X('#5a2340'), ph * .85); h = h - .003 * ph      # the split upper lip
         nq = (q - V(*NOS)) @ NR; w_ = np.abs(nq[:, 0] + .10 * nq[:, 1] ** 2 / .03) ; nl = smooth(1.15, .75, np.linalg.norm(nq / V(.0105, .036, .05), axis=1)); c = mix(c, X('#2e0e26'), nl * .95); h = h * 1.
         wr = smooth(.72, .98, np.abs(np.sin((q[:, 2] - .35 * q[:, 1]) * 46 + 2 * noise3(A, 7., 2)))) * smooth(.36, .46, q[:, 2]) * (A[:, 1] > 1.3) * smooth(.02, -.04, q[:, 1]); c = c * (1 - .16 * wr)[:, None]; h = h - .0012 * wr
-        return c, h, r, e
+        c, h, r = ek.eyeskin(c, h, r, A, N, q, EO, ED, smooth(-.02, .06, q[:, 2]) * (A[:, 1] > 1.3), .017, ('#5a2648', '#8f3c58'), ('#c2684e', '#eea67a'), '#3a1430', size=(.120, .098, .120), folds=(1.10, 1.36, 1.62), deep=.0034, reach=(1.50, 1.05), rough=.90, u0=(.104, .085))      # lids like clay that the sun has cracked
+        return c, h, np.maximum(r, .78), e
 K = Camel('earth_05'); b = K.b; B = b.bone; K.shade = (.52, .40, .40)
 def stonecol(A, N, pal, seed, d=None):
     f1 = facet(A, 4., seed); w = noise3(A, 4., 4) - .5; g = noise3(A, 26., 3) - .5; v = .50 + .30 * f1 + .55 * w + .30 * g + .12 * N[:, 1]; P0, P1, P2, P3 = [np.asarray(q) for q in pal]; c = mix(P0, P1, smooth(.0, .42, v)[:, None] if P0.ndim > 1 else smooth(.0, .42, v)); c = mix(c, P2, smooth(.40, .85, v)); pit = smooth(.70, .78, noise3(A + 3, 30., 2)); sp = noise3(A, 70., 2) - .5
@@ -141,7 +147,9 @@ for bn, Q in (('fdR', FT), ('bdR', BT)):
 K.freeze(); r_g = np.random.default_rng(4); K.pal('wool', ['#a8789c', '#dcc6de', '#f6f0fa', '#ffffff'], rough=.72); NW = [0]
 def wool(p, n, d, L_, w, bone, lift=.012, side=0., mirror=True, out=0.):
     """One pointed strand of the winter coat; many of them in rows that overlap make one hanging mass."""
-    d = unit(V(*d)); n = unit(np.asarray(n, float)); d = unit(d - n * min(0, np.dot(d, n))); sd = np.cross(d, n); K.hard2([p - n * w * .4 - d * w * .5, p + d * L_ * .28 + n * lift - sd * side * L_ * .05, p + d * L_ * .64 + n * lift * 1.3 + sd * side * L_ * .06, p + d * L_ + n * (lift * 1.6 + out * L_) + sd * side * L_ * .30], [w * .62, w, w * .80, w * .04], 'wool', bone, mirror, flat=.50, n=11, seg=7, up=sd); NW[0] += 140 * (1 + mirror)
+    d = unit(V(*d)); n = unit(np.asarray(n, float)); d = unit(d - n * min(0, np.dot(d, n))); sd = np.cross(d, n); 
+    for o_ in (-.5, .5):      # two slim strands instead of one broad leaf, each with its own bend
+        L2, w2, b_ = L_ * r_g.uniform(.80, 1.12), w * r_g.uniform(.50, .64), side + r_g.uniform(-.9, .9); q0 = p + sd * o_ * w * 1.15; m_ = mirror; K.hard2([q0 - n * w2 * .4 - d * w * .5, q0 + d * L2 * .28 + n * lift - sd * b_ * L2 * .07, q0 + d * L2 * .66 + n * lift * r_g.uniform(.9, 1.5) + sd * b_ * L2 * .05, q0 + d * L2 + n * (lift * 1.4 + out * L2) + sd * b_ * L2 * .24], [w2 * .7, w2, w2 * .74, w2 * .03], 'wool', bone, m_, flat=.62, n=9, seg=5, up=sd); NW[0] += 80 * (1 + mirror)
 for a in np.linspace(0, 3.1416, 9):      # the crown: a mop that falls over the brow, the ears and the nape
     for k_ in range(3): p, n = K.hit(h(0, .02, -.02), V(np.sin(a) * (.16 + .20 * k_), 1, np.cos(a) * (.14 + .22 * k_)), .5); m_ = .02 < a < 3.1; p = p if m_ else p * V(0, 1, 1); wool(p, n, V(np.sin(a), -.10 - .25 * k_, np.cos(a) * 1.0), (.175 - .018 * k_) * r_g.uniform(.85, 1.15), .030, 'head', .024, r_g.uniform(-1, 1) * m_, m_)
 nb_ = lambda t: ['chest', 'chest', 'neck', 'neck1', 'neck2', 'neck3'][min(5, int(t * 6))]

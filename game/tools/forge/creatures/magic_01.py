@@ -126,7 +126,7 @@ on_eye = lambda x, y: h(*EA) + (np.multiply.outer(x, eu) + np.multiply.outer(y, 
 for pts, off, rad in ((ALM[:5], .085, [.0020, .0065, .0105, .0110, .0095, .0060, .0020]), ([ALM[4], *ALM[5:], ALM[0]], .115, [.0018, .0040, .0055, .0058, .0050, .0035, .0018])):  # lids: thin at the corners, full in the middle
     C = catmull(np.c_[np.array(pts), np.zeros(len(pts))], 17)[:, :2]; T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); C = C + np.c_[-T[:, 1], T[:, 0]] * off; Lp = on_eye(C[:, 0], C[:, 1]); rr = np.interp(np.linspace(0, 1, 17), np.linspace(0, 1, 7), rad) * H
     for i in range(16): b.cap('head', Lp[i] - ed * rr[i] * .25, Lp[i + 1] - ed * rr[i + 1] * .25, rr[i], rr[i + 1], .007 * H)
-K.decal(tuple(EA), EL, EZ, ALM, tilt=ET, lid=0, paint=dict(top='#0a6f9e', low='#74fbef', pupil='#0a0620', lash='#0b0620', slit=.17, tall=.58, iris=(.06, .00, .62), edge=.13, glow=.88))
+K.decal(tuple(EA), EL, EZ, ALM, tilt=ET, lid=0, paint=dict(top='#0a6f9e', low='#74fbef', pupil='#0a0620', lash='#0b0620', slit=.17, tall=.58, iris=(.06, .00, .62), edge=.13, glow=.62))
 def ec(x, y): q = EA + (eu * x + ev * y) * EZ; return float(np.degrees(np.arctan2(q[0], q[2] - .05))), float(q[1])  # eye coordinates to head angle and height
 def seat_eyes(iris, one, S=512, base=K._eyes):
     """Lay the eye picture on the bare eyeball, so its outline and pupil stay true; the sculpted lids overlap it."""

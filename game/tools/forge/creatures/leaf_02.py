@@ -96,7 +96,7 @@ def flats(items, pal, bone, mir=False, thick=.0022, one=False):
 def blades(items, pal, bone):
     """Grass as fine as it is on a hill of eight metres: one narrow triangle each, seen from both sides."""
     vv, ff, tt, xx = [], [], [], []
-    for k, (o, d, n, l, w) in enumerate(items): d = unit(d); n = unit(n - d * np.dot(n, d)); q = np.cross(d, n); vv.append(np.array([o - q * w, o + q * w, o + d * l])); ff.append(np.array([[0, 1, 2], [2, 1, 0]]) + 3 * k); tt.append([.05, .05, 1.]); xx.append([0., 1., .5])
+    for k, (o, d, n, l, w) in enumerate(items): d = unit(d); n = unit(n - d * np.dot(n, d)); q = np.cross(d, n); P3 = np.array([o - q * w, o + q * w, o + d * l]); vv.append(np.vstack([P3, P3 - n * .0006])); ff.append(np.array([[0, 1, 2], [5, 4, 3]]) + 6 * k); tt.append([.05, .05, 1.] * 2); xx.append([0., 1., .5] * 2)   # each side has its own points, or their normals cancel out
     mesh(np.vstack(vv), np.vstack(ff), np.concatenate(tt), np.concatenate(xx), pal, bone, False)
 def flower(p, face, R_, bone, pal='petal'):
     n = unit(V(*face)); u = np.cross(V(.1, 1, .2), n); u = unit(u); w = np.cross(n, u); a0 = p[0] * 40; flats([(p, u * np.sin(a) + w * np.cos(a) + n * .35, n, R_, R_ * .42) for a in a0 + np.arange(5) * 1.2566], pal, bone)

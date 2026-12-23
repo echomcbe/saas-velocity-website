@@ -133,7 +133,7 @@ export class Combat {
     for (let i = 0; i < this.fighters.length; i++) this.tick(this.fighters[i], dt);
     for (let i = this.danger.length - 1; i >= 0; i--) { const d = this.danger[i]; d.left -= dt; if (d.left <= 0 || d.dead) this.danger.splice(i, 1); }
     for (let i = this.things.length - 1; i >= 0; i--) { const t = this.things[i]; if (t && (t.dead || !t.update(dt))) { t.stop?.(); const j = this.things.indexOf(t); if (j >= 0) this.things.splice(j, 1); } }
-    if (this.inFight) this.spread(dt); this.bossRun?.update(dt); this.memories.update(dt); this.mood(dt); this.fillHud(); this.cinema();
+    if (this.inFight) this.spread(dt); this.mown(dt); this.bossRun?.update(dt); this.memories.update(dt); this.mood(dt); this.fillHud(); this.cinema();
   }
   roster() {
     const l = this.fighters, p = this.g.player, me = this.me; l.length = 0; this.preys.length = 0; if (this.match) { for (const a of this.extra) if (this.alive(a) && !a.hold) { this.state(a); l.push(a); } if (me.fight === undefined) this.state(me); return; }

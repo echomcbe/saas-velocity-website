@@ -2903,7 +2903,7 @@
  "aeonyx": {
   "file": "assets/creatures/aeonyx.glb",
   "far": "assets/creatures/aeonyx_far.glb",
-  "tris": 41998,
+  "tris": 41997,
   "head": [
    0,
    3.8,
@@ -3063,7 +3063,8 @@
     0
    ]
   },
-  "stage": 3
+  "stage": 3,
+  "lid": "#39478f"
  },
  "leaf_07": {
   "file": "assets/creatures/leaf_07.glb",

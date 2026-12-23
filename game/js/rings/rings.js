@@ -201,13 +201,13 @@ export class Rings {
   async evolve(uid) {
     const r = this.get(uid), g = this.g; if (!r || !this.canEvolve(r) || this.busy || this.loading || this.recalling || !g.player.alive) return false; if (this.form || g.combat?.boss || g.combat?.inFight) { g.ui?.toast?.('Not in the middle of a fight', { icon: 'ring' }); return false; } this.lock('evolve');
     try {
-      let c = this.bodyOf(r); const from = this.name(r), worn = this.worn === r, guest = !c; const p = g.player; const at = c ? c.pos : this.spot(4.4);
+      let c = this.bodyOf(r); const from = this.name(r), worn = this.worn === r, guest = !c; const p = g.player; const half = g.creatures.halfAt?.(r.id, Math.min(3, r.stage + 1), p.pos, false) || 1, far = Math.max(4.4, half + 3); let at = c ? c.pos : this.spot(far); if (!c && half > 3) for (const a of [-0.5, 0.5, -1.2, 1.2, 3.1]) { if (at.distanceTo(p.pos) > half + 1) break; at = this.spot(far, a); } // room for the new body, it stays beside you afterwards
       if (guest) { c = await this.spawn(r, at); if (!c) return false; c.yaw = Math.atan2(p.pos.x - at.x, p.pos.z - at.z); hide(c, false); }
       const stage = r.stage + 1, big = await this.spawn({ ...r, stage }, c.pos); if (!big) return false; big.yaw = c.yaw; hide(big, false); r.stage = stage; r.hp = 1; this.growth.clear(r); g.audio?.play?.('evolve_start');
       await this.anim.run('evolve', { from: c, to: big, cls: this.look(r), ring: this.model(r, { stage }), twin: () => this.model(r, { stage }), rings: stage, skip: true, name: this.name(r), was: from, appear: guest });
       if (worn) { p.body = big; } else if (this.companion === c) { this.companion = big; }
       c.dispose?.(); g.bus.emit('evolve', { uid, id: r.id, stage, from, to: this.name(r) }); g.ui?.toast?.(`${from} became ${this.name(r)}`, { icon: 'ring', kind: 'great' });
-      if (guest && !this.companion && !worn && !this.worn) { big.hold = false; big.follow = p; this.companion = big; this.companionRing = r; r.rest = clamp(r.rest - 1, 0, 100); big.play?.('happy'); p.play?.('cheer'); } // it stays beside you, so you can walk round your new creature
+      if (guest && !this.companion && !worn && !this.worn) { big.hold = false; big.follow = p; this.companion = big; this.companionRing = r; const slot = this.equipped.indexOf(uid); if (slot >= 0) this.active = slot; r.rest = clamp(r.rest - 1, 0, 100); big.play?.('happy'); p.play?.('cheer'); } // it stays beside you, so you can walk round your new creature
       else if (guest) { await this.anim.run('recall', { from: big, cls: this.look(r), ring: this.model(r, { stage }), size: this.handSize }); big.dispose?.(); }
       return true;
     } catch (e) { report(e, 'evolve'); return false; } finally { this.unlock(); }

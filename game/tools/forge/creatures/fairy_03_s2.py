@@ -52,11 +52,11 @@ def fur():
         z, wh, j = zone(P); q = P - ep; x, y = q @ KQ['u'] / KQ['z'], q @ KQ['v'] / KQ['z']; return ~((z == 2) & (((np.hypot(x / .92, y / 1.02) < 1.) & (P[:, 0] > .04)) | ((np.abs(P[:, 1] - K.my(P)) < .007) & (P[:, 2] - K.hc[2] > .12)))) & ~((z == 3) & (j > 21)) & ~((P[:, 1] < .20) & (z == 1))
     def flow(P, N):
         z, wh, j = zone(P); q = (P - K.hc) / H; f = q - V(0, -.045, .20); f = f / (np.linalg.norm(f, axis=1, keepdims=True) + 1e-9) + V(0, -.20, 0) * smooth(.02, -.10, q[:, 1])[:, None] + V(0, .20, -.2) * smooth(.04, .12, q[:, 1])[:, None]; lg = np.where((j < 20)[:, None], np.array([unit(l[1] - l[0]) for l in LG])[wh], np.array([unit(l[2] - l[1]) for l in LG])[wh]); return np.where((z == 2)[:, None], f, np.where((z == 3)[:, None], lg, V(0, -.45, -1.) * np.ones((len(P), 1))))
-    pelt(K, (0, .28, -.56), (.42, 1.12, .50), keep, flow, lambda P, N: np.where(z_(P) == 2, lerp(.012, .050, smooth(.03, .22, ht(P))), np.where(z_(P) == 3, .032, .062)), lambda P, N: np.where(z_(P) == 2, lerp(.0072, .0150, smooth(.03, .20, ht(P))), np.where(z_(P) == 3, .0135, .0205)),
+    pelt(K, (0, .28, -.56), (.42, 1.12, .50), keep, flow, lambda P, N: np.where(z_(P) == 2, lerp(.012, .050, smooth(.03, .22, ht(P))), np.where(z_(P) == 3, .032, .062 + .036 * smooth(.640, .710, P[:, 1]) * smooth(.0, .08, P[:, 2]))), lambda P, N: np.where(z_(P) == 2, lerp(.0072, .0150, smooth(.03, .20, ht(P))), np.where(z_(P) == 3, .0135, .0205)),
          lambda P, N: ['head' if z == 2 else LN[w] + ('aR' if j < 20 else 'bR') if z == 3 else 'tail1' if y < -.34 else 'tail0' if y < -.13 else 'chest' for z, w, j, y in zip(*zone(P), P[:, 2])], lambda P, N: bands(P), lift=lambda P, N: np.where(z_(P) == 2, .13, .24), width=.125, sway=.14, n0=120000)
 fur()
 # ================================================================ long fluff at throat and tail
-for k, (y, z, As, L, w, nm, li) in enumerate(((.735, .100, (0, 32, 64, 96), .110, .030, 'goldc', .46), (.690, .090, (16, 48, 80), .110, .031, 'gold', .40), (.645, .080, (0, 34, 66), .105, .031, 'gold', .34))):
+for k, (y, z, As, L, w, nm, li) in enumerate(()):
     for a in As: q, _ = K.hit(V(0, y, z), V(np.sin(D(a)), -.05, np.cos(D(a))), .5); down(q, V(.35 * np.sin(D(a)), -1, .10), L, w, 'chest', li, a > 1, m=9, n=4, name=nm)
 for e_l, As in ((40, (0, 60, 120, 180)), (0, (30, 90, 150)), (-35, (60, 120))):
     for a in As: q, _ = K.hit(V(0, .440, -.42), V(np.sin(D(a)) * np.cos(D(e_l)), np.sin(D(e_l)), -np.abs(np.cos(D(a))) * np.cos(D(e_l)) - .2), .4); down(q, V(.3 * np.sin(D(a)), -.3, -1), .085, .026, 'tail1', .40, np.sin(D(a)) > .06, m=8, n=4, name='cream')

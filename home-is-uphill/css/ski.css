@@ -4,3 +4,22 @@
 @keyframes skiword { 0% { opacity: 0; transform: translateY(18px) rotate(-3deg) scale(.8); } 12% { opacity: 1; transform: translateY(0) rotate(-2deg) scale(1.04); } 22% { transform: rotate(-2deg) scale(1); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-22px) rotate(-1deg); } }
 body.held #skiword { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { #skiword.on { animation-name: skiword2; } @keyframes skiword2 { 0%, 100% { opacity: 0; } 10%, 75% { opacity: 1; } } }
+/* ---- the end: scenes, album, thanks, and what he keeps */
+#skiend { justify-content: flex-end; align-items: center; gap: 14px; text-align: center; } #skiend > * { z-index: 1; }
+#skiline { margin: 0 0 6vh; max-width: 26em; font: 400 clamp(20px, 2.7vw, 30px)/1.35 'Young Serif', Georgia, serif; text-shadow: 0 1px 12px rgba(10, 14, 26, .85), 0 0 3px rgba(10, 14, 26, .6); text-wrap: balance; opacity: 0; transition: opacity .7s; pointer-events: none; } #skiline.on { opacity: 1; }
+#skiskip { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 5; } #skiskip.gone { display: none; }
+#skialbum { position: absolute; inset: 0; display: none; overflow: hidden; background: #cdb692 radial-gradient(ellipse at 50% 40%, #efe3c9 0, #dcc7a2 62%, #b89a70 100%); color: #33271d; cursor: pointer; } #skialbum.on, #skialbum.all { display: block; } .screen.on #skialbum.on { pointer-events: auto; }
+#skialbum h2 { position: absolute; left: 0; right: 0; top: max(16px, 3.4vh); margin: 0; font: 400 clamp(30px, 5vw, 52px)/1.1 Hand, cursive; color: #33271d; opacity: 0; transition: opacity .9s .4s; } #skialbum.all h2 { opacity: 1; }
+#skialbum figure { position: absolute; left: 50%; top: 50%; margin: 0; width: calc(var(--big) * 1.06); padding: calc(var(--big) * .03); padding-bottom: 0; background: #fffdf6; box-shadow: 0 10px 30px rgba(60, 38, 16, .38), 0 1px 3px rgba(60, 38, 16, .4); border-radius: 2px; transform: translate(-50%, -50%) rotate(var(--r)) scale(1); transition: transform .85s cubic-bezier(.3, .8, .3, 1), opacity .45s; }
+#skialbum canvas { display: block; width: 100%; height: auto; } #skialbum figcaption { font: 400 clamp(21px, calc(var(--big) * .064), 30px)/1.12 Hand, cursive; padding: 10px 6px 14px; min-height: 2.5em; display: grid; place-items: center; text-wrap: balance; }
+#skialbum figure.new { transform: translate(-46%, -20%) rotate(9deg) scale(1.16); opacity: 0; } #skialbum figure.now { z-index: 2; }
+#skialbum figure.laid { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)) scale(var(--s)); }
+#skialbum.dim figure, #skialbum.dim h2 { opacity: .13; }
+#skithanks { position: absolute; inset: 0; display: none; align-content: center; justify-items: center; gap: 10px; padding: 24px max(20px, 6vw) 84px; overflow: auto; color: #33271d; cursor: pointer; } #skithanks.on { display: grid; animation: skifade 1s both; } .screen.on #skithanks.on { pointer-events: auto; }
+#skithanks h1 { font-size: clamp(34px, 6.4vw, 64px); color: #2a1f16; text-shadow: none; } #skithanks .sub { font-size: 18px; margin-bottom: 18px; color: #4d3d2d; text-shadow: none; } #skithanks h3 { color: #4d3d2d; font-size: 17px; } #skithanks p { max-width: 640px; font-size: 15px; line-height: 1.55; text-shadow: none; }
+@keyframes skifade { from { opacity: 0; } }
+#skikeep { align-items: center; justify-content: center; background: rgba(38, 24, 10, .34); z-index: 6; } #skikeep .sheet { width: min(560px, 100%); display: grid; gap: 14px; text-align: left; } #skikeep h2 { margin: 0; } #skikeep h3 { margin: 4px 0 -4px; }
+.keepit { display: grid; grid-template-columns: 88px 1fr; gap: 14px; align-items: center; } .keepit canvas { width: 88px; height: 88px; border-radius: 10px; } .keepit b { font-size: 17px; } .keepit p { margin: 2px 0 0; color: #c5ccd4; font-size: 15px; line-height: 1.4; }
+#skikeep .best b { color: var(--lamp); } #skikeep .best { margin: 0; } #skikeep .row { flex-wrap: wrap; } .skifrom { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .skifrom button { padding: 6px 8px; font-size: 15px; min-height: 48px; }
+@media (max-width: 520px) { .skifrom { grid-template-columns: repeat(2, 1fr); } .keepit { grid-template-columns: 72px 1fr; } .keepit canvas { width: 72px; height: 72px; } #skiline { margin-bottom: 84px; padding: 0 6px; } }
+@media (prefers-reduced-motion: reduce) { #skialbum figure { transition-duration: .01s, .4s; } #skithanks.on { animation: none; } }

@@ -26,6 +26,7 @@ import { INTRO, WALLS, PAGE, PHOTOS, SKILLS, stats } from './story.js';
 import { climbStats } from './bag.js';
 import { PEOPLE, CREDITS } from './folk.js';
 import { loadGait, CREDIT as MOVES } from './gait.js';
+import { keepsakes, keepPicture, skiGroup } from './ski-keep.js';
 import { Stones } from './stones.js';
 import { Village } from './village.js';
 import { Flora } from './flora.js';
@@ -196,9 +197,17 @@ intro = async () => {
 // The ski run and the evening in the harbour: js/ski.js. It reads the game through this and keeps its own pictures.
 const skiX = { get world() { return world; }, get village() { return village; }, get snd() { return snd; }, get bits() { return bits; }, get cam() { return cam; }, get trek() { return trek; }, get wear() { return wear; }, get air() { return air; }, get r() { return r; }, get post() { return post; }, get stones() { return stones; }, get level() { return Q.level; }, get W() { return W; }, get H() { return H; }, get Hs() { return H * scale; }, get P() { return P; }, get gp() { return gp; }, get film() { return film; },
   get calm() { return save.calm || still; }, get touch() { return touch; }, get run() { return run; }, get mode() { return mode; }, set mode(v) { mode = v; }, get day() { return day; }, set day(v) { day = dayTo = v; }, get dayTo() { return dayTo; }, set dayTo(v) { dayTo = v; }, set ski(v) { ski = v; }, set pose(f) { pose = f; },
-  token: () => ++run, clear() { if (film) film.end(); if (climb) { climb.close(); climb = null; } hideAll(); }, flakes(v) { snow.u.uAmt.value = v; }, buzz: ms => game.buzz(ms), draw: () => draw(0), goWalk: () => goWalk(), camp: () => camp(), freshTrip, loader, eye, held, save, keep, tell, veil, wait, show, winter, scene: () => scene };
+  token: () => ++run, clear() { if (film) film.end(); if (climb) { climb.close(); climb = null; } hideAll(); }, flakes(v) { snow.u.uAmt.value = v; }, buzz: ms => game.buzz(ms), draw: () => draw(0), goWalk: () => goWalk(), camp: () => camp(), freshTrip, loader, eye, held, save, keep, tell, veil, wait, show, winter, scene: () => scene,
+  U, seat0, get hero() { return hero; }, set lamp(v) { lampTo = v; }, get inside() { return !!(trek && trek.cave); }, goSki: s => goSki(s) };
 goSki = from => skiV.start(skiX, typeof from === 'string' ? from : 'top');
 skiing = dt => skiV.update(dt);
 skiDone = () => skiV.finish();
+click('down', () => goSki());
+// Pictures for the album at the end, and the things he keeps: js/ski-keep.js.
+const wallDone0 = wallDone, summit0 = summit, boot0 = boot, drawCamp0 = drawCamp;
+wallDone = (n, line) => { keepPicture('climb' + n); return wallDone0(n, line); };
+summit = () => { const p = summit0(), me = run; wait(5.6).then(() => { if (me === run && film) keepPicture('top'); }); return p; };
+drawCamp = head => { drawCamp0(head); if (save.done) $('campbody').prepend(skiGroup(skiX, goSki)); };
+boot = async () => { await boot0(); if (post && wear && trek) keepsakes(skiX); };
 if (!save.seen && !TEST) setTimeout(warm, 2500);
 boot();

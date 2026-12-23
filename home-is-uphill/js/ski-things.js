@@ -5,6 +5,7 @@ import { Mass } from './village.js';
 import { trunk, lay } from './timber.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k;
 const RED = [2.7, .82, .6], WHITE = [3.6, 3.5, 3.3], RAW = [1.25, 1.2, 1.15], PINE = [1.9, 1.55, 1.2];
+const BENCH = [[-409.5, 856], [-409.2, 846.5]]; // these two make room for the table on the evening
 export class SkiThings {
   constructor(g) { this.x = g.x; this.line = g.ride.line; this.snow = g.snow; this.spray = g.spray; this.ride = g.ride; this.g = new T.Group(); this.g.visible = false; g.scene.add(this.g); this.barn(); this.logs(); this.birds(); this.moved = null; this.t = 0; }
   // ---- the barn. Its roof is exactly what the skis feel.
@@ -43,7 +44,7 @@ export class SkiThings {
   tidy(on) {
     const L = this.line, land = this.x.world.land, st = this.x.stones; if (!this.moved) {
       const M = [], S = [], o = { s: 0, u: 0, d: 0 }, look = (x, z) => { if (!L.close(x, z, o)) return null; const W = L.get(L.W, o.s), J = L.get(L.J[o.u < 0 ? 0 : 1], o.s), a = Math.abs(o.u); if (a > W + J) return null; return { inside: a < W + 1, dy: L.high(o.s, o.u, x, z) - L.raw(x, z) }; };
-      for (const G of this.x.village.groups) for (const m of G.group.children) { if (!m.isInstancedMesh) continue; const A = m.instanceMatrix.array; for (let i = 0; i < m.count; i++) { const k = i * 16, q = look(A[k + 12], A[k + 14]); if (q && ((q.inside && G.name === 'trail') || Math.abs(q.dy) > .03)) M.push({ m, k, was: A.slice(k, k + 16), hide: q.inside && G.name === 'trail', dy: q.dy }); } }
+      for (const G of this.x.village.groups) for (const m of G.group.children) { if (!m.isInstancedMesh) continue; const A = m.instanceMatrix.array; for (let i = 0; i < m.count; i++) { const k = i * 16, away = BENCH.some(b => Math.hypot(A[k + 12] - b[0], A[k + 14] - b[1]) < .4), q = away ? { hide: 1 } : look(A[k + 12], A[k + 14]); if (q && (q.hide || (q.inside && G.name === 'trail') || Math.abs(q.dy) > .03)) M.push({ m, k, was: A.slice(k, k + 16), hide: q.hide || (q.inside && G.name === 'trail'), dy: q.dy || 0 }); } }
       if (st) for (const l of st.cell.values()) for (const s of l) { const q = look(s.x, s.z); if (q) S.push({ l, s, y: s.y, hide: q.inside || q.dy > s.s * 1.6, dy: q.dy }); } this.moved = [M, S];
       for (const q of this.x.village.solids) { if (q.box || q.grass || q.r === .4 || !L.close(q.x, q.z, o)) continue; const W = L.get(L.W, o.s); if (Math.abs(o.u) > W + 4 || o.s > L.stop - 30) continue; const y = L.high(o.s, o.u, q.x, q.z); if (Math.abs(y - L.raw(q.x, q.z)) > 2) continue; L.trees.push({ t: { s: .3 }, post: 1, s: o.s, u: o.u, x: q.x, z: q.z, y, r: q.r * .85 }); } L.trees.sort((a, b) => a.s - b.s);
     }

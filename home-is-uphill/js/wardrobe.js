@@ -33,3 +33,5 @@ export const PACK = {
 export const OUTFITS = [['oilskins', 'Yellow oilskins', { hat: 'oilhat', eyes: null, top: 'oilcoat', back: null, legs: 'oillegs', feet: 'oilboots' }], ['market', 'Market day', { hat: 'marketcap', eyes: null, top: 'waistcoat', back: null, legs: 'marketlegs', feet: 'marketboots' }], ['wrong', 'Knitted wrong', { hat: 'wronghat', eyes: null, top: 'wrongjumper', back: 'wrongscarf', legs: 'wronglegs', feet: 'brown' }]];
 export function showPack(on) { for (const k in PACK) Object.defineProperty(WARDROBE, k, { value: PACK[k], enumerable: !!on, configurable: true, writable: true }); }
 showPack(false);
+// What the harbour knits for whoever comes down on skis: js/ski-keep.js. The pattern (11) is in js/wear.js.
+WARDROBE.harbour = it('top', 'top_gansey', [.030, .058, .118], { p: 11, c2: [.58, .52, .42], warm: 4.6, name: 'The harbour jumper', text: 'One mountain, forty-three lanterns, thirty-one goats. Tobba counted them twice.' });

@@ -1,4 +1,5 @@
 """ELECTRIC 3. CERVOLT, the oak's own lightning.
+Power: The Gap. Between his open horns hangs a ball of lightning, fed by every tine. It grows fat and white and then leaps forward.
 One idea: an old oak was struck ninety-one times. The lightning never left. It took root, it learned to grow, and one night it got up on six roots and walked off as a beetle.
 Impossible body: there is no shell, there is bark. Legs are roots, the belly is one polished acorn, the wing cases are the two halves of the split trunk, open like a coat.
 Something that cannot be: the wings are lightning that grew like a tree, bolt, branch, twig, and it carries leaves: ninety for the strokes the oak remembers, and one more that has let go and floats beside him.
@@ -170,6 +171,32 @@ for Q, T_, sd, k in sorted(ANCH, key=lambda q: abs(q[2])):  # the ends of the tw
     got.append((ce, L_)); oakleaf(Q, d, unit(V(g_.uniform(-.45, .45), g_.uniform(-.2, .5), 1.)), L_, 'waR')
 print('leaves', len(got) * 2 + 1)
 b.bone('orb0', 'chest', V(-.88, .66, .30)); oakleaf(V(-.88, .72, .30), V(-.35, -.80, .25), V(.35, .25, 1.), .175, 'orb0', False)  # number ninety-one has let go
+# ------------------------------------------------------------ real lightning: a bright core inside a cyan skin of light, jagged, branching, tapering
+K.pal('core', ['#d6fbff', '#f6ffff', '#f6ffff'], glow=1.); K.pal('halo', ['#9ff0ff', '#2fb8ff', '#2a4fe0'], glow=.85)
+def strike(a, c_, bow, amp, r_, seed, br=4, dep=1, tip=(.55, .55)):
+    """One stroke from a to c_: [(points, radii)], the first is the stem, then its branches."""
+    g = np.random.default_rng(seed); a, c_ = np.asarray(a, float), np.asarray(c_, float); l = np.linalg.norm(c_ - a); n = max(6, int(l / .052)); u = np.linspace(0, 1, n + 1); P = a + (c_ - a) * u[:, None] + np.asarray(bow, float) * (4 * u * (1 - u))[:, None]; D = np.zeros((n + 1, 3))
+    for m, k in ((3, 1.), (7, .60), (15, .38), (n, .16)):
+        q = np.sort(np.r_[0, np.linspace(0, 1, m + 1)[1:-1] + g.uniform(-.3, .3, max(m - 1, 0)) / m, 1]); d = g.normal(size=(len(q), 3)); d /= np.linalg.norm(d, axis=1, keepdims=True) + 1e-9; d[0] = d[-1] = 0; D += k * np.stack([np.interp(u, q, d[:, i]) for i in range(3)], 1)
+    P = P + D * amp * l; out = [(P, r_ * np.interp(u, [0, .12, .85, 1], [tip[0], 1, .85, tip[1]]))]
+    for j in range(br):
+        i = int(n * np.clip((j + .7) / (br + .4) + g.uniform(-.05, .05), .08, .92)); t = unit(P[min(n, i + 2)] - P[max(0, i - 2)]); w = g.normal(size=3); w = unit(w - t * (w @ t)); an = np.radians(g.uniform(28, 55)); e_ = P[i] + (t * np.cos(an) + w * np.sin(an)) * l * g.uniform(.15, .36) * (1.1 - .5 * j / br); out += strike(P[i], e_, (0, 0, 0), amp * 1.15, r_ * .55, seed * 31 + j, 2 if dep and np.linalg.norm(e_ - P[i]) > .16 else 0, 0, (1., .08))
+    return out
+def lightning(S_, bn, back=None, flat=False, hw=2.1):
+    """Core: a thin tube. Light: four thin blades round it, so that from every side the core has a violet edge."""
+    for P, R_ in S_:
+        T = unit3(np.gradient(P, axis=0)); n1 = unit3(np.cross(T, V(0, 1, 0) if flat else V(.43, .15, .89))); n2 = np.cross(T, n1); n1, n2 = (n1, n2) if flat else ((n1 + n2) * .7071, (n2 - n1) * .7071); m = len(P); v, f, t = [], [], []; a = np.arange(5) / 5 * 6.2832; v0 = (P[:, None] + R_[:, None, None] * (np.cos(a)[None, :, None] * n1[:, None] + np.sin(a)[None, :, None] * n2[:, None])).reshape(-1, 3)
+        f0 = np.array([q for i in range(m - 1) for k in range(5) for q in ([i * 5 + k, i * 5 + (k + 1) % 5, (i + 1) * 5 + k], [i * 5 + (k + 1) % 5, (i + 1) * 5 + (k + 1) % 5, (i + 1) * 5 + k])]); w = v0[f0[:10]]; f0 = f0 if (np.cross(w[:, 1] - w[:, 0], w[:, 2] - w[:, 0]) * (w.mean(1) - P[:2].mean(0))).sum() > 0 else f0[:, ::-1]
+        put = lambda v, f, pal, t: K.parts.append(((v if back is None else back(v), f, np.c_[2 * K.T(pal) + np.clip(t, .02, .98), np.zeros(len(v))]), 8, bn, False)); put(v0, f0, 'core', np.full(len(v0), .7))
+        for d in ((n1, -n1) if flat else (n1, n2, -n1, -n2)):
+            v = np.concatenate([P + d * R_[:, None] * .5, P + d * (R_ * hw)[:, None]]); f = np.array([q for i in range(m - 1) for q in ([i, i + 1, m + i], [i + 1, m + i + 1, m + i])]); k = np.r_[np.full(m, .05), np.full(m, .95)]; put(v, f, 'halo', k); put(v + np.cross(d, T)[np.r_[np.arange(m), np.arange(m)]] * 1e-4, f[:, ::-1], 'halo', k)
+# ------------------------------------------------------------ his power: a ball of lightning held in the gap of the horns
+K.pal('ball', ['#ffffff']); BC = h(0, .680, .660); BR = .270 * H; b.bone('orb1', 'head', BC); LIT = []
+th_ = np.linspace(-np.pi / 2, np.pi / 2, 17); v = np.array([V(np.cos(a) * np.cos(q), np.sin(a), np.cos(a) * np.sin(q)) for a in th_ for q in np.arange(26) / 26 * 6.2832]); f = np.array([t for i in range(16) for j in range(26) for t in ([i * 26 + j, (i + 1) * 26 + j, i * 26 + (j + 1) % 26], [i * 26 + (j + 1) % 26, (i + 1) * 26 + j, (i + 1) * 26 + (j + 1) % 26])]); w = v[f[len(f) // 2]]; f = f if np.cross(w[1] - w[0], w[2] - w[0]) @ w.mean(0) > 0 else f[:, ::-1]; K.parts.append(((BC + v * BR, f, np.c_[np.full(len(v), 2 * K.T('ball') + .5), np.zeros(len(v))]), 8, 'orb1', False)); g_ = np.random.default_rng(17)
+for i in range(7): z_ = 1 - 2 * (i + .5) / 7; a = i * 2.399; d = V(np.sqrt(1 - z_ * z_) * np.cos(a), z_, np.sqrt(1 - z_ * z_) * np.sin(a)); lightning(strike(BC + d * BR * .92, BC + d * BR * g_.uniform(1.22, 1.50), (0, 0, 0), .12, .0046, 500 + i, 2, 0, (1., .08)), 'orb1')
+for sd, (q, rad, br, bow) in enumerate((((.500, .720, .645), .0120, 2, .02), ((-.500, .720, .645), .0120, 2, .02), ((.520, .945, .660), .0080, 3, .03), ((-.520, .945, .660), .0080, 3, .03), ((.205, 1.285, .620), .0085, 3, 0.))):  # every tine feeds it
+    q = h(*q); d = unit(BC - q); w = strike(q, BC - d * BR * .9, UP * bow, .060, rad, 520 + sd, br, 0, (.6, .7)); lightning(w, 'head'); LIT.append(np.vstack([x for x, _ in w]))
+LIT.append(BC + v * BR); LTR = cKDTree(np.vstack(LIT))
 # ------------------------------------------------------------ the paint
 BASE = b.arrays()[:NP0]; LAB = np.zeros(NP0, int)
 for i, n in enumerate(('body', 'shield', 'head', 'pin', 'legs', 'cloud', 'bib', 'cup')): LAB[GR[n]] = i
@@ -211,9 +238,14 @@ def skin(P, N):
     # the split trunk: bark outside, the rings of its years inside, and the mark of the stroke that opened it
     z = lb == 5; r = A_ - E0; w = r @ Eq; t = (r @ Ed) / EL; nn = np.c_[np.where(P[:, 0] < 0, -N[:, 0], N[:, 0]), N[:, 1:]]; dn = r @ En; ins = smooth(.10, .45, nn @ En) * smooth(1.12, .98, np.hypot((t - .46) * EL / .425, (w - .02) / .168)); bc, bh = barkpaint(np.c_[w * 16, t * 3.2, dn * 14]); rr = np.hypot((w - .02) * 1.0, (t - .40) * EL * .30) + .012 * (noise3(P, 7., 3) - .5); rg = .5 + .5 * np.sin(rr * 6.2832 / .0155); wd = ramp(['#ffd98a', '#e0a04c', '#a8623c', '#5e3560'], np.clip(rr * 5.6 + .10 * n2, 0, 1)) * (.80 + .28 * rg)[:, None]; ed = z * smooth(.35, .75, 1 - np.abs(nn @ En)) * smooth(.06, .02, np.abs(dn - .02)) * (1 - ins); c1 = mix(bc, hexc('#d8a35a'), ed * .5); c1 = mix(c1, wd, ins); c_ = np.where(z[:, None], c1, c_); hm = np.where(z, bh * (1 - ins) + .0012 * rg * ins, hm); ro = np.where(z, .70 - .2 * ins, ro)
     d, j = IT.query(np.c_[t * EL, w], workers=-1); a = z * ins * smooth(1.15, .7, d / IW[j]); g = z * ins * np.exp(-np.clip(d - IW[j], 0, None) / .022); c_ = mix(c_, hexc('#2f6fc0'), g * .55 * (1 - a)); c_ = mix(c_, hexc('#d8fcff'), a); em = em + CY * (g * .16)[:, None]; em = mix(em, hexc('#9ff2ff') * .9, a)
+    # the storm that is still inside the trunk flashes through the old wood, and the ball lights whatever is near it
+    fl = z * ins * np.exp(-(d / .075) ** 2) * np.clip(1 + 1.6 * n1, .3, 1.8); c_ = mix(c_, hexc('#7fdcff'), fl * .34 * (1 - a)); em = em + hexc('#3fb4ff') * (fl * .26 * (1 - a))[:, None]
+    dl = LTR.query(P, workers=-1)[0]; lt = np.exp(-(dl / .11) ** 1.3) * (.25 + .75 * smooth(-.4, .7, (N * unit3(BC - P)).sum(1))) * (1 - .55 * (lb == 2)); c_ = mix(c_, hexc('#a8eaff'), lt * .30); em = em + hexc('#2fa8ff') * (lt * .24)[:, None]
     f = on[:, None]; return c_ * (1 - f) + c0 * f, hm * (1 - on) + hm0 * on, np.clip(ro * (1 - on) + ro0 * on, .22, .9), em
 K._skin = skin; _pal0 = K._pal
 def palpaint(p, t, x, P, N, wob=0.):
+    if p is K.pals['ball']:
+        u_ = unit3(P - BC); w1, w2 = noise3(u_ * 1.7 + 4, 1.3, 3) - .5, noise3(u_ * 3.1 + 11, 1.3, 3) - .5; fl_ = np.maximum(smooth(.075, .012, np.abs(w1)), .75 * smooth(.055, .010, np.abs(w2))); c_ = mix(mix(hexc('#2466ff'), hexc('#4fd8ff'), smooth(-.25, .30, w1)), hexc('#f8ffff'), fl_); return c_, np.zeros(len(P)), np.full(len(P), .3), c_ * (.72 + .28 * fl_)[:, None]
     if p is K.pals['bolt']:
         q = np.linalg.norm(np.c_[np.abs(P[:, 0]), P[:, 1]] - W0[:2], axis=1); k = smooth(.10, 1.25, q); c_ = mix(hexc('#f0ffff'), mix(CY, hexc('#6a7cff'), smooth(.4, 1., k)), smooth(.0, .5, k)); return c_, np.zeros(len(P)), np.full(len(P), .4), c_ * (.95 - .45 * k)[:, None]
     if p is K.pals['oak']:
@@ -223,6 +255,18 @@ K._pal = palpaint
 K.coat('#3a2a5c', '#241a3a', '#4a2c18', 'shell', .05, relief=.4, rough=.45, nose=None, mouthc='#1a0f18')
 # ------------------------------------------------------------ pose: a small sway, head low, one fist a little higher
 K.pose = dict(root=[0, 0, 0], chest=[-.05, .10, .05], head=[.10, .06, -.03], jaw=[.05, 0, 0], tail0=[.06, -.04, 0], tail1=[.06, -.05, 0], tail2=[.10, -.05, 0], tail3=[.12, 0, 0], l0aR=[-.10, .10, .10], l0aL=[.12, .05, .02], l1aR=[0, .06, .05], l1aL=[.05, -.04, .06], l2aR=[.10, 0, 0], l2aL=[-.10, 0, .05], ecR=[0, .06, .04], ecL=[0, -.02, .02], waR=[0, .06, .02], waL=[0, .02, -.04])
+AT = {n: (q, a) for n, q, a in b.bones}
+def rm(v): return rot(0, 0, np.degrees(v[2])) @ rot(0, np.degrees(v[1]), 0) @ rot(np.degrees(v[0]), 0, 0)
+def glob(n):
+    if n is None: return np.eye(3), V(0, 0, 0)
+    q, a = AT[n]; R, t = glob(q); j = R @ a + t; r_ = rm(K.pose.get(n, [0, 0, 0])); return r_ @ R, r_ @ (t - j) + j
+# the ground answers: a stroke from the lowest feet, and sparks that run out where it lands
+YG = float(min((glob(f'l2c{c}')[0] @ (TIP[2] * V(m, 1, 1)) + glob(f'l2c{c}')[1])[1] for c, m in (('R', 1), ('L', -1)))) - .34; K.lift = 0.; b.bone('perch', 'root', V(0, 0, 0)); g_ = np.random.default_rng(9)
+for k_, (c, m) in enumerate((('R', 1), ('L', -1))):
+    R, t = glob(f'l2c{c}'); q = R @ (TIP[2] * V(m, 1, 1) + V(.0, -.07, .03)) + t; e_ = V(q[0] * 1.10, YG + .01, q[2] + .10); w = strike(q, e_, (0, 0, 0), .075, .0125, 640 + k_, 4, 0, (.5, .9)); lightning(w, f'l2c{c}', lambda v, R=R, t=t: (np.asarray(v) - t) @ R)
+    for j in range(7): an = np.radians(j * 51.4 + g_.uniform(-14, 14)); d = V(np.cos(an), 0, np.sin(an)); w = strike(e_ + d * .015, e_ + d * g_.uniform(.18, .40), (0, 0, 0), .085, .0068, 660 + j + 20 * k_, 3, 0, (1., .1)); lightning([(np.c_[u[:, 0], np.full(len(u), YG + .010), u[:, 2]], r_) for u, r_ in w], 'perch', None, True, 2.2)
 from wonder import wonder
-wonder(K, shed=['oak'], into='leaves', trace='sparks', heart=tuple(HO))
-K.save(tris=92000)
+def cloudcase(A, N, q, P):  # the back of each wing case is a thundercloud in a frame of bark
+    v = A - E0; t, w = (v @ Ed) / EL, v @ Eq; nn = np.c_[np.where(P[:, 0] < 0, -N[:, 0], N[:, 0]), N[:, 1:]]; return (LAB[owner(BASE, P)[:, 0].astype(int)] == 5) * smooth(-.05, -.30, nn @ En) * smooth(1.12, .94, np.hypot((t - .42) / .36, (w - .02) / .150)), 0, 0.
+wonder(K, sky='storm', window=[cloudcase], colors=['#1a1038', '#6a4bb0', '#7df0ff'], shed=['oak'], into='leaves', trace='sparks', heart=tuple(HO))
+K.save(tris=69500)

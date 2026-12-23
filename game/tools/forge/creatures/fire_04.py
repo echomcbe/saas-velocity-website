@@ -5,7 +5,8 @@ Impossible body: the shell is a living volcano. Lava climbs the seam of the spir
 Animal family: snail: spiral shell, broad foot, eye stalks, slow soft face.
 FACE: a calm old sailor under an iron hood. Two molten stalks, heavy lids, and in each eye the spiral he carries.
 HIS RING: the band of iron scales with the brass spiral, and the thread of lava that climbs it. MOTIF: the spiral. Big: shell and stairs. Medium: scales. Small: iris.
-COLOUR: petrol-dark iron with green patina, brass edges, lava."""
+COLOUR: petrol-dark iron with green patina, brass edges, lava.
+Power: the crater, it throws glowing stones with tails of fire over a wide circle while lava leaps up from stair to stair and the ground under his foot cracks open, Crater Cough."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
 from PIL import Image
@@ -26,7 +27,7 @@ class Snail(Beast):
         wn_ = np.maximum(smooth(.150, .125, np.hypot((x + .26) / 1.2, y - .20)), .5 * smooth(.070, .05, np.hypot(x - .26, y + .28))); c = mix(c, V(1, 1, 1), wn_); e_ = mix(e_, V(.95, .95, .92), wn_); f8 = lambda z: Image.fromarray((srgb(z.clip(0, 1)) * 255 + .5).astype(np.uint8)); n = len(r); M_ = V(-1, 1, 1); bn = [z[0] for z in s.b.bones]; w = np.zeros((2 * n, len(bn)), np.float32); w[:n, bn.index('stbR')] = 1; w[n:, bn.index('stbL')] = 1
         return dict(name='eye', v=np.vstack([r * ER_ + EC, (r * ER_ + EC) * M_]), n=np.vstack([r, r * M_]), uv=np.vstack([uv, uv]), f=np.vstack([g, g[:, ::-1] + n]), w=w, color=Image.merge('RGBA', (*f8(c).split(), Image.new('L', (S, S), 255))), emit=f8(e_), rough=.05)
 K = Snail('fire_04'); b = K.b; B = b.bone; PAINT = {}; K.pal('gold', ['#c98a2a', '#ffd873', '#fff0b8'], rough=.3, glow=.35); K.shade = (.62, .44, .44)
-for n in ('shield', 'scale', 'plate', 'shell', 'lava', 'pool', 'step', 'drop'): K.pal(n, ['#2a2627']); K.pals[n]['fn'] = n
+for n in ('stream', 'bomb', 'scorch', 'shield', 'scale', 'plate', 'shell', 'lava', 'pool', 'step', 'drop'): K.pal(n, ['#2a2627']); K.pals[n]['fn'] = n
 # ================= body: a long broad foot on the ground, a neck that rises out of it, a soft heavy head
 H = K.H = .50; HC = K.hc = V(0, .735, 1.15); h = K.h; AXB, AXT = V(-.04, .265, -.27), unit(V(-.07, 1, -.20)); SK = 1.17      # the axis of the shell
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, .28, -.35]); B('spine', 'hips', [0, .30, .10]); B('chest', 'spine', [0, .33, .48]); B('neck', 'chest', [0, .42, .82]); B('head', 'neck', HC + V(0, -.10, -.12)); B('jaw', 'head', HC + V(0, -.07, .02)); B('tail0', 'hips', [0, .20, -.66]); B('tail1', 'tail0', [0, .12, -1.0]); B('shell', 'hips', AXB)
@@ -127,6 +128,7 @@ def mask(rows):                                          # the iron face: plates
 mask([((0, -.06, .14), (.95, .02, .30), (.12, -.75, .30), .150, .060, 'plate', .10), ((0, -.04, .14), (.80, .28, .50), (.26, -.80, .40), .165, .064, 'plate', .12),
       ((0, -.02, .12), (.95, .34, .12), (.30, -.85, .16), .185, .068, 'plate', .14), ((0, .0, .12), (.62, .60, .44), (.36, -.80, .50), .185, .072, 'plate', .16),
       ((0, .0, .10), (.30, .85, .30), (.30, -.62, .75), .215, .074, 'plate', .17), ((0, .0, .09), (0, .95, .22), (0, -.55, .85), .300, .100, 'shield', .13)])
+mask([((0, z0, .20), (0, y1, 1.), (0, -.55, .85), L_, w_, 'plate', .10) for z0, y1, L_, w_ in ((-.02, .06, .110, .044), (.0, .30, .125, .056), (.0, .56, .140, .070))])
 for j, u in enumerate((.40, .58)):                      # iron cuffs climb the stalks
     i = u * 10; q = lerp(SL[int(i)], SL[int(i) + 1], i % 1); T = unit(SL[int(i) + 1] - SL[int(i)]); e1 = unit(np.cross(T, V(0, 0, 1))); e2 = np.cross(T, e1); a = np.arange(6) / 6 * 2 * PI + .5 * (j % 2); O = np.tile(q, (6, 1)); P, N = hits(O, e1 * np.cos(a)[:, None] + e2 * np.sin(a)[:, None], .15); kp = P[:, 0] > .055; P, N = P[kp], N[kp]; r_ = float(np.interp(i, np.arange(11), SR_)); scute(P, np.tile(-T, (len(P), 1)), N, r_ * 1.15, r_ * .60, 'staR', lift=.16, thick=.14)
 # ================= the stairs: the spiral goes on without the snail
@@ -140,8 +142,20 @@ for i in range(NST):
 def ball(c_, r, pal, bone, sq=(1, 1, 1), n=9, m=12):
     a, b_ = np.linspace(-PI / 2, PI / 2, n), np.arange(m) / m * 2 * PI; v = np.stack([np.outer(np.cos(a), np.cos(b_)), np.outer(np.sin(a), np.ones(m)), np.outer(np.cos(a), np.sin(b_))], 2)[1:-1].reshape(-1, 3); v = np.vstack([v, [0, -1, 0], [0, 1, 0]]) * V(*sq) * r; q = n - 2; f = [x for i in range(q - 1) for j in range(m) for k in [(j + 1) % m] for x in ([i * m + j, (i + 1) * m + j, i * m + k], [i * m + k, (i + 1) * m + j, (i + 1) * m + k])] + [[q * m, j, (j + 1) % m] for j in range(m)] + [[q * m + 1, (q - 1) * m + (j + 1) % m, (q - 1) * m + j] for j in range(m)]; f = np.array(f); g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = np.where(((g * v[f].mean(1)).sum(1) > 0)[:, None], f, f[:, ::-1]); K.parts.append(((v + c_, f, np.c_[np.clip((v[:, 1] / r / sq[1] + 1) / 2, 0, 1) * .9995 + 2 * K.T(pal), np.zeros(len(v))]), 8, bone, False))
 for i in range(NST - 1):                                          # the lava does not fall, it climbs: drops from stair to stair
-    for k, q in enumerate((.36, .64)): u = (i + q) / (NST - 1); a = A0_ - 2 * PI * 1.30 * u; rad = lerp(.34, .25, u); r = lerp(.030, .011, u) * (1 if k else .72); ball(TOPC + RS @ V(np.cos(a) * rad, .07 + .98 * u ** .92 + .03, np.sin(a) * rad), r, 'drop', f'orb{i}', (1, 1.18, 1))
+    for k, q in enumerate((.36, .64)): u = (i + q) / (NST - 1); a = A0_ - 2 * PI * 1.30 * u; rad = lerp(.34, .25, u); r = lerp(.030, .011, u) * (1 if k else .72); ball(TOPC + RS @ V(np.cos(a) * rad, .07 + .98 * u ** .92 + .13 - .05 * u, np.sin(a) * rad), r * .8, 'drop', f'orb{i}', (1, 1.18, 1))
 for q, r in ((V(.02, .02, .0), .046), (V(-.05, .14, .03), .034), (V(.03, .25, -.03), .024), (V(-.01, .38, .02), .017)): ball(TOPC + RS @ q, r, 'drop', 'orb0', (1, 1.18, 1))
+# his power: the crater coughs. A fountain, glowing stones on wide arcs with fire behind them, and streams that leap from stair to stair
+B('veilC', 'shell', TOPC); BR9 = np.random.default_rng(4); BOMB = []
+for a, L_, w in ((.3, .30, .034), (1.7, .24, .030), (2.9, .32, .032), (4.2, .22, .028), (5.3, .28, .030), (.0, .38, .036)): o_ = V(np.cos(a), 0, np.sin(a)) * (.0 if w == .036 else 1.); K.hard2([TOPC + RS @ q for q in (o_ * .03 + V(0, -.06, 0), o_ * .06 + V(0, L_ * .45, 0), o_ * .12 + V(0, L_ * .85, 0), o_ * .20 + V(0, L_, 0), o_ * .27 + V(0, L_ * .86, 0))], np.array([1., .95, .70, .42, .06]) * w, 'stream', 'veilC', False, n=14, seg=8)
+for j, (a, R_o, hi, q_, r) in enumerate(((20, .86, .62, .86, .070), (80, .80, .74, .74, .056), (136, .92, .66, .98, .064), (196, .84, .74, .80, .058), (250, .96, .60, .92, .062), (310, .90, .74, .78, .054), (346, 1.02, .66, 1.06, .046))):      # q_: how far along its arc the stone is now
+    o_ = V(np.cos(np.radians(a)), 0, np.sin(np.radians(a))); arc = lambda t, o_=o_, R_o=R_o, hi=hi: TOPC + o_ * R_o * t + V(0, 1, 0) * (.06 + hi * 4 * t * (1 - t * .92) * .62); bn = f'orb{NST + j}'; c_ = arc(q_); B(bn, 'shell', c_); BOMB.append((c_, r)); t = np.linspace(q_, max(.08, q_ - .52), 7)
+    ball(c_, r, 'bomb', bn, n=9, m=12); (v, f, t9), *q = K.parts.pop(); u = unit3(v - c_); pl = unit3(BR9.normal(size=(14, 3))); pd = BR9.uniform(.76, 1.0, 14); rr_ = np.min(np.where(u @ pl.T > .05, pd / np.maximum(u @ pl.T, .05), 9), 1); K.parts.append(((c_ + u * (np.minimum(rr_, 1.06) * r)[:, None], f, t9), *q))
+    for m9, (dx, w) in enumerate(((0, .86), (.5, .46), (-.5, .42))): sd_ = np.cross(o_, V(0, 1, 0)) * dx * r; K.hard2([arc(t9_) + sd_ * (1 - i9 * .1) + V(0, .012 * i9 * abs(dx), 0) for i9, t9_ in enumerate(t if dx == 0 else np.linspace(q_, max(.08, q_ - .32), 7))], np.array([.80, .95, .80, .58, .38, .20, .02]) * r * w, 'stream', bn, False, n=13, seg=7)
+for i in range(NST - 1):
+    (c0, r0), (c1, r1) = STEP[i], STEP[i + 1]; m_ = (c0 + c1) / 2 + ay * (.10 + .5 * np.linalg.norm(c1 - c0)); w = lerp(.019, .008, i / (NST - 2)); K.hard2([c0 + ay * r0 * .02, c0 * .72 + m_ * .28 + ay * .035, m_, c1 * .72 + m_ * .28 + ay * .035, c1 + ay * r1 * .05], np.array([1.3, .9, .7, .9, 1.5]) * w, 'stream', f'orb{i}', False, n=16, seg=7)
+B('perch', 'root', [0, 0, 0])
+def ground(c, r0, r1, rows=9, m=64): rr, a = np.meshgrid(np.linspace(0, 1, rows) ** .85, np.arange(m) / m * 2 * PI, indexing='ij'); e_ = 1 + .30 * (noise3(np.c_[np.cos(a[0]), np.sin(a[0]), 0 * a[0] + 2], 2.8, 3) - .5) * 2; v = np.stack([c[0] + rr * r0 * e_ * np.cos(a), .0065 - .010 * rr ** 6, c[2] + rr * r1 * e_ * np.sin(a)], -1).reshape(-1, 3); f = np.array([x for i in range(rows - 1) for j in range(m) for k in [(j + 1) % m] for x in ([i * m + j, i * m + k, (i + 1) * m + j], [i * m + k, (i + 1) * m + k, (i + 1) * m + j])]); g = np.cross(v[f[5, 1]] - v[f[5, 0]], v[f[5, 2]] - v[f[5, 0]]); f = f if g[1] > 0 else f[:, ::-1]; K.parts.append(((v, f, np.c_[rr.ravel() * .9995 + 2 * K.T('scorch'), a.ravel() / (2 * PI)]), 8, 'perch', False))
+ground(V(0, 0, -.04), .74, 1.46)
 # the small anchor on the last stair
 AC_, ar = STEP[-1][0] + ay * .008, .105; fx = unit(V(1, 0, -.55)); PT = lambda x, y: AC_ + (fx * x + ay * y) * ar
 K.hard2([PT(-.02, .10), PT(.0, .7), PT(.02, 1.30)], [.0088, .0078, .0070], 'gold', f'orb{NST - 1}', False, n=10, seg=8); K.hard2([PT(-.62, .62), PT(-.46, .30), PT(-.02, .06), PT(.44, .30), PT(.60, .62)], [.0020, .0080, .0105, .0080, .0020], 'gold', f'orb{NST - 1}', False, n=22, seg=8)
@@ -170,7 +184,12 @@ def p_lava(p, t, x, P, N): c, cr = molten(t, x, P); return c, -.002 * cr, .35 + 
 def p_pool(p, t, x, P, N): c, cr = molten(t, t * .8, P); return c, 0 * t, .4 + .4 * cr, c * (.90 * (1 - .9 * cr))[:, None]
 def p_shield(p, t, x, P, N):
     c, hm, ro, em = p_scale(p, t, x, P, N, 0.); sx, sy = (P[:, 0] - HC[0]) / H, (t - .54) * -.300; sr = np.hypot(sx, sy); ph = sr / .0215 - np.arctan2(sy, sx) / (2 * PI); m = np.where(sr < .012, 1., smooth(.27, .17, np.abs((ph % 1) - .5))) * smooth(.072, .066, sr); ed_ = smooth(.40, .30, np.abs((ph % 1) - .5)) * smooth(.080, .072, sr); c = mix(c, X_('#2a0d08'), ed_ * .8); c = mix(c, X_('#ffb84a'), m); return c, hm - .004 * m, ro, em + X_('#ff8a24') * (m * .85)[:, None]
-PAINT.update(shield=p_shield, plate=lambda *a: p_scale(*a, k=.0), step=p_step, drop=p_drop, scale=p_scale, shell=p_shell, lava=p_lava, pool=p_pool)
+def p_stream(p, t, x, P, N): n = noise3(P, 20., 3); c = ramp(['#ffc64a', '#ff9420', '#ff640f', '#dc360a', '#86180a'], np.clip(t + .5 * (n - .5), 0, 1)); cr = smooth(.62, .72, n) * smooth(.2, .7, t); c = mix(c, X_('#3a100a'), cr * .8); return c, -.003 * cr, np.full(len(t), .45), c * lerp(.62, .50, t)[:, None]
+BC_ = np.array([q[0] for q in BOMB]); BR_ = np.array([q[1] for q in BOMB])
+def p_bomb(p, t, x, P, N): _, j = cKDTree(BC_).query(P); u = (P - BC_[j]) / BR_[j][:, None]; Q = u + BC_[j] * 31; _, i, e = cracks(Q, 1.25, 3, .7); v = smooth(.16, .03, e); ha = smooth(.45, .06, e); c = mix(X_('#14100f'), X_('#3a2c2b'), smooth(.2, .9, i)); H_ = ramp(['#b02c08', '#ff6a14', '#ffb040', '#ffeeb0'], v); c = mix(mix(c, X_('#a02c0c'), ha * .85), H_, smooth(.05, .5, v)); return c, -.004 * v, np.full(len(P), .7), X_('#ff4a0e') * (ha * .50)[:, None] + H_ * (smooth(.1, .6, v) * 1.1)[:, None]
+def p_scorch(p, t, x, P, N):
+    l, i, e = cracks(P * V(1, 0, 1), .27, 6, .6, .05); n1, n2 = noise3(P, 7., 3) - .5, noise3(P, 40., 3) - .5; c = ramp(['#0c0d10', '#161a1e', '#26292e', '#3d4146'], np.clip(.40 + .55 * (i - .5) + .5 * n1 + .5 * n2, 0, 1)); h_ = smooth(1.02, .55, t + .35 * n1); w_ = lerp(.008, .046, h_); hot = smooth(w_, w_ * .3, e) * smooth(.02, .2, h_); ha = smooth(w_ * 4.5, w_, e) * h_; hc_ = ramp(['#8a1a06', '#ff5410', '#ffb040'], h_); c = mix(mix(c, X_('#7a1c08'), ha * .8), hc_, hot); return c, -.009 * smooth(.09, .0, e) + .004 * n2, np.full(len(t), .8), X_('#ff4a10') * (ha * .35)[:, None] + hc_ * (hot * .95)[:, None]
+PAINT.update(stream=p_stream, bomb=p_bomb, scorch=p_scorch, shield=p_shield, plate=lambda *a: p_scale(*a, k=.0), step=p_step, drop=p_drop, scale=p_scale, shell=p_shell, lava=p_lava, pool=p_pool)
 def paint(P, N):
     """Soft dark skin: wine-brown above, ember-warm where it is thin; folds glow a little."""
     A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; q = K.hp(P); x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; n1, n2, n3 = noise3(P, 5., 3) - .5, noise3(P, 34., 3) - .5, noise3(P, 90., 2) - .5; c = mix(X_('#3a1420'), X_('#6a2226'), smooth(-.25, .25, n1)); c = mix(c, X_('#d8501e'), smooth(.1, -.8, N[:, 1]) * .28); hm = .0026 * n2 + .0012 * n3; em = np.zeros((len(P), 3)); ro = np.full(len(P), .42)
@@ -187,4 +206,4 @@ K.pose = dict(chest=[0, .05, 0], neck=[-.03, .12, 0], head=[.05, .16, .03], staR
 K.h, K.hp = (lambda x, y, z: HC + V(x, y, z) * H), (lambda P: (P - HC) / H); K.hc, K.H = HC + V(0, .17, .03), .74      # the portrait takes in the eyes on their stalks
 from wonder import wonder
 wonder(K, shed=[lambda A, N, q, P: (smooth(.16, .08, np.linalg.norm(P - TOPC, axis=1)), 0, 0)], into='smoke', trace='light')      # smoke stands above the crater, he leaves a shining trail like every snail
-K.alive = .10; K.save(tris=36000)
+K.alive = .10; K.save(tris=33000)

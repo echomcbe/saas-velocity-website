@@ -99,7 +99,7 @@ export class CameraRig {
     put(0, feet, 0, mr, true); put(0, feet + h, 0, mr, false); let cap = 15 + h * 2;
     if (foe) { const x = this.foeP.x - this.pivot.x, y = this.foeP.y - this.pivot.y, z = this.foeP.z - this.pivot.z, fh = this.foeH || 1.6, r = this.foeR * 1.45; put(x, y, z, r, false); put(x, y + fh * 1.08 + 0.25, z, r, false); cap = Math.min(34, 17 + h + fh * 1.3 + Math.max(0, y) * 0.5); }
     // the closest place that still shows everything, but never nearer than the play distance
-    const need = Math.max((Up - Lo) / (T * (hi - lo)), (Xr - Xl) / (2 * X)) * Math.max(1, this.zoom), want = clamp(need, foe ? near * 0.92 : near, Math.max(cap, near)); this.back = this.fresh || !(this.frameW > 0.02) ? want : damp(this.back, want, want > this.back ? 5.5 : 2.2, dt); const c = -this.back + this.kickX * -0.35;
+    const need = Math.max((Up - Lo) / (T * (hi - lo)), (Xr - Xl) / (2 * X)) * Math.max(1, this.zoom), own = h / (2 * T * (me === this.p ? 0.36 : 0.3 + 0.08 * smooth(4, 8, h))) /* your own body takes a third of the height at most */ * this.zoom, least = Math.max(foe ? near * 0.92 : near, own), want = clamp(need, least, Math.max(cap, least)); this.back = this.fresh || !(this.frameW > 0.02) ? want : damp(this.back, want, want > this.back ? 5.5 : 2.2, dt); const c = -this.back + this.kickX * -0.35;
     const extra = Math.min(0, Lo - mine), mid = foe ? (Xl + Xr) / 2 : this.side; this.lift = this.fresh ? extra : damp(this.lift, extra, 5, dt); this.slide = this.fresh ? mid : damp(this.slide, mid, 6, dt); const u = mine + lo * T * c + this.lift, x = this.slide;
     return this.off.set(x * cy - u * sy * spn - c * sy * cp, u * cp - c * spn, -x * sy - u * cy * spn - c * cy * cp);
   }

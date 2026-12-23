@@ -1,11 +1,13 @@
 """EARTH 2. ANKYLADE, the Walking Rampart. The last piece of the great wall, still on duty. When the rest of the wall was lost, this end of it stood up and yawned.
 It is not an ankylosaur in armour, it is a fortress that took an ankylosaur's shape: the neck comes out of the front gate, the tail out of the back gate, two gates
 stand open in its sides, and somebody is home behind every window. No stone touches the next one. They hover, and between them shines what holds them: turquoise light.
+Power: the gate tower on its tail, a furnace of turquoise light. When it hits the ground the wall answers: block after block jumps out of the earth in a line behind
+the club, each one ringed with broken soil (attack: Siege Shock). The floor under its own feet is already cracked by the weight and shines.
 What cannot be: the lost wall is still there, behind it, as pale light. Tower after tower, thinner and thinner. It is guarding a wall only it can see.
 Outline: low oval rampart with four towers, a tail that swings a whole gate tower. Face: broad, sleepy, kind; battlements for a brow; the pupil is a doorway with a light in it.
 Motif: the battlement tooth (brow, wall, towers, tail, ghosts). Colour runs like an evening up the wall: dusk violet, terracotta pink, saffron. One light: turquoise."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-import hero
+import hero, earthkit as ek
 from plans import *
 from scipy.optimize import least_squares
 GLOW = '#3fe0cf'; DR = bool(os.environ.get('DRAFT')); QK = float(os.environ.get('QK', 0)); X = hexc
@@ -218,6 +220,16 @@ for i, s0 in enumerate(GT):
             for l in range(6):
                 if l == 5 and k % 2: continue
                 (l >= 4 or not lost(f2, l / 5)) and K.block(p + V(0, (l + .5) / 5 * hh, 0) + t * (.25 * w * (1 if l % 2 else -1)), np.stack([t, UP, o], 1), V((w / 2 - .008) * sq, (hh / 10 - .008) * sq, .042), f'veil{i}', False, paint=ghost, fade=lerp(1., .6, f2), jit=0., bulge=0., ch=.15)
+# ================================================================ Siege Shock: the club has just touched the ground, and the wall jumps up after it
+B('perch', 'root', [0, 0, 0]); add = lambda v, f, fn, bone, mirror=False: K.mesh7(v, f, bone, mirror, fn); TQ = ('#25cfc4', '#5ff0e0', '#c8fff4'); TC = ('#1c1836', '#14787e', '#3fe0d0', '#eafff9'); SO = ['#34203a', '#6e3d50', '#a8645a', '#e2a27c']
+SHK = catmull(np.array([(.42, 0, -2.02), (.98, 0, -1.78), (1.36, 0, -1.24), (1.48, 0, -.55), (1.42, 0, .10)], float), 7); rs = np.random.default_rng(14)
+for i, (c, y, k) in enumerate(zip(SHK, (.30, .66, .84, .66, .42, .20, .035), (.215, .205, .185, .165, .145, .125, .105))):
+    ek.ground(add, [], R=.36 * k / .16, centre=(c[0], c[2]), n=15, lift=.10 * k / .2, ring=.45, cols=SO, green=0., seed=31 + i, width=.034, colors=TC, amber=TQ[0], light=1.1)
+    tl = (1 - i / 6) * 1.; Rb = rot(rs.uniform(-34, 34) * (.4 + tl * .6), rs.uniform(-50, 50), rs.uniform(-30, 30) * (.4 + tl * .6)); K.block(c + V(0, y + k * .8, 0), Rb, (k, k * .82, k * .86), 'perch', False, hue=('#b0567c', '#ffbe72') if i % 2 else ('#c8643e', '#ffd08a'))
+    if i < 5: K.block(c + V(.10 * np.sin(i * 2.6), y * .42 + k * .2, .10 * np.cos(i * 2.6)), rot(*rs.uniform(-70, 70, 3)), (k * .46, k * .36, k * .40), 'perch', False, hue=('#8c4a80', '#f0a07c'))
+    for j in range(5 if i < 5 else 3): a = rs.uniform(0, 6.283); r_ = k * rs.uniform(.6, 1.7); ek.rock(add, c + V(np.sin(a) * r_, rs.uniform(.05, .3 + y), np.cos(a) * r_), rs.uniform(.022, .050), 'perch', seed=400 + i * 9 + j, kind='clod' if j % 2 else 'stone', cols=SO, green=0., amber=TQ, light=.8)
+ek.ground(add, [(.565, .56), (-.565, .56), (.575, -.62), (-.575, -.62)], R=1.22, centre=(0, -.02), n=92, lift=.075, ring=.72, cols=SO, green=0., seed=3, foot=.19, width=.034, colors=TC, amber=TQ[0])
+ek.pebbles(add, 22, R=(.75, 1.20), y=(.04, .55), size=(.014, .040), seed=6, cols=SO, green=0., amber=TQ, keepout=lambda p: p[2] > .9 and abs(p[0]) < .5)
 # ================================================================ nails, hide, pose
 K.pal('nail', ['#b0567c', '#f0a07c', '#ffe0b4'], rough=.5)
 for bone, q, a in NAILS: K.ball(q - V(0, .010, 0), .058, 'nail', bone, sq=(1.05, .92, .72), R=rot(-20, np.degrees(a)))

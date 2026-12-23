@@ -1,4 +1,5 @@
 """LIGHT 3. CHANTICLAIR, the one who calls the sun.
+Power: the sun that rises out of his back and shines through his tail; when he sets his foot down a line of light runs over the ground and rolls up the night, "Daybreak"
 
 ONE IDEA   The sun rises out of him. His plumage is the bank of clouds on the horizon, and what stands up behind his back is not a tail but the sunrise
            itself: half a sun, and its rays.
@@ -37,7 +38,7 @@ class Cock(Beast):
         s.dec.append(dict(o=c0 + d * R, d=d, u=u, v=v, z=z * 1.1, shape=L, paint=None, bone='head'))
     def _eyes(s, iris, one, S=1024):
         e = s.ball_; nx, ny = 61, 45; Xx, Y = [q.ravel() for q in np.meshgrid(np.linspace(-1.5, 1.5, nx), np.linspace(-1.1, 1.1, ny))]; k = e['R'] / e['z']; Z = np.sqrt(np.clip(k * k - Xx * Xx - Y * Y, .02, None)); D = e['u'] * Xx[:, None] + e['v'] * Y[:, None] + e['d'] * Z[:, None]; p = e['c'] + D * e['z']; n = unit3(D)
-        ok = poly(Xx, Y, e['shape']) < .10; g = np.array([t for j in range(ny - 1) for i in range(nx - 1) for t in ([j * nx + i, j * nx + i + 1, (j + 1) * nx + i], [j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i])]); g = g[ok[g].any(1)]; ix, g = np.unique(g, return_inverse=True); g = g.reshape(-1, 3); p, n = p[ix], n[ix]; uv = np.c_[Xx[ix] / 3 + .5, .5 - Y[ix] / 2.2]
+        ok = poly(Xx, Y, e['shape']) < .065; g = np.array([t for j in range(ny - 1) for i in range(nx - 1) for t in ([j * nx + i, j * nx + i + 1, (j + 1) * nx + i], [j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i])]); g = g[ok[g].all(1)]; ix, g = np.unique(g, return_inverse=True); g = g.reshape(-1, 3); p, n = p[ix], n[ix]; uv = np.c_[Xx[ix] / 3 + .5, .5 - Y[ix] / 2.2]
         q = np.cross(p[g[:, 1]] - p[g[:, 0]], p[g[:, 2]] - p[g[:, 0]]).sum(0); g = g if q @ e['d'] > 0 else g[:, ::-1]; m = V(-1, 1, 1); y, x = np.mgrid[0:S, 0:S] / (S - 1); C, E = s.eyepaint((x - .5) * 3, (.5 - y) * 2.2)
         col = Image.fromarray((np.dstack([srgb(C.clip(0, 1)), np.ones((S, S))]) * 255 + .5).astype(np.uint8), 'RGBA'); em = Image.fromarray((srgb(E.clip(0, 1)) * 255 + .5).astype(np.uint8))
         return dict(name='eye', v=np.vstack([p, p * m]), n=np.vstack([n, n * m]), uv=np.vstack([uv, uv]), f=np.vstack([g, g[:, ::-1] + len(p)]), w=one(2 * len(p), 'head'), color=col, emit=em, rough=.28)
@@ -85,7 +86,7 @@ def pal(n, c, under=0., tip=None, vane=0, shaft=None, **k): K.pal(n, c, **k); K.
 CL = [('cl0', ['#eda792', '#ffdcc0', '#fff2e2'], '#ffc648', .06), ('cl1', ['#dd8ea8', '#ffcfc2', '#ffeadf'], '#ffc25c', .04), ('cl2', ['#b98ac8', '#f3bccb', '#ffe6da'], '#ffc48a', .04), ('cl3', ['#7f78c4', '#c3a0d8', '#f3c8d6'], '#ffb8a0', .02)]
 pal('clg', ['#ff6a2c', '#ff9438', '#ffb84e'], under=0., rim='#ffe08a', rimw=.13, glow=(.45, .55))
 for n_, c_, r_, g_ in CL: pal(n_, c_, under=.12, rim=r_, rimw=.20, glow=(0., g_))
-pal('cap0', ['#d8303a', '#f04c36', '#ff7a3c'], under=.25, shaft=('#ffb05a', .15)); pal('cap1', ['#e0452f', '#ff7a34', '#ffa844'], under=.25, shaft=('#ffd070', .15)); pal('cap2', ['#ef6a2c', '#ff9f38', '#ffc858'], under=.25, shaft=('#ffe69a', .15)); pal('cap3', ['#f79a3a', '#ffc452', '#ffe6a0', '#fff6dc'], under=.22, shaft=('#fff2c0', .15), glow=(0., .06)); pal('cap4', ['#ffb648', '#ffdb80', '#fff2cc', '#fffaf0'], under=.18, shaft=('#ffffff', .15), glow=(0., .08))
+pal('cap0', ['#d8303a', '#f04c36', '#ff7a3c'], under=.25, shaft=('#ffb05a', .15)); pal('cap1', ['#e0452f', '#ff7a34', '#ffa844'], under=.25, shaft=('#ffd070', .15)); pal('cap2', ['#ef6a2c', '#ff9f38', '#ffc858'], under=.25, shaft=('#ffe69a', .15)); pal('cap3', ['#f79a3a', '#ffc452', '#ffe6a0', '#fff6dc'], under=.22, shaft=('#fff2c0', .15), glow=(0., .06)); pal('cap4', ['#ffb648', '#ffdb80', '#ffeec2', '#ffdcc4'], under=.18, shaft=('#ffffff', .15), glow=(0., .08))
 pal('sec', ['#ffd9b8', '#ffe6b4', '#ffc85a', '#ff9a3e'], under=.25, rib='#fff3d4', rim='#f4653e', rimw=.14, glow=(0., .06)); pal('prim', ['#ffd9a0', '#ffb848', '#fb7c38', '#e84650', '#b93a78'], under=.20, rib='#fff3d4', rim='#ffd070', rimw=.10, glow=(0., .08)); pal('bar', ['#f7a83a', '#ffcf5e', '#ffeeb0'], under=.22, rim='#fff2c4', rimw=.14, glow=(0., .08))
 pal('great', ['#fff0a8', '#ffd04a', '#ff9a38', '#f25a48', '#cc3f74', '#8f5ab4', '#6f6cc0'], rib='#fff6cc', glow=(.20, .02)); pal('ray', ['#fff2b0', '#ffd64e', '#ffae34', '#fb7038', '#e8434c', '#d23a62'], rib='#fff8d2', glow=(.30, .06)); pal('ray2', ['#ffe68a', '#ffbe3c', '#fb7c38', '#e84a4c', '#c23a70'], rib='#ffe9a8', glow=(.24, .05)); pal('sun', ['#ffe88e', '#ffd04a', '#ffae30', '#ff7a34', '#ec4a48'], glow=(.42, .30))
 pal('beak', ['#f2a94a', '#ffcf7a', '#ffeab4', '#f6b45a'], rough=.45); pal('claw', ['#ffd9a0', '#fff3dc'], rough=.45); pal('moon', ['#dfe4ff', '#f6f8ff', '#dfe4ff'], rough=.6, glow=(.45, .45))
@@ -210,23 +211,44 @@ for rw, (u0, n_, L_, w, nm, off, v0, v1) in enumerate(((.150, 8, .165, .044, 'ba
 K.lay()
 # ------------------------------------------------------------------ the long beams between the rays: light that goes on into the air
 def beampic(S=512):
-    y, x = np.mgrid[0:S, 0:S] / (S - 1.); q = np.abs(1 - 2 * y); C = ramp(['#fff0a8', '#ffd45a', '#ffa648', '#ff7a5a'], x.ravel()).reshape(S, S, 3); al = .62 * (1 - smooth(.25, 1., q)) * smooth(0., .06, x) * (1 - x) ** 1.1; return C, al, C * .55
+    y, x = np.mgrid[0:S, 0:S] / (S - 1.); q = np.abs(1 - 2 * y); f = lambda a: a.reshape(S, S, 3); C = mix(f(ramp(['#ffeaa0', '#ffd052', '#ffa544', '#ff7a5a'], x.ravel())), f(ramp(['#ff9a4e', '#f2607c', '#b45ac8', '#7a62d8'], x.ravel())), smooth(.40, .92, q)); al = .64 * (1 - smooth(.60, 1., q)) * smooth(0., .06, x) * smooth(1., .25, x); return C, al, C * (.40 + .15 * (1 - x))[..., None]
 CLR = []
 for phi, L_ in RAYS:
-    t = np.linspace(0, 1, 18); P = beam(phi, SR * .9, L_, .60, .10)(t); T = unit3(np.gradient(P, axis=0)); Q = unit3(np.cross(T, Bk)); Xs = np.linspace(-1, 1, 5); CLR.append((np.stack([P + Q * (lerp(.018, .085, t) * x_)[:, None] for x_ in Xs]), t, Xs))
+    t = np.linspace(0, 1, 18); P = beam(phi, SR * .9, L_, .60, .10)(t); T = unit3(np.gradient(P, axis=0)); Q = unit3(np.cross(T, Bk)); Xs = np.linspace(-1, 1, 5); CLR.append((np.stack([P + Q * (lerp(.030, .135, t) * x_)[:, None] for x_ in Xs]), t, Xs))
 def clearpart(name, G, u, w_, out, bone, pic, mirror, rough, one):
     a, m = G.shape[:2]; f = np.array([t for i in range(a - 1) for j in range(m - 1) for t in ([i * m + j, (i + 1) * m + j, i * m + j + 1], [(i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1])]); v = G.reshape(-1, 3); out = np.broadcast_to(out, G.shape).reshape(-1, 3); nn = unit3(np.cross(np.gradient(G, axis=0), np.gradient(G, axis=1)) + 1e-12).reshape(-1, 3); nn = nn * np.sign((nn * out).sum()); q = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f if (q * out[f[:, 0]]).sum() > 0 else f[:, ::-1]; uv = np.c_[np.tile(w_, a), np.repeat(u, m)] * .998 + .001; W = one(len(v), bone + ('R' if mirror else ''))
     if mirror: k = len(v); v, nn, uv, f, W = np.vstack([v, v * V(-1, 1, 1)]), np.vstack([nn, nn * V(-1, 1, 1)]), np.vstack([uv, uv]), np.vstack([f, f[:, ::-1] + k]), np.vstack([W, one(k, bone + 'L')])
     C, al, E = pic(); return dict(name=name, v=v, n=nn, uv=uv, f=f, w=W, color=Image.fromarray((np.dstack([srgb(C.clip(0, 1)), al]) * 255 + .5).astype(np.uint8), 'RGBA'), emit=Image.fromarray((srgb(E.clip(0, 1)) * 255 + .5).astype(np.uint8)), rough=rough, double=True)
+# ------------------------------------------------------------------ the world answers: day lies behind him, and before his lifted foot the night is being rolled up like a carpet
+ZR, RR = .90, .135
+def daypic(S=1024):
+    x, u = np.mgrid[0:S, 0:S] / (S - 1.); X0 = (x - .5) * 2 * 1.30; z = lerp(-1.50, ZR + .16, u); f = lambda a: a.reshape(S, S, 3); dz = ZR + .07 * X0 / .82 + .035 * np.sin(X0 / .82 * 2.4) - z; r = np.hypot(X0 * .9, z + .10); th = np.arctan2(X0, z + .10); nz = noise3(np.c_[X0.ravel() * 2.5, 0 * X0.ravel(), z.ravel() * 2.5], 1., 3).reshape(S, S) - .5
+    ray_ = smooth(.2, .95, .5 + .5 * np.cos(th * 15 + .6 * np.sin(th * 2))); g = np.clip(r / (1.02 + .22 * ray_ + .25 * nz), 0, 1.2); C = f(ramp(['#fff0b0', '#ffd86a', '#ffb048', '#ff7a5a', '#ec5a86', '#a45ac8'], np.clip(g.ravel(), 0, 1))); al = (.44 + .34 * ray_) * smooth(1.0, .35, g) * smooth(-.02, .03, dz); em = al * (.5 + .4 * ray_)
+    ln = np.exp(-(dz / .034) ** 2) + .55 * np.exp(-(np.abs(dz) / .13) ** 1.5) * (dz > 0); wx = smooth(1.28, .70, np.abs(X0)); C = mix(C, X('#fff3c0'), np.clip(ln, 0, 1)); al = np.maximum(al, np.clip(ln, 0, 1) * wx); em = np.maximum(em, .9 * np.clip(ln, 0, 1) * wx); return C, al.clip(0, .97), C * em[..., None]
+TN = np.r_[np.linspace(0, .36, 9), np.linspace(.36, 1, 60)[1:]]; TF = .36
+def nightpath():
+    o = []
+    for t in TN:
+        if t <= TF: o.append((lerp(ZR + .78, ZR, t / TF), .010))
+        else: k = (t - TF) / (1 - TF); a = k * 2.7 * 2 * PI; r = RR * (1 - .70 * k); o.append((ZR - r * np.sin(a), RR + .010 - r * np.cos(a)))
+    return np.array(o)
+def nightpic(S=1024):
+    x, t = np.mgrid[0:S, 0:S] / (S - 1.); X0 = (x - .5) * 2; fl = np.clip(t / TF, 0, 1); nz = noise3(np.c_[X0.ravel() * 5, t.ravel() * 9, 0 * t.ravel()], 1., 4).reshape(S, S) - .5; neb = noise3(np.c_[X0.ravel() * 2.2, t.ravel() * 5 + 7, 0 * t.ravel()], 1., 4).reshape(S, S); C = mix(np.broadcast_to(X('#0f1250'), (S, S, 3)), X('#3a3cc0'), .80 * smooth(.36, .62, neb)); C = mix(C, X('#8f4ad0'), .70 * smooth(.52, .70, neb)); C = mix(C, X('#e07ac8'), .55 * smooth(.66, .82, neb))
+    rg = np.random.default_rng(11); st = np.zeros((S, S)); lk = 1.60 / (.78 / TF)   # stars stay round: the sheet is wider than it is long
+    for k in range(230):
+        cx, ct, r = rg.uniform(.04, .96), rg.uniform(.03, .99), rg.choice([.0026, .0038, .0056, .0084], p=[.4, .3, .2, .1]); i0, j0 = int(cx * S), int(ct * S); w = int(6 * r * S * 1.6) + 3; a, b_, c_, d_ = max(0, i0 - w), min(S, i0 + w), max(0, j0 - w), min(S, j0 + w); dx, dt = (x[a:b_, c_:d_] - cx) * 1.60 / r / 1.6, (t[a:b_, c_:d_] - ct) * (.78 / TF) / r / 1.6; q = np.hypot(dx, dt); st[a:b_, c_:d_] = np.maximum(st[a:b_, c_:d_], np.maximum.reduce([smooth(1.1, .6, q), .40 * np.exp(-q / 1.1), (r > .005) * .9 * np.exp(-q / 1.7) * np.cos(4 * np.arctan2(dx, dt)) ** 24]))
+    near = np.exp(-((t - TF) / .035) ** 2) + .6 * np.exp(-(np.abs(t - TF) / .045)); C = mix(C, X('#ff8a5a'), .55 * np.clip(near, 0, 1)); C = mix(C, X('#fff6da'), st); al = .94 * smooth(.0, .55, fl + .35 * nz * (1 - fl)) * smooth(1.0, .62, np.abs(X0) + .42 * nz + .10 * np.sin(t * 40)); return C, al.clip(0, 1), C * (.20 + .80 * st + .55 * np.clip(near, 0, 1))[..., None]
 def clears(bi, one):
+    xs = np.linspace(-1, 1, 11); zz = np.linspace(0, 1, 9); G1 = np.stack([np.stack([np.full(9, x_ * 1.30), np.full(9, .006), lerp(-1.50, ZR + .16, zz)], 1) for x_ in xs]); NPt = nightpath(); G2 = np.stack([np.stack([np.full(len(NPt), x_ * .82), NPt[:, 1] * (1 - .10 * x_), NPt[:, 0] + .07 * x_ + .035 * np.sin(x_ * 2.4)], 1) for x_ in xs]); cz = np.array([ZR, RR]); nr = np.stack([0 * NPt[:, 0], np.where(TN <= TF, 1., NPt[:, 1] - cz[1]), np.where(TN <= TF, 0., NPt[:, 0] - cz[0])], 1)
+    out0 = [clearpart('ground', G1, (xs + 1) / 2, zz, V(0, 1, 0), 'perch', daypic, False, .95, one), clearpart('night', G2, (xs + 1) / 2, TN, np.broadcast_to(nr, G2.shape), 'perch', nightpic, False, .8, one)]
     out = []
     for i, (G_, t_, x_) in enumerate(CLR): q = clearpart(f'beam{i}', G_, (1 - x_) / 2, t_, Bk, 'tail1', beampic if i == 0 else (lambda: (np.zeros((2, 2, 3)), np.zeros((2, 2)), np.zeros((2, 2, 3)))), False, .9, one); q2 = dict(q); q2['v'] = q['v'] * V(-1, 1, 1); q2['n'] = q['n'] * V(-1, 1, 1); q2['f'] = q['f'][:, ::-1]; out += [q, q2]
-    return [dict(name='beam', v=np.vstack([q['v'] for q in out]), n=np.vstack([q['n'] for q in out]), uv=np.vstack([q['uv'] for q in out]), f=np.vstack([q['f'] + sum(len(r['v']) for r in out[:i]) for i, q in enumerate(out)]), w=np.vstack([q['w'] for q in out]), color=out[0]['color'], emit=out[0]['emit'], rough=.9, double=True)]
-K.clears = clears; _wg = kit.write_glb
+    return out0 + [dict(name='beam', v=np.vstack([q['v'] for q in out]), n=np.vstack([q['n'] for q in out]), uv=np.vstack([q['uv'] for q in out]), f=np.vstack([q['f'] + sum(len(r['v']) for r in out[:i]) for i, q in enumerate(out)]), w=np.vstack([q['w'] for q in out]), color=out[0]['color'], emit=out[0]['emit'], rough=.9, double=True)]
+B('perch', 'root', [0, 0, 0]); K.clears = clears; _wg = kit.write_glb
 def write_glb(path, bones, parts, quality=90):
     bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + clears(bi, one), quality); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
     for m in j['materials']:
-        if m['name'] == 'beam': m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
+        if m['name'] in ('beam', 'ground', 'night'): m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
     j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
 kit.write_glb = write_glb
 # ------------------------------------------------------------------ colour of skin, comb, face and legs

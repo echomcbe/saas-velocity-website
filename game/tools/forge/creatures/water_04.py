@@ -7,6 +7,7 @@ INVENTED OUTLINE: a crooked castle on six long legs, towers bent like candles in
 STORY: a piece of coral for every home it outgrew; the lights are lit because it has lodgers; one window even in the gate claw.
 RING: the lip of the shell, a round arch of apricot stone and pink coral, filled with standing water; a light burns in the keystone.
 MOTIF: the round arch. Big: the gate and the gate claw. Medium: the tower crowns. Small: every lit window, and the two leaves of its mouth.
+Power: the open towers, water leaps from crown to crown up the castle in high arcs, Tower Volley (every tower fires at once).
 COLOUR: 60 apricot and coral pink, 30 sea-glass green, 10 lamp gold.
 """
 import sys, os, io, json, struct; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -143,7 +144,7 @@ def towerp(t, u, P, N):
         for y0, a0 in wins: w = r * .31; x_ = ((a - ba - a0 * TAU * .5 + np.pi) % TAU - np.pi) * r * .95; yy = (y - y0) * hh; m = (np.abs(x_) < r * 1.2) & (np.abs(yy) < r * 1.5) & (rd > .8); d = arch(x_[m], yy[m], w, w * 1.45); cc[m], hz[m], em[m] = glass(cc[m], hz[m], em[m], d, yy[m], w, w * 1.45, x_[m])
         c[z], h_[z], e[z] = cc, hz, em
     return c, h_, np.full(n, .66), e
-def roofp(t, u, P, N): f_ = (np.log(np.clip(1 - t, .02, 1)) * -2.1 - u) % 1; n1 = noise3(P, 14., 3) - .5; c = ramp([X('#8a2a5c'), X('#cf4a6c'), X('#f57680'), X('#ffa892')], np.clip(.10 + .75 * f_ + .6 * n1, 0, 1)); fl = noise3(np.c_[P[:, 0] * 30, P[:, 1] * 5, P[:, 2] * 30], 1., 2); c = c * (1 - .28 * smooth(.52, .66, fl))[:, None]; c = mix(c, SAND, smooth(.085, .03, np.abs(f_ - .74)) * .62); c = mix(c, X('#4d1c2a'), smooth(.11, .0, np.minimum(f_, 1 - f_)) * .85); c = mix(c, LIGHT, smooth(.90, .99, t) * .7); return c, .003 * np.sin(np.pi * f_), np.full(len(t), .42), c * .02
+def roofp(t, u, P, N): f_ = (np.log(np.clip(1 - t, .02, 1)) * -2.1 - u) % 1; n1 = noise3(P, 14., 3) - .5; c = ramp([X('#b03c6e'), X('#ea6280'), X('#ff8e8c'), X('#ffc0a0')], np.clip(.14 + .75 * f_ + .6 * n1, 0, 1)); fl = noise3(np.c_[P[:, 0] * 30, P[:, 1] * 5, P[:, 2] * 30], 1., 2); c = c * (1 - .28 * smooth(.52, .66, fl))[:, None]; c = mix(c, SAND, smooth(.085, .03, np.abs(f_ - .74)) * .62); c = mix(c, X('#4d1c2a'), smooth(.11, .0, np.minimum(f_, 1 - f_)) * .85); c = mix(c, LIGHT, smooth(.90, .99, t) * .7); return c, .003 * np.sin(np.pi * f_), np.full(len(t), .42), c * .02
 K.pal('tower', ['#d9b382']); K.pals['tower']['fn'] = towerp; K.pal('roof', ['#ff7f77']); K.pals['roof']['fn'] = roofp
 for i, (a0, r, hh, cr) in enumerate(STREET): p = skinpt(a0, .80, .97)[0]; rad = core(np.array([a0]))[1][0]; d = unit(UP + V(rad[0], 0, rad[2]) * .13 + V(0, 0, -.10)); tower(f't{i}', p, d, r, hh, cr, np.arctan2(rad[0], rad[2]) * .6 + .4, ((.62, .0), (.36, .42), (.70, -.40)) if r > .10 else ((.55, .0), (.50, .5)), (.24, .17, .20, .15, .26, .16, .22, .16, .20, .15, .2)[i], i * 2.3 + .6)
 p = skinpt(.10, 2.35, .92)[0]; tower('g', p, unit(V(-.06, 1, -.06)), .150, .62, 1, .1, lean=.16, turn=2.6)                         # the lower gate tower on the other side of the arch
@@ -194,9 +195,10 @@ B('nipA', 'chest', NP_[0]); B('nipB', 'nipA', NP_[1]); B('nipC', 'nipB', NP_[2])
 shell_arm(NP_, [.078, .078, .070, .056], ['nipA', 'nipB', 'nipC'], 'n'); solid(palm, (.30, 1.30, .62), .015, 3000, NM, NP_[3], NS_, 'nip', 'nipD', 1.18); solid(finger, (.20, .66, .34), .014, 1500, NF, NO, NS_, 'nipf', 'nipE', .56)
 K.pals['gate']['fn'] = clawp(GATE); K.pals['gatef']['fn'] = fingp((FM, FO, GS)); K.pals['nip']['fn'] = clawp(NIP); K.pals['nipf']['fn'] = fingp((NF, NO, NS_))
 # ------------------------------------------------ high tide: the sea stands in the gate, spills over the rim, runs up the street round the shell and vanishes over the keep
-WAT = []; WS = (896, 2048); GB = 640      # one picture: the gate as a square on the left, the canal as a band along the bottom
+WAT = []; WS = (512, 2048); GB = 104      # one picture: a band of ripples on top, the canal below
+K.pal('gatew', ['#0d4f5c']); K.pals['gatew']['fn'] = lambda t, u, P, N: (mix(X('#0b3f4c'), X('#17807e'), np.clip(.5 + .6 * (P[:, 1] - AC[1]), 0, 1)), 0 * t, 0 * t + .3, 0 * P)
 def gatewater():
-    nr, na = 15, 56; r = np.linspace(0, 1, nr) ** .8 * (RA - .085); a = np.arange(na) / na * TAU; Rr, Aa = [q.ravel() for q in np.meshgrid(r, a, indexing='ij')]; x, y = Rr * np.cos(Aa), Rr * np.sin(Aa); d = np.hypot(x * 1.0, y + .05) - .43; z = .030 + .013 * np.sin(d * 46) * np.exp(-np.clip(d, 0, 9) * 5) * (d > 0) + .035 * (1 - (Rr / RA) ** 2); v = ringpt(Aa, Rr, z); f = grid(nr, na); g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f if (g @ AN).sum() > 0 else f[:, ::-1]; WAT.append((v, f, np.c_[(3 + (x / RA * .5 + .5) * (GB - 6)) / WS[1], (3 + (.5 - y / RA * .5) * (GB - 6)) / WS[0]]))
+    nr, na = 15, 56; r = np.linspace(0, 1, nr) ** .8 * (RA - .085); a = np.arange(na) / na * TAU; Rr, Aa = [q.ravel() for q in np.meshgrid(r, a, indexing='ij')]; x, y = Rr * np.cos(Aa), Rr * np.sin(Aa); d = np.hypot(x * 1.0, y + .05) - .43; z = .030 + .013 * np.sin(d * 46) * np.exp(-np.clip(d, 0, 9) * 5) * (d > 0) + .035 * (1 - (Rr / RA) ** 2); v = ringpt(Aa, Rr, z); f = grid(nr, na); g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f if (g @ AN).sum() > 0 else f[:, ::-1]; part(v, f, Rr / RA, Aa / TAU, 'gatew', 'castle')
 gatewater(); T0, T1, PHC, PW = .34, TH - .55, .355, .185
 def street(q_t, q_x, lift):
     """A point of the canal: q_t along the shell 0..1, q_x across -1..1."""
@@ -209,11 +211,7 @@ def canal():
 CC, CT, CW_ = canal()
 def waterimage():
     H_, W_ = WS; C, AL, EM = np.zeros((H_, W_, 3)), np.zeros((H_, W_)), np.zeros((H_, W_, 3)); im = lambda a: (a.clip(0, 1) * 255 + .5).astype(np.uint8)
-    yy, xx = np.meshgrid(1 - 2 * np.arange(GB) / (GB - 1), 2 * np.arange(GB) / (GB - 1) - 1, indexing='ij'); x, y = xx.ravel(), yy.ravel(); r = np.hypot(x, y); n1 = noise3(np.c_[x, y, x * 0], 2.2, 3) - .5; Q = np.c_[x + .10 * n1, y * 1.25 + .16 * n1, x * 0]; ca = smooth(.16, .0, cracks(Q, .30, 5, .5)[2]) ** 1.6
-    c = ramp([X('#0d4f5c'), X('#17807e'), X('#38b89c'), X('#8eebc8'), X('#d4fbe6')], np.clip(.48 + .42 * y + .30 * n1, 0, 1)); e = c * .30
-    for lx, ly, lr in ((.50, .40, .115), (.72, .02, .080), (-.62, .30, .095), (.18, .72, .075), (-.30, .66, .060), (.66, -.42, .070), (-.74, -.20, .070)): d = np.hypot(x - lx, y - ly) / lr; g = np.exp(-(d / 1.9) ** 2); k = smooth(1., .7, d); c = mix(c, LIGHT, np.maximum(g * .75, k)); e = e + LIGHT * (g * .40 + k * .35)[:, None]
-    for fx, fy, fs_, dr in ((.60, .20, .110, 1), (.34, .52, .080, -1), (-.55, .10, .085, 1), (.76, -.22, .070, -1), (-.10, .80, .060, 1)): u, w = (x - fx) * dr / fs_, (y - fy) / fs_; w = w - .12 * np.sin(u * 2.); fi = np.minimum(np.hypot(u, w / .40) - 1, np.maximum(np.abs(w) - np.clip(-u - .75, 0, .7) * .62, np.maximum(-u - 1.42, .74 + u))); k = smooth(.06, -.06, fi); c = mix(c, X('#0c4a55'), k * .92); e = e * (1 - k * .8)[:, None]
-    c = mix(c, X('#e6fff2'), ca * .36); e = e + X('#bff7dc') * (ca * .10)[:, None]; db = np.hypot(x, y + .05 / RA) * RA - .43; rp = np.max([np.exp(-((db - q) / .0065) ** 2) * a for q, a in ((.030, 1.), (.085, .7), (.150, .4))], 0); ed = smooth(.815, .850, r); al = np.clip(.70 + .14 * n1 + .10 * ca, 0, 1); ln = np.maximum(rp * .85, ed); c = mix(c, WHITE_, ln * .85); al = np.maximum(al, ln * .95); C[:GB, :GB], AL[:GB, :GB], EM[:GB, :GB] = c.reshape(GB, GB, 3), al.reshape(GB, GB), e.reshape(GB, GB, 3)
+    q, t = np.meshgrid(np.arange(96) / 95, np.arange(W_) / (W_ - 1), indexing='ij'); q, t = q.ravel(), t.ravel(); d = np.abs(q - .5) * 2; al = smooth(1., .0, d) ** 1.5 * np.clip(.62 + 1.1 * (noise3(np.c_[np.sin(t * TAU) * 2.2, np.cos(t * TAU) * 2.2, t * 0], 1., 3) - .5), .1, .9); C[:96], AL[:96], EM[:96] = X('#c8fbe4'), al.reshape(96, W_), np.repeat(al[:, None], 3, 1).reshape(96, W_, 3) * GREEN * .5
     k = H_ - GB; q, t = np.meshgrid(np.clip((np.arange(k) - 8) / (k - 16), 0, 1), np.arange(W_) / (W_ - 1), indexing='ij'); q, t = q.ravel(), t.ravel(); L_ = 7.; free = t > .802; tf = np.clip((t - .804) / .19, 0, 1) * free; v = 1 - 2 * np.abs(q - .5); st_ = noise3(np.c_[t * L_ * 2.2, q * 5 + .6 * np.sin(t * 40), t * 0], 1., 3) - .5; c = ramp([X('#d6ffec'), X('#7cecc8'), X('#35c3a6'), X('#1d9c98')], np.clip(.10 + 1.0 * v + .5 * st_, 0, 1)); fl = smooth(.78, .97, np.abs(((q * 4 + st_ * .9 + .12 * np.sin(t * 90)) % 1) - .5) * 2); c = mix(c, X('#e2fff2'), fl * .55); fo = np.maximum(smooth(.17, .11, v + .10 * st_), smooth(.62, .70, noise3(np.c_[t * L_ * 9, q * 5, t * 0 + 2], 1., 3)) * .7); c = mix(c, WHITE_, fo); al = np.maximum(.80 + .14 * fl, fo) * lerp(1., 0., smooth(.70, 1., tf)); e = c * (.26 + .18 * fl + .10 * tf)[:, None]; C[GB:], AL[GB:], EM[GB:] = c.reshape(k, W_, 3), al.reshape(k, W_), e.reshape(k, W_, 3)
     return Image.fromarray(np.dstack([im(srgb(C)), im(AL)]), 'RGBA'), Image.fromarray(im(srgb(EM)))
 WHITE_ = X('#f6fffa')
@@ -221,16 +219,28 @@ WHITE_ = X('#f6fffa')
 def fishmesh():
     s = np.array([0, .10, .30, .52, .76, 1.]); r = np.array([.03, .52, 1., .88, .42, .12]) * .20; m = 7; a = np.arange(m) / m * TAU; v = np.vstack([np.c_[np.sin(a) * q * .62, np.cos(a) * q * 1.18, np.full(m, .5 - u)] for u, q in zip(s, r)]); f = grid(6, m); g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f if (g * v[f[:, 0]] * V(1, 1, 0)).sum() > 0 else f[:, ::-1]; n = len(v); w = np.array([(0, .05, -.44), (0, -.05, -.44), (.016, 0, -.58), (-.016, 0, -.58), (0, .23, -.86), (0, -.23, -.86), (0, .22, .16), (0, .20, -.20), (.015, .20, 0), (0, .40, -.24)]); g = np.array([(0, 2, 4), (3, 0, 4), (2, 1, 5), (1, 3, 5), (2, 3, 4), (2, 3, 5), (6, 8, 9), (8, 7, 9), (6, 7, 9)]); return np.vstack([v, w]), np.concatenate([f, g + n, g[:, ::-1] + n]), np.r_[np.repeat(s, m), np.ones(10)], np.r_[np.zeros(n), np.ones(10)]
 K.pal('fish', ['#ffe7a8']); K.pals['fish']['fn'] = lambda t, u, P, N: (mix(X('#ffb45e'), LIGHT, .5 + .4 * N[:, 1]), 0 * t, 0 * t + .5, mix(X('#ff9d4e'), LIGHT, .55 - .4 * u) * .75); fv, ff, ft, fu = fishmesh(); fr = np.random.default_rng(3)
-for i in range(3): B(f'orb{i}', 'castle', core(np.array([.8 + 2.1 * i]))[0][0])
-B('orb3', 'castle', CC[-1])
-for i, (qt, qx, L_) in enumerate(((.020, .35, .150), (.052, -.30, .125), (.105, .15, .135), (.150, -.25, .110), (.215, .30, .120), (.262, -.10, .105), (.335, .20, .105), (.385, -.25, .090), (.450, .15, .095), (.500, -.2, .080), (.560, .15, .080))): sc = np.exp(-GR * lerp(T0, T1, qt)) ** .3; p, n = [q[0] for q in street(np.array([qt]), np.array([qx]), np.array([  .100 * sc]))]; p2 = street(np.array([qt + .008]), np.array([qx * .8]), np.array([(.100 + .02 * np.sin(i * 2.)) * sc]))[0][0]; d = unit(p2 - p); x_ = unit(np.cross(n, d)); M3 = np.stack([x_, np.cross(d, x_), d], 1); part(fv @ M3.T * L_ * 1.60 + p, ff, ft, fu, 'fish', f'orb{min(i // 4, 2)}')
+for i in range(3): B(f'fish{i}', 'castle', core(np.array([.8 + 2.1 * i]))[0][0])
+B('veil0', 'castle', CC[-1]); B('perch', 'root', OFF)
+for i, (qt, qx, L_) in enumerate(((.020, .35, .150), (.052, -.30, .125), (.105, .15, .135), (.150, -.25, .110), (.215, .30, .120), (.262, -.10, .105), (.335, .20, .105), (.385, -.25, .090), (.450, .15, .095), (.500, -.2, .080), (.560, .15, .080))): sc = np.exp(-GR * lerp(T0, T1, qt)) ** .3; p, n = [q[0] for q in street(np.array([qt]), np.array([qx]), np.array([  .100 * sc]))]; p2 = street(np.array([qt + .008]), np.array([qx * .8]), np.array([(.100 + .02 * np.sin(i * 2.)) * sc]))[0][0]; d = unit(p2 - p); x_ = unit(np.cross(n, d)); M3 = np.stack([x_, np.cross(d, x_), d], 1); part(fv @ M3.T * L_ * 1.60 + p, ff, ft, fu, 'fish', f'fish{min(i // 4, 2)}')
 K.pal('drop', ['#c8fbe4']); K.pals['drop']['fn'] = lambda t, u, P, N: (0 * P + X('#d4fbe6'), 0 * t, 0 * t + .3, 0 * P + X('#8eebc8') * .5)
-for i, (dy, sd, r) in enumerate(((.035, .03, .022), (.085, -.045, .017), (.13, .05, .013), (.18, -.01, .010))): K.ball(CC[-1] + V(sd, dy, sd * .5), r, 'drop', 'orb3', False)
+for i, (dy, sd, r) in enumerate(((.035, .03, .022), (.085, -.045, .017), (.13, .05, .013), (.18, -.01, .010))): K.ball(CC[-1] + V(sd, dy, sd * .5), r, 'drop', 'veil0', False)
+K.pal('foam', ['#f6fffa']); K.pals['foam']['fn'] = lambda t, u, P, N: ((lambda n: (mix(X('#8eebc8'), WHITE_, smooth(-.12, .10, n + .25 * N[:, 1])), .006 * n, 0 * t + .5, mix(GREEN, WHITE_, .6) * .42 + 0 * P))(noise3(P, 34., 3) - .5))
+def crown(name): o, F, r, hh, *_z, bv, LT = TOW[name]; y = hh * .955; return o + F[:, 1] * y + bv * sway(y, LT), r
+JET = []
+for a_, b_, up_ in (('g', 't1', .46), ('t1', 't3', .40), ('t3', 't5', .36), ('t5', 't7', .30), ('t7', 't9', .26)):
+    (p0, r0), (p1, r1) = crown(a_), crown(b_); n, m = 34, 10; t = np.linspace(0, 1, n); dy = abs(p1[1] - p0[1]); A_ = up_ + dy * .35; C = lerp(p0, p1, t[:, None]) + np.outer(4 * A_ * t * (1 - t), UP); T = unit3(np.gradient(C, axis=0)); x = unit(np.cross(UP, p1 - p0)); u_ = unit3(np.cross(T, x)); q = np.arange(m + 1) / m * TAU; w = np.interp(t, [0, .10, .55, .88, 1], [.50, .34, .40, .46, .66]) * lerp(r0, r1, t) * (1 + .10 * np.sin(t * 26. + r0 * 90)); v = (C[:, None] + x * (np.cos(q)[None] * w[:, None])[..., None] + u_[:, None] * (np.sin(q)[None] * w[:, None] * .62)[..., None]).reshape(-1, 3); f = grid(n, m + 1, False); g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f if (g * (v[f].mean(1) - C[f[:, 0] // (m + 1)])).sum() > 0 else f[:, ::-1]
+    WAT.append((v, f, np.c_[.06 + .30 * np.repeat(t, m + 1) + .06 * len(JET), (GB + 8 + (np.tile(np.cos(q) * .5 + .5, n) * .86 + .07) * (WS[0] - GB - 16)) / WS[0]])); JET.append(C)
+    for k, d in ((9, .10), (15, .13), (20, .09), (26, .12)): K.ball(C[k] + unit(u_[k] * (1 if k % 2 else .4) + x * (.8 if k % 3 else -.8)) * d, .011 + .006 * (k % 4 == 1), 'drop', 'castle', False)
+for name in ('g', 't1', 't3', 't5', 't7', 't9'): p0, r0 = crown(name); K.ball(p0, r0 * .92, 'foam', 'castle', False, (1, .42, 1), TOW[name][1])
+for q in LEG.values():
+    if q[-1][1] < .25:
+        for sx in (1, -1):
+            for r_ in (.15, .29): m = 40; a = np.linspace(0, TAU, m); rr = np.array([r_ - .045, r_, r_ + .045]); v = np.stack([sx * q[-1][0] + np.outer(np.sin(a), rr), np.full((m, 3), .010 + OFF[1]), q[-1][2] + np.outer(np.cos(a), rr)], -1).reshape(-1, 3); f = grid(m, 3, False); g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); WAT.append((v, f if g[:, 1].sum() > 0 else f[:, ::-1], np.c_[np.repeat(np.linspace(0, 1, m), 3), (np.tile([0, .5, 1.], m) * 90 + 3) / WS[0]], 'perch'))
 WG0 = kit.write_glb
 def write(path, bones, parts, **k):
-    names = [q[0] for q in bones]; WV, WF, WU, n = [], [], [], 0
-    for v, f, uv in WAT: WV.append(v - OFF); WF.append(f + n); WU.append(uv); n += len(v)
-    WV, WF = np.vstack(WV), np.concatenate(WF); w = np.zeros((n, len(bones)), np.float32); w[:, names.index('castle')] = 1; col, em = waterimage(); WG0(path, bones, parts + [dict(name='water', v=WV, n=normals(WV, WF), uv=np.vstack(WU), f=WF, w=w, color=col, emit=em, rough=.20, double=False)], **k)
+    names = [q[0] for q in bones]; WV, WF, WU, WB, n = [], [], [], [], 0
+    for v, f, uv, *bo in WAT: WV.append(v - OFF); WF.append(f + n); WU.append(uv); WB.append(np.full(len(v), names.index(bo[0] if bo else 'castle'))); n += len(v)
+    WV, WF = np.vstack(WV), np.concatenate(WF); w = np.zeros((n, len(bones)), np.float32); w[np.arange(n), np.concatenate(WB)] = 1; col, em = waterimage(); WG0(path, bones, parts + [dict(name='water', v=WV, n=normals(WV, WF), uv=np.vstack(WU), f=WF, w=w, color=col, emit=em, rough=.20, double=False)], **k)
     if WG0.__module__ == 'forge':  # the writer only knows cut-out alpha; water needs real transparency
         d = open(path, 'rb').read(); n = struct.unpack('<I', d[12:16])[0]; J = json.loads(d[20:20 + n]); [(m.update(alphaMode='BLEND'), m.pop('alphaCutoff', None)) for m in J['materials'] if m['name'] == 'water']; j = json.dumps(J, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); d = d[:8] + struct.pack('<I', 12 + 8 + len(j) + len(d) - 20 - n) + struct.pack('<I', len(j)) + b'JSON' + j + d[20 + n:]; open(path, 'wb').write(d)
 kit.write_glb = write
@@ -282,4 +292,7 @@ hero.eye_paint = iris
 K.coat('#d9463f', '#d9463f', '#ffb8a6', 'slick', .05, relief=.15, tone=.0, bellyw=.5, rough=.42, marks=[coat])
 K.pose = dict(root=[0, 0, 0], chest=[-.02, .05, 0], head=[-.04, .16, 0], castle=[-.03, 0, -.03], l0aR=[0, -.12, 0], l1aR=[0, .16, 0], l2aR=[0, -.10, 0], l0aL=[0, -.10, 0], l1aL=[0, .14, 0], l2aL=[0, -.12, 0], eyesR=[.02, .05, .03], eyesL=[-.04, .05, .04])
 b.p = [(q[0], q[1], q[2], q[3] - OFF[1], q[4], q[5], q[6] - (OFF[1] if q[0] != 1 else 0), *q[7:]) for q in b.p]; b.bones = [(n, p, a - OFF if n != 'root' else a) for n, p, a in b.bones]; K.parts = [((g[0] - OFF, *g[1:]), *r) for g, *r in K.parts]; K.hc = K.hc - OFF
-K.save(res=.0085, tris=34000)
+from wonder import wonder
+JT = KD(np.vstack(JET + [CC]) - OFF)
+wonder(K, sky='sea', window=['gatew'], colors=['#0b3f4c', '#2fb39c', '#d6ffec'], flow=[lambda A, N, q, P: (smooth(.10, .05, JT.query(P)[0]) * smooth(1.9, 2.3, P[:, 1]) * .5, 0)], trace='bubbles')
+K.save(res=.0085, tris=30000)

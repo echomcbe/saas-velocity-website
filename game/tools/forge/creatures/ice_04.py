@@ -372,5 +372,5 @@ def water(A, N, q, P):
     """Where the coat is open you look down into the living sea; the hole with the lamp stays as it is painted."""
     return ((np.abs(field(K.base, A)) < .0032) * smooth(.004, .016, OPEN(P)) * (np.linalg.norm(P - HC, axis=1) > .50) * (P[:, 1] > .30) * smooth(1.0, 1.25, np.linalg.norm((A - LC) / LR, axis=1)),)
 from wonder import wonder
-wonder(K, sky='sea', window=[water], colors=['#02141e', '#0b5566', '#6ff0e4'], trace='ripples')
+wonder(K, sky='sea', window=[water], colors=['#02141e', '#0b5566', '#6ff0e4'], trace='ripples', power=(0, 1.38, .22), reach=.70)
 K.save(tris=24000, head_tex=1.)

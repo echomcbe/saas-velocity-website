@@ -1,4 +1,5 @@
 """ICE 2. Mammoth. MORAINOTH, the Slow Glacier.
+Power: the mountain on his back, cliffs of blue ice crack off it and hang in the air until he lets them go, Calving Wall.
 ONE IDEA: a glacier that got up and walked, to bring back what people have lost in the cold. Part the wool, and there is no flesh behind it: the flanks are clear ice, and the lost things hang inside, stopped in the moment they were lost.
 WHAT CANNOT BE:
   * chest and hips are a mammoth, but between them stands a mountain of clear ice. In it hang a cart wheel, a sledge and one small red boot. The snow that fell with them still hangs round them.
@@ -142,6 +143,18 @@ def dress(v, bn, r=.0036, snow=True):
 for ba, to, rb, rt, sd, bn in BLK: v = crystal(ba, to, rb, rt, sd); HULL.append((v, bn)); dress(v, bn)
 for i, (c0, L_, w, lean) in enumerate((((.050, 2.34, .02), .28, .105, .25), ((-.160, 2.24, -.08), .20, .072, -.30), ((-.030, 2.56, -.04), .17, .058, .10), ((.230, 2.10, -.04), .14, .048, .5), ((.0, 1.92, -.56), .19, .066, .2), ((.15, 1.94, -.46), .11, .040, -.2))):          # pieces of the summit that have come loose and stay in the air
     B(f'orb{i}', 'spine' if i < 4 else 'hips', V(*c0)); u = unit(V(lean, 1, rj(.2))); v = crystal(V(*c0) - u * L_ * .5, V(*c0) + u * L_ * .5, (w, w * .9), (w * .8, w * .8), 50 + i, 5); HULL.append((v, f'orb{i}')); dress(v, f'orb{i}', .0024)
+def cliff(c0, u, L_, w, sd, bn, m=6, edge=.0032):
+    u = unit(V(*u)); c0 = V(*c0); v = crystal(c0 - u * L_ * .5, c0 + u * L_ * .5, (w, w * .62), (w * .86, w * .55), sd, m); HULL.append((v, bn)); return dress(v, bn, edge) if edge else None
+# HIS POWER: whole cliffs have cracked off the mountain and hang there, leaning outward, with their splinters round them
+for i, (c0, u, L_, w) in enumerate((((.60, 2.00, -.42), (.52, 1, -.10), .62, .150), ((.78, 1.66, -.86), (.80, 1, -.34), .50, .125), ((.40, 2.42, -.40), (.34, 1, -.20), .42, .095), ((-.62, 1.98, -.40), (-.52, 1, -.10), .60, .145), ((-.60, 2.42, .02), (-.40, 1, .10), .40, .090), ((.10, 2.04, -1.12), (.10, 1, -.62), .52, .130), ((-.46, 1.66, -1.16), (-.55, 1, -.60), .40, .100), ((.52, 1.50, -1.36), (.55, 1, -.85), .32, .080))):
+    bn = f'orb{10 + i}'; B(bn, 'spine' if c0[2] > -.6 else 'hips', V(*c0)); cliff(c0, u, L_, w, 70 + i, bn)
+    for k in range(3): o = unit(V(*u) + V(rj(.7), rj(.4), rj(.7))); cliff(V(*c0) + o * (L_ * K.r.uniform(.45, .72)) + V(0, .05, 0), o, L_ * K.r.uniform(.14, .30), w * K.r.uniform(.16, .30), 90 + i * 5 + k, bn, 4, 0)
+# and the ground answers: ice stands up round his feet (only for the picture; in the game every step leaves frost)
+B('perch', 'root', V(0, 0, 0))
+for i in range(34):
+    fx, fz = ((.30, .62), (-.30, .62), (.30, -.66), (-.30, -.66))[i % 4]; a = i * 2.4; R_ = .22 + .24 * K.r.uniform() ** 1.3; o = V(np.sin(a), 0, np.cos(a)); q = V(fx * 1.05, 0, fz) + o * R_
+    if min(np.hypot(q[0] - x_, q[2] - z_) for x_, z_ in ((.30, .62), (-.30, .62), (.30, -.66), (-.30, -.66))) < .17: continue
+    L_ = np.interp(R_, [.2, .3, .46], [.12, .26, .07]) * K.r.uniform(.6, 1.25); u = unit(V(o[0] * .45, 1, o[2] * .45)); c0 = q + V(0, L_ * .42, 0); w = L_ * .14 + .010; v = crystal(c0 - u * L_ * .5, c0 + u * L_ * .5, (w, w * .8), (w * .7, w * .6), 200 + i, 5); g = v.reshape(-1, 3); add(g, np.arange(len(g)).reshape(-1, 3), np.clip((g @ u - (c0 - u * L_ * .5) @ u) / L_, 0, 1), np.repeat(K.r.uniform(0, 1, len(v)), 3), 'ice', 'perch')
 def frame(f_, up=(0, 1, 0)): z = unit(V(*f_)); x = unit(np.cross(V(*up), z)); return np.stack([x, np.cross(z, x), z], 1)
 WC, WM = V(.255, 1.300, -.170), frame((.86, .10, .50)); a = np.arange(28) / 28 * 6.283; cir = lambda r, z=0.: WC + (np.stack([np.cos(a) * r, np.sin(a) * r, 0 * a + z], 1)) @ WM.T; RW = .215          # the cart wheel
 tube(cir(RW), .0165, 'lamp', 'spine', 6, True); tube(cir(RW * .86), .0075, 'lamp', 'spine', 5, True); tube([WC - WM[:, 2] * .034, WC, WC + WM[:, 2] * .034], [.026, .034, .026], 'lamp', 'spine', 9)
@@ -240,5 +253,5 @@ K.pose = dict(neck=[.03, .10, 0], head=[.02, .16, .03], trunk1=[0, 0, -.03], tru
 step(FR, 'fR', .12); step(FR, 'fL', -.10); step(BK, 'bR', -.10); step(BK, 'bL', .10)
 dense_unwrap([(2.1, lambda c: (c[:, 2] > .80) & (c[:, 1] > 1.02) & (np.linalg.norm(c - HC, axis=1) < .62)), (1.7, lambda c: TT.query(c)[0] < .20), (.62, lambda c: (c[:, 1] > .45) & (c[:, 1] < 1.25) & (np.abs(c[:, 0]) < .33) & (c[:, 2] < .7) & (c[:, 2] > -.8))])
 from wonder import wonder
-wonder(K, trace='frost')
-K.save(tris=31000, head_tex=1.)
+wonder(K, trace='frost', power=(0, 2.10, -.05), reach=.80)
+K.save(tris=27000, head_tex=1.)

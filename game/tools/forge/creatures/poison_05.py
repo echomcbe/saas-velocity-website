@@ -3,7 +3,8 @@ Real life behind it: the white-spotted puffer draws a great wheel in the sand wi
 The magic, in the body itself: behind the round face the fish is running sand. Its tail is a stream of coloured grains that sweeps round and pours itself out into the wheel. Twenty-four needles, twenty-four spokes, a shell on the end of each,
 and at one place there is always a gap where grains are still running into new lines.
 Face: the hub of the wheel. Coral rays run in from the rim; big violet eyes with spokes of their own, a little worried, looking out for one good review; a small careful smile.
-Ring: a circle of standing needles. Motif: the wheel (needles, iris, rays, sand). Colour 50 lemon, 25 coral, 15 cream, 10 ultraviolet."""
+Ring: a circle of standing needles. Motif: the wheel (needles, iris, rays, sand). Colour 50 lemon, 25 coral, 15 cream, 10 ultraviolet.
+Power: the 24 needles, full of glowing venom that hangs in a drop from each point and runs on in the lines of the wheel; on the ground a circle draws itself, and one after the other its lines stand up as needles, Masterpiece (and Loose Needles)."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
 import kit, hero, struct
@@ -32,7 +33,7 @@ b.cut('jaw', MC + V(0, .004, .01), V(.058, .012, .080), .010)
 b.cut('head', C0 + V(.044, .058, .655), V(.0075, .006, .03), .008)  # nostril
 K.my = lambda P: MC[1] + .30 * np.clip(np.abs(P[:, 0]) - .02, 0, .1) ** 1.; K.mz = ((MC[2] - .10 - K.hc[2]) / H, 1.); K.nos = []; K.nz = .60
 EYES['puff'] = [(-1.02, -.06), (-.82, .40), (-.40, .70), (.10, .78), (.60, .62), (.94, .24), (1.0, -.16), (.76, -.60), (.22, -.82), (-.38, -.76), (-.84, -.44)]
-E0 = (EY + ED * ER - K.hc) / H; K.look('puff', at=tuple(E0), look=tuple(ED), size=.170 / H, top='#3d1c86', low='#b58cff', glow=.12, slit=.40, tall=.40, tilt=0, lid=0, iris=(-.13, -.03, .90), pupil='#120a20', lash='#3a2016')
+E0 = (EY + ED * ER - K.hc) / H; K.look('puff', at=tuple(E0), look=tuple(ED), size=.170 / H, top='#3d1c86', low='#b58cff', glow=.12, slit=.40, tall=.40, tilt=0, lid=0, iris=(-.13, -.03, .90), pupil='#120a20', lash='#2a1060')
 # the rim: a rounded band right behind the face
 TH0 = 64.; TH = lambda ph: TH0 + 7. * np.cos(np.radians(ph))  # it leans back over the head and comes forward under the chin
 _f = b.arrays()
@@ -89,7 +90,7 @@ def _hard(k, P, sv, N, ed):
     n = len(P); c = np.zeros((n, 3)); hm = np.zeros(n); r = np.full(n, .30); em = np.zeros((n, 3)); nm_ = list(K.pi); i = np.clip(np.floor(sv / 2 + 1e-4), 0, len(nm_) - 1).astype(int); t = np.clip(sv - 2 * i, 0, 1)
     for j in np.unique(i):
         z = i == j; q = nm_[j]; T = t[z]
-        if q == 'needle': g = ramp(['#5a22d0', '#4a18c0', '#6a2cf4', '#a070ff', '#f0e2ff'], T); c[z] = g; em[z] = g * (.16 + .50 * smooth(.45, 1., T))[:, None]; r[z] = .22
+        if q == 'needle': g = ramp(['#4a18c0', '#3a12b0', '#6a2cf4', '#c04aff', '#ff8af0'], T); c[z] = g; em[z] = g * (.14 + .60 * smooth(.35, 1., T))[:, None]; r[z] = .22
         else: g = mix(X('#caa06a'), X('#f7e8c8'), smooth(.1, .5, T)); g = mix(g, X('#8a6a48'), smooth(.0022, .0008, np.abs(P[z][:, 0])) * .8); c[z] = g; r[z] = .25
     return c, hm, r, em
 K._skin, K._hard = _skin, _hard
@@ -161,7 +162,7 @@ sandtail()
 def sand(bn, bi, one, S):
     S = 1024; y, x = np.mgrid[0:S, 0:S] / (S - 1.); c = np.zeros((S, S, 3)); e = np.zeros((S, S, 3)); R = lambda cs, q: ramp(cs, np.clip(q, 0, 1).ravel()).reshape(*q.shape, 3)
     px, py = (x - .5) * 2.2 * R1, (.5 - y / PUV) * 2.2 * R1; r = np.hypot(px, py); a = np.arctan2(px, py) % TAU; s = (r - R0) / ((R1 - R0) * rim(a)); hh = relief(np.clip(s, 0, 1), a) / .066; gr = noise3(np.c_[px.ravel(), py.ravel(), px.ravel() * 0], 95., 2).reshape(S, S) - .5; q = .5 + .5 * np.cos(a * 24 - OFF * TAU + .5 * np.sin(s * 9))
-    g = R(['#ffe08a', '#ffd02a', '#ffb030', '#ff8a4e', '#ff6f5a', '#ffb890'], s); val = R(['#fff0c4', '#ffe2a4', '#f8cf92', '#f0bf8e'], s); rip = .5 + .5 * np.cos(s * 78 + 5 * q); val = val * (.80 + .24 * rip)[..., None]; g = mix(val, g, smooth(.30, .66, hh)); g = mix(g, X('#fff9e6'), .60 * smooth(.86, 1., hh)); spk = np.random.default_rng(8).random((S // 2, S // 2)).repeat(2, 0).repeat(2, 1); g = mix(g, X('#8a4cff'), .55 * (spk < .022)); g = mix(g, X('#ff5f4a'), .55 * ((spk > .03) & (spk < .065))); g = mix(g, X('#ffffff'), .65 * (spk > .93)); g = mix(g, X('#b8743a'), .35 * ((spk > .10) & (spk < .15))); ln = smooth(.055, .012, q) * smooth(.26, .32, s) * smooth(.88, .80, s); g = mix(g, X('#6a2cf4'), ln * .9); rl = np.maximum(np.exp(-((s - .125) / .012) ** 2), np.exp(-((s - .275) / .010) ** 2)); g = mix(g, X('#6a2cf4'), rl * .8); g = g * (1 + .62 * gr)[..., None]; g = g.clip(0, 1); c[:] = g; e[:] = g * (.06 + .45 * np.maximum(ln, rl))[..., None]
+    g = R(['#ffe08a', '#ffd02a', '#ffb030', '#ff8a4e', '#ff6f5a', '#ffb890'], s); val = R(['#fff0c4', '#ffe2a4', '#f8cf92', '#f0bf8e'], s); rip = .5 + .5 * np.cos(s * 78 + 5 * q); val = val * (.80 + .24 * rip)[..., None]; g = mix(val, g, smooth(.30, .66, hh)); g = mix(g, X('#fff9e6'), .60 * smooth(.86, 1., hh)); spk = np.random.default_rng(8).random((S // 2, S // 2)).repeat(2, 0).repeat(2, 1); g = mix(g, X('#8a4cff'), .55 * (spk < .022)); g = mix(g, X('#ff5f4a'), .55 * ((spk > .03) & (spk < .065))); g = mix(g, X('#ffffff'), .65 * (spk > .93)); g = mix(g, X('#b8743a'), .35 * ((spk > .10) & (spk < .15))); ln = smooth(.055, .012, q) * smooth(.26, .32, s) * smooth(.88, .80, s); g = mix(g, X('#6a2cf4'), ln * .9); rl = np.maximum(np.exp(-((s - .125) / .012) ** 2), np.exp(-((s - .275) / .010) ** 2)); g = mix(g, X('#6a2cf4'), rl * .8); g = g * (1 + .62 * gr)[..., None]; g = g.clip(0, 1); c[:] = g; co = smooth(.030, .004, q) * smooth(.28, .36, s) * smooth(.86, .74, s) * (.55 + .45 * np.cos(s * 40)); c[:] = mix(g, X('#ff7af0'), .85 * co); e[:] = c * (.06 + .55 * np.maximum(ln, rl) + .5 * co)[..., None]
     lo = y > PUV; cells = ['#ffd836', '#ff7a4e', '#fff4d8', '#8a4cff', '#ff9ab8']; k = np.clip((x * 5).astype(int), 0, 4); g = np.array([X(q) for q in cells])[k]; yy = (y - PUV) / (1 - PUV); top = np.exp(-((yy - .9) / .10) ** 2); g = mix(g, X('#ffffff'), .75 * top); g = g * (1 - .35 * smooth(.35, .10, yy))[..., None]; c[lo] = g[lo]; e[lo] = (g * .30)[lo]; c, e = c.clip(0, 1), e.clip(0, 1); im = lambda q: Image.fromarray((srgb(q).clip(0, 1) * 255 + .5).astype(np.uint8))
     main = [i for i, q in enumerate(MU) if not isinstance(q, tuple)]; tl = [i for i, q in enumerate(MU) if isinstance(q, tuple)]
     def wts(w, n):
@@ -175,15 +176,49 @@ def sand(bn, bi, one, S):
     o2 = np.cumsum([0] + [len(MV[i]) for i in tl]); v = np.vstack([MV[i] for i in tl]); f = np.vstack([MF[i] - st[i] + o2[j] for j, i in enumerate(tl)]); uv = np.vstack([np.c_[(MU[i][1] + .04 + .92 * MU[i][3]) / 3, MU[i][2] * .98 + .01] for i in tl]); T_ = 512; y, x = np.mgrid[0:T_, 0:T_] / (T_ - 1.); k = np.clip((x * 3).astype(int), 0, 2); gr = gaussian_filter(np.random.default_rng(3).normal(size=(T_, T_)), 1.0, mode='wrap') * 2.2; g = np.zeros((T_, T_, 3))
     for j, cs in enumerate((['#8a34c8', '#ff6f52', '#ffb42a', '#ffd836', '#fff0b0'], ['#9a3cc8', '#ff8a5a', '#ffd0a0', '#fff4da', '#ffffff'], ['#7a30d0', '#c04ac0', '#ff6f8a', '#ff9a5a', '#ffd836'])): z = k == j; g[z] = R(cs, y * 1.05)[z]
     g = (g * (.84 + .16 * np.cos(y * 210 + 5 * np.sin(x * 19)) + .22 * gr)[..., None]).clip(0, 1); P2 = dict(name='sandtail', v=v, n=kit.normals(v, f), uv=uv, f=f, w=np.vstack([wts(MW[i], len(MV[i])) for i in tl]), color=im(g), emit=im(g * .12), rough=.92, double=True); return [P1, P2]
+# ============================================================ venom: a drop on each point, drops that fall, and the circle on the ground that stands up needle by needle
+B('perch', 'root', [0, 0, 0]); QV, QF, QU, QW, nq_ = [], [], [], [], 0; RV = np.random.default_rng(31)
+def putv(v, f, u, w):
+    global nq_
+    QV.append(np.asarray(v, float)); QF.append(np.asarray(f, int) + nq_); QU.append(u); QW.append((w, len(v))); nq_ += len(v)
+def vdrop(p, r, w, st=1.5, t0=0., t1=.9, n=8, m=9):  # round below, drawn out to a point above
+    a, q = np.linspace(-PI / 2, PI / 2, n), np.arange(m + 1) / m * TAU; k = np.sin(a); wd = np.cos(a) * np.where(k > 0, 1 - .72 * np.clip(k, 0, 1) ** 1.3, 1) if st > 1.05 else np.cos(a); v = np.stack([np.outer(wd, np.cos(q)), np.outer(k * st, np.ones(m + 1)), np.outer(wd, np.sin(q))], 2).reshape(-1, 3) * r + p; putv(v, grid_f(n, m + 1), np.c_[np.tile(np.arange(m + 1) / m, n) * .28 + .02, np.repeat(np.linspace(t0, t1, n), m + 1)], w)
+def spine(p, d, L_, r, w, m=6, sg=7): t = np.linspace(0, 1, m); d = unit(d); u = unit(np.cross(d, V(.3, .2, .9))); q = np.cross(d, u); a = np.arange(sg + 1) / sg * TAU; W = r * np.interp(t, [0, .12, .4, .8, 1], [1.5, 1., .72, .30, .02]); v = ((p + d * (t * L_)[:, None])[:, None] + (u * np.cos(a)[:, None] + q * np.sin(a)[:, None])[None] * W[:, None, None]).reshape(-1, 3); putv(v, grid_f(m, sg + 1), np.c_[np.tile(a / TAU, m) * .14 + .33, np.repeat(t, sg + 1) * .96 + .02], w)
+for (r, ph, p, L_, rd), d in zip(NE, ND):
+    bd = unit(np.cross(np.cross(d, V(0, -.35, -1)), d)); e_ = p + d * (rd * .9 + L_ - .006) + bd * .10 * L_; low = smooth(.2, -.6, d[1])
+    for sx in (1, -1):
+        q = e_ * V(sx, 1, 1); R_ = lerp(.0175, .0235, low); vdrop(q - V(0, R_ * .8, 0), R_, 'body0', 1.45); y = q[1] - .085; k = 0
+        while low > .35 and y > .10 and k < 1 + int(RV.integers(1, 4)): vdrop(V(q[0], y, q[2]), R_ * (.82 - .10 * k), 'body0', 1.7, n=6, m=7); y -= RV.uniform(.06, .13); k += 1
+GC, G0, G1, AG = V(0, 0, .06), .50, .97, 5.35  # the circle on the ground is laid from the back over his left to his right; at its end it is still loose sand
+def ground(r, a): lay = smooth(AG + .10, AG - .35, a); x = (r - G0) / (G1 - G0); rk = .5 + .5 * np.cos(x * TAU * 4 + .5 * np.sin(a * 24)); sp_ = (.5 + .5 * np.cos(a * 24)) ** 3; return (.006 + .030 * np.maximum(rk * .75, sp_ * smooth(.05, .2, x) * smooth(.95, .8, x))) * smooth(0, .10, x) * smooth(1, .90, x) * lay
+nr, na = 21, 168; rr_, aa_ = np.linspace(G0, G1, nr), np.linspace(.0, AG + .05, na); R0_, A0_ = np.meshgrid(rr_, aa_, indexing='ij'); wv = lambda r, a: r + (.012 * np.sin(a * 24) + .010 * np.sin(a * 11 + 1)) * np.where(r > .735, 1, -1) * np.clip(np.abs(r - .735) / .235, 0, 1); GP = lambda r, a, y: np.stack([GC[0] + r * np.sin(a + PI), y, GC[2] + r * np.cos(a + PI)], -1); v = GP(wv(R0_, A0_), A0_, ground(R0_, A0_) + .001).reshape(-1, 3); f = grid_f(nr, na); am_ = np.repeat(A0_.ravel()[f].mean(1).reshape(-1, 2).mean(1), 2); nq2 = np.repeat(noise3(v[f].mean(1).reshape(-1, 2, 3).mean(1), 20., 2), 2); f = f[nq2 < .25 + 1.6 * smooth(AG + .02, AG - .30, am_)]; z = v[f[300]]; f = f if np.cross(z[1] - z[0], z[2] - z[0])[1] > 0 else f[:, ::-1]; us = np.unique(f); rm_ = np.full(len(v), -1); rm_[us] = np.arange(len(us)); putv(v[us], rm_[f], np.c_[.52 + .46 * (R0_.ravel()[us] - G0) / (G1 - G0), ((A0_.ravel()[us] / TAU * 24) % 2) / 2 * .0 + A0_.ravel()[us] / (AG + .05) * .98 + .01], 'perch')
+for i in range(20):  # the lines stand up, one after the other
+    a = (i + 1) / 24 * TAU; k = smooth(20.5, 7., i); L_ = .035 + .215 * k; o = GP(np.array(.735), np.array(a), np.array(.008)); out = unit(V(np.sin(a + PI), 0, np.cos(a + PI))); spine(o, V(0, 1, 0) + out * .28, L_, .016 + .008 * k, 'perch')
+    if k > .5: vdrop(o + unit(V(0, 1, 0) + out * .28) * L_ + V(0, -.004, 0), .0125, 'perch', 1.4, n=6, m=7)
+for _ in range(170):  # loose grains along both rims
+    a = RV.uniform(0, AG - .1); o = GP(np.array(RV.choice([G0 - .004, G1 + .004]) + RV.normal() * .016), np.array(a), np.array(.006)); g_, _ = np.linalg.qr(RV.normal(size=(3, 3))); g_ = g_ * np.sign(np.linalg.det(g_)); putv(o + (OCT * RV.uniform(.006, .0125)) @ g_.T, OF, np.tile([.52 + .46 * RV.uniform(.0, .8), .5], (6, 1)), 'perch')
+for _ in range(150):  # grains that rise from the end of the line: it is being drawn
+    q = RV.uniform(0, 1) ** 1.6; a = AG + RV.normal() * .10 + .18 * q; o = GP(np.array(.735 + RV.normal() * (.10 - .06 * q)), np.array(a), np.array(.01 + .50 * q)); g_ = RV.normal(size=(3, 3)); g_, _ = np.linalg.qr(g_); g_ = g_ * np.sign(np.linalg.det(g_)); putv(o + (OCT * RV.uniform(.0075, .0150) * RV.uniform(.75, 1.2, 3)) @ g_.T, OF, np.tile([.52 + .46 * RV.uniform(.1, .9), .5], (6, 1)), 'perch')
+for x, z_, R_, sd in ((.36, .60, .100, 1), (-.30, .72, .075, 4), (-.52, .22, .062, 7), (.62, .16, .050, 9)):  # where drops fall it hisses
+    m, g_ = 30, 8; a = np.arange(m + 1) / m * TAU; r = np.array([.02, .40, .70, .86, .94, 1.0, 1.03, 1.04]); hy = np.array([.60, .55, .55, .85, 1., .72, .30, .0]) * .013; ed = 1 + .10 * np.cos(3 * a + sd) + .07 * np.cos(5 * a + 2 * sd); v = np.stack([x + (r[:, None] * R_ * ed[None]) * np.sin(a)[None], hy[:, None] * np.ones(m + 1)[None] + .001 + float(ground(np.array(np.hypot(x, z_ - .06)), np.array(1.))) * .8, z_ + (r[:, None] * R_ * ed[None]) * np.cos(a)[None] * .92], -1).reshape(-1, 3); f = grid_f(g_, m + 1); t_ = v[f[60]]; f = f if np.cross(t_[1] - t_[0], t_[2] - t_[0])[1] > 0 else f[:, ::-1]; putv(v, f, np.c_[np.full(len(v), .15), np.repeat([.52, .60, .66, .30, .16, .50, .85, .95], m + 1)], 'perch')
+    for k in range(4): a_ = sd * 1.7 + k * 2.4; vdrop(V(x, .014, z_) + V(np.sin(a_), 0, np.cos(a_)) * R_ * (.22 + .15 * k), R_ * (.17 - .02 * k), 'perch', 1., .1, .7, 6, 8)
+    for k in range(6): a_ = sd + k * TAU / 6; vdrop(V(x, .035 + .020 * ((k * 3) % 4), z_) + V(np.sin(a_), 0, np.cos(a_)) * R_ * (.40 + .12 * (k % 2)), .0055 + .0016 * (k % 3), 'perch', 1.5, n=5, m=6)
+def venom(bn, bi, one, S):
+    v, f, u = np.vstack(QV), np.vstack(QF), np.vstack(QU); S = 1024; y, x = np.mgrid[0:S, 0:S] / (S - 1.); R = lambda cs, q: ramp(cs, np.clip(q, 0, 1).ravel()).reshape(*q.shape, 3); hl = np.exp(-((x - .10) / .022) ** 2 - ((y - .62) / .10) ** 2); g = R(['#ffd0fb', '#ff7af0', '#d83cff', '#7a24f4', '#4a18c0', '#2c0c78'], y); g = mix(g, V(1, 1, 1), .85 * hl); c, e = g * .85, g * (.46 - .28 * y)[..., None]
+    L = (x >= .31) & (x < .5); g = R(['#4a18c0', '#3a12b0', '#6a2cf4', '#c04aff', '#ff9af4'], y); c[L] = g[L]; e[L] = (g * (.12 + .55 * smooth(.35, 1., y))[..., None])[L]
+    L = x >= .5; xs = np.clip((x - .52) / .46, 0, 1); a = y / .98 * (AG + .05); rk = .5 + .5 * np.cos(xs * TAU * 4 + .5 * np.sin(a * 24)); sp_ = .5 + .5 * np.cos(a * 24); g = R(['#f0b03a', '#f79a3e', '#f26f4c', '#f2935a', '#f0b878'], xs + .12 * (rk - .5)); g = g * (.60 + .34 * np.maximum(rk, sp_ ** 3))[..., None]; g = g * (1 + .30 * gaussian_filter(np.random.default_rng(5).normal(size=(S, S)), 1.0) * 1.6)[..., None]; ln = smooth(.93, .985, sp_) * smooth(.10, .25, xs) * smooth(.92, .75, xs); ln = np.maximum(ln, np.exp(-((xs - .5) / .022) ** 2)); g = mix(g, X('#8a2cff'), .9 * ln).clip(0, 1); c[L] = g[L]; e[L] = (g * (.05 + .55 * ln)[..., None])[L]
+    im = lambda q: Image.fromarray((srgb(q.clip(0, 1)) * 255 + .5).clip(0, 255).astype(np.uint8)); print('venom', len(f)); return dict(name='venom', v=v, n=kit.normals(v, f), uv=u, f=f, w=np.vstack([one(n, w) for w, n in QW]), color=im(c), emit=im(e), rough=.35, double=True)
 _pt = []
 def part(i):
     def g(*q):
         if not _pt: _pt.extend(sand(*q))
         return _pt[i]
     return g
-K.extra = [part(0), part(1)]; _wg = kit.write_glb
+K.extra = [part(0), part(1), venom]; _wg = kit.write_glb
 def write_glb(path, bones, parts, quality=90): bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + [g_(bn, bi, one, 512) for g_ in K.extra], quality)
 kit.write_glb = write_glb
 # ============================================================ pose: it hangs in the air and looks up at you: do you like it?
-K.pose = dict(body1=[-.02, .10, -.05], body0=[.0, .04, 0], head=[.02, .06, 0], body2=[0, 0, 0], pfR=[0, -.15, .16], pfL=[0, .35, -.10])
+K.pose = dict(body1=[-.02, .10, -.05], body0=[.0, .04, 0], head=[.02, .06, 0], body2=[0, 0, 0], jaw=[-.04, 0, 0], pfR=[0, -.15, .16], pfL=[0, .35, -.10])
+from wonder import wonder
+wonder(K, power=(0., 1.24, .15), reach=.62, trace='dust', colors=['#7a24f4', '#ff7af0', '#ffd86a'])  # sand and one spark of venom stay in the air where it swam
 K.save(res=.0072, tris=46000, head_tex=1.7)

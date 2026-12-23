@@ -40,7 +40,7 @@ class Potoo(Beast):
         return dict(name='eye', v=np.vstack(v), n=np.vstack(nn), uv=np.vstack(uv), f=np.vstack(F), w=one(2 * len(d), 'head'), color=f_(c), emit=f_(em), rough=.8)
 K = Potoo('dark_03'); b = K.b; K.alive = .10; K.shade = (.40, .38, .70); rg = np.random.default_rng(5)
 # ============================================================ the trunk
-H = .66; K.H = H; K.S = 1.3; K.L = .2; hc = V(0, 1.385, .055); K.hc = hc; B = b.bone; OC, MR = V(0, .800, .130), .082  # the moon and its radius
+H = .66; K.H = H; K.S = 1.3; K.L = .2; hc = V(0, 1.385, .055); K.hc = hc; B = b.bone; OC, MR = V(0, .800, .130), .090  # the moon and its radius
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, .50, -.05]); B('spine', 'hips', [0, .64, -.02]); B('chest', 'spine', [0, .98, 0]); B('neck', 'chest', [0, 1.18, .01]); B('head', 'neck', hc + V(0, -.16, -.05) * H); B('jaw', 'head', hc + V(0, -.09, .0) * H); B('orb', 'spine', OC); B('ring0', 'spine', OC)
 K.nk = [V(0, 1.12, .01), V(0, 1.24, .02)]; K.nb = K.nk[0]
 b.ell('hips', [0, .52, -.03], [.205, .18, .185], .10); b.ell('spine', [0, .77, -.005], [.250, .25, .222], .10); b.ell('chest', [0, 1.02, 0], [.236, .19, .200], .10); b.ell('neck', [0, 1.20, .010], [.192, .15, .172], .10); K.freeze(); BODY = K.base
@@ -228,11 +228,7 @@ grow()
 B('veil0', 'chest', (0, .70, .42)); B('veil1', 'root', (0, .12, .55))
 stream([(.70, 1.10, .02), (.86, .92, .14), (.80, .68, .36), (.52, .535, .52), (.14, .515, .50), (-.185, .625, .44), (-.262, .815, .40), (-.165, .985, .37), (.010, 1.015, .355), (.120, .945, .345)], [.050, .080, .092, .088, .072, .056, .044, .034, .022, .008], 'wcR', 'veil0', .08, .34, 6, .4)
 stream([(-.70, 1.08, .0), (-.92, .86, .06), (-.88, .56, .18), (-.70, .28, .40), (-.34, .125, .66), (.10, .085, .76), (.52, .095, .66), (.82, .16, .42), (.90, .30, .22)], [.050, .085, .098, .100, .090, .080, .068, .048, .012], 'wcL', 'veil1', .08, .40, 7, 2.1)
-for i, (x, z, a) in enumerate(((.62, .30, 60), (.74, -.10, 95), (.55, -.52, 140), (.34, .58, 25), (.88, .10, 80), (.30, -.80, 165))): a = np.radians(a); wisp(V(x, .035, z), V(np.sin(a), .10, np.cos(a)), V(0, 1, .2), .46, .085, 'root', (1.1, -.9)[i % 2], i * 1.7, True, tilt=.9, wave=.6, col=6 + i % 2)
-# tongues of smoke that peel off the two streams
-for pts, bn_, k_, sd in (([(.84, .80, .24), (.66, .60, .44), (.33, .52, .52), (-.02, .55, .48), (-.225, .70, .42), (-.24, .90, .39)], 'veil0', 11, 0.), ([(-.91, .72, .11), (-.80, .42, .28), (-.52, .20, .55), (-.12, .10, .72), (.32, .09, .72), (.68, .125, .56)], 'veil1', 13, 5.)):
-    Q_ = catmull([V(*q) for q in pts], 40); T_ = unit3(np.gradient(Q_, axis=0))
-    for i in range(k_): j = int((i + .5) / k_ * 39); o_ = unit(Q_[j] - V(0, .8, -.05)); sg = (-1) ** i; sd_ = np.cross(o_, T_[j]) * sg; wisp(Q_[j] + sd_ * .02, T_[j] + sd_ * .55 + V(0, .10, 0), o_, .30 + .10 * np.sin(i * 2.7 + sd), .050, bn_, sg * (.9 + .5 * np.sin(i * 1.3)), i * 1.7 + sd, False, col=6 + i % 2, tilt=.3 * sg)
+for i, (x, z, a) in enumerate(((.62, .30, 60), (.74, -.10, 95), (.55, -.52, 140), (.34, .58, 25), (.88, .10, 80), (.30, -.80, 165))): a = np.radians(a); wisp(V(x, .035, z), V(np.sin(a), .10, np.cos(a)), V(0, 1, .2), .46, .085, 'root', (1.1, -.9)[i % 2], i * 1.7, True, tilt=.9, wave=.45)
 # ============================================================ the moths, round the moon and on the hat
 def moth(p, u, n, s_, bone, op=.35):
     """s_: length of a fore wing. Broad triangular fore wings, round hind wings, a furry body, two combs."""
@@ -311,10 +307,10 @@ def treeshade(bn, bi, one, S):
         pad = .06 + w0; i0, i1 = np.searchsorted(X_[0], [min(x0, x1) - pad, max(x0, x1) + pad]); j0, j1 = np.searchsorted(Y_[:, 0], [min(y0, y1) - pad, max(y0, y1) + pad])
         if i1 - i0 < 2 or j1 - j0 < 2: continue
         A_, B_ = X_[j0:j1, i0:i1], Y_[j0:j1, i0:i1]; dx, dy = x1 - x0, y1 - y0; t = np.clip(((A_ - x0) * dx + (B_ - y0) * dy) / (dx * dx + dy * dy), 0, 1); d_ = np.hypot(A_ - x0 - t * dx, B_ - y0 - t * dy) - (w0 + (w1 - w0) * t); so = .006 + .016 * np.clip(B_, 0, 1.4); a[j0:j1, i0:i1] = np.maximum(a[j0:j1, i0:i1], smooth(so, -so * .6, d_))
-    a = np.maximum(a, smooth(.30, .10, np.hypot(X_, (Y_ - .02) * 1.3))); a *= smooth(1.45, 1.05, Y_) * smooth(1.2, 1.0, np.abs(X_)); dm = np.hypot(X_ + .60, Y_ - .60); mo = smooth(.150, .135, dm); hl = np.exp(-(np.maximum(dm - .11, 0) / .10) ** 2) * .55; c = np.ones((Z, Z, 3)) * X('#0a0824'); c = mix(c, X('#8f86ff'), hl * (1 - a)); c = mix(c, X('#fff0c4'), mo); al = np.maximum(np.maximum(a * .90, hl * .60), mo * .92); em = X('#fff0c4') * (mo * .55)[..., None] + X('#8f86ff') * (hl * .15 * (1 - a))[..., None]
-    u_ = unit(V(-.42, 0, -1.)); s_ = V(-u_[2], 0, u_[0]); nx, ny = 5, 5; v, uv = [], []
+    a = np.maximum(a, smooth(.30, .10, np.hypot(X_, (Y_ - .02) * 1.3))); a *= smooth(1.45, 1.05, Y_) * smooth(1.2, 1.0, np.abs(X_)); dm = np.hypot(X_ + .60, Y_ - .60); mo = smooth(.150, .135, dm); hl = np.exp(-(np.maximum(dm - .11, 0) / .10) ** 2) * .55; c = np.ones((Z, Z, 3)) * X('#0a0824'); c = mix(c, X('#8f86ff'), hl * (1 - a)); mo = mo * (1 - .85 * a); c = mix(c, X('#cfc8ff'), mo); al = np.maximum(np.maximum(a * .90, hl * .60), mo * .72); em = X('#cfc8ff') * (mo * .16)[..., None] + X('#8f86ff') * (hl * .15 * (1 - a))[..., None]
+    u_ = unit(V(-.50, 0, .85)); s_ = V(-u_[2], 0, u_[0]); nx, ny = 5, 5; v, uv = [], []
     for i in range(ny):
-        for k in range(nx): p, q = k / (nx - 1), i / (ny - 1); v.append(V(.0, .006, -.02) + s_ * (p * 2.4 - 1.2) * 1.18 + u_ * (q * 1.55 - .10) * 1.55); uv.append((p, q))
+        for k in range(nx): p, q = k / (nx - 1), i / (ny - 1); v.append(V(.0, .006, -.02) + s_ * (p * 2.4 - 1.2) * .95 + u_ * (q * 1.55 - .10) * 1.02); uv.append((p, q))
     f = np.array([z for i in range(ny - 1) for k in range(nx - 1) for z in ([i * nx + k, (i + 1) * nx + k, i * nx + k + 1], [i * nx + k + 1, (i + 1) * nx + k, (i + 1) * nx + k + 1])]); v = np.array(v); f = f if np.cross(v[f[0, 1]] - v[f[0, 0]], v[f[0, 2]] - v[f[0, 0]])[1] > 0 else f[:, ::-1]
     im = lambda q: Image.fromarray((srgb(q.clip(0, 1)) * 255 + .5).astype(np.uint8)); return dict(name='treeshade', v=v, n=np.tile(V(0, 1., 0), (len(v), 1)), uv=np.array(uv), f=f, w=one(len(v), 'perch'), color=Image.fromarray(np.dstack([np.asarray(im(c)), (al.clip(0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=im(em), rough=1., double=True, blend=True, groups=[(0, len(f))])
 B('perch', 'root', (0, 0, -.02))

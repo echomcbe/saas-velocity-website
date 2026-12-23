@@ -1,11 +1,13 @@
 """EARTH 1. GRANICEROS, the Standing Stone. It split the storm down the middle like a loaf, and the storm never left: it still burns inside it, golden, and is its body now.
 Mossy stones hover a hand above that light. They are cut from one hill, so every edge fits its neighbour, and when it charges they slam shut and the light goes out.
+Power: the clear horn, full of the storm it swallowed. It hooks under the foe and comes up shining; dust rolls off it in long curls and is parted for good (attacks:
+Amber Hook, Rolling Dust). Where it stands the granite floor bursts, amber light in every crack, and the pebbles forget their weight.
 On its shoulders a circle of standing stones floats, higher than any man could lift them. Behind it the dust still hangs in the air, parted in two like that day.
 Outline: a hill that leans forward, a crown of stones, one giant clear horn. Eye: honey, and the pupil is a standing stone inside its circle.
 Ring: the horn stands in a hoop of fitted stones, amber in the joints. Motif: the leaning standing stone (crown, ears, slabs, toes).
 60 indigo granite / 25 lime moss / 15 honey amber, the only light."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-import hero
+import hero, earthkit as ek
 from plans import *
 from scipy.optimize import least_squares
 from scipy.sparse import coo_matrix
@@ -112,11 +114,11 @@ SP = np.array([q[:3] for q in SD])
 def cell(P, i):
     """Distance to the wall of stone i, negative inside, and how deep."""
     A = abx(P); D = np.linalg.norm(A[:, None] - SP[None], axis=2) - np.array([q[4] for q in SD]) * .55; k = D[:, i].copy(); D[:, i] = 9.; j = D.argmin(1); o = D[np.arange(len(P)), j]; w = np.linalg.norm(SP[j] - SP[i], axis=1); e = (o - k) * .5 * np.clip((o + k + 1.) / (w + 1.), .7, 1.3); lim = SD[i][4] - np.linalg.norm(A - SP[i], axis=1); return np.minimum(e, lim) + .030 * facet(A, 3.4, 3)
-GAP = .050
+GAP = .092
 for i, (x, y, z, bone, R0, th) in enumerate(SD):
     if os.environ.get('HEAD') and z < -.1: continue
     leg = i > 14; gp_ = GAP * (.62 if leg else 1.); thick = lambda P, i=i, th=th: th * (.62 + .38 * smooth(.0, .13, cell(P, i))) + .30 * th * 2 * facet(abx(P), 3.0, 11 + i) + .035 * facet(abx(P), 7.5, 31); ex = R0 + .12; g_ = grads(CORE, V(max(x, 1e-3), y, z)[None])[0]; g_ = g_ / np.linalg.norm(g_); g_ = g_ * V(x > 0, 1, 1)
-    K.slabon(lambda P, i=i: .016 - cell(P, i), gp_, thick, bone, ((x - ex, y - ex, z - ex), (x + ex, y + ex, z + ex)), hewnpaint(i, gap=(gp_ + .03, th)), 1100 if x == 0 else 460 if leg else 760, x > 0, out=g_ * rng.uniform(0, .035))
+    K.slabon(lambda P, i=i: .029 - cell(P, i), gp_, thick, bone, ((x - ex, y - ex, z - ex), (x + ex, y + ex, z + ex)), hewnpaint(i, gap=(gp_ + .03, th)), 1100 if x == 0 else 460 if leg else 760, x > 0, out=g_ * rng.uniform(0, .050))
 print('slabs', sum(len(q[0][1]) * (1 + bool(q[3])) for q in K.parts))
 # ================================================================ the circle: nine standing stones that float over the shoulders
 B('ring0', 'chest', V(0, 1.78, .16)); CH = [.29, .23, .32, .21, .27, .21, .30, .22, .28]
@@ -151,6 +153,18 @@ for i, (x0, y0, z0, x1, y1, z1, R0, turns) in enumerate(((.74, .20, .22, 1.10, .
         A1 = (1 - t) ** 2 * a_ + 2 * t * (1 - t) * m + t * t * e_1; tn = unit(e_1 - m); sd = unit(V(0, 1, 0) - tn * tn[1]); cc = e_1 + sd * Rk; an = np.linspace(0, (turns - .28 * k) * 6.283, 18)[1:]; Rr = Rk * (1 - .78 * an / an[-1]) ** .9; S1 = np.array([cc + (tn * np.sin(q) - sd * np.cos(q)) * r + V(.09 * q / 6.283, 0, 0) for q, r in zip(an, Rr)]); pts = np.vstack([A1, S1]); L_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]; L_ /= L_[-1]
         K.hard2(list(pts), list(R0 * (.125 - .030 * k) * np.interp(L_, [0, .15, .45, .65, .88, 1], [.04, .45, 1., .95, .50, .08])), 'dust' if (i + k) % 2 == 0 else 'dust2', 'veilR', flat=1.9, up=(1, 0, 0), n=38, seg=6)
 for i in range(11): t = g.random(); q = V(1.15 + .45 * g.random(), .35 + 1.1 * g.random(), -.3 - 1.9 * t); K.rock(q, rot(*g.uniform(-90, 90, 3)), np.array([1, .8, .7]) * (.022 + .034 * g.random() ** 2), 'veilR', hewnpaint(170 + i, base=(-9, -8), moss=.4), True, 40, seed=180 + i)
+# ---- dust rolls off the horn: from its edge over both shoulders
+B('veil2', 'head', HC[3])
+def curl(a_, m, m2, e_1, R0, turns, bone, pals, up=1.):
+    for k in range(3):
+        o = V(.020 * (k - 1), .026 * (k - 1), -.035 * k); Q = catmull(np.array([a_, m + o, m2 + o * 1.4, e_1 + o * 1.6]), 10); tn = unit(Q[-1] - Q[-2]); sd = unit(V(0, up, 0) - tn * tn[1] * up); Rk = R0 * (1 - .20 * k); cc = Q[-1] + sd * Rk; an = np.linspace(0, (turns - .25 * k) * 6.283, 17)[1:]; Rr = Rk * (1 - .78 * an / an[-1]) ** .9; S1 = np.array([cc + (tn * np.sin(q) - sd * np.cos(q)) * r + V(.07 * q / 6.283, 0, 0) for q, r in zip(an, Rr)]); pts = np.vstack([Q, S1]); L_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]; L_ /= L_[-1]
+        K.hard2(list(pts), list(R0 * (.200 - .045 * k) * np.interp(L_, [0, .10, .40, .65, .88, 1], [.06, .55, 1., .95, .50, .08])), pals[k % 2], bone, flat=1.7, up=(1, 0, 0), n=34, seg=6)
+HQ = catmull(np.array(HC), 60)
+for i, (u, k_, x_) in enumerate(((.40, .92, .14), (.60, 1.12, .17), (.79, .92, .10), (.94, .66, .05))): a_ = HQ[int(u * 59)] + V(.030 * (1 - u) + .012, 0, -.02); curl(a_, a_ + V(x_ * .5, .02, -.13) * k_, a_ + V(x_ * 1.1, .09, -.29) * k_, a_ + V(x_ * 1.7, .20, -.41) * k_, .105 * k_, 1.25, 'veil2', ('dust', 'dust2') if i % 2 else ('dust2', 'dust'))
+# ================================================================ the floor bursts under it
+B('perch', 'root', [0, 0, 0]); add = lambda v, f, fn, bone, mirror=False: (STONE.append((fn, mirror)), K.parts.append(((v, f, np.full(len(v), len(STONE) - 1.)), 7, bone, mirror))); GR = ['#1b1f42', '#343c72', '#5f6aa4', '#a4add2']
+ek.ground(add, [(.425, .56), (-.425, .42), (.395, -.78), (-.395, -.58)], R=1.30, centre=(0, -.05), n=96, lift=.105, ring=.70, cols=GR, green=.7, seed=8, foot=.20, width=.040)
+ek.pebbles(add, 26, R=(.62, 1.25), y=(.04, .75), size=(.016, .052), seed=12, cols=GR, green=.5)
 # ================================================================ colour that stays on the head, pose
 MK = [K.m_head('#7f8cc8', (0, -.10, .505), (.16, .12, .14), .5), K.m_head('#0f1030', tuple(EO), (.140, .105, .140), .8)]
 class _: pass

@@ -74,8 +74,8 @@ for n, par_, P in (('f', 'chest', F), ('b', 'hips', R_)):
     for i, c in enumerate('abcd'): K.pair(n + c, par_ if i == 0 else n + 'abcd'[i - 1], P[i])
 K.pair('ear', 'head', h(.092, .082, -.075))
 K.fr, K.bk, K.S, K.L, K.nk, K.nb, K.tail = F, R_, 1.10, .42, NK, NK[0], TL
-b.ell('chest', [0, .960, .250], [.120, .205, .235], .08, rot(-10)); b.ell('chest', [0, .950, .415], [.080, .140, .100], .07, rot(-12)); b.ell('chest', [0, 1.120, .200], [.046, .066, .165], .07, rot(6))
-b.ell('chest', [.072, 1.015, .300], [.046, .185, .100], .05, rot(-22, 0, 7)); b.cap('chest', [.032, .890, .385], [.074, .775, .290], .068, .052, .13); b.ell('chest', [0, .850, .335], [.068, .060, .098], .08)
+b.ell('chest', [0, .960, .250], [.120, .205, .235], .08, rot(-10)); b.ell('chest', [0, .985, .405], [.077, .130, .098], .08, rot(-16)); b.ell('chest', [0, 1.120, .200], [.046, .066, .165], .07, rot(6))
+b.ell('chest', [.072, 1.015, .300], [.046, .185, .100], .05, rot(-22, 0, 7)); b.cap('chest', [.034, .905, .365], [.078, .790, .285], .064, .048, .14); b.ell('chest', [0, .872, .300], [.064, .060, .110], .10)
 for i in range(2): b.slab('neck' if i == 0 else 'neck1', NK[i], NK[i + 1], (.108, .070)[i], (.070, .056)[i], V(1, 0, 0), .76, .09)
 b.slab('neck1', NK[2], h(0, -.02, -.07), .058, .070, V(1, 0, 0), .84, .08); b.cap('chest', V(0, 1.01, .32), NK[0] + V(0, .06, .05), .094, .074, .09)
 b.cap('neck', V(.050, 1.47, .570), V(.082, 1.06, .400), .020, .038, .030); b.cap('chest', V(.046, 1.150, .165), V(.090, .935, .360), .020, .024, .030)  # one long line of muscle from the ear to the shoulder
@@ -264,7 +264,7 @@ MA = [(.02, .92, 0, 14, .3, .060), (.10, .84, 1, 6, 1.1, .062), (.10, .80, -1, 4
 for k, (u, L, sd, lf, ph, w) in enumerate(MA):
     G, Ng = drift(u, L * 1.12, sd, lf, ph); tm = np.linspace(0, 1, 40); MA[k] = G
     for j in range(4):  # each lock is four threads that start side by side and run together
-        o = (j - 1.5); C, N = drift(min(1., max(0., u + o * .020)), L * (1.12 - .10 * ((j * 3 + k) % 4)), sd + .5 * (o > 0) - .5 * (o < 0), lf + 7 * o, ph + .5 * o); k_ = .72 * smooth(.10, .85, tm); C = C + (np.stack([np.interp(tm * (1 - .06 * ((j * 3 + k) % 4)), tm, G[:, q]) for q in range(3)], 1) + V(.012 * o * (1 if sd >= 0 else -1), .010 * o, 0) - C) * k_[:, None]; ix = np.linspace(0, 39, 27).round().astype(int); tongue(C[ix], N[ix], w * (.62, .78, .70, .55)[j], 'mane', 'neck', flat=.42, mirror=False, wob=k * 2.3 + j, ink=j in (0, 3))
+        o = (j - 1.5); C, N = drift(min(1., max(0., u + o * .020)), L * (1.12 - .10 * ((j * 3 + k) % 4)), sd + .5 * (o > 0) - .5 * (o < 0), lf + 7 * o, ph + .5 * o); k_ = .72 * smooth(.10, .85, tm); C = C + (np.stack([np.interp(tm * (1 - .06 * ((j * 3 + k) % 4)), tm, G[:, q]) for q in range(3)], 1) + V(.012 * o * (1 if sd >= 0 else -1), .010 * o, 0) - C) * k_[:, None]; i27 = np.linspace(0, 39, 27).round().astype(int); tongue(C[i27], N[i27], w * (.62, .78, .70, .55)[j], 'mane', 'neck', flat=.42, mirror=False, wob=k * 2.3 + j, ink=j in (0, 3))
 for sg in (1, -1):  # two small streams fall forward over the temples and round the ears
     C = catmull([gate(sg * .024, .03, .012), h(sg * .062, .150, .010), h(sg * .110, .105, -.030), h(sg * .135, .040, -.100), h(sg * .120, -.040, -.190), h(sg * .135, -.130, -.270), h(sg * .165, -.160, -.360)], 40); N = unit3(np.c_[np.full(40, sg * 1.), np.full(40, .4), np.full(40, .2)]); q = C.copy()
     for _ in range(5): d = field(K.base, q); q = q + grads(K.base, q) * np.clip(.006 - d, 0, None)[:, None]; q[1:-1] = q[1:-1] * .5 + (q[:-2] + q[2:]) * .25
@@ -300,8 +300,8 @@ def coil(P_, m=74, ph=0., wr=0., wy=0., f=3.):
     q = catmull([V(a / 60., y, d) for a, y, d, _ in P_], m); zc = np.interp(np.linspace(0, 1, m), np.linspace(0, 1, len(P_)), [p[3] for p in P_]); a = np.radians(q[:, 0] * 60.); t = np.linspace(0, 1, m); d = q[:, 2] + wr * np.sin(f * 2 * pi * t + ph) * smooth(0, .2, t); y = q[:, 1] + wy * np.cos(f * 2 * pi * t + ph) * smooth(0, .2, t)
     return np.c_[(CR_[0] * np.cos(a) - CT_[0] * np.sin(a)) * d, y, (CR_[2] * np.cos(a) - CT_[2] * np.sin(a)) * d + zc]
 G0 = gate(0., .40, .016); gz = float(G0[2]); gy = float(G0[1]); B('veil0', 'chest', V(0, 1.0, 0.)); BPF = PchipInterpolator([0, .05, .20, .55, .85, 1], [.10, .55, 1., .95, .50, .02])
-SP = [(178, gy, .012, gz), (182, gy + .06, .20, gz - .02), (150, gy - .10, .40, gz - .10), (95, gy - .42, .52, gz - .25), (30, 1.34, .60, .02), (-25, 1.06, .62, .02), (-80, .82, .62, .02), (-140, .62, .64, .0), (-200, .44, .66, -.04), (-270, .27, .68, -.08), (-335, .12, .70, -.10), (-395, .035, .70, -.12)]
-for k, (w, wr, wy, t1) in enumerate(((.026, .0, .0, 1.), (.017, .030, .034, .96), (.013, .046, .050, .90), (.010, .062, .040, .82))):
+SP = [(178, gy, .012, gz), (182, gy + .06, .20, gz - .02), (150, gy - .10, .40, gz - .10), (95, gy - .42, .52, gz - .25), (30, 1.34, .60, .02), (-25, 1.06, .62, .02), (-80, .82, .62, .02), (-140, .60, .66, .0), (-200, .42, .69, -.04), (-270, .25, .71, -.08), (-335, .11, .72, -.10), (-395, .035, .71, -.12)]
+for k, (w, wr, wy, t1) in enumerate(((.025, .0, .0, 1.), (.015, .036, .044, .97), (.0105, .062, .070, .93), (.0080, .090, .062, .86), (.0065, .070, .100, .78))):
     C = coil(SP, ph=2.1 * k, wr=wr, wy=wy, f=2.2 + .5 * k); C = C[:int(len(C) * t1)]; out = unit3((C - np.c_[np.zeros(len(C)), C[:, 1], np.full(len(C), -.02)]) + 1e-6); tongue(C, out + V(0, .35, 0), w, 'beam', 'veil0', flat=.42, mirror=False, prof=BPF, wob=k * 2., ink=True)
 rp = np.random.default_rng(21)
 for i in range(30): t = rp.uniform(.10, .97); c = coil(SP)[int(t * 73)]; mote(c + rp.normal(0, .036, 3) + V(0, .02, 0), rp.uniform(.0045, .0115), 'veil0')
@@ -323,8 +323,9 @@ rb = (R1 + R2) / 2 - .010; zs = .044
 for i in range(16):
     a = 2 * pi * i / 16 + .13; c = flat_(a, rb); o = V(np.sin(a), 0, np.cos(a)); s_ = V(np.cos(a), 0, -np.sin(a)); sign(lambda x, y, c=c, o=o, s_=s_: c + (s_ * x + o * y) * zs, (6, 3, 1, 5, 0, 3, 4, 2)[i % 8], zs)
 gl = lambda P, r=.0060: tube([RC + V(x, 0, y) for x, y in catmull([V(*p, 0) for p in P], 34)[:, :2]], r * (1 - .7 * np.abs(np.linspace(-1, 1, 34)) ** 4), UP, 'rune', 'ring0', seg=5)
-gl([(-.20, -.36), (-.215, -.08), (-.13, .22), (0, .46), (.13, .22), (.215, -.08), (.20, -.36)], .0075); mote(RC + V(0, .004, .06), .026, 'ring0', 'rune')
-for sg in (1, -1): gl([(sg * .31, .36), (sg * .43, .16), (sg * .455, -.10), (sg * .36, -.36)]); [mote(RC + V(sg * x, .003, y), r_, 'ring0', 'rune') for x, y, r_ in ((.30, -.43, .013), (.22, -.475, .010), (.14, -.500, .008))]
+for sg in (1, -1): gl([(sg * .055, -.44), (sg * .165, -.24), (sg * .215, .0), (sg * .150, .26), (-sg * .022, .50)], .0105); gl([(sg * .030, -.36), (sg * .125, -.20), (sg * .165, .0), (sg * .110, .20), (0, .37)], .0040)
+mote(RC + V(0, .002, .02), .034, 'ring0', 'rune'); tube([RC + V(np.sin(a) * .068, 0, .02 + np.cos(a) * .068) for a in np.linspace(0, 2 * pi, 28, endpoint=False)], .0040, UP, 'rune', 'ring0', seg=5, closed=True)
+for sg in (1, -1): sign(lambda x, y, sg=sg: RC + V(sg * (.385 - x * .105), 0, .0 + y * .105), 0, .105); [mote(RC + V(sg * .385, .002, y), .012, 'ring0', 'rune') for y in (.19, -.19)]
 # gold ink draws what is missing: the far hind leg is finished down to the hoof, on the near one the line is still running
 LR_ = lambda t: float(np.interp(t, [0, .2, .35, .5, .65, .8, .93, 1.], [.150, .118, .088, .062, .046, .040, .044, .050]))
 def ink(C, r=.0052, tip=False): C = np.asarray(C); m = len(C); t = np.linspace(0, 1, m); tube(C, r * (.25 + .75 * smooth(0, .12, t)) * (1 + .35 * np.sin(t * 9.)) * (1. if tip else .25 + .75 * smooth(1., .9, t)), V(1, .2, .1), 'ink', 'hips', seg=5)

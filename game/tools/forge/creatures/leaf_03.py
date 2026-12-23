@@ -108,7 +108,8 @@ T_ = unit3(np.gradient(TP, axis=0)); nl = 15
 for i in range(nl):
     t = .10 + .88 * i / (nl - 1); j = t * (NT - 1); at_ = lambda A: V(*[np.interp(j, np.arange(NT), A[:, q]) for q in range(3)]); tp, tt_, tr_ = at_(TP), unit(at_(T_)), np.interp(j, np.arange(NT), TRD); O = np.cross(tt_, V(1, 0, 0)); O = O if O @ (tp - TC) > 0 else -O; L_ = np.interp(t, [.1, .3, .6, 1], [.200, .215, .190, .150])
     for sg in (-1, 1): d = unit(O * .62 + tt_ * .85 + V(sg * .42, 0, 0)); p0 = tp + O * tr_ * .55 + V(sg * tr_ * .45, 0, 0); leafg([p0, p0 + d * L_ * .35 + O * .004, p0 + d * L_ * .7 + O * .010, p0 + unit(d + tt_ * .35) * L_], V(sg * .8, 0, 0) + O * .75, L_ * .25, 'fern', tb(t), False, .26, .35, .04, 5, 9, 5, LP, None, .004)
-B('orb0', f'tail{NB - 1}', spir(np.array([TH1 + .5]))[0]); B('orb1', f'tail{NB - 1}', TC + V(0, .05, .05)); B('orb2', f'tail{NB - 1}', TC); th, k = TH1 + .16, 0
+for i in range(3): B(f'orb{i}', f'tail{NB - 1}', TC + V(0, np.cos(i * 2 * pi / 3), -np.sin(i * 2 * pi / 3)) * .10)
+th, k = TH1 + .16, 0
 while th < TH2 - 1.5:
     r = srad(th); L_ = np.interp(th, [TH1, TH1 + 4, TH2 - 1.5], [.150, .100, .040]); p = spir(np.array([th]))[0]; tt_ = unit(spir(np.array([th + .05]))[0] - p); O = unit((p - TC) * V(0, 1, 1)); u_ = rr.uniform(-1, 1); d = unit(tt_ + O * rr.uniform(.0, .5) + V(u_ * .35, 0, 0)); p = p + V(u_ * .030, 0, 0); leafg([p - d * L_ * .5, p - d * L_ * .1 + O * L_ * .06, p + d * L_ * .25 + O * L_ * .05, p + d * L_ * .5], V(rr.uniform(.75, 1.) * (1 if k % 2 else -1), 0, 0) + O * rr.uniform(-.5, .5), L_ * .34, 'loose', 'orb0' if th < (TH1 + TH2 - 1.5) / 2 else 'orb1', False, .30, .30, .05, 4, 8, 5, LP, None, .003); th += (L_ * (1.0 + .02 * k)) / max(r, .03); k += 1
 def ball(c_, r_, pal, bone, n=12, m=18): a, t = np.linspace(-pi / 2, pi / 2, n), np.arange(m) / m * 2 * pi; v = np.stack([np.outer(np.cos(a), np.cos(t)), np.outer(np.sin(a), np.ones(m)), np.outer(np.cos(a), np.sin(t))], 2).reshape(-1, 3); v[:, 1] += .55 * np.clip(v[:, 1], 0, 1) ** 3; F = np.array([q for i in range(n - 1) for j in range(m) for q in ([i * m + j, (i + 1) * m + j, i * m + (j + 1) % m], [i * m + (j + 1) % m, (i + 1) * m + j, (i + 1) * m + (j + 1) % m])]); mesh(v * r_ + c_, F, np.repeat(np.linspace(0, 1, n), m), np.tile(t / (2 * pi), n), pal, bone, False)
@@ -237,4 +238,4 @@ if os.environ.get('COUNT'):
 from wonder import wonder
 def tailend(A, N, q, P): d, j = AK.query(P * V(0, 1, 1), workers=-1); r = np.linalg.norm((P - TC) * V(0, 1, 1), axis=1); return smooth(.66, 1., (j - TE) / (NT - 1)) * smooth(.232, .250, r) * (P[:, 2] < -.66), 0, 0.
 wonder(K, ends=[tailend], shed=[('sail', .62)], into='leaves', flow=[('sail', .30), ('hood', .45)], trace='leaves')
-K.save(res=.0056, tris=42000, head_tex=2.2)
+K.save(res=.0056, tris=39000, head_tex=2.2)

@@ -231,10 +231,10 @@ export class Combat {
   cast(actor, move, o = {}) { return this.start(actor, move, o); }
   start(a, move, o = {}) {
     move = this.fit(move); const T = this.state(a), K = kindOf(move), r = T.r; if (!this.alive(a) || T.act || this.stunned(a)) return null; if (!o.free && !this.ready(a, move)) return null; if (!o.free) a.energy -= this.costOf(a, move); if (!o.free || o.cool) T.cds[move.id] = T.cdMax[move.id] = Math.max(0.4, (move.cool || 1) * r.cool);
-    const w = r.windup && !(T.hands && !r.wild && K.wind < 0.2) ? Math.max(K.wind * r.windup[0], r.windup[1]) * (T.tier?.read ?? 1) * (o.quick ? 0.72 : 1) : K.wind, open = !!(K.heavy || K.hard || o.open); T.combo = 0;
+    const w = r.windup && !(T.hands && !r.wild && K.wind < 0.2) ? Math.max(K.wind * r.windup[0], r.windup[1]) * (T.tier?.read ?? 1) * (o.quick ? 0.72 : 1) : o.finisher ? Math.max(K.wind, 0.7) : K.wind, open = !!(K.heavy || K.hard || o.open); T.combo = 0;
     const A = this.begin(a, { move, K, target: o.target || null, dir: o.dir, w, act: K.act, rec: (o.rec ?? K.rec) * (r.rec || 1) * (r.wild && open ? 1.5 : 1), open, finisher: o.finisher, rate: o.rate || 1, big: !!(o.finisher || o.big), canHold: !!T.hands && K.role !== 'self' && !o.finisher && !(move.kind === 'dash' && !(move.power > 0)) }); this.g.bus.emit('cast', { actor: a, move, finisher: !!o.finisher });
     if (T.echo > 0 && T.trick?.id === 'echo' && move.power > 0 && K.role !== 'self') { T.echo = 0; A.echo = true; this.tricked(a); }
-    if (o.finisher) { this.slow(0.35, 0.5); this.g.fx?.flash?.(this.g.data.classes[A.cls]?.color || '#fff', 0.35, 0.4); if (T.hands) T.iT = Math.max(T.iT, A.w + 0.4); } return A;
+    if (o.finisher) { this.slow(0.35, 0.5); this.g.fx?.flash?.(this.g.data.classes[A.cls]?.color || '#fff', 0.35, 0.4); if (T.hands) T.iT = Math.max(T.iT, A.w + 0.4); if (a === this.me && !this.match) this.showPower(A); } return A;
   }
   begin(a, o) {
     const T = a.fight, r = T.r, H = T.hands, P = H?.pad, A = { actor: a, f: T, role: T.role, cls: this.clsOf(a), wild: !!r.wild, boss: !!r.vast, radius: a.radius || 0.5, phase: 'wind', t: 0, at: 0, rt: 0, k: 1, rate: 1, charge: 0, far: 1, hits: new Set(), locked: false, ...o }; A.dir = new THREE.Vector3(Math.sin(a.yaw), 0, Math.cos(a.yaw)); T.act = A; T.guard = false; if (o.dir) { A.dir.copy(o.dir).setY(0).normalize(); A.fixed = true; } const W2 = T.m.power; if (W2) A.k *= 1 + (W2.all || 0) + (W2[o.basic ? 'basic' : o.finisher ? 'finisher' : o.move.id === 'held' ? 'held' : o.move.kind] || 0) + (!o.basic && W2[o.K.role] || 0);
@@ -246,7 +246,7 @@ export class Combat {
     const a = A.actor, T = A.f; dt *= A.rate * T.rage * (A.phase === 'wind' ? 1 : T.tier?.speed ?? 1); if (A.phase === 'wind') {
       A.t += dt; if (A.t < A.lockAt || A.charge > 0) { if (!A.fixed) this.turn(A, dt * (A.wild ? (a.status.dazzle ? 0.8 : 5.5) : 16)); } else if (!A.locked) { A.locked = true; if (T.r.tell) this.warn(A); } if (A.t < A.w) return;
       if (A.canHold && A.holding && A.charge < 1.6) { this.gather(A, dt); return; } if (A.charge > 0) this.letGo(A);
-      A.phase = 'on'; A.at = 0; if (!A.locked && T.r.tell) this.warn(A); if (!A.wild && A.target && !A.fixed) this.faceTarget(A);
+      A.phase = 'on'; A.at = 0; A.windStop?.(); A.windStop = null; if (!A.locked && T.r.tell) this.warn(A); if (!A.wild && A.target && !A.fixed) this.faceTarget(A);
       const go = ((A.step ? A.step.go : A.K.lunge) || 0) * A.far; if (go && !a.status.root) { const gap = A.target ? this.gap(A) - 0.5 : 99; T.push.addScaledVector(A.dir, (go < 0 ? go : clamp(Math.min(go * (A.wild ? 1.25 : 1.15), gap), 0, 9)) * 6.5); } if (A.K.leap && a === this.g.player) a.vel.y = 5;
       this.castLook(A); A.K.fire?.(this, A); if (A.echo) this.echoes(A); if (A.twice) this.later(0.1, () => { if (!this.alive(a) || A.actor.fight.stagT > 0) return; const B = { ...A, hits: new Set(), k: A.k * 0.8, twice: false }; this.look('slash', B, { side: -(A.step?.side || 1), small: true, second: true }); B.K.fire?.(this, B); });
     }

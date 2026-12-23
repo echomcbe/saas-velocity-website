@@ -122,7 +122,7 @@ B('perch', 'root', V(0, 0, 0))
 for i in range(46):
     a = i * 2.39996; R_ = .30 + .36 * (i / 46) ** .8 + rj(.03); o = V(np.sin(a), 0, np.cos(a)); q = V(o[0] * R_, 0, o[2] * R_ + .06)
     if abs(q[0]) < .24 and q[2] > .0: continue
-    L_ = np.interp(R_, [.30, .42, .66], [.13, .26, .06]) * K.r.uniform(.45, 1.25); shield(q - V(0, .025, 0), V(0, 1, 0) + o * K.r.uniform(.35, .95) + V(rj(.2), 0, rj(.2)), o + V(0, .3, 0), L_ + .03, L_ * .15 + .007, 'perch', f'sh{i % 4}', 0., False, .75, 0., (.90, .92, .88, .78, .62, .42, .20, .0))
+    L_ = np.interp(R_, [.30, .42, .66], [.13, .26, .06]) * K.r.uniform(.45, 1.25); shield(q - V(0, .045, 0), V(0, 1, 0) + o * K.r.uniform(.18, .55) + V(rj(.15), 0, rj(.15)), o + V(0, .3, 0), L_ + .05, L_ * .15 + .007, 'perch', f'sh{i % 4}', 0., False, .75, 0., (.90, .92, .88, .78, .62, .42, .20, .0))
 # ================= brow, crest, bill
 SGN = 1.
 shield(h(.004, .054, .262), V(.58, .36, -.76), V(.52, .56, .60), .360, .040, 'head', 'sh1', .10, True, .55, .04, (.40, .80, 1., 1., .80, .50, .22, .0))
@@ -220,10 +220,10 @@ K.pose = dict(chest=[-.05, .06, 0], neck=[.02, .12, 0], head=[.05, .22, .02], wa
 front = lambda c: (field(K.base, np.c_[np.abs(c[:, 0]), c[:, 1:]]) < .004)
 dense_unwrap([(2.0, lambda c: front(c) & (c[:, 1] > 1.56)), (1.75, lambda c: front(c) & (c[:, 2] > aty(c[:, 1], SZ) - .02) & (c[:, 1] > .30)), (.75, lambda c: ~front(c))])
 SHEET = {}
-def away(A, N, q, P):
-    """The far third of the train and the lower half of the aurora go over into snow. The painted window stays as it is."""
-    if not SHEET: c = cloths({q_[0]: i for i, q_ in enumerate(b.bones)}, len(b.bones)); m, k = 2 * 34 * 14, 26 * 7; w = c['v']; SHEET.update(t=cKDTree(np.vstack([w[:m], w[-2 * k:]])), r=np.r_[np.tile(np.linspace(0, 1, 14), 68), np.tile(np.repeat(np.linspace(-.1, .9, 26), 7), 2)])
-    d, j = cKDTree(TP).query(P); e = smooth(.56, .96, j / 100.) * (d < .34) * (P[:, 2] < -.9); d, j = SHEET['t'].query(P); return (np.maximum(e, smooth(.30, .95, SHEET['r'][j]) * (d < 1e-4)),)
+def away(A, N, q, P, hem=False):
+    """The far third of the train goes over into snow, and snow falls from the hems of the aurora (hem). The sheets of light already fade by themselves; the painted window stays as it is."""
+    if not SHEET: c = cloths({q_[0]: i for i, q_ in enumerate(b.bones)}, len(b.bones)); m, k = 2 * 34 * 14, 26 * 7; w = c['v']; SHEET.update(a=cKDTree(w), t=cKDTree(np.vstack([w[:m], w[-2 * k:]])), r=np.r_[np.tile(np.linspace(0, 1, 14), 68), np.tile(np.repeat(np.linspace(-.1, .9, 26), 7), 2)])
+    d, j = cKDTree(TP).query(P); e = smooth(.56, .96, j / 100.) * (d < .34) * (P[:, 2] < -.9); d, j = SHEET['t'].query(P); return (smooth(.55, .95, SHEET['r'][j]) * (d < 1e-4) if hem else e * (SHEET['a'].query(P)[0] > 1e-4),)
 from wonder import wonder
-wonder(K, ends=[away], into='snow', trace='frost')
+wonder(K, ends=[away], into='snow', shed=[lambda *q: away(*q, hem=True)], trace='frost', power=tuple(SC), reach=.55)
 K.save(tris=36000, head_tex=1.)

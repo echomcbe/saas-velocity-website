@@ -1,9 +1,10 @@
-"""POISON 4. WHIFFRIOT, the One-Note Wonder. One idea: everybody ran from its concert, so its own smoke has become the listener that stays for the second song.
+"""POISON 4. WHIFFRIOT, the One-Note Wonder. One idea: everybody ran from its concert, so its own echo, made of smoke, has become the listener that stays for the second song.
 Real life behind it: a skunk lifts its tail like a flag and stamps its front feet before it sprays; the white stripe is the warning that everybody can read. That is why it is poison.
 The magic, in the body itself: in front it is ink violet fur, from the ribs back it is rolling lime smoke. The white stripe does not stop where the fur stops. It splits into three glowing strings, and each stamp plucks them.
-They run up through the tail to the listener: a great cloud with a calm face, eyes closed, its chin in its two hands, as one listens to a favourite song. The strings end just where its heart is.
+They run up through the tail to the listener. It is his own echo: a giant skunk of smoke, all ears, with the same blaze and the same hair, its eyes shut to slits of light. The strings end in a core of light that it holds in its two paws.
 Face: a wedge with a white blaze that shoots up into the hair, heavy violet stage lids, lime eyes with ripples like a drum skin, three arcs of sound on each cheek (three strings again), a pink nose.
-Ring: one smoke ring, threaded on the strings. Motif: three lines and a ring. Colour 50 ink violet, 35 lime smoke, 10 white, 5 hot pink."""
+Ring: one smoke ring, threaded on the strings. Motif: three lines and a ring. Colour 50 ink violet, 35 lime smoke, 10 white, 5 hot pink.
+Power: the three strings in the tail, each stamp turns the smoke into one big sound: waves of green fog run over the ground, smoke rings fly off, pink sparks jump out of the hair, The Second Song."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
 import kit, struct, hero
@@ -197,25 +198,37 @@ for q in CLD: cloud(*q)
 TW = lambda t: (lambda k: {f'tail{k}': 1 - t + k, f'tail{k + 1}': t - k})(min(int(t), 5)); TP = catmull(K.tail[:7], 121); at_ = lambda t: TP[int(t * 20)]
 stream(K.tail[:5], (.135, .115, .130, .170, .190), [f'tail{i}' for i in range(5)], .3)
 front = lambda d: d[2] < .42 or d[1] > .60
-for t, r, n, ph in ((.55, .125, 7, .3), (1.25, .130, 7, 1.7), (2.0, .165, 8, 3.1), (2.85, .215, 10, 4.4), (3.7, .245, 11, 5.2)): cloud(at_(t), r, TW(t), n, ph, lambda d: d[2] < .55)
+for t, r, n, ph in ((.55, .120, 6, .3), (1.6, .130, 6, 1.7), (2.7, .185, 7, 4.4), (3.7, .215, 8, 5.2)): cloud(at_(t), r, TW(t), n, ph, lambda d: d[2] < .55)
 LC, LR = V(0, 1.500, -.480), .215; Fd = unit(V(.24, -.16, .96)); Ux = unit(np.cross(V(-.06, 1, 0), Fd)); Uy = np.cross(Fd, Ux); fdir = lambda az, el: (Fd * (np.cos(rad(el)) * np.cos(rad(az)))[..., None] + Ux * (np.cos(rad(el)) * np.sin(rad(az)))[..., None] + Uy * np.sin(rad(el))[..., None]); FD = lambda az, el: fdir(np.array(float(az)), np.array(float(el)))
-cloud(V(0, 1.450, -.700), .270, 'tail5', 15, .8, lambda d: d[2] < .35 and d[1] > -.75); puff(LC, LR, 'tail6', .3)
-for az, el, r, d in ((30, -20, .084, .146), (-30, -20, .084, .146), (0, -42, .074, .140), (0, -8, .026, .209)): puff(LC + FD(az, el) * d, r, 'tail6', .5)
-for az, el, r, d in ((4, 76, .118, .185), (46, 60, .092, .225), (-42, 62, .100, .215), (78, 34, .104, .215), (-76, 36, .098, .220), (98, 2, .098, .205), (-98, 2, .104, .200), (110, -34, .090, .180), (-110, -34, .090, .180), (20, 98, .080, .260), (62, 84, .066, .290), (-58, 88, .070, .285), (88, 52, .058, .290), (-92, 54, .060, .290)): puff(LC + FD(az, el) * d, r, 'tail6', .24)  # hair of cloud round a calm face
+cloud(V(0, 1.430, -.700), .235, 'tail5', 11, .8, lambda d: d[2] < .35 and d[1] > -.75); puff(LC, LR, 'tail6', .3)
+U3 = lambda x, y, z: LC + Ux * x + Uy * y + Fd * z; BOWL = []
+stream([U3(0, -.02, .10), U3(0, -.055, .20), U3(0, -.085, .285), U3(0, -.095, .335)], (.150, .108, .070, .046), 'tail6', .45, .25)  # a long soft muzzle
+for q in (1, -1):
+    puff(U3(.120 * q, .075, .115), .078, 'tail6', .5); puff(U3(.115 * q, -.085, .110), .085, 'tail6', .5)
+    for a_, L_, r_ in ((-.04, .30, .070), (-.13, .26, .060)): stream([U3(.150 * q, a_, .04), U3(.235 * q, a_ - .03, -.04), U3(.300 * q, a_ - .03, -.15), U3(.335 * q, a_ + .02, -.26)], (r_ * 1.2, r_, r_ * .62, .010), 'tail6', .3, .3)  # the cheeks blow back in two tongues
+    ear_ = [U3(.095 * q, .110, -.020), U3(.200 * q, .215, -.030), U3(.315 * q, .315, -.080), U3(.420 * q, .375, -.180), U3(.505 * q, .385, -.310), U3(.570 * q, .440, -.430), U3(.585 * q, .520, -.500)]; stream(ear_, (.085, .128, .142, .104, .056, .030, .008), 'tail6', .35, .25)  # ears as wide as the whole song: bowls in front, behind they run out into smoke
+    C = catmull(ear_, 220)[14:128]; BOWL += [(*(c_ + unit(Fd * 1. + Ux * .10 * q) * .098), r_) for c_, r_ in zip(C, np.interp(np.linspace(0, 1, len(C)), [0, .15, .5, .85, 1], [.020, .066, .104, .064, .018]))]
+for (z0, y1, z1, r) in ((.110, .340, .080, .046), (.040, .440, -.060, .056), (-.040, .470, -.220, .060), (-.120, .410, -.370, .056)): stream([U3(0, .165, z0), U3(0, .165 + (y1 - .165) * .45, lerp(z0, z1, .28)), U3(0, .165 + (y1 - .165) * .82, lerp(z0, z1, .68)), U3(0, y1, z1)], (r * 1.15, r, r * .55, .010), 'tail6', .28, .30)  # its hair stands up like that of the musician
+BOWL = np.array(BOWL)
 for p, d, L_, r, side, bn in (((.06, 1.735, -.74), (.35, .80, -.75), .34, .072, (0, -.3, -1), 'tail5'), ((-.10, 1.62, -.90), (-.30, .55, -1), .32, .066, (0, -1, -.2), 'tail5')): scroll(V(*p), d, side, L_, r, bn, 1.35)
-for q in (1, -1):  # two hands under the chin
-    U3 = lambda x, y, z: LC + Ux * x * q + Uy * y + Fd * z; stream([U3(.230, -.330, -.060), U3(.200, -.290, .080), U3(.135, -.235, .150)], (.092, .072, .050), ['tail5', 'tail6', 'tail6'], .35); puff(U3(.108, -.205, .160), .052, 'tail6', .35)
-    for x0, y0, z0, x1, y1, z1 in ((.080, -.190, .185, .062, -.128, .222), (.108, -.180, .178, .100, -.098, .205), (.136, -.180, .160, .137, -.082, .176), (.158, -.190, .130, .168, -.092, .140)): a, z = U3(x0, y0, z0), U3(x1, y1, z1); stream([a, lerp(a, z, .5) + Fd * .010, z], (.027, .026, .018), 'tail6', .22, .5)
+CORE = LC + Uy * -.285 + Fd * .200
+for q in (1, -1):  # two soft paws round the light
+    Q4 = lambda x, y, z: CORE + Ux * x * q + Uy * y + Fd * z; stream([Q4(.250, -.020, -.300), Q4(.250, -.085, -.140), Q4(.165, -.085, -.020), Q4(.110, -.040, .015)], (.105, .080, .062, .054), ['tail5', 'tail6', 'tail6', 'tail6'], .35)
+    for y0, z0, r in ((.032, .020, .030), (-.012, .050, .032), (-.062, .045, .030)): puff(Q4(.085, y0, z0), r, 'tail6', .16)
+for t, side, L_, r in ((.9, 1, .30, .070), (1.5, -1, .34, .075), (2.2, 1, .38, .080), (2.9, -1, .40, .085), (3.6, 1, .42, .085), (4.3, -1, .40, .080)): p_ = at_(t); scroll(p_ + V(.12 * side, .02, -.06), V(.75 * side, .75, -.55), (0, .3, 1 * side), L_, r, max(TW(t), key=TW(t).get), 1.05)  # tongues that leave the column on both sides, one after the other, like a slow beat
 PF = np.array(PF); PWM = np.zeros((len(PF), len(BN) + 1), np.float32)
 for i, q in enumerate(PW):
     for k, x in q.items(): PWM[i, BN.index(k)] += x
 PBIG = PF[PF[:, 3] > .070]
-def warp(P, a=.022): return P + (a * (.15 + .85 * smooth(.16, .36, np.linalg.norm(P - LC - Fd * .06, axis=1))) * smooth(.0, .12, P[:, 1]))[:, None] * (np.stack([noise3(P + k, 4.6, 2) for k in (3., 17., 31.)], 1) - .5) * 2
-def calm(P): return smooth(.24, .34, np.linalg.norm(P - LC - Fd * .10 + Uy * .06, axis=1))  # no billows on the face and on the hands
+def warp(P, a=.034): return P + (a * (.15 + .85 * smooth(.16, .36, np.linalg.norm(P - LC - Fd * .06, axis=1))) * smooth(.0, .12, P[:, 1]))[:, None] * (np.stack([noise3(P + k, 4.6, 2) for k in (3., 17., 31.)], 1) - .5) * 2
+EAR_ = cKDTree(BOWL[:, :3])
+def calm(P): return np.minimum(smooth(.24, .36, np.linalg.norm(P - LC - Fd * .16 + Uy * .08, axis=1)), lerp(.25, 1., smooth(.10, .20, EAR_.query(P, workers=-1)[0])))  # no billows on the face and on the hands
 def gasf(P):  # rolling smoke: folds of two sizes on top of the big billows
-    r = np.abs(noise3(P + 7., 5.5, 1) - .5) * 2; k = calm(P) * smooth(.0, .10, P[:, 1]); return np.maximum(_puffs(warp(P), PF)[:, 0] + (.007 - .022 * r) * k, .002 - P[:, 1])
+    r = np.abs(noise3(P + 7., 5.5, 1) - .5) * 2; k = calm(P) * smooth(.0, .10, P[:, 1]); f = _puffs(warp(P), PF)[:, 0] + (.007 - .022 * r) * k; z = np.where(np.linalg.norm(P - LC, axis=1) < .75)[0]
+    if len(z): d, j = EAR_.query(P[z], k=12, workers=-1); bw = (d - BOWL[j, 3]).min(1); a = f[z]; e_ = np.clip(.5 + .5 * (a + bw) / .018, 0, 1); f[z] = lerp(-bw, a, e_) + .018 * e_ * (1 - e_)  # the bowls of the ears
+    return np.maximum(f, .002 - P[:, 1])
 def onface(az, el, lift=.0):  # a point on the skin of the listener, seen from the middle of its head
-    d = fdir(np.asarray(az, float), np.asarray(el, float)); r = np.linspace(.30, .12, 91); f = gasf((LC + d[:, None] * r[None, :, None]).reshape(-1, 3)).reshape(len(d), -1); j = np.argmax(f < 0, 1); return LC + d * (gaussian_filter(r[j], 1.0, mode='nearest') + lift)[:, None], d
+    d = fdir(np.asarray(az, float), np.asarray(el, float)); r = np.linspace(.42, .12, 141); f = gasf((LC + d[:, None] * r[None, :, None]).reshape(-1, 3)).reshape(len(d), -1); j = np.argmax(f < 0, 1); return LC + d * (gaussian_filter(r[j], 1.0, mode='nearest') + lift)[:, None], d
 def mesh_of(fn, C, res, tris, pad):
     from skimage.measure import marching_cubes
     lo, hi = (C[:, :3] - C[:, 3:4]).min(0) - pad, (C[:, :3] + C[:, 3:4]).max(0) + pad; n = np.ceil((hi - lo) / res).astype(int) + 1; g = np.stack(np.meshgrid(*[lo[i] + np.arange(n[i]) * res for i in range(3)], indexing='ij'), -1).reshape(-1, 3); o = fn(g).reshape(n); o[[0, -1]] = 1; o[:, [0, -1]] = 1; o[:, :, [0, -1]] = 1; v, f, _, _ = marching_cubes(o, 0.); v = v * res + lo; v, f = kit.fs.simplify(v.astype(np.float32), f.astype(np.int32), target_count=min(tris, len(f) - 2), agg=4); v = v.astype(float); a, b_, c_ = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]
@@ -225,14 +238,18 @@ def wt(P, bi):
     W = np.zeros((len(P), len(bi)), np.float32); d = np.sqrt(np.maximum(((P ** 2).sum(1)[:, None] + (PF[:, :3] ** 2).sum(1)[None] - 2 * P @ PF[:, :3].T), 0)) - PF[:, 3]; a = np.exp(-(d - d.min(1, keepdims=True)) / .030); a /= a.sum(1, keepdims=True); w = a @ PWM
     for i, q in enumerate(BN): W[:, bi[q]] = w[:, i]
     return W
-GR = ['#33267c', '#2c5a92', '#36a070', '#8edb38', '#caf85a', '#f6ffc4']
-def gaspaint(P, N):  # lit from inside: violet where it leaves the fur and on the undersides, acid lime on the billows, almost white in the folds. The listener is the calmest and the lightest of all
+NOSE_ = U3(0, -.075, .378); GR = ['#2b2474', '#2a5a96', '#2a9a78', '#78d23a', '#b8ee4e', '#eaffa4']
+def gaspaint(P, N):  # lit from inside: violet where it leaves the fur and on the undersides, acid lime on the billows. Thin veils drift through it, so that it is smoke and not clay
     o = np.zeros(len(P))
     for dd in (.03, .07): o += (1 - np.clip(gasf(P + N * dd) / dd, 0, 1)) / 2
-    w = noise3(P, 2.6, 2) - .5; q = P - LC; ql = np.linalg.norm(q, axis=1); fc = smooth(.35, .62, unit3(q) @ Fd) * smooth(.30, .235, ql); up = np.interp(P[:, 1], [0, .10, .35, .70, 1.0, 1.35, 1.7], [.62, .52, .42, .40, .48, .56, .62]) - .30 * smooth(-.22, .04, P[:, 2]) * (P[:, 1] < 1.)
-    x = np.clip((up + .17 * N[:, 1] + .20 * smooth(.35, 1., o) + .16 * w) * (1 - fc) + fc * (.86 + .05 * N[:, 1]), .02, 1); c = ramp(GR, x); e_ = .05 + .20 * smooth(.45, .95, x) * (1 - .40 * fc)
-    for s_ in (1, -1): k = np.exp(-(np.linalg.norm(P - LC - FD(34 * s_, -10) * .222, axis=1) / .042) ** 2); c = mix(c, X('#ff86bc'), .62 * k)
-    return c, c * e_[:, None]
+    w = noise3(P, 2.6, 2) - .5; wp = P * V(1, .42, 1) + .16 * np.stack([noise3(P + k, 5., 2) for k in (1., 9., 23.)], 1); st_ = noise3(wp, 11., 4); vl = np.abs(noise3(wp + 5, 7., 3) - .5) * 2; q = P - LC; ql = np.linalg.norm(q, axis=1); lc = np.stack([q @ Ux, q @ Uy, q @ Fd], 1); X1 = np.abs(lc[:, 0]); hd = smooth(.02, .10, lc[:, 2]) * (np.linalg.norm(q - Fd * .16, axis=1) < .33) * smooth(-.20, -.15, lc[:, 1])
+    up = np.interp(P[:, 1], [0, .10, .35, .70, 1.0, 1.35, 1.7], [.56, .46, .34, .33, .42, .52, .60]) - .24 * smooth(-.22, .04, P[:, 2]) * (P[:, 1] < 1.)
+    x = np.clip(up + .10 * N[:, 1] + .22 * smooth(.35, 1., o) + .20 * w + (.42 * (st_ - .5) + .10 * smooth(.16, .0, vl)) * (1 - .6 * hd), .02, 1); x = lerp(x, .56 + .10 * N[:, 1] + .12 * (st_ - .5), .75 * hd); c = ramp(GR, x)
+    ms = np.exp(-(((X1 - .100 - .25 * np.clip(lc[:, 1] - .02, 0, 1)) / .072) ** 2 + ((lc[:, 1] - .030) / .062) ** 2)) * hd; c = mix(c, X('#1b4f5c'), np.clip(1.15 * ms, 0, .88)); e_ = .20 + .34 * smooth(.45, 1., x); e_ = e_ * (1 - .75 * np.clip(ms * 1.1, 0, 1))
+    bw = np.interp(lc[:, 1], [-.12, -.05, .06, .20], [.010, .016, .034, .058]); bz = smooth(bw + .010, bw - .004, X1) * smooth(.0, .05, lc[:, 2]) * smooth(.34, .20, lc[:, 1]) * smooth(-.10, -.04, lc[:, 1]) * (ql < .5); c = mix(c, X('#f0ffc8'), .90 * bz); e_ = lerp(e_, .30, bz)
+    d, j = EAR_.query(P, k=24, workers=-1); k = smooth(1.10, .97, (d / BOWL[j, 3]).min(1)); bc, br = BOWL[j, :3].mean(1), BOWL[j, 3].mean(1); dp = smooth(.0, .9, -((P - bc) @ Fd) / br); c = mix(c, ramp(['#dcff72', '#5fd070', '#2c7f8c', '#5a4cc4'], dp + .2 * (st_ - .5)), k); e_ = lerp(e_, .24 - .08 * dp, k)
+    k = smooth(.22, .42, lc[:, 1]) * smooth(.080, .055, X1) * (ql < .66); c = mix(c, X('#ff62b0'), .85 * k); k = smooth(1.12, .88, np.linalg.norm((P - NOSE_) / V(.036, .030, .036), axis=1)); c = mix(c, X('#ff5fa8'), k)
+    k = np.exp(-(np.linalg.norm(P - CORE, axis=1) / .15) ** 2); c = mix(c, X('#f4ffb8'), .75 * k); e_ = e_ + .35 * k; return c * .74, c * e_[:, None]
 def baked(v, f, S, fn, name, bi, **k):
     n = kit.normals(v, f); mi, f2, uv = kit.unwrap(v, f, n, S); v, n = v[mi], n[mi]; O, MK = kit.raster(uv, f2.astype(np.int64), np.concatenate([v, n], 1).astype(np.float32), S); m = MK.astype(bool); P, N = O[m][:, :3].astype(float), unit3(O[m][:, 3:6].astype(float)); r = fn(P, N)
     def im(a): z = np.zeros((S, S, a.shape[1])); z[m] = a; return kit.bleed(z, MK) if a.shape[1] == 3 else np.dstack([kit.bleed(np.repeat(z, 3, 2), MK)[..., :1]])
@@ -240,25 +257,37 @@ def baked(v, f, S, fn, name, bi, **k):
     if len(r) > 2: col = Image.fromarray(np.dstack([np.asarray(col), (im(r[2][:, None])[..., 0].clip(0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA')
     print(name, len(f), 'tris'); return dict(name=name, v=v, n=n, uv=uv, f=f2, w=wt(v, bi), color=col, emit=pic(r[1]), rough=.95, **k)
 def gas(bn, bi, one, S): return baked(*mesh_of(gasf, PF, .013 if os.environ.get('LOOK') else .0095, 34000, .06), 1024 if os.environ.get('LOOK') else 1536, gaspaint, 'gas', bi)
-def hazepaint(P, N): w = noise3(P * V(1, .55, 1) + 9, 5.0, 3); a = smooth(.47, .66, w) * .42; c = mix(np.tile(X('#b8f04a'), (len(P), 1)), X('#f2ffc0'), smooth(.55, .7, w)); return c, c * .10, a * smooth(.36, .48, np.linalg.norm(P - LC - Fd * .14, axis=1)) * smooth(-.10, -.30, P[:, 2]) * smooth(.06, .20, P[:, 1])
-def haze(bn, bi, one, S): return baked(*mesh_of(lambda g: np.maximum(gasf(g) - .020 - .050 * noise3(g + 3, 5., 2), .006 - g[:, 1]), PF, .020, 6000, .12), 768, hazepaint, 'haze', bi, blend=True, double=True)
+def hazepaint(P, N): w = noise3(P * V(1, .55, 1) + 9, 5.0, 3); a = smooth(.42, .68, w) * .44; c = mix(np.tile(X('#b8f04a'), (len(P), 1)), X('#f2ffc0'), smooth(.55, .7, w)); return c, c * .10, a * smooth(.30, .44, np.linalg.norm(P - LC - Fd * .20, axis=1)) * smooth(-.10, -.30, P[:, 2]) * smooth(.06, .20, P[:, 1])
+def haze(bn, bi, one, S): return baked(*mesh_of(lambda g: np.maximum(gasf(g) - .016 - .075 * noise3(g + 3, 5., 2), .006 - g[:, 1]), PF, .020, 6000, .12), 768, hazepaint, 'haze', bi, blend=True, double=True)
 # ============================================================ three strings from the white stripe to the heart, the ring that is threaded on them, and the face of the listener in three soft strokes
-SV, SF, SU, SW, nb_ = [], [], [], [], 0; COL = dict(string=(0, .30), ring=(.30, .76), ink=(.76, 1.))
+SV, SF, SU, SW, nb_ = [], [], [], [], 0; COL = dict(string=(0, .30), ring=(.30, .76), ink=(.76, .90), spark=(.90, 1.))
 def addm(v, f, col, a, t, w):
     global nb_
     x0, x1 = COL[col]; SV.append(v); SF.append(np.asarray(f) + nb_); SU.append(np.c_[x0 + (x1 - x0) * (.06 + .88 * a), .01 + .98 * t]); SW.append(w); nb_ += len(v)
 def grid_f(n, m): return np.array([k for i in range(n - 1) for j in range(m - 1) for k in ([i * m + j, (i + 1) * m + j, i * m + j + 1], [i * m + j + 1, (i + 1) * m + j, (i + 1) * m + j + 1])])
 def tube(P, r, col, w, seg=7, flat=1., up=None):
     n = len(P); t = np.linspace(0, 1, n); T = unit3(np.gradient(P, axis=0)); U = unit3(np.cross(T, np.broadcast_to(V(.3, .2, 1) if up is None else up, T.shape))); Q = np.cross(U, T); a = np.arange(seg + 1) / seg * TAU; r = np.broadcast_to(r, n); v = (P[:, None] + (U[:, None] * np.cos(a)[None, :, None] + Q[:, None] * np.sin(a)[None, :, None] * flat) * r[:, None, None]).reshape(-1, 3); addm(v, grid_f(n, seg + 1), col, np.tile(np.arange(seg + 1) / seg, n), np.repeat(t, seg + 1), w if isinstance(w, str) else [(k, np.repeat(q, seg + 1)) for k, q in w(t)])
-HEART = V(0, 1.235, -.560); s0 = V(0, .757, .110); SD = unit(HEART - s0); SX = V(1, 0, 0); SY = unit(np.cross(SX, SD)); slen = np.linalg.norm(HEART - s0)
+HEART = CORE; s0 = V(0, .757, .110); SD = unit(HEART - s0); SX = V(1, 0, 0); SX = unit(SX - SD * SX[0] * SD[0]) if False else SX; SY = unit(np.cross(SX, SD)); slen = np.linalg.norm(HEART - s0)
 for i in (-1, 0, 1):
-    a0 = s0 + V(i * .058, -.010 * abs(i), 0); a1 = HEART + V(i * .030, 0, 0); t = np.linspace(0, 1, 90); P = a0 + (a1 - a0) * t[:, None]; vib = .0135 * np.sin(PI * t) ** .7 * np.sin(PI * (4 + i) * t + i); P = P + SY * vib[:, None]
+    a0 = s0 + V(i * .058, -.010 * abs(i), 0); a1 = HEART + V(i * .022, 0, 0); t = np.linspace(0, 1, 90); P = a0 + (a1 - a0) * t[:, None]; vib = .0135 * np.sin(PI * t) ** .7 * np.sin(PI * (4 + i) * t + i); P = P + SY * vib[:, None]
     P = np.vstack([catmull([K.hit(V(i * .040, .52, .30), V(0, 1, 0), .4)[0] - V(0, .010, 0), K.hit(V(i * .055, .52, .20), V(0, 1, 0), .4)[0] + V(0, .002, 0), P[0] + SD * .03], 12)[:-1], P[4:]]); tube(P, .0082, 'string', lambda t: [('chest', np.clip(1 - t / .16, 0, 1)), ('spine', np.clip(t / .16, 0, 1) * (1 - t)), ('tail5', np.clip(t / .16, 0, 1) * t)])
 RC_, RR_ = s0 + SD * slen * .60, .135; B('ring0', 'tail3', RC_); m, g = 60, 14; A, G = np.meshgrid(np.arange(m + 1) / m * TAU, np.arange(g + 1) / g * TAU, indexing='ij'); pf = 1 + .13 * np.cos(A * 9 + G) + .08 * np.cos(A * 4 - G + 2); mr = RR_ * .27 * pf * (1 + .22 * np.cos(A - 2.2)); R_ = RR_ + mr * np.cos(G); sl = SD
 addm((RC_ + SX * (R_ * np.cos(A))[..., None] + SY * (R_ * np.sin(A))[..., None] + sl * (mr * np.sin(G))[..., None]).reshape(-1, 3), grid_f(m + 1, g + 1), 'ring', G.ravel() / TAU, A.ravel() / TAU, 'ring0')
 def stroke(az, el, r, n=26): az, el = [gaussian_filter(np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(q)), q), 1.5, mode='nearest') for q in (az, el)]; P, d = onface(az, el, .0015); t = np.linspace(0, 1, n); tube(P, r * (.25 + .75 * np.sin(PI * t) ** .6), 'ink', 'tail6', 8, .75, d.mean(0))
-for q in (1, -1): stroke([q * 13, q * 18, q * 26, q * 34, q * 40], [11, 5.5, 3.5, 5.5, 11.5], .0100)
-stroke([-15, -8, 0, 8, 15], [-17, -21.5, -23, -21.5, -17], .0082)
+def lidline(q, n=30):  # shut eyes: light comes through the slit
+    t = np.linspace(0, 1, n); x = (.052 + .115 * t) * q; y = .028 - .030 * np.sin(PI * t ** .85) + .052 * t ** 1.6; o = LC + Ux * x[:, None] + Uy * y[:, None]; r = np.linspace(.40, .05, 176); f = gasf((o[:, None] + Fd * r[None, :, None]).reshape(-1, 3)).reshape(n, -1); z = gaussian_filter(r[np.argmax(f < 0, 1)], 1.4, mode='nearest'); tube(o + Fd * (z + .002)[:, None], .0105 * (.12 + .88 * np.sin(PI * t ** .8) ** .7), 'ink', 'tail6', 8, .7, Fd)
+for q in (1, -1): lidline(q)
+for k_ in range(1): n_a, n_b = 15, 20; A, G = np.meshgrid(np.linspace(-PI / 2, PI / 2, n_a), np.arange(n_b + 1) / n_b * TAU, indexing='ij'); addm((CORE + V(0, 0, 0) + .058 * np.stack([np.cos(A) * np.cos(G), np.sin(A), np.cos(A) * np.sin(G)], -1)).reshape(-1, 3), grid_f(n_a, n_b + 1)[:, ::-1], 'ink', (G / TAU).ravel(), (A / PI + .5).ravel(), 'tail6')
+def torus(c, ax, R0, r0, bn, sd):  # a smoke ring on its way out
+    B(bn, 'tail3', c); ax = unit(V(*ax)); u_ = unit(np.cross(V(0, 1, .01), ax)); w_ = np.cross(ax, u_); A, G = np.meshgrid(np.arange(43) / 42 * TAU, np.arange(11) / 10 * TAU, indexing='ij'); mr = r0 * (1 + .16 * np.cos(A * 7 + G + sd) + .20 * np.cos(A * 2 + sd)); R_ = R0 * (1 + .03 * np.cos(3 * A + sd)) + mr * np.cos(G); addm((V(*c) + u_ * (R_ * np.cos(A))[..., None] + w_ * (R_ * np.sin(A))[..., None] + ax * (mr * np.sin(G))[..., None]).reshape(-1, 3), grid_f(43, 11), 'ring', G.ravel() / TAU, A.ravel() / TAU, bn)
+torus((-.46, 1.52, -.10), (.10, .30, .95), .105, .025, 'ring1', 1.); torus((-.80, 1.56, .20), (.05, .36, .92), .160, .024, 'ring2', 4.)
+B('perch', 'root', [0, 0, 0]); RS = np.random.default_rng(21)
+for i in range(15):  # pink sparks jump out of the hair
+    a = rad(RS.uniform(-62, 40)); L_ = RS.uniform(.36, .60); o = h(RS.uniform(-.14, .14), .30, -.06) + V(RS.uniform(-.14, .14), np.cos(a), np.sin(a)) * L_; l = RS.uniform(.030, .062); d = unit(V(RS.uniform(-.5, .5), np.cos(a), np.sin(a))); u_ = unit(np.cross(d, V(1, .2, .3))); w_ = np.cross(d, u_); m = 5; an = np.arange(m + 1) / m * TAU; P = np.array([o - d * l] * (m + 1) + [o + (u_ * np.cos(k) + w_ * np.sin(k)) * l * .17 - d * l * .25 for k in an] + [o + d * l] * (m + 1)); addm(P, grid_f(3, m + 1), 'spark', np.tile(an / TAU, 3), np.repeat([.0, .5, 1.], m + 1), 'head')
+def wave(bn, bi, one, S):  # each stamp runs out over the ground as a wave of fog: three are on their way, the fourth is just beginning
+    c0 = STAMP; n, m = 40, 72; r = np.linspace(.05, .86, n); a = np.arange(m + 1) / m * TAU; R0, A0 = np.meshgrid(r, a, indexing='ij'); wob = 1 + .024 * np.cos(3 * A0 + 1) + .012 * np.cos(5 * A0 + R0 * 6); cr = lambda x: np.maximum.reduce([np.exp(-((x - q) / w_) ** 2) * k for q, w_, k in ((.17, .030, 1.), (.36, .040, .9), (.57, .050, .7), (.77, .055, .42))]); hh = .010 + .046 * cr(R0) * (1 + .22 * np.cos(A0 * 5 + R0 * 9)); v = np.stack([c0[0] + R0 * wob * np.sin(A0), hh, c0[2] + R0 * wob * np.cos(A0) * .92], -1).reshape(-1, 3); f = grid_f(n, m + 1); z = v[f[200]]; f = f if np.cross(z[1] - z[0], z[2] - z[0])[1] > 0 else f[:, ::-1]
+    T_ = 768; y, x = np.mgrid[0:T_, 0:T_] / (T_ - 1.); rr = .05 + .81 * y; th = x * TAU; q = np.c_[(rr * np.sin(th)).ravel(), (rr * np.cos(th)).ravel(), np.zeros(T_ * T_)]; n1 = noise3(q, 8., 4).reshape(T_, T_); k = cr(rr + .05 * (n1 - .5)); al = np.clip(k * (.35 + .9 * smooth(.32, .62, n1)) + .16 * smooth(.45, .7, n1), 0, .86) * smooth(.86, .70, rr) * smooth(.05, .10, rr); c = ramp(['#2c8a4a', '#6fcc2e', '#c4f64a', '#f6ffb4'], np.clip(.25 + .75 * k * (.6 + .7 * n1), 0, 1).ravel()).reshape(T_, T_, 3); im = lambda q: (srgb(q).clip(0, 1) * 255 + .5).astype(np.uint8)
+    return dict(name='haze2', v=v, n=kit.normals(v, f), uv=np.c_[np.tile(np.arange(m + 1) / m, n), np.repeat(np.linspace(0, 1, n), m + 1)], f=f, w=one(len(v), 'perch'), color=Image.fromarray(np.dstack([im(c), (al * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=Image.fromarray(im(c * (.30 * k)[..., None])), rough=.9, blend=True, double=True)
 def strings(bn, bi, one, S):
     v, f, u = np.vstack(SV), np.vstack(SF), np.vstack(SU); w = []
     for a, q in zip(SV, SW):
@@ -266,8 +295,8 @@ def strings(bn, bi, one, S):
         z = np.zeros((len(a), len(bn)), np.float32)
         for k, x in q: z[:, bi[k]] += x
         w.append(z / z.sum(1, keepdims=True))
-    y, x = np.mgrid[0:512, 0:512] / 511.; c = np.zeros((512, 512, 3)); e_ = c.copy(); R = lambda cs, q: ramp(cs, np.clip(q, 0, 1).ravel()).reshape(512, 512, 3); L = x < .30; g = R(['#ffffff', '#ffffff', '#f4ffdc', '#d6ff7a'], y); c[L] = g[L]; e_[L] = (g * .55)[L]
-    a = (x - .30) / .46 * TAU; L = (x >= .30) & (x < .76); g = R(['#2f9a3c', '#78ca2a', '#c4f64a', '#f2ffb4'], .46 + .22 * np.cos(y * TAU * 5 + a * 2.) + .26 * np.cos(a - 1.0)); c[L] = g[L]; e_[L] = (g * .22)[L]; L = x >= .76; c[L] = X('#14503a')
+    y, x = np.mgrid[0:512, 0:512] / 511.; c = np.zeros((512, 512, 3)); e_ = c.copy(); R = lambda cs, q: ramp(cs, np.clip(q, 0, 1).ravel()).reshape(512, 512, 3); L = x < .30; g = R(['#ffffff', '#f8fff0', '#ecffc0', '#c8ff5a'], y); c[L] = g[L]; e_[L] = (g * .34)[L]
+    a = (x - .30) / .46 * TAU; L = (x >= .30) & (x < .76); g = R(['#2f9a3c', '#78ca2a', '#c4f64a', '#f2ffb4'], .46 + .22 * np.cos(y * TAU * 5 + a * 2.) + .26 * np.cos(a - 1.0)); c[L] = g[L]; e_[L] = (g * .22)[L]; L = x >= .76; c[L] = X('#ecffa8') * .85; e_[L] = X('#dcff6a') * .40; L = x >= .90; g = R(['#ff3a9a', '#ff9ad0', '#ff3a9a'], y); c[L] = g[L]; e_[L] = (g * .32)[L]
     im = lambda q: Image.fromarray((srgb(q).clip(0, 1) * 255 + .5).astype(np.uint8)); print('strings', len(f)); return dict(name='strings', v=v, n=kit.normals(v, f), uv=u, f=f, w=np.vstack(w), color=im(c), emit=im(e_), rough=.55, double=True)
 _ep = hero.eye_paint
 def eye_paint(x, y, shape, **k):  # ripples run out from the pupil like rings on a drum skin
@@ -277,7 +306,7 @@ def eye_paint(x, y, shape, **k):  # ripples run out from the pupil like rings on
 hero.eye_paint = eye_paint; _ey = K._eyes
 def _eyes(iris, one, S=512): p = _ey(iris, one, S); v = p['v']; c_ = ECW * np.where(v[:, :1] < 0, [[-1, 1, 1]], [[1, 1, 1]]); d = unit3(v - c_); p['n'] = d; p['v'] = c_ + d * (ERW + .0022); p['rough'] = .10; return p
 K._eyes = _eyes
-K.extra = [strings, gas, haze]; _wg = kit.write_glb
+K.extra = [strings, gas, haze, wave]; _wg = kit.write_glb
 def write_glb(path, bones, parts, quality=90):
     bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + [g(bn, bi, one, 512) for g in K.extra], quality); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
     for m in j['materials']:
@@ -299,4 +328,7 @@ def plant(leg, sd, dz=0., dx=0., up=0., tip=0.):
     m = V(1 if sd == 'R' else -1, 1, 1); J = (K.fr if leg == 'f' else K.bk); A0, B0, C0 = [q * m for q in J[:3]]; toe = V(J[3][0], .0, J[3][2] + .08) * m; F = Rm(tip, 0, 0); W = toe + F @ (C0 - toe) + V(dx, up, dz); Rp, _ = world('chest' if leg == 'f' else 'hips'); S0 = world(leg + 'a' + sd)[1]; la, lb = np.linalg.norm(B0 - A0), np.linalg.norm(C0 - B0); v = W - S0; d = min(np.linalg.norm(v), (la + lb) * .995); v = unit(v); ca = (la * la + d * d - lb * lb) / (2 * la * d); pole = Rp @ (B0 - A0); pole = unit(pole - v * (pole @ v)); E_ = S0 + v * la * ca + pole * la * np.sqrt(max(0, 1 - ca * ca)); Ra = turn(Rp @ (B0 - A0), E_ - S0); K.pose[leg + 'a' + sd] = eul(Ra); R1 = Ra @ Rp; Rb = turn(R1 @ (C0 - B0), S0 + v * d - E_); K.pose[leg + 'b' + sd] = eul(Rb); K.pose[leg + 'c' + sd] = eul(F @ (Rb @ R1).T)
 K.pose = dict(spine=[-.03, 0, 0], chest=[-.05, .06, 0], neck=[-.04, .14, 0], head=[.04, .22, .10], jaw=[.045, 0, 0])
 plant('f', 'R', .12, .0, .19, .62); plant('f', 'L', -.03, .0); plant('b', 'R', -.05, .01); plant('b', 'L', .10, -.01)
+STAMP = world('fcL')[1] * V(1, 0, 1) + V(0, 0, .06)
+from wonder import wonder
+wonder(K, ends=[lambda A, N, q, P: (np.maximum(smooth(-.86, -1.02, P[:, 2]) * (P[:, 1] > .7), smooth(.30, .56, np.abs((P - LC) @ Ux)) * smooth(-.12, -.42, (P - LC) @ Fd)),)], into='smoke', trace='mist', power=tuple(float(x) for x in CORE), reach=.30, colors=['#2a5a96', '#78d23a', '#eaffa4'])  # ears and back of the echo run out into smoke; green mist stays where it walked
 K.save(res=.0068, tris=38000, head_tex=1.8)

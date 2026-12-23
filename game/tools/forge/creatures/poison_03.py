@@ -254,7 +254,7 @@ def _skin(P, N):
     for T_, w in GUIDE: d, j = T_.query(A, workers=-1); t = j / (T_.n - 1.); gd = np.maximum(gd, smooth(1.12, .88, d / (w * (np.sin(PI * np.clip(t * .80 + .20, 0, 1)) ** .5 * lerp(1., .45, t) + .02))))
     ex, ey, ez = (Q - EC).T; er = np.linalg.norm(Q - EC, axis=1); an = np.degrees(np.arctan2(Q[:, 1] - .17, Q[:, 2] - .16))
     for p0, r in zip(TEAR, (.0115, .0092, .0070)): dd = A - p0; yy = dd[:, 1] / r; w = np.where(yy > 0, np.clip(1 - yy / 2.4, 0, 1) ** .8, np.sqrt(np.clip(1 - yy * yy, 0, 1))); lat = np.hypot(dd[:, 0], dd[:, 2]) / r; gd = np.maximum(gd, smooth(1.1, .85, lat / (w + 1e-3)) * (yy > -1) * (yy < 2.4) * (lat < 3))
-    gc = mix(GOLD, X('#ffe8fb'), .55); c = mix(c, gc, gd); em += np.asarray(gc) * (.55 * gd)[:, None]; hm += .0012 * gd
+    gc = mix(GOLD, X('#ffe8fb'), .30) * .92; c = mix(c, gc, gd); em += np.asarray(gc) * (.20 * gd)[:, None]; hm += .0012 * gd
     # toes: drops of light, bright at the bottom where the light gathers
     D, j = PK.query(A, workers=-1); r = D / PR[j]; tb = smooth(1.45, 1.05, r); o = (A - np.array(PADS)[j]) / PR[j][:, None]; tc = ramp(['#ffffff', '#a8f6ff', '#4fd0ff', '#2f8cff'], np.clip(.42 + .50 * o[:, 1] + .10 * o[:, 2], 0, 1)); hl = smooth(.42, .26, np.linalg.norm(o - unit(V(.35, .80, .50)), axis=1)); tc = mix(tc, V(1, 1, 1), hl); c = mix(c, tc, tb); em = em * (1 - tb)[:, None] + tc * (tb * (.30 + .5 * hl))[:, None]; ro = lerp(ro, .10, tb)
     # eye socket, lip, nostril
@@ -275,5 +275,5 @@ def _eyes(iris, one, S=512):  # the drawn eye lies exactly on the ball of the ey
 K._eyes = _eyes
 K.pose = dict(chest=[-.03, .08, 0], head=[-.08, .20, .07], jaw=[-.028, 0, 0])
 from wonder import wonder
-wonder(K, ends=[lambda A, N, q, P: (smooth(-.58, -.98, P[:, 2]),)], into='petals', trace='blossoms', colors=['#2a148c', '#d048e0', '#ffc4f0'])  # the long cape comes loose at its tips; where it walks, flowers open. The glass belly is a real window already
+wonder(K, ends=[lambda A, N, q, P: (smooth(-.58, -.98, P[:, 2]),)], into='petals', trace='blossoms', power=(0., 1.115, -.045), reach=.50, colors=['#2a148c', '#d048e0', '#ffc4f0'])  # the long cape comes loose at its tips; where it walks, flowers open. The glass belly is a real window already
 K.save(res=.0052, tris=52000, head_tex=1.6)

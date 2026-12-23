@@ -4,7 +4,8 @@ same sand; this animal grew it. Calm, exact, a little vain about its work; it ho
 From nature: carapace with a notch between two brow lobes, one main pair of eyes and three small ones at each side, two little pincers for a mouth, seven back plates, eight legs
 in four matching pairs, keels on the tail that end in a tooth, a crusher and a cutter for claws.
 Its ring: the tail curls round until the sting nearly meets its own beginning.
-Motif: the drop. Big in the flasks, medium in the crusher and the marks on the plates, small in the eyes and at the sting. Colour 60 ink violet, 30 purple, 10 venom green (all that glows)."""
+Motif: the drop. Big in the flasks, medium in the crusher and the marks on the plates, small in the eyes and at the sting. Colour 60 ink violet, 30 purple, 10 venom green (all that glows).
+Power: the flasks of the tail, where the venom boils and breathes, and the sting, from which it falls in glowing drops that hiss on the ground."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import kit, struct
 from plans import *
@@ -212,4 +213,56 @@ def _eyes(iris, one, S=512):  # the eye always lies on top of the face, never cu
     p['v'] = v; return p
 K._eyes = _eyes
 K.pose = dict(chest=[-.04, .05, 0], head=[.03, .10, 0], tail0=[0, -.32, 0], tail1=[0, -.24, 0], tail2=[0, -.16, 0], tail3=[0, -.10, 0], faR=[-.04, .16, 0], faL=[.02, -.06, 0], fcL=OPEN, l0aR=[0, -.10, 0], l1aL=[0, .08, 0], l2aR=[0, -.06, 0])
+# ============================================================ the power at work: venom that glows, runs and hisses, and the breath that rises from it
+import struct
+from PIL import Image
+PI2 = 6.283185; SOL, MIS = [[], [], [], [], 0], [[], [], [], [], 0]; K.b.bone('perch', 'root', [0, 0, 0]); RX = np.random.default_rng(17)
+def putx(M, v, f, u, w): M[0].append(np.asarray(v, float)); M[1].append(np.asarray(f, int) + M[4]); M[2].append(u); M[3].append((w, len(v))); M[4] += len(v)
+def gridx(n, m): return np.array([k for i in range(n - 1) for j in range(m - 1) for k in ([i * m + j, (i + 1) * m + j, i * m + j + 1], [i * m + j + 1, (i + 1) * m + j, (i + 1) * m + j + 1])])
+def dropx(p, r, w, st=1.5, t0=0., t1=.9, n=8, m=9): a, q = np.linspace(-PI2 / 4, PI2 / 4, n), np.arange(m + 1) / m * PI2; k = np.sin(a); wd = np.cos(a) * (np.where(k > 0, 1 - .72 * np.clip(k, 0, 1) ** 1.3, 1) if st > 1.05 else 1.); putx(SOL, np.stack([np.outer(wd, np.cos(q)), np.outer(k * st, np.ones(m + 1)), np.outer(wd, np.sin(q))], 2).reshape(-1, 3) * r + p, gridx(n, m + 1), np.c_[np.tile(np.arange(m + 1) / m, n) * .34 + .02, np.repeat(np.linspace(t0, t1, n), m + 1)], w)
+def tubex(P, r, w, u0=.42, u1=.66, seg=6): n = len(P); T = unit3(np.gradient(P, axis=0)); A2 = unit3(np.cross(T, V(.31, .27, .91))); B2 = np.cross(T, A2); a = np.arange(seg + 1) / seg * PI2; r = np.broadcast_to(r, (n,)); putx(SOL, (P[:, None] + (A2[:, None] * np.cos(a)[None, :, None] + B2[:, None] * np.sin(a)[None, :, None]) * r[:, None, None]).reshape(-1, 3), gridx(n, seg + 1), np.c_[np.tile(lerp(u0, u1, np.arange(seg + 1) / seg), n), np.repeat(np.linspace(.01, .99, n), seg + 1)], w)
+def leafx(q, d, L_, w_, up, w, n=9): C = q + d * (np.linspace(0, 1, n) * L_)[:, None] + V(0, 1, 0) * (.10 * L_ * np.sin(PI2 / 2 * np.linspace(0, 1, n)))[:, None]; s_ = unit(np.cross(d, up)); x = np.linspace(-1, 1, 5); W_ = w_ * np.sin(PI2 / 2 * np.linspace(.03, 1, n) ** .8); nn = np.cross(s_, d); putx(SOL, (C[:, None] + s_ * (x[None] * W_[:, None])[..., None] + nn * (.35 * W_[:, None] * np.abs(x)[None] ** 1.6)[..., None]).reshape(-1, 3), gridx(n, 5), np.c_[np.tile(.70 + .28 * (x * .5 + .5), n), np.repeat(np.linspace(.01, .99, n), 5)], w)
+def puddlex(c0, R_, sd, w='perch'):  # a small mirror of venom with a rolled edge; bubbles stand in it and splashes jump up: it hisses
+    m, g = 32, 9; a = np.arange(m + 1) / m * PI2; r = np.array([.01, .35, .62, .80, .90, .96, 1.0, 1.03, 1.04]); hy = np.array([.55, .52, .48, .56, .86, 1., .72, .30, .0]) * .014; ed = 1 + .10 * np.cos(3 * a + sd) + .07 * np.cos(5 * a + 2 * sd) + .035 * np.cos(9 * a - sd); v = np.stack([c0[0] + (r[:, None] * R_ * ed[None]) * np.sin(a)[None], hy[:, None] * np.ones(m + 1)[None] + .001, c0[2] + (r[:, None] * R_ * ed[None]) * np.cos(a)[None] * .92], -1).reshape(-1, 3); f = gridx(g, m + 1); z = v[f[80]]; f = f if np.cross(z[1] - z[0], z[2] - z[0])[1] > 0 else f[:, ::-1]; putx(SOL, v, f, np.c_[np.full(len(v), .19), np.repeat([.42, .50, .62, .52, .22, .10, .40, .75, .95], m + 1)], w)
+    for k in range(5): a_ = sd * 1.7 + k * 2.4; dropx(c0 + V(np.sin(a_), 0, np.cos(a_)) * R_ * (.25 + .14 * k) + V(0, .008, 0), R_ * (.15 - .017 * k), w, 1., .0, .6, 7, 9)
+    for k in range(8): a_ = sd + k * PI2 / 8; dropx(c0 + V(np.sin(a_), 0, np.cos(a_)) * R_ * (.38 + .12 * (k % 2)) + V(0, .035 + .026 * ((k * 3) % 4), 0), .0062 + .0018 * (k % 3), w, 1.5, n=6, m=7)
+def wispx(C, wd, w, sd, twist=1.2, n=44, m=7):  # a breath: two thin veils that cross and turn round each other
+    C = catmull(C, n); t = np.linspace(0, 1, n); T = unit3(np.gradient(C, axis=0)); U = unit3(np.cross(T, V(.2, .1, .97))); Q = np.cross(T, U); W_ = np.interp(t, np.linspace(0, 1, len(wd)), wd); x = np.linspace(-1, 1, m)
+    for k in range(2): a = twist * PI2 * t * .5 + k * PI2 / 4 + sd; S_ = U * np.cos(a)[:, None] + Q * np.sin(a)[:, None]; N_ = np.cross(T, S_); v = (C[:, None] + S_[:, None] * (x[None] * W_[:, None])[..., None] + N_[:, None] * (.30 * W_[:, None] * np.cos(x * 2.4 + 6 * t[:, None] + sd))[..., None]).reshape(-1, 3); putx(MIS, v, gridx(n, m), np.c_[np.repeat(t, m) * .98 + .01, (np.tile(x * .5 + .5, n) + (int(sd * 7 + k) % 2)) / 2], w)
+def _pack(M, one): return dict(v=np.vstack(M[0]), n=kit.normals(np.vstack(M[0]), np.vstack(M[1])), uv=np.vstack(M[2]), f=np.vstack(M[1]), w=np.vstack([one(n, w) for w, n in M[3]]))
+def _im(q): return (srgb(np.clip(q, 0, 1)) * 255 + .5).clip(0, 255).astype(np.uint8)
+def venomx(one, S=512):
+    y, x = np.mgrid[0:S, 0:S] / (S - 1.); R = lambda cs, q: ramp(cs, np.clip(q, 0, 1).ravel()).reshape(S, S, 3); g = R(['#f3ff8a', '#d4fb4c', '#98ee3a', '#48d468', '#1fa08a', '#0f5a78'], y); g = mix(g, V(1, 1, 1), .8 * np.exp(-((x - .13) / .025) ** 2 - ((y - .62) / .10) ** 2)); c, e = g * .82, g * (.34 - .14 * y)[..., None]; L = (x >= .40) & (x < .69); g = R(STEM, y); c[L] = g[L]; e[L] = (g * (.05 + .30 * smooth(.6, 1., y))[..., None])[L]; L = x >= .69; xs = np.abs((x - .84) / .14); g = R(LEAF, y * .8 + .2 * xs); g = mix(g, X_LINE, .8 * np.maximum(smooth(.10, .03, xs), smooth(.86, .97, xs))); c[L] = g[L]; e[L] = (g * .06)[L]
+    print('venom', sum(len(q) for q in SOL[1])); return dict(name='venom', color=Image.fromarray(_im(c)), emit=Image.fromarray(_im(e)), rough=.35, double=True, **_pack(SOL, one))
+def hazex(one, S=512):
+    y, x = np.mgrid[0:S, 0:S] / (S - 1.); b_ = (y * 2) % 1; k = (y > .5) * 1.; wv = b_ + .13 * np.sin(x * 15 + 3 * k) + .06 * np.sin(x * 37 + 1); n1 = noise3(np.c_[x.ravel() * 9 + 5 * k.ravel(), wv.ravel() * 3.2, k.ravel() * 3], 1., 3).reshape(S, S); n2 = noise3(np.c_[x.ravel() * 5, wv.ravel() * 11, k.ravel() * 7 + 2], 1., 3).reshape(S, S); al = smooth(0, .42, b_) * smooth(1, .58, b_) * smooth(0, .06, x) * smooth(1., .45, x) * (.12 + .88 * smooth(.36, .68, .7 * n1 + .3 * n2)) * MISTA; c = ramp(MIST, np.clip(x * .95 + .25 * (n1 - .5), 0, 1).ravel()).reshape(S, S, 3)
+    return dict(name='hazex', color=Image.fromarray(np.dstack([_im(c), (al.clip(0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=Image.fromarray(_im(c * .30)), rough=.9, blend=True, double=True, **_pack(MIS, one))
+_wx = kit.write_glb
+def write_glbx(path, bones, parts, quality=90):
+    bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wx(path, bones, parts + [venomx(one), hazex(one)], quality); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
+    for m in j['materials']:
+        if m['name'] == 'hazex': m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
+    j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
+kit.write_glb = write_glbx; K.extra = list(getattr(K, 'extra', [])) + [lambda bn, bi, one, S: venomx(one), lambda bn, bi, one, S: hazex(one)]
+def Rmx(p, y, r): cx, sx, cy, sy, cz, sz = np.cos(p), np.sin(p), np.cos(y), np.sin(y), np.cos(r), np.sin(r); return np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1.]]) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @ np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
+def posed(bone, p):  # where a point of the rest pose is in the picture
+    pr = {q[0]: q[1] for q in K.b.bones}; a_ = {q[0]: np.asarray(q[2], float) for q in K.b.bones}; ch = []; n = bone
+    while n: ch.append(n); n = pr[n]
+    R, o, pm = np.eye(3), None, None
+    for m in ch[::-1]: o = a_[m] if o is None else o + R @ (a_[m] - a_[pm]); R = Rmx(*K.pose.get(m, [0, 0, 0])) @ R; pm = m
+    return o + R @ (np.asarray(p, float) - a_[bone])
+def toperch(p): return Rmx(*K.pose.get('root', [0, 0, 0])).T @ np.asarray(p, float)  # a place in the picture, for things on the ground
+def sproutx(x, z_, L_, sg, face):  # a strange sprout that curls up where venom fell
+    t = np.linspace(0, 1, 40); fi = PI2 / 4 + sg * PI2 * 1.35 * np.clip((t - .30) / .70, 0, 1) ** 1.5; dx = np.cumsum(np.c_[np.cos(fi), np.sin(fi)] * (L_ * 2.6 / 40 * (1 - .78 * t))[:, None], 0); ax = V(np.cos(face), 0, -np.sin(face)); C = V(x, -.004, z_) + ax * dx[:, :1] + V(0, 1, 0) * dx[:, 1:]; Rr = Rmx(*K.pose.get('root', [0, 0, 0])).T; C2 = C @ Rr.T; tubex(C2, L_ * np.interp(t, [0, .2, .9, 1], [.085, .062, .032, .044]), 'perch')
+    for j, s2 in ((6, 1), (10, -1), (14, 1), (18, -1)): d_ = unit(ax * s2 + V(0, .5, 0)) @ Rr.T; q = C2[j]; tt = np.linspace(0, 1, 5); tubex(q + d_ * (tt * L_ * .20)[:, None], L_ * .034 * (1 - .96 * tt), 'perch', .42, .66, 5)
+    for s2 in (1, -1): d_ = unit(ax * .8 * s2 + V(0, .55, 0) + np.cross(ax, V(0, 1, 0)) * .45 * s2) @ Rr.T; leafx(C2[4], d_, L_ * .72, L_ * .17, V(0, 1, .4), 'perch')
+STEM, LEAF, X_LINE = ['#2a1850', '#4a2688', '#7d38d0', '#b8ff4a'], ['#2a1850', '#4a2688', '#7d38d0'], hexc('#c79bff'); MIST, MISTA = ['#e6ff8a', '#b4f55a', '#7fdc6a', '#a78af0', '#c79bff'], .80
+for i, L_ in ((1, .20), (2, .24), (3, .28), (4, .26), (5, .30)):  # warm breath that slips out at the necks of the flasks and curls up
+    a = J[i]; sd = 1 if i % 2 else -1; wispx([a + V(.05 * sd, .03, 0), a + V(.085 * sd, .08 + .1 * L_, -.01), a + V(.055 * sd, .06 + .45 * L_, -.03), a + V(.10 * sd, .05 + .75 * L_, -.045), a + V(.06 * sd, .05 + 1.1 * L_, -.05)], [.018, .036, .046, .050, .030], f'tail{i}', i * .9)
+q_ = e_[-1] - V(0, r_ * 2.95, 0); y0 = posed('tail5', q_)[1]; y = .075
+for k in range(4): dropx(q_ - V(0, y, 0), .0165 - .0018 * k, 'tail5', 1.8, n=7, m=8); y += .075 + .022 * k
+g0 = posed('tail5', q_) * V(1, 0, 1); puddlex(toperch(g0), .115, 2.); puddlex(toperch(g0 + V(-.20, 0, .10)), .045, 5.); puddlex(toperch(g0 + V(.15, 0, .16)), .034, 8.)
+for sd, x in ((.4, .02), (2.3, -.05)): wispx([toperch(g0 + V(x, .01, 0)), toperch(g0 + V(x + .05, .09, .01)), toperch(g0 + V(x - .02, .17, .0)), toperch(g0 + V(x + .04, .26, -.02))], [.045, .050, .046, .026], 'perch', sd)
+from wonder import wonder
+wonder(K, power='tail5', trace='bubbles', colors=['#53308c', '#8cec1c', '#eaffb0'])
 K.save(res=.0068, tris=52000, head_tex=1.6)

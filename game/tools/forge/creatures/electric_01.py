@@ -139,7 +139,7 @@ def puffdrum(seed):
     for a, R, y, r in ((-.9, .84, -.36, .30), (-.25, .98, -.40, .36), (.42, .92, -.34, .33), (1.05, .86, -.40, .28), (1.9, .74, -.44, .26), (2.7, .72, -.46, .24), (3.6, .74, -.46, .25), (4.5, .78, -.42, .27), (.05, 1.18, -.62, .26), (.62, 1.06, -.66, .22), (-.62, 1.04, -.70, .22), (0, .70, -.98, .34), (1.5, .45, -1.02, .30), (-1.6, .48, -.98, .28), (3.0, .35, -1.00, .26), (.2, .95, -.98, .20)): a += g.uniform(-.15, .15); r *= g.uniform(.9, 1.1); S_ph.append((R * np.cos(a), y + g.uniform(-.04, .04), R * np.sin(a), r, r))
     s = .055; G_ = np.arange(-1.65, 1.65, s); X, Y, Z = np.meshgrid(G_, G_, G_, indexing='ij'); d = np.full(X.shape, 9.)
     for x, y, z, r, ry in S_ph: e_ = (np.sqrt(((X - x) / r) ** 2 + ((Y - y) / ry) ** 2 + ((Z - z) / r) ** 2) - 1) * min(r, ry); t = np.clip(.5 + .5 * (d - e_) / .16, 0, 1); d = d * (1 - t) + e_ * t - .16 * t * (1 - t)
-    v, f, _, _ = marching_cubes(d, 0.); v = v * s - 1.65; v, f = fs.simplify(v.astype(np.float32), f[:, ::-1].astype(np.int32), target_count=1500, agg=3); v = v.astype(float); t0 = v[f]; nn = np.cross(t0[:, 1] - t0[:, 0], t0[:, 2] - t0[:, 0]); f = f if (nn * (t0.mean(1) - V(.1, -.5, 0))).sum() > 0 else f[:, ::-1]; return v, f
+    v, f, _, _ = marching_cubes(d, 0.); v = v * s - 1.65; v, f = fs.simplify(v.astype(np.float32), f[:, ::-1].astype(np.int32), target_count=1000, agg=3); v = v.astype(float); t0 = v[f]; nn = np.cross(t0[:, 1] - t0[:, 0], t0[:, 2] - t0[:, 0]); f = f if (nn * (t0.mean(1) - V(.1, -.5, 0))).sum() > 0 else f[:, ::-1]; return v, f
 def spin(pf, seg=32):
     v = np.array([V(r * np.cos(t), y, r * np.sin(t)) for r, y in pf for t in np.arange(seg) / seg * 6.2832]); f = np.array([t for i in range(len(pf) - 1) for j in range(seg) for t in ([i * seg + j, i * seg + (j + 1) % seg, (i + 1) * seg + j], [i * seg + (j + 1) % seg, (i + 1) * seg + (j + 1) % seg, (i + 1) * seg + j])]); t0 = v[f[seg]]; return v, f if np.cross(t0[1] - t0[0], t0[2] - t0[0])[1] > 0 else f[:, ::-1]
 DVS = [puffdrum(q) for q in (4, 9, 15)]; DISC, DSF = spin([(.0, .055), (.30, .050), (.60, .030), (.90, .0)]); BAND, BDF = spin([(.86, -.02), (.875, .055), (.93, .095), (1.0, .100), (1.055, .055), (1.075, -.02), (1.05, -.13), (.98, -.20), (.90, -.24)])
@@ -150,27 +150,27 @@ for i, (p, ax, r) in enumerate(SLOT):
         continue
     for v, f, pal in ((DV @ TW.T, DF, 'puff'), (BAND, BDF, 'band'), (DISC, DSF, 'skinD')): K.parts.append(((p + (v * r) @ R.T, f, np.c_[np.full(len(v), 2 * K.T(pal) + .5), np.zeros(len(v))]), 8, f'drumorb{i}', False))
 # ------------------------------------------------------------ real lightning: a bright core inside a violet skin of light, jagged, branching, tapering
-K.pal('core', ['#fff0a0', '#fffdf0', '#fffdf0'], glow=1.); K.pal('halo', ['#d9c8ff', '#8a68ff', '#4a2fd8'], glow=.85)
+K.pal('core', ['#fff0a0', '#fffdf0', '#fffdf0'], glow=1.); K.pal('halo', ['#c9a8ff', '#7d4dff', '#4a22e0'], glow=.85)
 def strike(a, c_, bow, amp, r_, seed, br=4, dep=1, tip=(.55, .55)):
     """One stroke from a to c_: [(points, radii)], the first is the stem, then its branches."""
     g = np.random.default_rng(seed); a, c_ = np.asarray(a, float), np.asarray(c_, float); l = np.linalg.norm(c_ - a); n = max(6, int(l / .052)); u = np.linspace(0, 1, n + 1); P = a + (c_ - a) * u[:, None] + np.asarray(bow, float) * (4 * u * (1 - u))[:, None]; D = np.zeros((n + 1, 3))
-    for m, k in ((3, 1.), (7, .60), (15, .38), (n, .26)):
+    for m, k in ((3, 1.), (7, .60), (15, .38), (n, .16)):
         q = np.sort(np.r_[0, np.linspace(0, 1, m + 1)[1:-1] + g.uniform(-.3, .3, max(m - 1, 0)) / m, 1]); d = g.normal(size=(len(q), 3)); d /= np.linalg.norm(d, axis=1, keepdims=True) + 1e-9; d[0] = d[-1] = 0; D += k * np.stack([np.interp(u, q, d[:, i]) for i in range(3)], 1)
     P = P + D * amp * l; out = [(P, r_ * np.interp(u, [0, .12, .85, 1], [tip[0], 1, .85, tip[1]]))]
     for j in range(br):
-        i = int(n * np.clip((j + .7) / (br + .4) + g.uniform(-.05, .05), .08, .92)); t = unit(P[min(n, i + 2)] - P[max(0, i - 2)]); w = g.normal(size=3); w = unit(w - t * (w @ t)); an = np.radians(g.uniform(28, 55)); e_ = P[i] + (t * np.cos(an) + w * np.sin(an)) * l * g.uniform(.13, .26) * (1.1 - .5 * j / br); out += strike(P[i], e_, (0, 0, 0), amp * 1.15, r_ * .55, seed * 31 + j, 2 if dep and np.linalg.norm(e_ - P[i]) > .16 else 0, 0, (1., .08))
+        i = int(n * np.clip((j + .7) / (br + .4) + g.uniform(-.05, .05), .08, .92)); t = unit(P[min(n, i + 2)] - P[max(0, i - 2)]); w = g.normal(size=3); w = unit(w - t * (w @ t)); an = np.radians(g.uniform(28, 55)); e_ = P[i] + (t * np.cos(an) + w * np.sin(an)) * l * g.uniform(.15, .36) * (1.1 - .5 * j / br); out += strike(P[i], e_, (0, 0, 0), amp * 1.15, r_ * .55, seed * 31 + j, 2 if dep and np.linalg.norm(e_ - P[i]) > .16 else 0, 0, (1., .08))
     return out
-def lightning(S_, bn, back=None, flat=False, hw=3.0):
+def lightning(S_, bn, back=None, flat=False, hw=2.5):
     """Core: a thin tube. Light: four thin blades round it, so that from every side the core has a violet edge."""
     for P, R_ in S_:
-        T = unit3(np.gradient(P, axis=0)); n1 = unit3(np.cross(T, V(0, 1, 0) if flat else V(.31, .17, .93))); n2 = np.cross(T, n1); m = len(P); v, f, t = [], [], []; a = np.arange(5) / 5 * 6.2832; v0 = (P[:, None] + R_[:, None, None] * (np.cos(a)[None, :, None] * n1[:, None] + np.sin(a)[None, :, None] * n2[:, None])).reshape(-1, 3)
+        T = unit3(np.gradient(P, axis=0)); n1 = unit3(np.cross(T, V(0, 1, 0) if flat else V(.43, .15, .89))); n2 = np.cross(T, n1); n1, n2 = (n1, n2) if flat else ((n1 + n2) * .7071, (n2 - n1) * .7071); m = len(P); v, f, t = [], [], []; a = np.arange(5) / 5 * 6.2832; v0 = (P[:, None] + R_[:, None, None] * (np.cos(a)[None, :, None] * n1[:, None] + np.sin(a)[None, :, None] * n2[:, None])).reshape(-1, 3)
         f0 = np.array([q for i in range(m - 1) for k in range(5) for q in ([i * 5 + k, i * 5 + (k + 1) % 5, (i + 1) * 5 + k], [i * 5 + (k + 1) % 5, (i + 1) * 5 + (k + 1) % 5, (i + 1) * 5 + k])]); w = v0[f0[:10]]; f0 = f0 if (np.cross(w[:, 1] - w[:, 0], w[:, 2] - w[:, 0]) * (w.mean(1) - P[:2].mean(0))).sum() > 0 else f0[:, ::-1]
         put = lambda v, f, pal, t: K.parts.append(((v if back is None else back(v), f, np.c_[2 * K.T(pal) + np.clip(t, .02, .98), np.zeros(len(v))]), 8, bn, False)); put(v0, f0, 'core', np.full(len(v0), .7))
         for d in ((n1, -n1) if flat else (n1, n2, -n1, -n2)):
-            v = np.concatenate([P + d * R_[:, None] * .5, P + d * (R_ * hw)[:, None]]); f = np.array([q for i in range(m - 1) for q in ([i, i + 1, m + i], [i + 1, m + i + 1, m + i])]); put(v, np.vstack([f, f[:, ::-1]]), 'halo', np.r_[np.full(m, .05), np.full(m, .95)])
+            v = np.concatenate([P + d * R_[:, None] * .5, P + d * (R_ * hw)[:, None]]); f = np.array([q for i in range(m - 1) for q in ([i, i + 1, m + i], [i + 1, m + i + 1, m + i])]); k = np.r_[np.full(m, .05), np.full(m, .95)]; put(v, f, 'halo', k); put(v + np.cross(d, T)[np.r_[np.arange(m), np.arange(m)]] * 1e-4, f[:, ::-1], 'halo', k)
 for i in range(9):
     if EMPTY in (i, i + 1): continue
-    (p, _, r0), (q, _, r1) = SLOT[i], SLOT[i + 1]; d = unit(q - p); q_ = strike(p + d * r0 * 1.04 + V(0, 0, .03), q - d * r1 * 1.04 + V(0, 0, .03), (0, 0, 0), .11, .0120, 40 + i, 2, 0, (.8, .8)); lightning(q_, f'drumorb{i}'); LIT.append(np.vstack([w for w, _ in q_]))
+    (p, _, r0), (q, _, r1) = SLOT[i], SLOT[i + 1]; d = unit(q - p); q_ = strike(p + d * r0 * 1.04 + V(0, 0, .03), q - d * r1 * 1.04 + V(0, 0, .03), (0, 0, 0), .10, .0165, 40 + i, 2, 0, (.8, .8)); lightning(q_, f'drumorb{i}'); LIT.append(np.vstack([w for w, _ in q_]))
 # rain falls out of the flat base of the cloud, thins, and is gone before it reaches the ground
 g_ = np.random.default_rng(6)
 for n, (bn, par, C_, sx, sz, top, cnt) in enumerate((('veil0', 'spine', V(.17, 0, .06), .17, .17, .80, 26), ('veil1', 'hips', V(.20, 0, -.70), .20, .24, .78, 26), ('veil2', 'faR', V(1.02, 0, -.10), .10, .15, 1.02, 14))):
@@ -253,7 +253,7 @@ def skin(P, N):
     ed = (lb == 3) * np.exp(-(np.clip(dh - .016, 0, None) / .014)) * smooth(.004, .014, dh) * smooth(-.02, .05, q[:, 1]); c_ = mix(c_, hexc('#9a8cff'), ed * .40); em = em + hexc('#6a5cff') * (ed * .10)[:, None]
     # the strokes light his fur, and the knuckles are where they wake
     d = LTR.query(P, workers=-1)[0]; arm = lb == 2; d = np.where(arm, np.where(P[:, 0] > 0, ATR['R'].query(P, workers=-1)[0], ATR['L'].query(P, workers=-1)[0]), d); gl = np.exp(-(d / .16) ** 1.4) * (1 - .8 * (lb == 3)) * (1 - .85 * BEL_[O[:, 0].astype(int)]); c_ = mix(c_, hexc('#b7a6ff'), gl * .42); em = em + hexc('#7a5cff') * (gl * .34)[:, None]
-    kg = arm * np.exp(-(KNK.query(A, workers=-1)[0] / .042) ** 2); c_ = mix(c_, hexc('#ffe58a'), kg * .75); em = em + hexc('#ffc23a') * (kg * .55)[:, None]; return c_, hm, np.clip(ro, .22, .95), em
+    kg = arm * np.exp(-(KNK.query(A, workers=-1)[0] / .042) ** 2); c_ = mix(c_, hexc('#ffe58a'), kg * .75); em = mix(em, hexc('#ffc23a') * .80, kg); return c_, hm, np.clip(ro, .22, .95), em
 K._skin = skin; _pal = K._pal; SC = np.array([p for p, _, _ in SLOT]); SR = np.array([r for *_, r in SLOT]); BEAT = np.array([.30, .42, .60, .82, 1., .74, .50, 0., .34, .26])
 def drumpaint(P, N, kind):
     disc = kind == 1
@@ -303,13 +303,13 @@ KM = np.mean(K.kn, 0); FS = {c: G.at_('fb' + c, KM * V(1 if c == 'R' else -1, 1,
 def lit(S_):
     q = np.vstack([w for w, _ in S_]); LIT.append(back('chest')(q)); [LARM[c].append(back('fb' + c)(q)) for c in 'RL']
 A_R, A_L = FS['R'] + V(-.10, .06, .06), FS['L'] + V(.12, .06, .06)
-for sd, rad, bow, br in ((61, .0215, V(.0, .62, .34), 6), (83, .0115, V(.02, .36, .22), 4)):  # from fist to fist: each half hangs on its own fist
+for sd, rad, bow, br in ((61, .0270, V(.0, .62, .34), 6), (83, .0125, V(.02, .30, .20), 4)):  # from fist to fist: each half hangs on its own fist
     q = strike(A_R, A_L, bow, .050, rad, sd, br); P, R_ = q[0]; m = len(P) // 2; tp = np.interp(np.arange(6), [0, 5], [1, .1]); lit(q); lightning([(P[:m + 6], np.r_[R_[:m], R_[m:m + 6] * tp])] + [w for w in q[1:] if np.linalg.norm(w[0][0] - A_R) < np.linalg.norm(w[0][0] - A_L)], 'fbR', back('fbR')); lightning([(P[m - 5:], np.r_[R_[m - 5:m + 1] * tp[::-1], R_[m + 1:]])] + [w for w in q[1:] if np.linalg.norm(w[0][0] - A_R) >= np.linalg.norm(w[0][0] - A_L)], 'fbL', back('fbL'))
 for c, i, sg, sd in (('R', 9, 1, 7), ('L', 0, -1, 12)):  # up into the lowest drum on each side
-    p, ax, r_ = SLOT[i]; D_ = G.at_('chest', p + ax * .08 + V(.0, -r_ * .95, 0)); q = strike(D_, FS[c] + V(.10 * sg, .06, .02), V(.26 * sg, .05, .20), .050, .0190, sd, 5); lit(q); lightning(q, f'drumorb{i}', back(f'drumorb{i}'))
+    p, ax, r_ = SLOT[i]; D_ = G.at_('chest', p + ax * .08 + V(.0, -r_ * .95, 0)); q = strike(D_, FS[c] + V(.10 * sg, .06, .02), V(.26 * sg, .05, .20), .050, .0230, sd, 5); lit(q); lightning(q, f'drumorb{i}', back(f'drumorb{i}'))
 g_ = np.random.default_rng(21)
 for c, cnt in (('R', 7), ('L', 6)):  # sparks run over the ground from his knuckles
-    for j in range(cnt): an = np.radians(np.linspace(-115, 115, cnt)[j] + g_.uniform(-10, 10)); d = V(np.sin(an), 0, np.cos(an)); a = FS[c] * V(1, 0, 1) + d * .13 + V(0, .012, 0); l = g_.uniform(.34, .62); q = strike(a, a + d * l, (0, 0, 0), .085, .0082, 200 + j + 50 * (c == 'L'), 3, 0, (1., .1)); lightning([(np.c_[w[:, 0], np.full(len(w), .012), w[:, 2]], r_) for w, r_ in q], 'perch', None, True, 3.2)
+    for j in range(cnt): an = np.radians(np.linspace(-115, 115, cnt)[j] + g_.uniform(-10, 10)); d = V(np.sin(an), 0, np.cos(an)); a = FS[c] * V(1, 0, 1) + d * .13 + V(0, .012, 0); l = g_.uniform(.34, .62); q = strike(a, a + d * l, (0, 0, 0), .085, .0082, 200 + j + 50 * (c == 'L'), 3, 0, (1., .1)); lightning([(np.c_[w[:, 0], np.full(len(w), .012), w[:, 2]], r_) for w, r_ in q], 'perch', None, True, 2.2)
 LTR, ATR = cKDTree(np.vstack(LIT)), {c: cKDTree(np.vstack(LARM[c])) for c in 'RL'}
 from wonder import wonder
 BEL = np.isin(np.arange(NP0), GR['core'] + GR['base'])
@@ -318,4 +318,4 @@ def belly(A, N, q, P):  # one big calm window: chest and belly are the inside of
 def mist(A, N, q, P):  # the three peaks and the rim of the feet thin out into mist
     pk = np.maximum(smooth(2.52, 2.80, A[:, 1]), smooth(2.36, 2.54, A[:, 1]) * (A[:, 0] > .38)); ft = smooth(.12, .27, np.hypot(A[:, 0] - FT[0], A[:, 2] - FT[2])) * (A[:, 1] < .13) * (A[:, 2] < .10); return np.maximum(pk * (A[:, 2] < -.2), ft) * .92, 0, 0.
 wonder(K, sky='storm', window=[belly], colors=['#12123f', '#5f55d0', '#ffe45a'], heart=(0, 1.02, .30), ends=[mist], into='mist', trace='sparks')
-K.save(tris=83000)
+K.save(tris=77500)

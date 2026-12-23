@@ -1,4 +1,5 @@
 """ICE 1. Snow leopard, lead of the ice class. IRBISAR, the Ghost of the High Pass.
+Power: the crystal mane, it has just torn loose from the fur and flies outward in three rings, Crystal Mane; behind it the whole body streams away as snow.
 ONE IDEA: a leopard in front, and from the ribs back only falling snow that still walks. You see him coming; when you turn round there was never anybody there.
 WHAT CANNOT BE:
   * behind the ribs there is no body. There is a snowfall in the shape of a cat: haunches, legs and a plume of a tail, blue dusk seen through it, and the hind paws dissolve before they touch. He leaves no tracks.
@@ -205,6 +206,15 @@ for r_, (R_, m_, L_, w, o_) in enumerate(((.060, 9, .100, .0150, .10), (.074, 18
         if r_ == 0: shard(p - HA * .02, HA + d * .16, d, L_ * g, w, 'ice', 'head', .7, -.10)
         else: fuzz(p - HA * .006, HA + d * o_, d, L_ * g ** .5, w, 'head', 'white', .08, .0, rj(.6), mirror=True)
 K.claw(.62)
+# ================= HIS POWER: the mane has just let go. Three rings of crystals fly outward from the neck, each on its way with its own light
+MC, MT, _ = K.aim(K.nline, .70, 0.); MC = K.nline[int(.70 * (len(K.nline) - 1))]; ME = unit(MT); MU = unit(V(0, 1, 0) - ME * ME[1]); MX_ = V(1., 0, 0)
+for q in range(8): a = (q + .5) / 8 * 6.283; B(f'orb{30 + q}', 'neck', MC + (MX_ * np.sin(a) + MU * np.cos(a)) * .62)
+for ring_, (m_, R_, L_, w, bk) in enumerate(((17, .47, .25, .036, .16), (19, .66, .185, .028, .30), (21, .86, .110, .019, .46))):
+    for i in range(m_):
+        a = (i + .5 * (ring_ % 2)) / m_ * 6.283 + rj(.06); d = MX_ * np.sin(a) + MU * np.cos(a)
+        if d[1] < -.72: continue
+        k = K.r.uniform(.78, 1.22); c0 = MC + d * R_ * K.r.uniform(.94, 1.08) - ME * bk * K.r.uniform(.8, 1.2); c0[1] = max(c0[1], .05); shard(c0, d - ME * .62 + V(rj(.1), rj(.1), 0), -ME, L_ * k, w * k ** .5, 'ice', f'orb{30 + int(a / 6.283 * 8) % 8}', .46, -.04, 0., False, prof=(.02, .66, 1., .80, .44, .0))
+        if ring_ == 2: shard(c0 + d * .15 - ME * .06, d - ME * .5, -ME, .040, .008, 'ice', f'orb{30 + int(a / 6.283 * 8) % 8}', .5, 0., 0., False)
 # ================= the snow itself
 SIDE_ = lambda bn: np.array([[({q: i for i, q in enumerate(bn)})[(q[:-1] + c) if q[-1] in 'LR' and q[:-1] + 'R' in bn else q] for c in 'LR'] for q in bn]); WIND = unit(V(.10, -.62, -.78))
 GV, GF = polygonise(GA, [-.6, -.02, -3.5], [.6, 2.3, .55], .0165); GV, GF = fs_.simplify(GV.astype(np.float32), GF.astype(np.int32), target_count=11000, agg=3); GV = GV.astype(float); GV[:, 1] = np.maximum(GV[:, 1], .004); GN = grads(GA, GV); fn_ = np.cross(GV[GF[:, 1]] - GV[GF[:, 0]], GV[GF[:, 2]] - GV[GF[:, 0]]); GF = GF[:, ::-1] if (fn_ * GN[GF].mean(1)).sum() < 0 else GF
@@ -223,6 +233,10 @@ for i in range(64):                                                             
     j = r.choice(len(GV)); ta = along(GV[j:j + 1])[0]; p = GV[j] + GN[j] * r.uniform(-.05, .05) + WIND * (r.exponential(.10) if i % 3 == 0 else 0)
     if p[1] > .06: v_, m_ = snowflake(p, frame(GN[j] + r.normal(size=3) * .35), r.uniform(.013, .032), .085); q_ = big.setdefault(BN[int(np.argmax(GW[j]))], ([], [])); q_[0].extend(v_); q_[1].extend(m_)
 for bn, (v_, m_) in big.items(): tris(v_, [.0] * len(v_), [0.] * len(v_), 'flake', bn, np.array(m_))
+B('perch', 'root', V(0, 0, 0)); gv, gm = [], []                                                                                                  # the ground answers: frost flowers open where his front paws stand (only for the picture)
+for i, (x_, z_, q_) in enumerate(((.46, .62, .150), (-.02, .74, .120), (.34, .92, .085), (-.40, .52, .140), (-.24, .78, .085), (.62, .36, .090), (-.58, .26, .080), (.10, .98, .060), (.66, .72, .055), (-.10, .40, .080))): v_, m_ = snowflake(V(x_, .006 + .0004 * i, z_), frame((rj(.10), 1, rj(.10))) @ rot(0, 0, i * 23), q_ * 1.25, .075); gv += v_; gm += m_
+tris(gv, [.2] * len(gv), [0.] * len(gv), 'flake', 'perch', np.array(gm))
+for i in range(30): a = i * 2.4; j = i % 4; c0 = V(*((.46, 0, .62), (-.02, 0, .74), (-.40, 0, .52), (.62, 0, .36))[j]) + V(np.sin(a), 0, np.cos(a)) * r.uniform(.015, .12); shard(c0 - V(0, .015, 0), V(np.sin(a) * .5, 1, np.cos(a) * .5), V(np.sin(a), .1, np.cos(a)), r.uniform(.05, .15), r.uniform(.009, .018), 'ice', 'perch', .5, 0., 0., False)
 def frostring(i, c, z, R, par):
     """A rosette that has come loose: an open ring in four dabs, with short needles growing out of it."""
     c = V(*c); B(f'orb{i}', par, c); Q = frame(z); X, Y, Z = Q.T; v, m = [], []
@@ -325,9 +339,11 @@ def step(J, n, dz, dy=0.):
 K.pose = dict(chest=[.03, .04, 0], neck=[.05, .20, 0], head=[-.08, .28, .05], tail0=[0, -.10, 0], tail1=[0, -.16, 0], tail2=[0, -.14, 0], tail4=[0, 0, -.10], tail5=[0, 0, -.12], tail6=[0, 0, .12], tail7=[0, 0, .20])
 step(FR, 'fR', .17, .05); step(FR, 'fL', -.13, .03); step(BK, 'bR', -.12, .04); step(BK, 'bL', .14, .04)
 dense_unwrap([(1.9, lambda c: (c[:, 2] > HC[2] - .10) & (np.linalg.norm(c - HC, axis=1) < .42) & (field(K.base, np.c_[np.abs(c[:, 0]), c[:, 1:]]) < .003))])
-def blown(A, N, q, P):
-    """The far half of the tail, the hind paws and the torn edge of the coat go over into falling snow."""
-    t = along(P); return (np.maximum(smooth(.42, .96, t), np.maximum(.62 * smooth(.30, .06, P[:, 1]) * (P[:, 2] < -.30) * (t == 0), .55 * smooth(.02, -.18, P[:, 2]) * smooth(-.34, -.20, P[:, 2]) * (P[:, 1] > .5))),)
+GAUZE = {}
+def blown(A, N, q, P, fall=False):
+    """The far half of the tail, the hind paws and the torn edge of the coat go over into falling snow. The see-through sheets already fade by themselves, from them snow only falls (fall)."""
+    if not GAUZE: c = cloths({q_[0]: i for i, q_ in enumerate(b.bones)}, len(b.bones)); GAUZE["t"] = cKDTree(np.vstack([q_["v"] for q_ in (c if isinstance(c, list) else [c])]))
+    t = along(P); return ((1. if fall else GAUZE["t"].query(P)[0] > 1e-3) * np.maximum(smooth(.42, .96, t), np.maximum(.62 * smooth(.30, .06, P[:, 1]) * (P[:, 2] < -.30) * (t == 0), .55 * smooth(.02, -.18, P[:, 2]) * smooth(-.34, -.20, P[:, 2]) * (P[:, 1] > .5))),)
 from wonder import wonder
-wonder(K, ends=[blown], into='snow', trace='none')
+wonder(K, ends=[blown], into='snow', shed=[lambda *q: blown(*q, fall=True)], trace='frost', power=tuple(MC), reach=.90)
 K.save(tris=36000, head_tex=1.)

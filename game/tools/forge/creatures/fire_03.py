@@ -6,6 +6,7 @@ Animal family: bird of prey: hooked beak, brow, talons, scythe wings.
 EYE: round and sunk deep, a coal: black heart, a crown of small flames round it, a dark crust.
 HIS RING: the twig bent into a hoop under his foot; where its two ends cross, it burns; one soot-black feather is tied below.
 MOTIF: the scythe / the blade that burns at its tip. COLOUR: blue-black ash; fire from pale gold through orange and crimson to a violet smoke edge; the one bright accent is the fresh green of the shoots.
+Power: the burning wing tips, a dozen feather ends tear loose and fly out in a wide fan with fire streaming behind them, the grass under him catches in a line, Tipfeather Fan.
 Feather tools (quill, hug, lay, loft) follow the ones written for sky_01."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
@@ -28,6 +29,7 @@ class Hawk(Beast):
     def _pal(s, p, t, x, P, N, wob=0.):
         if p.get('wood'): return woodpaint(P, t)
         if p.get('horn'): return hornpaint(P, N)
+        if p.get('scorch'): return scorchpaint(t, P)
         if p.get('fire'): return firepaint(t, x, P)
         if p.get('leaf'):
             vn = np.maximum(smooth(.16, .04, x), smooth(.80, .97, np.abs((((t - x * .30) * 6) % 1) - .5) * 2) * .8) * smooth(1., .8, t); c = ramp(['#0f4a26', '#1f8a35', '#55c83c', '#b4f060'], np.clip(.15 + .75 * t + .30 * x, 0, 1)); c = mix(c, X_('#d8ff8a'), vn * .75); return c, .001 * vn, np.full(len(t), .5), c * (.05 + .22 * vn)[:, None]
@@ -233,6 +235,19 @@ B('orbt', 'tail2', T0 + V(0, .2, -1.5)); B('orbf', 'bdR', HM + V(0, .5, 0))
 for i in range(20): u = CR.uniform(.30, 1.); far = u > .56; spark(root(u) + wdir(u) * float(LEN(u)) * CR.uniform(1.12, 1.38) + V(*CR.uniform(-.06, .06, 3)), CR.uniform(.005, .011), 'orbwR' if far else 'orbsR', True)
 for i in range(12): spark(T0 + V(CR.uniform(.24, .50), CR.uniform(.10, .55), -CR.uniform(1.1, 1.75)), CR.uniform(.005, .012), 'orbt', True)
 for i in range(12): spark(hoop(JOIN) + UPW * CR.uniform(.35, .95) + V(*CR.uniform(-.14, .14, 3)), CR.uniform(.006, .013), 'orbf', False)
+# ================= his power: the ends of the wings let go and fly out like a fan, every one dragging its own fire
+for i in range(8):
+    t = i / 7; u = .12 + .88 * t; d, n = wdir(u), wn(u); q = np.cross(d, n); R0 = float(LEN(u)) * (1.17 + .13 * (i % 2)) + .17; L_ = .23 + .14 * t; pt = root(u) + d * R0 + q * (-.10 * R0) + V(0, 0, -.05 * (i % 3)); dd = unit(d + q * (-.16 + .05 * (i % 3))); bn = 'orbwR' if u > .56 else 'orbsR'; w_ = lambda t_, bn=bn: [(bn, 1.)]
+    tt = np.linspace(0, 1, 9); card(pt + dd * (L_ * .55 - tt * (L_ * 1.9))[:, None] + n * (.06 * np.sin(tt * 4 + i) * tt)[:, None] + q * (.05 * np.sin(tt * 5 + i * 2) * tt)[:, None], (.050 + .022 * t) * np.interp(tt, [0, .12, .4, 1], [.35, .95, 1., .7]), n, 9 + (i * 2) % 7, w_, camber=.25)
+    card(pt + dd * (np.linspace(-.35, 1., 6) * L_)[:, None] + n * .012, .036 + .016 * t, n, (i * 2 + 1) % 9, w_, camber=.25, cut_=(.30, 1.))
+for i in range(26): u = CR.uniform(.1, 1.); far = u > .56; spark(root(u) + wdir(u) * (float(LEN(u)) * CR.uniform(1.2, 1.55) + .12) + V(*CR.uniform(-.09, .09, 3)), CR.uniform(.006, .015), 'orbwR' if far else 'orbsR', True)
+# the air behind him burns: broad flames from the back of the wings and the shoulders
+for i, (u, L_, w, dy) in enumerate(((.02, .95, .150, .55), (.12, .88, .140, .40), (.24, .80, .130, .22), (.36, .74, .125, .08), (.47, .78, .120, -.02))): p0 = root(u) + wn(u) * -.07; n = wn(u); card(flow(p0, V(*(wdir(u) * .55)) + V(.10, dy, -.75), L_, (.05, .05, 0), (0, .20, 0), 13, 1.0, i * 1.9), w * np.interp(np.linspace(0, 1, 13), [0, .2, .6, 1], [.6, 1., 1.05, .85]), n, 9 + (i * 3 + 1) % 7, (lambda t_, bn=wb(u): [(bn, 1.)]))
+# ================= the ground answers: a burned strip, the grass stands in flames along its edge and is already green again in the middle
+B('perch', 'root', V(HM[0], .0, HM[2])); pal('scorch', ['#1c1315']); K.pals['scorch']['scorch'] = 1
+def ground(c, r0, r1, rows=8, m=54): rr, a = np.meshgrid(np.linspace(0, 1, rows) ** .85, np.arange(m) / m * 2 * PI, indexing='ij'); e_ = 1 + .34 * (noise3(np.c_[np.cos(a[0]), np.sin(a[0]), 0 * a[0] + 4], 2.6, 3) - .5) * 2; v = np.stack([c[0] + rr * r0 * e_ * np.cos(a), .0065 - .010 * rr ** 6, c[2] + rr * r1 * e_ * np.sin(a)], -1).reshape(-1, 3); f = np.array([x for i in range(rows - 1) for j in range(m) for k in [(j + 1) % m] for x in ([i * m + j, i * m + k, (i + 1) * m + j], [i * m + k, (i + 1) * m + k, (i + 1) * m + j])]); g = np.cross(v[f[5, 1]] - v[f[5, 0]], v[f[5, 2]] - v[f[5, 0]]); f = f if g[1] > 0 else f[:, ::-1]; K.parts.append(((v, f, np.c_[rr.ravel() * .9995 + 2 * K.T('scorch'), a.ravel() / (2 * PI)]), 8, 'perch', False))
+GC = V(HM[0] * .6, 0, HM[2] - .05); ground(GC, .66, .62); PB = lambda t_: [('perch', 1.)]
+for i in range(15): a = np.radians(-150 + 300 * i / 14 + 6 * np.sin(i * 2.3)) + .2; r = .54 + .06 * np.sin(i * 1.7); p0 = GC + V(np.sin(a) * r, 0, np.cos(a) * r * .95); L_ = CR.uniform(.13, .30) * (.75 + .45 * (i % 3 == 0)); card(flow(p0, (.10 * np.sin(i * 3), 1, -.12), L_, (.05, 0, .04), (0, 0, -.12), 8, .9, i), L_ * .24, V(np.sin(a), .1, np.cos(a) + .5), 9 + i % 7, PB, mirror=False, camber=.3)
 # ================= colours of the added parts
 def woodpaint(P, t):
     """Bark that has begun to burn: long fissures, and embers that eat outwards from the crossing."""
@@ -240,6 +255,8 @@ def woodpaint(P, t):
 def firepaint(t, x, P):
     """Fire: a hot yellow heart low in the tongue, orange body, deep red skin that thins out to the tip."""
     q = np.clip(t * 1.05 + .42 * x ** 1.5 * smooth(0, .35, t) + .18 * (noise3(P, 14., 3) - .5), 0, 1); c = ramp(['#ffc23c', '#ff9a1a', '#fb6a0c', '#d6340a', '#7c1508'], q); return c, np.zeros(len(t)), np.full(len(t), .9), c * (.62 - .22 * q)[:, None]
+def scorchpaint(t, P):
+    l, i, e = cracks(P * V(1, 0, 1), .22, 4, .6, .05); n1, n2 = noise3(P, 7., 3) - .5, noise3(P, 40., 3) - .5; c = ramp(['#0e0b0d', '#1b1517', '#2c2326', '#43373a'], np.clip(.40 + .55 * (i - .5) + .5 * n1 + .5 * n2, 0, 1)); h_ = smooth(1.02, .45, t + .35 * n1); w_ = lerp(.007, .036, h_); hot = smooth(w_, w_ * .3, e) * smooth(.02, .2, h_); ha = smooth(w_ * 4.5, w_, e) * h_; hc_ = ramp(['#8a1a06', '#ff5410', '#ffb040'], h_); c = mix(mix(c, X_('#7a1c08'), ha * .8), hc_, hot); return c, -.009 * smooth(.09, .0, e) + .004 * n2, np.full(len(t), .8), X_('#ff4a10') * (ha * .35)[:, None] + hc_ * (hot * .95)[:, None]
 def hornpaint(P, N):
     q = K.hp(P); y, z = q[:, 1], q[:, 2]; up_ = y > -.044 - .10 * np.maximum(z - .22, 0); cz = z - .247 + .22 * (y - .01); ce = smooth(.004, -.004, cz) * up_; c = ramp(['#3a2a26', '#241a19', '#120d0d', '#1c1514'], np.clip((z - .24) / .09, 0, 1)); c = c * (1 + .14 * np.sin(z * 260 + y * 90))[:, None]; c = mix(c, ramp(['#ffc85a', '#ff9a2a', '#e06618'], np.clip((z - .185) / .065, 0, 1)), ce); c = c * (1 - .5 * np.exp(-(cz / .0045) ** 2) * up_)[:, None]; nst = smooth(1.15, .8, np.hypot((z - .224 + .35 * (y - .022)) / .0070, (y - .022) / .0145)) * (np.abs(q[:, 0]) > .006); c = mix(c, X_('#200c06'), nst); tm = np.exp(-((y + .046 + .30 * np.maximum(z - .262, 0)) / .0050) ** 2) * up_ * (z < .30); c = mix(c, X_('#ff9a34'), tm * smooth(.300, .255, z) * .55); ins = np.where(up_, smooth(-.45, -.8, N[:, 1]) * (y < -.030) * (z < .285), smooth(.45, .8, N[:, 1]) * (y > -.062)); c = mix(c, mix(X_('#5a120a'), X_('#d8451c'), smooth(.26, .14, z)), ins); return c, .0010 * ce, np.full(len(P), .36), c * (.04 * ce + .25 * ins)[:, None]
 def paint(P, N):

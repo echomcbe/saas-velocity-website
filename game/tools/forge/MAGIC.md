@@ -61,7 +61,8 @@ from wonder import wonder
 wonder(K,
        sky='night', window=['cape', K.m_region(0, (.0, .95, .10), (.30, .22, .40))],   # through these parts you look into a night sky
        ends=['tailtip', ('mane', .5)], into='stars',                                    # these parts dissolve into stars towards their tips
-       flow=['mane'], trace='light')                                                    # the mane ripples, its steps leave light
+       flow=['mane'], trace='light',                                                    # the mane ripples, its steps leave light
+       power=(0, 1.8, .62), reach=.34)                                                  # here its power gathers: this is where its attacks start
 K.save()
 ```
 
@@ -79,10 +80,12 @@ K.save()
 | `heart` | the middle of the window; light starts here and runs outwards. Left out: the middle of the marked window | `(x, y, z)` in metres |
 | `zoom` | above 1: the sky looks smaller and has more in it | `1` |
 | `pulse` | how strongly the glowing lines beat. 0 = still | `1` |
+| `power` | **every creature needs it.** The source from the power test: the element of the class lives here in the game, swells just before an attack, and the attack starts from exactly this place | a place `(0, 1.8, .62)` in metres, the name of a bone `'tail6'`, or the name of a colour made with `K.pal` (its middle) |
+| `reach` | how far the element reaches round the source, in metres. Left out: 13 % of the length or height of the creature | `.2` to `.6` for most |
 
 All 15 skies in one picture: `/tmp/claude-0/s/398885315569/scratchpad/work/vfx/wonder/skies.png` (each in the colours of one class; yours come from `colors`).
 
-**You get these for free, no marks needed:** everything you paint with `glow` pulses and light runs along it from the heart outwards (calm slow, angry fast, hurt flickers, asleep dim); a soft rim in the class colour at dusk and night. Bones named `orb*` circle, `ring*` turn, `veil*` sway, all on their own.
+**You get these for free, no marks needed:** everything you paint with `glow` pulses and light runs along it from the heart outwards (calm slow, angry fast, hurt flickers, asleep dim); a soft rim in the class colour at dusk and night. Three or more bones named `orb*` with the same parent circle round their middle, one or two only hover; bones named `ring*` turn and bones named `veil*` sway.
 
 **To make it good**
 - One big window beats five small ones. Give it a clear edge (`soft=.15`); it gets a thin line of light by itself. Never on the face, never across the eyes.
@@ -90,4 +93,6 @@ All 15 skies in one picture: `/tmp/claude-0/s/398885315569/scratchpad/work/vfx/w
 - `ends` need length: let at least a third of the lock, tail or leg fade, so it breaks into wisps. Feet that carry weight must not dissolve completely.
 - Use one sky, one `into` and one `trace` that tell the same story, and look at what the others of your class chose.
 - The build prints `wonder: window 13.3% ends 6.1% spots 9`. A window between 8 and 30 % looks best. `WARNING nothing was marked` means the place is wrong.
-- `draft.sh` and `final.sh` show windows, dissolving ends and what drifts off them. Pulse, flow, trace and circling parts move only in the game.
+- `power`: put it where the strongest attack in data/dex.json begins (between the horns, throat, tail tip, chest, claws), a little in front of or above the skin and never on the eyes. The game adds only small moving pieces of the element round it: flames, water spheres, ice blades, floating stones, a vine of leaves, turning signs, wind with feathers, small lightning, dancing dust, night smoke with moons, beams, venom drops. So still build the power itself into the model, as the power test says.
+- A finished model gets or moves its source without a new build: `/tmp/claude-0/s/398885315569/scratchpad/bl/bin/python tools/forge/wonder.py model.glb power=0,1.8,.62 reach=.34`. Write the same words into your creature file too, or the next build loses them.
+- `draft.sh` and `final.sh` show windows and dissolving ends. Pulse, flow, trace, power, circling parts and what drifts off the ends show only in the game.

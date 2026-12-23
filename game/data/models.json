@@ -3540,5 +3540,56 @@
   },
   "stage": 3,
   "lid": "#1c2f8f"
+ },
+ "fairy_10": {
+  "file": "assets/creatures/fairy_10.glb",
+  "far": "assets/creatures/fairy_10_far.glb",
+  "tris": 25990,
+  "head": [
+   0,
+   2.435,
+   0.9
+  ],
+  "H": 1,
+  "lift": 0.22,
+  "pose": {
+   "hips": [
+    0,
+    0,
+    -0.17
+   ],
+   "neck": [
+    0,
+    0.12,
+    0
+   ],
+   "neck1": [
+    0,
+    0.2,
+    0
+   ],
+   "neck2": [
+    0,
+    0.2,
+    0
+   ],
+   "head": [
+    0.08,
+    0.22,
+    0.03
+   ],
+   "veil3": [
+    0,
+    0.15,
+    0
+   ],
+   "veil4": [
+    0,
+    0.25,
+    0
+   ]
+  },
+  "stage": 3,
+  "lid": "#cdbfd8"
  }
 }

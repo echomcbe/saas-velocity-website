@@ -92,8 +92,8 @@ zy = lambda z, y, x=0.: V(x, WL + y, z)
 arm = even(catmull([zy(.06, .12), zy(.30, .32), zy(.475, .66), zy(.46, 1.00), zy(.25, 1.25), zy(-.08, 1.30)], 200), 121)
 def belly(C, fl=1):
     """How far the wing stands out from the middle: round like a hand that holds something, the top leaning in. fl = -1: the same wing in the mirror."""
-    C = C.copy(); y, z = C[:, 1] - WL, C[:, 2]; q = np.clip((C[:, 1] - WL) / 1.29, 0, 1); C[:, 0] = (.175 * (1 - .35 * q) + .23 * np.sin(np.pi * np.clip(q * .86 + .04, 0, 1))) * (.05 + .95 * smooth(-1.54, -.62, C[:, 2]))
-    flank = np.max([r[0] * np.sqrt(np.clip(1 - ((y - c[0]) / r[1]) ** 2 - ((z - c[1]) / r[2]) ** 2, 0, 1)) for c, r in (((.155, -.06), (.245, .215, .40)), ((.185, .20), (.205, .215, .235)), ((.185, -.34), (.185, .165, .24)))], axis=0); C[:, 0] = np.maximum(C[:, 0], flank + .065 * smooth(0., .06, flank))      # the low feathers lie on the flank, never in it
+    C = C.copy(); y, z = C[:, 1] - WL, C[:, 2]; q = np.clip((C[:, 1] - WL) / 1.29, 0, 1); C[:, 0] = (.265 * (1 - .56 * q) + .23 * np.sin(np.pi * np.clip(q * .86 + .04, 0, 1))) * (.05 + .95 * smooth(-1.54, -.62, C[:, 2]))
+    flank = np.max([r[0] * np.sqrt(np.clip(1 - ((y - c[0]) / r[1]) ** 2 - ((z - c[1]) / r[2]) ** 2, 0, 1)) for c, r in (((.155, -.06), (.245, .215, .40)), ((.185, .20), (.205, .215, .235)), ((.185, -.34), (.185, .165, .24)))], axis=0); C[:, 0] = np.maximum(C[:, 0], flank + .045 * smooth(0., .06, flank))      # the low feathers lie on the flank, never in it
     return C
 def vane(u, n=40):
     """Middle line of feather u: 0 the innermost by the shoulder, 1 the outermost, which is the outline of the heart."""
@@ -141,7 +141,7 @@ zt = np.linalg.norm(np.diff(TP, axis=0), axis=1).sum(); print('train', zt); TW =
 TT = unit3(np.gradient(TP, axis=0)); TNn = unit3(V(0, 1, 0) - TT * TT[:, 1:2] + .75 * smooth(.45, .62, tu)[:, None] * V(.85, 0, .15)); [S.ribbon('train', TP + TNn * o_ + np.cross(TT, TNn) * (o2 * TW[:, None]), TNn, TW * f_, tw(tu), cup=.12, wave=w_ , freq=fr, ph=ph, k=9) for o_, o2, f_, w_, fr, ph in ((0., 0., 1., .16, 30, 0.), (.022, .22, .72, .34, 41, 2.), (-.020, -.24, .66, .30, 37, 4.))]; TS = np.cross(TT, TNn); TS = unit3(TS); rg = np.random.default_rng(4)
 def on_train(u, s): j = int(u * 109); return TP[j] + TS[j] * s * TW[j] + TNn[j] * .012, unit(TNn[j]), [(q, float(w[0])) for q, w in tw(np.array([u]))]
 def pad(p, n, r, wt, k0): R = align(unit(n)); a = np.linspace(.30, TAU - .30, 23); lob = (.86 + .14 * np.cos(a - np.pi) + .05 * np.sin(a * 3 + k0) + .10 * np.exp(-((np.abs(np.abs(a - np.pi) - 2.5)) / .4) ** 2)); a = a + k0; q = np.linspace(0, 1, 4)[:, None]; d = R[:, 0] * np.cos(a)[None, :, None] + R[:, 2] * np.sin(a)[None, :, None]; P = p + d * (q * r * lob)[..., None] + R[:, 1] * (r * (.30 * q ** 3 + .09 * np.sin(a * 4 + k0) * q ** 2))[..., None]; S.sheet('pad', P, np.tile(R[:, 1], (4, 23, 1)), .5 + .5 * q * np.sin(a)[None], q * np.cos(a)[None], wt)
-for i, (u, s_, r, kind) in enumerate(((.51, -.45, .070, 'p'), (.545, .40, .050, .1), (.585, -.30, .115, .45), (.625, .50, .080, 'p'), (.665, .0, .170, 1.), (.725, .55, .055, .5), (.745, -.50, .072, 'p'), (.79, .05, .115, .9), (.85, -.35, .055, .8), (.895, .20, .075, 1.))):   # they open on the way: buds at the tail, wide flowers behind
+for i, (u, s_, r, kind) in enumerate(((.585, -.30, .115, .45), (.625, .50, .080, 'p'), (.665, .0, .170, 1.), (.725, .55, .055, .5), (.745, -.50, .072, 'p'), (.79, .05, .115, .9), (.85, -.35, .055, .8), (.895, .20, .075, 1.))):   # they open on the way: buds at the tail, wide flowers behind
     p, n, wt = on_train(u, s_)
     if kind == 'p': pad(p, unit(n + V(.12 * np.sin(i * 2.), .1, .15 * np.cos(i))), r, wt, i * 1.7)
     else: cl = .85 * (1 - kind); S.flower(p, unit(n + V(.35, .25, .1)), r, wt, k0=i * .7, rows=((8, 1., .30 + cl), (7, .86, .72 + .6 * cl), (5, .62, 1.05 + .35 * cl)))

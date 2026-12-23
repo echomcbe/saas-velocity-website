@@ -53,7 +53,7 @@ def fur():
          lambda P, N: ['head' if z == 2 else LN[w] + ('aR' if j < 20 else 'bR') if z == 3 else 'tail0' if y < -.19 else 'chest' for z, w, j, y in zip(*zone(P), P[:, 2])], lambda P, N: bands(P), lift=lambda P, N: np.where(z_(P) == 2, .15, .34), width=.125, sway=.14, n0=120000)
 fur()
 # ================================================================ long fluff at throat and tail
-for k, (y, z, As, L, w, nm, li) in enumerate(((.330, .010, (0, 32, 64, 96), .100, .030, 'goldc', .46), (.290, .010, (16, 48, 80), .095, .030, 'gold', .40))):
+for k, (y, z, As, L, w, nm, li) in enumerate(()):
     for a in As: q, _ = K.hit(V(0, y, z), V(np.sin(D(a)), -.05, np.cos(D(a))), .5); down(q, V(.35 * np.sin(D(a)), -1, .10), L, w, 'chest', li, a > 1, m=9, n=4, name=nm)
 for e_l, As in ((40, (0, 60, 120, 180)), (0, (30, 90, 150)), (-35, (60, 120))):
     for a in As: q, _ = K.hit(V(0, .245, -.24), V(np.sin(D(a)) * np.cos(D(e_l)), np.sin(D(e_l)), -np.abs(np.cos(D(a))) * np.cos(D(e_l)) - .2), .4); down(q, V(.3 * np.sin(D(a)), .1, -1), .075, .026, 'tail0', .40, np.sin(D(a)) > .06, m=8, n=4, name='cream')
@@ -66,9 +66,9 @@ p, n_ = K.hit(h(0, .03, -.01), V(-.42, .85, .32), .4); bloom(p + n_ * .012, n_ +
 SHN = unit(V(-.18, .20, 1.)); SHU = unit(V(-.10, 1, 0) - SHN * (V(-.10, 1, 0) @ SHN)); SHP = V(-.150, .232, .318); leaf(SHP, SHN, SHU, .150, 'bcL', False, 0, .02, m=9)
 C = catmull([SHP - SHU * .010 - SHN * .006, SHP - SHU * .060 - SHN * .012, V(-.104, .150, .300), V(-.096, .105, .282)], 14); rope(C, np.linspace(.0062, .0050, 14), np.linspace(0, 1, 14), 'stem', 'bcL', V(1, 0, 0), 6)
 # ================================================================ three grains that will be lances one day
-for k, (p, r) in enumerate(((V(.270, .600, .100), .0190), (V(.020, .770, .020), .0165), (V(-.270, .660, .120), .0180))): B(f'orb{k}', 'root', p); K.ball(p, r, 'lance', f'orb{k}', mirror=False, sq=(1, 1.18, 1)); sprite(p, r * 3.6, f'orb{k}', 'light')
+for k, (p, r) in enumerate(((V(.350, .520, .140), .0190), (V(-.040, .850, -.040), .0165), (V(-.340, .560, .060), .0180))): B(f'orb{k}', 'root', p); K.ball(p, r, 'lance', f'orb{k}', mirror=False, sq=(1, 1.18, 1)); sprite(p, r * 3.6, f'orb{k}', 'light')
 # ================================================================ the mouth
-K.pal('tong', ['#2c1a10', '#5a3a1a', '#8a5a22']); K.hard2([h(.022, -.066, .168), h(.031, -.082, .180), h(.025, -.098, .186), h(.010, -.104, .184)], [.0085, .0085, .0062, .0014], 'tong', 'jaw', n=12, seg=8)
+K.pal('tong', ['#2c1a10', '#5a3a1a', '#8a5a22']); K.hard2([h(.013, -.068, .172), h(.021, -.079, .182), h(.017, -.091, .187), h(.004, -.097, .186)], [.0062, .0064, .0048, .0010], 'tong', 'jaw', n=12, seg=8)
 # ================================================================ painting
 stretch(G_, 'fairy_03', 'def put(M, name', 'def m_bands(')
 def m_bands(A, N, q, P): z = bands(P); ks = ('fd', 'fg', 'fa', 'fb', 'fc'); c = np.array([hexc(BC[k]) for k in ks]); return np.ones(len(A)), c[np.array([ks.index(k) for k in z])], .04

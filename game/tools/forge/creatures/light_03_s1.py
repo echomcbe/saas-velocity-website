@@ -53,9 +53,10 @@ down(K, keep, lambda P, N: np.where(hd(P), lerp(.024, .062, smooth(.01, .16, nea
      lambda P, N: np.where(wing(P), 'waR', np.where(hd(P) & (P[:, 1] > .70), 'head', np.where(by(P) & (P[:, 2] < -.18), 'tail0', np.where(P[:, 1] > .55, 'chest', np.where(P[:, 1] > .40, 'spine', np.where((P[:, 1] < .30) & (P[:, 0] > .05), 'baR', 'hips')))))), (0, .12, -.42), (.52, 1.22, .42), flow=flow, width=.44, lift=lambda P, N: np.where(near(P) < .06, .16, np.where(by(P), .42, .28)))
 # ---- skin under the down: coral throat behind the beak, gold feet, light round the sun
 def feet(A, N, q, P): g = smooth(.02, .07, np.hypot(A[:, 0] - .134, A[:, 2] - .034)) * (A[:, 1] < .10); return smooth(.21, .17, A[:, 1]), mix(ramp(['#ff9a5a', '#ff7a5c', '#ee5a74'], np.clip(A[:, 1] / .20, 0, 1)), X('#ffc84e'), g) * (1 - .22 * smooth(.3, -.7, N[:, 1]))[:, None], .10 * g
+def lidline(A, N, q, P): D = A - eb['c']; u, v = D @ eb['u'] / eb['z'], D @ eb['v'] / eb['z']; return smooth(.150, .060, poly(u, v, eb['shape'])) * (D @ eb['d'] > 0) * lerp(.35, 1., smooth(-.5, .2, v)), X('#54263a'), 0.   # only the edge of the lid itself, no brow
 def gape(A, N, q, P): return smooth(1.15, .85, np.linalg.norm((q - V(0, -.026, .128)) / V(.040, .026, .040), axis=1)), X('#b8244e'), .06
 def lit(A, N, q, P): d_ = np.linalg.norm(A - SC, axis=1); return .9 * np.exp(-((d_ - SR) / .10) ** 2), X('#ffdc7a'), .55
-K.coat('#ffd76a', '#fff0b4', '#ffb45c', 'slick', .05, marks=[feet, gape, lit, K.m_lid('#7a4028', .0022, .0055, .35)], tone=.10, gap=.2)
+K.coat('#ffd76a', '#fff0b4', '#ffb45c', 'slick', .05, marks=[feet, gape, lit, lidline], tone=.10, gap=.2)
 # ---- it peeps: breast out, head back, beak wide open, stubs thrown back, one foot forgotten in the air
 K.shade = (1., .84, .74); K.lift = .0; K.pose = dict(spine=[-.10, .06, .0], chest=[-.10, .06, .0], neck=[-.02, .04, 0], head=[-.04, .06, .10], jaw=[.52, 0, 0], tail0=[.10, 0, 0], waR=[.10, -.25, .34], waL=[.10, .25, -.42], baL=[-.62, 0, 0], bbL=[.46, 0, 0], bcL=[-.20, 0, 0], bdL=[.52, 0, 0]); K.alive = .05
 from wonder import wonder

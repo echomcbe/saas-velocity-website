@@ -37,7 +37,7 @@ def bigpaw(bone, j, k):
     for i in range(4): a = (i - 1.5) / 1.5; q = c + V(a * .068, -.006, .074 - .024 * abs(a) ** 1.6) * k; b.ell(bone, q, V(.0300, .043, .046) * k, .010, rot(0, a * 20)); K.claws.append((bone, q + V(a * .012, -.014, .040) * k, unit(V(a * .34, -.35, 1)), k * .9))
     for i in range(3): a = (i - 1) * .55; b.cut(bone, c + V(a * .072, .028, .112 - .014 * abs(a)) * k, V(.0045, .034, .034) * k, .011, rot(22, a * 20))
 bigpaw('fcR', FR[3], 1.10); bigpaw('bcR', BK[3], 1.02)
-TR = np.interp(np.linspace(0, 1, 121), [0, .08, .25, .45, .62, .76, .86, .93, 1], [.050, .046, .050, .056, .056, .038, .020, .012, .005])
+TR = np.interp(np.linspace(0, 1, 121), [0, .08, .25, .45, .62, .76, .86, .93, 1], [.047, .042, .044, .047, .045, .033, .019, .012, .005])
 for i in range(0, 120, 4): b.cap(f'tail{min(NT - 1, i // 15)}', TL[i], TL[min(120, i + 4)], TR[i], TR[min(120, i + 4)], .04)
 b.cap('hips', [0, .725, -.40], TAIL[0], .098, .070, .07)
 # ================= head: between the child and the hunter
@@ -46,7 +46,7 @@ AT, LK = (.111, .008, .225), unit(V(.43, .04, .89)); a_ = np.array(AT)
 b.cut('head', h(*(a_ + LK * .030)), V(.100, .080, .044) * H, .040 * H, rot(0, 26, 6)); b.ell('head', h(*(a_ - LK * .058)), V(.090, .086, .066) * H, .012 * H, rot(0, 26, 0))
 EYES['leopard'] = [(-1.06, -.28), (-.65, .28), (-.07, .62), (.53, .66), (1.07, .44), (1.00, -.10), (.53, -.55), (-.13, -.72), (-.72, -.62)]
 K.look('leopard', at=AT, look=tuple(LK), size=.086, top='#2f45d8', low='#8ff6ff', tilt=4, lid=0, slit=.41, tall=.38, iris=(.02, -.02, .82), glow=.50)
-exec(use('def lid', 'K.nline', ("lid(.34, .012, -.002, 0, 8, .030)", "lid(.30, .0105, -.0015, 0, 8, .028)"), ("[-.122, -.131, -.137, -.134, -.125, -.119, -.122]", "[-.122, -.131, -.137, -.135, -.128, -.123, -.124]"), ("ER = rot(-10, 26, -34); b.ell('head', h(.182, .192, -.020), V(.092, .112, .042) * H, .035, ER); b.cut('head', h(.194, .202, .026), V(.060, .080, .026) * H, .012, ER)", "ER = rot(-9, 26, -40); b.ell('head', h(.186, .192, -.020), V(.100, .124, .042) * H, .035, ER); b.cut('head', h(.198, .202, .026), V(.066, .090, .026) * H, .012, ER)")))
+exec(use('def lid', 'K.nline', ("lid(.34, .012, -.002, 0, 8, .030)", "lid(.27, .0076, -.002, 0, 8, .026)"), ("[-.122, -.131, -.137, -.134, -.125, -.119, -.122]", "[-.122, -.131, -.137, -.135, -.128, -.123, -.124]"), ("ER = rot(-10, 26, -34); b.ell('head', h(.182, .192, -.020), V(.092, .112, .042) * H, .035, ER); b.cut('head', h(.194, .202, .026), V(.060, .080, .026) * H, .012, ER)", "ER = rot(-9, 26, -40); b.ell('head', h(.186, .192, -.020), V(.100, .124, .042) * H, .035, ER); b.cut('head', h(.198, .202, .026), V(.066, .090, .026) * H, .012, ER)")))
 K.nline = catmull([V(0, .69, .28), NK[0], NK[1], HC], 60); K.bline = catmull([NK[0] + V(0, 0, -.02), V(0, .70, .20), V(0, .70, .0), V(0, .71, -.22), V(0, .73, -.42), TAIL[0]], 60)
 K.freeze()
 from eyes import alive
@@ -74,8 +74,8 @@ for r_, z in enumerate(np.linspace(-.12, -.44, 8)):                             
         a = (i + .5 * (r_ % 2)) / (m_ - .5) * 2.0; g = r_ / 7; p, n = K.hit(V(0, .715, z), V(np.sin(a), np.cos(a), .0), .6); (np.linalg.norm(p - V(0, .715, z)) < .24) and fuzz(p, V(.10 * np.sin(a), -.10 - .25 * g, -1.), n, lerp(.085, .165, g) * K.r.uniform(.8, 1.2), .0145, 'spine' if z > -.18 else 'hips', 'coat', .08 + .08 * g, .08 + .12 * g, rj(.9))
 TN = unit3(np.gradient(TL, axis=0))
 for r_ in range(44):                                                                                                    # the tail, as long as the rest of him
-    j = int(3 + r_ * 2.60); c_, T = TL[j], TN[j]; Q_ = align(T); m_ = 16; g = r_ / 43; bn = f'tail{min(NT - 1, j // 15)}'; L_ = np.interp(g, [0, .3, .65, .84, .92, 1], [.066, .066, .068, .056, .046, .060])
-    for i in range(m_): a = (i + .5 * (r_ % 2)) / m_ * 6.283; d = Q_[:, 0] * np.cos(a) + Q_[:, 2] * np.sin(a); p, n = K.hit(c_, d, .3); (p[0] > -.004 and K.r.uniform() > smooth(.60, .98, g) * .80) and fuzz(p, T * .92 + d * np.interp(g, [0, .7, .85, .95, 1], [.26, .22, .05, .04, .22]), d, L_, lerp(.0092, .0062, float(smooth(.55, .9, g))), bn, 'coat', .14, .12, rj(.8), mirror=bool(p[0] > .004))
+    j = int(3 + r_ * 2.60); c_, T = TL[j], TN[j]; Q_ = align(T); m_ = 16; g = r_ / 43; bn = f'tail{min(NT - 1, j // 15)}'; L_ = np.interp(g, [0, .3, .65, .84, .92, 1], [.088, .092, .094, .074, .056, .070])
+    for i in range(m_): a = (i + .5 * (r_ % 2)) / m_ * 6.283; d = Q_[:, 0] * np.cos(a) + Q_[:, 2] * np.sin(a); p, n = K.hit(c_, d, .3); (p[0] > -.004 and K.r.uniform() > smooth(.60, .98, g) * .80) and fuzz(p, T * .92 + d * np.interp(g, [0, .7, .85, .95, 1], [.26, .22, .05, .04, .22]), d, L_, lerp(.0088, .0060, float(smooth(.55, .9, g))), bn, 'coat', .14, .12, rj(.8), mirror=bool(p[0] > .004))
 for i in range(5): a = np.radians(lerp(-58, 58, i / 4)); o = h(.194, .198, -.004) + ER @ V(np.sin(a) * .064, np.cos(a) * -.056, .006) * H; fuzz(o, ER @ V(-np.sin(a) * .5, .9, .55), ER @ V(0, 0, 1), .100 * H, .0095 * H, 'head', 'white', .10, .06, mirror=True)
 for i in range(3): fuzz(h(.186, .192, -.020) + ER @ V((i - 1) * .016, .112, 0) * H, ER @ V((i - 1) * .25, 1, -.1), ER @ V(0, 0, 1), .12 * H, .0100 * H, 'head', 'coat', .06, .02, mirror=True)
 exec(use('def rootfur', "for t, L_, w, off"))
@@ -99,9 +99,12 @@ for i in range(26): t = r.uniform(.62, 1.); j = int(t * 120); d = r.normal(size=
 # ================= paint: the first true rosettes on the back, smudges on the legs, blue dusk in the tail
 BACK, SIDE, SNOW, SLATE, INK, SHADE = LILAC, PALE, WHITE, X_('#4a56c4'), X_('#161c80'), X_('#b9b2fa')
 exec(use('ROS = []', 'def fpt', (".115", ".094"), (".040 * np.interp", ".031 * np.interp")))
-exec(use('def fpt', 'def coatcol', ('(.203, .064), (.226, .046)], .0095)', '(.203, .064), (.226, .046)], .0075)'), ('.0080), ([(.122', '.0066), ([(.122'))); TT = cKDTree(TL)
+exec(use('def fpt', 'def coatcol', ('([(.178, .058), (.203, .064), (.226, .046)], .0095),', ''), ('([(.118, -.050), (.160, -.040), (.200, -.008)], .0080)', '([(.158, -.062), (.186, -.052), (.212, -.026)], .0056)'), ('([(.122, -.086), (.166, -.080), (.208, -.050)], .0080)', '([(.150, -.098), (.180, -.092), (.206, -.070)], .0056)'))); TT = cKDTree(TL)          # no line at the corner of the eye: that looks painted on
 def tailat(P): d, j = TT.query(P); return np.where((P[:, 2] < -.56) & (d < .34), j / 120., 0.)
-exec(use('def coatcol', 'def furpaint', ("g = smooth(.30, -.10, P[:, 2] + w1 * .25) * smooth(.40, .55, P[:, 1])", "g = np.maximum(.62 * smooth(-.14, -.62, P[:, 2] + w1 * .25) * smooth(.40, .60, P[:, 1]), smooth(.10, .62, tailat(P)) * (1 - .92 * smooth(.66, .92, tailat(P))))")))
+def tailblue(P):
+    """Rings like on a snow leopard's tail; they grow wider and bluer towards the end, and then the snow takes the colour away."""
+    t = tailat(P); w = .5 + .5 * np.cos(6.283 * 8.5 * t + 1.6 * (noise3(P, 9., 2) - .5)); return (smooth(.05, .62, t) * .30 + smooth(.06, .40, t) * .66 * smooth(lerp(.80, .34, smooth(.15, .6, t)), lerp(1., .62, smooth(.15, .6, t)), w)) * (1 - .94 * smooth(.62, .88, t))
+exec(use('def coatcol', 'def furpaint', ("g = smooth(.30, -.10, P[:, 2] + w1 * .25) * smooth(.40, .55, P[:, 1])", "g = np.maximum(.62 * smooth(-.14, -.62, P[:, 2] + w1 * .25) * smooth(.40, .60, P[:, 1]), tailblue(P))")))
 exec(use('def furpaint', '# ================= pose', ('.0085 * (1.05', '.0060 * (1.05'), ("X_('#5a5fc8'), so * .62", "X_('#8f94dc'), so * .40")))
 K.coat('#a99cf0', '#dfe2ff', '#ffffff')
 # ================= pose: he stands still with one paw up, and holds on to his tail

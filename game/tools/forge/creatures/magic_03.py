@@ -151,7 +151,7 @@ def quill(path, nrm, w, pal_, bone, prof='quill', camber=.16, twist=0., mirror=T
     """A free feather along a path. nrm: where its good side looks (one vector, or root and tip)."""
     t = along(m); X = np.linspace(-1, 1, nx); C = catmull([V(*p) for p in path], 80); C = np.stack([np.interp(t, np.linspace(0, 1, 80), C[:, i]) for i in range(3)], 1); T = unit3(np.gradient(C, axis=0)); n = np.array([lerp(V(*nrm[0]), V(*nrm[1]), q) for q in t]) if np.ndim(nrm[0]) else np.tile(V(*nrm), (m, 1)); N = unit3(n - T * (T * n).sum(1, keepdims=True)); Q = np.cross(T, N); W = PROF[prof](t) * w
     sheet(np.stack([C + Q * (W * x)[:, None] + N * (camber * W * (.5 - x * x) + twist * W * x)[:, None] for x in X]), t, X, N.mean(0), pal_, bone, mirror, back)
-HUG = []
+HUG, OUT = [], []
 def hug(p, d, L_, w, pal_, bone, prof='cov', off=.004, lift=.014, m=7, nx=5, mirror=True, side=0., near=False):
     """A feather that lies on the body and lifts a little at its tip; all of them are laid down together in lay()."""
     n = grads(K.base, np.asarray(p, float)[None])[0]; d = V(*d)
@@ -162,7 +162,12 @@ def lay():
     P = np.concatenate([g[0].reshape(-1, 3) for g in HUG]); O = np.concatenate([g[1].ravel() for g in HUG]); i = 0
     for _ in range(4): P = P - grads(K.base, P) * np.clip(field(K.base, P), -.05, .05)[:, None]
     P = P + grads(K.base, P) * O[:, None]
-    for G, _, t, X, pal_, bone, mir in HUG: k = G.shape[0] * G.shape[1]; g = P[i:i + k].reshape(G.shape); i += k; sheet(g, t, X, grads(K.base, g[len(X) // 2, len(t) // 2][None])[0], pal_, bone, mir, False)
+    for G, _, t, X, pal_, bone, mir in HUG:
+        k = G.shape[0] * G.shape[1]; g = P[i:i + k].reshape(G.shape); i += k
+        if bone == 'head':   # nothing may lie over the eye, and what was torn across the edge of its socket is left out
+            y9 = (g.reshape(-1, 3) - EO) / ez; h9 = lambda q: np.linalg.norm(np.diff(q, axis=0), axis=1).max()
+            if ((np.hypot(y9 @ eu / 1.20, y9 @ ev / .86) < 1.) & (np.abs(y9 @ ed) < 1.6)).any() or h9(g[len(X) // 2]) > 2.2 * h9(G[len(X) // 2]) + .001 or h9(g[:, len(t) // 2]) > 2.2 * h9(G[:, len(t) // 2]) + .001: OUT.append(1); continue
+        sheet(g, t, X, grads(K.base, g[len(X) // 2, len(t) // 2][None])[0], pal_, bone, mir, False)
 def rows(C, ts, amax, dang, L_, w, pal_, bone, d=None, prof='cov', off=.004, lift=.014, amin=0., m=7, nx=5, far=.6):
     """Brick rows of lying feathers round a line, from the top (0) to below (pi)."""
     C = catmull([V(*p) for p in C], 100)

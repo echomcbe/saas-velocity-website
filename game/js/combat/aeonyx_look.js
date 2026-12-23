@@ -108,7 +108,7 @@ export class Rig {
   }
   light(a, b) { const i = ORDER.indexOf(a), j = ORDER.indexOf(b); if (i !== this.now[0]) this.turnTo += TAU / 12; this.now = [i, j]; if (!this.parts) return; for (const p of this.parts) p.on = p.i === i || p.i === j; if (this.wheel) this.wheel.u.lit.value.set(i, j, (i + 1) % 12, (j + 1) % 12); }
   /** One feather of the closed circle opens: light at its tip, the sound of its class. */
-  unfolded(i) { const p = this.parts?.[i]; if (!p) return; const tip = this.B.c.view?.bone?.('tip' + i); if (tip) tip.getWorldPosition(W); else W.copy(p.mid); p.flash = 1; this.g.fx?.burst?.(W, { cls: p.cls, size: 2.6, power: 1, ground: false }); this.g.fx?.light?.(W.clone(), p.cls, 1, 0.7); this.B.C.sound('ring_select', p, 0.7); this.B.C.sound('impact_' + p.cls, p, 0.45); }
+  unfolded(i) { const p = this.parts?.[i]; if (!p) return; const tip = this.B.c.view?.bone?.('tip' + i); if (tip) tip.getWorldPosition(W); else W.copy(p.mid); p.flash = 1; this.g.fx?.burst?.(W, { cls: p.cls, size: p.cls === 'water' || p.cls === 'ice' ? 1.4 : 2.2, power: 0.9, ground: false }); this.g.fx?.light?.(W.clone(), p.cls, 1, 0.7); this.B.C.sound('ring_select', p, 0.7); this.B.C.sound('impact_' + p.cls, p, 0.45); }
   appear() { this.growTo = 1; }
   wake(k) { this.awakeTo = k; }
   gather(t) { this.fastT = t; }

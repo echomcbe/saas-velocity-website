@@ -7,13 +7,15 @@ import * as THREE from 'three';
 import { GRID } from './paint.js';
 
 export const U = {
-  uT: { value: 0 }, uWind: { value: new THREE.Vector4(0.86, 0.5, 1, 0.5) }, uEye: { value: new THREE.Vector3() }, uPush: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, -999, 0, 0.01)) },
+  uT: { value: 0 }, uWind: { value: new THREE.Vector4(0.86, 0.5, 1, 0.5) }, uEye: { value: new THREE.Vector3() }, uPush: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, -999, 0, 0.01)) }, // walkers; js/rings/transform.js writes here too, so it stays four
+  uFeet: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -999, 0, 0.01)) }, uFeetK: { value: new Float32Array(8) }, uFeetN: { value: 0 }, uShake: { value: new THREE.Vector4(0, 0, 0, 1) }, uShakeK: { value: 0 }, uCut: { value: 0.06 }, // uCut: where the soft edge of a leaf ends; .5 when the picture has no smoothing (low), so half pixels do not turn into dots
+  // prints of big feet, and trees that tremble under them
   uAtlas: { value: null }, uSurf: { value: null }, uAtlasN: { value: 2048 }, uNight: { value: 0 }, uFoliage: { value: 1 }, uFar: { value: null }, uFarN: { value: null }, uFarG: { value: new THREE.Vector2(16, 128) }, uUnder: { value: 0 }, uMe: { value: new THREE.Vector4(0, -999, 0, 0) }, uSunAt: { value: new THREE.Vector3(0.4, 0.8, 0.3) }, uMoonAt: { value: new THREE.Vector3(-0.4, 0.6, -0.3) },
 };
 
 const HUE = 'vec3 hue(float p){ return p<1.?vec3(1.):vec3(floor(p/65536.),floor(mod(p,65536.)/256.),mod(p,256.))/128.; }';
 const HEAD_V = /* glsl */`
-uniform float uT; uniform vec4 uWind; uniform vec3 uEye; uniform vec4 uPush[4];
+uniform float uT; uniform vec4 uWind; uniform vec3 uEye; uniform vec4 uPush[4],uFeet[8],uShake; uniform float uFeetK[8],uShakeK; uniform int uFeetN;
 vec3 lin(vec3 c){ return c*(c*(c*.305306+.682171)+.012523); }
 ${HUE}
 // slow waves of wind that travel over the land
@@ -65,18 +67,20 @@ vec3 bend(vec3 p,mat4 M,bool still){
   vec3 w=(M*vec4(p,1.)).xyz,o=vec3(0.); float sw=aK.y*.01,fl=aK.z/255.,ph=aK.w*.0246+iVar.z*6.28,g=gust(org.xz),st=uWind.z;
   if(sw>0.||fl>0.){ o.xz+=uWind.xy*sw*st*(.25+1.15*g); o+=vec3(sin(uT*1.35+ph),.35*sin(uT*1.9+ph*1.7),cos(uT*1.1+ph*1.3))*sw*.32*(.4+st*.6);
     o+=vec3(sin(uT*4.3+ph*3.+w.y*2.1),sin(uT*5.1+w.x*1.7+ph),cos(uT*4.7+w.z*1.9+ph*2.))*fl*.045*(.3+g*st); o.y-=dot(o.xz,o.xz)*.12/max(.5,sw+.5); }
-  if(iVar.w>0.){ float h=max(0.,w.y-org.y); for(int i=0;i<4;i++){ vec2 d=w.xz-uPush[i].xz; float r=uPush[i].w,l=length(d); if(l<r&&abs(uPush[i].y-org.y)<2.5){ float k=1.-l/r; k*=k*iVar.w; o.xz+=d/max(l,.05)*k*min(h,1.2)*1.1; o.y-=k*h*.6; } } }
+  if(iVar.w>0.){ float h=max(0.,w.y-org.y); for(int i=0;i<4;i++){ vec2 d=w.xz-uPush[i].xz; float r=uPush[i].w,l=length(d); if(l<r&&abs(uPush[i].y-org.y)<2.5){ float k=1.-l/r; k*=k*iVar.w; o.xz+=d/max(l,.05)*k*min(h,1.2)*1.1; o.y-=k*h*.6; } }
+    for(int i=0;i<8;i++){ if(i>=uFeetN) break; vec2 d=w.xz-uFeet[i].xz; float r=uFeet[i].w,l=length(d); if(l<r*1.3&&abs(uFeet[i].y-org.y)<3.){ float k=(1.-smoothstep(r*.8,r*1.3,l))*uFeetK[i]*min(1.,iVar.w*1.4); o.xz+=d/max(l,.05)*k*min(h,1.2)*.7; o.y-=k*h*.86; } } }
+  if(uShakeK>.01&&sw>0.){ float k=uShakeK*(1.-smoothstep(uShake.w*.25,uShake.w,distance(org.xz,uShake.xz))); o+=vec3(sin(uT*17.+ph),.3*sin(uT*23.+ph*2.),cos(uT*15.+ph*1.3))*sw*.3*k; }
   return p+(o*im)/s2;
 }
 `;
 export const PLANT_F = /* glsl */`
-uniform sampler2D uAtlas; uniform mediump sampler2DArray uSurf; uniform float uT,uAtlasN,uNight;
+uniform sampler2D uAtlas; uniform mediump sampler2DArray uSurf; uniform float uT,uAtlasN,uNight,uCut;
 varying vec4 vA,vB,vM; varying vec2 vU; varying vec3 vN2;
 float gWrap=0.,gTr=0.,gGl=0.; vec3 gEm=vec3(0.); float gH=0.,gBump=0.;
 float cut(float a,vec2 uv,float n){ vec2 x=dFdx(uv*n),y=dFdy(uv*n); float l=max(0.,.5*log2(max(dot(x,x),dot(y,y)))); return a*(1.+l*.32); }
 vec4 paintIt(){
   vec3 c; float a=1.;
-  if(vM.x>31.5){ vec4 t=texture2D(uAtlas,vU); a=cut(t.a,vU,uAtlasN); if(a<.3) discard; a=clamp((a-.5)/max(fwidth(a),.0001)+.5,0.,1.); float v=t.r*2.; c=mix(vA.rgb,vB.rgb,t.g)*v*mix(1.,v,.75)*vA.a; gWrap=.3; gTr=t.b*vA.a*vA.a; gEm=vB.rgb*(vB.a*4.*t.g*v); }
+  if(vM.x>31.5){ vec4 t=texture2D(uAtlas,vU); a=cut(t.a,vU,uAtlasN); if(a<.3) discard; a=clamp((a-.5)/max(fwidth(a),.0001)+.5,0.,1.); if(a<uCut) discard; float v=t.r*2.; c=mix(vA.rgb,vB.rgb,t.g)*v*mix(1.,v,.75)*vA.a; gWrap=.3; gTr=t.b*vA.a*vA.a; gEm=vB.rgb*(vB.a*4.*t.g*v); }
   else { vec4 t=texture(uSurf,vec3(vU,floor(vM.x+.5))); float v=t.r*2.; vec3 A=vA.rgb*v*mix(1.,v,.75); float up=normalize(vN2).y,m=vM.y>0.?smoothstep(1.-vM.y*1.15,1.25-vM.y*1.15,up+(t.r-.5)*.6):0.; c=mix(A,vB.rgb*mix(1.,v,.7),max(t.g*.55*step(-.5,vM.y),m))*vA.a; gH=t.b; gBump=(1.-m*.7); gWrap=.12+m*.25; gGl=vM.z*(1.-m);
     
 #ifdef WONDER
@@ -155,10 +159,10 @@ export function farMaterial() { // instanced picture cards: iPos = place, iSize 
         float sc=iTurn.y*(iLod.x>0.?step(iLod.x*.9,ed):1.)*(iLod.y<0.?1.-smoothstep(iLod.y*-.84,-iLod.y,ed):step(ed,iLod.y)),h=position.y*iSize.y+iSize.z; float sway=.012*uWind.z*position.y*position.y*iSize.y*(gust(iPos.xz)*1.3-.2)*min(1.,60./iSize.y); vec3 transformed=iPos+(rt*(position.x*iSize.x+sway*dot(uWind.xy,rt.xz))+up*h)*sc;
         float vw=fract((atan(f.x,f.y)-iTurn.x)/6.2831853+1.)*8.,v0=floor(vw),v1=mod(v0+1.,8.); vec2 u=vec2(position.x*.5+.5,position.y); float cx=mod(iSize.w,2.)*8.,cy=floor(iSize.w/2.); vCell=vec4(cx+mod(v0,8.),cy,cx+v1,cy);
         vUV2=vec4((vec2(cx+mod(v0,8.),cy)+u)/uFarG.x,(vec2(cx+v1,cy)+u)/uFarG.x); vI=vec4(fract(vw),sin(iTurn.x),cos(iTurn.x),1.); vTint=iTurn.w*mix(vec3(1.),hue(iTurn.z),.88);`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uFar,uFarN; uniform vec2 uFarG; uniform float uNight; varying vec4 vUV2,vCell; varying vec4 vI; varying vec3 vTint; float gWrap=.3,gTr=.35,gGl=0.; vec3 gN;`)
-      .replace('#include <map_fragment>', `vec2 gx=dFdx(vUV2.xy),gy=dFdy(vUV2.xy),dx=gx*uFarG.x*uFarG.y,dy=gy*uFarG.x*uFarG.y; float lq=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy)))),ee=min(.5*exp2(ceil(lq))/uFarG.y,.25),mx=smoothstep(.3,.7,vI.x); // two of the eight pictures melt into each other
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uFar,uFarN; uniform vec2 uFarG; uniform float uNight,uCut; varying vec4 vUV2,vCell; varying vec4 vI; varying vec3 vTint; float gWrap=.3,gTr=.35,gGl=0.; vec3 gN;`)
+      .replace('#include <map_fragment>', `vec2 gx=dFdx(vUV2.xy)*1.6,gy=dFdy(vUV2.xy)*1.6,dx=gx*uFarG.x*uFarG.y,dy=gy*uFarG.x*uFarG.y; float lq=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy)))),ee=min(.5*exp2(ceil(lq))/uFarG.y,.25),mx=smoothstep(.3,.7,vI.x); // two of the eight pictures melt into each other
         vec4 t=vec4(0.),n4=vec4(0.); if(mx<1.){ vec2 ce=floor(vCell.xy+.5),fu=(ce+clamp(vUV2.xy*uFarG.x-ce,ee,1.-ee))/uFarG.x; t+=textureGrad(uFar,fu,gx,gy)*(1.-mx); n4+=textureGrad(uFarN,fu,gx,gy)*(1.-mx); } if(mx>0.){ vec2 ce=floor(vCell.zw+.5),fu=(ce+clamp(vUV2.zw*uFarG.x-ce,ee,1.-ee))/uFarG.x; t+=textureGrad(uFar,fu,gx,gy)*mx; n4+=textureGrad(uFarN,fu,gx,gy)*mx; }
-        float lv=min(lq,3.); float al=t.a*(1.+lv*.4); al=clamp((al-.42)/max(fwidth(al),.05)+.5,0.,1.); if(al<.05) discard; vec3 cc=t.rgb/max(t.a,.05); diffuseColor=vec4(cc*cc*vTint,al);
+        float lv=min(lq,3.); float al=t.a*(1.+lv*.4); al=clamp((al-.42)/max(fwidth(al),.05)+.5,0.,1.); if(al<uCut) discard; vec3 cc=t.rgb/max(t.a,.05); diffuseColor=vec4(cc*cc*vTint,al);
         vec3 on=n4.rgb/max(t.a,.05)*2.-1.; on=normalize(on+vec3(0.,.001,0.)); gN=vec3(on.x*vI.z+on.z*vI.y,on.y,on.z*vI.z-on.x*vI.y); totalEmissiveRadiance+=cc*cc*clamp(1.-n4.a/max(t.a,.05),0.,1.)*4.*(.16+1.0*uNight);`).replace('#include <color_fragment>', '')
       .replace('#include <normal_fragment_begin>', 'vec3 normal=normalize((viewMatrix*vec4(gN,0.)).xyz); vec3 nonPerturbedNormal=normal;').replace('#include <lights_lambert_pars_fragment>', LIGHT_F).replace('#include <opaque_fragment>', `${SKY_F}\n#include <opaque_fragment>`);
   };
@@ -175,7 +179,8 @@ export function grassMaterial(range) {
       .replace('#include <begin_vertex>', `float t=uv.y,dist=distance(uEye.xz,iA.xz); float den=mix(1.,.34,smoothstep(uRange*.14,uRange*.8,dist)); float keep=smoothstep(0.,.14,den-iB.w*1.0+.06*(1.-iB.w))*smoothstep(uRange,uRange*.8,dist); float hh=iA.w*keep*(.62+.5*fract(uv.x*7.13+iB.w*3.7)); float wd=(.4+iR.a*1.4)*(1.+dist*.012)*pow(den,-.6);
         vec3 root=iA.xyz; root.y+=-(q.x*iB.x+q.z*iB.y)-.03; float g=gust(iA.xz+q.xz*.4),stf=1.-iG.a*.75; vec2 lean=sd*(.22+.5*fract(uv.x*3.7))*hh*.9; lean+=uWind.xy*uWind.z*hh*stf*(.12+.62*g); lean+=vec2(sin(uT*2.3+iB.w*40.+uv.x*9.),cos(uT*1.9+iB.w*30.+uv.x*7.))*.05*hh*uWind.z*stf;
         float dn=0.; for(int i=0;i<4;i++){ vec2 d=iA.xz+q.xz-uPush[i].xz; float r=uPush[i].w,l=length(d); if(l<r&&abs(uPush[i].y-iA.y)<2.5){ float k=1.-l/r; k=k*k*(3.-2.*k); lean+=d/max(l,.05)*k*hh*1.05; dn=max(dn,k); } }
-        float ll=length(lean); lean*=min(1.,hh*.92/max(ll,1e-4)); ll=min(ll,hh*.92); float up=sqrt(max(hh*hh-ll*ll,.0004)); vec3 transformed=root+vec3(q.x,0.,q.z)*(.85+.15*keep); vec2 side=vec2(-sd.y,sd.x); transformed.xz+=side*position.y*wd; float cv=t*t*.55+t*.45; transformed.xz+=lean*cv; transformed.y+=up*t*(1.-dn*.35);
+        float fl=0.; for(int i=0;i<8;i++){ if(i>=uFeetN) break; vec2 d=iA.xz+q.xz-uFeet[i].xz; float r=uFeet[i].w,l=length(d); if(l<r*1.3&&abs(uFeet[i].y-iA.y)<3.){ float k=(1.-smoothstep(r*.75,r*1.3,l))*uFeetK[i]; lean+=(d/max(l,.05)*.7+sd*.6)*k*hh*1.3; fl=max(fl,k); } }
+        float ll=length(lean); lean*=min(1.,hh*.92/max(ll,1e-4)); ll=min(ll,hh*.92); float up=sqrt(max(hh*hh-ll*ll,.0004)); vec3 transformed=root+vec3(q.x,0.,q.z)*(.85+.15*keep); vec2 side=vec2(-sd.y,sd.x); transformed.xz+=side*position.y*wd; float cv=t*t*.55+t*.45; transformed.xz+=lean*cv; transformed.y+=up*t*(1.-dn*.35)*(1.-min(fl,1.)*.88);
         vH=t; vec3 cr=lin(iR.rgb),ct=lin(iG.rgb); ct=mix(ct,cr*1.25,.72*smoothstep(uRange*.4,uRange*.95,dist)); vC=mix(cr,ct,t*t*.35+t*.65)*(.82+.36*fract(iB.w*13.7+uv.x*2.3))*mix(.74,1.,smoothstep(0.,.5,t)); vC*=1.+.16*(g-.5)*t*uWind.z;`)
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHTS > 0\n worldPosition.y+=.05;\n#endif');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vC; varying float vH; float gWrap=.55,gTr=.0,gGl=0.; ').replace('#include <map_fragment>', 'gTr=.75*vH; diffuseColor=vec4(vC,1.);').replace('#include <color_fragment>', '').replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;').replace('#include <lights_lambert_pars_fragment>', LIGHT_F);

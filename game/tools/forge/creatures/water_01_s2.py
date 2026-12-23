@@ -86,7 +86,19 @@ exec(compile(take('def bend', 'kit.write_glb = bend', ("(('f', .72, 1.36), ('b',
 exec(use('WV = catmull', 'K.coat(', ('at(y=1.5)', 'at(.70)'), ('(P[:, 1] > 2.7)', '(P[:, 2] > 2.25)'), ('((P[:, 1] < 1.6) | (P[:, 2] < .15))', '(P[:, 2] < .75)'), ('* (P[:, 2] > .6) * (1 - .55 * hd)', '* 0.'), ('mk * .80', 'mk * .38'), ('.021, np.clip(CR[jj(p)] * .16, .024, .052)', '.020, np.clip(CR[jj(p)] * .17, .018, .036)'), ('V(.033, .000, .466)', 'V(.029, .000, .370)')))
 K.coat('#0a3a48', '#0f5a69', '#f4f0e2', 'slick', .05, relief=.5, tone=.08, bellyw=.5, mouthc='#46202c', rough=.52, marks=[coat])
 # a closed ring: solved so that the head looks at its own tail fan (poses turn about the axes of the world, one after the other, so the order counts)
-K.pose = dict(root=[0, 0, .04], spine=[0, .08, 0], chest=[0, .20, 0], hips=[0, -.22, 0], tail1=[.039, -.457, .007], tail2=[.013, -.505, .016], neck0=[.024, .471, -.009], neck1=[.014, .448, -.026], neck2=[-.002, .425, -.040], neck3=[-.021, .399, -.047], neck4=[-.037, .367, -.046], neck5=[-.050, .335, -.037], neck6=[-.057, .313, -.023], neck7=[-.058, .297, -.006], neck8=[-.054, .281, .012], head=[.004, -.024, .13], jaw=[-.04, 0, 0], faR=[.20, .10, -.10], fbR=[0, 0, .10], fcR=[0, 0, .14], faL=[-.10, .10, .12], fbL=[0, 0, .10], baR=[.10, 0, .10], baL=[-.12, 0, -.08])
+# the stance: a swan's S that is still too long for it; the tail comes round to look what is going on. Every bone gets a direction in the world
+PAR = {n: p for n, p, _ in b.bones}; RESTP = {n: np.array(a, float) for n, _, a in b.bones}; FULL = {'root': np.eye(3)}
+def frame(d, up): d = unit(d); up = unit(up - d * (up @ d)); return np.stack([d, up, np.cross(d, up)], 1)
+def toward(e, psi): e, psi = np.radians([e, psi]); return V(np.sin(psi) * np.cos(e), np.sin(e), np.cos(psi) * np.cos(e)), V(-np.sin(psi) * np.sin(e), np.cos(e), -np.cos(psi) * np.sin(e))
+def aim(n, child, e, psi, roll=0): d0 = RESTP[child] - RESTP[n]; d, up = toward(e, psi); FULL[n] = frame(d, up) @ rot(roll, 0, 0) @ frame(d0, V(0, 1, 0)).T
+FULL.update(spine=rot(-4, 0, 3), chest=rot(-9, -3, 3), hips=rot(-3, 3, 3))
+for i, (e, psi) in enumerate(((44, -6), (70, -14), (96, -24), (113, -32), (114, -36), (97, -34), (70, -24), (40, -8), (14, 8))): aim(f'neck{i}', f'neck{i+1}' if i < 8 else 'head', e, psi)
+FULL['head'] = rot(13, 25, 7)      # looks at you, a little down, a little askew
+FULL['tail1'] = rot(4, -20, 0); FULL['tail2'] = rot(16, -46, -6)
+FULL.update(faR=rot(4, 6, -24), fbR=rot(6, 10, -30), fcR=rot(8, 16, -12), faL=rot(-4, -8, -14), fbL=rot(-4, -10, -22), fcL=rot(-6, -14, -34), baR=rot(0, 8, -14), bbR=rot(0, 12, -18), baL=rot(0, -6, 12), bbL=rot(0, -10, 18)); K.pose = {}
+for n, p, _ in b.bones:
+    if n in FULL and p: Q = FULL[n] @ FULL.get(p, FULL.get(PAR.get(p), np.eye(3))).T; K.pose[n] = [round(float(q), 3) for q in (np.arctan2(Q[2, 1], Q[2, 2]), np.arcsin(np.clip(-Q[2, 0], -1, 1)), np.arctan2(Q[1, 0], Q[0, 0]))]
+K.pose['jaw'] = [-.04, 0, 0]
 from wonder import wonder
 wonder(K, trace='ripples', power=tuple(BP[pk[5]] + BU[pk[5]] * hgt[pk[5]] * .8), reach=.26)
 K.save(res=.0056, tris=40000)

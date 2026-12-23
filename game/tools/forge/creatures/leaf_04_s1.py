@@ -22,8 +22,8 @@ b.ell('faR', S_ + V(-.01, -.01, 0), [.070, .074, .072], .04); b.cap('faR', S_, E
 b.cap('baR', A_, N_, .088, .066, .05); b.cap('bbR', N_, F_, .058, .038, .03)
 class Small:   # the hands of the grown one, drawn smaller round a point
     def __init__(s, at, k): s.at, s.k = np.asarray(at, float), k
-    def ell(s, bn, p, r, sm, R=None): b.ell(bn, s.at + (np.asarray(p, float) - s.at) * s.k, np.asarray(r, float) * s.k, sm * s.k, *(() if R is None else (R,)))
-    def cap(s, bn, p, q, r0, r1, sm): b.cap(bn, s.at + (np.asarray(p, float) - s.at) * s.k, s.at + (np.asarray(q, float) - s.at) * s.k, r0 * s.k, r1 * s.k, sm * s.k)
+    def ell(s, bn, p, r, sm, R=None): b_.ell(bn, s.at + (np.asarray(p, float) - s.at) * s.k, np.asarray(r, float) * s.k, sm * s.k, *(() if R is None else (R,)))
+    def cap(s, bn, p, q, r0, r1, sm): b_.cap(bn, s.at + (np.asarray(p, float) - s.at) * s.k, s.at + (np.asarray(q, float) - s.at) * s.k, r0 * s.k, r1 * s.k, sm * s.k)
 def shrink(at, k, i0): K.nail[i0:] = [(bn, at + (p - at) * k, d, n, r * k) for bn, p, d, n, r in K.nail[i0:]]
 K.nail = []; borrow(G_, 'leaf_04', 'fist'); b_ = b; b = Small(W_, .50); HS, HD, HF, GRIP = fist('fcR', W_, V(-.04, -1, .04), V(.06, .1, 1.)); GRIP = W_ + (GRIP - W_) * .50; shrink(W_, .50, 0); i0 = len(K.nail); FP = V(F_[0], 0, F_[2]); b = Small(FP, .56); stretch(G_, 'leaf_04', 'fd = unit(V(.50, 0, 1.))', '# ------------------------------------------------------------------ head'); shrink(FP, .56, i0); b = b_
 # ------------------------------------------------------------------ head: a high round skull, a small face low in it, a short soft muzzle

@@ -2,7 +2,7 @@
 import { rng, clamp, lerp, smooth, noise, TAU } from '../../util.js';
 import { KINDS } from './kinds.js';
 import { newSpot, Y } from './site.js';
-import { T, COAST, SCENES, GIANT_AT, TINT, FAMILY, OLD } from './tables.js';
+import { T, COAST, SCENES, GIANT_AT, TINT, FAMILY, OLD, BEDS } from './tables.js';
 import { WONDERS, SUNK } from './wonders.js';
 import { OPEN } from './giants.js';
 
@@ -11,7 +11,7 @@ const h32 = (a, b, c) => { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.
 const S = newSpot(), Q = newSpot();
 const pack = (r, g, b) => Math.round(clamp(r, 0, 1.99) * 128) * 65536 + Math.round(clamp(g, 0, 1.99) * 128) * 256 + Math.round(clamp(b, 0, 1.99) * 128);
 /** Tint of one plant as one number (see material.js). Neighbours are related, the next grove is another colour, and here and there one tree has turned. */
-function tint(K, k, reg, x, z) {
+export function tint(K, k, reg, x, z) {
   if (K.wonder || K.gather) return 0; const u = ((x * 1.7 + z * 2.3) % 1 + 1) % 1, v = ((x * 5.3 + z * 4.1) % 1 + 1) % 1, F = TINT[k.slice(0, k.indexOf('_'))] || TINT[FAMILY[reg]] || TINT.empire, w = K.type === 'tree' ? 1 : 0.6; if (K.type === 'rock') return pack(1 + (u - 0.5) * 0.5, 1 + (v - 0.5) * 0.2, 1 - (u - 0.5) * 0.5);
   if (K.type === 'tree' && (v < 0.045 || (v < 0.4 && noise(x / 23 + 40, z / 23) > 0.44))) { const c = F[4], m = 0.75 + 0.25 * u; return pack(lerp(1, c[0], m), lerp(1, c[1], m), lerp(1, c[2], m)); }
   const q = clamp(0.5 + 1.15 * noise(x / 44 + 7, z / 44 + 31) + 0.42 * (u - 0.5), 0, 0.999) * 4, i = Math.floor(q), a = F[i], b = F[(i + 1) % 4], t = smooth(0.25, 0.75, q - i), d = 1 + (v - 0.5) * 0.12; return pack(lerp(1, lerp(a[0], b[0], t), w) * d, lerp(1, lerp(a[1], b[1], t), w), lerp(1, lerp(a[2], b[2], t), w) / d);
@@ -29,7 +29,7 @@ export class Cell {
     this.list.forEach((q, i) => { const k = P.meta(q.k), M = this.M, o = i * 16, s = q.s, t = q.tilt, ux = q.nx * t, uz = q.nz * t, uy = lerp(1, q.ny, t), ul = 1 / Math.hypot(ux, uy, uz), a = ux * ul, b = uy * ul, c = uz * ul, fx = Math.sin(q.yaw), fz = Math.cos(q.yaw); let xx = b * fz, xy = c * fx - a * fz, xz = -b * fx; const l = 1 / Math.hypot(xx, xy, xz); xx *= l; xy *= l; xz *= l; const zx = xy * c - xz * b, zy = xz * a - xx * c, zz = xx * b - xy * a;
       M[o] = xx * s; M[o + 1] = xy * s; M[o + 2] = xz * s; M[o + 4] = a * s; M[o + 5] = b * s; M[o + 6] = c * s; M[o + 8] = zx * s; M[o + 9] = zy * s; M[o + 10] = zz * s; M[o + 12] = q.x; M[o + 13] = q.y; M[o + 14] = q.z; M[o + 15] = 1;
       this.V[i * 4] = q.warm; this.V[i * 4 + 1] = q.bright; this.V[i * 4 + 2] = (q.x * 0.137 + q.z * 0.211) % 1; this.V[i * 4 + 3] = k.k.bend ?? 0; P.reach(k, s, this.L, i * 3); this.K[i] = k.n; this.ID[i] = q.id; this.S[i] = s; if (q.y < this.lo) this.lo = q.y; if (q.y + k.k.h * s > this.hi) this.hi = q.y + k.k.h * s; });
-    if (!n) this.lo = this.hi = 0; this.y = (this.lo + this.hi) / 2; this.rad = Math.hypot(this.size * 0.72, (this.hi - this.lo) / 2); this.near = 0; for (let i = 0; i < n; i++) if (this.L[i * 3 + 1] > this.near) this.near = this.L[i * 3 + 1]; this.list = null; return this;
+    if (!n) this.lo = this.hi = 0; this.y = (this.lo + this.hi) / 2; let far = this.size * 0.72; for (const q of this.list) far = Math.max(far, Math.hypot(q.x - this.x, q.z - this.z) + 0.5); this.rad = Math.hypot(far, (this.hi - this.lo) / 2); this.near = 0; for (let i = 0; i < n; i++) if (this.L[i * 3 + 1] > this.near) this.near = this.L[i * 3 + 1]; this.list = null; return this;
   }
   key(i) { return `${this.layer}${this.size === BIG ? 'b' : 's'}${this.cx}.${this.cz}.${this.ID[i]}`; }
 }
@@ -48,7 +48,7 @@ export class Placer {
     else { L[i] = clamp(5 + h * 7, 9, 34) * q; L[i + 1] = L[i + 2] = k.near ? 30 * q : k.type === 'rock' ? clamp(h * 70, 60, 260) * q : Math.min(this.plantR, clamp(26 + h * 34, 30, 150) * q); }
   }
   /** The only way into a square. Keeps everything off what people have built and off the roads; `kept` counts what was turned away. */
-  put(c, k, x, y, z, s, yaw, id, o = {}) { const K = KINDS[k], n = o.n || S; if (!this.site.fits(c.layer === 'g' ? 0 : c.layer === 'i' ? 1 : 2, K.type, x, z, span(K) * s, K.h * s)) { this.kept?.(c, K, x, z, s); return false; } c.list.push({ k, x, y: y - (o.sink ?? 0), z, s, yaw: K.yaw !== undefined ? K.yaw + Math.sin(x * 7.1 + z * 3.3) * 0.16 : yaw, id, nx: n.nx, ny: n.ny, nz: n.nz, tilt: o.tilt ?? 0, warm: tint(K, k, S.reg, x, z), bright: 0.86 + 0.26 * (((x * 3.1 + z * 0.7) % 1 + 1) % 1) }); return true; }
+  put(c, k, x, y, z, s, yaw, id, o = {}) { const K = KINDS[k], n = o.n || S; if (!this.site.fits(c.layer === 'g' ? 0 : c.layer === 'i' ? 1 : 2, K.type, x, z, span(K) * s, K.h * s)) { this.kept?.(c, K, x, z, s); return false; } c.list.push({ k, x, y: y - (o.sink ?? 0), z, s, yaw: K.yaw !== undefined ? K.yaw + Math.sin(x * 7.1 + z * 3.3) * 0.16 : yaw, id, nx: n.nx, ny: n.ny, nz: n.nz, tilt: o.tilt ?? 0, warm: tint(K, k, n.reg, x, z), bright: 0.86 + 0.26 * (((x * 3.1 + z * 0.7) % 1 + 1) % 1) }); return true; }
 
   // Trees that line the roads, worked out once.
   avenues() {
@@ -129,6 +129,18 @@ export class Placer {
     return c.seal(this);
   }
 
+  /** One bed of small plants on a grid of 16 m, or null. */
+  bed(layer, i, j) {
+    const M = this.bedM || (this.bedM = new Map()), key = (i + 4096) * 24576 + (j + 4096) * 3 + (layer === 'g' ? 0 : layer === 'i' ? 1 : 2); let b = M.get(key); if (b !== undefined) return b; b = null; if (M.size > 6000) M.clear(); const r = rng(h32(i, j, layer === 'g' ? 61 : layer === 'c' ? 62 : 63)), st = this.site, o = this.bq || (this.bq = newSpot()), x = (i + 0.1 + 0.8 * r()) * 16, z = (j + 0.1 + 0.8 * r()) * 16, go = r(), pick = r(), big = r(), ax = 1 + 0.55 * r(), an = r() * TAU, ph = r() * TAU; let ok = true;
+    if (layer === 'g') { st.at(x, z, o); o.free = st.freeAt(x, z, true); } else if (layer === 'c') ok = st.under(x, z, o); else { ok = false; for (const I of Y.ISLES) if (Math.abs(I.x - x) < I.r && Math.abs(I.z - z) < I.r && st.isle(I, x, z, o)) { ok = true; break; } }
+    if (ok) { const E = BEDS[layer === 'c' ? 'hollow_floor' : o.reg], t = T[layer === 'c' ? 'hollow_floor' : o.reg]; if (E && go < (E.share ?? 0.6) * (0.75 + 0.5 * o.flower) && o.st < 0.26 && o.free > 2 && o.road > 1.2 && o.heat < 0.6 && o.depth < -0.35 && (layer !== 'g' || o.y > 2.6 || t.wade) && (o.snow < 0.6 || o.reg === 'frostmantle')) { const L = o.forest > 0.45 ? E.wood : E.open, q = L[Math.floor(((noise(x / 70 + 11, z / 70 + 5) * 0.7 + 0.5) * L.length + pick * 1.3 + L.length * 4)) % L.length], R = lerp(2.4, 7.6, big * big) * (q[0] === 'tall' ? 1.15 : q[0] === 'bare' ? 0.8 : 1); b = { x, z, R: Math.min(R, o.free + 1, o.road + 1.5), ax, ca: Math.cos(an), sa: Math.sin(an), ph, q, i, j, h: q[0] === 'tall' ? Math.min(q[3], Math.max(1, 1.45 / t.grass.h)) : q[3], n: q[4], reach: 0 }; b.reach = b.R * 1.6 * 1.25; } }
+    M.set(key, b); return b;
+  }
+  /** All beds that touch a square. */
+  bedsIn(layer, x0, z0, S, out) { out.length = 0; for (let j = Math.floor((z0 - 14) / 16); j <= Math.floor((z0 + S + 14) / 16); j++) for (let i = Math.floor((x0 - 14) / 16); i <= Math.floor((x0 + S + 14) / 16); i++) { const b = this.bed(layer, i, j); if (b && b.x > x0 - b.reach && b.x < x0 + S + b.reach && b.z > z0 - b.reach && b.z < z0 + S + b.reach) out.push(b); } return out; }
+  /** 0 in the heart of a bed, 1 at its edge. */
+  inBed(b, x, z) { const dx = x - b.x, dz = z - b.z; if (dx * dx + dz * dz > b.reach * b.reach) return 9; const u = (dx * b.ca + dz * b.sa) / b.ax, v = (dz * b.ca - dx * b.sa) * b.ax, a = Math.atan2(u, v); return Math.hypot(u, v) / (b.R * (1 + 0.15 * Math.sin(a * 3 + b.ph) + 0.08 * Math.sin(a * 5 + b.ph * 2.3))); }
+
   /** Where the things to pick grow in one 32 m square, or null. The grass asks too and stays short there, so that they are easy to see. */
   patch(layer, cx, cz) {
     const M = this.patches || (this.patches = new Map()), key = layer + cx + ',' + cz; let out = M.get(key); if (out !== undefined) return out; out = null; if (M.size > 3000) M.clear();
@@ -143,17 +155,21 @@ export class Placer {
   little(layer, cx, cz) {
     const c = new Cell(layer, cx, cz, SMALL), st = this.site, r = rng(h32(cx, cz, layer === 'g' ? 11 : layer === 'c' ? 12 : 13)), x0 = cx * SMALL, z0 = cz * SMALL, isle = layer === 'i' ? Y.ISLES.filter((I) => Math.abs(I.x - c.x) < SMALL / 2 + I.r && Math.abs(I.z - c.z) < SMALL / 2 + I.r) : null;
     const look = (x, z, o) => { if (layer === 'g') { st.at(x, z, o); o.free = st.freeAt(x, z, true); return true; } if (layer === 'c') return st.under(x, z, o); for (const I of isle) if (st.isle(I, x, z, o)) return true; return false; }, tab = (s, q) => T[layer === 'c' ? 'hollow_floor' : q < s.mix ? s.reg2 : s.reg] || T.goldgrass;
-    const N = 18, g = SMALL / N, of = (L, x, z, q, n) => L[Math.floor(((noise(x / n + 13, z / n + 57) * 0.62 + 0.5) * L.length + q * 0.8 + L.length * 4)) % L.length];
+    const beds = this.bedsIn(layer, x0, z0, SMALL, this.bl || (this.bl = [])); const N = 18, g = SMALL / N, of = (L, x, z, q, n) => L[Math.floor(((noise(x / n + 13, z / n + 57) * 0.62 + 0.5) * L.length + q * 0.8 + L.length * 4)) % L.length];
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const x = x0 + (i + r()) * g, z = z0 + (j + r()) * g, a = r(), b = r(), d = r(), yaw = r() * TAU, e = r(); if (e > this.small || !look(x, z, S) || S.free < 0.4 || S.road < 0.35 || S.st > 0.34 || S.heat > 0.6) continue; const E = tab(S, d), id = j * N + i; let k = null, tilt = 0.75, y = S.y, scale = 1; const n1 = smooth(-0.02, 0.42, noise(x / 15 + 3, z / 15 + 8));
       if (S.depth > 0.55) { const fresh = S.water > 0.5 || E.wade; if (fresh) { if (S.depth < 2.6 && a < 0.2 * smooth(0.02, 0.35, noise(x / 11 + 80, z / 11)) && S.snow < 0.3 && !E.hot) { k = E.float ? E.float[b < 0.72 ? 0 : 1] : 'lilypads'; if (i % 2 || j % 2) k = null; y = S.water; tilt = 0; } } else if (S.depth < (E.sea === T.deep.sea ? 90 : 30)) { const L = E.sea ? E.sea.small : COAST.small; if (a < (E.sea ? 0.3 : 0.16) * (0.15 + n1)) { k = of(L, x, z, b, 16); if (k === 'starfish' && S.depth > 6) k = 'seagrass'; if (KINDS[k].h > S.depth + 0.2) k = 'starfish'; } } }
       else if (S.depth > -0.3) { if (S.snow < 0.4 && !E.hot && S.water > (E.wade ? -1 : 0.4) && a < 0.62 * smooth(-0.12, 0.25, noise(x / 13 + 44, z / 13))) { const L = E.shore || ['reeds', 'cattails', 'grass_tuft']; k = of(L, x, z, b, 10); tilt = 0.2; } }
       else if (layer === 'g' && S.y < 2.4 && !E.wade) { if (a < 0.05) k = S.y < 1.2 && b < 0.5 ? 'starfish' : 'pebbles_' + E.rocks; }
       else if (a < 0.022 + 0.09 * S.bare + 0.12 * smooth(0.1, 0.3, S.st)) k = 'pebbles_' + (S.snow > 0.5 && layer === 'g' ? 'snow' : E.rocks);
-      else { const f = S.forest, m = E.small ?? 1, u = noise(x / 9 + 71, z / 9), q = (a - 0.03) / m; if (S.snow > 0.55 && E !== T.frostmantle) { if (q < 0.05) k = b < 0.7 ? 'snow_tuft' : 'snowdrops'; } else if (f > 0.5) { if (q < 0.07 + 0.42 * smooth(0, 0.4, u) + 0.06 * n1) k = of(E.under, x, z, b, 14); } else if (f > 0.2 && q < 0.26 * smooth(-0.05, 0.3, u)) k = of(E.edge, x, z, b, 12); else if (q < 0.045 + (0.2 + 0.36 * S.flower) * n1 + (S.road < 5 ? 0.12 * smooth(-0.1, 0.3, u) : 0)) { k = of(E.meadow, x, z, b * 0.6, 30); scale = 0.85 + 0.3 * n1; } }
+      else { let calm = 1; for (const w of beds) { const q = this.inBed(w, x, z); if (q < 1.12) { calm = 0; break; } } if (!calm) continue; const f = S.forest, m = (E.small ?? 1) * (f > 0.5 ? 0.62 : 0.34), u = noise(x / 9 + 71, z / 9), q = (a - 0.03) / m; if (S.snow > 0.55 && E !== T.frostmantle) { if (q < 0.05) k = b < 0.7 ? 'snow_tuft' : 'snowdrops'; } else if (f > 0.5) { if (q < 0.07 + 0.42 * smooth(0, 0.4, u) + 0.06 * n1) k = of(E.under, x, z, b, 14); } else if (f > 0.2 && q < 0.26 * smooth(-0.05, 0.3, u)) k = of(E.edge, x, z, b, 12); else if (q < 0.045 + (0.2 + 0.36 * S.flower) * n1 + (S.road < 5 ? 0.12 * smooth(-0.1, 0.3, u) : 0)) { k = of(E.meadow, x, z, b * 0.6, 30); scale = 0.85 + 0.3 * n1; } }
       const by = S.road < 2.6 ? smooth(0.12, 0.34, noise(x / 7 + 17, z / 7 + 5)) : S.depth > -1.4 && S.depth < 0.5 && S.water > 0.4 && !isle ? 0.85 * smooth(0, 0.3, noise(x / 6 + 27, z / 6 + 15)) : 0; if (by && e < 0.34 * by && S.st < 0.3) { const base = S.snow > 0.5 && layer === 'g' ? 'snow' : E.rocks; k = b < 0.3 && S.road > 1.3 ? 'rock_' + base : 'pebbles_' + base; if (k[0] === 'r') scale = (0.2 + 0.22 * b) / lerp(0.7, 1.35, d) * (1 + d); tilt = 0.6; y = S.y; }
       if (!k) continue; const K = KINDS[k]; if (K.h > 1.2 && K.type === 'plant' && !K.water && S.road < 1.6) continue; if (layer === 'c' && K.h > S.top - S.y - 0.3) continue; this.put(c, k, x, y, z, lerp(K.size[0], K.size[1], d) * scale, yaw, id, { tilt, sink: K.type === 'rock' ? 0.04 + (K.h > 1 ? 0.14 : 0) : S.st * (K.water ? 0.9 : 0.3) });
     }
+    // the beds whose middle lies here: plants in a sunflower pattern, tall ones in the heart, low ones along the edge
+    for (const w of beds) { if (w.x < x0 || w.x >= x0 + SMALL || w.z < z0 || w.z >= z0 + SMALL) continue; const [heart, body, rim, , , gap = 1] = w.q; if (heart === 'tall') continue; const bare = heart === 'bare', sp = (bare ? 1.5 : gap * 0.92) / Math.sqrt(this.small), n = Math.min(120, Math.ceil((Math.PI * w.R * w.R) / (sp * sp))), id0 = 2000 + (((w.i & 3) << 2) | (w.j & 3)) * 128;
+      for (let i = 0; i < n; i++) { const t = Math.sqrt((i + 0.5) / n), a = i * 2.39996 + w.ph + (r() - 0.5) * 0.5, k0 = 1 + 0.15 * Math.sin(a * 3 + w.ph) + 0.08 * Math.sin(a * 5 + w.ph * 2.3), q = w.R * k0 * Math.min(1, t + (r() - 0.5) * 0.09), u = Math.sin(a) * q * w.ax, v = Math.cos(a) * q / w.ax, px = w.x + u * w.ca - v * w.sa, pz = w.z + u * w.sa + v * w.ca, e = r(), sz = r(), yaw = r() * TAU, skip = r(); if (!look(px, pz, Q) || Q.st > 0.34 || Q.road < 0.5 || Q.free < 0.5 || Q.depth > -0.25 || Q.heat > 0.6) continue; let k; if (bare) { if (skip < 0.45) continue; k = (sz > 0.86 && t < 0.6 ? 'rock_' : 'pebbles_') + (Q.snow > 0.5 && layer === 'g' ? 'snow' : tab(Q, 0.5).rocks); } else { k = t < 0.4 ? heart : t < 0.8 ? (e < 0.16 ? heart : body) : e < 0.2 ? body : rim; if (skip < (t < 0.8 ? 0.06 : 0.14)) continue; } const K = KINDS[k]; if (K.h > 1.2 && K.type === 'plant' && Q.road < 1.6) continue; if (layer === 'c' && K.h > Q.top - Q.y - 0.3) continue;
+        this.put(c, k, px, Q.y, pz, lerp(K.size[0], K.size[1], sz) * (bare ? (k[0] === 'r' ? 0.4 : 1) : 1.12 - 0.26 * t), yaw, id0 + i, { n: Q, tilt: 0.75, sink: K.type === 'rock' ? (k[0] === 'r' ? 0.16 : 0.04) : Q.st * 0.3 }); } }
     // one patch of something to pick in every second or third square
     const W = this.patch(layer, cx, cz); if (W) { const { k, pick, sp, n } = W, K = KINDS[k];
       for (let i = 0; i < n; i++) { const an = i * 2.4 + pick * 9, q = sp * Math.sqrt(i) * (0.9 + 0.25 * r()), px = W.x + Math.sin(an) * q, pz = W.z + Math.cos(an) * q, s = lerp(K.size[0], K.size[1], r()), yaw = r() * TAU; if (!look(px, pz, Q) || Q.st > 0.22 || Q.road < 1 || Q.free < 1 || (K.under ? Q.depth < 0.8 : K.water === 'float' ? Q.depth < 0.4 : K.water ? Q.depth > 0.5 : Q.depth > -0.25)) continue; const fl = K.water === 'float'; const R = span(K) * 0.8 * s; c.list = c.list.filter((w) => (w.x - px) ** 2 + (w.z - pz) ** 2 > R * R); this.put(c, k, px, fl ? Q.water : Q.y, pz, s, yaw, 1000 + i, { n: Q, tilt: fl ? 0 : K.h > 2 ? 0.15 : 0.7, sink: fl ? 0 : 0.03 + Q.st * 0.4 }); } }

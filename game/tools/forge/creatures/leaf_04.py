@@ -67,8 +67,8 @@ fan = lambda th: (1 - .20 * np.exp(-((th - .10) / .15) ** 2)) * (1 + .22 * np.si
 for r0, k0, tw, zz, n_, sm in ((.262, .128, .060, .066, 13, .022), (.205, .080, .060, .092, 9, .010)):
     for th in np.radians(np.linspace(76, -62, n_)):
         ra = V(np.cos(th), np.sin(th), 0); nn = unit(V(-.42 * np.cos(th), -.15 * np.sin(th), 1)); ra = unit(ra - nn * np.dot(ra, nn)); Rm = np.stack([ra, np.cross(nn, ra), nn], 1); w = fan(th); b.ell('head', h(*(PC + V(np.cos(th) * r0 * (.55 + .45 * w), np.sin(th) * r0 * (.55 + .45 * w), zz - .05 * (1 - w)))), V(k0 * w * (1 + .035 * np.sin(th * 13)), tw, .024) * H, sm * H, Rm)
-EY_ = [(-1.00, -.14), (-.62, .15), (-.05, .26), (.52, .19), (1.04, -.08), (.78, -.34), (.30, -.49), (-.26, -.50), (-.76, -.36)]
-K.decal((.100, .032, .200), (.34, -.02, .94), .076, EY_, -8, .012, dict(top='#c8381e', low='#ffc83c', pupil='#160a24', lash='#24123c', slit=.44, tall=.48, iris=(-.04, -.12, .62), edge=.05, glow=.05))
+EY_ = [(-.98, -.08), (-.66, .26), (-.08, .42), (.50, .33), (1.00, -.02), (.82, -.36), (.34, -.57), (-.24, -.60), (-.76, -.40)]
+K.decal((.100, .032, .200), (.34, -.02, .94), .076, EY_, -8, .012, dict(top='#c8381e', low='#ffc83c', pupil='#160a24', lash='#24123c', slit=.48, tall=.52, iris=(-.02, -.09, .74), edge=.05, glow=.05))
 def soft_eye(x, y, shape, base=hero.eye_paint, **k):
     """The whole year in one eye: autumn at the upper lid, gold, and young green at the lower rim. An old kind lid over it."""
     c_, e_ = base(x, y, shape, **dict(k, spark=0., pupil=k['low'], slit=.01)); ins = smooth(.0, -.12, poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(x.shape)); ix, iy, ir = k['iris']; r = np.hypot(x - ix, y - iy) / ir; q = (y - iy) / ir + .06 * np.sin(np.arctan2(y - iy, x - ix) * 9)

@@ -12,7 +12,7 @@ function voxels(B, o) {
 }
 function occlude(b, X, amount, floorY) {
   const { G, nx, ny, nz, x0, y0, z0, c, k } = X, lead = b.kind === 'leaf'; for (let i = 0; i < b.n; i++) {
-    const L = b.T[i * 4]; if (lead && L < 24) continue; const a = b.N[i * 4] / 127, d = b.N[i * 4 + 1] / 127, e = b.N[i * 4 + 2] / 127, px = b.P[i * 3] + a * c * .8, py = b.P[i * 3 + 1] + d * c * .8, pz = b.P[i * 3 + 2] + e * c * .8; let s = 0, w = 0;
+    const L = b.T[i * 4]; if (lead && (L < 24 || L > 27)) continue; /* sheets on the ground: their alpha is how much of them is there, not shade */ const a = b.N[i * 4] / 127, d = b.N[i * 4 + 1] / 127, e = b.N[i * 4 + 2] / 127, px = b.P[i * 3] + a * c * .8, py = b.P[i * 3 + 1] + d * c * .8, pz = b.P[i * 3 + 2] + e * c * .8; let s = 0, w = 0;
     for (const D of DIRS) { const m = D[0] * a + D[1] * d + D[2] * e; if (m < .12) continue; w += m; for (const t of STEPS) { const y = py + D[1] * t * c, gx = floor((px + D[0] * t * c - x0) * k), gy = floor((y - y0) * k), gz = floor((pz + D[2] * t * c - z0) * k); if (floorY !== null && y < floorY - .2) { s += m * (1 - t / 8) * .4; break; } if (gx < 0 || gy < 0 || gz < 0 || gx >= nx || gy >= ny || gz >= nz) break; const g = G[gx + nx * (gy + ny * gz)]; if (g) { s += m * (1 - t / 8) * g / 255; break; } } }
     const o = 1 - amount * s / (w || 1); b.C[i * 4 + 3] = b.C[i * 4 + 3] * max(.3, o * o * .3 + o * .7);
   }

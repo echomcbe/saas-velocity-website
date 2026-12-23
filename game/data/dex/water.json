@@ -135,7 +135,7 @@
   ],
   "time": "day",
   "temper": "fierce",
-  "story": "A pod has one voice, and every calf learns it before it learns its own name. Orcasabre learned it from a grandmother with a torn fin, who had led forty calves past the shark grounds off Stormbreak and never lost one. When she grew too slow to lead, the others swam on and it did not. It took her place at the front with her at its side, and every scar it carries was meant for her. It wants to hear her call the whole pod home one more time.",
+  "story": "A pod has one voice, and every calf learns it before it learns its own name. Orcasabre learned it from a grandmother with a torn fin, who had led thirty calves past the shark grounds off Stormbreak and never lost one. When she grew too slow to lead, the others swam on and it did not. It took her place at the front with her at its side, and every scar it carries was meant for her. It wants to hear her call the whole pod home one more time.",
   "personality": "It rolls on its side to look you in the eye, and it holds that look for a long time. Friends get a nudge that knocks them over; strangers get the fin first.",
   "motion": "It rises and falls in long, even curves with the fin cutting a white line. Idle, it hangs upright with its head out of the water and turns slowly to look round; to attack it drops out of sight, waits, and comes up under the foe in a full breach.",
   "ring": {
@@ -256,7 +256,8 @@
   "title": "the Thinker in the Den",
   "regions": [
    "Coral Shallows",
-   "The Deep"
+   "The Deep",
+   "Lanternport"
   ],
   "time": "night",
   "temper": "curious",
@@ -511,7 +512,7 @@
   ],
   "time": "day",
   "temper": "curious",
-  "story": "Every summer there is a duel on the flat stone below the weir in Elderwood, and everyone knows the rule: first one into the water loses. Lutravier has lost on purpose for nine years, because the water is the best part. Its shield has one chip in the rim from its only serious fight, when a flood pulled its sister's paw out of its own. It found her two bends downriver, and has slept holding somebody's paw every night since then. If you camp by the river, leave a hand outside the blanket.",
+  "story": "Every summer there is a duel on the flat stone below the weir in Elderwood, and everyone knows the rule: first one into the water loses. Lutravier loses on purpose every time, because the water is the best part. Its shield has one chip in the rim from its only serious fight, when a flood pulled its sister's paw out of its own. It found her two bends downriver, and has slept holding somebody's paw every night since then. If you camp by the river, leave a hand outside the blanket.",
   "personality": "It bows, slips, and pretends that the slip was part of the bow. It keeps one favourite pebble under its arm and shows it to people it trusts.",
   "motion": "It lopes on land with an arched back like a rolling hoop, and twists through water without a splash. Idle, it juggles its pebble from paw to paw and behind its neck; to attack it stands up tall, turns side on, and darts in with quick cuts of its forearm fins.",
   "ring": {
@@ -608,7 +609,7 @@
    "cost": 60,
    "cool": 27,
    "range": 18,
-   "text": "It bows, crosses the stone in a flurry of nine cuts, and finishes by knocking the foe into the river with it.",
+   "text": "It bows, crosses the stone in a flurry of quick cuts, and finishes by knocking the foe into the river with it.",
    "stage": 4
   },
   "stages": [
@@ -636,7 +637,7 @@
   ],
   "time": "day",
   "temper": "calm",
-  "story": "Seahorses hold on to a stem of seagrass by the tail so that the current cannot take them. On the night of the great storm there was no seagrass left in the Coral Shallows, and so four hundred young ones held on to Seavereign. It stood upright in the dark until morning and did not give way by the width of a finger. The reef gave it a crown afterwards, which embarrasses it. It would swap all that gold for a quiet meadow and a slow dance at sunrise.",
+  "story": "Seahorses hold on to a stem of seagrass by the tail so that the current cannot take them. When the great storm tore up every stem in the Coral Shallows, four hundred young ones held on to Seavereign instead. It stood upright in the dark until morning and did not give way by the width of a finger. The reef gave it a crown afterwards, which embarrasses it. It would swap all that gold for a quiet meadow and a slow dance at sunrise.",
   "personality": "It greets everyone, large or small, with the same small bow of the crown. When it laughs it makes no sound, but its cloak ripples from shoulder to hem.",
   "motion": "It glides upright without a wave of its body, driven by one tiny fin humming at its back. Idle, its tail curls and uncurls round something steady while its eyes turn separately; to attack it lets the tail go, spins and unrolls it like a whip.",
   "ring": {
@@ -760,7 +761,7 @@
    "The Deep"
   ],
   "time": "night",
-  "temper": "calm",
+  "temper": "curious",
   "story": "Divers at the reef swear that on some nights the sky is upside down. What they have seen is Mantastra gliding below them with the stars lit on its back. That pattern was a map once: a drowning navigator drew it there with one finger, so that somebody would know the way home. Mantastra carried the navigator to shore and kept the map. It swims the route every night, looking for anyone else who is lost.",
   "personality": "It passes close enough to touch and then turns to see whether you dared. Children riding on its back always fall asleep, and it circles until they wake.",
   "motion": "It flies through the water with slow wingbeats that travel from shoulder to tip, banking like a big bird. Idle, it rolls backwards in one full loop with its mouth open; to attack it dives, turns under and leaps clear out of the sea to land flat.",
@@ -1010,7 +1011,7 @@
   ],
   "time": "night",
   "temper": "proud",
-  "story": "Barges on the plains river used to break loose in flood season and end up in the trees. Potamoor grew tired of the noise. One night it hooked its tusks through the ropes, sat down on the river bed and held eleven boats until the water fell. Lilies took root on its back that spring, because it had been so still. It sulks now if nobody ties up to it, though it will yawn at you for trying.",
+  "story": "Barges on the plains river used to break loose in flood season and end up in the trees. Potamoor grew tired of the noise. One night it hooked its tusks through the ropes, sat down on the river bed and held six boats until the water fell. Lilies took root on its back that spring, because it had been so still. It sulks now if nobody ties up to it, though it will yawn at you for trying.",
   "personality": "It yawns to show you its teeth, then again because the first one felt good. Pat its nose and its ears start to spin, and it cannot stop them.",
   "motion": "It bounces along the river bed in slow, weightless leaps, but on land it trots with its head down and its belly swinging. Idle, it sinks until only ears, eyes and lilies show and then blows; to attack it opens its mouth as wide as a door and drops it.",
   "ring": {
@@ -1260,7 +1261,7 @@
   ],
   "time": "night",
   "temper": "shy",
-  "story": "Long ago the canals of the Old Empire held a hundred kinds of fish and one shy smile. The canals were filled in, one after another, until a single garden pool was left. A mason came to finish the job, cut off a finger with his own chisel, and woke next morning with the finger back and ten small droplets hanging round his bed. He broke the chisel and dug a new canal that same day. Axoluvia smiles at everyone who carries a shovel now, hoping that they have come to dig.",
+  "story": "Long ago the canals of the Old Empire held a hundred kinds of fish and one shy smile. The canals were filled in, one after another, until a single garden pool was left. A mason came to finish the job, lost a finger to his own chisel, and woke next morning with the finger back and ten small droplets hanging round his bed. He broke the chisel and dug a new canal that same day. Axoluvia smiles at everyone who carries a shovel now, hoping that they have come to dig.",
   "personality": "It smiles because its face is made that way, so watch the gills instead: spread is happy, folded is frightened. It creeps up to sleeping people and leaves a droplet on the sore places.",
   "motion": "It walks along the bottom on fingertip steps, stops, and forgets to put one foot down. Idle, it flicks its gills like fans and a droplet drifts from one to the next; to attack it opens its mouth so suddenly that the water, and the foe, go in with it.",
   "ring": {

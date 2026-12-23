@@ -112,7 +112,7 @@
   "stages": [
    {
     "name": "Pyrkin",
-    "look": "A round-bellied hatch-sized dragon with stub horns, soft charcoal scales and wings too small to lift it, one faint orange spark curled on each."
+    "look": "A round-bellied dragon the size of a cat with stub horns, soft charcoal scales and wings too small to lift it, one faint orange spark curled on each."
    },
    {
     "name": "Pyrakel",
@@ -633,7 +633,7 @@
   ],
   "time": "day",
   "temper": "fierce",
-  "story": "After the dry-season fires, while every other animal on Goldgrass is still running, Furnatusk walks the wrong way. It goes in on its knees with its nose in the warm ash, finds the burrows where smaller ones are stuck, and opens them with its tusks. One year the fire turned round while it was still digging. It came out with nine ground squirrels, a mane that has never gone out, and a terrible temper. What it wants is one long nap in ash that is not too hot.",
+  "story": "After the dry-season fires, while every other animal on Goldgrass is still running, Furnatusk walks the wrong way. It goes in on its knees with its nose in the warm ash, finds the burrows where smaller ones are stuck, and opens them with its tusks. One year the fire turned round while it was still digging. It came out with a whole family of ground squirrels, a mane that has never gone out, and a terrible temper. What it wants is one long nap in ash that is not too hot.",
   "personality": "It snorts before every decision and turns its back on compliments. Small animals climb all over it, and it pretends with great effort not to have noticed.",
   "motion": "It trots with a stiff back and its tail straight up like a flag, then drops to its front knees to root in the ground. Idle, it kneels and pushes a tusk through the ash; to attack it scrapes one hoof, lowers the ring of tusks and tosses its head up on contact.",
   "ring": {
@@ -832,7 +832,7 @@
     "cost": 24,
     "cool": 8,
     "range": 14,
-    "text": "It runs straight up the air as if there were a trunk there, turns over and drops with its frill as a parachute of fire.",
+    "text": "It scrambles up a column of its own hot air, turns over and drops with its frill as a parachute of fire.",
     "stage": 3
    },
    {
@@ -861,7 +861,7 @@
   "stages": [
    {
     "name": "Frillip",
-    "look": "A skinny sand-gold hatchling with huge eyes and a frill like a crumpled collar that pops open whenever it sneezes."
+    "look": "A skinny sand-gold youngster with huge eyes and a frill like a crumpled collar that pops open whenever it sneezes."
    },
    {
     "name": "Frillick",
@@ -881,7 +881,7 @@
    "The Deep"
   ],
   "time": "any",
-  "temper": "calm",
+  "temper": "curious",
   "story": "Ventursa has never seen its garden. It grows golden threads on its own two arms and sways them in the hot water of a vent in The Deep, all day long, so that they are fed on both sides. A quake once shut that vent, and the crowd of small creatures living around it began to go cold. The gardener put both arms into the crack and pulled until the sea floor opened again. Its left claw still aches before an eruption, and it would love somebody to describe the colour gold.",
   "personality": "It turns its whole body towards a voice and holds up a claw for you to touch, because that is how it learns a face. It hums while it combs its arms, and loses count, and starts again.",
   "motion": "It walks sideways in heavy, careful steps with both shaggy arms held up out of the dirt. Idle, it sways its arms from side to side in the warm current and combs them with its mouth; to attack it plants its back legs, lifts both claws high and brings them down together.",
@@ -985,7 +985,7 @@
   "stages": [
    {
     "name": "Ventuft",
-    "look": "A pale little crab with no eyes to speak of and mittens of yellow fluff, which it waves at everyone in greeting."
+    "look": "A pale little crab with milky eyes that see nothing and mittens of yellow fluff, which it waves at everyone in greeting."
    },
    {
     "name": "Ventuska",
@@ -1007,7 +1007,7 @@
   ],
   "time": "day",
   "temper": "proud",
-  "story": "The lake under Cinderhorn burns the skin, so nothing hunts there. That is why the flamingos came, and why ten thousand of them dance in step across the water every evening. Flamarosa was the one who could never stay in line. On the night the mountain woke and the others froze with fear, it danced on alone along the edge of the lava, and the flock followed it out one by one. It still leads from the wrong place and two beats early, and dreams of a single dance that everyone gets right.",
+  "story": "The lake under Cinderhorn burns the skin, so nothing hunts there. That is why the flamingos came, and why ten thousand of them dance in step across the water every evening. Flamarosa was the one who could never stay in line. When the mountain woke one night and the others froze with fear, it danced on alone along the edge of the lava, and the flock followed it out one by one. It still leads from the wrong place and two beats early, and dreams of a single dance that everyone gets right.",
   "personality": "It walks past you, stops, and waits for you to have an opinion. Clap in time and it will forgive you anything; clap out of time and it will show you how, slowly.",
   "motion": "It steps high and folds each leg completely before putting it down, as if the water were hot. Idle, it stands on one leg and tucks its neck into a perfect loop; to attack it opens its wings in a stiff salute, turns once on the spot and kicks.",
   "ring": {

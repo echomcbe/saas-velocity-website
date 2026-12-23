@@ -260,7 +260,7 @@
    "Elderwood"
   ],
   "time": "day",
-  "temper": "proud",
+  "temper": "fierce",
   "story": "Nine tadpoles, nine orchids, one very small parent. That was the plan: carry each of them up a tree on your back, give each one its own flower full of rain, and visit them all every day. By Wednesday Orchidart could remember eight. It climbs through Mirefen now from orchid to orchid, looking into every flower and singing, and nothing in the swamp is stupid enough to get in its way.",
   "personality": "It has no fear at all, because everybody has read the colours. It sits right out in the open, taps its toes and waits for a compliment.",
   "motion": "It moves in short bright hops with a stop between them, toes tapping as real dart frogs' do. At rest it puffs its throat, sings two notes and looks into the orchid on its back; to attack it hops once to the side and flicks a dart of colour from its skin.",
@@ -404,10 +404,10 @@
   "food": "grubs, eggs, festival chips",
   "size": 1.2,
   "stats": {
-   "hp": 118,
+   "hp": 114,
    "atk": 22,
-   "def": 14,
-   "spd": 8
+   "def": 13,
+   "spd": 9
   },
   "moves": [
    {
@@ -1032,8 +1032,8 @@
   "food": "tree gum and sleepy moths",
   "size": 0.9,
   "stats": {
-   "hp": 126,
-   "atk": 29,
+   "hp": 120,
+   "atk": 30,
    "def": 15,
    "spd": 4
   },
@@ -1518,7 +1518,7 @@
   ],
   "time": "any",
   "temper": "fierce",
-  "story": "A healer rowed into the heart of Mirefen to ask for medicine for her village. The first head said no. The second said that every cure is a poison, and began to explain. The third was asleep, and the fourth named a price. The fifth had already bent down and dropped a petal in her bag. Lernantha has argued about it for sixty years, and it would like, just once, to have all five of its heads agree on something.",
+  "story": "A healer rowed into the heart of Mirefen to ask for medicine for her village. The first head said no, and the second said that every cure is a poison and began to explain. The third was asleep, and the fourth named a price. The fifth had already bent down and dropped a petal in her bag. Lernantha has argued about it for sixty years, and it would like, just once, to have all five of its heads agree on something.",
   "personality": "The heads interrupt each other, and the one on the left always has to have the last word. When one of them is hurt, the other four stop quarrelling at once.",
   "motion": "It drags its great body on in slow heaves while the five necks weave in and out without ever knotting. At rest two heads doze, two argue in whispers, and one keeps watch; to attack the necks draw back together like fingers and strike one after another.",
   "ring": {

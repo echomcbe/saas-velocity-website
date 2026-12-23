@@ -236,7 +236,7 @@
   "stages": [
    {
     "name": "Ankylet",
-    "look": "A flat, wide-faced hatchling with soft tiles, a tail like a drumstick and four short legs that all leave at different times."
+    "look": "A flat, wide-faced youngster with soft tiles, a tail like a drumstick and four short legs that all leave at different times."
    },
    {
     "name": "Ankylock",
@@ -260,7 +260,7 @@
   "temper": "shy",
   "story": "A storm on the edge of Elderwood took the roof off a small shrine with a family of mice inside. Something bronze uncurled from a ball, climbed up and lay down where the tiles had been. Pangoda stayed there for nine nights. When the roofer came, she praised the workmanship and tapped a tile, and it tapped back. It would dearly like to be a roof again, but it is too shy to ask anyone who has a house.",
   "personality": "It clasps its claws in front of its chest and looks at the ground beside you. In the rain it creeps nearer and holds its tail over your head without a word.",
-  "motion": "It walks on its hind legs, leaning forward, with its front claws folded and its tail out behind for balance. Idle, it straightens one scale at a time and flicks out a tongue as long as its arm; to attack it tucks its nose in, rolls up into a ball and comes at you down a hill that is not there.",
+  "motion": "It walks on its hind legs, leaning forward, with its front claws folded and its tail out behind for balance. Idle, it straightens one scale at a time and flicks out a tongue as long as its arm; to attack it tucks its nose in, rolls up into a ball and comes spinning at you with every tile ringing.",
   "ring": {
    "look": "Overlapping bronze scales that close into a spiked wheel when the hand makes a fist, and lie flat like roof tiles when it opens.",
    "motif": "a body rolled into a spiked wheel"
@@ -361,7 +361,7 @@
   "stages": [
    {
     "name": "Pangolet",
-    "look": "A pine cone with a long pink nose, which rides on its elder's tail and rolls up when it is spoken to."
+    "look": "A pine cone with a long pink nose, which rolls up when it is spoken to and peeks out with one eye."
    },
    {
     "name": "Pangotile",
@@ -384,7 +384,7 @@
   ],
   "time": "any",
   "temper": "curious",
-  "story": "Miners in Hollowdeep used to say that there are no stars underground. Then a tunnel fell in, the lamps went out, and eleven people sat in the dark counting their breaths. A red star came up through the floor. Stellurrow touched each face in turn, gently and very fast, the way it reads everything, and led them out by the sleeve. It has heard that there are more stars above the ground, and it would love to feel one.",
+  "story": "Miners in Hollowdeep used to say that there are no stars underground. Then a tunnel fell in, the lamps went out, and seven people sat in the dark counting their breaths. A red star came up through the floor. Stellurrow touched each face in turn, gently and very fast, the way it reads everything, and led them out by the sleeve. It has heard that there are more stars above the ground, and it would love to feel one.",
   "personality": "It gets to know you with a quick wet patter all over your face, and then nods as though it has read you. It waves its hands while it listens, always a little to the left of where you are.",
   "motion": "It swims through soil with wide strokes of its hands and pops up in a shower of clods. Idle, it sits up and its star flutters over the ground so fast that it blurs; to attack it dives, leaves a running ridge of earth and comes up spinning underneath the foe.",
   "ring": {
@@ -507,7 +507,7 @@
    "Sunscar Desert"
   ],
   "time": "day",
-  "temper": "calm",
+  "temper": "proud",
   "story": "Caravans in the Sunscar tell the time by Camelaya: when the sun sits between its two peaks it is noon, and you should drink. A merchant once offered gold for it, then silk, then his whole caravan, and the camel chewed and looked at the horizon. That night a sandstorm came, and the merchant, his silk and his whole caravan slept dry and safe on the small snowy path between the humps. It asks for very little in life: some thorns, a slow road and the sunrise.",
   "personality": "It looks down its nose at you while chewing, and nothing you do will speed up the chewing. Once it has decided to like you, it rests its whole head on top of yours.",
   "motion": "It rocks along with both left legs and then both right, soft feet spreading on the sand, peaks swaying against each other. Idle, it chews in slow circles and a small snowfall slides off one hump; to attack it folds down onto its knees, stands up suddenly and drops its full weight.",
@@ -758,7 +758,7 @@
   ],
   "time": "any",
   "temper": "fierce",
-  "story": "Here is a list of things that have tried to frighten Ratelgar: two lions, nine thousand bees, a landslide, its own mother. It walked through the bees to get the honey, and through the landslide because the honey was on the other side. The lions have asked not to discuss it. Only one thing on Goldgrass has ever stopped it, a very small bird that led it to a hive and then sat down, tired out. Ratelgar carried the bird home in one fist, and growls at anybody who mentions it.",
+  "story": "Here is a list of things that have tried to frighten Ratelgar: two lions, a hive of bees, a landslide, its own mother. It walked through the bees to get the honey, and through the landslide because the honey was on the other side. The lions have asked not to discuss it. Only one thing on Goldgrass has ever stopped it, a very small bird that led it to a hive and then sat down, tired out. Ratelgar carried the bird home in one fist, and growls at anybody who mentions it.",
   "personality": "It walks straight at things, and they move. It shows that it likes you by bringing you something it has just won, and staring until you eat it.",
   "motion": "It goes everywhere at the same rolling, flat-footed trot, nose down, never going round an obstacle. Idle, it digs a hole for no reason and sits in it; to attack it bites on, twists round inside its own loose skin and starts hitting with both fists.",
   "ring": {
@@ -883,7 +883,7 @@
   ],
   "time": "day",
   "temper": "calm",
-  "story": "In the ninth dry year the rivers of Goldgrass were roads. Stratusk remembered one bend where it had drunk as a calf, sixty years earlier, and walked there with every thirsty animal on the plains in a line behind it. It laid its trunk on the sand, listened, and dug until the hole was deeper than it was tall. Then it stood back and let the mice drink first. There is another well that it half remembers, somewhere to the west, and when the wind is right it stops, frowns and turns that way.",
+  "story": "In the fifth dry year the rivers of Goldgrass were roads. Stratusk remembered one bend where it had drunk as a calf, sixty years earlier, and walked there with every thirsty animal on the plains in a line behind it. It laid its trunk on the sand, listened, and dug until the hole was deeper than it was tall. Then it stood back and let the mice drink first. There is another well that it half remembers, somewhere to the west, and when the wind is right it stops, frowns and turns that way.",
   "personality": "It never forgets a face, and it greets old friends by laying its trunk along their cheek. When it is thinking, one ear flaps and the other stands still.",
   "motion": "It walks on cushioned feet with almost no sound, hips rolling, trunk curling and uncurling as it goes. Idle, it blows a trunkful of dust over its back and a little sand runs down its stripes; to attack it spreads its ears, rumbles, and drives forward with its tusks low.",
   "ring": {
@@ -1133,7 +1133,7 @@
    "Mirefen"
   ],
   "time": "night",
-  "temper": "calm",
+  "temper": "curious",
   "story": "On the night of the highest tide the beaches of the Coral Shallows are covered with round shells, all walking the same way. They have done this since before there were fish. Limulith goes at the front because it has the map, carved into its own back by seas that have since dried up. A scholar once copied it, set out for the first mark, and found a desert with a shell on top of the tallest dune. Limulith would like to be told at once if any of those seas come back.",
   "personality": "It bumps into you, considers this, and then goes over you in a straight line. It has ten eyes and uses them to look at the moon.",
   "motion": "It ploughs forward like an upturned bowl with small legs rippling underneath, tail drawing a line in the sand. Idle, it sinks until only the dome shows and the carved seas fill with light; to attack it flips itself with its tail, spins, and lands with the spear pointing at you.",
@@ -1486,7 +1486,7 @@
   "stages": [
    {
     "name": "Dustaroo",
-    "look": "A red joey with ears like spoons and two pebbles tied to its paws with grass, peeking over the edge of a borrowed pouch."
+    "look": "A red joey with ears like spoons and two pebbles tied to its paws with grass, which takes three hops where one would do."
    },
    {
     "name": "Thumparoo",
@@ -1508,7 +1508,7 @@
   ],
   "time": "any",
   "temper": "calm",
-  "story": "Every stone in Cairnathor was put there by somebody passing. One was for luck, one was for a lost brother, one was because a child liked the shape, until the pile beside the old mountain road was taller than the mountain. On the night the road fell into Hollowdeep with forty travellers on it, the pile stood up. It caught the road in one hand, and it has held that arm a little crooked ever since. It is out looking for the people who left the stones, to ask each of them whether the luck worked.",
+  "story": "Every stone in Cairnathor was put there by somebody passing. One was for luck, one was for a lost brother, one was because a child liked the shape, until the pile beside the old mountain road was taller than the mountain. Then one night the road fell into Hollowdeep with a caravan on it, and the pile stood up. It caught the road in one hand, and it has held that arm a little crooked ever since. It is out looking for the people who left the stones, to ask each of them whether the luck worked.",
   "personality": "It kneels to talk to you, which takes a while, and holds out one flat palm for you to sit on. When someone gives it a pebble it turns the pebble over many times, and then finds exactly the right place for it.",
   "motion": "It walks as if every step were a decision, boulders drifting apart as a leg lifts and knocking together as it lands. Idle, a stone falls off, stops, and floats back up into place while the ring in its chest keeps turning; to attack it draws back its crooked arm and lets the stones run down it into one huge fist.",
   "ring": {

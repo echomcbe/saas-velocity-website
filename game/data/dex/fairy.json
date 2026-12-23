@@ -278,25 +278,14 @@
   "food": "red clover pollen, packed in both pockets",
   "size": 1.3,
   "stats": {
-   "hp": 112,
-   "atk": 28,
-   "def": 15,
+   "hp": 108,
+   "atk": 30,
+   "def": 14,
    "spd": 7
   },
   "moves": [
    {
     "id": "fairy_03_m1",
-    "name": "Clover Joust",
-    "kind": "charge",
-    "power": 20,
-    "cost": 10,
-    "cool": 4,
-    "range": 13,
-    "text": "It tucks in its legs and flies flat over the grass, lance first, leaving a gold line behind.",
-    "stage": 1
-   },
-   {
-    "id": "fairy_03_m2",
     "name": "Squire's Tap",
     "kind": "slash",
     "power": 14,
@@ -304,6 +293,17 @@
     "cool": 1,
     "range": 3.5,
     "text": "The sting taps you once on each shoulder, and the second tap is not friendly.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_03_m2",
+    "name": "Clover Joust",
+    "kind": "charge",
+    "power": 20,
+    "cost": 10,
+    "cool": 4,
+    "range": 13,
+    "text": "It tucks in its legs and flies flat over the grass, lance first, leaving a gold line behind.",
     "stage": 1
    },
    {
@@ -530,7 +530,7 @@
   "food": "hazelnuts and warm crumbs",
   "size": 0.9,
   "stats": {
-   "hp": 128,
+   "hp": 130,
    "atk": 20,
    "def": 18,
    "spd": 6
@@ -782,9 +782,9 @@
   "food": "silver herring and sea lettuce",
   "size": 2.3,
   "stats": {
-   "hp": 124,
-   "atk": 25,
-   "def": 13,
+   "hp": 130,
+   "atk": 24,
+   "def": 12,
    "spd": 8
   },
   "moves": [
@@ -908,9 +908,9 @@
   "food": "rose greenfly, about a hundred a day",
   "size": 1.0,
   "stats": {
-   "hp": 104,
-   "atk": 24,
-   "def": 18,
+   "hp": 100,
+   "atk": 23,
+   "def": 20,
    "spd": 8
   },
   "moves": [
@@ -1142,7 +1142,7 @@
    "Bloomvale"
   ],
   "time": "any",
-  "temper": "proud",
+  "temper": "fierce",
   "story": "Two swans nested under the marble bridge of the Old Empire, and one winter just one of them came back. In the spring it raised its wings to half a heart, as it always had, and looked down. The still water gave it the other half. Cygnereine keeps the canal quiet for that reason, and a boat may pass if it goes slowly and does not break the picture.",
   "personality": "It moves as though a long train were being carried behind it, and turns only its neck to look at you. Loud splashing makes it hiss first and forgive later.",
   "motion": "It slides across the water with nothing moving above the surface, then runs on it with huge slapping steps to take off. At rest it lifts both wings until they make a heart and holds still for its reflection; to attack it rises up and beats down with the hard front edge of the wing.",
@@ -1160,8 +1160,8 @@
   "food": "water lily roots and white bread",
   "size": 2.1,
   "stats": {
-   "hp": 120,
-   "atk": 29,
+   "hp": 116,
+   "atk": 30,
    "def": 12,
    "spd": 7
   },

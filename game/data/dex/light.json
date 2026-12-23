@@ -9,7 +9,7 @@
   ],
   "time": "day",
   "temper": "proud",
-  "story": "One grey morning the sun did not come up over Goldgrass, and the lions argued about whose job it was to fetch it. While they were arguing, the smallest cub climbed the hill and sat down facing east, because somebody ought to be there. It sat for an hour in the cold. When the light came at last it came through him, and it has stayed in his mane. Solaryn is old now and still climbs that hill before dawn, and he has begun to look over his shoulder for a cub who might like to learn.",
+  "story": "One grey morning the sun did not come up over Goldgrass, and the lions argued about whose job it was to fetch it. While they were arguing, the smallest cub climbed the hill and sat down facing east, because somebody ought to be there. He sat for an hour in the cold. When the light came at last it came through him, and it has stayed in his mane. Solaryn is old now and still climbs that hill before dawn, and he has begun to look over his shoulder for a cub who might like to learn.",
   "personality": "He sits so that his friends are in the sun and small creatures are in his shade. He is slow to anger, and he closes his eyes and breathes out once before he stands up.",
   "motion": "He walks with heavy rolling shoulders and a low level head, and the grass turns a little towards him. At rest he lies like a statue, shakes out the mane and lets the rays settle one by one; to attack he rises to full height, brings both front paws down and roars light.",
   "ring": {
@@ -26,8 +26,8 @@
   "food": "sun-dried antelope and honeycomb",
   "size": 2.5,
   "stats": {
-   "hp": 122,
-   "atk": 29,
+   "hp": 120,
+   "atk": 30,
    "def": 14,
    "spd": 6
   },
@@ -261,7 +261,7 @@
    "Goldgrass Plains"
   ],
   "time": "day",
-  "temper": "proud",
+  "temper": "fierce",
   "story": "The mayor of a small Bloomvale village liked to sleep late, so he sold the rooster. The next morning the sun was twenty minutes behind. The day after that it was an hour, and by Friday they were milking cows by lamplight. The village bought Chanticlair back at four times the price and built him a taller fence. He would still like an apology, and he would like it before breakfast.",
   "personality": "He inspects everything, including you, with one eye and then with the other. When he is ignored he climbs onto something higher and begins again.",
   "motion": "He struts with a pause in each step, one foot held in the air, his head staying still while the body catches up. At rest he scratches the ground twice, steps back and looks at what he has found; to attack he leaps with both feet forward so that the golden spurs arrive first.",
@@ -514,7 +514,7 @@
   ],
   "time": "night",
   "temper": "calm",
-  "story": "The last page of the lighthouse keeper's book says: \"Wave took the tower at two. Lamp still lit. Do not know how.\" Since that night a light has been turning over the Coral Shallows where there is no rock to stand on. Pharosea counts each ship that passes and turns once more for luck. There is one name in the keeper's book that has no tick beside it, and it will keep turning until that boat comes in.",
+  "story": "The last page of the lighthouse keeper's book says: \"Wave took the tower at two, lamp still lit, do not know how.\" Since that night a light has been turning over the Coral Shallows where there is no rock to stand on. Pharosea counts each ship that passes and turns once more for luck. There is one name in the keeper's book that has no tick beside it, and it will keep turning until that boat comes in.",
   "personality": "It pulses in a steady rhythm and grows brighter when anyone looks lost. It has no face to smile with, so it dims and brightens twice, which means the same.",
   "motion": "It rises with one slow squeeze of the bell and sinks with its long curtain opening out, over and over. At rest a single beam goes round inside the bell and passes across everything nearby; to attack the beam stops on you, and the threads follow it.",
   "ring": {
@@ -743,7 +743,7 @@
   },
   "stages": [
    {
-    "name": "Surikit",
+    "name": "Suripip",
     "look": "A sand-coloured handful with dark smudged eyes, trying to stand up straight and slowly falling over backwards."
    },
    {
@@ -1033,10 +1033,10 @@
   "food": "leaves, and half of your lunch",
   "size": 1.0,
   "stats": {
-   "hp": 126,
+   "hp": 130,
    "atk": 20,
    "def": 18,
-   "spd": 7
+   "spd": 6
   },
   "moves": [
    {
@@ -1158,10 +1158,10 @@
   "food": "sponge and small bright shrimps",
   "size": 1.8,
   "stats": {
-   "hp": 104,
+   "hp": 98,
    "atk": 26,
    "def": 15,
-   "spd": 8
+   "spd": 9
   },
   "moves": [
    {

@@ -278,9 +278,9 @@
   "food": "moths, beetles and one hat",
   "size": 1.5,
   "stats": {
-   "hp": 112,
+   "hp": 108,
    "atk": 26,
-   "def": 19,
+   "def": 20,
    "spd": 5
   },
   "moves": [
@@ -707,7 +707,7 @@
    },
    {
     "id": "dark_06_m5",
-    "name": "Dustless Whirl",
+    "name": "Crescent in the Storm",
     "kind": "slash",
     "power": 30,
     "cost": 20,
@@ -781,7 +781,7 @@
   "food": "bins, berries and ticks",
   "size": 1.2,
   "stats": {
-   "hp": 128,
+   "hp": 132,
    "atk": 19,
    "def": 17,
    "spd": 7
@@ -1016,7 +1016,7 @@
   ],
   "time": "night",
   "temper": "curious",
-  "story": "The crown is made of four forks, a cake knife and the ring from a sugar tongs. Each piece came from a table in Lanternport where there was plenty left and the door was locked. Under the fish market there are now nine hundred chairs, no two of them the same, and Pilfrex is still collecting. It is planning a supper for everybody who has ever eaten alone, and it only needs one more spoon.",
+  "story": "The crown is made of four forks, a cake knife and the ring from a pair of sugar tongs. Each piece came from a table in Lanternport where there was plenty left and the door was locked. Under the fish market there are now nine hundred chairs, no two of them the same, and Pilfrex is still collecting. It is planning a supper for everybody who has ever eaten alone, and it only needs one more spoon.",
   "personality": "It talks with its whiskers and never stops counting the exits. Praise makes it stand up very straight, and that is when things fall out of its cloak.",
   "motion": "It scurries along the wall in quick dashes with a stop after each one, tail held out stiff for balance. At rest it stands up, washes its face, then polishes one fork of the crown on its cloak; to attack it feints left, vanishes under the cloak and strikes from the right with cutlery.",
   "ring": {
@@ -1245,7 +1245,7 @@
   },
   "stages": [
    {
-    "name": "Nockit",
+    "name": "Nocklet",
     "look": "A scruffy black kitten-sized thing, all orange eyes and ears, sucking one finger that is already too long."
    },
    {
@@ -1411,7 +1411,7 @@
   "food": "marrow, cracked politely",
   "size": 2.2,
   "stats": {
-   "hp": 126,
+   "hp": 130,
    "atk": 25,
    "def": 16,
    "spd": 6

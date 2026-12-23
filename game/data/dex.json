@@ -301,7 +301,7 @@
    "stages": [
     {
      "name": "Pyrkin",
-     "look": "A round-bellied hatch-sized dragon with stub horns, soft charcoal scales and wings too small to lift it, one faint orange spark curled on each."
+     "look": "A round-bellied dragon the size of a cat with stub horns, soft charcoal scales and wings too small to lift it, one faint orange spark curled on each."
     },
     {
      "name": "Pyrakel",
@@ -857,7 +857,7 @@
    "time": "day",
    "temper": "fierce",
    "why": "lives on savanna that burns every dry season and digs into warm ash",
-   "story": "After the dry-season fires, while every other animal on Goldgrass is still running, Furnatusk walks the wrong way. It goes in on its knees with its nose in the warm ash, finds the burrows where smaller ones are stuck, and opens them with its tusks. One year the fire turned round while it was still digging. It came out with nine ground squirrels, a mane that has never gone out, and a terrible temper. What it wants is one long nap in ash that is not too hot.",
+   "story": "After the dry-season fires, while every other animal on Goldgrass is still running, Furnatusk walks the wrong way. It goes in on its knees with its nose in the warm ash, finds the burrows where smaller ones are stuck, and opens them with its tusks. One year the fire turned round while it was still digging. It came out with a whole family of ground squirrels, a mane that has never gone out, and a terrible temper. What it wants is one long nap in ash that is not too hot.",
    "personality": "It snorts before every decision and turns its back on compliments. Small animals climb all over it, and it pretends with great effort not to have noticed.",
    "look": "four great tusks of cooled lava, mane of flame down the spine, heavy scarred shoulders",
    "ring": {
@@ -1063,7 +1063,7 @@
      "cost": 24,
      "cool": 8,
      "range": 14,
-     "text": "It runs straight up the air as if there were a trunk there, turns over and drops with its frill as a parachute of fire.",
+     "text": "It scrambles up a column of its own hot air, turns over and drops with its frill as a parachute of fire.",
      "stage": 3
     },
     {
@@ -1092,7 +1092,7 @@
    "stages": [
     {
      "name": "Frillip",
-     "look": "A skinny sand-gold hatchling with huge eyes and a frill like a crumpled collar that pops open whenever it sneezes."
+     "look": "A skinny sand-gold youngster with huge eyes and a frill like a crumpled collar that pops open whenever it sneezes."
     },
     {
      "name": "Frillick",
@@ -1118,7 +1118,7 @@
     "The Deep"
    ],
    "time": "any",
-   "temper": "calm",
+   "temper": "curious",
    "why": "farms its food on hot volcanic vents in the deep sea",
    "story": "Ventursa has never seen its garden. It grows golden threads on its own two arms and sways them in the hot water of a vent in The Deep, all day long, so that they are fed on both sides. A quake once shut that vent, and the crowd of small creatures living around it began to go cold. The gardener put both arms into the crack and pulled until the sea floor opened again. Its left claw still aches before an eruption, and it would love somebody to describe the colour gold.",
    "personality": "It turns its whole body towards a voice and holds up a claw for you to touch, because that is how it learns a face. It hums while it combs its arms, and loses count, and starts again.",
@@ -1223,7 +1223,7 @@
    "stages": [
     {
      "name": "Ventuft",
-     "look": "A pale little crab with no eyes to speak of and mittens of yellow fluff, which it waves at everyone in greeting."
+     "look": "A pale little crab with milky eyes that see nothing and mittens of yellow fluff, which it waves at everyone in greeting."
     },
     {
      "name": "Ventuska",
@@ -1252,7 +1252,7 @@
    "time": "day",
    "temper": "proud",
    "why": "nests on caustic Lake Natron under an active volcano",
-   "story": "The lake under Cinderhorn burns the skin, so nothing hunts there. That is why the flamingos came, and why ten thousand of them dance in step across the water every evening. Flamarosa was the one who could never stay in line. On the night the mountain woke and the others froze with fear, it danced on alone along the edge of the lava, and the flock followed it out one by one. It still leads from the wrong place and two beats early, and dreams of a single dance that everyone gets right.",
+   "story": "The lake under Cinderhorn burns the skin, so nothing hunts there. That is why the flamingos came, and why ten thousand of them dance in step across the water every evening. Flamarosa was the one who could never stay in line. When the mountain woke one night and the others froze with fear, it danced on alone along the edge of the lava, and the flock followed it out one by one. It still leads from the wrong place and two beats early, and dreams of a single dance that everyone gets right.",
    "personality": "It walks past you, stops, and waits for you to have an opinion. Clap in time and it will forgive you anything; clap out of time and it will show you how, slowly.",
    "look": "dancer of the burning lake: layered flame feathers, neck like a rising fire, black-tipped wings, long obsidian legs",
    "ring": {
@@ -2176,7 +2176,7 @@
    "time": "day",
    "temper": "fierce",
    "why": "top hunter of every ocean",
-   "story": "A pod has one voice, and every calf learns it before it learns its own name. Orcasabre learned it from a grandmother with a torn fin, who had led forty calves past the shark grounds off Stormbreak and never lost one. When she grew too slow to lead, the others swam on and it did not. It took her place at the front with her at its side, and every scar it carries was meant for her. It wants to hear her call the whole pod home one more time.",
+   "story": "A pod has one voice, and every calf learns it before it learns its own name. Orcasabre learned it from a grandmother with a torn fin, who had led thirty calves past the shark grounds off Stormbreak and never lost one. When she grew too slow to lead, the others swam on and it did not. It took her place at the front with her at its side, and every scar it carries was meant for her. It wants to hear her call the whole pod home one more time.",
    "personality": "It rolls on its side to look you in the eye, and it holds that look for a long time. Friends get a nudge that knocks them over; strangers get the fin first.",
    "look": "armoured war orca, dorsal fin like a blade, wave markings, battle-scarred",
    "ring": {
@@ -2303,7 +2303,8 @@
    "lives": "water",
    "regions": [
     "Coral Shallows",
-    "The Deep"
+    "The Deep",
+    "Lanternport"
    ],
    "time": "night",
    "temper": "curious",
@@ -2573,7 +2574,7 @@
    "time": "day",
    "temper": "curious",
    "why": "lives in rivers and kelp beds",
-   "story": "Every summer there is a duel on the flat stone below the weir in Elderwood, and everyone knows the rule: first one into the water loses. Lutravier has lost on purpose for nine years, because the water is the best part. Its shield has one chip in the rim from its only serious fight, when a flood pulled its sister's paw out of its own. It found her two bends downriver, and has slept holding somebody's paw every night since then. If you camp by the river, leave a hand outside the blanket.",
+   "story": "Every summer there is a duel on the flat stone below the weir in Elderwood, and everyone knows the rule: first one into the water loses. Lutravier loses on purpose every time, because the water is the best part. Its shield has one chip in the rim from its only serious fight, when a flood pulled its sister's paw out of its own. It found her two bends downriver, and has slept holding somebody's paw every night since then. If you camp by the river, leave a hand outside the blanket.",
    "personality": "It bows, slips, and pretends that the slip was part of the bow. It keeps one favourite pebble under its arm and shows it to people it trusts.",
    "look": "river duelist, long sleek body, scallop-shell shield on the back, fin-edged forearms",
    "ring": {
@@ -2670,7 +2671,7 @@
     "cost": 60,
     "cool": 27,
     "range": 18,
-    "text": "It bows, crosses the stone in a flurry of nine cuts, and finishes by knocking the foe into the river with it.",
+    "text": "It bows, crosses the stone in a flurry of quick cuts, and finishes by knocking the foe into the river with it.",
     "stage": 4
    },
    "stages": [
@@ -2705,7 +2706,7 @@
    "time": "day",
    "temper": "calm",
    "why": "lives in seagrass and reefs",
-   "story": "Seahorses hold on to a stem of seagrass by the tail so that the current cannot take them. On the night of the great storm there was no seagrass left in the Coral Shallows, and so four hundred young ones held on to Seavereign. It stood upright in the dark until morning and did not give way by the width of a finger. The reef gave it a crown afterwards, which embarrasses it. It would swap all that gold for a quiet meadow and a slow dance at sunrise.",
+   "story": "Seahorses hold on to a stem of seagrass by the tail so that the current cannot take them. When the great storm tore up every stem in the Coral Shallows, four hundred young ones held on to Seavereign instead. It stood upright in the dark until morning and did not give way by the width of a finger. The reef gave it a crown afterwards, which embarrasses it. It would swap all that gold for a quiet meadow and a slow dance at sunrise.",
    "personality": "It greets everyone, large or small, with the same small bow of the crown. When it laughs it makes no sound, but its cloak ripples from shoulder to hem.",
    "look": "royal seahorse standing tall, fin mantle like a king's cloak, crown of coral, curled tail",
    "ring": {
@@ -2835,7 +2836,7 @@
     "The Deep"
    ],
    "time": "night",
-   "temper": "calm",
+   "temper": "curious",
    "why": "crosses warm open ocean",
    "story": "Divers at the reef swear that on some nights the sky is upside down. What they have seen is Mantastra gliding below them with the stars lit on its back. That pattern was a map once: a drowning navigator drew it there with one finger, so that somebody would know the way home. Mantastra carried the navigator to shore and kept the map. It swims the route every night, looking for anyone else who is lost.",
    "personality": "It passes close enough to touch and then turns to see whether you dared. Children riding on its back always fall asleep, and it circles until they wake.",
@@ -3100,7 +3101,7 @@
    "time": "night",
    "temper": "proud",
    "why": "spends its days under water in African rivers",
-   "story": "Barges on the plains river used to break loose in flood season and end up in the trees. Potamoor grew tired of the noise. One night it hooked its tusks through the ropes, sat down on the river bed and held eleven boats until the water fell. Lilies took root on its back that spring, because it had been so still. It sulks now if nobody ties up to it, though it will yawn at you for trying.",
+   "story": "Barges on the plains river used to break loose in flood season and end up in the trees. Potamoor grew tired of the noise. One night it hooked its tusks through the ropes, sat down on the river bed and held six boats until the water fell. Lilies took root on its back that spring, because it had been so still. It sulks now if nobody ties up to it, though it will yawn at you for trying.",
    "personality": "It yawns to show you its teeth, then again because the first one felt good. Pat its nose and its ears start to spin, and it cannot stop them.",
    "look": "mountain of a hippo, tusks like anchors, water lilies and a spring on the back",
    "ring": {
@@ -3364,7 +3365,7 @@
    "time": "night",
    "temper": "shy",
    "why": "lives its whole life under water in one Mexican lake",
-   "story": "Long ago the canals of the Old Empire held a hundred kinds of fish and one shy smile. The canals were filled in, one after another, until a single garden pool was left. A mason came to finish the job, cut off a finger with his own chisel, and woke next morning with the finger back and ten small droplets hanging round his bed. He broke the chisel and dug a new canal that same day. Axoluvia smiles at everyone who carries a shovel now, hoping that they have come to dig.",
+   "story": "Long ago the canals of the Old Empire held a hundred kinds of fish and one shy smile. The canals were filled in, one after another, until a single garden pool was left. A mason came to finish the job, lost a finger to his own chisel, and woke next morning with the finger back and ten small droplets hanging round his bed. He broke the chisel and dug a new canal that same day. Axoluvia smiles at everyone who carries a shovel now, hoping that they have come to dig.",
    "personality": "It smiles because its face is made that way, so watch the gills instead: spread is happy, folded is frightened. It creeps up to sleeping people and leaves a droplet on the sore places.",
    "look": "big smile, six huge feathery gills like coral fans, translucent fins, floating droplets",
    "ring": {
@@ -3942,7 +3943,7 @@
      "cost": 10,
      "cool": 3,
      "range": 18,
-     "text": "It bounces off a wall that is not there and lands on the other side of the foe.",
+     "text": "A ledge of ice appears under each paw for as long as it is needed, and the cat is suddenly behind the foe.",
      "stage": 2
     },
     {
@@ -4128,7 +4129,7 @@
      "look": "A knee-high calf hidden in dark woolly fur, with a bobble of snow on its head and a trunk that it keeps stepping on."
     },
     {
-     "name": "Moraine",
+     "name": "Morainel",
      "look": "The shoulders have risen into a hump of packed snow, icicles tinkle on its belly fur, and one tusk is ahead of the other."
     },
     {
@@ -4646,7 +4647,7 @@
     "cost": 60,
     "cool": 25,
     "range": 12,
-    "text": "The pond freezes, the snow falls in time, and it dances through the foe eleven times.",
+    "text": "The pond freezes, the snow falls in time, and it dances through the foe again and again.",
     "stage": 4
    },
    "stages": [
@@ -4810,7 +4811,7 @@
     "Duskmoor"
    ],
    "time": "night",
-   "temper": "calm",
+   "temper": "shy",
    "why": "nests on Arctic tundra",
    "story": "Shout on the tundra above Frostmantle and the snow will eat the sound. Nivalune is the reason. As an owlet it was woken by an avalanche that a hunter's horn had started, and it was the only one in the nest hollow with time to fly. Since then it has wrapped every loud thing it meets in feathers: horns, barking dogs, once an entire brass band. It would love to hear some music, if somebody would play very, very softly.",
    "personality": "It turns only its head, a long way round, and closes its eyes when it agrees with you. Whisper and it comes closer; raise your voice and it puts one wing gently over your mouth.",
@@ -4944,7 +4945,7 @@
    "time": "day",
    "temper": "proud",
    "why": "hauls out on Arctic ice",
-   "story": "Each rune on Walrune's hide is a promise. The first was scratched there by its mother with the tip of a tusk, and it says share the ice. One warm summer four hundred walruses came to a single rock off Stormbreak, and there was room for three hundred and ninety-nine. The chieftain slid back into the sea and swam beside them for nine days, hanging on by its tusks whenever it could reach an edge. It has space left for one more rune, and has not yet decided what is worth it.",
+   "story": "Each rune on Walrune's hide is a promise. The first was scratched there by its mother with the tip of a tusk, and it says share the ice. One warm summer two hundred walruses came to a single rock off Stormbreak, and there was room for one hundred and ninety-nine. The chieftain slid back into the sea and swam beside them for a week, hanging on by its tusks whenever it could reach an edge. It has space left for one more rune, and has not yet decided what is worth it.",
    "personality": "It clears its throat for a long time before it says anything, and expects you to sit. The young ones use its belly as a drum, and it pretends to be asleep so that they will go on.",
    "look": "old chieftain, tusks like ice pillars, icicle moustache, blubber scarred with frost runes",
    "ring": {
@@ -5018,7 +5019,7 @@
      "cost": 27,
      "cool": 9,
      "range": 8,
-     "text": "It heaves itself up on nothing and lands with its entire weight and dignity.",
+     "text": "It heaves itself onto a floe of its own making and comes down with its entire weight and dignity.",
      "stage": 3
     },
     {
@@ -5041,7 +5042,7 @@
     "cost": 60,
     "cool": 31,
     "range": 18,
-    "text": "Every rune lights, the drum sounds four hundred beats in one, and the ice for miles answers.",
+    "text": "Every rune lights, the drum sounds two hundred beats in one, and the ice for miles answers.",
     "stage": 4
    },
    "stages": [
@@ -5076,7 +5077,7 @@
    "time": "day",
    "temper": "proud",
    "why": "nests on cliffs of the freezing north Atlantic",
-   "story": "Every morning big gulls rob the puffins of Stormbreak, a hundred of them against whoever is flying home with breakfast. One day a single puffin turned round in mid-air, with eleven herring in its beak, and lowered its head. It lost nine of the herring. It also took the lead gull's favourite tail feather, which it wears under its cape where only it can see. It would like a proper sword, but then it would have nowhere to put the fish.",
+   "story": "Every morning big gulls rob the puffins of Stormbreak, a hundred of them against whoever is flying home with breakfast. One day a single puffin turned round in mid-air, with ten herring in its beak, and lowered its head. It lost eight of the herring. It also took the lead gull's favourite tail feather, which it wears under its cape where only it can see. It would like a proper sword, but then it would have nowhere to put the fish.",
    "personality": "It marches up to things ten times its size and looks them in the knee. It bows with its whole body, taps beaks with friends, and never mentions its own bravery more than twice an hour.",
    "look": "frost-knight seabird: ice-plate beak with coloured bands, snow cape, crystal brow feathers",
    "ring": {
@@ -5111,7 +5112,7 @@
     },
     {
      "id": "ice_10_m2",
-     "name": "Eleven Herring",
+     "name": "Ten Herring",
      "kind": "volley",
      "power": 14,
      "cost": 9,
@@ -5340,7 +5341,7 @@
    "time": "any",
    "temper": "shy",
    "why": "swims under polar ice",
-   "story": "Hold a lamp over a hole in the polar ice, and a small light may come up to look at it. A fisher's daughter did this each night while her father was away on the ice of Frostmantle, and each night the light came. On the ninth night it did not. Far out in the dark her father saw a coral spark pass beneath his boots, slowly, as if to say this way, and he followed it home. Clioriel kept the lamp to help it find the others, and it hopes that she does not mind.",
+   "story": "Hold a lamp over a hole in the polar ice, and a small light may come up to look at it. A fisher's daughter did this each night while her father was away on the ice of Frostmantle, and each night the light came. Then one night it did not. Far out in the dark her father saw a coral spark pass beneath his boots, slowly, as if to say this way, and he followed it home. Clioriel kept the lamp to help it find the others, and it hopes that she does not mind.",
    "personality": "Its heart shows everything: slow for calm, quick for joy, and out for frightened. It hides behind things that are also made of glass.",
    "look": "tiny-winged glass spirit, glowing heart, ice petals, floating",
    "ring": {
@@ -5969,7 +5970,7 @@
    "stages": [
     {
      "name": "Ankylet",
-     "look": "A flat, wide-faced hatchling with soft tiles, a tail like a drumstick and four short legs that all leave at different times."
+     "look": "A flat, wide-faced youngster with soft tiles, a tail like a drumstick and four short legs that all leave at different times."
     },
     {
      "name": "Ankylock",
@@ -6101,7 +6102,7 @@
    "stages": [
     {
      "name": "Pangolet",
-     "look": "A pine cone with a long pink nose, which rides on its elder's tail and rolls up when it is spoken to."
+     "look": "A pine cone with a long pink nose, which rolls up when it is spoken to and peeks out with one eye."
     },
     {
      "name": "Pangotile",
@@ -6112,7 +6113,7 @@
      "look": "Half upright in rows of bronze scales that curl at the edges like roof tiles, with long claws like picks and a tail as broad as a door."
     }
    ],
-   "motion": "It walks on its hind legs, leaning forward, with its front claws folded and its tail out behind for balance. Idle, it straightens one scale at a time and flicks out a tongue as long as its arm; to attack it tucks its nose in, rolls up into a ball and comes at you down a hill that is not there."
+   "motion": "It walks on its hind legs, leaning forward, with its front claws folded and its tail out behind for balance. Idle, it straightens one scale at a time and flicks out a tongue as long as its arm; to attack it tucks its nose in, rolls up into a ball and comes spinning at you with every tile ringing."
   },
   {
    "id": "earth_04",
@@ -6131,7 +6132,7 @@
    "time": "any",
    "temper": "curious",
    "why": "lives in tunnels under wet soil",
-   "story": "Miners in Hollowdeep used to say that there are no stars underground. Then a tunnel fell in, the lamps went out, and eleven people sat in the dark counting their breaths. A red star came up through the floor. Stellurrow touched each face in turn, gently and very fast, the way it reads everything, and led them out by the sleeve. It has heard that there are more stars above the ground, and it would love to feel one.",
+   "story": "Miners in Hollowdeep used to say that there are no stars underground. Then a tunnel fell in, the lamps went out, and seven people sat in the dark counting their breaths. A red star came up through the floor. Stellurrow touched each face in turn, gently and very fast, the way it reads everything, and led them out by the sleeve. It has heard that there are more stars above the ground, and it would love to feel one.",
    "personality": "It gets to know you with a quick wet patter all over your face, and then nods as though it has read you. It waves its hands while it listens, always a little to the left of where you are.",
    "look": "drill claws, star of ruby feelers, miner's dirt mantle",
    "ring": {
@@ -6260,7 +6261,7 @@
     "Sunscar Desert"
    ],
    "time": "day",
-   "temper": "calm",
+   "temper": "proud",
    "why": "crosses sand deserts",
    "story": "Caravans in the Sunscar tell the time by Camelaya: when the sun sits between its two peaks it is noon, and you should drink. A merchant once offered gold for it, then silk, then his whole caravan, and the camel chewed and looked at the horizon. That night a sandstorm came, and the merchant, his silk and his whole caravan slept dry and safe on the small snowy path between the humps. It asks for very little in life: some thorns, a slow road and the sunrise.",
    "personality": "It looks down its nose at you while chewing, and nothing you do will speed up the chewing. Once it has decided to like you, it rests its whole head on top of yours.",
@@ -6526,7 +6527,7 @@
    "time": "any",
    "temper": "fierce",
    "why": "digs its den in hard dry ground",
-   "story": "Here is a list of things that have tried to frighten Ratelgar: two lions, nine thousand bees, a landslide, its own mother. It walked through the bees to get the honey, and through the landslide because the honey was on the other side. The lions have asked not to discuss it. Only one thing on Goldgrass has ever stopped it, a very small bird that led it to a hive and then sat down, tired out. Ratelgar carried the bird home in one fist, and growls at anybody who mentions it.",
+   "story": "Here is a list of things that have tried to frighten Ratelgar: two lions, a hive of bees, a landslide, its own mother. It walked through the bees to get the honey, and through the landslide because the honey was on the other side. The lions have asked not to discuss it. Only one thing on Goldgrass has ever stopped it, a very small bird that led it to a hive and then sat down, tired out. Ratelgar carried the bird home in one fist, and growls at anybody who mentions it.",
    "personality": "It walks straight at things, and they move. It shows that it likes you by bringing you something it has just won, and staring until you eat it.",
    "look": "fearless brawler in baked clay plates, white cloak, broken ground on its fists",
    "ring": {
@@ -6658,7 +6659,7 @@
    "time": "day",
    "temper": "calm",
    "why": "digs for water in dry riverbeds and bathes in dust",
-   "story": "In the ninth dry year the rivers of Goldgrass were roads. Stratusk remembered one bend where it had drunk as a calf, sixty years earlier, and walked there with every thirsty animal on the plains in a line behind it. It laid its trunk on the sand, listened, and dug until the hole was deeper than it was tall. Then it stood back and let the mice drink first. There is another well that it half remembers, somewhere to the west, and when the wind is right it stops, frowns and turns that way.",
+   "story": "In the fifth dry year the rivers of Goldgrass were roads. Stratusk remembered one bend where it had drunk as a calf, sixty years earlier, and walked there with every thirsty animal on the plains in a line behind it. It laid its trunk on the sand, listened, and dug until the hole was deeper than it was tall. Then it stood back and let the mice drink first. There is another well that it half remembers, somewhere to the west, and when the wind is right it stops, frowns and turns that way.",
    "personality": "It never forgets a face, and it greets old friends by laying its trunk along their cheek. When it is thinking, one ear flaps and the other stands still.",
    "look": "walking canyon: strata-banded hide, tusks of raw stone, ears like sandstone slabs, trunk that digs wells",
    "ring": {
@@ -6921,7 +6922,7 @@
     "Mirefen"
    ],
    "time": "night",
-   "temper": "calm",
+   "temper": "curious",
    "why": "buries itself in the sea floor and has not changed in 445 million years",
    "story": "On the night of the highest tide the beaches of the Coral Shallows are covered with round shells, all walking the same way. They have done this since before there were fish. Limulith goes at the front because it has the map, carved into its own back by seas that have since dried up. A scholar once copied it, set out for the first mark, and found a desert with a shell on top of the tallest dune. Limulith would like to be told at once if any of those seas come back.",
    "personality": "It bumps into you, considers this, and then goes over you in a straight line. It has ten eyes and uses them to look at the moon.",
@@ -7289,7 +7290,7 @@
    "stages": [
     {
      "name": "Dustaroo",
-     "look": "A red joey with ears like spoons and two pebbles tied to its paws with grass, peeking over the edge of a borrowed pouch."
+     "look": "A red joey with ears like spoons and two pebbles tied to its paws with grass, which takes three hops where one would do."
     },
     {
      "name": "Thumparoo",
@@ -7318,7 +7319,7 @@
    "time": "any",
    "temper": "calm",
    "why": "made of the mountain itself",
-   "story": "Every stone in Cairnathor was put there by somebody passing. One was for luck, one was for a lost brother, one was because a child liked the shape, until the pile beside the old mountain road was taller than the mountain. On the night the road fell into Hollowdeep with forty travellers on it, the pile stood up. It caught the road in one hand, and it has held that arm a little crooked ever since. It is out looking for the people who left the stones, to ask each of them whether the luck worked.",
+   "story": "Every stone in Cairnathor was put there by somebody passing. One was for luck, one was for a lost brother, one was because a child liked the shape, until the pile beside the old mountain road was taller than the mountain. Then one night the road fell into Hollowdeep with a caravan on it, and the pile stood up. It caught the road in one hand, and it has held that arm a little crooked ever since. It is out looking for the people who left the stones, to ask each of them whether the luck worked.",
    "personality": "It kneels to talk to you, which takes a while, and holds out one flat palm for you to sit on. When someone gives it a pebble it turns the pebble over many times, and then finds exactly the right place for it.",
    "look": "giant of floating boulders, lit runes, a tree on one shoulder",
    "ring": {
@@ -15273,25 +15274,14 @@
    "food": "red clover pollen, packed in both pockets",
    "size": 1.3,
    "stats": {
-    "hp": 112,
-    "atk": 28,
-    "def": 15,
+    "hp": 108,
+    "atk": 30,
+    "def": 14,
     "spd": 7
    },
    "moves": [
     {
      "id": "fairy_03_m1",
-     "name": "Clover Joust",
-     "kind": "charge",
-     "power": 20,
-     "cost": 10,
-     "cool": 4,
-     "range": 13,
-     "text": "It tucks in its legs and flies flat over the grass, lance first, leaving a gold line behind.",
-     "stage": 1
-    },
-    {
-     "id": "fairy_03_m2",
      "name": "Squire's Tap",
      "kind": "slash",
      "power": 14,
@@ -15299,6 +15289,17 @@
      "cool": 1,
      "range": 3.5,
      "text": "The sting taps you once on each shoulder, and the second tap is not friendly.",
+     "stage": 1
+    },
+    {
+     "id": "fairy_03_m2",
+     "name": "Clover Joust",
+     "kind": "charge",
+     "power": 20,
+     "cost": 10,
+     "cool": 4,
+     "range": 13,
+     "text": "It tucks in its legs and flies flat over the grass, lance first, leaving a gold line behind.",
      "stage": 1
     },
     {
@@ -15539,7 +15540,7 @@
    "food": "hazelnuts and warm crumbs",
    "size": 0.9,
    "stats": {
-    "hp": 128,
+    "hp": 130,
     "atk": 20,
     "def": 18,
     "spd": 6
@@ -15805,9 +15806,9 @@
    "food": "silver herring and sea lettuce",
    "size": 2.3,
    "stats": {
-    "hp": 124,
-    "atk": 25,
-    "def": 13,
+    "hp": 130,
+    "atk": 24,
+    "def": 12,
     "spd": 8
    },
    "moves": [
@@ -15938,9 +15939,9 @@
    "food": "rose greenfly, about a hundred a day",
    "size": 1,
    "stats": {
-    "hp": 104,
-    "atk": 24,
-    "def": 18,
+    "hp": 100,
+    "atk": 23,
+    "def": 20,
     "spd": 8
    },
    "moves": [
@@ -16185,7 +16186,7 @@
     "Bloomvale"
    ],
    "time": "any",
-   "temper": "proud",
+   "temper": "fierce",
    "why": "lives on still, misty lakes",
    "story": "Two swans nested under the marble bridge of the Old Empire, and one winter just one of them came back. In the spring it raised its wings to half a heart, as it always had, and looked down. The still water gave it the other half. Cygnereine keeps the canal quiet for that reason, and a boat may pass if it goes slowly and does not break the picture.",
    "personality": "It moves as though a long train were being carried behind it, and turns only its neck to look at you. Loud splashing makes it hiss first and forgive later.",
@@ -16204,8 +16205,8 @@
    "food": "water lily roots and white bread",
    "size": 2.1,
    "stats": {
-    "hp": 120,
-    "atk": 29,
+    "hp": 116,
+    "atk": 30,
     "def": 12,
     "spd": 7
    },
@@ -17133,9 +17134,9 @@
    "food": "moths, beetles and one hat",
    "size": 1.5,
    "stats": {
-    "hp": 112,
+    "hp": 108,
     "atk": 26,
-    "def": 19,
+    "def": 20,
     "spd": 5
    },
    "moves": [
@@ -17583,7 +17584,7 @@
     },
     {
      "id": "dark_06_m5",
-     "name": "Dustless Whirl",
+     "name": "Crescent in the Storm",
      "kind": "slash",
      "power": 30,
      "cost": 20,
@@ -17664,7 +17665,7 @@
    "food": "bins, berries and ticks",
    "size": 1.2,
    "stats": {
-    "hp": 128,
+    "hp": 132,
     "atk": 19,
     "def": 17,
     "spd": 7
@@ -17913,7 +17914,7 @@
    "time": "night",
    "temper": "curious",
    "why": "lives in cellars, sewers and night streets",
-   "story": "The crown is made of four forks, a cake knife and the ring from a sugar tongs. Each piece came from a table in Lanternport where there was plenty left and the door was locked. Under the fish market there are now nine hundred chairs, no two of them the same, and Pilfrex is still collecting. It is planning a supper for everybody who has ever eaten alone, and it only needs one more spoon.",
+   "story": "The crown is made of four forks, a cake knife and the ring from a pair of sugar tongs. Each piece came from a table in Lanternport where there was plenty left and the door was locked. Under the fish market there are now nine hundred chairs, no two of them the same, and Pilfrex is still collecting. It is planning a supper for everybody who has ever eaten alone, and it only needs one more spoon.",
    "personality": "It talks with its whiskers and never stops counting the exits. Praise makes it stand up very straight, and that is when things fall out of its cloak.",
    "look": "rat king with crooked crown of cutlery, patched cloak of dusk, sly thin tail",
    "ring": {
@@ -18149,7 +18150,7 @@
    },
    "stages": [
     {
-     "name": "Nockit",
+     "name": "Nocklet",
      "look": "A scruffy black kitten-sized thing, all orange eyes and ears, sucking one finger that is already too long."
     },
     {
@@ -18329,7 +18330,7 @@
    "food": "marrow, cracked politely",
    "size": 2.2,
    "stats": {
-    "hp": 126,
+    "hp": 130,
     "atk": 25,
     "def": 16,
     "spd": 6
@@ -18710,7 +18711,7 @@
    "time": "day",
    "temper": "proud",
    "why": "lives on the sun-soaked savanna and is the oldest sun symbol",
-   "story": "One grey morning the sun did not come up over Goldgrass, and the lions argued about whose job it was to fetch it. While they were arguing, the smallest cub climbed the hill and sat down facing east, because somebody ought to be there. It sat for an hour in the cold. When the light came at last it came through him, and it has stayed in his mane. Solaryn is old now and still climbs that hill before dawn, and he has begun to look over his shoulder for a cub who might like to learn.",
+   "story": "One grey morning the sun did not come up over Goldgrass, and the lions argued about whose job it was to fetch it. While they were arguing, the smallest cub climbed the hill and sat down facing east, because somebody ought to be there. He sat for an hour in the cold. When the light came at last it came through him, and it has stayed in his mane. Solaryn is old now and still climbs that hill before dawn, and he has begun to look over his shoulder for a cub who might like to learn.",
    "personality": "He sits so that his friends are in the sun and small creatures are in his shade. He is slow to anger, and he closes his eyes and breathes out once before he stands up.",
    "look": "white sun-king lion, twelve-rayed mane, flame plume tail",
    "ring": {
@@ -18727,8 +18728,8 @@
    "food": "sun-dried antelope and honeycomb",
    "size": 2.5,
    "stats": {
-    "hp": 122,
-    "atk": 29,
+    "hp": 120,
+    "atk": 30,
     "def": 14,
     "spd": 6
    },
@@ -18975,7 +18976,7 @@
     "Goldgrass Plains"
    ],
    "time": "day",
-   "temper": "proud",
+   "temper": "fierce",
    "why": "calls the sunrise",
    "story": "The mayor of a small Bloomvale village liked to sleep late, so he sold the rooster. The next morning the sun was twenty minutes behind. The day after that it was an hour, and by Friday they were milking cows by lamplight. The village bought Chanticlair back at four times the price and built him a taller fence. He would still like an apology, and he would like it before breakfast.",
    "personality": "He inspects everything, including you, with one eye and then with the other. When he is ignored he climbs onto something higher and begins again.",
@@ -19243,7 +19244,7 @@
    "time": "night",
    "temper": "calm",
    "why": "the crystal jelly glows by itself",
-   "story": "The last page of the lighthouse keeper's book says: \"Wave took the tower at two. Lamp still lit. Do not know how.\" Since that night a light has been turning over the Coral Shallows where there is no rock to stand on. Pharosea counts each ship that passes and turns once more for luck. There is one name in the keeper's book that has no tick beside it, and it will keep turning until that boat comes in.",
+   "story": "The last page of the lighthouse keeper's book says: \"Wave took the tower at two, lamp still lit, do not know how.\" Since that night a light has been turning over the Coral Shallows where there is no rock to stand on. Pharosea counts each ship that passes and turns once more for luck. There is one name in the keeper's book that has no tick beside it, and it will keep turning until that boat comes in.",
    "personality": "It pulses in a steady rhythm and grows brighter when anyone looks lost. It has no face to smile with, so it dims and brightens twice, which means the same.",
    "look": "living lighthouse: bell with a turning beam, long curtain of light",
    "ring": {
@@ -19479,7 +19480,7 @@
    },
    "stages": [
     {
-     "name": "Surikit",
+     "name": "Suripip",
      "look": "A sand-coloured handful with dark smudged eyes, trying to stand up straight and slowly falling over backwards."
     },
     {
@@ -19790,10 +19791,10 @@
    "food": "leaves, and half of your lunch",
    "size": 1,
    "stats": {
-    "hp": 126,
+    "hp": 130,
     "atk": 20,
     "def": 18,
-    "spd": 7
+    "spd": 6
    },
    "moves": [
     {
@@ -19922,10 +19923,10 @@
    "food": "sponge and small bright shrimps",
    "size": 1.8,
    "stats": {
-    "hp": 104,
+    "hp": 98,
     "atk": 26,
     "def": 15,
-    "spd": 8
+    "spd": 9
    },
    "moves": [
     {
@@ -20833,7 +20834,7 @@
     "Elderwood"
    ],
    "time": "day",
-   "temper": "proud",
+   "temper": "fierce",
    "why": "its skin holds one of the strongest poisons",
    "story": "Nine tadpoles, nine orchids, one very small parent. That was the plan: carry each of them up a tree on your back, give each one its own flower full of rain, and visit them all every day. By Wednesday Orchidart could remember eight. It climbs through Mirefen now from orchid to orchid, looking into every flower and singing, and nothing in the swamp is stupid enough to get in its way.",
    "personality": "It has no fear at all, because everybody has read the colours. It sits right out in the open, taps its toes and waits for a compliment.",
@@ -20985,10 +20986,10 @@
    "food": "grubs, eggs, festival chips",
    "size": 1.2,
    "stats": {
-    "hp": 118,
+    "hp": 114,
     "atk": 22,
-    "def": 14,
-    "spd": 8
+    "def": 13,
+    "spd": 9
    },
    "moves": [
     {
@@ -21648,8 +21649,8 @@
    "food": "tree gum and sleepy moths",
    "size": 0.9,
    "stats": {
-    "hp": 126,
-    "atk": 29,
+    "hp": 120,
+    "atk": 30,
     "def": 15,
     "spd": 4
    },
@@ -22162,7 +22163,7 @@
    "time": "any",
    "temper": "fierce",
    "why": "the many-headed snake of the poison swamp of Lerna",
-   "story": "A healer rowed into the heart of Mirefen to ask for medicine for her village. The first head said no. The second said that every cure is a poison, and began to explain. The third was asleep, and the fourth named a price. The fifth had already bent down and dropped a petal in her bag. Lernantha has argued about it for sixty years, and it would like, just once, to have all five of its heads agree on something.",
+   "story": "A healer rowed into the heart of Mirefen to ask for medicine for her village. The first head said no, and the second said that every cure is a poison and began to explain. The third was asleep, and the fourth named a price. The fifth had already bent down and dropped a petal in her bag. Lernantha has argued about it for sixty years, and it would like, just once, to have all five of its heads agree on something.",
    "personality": "The heads interrupt each other, and the one on the left always has to have the last word. When one of them is hurt, the other four stop quarrelling at once.",
    "look": "five necks from one swamp body, each head a different poison flower",
    "ring": {

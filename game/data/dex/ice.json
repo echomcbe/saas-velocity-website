@@ -60,7 +60,7 @@
     "cost": 10,
     "cool": 3,
     "range": 18,
-    "text": "It bounces off a wall that is not there and lands on the other side of the foe.",
+    "text": "A ledge of ice appears under each paw for as long as it is needed, and the cat is suddenly behind the foe.",
     "stage": 2
    },
    {
@@ -239,7 +239,7 @@
     "look": "A knee-high calf hidden in dark woolly fur, with a bobble of snow on its head and a trunk that it keeps stepping on."
    },
    {
-    "name": "Moraine",
+    "name": "Morainel",
     "look": "The shoulders have risen into a hump of packed snow, icicles tinkle on its belly fur, and one tusk is ahead of the other."
    },
    {
@@ -729,7 +729,7 @@
    "cost": 60,
    "cool": 25,
    "range": 12,
-   "text": "The pond freezes, the snow falls in time, and it dances through the foe eleven times.",
+   "text": "The pond freezes, the snow falls in time, and it dances through the foe again and again.",
    "stage": 4
   },
   "stages": [
@@ -880,7 +880,7 @@
    "Duskmoor"
   ],
   "time": "night",
-  "temper": "calm",
+  "temper": "shy",
   "story": "Shout on the tundra above Frostmantle and the snow will eat the sound. Nivalune is the reason. As an owlet it was woken by an avalanche that a hunter's horn had started, and it was the only one in the nest hollow with time to fly. Since then it has wrapped every loud thing it meets in feathers: horns, barking dogs, once an entire brass band. It would love to hear some music, if somebody would play very, very softly.",
   "personality": "It turns only its head, a long way round, and closes its eyes when it agrees with you. Whisper and it comes closer; raise your voice and it puts one wing gently over your mouth.",
   "motion": "It flies low without a sound, wings beating once and then holding, and lands by simply stopping. Idle, it sits on the ground like a drift and turns its head almost all the way round; to attack it listens, leans, and drops feet first through the snow.",
@@ -1006,7 +1006,7 @@
   ],
   "time": "day",
   "temper": "proud",
-  "story": "Each rune on Walrune's hide is a promise. The first was scratched there by its mother with the tip of a tusk, and it says share the ice. One warm summer four hundred walruses came to a single rock off Stormbreak, and there was room for three hundred and ninety-nine. The chieftain slid back into the sea and swam beside them for nine days, hanging on by its tusks whenever it could reach an edge. It has space left for one more rune, and has not yet decided what is worth it.",
+  "story": "Each rune on Walrune's hide is a promise. The first was scratched there by its mother with the tip of a tusk, and it says share the ice. One warm summer two hundred walruses came to a single rock off Stormbreak, and there was room for one hundred and ninety-nine. The chieftain slid back into the sea and swam beside them for a week, hanging on by its tusks whenever it could reach an edge. It has space left for one more rune, and has not yet decided what is worth it.",
   "personality": "It clears its throat for a long time before it says anything, and expects you to sit. The young ones use its belly as a drum, and it pretends to be asleep so that they will go on.",
   "motion": "It heaves itself along on its flippers in great rippling lunges, pausing to breathe out through its moustache. Idle, it leans back and pats a slow beat on its drum; to attack it hooks its tusks into the ground, pulls its whole weight forward and lands on top.",
   "ring": {
@@ -1080,7 +1080,7 @@
     "cost": 27,
     "cool": 9,
     "range": 8,
-    "text": "It heaves itself up on nothing and lands with its entire weight and dignity.",
+    "text": "It heaves itself onto a floe of its own making and comes down with its entire weight and dignity.",
     "stage": 3
    },
    {
@@ -1103,7 +1103,7 @@
    "cost": 60,
    "cool": 31,
    "range": 18,
-   "text": "Every rune lights, the drum sounds four hundred beats in one, and the ice for miles answers.",
+   "text": "Every rune lights, the drum sounds two hundred beats in one, and the ice for miles answers.",
    "stage": 4
   },
   "stages": [
@@ -1131,7 +1131,7 @@
   ],
   "time": "day",
   "temper": "proud",
-  "story": "Every morning big gulls rob the puffins of Stormbreak, a hundred of them against whoever is flying home with breakfast. One day a single puffin turned round in mid-air, with eleven herring in its beak, and lowered its head. It lost nine of the herring. It also took the lead gull's favourite tail feather, which it wears under its cape where only it can see. It would like a proper sword, but then it would have nowhere to put the fish.",
+  "story": "Every morning big gulls rob the puffins of Stormbreak, a hundred of them against whoever is flying home with breakfast. One day a single puffin turned round in mid-air, with ten herring in its beak, and lowered its head. It lost eight of the herring. It also took the lead gull's favourite tail feather, which it wears under its cape where only it can see. It would like a proper sword, but then it would have nowhere to put the fish.",
   "personality": "It marches up to things ten times its size and looks them in the knee. It bows with its whole body, taps beaks with friends, and never mentions its own bravery more than twice an hour.",
   "motion": "It walks with quick upright steps and its chest out, and flies in a whirr with its feet spread like rudders. Idle, it tidies its cape and taps its beak twice on the ground; to attack it tucks its head, beats its wings to a blur and flies straight at the foe like a thrown dart.",
   "ring": {
@@ -1166,7 +1166,7 @@
    },
    {
     "id": "ice_10_m2",
-    "name": "Eleven Herring",
+    "name": "Ten Herring",
     "kind": "volley",
     "power": 14,
     "cost": 9,
@@ -1381,7 +1381,7 @@
   ],
   "time": "any",
   "temper": "shy",
-  "story": "Hold a lamp over a hole in the polar ice, and a small light may come up to look at it. A fisher's daughter did this each night while her father was away on the ice of Frostmantle, and each night the light came. On the ninth night it did not. Far out in the dark her father saw a coral spark pass beneath his boots, slowly, as if to say this way, and he followed it home. Clioriel kept the lamp to help it find the others, and it hopes that she does not mind.",
+  "story": "Hold a lamp over a hole in the polar ice, and a small light may come up to look at it. A fisher's daughter did this each night while her father was away on the ice of Frostmantle, and each night the light came. Then one night it did not. Far out in the dark her father saw a coral spark pass beneath his boots, slowly, as if to say this way, and he followed it home. Clioriel kept the lamp to help it find the others, and it hopes that she does not mind.",
   "personality": "Its heart shows everything: slow for calm, quick for joy, and out for frightened. It hides behind things that are also made of glass.",
   "motion": "It rows through the air with two small wings in a figure of eight, body hanging upright like a held breath. Idle, it turns slowly while its heart beats and frost rings widen from it; to attack its pretty head opens without warning, six bright arms shoot out, and then it looks innocent again.",
   "ring": {

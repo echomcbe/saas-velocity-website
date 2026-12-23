@@ -181,6 +181,7 @@ far(B) { B.at(0, 0, -61, 0, () => { for (const [x, z, h, w, c, b, k] of [[-6.6, 
   const bucket = (b) => { b.lathe(C.wood, .2, .5, .5, [[.2, 0], [.27, .42], [.27, .42], [.22, .42], [.18, .05], [0, .05]], 10); b.box(C.saltB, .2, 0, .5, .7, .5, .6, { bev: .05 }); W.hoop(b, T.metal, .2, .95, .5, .24, .02, 12); D.rack(b, T, 3, 3, 6, (c, i, j) => c.lathe(FLK[(i * 2 + j) % 6], 0, 0, 0, i % 2 ? VASE : JAR, 8), { h: .56 }); b.lamp(0, 1.8, 1.5, T.light, 7, 1.1, .3); };
   Q.quarter(B, T, { r0: 31, r1: 47, a0: U(.5), a1: U(1.28), y: Y1, wall: wl, cap: C.sand, top: TOP, gaps: [{ a: U(.6), w: 3.2 }, { a: U(.95), w: 4, vault: { h: 2.35, d: 4.6, skin: C.pink, fn: bucket } }], cellars: [{ a: U(.765), room: hm('rock', 'eggwarden', 'Mo'), k: 2, sign: 'egg', door: { leaf: LEAF.ray(S('plank', '#c8782a')) } }], back: false, tint: tin });
   B.at(-23.1, Y2, -41.6, 0, () => { Q.jar(B, 0, 0, 3.6, FLK[0], .3); B.post(0, 0, .6, 2.2); });
+  B.at(26, 3, 19, 0, () => { Q.jar(B, 0, 0, 2.2, FLK[3]); B.post(0, 0, .5, 1.4); });
   B.at(-44.6, Y1, -15, 0, () => { Q.jar(B, 0, 0, 3.4, FLK[2]); B.post(0, 0, .5, 2); }); // closes the gap beside the house
   Q.quarter(B, T, { r0: 47, r1: 63, a0: U(.52), a1: U(1.22), high: .75, y: Y2, base: Y1, wall: Q.ad('#bd6c4a'), cap: C.sand, top: TOP, gaps: [{ a: U(.98), w: 3 }], cellars: [{ a: U(.71), room: hm('cellar', 'bookworm'), k: 0, sign: 'book', wall: C.terra, c1: C.redT }], tint: tin });
   pol(B, U(.575), 41.2, Y1, () => Q.hive(B, { r: 3, h: 7.6, k: 0, room: hm('hive', 'healer'), sign: 'flask', door: { leaf: LEAF.lattice(T.door) } }));

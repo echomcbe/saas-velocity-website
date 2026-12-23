@@ -22,8 +22,10 @@ export const pal = (o) => ({ ...T, ...o });
 // ---- small things -----------------------------------------------------------------------------------------------------------------
 const arch = (w, h, n = 6) => { const p = [[-w / 2, 0], [w / 2, 0]]; for (let i = 0; i <= n; i++) { const a = PI * i / n; p.push([cos(a) * w / 2, h - w / 2 + sin(a) * w / 2]); } return p; };
 /** Lamp niche on a wall that faces +z: x, y of its sill. */
-export function niche(B, x, y, z = 0, s = 1, rim = C.white) { B.at(x, y, z, 0, () => { B.detail(1, () => { B.at(0, -.02, .04, 0, () => B.slab(rim, arch(.36, .5), .07, { back: false })); }); glim(B, .115, .03, .24, .4, .062); B.detail(2, () => B.lathe(T.pot, 0, .02, .1, [[.03, 0], [.07, .03], [.05, .05], [0, .05]], 6)); }, s); }
+export function niche(B, x, y, z = 0, s = 1, rim = C.white) { B.at(x, y, z, 0, () => { B.detail(1, () => { B.at(0, -.02, .04, 0, () => B.slab(rim, arch(.36, .5), .07, { back: false })); }); glim(B, .115, .03, .24, .4, .062); B.detail(2, () => { // near: a hollow with soot at its edge, a reveal, a bowl and one small flame
+    const q = (m, w, y0, y1, y2, z) => { B.quad(m, [-w, y0, z], [w, y0, z], [w, y1, z], [-w, y1, z]); B.quad(m, [-w, y1, z], [w, y1, z], [w * .4, y2, z], [-w * .4, y2, z]); }; q(SOOT, .12, .025, .245, .41, .068); q(EMBER, .085, .03, .2, .33, .071); for (const e of [-1, 1]) B.box(rim, e * .135, 0, .1, .035, .27, .1, { bev: 0 }); B.box(rim, 0, -.015, .11, .3, .035, .13, { bev: 0 }); B.lathe(T.pot, 0, .02, .115, [[.03, 0], [.07, .03], [.05, .05], [0, .05]], 6); B.lathe(C.niche, 0, .07, .115, [[.012, 0], [.024, .03], [0, .1]], 5); }); }, s); }
 /** the light itself: two flat pieces, so that there can be thousands */
+const SOOT = S('ice', '#6e2f16', { glow: 'lamp', power: .35, scale: .4 }), EMBER = S('ice', '#d9762e', { glow: 'lamp', power: .7, scale: .4 });
 const glim = (B, w, y0, y1, y2, z) => { B.quad(C.niche, [-w, y0, z], [w, y0, z], [w, y1, z], [-w, y1, z]); B.quad(C.niche, [-w, y1, z], [w, y1, z], [w * .4, y2, z], [-w * .4, y2, z]); };
 /** niches in a pyramid, n below, on a wall that faces +z */
 export function nichePyr(B, x, y, z, n, s = 1) { for (let r = 0; r < n; r++) for (let i = 0; i < n - r; i++) niche(B, x + (i - (n - r - 1) / 2) * .62 * s, y + r * .62 * s, z, s); }

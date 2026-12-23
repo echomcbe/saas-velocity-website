@@ -13,6 +13,9 @@ const MY = {
   thud(t) { this.tone(58, t, 1.1, 1, { to: 24 }); this.hiss(t, .7, .8, 300, 'lowpass', 70); this.hiss(t - .002, 1.5, .34, 3000, 'bandpass', 900, .02); for (let i = 0; i < 12; i++) this.hiss(t + .02 + R() * .8, .04, .22 * R(), 1200 + R() * 2600); this.tone(46, t + .42, .7, .4, { to: 26 }); this.hiss(t + .42, .8, .2, 2400, 'bandpass', 800, .03); },
   // air pushed by something big going through branches
   whoosh(t, a = 1) { this.hiss(t, 1.5, .3 * a, 500, 'bandpass', 1900, .9); this.hiss(t + .1, 1.4, .16 * a, 3300, 'highpass', 5000, .9); },
+  // a whole wood full of wings going up, and what the crows think about it
+  wings(t) { for (let i = 0; i < 46; i++) { const q = t + Math.pow(R(), 1.4) * 2.6; this.hiss(q, .05, .1 * (1 - (q - t) / 3) * (.4 + R()), 900 + R() * 1500, 'bandpass', 500, .012); } },
+  caw(t) { for (let j = 0; j < 2 + (R() < .5 ? 1 : 0); j++) { const q = t + j * .3; this.tone(520 + R() * 60, q, .2, .07, { type: 'sawtooth', to: 400, a: .02, lp: 1800 }); this.hiss(q, .17, .09, 1300, 'bandpass', 950, .02); } },
   herring(t) { this.hiss(t, .07, .4, 700, 'lowpass', 200); this.tone(190, t, .06, .3, { to: 80 }); this.hiss(t + .02, .09, .12, 2600); },
   shake(t) { for (let i = 0; i < 4; i++) this.hiss(t + i * .11, .09, .16, 1500 + (i % 2) * 700, 'bandpass', 2500, .03); this.hiss(t + .5, .22, .12, 800, 'bandpass', 500, .05); },
   clatter(t, a = 1) { for (let i = 0; i < 7; i++) { const q = t + i * .07 + R() * .07; this.hiss(q, .04, .24 * a * R(), 1300 + R() * 2200); this.tone(180 + R() * 240, q, .05, .13 * a, { to: 110 }); } }

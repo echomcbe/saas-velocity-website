@@ -24,7 +24,7 @@ export default {
     how: { keys: 'Run at the crack and press Space to jump, or cross on the fallen tree.', touch: 'Run at the crack and tap Jump, or cross on the fallen tree.', pad: 'Run at the crack and press A to jump, or cross on the fallen tree.' },
     hold: { keys: 'Press S to drop down and hold on.', touch: 'Tap Slide to drop down and hold on.', pad: 'Press B to drop down and hold on.' },
     rock: 'Rocks! Out of the way!', hit: 'Ow. That was a rock. It meant it.',
-    slip: 'My feet go, my hands stay. I climb out where I went in.', over: "I'm across. I don't look down until I am, and then I look for quite a while.",
+    slip: 'My feet go, my hands stay. I climb out where I went in.', slipFar: 'Fingertips. Elbows. One knee. Then all of me, on the right side of it.', over: "I'm across. I don't look down until I am, and then I look for quite a while.",
     after: ['It stops. My legs carry on by themselves for a bit.', 'A long rumble somewhere up top, then dust, then one late stone.', "I've been on boats that moved less. Not many.", 'At home the cheese shelves would be on the floor, and Pudding with them.'],
     wall: "There's a wall down in the crack. Square stones, laid by somebody, a long time under the path.",
     small: ['A little shake. Just the mountain turning over.', 'The ground clears its throat, and thinks better of it.'],

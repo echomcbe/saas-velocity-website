@@ -6,13 +6,16 @@ import { cloudSky, CloudSea, skyU } from './clouds.js';
 import { FogDay } from './fogday.js';
 import { Felled } from './felled.js';
 import { Thunder } from './thunder.js';
+import { Quake } from './quake.js';
 import W from './words-sky.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 // Where each of them may begin: [trail, from, to] in points of the trail.
-const WHEN = { storm: [[1, 107, 128], [2, 12, 44]] };
+const WHEN = { storm: [[1, 107, 128], [2, 12, 44]], quake: [[2, 131, 137]] };
 export class Skies {
   constructor(J) {
-    this.J = J; const g = this.g = J.g; this.air = g.air; this.t = 0; this.force = null; this.sh = 0; this.ask = 1; cloudSky(g.world); this.grass(); this.sea = new CloudSea(g.scene, g.world); this.fog = new FogDay(this); this.felled = new Felled(this); this.thunder = new Thunder(this); this.hooks(); }
+    this.J = J; const g = this.g = J.g; this.air = g.air; this.t = 0; this.force = null; this.sh = 0; this.ask = 1; cloudSky(g.world); this.grass(); this.style(); this.sea = new CloudSea(g.scene, g.world); this.fog = new FogDay(this); this.felled = new Felled(this); this.thunder = new Thunder(this); this.quake = new Quake(this); this.hooks(); }
+  // While the ground or the wind has him, only the buttons that help are there.
+  style() { const s = document.createElement('style'); s.textContent = 'body.shaking #walk .tools2, body.shaking #wildt, body.shaking #mark { opacity: 0 !important; } body.shaking #walk .tools2, body.shaking #walk .tools2 * { pointer-events: none !important; }'; document.head.appendChild(s); }
   // The blades of grass work out their haze by themselves, so they are told about the fog here.
   grass() { const f = this.g.flora, m = f && f.meadow && f.meadow.mat, a = 'hazeAt(cameraPosition, wp));'; if (!m || m.vertexShader.includes('vH = fogMix')) return; if (m.vertexShader.includes(a)) { m.vertexShader = m.vertexShader.replace(a, a + ' vH = fogMix(vH, cameraPosition, wp);'); m.needsUpdate = true; } else console.warn('grass: no place for the fog'); }
   // Grass and flowers are sown again after something has landed on them.
@@ -39,15 +42,15 @@ export class Skies {
   // The camera and everything else gets knocked about. Much less of it when the player asked for calm.
   jolt(k) { this.sh = Math.min(1.4, this.sh + k); }
   shake(dt, eye) { if (this.sh < .003) return; this.sh *= Math.exp(-dt * 2.6); const k = this.sh * (this.g.calm ? .12 : 1), t = this.t, n = (f, p) => Math.sin(t * f + p) * .6 + Math.sin(t * f * 1.73 + p * 2.1) * .4; const a = .05 * k; eye.p.x += n(31, 1) * a; eye.p.y += n(37, 2) * a * 1.3; eye.p.z += n(29, 3) * a; const d = eye.p.distanceTo(eye.t) * .012 * k; eye.t.x += n(23, 4) * d; eye.t.y += n(27, 5) * d; eye.t.z += n(21, 6) * d; }
-  get busy() { return this.thunder.on > 0; }
+  get busy() { return this.thunder.on > 0 || this.quake.on > 0; }
   // Leaving the walk (a wall, a menu, the title): everything lets go at once.
-  quiet() { this.thunder.stop(); this.force = null; this.sh = 0; const s = this.g.snd; if (s.roar) { s.roar(0); s.deep(0); } }
-  after() { this.ask = 20; }
+  quiet() { this.thunder.stop(); if (this.quake.on) this.quake.end(); this.force = null; this.sh = 0; const s = this.g.snd; if (s.roar) { s.roar(0); s.deep(0); } }
+  after() { this.ask = 20; this.clearDay = this.J.trip.nights; }
   // Once in a while: is this the place and the moment for something?
-  plan() { const J = this.J, a = J.along(), k = J.step.trail, here = l => l.some(([t, from, to]) => t === k && a.i >= from && a.i <= to); if (a.off > 8 || this.busy || !this.free) return; if (this.pending('ev-storm') && here(WHEN.storm) && this.fog.in < .2 && this.g.day < 1.25) { this.thunder.start({ nohit: k !== 1 }); if (k !== 1) this.mark('ev-storm'); } }
+  plan() { const J = this.J, a = J.along(), k = J.step.trail; this.clearing = [['ev-storm', WHEN.storm], ['ev-quake', WHEN.quake]].some(([q, l]) => this.pending(q) && l.some(([t, from, to]) => t === k && a.i > from - 17 && a.i <= to)) || this.clearDay === J.trip.nights; const here = l => l.some(([t, from, to]) => t === k && a.i >= from && a.i <= to); if (a.off > 8 || this.busy || !this.free) return; if (this.pending('ev-storm') && here(WHEN.storm) && this.fog.in < .2 && this.g.day < 1.25) { this.thunder.start({ nohit: k !== 1 }); if (k !== 1) this.mark('ev-storm'); } if (this.pending('ev-quake') && here(WHEN.quake) && this.fog.in < .4) this.quake.start(); }
   step(dt, eye) {
-    this.t += dt; const m = this.g.mode(), w = this.J.w; if (m !== 'walk' && m !== 'rest') this.awake = 0; else this.awake = (this.awake || 0) + dt; if (this.px !== undefined && Math.hypot(w.x - this.px, w.z - this.pz) > 25) this.awake = 0; this.px = w.x; this.pz = w.z; const on = this.awake > .3; if (on && !this.was) this.thunder.sync(); this.was = on;
-    this.fog.update(dt, on); if (on && (this.ask -= dt) < 0) { this.ask = .4; this.plan(); } this.thunder.update(dt, eye); this.thunder.tick(dt); this.felled.update(dt); this.shake(dt, eye);
+    this.t += dt; const m = this.g.mode(), w = this.J.w; if (m !== 'walk' && m !== 'rest') this.awake = 0; else this.awake = (this.awake || 0) + dt; if (this.px !== undefined && Math.hypot(w.x - this.px, w.z - this.pz) > 25) this.awake = 0; this.px = w.x; this.pz = w.z; const on = this.awake > .3; if (on && !this.was) { this.thunder.sync(); this.quake.sync(); } this.was = on;
+    this.fog.update(dt, on); if (on && (this.ask -= dt) < 0) { this.ask = .4; this.plan(); } this.thunder.update(dt, eye); this.thunder.tick(dt); this.felled.update(dt); this.quake.step(dt, eye); this.shake(dt, eye);
   }
   // Just before a picture is drawn: what the weather does to the light.
   light(world, cam, dt, px) { const on = this.out; if (!on) this.fog.update(dt, false); this.thunder.light(world, cam, dt); const f = this.fog, S = U.uSunCol.value, k = f.k; U.uFogC.value.copy(S); if (k > .004) { const i = U.uFogB.value.w, q = 1 - .8 * i; S.multiplyScalar(q); world.sun.color.multiplyScalar(q); } this.sea.update(cam, f.top, on ? f.up : 0); }

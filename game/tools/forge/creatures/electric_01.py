@@ -50,7 +50,7 @@ c, e = K._c, K._e; K.nz = .27; K.nos = []
 e('head', (0, .06, -.04), (.188, .200, .225), .06); e('head', (0, .215, -.105), (.105, .115, .200), .11); e('head', (.120, -.040, .055), (.088, .125, .125), .07); e('head', (0, -.130, .150), (.146, .100, .128), .05)
 c('head', (.0, .072, .238), (.106, .084, .206), .048, .044, .024); c('head', (.106, .084, .206), (.172, .046, .080), .042, .030, .04); e('head', (0, .015, .215), (.032, .085, .044), .03); c('head', (.082, -.022, .196), (.142, -.030, .120), .024, .030, .035)
 b.cut('head', K.h(.086, .026, .250), V(.052, .034, .046) * H, .024 * H, rot(0, 20, 6)); b.ell('head', K.h(.085, .020, .182), V(.046, .040, .044) * H, .008 * H)
-e('head', (.056, -.064, .246), (.050, .038, .044), .013, rot(0, 20, -16)); e('head', (0, -.046, .270), (.027, .033, .028), .016); b.cut('head', K.h(.043, -.072, .292), V(.025, .014, .028) * H, .006 * H, rot(0, 0, 26)); b.cut('head', K.h(0, -.108, .292), V(.005, .026, .012) * H, .014 * H)
+e('head', (.056, -.064, .246), (.050, .038, .044), .013, rot(0, 20, -16)); e('head', (0, -.046, .270), (.027, .033, .028), .016); b.cut('head', K.h(.043, -.072, .292), V(.025, .014, .028) * H, .006 * H, rot(0, 0, 26)); b.cut('head', K.h(0, -.108, .292), V(.005, .026, .006) * H, .018 * H)
 e('jaw', (0, -.225, .100), (.135, .062, .138), .05); e('jaw', (0, -.236, .165), (.085, .042, .062), .04)
 c('head', (0, -.164, .270), (.108, -.177, .216), .021, .014, .016); c('jaw', (0, -.207, .258), (.098, -.211, .204), .024, .014, .016); K.mouth(-.186, .03, .34, .0028, .150, 0., .026)
 e('head', (.208, .055, -.055), (.026, .062, .046), .016, rot(0, -22, -8)); b.cut('head', K.h(.230, .052, -.040), V(.014, .040, .026) * H, .010 * H, rot(0, -22, -8))
@@ -90,7 +90,7 @@ def strands(p, t, x, P, N, wob):
 _pal = K._pal; K._pal = lambda p, t, x, P, N, wob=0.: drumpaint(P) if p is K.pals['drum'] else strands(p, t, x, P, N, wob) if any(p is q for q in FURS) else _pal(p, t, x, P, N, wob)
 def bare(P, N):
     q = K.hp(P); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; q = np.c_[np.abs(q[:, 0]), q[:, 1:]]
-    face = smooth(1.06, .94, np.linalg.norm((q - V(0, -.06, .20)) / V(.178, .222, .20), axis=1)); ch = smooth(1.05, .95, np.linalg.norm((A - V(0, 1.27, .34)) / V(.36, .25, .26), axis=1)); hand = smooth(.02, -.02, (A - W_) @ -HD) * (A[:, 0] > .45) * (A[:, 1] < .5); foot = smooth(.15, .11, A[:, 1])
+    face = smooth(1.06, .94, np.linalg.norm((q - V(0, -.06, .20)) / V(.178, .222, .20), axis=1)) * smooth(.146, .118, q[:, 1] + .10 * q[:, 0] + .026 * (noise3(P * V(4, 1, 1), 16., 2) - .5)); ch = smooth(1.05, .95, np.linalg.norm((A - V(0, 1.27, .34)) / V(.36, .25, .26), axis=1)); hand = smooth(.02, -.02, (A - W_) @ -HD) * (A[:, 0] > .45) * (A[:, 1] < .5); foot = smooth(.15, .11, A[:, 1])
     return np.maximum.reduce([face, ch, hand, foot])
 # ------------------------------------------------------------ the storm front: long hair that streams from the brow over the shoulders to the hips
 def hank(p, d, n, L_, w, bn, pal, lift=.07, tip=.05, sag=.10, curl=0., flat=.42):
@@ -124,7 +124,7 @@ for i, x in enumerate((.20, .29, .38, .47, .56)):
         F = np.radians(ph); q, n = K.hit(V(x, 1.42, .0), V(.12, np.cos(F), np.sin(F))); hank(q, (1., -.30 - .5 * abs(np.sin(F)), -.35 + .25 * np.sin(F)), n, .32, .036, 'chest' if x < .46 else 'faR', 'silver' if ph < 38 else 'mid' if ph < 66 else 'fur', .08, .07, .14)
 AL, FL, LL = lin(S_, E_), lin(E_, W_), lin(A_, N_)
 coatrows(AL, on=ARMS, ts=np.linspace(.0, .94, 9), a0=-.3, a1=3.7, step=.24, L_=lambda t, a: .32 - .06 * t, w=.032, bn='faR', pal=lambda t, a: 'silver' if t < .10 and a < 2.0 else 'mid' if (t < .22 and a < 2.6) or (t < .42 and a < 1.6) else 'fur' if a < 2.9 else 'dark', lift=.07, tip=.07, sag=.05)
-coatrows(LL, on=LEGS, ts=np.linspace(.04, .88, 7), a0=-.2, a1=3.3, step=.28, L_=.22, w=.030, bn='baR', pal=lambda t, a: 'fur' if a < 1.7 else 'dark', lift=.05, tip=.05, sag=.08)
+coatrows(LL, on=LEGS, ts=np.linspace(.22, .88, 6), a0=-.2, a1=3.3, step=.28, L_=.22, w=.030, bn='baR', pal=lambda t, a: 'fur' if a < 1.7 else 'dark', lift=.05, tip=.05, sag=.08)
 coatrows(lin(N_, F_), on=LEGS, ts=np.linspace(.08, .72, 5), a0=-.3, a1=3.4, step=.36, L_=.16, w=.024, bn='bbR', pal=lambda t, a: 'fur' if a < 1.7 else 'dark', lift=.05, tip=.06, sag=.06)
 # head: short hair combed back from the brow over a high crest, longer and silver towards the nape, and a silver ruff that frames the bare face
 O_ = K.h(0, .06, -.03)
@@ -218,7 +218,7 @@ def fold(col, pts, w):
     T_ = cKDTree(catmull([V(*q) for q in pts], 200)); return lambda A, N, q, P: ((lambda d, j: np.exp(-(d / (w * (.35 + .65 * np.sin(np.pi * j / 199.)))) ** 2) * .85)(*T_.query(np.c_[np.abs(q[:, 0]), q[:, 1:]], workers=-1)), col, 0.)
 LIT, WARM, DEEP = '#968fab', '#6b5873', '#2b2740'
 K.coat('#3c4478', '#303762', '#262b4e', 'fur', .050, 1.2, nose=None, mouthc='#170d1a', legs='#232847', under=lambda A, N: smooth(.3, .8, N[:, 2]), marks=[lambda A, N, q, P: (bare(P, N), HIDE, 0.),
-    K.m_head(DEEP, (.084, .022, .215), (.082, .050, .07), .5), K.m_head(LIT, (.055, .110, .235), (.090, .030, .080), .6), K.m_head(LIT, (0, .010, .255), (.026, .070, .05), .7), K.m_head(LIT, (.125, -.022, .160), (.050, .034, .06), .8), K.m_head(LIT, (.0, -.140, .270), (.110, .034, .06), .8), K.m_head(WARM, (.050, -.050, .270), (.052, .036, .05), .6), K.m_head(WARM, (0, -.205, .250), (.105, .024, .07), .6), K.m_head(WARM, (.225, .055, -.050), (.03, .06, .05), .5), K.m_head('#15101f', (.043, -.074, .286), (.022, .012, .03), .35), K.m_head('#4a4360', (0, -.112, .285), (.013, .026, .04), .55),
+    K.m_head(DEEP, (.084, .022, .215), (.082, .050, .07), .5), K.m_head(LIT, (.055, .110, .235), (.090, .030, .080), .6), K.m_head(LIT, (0, .010, .255), (.026, .070, .05), .7), K.m_head(LIT, (.125, -.022, .160), (.050, .034, .06), .8), K.m_head(LIT, (.0, -.140, .270), (.110, .034, .06), .8), K.m_head(WARM, (.050, -.050, .270), (.052, .036, .05), .6), K.m_head(WARM, (0, -.205, .250), (.105, .024, .07), .6), K.m_head(WARM, (.225, .055, -.050), (.03, .06, .05), .5), K.m_head('#15101f', (.043, -.074, .286), (.022, .012, .03), .35), K.m_head('#6e6684', (0, -.112, .285), (.012, .030, .04), .45),
     fold('#4a4360', [(.066, -.080, .250), (.112, -.108, .225), (.140, -.160, .170), (.142, -.205, .130)], .016), fold('#575070', [(.0, .122, .262), (.050, .128, .245), (.098, .122, .205)], .011), K.m_line('#453a55', [(.0, -.234, .275), (.050, -.236, .262), (.090, -.226, .225)], .0070, head=True),
     lambda A, N, q, P: (smooth(.35, 1., N[:, 2]) * bare(P, N) * (A[:, 1] < 1.52) * (A[:, 1] > .6) * smooth(.15, .30, A[:, 0] + (A[:, 1] - 1.2)) * .85, '#a29ab6', 0.)])
 for bn, p, d, n, r in K.nail: K.ball(p, r, 'nail', bn, True, sq=(.92, 1.15, .36), R=np.stack([np.cross(d, n), d, n], 1))

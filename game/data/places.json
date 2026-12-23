@@ -260,7 +260,7 @@
   {"id":"bag_bees","name":"The Beekeeper's Bag","text":"One bee is living in the side pocket. It does not mind. It would like you to know that it was here first.","items":{"honeycomb":2},"pos":[231.2,39,1732.7],"yaw":0,"region":"bloomvale"},
   {"id":"bag_orchard","name":"The Apple Bag","text":"Eleven apple cores, one apple. Somebody nearly finished.","items":{"golden_apple":1},"pos":[280.6,36.8,995.5],"yaw":0,"region":"bloomvale"},
   {"id":"bag_petal","name":"The Pressed Flower Bag","text":"Every flower of Bloomvale is pressed in a small book here, with a name beside it. The last page says YOU?","items":{"rose_jam":2},"pos":[-391.5,47.8,1028.2],"yaw":0,"region":"bloomvale"},
-  {"id":"bag_giant","name":"The Bag Behind the Ear","text":"It was tied to the big stone ear, at the height where you would hang it to whisper something.","items":{"mending_salve":1},"pos":[-1253.8,87.8,90.2],"yaw":0,"region":"elderwood"},
+  {"id":"bag_giant","name":"The Bag Behind the Ear","text":"It was tied to the big stone ear, at the height where you would hang it to whisper something.","items":{"mending_salve":1},"pos":[-1259.6,87.8,123.6],"yaw":0,"region":"elderwood"},
   {"id":"bag_moss","name":"The Mushroom Bag","text":"RED WITH DOTS: NO. BROWN: YES. BLUE: ASK HOB. That is good advice, so you keep the label too.","items":{"night_mushrooms":3},"pos":[-1276,73.7,-567.6],"yaw":0,"region":"elderwood"},
   {"id":"bag_oak","name":"The Squirrel's Bag","text":"It is full to the top with nuts. Something small is watching you count them.","items":{"sweet_nuts":5},"pos":[-1683.7,88,-270.7],"yaw":0,"region":"elderwood"},
   {"id":"bag_stilts","name":"The Fisher's Bag","text":"Hooks, line, and a letter that begins DEAR FISH.","items":{"bait":8},"pos":[-1503.4,1.4,1931.6],"yaw":0,"region":"mirefen"},
@@ -307,7 +307,7 @@
   {"id":"look_gate","name":"Night Gate","text":"Beyond the gate it is always a little later than you think.","pos":[-3113.9,41.3,658.9],"region":"duskmoor"}
 ],
 "secrets": [
-  {"id":"old_cradle","name":"The Round Room","text":"A cradle, made by somebody who was not good at it. One leg is too short. In the dust there are the marks of two knees, and then of boots, running, and then nothing.","pos":[1062.2,47.9,-768.8],"items":null,"prompt":"Look into the cradle","region":"goldgrass"},
+  {"id":"old_cradle","name":"The Round Room","text":"A cradle, made by somebody who was not good at it. One leg is too short, and a wooden peg stands under it. In the dust there are the marks of two knees, and then of boots, running, and then nothing.","pos":[1062.2,47.9,-768.8],"items":null,"prompt":"Look into the cradle","region":"goldgrass"},
   {"id":"old_noname","name":"The Post Without a Name","text":"Every post here has a name cut into it, except this one. Somebody has knitted a small sock and hung it on the top.","pos":[651.2,48.2,-566.1],"region":"goldgrass"},
   {"id":"old_names","name":"The Middle of the Field","text":"Three hundred posts, in rings, one ring inside the other. They fought each other. They are standing next to each other now.","pos":[635,48.3,-575],"region":"goldgrass"},
   {"id":"old_glass","name":"The Glass Field","text":"You can see your face in the ground. Under your face, deep down, there is a hand made of light, and it is holding another hand.","pos":[1694,29.4,1374],"items":{"crystal":2},"region":"sunscar"},

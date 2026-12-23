@@ -110,21 +110,19 @@ def polygonise2(f, lo, hi, s):
     for i in (0, 1):
         for j in (0, 1):
             for k in (0, 1): cell |= m[i:n[0] - 1 + i, j:n[1] - 1 + j, k:n[2] - 1 + k]
-    M = np.zeros(N, bool); M[:-1, :-1, :-1] = np.repeat(np.repeat(np.repeat(cell, c, 0), c, 1), c, 2); M[1:] |= M[:-1]; M[:, 1:] |= M[:, :-1]; M[:, :, 1:] |= M[:, :, :-1]; q = np.argwhere(M); g[M] = f(lo + q * s); v, t, _, _ = marching_cubes(g, 0.); return v * s + lo, t[:, ::-1]
+    M = np.zeros(N, bool); M[:-1, :-1, :-1] = np.repeat(np.repeat(np.repeat(cell, c, 0), c, 1), c, 2); M[1:] |= M[:-1]; M[:, 1:] |= M[:, :-1]; M[:, :, 1:] |= M[:, :, :-1]; q = np.argwhere(M); g[M] = f(lo + q * s); polygonise2.last = Near(lo, s, g); v, t, _, _ = marching_cubes(g, 0.); return v * s + lo, t[:, ::-1]
 
 class Near:
-    """Signed distance to a finished fine mesh, by its nearest point: stands in for a costly shape once it has been cut."""
-    def __init__(s, v, t): s.v = v; s.n = normals(v, t); s.t = None; s.flip = None
-    def __call__(s, P):
-        if s.t is None: s.t = cKDTree(s.v); c = s.v.mean(0); s.flip = 1. if s.vol() > 0 else -1.
-        d, j = s.t.query(P); e = ((P - s.v[j]) * s.n[j]).sum(1) * s.flip; return np.where(d < .012, e, np.sign(e) * d)
-    def hull(s, P):
-        """The same without sleeves and gloves: what belts, bags and straps lie on."""
-        if getattr(s, 'arm', None) is None or not s.arm.any(): return s(P)
-        if s.arm.all(): return np.full(len(P), 9.)
-        if not hasattr(s, 'b'): s(P[:1]); k = ~s.arm; s.b = Near.__new__(Near); s.b.v, s.b.n, s.b.flip = s.v[k], s.n[k], s.flip; s.b.t = cKDTree(s.b.v)
-        return s.b(P)
-    def vol(s): return (s.n * (s.v - s.v.mean(0)) * V(1, .0, 1)).sum()
+    """A finished shape as a grid of distances: stands in for a costly function once a garment is cut. hull() leaves out sleeves and gloves, for belts, bags and straps."""
+    def __init__(s, lo, h, g): s.lo, s.h, s.g, s.arm = lo, h, g, None
+    def look(s, G, h, P):
+        from scipy.ndimage import map_coordinates
+        c = (P - s.lo) / h; q = np.clip(c, 0, np.array(G.shape) - 1.001); return map_coordinates(G, q.T, order=1, mode='nearest') + np.linalg.norm(c - q, axis=1) * h
+    def __call__(s, P): return s.look(s.g, s.h, np.atleast_2d(P))
+    def sleeves(s, f):
+        """f(P): positive where a point belongs to the body rather than to an arm."""
+        n = (np.array(s.g.shape) - 1) // 4 + 1; A = np.stack(np.meshgrid(*[np.arange(k) * s.h * 4 for k in n], indexing='ij'), -1).reshape(-1, 3) + s.lo; s.arm = f(A).reshape(n).astype(np.float32)
+    def hull(s, P): P = np.atleast_2d(P); d = s(P); return d if s.arm is None else np.maximum(d, -s.look(s.arm, s.h * 4, P))
 # ------------------------------------------------------------------ swept parts with their own clean mesh
 def frame(C, up):
     T = unitn(np.gradient(C, axis=0)); up = np.broadcast_to(np.asarray(up, float), C.shape); A = unitn(np.cross(T, up)); return T, A, np.cross(A, T)
@@ -202,7 +200,7 @@ class Person:
         """Mesh a soft shape. f: Sdf or any function(P). w: bone name, or function(P) -> weights, or None to use the groups of the Sdf. keep(P): drop triangles where it is negative (hidden under other clothes)."""
         res = res * (1.35 if DRAFT and focus is None else 1.); v, t = polygonise2(f, lo, hi, res); n0 = len(t)
         if keep is not None: k = keep(v[t].mean(1)) > 0; t = t[k]; u, j = np.unique(t, return_inverse=True); v, t = v[u], j.reshape(-1, 3)
-        s.dense = Near(v, t)
+        s.dense = polygonise2.last
         if focus is None:
             for ag in (agg, 4, 6, 8):  # gentle first, firmer until the budget is met
                 v, t = fs.simplify(v.astype(np.float32), t.astype(np.int32), target_count=min(tris, len(t) - 2), agg=ag); v = v.astype(float)

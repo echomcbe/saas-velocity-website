@@ -53,6 +53,8 @@ class Fighter {
   }
   clear() { this.act = null; this.stag = 0; this.stagT = 0; this.stagRest = 0; this.poise = 0; this.flinchT = 0; this.iT = 0; this.dodgeT = 9; this.dodgeLen = 0; this.dodgeX = 0; this.dodgeZ = 1; this.dodgeCool = 0; this.stamina = 100; this.wasPerfect = false; this.counterT = 0; this.guard = false; this.guardT = 0; this.guardLeft = 1; this.shieldHp = 0; this.shieldMax = 0; this.shieldT = 0; this.shieldCls = ''; this.buffT = 0; this.buffAtk = 1; this.buffSpd = 1; this.dragT = 0; this.slowT = 0; this.heldBy = null; this.heldT = 0; this.combo = 0; this.comboT = 0; this.hurtT = 9; this.dealtT = 9; this.enterT = 0; this.enterLen = 0; this.ex = 0; this.ez = 0; this.fx = 0; this.fz = 0; this.strikeOnLand = false; this.freshT = 0; this.reactT = 0; this.px = this.pz = 0; this.pos.y = 0; this.vy = 0; this.marks = 0; for (const q of NAMES) this.status[q].t = 0; }
   has(q) { return this.status[q].t > 0; }
+  /** Really caught. A light blow (flinch) does not keep anybody from changing rings. */
+  get pinned() { return this.stagT > 0 || this.heldBy !== null || this.status.freeze.t > 0 || this.status.lift.t > 0; }
   get stunned() { return this.stagT > 0 || this.flinchT > 0 || this.heldBy !== null || this.status.freeze.t > 0 || this.status.lift.t > 0; }
   get air() { return this.pos.y; }
 }
@@ -95,7 +97,7 @@ export class Match {
     this.clock -= DT; if (one.cool > 0) one.cool -= DT; if (two.cool > 0) two.cool -= DT; this.control(one); this.control(two); this.bench(one); this.bench(two); this.body(one.active); this.body(two.active); this.fly(); this.apart(S[0].active, S[1].active); this.fallen();
     if (this.phase === 'fight' && this.clock <= 0) this.finish('time');
   }
-  listen(s, inp) { const hit = inp & ~s.prev & BUFFERED; s.prev = s.inp; s.inp = inp | 0; s.prev = inp | 0; if (hit) { s.buf = hit & -hit; s.bufT = 0.26; } }
+  listen(s, inp) { const hit = inp & ~s.prev & BUFFERED; s.prev = s.inp; s.inp = inp | 0; s.prev = inp | 0; if (hit) { s.buf = hit & -hit; s.bufT = s.buf >= IN.FIN ? 0.5 : 0.26; } }
   bench(s) { for (const f of s.team) if (f !== s.active && f.alive) this.rest(f); }
   rest(f) { f.energy = Math.min(f.maxEnergy, f.energy + M.benchEnergy * f.duel.energy * DT); if (f.gray > 0) { const n = Math.min(f.gray, f.maxHp * M.benchHeal * DT); f.gray -= n; f.hp = Math.min(f.maxHp, f.hp + n); } for (let i = 0; i < 4; i++) if (f.cds[i] > 0) f.cds[i] -= DT; if (f.freshT > 0) f.freshT -= DT; }
   /** A ring has fallen: a breath, a choice, then the next one comes in. */
@@ -113,10 +115,10 @@ export class Match {
     const a = s.active, inp = s.inp; if (s.bufT > 0) { s.bufT -= DT; if (s.bufT <= 0) s.buf = 0; } if (!a.alive || a.enterT > 0) return; const T = a, d = inp & IN.MOVE;
     if (T.heldBy) { if (s.buf & (IN.DODGE | IN.ATTACK)) { T.heldT -= 0.055; s.buf = 0; } T.guard = false; return; }
     if (s.buf === IN.DODGE && !(T.stagT > 0 || a.status.freeze.t > 0 || a.status.lift.t > 0) && T.flinchT < 0.12) { const o = this.foe(a); let x = DIRX[d] || 0, z = DIRZ[d] || 0; if (!d) { if (o) { x = a.pos.x - o.pos.x; z = a.pos.z - o.pos.z; } else { x = -sin(a.yaw); z = -cos(a.yaw); } } if (this.dodge(a, x, z)) s.buf = 0; return; }
+    if (s.buf >= IN.S1 && this.swap(s, s.buf === IN.S1 ? 0 : s.buf === IN.S2 ? 1 : 2)) { s.buf = 0; return; }
     if (a.stunned) { T.guard = false; return; }
     const A = T.act, free = !A || (A.phase === 'rec' && A.rt >= A.rec * (A.basic ? 0.3 : 0.7)), was = T.guard; T.guard = (inp & IN.GUARD) !== 0 && (!A || (A.basic && A.phase === 'rec')) && T.guardLeft > 0.02 && T.dodgeT > T.dodgeLen; if (T.guard && !was) { T.guardT = 0; if (A) this.endAct(A); this.watch && this.say('guard', { a }); }
-    if (s.buf >= IN.S1) { const i = s.buf === IN.S1 ? 0 : s.buf === IN.S2 ? 1 : 2; if (this.swap(s, i)) { s.buf = 0; return; } }
-    else if (s.buf === IN.FIN) { if (this.finisher(s)) { s.buf = 0; return; } }
+    if (s.buf === IN.FIN) { if (this.finisher(s)) { s.buf = 0; return; } }
     else if (s.buf >= IN.A1 && s.buf <= IN.A4) { const i = s.buf === IN.A1 ? 0 : s.buf === IN.A2 ? 1 : s.buf === IN.A3 ? 2 : 3, m = a.kit[i]; if (m && (free || A.basic) && a.cds[i] <= 0 && a.energy >= m.cost) { s.buf = 0; if (A) this.endAct(A); this.cast(a, i, d); return; } }
     else if ((s.buf === IN.ATTACK || (inp & IN.ATTACK)) && !T.guard && (!A || (A.basic && A.phase === 'rec' && A.rt >= A.rec * 0.3) || free)) { s.buf = 0; if (A) this.endAct(A); this.basic(a); return; }
     if ((inp & IN.JUMP) && a.pos.y <= 0 && !T.act && !T.guard && a.status.root.t <= 0) { a.vy = 8; a.pos.y = 0.01; this.watch && this.say('jump', { a }); }
@@ -139,7 +141,7 @@ export class Match {
   }
   /** The next ring jumps in with a strike; the old one goes to the bench to rest. */
   swap(s, i) {
-    const a = s.active, b = s.team[i]; if (!b || b === a || !b.alive || s.cool > 0 || a.stunned || (a.act && a.act.phase === 'on')) return false; if (a.act) this.endAct(a.act); const o = this.foe(a); this.dropBody(a); s.slot = i; s.active = b; s.cool = M.swap; s.tally.swaps++; const x = a.pos.x, z = a.pos.z; b.clear(); b.pos.x = b.fx = x; b.pos.z = b.fz = z; b.yaw = a.yaw; let tx = x, tz = z; if (o) { const dx = o.pos.x - x, dz = o.pos.z - z, d = len(dx, dz) || 1, go = clamp(d - o.radius - b.radius - 0.9, 0, 7.5); tx = x + (dx / d) * go; tz = z + (dz / d) * go; b.yaw = yawOf(dx, dz); }
+    const a = s.active, b = s.team[i]; if (!b || b === a || !b.alive || s.cool > 0 || a.pinned || (a.act && a.act.phase === 'on')) return false; if (a.act) this.endAct(a.act); const o = this.foe(a); this.dropBody(a); s.slot = i; s.active = b; s.cool = M.swap; s.tally.swaps++; const x = a.pos.x, z = a.pos.z; b.clear(); b.pos.x = b.fx = x; b.pos.z = b.fz = z; b.yaw = a.yaw; let tx = x, tz = z; if (o) { const dx = o.pos.x - x, dz = o.pos.z - z, d = len(dx, dz) || 1, go = clamp(d - o.radius - b.radius - 0.9, 0, 7.5); tx = x + (dx / d) * go; tz = z + (dz / d) * go; b.yaw = yawOf(dx, dz); }
     b.ex = tx; b.ez = tz; b.enterT = b.enterLen = 0.44; b.iT = 0.62; b.strikeOnLand = true; b.freshT = 3; this.watch && this.say('swap', { side: s.i, a: b, from: a, x: tx, z: tz }); return true;
   }
   dropBody(a) { if (a.act) this.endAct(a.act); a.guard = false; a.shieldHp = 0; a.shieldT = 0; a.buffT = 0; a.buffAtk = a.buffSpd = 1; const o = this.sides[1 - a.side].active; if (o.heldBy === a) o.heldBy = null; for (const q of NAMES) if (a.status[q].t > 0) this.endStatus(a, q); a.vx = a.vz = a.px = a.pz = 0; }

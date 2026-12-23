@@ -91,7 +91,8 @@ export class Boss extends BossFight {
     const c = this.c, h = c.height || 6, me = this.aim, y0 = Math.atan2(me.pos.x - c.pos.x, me.pos.z - c.pos.z), r = (c.radius || 2) + h * 0.95 + 3, L = this.arena; this.t = i === 2 ? 5.2 : 3.4; this.cut?.end?.(true); this.C.hitstop(0.14); this.C.slow(0.25, 0.7); this.C.play(c, 'stagger', { time: 0.9 }); this.quiet = 1; this.focus = null; this.gift(0.3, 40);
     const high = i === 2 ? 0.5 : 0; this.C.camera(this.t - 0.2, (k, p, l) => { const e = k * k * (3 - 2 * k), y = y0 - 0.5 + e * 0.6; p.set(c.pos.x + Math.sin(y) * (r + e * h * high), c.pos.y + h * (0.35 + e * (0.3 + high)), c.pos.z + Math.cos(y) * (r + e * h * high)); l.set(c.pos.x, c.pos.y + h * (0.55 + e * 0.1), c.pos.z); }, { lock: true, in: 0.4, out: 0.7 });
     c.fight.bare = 1; this.C.later(1.1, () => { if (this.off) return; this.C.play(c, i === 2 ? 'special' : 'roar', { time: 1.6 }); this.roar(1.2); this.push(14, 15); c.setStage?.(i + 1)?.catch?.(() => {}); if (i === 1) { this.rig.wake(0.6); this.g.fx?.shockwave?.(c.pos, { cls: 'light', radius: 16 }); } });
-    if (i === 2) { for (const [k, p] of this.parts.entries()) this.C.later(0.5 + k * 0.11, () => { if (!this.off) p.back(); }); this.C.later(2.1, () => { if (this.off) return; this.C.sound('gate_open', c); this.g.fx?.flash?.('#fff6e4', 0.5, 0.9); this.rig.rise(L); this.C.shake(0.6, 1.4); for (const q of ORDER) this.g.fx?.shockwave?.(c.pos, { cls: q, radius: 6 + ORDER.indexOf(q) * 1.6, wall: false, mark: false, power: 0.4 }); }); this.info.shell = null; }
+    if (i === 2) { for (const p of this.parts) if (this.C.extra.has(p)) { this.C.removeFighter(p); p.loose = false; }
+      for (const [k, p] of this.parts.entries()) this.C.later(0.5 + k * 0.11, () => { if (!this.off) p.back(); }); this.C.later(2.1, () => { if (this.off) return; this.C.sound('gate_open', c); this.g.fx?.flash?.('#fff6e4', 0.5, 0.9); this.rig.rise(L); this.C.shake(0.6, 1.4); for (const q of ORDER) this.g.fx?.shockwave?.(c.pos, { cls: q, radius: 6 + ORDER.indexOf(q) * 1.6, wall: false, mark: false, power: 0.4 }); }); this.info.shell = null; }
   }
   push(r, k) { for (const f of this.C.fighters) { if (f.team !== 'player') continue; const d = Math.max(1, flat(f.pos, this.c.pos)); if (d < r + this.act.radius) { f.fight.push.x += (f.pos.x - this.c.pos.x) / d * k; f.fight.push.z += (f.pos.z - this.c.pos.z) / d * k; } } }
   /** A breath for your side. */
@@ -112,7 +113,7 @@ export class Boss extends BossFight {
   }
   ray(p, share) { const C = this.C, c = this.c; if (!p.lit) return; p.flash = 1; this.g.fx?.beam?.(p.mid.clone(), C.chest(c, new THREE.Vector3()), { cls: p.cls, width: 0.4, time: 0.4 }); C.sound('impact_' + p.cls, c, 0.6); if (!share) return; const n = Math.min(c.maxHp * share, c.hp - Math.ceil(c.maxHp * this.floor) - 1); if (n > 0) { c.hp -= n; this.changed = true; C.number(c, String(Math.round(n)), 'part'); } }
   take(n, from) {
-    const c = this.c, I = this.info; if (!this.on) return 0; if (I.phase === 2 && c.hp - n < 1) { const real = Math.max(0, c.hp - 1); this.C.later(0, () => this.sink()); return real; } if (I.phase !== 1 || (I.shell && !I.shell.broken)) return super.take(n, from);
+    const c = this.c, I = this.info; if (!this.on) return 0; if (I.phase === 2 && c.hp - n < 1) { this.sink(); return 0; } if (I.phase !== 1 || (I.shell && !I.shell.broken)) return super.take(n, from);
     const low = Math.round(c.maxHp * this.floor); if (this.floor <= this.phases[2].at || c.hp - n > low) return super.take(n, from); if (this.openT > 0.3) this.openT = 0.3; return Math.max(0, c.hp - low);
   }
   get loose() { let n = 0; for (const p of this.parts) if (p.loose && p.alive) n++; return n; }

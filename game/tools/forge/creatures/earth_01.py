@@ -130,7 +130,7 @@ KNOB = (cKDTree(np.array(KP)), np.array(KR))
 def outline(pts): return catmull(np.c_[np.array(pts + pts[:1], float), np.zeros(len(pts) + 1)], 140)[:-1, :2]
 def hewn(pts): P = np.array(pts, float); a, b = np.roll(P, 1, 0), np.roll(P, -1, 0); return np.stack([lerp(P, a, .16), lerp(P, b, .16)], 1).reshape(-1, 2)  # straight edges with broken corners
 def side_reg(pts, jag=.010, seed=1): Q = hewn(pts); return lambda P: poly(P[:, 2], P[:, 1], Q) + jag * (2.4 * facet(abx(P), 6., seed) + 1.2 * facet(abx(P), 15., seed + 2))
-GR = [X(q) for q in ('#4b3d3a', '#947252', '#c69f6c', '#ecd29c')]; MOSS = [X(q) for q in ('#27300f', '#505c22', '#83853a', '#b9b268')]
+GR = [X(q) for q in ('#4b3d3a', '#947252', '#c69f6c', '#ecd29c')]; MOSS = [X(q) for q in ('#22340f', '#4a6a1a', '#87a130', '#c4cf62')]
 STEP = ([0, .010, .030, .038, .078, .088, 9.], [.34, .52, .58, .80, .86, 1., 1.]); SOFT = ([0, .012, .045, .10, 9.], [.36, .60, .84, 1., 1.])
 def strata(A): return smooth(.42, .58, noise3(A + 9, 3.4, 2))  # the steps show in some places and are worn away in others
 def rise(A, d): return lerp(np.interp(d, *SOFT), np.interp(d, *STEP), strata(A))
@@ -197,7 +197,7 @@ def face_reg(P): q = hq(P); return (poly(q[:, 2], q[:, 1], FO) + .008 * facet(ab
 def face_th(P): q = hq(P); d = bed(abx(P), face_reg(P)); return .034 * rise(abx(P), d) + .030 * facet(abx(P), 6., 23) * smooth(.01, .06, d) + .030 * np.exp(-((q[:, 2] - .28) / .12) ** 2 - ((q[:, 0] - .14) / .07) ** 2)
 K.slabon(face_reg, face_th, 'head', ((0, h(0, -.04, 0)[1], h(0, 0, -.32)[2]), (.26, h(0, .42, 0)[1], h(0, 0, .92)[2])), slabpaint(face_reg, 23), 5000, round_=.010, ang=20.)
 # ================================================================ the horn: dark fibrous rock at the root, clear amber at the tip, and the second horn behind it
-K.pal('amber', ['#6a2604', '#c2580a', '#f28c14', '#ffc04e'], glow=(.16, .28), rough=.62, edge=.30); K.pal('nail', ['#17110f', '#33261f', '#6e5644'], rough=.55); K.pal('grass', ['#33261a', '#7a5c30', '#cfae66'], rough=.8); K.pal('earhair', ['#2b1f1a', '#4e3a2e', '#8a6c50'], rough=.8); K.pal('ear', ['#54443f', '#5f4c44', '#7a6151'], rim='#94765c', rough=.75); K.pal('earin', ['#1d1417', '#5a3430', '#a06a56'], rough=.8)
+K.pal('amber', ['#6a2604', '#c2580a', '#f28c14', '#ffc04e'], glow=(.16, .28), rough=.62, edge=.30); K.pal('nail', ['#17110f', '#33261f', '#6e5644'], rough=.55); K.pal('grass', ['#33261a', '#7a5c30', '#cfae66'], rough=.8); K.pal('ear', ['#54443f', '#5f4c44', '#7a6151'], rim='#94765c', rough=.75); K.pal('earin', ['#1d1417', '#5a3430', '#a06a56'], rough=.8)
 class Horn:
     def __init__(o, pts, tr, L_, split, ov, seed): o.C = catmull([h(*q) for q in pts], 240); o.T = unit3(np.gradient(o.C, axis=0)); o.F = np.cross(o.T, V(1, 0, 0)); o.F *= np.sign(o.F[:, 2:]); o.tr = cKDTree(o.C); o.rad = lambda t: np.interp(t, *tr) * H; o.L = np.linalg.norm(np.diff(o.C, axis=0), axis=1).sum(); o.split, o.ov, o.sd = split, ov, seed
     def polar(o, P): _, j = o.tr.query(P); q = P - o.C[j]; s_ = (q * o.T[j]).sum(1); v = (q * o.F[j]).sum(1); return np.clip(j / 239. + s_ / o.L, 0, 1), np.hypot(P[:, 0], v / o.ov), np.arctan2(np.abs(P[:, 0]), v)
@@ -233,7 +233,6 @@ def trumpet(a, e, face, w, bone='head'):
     for off, pal in ((0., 'ear'), (.010, 'earin')):
         ph = wr[:, None] * u[None]; rr = (R[:, None] - off * (1 - np.abs(u) ** 8)[None]).clip(.0005); v = (C[:, None] - fz * (np.cos(ph) * rr)[..., None] + sd * (np.sin(ph) * rr)[..., None]).reshape(-1, 3); f = np.array([q for i in range(m - 1) for j in range(k - 1) for q in ([i * k + j, i * k + j + 1, (i + 1) * k + j], [i * k + j + 1, (i + 1) * k + j + 1, (i + 1) * k + j])]); nn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); out = (nn * (v[f].mean(1) - np.repeat(C[:-1], (k - 1) * 2, 0))).sum() > 0; f = f if out == (off == 0) else f[:, ::-1]
         K.parts.append(((v, f, np.c_[np.repeat(t, k) + 2 * K.T(pal), np.tile(np.abs(u), m)]), 8, bone, True))
-    for i in range(28): t_ = .42 + .0195 * i; j = int(t_ * (m - 1)); q = C[j] - fz * np.cos(wr[j]) * R[j] + sd * np.sin(wr[j]) * R[j] * (1 if sd[0] > 0 else -1); f_ = (i * .618) % 1; K.leaf(q - d * .008, d * (1.7 + .5 * f_) + sd * (1 if sd[0] > 0 else -1) * (.62 - .016 * i) + fz * (.30 * f_ - .10), fz, .034 + .030 * f_, .0034, 'earhair', bone, 'blade', .16, m=5)   # a soft fringe that lies along the rim
 trumpet((.135, .220, -.185), (.300, .545, -.235), (.50, .10, 1), .090)
 # nails and tail tuft
 for bone, q, a, w in NAILS: K.ball(q, .068 * w, 'nail', bone, sq=(1.0, .84, .66), R=rot(-20, np.degrees(a)))

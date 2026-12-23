@@ -7,8 +7,10 @@ export class Cine {
   shots(D) { const e = this.S.flags.ending; return D.shots.filter((s) => !s.when || (/^(come|stay|ask)$/.test(s.when) ? s.when === (e || 'come') : this.S.is(s.when))); }
   async play(id) {
     const g = this.g, S = this.S; if (g.query?.get('skip') && !g.query.get('story') && id === 'prologue') return; let D; try { D = await this.load(id); } catch (e) { console.warn('story: ' + e.message); return; }
-    const o = { ending: S.flags.ending || null, shots: this.shots(D) }; g.bus.emit('cine:start', { id }); try { if (g.cinema?.play) await g.cinema.play(id, D, o); else { await this.plain(D, o.shots); if (o.shots.at(-1)?.title) await S.scenes.title(true); } } catch (e) { console.error('cine: ' + (e?.stack || e)); } S.flags['seen:' + id] = true; S.touch(); g.bus.emit('cine:end', { id });
+    const o = { ending: S.flags.ending || null, shots: this.shots(D) }; g.bus.emit('cine:start', { id }); let shown = false; try { const C = await this.stage(); if (C) { await C.play(id, D, o); shown = true; } } catch (e) { console.error('cine: ' + (e?.stack || e)); } if (!shown) { await this.plain(D, o.shots); if (o.shots.at(-1)?.title) await S.scenes.title(true); } S.flags['seen:' + id] = true; S.touch(); g.bus.emit('cine:end', { id });
   }
+  /** The stage that shows them with real pictures (cinema.js). ?plain=1 asks for the quiet drawing. */
+  async stage() { const g = this.g; if (g.query?.get('plain')) return null; if (g.cinema?.play) return g.cinema; if (!g.renderer?.domElement) return null; const m = await import('./cinema.js'); return (g.cinema ||= new m.Cinema(g)); }
   plain(D, shots) {
     const g = this.g, d = document.createElement('div'); d.className = 'story-cine'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', D.name || 'Story');
     d.style.cssText = 'position:fixed;inset:0;z-index:30;background:radial-gradient(90% 80% at 50% 42%,#141c33,#070a13 75%);display:grid;grid-template-rows:1fr auto;opacity:0;transition:opacity .8s;color:#fff3d8;font-family:var(--display,Georgia,serif);cursor:pointer';

@@ -69,7 +69,10 @@ class Wear(Hair):
         return f
     # ---------------------------------------------------------------- garments
     def garment(s, m, paint, lo, hi, tris, res=.0042, tex=1., node='body', w=None, keep=None, mat='cloth', wd=.014, name=None):
-        P_ = s.solid(mat, m, lo, hi, res, tris, w or (lambda P: s.weigh(P, m.groups(P), m.gn, wd)), paint, tex, node, keep=keep); G = m.groups(s.dense.v); j_ = np.argmin(G, 1); s.dense.arm = np.array([n.startswith(('arm', 'fb', 'fc')) for n in m.gn])[j_]; s.layers.append(s.dense); return P_
+        P_ = s.solid(mat, m, lo, hi, res, tris, w or (lambda P: s.weigh(P, m.groups(P), m.gn, wd)), paint, tex, node, keep=keep); ar = [i for i, n in enumerate(m.gn) if n.startswith(('arm', 'fb', 'fc'))]; dn = s.dense; s.dense = None
+        if len(ar) == len(m.gn): dn.arm = np.full((2, 2, 2), -9., np.float32)
+        elif ar: rs = [i for i in range(len(m.gn)) if i not in ar]; dn.sleeves(lambda P: (lambda G: G[:, ar].min(1) - G[:, rs].min(1))(m.groups(P)))
+        s.layers.append(dn); return P_
     def hull(s, P): return np.min([m.hull(P) if hasattr(m, 'hull') else m(P) for m in s.layers], 0)
     def trousers(s, paint, ease=.0, r=(.086, .064, .050), y1=1.02, y0=.10, tris=2200, folds=1., flare=0., low=None, keep=None, knee=0.):
         b = s.b; m = Mix(.03); L = b['limb'] ** .7; B = Sdf(g='leg', k=.022); r0, r1, r2 = [q * L + ease for q in r]; B.cap(s.Hj + V(.002, -.005, -.004), s.K, r0, r1, .02); end = s.K + (s.A - s.K) * ((s.K[1] - y0) / (s.K[1] - s.A[1])); B.cap(s.K, end, r1, r2 + flare, .018); B.ell(s.K + V(0, .004, .012), [r1 * .92, .055, r1 * .92], .02); B.ell(lerp(s.K, s.A, .30) + V(.004, 0, -.018), [r1 * .85, .10, r1 * .85], .02)

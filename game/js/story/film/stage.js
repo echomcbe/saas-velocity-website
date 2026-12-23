@@ -34,5 +34,5 @@ export class Set3 {
   /** Tall and narrow screens see the same width of the picture. */
   fit() { const c = this.cam, a = this.film.aspect || 16 / 9, k = Math.tan((this.lens * Math.PI) / 360) * Math.max(1, 1.62 / a), f = (Math.atan(k) * 360) / Math.PI; if (Math.abs(c.fov - f) > 1e-3 || c.aspect !== a) { c.fov = f; c.aspect = a; c.updateProjectionMatrix(); } }
   update(dt) { this.t += dt; if (this.run) this.run(this.t, dt); for (const a of this.actors) a.update?.(dt); this.after?.(this.t, dt); }
-  dispose() { this.over?.(); for (const a of this.actors) { try { a.dispose?.(); } catch (e) { console.warn('film: ' + e.message); } } for (const j of this.junk) j.dispose?.(); this.key.shadow.map?.dispose(); this.key.dispose(); this.scene.clear(); this.actors.length = 0; this.junk.length = 0; }
+  dispose() { this.dead = true; this.over?.(); for (const a of this.actors) { try { a.dispose?.(); } catch (e) { console.warn('film: ' + e.message); } } for (const j of this.junk) j.dispose?.(); this.key.shadow.map?.dispose(); this.key.dispose(); this.scene.clear(); this.actors.length = 0; this.junk.length = 0; }
 }

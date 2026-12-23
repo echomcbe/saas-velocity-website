@@ -1,0 +1,44 @@
+// The wall of the storyteller: one long carved wall with round stone frames. Between two places of the ending the picture shrinks into its frame, the eye walks along the wall to the next frame, and that one opens.
+// While you look at the wall the next place is made ready, so nobody has to watch a loading bar. At the very end the wall shows everything again, and the names.
+import * as THREE from 'three';
+import { Set3, soft, ease, mix, span } from './stage.js';
+import { Mason, floor, Lights } from './build.js';
+import { stone, tint } from './stone.js';
+import { Motes, Flare } from './motes.js';
+import { Beast, hasModel } from './actors.js';
+import { noise } from '../../util.js';
+
+const STEP = 7.4, R = 1.62, LENS = 36, DIST = 6.9, MID = ['fire_01', 'leaf_01', 'light_01', 'water_01', 'sky_01', 'earth_01', 'electric_01', 'dark_01', 'ice_01', 'magic_01', 'poison_01', 'fairy_01'];
+export class Gallery {
+  constructor(film) { this.film = film; this.g = film.g; this.pics = []; this.n = 0; this.at = 0; }
+  static of(film) { if (film.gallery) return film.gallery; const G = (film.gallery = new Gallery(film)); film.after.push(() => { G.dispose(); film.gallery = null; }); G.ready = G.build(); return G; }
+  spotAt(s) { const i = Math.max(0, Math.floor(s)), e = soft(s - i), a = this.spot(i), b = this.spot(i + 1); return [mix(a[0], b[0], e), mix(a[1], b[1], e)]; }
+  spot(i) { return [i * STEP, 0.42 * Math.sin(i * 2.1)]; }
+  async build() {
+    const film = this.film, S = (this.S = new Set3(film)), N = (this.count = 11), M = new Mason(), low = film.low; S.stays = true; S.shot = { id: 'gallery', secs: 1e9 }; this.discs = []; const W = (N + 3) * STEP;
+    { const g = new THREE.PlaneGeometry(W, 13, Math.round(W * 2.2), 30), p = g.attributes.position, uv = g.attributes.uv; g.translate(W / 2 - STEP * 2, 1.2, 0); for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, -0.2 + 0.16 * noise(x * 0.5, y * 0.5) + 0.05 * noise(x * 2, y * 2)); uv.setXY(i, x, y); } g.computeVertexNormals(); const m = stone({ pattern: 'lines', ring: [0, 0, 0.36, 0.035], a: '#77695a', b: '#c4ad8c', scale: 0.8, line: 12, dust: 0.3 }); S.mesh(g, m); }
+    const cs = Object.values(this.g.data.classes || {}).map((c) => c.color); this.gems = []; for (let i = 0; i < N; i++) {
+      const [x, y] = this.spot(i); M.at(0, 0, 0); M.torus(x, y, 0.1, R + 0.2, 0.24, 0, 72).torus(x, y, 0.12, R + 0.58, 0.07, 0, 64); for (let k = 0; k < 12; k++) { const a = (k / 12) * 6.2832 + 0.26, r = R + 0.4; M.m.makeRotationZ(a - Math.PI / 2).setPosition(x + Math.cos(a) * r, y + Math.sin(a) * r, 0.1); M.box(0, -0.1, 0.12, 0.13, 0.2, 0.2); this.gems.push([x + Math.cos(a) * r, y + Math.sin(a) * r, 0.36, i + k / 24, cs[k % cs.length]]); }
+      const u = { t: { value: null }, k: { value: 0 }, lit: { value: 0 }, box: { value: new THREE.Vector2(1, 1) }, uFT: film.clock }; const m = new THREE.ShaderMaterial({ uniforms: u, toneMapped: false, vertexShader: 'varying vec2 p; void main(){ p=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `uniform sampler2D t; uniform float k,lit,uFT; uniform vec2 box; varying vec2 p; void main(){ float r=length(p)/${R.toFixed(2)}; vec3 dark=vec3(.012,.013,.02)+vec3(.05,.035,.02)*smoothstep(.6,1.,r); vec3 y=clamp(texture2D(t,.5+p/box).rgb,0.,.985); y=y*y; vec3 c=(-.59*y+.03-sqrt(max(-1.0127*y*y+1.3702*y+.0009,0.)))/(2.*(2.43*y-2.51)); c=mix(dark,abs(c)*1.45,k); c*=1.-.55*smoothstep(.86,1.02,r)*k; float w=.75+.25*sin(uFT*2.3+r*7.); vec3 L=vec3(1.,.80,.50)*(.35+2.6*pow(max(0.,1.-r*.8),1.6))*w; c+=L*lit; gl_FragColor=vec4(c,1.); }` }); const q = new THREE.Mesh(new THREE.CircleGeometry(R + 0.03, 64), m); q.position.set(x, y, 0.1); S.scene.add(q); S.junk.push(q.geometry, m); this.discs.push(u);
+    }
+    M.build(S, { a: '#6f6354', b: '#cbb592', scale: 1.3, bw: 0.5, bh: 0.3 }); this.glow = new Lights(S, this.gems.map((q) => [q[0], q[1], q[2], q[3] / N, q[4]]), { size: 0.34, on: 0, k: 0.9 });
+    const ids = []; for (const id of MID) if (await hasModel(id)) ids.push(id); this.herd = []; const n = Math.min(N, low ? 6 : 10); for (let i = 0; i < n && ids.length; i++) { const id = ids[i % ids.length], [x, y] = this.spot(i), x1 = x + STEP / 2, y1 = -2.35 + 0.3 * Math.sin(i * 1.7); const b = await Beast.load(S, id, { yaw: (i % 2 ? -1 : 1) * 1.35, size: 3.3, far: true, dust: 0.35, gold: 1, a: '#7d6f5e', b: '#d2bc98' }); const h = new THREE.Group(); h.add(b.holder); h.scale.set(1, 1, 0.42); h.position.set(x1, y1, 0.05); S.scene.add(h); b.fixY = 0; b.play(['roar', 'cast', 'happy', 'guard'][i % 4], { hold: 9 }); for (let k = 0; k < 16; k++) b.update(1 / 24); b.frozen = true; this.herd.push(b); void y; if (!film.on) return S; }
+    new Motes(S, { n: low ? 160 : 420, box: [26, 9, 7], at: [0, 1, 3], size: 0.045, color: '#ffdcaa', glow: 1.2, drift: [0.1, 0.04, 0.02] }); this.dust = S.actors.at(-1); this.end = new Flare(S, { size: 7, color: '#ff9a72', k: 0 });
+    S.light({ key: { from: [-8, 6.5, 4.2], at: [0, 0, 0], color: '#ffe0b0', k: 2.6, box: 12 }, rim: { from: [6, -3, 6], color: '#7f93c4', k: 0.45 }, hemi: ['#4b5876', '#2a221a', 0.55], fog: ['#0b0c14', 0.028], back: '#0b0c14' }); S.look({ bloom: 0.14, vig: 0.8, con: 0.3, sat: 1.02, ex: 1 }); S.shoot([0, 0, DIST], [0, 0, 0], LENS, 0, 0);
+    { const r = this.g.renderer, tm = r?.toneMapping, rt = r?.getRenderTarget(); if (r?.compileAsync && film.post?.raw) { r.toneMapping = THREE.NoToneMapping; r.setRenderTarget(film.post.raw); const c = r.compileAsync(S.scene, S.cam); r.setRenderTarget(rt); r.toneMapping = tm; await Promise.race([c, new Promise((k) => setTimeout(k, 3000))]); } } return S;
+  }
+  /** The camera at place s of the wall (whole numbers stand right in front of a frame). back = metres further away. */
+  eye(s, back = 0, roll = 0, side = 0) { const i = Math.max(0, Math.floor(s)), k = s - i, a = this.spot(i), b = this.spot(i + 1), e = soft(k), x = mix(a[0], b[0], e), y = mix(a[1], b[1], e); this.S.shoot([x + side, y + back * 0.08, DIST + back], [x + side * 0.2, y - back * 0.06, 0], LENS, roll, 0.6); this.S.key.position.set(x - 8, 6.5 + y, 4.2); this.S.key.target.position.set(x, y, 0); this.S.key.target.updateMatrixWorld(); this.S.point(0, { at: [x, y + 0.4, 3.4], color: '#ffd6a0', k: 9, dist: 14, decay: 1.6 }); this.dust.at.value.set(x, 1, 3); this.where = s; }
+  /** The part of the screen height a frame takes when you stand in front of it. */
+  hole() { const c = this.S.cam; this.S.fit(); return (R / (2 * DIST * Math.tan((c.fov * Math.PI) / 360))) * 0.985; }
+  hang(i) { const u = this.discs[i], t = this.film.post.photo(this.film.low ? 512 : 896), H = 2 * DIST * Math.tan((this.S.cam.fov * Math.PI) / 360); u.t.value = t.texture; u.box.value.set(H * (this.film.aspect || 1.78), H); u.k.value = 1; u.lit.value = 0; this.pics.push(t); }
+  /** From the picture on the screen to the next one, along the wall. */
+  async walk(film, old, next, shot) {
+    await this.ready; if (!film.on || film.skip) return; const S = this.S, i = this.n; if (i >= this.count - 1) { await film.open(next); return; } this.n++; const calm = film.calm; S.fit(); this.hang(i); const r0 = this.hole(); let t = 0, ready = 0, hold = 0, done; const over = new Promise((k) => { done = k; }), u = this.discs[i + 1]; const MOVE = calm ? 1.5 : 1.75;
+    S.run = (T, dt) => { t += dt; const k = span(t, 0.55, 0.55 + MOVE), e = ease(k), b = Math.sin(k * Math.PI); if (ready) hold += dt; const L = Math.min(1, u.lit.value + (ready && k > 0.62 ? dt * 1.9 : 0)); u.lit.value = Math.max(L, 0.1 * e + 0.05 * Math.sin(t * 2) * e); this.glow.u.on.value = (i + 0.35 + e * 1.0) / this.count; this.eye(i + e, calm ? b * 0.6 : b * 2.1, calm ? 0 : b * 0.035 * (i % 2 ? 1 : -1), calm ? 0 : b * 0.5); if (k >= 1 && ready && u.lit.value >= 0.98) done(); void T; };
+    S.lookO.ex = 1; film.now = S; film.shot = { id: shot.id, secs: 1e9, say: [], sound: [] }; film.t = 0; film.said = film.rung = 0; film.told = true; film.linger = true; film.post.keep(calm ? 'melt' : 'close', { r0, zoom: 0, color: '#ffd9a0' }); film.cross = { t: 0, sec: calm ? 0.7 : 0.95, kind: 'close' }; film.post.look(S.lookO); film.post.sun = null; try { film.g.audio?.section?.(shot.id); } catch (e) { /* no sound */ } S.update(0);
+    film.sets.delete(old.shot.id); await new Promise((k) => setTimeout(k, 0)); const t0 = performance.now(); const gone = new Promise((k) => { const f = () => (!film.cross || film.skip || !film.on ? k() : setTimeout(f, 30)); f(); }); await gone; old.dispose(); if (film.skip) return; await film.open(next); film.waited = (film.waited || []).concat(Math.round(performance.now() - t0)); ready = 1; await Promise.race([over, new Promise((k) => { film.wait = k; })]); film.wait = null; next.in = { kind: 'open', secs: calm ? 0.8 : 1.15, r0, zoom: 0.35, color: '#ffe0a6' };
+  }
+  dispose() { for (const p of this.pics) p.dispose(); this.S?.dispose(); }
+}
+void tint; void floor;

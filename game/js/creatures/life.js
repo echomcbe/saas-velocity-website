@@ -49,7 +49,7 @@ export class Group {
 // ================================================================ one mind
 export class Mind {
   constructor(c, group) { this.c = c; this.group = group; this.n = c.nature; this.g = c.game; this.script = null; this.name = ''; this.wait = R(); this.mode = 0; this.limit = 0; this.mood = ''; this.suspicion = 0; this.stare = 0; this.curious = 0; this.rest = 0; this.tired = R(); this.boldness = R(); this.host = 0; this.hostAt = 0; this.stalk = rand(4, 16); }
-  run(name, gen, rank = 0) { this.name = name; this.script = gen; this.rank = rank; this.wait = 0; this.mode = 0; this.c.state = name; }
+  run(name, gen, rank = 0) { if (this.c.friendly && this.script && this.name === 'accept') return; /* it gave its word: a friendly match */ this.name = name; this.script = gen; this.rank = rank; this.wait = 0; this.mode = 0; this.c.state = name; }
   stop() { this.script = null; this.name = ''; this.rank = 0; this.mode = 0; this.c.stop(); this.c.lookAt(null); this.c.calm(); this.c.arriveSoft = true; }
   end() { this.script = null; this.group?.drop(this.c); }
   /** What it wants to do now: the mood of its group. */

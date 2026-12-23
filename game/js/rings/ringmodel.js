@@ -34,7 +34,7 @@ function smithMarks(j, n, col) {
     j.sheet(96, 5, (u, v) => { const a = u * TAU, k = v * v; return [(R + 0.034 * k) * Math.cos(a), (R + 0.034 * k) * Math.sin(a), s * (z + (W - z) * v)]; }, { s: S.gold, wrapU: true, e: n > 1 ? 14 : 0 });
     j.tube(arc(R + 0.034, 0, TAU, s * W), { closed: true, r: 0.0105 + n * 0.0008, n: 120, k: 6, s: S.gold }); if (n > 2) j.tube((t) => { const a = t * TAU; return [(R + 0.02) * Math.cos(a), (R + 0.02) * Math.sin(a), s * (W - 0.03 + 0.009 * Math.sin(a * (10 + n * 6)))]; }, { closed: true, r: 0.0045, n: 60 * n + 130, k: 4, s: S.gold, c: '#fff0c0' }); if (n > 3) j.tube(arc(R + 0.006, 0, TAU, s * (z + 0.012)), { closed: true, r: 0.006, n: 110, k: 5, s: S.lamp, c: mix(col, SEAM[n], 0.5), g: 0.5 + (n - 3) * 0.3 });
   }
-  for (const s of [1, -1]) for (let i = 0; i < n; i++) { const a = -PI / 2 + (i - (n - 1) / 2) * 0.19 * s, big = i === 2 || i === 4; j.in(M().t(Math.cos(a) * (R + 0.03), Math.sin(a) * (R + 0.03), s * (W + 0.006)).ry(s > 0 ? 0 : PI), () => { if (big) j.set(0.034, { c: col, claws: 5, g: 0.4 }); else j.ball([0.025, 0.025, 0.018], { s: S.gold, c: '#ffd98a', n: 6, k: 10 }); }); }
+  for (const s of [1, -1]) for (let i = 0; i < n; i++) { const a = -PI / 2 + (i - (n - 1) / 2) * 0.21 * s, big = i === 2 || i === 4; j.in(M().t(Math.cos(a) * (R + 0.03), Math.sin(a) * (R + 0.03), s * (W + 0.014)).ry(s > 0 ? 0 : PI), () => { if (big) j.set(0.046, { c: col, claws: 5, g: 0.5 }); else j.ball([0.031, 0.031, 0.022], { s: S.gold, c: '#ffd98a', n: 6, k: 10 }); }); }
 }
 /** Where trinkets hang on a ring: at the very bottom, then left and right of it. */
 const HOOKS = [-PI / 2, -PI / 2 - 0.5, -PI / 2 + 0.5], RANK = { common: 0, fine: 1, rare: 2, legendary: 3 };

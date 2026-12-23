@@ -101,7 +101,7 @@ kbd.t{background:none;box-shadow:none;color:#fff3d6;font-size:1.35rem;padding:0}
 .slot.none .arc{opacity:0}.slot.out .plate,.slot.out .rim{filter:drop-shadow(0 0 .4rem #fff1c4)}
 .slot.tired .pic{opacity:.4}
 .slot.pop{animation:pop .5s var(--ease)}@keyframes pop{0%{transform:scale(.4)}}
-.need{position:absolute;right:-.3rem;top:-.3rem;width:1.6rem;height:1.6rem;display:grid;place-items:center;border-radius:50%;font-size:1rem;background:#1b1424;color:#ffcf8a;box-shadow:0 0 0 .09rem var(--metal)}.need:empty{display:none}.need[data-m=heart]{color:#ff9db8}.need[data-m=rest]{color:#b9c8ff}
+.wants{position:absolute;right:-.3rem;top:-.3rem;width:1.6rem;height:1.6rem;display:grid;place-items:center;border-radius:50%;font-size:1rem;background:#1b1424;color:#ffcf8a;box-shadow:0 0 0 .09rem var(--metal)}.wants:empty{display:none}.wants[data-m=heart]{color:#ff9db8}.wants[data-m=rest]{color:#b9c8ff}
 .does{position:absolute;right:0;bottom:0;display:flex;gap:.9rem;white-space:nowrap}.does>span{display:flex;gap:.4rem;align-items:center;font-size:.95rem;text-shadow:0 0 .3rem #17101f,0 .06rem .14rem #17101f}.does em{font-style:normal}.does .dim{opacity:.45}
 #ui[data-dev=touch] .does,#ui[data-dev=touch] .move .key{display:none}
 
@@ -198,7 +198,7 @@ kbd{text-shadow:none}
 .tabs [aria-current]::after{content:"";position:absolute;left:50%;bottom:-.36rem;width:.75rem;height:.75rem;margin-left:-.375rem;border-radius:50%;z-index:1;background:radial-gradient(circle at 40% 34%,#fff,#e8d6ae 45%,#8f7b54);box-shadow:0 0 0 .22rem #1b1525,0 0 .8rem rgba(255,236,190,.7)}
 .page.front .tabs{display:none}.page.front .p-head::before{content:attr(data-title);font-family:var(--disp);font-size:1.9rem;margin-right:auto}
 .page.front .p-head{height:4.3rem}.page[data-page=pause] .p-head,.page[data-page=credits] .p-head{display:none}
-.shut{width:2.6rem;height:2.6rem;display:grid;place-items:center;border-radius:50%;font-size:1.3rem;color:var(--gold);box-shadow:inset 0 0 0 .09rem var(--metal)}.shut:hover,.shut:focus-visible{color:#fff;box-shadow:inset 0 0 0 .12rem #fff1cf}
+.p-x{width:2.6rem;height:2.6rem;display:grid;place-items:center;border-radius:50%;font-size:1.3rem;color:var(--gold);box-shadow:inset 0 0 0 .09rem var(--metal)}.p-x:hover,.p-x:focus-visible{color:#fff;box-shadow:inset 0 0 0 .12rem #fff1cf}
 .p-body{position:relative;flex:1;min-height:0;width:100%;max-width:96rem;margin:0 auto;padding:1.3rem 2.4rem .4rem;display:flex}.p-body>*{flex:1;min-width:0;min-height:0}
 .page.in .p-body{animation:pagein .34s var(--ease)}@keyframes pagein{0%{opacity:0;transform:translateY(.7rem)}}
 .p-foot{position:relative;flex:none;height:2.9rem;padding:0 2.4rem .5rem;display:flex;gap:1.6rem;align-items:center;justify-content:flex-end;font-size:.98rem;color:#d6ccd9;z-index:2}.p-foot span{display:flex;gap:.5rem;align-items:center}
@@ -415,3 +415,6 @@ kbd{text-shadow:none}
 #ui[data-intro] .hud,#ui[data-intro] .heads,#ui[data-intro] .omen,#ui[data-intro] .threat,#ui[data-intro] .lock{opacity:0}.hud{transition:opacity .35s}
 #ui[data-fight] .teach{left:auto;right:2rem;top:1.6rem;transform:translate(0,-1rem);max-width:25rem;padding-right:1.4rem;background:linear-gradient(90deg,rgba(20,14,28,.9),rgba(20,14,28,.82))}#ui[data-fight] .teach.on{transform:none}#ui[data-small][data-fight] .teach{right:1.1rem;top:1rem;max-width:20rem}
 #ui[data-fight] .nd:not(.low){opacity:0}.chain.fight .slot.active{transform:scale(1.1);margin:0 .3rem}
+.m-wait:not([hidden])~*{opacity:0}.mp:has(.m-wait:not([hidden])) .m-marks{opacity:0}
+#ui[data-small] .cell em{font-size:.95rem}#ui[data-small] .pick button{padding-left:.75rem;padding-right:.75rem}#ui[data-small] .does-l small,#ui[data-small] .pk-r small{display:block;font-size:.95rem;line-height:1.25}
+.m-pic{-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 6%,#000 94%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 6%,#000 94%,transparent);mask-composite:intersect}

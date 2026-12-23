@@ -17,7 +17,7 @@ export class Beast {
   constructor(set, id, m, o) {
     this.set = set; this.id = id; this.info = m.info; this.root = m.root; this.holder = new THREE.Group(); this.holder.add(m.root); this.pos = this.holder.position; const g = globalThis.game, rec = g?.data?.byId?.[id] || {}; this.cls = rec.cls || id.split('_')[0]; this.color = g?.data?.classes?.[this.cls]?.color || '#ffd27a';
     const big = Math.max(m.info.length, m.info.height), k = (this.k = o.size ? o.size / big : 1); this.holder.scale.setScalar(k); this.height = m.info.height * k; this.length = m.info.length * k;
-    this.u = dials({ gold: 0.9, tone: 0.75, carve: 0.03, waveC: this.color, waveN: 0.45, bump: 1.1, dust: 0.45, paint: 1.12, ...o }); this.mats = m.info.meshes.map((q) => { const s = q.material, n = new THREE.MeshStandardMaterial(); n.copy(s); n.userData = {}; n.envMapIntensity = 0; const bb = q.geometry.boundingBox || (q.geometry.computeBoundingBox(), q.geometry.boundingBox), h = Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z); if (!q.userData.eye) this.u.uSc.value = (big * k) / h; carve(n, { u: this.u }); q.material = n; q.castShadow = !q.userData.eye && o.shadow !== false; q.receiveShadow = true; return n; });
+    this.u = dials({ gold: 0.9, tone: 0.75, carve: 0.03, waveC: this.color, waveN: 0.45, bump: 1.1, dust: 0.45, paint: 1.12, ...o }); this.mats = o.real ? (m.info.meshes.forEach((q) => { q.castShadow = !q.userData.eye; q.receiveShadow = true; }), []) : m.info.meshes.map((q) => { const s = q.material, n = new THREE.MeshStandardMaterial(); n.copy(s); n.userData = {}; n.envMapIntensity = 0; const bb = q.geometry.boundingBox || (q.geometry.computeBoundingBox(), q.geometry.boundingBox), h = Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z); if (!q.userData.eye) this.u.uSc.value = (big * k) / h; carve(n, { u: this.u }); q.material = n; q.castShadow = !q.userData.eye && o.shadow !== false; q.receiveShadow = true; return n; });
     if (o.placeholderTint !== false && m.info.placeholder) for (const n of this.mats) n.color.set(this.color).lerp(new THREE.Color('#fff'), 0.45);
     this.anim = new Animator(m.root, rec, m.info); this.anim.ground = (x, y, z) => set.ground(x, z); if (o.at) this.pos.set(...o.at); this.yaw = o.yaw ?? 0; this.holder.rotation.y = this.yaw; this.speed = 0; this.last = this.pos.clone(); set.scene.add(this.holder); set.actors.push(this); this.time = 0; this.rate = o.rate ?? 1;
   }
@@ -57,6 +57,8 @@ export class Person {
     this.h.fig.mesh.castShadow = o.shadow !== false;
   }
   play(n, o) { return this.h.play(n, o); }
+  /** Something with the arms only, while the body goes on sitting or lying. */
+  also(n, o) { const A = this.h.acts.filter((a) => a.full && !a.out); const s = this.h.play(n, o); for (const a of A) a.out = false; return s; }
   life(k) { this.u.uLife.value = k; } wave(p, r) { this.u.uWave.value.set(p.x, p.y, p.z, r); } glow(a, c = this.color) { tint(this.u.uGlow.value, c, a); } light(a, c = this.color) { tint(this.u.uLit.value, c, a); } gone(k, c) { this.u.uGone.value = k; if (c) this.u.uGoneC.value.set(c); this.root.visible = k < 0.995; }
   hand(out, side = 'handR') { return this.h.bonePos(side, out); }
   head(out) { return this.h.bonePos('head', out); }

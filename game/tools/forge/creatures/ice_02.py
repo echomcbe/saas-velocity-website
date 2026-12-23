@@ -39,7 +39,7 @@ class Glacier(Beast):
             b = noise3(P, 9., 3); c = mix(SNOWB * np.ones((n, 3)), SNOW, smooth(-.35, .45, N[:, 1] + .5 * (b - .5))); m = moraine(P); c = mix(c, X_('#4b4a58'), m * .88); return c, .004 * (b - .5) + .003 * m * noise3(P, 90., 2), np.full(n, .8), 0 * c
         if k == 'tusk':
             C = TK[0] if P[:, 0].mean() * 0 == 0 else TK[0]; up = N[:, 1]; ln = noise3(np.c_[x * 7, t * 2.2, P[:, 0] * 0], 1., 3); f = N @ unit(V(.45, .65, .60)); c = ramp(['#e6f1f8', '#8fc6ea', '#3f93d6', '#2a7fcb', '#4fb0e6', '#a8e2f8', '#eefbff'], t); c = c * (1 + .34 * f + .34 * (ln - .5))[:, None]
-            cr = np.abs(noise3(P, 7., 3) - .5); c = mix(c, X_('#e8f8ff'), smooth(.016, .003, cr) * .45 * smooth(.08, .2, t)); yr = .5 + .5 * np.cos(t * 6.283 * 30); c = c * (1 - .10 * yr * smooth(.9, .5, t))[:, None]; sn = smooth(.52, .84, up + .26 * (noise3(P, 12., 2) - .5)) * smooth(.10, .20, t) * smooth(.90, .76, t); c = mix(c, SNOW, sn); return c, .006 * sn - .0012 * yr, .20 + .6 * sn, c * (.10 * (1 - sn) * smooth(.05, .3, t))[:, None]
+            cr = np.abs(noise3(P, 7., 3) - .5); c = mix(c, X_('#e8f8ff'), smooth(.016, .003, cr) * .45 * smooth(.08, .2, t)); yr = .5 + .5 * np.cos(t * 6.283 * 30); c = c * (1 - .10 * yr * smooth(.9, .5, t))[:, None]; sn = .82 * smooth(.64, .90, up + .30 * (noise3(P, 12., 2) - .5)) * smooth(.10, .20, t) * smooth(.90, .76, t); c = mix(c, SNOW, sn); return c, .006 * sn - .0012 * yr, .20 + .6 * sn, c * (.10 * (1 - sn) * smooth(.05, .3, t))[:, None]
         if k == 'rock': b = noise3(P, 40., 3); c = mix(X_('#2f3040'), X_('#6a6672'), smooth(.3, .7, b)) * (1 + .35 * N[:, 1])[:, None]; c = mix(c, SNOW, smooth(.72, .92, N[:, 1] + .3 * (b - .5)) * .8); return c, .002 * b, np.full(n, .85), 0 * c
         return super()._pal(p, t, x, P, N, wob)
     def _skin(s, P, N): return paint(s, P, N)
@@ -80,7 +80,7 @@ ER = rot(-8, 38, -14); b.slab('head', h(.200, .075, -.050), h(.290, -.095, -.105
 # eye: small, wise, a heavy lid half over it, a soft bag below
 AT, LK = (.158, .012, .186), unit(V(.62, -.02, .78)); a_ = np.array(AT); yw = 38
 b.cut('head', h(*(a_ + LK * .026)), [.060, .042, .034], .034, rot(0, yw, 6)); b.ell('head', h(*(a_ - LK * .040)), [.054, .048, .048], .012, rot(0, yw, 0))
-EYES['elder'] = [(-1.16, -.36), (-.66, -.02), (-.02, .13), (.60, .05), (1.20, -.30), (.68, -.56), (.02, -.68), (-.66, -.60)]
+EYES['elder'] = [(-1.16, -.36), (-.66, -.06), (-.02, .07), (.60, .00), (1.20, -.32), (.68, -.56), (.02, -.68), (-.66, -.60)]
 K.look('elder', at=AT, look=tuple(LK), size=.060, top='#2c1409', low='#96602c', tilt=-3, lid=0, pupil='#0a0608', lash='#0d0c16', slit=.54, tall=.54, iris=(-.02, -.20, .60), glow=.05, white='#241b24')
 def lid(rng, off, r, d_, k, q0=0, q1=4):
     """Rolls of skin that follow the outline of the eye: the heavy upper lid, the crease above it, the bag below."""

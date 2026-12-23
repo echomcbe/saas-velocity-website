@@ -76,7 +76,7 @@ export function channel(B, K, pts, w, liquid, o = {}) { const y = o.y ?? .12, n 
 export const arc = (x, z, r, d0, d1, n = 16) => { const o = []; for (let i = 0; i <= n; i++) { const a = PI - lerp(d0, d1, i / n) * PI / 180; o.push([x + sin(a) * r, z + cos(a) * r]); } return o; };
 
 // ---- the ring smith --------------------------------------------------------------------------
-const hoop = (B, s, x, y, z, r, t = .06, n = 28, o = {}) => { const Q = []; for (let i = 0; i < n; i++) { const a = TAU * i / n; Q.push(o.flat ? [x + cos(a) * r, y, z + sin(a) * r] : [x + cos(a) * r, y + sin(a) * r, z]); } B.tube(s, Q, t, 6, { closed: true }); };
+const hoop = (B, s, x, y, z, r, t = .06, n = 28, o = {}) => { const Q = []; if (B.lean) n = Math.max(8, Math.round(n * .7)); for (let i = 0; i < n; i++) { const a = TAU * i / n; Q.push(o.flat ? [x + cos(a) * r, y, z + sin(a) * r] : [x + cos(a) * r, y + sin(a) * r, z]); } B.tube(s, Q, t, t < .04 || B.lean ? 4 : 6, { closed: true }); };
 export { hoop };
 /** Place where rings are made stronger, 6 m wide, with the anvil of its class in the middle. id 'smith'. roofFn(w,d) builds the roof, null for open air. */
 export function smith(B, K, x, z, yaw, cls, o = {}) { B.at(x, o.y || 0, z, yaw, () => { const st = o.stone || K.trim, glow = o.glow || K.light, ringS = SEAM(cls, '#e8d8b0', { layer: 'plaster', power: 2.2 });

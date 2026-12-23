@@ -1,0 +1,13 @@
+{
+  "appId": "com.example.homeisuphill",
+  "appName": "Home Is Uphill",
+  "webDir": "../dist/mobile",
+  "backgroundColor": "#1d2430",
+  "loggingBehavior": "debug",
+  "zoomEnabled": false,
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never", "scrollEnabled": false, "allowsLinkPreview": false },
+  "plugins": {
+    "SystemBars": { "hidden": true, "style": "DARK", "animation": "NONE", "insetsHandling": "css", "initialViewportFitValueHint": "cover" }
+  }
+}

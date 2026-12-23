@@ -1,0 +1,9 @@
+node_modules/
+/dist/
+/out/
+mobile/android/
+mobile/ios/
+*.apk
+*.aab
+*.keystore
+*.jks

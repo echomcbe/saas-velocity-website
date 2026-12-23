@@ -19,3 +19,17 @@ export const START = { hat: 'red', eyes: null, top: 'mustard', back: null, legs:
 export const owned0 = () => Object.keys(WARDROBE).filter(k => WARDROBE[k].have);
 // Whatever was saved, make it something that can be worn.
 export function fit(on, own) { const o = { ...START }; for (const [s] of SLOTS) if (on && on[s] !== undefined) { const k = on[s]; o[s] = k === null ? (s === 'top' || s === 'legs' || s === 'feet' ? START[s] : null) : WARDROBE[k] && WARDROBE[k].slot === s && own.includes(k) ? k : START[s]; } return o; }
+
+// ---------- the supporter pack: three outfits you can buy where the game is sold. They are looks and nothing else.
+// They stay out of Object.keys(WARDROBE), so nobody is ever told there are more pieces to find, until they are owned.
+const extra = (slot, mesh, c, name, text, o = {}) => it(slot, mesh, c, { pack: 1, name, text, ...o });
+export const PACK = {
+  oilhat: extra('hat', 'hat_fish', [.60, .30, .018], 'Yellow rain hat', 'The brim keeps my neck dry. My nose is on its own.'), oilcoat: extra('top', 'top_hood', [.56, .275, .014], 'Yellow oilskin', 'You can see me from the next island. That\u2019s the idea.', { p: 10 }),
+  oillegs: extra('legs', 'leg_cargo', [.50, .245, .013], 'Oilskin trousers', 'They squeak. The fish hear me coming.', { p: 10 }), oilboots: extra('feet', 'foot_winter', [.045, .055, .06], 'Sea boots', 'Dry inside, up to the first wave that is taller than they are.'),
+  marketcap: extra('hat', 'hat_flat', [.16, .13, .095], 'Market cap', 'I take it off to talk about prices.', { p: 1, c2: [.05, .035, .03] }), waistcoat: extra('top', 'top_shirt', [.56, .51, .42], 'Market-day waistcoat', 'For selling cheese to people who would like it cheaper.', { p: 8, c2: [.045, .085, .075] }),
+  marketlegs: extra('legs', 'leg_wool', [.085, .062, .05], 'Good trousers', 'My other pair. No goat has been in these.', { p: 2 }), marketboots: extra('feet', 'foot_ankle', [.085, .022, .016], 'Polished boots', 'Polished once. It was a big day.'),
+  wronghat: extra('hat', 'hat_knit', [.07, .16, .15], 'Hat from the leftover wool', 'Warm on one side. Warmer on the other.'), wrongjumper: extra('top', 'top_gansey', [.42, .13, .06], 'Jumper knitted wrong', 'Mum lost count at the left arm and pressed on.', { p: 9, c2: [.07, .16, .15] }),
+  wronglegs: extra('legs', 'leg_wool', [.115, .10, .075], 'Barley trousers', 'Named for the colour. And for the barley.'), wrongscarf: extra('back', '*scarf', [.50, .33, .09], 'Scarf with no end', 'She was told to stop when it was long enough. Nobody said how long.') };
+export const OUTFITS = [['oilskins', 'Yellow oilskins', { hat: 'oilhat', eyes: null, top: 'oilcoat', back: null, legs: 'oillegs', feet: 'oilboots' }], ['market', 'Market day', { hat: 'marketcap', eyes: null, top: 'waistcoat', back: null, legs: 'marketlegs', feet: 'marketboots' }], ['wrong', 'Knitted wrong', { hat: 'wronghat', eyes: null, top: 'wrongjumper', back: 'wrongscarf', legs: 'wronglegs', feet: 'brown' }]];
+export function showPack(on) { for (const k in PACK) Object.defineProperty(WARDROBE, k, { value: PACK[k], enumerable: !!on, configurable: true, writable: true }); }
+showPack(false);

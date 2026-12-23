@@ -1,0 +1,88 @@
+{
+  "name": "home-is-uphill",
+  "productName": "Home Is Uphill",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A calm 3D adventure about getting home.",
+  "main": "main.cjs",
+  "scripts": {
+    "game": "node ../build.mjs desktop",
+    "start": "npm run game && electron .",
+    "pack": "npm run game && electron-builder --dir",
+    "linux": "npm run game && electron-builder --linux",
+    "win": "npm run game && electron-builder --win",
+    "mac": "npm run game && electron-builder --mac"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "author": "Home Is Uphill",
+  "build": {
+    "appId": "com.example.homeisuphill",
+    "productName": "Home Is Uphill",
+    "copyright": "",
+    "asar": true,
+    "npmRebuild": false,
+    "publish": null,
+    "directories": {
+      "output": "../out",
+      "buildResources": "../icons"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "steam.json",
+      {
+        "from": "../dist/desktop",
+        "to": "game"
+      },
+      {
+        "from": "../icons",
+        "to": ".",
+        "filter": [
+          "icon.png"
+        ]
+      }
+    ],
+    "asarUnpack": [
+      "node_modules/steamworks.js/**"
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "grantFileProtocolExtraPrivileges": false
+    },
+    "win": {
+      "icon": "../icons/icon.ico",
+      "target": [
+        "dir",
+        "zip"
+      ]
+    },
+    "mac": {
+      "icon": "../icons/mac.png",
+      "category": "public.app-category.adventure-games",
+      "target": [
+        "dir",
+        "zip"
+      ]
+    },
+    "linux": {
+      "icon": "../icons/icon.png",
+      "category": "Game",
+      "executableName": "home-is-uphill",
+      "target": [
+        "dir",
+        "tar.gz"
+      ]
+    }
+  }
+}

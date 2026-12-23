@@ -1,55 +1,47 @@
 """ELECTRIC L2. OCTEMPEST, the horse the storm came in on.
-Power: the harness of cloud on his chest, sewn with lightning. Since the knot was undone nobody holds the reins: from there light runs down into eight legs, and the road under him turns to lightning.
+Power: the lightning in his great chest. Nobody holds reins on him: from there light runs down into eight legs, four of them so fast that they are nothing but light.
 One idea: he is so fast that each stride is still there when the next one begins: four legs of night, four of light.
 Impossible body: eight legs that open like a fan; mane and tail are two weather fronts that try to keep up.
-Face: long, noble, awake; eyes like headlights over a white star, no anger in them.
+Face: long, noble, awake; deep amber eyes under a white star, no anger in them.
 Differs from the class: the highest and longest, all stretched forward; 07 is a wedge with its head down, he is an arch with his head up; the only one with legs of light.
 Motif: the stride, one curve again and again. 60 deep blue, 20 silver violet, 15 white light, 5 yellow gold."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from electric_a_kit import *
 from wonder import wonder
 K = Beast('electric_L2'); GLOW = '#9fb8ff'; F = Volt(K, ('#4a7cff', '#e8f0ff')); g = np.random.default_rng(22)
-S, L, H = 1.66, .64, .80
-K.quad(S=S, L=L, H=H, neck=[(0, 1.66, .66), (0, 1.94, .92), (0, 2.12, 1.12)], head=(0, 2.17, 1.26), tail=[(0, 1.60, -.86), (0, 1.66, -1.02), (0, 1.62, -1.20), (0, 1.54, -1.40), (0, 1.46, -1.60), (0, 1.40, -1.80)], tr=(.075, .06, .05, .04, .03, .010), nr=(.25, .185, .140), limb=1.12, wide=1.04, deep=1.12, paw=1.05, hoof=True, waist=.84)
+S, L, H = 1.66, .70, .80; K.lift = .30
+K.quad(S=S, L=L, H=H, neck=[(0, 1.70, .72), (0, 2.05, .98), (0, 2.22, 1.22)], head=(0, 2.20, 1.42), tail=[(0, 1.60, -.86), (0, 1.66, -1.02), (0, 1.62, -1.20), (0, 1.54, -1.40), (0, 1.46, -1.60), (0, 1.40, -1.80)], tr=(.075, .06, .05, .04, .03, .010), nr=(.345, .275, .185), limb=1.22, wide=1.26, deep=1.24, paw=1.15, hoof=True, waist=.86)
 b, B = K.b, K.b.bone; h = K.h
 K.long(ml=.80, mw=1.0, deep=1.05, brow=1.0, nose=1.10, cheek=1.12); b.cap('head', h(0, .10, .16), h(0, .0, .52), .055 * H, .046 * H, .05 * H); b.cap('head', h(.050, .085, .235), h(.165, .110, .105), .028 * H, .030 * H, .03 * H); b.cap('head', h(.085, -.070, .28), h(.150, -.050, .06), .020 * H, .036 * H, .03 * H)
-b.ell('chest', V(0, 1.38, .62), V(.23, .27, .20), .10); b.ell('hips', V(.13, 1.42, -.58), V(.17, .26, .28), .10); b.ell('chest', V(.15, 1.40, .40), V(.13, .28, .20), .09)
-K.ear((.085, .150, -.03), (.140, .370, .02), .062, face=(.3, .0, 1.)); K.freeze()
+b.ell('chest', V(0, 1.40, .66), V(.30, .33, .26), .10); b.ell('chest', V(.11, 1.33, .80), V(.13, .19, .11), .05); b.ell('hips', V(.17, 1.46, -.62), V(.21, .30, .33), .10); b.ell('chest', V(.21, 1.46, .44), V(.14, .33, .23), .07)
+for q0, q1, r in ((V(0, 1.84, .56), V(0, 2.26, .84), .17), (V(0, 2.26, .84), V(0, 2.36, 1.14), .125)): b.cap('neck', q0, q1, r, r * .86, .10)      # the crest of a stallion
+b.cap('neck', V(.085, 1.62, .86), V(.085, 2.06, 1.16), .085, .060, .05)
+K.ear((.085, .140, -.03), (.125, .310, .03), .058, face=(.3, .0, 1.)); K.freeze()
 # the front of the storm: small heads of cloud along the crest, from which the mane stands up
-i0 = len(b.p); CR = even(catmull([V(0, 2.44, 1.20), V(0, 2.36, 1.00), V(0, 2.14, .80), V(0, 1.92, .56), V(0, 1.80, .28), V(0, 1.74, .0)], 100), 26)
-EG = unit(V(.78, .02, .62)); ER = .056 * H; EC = seat(K, h(.03, .045, .17), EG, ER); b.cap('head', h(.065, .105, .260), h(.170, .115, .090), .026 * H, .034 * H, .03 * H); socket(K, 'head', EC, EG, ER, (1.0, .64), lid=1.22, k=.02); K.freeze(); ball_eye(F, 'eye_', EC, EG, ER, ('#c88a10', '#ffe05a', '#ffffff'), rim='#2a1a08', white='#1a1a34', pupil=(.36, .20), size=.92, glow=1.1)
+i0 = len(b.p); CR = even(catmull([V(0, 2.50, 1.36), V(0, 2.52, 1.14), V(0, 2.42, .84), V(0, 2.12, .54), V(0, 1.90, .26), V(0, 1.82, -.04)], 100), 26)
+EG = unit(V(.78, .02, .62)); ER = .060 * H; EC = seat(K, h(.03, .045, .17), EG, ER, .85); b.cap('head', h(.065, .105, .260), h(.170, .115, .090), .026 * H, .034 * H, .03 * H); socket(K, 'head', EC, EG, ER, (1.0, .60), lid=1.20, k=.03); K.freeze(); ball_eye(F, 'eye_', EC, EG, ER, ('#3a2408', '#e8a01c', '#fff0b0'), rim='#0c0a1e', white='#0c0e28', pupil=(.56, .36), size=1.0, glow=.75)
 Fl = Fleece(F, {'top': ('#26306e', '#4c5cae', '#8493dc', '#c2ccf8', '#ffffff'), 'low': ('#141a48', '#28347a', '#4a5ab0', '#7c8cd8', '#b8c4f6')})
 for i, p in enumerate(CR):
     bn = 'head' if i < 4 else 'neck' if i < 17 else 'chest'
     for x, sz, pal in ((0, .30, 'top'), (.9, .30, 'low')): q, n = K.hit(p - V(0, .30, .06), V(x, 1, .1), .8); Fl.tuft(q, n, (0, .4, -1), sz * lerp(.75, 1.25, np.sin(np.pi * i / 25)), pal, bn, mirror=x > 0, dome=.26, stand=.8)
 # ------------------------------------------------------------ weather fronts: mane and tail
-CP = ('#12163c', '#26306e', '#4c5cae', '#93a2e2', '#e9eeff'); HH = 1.15; W0 = np.linalg.norm(np.diff(CR, axis=0), axis=1).sum(); PC = np.vstack([CR, CR[-1] + np.linspace(0, 1, 9)[1:, None] * V(0, -.02, -.55)]); PC = even(PC, 34); W0 = np.linalg.norm(np.diff(PC, axis=0), axis=1).sum()
-tw = lambda x, y1, r, l=.42: ((x, .02), (x + l * y1, y1), r, r * .80); SG = [((.05, .04), (W0 - .30, .05), .09, .10)] + [tw(x, y, r) for x, y, r in ((.12, .30, .09), (.34, .56, .12), (.60, .80, .15), (.88, .84, .16), (1.16, .62, .15), (1.42, .40, .12), (1.62, .20, .09))]
+CP = ('#12163c', '#26306e', '#4c5cae', '#93a2e2', '#e9eeff'); HH = 1.30; W0 = np.linalg.norm(np.diff(CR, axis=0), axis=1).sum(); PC = np.vstack([CR, CR[-1] + np.linspace(0, 1, 9)[1:, None] * V(0, -.02, -.80)]); PC = even(PC, 34); W0 = np.linalg.norm(np.diff(PC, axis=0), axis=1).sum()
+tw = lambda x, y1, r, l=.95: ((x, .02), (x + l * y1, y1), r, r * .80); SG = [((.05, .05), (W0 - .16, .06), .10, .13)] + [tw(x, y, r) for x, y, r in ((.10, .34, .10), (.30, .62, .13), (.55, .88, .16), (.85, .98, .18), (1.15, .84, .19), (1.45, .64, .18), (1.75, .44, .15), (2.00, .26, .12))]
 B('veil1', 'neck', V(0, 2.1, .75)); q = np.linspace(0, 1, 34)
-F.glass('maneA', cumulus(SG, W0, HH, CP, 5, 8, .10, bolts=[flashes((.34, .55), (1.0, .10), .15, 3), flashes((1.10, .60), (1.50, .10), .15, 9, 1)], hot='#6f94ff', sun=(-.45, .85), tone=.45), 1024); F.glass('maneB', cumulus([(a, b_, r0 * .9, r1 * .8) for a, b_, r0, r1 in SG], W0, HH, CP, 13, 8, .10, bolts=[flashes((.70, .66), (.98, .08), .16, 21, 1)], hot='#6f94ff', sun=(-.45, .85), tone=.45), 1024)
-for nm, a, dx, mir in (('maneA', 0, 0, False), ('maneB', 36, .06, True)): d = unit(V(np.sin(np.radians(a)), .86 * np.cos(np.radians(a)), -.52)); F.pane(nm, sail(PC + V(dx, -.06, 0), np.tile(d, (34, 1)), np.full(34, HH), .12 if a else 0, 10, V(1, 0, 0)), np.stack(np.meshgrid(q, np.linspace(0, 1, 10), indexing='ij'), -1), 'veil1', mir)
-TL = even(catmull([V(0, 1.60, -.84), V(0, 1.78, -1.10), V(0, 1.74, -1.50), V(0, 1.62, -1.95), V(0, 1.62, -2.45)], 100), 30); WT = np.linalg.norm(np.diff(TL, axis=0), axis=1).sum(); TG = [((.06, .62), (.40, .66), .06, .15), ((.40, .66), (.90, .64), .18, .23), ((.90, .64), (1.35, .70), .22, .13), ((1.35, .70), (WT - .10, .84), .12, .03), ((.70, .60), (1.15, .42), .15, .05), ((.95, .74), (1.40, .98), .12, .04)]
+F.glass('maneA', cumulus(SG, W0, HH, CP, 5, 8, .10, bolts=[flashes((.30, .12), (1.45, .78), .13, 3), flashes((1.25, .16), (2.10, .52), .13, 9, 1)], hot='#6f94ff', sun=(-.45, .85), tone=.45), 1024); F.glass('maneB', cumulus([(a, b_, r0 * .9, r1 * .8) for a, b_, r0, r1 in SG], W0, HH, CP, 13, 8, .10, bolts=[flashes((.60, .14), (1.70, .66), .13, 21, 1)], hot='#6f94ff', sun=(-.45, .85), tone=.45), 1024)
+for nm, a, dx, mir in (('maneA', 0, 0, False), ('maneB', 36, .06, True)): d = unit(V(np.sin(np.radians(a)), .86 * np.cos(np.radians(a)), -.62)); F.pane(nm, sail(PC + V(dx, -.06, 0), np.tile(d, (34, 1)), np.full(34, HH), .12 if a else 0, 10, V(1, 0, 0)), np.stack(np.meshgrid(q, np.linspace(0, 1, 10), indexing='ij'), -1), 'veil1', mir)
+TL = even(catmull([V(0, 1.64, -.72), V(0, 1.90, -1.02), V(0, 1.92, -1.50), V(0, 1.80, -2.05), V(0, 1.82, -2.70)], 100), 30); WT = np.linalg.norm(np.diff(TL, axis=0), axis=1).sum(); TG = [((.06, .62), (.40, .66), .06, .15), ((.40, .66), (.90, .64), .18, .23), ((.90, .64), (1.35, .70), .22, .13), ((1.35, .70), (WT - .10, .84), .12, .03), ((.70, .60), (1.15, .42), .15, .05), ((.95, .74), (1.40, .98), .12, .04)]
 B('veil2', 'tail1', V(0, 1.7, -1.0)); ql = np.linspace(0, 1, 30)
 for nm, a, sd in (('tailA', 90, 6), ('tailB', 25, 17)): F.glass(nm, cumulus(TG, WT, 1.2, CP, sd, 9, .10, bolts=[flashes((.35, .68), (1.10, .58), .12, sd, 2)], hot='#6f94ff', rain=.6 if a == 90 else 0., lean=-.35, tone=.45), 1024); d = V(np.cos(np.radians(a)), np.sin(np.radians(a)), 0); F.pane(nm, TL[:, None] + d[None, None] * (np.linspace(0, 1, 10) * 1.2 - .64)[None, :, None], np.stack(np.meshgrid(ql, np.linspace(0, 1, 10), indexing='ij'), -1), 'veil2')
 # ------------------------------------------------------------ four legs of light: the stride that is still there
 def p_leg(p, t, x, P, N): n = np.abs(noise3(P, 7., 3) - .5) * 2; c = ramp(['#141c58', '#2446c8', '#5c9cff', '#cfe6ff', '#ffffff'], np.clip(t ** 1.25 * 1.02 + .08 * N[:, 1], 0, 1)); v = smooth(.075, .02, n) * smooth(.05, .3, t) * smooth(.95, .6, t); c = mix(c, hexc('#f4faff'), v * .9); return c, 0 * t, 0 * t + .75, c * np.clip(.10 + .85 * t + .5 * v, 0, 1)[:, None]
 F.fn('lleg', p_leg); LJ = {}
 tone_ = lambda v: np.clip(1.08 - v[:, 1] / (S * .92), 0, 1)
-for n_, J, par, rr_ in (('g', K.fr, 'chest', (.120, .078, .054, .038)), ('k', K.bk, 'hips', (.150, .088, .052, .038))):
-    J = [V(j[0] * .80, j[1], j[2] - .06) for j in J]; J[3][1] = .0; LJ[n_] = J; p = par
+for n_, J, par, rr_ in (('g', K.fr, 'chest', (.115, .064, .040, .026)), ('k', K.bk, 'hips', (.140, .072, .040, .026))):
+    J = [V(j[0] * .92, j[1], j[2] + (-.16 if n_ == 'g' else .16)) for j in J]; J[3][1] = .0; LJ[n_] = J; p = par
     for i, c in enumerate('abc'): K.pair(n_ + c, p if i == 0 else p + 'R', J[i]); p = n_ + c
-    a, k_, f_, e_ = J; m1, m2 = lerp(a, k_, .35), lerp(k_, f_, .25); shell_limb(F, n_ + 'aR', [(a, m1, rr_[0] * .95, rr_[0]), (m1, k_, rr_[0], rr_[1])], 'lleg', tone_); shell_limb(F, n_ + 'bR', [(k_, m2, rr_[1], rr_[1] * .92), (m2, f_, rr_[1] * .92, rr_[2])], 'lleg', tone_); ank = lerp(f_, e_, .55) + V(0, 0, .02); shell_limb(F, n_ + 'cR', [(f_, ank, rr_[2], .036), (ank, e_ + V(0, .075, .045), .036, .058), (e_ + V(0, .075, .045), e_ + V(0, .040, .060), .058, .070)], 'lleg', tone_, res=.009)
-# ------------------------------------------------------------ the harness: cloud leather, lightning stitches, eight small horseshoes
-K.pal('band', ['#0d1233', '#1b2560', '#0d1233'], rim='#3a4aa0', rimw=.2, rough=.7); K.pal('gold', ['#8a5a14', '#f7c83a', '#fff0b0'], glow=(.10, .35), rough=.35); cn = V(0, 1.42, .50); nrm = unit(V(0, .52, .86)); e1 = V(1, 0, 0); e2 = np.cross(nrm, e1); HB = []
-for a in np.linspace(0, 2 * np.pi, 49)[:-1]: p, n = K.hit(cn, e1 * np.cos(a) + e2 * np.sin(a), 1.); HB.append((p, n))
-HP_ = np.array([q_[0] for q_ in HB]); HN = np.array([q_[1] for q_ in HB]); HP_ = np.stack([gaussian_filter(HP_[:, i], 1.5, mode='wrap') for i in range(3)], 1) + HN * .018; ix = np.r_[np.arange(48), 0]
-v = []; X5 = np.linspace(-1, 1, 7)
-for i in ix: c_ = HP_[i]; tn = unit(HP_[(i + 1) % 48] - HP_[i - 1]); sd = unit(np.cross(HN[i], tn)); v += [c_ + sd * x * .062 + HN[i] * .012 * (1 - x ** 4) - HN[i] * .02 * (abs(x) > .99) for x in X5]
-v = np.array(v); fc = gridf(49, 7); fc = fc if np.cross(v[fc[0, 1]] - v[fc[0, 0]], v[fc[0, 2]] - v[fc[0, 0]]) @ HN[0] > 0 else fc[:, ::-1]; F.mesh(v, fc, 'band', np.tile(X5 * .5 + .5, 49), np.tile(X5 * .5 + .5, 49), 'chest')
-for s_ in (-1, 1):
-    for i in range(0, 48, 2): tn = unit(HP_[(i + 1) % 48] - HP_[i - 1]); sd = unit(np.cross(HN[i], tn)); c_ = HP_[i] + sd * s_ * .046 + HN[i] * .013; F.tube([c_ - tn * .024 - sd * .007, c_ + tn * .002 + sd * .006, c_ - tn * .002 - sd * .006, c_ + tn * .024 + sd * .007], [.0015, .0045, .0045, .0015], 'vcore', 'chest', seg=5, m=8)
-for k in range(8):
-    i = (3 + 6 * k) % 48; tn = unit(HP_[(i + 1) % 48] - HP_[i - 1]); sd = unit(np.cross(HN[i], tn)); sd = sd * (1 if sd[1] > 0 else -1); th = np.linspace(-2.35, 2.35, 12); c_ = HP_[i] + HN[i] * .026; F.tube([c_ + (tn * np.sin(a) * .045 - sd * np.cos(a) * .052) for a in th], [.010, .015, .016, .015, .010], 'gold', 'chest', seg=8, m=18)
+    a, k_, f_, e_ = J; m1, m2 = lerp(a, k_, .35), lerp(k_, f_, .25); shell_limb(F, n_ + 'aR', [(a, m1, rr_[0] * .95, rr_[0]), (m1, k_, rr_[0], rr_[1])], 'lleg', tone_); shell_limb(F, n_ + 'bR', [(k_, m2, rr_[1], rr_[1] * .92), (m2, f_, rr_[1] * .92, rr_[2])], 'lleg', tone_); ank = lerp(f_, e_, .60) + V(0, 0, .02); shell_limb(F, n_ + 'cR', [(f_, ank, rr_[2], .028), (ank, e_ + V(0, .05, .05), .028, .010)], 'lleg', tone_, res=.008)
+    for an, l_ in ((-.9, .17), (-.25, .24), (.45, .15)): d_ = V(.35 * np.sin(an * 3), -np.cos(an) * .8, -.55 + np.sin(an)); F.tube(F.zig(ank + V(0, -.02, .01), ank + unit(d_) * l_ * 1.7, .16, 60 + int(an * 10), 3), [.013, .009, .002], 'vcore', n_ + 'cR', seg=5, m=14, mirror=True)      # no hoof: the light runs out into sparks
 # ------------------------------------------------------------ hide: night with a storm inside
 LN = []
 for (a_, c_, sd) in (((.24, 1.62, .42), (.16, 1.20, -.10), 1), ((.20, 1.60, -.40), (.24, 1.10, -.60), 2), ((.14, 1.98, .92), (.20, 1.62, .55), 3)):
@@ -57,18 +49,20 @@ for (a_, c_, sd) in (((.24, 1.62, .42), (.16, 1.20, -.10), 1), ((.20, 1.60, -.40
 LN = np.vstack(LN); LT = cKDTree(LN[:, :3]); bolt_ = lambda A, N, q, P: (lambda d, j: (smooth(1.15, .7, d / LN[j, 3]), hexc('#eaf4ff'), .95))(*LT.query(A, workers=2)); bglow = lambda A, N, q, P: (lambda d, j: (np.exp(-(d / (LN[j, 3] * 6)) ** 2) * .6, hexc('#4a7cff'), .5))(*LT.query(A, workers=2))
 star = lambda A, N, q, P: (smooth(.010, -.010, np.abs(q[:, 0]) - np.interp(q[:, 2], [.08, .20, .34, .50, .70], [.004, .040, .016, .022, .046])) * (q[:, 1] > -.05) * (q[:, 2] > .08), hexc('#eef2ff'), .10)
 dapple = lambda A, N, q, P: (smooth(.60, .72, noise3(P, 9., 2)) * smooth(.9, 1.4, A[:, 1]) * smooth(.2, -.3, A[:, 2]) * .5, hexc('#6f7fd0'), .0)
-K.coat('#28317a', '#161c50', '#0d1034', 'fur', .040, 1.1, marks=[dapple, star, K.m_head('#5a6cc0', (.14, -.06, .10), (.05, .07, .16), .5), K.m_head('#8fa0e0', (0, -.11, .74), (.08, .05, .07), .5), bglow, bolt_], legs='#0d1034', nose='#12133a', mouthc='#160f28', tone=.22, gap=.35)
+K.coat('#28317a', '#161c50', '#0d1034', 'fur', .050, 1.5, marks=[dapple, star, K.m_head('#5a6cc0', (.14, -.06, .10), (.05, .07, .16), .5), K.m_head('#8fa0e0', (0, -.11, .74), (.08, .05, .07), .5), bglow, bolt_], legs='#0d1034', nose='#12133a', mouthc='#160f28', tone=.22, gap=.35)
 _h0 = K._hard
 def hard(k, P, sv, N, ed):
     if k == 2: e = smooth(.10, .0, P[:, 1]); c = mix(np.tile(hexc('#0f1238'), (len(P), 1)), hexc('#ffdf5a'), e * .8); return c, 0 * e, np.full(len(P), .5), hexc('#ffcf2e')[None] * (e * .7)[:, None]
     return _h0(k, P, sv, N, ed)
 K._hard = hard
 # ------------------------------------------------------------ the gallop: a wave of eight
-K.pose = {'hips': [-.06, 0, 0], 'spine': [-.03, 0, 0], 'chest': [-.03, .05, 0], 'neck': [.08, .10, 0], 'head': [.10, .24, .03], 'tail0': [-.10, 0, 0]}
+K.pose = {'hips': [-.06, 0, 0], 'spine': [-.03, 0, 0], 'chest': [-.03, .05, 0], 'neck': [.12, .10, 0], 'head': [.26, .22, .03], 'tail0': [-.10, 0, 0]}
 R = Rig(K); fj, bj = K.fr[3], K.bk[3]; T_ = lambda J, q_: V(q_ * J[0], 0, J[2] + .03)
-R.leg(['faR', 'fbR', 'fcR'], T_(fj, 1), (.22, .82, 1.42), [.35, 0, 0], guess=(-1.1, 0, 0, .7)); R.leg(['faL', 'fbL', 'fcL'], T_(fj, -1), (-.20, .42, 1.22), [.2, 0, 0], guess=(-.8, 0, 0, .5))
-R.leg(['gaR', 'gbR', 'gcR'], V(LJ['g'][3][0], 0, LJ['g'][3][2]), (.20, .10, .90), [0, 0, 0], guess=(-.3, 0, 0, .2)); R.leg(['gaL', 'gbL', 'gcL'], V(-LJ['g'][3][0], 0, LJ['g'][3][2]), (-.18, .50, .18), [1.2, 0, 0], guess=(-.2, 0, 0, 1.2))
-R.leg(['baR', 'bbR', 'bcR'], T_(bj, 1), (.22, .34, -1.46), [1.1, 0, 0], guess=(.8, 0, 0, .2)); R.leg(['baL', 'bbL', 'bcL'], T_(bj, -1), (-.22, .10, -1.10), [.6, 0, 0], guess=(.5, 0, 0, .2))
-R.leg(['kaR', 'kbR', 'kcR'], V(LJ['k'][3][0], 0, LJ['k'][3][2]), (.20, .05, -.66), [.2, 0, 0], guess=(.1, 0, 0, .1)); R.leg(['kaL', 'kbL', 'kcL'], V(-LJ['k'][3][0], 0, LJ['k'][3][2]), (-.18, .26, -.18), [.1, 0, 0], guess=(-.5, 0, 0, .4))
-wonder(K, trace='sparks', power=tuple(cn + V(0, 0, .15)), reach=.8)
+lg_ = lambda q, tp, goal, turn, ge: R.leg([q[:-1] + c + q[-1] for c in 'abc'], tp, goal, turn, guess=ge)
+gJ, kJ = LJ['g'][3], LJ['k'][3]; mr = V(-1, 1, 1); fl_ = lambda J: V(J[0], 0, J[2])
+lg_('fR', T_(fj, 1), (.24, 1.12, 1.98), [-.30, 0, 0], (-1.35, 0, 0, .5)); lg_('fL', T_(fj, -1), (-.24, .74, 1.62), [.30, 0, 0], (-1.1, 0, 0, .9))
+lg_('gR', fl_(gJ), (.25, .30, 1.02), [.10, 0, 0], (-.6, 0, 0, .4)); lg_('gL', fl_(gJ) * mr, (-.24, .34, .22), [1.2, 0, 0], (.1, 0, 0, .9))
+lg_('bR', T_(bj, 1), (.25, .70, -1.95), [1.25, 0, 0], (1.1, 0, 0, .1)); lg_('bL', T_(bj, -1), (-.25, .34, -1.60), [.95, 0, 0], (.8, 0, 0, .1))
+lg_('kR', fl_(kJ), (.24, .22, -.86), [.45, 0, 0], (.2, 0, 0, .1)); lg_('kL', fl_(kJ) * mr, (-.24, .30, -.16), [-.2, 0, 0], (-.6, 0, 0, .4))
+wonder(K, trace='sparks', power=(0, 1.44, .86), reach=.8)
 F.save(res=.0105, tris=66000)

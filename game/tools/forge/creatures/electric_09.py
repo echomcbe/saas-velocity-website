@@ -11,24 +11,18 @@ from wonder import wonder
 K = Beast('electric_09'); GLOW = '#4aa8ff'; F = Volt(K); g = np.random.default_rng(9)
 H = .40; K.bird(ht=.330, body=(.105, .102, .235), pitch=7, neck=[(0, .400, .200), (0, .450, .250)], head=(0, .495, .295), H=H, legs=.62, legr=.25, foot=.42, stance=1.0, nr=(.096, .080, .073), knee=.04)
 b, B = K.b, K.b.bone; h = K.h
-b.ell('head', h(0, .045, -.02), V(.165, .150, .215) * H, .03); b.ell('head', h(.070, -.040, .045), V(.085, .085, .115) * H, .03); b.ell('chest', V(0, .325, .170), V(.090, .092, .090), .04)
+b.ell('head', h(0, .020, .0), V(.150, .122, .235) * H, .03); b.ell('head', h(.055, -.030, .075), V(.080, .075, .130) * H, .03); b.ell('chest', V(0, .325, .170), V(.090, .092, .090), .04)
 K.pal('beak', ['#a9b8e0', '#5a6796', '#23284a'], rough=.40); K.pal('tube', ['#d3def8', '#7a88b8'], rough=.45)
-K.beak([(.022, .150), (.018, .275), (.004, .370), (-.036, .425), (-.092, .432)], r=(.150, .140, .190), width=.034, low=[(-.018, .15), (-.026, .27), (-.050, .375)], lowr=.8)
-K.hard2([h(0, .036, .180), h(0, .050, .255), h(0, .042, .300)], [.0080, .0078, .0070], 'tube', 'head', n=10, seg=10)   # the tube nose of a petrel
+K.beak([(.024, .170), (.016, .300), (.002, .420), (-.036, .480), (-.096, .488)], r=(.145, .122, .200), width=.036, low=[(-.016, .17), (-.026, .30), (-.050, .425)], lowr=.8)
+K.hard2([h(0, .040, .205), h(0, .054, .285), h(0, .046, .335)], [.0088, .0085, .0074], 'tube', 'head', n=10, seg=10)   # the tube nose of a petrel
 b.cap('head', h(.045, .085, .170), h(.150, .080, .020), .022 * H, .028 * H, .02 * H); EG = unit(V(.86, .10, .50)); ER = .050 * H; K.freeze(); pe, ne = K.hit(h(0, .032, .070), V(1, .05, .25), .3); EC = pe - ne * ER * .35; ball_eye(F, 'eye_', EC, EG, ER, ('#0c1026', '#1c2a5a', '#3f6ab8'), rim='#05060e', white='#0a0c18', pupil=(.62, .62), size=1.15, glow=.25)
 # ------------------------------------------------------------ feathers: matt charcoal, rain violet, one white edge
 K.pal('prim', ['#4a5088', '#3a3f70', '#2c3058', '#4f8fe0'], rim='#a8c8f8', rimw=.09, rough=.75); K.pal('sec', ['#6a70a8', '#4e5388', '#3c4070'], rim='#c4cef0', rimw=.10, rough=.8); K.pal('cov', ['#8088c0', '#666ca4', '#8a92cc'], rough=.85); K.pal('fluff', ['#30324c', '#4b4e74', '#8a90bc'], rough=.9); K.pal('white', ['#cfd8f2', '#ffffff'], rough=.9)
-K.wing((.080, .380, .100), (.215, .475, .060), (.390, .530, .130), (.540, .560, .050), prim=10, sec=10, Lp=.46, Ls=.155, w=.029, back=(.16, -.46, -.86), out=(.74, .22, -.62), arm=.014, face=(-.25, .78, .56), cov=2)
+K.wing((.080, .380, .100), (.215, .475, .060), (.420, .540, .120), (.590, .575, .040), prim=10, sec=12, Lp=.44, Ls=.125, w=.026, back=(.16, -.46, -.86), out=(.74, .22, -.62), arm=.014, face=(-.25, .78, .56), cov=2)
 K.pal('fork', ['#23263e', '#2a3a72', '#3f8cff', '#e8f6ff'], rim='#eaf6ff', rimw=.16, glow=(.05, .9), rough=.6)
 T = K.tail[0]; tf = unit(V(0, .22, -1))
 for x, l in ((.055, .36), (.030, .20)): K.leaf(T + V(x * .5, .005, .03), unit(tf + V(x * 7.5, 0, 0)), (0, 1, .2), l, .034, 'fork', 'tail0', 'bolt' if l > .3 else 'feather', bend=.10, fold=.1, zig=.55 if l > .3 else 0)
 for i in range(7): a = np.radians(-75 + 25 * i); K.leaf(T + V(np.sin(a) * .040, np.cos(a) * .030, .045), unit(tf + V(np.sin(a) * .35, np.cos(a) * .2, 0)), V(np.sin(a), np.cos(a), 0), .085, .024, 'white', 'tail0', 'feather', bend=-.1, mirror=False)
-# breast, back and nape: real small feathers that lie like tiles, the breast ones pale and lit from within
-K.pal('breast', ['#7f92d8', '#c8d6ff', '#f6faff'], glow=(.10, .62), rough=.9); K.pal('mantle', ['#2c2f50', '#474a78', '#8f9ad0'], rough=.9)
-P, N = scatter_skin(K, 14000, (0, .20, -.24), (.16, .56, .38), .025, lambda P, N: (np.linalg.norm((P - K.hc) / V(1, 1, 1.1), axis=1) > .080), 3)
-for p, n in zip(P, N):
-    br = smooth(-.05, .10, p[2]) * smooth(.43, .37, p[1]) * smooth(.45, -.05, n[1]); m_ = p[0] < .012; d = V(0, -.45, -.45) if br > .5 else V(0, -.10, -1); d = unit(d - n * (d @ n)); d = unit(d + n * .08); K.leaf(p * V(not m_, 1, 1) - n * .004 - d * .012, d, n, g.uniform(.050, .062), .0225, 'breast' if br > .5 else 'mantle', 'neck' if p[2] > .20 and p[1] > .38 else 'chest' if p[2] > -.02 else 'hips', 'feather', bend=-.10, fold=.12, thick=.0022, mirror=not m_, m=4)
-print('feathers', len(P))
 # webbed feet that light up
 K.pal('web', ['#1c2c66', '#2f7cff', '#c8f0ff'], rim='#ffffff', rimw=.12, glow=(.25, 1.1), rough=.6); FJ = K.b.bones[K.b.names['bcR']][2] if 'bcR' in K.b.names else None; print('foot bone', FJ, [n for n in K.b.names if n.startswith('b')])
 x_, z_ = K.bleg[-1][0], K.bleg[-1][2]; fb = [n for n in K.b.names if n.startswith('b') and n.endswith('R')][-1]
@@ -48,7 +42,7 @@ F.pane('storm', G[i0:i1 + 1], UV[i0:i1 + 1], 'veil1'); F.pane('storm', G[i1:], U
 F.bolt(V(-.62, 1.10, -.31), V(-.50, .56, -.27), .0070, 'veil3', forks=2, amp=.13, seed=12, fork=.32, thin=.92, deep=0)
 F.bolt(V(.55, 1.10, -.33), V(.66, .40, -.28), .0105, 'veil2', forks=3, amp=.12, seed=31, fork=.32, thin=.92, deep=1)
 # ------------------------------------------------------------ plumage
-K.coat('#3d3f62', '#2a2c48', '#23253c', 'feather', .020, .55, marks=[K.m_region('#c8d6ff', (0, .310, .20), (.085, .10, .09), .5, .35), K.m_head('#14162a', (.13, .035, .07), (.07, .040, .10), .5), K.m_head('#5a6094', (0, .17, .02), (.10, .06, .12), .5), K.m_region('#ffffff', tuple(T + V(0, .01, .06)), (.075, .060, .040), .4)], legs='#1c2a5c', tone=.2, gap=.35, mouthc='#12101f')
+K.coat('#3d3f62', '#2a2c48', '#23253c', 'feather', .030, 1.0, marks=[K.m_region('#93a6ea', (0, .300, .19), (.085, .11, .11), .7, .30), K.m_head('#14162a', (.13, .035, .07), (.07, .040, .10), .5), K.m_head('#5a6094', (0, .17, .02), (.10, .06, .12), .5), K.m_region('#ffffff', tuple(T + V(0, .02, .05)), (.080, .055, .055), .35)], legs='#1c2a5c', tone=.24, gap=.5, mouthc='#12101f')
 K.pose = {'hips': [-.05, 0, 0], 'chest': [-.03, .04, 0], 'neck': [.0, .12, 0], 'head': [.06, .24, .12], 'baR': [-.80, 0, .06], 'bbR': [.95, 0, 0], 'bcR': [.30, 0, 0], 'baL': [.06, 0, 0], 'waR': [0, .05, -.06], 'waL': [0, -.05, .02], 'veil1': [0, .22, 0]}
 wonder(K, trace='sparks', power=(0, 1.1, -.45), reach=.9)
 F.save(res=.0034, tris=42000)

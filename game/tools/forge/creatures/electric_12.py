@@ -23,16 +23,21 @@ EG = unit(V(.60, -.02, .80)); EC = h(.112, .020, .128); ER = .058 * H; b.cap('he
 b.cap('head', h(.105, -.070, .32), h(.140, -.060, .04), .022 * H, .050 * H, .08 * H); b.cap('neck', h(0, -.10, -.02), V(0, 1.02, .56), .115, .150, .10); K.freeze(); ball_eye(F, 'eye_', EC, EG, ER, ('#8a3c08', '#ee9a1c', '#ffe79a'), pupil=(.44, .17), size=.86, glow=.55)
 # ------------------------------------------------------------ the storm he wears: one dark mass, and tufts of real cloud that wrap it and break off
 MB = [((0, .84, .44), (.200, .235, .180)), ((0, 1.04, .38), (.205, .180, .20)), ((0, 1.14, .52), (.165, .150, .165)), ((0, 1.24, .60), (.135, .120, .130)), ((.10, .98, .24), (.135, .200, .180)), ((0, 1.10, .16), (.110, .085, .22)), ((0, .68, .48), (.120, .110, .100))]
-i0 = len(b.p); bnm = lambda p: 'neck' if p[1] > 1.06 and p[2] > .40 else 'chest'
+i0 = len(b.p); bnm = lambda p: 'neck' if p[1] > 1.06 and p[2] > .40 else 'chest' if p[2] > -.02 else 'hips'
 for c, r in MB: b.ell(bnm(c), V(*c), V(*r), .08)
-K.freeze(); cl_ = lambda P: np.min([np.linalg.norm((np.c_[np.abs(P[:, 0]), P[:, 1:]] - V(*c)) / V(*r), axis=1) for c, r in MB], 0)
+K.freeze(); cl_ = lambda P: np.min([np.linalg.norm((np.c_[np.abs(P[:, 0]), P[:, 1:]] - V(*c)) / V(*r), axis=1) for c, r in MB], 0); face_free = lambda P: np.linalg.norm((P - K.h(0, -.02, .22)) / V(1, 1, 1.35), axis=1) > .235
+# great soft billows, no two alike, melted into each other; along the spine they get smaller towards the tail
+BP, BN = scatter_skin(K, 16000, (0, .52, -.12), (.45, 1.46, .72), .128, lambda P, N: (cl_(P) < 1.12) & face_free(P), 7)
+for p, n in zip(BP, BN): r = g.uniform(.062, .118); p = p * V(p[0] > .035, 1, 1) - n * r * .42; b.ell(bnm(p), p, V(r * g.uniform(1., 1.35), r * g.uniform(.72, .95), r * g.uniform(1., 1.35)), .034)
+for i, z in enumerate(np.linspace(.04, -.56, 8)):
+    q, n = K.hit(V(0, .92, z), V(0, 1, 0), .5); r = lerp(.095, .052, i / 7) * g.uniform(.88, 1.14); b.ell(bnm(q), q - n * r * .25, V(r * 1.05, r * .80, r * 1.25), .034)
+    if i < 7: q, n = K.hit(V(0, .92, z - .04), V(.75, 1, 0), .5); b.ell(bnm(q), q - n * r * .40, V(r * .85, r * .60, r * 1.1), .034)
+K.freeze()
 CLOUD = np.array([[*q[2:5], *q[5:8]] for q in b.p[i0:]])
 Fl = Fleece(F, {'top': ('#5a2f58', '#a85a62', '#e09a78', '#f8cfae', '#fff2e2'), 'mid': ('#2c1f58', '#5a3a7c', '#94588c', '#cc8590', '#f2c0ac'), 'low': ('#161238', '#2a2260', '#4c3a86', '#7e5ea6', '#b892c6'), 'lit': ('#241f5c', '#443a94', '#6e66c8', '#9c98ec', '#dcdcff')})
-face_free = lambda P: np.linalg.norm((P - K.h(0, -.02, .22)) / V(1, 1, 1.35), axis=1) > .235
-P, N = scatter_skin(K, 16000, (0, .45, -.16), (.45, 1.50, .80), .088, lambda P, N: (cl_(P) < 1.16) & face_free(P), 4)
-for p, n in zip(P, N):
-    y = p[1] + .10 * n[1] + g.uniform(-.06, .06); q = g.random(); pal = 'lit' if q < .16 and .70 < y < 1.12 else 'top' if y > 1.10 else 'mid' if y > .92 else 'low'; m_ = p[0] < .03; p = p * V(not m_, 1, 1); edge = (p[1] < .74) or (p[2] < .16); Fl.tuft(p, n * V(not m_, 1, 1), (0, .75, -.65), g.uniform(.32, .44), pal, bnm(p), mirror=not m_, dome=.26, stand=1.0 if edge else .72)
-for i, z in enumerate(np.linspace(.02, -.60, 9)): p, n = K.hit(V(0, .92, z), V(0, 1, 0), .5); Fl.tuft(p, n, (0, .4, -1), lerp(.25, .15, i / 8), 'top' if i % 3 else 'mid', 'chest' if z > -.05 else 'hips', mirror=False, dome=.10, stand=.80, wide=1.0)   # the mane runs out along his back
+P, N = scatter_skin(K, 16000, (0, .45, -.20), (.45, 1.50, .72), .15, lambda P, N: (cl_(P) < 1.45) & face_free(P) & ((P[:, 1] < .74) | (P[:, 2] < .14) | ((P[:, 1] > 1.18) & (P[:, 2] < .58))), 4)   # torn air only where the cloud ends
+for p, n in zip(P, N): y = p[1] + g.uniform(-.06, .06); m_ = p[0] < .03; p = p * V(not m_, 1, 1); Fl.tuft(p - n * .03, n * V(not m_, 1, 1), (0, .75, -.65), g.uniform(.26, .36), 'top' if y > 1.06 else 'mid' if y > .88 else 'low', bnm(p), mirror=not m_, dome=.16, stand=.95)
+for i, z in enumerate(np.linspace(-.02, -.60, 6)): p, n = K.hit(V(0, .92, z), V(0, 1, 0), .5); Fl.tuft(p - n * .02, n, (0, .4, -1), lerp(.26, .17, i / 5), 'top' if i % 3 else 'mid', bnm(p), mirror=False, dome=0, stand=.85, wide=1.1)
 print('fleece', len(P))
 # ------------------------------------------------------------ the horns: thunder, stacked and rolled up
 TURN, SH = 2.10, .50; n_ax = unit(V(.60, .06, .80)); Cc = K.hc + V(.565, .335, -.10); e1 = unit(V(1, 0, 0) - n_ax * n_ax[0]); e2 = np.cross(n_ax, e1); e2 = e2 if e2[1] > 0 else -e2; R0 = .535; A0 = np.radians(206)
@@ -56,8 +61,9 @@ for n_, J in (('f', K.fr), ('b', K.bk)):
         for t in ts: i = min(2, int(t)); j = [3, 2, 1, 0]; p = lerp(J[j[i]], J[j[i + 1]], t - i); a += gg.uniform(-.55, .55); Q.append(p + V(np.cos(a), 0, np.sin(a)) * .10)
         Q = K.proj(np.array(Q)); VN.append(np.c_[even(Q, 220), np.linspace(.0052, .0010, 220)])
 VN = np.vstack(VN); VT = cKDTree(VN[:, :3]); veins = lambda A, N, q, P: (lambda d, j: (smooth(1.15, .85, d / VN[j, 3]), hexc('#bfe8ff'), smooth(.0008, .0035, VN[j, 3])))(*VT.query(A, workers=2)); veinh = lambda A, N, q, P: (lambda d, j: (smooth(5.5, 1., d / VN[j, 3]) * .55, hexc('#2f7cff'), .6))(*VT.query(A, workers=2))
-def cloudskin(P, N):
-    A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d = np.min([np.linalg.norm((A - q[:3]) / q[3:], axis=1) for q in CLOUD], 0); on = smooth(1.22, 1.0, d) * face_free(P); li, re = boil(P, N, .20); up = np.clip(.30 + .14 * N[:, 1] + .90 * (P[:, 1] - 1.0) + .55 * li, 0, 1); return on, ramp(['#0e0c2a', '#241c52', '#4c2f6c', '#a4566a', '#eea882'], up), .012 * re, 0 * P
+def cloudskin(P, N):   # lit from above in copper, from within in blue: the light sits deep between the billows
+    A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d = np.min([np.linalg.norm((A - q[:3]) / q[3:], axis=1) for q in CLOUD], 0); on = smooth(1.34, 1.10, d) * face_free(P); li, re = boil(P, N, .15); up = np.clip(.30 + .30 * N[:, 1] + .55 * (P[:, 1] - 1.0) + .30 * li, 0, 1); c = ramp(['#1a1444', '#3a2c74', '#7a4a80', '#c8786e', '#f2b48e', '#ffe6cc'], up)
+    w = noise3(P, 4.6, 2); gl = smooth(.53, .70, w) * smooth(.60, .15, up) * (.55 + .45 * smooth(.1, -.3, li)); c = mix(c, hexc('#8fa8ff'), gl * .75); return on, c, .006 * re, hexc('#6f86ff') * (gl * .75)[:, None] + c * .05
 sk0 = K._skin
 def skin(P, N): c, hm, ro, em = sk0(P, N); on, c2, h2, e2 = cloudskin(P, N); w = on[:, None]; return c * (1 - w) + c2 * w, hm * (1 - on) + h2 * on, np.maximum(ro, on * .95), em * (1 - w) + e2 * w
 K._skin = skin

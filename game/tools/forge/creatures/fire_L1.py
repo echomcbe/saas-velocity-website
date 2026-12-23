@@ -53,11 +53,14 @@ for k, (x9, L_, up) in enumerate(((0, .50, .95), (.45, .46, .80), (.95, .38, .55
 # ================= the train: seven lives on seven long threads
 F.stuff('train', ['#ffc45a', '#f2606a', '#c85a9a', '#a894b8'], glow=(.45, .25), dense=.78, streak=.7, edge='#ffc070', rag=1.1); TA = BC - FW * .42
 COL = [('#fffdf0', '#fff0c0'), ('#fff0b0', '#ffce50'), ('#ffc84a', '#ff9420'), ('#ff9a3a', '#f2502a'), ('#ff7a5a', '#dc2f6a'), ('#e07ab0', '#a05a9c'), ('#d8ccd8', '#9c8ea6')]; b0 = TA
-for k in range(7):      # the comets stand in a rising arc on the right side of the picture, big and white first, small and ash-grey last
-    a = np.radians(lerp(-96, 30, k / 6)); end = V(.30, 1.42, -.45) + V(np.cos(a) * 1.55, np.sin(a) * 1.12, -.30 * np.cos(a)); r = lerp(.088, .040, k / 6); m1 = TA + V(.02, -.32 - .02 * k, -.10); m2 = lerp(m1, end, .45) + V(-.16, -.20 + .02 * k, -.10); m3 = lerp(m1, end, .78) + V(.02, -.13 + .012 * k, -.04)
-    n1, n2, n3 = f'veil{k}a', f'veil{k}b', f'orbc{k}'; B(n1, 'hips', TA); B(n2, n1, m2); B(n3, n2, end); F.veil([TA + FW * .1, m1, m2, m3, end], [.030, .075, .095, .070, r * .8], 'train', n1, unit(np.cross(end - TA, V(0, 0, 1.)) + V(0, 0, .3)), n3, .20, 1.2, n=18, m=5)
-    nm = f'comet{k}'; F.fn(nm, (lambda c0, c1, g0: lambda p, t, x, P, N: (lambda c: (c, 0 * t, np.full(len(t), .75), c * g0))(ramp([c0, c0, c1, c1], np.clip(noise3(P, 16., 3) * .9 + .1, 0, 1))))(*COL[k], (.95, .85, .75, .65, .5, .3, .10)[k])); K.ball(end, r, nm, n3, False); dr = unit(end - m3)
-    for j in range(3 if k < 5 else 2): sd = unit(np.cross(dr, V(0, 0, 1.))) * (j - 1); K.leaf(end - dr * r * .3 + sd * r * .55, unit(-dr + sd * .30), V(0, 0, 1), r * (4.6 if j == 1 else 3.2), r * .52, nm, n3, 'leaf', bend=.08, side=.14 * (j - 1), fold=.2, mirror=False, m=8)
+TRN = catmull([TA + FW * .06, V(.02, 1.20, -.45), V(.15, .80, -.60), V(.50, .44, -.70), V(1.00, .28, -.75), V(1.55, .40, -.75), V(2.00, .82, -.70), V(2.22, 1.42, -.60)], 80); TTN = unit3(np.gradient(TRN, axis=0)); CU = [.20, .33, .46, .59, .72, .85, .97]; pr = 'hips'
+for k in range(7): pr = B(f'veil{k}', pr, TRN[int((0 if k == 0 else CU[k - 1]) * 79)])      # one long curve on a chain of bones; the seven comets follow each other along it, white and big first, small and ash-grey last
+for k in range(7):
+    j0, j1 = int(max(0, (CU[k] - .20)) * 79), int(min(1, CU[k] + .10) * 79); w = lerp(.20, .10, k / 6); Q = [TRN[int(q)] for q in np.linspace(j0, j1, 5)]
+    for tw in (0, 1): F.veil([q + V(0, .03 * tw, .03 * tw) for q in Q], [.05, w * .8, w, w * .7, .02], 'train', f'veil{max(0, k - 1)}', unit(np.cross(TTN[int(CU[k] * 79)], V(0, .25 - .5 * tw, 1.)) + V(0, 0, .35)), f'veil{k}', .18, 1.1, n=12, m=5)
+    end = TRN[int(CU[k] * 79)]; T = TTN[int(CU[k] * 79)]; r = lerp(.100, .045, k / 6); n3 = f'orbc{k}'; B(n3, f'veil{k}', end); nm = f'comet{k}'
+    F.fn(nm, (lambda c0, c1, g0: lambda p, t, x, P, N: (lambda c: (c, 0 * t, np.full(len(t), .75), c * g0))(ramp([c0, c0, c1, c1], np.clip(noise3(P, 16., 3) * .9 + .1, 0, 1))))(*COL[k], (.95, .85, .75, .65, .5, .3, .10)[k])); K.ball(end, r, nm, n3, False)
+    for j in range(3 if k < 5 else 2): sd = unit(np.cross(T, V(0, 0, 1.))) * (j - 1); K.leaf(end - T * r * .2 + sd * r * .55, unit(T + sd * .22), V(0, 0, 1), r * (4.4 if j == 1 else 3.0), r * .52, nm, n3, 'leaf', bend=.08, side=.14 * (j - 1), fold=.2, mirror=False, m=8)
 # ash tail feathers: the chick
 for i, a in enumerate(np.radians([0, 28, 56])): K.leaf(TA + V(np.sin(a) * .03, 0, 0), unit(-FW + V(np.sin(a) * .7, 0, 0)), UP, .62 - .12 * i, .062, 'age4', 'hips', 'leaf', bend=-.05, fold=.14, mirror=a > .01, m=9)
 # ================= paint

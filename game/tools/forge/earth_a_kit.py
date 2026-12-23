@@ -123,6 +123,33 @@ class Rock(Beast):
             a = np.radians(a0) + st_ * (i + .5 * gap); b = a + st_ * (1 - gap); q = rg.uniform(1 - jit, 1 + jit); W = w * .5 * rg.uniform(1 - jit, 1 + jit); bv = bevel * min(w, r1 - r0); rr = r1 * q; da = bv / r1; pt = lambda an, r, y: V(*c) + R[:, 0] * np.cos(an) * r + R[:, 2] * np.sin(an) * r + R[:, 1] * y; m = (a + b) / 2
             lo = [pt(a, r0, -W), pt(m, r0, -W), pt(b, r0, -W), pt(b, r0, W), pt(m, r0, W), pt(a, r0, W)]; md = [pt(a, rr - bv, -W), pt(m, rr - bv, -W), pt(b, rr - bv, -W), pt(b, rr - bv, W), pt(m, rr - bv, W), pt(a, rr - bv, W)]; hi = [pt(a + da, rr, -W + bv), pt(m, rr, -W + bv), pt(b - da, rr, -W + bv), pt(b - da, rr, W - bv), pt(m, rr, W - bv), pt(a + da, rr, W - bv)]; v = np.array(lo + md + hi + [pt(m, rr, 0)]); k = 6
             f = [t for l in (0, 1) for j in range(k) for t in ([l * k + j, l * k + (j + 1) % k, (l + 1) * k + j], [l * k + (j + 1) % k, (l + 1) * k + (j + 1) % k, (l + 1) * k + j])] + [[18, 12 + j, 12 + (j + 1) % 6] for j in range(6)] + [[0, j, j + 1] for j in range(1, 5)]; s.put(v, ek.outer(v, np.array(f), pt(m, (r0 + r1) / 2, 0)), np.r_[np.full(6, .5), np.zeros(6), np.full(6, .12), 1.], paint, bone, mirror)
+    def crag(s, o, prof, k, seed, paint, bone, sq=(1, 1), lean=(0, 0), tw=.0, up=(0, 1, 0)):
+        """A tower of rock with flat sides: prof = [(height, radius)], k corners that wander from level to level. Returns the triangles (n, 3, 3)."""
+        rg = np.random.default_rng(seed); j = rg.uniform(.80, 1.20, k); an = (np.arange(k) + rg.uniform(-.25, .25, k)) / k * 6.283; rows = []; R = align(up); ht = prof[-1][0] - prof[0][0]
+        for i, (y, r_) in enumerate(prof): j = np.clip(j + rg.uniform(-.12, .12, k), .72, 1.28); rows.append(np.c_[np.cos(an + tw * i) * r_ * j * sq[0] + lean[0] * y, np.full(k, y) + rg.uniform(-.5, .5, k) * ht * (.03 if 0 < i < len(prof) - 1 else .006), np.sin(an + tw * i) * r_ * j * sq[1] + lean[1] * y] @ R.T + V(*o))
+        n = len(rows); v = [np.vstack(rows)]; f = []; m = n * k; x = [np.full(m, .08)]
+        for l in range(n - 1):
+            for q in range(k): q4 = [l * k + q, l * k + (q + 1) % k, (l + 1) * k + (q + 1) % k, (l + 1) * k + q]; mid = v[0][q4].mean(0); ctr = (rows[l].mean(0) + rows[l + 1].mean(0)) * .5; v.append((mid + unit(mid - ctr + 1e-9) * rg.uniform(-.02, .035) * ht * .6)[None]); x.append([.95]); f += [[q4[z], q4[(z + 1) % 4], m] for z in range(4)]; m += 1
+        for l in (0, n - 1): v.append(rows[l].mean(0)[None]); x.append([.6]); f += [[l * k + q, l * k + (q + 1) % k, m] for q in range(k)]; m += 1
+        v = np.vstack(v); f = np.array(f); C = catmull([r_.mean(0) for r_ in rows], 60); mc = v[f].mean(1); near = C[cKDTree(C).query(mc)[1]]; nn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); q = (nn * (mc - near)).sum(1) < 0; f[q] = f[q][:, ::-1]; s.put(v, f, np.concatenate(x), paint, bone); return v[f]
+    def fir(s, p, s_, bone, seed, paint, mirror=False):
+        """A small fir: three cones of six sides, 36 triangles."""
+        rg = np.random.default_rng(seed); p = V(*p); k = 6; v, f, u = [], [], []; m = 0
+        for t0, t1, r_ in ((.10, .52, .30), (.36, .78, .23), (.62, 1.0, .15)):
+            a_ = np.arange(k) / k * 6.283 + rg.uniform(0, 1); v += [p + V(np.cos(q) * r_ * s_, t0 * s_, np.sin(q) * r_ * s_) for q in a_] + [p + V(0, t1 * s_, 0), p + V(0, (t0 + .06) * s_, 0)]
+            for q in range(k): f += [[m + q, m + (q + 1) % k, m + k], [m + (q + 1) % k, m + q, m + k + 1]]; u += [True, False]
+            m += k + 2
+        v = np.array(v); f = np.array(f); nn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); bad = (nn[:, 1] < 0) == np.array(u); f[bad] = f[bad][:, ::-1]; s.put(v, f, .6, paint, bone, mirror)
+    def wood(s, TRI, n, bone, size, gap, seed, paint, ok=None):
+        """Firs on the flat places of triangles (n, 3, 3). ok: f(P, N) -> mask. bone: name or f(p)."""
+        rg = np.random.default_rng(seed); N = np.cross(TRI[:, 1] - TRI[:, 0], TRI[:, 2] - TRI[:, 0]); A = np.linalg.norm(N, axis=1); N = N / (A[:, None] + 1e-12); P = TRI.mean(1); m = N[:, 1] > .45
+        if ok is not None: m &= ok(P, N)
+        i = np.nonzero(m)[0]; pts = []
+        if not len(i): return 0
+        for j in rg.choice(i, n * 4, p=A[i] / A[i].sum()):
+            q = rg.dirichlet([1, 1, 1]) @ TRI[j]
+            if len(pts) < n and all(np.linalg.norm(q - z) > gap for z in pts): pts.append(q); s.fir(q - V(0, size * .08, 0), size * rg.uniform(.7, 1.25), bone(q) if callable(bone) else bone, seed * 100 + len(pts), paint)
+        return len(pts)
     def nearbone(s, P):
         """The bone (right side) that moves the skin at each place."""
         bn = [q[0] for q in s.b.bones]; bi = {q: i for i, q in enumerate(bn)}; pr = lambda q, c: bi[q[:-1] + c] if q[-1] in 'LR' and q[:-1] + 'R' in bi else bi[q]; W = forge.skin(s.base, P, len(bn), np.array([[pr(q, 'L'), pr(q, 'R')] for q in bn])); return np.array(bn)[W.argmax(1)]
@@ -171,6 +198,7 @@ class Rock(Beast):
         r = least_squares(lambda x: np.r_[(setx(x) - T) * 10, (x - x0) * W], x0, max_nfev=60); e = np.linalg.norm(setx(r.x) - T)
         if e > .02: print(f'reach {chain[0]}: misses by {e:.3f} m')
         return e
+def needles(P, N, x): i = np.floor(x / 2 + 1e-4); g = noise3(P, 60., 2) - .5; c = ramp(['#0f3a34', '#1f6a4a', '#4fa858', '#b8e070'], np.clip(.42 + .35 * N[:, 1] + .7 * g + .5 * (h01(i, 3) - .5), 0, 1)); return c, .002 * g, np.full(len(P), .85), 0 * c
 def euler(a, b, c): r = lambda i, t: rot(*[np.degrees(t) if k == i else 0 for k in range(3)]); return r(2, c) @ r(1, b) @ r(0, a)
 def deuler(R): return [float(np.arctan2(R[2, 1], R[2, 2])), float(np.arcsin(np.clip(-R[2, 0], -1, 1))), float(np.arctan2(R[1, 0], R[0, 0]))]
 def harden(v, f, ang=16.):

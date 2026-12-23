@@ -18,10 +18,10 @@ b.ell('chest', [0, .98, .02], [.500, .360, .420], .10, rot(16)); b.ell('hips', [
 BR = catmull([V(0, 1.030, .600), V(.16, 1.035, .580), V(.33, .990, .455), V(.50, .960, .220), V(.555, .930, -.040), V(.47, .850, -.270), V(.28, .800, -.450), V(0, .790, -.520)], 26)
 for i in range(25): b.cap('chest' if i < 14 else 'hips', BR[i], BR[i + 1], .050, .050, .055)
 for i in range(1, 25, 2): t = i / 25; o = unit((BR[i] - V(0, .9, 0)) * V(1, .25, 1)); b.cap('chest' if i < 14 else 'hips', BR[i], BR[i] + o * (.075 + .03 * np.sin(PI * t)) + V(0, .02, 0), .038, .014, .030)
-# the shell has grown in layers: three ledges, one above the other, and the sea has eaten pits into it
+# the shell has grown in layers: a ledge above the brim, and the sea has eaten pits into it
 SHC, SHR, SHQ = V(0, .98, .02), V(.500, .360, .420), rot(16); shp = lambda la, az, g=1.: SHC + SHQ @ (V(np.sin(az) * np.cos(la), np.sin(la), np.cos(az) * np.cos(la)) * SHR * g)
 LEDGE = []
-for la, r in ((24, .046), (44, .042), (64, .036)):
+for la, r in ((22, .040),):
     P = [shp(np.radians(la + 3 * np.sin(q * 3 + la)), q, 1.035) for q in np.linspace(0, PI, 15)]; LEDGE += P
     for i in range(14): b.cap('chest', P[i], P[i + 1], r, r, .016)
 RP = np.random.default_rng(8)
@@ -46,15 +46,15 @@ EYES['stalk'] = [(np.cos(a) * 1., np.sin(a) * .92) for a in np.radians(np.arange
 K.look('stalk', at=E0 + ED * .068, look=ED, size=.058, top='#c8581c', low='#ffc24a', pupil='#120a16', lash='#141c34', slit=.62, tall=.50, iris=(.0, .02, .86), tilt=0, lid=.004, glow=.7)
 K.freeze(); F = FireA(K); F.eyes(glow=.6, calm=.3)
 # ================= the garden: rows of golden threads with ears, all in the same warm current
-def ear(p, t, x, P, N): n = .5 + .5 * np.sin(t * 60); c = ramp(['#6a3a1c', '#b8721c', '#dc9a2a', '#f0b840', '#ffb43a', '#fff0b8'], t); hot = smooth(.62, .80, t); return c * (1 - .25 * n * hot * smooth(1., .9, t))[:, None], .002 * n * hot, np.full(len(t), .75), c * lerp(.03, .62, hot)[:, None]
+def ear(p, t, x, P, N): n = .5 + .5 * np.sin(t * 60); c = ramp(['#3a1c14', '#7a4416', '#c07e1c', '#eaa830', '#ffc04a', '#fff2c0'], t); hot = smooth(.62, .80, t); return c * (1 - .25 * n * hot * smooth(1., .9, t))[:, None], .002 * n * hot, np.full(len(t), .75), c * lerp(.02, .85, hot)[:, None]
 F.fn('ear', ear); RG = np.random.default_rng(5); CUR = V(.16, .62, -.42)
 AC = catmull(AL[:3] + [lerp(AL[2], AL[3], .55)], 60); AT = unit3(np.gradient(AC, axis=0)); n0 = V(.55, .55, -.45)
-for i, t in enumerate(np.linspace(.10, .97, 13)):
+for i, t in enumerate(np.linspace(.10, .97, 15)):
     j = int(t * 59); T = AT[j]; o = unit(n0 - T * (n0 @ T)); s_ = np.cross(T, o); bn = 'faR' if t < .40 else 'fbR' if t < .85 else 'fcR'; L0 = np.interp(t, [0, .25, .6, 1], [.24, .38, .50, .34])
-    for k in range(21):
-        a = np.radians((k - 10) * 12.4); d = o * np.cos(a) + s_ * np.sin(a); p, n = K.hit(AC[j], d, .5)
+    for k in range(25):
+        a = np.radians((k - 12) * 10.4); d = o * np.cos(a) + s_ * np.sin(a); p, n = K.hit(AC[j], d, .5)
         if p[0] < .36: continue
-        f = unit(n * .55 + CUR * (1.35 if n[1] > -.2 else .7)); L_ = L0 * (.90 + .10 * np.sin(k * .45)) * RG.uniform(.97, 1.03); K.hard2([p - n * .02, p + f * L_ * .35, p + unit(f + CUR * .35) * L_ * .68, p + unit(f + CUR * .75) * L_ * .90, p + unit(f + CUR * 1.0) * L_ * 1.12], np.array([.95, .80, .66, 1.70, .06]) * .0112, 'ear', bn, True, n=9, seg=5)
+        f = unit(n * .55 + CUR * (1.35 if n[1] > -.2 else .7)); L_ = L0 * (.90 + .10 * np.sin(k * .45)) * RG.uniform(.97, 1.03); K.hard2([p - n * .02, p + f * L_ * .35, p + unit(f + CUR * .35) * L_ * .68, p + unit(f + CUR * .75) * L_ * .90, p + unit(f + CUR * 1.0) * L_ * 1.12], np.array([.95, .80, .66, 1.70, .06]) * .0092, 'ear', bn, True, n=8, seg=4)
 # feelers, short and still
 K.pal('feeler', ['#22406c', '#8a5a6c', '#ff9470'], rough=.7); K.hard2([h(.235, -.030, .130), h(.300, -.060, .230), h(.390, -.120, .310), h(.440, -.230, .340)], np.array([.024, .018, .011, .002]) * H, 'feeler', 'head', True, n=16, seg=7)
 # ================= the vent fire: a turning ring of flames between the claws

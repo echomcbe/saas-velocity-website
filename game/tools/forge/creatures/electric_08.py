@@ -16,11 +16,11 @@ b, B = K.b, K.b.bone; h = K.h
 ARC = even(catmull([V(0, Y + .02, 1.02), V(.36, Y + .022, 1.05), V(.72, Y + .026, 1.19), V(.96, Y + .03, 1.47), V(1.03, Y + .034, 1.82), V(1.00, Y + .038, 2.16)], 100), 40); AW = np.interp(np.linspace(0, 1, 40), [0, .5, 1], [.255, .235, .225])
 for i in range(0, 38, 2): b.slab('head', ARC[i], ARC[i + 2], AW[i], AW[i + 2], V(0, 1, 0), .44, .035)
 b.cut('head', V(1.0, Y + .04, 2.50), V(.42, .42, .19), .03); b.ell('body0', V(0, Y + .07, .86), V(.33, .17, .30), .12); b.cap('head', V(.62, Y + .115, 1.25), V(.94, Y + .105, 1.66), .050, .060, .05); b.cap('head', V(.0, Y + .120, 1.10), V(.60, Y + .115, 1.22), .045, .050, .05)
-b.ell('jaw', V(0, Y - .125, .92), V(.28, .085, .24), .06); K.nos = []; K.nz = .40
-for i in range(5): z = .66 - i * .085; b.slab('body0', V(.445 - .006 * i, Y + .13, z + .02), V(.455 - .006 * i, Y - .11, z - .02), .016, .011, V(0, 0, 1), 1.6, .012, -1)
-for i in range(12): a, a2 = np.linspace(-1.05, 1.05, 13)[i:i + 2]; q_ = lambda a: V(.235 * np.sin(a), Y - .150 - .020 * np.cos(a), .90 + .235 * np.cos(a)); b.slab('jaw', q_(a), q_(a2), .016, .016, V(0, 1, 0), .9, .010, -1)   # the mouth lies under the head
-EG = unit(V(.50, .42, .76)); ER = .066; EC = V(1.075, Y + .085, 1.90); socket(K, 'head', EC, EG, ER, (1.0, .74), lid=1.30, k=.03)
-K.freeze(); ball_eye(F, 'eye_', EC, EG, ER, ('#12306e', '#3a8fe0', '#c8f0ff'), rim='#070c22', white='#141a36', pupil=(.44, .40), size=.88, glow=.4)
+b.ell('jaw', V(0, Y - .135, .93), V(.33, .100, .27), .06); K.nos = []; K.nz = .40
+for i in range(5): z = .66 - i * .085; b.slab('body0', V(.440 - .006 * i, Y + .17, z + .03), V(.450 - .006 * i, Y - .15, z - .03), .021, .015, V(0, 0, 1), 1.8, .010, -1)
+for i in range(12): a, a2 = np.linspace(-1.25, 1.25, 13)[i:i + 2]; q_ = lambda a: V(.300 * np.sin(a), Y - .165 + .030 * np.cos(a), .93 + .262 * np.cos(a)); b.slab('jaw', q_(a), q_(a2), .024, .024, V(0, 1, 0), .9, .010, -1)   # the mouth lies under the head
+EG = unit(V(.80, .26, .54)); ER = .062; EC = V(1.165, Y + .070, 1.93); socket(K, 'head', EC, EG, ER, (1.0, .74), lid=1.30, k=.03)
+K.freeze(); ball_eye(F, 'eye_', EC, EG, ER, ('#12306e', '#3a8fe0', '#c8f0ff'), rim='#070c22', white='#0c1024', pupil=(.60, .30), size=.95, glow=.35)
 # ------------------------------------------------------------ iron sand: blade beside blade along the field lines
 def p_sand(p, t, x, P, N): n = noise3(P, 60., 2) - .5; c = ramp(['#151226', '#201b3a', '#3a3270', '#8f7bff'], np.clip(.10 + .62 * t ** 1.6 + .25 * (1 - np.abs(x * 2 - 1)) * .6 + .35 * n, 0, 1)); e = hexc('#8f7bff')[None] * (smooth(.62, 1., t) * .55 + smooth(.10, 0, t) * .35)[:, None]; return c, .0018 * n, np.full(len(t), .62), e
 F.fn('sand', p_sand); F.fn('grain', lambda p, t, x, P, N: (np.tile(hexc('#5a4cb0'), (len(t), 1)), 0 * t, 0 * t + .6, np.tile(hexc('#8f7bff') * .5, (len(t), 1))))
@@ -36,7 +36,7 @@ for i in range(N2): t = i / (N2 - 1); z = lerp(.46, .04, t); L_ = 1.16 * (1 - .5
 for s_, n_, k_ in ((1, 9, 1.), (-1, 7, .66)):   # the tail: two sheaves of lines that part
     for i in range(n_): t = i / (n_ - 1); L_ = k_ * lerp(1.02, .42, t ** .8); o = V(0, Y + .08 + s_ * .012, -1.84 - .012 * i); blade([o + V(0, 0, .12), o + V(0, s_ * .16 * L_, -.16 * L_ - .02 * i), o + V(0, s_ * .58 * L_, -.42 * L_ - .03 * i), o + V(0, s_ * 1.0 * L_, -.62 * L_ - .035 * i)], .034, 'body5', (1, 0, 0), False, 3)
 # dense combs of iron filings: they begin at the horseshoe, follow its lines over the back and thin out to the tail
-def bristle(p, n, d, l, r, bone, mirror): p = p - n * .012; e = unit(n * .80 + d * .60); F.tube([p, p + e * l * .55, p + e * l * .85 + d * l * .22], [r, r * .8, r * .1], 'sand', bone, seg=4, m=4, mirror=mirror)
+def bristle(p, n, d, l, r, bone, mirror): p = p - n * .012; e = unit(n * .80 + d * .60); F.tube([p, p + e * l * .55, p + e * l * .85 + d * l * .22], [r, r * .8, r * .1], 'sand', bone, seg=3, m=4, mirror=mirror)
 bz = lambda z: 'body0' if z > .62 else 'body1' if z > .18 else 'body2' if z > -.28 else 'body3' if z > -.85 else 'body4'
 for k, a in enumerate((14, 30, 46, 62)):
     zs = np.linspace(.92 - .05 * k, -1.35 + .16 * k, 58 - 4 * k)
@@ -46,6 +46,11 @@ for k, off in enumerate((-.62, -.22, .18, .56)):
     for i in np.linspace(1, 30 if k != 3 else 25, 38):
         p0, t0 = at(ARC, i), at(ta, i); sd = unit(np.cross(V(0, 1, 0), t0)); p, n = K.hit(p0 + sd * np.interp(i, np.arange(40), AW) * off, V(0, 1, 0), .6)
         if np.linalg.norm(p - EC) > .14: bristle(p, n, unit(-t0 * .7 - V(0, 0, .5)), .052 * (1 + .25 * np.sin(i * .9)) * (.35 + .65 * smooth(31, 24, i)), .0088, 'head', True)
+# the mane of iron: a dense tall crest from the bar of the head over nape and back, filing beside filing, highest at the shoulders
+for k, a in enumerate((0, 6.5, 13)):
+    zs = np.linspace(.98, -1.30, 104 - 14 * k)
+    for i, z in enumerate(zs): t = i / (len(zs) - 1); p, n = K.hit(V(0, Y + .02, z), V(np.sin(np.radians(a)), np.cos(np.radians(a)), 0), 1.); l = np.interp(t, [0, .10, .30, .62, .85, 1], [.12, .24, .40, .30, .15, .05]) * (1 - .22 * k) * (1 + .20 * np.sin(i * .52 + k) + .10 * np.sin(i * 1.7)); bristle(p, n, V(.05 * k, .03, -1), l, .0135, bz(z), k > 0)
+for i in np.linspace(.5, 27, 46): p0, t0 = at(ARC, i), at(ta, i); p, n = K.hit(p0, V(0, 1, 0), .6); bristle(p, n, unit(-t0 * .7 - V(0, 0, .6)), (.17 * smooth(29, 8, i) + .05) * (1 + .22 * np.sin(i * 1.9)), .0125, 'head', True)
 # ------------------------------------------------------------ three clear lines from pole to pole
 tip = ARC[-1] - V(0, 0, .14); B('ring1', 'head', V(0, Y + .045, 2.05))
 def fld(u, v): x = np.abs(u * 2 - 1); c = ramp(['#ff5a50', '#ff9a90', '#b9a4ff', '#e6e8ff', '#ffffff'], v); core = np.exp(-(x / .11) ** 2); a = np.exp(-(x / .42) ** 2) * .42 + core * .58; return mix(c, hexc('#ffffff'), core * .5), c * (.5 + .5 * core)[:, None], a * smooth(0, .05, v) * smooth(1, .95, v) * smooth(1, .8, x)
@@ -55,9 +60,10 @@ for q in range(3): hg = (-.02, .20, .44)[q]; zf = (2.24, 2.40, 2.44)[q]; x1 = (.
 yb = lambda P: (P[:, 1] - Y - .03) / np.interp(P[:, 2], [-1.95, -1.2, -.65, -.1, .4, .85, 1.1], [.055, .165, .26, .32, .32, .22, .13])
 belly = lambda A, N, q, P: (smooth(-.12, -.50, yb(P) + .10 * np.sin(P[:, 2] * 3.2)) * (P[:, 2] < 1.6), hexc('#dfe8f4'), 0.)
 def lines(A, N, q, P): v = yb(P); w = v * 3.4 + .25 * np.sin(P[:, 2] * 1.7); d = np.abs((w % 1) - .5); return smooth(.10, .045, d) * smooth(-.35, -.10, v) * smooth(.95, .75, v) * smooth(1.0, .7, P[:, 2]) * smooth(-1.9, -1.5, P[:, 2]) * .55, hexc('#79a6d8'), 0.
-pol = lambda A, N, q, P: (smooth(1.62, 1.72, P[:, 2] + .10 * (noise3(P, 7., 3) - .5)) * (A[:, 0] > .6), np.where(P[:, :1] > 0, hexc('#eef1f5')[None], hexc('#cf2f38')[None]), .10)
-speck = lambda A, N, q, P: (smooth(.66, .74, noise3(P, 26., 2)) * smooth(-.2, .3, yb(P)) * .55, hexc('#8fb4d6'), 0.); rough_ = lambda A, N, q, P: (smooth(.60, .72, noise3(P, 9., 3)) * .5, hexc('#14284e'), 0.)
-K.coat('#2c537f', '#1d3b66', '#152a50', 'hide', .055, 1.5, marks=[rough_, speck, lines, belly, pol], tone=.42, gap=.65, mouthc='#2a1424')
+pol = lambda A, N, q, P: (smooth(1.62, 1.72, P[:, 2] + .10 * (noise3(P, 7., 3) - .5)) * (A[:, 0] > .6), np.where(P[:, :1] > 0, ramp(['#a9b4c4', '#e6ebf2'], noise3(P, 11., 3))[:], ramp(['#6a1420', '#a8202c', '#c8323a'], noise3(P, 11., 3))), .05)
+speck = lambda A, N, q, P: (smooth(.66, .74, noise3(P, 48., 2)) * smooth(-.2, .3, yb(P)) * .40, hexc('#8fb4d6'), 0.); rough_ = lambda A, N, q, P: (smooth(.60, .72, noise3(P, 9., 3)) * .5, hexc('#14284e'), 0.)
+K.coat('#2c537f', '#1d3b66', '#152a50', 'hide', .034, 1.7, marks=[rough_, speck, lines, belly, pol], tone=.42, gap=.65, mouthc='#2a1424')
 K.pose = {'body1': [.22, .02, -.30], 'head': [.14, .10, .02], 'body2': [0, -.10, 0], 'body3': [.02, -.20, 0], 'body4': [.03, -.26, 0], 'body5': [.02, -.24, 0], 'pfR': [0, 0, .22], 'pfL': [0, 0, .14]}
 wonder(K, trace='sparks', power=(0, Y + .25, 2.35), reach=.75)
 F.save(res=.0125, tris=52000)
+import json; J_ = json.load(open(sys.argv[1] + '.json')); J_['H'] = 1.9; J_['hc'] = [0., Y, 1.55]; json.dump(J_, open(sys.argv[1] + '.json', 'w'))   # his head is the whole horseshoe

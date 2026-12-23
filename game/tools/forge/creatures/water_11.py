@@ -20,7 +20,7 @@ B('root', None, [0, 0, 0]); B('hips', 'root', [0, .32, -.34]); B('spine', 'hips'
 TZ = [(0, .325, -.46), (0, .315, -.62), (0, .315, -.80), (0, .33, -.98), (0, .36, -1.16), (0, .40, -1.34)]
 for i in range(6): p_ = B(f'tail{i}', p_, TZ[i])
 # ------------------------------------------------ a small soft body
-b.ell('chest', (0, .345, .04), (.165, .155, .19), .10); b.ell('spine', (0, .335, -.14), (.172, .160, .22), .10); b.ell('hips', (0, .335, -.34), (.145, .138, .18), .10); b.cap('neck', (0, .37, .10), (0, .48, .27), .118, .135, .10)
+b.ell('chest', (0, .345, .04), (.175, .172, .20), .10); b.ell('spine', (0, .335, -.14), (.185, .180, .23), .10); b.ell('hips', (0, .335, -.34), (.160, .158, .19), .10); b.cap('neck', (0, .37, .10), (0, .48, .27), .118, .135, .10)
 tr = [.122, .108, .090, .068, .044, .012]; T = [V(0, .32, -.38)] + [V(*q) for q in TZ]
 for i in range(4): b.cap('hips' if i == 0 else f'tail{i-1}', T[i], T[i + 1], ([.13] + tr)[i], ([.13] + tr)[i + 1] if i < 3 else .034, .05)
 # legs: plump at the shoulder, slim wrists, four long finger tips it walks on
@@ -34,11 +34,11 @@ e_, c_ = K._e, K._c
 e_('head', (0, .020, -.02), (.255, .180, .225), .08); e_('head', (0, -.020, .130), (.205, .118, .130), .08); e_('head', (.165, -.035, .030), (.130, .118, .150), .08); e_('head', (.140, .110, .030), (.095, .060, .080), .09); c_('head', (0, .060, .19), (0, .150, .02), .060, .070, .09)
 e_('jaw', (0, -.105, .085), (.200, .062, .150), .06); K.nos = []; K.nz = .26
 LN = lambda x: -.090 - .25 * x ** 2 + 5. * x ** 4      # the wide mouth line, nearly level
-K.look('big', at=(.178, .048, .180), look=(.50, .06, .86), size=.100, top='#0c4a5e', low='#8ff4ee', tilt=9, lid=0, slit=0, lash='#8a3f5e')
+K.look('big', at=(.178, .048, .180), look=(.50, .06, .86), size=.080, top='#0c4a5e', low='#8ff4ee', tilt=9, lid=0, slit=0, lash='#d9899c')
 def eye(x, y, shape, **k):
-    c, e = hero._ep(x, y, shape, top='#12657e', low='#7df0ea', pupil='#060a12', lash='#8a3f5e', slit=0, iris=(-.04, -.02, .76), glow=.35, spark=0, edge=.055); r = np.hypot(x + .04, y + .02) / .76; c[..., :3] = mix(c[..., :3], CORAL, gauss(r - .95, .07) * .5); c, e = alive(c, e, x, y, iris=(-.04, -.02, .76), pupil=(.60, .64), edge=.055); rp = .5 + .5 * np.sin(r * 30. + 1.2 * np.sin(np.arctan2(y, x) * 3)); m = (smooth(.52, .62, r) * smooth(1., .9, r))[..., None]; c = np.array(c); c[..., :3] = c[..., :3] * (1 + m * (.55 * rp[..., None] - .22)); return pupil((c, e), x, y, (-.04, .02), (.42, .45), '#0a1a2a')
+    c, e = hero._ep(x, y, shape, top='#12657e', low='#7df0ea', pupil='#060a12', lash='#d9899c', slit=0, iris=(-.04, -.02, .76), glow=.35, spark=0, edge=.055); r = np.hypot(x + .04, y + .02) / .76; c[..., :3] = mix(c[..., :3], CORAL, gauss(r - .95, .07) * .5); c, e = alive(c, e, x, y, iris=(-.04, -.02, .76), pupil=(.60, .64), edge=.055); rp = .5 + .5 * np.sin(r * 30. + 1.2 * np.sin(np.arctan2(y, x) * 3)); m = (smooth(.52, .62, r) * smooth(1., .9, r))[..., None]; c = np.array(c); c[..., :3] = c[..., :3] * (1 + m * (.55 * rp[..., None] - .22)); return pupil((c, e), x, y, (-.04, .02), (.42, .45), '#0a1a2a')
 hero._ep = hero.eye_paint; hero.eye_paint = eye
-K.fold(.006, .010, .10); K.freeze(); K.eyeout = .007
+K.fold(.004, .005, .06); K.freeze(); K.eyeout = .007
 MX = np.linspace(0, .225, 14); MP = []      # a fine groove for the smile, right round the snout, up at the corners
 for x in MX: o = h(x, LN(x), .75)[None]; r = rays(K.base, o, V(0, 0, -1), .8, 160)[0]; MP.append(o[0] - V(0, 0, 0 if np.isnan(r) else r))
 MP = np.array(MP)
@@ -87,9 +87,9 @@ for g_ in (fin(1, -.02, [.0, .10, .19, .25, .28, .25, .12]), fin(-1, -.50, [.0, 
     m_, n_ = g_.shape[:2]; j0 = int(np.argmax(g_[0, :, 2] < -.90)); draw(g_[-1, j0::2], .0060); None
     for j in np.linspace(j0 + 1, n_ - 3, 9).astype(int): draw(g_[::2, j], .0036); knots.append(g_[-1, j])
 draw([(0, .333, -.95), (0, .345, -1.08), (0, .375, -1.22), (0, .405, -1.36)], .0060)
-for i in range(3): o = [orb(p_, .0105, 6, 8) for p_ in knots if (-p_[2] > (.0, .98, 1.16)[i]) and (-p_[2] <= (.98, 1.16, 9)[i])]; v, f, u = shoal(o); W.blobs(v, f, u, lightpaint, f'tail{i + 3}', 'light', 16)
+for i in range(3): o = [orb(p_, .0105, 6, 8) for p_ in knots if (-p_[2] > (.0, .98, 1.16)[i]) and (-p_[2] <= (.98, 1.16, 9)[i])]; W.blobs(*shoal(o), lightpaint, f'tail{i + 3}', 'light', 16) if o else None
 # ------------------------------------------------ the reef inside, and the drop in its breast
-RP = lambda t, q, P: (ramp(['#ff4f70', '#ff7a88', '#ffc0b8', '#fffaf0'], t), 1, ramp(['#ff3058', '#ff6a7c', '#ffb8a8', '#fff4e8'], t) * .95)
+RP = lambda t, q, P: (ramp(['#e01f48', '#ff3f5c', '#ff6f66', '#ffc8a8'], t), 1, ramp(['#c01038', '#ff2848', '#ff4a48', '#ffb088'], t) * .8)
 def branch(p, d, L_, r, dep, out):
     q = [p]; d = unit(d); k = rg.normal(size=3) * .22
     for i in range(3): d = unit(d + k * .5 + V(0, .10, 0)); q.append(q[-1] + d * L_ / 3)
@@ -97,8 +97,8 @@ def branch(p, d, L_, r, dep, out):
     if dep == 2: v, f, u = orb(q[-1], r * 1.15, 5, 6); u[:, 0] = 1.; out.append((v, f, u)); return
     for a in (-.55, .55): s = unit(np.cross(d, V(1, .1, .2) if dep else V(.2, .1, 1))); branch(q[-1], d * np.cos(a) + s * np.sin(a) + rg.normal(size=3) * .18, L_ * .72, r * .74, dep + 1, out)
 W.tube([(0, .36, .10), (0, .325, -.10), (0, .315, -.34), (0, .318, -.60), (0, .325, -.82), (0, .335, -.96)], [.010, .015, .014, .012, .009, .005], lambda t, q, P: (ramp(['#ff5a74', '#ffb0b0', '#fff0ea'], t), 1, ramp(['#ff4060', '#ff9a9a', '#ffe0d8'], t) * .5), ['chest', 'spine', 'hips', 'tail0', 'tail1', 'tail2', 'tail3'], 'reef', 6, 30, 16)
-for z, bn, L_ in ((-.05, 'spine', .080), (-.17, 'spine', .086), (-.29, 'hips', .080), (-.41, 'hips', .068), (-.55, 'tail0', .056), (-.70, 'tail1', .048), (-.86, 'tail2', .038)):
-    for sx in (-1, 1): o = []; branch(V(.0, .285, z), V(.80 * sx, .62, .1), L_, .0135 * (L_ / .08) ** .5, 0, o); v, f, u = shoal(o); W.blobs(v, f, u, RP, bn, 'reef', 16)
+for z, bn, L_ in ((-.05, 'spine', .112), (-.17, 'spine', .118), (-.29, 'hips', .110), (-.41, 'hips', .094), (-.55, 'tail0', .076), (-.70, 'tail1', .062), (-.86, 'tail2', .046)):
+    for sx in (-1, 1): o = []; branch(V(.0, .235 + .03 * (z < -.45), z), V(.80 * sx, .62, .1), L_, L_ * .165, 0, o); v, f, u = shoal(o); W.blobs(v, f, u, RP, bn, 'reef', 16)
 for (o_, *_) in FANS:      # the gills go on inside the clear neck, down to the heart
     a_ = h(*o_); W.tube([a_ * V(.92, 1, 1), a_ * V(.55, .93, .85), V(.05, .40, .17), V(0, .355, .08)], [.026, .020, .014, .008], lambda t, q, P: (ramp(['#ff6f82', '#ff4f70', '#ffb8b0'], t), 1, ramp(['#c03050', '#ff4a68', '#ffc8b8'], t) * .7), ['head', 'neck', 'chest'], 'reef', 7, 18, 16, mirror=False); W.tube([a_ * V(-.92, 1, 1), a_ * V(-.55, .93, .85), V(-.05, .40, .17), V(0, .355, .08)], [.026, .020, .014, .008], lambda t, q, P: (ramp(['#ff6f82', '#ff4f70', '#ffb8b0'], t), 1, ramp(['#c03050', '#ff4a68', '#ffc8b8'], t) * .7), ['head', 'neck', 'chest'], 'reef', 7, 18, 16)
 # ------------------------------------------------ the drop of the old canals, its heart
@@ -122,9 +122,11 @@ def coat(A, N, q, P, Na):
     dt, dj = KD(np.array(FR)).query(X_); r = np.array([.0115, .0085, .010, .010, .0080, .0070])[dj]; k = smooth(1.15, .85, dt / r); c = mix(c, HOT, k * .75); ns = smooth(1.2, .8, np.hypot((X_[:, 0] - .040) / .010, (X_[:, 1] - .012) / .0065)) * (q[:, 2] > .15); c = mix(c, WINE, ns)
     dm, jm = MT.query(A); mw = .0075 * (1 - .75 * (jm / 299.) ** 3); mo = smooth(mw * 1.2, mw * .7, dm); c = mix(c, WINE, mo * .9); pass
     toe = smooth(.075, .015, y); c = mix(c, X('#ff7f90'), toe * .8); c = c * (1 + .14 * w2 + .08 * w3)[:, None]
-    hh = np.exp(-(np.linalg.norm((A - V(0, .345, .10)) / V(.10, .09, .11), axis=1)) ** 2); em = c * (.05 + .16 * (1 - hd))[:, None] + AQUA * (hh * .30)[:, None] + X('#ff5a78') * (v_ * .16)[:, None]; return c, .0010 * w3 - .002 * k, em
+    hh = np.exp(-(np.linalg.norm((A - V(0, .345, .10)) / V(.10, .09, .11), axis=1)) ** 2); rm = smooth(.55, 1., np.sqrt(np.clip(1 - Na[:, 0] ** 2, 0, 1))) ** 2 * smooth(.38, .20, z) * smooth(.12, .20, y); c = mix(c, X('#fff0f0'), rm * .65); em = c * (.05 + .10 * (1 - hd) + .38 * rm)[:, None] + AQUA * (hh * .30)[:, None] + X('#ff5a78') * (v_ * .16)[:, None]; return c, .0010 * w3 - .002 * k, em
 K.paint(coat, mouthc='#8c2747')
-K.glass = lambda P, N: lerp(1., .13 + .50 * smooth(.45, 1., np.sqrt(np.clip(1 - N[:, 0] ** 2, 0, 1))) ** 2 + .15 * smooth(.19, .26, np.abs(P[:, 0])), smooth(.42, .22, P[:, 2] + .15 * (P[:, 1] - .45)))
+def glass(P, N):      # clear in the middle, bright and dense at the edge; the legs turn from pink to glass on their way up
+    rim = smooth(.55, 1., np.sqrt(np.clip(1 - N[:, 0] ** 2, 0, 1))); leg = smooth(.17, .22, np.abs(P[:, 0])); a = lerp(.12 + .62 * rim ** 2, lerp(.35, 1., smooth(.26, .09, P[:, 1])), np.maximum(leg, smooth(.17, .10, P[:, 1]))); return lerp(1., a, smooth(.42, .22, P[:, 2] + .15 * (P[:, 1] - .45)))
+K.glass = glass
 K.pose = dict(chest=[-.04, .06, .03], neck=[-.10, .32, 0], head=[.04, .42, -.13], faR=[-.95, -.25, .30], fbR=[-.75, .1, .2], faL=[.25, .05, 0], fbL=[-.20, 0, 0], baR=[-.30, 0, 0], bbR=[.30, 0, 0], baL=[.25, 0, 0], bbL=[-.25, 0, 0], hips=[.06, -.04, 0], tail0=[.10, -.08, 0], tail1=[.12, -.10, 0], tail2=[.10, -.10, 0], tail3=[.04, -.10, 0], tail4=[-.04, -.08, 0])
 W.done()
 from wonder import wonder

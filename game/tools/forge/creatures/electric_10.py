@@ -9,10 +9,10 @@ import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 from electric_a_kit import *
 from wonder import wonder
 K = Beast('electric_10'); GLOW = '#ffdd33'; F = Volt(K, ('#ffc21e', '#fff6c8')); g = np.random.default_rng(10)
-H = .62; GC, GR_ = V(0, 1.30, -.34), .56
+H = .74; GC, GR_ = V(0, 1.30, -.34), .56
 lg = lambda a, k, r1, r2, up: [(.10 * np.sin(np.radians(a)) + .05, .90, .30 + .13 * np.cos(np.radians(a))), (r1 * np.sin(np.radians(a)), up, .22 + r1 * np.cos(np.radians(a))), (r2 * .93 * np.sin(np.radians(a)), .52, .22 + r2 * .93 * np.cos(np.radians(a))), (r2 * np.sin(np.radians(a)) * 1.04, .004, .22 + r2 * np.cos(np.radians(a)) * 1.04)]
-K.bug(head=((0, .955, .520), (.165, .140, .135), 0), thorax=((0, .930, .300), (.150, .115, .175), 0), abdomen=[((0, 1.000, .10), (.055, .055, .10), 30)], legs=[lg(32, 0, .62, 1.02, 1.50), lg(68, 0, .66, 1.12, 1.66), lg(108, 0, .68, 1.18, 1.62), lg(146, 0, .74, 1.28, 1.40)], legr=(.026, .0185, .0125, .0050), H=H, neck=.10, k=.015)
-b, B = K.b, K.b.bone; h = K.h; K.hc = V(0, .955, .500)
+K.bug(head=((0, .965, .560), (.198, .168, .160), 0), thorax=((0, .930, .300), (.150, .115, .175), 0), abdomen=[((0, 1.000, .10), (.055, .055, .10), 30)], legs=[lg(60, 0, .66, 1.16, 1.46), lg(86, 0, .66, 1.16, 1.66), lg(114, 0, .68, 1.18, 1.62), lg(148, 0, .74, 1.28, 1.40)], legr=(.027, .0165, .0088, .0030), H=H, neck=.10, k=.015)
+b, B = K.b, K.b.bone; h = K.h; K.hc = V(0, .965, .540)
 b.ell('head', h(0, .10, .02), V(.200, .150, .190) * H, .06 * H); b.ell('head', h(.120, -.075, .10), V(.115, .100, .120) * H, .05 * H); b.ell('head', h(.048, -.150, .175), V(.052, .070, .055) * H, .02 * H)   # round brow, cheeks, two soft jaws
 EG = unit(V(.30, .06, .95)); ER = .104 * H; K.freeze(); EC = seat(K, h(.100, .010, .02), EG, ER, .30); b.ell('head', EC - EG * ER * .30, V(1, 1, 1) * ER * 1.10, .02); K.freeze()
 ball_eye(F, 'eye_', EC, EG, ER, ('#0b2a6e', '#1f8fc0', '#a8fff0'), rim='#060a20', white='#0c1238', pupil=(.62, .62), size=1.02, glow=.35)
@@ -22,15 +22,16 @@ F.fn('gem', p_gem)
 for x, y, r in ((.040, .175, .030), (.108, .185, .025), (.168, .160, .019)): p, n = K.hit(h(0, .02, 0), V(x, y - .02, .13), .3); K.ball(p + n * r * .25 * H, r * H, 'gem', 'head', True)
 # ------------------------------------------------------------ the globe
 B('globe', 'tail0', GC); COL = dict(navy=['#0f1a4a', '#22388a', '#3f5cc0'], rose=['#8a1f5a', '#e2508e', '#ffa8c4'], aqua=['#0a6a7c', '#22bcc4', '#9af4ea'], lemon=['#c07a0c', '#ffcf2a', '#fff3a8'], lila=['#4a2c94', '#8f6ce0', '#d4c0ff'])
-def silk(cs, lit=0.):
+def silk(cs, lit=0.):   # a skein: seventeen spun strands side by side, each with its own tone, and the light of silk running across them
+    cs_ = sum(map(ord, cs[1])) % 17
     def f(p, t, x, P, N):
-        u = x * 2 - 1; th = .5 + .5 * np.cos(x * 2 * np.pi * 9); n1 = noise3(P, 5., 3) - .5; c = ramp(cs, np.clip(.50 + .34 * (1 - u ** 2) - .16 + .22 * N[:, 1] + .30 * n1, 0, 1)); c = c * (1 - .30 * (1 - th))[:, None] * (1 - .55 * smooth(.80, 1., np.abs(u)))[:, None]; e = c * (.05 + lit * (.35 + .65 * th))[:, None]; return c, .0016 * th, np.full(len(t), .62), e
+        u = x * 2 - 1; ns = 17; k_ = np.floor(x * ns + .5); sh = np.modf(np.abs(np.sin(k_ * 12.99 + cs_ * 7.1) * 43758.5))[0]; tw = np.sin((x * ns - .5) * 2 * np.pi + t * 900.); th = np.clip(.5 + .5 * np.cos(x * 2 * np.pi * ns), 0, 1) ** .6 * (.86 + .14 * tw); sheen = np.exp(-((np.abs(N @ unit(V(.30, .74, .60))) - .97) / .055) ** 2) + .5 * smooth(.62, .74, noise3(P, 7., 2)); n1 = noise3(P, 5., 3) - .5; c = ramp(cs, np.clip(.50 + .34 * (1 - u ** 2) - .16 + .22 * N[:, 1] + .30 * n1, 0, 1)); c = c * (.84 + .34 * sh)[:, None]; c = mix(c, hexc(cs[2]), np.clip(sheen * th * .55, 0, 1)); c = c * (1 - .62 * (1 - th))[:, None] * (1 - .55 * smooth(.80, 1., np.abs(u)))[:, None]; e = c * (.05 + lit * (.35 + .65 * th))[:, None]; return c, .0024 * th, np.full(len(t), .46), e
     return f
 for n_, cs in COL.items(): F.fn('s_' + n_, silk(cs))
 F.fn('s_lit', silk(['#ffb81e', '#ffe45a', '#fffbe0'], .75)); F.fn('core', lambda p, t, x, P, N: (lambda k: (mix(np.tile(hexc('#0b1236'), (len(t), 1)), hexc('#ffb43c'), k * .0), 0 * t, 0 * t + .9, hexc('#ff9a2a')[None] * 0 * k[:, None]))(0 * t)); K.ball(GC, GR_ * .985, 'core', 'globe', False)
 def band(ax, off, w, lay, pal, m=84, bone='globe'):
     ax = unit(V(*ax)); a = np.linspace(0, 2 * np.pi, m); e1 = unit(np.cross(ax, V(.3, .2, 1.))); e2 = np.cross(ax, e1); X = np.linspace(-1, 1, 5); R_ = GR_ + .0075 * lay; G = []
-    for x in X: o = off + x * w; q = np.sqrt(max(1e-4, 1 - (o / GR_) ** 2)); d = (e1 * np.cos(a)[:, None] + e2 * np.sin(a)[:, None]) * q + ax * (o / GR_); G.append(GC + d * (R_ + .011 * (1 - x * x) - .006 * (abs(x) > .9)))
+    for x in X: o = off + x * w; q = np.sqrt(max(1e-4, 1 - (o / GR_) ** 2)); d = (e1 * np.cos(a)[:, None] + e2 * np.sin(a)[:, None]) * q + ax * (o / GR_); G.append(GC + d * (R_ + .0075 * (1 - x ** 4) - .006 * (abs(x) > .9)))
     G = np.stack(G, 1); v = G.reshape(-1, 3); f = gridf(m, 5); f = f if np.cross(v[f[0, 1]] - v[f[0, 0]], v[f[0, 2]] - v[f[0, 0]]) @ (v[f[0]].mean(0) - GC) > 0 else f[:, ::-1]; F.mesh(v, f, pal, np.repeat(np.linspace(0, 1, m), 5), np.tile(X * .5 + .5, m), bone)
 GP = [((1, .15, .1), 'navy', 6, 0), ((.1, 1, .2), 'lila', 6, 0), ((.2, .1, 1), 'navy', 6, 1), ((.75, .65, .1), 'aqua', 4, .06), ((-.6, .7, .35), 'rose', 4, -.05), ((.55, -.35, .75), 'navy', 4, .10), ((-.8, .15, .6), 'lila', 3, .02), ((.18, .80, -.58), 'rose', 3, .14), ((.92, .30, .26), 'aqua', 3, -.16), ((-.30, .93, .22), 'lemon', 3, -.10), ((.62, .55, -.56), 'navy', 3, .02)]
 for l, (ax, c, k, off) in enumerate(GP):
@@ -46,14 +47,14 @@ for sx, c in ((1, 's_lemon'), (-1, 's_rose')):
     strip([u_(0, .0, .03), u_(.14 * sx, -.03, .12), u_(.27 * sx, -.13, .16), u_(.38 * sx, -.17, .26), u_(.50 * sx, -.12, .30)], [.032, .058, .066, .062, .030], c, 'veil1', (0, 1, 0))
 K.ball(top + V(0, .012, .02), .052, 's_lit', 'veil1', False, sq=(1.15, .95, .9))
 # ------------------------------------------------------------ the speaking thread
-u = np.linspace(0, 1, 170); a0, a1 = V(.50, 1.42, .02), V(-.47, 1.52, .02); ctr = lerp(a0, a1, .5) + V(0, -.12, 0); C = catmull([a0, V(.62, 1.62, .34), V(.34, 1.80, .62), V(0, 1.82, .72), V(-.34, 1.82, .60), V(-.60, 1.70, .30), a1], 170); C[:, 1] += .075 * np.sin(u * 2 * np.pi * 11) * np.sin(np.pi * u) ** 1.5 * (.45 + .55 * np.sin(u * 2 * np.pi * 1.5 + .4) ** 2)
-F.fn('voice', lambda p, t, x, P, N: (np.tile(hexc('#fff0a0'), (len(t), 1)), 0 * t, 0 * t + .8, np.tile(hexc('#ffe88a'), (len(t), 1)))); B('veil2', 'globe', C[85]); F.tube(C, .0095, 'voice', 'veil2', seg=6, raw=True); F.ribbon('halo', C, .052, 'veil2', cross=2); B('orb1', 'veil2', C[60]); K.ball(C[60], .034, 'voice', 'orb1', False)
+u = np.linspace(0, 1, 170); a0, a1 = V(.50, 1.42, .02), V(-.47, 1.52, .02); ctr = lerp(a0, a1, .5) + V(0, -.12, 0); C = catmull([a0, V(.62, 1.62, .34), V(.34, 1.80, .62), V(0, 1.82, .72), V(-.34, 1.82, .60), V(-.60, 1.70, .30), a1], 170)
+F.fn('voice', lambda p, t, x, P, N: (np.tile(hexc('#fff0a0'), (len(t), 1)), 0 * t, 0 * t + .8, np.tile(hexc('#ffe88a'), (len(t), 1)))); B('veil2', 'globe', C[85]); F.tube(C, .0105, 'voice', 'veil2', seg=6, raw=True); F.ribbon('halo', C, .078, 'veil2', cross=2); B('orb1', 'veil2', C[60]); K.ball(C[60], .034, 'voice', 'orb1', False)
 # ------------------------------------------------------------ velvet, and legs that conduct
 JT = []
 for i in range(4): JT += [q[0] and K.b.bones[K.b.names[f'l{i}{c}R']][2] for q, c in (((1,), 'b'), ((1,), 'c'))]
 JT = np.array(JT); legm = lambda A: smooth(.26, .34, np.linalg.norm(A - V(0, .92, .36), axis=1))
 bandm = lambda A, N, q, P: (legm(A) * smooth(.35, .55, .5 + .5 * np.cos(A[:, 1] * 2 * np.pi * 7)) * smooth(1.35, .5, A[:, 1]), hexc('#2fb8d0'), .18)
 K.coat('#26388c', '#1a2668', '#141c52', 'fur', .024, .5, marks=[lambda A, N, q, P: (legm(A), ramp(['#fff0a0', '#3fd0d8', '#2446a8', '#1b2668'], np.clip(A[:, 1] / 1.1, 0, 1)), 0.), bandm, lambda A, N, q, P: (legm(A) * smooth(.16, .02, A[:, 1]), hexc('#ffe45a'), .8), K.m_dots('#ffe45a', JT, .034, .75), K.m_head('#8fd8f0', (0, .02, .22), (.030, .10, .08), .5), K.m_head('#5a78d8', (.048, -.17, .20), (.05, .05, .08), .5)], tone=.2, gap=.35, mouthc='#0a0c24')
-K.pose = {'chest': [-.06, .06, 0], 'head': [.04, .30, .08], 'l0aR': [-.10, .30, .12], 'l0bR': [-.10, 0, .05]}
+K.pose = {'chest': [-.06, .06, 0], 'head': [.04, .30, .08], 'l0aR': [-.05, .06, .04]}
 wonder(K, trace='sparks', power=tuple(C[85]), reach=.32, flow=['s_lemon'])
 F.save(res=.0060, tris=52000)

@@ -162,12 +162,12 @@ def near(LN, A, N, deep=.07):
 class Fleece:
     """A coat of cloud for a solid body: each tuft is a painted cumulus on a small dome that wraps the skin, with a second sheet standing up in it, so that the outline breaks into air too.
     Fl = Fleece(F, {'top': palette, 'low': palette, 'lit': palette}); Fl.tuft(p, n, up, size, 'top', bone); the picture names get two seeds each. 'lit' ones carry light inside."""
-    def __init__(s, F, pals, size=.34, hot='#7fa8ff', warp=.10, S=512, grain=2.3):
+    def __init__(s, F, pals, size=.34, hot='#7fa8ff', warp=.10, S=512, grain=1.15):
         s.F = F; s.g = np.random.default_rng(3); s.n = []
         for i, (k, pal) in enumerate(pals.items()):
             for j in (0, 1):
                 r = np.random.default_rng(10 * i + j + 1); segs = [((.34, .44), (.66, .46), .17, .17)] + [((.5 + .22 * np.cos(a), .47 + .16 * np.sin(a)), (.5 + .33 * np.cos(a + .3), .48 + .30 * np.sin(a + .3)), .12 * r.uniform(.8, 1.2), .06 * r.uniform(.5, 1.2)) for a in np.linspace(0, 2 * np.pi, 8)[:-1] + r.uniform(0, 1)]
-                F.glass(f'fl_{k}{j}', cumulus(segs, 1., 1., pal, 31 + 10 * i + j, 4, .11, soft=(.03, .20), grain=grain, heads=(.8, .40, .50), bolts=[flash((.30, .62), (.68, .36), .2, 3 + j)] if k == 'lit' else (), hot=hot, core=.013, line=0., tone=.47), S)
+                F.glass(f'fl_{k}{j}', cumulus(segs, 1., 1., pal, 31 + 10 * i + j, 3, .07, soft=(.03, .10), grain=grain, heads=(.34, .46, .38), bolts=[flash((.30, .62), (.68, .36), .2, 3 + j)] if k == 'lit' else (), hot=hot, core=.013, line=0., tone=.47), S)
     def tuft(s, p, n, up, size, pal, bone, mirror=True, dome=.30, stand=.75, wide=1.25, lift=0.):
         n = unit(n); u = unit(V(*up) - n * (V(*up) @ n)); sd = np.cross(u, n); a = s.g.uniform(-.35, .35); u, sd = u * np.cos(a) + sd * np.sin(a), sd * np.cos(a) - u * np.sin(a); j = int(s.g.integers(2)); flip = s.g.random() < .5; X, Y = np.meshgrid(np.linspace(-1, 1, 7), np.linspace(-1, 1, 7), indexing='ij'); h = size / 2; nm = f'fl_{pal}{j}'; U = np.stack([(-X if flip else X) * .5 + .5, Y * .5 + .5], -1)
         if dome: s.F.pane(nm, p + n * lift + sd * (X * h * wide)[..., None] + u * (Y * h)[..., None] + n * (size * dome * (1 - .8 * X ** 2 - .8 * Y ** 2) - size * .04)[..., None], U, bone, mirror)

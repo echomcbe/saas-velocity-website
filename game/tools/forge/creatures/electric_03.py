@@ -75,7 +75,7 @@ def tine(pts, rad, n=22, k=.016):
 tine([(.830, .400, .640), (.690, .470, .655), (.560, .590, .655), (.500, .720, .645)], [.074, .064, .042, .008]); tine([(.700, .980, .665), (.600, .930, .665), (.520, .945, .660)], [.050, .034, .008])
 tine([(.520, 1.150, .650), (.455, 1.275, .640), (.410, 1.385, .620), (.395, 1.480, .595)], [.056, .046, .030, .007]); mark('pin', i0)
 # ------------------------------------------------------------ legs: spurs, beaded feet, two hooks
-LEG = [[V(.120, 1.000, .110), V(.385, 1.085, .270), V(.510, .850, .500)], [V(.165, .890, .035), V(.495, .965, .110), V(.700, .640, .230)], [V(.140, .765, -.060), V(.440, .765, -.060), V(.600, .385, -.130)]]; TIP = [V(.462, .775, .640), V(.735, .465, .345), V(.605, .180, -.100)]; i0 = len(b.p)
+LEG = [[V(.120, 1.000, .110), V(.385, 1.085, .270), V(.510, .850, .500)], [V(.165, .890, .035), V(.495, .965, .110), V(.700, .640, .230)], [V(.140, .765, -.020), V(.390, .745, .110), V(.500, .430, .090)]]; TIP = [V(.462, .775, .640), V(.735, .465, .345), V(.545, .205, .150)]; i0 = len(b.p)
 for i in range(3):
     A_, B_, C_ = LEG[i]; T_ = TIP[i]; par = 'chest'; f = 1 - .06 * i
     for q, p in zip('abc', (A_, B_, C_)): K.pair(f'l{i}{q}', par, p); par = f'l{i}{q}'
@@ -193,7 +193,7 @@ def skin(P, N):
     # plates of bark round the neck
     z = lb == 1; an = np.arctan2(A_[:, 1] - 1.08, A_[:, 0]); rd = np.hypot(A_[:, 0], (A_[:, 1] - 1.08) / .78); bc, bh = barkpaint(np.c_[an * 5, rd * 5, P[:, 2] * 4]); c_ = np.where(z[:, None], bc, c_); hm = np.where(z, bh, hm); ro = np.where(z, .70, ro)
     # the hollow: an old lip, and inside it the light
-    z = lb == 6; v = A_ - HO; hx, hy, hz = A_[:, 0] / .062, (v @ HU) / .086, v @ HN; rr = np.hypot(hx, hy); bc, bh = barkpaint(np.c_[np.arctan2(hy, hx) * 2.2, rr * 3, hz * 8]); c_ = np.where(z[:, None], bc, c_); hm = np.where(z, bh * .8, hm); ro = np.where(z, .7, ro); inn = z * smooth(1.18, .92, rr) * smooth(.052, .020, hz) * (N @ HN > -.2); sw = noise3(np.c_[hx * 1.1, hy * 1.1, hz * 9 + 3], 1.3, 3) - .5; s2_ = noise3(np.c_[hx * 1.9 + 5, hy * 1.9, hz * 9], 1.3, 3) - .5; fl_ = np.maximum(smooth(.060, .010, np.abs(sw)), .7 * smooth(.045, .008, np.abs(s2_))) * smooth(1.05, .6, rr); lc = mix(hexc('#58d8ff'), hexc('#1c1c78'), smooth(.10, .95, rr + .5 * sw)); lc = mix(lc, hexc('#eaffff'), fl_); c_ = mix(c_, lc, inn); em = mix(em, lc * (.45 + .50 * fl_)[:, None], inn); hm = hm * (1 - inn)
+    z = lb == 6; v = A_ - HO; hx, hy, hz = A_[:, 0] / .062, (v @ HU) / .086, v @ HN; rr = np.hypot(hx, hy); bc, bh = barkpaint(np.c_[np.arctan2(hy, hx) * 2.2, rr * 3, hz * 8]); c_ = np.where(z[:, None], bc, c_); hm = np.where(z, bh * .8, hm); ro = np.where(z, .7, ro); inn = z * smooth(1.18, .92, rr) * smooth(.052, .020, hz) * (N @ HN > -.2); sx = P[:, 0] / .062; sw = noise3(np.c_[sx * 1.1, hy * 1.1, hz * 9 + 3], 1.3, 3) - .5; s2_ = noise3(np.c_[sx * 1.9 + 5, hy * 1.9, hz * 9], 1.3, 3) - .5; fl_ = np.maximum(smooth(.060, .010, np.abs(sw)), .7 * smooth(.045, .008, np.abs(s2_))) * smooth(1.05, .6, rr); lc = mix(hexc('#58d8ff'), hexc('#1c1c78'), smooth(.10, .95, rr + .5 * sw)); lc = mix(lc, hexc('#eaffff'), fl_); c_ = mix(c_, lc, inn); em = mix(em, lc * (.45 + .50 * fl_)[:, None], inn); hm = hm * (1 - inn)
     near = np.exp(-(np.linalg.norm(A_ - HO - HN * .05, axis=1) / .17) ** 2); gl = near * (1 - inn) * smooth(-.4, .5, N[:, 2]) * (lb != 3); c_ = mix(c_, hexc('#58c8f0'), gl * .05); em = em + CY * (gl * .035)[:, None]
     # helmet: grain that runs from the muzzle to the ridge, warm edge on the ridge
     z = lb == 2; gr = noise3(np.c_[q[:, 0] * 26, q[:, 1] * 5, q[:, 2] * 5], 1., 3) - .5; c_ = c_ * (1 + z * .35 * gr)[:, None]; hm = hm + z * .0016 * gr; rg = z * smooth(-.075, -.125, q[:, 2]) * smooth(.10, .20, q[:, 1]) * smooth(.0, .5, N[:, 1] + .4); c_ = mix(c_, hexc('#a87a3c'), rg * .70); mz = z * smooth(-.02, -.12, q[:, 1]) * smooth(.24, .34, q[:, 2]) * smooth(.20, .12, q[:, 0]); c_ = mix(c_, hexc('#b07c3e'), mz * .60)
@@ -223,4 +223,6 @@ K._pal = palpaint
 K.coat('#3a2a5c', '#241a3a', '#4a2c18', 'shell', .05, relief=.4, rough=.45, nose=None, mouthc='#1a0f18')
 # ------------------------------------------------------------ pose: a small sway, head low, one fist a little higher
 K.pose = dict(root=[0, 0, 0], chest=[-.05, .10, .05], head=[.10, .06, -.03], jaw=[.05, 0, 0], tail0=[.06, -.04, 0], tail1=[.06, -.05, 0], tail2=[.10, -.05, 0], tail3=[.12, 0, 0], l0aR=[-.10, .10, .10], l0aL=[.12, .05, .02], l1aR=[0, .06, .05], l1aL=[.05, -.04, .06], l2aR=[.10, 0, 0], l2aL=[-.10, 0, .05], ecR=[0, .06, .04], ecL=[0, -.02, .02], waR=[0, .06, .02], waL=[0, .02, -.04])
+from wonder import wonder
+wonder(K, shed=['oak'], into='leaves', trace='sparks', heart=tuple(HO))
 K.save(tris=92000)

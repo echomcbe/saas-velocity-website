@@ -32,9 +32,9 @@ class Roof(Beast):
     def _skin(s, P, N):
         """Pale glaze on face and hands, a lantern for a body, a cord of light for a tail."""
         c, h, r, e = super()._skin(P, N); A = abx(P); q = hq(P); n1 = noise3(A, 30., 2) - .5; c = c * (1 + .10 * n1)[:, None]; r = r * 0 + .42
-        l, i, _ = cracks(A, .020, 7, .4, .05); hd = smooth(-.10, .02, q[:, 2]) * (A[:, 1] > .90); c = c * (1 - .07 * l * hd)[:, None]
+        l, i, _ = cracks(A, .020, 7, .4, .05); hd = smooth(-.10, .02, q[:, 2]) * (A[:, 1] > .90); c = c * (1 - .07 * l * hd - .13 * l * (1 - hd) + .10 * (i - .5) * (1 - hd))[:, None]
         cl, hl, el = lantern(P, A, N); m = smooth(.012, .004, field(CORE, P)) * smooth(-.30, -.24, A[:, 2]) * (1 - smooth(.90, .935, A[:, 1])); c = mix(c, cl, m); h = h * (1 - m) + hl * m; e = e * (1 - m)[:, None] + el * m[:, None]
-        t = smooth(-.235, -.30, A[:, 2]) * (A[:, 1] < .62); rb = np.abs(((A[:, 2] / .030 + .15 * A[:, 0]) % 1) - .5) * 2; ct = mix(X('#ffc65a'), X('#d8661a'), smooth(.0, 1.1, -N[:, 1] + .4 * smooth(.6, 1., rb))); lo = smooth(.10, -.35, N[:, 1]) * (A[:, 2] > -1.50); ct = mix(ct, X('#0b3d34'), lo); c = mix(c, ct, t); e = e * (1 - t)[:, None] + ct * (t * (1 - lo) * (.75 - .45 * smooth(.6, 1., rb)))[:, None]; h = h + t * .003 * (1 - rb)
+        t = smooth(-.235, -.30, A[:, 2]) * (A[:, 1] < .62); rb = np.abs(((A[:, 2] / .030 + .15 * A[:, 0]) % 1) - .5) * 2; ct = mix(X('#ffc65a'), X('#d8661a'), smooth(.0, 1.1, -N[:, 1] + .4 * smooth(.6, 1., rb))); roll = smooth(-1.44, -1.52, A[:, 2]); lo = np.maximum(smooth(.10, -.35, N[:, 1]), roll); ct = mix(ct, X('#0b3d34'), lo); c = mix(c, ct, t); e = e * (1 - t)[:, None] + ct * (t * (1 - lo) * (.75 - .45 * smooth(.6, 1., rb)) * (1 - roll))[:, None]; h = h + t * .003 * (1 - rb)
         dn = np.linalg.norm((q - V(*NOS)) / V(.018, .013, .020), axis=1); c = c * lerp(.15, 1., smooth(.8, 1.25, dn))[:, None]
         dy = (P[:, 1] - s.my(P)) / s.H; on = smooth(MZ[0], MZ[0] + .03, q[:, 2]) * smooth(MZ[1] + .02, MZ[1], q[:, 2]); ln = np.exp(-(dy / .0060) ** 2) * on; lp = np.exp(-((dy + .016) / .010) ** 2) * on; c = mix(c, X('#e8a070'), lp * .5); c = mix(c, X('#123530'), ln * .92); h = h - .003 * ln + .0012 * lp
         return c, h, r, e
@@ -55,8 +55,8 @@ RT = [.090, .070, .056, .046, .038, .032, .029, .028, .028]
 b.cap('hips', V(0, .37, -.14), T[0], .125, RT[0], .06)
 for i in range(NT - 1): b.cap(f'tail{i}', T[i], T[i + 1], RT[i], RT[i + 1], .04)
 # the end of the tail is still rolled up
-SC = V(0, .178, T[-1][2]); spiral = lambda a: SC + V(0, -np.cos(a), -np.sin(a)) * (.124 - .0088 * a); SA = np.linspace(0, 10.2, 40)
-for i in range(39): b.cap(f'tail{NT - 1}', spiral(SA[i]), spiral(SA[i + 1]), lerp(.030, .014, SA[i] / 10.2), lerp(.030, .014, SA[i + 1] / 10.2), .012 if i < 2 else .002)
+SC = V(0, .226, T[-1][2]); spiral = lambda a: SC + V(0, -np.cos(a), -np.sin(a)) * (.172 - .0132 * a); SA = np.linspace(0, 9.8, 40)
+for i in range(39): b.cap(f'tail{NT - 1}', spiral(SA[i]), spiral(SA[i + 1]), lerp(.030, .012, SA[i] / 9.8), lerp(.030, .012, SA[i + 1] / 9.8), .012 if i < 2 else .002)
 # ================================================================ head: a drop that ends in a thin bent nose, large eyes, nothing hard
 c_, e_ = K._c, K._e
 e_('head', (0, .020, -.030), (.185, .178, .205), .05); e_('head', (.082, -.045, .070), (.098, .092, .120), .06); SN = [(0, -.005, .10), (0, -.030, .23), (0, -.068, .35), (0, -.118, .455)]
@@ -68,16 +68,16 @@ EYES['lamp'] = [(-1.00, -.06), (-.72, .34), (-.12, .56), (.50, .48), (.96, .04),
 K.look('lamp', at=tuple(EO - ED * .004), look=tuple(ED), size=.100, tilt=-9, lid=.022, lash='#06201c'); D0 = K.dec[-1]; D0['paint'] = dict(lash='#06201c', edge=.06)
 b.cut('head', h(*NOS), V(.009, .008, .014) * H, .005 * H, rot(0, 24, 20)); K.freeze()
 # ================================================================ limbs: short, soft, hands folded
-b.cap('faR', F_[0], F_[1], .058, .048, .04); b.cap('fbR', F_[1], F_[2], .048, .034, .03); b.ell('fcR', lerp(F_[2], F_[3], .55), [.036, .050, .038], .022, align(F_[3] - F_[2]))
+b.ell('chest', F_[0] + V(-.004, .000, .002), [.078, .080, .080], .035); b.cap('faR', F_[0], F_[1], .060, .040, .03); b.ell('faR', F_[1] + V(.012, -.006, -.010), [.047, .045, .047], .018); b.cap('fbR', F_[1], F_[2], .041, .027, .02); b.ell('fbR', lerp(F_[1], F_[2], .30) + V(.004, -.004, .004), [.046, .046, .062], .022, align(F_[2] - F_[1])[:, [0, 2, 1]]); b.ell('fcR', lerp(F_[2], F_[3], .62), [.040, .044, .056], .014, align(F_[3] - F_[2])[:, [0, 2, 1]])
 b.cap('baR', R_[0], R_[1], .105, .080, .05); b.cap('bbR', R_[1], R_[2], .078, .062, .04); b.ell('bcR', V(.150, .042, .110), [.074, .044, .096], .03, rot(0, 12)); FT = []
 for a in (-.55, 0, .55): d = V(np.sin(a + .2), 0, np.cos(a + .2)); q = V(.150, .032, .112) + d * V(.060, 0, .078); b.ell('bcR', q, [.026, .028, .030], .010, rot(0, np.degrees(a))); FT.append((q, d))
 K.freeze(); FULL = K.base
 def hitA(A, o, d, far=.7): d = unit(V(*d)); t = np.linspace(0, far, 260); f = field(A, V(*o) + d * t[:, None]); i = np.nonzero(f > 0)[0]; p = V(*o) + d * t[i[0] if len(i) else -1]; return p, grads(A, p[None])[0]
 # ================================================================ roof tiles
-for nm, c in (('t0', ['#031f1f', '#063b38', '#0a5a50', '#18806c']), ('t1', ['#031f1f', '#08443c', '#0f6856', '#239073']), ('t2', ['#041d20', '#06343a', '#0a4f52', '#14726c'])): K.pal(nm, c, rim='#f0a53a', rough=.20); K.pals[nm].update(tile=1, edge_glow=.10)
-for nm, c in (('e0', ['#031f1f', '#08483f', '#11705a', '#2d9a72']), ('e1', ['#031f1f', '#0a5146', '#167c62', '#3aa87a'])): K.pal(nm, c, rim='#ffbe52', rough=.18); K.pals[nm].update(tile=1, edge_glow=.22)
+for nm, c in (('t0', ['#031f1f', '#063b38', '#0a5a50', '#18806c']), ('t1', ['#031f1f', '#08443c', '#0f6856', '#239073']), ('t2', ['#041d20', '#06343a', '#0a4f52', '#14726c'])): K.pal(nm, c, rim='#f0a53a', rough=.50); K.pals[nm].update(tile=1, edge_glow=.10)
+for nm, c in (('e0', ['#031f1f', '#08483f', '#11705a', '#2d9a72']), ('e1', ['#031f1f', '#0a5146', '#167c62', '#3aa87a'])): K.pal(nm, c, rim='#ffbe52', rough=.48); K.pals[nm].update(tile=1, edge_glow=.22)
 K.pal('under', ['#ffe9a0', '#e08a28', '#4a2a10'], glow=(.85, .04), rough=.6); K.pal('lamp', ['#fff0b4', '#ffb640', '#c8601a'], glow=(1.05, .22), rough=.6); rng = np.random.default_rng(3); NTILE = [0]
-VT, VW = [0, .22, .50, .72, .88, .96, 1.], [.86, .96, 1., .99, .90, .70, .34]; EW = [.86, .96, 1., 1., .92, .70, .26]; EL = [.50, .84, 1., 1., .92, .70, .26]; ES = [.90, .98, 1., 1., .96, .84, .60]; SHAPE = [None]
+VT, VW = [0, .22, .50, .72, .88, .96, 1.], [.86, .96, 1., .99, .90, .70, .34]; EW = [.86, .96, 1., 1., .92, .70, .26]; EL = [.50, .84, 1., 1., .92, .70, .26]; ES = [.90, .98, 1., 1., .96, .84, .60]; SHAPE = [None]; UND = [None]
 def rooftile(p, f, n, L_, w, bone, eave=False, lift=.13, arch=.30, mirror=True, tip=1.):
     """One curved tile with real thickness: rooted under the skin, arched across, its pointed tip turned up."""
     f = unit(f); n = unit(n - f * np.dot(n, f)); s_ = np.cross(f, n); nv, nx = (7, 7) if (L_ > .200 or eave) and not QK else (6, 5); hb = 0 if eave else nv // 2 - 1; v = np.linspace(0, 1, nv) ** .85; x = np.linspace(-1, 1, nx); W_ = PchipInterpolator(VT, SHAPE[0] or (EW if eave else VW))(v) * w; th = .17 * w + .0042; up = (lift * v ** 2.1 + (.20 * tip if eave else .05) * v ** 5) * L_ + .010 * L_ - .10 * L_ * (1 - v) ** 3
@@ -85,7 +85,7 @@ def rooftile(p, f, n, L_, w, bone, eave=False, lift=.13, arch=.30, mirror=True, 
     G = lambda a, fl: [q for i in range(hb if fl else 0, nv - 1) for j in range(nx - 1) for q in (([a + i * nx + j, a + (i + 1) * nx + j, a + i * nx + j + 1], [a + i * nx + j + 1, a + (i + 1) * nx + j, a + (i + 1) * nx + j + 1]) if not fl else ([a + i * nx + j, a + i * nx + j + 1, a + (i + 1) * nx + j], [a + i * nx + j + 1, a + (i + 1) * nx + j + 1, a + (i + 1) * nx + j]))]
     m = nv * nx; pal = f"{'e' if eave else 't'}{rng.integers(2 if eave else 3)}"; ring = [i * nx for i in range(nv)] + [(nv - 1) * nx + j for j in range(1, nx)] + [i * nx + nx - 1 for i in range(nv - 2, -1, -1)]; tv, xv = np.repeat(v, nx), np.tile(np.abs(x), nv); fT = np.array(G(0, False)); vt = top.reshape(-1, 3); nn = np.cross(vt[fT[:, 1]] - vt[fT[:, 0]], vt[fT[:, 2]] - vt[fT[:, 0]]); fl = (nn @ n).sum() < 0; fT = fT[:, ::-1] if fl else fT
     K.parts.append(((vt, fT, np.c_[tv + 2 * K.T(pal), xv]), 8, bone, mirror)); vb = bot.reshape(-1, 3); fB = np.array(G(0, True)); fB = fB[:, ::-1] if fl else fB; e = [[ring[i], ring[i + 1]] for i in range(len(ring) - 1)]; vr = np.vstack([vt[ring], vb[ring]]); k = len(ring); fR = np.array([q for i in range(k - 1) for q in ([i, i + 1, k + i], [i + 1, k + i + 1, k + i])]); c = vt.mean(0); nr = np.cross(vr[fR[:, 1]] - vr[fR[:, 0]], vr[fR[:, 2]] - vr[fR[:, 0]]); fR = fR if (nr * (vr[fR].mean(1) - c)).sum() > 0 else fR[:, ::-1]
-    K.parts.append(((vb, fB, np.c_[tv * (.95 if eave else .6) + 2 * K.T('lamp' if eave else 'under'), xv]), 8, bone, mirror)); K.parts.append(((vr, fR, np.c_[np.tile(np.clip(tv[ring] * 0 + .98, 0, 1), 2) + 2 * K.T(pal), np.tile(xv[ring], 2)]), 8, bone, mirror)); NTILE[0] += (len(fT) + len(fB) + len(fR)) * (1 + bool(mirror))
+    K.parts.append(((vb, fB, np.c_[tv * (.95 if eave else .6) + 2 * K.T(UND[0] or ('lamp' if eave else 'under')), xv]), 8, bone, mirror)); K.parts.append(((vr, fR, np.c_[np.tile(np.clip(tv[ring] * 0 + .98, 0, 1), 2) + 2 * K.T(pal), np.tile(xv[ring], 2)]), 8, bone, mirror)); NTILE[0] += (len(fT) + len(fB) + len(fR)) * (1 + bool(mirror))
 # ---- five roofs. Every tier hangs free in the air on its own bone and is widest at its corners
 OPEN = np.radians(132)
 def tier(bone, parent, y0, zc, r0, fall, flare, nc, L_, rows=((0., 40), (.34, 54), (.62, 66)), corner=1., a1=OPEN):
@@ -98,19 +98,19 @@ def tier(bone, parent, y0, zc, r0, fall, flare, nc, L_, rows=((0., 40), (.34, 54
             if last: rooftile(p, f, n, L_ * (1 + .32 * k), w * (1 + .06 * k), bone, True, .16 + .20 * k, .26, not mid, .6 + 1.5 * k)
             else: rooftile(p, f, n, L_ * .92, w, bone, False, .10, .26, not mid)
     return lambda a, dr=0., dy=0.: V(0, y0 - fall * .62 + dy, zc) + V(np.sin(a), 0, -np.cos(a)) * ex * (r0 + flare + dr)
-E1 = tier('ring0', 'neck', .925, .035, .118, .085, .085, 6, .118, rows=((0., 44), (.50, 62)))
-E2 = tier('ring1', 'chest', .725, -.005, .200, .115, .120, 9, .150, a1=np.radians(119))
-E3 = tier('ring2', 'spine', .500, -.040, .252, .125, .150, 9, .176)
-E4 = tier('ring3', 'hips', .285, -.040, .255, .130, .190, 12, .196)
+E1 = tier('veil0', 'neck', .925, .035, .118, .085, .085, 6, .118, rows=((0., 44), (.50, 62)))
+E2 = tier('veil1', 'chest', .725, -.005, .200, .115, .120, 9, .150, a1=np.radians(119))
+E3 = tier('veil2', 'spine', .500, -.040, .252, .125, .150, 9, .176)
+E4 = tier('veil3', 'hips', .285, -.040, .255, .130, .190, 12, .196)
 # ---- the smallest roof grows from the brow: rows run back over the skull and end in an eave that sweeps up behind the head
-HR = V(.214, .212, .235) * H; HC_ = h(0, .012, -.030); B('ring4', 'head', HC_ + V(0, .20, 0) * H)
+HR = V(.214, .212, .235) * H; HC_ = h(0, .012, -.030); B('veil4', 'head', HC_ + V(0, .20, 0) * H)
 def crown(ph, a): cp, sp, ca, sa = np.cos(ph), np.sin(ph), np.cos(a), np.sin(a); d = V(sa, ca * sp, ca * cp); return HC_ + d * HR, unit(V(0, ca * cp, -ca * sp) * HR + V(sa * .10, -sa * .16, -sa * .10) * H), unit(d / HR)
 for ri, (ph, am, nc, L_) in enumerate(((46, 40, 2, .100), (72, 60, 3, .124), (102, 80, 3, .146), (132, 92, 4, .172))):
     last = ri == 3; js = np.arange(nc + 1) if ri % 2 == 0 else np.arange(nc) + .5
     for j in js:
         a = np.radians(j / nc * am); p, f, n = crown(np.radians(ph - 10 * np.sin(a)), a); mid = j == 0; w = HR[0] * np.radians(am) / nc * .62 * (1.05 if last else 1); q = (p + f * L_ * .7 - D0['o'])
         if np.hypot((q @ D0['u']) / D0['z'] / 1.45, (q @ D0['v']) / D0['z'] / 1.15) < 1 and not last: continue
-        k = [.55, 0, .95, .1, 0][int(j)] if last else 0; rooftile(p, unit(f + n * (.40 if last else .14)), n, L_ * (1 + .50 * k), w * (1 + .10 * k), 'ring4', last, (.20 + .16 * k) if last else .10, .26, not mid, .6 + 1.2 * k)
+        k = [.55, 0, .95, .1, 0][int(j)] if last else 0; rooftile(p, unit(f + n * (.40 if last else .14)), n, L_ * (1 + .50 * k), w * (1 + .10 * k), 'veil4', last, (.20 + .16 * k) if last else .10, .26, not mid, .6 + 1.2 * k)
 # ---- the stairway: flat steps, each a little lower and smaller than the one before, light in the risers
 NS = 14; zs = np.linspace(0, 1, NS) ** .94; TZ = np.array([q[2] for q in T]); SHAPE[0] = ES
 for i, t in enumerate(zs):      # every step is a small roof edge of its own: level, corners lifted, light under it
@@ -119,8 +119,10 @@ for i, t in enumerate(zs):      # every step is a small roof edge of its own: le
 SHAPE[0] = None
 for i, t in enumerate((np.arange(12) + .5) / 12): z = lerp(-.30, -1.50, t); y = lerp(.415, .066, t ** .90); w = np.interp(t, [0, 1], [.085, .044]); bn = f'tail{max(0, min(NT - 2, int(np.searchsorted(-TZ, -z) - 1)))}'; rooftile(V(np.interp(t, [0, 1], [.088, .034]), y, z + .03), V(.12, -.16, -1), V(.92, .35, 0), .165 - .045 * t, w, bn, False, .13, .24)
 # ---- the rolled-up end: a wheel of tiles whose points stand off
-for i, a in enumerate(np.arange(.35, 8.0, .47)): p = spiral(a); n = V(0, -np.cos(a), -np.sin(a)); f = V(0, np.sin(a), -np.cos(a)); k = 1 - a / 13; (a < 6.4 or i % 1 == 0) and rooftile(p + n * .024 * k, f, n, .125 * k, .078 * k, f'tail{NT - 1}', True, .20, .16, False, 1.2)
-K.pal('flame', ['#ff9a22', '#ffd060', '#fff4c0'], glow=(1.1, 1.3), rough=.5); K.ball(spiral(10.2), .027, 'flame', f'tail{NT - 1}', mirror=False)
+K.pal('lamp0', ['#c87a24', '#7a3a12', '#33200f'], glow=(.10, .0), rough=.6); a = -.10; SHAPE[0] = ES; UND[0] = 'lamp0'
+while a < 9.2:      # the same steps, rolled up: each a little smaller, light only in the joints
+    r_ = .172 - .0132 * max(a, 0); k = lerp(1., .46, max(a, 0) / 9.2); L_ = .100 * k; am = a + L_ * .42 / r_; p = spiral(max(a, 0)) if a > 0 else spiral(0) + V(0, 0, -a * r_); n = V(0, -np.cos(am), -np.sin(am)); f = V(0, -np.cos(am + .01) + np.cos(am), -np.sin(am + .01) + np.sin(am)); rooftile(SC + n * (r_ + .030 * k) - unit(f) * L_ * .36, f, n, L_, .094 * k, f'tail{NT - 1}', True, .0, -.10, False, .12); a += L_ * .80 / r_
+SHAPE[0] = None; UND[0] = None; K.pal('flame', ['#c8661a', '#ffb040', '#ffe6a0'], glow=(.5, .8), rough=.5); K.ball(spiral(9.8), .021, 'flame', f'tail{NT - 1}', mirror=False)
 # ---- nine loose tiles, one for each night
 SHAPE[0] = EL
 for i in range(9):
@@ -128,8 +130,12 @@ for i in range(9):
 SHAPE[0] = None
 # ---- small lanterns under the front corners, three sizes
 K.pal('cord', ['#0a3a32', '#1c7a5e'], rough=.6); K.pal('paper', ['#c8500e', '#ffb03a', '#ffe08a', '#ffb03a', '#c8500e'], glow=(1., 1.), rough=.6)
-for E, bn, sz in ((E2, 'ring1', .021), (E3, 'ring2', .026), (E4, 'ring3', .032)):
-    q = E(OPEN if bn != 'ring1' else np.radians(119), .055, -.012); K.hard2([q - V(0, .006, 0), q - V(0, .012, 0), q - V(0, .022, 0)], [.0028, .0028, .0028], 'cord', bn, n=5, seg=5); K.ball(q - V(0, .022 + sz * 1.1, 0), sz, 'paper', bn, sq=(1, 1.15, 1)); K.ball(q - V(0, .022, 0), sz * .50, 'cord', bn, sq=(1, .42, 1)); K.ball(q - V(0, .022 + sz * 2.2, 0), sz * .50, 'cord', bn, sq=(1, .42, 1))
+for E, bn, sz in ((E2, 'veil1', .021), (E3, 'veil2', .026), (E4, 'veil3', .032)):
+    q = E(OPEN if bn != 'veil1' else np.radians(119), .055, -.012); K.hard2([q - V(0, .006, 0), q - V(0, .012, 0), q - V(0, .022, 0)], [.0028, .0028, .0028], 'cord', bn, n=5, seg=5); K.ball(q - V(0, .022 + sz * 1.1, 0), sz, 'paper', bn, sq=(1, 1.15, 1)); K.ball(q - V(0, .022, 0), sz * .50, 'cord', bn, sq=(1, .42, 1)); K.ball(q - V(0, .022 + sz * 2.2, 0), sz * .50, 'cord', bn, sq=(1, .42, 1))
+# ---- small tiles run down the upper arm and end over the elbow
+ua = unit(F_[1] - F_[0]); u1 = unit(V(1, .30, .30) - ua * np.dot(V(1, .30, .30), ua)); u2 = np.cross(ua, u1)
+for i, (t, L_, w, m) in enumerate(((-.16, .082, .034, 3), (.18, .080, .032, 2), (.50, .078, .030, 3), (.80, .084, .029, 2))):
+    for j in range(m): a = (j - (m - 1) / 2) * .78; d = u1 * np.cos(a) + u2 * np.sin(a); p, n = hitA(FULL, lerp(F_[0], F_[1], t), d, .3); rooftile(p + n * .004, unit(ua - n * np.dot(ua, n)), n, L_, w * 1.10, 'faR', False, .05, .16, True, .2)
 # ================================================================ claws: picks of amber
 K.pal('claw', ['#6a2a0a', '#d9701a', '#ffb842', '#fff0b8'], glow=(.05, .60), rough=.3); hd = unit(F_[3] - F_[2]); o = F_[3] + hd * .010
 for k, (dx, dy, L_, r) in enumerate(((.010, .020, .125, .0145), (.003, -.008, .155, .0170), (-.004, -.034, .115, .0135))):
@@ -143,14 +149,36 @@ WY = (.795, .560, .335); WN = (3, 4, 4)
 def lantern(P, A, N):
     x, y, z = P[:, 0], P[:, 1], P[:, 2]; ph = np.arctan2(A[:, 0], z + .04); n1 = noise3(A, 9., 3) - .5; n2 = noise3(A * V(1, 5, 1), 24., 2) - .5
     # paper: hoops of bamboo, brightest in the middle where the flame stands
-    k = ((y - .115) / .0525); rb = np.abs((k % 1) - .5) * 2; hoop = smooth(.80, .97, rb); g = np.exp(-((y - .44) / .32) ** 2) * np.exp(-(x / .20) ** 2); c = mix(X('#c24e0e'), X('#ffab32'), smooth(.0, .55, g)); c = mix(c, X('#ffe79c'), smooth(.55, 1., g + .12 * n1)); gl = (.35 + .65 * g) * (1 - .62 * hoop) * (1 + .22 * n2); c = c * (1 - .50 * hoop)[:, None]
-    d = np.minimum.reduce([mouse(x + .062, y - .345, .150), mouse(x - .070, y - .335, .110, -1), mouse(x - .010, y - .195, .085)]); sh = smooth(.006, -.006, d) * .86; c = mix(c, X('#7a2c0a'), sh); gl = gl * (1 - .80 * sh)
+    k = ((y - .115) / .0525); rb = np.abs((k % 1) - .5) * 2; hoop = smooth(.80, .97, rb); g = np.exp(-((y - .44) / .32) ** 2) * np.exp(-(x / .20) ** 2); c = mix(X('#c24e0e'), X('#ffab32'), smooth(.0, .55, g)); c = mix(c, X('#ffe79c'), smooth(.55, 1., g + .12 * n1)); gl = (.35 + .65 * g) * (1 - .62 * hoop) * (1 + .22 * n2); ro = smooth(.18, .80, ph) + .55 * smooth(.62, .84, y) + .45 * smooth(.30, .16, y); ro = np.clip(ro, 0, 1); c = mix(c, X('#a8420e'), ro * .72); gl = gl * (1 - .74 * ro); c = c * (1 - .50 * hoop)[:, None]
     # wall: dark lacquer, a row of arched windows under every eave
     w = smooth(.80, .87, ph); cw = mix(X('#062420'), X('#0f4a3e'), smooth(-.3, .5, n1 + .5 * N[:, 1])); gw = np.zeros(len(P))
     for yw, nw in zip(WY, WN):
         st = (np.pi - .92) / nw; j = np.floor((ph - .92) / st); u = ((ph - .92) / st - j - .5) * st * np.interp(yw, [.33, .56, .80], [.20, .20, .165]); v_ = y - yw; hw, hh = .0215, .030; dw = np.where(v_ > .008, np.hypot(u, v_ - .008) - hw, np.maximum(np.abs(u) - hw, -v_ - hh)); on = (j >= 0) & (j < nw); fr = smooth(.0085, .006, np.abs(dw - .004)) * on; pane = smooth(.001, -.002, dw) * on; bar = np.maximum(smooth(.0032, .0020, np.abs(u)), smooth(.0032, .0020, np.abs(v_ + .004))); lit = np.where((j + nw) % 5 == 2, .25, 1.)
         cw = mix(cw, X('#d9952e'), fr * .9); cp = mix(X('#ffe08a'), X('#ff9422'), smooth(-.03, .03, v_)); m_ = smooth(.002, -.002, mouse(u + .002, v_ + .030, .046)) * (yw == .560) * (np.abs(j - 1) < .1) * (x > 0); cw = mix(cw, cp * lit[:, None], pane * (1 - bar)); cw = mix(cw, X('#4a1a08'), m_ * pane); gw = np.maximum(gw, pane * (1 - bar) * lit * (1 - .85 * m_) * 1.05)
     c = mix(c, cw, w); gl = gl * (1 - w) + gw * w; po = np.exp(-((ph - .835) / .030) ** 2); c = mix(c, X('#0b3a32'), po); gl = gl * (1 - po); return c, (.0045 * (1 - rb) * (1 - w) + .004 * po), c * gl[:, None]
+def cap2(x, y, a, b_, r0, r1): ax, ay = b_[0] - a[0], b_[1] - a[1]; t = np.clip(((x - a[0]) * ax + (y - a[1]) * ay) / (ax * ax + ay * ay), 0, 1); return np.hypot(x - a[0] - ax * t, y - a[1] - ay * t) - (r0 + (r1 - r0) * t)
+def ell2(x, y, cx, cy, rx, ry, q=0.): c, s_ = np.cos(q), np.sin(q); u, v = (x - cx) * c + (y - cy) * s_, -(x - cx) * s_ + (y - cy) * c; return (np.hypot(u / rx, v / ry) - 1) * min(rx, ry)
+def soft(ds, k):
+    r = ds[0]
+    for d in ds[1:]: h_ = np.clip(k - np.abs(r - d), 0, None) / k; r = np.minimum(r, d) - h_ * h_ * k * .25
+    return r
+def line2(x, y, pts, r0, r1): q = catmull(np.c_[np.array(pts, float), np.zeros(len(pts))], 22)[:, :2]; n = len(q); return np.minimum.reduce([cap2(x, y, q[i], q[i + 1], lerp(r0, r1, i / n), lerp(r0, r1, (i + 1) / n)) for i in range(n - 1)])
+def sitting(x, y, arm=.30, ay=.50):
+    """A mouse that sits up: big round ears, a pointed nose, a long tail. One unit tall, looks to the right."""
+    b_ = soft([ell2(x, y, -.05, .235, .235, .245, .25), cap2(x, y, (.0, .36), (.09, .60), .150, .110), ell2(x, y, .13, .665, .155, .125, -.15), cap2(x, y, (.19, .655), (.345, .610), .078, .022)], .07); ears = np.minimum(ell2(x, y, .015, .865, .118, .130, .35), ell2(x, y, .195, .870, .088, .112, -.15)); ears = np.minimum(ears, np.minimum(cap2(x, y, (.05, .74), (.02, .82), .05, .05), cap2(x, y, (.16, .75), (.185, .82), .045, .04)))
+    return np.minimum.reduce([b_, ears, cap2(x, y, (-.10, .030), (.21, .026), .034, .028), cap2(x, y, (.06, .47), (arm, ay), .042, .026), line2(x, y, [(-.20, .10), (-.36, .035), (-.52, .06), (-.60, .20), (-.52, .33), (-.42, .30)], .026, .011)])
+def sleeping(x, y): return np.minimum.reduce([soft([ell2(x, y, 0, .20, .36, .20), ell2(x, y, .28, .150, .16, .12, -.2), cap2(x, y, (.36, .13), (.48, .07), .06, .02)], .06), ell2(x, y, .20, .30, .085, .095, .5), ell2(x, y, .32, .275, .06, .075, .2), line2(x, y, [(-.30, .08), (-.42, .03), (-.20, .015), (.10, .02), (.30, .015)], .026, .012)])
+def scene(x, y):
+    """Supper time: the mother tells a story, one child leans over the table to hear it better, and the smallest already sleeps in the hammock."""
+    M = lambda cx, y0, s_, look, fn, **k: fn((x - cx) * look / s_, (y - y0) / s_, **k) * s_; fy = .322; r = [M(-.074, fy, .222, 1, sitting, arm=.36, ay=.62), M(.099, fy, .150, -1, sitting, arm=.33, ay=.44)]
+    r += [cap2(x, y, (-.162, fy - .004), (.160, fy - .004), .0045, .0045), cap2(x, y, (.004, fy + .054), (.058, fy + .054), .0046, .0046), cap2(x, y, (.010, fy), (.012, fy + .052), .0036, .0036), cap2(x, y, (.052, fy), (.050, fy + .052), .0036, .0036), ell2(x, y, .020, fy + .066, .0125, .0110), cap2(x, y, (.044, fy + .058), (.044, fy + .068), .0050, .0045)]
+    X0, Y0 = .062, .578; hx = np.clip((x - X0) / .070, -1, 1); hy = Y0 - .030 * (1 - hx * hx); r += [np.hypot(np.maximum(np.abs(x - X0) - .070, 0), y - hy) * .85 - .0042, soft([ell2(x, y, X0 - .006, Y0 - .020, .040, .0165), ell2(x, y, X0 + .034, Y0 - .008, .0180, .0135, .3)], .008), ell2(x, y, X0 + .026, Y0 + .010, .0100, .0112), ell2(x, y, X0 + .044, Y0 + .009, .0078, .0096), line2(x, y, [(X0 - .040, Y0 - .022), (X0 - .055, Y0 - .040), (X0 - .048, Y0 - .062), (X0 - .034, Y0 - .066)], .0036, .0020)]
+    r += [cap2(x, y, (X0 - .070, Y0), (X0 - .082, Y0 + .090), .0030, .0030), cap2(x, y, (X0 + .070, Y0), (X0 + .082, Y0 + .090), .0030, .0030)]; return np.minimum.reduce(r)
+from scipy.spatial import Delaunay
+from skimage.measure import find_contours
+gs = .0028 if not QK else .005; gx, gy = np.arange(-.19, .20, gs), np.arange(.30, .69, gs); XX, YY = np.meshgrid(gx, gy, indexing='ij'); ZZ = scene(XX.ravel(), YY.ravel()).reshape(XX.shape); pt = [(gx[0] + q[0] * gs, gy[0] + q[1] * gs) for co in find_contours(ZZ, 0.) for q in co[::2 if len(co) > 60 else 1]]; ix = np.argwhere(ZZ < -.0035)[::1]; ix = ix[(ix[:, 0] % 4 == 0) & (ix[:, 1] % 4 == 0)]; pt = np.vstack([np.array(pt), np.c_[gx[ix[:, 0]], gy[ix[:, 1]]]]); pt = np.unique(pt.round(5), axis=0); tr = Delaunay(pt).simplices; ce = pt[tr].mean(1); keep = scene(ce[:, 0], ce[:, 1]) < 0; e2 = pt[tr]; d1, d2 = e2[:, 1] - e2[:, 0], e2[:, 2] - e2[:, 0]; ar = np.abs(d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]); tr = tr[keep & (ar > 1e-9)]
+zt = np.linspace(.05, .30, 120); hz = np.array([zt[np.argmax(field(CORE, np.c_[np.full(120, x), np.full(120, y), zt]) > 0)] for x, y in pt]); hz = np.array([np.interp(0, field(CORE, np.c_[np.full(5, x), np.full(5, y), z + np.linspace(-.004, .003, 5)]), z + np.linspace(-.004, .003, 5)) for (x, y), z in zip(pt, hz)]); sv = np.c_[pt, hz + .0030]; f3 = tr; nn = np.cross(sv[f3[:, 1]] - sv[f3[:, 0]], sv[f3[:, 2]] - sv[f3[:, 0]]); f3 = np.where(nn[:, 2:] > 0, f3, f3[:, ::-1]); K.pal('shade', ['#a8480f', '#5a1d07', '#3a1005'], glow=(.30, .0), rough=.8); td = np.clip(-scene(pt[:, 0], pt[:, 1]) / .014, 0, 1); YB = [('hips', .0, .40), ('spine', .40, 9.)]; K.parts.append(((sv, f3, np.c_[td + 2 * K.T('shade'), td * 0]), 8, 'spine', False)); print('shadow tris', len(f3))
+q = K.hit(V(.044, .322 + .083, .0), V(0, 0, 1), .5)[0]; K.pal('flame2', ['#ffd060', '#fffbe0'], glow=(1.4, 1.6), rough=.5); K.ball(q + V(0, 0, .001), .0075, 'flame2', 'spine', mirror=False, sq=(.75, 1.5, .5))
 # ================================================================ skin: celadon, honey on the cheeks, a green tear line from the eye down the nose
 K.coat('#0f4a40', '#1b6a58', '#8fcfa8', 'plain', .050, 1., tone=.10, rough=.4, nose=None, under=lambda A, N: 0 * A[:, 0], marks=[
     (lambda A, N, q, P: (smooth(.88, 1.00, A[:, 1]) * smooth(-.12, .02, q[:, 2]), '#dcf3d8', 0.)), K.m_head('#f3fbe4', (.05, -.05, .20), (.13, .11, .18), .8), K.m_head('#a6dcb8', (0, -.095, .42), (.08, .07, .10), .8), K.m_head('#17483e', (0, -.130, .495), (.050, .042, .034), .3),
@@ -162,4 +190,6 @@ def eul(R): y = np.arcsin(-R[2, 0]); return [float(np.arctan2(R[2, 1], R[2, 2]))
 P_ = dict(spine=[.02, .02, 0], chest=[.03, .03, 0], neck=[.06, -.02, 0], head=[.16, -.05, -.08]); YW = np.array([.70, .66, .58, .48, .34, .20, .10, .05, .05]); G_ = np.eye(3)
 for i in range(NT): Gi = ry(YW[:i + 1].sum()); P_[f'tail{i}'] = eul(Gi @ G_.T); G_ = Gi
 K.pose = P_; print('tile tris', NTILE[0])
+from wonder import wonder
+wonder(K, trace='light')      # its own glow, the turning roofs and the circling tiles are the magic; its steps leave lamplight
 K.save(res=.0056, tris=40000)

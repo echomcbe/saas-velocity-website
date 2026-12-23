@@ -250,4 +250,6 @@ P_ = dict(chest=[-.02, .04, 0], neck=[-.02, .10, 0], neck1=[.0, .10, 0], head=[.
 for s_, a_ in (('R', (-.030,)), ('L', (.200, .245, .75))):
     for n_, v_ in zip(('ba', 'bb', 'bc', 'bd'), step(*a_)): P_[n_ + s_] = [v_, 0, 0]
 K.alive = .04; K.pose = P_
+from wonder import wonder   # belly and thighs are the cloud bank itself: morning clouds drift through the feathers. The long sickles come apart into light, his steps leave dawn mist
+wonder(K, sky='clouds', window=['cl2', 'cl3'], colors=['#7a6cc4', '#f2a0b4', '#fff0dc'], ends=[('great', .62)], into='light', flow=[('great', .15)], trace='mist')
 K.save(res=.0062, tris=44000, head_tex=2.0)

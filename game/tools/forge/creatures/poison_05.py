@@ -23,7 +23,7 @@ b.cap('body3', C0 + V(0, .010, -.50), C0 + V(0, .030, -.80), .175, .100, .16)
 b.ell('head', C0 + V(0, .11, .27), [.370, .300, .295], .16); b.ell('head', C0 + V(0, -.045, .485), [.175, .140, .185], .14); b.ell('head', C0 + V(.205, -.105, .415), [.135, .115, .140], .10)  # forehead, muzzle, cheeks
 EY = C0 + V(.262, .172, .385); ED = unit(V(.64, .13, .75)); ER = .172; b.ell('head', EY, [ER, ER, ER], .050)
 # the lids are folds of the same skin, a second ball that slides over the first: open and worried towards the middle, a little heavy on the outside
-U_ = unit(np.cross(V(0, 1, 0), ED)); V_ = np.cross(ED, U_); b.ell('head', EY + (V_ * .92 + U_ * .40) * .060, [ER - .0215] * 3, .008); b.ell('head', EY - (V_ * .99 - U_ * .12) * .050, [ER - .021] * 3, .008)
+U_ = unit(np.cross(V(0, 1, 0), ED)); V_ = np.cross(ED, U_); b.ell('head', EY + (V_ * .92 + U_ * .40) * .060, [ER - .0215] * 3, .016); b.ell('head', EY - (V_ * .99 - U_ * .12) * .050, [ER - .021] * 3, .008)
 # the mouth: soft round lips, a beak behind them, a small careful smile
 MC = C0 + V(0, -.070, .668); LX, LY = .074, .030
 for i in range(12):

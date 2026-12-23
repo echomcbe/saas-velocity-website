@@ -68,6 +68,8 @@ attribute vec4 i0,i1,i2,i3; // centre birth | slope x z radius life | colour kin
 varying vec2 vP; varying vec4 vA,vB; varying vec2 vT;
 void main(){ float age=uT-i0.w,u=age/i1.w; if(age<0.||u>=1.){ gl_Position=GONE; return; } vP=position.xy; vec2 d=position.xy*i1.z; vec4 mv=viewMatrix*vec4(i0.x+d.x,i0.y+dot(d,i1.xy)+.035,i0.z+d.y,1.); mv.xyz*=1.-.010/max(1.,1.+length(mv.xyz)*.05); gl_Position=projectionMatrix*mv; vA=i2; vB=i3; vT=vec2(u,age); }`;
 const TFS = /* glsl */`
+float back(float x){ float y=clamp(x,0.,1.)-1.; return 1.+y*y*(2.9*y+1.9); }
+float outc(float x){ x=1.-clamp(x,0.,1.); return 1.-x*x*x; }
 varying vec2 vP; varying vec4 vA,vB; varying vec2 vT;
 void main(){ float r=length(vP); if(r>1.) discard; int k=int(vA.w+.5); float u=vT.x,t=vT.y,sd=vB.w; float out_=smoothstep(1.,.45,u); vec3 A=vA.rgb,B=vB.rgb,c=A; float a=0.,add=0.; vec2 p=rot(sd*6.283)*vP;
   if(k<=1||k==6){ for(int i=0;i<5;i++){ float f=float(i),h=h1(f*3.1+sd*17.),g=h1(f*7.7+sd*5.); if(i==4&&h<.5) break; float an=f*2.4+h; vec2 o=vec2(cos(an),sin(an))*(.18+.52*g); float open=back(clamp((t-f*.07)*3.2,0.,1.)); vec2 q=rot(h*6.28)*(p-o); float R=(.17+.09*h)*open; if(R<.01) continue; float l=length(q)/R;

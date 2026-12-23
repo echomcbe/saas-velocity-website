@@ -230,4 +230,8 @@ P_ = dict(neck=[-.03, .0, 0], head=[.05, .02, -.05], tail0=[.24, .0, 0], tail1=[
 for n, J, dz in (('fR', F_, .08), ('fL', F_, -.06), ('bR', R_, -.07), ('bL', R_, .07)):
     for q, r in zip('abc', step(J, dz)): P_[n[0] + q + n[1]] = r
 K.pose = P_; print('hard tris', sum(len(q[0][1]) * (1 + bool(q[3])) for q in K.parts), 'parts', len(K.parts))
+from wonder import wonder
+def forgotten(A, N, q, P):      # the remembered wall gets fainter tower by tower and drifts away as light at its far end
+    d, i = cKDTree(WP[:, [0, 2]]).query(P[:, [0, 2]]); f = WL[i] / TOTAL; return smooth(.42, .22, d) * smooth(-1.60, -1.75, P[:, 2] + .9 * smooth(-1.2, -1.6, P[:, 0])) * smooth(.45, 1.02, f + .22 * (noise3(P, 7., 2) - .5) + .10 * smooth(.6, 1.7, P[:, 1])), 0
+wonder(K, ends=[forgotten], into='light', trace='mist')
 K.save(res=.0085, tris=36000)

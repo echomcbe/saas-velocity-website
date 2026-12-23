@@ -209,4 +209,6 @@ def _hard(k, P, sv, N, ed):
 K._skin, K._hard = _skin, _hard
 K.alive = .05; K.lift = .30
 K.pose = dict(root=[.0, 0, 0], chest=[.02, .04, 0], head=[.02, .26, .12], tail0=[.0, .02, 0], tail3=[0, .03, 0], orb0=[0, 0, .10], l0aR=[-.10, .05, .05], l0aL=[.12, .04, 0], l1aL=[.10, .06, 0], waR=[0, .04, .04], waL=[0, -.02, -.02])
+from wonder import wonder   # the night in the lantern is a living one: its stars drift behind the moon. Rings of light spread on the ground below him as on still water
+wonder(K, sky='night', window=['sky'], colors=['#061a3a', '#1f6f86', '#ffe9a0'], shed=['bead'], into='sparks', trace='ripples')
 K.save(res=.0060, tris=42000, head_tex=1.8)

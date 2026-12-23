@@ -135,7 +135,7 @@ class SoftMesh(kit.Mesh):
     def add(s, v, f, mat, sl=None, w=None): q = K.softw(v, sl) if mat == 8 else None; super().add(v, f, mat, sl, w if q is None else q)
 kit.Mesh = SoftMesh
 pch = lambda x, y: PchipInterpolator(x, np.asarray(y, float))
-PROF = dict(quill=pch([0, .06, .25, .60, .84, .95, 1], [.30, .62, .92, 1., .82, .42, .02]), cov=pch([0, .12, .45, .78, .93, 1], [.55, .84, 1., .86, .46, .02]), lance=pch([0, .15, .40, .75, 1], [.50, .92, 1., .50, .01]), hair=pch([0, .2, .5, 1], [.7, 1., .7, .01]))
+PROF = dict(quill=pch([0, .06, .25, .60, .84, .95, 1], [.30, .62, .92, 1., .82, .42, .02]), cov=pch([0, .12, .45, .78, .93, 1], [.55, .84, 1., .86, .46, .02]), lance=pch([0, .15, .40, .75, 1], [.50, .92, 1., .50, .01]), hair=pch([0, .2, .5, 1], [.7, 1., .7, .01]), lock=pch([0, .12, .38, .70, .90, 1], [.55, .90, 1., .60, .22, .01]))
 along = lambda m: np.r_[np.linspace(0, .84, m - 3), .92, .97, 1.]
 def sheet(G, t, X, out, pal_, bone, mirror=True, back=True, th=.0032):
     """A feather from its grid (across, along, 3). out: the way its good side looks."""
@@ -190,10 +190,10 @@ rows(NL[2:], np.linspace(.0, .92, 8), 1.75, .26, lambda t, a: lerp(.115, .185, t
 for i, (t, L_, r_, w_) in enumerate(((.04, .062, .02, .0092), (.15, .078, .04, .0104), (.26, .092, .07, .0114), (.37, .104, .10, .0120), (.48, .113, .13, .0122), (.59, .119, .15, .0122), (.70, .120, .17, .0118), (.81, .114, .17, .0112), (.92, .100, .15, .0104))):
     C = sm(*BRW); p = C[int(t * 59)]; d = unit(C[min(59, int(t * 59) + 4)] - C[max(0, int(t * 59) - 4)]); q, n = K.hit(p, V(.45, 1, .3), .2); quill([q - n * .004, q + (d * .40 + V(.05, .10, -.05)) * L_ * H, q + (d * .80 + V(.08, .08 - r_ * .2, -.14)) * L_ * H, q + (d * 1.1 + V(.10, -.14 - r_ * .4, -.30)) * L_ * H * 1.05], (.5, .8, .4), w_ * H, 'brow', 'head', 'lance', m=10, nx=3)
 rg = np.random.default_rng(4)
-for r_, (y, z, n_, L_, amx) in enumerate(((-.150, -.130, 9, .270, 1.5), (-.142, -.095, 9, .275, 1.42), (-.133, -.055, 9, .265, 1.34), (-.120, -.010, 8, .245, 1.2), (-.105, .040, 7, .205, 1.0), (-.092, .085, 6, .160, .85), (-.090, .125, 4, .115, .65))):
+for r_, (y, z, n_, L_, amx) in enumerate(((-.150, -.130, 6, .270, 1.5), (-.142, -.095, 6, .290, 1.42), (-.133, -.055, 6, .285, 1.30), (-.120, -.010, 5, .260, 1.12), (-.105, .040, 5, .215, .95), (-.092, .085, 4, .165, .80), (-.090, .125, 3, .118, .60))):
     for k in range(n_):
         a = amx * (k + (.5 if r_ % 2 else 0.)) / (n_ - .5); p, n = K.hit(h(0, y + .06, z), V(np.sin(a), -np.cos(a) * 1., .12), .5); mid = a < .02; p[0] *= not mid; L = L_ * H * rg.uniform(.90, 1.08) * lerp(1.26, .72, smooth(0, 1., a / 1.3)); dr = unit(V(.30 * np.sin(a), -1., .34 - .05 * r_)); sw = V(-.50 * np.sin(a) + .05 * np.sin(k * 5. + r_ * 2), 0, .05) * L * .5
-        quill([p + dr * L * q + V(0, -.10, -.30) * L * q * q + sw * q * q + n * (.028 * np.sin(pi * q) - .006 * (q == 0)) for q in (0, .33, .67, 1.)], n + V(0, .1, .3), (.0122 - .0006 * r_) * H, 'beard', 'neck' if r_ < 3 else 'jaw' if r_ > 4 else 'head', 'hair', m=11, nx=3, mirror=not mid)
+        quill([p + dr * L * q + V(0, -.10, -.30) * L * q * q + sw * q * q + n * (.028 * np.sin(pi * q) - .006 * (q == 0)) for q in (0, .33, .67, 1.)], n + V(0, .1, .3), (.0262 - .0020 * r_) * H, 'beard', 'neck' if r_ < 3 else 'jaw' if r_ > 4 else 'head', 'lock', camber=.55, m=13, nx=5, mirror=not mid)
 
 # ------------------------------------------------------------------ body feathers, trousers
 CL = [N0 - V(0, .02, 0), c0 + fw * .05, c0 - fw * .22, T0]
@@ -207,7 +207,7 @@ lay()
 ARM = catmull([WG[0] + V(-.03, -.03, .01), WG[0], WG[1], WG[2], WG[3]], 160); AT_ = unit3(np.gradient(ARM, axis=0)); arm = lambda t: ARM[int(np.clip(t, 0, 1) * 159)]; WN = unit(np.cross(WG[2] - WG[0], V(1, 0, 0))); WN = WN if WN[2] > 0 else -WN
 wb_ = lambda t: 'waR' if t < .34 else 'wbR' if t < .70 else 'wcR'
 def pdir(t): a = np.radians(np.interp(t, [0., .15, .35, .55, .75, 1.], [-84, -64, -38, -14, 14, 58])); return unit(V(np.cos(a), np.sin(a), 0) - WN * (V(np.cos(a), np.sin(a), 0) @ WN) + WN * -.10)
-PROF['page'] = pch([0, .04, .56, .66, .78, .90, .965, 1], [.90, 1., 1.02, .96, .80, .50, .22, .01]); PROF['leaf'] = pch([0, .04, .92, .97, 1], [.92, 1., 1.02, .98, .92])
+PROF['page'] = pch([0, .04, .56, .66, .78, .90, .965, 1], [.90, 1., 1.02, .96, .80, .50, .22, .01]); PROF['ribbon'] = pch([0, .5, .90, 1], [.8, .9, 1.15, .02]); PROF['leaf'] = pch([0, .04, .92, .97, 1], [.92, 1., 1.02, .98, .92])
 rw = np.random.default_rng(12); NP = 9
 for i in range(NP):
     t = lerp(.10, .985, i / (NP - 1)); p, d = arm(t), pdir(t); L_ = np.interp(t, [0, .3, .6, .85, 1], [.60, .72, .80, .84, .86]); w = np.interp(t, [0, .3, 1], [.070, .086, .082]); bend_ = lambda q, k=1.: WN * (.085 * np.sin(pi * q ** .8) * k) - WN * .13 * q ** 2.4 + V(0, -.05, 0) * q ** 2 * (1 - .5 * t); o = WN * (.012 - .0030 * i)
@@ -215,10 +215,10 @@ for i in range(NP):
     for j, (l2, da, k) in enumerate(((.60, 5., .62), (.55, -6., .25))):  # the leaves that lie behind it
         d2 = unit(d * np.cos(np.radians(da)) + np.cross(WN, d) * np.sin(np.radians(da))); quill([p + o - WN * .011 * (j + 1) + d2 * L_ * l2 * q + bend_(q * l2, k) for q in (0, .33, .67, 1.)], (WN, WN), w * .96, 'leaf', wb_(t), 'leaf', camber=.08, m=8, nx=3)
 # small black feathers grow over the roots of the pages, in front and behind
-for sd, rows_ in ((1, ((.012, .190, .036), (.020, .135, .032))), (-1, ((-.050, .250, .042), (-.056, .180, .036), (-.060, .120, .032)))):
+for sd, rows_ in ((1, ((.016, .200, .054), (.026, .140, .046))), (-1, ((-.052, .330, .066), (-.062, .235, .058), (-.070, .150, .048)))):
     for r_, (off, L_, w_) in enumerate(rows_):
         n_ = 13 - r_ + (sd < 0) * 2
-        for i in range(n_): t = lerp(.0, .97 if sd < 0 else .80, (i + .5 * (r_ % 2)) / (n_ - .5)); p, d = arm(t), pdir(t); l = L_ * (1 - .45 * t * (sd > 0)); dd = unit(d + V(0, -.12, 0)); quill([p + WN * off * 1.0 - d * .02, p + WN * (off + sd * .020) + dd * l * .35, p + WN * (off + sd * .024) + dd * l * .7, p + WN * (off + sd * .008) + dd * l], (WN * sd, WN * sd), w_ * (1 - .25 * t), 'mco' if r_ < 1 else 'lco', wb_(t), 'cov', m=9, back=True)
+        for i in range(n_): t = lerp(.0, 1. if sd < 0 else .94, (i + .5 * (r_ % 2)) / (n_ - .5)); p, d = arm(t), pdir(t); l = L_ * (1 - .45 * t * (sd > 0)); dd = unit(d + V(0, -.12, 0)); quill([p + WN * off * 1.0 - d * .02, p + WN * (off + sd * .020) + dd * l * .35, p + WN * (off + sd * .024) + dd * l * .7, p + WN * (off + sd * .008) + dd * l], (WN * sd, WN * sd), w_ * (1 - .25 * t), 'mco' if r_ < 1 else 'lco', wb_(t), 'cov', m=9, back=True)
 # short cape of pointed feathers over neck and shoulders, where the cloak hangs from
 for r_, (v0, L_, w_, off) in enumerate(((.66, .300, .040, .010), (.44, .270, .038, .018), (.22, .235, .034, .026))):
     n_ = 9 - r_
@@ -242,9 +242,9 @@ def toe(pts, claw, up, r, bone, to=lambda p: p, rt=lambda v: v):
     """One toe: bulging joints on top, soft pads below, and a claw that grows out of the last one."""
     C = catmull([V(*p) for p in pts], 25); t = np.linspace(0, 1, 25); bump = np.exp(-((t - .33) / .055) ** 2) + np.exp(-((t - .68) / .05) ** 2) + .7 * np.exp(-((t - .97) / .05) ** 2); R_ = r * (1.06 - .30 * t) * (1 + .15 * bump); R_[-1] *= .72; tube([to(p) for p in C], R_, rt(V(*up)), 'toe', bone, pad=.22 * (1 - np.clip(bump, 0, 1))); K.hard2([to(p) for p in (C[-3], *[V(*q) for q in claw])], [r * .60, r * .62, r * .40, r * .04], 'claw', bone, False, n=12, seg=9, up=tuple(rt(V(*up))))
 # the back of each book: leather over the arm, with raised gold bands, and a ribbon that marks a page
-for i0, i1, bn_ in ((8, 58, 'waR'), (56, 114, 'wbR'), (112, 158, 'wcR')): q = np.arange(i0, i1 + 1, 3); tube(ARM[q] - WN * .020, np.interp(q, [0, 159], [.040, .020]), WN, 'back', bn_, seg=12, mirror=True)
-for t in (.20, .33, .46, .59, .72, .85, .96): i = int(t * 159); r_ = np.interp(t, [0, 1], [.0425, .0215]); u = unit(np.cross(AT_[i], WN)); tube([ARM[i] - WN * .020 + (WN * np.cos(a) + u * np.sin(a)) * r_ for a in np.linspace(0, 2 * pi, 20, endpoint=False)], .0060, AT_[i], 'hoop', wb_(t), seg=6, mirror=True, closed=True)
-i = 40; p = ARM[i] + WN * .035; d = pdir(.25); quill([p, p + d * .22 + WN * .06, p + d * .48 + WN * .10 + V(0, -.04, 0), p + d * .70 + WN * .02 + V(.03, -.10, 0), p + d * .86 + WN * .06 + V(.08, -.16, 0)], (WN, unit(WN + V(.4, 0, 0))), .0165, 'ribbon', 'waR', 'leaf', camber=.05, m=16, nx=3)
+for i0, i1, bn_ in ((8, 58, 'waR'), (56, 114, 'wbR'), (112, 158, 'wcR')): q = np.arange(i0, i1 + 1, 3); tube(ARM[q] - WN * .020, np.interp(q, [0, 159], [.054, .030]), WN, 'back', bn_, seg=12, mirror=True)
+for t in (.20, .33, .46, .59, .72, .85, .96): i = int(t * 159); r_ = np.interp(t, [0, 1], [.0570, .0325]); u = unit(np.cross(AT_[i], WN)); tube([ARM[i] - WN * .020 + (WN * np.cos(a) + u * np.sin(a)) * r_ for a in np.linspace(0, 2 * pi, 20, endpoint=False)], .0078, AT_[i], 'hoop', wb_(t), seg=6, mirror=True, closed=True)
+i = 40; p = ARM[i] + WN * .045; d = pdir(.25); e = np.cross(WN, d); quill([p + d * l + WN * (.050 + .030 * np.sin(l * 9.)) + e * .055 * np.sin(l * 11.5 + .4) * smooth(0, .35, l) + V(0, -.16, 0) * smooth(.45, 1., l) for l in np.linspace(0, .98, 9)], (WN, unit(WN + V(.5, .1, 0))), .0200, 'ribbon', 'waR', 'ribbon', camber=.05, m=26, nx=3, twist=.5)
 JL = LEG[3] * V(-1, 1, 1)
 for a, l, r in ((-34, .175, .0185), (2, .215, .0200), (33, .180, .0185), (178, .125, .0200)):
     d = V(-np.sin(np.radians(a)), 0, np.cos(np.radians(a))); g = lambda t, y: V(JL[0], y, JL[2]) + d * l * t; toe([g(.02, .064), g(.30, .054), g(.64, .032), g(1., .0215)], [g(1., .023) + d * .016 + V(0, .003, 0), g(1., .021) + d * .038, g(1., .002) + d * .050], (0, 1, 0), r, 'bdL')
@@ -262,7 +262,7 @@ A0 = where('baR'); FT = [A0, A0 + unit(V(.30, -.22, 1.)) * np.linalg.norm(LEG[1]
 for i, n in enumerate(('baR', 'bbR', 'bcR')): put(n, between(LEG[i + 1] - LEG[i], FT[i + 1] - FT[i]))
 HY = float(os.environ.get('HY', -6)); turn('neck', -6, HY * .4, 4); turn('head', -13, HY, 9); turn('jaw', -18, HY, 9); turn('tail0', 0, 2)
 # the ring: letters between two thin gold circles. It floats with him; in this pose his claw has it by the edge
-RR, BW = .640, .060; nR = unit(V(-.10, .90, .30)); uR = unit(V(0, 0, 1) - nR * nR[2]); sR = np.cross(uR, nR); CTR = V(.0, .930, .040); F_ = where('bdR'); W0 = world('chest'); inv = lambda p: AT['chest'] + W0.T @ (p - where('chest')); B('ring0', 'chest', inv(CTR)); PAR, AT = BN(); put('ring0', np.eye(3)); back_ = lambda p: AT['ring0'] + (p - CTR)
+RR, BW = .690, .088; nR = unit(V(-.10, .90, .30)); uR = unit(V(0, 0, 1) - nR * nR[2]); sR = np.cross(uR, nR); CTR = V(.0, .930, .040); F_ = where('bdR'); W0 = world('chest'); inv = lambda p: AT['chest'] + W0.T @ (p - where('chest')); B('ring0', 'chest', inv(CTR)); PAR, AT = BN(); put('ring0', np.eye(3)); back_ = lambda p: AT['ring0'] + (p - CTR)
 fr_ = unit(F_ - CTR); WF = world('bdR'); foot_ = lambda p: AT['bdR'] + WF.T @ (p - F_); oR = -unit(V(.30, .25, 1.)); nF = unit(V(.36, .85, -.30) - oR * (V(.36, .85, -.30) @ oR)); tR = np.cross(nF, oR); g3 = lambda o, n, t: F_ - oR * o + nF * n + tR * t
 print('ankle', F_.round(3), 'ring centre', CTR.round(3))
 for k, l in ((-1., .94), (.0, 1.06), (1., .96)): toe([g3(-.004, .006, k * .012), g3(.034 * l, .042, k * .044), g3(.088 * l, .046, k * .072), g3(.130 * l, .022, k * .080)], [g3(.144 * l, .010, k * .080), g3(.158 * l, -.010, k * .076), g3(.156 * l, -.032, k * .072)], nF, .0185, 'bdR', foot_, lambda v: WF.T @ v)
@@ -277,7 +277,7 @@ def at_sign(x, y, a):
     if a in SG: c, n, up_, lt, s_, to_ = SG[a]; return to_(c + (lt * x + up_ * y) * s_)
     c, n, up_, lt = frame(a); return back_(c + (lt * x + up_ * y) * BW * .78)
 def nrm_(a): return SG[a][1] if a in SG else frame(a)[1]
-def scl(a): return SG[a][4] / .047 if a in SG else 1.
+def scl(a): return (SG[a][4] if a in SG else BW * .78) / .050
 def star(x, y, r, a):
     """A small five-pointed star, pillow-shaped."""
     n_ = nrm_(a); P = [(x + r * (1. if k % 2 == 0 else .46) * np.sin(k * pi / 5), y + r * (1. if k % 2 == 0 else .46) * np.cos(k * pi / 5)) for k in range(10)]; v = [at_sign(*p, a) for p in P] + [at_sign(x, y, a) + n_ * .012 * scl(a), at_sign(x, y, a) - n_ * .012 * scl(a)]; f = [q for k in range(10) for q in ([k, (k + 1) % 10, 10], [(k + 1) % 10, k, 11])]; v = np.array(v); f = np.array(f); e = v[f[0]]; f = f if np.cross(e[1] - e[0], e[2] - e[0]) @ n_ > 0 else f[:, ::-1]; K.parts.append(((v, f, np.c_[np.full(12, .5) + 2 * K.T('rune'), np.zeros(12)]), 8, BONE(a), False))
@@ -285,14 +285,17 @@ BONE = lambda a: SGB.get(a, 'ring0'); SGB = {}
 def moon(x0, y0, r, turn_, a): n = 13; q = np.linspace(-1, 1, n); th = np.radians(turn_ + 118 * q); tube([at_sign(x0 + r * np.cos(t), y0 + r * np.sin(t), a) for t in th], (.0012 + .0120 * r / .8 * (1 - q ** 2) ** .8) * scl(a), nrm_(a), 'rune', BONE(a), seg=7)
 def line(P, a, r=.0062, closed=False): m = len(P); tube([at_sign(x, y, a) for x, y in P], (r if closed else r * (1 - .72 * np.abs(np.linspace(-1, 1, m)) ** 3)) * scl(a), nrm_(a), 'rune', BONE(a), seg=6, closed=closed)
 def bead(x, y, a, r=.0098): K.ball(at_sign(x, y, a), r * scl(a), 'rune', BONE(a), False)
-NL_ = 15
+NL_ = 12
 SIGNS = [lambda a: moon(.10, 0, .80, 180, a), lambda a: star(0, 0, .98, a), lambda a: (line(arc_(0, 360, .62, n=15)[:-1], a, .0060, True), bead(0, 0, a, .0090)), lambda a: [bead(.66 * np.sin(q), .66 * np.cos(q), a, .0078) for q in np.arange(6) * pi / 3], lambda a: (moon(0, .12, .74, 270, a), bead(0, .42, a, .0090)), lambda a: (bead(.42, .46, a, .0115), [line([(.42 - .30 * k, .46 - .30 * k) , (-.10 - .22 * k, .20 - .42 * k), (-.62 - .05 * k, -.42 - .20 * k)], a, .0050) for k in (0, 1)]), lambda a: [bead(x, y, a) for x, y in ((-.62, -.40), (0, .52), (.62, -.40))], lambda a: line(spir(), a, .0056), lambda a: line(drop_, a, .0060, True), lambda a: (moon(-.10, 0, .74, 0, a), [bead(-.30, y, a, .0078) for y in (-.32, .32)])]
-for i in range(NL_): SIGNS[(i * 3 + i // 10) % 10](2 * pi * i / NL_ + .1)
+for i in range(NL_): SIGNS[(i * 3 + i // 10) % 10](2 * pi * i / NL_ + .1); [K.ball(back_(circ(RR, 2 * pi * (i + q) / NL_ + .1)), rb, 'rune', 'ring0', False) for q, rb in ((.36, .0062), (.50, .0100), (.64, .0062))]
 # signs that are just lifting off the pages; the higher ones are already turning into feathers
 WA = {q: (world(q), where(q)) for q in ('waR', 'wbR', 'wcR', 'waL', 'wbL', 'wcL')}
-for i, (t, q, up_, sg, kd, sz) in enumerate(((.30, .30, .10, 1, 1, .040), (.52, .42, .16, 1, 7, .046), (.72, .30, .13, 1, 0, .044), (.90, .46, .20, 1, 2, .038), (.40, .40, .14, -1, 4, .042), (.66, .36, .17, -1, 1, .038), (.86, .44, .15, -1, 9, .044))):
+for i, (t, q, up_, sg, kd, sz) in enumerate(((.30, .30, .10, 1, 1, .056), (.52, .42, .16, 1, 7, .062), (.72, .30, .13, 1, 0, .060), (.90, .46, .20, 1, 2, .052), (.40, .40, .14, -1, 4, .058), (.66, .36, .17, -1, 1, .052), (.86, .44, .15, -1, 9, .060))):
     p = arm(t) + pdir(t) * .8 * q + WN * (.07 + up_); c = p * V(sg, 1, 1); bn_ = f'orb{i}'; B(bn_, f'{wb_(t)[:-1]}{"R" if sg > 0 else "L"}', c); n_ = unit(WN * V(sg, 1, 1) + V(.35, 0, .4)); u_ = unit(V(.1 * sg, 1, 0) - n_ * (V(.1 * sg, 1, 0) @ n_)); a = 100. + i; SG[a] = (c, n_, u_, np.cross(u_, n_), sz, lambda z: z); SGB[a] = bn_; SIGNS[kd](a)
 
+# beyond one wing tip: a loose page, one that is half feather, and a feather. That is how it goes with him
+for i, (off, L_, w, pl, pf, rl) in enumerate((((.13, .13, .02), .21, .060, 'leaf', 'leaf', 40.), ((.30, .22, -.03), .30, .046, 'page2', 'page', 62.), ((.44, .40, -.02), .27, .032, 'prim1', 'quill', 84.))):
+    bn_ = f'orb{7 + i}'; c = arm(1.) + pdir(1.) * .50 + V(*off) + V(0, -.42, .06); B(bn_, 'wcR', c); d = unit(V(np.cos(np.radians(rl)), np.sin(np.radians(rl)), .15)); n_ = unit(V(-.25, .1, 1.) - d * (V(-.25, .1, 1.) @ d)); quill([c + d * L_ * (q - .5) + n_ * .10 * L_ / .3 * np.sin(pi * q) for q in (0, .33, .67, 1.)], (n_, unit(n_ + d * .3)), w, pl, bn_, pf, camber=.12, mirror=False, m=14, nx=5)
 # ------------------------------------------------------------------ colour
 def scutes(A):
     """The plates of the leg: rings down the shank and over the toes."""
@@ -324,7 +327,7 @@ def hard(k, P, sv, N, ed_):
             pap = mix(hexc('#f8ecd0'), hexc('#ecd6a8'), smooth(.55, 1., np.abs(X)) * .7 + .30 * (noise3(Pz, 26., 3) - .5)); pap = pap * (1 - .30 * smooth(.10, .0, s_))[:, None]; col = pap; sd_, big = script(X, s_, L_, W_, no); inkc = smooth(.10, -.06, sd_) * smooth(edge_ - .035, edge_ - .055, s_) * smooth(.10, .13, s_); col = mix(col, hexc('#4a2a96'), inkc * (1 - big) * .85); col = mix(col, hexc('#d99a2b'), inkc * big)
             fe = mix(hexc('#120f1e'), mix(hexc(VIO), hexc('#4c2fd0'), .4), smooth(.45, 1., np.abs(X)) * (.40 + .35 * barb) + .10); shaft = smooth(.050, .022, np.abs(X)) * smooth(.98, .90, s_); fe = mix(fe, hexc('#f0c75a'), shaft * .75); rim = np.exp(-((s_ - edge_) / .020) ** 2); col = mix(col, fe, w_); col = mix(col, hexc('#5a34c8'), rim * .55); c[z] = col; hm[z] = -.0008 * barb * w_ - .0006 * inkc; r[z] = lerp(.80, .42, w_)
             lamp = np.exp(-s_ / .16) * (1 - w_); e_[z] = hexc('#ffcf7a') * (lamp * .30)[:, None] + hexc('#ffc85a') * (inkc * big * .70)[:, None] + hexc('#7b4be0') * (rim * .22)[:, None] + pap * (.07 * (1 - w_))[:, None] + hexc('#f0c75a') * (w_ * shaft * .25)[:, None]; continue
-        if n == 'leaf' and z.any(): s_, X = t[z], 2 * x01[z] - 1; c[z] = mix(hexc('#ead4a8'), hexc('#b99762'), smooth(.80, 1., np.maximum(np.abs(X), s_)) * .8); e_[z] = hexc('#ffcf7a') * (.22 * np.exp(-s_ / .22))[:, None]; continue
+        if n == 'leaf' and z.any(): s_, X = t[z], 2 * x01[z] - 1; c[z] = mix(hexc('#ead4a8'), hexc('#b99762'), smooth(.80, 1., np.maximum(np.abs(X), s_)) * .8); sd_, _ = script(X, s_, .46, .080, 1); c[z] = mix(c[z], hexc('#6a4a8c'), smooth(.10, -.06, sd_) * smooth(.14, .20, s_) * smooth(.94, .88, s_) * .62); e_[z] = hexc('#ffcf7a') * (.26 * np.exp(-s_ / .24))[:, None]; continue
         if n == 'back' and z.any(): c[z] = c[z] * (1 + .16 * (noise3(P[z], 60., 3) - .5) * 2)[:, None]; continue
         if not q or not z.any(): continue
         s_, X = t[z], 2 * x01[z] - 1; ax_ = np.abs(X); Pz = P[z]; fid = np.floor(noise3(np.round(Pz * 0) + n.__hash__() % 7, 1., 1) * 0); sh = .5 + .5 * np.sin(Pz[:, 1] * 5.2 + Pz[:, 2] * 3.7 + 1.2); C_ = mix(hexc(VIO), hexc(PET), sh); C_ = mix(C_, hexc(q['rim']), .5); lum = smooth(.52, 1., ax_) * smooth(.10, .45, s_) * (.50 if q['text'] else .60 if n in ('mco', 'lco', 'cape') else .34); barb = .5 + .5 * np.sin((s_ - ax_ * .16) * 6.283 * (70 if q['text'] else 26)); c[z] = mix(c[z], C_, lum * (.62 + .30 * barb)); c[z] = c[z] * (1 - .16 * barb)[:, None] * (1 - .55 * smooth(.16, .0, s_))[:, None]; hm[z] -= .0007 * barb

@@ -14,7 +14,7 @@ class Monk(Beast):
     def _pal(s, p, t, x, P, N, wob=0.): f = PAINT.get(p.get('fn')); return f(p, t, x, P, N) if f else super()._pal(p, t, x, P, N, wob)
     def _skin(s, P, N): return paint(P, N)
 K = Monk('fire_02'); b = K.b; B = b.bone; K.shade = (.60, .42, .46); R_ = np.random.default_rng(11)
-for n in ('steam', 'coal', 'column', 'water', 'fall', 'trail', 'pud', 'foam'): K.pal(n, ['#ffffff']); K.pals[n]['fn'] = n
+for n in ('steam', 'wisp', 'coal', 'column', 'water', 'fall', 'trail', 'pud', 'foam'): K.pal(n, ['#ffffff']); K.pals[n]['fn'] = n
 K.pal('nail', ['#ffb25a', '#ffe0a0', '#fff2cf'], rough=.35, glow=.35)
 # ================= body of stone: broad shoulders, long heavy arms, small folded legs
 H = K.H = 1.34; K.S, K.L = 1.2, .4; HC = K.hc = V(0, 1.235, .175); h = K.h
@@ -91,7 +91,7 @@ def lock(p, d0, go, L_, w, side, roll=1.1, cr=None, bones=('head', 'veilA'), ben
     W = w * (np.interp(q, [0, tb * .22, tb * .50, tb * .80, tb, lerp(tb, 1, .35), lerp(tb, 1, .8), 1], [.70, .97, 1., .74, .52, .36, .20, tip]) if roll else np.interp(q, [0, .25, .5, .75, .92, 1], [.70, 1., .92, .56, .20, .02]))
     T_ = unit3(np.gradient(P, axis=0)); B_ = unit(np.cross(T, S)); A_x = unit3(np.cross(T_, B_)); B2 = unit3(np.cross(A_x, T_)); fl = lerp(flat, .85, smooth(tb * .7, 1., q)) if roll else np.full(len(q), flat); an = np.linspace(0, 2 * PI, seg + 1); rg = 1 + .10 * np.cos(4 * an); v = (P[:, None] + A_x[:, None] * (np.cos(an)[None] * W[:, None])[..., None] + B2[:, None] * (np.sin(an)[None] * rg[None] * (W * fl)[:, None])[..., None]).reshape(-1, 3); g = seg + 1; N_ = len(q)
     f = np.array([x for i in range(N_ - 1) for j in range(seg) for a in [i * g + j] for x in ([a, a + g, a + 1], [a + 1, a + g, a + g + 1])]); v = np.vstack([v, P[-1] + T_[-1] * W[-1] * .8]); f = np.vstack([f, [[(N_ - 1) * g + j, len(v) - 1, (N_ - 1) * g + j + 1] for j in range(seg)]]); z = v[f]; m_ = np.cross(z[:, 1] - z[:, 0], z[:, 2] - z[:, 0]); f = f if (m_ * (z.mean(1) - P[np.minimum(f[:, 0] // g, N_ - 1)])).sum() > 0 else f[:, ::-1]
-    K.parts.append(((v, f, np.c_[np.r_[np.repeat(q, g), 1.] * .9995 * tk + 2 * K.T('steam'), np.r_[np.tile(np.abs(1 - an / PI), N_), .5]]), 8, bones[0], False)); LOCKS.append((P, q, bones, W))
+    K.parts.append(((v, f, np.c_[np.r_[np.repeat(q, g), 1.] * .9995 * tk + 2 * K.T('steam' if roll else 'wisp'), np.r_[np.tile(np.abs(1 - an / PI), N_), .5]]), 8, bones[0], False)); LOCKS.append((P, q, bones, W))
 def tuft(p, d0, go, L_, w, side, roll=1.1, spread=.55, **k):
     """A big lock that rolls up, one behind it that is longer or shorter, and a thin wisp: together one tongue of steam."""
     d0 = unit(V(*d0)); side = unit(V(*side)); s_ = unit(side - d0 * np.dot(side, d0)); m = R_.uniform(.9, 1.1); lock(p, d0, go, L_ * m, w, side, roll, **k); lock(p + s_ * w * .55 - V(0, 0, .02), d0 + s_ * .22, go, L_ * R_.uniform(.62, .76), w * .80, side, roll * .92, **k); lock(p - s_ * w * .65 - V(0, 0, .035), d0 - s_ * .10, go, L_ * R_.uniform(1.02, 1.2), w * .55, side, 0, **k)
@@ -177,7 +177,7 @@ def p_fall(p, t, x, P, N):
     s = noise3(np.c_[x * 9, t * 1.3, 0 * x], 1.3, 3); st_ = noise3(np.c_[x * 26, t * 2.2 + 4, 0 * x], 1.2, 2); c = ramp(['#0fa3a8', '#28d6cb', '#8ff5e6', '#eafffb'], np.clip(.38 + 1.1 * (s - .5) + .9 * (st_ - .5) + .55 * smooth(.62, 1., t) + .35 * smooth(.12, .0, t) + .35 * smooth(.40, .5, np.abs(x - .5)), 0, 1)); return c, .003 * st_, np.full(len(t), .16), c * .42
 def p_trail(p, t, x, P, N): c = ramp(['#fff0b8', '#ff9a34', '#c2380c', '#3a120a'], t ** .7); return c, 0 * t, np.full(len(t), .6), c * lerp(1.1, .15, t ** .6)[:, None]
 def p_pud(p, t, x, P, N): th = x * 2 * PI; w = .5 + .5 * np.cos((t + .03 * np.sin(th * 3)) * 6.283 * 4.); c = ramp(['#dcfff6', '#4fe4d6', '#17b0b2', '#0d7f8c', '#0b5a68'], t); c = mix(c, X_('#c9fff2'), smooth(.80, .98, w) * smooth(1., .6, t) * .7); return c, .003 * w, np.full(len(t), .08), c * lerp(.40, .05, t)[:, None]
-PAINT.update(pud=p_pud, foam=lambda p, t, x, P, N: (ramp(['#7fe9de', '#e9fffb', '#ffffff'], t), 0 * t, np.full(len(t), .6), np.tile(V(.10, .16, .16), (len(t), 1))), steam=p_steam, coal=p_coal, column=p_column, water=p_water, fall=p_fall, trail=p_trail)
+PAINT.update(wisp=p_steam, pud=p_pud, foam=lambda p, t, x, P, N: (ramp(['#7fe9de', '#e9fffb', '#ffffff'], t), 0 * t, np.full(len(t), .6), np.tile(V(.10, .16, .16), (len(t), 1))), steam=p_steam, coal=p_coal, column=p_column, water=p_water, fall=p_fall, trail=p_trail)
 def curve(pts, w0): C = catmull([V(*p) for p in pts], 400); W = w0 * np.sin(PI * np.clip(np.linspace(.04, .97, 400), 0, 1)) ** .6; T = cKDTree(C[:, :2]); return lambda q: (lambda d, j: d / W[j])(*T.query(q[:, :2], workers=-1))
 def scroll(c0, r0, turns, start, sg=1): a = np.linspace(0, turns * 2 * PI, 26); return [(c0[0] + sg * np.cos(start + q) * r0 * (1 - .80 * q / (turns * 2 * PI)), c0[1] + np.sin(start + q) * r0 * (1 - .80 * q / (turns * 2 * PI)), 0) for q in a]
 MK = [curve([(.030, -.012, 0), (.034, -.040, 0), (.050, -.068, 0), (.078, -.086, 0)] + scroll((.092, -.060), .0265, 1.15, -PI / 2 - .2), .0066), curve([(.028, .070, 0), (.020, .092, 0), (.028, .118, 0), (.050, .132, 0)], .0050)]
@@ -243,4 +243,6 @@ def write_glb(path, bones, parts, *a, **k):
     j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
 kit_.write_glb = write_glb
 K.pose = dict(neck=[.02, .10, 0], head=[.05, .18, .05])
+from wonder import wonder
+wonder(K, ends=[('wisp', .45)], into='mist', shed=[('steam', .80)], flow=[('steam', .35), ('wisp', .2)], trace='ripples')      # the wisps go up in mist, his steps leave rings on wet ground
 K.alive = .10; K.save(tris=31000)

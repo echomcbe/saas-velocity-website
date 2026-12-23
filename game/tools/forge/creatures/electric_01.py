@@ -64,7 +64,7 @@ def cumulus(bn, parents, out=None, lim=.0, k0=.05, up=.55, mid=V(0, 1.15, -.20),
                 if q[0] < rr * .55: q[0] = 0.
                 if any(np.linalg.norm(q - c2) < r2 * .96 for j, (c2, r2) in enumerate(P_) if j != i) or any(np.linalg.norm(q - g) < (rr + g2) * .66 for g, g2 in got): continue
                 got.append((q, rr)); b.ell(bn, q, V(1, .95, 1) * rr, .010 + melt * rr); break
-i0 = len(b.p); b.ell('chest', [0, 1.22, -.02], [.44, .32, .34], .10, rot(20)); b.ell('spine', [0, .98, -.16], [.40, .27, .38], .12, rot(24)); b.ell('hips', [0, .84, -.42], [.33, .22, .28], .10); b.cap('neck', [0, 1.46, .08], K.hc + V(0, -.02, -.12), .27, .20, .10); mark('core', i0); i0 = len(b.p); cumulus('spine', [(.17, .90, .02, .215), (0, .84, -.14, .220), (.26, 1.02, -.18, .215)], out=(.5, -.8, .25), up=0, lim=-.2, n=20, small=.28, melt=.35); cumulus('chest', [(.36, 1.20, .06, .205)], out=(.8, 0, .5), up=0, n=20, small=.28, melt=.35); mark('base', i0)
+i0 = len(b.p); b.ell('chest', [0, 1.22, -.02], [.44, .32, .34], .10, rot(20)); b.ell('spine', [0, .98, -.16], [.40, .27, .38], .12, rot(24)); b.ell('hips', [0, .84, -.42], [.33, .22, .28], .10); b.cap('neck', [0, 1.46, .08], K.hc + V(0, -.02, -.12), .27, .20, .10); mark('core', i0); i0 = len(b.p); cumulus('spine', [(.17, .90, .02, .215), (0, .84, -.14, .220), (.26, 1.02, -.18, .215)], out=(.5, -.8, .25), up=0, lim=-.2, n=20, small=.28, melt=.35); cumulus('chest', [(.36, 1.20, .06, .205)], out=(.8, 0, .5), up=0, n=20, small=.28, melt=.35); mark('base', i0)  # drumorb: every drum hangs on its own bone. (Bones called orb0, orb1 ... would circle, and nine drums on this arc would pass through his body)
 i0 = len(b.p)
 cumulus('chest', [(0, 1.62, -.26, .42), (0, 1.98, -.36, .39), (0, 2.30, -.48, .30), (.07, 2.53, -.58, .200), (0, 2.70, -.66, .110), (.34, 1.68, -.14, .34), (.38, 2.04, -.32, .29), (.50, 2.27, -.40, .200), (.57, 2.43, -.46, .115), (.62, 1.80, -.12, .245), (.75, 1.97, -.16, .140), (.36, 1.48, .16, .195), (.44, 1.42, -.24, .24)])
 cumulus('neck', [(0, 1.84, .10, .275), (.24, 1.76, .12, .225), (.33, 1.58, .27, .185)], up=.5)
@@ -144,17 +144,17 @@ def spin(pf, seg=32):
     v = np.array([V(r * np.cos(t), y, r * np.sin(t)) for r, y in pf for t in np.arange(seg) / seg * 6.2832]); f = np.array([t for i in range(len(pf) - 1) for j in range(seg) for t in ([i * seg + j, i * seg + (j + 1) % seg, (i + 1) * seg + j], [i * seg + (j + 1) % seg, (i + 1) * seg + (j + 1) % seg, (i + 1) * seg + j])]); t0 = v[f[seg]]; return v, f if np.cross(t0[1] - t0[0], t0[2] - t0[0])[1] > 0 else f[:, ::-1]
 DVS = [puffdrum(q) for q in (4, 9, 15)]; DISC, DSF = spin([(.0, .055), (.30, .050), (.60, .030), (.90, .0)]); BAND, BDF = spin([(.86, -.02), (.875, .055), (.93, .095), (1.0, .100), (1.055, .055), (1.075, -.02), (1.05, -.13), (.98, -.20), (.90, -.24)])
 for i, (p, ax, r) in enumerate(SLOT):
-    B(f'orb{i}', 'chest', p); R = align(ax); dn = R.T @ V(.25 * np.sign(p[0]), -1, -.1); TW = rot(0, -np.degrees(np.arctan2(dn[2], dn[0])) + rnd.uniform(-20, 20), 0); DV, DF = DVS[i % 3]
+    B(f'drumorb{i}', 'chest', p); R = align(ax); dn = R.T @ V(.25 * np.sign(p[0]), -1, -.1); TW = rot(0, -np.degrees(np.arctan2(dn[2], dn[0])) + rnd.uniform(-20, 20), 0); DV, DF = DVS[i % 3]
     if i == EMPTY:
-        for k_, a in enumerate(np.arange(26) / 26 * 6.2832): q = p + R @ V(np.cos(a), 0, np.sin(a)) * r * 1.0; w = .0098 if k_ % 2 else .0066; K.hard2([q + UP * w * 2.2, q + UP * w * .6, q - UP * w * .5, q - UP * w * 1.3], [w * .06, w * .62, w, w * .25], 'wait', f'orb{i}', False, n=6, seg=7)
+        for k_, a in enumerate(np.arange(26) / 26 * 6.2832): q = p + R @ V(np.cos(a), 0, np.sin(a)) * r * 1.0; w = .0098 if k_ % 2 else .0066; K.hard2([q + UP * w * 2.2, q + UP * w * .6, q - UP * w * .5, q - UP * w * 1.3], [w * .06, w * .62, w, w * .25], 'wait', f'drumorb{i}', False, n=6, seg=7)
         continue
-    for v, f, pal in ((DV @ TW.T, DF, 'puff'), (BAND, BDF, 'band'), (DISC, DSF, 'skinD')): K.parts.append(((p + (v * r) @ R.T, f, np.c_[np.full(len(v), 2 * K.T(pal) + .5), np.zeros(len(v))]), 8, f'orb{i}', False))
+    for v, f, pal in ((DV @ TW.T, DF, 'puff'), (BAND, BDF, 'band'), (DISC, DSF, 'skinD')): K.parts.append(((p + (v * r) @ R.T, f, np.c_[np.full(len(v), 2 * K.T(pal) + .5), np.zeros(len(v))]), 8, f'drumorb{i}', False))
 def spark(a, c_, amp, r, bn):
     """One plain running spark: uneven jumps, no side arms."""
     d = unit(c_ - a); s_ = unit(np.cross(d, V(0, 0, 1))); g = np.random.default_rng(int(abs(a[0]) * 1000) + 3); U_ = np.r_[0, np.sort(np.linspace(.16, .86, 5) + g.uniform(-.06, .06, 5)), 1]; P = [lerp(a, c_, u) + s_ * amp * (1 if j % 2 else -1) * g.uniform(.35, 1.35) * (0 < j < 6) for j, u in enumerate(U_)]; Q = [lerp(P[j], P[j + 1], t) for j in range(6) for t in np.linspace(0, 1, 6, endpoint=False)] + [P[-1]]; K.hard2(Q, [r * .25, r, r, r * .25], 'arc', bn, False, n=48, seg=6)
 for i in range(9):
     if EMPTY in (i, i + 1): continue
-    (p, _, r0), (q, _, r1) = SLOT[i], SLOT[i + 1]; d = unit(q - p); spark(p + d * r0 * 1.08 + V(0, 0, .03), q - d * r1 * 1.08 + V(0, 0, .03), .038, .0125, f'orb{i}')
+    (p, _, r0), (q, _, r1) = SLOT[i], SLOT[i + 1]; d = unit(q - p); spark(p + d * r0 * 1.08 + V(0, 0, .03), q - d * r1 * 1.08 + V(0, 0, .03), .038, .0125, f'drumorb{i}')
 # rain falls out of the flat base of the cloud, thins, and is gone before it reaches the ground
 g_ = np.random.default_rng(6)
 for n, (bn, par, C_, sx, sz, top, cnt) in enumerate((('veil0', 'spine', V(.17, 0, .06), .17, .17, .80, 26), ('veil1', 'hips', V(.20, 0, -.70), .20, .24, .78, 26), ('veil2', 'faR', V(1.02, 0, -.10), .10, .15, 1.02, 14))):
@@ -197,7 +197,7 @@ CR = []; g_ = np.random.default_rng(12)
 for a0, s0, l in ((.02, .40, 1.34), (.27, .50, .98), (-.25, .52, .92), (.47, .66, .70)): fork(V(s0, a0), V(1., -.02), l, .0125 if a0 == .02 else .0095, 2 if a0 == .02 else 1, g_, CR)
 CP = np.vstack([np.c_[np.interp(np.linspace(0, len(P) - 1, 260), np.arange(len(P)), P[:, 0]), np.interp(np.linspace(0, len(P) - 1, 260), np.arange(len(P)), P[:, 1])] for P, _ in CR]); CW = np.concatenate([np.interp(np.linspace(0, len(P) - 1, 260), np.arange(len(P)), r) for P, r in CR]); CT = cKDTree(CP)
 KN = cKDTree(np.vstack([catmull([K.hit(W_ + V(x * 1.26 * k, 0, 0) + HD * u, V(.0, .1, 1.), .4)[0] for u, k in ((.13, .9), (.19, 1.), (.26, 1.03), (.33, 1.03))], 60) for x in (-.0605, .0, .0600)]))
-KNK = cKDTree(np.array([q + V(0, .02, .045) for q in K.kn])); BASE = b.arrays()[:NP0]; HAIR = BASE[GR['hair']]; LAB = np.zeros(NP0, int); ISB = np.isin(np.arange(NP0), list(BRW))
+KNK = cKDTree(np.array([q + V(0, .02, .045) for q in K.kn])); BASE = b.arrays()[:NP0]; HAIR = BASE[GR['hair']]; LAB = np.zeros(NP0, int); BEL_ = np.isin(np.arange(NP0), GR['core'] + GR['base']) * 1.; ISB = np.isin(np.arange(NP0), list(BRW))
 for i, n in enumerate(('core', 'cloud', 'arm', 'face', 'hair', 'base')): LAB[GR[n]] = i if i < 5 else 1
 CORE, GOLD, AMB, PINK = hexc('#fff6c0'), hexc('#ffd21f'), hexc('#ffbe8a'), hexc('#b06cff')
 def plane(P, az): return np.c_[P[:, 0] * np.cos(np.radians(az)) - P[:, 2] * np.sin(np.radians(az)), P[:, 1]]
@@ -222,8 +222,8 @@ def skin(P, N):
     k = (lb == 2) * np.exp(-(KN.query(A, workers=-1)[0] / .0120) ** 2); c_ = c_ * (1 - .65 * k)[:, None]; hm = hm - .005 * k; kn = (lb == 2) * np.exp(-(KNK.query(A, workers=-1)[0] / .050) ** 2); c_ = mix(c_, hexc('#a9a6ec'), kn * .62 * (1 - k))
     # cracks
     o, D = armcoord(A); z = (lb == 2) & (P[:, 1] > .02); d, j = CT.query(o, workers=-1); r = CW[j]; ln = z * smooth(1.12, .78, d / r); ha = z * np.exp(-np.clip(d - r, 0, None) / .022); co = mix(GOLD, CORE, smooth(.95, .30, d / r)); c_ = mix(c_, hexc('#8f86ff'), ha * .50 * (1 - ln)); c_ = mix(c_, co, ln); hm = hm - .0050 * ln; em = em + hexc('#6a5cff') * (ha * .20)[:, None]; em = mix(em, co * .80, ln)
-    # the bolt in the chest
-    z = (N[:, 2] > .0) * (A[:, 0] < .40) * (P[:, 1] < 1.45) * (P[:, 1] > .66) * ((lb == 0) | (lb == 1)) * (P[:, 2] > -.05); d = poly((P[:, :2] - V(0, .930)) / .90, BOLT) * .90; ln = z * smooth(.003, -.003, d); ha = z * np.exp(-np.clip(d, 0, None) / .045); co = mix(GOLD, CORE, smooth(.0, -.030, d)); c_ = mix(c_, hexc('#8f86ff'), ha * .50 * (1 - ln)); c_ = mix(c_, co, ln); em = em + hexc('#6a5cff') * (ha * .24)[:, None]; em = mix(em, co * .85, ln)
+    # chest and belly stay calm and dark: they are the window into the storm
+    k = BEL_[O[:, 0].astype(int)] * smooth(.70, .30, np.abs(P[:, 2] - .1)); c_ = mix(c_, hexc('#211f58') * (1 + .6 * sw)[:, None], k * .8); em = em * (1 - k)[:, None]
     # face: dusk violet, lighter where the storm lights it from below, one small bolt on the brow
     z = lb == 3; fc = mix(hexc('#2c2a68'), hexc('#4b4596'), np.clip(.45 + .40 * up + .8 * n1, 0, 1)); mz = smooth(1.3, .70, np.hypot(X / .165, (q[:, 1] + .150) / .088)) * smooth(.06, .15, q[:, 2]); fc = mix(fc, hexc('#7a72bd'), mz * .70); ck = np.exp(-(np.hypot((X - .135) / .040, (q[:, 1] + .052) / .028)) ** 2); fc = mix(fc, hexc('#6f63b4'), ck * .55); br = np.exp(-((q[:, 1] - .105) / .030) ** 2) * (q[:, 2] > .1); fc = mix(fc, hexc('#5d56a8'), br * .5)
     sk = np.exp(-(np.linalg.norm(np.c_[X, q[:, 1:]] - (EY + D0 * ER), axis=1) / .066) ** 4); fc = mix(fc, hexc('#1a1748'), sk * .75); ns = smooth(1.2, .75, np.hypot(X / .084, (q[:, 1] + .062) / .038)) * (q[:, 2] > .19); fc = mix(fc, hexc('#29265c'), ns * .80); fc = fc * (1 + .30 * n2)[:, None]
@@ -271,6 +271,13 @@ class Rig:
 G = Rig()  # he rests on his fists like a mountain and turns his head to you
 for n, v in dict(hips=[.02, -.06, .02], spine=[.03, .03, .0], chest=[.03, .06, -.04], neck=[.06, .08, 0], head=[-.06, .20, .05], jaw=[0, 0, 0], tail0=[0, .10, 0], tail1=[-.1, .12, 0]).items(): G.set(n, v)
 G.arm('R', (.74, .345, .56), (1, 0, -.8), (.15, .1, 1.)); G.arm('L', (-.80, .345, .20), (-1, 0, -.6), (-.15, .15, 1.)); G.leg('R', (.40, .130, -.58), (.55, 0, 1.), 0); G.leg('L', (-.38, .130, -.22), (-.55, 0, 1.), 0)
-for i in range(10): g_ = np.random.default_rng(i); G.set(f'orb{i}', [g_.uniform(-.10, .10), g_.uniform(-.12, .12), g_.uniform(-.12, .12)])
+for i in range(10): g_ = np.random.default_rng(i); G.set(f'drumorb{i}', [g_.uniform(-.10, .10), g_.uniform(-.12, .12), g_.uniform(-.12, .12)])
 K.pose = {n: list(map(float, v)) for n, v in G.p.items()}
+from wonder import wonder
+BEL = np.isin(np.arange(NP0), GR['core'] + GR['base'])
+def belly(A, N, q, P):  # one big calm window: chest and belly are the inside of the storm
+    on = BEL[owner(BASE, P)[:, 0].astype(int)]; return on * smooth(1.12, .94, np.linalg.norm((A - V(0, 1.02, .08)) / V(.46, .46, .46), axis=1)), 0, 0.
+def mist(A, N, q, P):  # the three peaks and the rim of the feet thin out into mist
+    pk = np.maximum(smooth(2.52, 2.80, A[:, 1]), smooth(2.36, 2.54, A[:, 1]) * (A[:, 0] > .38)); ft = smooth(.12, .27, np.hypot(A[:, 0] - FT[0], A[:, 2] - FT[2])) * (A[:, 1] < .13) * (A[:, 2] < .10); return np.maximum(pk * (A[:, 2] < -.2), ft) * .92, 0, 0.
+wonder(K, sky='storm', window=[belly], colors=['#12123f', '#5f55d0', '#ffe45a'], heart=(0, 1.02, .30), ends=[mist], into='mist', trace='mist')
 K.save(tris=92000)

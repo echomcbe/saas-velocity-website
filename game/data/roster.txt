@@ -37,7 +37,7 @@ ice|5|water|narwhal|spiral lance of aurora ice, tail like two axes, frozen spray
 ice|6|land|ermine|ribbon-thin dancer that skates, ribbon tail with ink-black tip, snowflake ruff|it curls into a ring while spinning|pure white, black tip, violet ice|turns white and hunts in snow tunnels
 ice|7|land|yak|walking snowdrift: floor-length hair hung with icicle bells, wide crescent horns|a bell ring in the nose|white, charcoal, turquoise bells|lives on frozen Tibetan heights
 ice|8|air|snowy owl|snowstorm in feather form, feathers like ice shards, calm half-moon eyes|its face disc is a ring of frost|white, silver, pale gold eyes|nests on Arctic tundra
-ice|9|water|walrus|old chieftain, tusks like ice pillars, icicle moustache, blubber scarred with frost runes|a frozen drum ring on its belly|mauve brown, ivory, ice|hauls out on Arctic ice
+ice|9|water|walrus|old chieftain, tusks like ice pillars, icicle moustache, blubber scarred with frost pictures|a frozen drum ring on its belly|mauve brown, ivory, ice|hauls out on Arctic ice
 ice|10|air|puffin|frost-knight seabird: ice-plate beak with coloured bands, snow cape, crystal brow feathers|bands of the beak are nested ice rings|black, white, glacier blue, coral|nests on cliffs of the freezing north Atlantic
 ice|11|land|pachyrhinosaurus|arctic horned dinosaur, frill of standing ice crystals, frozen boss on the nose, thick winter hide|the frill is a full crown ring of ice|slate, white, ice blue|its fossils come from Arctic Alaska, where it lived through polar winters
 ice|12|water|sea angel|tiny-winged glass spirit, glowing heart, ice petals, floating|a halo of frost round its heart|transparent blue, coral heart, white|swims under polar ice
@@ -55,7 +55,7 @@ earth|9|land|ibex|cliff king with huge ridged horns of layered canyon rock, bear
 earth|10|water|horseshoe crab|living fossil: domed shell with a map of old seas carved in, spear tail|fossil spirals (ammonite ring) on the shell|slate, fossil cream, teal|buries itself in the sea floor and has not changed in 445 million years
 earth|11|air|hornbill|giant beak and casque of carved stone, wings with rock-tipped feathers|the casque is a hollow stone ring|black, white, sandstone, ochre|the ground hornbill walks the savanna floor
 earth|12|land|kangaroo|boxer with boulder gloves, stone belt, spring tail|championship belt ring|red ochre, cream, grey stone|crosses the red dust of the outback
-earth|L1|land|stone colossus|giant of floating boulders, lit runes, a tree on one shoulder|a ring of stones turns where its heart would be|granite, moss, gold runes|made of the mountain itself
+earth|L1|land|stone colossus|giant of floating boulders, lit carved lines, a tree on one shoulder|a ring of stones turns where its heart would be|granite, moss, gold light|made of the mountain itself
 earth|L2|land|brachiosaurus|carries a mountain range along its back, clouds round its neck|a ring of cloud round the neck|earth brown, green, snow caps|shook the ground with every step
 leaf|1|land|stag|antlers of living branches in blossom, leaf mantle, bark legs, moss and vines|the antlers close into a wreath|chestnut, leaf green, coral blossom|lives in deep forest
 leaf|2|land|giant sloth|sleepy giant grown over with moss, ferns and orchids, claws like roots|a wreath of flowers it forgot on its head|moss green, brown, cream face|ate the leaves of ancient forests
@@ -72,10 +72,10 @@ leaf|12|land|koala|eucalyptus dream-keeper, huge leaf ears, sleeping mask markin
 leaf|L1|land|treant|walking thousand-year tree with an owl-old face, a village-sized crown, roots for feet|a doorway ring grown through its trunk|bark, gold-green, blossom white|the walking tree
 leaf|L2|land|venus flytrap beast|carnivorous plant dragon: three snapping flower heads, vine body, thorn feet|the three open traps in a circle|acid green, crimson, pink|grows from the carnivorous plants of the bogs
 magic|1|land|sphinx cat|tall hairless royal cat with huge ears, forehead gem, golden bands, crescent tail|golden rings float round neck and tail|midnight violet, gold, cyan gem|sacred temple cat of Egypt
-magic|2|land|saola|the real-life Asian unicorn: long paired horns of crystal, mist mane, rune stripes on the face|the horns' light closes in a halo|deep plum, white, gold|the 'Asian unicorn' of misty mountains, so rare that science found it only in 1992
+magic|2|land|saola|the real-life Asian unicorn: long paired horns of crystal, mist mane, white moon stripes on the face|the horns' light closes in a halo|deep plum, white, gold|the 'Asian unicorn' of misty mountains, so rare that science found it only in 1992
 magic|3|air|raven|wizard raven with a cloak of written feathers, one glowing eye, staff-like claws|a spell circle under its wings|ink black, violet, gold script|the clever bird of omens and ruins
 magic|4|land|tapir|dream-eater, body half night sky half cream, trunk breathing coloured dreams|a dream ring blown from the trunk|indigo starry, cream, pink|the dream eater of Japanese legend, awake at night in the jungle
-magic|5|water|nautilus|spiral shell library with lit shelves, curling rune tentacles, wise eye|the spiral shell|pearl, violet, gold|a living spiral that rises from the twilight deep each night
+magic|5|water|nautilus|spiral shell library with lit shelves, curling tentacles covered in writing, wise eye|the spiral shell|pearl, violet, gold|a living spiral that rises from the twilight deep each night
 magic|6|air|scarab beetle|jewelled wing cases with hieroglyph-like marks of our own, pushes a small sun|the orb it carries inside a gold ring|lapis, gold, turquoise|rolled the sun across the sky in Egyptian belief
 magic|7|land|gecko|crystal-ball tail, sticky star toes, big prophetic eyes, card-like markings|a glass ring round the crystal ball|purple, mint, clear crystal|walks upside down as if gravity did not apply
 magic|8|land|tarsier|small sorcerer with enormous eyes and a hat-shaped crest, long finger bones of light|spectacle rings round the eyes|cocoa, plum, amber eyes|a spirit of the night cloud forest

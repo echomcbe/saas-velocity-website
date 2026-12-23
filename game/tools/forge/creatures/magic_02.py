@@ -363,4 +363,6 @@ K._hard = hard
 base_skin = K._skin
 def skin(P, N): N = N * np.c_[np.where(P[:, 0] < 0, -1., 1.), np.ones((len(P), 2))]; return base_skin(P, N)
 K._skin = skin; K.shade = (.50, .40, .70)
+from wonder import wonder
+wonder(K, sky='land', window=['sky'], colors=['#33207a', '#f07ab0', '#ffe2a0'], ends=[('fog', .74), ('mane', .60)], into='mist', flow=[('fog', .30), 'mane'], trace='light')
 if __name__ == '__main__': K.save(tris=44000)

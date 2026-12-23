@@ -9832,7 +9832,7 @@
    "why": "the 'Asian unicorn' of misty mountains, so rare that science found it only in 1992",
    "story": "In a hut in the high mist hung a pair of long straight horns, and the old hunter who lived there swore they had been left on his doorstep as a present. Scholars laughed at him, because no such animal was in their books. They camped in the forest for a whole summer and wrote down nothing but fog. On the last day the cook found hoofprints all round the kitchen tent, and in the middle of them his lost spoon. Seldiel has read every page they wrote, and it would like to be in the book, but not yet.",
    "personality": "It stands half behind a tree even when there is no tree. If you look away and keep talking quietly, it comes one step closer each time.",
-   "look": "the real-life Asian unicorn: long paired horns of crystal, mist mane, rune stripes on the face",
+   "look": "the real-life Asian unicorn: long paired horns of crystal, mist mane, white moon stripes on the face",
    "ring": {
     "look": "Two slim crystal horns lean together, and the light between their tips closes the circle like a halo.",
     "motif": "crystal halo"
@@ -9899,7 +9899,7 @@
     },
     {
      "id": "magic_02_m5",
-     "name": "Rune Mask",
+     "name": "Moonlit Mask",
      "kind": "trap",
      "power": 28,
      "cost": 24,
@@ -9942,7 +9942,7 @@
     },
     {
      "name": "Seldiel",
-     "look": "A rare plum-dark saola with two long crystal horns, a mane of mist and white rune stripes on its face."
+     "look": "A rare plum-dark saola with two long crystal horns, a mane of mist and white moon stripes on its face."
     }
    ],
    "motion": "It picks its way down stream beds on silent, narrow hooves with the mist mane flowing over its shoulders like slow water. Idle it lifts its head and the two horns hum together, and when it is cornered it does what the real saola does: it backs against a rock, lowers its horns until they are level and lets the enemy come.",
@@ -10242,7 +10242,7 @@
    "why": "a living spiral that rises from the twilight deep each night",
    "story": "Each night, when the last light has gone from the water, a round lamp rises out of The Deep. Divers think it is the moon. It is Spiralore coming up to look for something to read, and it takes whatever ships have dropped: log books, love letters, soup labels. It builds a new shelf in its shell every year, always bigger than the last, and it has never thrown one word away. All it lacks is the end of a story about a lighthouse, because the last page got wet.",
    "personality": "It drifts up very close with one wise eye and reads the writing on your clothes. When it is startled it slams its hood shut and pretends to be closed for the day.",
-   "look": "spiral shell library with lit shelves, curling rune tentacles, wise eye",
+   "look": "spiral shell library with lit shelves, curling tentacles covered in writing, wise eye",
    "ring": {
     "look": "A pearl spiral with tiny lit shelves inside, and it seems to go in further than it should.",
     "motif": "lit spiral shell"
@@ -10325,7 +10325,7 @@
      "cost": 24,
      "cool": 9,
      "range": 14,
-     "text": "Rune-covered arms reach across the arena and bring the target back to the desk.",
+     "text": "Arms covered in bright writing reach across the arena and bring the target back to the desk.",
      "stage": 3
     }
    ],
@@ -10351,7 +10351,7 @@
     },
     {
      "name": "Spiralore",
-     "look": "A grand spiral shell full of lit shelves, with curling rune tentacles and one wise golden eye."
+     "look": "A grand spiral shell full of lit shelves, with curling tentacles covered in writing and one wise golden eye."
     }
    ],
    "motion": "It swims backwards in soft pulses, bobbing up and down like a lantern on a string, because it cannot see where it is going and does not mind. Idle its many tentacles turn pages that are not there, and before it attacks the lights on its shelves come on one after another from the inside out.",

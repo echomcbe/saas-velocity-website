@@ -288,4 +288,11 @@ def write_glb(path, bones, parts, quality=90):
 kit.write_glb = write_glb
 # ============================================================ pose: very still, one wing a little more open than the other, as if it were a branch and the wind had moved it
 K.pose = dict(hips=[-.01, 0, .02], spine=[0, .02, .01], chest=[0, .04, -.02], neck=[0, .10, -.02], head=[.05, .24, -.02], waR=[0, -.14, .10], wbR=[0, -.10, .02], waL=[0, .20, .06], wbL=[0, .12, -.02], hat=[0, 0, .05], skb0L=[0, .12, 0], skc0R=[0, -.10, 0], tail1=[0, .30, 0], tail0=[0, .10, 0])
+# ============================================================ magic for the game: the smoke of the wings flows and lets go of small wisps; its steps leave moonlight
+from wonder import wonder
+_sm = cKDTree(np.vstack([q[0] for q in SM])); _st = np.concatenate([q[2][:, 1] for q in SM])
+def smk_(a, b_, k=1.):
+    def f(A_, N, q, P): d, i = _sm.query(A_); return k * (d < .004) * smooth(a, b_, _st[i]), '#000000', 0.
+    return f
+wonder(K, shed=[smk_(.45, .8)], into='smoke', flow=[smk_(.1, .9, .8)], trace='light')
 if __name__ == '__main__': K.save(tris=46000)

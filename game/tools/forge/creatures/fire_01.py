@@ -1,5 +1,5 @@
 """FIRE, end-game form. PYRAXIS, the furnace dragon. A towering four-legged dragon in overlapping obsidian plates with fire burning in the
-seams, a crown of ringed ivory horns, a mane of living flame and two gigantic wings that each carry a wheel of fire. Proud, regal, hot-tempered."""
+seams, a crown of ringed ivory horns, a mane of living flame and two gigantic wings that each carry a burning eye. Proud, regal, hot-tempered."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from hero import *
 out, tex = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 2048
@@ -127,9 +127,13 @@ SUN = (2.02, 2.16, .34)
 def sheet_paint(r, u, t, n, P):
     g = mix(X('#5a0d10'), X('#c92c0a'), smooth(.0, .34, t)); g = mix(g, X('#f4620e'), smooth(.28, .66, t)); g = mix(g, X('#ffb52e'), smooth(.62, .98, t)); fb = np.abs((u * n) % 1 - .5) * 2; g = mix(g, X('#7a120c'), smooth(.80, 1., fb) * .45 * smooth(1., .6, t))
     _, sid, ce = cracks(P * V(1, 1, .6), .20, 4, .5); vn = smooth(.055, .015, ce) * smooth(.99, .55, t); _, _, c2 = cracks(P * V(1, 1, .6), .075, 9, .5); v2 = smooth(.07, .02, c2) * smooth(.9, .3, t); g = g * (.90 + .20 * sid)[:, None]; g = mix(g, X('#7c130a'), np.maximum(vn * .45, v2 * .14)); rim = smooth(.955, .980, t + .012 * np.sin(u * 190)); g = mix(g, X('#ffe680'), rim); ch = smooth(.90, .94, t) * (1 - rim); g = mix(g, X('#c4300a'), ch * .55)
-    # the ring he carries: a wheel of fire on each wing. Twelve curling tongues outside, a second spiral of flame inside
+    # the ring he carries: a burning dragon eye on each wing, in a ring with twelve tongues of flame
     dx, dy = P[:, 0] - SUN[0], P[:, 1] - SUN[1]; d = np.hypot(dx, dy) / SUN[2]; a = np.arctan2(dy, dx) / 6.2832
-    s1 = (a * 12 + (d - 1) * 2.0) % 1; w1 = np.clip(1 - (d - 1.0) / .62, 0, 1) ** .8 * .46; o1 = smooth(.05, -.03, np.abs(s1 - .5) - w1) * (d > .98) * (d < 1.64); s2 = (a * 6 - d * 1.15) % 1; w2 = np.clip(d / .92, 0, 1) ** 1.5 * .30; o2 = smooth(.05, -.03, np.abs(s2 - .5) - w2) * (d < .92); bg = smooth(1.72, 1.45, d); g = mix(g, X('#4a090d'), bg * .90); rg = smooth(.045, .0, np.abs(d - 1.) - .085); hot = np.clip(1 - (d - 1) / .62, 0, 1)
-    g = mix(g, mix(X('#d8300a'), X('#ffb226'), hot), o1); g = mix(g, mix(X('#ffdf6a'), X('#ff7a12'), smooth(.1, .9, d)), o2); g = mix(g, X('#ffe06a'), rg); core = smooth(.17, .11, d); g = mix(g, X('#fff2b8'), core); lit = np.maximum.reduce([rg, core, o2 * .8, o1 * .55 * hot + o1 * .25])
+    s1 = (a * 12 + (d - 1) * 2.0) % 1; w1 = np.clip(1 - (d - 1.0) / .62, 0, 1) ** .8 * .46; o1 = smooth(.05, -.03, np.abs(s1 - .5) - w1) * (d > .98) * (d < 1.64); bg = smooth(1.72, 1.45, d); g = mix(g, X('#4a090d'), bg * .90); rg = smooth(.045, .0, np.abs(d - 1.) - .085); hot = np.clip(1 - (d - 1) / .62, 0, 1)
+    g = mix(g, mix(X('#d8300a'), X('#ffb226'), hot), o1); g = mix(g, X('#ffe06a'), rg)
+    ex, ey = dx / SUN[2], dy / SUN[2]; hw = .170 * np.clip(1 - (np.abs(ey) / .74) ** 1.9, 0, 1); sd = np.abs(ex) - hw - .030 * smooth(.74, .90, np.abs(ey)); w_ = a * 6.2832; q = np.maximum(smooth(.0, .60, sd), smooth(.60, .86, d))
+    ry = .5 + .5 * np.sin(w_ * 44 + 1.7 * np.sin(w_ * 5 + 1) + 1.1 * np.sin(w_ * 11)); r2 = .5 + .5 * np.sin(w_ * 19 + 2.2 * np.sin(w_ * 3 + 2)); q = np.clip(q + (.20 * (ry - .5) + .22 * (r2 - .5)) * smooth(.02, .22, sd), 0, 1)
+    ir = mix(X('#ffd860'), X('#ffa81c'), smooth(.0, .22, q)); ir = mix(ir, X('#ff6c0c'), smooth(.20, .60, q)); ir = mix(ir, X('#a81f06'), smooth(.60, .98, q)); up = smooth(-.10, .85, ey); ir = ir * (1 - .34 * up)[:, None]; ie = lerp(.86, .30, smooth(.05, .9, q)) * (1 - .45 * up)
+    lb = smooth(.70, .87, d); ir = mix(ir, X('#2a060a'), lb); sl = smooth(.022, -.014, sd) * (np.abs(ey) < .75); ir = mix(ir, X('#120305'), sl); ie = ie * (1 - lb) * (1 - sl); eye = smooth(.925, .895, d); g = mix(g, ir, eye); lit = np.maximum.reduce([rg, eye * ie, o1 * .55 * hot + o1 * .25])
     return g, -.002 * vn - .001 * v2, t * 0 + .60, g * (lerp(.10, .40, smooth(.1, 1., t)) * (1 - bg) * (1 - .5 * vn) + .58 * lit)[:, None]
 K.done(out, tex, skin_paint, hard_paint, sheet_paint, res=.0070, tris=100000)

@@ -53,10 +53,11 @@ vec4 grain(vec2 p){ float m=0.,l=0.; for(int i=0;i<34;i++){ float f=float(i); ve
 vec4 leaf(vec2 p){ float y=(p.y+.9)/1.78; float cx=.1*sin(y*2.6); float x=p.x-cx; float w=.46*pow(max(sin(PI*pow(clamp(y,0.,1.),.82)),0.),.9)*(1.05-.35*y); w+=.022*sin(y*46.)*step(.12,y)*step(y,.9); float d=1.-abs(x)/max(w,.001); float m=(y>.06&&y<1.)?smoothstep(0.,.1,d):0.; float stem=aa(abs(x)-.022,.01)*step(0.,y)*step(y,.2); m=max(m,stem);
   float mid=smoothstep(.035,.008,abs(x))*step(y,.93); float sv=smoothstep(.1,.0,abs(fract((y-abs(x)*.55)*7.5)-.5)-.0)*step(.07,abs(x)); float sd=x>0.?.92:.64; return vec4(m,clamp(mid*.75+sv*.22+smoothstep(.22,.0,d)*.12,0.,1.),h2(floor(p*7.)),clamp(sd+.14*(y-.5),0.,1.)); }
 vec4 maple(vec2 p){ vec2 q=p+vec2(0.,.25); float a=atan(q.x,q.y); float r=length(q); float R=0.; for(int i=0;i<5;i++){ float c=(float(i)-2.)*.95; float L=i==2?1.08:(i==1||i==3)?.92:.58; float da=abs(a-c); R=max(R,L*max(0.,1.-da*1.35)*(.86+.14*cos(da*22.))+.0); } R=max(R,.2); float d=R-r; float m=smoothstep(0.,.03,d); float v=9.; for(int i=0;i<5;i++){ float c=(float(i)-2.)*.95; v=min(v,seg(q,vec2(0.),vec2(sin(c),cos(c))*(i==2?.95:.7))); } float stem=aa(seg(q,vec2(0.),vec2(.06,-.55))-.025,.01); m=max(m,stem); return vec4(m,clamp(smoothstep(.03,.005,v)*.8,0.,1.),h2(floor(p*7.)),.62+.38*step(0.,sin(a*2.6))); }
-float runeD(vec2 p,int k){ float d=9.; 
-  if(k==0){ d=min(d,seg(p,vec2(0.,-.7),vec2(0.,.7))); d=min(d,seg(p,vec2(0.,.7),vec2(.42,.3))); d=min(d,seg(p,vec2(.42,.3),vec2(0.,-.02))); d=min(d,seg(p,vec2(-.38,-.3),vec2(0.,-.02))); d=min(d,length(p-vec2(-.36,.42))-.03); }
-  else if(k==1){ vec2 q=abs(p-vec2(0.,.1)); d=abs(q.x*.8+q.y*.62-.34); d=min(d,length(p-vec2(0.,.1))-.05); d=min(d,seg(p,vec2(-.42,-.62),vec2(0.,-.44))); d=min(d,seg(p,vec2(.42,-.62),vec2(0.,-.44))); }
-  else if(k==2){ d=min(seg(p,vec2(-.4,.62),vec2(.4,-.62)),seg(p,vec2(.4,.62),vec2(-.4,-.62))); d=min(d,seg(p,vec2(-.4,.62),vec2(.4,.62))); d=min(d,abs(length(p-vec2(0.,-.62))-.13)); d=min(d,length(p-vec2(0.,.3))-.04); }
+// our own night script: a drop with a seed, a crown of rays, two waves, a curl. Invented signs only, never letters or runes of a real people
+float runeD(vec2 p,int k){ float d=9.;
+  if(k==0){ d=arcd(p-vec2(0.,-.2),.4,2.75,.39); d=min(d,seg(p,vec2(-.37,-.047),vec2(0.,.72))); d=min(d,seg(p,vec2(.37,-.047),vec2(0.,.72))); d=min(d,length(p-vec2(0.,-.18))-.07); }
+  else if(k==1){ d=arcd(p-vec2(0.,-.28),.32,0.,TAU); d=min(d,seg(p,vec2(0.,.28),vec2(0.,.66))); d=min(d,seg(p,vec2(-.36,.16),vec2(-.56,.46))); d=min(d,seg(p,vec2(.36,.16),vec2(.56,.46))); }
+  else if(k==2){ float x=clamp(p.x,-.56,.56); vec2 q=vec2(p.x-x,p.y-.13*sin(x*8.)); d=min(length(q-vec2(0.,-.02)),length(q-vec2(0.,-.4)))*.8; d=min(d,length(p-vec2(0.,.52))-.08); }
   else { d=arcd(p,.5,.6,5.2); d=min(d,arcd(p-vec2(.06,0.),.24,3.6,2.2+TAU)); d=min(d,seg(p,vec2(.3,.42),vec2(.62,.68))); d=min(d,length(p)-.03); }
   return d; }
 vec4 rune(vec2 p,int k){ float d=runeD(p*1.08,k)-.055; return vec4(aa(d,.02)+.3*exp(-max(d,0.)*11.)*smoothstep(1.,.8,length(p)),aa(d+.03,.03),h2(floor(p*6.)),1.); }

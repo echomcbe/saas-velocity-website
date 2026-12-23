@@ -18,7 +18,7 @@ def _ray(A, o, d, far):
         if _field(A, o[0] + d[0] * q, o[1] + d[1] * q, o[2] + d[2] * q) > 0: t = q; break
     p = o + d * t; e = .0015; n = np.array([_field(A, p[0] + e, p[1], p[2]) - _field(A, p[0] - e, p[1], p[2]), _field(A, p[0], p[1] + e, p[2]) - _field(A, p[0], p[1] - e, p[2]), _field(A, p[0], p[1], p[2] + e) - _field(A, p[0], p[1], p[2] - e)]); return p, n / (math.sqrt((n * n).sum()) + 1e-12)
 K = Beast('electric_02'); GLOW = '#2f8f96'; b = K.b; rnd = np.random.default_rng(5); K.lift = .16
-K.pal('fin', ['#123a5e', '#7a2a9a', '#ff5fb4'], glow=0., rough=.42); K.pal('silk', ['#123a5e', '#7a2a9a', '#ff5fb4'], rough=.42); K.pal('fan', ['#123a5e', '#7a2a9a', '#ff5fb4'], rough=.42); K.pal('lamp', ['#ffffff']); K.pal('loop', ['#ffffff']); K.pal('ray', ['#0f4f55', '#8f1f66', '#e23a9b', '#ffd83a', '#fff3b0'], glow=(.0, .80), rough=.4); K.pal('spark', ['#ffd83a', '#fff6c0', '#ffd83a'], glow=.95)
+K.pal('fin', ['#123a5e', '#7a2a9a', '#ff5fb4'], glow=0., rough=.42); K.pal('silk', ['#123a5e', '#7a2a9a', '#ff5fb4'], rough=.42); K.pal('fan', ['#123a5e', '#7a2a9a', '#ff5fb4'], rough=.42); K.pal('lamp', ['#ffffff']); K.pal('globe', ['#ff9a3c', '#ffd35a', '#fff4c0'], glow=.85, rough=.3); K.pal('loop', ['#ffffff']); K.pal('ray', ['#0f4f55', '#8f1f66', '#e23a9b', '#ffd83a', '#fff3b0'], glow=(.0, .80), rough=.4); K.pal('spark', ['#ffd83a', '#fff6c0', '#ffd83a'], glow=.95)
 # ------------------------------------------------------------ the line it swims, drawn as the camera sees it: (right, up, towards us), from the tail tip to the head
 CR, CF, UP = V(.866, 0, -.5), V(.5, 0, .866), V(0, 1, 0); W_ = lambda q: CR * q[0] + UP * q[1] + CF * q[2]
 lo = []
@@ -159,6 +159,10 @@ for j, (y, R_, a0, tr) in enumerate(((.150, .215, 20, .020), (-.010, .300, 150, 
 def spark(a, c_, amp, r_, bn, n=6):
     """One plain running spark: uneven jumps, no side arms."""
     d = unit(c_ - a); s_ = unit(np.cross(d, CF)); g = np.random.default_rng(8); U_ = np.r_[0, np.sort(np.linspace(.18, .84, n - 1) + g.uniform(-.05, .05, n - 1)), 1]; P = [lerp(a, c_, u) + s_ * amp * (1 if j % 2 else -1) * g.uniform(.4, 1.3) * (0 < j < n) for j, u in enumerate(U_)]; Q = [back(lerp(P[j], P[j + 1], t)) for j in range(n) for t in np.linspace(0, 1, 6, endpoint=False)] + [back(P[-1])]; K.hard2(Q, [r_ * .3, r_, r_, r_ * .3], 'spark', bn, False, n=48, seg=6)
+# three small globes of light have come loose and hang over the coil like lamps over the water
+Rg, Tg = glob('s22'); GC = W_((.06, 1.98, .02)) - MID + UP * K.lift * 0
+for j, (a, r_) in enumerate(((100, .062), (215, .046), (335, .036))):
+    a = np.radians(a); q = GC + CR * .20 * np.cos(a) + UP * .13 * np.sin(a) + CF * .10 * np.sin(a); b.bone(f'orb{j+1}', 's22', (q - Tg) @ Rg); v, f = lathe([(r_ * np.cos(t), r_ * np.sin(t)) for t in np.linspace(-np.pi / 2, np.pi / 2, 11)], 16); u = v[f]; f = f if (np.cross(u[:, 1] - u[:, 0], u[:, 2] - u[:, 0]) * u.mean(1)).sum() > 0 else f[:, ::-1]; K.parts.append(((((q + v) - Tg) @ Rg, f, np.c_[2 * K.T('globe') + np.clip(v[:, 1] / r_ * .5 + .5, .01, .99), np.zeros(len(v))]), 8, f'orb{j+1}', False))
 spark(TIP + UP * -.01, LC + AX * .205, .034, .0110, 'orb0')
 _pal = K._pal
 def palpaint(p, t, x, P, N, wob=0.):
@@ -168,4 +172,6 @@ def palpaint(p, t, x, P, N, wob=0.):
         m = noise3(P, 9., 3) - .5; c_ = mix(hexc('#ffb03a'), ramp(['#0f5b66', '#07303c', '#2b2a78', '#7a3f9a'], np.clip(t + .5 * m, 0, 1)), smooth(.04, .30, t)); li = smooth(.22, .04, t); return c_, .002 * m, np.full(len(P), .32), hexc('#ffb52e') * (li * .55)[:, None]
     return _pal(p, t, x, P, N, wob)
 K._pal = palpaint
+from wonder import wonder
+wonder(K, flow=['fin', 'silk', 'fan'], ends=[K.m_region(0, vp[-1], (.42, .42, .42), soft=.7)], into='light', trace='ripples', heart=tuple(back(LC)))
 K.save(tris=92000)

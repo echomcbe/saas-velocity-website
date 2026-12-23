@@ -5,18 +5,20 @@ One idea: a hollow old oak that got up one night and learned to walk like a stag
 What is magic about it (the magic is the body)
   hollow chest   the breast is an old tree trunk with an open hollow. Golden light lives inside, and in the light floats the last seedling he guards (his story).
   woven legs     no bone, no hoof: living roots plaited round each other, one can look between them. They spread on the ground, and where they touch it, it blooms.
+  golden sap     the light of the chest runs on under the bark, down the legs and up the antlers, in thin veins.
   bark to fur    the wood of the trunk runs on as long fibres, the fibres loosen, turn jade green and are fur. There is no border.
+  blossom        from the hips back he is no longer wood or fur but one great cherry tree in flower; it thins out into a train of petals.
   the ring       his antlers are two plaited cherry branches that have grown together over his head: his ring.
   the petals     fall from the ring in one long winding line down to his foot. A lost child only has to follow it home (his story).
   the eyes       golden, with the year rings of a tree where others have an iris.
 What is still a stag: the noble neck, long face, antlers, four long legs, the lifted forefoot.
-Motif: the plait, big (ring), medium (legs, back), small (tail). Colour: 45 aubergine bark, 35 jade fur, 15 coral blossom. Light: only in the chest; the hearts of the blossoms answer it a little."""
+Motif: the plait, big (ring), medium (legs, back), small (tail). Colour: moss teal fur, dark lilac bark, coral blossom, gold sap. Light: only in the chest; the hearts of the blossoms answer it a little."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
 from scipy.spatial.transform import Rotation
 import hero
 K = Beast('leaf_01'); GLOW = '#ffc95a'; b = K.b; B = b.bone; X = hexc; pi = np.pi; rr = np.random.default_rng(11)
-BARK = ['#1d0f1e', '#3a1f30', '#63393c', '#9a6448', '#d9a874']; FUR = ['#07393c', '#0f6a58', '#22a873', '#74dc86', '#d4f7a0']
+BARK = ['#1a1028', '#362044', '#5a3a62', '#8a6484', '#c9a0b4']; FUR = ['#07393c', '#0f6a58', '#22a873', '#74dc86', '#d4f7a0']
 for n in ('mane', 'cape', 'tailh', 'twig', 'jleaf', 'ear', 'petal', 'sprout', 'sap'): K.pal(n, ['#22a873', '#74dc86'], rough=.55)
 K.pal('heart', ['#ff9d1f', '#ffd24a', '#fff0a0'], glow=(.3, .7)); K.pal('bud', ['#5c2438', '#e8546a', '#ff9c8c'], rough=.5); K.pal('mote', ['#ffd76a', '#fff2b8'], glow=1.)
 # ------------------------------------------------------------------ skeleton
@@ -81,7 +83,7 @@ h, c, e = K.h, K._c, K._e; K.nos = []; K.nz = .52
 e('head', (0, .030, -.035), (.150, .150, .200), .06); e('head', (0, .088, .075), (.110, .070, .140), .07); c('head', (0, .036, .12), (0, -.046, .500), .096, .052, .08); e('head', (.080, -.060, .015), (.066, .118, .150), .06)
 e('head', (.030, -.080, .470), (.038, .038, .080), .035); e('head', (0, -.044, .545), (.050, .038, .034), .022); e('head', (.032, -.038, .546), (.021, .025, .027), .014); c('head', (.040, .112, .190), (.136, .112, .050), .026, .032, .036); c('head', (.108, -.034, .170), (.052, -.056, .350), .026, .020, .075)
 c('jaw', (0, -.110, .02), (0, -.120, .470), .076, .031, .05); e('jaw', (0, -.120, .500), (.030, .024, .040), .025)
-b.cut('head', h(.034, -.034, .575), V(.009, .011, .020) * H, .007 * H, rot(0, 28, 24)); e('head', (.094, .026, .140), (.075, .070, .092), .040); K.nz = .58; K.mouth(-.1215, .37, .60, .0010, .2, -9.); b.p.pop(); my0 = K.my; K.my = lambda P: my0(P) + H * (.004 * np.clip(np.abs(P[:, 0]) / H / .040, 0, 1.4) ** 2 + .020 * smooth(.50, .34, (P[:, 2] - K.hc[2]) / H) ** 2)
+b.cut('head', h(.034, -.034, .575), V(.009, .011, .020) * H, .007 * H, rot(0, 28, 24)); e('head', (.094, .026, .140), (.075, .070, .092), .040); K.nz = .58; K.mouth(-.1215, .37, .60, .0010, .2, -9.); b.p.pop(); del K.mz; my0 = K.my; K.my = lambda P: my0(P) + H * (.004 * np.clip(np.abs(P[:, 0]) / H / .040, 0, 1.4) ** 2 + .020 * smooth(.50, .34, (P[:, 2] - K.hc[2]) / H) ** 2)
 K.decal((.142, .030, .205), (.68, .05, .73), .086, [(-1.10, -.24), (-.70, .07), (-.12, .25), (.46, .24), (1.08, .02), (.84, -.24), (.40, -.45), (-.20, -.51), (-.76, -.43)], -9, .013, dict(top='#8a3a06', low='#ffc23a', pupil='#1a0a12', lash='#1d0f1e', slit=.50, tall=.50, iris=(-.10, -.10, .62), edge=.05, glow=.22))
 def ring_eye(x, y, shape, base=hero.eye_paint, **k):
     """A golden eye that keeps year rings like a tree; warm and awake."""
@@ -137,6 +139,7 @@ for row, (t, L_, n_, W) in enumerate(((.95, .34, 7, .042), (.83, .42, 8, .046), 
 # ------------------------------------------------------------------ cape: the fibres of the trunk loosen on the shoulder and blow back over the flank as fur
 for row, (y, L_, n_, W) in enumerate(((1.66, .80, 6, .050), (1.56, .82, 7, .052), (1.45, .74, 7, .050), (1.34, .60, 5, .046))):
     for i in range(n_):
+        if row > 1 and i == 0: continue
         ph = 66 + (i + (.5 if row % 2 else 0)) * 17.5; a = np.radians(ph); p, n = K.hit(V(0, y, TC[2] + .02), V(np.sin(a), 0, np.cos(a)), .6); bk = smooth(60, 160, ph); L2 = L_ * rr.uniform(.80, 1.14); wv = rr.uniform(.4, 1.) * (-1) ** (i + row) * .030; zt = p[2] - L2 * lerp(.86, 1., bk); yt = lerp(1.10, 1.42, bk) - .03 * row; xt = lerp(.27, .05, bk); E0 = V(xt, yt, zt)
         P = np.array([p - n * .035 + V(0, .13, .05), p - n * .006 + V(0, .03, .01), lerp(p, E0, .36) + V(.05 * (1 - bk), .060, 0), lerp(p, E0, .72) + V(.015, .005 + wv, 0), E0 + V(0, -.075 + wv, .035)]); C, g = lay(P, .014 + .010 * (3 - row), 13, .010); lock(C, g, W * rr.uniform(.8, 1.2), 'cape', 'chest' if i < 3 else 'spine', n=13, root=.12)
 # ------------------------------------------------------------------ tail: a willow curtain
@@ -145,7 +148,16 @@ for row in range(9):
     t = .03 + row * .098; j = int(t * 63); T = TT[j]; U = unit(np.cross(T, V(1, 0, 0)));
     for i in range(5):
         a = (i + .5 * (row % 2)) / 4.5 * pi; d = U * np.cos(a) + V(1, 0, 0) * np.sin(a); rd = np.interp(t, [0, .3, 1], [.050, .060, .026]); L_ = np.interp(t, [0, .5, 1], [.40, .46, .40]) * rr.uniform(.85, 1.15); j2 = lambda k: TP[min(63, int(j + k * L_ / 1.75 * 63))] + (TT[63] * max(0, j + k * L_ / 1.75 * 63 - 63) / 63 * 1.75); sp = V(np.sin(a), 0, 0); wv = rr.uniform(-.03, .03); P = [TP[j] + d * rd * .5, j2(.3) + d * (rd + .012), j2(.65) + d * (rd * .9 + .018) + sp * (.02 + .5 * wv), j2(1.) + d * (.02 + .02 * (i % 2)) + sp * (.035 + wv)]; P = np.array(P); P[:, 0] = np.maximum(P[:, 0], .003); lock(P, d, .040 * rr.uniform(.85, 1.15), 'tailh', tb(min(.99, t + .06)), True, .45, 10, 7)
-for t, a, R_ in ((.10, .9, .062), (.30, 2.0, .054), (.46, .7, .048), (.62, 1.8, .042), (.80, 1.0, .036)): j = int(t * 63); U = unit(np.cross(TT[j], V(1, 0, 0))); d = unit(U * np.cos(a) + V(1, 0, 0) * np.sin(a)); JOBS.append((TP[j] + d * .085, d, R_, tb(t)))
+for t, a, R_ in ((.02, .3, .078), (.02, 1.3, .080), (.09, .8, .080), (.10, 1.9, .072), (.17, .35, .076), (.18, 1.35, .074), (.26, .8, .070), (.27, 2.1, .062), (.35, .3, .064), (.37, 1.4, .062), (.46, .8, .056), (.48, 2.2, .048), (.57, .4, .050), (.60, 1.6, .046), (.70, .9, .042), (.80, 1.7, .036), (.88, .6, .032)): j = int(t * 63); U = unit(np.cross(TT[j], V(1, 0, 0))); d = unit(U * np.cos(a) + V(1, 0, 0) * np.sin(a)); JOBS.append((TP[j] + d * np.interp(t, [0, .3, 1], [.075, .095, .085]), d + V(0, .15, 0), R_, tb(t)))
+BLC = []
+for i in range(420):   # even points over haunch and thigh, no two too close
+    th, y = rr.uniform(0, pi), rr.uniform(.98, 1.60); z0 = rr.uniform(-.72, -.22); o = V(0, np.clip(y, 1.18, 1.40), np.clip(z0, -.52, -.30)); d = unit(V(np.sin(th) + .02, (y - 1.28) * 2.2, np.cos(th) * -.7 if z0 < -.5 else (z0 + .5) * .6)); q = K.hit(o, d, .5)
+    if q is None: continue
+    p, n = q
+    if p[0] < .02 or p[2] > -.26 + .06 * np.sin(p[1] * 23) or p[1] < 1.02: continue
+    R_ = np.interp(p[2], [-.70, -.45, -.26], [.082, .076, .046]) * np.interp(p[1], [1.02, 1.2], [.65, 1.]) * rr.uniform(.85, 1.12)
+    if all(np.linalg.norm(p - c) > .80 * (R_ + r2) for c, r2 in BLC): BLC.append((p, R_)); JOBS.append((p + n * .012, n + V(0, .25, -.05), R_, 'baR' if p[1] < 1.20 else 'hips'))
+print('haunch blossoms', len(BLC))
 # ------------------------------------------------------------------ ears are leaves, a chin beard, a brow of leaves
 for d, L_, W, up, pal in ((V(.98, .10, -.36), .36, .068, .02, 'ear'), (V(.86, -.32, -.42), .25, .046, -.02, 'ear')): d = unit(d); p, n = K.hit(h(.05, .07, -.08), V(1, .12 + up, -.10), .4); leafg([p - n * .02, p + d * L_ * .30 + V(0, .020, 0), p + d * L_ * .68 + V(0, .012, 0), p + d * L_ + V(0, -.040, -.02)], V(.12, .55, .85), W, pal, 'head', True, .42, .30, .03, 5, 16, 9)
 for x, z, L_, W in ((0, .36, .20, .030), (.022, .31, .17, .026), (.038, .24, .15, .026), (.046, .16, .14, .026)): p, n = K.hit(h(x * .5, -.10, z), V(x * 4, -1, 0), .3); lock([p - n * .012, p + V(x * .2, -L_ * .35, .010), p + V(x * .4, -L_ * .70, -.005), p + V(x * .2, -L_, -.045)], V(x * 8, 0, 1), W, 'mane', 'jaw', x > 0, .5, 9, 7)
@@ -197,6 +209,10 @@ def furmask(P, N):
     """1 where the wood has turned to fur: head, neck, back and the top of the haunch; the border runs out in fibres."""
     y, z = P[:, 1], P[:, 2]; n = fib(P, (52, 9, 34), 1.) - .5; nk = smooth(1.62, 1.80, y + .22 * n); bk = smooth(-.34, -.46, z) * smooth(1.14, 1.34, y + .26 * n) + smooth(.16, -.04, z) * smooth(1.40, 1.48, y + .2 * n); return np.clip(np.maximum(nk, bk), 0, 1)
 def barkc(P, N, along='y'): leg = smooth(1.12, .98, P[:, 1]); a_, b_ = fib(P, (75, 9, 75), 1.), fib(P, (80, 80, 12), 1.); g = np.where((P[:, 2] < .12) & (P[:, 1] > 1.05), b_, a_); big = noise3(P, 7., 3); v = np.clip(.36 + 1.25 * (g - .5) + .8 * (big - .5) + .12 * N[:, 1], 0, 1); return ramp(BARK, v), g, leg
+def sap(P):
+    """Veins of golden light under the bark: strongest near the chest, thinner towards the ground."""
+    n = noise3(P * V(1, .30, 1) + 5, 17., 3); ln = smooth(.030, .008, np.abs(n - .5)); f = smooth(.10, .35, P[:, 1]) * smooth(1.30, 1.00, P[:, 1]) + .8 * (P[:, 1] >= 1.0) * smooth(1.62, 1.45, P[:, 1]) * smooth(-.44, -.30, P[:, 2]); brk = smooth(.38, .56, noise3(P, 6., 2)); return np.clip(ln * f * brk, 0, 1)
+def sapm(A, N, q, P): m = sap(P) * (1 - furmask(P, N)); return m, '#ffc04a', 1.1
 def bark(A, N, q, P): c_, g, leg = barkc(P, N); ms = smooth(.42, .86, N[:, 1] + 1.1 * (noise3(P, 11.3, 4) - .5) + .35 * (noise3(P, 45., 2) - .5)) * .85 * smooth(.02, .10, P[:, 1]); c_ = mix(c_, ramp(FUR, .30 + .5 * (noise3(P, 60., 2))), ms); tip = smooth(.060, .0, P[:, 1]) * smooth(.07, .16, np.minimum(np.hypot(np.abs(P[:, 0]) - W_[0], P[:, 2] - W_[2]), np.hypot(np.abs(P[:, 0]) - F_[0], P[:, 2] - F_[2]))); return np.ones(len(P)), mix(c_, X('#7fe08a'), tip * .85), 0.
 def furr(A, N, q, P): m = furmask(P, N); g = np.where(q[:, 2] > -.25, fib(P, (70, 26, 12)), fib(P, (62, 11, 24))); g = np.where((P[:, 2] < .1), fib(P, (62, 30, 10)), g); v = np.clip(.42 + np.where(q[:, 2] > -.25, .40, .75) * (g - .5) + .25 * (noise3(P, 6., 2) - .5) - .25 * (1 - m), 0, 1); return m, ramp(FUR, v), 0.
 def hollow(A, N, q, P):
@@ -217,7 +233,7 @@ def face_(A, N, q, P):
 def sweep_(A, N, q, P): a = hq(q); C = catmull([V(.150, .040, .130), V(.168, .052, .070), V(.172, .072, .000), V(.170, .110, -.070)], 60); d, j = cKDTree(C).query(a, workers=-1); w = .013 * np.sin(pi * np.clip(j / 59 * .86 + .10, 0, 1)); return smooth(1.2, .7, d / w) * .9, '#17202c', 0.
 def nose(A, N, q, P): return smooth(1.12, .92, np.linalg.norm((hq(q) - V(0, -.030, .570)) / V(.036, .024, .036), axis=1)), '#4a2036', 0.
 def lips(A, N, q, P): d = (P[:, 1] - K.my(P)) / H; z = q[:, 2]; ok = smooth(.22, .36, z) * (z < .60) * (np.abs(q[:, 0]) < .1); return smooth(.0036, .0012, np.abs(d)) * ok * .8, '#5a2a30', 0.
-K.coat('#22a873', '#22a873', '#22a873', 'bare', .04, 1., tone=.05, gap=.2, nose=None, mouthc='#241020', rough=.70, marks=[bark, furr, face_, sweep_, nose, lips, inner, rimw, hollow])
+K.coat('#22a873', '#22a873', '#22a873', 'bare', .04, 1., tone=.05, gap=.2, nose=None, mouthc='#241020', rough=.70, marks=[bark, sapm, furr, face_, sweep_, nose, lips, inner, rimw, hollow])
 skin0, pal0 = K._skin, K._pal
 def grv(P): q = (P - K.hc) / H; w = grain_(q)[4] * 78 + 1.1 * (noise3(P, 9., 2) - .5) + .25 * grain_(q)[0]; return smooth(.30, .46, np.abs((w % 1) - .5)) * calm(q) * facem(q, P) * (P[:, 1] > 1.9)
 def skin(P, N): c_, hm, ro, em = skin0(P, N); m = furmask(P, N); g = np.where((P[:, 2] < .12) & (P[:, 1] > 1.05), fib(P, (80, 80, 12)), fib(P, (75, 9, 75))); return c_, hm + (.0065 * (1 - m) + .0030 * m) * (g - .5) * (P[:, 1] < 2.0) + .0012 * (g - .5) * (P[:, 1] >= 2.0) - .0011 * grv(P), ro, em
@@ -226,9 +242,9 @@ def pal(p, t, x, P, N, wob=0.):
     if nm in ('mane', 'cape', 'tailh'):
         g = noise3(np.c_[x * 16, t * 2.2, P[:, 1] * 1.5 + P[:, 2]], 1., 3); q = {'mane': [.05, .28, .50, .84, 1.1], 'cape': [0, .28, .50, .82, 1.1], 'tailh': [.12, .34, .50, .74, 1.0]}[nm]; v = np.interp(t, [0, .25, .55, .85, 1], q) + .55 * (g - .5) - .16 * s_ ** 2; c_ = ramp(FUR, np.clip(v, 0, 1)); hm = hm + .0022 * (g - .5); ro = one * .58
         if nm == 'cape': w = smooth(.24, .02, t + .6 * (g - .5)) * .70; c_ = mix(c_, ramp(BARK, np.clip(.24 + 1.1 * (g - .5), 0, 1)), w)
-        if nm == 'tailh': c_ = mix(c_, X('#ff9a8a'), smooth(.80, 1., t) * .55 * smooth(.8, .3, P[:, 1]))
+        if nm == 'tailh': c_ = mix(ramp(['#3a2a5c', '#7a5aa0', '#c79ad0', '#ffb7b4'], np.clip(v * .75 + .35 * smooth(1.35, .55, P[:, 1]), 0, 1)), c_, smooth(1.30, 1.42, P[:, 1]) * .35)
         em = em + c_ * (.10 * smooth(.6, 1., t))[:, None]
-    elif nm == 'twig': g = noise3(np.c_[np.cos(x * 6.283) * 2.6, np.sin(x * 6.283) * 2.6, t * 26], 1., 3); c_ = ramp(BARK, np.clip(.18 + .55 * t + 1.0 * (g - .5), 0, 1)); c_ = mix(c_, ramp(FUR, .5 + .5 * g), smooth(.45, .9, N[:, 1] + .7 * (noise3(P, 14., 2) - .5)) * .55 * smooth(.8, .3, t)); hm = hm + .004 * (g - .5); ro = one * .72
+    elif nm == 'twig': g = noise3(np.c_[np.cos(x * 6.283) * 2.6, np.sin(x * 6.283) * 2.6, t * 26], 1., 3); sv = smooth(.075, .02, np.abs(noise3(np.c_[np.cos(x * 6.283) * 1.2, np.sin(x * 6.283) * 1.2, t * 13], 1., 2) - .5)) * smooth(.95, .5, t) * .9; c_ = ramp(BARK, np.clip(.18 + .55 * t + 1.0 * (g - .5), 0, 1)); c_ = mix(c_, X('#ffc04a'), sv); em = em + X('#ffb03a') * (sv * .9)[:, None]; c_ = mix(c_, ramp(FUR, .5 + .5 * g), smooth(.45, .9, N[:, 1] + .7 * (noise3(P, 14., 2) - .5)) * .55 * smooth(.8, .3, t)); hm = hm + .004 * (g - .5); ro = one * .72
     elif nm in ('jleaf', 'ear', 'sprout'):
         q = {'jleaf': ['#0f6a58', '#22a873', '#8fe88a'], 'ear': ['#0c5a50', '#1f9f72', '#a8f29a'], 'sprout': ['#0f7a4a', '#2fb866', '#a4f07c']}[nm]; vn = np.maximum(smooth(.10, .03, s_), smooth(.09, .03, np.abs(((t - s_ * .16) * 6 % 1) - .5)) * .7 * smooth(1., .7, s_)); c_ = ramp(q, np.clip(t * .9 + .25 * s_, 0, 1)) * (.88 + .24 * noise3(P, 40., 2))[:, None]
         if nm == 'ear': c_ = mix(c_, X('#ff9c96'), smooth(.75, .1, s_) * smooth(.95, .35, t) * .55 * (N[:, 2] > 0))
@@ -244,4 +260,8 @@ if os.environ.get('COUNT'):
     C_ = Counter()
     for (q, g, sl), mt, bn, mi in K.parts: C_[list(K.pi)[int(np.asarray(sl)[0, 0] // 2)]] += len(g) * (2 if mi else 1)
     print(C_, sum(C_.values()), len(b.p))
+# ------------------------------------------------------------------ alive in the game: one window, the amber light in the hollow; petals leave the ring, blossoms stay where he walked
+from wonder import wonder
+def light_(A, N, q, P): O = V(0, 1.235, .315); d = np.linalg.norm((A - O) / V(.205, .335, .180), axis=1); return hollow(A, N, q, P)[0] * smooth(.80, .90, d) * smooth(TC[2] + .13, TC[2] + .08, A[:, 2]), 0, 0.
+wonder(K, sky='amber', window=[light_], colors=['#7a2c0a', '#f29a26', '#ffe28c'], heart=tuple(HC + V(0, -.12, -.2)), ends=[('tailh', .60)], into='petals', shed=['petal'], flow=[('mane', .4), ('cape', .4), ('tailh', .1)], trace='blossoms')
 K.save(res=.0062, tris=56000, head_tex=2.2)

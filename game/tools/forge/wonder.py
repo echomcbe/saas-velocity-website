@@ -81,11 +81,14 @@ def mark(path, w, K=None, rec=()):
         mat = g['materials'][p['material']]
         if mat['name'].startswith('eye'): continue
         v, n, uv = [arr(g, V, p['attributes'][q]).astype(float) for q in ('POSITION', 'NORMAL', 'TEXCOORD_0')]; f = arr(g, V, p['indices']).reshape(-1, 3).astype(np.int64); J, W = arr(g, V, p['attributes']['JOINTS_0']), arr(g, V, p['attributes']['WEIGHTS_0']); near = None
-        if tree is not None: d, i = tree.query(np.c_[np.abs(v[:, 0]), v[:, 1:]] if mat['name'] == 'membrane' else v, workers=2, distance_upper_bound=.012); ok = np.isfinite(d); i = np.minimum(i, len(ti) - 1); near = (np.where(ok, ti[i], -1), np.where(ok, tt[i], 0.))
+        def ask(X):
+            if tree is None: return None
+            d, i = tree.query(np.c_[np.abs(X[:, 0]), X[:, 1:]] if mat['name'] == 'membrane' else X, workers=2, distance_upper_bound=.012); ok = np.isfinite(d); i = np.minimum(i, len(ti) - 1); return np.where(ok, ti[i], -1), np.where(ok, tt[i], 0.)
+        near = ask(v)
         e, fl, sh = values(w['ends'], v, n, near, .35), values(w['flow'], v, n, near, .0), values(w['shed'], v, n, near, .35); pw = values([q for q in w['window'] if not callable(q)], v, n, near, None)
         if w['window'] and 'metallicRoughnessTexture' in mat['pbrMetallicRoughness']:
             im = g['textures'][mat['pbrMetallicRoughness']['metallicRoughnessTexture']['index']]; im = g['images'][im.get('source', im.get('extensions', {}).get('EXT_texture_webp', {}).get('source'))]; vi = im['bufferView']; pic = Image.open(io.BytesIO(V[vi])).convert('RGB'); S = min(pic.size[0], 1024)
-            O, MK = kit.raster(uv, f, np.c_[v, n, pw].astype(np.float32), S); m = MK.astype(bool); P, N = O[m][:, :3].astype(float), O[m][:, 3:6].astype(float); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; q = np.maximum(values([q for q in w['window'] if callable(q)], P, N, None, None), O[m][:, 6]); z = np.zeros((S, S, 3)); z[m] = q[:, None]; z = kit.bleed(z, MK)[..., 0]
+            O, MK = kit.raster(uv, f, np.c_[v, n, pw].astype(np.float32), S); m = MK.astype(bool); P, N = O[m][:, :3].astype(float), O[m][:, 3:6].astype(float); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; named = [q for q in w['window'] if not callable(q)]; q = np.maximum(values([q for q in w['window'] if callable(q)], P, N, None, None), values(named, P, N, ask(P), None) if named and tree is not None else O[m][:, 6]); z = np.zeros((S, S, 3)); z[m] = q[:, None]; z = kit.bleed(z, MK)[..., 0]
             found['window'] += float((q > .4).mean()); r_, g_, _ = pic.split(); b_ = Image.fromarray((np.clip(z, 0, 1) * 255 + .5).astype(np.uint8)).resize(pic.size, Image.BILINEAR); o = io.BytesIO(); Image.merge('RGB', (r_, g_, b_)).save(o, 'WEBP', quality=94, method=4); V[vi] = o.getvalue(); im['mimeType'] = 'image/webp'
             under(g, V, mat, z, uv, w); u = np.clip((uv * S).astype(int), 0, S - 1); pw = np.maximum(pw, z[u[:, 1], u[:, 0]])
         found['ends'] += float((e > .4).mean()); found['flow'] += float((fl > .2).mean())

@@ -162,4 +162,10 @@ P_ = dict(chest=[.03, .02, 0], neck=[.10, .02, 0], head=[.02, .02, -.04], tail0=
 for n, J, dz, dy, toe in (('fR', F_, .12, 0., 0.), ('fL', F_, -.02, .13, .35), ('bR', R_, -.12, 0., 0.), ('bL', R_, .08, 0., 0.)):
     for q, r in zip('abc', step(J, dz, dy, toe)): P_[n[0] + q + n[1]] = r
 K.pose = P_; print('hard tris', sum(len(q[0][1]) * (1 + bool(q[3])) for q in K.parts), 'parts', len(K.parts))
+from wonder import wonder
+def amberlight(A, N, q, P):      # the light body between the stones: only the skin itself, never the stones that hang over it, and not the head
+    m = np.zeros(len(P)); i = np.nonzero(q[:, 2] < -.10)[0]
+    for a in range(0, len(i), 200000): j = i[a:a + 200000]; m[j] = smooth(.020, .008, np.abs(field(CORE, P[j]))) * smooth(-.12, -.34, q[j, 2])
+    return m, 0
+wonder(K, sky='amber', window=[amberlight], colors=['#6a2212', '#ee8a1e', '#ffe6a4'], zoom=1.0, ends=[('dust', .45), ('dust2', .45)], into='light', flow=['dust', 'dust2'], trace='dust')
 K.save(res=.0085, tris=34000)

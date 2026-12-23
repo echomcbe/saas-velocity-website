@@ -26,7 +26,7 @@ export class Team {
   /** What a swap would do right now. hint = name of the reaction that ring would set off on the foe. */
   view() {
     const C = this.C, g = C.g, foe = C.foe, out = this.out, body = this.body; for (let i = 0; i < 3; i++) {
-      const s = this.slots[i], r = this.ring(i), d = r && g.data.byId[r.id], b = r && r === out ? body : null, k = r && this.bench.get(r.uid); s.uid = r?.uid || null; s.id = r?.id || null; s.cls = d?.cls || null; s.name = d?.name || ''; s.out = !!b; s.down = !!r && !this.able(r); s.hp = r ? (b ? clamp(b.hp / b.maxHp) : s.down ? 0 : r.hp ?? 1) : 0; s.energy = b ? b.energy : k ? Math.min(100, k.energy + (C.time - k.at) * SWAP.rest) : r ? 100 : 0; s.can = !!r && !s.out && !s.down && this.cool <= 0 && !this.working; s.hint = null;
+      const s = this.slots[i], r = this.ring(i), d = r && g.data.byId[r.id], b = r && r === out ? body : null, k = r && this.bench.get(r.uid); s.uid = r?.uid || null; s.id = r?.id || null; s.cls = d?.cls || null; s.name = d?.name || ''; s.out = !!b; s.down = !!r && !this.able(r); s.hp = r ? (b ? clamp(b.hp / b.maxHp) : s.down ? 0 : r.hp ?? 1) : 0; s.energy = b ? b.energy : k ? Math.min(100, k.energy + (C.time - k.at) * SWAP.rest) : r ? r.energy ?? 60 : 0; s.can = !!r && !s.out && !s.down && this.cool <= 0 && !this.working; s.hint = null;
       if (r && !s.out && !s.down && foe?.status) for (const q of REACTIONS) if (foe.status[q.on] && (q.by === s.cls || q.by === 'heavy')) { s.hint = q.name; break; }
     } return this.slots;
   }
@@ -38,7 +38,7 @@ export class Team {
   keep(c, r) { if (!c?.fight || !r) return; const T = c.fight, st = []; for (const n in c.status) { const s = c.status[n]; if (s && s.t > 0.6) st.push({ name: n, t: s.t, by: s.by }); } this.bench.set(r.uid, { energy: c.energy ?? 60, cds: { ...T.cds }, max: { ...T.cdMax }, status: st, at: this.C.time, wind2: T.wind2, low: T.lowTold }); }
   /** ... and how it comes back. */
   resume(c, r) {
-    const C = this.C, T = c.fight, k = r && this.bench.get(r.uid); if (!k) { c.energy = 100; C.freshFight(c); return; } const t = C.time - k.at; c.energy = Math.min(c.maxEnergy || 100, Math.max(30, k.energy + t * SWAP.rest)); for (const n in k.cds) T.cds[n] = Math.max(0, k.cds[n] - t); Object.assign(T.cdMax, k.max); T.wind2 = k.wind2; T.lowTold = k.low; for (const s of k.status) if (s.t - t > 0.5) C.setStatus(c, s.name, s.by, s.t - t); this.bench.delete(r.uid);
+    const C = this.C, T = c.fight, k = r && this.bench.get(r.uid); if (!k) { c.energy = clamp(r?.energy ?? c.energy ?? 60, 0, c.maxEnergy || 100); C.freshFight(c); return; } /* the first time in this fight: as rested as the ring is */ const t = C.time - k.at; c.energy = Math.min(c.maxEnergy || 100, Math.max(30, k.energy + t * SWAP.rest)); for (const n in k.cds) T.cds[n] = Math.max(0, k.cds[n] - t); Object.assign(T.cdMax, k.max); T.wind2 = k.wind2; T.lowTold = k.low; for (const s of k.status) if (s.t - t > 0.5) C.setStatus(c, s.name, s.by, s.t - t); this.bench.delete(r.uid);
   }
 
   async swap(slot, o = {}) {

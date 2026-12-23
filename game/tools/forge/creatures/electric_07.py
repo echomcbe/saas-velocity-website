@@ -28,9 +28,9 @@ K.pal('horn', ['#17172f', '#3a3260', '#b8742a', '#ffd04a', '#fffbe4'], glow=(0.,
 def spike(P_, r, t0, t1, seg=7):
     P_ = np.array([V(*q) for q in P_]); C = []
     for a, b_ in zip(P_[:-1], P_[1:]): C += [lerp(a, b_, .06), lerp(a, b_, .94)]          # straight runs, short hard corners
-    C[0], C[-1] = P_[0], P_[-1]; C = np.array(C); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; t = np.linspace(0, 1, 60); Q = np.stack([np.interp(t, d / d[-1], C[:, q]) for q in range(3)], 1); F.tube(Q, r * (1 - t ** 1.25 * .97), 'horn', 'head', seg=seg, mirror=True, up=(0, 0, 1), flat=.78, raw=True, t=(t0, t1)); return Q
+    C[0], C[-1] = P_[0], P_[-1]; C = np.array(C); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; t = np.linspace(0, 1, 60); Q = np.stack([np.interp(t, d / d[-1], C[:, q]) for q in range(3)], 1); F.tube(Q, r * (1 - t ** .85 * .97), 'horn', 'head', seg=seg, mirror=True, up=(0, 0, 1), flat=.78, raw=True, t=(t0, t1)); return Q
 b.cap('head', h(.10, .135, .05), h(.215, .150, .05), .098 * H, .090 * H, .03 * H)      # boss of the horn, bone out of the skull
-HP = [h(.170, .145, .05), h(.400, .110, .10), h(.455, .330, .18), h(.660, .300, .22), h(.640, .600, .36), h(.760, .620, .42), h(.690, .980, .60)]; HC = spike(HP, .082, 0., 1.)
+HP = [h(.170, .145, .05), h(.400, .110, .10), h(.455, .330, .18), h(.660, .300, .22), h(.640, .600, .36), h(.760, .620, .42), h(.690, .980, .60)]; HC = spike(HP, .086, 0., 1.)
 spike([lerp(HP[2], HP[3], .15), h(.545, .430, .34), h(.520, .520, .44), h(.560, .640, .60)], .038, .45, 1.); spike([lerp(HP[3], HP[4], .1), h(.860, .400, .20), h(.850, .500, .24), h(1.0, .620, .28)], .036, .5, 1.); F.ribbon('halo', HC[28:], .10, 'head', cross=2, mirror=True)
 # ------------------------------------------------------------ the thunderhead: three sails of cloud that the run lays back
 PC = even(catmull([V(0, 1.42, 1.02), V(0, 1.68, .72), V(0, 1.82, .34), V(0, 1.70, -.06), V(0, 1.50, -.44), V(0, 1.42, -.80)], 100), 34); W0 = np.linalg.norm(np.diff(PC, axis=0), axis=1).sum(); HH = 1.05; tw = lambda x, y0, y1, r0, r1, l=.25: ((x, y0), (x + l * (y1 - y0), y1), r0, r1)
@@ -51,12 +51,13 @@ def bull(o, k, yaw, pitch, bone):
     def pr(Q):
         for a, b_, r0, r1, m in CAPS:
             for s_ in ((1, -1) if m else (1,)): Q.cap('x', w(V(*a) * V(s_, 1, 1)), w(V(*b_) * V(s_, 1, 1)), r0 * k, r1 * k, .035 * k)
-    K.shell(pr, bone, mat=8, res=.0185 * k, gap=-9., tris=3600); v, f = K.parts.pop()[0][:2]; z = ((v - V(*o)) @ R_[:, 2]) / k; F.mesh(v, f, 'spirit', np.clip((z + .62) / 1.15, 0, 1), np.zeros(len(v)), bone)
-for i, (o, k, yw, pt) in enumerate((((.44, .30, -.62), .92, 14, -10), ((.10, .46, -1.42), .80, -2, -16), ((.62, .12, -1.62), .66, 10, -4))): B(f'veil{i+3}', 'hips', V(*o) + V(0, .5 * k, 0)); bull(o, k, yw, pt, f'veil{i+3}')
+    K.shell(pr, bone, mat=8, res=.0185 * k, gap=-9., tris=int(3600 * min(1, k) ** 1.5)); v, f = K.parts.pop()[0][:2]; z = ((v - V(*o)) @ R_[:, 2]) / k; F.mesh(v, f, 'spirit', np.clip((z + .62) / 1.15, 0, 1), np.zeros(len(v)), bone)
+HB_ = (((.46, .30, -.72), 1.06, 12, -10, 'hips'), ((-.02, .52, -1.55), .98, -4, -16, 'hips'), ((.78, .10, -1.95), .92, 8, -4, 'hips'), ((.24, .34, -2.75), .80, 0, -13, 'veil4'), ((.92, .06, -3.15), .68, 6, 2, 'veil5'), ((.44, .20, -3.85), .52, 0, -10, 'veil6'))      # a long column that thins out into the distance
+for i, (o, k, yw, pt, par) in enumerate(HB_): B(f'veil{i+3}', par, V(*o) + V(0, .5 * k, 0)); bull(o, k, yw, pt, f'veil{i+3}')
 # streaming light that still ties each of them to his flank and tail
 def flow_(u, v): n_ = noise3(np.stack([u * 5, v * 2.2, 0 * u], 1), 1., 3) - .5; x = np.abs(u * 2 - 1); a = smooth(1., .25, x + .9 * n_) * smooth(0, .18, v) * smooth(1, .72, v); c = ramp(['#5a62d8', '#8fa8ff', '#ffe27a'], np.clip(v + .4 * n_, 0, 1)); return c, c * .7, a * .75
 F.glass('flow', flow_, 512)
-for P_, w_, bn in (([V(.24, 1.26, -.30), V(.40, 1.10, -.60), V(.46, .92, -.95), V(.46, .70, -1.20)], .20, 'veil3'), ([V(.04, 1.28, -.78), V(.10, 1.22, -1.15), V(.12, 1.08, -1.60), V(.10, .92, -1.98)], .19, 'veil4'), ([V(.24, 1.00, -.62), V(.46, .84, -1.10), V(.60, .64, -1.55), V(.62, .50, -1.95)], .15, 'veil5')): F.ribbon('flow', catmull(P_, 30), w_, bn, cross=2)
+for P_, w_, bn in (([V(.24, 1.26, -.30), V(.40, 1.10, -.60), V(.46, .95, -1.05), V(.46, .74, -1.40)], .24, 'veil3'), ([V(.04, 1.28, -.78), V(.10, 1.22, -1.15), V(.06, 1.14, -1.75), V(.0, 1.02, -2.30)], .24, 'veil4'), ([V(.24, 1.00, -.62), V(.46, .84, -1.10), V(.70, .68, -1.70), V(.78, .54, -2.50)], .20, 'veil5'), ([V(.02, 1.05, -2.10), V(.16, .92, -2.60), V(.24, .74, -3.20), V(.40, .52, -3.95)], .17, 'veil6')): F.ribbon('flow', catmull(P_, 30), w_, bn, cross=2)
 # ------------------------------------------------------------ hide
 def cloudskin(P, N):
     A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d = np.min([np.linalg.norm((A - q[:3]) / q[3:], axis=1) for q in CLOUD], 0); on = smooth(1.20, 1.0, d) * face_free(P); li, re = boil(P, N, .28); return on, ramp(list(CP), np.clip(.26 + .14 * N[:, 1] + .50 * (P[:, 1] - 1.35) + .55 * li, 0, 1)), .02 * re, 0 * P

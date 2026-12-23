@@ -3102,11 +3102,6 @@
     0,
     0.06
    ],
-   "wbR": [
-    0.5821364438334857,
-    -0.8200777780367204,
-    0.4838329037831337
-   ],
    "waL": [
     0,
     0,
@@ -3545,7 +3540,7 @@
  "electric_12": {
   "file": "assets/creatures/electric_12.glb",
   "far": "assets/creatures/electric_12_far.glb",
-  "tris": 27011,
+  "tris": 27142,
   "head": [
    0,
    1.35,
@@ -3645,7 +3640,7 @@
  "electric_09": {
   "file": "assets/creatures/electric_09.glb",
   "far": "assets/creatures/electric_09_far.glb",
-  "tris": 26487,
+  "tris": 26419,
   "head": [
    0,
    0.495,
@@ -3707,6 +3702,122 @@
    "veil1": [
     0,
     0.22,
+    0
+   ]
+  },
+  "stage": 3
+ },
+ "ice_12": {
+  "file": "assets/creatures/ice_12.glb",
+  "far": "assets/creatures/ice_12_far.glb",
+  "tris": 25994,
+  "head": [
+   0,
+   1.82,
+   0
+  ],
+  "H": 0.8,
+  "lift": 0.4,
+  "pose": {
+   "root": [
+    -0.04,
+    0.16,
+    -0.16
+   ],
+   "head": [
+    0.05,
+    0.06,
+    0.12
+   ],
+   "feL": [
+    0,
+    0,
+    0.12
+   ],
+   "feR": [
+    0.08,
+    0,
+    0
+   ]
+  },
+  "stage": 3,
+  "lid": "#a9bdf2"
+ },
+ "water_07": {
+  "file": "assets/creatures/water_07.glb",
+  "far": "assets/creatures/water_07_far.glb",
+  "tris": 33993,
+  "head": [
+   0,
+   1.77,
+   0.6
+  ],
+  "H": 1,
+  "lift": 0.25,
+  "pose": {
+   "root": [
+    0.35,
+    0,
+    -0.8
+   ],
+   "maL": [
+    0,
+    0,
+    -0.06
+   ],
+   "mbL": [
+    0,
+    0,
+    -0.12
+   ],
+   "mcL": [
+    0.05,
+    0,
+    -0.18
+   ],
+   "mdL": [
+    0.12,
+    0,
+    -0.22
+   ],
+   "maR": [
+    0,
+    0,
+    -0.06
+   ],
+   "mbR": [
+    0,
+    0,
+    -0.04
+   ],
+   "mcR": [
+    0,
+    0,
+    0.1
+   ],
+   "mdR": [
+    0.05,
+    0,
+    0.22
+   ],
+   "head": [
+    -0.42,
+    0.12,
+    0.14
+   ],
+   "tail0": [
+    -0.05,
+    0.05,
+    0
+   ],
+   "tail2": [
+    0,
+    0.1,
+    0
+   ],
+   "back": [
+    -0.05,
+    0.04,
     0
    ]
   },

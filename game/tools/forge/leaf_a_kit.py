@@ -5,6 +5,7 @@
     K = Me('leaf_07'); K.paint('palm', ['#..', ...], art=veined(...)); K.blade(...); K.fanleaf(...); K.tree(...)
 A colour made with K.paint may have art = f(P, N, t, x, c, e) -> (colour, relief, glow): t from root to tip, x from the midrib (0) to the edge (1)."""
 from plans import *
+import os, json
 PI = np.pi; pch = lambda x, y: PchipInterpolator(x, np.asarray(y, float)); rad = np.radians
 LEAFS = {k: pch(*v) for k, v in dict(
     mango=([0, .10, .30, .60, .85, 1], [.10, .52, .95, .92, .42, .02]), broad=([0, .08, .28, .55, .82, .95, 1], [.18, .62, 1., .92, .46, .13, .01]), lance=([0, .15, .40, .75, 1], [.22, .80, 1., .55, .01]),
@@ -20,6 +21,9 @@ def veined(vein, n=9, w=.10, slant=.32, rim=None, rimw=.12, amt=.75, glow=0., ne
         return c, h, e * (1 - m)[:, None] + g
     return art
 class Leafy(Beast):
+    def done(s, out, tex, skin, hard, sheet=None, res=.0066, tris=88000, head_tex=2.8):      # as in hero.py, but the draft of a giant keeps a grid that fits its size
+        if not os.environ.get('DRAFT') or res <= .012: return super().done(out, tex, skin, hard, sheet, res=res, tris=tris, head_tex=head_tex)
+        s.eyes = [1] if s.dec else []; s.finish(out, skin, hard, sheet, {}, tex, res=res * 1.25, tris=44000, head_tex=head_tex); json.dump(dict(H=float(s.H), hc=[float(q) for q in s.hc]), open(out + '.json', 'w'))
     def paint(s, name, c, art=None, **k): s.pal(name, c, **k); s.pals[name]['art'] = art; return name
     def _pal(s, p, t, x, P, N, wob=0.):
         c, h, r, e = super()._pal(p, t, x, P, N, wob)

@@ -15,7 +15,7 @@ b.ell('head', h(0, .020, .0), V(.150, .122, .235) * H, .03); b.ell('head', h(.05
 K.pal('beak', ['#7482b4', '#3c4672', '#161a32'], rough=.5); K.pal('tube', ['#8f9cca', '#4a5684'], rough=.5)
 K.beak([(.020, .135), (.016, .300), (.002, .420), (-.036, .480), (-.096, .488)], r=(.145, .122, .200), width=.036, low=[(-.020, .13), (-.026, .30), (-.050, .425)], lowr=.8)
 K.hard2([h(0, .040, .205), h(0, .054, .285), h(0, .046, .335)], [.0088, .0085, .0074], 'tube', 'head', n=10, seg=10)   # the tube nose of a petrel
-b.cap('head', h(.045, .085, .170), h(.150, .080, .020), .022 * H, .028 * H, .02 * H); EG = unit(V(.86, .10, .50)); ER = .050 * H; K.freeze(); pe, ne = K.hit(h(0, .032, .070), V(1, .05, .25), .3); EC = pe - ne * ER * .35; ball_eye(F, 'eye_', EC, EG, ER, ('#0c1026', '#1c2a5a', '#3f6ab8'), rim='#05060e', white='#0a0c18', pupil=(.62, .62), size=1.15, glow=.25)
+b.cap('head', h(0, .000, .150), h(0, -.004, .262), .056 * H, .037 * H, .03 * H); b.cap('head', h(.045, .085, .170), h(.150, .080, .020), .022 * H, .028 * H, .02 * H); EG = unit(V(.86, .10, .50)); ER = .050 * H; K.freeze(); pe, ne = K.hit(h(0, .032, .070), V(1, .05, .25), .3); EC = pe - ne * ER * .35; ball_eye(F, 'eye_', EC, EG, ER, ('#0c1026', '#1c2a5a', '#3f6ab8'), rim='#05060e', white='#0a0c18', pupil=(.62, .62), size=1.15, glow=.25)
 # ------------------------------------------------------------ feathers: matt charcoal, rain violet, one white edge
 K.pal('prim', ['#4a5088', '#3a3f70', '#2c3058', '#4f8fe0'], rim='#a8c8f8', rimw=.09, rough=.75); K.pal('sec', ['#6a70a8', '#4e5388', '#3c4070'], rim='#c4cef0', rimw=.10, rough=.8); K.pal('cov', ['#8088c0', '#666ca4', '#8a92cc'], rough=.85); K.pal('fluff', ['#30324c', '#4b4e74', '#8a90bc'], rough=.9); K.pal('white', ['#cfd8f2', '#ffffff'], rough=.9)
 K.wing((.080, .380, .100), (.215, .475, .060), (.420, .540, .120), (.590, .575, .040), prim=10, sec=12, Lp=.44, Ls=.125, w=.026, back=(.16, -.46, -.86), out=(.74, .22, -.62), arm=.014, face=(-.25, .78, .56), cov=1)
@@ -36,8 +36,8 @@ for sg in (1, -1):
 CP = ('#17133a', '#332a72', '#6358b4', '#a9a0e6', '#eee8ff')
 storm0 = cumulus(SEG, 2 * XR, Y1, CP, seed=4, n=5, heads=(.30, .46, .36), rain=.55, tone=.46, gone=lambda X, Y: smooth(.52, .14, Y) * (np.abs(X - XR) < .45))
 def storm(u, v): c, e, a = storm0(u, v); A = np.abs(u * 2 * XR - XR - .03); ey = np.exp(-(((A - .058) / .022) ** 2 + ((v * Y1 - 1.215) / .012) ** 2)); c = mix(c, hexc('#ffe9a8'), np.clip(ey * 1.4, 0, 1)); return c, e + hexc('#ffd878') * (ey * .9)[:, None], a
-F.glass('storm', storm, 1792); nU, nV = 49, 26; U_, V_ = np.meshgrid(np.linspace(0, 1, nU), np.linspace(0, 1, nV), indexing='ij'); X_ = (U_ * 2 - 1) * XR; Y_ = V_ * Y1; Z_ = -.46 + .30 * (np.abs(X_) / XR) ** 1.7 - .10 * (V_ - .5) ** 2; G = np.stack([X_ * .87, Y_ * .89, Z_], -1); UV = np.stack([U_, V_], -1)
-B('veil1', 'root', V(0, .9, -.5)); B('veil2', 'veil1', V(.21, 1.05, -.48)); B('veil3', 'veil1', V(-.21, 1.05, -.48)); i0, i1 = 20, 28
+F.glass('storm', storm, 1792, cull=.004); nU, nV = 73, 34; U_, V_ = np.meshgrid(np.linspace(0, 1, nU), np.linspace(0, 1, nV), indexing='ij'); X_ = (U_ * 2 - 1) * XR; Y_ = V_ * Y1; Z_ = -.46 + .30 * (np.abs(X_) / XR) ** 1.7 - .10 * (V_ - .5) ** 2; G = np.stack([X_ * .87, Y_ * .89, Z_], -1); UV = np.stack([U_, V_], -1)
+B('veil1', 'root', V(0, .9, -.5)); B('veil2', 'veil1', V(.21, 1.05, -.48)); B('veil3', 'veil1', V(-.21, 1.05, -.48)); i0, i1 = 30, 42
 F.pane('storm', G[i0:i1 + 1], UV[i0:i1 + 1], 'veil1'); F.pane('storm', G[i1:], UV[i1:], 'veil2'); F.pane('storm', G[:i0 + 1], UV[:i0 + 1], 'veil3')
 F.bolt(V(-.62, 1.10, -.31), V(-.50, .56, -.27), .0070, 'veil3', forks=2, amp=.13, seed=12, fork=.32, thin=.92, deep=0)
 F.bolt(V(.55, 1.10, -.33), V(.66, .40, -.28), .0105, 'veil2', forks=3, amp=.12, seed=31, fork=.32, thin=.92, deep=1)

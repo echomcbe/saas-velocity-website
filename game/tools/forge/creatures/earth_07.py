@@ -77,7 +77,7 @@ pk = lambda P, N: (mantle(P, N) < .35) & (P[:, 1] > .09) & (P[:, 1] < .60) & (np
 def mantle(P, N, soft=.10):      # how much of the white coat grows here: 1 on the crown and the back, dying away hair by hair
     q = (np.c_[np.abs(P[:, 0]), P[:, 1:]] - hc) / H; ln = np.interp(q[:, 2], [-.4, -.1, .10, .22, .33, .5], [-.06, .02, .105, .125, .19, .30]); hd = (q[:, 1] - ln) / .07; bd = (N[:, 1] - .22 - .5 * smooth(.30, .10, P[:, 1] - .30)) / .22; m = np.where(P[:, 2] > .50, hd, np.where(P[:, 2] < .38, bd, lerp(bd, hd, np.clip((P[:, 2] - .38) / .12, 0, 1)))); return np.where(P[:, 1] > .36, m, -9.)
 h1 = lambda P, k: h01(np.round(P[:, 0] * 911) + 17 * np.round(P[:, 1] * 733) + 5 * np.round(P[:, 2] * 577), k)
-def eyefar(P): d = np.c_[np.abs(P[:, 0]), P[:, 1:]] - h(*EO); return np.maximum(np.hypot((d @ IN_) / (.166 * H), (d @ np.cross(ED, IN_)) / (.076 * H)), 0) + 9 * ((d @ ED) < -.09 * H)
+def eyefar(P): d = np.c_[np.abs(P[:, 0]), P[:, 1:]] - h(*EO); return np.maximum(np.hypot((d @ IN_) / (.166 * H), (d @ np.cross(ED, IN_)) / (np.where(d @ np.cross(ED, IN_) * np.sign(np.cross(ED, IN_)[1]) < 0, .100, .076) * H)), 0) + 9 * ((d @ ED) < -.09 * H)
 def headfur(P, N): q = (P - hc) / H; dy = (P[:, 1] - K.my(P)) / H; mz_ = q[:, 2] > K.mz[0] - .02; ns = np.linalg.norm((q - V(0, .002, NZ + .024)) / V(.074, .056, .070), axis=1); return (eyefar(P) > 1.) & ((dy > .040) | (dy < -.030) | ~mz_) & (ns > 1.) & (q[:, 2] > -.58) & (P[:, 1] > .36)
 def hflow(P, N): d = unit3(P - h(0, .03, NZ + .06)); return d * V(1.1, .9, 1) + V(0, 0, -.55) + V(0, -.45, 0) * smooth(.0, -.12, (P[:, 1] - hc[1]) / H)[:, None]
 def hlen(P, N): q = (P - hc) / H; return lerp(.082, .024, smooth(-.10, .34, q[:, 2])) * (1 + .35 * (mantle(P, N) > 0))

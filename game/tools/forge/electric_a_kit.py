@@ -52,7 +52,7 @@ class Volt(Fire):
             k = len(v); v = np.vstack([v, C[0], C[-1]]); j = np.arange(seg); f = np.vstack([f, np.stack([j * 0 + k, j + 1, j], 1), np.stack([j * 0 + k + 1, (m - 1) * (seg + 1) + j, (m - 1) * (seg + 1) + j + 1], 1)]); tt = np.r_[tt, t]; xx = np.r_[xx, .5, .5]
         q = v[f[seg]]; o = np.cross(q[1] - q[0], q[2] - q[0]) @ (q.mean(0) - C[0]); f = f if o > 0 else f[:, ::-1]; s.mesh(v, f, pal, tt, xx, bone, mirror); return C
     # ------------------------------------------------------------ see-through parts
-    def glass(s, name, paint, S=512, rough=.9): s.GL[name] = dict(paint=paint, S=S, g=[], rough=rough); return name
+    def glass(s, name, paint, S=512, rough=.9, cull=.015): s.GL[name] = dict(paint=paint, S=S, g=[], rough=rough, cull=cull); return name
     def pane(s, name, G, U=None, bone='chest', mirror=False):
         """G: points (n, m, 3). U: places in the picture (n, m, 2), left out: 0..1 across m, 0..1 along n."""
         n, m = G.shape[:2]; U = np.stack(np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, m), indexing='ij')[::-1], -1) if U is None else U; s.GL[name]['g'].append((G.reshape(-1, 3), gridf(n, m), U.reshape(-1, 2), bone))
@@ -66,7 +66,11 @@ class Volt(Fire):
         for name, q in s.GL.items():
             if not q['g']: continue
             S = q['S']; y, x = np.mgrid[0:S, 0:S]; c, e, a = q['paint']((x.ravel() + .5) / S, (y.ravel() + .5) / S); im = lambda z, k: (np.clip(z, 0, 1).reshape(S, S, k) * 255 + .5).astype(np.uint8); v, f, u, w, k = [], [], [], [], 0
-            for V_, F_, U_, b in q['g']: v.append(V_); f.append(F_ + k); u.append(np.clip(U_, .002, .998)); w.append(one(len(V_), b)); k += len(V_)
+            II = np.pad(np.clip(a, 0, 1).reshape(S, S), ((1, 0), (1, 0))).cumsum(0).cumsum(1)      # cut away the empty parts of the sheet: no boards in the shadow, nor in the far model
+            for V_, F_, U_, b in q['g']:
+                lo, hi = np.clip(np.floor(U_[F_].min(1) * S).astype(int), 0, S - 1), np.clip(np.ceil(U_[F_].max(1) * S).astype(int), 1, S); hi = np.maximum(hi, lo + 1); mean = (II[hi[:, 1], hi[:, 0]] - II[lo[:, 1], hi[:, 0]] - II[hi[:, 1], lo[:, 0]] + II[lo[:, 1], lo[:, 0]]) / ((hi - lo).prod(1)); F_ = F_[mean > q['cull']]
+                if not len(F_): continue
+                us, inv = np.unique(F_, return_inverse=True); V_, U_, F_ = V_[us], U_[us], inv.reshape(F_.shape); v.append(V_); f.append(F_ + k); u.append(np.clip(U_, .002, .998)); w.append(one(len(V_), b)); k += len(V_)
             v, f = np.vstack(v), np.vstack(f); out.append(dict(name='steam_' + name, v=v, n=kit_.normals(v, f), uv=np.vstack(u), f=f, w=np.vstack(w), color=Image.fromarray(np.dstack([im(srgb(np.clip(c, 0, 1)), 3), im(np.asarray(a), 1)]), 'RGBA'), emit=Image.fromarray(im(srgb(np.clip(e, 0, 1)), 3)), rough=q['rough'], double=True))
         return out[0] if len(out) == 1 else out
     # ------------------------------------------------------------ lightning
@@ -159,14 +163,33 @@ def near(LN, A, N, deep=.07):
     """Distance to a line, measured along the skin only, so that a bolt runs unbroken over a bumpy cloud. LN: (n, 3 or 4)."""
     T = cKDTree(LN[:, :3]); d, j = T.query(A, workers=2); q = A - LN[j, :3]; q = q - N * (q * N).sum(1, keepdims=True); return np.where(d < deep, np.linalg.norm(q, axis=1), 9.), j
 
+def curls(pal, seed=1, hot='#8fb0ff', n=30, light=.5, sun=(-.30, .95)):
+    """A tuft of fleece for Volt.glass: curled locks, each a coil of fine strands rolled up on itself, longer downwards. In the gaps between them stands the light of the storm."""
+    r = np.random.default_rng(seed); C = []
+    while len(C) < n:
+        a, q = r.uniform(0, 2 * np.pi), .38 * r.uniform(0, 1) ** .55; c = (.5 + q * np.cos(a), .52 + q * np.sin(a)); R_ = r.uniform(.080, .150) * (1 - .30 * (q > .30))
+        if all(np.hypot(c[0] - o[0], c[1] - o[1]) > .50 * (R_ + o[2]) for o in C) or r.random() < .015: C.append((*c, R_, r.choice([-1, 1]), r.uniform(0, 6.3), r.uniform(-.35, .35), r.uniform(-.18, .18), r.uniform(1.35, 1.9)))
+    C.sort(key=lambda o: -o[1] + .1 * o[4] / 6.3)      # lower ones lie on top, like tiles... the wool falls down
+    def paint(u, v):
+        nz = noise3(np.stack([u * 7 + seed, v * 7, 0 * u], 1), 1., 3) - .5; n2 = noise3(np.stack([u * 7 + seed + 9, v * 7, 0 * u], 1), 1., 3) - .5; x0, y0 = u + .030 * nz, v + .030 * n2; best = np.full(len(u), -9.); W = [np.zeros(len(u)) for _ in range(5)]
+        for i, (cx, cy, R_, s_, ph, tl, tn, tr) in enumerate(C):
+            dx, dy = x0 - cx, y0 - cy; dx, dy = dx * np.cos(tl) + dy * np.sin(tl), dy * np.cos(tl) - dx * np.sin(tl); dy = np.where(dy < 0, dy / 1.45, dy); dx = dx * (1 + .9 * np.clip(-dy / R_, 0, 1)) ; ro = np.hypot(dx, dy) / R_; h = 1 - ro ** 2.2 + .28 * (i % 3); ok = (ro < 1) & (h > best); th = np.arctan2(dy, dx)
+            for w, val in zip(W, (ro, th, ro * tr + s_ * th / (2 * np.pi) + ph, tn + 0 * ro, R_ + 0 * ro)): w[ok] = val[ok]
+            best = np.where(ok, h, best)
+        ro, th, w, tn_, R_ = W; on = best > -5; b = w % 1; x = b * 2 - 1; nx, ny = np.cos(th) * (.45 * ro + .75 * x * smooth(.10, .35, ro)), np.sin(th) * (.45 * ro + .75 * x * smooth(.10, .35, ro)); hair = .5 + .5 * np.sin(b * 2 * np.pi * 8 + 9 * nz + 3 * n2) * (.6 + .8 * (n2 + .5)); groove = np.abs(x) ** 3
+        lit = np.clip(.46 + tn_ + .34 * (nx * sun[0] + ny * sun[1]) + .17 * (hair - .5) - .15 * groove - .12 * ro ** 3 + .16 * (v - .5), 0, 1); c = ramp(list(pal), lit); gap = np.where(on, smooth(.80, 1.0, ro), 1.); g_ = gap * light; c = mix(c * (1 - .22 * groove)[:, None], hexc(hot), np.clip(g_ * 1.1, 0, 1)); e = c * .05 + hexc(hot) * (g_ * .9)[:, None]
+        rr = np.hypot(u - .5, v - .5); fill = smooth(.40, .30, rr + .06 * nz); al = np.where(on, smooth(1.0, .93, ro), 0.); al = np.maximum(al, fill * .95) * smooth(.50, .46, np.maximum(np.abs(u - .5), np.abs(v - .5))); return c, e, al
+    return paint
+
 class Fleece:
     """A coat of cloud for a solid body: each tuft is a painted cumulus on a small dome that wraps the skin, with a second sheet standing up in it, so that the outline breaks into air too.
     Fl = Fleece(F, {'top': palette, 'low': palette, 'lit': palette}); Fl.tuft(p, n, up, size, 'top', bone); the picture names get two seeds each. 'lit' ones carry light inside."""
-    def __init__(s, F, pals, size=.34, hot='#7fa8ff', warp=.10, S=512, grain=1.7):
+    def __init__(s, F, pals, size=.34, hot='#7fa8ff', warp=.10, S=512, grain=1.7, wool=0.):
         s.F = F; s.g = np.random.default_rng(3); s.n = []
         for i, (k, pal) in enumerate(pals.items()):
             for j in (0, 1):
                 r = np.random.default_rng(10 * i + j + 1); segs = [((.34, .44), (.66, .46), .17, .17)] + [((.5 + .22 * np.cos(a), .47 + .16 * np.sin(a)), (.5 + .33 * np.cos(a + .3), .48 + .30 * np.sin(a + .3)), .12 * r.uniform(.8, 1.2), .06 * r.uniform(.5, 1.2)) for a in np.linspace(0, 2 * np.pi, 8)[:-1] + r.uniform(0, 1)]
+                if wool: F.glass(f'fl_{k}{j}', curls(pal, 31 + 10 * i + j, hot, light=wool * (1. if k == 'lit' else .42)), S); continue
                 F.glass(f'fl_{k}{j}', cumulus(segs, 1., 1., pal, 31 + 10 * i + j, 3, .07, soft=(.03, .10), grain=grain, heads=(.34, .46, .38), bolts=[flash((.30, .62), (.68, .36), .2, 3 + j)] if k == 'lit' else (), hot=hot, core=.013, line=0., tone=.47), S)
     def tuft(s, p, n, up, size, pal, bone, mirror=True, dome=.30, stand=.75, wide=1.25, lift=0.):
         n = unit(n); u = unit(V(*up) - n * (V(*up) @ n)); sd = np.cross(u, n); a = s.g.uniform(-.35, .35); u, sd = u * np.cos(a) + sd * np.sin(a), sd * np.cos(a) - u * np.sin(a); j = int(s.g.integers(2)); flip = s.g.random() < .5; X, Y = np.meshgrid(np.linspace(-1, 1, 7), np.linspace(-1, 1, 7), indexing='ij'); h = size / 2; nm = f'fl_{pal}{j}'; U = np.stack([(-X if flip else X) * .5 + .5, Y * .5 + .5], -1)

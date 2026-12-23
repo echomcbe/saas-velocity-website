@@ -1,13 +1,13 @@
 """WATER 12. MARLANCE the swordfish, the Silver Lance: it swims ahead of the ship and holds the storm apart.
 
-ONE IDEA: the sail on its back is woven, wind one way and spray the other, taller than the fish itself, and one red ribbon is threaded through it like a stitch.
+ONE IDEA: the sail on its back is the wave itself, taller than the fish, deep blue at the root and breaking into foam along the rim
 IMPOSSIBLE BODY: a sail of woven weather that fills although nothing blows; two curtains of sea that the lance pushes open and that never fall shut.
 INVENTED OUTLINE: a leaping diagonal, a needle at one end, a crescent at the other, a great square of sail across it.
 FACE: long and stern, one large clear eye under a flat silver brow, a mouth line that runs into the lance.
-MOTIF: the thread. Big: the sail. Medium: the ribbon, the curtains. Small: wave stripes along the flank.
+MOTIF: the wave. Big: the sail. Medium: its rays, the curve of the body. Small: wave stripes along the flank.
 DIFFERENT from the class: the only leaping fish, side on, all straight speed; magic is cloth woven of wind. No stars, no plants.
 Power: the root of the lance, it parts the sea, Wave Splitter, Sail Cut and Shock Hoop.
-COLOUR: 55 cobalt, 25 silver and white, 15 cyan, one red ribbon.
+COLOUR: 55 cobalt, 25 silver and white, 20 cyan.
 """
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from water_a_kit import *
@@ -26,7 +26,7 @@ b.slab('body1', V(0, Y + .24, .40), V(0, Y + .20, -.60), .055, .030, V(1, 0, 0),
 # head planes: a flat brow, a cheek, a hard gill cover
 e_, c_ = K._e, K._c; e_('head', (0, .085, .02), (.120, .090, .220), .08); e_('head', (.088, -.030, -.10), (.090, .175, .150), .06); c_('head', (.110, .092, .125), (.150, .110, -.05), .020, .028, .03); e_('head', (0, -.01, .26), (.070, .068, .16), .06)
 # the lance: long, straight, flat like a blade, and it grows out of the brow in one line
-LZ = np.linspace(.96, 2.28, 12); LR = np.interp(LZ, [.96, 1.15, 1.6, 2.28], [.062, .042, .026, .004])
+LZ = np.linspace(.96, 2.42, 12); LR = np.interp(LZ, [.96, 1.15, 1.6, 2.42], [.050, .030, .017, .003])
 for i in range(11): b.slab('head', V(0, Y + .022 + .02 * (LZ[i] - 1), LZ[i]), V(0, Y + .022 + .02 * (LZ[i + 1] - 1), LZ[i + 1]), LR[i], LR[i + 1], V(0, 1, 0), .62, .05 if i < 2 else .01)
 b.slab('jaw', V(0, Y - .062, .82), V(0, Y - .028, 1.18), .062, .012, V(0, 1, 0), .60, .03); b.cut('jaw', V(0, Y - .034, .98), np.array([.12, .0065, .17]), .008, rot(-4))
 # tail: a tall thin crescent, keel fins before it
@@ -37,37 +37,25 @@ C = catmull(np.array([(0, Y - .26, .06), (0, Y - .42, -.12), (0, Y - .50, -.36)]
 for i in range(7): b.slab('body1', C[i], C[i + 1], AR[i], AR[i + 1], V(1, 0, 0), .16, .02)
 b.cap('body5', V(.04, Y, -1.05), V(.085, Y, -1.28), .012, .010, .02)
 K.nos = []; K.nz = .3
-K.look('noble', at=(.142, .040, .110), look=(.93, .06, .34), size=.092, top='#0c3a86', low='#8ff2ff', tilt=5, lid=0, slit=0, lash='#0b1a3a')
+K.look('noble', at=(.142, .040, .110), look=(.93, .06, .34), size=.112, top='#071536', low='#2f7ab8', tilt=5, lid=0, slit=0, lash='#0b1a3a')
 def eye(x, y, shape, **k):
-    c, e = hero._ep(x, y, shape, top='#0f4a9c', low='#a4f4ff', pupil='#040a1c', lash='#0b1a3a', slit=0, iris=(.02, .0, .84), glow=.35, spark=0); return pupil(alive(c, e, x, y, iris=(.02, .0, .84), pupil=None), x, y, (.04, .02), (.32, .32))
+    c, e = hero._ep(x, y, shape, top='#0a1c48', low='#3f8ac8', pupil='#040a1c', lash='#0b1a3a', slit=0, iris=(.02, .0, .84), glow=.35, spark=0); return pupil(alive(c, e, x, y, iris=(.02, .0, .84), pupil=None), x, y, (.04, .02), (.52, .52))
 hero._ep = hero.eye_paint; hero.eye_paint = eye
 K.fold(.007, .009, .11); K.freeze(); A0 = K.base; K.eyeout = .003
 # pectoral fins: two long blades swept back
 def finblade(p, d, n_, L_, w_, n=20, m=7): d = unit(V(*d)); sd = unit(np.cross(V(*n_), d)); s = np.linspace(0, 1, n); C = V(*p) + d * (s * L_)[:, None] - sd * (.32 * L_ * s ** 2)[:, None] - V(0, .10, 0) * (s ** 2)[:, None] * L_; wd = w_ * np.interp(s, [0, .2, .6, 1], [.6, 1., .62, .02]); return C[:, None] + sd * (np.linspace(-1, 1, m)[None] * wd[:, None])[..., None]
 def finp(t, q, P): ry = smooth(.72, .95, np.abs(((q * .5 + .5) * 9 + .4 * t) % 1 - .5) * 2); c = ramp(['#12235e', '#1c3fa8', '#2f8fd8', '#d8f6ff'], np.clip(t + .12 * ry, 0, 1)); return c * (1 - .20 * ry)[:, None], 1, c * .06
 K.pair('pec', 'body0', (.13, Y - .10, .46)); W.sheet(finblade((.13, Y - .10, .46), (.80, -.28, -.52), (0, 1, .1), .80, .115), finp, 'pecR', 'fin', 90, mirror=True)
-# ------------------------------------------------ the sail: a cloth of wind and spray, square as a ship's
-Z0, Z1, HS = .50, -.92, 2.05; NS, MS = 40, 46
+# ------------------------------------------------ the sail: one tall arched wave on many rays, it leans over and breaks at the rim
+Z0, Z1, HS = .56, -.96, 1.75; NS, MS = 44, 66; NRY = 13
 def sailpt(u, v):      # u: from the front edge to the back, v: from the root to the top
-    z = lerp(Z0, Z1, u); y0 = Y + fh(np.clip(z, -1.3, .97)) + .015; tall = HS * np.interp(u, [0, .10, .30, .55, .80, 1.], [.52, .88, 1., .90, .66, .34]); lean = -.34 * v ** 1.4 - .22 * v * u; belly = .27 * np.sin(np.pi * np.clip(v, 0, 1) ** .8) * np.sin(np.pi * np.clip(u, 0, 1)) ** .8 + .035 * np.sin(u * 17 + v * 3) * v; return np.stack([belly, y0 + tall * v + .05 * np.sin(u * 9) * v ** 3, z + lean], -1)
+    z = lerp(Z0, Z1, u); y0 = Y + fh(np.clip(z, -1.3, .97)) + .015; tall = HS * np.interp(u, [0, .06, .16, .30, .45, .62, .78, .90, 1.], [.10, .42, .76, .95, 1., .90, .66, .40, .14]) * (1 - .055 * np.abs(np.sin(np.pi * u * NRY)) ** .7 * smooth(.6, 1., v)); lean = -.46 * v ** 1.3 - .30 * v * u; belly = .30 * np.clip(v, 0, 1) ** 3.2 * np.sin(np.pi * np.clip(u, 0, 1)) ** .8 + .035 * np.sin(u * 17 + v * 3) * v; return np.stack([belly, y0 + tall * (v - .06 * v ** 6), z + lean], -1)
 U_, V_ = np.meshgrid(np.linspace(0, 1, MS), np.linspace(0, 1, NS)); SG = sailpt(U_, V_)
-def sailp(t, q, P):
-    u = q * .5 + .5; n = noise3(np.c_[u * 3.2, t * 3.2, 0 * t], 1., 3) - .5; n2 = noise3(np.c_[u * 9, t * 9, 0 * t + 4], 1., 2) - .5; a, b_ = u * 46 + n * 3., t * 60 + n * 5. + 2.2 * np.sin(u * 5); fa, fb = np.abs(a % 1 - .5) * 2, np.abs(b_ % 1 - .5) * 2; over = ((np.floor(a) + np.floor(b_)) % 2) * 2 - 1; ta, tb = smooth(1., .25, fa), smooth(1., .25, fb); warp = ta * (.80 + .20 * over); weft = tb * (.80 - .20 * over); gapp = 1 - np.maximum(ta, tb)
-    base = ramp(['#1736a0', '#1f62cc', '#36b4e8', '#bdf2ff', '#ffffff'], np.clip(t * .80 + .40 * n + .10 * n2, 0, 1)); c = mix(base * .62, base, np.maximum(warp, weft)); c = mix(c, X('#d6faff'), smooth(.55, 1., weft) * smooth(.30, .75, n + .5) * .55); thin = smooth(.60, .86, t + .5 * n)      # towards the top the cloth lets go into spray
-    d = np.minimum((1 - t) * 1.35, np.minimum(u, 1 - u) * .85) - .07 * (n + .35) - .02 * n2; fo = lace(d, P, .060, .034, 6); al = np.maximum(smooth(-.005, .02, d) * (.88 - .34 * thin * (1 - np.maximum(warp, weft))) * (1 - .45 * gapp), fo * smooth(-.014, .004, d)); return mix(c, FOAM, fo * .95), al, c * (.12 + .20 * t)[:, None] + FOAM * (fo * .15)[:, None]
+def sailp(t, q, P):      # one wave that stands up from the back: deep at the root, sunlit where it thins, breaking at the rim
+    u = q * .5 + .5; n = noise3(np.c_[u * 3.2, t * 1.6, 0 * t], 1., 3) - .5; n2 = noise3(np.c_[u * 9, t * 5, 0 * t + 4], 1., 2) - .5; s1 = noise3(np.c_[u * 16 + 1.2 * t, t * 1.7, 0 * t + 9], 1., 3); s2 = noise3(np.c_[u * 38 + 2 * t, t * 2.6, 0 * t + 3], 1., 2); c = ramp(['#0c2468', '#1450b0', '#1f92d4', '#6fe0ee', '#d8fbff'], np.clip(t * .86 + .34 * n + .30 * (s1 - .5), 0, 1)); c = mix(c, X('#e6fdff'), smooth(.56, .74, s1) * smooth(.15, .8, t) * .55 + smooth(.60, .76, s2) * .30 * t)
+    ry = np.abs((u * NRY + .5) % 1 - .5); c = mix(c, X('#0c2060'), smooth(.26, .06, ry) * .40 * (1 - t)); d = np.minimum((1 - t) * 1.2, .02 + np.minimum(u * 1.6, 1 - u) * .85) - .075 * (n + .35) - .03 * n2; fo = lace(d, P, .070, .034, 6); al = np.maximum(smooth(-.005, .02, d) * lerp(.97, .74, smooth(.2, .9, t)), fo * smooth(-.014, .004, d)); return mix(c, FOAM, fo * .95), al, c * (.10 + .26 * t)[:, None] + FOAM * (fo * .15)[:, None]
 W.sheet(SG, sailp, 'root', 'water', 520)
-for u in (.03, .26, .50, .74, .95): W.tube([sailpt(np.array(u), np.array(v)) for v in np.linspace(0, .93, 9)], [.020, .014, .010, .006, .002], lambda t, q, P: (ramp(['#7d93b4', '#dfeaf4', '#ffffff'], t), 1, 0 * P), 'body1' if u < .4 else 'body2' if u < .7 else 'body3', 'fin', 6, 22, 16)      # fine silver rays hold the cloth
-# ------------------------------------------------ one red ribbon, stitched through the cloth, its long end flies behind
-s_ = np.linspace(0, 1, 9); RL = [sailpt(np.array(-.01 + 1.02 * q), np.array(.62 - .16 * q + .05 * np.sin(q * 6))) + V(.050 * np.cos(q * np.pi * 4 + .5) + .012, 0, 0) for i, q in enumerate(s_)]; e = RL[-1]; RL = RL + [e + V(.03, .06, -.28), e + V(.16, -.04, -.62), e + V(.02, -.02, -.98), e + V(-.16, .16, -1.30), e + V(-.02, .20, -1.62)]
-B('veil0', 'body3', RL[9]); B('veil1', 'veil0', RL[10]); B('veil2', 'veil1', RL[12]); rb = ['body1', 'body1', 'body2', 'body2', 'body3', 'body3', 'veil0', 'veil1', 'veil2']
-def redp(t, q, P): fold = noise3(np.c_[t * 16, q * 1.2, 0 * t], 1., 2); c = ramp(['#7d0c18', '#d8202c', '#ff5a50'], np.clip(.15 + .8 * fold, 0, 1)); return mix(c, X('#ff9a86'), gauss(np.abs(q) - .88, .05) * .5), smooth(1., .97, np.abs(q)), c * .10
-W.sheet(ribbon(RL, [.030, .055, .058, .060, .062, .070, .072, .055, .008], (0, 1, 0), 140, 7, .0, .05, .10, 4.), redp, rb, 'ribbon', 80)
-# ------------------------------------------------ the sea parts before the lance: two thin curtains that open along both sides
-def curtain(n=54, m=19):
-    s, w = np.linspace(0, 1, n), np.linspace(0, 1, m); z = 2.25 - 2.3 * s; o = .02 + .74 * s ** 1.2; yb = Y - .06 - .62 * s; ht = .03 + .44 * np.sin(np.pi * np.clip(s * .92 + .02, 0, 1)) ** 1.1; G = np.zeros((n, m, 3)); cur = w[None] ** 2; G[..., 0] = o[:, None] + (.85 * cur * ht[:, None]); G[..., 1] = yb[:, None] + ht[:, None] * (w[None] - .28 * cur) + .02 * np.sin(s * 22)[:, None] * w[None]; G[..., 2] = z[:, None] - .30 * w[None] * ht[:, None] - .10 * cur; return G
-def curp(t, q, P):
-    u = q * .5 + .5; n = noise3(np.c_[t * 3 + u * .6, u * 5, 0 * t], 1., 3); th = smooth(.56, .74, noise3(np.c_[t * 4 + u * 1.2, u * 15, 0 * t + 2], 1., 2)); c = ramp(['#1650b4', '#2a9fdc', '#8fe8f8', '#f0fdff'], np.clip(.10 + .70 * u + .5 * (n - .5), 0, 1)); c = mix(c, WHITE, th * .5); d = np.minimum((1 - u) * .42, np.minimum(t * 1.2, (1 - t) * .9)) - .06 * (n - .3); fo = lace(d, P, .040, .024, 9); al = np.maximum(smooth(0, .02, d) * lerp(.42, .72, u) * smooth(0, .22, u), fo * smooth(-.012, .003, d)); return mix(c, FOAM, fo), al, c * .20 + FOAM * (fo * .2)[:, None]
-K.pair('veilc', 'head', (.10, Y, 1.2)); W.sheet(curtain(), curp, 'veilcR', 'water', 220, mirror=True)
+for u in np.arange(0, NRY + 1) / NRY: W.tube([sailpt(np.array(u), np.array(v)) for v in np.linspace(0, .72, 9)], [.018, .012, .008, .004, .001], lambda t, q, P: (ramp(['#1c3fa8', '#4fa8e0', '#c8f4ff'], t), 1, 0 * P), 'body0' if u < .15 else 'body1' if u < .4 else 'body2' if u < .62 else 'body3' if u < .84 else 'body4', 'fin', 5, 18, 16)      # fine silver rays hold the cloth
 # ------------------------------------------------ the skin: cobalt above, silver below, wave stripes that light up in the hunt
 def coat(A, N, q, P, Na):
     x, y, z = A.T; w1, w2, w3 = noise3(P, 3., 3) - .5, noise3(P + 5, 12., 3) - .5, noise3(P + 9, 70., 2) - .5; r = (y - Y - fy(np.clip(z, -1.3, .97))) / np.maximum(fh(np.clip(z, -1.3, .97)), .03); lance = smooth(1.02, 1.20, z); tail = smooth(-1.30, -1.42, z); line = .10 + .10 * np.sin(z * 7.) + .12 * w1; up = smooth(line - .16, line + .16, r)
@@ -77,8 +65,8 @@ def coat(A, N, q, P, Na):
     gl = np.exp(-((np.hypot((q[:, 2] + .06) / .95, q[:, 1] + .01) - .255) / .012) ** 2) * (q[:, 2] < .0) * (x > .03) * (np.abs(q[:, 1]) < .22); c = mix(c, NAVY * .7, gl * .85); c = mix(c, ramp(['#4f6da8', '#c9d6e2', '#ffffff'], np.clip((z - 1.1) / 1.1 + .3 * w2, 0, 1)), lance * .9); c = mix(c, ramp(['#1c3fa8', '#12235e', '#2f8fd8'], np.clip(np.abs(y - Y) / .62, 0, 1)), tail)
     mo = smooth(.010, .004, np.abs(y - (Y - .034 + .07 * (z - .98)))) * smooth(.80, .84, z) * smooth(1.17, 1.13, z); c = mix(c, NAVY * .5, mo); return c, -.0012 * li * body + .0006 * w3 - .003 * gl, c * .03 + CYAN * (stp * .55)[:, None]
 K.paint(coat, mouthc='#1a2348', rough=.62)
-K.pose = dict(root=[-.58, .0, .16], body0=[.06, -.06, 0], head=[.10, -.10, 0], body2=[.08, .08, 0], body3=[.12, .12, 0], body4=[.16, .16, 0], body5=[.16, .16, 0], body6=[.10, .16, 0], pecR=[0, 0, .25], pecL=[0, 0, -.10], veil0=[-.2, .1, 0], veil1=[.25, .1, 0])
-W.rough = dict(ribbon=.8, fin=.7); W.done()
+K.pose = dict(root=[-.62, .0, .12], body0=[.12, -.04, 0], head=[.10, -.06, 0], body2=[-.14, -.05, 0], body3=[-.20, -.06, 0], body4=[-.26, -.08, 0], body5=[-.28, -.08, 0], body6=[-.18, -.06, 0], pecR=[0, 0, .25], pecL=[0, 0, -.10])
+W.rough = dict(fin=.7); W.done()
 from wonder import wonder
 wonder(K, trace='ripples', power=(0, Y + .03, 1.02), reach=.30)
 K.save(res=.0078, tris=70000)

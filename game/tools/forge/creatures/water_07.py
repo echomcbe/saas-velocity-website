@@ -19,15 +19,15 @@ NIGHT, DEEP, TEAL, AQUA, PEARL, MINT, WHITE, LILAC = [X(q) for q in ('#061026', 
 K.H = H = 1.0; K.hc = V(0, Y + .02, .60); K.S, K.L = Y, 1.; K.nk = [V(0, Y, .5)]; K.nb = V(0, Y, .4); K.tail = [V(0, Y, -.8)] * 2; h = K.h
 B('root', None, [0, Y, 0]); B('body0', 'root', [0, Y, .10]); B('head', 'body0', [0, Y, .42]); B('jaw', 'head', [0, Y - .10, .56]); B('back', 'root', [0, Y, -.45]); p_ = 'back'
 for i in range(9): p_ = B(f'tail{i}', p_, [0, Y + .02, -1.0 - .36 * i])
-for n, par, x, y in (('wa', 'body0', .22, .0), ('wb', 'wa', .66, .04), ('wc', 'wb', 1.10, .09), ('wd', 'wc', 1.52, .10)): K.pair(n, par, V(x, Y + y, -.08 - .12 * x))
+for n, par, x, y in (('fa', 'body0', .22, .0), ('fb', 'fa', .66, .04), ('fc', 'fb', 1.10, .09), ('fd', 'fc', 1.52, .10)): K.pair(n, par, V(x, Y + y, -.08 - .12 * x))
 # ------------------------------------------------ the wing: front edge, hem, height and thickness from the middle to the tip
 SX = [0, .22, .50, .85, 1.20, 1.50, 1.75, 1.95, 2.12, 2.34]
 LE = PI(SX, [.46, .50, .60, .62, .42, .08, -.34, -.78, -1.22, -1.80]); TE = PI(SX, [-1.12, -1.14, -1.12, -1.05, -1.00, -1.02, -1.12, -1.28, -1.50, -1.86]); WY = PI(SX, [.02, .02, .07, .18, .26, .27, .29, .37, .52, .84]); TH = PI(SX, [.230, .215, .165, .108, .068, .042, .026, .017, .012, .007])
 for x in np.r_[np.linspace(.02, 1.5, 48), np.linspace(1.53, 2.32, 40)]:      # thin lenses side by side, so front edge and hem follow the drawn curves exactly
-    bn = 'body0' if x < .24 else 'waR' if x < .68 else 'wbR' if x < 1.10 else 'wcR' if x < 1.52 else 'wdR'; sl = float(WY(x + .01) - WY(x - .01)) / .02; b.ell(bn, V(x, Y + WY(x), (LE(x) + TE(x)) / 2), V(.115 if x < 1.5 else .085 if x < 2 else .05, float(TH(x)), float(LE(x) - TE(x)) / 2), .020, rot(0, 0, np.degrees(np.arctan(sl))))
+    bn = 'body0' if x < .24 else 'faR' if x < .68 else 'fbR' if x < 1.10 else 'fcR' if x < 1.52 else 'fdR'; sl = float(WY(x + .01) - WY(x - .01)) / .02; b.ell(bn, V(x, Y + WY(x), (LE(x) + TE(x)) / 2), V(.115 if x < 1.5 else .085 if x < 2 else .05, float(TH(x)), float(LE(x) - TE(x)) / 2), .020, rot(0, 0, np.degrees(np.arctan(sl))))
 # the leading edge: thick flesh at the shoulder that thins out to nothing at the tip
 LX = np.r_[np.linspace(.10, 1.5, 24), np.linspace(1.6, 2.30, 12)]; LR = np.interp(LX, [.1, .5, 1.0, 1.5, 2.0, 2.3], [.125, .120, .085, .045, .018, .007]); LP = np.stack([LX, Y + WY(LX) + LR * .10, LE(LX) - LR * 1.5 - .02], 1)
-for i in range(len(LX) - 1): x = LX[i]; b.cap('body0' if x < .24 else 'waR' if x < .68 else 'wbR' if x < 1.10 else 'wcR' if x < 1.52 else 'wdR', LP[i], LP[i + 1], LR[i], LR[i + 1], .10 if x < 1.5 else .03)
+for i in range(len(LX) - 1): x = LX[i]; b.cap('body0' if x < .24 else 'faR' if x < .68 else 'fbR' if x < 1.10 else 'fcR' if x < 1.52 else 'fdR', LP[i], LP[i + 1], LR[i], LR[i + 1], .10 if x < 1.5 else .03)
 # trunk: a low keel that runs from the brow to the tail, shoulders that carry the wing
 b.ell('body0', (0, Y + .06, .06), (.27, .185, .62), .16); b.ell('back', (0, Y + .04, -.48), (.17, .13, .46), .14); b.ell('body0', (.30, Y + .07, .08), (.20, .10, .40), .14)
 TP = polyline([(0, Y + .03, -.80), (0, Y + .03, -1.10), (0, Y + .02, -1.40), (0, Y + .02, -1.75)], 12)
@@ -39,6 +39,7 @@ e_, c_ = K._e, K._c
 e_('head', (0, .025, .00), (.33, .135, .26), .12); e_('head', (0, .010, .190), (.285, .078, .115), .08)
 e_('head', (.270, .070, .020), (.095, .080, .125), .07); c_('head', (0, .120, -.10), (0, .070, .16), .090, .055, .10)      # the mounds that carry the eyes, a ridge between them
 c_('head', (.238, .112, .105), (.300, .155, -.055), .024, .034, .09)
+c_('body0', (.10, .075, -.20), (.24, .085, -.17), .075, .070, .12)      # fills the sharp valley between brow and shoulder
 e_('jaw', (0, -.075, .10), (.265, .050, .170), .05); K.nos = []; K.nz = .3
 b.cut('jaw', h(0, -.012, .27), np.array([.245, .011, .11]) * H, .014, rot(5))
 # scrolled fins: slim leaves that roll up at the end like the horns of a moon
@@ -110,7 +111,7 @@ def coat(A, N, q, P, Na):
 K.paint(coat, mouthc='#0a2036', rough=.95)
 sky = lambda A, N, q, P: (smooth(.045, .10, edgeness(A) + .03 * (noise3(P, 6., 2) - .5)) * np.maximum(smooth(.12, .40, N[:, 1]), smooth(.0, .03, A[:, 1] - Y - WY(np.clip(A[:, 0], 0, 2.3))) * smooth(.10, .16, edgeness(A))) * smooth(.012, -.012, A[:, 2] - ZB(A[:, 0])) * smooth(.04, .10, A[:, 2] + 1.12 + .6 * np.clip(A[:, 0] - .12, 0, .4)), 0, 0)
 # ------------------------------------------------ the bank: near wing dips, far wing stands like a sail
-K.pose = dict(root=[.35, .0, -.80], waL=[0, 0, -.06], wbL=[0, 0, -.12], wcL=[.05, 0, -.18], wdL=[.12, 0, -.22], waR=[0, 0, -.06], wbR=[0, 0, -.04], wcR=[0, 0, .10], wdR=[.05, 0, .22], head=[-.42, .12, .14], tail0=[-.05, .05, 0], tail2=[0, .10, 0], back=[-.05, .04, 0])
+K.pose = dict(root=[.35, .0, -.80], faL=[0, 0, -.06], fbL=[0, 0, -.12], fcL=[.05, 0, -.18], fdL=[.12, 0, -.22], faR=[0, 0, -.06], fbR=[0, 0, -.04], fcR=[0, 0, .10], fdR=[.05, 0, .22], head=[-.42, .12, .14], tail0=[-.05, .05, 0], tail2=[0, .10, 0], back=[-.05, .04, 0])
 W.rough = dict(veilmap=1.); W.done()
 from wonder import wonder
 wonder(K, sky='night', window=[sky], colors=['#030b14', '#0f4458', '#a8f4f4'], heart=(0, Y + .2, -.12), trace='stars', power=(0, Y + .34, -.12), reach=.45)

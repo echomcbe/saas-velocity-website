@@ -19,7 +19,7 @@ H, HC, h, e, c = K.H, K.hc, K.h, K._e, K._c
 b.ell('chest', [0, .84, .46], [.340, .360, .360], .12, rot(-8)); b.ell('chest', [.225, .92, .42], [.170, .290, .230], .08, rot(-18, 0, 8)); b.ell('chest', [.130, 1.14, .26], [.130, .130, .230], .09, rot(-8)); b.ell('hips', [.165, .82, -.58], [.150, .250, .250], .08); b.ell('spine', [0, .80, -.08], [.250, .230, .380], .12)
 f, r = K.fr, K.bk; b.ell('faR', lerp(f[0], f[1], .45), [.135, .200, .160], .05, rot(-30)); b.ell('fbR', f[1] + V(0, .01, -.05), [.055, .060, .055], .03); b.ell('baR', lerp(r[0], r[1], .45), [.150, .230, .210], .06, rot(-24)); b.cap('bcR', r[2] + V(0, .035, -.055), r[2] + V(0, -.03, -.01), .034, .040, .02)
 # ================= the lion: long flat skull, broad square muzzle, wide nose, ridge over the eye out of the bone
-K.feline(1.45, 1.42, 1.15, 1.0, 1.); e('head', (0, .105, .02), (.150, .080, .230), .07); e('head', (0, -.105, .400), (.095, .065, .090), .05); c('head', (0, .085, .160), (0, .035, .440), .082, .070, .06); b.slab('jaw', h(0, -.165, .10), h(0, -.170, .440), .120 * H, .082 * H, V(0, 1, 0), .55, .05 * H)
+K.feline(1.50, 1.12, 1.15, .8, .7); e('head', (0, .105, .02), (.150, .080, .230), .07); e('head', (0, -.105, .400), (.074, .052, .080), .05); c('head', (0, .085, .160), (0, .030, .470), .080, .058, .06); b.slab('jaw', h(0, -.165, .10), h(0, -.170, .440), .120 * H, .082 * H, V(0, 1, 0), .55, .05 * H)
 K.nos = [(0, -.012, K.nz + .02)]; b.cut('head', h(.034, -.022, K.nz + .030), V(.013, .010, .020) * H, .006 * H, rot(0, 25))
 b.cut('head', h(.155, .048, .245), V(.062, .042, .070) * H, .030 * H); c('head', (.070, .100, .300), (.205, .118, .150), .026, .034, .055)
 K.look('fierce', at=(.142, .044, .235), look=(.58, .04, .81), size=.076, top='#c2400e', low='#ffd24a', pupil='#1c0810', lash='#1c0c10', slit=.26, tall=.70, iris=(.05, .02, .74), tilt=5, lid=.006, glow=1.); K.dec[-1]['paint']['edge'] = .07
@@ -42,11 +42,13 @@ F.fn('horn', horn); K.horn([(.085, .170, .020), (.120, .330, -.040), (.215, .560
 def mane(p, t, x, P, N): st = .5 + .5 * np.sin(x * 11 + t * 5); c = ramp(['#2c100e', '#6a2414', '#b8501a', '#f08a24', '#ffd060'], np.clip(t * 1.05 + .05 * st, 0, 1)); g = smooth(.45, 1., t); return c * (1 - .18 * st * (1 - t))[:, None], .0010 * st, np.full(len(t), .8), c * (.05 + .60 * g)[:, None]
 def maned(p, t, x, P, N): c, h_, r, e_ = mane(p, t, x, P, N); return mix(c, X_('#a8172a'), .45 * smooth(1, .2, t)), h_, r, e_ * .8
 F.fn('mane', mane); F.fn('maned', maned); NL = catmull([V(0, .96, .46), V(0, 1.02, .70), V(0, 1.05, .92), V(0, 1.045, 1.14)], 60); NT = unit3(np.gradient(NL, axis=0))
-for r, (t0, L_, w) in enumerate(((.97, .30, .040), (.84, .42, .048), (.68, .48, .054), (.50, .44, .056))):
+for r, (t0, L_, w) in enumerate(((.97, .32, .040), (.84, .50, .050), (.66, .64, .060), (.46, .68, .066))):
     m = (12, 13, 13, 12)[r]
     for i in range(m):
-        a = PI * (i + (.5 if r % 2 else 0.)) / (m - (0 if r % 2 else 1)); j = int(t0 * 59); T = NT[j]; u = unit(V(0, 1, 0) - T * T[1]); d = u * np.cos(a) + V(np.sin(a), 0, 0); fl = -T * lerp(1.0, .8, np.sin(a)) + d * (.75 - .13 * r) + V(0, -.45 * np.sin(a) - .25 * (a > 2.2), 0); fl = fl * V(np.sin(a) > .05, 1, 1); s1 = 1 + .18 * np.cos(a); _, n, tp = F.swept(NL[j], d, fl, L_ * s1 * RG.uniform(.92, 1.08), w, 'head' if r == 0 else 'neck' if r < 3 else 'chest', 'mane' if r % 2 == 0 else 'maned', lift=.12, tip=.16, sag=.05, curl=RG.uniform(-.5, .5), k0=.02, n_=8)
+        a = PI * (i + (.5 if r % 2 else 0.)) / (m - (0 if r % 2 else 1)); j = int(t0 * 59); T = NT[j]; u = unit(V(0, 1, 0) - T * T[1]); d = u * np.cos(a) + V(np.sin(a), 0, 0); fl = -T * lerp(1.45, 1.1, np.sin(a)) + d * (.52 - .09 * r) + V(0, -.60 * np.sin(a) - .55 * (a > 2.0), 0); fl = fl * V(np.sin(a) > .05, 1, 1); s1 = 1 + .18 * np.cos(a); _, n, tp = F.swept(NL[j], d, fl, L_ * s1 * RG.uniform(.92, 1.08), w, 'head' if r == 0 else 'neck' if r < 3 else 'chest', 'mane' if r % 2 == 0 else 'maned', lift=.12, tip=.16, sag=.05, curl=RG.uniform(-.5, .5), k0=.02, n_=8)
         if r in (1, 2) and i % 2 == 0: F.lick(tp - unit(fl) * .08, unit(fl) + V(0, .5, 0), .26, .046, 'neck', .1, .6, mirror=np.sin(a) > .05, core=False)
+for r9, (y9, z9, L9) in enumerate(((.98, .62, .46), (.86, .60, .42), (.74, .54, .34))):      # the mane runs on down the chest and ends in a point between the legs
+    for a in np.radians(((0, 26, 52, 78), (13, 39, 65), (0, 24, 48))[r9]): d = V(np.sin(a), 0, np.cos(a)); F.swept(V(0, y9, .42), d, V(np.sin(a) * .35, -1, .22 - .3 * np.sin(a)), L9 * RG.uniform(.9, 1.1), .060, 'chest', 'maned' if r9 % 2 else 'mane', lift=.10, tip=.16, sag=.03, curl=RG.uniform(-.4, .4), k0=.02, n_=8)
 # ================= three collars, fused by one band of fire
 j = 10; CC, CN = NL[j] + V(0, -.040, .0), unit(NT[j] + V(0, -.35, 0)); 
 def bronze(p, t, x, P, N): n = noise3(P, 26., 3) - .5; c = ramp(['#6a3418', '#b8702e', '#e8a850'], np.clip(.5 + .7 * n + .3 * N[:, 1], 0, 1)); return c, .001 * n, np.full(len(t), .55), c * .06
@@ -54,9 +56,9 @@ def hornr(p, t, x, P, N): rg = .5 + .5 * np.cos(t * 240); c = ramp(['#c8a888', '
 def scaler(p, t, x, P, N): rg = np.abs(np.sin(t * 150)); c = ramp(['#0c1614', '#1c2c28'], rg); return mix(c, X_('#3ad69a'), smooth(.18, .02, rg)), .002 * rg, np.full(len(t), .5), X_('#3ad69a') * (smooth(.18, .02, rg) * .6)[:, None]
 def fused(p, t, x, P, N): n = noise3(P, 13., 3); u = np.arctan2(P[:, 0], P[:, 1] - CC[1]); c = ramp(['#ffd45a', '#ff8a2a', '#ff5a7e', '#ff9a3a', '#6af0b0', '#ffd45a'], np.abs(u) / PI * .8 + .4 * (n - .3)); return c, 0 * t, np.full(len(t), .7), c * .85
 F.fn('bronze', bronze); F.fn('hornr', hornr); F.fn('scaler', scaler); F.fn('fused', fused)
-B('ring3', 'chest', CC); RR = .500
-for off, nm, r_, k_ in ((.052, 'bronze', .036, 1.), (0., 'hornr', .034, 1.035), (-.052, 'scaler', .036, 1.07)): K.ringof(CC + CN * off, RR * k_, r_, nm, 'chest', CN, n=64, wave=.012, waves=5)
-K.ringof(CC + CN * .026, RR * 1.03, .026, 'fused', 'chest', CN, n=64); K.ringof(CC - CN * .026, RR * 1.065, .026, 'fused', 'chest', CN, n=64)
+B('ring3', 'chest', CC); RR = .425
+for off, nm, r_, k_ in ((.050, 'bronze', .026, 1.), (0., 'hornr', .024, 1.02), (-.050, 'scaler', .026, 1.04)): K.ringof(CC + CN * off, RR * k_, r_, nm, 'chest', CN, n=64, wave=.012, waves=5)
+K.ringof(CC + CN * .026, RR * 1.01, .018, 'fused', 'chest', CN, n=64); K.ringof(CC - CN * .026, RR * 1.03, .018, 'fused', 'chest', CN, n=64)
 # ================= the hill on the back: a black ridge, pines in rows, evening fire between the trunks
 def pine(p, t, x, P, N): n = noise3(P, 40., 2); c = ramp(['#0c1a16', '#17322a', '#2a5040'], np.clip(.35 + .5 * N[:, 1] + .4 * (n - .5), 0, 1)); lo = smooth(.1, -.7, N[:, 1]); return mix(c, X_('#ff7a2a'), lo * .75), 0 * t, np.full(len(t), .9), X_('#ff6a1c') * (lo * .45)[:, None]
 F.fn('pine', pine); BL = catmull([V(0, .98, .30), V(0, .92, .0), V(0, .90, -.35), V(0, .88, -.72)], 60)
@@ -80,10 +82,16 @@ def belly(A, N, q, P): d, j = TTREE.query(P); f = -np.cross(TT[j], V(1, 0, 0)); 
 def furnace(A, N, q, P): l, i, ed = cracks(P, .115, 5, .5, .05); d = np.linalg.norm((P - V(0, .80, .78)) / V(.28, .34, .26), axis=1); return smooth(.11, .02, ed) * smooth(1.15, .5, d), ramp(['#ffe48a', '#ff8a24'], np.clip(d, 0, 1)), .95
 def rosef(A, N, q, P): l, i, ed = cracks(P * V(1, .6, 1), .16, 9, .5, .05); w = smooth(.40, .05, P[:, 2]) * smooth(-.80, -.35, P[:, 2]) * smooth(1.05, .85, P[:, 1]) * smooth(.40, .58, noise3(P, 3., 2) + .08); return smooth(.075, .015, ed) * w, '#ff4f7a', .8
 def hill(A, N, q, P): m = smooth(.86, .98, P[:, 1] + .10 * (noise3(P, 7., 3) - .5) + .05 * P[:, 2]) * smooth(.46, .30, P[:, 2]) * smooth(-.86, -.70, P[:, 2]); l, i, ed = cracks(P, .07, 5, .5, .05); return m, mix(X_('#1a1216'), X_('#ff7a24'), smooth(.12, .02, ed) * .9), .55 * smooth(.12, .02, ed)
+F.fn('fuA', strand(['#7a3a14', '#c8742a', '#f0a850'])); F.fn('fuB', strand(['#a86a34', '#e0ac6c', '#ffe0b0'])); F.fn('fuC', strand(['#34120e', '#7a2c18', '#c05a22']))
+EY = K.h(.142, .044, .235)
+def fkeep(P, N): q = K.hp(P); return (q[:, 2] > -.12) & (np.linalg.norm((P - EY) / (V(.100, .066, .100) * H), axis=1) > 1) & (np.linalg.norm((q - V(0, -.012, K.nz + .02)) / V(.062, .045, .07), axis=1) > 1) & (np.abs(P[:, 1] - K.my(P)) > .016 * H) & (np.linalg.norm((q - V(.085, .170, .020)) / V(.10, .12, .10), axis=1) > 1)
+def far9(P): return np.clip((K.nz - K.hp(P)[:, 2]) / (K.nz + .1), 0, 1)
+pelt(K, h(0, -.30, -.12), h(.36, .30, .62), fkeep, lambda P, N: unit3(P - h(0, .03, K.nz + .05)) + V(0, -.12, -.35), lambda P, N: lerp(.022, .075, far9(P)), lambda P, N: lerp(.0105, .0200, far9(P)), lambda P, N: np.where((P[:, 1] < K.my(P)) & (K.hp(P)[:, 2] > .05), 'jaw', 'head'), lambda P, N: (lambda q: np.where((q[:, 1] < -.075) & (q[:, 2] > .22), 'fuB', np.where((np.linalg.norm((q - V(.150, .085, .22)) / V(.11, .05, .13), axis=1) < 1) | (q[:, 0] < .022) & (q[:, 1] > .1), 'fuC', 'fuA')))(K.hp(P)), lift=.13, width=.15, sag=.04, m=3, sway=.18, name='face')
+pelt(K, (0, .16, .10), (.75, 1.25, .95), lambda P, N: (P[:, 0] > .10) & (N[:, 1] > -.75), lambda P, N: np.c_[0 * P[:, 0], np.full(len(P), -1.), np.full(len(P), -.45)], lambda P, N: lerp(.055, .13, smooth(.25, .9, P[:, 1])), lambda P, N: lerp(.026, .046, smooth(.25, .9, P[:, 1])), lambda P, N: nearbone(K, P), lambda P, N: np.where(noise3(P, 5., 2) > .56, 'fuC', 'fuA'), lift=.16, width=.14, m=3, sway=.22, seed=6, name='shoulder')
 K.coat('#c8772e', '#b8622a', '#e8b070', tex='fur', size=.030, relief=1.1, rough=.85, tone=.20, gap=.32, nose='#3a141c', bellyw=.5, mouthc='#4a1018', mouthglow=.4, marks=[
     zones, furnace, rosef, hill, K.m_below('#3a141c', .16, .10), snakeskin, belly,
     K.m_head('#e8b878', (0, -.12, .46), (.13, .075, .14), .4), K.m_head('#6a2418', (.150, .050, .24), (.085, .050, .10), .5), K.m_head('#e89a48', (0, .06, .26), (.045, .16, .22), .4), K.m_line('#ffc05a', [(.05, .13, .26), (.11, .20, .14), (.12, .26, -.02)], .014, .7, head=True), K.m_dots('#4a141a', [(.060, -.060, .53), (.085, -.080, .50), (.060, -.092, .52)], .0075, head=True)])
-K.pose = dict(root=[0, -.05, 0], hips=[-.04, -.14, 0], spine=[.02, .12, 0], chest=[.08, .10, 0], neck=[.02, .14, 0], head=[-.08, .18, .06], jaw=[.10, 0, 0], faR=[-.58, 0, .03], fbR=[.70, 0, 0], fcR=[.40, 0, 0], faL=[.10, 0, -.03], fbL=[-.10, 0, 0], baR=[.26, 0, 0], bbR=[-.12, 0, 0], baL=[-.30, 0, 0], bbL=[.20, 0, 0], tail0=[0, -.40, 0], tail1=[0, -.34, 0], tail2=[0, .10, -.12], tail3=[0, .50, -.10], tail4=[.05, .40, 0], tail5=[.05, .20, 0], snake=[.10, .05, 0])
+K.pose = dict(root=[0, -.05, 0], hips=[-.04, -.14, 0], spine=[.02, .12, 0], chest=[.08, .10, 0], neck=[.02, .14, 0], head=[-.08, .18, .06], jaw=[.04, 0, 0], faR=[-.58, 0, .03], fbR=[.70, 0, 0], fcR=[.40, 0, 0], faL=[.10, 0, -.03], fbL=[-.10, 0, 0], baR=[.26, 0, 0], bbR=[-.12, 0, 0], baL=[-.30, 0, 0], bbL=[.20, 0, 0], tail0=[0, -.40, 0], tail1=[0, -.34, 0], tail2=[0, .10, -.12], tail3=[0, .50, -.10], tail4=[.05, .40, 0], tail5=[.05, .20, 0], snake=[.10, .05, 0])
 from wonder import wonder
 wonder(K, flow=[('mane', .4), ('fire', .3)], shed=[('mane', .85)], into='embers', trace='embers', power=(0, .84, 1.02), reach=.40)
 F.save(tris=56000)

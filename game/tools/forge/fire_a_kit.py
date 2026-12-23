@@ -47,3 +47,18 @@ class FireA(Fire):
         t = np.clip(y + .35 * st + .15 * lo, 0, 1).ravel(); c = ramp(o['cols'], t).reshape(S, S, 3) * (1 + o['streak'] * (.55 * st + .45 * fine))[..., None]; g = lerp(o['glow'][0], o['glow'][1], smooth(0, 1, y))
         if o['edge']: e_ = smooth(.55, .12, a) * smooth(.0, .06, a) * smooth(.1, .4, y); c = mix(c.reshape(-1, 3), X_(o['edge']), e_.ravel() * .8).reshape(S, S, 3); g = lerp(g, .8, e_)
         q = lambda z_: (np.clip(z_, 0, 1) * 255 + .5).astype(np.uint8); v, f = np.vstack(V_), np.vstack(F_); return dict(name='steam_' + name, v=v, n=kit_.normals(v, f), uv=np.vstack(U_), f=f, w=np.vstack(W_), color=Image.fromarray(np.dstack([q(srgb(c.clip(0, 1))), q(a)]), 'RGBA'), emit=Image.fromarray(q(srgb((c * g[..., None]).clip(0, 1)))), rough=.95, double=True)
+
+def nearbone(K, P):
+    """The bone (right side) that moves the skin at each place (after earth_a_kit.nearbone)."""
+    import forge; bn = [q[0] for q in K.b.bones]; bi = {q: i for i, q in enumerate(bn)}; pr = lambda q, c: bi[q[:-1] + c] if q[-1] in 'LR' and q[:-1] + 'R' in bi else bi[q]; W = forge.skin(K.base, P, len(bn), np.array([[pr(q, 'L'), pr(q, 'R')] for q in bn])); return np.array(bn)[W.argmax(1)]
+
+def _pelt():      # fairykit.pelt with a longer search for the skin: on big soft blends 9 steps do not arrive and leave bald patches
+    import fairykit, inspect; src = inspect.getsource(fairykit.pelt); assert src.count('range(9)') == 1; ns = dict(vars(fairykit)); exec(src.replace('range(9)', 'range(40)').replace("< .035]", "< .06]"), ns); return ns['pelt']
+pelt = _pelt()
+
+def strand(cols, hot=None, lines=5):      # paint for pelt blades: each blade reads as a lock of fine hairs, dark at the root and between the hairs
+    def f(p, t, x, P, N):
+        n = noise3(P, 60., 2) - .5; w = np.abs(np.sin(x * lines * 1.5708 + 1.5 * t + 1.2 * n)); c = ramp(cols, np.clip(t + .25 * (w - .5) * (1 - t) + .12 * n, 0, 1)); c = c * (.62 + .38 * smooth(.0, .35, t))[:, None] * (1 - .42 * smooth(.35, .0, w))[:, None]; e = np.zeros((len(t), 3))
+        if hot: g = smooth(.70, .98, t + .10 * n); c = mix(c, X_(hot), g); e = c * (g * .5)[:, None]
+        return c, .0008 * w, np.full(len(t), .95), e
+    return f

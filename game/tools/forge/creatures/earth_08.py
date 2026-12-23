@@ -23,18 +23,19 @@ for n, P, par in (('f', FL, 'chest'), ('b', BL, 'hips')):
 K._e('head', (0, .10, -.06), (.27, .27, .28), .08); K._e('head', (.11, .27, -.02), (.14, .13, .17), .08); K._e('head', (0, .02, .18), (.17, .22, .17), .08); K._e('head', (.15, -.12, .10), (.11, .17, .15), .07); K._c('head', (.10, -.13, .20), (.14, -.21, .33), .085, .070, .05); K._e('jaw', (0, -.27, .13), (.095, .080, .16), .05); K.nz = .36; K.nos = []
 TR = [(0, .02, .26), (0, -.20, .43), (0, -.48, .50), (0, -.76, .52), (0, -.98, .62), (0, -1.05, .82), (0, -.92, .98), (0, -.74, .96), (0, -.68, .82)]; K.trunk(TR, (.150, .128, .108, .094, .082, .072, .062, .052, .044), nb=8)
 for i, q in enumerate(((0, .37, -.12), (0, .345, .02), (0, .27, .13), (0, .18, .20), (0, .07, .27))): b.cut('head', h(*q), V(.050, .045, .085) * H, .035 * H)
+K.freeze()
 for z in np.linspace(.86, -.05, 9): q_, n_ = K.hit(V(0, 1.42, z), V(0, 1, 0), 1.); b.cut('neck' if z > .80 else 'chest' if z > .25 else 'spine', q_ + V(0, .015, 0), V(.105, .055, .10), .04)
 K.mouth(-.225, .06, .30, .012, .16, -6.)
 K.freeze(); ED = unit(V(.86, .06, .50)); p, n = K.hit(h(0, .055, .155), ED, .6); EO = (p - hc) / H
 R_ = np.stack([unit(np.cross(V(0, 1, 0), ED)), np.cross(ED, unit(np.cross(V(0, 1, 0), ED))), ED], 1); b.cut('head', h(*(EO + ED * .010)), V(.056, .042, .020) * H, .020 * H, R_); b.ell('head', h(*(EO - ED * .028)), V(.054, .040, .033) * H, .010 * H); b.ell('head', h(*(EO + V(0, .052, -.005))), V(.060, .024, .080) * H, .03 * H, rot(4, 24, -10))
-EYES['elder'] = [(-1.04, -.20), (-.60, .10), (.0, .22), (.60, .20), (1.06, .06), (.76, -.32), (.28, -.52), (-.26, -.54), (-.76, -.40)]
+EYES['elder'] = [(-1.04, -.20), (-.60, .10), (.0, .22), (.60, .32), (1.08, .22), (.80, -.26), (.28, -.52), (-.26, -.54), (-.76, -.40)]
 K.look('elder', at=tuple(EO - ED * .002), look=tuple(ED), size=.056, top='#6a2a18', low='#ffc860', tilt=0, lid=.014, glow=.5, lash='#2a141c', pupil='#0a0608')
 K.freeze()
 # ================================================================ the wall: level bands that run through the whole animal
 BW = np.array([X(q) for q in ('#b04a34', '#d88a4e', '#c4603f', '#e8b47c', '#a8443a', '#cf7a48', '#bc5638', '#dca06a', '#8a3a48', '#c86a50')])
 LV = np.cumsum(np.random.default_rng(12).choice([.022, .034, .05, .08, .12], 80, p=[.2, .25, .25, .2, .1]))
 def strata(P, N, k=.075, seed=0):      # colour, height and how near the next joint is
-    A = absx(P); w = noise3(A + seed, 1.9, 3) - .5; g = noise3(A * V(1, 3, 1), 14., 3) - .5; y = A[:, 1] + .10 * w + .03 * A[:, 2] + .2; i = np.clip(np.searchsorted(LV, y), 1, 78); u = (y - LV[i - 1]) / (LV[i] - LV[i - 1]); k = LV[i] - LV[i - 1]; h_ = (h01(i, 2) * 997).astype(int) % len(BW); c = BW[h_]; c = c * (1 + .8 * g + .5 * (noise3(A * V(1, .12, 1), 16., 3) - .5) + .20 * (noise3(A, 60., 2) - .5))[:, None]; j = np.exp(-((1 - u) * k / .006) ** 2); c = mix(c, X('#4a1f48'), j * .7); lo = smooth(.95, .25, A[:, 1]); c = mix(c, c * .45 + X('#6a2f7a') * .50, lo * .75); return c, .030 * (h01(i, 5) - .5) - .014 * j + .006 * g, j
+    A = absx(P); w = noise3(A + seed, 1.9, 3) - .5; g = noise3(A * V(1, 3, 1), 14., 3) - .5; y = A[:, 1] + .10 * w + .03 * A[:, 2] + .2; i = np.clip(np.searchsorted(LV, y), 1, 78); u = (y - LV[i - 1]) / (LV[i] - LV[i - 1]); k = LV[i] - LV[i - 1]; h_ = (h01(i, 2) * 997).astype(int) % len(BW); c = BW[h_]; c = c * (1 + .8 * g + .5 * (noise3(A * V(1, .12, 1), 16., 3) - .5) + .20 * (noise3(A, 60., 2) - .5))[:, None]; j = np.exp(-((1 - u) * k / .006) ** 2); c = mix(c, X('#4a1f48'), j * .7); lo = smooth(.80, .10, A[:, 1]); c = mix(c, c * .55 + X('#6a3a68') * .40, lo * .60); return c, .030 * (h01(i, 5) - .5) - .014 * j + .006 * g, j
 def wallst(P, N, x):
     i = np.floor(x / 2 + 1e-4); u = np.clip(x - 2 * i, 0, 1); c, hm, j = strata(P, N); g = noise3(P, 40., 2) - .5; ed = smooth(.30, .02, u + .3 * g); c = c * (1 + .22 * (h01(i, 3) - .5))[:, None]; c = mix(c, X('#ffd8a8'), ed * .4); m = smooth(.62, .85, N[:, 1] + .5 * g) * smooth(1.2, 1.5, P[:, 1]); c = mix(c, ramp(['#2f6a4a', '#7ab05a', '#d0dc80'], np.clip(.5 + g * 1.6, 0, 1)), m * .55); return c, hm * .5, np.full(len(P), .88), 0 * c
 raw = stone(['#a8586a', '#f0c0a0', '#fff0dc', '#ffffff'], 6., .5, .6, .7, rim='#ffffff', strata=((.2, 1, .1), .05, ['#e89a7a', '#fff0dc', '#c8708a', '#ffe0b8'], .45), seed=4)
@@ -48,7 +49,7 @@ for i, a in enumerate(np.linspace(.06, .94, 11)):      # voussoirs: the arch is 
     q = np.pi * a; p0 = AC + V(0, np.sin(q) * (AS[1] + .035), -np.cos(q) * (AS[2] + .035)); o_, n_ = K.hit(p0 + V(.9, 0, 0), V(-1, 0, 0), 1.2) if False else (p0 + V(.40 + .02 * (i % 2), 0, 0), V(1, 0, 0)); K.poly_slab(np.array([(-.055, -.045), (.055, -.045), (.062, .050), (-.062, .050)]) * (1.05 if i % 2 else .92), -.10, .045 + .014 * (i % 3), wallst, 'spine', True, frame=np.stack([V(0, np.cos(q), np.sin(q)), V(1, 0, 0), V(0, np.sin(q), -np.cos(q))], 1), o=o_, bevel=.12, jag=.004, seed=i)
 # ledges: the hard layers stand out from the soft ones as broken rims, on the legs, breast and haunches
 rg = np.random.default_rng(21)
-def ledge(c, ax, bone, n, out, th, a0=0., a1=360., seed=0, rough=.35, far=.9, mirror=True):
+def ledge(c, ax, bone, n, out, th, a0=0., a1=360., seed=0, rough=.55, far=.9, mirror=True):
     R = align(ax, (0, 0, 1)); g = np.random.default_rng(seed); st = np.radians(a1 - a0) / n
     for i in range(n):
         if g.uniform() < rough * .45: continue      # here the rim has fallen off
@@ -58,7 +59,7 @@ def ledge(c, ax, bone, n, out, th, a0=0., a1=360., seed=0, rough=.35, far=.9, mi
         lo = inn + ou[::-1]; ctr = np.mean(lo, 0); rows = [np.array(lo) - U * t_ * .5, np.array(lo) + U * (t_ * .5 - bv), np.array([ctr + (z - ctr) * (1 - bv * 1.2 / max(.03, np.linalg.norm(z - ctr))) for z in lo]) + U * t_ * .5]; k = 8; v = np.vstack(rows + [ctr[None] - U * t_ * .5, ctr[None] + U * t_ * .5]); f = [t for l in (0, 1) for j in range(k) for t in ([l * k + j, l * k + (j + 1) % k, (l + 1) * k + j], [l * k + (j + 1) % k, (l + 1) * k + (j + 1) % k, (l + 1) * k + j])] + [[24, (j + 1) % k, j] for j in range(k)] + [[25, 16 + j, 16 + (j + 1) % k] for j in range(k)]
         K.put(v, ek.outer(v, np.array(f), ctr), np.r_[np.full(8, .3), np.full(8, .05), np.full(8, .12), .9, .95], wallst, bone, mirror)
 for bn, P, ys in (('f', FL, (.24, .335, .455, .54, .70, .83, .92)), ('b', BL, (.25, .35, .43, .58, .68, .80, .93))):
-    for i, y in enumerate(ys): t = np.clip((P[0][1] - y) / (P[0][1] - P[2][1]), 0, 1); c = lerp(P[0], P[1], np.clip((P[0][1] - y) / (P[0][1] - P[1][1]), 0, 1)) if y > P[1][1] else lerp(P[1], P[2], (P[1][1] - y) / (P[1][1] - P[2][1])); ledge(c, (.05 * np.sin(i * 2), 1, .05 * np.cos(i * 3)), bn + ('aR' if y > P[1][1] + .02 else 'bR'), 7, (.018, .034, .022, .040)[i % 4], (.030, .044, .022, .052)[i % 4], seed=i * 7 + (bn == 'b') * 50, far=.42)
+    for i, y in enumerate(ys): t = np.clip((P[0][1] - y) / (P[0][1] - P[2][1]), 0, 1); c = lerp(P[0], P[1], np.clip((P[0][1] - y) / (P[0][1] - P[1][1]), 0, 1)) if y > P[1][1] else lerp(P[1], P[2], (P[1][1] - y) / (P[1][1] - P[2][1])); ledge(c, (.05 * np.sin(i * 2), 1, .05 * np.cos(i * 3)), bn + ('aR' if y > P[1][1] + .02 else 'bR'), 7, (.014, .036, .010, .026)[(i * 3) % 4], (.024, .060, .018, .040)[(i * 3) % 4], seed=i * 7 + (bn == 'b') * 50, far=.42)
 # ================================================================ ears: thin sheets of weathered sandstone, layers running through, the rim broken
 EA = h(.215, .16, -.14); K.pair('ear', 'head', EA)
 eo_ = unit(V(.90, .0, -.42)); en = unit(V(.42, .05, .90)); EF = np.stack([eo_, en, np.cross(eo_, en)], 1); EF[:, 2] *= np.sign(EF[1, 2]); RIM = catmull([V(.0, .28, 0), V(.22, .42, 0), V(.52, .42, 0), (.74, .22, 0), V(.80, -.10, 0), V(.68, -.42, 0), V(.46, -.70, 0), V(.24, -.80, 0), V(.12, -.52, 0), V(.0, -.14, 0)], 58)[:, :2] * H; g = np.random.default_rng(5); no_ = noise3(np.c_[np.arange(58) * .23, np.zeros(58), np.zeros(58)], 1., 2) - .5; RIM = RIM - (RIM - V(.05, -.05) * H) * (np.maximum(no_, 0) * .55 + .05 * (np.arange(58) % 5 == 2) + .03 * g.uniform(size=58))[:, None]
@@ -71,12 +72,12 @@ vv = np.vstack(vv); f = np.array([t for s_ in (0, 1) for i in range(nr - 1) for 
 for i, (dx, dy, dz, w_) in enumerate(((-.01, .066, .012, .125), (.02, .100, -.02, .150))): q = EO + V(dx, dy, dz); K.poly_slab(irregular(7, w_ * H, 30 + i, .22, (1.25, .70)), -.03 * H, .022 * H, wallst, 'head', True, frame=align(unit(V(.10, 1, .12)), ED), o=h(*q) - ED * .035 * H, bevel=.2, jag=.004, seed=i)      # the ledge that shades the eye
 # ================================================================ tusks: raw stone, three pieces each
 TP = catmull([h(.135, -.20, .30), h(.185, -.36, .50), h(.200, -.38, .78), h(.150, -.22, 1.04)], 13)
-for i, (a, c, r_) in enumerate(((0, 5, .056), (4, 9, .048), (8, 12, .036))): d = TP[c] - TP[a]; K.shard(TP[a] - unit(d) * .03, d, np.linalg.norm(d) * 1.22, r_, raw, 'head', True, sides=6, seed=20 + i, point=.30 if i < 2 else .75, base=.9)
+q = sweep([TP[0] - unit(TP[1] - TP[0]) * .05] + list(TP), np.r_[.056, np.interp(np.linspace(0, 1, 13), [0, .3, .7, 1], [.056, .050, .034, .005])], n=40, seg=9, up=(0, 1, 0)); g_ = np.random.default_rng(4); K.put(q[0] + g_.uniform(-.0035, .0035, q[0].shape), q[1], .5, raw, 'head', True, hard=True)      # one raw splinter each, chipped along its length
 # the ring in the curl of the trunk
 RC_ = np.mean([h(*q) for q in TR[5:9]], 0) + V(0, .0, -.03); K.ringstone(h(0, -.865, .865), V(1, 0, 0), .040, .088, .070, raw, 'trunk7', n=7, gap=.06, mirror=False, seed=3)
 # ================================================================ the river: up the trunk, over the brow, along the back, down through the arch
 def river(P, N, x):      # x 0 at the bank, 1 in midstream
-    w = noise3(P * V(1, .22, .22), 40., 3) - .5; g = noise3(P * V(1, .3, .3), 110., 3) - .5; u = np.clip(x, 0, 1); fo = np.clip(smooth(.34, .08, u + .8 * w) * .9 + smooth(.16, .30, w + .5 * g) * .8, 0, 1); c = ramp(['#06384e', '#0f7488', '#2fc4c0', '#a8fff0'], np.clip(.62 - .5 * u + 1.3 * w + .4 * g, 0, 1)); c = mix(c, X('#f0fffa'), fo * .75); return c, .014 * w + .006 * g, np.full(len(P), .16), c * (.08 + .20 * fo)[:, None]
+    w = noise3(P * V(1, .22, .22), 40., 3) - .5; g = noise3(P * V(1, .3, .3), 110., 3) - .5; u = np.clip(x, 0, 1); fo = np.clip(smooth(.34, .08, u + .8 * w) * .9 + smooth(.16, .30, w + .5 * g) * .8, 0, 1); c = ramp(['#0a5468', '#16929c', '#48d8cc', '#c0fff4'], np.clip(.74 - .36 * u + 1.3 * w + .4 * g, 0, 1)); c = mix(c, X('#f0fffa'), fo * .75); return c, .014 * w + .006 * g, np.full(len(P), .16), c * (.16 + .20 * fo)[:, None]
 def stream(C, U, W, bone, lift=.007):      # a strip that lies on the skin: C middles, U out directions, W half widths; bone: name for every row
     n = len(C); m = 7; q = np.linspace(-1, 1, m); T_ = unit3(np.gradient(C, axis=0)); S_ = unit3(np.cross(T_, U)); rows = []
     for i in range(n):
@@ -97,8 +98,8 @@ for i, (dz, w0, w1) in enumerate(((0, .10, .15), (.12, .035, .06), (-.13, .04, .
 def leafp(P, N, x): g = noise3(P, 60., 2) - .5; return ramp(['#1f4a3a', '#3f8a52', '#a8cc6a'], np.clip(.45 + .4 * N[:, 1] + .8 * g, 0, 1)), .002 * g, np.full(len(P), .9), np.zeros((len(P), 3))
 for i, (t_, bn_) in enumerate(MES): K.wood(t_, 4, bn_, .085, .05, 30 + i, needles, lambda P, N: P[:, 1] > t_[..., 1].min() + .1 * np.ptp(t_[..., 1]))
 tp, td = h(*TR[-1]), unit(V(*TR[-1]) - V(*TR[-2])); t = np.linspace(0, 1, 20); PF = np.array([tp + td * (.05 + .10 * a) + V(0, .06 * a - .95 * a * a, .02 * a) for a in t])      # and off the tip it falls free, two strands that thin out
-for sx, w_ in ((.0, .030), (.018, .016)):
-    u = np.linspace(-1, 1, 7); WF = w_ * (.6 + .9 * t) * np.clip((1 - t) / .3, 0, 1) ** .6; v = np.array([p + V(1, 0, .2) * w * q + V(sx * a, 0, 0) + V(0, 0, .4) * w * (1 - q * q) for p, w, a in zip(PF, WF, t) for q in u]); f = np.array([z for r_ in range(19) for c_ in range(6) for z in ([r_ * 7 + c_, r_ * 7 + c_ + 1, (r_ + 1) * 7 + c_], [r_ * 7 + c_ + 1, (r_ + 1) * 7 + c_ + 1, (r_ + 1) * 7 + c_])]); K.glass(np.vstack([v, v - V(0, 0, .004)]), np.vstack([f, f[:, ::-1] + len(v)]), np.tile(1 - np.abs(u), 40), fall, 'trunk7', hard=False)
+for sx, w_ in ((.0, .046), (.030, .026), (-.028, .022)):
+    u = np.linspace(-1, 1, 7); WF = w_ * (.55 + 1.1 * t) * np.clip((1 - t) / .22, 0, 1) ** .5; v = np.array([p + V(1, 0, .2) * w * q + V(sx * a, 0, 0) + V(0, 0, .4) * w * (1 - q * q) for p, w, a in zip(PF, WF, t) for q in u]); f = np.array([z for r_ in range(19) for c_ in range(6) for z in ([r_ * 7 + c_, r_ * 7 + c_ + 1, (r_ + 1) * 7 + c_], [r_ * 7 + c_ + 1, (r_ + 1) * 7 + c_ + 1, (r_ + 1) * 7 + c_])]); K.glass(np.vstack([v, v - V(0, 0, .004)]), np.vstack([f, f[:, ::-1] + len(v)]), np.tile(1 - np.abs(u), 40), fall, 'trunk7', hard=False)
 # ================================================================ painting
 eo = V(*EO)
 def skin(A, N, q, P):

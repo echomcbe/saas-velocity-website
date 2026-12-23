@@ -13,7 +13,12 @@ from leaf_a_kit import *
 from fairykit import borrow
 borrow(globals(), 'sky_02', 'PROF', 'along', 'Plume')
 GLOW = '#ffb23e'
-class Bird(Leafy, Plume): hugs = []
+class Bird(Leafy, Plume):          # m_lid: the approved lid line of this bird, kept here because sky_02 has moved on
+    hugs = []
+    def m_lid(s, col, w0=.0035, w1=.013, low=.25):
+        """Dark lid line, exactly where the skin meets the ball: full on the upper lid, a breath on the lower one."""
+        def fn(A, N, q, P): e = s.ball; D = A - e['c']; g = np.linalg.norm(D, axis=1) - e['R']; up = smooth(-.75, .30, D @ e['v'] / e['z']); w = lerp(w0, w1, up) * s.H; near = smooth(1.75, 1.35, np.hypot(D @ e['u'], D @ e['v']) / e['z']) * (D @ e['d'] > 0); return smooth(1.12, .82, g / w) * near * lerp(low, 1., up), col, 0.
+        return fn
 K = Bird('leaf_07'); b = K.b; B = b.bone; X_ = V(1, 0, 0); rr = np.random.default_rng(7)
 # ---- colours
 K.paint('palm', ['#33206e', '#23606a', '#3f9a4a', '#a8d84a', '#f2f08a'], veined('#f6ffb0', 1, .13, rim='#ffd45a', rimw=.09, amt=.55), rough=.6)
@@ -96,8 +101,12 @@ for x, y, z, r, s_ in ((.095, .125, -.066, .070, .2), (.050, .150, -.012, .050, 
 SH = c0 + fw * .135 + up * .035 + X_ * .125; K.pair('wa', 'chest', SH); K.pair('wb', 'wa', SH + V(.02, -.03, -.02)); mA, nA = unit(V(.16, -.84, -.42)), unit(V(.62, .25, -.60)); mB, nB = unit(V(.26, -.95, -.10)), unit(V(.88, .12, .12))
 b.ell('waR', SH, [.040, .065, .060], .04)
 K.fanleaf(SH + V(-.030, .030, -.040) + nA * .024, mA, nA, .54, -34, 34, 9, 'palm', 'waR', mirror=True, fold=.50, bend=-.14, short=.80, cone=.10)
-K.fanleaf(SH + V(.018, -.020, -.010), mB, nB, .53, -52, 52, 11, 'palm', 'wbR', mirror=True, fold=.45, bend=-.10, short=.78, cone=.10)
-K.fanleaf(SH + V(.030, -.010, -.005), mB, nB, .27, -52, 52, 8, 'palm2', 'wbR', mirror=True, fold=.38, bend=-.16, short=.82, cone=.12)
+# the right fan stands open in the body itself: as a turn in the pose the game lifts it in front of the eye
+_f = lambda m, n: np.stack([m, n, np.cross(m, n)], 1); _o = lambda m, n: unit(n - m * (n @ m)); WBR, WBL = SH + V(.02, -.03, -.02), (SH + V(.02, -.03, -.02)) * V(-1, 1, 1); m1 = unit(V(.88, -.36, -.22)); RO = _f(m1, _o(m1, unit(V(.42, .30, .86)))) @ _f(mB, _o(mB, nB)).T; FL = V(-1, 1, 1)
+K.fanleaf(WBR + RO @ (SH + V(.018, -.020, -.010) - WBR), RO @ mB, RO @ nB, .53, -52, 52, 11, 'palm', 'wbR', fold=.45, bend=-.10, short=.78, cone=.10)
+K.fanleaf((SH + V(.018, -.020, -.010)) * FL, mB * FL, nB * FL, .53, -52, 52, 11, 'palm', 'wbL', fold=.45, bend=-.10, short=.78, cone=.10)
+K.fanleaf(WBR + RO @ (SH + V(.030, -.010, -.005) - WBR), RO @ mB, RO @ nB, .27, -52, 52, 8, 'palm2', 'wbR', fold=.38, bend=-.16, short=.82, cone=.12)
+K.fanleaf((SH + V(.030, -.010, -.005)) * FL, mB * FL, nB * FL, .27, -52, 52, 8, 'palm2', 'wbL', fold=.38, bend=-.16, short=.82, cone=.12)
 for i, (x, y, z, L) in enumerate(((.0, .050, .02, .17), (.030, .040, .045, .16), (.045, .015, .055, .145), (-.03, .055, -.03, .17), (.035, .045, -.02, .19))): p = SH + V(x, y, z); K.blade(p, V(.35 + x * 4, -.9, -.25 + z * 3), V(.8, .55, z * 6), L, .036, 'body', 'waR', bend=-.18, prof='drop', mirror=True, m=9, nx=5, fold=.2)
 K.fanleaf(c0 + fw * .02 + up * .135, V(0, -.86, -.50), V(0, .45, -.85), .45, -40, 40, 9, 'palm2', 'spine', fold=.45, bend=-.10, short=.80, cone=.10)
 K.claw(1.0)
@@ -124,7 +133,7 @@ def skin_(P, N):
 K._skin = skin_; K.shade = (.70, .60, .86)
 from scipy.spatial.transform import Rotation as RT
 def turn(m0, n0, m1, n1): f = lambda m, n: (lambda m, n: np.stack([m, n, np.cross(m, n)], 1))(unit(V(*m)), unit(V(*n) - unit(V(*m)) * (V(*n) @ unit(V(*m))))); return [float(q) for q in RT.from_matrix(f(m1, n1) @ f(m0, n0).T).as_euler('xyz')]
-K.pose = dict(spine=[-.05, 0, 0], neck=[.0, .06, .0], head=[-.10, .06, .13], jaw=[.0, 0, 0], waR=[0, 0, .06], wbR=turn(mB, nB, (.88, -.36, -.22), (.42, .30, .86)), waL=[0, 0, -.04], wbL=[0, -.10, -.05], baR=[-.12, 0, 0], baL=[.10, 0, 0], root=[0, -.72, 0])
+K.pose = dict(spine=[-.05, 0, 0], neck=[.0, .06, .0], head=[-.10, .06, .13], jaw=[.0, 0, 0], waR=[0, 0, .06], waL=[0, 0, -.04], wbL=[0, -.10, -.05], baR=[-.12, 0, 0], baL=[.10, 0, 0], root=[0, -.72, 0])
 from wonder import wonder
 wonder(K, flow=[('palm', .6), ('crest', .5)], trace='leaves', power=tuple(M(0, .04, .45)), reach=.26, colors=['#33206e', '#ff9d2e', '#fff1c9'])
 K.save(res=.0048, tris=46000)

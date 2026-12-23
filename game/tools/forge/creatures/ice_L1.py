@@ -8,7 +8,7 @@ DIFFERS: a ring in the air with a hole in the middle; the largest; its magic is 
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from ice_a_kit import *
 K = Frost('ice_L1'); S = K.film; b = K.b; B = b.bone; tn = K.tint; rg = np.random.default_rng(21); K.shade = (.50, .52, .95)
-tn('ice', ['#2a48c0', '#5f9cec', '#bfe9ff', '#ffffff'], glow=(.02, .35), rough=.25); tn('bolt', ['#5a4ad0', '#9fb4ff', '#eaf6ff', '#ffffff'], glow=(.10, .75), rough=.25); tn('snow', ['#8fa0f0', '#dfeaff', '#ffffff'], barbs=.3); tn('sil', ['#7f8ab8', '#c9d3ea', '#f4f8ff'], rough=.4); tn('lid', ['#1c2a6a', '#3f66b8', '#7fb0e6']); tn('claw', ['#dff2ff', '#7f9ae0'])
+tn('ice', ['#2a48c0', '#5f9cec', '#bfe9ff', '#ffffff'], glow=(.02, .35), rough=.25); tn('bolt', ['#5a4ad0', '#9fb4ff', '#eaf6ff', '#ffffff'], glow=(.10, .75), rough=.25); tn('scal', ['#153a9c', '#2f74d4', '#7cc4f0', '#dff6ff'], rough=.35, glow=(0, .08)); tn('snow', ['#8fa0f0', '#dfeaff', '#ffffff'], barbs=.3); tn('sil', ['#7f8ab8', '#c9d3ea', '#f4f8ff'], rough=.4); tn('lid', ['#1c2a6a', '#3f66b8', '#7fb0e6']); tn('claw', ['#dff2ff', '#7f9ae0'])
 # the ring lies in the plane x = 0 and is turned to the viewer by the pose; it opens a little so that the head comes to lie before the tail
 MC = V(0, 1.75, 0); RG = lambda a: 1.22 + .10 * np.cos(a * 1.) + .16 * smooth(200, 330, a * 57.3); TH = np.linspace(rad(-20), rad(318), 160); L = np.array([MC + V(0, np.sin(rad(128) - a) * RG(a), np.cos(rad(128) - a) * RG(a)) for a in TH])      # a grows from the neck backwards
 NR = pch([0, .06, .18, .40, .62, .82, .95, 1], [.150, .165, .225, .265, .225, .130, .050, .008])(np.linspace(0, 1, 160)); NB = [f'body{i}' for i in range(14)]; B('root', None, [0, 0, 0]); J_ = np.linspace(4, 152, 14).astype(int)
@@ -20,7 +20,14 @@ B('neck', NB[0], L[3]); B('head', 'neck', h(0, 0, -.14)); B('jaw', 'head', h(0, 
 for j in range(0, 158, 3): b.cap(NB[int(np.argmin(np.abs(J_ - j)))], L[j], L[min(159, j + 3)], NR[j], NR[min(159, j + 3)], .05)
 e, cc = K._e, K._c; e('head', (0, .02, -.02), (.170, .150, .22), .06); cc('head', (0, .0, .10), (0, -.075, .43), .125, .070, .07); e('head', (0, -.050, .44), (.085, .055, .07), .05); e('jaw', (0, -.130, .22), (.075, .042, .22), .05); cc('head', (.045, .115, .15), (.165, .105, -.02), .036, .040, .05); e('head', (.105, -.045, .02), (.080, .080, .12), .05); b.ell('head', h(.046, -.022, .495), V(.020, .015, .028) * H, .010, None, -1); b.cut('jaw', h(0, -.100, .34), np.array([.10, .0045, .24]) * H, .008, rot(4))
 cc('head', (.060, .095, .235), (.185, .110, .060), .034, .044, .03); cc('head', (.110, -.020, .225), (.180, .000, .080), .026, .032, .035)
-orb(K, (.128, .042, .135), (.80, .08, .59), .0560, ['#ffffff', '#bfe6ff', '#6f7cf0', '#2a2080'], pupil=.30, top=.40)
+orb(K, (.128, .042, .135), (.80, .08, .59), .0560, ['#ffd9a0', '#ff9a6a', '#e0503c', '#4a1a3a'], pupil=.40, top=.34)
+for k in range(27):      # scales of clear ice over the whole head, small at the nose, long at the nape
+    z = lerp(.44, -.20, k / 26.); c_ = h(0, lerp(-.055, .02, k / 26.), z); n_ = int(lerp(9, 20, k / 26.))
+    for i in range(n_):
+        a = lerp(.05, 2.5, (i + .5 * (k % 2)) / n_); p, n = K.rays(c_, V(np.sin(a), np.cos(a), 0), .6); p, n = p[0], n[0]
+        if np.linalg.norm((p - hc) / H - V(.128, .042, .16)) < .070 or np.linalg.norm((p - hc) / H - V(.046, -.022, .495)) < .045: continue
+        K.hug(p, V(.10, .02, -1), n, lerp(.045, .100, k / 26.) * rg.uniform(.9, 1.15), lerp(.0125, .0240, k / 26.), 'scal' if (i + k) % 4 else 'ice', 'head', 'cov', .004, .008, .22, m=6, nx=5)
+K.lay()
 # antlers: two forks of frozen lightning
 def bolt(p, d, L_, r, dep, sd):
     g = np.random.default_rng(sd); P = [np.asarray(p, float)]; d = unit(d)
@@ -53,7 +60,7 @@ def crack(A, N, q, P): v = cracks(P, .20, 5, .5, .035)[0]; return v * .9, '#bff6
 def crack2(A, N, q, P): v = cracks(P, .075, 9, .4, .06)[0]; return v * .45, '#0f2c86', .0
 def layer(A, N, q, P): j = LK.query(P)[1]; o = ((P - L[j]) * OUT[j]).sum(1) / NR[j]; w = np.sin(o * 13 + 5 * noise3(P, 2.2, 3)); return smooth(.35, .9, w) * smooth(-.7, -.2, o) * .60, '#0d2f96', .0
 def frostc(A, N, q, P): j = LK.query(P)[1]; o = ((P - L[j]) * OUT[j]).sum(1) / NR[j]; return smooth(.45, .85, o + .5 * (noise3(P, 7., 3) - .5)) * .8, '#eef7ff', .03
-K.coat('#174098', '#2f78d4', '#a9d4f6', 'rock', .055, .9, tone=.20, gap=.25, rough=.32, nose='#dfeeff', mouthc='#1c2a6a', marks=[viol, layer, crack2, glac, lights, crack, frostc, K.m_head('#cfe4fa', (0, -.05, .42), (.12, .10, .16), .5)])
+K.coat('#174098', '#2f78d4', '#a9d4f6', 'rock', .055, .9, tone=.20, gap=.25, rough=.32, nose='#dfeeff', mouthc='#1c2a6a', marks=[viol, layer, crack2, glac, lights, crack, frostc, K.m_head('#cfe4fa', (0, -.05, .42), (.12, .10, .16), .5), K.m_head('#14245e', (.046, -.022, .500), (.020, .016, .024), .95)])
 K.lift = .15; K.pose = dict(root=[0, -1.02, 0], neck=[.0, .25, 0], head=[.10, .45, 0]); K.extra = dict(lid='#4f7cc8')
 from wonder import wonder
 wonder(K, trace='frost', power=tuple(MC), reach=.60)

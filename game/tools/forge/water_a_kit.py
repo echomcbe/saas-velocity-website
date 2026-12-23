@@ -42,6 +42,19 @@ def water(cols=('#0b4a78', '#1592b4', '#7fe6e4'), alpha=(.80, .55), foam=.045, c
         edge = 1 - np.abs(q) - .10 * smooth(.35, .75, s2) - .06; wob = .5 + .9 * noise3(np.c_[t * ln * 4, np.sign(q) * 3., np.full(len(t), seed)], 1.7, 3); d = np.minimum(edge * wd * sides + (1 - sides) * 9, (1 - t) * ln + .10 * (s1 - .75)); fo = lace(d - foam * .25 * wob, P, foam * wob, cell, int(seed) + 3); al = lerp(alpha[0], alpha[1], np.clip(t * .7 + .4 * (1 - s1), 0, 1)) + .25 * th; al = np.maximum(al * smooth(-.004, .012, d), fo * smooth(-.012, .004, d)); al = al * smooth(0, ends[0] + 1e-3, t) if ends[0] else al
         c = mix(c, FOAM, fo * .92); return c, np.clip(al, 0, 1), c * (glow * (1 + .5 * fo))[:, None]
     return fn
+# clean creases: the shared build asks one point for its normal, so in a sharp valley it jumps to the neighbour's and the skin turns black there. For whole skins the mean of nine near points is taken, and the mesh is thinned less hastily (fewer folded triangles)
+_g1 = kit.grads
+def _gmean(A, P, *a):
+    if len(P) < 3000: return _g1(A, P, *a)
+    e = float(os.environ.get('CREASE', .010)); n = _g1(A, P) * 1.5
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            for sz in (-1, 1): n = n + _g1(A, P + V(sx, sy, sz) * e)
+    return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-9)
+kit.grads = _gmean
+class _Fs:
+    def simplify(s, v, f, target_count, agg=3): return _fs.simplify(v, f, target_count=target_count, agg=1)
+_fs = kit.fs; kit.fs = _Fs()
 class Waters:
     def __init__(s, K): s.K, s.g = K, {}
     def add(s, v, f, uv, t, paint, w, group, px, solid): s.g.setdefault(group, dict(solid=solid, q=[]))['q'].append(dict(v=v, f=f, uv=uv, paint=paint, w=w, px=px, t=t))

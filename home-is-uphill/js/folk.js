@@ -6,12 +6,12 @@ import { sit } from './scenes.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), ease = (a, b, k) => a + (b - a) * k;
 // story: read one part at a time. wares: gear for things you found, cheaper once you know them. swaps: can be done again and again.
 export const PEOPLE = {
-  marta: { camp: 'harbour', tall: 1.63, look: .1, gift: 'rod', wares: [['bow', { glass: 4, wood: 3 }, { glass: 3, wood: 2 }]], swaps: [[{ glass: 1 }, { wood: 2 }], [{ fish: 2 }, { glass: 3 }]] },
-  pip: { camp: 'shorecamp', seat: 1, tall: 1.38, wares: [['lantern', { feather: 3, glass: 2 }, { feather: 2, glass: 1 }]], swaps: [[{ feather: 1 }, { glass: 2 }], [{ berry: 3 }, { feather: 2 }]] },
-  ona: { camp: 'tea', tall: 1.46, wares: [['flask', { berry: 5, wood: 2 }, { berry: 3, wood: 1 }], ['chalk', { feather: 4, glass: 2 }, { feather: 3, glass: 1 }]], swaps: [[{ wood: 2 }, { mush: 3 }], [{ glass: 2 }, { berry: 5 }]] },
-  ilse: { camp: 'ferncamp', seat: 0, tall: 1.64, wares: [['ribbon', { feather: 3, berry: 3 }, { feather: 2, berry: 2 }], ['gloves', { feather: 5, wood: 3 }, { feather: 3, wood: 2 }]], swaps: [[{ berry: 4 }, { feather: 3 }], [{ mush: 3 }, { glass: 2 }]] },
-  bram: { camp: 'highcamp', seat: 1, tall: 1.84, wares: [['spikes', { quartz: 3, wood: 3 }, { quartz: 2, wood: 2 }]], swaps: [[{ quartz: 1 }, { wood: 3 }], [{ meat: 1 }, { quartz: 3 }]] },
-  jonas: { camp: 'hut', tall: 1.77, gave: 'axe', wares: [['gloves', { feather: 4, quartz: 2 }, { feather: 2, quartz: 1 }]], swaps: [[{ wood: 3 }, { quartz: 2 }], [{ mush: 2 }, { berry: 4 }]] },
+  marta: { camp: 'harbour', buys: [[{ fish: 1 }, 3], [{ acorn: 4 }, 2]], sells: [[{ wood: 3 }, 2]], tall: 1.63, look: .1, gift: 'rod', wares: [['bow', { glass: 4, wood: 3 }, { glass: 3, wood: 2 }]], swaps: [[{ glass: 1 }, { wood: 2 }], [{ fish: 2 }, { glass: 3 }]] },
+  pip: { camp: 'shorecamp', buys: [[{ acorn: 3 }, 3], [{ feather: 1 }, 2]], sells: [[{ glass: 1 }, 2]], seat: 1, tall: 1.38, wares: [['lantern', { feather: 3, glass: 2 }, { feather: 2, glass: 1 }]], swaps: [[{ feather: 1 }, { glass: 2 }], [{ berry: 3 }, { feather: 2 }]] },
+  ona: { camp: 'tea', buys: [[{ rowan: 2 }, 3], [{ mush: 3 }, 4]], sells: [[{ mush: 3 }, 5]], tall: 1.46, wares: [['flask', { berry: 5, wood: 2 }, { berry: 3, wood: 1 }], ['chalk', { feather: 4, glass: 2 }, { feather: 3, glass: 1 }]], swaps: [[{ wood: 2 }, { mush: 3 }], [{ glass: 2 }, { berry: 5 }]] },
+  ilse: { camp: 'ferncamp', buys: [[{ rowan: 2 }, 4], [{ feather: 2 }, 4]], sells: [[{ berry: 5 }, 4]], seat: 0, tall: 1.64, wares: [['ribbon', { feather: 3, berry: 3 }, { feather: 2, berry: 2 }], ['gloves', { feather: 5, wood: 3 }, { feather: 3, wood: 2 }]], swaps: [[{ berry: 4 }, { feather: 3 }], [{ mush: 3 }, { glass: 2 }]] },
+  bram: { camp: 'highcamp', buys: [[{ quartz: 1 }, 3], [{ meat: 1 }, 8]], sells: [[{ wood: 4 }, 2]], seat: 1, tall: 1.84, wares: [['spikes', { quartz: 3, wood: 3 }, { quartz: 2, wood: 2 }]], swaps: [[{ quartz: 1 }, { wood: 3 }], [{ meat: 1 }, { quartz: 3 }]] },
+  jonas: { camp: 'hut', buys: [[{ meat: 1 }, 8], [{ acorn: 5 }, 4]], sells: [[{ quartz: 1 }, 4]], tall: 1.77, gave: 'axe', wares: [['gloves', { feather: 4, quartz: 2 }, { feather: 2, quartz: 1 }]], swaps: [[{ wood: 3 }, { quartz: 2 }], [{ mush: 2 }, { berry: 4 }]] },
 };
 for (const k in PEOPLE) Object.assign(PEOPLE[k], W.PEOPLE[k]);
 export const CREDITS = 'People made with MakeHuman and MPFB. Clothes and hair in the public domain by Margaret Toigo, Cortu, RehmanPolanski, WDG, jujube, kwnet_at and the MakeHuman team. Used under CC BY 4.0, with colours changed: jumpers and jacket by Mindfront, beanie and flat cap by Elvaerwyn. Deer, hare and fish by \u010cestm\u00edr Dammer (CC0). Rocks, trees, plants, skies and tools from Poly Haven (CC0).';

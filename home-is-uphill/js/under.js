@@ -26,7 +26,7 @@ export function soak(world, coast) {
   // the sea paints its own ripples of light on the sand. Under water inHaze does that for everything
   // no meadow at the bottom of the tarn, but peat, old leaves and pale stones
   { const G0 = world.groundMat, k = ' float line = uSnow - frost(vP.xz)'; if (G0.fragmentShader.includes(k)) G0.fragmentShader = G0.fragmentShader.replace(k, () => ` { vec2 tq = vP.xz - vec2(${TARN.x.toFixed(2)}, ${TARN.z.toFixed(2)}); if (dot(tq, tq) < 420.) { float td = ${TARN.y.toFixed(2)} - vP.y; float tk = smoothstep(-.12, .25, td + (w3 - .5) * .3); if (tk > 0.) { float g3 = vn(vP.xz * 7.) * .5 + vn(vP.xz * 23. + 5.) * .3 + vn(vP.xz * 61.) * .2; vec3 peat = mix(vec3(.050, .034, .018), vec3(.150, .112, .066), smoothstep(.25, .8, g3)); peat = mix(peat, vec3(.23, .20, .155) * (.7 + .5 * g3), smoothstep(.55, .85, vn(vP.xz * 3.1 + 4.) * .7 + g3 * .3) * .5); peat = mix(peat, vec3(.17, .085, .025), smoothstep(.62, .80, vn(vP.xz * 15. + 8.) * .8 + g3 * .2) * .45); alb = mix(alb, peat, tk); rocky *= 1. - tk; wet = max(wet, tk * .5); } } }\n` + k); else console.warn('swim: the ground has changed too'); G0.needsUpdate = true; }
-  const G = world.groundMat, c = ' if (vP.y < 0.) { if (dist < 110.'; if (G.fragmentShader.includes(c)) { G.fragmentShader = G.fragmentShader.replace(c, () => ' if (vP.y < 0. && uSub.x < .5) { if (dist < 110.'); G.needsUpdate = true; } else console.warn('swim: the ground has changed');
+  const G = world.groundMat, c = ' if (vP.y < 0.) { if (dist < 70.'; if (G.fragmentShader.includes(c)) { G.fragmentShader = G.fragmentShader.replace(c, () => ' if (vP.y < 0. && uSub.x < .5) { if (dist < 70.'); G.needsUpdate = true; } else console.warn('swim: the ground has changed');
 }
 
 // ---------- plants, stones and animals

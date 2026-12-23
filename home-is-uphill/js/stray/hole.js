@@ -1,6 +1,82 @@
-// The Blowhole: stand on it, wait for the sea, and go up thirty metres.
+// The Blowhole: a real hole in the flat rock, with the sea underneath. It breathes. Then it does not. Then it throws whoever stands on it up onto the cliff.
+import * as T from '../../vendor/three.module.js';
+import { real, texture } from '../air.js';
+import { walkPose } from '../walk.js';
+import { rng } from '../world.js';
+import W from './words.js';
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), { sin, cos, PI, max, min, abs, hypot } = Math, clamp = (v, a, b) => min(b, max(a, v)), sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, A = new URL('../../assets/', import.meta.url).href;
+const R = .56, TOP = 27, FLY = 3.7, m4 = new T.Matrix4(), face = (u, f) => { const g = f.clone().addScaledVector(u, -f.dot(u)).normalize(), s = V().crossVectors(u, g); return new T.Quaternion().setFromRotationMatrix(m4.makeBasis(s, u, g)); };
+const NOISE = 'float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + vec2(1., 1.)), f.x), f.y); }';
 export class Hole {
-  constructor(J) { this.J = J; const p = J.land.places.find(q => q.name === 'hole'); J.spots.push({ id: 'blow', x: p.x, z: p.z, r: 2.6, say: 'Stand on the hole', on: () => J.w.y < 12 && J.tale.has('blow') && !J.tale.busy, act: () => J.tale.act(() => this.up()) }); }
-  async up() { const J = this.J, g = J.g, first = J.tale.at('hole'), p = J.land.places.find(q => q.name === 'lip'); J.w.auto = null; await g.veil(true); J.w.place(p.x, p.z, .9); J.cam.snap(J.w); if (first) J.tale.go('east'); J.keep(); g.veil(false); }
-  update() { }
+  constructor(J) {
+    this.J = J; const P = n => J.land.places.find(q => q.name === n), p = P('hole'), l = P('lip'); this.x = p.x; this.z = p.z; this.y = J.land.at(p.x, p.z); this.t = 0; this.wait = 6; this.sp = -1; this.big = 1; this.w = 0;
+    this.B = [V(p.x, this.y + .1, p.z), V(p.x + 1.5, 47, p.z - 2.5), V(p.x + 21, 51, p.z - 28), V(l.x, J.land.at(l.x, l.z) + .1, l.z)];
+    J.g.village.solids.push({ x: p.x, z: p.z, r: .95 }); J.g.village.solids.push({ x: p.x, z: p.z, r: 2.5, bare: 1 });
+    J.spots.push({ id: 'blow', x: p.x, z: p.z, r: 3.1, say: 'Stand on the hole', on: () => J.w.y < 12 && J.tale.has('blow') && !J.tale.busy && !this.on && !this.goat, act: () => J.tale.act(() => this.up()) });
+  }
+  async load() {
+    const J = this.J, g = this.g = new T.Group(), L = J.land, r = rng(31); J.g.scene.add(g); const [st, sn] = await Promise.all([texture(A + 'isles/stray/stone.webp', { srgb: true }), texture(A + 'isles/stray/stone_n.webp')]);
+    // the ground really ends here, once there is a rim to look at
+    this.cut = () => { this.cut = null; const G = J.g.world.groundMat; G.fragmentShader = G.fragmentShader.replace(/void main\(\) \{/, q => q + ` { vec2 bh = vP.xz - vec2(${this.x.toFixed(2)}, ${this.z.toFixed(2)}); if (dot(bh, bh) < ${(R * R * 1.9).toFixed(3)}) discard; }`); G.needsUpdate = true; };
+    // the rim, worn and wet, and the shaft down to the sea
+    const N = 72, rows = [[3.4, -.22], [2.7, .0], [2, .11], [1.35, .15], [.86, .13], [.62, .05], [.55, -.12], [.55, -.5], [.62, -1.1], [.85, -2], [1.3, -3.1], [2, -4.4], [3, -5.6]], Pp = [], U = [], I = [], C = [], ph = [r() * 6, r() * 6, r() * 6]; rows.forEach(([q, h], i) => { for (let j = 0; j <= N; j++) { const a = j / N * 2 * PI, k = 1 + .07 * sin(a * 2 + ph[0]) + .05 * sin(a * 3 + ph[1] + i * .25) + .022 * sin(a * 9 + i * 1.7) + .012 * sin(a * 23 + i * 3), x = this.x + sin(a) * q * k, z = this.z + cos(a) * q * k, y = i < 6 ? L.at(x, z) + h + (.03 * sin(a * 4 + i * 1.3 + ph[2]) + .02 * sin(a * 11 + i * 2.1)) * (i > 0 ? 1 : 0) : this.y + h; Pp.push(x, y, z); U.push(i < 6 ? x * .3 : a * .42, i < 6 ? z * .3 : h * .3); const d = i < 6 ? .62 - i * .06 : max(.05, .3 + h * .1); C.push(d, d, d * 1.04); if (i && j) { const b = i * (N + 1) + j; I.push(b - N - 2, b - 1, b - N - 1, b - 1, b, b - N - 1); } } });
+    const o = new T.BufferGeometry(); o.setAttribute('position', new T.Float32BufferAttribute(Pp, 3)); o.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); o.setAttribute('color', new T.Float32BufferAttribute(C, 3)); o.setIndex(I); o.computeVertexNormals(); const rock = new T.Mesh(o, real(new T.MeshStandardMaterial({ map: st, normalMap: sn, vertexColors: true, roughness: .34, side: T.DoubleSide }), { key: 'blowrim', wet: .2 })); rock.receiveShadow = true; rock.frustumCulled = false; rock.onAfterRender = () => { this.seen = 1; rock.frustumCulled = true; rock.onAfterRender = () => {}; }; g.add(rock);
+    const uT = this.uT = { value: 0 }, uH = this.uH = { value: 0 }, uA = this.uA = { value: 0 };
+    // the water at the bottom, never still
+    const wa = this.wa = new T.Mesh(new T.CircleGeometry(2.4, 24).rotateX(-PI / 2), real(new T.MeshStandardMaterial({ color: 0x0c2c30, roughness: .1 }), { key: 'blowsea', uniforms: { uT, uA }, vHead: 'varying vec2 vC;', vert: 'vC = position.xz;', head: 'uniform float uT, uA; varying vec2 vC; ' + NOISE, color: 'float fo = smoothstep(.62 - uA * .3, .86, n2(vC * 2.4 + vec2(uT * .5, -uT * .3)) * .6 + n2(vC * 6. - uT * .7) * .4 + smoothstep(.5, 1.1, length(vC)) * .25); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .68, .68), fo);' })); wa.position.set(this.x, this.y - 2.6, this.z); g.add(wa);
+    // the spout: a hard white core inside a ragged coat of spray
+    const col = (r0, soft) => { const q = new T.CylinderGeometry(1, 1, 1, 30, 46, true); q.translate(0, .5, 0); const m = new T.Mesh(q, real(new T.MeshStandardMaterial({ color: 0xdfe9ea, roughness: .85, transparent: true, depthWrite: false, side: soft ? T.DoubleSide : T.FrontSide }), { key: 'spout' + soft, uniforms: { uT, uH, uA }, vHead: 'uniform float uT, uH; varying vec3 vK; ' + NOISE,
+      vert: `{ float y = position.y, an = atan(position.x, position.z), Y = y * uH, n = n2(vec2(an * 1.9 + 7., Y * .3 - uT * 7.)) + .5 * n2(vec2(an * 4., Y * .9 - uT * 12.)), rr = ${r0.toFixed(2)} * (.72 + Y * .022) * (1. + .9 * smoothstep(.62, 1., y) * (1. - .55 * smoothstep(.93, 1., y))) * (.62 + .62 * n); transformed = vec3(position.x * rr + sin(Y * .21 + uT * 2.) * .02 * Y, Y + (n - .7) * 1.6 * y, position.z * rr + cos(Y * .17 + uT * 1.6) * .02 * Y); vK = vec3(an, Y, y); }`,
+      head: 'uniform float uT, uH, uA; varying vec3 vK; ' + NOISE, color: `{ float a = n2(vec2(vK.x * 2.6 + 3., vK.y * .34 - uT * 7.5)), b = n2(vec2(vK.x * 7., vK.y * 1.1 - uT * 13.)), c = n2(vec2(vK.x * 15., vK.y * 2.6 - uT * 17.)), n = a * .5 + b * .32 + c * .18, e = ${soft ? '.52' : '.30'}; vec3 vw = normalize(cameraPosition - vWp); float fc = abs(dot(normalize(vWn), vw)); diffuseColor.a = uA * smoothstep(e, e + .22, n + .10 * (1. - vK.z)) * smoothstep(1., .86, vK.z) * ${soft ? '.55 * smoothstep(.0, .55, fc)' : 'smoothstep(.05, .5, fc)'}; diffuseColor.rgb *= mix(vec3(.50, .62, .66), vec3(1.05), smoothstep(.3, .72, n)); }` })); m.position.set(this.x, this.y - .5, this.z); m.frustumCulled = false; m.renderOrder = 6 + soft; m.visible = false; g.add(m); return m; };
+    this.col = [col(.78, 0), col(1.35, 1)];
+  }
+  show(on) { if (this.g) this.g.visible = on; }
+  // How far away it is, for the ears.
+  hear(name, v, r = 60) { const J = this.J, w = J.w, d = hypot(w.x - this.x, w.z - this.z); if (d < r * 3) J.g.snd.out(name, clamp(d / r, 0, .95), sin(J.cam.yaw + PI - Math.atan2(this.x - w.x, this.z - w.z)), v); }
+  blow(big = 1) { this.sp = 0; this.big = big; this.hear('splash', 1); this.hear('thunder', .22); this.J.g.snd.out('gust', clamp(hypot(this.J.w.x - this.x, this.J.w.z - this.z) / 70, 0, .95), 0); }
+  // The sea in the shaft and the water in the air.
+  sea(dt) {
+    if (!this.g || !this.uT) return; const J = this.J, B = J.g.bits, d = hypot(J.g.cam.position.x - this.x, J.g.cam.position.z - this.z), n = J.g.fine ? 1 : .5; this.t += dt; if (this.cut && this.seen) this.cut(); this.g.visible = d < 420 || !this.seen; if (d > 420) return; this.uT.value = this.t; const br = sin(this.t * 1.25), near = d < 70; let lv = -2.4 + br * .7;
+    // breathing: mist out, mist in
+    if (near && this.sp < 0) { const out = cos(this.t * 1.25); if (Math.random() < dt * (out > .3 ? 26 : 5) * n) { const a = Math.random() * 6.28, q = Math.random() * .8; B.add(this.x + sin(a) * q, this.y + .1 + Math.random() * .4, this.z + cos(a) * q, sin(a) * .5, 1.2 + out * 1.8, cos(a) * .5, .7 + Math.random() * .8, 1.3 + Math.random(), [.62, .67, .69], .16); } if (out > .97 && !this.bre) { this.bre = 1; if (d < 34) this.hear('gust', .5, 22); } if (out < 0) this.bre = 0; }
+    if (this.sp < 0) { this.uA.value = 0; for (const c of this.col) c.visible = false; if (!this.on && !this.goat && (this.wait -= dt) < 0) { this.wait = 12 + Math.random() * 7; if (d < 260) this.blow(.62 + Math.random() * .4); } if (this.wait < 1.6 && !this.on || this.hush) lv = -3.6; }
+    else { const s = this.sp += dt, up = 1 - (1 - clamp(s / .85, 0, 1)) ** 2.4, dn = 1 - sm(1.75, 3.1, s), H = TOP * this.big * up * (.12 + .88 * dn) * (1 + .03 * sin(s * 17)); this.H = H; this.uH.value = H; const a = sm(0, .06, s) * (1 - sm(2.3, 3.2, s)); this.uA.value = a; for (const c of this.col) { c.visible = a > .003; } lv = -.4;
+      if (d < 220) { const top = this.y + H; for (let i = 0; i < (s < 2.2 ? 9 : 3) * n; i++) { const q = Math.random() * 6.28, v = Math.random(), sd = .5 + v * 3.2; B.add(this.x + sin(q) * (.4 + v * 1.4), top - Math.random() * 3.5 - v * 2, this.z + cos(q) * (.4 + v * 1.4), sin(q) * sd + 1, (s < .9 ? 9 : 2.5) * Math.random() + 1, cos(q) * sd, 1.1 + Math.random() * 1.9, 1.5 + Math.random() * 1.3, [.78, .83, .85], .32); }
+        for (let i = 0; i < 4 * n; i++) { const q = Math.random() * 6.28, h = Math.random() * H; B.add(this.x + sin(q) * 1.3, this.y + h, this.z + cos(q) * 1.3, sin(q) * 2.4, 2 + Math.random() * 3, cos(q) * 2.4, .02 + Math.random() * .05, 1.5, [.8, .85, .87], .5, 1); } if (s < 1.2) for (let i = 0; i < 6 * n; i++) { const q = Math.random() * 6.28; B.add(this.x + sin(q) * 1.4, this.y + .2, this.z + cos(q) * 1.4, sin(q) * 6, 2 + Math.random() * 4, cos(q) * 6, .8 + Math.random(), .9, [.75, .8, .82], .35); } }
+      if (s > 1.9 && !this.fell) { this.fell = 1; this.hear('splash', .7); } if (s > 3.3) { this.sp = -1; this.fell = 0; this.wait = 12 + Math.random() * 6; } }
+    this.w += (lv - this.w) * min(1, dt * 3); this.wa.position.y = this.y + this.w + .05 * sin(this.t * 3.1);
+  }
+  // Where somebody is on the way up. k: 0 at the hole, 1 on the grass.
+  arc(k, o = V()) { const [a, b, c, d] = this.B, j = 1 - k; return o.set(0, 0, 0).addScaledVector(a, j * j * j).addScaledVector(b, 3 * j * j * k).addScaledVector(c, 3 * j * k * k).addScaledVector(d, k * k * k); }
+  // The first big laugh of the game.
+  up() { const J = this.J, w = J.w, first = J.tale.at('hole'); return new Promise(ok => { w.auto = null; w.v = 0; J.near = J.near2 = null; J.g.stopAim && J.g.stopAim(); const f = [w.x, w.z]; this.on = { t: 0, from: f, first, T0: first ? 4.3 : 2.4, yaw0: w.yaw, side: Math.atan2(f[0] - this.x, f[1] - this.z), done: () => { this.on = null; this.hush = 0; if (first) J.tale.go('east'); J.keep(); J.hud(true); ok(); } }; document.body.classList.add('riding'); if (this.sp >= 0) this.on.T0 += 3.4 - this.sp; this.hush = 1; }); }
+  holds(dt, inp, eye) {
+    const o = this.on; if (!o) return false; const J = this.J, g = J.g, w = J.w, h = g.hero, L = J.land; o.t += dt; J.t += dt; this.sea(dt); const t = o.t, s = t - o.T0, tall = g.W / g.H < .8, B = W.story.blowUp[0].think; if (o.first && t > .8 && !o.a) { o.a = 1; g.tell(B[0], { story: true, s: 3.2 }); }
+    const yawL = Math.atan2(this.B[3].x - this.x, this.B[3].z - this.z), e = o.e || (o.e = { p: eye.p.clone(), t: eye.t.clone() }), P = V(), look = V();
+    if (s < 0) { // on the hole, trying not to think about it
+      const k = sm(0, .9, t); w.x = o.from[0] + (this.x - o.from[0]) * k; w.z = o.from[1] + (this.z - o.from[1]) * k; w.y = L.at(w.x, w.z) + .11 * k; const ty = o.side + PI; w.yaw = t < .9 ? ty : w.yaw + Math.atan2(sin(yawL - w.yaw), cos(yawL - w.yaw)) * min(1, dt * 3); w.v = t < .9 ? 1.9 : 0; w.phase = (w.phase || 0) + dt * 5 * (t < .9 ? 1 : 0); P.set(w.x, w.y, w.z);
+      if (t < .9) walkPose(h, w, J.t); else { const sh = sm(o.T0 - .9, o.T0, t), f = V(sin(w.yaw), 0, cos(w.yaw)), r = V(-f.z, 0, f.x); this.straddle(h, P, f, r, J.t, sm(.9, 1.5, t), sh); }
+      const a = o.side - 1.25 + t * .07, D = tall ? 6.4 : 4.9; look.set(this.x, w.y + 1.0, this.z); eye.p.lerpVectors(e.p, V(this.x + sin(a) * D, w.y + .75, this.z + cos(a) * D), sm(0, 1.3, t)); eye.p.y = max(eye.p.y, L.at(eye.p.x, eye.p.z) + .45); eye.t.lerpVectors(e.t, look, sm(0, 1.1, t)); eye.fov = tall ? 62 : 50; if (t > o.T0 - .55 && !o.b) { o.b = 1; g.snd.fx('gasp'); } }
+    else {
+      if (!o.c) { o.c = 1; this.hush = 0; this.blow(1.08); if (g.buzz) g.buzz(90); o.cam = eye.p.clone(); } if (s > .45 && !o.d && o.first) { o.d = 1; g.tell(B[1], { story: true, s: 2.2 }); }
+      const k = clamp((s - .06) / FLY, 0, 1), p = this.arc(k), q = this.arc(min(1, k + .02)), yaw = Math.atan2(q.x - p.x, q.z - p.z) * sm(.05, .3, k) + yawL * (1 - sm(.05, .3, k)); w.x = p.x; w.z = p.z; w.y = p.y; w.yaw = yaw; w.v = 0; const roll = -sm(.12, .82, k) * PI * 4 * (g.calm ? 0 : 1), end = sm(.86, 1, k); this.fly(h, p.clone().add(V(0, .95 - end * .3, 0)), yaw, roll, J.t, end);
+      const f = V(sin(yaw), 0, cos(yaw)), r = V(-f.z, 0, f.x), D = tall ? 8.5 : 6.6, chase = p.clone().addScaledVector(f, -D).addScaledVector(r, 1.6).add(V(0, 2.4 + 1.5 * sin(k * PI), 0)), c = sm(.35, 1.5, s); eye.p.lerpVectors(o.cam, chase, c); eye.p.y = max(eye.p.y, L.at(eye.p.x, eye.p.z) + 1.1); eye.t.lerp(p.clone().add(V(0, .8 - .5 * c, 0)).addScaledVector(f, 1.5 * c), 1 - Math.exp(-dt * (s < .35 ? 7 : 15))); eye.fov = (tall ? 64 : 56) + 12 * sin(min(1, k * 1.2) * PI);
+      if (g.fine && s < 1.4 && g.bits) for (let i = 0; i < 2; i++) g.bits.add(p.x + (Math.random() - .5) * .8, p.y + .4, p.z + (Math.random() - .5) * .8, 0, -3, 0, .02 + Math.random() * .035, .7, [.8, .85, .87], .4, 1);
+      if (k >= 1) { const l = this.B[3]; w.place(l.x, l.z, yaw); w.trip = 1.25; g.snd.fx('land'); g.snd.fx('thud'); if (g.buzz) g.buzz(60); if (g.bits) g.bits.puff(V(l.x, w.y + .1, l.z), 10, [.45, .5, .4], .4, 1.4, .4); J.cam.snap(w); w.st = max(20, w.st * .8); document.body.classList.remove('riding'); o.done(); } }
+    J.folk.update(dt, V(w.x, w.y, w.z), g.loader, null); if (J.m.goat.update) J.m.goat.update(dt, eye); if (J.m.birds.update) J.m.birds.update(dt, eye); h.root.visible = true; return true;
+  }
+  // One foot on either side, arms out, trying not to look down.
+  straddle(h, p, f, r, t, k, sh) {
+    const L = this.J.land, u = V(0, 1, 0), wob = sin(t * 5.1) * .03 * k, up = u.clone().addScaledVector(r, wob).addScaledVector(f, .1).normalize(), feet = [0, 1].map(i => { const d = i ? 1 : -1, q = p.clone().addScaledVector(r, d * (.15 + .56 * k)); q.y = L.at(q.x, q.z) + .13; return { p: q, toe: f.clone().addScaledVector(r, d * .5).normalize(), up: u, pole: f.clone().addScaledVector(r, d * .55) }; }), hip = p.clone().addScaledVector(r, wob).add(V(0, .9 - .2 * k - .06 * sh, 0));
+    const hands = [0, 1].map(i => { const d = i ? 1 : -1; return { p: hip.clone().addScaledVector(r, d * (.34 + .3 * k)).addScaledVector(f, .1).add(V(0, .2 + .2 * k + .09 * sin(t * 6.3 + i * 2.2) * k, 0)), dir: r.clone().multiplyScalar(d).add(V(0, .12, 0)).normalize(), palm: V(0, -1, 0), pole: f.clone().multiplyScalar(-1).add(V(0, -.4, 0)), curl: .1, grip: 0, shrug: .15 }; });
+    h.pose({ hip, hipQ: face(u.clone().addScaledVector(f, .16).normalize(), f), chestQ: face(up, f), head: f.clone().add(V(0, -1.2 + 1.1 * sh, 0)).normalize(), hands, feet });
+  }
+  // Arms, legs and hat in all directions.
+  fly(hero, p, yaw, a, t, end) {
+    const f0 = V(sin(yaw), 0, cos(yaw)), r = V(-f0.z, 0, f0.x), c = cos(a), s = sin(a), f = f0.clone().multiplyScalar(c).add(V(0, s, 0)), u = V(0, c, 0).addScaledVector(f0, -s), hip = p, k = 1 - end * .7, tk = .5 + .5 * sin(t * 2.2);
+    const hands = [0, 1].map(i => { const d = i ? 1 : -1, q = t * 8.5 + i * PI, x = hip.clone().addScaledVector(u, .5 + .32 * sin(q) * k + .16).addScaledVector(r, d * (.52 + .1 * cos(q))).addScaledVector(f, .22 * cos(q) + .1 + end * .3); return { p: x, dir: x.clone().sub(hip).addScaledVector(u, -.45).normalize(), palm: f.clone().multiplyScalar(-1), pole: f.clone().multiplyScalar(-1).addScaledVector(r, d * .4), curl: .15, grip: 0, shrug: .3 }; });
+    const feet = [0, 1].map(i => { const d = i ? 1 : -1, q = t * 7.2 + i * PI, x = hip.clone().addScaledVector(u, -.74 + .1 * tk + end * .05).addScaledVector(r, d * (.2 + .1 * tk)).addScaledVector(f, .3 * sin(q) * k + .12 + end * .3); return { p: x, toe: f.clone().addScaledVector(u, -.5).addScaledVector(r, d * .2).normalize(), up: u.clone().addScaledVector(f, .4).normalize(), pole: f.clone().addScaledVector(r, d * .3) }; });
+    hero.pose({ hip: hip.clone(), hipQ: face(u, f), chestQ: face(u.clone().addScaledVector(f, -.12).normalize(), f), head: f.clone().addScaledVector(u, .2).addScaledVector(r, .3 * sin(t * 3)), hands, feet });
+  }
+  update(dt) { if (!this.on) this.sea(dt); }
 }

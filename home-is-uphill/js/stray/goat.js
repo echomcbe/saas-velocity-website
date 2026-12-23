@@ -20,7 +20,7 @@ export const FOLD = { ThighL: -1.25, ThighR: -1.25, ShinL: 2.1, ShinR: 2.1, Foot
 const AT = { cove: 1, organ: 1, west: 1, neck: 1, hole: 1, east: 1, out: 1, ask: 1, back: 1, lens: 1, cellar: 1, head: 1 };
 export class Goat {
   constructor(J) { this.J = J; this.s = 0; this.k = -1; this.lie = 0; this.still = 0; this.mood = 'go'; this.t = 0; this.last = -30; this.side = 1; }
-  async load(loader) { const lv = this.J.g.q ? this.J.g.q.level : 2, L = await fetchBeast(loader || this.J.g.loader, 'ballast', [6, 9, 12, 14][lv]); if (!L) return; const b = this.b = new Beast(L, this.J.g.scene); b.g.scale.setScalar(.96); b.size = .96; b.rest = 'eat'; b.show(false); const J = this.J; this.spot = { id: 'ballast', x: 0, z: 0, r: 1.5, say: () => 'Scratch the goat', on: () => this.near && !this.air && J.w.v < 1.2 && b.v < .4 && J.t - (this.scr || -9) > 5, act: () => this.scratch() }; J.spots.push(this.spot); }
+  async load(loader) { const lv = this.J.g.q ? this.J.g.q.level : 2, L = await fetchBeast(loader || this.J.g.loader, 'ballast', [6, 9, 12, 14][lv]); if (!L) return; const b = this.b = new Beast(L, this.J.g.scene); b.g.scale.setScalar(.96); b.size = .96; b.rest = 'eat'; b.show(false); const J = this.J; this.spot = { id: 'ballast', x: 0, z: 0, r: 1.5, say: () => 'Scratch the goat', on: () => this.near && !this.air && !this.over && this.still > 1.2 && J.w.v < 1.2 && b.v < .4 && J.t - (this.scr || -9) > 5, act: () => this.scratch() }; J.spots.push(this.spot); }
   show(on) { this.off = !on; if (this.b && this.off) this.b.show(false); }
   // One thing said to her, never the same twice until all of them have been said.
   say(k, gap = 55) { const J = this.J, q = J.tale, L = W.ballast[k]; if (!L || q.q.length || q.busy || J.t - this.last < gap || J.talking) return false; let i = 0; while (i < L.length && q.has('b-' + k + i)) i++; if (i >= L.length) return false; this.last = J.t; q.note('b-' + k + i); q.think([L[i]]); return true; }
@@ -32,17 +32,27 @@ export class Goat {
   // Not where somebody can see it happen.
   unseen(x, z) { const J = this.J, p = J.cam.p || J.g.cam.position, d = hyp(x - p.x, z - p.z), a = turn(J.cam.yaw, Math.atan2(x - p.x, z - p.z)); return d > 90 || Math.abs(a) > 1.35; }
   update(dt, eye) {
-    const J = this.J, b = this.b, q = J.tale; if (!b || !q || this.off || dt <= 0) return; this.t += dt; const w = J.w, id = q.stage.id; if (this.over) { this.over(dt, eye); this.draw(dt, eye); return; }
+    const J = this.J, b = this.b, q = J.tale; if (!b || !q || this.off || dt <= 0) return; this.t += dt; const w = J.w, id = q.stage.id; if (id === 'hole' && !this.over && q.has('blow')) { const l = J.m.hole.B[3]; this.put(l.x + 1.7, l.z + 1.2, -2.4); this.shelf(); } if (this.over) { this.over(dt, eye); this.draw(dt, eye); return; }
     if (id === 'light' || id === 'free') this.door(dt); else if (id === 'cove' && !q.has('bow')) this.cheese(dt); else if (AT[id]) this.guide(dt, id); const d = hyp(b.x - w.x, b.z - w.z); this.near = d < 2.2; if (this.spot) { this.spot.x = b.x; this.spot.z = b.z; }
     if (this.rub > 0) { this.rub -= dt; w.stoop = this.rub > .5 ? 1 : 0; b.stop(dt); b.face(dt, w.x, w.z, 1.6); if (this.rub <= 0) w.stoop = 0; }
     this.draw(dt, eye);
   }
   draw(dt, eye) {
-    const b = this.b, w = this.J.w; b.gaze = !this.lie && this.look && hyp(w.x - b.x, w.z - b.z) < 26 ? { x: w.x, z: w.z, y: w.y + .5 } : null; b.lift = -.40 * sm(0, 1, this.fold || 0) + (this.up || 0); b.set(dt, (x, z) => w.ground(x, z), eye); this.fold = clamp((this.fold || 0) + (this.lie ? dt : -dt * 1.6) / .9, 0, 1); const k = sm(0, 1, this.fold); if (k > 0) for (const n in FOLD) { const o = b.bones[n]; if (o) o.quaternion.multiply(q0.setFromAxisAngle(X, FOLD[n] * k)); }
+    const b = this.b, w = this.J.w; b.gaze = !this.lie && this.look && hyp(w.x - b.x, w.z - b.z) < 26 ? { x: w.x, z: w.z, y: w.y + .5 } : null; b.lift = -.40 * sm(0, 1, this.fold || 0) + (this.up || 0); b.set(dt, this.air ? () => this.airY : (x, z) => w.ground(x, z), eye); if (this.air) b.g.rotation.x = -(this.spin || 0) - .25; this.fold = clamp((this.fold || 0) + (this.lie ? dt : -dt * 1.6) / .9, 0, 1); const k = sm(0, 1, this.fold); if (k > 0) for (const n in FOLD) { const o = b.bones[n]; if (o) o.quaternion.multiply(q0.setFromAxisAngle(X, FOLD[n] * k)); }
     if (!this.air) this.part(w);
   }
   // Nobody stands inside a goat.
   part(w) { const b = this.b; for (const s of [.3, -.25]) { const cx = b.x + Math.sin(b.yaw) * s, cz = b.z + Math.cos(b.yaw) * s, x = w.x - cx, z = w.z - cz, d = hyp(x, z), m = .52; if (d < m && d > .01) { const X = cx + x / d * m, Z = cz + z / d * m; if (w.free(X, Z)) { w.x = X; w.z = Z; } else { b.x -= x / d * (m - d); b.z -= z / d * (m - d); } } } }
+  // The blowhole: onto the flat rock, a look over the shoulder, and up.
+  leap() {
+    const J = this.J, b = this.b, H = J.m.hole, q = J.tale; if (!b || !H) return; H.goat = 1; let st = 0, t = 0, near = 0; this.lie = 0; this.up = 0;
+    this.over = (dt, eye) => { t += dt; const w = J.w, d = hyp(H.x - b.x, H.z - b.z);
+      if (st === 0) { this.look = false; if (d > .35) b.to(dt, H.x, H.z, d > 5 ? 2.6 : 1.25, 4); else { b.stop(dt); st = 1; t = 0; } if (d < 1.6) this.up = Math.min(.1, (this.up || 0) + dt * .3); if (t > 14) { this.put(H.x, H.z, b.yaw); st = 1; t = 0; } }
+      else if (st === 1) { b.stop(dt); b.rest = 'look'; this.look = true; b.face(dt, w.x, w.z, 2); this.up = .1; if (t > 1.6 && (q.q.length <= 2 || t > 16)) { H.hush = 1; near += dt; if (near > 1.5 && H.sp < 0) { H.hush = 0; H.blow(1); this.bleat(); st = 2; t = 0; this.look = false; this.air = 1; b.rest = 'idle'; } } }
+      else if (st === 2) { const k = clamp((t - .06) / 3.7, 0, 1), p = H.arc(k), n = H.arc(Math.min(1, k + .02)); b.x = p.x + 1.7 * k; b.z = p.z + 1.2 * k; b.yaw = Math.atan2(n.x - p.x, n.z - p.z); b.v = 5.4 * Math.sin(k * Math.PI); this.airY = p.y; this.spin = Math.sin(k * 9) * .5; if (k >= 1) { this.air = 0; this.up = 0; b.v = 0; H.goat = 0; this.bleat(); this.shelf(); } } };
+  }
+  // Up on the ledge, chewing.
+  shelf() { const J = this.J, b = this.b, H = J.m.hole, q = J.tale; let t = 0; this.over = dt => { t += dt; b.stop(dt); b.rest = t % 9 < 5 ? 'eat' : 'look'; this.look = b.rest === 'look'; b.face(dt, H.x, H.z, 1.5); if (!q.at('hole')) { this.over = null; this.k = -1; } }; }
   // At the start: busy with one of Dad's cheeses.
   cheese(dt) { const J = this.J, b = this.b, c = J.tale.bow, w = J.w; if (this.k !== -2) { this.k = -2; const x = c.x + 2.6, z = c.z - 1.9; this.put(x, z, Math.atan2(c.x - x, c.z - z) + .7); } b.stop(dt); b.rest = hyp(w.x - b.x, w.z - b.z) < 4 && this.t % 9 > 6 ? 'look' : 'eat'; this.look = b.rest === 'look'; if (hyp(w.x - b.x, w.z - b.z) < 7) J.tale.once('b-meet', W.ballast.meet) && this.bleat(); }
   // At the end: in the door of the lighthouse, because somebody should.

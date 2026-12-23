@@ -34,7 +34,7 @@ export class Wall {
     this.hill = land ? [-15, 15].map(x => Array.from({ length: 9 }, (_, k) => { const h = site.base + Math.min(this.H - .5, k * 4); let z = 8; while (z > -12 && land.at(site.x + x, site.z + z) < h) z -= .2; return z; })) : null;
     // Where the hill comes further out than the rock that should cover it, the whole cliff steps forward.
     if (land) { let s = 0, n = 0; for (let x = -9; x <= 9; x += 3) for (let y = 2; y <= 6; y += 2) { let z = 6; while (z > -6 && land.at(site.x + x, site.z + z) < site.base + y) z -= .2; s += z; n++; } const out = Math.min(1.6, Math.max(0, s / n + 2.3)); if (out > .05) for (const p of list) p.m.elements[14] += out; }
-    this.build(parts, list, quality);
+    this.build(parts, list, quality); if (land) land.cliff = this;
   }
   // Every scan is laid down once, squeezed so the wall stays within an arm's length, and triangles nobody can see are dropped.
   build(parts, list, quality) {
@@ -61,5 +61,5 @@ export class Wall {
   read(a, x, y) { x = Math.min(this.w - 1.01, Math.max(0, (x - this.x0) / this.cell)); y = Math.min(this.h - 1.01, Math.max(0, (y - this.y0) / this.cell)); const i = x | 0, j = y | 0, u = x - i, v = y - j, k = j * this.w + i, w = this.w; return (a[k] * (1 - u) + a[k + 1] * u) * (1 - v) + (a[k + w] * (1 - u) + a[k + w + 1] * u) * v; }
   z(x, y) { return Math.max(-4, this.read(this.d, x, y)); } mid(x, y) { return this.read(this.hull, x, y); }
   normal(x, y, o = new T.Vector3(), e = .12) { return o.set(this.z(x - e, y) - this.z(x + e, y), this.z(x, y - e) - this.z(x, y + e), 2 * e).normalize(); }
-  dispose() { for (const m of this.meshes) m.geometry.dispose(); }
+  dispose() { for (const m of this.meshes) m.geometry.dispose(); if (this.land && this.land.cliff === this) this.land.cliff = null; }
 }

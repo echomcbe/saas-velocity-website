@@ -149,8 +149,8 @@ for r_, (t, L_, w, pal) in enumerate(((.20, .27, .060, 'ruff2'), (.42, .27, .062
     o = lerp(LG[2], LG[3], t)
     for i in range(9): q = (i + .5 * (r_ % 2)) / 9 * 2 * pi; dr = V(np.cos(q), 0, np.sin(q)); p, n = K.hit(o, dr, .3); d = V(0, -1, 0) + dr * (.34 if r_ == 1 else .26); quill(p - n * .006, d, n, L_ * (1 + .12 * np.sin(-q)), w, pal, 'fcR', bend=-.05, fold=-.18, m=5)
 tl = catmull([rg(-90, .30, -.3), WS[2] + V(0, .02, 0), WS[3]] + TP[1:], 200); K.tl = tl
-for i in range(38):
-    t = .030 + .870 * i / 37; z_ = np.interp(t, np.linspace(0, 1, 200), tl[:, 2]); k = np.interp(t, [.03, .10, .25, .5, .9], [.80, .92, 1., .8, .34]); ti = int(np.clip((-.98 - z_) / TL * NT, -1, NT - 1)); bn = f'tail{ti}' if z_ < -.98 else 'hips' if z_ < -.55 else 'spine'
+for i in range(41):
+    t = .030 + .870 * (i / 40) ** 1.18; z_ = np.interp(t, np.linspace(0, 1, 200), tl[:, 2]); k = np.interp(t, [.03, .10, .25, .5, .9], [.80, .92, 1., .8, .34]); ti = int(np.clip((-.98 - z_) / TL * NT, -1, NT - 1)); bn = f'tail{ti}' if z_ < -.98 else 'hips' if z_ < -.55 else 'spine'
     for a in ((0., .62, 1.24) if i % 2 == 0 else (.31, .93)): p, T, n = K.aim(tl, t, a, .5); K.lock(p, T, n, .27 * k, .080 * k * (1.08 if a < .1 else .92), bn, .10 + .16 * smooth(.20, .05, t), .05, 0, 0, .28, K.T('back'))
 # ------------------------------------------------------------------ wings: a dark sky with twelve great feathers
 A_, E_, W_, T_ = V(.44, 2.28, -.20), V(.98, 2.66, -.42), V(1.36, 3.24, -.50), V(1.56, 3.66, -.55); K.pair('wa', 'chest', A_); K.pair('wb', 'wa', E_); K.pair('wc', 'wb', W_)
@@ -279,4 +279,4 @@ def seats():
         for i in range(12): (o, A1, z1), (_, A0, z0) = frame(i, p), frame(i, PHASE); q_.append(dict(bone=f'part{i}', cls=CLS[i], pos=[round(float(x), 5) for x in o - (C0 - V(0, .40, .05))], quat=[round(float(x), 5) for x in Rotation.from_matrix(A1 @ A0.T).as_quat()], scale=round(z1 / z0, 4)))
     return out
 if __name__ == '__main__':
-    K.save(res=.0075, tris=38000); J = json.load(open(sys.argv[1] + '.json')); J.update(phase=PHASE, seats=seats()); json.dump(J, open(sys.argv[1] + '.json', 'w'))
+    K.save(res=.0075, tris=36500); J = json.load(open(sys.argv[1] + '.json')); J.update(phase=PHASE, seats=seats()); json.dump(J, open(sys.argv[1] + '.json', 'w'))

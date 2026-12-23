@@ -382,7 +382,7 @@
  "earth_01": {
   "file": "assets/creatures/earth_01.glb",
   "far": "assets/creatures/earth_01_far.glb",
-  "tris": 93249,
+  "tris": 25998,
   "head": [
    0,
    1.22,
@@ -1762,7 +1762,7 @@
     -0.06
    ],
    "jaw": [
-    0.075,
+    0.008,
     0,
     0
    ]

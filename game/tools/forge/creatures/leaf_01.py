@@ -55,7 +55,7 @@ e('head', (0, .030, -.035), (.150, .150, .200), .06); e('head', (0, .088, .075),
 e('head', (.032, -.074, .440), (.042, .044, .082), .035); e('head', (0, -.032, .516), (.058, .044, .036), .022); e('head', (.038, -.026, .516), (.024, .029, .030), .014)
 c('head', (.040, .112, .190), (.132, .110, .056), .026, .033, .036); c('head', (.112, -.034, .170), (.060, -.050, .320), .028, .024, .075)
 c('jaw', (0, -.112, .02), (0, -.124, .420), .080, .038, .05); e('jaw', (0, -.132, .450), (.043, .030, .046), .025)
-b.cut('head', h(.040, -.022, .546), V(.011, .013, .022) * H, .007 * H, rot(0, 28, 24)); e('head', (.092, .030, .140), (.074, .068, .092), .040); K.nz = .56; K.mouth(-.126, .35, .57, .0010, .2, -9.); b.p.pop(); K.nos = []  # a closed mouth: only the drawn lip line, no cut, corners at rest
+b.cut('head', h(.040, -.022, .546), V(.011, .013, .022) * H, .007 * H, rot(0, 28, 24)); e('head', (.092, .030, .140), (.074, .068, .092), .040); K.nz = .56; K.mouth(-.1185, .35, .57, .0010, .2, -9.); b.p.pop(); my0 = K.my; K.my = lambda P: my0(P) - .007 * H * np.clip(np.abs(P[:, 0]) / H / .045, 0, 1.3) ** 2; K.nos = []  # a closed mouth: only the drawn lip line, no cut, corners at rest
 K.ear((.112, .092, -.080), (.430, .175, -.175), .098, face=(.08, .02, 1), flat=.32, inner=.68)
 K.decal((.138, .032, .205), (.66, .05, .75), .072, [(-1.08, -.20), (-.70, .11), (-.12, .30), (.46, .30), (1.04, .02), (.84, -.23), (.40, -.42), (-.20, -.47), (-.74, -.39)], -9, .014, dict(top='#2c1207', low='#7a421c', pupil='#160803', lash='#2a140a', slit=.62, tall=.44, iris=(.0, -.07, .60), edge=.07, glow=.05))  # on the round orbit of a deer: large and brown, the heavy upper lid rests on the top quarter of the iris
 import hero
@@ -115,13 +115,22 @@ def hair(p, d, n, L_, w, bone, pal, lift=.08, sag=.1, curl=0.):
     for i in range(8): m = unit(n - unit(T[i]) * np.dot(n, unit(T[i]))); b.slab(bone, C[i], C[i + 1], R[i], R[i + 1], m, .50, .016 if i == 0 else .003, 1, 1)
     K.locks.append((catmull(C, 26), np.interp(np.linspace(0, 1, 26), np.linspace(0, 1, 9), R), sd, K.T(pal)))
     # the last half of every lock runs out into a fine wavy tip (a small mesh of its own, so the point stays hair-thin)
-    m = 6; Q = catmull(C, 26); g = unit(T[-1]); wv = rr.choice([-1, 1]) * rr.uniform(.6, 1.1) if abs(sd[0]) < .98 or p[0] > .01 else 0.; E = np.array([Q[12], Q[16], Q[20] + sd * wv * .10 * w, Q[24] - sd * wv * .22 * w, Q[25] + g * L_ * .13 + sd * wv * .20 * w, Q[25] + g * L_ * .27 + sd * wv * .75 * w]) + n * w * .16; r_ = np.array([.62, .66, .50, .34, .19, .01]) * w; T_ = unit3(np.gradient(E, axis=0)); N_ = unit3(n - T_ * (T_ @ n)[:, None]); B_ = np.cross(T_, N_)
-    v = np.stack([E - B_ * r_[:, None], E + N_ * r_[:, None] * .42, E + B_ * r_[:, None], E - N_ * r_[:, None] * .34], 1).reshape(-1, 3); f_ = np.array([[i * 4 + a, i * 4 + (a + 1) % 4, (i + 1) * 4 + a] for i in range(m - 1) for a in range(4)] + [[i * 4 + (a + 1) % 4, (i + 1) * 4 + (a + 1) % 4, (i + 1) * 4 + a] for i in range(m - 1) for a in range(4)]); z = v[f_[0]]; f_ = f_ if np.cross(z[1] - z[0], z[2] - z[0]) @ (N_[0] - B_[0]) > 0 else f_[:, ::-1]
-    K.parts.append(((v, f_, np.c_[np.repeat(np.linspace(0, 1, m), 4) * .98 + 2 * K.T('tipm' if pal == 'mane' else 'tipt'), np.tile([1., 0., 1., .6], m)]), 8, bone, p[0] > .004))
+    Q = catmull(C, 26); g = unit(T[-1]); wv = rr.choice([-1, 1]) * rr.uniform(.6, 1.1) if abs(sd[0]) < .98 or p[0] > .01 else 0.
+    STR.append((np.array([Q[11], Q[15], Q[19] + sd * wv * .10 * w, Q[23] - sd * wv * .25 * w, Q[25] + g * L_ * .10 + sd * wv * .15 * w, Q[25] + g * L_ * .24 + sd * wv * .70 * w]), np.array([.50, .68, .58, .40, .22, .008]) * w, n, 'tipm' if pal == 'mane' else 'tipt', bone, p[0] > .004))
 def wisp(p, d, n, L_, w, bone, pal, lift=.10, sag=.1, curl=0., mirror=True):
-    """A thin strand with a needle point that lies over the big locks. Its own small mesh, so the point stays sharp."""
-    fl = unit(V(*d)); n = np.asarray(n, float); n = unit(n - fl * np.dot(n, fl)); sd = np.cross(fl, n); m = 8; C = catmull([p - n * .012, p + fl * L_ * .30 + n * L_ * lift + sd * curl * L_ * .08, p + fl * L_ * .64 + n * L_ * lift * 1.05 - sd * curl * L_ * .06 - V(0, sag * .3 * L_, 0), p + fl * L_ + n * L_ * lift * .7 + sd * curl * L_ * .16 - V(0, sag * L_, 0)], m); t = np.linspace(0, 1, m); R = np.interp(t, [0, .2, .45, .75, 1], [.55, 1., .85, .45, .02]) * w; T = unit3(np.gradient(C, axis=0)); N_ = unit3(n - T * (T @ n)[:, None]); Q = np.cross(T, N_)
-    v = np.stack([C - Q * R[:, None], C + N_ * R[:, None] * .34, C + Q * R[:, None], C - N_ * R[:, None] * .30], 1).reshape(-1, 3); g = np.array([[i * 4 + a, i * 4 + (a + 1) % 4, (i + 1) * 4 + a] for i in range(m - 1) for a in range(4)] + [[i * 4 + (a + 1) % 4, (i + 1) * 4 + (a + 1) % 4, (i + 1) * 4 + a] for i in range(m - 1) for a in range(4)]); z = v[g[0]]; g = g if np.cross(z[1] - z[0], z[2] - z[0]) @ (N_[0] - Q[0]) > 0 else g[:, ::-1]; K.parts.append(((v, g, np.c_[np.repeat(t, 4) * .98 + 2 * K.T(pal), np.tile([1., 0., 1., .6], m)]), 8, bone, mirror))
+    """A thin strand with a needle point that lies over the big locks."""
+    fl = unit(V(*d)); n = np.asarray(n, float); n = unit(n - fl * np.dot(n, fl)); sd = np.cross(fl, n); m = 8; C = catmull([p - n * .012, p + fl * L_ * .30 + n * L_ * lift + sd * curl * L_ * .08, p + fl * L_ * .64 + n * L_ * lift * 1.05 - sd * curl * L_ * .06 - V(0, sag * .3 * L_, 0), p + fl * L_ + n * L_ * lift * .7 + sd * curl * L_ * .16 - V(0, sag * L_, 0)], m); STR.append((C, np.interp(np.linspace(0, 1, m), [0, .2, .45, .75, 1], [.55, 1., .85, .45, .01]) * w, n, pal, bone, mirror))
+def lay_strands():
+    """Every strand is its own small mesh, laid on the finished mane: it starts under the fur and its point always floats just above it, so no tip is cut off."""
+    A = b.arrays()
+    for E, r_, n, pal, bone, mir in STR:
+        m = len(E); t = np.linspace(0, 1, m); want = lerp(-.006, .009, smooth(.0, .45, t)) + r_ * .20 * smooth(0, .3, t); E = E.copy()
+        for _ in range(8): gp = want - field(A, E); G_ = unit3(grads(A, E) * .5 + n); E = E + G_ * np.where(gp > 0, gp, gp * .6 * (t > .3) * (gp < -.012))[:, None] * .7; E[1:-1] = E[1:-1] * .8 + (E[:-2] + E[2:]) * .1
+        if not mir: E[:, 0] = 0
+        T_ = unit3(np.gradient(E, axis=0)); N_ = unit3(n - T_ * (T_ @ n)[:, None]); B_ = np.cross(T_, N_); v = np.stack([E - B_ * r_[:, None], E + N_ * r_[:, None] * .40, E + B_ * r_[:, None], E - N_ * r_[:, None] * .34], 1).reshape(-1, 3)
+        f_ = np.array([[i * 4 + a, i * 4 + (a + 1) % 4, (i + 1) * 4 + a] for i in range(m - 1) for a in range(4)] + [[i * 4 + (a + 1) % 4, (i + 1) * 4 + (a + 1) % 4, (i + 1) * 4 + a] for i in range(m - 1) for a in range(4)]); z = v[f_[0]]; f_ = f_ if np.cross(z[1] - z[0], z[2] - z[0]) @ (N_[0] - B_[0]) > 0 else f_[:, ::-1]
+        K.parts.append(((v, f_, np.c_[np.repeat(t, 4) * .98 + 2 * K.T(pal), np.tile([1., 0., 1., .6], m)]), 8, bone, mir))
+STR = []
 def flow_neck(t, a, T, mid):
     fr_ = smooth(1.5, 2.9, a); fl = -T + V(0, -.20 - .60 * fr_, -.42 * (1 - fr_)); wv = .16 * np.sin(t * 11 + a * 1.7); e_a = V(np.cos(a), 0, np.sin(a)); fl = fl + e_a * wv
     if mid: fl[0] = 0
@@ -137,6 +146,7 @@ for i, t in enumerate(np.linspace(.86, .44, 7)):  # fine strands over them
     for a in np.linspace(.25, 3.0, 9) + .15 * (i % 2):
         if a > 3.1: continue
         a = a + rr.uniform(-.08, .08); p, T, n = K.aim(K.nline, t, a); fl, fr_ = flow_neck(t, a, T, False); wisp(p + n * .024, fl, n, lerp(.16, .27, smooth(.9, .55, t)) * rr.uniform(.8, 1.2), rr.uniform(.010, .015), 'neck' if t > .47 else 'chest', 'strand' if t > .52 else 'turn', .07, .10, rr.uniform(-.8, .8))
+lay_strands()
 # lower down the fur has turned into slim leaves; they fall over the breast in a long point
 for i, (t, L_, n_) in enumerate(((.42, .20, 6), (.33, .22, 5), (.25, .21, 3))):
     for k in range(n_):
@@ -256,9 +266,9 @@ M_ = [lambda A, N, q, P: (smooth(1.13, .90, A[:, 1]) * smooth(.55, .75, A[:, 1])
     lambda A, N, q, P: (smooth(.024, -.024, np.abs(q[:, 0]) - np.interp(q[:, 2], [.02, .16, .26, .42, .52], [.070, .044, .036, .038, .046])) * smooth(.15, .55, N[:, 1]) * smooth(.0, .10, q[:, 2]) * (np.abs(q[:, 0]) < .2) * (q[:, 1] > -.1) * .95, '#471f0d', 0.),
     lambda A, N, q, P: (smooth(1.25, .92, np.hypot(((A - K.dec[0]['o']) @ K.dec[0]['u']) / (K.dec[0]['z'] * 1.38), ((A - K.dec[0]['o']) @ K.dec[0]['v'] + .10 * K.dec[0]['z']) / (K.dec[0]['z'] * .74))) * (np.linalg.norm(A - K.dec[0]['o'], axis=1) < .2) * .72, '#d3a066', 0.),
     lambda A, N, q, P: (smooth(-.05, -.75, N[:, 1]) * smooth(-.105, -.150, q[:, 1]) * smooth(-.12, .02, q[:, 2]) * (np.linalg.norm(q * V(1, 1, .7), axis=1) < .5) * (q[:, 1] > -.4), '#e3ba82', 0.),
-    lambda A, N, q, P: (smooth(1.25, .75, np.linalg.norm((hq(q) - V(.0, -.156, .470)) / V(.058, .030, .060), axis=1)) * .75, '#d3a068', 0.),
+    lambda A, N, q, P: (smooth(1.25, .75, np.linalg.norm((hq(q) - V(.0, -.150, .465)) / V(.062, .044, .075), axis=1)) * .75, '#d3a068', 0.),
     lambda A, N, q, P: (smooth(1.3, .7, np.linalg.norm((hq(q) - V(.040, -.080, .490)) / V(.040, .026, .050), axis=1)) * .5, '#c9925c', 0.),
-    lambda A, N, q, P: (smooth(.0080, .003, np.abs(P[:, 1] - K.my(P)) / H) * smooth(.30, .36, q[:, 2]) * (np.abs(q[:, 0]) < .2) * (q[:, 2] < .7), '#3a1b0e', 0.),
+    lambda A, N, q, P: (smooth(.0066, .0022, np.abs(P[:, 1] - K.my(P)) / H) * smooth(.30, .36, q[:, 2]) * (np.abs(q[:, 0]) < .2) * (q[:, 2] < .7), '#3a1b0e', 0.),
     skinline([ic, (ic[0] - .008, ic[1] + .022), (ic[0] - .017, ic[1] + .042), (ic[0] - .025, ic[1] + .060)], .0062, '#5e3219'), skinline([oc, (oc[0] + .005, oc[1] - .028), (oc[0] + .002, oc[1] - .048)], .0062, '#5e3219'), lid_line, star,
     lambda A, N, q, P: (smooth(.004, -.004, ear_in(hq(q))) * smooth(.0, .3, N[:, 2]), mix(X('#f2d2a4'), X('#a8623e'), smooth(-.008, -.050, ear_in(hq(q)))) * (.82 + .36 * noise3(hq(q) @ align((.86, .24, -.26)) * V(1, .12, 1), 60., 2))[:, None], 0.),
     lambda A, N, q, P: (smooth(.30, .36, hq(q)[:, 0]) * (q[:, 2] < 0) * (q[:, 1] > .05) * smooth(.5, .1, N[:, 2]), '#3a1a0c', 0.)]

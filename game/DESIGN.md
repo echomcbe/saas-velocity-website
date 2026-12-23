@@ -14,7 +14,7 @@ Working notes from the person making the game. Newest decisions win.
 - Fairy is graceful and radiant. Light glows white and gold. Dark is moonlit and loyal, never demonic. Sky has real feathers. Poison is glamorous, never gross.
 
 ### Final boss: Aeonyx, the First Ring
-The ring every other ring was cut from, stronger than all 24 legendaries. Lives in the Halo, a giant stone ring at the centre of the map. Opens after beating a legendary from each class. Three phases. Winning gives you the First Ring. Never for sale. Details in `data/world.json`.
+The ring that commands every other ring, stronger than all 24 legendaries. How he looks, his story and the two other mythical beings (time and space): `MYTHICALS.md`. Lives in the Halo, a giant stone ring at the centre of the map. Opens after beating a legendary from each class. Three phases. Winning gives you the First Ring. Never for sale. Details in `data/world.json`.
 
 ### Land, water and air
 Every class is split evenly: 4 live on land, 4 in the water, 4 in the air. Each of the 12 has its own body type, so no two in a class share an outline.

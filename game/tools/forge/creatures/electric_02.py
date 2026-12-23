@@ -42,8 +42,9 @@ def eul(R): return [float(np.arctan2(R[2, 1], R[2, 2])), float(-np.arcsin(np.cli
 # ------------------------------------------------------------ head: long and narrow, one clean brow line that runs from the nose over the eye and on into the ribbon
 c, e = K._c, K._e; K.nz = .36; K.nos = []
 e('head', (0, .034, -.050), (.156, .138, .220), .06); e('head', (0, .010, .130), (.112, .094, .220), .07); e('head', (0, -.012, .340), (.078, .056, .150), .06); e('head', (.098, -.030, -.010), (.078, .086, .150), .06); e('head', (0, .034, .400), (.040, .024, .060), .035)
-BROW = catmull([V(.026, .044, .425), V(.044, .062, .320), V(.080, .100, .205), V(.118, .128, .090), V(.142, .146, -.030), V(.150, .158, -.130)], 31)
-for i in range(30): t = i / 30; c('head', BROW[i], BROW[i + 1], .009 + .013 * np.sin(np.pi * min(1, t * 1.15)), .009 + .013 * np.sin(np.pi * min(1, (t + 1 / 30) * 1.15)), .022)
+BROW = catmull([V(.041, .036, .415), V(.056, .058, .315), V(.086, .096, .205), V(.120, .126, .090), V(.143, .146, -.030), V(.152, .160, -.130)], 41)
+br_ = lambda t: .0050 + .0095 * np.sin(np.pi * min(1, .06 + t * 1.05)) ** .8
+for i in range(0, 40, 4): c('head', BROW[i], BROW[i + 4], br_(i / 40), br_((i + 4) / 40), .010)
 b.cut('head', h(.034, .020, .462), V(.0060, .0050, .014) * H, .006 * H)
 EY, ER = V(.0830, .046, .150), .0640; LK = ER / .043; D0 = unit(V(.74, .10, .66)); U0 = unit(np.cross(UP, D0)); V0 = np.cross(D0, U0)
 b.cut('head', h(*(EY + D0 * .052)), V(.060, .032, .034) * H, .018 * H, np.stack([U0, V0, D0], 1)); b.ell('head', h(*EY), V(1, 1, 1) * ER * H, .004 * H)
@@ -93,13 +94,15 @@ def ribbon(s0, s1, n, hf, amp, wl, pal, up=False):
     K.sheet(cv, bn, 0., 0., K.R(pal), 9, 1, (1, 0, 0), 1.); return len(K.sheets) - 1
 ONE = [ribbon(.74, L - .02, 330, HB, .110, .72, 'fin')]
 # two long ribbons: the brow line itself leaves the head and streams on, up and out, like silk in slow water
-VB = 6; vp = catmull([V(*q) for q in ((.064, .078, .255), (.112, .118, .110), (.146, .146, -.050), (.200, .200, -.230), (.330, .330, -.390), (.540, .500, -.460), (.780, .590, -.470), (.950, .730, -.500), (.990, .950, -.550), (.870, 1.130, -.600))], 61); vp = K.hc + vp * np.interp(np.arange(61) / 60, [0, .12, .45, 1], [H, H, 1.22, 1.12])[:, None]  # the root grows with the head, the silk keeps its length
+VB = 6; vp = catmull([V(*q) for q in ((.072, .080, .255), (.114, .120, .110), (.145, .148, -.040), (.196, .200, -.215), (.330, .330, -.390), (.540, .500, -.460), (.780, .590, -.470), (.950, .730, -.500), (.990, .950, -.550), (.870, 1.130, -.600))], 61); vp = K.hc + vp * np.interp(np.arange(61) / 60, [0, .12, .45, 1], [H, H, 1.22, 1.12])[:, None]  # the root grows with the head, the silk keeps its length
 for i in range(VB): K.pair(f'veil{i}', 'head' if i == 0 else f'veil{i-1}', vp[i * 10])
 cv, bn = [], []
 for i in range(61):
     t = i / 60; T = unit(vp[min(60, i + 1)] - vp[max(0, i - 1)]); rf_ = unit(lerp(V(.30, 1, 0), V(-.25, .30, 1), float(smooth(.18, .55, t)))); n1 = unit(rf_ - T * (rf_ @ T)); n2 = np.cross(T, n1); a = np.radians(120 * float(smooth(.20, 1, t)) + 30 * np.sin(t * 9.) * float(smooth(.15, .40, t))); w = np.interp(t, [0, .10, .24, .40, .62, .86, 1.], [.028, .080, .125, .185, .200, .115, .004]) * 1.15 * (1 + .08 * np.sin(t * 21)); d = n1 * np.cos(a) + n2 * np.sin(a); d2 = -n1 * np.sin(a) + n2 * np.cos(a); lo_ = float(np.interp(t, [0, .15, .40], [.12, .20, .5]))
     cv.append([vp[i] - d * w * lo_, vp[i] + d * w * (.5 - lo_) + d2 * w * .14, vp[i] + d * w * (1 - lo_)]); bn.append('head' if i < 15 else f'veil{min(VB - 1, i // 10)}R')
-K.sheet(cv, bn, 0., 0., K.R('silk'), 9, 1, (1, 0, 0), 1.); VEIL = len(K.sheets) - 1
+cv = np.array(cv)
+for _ in range(14): cv[1:-1] = (cv[:-2] + 2 * cv[1:-1] + cv[2:]) / 4  # no notch where the brow becomes silk
+K.sheet([list(q) for q in cv], bn, 0., 0., K.R('silk'), 9, 1, (1, 0, 0), 1.); VEIL = len(K.sheets) - 1
 NS = len(K.sheets)
 _sh = K._sheets
 def sheets(*a):  # the middle fins exist once, only the pectorals are mirrored
@@ -112,7 +115,7 @@ def skinw(P, W, bn):  # long smooth bends: every point follows three neighbourin
 import kit as _kit; _sk = _kit.skin; _kit.skin = lambda A, P, nb, side: skinw(P, _sk(A, P, nb, side), [q[0] for q in K.b.bones]); K.skinw = skinw
 def finpaint(P, u, t, c_, e_, vl=False):
     """Silk under water: violet at the root, magenta, a hem of gold light. The ribbons are coloured along their length, so they end in light."""
-    vl = np.full(len(P), vl); m1 = noise3(P * V(1, 1, 1), 5., 3) - .5; k = np.where(vl, np.clip(u * 1.1, 0, 1), np.clip(t, 0, 1)); c_ = ramp(['#17406a', '#5b2c9c', '#c22f97', '#ff6fb8', '#ffc37a'], np.clip(k * .92 + .20 * m1, 0, 1)); ed = np.where(vl, np.maximum(smooth(.90, .99, t), smooth(.10, .01, t)), smooth(.90, .985, t))
+    vl = np.full(len(P), vl); m1 = noise3(P * V(1, 1, 1), 5., 3) - .5; k = np.where(vl, np.clip(.46 + u * .62, 0, 1), np.clip(t, 0, 1)); c_ = ramp(['#17406a', '#5b2c9c', '#c22f97', '#ff6fb8', '#ffc37a'], np.clip(k * .92 + .20 * m1, 0, 1)); ed = np.where(vl, np.maximum(smooth(.90, .99, t), smooth(.10, .01, t)), smooth(.90, .985, t))
     ln = np.abs(((np.where(vl, u * 26, P[:, 2] * 15) + 1.1 * t + .5 * m1) % 1) - .5) * 2; ry = smooth(.80, .98, ln) * smooth(1.05, .3, t); c_ = mix(c_, hexc('#2a2470'), ry * np.where(vl, .0, .45)); sh = smooth(.35, .75, noise3(P * V(1, .6, 1.4), 9., 3)); c_ = mix(c_, hexc('#ff9fd2'), sh * .25 * k); c_ = mix(c_, hexc('#ffe39a'), ed * .9)
     return c_, e_ + hexc('#ff4fae') * (.05 + .09 * k)[:, None] + hexc('#ffc93a') * (ed * .34)[:, None]
 K.sheetfn = {'fin': finpaint, 'fan': finpaint, 'silk': lambda *a: finpaint(*a, vl=True)}
@@ -136,13 +139,14 @@ def skin(P, N):
     c_ = mix(bd, c_, hd * 0.); lm, da, ha, dn, pu = lamps(P); o = 1 - hd; lm, da, ha = lm * o, da * o, ha * o; col = mix(HOT, YEL, smooth(.0, .35, dn)); col = mix(col, AMB, smooth(.35, .75, dn)); col = mix(col, MAG, smooth(.75, 1.05, dn) * .7); c_ = mix(c_, mix(AMB, MAG, .45), ha * (.10 + .34 * pu)); em = mix(AMB, MAG, .3) * (ha * .10 * pu)[:, None]; gl = np.exp(-((th - 1.75) / .62) ** 2) * (.55 + .45 * np.sin(s * 2.1 - .6)) * np.clip(1 + 1.6 * m1, .3, 1.8) * o; ic = mix(hexc('#28e0c8'), hexc('#8a6cff'), dp); c_ = mix(c_, ic, np.clip(gl * .34 + wa * .16 * o, 0, .7)); em = em + ic * (gl * .15 + wa * .10 * o)[:, None]; di = da * (.35 + .65 * pu); c_ = mix(c_, col, di); em = mix(em, col * (.16 + .62 * pu)[:, None], da); c_ = mix(c_, HOT, lm * (.55 + .45 * pu)); em = mix(em, mix(YEL, HOT, .6) * (.28 + .70 * pu)[:, None], lm); hm = hb * (1 - .8 * np.maximum(da, lm)) + .0016 * da
     tip = smooth(L - .30, L - .04, s); c_ = mix(c_, YEL, tip); em = mix(em, YEL * .75, tip)
     # face: calm water, dark above, pale below, the lids a touch of magenta
-    lv = np.clip(.66 - 3.1 * q[:, 1] - .25 * N[:, 1] + .55 * m1, 0, 1); fc = ramp(['#0b4a5c', '#0f6f7c', '#22a8a8', '#6ad8c6', '#c8f4e0'], lv); f3 = noise3(np.c_[q[:, 0], q[:, 1] * 2.2, q[:, 2] * .55] * H + (m1 * .03)[:, None], 11., 3) - .5; rf = smooth(.030, .006, np.abs(f3)) * smooth(-.02, .06, q[:, 1]); fc = mix(fc, hexc('#59d0c6'), rf * .15); bd_ = BT.query(np.c_[x, q[:, 1:]], workers=-1)[0]; bl = smooth(.036, .014, bd_); fc = mix(fc, mix(hexc('#ff5fae'), hexc('#d13a9c'), smooth(.2, -.1, q[:, 2])), bl * .92); gc_ = smooth(.019, .009, bd_) * smooth(-.2, .5, N[:, 1]); fc = mix(fc, hexc('#ffdc92'), gc_ * .85); fc = mix(fc, hexc('#072036'), .55 * np.exp(-((bd_ - .040) / .014) ** 2) * (q[:, 1] < .13)); ge = np.exp(-(np.linalg.norm(np.c_[x, q[:, 1:]] - (EY + D0 * ER), axis=1) / .062) ** 6); fc = mix(fc, hexc('#0a1f3e'), ge * .55); fc = fc
+    lv = np.clip(.66 - 3.1 * q[:, 1] - .25 * N[:, 1] + .55 * m1, 0, 1); fc = ramp(['#0b4a5c', '#0f6f7c', '#22a8a8', '#6ad8c6', '#c8f4e0'], lv); f3 = noise3(np.c_[q[:, 0], q[:, 1] * 2.2, q[:, 2] * .55] * H + (m1 * .03)[:, None], 11., 3) - .5; rf = smooth(.030, .006, np.abs(f3)) * smooth(-.02, .06, q[:, 1]); fc = mix(fc, hexc('#59d0c6'), rf * .15); bd_ = BT.query(np.c_[x, q[:, 1:]], workers=-1)[0]; bl = smooth(.021, .009, bd_); bz = q[:, 2]; fc = mix(fc, ramp(['#0a4152', '#214a80', '#7a2f9c', '#c9359a', '#e2489f'], smooth(.38, .0, bz)), bl * .95); gc_ = smooth(.0095, .0045, bd_) * smooth(.33, .10, bz) * smooth(-.2, .5, N[:, 1]); fc = mix(fc, hexc('#ffdc92'), gc_ * .80); bl = bl * smooth(.30, .05, bz);  # one line: dark teal at the nose, violet over the eye, magenta where it leaves the head as silk
+    fc = mix(fc, hexc('#0b3a4e'), .45 * np.exp(-((bd_ - .030) / .012) ** 2) * (q[:, 1] < .13)); ge = np.exp(-(np.linalg.norm(np.c_[x, q[:, 1:]] - (EY + D0 * ER), axis=1) / .062) ** 6); fc = mix(fc, hexc('#0a1f3e'), ge * .55); fc = fc
     yy = q[:, 1] - LY(q); fr_ = (np.abs(np.degrees(np.arctan2(x, q[:, 2] - .200))) < 82); fr_ = fr_ * smooth(82, 72, np.degrees(np.arctan2(x, q[:, 2] - .200))); li = np.exp(-(yy / .0030) ** 2) * fr_; lp = np.exp(-(yy / .012) ** 2) * fr_; fc = mix(fc, hexc('#5a2f78'), lp * .30); fc = fc * (1 - .62 * li)[:, None]; fh = .0012 * m2 - .0045 * li; zy = np.c_[q[:, 2], q[:, 1]]; jd = np.abs(yy + .050 + .012 * smooth(.30, .10, q[:, 2])); jl = np.exp(-(jd / .0055) ** 2) * smooth(-.14, .02, q[:, 2]) * smooth(-.6, -.2, -np.abs(N[:, 1]) + .3); fc = mix(fc, hexc('#d6fff0'), jl * .80)  # the light edge of the jaw
     mk, mg = np.zeros(len(P)), np.zeros(len(P))
     for T_, w_ in MARK: d_, j_ = T_.query(zy, workers=-1); on_ = (x > .05); mk = np.maximum(mk, on_ * smooth(1.2, .6, d_ / w_[j_])); mg = np.maximum(mg, on_ * np.exp(-(d_ / .016) ** 2))
     fc = mix(fc, hexc('#ffb04a'), mg * .40 * (1 - mk)); fc = mix(fc, hexc('#fff0b0'), mk); c_ = mix(c_, fc, hd); hm = hm * (1 - hd) + fh * hd; em = em * (1 - hd)[:, None] + (hexc('#8ff0dc') * (jl * .32)[:, None] + hexc('#ffc23a') * (mk * .85 + mg * .16)[:, None] + hexc('#ff4fae') * (bl * .14)[:, None] + hexc('#ffc93a') * (gc_ * .22)[:, None]) * hd[:, None]
     sd = np.linalg.norm(np.c_[x, q[:, 1:]] - EY, axis=1) - ER; so = hd * np.exp(-np.clip(sd, 0, None) / .008); c_ = c_ * (1 - .60 * so)[:, None]
-    ch = hd * np.exp(-(np.linalg.norm((np.c_[x, q[:, 1:]] - V(0, -.140, .370)) / V(1.0, .8, 1.35), axis=1) / .050) ** 2); c_ = mix(c_, hexc('#ffe27a'), np.clip(ch * 1.1, 0, 1)); c_ = mix(c_, HOT, smooth(.55, .95, ch)); em = mix(em, mix(hexc('#ffb52e'), HOT, smooth(.5, .95, ch)) * .92, np.clip(ch * 1.15, 0, 1))  # the chin, full of charge
+    ch = hd * np.exp(-(np.linalg.norm((np.c_[x, q[:, 1:]] - V(0, -.140, .370)) / V(1.0, .8, 1.35), axis=1) / .050) ** 2); c_ = mix(c_, hexc('#cdbcff'), ch * .35); em = em + hexc('#7a5cff') * (ch * .22)[:, None]  # the chin: only the light of the sparks that gather there
     dl = LTR.query(P, workers=-1)[0]; lt = np.exp(-(dl / .085) ** 1.4) * (1 - .75 * hd); c_ = mix(c_, hexc('#b9a4ff'), lt * .34); em = em + hexc('#7a5cff') * (lt * .28)[:, None]
     return c_, hm, np.clip(.30 + .10 * m2 + .16 * hd, .2, .8), em
 K._skin = skin

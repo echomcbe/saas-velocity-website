@@ -67,12 +67,24 @@ an = np.radians(np.linspace(68, -62, 9)); fan([(.538, YC + .012, .020), (.545, Y
 YEL, GOLD, COR, CREAM, VIO = X('#ffd21e'), X('#ffb21a'), X('#ff6f52'), X('#fff4da'), X('#7a3cf0')
 def polar(P): d = P - C0; r = np.linalg.norm(d, axis=1) + 1e-9; return np.degrees(np.arccos(np.clip(d[:, 2] / r, -1, 1))), np.degrees(np.arctan2(np.abs(d[:, 0]), d[:, 1]))
 NB = np.array([q[2] for q in NE]); KN = cKDTree(np.vstack([NB, NB * V(-1, 1, 1)]))
+FK = []
+def freckles():  # the painted spots of a real puffer: many small ones on the brow, fewer down the cheeks, none on lips and lids
+    rg = np.random.default_rng(12); d = unit3(rg.normal(size=(9000, 3)) * V(1, 1, 1)); d = d[(d[:, 2] > .30) & (d[:, 1] > -.28)]; d[:, 0] = np.abs(d[:, 0]); q = C0 + d * .46; f = lambda p: field(SOLID, p)
+    for _ in range(12): q = q - d * np.clip(f(q), -.05, .05)[:, None]
+    th, ph = polar(q); r = rg.choice([.0075, .0115, .0160], len(q), p=[.45, .35, .20]) * np.interp(q[:, 1] - YC, [-.10, .12, .36], [.62, .85, 1.15]); ok = (np.linalg.norm(q - EY, axis=1) > ER + .062 + r) & (np.linalg.norm((q - MC) * V(1, 1, .5), axis=1) > .150) & (th < TH0 - 8) & (rg.random(len(q)) < np.interp(q[:, 1] - YC, [-.12, .02, .20], [.10, .35, 1.])) & (np.abs(f(q)) < .004); q, r, o = q[ok], r[ok], []
+    for i in range(len(q)):
+        if not o or (np.linalg.norm(q[o] - q[i], axis=1) > 1.35 * (r[o] + r[i]) + .006).all(): o.append(i)
+        if len(o) > 95: break
+    print('freckles', len(o)); FK.extend([cKDTree(q[o]), r[o]])
 def _skin(P, N):
     A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; th, ph = polar(P); th = th - (TH(ph) - TH0) * smooth(150, 60, th); n = len(P); w1 = noise3(P, 2.6, 3) - .5; y = P[:, 1] - YC; gr = noise3(P, 150., 2) - .5
     c = mix(np.tile(YEL, (n, 1)), GOLD, smooth(.10, .50, y + .10 * w1)); low = smooth(-.02, -.30, y + .05 * w1 + .10 * smooth(60, 20, th) * smooth(.12, .0, np.abs(A[:, 0]) - .12)); c = mix(c, CREAM, low * .9); hm = np.zeros(n); em = c * .05
     # rays of the wheel: from every needle one coral petal of colour runs into the face
     k = np.round((ph - 7.5) / 15.); da = np.abs(ph - 7.5 - k * 15.) / 7.5; Ln = 20. + 7. * (k % 2) + 5. * smooth(110, 40, ph); u = (TH0 - 3. - th) / Ln; pet = smooth(.10, -.10, da - .80 * np.sqrt(np.clip(1 - u, 0, 1)) * (1 - .25 * np.clip(u, 0, 1))) * smooth(1., .75, u) * (u > -1); rim = smooth(TH0 - 9., TH0 - 1., th); ey = np.linalg.norm(A - EY, axis=1); clear = smooth(ER + .030, ER + .070, ey); hot = np.maximum(pet * .80, rim) * clear; c = mix(c, mix(COR, X('#ffb08a'), low * .8), hot * .92); hm += .0012 * pet * clear; em = mix(em, c * .10, hot)
     ln = smooth(.10, .02, da) * smooth(0., .2, u) * smooth(.80, .45, u) * clear; c = mix(c, VIO, ln * .75)
+    # skin, not lacquer: painted spots, fine grain, a wetness that is never even
+    if not FK: freckles()
+    fz0 = smooth(TH0 - 3., TH0 - 9., th) * clear; dk, jk = FK[0].query(A + .006 * np.c_[[noise3(P * 30. + o_, 1., 2) - .5 for o_ in (3., 17., 31.)]].T, k=3, workers=-1); sp_ = smooth(1.12, .72, (dk / FK[1][jk]).min(1)) * fz0; c = mix(c, mix(X('#e0701c'), X('#c2521e'), smooth(0, .35, y)), .72 * sp_); hm += .0008 * sp_; g3 = noise3(P, 42., 3) - .5; fzg = smooth(TH0 - 3., TH0 - 9., th) * smooth(ER + .004, ER + .016, ey); c = c * (1 + (.16 * gr + .18 * g3) * fzg)[:, None]; hm += .0009 * gr * fzg
     # behind the needles: sand, raked in rings that close up towards the tail
     zt = -P[:, 2] + .045 * np.sin(np.radians(ph) * 6) * smooth(-.1, .3, -P[:, 2]); bk = smooth(TH0 + 2., TH0 + 8., th); rk = .5 + .5 * np.cos(zt * 88.); sd = ramp(['#ffe9b8', '#ffd860', '#ff9a5c', '#ff6f52', '#b04ad0'], np.clip(.10 + 1.05 * smooth(-.30, .80, zt) + .10 * w1, 0, 1)); sd = sd * (1 - .30 * (1 - rk) ** 2)[:, None] * (1 + .55 * gr)[:, None]; sd = mix(sd, X('#fff6e0'), .55 * smooth(.75, 1., rk)); c = mix(c, sd, bk); hm += (.0060 * rk + .0014 * gr) * bk; em = mix(em, sd * .10, bk)
     # the roots of the needles are already poisonous
@@ -83,7 +95,7 @@ def _skin(P, N):
     fq = np.zeros(n)
     for p, r in FR: fq = np.maximum(fq, smooth(1.1, .8, np.linalg.norm(A - p, axis=1) / r))
     c = mix(c, X('#fffbe8'), fq); em = mix(em, X('#fffbe8') * .25, fq); hm += .0014 * fq
-    ro = np.full(n, .38) - .10 * lipm + .45 * bk; return c, hm, ro, em
+    ro = np.clip(np.full(n, .46) + .60 * g3 * fzg + .25 * gr * fzg, .28, .70) - .10 * lipm + .45 * bk; return c, hm, ro, em
 FR = []
 for a, r in ((22, .0085), (4, .0115), (-14, .0135), (-32, .0115), (-50, .0085)): a = rad(a - 78); p, nn = K.hit(EY + (U_ * np.cos(a) + V_ * np.sin(a)) * (ER + .045) - ED * .2, ED, .6); FR.append((p, r))
 SOLID = K.base[K.base[:, -1] > 0]
@@ -202,14 +214,14 @@ for _ in range(150):  # grains that rise from the end of the line: it is being d
     q = RV.uniform(0, 1) ** 1.6; a = AG + RV.normal() * .10 + .18 * q; o = GP(np.array(.735 + RV.normal() * (.10 - .06 * q)), np.array(a), np.array(.01 + .50 * q)); g_ = RV.normal(size=(3, 3)); g_, _ = np.linalg.qr(g_); g_ = g_ * np.sign(np.linalg.det(g_)); putv(o + (OCT * RV.uniform(.0075, .0150) * RV.uniform(.75, 1.2, 3)) @ g_.T, OF, np.tile([.52 + .46 * RV.uniform(.1, .9), .5], (6, 1)), 'perch')
 PUDS = []
 def glasspud(bn, bi, one, S):  # flat shining puddles: a soft edge that runs out into nothing, and rings that spread where a drop has landed
-    v, f, u, o_ = [], [], [], 0; m, g = 44, 15; tau = 2 * np.pi; a = np.arange(m + 1) / m * tau; r = np.linspace(0, 1., g); i, j = np.meshgrid(np.arange(g - 1), np.arange(m), indexing='ij'); q0 = (i * (m + 1) + j).ravel(); F0 = np.vstack([np.c_[q0, q0 + m + 1, q0 + 1], np.c_[q0 + 1, q0 + m + 1, q0 + m + 2]])
+    v, f, u, o_ = [], [], [], 0; m, g = 32, 8; tau = 2 * np.pi; a = np.arange(m + 1) / m * tau; r = np.linspace(0, 1., g); i, j = np.meshgrid(np.arange(g - 1), np.arange(m), indexing='ij'); q0 = (i * (m + 1) + j).ravel(); F0 = np.vstack([np.c_[q0, q0 + m + 1, q0 + 1], np.c_[q0 + 1, q0 + m + 1, q0 + m + 2]])
     for c0, R_, sd in PUDS:
         ed = 1 + .10 * np.cos(2 * a + sd) + .07 * np.cos(3 * a + 2 * sd) + .03 * np.cos(5 * a - sd); y = .0018 + .0030 * np.exp(-((r - .36) / .06) ** 2) + .0018 * np.exp(-((r - .64) / .07) ** 2); q = np.stack([c0[0] + (r[:, None] * R_ * 1.25 * ed[None]) * np.sin(a)[None], c0[1] + y[:, None] * np.ones(m + 1)[None], c0[2] + (r[:, None] * R_ * 1.25 * ed[None]) * np.cos(a)[None] * .92], -1).reshape(-1, 3)
-        z = q[F0[300]]; F = F0 if np.cross(z[1] - z[0], z[2] - z[0])[1] > 0 else F0[:, ::-1]; v.append(q); f.append(F + o_); o_ += len(q); u.append(np.c_[(.5 + .495 * r[:, None] * np.sin(a)[None]).ravel(), (.5 - .495 * r[:, None] * np.cos(a)[None]).ravel()])
+        z = q[F0[len(F0) // 2]]; F = F0 if np.cross(z[1] - z[0], z[2] - z[0])[1] > 0 else F0[:, ::-1]; v.append(q); f.append(F + o_); o_ += len(q); u.append(np.c_[(.5 + .495 * r[:, None] * np.sin(a)[None]).ravel(), (.5 - .495 * r[:, None] * np.cos(a)[None]).ravel()])
     v, f, u = np.vstack(v), np.vstack(f), np.vstack(u); T_ = 512; y, x = np.mgrid[0:T_, 0:T_] / (T_ - 1.) * 2 - 1; r = np.hypot(x, y); n1 = noise3(np.c_[x.ravel() * 3, y.ravel() * 3, 0 * x.ravel()], 1., 3).reshape(T_, T_); sw = .55 + .45 * np.cos(np.arctan2(-y, x) - 2.1); rg = .62 * np.exp(-((r - .34) / .020) ** 2) * sw + .34 * np.exp(-((r - .60) / .022) ** 2) * sw[::-1] + .55 * np.exp(-(r / .07) ** 2); hl = np.exp(-((r - .52) / .07) ** 2) * smooth(.75, .2, np.abs(np.angle(np.exp(1j * (np.arctan2(-y, x) - 2.3)))))
     c = ramp(['#ffd0fb', '#ff7af0', '#c83cff', '#6a24e4'], np.clip(r * .95 + .35 * (n1 - .5), 0, 1).ravel()).reshape(T_, T_, 3); c = mix(c, hexc('#fff0ff'), np.clip(.70 * rg + .85 * hl, 0, .92)); al = np.clip(.68 * smooth(.93, .70, r + .16 * (n1 - .5)) + .30 * rg * smooth(1., .7, r) + .4 * hl, 0, .92); im = lambda q: (srgb(np.clip(q, 0, 1)) * 255 + .5).astype(np.uint8)
     return dict(name='glasspud', v=v, n=kit.normals(v, f), uv=u, f=f, w=one(len(v), 'perch'), color=Image.fromarray(np.dstack([im(c), (al * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=Image.fromarray(im(c * (.08 + .16 * np.clip(rg, 0, 1))[..., None])), rough=.05, blend=True)
-for x, z_, R_, sd in ((.36, .60, .100, 1), (-.30, .72, .075, 4), (-.52, .22, .062, 7), (.62, .16, .050, 9)):  # where drops fall it hisses
+for x, z_, R_, sd in ((.06, .30, .105, 1), (-.20, .10, .070, 4), (.24, .06, .056, 7), (.02, -.10, .040, 9)):  # where drops fall it hisses
     y0_ = float(ground(np.array(np.hypot(x, z_ - .06)), np.array(1.))) * .8; PUDS.append((V(x, y0_, z_), R_, sd))
     for k in range(5 if R_ > .06 else 3): a_ = sd + k * TAU / 5; vdrop(V(x, y0_ + .026 + .020 * ((k * 3) % 5), z_) + V(np.sin(a_), 0, np.cos(a_)) * R_ * (.20 + .10 * (k % 2)), .0054 + .0016 * (k % 3), 'perch', 1.25, n=6, m=7)
 def venom(bn, bi, one, S):

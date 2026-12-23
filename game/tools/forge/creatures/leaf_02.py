@@ -58,7 +58,13 @@ def evening_eye(x, y, shape, base=hero.eye_paint, **k):
     c_, e_ = base(x, y, shape, **dict(k, spark=0., pupil=k['low'], slit=.01)); ins = smooth(.0, -.12, poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(x.shape)); ix, iy, ir = k['iris']; r = np.hypot((x - ix) / ir, (y - iy) / ir); an = np.arctan2(y - iy, x - ix); q = (y - iy) / ir
     I = np.stack([np.interp(q + .05 * np.sin(x * 14), [-1, -.45, .0, .45, 1.], [X(z)[i] for z in ('#fff0a8', '#ffd45a', '#ffa648', '#e8748c', '#9a4a8a')]) for i in range(3)], -1); I = I * (1 + .16 * np.sin(an * 34) * smooth(.50, .85, r) * smooth(1.1, .9, r))[..., None]; I = mix(I, X('#0c3a40'), smooth(.88, 1.06, r)); pu = smooth(1.12, .86, np.hypot((x - ix) / (k['slit'] * ir), (y - iy) / (k['tall'] * ir))); I = mix(I, X(k['pupil']), pu); rgb = mix(c_[..., :3], I, ins); from eyes import alive
     return alive(np.dstack([rgb, c_[..., 3:]]), e_ * 0 + I * (ins * (1 - pu) * .25 * smooth(1.1, .8, r))[..., None], x, y, iris=(ix, iy, ir), pupil=(k['slit'], k['tall']), calm=.6, edge=k['edge'])
-hero.eye_paint = evening_eye; eyes0 = K._eyes; K._eyes = lambda *a, **k: dict(eyes0(*a, **k), rough=.85)
+hero.eye_paint = evening_eye; eyes0 = K._eyes
+def eyes(*a, **k):   # the eye lies on the skin in both corners too, only the middle of the upper lid may cover it
+    from scipy.ndimage import gaussian_filter
+    o = eyes0(*a, **k); e_ = K.dec[0]; v = np.array(o['v'], float); nx, ny = 49, 37; n = nx * ny; p = v[:n]; xy = np.c_[(p - e_['o']) @ e_['u'], (p - e_['o']) @ e_['v']] / e_['z']; dep = (K.drop(K.b.arrays(), p, e_['d']) - p) @ e_['d'] + .0030
+    top_ = np.interp(xy[:, 0], e_['shape'][:5, 0], e_['shape'][:5, 1]); w = np.maximum(smooth(.30, .60, np.abs(xy[:, 0] - .05)), smooth(.02, .14, top_ - xy[:, 1])) * (poly(xy[:, 0], xy[:, 1], e_['shape']) < .10); up = np.clip(dep, 0, .03) * w; up = np.maximum(up, gaussian_filter(up.reshape(ny, nx), 1.4).ravel())
+    v[:n] += e_['d'] * up[:, None]; v[n:2 * n] += e_['d'] * V(-1, 1, 1) * up[:, None]; return dict(o, v=v, rough=.85)
+K._eyes = eyes
 K.freeze()
 for i in range(18):   # the ground of the meadow is not flat
     z = lerp(-.84, .34, (i + .5) / 18) + rr.uniform(-.03, .03); a = (.12, .62, .34, .92)[i % 4] + rr.uniform(-.06, .06); p, n = K.hit(V(0, DC[1] - .10, z), V(np.sin(a), np.cos(a), 0), 1.2); b.ell('spine' if z < .1 else 'chest', p - n * .030, V(.150, .070, .135) * rr.uniform(.75, 1.15), .05, align(n))

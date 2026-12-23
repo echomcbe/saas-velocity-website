@@ -146,6 +146,8 @@ def skin1(P, N):
     d_ = Q - V(.128, -.112, .200); rr = np.linalg.norm(d_ * V(1, 1, .85), axis=1); an = np.degrees(np.arctan2(d_[:, 1], -d_[:, 2])); arc = np.zeros(n)
     for R_, ww in ((.066, .0060), (.092, .0072), (.120, .0084)): arc = np.maximum(arc, smooth(1.15, .85, np.abs(rr - R_) / (ww * np.sqrt(np.clip(1 - ((an - 34) / 40) ** 2, 1e-4, 1)))) * (np.abs(an - 34) < 40))
     arc = arc * hd * (Q[:, 0] > .1); c = mix(c, X('#c8ff4a'), arc); em += X('#a4ea2b') * (.55 * arc)[:, None]; hm += .001 * arc
+    # short fur on the face: fine strokes that run back from the nose, in two lengths
+    fu = q - V(0, -.030, Z - .02); fr_ = np.linalg.norm(fu, axis=1) + 1e-6; fu = fu / fr_[:, None]; s1 = noise3(np.c_[fu[:, 0] * 44, fu[:, 1] * 44, fu[:, 2] * 12 + fr_ * 17], 1., 3) - .5; s2 = noise3(np.c_[fu[:, 0] * 90, fu[:, 1] * 90, fu[:, 2] * 20 + fr_ * 26 + 7], 1., 2) - .5; fk = hd * smooth(.05, .12, fr_); c = c * (1 + (.62 * s1 + .42 * s2) * fk)[:, None]; hm += (.0030 * s1 + .0016 * s2) * fk; ro = lerp(ro, .86, fk)
     a = nose(q); c = mix(c, X('#ff5fae'), a); hm = hm * (1 - a); ro = lerp(ro, .22, a); er = smooth(ERW * 1.30, ERW * 1.02, np.linalg.norm(A - ECW, axis=1)) * hd * (1 - lm); c = mix(c, X('#2a1f58'), .85 * er * (1 - bz))
     m = (q[:, 2] > .02) & (q[:, 2] < Z + .02) & (np.abs(P[:, 1] - K.my(P)) < .034 * H) & (np.linalg.norm((Q - V(.024, -.026, Z + .01)), axis=1) > .035)
     if m.any(): d = -field(SOLID, P[m]); w = smooth(.0035, .0075, d); g = ramp(['#7a2450', '#4a1434', '#1e0918'], np.clip(d / .05, 0, 1)); c[m] = mix(c[m], g, w); hm[m] *= 1 - w; ro[m] = lerp(ro[m], .4, w); em[m] *= (1 - w)[:, None]

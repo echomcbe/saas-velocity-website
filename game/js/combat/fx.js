@@ -170,5 +170,5 @@ export class FX {
   fishline(from, to, o) { return fishline(this, from, to, o); }
 
   /** complete show for a move. returns { hits:[seconds from now], end, pos, cancel(), trigger() }. extra options: range, radius, time, wind, power, onHit(pos,target), scale */
-  cast(kind, cls, o = {}) { const f = KINDS[kind] || KINDS.burst, k = this.kit(cls, o.actor); if (o.finisher) this.dim(cls, cls === 'dark' ? 0.66 : 0.3, 1); return f(this, k, o); }
+  cast(kind, cls, o = {}) { const f = KINDS[kind] || KINDS.burst, k = this.kit(cls, o.actor); if (o.finisher) { this.grand = this.time + 1.1; this.dim(cls, cls === 'dark' ? 0.66 : 0.3, 1); } return f(this, k, o); }
 }

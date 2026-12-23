@@ -3,6 +3,8 @@
 import { clamp, angDiff } from '../util.js';
 
 // ---------- numbers ----------
+/** The body an attack has struck (the target first). In the arena `hits` only knows has/add/clear, in the world it is a Set. */
+const struck = (A) => { const t = A.target; if (t && A.hits.has(t)) return t; if (A.hits[Symbol.iterator]) for (const b of A.hits) return b; return null; };
 export const growth = (L) => Math.pow(1.035, (L || 1) - 1);
 const STAGE_HP = [0.7, 0.74, 0.87, 1, 1.18, 1.35], STAGE_ATK = [0.7, 0.8, 0.9, 1, 1.3, 1.6];
 /** Rules every hit follows, whoever deals it. */
@@ -87,7 +89,7 @@ export const KINDS = {
     R: (A) => clamp(2.6 + (A.move.range || 4) * 0.22, 3, 5.4) * (A.big ? 1.5 : 1) + A.radius * 0.5, tele: (A) => DISC(A.K.R(A), 1.6 + A.radius * 0.6 + (A.nose || 0) * 0.8), fire(C, A) { const p = C.ahead(A, 1.6 + A.radius * 0.6 + (A.nose || 0) * 0.8); C.circle(A, p, A.K.R(A), { power: A.move.power, ground: true }); C.crack(A, p, A.K.R(A)); } },
   charge: { anim: 'charge', wind: 0.3, act: 0.6, rec: 0.5, role: 'close', near: 5, far: 15, lock: 0.75, stag: 18, kb: 11, heavy: true, moving: true,
     len: (A) => clamp(A.move.range || 12, 8, 18), tele: (A) => LINE(A.K.len(A), 1 + A.radius), begin(C, A) { A.act = A.K.len(A) / 21; }, fire(C, A) { A.speed = 21; A.trail = C.trail(A.actor, A.cls, 1 + A.radius, A.act + 0.15); },
-    tick(C, A, dt) { let hit = null; for (const b of A.hits) { hit = b; break; } /* it stops on the body it has struck */ const wall = C.drive(A.actor, A.dir, A.speed * dt, hit) && !hit; C.touch(A, 0.9 + A.radius, { power: A.move.power }); if (wall && A.at > 0.08) { A.act = A.at; A.rec += 0.9; C.bonk(A.actor); } }, end(C, A) { A.trail?.(); } },
+    tick(C, A, dt) { const hit = struck(A); /* it stops on the body it has struck */ const wall = C.drive(A.actor, A.dir, A.speed * dt, hit) && !hit; C.touch(A, 0.9 + A.radius, { power: A.move.power }); if (wall && A.at > 0.08) { A.act = A.at; A.rec += 0.9; C.bonk(A.actor); } }, end(C, A) { A.trail?.(); } },
   bolt: { anim: 'cast', wind: 0.2, act: 0.06, rec: 0.32, role: 'far', near: 5, far: 24, lock: 0.95, stag: 9, kb: 5, tele: (A) => LINE(Math.min(A.move.range || 24, 26), 0.55), soft: true,
     fire(C, A) { C.shoot(A, { power: A.move.power, speed: A.wild ? 19 : 30, r: 0.5, home: A.wild ? 0.9 : 3.2, size: 1, look: 'bolt' }); } },
   volley: { anim: 'cast', wind: 0.26, act: 0.62, rec: 0.36, role: 'far', near: 4, far: 20, lock: 0.8, stag: 4, kb: 2, tele: (A) => CONE(Math.min(A.move.range || 18, 20), 0.42), soft: true,

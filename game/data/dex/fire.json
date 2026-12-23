@@ -111,7 +111,7 @@
   },
   "stages": [
    {
-    "name": "Pyrkin",
+    "name": "Pyrelet",
     "look": "A round-bellied dragon the size of a cat with stub horns, soft charcoal scales and wings too small to lift it, one faint orange spark curled on each."
    },
    {
@@ -864,7 +864,7 @@
     "look": "A skinny sand-gold youngster with huge eyes and a frill like a crumpled collar that pops open whenever it sneezes."
    },
    {
-    "name": "Frillick",
+    "name": "Frilliant",
     "look": "It has just found out about running on two legs and falls over a good deal; the frill now opens as a scarlet half circle."
    },
    {

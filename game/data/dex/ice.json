@@ -374,14 +374,14 @@
  },
  {
   "id": "ice_04",
-  "name": "Arktoros",
+  "name": "Arkaurora",
   "title": "the Breaker of Floes",
   "regions": [
    "Frostmantle"
   ],
   "time": "any",
   "temper": "fierce",
-  "story": "The scar comes from a mistake. Arktoros was young and hungry, and it had waited eleven hours beside a breathing hole in the ice, as bears do. What came up was a fisher who had fallen through, holding out a knife in fright. The bear took the cut, took the fisher by the hood, and walked sixteen miles to the nearest lit window. It still visits the breathing holes, but now it taps twice on the ice first, and hopes for a knock.",
+  "story": "The scar comes from a mistake. Arkaurora was young and hungry, and it had waited eleven hours beside a breathing hole in the ice, as bears do. What came up was a fisher who had fallen through, holding out a knife in fright. The bear took the cut, took the fisher by the hood, and walked sixteen miles to the nearest lit window. It still visits the breathing holes, but now it taps twice on the ice first, and hopes for a knock.",
   "personality": "It sniffs you from boots to hat and then sits down so as not to seem so tall. When it is angry it goes quiet and lowers its head, and its breath comes out as snow.",
   "motion": "It walks with its head low and swinging, toes turned in, heavy and completely silent. Idle, it lies on its chest with its nose above the ground, as still as a drift; to attack it rears up tall and drives down with both front paws together.",
   "ring": {
@@ -491,7 +491,7 @@
     "look": "Its shoulders have outgrown its back legs, plates of cracked ice sit on it like a badly tied coat, and it stands up on two feet to look taller."
    },
    {
-    "name": "Arktoros",
+    "name": "Arkaurora",
     "look": "A cream-white giant with huge shoulders in broken ice armour, a collar of ice, snow on its breath and a frosted scar across one eye."
    }
   ]

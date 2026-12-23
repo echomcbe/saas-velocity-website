@@ -51,14 +51,16 @@ const SHAPES = {
   feather: () => sheet((y) => (y < 0.16 ? 0.014 : 0.15 * Math.pow(Math.sin(Math.PI * Math.pow((y - 0.14) / 0.87, 0.65)), 0.8) + 0.004) * (1 + 0.16 * Math.sin(y * 40)), (y) => 0.3 * (y - 0.3) * (y - 0.3), 0.25, (v) => 1 - Math.min(1, Math.abs(v.x) * 9) * 0.8, 2, 14),
   drop: () => lathe([[0, 0], [0.17, 0.05], [0.28, 0.17], [0.3, 0.32], [0.24, 0.5], [0.12, 0.74], [0, 1]], 9, (v) => v.y),
   cap: () => lathe([[0.1, 0], [0.075, 0.35], [0.09, 0.56], [0.42, 0.5], [0.46, 0.6], [0.36, 0.82], [0.18, 0.96], [0, 1]], 11, (v) => (v.y < 0.55 && Math.hypot(v.x, v.z) < 0.2 ? 1 : 0.15 + 0.5 * v.y * v.y)),
+  thorn() { const g = lathe([[0.24, 0], [0.21, 0.22], [0.15, 0.5], [0.07, 0.8], [0, 1]], 6, (v) => v.y), P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setX(i, P.getX(i) + 0.30 * P.getY(i) * P.getY(i) - 0.07); g.computeVertexNormals(); return g; },
+  fork: () => extrude([[0.22, 0], [0.05, 0.44], [0.24, 0.4], [-0.12, 1], [-0.03, 0.54], [-0.24, 0.58], [0.02, 0]], 0.06, (v) => (v.z ? 1 : 0.2)),
   prism: () => lathe([[0, 0], [0.34, 0.42], [0, 1]], 4, (v) => Math.abs(v.y - 0.42) * 1.4, false),
   star() { const p = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.23 : 0.5, a = (i / 10) * 6.28318 + Math.PI / 2; p.push([Math.cos(a) * r, Math.sin(a) * r + 0.5]); } return extrude(p, 0.13, (v) => (v.z ? 1 : 0.15)); },
   moon: () => strip(14, (t) => { const a = -2.1 + t * 4.2, w = 0.24 * Math.sin(Math.PI * t) + 0.002, c = [Math.cos(a), Math.sin(a)]; return [[c[0] * 0.5, c[1] * 0.5 + 0.5], [c[0] * (0.5 - w) , c[1] * (0.5 - w) + 0.5], [c[0] * (0.5 - w * 0.35), c[1] * (0.5 - w * 0.35) + 0.5]]; }, 0.05, (v) => (v.z ? 0.35 : Math.hypot(v.x, v.y - 0.5) > 0.49 ? 1 : 0)),
   bolt: () => extrude([[0.02, 1], [-0.24, 0.42], [-0.03, 0.46], [-0.12, 0], [0.24, 0.6], [0.05, 0.56], [0.22, 1]], 0.06, (v) => (v.z ? 1 : 0.2)),
   hoop() { const t = [], pt = (i, j) => { const a = (i / 22) * 6.28318, b = (j / 6) * 6.28318, r = 0.42 + 0.08 * Math.cos(b); return new V3(Math.cos(a) * r, 0.5 + Math.sin(a) * r, 0.08 * Math.sin(b)); }; for (let i = 0; i < 22; i++) for (let j = 0; j < 6; j++) t.push(pt(i, j), pt(i + 1, j), pt(i, j + 1), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)); return build(t, (v) => Math.min(1, Math.abs(v.z) * 12), true); },
 };
-const LOOK = { rock: 0, slab: 0, shard: 1, prism: 1, spike: 1, leaf: 2, petal: 2, feather: 2, drop: 3, cap: 3, star: 4, moon: 4, bolt: 4, hoop: 4 };
-const CAP = { rock: 120, slab: 90, shard: 150, leaf: 170, petal: 150, feather: 90, drop: 130, spike: 90, cap: 40, prism: 70, star: 70, moon: 50, bolt: 50, hoop: 40 };
+const LOOK = { rock: 0, slab: 0, shard: 1, prism: 1, spike: 1, leaf: 2, petal: 2, feather: 2, drop: 3, cap: 3, star: 4, moon: 4, bolt: 4, hoop: 4, thorn: 4, fork: 4 };
+const CAP = { rock: 120, slab: 90, shard: 150, leaf: 170, petal: 150, feather: 90, drop: 130, spike: 90, cap: 40, prism: 70, star: 70, moon: 50, bolt: 50, hoop: 40, thorn: 40, fork: 30 };
 
 const r = (a) => (typeof a === 'number' ? a : a[0] + Math.random() * (a[1] - a[0])), Q = new THREE.Quaternion(), UP = new V3(0, 1, 0), D3 = new V3(), E = new THREE.Euler(), Q2 = new THREE.Quaternion();
 export class Debris {

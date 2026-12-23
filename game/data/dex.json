@@ -324,7 +324,7 @@
    },
    "stages": [
     {
-     "name": "Pyrkin",
+     "name": "Pyrelet",
      "look": "A round-bellied dragon the size of a cat with stub horns, soft charcoal scales and wings too small to lift it, one faint orange spark curled on each."
     },
     {
@@ -1141,7 +1141,7 @@
      "look": "A skinny sand-gold youngster with huge eyes and a frill like a crumpled collar that pops open whenever it sneezes."
     },
     {
-     "name": "Frillick",
+     "name": "Frilliant",
      "look": "It has just found out about running on two legs and falls over a good deal; the frill now opens as a scarlet half circle."
     },
     {
@@ -3037,7 +3037,7 @@
      "look": "A palm-wide triangle of dark blue that flaps too fast, with two little rolled fins like horns and three stars on its back."
     },
     {
-     "name": "Mantille",
+     "name": "Mantaura",
      "look": "Its wings have spread like a shawl and curl at the edges; a few more stars have joined up into the first lines."
     },
     {
@@ -3580,7 +3580,7 @@
      "look": "A see-through pink tadpole with a smile already in place, six gill buds and front feet that it waves before it has back ones."
     },
     {
-     "name": "Axolotta",
+     "name": "Axolustre",
      "look": "Its gills are now bigger than its courage; it hides behind them, and two or three droplets have begun to follow it about."
     },
     {
@@ -4406,7 +4406,7 @@
    "cls": "ice",
    "n": 4,
    "legendary": false,
-   "name": "Arktoros",
+   "name": "Arkaurora",
    "animal": "polar bear",
    "title": "the Breaker of Floes",
    "lives": "land",
@@ -4416,7 +4416,7 @@
    "time": "any",
    "temper": "fierce",
    "why": "walks the Arctic sea ice",
-   "story": "The scar comes from a mistake. Arktoros was young and hungry, and it had waited eleven hours beside a breathing hole in the ice, as bears do. What came up was a fisher who had fallen through, holding out a knife in fright. The bear took the cut, took the fisher by the hood, and walked sixteen miles to the nearest lit window. It still visits the breathing holes, but now it taps twice on the ice first, and hopes for a knock.",
+   "story": "The scar comes from a mistake. Arkaurora was young and hungry, and it had waited eleven hours beside a breathing hole in the ice, as bears do. What came up was a fisher who had fallen through, holding out a knife in fright. The bear took the cut, took the fisher by the hood, and walked sixteen miles to the nearest lit window. It still visits the breathing holes, but now it taps twice on the ice first, and hopes for a knock.",
    "personality": "It sniffs you from boots to hat and then sits down so as not to seem so tall. When it is angry it goes quiet and lowers its head, and its breath comes out as snow.",
    "look": "huge shoulders in broken ice armour, breath of snow, one frosted scar",
    "ring": {
@@ -4526,7 +4526,7 @@
      "look": "Its shoulders have outgrown its back legs, plates of cracked ice sit on it like a badly tied coat, and it stands up on two feet to look taller."
     },
     {
-     "name": "Arktoros",
+     "name": "Arkaurora",
      "look": "A cream-white giant with huge shoulders in broken ice armour, a collar of ice, snow on its breath and a frosted scar across one eye."
     }
    ],
@@ -13501,12 +13501,12 @@
    "time": "any",
    "temper": "proud",
    "why": "lives in the eastern Congo, the most lightning-struck land on Earth, and drums on its chest",
-   "story": "The thunder over Stormbreak Cliffs used to have no rhythm, and it frightened everybody. One rainy night a young ape who could not sleep began to beat time on his chest. The next clap came exactly on the beat, and so did the one after it. Silverthrum has kept the storm in time for sixty years, with nine drums he made from thunderheads, and the children on the cliffs now fall asleep to it. He leaves one beat empty in every bar, for his father, who used to play it.",
+   "story": "The thunder over Stormbreak Cliffs used to have no rhythm, and it frightened everybody. One rainy night a young ape who could not sleep began to beat time on his chest. The next clap came exactly on the beat, and so did the one after it. Silverthrum has kept the storm in time for sixty years, with six drums he made from thunderheads, and the children on the cliffs now fall asleep to it. He leaves one beat empty in every bar, for his father, who used to play it.",
    "personality": "He sits like a mountain and lets little ones climb on him, and only his fingers move, tapping. When he is truly angry he becomes quiet first, and even the rain waits.",
    "look": "thunder drummer: silver-back of storm cloud fur, forearms cased in bolts, blazing chest mark",
    "ring": {
-    "look": "Nine small thunder drums hang in a circle on a silver band, and they roll softly when rain is near.",
-    "motif": "nine thunder drums"
+    "look": "Six small thunder drums hang in a circle on a silver band, and they roll softly when rain is near.",
+    "motif": "six thunder drums"
    },
    "colors": [
     "#3a3f78",
@@ -13580,13 +13580,13 @@
     },
     {
      "id": "electric_01_m6",
-     "name": "Nine In A Circle",
+     "name": "Six In A Circle",
      "kind": "rain",
      "power": 36,
      "cost": 28,
      "cool": 10,
      "range": 18,
-     "text": "The nine drums rise, spread out over the foe and are struck one after another.",
+     "text": "The six drums rise, spread out over the foe and are struck one after another.",
      "stage": 3
     }
    ],
@@ -13598,7 +13598,7 @@
     "cost": 60,
     "cool": 31,
     "range": 20,
-    "text": "Nine drums play, everything stops for exactly one beat, and then the sky plays the tenth.",
+    "text": "Six drums play, everything stops for exactly one beat, and then the sky plays the seventh.",
     "stage": 4
    },
    "stages": [
@@ -13612,10 +13612,10 @@
     },
     {
      "name": "Silverthrum",
-     "look": "A great storm-furred silverback with bolt-cased forearms, a blazing yellow chest mark and a ring of nine floating drums."
+     "look": "A great storm-furred silverback with bolt-cased forearms, a blazing yellow chest mark and a ring of six floating drums."
     }
    ],
-   "motion": "He walks on his knuckles with a slow roll of the shoulders, bolt-cased forearms sparking where they touch the ground. Idle he hums and taps his knee while the nine drums turn behind his back, and he attacks like a silverback: a short sideways run, chest beaten with open hands, then both fists.",
+   "motion": "He walks on his knuckles with a slow roll of the shoulders, bolt-cased forearms sparking where they touch the ground. Idle he hums and taps his knee while the six drums turn behind his back, and he attacks like a silverback: a short sideways run, chest beaten with open hands, then both fists.",
    "home": "Cogspire",
    "soft": "ice",
    "tough": "leaf"

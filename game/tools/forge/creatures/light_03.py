@@ -260,21 +260,22 @@ def clearpart(name, G, u, w_, out, bone, pic, mirror, rough, one):
     C, al, E = pic(); return dict(name=name, v=v, n=nn, uv=uv, f=f, w=W, color=Image.fromarray((np.dstack([srgb(C.clip(0, 1)), al]) * 255 + .5).astype(np.uint8), 'RGBA'), emit=Image.fromarray((srgb(E.clip(0, 1)) * 255 + .5).astype(np.uint8)), rough=rough, double=True)
 # ------------------------------------------------------------------ the world answers: where his claw touches the ground a small fan of light opens
 FX, FZ, FR = LEG[3][0], LEG[3][2] - .06, .80
-def fanpic(S=768):
-    x, u = np.mgrid[0:S, 0:S] / (S - 1.); X0 = (x - .5) * 2 * FR; z = lerp(-.30 * FR, FR, u); r = np.hypot(X0, z) / FR; th = np.arctan2(X0, z); f = lambda a: a.reshape(S, S, 3); n_ = th / rad(15.); q = np.abs(n_ - np.round(n_)) * 2; odd = np.round(n_).astype(int) % 2; ln = np.where(odd == 0, .92, .66) * (1 - .12 * np.abs(th)); w_ = .62 * smooth(1.02, .10, r / ln); ry = smooth(w_ + .22, w_ - .10, q) * smooth(1., .45, r / ln) * smooth(1.75, 1.35, np.abs(th)); co = np.exp(-(r / .16) ** 2)
-    C = f(ramp(['#fffbe0', '#ffe68a', '#ffc04e', '#ff9468', '#ee6c9c', '#b060cc'], np.clip(r.ravel(), 0, 1))); al = np.clip(.80 * ry + .75 * co + .16 * smooth(.8, .1, r), 0, .95) * smooth(1., .8, r); return C, al, C * (.75 * al)[..., None]
+B('perch', 'root', [0, 0, 0]); pal('fan', ['#ffffff', '#fff3b8', '#ffd766', '#ffab58', '#f47c8c', '#c86cc4'], glow=(1., .30))
+for j in range(-7, 8):   # fine tapering rays that lie on the ground: they end in points, so nothing has to be cut off
+    a = j * rad(13.5); L_ = (.60 if j % 2 == 0 else .38) * (1 - .035 * abs(j)); d_ = V(np.sin(a), 0, np.cos(a)); q_ = V(np.cos(a), 0, -np.sin(a)); t_ = np.linspace(0, 1, 9)[:, None]
+    flame(V(FX, .006, FZ) + d_ * (.05 + L_ * t_) + q_ * (.018 * np.sign(j) * t_ ** 2), .0150 if j % 2 == 0 else .0095, .0030, 'fan', 'perch', side=V(0, 1, 0), m=9, seg=6)
 def trim(q, lim=.03):
     """Leave out the faces where the picture is empty, so an invisible sheet cannot lie on the floor."""
     al = np.asarray(q['color'])[..., 3] / 255.; S = al.shape[0]; al = np.asarray(Image.fromarray((al * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(2 * int(S / 90) + 1))) / 255.; u = np.clip((q['uv'][q['f']].mean(1) * S).astype(int), 0, S - 1); f = q['f'][al[u[:, 1], u[:, 0]] > lim]; k, f = np.unique(f, return_inverse=True); q = dict(q); q.update({n: q[n][k] for n in ('v', 'n', 'uv', 'w')}); q['f'] = f.reshape(-1, 3); return q
 def coronapic(S=512):
     x = np.mgrid[0:S, 0:S][1] / (S - 1.); y = np.mgrid[0:S, 0:S][0] / (S - 1.); C = ramp(['#fffbe0', '#ffeb9c', '#ffcc5a', '#ffa04e', '#ff7a6a'], x.ravel()).reshape(S, S, 3); al = .78 * smooth(1., .0, x) ** 1.7 * (.90 + .10 * np.cos(y * 2 * PI * 24)); return C, al, C * (.55 * (1 - .5 * x))[..., None]
 def clears(bi, one):
-    xs = np.linspace(-1, 1, 31); zz = np.linspace(0, 1, 31); G1 = np.stack([np.stack([np.full(31, FX + x_ * FR), np.full(31, .005), FZ + lerp(-.30 * FR, FR, zz)], 1) for x_ in xs]); out0 = [trim(clearpart('ground', G1, (xs + 1) / 2, zz, V(0, 1, 0), 'perch', fanpic, False, .95, one))]
+    out0 = []
     ca = np.linspace(-1.95, 1.95, 41); cr = np.linspace(0, 1, 7); CG = np.stack([(SC - Bk * .055 + (Ud * np.cos(a) + X_ * np.sin(a))[None] * (SR * lerp(.86, 2.25, cr))[:, None] + Bk * (.05 * cr ** 2)[:, None]) for a in ca]); out0.append(clearpart('corona', CG, (ca + 1.95) / 3.9, cr, -Bk, 'tail1', coronapic, False, .9, one))
     out = []
     for i, (G_, t_, x_) in enumerate(CLR): q = clearpart(f'beam{i}', G_, (1 - x_) / 2, t_, Bk, 'tail1', beampic if i == 0 else (lambda: (np.zeros((2, 2, 3)), np.zeros((2, 2)), np.zeros((2, 2, 3)))), False, .9, one); q2 = dict(q); q2['v'] = q['v'] * V(-1, 1, 1); q2['n'] = q['n'] * V(-1, 1, 1); q2['f'] = q['f'][:, ::-1]; out += [q, q2]
     return out0 + [dict(name='beam', v=np.vstack([q['v'] for q in out]), n=np.vstack([q['n'] for q in out]), uv=np.vstack([q['uv'] for q in out]), f=np.vstack([q['f'] + sum(len(r['v']) for r in out[:i]) for i, q in enumerate(out)]), w=np.vstack([q['w'] for q in out]), color=out[0]['color'], emit=out[0]['emit'], rough=.9, double=True)]
-B('perch', 'root', [0, 0, 0]); K.clears = clears; _wg = kit.write_glb
+K.clears = clears; _wg = kit.write_glb
 def write_glb(path, bones, parts, quality=90):
     bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + clears(bi, one), quality); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
     for m in j['materials']:

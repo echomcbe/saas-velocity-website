@@ -209,7 +209,7 @@ for r_ in range(9):
     for j in range(5):
         a = .27 * (j + .5 * (r_ % 2))
         if a > (.42 if z > .10 else .60 if z > .02 else .62): continue
-        p, n = K.hit(h(0, 0, z), V(np.sin(a), np.cos(a), 0), .3); mid = a < .03; p[0] *= not mid; K.hug(p, (n[0] * .4, 0, -1), n, lerp(.085, .125, q) * H, lerp(.020, .030, q) * H, 'crown', 'head', 'lance', .003, (.006 + .014 * q) * float(smooth(.62, .20, a) * .75 + .25), .15, mirror=not mid, m=7, nx=3)
+        p, n = K.hit(h(0, 0, z), V(np.sin(a), np.cos(a), 0), .3); mid = a < .03; p[0] *= not mid; K.hug(p, (n[0] * .4, 0, -1), n, lerp(.095, .130, q) * H, lerp(.027, .036, q) * H, 'crown', 'head', 'lance', .003, (.006 + .014 * q) * float(smooth(.62, .20, a) * .75 + .25), .15, mirror=not mid, m=7, nx=3)
 for i in range(16):   # a second row of white laps over the roots of the brow, so nothing dark looks through
     t = (i + .5) / 16; p, n = K.hit(bl(t * .80 + .03) + V(-.020 - .006 * t, 0, .006) * H, (-.10, 1, 0), .2); K.hug(p, (.40, 0, -1), n, lerp(.060, .085, t) * H, lerp(.0125, .0160, t) * H, 'crown', 'head', 'lance', .0075, .005, .22, m=7, nx=3)
 for i in range(22):   # the white of the forehead laps over the upper edge of the brow, so it grows out of the head
@@ -273,13 +273,13 @@ def fork(p, d, L_, rg, wide=.17, lv=4):   # the way of a bolt: a line broken in 
     for i in range(lv): m = (P[1:] + P[:-1]) / 2 + (a * rg.uniform(.45, 1., len(P) - 1)[:, None] * rg.choice([-1, 1], len(P) - 1)[:, None] + b_ * rg.uniform(-.5, .5, len(P) - 1)[:, None]) * L_ * wide * .52 ** i * .5; P = np.insert(P, range(1, len(P)), m, axis=0)
     return P
 def strike(p, d, L_, w, bone, rg):   # one stroke with its light in the air round it and three thinner arms
-    P = fork(p, d, L_, rg); zap(P, w, (-.34, .10, 1), bone); d = unit(V(*d)); AIR.band(P[::2], (.85, .1, .5), np.array([.050, .058, .046, .030, .010]), bone, e0=.30, e1=.30, edge=.0, streaks=1., fold=0., arc=.1, ends=(.10, .55), nx=7, m=20, mirror=True, pal='flash')
+    P = fork(p, d, L_, rg); zap(P, w, (-.34, .10, 1), bone); d = unit(V(*d)); AIR.band(P[::2], (.85, .1, .5), np.array([.050, .058, .046, .030, .010]), bone, e0=.30, e1=.30, edge=.0, streaks=1., fold=0., arc=.1, ends=(.10, .55), nx=5, m=24, mirror=True, pal='flash')
     for k, sg, q in ((4, 1, .46), (8, -1, .36), (11, 1, .24)): zap(fork(P[k], d + V(sg * rg.uniform(.6, .95), .1, rg.uniform(-.2, .2)), L_ * q, rg, .17, 3), w * .55, (-.34, .10, 1), bone)
 edge_ = lambda u, k: root(u) + wdir(u) * float(LEN(u)) * k; rg = np.random.default_rng(12)
-for i, (o, al, L_, h_, tail, sd) in enumerate((((1.16, .80, -.42), (.90, .20, .10), 1.30, .60, .10, 1), ((1.86, 1.16, -.52), (.88, .34, -.10), .92, .36, .35, 4), ((2.32, 1.52, -.62), (.84, .42, -.25), .66, .20, .50, 7))):
+for i, (o, al, L_, h_, tail, sd) in enumerate((((1.16, .80, -.42), (.90, .20, .10), 1.30, .60, .10, 1), ((1.86, 1.16, -.52), (.88, .34, -.10), .92, .36, .35, 4), ((2.20, 1.42, -.66), (.86, .36, -.30), .56, .17, .50, 7))):
     bn = AIR.bone(f'veil{i + 1}R', 'wbR', V(*o)); AIR.bone(f'veil{i + 1}L', 'wbL', V(*o) * V(-1, 1, 1)); AIR.cloud(o, al, (.42, .05, 1), L_, h_, bn, 'bank', seed=sd, tail=tail, **({} if i == 0 else dict(nu=40, nv=24)))
 for o, d, L_, w, bn in (((.96, .86, -.38), (-.02, -1, .10), .64, .0085, 'veil1R'), ((1.38, .94, -.34), (.16, -1, .08), .54, .0072, 'veil1R'), ((1.88, 1.24, -.48), (.12, -1, .05), .44, .0062, 'veil2R')):
-    AIR.halo(V(*o) + V(0, .06, .05), (.5, 0, .86), .012, .125 * (w / .0085), bn, 'flash', beams=5, beam=.15, e0=.16, power=.8, m=30, nr=5, mirror=True); strike(V(*o), d, L_, w, bn, rg)
+    AIR.halo(V(*o) + V(0, .06, .05), (.5, 0, .86), .001, .125 * (w / .0085), bn, 'flash', beams=5, beam=.15, e0=.16, power=.8, m=30, nr=5, mirror=True); strike(V(*o), d, L_, w, bn, rg)
 # ---- tail: a wide braking fan and two wind streamers
 td = unit(V(0, -.70, -.71)); tn = unit(V(0, .71, -.70)); tx = V(1, 0, 0)
 for i, a in enumerate((0, 12, 24, 36, 48, 59)): a_ = np.radians(a); K.quill(T0 + td * -.06 + tx * .012 * i - tn * .004 * i, td * np.cos(a_) + tx * np.sin(a_), tn, .90 - .014 * i, .108, 'tail', 'tail0', 'tail', bend=.04, camber=.12, twist=0. if i == 0 else -.09, mirror=i > 0, m=12)
@@ -293,8 +293,8 @@ for sg in (1, -1):
         for v in (-.10, -.035, .03, .095, .16): o = root(0) + (root(.2) - root(0)) * s_ + wdir(.05) * (v + .03 * (i % 2)); p, n = K.hit(o, wn(.05) * sg, .45); K.hug(p, wdir(.06) + V(.15, 0, 0), n, .135, .046, 'lcov', 'chest' if s_ < .1 else 'waR', 'cov', .008, .012, .16, nx=3)
 # ---- the wind he holds back: it stands between the open wings like a full sail, three broad arches over his head, ready for Crown Wind
 P = [V(.62, 1.62, -.30), V(.92, 2.00, -.22), V(1.02, 2.38, -.14), V(.86, 2.72, -.04), V(.48, 2.94, .05), V(0, 3.01, .08)]; P = catmull(P + [p * V(-1, 1, 1) for p in P[-2::-1]], 160)
-AIR.band(P, unit3(P - V(0, 1.75, -.15)) * .85 + V(0, 0, -.55), np.array([.03, .10, .19, .28, .35, .39, .40, .39, .35, .28, .19, .10, .03]), AIR.bone('veilW', 'chest', V(0, 1.5, -.2)), e0=.03, e1=.17, edge=.26, streaks=3., sway=.10, fold=.10, arc=.36, ends=(.10, .10), nx=19, m=110, seed=.5)
-AIR.ring(V(0, .07, .10), (0, 1, 0), .60, .26, 'ring1', 'root', flare=.93, e0=.10, e1=.30, edge=.05, streaks=2., fold=.10, arc=.16, twist=2, nx=13, m=90)
+AIR.band(P, unit3(P - V(0, 1.75, -.15)) * .85 + V(0, 0, -.55), np.array([.03, .10, .19, .28, .35, .39, .40, .39, .35, .28, .19, .10, .03]), AIR.bone('veilW', 'chest', V(0, 1.5, -.2)), e0=.03, e1=.16, edge=.56, streaks=3., sway=.10, fold=.10, arc=.36, ends=(.12, .12), nx=17, m=90, seed=.5)
+AIR.ring(V(0, .07, .10), (0, 1, 0), .62, .15, 'ring1', 'root', flare=.90, e0=.06, e1=.24, edge=.45, streaks=2., fold=.10, arc=.16, twist=2, nx=13, m=90)
 # ---- trousers and talons
 for A_, B_, bn, rows, k, L_, w, bk in ((LEG[0], LEG[1], 'baR', (.05, .26, .47, .68, .88, 1.05), 12, .185, .043, -.22), (LEG[1], LEG[2], 'bbR', (.12, .25, .38, .51, .64, .77), 11, .175, .034, -.50)):
     for i, t in enumerate(rows):
@@ -316,6 +316,6 @@ def step(sw):
 K.pose = dict(spine=[.04, .0, 0], neck=[.02, .08, 0], head=[.05, .12, .03], **dict(zip(('baR', 'bbR', 'bcR', 'bdR'), step(.12))), **dict(zip(('baL', 'bbL', 'bcL', 'bdL'), step(-.30))))
 K.alive = .05; 
 from wonder import wonder
-wonder(K, sky='storm', window=['front'], ends=[('prim', .76), ('sec', .80), ('stream', .74), ('tail', .80), AIR.fade], into='mist', trace='mist', flow=['stream'], colors=['#1a1f66', '#7f8cf0', '#ffffff'])
+wonder(K, sky='storm', window=['front'], ends=[('prim', .76), ('sec', .80), ('stream', .74), ('tail', .80), AIR.fade], into='mist', trace='mist', flow=['stream'], colors=['#1a1f66', '#7f8cf0', '#ffffff'], power=(0, 2.25, .10), reach=.48)
 K.lift = .05
-K.save(tris=42000)
+K.save(tris=26000)

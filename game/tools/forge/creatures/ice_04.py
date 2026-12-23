@@ -1,4 +1,4 @@
-"""ICE 4. Polar bear. ARKTOROS, the Breaker of Floes.
+"""ICE 4. Polar bear. ARKAURORA, the Breaker of Floes.
 Power: the pressure ridge on his shoulders, its slabs tear loose and hang in the air round him before they fly, Coat of Shards; where his paw comes down the ground breaks and tips up, Floe Breaker.
 ONE IDEA: he is not a bear on the pack ice, he IS the pack ice. Under his coat there is no skin, there is black winter sea; his white fur drifts on it in floes, and when he strikes they slam shut.
 WHAT CANNOT BE:

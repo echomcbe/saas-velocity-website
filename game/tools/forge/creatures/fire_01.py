@@ -95,8 +95,8 @@ el = [E_, V(1.02, 1.62, -.44), V(1.10, 1.22, -.86), V(1.04, .92, -1.12)]; fl = [
 K.sheet(F + [el, fl], ['wcR'] * 4 + ['wbR', 'chest'], .05, .20, 0, 26, 9, (0, 0, -1), .985)
 # ---- his power. The fire gathers in the throat: it lies on the back of the tongue and is hidden as soon as he shuts his mouth
 def blob(c, r, sq, kind, bone, mirror=False, n=9, m=14): a, q = np.linspace(-np.pi / 2, np.pi / 2, n), np.arange(m) / m * 2 * np.pi; v = np.stack([np.outer(np.cos(a), np.cos(q)), np.outer(np.sin(a), np.ones(m)), np.outer(np.cos(a), np.sin(q))], 2).reshape(-1, 3); f = np.array([x for i in range(n - 1) for j in range(m) for k in [(j + 1) % m] for x in ([i * m + j, (i + 1) * m + j, i * m + k], [i * m + k, (i + 1) * m + j, (i + 1) * m + k])]); K.parts.append(((v * V(*sq) * r + c, f, np.clip(.30 - .30 * v[:, 2], 0, 1)), kind, bone, mirror))
-blob(h(0, -.070, .200), .056 * H, (.85, .72, 1.25), 11, 'jaw')
-for x, y, z, d, L_, w in ((0, -.080, .235, (0, .10, 1), .30, .030), (.022, -.078, .220, (.10, .16, 1), .26, .026), (.034, -.080, .190, (.16, .06, 1), .22, .022), (.010, -.066, .215, (.02, .24, 1), .20, .022)): K.flame(h(x, y, z), d, L_ * H, w * H, 'jaw', curl=(0, .22, 0), mirror=x > 0, mat=11)
+blob(h(0, -.070, .200), .056 * H, (.85, .72, 1.25), 7, 'jaw')
+for x, y, z, d, L_, w in ((0, -.080, .235, (0, .10, 1), .30, .030), (.022, -.078, .220, (.10, .16, 1), .26, .026), (.034, -.080, .190, (.16, .06, 1), .22, .022), (.010, -.066, .215, (.02, .24, 1), .20, .022)): K.flame(h(x, y, z), d, L_ * H, w * H, 'jaw', curl=(0, .22, 0), mirror=x > 0, mat=7)
 HN = [[(.080, .070, .00), (.130, .215, -.14), (.225, .345, -.38), (.275, .560, -.66), (.225, .860, -.86), (.150, 1.08, -.92)], [(.115, .030, -.05), (.245, .090, -.20), (.385, .130, -.42), (.450, .270, -.66), (.430, .420, -.78)]]
 for pts, r_, js in ((HN[0], .046, (9, 15, 21, 27, 33, 39, 45, 51)), (HN[1], .034, (14, 23, 32, 41, 50))):      # thin flames that run up the back of the horns
     C = catmull([h(*q) for q in pts], 60)
@@ -105,9 +105,8 @@ for i in range(11):                                              # and along the
     j = int((i + .5) / 11 * 58); T = unit(sp[j + 1] - sp[max(0, j - 1)]); u = unit(np.cross(T, V(1, 0, 0))); u = u if u[1] > 0 else -u; bn = 'chest' if i < 2 else 'spine' if i < 4 else 'hips' if i < 5 else 'tail0' if i < 7 else 'tail1' if i < 10 else 'tail2'
     for sg in (0, 1): a = .30 * sg; n_ = u * np.cos(a) + V(np.sin(a), 0, 0); q, sn = K.hit(sp[j], n_, .5); q[0] = q[0] if sg else 0.; K.flame(q - n_ * .02, n_ * .8 - T * -.15 + V(0, .25, -.75), (.34 - .012 * i) * (.70 if sg else 1.) * (1 if i % 2 else .8), .034 - .0012 * i, bn, curl=(0, .5, 0), mirror=bool(sg))
 ER_ = np.random.default_rng(17)
-for i in range(34): q = V(*[(1.0, .9, .5), (-.9, 1.1, .3), (.7, 1.5, -1.1), (-1.0, .8, -1.2)][i % 4]) + ER_.uniform(-1, 1, 3) * V(.55, .75, .55) * (1, .7)[i % 2]; blob(q, ER_.uniform(.008, .019), (1, 2.0, 1), 13, f'orb{i % 4}', n=3, m=4)
-def ground(c, r0, r1, rows=9, m=60): rr, a = np.meshgrid(np.linspace(0, 1, rows) ** .85, np.arange(m) / m * 2 * np.pi, indexing='ij'); e_ = 1 + .34 * (noise3(np.c_[np.cos(a[0]), np.sin(a[0]), 0 * a[0] + 9], 2.6, 3) - .5) * 2; v = np.stack([c[0] + rr * r0 * e_ * np.cos(a), .0085 - .014 * rr ** 6, c[2] + rr * r1 * e_ * np.sin(a)], -1).reshape(-1, 3); f = np.array([x for i in range(rows - 1) for j in range(m) for k in [(j + 1) % m] for x in ([i * m + j, (i + 1) * m + j, i * m + k], [i * m + k, (i + 1) * m + j, (i + 1) * m + k])]); g = np.cross(v[f[5, 1]] - v[f[5, 0]], v[f[5, 2]] - v[f[5, 0]]); f = f if g[1] > 0 else f[:, ::-1]; K.parts.append(((v, f, rr.ravel()), 12, 'perch', False))
-ground(V(0, 0, -.44), 1.0, .92)
+for i in range(34): q = V(*[(1.0, .9, .5), (-.9, 1.1, .3), (.7, 1.5, -1.1), (-1.0, .8, -1.2)][i % 4]) + ER_.uniform(-1, 1, 3) * V(.55, .75, .55) * (1, .7)[i % 2]; blob(q, ER_.uniform(.008, .019), (1, 2.0, 1), 4, f'orb{i % 4}', n=3, m=4)
+GC, GR = V(0, 0, -.40), 1.30
 # ---- paint
 X = hexc; COAL, EMB, WINE, CRIM, GOLD, AMB, ORG, YEL, RED, IVO, INK = X('#3a222b'), X('#1c1118'), X('#7a1b22'), X('#b3262a'), X('#f6b04a'), X('#b9551c'), X('#ff6408'), X('#ffd042'), X('#c21a08'), X('#f3e7cf'), X('#0d0609')
 def unit3(a): return a / (np.linalg.norm(a, axis=1, keepdims=True) + 1e-9)
@@ -134,16 +133,16 @@ def skin_paint(P, N):
     hm = hm + f * np.where(so_, .0016 * gr + .0030 * np.exp(-(sx / .16) ** 2), .0022 * np.sin(sx * 7 + t * 5)); ge = np.where(T == 5, np.maximum(rim, smooth(.86, 1., t)) * .42, np.where(T == 3, smooth(.45, 1., t) * .55, np.where(T == 4, smooth(.80, 1., t) * .4, 0.))); fl_ = f * (T < 3); em = em * (1 - f)[:, None] + g * (fl_ * lerp(.42, .30, smooth(0, .9, t)))[:, None] + ORG * (f * ge)[:, None]
     lp = np.exp(-(np.linalg.norm((P - V(0, 1.80, 1.12)) / V(.30, .42, .36), axis=1)) ** 2) * smooth(-.1, .7, N[:, 2]) * (P[:, 1] < 2.02) * (P[:, 1] < K.my(P) - .02); jl = smooth(.42, .10, np.linalg.norm(np.c_[x, y, z] - V(0, -.11, .26), axis=1)) * smooth(-.02, -.06, dy) * smooth(.1, .8, N[:, 1] + .4) * hd; em = em + (c * .6 + .10 * X('#ff9a3c')) * X('#ffb060') * (np.maximum(lp * .75, jl * .60))[:, None]
     return c, hm, np.where(bl > .5, .56, .66), em
-def hard_paint(k, P, s, N, ed):
-    if k == 11: t = np.clip(s + .16 * (noise3(P, 30., 2) - .5), 0, 1); g = mix(X('#fff6d8'), X('#ffd27a'), smooth(.05, .30, t)); g = mix(g, X('#ff9526'), smooth(.28, .62, t)); g = mix(g, X('#ff4a0c'), smooth(.65, 1., t)); return g, s * 0, s * 0 + .7, g * lerp(1.15, .80, t)[:, None]
-    if k == 13: g = mix(X('#ff9c2a'), X('#ff4a0c'), smooth(0, .6, s)); return g, s * 0, s * 0 + .7, g * .9
-    if k == 12:
+def hard_paint(k, P, s, N, ed):      # the library paints the kinds 1 to 9 only
+    if k == 7: t = np.clip(s + .16 * (noise3(P, 30., 2) - .5), 0, 1); g = mix(X('#fff6d8'), X('#ffd27a'), smooth(.05, .30, t)); g = mix(g, X('#ff9526'), smooth(.28, .62, t)); g = mix(g, X('#ff4a0c'), smooth(.65, 1., t)); return g, s * 0, s * 0 + .7, g * lerp(1.15, .80, t)[:, None]
+    if k == 4: g = mix(X('#ff9c2a'), X('#ff4a0c'), smooth(0, .6, s)); return g, s * 0, s * 0 + .7, g * .9
+    if k == 8:
         _, i, e = cracks(P * V(1, 0, 1), .26, 4, .6); n1, n2 = noise3(P, 6., 3) - .5, noise3(P, 40., 3) - .5; c = mix(X('#120b0e'), X('#43323a'), np.clip(.42 + .55 * (i - .5) + .5 * n1 + .5 * n2, 0, 1)); h_ = smooth(1.02, .40, s + .35 * n1); w_ = lerp(.008, .044, h_); hot = smooth(w_, w_ * .3, e) * smooth(.02, .2, h_); ha = smooth(w_ * 4.5, w_, e) * h_; hc_ = mix(X('#8a1a06'), X('#ff5410'), smooth(0, .5, h_)); hc_ = mix(hc_, X('#ffb040'), smooth(.5, 1., h_)); c = mix(mix(c, X('#7a1c08'), ha * .8), hc_, hot); return c, -.009 * smooth(.09, .0, e) + .004 * n2, s * 0 + .8, ORG * (ha * .30)[:, None] + hc_ * (hot * .95)[:, None]
     if k == 9: g = mix(X('#7a0f12'), X('#e2472a'), smooth(.2, .9, s)); return g, s * 0, s * 0 + .5, g * .22
     if k == 3: g = fire(.30 + s * .70); return g, s * 0, s * 0 + .7, g * .42
     if k == 5:
         w = s * 26; fr_ = w - np.floor(w); c = mix(COAL, WINE, smooth(-.2, .9, N[:, 1]) * .7); c = mix(c, CRIM, smooth(.5, 1., fr_) * .22) * (1 - .45 * smooth(.16, .0, fr_))[:, None]; return c, .004 * smooth(0, .3, fr_), s * 0 + .64, c * 0
-    if k == 1: gr = .5 + .5 * np.cos(s * 94); c = mix(X('#2a1518'), X('#8a5638'), smooth(.04, .26, s)); c = mix(c, IVO, smooth(.20, .62, s)); c = c * (1 - .42 * gr * (1 - s) ** .6)[:, None]; return c, -.0012 * gr * (1 - s), s * 0 + .44, c * 0
+    if k == 1: gr = .5 + .5 * np.cos(s * 94); c = mix(X('#2a1518'), X('#8a5638'), smooth(.04, .26, s)); c = mix(c, IVO, smooth(.20, .62, s)); c = c * (1 - .42 * gr * np.clip(1 - s, 0, 1) ** .6)[:, None]; return c, -.0012 * gr * (1 - s), s * 0 + .44, c * 0
     return np.tile(IVO, (len(P), 1)) * lerp(.62, 1., smooth(0, .4, s))[:, None], s * 0, s * 0 + .4, np.zeros((len(P), 3))
 SUN = (2.02, 2.16, .34)
 def sheet_paint(r, u, t, n, P):
@@ -161,4 +160,16 @@ def sheet_paint(r, u, t, n, P):
     return g, -.002 * vn - .001 * v2, t * 0 + .60, g * (lerp(.10, .40, smooth(.1, 1., t)) * (1 - bg) * (1 - .5 * vn) + .58 * lit)[:, None]
 from wonder import wonder
 wonder(K, trace='sparks', power=tuple(h(0, -.075, .42)), reach=.34)
+import kit as kit_, struct
+def ground_card(bn, bi, one, S=640, m=9):
+    """The ground cracks and glows under him. A flat card with a soft edge, so it lies in the floor instead of on it. Picture only: the game hides the bone."""
+    x, z = np.meshgrid(np.linspace(-1, 1, S), np.linspace(-1, 1, S)); P = np.stack([GC[0] + x * GR, 0 * x, GC[2] + z * GR], -1).reshape(-1, 3); r = np.hypot(x, z).ravel(); n = noise3(P, 3.0, 4) - .5; c, _, _, e = hard_paint(8, P, np.clip(r * 1.05, 0, 1), P, None); a = smooth(.96, .40, r + .55 * n) * .94; g = np.linspace(-1, 1, m); gx, gz = np.meshgrid(g, g); v = np.stack([GC[0] + gx * GR, 0 * gx + .004, GC[2] + gz * GR], -1).reshape(-1, 3)
+    f = np.array([t for i in range(m - 1) for j in range(m - 1) for o in [i * m + j] for t in ([o, o + m, o + 1], [o + 1, o + m, o + m + 1])]); uv = np.stack([(gx + 1) / 2, (gz + 1) / 2], -1).reshape(-1, 2); q = lambda z_: (np.clip(z_, 0, 1).reshape(S, S, -1) * 255 + .5).astype(np.uint8); return dict(name='steam_ground', v=v, n=np.tile(V(0, 1, 0), (len(v), 1)), uv=uv, f=f, w=one(len(v), 'perch'), color=Image.fromarray(q(np.c_[srgb(c), a]), 'RGBA'), emit=Image.fromarray(q(srgb(e * a[:, None]))), rough=.9, double=False)
+K.extra = [ground_card]; _wg = kit_.write_glb
+def write_glb(path, bones, parts, *a, **k):
+    bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + [g(bn, bi, one) for g in K.extra], *a, **k); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
+    for m in j['materials']:
+        if m['name'][:5] == 'steam': m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
+    j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
+kit_.write_glb = write_glb
 K.done(out, tex, skin_paint, hard_paint, sheet_paint, res=.0070, tris=100000)

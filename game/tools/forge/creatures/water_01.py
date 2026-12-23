@@ -14,6 +14,7 @@ pair in the opposite phase, the neck leading the turn and the tail fan steering 
 import sys, os, io, json, struct; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from plans import *
 import kit, hero, forge
+from eyes import alive
 from scipy.ndimage import map_coordinates
 GLOW = '#3f8f9f'; X = hexc; TAU = 6.283185
 ABYSS, DEEP, TEAL, SEA, AQUA, FOAM, PEARL, SHADE, LIGHT = [X(q) for q in ('#062530', '#0a3a48', '#0f5a69', '#1b8c97', '#4fd3d6', '#c9f3ea', '#f4f0e2', '#8fc3c4', '#7dfff0')]
@@ -41,7 +42,10 @@ def iris(x, y, shape, **k):
     n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 120)[:-1, :2]).reshape(n); ix, iy, ir = .06, .02, .60; dx, dy = x - ix, y - iy; r = np.hypot(dx, dy) / ir; a = np.arctan2(dy, dx); fb = .5 + .5 * np.sin(a * 46 + 5 * np.sin(a * 7) + r * 3); f2 = .5 + .5 * np.sin(a * 23 + 2)
     I = ramp([X('#eafff4'), X('#7ff0e2'), X('#22b3ba'), X('#0b6c80'), X('#04303e')], np.clip(r, 0, 1).ravel() ** 1.15).reshape(*n, 3); I = I * (.80 + .30 * fb * smooth(.2, .7, r) + .10 * f2)[..., None]; I = mix(I, X('#c8fff0'), smooth(.20, -.55, dy) * smooth(1., .55, r) * .55); I = mix(I, X('#021119'), smooth(.86, 1.0, r)); W = mix(np.broadcast_to(X('#0b3f4c'), I.shape), X('#05222c'), smooth(1.0, 1.6, r)); c = mix(W, I, smooth(1.03, .97, r))
     pw = .135 * np.sqrt(np.clip(1 - (dy / (ir * .84)) ** 2, 0, 1)) * ir / .6; pm = smooth(.018, -.010, np.abs(dx) - pw) * (np.abs(dy) < ir * .84); c = mix(c, X('#01090e'), pm); sh = smooth(-.34, -.02, d) * smooth(-.10, .30, y); c = c * (1 - .62 * sh)[..., None]; g = (smooth(1.0, .55, r) * (1 - pm) * (1 - .7 * sh))[..., None]; e = c * g * .50
-    h1 = smooth(1.08, .90, np.hypot(dx + .155, (dy - .170) * 1.15) / .088); h2 = smooth(1.2, .5, np.hypot(dx - .19, (dy + .22) * 1.4) / .085) * .45; c = mix(c, V(1, 1, 1), np.maximum(h1, h2)); e = mix(e, V(1, 1, 1), h1 * .9); inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X('#021219'), c.shape), c, inn); e = e * inn[..., None]; up = .12 * (.55 + .85 * smooth(-.25, .25, y)); return np.dstack([c, smooth(.012, -.012, d - up)]), e
+    # no ring round the eye: the lid is skin and ends in skin colour, only a thin warm dark crease lies inside it
+    lidc = mix(np.broadcast_to(mix(ABYSS, DEEP, .62), c.shape), mix(DEEP, TEAL, .35), smooth(-.02, .05, d)); inn = smooth(.018, -.030, d + .015); c = mix(lidc, c, inn); e = e * inn[..., None]; up = .030 + .022 * smooth(-.25, .25, y)
+    return alive(np.dstack([c, smooth(.012, -.012, d - up)]), e, x, y, iris=EYE_AT, pupil=(.20, .90), edge=.045)
+EYE_AT = (ix_, iy_, ir_) = (.06, .02, .60)
 hero.eye_paint = iris
 K_ROOT = (-.12, 0, -.13); K = Plesio('water_01'); K.lift = .85; B = K.b.bone; b = K.b
 # ------------------------------------------------ the spine line, tail to nape: z, y, half width, half height
@@ -97,7 +101,7 @@ sl('jaw', (0, -.102, .00), (0, -.106, .28), .108, .078, .035, .029, .04); sl('ja
 K.b.cut('head', h(.152, .034, .215), np.array([.040, .038, .080]) * H, .030 * H, rot(0, 24, 0)); K.b.cut('head', h(.128, -.056, .200), np.array([.030, .016, .085]) * H, .030 * H, rot(4, 20, 0)); K.nz = .53; K.nos = []; K.mouth(-.084, .110, .58, .0052, .22, 2.6); K.mz = (.128, K.mz[1])
 K.look('noble', at=(.108, .036, .215), look=(.70, .08, .72), size=.082, top='#0a7486', low='#a6fbee', slit=.17, tall=.88, tilt=11, lid=0, lash='#021219', pupil='#021016', glow=.70)
 # the upper lid: a slim fold that starts at nothing in the inner corner, swells over the pupil and runs out behind the eye
-E_ = K.dec[-1]; tp = E_['shape'][:int(np.argmax(E_['shape'][:, 0])) + 1]; tc = catmull(np.c_[tp, tp[:, 0] * 0], 15)[:, :2] + V(0, .13); tq = K.drop(b.arrays(), E_['o'] + (E_['u'] * tc[:, :1] + E_['v'] * tc[:, 1:]) * E_['z'], E_['d']); tr = np.interp(np.linspace(0, 1, 15), [0, .25, .6, 1], [.0025, .0085, .0125, .005]) * H
+E_ = K.dec[-1]; sh_ = np.array(E_['shape'], float); ends_ = np.interp(sh_[:, 0], [sh_[:, 0].min(), sh_[:, 0].max()], [sh_[np.argmin(sh_[:, 0]), 1], sh_[np.argmax(sh_[:, 0]), 1]]); E_['shape'] = np.c_[sh_[:, 0], np.where(sh_[:, 1] > ends_, ends_ + (sh_[:, 1] - ends_) * .80, sh_[:, 1])]; tp = E_['shape'][:int(np.argmax(E_['shape'][:, 0])) + 1]; tc = catmull(np.c_[tp, tp[:, 0] * 0], 15)[:, :2] + V(0, .085); tq = K.drop(b.arrays(), E_['o'] + (E_['u'] * tc[:, :1] + E_['v'] * tc[:, 1:]) * E_['z'], E_['d']); tr = np.interp(np.linspace(0, 1, 15), [0, .25, .6, 1], [.0025, .0085, .0125, .005]) * H
 for i in range(1, 14): b.cap('head', tq[i] - E_['d'] * tr[i] * .3, tq[i + 1] - E_['d'] * tr[i + 1] * .3, tr[i], tr[i + 1], .012 * H)
 K.freeze()
 # ------------------------------------------------ the wave that grows out of the spine and breaks towards her head

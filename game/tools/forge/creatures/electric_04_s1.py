@@ -36,11 +36,9 @@ BK = catmull([V(0, y, z) for y, z in at2(((-.030, .200), (-.060, .370), (-.120, 
 for i in range(0, 20, 2): c('head', BK[i], BK[i + 2], br_(i / 20), br_((i + 2) / 20), .035)
 for i in range(8, 20, 3): c('jaw', BK[i] - UP * br_(i / 20) * .60, BK[min(20, i + 3)] - UP * br_(min(20, i + 3) / 20) * .55 - V(0, 0, .02 * (i > 16)), .030, .024, .015)
 if not S2: e('head', tuple(BK[-1] + V(0, .016, .004)), (.072, .060, .056), .020)  # the round nose tip, much too big for the rest
-EY, ER, D0 = at2((V(.2150, .0400, .1950), .0980, unit(V(.66, .04, .75))), (V(.1750, .0500, .1650), .0790, unit(V(.66, .03, .75)))); LK = ER / .0585; U0 = unit(np.cross(UP, D0)); V0 = np.cross(D0, U0); borrow(G_, GP, 'onball', 'lid')
+EY, ER, D0 = at2((V(.2150, .0400, .1950), .0980, unit(V(.66, .04, .75))), (V(.1750, .0500, .1650), .0790, unit(V(.66, .03, .75)))); LK = ER / .0585; U0 = unit(np.cross(UP, D0)); V0 = np.cross(D0, U0); borrow(G_, 'electric_03_s1', 'shell')
 if S2: c('head', (.040, .130, .260), (.150, .135, .225), .040, .044, .040); c('head', (.150, .135, .225), (.265, .150, .090), .044, .032, .045)  # a straight heavy ledge: nobody shall see that it is not really angry
-b.cut('head', h(*(EY + D0 * ER * .95)), V(1.02, at2(.80, .66), .70) * ER * H, .024 * H, np.stack([U0, V0, D0], 1)); b.ell('head', h(*EY), V(1, 1, 1) * ER * H, .004 * H)
-if S2: lid([(-.0520, .0080), (-.034, .0140), (.000, .0185), (.032, .0240), (.0530, .0180)], .0180, 1.03, .012); lid([(-.0520, -.0060), (-.034, -.0290), (.000, -.0370), (.033, -.0290), (.0530, .0000)], .0140, 1.0, .014)
-else: lid([(-.0530, .0010), (-.036, .0170), (-.002, .0230), (.032, .0170), (.0530, -.0010)], .0150, 1.03, .012); lid([(x, y + .017) for x, y in [(-.0500, .0010), (-.034, .0170), (-.002, .0230), (.030, .0170), (.0500, -.0010)]], .0170, 1.015, .016); lid([(-.0530, -.0100), (-.034, -.0310), (.000, -.0385), (.033, -.0310), (.0530, -.0080)], .0125, 1.0, .014)
+shell(0., -.14, 1.0, .60, 1.12, 9.) if S2 else shell(0., -.20, .96, .60, 1.12)
 K.my = lambda P: K.hc[1] + np.interp(K.hp(P)[:, 2], BK[:, 2], BK[:, 1] - np.array([br_(t) for t in np.linspace(0, 1, 21)]) * .38) * H; K.mz = at2((.52, .72), (.75, 1.10)); mark('face', i0); K.dec.append(dict(o=h(*(EY + D0 * ER)), d=D0, z=ER * .9 * H))
 borrow(G_, GP, 'eyeballs', change={'eyeballs': [("RI, PU = 77., 40.", "RI, PU = 77., (38. if S2 else 46.)"), ("top=.22", "top=(.20 if S2 else .26)")]})
 K._eyes = eyeballs; NP0 = len(b.p); K.freeze(); K.hit = lambda o, d, far=.9: _ray(K.base, np.asarray(o, float), np.asarray(unit(d), float), float(far)); BASE = b.arrays()[:NP0]; LAB = np.zeros(NP0, int)

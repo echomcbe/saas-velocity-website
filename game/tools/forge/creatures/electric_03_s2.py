@@ -24,10 +24,9 @@ mark('shield', i0)
 # ------------------------------------------------------------ head: the golden capsule of the grub, now with a ridge, a brow and a short wedge of a mouth
 i0 = len(b.p); e('head', (0, .040, -.010), (.350, .310, .320), .05); e('head', (.200, -.095, .110), (.180, .170, .180), .07); e('head', (0, -.105, .255), (.165, .110, .135), .06); e('head', (0, -.150, .330), (.105, .042, .070), .03); e('jaw', (0, -.205, .235), (.100, .045, .110), .03)
 c('head', (0, .305, -.120), (.200, .300, -.130), .046, .048, .05); c('head', (.200, .300, -.130), (.375, .205, -.150), .048, .034, .05); c('head', (.375, .205, -.150), (.455, .230, -.215), .032, .012, .02); c('head', (0, .0, .330), (0, .24, .10), .024, .040, .06)
-EY, ER = V(.222, .015, .215), .1300; LK = ER / .092; D0 = unit(V(.48, .02, .88)); U0 = unit(np.cross(UP, D0)); V0 = np.cross(D0, U0); borrow(G_, GP, 'onball', 'lid')
+EY, ER = V(.222, .015, .215), .1300; LK = ER / .092; D0 = unit(V(.48, .02, .88)); U0 = unit(np.cross(UP, D0)); V0 = np.cross(D0, U0); borrow(G_, 'electric_03_s1', 'shell')
 c('head', (.050, .105, .315), (.170, .165, .300), .024, .030, .06); c('head', (.170, .165, .300), (.330, .185, .170), .030, .024, .06)
-b.cut('head', h(*(EY + D0 * .085)), V(.118, .108, .070) * H, .022 * H, np.stack([U0, V0, D0], 1)); b.ell('head', h(*EY), V(1, 1, 1) * ER * H, .004 * H)
-lid([(-.083, .012), (-.048, .043), (-.004, .063), (.044, .062), (.086, .030)], .0165, 1.03, .012); lid([(-.083, -.018), (-.045, -.050), (.004, -.063), (.050, -.053), (.086, -.018)], .0145, 1.02, .012)
+shell(.02, -.06, 1.0, .72, tilt=9)
 e('head', (.205, -.140, .225), (.100, .085, .100), .05); mark('head', i0)
 # ------------------------------------------------------------ six short legs: roots that have not found their length yet
 LEG = [[V(.115, .400, .215), V(.285, .455, .335), V(.350, .235, .455)], [V(.150, .385, .080), V(.375, .455, .085), V(.480, .215, .110)], [V(.145, .385, -.060), V(.355, .450, -.170), V(.455, .215, -.300)]]; TIP = [V(.385, .062, .530), V(.545, .062, .135), V(.530, .062, -.400)]; i0 = len(b.p)
@@ -86,7 +85,7 @@ CY = hexc('#4fe6ff'); SI = []; GAP_[0] = .016; fork(np.array([.03, .010]), [1., 
 IT = cKDTree(np.vstack([ip(P) for P, _ in SI])); IW = np.concatenate([np.interp(np.linspace(0, len(R) - 1, 160), np.arange(len(R)), R) for _, R in SI]); SOFT = ['#f8e6c4', '#eebf86', '#c97f6e', '#7d4a86', '#3f2a68', '#2a1c4c']
 K.coat('#e8d8d0', '#b9a5cc', '#fff0dc', 'slick', .05, nose=None, mouthc='#2a1420', rough=.6); skin0 = K._skin
 def skin(P, N):
-    c0, hm, ro, em = skin0(P, N); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; q = K.hp(P); X = np.abs(q[:, 0]); O = owner(BASE, P); lb = LAB[O[:, 0].astype(int)]; n1, n2, n3 = noise3(P, 7., 4) - .5, noise3(P, 30., 3) - .5, noise3(P, 80., 2) - .5; Nm = np.c_[N[:, 0] * np.sign(P[:, 0] + 1e-9), N[:, 1:]]; ao = np.clip(field(BASE, A + Nm * .035) / .035, 0, 1); em = np.zeros((len(P), 3)); up = np.clip(N[:, 1] * .5 + .5, 0, 1)
+    c0, hm, ro, em = skin0(P, N); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; q = K.hp(P); X = np.abs(q[:, 0]); O = owner(BASE, P); lb = LAB[O[:, 0].astype(int)]; lb = np.where((lb == 0) & (q[:, 2] > .02) & (np.linalg.norm(q / V(.50, .50, .60), axis=1) < 1), 2, lb); n1, n2, n3 = noise3(P, 7., 4) - .5, noise3(P, 30., 3) - .5, noise3(P, 80., 2) - .5; Nm = np.c_[N[:, 0] * np.sign(P[:, 0] + 1e-9), N[:, 1:]]; ao = np.clip(field(BASE, A + Nm * .035) / .035, 0, 1); em = np.zeros((len(P), 3)); up = np.clip(N[:, 1] * .5 + .5, 0, 1)
     # belly: the skin of the grub, the light still goes round in it
     li = np.clip(.14 + .30 * N[:, 1] + .46 * ao + .26 * n1 + .05 * n2, 0, 1); c_ = ramp(['#4a3a7e', '#8670b4', '#c4aecb', '#ecdccf', '#fff3df'], li); hm = .0010 * n2 + .0006 * n3; ro = np.full(len(P), .62)
     bd = lb == 0; fold = bd * smooth(.80, .25, ao) * smooth(.05, -.10, P[:, 2]); wm = bd * np.exp(-(np.linalg.norm((P - V(0, .50, -.22)) / V(.26, .20, .26), axis=1)) ** 3); c_ = mix(c_, hexc('#6fa8ff'), wm * .30); c_ = mix(c_, hexc('#7fe6ff'), fold * .70); em = em + hexc('#4a8cff') * (wm * .16)[:, None] + CY * (fold * .40)[:, None]

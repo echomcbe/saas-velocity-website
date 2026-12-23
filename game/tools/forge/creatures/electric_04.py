@@ -228,4 +228,4 @@ from wonder import wonder
 def amber(A, N, q, P):  # the back is one window into amber, only the lit pits stay free
     return dome(A) * (LAB[owner(BASE, P)[:, 0].astype(int)] == 0) * smooth(.040, .056, SOCK.query(A, workers=-1)[0]), 0, 0.
 wonder(K, sky='amber', window=[amber], colors=['#5a1430', '#f0761e', '#ffe08a'], heart=(0, .62, -.10), ends=[('halo', -.10, 1.)], into='light', trace='sparks', power='ring0', reach=.42)
-K.save(tris=70000)
+K.save(tris=66000)

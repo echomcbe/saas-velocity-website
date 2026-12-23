@@ -18,11 +18,11 @@ stretch(G_, F4, 'K.S, K.L, K.H', M_ + 'thin things', change=[('.42, .2, .92', '.
 stretch(G_, F4, 'SHEETS = []', M_ + 'the fan')
 # ================================================================ the tail: a bare quill, and on it three notes that all lean the same way
 stretch(G_, F4, 'FW3 = ', 'for i in range(12)')
-note(4, .60, .086, 'fana', .000); note(25, .70, .092, 'fanb', .010); note(47, .56, .082, 'fand', .020, .16)
+note(4, .60, .086, 'fana', .000); note(25, .70, .092, 'ringb', .010); note(47, .56, .082, 'fand', .020, .16)
 for i, (ph, L) in enumerate(((-26, .20), (-12, .27), (2, .22), (18, .25), (38, .19))): note(ph, L, .034, ('fanb', 'fana', 'fanc')[i % 3], .030 + .003 * i, .0)      # pin feathers at the root
 # ================================================================ feathers, half a mask, the first row of a cape, small wings
 stretch(G_, F4, "KU, KV, KZ", M_ + 'the jewel mask', change=[(', V(.128, .010, -.090), V(.060, -.004, -.150)]', ', V(.148, .020, -.040)]'), ('.046)), lambda P, N', '.050)), lambda P, N'), ('lift=lambda P, N: np.where(z_(P) == 2, .10, .16)', 'lift=lambda P, N: np.where(z_(P) == 2, .15, .26)'), ('sway=.08', 'sway=.16')])
-stretch(G_, F4, 'for row, (rr, As, L, w)', M_ + 'the cape', change=[('np.linspace(-78, 118, 12), .050', 'np.linspace(-78, 22, 7), .050'), ('np.linspace(-58, 92, 9), .062', 'np.linspace(-58, -6, 4), .062'), ('(.046, .010, .080)', '(.050, .002, .120)')])
+stretch(G_, F4, 'for row, (rr, As, L, w)', M_ + 'the cape', change=[('np.linspace(-78, 118, 11), .048', 'np.linspace(-78, 22, 6), .050'), ('np.linspace(-58, 92, 8), .064', 'np.linspace(-58, -6, 3), .062'), ('(.046, .010, .080)', '(.050, .002, .120)')])
 stretch(G_, F4, 'for row, (y, z, As, L, w)', M_ + 'small wings', change=[('((.470, -.030, (10, 34, 58, 82), .185, .040), (.515, -.012, (0, 22, 44, 66, 88), .165, .037), (.560, .012, (12, 34, 56, 78, 100), .135, .032))', '((.505, -.020, (14, 46, 78), .125, .034), (.545, .004, (0, 34, 70), .095, .028))')])
 stretch(G_, F4, 'NW = unit(', M_ + 'the voice', change=[('lerp(.36, .19, a)', 'lerp(.25, .15, a)'), ('lerp(.20, .13, a)', 'lerp(.15, .10, a)')])
 # ================================================================ the voice breaks: the ring has gaps, one hoop is bent

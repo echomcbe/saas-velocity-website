@@ -31,13 +31,8 @@ if S2:  # lanky: a long nose, a jaw that hangs a little, one heavy fold over the
     c('head', (.040, .080, .330), (.095, .150, .170), .018, .030, .05); c('head', (.095, .150, .170), (.155, .170, .000), .030, .026, .05)
 else:  # a round tadpole head, all eyes, and one small round hole of a mouth
     e('head', (0, .020, -.010), (.300, .255, .300), .06); e('head', (0, -.060, .200), (.190, .130, .150), .08); e('jaw', (0, -.165, .150), (.125, .060, .130), .05); e('head', (.170, -.050, .060), (.130, .130, .160), .07); EY, ER, D0 = V(.2050, .0500, .1650), .1280, unit(V(.66, .06, .75))
-LK = ER / .064; U0 = unit(np.cross(UP, D0)); V0 = np.cross(D0, U0); b.cut('head', h(*(EY + D0 * ER * .85)), V(.92, .84, .52) * ER * H, .022 * H, np.stack([U0, V0, D0], 1)); b.ell('head', h(*EY), V(1, 1, 1) * ER * H, .003 * H)
-def onball(x, y, k=1.): x, y = x / ER, y / ER; return EY + (U0 * x + V0 * y + D0 * np.sqrt(max(0., 1 - x * x - y * y))) * ER * k
-def lid(pts, r_, k, sm):
-    Q = catmull([onball(x * LK, y * LK, k) for x, y in pts], 17)
-    for i in range(16): t = np.sin(np.pi * (i + .5) / 16) ** .5; c('head', Q[i], Q[i + 1], r_ * LK * (.60 + .40 * t), r_ * LK * (.60 + .40 * t), sm * LK)
-if S2: lid([(-.055, .000), (-.034, .013), (.000, .023), (.034, .029), (.056, .022)], .0115, 1.03, .010); lid([(-.055, -.010), (-.030, -.034), (.002, -.043), (.034, -.035), (.056, .004)], .0100, 1.02, .010)
-else: lid([(-.055, .012), (-.036, .036), (.000, .048), (.036, .038), (.056, .012)], .0085, 1.02, .010); lid([(-.055, -.012), (-.034, -.037), (.002, -.047), (.036, -.037), (.056, -.010)], .0085, 1.01, .010)
+LK = ER / .064; U0 = unit(np.cross(UP, D0)); V0 = np.cross(D0, U0); borrow(G_, 'electric_03_s1', 'shell')
+shell(.0, -.12, 1.0, .62, 1.09, 10.) if S2 else shell(0., .02, .98, .88, 1.08)
 A1 = b.arrays(); fz = lambda x, y: float((_ray(A1, h(x, y, .04), V(0, 0, 1.), .8)[0][2] - K.hc[2]) / H)
 if S2: MO = None; K.my = lambda P: K.hc[1] + (HG[1] - np.tan(np.radians(8.5)) * (K.hp(P)[:, 2] - HG[2])) * H; K.mz = (9., 9.1)
 else: MO = V(0, -.105, fz(0, -.105)); b.cut('jaw', h(*(MO + V(0, 0, .010))), V(.050, .046, .062) * H, .016 * H); K.my = lambda P: np.full(len(P), K.hc[1] - .105 * H); K.mz = (9., 9.1)

@@ -22,7 +22,8 @@ LG = [[V(.120, .270, .080), V(.176, .225, .165), V(.140, .228, .240), V(.096, .2
 for i, l in enumerate(LG):
     pr = 'chest'
     for q, p in zip('abc', l): K.pair(f'{LN[i]}{q}', pr, p); pr = f'{LN[i]}{q}'
-    a, k_, w_, t_ = l; n_ = LN[i]; b.cap(n_ + 'aR', a, k_, .036, .027, .03); b.cap(n_ + 'bR', k_, w_, .027, .019, .015); b.cap(n_ + 'cR', w_, t_, .0175, .0165, .010); b.ell(n_ + 'cR', t_ + V(0, .003, .004 * (i > 0)), V(.021, .018, .025), .010)
+    a, k_, w_, t_ = l; n_ = LN[i]; b.cap(n_ + 'aR', a, k_, .036, .027, .03); b.cap(n_ + 'bR', k_, w_, .027, .019, .015); b.ell(n_ + 'cR', w_, [.0205, .0200, .0205], .006); b.cap(n_ + 'cR', w_, t_, .0135, .0125, .006); b.ell(n_ + 'cR', t_, [.0165, .0155, .0165], .005); d_ = unit((t_ - w_) * V(1, .30, 1)); sd_ = unit(np.cross(d_, V(0, 1, 0)))
+    for g in (-1, 1): K.hard2([t_ + d_ * .006 + sd_ * g * .006, t_ + d_ * .022 + sd_ * g * .014 + V(0, .005, 0), t_ + d_ * .038 + sd_ * g * .016 - V(0, .009, 0)], [.0072, .0054, .0008], 'claw', n_ + 'cR', n=8, seg=7)
 K.claws = []; K.nos = []; K.nz = .25
 # ================================================================ the head: as big as the rest of him, eyes like two drops of dark honey
 c_, e_ = K._c, K._e
@@ -35,8 +36,8 @@ K.look('knight', at=EA, look=EL, size=.0820, top='#22300f', low='#ffd45e', tilt=
 borrow(G_, 'fairy_03', 'cells', 'clover_eye'); hero_.eye_paint = clover_eye; K.freeze()
 stretch(G_, 'fairy_03', '# ================================================================ helpers', '# ================================================================ four clear wings')
 borrow(G_, 'fairy_03', 'wing', 'leaf', 'bloom', change={'wing': [('.0125 - .0088 * u', '.0058 - .0040 * u'), ('np.sin(9 * x + 5 * t) * t', 'np.sin(9 * x + 5 * t) * t * .25')]})
-# ================================================================ two wings, far too small
-SM = dict(L=WL * .235, lead=lambda t: FORE['lead'](t) * .30, trail=lambda t: FORE['trail'](t) * .30); WR = V(.100, .425, -.090); K.pair('wa', 'chest', WR); wing(SM, 'fore', WR, V(.62, .70, -.40), V(.25, -.45, -.85), 'waR', .10)
+# ================================================================ four wings, far too small
+SM = dict(L=WL * .235, lead=lambda t: FORE['lead'](t) * .30, trail=lambda t: FORE['trail'](t) * .30); WR = V(.100, .425, -.090); K.pair('wa', 'chest', WR); wing(SM, 'fore', WR, V(.62, .70, -.40), V(.25, -.45, -.85), 'waR', .10); S2 = dict(L=WH * .235, lead=lambda t: HIND['lead'](t) * .30, trail=lambda t: HIND['trail'](t) * .30); K.pair('wb', 'chest', WR + V(.004, -.040, -.050)); wing(S2, 'hind', WR + V(.004, -.040, -.050), V(.80, .16, -.56), V(.10, -.72, -.60), 'wbR', .10)
 # ================================================================ fur, long and loose, in bands
 KQ = K.dec[0]; LP = [np.vstack([lerp(l[k], l[k + 1], np.linspace(0, 1, 20)[:, None]) for k in range(3)]) for l in LG]; LQ = [cKDTree(q) for q in LP]; BC = dict(fd='#5a7a36', fg='#87a24e', fa='#df9826', fb='#f6c044', fc='#f9e8c0')
 def zone(P): A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; q = (P - K.hc) / H; ld = np.array([z.query(A)[0] for z in LQ]); lj = np.array([z.query(A)[1] for z in LQ]); wh = ld.argmin(0); hd = np.linalg.norm(q / V(1.04, .95, 1.), axis=1) < .222; return np.where((ld.min(0) < .040) & (np.choose(wh, list(lj)) > 7), 3, np.where(hd, 2, 1)), wh, np.choose(wh, list(lj))
@@ -49,7 +50,7 @@ def fur():
         z, wh, j = zone(P); q = P - ep; x, y = q @ KQ['u'] / KQ['z'], q @ KQ['v'] / KQ['z']; return ~((z == 2) & (((np.hypot(x / .92, y / 1.02) < 1.) & (P[:, 0] > .04)) | ((np.abs(P[:, 1] - K.my(P)) < .007) & (P[:, 2] - K.hc[2] > .12)))) & ~((z == 3) & (j > 40)) & ~((P[:, 1] < .080) & (z == 1))
     def flow(P, N):
         z, wh, j = zone(P); q = (P - K.hc) / H; f = q - V(0, -.045, .20); f = f / (np.linalg.norm(f, axis=1, keepdims=True) + 1e-9) + V(0, -.20, 0) * smooth(.02, -.10, q[:, 1])[:, None] + V(0, .20, -.2) * smooth(.04, .12, q[:, 1])[:, None]; lg = np.where((j < 20)[:, None], np.array([unit(l[1] - l[0]) for l in LG])[wh], np.array([unit(l[2] - l[1]) for l in LG])[wh]); return np.where((z == 2)[:, None], f, np.where((z == 3)[:, None], lg, V(0, -.45, -1.) * np.ones((len(P), 1))))
-    pelt(K, (0, .05, -.42), (.30, .70, .40), keep, flow, lambda P, N: np.where(z_(P) == 2, lerp(.012, .050, smooth(.03, .22, ht(P))), np.where(z_(P) == 3, .026, .066)), lambda P, N: np.where(z_(P) == 2, lerp(.0072, .0150, smooth(.03, .20, ht(P))), np.where(z_(P) == 3, .0120, .0195)),
+    pelt(K, (0, .05, -.42), (.30, .70, .40), keep, flow, lambda P, N: np.where(z_(P) == 2, lerp(.012, .050, smooth(.03, .22, ht(P))), np.where(z_(P) == 3, .026, .066 + .030 * smooth(.270, .330, P[:, 1]) * smooth(-.04, .04, P[:, 2]))), lambda P, N: np.where(z_(P) == 2, lerp(.0072, .0150, smooth(.03, .20, ht(P))), np.where(z_(P) == 3, .0120, .0195)),
          lambda P, N: ['head' if z == 2 else LN[w] + ('aR' if j < 20 else 'bR') if z == 3 else 'tail0' if y < -.19 else 'chest' for z, w, j, y in zip(*zone(P), P[:, 2])], lambda P, N: bands(P), lift=lambda P, N: np.where(z_(P) == 2, .15, .34), width=.125, sway=.14, n0=120000)
 fur()
 # ================================================================ long fluff at throat and tail
@@ -70,7 +71,7 @@ for k, (p, r) in enumerate(((V(.350, .520, .140), .0190), (V(-.040, .850, -.040)
 # ================================================================ the mouth
 K.pal('tong', ['#2c1a10', '#5a3a1a', '#8a5a22']); K.hard2([h(.013, -.068, .172), h(.021, -.079, .182), h(.017, -.091, .187), h(.004, -.097, .186)], [.0062, .0064, .0048, .0010], 'tong', 'jaw', n=12, seg=8)
 # ================================================================ painting
-stretch(G_, 'fairy_03', 'def put(M, name', 'def m_bands(')
+stretch(G_, 'fairy_03', 'def put(M, name', 'def m_bands(', change=[("z = mix(z, hexc('#eefab8'), np.clip(ch, 0, 1) * .88)", "z = mix(z, hexc('#c4da92'), np.clip(ch, 0, 1) * (.40 + .45 * nz(X * .5 + .5, Y, 16, 16, seed + 5, 3)))"), ('np.clip(ch, 0, 1) * .26 + .05', 'np.clip(ch, 0, 1) * .02 + .05'), ("rough=.25 if mat == 'wingm' else .7", "rough=.25 if mat == 'wingm' else .95")])
 def m_bands(A, N, q, P): z = bands(P); ks = ('fd', 'fg', 'fa', 'fb', 'fc'); c = np.array([hexc(BC[k]) for k in ks]); return np.ones(len(A)), c[np.array([ks.index(k) for k in z])], .04
 LS = [cKDTree(np.vstack([lerp(l[k], l[k + 1], np.linspace(0, 1, 40)[:, None]) for k in range(3)])) for l in LG]
 borrow(G_, 'fairy_03', 'm_legs', 'm_sun', change={'m_legs': [('smooth(.070, .055, d) * smooth(32, 40, j)', 'smooth(.040, .032, d) * smooth(76, 84, j)'), ("'#35401a'", "'#4a4a22'")], 'm_sun': [('smooth(.42, .05, r)', 'smooth(.20, .03, r)')]})

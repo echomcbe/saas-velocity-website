@@ -105,8 +105,10 @@ export class Boss extends BossFight {
   gift(life, energy) { for (const f of this.C.fighters) if (f.team === 'player') { f.energy = Math.min(f.maxEnergy, f.energy + energy); this.C.heal(f, f.maxHp * life); } const p = this.g.player; if (this.aim !== p) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * life); }
   close() { this.setShell({ hp: 0.05, needs: 'risenLegendary' }); this.dome?.(); const s = this.g.fx?.shield?.(this.c, 'light', 58); this.dome = typeof s === 'function' ? s : null; this.domeT = 56; this.openT = 0; const T = this.c.fight; T.stag = 0; T.stagT = 0; this.C.clearStatus(this.c); this.tell('shell', 'It closes in a shell. Free its parts, then crack the shell with a risen legendary ring.', 'light', 'lore'); }
   /** While parts are loose they hold the shell together: free them first. */
-  chip(n, from) { if (this.loose && this.opened === this.wave && this.opens(from)) { if (!(this.waitT > this.C.time)) { this.waitT = this.C.time + 4; this.C.number(this.c, 'Free its parts first', 'word'); } return; } super.chip(this.loose ? n * 0.3 : n, from); }
-  closed(from) { const s = this.info.shell; return !!s && !s.broken && !this.opens(from); }
+  chip(n, from) { if (this.loose && this.opened === this.wave && super.opens(from)) { if (!(this.waitT > this.C.time)) { this.waitT = this.C.time + 4; this.C.number(this.c, 'Free its parts first', 'word'); } return; } super.chip(this.loose ? n * 0.3 : n, from); }
+  /** Its shell can be cracked now: a risen legendary strikes, and no feather of this wave flies loose any more. */
+  opens(a) { return super.opens(a) && !(this.loose && this.opened === this.wave); }
+  closed(from) { const s = this.info.shell; return !!s && !s.broken && !super.opens(from); }
   /** Something slid off: say why, and what would help right now. */
   held() {
     const R = this.g.rings, me = this.aim, d = me.data || {}; if (this.C.time < (this.heldT || 0)) return; this.heldT = this.C.time + 9; const t = !d.legendary ? 'Only a legendary ring can crack this shell, and only wide awake.' : (R?.charge ?? 0) >= 1 ? 'Now! Awaken your ring, and hit the shell.' : 'Your ring must be awake to crack it. Fight on, the meter fills with every blow.'; this.g.ui?.toast?.(t, { kind: 'warn', icon: 'light' });

@@ -2,7 +2,7 @@
 import { PERIOD } from './sea.js';
 const hyp = Math.hypot, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const EXTRA = {
-  wade(s, t, a) { this.v = .7 + Math.random() * .5; s.hiss(t, .16 + a * .2, (.05 + a * .12) * this.v, 900 + Math.random() * 500, 'bandpass', 2200, .02); s.hiss(t + .1, .22, .05 * a, 3400, 'highpass', 2000, .03); s.tone(190 + Math.random() * 60, t, .1, .04 + a * .05, { to: 340 }); },
+  wade(s, t, a) { const v = .7 + Math.random() * .5; s.hiss(t, .16 + a * .2, (.05 + a * .12) * v, 900 + Math.random() * 500, 'bandpass', 2200, .02); s.hiss(t + .1, .22, .05 * a, 3400, 'highpass', 2000, .03); s.tone(190 + Math.random() * 60, t, .1, .04 + a * .05, { to: 340 }); },
   surf(s, t, a) { s.hiss(t, .5 + a * .7, .16 * a, 520, 'lowpass', 190, .02); s.hiss(t + .05, .6 + a * .9, .1 * a, 2400, 'bandpass', 1100, .05); s.hiss(t + .5, .9, .035 * a, 4800, 'highpass', 3000, .25); },
   gull(s, t, a) { if (a < .08) return; const f = 980 + Math.random() * 240, n = 1 + Math.floor(Math.random() * 4), v = .026 * a; for (let i = 0; i < n; i++) { const d = i * .34, k = 1 - i * .05; s.voice([[0, f * .8 * k], [.05, f * 1.5 * k], [.14, f * 1.38 * k], [.28, f * .86 * k]], t + d, v, { type: 'triangle', lp: 3600, shake: 18, rate: 21, a: .02, q: 1 }); s.voice([[0, f * 1.6 * k], [.05, f * 3 * k], [.28, f * 1.7 * k]], t + d, v * .22, { lp: 5200, shake: 40, rate: 23, a: .02, q: 1 }); } },
   whip(s, t, a) { s.hiss(t, .2, .1 + a * .12, 700, 'bandpass', 3600, .07); s.hiss(t + .13, .5 + a * .3, .05 + a * .05, 4200, 'bandpass', 2100, .06); for (let i = 0; i < 9 + a * 12; i++) s.hiss(t + .16 + i * .045, .012, .028, 5200, 'highpass'); },

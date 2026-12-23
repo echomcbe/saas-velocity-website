@@ -369,6 +369,23 @@ def crank():
     ir, rd = mat((.09, .09, .095), .42, 1, bump=.7, scale=22, col2=(.17, .085, .04), mix=.62), mat((.44, .045, .025), .45, coat=.4, bump=.3, scale=16)
     box((.15, .15, .42), (0, -.02, .16), ir, bev=.02); cyl(.13, .13, .16, (0, -.02, 0), ir); box((1.15, .11, .16), (.52, -.02, 0), ir, bev=.04); cyl(.12, .12, .16, (1.08, -.02, 0), ir); lathe([(.001, -.05), (.05, -.05), (.05, -.12), (.10, -.14), (.125, -.32), (.115, -.52), (.09, -.68), (.06, -.72), (.001, -.73)], rd).location = (1.08, -.02, 0)
     tube([(0, -.02, .30), (-.10, -.1, .42), (-.30, -.14, .40), (-.42, -.12, .24)], .012, mat((.5, .38, .2), .9)); box((.40, .02, .24), (-.52, -.12, .10), mat((.62, .50, .31), .9, bump=.4, scale=40), (0, .35, 0), bev=.004)
+def toy():
+    # Mina's toy boat, whittled out of one piece. The mast has snapped and hangs by its string.
+    pw, dk, rd = mat((.62, .47, .28), .7, bump=.35, scale=14, col2=(.44, .30, .16), stretch=(1, 9, 9)), mat((.30, .19, .10), .8, bump=.3, scale=16), mat((.52, .07, .04), .6, bump=.5, scale=30, col2=(.55, .40, .24), mix=.62)
+    def f():
+        N, K = 30, 14; V, F = [], []
+        def ring(t, r, up): # t along the boat, r the size of the ring
+            w = .40 * (1 - abs(2 * t - .92) ** 2.6 * (1 if t > .46 else .45)) * r; w = max(w, .004); x = -1.15 + 2.35 * t; sheer = .18 * (2 * t - .9) ** 2; return [(x, math.cos(a) * w, sheer + (.0 if up else -.42 * r * math.sin(a) ** .75 * (1 - .35 * (2 * t - 1) ** 4))) for a in [math.pi * j / K for j in range(K + 1)]]
+        for i in range(N + 1): V += ring(i / N, 1, False)
+        for i in range(N): F += [(i * (K + 1) + j, i * (K + 1) + j + 1, (i + 1) * (K + 1) + j + 1, (i + 1) * (K + 1) + j) for j in range(K)]
+        o = mesh('hull', V, F, rd); s = o.modifiers.new('s', 'SOLIDIFY'); s.thickness = .085; s.offset = 1; b = o.modifiers.new('b', 'BEVEL'); b.width = .012; b.segments = 2
+        dv, df = [], []
+        for i in range(N + 1): t = i / N; w = max(.004, .40 * (1 - abs(2 * t - .92) ** 2.6 * (1 if t > .46 else .45)) * .93); x = -1.15 + 2.35 * t; z = .18 * (2 * t - .9) ** 2 - .07; dv += [(x, -w, z), (x, w, z)]
+        for i in range(N): df.append((2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1))
+        mesh('deck', dv, df, pw, False); box((.06, .78, .07), (-1.12, 0, .08), dk, bev=.015); box((.10, .62, .05), (-.45, 0, .02), pw, bev=.012)
+        cyl(.045, .042, .52, (.18, 0, .20), dk); ico(.05, (.18, .01, .46), pw, 2, .5, 6); grp(lambda: (cyl(.040, .024, 1.05, (0, 0, .52), dk), tube([(-.30, 0, .55), (.32, 0, .60)], .016, dk)), (.24, -.05, .36), (.55, 1.12, .2))
+        tube([(.18, -.03, .42), (.14, -.16, .34), (.24, -.22, .30), (.36, -.12, .40)], .013, mat((.72, .62, .44), .95)); box((.42, .26, .006), (.86, -.42, .30), mat((.80, .72, .56), .95, bump=.4, scale=50), (.9, .5, .35), .002)
+    grp(f, (0, 0, .1), (.42, -.12, .42))
 def axe():
     st, w, l = STEEL(.28), WOOD((.30, .17, .075), (.44, .27, .13)), LEATHER()
     def f():
@@ -455,7 +472,7 @@ def shoot(name, el=33, az=-14):
     for l in D.objects:
         if l.type == 'LIGHT': l.location = l.location * k + mid; l.data.size *= k; l.data.energy *= k * k
     o.location = mid + d * 30 * max(1, k); o.rotation_euler = q.to_euler(); c.ortho_scale = s * 1.06; c.clip_end = 1000 * max(1, k); C.scene.render.filepath = f'{OUT}/{name}.png'; bpy.ops.render.render(write_still=True)
-ALL = dict(glass=glass, feather=feather, wood=wood, quartz=quartz, berry=berry, mush=mush, fish=(fish, 8, 0), meat=meat, acorn=acorn, rowan=rowan, coin=(coin, 40), peg=(peg, 42), hide=hide, letter=(letter, 58), bell=(bell, 14), shot=(shot, 20), rod=(rod, 6, 0), bow=(bow, 6, 0), arrow=(arrow, 6, 0), lantern=(lantern, 14), chalk=(chalk, 28), flask=(flask, 14), ribbon=(ribbon, 10, 0), gloves=(gloves, 60), spikes=(spikes, 40), axe=(axe, 8, 0), goatbell=(goatbell, 12), mitts=(mitts, 48), skis=(skis, 6, 10), crank=(crank, 30, -20), m_fish=(m_fish, 40), m_soup=(m_soup, 44), m_stew=(m_stew, 44), m_jam=(m_jam, 44), m_bread=(m_bread, 34), m_roast=(m_roast, 40))
+ALL = dict(glass=glass, feather=feather, wood=wood, quartz=quartz, berry=berry, mush=mush, fish=(fish, 8, 0), meat=meat, acorn=acorn, rowan=rowan, coin=(coin, 40), peg=(peg, 42), hide=hide, letter=(letter, 58), bell=(bell, 14), shot=(shot, 20), rod=(rod, 6, 0), bow=(bow, 6, 0), arrow=(arrow, 6, 0), lantern=(lantern, 14), chalk=(chalk, 28), flask=(flask, 14), ribbon=(ribbon, 10, 0), gloves=(gloves, 60), spikes=(spikes, 40), axe=(axe, 8, 0), goatbell=(goatbell, 12), mitts=(mitts, 48), skis=(skis, 6, 10), crank=(crank, 30, -20), toy=(toy, 34, 0), m_fish=(m_fish, 40), m_soup=(m_soup, 44), m_stew=(m_stew, 44), m_jam=(m_jam, 44), m_bread=(m_bread, 34), m_roast=(m_roast, 40))
 for k, f in ALL.items():
     if ONLY and k not in ONLY: continue
     try: reset(); f, *v = f if isinstance(f, tuple) else (f,); f(); shoot(k, *v); print('ok', k, flush=True)

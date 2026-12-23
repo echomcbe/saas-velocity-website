@@ -9,7 +9,8 @@ const hash = (i, j) => { let h = Math.imul(i, 374761393) ^ Math.imul(j, 66826526
 const vn = (x, z) => { const i = fl(x), j = fl(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (hash(i, j) * (1 - a) + hash(i + 1, j) * a) * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b; };
 // share of all blades, pieces in a blade, how far away
 const LOD = [[1, 4, 9], [.5, 3, 20], [.225, 2, 43], [.09, 1, 94]];
-const VERT = `#include <common>
+const VERT = `#define NODERIV
+#include <common>
 #include <shadowmap_pars_vertex>
 ${AIR}${LAND}${GRASS}
 attribute vec2 bl, pt; uniform highp sampler2D uF0, uF1; uniform vec2 uMid; uniform vec4 uFeet[8]; uniform float uWind, uWet, uPx; varying vec3 vA, vB; varying vec4 vH;

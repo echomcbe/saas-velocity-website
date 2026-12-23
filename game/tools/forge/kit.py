@@ -6,6 +6,7 @@ Materials: 0 skin, 1 horn, 2 tooth or claw, 3 glow (flame, crystal), 4 tuft (fur
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from forge import *
+import forge
 import fast_simplification as fs
 unit = lambda a: np.asarray(a, float) / (np.linalg.norm(a) + 1e-12)
 lerp = lambda a, b, t: a + (b - a) * t
@@ -162,7 +163,9 @@ class Kit:
         b = s.b; A = b.arrays(); ext = np.array([[*(np.minimum(q[2:5], q[5:8]) if q[0] != 1 else np.array(q[2:5]) - max(q[5:8])), *(np.maximum(q[2:5], q[5:8]) if q[0] != 1 else np.array(q[2:5]) + max(q[5:8]))] for q in b.p if q[-1] > 0]); lo, hi = ext[:, :3].min(0) - .3, ext[:, 3:].max(0) + .3; lo[1] = max(lo[1], -.05)
         v, f = polygonise(A, lo, hi, res); v, f = fs.simplify(v.astype(np.float32), f.astype(np.int32), target_count=tris, agg=3); v = v.astype(float); v[:, 1] = np.maximum(v[:, 1], 0); n = grads(A, v); fn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
         if (fn * n[f].mean(1)).sum() < 0: f = f[:, ::-1]
-        s.say('sculpted', len(f)); bn = [q[0] for q in b.bones]; bi = {q: i for i, q in enumerate(bn)}; pair = lambda q, c: bi[q[:-1] + c] if q[-1] in 'LR' and q[:-1] + 'R' in bi else bi[q]; side = np.array([[pair(q, 'L'), pair(q, 'R')] for q in bn]); W = skin(A, v, len(bn), side)
+        s.say('sculpted', len(f)); bn = [q[0] for q in b.bones]; bi = {q: i for i, q in enumerate(bn)}; pair = lambda q, c: bi[q[:-1] + c] if q[-1] in 'LR' and q[:-1] + 'R' in bi else bi[q]; side = np.array([[pair(q, 'L'), pair(q, 'R')] for q in bn])
+        if skin is forge.skin: forge.JOINT[:] = [max(.022, 2 * float(np.median(np.linalg.norm(v[f] - v[f[:, [1, 2, 0]]], axis=2)))), [bi[q] for q in ('head', 'jaw') if q in bi]]  # at least two triangles wide, or single faces turn over at a giant's shoulder. A kit with its own skin() sets its own width
+        W = skin(A, v, len(bn), side)
         if hasattr(s, 'my'):  # split the lips cleanly so the mouth can open
             m = (v[:, 2] > s.h(0, 0, .12)[2]) & (v[:, 1] > s.h(0, -.34, 0)[1]); up = smooth(-.004, .004, v[:, 1] - s.my(v)); j, hd = bi['jaw'], bi['head']; t = W[:, j] + W[:, hd]; fr = smooth(s.h(0, 0, .08)[2], s.h(0, 0, .2)[2], v[:, 2]) * m; W[:, hd] = lerp(W[:, hd], t * up, fr); W[:, j] = lerp(W[:, j], t * (1 - up), fr)
         M = Mesh(); M.add(v, f, 0, None, W); one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1))

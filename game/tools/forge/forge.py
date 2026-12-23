@@ -21,6 +21,7 @@ class Body:
     def __init__(self): self.p, self.bones, self.names = [], [], {}
     def bone(self, n, parent, at): self.names[n] = len(self.bones); self.bones.append((n, parent, np.array(at, float))); return n
     def cap(self, b, a, c, ra, rb=None, k=.05): self.p.append((0, b, *a, *c, ra, ra if rb is None else rb, 0, *np.eye(3).ravel(), k, 1))
+    def slab(self, b, a, c, ra, rb, n, flat=.45, k=.004, op=1, sharp=0): self.p.append((2, b, *a, *c, ra, rb, flat, *n, sharp, 0, 0, 0, 0, 0, k, op))
     def ell(self, b, c, r, k=.05, R=None, op=1): self.p.append((1, b, *c, *r, 0, 0, 0, *(np.eye(3) if R is None else R.T).ravel(), k, op))
     def cut(self, b, c, r, k=.01, R=None): self.ell(b, c, r, k, R, -1)
     def chain(self, b, pts, rad, k=.05):
@@ -35,6 +36,15 @@ def _prim(A, i, x, y, z):
         ax, ay, az = x - A[i, 2], y - A[i, 3], z - A[i, 4]; bx, by, bz = A[i, 5] - A[i, 2], A[i, 6] - A[i, 3], A[i, 7] - A[i, 4]
         t = (ax * bx + ay * by + az * bz) / (bx * bx + by * by + bz * bz + 1e-12); t = min(1., max(0., t))
         return math.sqrt((ax - bx * t) ** 2 + (ay - by * t) ** 2 + (az - bz * t) ** 2) - (A[i, 8] + (A[i, 9] - A[i, 8]) * t)
+    if A[i, 0] > 1.5:
+        ax, ay, az = x - A[i, 2], y - A[i, 3], z - A[i, 4]; bx, by, bz = A[i, 5] - A[i, 2], A[i, 6] - A[i, 3], A[i, 7] - A[i, 4]
+        t = (ax * bx + ay * by + az * bz) / (bx * bx + by * by + bz * bz + 1e-12); t = min(1., max(0., t)); ax -= bx * t; ay -= by * t; az -= bz * t
+        n = ax * A[i, 11] + ay * A[i, 12] + az * A[i, 13]; q = max(ax * ax + ay * ay + az * az - n * n, 0.); g = 1. / A[i, 10]
+        if A[i, 14] > .5:  # sharp edges, like a blade of fur or a feather
+            a, b = math.sqrt(q), abs(n) * g; l = (a * math.sqrt(a) + b * math.sqrt(b)) ** .6666667 + 1e-9; r = A[i, 8] + (A[i, 9] - A[i, 8]) * t
+            return (l - r) / math.sqrt(a / l + b / l * g * g + 1e-6) if l > r * .2 else -r * A[i, 10] * .8
+        l = math.sqrt(q + n * n * g * g) + 1e-9; r = A[i, 8] + (A[i, 9] - A[i, 8]) * t
+        return (l - r) * l / (math.sqrt(q + n * n * g ** 4) + 1e-9) if l > r * .2 else -r * A[i, 10] * .8
     X, Y, Z = x - A[i, 2], y - A[i, 3], z - A[i, 4]
     u = A[i, 11] * X + A[i, 12] * Y + A[i, 13] * Z; v = A[i, 14] * X + A[i, 15] * Y + A[i, 16] * Z; w = A[i, 17] * X + A[i, 18] * Y + A[i, 19] * Z
     a, b, c = A[i, 5], A[i, 6], A[i, 7]; k0 = math.sqrt((u / a) ** 2 + (v / b) ** 2 + (w / c) ** 2); k1 = math.sqrt((u / a / a) ** 2 + (v / b / b) ** 2 + (w / c / c) ** 2)
@@ -54,24 +64,63 @@ def _field(A, x, y, z):
             h = max(k - abs(d - e), 0.) / k; d = max(d, e) + h * h * k * .25
     return d
 
+@njit(fastmath=True, inline='always')
+def _near(A, x, y, z, rho, out):
+    """Which muscles can matter anywhere within rho of a point, in their original order."""
+    n = A.shape[0]; best = 1e9; d = np.empty(n)
+    for i in range(n):
+        d[i] = _prim(A, i, x, y, z)
+        if A[i, 21] > 0 and d[i] < best: best = d[i]
+    m = 0
+    for i in range(n):
+        if (d[i] < best + 2.6 * rho + A[i, 20]) if A[i, 21] > 0 else (d[i] < 2.6 * rho - best + A[i, 20] + .06): out[m] = i; m += 1
+    return m, best
+@njit(fastmath=True, inline='always')
+def _fieldn(A, L, m, x, y, z):
+    d = 1e9; x = abs(x)
+    for q in range(m):
+        i = L[q]; e = _prim(A, i, x, y, z); k = A[i, 20]
+        if A[i, 21] > 0:
+            if e > d + k: continue
+            h = max(k - abs(d - e), 0.) / k; d = min(d, e) - h * h * k * .25
+        else:
+            e = -e
+            if e < d - k: continue
+            h = max(k - abs(d - e), 0.) / k; d = max(d, e) + h * h * k * .25
+    return d
 @njit(parallel=True, fastmath=True, cache=True)
-def field(A, P):
+def _field_all(A, P):
     o = np.empty(P.shape[0], np.float32)
     for i in prange(P.shape[0]): o[i] = _field(A, P[i, 0], P[i, 1], P[i, 2])
     return o
+@njit(parallel=True, fastmath=True, cache=True)
+def _field_cells(A, P, od, st):
+    o = np.empty(P.shape[0], np.float32)
+    for c in prange(len(st) - 1):
+        lo0 = lo1 = lo2 = 1e9; hi0 = hi1 = hi2 = -1e9; L = np.empty(A.shape[0], np.int64)
+        for q in range(st[c], st[c + 1]):
+            p = P[od[q]]; x = abs(p[0]); lo0 = min(lo0, x); hi0 = max(hi0, x); lo1 = min(lo1, p[1]); hi1 = max(hi1, p[1]); lo2 = min(lo2, p[2]); hi2 = max(hi2, p[2])
+        m, _ = _near(A, (lo0 + hi0) / 2, (lo1 + hi1) / 2, (lo2 + hi2) / 2, .5 * math.sqrt((hi0 - lo0) ** 2 + (hi1 - lo1) ** 2 + (hi2 - lo2) ** 2) + 1e-4, L)
+        for q in range(st[c], st[c + 1]): i = od[q]; o[i] = _fieldn(A, L, m, P[i, 0], P[i, 1], P[i, 2])
+    return o
+def field(A, P, cell=.045):
+    """Distance to the sculpture. Points are handled in small neighbourhoods, so hundreds of locks of fur stay fast."""
+    P = np.ascontiguousarray(P, np.float64)
+    if len(P) < 3000 or len(A) < 40: return _field_all(A, P)
+    c = np.floor(np.c_[np.abs(P[:, 0]), P[:, 1:]] / cell).astype(np.int64) + 1000; k = (c[:, 0] * 4096 + c[:, 1]) * 4096 + c[:, 2]; od = np.argsort(k, kind='stable'); ks = k[od]; st = np.r_[0, np.nonzero(np.diff(ks))[0] + 1, len(ks)]; return _field_cells(A, P, od, st)
 
 @njit(parallel=True, fastmath=True, cache=True)
 def grid(A, lo, n, s):
-    G = np.full((n[0], n[1], n[2]), 1., np.float32); B = 8
+    G = np.full((n[0], n[1], n[2]), 1., np.float32); B = 8; rho = B * s * .5 * 1.7321
     for bi in prange((n[0] + B - 1) // B):
+        L = np.empty(A.shape[0], np.int64)
         for bj in range((n[1] + B - 1) // B):
             for bk in range((n[2] + B - 1) // B):
-                d = _field(A, lo[0] + (bi * B + 3.5) * s, lo[1] + (bj * B + 3.5) * s, lo[2] + (bk * B + 3.5) * s)
-                far = abs(d) > B * s * 1.35
+                x, y, z = lo[0] + (bi * B + 3.5) * s, lo[1] + (bj * B + 3.5) * s, lo[2] + (bk * B + 3.5) * s; m, _ = _near(A, abs(x), y, z, rho, L); d = _fieldn(A, L, m, x, y, z); far = abs(d) > B * s * 1.35
                 for i in range(bi * B, min(n[0], bi * B + B)):
                     for j in range(bj * B, min(n[1], bj * B + B)):
                         for k in range(bk * B, min(n[2], bk * B + B)):
-                            G[i, j, k] = d if far else _field(A, lo[0] + i * s, lo[1] + j * s, lo[2] + k * s)
+                            G[i, j, k] = d if far else _fieldn(A, L, m, lo[0] + i * s, lo[1] + j * s, lo[2] + k * s)
     return G
 
 def grads(A, P, e=.0015):
@@ -89,12 +138,13 @@ def skin(A, P, nb, side):
     """Bone weights from how close each point is to the muscles owned by each bone."""
     W = np.zeros((P.shape[0], nb), np.float32)
     for q in prange(P.shape[0]):
-        m = np.full(nb, 1e3)
+        m = np.full(nb, 1e3); lk = 1e3
         for i in range(A.shape[0]):
             if A[i, 21] < 0: continue
-            b = int(A[i, 1]); r = side[b, 0 if P[q, 0] < 0 else 1]; m[r] = min(m[r], _prim(A, i, abs(P[q, 0]), P[q, 1], P[q, 2]))
-        mm = m.min(); t = 0.
-        for b in range(nb): w = math.exp(-(m[b] - mm) / .022) if m[b] < 1e2 else 0.; W[q, b] = w; t += w
+            b = int(A[i, 1]); r = side[b, 0 if P[q, 0] < 0 else 1]; e = _prim(A, i, abs(P[q, 0]), P[q, 1], P[q, 2]); m[r] = min(m[r], e)
+            if A[i, 0] > 1.5: lk = min(lk, e)
+        mm = m.min(); t = 0.; wd = .005 if lk <= mm + .002 else .022  # fur stays with its own bone instead of stretching with the leg below it
+        for b in range(nb): w = math.exp(-(m[b] - mm) / wd) if m[b] < 1e2 else 0.; W[q, b] = w; t += w
         for b in range(nb): W[q, b] /= t
     return W
 

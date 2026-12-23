@@ -102,3 +102,12 @@ The user wants what makes the best monster games work: "similar, but slightly di
 - Matte everywhere. Shine only on eyes, crystal and the one glowing accent.
 - Judge it in bright daylight (`stage.py` default). If it only looks good in the dark, it is not finished.
 - Work from the concept picture you were given: match its outline and colour blocks first, then improve on it.
+
+## The new base: `hero.py` (use this for every creature from now on; `creatures/dark.py` is the worked example)
+Read `hero.py` and `creatures/dark.py` completely before writing. Rewrite your `creatures/<class>.py` from scratch on it; do not carry old code or the old design over.
+- `K = Hero('name')`, `K.body(...)` legs, trunk, tail, bones. `K.canine/K.feline(...)` heads in head units. Other heads (deer, dragon, rhino, bird, snake) you sculpt yourself the same way with `K._c` (tapered limb), `K._e` (ball) in head units and `K.b.cut` for the mouth. `K.ear`, `K.decal` (drawn eye with a real lid). Then `K.freeze()`, then fur: `K.lock`, `K.mane`, `K.brush`. `K.claw`. Paint in `skin_paint` with `K.furmap(P)` (which lock, root to tip, crease). `K.done(out, tex, skin_paint, hard_paint)`.
+- `K.b.slab(bone, a, b, ra, rb, normal, flat, k, 1, 1)` is one sharp-edged blade segment: good for fur, feathers, leaves, petals, flames and crystal-like shards, all part of one solid sculpture. Chain 5 to 8 of them along a curve.
+- Wing membranes: `K.sheet`. Hard shiny things (horn, crystal, claw, hoof): `K.hard(points, radii, material, bone)` or `K.gem` / `K.blade`.
+- Build and look: `DRAFT=1 ./show.sh <class> "hero face" 36` then open `now.png` in your work folder. Pose text goes in `pose.json` in that folder. `SKIP=1` when only pose or camera changed. Never raise a leg so far that chest fur stretches.
+- Lessons from the wolf: too many short rows of locks look like a pine cone, so use few long rows (length at least five times the width) with low lift. Head must be big enough to read (H about .74 to .85 for a 1.1 m shoulder). Keep markings few, with clean edges, and only on the front of the face (limit them by z). Round pupils look noble, slits look snaky. Points for stars or gems must be put on the skin with `K.proj`.
+

@@ -40,7 +40,7 @@ float ground(vec2 p) { vec2 c = p / 3. + 512., i = floor(c), f = c - i; vec4 a =
 const VERT = `${SURF}
 ${WAVE}
 ${GROUND}
-uniform vec3 uEye; uniform float uYaw; uniform vec3 uRing; attribute vec2 polar; varying vec2 vQ; varying vec3 vP;
+uniform vec3 uEye; uniform float uYaw; uniform vec3 uRing; attribute vec2 polar; varying vec2 vQ; varying vec3 vP; varying float vLift;
 #ifdef SOFT
 varying vec3 vN; varying float vJ;
 #endif
@@ -57,19 +57,25 @@ void main() { float a = uYaw + polar.y, r = uRing.x * (exp(polar.x * uRing.y) - 
 #ifdef SOFT
  vJ = X.x * Z.z - X.z * Z.x; if (M.y < 19. && r < 300.) { X += (rise(q + vec2(.6, 0.), mapAt(q + vec2(.6, 0.))) - R) / .6; Z += (rise(q + vec2(0., .6), mapAt(q + vec2(0., .6))) - R) / .6; } vN = normalize(cross(Z, X));
 #endif
- if (M.x < .5 && M.x > -1.9 && r < 260.) p.y = max(p.y, ground(p.xz) + .012 + r * .0006);
+ // on the beach the sheet of water lies on the sand, but only as high as the waves run up. Far away the sand itself shines
+ vLift = 0.; if (M.x < .5 && M.x > -(E * uSf.z * 1.3 + .15) && r < 150.) { float g = ground(p.xz) + .012 + r * .0006; if (g > p.y) { vLift = g - p.y; p.y = g; } }
  vP = p; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`;
 // What the sheet of water leaves on the beach. y: height of the ground. Gives x: water on it now, y: foam, z: still shining, w: wet sand
 export const SWASH = `
 vec4 swash(vec2 p, vec4 M, float y, float lace, float froth) { float ph = beat(M, p), k = floor(ph), u = (ph - k) * ${TT.toFixed(2)}, E = length(M.zw) * uSf.z, film = 0., foam = 0., shine = 0., wet = 0.; y += .07;
  for (int i = 0; i < 3; i++) { float R = E * runs(mod(k - float(i), 256.), p) * 1.06, a = u + float(i) * ${TT.toFixed(2)}, l = R * sheet(a); if (R > y) { float up = 1.9 * (1. - sqrt(max(0., 1. - max(y, 0.) / R))), dn = 1.9 + 4.1 * sqrt(max(0., 1. - max(y, 0.) / R)); float over = l - y; if (over > 0.) { film = max(film, smoothstep(0., .03, over)); float edge = over / R, old = clamp(a / 6.5, 0., 1.); float band = exp(-edge * (a < 1.9 ? 7. : 15.)) * (a < 1.9 ? 1. : .75) + (a < 1.9 ? .30 : .30 * exp(-(a - 1.9) * .5)); foam = max(foam, smoothstep(1. - band, 1.22 - band, lace) * (.72 + .28 * froth)); } if (a > dn) { float t = a - dn; shine = max(shine, exp(-t * .55)); wet = max(wet, exp(-t * .045)); foam = max(foam, exp(-t * .34) * smoothstep(.62, .92, lace) * .5 * smoothstep(.55, .95, y / R)); } else if (a > up) { shine = 1.; wet = 1.; } } else { float gap2 = y - R; if (a > 1.7) foam = max(foam, smoothstep(.022, .0, gap2) * smoothstep(.35, .8, lace) * exp(-(a - 1.7) * .3) * .8); wet = max(wet, smoothstep(.16, 0., gap2) * .8); } }
  return vec4(film, foam, shine, wet); }`;
-const FRAG = `${AIR}${LAND}
+const FRAG = `#ifdef SOFT
+#define DEEP 1.2
+#else
+#define DEEP 2.5
+#endif
+${AIR}${LAND}
 ${SURF}
 ${WAVE}
 ${SWASH}
 ${GROUND}
-uniform sampler2D uSea, tFoam, tRip; uniform vec4 uLook, uLp[4], uPier; uniform vec3 uLpC; uniform vec2 uWd; uniform float uRainy; uniform vec4 uRip[8]; uniform sampler2D tMir; uniform mat4 uMir; uniform float uMirK; uniform vec4 uSee; varying vec2 vQ; varying vec3 vP;
+uniform sampler2D uSea, tFoam, tRip; uniform vec4 uLook, uLp[4], uPier; uniform vec3 uLpC; uniform vec2 uWd; uniform float uRainy; uniform vec4 uRip[8]; uniform sampler2D tMir; uniform mat4 uMir; uniform float uMirK; uniform vec4 uSee; varying vec2 vQ; varying vec3 vP; varying float vLift;
 #ifdef SOFT
 varying vec3 vN; varying float vJ;
 #endif
@@ -84,10 +90,8 @@ float bodyIn(vec3 p, vec3 rd, float path) { if (uBodA.w < .5) return path; vec3 
 vec3 low(vec3 d) { return skyAt(normalize(vec3(d.x, max(d.y, .02), d.z)), 5.); }
 void main() { vec3 V = cameraPosition - vP; float d = length(V); V /= d; vec2 q = vQ; vec4 M = mapAt(q); float dep = max(M.x, 0.), foot = d * uPx / max(V.y, .05), lost = 0., J;
  float th = vP.y + M.x;
-#ifndef SOFT
- if (M.x < 2.5 && d < 260.) th = vP.y - ground(vP.xz);
-#endif
- if (th < -.4 && d < 200.) discard;
+ if (M.x < DEEP && d < 260.) th = vP.y - ground(vP.xz);
+ if (th < -.4 && d < 200. || vLift > .02 && th - vLift < -.06 && d > 110.) discard;
  vec3 n;
 #ifdef SOFT
  n = normalize(vN); J = vJ; lost = .02 * uLook.x + smoothstep(100., 900., d) * .012;
@@ -98,7 +102,7 @@ void main() { vec3 V = cameraPosition - vP; float d = length(V); V /= d; vec2 q 
  vec2 way; float lip; vec4 S = surf(q, M, way, lip); vec2 wd = uWd, wp = vec2(-wd.y, wd.x), lq = vec2(dot(q, wd), dot(q, wp));
  // ripples: small ones near the eye, broad ones further out, more of them where a gust lies on the water
  float gu = texture2D(uSea, lq / vec2(420., 250.) + uSf.x * vec2(-.006, .001)).b * .6 + texture2D(uSea, lq.yx / 137. - uSf.x * vec2(.002, .012)).b * .4; gu = smoothstep(.34, .68, gu);
- float w0 = uLook.x, still = mix(.35, 1., smoothstep(.0, 1.6, dep)), fine = max(d * uPx, foot * .16); vec4 am = vec4(.078, .064, .058, .046) * mix(vec4(.92), vec4(1.7, 1.75, 1.8, 1.8), w0) * (.45 + .95 * gu) * still, vis = vec4(seen1(fine, 2.3), seen1(fine, 6.1), seen1(fine, 17.3), seen1(fine, 53.)); float am5 = .030 * (.7 + .6 * w0) * (.6 + .7 * gu), vis5 = seen1(fine, 171.) * smoothstep(20., 120., d);
+ float w0 = uLook.x, still = mix(.35, 1., smoothstep(.0, 1.6, dep)), fine = max(d * uPx, foot * .16); vec4 am = vec4(.078, .064, .058, .046) * mix(vec4(.92), vec4(1.05, 1.2, 1.45, 1.75), w0) * (.45 + .95 * gu) * still, vis = vec4(seen1(fine, 2.3), seen1(fine, 6.1), seen1(fine, 17.3), seen1(fine, 53.)); float am5 = .030 * (.7 + .6 * w0) * (.6 + .7 * gu), vis5 = seen1(fine, 171.) * smoothstep(20., 120., d);
  vec2 s = rip(q, vec2(.94, .34), 6.1, 372.) * am.y * vis.y + rip(q, vec2(.87, -.49), 17.3, 214.) * am.z * vis.z + rip(q, vec2(.97, .24), 53., 121.) * am.w * vis.w + rip(q, vec2(.90, -.43), 171., 66.) * am5 * vis5;
 #ifndef SOFT
  if (vis.x > .03) s += rip(q, vec2(.80, -.60), 2.3, 610.) * am.x * vis.x; s += rip(q, vec2(.42, .91), 9.7, 262.) * am.y * .6 * seen1(fine, 9.7);
@@ -106,7 +110,7 @@ void main() { vec3 V = cameraPosition - vP; float d = length(V); V /= d; vec2 q 
  if (uRainy > .03 && d < 22.) s += (ring(q * 2.1) + ring(q * 3.7 + 5.)) * .5 * uRainy * smoothstep(22., 5., d);
  if (d < 45.) for (int i = 0; i < 8; i++) { vec4 R = uRip[i]; if (R.w < .01) continue; vec2 e = vP.xz - R.xy; float r = length(e), fr = r - R.z * (.55 + .1 * R.w); if (abs(fr) > 1.6 || r > 5.) continue; s += e / (r + .02) * sin(fr * 17.) * exp(-abs(fr) * 3.2) * R.w * .55 / (1. + r * .55) * smoothstep(3.4, .4, R.z) * smoothstep(45., 25., d); }
  n = normalize(n + vec3(-s.x, 0., -s.y)); if (S.w > .2) n = normalize(vec3(n.x, max(n.y, .28 * S.w), n.z)); if (M.x < .6) n = normalize(mix(n, vec3(0., 1., 0.), smoothstep(.45, .06, th) * .85)); float nv = dot(n, V); if (nv < .03) { n = normalize(n + V * (.04 - nv)); nv = .04; }
- lost += dot(am * am, 1. - vis * vis) + am5 * am5 * (1. - vis5 * vis5); float rg = sqrt(clamp(.00012 + .0010 * w0 + lost, .00015, .12)); // how rough, as a slope
+ lost += dot(am * am, 1. - vis * vis) + am5 * am5 * (1. - vis5 * vis5); float rg = sqrt(clamp(.00012 + .0034 * w0 * w0 + lost, .00015, .12)); // how rough, as a slope
  // foam. cov is how much of the water is covered; the picture of the lace decides where
  float jit = (n2(q / 1.9) - .5); vec2 fq = q + way * .55 * uSf.x * step(M.x, 3.) * .0; vec3 f1 = texture2D(tFoam, fq / 5.2 + uSf.x * vec2(.004, .003)).rgb, f2 = texture2D(tFoam, fq.yx / 1.75 + .37).rgb; float str = texture2D(tFoam, lq / vec2(74., 31.) + uSf.x * vec2(-.004, 0.)).b, f0 = texture2D(tFoam, fq / 15.7 - uSf.x * vec2(.0011, .0016) + .21).r, lace = mix(mix(f1.r, f2.r, .30), f0, .46); lace = smoothstep(.18, .82, lace);
  float cap = smoothstep(mix(.50, .72, w0), mix(.18, .36, w0), J) * smoothstep(.0, 3., dep), tail = smoothstep(.98, .42, J) * w0; float cov = cap * 1.02 + tail * .46 * smoothstep(.35, .95, str) + smoothstep(.42, 1., w0) * .36 * smoothstep(.62, .99, str) * (.5 + gu);
@@ -117,7 +121,7 @@ void main() { vec3 V = cameraPosition - vP; float d = length(V); V /= d; vec2 q 
  cov = clamp(cov, 0., 1.25); float foam = smoothstep(1.0 - cov, 1.24 - cov, lace) * smoothstep(.03, .2, cov); foam = mix(foam, cov * cov * .8, smoothstep(60., 320., d)); if (w0 > .3 && d > 40.) { float wn = texture2D(tFoam, lq / vec2(61., 97.) + uSf.x * vec2(-.021, .0)).b * .5 + texture2D(tFoam, lq / vec2(23., 17.) + uSf.x * vec2(-.05, 0.)).r * .5; foam = max(foam, smoothstep(mix(1.02, .74, w0), mix(1.12, .86, w0), wn + (1. - J) * .55) * .85 * smoothstep(40., 160., d) * smoothstep(1., 6., dep)); } foam = max(foam, W.y * shore); foam = clamp(foam, 0., 1.);
  // light
  float lit = max(abs(q.x), abs(q.y)) < 1530. ? sunOn(faceAt(q).b) : 1.; vec3 sun = uSunCol * lit * smoothstep(-1.2, 1., uSunEl), up = low(vec3(0., 1., 0.)); vec3 amb = up * .62 + low(vec3(n.x, .3, n.z)) * .38;
- float sg = sqrt(rg * rg + .0006), fr = .02 + .98 * pow(1. - nv, 5. * exp(-2.69 * sg)) / (1. + 22.7 * pow(sg, 1.5)); vec3 r = reflect(-V, n); r.y = sqrt(r.y * r.y + .009 + sg * sg * .5) + sg * .35 * (1. - V.y); r = normalize(r); float bl0 = clamp(log2(max(rg, length(fwidth(r)) * .7) * float(textureSize(uSkyA, 0).x) * .2), 1.4, 7.); vec3 refl = skyAt(r, bl0) + glowAt(r) * .7;
+ float sg = sqrt(rg * rg + .0006), fr = .02 + .98 * pow(1. - nv, 5. * exp(-2.69 * sg)) / (1. + 22.7 * pow(sg, 1.5)); vec3 r = reflect(-V, n); r.y = sqrt(r.y * r.y + .009 + sg * sg * .5) + sg * .35 * (1. - V.y); r = normalize(r); float bl0 = clamp(log2(max(rg, length(fwidth(r)) * .5) * float(textureSize(uSkyA, 0).x) * .2), .4, 7.); vec3 refl = skyAt(r, bl0) + glowAt(r) * .7;
  if (uMirK > .01) { vec3 a = vec3(vP.x, vP.y * .25, vP.z), rm = reflect(-V, normalize(vec3(n.x, n.y * 1.6, n.z))); rm.y = sqrt(rm.y * rm.y + sg * sg * .5 + .0004); vec4 mp = uMir * vec4(a + rm * min(d * .7 + 3., 60.) - reflect(-V, vec3(0., 1., 0.)) * min(d * .7 + 3., 60.), 1.); vec2 mu = mp.xy / mp.w; float bl2 = .004 + rg * .05; vec4 mc = texture2D(tMir, mu) * .34 + (texture2D(tMir, mu + vec2(0., bl2)) + texture2D(tMir, mu - vec2(0., bl2 * .6))) * .22 + (texture2D(tMir, mu + vec2(bl2 * .5, bl2 * 1.9)) + texture2D(tMir, mu - vec2(bl2 * .5, -bl2 * 2.6))) * .11; float e = smoothstep(0., .03, mu.x) * smoothstep(1., .97, mu.x) * smoothstep(1., .95, mu.y); refl = refl * (1. - mc.a * e * uMirK) + min(mc.rgb, vec3(6.)) * e * uMirK; }
  vec3 deep = mix(vec3(.0068, .034, .043), vec3(.0045, .026, .037), smoothstep(6., 28., dep)), shal = vec3(.016, .098, .082); vec3 body = mix(deep, shal, exp(-dep * .34)) * (up * 1.05 + sun * (.16 + .5 * max(uSun.y, 0.)));
  // light through the thin top of a wave, seen against the sun
@@ -128,7 +132,7 @@ void main() { vec3 V = cameraPosition - vP; float d = length(V); V /= d; vec2 q 
  if (uSee.w > .01) { float e = smoothstep(1., .35, length(vP.xz - uSee.xy) / uSee.z) * uSee.w; fr *= 1. - .62 * e; gl *= 1. - .7 * e; body *= 1. + 1.1 * e; body += up * vec3(.004, .02, .02) * e; }
  // how much of the bottom you see
  float path = bodyIn(vP, -V, max(th, 0.) / max(.35 + .65 * V.y, .35)), aB = 1. - exp(-path * mix(.30, .50, uSf.w)) * smoothstep(8.5, 3., path); aB = d > 260. ? smoothstep(-.2, 1.6, M.x) * max(aB, .8) : aB; vec3 col = refl * fr + gl + body * (1. - fr) * aB; float al = 1. - (1. - fr) * (1. - aB); float rim = smoothstep(-.02 - d * .0016, .05, th); col *= rim; al *= rim;
- vec3 fc = vec3(.80, .835, .83) * (amb * .92 + sun * (max(dot(n, uSun), 0.) * .62 + .16) * .42) * mix(.62, 1.04, smoothstep(.15, .8, f1.g * .45 + f2.g * .3 + lace * .3)) ; fc += body * .35; if (M.x < 1.5 && d < 260. && uSf.x > 0.) { float dr = smoothstep(.05 + d * .001, .018 + d * .0007, th); foam = mix(foam, W.y, dr); aB *= 1. - dr; col *= 1. - dr; al *= 1. - dr; } col = mix(col, fc, foam); al = mix(al, 1., foam);
+ vec3 fc = vec3(.80, .835, .83) * (amb * .92 + sun * (max(dot(n, uSun), 0.) * .62 + .16) * .42) * mix(.62, 1.04, smoothstep(.15, .8, f1.g * .45 + f2.g * .3 + lace * .3)) ; fc += body * .35; if (M.x < 1.5 && d < 260. && uSf.x > 0.) { float dr = max(smoothstep(.05 + d * .001, .018 + d * .0007, th), smoothstep(.005, .03, vLift) * smoothstep(.02, -.04, th - vLift)); foam = mix(foam, W.y, dr); aB *= 1. - dr; col *= 1. - dr; al *= 1. - dr; } col = mix(col, fc, foam); al = mix(al, 1., foam);
  float hz = hazeAt(cameraPosition, vP); hz = max(hz, smoothstep(5200., 9800., d) * mix(.84, .97, min(uStorm + max(uHaze.z - 1., 0.) * .2, 1.))); vec3 hc = skyAt(normalize(vec3(-V.x, .03, -V.z)), 5.); hc = mix(hc, low(vec3(-V.x, .9, -V.z)) * .8, smoothstep(.03, .42, V.y)); float mx = max(hc.r, max(hc.g, hc.b)); hc /= 1. + max(0., mx - .9) * .42; col = mix(col, hc * al, hz); if (uGloom > 0.) col = gloomy(col, .3 + .62 * smoothstep(15., 240., d)); if (uFog.x > 0.) col = mix(fogCol(-V) * al, col, fogThrough(cameraPosition, vP)); gl_FragColor = vec4(col, al); }`;
 
 export class Sea {
@@ -198,7 +202,7 @@ export class Sea {
   alb *= mix(1., mix(.42, .5, sandy), wet); if (rocky > .1 && h0 < 1.3) { float alg = smoothstep(splash * .8 + .15, -.1, h0 + (w3 - .5) * .5) * smoothstep(.3, .6, w2 + (w3 - .5) * .5); alb = mix(alb, vec3(.022, .032, .010), alg * rocky * .8); alb = mix(alb, vec3(.20, .19, .16), smoothstep(.62, .8, vn(rp * 5.)) * smoothstep(.0, .25, h0) * smoothstep(splash + .2, splash * .5, h0) * rocky * .35); } }`);
     f = sub(f, 'n = normalize(n + d * close * mix(.8, .5, sn));', `n = normalize(n + d * close * mix(.8, .5, sn) * (1. - sandy * .95)); if (sandy > .02) { vec2 q4 = vP.xz; float a4 = vn(q4 * 1.3) * 6. + (q4.x * .9 + q4.y * .25) * 9., rp4 = sin(a4) * .5 * smoothstep(.45, .75, vn(q4 * .4 + 9.)) + (vn(q4 * 13.) - .5) * .7; n = normalize(n + vec3(rp4 * .10, 0., (vn(q4.yx * 11. + 3.) - .5) * .09) * close * sandy * (1. - Sw.x)); }`);
     f = sub(f, 'if (vP.y < 0.) col *= exp(vP.y * vec3(.5, .22, .16));', `if (vP.y < 2.5) { float g2 = sandy * wet; if (Sw.z > 0. || g2 > .02) { vec3 nf = normalize(mix(n, normalize(vG), .85)); float nv2 = max(dot(nf, V), .02), fr2 = .02 + .98 * pow(1. - nv2, 5.), gloss = max(max(Sw.x, Sw.z * .85) * smoothstep(-.4, .1, vP.y), g2 * .22); vec3 rr = reflect(-V, nf); rr.y = abs(rr.y); vec3 mir = skyAt(normalize(rr), mix(5., 1.5, max(Sw.x, Sw.z))); vec3 hh = normalize(V + uSun); mir += uSunCol * sh1 * min(pow(max(dot(nf, hh), 0.), mix(90., 420., Sw.z)) * mix(4., 14., Sw.z), 9.); col = mix(col, mir, fr2 * gloss); } }
- if (vP.y < 0.) { if (dist < 70. && uNight < .5 && vP.y > -7.) { vec2 q3 = vP.xz + uSun.xz / max(uSun.y + .9, .5) * vP.y; float c0 = subNet(q3 * 1.9 + 3.) * .6 + subNet(q3 * 1.1) * .5; col += alb * uSunCol * sh1 * (c0 * 1.5 - .16) * exp(vP.y * .30) * smoothstep(0., -.6, vP.y) * smoothstep(70., 18., dist) * (.3 + .7 * smoothstep(.35, .8, normalize(vG).y)); } col *= exp(vP.y * vec3(.62, .17, .20)); }`);
+ if (vP.y < 0.) { if (dist < 70. && uNight < .5 && vP.y > -7.) { vec2 q3 = vP.xz + uSun.xz / max(uSun.y + .9, .5) * vP.y; float c0 = subNet(q3 * 4.6 + 3.) * .55 + subNet(q3 * 2.7) * .6; col += alb * uSunCol * sh1 * (c0 * 1.05 - .12) * exp(vP.y * .30) * smoothstep(0., -.6, vP.y) * smoothstep(70., 18., dist) * (.3 + .7 * smoothstep(.35, .8, normalize(vG).y)); } col *= exp(vP.y * vec3(.62, .17, .20)); }`);
     Object.assign(m.uniforms, { uMap: { value: this.tex }, uSf: this.u.uSf }); m.vertexShader = v; m.fragmentShader = f; m.needsUpdate = true; this.patched = ok; void lv;
   }
 }

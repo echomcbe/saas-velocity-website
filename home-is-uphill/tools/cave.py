@@ -19,7 +19,7 @@ def noise2(cell, seed):
 smin = lambda a, b, k: (lambda h: b + (a - b) * h - k * h * (1 - h))(np.clip(.5 + .5 * (b - a) / k, 0, 1)); smax = lambda a, b, k: -smin(-a, -b, k)
 ss = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
 # The way through: x, z, floor, half width, height, roughness
-A = [(-9, -1.5, .5, 3.4, 4.6, .3), (-3, -.6, .2, 2.9, 3.9, .3), (2, .2, -.1, 2.2, 3.1, .28), (7, 1.4, -.5, 1.7, 2.6, .25), (12, 3.2, -1, 1.45, 2.05, .2), (16, 5.4, -1.45, 1.2, 1.45, .12), (20, 8.2, -1.85, 1.15, 1.35, .1), (24, 11, -2.3, 1.7, 2.3, .2), (29, 13.4, -2.8, 2.6, 3.4, .3), (41, 17.6, -3.2, 2.4, 3.6, .3), (45.4, 19.4, -3.5, 1.1, 3.3, .14), (48, 20.7, -3.7, .46, 3.7, .06), (51, 22.9, -3.95, .43, 4.1, .06), (54, 24.3, -4.2, .5, 3.9, .07), (57.5, 25.3, -4.5, 1.4, 3.2, .18), (61.5, 26.1, -4.6, 2.2, 3.4, .2)]
+A = [(-9, -1.5, .5, 3.4, 4.6, .3), (-3, -.6, .2, 2.9, 3.9, .3), (2, .2, -.1, 2.2, 3.1, .28), (7, 1.4, -.5, 1.7, 2.6, .25), (12, 3.2, -1, 1.45, 2.05, .2), (16, 5.4, -1.45, 1.6, 2.0, .1), (20, 8.2, -1.85, 1.6, 1.95, .08), (24, 11, -2.3, 1.7, 2.3, .2), (29, 13.4, -2.8, 2.6, 3.4, .3), (41, 17.6, -3.2, 2.4, 3.6, .3), (45.4, 19.4, -3.5, 1.1, 3.3, .14), (48, 20.7, -3.7, .46, 3.7, .06), (51, 22.9, -3.95, .43, 4.1, .06), (54, 24.3, -4.2, .5, 3.9, .07), (57.5, 25.3, -4.5, 1.4, 3.2, .18), (61.5, 26.1, -4.6, 2.2, 3.4, .2)]
 B = [(119, 36.4, -19, 3.2, 4.2, .3), (126, 38.2, -18.8, 2, 3.3, .3), (131, 41, -18.5, 1.5, 2.6, .22), (136, 43.2, -18.2, 1.9, 2.8, .25), (143, 44, -18, 3, 4, .3), (150, 42.6, -17.7, 1.6, 2.6, .22), (155.5, 39, -17.3, 1.6, 2.7, .22), (160, 33.4, -17, 2.6, 3.4, .3), (163, 26, -16.7, 2.4, 3.4, .3), (163.4, 19.6, -15.6, 1.5, 2.6, .2), (160.6, 13.6, -13.6, 1.4, 2.5, .2), (155.4, 8.8, -11.4, 1.45, 2.5, .2), (149, 5.2, -9.3, 1.6, 2.7, .22), (142, 3, -7.6, 1.9, 3.1, .25), (136, 1.8, -6.6, 2.5, 3.8, .3), (128, .8, -6, 3.4, 4.8, .3)]
 ROOMS = [((35, 0.2, 15), (11.5, 6.2, 7.6), .55), ((94, -8.6, 30), (34.5, 16.5, 23), 1.7), ((143.4, -15.4, 44.4), (7, 5.4, 6.2), .4), ((162.6, -14.6, 29.6), (5, 4.6, 8), .3)]
 gx, gz = np.meshgrid(X, Z, indexing='ij'); F = np.full(gx.shape, -3., np.float32); best = np.full(gx.shape, 1e9, np.float32); amp = np.full(gx.shape, .3, np.float32); D = np.full(N, 9., np.float32); way = np.full(gx.shape, 1e9, np.float32)
@@ -50,6 +50,13 @@ STONES = [(107.9, 33.2, .95), (109.7, 33.6, .8), (111.5, 34.5, .9), (113.2, 34.4
 shelf = np.min([np.hypot(gx - s[0], gz - s[1]) for s in STONES], axis=0); bed = np.maximum(bed, -19.72 - .9 * np.maximum(0, shelf - 1.6))
 for i, (x, z, q) in enumerate(STONES): e = np.hypot((gx - x), (gz - z) * 1.12) / q + .12 * f2; bed = np.where(e < 1.6, smax(bed, -19.13 - .05 * i % .07 - .06 * e ** 2 - 1.3 * np.maximum(0, e - .82) ** .8, .1), bed)
 G = np.where(hall & (gx > 58), bed, G)
+# the old mine: a square gallery cut by hand out of the hall of teeth, a store room, and a window over the lake
+MINE = [(33.6, 9.6, -3.12, 1.5, 2.7), (33.9, 5.2, -3.14, 1.35, 2.45), (37.4, 1.2, -3.16, 1.35, 2.45), (45.5, -2, -3.2, 1.35, 2.45), (54, -3.6, -3.24, 1.35, 2.45), (61.5, -3, -3.28, 1.5, 2.6), (66, -1.4, -3.3, 3.9, 3.3), (68.6, 3.6, -3.3, 1.3, 2.5), (71.2, 9, -3.3, 1.5, 2.6), (73, 14.2, -3.3, 1.7, 2.9)]
+dm = np.full(gx.shape, 1e9, np.float32); fm = np.full(gx.shape, -3.2, np.float32); wm_ = np.full(gx.shape, 1.3, np.float32)
+for a, b in zip(MINE[:-1], MINE[1:]):
+    dx, dz = b[0] - a[0], b[1] - a[1]; t = np.clip(((gx - a[0]) * dx + (gz - a[1]) * dz) / (dx * dx + dz * dz), 0, 1); d = np.hypot(gx - a[0] - dx * t, gz - a[1] - dz * t); f, w, h = [np.float32(a[i] + (b[i] - a[i]) * (t if abs(a[3] - b[3]) < 1 else np.clip((t - (.62 if b[3] > a[3] else 0)) / .38, 0, 1))) for i in (2, 3, 4)]; m = d < dm; fm[m] = f[m]; wm_[m] = w[m]; dm = np.minimum(dm, d)
+    s = slice(int(max(0, (min(a[0], b[0]) - 6 - LO[0]) / C)), int((max(a[0], b[0]) + 6 - LO[0]) / C)); cy = (f + h * .5)[s][:, None, :]; e = (np.abs((d / w)[s][:, None, :]) ** 5 + np.abs((Y[None, :, None] - cy) / (h * .5)[s][:, None, :]) ** 5) ** .2; D[s] = smin(D[s], np.float32((e - 1) * np.minimum(w, h * .5)[s][:, None, :] + .12 * n2[s]), .12)
+G = np.where((dm < wm_ + .7) & (gz < 13.2) & ~((gx < 35.6) & (gz > 8.2)), fm + .025 * f2 + .012 * f3, G); way = np.minimum(way, dm)
 ledge = (gx > 57) & (gx < 66.5) & (np.abs(gz - 26.2) < 9)
 D = smax(D, np.float32(G)[:, None, :] - Y[None, :, None], .35)
 # the ledge above the drop: rock that sticks out of the wall into the great dark
@@ -150,4 +157,4 @@ for i, x in enumerate(fx):
         H[i, k] = LO[1] + C * (j + c[j] / (c[j] - c[j + 1])); q = yi(g + .75)
         while q < N[1] - 1 and c[q] < 0: q += 1
         top[i, k] = LO[1] + q * C - H[i, k]; M[i, k] = top[i, k] > 1.15
-np.savez(out, V=np.float32(V), T=np.uint32(T), H=H, M=M, top=top, D=np.float16(D[::1]), calc=np.float16(np.minimum(calc, 9)), lo=LO, C=C, fc=fc, drip=np.float32(drip), way=way, G=G, A=np.array(A), B=np.array(B), stones=np.array(STONES)); print('floor', M.mean(), 'drips', len(drip))
+np.savez(out, V=np.float32(V), T=np.uint32(T), H=H, M=M, top=top, D=np.float16(D[::1]), calc=np.float16(np.minimum(calc, 9)), lo=LO, C=C, fc=fc, drip=np.float32(drip), way=way, G=G, A=np.array(A), B=np.array(B), mine=np.array(MINE), stones=np.array(STONES)); print('floor', M.mean(), 'drips', len(drip))

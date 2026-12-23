@@ -32,7 +32,7 @@ EY, ER = V(.205, -.005, .235), .1300; LK = ER / .092; D0 = unit(V(.44, .0, .90))
 def shell(cx, cy, rx, ry, out=1.10, tilt=0.):
     """Lids: a shell round the ball with one opening cut into it. cx, cy: middle of the opening, rx, ry: its half width and height, all in eye radii. tilt: degrees the outer corner stands higher."""
     a_ = np.radians(tilt); Q = np.stack([U0, V0, D0], 1); Q2 = np.stack([U0 * np.cos(a_) + V0 * np.sin(a_), V0 * np.cos(a_) - U0 * np.sin(a_), D0], 1); b.cut('head', h(*(EY + D0 * ER * .95)), V(1.0, .95, .70) * ER * H, .030 * H, Q); b.ell('head', h(*EY), V(1, 1, 1) * ER * out * H, .030 * H); b.cut('head', h(*(EY + (D0 * 1.05 + U0 * cx + V0 * cy) * ER)), V(rx, ry, .80) * ER * H, .012 * H, Q2); b.ell('head', h(*EY), V(1, 1, 1) * ER * H, .004 * H)
-shell(0., -.30, .95, .56); mark('head', i0)
+shell(0., -.28, .85, .56); mark('head', i0)
 K.my = lambda P: np.full(len(P), K.hc[1] - .205 * H); K.mz = (.20, .50); K.dec.append(dict(o=h(*(EY + D0 * ER)), d=D0, z=.075 * H))
 borrow(G_, GP, 'eyeballs', change={'eyeballs': [("RI, PU = 44., 15.", "RI, PU = 74., 36."), ("rough=.16", "rough=.5"), ("g = unit(V(.30 * m, -.05, .94))", "g = unit(V(.36 * m, -.20, .94))")]})
 K._eyes = eyeballs; NP0 = len(b.p); K.freeze(); K.hit = lambda o, d, far=.7: _ray(K.base, np.asarray(o, float), np.asarray(unit(d), float), float(far)); BASE = b.arrays()[:NP0]; LAB = np.zeros(NP0, int); LAB[GR['head']] = 1; LAB[GR['cup']] = 2

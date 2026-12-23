@@ -207,7 +207,7 @@ export class Rings {
       await this.anim.run('evolve', { from: c, to: big, cls: this.look(r), ring: this.model(r, { stage }), twin: () => this.model(r, { stage }), rings: stage, skip: true, name: this.name(r), was: from, appear: guest });
       if (worn) { p.body = big; } else if (this.companion === c) { this.companion = big; }
       c.dispose?.(); g.bus.emit('evolve', { uid, id: r.id, stage, from, to: this.name(r) }); g.ui?.toast?.(`${from} became ${this.name(r)}`, { icon: 'ring', kind: 'great' });
-      if (guest && !this.companion && !worn && !this.worn) { big.hold = false; big.follow = p; this.companion = big; this.companionRing = r; const slot = this.equipped.indexOf(uid); if (slot >= 0) this.active = slot; r.rest = clamp(r.rest - 1, 0, 100); big.play?.('happy'); p.play?.('cheer'); } // it stays beside you, so you can walk round your new creature
+      if (guest && !this.companion && !worn && !this.worn && big.pos.distanceTo(p.pos) > half + 0.5) { big.hold = false; big.follow = p; this.companion = big; this.companionRing = r; const slot = this.equipped.indexOf(uid); if (slot >= 0) this.active = slot; r.rest = clamp(r.rest - 1, 0, 100); big.play?.('happy'); p.play?.('cheer'); } // it stays beside you, so you can walk round your new creature
       else if (guest) { await this.anim.run('recall', { from: big, cls: this.look(r), ring: this.model(r, { stage }), size: this.handSize }); big.dispose?.(); }
       return true;
     } catch (e) { report(e, 'evolve'); return false; } finally { this.unlock(); }

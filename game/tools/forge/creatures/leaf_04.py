@@ -61,7 +61,7 @@ e('head', (0, .105, -.045), (.186, .205, .205), .06); e('head', (0, .030, .085),
 e('head', (0, -.020, .194), (.022, .054, .024), .025); e('head', (.027, -.068, .240), (.024, .019, .026), .012); e('head', (0, -.060, .248), (.020, .019, .026), .012)
 e('head', (0, -.136, .160), (.124, .080, .118), .045); e('head', (0, -.150, .226), (.094, .048, .070), .04); e('jaw', (0, -.216, .152), (.098, .044, .100), .045); e('jaw', (0, -.210, .222), (.066, .028, .046), .025); c('head', (.038, -.062, .206), (.104, -.136, .186), .012, .020, .022)
 b.cut('head', h(.024, -.078, .270), V(.0105, .0058, .018) * H, .006 * H, rot(20, 0, 26)); b.cut('head', h(.100, .036, .222), V(.074, .052, .042) * H, .028 * H, rot(0, 22)); b.ell('head', h(.096, .034, .136), V(.080, .066, .052) * H, .012 * H)
-K.mouth(-.184, .06, .32, .0015, .12, 0., -.030); b.p[-5:] = []; del K.mz
+K.mouth(-.184, .06, .32, .0015, .12, 0., -.030); b.p[-5:] = []; del K.mz; K.my = lambda P: K.hc[1] + H * (-.186 - .012 * smooth(.03, .11, np.abs(P[:, 0]) / H))
 PC = V(0, -.030, 0)   # the cheek plates: two ginkgo fans. A soft notch in the middle, the upper lobe swings up
 fan = lambda th: (1 - .20 * np.exp(-((th - .10) / .15) ** 2)) * (1 + .22 * np.sin(th)) * np.clip(np.cos((th - .10) * .98), .02, 1) ** .30
 for r0, k0, tw, zz, n_, sm in ((.262, .128, .060, .066, 13, .022), (.205, .080, .060, .092, 9, .010)):
@@ -190,7 +190,7 @@ for i, th in enumerate(np.radians(np.linspace(80, -58, 11))):   # a mane that co
     for k in range(2): t_ = th + .06 * k; p, n = K.hit(h(np.cos(t_) * .20, -.03 + np.sin(t_) * .20, -.05), V(np.cos(t_), np.sin(t_), -.35 - .5 * k), .6); lock(p, n, V(np.cos(t_) * 1.1 + .25, .55 * np.sin(t_) - .45, -.25), np.interp(i, [0, 4, 10], [.30, .42, .28]) * rr.uniform(.8, 1.2), .034 * rr.uniform(.8, 1.2), tone(), 'head', True, rr.uniform(-.8, .8), .55, .020)
 
 for i, (yq, zq, L_) in enumerate(((-.246, .040, .36), (-.244, .080, .38), (-.238, .120, .36), (-.232, .160, .32), (-.224, .196, .26))):   # the beard parts over the throat, so that the light can come out
-    for k in range(6): x = .030 + (k + .5 * (i % 2)) * .0185; p, n = K.hit(h(x * .9, yq + .05, zq - .02), V(x * 2.2, -1, .28 + .15 * i), .3); lock(p, n, V(.45 + x * 4.5, -1., .10), L_ * (.55 + 5. * x) * rr.uniform(.8, 1.15), .0165 * rr.uniform(.85, 1.2), 'beard', 'jaw', True, rr.uniform(-.7, .7), .10, .008 + .004 * i, 'hair', 7)
+    for k in range(6): x = .030 + (k + .5 * (i % 2)) * .0185; p, n = K.hit(h(x * .9, yq + .05, zq - .02), V(x * 2.2, -1, .28 + .15 * i), .3); lock(p, n, V(.18 + x * 2.6, -1., .10), L_ * (.62 + 3.6 * x) * rr.uniform(.8, 1.15), .0230 * rr.uniform(.85, 1.2), 'beard', 'jaw', True, rr.uniform(-.7, .7), .10, .008 + .004 * i, 'hair', 7)
 for i in range(6): yq = lerp(-.25, -.19, i / 5); p, n = K.hit(h(.10, yq, .02), V(1, -.35, -.1), .4); lock(p, n, V(.25, -1., -.05), .28 * rr.uniform(.8, 1.2), .022, 'beard', 'head', True, rr.uniform(-.6, .6), .15, .016, 'hair')
 lay()
 # ------------------------------------------------------------------ the ring: a collar of three branches, woven over and under, closed by one ripe fig

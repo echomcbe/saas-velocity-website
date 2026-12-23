@@ -205,9 +205,9 @@ for j_, (rr_, n_, l_, w_) in enumerate(((1.86, 23, .040, .0082), (1.60, 21, .034
 for j_, (dx, dy, l_) in enumerate(((1., .30, .046), (.80, .62, .052), (.52, .92, .058), (.24, 1.05, .062))):   # the bony brow wears small feathers too, four rows from the lid up to the crown
     C = sm(*BRW)
     for i in range(13):
-        t = (i + .5 * (j_ % 2)) / 13; k_ = int(t * 59); c0 = C[k_]; T_ = unit(C[min(59, k_ + 3)] - C[max(0, k_ - 3)]); p, n = K.hit(V(c0[0] * .45, c0[1] - .016 * H, c0[2]), V(dx, dy, .05), .22)
+        t = (i + .5 * (j_ % 2)) / 13; k_ = int(t * 59); c9 = C[k_]; T9 = unit(C[min(59, k_ + 3)] - C[max(0, k_ - 3)]); p, n = K.hit(V(c9[0] * .45, c9[1] - .016 * H, c9[2]), V(dx, dy, .05), .22)
         if p[0] < .010: continue
-        hug(p, T_ + V(.06, .16 - .10 * j_, -.25), l_ * H, .0105 * H, 'head', 'head', 'lance', off=.0025, lift=.005, m=7, nx=3, near=True)
+        hug(p, T9 + V(.06, .16 - .10 * j_, -.25), l_ * H, .0105 * H, 'head', 'head', 'lance', off=.0025, lift=.005, m=7, nx=3, near=True)
 for i, (t, L_, r_, w_) in enumerate(((.15, .078, .04, .0104), (.26, .092, .07, .0114), (.37, .104, .10, .0120), (.48, .113, .13, .0122), (.59, .119, .15, .0122), (.70, .120, .17, .0118), (.81, .114, .17, .0112), (.92, .100, .15, .0104))):
     C = sm(*BRW); p = C[int(t * 59)]; d = unit(C[min(59, int(t * 59) + 4)] - C[max(0, int(t * 59) - 4)]); q, n = K.hit(p, V(.45, 1, .3), .2); quill([q - n * .004, q + (d * .40 + V(.05, .10, -.05)) * L_ * H, q + (d * .80 + V(.08, .08 - r_ * .2, -.14)) * L_ * H, q + (d * 1.1 + V(.10, -.14 - r_ * .4, -.30)) * L_ * H * 1.05], (.5, .8, .4), w_ * H, 'brow', 'head', 'lance', m=10, nx=3)
 rg = np.random.default_rng(4)

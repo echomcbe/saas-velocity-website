@@ -1,19 +1,29 @@
 // A full drop lets go of the tip of a bone, falls and hisses out on the ground in a small puff of its colour. And the other way round: every spine leaves its bone at the same time.
 // fx.drip(actor, { from: 'spine*', n: 1 }) for one, or a setting in bring.js / data/models.json: "bring": [{ "drip": "spine*", "every": 5 }]
-// from: names of bones (a * at the end stands for the rest of the name), one name, a list, or places [bone, x, y, z] in the rest pose of the model. The drop hangs where the skin of that bone ends.
+// from: 'mat:venom' (every separate piece of the mesh with that material), names of bones (a * at the end stands for the rest of the name), one name, a list, or places [bone, x, y, z] in the rest pose of the model. The drop hangs where the skin of that bone ends.
 import * as THREE from 'three';
 import { S as TILE } from './atlas.js';
 
 const V = () => new THREE.Vector3(), a = V(), b = V(), d = V(), UP = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), Q0 = new THREE.Quaternion(), C = new THREE.Color(), hex = (h, m = 1) => { C.set(h); return [C.r * m, C.g * m, C.b * m]; }, R = (p, q) => p + Math.random() * (q - p);
 const fits = (list) => { const L = (Array.isArray(list) ? list : [list]).filter((n) => typeof n === 'string'); return (n) => L.some((q) => (q.endsWith('*') ? n.startsWith(q.slice(0, -1)) : n === q)); };
 
-/** where the skin of each chosen bone ends, in the space of that bone. Looked up once for a body and a choice */
+/** the separate pieces of a mesh (every spine, every drop): the bone that carries it and its point farthest from the middle of all of them */
+function pieces(m) {
+  const g = m.geometry, C = (g.userData.pieces_ ||= (() => {
+    const { position: P, skinIndex: J, skinWeight: W } = g.attributes, n = P.count, up = new Int32Array(n), key = new Map(), I = g.index; for (let i = 0; i < n; i++) { const q = `${P.getX(i).toFixed(4)},${P.getY(i).toFixed(4)},${P.getZ(i).toFixed(4)}`, o = key.get(q); up[i] = o === undefined ? (key.set(q, i), i) : o; }
+    const top = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, mid = V(), L = new Map(); for (let i = 0; i < I.count; i += 3) { const x = top(I.getX(i)); up[top(I.getX(i + 1))] = x; up[top(I.getX(i + 2))] = x; } for (let i = 0; i < n; i++) mid.add(a.fromBufferAttribute(P, i)); mid.divideScalar(n);
+    for (let i = 0; i < n; i++) { const c = top(i), e = L.get(c) || { n: 0, l: -1, i: 0 }, l = a.fromBufferAttribute(P, i).distanceToSquared(mid); e.n++; if (l > e.l) { e.l = l; e.i = i; } L.set(c, e); }
+    return [...L.values()].sort((p, q) => q.n - p.n).slice(0, 48).map((e) => { let k = 0; for (let c = 1; c < 4; c++) if (W.getComponent(e.i, c) > W.getComponent(e.i, k)) k = c; return { j: J.getComponent(e.i, k), p: new THREE.Vector3().fromBufferAttribute(P, e.i) }; });
+  })()); return C.map((e) => ({ bone: m.skeleton.bones[e.j], o: e.p.clone().applyMatrix4(m.bindMatrix).applyMatrix4(m.skeleton.boneInverses[e.j]) }));
+}
+/** where the skin of each chosen bone ends, in the space of that bone. Looked up once for a body and a choice. 'mat:venom' means every separate piece of the mesh with that material */
 function tipsOf(info, from) {
-  const key = JSON.stringify(from), all = (info.tips_ ||= {}); if (all[key]) return all[key]; const out = [], ok = fits(from), best = new Map();
-  for (const m of info.meshes || []) { const sk = m.skeleton; if (!sk) continue; const G = m.geometry.attributes, P = G.position, J = G.skinIndex, W = G.skinWeight, pick = sk.bones.map((q) => ok(q.name)); if (pick.some(Boolean)) for (let i = 0; i < P.count; i++) { let k = 0; for (let c = 1; c < 4; c++) if (W.getComponent(i, c) > W.getComponent(i, k)) k = c; const j = J.getComponent(i, k); if (!pick[j]) continue; a.fromBufferAttribute(P, i).applyMatrix4(m.bindMatrix).applyMatrix4(sk.boneInverses[j]); const l = a.lengthSq(), e = best.get(sk.bones[j].name); if (!e || l > e.l) best.set(sk.bones[j].name, { l, bone: sk.bones[j], o: a.clone() }); }
+  const key = JSON.stringify(from), all = (info.tips_ ||= {}); if (all[key]) return all[key]; const out = [], ok = fits(from), best = new Map(), mats = (Array.isArray(from) ? from : [from]).filter((q) => typeof q === 'string' && q.startsWith('mat:')).map((q) => q.slice(4));
+  for (const m of info.meshes || []) { const sk = m.skeleton; if (!sk) continue; if (mats.includes(m.material?.name)) { out.push(...pieces(m)); continue; } const G = m.geometry.attributes, P = G.position, J = G.skinIndex, W = G.skinWeight, pick = sk.bones.map((q) => ok(q.name)); if (pick.some(Boolean)) for (let i = 0; i < P.count; i++) { let k = 0; for (let c = 1; c < 4; c++) if (W.getComponent(i, c) > W.getComponent(i, k)) k = c; const j = J.getComponent(i, k); if (!pick[j]) continue; a.fromBufferAttribute(P, i).applyMatrix4(m.bindMatrix).applyMatrix4(sk.boneInverses[j]); const l = a.lengthSq(), e = best.get(sk.bones[j].name); if (!e || l > e.l) best.set(sk.bones[j].name, { l, bone: sk.bones[j], o: a.clone() }); }
     if (Array.isArray(from)) for (const q of from) if (Array.isArray(q)) { const j = sk.bones.findIndex((e) => e.name === q[0]); if (j >= 0 && !best.has('at' + q)) best.set('at' + q, { l: 0, bone: sk.bones[j], o: V().set(q[1], q[2], q[3]).applyMatrix4(sk.boneInverses[j]) }); } }
   out.push(...best.values()); return (all[key] = out);
 }
+export { tipsOf };
 const world = (t, out) => out.copy(t.o).applyMatrix4(t.bone.matrixWorld);
 
 export class Drops {

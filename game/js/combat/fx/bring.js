@@ -15,7 +15,7 @@ import { zap } from './extras.js';
 
 const lava = { mark: 'lava', where: 'middle', size: 0.30, color: '#ff4a10', tip: '#ffd23a', alpha: 0.9 }, shroom = { thing: 'mushroom', where: 'ring' };
 const BRING = {
-  poison_06: [{ drip: ['spine*', 'quill*', 'needle*'], color: '#a8ff3a', tip: '#f4ffd0', every: 3.2 }], // Fanfaronne: now and then one of the eighteen full drops lets go
+  poison_06: [{ drip: 'mat:spine', color: '#a8ff3a', tip: '#f4ffd0', every: 3.2 }], // Fanfaronne: now and then one of the eighteen full drops lets go
   poison_10: [{ thing: 'lily', where: 'shadow', color: '#f4f0ff', tip: '#ffffff', heart: '#ffd25a', stem: '#4a7a52', size: 0.15, pace: 3, most: 16, glow: 0.14 }], // Fumeral takes sickness away: small white lilies open inside his shadow
   fire_01: [lava], fire_02: [lava], fire_04: [lava], fire_05: [lava], fire_03: [{ ...lava, size: 0.24 }, { thing: 'ember', where: 'ring', size: 0.07, most: 9, glow: 0.5 }],
   ice_01: [{ mark: 'flake', where: 'ring', open: 1, size: 0.045, most: 6, pace: 5, color: '#f4f8ff', tip: '#ffffff', alpha: 0.95 }, { thing: 'frost', where: 'ring', open: 1, size: 0.05, most: 8, pace: 6, color: '#7fd4fb', tip: '#f4f8ff' }], // Irbisar: snowflakes lie round him, a few needles beside them
@@ -23,7 +23,7 @@ const BRING = {
   ice_03: [{ thing: 'frost', where: 'ring', open: 1, size: 0.12, most: 14, pace: 12, color: '#0d4d80', tip: '#aee8fb' }], // Antarchon: slender needles
   ice_04: [{ thing: 'slab', where: 'front', size: 0.11, most: 9, pace: 8, color: '#f4fbff', tip: '#ffffff', stem: '#1fb3b5' }, { mark: 'cracks', where: 'front', size: 0.26, color: '#dff4ff', tip: '#ffffff', alpha: 0.75 }], // Arkaurora: broken pack ice round the front paws
   ice_05: [{ mark: 'rings', color: '#bfe8ff', size: 0.6 }, { thing: 'frost', where: 'ring', size: 0.07, most: 9 }],
-  earth_03: [{ thing: 'slab', where: 'ring', size: 0.24, most: 10, pace: 7, color: '#5f8f34', tip: '#a8c850', stem: '#6a3a22' }],
+  earth_03: [{ thing: 'slab', where: 'ring', size: 0.17, most: 9, pace: 7, color: '#5f8f34', tip: '#a8c850', stem: '#6a3a22' }],
   electric_01: [{ zap: true }], electric_03: [{ zap: true }],
   fairy_01: [{ ...shroom, size: 0.12, most: 9, color: '#f07aa8', tip: '#ffc4dc', heart: '#ffffff', stem: '#fff0e4', glow: 0.16 }, { thing: 'blossom', where: 'ring', size: 0.075, most: 7, color: '#ffc4dc', tip: '#ffffff', heart: '#ffd25a', glow: 0.16 }, { mark: 'rings', color: '#ffe2b0', tip: '#ffffff', size: 0.5, alpha: 0.4 }],
   leaf_03: [{ thing: 'fern', where: 'feet', size: 0.12, most: 8, color: '#2f9a3a', tip: '#c8f05a' }],
@@ -97,7 +97,7 @@ export class Bringers {
     const a = n * 2.39996 + S.seed, k = Math.random; if (B.where === 'ring') { let u = (n / B.most) * TAU + S.seed + (B.thing ? 0 : 0.5) + (B.thing === 'blossom' ? 0.35 : 0); if (B.open) { w2.setFromMatrixColumn(S.root.matrixWorld, 2); u = Math.atan2(w2.x, w2.z) + 0.6 + ((n + 0.5) / B.most) * (TAU - 1.2); } const r = (B.thing === 'slab' ? 1.05 : 1.4) * R * (0.94 + 0.12 * k()) + (B.mark ? long * B.size * 0.6 : 0.05); return out.set(q.x + sin(u + 0.1 * k()) * r, u, q.z + cos(u + 0.1 * k()) * r); }
     const L = o?.view?.anim?.feet?.legs; if (B.where === 'feet' && L?.length) { const l = L[(n * 7 + ((S.seed * 9) | 0)) % L.length].w, r = long * (0.035 + 0.05 * k()); return out.set(l.x + sin(a) * r, a, l.z + cos(a) * r); }
     if (B.where === 'front' || (B.where === 'middle' && !n)) { w2.setFromMatrixColumn(S.root.matrixWorld, 2).setY(0).normalize(); const f = B.where === 'front' ? (B.thing ? R * 0.75 : long * 0.42) : 0, e = B.thing ? R * (0.45 + 0.5 * k()) : 0; return out.set(q.x + w2.x * f + sin(a) * e, a, q.z + w2.z * f + cos(a) * e); }
-    const s = U.uSunD.value, sh = Math.min(R * 0.9, (S.info.height * long / S.size * 0.35) / Math.max(0.4, s.y)), l = Math.hypot(s.x, s.z) || 1, r = R * 1.35 * Math.sqrt((n + 0.7) / B.most) + 0.05; return out.set(q.x - s.x / l * sh + sin(a) * r, a, q.z - s.z / l * sh + cos(a) * r);
+    const s = U.uSunD.value, sh = Math.min(R * 0.9, (S.info.height * long / S.size * 0.35) / Math.max(0.4, s.y)), l = Math.hypot(s.x, s.z) || 1, r = Math.max(R * 1.35, long * 0.34) * Math.sqrt((n + 0.7) / B.most) + 0.05; return out.set(q.x - s.x / l * sh + sin(a) * r, a, q.z - s.z / l * sh + cos(a) * r);
   }
   /** called every frame for a creature that has an answer of the ground. far = how far away, seen with its size */
   hold(S, L, o, dt, long, far) {

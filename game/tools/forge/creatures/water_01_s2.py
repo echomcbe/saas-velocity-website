@@ -28,7 +28,7 @@ CHAIN = [('tail2', -9, -1.12), ('tail1', -1.12, -.78), ('hips', -.78, -.34), ('s
 def boneof(j): z = C[j, 2]; return f'neck{max(0, sum(z > q for q in NZ) - 1)}' if z > .50 else next(n for n, a, c in CHAIN if a <= z <= c)
 B('root', None, [0, 0, 0]); B('spine', 'root', C[at(-.10)]); B('chest', 'spine', C[at(.18)]); B('hips', 'spine', C[at(-.36)]); B('tail1', 'hips', C[at(-.80)]); B('tail2', 'tail1', C[at(-1.14)])
 for i, z in enumerate(NZ): B(f'neck{i}', 'chest' if i == 0 else f'neck{i-1}', C[at(z)])
-K.H = H = .80; K.hc = V(0, 1.800, 2.800); K.S, K.L = .7, 1.; K.nb = C[at(.5)]; K.nk = [C[-1]]; K.tail = [C[0], C[0] - V(0, 0, .3)]; K.nline, K.bline = C[at(.5):], C[::-1]; h = K.h
+K.H = H = .90; K.hc = V(0, 1.800, 2.800); K.S, K.L = .7, 1.; K.nb = C[at(.5)]; K.nk = [C[-1]]; K.tail = [C[0], C[0] - V(0, 0, .3)]; K.nline, K.bline = C[at(.5):], C[::-1]; h = K.h
 B('head', 'neck8', K.hc + V(0, -.06, -.17) * H); B('jaw', 'head', K.hc + V(0, -.09, .02) * H)
 g_ = np.linspace(0, M_ - 1, 64).astype(int)
 for a, c in zip(g_[:-1], g_[1:]): b.slab(boneof((a + c) // 2), C[a], C[c], CW[a], CW[c], CU[(a + c) // 2], float((CH[a] + CH[c]) / (CW[a] + CW[c])), .05)

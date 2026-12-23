@@ -22,11 +22,10 @@ i0 = len(b.p); b.ell('chest', V(0, .505, .110), V(.215, .092, .165), .05, rot(10
 for x, y, z, r in ((.150, .500, .240, .060), (.218, .480, .150, .066), (.226, .470, .040, .062), (.150, .515, -.030, .056)): b.ell('chest', V(x, y, z), V(r, r * .62, r), .014, rot(8, 0, -24))
 mark('shield', i0)
 # ------------------------------------------------------------ head: the golden capsule of the grub, now with a ridge, a brow and a short wedge of a mouth
-i0 = len(b.p); e('head', (0, .040, -.010), (.350, .310, .320), .05); e('head', (.200, -.095, .110), (.180, .170, .180), .07); e('head', (0, -.105, .255), (.165, .110, .135), .06); e('head', (0, -.150, .330), (.105, .042, .070), .03); e('jaw', (0, -.205, .235), (.100, .045, .110), .03)
-c('head', (0, .305, -.120), (.200, .300, -.130), .046, .048, .05); c('head', (.200, .300, -.130), (.375, .205, -.150), .048, .034, .05); c('head', (.375, .205, -.150), (.455, .230, -.215), .032, .012, .02); c('head', (0, .0, .330), (0, .24, .10), .024, .040, .06)
+i0 = len(b.p); e('head', (0, .040, -.010), (.350, .310, .320), .05); e('head', (.200, -.095, .110), (.180, .170, .180), .07); e('head', (0, -.100, .235), (.190, .110, .115), .07); e('head', (.050, -.140, .315), (.090, .030, .060), .016); e('jaw', (0, -.205, .235), (.100, .045, .110), .03)
+c('head', (0, .305, -.120), (.200, .300, -.130), .046, .048, .05); c('head', (.200, .300, -.130), (.375, .205, -.150), .048, .034, .05); c('head', (.375, .205, -.150), (.455, .230, -.215), .032, .012, .02)
 EY, ER = V(.222, .015, .215), .1300; LK = ER / .092; D0 = unit(V(.48, .02, .88)); U0 = unit(np.cross(UP, D0)); V0 = np.cross(D0, U0); borrow(G_, 'electric_03_s1', 'shell')
-c('head', (.050, .105, .315), (.170, .165, .300), .024, .030, .06); c('head', (.170, .165, .300), (.330, .185, .170), .030, .024, .06)
-shell(.02, -.06, 1.0, .72, tilt=9)
+shell(.0, -.05, .86, .72, tilt=9)
 e('head', (.205, -.140, .225), (.100, .085, .100), .05); mark('head', i0)
 # ------------------------------------------------------------ six short legs: roots that have not found their length yet
 LEG = [[V(.115, .400, .215), V(.285, .455, .335), V(.350, .235, .455)], [V(.150, .385, .080), V(.375, .455, .085), V(.480, .215, .110)], [V(.145, .385, -.060), V(.355, .450, -.170), V(.455, .215, -.300)]]; TIP = [V(.385, .062, .530), V(.545, .062, .135), V(.530, .062, -.400)]; i0 = len(b.p)
@@ -49,10 +48,10 @@ borrow(G_, GP, 'eyeballs', change={'eyeballs': [("RI, PU = 44., 15.", "RI, PU = 
 K._eyes = eyeballs; NP0 = len(b.p); K.freeze(); K.hit = lambda o, d, far=.7: _ray(K.base, np.asarray(o, float), np.asarray(unit(d), float), float(far)); BASE = b.arrays()[:NP0]; LAB = np.zeros(NP0, int)
 for i, n in enumerate(('body', 'shield', 'head', 'legs', 'case')): LAB[GR[n]] = i
 # ------------------------------------------------------------ pincers: one is nearly there, the other has only begun
-K.pair('pin', 'head', h(.215, -.140, .250)); hh = lambda Q: [h(*q) for q in Q]
-K.hard2(hh([(.170, -.130, .190), (.300, -.165, .370), (.500, -.070, .520), (.625, .160, .600), (.625, .440, .640), (.500, .680, .650), (.300, .800, .630)]), np.array([.098, .106, .096, .080, .062, .042, .004]) * H, 'horn', 'pinR', False, n=40, seg=14)
-K.hard2(hh([(.625, .270, .615), (.520, .345, .640), (.435, .400, .645), (.385, .480, .635)]), np.array([.060, .046, .028, .003]) * H, 'horn', 'pinR', False, n=14, seg=11); K.hard2(hh([(.545, .610, .650), (.590, .715, .640), (.600, .810, .615)]), np.array([.040, .026, .003]) * H, 'horn', 'pinR', False, n=10, seg=9)
-K.hard2(hh([(-.170, -.130, .190), (-.275, -.160, .350), (-.390, -.090, .460), (-.440, .035, .520), (-.400, .150, .550), (-.310, .215, .550)]), np.array([.090, .094, .080, .062, .040, .004]) * H, 'horn', 'pinL', False, n=26, seg=13); K.hard2(hh([(-.435, .020, .515), (-.350, .055, .550), (-.300, .095, .560)]), np.array([.040, .026, .003]) * H, 'horn', 'pinL', False, n=8, seg=9)
+K.pair('pin', 'head', h(.215, -.140, .250)); hh = lambda Q: [h(-q[0], *q[1:]) for q in Q]
+K.hard2(hh([(.170, -.130, .190), (.300, -.165, .370), (.500, -.070, .520), (.625, .160, .600), (.625, .440, .640), (.500, .680, .650), (.300, .800, .630)]), np.array([.098, .106, .096, .080, .062, .042, .004]) * H, 'horn', 'pinL', False, n=40, seg=14)
+K.hard2(hh([(.625, .270, .615), (.520, .345, .640), (.435, .400, .645), (.385, .480, .635)]), np.array([.060, .046, .028, .003]) * H, 'horn', 'pinL', False, n=14, seg=11); K.hard2(hh([(.545, .610, .650), (.590, .715, .640), (.600, .810, .615)]), np.array([.040, .026, .003]) * H, 'horn', 'pinL', False, n=10, seg=9)
+K.hard2(hh([(-.170, -.130, .190), (-.275, -.160, .350), (-.390, -.090, .460), (-.440, .035, .520), (-.400, .150, .550), (-.310, .215, .550)]), np.array([.090, .094, .080, .062, .040, .004]) * H, 'horn', 'pinR', False, n=26, seg=13); K.hard2(hh([(-.435, .020, .515), (-.350, .055, .550), (-.300, .095, .560)]), np.array([.040, .026, .003]) * H, 'horn', 'pinR', False, n=8, seg=9)
 # feelers: one listens, the other one hangs
 for sg, Q in ((1, [(.300, .080, .180), (.470, .210, .150), (.620, .340, .150), (.740, .430, .200)]), (-1, [(-.300, .080, .180), (-.480, .150, .170), (-.650, .130, .210), (-.780, .030, .270)])):
     K.hard2(hh(Q), np.array([.022, .018, .018, .024]) * H, 'stalk', 'head', False, n=16, seg=8); p0, d = V(*Q[-1]), unit(V(*Q[-1]) - V(*Q[-2]))
@@ -75,10 +74,10 @@ for Q, T_, sd in sorted(ANCH, key=lambda q: q[2]):
     got.append(ce); oakleaf(Q - d * .004, d, unit(WN + V(g_.uniform(-.4, .4), 0, .3)), L_, 'waR', True, 13)
 print('leaves', len(got) * 2)
 # ------------------------------------------------------------ the crooked spark
-BC = h(.030, .330, .640); BR = .118 * H; b.bone('orb1', 'head', BC); th_ = np.linspace(-np.pi / 2, np.pi / 2, 13); v = np.array([V(np.cos(a) * np.cos(q), np.sin(a), np.cos(a) * np.sin(q)) for a in th_ for q in np.arange(20) / 20 * 6.2832]); f = np.array([t for i in range(12) for j in range(20) for t in ([i * 20 + j, (i + 1) * 20 + j, i * 20 + (j + 1) % 20], [i * 20 + (j + 1) % 20, (i + 1) * 20 + j, (i + 1) * 20 + (j + 1) % 20])]); w = v[f[len(f) // 2]]; f = f if np.cross(w[1] - w[0], w[2] - w[0]) @ w.mean(0) > 0 else f[:, ::-1]; v = v * V(1.12, .92, 1.) @ rot(0, 0, 20).T
+BC = h(-.030, .330, .640); BR = .118 * H; b.bone('orb1', 'head', BC); th_ = np.linspace(-np.pi / 2, np.pi / 2, 13); v = np.array([V(np.cos(a) * np.cos(q), np.sin(a), np.cos(a) * np.sin(q)) for a in th_ for q in np.arange(20) / 20 * 6.2832]); f = np.array([t for i in range(12) for j in range(20) for t in ([i * 20 + j, (i + 1) * 20 + j, i * 20 + (j + 1) % 20], [i * 20 + (j + 1) % 20, (i + 1) * 20 + j, (i + 1) * 20 + (j + 1) % 20])]); w = v[f[len(f) // 2]]; f = f if np.cross(w[1] - w[0], w[2] - w[0]) @ w.mean(0) > 0 else f[:, ::-1]; v = v * V(1.12, .92, 1.) @ rot(0, 0, 20).T
 K.parts.append(((BC + v * BR, f, np.c_[np.full(len(v), 2 * K.T('ball') + .5), np.zeros(len(v))]), 8, 'orb1', False)); LIT = [BC + v * BR]
-for sd, (q, rad, br) in enumerate((((.385, .480, .635), .0070, 1), ((.300, .800, .630), .0062, 1), ((-.310, .215, .550), .0088, 2))): q = h(*q); d = unit(BC - q); s_ = strike(q, BC - d * BR * .8, UP * .012, .075, rad, 620 + sd, br, 0, (.6, .7)); lightning(s_, 'head'); LIT.append(s_[0][0])
-for i, d in enumerate((V(-.5, -.9, .3), V(.7, -.6, .4))): d = unit(d); lightning(strike(BC + d * BR * .9, BC + d * BR * 2.1, (0, 0, 0), .13, .0040, 640 + i, 1, 0, (1., .08)), 'orb1')
+for sd, (q, rad, br) in enumerate((((-.385, .480, .635), .0044, 1), ((-.300, .800, .630), .0040, 1), ((.310, .215, .550), .0052, 2))): q = h(*q); d = unit(BC - q); s_ = strike(q, BC - d * BR * .8, UP * .012, .075, rad, 620 + sd, br, 0, (.6, .7)); lightning(s_, 'head'); LIT.append(s_[0][0])
+for i, d in enumerate((V(-.5, -.9, .3), V(.7, -.6, .4))): d = unit(d); lightning(strike(BC + d * BR * .9, BC + d * BR * 2.1, (0, 0, 0), .13, .0028, 640 + i, 1, 0, (1., .08)), 'orb1')
 LTR = cKDTree(np.vstack(LIT))
 # ------------------------------------------------------------ paint: wax at the edges, violet from the middle, light from inside
 CY = hexc('#4fe6ff'); SI = []; GAP_[0] = .016; fork(np.array([.03, .010]), [1., .02], .46, .0046, 2, np.random.default_rng(14), SI); ip = lambda P, m=160: np.c_[[np.interp(np.linspace(0, len(P) - 1, m), np.arange(len(P)), np.asarray(P)[:, k]) for k in (0, 1)]].T
@@ -109,7 +108,7 @@ def palpaint(p, t, x, P, N, wob=0.):
     return _pal0(p, t, x, P, N, wob)
 K._pal = palpaint
 # ------------------------------------------------------------ pose: one case up, one stuck half way, one foot lifted, the head tilted under the heavy pincer
-K.pose = dict(chest=[0, 0, 0], head=[-.04, .16, -.16], jaw=[.06, 0, 0], tail0=[.03, .04, 0], tail1=[.04, .06, 0], tail2=[.05, .06, 0], tail3=[.06, .06, 0], ecR=[.12, -.30, -.10], ecL=[-.44, -.10, .22], waR=[.02, -.12, 0], waL=[-.20, .0, .10], l0aL=[-.42, .10, 0], l0bL=[.22, 0, 0], l0cL=[.30, 0, 0])
+K.pose = dict(chest=[0, 0, 0], head=[-.04, .16, .15], jaw=[.06, 0, 0], tail0=[.03, .04, 0], tail1=[.04, .06, 0], tail2=[.05, .06, 0], tail3=[.06, .06, 0], ecR=[.12, -.30, -.10], ecL=[-.44, -.10, .22], waR=[.02, -.12, 0], waL=[-.20, .0, .10], l0aL=[-.42, .10, 0], l0bL=[.22, 0, 0], l0cL=[.30, 0, 0])
 from wonder import wonder
 wonder(K, colors=['#241a4a', '#c97f6e', '#7df0ff'], ends=[('halo', -.10, 1.)], into='sparks', trace='sparks', heart=(0., .44, -.20), power=tuple(map(float, BC)), reach=.22)
 K.save(res=.0048, tris=48000)

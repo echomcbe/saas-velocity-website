@@ -32,7 +32,7 @@ if S2:  # lanky: a long nose, a jaw that hangs a little, one heavy fold over the
 else:  # a round tadpole head, all eyes, and one small round hole of a mouth
     e('head', (0, .020, -.010), (.300, .255, .300), .06); e('head', (0, -.060, .200), (.190, .130, .150), .08); e('jaw', (0, -.165, .150), (.125, .060, .130), .05); e('head', (.170, -.050, .060), (.130, .130, .160), .07); EY, ER, D0 = V(.2050, .0500, .1650), .1280, unit(V(.66, .06, .75))
 LK = ER / .064; U0 = unit(np.cross(UP, D0)); V0 = np.cross(D0, U0); borrow(G_, 'electric_03_s1', 'shell')
-shell(.0, -.12, 1.0, .62, 1.09, 10.) if S2 else shell(0., .02, .98, .88, 1.08)
+shell(.0, -.10, .86, .62, 1.09, 10.) if S2 else shell(0., .02, .87, .84, 1.08)
 A1 = b.arrays(); fz = lambda x, y: float((_ray(A1, h(x, y, .04), V(0, 0, 1.), .8)[0][2] - K.hc[2]) / H)
 if S2: MO = None; K.my = lambda P: K.hc[1] + (HG[1] - np.tan(np.radians(8.5)) * (K.hp(P)[:, 2] - HG[2])) * H; K.mz = (9., 9.1)
 else: MO = V(0, -.105, fz(0, -.105)); b.cut('jaw', h(*(MO + V(0, 0, .010))), V(.050, .046, .062) * H, .016 * H); K.my = lambda P: np.full(len(P), K.hc[1] - .105 * H); K.mz = (9., 9.1)

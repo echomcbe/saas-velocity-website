@@ -32,14 +32,14 @@ b.ell('head', V(0, .900, .400), (.235, .160, .230), .12); b.ell('head', V(.170, 
 b.ell('body1', V(0, 1.105, -.03), (.055, .060, .150), .10)      # the seat of the fin
 exec(use('water_02', 'def paddle', "K.pair('pfa'")); K.pair('pfa', 'body0', V(.270, .640, .200)); K.pair('pfb', 'pfa', V(.440, .545, .150)); K.pair('fla', 'body4', V(.020, .748, -.960))
 paddle('pf', 'body0', [(.225, .665, .215), (.370, .585, .200), (.500, .520, .140), (.610, .470, .030)], [.085, .112, .100, .030], (.42, .80, .10), .34, ['pfa', 'pfb'])
-K.nz = .4; K.nos = []; K.mouth(-.135, .100, .47, .0062, .42, 7.); b.cap('jaw', V(0, .610, .47), V(0, .600, .28), .150, .160, .10)
-LK = unit(V(.70, .06, .71)); AT = K.drop(b.arrays(), V(.300, .830, .470)[None], LK)[0]; b.ell('head', AT - LK * .066, np.array([.094, .094, .094]), .016)
+K.nz = .4; K.nos = []; K.mouth(-.150, .100, .47, .0062, .215, 5.); b.cap('jaw', V(0, .610, .47), V(0, .600, .28), .150, .160, .10)
+LK = unit(V(.74, .04, .67)); AT = K.drop(b.arrays(), V(.290, .800, .535)[None], LK)[0]; b.ell('head', AT - LK * .086, np.array([.118, .118, .118]), .020)
 EYES['pup'] = [(-1.00, -.12), (-.74, .44), (-.22, .74), (.38, .76), (.86, .42), (1.02, -.08), (.66, -.60), (.04, -.80), (-.62, -.62)]
-K.look('pup', at=tuple((AT - K.hc) / H), look=tuple(LK), size=.112, top='#1a78a8', low='#c8ffff', slit=.5, tall=.6, tilt=5, lid=0)
+K.look('pup', at=tuple((AT - K.hc) / H), look=tuple(LK), size=.146, top='#1a78a8', low='#c8ffff', slit=.5, tall=.6, tilt=5, lid=0)
 E_ = K.dec[-1]; tp = E_['shape'][:int(np.argmax(E_['shape'][:, 0])) + 1]; tc = catmull(np.c_[tp, tp[:, 0] * 0], 17)[:, :2] + V(0, .10); tq = K.drop(b.arrays(), E_['o'] + (E_['u'] * tc[:, :1] + E_['v'] * tc[:, 1:]) * E_['z'], E_['d']); tr = np.interp(np.linspace(0, 1, 17), [0, .25, .6, 1], [.003, .0085, .0110, .004])
 for i in range(1, 16): b.cap('head', tq[i] - E_['d'] * tr[i] * .3, tq[i + 1] - E_['d'] * tr[i + 1] * .3, tr[i], tr[i + 1], .012)
 K.freeze()
-K.pal('tongue', ['#e98a86']); K.ball(V(0, .688, .520), .070, 'tongue', 'jaw', False, (1, .30, 1.5))
+K.pal('tongue', ['#e98a86']); K.ball(V(0, .672, .575), .066, 'tongue', 'jaw', False, (1, .30, 1.3)); K.pal('maw', ['#5a1f30']); K.pals['maw']['fn'] = lambda t, u, P, N: (mix(X('#3a1020'), X('#8a3a48'), smooth(.02, .09, np.abs(P[:, 0]))), 0 * t, 0 * t + .5, 0 * P); K.ball(V(0, .690, .500), .100, 'maw', 'head', False, (1.75, .62, 1.0))      # tongue and a smooth throat
 # ================= clear water: the fin that flops, two little flukes
 WAT = []; WS = (512, 1024); BAND = dict(fin=(4, 250), fluke=(262, 508)); exec(use('water_01', 'def grid_', "B('veilR'"))
 def leaf(P, W, th, band, bones, n=30, m=25, mirror=False, side=V(0, 0, 1)):
@@ -78,17 +78,17 @@ def coat(A, N, q, P):
     n = len(P); x, y, z = np.abs(A[:, 0]), A[:, 1], A[:, 2]; w, hh, yc = atz(z, CW), atz(z, CH), atz(z, CY); v = np.arctan2(x / w, (y - yc) / hh) / np.pi; r = np.hypot(x / w, (y - yc) / hh); limb = smooth(1.12, 1.30, r) * smooth(.40, .34, z) * smooth(-.10, -.02, z) * (y < .72); body = 1 - limb; s1 = noise3(P * V(3., 3., .9), 1.5, 3) - .5
     c = mix(NAVY, INK, smooth(.1, .9, N[:, 1] * .6 + .3 + s1 * .5)); c = mix(c, SEA, smooth(.35, -.35, N[:, 1] + s1 * .4) * .55); c = mix(c, ULTRA, smooth(-.45, -.95, z) * .55); rel = np.zeros(n); em = np.zeros((n, 3))
     fo = noise3(P, 9., 3) - .5; lip = (K.my(P) - yc); vm = np.arctan2(x / w, lip / hh) / np.pi; up = smooth(.44, .52, z); vb = np.interp(z, [-.80, -.55, -.30, -.05, .15, .30, .44, .52], [1.02, .900, .800, .745, .725, .660, .600, .575]); sd = np.where(up > .5, lip - (y - yc), (v - lerp(vb, vm, up)) * 3.14 * (w + hh) / 2)
-    wm = lerp(foam(sd, P, .5, .030), smooth(-.004, .004, sd), up) * body; ap = X('#f2a468'); cream = X('#fff1da'); wc = mix(ap, cream, smooth(.010, .125, sd + .06 * fo)); wc = mix(wc, AQUA, smooth(.62, .44, y) * .35); c = mix(c, wc, wm); em += wc * (.05 * wm)[:, None]
+    wm = lerp(smooth(-.005, .006, sd + .014 * fo), smooth(-.004, .004, sd), up) * body; ap = X('#f2a468'); cream = X('#fff1da'); wc = mix(ap, cream, smooth(.010, .125, sd + .06 * fo)); wc = mix(wc, AQUA, smooth(.62, .44, y) * .35); c = mix(c, wc, wm); em += wc * (.05 * wm)[:, None]
     # the patch behind the eye, a soft drop, and the pale saddle behind the fin
-    pz, pv = z - .235, (v - .375) * 1.05; e1 = .112 - np.hypot(pz / 1.18 + .22 * pv, pv * 1.55 + .20 * pz); mk = foam(e1 * .9, P, .4, .024) * body; c = mix(c, mix(ap, cream, smooth(.0, .06, e1)), mk); em += ap * (.05 * mk)[:, None]; rel += .0012 * mk
-    e2 = .070 - np.hypot((z + .30) / 1.6, (v - .150) * 1.05 + .28 * (z + .30)); sa = foam(e2, P + 3., .6, .040) * body; c = mix(c, mix(ap, MIST, .72), sa * .8)
+    pz, pv = z - .235, (v - .375) * 1.05; e1 = .112 - np.hypot(pz / 1.18 + .22 * pv, pv * 1.55 + .20 * pz); mk = smooth(-.004, .007, e1 * .9 + .010 * fo) * body; c = mix(c, mix(ap, cream, smooth(.0, .06, e1)), mk); em += ap * (.05 * mk)[:, None]; rel += .0012 * mk
+    e2 = .070 - np.hypot((z + .30) / 1.6, (v - .150) * 1.05 + .28 * (z + .30)); sa = smooth(-.010, .020, e2 + .020 * fo) * body; c = mix(c, mix(ap, MIST, .72), sa * .8)
     # one tide line, the first of many: it runs along the white from the cheek to the tail and glows a little
-    d = np.abs(-sd - .040 - .010 * np.sin(z * 15.)); ln = foam(.0062 * smooth(-.70, -.30, z) * smooth(.40, .20, z) - d, P + 7., .16, .010) * body * smooth(-.68, -.5, z) * smooth(.40, .28, z); c = mix(c, CYAN, ln * .9); em += CYAN * (ln * .40)[:, None]
+    d = np.abs(-sd - .040 - .010 * np.sin(z * 15.)); ln = smooth(-.0015, .0020, .0070 * smooth(-.70, -.30, z) * smooth(.40, .20, z) - d) * body * smooth(-.68, -.5, z) * smooth(.40, .28, z); c = mix(c, CYAN, ln * .9); em += CYAN * (ln * .40)[:, None]
     hl = np.exp(-(np.linalg.norm((A * V(0, 1, 1) + V(1, 0, 0) * x[:, None] - V(.270, .725, .500)) / V(.07, .040, .060), axis=1)) ** 2); rel += 0 * hl
     tt = smooth(.34, .60, x); lc = mix(NAVY, ULTRA, smooth(.3, 1., tt)) * (1 + .3 * s1)[:, None]; lc = mix(lc, mix(ap, cream, .5), smooth(-.25, -.7, N[:, 1]) * .8); c = mix(c, lc, limb); em *= (1 - limb)[:, None]; bh = np.exp(-(((z - .330 - 3. * x * x) / .008) ** 2)) * smooth(.040, .026, x) * (y > .95); rel -= .005 * bh; c = mix(c, INK * .6, bh * .8)
     lb = smooth(.0125, .0085, np.abs(y - K.my(A) + .001)) * smooth(.42, .46, z); c = mix(c, INK, lb * .85); em *= (1 - lb)[:, None]; K.rel = rel; K.limb = limb; K.wetf = smooth(.3, .45, z) * smooth(.6, .3, v); K.cut = np.ones(n); K.em_ = em; return np.ones(n), c, 0.
 K.coat('#040a16', '#081a33', '#fff1da', 'slick', .05, relief=.06, tone=.0, bellyw=.5, mouthc='#a34a4e', rough=.42, marks=[coat])
-K.pose = dict(root=[-.34, 0, .05], body0=[-.06, .10, 0], head=[-.10, .12, .08], jaw=[.36, 0, 0], body2=[.14, -.12, 0], body3=[.26, -.20, 0], body4=[.30, -.22, .05], flaR=[0, 0, .10], flaL=[0, 0, -.06], pfaR=[-.05, -.15, .42], pfbR=[0, 0, .12], pfaL=[.0, .15, -.20], fin=[-.05, 0, -.04])
+K.pose = dict(root=[-.34, 0, .05], body0=[-.06, .10, 0], head=[-.10, .12, .08], jaw=[.24, 0, 0], body2=[.14, -.12, 0], body3=[.26, -.20, 0], body4=[.30, -.22, .05], flaR=[0, 0, .10], flaL=[0, 0, -.06], pfaR=[-.05, -.15, .42], pfbR=[0, 0, .12], pfaL=[.0, .15, -.20], fin=[-.05, 0, -.04])
 from wonder import wonder
 wonder(K, trace='ripples', power=tuple(PW), reach=.24)
 K.save(res=.0050, tris=26000)

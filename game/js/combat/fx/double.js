@@ -50,29 +50,29 @@ void main(){
   vW3=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
 const FS = /* glsl */`
 uniform vec4 uBody,uE0,uE1; uniform vec3 uA_,uB_; uniform vec2 uK2; varying vec3 vR,vN3,vV3,vW3,vRN,vS;
-// the night it is made of: nearly black inside, deep blue violet where light falls from above, violet at the edge
-vec3 ink(float x){ x=clamp(x,0.,1.)*3.; vec3 a=vec3(.0016,.0011,.0048),b=vec3(.0050,.0035,.0270),c=vec3(.0230,.0137,.1740); return x<1.?mix(a,b,x):x<2.?mix(b,c,x-1.):mix(c,uA_*.85,x-2.); }
+// the night it is made of: dark indigo inside, blue violet where light falls from above, pale violet at the edge
+vec3 ink(float x){ x=clamp(x,0.,1.)*3.; vec3 a=vec3(.0024,.0015,.0170),b=vec3(.0062,.0036,.0440),c=vec3(.0240,.0150,.1350),d=mix(uA_,vec3(.17,.12,.52),.55); return x<1.?mix(a,b,x):x<2.?mix(b,c,x-1.):mix(c,d,x-2.); }
 float flow(vec3 r,float t){ float x=r.z*.62+r.x*.41; return nz(vec2(x*.62,r.y*.20-t*.055)).r*.62+nz(vec2(x*1.45+.3,r.y*.44-t*.120)).b*.38; }
 void main(){ vec3 n=normalize(vN3),v=normalize(vV3); float f=1.-abs(dot(n,v)),t=uBody.w,h=(vW3.y-uBody.y)/uBody.x; float dist=length(vV3);
-  float feet=smoothstep(.045,.24,h+.09*(nz(vec2(vR.z*.5+vR.x*.6,t*.03)).r-.5)),near=smoothstep(.06,.30,dist/uBody.x); float n0=flow(vR,t);
+  float feet=smoothstep(.045,.24,h+.09*(nz(vec2(vR.z*.5+vR.x*.6,t*.03)).r-.5)),near=smoothstep(.06,.30,dist/uBody.x); float n0=flow(vR,t),hd=smoothstep(.13,.24,length(vR-(uE0.xyz+uE1.xyz)*.5)),gr=vS.y*mix(.30,1.,hd); // hd: 0 at the head, there it keeps its shape
   #ifdef SHELL
-  float s=vS.z; float cut=n0-(.40+.30*s)+.10*f; float a=smoothstep(.0,.05,cut)*smoothstep(.42,.85,f)*feet; vec3 c=ink(.42+.30*smoothstep(.09,.0,cut)+.28*s); put(c,a*(1.-.62*s)*near*uK2.x*.85,.04+.12*s);
+  float s=vS.z; float cut=n0-(.40+.30*s)+.10*f; float a=smoothstep(.0,.05,cut)*smoothstep(.42,.85,f)*feet; vec3 c=ink(.30+.40*smoothstep(.10,.0,cut)+.26*s*s); put(c,a*(1.-.62*s)*near*uK2.x*.72*smoothstep(.25,.95,feet)*mix(.35,1.,hd),.02+.10*s);
   #else
-  float tear=smoothstep(.70,.93,f)*(.55+.45*vS.y);
+  float tear=smoothstep(.70,.93,f)*(.55+.45*gr)*mix(.35,1.,hd);
   #ifdef HASC
-  tear=max(tear,smoothstep(.40,1.,vS.y)*.92);
+  tear=max(tear,smoothstep(.40,1.,gr)*.92);
   #endif
   if(n0<tear*.62&&vS.z<.4) discard; if(feet<.10) discard;
   #ifdef DEEP
   gl_FragColor=vec4(0.);
   #else
-  vec2 q=abs(vRN.x)>.55?vR.zy:abs(vRN.y)>.7?vR.xz:vR.xy; float st=dots(q*17.+vec2(3.1,7.7))*(.55+.45*sin(t*1.7+q.x*40.));
-  float up=clamp(.5+.6*n.y+.15*dot(n,uSunD),0.,1.); vec3 c=ink(.10+.42*pow(up,2.4)*(.25+1.1*vS.x)*(.6+.8*n0)+.34*pow(f,2.)); float rim=smoothstep(.66,.98,f); c=mix(c,uA_*.80,rim*.55); c+=uB_*st*1.6*(1.-rim);
+  vec2 q=abs(vRN.x)>.55?vR.zy:abs(vRN.y)>.7?vR.xz:vR.xy; float st=smoothstep(.35,.95,dots(q*21.+vec2(3.1,7.7)))*(.60+.40*sin(t*1.7+q.x*40.))*hd*smoothstep(.75,.35,f)*smoothstep(.35,.9,feet);
+  float up=clamp(.5+.6*n.y+.15*dot(n,uSunD),0.,1.); float low=smoothstep(.10,-.55,n.y)*(1.-hd); vec3 c=ink(.16+.34*pow(up,2.6)*(.25+.9*vS.x)*(.55+.9*n0)*mix(.62,1.,hd)+.26*pow(f,2.)+.42*low); float rim=smoothstep(.66,.98,f)*(1.-.55*smoothstep(.2,.7,vS.y)); c=mix(c,ink(1.),rim*.60); // the cheek is pale, the brow is dark c+=uB_*st*1.6*(1.-rim);
   float ey=0.,ha=0.; for(int i=0;i<2;i++){ vec4 E=i==0?uE0:uE1; vec3 d=(vR-E.xyz)/max(E.w,1e-4); d.y=d.y*2.1-.35*abs(d.z); float l=length(d); ey=max(ey,smoothstep(1.,.72,l)); ha=max(ha,exp(-l*l*.32)); }
   #ifdef HASC
-  ey=smoothstep(.35,.75,vS.z); // the file says where the eyes are
+  ey=smoothstep(.55,.85,vS.z); // the file says where the eyes are
   #endif
-  c=mix(c+uA_*ha*.42,uB_*1.9,ey); float a=(.94+.06*ey)*near*mix(smoothstep(.0,.75,feet),1.,ey); put(c,a*mix(uK2.x,1.,ey*.6*step(.05,uK2.x)),.03+.10*rim+.6*ey);
+  c=mix(c*(1.-.5*ha)+vec3(.02,.17,.27)*ha,uB_*1.9,ey); float a=(.94+.06*ey)*near*mix(smoothstep(.0,.75,feet),1.,ey); put(c,a*mix(uK2.x,1.,ey*.6*step(.05,uK2.x)),.03+.10*rim+.6*ey);
   #endif
   #endif
 }`;

@@ -1,0 +1,20 @@
+// Shrinks forge models for the game: node tools/pack.mjs OUTDIR [--tris 26000] [--tex 1024] file.glb ...   writes ID.glb and ID_far.glb, updates data/models.json
+import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
+const NM = process.env.NPM_DIR || '/tmp/claude-0/s/398885315569/scratchpad/npm/', R = createRequire(NM + 'x.js'), { NodeIO } = R('@gltf-transform/core'), { ALL_EXTENSIONS, EXTMeshoptCompression } = R('@gltf-transform/extensions'), F = R('@gltf-transform/functions'), { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } = R('meshoptimizer'), sharp = R('sharp');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), a = process.argv.slice(2), out = path.resolve(a.shift()); let tris = 26000, tex = 1024; const files = []; while (a.length) { const x = a.shift(); if (x === '--tris') tris = +a.shift(); else if (x === '--tex') tex = +a.shift(); else files.push(x); }
+await MeshoptEncoder.ready; await MeshoptDecoder.ready; await MeshoptSimplifier.ready; fs.mkdirSync(out, { recursive: true });
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
+const count = (d) => d.getRoot().listMeshes().reduce((s, m) => s + m.listPrimitives().reduce((q, p) => q + (p.getIndices() ? p.getIndices().getCount() : p.getAttribute('POSITION').getCount()) / 3, 0), 0);
+const mj = path.join(ROOT, 'data/models.json'), info = {};
+async function shrink(src, dst, target, size, q, err) {
+  const d = await io.read(src), before = count(d); await d.transform(F.weld(), F.simplify({ simplifier: MeshoptSimplifier, ratio: Math.min(1, target / before), error: err, lockBorder: false }));
+  for (const m of d.getRoot().listMaterials()) if (size < 512) { m.setNormalTexture(null); m.setMetallicRoughnessTexture(null); m.setOcclusionTexture(null); m.setMetallicFactor(0); m.setRoughnessFactor(0.7); }
+  await d.transform(F.prune()); const col = new Set(); for (const m of d.getRoot().listMaterials()) { if (m.getBaseColorTexture()) col.add(m.getBaseColorTexture()); }
+  for (const t of d.getRoot().listTextures()) { const img = sharp(Buffer.from(t.getImage())), md = await img.metadata(), s = Math.min(md.width, col.has(t) ? size : size / 2); t.setImage(new Uint8Array(await img.resize(s, Math.round(s * md.height / md.width)).webp({ quality: q, effort: 5, smartSubsample: true }).toBuffer())).setMimeType('image/webp'); }
+  await d.transform(F.reorder({ encoder: MeshoptEncoder }), F.quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 13, quantizeWeight: 8 })); d.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE }); await io.write(dst, d); return [Math.round(before), Math.round(count(d)), fs.statSync(dst).size];
+}
+for (const f of files) {
+  const id = path.basename(f, '.glb'), r = await shrink(f, path.join(out, id + '.glb'), tris, tex, 82, 0.012), l = await shrink(f, path.join(out, id + '_far.glb'), 3500, 256, 70, 0.25); const J = fs.existsSync(f + '.json') ? JSON.parse(fs.readFileSync(f + '.json')) : {}, pj = path.join(path.dirname(f), 'pose.json'); if (fs.existsSync(pj)) J.pose = JSON.parse(fs.readFileSync(pj));
+  info[id] = { file: path.relative(ROOT, path.join(out, id + '.glb')), far: path.relative(ROOT, path.join(out, id + '_far.glb')), tris: r[1], head: J.hc, H: J.H, lift: J.lift || 0, pose: J.pose || {}, stage: J.stage || 3 }; console.log(id, r[0], '->', r[1], 'tris', (r[2] / 1e6).toFixed(2) + ' MB, far', l[1], (l[2] / 1e3).toFixed(0) + ' KB');
+}
+const lock = mj + '.lock'; for (let i = 0; i < 200; i++) { try { fs.closeSync(fs.openSync(lock, 'wx')); break; } catch (e) { await new Promise((r) => setTimeout(r, 50)); } } const old = fs.existsSync(mj) ? JSON.parse(fs.readFileSync(mj)) : {}; fs.writeFileSync(mj, JSON.stringify({ ...old, ...info }, null, 1)); fs.rmSync(lock, { force: true });

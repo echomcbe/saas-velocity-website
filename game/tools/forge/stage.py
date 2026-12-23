@@ -28,7 +28,7 @@ for m_ in bpy.data.materials:  # skin and horn reflect far less than metal or pl
     if m_.use_nodes and not m_.name.startswith('eye'):
         for q_ in m_.node_tree.nodes:
             if q_.type == 'BSDF_PRINCIPLED': q_.inputs['Specular IOR Level'].default_value = .26
-STUDIO = dict(fire='#a8492a #1d0c14', water='#5aa0b4 #0d2238', ice='#93b4cc #263a5c', earth='#b98d5e #38241f', magic='#8562ab #1b1036', sky='#93b9e0 #274579', fairy='#dba6c0 #553462', poison='#86a35f #1f172d', electric='#7780c0 #14153a', light='#dcbd8c #554050', leaf='#93b27d #1b382e', dark='#736fb2 #13132c').get(os.environ.get('ARENA', '')) if not os.environ.get('SCENE') else None
+STUDIO = dict(fire='#a98f86 #2f262c', water='#5aa0b4 #0d2238', ice='#93b4cc #263a5c', earth='#b98d5e #38241f', magic='#8562ab #1b1036', sky='#93b9e0 #274579', fairy='#dba6c0 #553462', poison='#86a35f #1f172d', electric='#7780c0 #14153a', light='#dcbd8c #554050', leaf='#93b27d #1b382e', dark='#736fb2 #13132c').get(os.environ.get('ARENA', '')) if not os.environ.get('SCENE') else None
 AR = os.environ.get('ARENA') if os.environ.get('SCENE') or STUDIO else None
 def mat(n, f): m = bpy.data.materials.new(n); m.use_nodes = True; f(m.node_tree); return m
 bpy.ops.mesh.primitive_plane_add(size=80); o = bpy.context.object
@@ -64,6 +64,9 @@ def arena(T):
 def lights(T, base, sd, f):
     for l in [q for q in sc.objects if q.type == 'LIGHT']: bpy.data.objects.remove(l)
     w.node_tree.nodes['Background'].inputs[0].default_value = (*[.35 * a_ + .65 * b_ for a_, b_ in zip(T['mid'], T['fill'])], 1); w.node_tree.nodes['Background'].inputs[1].default_value = .30
+    if STUDIO:  # natural daylight as in the game: warm sun, soft blue sky, only a hint of the element's colour behind
+        w.node_tree.nodes['Background'].inputs[0].default_value = (.70, .80, .95, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .46; tn = lambda k, m: tuple(1 - m + m * q for q in k)
+        P_ = lambda x, y, z: tuple(base + sd * x * r + f * y * r + np.array([0, 0, z * r])); area(P_(2.4, 4.2, 5.0), 400 * r * r, 1.7 * r, (1, .95, .86)); area(P_(-4.6, 2.2, 2.4), 105 * r * r, 5 * r, (.76, .87, 1)); area(P_(-2.4, -3.8, 4.4), 300 * r * r, 3.0 * r, tn(T['rim'], .35)); return
     P_ = lambda x, y, z: tuple(base + sd * x * r + f * y * r + np.array([0, 0, z * r])); area(P_(2.2, 4.4, 4.2), 330 * r * r, 2.0 * r, T['key']); area(P_(-4.6, 1.6, 2.0), 105 * r * r, 4 * r, T['fill']); area(P_(-2.6, -3.6, 3.6), 430 * r * r, 2.4 * r, T['rim']); area(P_(3.6, -3.4, 2.4), 330 * r * r, 2.2 * r, T['rim'])
 def sky(t, T):
     N, L = t.nodes, t.links; e = N.new('ShaderNodeEmission'); q = N.new('ShaderNodeTexCoord'); s = N.new('ShaderNodeSeparateXYZ'); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 5.; nz.inputs['Detail'].default_value = 7.; mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1., 2.6, 1.); L.new(q.outputs['UV'], mp.inputs[0]); L.new(mp.outputs[0], nz.inputs['Vector']); L.new(q.outputs['UV'], s.inputs[0]); a = N.new('ShaderNodeMath'); a.operation = 'MULTIPLY_ADD'; a.inputs[1].default_value = .17; L.new(nz.outputs['Fac'], a.inputs[0]); L.new(s.outputs['Y'], a.inputs[2]); k = N.new('ShaderNodeValToRGB'); E = k.color_ramp.elements; E[0].position = .50; E[0].color = (*T['low'], 1); E[1].position = .80; E[1].color = (*T['top'], 1); m = E.new(.62); m.color = (*T['mid'], 1); L.new(a.outputs[0], k.inputs[0]); L.new(k.outputs[0], e.inputs[0]); L.new(e.outputs[0], N['Material Output'].inputs[0])
@@ -92,7 +95,7 @@ sc.render.filepath = out; bpy.ops.render.render(write_still=True)
 from PIL import Image, ImageFilter
 im = Image.open(out)
 if STUDIO:
-    k_ = np.asarray(im.convert('RGBA'), float) / 255; e_, u_ = [np.array([int(q[i:i + 2], 16) / 255 for i in (1, 3, 5)]) for q in STUDIO.split()]; yy, xx = np.mgrid[0:size, 0:size] / size; q_ = np.clip(np.hypot((xx - .5) * 1.05, (yy - .46)) / .74, 0, 1); q_ = q_ * q_ * (3 - 2 * q_); bg = e_ + (u_ - e_) * q_[..., None]; bg = bg + np.random.default_rng(1).uniform(-.004, .004, (size, size, 1)); al = k_[..., 3:]; im = Image.fromarray((np.clip(k_[..., :3] * al + bg * (1 - al), 0, 1) * 255).astype(np.uint8))
+    k_ = np.asarray(im.convert('RGBA'), float) / 255; e_, u_ = [np.array([int(q[i:i + 2], 16) / 255 for i in (1, 3, 5)]) for q in STUDIO.split()]; yy, xx = np.mgrid[0:size, 0:size] / size; q_ = np.clip(np.hypot((xx - .5) * 1.05, (yy - .46)) / .74, 0, 1); q_ = q_ * q_ * (3 - 2 * q_); u_ = u_ + (e_ - u_) * .38; e_ = e_ + (1 - e_) * .10; e_ = e_ + (e_.mean() - e_) * .22; u_ = u_ + (u_.mean() - u_) * .22; bg = e_ + (u_ - e_) * q_[..., None]; bg = bg + np.random.default_rng(1).uniform(-.004, .004, (size, size, 1)); al = k_[..., 3:]; im = Image.fromarray((np.clip(k_[..., :3] * al + bg * (1 - al), 0, 1) * 255).astype(np.uint8))
 im = im.convert('RGB'); a = np.asarray(im, float) / 255; m = np.clip((a.max(2) - .70) / .30, 0, 1) * np.clip((a.max(2) - a.min(2)) * 1.6, 0, 1); gl = Image.fromarray((a * m[..., None] * 255).astype(np.uint8)); o = a.copy()
 for r_, k in ((size / 200, .4), (size / 60, .36), (size / 20, .30)): o = 1 - (1 - o) * (1 - np.asarray(gl.filter(ImageFilter.GaussianBlur(r_)), float) / 255 * k)
 Image.fromarray((o * 255).astype(np.uint8)).save(out)

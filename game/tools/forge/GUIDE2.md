@@ -15,12 +15,26 @@ Your creature is one line in `game/data/roster.txt` (class|n|lives|animal|look|i
 8. **Pose = personality.** Head turned, weight shifted, tail or neck in an S-curve, never standing stiff like a toy. A bit fierce or proud, still loveable.
 9. Familiar in spirit to what people love in Pokemon and Palworld, but never a copy of an existing one.
 
+10. **Natural, like meeting it in the game.** The picture shows the living animal the way a player would find it: a believable pose this animal really takes (standing and watching, walking, resting its weight, perched, gliding, swimming), feet or belly truly on the ground, balanced, joints bent the way they really bend, neutral daylight. Proud and full of life, but never a stiff toy pose and never an extreme circus pose. Added parts sit on it as if they grew there.
+
 ## 2. Build
 Copy the header of an example, save as `creatures/<class>_<nn>.py` (`ice_07.py`, `fire_L1.py`). Read `plans.py` fully (it is the toolbox, ~300 lines) plus the example closest to your body plan:
 `electric_01` upright ape, `sky_01` bird with feather wings, `poison_01` snake, `water_02` swimmer, `electric_03` insect, `fire.py` (dragon: `blade`, `plate`, `rows`, horns, flames, membranes), `leaf.py` stag, `light.py` lion, `dark.py` wolf (older style, four legs with fur).
 Axes: metres, y up, the animal faces +z, you build the right side (x > 0) and it is mirrored. Head parts use `h(x, y, z)`: head units from the middle of the skull. Order: body plan, head, `K.look(...)`, `h = K.h; K.freeze()`, then added parts, `K.coat(...)`, `K.pose`, `K.save()`. `K.hit(origin, direction)` gives the skin point and normal: root every part with it, slightly under the skin. If a tool is missing, write a small function in your own file (numpy is fine). **Never edit plans.py, hero.py, kit.py, forge.py, stage.py or anyone else's creature**; report library bugs instead.
 Useful: `K.around(line, ts, angles, ...)` ordered rows on neck / back / tail, `K.blade` sculpted spikes and fins, `K.leaf` feathers / leaves / petals / bolts, `K.lock` and `K.tuft` fur clumps and plates, `K.teeth` teeth in the lip line, `K.ringof` rings, `K.crystal`, `K.skinwing`, `K.wing`, `K.bugwing`, `K.finsheet`, `K.m_*` painted marks (`m_line` for elegant lines, `m_ring`, `m_swirl`, `m_stripes`, `m_spots`, `m_region`, `m_head`), `K.sheetfn[pal] = f(P, u, t, c, e)` to paint pictures on membranes.
 Pose: bone -> [pitch, yaw, roll] in radians. Positive pitch = nose down, positive yaw = turns to +x (towards the camera side). `K.lift` = metres above the ground for swimmers and fliers.
+
+## 2b. Never goofy
+The person said some designs look goofy and "not fully there". These are the causes; check each one in every round:
+- **Tube limbs.** Real legs and arms swell and narrow: shoulder, forearm, thigh and calf muscles, then thin wrists and ankles with visible bone. Look at the outline of each leg: it should be a rhythm of curves, never a sausage.
+- **A person in a costume.** Animals keep animal posture: chest forward, neck angled, elbows back, knees and heels where that animal has them.
+- **Wrong head size or an empty face.** The face needs planes: brow, eye socket, cheekbone, muzzle bridge, nose, lip line, chin. Eyes sit in the sockets under a brow, not on the surface like stickers. Smirks, wide flat lips, buck teeth and crossed eyes are goofy.
+- **Props instead of anatomy.** Discs, hoops and sticks that look clipped on. Let it grow: thicker root, a collar of fur, scale or bark round the root, the same material and colours as the body near it.
+- **Every part the same size.** Vary boldly: one huge feature, a few medium, many small.
+- **Unfinished zones.** Belly, inner legs, neck underside, rump, feet: each needs its texture, its transition and at least one designed line.
+- **Toy colours.** Flat, even colour everywhere. Real animals are darker on the back, lighter below, warmer at thin skin (ears, nose, lips), darker at feet and tail tip, with soft changes between.
+- **Balance.** The weight must hang over the feet. If it would fall over, change the pose.
+Final test: put your hero picture next to the dragon's. If yours looks like it comes from a cheaper game, you are not done.
 
 ## 3. Look, fix, look again
 `./draft.sh ID "hero face" 30` builds and renders in about a minute (the machine is shared, waiting is normal; run it with a 10 minute timeout). Picture: `/tmp/claude-0/s/398885315569/scratchpad/work/ID_new/now.png`. Open it with Read EVERY time. `SKIP=1` before it only renders again. Views: `hero face side back`. Thin triangle lines on the skin appear only in drafts. Other files you need go in `/tmp/claude-0/s/398885315569/scratchpad/work/ID_new/`.

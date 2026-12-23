@@ -126,7 +126,7 @@ def p_hand(t, x):  # seen flat, as the hand is looked at; how deep inside the ha
         A0 = np.array([(WR - HB) @ XH, (WR - HB) @ UP]); C1 = np.array([(PALM - HB) @ XH, (PALM - HB) @ UP]); E1 = np.array([(q - HB) @ XH, (q - HB) @ UP]); cv = catmull(np.array([[*A0, 0], [*lerp(A0, C1, .8), 0], [*lerp(C1, E1, .3), 0], [*E1, 0]]), 60)[:, :2]; D, _ = cKDTree(cv).query(np.c_[u.ravel(), v.ravel()]); th = np.maximum(th, np.exp(-(D.reshape(u.shape) / .0036) ** 2))
     pc = np.array([(PALM - HB) @ XH, (PALM - HB) @ UP]); pu, pv = u - pc[0], v - pc[1]; pl = np.zeros(u.shape)   # fine lines of light in the palm
     for (c0, c1, rr, a0, a1) in ((.075, -.075, .085, 1.65, 3.35), (.02, .130, .125, 3.75, 5.45), (-.01, .100, .125, 3.95, 5.60)): rr_ = np.hypot(pu - c0, pv - c1); an = np.arctan2(pv - c1, pu - c0) % TAU; pl = np.maximum(pl, np.exp(-((rr_ - rr) / .0034) ** 2) * smooth(a0, a0 + .35, an) * smooth(a1, a1 - .35, an))
-    ri2 = smooth(.008, .001, d); cc = mix(cc, X_('#ff8ad8'), np.clip(.8 * ri2 + .6 * th, 0, 1)); cc = mix(cc, X_('#ffe6c0'), np.clip(.95 * tip + .7 * pl, 0, 1)); cc = cc * .7; al = .035 + .085 * smooth(.45, .75, n1) + .02 * rim + .40 * smooth(.0055, .0008, d) + .58 * tip + .30 * th + .55 * pl; al = np.clip(al, 0, .97) * smooth(-HZ + .02, -HZ + .14, v); return cc, al, cc * (.16 + .04 * rim + .34 * ri2 + .70 * tip + .20 * th + .35 * pl)[..., None]
+    ri2 = smooth(.008, .001, d); cc = mix(cc, X_('#ff8ad8'), np.clip(.8 * ri2 + .6 * th, 0, 1)); cc = mix(cc, X_('#ffe6c0'), np.clip(.95 * tip + .7 * pl, 0, 1)); cc = cc * .7; al = .012 + .050 * smooth(.45, .75, n1) + .22 * smooth(.0040, .0006, d) + .62 * tip + .13 * th + .60 * pl; al = np.clip(al, 0, .97) * smooth(-HZ + .02, -HZ + .14, v); return cc, al, cc * (.16 + .04 * rim + .34 * ri2 + .70 * tip + .20 * th + .35 * pl)[..., None]
 C.pic('hand', 768, 768, p_hand, double=False, rough=.6)
 rel = gv - HB; C.mesh('hand', gv, gf, .5 - rel @ UP / HZ / 2, .5 + rel @ XH / HZ / 2, 'orbhandR', mirror=True)
 P, t, x = disc(HB + NRM * -.12, NRM, .46); C.sheet('halo', P, t, x, 'orbhandR', mirror=True)
@@ -155,8 +155,8 @@ def m_plum(A, N, q, P): return smooth(.20, .32, A[:, 0]) * (q[:, 1] < -.35) * .0
 def m_muzz(A, N, q, P): return smooth(1.2, .7, np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(0, -.17, .24)) / V(.12, .075, .12), axis=1)), '#f6dcb4', 0.
 def m_crown(A, N, q, P): r = np.linalg.norm(np.c_[np.abs(q[:, 0]), q[:, 1:]] - EC, axis=1) / ER; return smooth(.29, .36, q[:, 1]) * .92, '#5f3c3e', 0.
 def m_limb(A, N, q, P): return smooth(.095, .125, A[:, 0]) * smooth(O + .56, O + .50, P[:, 1]) * .92, '#6b4632', 0.
-def m_bib(A, N, q, P): return smooth(1.15, .55, np.linalg.norm((A - Q_(0, .42, .13)) / V(.095, .150, .10), axis=1)) * .85, '#c69c78', 0.
-K.coat('#6b4632', '#7a4a48', '#e8c49a', 'fur', .022, 1.0, bellyw=.60, marks=[m_limb, m_plum, m_bib, m_crown, m_eyes, m_well, m_muzz, m_nose, m_mouth, m_tips, m_pads, m_lid], tone=.20, gap=.30, rough=.78)
+def m_bib(A, N, q, P): return smooth(.125, .100, A[:, 0]) * smooth(.25, .5, N[:, 2]) * smooth(O + .10, O + .16, P[:, 1]) * .95, '#d0ab84', 0.
+K.coat('#6b4632', '#7a4a48', '#e8c49a', 'fur', .022, 1.0, bellyw=.60, marks=[m_plum, m_bib, m_limb, m_crown, m_eyes, m_well, m_muzz, m_nose, m_mouth, m_tips, m_pads, m_lid], tone=.20, gap=.30, rough=.78)
 iris_paint(['#fff6c4', '#ffd964', '#ffb52e', '#ee7a20', '#9a3040', '#3a1436'], pupil=.45, edge=.045, light=(-.32, .30), glint=.65, flecks=40, glow=.34); seated(K, ECW, ERW); stilljaw(K)
 _my = K.my; del K.my
 from wonder import wonder

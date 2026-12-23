@@ -59,7 +59,10 @@ def soft_normals(K):
 class Glow:
     rough = .8        # of the painted solid sheets; water may take .3
     def __init__(s, K, size=2048): s.K, s.size, s.t, s.sh = K, size, {}, []; soft_normals(K)
-    def tex(s, name, w, h, fn, solid=False): s.t[name] = [w, h, fn, solid, None]
+    def tex(s, name, w, h, fn, solid=False, group=None):
+        """group: the material the picture goes to: 'painted' (solid), 'glow' or any other name for see-through ones; names in s.cut are hard-edged hair, drawn without blending."""
+        s.t[name] = [w, h, fn, solid, group or ('painted' if solid else 'glow')]
+    cut = ('hair',)
     # ------------------------------------------------------------ see-through (or painted solid) sheets
     def sheet(s, name, P, bone, N=None, t=None, x=None, mirror=False):
         """P: (m, n, 3). bone: a name or [(bone, weight array m x n)]."""
@@ -104,8 +107,8 @@ class Glow:
     def _atlas(s):
         """Shelves, tallest first. One picture for solid sheets, one for see-through ones."""
         out = {}
-        for solid in (True, False):
-            use = sorted([(q[1], q[0], n) for n, q in s.t.items() if q[3] == solid and any(z[0] == n for z in s.sh)], reverse=True)
+        for grp in sorted({q[4] for q in s.t.values()}, key=lambda g: (g != 'painted', g)):
+            use = sorted([(q[1], q[0], n) for n, q in s.t.items() if q[4] == grp and any(z[0] == n for z in s.sh)], reverse=True); solid = grp == 'painted'
             if not use: continue
             S = s.size
             while True:
@@ -119,22 +122,23 @@ class Glow:
             C, A, E = np.zeros((S, S, 3)), np.zeros((S, S)), np.zeros((S, S, 3))
             for n, (x0, y0, w, h) in pl.items():
                 t, x = np.mgrid[0:h, 0:w]; t, x = (t + .5) / h, (x + .5) / w * 2 - 1; c, a, e = s.t[n][2](t, x); C[y0:y0 + h, x0:x0 + w] = c; A[y0:y0 + h, x0:x0 + w] = a; E[y0:y0 + h, x0:x0 + w] = e
-            U = lambda q: (srgb(np.clip(q, 0, 1)) * 255 + .5).astype(np.uint8); col = Image.fromarray(U(C)) if solid else Image.fromarray(np.dstack([U(C), (np.clip(A, 0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA'); out[solid] = (S, pl, col, Image.fromarray(U(E)))
+            U = lambda q: (srgb(np.clip(q, 0, 1)) * 255 + .5).astype(np.uint8); col = Image.fromarray(U(C)) if solid else Image.fromarray(np.dstack([U(C), (np.clip(A, 0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA'); out[grp] = (S, pl, col, Image.fromarray(U(E)))
         return out
     def install(s):
         wg = kit_.write_glb
         def write_glb(path, bones, parts, quality=90):
             bi = {q[0]: i for i, q in enumerate(bones)}; ex = []
-            for solid, (S, pl, col, em) in s._atlas().items():
+            for grp, (S, pl, col, em) in s._atlas().items():
                 z = [q for q in s.sh if q[0] in pl]; o, F, UV, W = 0, [], [], []
                 for n, v, nn, uv, f, wt in z:
                     x0, y0, w, h = pl[n]; UV.append(np.c_[(x0 + 1.5 + uv[:, 0] * (w - 3)) / S, (y0 + 1.5 + uv[:, 1] * (h - 3)) / S]); F.append(f + o); o += len(v); k = np.zeros((len(v), len(bones)), np.float32)
                     for q, g in wt: k[:, bi[q]] += g
                     W.append(k / np.maximum(k.sum(1, keepdims=True), 1e-6))
-                ex.append(dict(name='painted' if solid else 'glow', v=np.vstack([q[1] for q in z]), n=np.vstack([q[2] for q in z]), uv=np.vstack(UV), f=np.vstack(F), w=np.vstack(W), color=col, emit=em, rough=s.rough if solid else .8, double=True))
+                ex.append(dict(name=grp, v=np.vstack([q[1] for q in z]), n=np.vstack([q[2] for q in z]), uv=np.vstack(UV), f=np.vstack(F), w=np.vstack(W), color=col, emit=em, rough=s.rough if grp == 'painted' else .8, double=True))
             print('sheets', sum(len(q['f']) for q in ex), 'tris'); wg(path, bones, parts + ex, quality); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
+            blend = {q['name'] for q in ex} - {'painted', *s.cut}
             for m in j['materials']:
-                if m['name'] == 'glow': m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
+                if m['name'] in blend: m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
             j = json.dumps(j, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
         kit_.write_glb = write_glb
 # ------------------------------------------------------------ poses by direction (rest joints J on the right side)

@@ -9,7 +9,7 @@ import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 from magickit2 import *
 GLOW = '#ffc85a'
 K = Beast('magic_06'); b = K.b; B = b.bone; K.alive = .05; K.shade = (.40, .46, .86); X_ = hexc; UP = V(0, 1, 0)
-K.H = H = .56; K.hc = HC = V(0, .365, .425); K.S, K.L = .5, .5; h = K.h; e, c = K._e, K._c
+K.H = H = .56; K.hc = HC = V(0, .372, .485); K.S, K.L = .5, .5; h = K.h; e, c = K._e, K._c
 TH, AX = V(0, .500, .180), unit(V(0, .66, -.75)); NN = unit(np.cross(AX, V(1, 0, 0))); NN = NN if NN[1] > 0 else -NN; AB = TH + AX * .13; SUN, RS = V(0, 1.250, -.560), .185
 for n, p, a in (('root', None, V(0, 0, 0)), ('hips', 'root', TH), ('chest', 'hips', TH + V(0, -.02, .03)), ('neck', 'chest', V(0, .40, .30)), ('head', 'neck', V(0, .36, .35)), ('jaw', 'head', V(0, .28, .46)), ('spine', 'hips', AB)): B(n, p, a)
 K.nk = [V(0, .42, .28), HC]; K.nb = K.nk[0]; K.tail = [AB, AB + AX * .4]
@@ -20,25 +20,25 @@ b.ell('spine', fr_(0, -.030, .300), (.178, .122, .235), .03, RT)
 # head: a small round skull; the flat toothed shovel in front of it is a plate of its own (below)
 SR = rot(30, 0, 0); SC = V(0, -.030, .100)
 e('head', (0, .035, -.05), (.215, .130, .200), .05); e('head', (0, -.015, .10), (.200, .070, .170), .05, SR); e('head', (.165, .020, .010), (.060, .060, .080), .03); e('head', (0, .110, .06), (.030, .045, .060), .04); e('jaw', (0, -.100, .08), (.120, .045, .120), .05)
-ER = .094; EL = unit(V(.70, .30, .65)); EC = V(.190, .070, .070); e('head', tuple(EC), (ER,) * 3, .010)
+ER = .094; EL = unit(V(.66, .34, .67)); EC = V(.170, .082, .085); e('head', tuple(EC), (ER,) * 3, .010)
 EYES['jewel'] = [(np.cos(a) * 1., np.sin(a) * 1.) for a in np.linspace(PI, -PI, 13)[:-1]]
 K.look('jewel', at=tuple(EC + EL * ER), look=tuple(EL), size=.083, top='#1a1040', low='#2a5a7a', tilt=0, lid=0, iris=(0, 0, 1.02), pupil='#140a30', lash='#0c1236')
 _d = K.dec[-1]; _D = b.arrays(); ECW, ERW = h(*EC), ER * H; SH = _d['shape']
 eyefold(K, _d, _D, SH[:7] * 1.12, 0, .013, -.004, H, k=.010, ends=.5); eyefold(K, _d, _D, np.vstack([SH[6:], SH[:1]]) * 1.12, 0, .010, -.004, H, k=.010, ends=.5)
 # legs: front ones carry everything, middle ones hold the balance, hind ones hold the sun
 LEG = dict(f=[fr_(.165, -.100, -.075), V(.385, .345, .200), V(.375, .125, .255), V(.370, .012, .320)], m=[fr_(.185, -.085, .050), V(.430, .465, -.075), V(.505, .185, -.185), V(.550, .012, -.230)], h=[fr_(.130, -.080, .240), V(.330, .860, -.240), V(.250, 1.060, -.440), SUN + unit(V(.62, -.20, .55)) * (RS + .012)])
-RL = dict(f=(.036, .024, .032, .009), m=(.032, .020, .016, .007), h=(.036, .022, .017, .008))
+SPINES = []; RL = dict(f=(.036, .024, .032, .009), m=(.032, .020, .016, .007), h=(.036, .022, .017, .008))
 for n in 'fmh':
     J, r = LEG[n], RL[n]; K.pair(n + 'a', 'chest' if n != 'h' else 'spine', J[0]); K.pair(n + 'b', n + 'aR', J[1]); K.pair(n + 'c', n + 'bR', J[2]); m = lerp(J[0], J[1], .5); b.cap(n + 'aR', J[0], m, r[0] * .9, r[0] * 1.30, .022); b.cap(n + 'aR', m, J[1], r[0] * 1.30, r[1] * .85, .012); b.ell(n + 'aR', J[1], (r[1] * 1.06,) * 3, .006); d = unit(J[2] - J[1]); sd = unit(np.cross(d, V(0, 0, 1) if n != 'h' else V(0, 1, 0))); sd = sd if sd[0] > 0 else -sd
     b.slab(n + 'bR', J[1] + d * r[1] * .8, J[2], r[1] * .62, r[2], np.cross(d, sd), .42 if n == 'f' else .7, .005)
     if n == 'f':
-        for q in (.42, .62, .82, 1.0): p = lerp(J[1], J[2], q); b.cap('fbR', p + sd * .008, p + (sd * .85 + d * .52) * (.040 + .034 * q), .0135, .0025, .008)
+        for q in (.42, .62, .82, 1.0): p = lerp(J[1], J[2], q); SPINES.append((p + sd * .006, unit(sd * .88 + d * .48), .040 + .030 * q))
     f = unit(J[3] - J[2]); LT = np.linalg.norm(J[3] - J[2])   # foot: four small beads and two claws
     for i in range(4): p = lerp(J[2], J[3], (i + .55) / 4); b.cap(n + 'cR', p - f * LT * .11, p + f * LT * .07, r[3] * .85, r[3] * 1.30, .003)
     for sg in (1, -1): g = unit(V(sg * .55, 0, .9) if n == 'f' else V(.8, 0, sg * .6) if n == 'm' else V(.4 * sg, .7, -.35)); b.cap(n + 'cR', J[3], J[3] + g * .030, r[3] * .7, .0022, .004)
 K.freeze(); ARR = b.arrays()
 # feelers: a stalk and four thin blades that fan out, dark gold
-K.pal('fan', ['#4a2f10', '#9a6a1c', '#d8a23a', '#8a5c1a'], glow=(.0, .04), rough=.35); K.pal('stalk', ['#14235c', '#6a4a1a'], rough=.35); K.pair('va', 'head', h(.095, .040, .190)); r0, r1 = h(.095, .030, .190), h(.235, .200, .400)
+K.pal('fan', ['#4a2f10', '#9a6a1c', '#d8a23a', '#8a5c1a'], glow=(.0, .04), rough=.35); K.pal('stalk', ['#14235c', '#6a4a1a'], rough=.35); K.pal('spine', ['#14508a', '#1a7a80', '#c9922c'], rough=.3); [K.hard2([p, p + g * L_ * .5 + V(0, .002, 0), p + g * L_], [.0125, .0080, .0008], 'spine', 'fbR', n=5, seg=7) for p, g, L_ in SPINES]; K.pair('va', 'head', h(.095, .040, .190)); r0, r1 = h(.095, .030, .190), h(.235, .200, .400)
 K.hard2([r0, lerp(r0, r1, .5) + V(.006, .016, 0), r1], [.0080, .0060, .0062], 'stalk', 'vaR', n=10, seg=7)
 for i in range(4): a = D2R(-4 + 17 * i); K.leaf(r1 - V(.004, 0, 0), unit(V(np.cos(a), np.sin(a), .42)), V(-.35, .05, 1), .105 - .006 * abs(i - 1.5), .0072, 'fan', 'vaR', 'round', .14, 0, .25, thick=.004, m=8)
 # two pairs of small feelers under the shovel, where a mouth would be
@@ -70,8 +70,8 @@ def rim_(a): q = np.clip(1 - np.abs(a) / D2R(72), 0, 1); return 1 + .125 * smoot
 na, nr = 97, 7; aa, rr_ = np.linspace(-D2R(112), D2R(112), na), np.linspace(.10, 1, nr); AA, RR_ = np.meshgrid(aa, rr_); X_s, Z_s = np.sin(AA) * .285 * RR_ * lerp(1, rim_(AA), RR_ ** 3), np.cos(AA) * .285 * RR_ * lerp(1, rim_(AA), RR_ ** 3); dome = .050 * (1 - RR_ ** 2.2)
 def plate(off): return HC + H * ((SC + V(0, .030, .010)) + np.stack([X_s, dome + off * (1 - RR_ ** 8) + .012 * RR_ ** 6, Z_s], -1) @ SR.T)
 def p_plate(t, x):
-    cc = lapis(t * .8, x * 2.4, (1 - t) * 2.); g = smooth(.952, .966, t); gv = smooth(.022, .010, np.abs(t - .945)); mid = np.abs(x - .5) * t; md = smooth(.0052, .0032, mid) * smooth(.30, .36, t) * smooth(.80, .74, t); mg = smooth(.012, .006, mid) * smooth(.28, .36, t) * smooth(.82, .74, t); pt = pits(t, x, 24, 74, 4) * smooth(.93, .88, t) * (1 - mg); cc = cc * (1 - .6 * np.maximum(gv, mg) - .45 * pt)[..., None]; g = np.maximum(g, md); cc = mix(cc, R3(['#7a4c10', '#d09a2c', '#f0c860'], .5 + .8 * (nz(t, x, 12, 40, 37) - .5)), g); return cc, 1, cc * (.03 + .06 * g)[..., None], -4. * np.maximum(gv, mg) + 2. * g - 2.4 * pt
-C.pic('shovel', 1024, 384, p_plate, blend=False, double=False, rough=.30, bump=.8); P1, P2 = plate(0), plate(-.022); fl_ = np.cross(P1[3, 49] - P1[3, 48], P1[4, 48] - P1[3, 48])[1] < 0; tt_, xx_ = np.broadcast_to(rr_[:, None], (nr, na)), np.broadcast_to(np.linspace(0, 1, na)[None], (nr, na)); C.sheet('shovel', P1, tt_, xx_, 'head', flip=fl_); C.sheet('shovel', P2, tt_, xx_, 'head', flip=not fl_)
+    cc = lapis(t * .8, x * 2.4, (1 - t) * 2.); g = smooth(.952, .966, t); gv = smooth(.022, .010, np.abs(t - .945)); mid = np.abs(x - .5) * t; md = smooth(.0052, .0032, mid) * smooth(.30, .36, t) * smooth(.80, .74, t); mg = smooth(.012, .006, mid) * smooth(.28, .36, t) * smooth(.82, .74, t); pt = pits(t, x, 34, 110, 4) * smooth(.93, .88, t) * (1 - mg); cc = cc * (1 - .6 * np.maximum(gv, mg) - .45 * pt)[..., None]; g = np.maximum(g, md); cc = mix(cc, R3(['#7a4c10', '#d09a2c', '#f0c860'], .5 + .8 * (nz(t, x, 12, 40, 37) - .5)), g); return cc, 1, cc * (.03 + .06 * g)[..., None], -4. * np.maximum(gv, mg) + 2. * g - 2.4 * pt
+C.pic('shovel', 1024, 384, p_plate, blend=False, double=False, rough=.30, bump=.45); P1, P2 = plate(0), plate(-.022); fl_ = np.cross(P1[3, 49] - P1[3, 48], P1[4, 48] - P1[3, 48])[1] < 0; tt_, xx_ = np.broadcast_to(rr_[:, None], (nr, na)), np.broadcast_to(np.linspace(0, 1, na)[None], (nr, na)); C.sheet('shovel', P1, tt_, xx_, 'head', flip=fl_); C.sheet('shovel', P2, tt_, xx_, 'head', flip=not fl_)
 # ---- the dawn between the doors: soft beams that stand up out of the drop of light
 def p_beam(t, x): a = np.abs(2 * x - 1); n1 = nz(t, x, 1.5, 7, 51); cc = R3(['#fffbe2', '#ffe9a0', '#ffc27a', '#ffa890', '#a8dce0'], t * 1.1); al = smooth(1., .0, a) ** 1.3 * (.22 + .22 * smooth(.35, .75, n1)) * smooth(0, .22, t) * smooth(1., .15, t); return cc, np.clip(al, 0, 1), cc * .42
 def p_strip(t, x):  # a strip of real day: colours that flow, soft banks of cloud, nothing has an edge
@@ -95,7 +95,7 @@ K.pose = dict(head=[-.06, .22, .05], waL=[0, .05, .06], vaL=[0, 0, .10]); K.lift
 edge = edge_of_eye(K, _d, ECW, ERW)
 def _skin(P, N):
     n = len(P); q = K.hp(P); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; Q = np.c_[np.abs(q[:, 0]), q[:, 1:]]; em = np.zeros((n, 3)); w1, w2 = noise3(P, 5., 3) - .5, noise3(P, 16., 3) - .5; L_ = (P - TH) @ RT; ax_, nn_ = L_[:, 2], L_[:, 1]; hd = smooth(.30, .36, P[:, 2]) * smooth(.62, .52, P[:, 1]) * (A[:, 0] < .20) * (P[:, 1] > .17)
-    n1, n2 = noise3(P, 9., 4), noise3(P, 32., 3); c = ramp(['#070f3c', '#0f2270', '#1a3fa6', '#2c62d0'], np.clip(.62 * smooth(.25, .75, n1) + .45 * (n2 - .3) + .12 * N[:, 1], 0, 1)); gz_ = np.clip(1 - np.abs(N[:, 1]), 0, 1); c = mix(c, X_('#5a2ab0'), .50 * smooth(.45, .95, gz_) * smooth(.42, .62, n1)); c = mix(c, X_('#0f8a78'), .55 * smooth(.55, 1., gz_) * smooth(.52, .38, n1)); c = mix(c, X_('#e8b850'), .7 * smooth(.80, .86, noise3(P, 210., 2))); pk = K_pits(P, .0105); c = c * (1 - .42 * pk)[:, None]; hm = -.0016 * pk + .0010 * (n2 - .5); ro = np.full(n, .27); r1 = np.full(n, .5)
+    n1, n2 = noise3(P, 9., 4), noise3(P, 32., 3); c = ramp(['#070f3c', '#0f2270', '#1a3fa6', '#2c62d0'], np.clip(.62 * smooth(.25, .75, n1) + .45 * (n2 - .3) + .12 * N[:, 1], 0, 1)); gz_ = np.clip(1 - np.abs(N[:, 1]), 0, 1); c = mix(c, X_('#5a2ab0'), .50 * smooth(.45, .95, gz_) * smooth(.42, .62, n1)); c = mix(c, X_('#0f8a78'), .55 * smooth(.55, 1., gz_) * smooth(.52, .38, n1)); c = mix(c, X_('#e8b850'), .7 * smooth(.84, .90, noise3(P, 260., 2)) * .8); pk = K_pits(P, .0105); c = c * (1 - .42 * pk)[:, None]; hm = -.0009 * pk + .0010 * (n2 - .5); ro = np.full(n, .27); r1 = np.full(n, .5)
     # legs turn turquoise towards the feet, gold at the claws
     lg = np.full(n, 9.); tt = np.zeros(n)
     for k in 'fmh':

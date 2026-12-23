@@ -42,7 +42,7 @@ for z in (1, -1):
 BG = [(V(1.3, 10.6, .4), V(4.6, 12.8, 1.4), V(6.7, 14.3, 1.6)), (V(1.0, 11.0, -.8), V(3.6, 13.0, -3.0), V(4.8, 14.8, -4.6)), (V(.5, 11.4, .5), V(1.8, 13.8, 1.8), V(2.4, 16.4, 2.2)), (V(.2, 11.5, -.3), V(.7, 14.2, -.8), V(.9, 17.4, -1.0))]
 for q in BG: b.cap('crown', q[0], q[1], 1.05, .66, .5); b.cap('crown', q[1], q[2], .66, .34, .25)
 # the face: two knots, grown deep into the bark, under one heavy fold of wood
-EC = V(1.28, 9.05, 2.02); ED = unit(V(.16, -.05, 1)); b.ell('head', EC - ED * .20, [.98, .92, .50], .35, np.stack([unit(np.cross(V(0, 1, 0), ED)), np.cross(ED, unit(np.cross(V(0, 1, 0), ED))), ED], 1)); b.cut('head', EC + ED * .10, [.66, .60, .74], .16); BRW = [V(.10, 9.30, 2.86), V(.62, 9.62, 2.82), V(1.30, 9.98, 2.56), V(1.95, 9.86, 2.16), V(2.42, 9.42, 1.72)]; [b.cap('head', p_, q_, .33 - .03 * i, .30 - .03 * i, .20) for i, (p_, q_) in enumerate(zip(BRW[:-1], BRW[1:]))]; b.cap('head', [0, 9.4, 2.50], [0, 7.9, 2.62], .36, .52, .35)
+EC = V(1.28, 9.05, 2.02); ED = unit(V(.16, -.05, 1)); b.ell('head', EC - ED * .20, [.98, .92, .50], .35, np.stack([unit(np.cross(V(0, 1, 0), ED)), np.cross(ED, unit(np.cross(V(0, 1, 0), ED))), ED], 1)); b.cut('head', EC + ED * .10, [.66, .60, .74], .16); BRW = [V(.10, 9.36, 2.86), V(.62, 9.76, 2.80), V(1.30, 10.20, 2.48), V(1.95, 10.12, 2.06), V(2.44, 9.66, 1.64)]; [b.cap('head', p_, q_, .33 - .03 * i, .30 - .03 * i, .20) for i, (p_, q_) in enumerate(zip(BRW[:-1], BRW[1:]))]; b.cap('head', [0, 9.4, 2.50], [0, 7.9, 2.62], .36, .52, .35)
 K.nz = .60; K.nos = []; K.freeze()
 K.orb(EC - ED * .42, (.66, .40, .62), 'knot', 'head', ED, 21, 26, mirror=True)
 # another place stands in the gate, seen from both sides
@@ -78,12 +78,12 @@ K.paint('mossl', ['#4a6a1e', '#94ac34', '#dce070'], veined('#f4f0a8', 5, .12, am
 SP = []                                        # ridges of bark, packed close and uneven: never in rows
 for _ in range(9000):
     a, y = g5.uniform(.02, 1.80), g5.uniform(6.9, 12.0); q = V(a * 2.6, y, 0); r_ = 1. if a < 1.15 else 1.7
-    if SP and min(((q[0] - o[0]) / (.155 * r_)) ** 2 + ((q[1] - o[1]) / (.46 * r_)) ** 2 for o in SP) < 1: continue
+    if SP and min(((q[0] - o[0]) / (.135 * r_)) ** 2 + ((q[1] - o[1]) / (.40 * r_)) ** 2 for o in SP) < 1: continue
     SP.append(q)
 for q in SP:
-    a, y = q[0] / 2.6, q[1]; p, n = K.hit(V(0, y, 0), V(np.sin(a), 0, np.cos(a)), 5.); L = g5.uniform(.75, 1.60)
-    if np.linalg.norm((p - EC) * V(1, 1, .5)) < .92 or np.linalg.norm((p - V(0, L * .5, 0) - EC) * V(1, 1, .5)) < .80 or (p[1] - L * .5 < 6.9 and p[0] < DW + .35) or min(np.linalg.norm(p * V(k_, 1, 1) - w_) for w_ in WN for k_ in (1, -1)) < .50 or (abs(p[1] - 9.70) < .40 and p[0] < 2.5 and p[2] > 1.4) or p[0] < .04: continue
-    PL.setdefault('chest' if y < 8 else 'head', []).append((p + V(0, L * .5, 0) - n * .10, V(g5.normal(0, .09), -1, 0) + n * (.10 / L), n, L, g5.uniform(.06, .125), g5.uniform(-.07, .0), g5.normal(0, .08)))
+    a, y = q[0] / 2.6, q[1]; p, n = K.hit(V(0, y, 0), V(np.sin(a), 0, np.cos(a)), 5.); L = g5.uniform(.70, 1.50); L = min(L, max(.0, (p[1] - 6.95) * 2)) if p[0] < DW + .35 else L
+    if np.linalg.norm((p - EC) * V(1, 1, .5)) < .92 or np.linalg.norm((p - V(0, L * .5, 0) - EC) * V(1, 1, .5)) < .80 or L < .34 or min(np.linalg.norm(p * V(k_, 1, 1) - w_) for w_ in WN for k_ in (1, -1)) < .50 or (abs(p[1] - 9.70) < .40 and p[0] < 2.5 and p[2] > 1.4) or p[0] < .04: continue
+    PL.setdefault('chest' if y < 8 else 'head', []).append((p + V(0, L * .5, 0) - n * .065, V(g5.normal(0, .09), -1, 0) + n * (.13 / L), n, L, g5.uniform(.06, .125), g5.uniform(-.07, .0), g5.normal(0, .08)))
 EU = unit(np.cross(V(0, 1, 0), ED)); EV = np.cross(ED, EU)
 for ring, (r0_, k_, L_) in enumerate(((.74, 13, .42), (.96, 12, .52))):
     for i in range(k_):

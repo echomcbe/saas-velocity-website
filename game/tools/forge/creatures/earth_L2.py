@@ -8,7 +8,7 @@ import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 from earth_a_kit import *
 import earth_a_kit as ea
 GLOW = '#c8f0ff'; H = .80
-K = Rock('earth_L2'); K.shade = (.46, .52, .66); b = K.b; B = b.bone
+K = Rock('earth_L2'); K.joint = 0.12; K.shade = (.46, .52, .66); b = K.b; B = b.bone
 eyes_with(iris=(.0, -.04, .70), pupil=(.40, .48), edge=.08)
 # ================================================================ body
 K.S, K.L, K.H = 1.35, .9, H; K.hc = V(0, 3.16, 2.44); hc = K.hc; h = K.h; N_ = [V(0, 1.52, .98), V(0, 1.88, 1.36), V(0, 2.32, 1.62), V(0, 2.72, 1.80), V(0, 3.00, 2.04)]; K.nk = N_; K.nb = N_[0]

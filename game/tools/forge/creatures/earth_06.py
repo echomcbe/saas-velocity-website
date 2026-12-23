@@ -7,7 +7,7 @@ Outline: a wide flat stone below, a tall narrow blade of rock above, a line of l
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from earth_a_kit import *
 GLOW = '#8fffd0'; H = .67
-K = Rock('earth_06'); K.shade = (.50, .50, .62); b = K.b; B = b.bone
+K = Rock('earth_06'); K.joint = 0.09; K.shade = (.50, .50, .62); b = K.b; B = b.bone
 eyes_with(iris=(.0, .0, .74), pupil=(.36, .44), edge=.05)
 # ================================================================ body: a wide low vault on four towers of legs, the neck stretched out like a pointing hand
 S_ = .62; K.S, K.L, K.H = S_, .78, H; K.hc = V(0, .64, 1.74); hc = K.hc; h = K.h; N_ = [V(0, .56, .84), V(0, .52, 1.10), V(0, .56, 1.36)]; K.nk = N_; K.nb = N_[0]
@@ -18,7 +18,8 @@ FL = [V(.42, .56, .56), V(.60, .34, .68), V(.60, .10, .72)]; BL = [V(.42, .54, -
 for n, P, par in (('f', FL, 'chest'), ('b', BL, 'hips')):
     K.pair(n + 'a', par, P[0]); K.pair(n + 'b', n + 'a', P[1]); K.pair(n + 'c', n + 'b', P[2]); b.cap(n + 'aR', P[0], P[1], .24, .205, .09); b.cap(n + 'bR', P[1], P[2], .200, .185, .06); b.cap(n + 'cR', P[2] + V(0, .02, 0), P[2] + V(0, -.02, .02), .200, .215, .05)
     for a in np.linspace(-.95, .95, 4): b.ell(n + 'cR', P[2] + V(np.sin(a) * .205, -.045, .02 + np.cos(a) * .205), [.055, .058, .050], .02, rot(0, np.degrees(a)))
-K._e('head', (0, .045, -.05), (.215, .180, .250), .06); K._e('head', (.125, -.045, .05), (.095, .115, .165), .07); K._c('head', (0, .030, .08), (0, .000, .25), .145, .098, .07); K._e('head', (0, -.004, .285), (.100, .080, .080), .025); K._c('head', (0, .010, .330), (0, -.090, .358), .042, .024, .030); K._e('jaw', (0, -.140, .10), (.130, .055, .190), .05); K._c('jaw', (0, -.125, .20), (0, -.122, .270), .072, .056, .04); K.nz = .38; K.nos = []; K.mouth(-.088, .19, .42, .0022, .125, 0.)
+K._e('head', (0, .045, -.05), (.215, .180, .250), .06); K._e('head', (.125, -.045, .05), (.095, .115, .165), .07); K._c('head', (0, .030, .08), (0, .000, .25), .145, .098, .07); K._e('head', (0, -.004, .285), (.100, .080, .080), .025); K._c('head', (0, .020, .315), (0, -.082, .335), .056, .030, .040); K._c('head', (.082, -.050, .270), (0, -.094, .345), .030, .017, .026);      # a broad horn beak: two cutting edges that meet in one short hook
+K._e('jaw', (0, -.140, .10), (.130, .055, .190), .05); K._c('jaw', (0, -.125, .20), (0, -.122, .270), .072, .056, .04); K.nz = .38; K.nos = []; K.mouth(-.088, .19, .42, .0022, .125, 0.)
 for z, w in ((-.13, .17), (-.20, .20), (-.27, .21), (-.34, .22), (-.42, .23), (-.50, .23)): K._c('head', (0, -.10, z), (w, .02, z - .02), .024, .020, .018)      # folds of old skin behind the jaw
 b.cut('head', h(.030, .042, .350), V(.010, .009, .018) * H, .004 * H, rot(0, 30, 20))      # nostrils, small and high on the beak
 K.freeze(); ED = unit(V(.86, .12, .50)); p, n = K.hit(h(0, .055, .150), ED, .5); EO = (p - hc) / H

@@ -31,7 +31,7 @@ def moon(x, y):
     return alive(C, E, x, y, iris=(.0, -.02, 1.22), pupil=(.30, .30), calm=.45, glow=.5, shadow=.5, top=.66, light=(-.24, .30), glint=.45)
 LID = [(-1.02, -.06), (-.72, .38), (-.20, .62), (.36, .68), (.84, .46), (1.05, .02), (.90, -.48), (.46, -.82), (-.10, -.90), (-.62, -.72), (-.95, -.42)]
 K.eyeball((.122, .012, .150), (.34, -.02, .94), 4, .1040, 1.24, LID, sink=.007, hollow=(1.35, 1.35, .55), lift=.30, rim=(.0040, .0060), paint=moon); K.freeze(); K.dec[-1]['z'] *= .72
-E_ = K.ball; K.lids(LID, 'lid', k=1.080, out=1.15)
+E_ = K.ball; K.lids(LID, 'lid', k=1.080, out=1.10)
 K.hard2([h(0, .040, .190), h(0, -.004, .244), h(0, -.066, .276), h(0, -.130, .256), h(0, -.176, .214)], np.array([.017, .026, .022, .012, .001]) * H, 'beak', 'head', mirror=False, n=26, seg=14, up=(1, 0, 0))
 def sprig(p, d, L, r, side, sd):
     """One needle of hoar frost with small ones leaning on it, like a fir twig."""
@@ -102,11 +102,11 @@ K.lay()
 for i in range(30): p = I(lerp(-.24, .35, i / 29.), lerp(1.46, .96, (i * .618) % 1), .46 + .05 * (i % 3)); sail(('white2', 'ultra', 'white')[i % 3], p, I(.6, -.5, .3), rg.uniform(.60, 1.0), .044, Y_, 'chest', bend=(.0, .6), wob=.14)      # its own snow blows across its breast
 for ei in (0, 1):      # small feathers lie in rings round each eye, pointing away from it
     for k in range(7):
-        rk = E_['z'] * (1.16 + .17 * k); nk = 22 + 5 * k
+        rk = E_['z'] * (1.09 + .16 * k); nk = 22 + 5 * k
         for i in range(nk):
             a = TAU * (i + .5 * (k % 2)) / nk; ex = (E_['u'] * np.cos(a) + E_['v'] * np.sin(a)); q = E_['c'] + E_['d'] * E_['R'] + ex * rk; m_ = V(1, 1, 1) if ei == 0 else V(-1, 1, 1); q, d = q * m_, ex * m_
             if abs(q[0]) < .030 * H or (q[0] > 0) != (ei == 0): continue
-            p, n = K.snug(q, 5); g_ = V(d[0], d[1]) @ V(-.35, -.6) + (p[0] - hc)[:2] @ V(-1.2, -3.0) + rg.normal(0, .12); K.hug(p[0], d, n[0], lerp(.048, .075, k / 6.) * rg.uniform(.85, 1.2), .0150, 'g0' if g_ > .15 else 'v1' if (i + k) % 3 == 0 else 'g1', 'head', 'cov', .014, .012, .20, mirror=False, m=5, nx=3)
+            p, n = K.snug(q, 5); g_ = V(d[0], d[1]) @ V(-.35, -.6) + (p[0] - hc)[:2] @ V(-1.2, -3.0) + rg.normal(0, .12); K.hug(p[0], d, n[0], lerp(.048, .075, k / 6.) * rg.uniform(.85, 1.2), .0150, 'g0' if g_ > .15 else 'v1' if (i + k) % 3 == 0 else 'g1', 'head', 'cov', .026 - .002 * k, .016, .24, mirror=False, m=5, nx=3)
 K.lay()
 for i in range(150):      # the edge of the moon: fine frost grows outward from it, needle by needle
     a = TAU * i / 150.; th = rad(57 + 2.5 * (i % 3)); U = V(np.sin(th) * np.cos(a), np.sin(th) * np.sin(a), np.cos(th)); p, n = K.rays(h(0, 0, -.02), U, .9); d = unit(V(U[0], U[1], .12)); K.quill(p[0] + n[0] * .006, d + n[0] * .12, n[0], (.15 if i % 7 == 0 else .10 if i % 3 == 0 else .065) * rg.uniform(.85, 1.2), .0085, 'ice', 'head', 'shard', camber=.5, m=6, nx=3, mirror=False)

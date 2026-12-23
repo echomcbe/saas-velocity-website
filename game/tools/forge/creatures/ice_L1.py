@@ -80,4 +80,4 @@ K.lift = .15; K.pose = dict(root=[0, -1.02, 0], neck=[.0, .25, 0], head=[.10, .4
 from wonder import wonder
 wonder(K, trace='frost', power=tuple(MC), reach=.60)
 from solid import solid; solid(K)
-K.save(res=.0100, tris=32000)
+K.joint = .06; K.save(res=.0100, tris=32000)

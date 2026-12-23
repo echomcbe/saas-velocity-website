@@ -199,7 +199,15 @@ class Rock(Beast):
             def write(path, bones, parts, **q):
                 W0(path, bones, parts + [s._glass(bones)], **q); d = open(path, 'rb').read(); n = struct.unpack('<I', d[12:16])[0]; J = json.loads(d[20:20 + n]); [(m.update(alphaMode='BLEND'), m.pop('alphaCutoff', None)) for m in J['materials'] if m['name'] == 'water']; j = json.dumps(J, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); d = d[:8] + struct.pack('<I', 12 + 8 + len(j) + len(d) - 20 - n) + struct.pack('<I', len(j)) + b'JSON' + j + d[20 + n:]; open(path, 'wb').write(d)
             kit.write_glb = write
-        super().save(*a, **k)
+        skin0 = kit.skin; jw = getattr(s, 'joint', .022)      # jw: how wide the skin passes from bone to bone, in metres (giants need more; as in leaf_a_kit)
+        def skin(A, P, nb, side):
+            W = skin0(A, P, nb, side)
+            if jw <= .022: return W
+            hd = [i for i, b_ in enumerate(s.b.bones) if b_[0] in ('head', 'jaw')]; m = smooth(.30, .05, W[:, hd].sum(1))[:, None]; U = W.astype(float) ** (.022 / jw); U /= U.sum(1, keepdims=True); o = np.argsort(-U, axis=1)[:, 4:]; np.put_along_axis(U, o, 0., 1); U /= U.sum(1, keepdims=True); return (W * (1 - m) + U * m).astype(np.float32)
+        kit.skin = skin
+        try: super().save(*a, **k)
+        finally: kit.skin = skin0
+        from leaf_a_kit import calm; calm(sys.argv[1])
         if up: J = json.load(open(sys.argv[1] + '.json')); J['hc'][1] += up; json.dump(J, open(sys.argv[1] + '.json', 'w'))
     # ------------------------------------------------------------ pose
     def fk(s, pose=None):

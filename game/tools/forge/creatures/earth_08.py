@@ -7,7 +7,7 @@ Outline: a high back over an open arch, two square ears, the trunk rolled round 
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from earth_a_kit import *
 GLOW = '#4ff0e0'; H = .78
-K = Rock('earth_08'); K.shade = (.56, .42, .58); b = K.b; B = b.bone
+K = Rock('earth_08'); K.joint = 0.1; K.shade = (.56, .42, .58); b = K.b; B = b.bone
 eyes_with(iris=(.0, -.04, .70), pupil=(.50, .60), edge=.08)
 # ================================================================ body: a high wall on four towers, open in the middle
 K.S, K.L, K.H = 1.5, .8, H; K.hc = V(0, 1.62, 1.36); hc = K.hc; h = K.h; N_ = [V(0, 1.52, .78), V(0, 1.60, 1.06)]; K.nk = N_; K.nb = N_[0]

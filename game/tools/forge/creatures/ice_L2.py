@@ -56,7 +56,7 @@ S.tex('fall', 1024, 384, torn(['#ffffff', '#d4fbff', '#8fe6f6', '#4fb8e0', '#bfe
 for i in range(17):
     u = lerp(-1, 1, i / 16.); p = h(.120 * np.sin(u * 1.5), -.200 + .10 * abs(u) ** 2, .10 + .20 * np.cos(u * 1.4)); l = lerp(1.0, .48, abs(u) ** 1.3) * rg.uniform(.50, 1.1); S.ribbon('fall', line([p, p + V(u * .06, -.10, .12), p + V(u * .14, -l * .55, .14), p + V(u * .17, -l, .05)], 14), X_ + V(0, 0, -.5 * u), [.045, .075, .058, .012], 'jaw', n=5, cup=.35, wave=.10, ph=i)
 for i in range(27):      # icicles of every length and thickness; one in five has broken off
-    u = lerp(-1, 1, (i + .7 * rg.random()) / 26.7); f_ = .085 + .050 * (i % 3); p = h(f_ * np.sin(u * 1.5), -.205 - .012 * (i % 3), .11 + (f_ + .075) * np.cos(u * 1.4)); l = (1.08 - .55 * abs(u) ** 1.4) * (.30 + .75 * rg.random() ** .9); w = rg.uniform(.014, .040) * (.65 + .45 * l); hit = i % 5 == 2; l *= .62 if hit else 1; w *= 1.12 if hit else 1
+    u = lerp(-1, 1, (i + .7 * rg.random()) / 26.7); f_ = .085 + .050 * (i % 3); p = h(f_ * np.sin(u * 1.5), -.205 - .012 * (i % 3), .11 + (f_ + .075) * np.cos(u * 1.4)); l = (1.08 - .55 * abs(u) ** 1.4) * (.30 + .75 * rg.random() ** .9); w = rg.uniform(.014, .040) * (.65 + .45 * l); hit = i % 5 == 2 and abs(u) < .7; l *= .62 if hit else 1; w *= 1.12 if hit else 1
     C = line([p, p + V(u * .08, -.34 * l, .13), p + V(u * .13, -.70 * l, .12), p + V(u * .15, -l, .09)], 16); q = np.linspace(0, 1, 16); kn = 1 + .16 * np.sin(q * 19 + i * 2.) * smooth(0, .3, q); rr = w * kn * ((1 - .28 * q) if hit else (1 - q ** 1.5) + .02)
     if hit: C[-1] = C[-2] + V(.35 * w, -.25 * w, .2 * w); rr[-1] = .001; rr[-2] *= .92
     K.rope(C, rr, 'aqua', 'jaw', seg=7, up=V(np.sin(i), 0, np.cos(i)), mirror=False)
@@ -73,6 +73,9 @@ pelt(K, (0, .1, -1.1), (1.6, 2.3, 1.5), lambda P, N: f_keep(P, N) & ~hd(P), lamb
 pelt(K, (0, 1.05, .50), (.46, 2.05, 1.50), lambda P, N: f_keep(P, N) & hd(P), lambda P, N: np.where(hd(P)[:, None], V(.30, -.10, -1.), V(0, -1, .05)) + N * np.where(arm(P), -.10, .08)[:, None], f_len, lambda P, N: np.where(hd(P), np.clip(f_len(P, N) * .17, .0155, .03), .060), f_bone, lambda P, N: np.where(hd(P) & (hq(P)[:, 2] > -.02) & ~dusted(P), 'furs', 'furl'), lift=.07, width=.17, sag=.03, m=3, n0=500000, name='face')
 for i in range(46):      # round locks beside the face, from the cheek and the neck into the beard
     y = rg.uniform(1.42, 2.02); z = rg.uniform(.48, .74); p, n = K.rays(V(0, 1.62, z), V(1, (y - 1.62) * 2.2, .25), .8); p, n = p[0], n[0]; l = rg.uniform(.26, .46); K.rope(line([p - n * .02, p + n * .05 + V(0, -.03, .03), p + n * .07 + V(.01, -l * .55, .07), p + n * .03 + V(.0, -l, .06)], 10), [.012, .026, .021, .001], 'lock', f_bone(p[None], n[None])[0], seg=7, up=n, flat=.8, mirror=True)
+A0, A1 = V(*AR[0]), V(*AR[1]); ax = unit(A1 - A0); s1 = unit(np.cross(ax, V(0, 0, 1))); s2 = np.cross(ax, s1)
+for i in range(64):      # the root of the raised arm comes out of the shoulder: it wears the same coat, hanging down as the arm stands
+    a = TAU * i * .618; o = s1 * np.cos(a) + s2 * np.sin(a); p = A0 + ax * lerp(-.10, .34, i / 63.) + o * .275; d = unit(DN['faR'] + o * .30); l = rg.uniform(.22, .36); K.rope(line([p - o * .03, p + d * l * .3 + o * .05, p + d * l * .7 + o * .05, p + d * l], 8), [.014, .030, .022, .001], 'lock', 'faR', seg=5, up=o, flat=.6, mirror=False)
 for i in range(150):      # long hanging locks that run out into icicles: under the arms, along flanks and belly
     q = i / 150.; pick = i % 5; c_, a = ((V(.96, rg.uniform(.75, 1.60), .20), rg.uniform(-2.2, 2.2)), (V(1.08, rg.uniform(.60, 1.05), .42), rg.uniform(-3, 3)), (V(0, rg.uniform(1.0, 1.45), -.05), rg.uniform(.4, 2.6)), (V(0, rg.uniform(.85, 1.2), -.40), rg.uniform(.6, 3.0)), (V(.62, rg.uniform(1.45, 1.8), .06), rg.uniform(-.4, 2.8)))[pick]; p, n = K.rays(c_, V(np.sin(a), 0, np.cos(a)), .9); p, n = p[0], n[0]; l = rg.uniform(.34, .62) * (1.15 if pick in (2, 3) else 1); l = min(l, p[1] - .10); bn = f_bone(p[None], n[None])[0]; ar_ = bn in DN
     if ar_ and i % 2: q_ = DN[bn]; K.rope(line([p - n * .02, p + n * .04 + q_ * .06, p + n * .05 + q_ * l * .45, p + n * .03 + q_ * l * .85], 9), [.022, .034, .028, .002], 'lock', bn, seg=5, up=n, flat=.6, mirror=False)
@@ -98,4 +101,4 @@ K.extra = dict(lid='#5a56a0')
 from wonder import wonder
 wonder(K, trace='frost', power=(1.2, 3.5, .1), reach=.50)
 from solid import solid; solid(K)
-K.nz = .5; K.save(res=.0110, tris=36000)
+K.nz = .5; K.joint = .09; K.save(res=.0110, tris=36000)

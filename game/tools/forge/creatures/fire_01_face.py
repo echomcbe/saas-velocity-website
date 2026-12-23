@@ -5,11 +5,18 @@ import hero, wonder; from hero import *; from kit import poly; from eyes import 
 IN, OUT = sys.argv[1:3]; PI = np.pi; got = {}; OPEN = .36; ramp3 = lambda cs, q: ramp(cs, np.clip(q, 0, 1).ravel()).reshape(*q.shape, 3)
 def ramp(cs, q): c = np.array([hexc(z) for z in cs]); t = np.clip(q, 0, 1) * (len(cs) - 1); i = np.minimum(t.astype(int), len(cs) - 2); return c[i] + (c[i + 1] - c[i]) * (t - i)[:, None]
 # ============================================================ the sculpture of fire_01.py, without meshing it
-def grab(s, *a, **k): got['K'] = s
+class Enough(Exception): pass
+def grab(s, *a, **k):
+    f = sys._getframe()
+    while f and 'mouth_fire' not in f.f_globals: f = f.f_back
+    got.update(K=s, ns={**f.f_globals}); raise Enough
 _dc, _fr = hero.Hero.decal, hero.Hero.freeze
 def decal(s, *a, **k): _dc(s, *a, **{**k, 'lid': 0.}); got['l0'] = len(s.b.p); s.dec.pop(); _dc(s, *a, **k); got['l1'] = len(s.b.p)
 def freeze(s): got['fr'] = len(s.b.p); return _fr(s)
-hero.Hero.done, hero.Hero.decal, hero.Hero.freeze = grab, decal, freeze; av = sys.argv; sys.argv = [os.path.join(F, 'creatures/fire_01.py'), '/dev/null', '1024']; ns = runpy.run_path(sys.argv[0], run_name='__main__'); sys.argv = av; K = got['K']; b = K.b; H = K.H; hc = K.hc; h = K.h
+hero.Hero.done, hero.Hero.decal, hero.Hero.freeze = grab, decal, freeze; av = sys.argv; sys.argv = [os.path.join(F, 'creatures/fire_01.py'), '/dev/null', '1024']; 
+try: runpy.run_path(sys.argv[0], run_name='__main__')
+except Enough: pass
+ns = {**got['ns']}; sys.argv = av; K = got['K']; b = K.b; H = K.H; hc = K.hc; h = K.h
 PR = list(b.p); BODY = PR[:got['l0']] + PR[got['l1']:got['fr']]; ALL = PR[:got['l0']] + PR[got['l1']:]
 def arrays(p): b.p = list(p); return b.arrays()
 A0 = arrays(BODY); K.b.p = list(ALL); K._e('head', (.037, .010, .560), (.0255, .0215, .044), .022); K._e('head', (0, .000, .585), (.030, .024, .030), .025); SOLID = list(b.p); AS = b.arrays(); b.cut('head', h(.0385, .0135, .592), V(.0135, .0125, .036) * H, .006 * H, rot(14, -30)); AN = b.arrays()
@@ -61,7 +68,7 @@ fn = np.cross(P[IX[:, 1]] - P[IX[:, 0]], P[IX[:, 2]] - P[IX[:, 0]]); bad = ok[IX
 ex, ey, ez = eyexy(P); front = ok & (np.abs(ez) < .10) & ((N * np.c_[np.where(P[:, 0] < 0, -1, 1) * ED[0], np.full(len(P), ED[1]), np.full(len(P), ED[2])]).sum(1) > .1); pd = np.full(len(P), 9.); s = front & (np.hypot(ex / 1.6, ey / 1.1) < 1.2); pd[s] = poly(ex[s], ey[s], OUTL); push = .055 * H * smooth(.03, -.12, pd); P = P - np.c_[np.where(P[:, 0] < 0, -1, 1) * ED[0], np.full(len(P), ED[1]), np.full(len(P), ED[2])] * push[:, None]
 # ============================================================ paint on the old skin picture: embers in the nostrils, ridged palate, calm skin where the old drawn lid was
 im = lambda t: g['textures'][t['index']]['source']; pb = g['materials'][SK['material']]['pbrMetallicRoughness']; ic, ie = im(pb['baseColorTexture']), im(g['materials'][SK['material']]['emissiveTexture']); inm = im(g['materials'][SK['material']]['normalTexture']); rd = lambda i: Image.open(io.BytesIO(V_[g['images'][i]['bufferView']])).convert('RGB'); lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4); C = lin(np.asarray(rd(ic), float) / 255); S = C.shape[0]; Em = lin(np.asarray(rd(ie).resize((S, S)), float) / 255); NM = np.asarray(rd(inm).resize((S, S)), float) / 255
-q = hp(P); near = (q[:, 2] > -.02) & (q[:, 1] > -.26) & (q[:, 1] < .18) & (q[:, 0] < .22) & ok; f_ = IX[near[IX].all(1)]; O, MK = raster(U, f_, np.c_[P, N].astype(np.float32), S); m = MK.astype(bool); X, Nx = O[m][:, :3].astype(float), O[m][:, 3:6].astype(float); q = hp(X); c, e, nm_ = C[m], Em[m], NM[m]
+q = hp(P); near = (q[:, 2] > -.02) & (q[:, 1] > -.26) & (q[:, 1] < .18) & (q[:, 0] < .22) & ok; f_ = IX[near[IX].all(1)]; O, MK = raster(U.astype(np.float32), f_, np.c_[P, N].astype(np.float32), S); m = MK.astype(bool); X, Nx = O[m][:, :3].astype(float), O[m][:, 3:6].astype(float); q = hp(X); c, e, nm_ = C[m], Em[m], NM[m]
 dp = -field(AS, X) / H * (np.linalg.norm((q - V(.0385, .0135, .585)) / V(1, 1, 1.6), axis=1) < .042); n9 = noise3(X, 60., 3); c = mix(c, hexc('#12060a'), smooth(.0005, .0060, dp)); hot = smooth(.010, .026, dp + .010 * (n9 - .5)); ec = ramp(['#5a0c04', '#d23a06', '#ff8a1c', '#ffc65a'], hot * .95); c = mix(c, ec * .35, hot); e = e * (1 - smooth(.0, .004, dp))[:, None] + ec * (hot * 1.0)[:, None]; c = mix(c, hexc('#6a2430'), np.exp(-((dp + .0010) / .0016) ** 2) * (dp != 0) * .5)
 ly = (X[:, 1] - K.my(X)) / H; pal = smooth(-.30, -.55, Nx[:, 1]) * (np.abs(ly) < .024) * smooth(.10, .13, q[:, 2]) * (q[:, 1] > -.13) * (ly > 0); rg = .5 + .5 * np.sin((q[:, 2] - 1.6 * q[:, 0] ** 2 * 6) * 175); pc = mix(hexc('#3a0709'), hexc('#8a1c16'), rg * .8); c = mix(c, pc, pal); e = e * (1 - pal)[:, None] + pc * (pal * smooth(.50, .15, q[:, 2]) * .35)[:, None]
 x_, y_, z_ = eyexy(X); s = (np.hypot(x_ / 1.6, y_ / 1.1) < 1.15) & (np.abs(z_) < .10); po = np.full(len(X), 9.); po[s] = poly(x_[s], y_[s], OUTL); ring = (po > .45) & (po < .95) & (y_ < .3); LIDC = np.median(c[ring], axis=0) if ring.sum() > 50 else hexc('#3a1a24'); print('lid colour', srgb(LIDC).round(3)); c = c * (1 - .45 * smooth(.40, .05, po))[:, None]

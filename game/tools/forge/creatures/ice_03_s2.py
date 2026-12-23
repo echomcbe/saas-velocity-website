@@ -35,7 +35,7 @@ exec(use('def lid', 'K.nline', ("lid((0, 1, 2, 3, 4), .16, .0105, .002, .014)", 
 K.nline = catmull([V(0, .74, .03), *K.nk, HC], 40); K.bline = catmull([K.nk[0], V(0, .70, .02), V(0, .26, -.02)], 40)
 K.freeze()
 from eyes import alive
-exec(use('def eye_paint', '# ================= tools', ('edge=.13', 'edge=.08'))); rj = lambda a: K.r.uniform(-a, a); exec(use('def add', '# ================= THE CAPE')); exec(use('def loft', 'an = np.arange(16)')); an = np.arange(16) / 16 * 6.283; exec(cat('def fuzz', 'for bone, c_, k_'))
+exec(use('def eye_paint', '# ================= tools', ('edge=.13', 'edge=.07'))); rj = lambda a: K.r.uniform(-a, a); exec(use('def add', '# ================= THE CAPE')); exec(use('def loft', 'an = np.arange(16)')); an = np.arange(16) / 16 * 6.283; exec(cat('def fuzz', 'for bone, c_, k_'))
 for top, bone, pl_, C_, W_, Hh in ((1, 'head', 'bill', [(0, .006, .150), (0, .004, .225), (0, -.004, .300), (0, -.020, .365), (0, -.044, .412)], (.048, .037, .026, .015, .002), (.040, .031, .023, .015, .002)), (0, 'jaw', 'bill2', [(0, -.026, .135), (0, -.022, .220), (0, -.026, .295), (0, -.038, .350), (0, -.052, .388)], (.043, .033, .022, .012, .002), (.018, .015, .011, .008, .002))):
     C = catmull([h(*q) for q in C_], 17); wd, hh = PI(np.linspace(0, 1, 5), W_)(np.linspace(0, 1, 17)) * H, PI(np.linspace(0, 1, 5), Hh)(np.linspace(0, 1, 17)) * H; T = unit3(np.gradient(C, axis=0)); up = np.stack([np.zeros(17), T[:, 2], -T[:, 1]], 1); cs, sn = np.cos(an), np.sin(an); prof_ = np.where(sn > 0, np.abs(sn) ** (.80 if top else 1.4), -np.abs(sn) ** (1.6 if top else .8) * .5); loft([C[i] + V(1, 0, 0) * (cs * wd[i])[:, None] + up[i] * (prof_ * hh[i])[:, None] for i in range(17)], pl_, bone, np.linspace(0, 1, 17))
 for x0, z0, el, L_, w, bd in ((0, .085, 58, .34, .038, -.30), (0, -.030, 30, .27, .032, -.22)): d = V(.10 if z0 > 0 else -.14, np.sin(np.radians(el)), -np.cos(np.radians(el))); p, n = K.hit(h(0, .02, z0), unit(V(0, 1, -.12)), .3); shield(p - n * .018, d, V(1, 0, 0), L_, w, 'head', 'sh1' if z0 > 0 else 'sh2', 0., False, .30, -bd, (.45, .72, .92, 1., .92, .66, .32, .0))
@@ -53,11 +53,11 @@ for i, (ps, y, L_, w) in enumerate(((0, .86, .33, .092), (44, .80, .30, .080))):
 GA_ = 2.39996; bald = lambda p: noise3(np.atleast_2d(p) * 8.5 + 3.1, 1., 2)
 bone_ = lambda p: 'hips' if p[1] < .42 else 'spine' if p[1] < .63 else 'chest' if p[1] < .97 else 'neck'
 edge_ = lambda y: np.interp(y, [.30, .46, .58, .70, .76], [.0, .34, .47, .60, 1.])          # the down still sits where the noise is above this: all of it below, islands towards the breast
-for i in range(2300):
-    y_ = lerp(.09, .76, (i + .5) / 2300); a = i * GA_; d = V(np.sin(a), 0, np.cos(a))
+for i in range(3000):
+    y_ = lerp(.09, .76, (i + .5) / 3000); a = i * GA_; d = V(np.sin(a), 0, np.cos(a))
     if d[0] < -.004: continue
     p, n = K.hit(V(0, y_, float(aty(y_, SZ))), d, .5)
-    if p[1] > .085 and float(bald(p)[0]) > edge_(p[1]) and np.linalg.norm(p - V(0, y_, aty(y_, SZ))) < .30: fuzz(p, V(0, -.72, 0) + n * .52 + V(rj(.35), rj(.3), rj(.35)), n, .070 * K.r.uniform(.8, 1.2), .0112, bone_(p), 'down', .16, .10, rj(1.), sag=.10)
+    if p[1] > .085 and float(bald(p)[0]) > edge_(p[1]) and np.linalg.norm(p - V(0, y_, aty(y_, SZ))) < .30: fuzz(p, V(0, -.72, 0) + n * .52 + V(rj(.35), rj(.3), rj(.35)), n, .068 * K.r.uniform(.8, 1.2), .0086, bone_(p), 'down', .16, .10, rj(1.), sag=.10)
 for r_, (y_, m_, L_, up_) in enumerate(((.965, 30, .062, .10), (.935, 34, .070, -.25), (.905, 34, .066, -.60))):          # the scarf
     for i in range(m_):
         a = (i + .5 * (r_ % 2)) / m_ * 6.283; d = V(np.sin(a), 0, np.cos(a)); p, n = K.hit(V(0, y_, float(aty(y_, SZ))), d, .4)
@@ -68,7 +68,7 @@ for i, (c0, r_) in enumerate((((.40, .60, .30), .050), ((-.36, .72, .22), .042),
     B(f'orb{i}', 'spine', V(*c0)); c0 = V(*c0)
     for j in range(20): y_ = 1 - 2 * (j + .5) / 20; a = j * GA_; s_ = np.sqrt(1 - y_ * y_); d = V(np.sin(a) * s_, y_, np.cos(a) * s_); shield(c0 + d * r_ * .15, unit(d + V(rj(.3), .2, rj(.3))), unit(np.cross(d, V(.3, .2, 1.))), r_, r_ * .13, f'orb{i}', 'down', .22, False, .30, .10, (.30, .75, 1., .95, .72, .45, .20, .0))
 # ================= paint: night above, down below, and the light of the night in the gaps between
-DOWN, DOWND = X_('#c3d3e0'), X_('#7f97ad'); EY = K.dec[0]
+DOWN, DOWND = X_('#a9bdce'), X_('#5f7891'); EY = K.dec[0]
 GC = catmull([h(.135, .040, -.045), h(.150, -.040, -.030), V(.110, 1.100, .030), V(.100, 1.030, .075), V(.066, .965, .130), SC], 120); GT = cKDTree(GC)
 def coatcol(P, N):
     """Colour and light of the down."""

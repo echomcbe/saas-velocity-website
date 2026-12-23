@@ -19,8 +19,10 @@ class Young(Roof):
         if one:      # a light burns inside the cone: the skin between the scales glows, warm at the back and fading to the front
             u = (1 - hd) * smooth(.14, .24, P[:, 1]) * smooth(.15, .07, P[:, 2]) * smooth(.06, .02, np.abs(field(CORE, P))); f_ = u * (.45 + .55 * smooth(.10, -.30, P[:, 2])) * (.75 + .5 * w); c = mix(c, mix(X('#d8701c'), X('#ffcf6a'), np.clip(.5 + w, 0, 1)), u); e = e + X('#ff9a2a') * (f_ * .85)[:, None]
         else:        # a paper lantern with bamboo hoops, brightest where the visitor stands
-            ph = np.arctan2(A[:, 0], P[:, 2] + .04); m = smooth(.012, .004, field(CORE, P)) * smooth(-.30, -.24, P[:, 2]) * (1 - smooth(.86, .90, P[:, 1])); k = ((P[:, 1] - .115) / .0525); rb = np.abs((k % 1) - .5) * 2; hoop = smooth(.80, .97, rb); gl = np.exp(-((P[:, 1] - .43) / .22) ** 2) * np.exp(-(P[:, 0] / .16) ** 2)
+            ph = np.arctan2(A[:, 0], P[:, 2] + .04); m = smooth(.012, .004, field(CORE, P)) * smooth(-.30, -.24, P[:, 2]) * (1 - smooth(.625, .665, P[:, 1] + .10 * w + .030 * np.abs(np.sin(ph * 5.)))); k = ((P[:, 1] - .115) / .0525); rb = np.abs((k % 1) - .5) * 2; hoop = smooth(.80, .97, rb); gl = np.exp(-((P[:, 1] - .43) / .22) ** 2) * np.exp(-(P[:, 0] / .16) ** 2)
             cp = mix(mix(X('#b04a10'), X('#ffab32'), smooth(.0, .55, gl)), X('#ffe79c'), smooth(.55, 1., gl + .25 * w)); ro = smooth(.85, 1.45, ph); cp = mix(cp, X('#0f4a3e'), ro * .85) * (1 - .45 * hoop * (1 - ro))[:, None]; c = mix(c, cp, m); e = e * (1 - m)[:, None] + cp * (m * (1 - ro) * (.16 + .80 * gl) * (1 - .6 * hoop))[:, None]; h = h * (1 - m) + .0045 * (1 - rb) * m * (1 - ro)
+        if not one:      # every limb and the throat in small overlapping scales, light at the rim, that fade into bare skin at hands and feet
+            lm = np.maximum(smooth(.004, .014, field(CORE, P)), smooth(.63, .68, P[:, 1])) * (1 - hd) * smooth(TS - .02, TS + .04, P[:, 2]); bare = np.clip(np.maximum(smooth(.150, .060, A[:, 1] + .05 * w) * (A[:, 0] > .05), smooth(.02, .15, (A - F_[1]) @ unit(F_[2] - F_[1]) + .05 * w) * (A[:, 2] > .13) * (A[:, 1] > .55) * (A[:, 1] < .75)), 0, 1); l3, i3, d3 = cracks(A * V(1., .72, 1.), .034, 31, .22, .12); base = mix(mix(X('#1f6a56'), X('#6fbf98'), np.clip(.35 + .5 * i3 + .5 * w + .55 * bare, 0, 1)), X('#d4efd0'), np.clip(.95 * bare + .5 * smooth(.66, .80, A[:, 1]) * (P[:, 2] > 0), 0, 1)); base = mix(base, X('#e9d58c'), smooth(.42, .22, d3) * smooth(.10, .22, d3) * .35 * (1 - bare)); c = mix(c, base * (1 - .42 * l3 * (1 - .5 * bare))[:, None], lm * (1 - m)); h = h + lm * (.0040 * smooth(.02, .5, d3) - .0014 * l3) * (1 - .6 * bare)
         t = smooth(TS + .01, TS - .03, P[:, 2]) * (1 - smooth(.02, .05, field(FULL, P))); rb = np.abs((np.linalg.norm(P - V(0, SC[1], SC[2]), axis=1) / .022 % 1) - .5) * 2; ct = mix(X('#ffc65a'), X('#c8661a'), smooth(-.5, .8, N[:, 1])); c = mix(c, ct, t); e = e * (1 - t)[:, None] + ct * (t * .42 * smooth(.6, -.3, N[:, 1]))[:, None]
         return c, h, r, e
 K = Young(f'earth_03_s{AGE}'); b = K.b; B = b.bone; K.shade = (.45, .62, .56); K.alive = .35
@@ -101,14 +103,14 @@ K.pal('flame', ['#ff9a2a', '#ffd070', '#fff6cc'], glow=(1.0, 1.5), rough=.5); K.
 # ---- scales on the head
 HR = V(*by((.222, .212, .218), (.206, .204, .228))) * H; HM = h(*by((0, .030, -.035), (0, .016, -.030)))
 def crown(ph, a): cp, sp, ca, sa = np.cos(ph), np.sin(ph), np.cos(a), np.sin(a); d = V(sa, ca * sp, ca * cp); return HM + d * HR, unit(V(0, ca * cp, -ca * sp) * HR + V(sa * .10, -sa * .16, -sa * .10) * H), unit(d / HR)
-for ri, (ph, am, nc, L_) in enumerate(by(((100, 62, 2, .120), (134, 84, 3, .130), (166, 84, 3, .120)), ((56, 44, 2, .100), (84, 62, 3, .118), (114, 80, 3, .132), (142, 88, 3, .140)))):
+for ri, (ph, am, nc, L_) in enumerate(by(((100, 62, 2, .120), (134, 84, 3, .130), (166, 84, 3, .120)), ((74, 50, 2, .084), (98, 66, 3, .096), (124, 80, 3, .108), (150, 88, 3, .116)))):
     js = np.arange(nc + 1) if ri % 2 == 0 else np.arange(nc) + .5
     for j in js:
         a = np.radians(j / nc * am); p, f, n = crown(np.radians(ph - 10 * np.sin(a)), a); mid = j == 0; w = HR[0] * np.radians(am) / nc * .62; q = (p + f * L_ * .7 - D0['o'])
         if np.hypot((q @ D0['u']) / D0['z'] / 1.5, (q @ D0['v']) / D0['z'] / 1.25) < 1: continue
         if one: rooftile(p, unit(f + n * .20), n, L_, w, 'head', False, .22, .24, not mid, .5)
         else:
-            for sx in ((0,) if mid else (-1, 1)): m = V(sx or 1, 1, 1); wr = g_.random() < .45; f1 = unit(turn(f * m, n * m, g_.uniform(1., 2.4) * g_.choice([-1, 1])) + n * m * .25) if wr else unit(f * m + n * m * .14); rooftile(p * m + n * m * (.006 if wr else 0), f1, n * m, L_, w, 'head', wr, .16, .24, False, .9)
+            for sx in ((0,) if mid else (-1, 1)): m = V(sx or 1, 1, 1); wr = g_.random() < .20; f1 = unit(turn(f * m, n * m, g_.uniform(.7, 1.3) * g_.choice([-1, 1])) + n * m * .10) if wr else unit(f * m + n * m * .03); rooftile(p * m + n * m * (.006 if wr else 0), f1, n * m, L_, w, 'head', wr, .16, .16, False, .6)
 if one:      # the hat: one loose tile, far too big, over one eye. The other eye looks out from under it
     B('veil0', 'head', h(-.03, .24, .02)); SHAPE[0] = EL; UND[0] = 'lamp0'; n = unit(V(-.36, .86, .22)); f = unit(V(-.40, -.42, .80) - n * np.dot(V(-.40, -.42, .80), n)); rooftile(h(.030, .238, -.135), f, n, .232, .100, 'veil0', True, .10, .30, False, 1.1); SHAPE[0] = None; UND[0] = None
 # ---- the loose tiles of the second stage: three nights so far

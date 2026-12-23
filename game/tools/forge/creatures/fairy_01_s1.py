@@ -119,9 +119,9 @@ def moonmark(A, N, q, P): d1, d2 = np.hypot(q[:, 0], q[:, 1] - .126), np.hypot(q
 LIP = [tuple((K.hit(h(0, np.interp(a, [0, 25, 55, 80, 100], [-.078, -.086, -.086, -.077, -.062]), .13), V(np.sin(D(a)), 0, np.cos(D(a))), .4)[0] - K.hc) / H) for a in range(1, 98, 8)]; LT = cKDTree(catmull(LIP, 300))
 borrow(G_, 'fairy_01', 'm_lip'); fur()
 K.coat('#fdf6f9', '#fffbfc', '#fffefe', 'fur', .026, .46, tone=.035, gap=.07, nose=None, mouthc='#f6dfe8', marks=[
-    m_soft, K.m_head('#fcd6e4', (.112, .092, .100), (.070, .034, .060), .9), K.m_head('#ffbcd2', (.104, -.066, .110), (.046, .028, .060), .9), m_glowside, moonmark,
+    m_soft, m_glowside, moonmark,
     K.m_dots('#ffcf6e', [onskin(-.26, -1.14), onskin(.14, -1.18), onskin(.52, -1.10)], [.0036, .0046, .0036], .6, head=True),
-    K.m_head('#f59abb', (0, -.030, .2235), (.0165, .0110, .017), .12), K.m_line('#d397b4', [(0, -.044, .2260), (0, -.058, .2250), (0, -.070, .2220)], .0026, head=True, taper=False), m_lip])
+    K.m_head('#f59abb', (0, -.030, .2235), (.0165, .0110, .017), .12), K.m_line('#d397b4', [(0, -.044, .2260), (0, -.058, .2250), (0, -.070, .2220)], .0026, head=True, taper=False)])
 # ================================================================ the pose: he looks up, very pleased, and does not see that his paw is already on his own ear
 borrow(G_, 'fairy_01', 'euler', 'euler_m', 'turn', 'aim', 'plant')
 K.pose = dict(neck=[D(4), .10, 0], head=[D(-4), .26, D(9)], tail0=[D(-10), 0, 0], eacR=[0, 0, D(-6)], eadR=[0, 0, D(-10)], orb0=[0, 0, D(6)])

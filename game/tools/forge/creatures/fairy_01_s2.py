@@ -110,9 +110,9 @@ def m_dusk(A, N, q, P):
 borrow(G_, 'fairy_01', 'skinpt'); S3 = [(V(*skinpt(.715, -.235)), .062)]
 borrow(G_, 'fairy_01', 'm_night', 'm_chin', 'm_moonlit', 'moonmark', 'LIP', 'LT', 'm_lip', change={'m_chin': [('smooth(.98, 1.08, A[:, 1])', 'smooth(.80, .88, A[:, 1])')], 'm_moonlit': [('smooth(1.0, .34, r)', 'smooth(.80, .28, r)')]})
 K.coat('#fdf4f8', '#fffafc', '#fffdfd', 'fur', .028, .40, tone=.04, gap=.08, nose=None, mouthc='#f3e2ec', marks=[
-    m_dusk, K.m_head('#f9d3e6', (.100, .082, .115), (.080, .040, .070), .9), K.m_head('#ffc2d8', (.092, -.056, .150), (.050, .030, .070), .9), m_chin, m_night, m_moonlit, moonmark,
+    m_dusk, m_chin, m_night, m_moonlit, moonmark,
     K.m_dots('#ffcf6e', [onskin(-.28, -1.04), onskin(.13, -1.10), onskin(.52, -1.02)], [.0040, .0052, .0040], .7, head=True),
-    K.m_head('#f08fb4', (0, -.022, .296), (.0205, .0130, .020), .12), K.m_line('#c98ab0', [(0, -.040, .300), (0, -.056, .299), (0, -.069, .296)], .0030, head=True, taper=False), m_lip])
+    K.m_head('#f08fb4', (0, -.022, .296), (.0205, .0130, .020), .12), K.m_line('#c98ab0', [(0, -.040, .300), (0, -.056, .299), (0, -.069, .296)], .0030, head=True, taper=False)])
 # ================================================================ the pose: middle of the turn. One hind leg has overtaken her, one forepaw looks for the ground, the ears come later
 borrow(G_, 'fairy_01', 'euler', 'euler_m', 'turn', 'aim', 'plant')
 K.pose = dict(chest=[0, 0, 0], neck=[D(-4), D(8), D(5)], neck1=[0, D(8), D(4)], head=[D(5), D(12), D(-15)], eaaR=[D(-6), .05, D(-6)], eabR=[D(-6), 0, D(-6)], eacR=[D(-14), 0, D(-10)], eadR=[D(-20), 0, D(-8)], eaaL=[D(4), .10, D(16)], eabL=[D(10), .10, D(46)], eacL=[D(12), 0, D(42)], eadL=[D(8), 0, D(18)], orb0=[0, 0, D(14)])

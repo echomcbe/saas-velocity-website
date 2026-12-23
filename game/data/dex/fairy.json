@@ -265,13 +265,13 @@
   "personality": "It salutes everything, including gates and cows, and gets back in line if it bumps into you. Before a fight it shivers all over, which looks like fear and is really the engine warming up.",
   "motion": "It flies low and heavy with its legs hanging, bumps flowers on purpose and turns like a small loaded cart. At rest it combs pollen from its ruff with one leg; to attack it lowers its head, shivers until it hums, and drives the lance sting forward.",
   "ring": {
-   "look": "A soft gold band wrapped in black velvet, topped with a tiny crown woven from living clover flowers that hum when a friend is near.",
+   "look": "A soft gold band wrapped in moss green velvet, topped with a tiny crown woven from living clover flowers that hum when a friend is near.",
    "motif": "a crown of clover"
   },
   "colors": [
+   "#6f9234",
+   "#2c3d16",
    "#f2ad2e",
-   "#4b1f3d",
-   "#8e2f62",
    "#fff1d0",
    "#c9e6ea"
   ],
@@ -365,15 +365,15 @@
   "stages": [
    {
     "name": "Velvabee",
-    "look": "A round ball of plum and gold fluff with two wings that look far too small, and a clover leaf that it holds like a shield."
+    "look": "A round ball of moss green, gold and cream fluff with two wings that look far too small, and a clover leaf that it holds like a shield."
    },
    {
     "name": "Velvasquire",
-    "look": "Petal plates sit crooked on its shoulders, the lance is longer than its body, and it falls forward whenever it salutes."
+    "look": "Clover leaves sit crooked on its moss green shoulders, the bent lance is longer than its body, and it falls forward whenever it salutes."
    },
    {
     "name": "Velvalier",
-    "look": "Petal pauldrons fit close over velvet fur, a gold pollen ruff frames the face, glass wings beat behind it, and the sting is a polished lance."
+    "look": "Petal pauldrons fit close over moss green velvet, a gold and cream pollen ruff frames the face, glass wings beat behind it, and the sting is a polished lance."
    }
   ]
  },

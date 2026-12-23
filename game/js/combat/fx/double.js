@@ -52,7 +52,11 @@ void main(){ vec3 n=normalize(vN3),v=normalize(vV3); float f=1.-abs(dot(n,v)),t=
   #ifdef SHELL
   float s=vS.z; float cut=n0-(.40+.30*s)+.10*f; float a=smoothstep(.0,.05,cut)*smoothstep(.30,.75,f)*feet; vec3 c=mix(night(uA_)*1.4,uA_*.62,smoothstep(.09,.0,cut)*.35+.55*s); put(c,a*(1.-.62*s)*near*uK2.x*.85,.04+.12*s);
   #else
-  float tear=smoothstep(.70,.93,f)*(.55+.45*vS.y); if(n0<tear*.62) discard; if(feet<.10) discard;
+  float tear=smoothstep(.70,.93,f)*(.55+.45*vS.y);
+  #ifdef HASC
+  tear=max(tear,smoothstep(.40,1.,vS.y)*.92);
+  #endif
+  if(n0<tear*.62&&vS.z<.4) discard; if(feet<.10) discard;
   #ifdef DEEP
   gl_FragColor=vec4(0.);
   #else
@@ -60,7 +64,7 @@ void main(){ vec3 n=normalize(vN3),v=normalize(vV3); float f=1.-abs(dot(n,v)),t=
   float up=.5+.5*n.y; vec3 deep=night(uA_); vec3 c=mix(deep,uA_*.40,clamp(.04+.42*up*up*vS.x*2.*n0+.45*pow(f,2.6),0.,1.)); float rim=smoothstep(.62,.98,f); c=mix(c,uA_*.85,rim*.62); c+=uB_*st*1.6*(1.-rim);
   float ey=0.,ha=0.; for(int i=0;i<2;i++){ vec4 E=i==0?uE0:uE1; vec3 d=(vR-E.xyz)/max(E.w,1e-4); d.y=d.y*2.1-.35*abs(d.z); float l=length(d); ey=max(ey,smoothstep(1.,.72,l)); ha=max(ha,exp(-l*l*.32)); }
   #ifdef HASC
-  ey=max(ey,smoothstep(.5,.8,vS.z));
+  ey=smoothstep(.35,.75,vS.z); // the file says where the eyes are
   #endif
   c=mix(c+uA_*ha*1.1,uB_*1.9,ey); float a=(.94+.06*ey)*near*mix(smoothstep(.0,.75,feet),1.,ey); put(c,a*mix(uK2.x,1.,ey*.6*step(.05,uK2.x)),.03+.10*rim+.6*ey);
   #endif

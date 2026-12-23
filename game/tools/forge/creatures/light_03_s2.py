@@ -105,8 +105,7 @@ def shank(A, N, q, P): k = smooth(.700, .660, A[:, 1]); r = .5 + .5 * np.sin(A[:
 def gape(A, N, q, P): return smooth(1.15, .85, np.linalg.norm((q - V(0, -.020, .112)) / V(.036, .022, .036), axis=1)), X('#b8244e'), .06
 def lit(A, N, q, P): d_ = np.linalg.norm(A - SC, axis=1); return .9 * np.exp(-((d_ - SR) / .10) ** 2), X('#ffdc7a'), .55
 def heart(A, N, q, P): return smooth(-.02, .12, A[:, 2]) * smooth(1.52, 1.40, A[:, 1]) * smooth(1.02, 1.12, A[:, 1]), X('#ff9a3a'), .70
-def blush(A, N, q, P): return .50 * np.exp(-(((q[:, 0] - .098) / .028) ** 2 + ((q[:, 1] + .052) / .020) ** 2 + ((q[:, 2] - .064) / .05) ** 2)), X('#ff8a7c'), .05
-K.coat('#ffd06a', '#ffe6a0', '#ffac6c', 'slick', .05, marks=[shank, heart, gape, blush, lit, m_lid(K, '#4a1230', .0036, .011, .55)], tone=.10, gap=.2)
+K.coat('#ffd06a', '#ffe6a0', '#ffac6c', 'slick', .05, marks=[shank, heart, gape, lit, m_lid(K, '#4a1230', .0036, .011, .55)], tone=.10, gap=.2)
 # ---- the second note cracks: on tiptoe, beak wide open, one wing higher than the other, toes turned in
 K.shade = (1., .84, .78); K.lift = .0; K.pose = dict(spine=[-.06, .0, .0], chest=[-.05, .10, .0], neck=[.06, .12, .04], neck1=[-.06, .12, .04], head=[-.20, .24, .10], jaw=[.60, 0, 0], tail0=[.06, -.04, 0], waR=[.0, .10, .30], waL=[.0, -.10, -.62], wbL=[0, 0, -.20], baR=[.12, -.16, 0], bbR=[-.06, 0, 0], bcR=[-.06, 0, 0], baL=[-.46, .18, 0], bbL=[.40, 0, 0], bcL=[-.26, 0, 0], bdL=[.34, 0, 0]); K.alive = .05
 from wonder import wonder

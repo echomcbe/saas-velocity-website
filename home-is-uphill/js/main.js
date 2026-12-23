@@ -63,7 +63,7 @@ const wide = p => (W / H < .8 ? p * 1.3 : p);
 
 // ---------- places
 const site = i => world.land.sites[i], at = (i, x, y, z) => V(site(i).x + x, site(i).base + y, site(i).z + z), floor = (x, z) => world.land.at(x, z);
-async function build(i, seed) { const key = i + ',' + seed; if (wallKey === key) return; if (wall) { if (climb) climb.close(); wall.group.removeFromParent(); wall.dispose(); } wallKey = key; await wait(.05); wall = new Wall(site(i), parts, seed, Q); scene.add(wall.group); }
+async function build(i, seed) { const key = i + ',' + seed; if (wallKey === key) return; if (wall) { if (climb) climb.close(); wall.group.removeFromParent(); wall.dispose(); } wallKey = key; await wait(.05); wall = new Wall(site(i), parts, seed, Q, world.land); scene.add(wall.group); }
 const seat = V(127.2, 0, -108.5), seatYaw = Math.atan2(-1, .5);
 const TITLE = [[V(820, 150, 1830), V(120, 128, 330)], [V(640, 170, 1930), V(90, 128, 330)]];
 function titleShot(dt) { const k = .5 - .5 * Math.cos(time * .035), m = save.calm || still ? 0 : 1; eye.p.lerpVectors(TITLE[0][0], TITLE[1][0], k * m); eye.t.lerpVectors(TITLE[0][1], TITLE[1][1], k * m); eye.fov = W / H < .8 ? 52 : 34; }

@@ -6,6 +6,7 @@ import { torn, rags, patch, mended, cond, state, lasts, life, GEARS } from './ta
 import { ITEMS, GEAR, MEALS, has, take, give, words, cook, price as cost, room, MAX, lots, sold, FLETCH } from './bag.js';
 import { HIDDEN } from './embers.js';
 import X from './words-wild.js';
+import { why } from './why.js';
 import HILL from './words-hill.js';
 import C from './words-camps.js';
 import LIVES from './words-lives.js';
@@ -108,6 +109,6 @@ export class Talk {
     if (this.tab === 'gear') rows.push(cards(t.gear.map(k => card({ pic: k, name: GEAR[k].name, text: GEAR[k].text, extra: GEARS[k] ? [left(cond(S, k), state(cond(S, k)))] : [] }))));
     if (this.tab === 'wear') { const n = S.own.length, all = Object.keys(WARDROBE).length, e = el('button', 'big', 'Change clothes'); e.onclick = () => { g.snd.fx('tap'); g.closet.open(again); }; rows.push(cards(SLOTS.map(([s, name]) => { const k = S.on[s], w = WARDROBE[k], bare = !w && ['top', 'legs', 'feet'].includes(s); return card({ pic: w ? k : bare ? 'none_' + s : '', name: w ? w.name : bare ? 'Only wool underwear' : { hat: 'No hat', eyes: 'No glasses', back: 'Nothing around your neck' }[s] || 'Nothing', text: '', dim: !w, extra: w ? [w.warm ? flames(w.warm) : el('span'), ...(life(k) === Infinity ? [] : [left(cond(S, k), state(cond(S, k)))])] : [] }); })), e, el('p', 'tip', this.fine() + ' You have found ' + n + ' of ' + all + ' pieces of clothing.')); }
     if (this.tab === 'notes') { rows.push(...this.known()); if (t.told.some(k => k.startsWith('rk-')) || t.reck) rows.push(el('h3', '', X.creature.name), el('p', 'tip', t.reck ? 'You have seen it ' + (t.reck === 1 ? 'once' : t.reck === 2 ? 'twice' : t.reck + ' times') + '.' : 'You have only heard about it.'));  const HI = this.g.trek ? this.g.trek.hill : this.hill; if (HI && (t.told.some(k => k.startsWith('hi-')) || HI.q.n)) rows.push(el('h3', '', HILL.name), el('p', 'tip', HI.note())); }
-    const more = this.more ? this.more() : []; rows.unshift(tabs([['things', 'Things', 'berry'], ['gear', 'Gear', 'lantern'], ['wear', 'Clothes', 'mustard'], ['notes', 'People', 'letter']], this.tab, id => { this.go(id); again(); })); this.sheet('Your bag', '', [...rows, ...(this.tab === 'notes' ? more : [])], back);
+    const more = this.more ? this.more() : []; rows.unshift(tabs([['things', 'Things', 'berry'], ['gear', 'Gear', 'lantern'], ['wear', 'Clothes', 'mustard'], ['notes', 'People', 'letter']], this.tab, id => { this.go(id); again(); })); this.sheet('Your bag', why(g.trek || { trip: t }), [...rows, ...(this.tab === 'notes' ? more : [])], back);
   }
 }

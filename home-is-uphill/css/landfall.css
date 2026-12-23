@@ -1,0 +1,8 @@
+/* The name of the island and why you are here, over the first steps ashore. */
+#landfall { position: absolute; left: 50%; top: 21%; translate: -50% 0; width: min(620px, calc(100% - 40px)); padding: 18px 10px; display: grid; gap: 12px; justify-items: center; text-align: center; opacity: 0; transition: opacity 1.3s; cursor: pointer; z-index: 6; }
+#landfall.on { opacity: 1; }
+#landfall::before { content: ''; position: absolute; inset: -40px -60px; z-index: -1; background: radial-gradient(closest-side, rgba(12, 16, 24, .62), rgba(12, 16, 24, 0)); pointer-events: none; }
+#landfall h1 { font-size: clamp(38px, 7vw, 66px); }
+#landfall .sub { font-weight: 600; }
+body:has(#landfall) #tell, body:has(#landfall) #act, body:has(#landfall) #got { visibility: hidden; }
+@media (max-height: 460px) { #landfall { top: 12%; } }

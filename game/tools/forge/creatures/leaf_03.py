@@ -44,9 +44,9 @@ for bn, w, f0 in (('fcR', W_, .30), ('bcR', F_, .22)):   # mittens: two soft bud
         for i in range(m): o = (i - (m - 1) / 2) * .034; p1, p2, p3 = w + V(0, -.050, .010) + d * .025 + q * o * .6, w + V(0, -.066, .010) + d * .078 + q * o, w + V(0, -.083, .010) + d * .122 + q * o * 1.25; b.cap(bn, p1, p2, .026, .0265, .016); b.cap(bn, p2, p3, .0265, .0165, .010); NAIL.append((bn, p3, unit(d + V(0, -.42, 0))))
 # ------------------------------------------------------------------ head: a bud. Short soft snout, broad smile, two turrets
 h, c, e = K.h, K._c, K._e; K.nz = .42; K.nos = []
-e('head', (0, .015, -.045), (.185, .180, .225), .06); b.slab('head', h(0, .000, .07), h(0, -.024, .300), .158 * H, .066 * H, V(0, 1, .1), .80, .06 * H); e('head', (0, -.016, .345), (.050, .042, .062), .05); b.cap('head', h(0, .000, .345), h(0, .008, .392), .030 * H, .022 * H, .050 * H)
-e('head', (.105, -.065, .030), (.085, .080, .150), .06); b.slab('jaw', h(0, -.112, -.02), h(0, -.078, .315), .130 * H, .046 * H, V(0, 1, 0), .50, .05 * H); e('jaw', (0, -.150, .02), (.085, .065, .150), .05); c('head', (0, .160, .020), (0, .050, .250), .040, .030, .05)
-b.cut('head', h(.026, .016, .372), V(.006, .004, .010) * H, .005 * H, rot(0, 0, 25)); K.mouth(-.060, -.03, .43, .0015, .25, 1.); b.p.pop(); my0 = K.my; K.my = lambda P: my0(P) + H * .105 * smooth(.20, -.07, (P[:, 2] - K.hc[2]) / H) ** 1.5
+e('head', (0, .015, -.045), (.185, .180, .225), .06); b.slab('head', h(0, .000, .07), h(0, -.018, .375), .158 * H, .048 * H, V(0, 1, .1), .84, .06 * H); b.cap('head', h(0, .060, .20), h(0, .006, .385), .040 * H, .022 * H, .040 * H)
+e('head', (.105, -.065, .030), (.085, .080, .150), .06); b.slab('jaw', h(0, -.112, -.02), h(0, -.072, .372), .130 * H, .042 * H, V(0, 1, 0), .50, .05 * H); e('jaw', (0, -.150, .02), (.085, .065, .150), .05); c('head', (0, .160, .020), (0, .050, .250), .040, .030, .05)
+b.cut('head', h(.0225, .002, .414), V(.0055, .004, .009) * H, .004 * H, rot(0, 0, 25)); K.mouth(-.060, -.03, .43, .0015, .25, 1.); b.p.pop(); my0 = K.my; K.my = lambda P: my0(P) + H * .105 * smooth(.20, -.07, (P[:, 2] - K.hc[2]) / H) ** 1.5
 EA = unit(V(.80, .10, .60)); EC = h(.140, .068, .105); ER = .118 * H; b.ell('head', EC - EA * ER * .30, V(1, 1, 1) * ER * 1.10, .035)
 K.pair('eye', 'head', EC)
 K.freeze()
@@ -125,7 +125,7 @@ c_, ax, up = EQ['L']; pr = [(1.06, -.55), (1.15, -.30), (1.16, -.10), (1.12, .10
 R_ = align(ax); a = np.arange(mp + 1) / mp * 2 * pi; v = np.vstack([c_ + ax * (z + .030 * np.sin(2 * a + 5 * z))[:, None] * ER + (R_[:, :1] * np.cos(a) + R_[:, 2:] * np.sin(a)).T * (r + .030 * np.sin(((z * 2.6 - a / (2 * pi)) % 1) * pi) ** .6)[:, None] * ER for r, z in pr]); m_ = len(pr); q_ = mp + 1; f = np.array([q for i in range(m_ - 1) for j in range(mp) for q in ([i * q_ + j, i * q_ + j + 1, (i + 1) * q_ + j], [i * q_ + j + 1, (i + 1) * q_ + j + 1, (i + 1) * q_ + j])]); z = v[f[0]]; f = f if np.cross(z[1] - z[0], z[2] - z[0]) @ (z.mean(0) - c_) > 0 else f[:, ::-1]; K.pal('pot', ['#3fcf7c'], rough=.3); mesh(v, f, np.repeat([(z + .55) / 1.15 for r, z in pr], q_), np.tile(a / (2 * pi), m_), 'pot', 'eyeL', False)
 # ------------------------------------------------------------------ paint
 AX = np.vstack([catmull([h(0, .0, .39), h(0, .02, .10), h(0, -.04, -.12), LINE[0]], 14), LINE[1:66], TP]); AS = np.r_[0, np.cumsum(np.linalg.norm(np.diff(AX, axis=0), axis=1))]; AK = cKDTree(AX); TX = unit3(np.gradient(AX, axis=0)); HE = 13; TE = len(AX) - NT
-AV = np.interp(np.arange(len(AX)), [0, 5, HE, HE + 30, TE, TE + 16, TE + 34, len(AX) - 1], [.10, .15, .21, .32, .55, .68, .80, .92])
+AV = np.interp(np.arange(len(AX)), [0, 5, HE, HE + 30, TE, TE + 16, TE + 34, len(AX) - 1], [.145, .165, .21, .32, .55, .68, .80, .92])
 def along(P, legs=True):
     d, j = AK.query(P * V(0, 1, 1), workers=-1); a = AV[j]
     if not legs: return a, d
@@ -145,15 +145,15 @@ def wet(P):
     Q = P @ rot(-32).T; t1 = noise3(Q * V(15, 15, 3.4) + 3, 1., 2); st = np.floor(t1 * 9) / 9 - .5; ed = smooth(.34, .5, np.abs((t1 * 9) % 1 - .5)); return st, noise3(Q * V(95, 95, 8), 1., 2), ed
 def base(A, N, q, P): a, d = along(P); tn, br_, ed = wet(P); return np.ones(len(P)), year(a + np.where(np.linalg.norm(P - K.hc, axis=1) < .36, .10, .22) * tn) * (.90 + .20 * br_)[:, None] * (1 + .06 * ed)[:, None], 0.
 def belly(A, N, q, P): return smooth(-.10, -.75, N[:, 1]) * .55 * (q[:, 2] > -.4), '#a8f7b4', .08
-def blush(A, N, q, P): return .75 * np.maximum(smooth(.075, .0, np.linalg.norm((hq(q) - V(0, .0, .41)) * V(1, 1, .8), axis=1)), smooth(.085, .0, np.linalg.norm(hq(q) - V(.135, -.075, .150), axis=1)) * .9), '#ff9fc0', .06
+def blush(A, N, q, P): return .75 * np.maximum(.45 * smooth(.085, .0, np.linalg.norm((hq(q) - V(0, .0, .43)) * V(1, 1, .7), axis=1)), smooth(.085, .0, np.linalg.norm(hq(q) - V(.135, -.075, .150), axis=1)) * .9), '#ff9fc0', .06
 def core(A, N, q, P):
     d, j = cKDTree(LINE).query(A * V(0, 1, 1), workers=-1); m = smooth(.120, .108, np.hypot(d, A[:, 0] * .55)) * (P[:, 2] < .50) * smooth(-.66, -.56, P[:, 2]) * (np.linalg.norm(P - K.hc, axis=1) > .20); g = noise3(P, 9., 3); return m, mix(X('#ff7a08'), X('#ffc93c'), smooth(.25, .75, g)), 1.3
-VL = [catmull(l, 260) for l in ([(0, .045, .372), (0, .098, .240), (0, .178, .080), (0, .200, -.04)], [(0, .098, .240), (.046, .140, .150), (.080, .188, .02)], [(0, .062, .330), (.030, .072, .272), (.052, .080, .225)])]
+VL = [catmull(l, 260) for l in ([(0, .030, .385), (0, .090, .240), (0, .178, .080), (0, .200, -.04)], [(0, .090, .240), (.046, .140, .150), (.080, .188, .02)], [(0, .052, .335), (.028, .066, .280), (.050, .080, .225)])]
 VLT = cKDTree(np.vstack([[(K.hit(h(*(np.array(q) * V(.3, .3, .85))), unit(np.array(q) * V(1, 1, .25) + V(0, .0001, .02)), .5)[0] - K.hc) / H for q in l] for l in VL]))
 def facev(A, N, q, P): d = VLT.query(hq(q), workers=-1)[0]; return smooth(.0080, .0030, d * (1 + .9 * smooth(.05, .4, q[:, 2]))), '#fff3b0', .55
 def facee(A, N, q, P): d = VLT.query(hq(q), workers=-1)[0]; return smooth(.026, .008, d) * .35, '#1f9f6c', 0.
 def lips(A, N, q, P): d = (P[:, 1] - K.my(P)) / H; z = q[:, 2]; ok = smooth(-.075, -.030, z) * (np.abs(q[:, 0]) < .22) * (z < .5); ln = smooth(.0070, .0020, np.abs(d)); pale = smooth(-.040, -.014, d) * smooth(-.004, -.010, d) * .75; return np.maximum(ln, pale) * ok, mix(X('#fff0d0'), X('#123c2a'), ln), 0.
-def nostril(A, N, q, P): return smooth(1.2, .8, np.linalg.norm((hq(q) - V(.026, .016, .372)) / V(.008, .006, .013), axis=1)), '#1b6b52', 0.
+def nostril(A, N, q, P): return smooth(1.2, .8, np.linalg.norm((hq(q) - V(.0225, .002, .414)) / V(.0075, .0055, .012), axis=1)), '#1b6b52', 0.
 def socket(A, N, q, P): d = np.linalg.norm(A - EC, axis=1) / ER; return smooth(1.22, .98, d) * .75, '#1a7a50', 0.
 LG = [(p0, p1) for a_ in ((S_, E_, W_), (A_, N_, F_)) for p0, p1 in zip(a_[:-1], a_[1:])]
 def stalk(A, N, q, P):

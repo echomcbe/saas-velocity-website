@@ -26,3 +26,42 @@ The person this game is for looked at the finished creatures and said: **"A lot 
 - Never goofy, robotic, metallic or demonic. No real-world runes, no bent-arm crosses or pinwheels, no religious symbols.
 - It still has to move in the game: joints bend cleanly; every floating part hangs on its own bone (name it `orb*`, `ring*`, `veil*`); picture-only props hang on a bone named `perch`.
 - All creatures of a class must look vastly different from each other, also in the KIND of magic. Not everybody gets a glowing ring behind the head and stars in the belly.
+
+## How to mark magic for the game
+The game and the studio picture bring marked parts to life with the same code: windows into another sky, parts that dissolve, parts that flow, and what the creature leaves where it walks. You only say WHERE and WHICH. Put this at the end of your creature file, **directly before `K.save(...)`**:
+
+```python
+from wonder import wonder
+wonder(K,
+       sky='night', window=['cape', K.m_region(0, (.0, .95, .10), (.30, .22, .40))],   # through these parts you look into a night sky
+       ends=['tailtip', ('mane', .5)], into='stars',                                    # these parts dissolve into stars towards their tips
+       flow=['mane'], trace='light')                                                    # the mane ripples, its steps leave light
+K.save()
+```
+
+**A place** (`window`, `ends`, `flow`, `shed`) is a list of these, in any mix:
+- the name of a colour you made with `K.pal`: every lock, feather, plate, fin or sheet in that colour. `('mane', .5)` = only from half its length to the tip.
+- any painted mark: `K.m_region`, `K.m_head`, `K.m_line`, `K.m_below`, `K.m_fade`, `K.m_spots`, `K.m_ring` ... Only its shape counts, so write `0` for the colour.
+
+**The words**
+| word | what it does | allowed |
+|---|---|---|
+| `sky` | what you see through the `window` parts | `night` `galaxy` `aurora` `clouds` `dawn` `storm` `sea` `snow` `embers` `amber` `land` `grove` `brew` `chart` `facets` |
+| `into` | what the `ends` dissolve into, and what drifts off the `shed` parts (they stay whole) | `mist` `smoke` `snow` `embers` `sparks` `petals` `leaves` `bubbles` `paper` `stars` `feathers` `light` |
+| `trace` | what stays on the ground for a moment where it walks | `blossoms` `leaves` `frost` `embers` `ripples` `light` `stars` `dust` `bubbles` `sparks` `shadow` `mist` `none` |
+| `colors` | three hex colours for the sky: deep, main, bright. Left out: the colours of the class | `['#0e1238', '#5b3fb8', '#7de8f2']` |
+| `heart` | the middle of the window; light starts here and runs outwards. Left out: the middle of the marked window | `(x, y, z)` in metres |
+| `zoom` | above 1: the sky looks smaller and has more in it | `1` |
+| `pulse` | how strongly the glowing lines beat. 0 = still | `1` |
+
+All 15 skies in one picture: `/tmp/claude-0/s/398885315569/scratchpad/work/vfx/wonder/skies.png` (each in the colours of one class; yours come from `colors`).
+
+**You get these for free, no marks needed:** everything you paint with `glow` pulses and light runs along it from the heart outwards (calm slow, angry fast, hurt flickers, asleep dim); a soft rim in the class colour at dusk and night. Bones named `orb*` circle, `ring*` turn, `veil*` sway, all on their own.
+
+**To make it good**
+- One big window beats five small ones. Give it a clear edge (`soft=.15`); it gets a thin line of light by itself. Never on the face, never across the eyes.
+- Paint the skin under a window in calm dark colours without glow: marks painted there are covered by the sky.
+- `ends` need length: let at least a third of the lock, tail or leg fade, so it breaks into wisps. Feet that carry weight must not dissolve completely.
+- Use one sky, one `into` and one `trace` that tell the same story, and look at what the others of your class chose.
+- The build prints `wonder: window 13.3% ends 6.1% spots 9`. A window between 8 and 30 % looks best. `WARNING nothing was marked` means the place is wrong.
+- `draft.sh` and `final.sh` show windows, dissolving ends and what drifts off them. Pulse, flow, trace and circling parts move only in the game.

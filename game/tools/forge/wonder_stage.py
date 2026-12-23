@@ -23,6 +23,7 @@ def dress(sc, arm, cam, src, w, time=3.):
 shader wonder(point H=point(0),vector right=vector(1,0,0),vector up=vector(0,0,1),float span=1,float size=1,float ex=0,float ey=0,float t=0,float bits=0,color A=0,color B=0,color C=0,float W=0,float E=0,output color sky=0,output float cover=0,output float alpha=1,output float burn=0){
   vector d=(P-H)/span; float f=1.-abs(dot(N,I)); float fx=dot(N,right); float fy=dot(N,up); cover=wcover(W);
   if(cover>0.) sky=wpane(SKY,W,pow(max(0.,f),2.),C);
+  if(backfacing()&&E>.002){ cover=1.; sky=mix(B,C,.35+.5*E)*(.75+.35*f); }
   if(E>.002){ vector q=(P-H)/size*11.; alpha=wend(q[0],q[2],q[1],E,t*.4,bits); burn=E*ss(1.,.35,alpha)*(1.-bits)*.5+bits*E*ss(1.,.2,wend(q[0],q[2],q[1],min(1.,E+.07),t*.4,1.)); }
 }''').replace('SKY', 'wsky(dot(d,right)+fx*.07,dot(d,up)+fy*.07,ex,ey,t,A,B,C)' if w['sky'] else 'color(0)')
     prog = build(code); bits = 0. if w['into'] in ('mist', 'smoke', 'light', None) else 1.

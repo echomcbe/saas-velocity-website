@@ -1,210 +1,233 @@
-"""EARTH 2. ANKYLADE, the Walking Rampart. Ankylosaur: the end of an old desert wall that turned out to be asleep. Built like the fortress it guarded:
-very low, very broad, nothing on top but roof. Calm. It looks you over like a guard at a gate, and the tail is already up.
-Every part serves that: the armour is a real ankylosaur's (keeled bone plates in cross rows, two half rings on the neck, a mosaic on the skull, bony
-eyelids, spikes along the flank, a tail that is stiff like the handle of a hammer), but the builders of the wall have tiled it: round-cornered tiles,
-ochre with brick chevrons that point to the tail, one turquoise stone where four tiles meet and nowhere else. The flank spikes stand like battlements.
-Famous feature, twice life size: the tail club. Motif: the round-cornered square (back, tail, skull, club), big on the back, small toward face and tail.
-Ring: the club. The tail bones close into a ring of fitted stone blocks and hold the wrecking ball inside it.
-60 ochre and sand / 30 brick and brown hide / 10 turquoise, the only thing that glows."""
+"""EARTH 2. ANKYLADE, the Walking Rampart. The last piece of the great wall, still on duty. When the rest of the wall was lost, this end of it stood up and yawned.
+It is not an ankylosaur in armour, it is a fortress that took an ankylosaur's shape: the neck comes out of the front gate, the tail out of the back gate, two gates
+stand open in its sides, and somebody is home behind every window. No stone touches the next one. They hover, and between them shines what holds them: turquoise light.
+What cannot be: the lost wall is still there, behind it, as pale light. Tower after tower, thinner and thinner. It is guarding a wall only it can see.
+Outline: low oval rampart with four towers, a tail that swings a whole gate tower. Face: broad, sleepy, kind; battlements for a brow; the pupil is a doorway with a light in it.
+Motif: the battlement tooth (brow, wall, towers, tail, ghosts). Colour runs like an evening up the wall: dusk violet, terracotta pink, saffron. One light: turquoise."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import hero
 from plans import *
 from scipy.optimize import least_squares
-from scipy.sparse import coo_matrix
-from scipy.sparse.csgraph import connected_components
-from scipy.ndimage import gaussian_filter1d
-from skimage.measure import marching_cubes
-GLOW = '#2fb0a5'; DR = bool(os.environ.get('DRAFT')); QK = float(os.environ.get('QK', 0)); X = hexc
-# ================================================================ stone tools
-def facet(P, f, seed):
-    """Random heights joined by flat triangles: a chiselled surface. Continuous, -.5 .. .5"""
-    Q = (P @ rot(31, 47, 13).T) * f + 100; b = np.floor(Q).astype(np.int64); u = Q - b; o = np.argsort(-u, 1); q = np.arange(len(P)); val = lambda c: (((c[:, 0] * 73856093) ^ (c[:, 1] * 19349663) ^ (c[:, 2] * 83492791) ^ (seed * 7919)) * 1103 % 100003) / 100003. - .5
-    s = [u[q, o[:, i]] for i in range(3)]; c = b.copy(); h = val(c) * (1 - s[0]); w = [s[0] - s[1], s[1] - s[2], s[2]]
-    for i in range(3): c = c.copy(); c[q, o[:, i]] += 1; h = h + val(c) * w[i]
-    return h
-def harden(v, f, ang=24.):
-    """Splits the mesh along sharp edges, so flat faces stay flat and edges stay crisp."""
-    n = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12; F = len(f); e = np.concatenate([np.c_[f[:, i], f[:, (i + 1) % 3]] for i in range(3)]); c0 = np.concatenate([np.arange(F) * 3 + i for i in range(3)]); c1 = np.concatenate([np.arange(F) * 3 + (i + 1) % 3 for i in range(3)]); fl = e[:, 0] > e[:, 1]; a, b = np.where(fl, e[:, 1], e[:, 0]), np.where(fl, e[:, 0], e[:, 1]); ca, cb = np.where(fl, c1, c0), np.where(fl, c0, c1)
-    k = a.astype(np.int64) * len(v) + b; o = np.argsort(k, kind='stable'); k = k[o]; m = np.nonzero(k[1:] == k[:-1])[0]; i, j = o[m], o[m + 1]; sm = (n[i % F] * n[j % F]).sum(1) > np.cos(np.radians(ang)); i, j = i[sm], j[sm]; r = np.r_[ca[i], cb[i]]; c = np.r_[ca[j], cb[j]]
-    N, lb = connected_components(coo_matrix((np.ones(len(r)), (r, c)), (F * 3, F * 3)), False); w = np.zeros((N, 3)); w[lb] = v[f.reshape(-1)]; return w, lb.reshape(-1, 3)
-def smax(a, b, k): h = np.clip(k - np.abs(a - b), 0, None) / k; return np.maximum(a, b) + h * h * k * .25
+GLOW = '#3fe0cf'; DR = bool(os.environ.get('DRAFT')); QK = float(os.environ.get('QK', 0)); X = hexc
 def abx(P): return np.c_[np.abs(P[:, 0]), P[:, 1:]]
-def hash1(*k): h = 0; h = sum((np.asarray(q).astype(np.int64) + 57) * m for q, m in zip(k, (73856093, 19349663, 83492791))); return ((h ^ (h >> 13)) * 1103 % 100003) / 100003.
-STONE = []
-class Fort(Beast):
+def gate_eye(x, y, shape, lash='#2a1730', edge=.07, **_):
+    """The eye of a guard: turquoise, a ring of small battlements round the pupil, and the pupil is an open door with a light standing in it."""
+    n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(n); ix, iy, R_ = .02, -.04, .80; u, v = (x - ix) / R_, (y - iy) / R_; r = np.hypot(u, v); a = np.arctan2(u, v)
+    I = mix(mix(X('#0a6b78'), X('#25c3b8'), smooth(.75, -.1, v)), X('#b4fff0'), smooth(.1, -.9, v)); tooth = smooth(-.25, .25, np.cos(a * 12)); lim = .60 + .09 * tooth; ring = smooth(lim + .02, lim - .02, r); I = mix(I, X('#0b5a68'), ring * .55); I = I * (1 - .55 * smooth(.80, 1.04, r))[..., None]; c = mix(X('#f1e2d6'), I, smooth(1.03, .97, r)); g = smooth(1.05, .9, r) * (1 - .6 * ring)
+    w, top, bot = .27, .08, -.42; dw = np.where(v > top, np.hypot(u, v - top) - w, np.maximum(np.abs(u) - w, bot - v)); pu = smooth(.02, -.02, dw); c = mix(c, X('#f2b35a'), smooth(.085, .055, dw) * .85 * (1 - pu)); c = mix(c, X('#1c0f2b'), pu); g = g * (1 - pu); fl = np.exp(-(u / .085) ** 2 - ((v + .16) / .20) ** 2) * pu; ha = np.exp(-(u / .20) ** 2 - ((v + .16) / .34) ** 2) * pu; c = mix(c, X('#2fb7ad'), ha * .55); c = mix(c, X('#eafff6'), smooth(.45, .8, fl)); e = c * (g * .42 + smooth(.4, .8, fl) * 1.1 + ha * .25)[..., None]
+    sh = smooth(-.34, .0, d) * smooth(-.15, .30, y); c = c * (1 - .48 * sh)[..., None]; e = e * (1 - .7 * sh)[..., None]; hl = smooth(1.05, .88, np.hypot((x - ix + .36) / .13, (y - iy - .26) / .11)); c = mix(c, V(1, 1, 1), hl); e = mix(e, V(1, 1, 1), hl)
+    inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X(lash), c.shape), c, inn); e = e * inn[..., None]; up = edge * (.55 + .85 * smooth(-.25, .25, y)); return np.dstack([c, smooth(.012, -.012, d - up)]), e
+hero.eye_paint = gate_eye
+# ================================================================ one hewn block: soft bevels, slightly pillowed, never quite square
+SG = np.array([(a, c, e) for a in (-1, 1) for c in (-1, 1) for e in (-1, 1)], float); BI = lambda i, a: i * 3 + a; BF = []
+for a in range(3):
+    o1, o2 = [q for q in range(3) if q != a]
+    for s_ in (-1, 1):
+        cs = [i for i in range(8) if SG[i, a] == s_]; cs = sorted(cs, key=lambda i: np.arctan2(SG[i, o1], SG[i, o2])); BF += [[BI(cs[k], a), BI(cs[(k + 1) % 4], a), 24 + a * 2 + (s_ > 0)] for k in range(4)]
+    for i in range(8):
+        if SG[i, a] < 0: j = i + [4, 2, 1][a]; BF += [[BI(i, o1), BI(j, o1), BI(j, o2)], [BI(i, o1), BI(j, o2), BI(i, o2)]]
+BF += [[BI(i, 0), BI(i, 1), BI(i, 2)] for i in range(8)]; BF = np.array(BF)
+def bverts(h, ch, bulge, jr=None):
+    h = V(*h); jj = np.ones((8, 3)) if jr is None else jr; m = min(h); v = np.concatenate([[SG[i] * (h * jj[i] - ch * m * (1 - np.eye(3)[a])) for a in range(3)] for i in range(8)]); f = np.array([np.eye(3)[a] * s_ * (h[a] + bulge * m) for a in range(3) for s_ in (-1, 1)]); return np.vstack([v, f])
+_t = bverts((1, 1, 1), .2, .05); _n = np.cross(_t[BF[:, 1]] - _t[BF[:, 0]], _t[BF[:, 2]] - _t[BF[:, 0]]); _k = (_n * _t[BF].mean(1)).sum(1) < 0; BF[_k] = BF[_k][:, ::-1]
+STONE = []; rng = np.random.default_rng(11)
+class Wall(Beast):
     def drop(s, A, q, d):
-        """Same as the library one, but all rays in one go."""
         t = np.linspace(.16, -.16, 220) * s.H; q = np.asarray(q, float); f = field(A, (q[:, None] + d * t[None, :, None]).reshape(-1, 3)).reshape(len(q), -1) < 0; i = np.argmax(f, 1); return q + d * np.where(f.any(1), t[i], 0.)[:, None]
-    def slabon(s, reg, thick, bone, box, paint, tris=5000, mirror=False, round_=.022, sink=.012, ang=24.):
-        """Stone grown on the skin. reg(P) < 0 inside its outline (metres), thick(P) its height above the skin. mirror=False: reaches over the middle line."""
-        r = QK or (.0115 if DR else .0070); A = s.base; lo, hi = V(*box[0]), V(*box[1]); lo[0] = lo[0] if mirror else 0.; n = np.ceil((hi - lo) / r).astype(int) + 1; m = 4; nc = n // m + 2; g = np.stack(np.meshgrid(*[lo[i] + (np.arange(nc[i]) + .4) * r * m for i in range(3)], indexing='ij'), -1).reshape(-1, 3); fc = field(A, g).reshape(nc)
-        near = np.kron(np.abs(fc - .04) < .09 + r * m * 1.8, np.ones((m, m, m), bool))[:n[0], :n[1], :n[2]]; ix = np.argwhere(near); P = lo + ix * r; q = reg(P); k = q < r * 4; ix, P, q = ix[k], P[k], q[k]; d = np.full(n, .05, np.float32); fb = field(A, P); d[tuple(ix.T)] = smax(fb - thick(P), q, round_)
-        full = d if mirror else np.concatenate([d[:0:-1], d], 0); v, f, _, _ = marching_cubes(full, 0.); v = v * r + V(lo[0] if mirror else -(n[0] - 1) * r, lo[1], lo[2]); f = f[(field(A, v)[f] > -sink).any(1)]; u, iv = np.unique(f, return_inverse=True); s.stone(v[u], iv.reshape(f.shape), bone, paint, tris, mirror, ang, s.base)
-    def stone(s, v, f, bone, paint, tris=5000, mirror=False, ang=24., body=None, keep=False):
-        t = int(tris * (.5 if DR else .62)); v, f = fs.simplify(v.astype(np.float32), f.astype(np.int32), target_count=t, agg=3) if len(f) > t else (v, f); v = np.asarray(v, float); f = np.asarray(f); nn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); c = v[f].mean(1); g = grads(body, c) if body is not None else c - v.mean(0); f = f if keep or (nn * g).sum() > 0 else f[:, ::-1]
-        v, f = harden(v, f, ang); STONE.append(paint); s.parts.append(((v, f, np.full(len(v), len(STONE) - 1.)), 7, bone, mirror))
-    def solid(s, fn, lo, hi, bone, paint, tris, ang=26.):
-        """Any distance function as a stone, over the middle line."""
-        r = QK or (.0105 if DR else .0062); lo, hi = V(*lo), V(*hi); lo[0] = 0; n = np.ceil((hi - lo) / r).astype(int) + 1; g = np.stack(np.meshgrid(*[lo[i] + np.arange(n[i]) * r for i in range(3)], indexing='ij'), -1).reshape(-1, 3); d = fn(g).reshape(n); v, f, _, _ = marching_cubes(np.concatenate([d[:0:-1], d], 0), 0.); v = v * r + V(-(n[0] - 1) * r, lo[1], lo[2])
-        c = v[f].mean(1); e = 1e-3; g = np.stack([fn(abx(c + np.eye(3)[i] * e)) - fn(abx(c - np.eye(3)[i] * e)) for i in range(3)], 1); nn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f if (nn * g).sum() > 0 else f[:, ::-1]; s.stone(v, f, bone, paint, tris, ang=ang, keep=True)
+    def block(s, c, R, h, bone, mirror=True, paint=None, jit=.05, ch=.19, bulge=.07, tap=0., **kw):
+        """c middle, R columns (along, up, out), h half sizes. tap: wider at the top."""
+        v = bverts(h, ch, bulge, 1 + rng.uniform(-jit, jit, (8, 3))); v[:, 0] *= 1 + tap * v[:, 1] / h[1]; STONE.append(((paint or stonepaint), dict(c=V(*c), R=R, h=V(*h), id=rng.random(), **kw), mirror)); s.parts.append(((V(*c) + v @ R.T, BF.copy(), np.full(len(v), len(STONE) - 1.)), 7, bone, mirror))
+    def mesh7(s, v, f, bone, mirror, paint, **kw):
+        STONE.append((paint, kw, mirror)); s.parts.append(((np.asarray(v, float), np.asarray(f), np.full(len(v), len(STONE) - 1.)), 7, bone, mirror))
     def _hard(s, k, P, sv, N, ed):
         if k != 7: return super()._hard(k, P, sv, N, ed)
-        n = len(P); c, h, r, e = np.zeros((n, 3)), np.zeros(n), np.full(n, .7), np.zeros((n, 3)); i = np.round(sv).astype(int)
-        for j in np.unique(i): z = i == j; c[z], h[z], r[z], e[z] = STONE[j](P[z], N[z])
+        n = len(P); c, h, r, e = np.zeros((n, 3)), np.zeros(n), np.full(n, .7), np.zeros((n, 3)); i = np.round(sv).astype(int); o = np.argsort(i, kind='stable'); cut = np.r_[0, np.nonzero(np.diff(i[o]))[0] + 1, n]
+        for a, z in zip(cut[:-1], cut[1:]):
+            if z <= a: continue
+            q = o[a:z]; fn, kw, mir = STONE[i[q[0]]]; A, M = (abx(P[q]), N[q] * np.c_[np.where(P[q, :1] < 0, -1, 1), np.ones((len(q), 2))]) if mir else (P[q], N[q]); c[q], h[q], r[q], e[q] = fn(A, M, **kw)
         return c, h, r, e
     def _skin(s, P, N):
-        """Pebbled hide: round scales, bigger on the outside of the legs, folds at throat and elbows, dark seams under the tiles."""
-        c, h, r, e = super()._skin(P, N); A = abx(P); q = hq(P); face = np.linalg.norm(q - V(0, -.02, .25), axis=1) < .75
-        k = np.where(face, .026, .040); l, i, d_ = cracks(A, .040, 4, .30, .16); l2, i2, d2 = cracks(A, .024, 6, .3, .17); l, i, d_ = np.where(face, l2, l), np.where(face, i2, i), np.where(face, d2, d_); c = c * (1 - .34 * l + .26 * (i - .5))[:, None]; h = h + .0050 * smooth(0, .55, d_) * (k / .04) - .0014 * l
-        D = s.dec[0]; v = A - D['o']; x, y = (v @ D['u']) / D['z'], (v @ D['v']) / D['z']; rr = np.hypot(x * .72, y * 1.15); k = sum(smooth(.12, .03, np.abs(rr - r0 - .04 * np.sin(x * 4 + j))) for j, r0 in enumerate((1.02, 1.36, 1.74))) * smooth(-.25, -.55, y) * (np.abs(v @ D['d']) < .10)
-        m = np.hypot(q[:, 2] - .175, q[:, 1] + .125); k = k + sum(smooth(.0075, .002, np.abs(m - r0)) for r0 in (.036, .066, .102)) * smooth(.19, .165, q[:, 2]) * (np.abs(q[:, 1] + .13) < .09) * (q[:, 0] > .1)
-        dn = np.linalg.norm(q - (NO - K.hc) / H, axis=1); k = k + sum(smooth(.006, .002, np.abs(dn - r0)) for r0 in (.044, .064)) * .7
-        th_ = smooth(-.10, -.30, N[:, 1]) * (A[:, 2] > .70) * (q[:, 2] < .30); k = k + smooth(.70, .95, np.abs(np.sin(A[:, 2] * 34 + 1.2 * np.sin(A[:, 0] * 9) + 2 * noise3(A, 5., 2)))) * th_ * .8
-        el = np.minimum(np.linalg.norm((A - F_[1] - V(0, .01, .11)) * V(.6, 1, 1), axis=1), np.linalg.norm((A - R_[1] - V(0, -.03, .13)) * V(.6, 1, 1), axis=1)); k = k + smooth(.55, .9, np.sin(A[:, 1] * 150 + 3 * noise3(A, 8., 2))) * smooth(.13, .05, el) * .8
-        k = np.clip(k, 0, 1); c = c * (1 - .48 * k)[:, None]; h = h - .0055 * k
-        a, u, w = shell(P)[:3]; under = smooth(.06, -.02, a - EDGE(P[:, 2])) * (P[:, 2] < 1.20) * (P[:, 1] > .42); c = mix(c, X('#2e1d16'), under * .80)
-        return c, h, r, e
-K = Fort('earth_02'); b = K.b; B = b.bone; K.shade = (.62, .50, .42)
-EYES['guard'] = [(-1.04, -.16), (-.62, .10), (.0, .19), (.62, .17), (1.10, .02), (.76, -.28), (.22, -.47), (-.34, -.49), (-.82, -.36)]
-# ================================================================ body: a shield on four short columns. Highest over the hips, head low, a tail like the handle of a hammer
-H = K.H = 1.0; K.S, K.L, K.G, K.leg = 1.0, .9, .3, .55; K.hc = V(0, .56, 1.48); h = K.h; hq = lambda P: (abx(P) - K.hc) / H; N = [V(0, .60, .96), V(0, .58, 1.18)]; K.nk = N; K.nb = N[0]
-T = K.tail = [V(0, .68, -1.12), V(0, .69, -1.42), V(0, .69, -1.72), V(0, .69, -2.02), V(0, .69, -2.30), V(0, .69, -2.52)]; CL = V(0, .69, -2.84)
-B('root', None, [0, 0, 0]); B('hips', 'root', [0, .66, -.62]); B('spine', 'hips', [0, .68, -.05]); B('chest', 'spine', [0, .64, .50]); B('neck', 'chest', N[0]); B('head', 'neck', h(0, .02, -.26)); B('jaw', 'head', h(0, -.12, -.02)); p = 'hips'
-for i in range(5): p = B(f'tail{i}', p, T[i])
-F_ = [V(.52, .50, .60), V(.675, .345, .52), V(.650, .175, .61), V(.650, .07, .62)]; R_ = [V(.50, .56, -.66), V(.675, .385, -.52), V(.650, .195, -.70), V(.650, .07, -.67)]; K.fr, K.bk = F_, R_
+        """Dusk violet hide with the joints of a wall in it; under the stones it is nothing but light."""
+        c, h, r, e = super()._skin(P, N); A = abx(P); q = hq(P); hd = smooth(-.34, -.20, q[:, 2]) * (A[:, 1] > .3); l, i, d_ = cracks(A * V(1, 1.25, 1), .150, 5, .28, .055); lg = 1 - hd
+        c = c * (1 + .16 * (i - .5) * lg - .40 * l * lg)[:, None]; h = h + (.006 * smooth(0, .4, d_) - .004 * l) * lg; k = core(A) * lg; gl = X('#7ff5e6'); li = l * lg * smooth(.16, .50, A[:, 1]) * (1 - k); c = mix(c, X('#39d0c2'), li * .85); e = e + X('#2fd0c0') * (li * .55)[:, None]
+        w = noise3(A, 7., 3) - .5; cc = mix(X('#1fae ab'.replace(' ', '')), gl, smooth(.35, .75, .5 + w)); c = mix(c, cc, k); e = e * (1 - k)[:, None] + cc * (k * (.85 + .5 * w))[:, None]; dn = np.linalg.norm((q - NO_) / V(.022, .016, .026), axis=1); c = c * lerp(.25, 1., smooth(.7, 1.3, dn))[:, None]
+        return c, h, r * 0 + .60, e
+def ramp3(y): return mix(mix(X('#6a4378'), X('#c8627a'), smooth(.02, .58, y)), mix(X('#ea9276'), X('#ffc98e'), smooth(1.0, 1.4, y)), smooth(.55, 1.05, y))
+def stonepaint(P, N, c, R, h, id, tone=0., hue=None, lit=1., y0=None, ax=2):
+    """Colour runs up the wall like an evening. Faces that look inwards catch the light of the core."""
+    q = (P - c) @ R; t = np.clip(.5 - q[:, ax] / (2 * h[ax]), 0, 1); w = noise3(P, 5., 3) - .5; g = noise3(P, 26., 2) - .5; yy = (P[:, 1] if y0 is None else y0 + q[:, 1]) + .16 * (id - .5) + .10 * w; b = ramp3(yy) if hue is None else mix(X(hue[0]), X(hue[1]), smooth(-h[1], h[1], q[:, 1] + .03 * w)); b = b * (1 + tone + .24 * (id - .5) + .22 * w + .16 * g)[:, None]
+    ed = np.sort(np.abs(q) / h, 1)[:, 1]; b = mix(b, mix(b, X('#ffe6c4'), .55), smooth(.72, .92, ed) * smooth(.35, .6, .5 + w) * .7); b = b * (1 - .18 * smooth(.62, .52, ed) * smooth(.40, .50, ed))[:, None]; k = smooth(.42, 1., t) * lit; b = mix(b, X('#3fd8c8'), k * .85); return b, .0030 * g + .004 * w, np.full(len(P), .66), X('#35dccb') * (k * .85)[:, None]
+def panepaint(P, N, c, R, h, dim=1.):
+    q = (P - c) @ R; v = q[:, 1] / h[1]; u = q[:, 0] / h[0]; b = mix(X('#25c0b4'), X('#d8fff4'), np.exp(-(u / .8) ** 2 - ((v + .25) / .8) ** 2)); bar = np.maximum(smooth(.15, .09, np.abs(u)), smooth(.11, .06, np.abs(v + .1))) * (dim > .5); b = mix(b, X('#4a2a50'), bar); return b, 0 * v, np.full(len(P), .4), b * ((1 - bar) * 1.05)[:, None]
+K = Wall('earth_02'); b = K.b; B = b.bone; K.shade = (.56, .46, .66); K.alive = .5; SAF = ('#d9763a', '#ffc24a')
+EYES['guard'] = [(-1.02, -.10), (-.66, .30), (-.06, .44), (.56, .38), (1.02, .04), (.84, -.42), (.34, -.74), (-.26, -.76), (-.80, -.46)]
+# ================================================================ body: a low broad core on four short columns
+H = K.H = 1.22; K.S, K.L, K.G, K.leg = 1.0, .9, .3, .5; K.hc = V(0, .74, 1.50); h = K.h; hq = lambda P: (abx(P) - K.hc) / H; N = [V(0, .66, .84), V(0, .69, 1.10)]; K.nk = N; K.nb = N[0]; NT = 5
+T = K.tail = [V(0, .66, -1.12), V(0, .67, -1.40), V(0, .67, -1.67), V(0, .67, -1.93), V(0, .67, -2.18), V(0, .67, -2.42)]
+B('root', None, [0, 0, 0]); B('hips', 'root', [0, .62, -.55]); B('spine', 'hips', [0, .64, -.05]); B('chest', 'spine', [0, .62, .42]); B('neck', 'chest', N[0]); B('head', 'neck', h(0, -.02, -.24)); B('jaw', 'head', h(0, -.13, -.02)); p = 'hips'
+for i in range(NT): p = B(f'tail{i}', p, T[i])
+F_ = [V(.48, .50, .50), V(.575, .330, .46), V(.565, .170, .54), V(.565, .07, .555)]; R_ = [V(.48, .52, -.62), V(.590, .350, -.50), V(.575, .185, -.64), V(.575, .07, -.62)]; K.fr, K.bk = F_, R_
 for q, c in ((-1, 'L'), (1, 'R')):
     m = V(q, 1, 1)
     for i, z in enumerate('abc'): B('f' + z + c, 'chest' if i == 0 else 'f' + 'abc'[i - 1] + c, F_[i] * m)
     for i, z in enumerate('abc'): B('b' + z + c, 'hips' if i == 0 else 'b' + 'abc'[i - 1] + c, R_[i] * m)
-b.ell('spine', [0, .62, -.04], [.850, .375, .88], .14); b.ell('hips', [0, .67, -.58], [.790, .415, .66], .14); b.ell('chest', [0, .60, .52], [.735, .350, .58], .14); b.ell('chest', [0, .55, .84], [.50, .29, .36], .14)
-b.slab('neck', V(0, .59, 1.00), N[1], .410, .345, V(0, 1, 0), .74, .14); b.slab('neck', N[1], h(0, -.01, -.10), .345, .300, V(0, 1, 0), .74, .10)
-TR = [.400, .295, .215, .165, .140, .135]
-for i in range(5): b.slab(f'tail{i}', T[i], T[i + 1], TR[i], TR[i + 1], V(0, 1, 0), .80, .08)
-b.slab('hips', V(0, .66, -.80), T[0], .58, TR[0], V(0, 1, 0), .68, .16)
-b.ell('tail4', CL + V(0, 0, .365), [.165, .125, .135], .07); [b.cap('tail4', CL + V(.10, y * .06, .33), CL + V(.135, y * .150, .215), .062, .030, .03) for y in (-1, 1)]   # the last vertebra is a fist that grips the ring
-# legs: shoulder and thigh carry the weight, the elbow stands out, the foot is a round pad. The mass above belongs to the trunk, so the tiles never sink in
-b.ell('chest', [.47, .52, .56], [.235, .225, .280], .10, rot(-8, 0, 10)); b.ell('hips', [.45, .56, -.62], [.265, .275, .330], .10, rot(-14, 0, 10))
-b.ell('faR', lerp(F_[0], F_[1], .72) + V(.005, -.01, .01), [.150, .150, .180], .06, rot(-10, 0, 18)); b.cap('faR', lerp(F_[0], F_[1], .4), F_[1], .150, .142, .07); b.ell('faR', F_[1] + V(.02, .0, -.090), [.100, .095, .090], .05)
-b.cap('fbR', F_[1], F_[2], .142, .118, .05); b.ell('fbR', lerp(F_[1], F_[2], .30) + V(.022, 0, .034), [.145, .115, .150], .05); b.cap('fcR', F_[2], F_[3], .120, .148, .04)
-b.ell('baR', lerp(R_[0], R_[1], .70) + V(.01, -.01, .02), [.175, .195, .235], .07, rot(-20, 0, 12)); b.cap('baR', lerp(R_[0], R_[1], .4), R_[1], .19, .155, .08); b.ell('baR', R_[1] + V(.015, -.02, .060), [.135, .110, .110], .05); b.cap('bbR', R_[1], R_[2], .150, .114, .06); b.ell('bbR', lerp(R_[1], R_[2], .32) + V(.015, 0, -.040), [.132, .135, .145], .05, rot(36)); b.ell('bcR', R_[2] + V(0, .005, -.055), [.098, .080, .090], .04); b.cap('bcR', R_[2], R_[3], .118, .148, .04)
-NAILS = []
-for bone, j, k, n_ in (('fcR', F_[3], 1.0, 5), ('bcR', R_[3], 1.0, 4)):
-    c = V(j[0], .050, j[2] + .022); b.ell(bone, c, V(.170, .072, .172) * k, .04)
-    for a in np.linspace(-1.05, 1.05, n_): w = 1 - .16 * abs(a); d = V(np.sin(a), 0, np.cos(a)); q = c + d * V(.138, 0, .138) * k; b.ell(bone, q, V(.050 * w, .050, .050) * k, .018, rot(0, np.degrees(a))); NAILS.append((bone, q + d * .034 * k + V(0, -.004, 0), a, w * k))
-# ================================================================ head: a broad flat triangle, wide cheeks, a cropping beak
+b.ell('hips', [0, .66, -.46], [.690, .420, .74], .14); b.ell('spine', [0, .66, -.05], [.700, .400, .80], .14); b.ell('chest', [0, .64, .36], [.650, .370, .62], .14); b.slab('neck', V(0, .66, .78), N[1], .360, .300, V(0, 1, 0), .84, .14); b.slab('neck', N[1], h(0, -.02, -.10), .300, .290, V(0, 1, 0), .84, .12)
+TR = [.260, .185, .150, .125, .110, .105]
+for i in range(NT): b.slab(f'tail{i}', T[i], T[i + 1], TR[i], TR[i + 1], V(0, 1, 0), .90, .08)
+b.slab('hips', V(0, .66, -.80), T[0], .44, TR[0], V(0, 1, 0), .80, .16); K.freeze(); CORE = K.base
+b.cap('faR', F_[0], F_[1], .205, .165, .10); b.cap('fbR', F_[1], F_[2], .165, .142, .06); b.cap('fcR', F_[2], F_[3], .145, .158, .05); b.cap('baR', R_[0], R_[1], .240, .185, .10); b.cap('bbR', R_[1], R_[2], .180, .148, .06); b.cap('bcR', R_[2], R_[3], .150, .162, .05); NAILS = []
+for bone, j, n_ in (('fcR', F_[3], 3), ('bcR', R_[3], 3)):
+    c = V(j[0], .055, j[2] + .020); b.ell(bone, c, V(.185, .075, .180), .05)
+    for a in (-.72, 0, .72): d = V(np.sin(a), 0, np.cos(a)); q = c + d * V(.140, 0, .140); b.ell(bone, q, V(.066, .058, .066), .022, rot(0, np.degrees(a))); NAILS.append((bone, q + d * .034, a))
+# ================================================================ head: broad and soft, heavy cheeks, a short blunt beak that almost smiles
 c_, e_ = K._c, K._e
-b.slab('head', h(0, .015, -.18), h(0, -.015, .36), .350 * H, .215 * H, V(0, 1, .05), .46, .08 * H); e_('head', (.255, .010, -.160), (.125, .100, .120), .06); e_('head', (.235, -.080, .010), (.105, .085, .170), .06); b.slab('head', h(0, -.030, .28), h(0, -.080, .505), .185 * H, .092 * H, V(0, 1, .24), .50, .05 * H); e_('head', (0, -.112, .530), (.088, .034, .048), .03); c_('head', (0, -.018, .340), (0, -.066, .530), .052, .026, .035)
-c_('head', (.120, .082, .330), (.300, .092, .070), .036, .054, .05); e_('head', (.066, -.030, .440), (.032, .030, .052), .030)   # brow ridge, nostril swelling
-b.slab('jaw', h(0, -.170, -.06), h(0, -.172, .42), .260 * H, .110 * H, V(0, 1, 0), .30, .05 * H); e_('jaw', (0, -.172, .475), (.080, .032, .064), .04); e_('jaw', (.185, -.150, .0), (.090, .065, .140), .05)
-b.cut('head', h(.300, .018, .205), V(.080, .062, .120) * H, .06 * H, rot(0, 66))   # the socket
-K.nz = .60; K.freeze(); NO, NN = K.hit(h(.060, -.030, .42), V(.85, .10, .85), .4); b.cut('head', NO, V(.022, .016, .026) * H, .010 * H, align(NN)[:, [0, 2, 1]])
-K.mouth(-.128, .16, .66, .0060, .32, 2., .02)
-K.look('guard', at=(.262, .016, .190), look=(.82, .10, .56), size=.104, top='#0c6e72', low='#58e6d0', tilt=0, lid=.018, slit=.30, tall=.80, iris=(.02, -.10, .46), glow=.6, lash='#0f0b0a', pupil='#07100f')
-K.freeze()
-# ================================================================ the shell: rows run round the body, columns run from neck to tail and shrink with it
-ZG = np.linspace(-2.6, 1.4, 161); YC = lambda z: np.interp(z, [-2.6, -1.4, -.9, 1.0, 1.4], [.69, .69, .60, .55, .54])
-def _reach(d): t = np.linspace(0, 1.1, 260); return np.array([t[np.argmax(field(K.base, V(0, YC(z), z) + V(*d) * t[:, None]) > 0)] for z in ZG])
-WG, HG = gaussian_filter1d(_reach((1, 0, 0)), 3), gaussian_filter1d(_reach((0, 1, 0)), 2); Wz, Hz = (lambda z: np.interp(z, ZG, WG)), (lambda z: np.interp(z, ZG, HG))
-EDGE = lambda z: np.interp(z, [-2.5, -1.5, -1.15, -.7, 0., .6, .95, 1.25], [1.95, 1.75, 1.42, 1.58, 1.62, 1.55, 1.42, 1.30])
-BOW = lambda z: np.interp(z, [-2.5, -1.4, -.9, .6, 1.2], [.05, .06, .17, .17, .08])
-ROW = np.array([1.17, 1.03, .89, .67, .42, .14, -.17, -.47, -.76, -1.02, -1.22, -1.42, -1.57, -1.72, -1.87, -2.02, -2.16, -2.30, -2.44]); COLS = np.array([2.5, 2.5] + [3.5] * 8 + [2.5] + [1.5] * 7); NR = len(COLS)
-def shell(P):
-    """angle from the top, row number (float, grows to the tail), column (float, 0 on the middle line)"""
-    A = abx(P); z = A[:, 2]; a = np.arctan2(A[:, 0] / Wz(z), (A[:, 1] - YC(z)) / Hz(z)); zz = z + BOW(z) * (a / 1.6) ** 2; u = np.interp(-zz, -ROW, np.arange(NR + 1.), left=-1., right=NR + 1.); i = np.clip(np.floor(u), 0, NR - 1).astype(int); v = a / EDGE(z) * COLS[i]; return a, u, v, i, z
-def tile(P):
-    """Distance to the edge of the round-cornered tile a point lies in, and where on it."""
-    a, u, v, i, z = shell(P); j = np.round(v); L_ = (ROW[:-1] - ROW[1:])[i]; w = EDGE(z) / COLS[i] * np.sqrt((Wz(z) * np.cos(a)) ** 2 + (Hz(z) * np.sin(a)) ** 2); x, y = (v - j) * w, (u - i - .5) * L_; g = .009; hx, hy = w / 2 - g, L_ / 2 - g; r = .34 * np.minimum(hx, hy); qx, qy = np.abs(x) - hx + r, np.abs(y) - hy + r
-    sd = np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r; sd = np.where((u < 0) | (u >= NR) | (j > COLS[i] - .4), np.maximum(sd, .03), sd); return sd, x / np.maximum(hx, .01), y / hy, i, j, np.minimum(hx, hy)
-def at_shell(zz, a):
-    """The skin point at a row line and angle."""
-    z = zz
-    for _ in range(6): z = zz - BOW(z) * (a / 1.6) ** 2
-    o = V(0, YC(z), z); return K.hit(o, V(Wz(z) * np.sin(a), Hz(z) * np.cos(a), 0), 1.1) + (z,)
-OCH = [X(q) for q in ('#5a3d22', '#9b7440', '#c59d5f', '#ecd7a8')]; BRI = [X(q) for q in ('#42201a', '#7c3a2a', '#a35a42', '#dba98a')]; CRE = [X(q) for q in ('#6e5438', '#b89a68', '#dcc592', '#f3e6c0')]
-def stonecol(A, N, pal, seed, d=None):
-    f1 = facet(A, 4., seed); w = noise3(A, 4., 4) - .5; g = noise3(A, 26., 3) - .5; v = .50 + .30 * f1 + .55 * w + .30 * g + .12 * N[:, 1]; P0, P1, P2, P3 = [np.asarray(q) for q in pal]; c = mix(P0, P1, smooth(.0, .42, v)[:, None] if P0.ndim > 1 else smooth(.0, .42, v)); c = mix(c, P2, smooth(.40, .85, v)); pit = smooth(.70, .78, noise3(A + 3, 30., 2)); sp = noise3(A, 70., 2) - .5
-    return c * (1 + .34 * sp - .26 * pit)[:, None], .0030 * sp + .004 * g - .003 * pit
-def brick(i, j): return (i + j) % 3 == 1      # chevrons that point to the tail
-def tilepaint(P, N):
-    A = abx(P); sd, x, y, i, j, r = tile(P); m = brick(i, j); id_ = hash1(i, j, i * 0 + 3); c1, h1 = stonecol(A, N, OCH, 5); c2, h_ = stonecol(A, N, BRI, 7); c = np.where(m[:, None], c2, c1) * (.86 + .28 * id_)[:, None]; edge = np.where(m[:, None], BRI[3], OCH[3]); wear = smooth(-.030, -.010, sd) * smooth(.30, .65, noise3(A, 14., 2)); c = mix(c, edge, wear * .55)
-    ins = np.abs(sd + .30 * r); line = smooth(.0050, .0018, ins) * (r > .045); c = c * (1 - .46 * line)[:, None]; c = c * (1 - .16 * smooth(-.30, -.36, sd / r) * (r > .045))[:, None]; l, _, e = cracks(A, .30, 21, .5, .010); l = l * (id_ > .45); c = c * (1 - .5 * l)[:, None]; c = c * lerp(.42, 1., smooth(.004, -.012, sd))[:, None]
-    return c, h_ - .0055 * line - .004 * l, np.full(len(P), .72), c * 0
-def tileheight(P):
-    A = abx(P); sd, x, y, i, j, r = tile(P); id_ = hash1(i, j, i * 0 + 3); k = np.clip(r / .13, .42, 1.15); keel = np.clip(1 - np.abs(x) * 1.15, 0, 1) ** 1.15 * (.35 + .65 * smooth(-1., .8, y)); return k * (.040 + .014 * (id_ - .5) + .012 * y + .034 * keel) + .016 * k * facet(A, 9., 31) - .007 * smooth(.012, .004, np.abs(sd + .30 * r)) * (r > .06) + .006
-BANDS = [('neck', 0, 1), ('chest', 1, 5), ('spine', 5, 7), ('hips', 7, 10), ('tail0', 10, 11), ('tail1', 11, 13), ('tail2', 13, 15), ('tail3', 15, 17), ('tail4', 17, 18)]; TB = dict(neck=2600, chest=15000, spine=9000, hips=12500, tail0=2600, tail1=2600, tail2=2200, tail3=1700, tail4=800)
-def band(i): return next(q for q, a, c in BANDS if a <= i < c)
-for bone, i0, i1 in BANDS[:2] if os.environ.get('HEAD') else BANDS:
-    def reg(P, i0=i0, i1=i1): q = tile(P); return np.where((q[3] >= i0) & (q[3] < i1), q[0], .05)
-    K.slabon(reg, tileheight, bone, ((0, .28, ROW[i1] - .26), (1.06, 1.24, ROW[i0] + .04)), tilepaint, TB[bone], round_=.026, ang=30.)
-# ---- turquoise, only where four tiles meet
-def gem(p, n, r, bone):
-    m, k = 6, 11; a = np.arange(k) / k * 6.283; t = np.linspace(0, 1, m); R = align(n); q = np.concatenate([p + (R[:, :1] * np.cos(a) + R[:, 2:] * np.sin(a)).T * r * np.cos(u * 1.45) ** .72 + n * r * .82 * np.sin(u * 1.5) for u in t]); q = np.vstack([q, p + n * r * .86]); f = [[i * k + j, i * k + (j + 1) % k, (i + 1) * k + j] for i in range(m - 1) for j in range(k)] + [[i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j] for i in range(m - 1) for j in range(k)] + [[(m - 1) * k + j, (m - 1) * k + (j + 1) % k, m * k] for j in range(k)]; f = np.array(f); nn = np.cross(q[f[:, 1]] - q[f[:, 0]], q[f[:, 2]] - q[f[:, 0]]); f = f if (nn * (q[f].mean(1) - p)).sum() > 0 else f[:, ::-1]
-    def paint(P, N): _, i, e = cracks(P, r * .9, 9, .5); v = smooth(.10, .02, e); w = noise3(P, 30., 3); c = mix(X('#0f7f78'), X('#45d0bd'), smooth(.25, .75, w)); c = mix(c, X('#a5f3e2'), smooth(.55, 1., N @ n) * .35); c = mix(c, X('#3a2415'), v * .75); return c, -.0015 * v, np.full(len(P), .42), X('#1fae9f') * (.16 * (1 - v))[:, None]
-    STONE.append(paint); K.parts.append(((q, f, np.full(len(q), len(STONE) - 1.)), 7, bone, bool(p[0] > .01)))
-for i in range(1, NR):
-    if COLS[i] != COLS[i - 1] or band(i) != band(i - 1) and i > 10: continue
-    for j in range(int(COLS[i] - .5)):
-        L_ = min(ROW[i - 1] - ROW[i], ROW[i] - ROW[i + 1]); z0 = ROW[i] - .1; p, n, z = at_shell(ROW[i], (j + .5) / COLS[i] * EDGE(z0)); r = np.clip(L_ * (.150 - .014 * j), .014, .044); gem(p + n * (.012 + .10 * L_), n, r, band(i))
-# ---- battlements: a row of stout spikes along the edge of the shield
-def merlon(p, d, L_, w, t_, bone, back=(0, 0, -1), pal=CRE, root=BRI, bend=.22):
-    d = unit(V(*d)); u = unit(np.cross(d, unit(V(*back) - d * np.dot(V(*back), d)))); s_ = np.cross(u, d); m, k = 8, 10; a = np.arange(k) / k * 6.283; t = np.linspace(0, 1, m); rad = np.interp(t, [0, .18, .5, .8, .94, 1], [1.14, 1., .74, .42, .20, .03]); C = p + d * ((t * 1.18 - .18) * L_)[:, None] - s_ * (bend * L_ * t ** 2)[:, None]; sg = lambda q, e: np.sign(q) * np.abs(q) ** e
-    q = (C[:, None] + s_ * (sg(np.cos(a), .9)[None] * rad[:, None] * w)[..., None] + u * (sg(np.sin(a), .9)[None] * rad[:, None] * t_)[..., None]).reshape(-1, 3); q = q + (q - np.repeat(C, k, 0)) * (.34 * facet(abx(q), 11., 17))[:, None]; f = np.array([z for i in range(m - 1) for j in range(k) for z in ([i * k + j, i * k + (j + 1) % k, (i + 1) * k + j], [i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j])]); nn = np.cross(q[f[:, 1]] - q[f[:, 0]], q[f[:, 2]] - q[f[:, 0]]); f = f if (nn * (q[f].mean(1) - np.repeat(C[:-1], k * 2, 0))).sum() > 0 else f[:, ::-1]; q, f = harden(q, f, 34.)
-    def paint(P, N): A = abx(P); t = np.clip((A - p) @ d / L_, 0, 1); c, h_ = stonecol(A, N, pal, 9); c1, _ = stonecol(A, N, root, 11); e = t + .16 * (noise3(A, 9., 3) - .5); c = mix(c1, c, smooth(.10, .42, e)); g = smooth(.75, 1., .5 + .5 * np.cos(e * 40)) * smooth(.7, .3, t); c = c * (1 - .22 * g)[:, None] * lerp(.45, 1., smooth(-.02, .16, t))[:, None]; return c, h_ - .003 * g, np.full(len(P), .68), c * 0
-    STONE.append(paint); K.parts.append(((q, f, np.full(len(q), len(STONE) - 1.)), 7, bone, True))
-SP = [.12, .16, .25, .30, .31, .30, .29, .29, .25, .19, .17, .15, .14, .125, .11, .10, 0, 0]
-for i in range(NR):
-    if not SP[i]: continue
-    zc = (ROW[i] + ROW[i + 1]) / 2; L_ = ROW[i] - ROW[i + 1]; z1 = zc - .12; p, n, z = at_shell(zc, EDGE(z1) + .05); merlon(p + n * .012, unit(n * V(1, .3, 1)) + V(0, .16, -.26), SP[i], L_ * .44, L_ * .27, band(i))
-# ================================================================ the club: a ring of fitted blocks with the wrecking ball held inside
-RR, RB = .365, .285
-def cpol(P): A = abx(P) - CL; r = np.hypot(A[:, 1], A[:, 2]); return A, r, np.arctan2(A[:, 1], A[:, 2])
-def ringsdf(P):
-    A, r, ph = cpol(P); s_ = ph * 11 / 6.283; j = np.abs(s_ - np.round(s_)) * 6.283 / 11 * RR; id_ = hash1(np.round(s_) % 11, 0 * r, 0 * r + 5); x, y = np.abs(A[:, 0]) - .100 - .014 * (id_ - .5), np.abs(r - RR) - .062 - .012 * (id_ - .5); q = np.hypot(np.maximum(x + .025, 0), np.maximum(y + .025, 0)) + np.minimum(np.maximum(x, y) + .025, 0) - .025
-    jj = .5 * 6.283 / 11 * RR - j; return q + .020 * smooth(.020, .002, jj) + .016 * facet(abx(P), 11., 41)
-def ballsdf(P): A = abx(P) - CL; r = np.linalg.norm(A, axis=1); d = A / (r[:, None] + 1e-9); _, i, e = cracks(d * .30, .165, 12, .10); return r - RB - .036 * smooth(.02, .38, e) - .055 * np.exp(-((1 - d[:, 0]) / .10) ** 2) + .012 * facet(abx(P), 10., 43)
-def ringpaint(P, N):
-    A = abx(P); _, r, ph = cpol(P); s_ = ph * 11 / 6.283; id_ = hash1(np.round(s_) % 11, 0 * r, 0 * r + 5); jj = (.5 - np.abs(s_ - np.round(s_))) * 6.283 / 11 * RR; c, h_ = stonecol(A, N, CRE, 13); c = c * V(.96, .87, .78) * (.80 + .30 * id_)[:, None] * lerp(.40, 1., smooth(.002, .016, jj))[:, None]; inn = smooth(RR - .050, RR - .068, r); c = c * (1 - .5 * inn)[:, None]; return c, h_, np.full(len(P), .72), X('#1fae9f') * (inn * .35)[:, None]
-def ballpaint(P, N):
-    A = abx(P); d = unit3(A - CL); _, i, e = cracks(d * .30, .165, 12, .10); c, h_ = stonecol(A, N, BRI, 15); c = c * (.82 + .32 * i)[:, None] * lerp(.34, 1., smooth(.03, .20, e))[:, None]; c = mix(c, BRI[3], smooth(.45, .9, e) * smooth(.4, .7, noise3(A, 14., 2)) * .35); return c, h_, np.full(len(P), .70), c * 0
-K.solid(ringsdf, CL - V(0, .50, .50), CL + V(.24, .50, .50), 'tail4', ringpaint, 5200, 28.); K.solid(ballsdf, CL - V(0, .37, .37), CL + V(.44, .37, .37), 'tail4', ballpaint, 4200, 28.)
-# ================================================================ skull roof, eyelids, beak, cheek horns
-MS = [(0, .455, 0), (0, .325, 1), (0, .165, 0), (0, -.020, 1), (0, -.205, 0), (0, -.375, 1), (.095, .395, 0), (.125, .250, 0), (.150, .075, 0), (.160, -.110, 0), (.170, -.290, 0), (.285, .020, 0), (.300, -.120, 1), (.310, -.270, 0)]   # the mask: x, z, brick?
-MQ = np.array([(q[0] * m, q[1]) for q in MS for m in ((1, -1) if q[0] else (1,))]); MB = np.array([q[2] for q in MS for m in ((1, -1) if q[0] else (1,))], bool)
-def roof(P): q = hq(P); return smax(.128 - np.linalg.norm((q - V(.262, .020, .190)) * V(1, 1, .92), axis=1), np.maximum(poly(q[:, 2], q[:, 0], [(-.32, -.1), (-.32, .30), (-.12, .335), (.06, .290), (.20, .205), (.32, .150), (.43, .098), (.490, .050), (.500, -.1)]), (.030 - .27 * np.clip(q[:, 2] - .1, 0, 1) - q[:, 1])), .02) * H
-def roofcell(P):
-    """Nearest stone of the mask and the distance to its joint."""
-    q = hq(P)[:, [0, 2]]; D = np.linalg.norm(q[:, None] - MQ[None], axis=2); o = np.argsort(D, 1)[:, :3]; a = np.take_along_axis(D, o, 1); i = o[:, 0]; e = [(a[:, k] ** 2 - a[:, 0] ** 2) / (2 * np.linalg.norm(MQ[o[:, k]] - MQ[i], axis=1)) for k in (1, 2)]; return i, -smax(-e[0], -e[1], .020)
-OUT = [k for k, q in enumerate(MQ) if abs(abs(q[0]) - .285) < 1e-6]
-def roofreg(P): i, e = roofcell(P); return np.where(np.isin(i, OUT), (e + .0055) * H, smax((.0055 - e) * H, roof(P), .022))     # the place of the brow stone stays free
-def roofpaint(P, N): A = abx(P); i, e = roofcell(P); m = MB[i][:, None]; c1, h1 = stonecol(A, N, OCH, 5); c2, _ = stonecol(A, N, BRI, 7); v = hash1(i * 1.7 + 3.1) if 0 else ((i * 7919) % 13) / 13.; c = np.where(m, c2, c1) * (.88 + .22 * v)[:, None]; c = mix(c, np.where(m, BRI[3], OCH[3]), smooth(.020, .010, e) * .35) * lerp(.42, 1., smooth(.003, .010, e))[:, None]; return c, h1, np.full(len(P), .72), c * 0
-K.slabon(roofreg, lambda P: lerp(1., .62, smooth(.22, .48, hq(P)[:, 2])) * (.017 + .015 * smooth(.0, .055, roofcell(P)[1])) + .009 * facet(abx(P), 13., 35), 'head', ((0, h(0, -.14, 0)[1], h(0, 0, -.32)[2]), (.34, h(0, .32, 0)[1], h(0, 0, .56)[2])), roofpaint, 6400, round_=.012, ang=30.)
-def rbox(x, y, a, c, r): qx, qy = np.abs(x) - a + r, np.abs(y) - c + r; return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
-def lidreg(P): D = K.dec[0]; v = abx(P) - D['o']; x, y = (v @ D['u']) / D['z'], (v @ D['v']) / D['z']; return np.maximum(smax(rbox(x - .10 + .16 * y, y - .74, 1.34, .52, .34), .17 - .10 * x * x - y, .16), np.abs(v @ D['d']) / .14 - 1) * D['z']
-def lidpaint(P, N): A = abx(P); c, h_ = stonecol(A, N, BRI, 7); d = lidreg(P); c = mix(c, BRI[3], smooth(-.012, -.003, d) * .35) * (1 - .40 * smooth(.0035, .0012, np.abs(d + .020)))[:, None]; return c, h_, np.full(len(P), .72), c * 0
-K.slabon(lidreg, lambda P: .017 + .012 * facet(abx(P), 11., 37) - .004 * smooth(.006, .002, np.abs(lidreg(P) + .020)), 'head', (h(.08, -.04, .0), h(.42, .24, .42)), lidpaint, 1700, mirror=True, round_=.014, ang=30.)
-def scutes(items, bone, tris, th=.016):
-    """A few small tiles set in the skin. items: (origin, ray, flow, half width, half length, brick?)"""
-    Q = []
-    for o, d, fl, a, c, m in items: p, n = K.hit(V(*o), V(*d), .8); f_ = unit(V(*fl) - n * np.dot(V(*fl), n)); Q.append((p, n, f_, np.cross(n, f_), a, c, m))
-    D_ = lambda P: np.stack([np.maximum(rbox((abx(P) - p) @ s_, (abx(P) - p) @ f_, a, c, .55 * min(a, c)), np.abs((abx(P) - p) @ n) - .09) for p, n, f_, s_, a, c, m in Q], 1)
-    def paint(P, N): A = abx(P); d = D_(P); j = d.argmin(1); d = d.min(1); c1, h_ = stonecol(A, N, OCH, 5); c2, _ = stonecol(A, N, BRI, 7); m = np.array([q[6] for q in Q], bool)[j][:, None]; c = np.where(m, c2, c1); c = mix(c, np.where(m, BRI[3], OCH[3]), smooth(-.009, -.003, d) * .30) * lerp(.40, 1., smooth(.003, -.006, d))[:, None]; return c, h_, np.full(len(P), .72), c * 0
-    P0 = np.array([q[0] for q in Q]); r = max(max(q[4], q[5]) for q in Q) * 1.5 + .05; K.slabon(lambda P: D_(P).min(1), lambda P: th + .010 * facet(abx(P), 12., 51), bone, (np.maximum(P0.min(0) - r, [0, 0, -9]), P0.max(0) + r), paint, tris, mirror=True, round_=.014, ang=30.)
-scutes([(lerp(F_[1], F_[2], t) + V(-.05, 0, 0), (1, .1, .42), (0, -1, .1), a, a * .56, m) for t, a, m in ((-.12, .118, 0), (.60, .104, 1), (1.22, .090, 0))], 'fbR', 900)
-scutes([(lerp(R_[0], R_[1], t) + V(-.05, 0, .02), (1, .1, .05), (0, -1, .5), a, a * .56, m) for t, a, m in ((.42, .135, 0), (1.04, .120, 1))], 'baR', 900)
-scutes([(lerp(R_[1], R_[2], t) + V(-.05, 0, -.02), (1, .1, .05), (0, -1, -.4), a, a * .56, m) for t, a, m in ((.52, .100, 0), (1.12, .086, 1))], 'bbR', 700)
-def bk(P): q = hq(P); return q[:, 2] - .430 - 1.6 * np.clip(q[:, 1] + .098 - .040 * np.exp(-(q[:, 0] / .035) ** 2), 0, 1) + .12 * q[:, 0]     # how far in front of the root of the sheath; a tongue of horn runs up the middle
-def beakpaint(P, N): A = abx(P); q = hq(P); t = smooth(-.005, .150, bk(P)); f = noise3(np.c_[np.arctan2(A[:, 0], .3) * 1.4, A[:, 1] * .25, A[:, 1] * 0], 22., 3) - .5; c = ramp(['#4a3526', '#6a5038', '#94764e', '#bfa271', '#dccb9e', '#c9b081'], np.clip(t + .22 * f, 0, 1)); g = .5 + .5 * np.sin(bk(P) * 190 + 5 * f); return c * (1 - .16 * g + .3 * f)[:, None], .0022 * f - .0012 * g, np.full(len(P), .50), c * 0
-K.slabon(lambda P: np.maximum(-bk(P), (K.my(P) - P[:, 1]) / H - .010 - .020 * np.exp(-(hq(P)[:, 0] / .040) ** 2) * smooth(.46, .53, hq(P)[:, 2])) * H, lambda P: .006 + .010 * smooth(.0, .06, bk(P)), 'head', ((0, h(0, -.22, 0)[1], h(0, 0, .40)[2]), (.24, h(0, .08, 0)[1], h(0, 0, .72)[2])), beakpaint, 1600, round_=.008, ang=34.)
-K.slabon(lambda P: np.maximum(-bk(P) + .015, (P[:, 1] - K.my(P)) / H + .010) * H, lambda P: .004 + .008 * smooth(.0, .06, bk(P)), 'jaw', ((0, h(0, -.30, 0)[1], h(0, 0, .40)[2]), (.24, h(0, -.08, 0)[1], h(0, 0, .72)[2])), beakpaint, 1000, round_=.008, ang=34.)
-for o, d, L_, w in (((.10, .020, -.19), (.86, .26, -.50), .230, .088), ((.10, -.085, -.02), (.90, -.34, -.30), .165, .070)): p, n = K.hit(h(*o), V(*d) * V(1, .3, .6), .6); merlon(p, d, L_ * H, w * H, w * .72 * H, 'head', bend=.20)
-K.pal('nail', ['#241812', '#46352a', '#80684c'], rough=.55)
-for bone, q, a, w in NAILS: K.ball(q + V(np.sin(a), 0, np.cos(a)) * .006 - V(0, .006, 0), .056 * w, 'nail', bone, sq=(1.08, .86, .66), R=rot(-20, np.degrees(a)))
-# ================================================================ hide: warm sand-brown, pale underneath, dusty feet
-K.coat('#6e4a33', '#80573a', '#bd9068', 'plain', .050, 1., tone=.30, rough=.78, mouthc='#2c1618', marks=[K.m_below('#9c744c', .30, .16, .0), K.m_below('#6a4c32', .07, .05, .0), K.m_head('#4a3024', (.25, .03, .20), (.13, .12, .17), .5)])
-# ================================================================ pose: it has stopped, turned its head to look at you, and lifted the tail
+e_('head', (0, .020, -.060), (.310, .195, .250), .06); e_('head', (0, -.030, .150), (.270, .160, .260), .08); e_('head', (.205, -.080, -.020), (.130, .110, .190), .07); b.slab('head', h(0, -.050, .24), h(0, -.092, .475), .195 * H, .122 * H, V(0, 1, .20), .62, .08 * H); e_('head', (0, -.100, .500), (.112, .064, .060), .04); e_('head', (.080, -.028, .420), (.044, .036, .060), .035)
+b.slab('jaw', h(0, -.175, -.04), h(0, -.180, .38), .235 * H, .125 * H, V(0, 1, 0), .36, .06 * H); e_('jaw', (0, -.180, .430), (.096, .042, .062), .04)
+K.nz = .60; K.freeze(); NO, NN = K.hit(h(.075, -.035, .38), V(.60, .16, 1.), .4); NO_ = (NO - K.hc) / H; b.cut('head', NO, V(.018, .013, .022) * H, .010 * H, align(NN)[:, [0, 2, 1]]); K.mouth(-.142, .15, .62, .0060, .34, 2., .035)
+ED = unit(V(.78, .14, .62)); p, n = K.hit(h(0, .028, .100), ED, .6); EO = (p - K.hc) / H; print('eye', EO.round(3), n.round(2)); b.cut('head', h(*(EO + ED * .014)), V(.128, .032, .108) * H, .040 * H, align(ED)); b.ell('head', h(*(EO - ED * .056)), V(.130, .058, .110) * H, .016 * H, align(ED)); K.freeze()
+K.look('guard', at=tuple(EO - ED * .002), look=tuple(ED), size=.112, tilt=-3, lid=.026, lash='#2a1730'); D0 = K.dec[-1]; D0['paint'] = dict(lash='#2a1730', edge=.06); FULL = K.base
+# ================================================================ the rampart: an oval wall, three courses and battlements, four towers, gates front, back and at both sides
+WA, WB, WZ, WE = .845, 1.12, -.09, .80
+def oval(a, off=0.): s_, c = np.sin(a), np.cos(a); return V((WA + off) * np.sign(s_) * abs(s_) ** WE, 0, WZ + (WB + off) * np.sign(c) * abs(c) ** WE)
+AA = np.linspace(0, np.pi, 1200); OV = np.array([oval(a) for a in AA]); AL = np.r_[0, np.cumsum(np.linalg.norm(np.diff(OV, axis=0), axis=1))]; at = lambda s_: np.interp(s_, AL, AA)
+def frame(a, lean=0.): t = unit(oval(a + .004) - oval(a - .004)); o = unit(np.cross(t, V(0, 1, 0))); o = o if np.dot(o, oval(a) - V(0, 0, WZ)) > 0 else -o; up = unit(V(0, 1, 0) - o * lean); out = unit(np.cross(np.cross(up, V(0, 1, 0)) if 0 else t, up)); out = out if np.dot(out, o) > 0 else -out; return np.stack([np.cross(up, out), up, out], 1)
+zbone = lambda z: 'chest' if z > .28 else 'spine' if z > -.42 else 'hips'
+LIFT = lambda z: np.interp(z, [-1.2, -.6, .1, .7, 1.0], [.02, .06, .02, -.03, -.02])
+TW = {'f': (np.radians(37), .165, 1.34, 'chest', 'ring0'), 'b': (np.radians(146), .200, 1.52, 'hips', 'ring1')}; s_of = lambda a: np.interp(a, AA, AL)
+KEEP = [(s_of(TW['f'][0]), .185), (s_of(TW['b'][0]), .215)]; SG0 = s_of(np.radians(88)); GR = .150; GY = .620
+def free(s0, s1): return all(s1 < c - r * .92 or s0 > c + r * .92 for c, r in KEEP)
+def spans():
+    """The stretches of wall between the towers."""
+    e = [(0., KEEP[0][0] - KEEP[0][1])] if 0 else []; return e + [(KEEP[0][0] + KEEP[0][1], KEEP[1][0] - KEEP[1][1])]
+CO = [(.455, .235, .245, .100), (.700, .205, .215, .090), (.915, .175, .185, .080)]      # base height, height, length, half depth
+for (s0, s1) in spans():
+    for ci, (y0, hh, ln, dp) in enumerate(CO):
+        n = max(1, int(round((s1 - s0) / ln))); w = (s1 - s0) / n; off = .5 * (ci % 2); ks = np.arange(n + (ci % 2)) - off * 1.
+        for k in ks:
+            a0, a1 = max(s0, s0 + k * w), min(s1, s0 + (k + 1) * w)
+            if a1 - a0 < .05: continue
+            m = (a0 + a1) / 2; a = at(m); o = oval(a, -.030 * ci); y = y0 + hh / 2 + LIFT(o[2]); hw = (a1 - a0) / 2 - .011
+            if ci < 2:      # room for the side gate
+                g0, g1 = SG0 - GR * 1.62, SG0 + GR * 1.62
+                if a0 > g0 and a1 < g1: continue
+                if a0 < g1 and a1 > g0:
+                    if m < SG0: a1 = min(a1, g0)
+                    else: a0 = max(a0, g1)
+                    if a1 - a0 < .05: continue
+                    m = (a0 + a1) / 2; a = at(m); o = oval(a, -.030 * ci); hw = (a1 - a0) / 2 - .011
+            Rm = frame(a, .16); K.block(o + V(0, y, 0) + Rm[:, 2] * rng.uniform(-.012, .020), Rm @ rot(*rng.uniform(-2.2, 2.2, 3)), (hw, hh / 2 - .011, dp), zbone(o[2]))
+    n = int(round((s1 - s0) / .196)); w = (s1 - s0) / n
+    for k in range(n):      # battlements
+        if k % 2: continue
+        a = at(s0 + (k + .5) * w); o = oval(a, -.095); y = 1.112 + .078 + LIFT(o[2]); Rm = frame(a, .16); K.block(o + V(0, y, 0), Rm, (w * .52, .074, .066), zbone(o[2]), hue=SAF, lit=.7, tap=-.10)
+def arch(c, R, r, w_, dep, nb, legs, bone, mirror=True, hue=None, half=np.pi / 2, lh=.17, lit=1.):
+    """A gate: wedge stones round an opening of radius r, and door posts."""
+    for k in range(nb):
+        t = (k + .5) / nb * 2 * half - half; d = R[:, 0] * np.sin(t) + R[:, 1] * np.cos(t); u = np.cross(d, R[:, 2]); m = r + w_ / 2
+        if not mirror and np.sin(t) < -1e-6 : continue
+        K.block(c + d * m, np.stack([u, d, R[:, 2]], 1), (m * half / nb - .008, w_ / 2, dep * (1.12 if k == nb // 2 and nb % 2 else 1)), bone, mirror or np.sin(t) > 1e-6, tap=(w_ / 2) / m, hue=hue if hue else (SAF if k == nb // 2 and nb % 2 else None), lit=lit)
+    for j in range(legs):
+        for q in (-1, 1) if mirror else (1,): K.block(c + R[:, 0] * q * (r + w_ / 2) - R[:, 1] * (lh * (j + .5)), R, (w_ / 2 - .004, lh / 2 - .009, dep), bone, True, lit=lit)
+def pane(c, R, w, hh, bone, mirror=True, n=8, dim=1.):
+    """The light in an opening: an arch-shaped plate."""
+    a = np.linspace(0, np.pi, n); pts = [(-w, -hh)] + [(-w * np.cos(t), hh - w + w * np.sin(t)) for t in a] + [(w, -hh)]; v = np.array([V(*c)] + [V(*c) + R[:, 0] * x + R[:, 1] * y for x, y in pts]); m = len(pts); f = np.array([[0, 1 + (k + 1) % m, 1 + k] for k in range(m)]); nn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f if (nn @ R[:, 2]).sum() > 0 else f[:, ::-1]; K.mesh7(v, f, bone, mirror, panepaint, c=V(*c), R=R, h=V(w, hh, 1), dim=dim)
+def window(c, R, w, hh, bone, mirror=True, hue=('#8a4a78', '#ffc98e')):
+    """A small lit window with a raised stone frame. c on the face of the wall."""
+    pane(c + R[:, 2] * .006, R, w, hh, bone, mirror); a = np.linspace(0, np.pi, 7); I = [(-w, -hh)] + [(-w * np.cos(t), hh - w + w * np.sin(t)) for t in a] + [(w, -hh)]; g = w * .42; O = [(-w - g, -hh)] + [(-(w + g) * np.cos(t), hh - w + (w + g) * np.sin(t)) for t in a] + [(w + g, -hh)]; m = len(I); P3 = lambda q, z: np.array([c + R[:, 0] * x + R[:, 1] * y + R[:, 2] * z for x, y in q]); v = np.vstack([P3(I, -.004), P3(I, g * .7), P3(O, g * .7), P3(O, -.004)]); f = []
+    for l in range(3):
+        for k in range(m - 1): i0, i1, j0, j1 = l * m + k, l * m + k + 1, (l + 1) * m + k, (l + 1) * m + k + 1; f += [[i0, i1, j1], [i0, j1, j0]]
+    f = np.array(f); nn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); k = m - 1; f = f if (nn[2 * k:4 * k] @ R[:, 2]).sum() > 0 else f[:, ::-1]; K.mesh7(v, f, bone, mirror, stonepaint, c=V(*c), R=R, h=V(w + g, hh + g, g), id=.7, hue=hue, lit=0.); K.block(c - R[:, 1] * (hh + g * .45) + R[:, 2] * g * .45, R, (w * 1.75, g * .55, g * 1.0), bone, mirror, hue=hue, lit=0., jit=0)
+# ---- side gates: an arch, light inside, two steps down
+a = at(SG0); Rm = frame(a, .10); o = oval(a, .012); gz = zbone(o[2]); GC = o + V(0, GY + LIFT(o[2]), 0); arch(GC, Rm, GR, .092, .120, 7, 1, gz, lh=.150); pane(GC - V(0, .055, 0) - Rm[:, 2] * .055, Rm, GR, GR + .055, gz, n=12, dim=0.)
+for q in (-1, 1):      # the doors stand open
+    Rd = Rm @ rot(0, q * 62); K.block(GC + Rm[:, 0] * q * (GR + .010) - V(0, .045, 0) + Rm[:, 2] * .165, Rd, (.066, .135, .013), gz, hue=('#7a3a6a', '#e8923e'), lit=0., jit=.02)
+for j in range(2): K.block(GC + Rm[:, 2] * (.070 + .085 * j) - V(0, .178 + .050 * j, 0), Rm, (GR * (1.02 + .22 * j), .022, .046), gz, hue=('#a4547a', '#ffc98e'), lit=.5, jit=.02)
+for q in (-.86, .86):     # windows between gate and towers
+    a = at(SG0 + q * .62); o = oval(a, -.030); Rm = frame(a, .16); window(o + V(0, .815 + LIFT(o[2]), 0) + Rm[:, 2] * .100, Rm, .030, .050, zbone(o[2]))
+# ---- towers
+def tower(c, R, r, ys, k, bone, ring, a_win=(), crown=1.30, mirror=True, hue=None, y0=None, lit=1., mer=6, lamp=False, tw=0., nodraw=None):
+    """Drum of k stones a course; ys: list of (bottom, top, radius factor). The crown spreads and carries the battlements, on a bone of its own."""
+    ax = R[:, 1]
+    for li, (a0, a1, f) in enumerate(ys):
+        for j in range(k):
+            t = (j + .5 * (li % 2)) / k * 6.283 + tw; d = R[:, 0] * np.sin(t) + R[:, 2] * np.cos(t); u = np.cross(ax, d); rr = r * f
+            if nodraw and nodraw(li, t): continue
+            K.block(c + ax * (a0 + a1) / 2 + d * (rr - .042), np.stack([u, ax, d], 1), (rr * np.tan(np.pi / k) * .93, (a1 - a0) / 2 - .009, .048 + .10 * r), bone, mirror, hue=hue, y0=None if y0 is None else y0 + (a0 + a1) / 2, lit=lit, jit=.035)
+    top = ys[-1][1]; B(ring, bone, c + ax * top) if not mirror else [B(ring + q, bone, (c + ax * top) * V(m, 1, 1)) for q, m in (('L', -1), ('R', 1))]; rb = ring if not mirror else ring + 'R'; rr = r * crown
+    for j in range(k): t = (j + .5) / k * 6.283 + tw; d = R[:, 0] * np.sin(t) + R[:, 2] * np.cos(t); u = np.cross(ax, d); K.block(c + ax * (top + .045) + d * (rr - .055), np.stack([u, ax, d], 1), (rr * np.tan(np.pi / k) * .94, .036, .062 + .06 * r), rb, mirror, tap=.10, hue=hue or ('#d0637a', '#f2a07a'), y0=None, lit=lit, jit=.02)
+    for j in range(mer): t = (j + .5) / mer * 6.283 + tw; d = R[:, 0] * np.sin(t) + R[:, 2] * np.cos(t); u = np.cross(ax, d); K.block(c + ax * (top + .092 + r * .30) + d * (rr - .045), np.stack([u, ax, d], 1), (rr * np.tan(np.pi / mer) * .56, r * .29, .036 + .04 * r), rb, mirror, tap=-.10, hue=SAF, lit=.6, jit=.03)
+    n = 12; t = np.arange(n) / n * 6.283; v = np.concatenate([[c + ax * y + (R[:, 0] * np.sin(q) + R[:, 2] * np.cos(q)) * f for q in t] for y, f in ((ys[0][0] + .02, r * ys[0][2] * .72), (top, r * ys[-1][2] * .74), (top + .07, rr * .70), (top + .075, .002))]); f = np.array([z for l in range(3) for j in range(n) for z in ([l * n + j, l * n + (j + 1) % n, (l + 1) * n + j], [l * n + (j + 1) % n, (l + 1) * n + (j + 1) % n, (l + 1) * n + j])]); nn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f if (nn[:2 * n] * (v[f[:2 * n]].mean(1) - c - ax * ys[0][0])).sum() > 0 else f[:, ::-1]; K.mesh7(v, f, bone, mirror, corepaint, y1=0.)
+    for (y, t, w, hh, f) in a_win: d = R[:, 0] * np.sin(t) + R[:, 2] * np.cos(t); u = np.cross(ax, d); window(c + ax * y + d * (r * f + .010 + .10 * r), np.stack([u, ax, d], 1), w, hh, bone, mirror)
+def corepaint(P, N, y1): w = noise3(P, 8., 2) - .5; b = mix(X('#22b4ac'), X('#8ff8e8'), smooth(.3, .7, .5 + w)); return b, 0 * w, np.full(len(P), .5), b * .8
+for key, (a, r, top, bone, ring) in TW.items():
+    o = oval(a, -.045); L_ = LIFT(o[2]); th = np.arctan2(o[0], o[2] - WZ); Rm = rot(0, np.degrees(th)); lv = [(.44, .64, 1.10), (.64, .84, 1.0), (.84, 1.03, .96), (1.03, top - .02, .95)]; ys = [(q + L_, z + L_, f) for q, z, f in lv]; tower(o, Rm, r, ys, 8, bone, ring, a_win=[(.935 + L_, t, .034, .056, .96) for t in ((-.0, .785, 1.57) if key == 'f' else (.785, 0., 1.57))] + [(1.20 + L_, t, .028, .044, .95) for t in ((.39, 1.18) if key == 'f' else (.39, 1.18, -.39))])
+# ---- front gate round the neck, back gate over the tail
+arch(V(0, .715, .985), rot(-8), .400, .150, .110, 9, 2, 'chest', mirror=False, lh=.150, half=np.pi / 2); arch(V(0, .700, -1.185), rot(6) @ np.diag([1., 1., -1.]) @ np.diag([-1., 1., 1.]), .285, .140, .100, 7, 2, 'hips', mirror=False, lh=.130)
+# ---- the court on its back: paving that follows the arch of the spine
+for i, z in enumerate(np.linspace(.74, -.94, 8)):
+    for j, (x, w) in enumerate(((0., .118), (.262, .118), (.505, .100))):
+        zz = z + (.0 if j != 1 else .02)
+        if abs(x) > .45 and (z > .55 or z < -.75): continue
+        p = V(x, 1.6, zz); t = np.linspace(0, 1.2, 400); q = p - V(0, 1, 0) * t[:, None]; k = np.argmax(field(CORE, q) < 0); p = q[k]; n = grads(CORE, p[None])[0]; n = n / np.linalg.norm(n); f_ = unit(V(0, 0, 1) - n * n[2]); K.block(p + n * (.045 + .012 * rng.random()), np.stack([np.cross(n, f_), n, f_], 1) if 0 else np.stack([np.cross(f_, n), n, f_], 1) @ np.eye(3), (w, .034, .108), zbone(zz), x > .01, hue=('#b0567c', '#f0a07c') if (i + j) % 3 else ('#c8643e', '#ffbe52'), lit=1., ax=1, tone=.02)
+# ================================================================ cuffs of stone round the legs, a sleeve of stone round the tail
+for bone, J, y, r in (('fbR', lerp(F_[1], F_[2], .52), .250, .205), ('bbR', lerp(R_[1], R_[2], .52), .265, .220)):
+    for j in range(8):
+        t = j / 8 * 6.283; d = V(np.sin(t), 0, np.cos(t)); 
+        if d[0] < -.5: continue
+        K.block(V(J[0], y, J[2]) + d * r, np.stack([np.cross(V(0, 1, 0), d), V(0, 1, 0), d], 1), (r * np.tan(np.pi / 8) * .90, .076, .036), bone, True, tap=.06, jit=.03, tone=.06)
+for i in range(NT):
+    c = lerp(T[i], T[i + 1], .5); L_ = np.linalg.norm(T[i + 1] - T[i]); r = (TR[i] + TR[i + 1]) / 2 + .058; k = 7
+    for j in range(k): t = (j + .5 * 0) / k * 6.283; d = V(np.sin(t), np.cos(t), 0); mid = j == 0; (np.sin(t) >= -1e-6) and K.block(c + d * r * V(1, .92, 1), np.stack([np.cross(V(0, 0, -1), d), V(0, 0, -1), d], 1), (r * np.tan(np.pi / k) * .90, L_ * .40, .036), f'tail{i}', not mid, tap=-.05, jit=.03, hue=(('#b0567c', '#f0a07c') if (i + j) % 2 else ('#c8643e', '#ffbe52')) if j < 2 else ('#5c3b70', '#c8627a'))
+# ================================================================ the gate tower at the end of the tail. Its axis runs on from the tail, its gate looks up (forward, once the tail is raised)
+CL = T[-1]; RT_ = np.stack([V(-1, 0, 0), V(0, 0, -1), V(0, 1, 0)], 1); CR = .275
+tower(CL, RT_, CR, [(-.02, .12, .56), (.12, .28, .84), (.28, .50, 1.0), (.50, .72, 1.0)], 10, 'tail4', 'ring2', a_win=[(.52, t, .038, .070, 1.0) for t in (1.57, -1.57, 2.7, -2.7)], mirror=False, crown=1.26, hue=None, y0=.55, mer=7, nodraw=lambda li, t: li in (2, 3) and abs((t + np.pi) % 6.283 - np.pi) < .50)
+Rg = RT_; gc = CL + V(0, 0, -.52) + V(0, CR - .035, 0); arch(gc, Rg, .100, .062, .070, 5, 2, 'tail4', lh=.115, hue=('#d0637a', '#ffc98e'), mirror=False) if 0 else None
+for k in range(5): t = (k + .5) / 5 * np.pi - np.pi / 2; d = Rg[:, 0] * np.sin(t) + Rg[:, 1] * np.cos(t); u = np.cross(d, Rg[:, 2]); K.block(gc + d * .136, np.stack([u, d, Rg[:, 2]], 1), (.136 * np.pi / 10 - .006, .036, .080), 'tail4', False, tap=.26, hue=SAF if k == 2 else ('#d0637a', '#f7b184'))
+for q in (-1, 1):
+    for j in range(2): K.block(gc + Rg[:, 0] * q * .136 - Rg[:, 1] * (.060 + .118 * j), Rg, (.036, .053, .076), 'tail4', False, hue=('#b0567c', '#f0a07c'))
+pane(gc - Rg[:, 1] * .070 + Rg[:, 2] * .012, Rg, .100, .172, 'tail4', False, n=12, dim=0.)
+K.pal('fire', ['#1fb8ae', '#8ff8e8', '#f2fff8'], glow=(.9, 1.4), rough=.5); K.ball(CL + V(0, .0, -.86), .085, 'fire', 'ring2', mirror=False, sq=(1, 1, 1.25))
+# ================================================================ battlements for a brow, plates on the skull, small hanging towers on the cheeks
+BW = [(x, .185 - .95 * x * x - .25 * x) for x in np.arange(5) * .062]
+for i, (x, z) in enumerate(BW):      # a low parapet that follows the brow, and a tooth on every second stone
+    p, n = K.hit(h(x * .92, -.02, z), V(x * 1.1, 1., .10), .8); n = unit(n * .30 + V(x * .75, 1., -.02)); f_ = unit(V(x * 5.5, 0, 1.) - n * np.dot(V(x * 5.5, 0, 1.), n)); Rb = np.stack([np.cross(n, f_), n, f_], 1); K.block(p + n * .020 * H, Rb, (.0325 * H, .024 * H, .040 * H), 'head', x > 0, hue=('#b0567c', '#f0a07c'), jit=.02); i % 2 == 0 and K.block(p + n * (.052 + .046) * H, Rb, (.036 * H, .046 * H, .030 * H), 'head', x > 0, hue=SAF, lit=.7, tap=-.08, jit=.02)
+for i, z in enumerate((.075, -.040, -.155)):
+    for j, x in enumerate((0, .122, .240)):
+        if i == 0 and j == 2: continue
+        p, n = K.hit(h(x * .86, -.02, z - .10 * x), V(x * 1.7, 1., (z - .02) * .8), .8); f_ = unit(V(0, 0, 1) - n * n[2]); K.block(p + n * .030, np.stack([np.cross(f_, n), n, f_], 1), (.055 * H, .024 * H, .051 * H), 'head', x > 0, hue=('#b0567c', '#f0a07c') if (i + j) % 2 else ('#8c4a80', '#e88a78'), ax=1)
+p, n = K.hit(h(.10, -.060, -.120), V(1, .04, -.10), .8); tc = p + V(.050, -.070, 0); tower(tc, rot(0, 78), .072, [(-.085, -.02, .42), (-.02, .055, .84), (.055, .145, 1.)], 6, 'head', 'ring3', a_win=[(.095, 0., .018, .030, .95)], crown=1.24, mer=5)
+# ================================================================ the lost wall: pale light, tower after tower, thinner and thinner
+def ghost(P, N, c, R, h, id, fade): q = (P - c) @ R; ed = np.sort(np.abs(q) / h, 1)[:, 1]; v = P[:, 1]; b = mix(X('#4a5fb0'), X('#45c8d0'), smooth(.0, 1.0, v)); b = mix(b, X('#b8fbe8'), smooth(.8, 1.75, v)); b = mix(b, X('#f2fffa'), smooth(.80, .97, ed) * .8); return b * .42, 0 * ed, np.full(len(P), .6), b * ((.20 + .50 * smooth(.80, .97, ed)) * fade)[:, None]
+def gwin(P, N, c, R, h, dim=1.): b = np.broadcast_to(X('#3a2a62'), P.shape); return b, 0 * P[:, 0], np.full(len(P), .6), b * .2
+WP = catmull(np.array([(.55, 0, -2.10), (-.55, 0, -2.35), (-1.45, 0, -2.05), (-2.10, 0, -1.40), (-2.45, 0, -.55)], float), 200); WL = np.r_[0, np.cumsum(np.linalg.norm(np.diff(WP[:, [0, 2]], axis=0), axis=1))]; TOTAL = WL[-1]; print('ghost length', TOTAL.round(2))
+def gp(s_): i = [np.interp(s_, WL, WP[:, k]) for k in range(3)]; j = [np.interp(s_ + .02, WL, WP[:, k]) for k in range(3)]; t = unit(V(*j) - V(*i)); return V(*i), t
+GT = np.linspace(.04, .96, 5) * TOTAL; UP = V(0, 1, 0)
+def lost(f, y): return rng.random() < .52 * smooth(.25, 1.05, f) * (.55 + .7 * (1 - y))      # what is still remembered: the tops longest
+for i, s0 in enumerate(GT):
+    f = s0 / TOTAL; c, t = gp(s0); B(f'veil{i}', 'root', c); r = .235 * lerp(1., .84, f); top = lerp(1.66, 1.50, f); ny = 7; fd = lerp(1., .6, f); th0 = np.arctan2(.59 * 1, .81); kk = 8; sq = lerp(1., .80, f)
+    for l in range(ny + 2):
+        cr, me = l == ny, l == ny + 1; y = (l + .5) / ny * top if l < ny else top + (.045 if cr else .150); rr = r * (1.24 if l >= ny else 1.)
+        for j in range(kk):
+            if me and j % 2: continue
+            a = (j + .5 * (l % 2 if l < ny else 0)) / kk * 6.283; d = V(np.sin(a), 0, np.cos(a)); (me or cr or not lost(f, l / ny)) and K.block(c + d * (rr - .03) + V(0, y, 0), np.stack([np.cross(UP, d), UP, d], 1), V(rr * np.tan(np.pi / kk) * .93 * sq, (top / ny / 2 - .008) * sq if l < ny else .036 if cr else .062, .036), f'veil{i}', False, paint=ghost, fade=fd, jit=0., bulge=0., ch=.15)
+    for q in (-.62, .62): d = V(np.sin(th0 + q), 0, np.cos(th0 + q)); pane(c + d * (r * 1.02) + UP * top * .80, np.stack([np.cross(UP, d), UP, d], 1), .034, .075, f'veil{i}', False)
+    if i < len(GT) - 1:
+        s1 = GT[i + 1]; n = int(round((s1 - s0 - 2 * r) / .200))
+        for k in range(n):
+            sm = s0 + r + (k + .5) / n * (s1 - s0 - 2 * r); f2 = sm / TOTAL; p, t = gp(sm); o = np.cross(t, UP); hh = lerp(1.14, 1.02, f2); w = (s1 - s0 - 2 * r) / n; sq = lerp(1., .80, f2)
+            for l in range(6):
+                if l == 5 and k % 2: continue
+                (l >= 4 or not lost(f2, l / 5)) and K.block(p + V(0, (l + .5) / 5 * hh, 0) + t * (.25 * w * (1 if l % 2 else -1)), np.stack([t, UP, o], 1), V((w / 2 - .008) * sq, (hh / 10 - .008) * sq, .042), f'veil{i}', False, paint=ghost, fade=lerp(1., .6, f2), jit=0., bulge=0., ch=.15)
+# ================================================================ nails, hide, pose
+K.pal('nail', ['#b0567c', '#f0a07c', '#ffe0b4'], rough=.5)
+for bone, q, a in NAILS: K.ball(q - V(0, .010, 0), .058, 'nail', bone, sq=(1.05, .92, .72), R=rot(-20, np.degrees(a)))
+core = lambda A: smooth(.035, .010, field(CORE, A)) * smooth(.40, .56, A[:, 1]) * smooth(1.02, .86, A[:, 2]) * smooth(-1.10, -1.0, A[:, 2])
+K.coat('#4a2f66', '#5a3a78', '#7d5a9c', 'plain', .050, 1., tone=.16, rough=.6, mouthc='#3a1838', marks=[K.m_below('#6d4a90', .24, .14, .0), (lambda A, N, q, P: (smooth(-.30, -.12, q[:, 2]) * (A[:, 1] > .30), '#b5607e', 0.)), K.m_head('#e08c80', (0, -.06, .34), (.24, .13, .26), .8), K.m_head('#ffd9ac', (0, -.120, .50), (.150, .090, .100), .5), K.m_head('#6b3f78', tuple(EO), (.150, .120, .150), .45),
+    (lambda A, N, q, P: (smooth(-.135, -.20, q[:, 1]) * (q[:, 2] > -.3) * (q[:, 2] < .34), '#8a4f86', 0.)), K.m_dots('#4fe6d4', [K.hit(h(0, y_, z_), V(1, -.05, .30), .7)[0] for y_, z_ in ((-.070, .150), (-.066, .090), (-.056, .030))], [.021, .017, .013], glow=.9)])
 def step(J, dz, dy=0., toe=0.):
     R = lambda p, d: V(0, d[1] * np.cos(p) - d[2] * np.sin(p), d[1] * np.sin(p) + d[2] * np.cos(p)); D = [J[i + 1] - J[i] for i in range(3)]; goal = J[3] - J[0] + V(0, dy, dz); fn = lambda q: np.r_[(R(q[0], D[0]) + R(q[0] + q[1], D[1]) + R(toe, D[2]) - goal)[1:] * 20, q * .02]; a, c = least_squares(fn, [0., .05]).x; return [a, 0, 0], [c, 0, 0], [toe - a - c, 0, 0]
-P_ = dict(chest=[0, .04, 0], neck=[-.04, -.03, 0], head=[.04, -.02, -.03], tail0=[.30, -.10, 0], tail1=[.30, -.18, 0], tail2=[.20, -.24, 0], tail3=[.05, -.26, 0], tail4=[-.10, -.16, .30])
-for n, J, dz, dy, toe in (('fR', F_, .10, 0., 0.), ('fL', F_, -.08, 0., 0.), ('bR', R_, -.09, 0., 0.), ('bL', R_, .09, 0., 0.)):
-    for q, r in zip('abc', step(J, dz, dy, toe)): P_[n[0] + q + n[1]] = r
-K.pose = P_
-K.save(tris=44000)
+P_ = dict(neck=[-.03, .0, 0], head=[.05, .02, -.05], tail0=[.24, .0, 0], tail1=[.32, .05, 0], tail2=[.34, .05, 0], tail3=[.30, .04, 0], tail4=[.16, .03, .0])
+for n, J, dz in (('fR', F_, .08), ('fL', F_, -.06), ('bR', R_, -.07), ('bL', R_, .07)):
+    for q, r in zip('abc', step(J, dz)): P_[n[0] + q + n[1]] = r
+K.pose = P_; print('hard tris', sum(len(q[0][1]) * (1 + bool(q[3])) for q in K.parts), 'parts', len(K.parts))
+K.save(res=.0085, tris=36000)

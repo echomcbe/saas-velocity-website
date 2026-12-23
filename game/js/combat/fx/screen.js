@@ -51,16 +51,16 @@ export class Flash {
 const GVS = /* glsl */`
 #include <common>
 #include <skinning_pars_vertex>
-uniform float uAge; varying vec3 vN2,vV2,vW2;
-void main(){
+uniform float uAge; attribute vec2 _wonder; varying float vGo; varying vec3 vN2,vV2,vW2;
+void main(){ vGo=_wonder.x; // ends that have dissolved leave no after-image
   #include <beginnormal_vertex>
   #include <skinbase_vertex>
   #include <skinnormal_vertex>
   #include <begin_vertex>
   #include <skinning_vertex>
   vec4 w=modelMatrix*vec4(transformed,1.); vN2=normalize(mat3(modelMatrix)*objectNormal); vV2=cameraPosition-w.xyz; vW2=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
-const GFS = /* glsl */`uniform vec3 uA_,uB_; uniform float uAge,uK,uAdd; varying vec3 vN2,vV2,vW2;
-void main(){ float f=1.-abs(dot(normalize(vN2),normalize(vV2))); float n=nz(vW2.xz*.13+vW2.y*.09).r; float a=(.34+.66*pow(f,1.2))*(1.-uAge*uAge)*smoothstep(uAge*1.1-.12,uAge*1.1+.1,n+.12)*uK; put(mix(uA_,uB_,pow(f,2.5)),a,uAdd); }`;
+const GFS = /* glsl */`uniform vec3 uA_,uB_; uniform float uAge,uK,uAdd; varying float vGo; varying vec3 vN2,vV2,vW2;
+void main(){ if(vGo>.55) discard; float f=1.-abs(dot(normalize(vN2),normalize(vV2))); float n=nz(vW2.xz*.13+vW2.y*.09).r; float a=(.34+.66*pow(f,1.2))*(1.-uAge*uAge)*smoothstep(uAge*1.1-.12,uAge*1.1+.1,n+.12)*uK; put(mix(uA_,uB_,pow(f,2.5)),a,uAdd); }`;
 const BALL = new THREE.Sphere(new THREE.Vector3(), 3), BOX = new THREE.Box3(new THREE.Vector3(-3, -3, -3), new THREE.Vector3(3, 3, 3)); // a frozen picture needs no real bounds: only the drawing order asks for them
 export class Ghosts {
   constructor(fx, parent, max) { this.fx = fx; this.parent = parent; this.list = []; for (let i = 0; i < max; i++) { const u = { uA_: { value: new THREE.Color() }, uB_: { value: new THREE.Color() }, uAge: { value: 0 }, uK: { value: 1 }, uAdd: { value: 0.6 } }; const m = material('', '', { uniforms: u, side: THREE.FrontSide }); m.vertexShader = 'uniform float uT;\n' + GVS; m.fragmentShader = FRAG + GFS; this.list.push({ u, m, on: false, meshes: [], t0: 0, time: 1 }); } }

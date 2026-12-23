@@ -434,3 +434,4 @@ kbd{text-shadow:none}
 #ui[data-dev=touch][data-fight] .teach{top:4.9rem}
 .buff small{display:block}#ui[data-small] .f-text>.row{position:sticky;bottom:0;padding:.5rem 0 .2rem;background:linear-gradient(transparent,#1b1326 34%)}
 #ui[data-small] .place{top:32%}
+#ui .page[data-page=map] .p-body{padding:0}.page[data-page=map] .p-foot{height:2.8rem;padding:0 2.4rem 0 3.4rem;background:linear-gradient(90deg,transparent,rgba(18,13,25,.84) 2.6rem)}

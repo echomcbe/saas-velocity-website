@@ -1,5 +1,6 @@
 // How each animal lives: body plan, true size, speeds, waking hours, company, home ground and habits. Taken from the real animal; the creature's own record in data wins where it says more.
 // id | plan | size in metres at stage 3 (its longest side, height or length; the record's own size wins) | walk (cruise) speed | run (top) speed | awake: d day, n night, u dusk and dawn, a always | company: s alone, y family with young, h herd, f flock, p pod or pack, k colony, plus how many | wants: s near water, c steep ground, o open flat ground, d deep water, b sea or lake bed | home regions | habits (named twice = done more) | temper
+import { isFlightless } from './grounded.js';
 const TABLE = `
 fire_01|winged|4.4|2.2|17|a|s1|c|CI SU|soar perch bask roar hunt|curious
 fire_02|biped|1.9|1.3|6.5|d|k3-6|s|CI FR|wallow wallow groom play watch|calm
@@ -193,7 +194,7 @@ const FALL = { land: 'quad', air: 'bird', water: 'fish' }, made = {};
 export function natureOf(rec) {
   if (made[rec.id]) return made[rec.id]; const b = NATURE[rec.id] || { id: rec.id, plan: FALL[rec.lives] || 'quad', P: PLANS[FALL[rec.lives] || 'quad'], size: 2, walk: 1.4, run: 9, when: 'any', company: 's', min: 1, max: 2, want: 'o', homes: rec.regions || [], likes: ['roam', 'rest'], temper: 'calm', hunter: false, grazer: true };
   const n = { ...b }; if (!rec.draft) { if (rec.time && rec.time !== 'any') n.when = rec.time; if (rec.temper) n.temper = rec.temper; if (rec.regions?.length) n.homes = rec.regions; if (rec.size > 0) n.size = bodySize(rec.size); }
-  n.lives = rec.lives || (n.P.sea ? 'water' : n.P.alt ? 'air' : 'land'); n.flies = !!n.P.alt && rec.id !== 'ice_03'; // penguins fly under water only
+  n.lives = rec.lives || (n.P.sea ? 'water' : n.P.alt ? 'air' : 'land'); n.flies = !!n.P.alt && !isFlightless(rec); // penguins fly under water only
    n.swims = n.lives === 'water' || !!n.P.amph; n.walks = !n.P.sea; n.amph = !!n.P.amph || (n.lives === 'water' && !n.P.sea); n.floats = n.swims || (n.plan === 'bird' && /float|fish/.test(n.likes.join())); n.legendary = !!rec.legendary; return (made[rec.id] = n);
 }
 // Real tiny animals are drawn a little larger, so a face can be read and a fight can be followed: 0.8 m becomes 1.56 m, 2.2 m and up stay true.

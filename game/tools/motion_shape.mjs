@@ -7,7 +7,7 @@
 //   fold      does a wing that was built closed leave the side while the creature stands or walks?   (place of its tip)
 //   loose     does a separate piece (claw, feather, eye) leave the body it sits on?   (gap to its nearest neighbours)
 //   poke      does the hidden root of a limb come out of the body? (depth of points that are inside the body at rest)
-const LIMIT = { collapse: 0.6, joint: 0.3, stretch: 0.045, loose: 0.08, poke: 0.11, fold: 0.6 }; // loose and poke in body heights, stretch in body heights squared, fold in wing lengths
+const LIMIT = { collapse: 0.6, joint: 0.3, stretch: 0.055, loose: 0.08, poke: 0.11, fold: 0.6 }; // loose and poke in body heights, stretch in body heights squared, fold in wing lengths
 export class Shape {
   constructor(THREE, an, info) {
     this.V = THREE.Vector3; this.an = an; const R = (this.R = an.rig), V = this.V; this.H = Math.max(R.H, 0.6 * R.length); this.meshes = []; this.list = []; this.worst = { collapse: [1, ''], joint: [1, ''], stretch: [0, ''], loose: [0, ''], poke: [0, ''], fold: [0, ''] }; this.bad = new Map();

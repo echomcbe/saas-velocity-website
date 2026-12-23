@@ -1,30 +1,29 @@
-"""POISON 5. FUGUSTO, the pufferfish. One idea: a shy land artist who wears his best work. The white-spotted puffer really draws a wheel in the sand with nothing but its fins;
-this one carries the same wheel on its own body: the round face is the hub, the yellow band is the rim, and every spoke is a needle.
-Real animal first: a globe with a blunt face, four teeth grown into a beak, big eyes that move like a chameleon's, tiny fins set far back that whirr while the body hangs still, a cream belly,
-a short tail that folds to one side when it steers. It has gulped a little too much water, as always when somebody looks.
-Famous feature, exaggerated: the needles. They stand in rings, the longest round the face, shorter and shorter to the tail, short and soft under the belly.
-Why poison: one fish holds enough for thirty people, and the violet of the needles says so before you touch it.
-Ring: a circle of 24 violet needles that stands up from a sunny yellow band. Motif: the circle with its spokes (ring of needles, iris, fans of the fins, the lines round each needle, the wheel in the sand).
-The dark lines on the back are raked like sand: they run round every needle the way a rake goes round a stone.
-Colour: 60 sunny yellow, 30 cream, brown only as a drawn line, 10 violet."""
+"""POISON 5. FUGUSTO, the Artist of the Sand Circles. One idea: it could not bear that the tide took its wheels, so now it wears one, and never stops drawing it.
+Real life behind it: the white-spotted puffer draws a great wheel in the sand with nothing but its fins, shells set on the crests; one fish holds enough poison for thirty people, and the violet of the needles says so.
+The magic, in the body itself: behind the round face the fish is running sand. Its tail is a stream of coloured grains that sweeps round and pours itself out into the wheel. Twenty-four needles, twenty-four spokes, a shell on the end of each,
+and at one place there is always a gap where grains are still running into new lines.
+Face: the hub of the wheel. Coral rays run in from the rim; big violet eyes with spokes of their own, a little worried, looking out for one good review; a small careful smile.
+Ring: a circle of standing needles. Motif: the wheel (needles, iris, rays, sand). Colour 50 lemon, 25 coral, 15 cream, 10 ultraviolet."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
 import kit, hero, struct
-X = hexc; TAU = 6.283185
+X = hexc; TAU = 6.283185; PI = np.pi; rad = np.radians; GLOW = '#ff8f6a'
 K = Beast('poison_05'); b = K.b; B = b.bone; K.alive = .05; K.shade = (.80, .50, .42)
-YC = .99; C0 = V(0, YC, 0); K.S, K.L, K.H = 1.0, .6, .80; H = K.H; K.hc = V(0, YC + .02, .18); K.nk = [V(0, YC, .1)]; K.nb = V(0, YC, 0); K.tail = [V(0, YC, -.7)] * 2; h = K.h
+YC = 1.24; C0 = V(0, YC, 0); K.S, K.L, K.H = 1.0, .6, .80; H = K.H; K.hc = V(0, YC + .02, .18); K.nk = [V(0, YC, .1)]; K.nb = V(0, YC, 0); K.tail = [V(0, YC, -.7)] * 2; h = K.h
 D3 = lambda th, ph: V(np.sin(np.radians(th)) * np.sin(np.radians(ph)), np.sin(np.radians(th)) * np.cos(np.radians(ph)), np.cos(np.radians(th)))  # th from the nose, ph from the top
 # ============================================================ bones
-B('root', None, [0, 0, 0]); B('perch', 'root', [0, 0, 0]); B('body1', 'root', C0 + V(0, 0, -.02)); B('body0', 'body1', C0 + V(0, 0, .12)); B('body2', 'body1', C0 + V(0, 0, -.34)); B('body3', 'body2', C0 + V(0, .015, -.56)); B('fintail', 'body3', C0 + V(0, .02, -.76)); B('head', 'body0', C0 + V(0, .02, .26)); B('jaw', 'head', C0 + V(0, -.10, .42))
+B('root', None, [0, 0, 0]); B('body1', 'root', C0 + V(0, 0, -.02)); B('body0', 'body1', C0 + V(0, 0, .12)); B('body2', 'body1', C0 + V(0, 0, -.34)); B('body3', 'body2', C0 + V(0, .015, -.56)); B('head', 'body0', C0 + V(0, .02, .26)); B('jaw', 'head', C0 + V(0, -.10, .42))
 for q, c in ((-1, 'L'), (1, 'R')): B('pf' + c, 'body1', V(q * .535, YC - .07, .04))
-B('df', 'body2', V(0, YC + .36, -.40)); B('finan', 'body2', V(0, YC - .33, -.40))
+TP = [C0 + V(*q) for q in ((0, .010, -.560), (.02, .040, -.840), (.16, .160, -1.060), (.46, .360, -1.080), (.76, .520, -.830), (.930, .560, -.450), (.905, .530, -.140))]; p_ = 'body3'
+for i in range(5): p_ = B(f'veil{i}', p_, TP[i])
+B('ring0', 'body1', C0 + V(0, 0, -.06)); B('ring1', 'body1', C0 + V(0, 0, -.08))
 # ============================================================ the globe
 b.ell('body1', C0, [.555, .520, .560], .10); b.ell('body1', C0 + V(0, -.13, .03), [.525, .450, .520], .14); b.ell('body2', C0 + V(0, .02, -.30), [.400, .380, .360], .16)
-b.cap('body3', C0 + V(0, .015, -.50), C0 + V(0, .020, -.76), .185, .078, .14)
+b.cap('body3', C0 + V(0, .010, -.50), C0 + V(0, .030, -.80), .175, .100, .16)
 b.ell('head', C0 + V(0, .11, .27), [.370, .300, .295], .16); b.ell('head', C0 + V(0, -.045, .485), [.175, .140, .185], .14); b.ell('head', C0 + V(.205, -.105, .415), [.135, .115, .140], .10)  # forehead, muzzle, cheeks
 EY = C0 + V(.262, .172, .385); ED = unit(V(.64, .13, .75)); ER = .172; b.ell('head', EY, [ER, ER, ER], .050)
 # the lids are folds of the same skin, a second ball that slides over the first: open and worried towards the middle, a little heavy on the outside
-U_ = unit(np.cross(V(0, 1, 0), ED)); V_ = np.cross(ED, U_); b.ell('head', EY + (V_ * .97 + U_ * .26) * .060, [ER - .014] * 3, .008); b.ell('head', EY - (V_ * .99 - U_ * .12) * .050, [ER - .021] * 3, .008)
+U_ = unit(np.cross(V(0, 1, 0), ED)); V_ = np.cross(ED, U_); b.ell('head', EY + (V_ * .92 + U_ * .40) * .060, [ER - .0215] * 3, .008); b.ell('head', EY - (V_ * .99 - U_ * .12) * .050, [ER - .021] * 3, .008)
 # the mouth: soft round lips, a beak behind them, a small careful smile
 MC = C0 + V(0, -.070, .668); LX, LY = .074, .030
 for i in range(12):
@@ -41,19 +40,14 @@ def surf(d): t = np.linspace(.2, 1.0, 400); f = field(_f, C0 + d * t[:, None]); 
 RIM = np.array([surf(D3(TH(q), q)) for q in np.linspace(0, 180, 19)])
 for i in range(18): m = unit((RIM[i] + RIM[i + 1]) / 2 - C0); b.cap('body0', RIM[i] - m * .022, RIM[i + 1] - m * .022, .046, .046, .030)
 _f = b.arrays()
-# ============================================================ the needles: rings round the face, 24 in the first, staggered, shorter towards the tail and under the belly
+# ============================================================ the needles: one ring of 24 round the face, where the ring of the wearer has them too
 NE = []
-for r, (th, n_, L_, rd, sh) in enumerate(((TH0, 24, .285, .0250, .5), (82, 24, .215, .0215, 0.), (100, 20, .185, .0200, .5), (118, 16, .160, .0185, 0.), (136, 12, .130, .0165, .5), (24, 0, 0, 0, 0))):
-    for i in range(n_):
-        ph = (i + sh) * 360 / n_
-        if ph > 180.01: continue
-        bel = float(smooth(100, 160, ph)); d = D3(th + (TH(ph) - TH0) * (1. - .18 * r) + (4 if r else 0) * bel, ph); p = surf(d)
-        if r and np.linalg.norm(p - V(.54, YC - .07, .02)) < .115: continue
-        if r > 1 and abs(ph) < 1 and th > 125: continue
-        NE.append((r, ph, p, L_ * (1 - .42 * bel), rd * (1 - .12 * bel)))
+for i in range(24):
+    ph = (i + .5) * 15.
+    if ph > 180.01: continue
+    bel = float(smooth(100, 160, ph)); p = surf(D3(TH(ph), ph)); NE.append((0, ph, p, .270 * (1 - .25 * bel) * (1.10 if i % 2 else .92), .0250))
 g = grads(_f, np.array([q[2] for q in NE])); ND = []
-for (r, ph, p, L_, rd), n in zip(NE, g):
-    d = unit(n + unit(p - C0) * .6 + V(0, 0, -.16 if r else -.05)); d = d * V(0, 1, 1) if p[0] < 1e-3 else d; d = unit(d); ND.append(d); b.ell('body0' if r == 0 else 'body1' if r < 3 else 'body2', p - d * .004, [rd * 1.55, rd * 1.55, rd * 1.35], .030)
+for (r, ph, p, L_, rd), n in zip(NE, g): d = unit(n + unit(p - C0) * .6 + V(0, 0, .10)); ND.append(d); b.ell('body0', p - d * .004, [rd * 1.55, rd * 1.55, rd * 1.35], .030)
 K.freeze()
 for q in ('needle', 'soft', 'beak', 'pecf', 'tailf', 'smallf'): K.pal(q, ['#5a2bb0', '#8c4be0'], rough=.3)
 NB = np.array([q[2] for q in NE])
@@ -66,55 +60,42 @@ for sg_, bn in ((1, 'head'), (-1, 'jaw')): K.ball(MC + V(0, .021 * sg_ + .004, -
 # ============================================================ fins: small fans, clever hands
 def fan(base, dirs, Ls, pal, bone, sag=.02, scallop=.10, sweep_=0.):
     base = np.array(base, float); n = len(dirs); A = np.array([lerp(base[0], base[-1], i / (n - 1)) for i in range(n)]); T = A + np.array([unit(V(*d)) for d in dirs]) * np.array(Ls)[:, None]; K.finsheet(A, T, pal, bone, sag, scallop, 5, grow=False)
-an = np.radians(np.linspace(68, -62, 9)); fan([(.538, YC + .012, .020), (.545, YC - .145, .050)], [(.66 * np.cos(a) + .10, np.sin(a), -.62 * np.cos(a) - .12) for a in an], .285 * (1 - .10 * np.abs(np.linspace(-1, 1, 9)) ** 2), 'pecf', 'pfR', .04, .035)
-an = np.radians(np.linspace(62, -62, 9)); fan([(.004, YC + .080, -.715), (.004, YC - .040, -.715)], [(.02, np.sin(a), -np.cos(a)) for a in an], .30 * (1 + .10 * np.abs(np.linspace(-1, 1, 9))), 'tailf', 'fintail', .05, .04)
-an = np.radians(np.linspace(18, 92, 6)); fan([(.004, YC + .375, -.330), (.004, YC + .300, -.480)], [(.02, np.cos(a), -np.sin(a)) for a in an], [.17, .21, .22, .20, .17, .13], 'smallf', 'df', .03, .04); fan([(.004, YC - .330, -.330), (.004, YC - .250, -.480)], [(.02, -np.cos(a), -np.sin(a)) for a in an], [.13, .17, .19, .18, .15, .12], 'smallf', 'finan', .03, .04)
-# ============================================================ paint
-KN = cKDTree(np.vstack([NB, NB * V(-1, 1, 1)])); RNG = np.random.default_rng(5)
-YEL, GOLD, AMB, CREAM, BRN, VIO = X('#ffc414'), X('#f7a81c'), X('#d9791e'), X('#fff3d8'), X('#7a4420'), X('#8c4be0')
+an = np.radians(np.linspace(68, -62, 9)); fan([(.538, YC + .012, .020), (.545, YC - .145, .050)], [(.66 * np.cos(a) + .10, np.sin(a), -.62 * np.cos(a) - .12) for a in an], .330 * (1 - .10 * np.abs(np.linspace(-1, 1, 9)) ** 2), 'pecf', 'pfR', .04, .035)
+# ============================================================ paint: a lemon face with coral rays, and behind it raked sand
+YEL, GOLD, COR, CREAM, VIO = X('#ffd21e'), X('#ffb21a'), X('#ff6f52'), X('#fff4da'), X('#7a3cf0')
 def polar(P): d = P - C0; r = np.linalg.norm(d, axis=1) + 1e-9; return np.degrees(np.arccos(np.clip(d[:, 2] / r, -1, 1))), np.degrees(np.arctan2(np.abs(d[:, 0]), d[:, 1]))
+NB = np.array([q[2] for q in NE]); KN = cKDTree(np.vstack([NB, NB * V(-1, 1, 1)]))
 def _skin(P, N):
-    A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; th, ph = polar(P); th = th - (TH(ph) - TH0) * smooth(150, 60, th); n = len(P); w1 = noise3(P, 2.6, 3) - .5; w2 = noise3(P + 5, 9., 3) - .5; y = P[:, 1] - YC
-    up = smooth(.05, .46, y + .10 * w1); c = mix(np.tile(YEL, (n, 1)), GOLD, up); c = mix(c, AMB, smooth(.30, .56, y + .08 * w1) * .75 * smooth(48, 72, th))
-    low = smooth(.02, -.24, y + .05 * w1 + .10 * smooth(60, 20, th) * smooth(.12, .0, np.abs(A[:, 0]) - .12) - .05 * smooth(40, 75, th)); c = mix(c, CREAM, low); hm = .0009 * (noise3(P, 60., 2) - .5) - .0
-    # raked lines: they go round every needle, and where two circles meet they draw a net
-    warp = np.stack([noise3(P + k, 7., 2) for k in (3., 13., 23.)], 1) - .5; d, _ = KN.query(P + warp * .018, k=2, workers=2); e = d[:, 1] - d[:, 0]; zone = smooth(TH0 + 4., TH0 + 6., th) * smooth(-.22, -.02, y + .05 * w1) * smooth(-.70, -.60, P[:, 2]); fade = lerp(.55, 1., smooth(-.1, .3, y))
-    net = smooth(.0135, .0085, e * .5 / fade) * zone; rg = smooth(.0060, .0035, np.abs(d[:, 0] - .060)) * zone * smooth(.010, .022, e * .5); ln = np.maximum(net, rg * .8); c = mix(c, BRN, ln * .92); hm -= .0018 * ln; c = mix(c, YEL * 1.02, zone * smooth(.050, .030, d[:, 0]) * .8)
-    # the spokes of the wheel run on into the face as brush strokes, one between every two needles
-    rim = smooth(5.6, 4.0, np.abs(th - TH0)); c = mix(c, X('#ffd02a'), rim * smooth(-.5, -.1, y)); c = mix(c, X('#ffeab0'), rim * smooth(-.1, -.45, y)); k = np.round(ph / 15.); da = np.abs(ph - k * 15.) * np.sin(np.radians(th)) * .0105; ln_ = 33. - 11. * (k % 2) - 15. * smooth(50, 110, ph); u = (TH0 - 5.5 - th) / ln_; w = .0105 * np.sqrt(np.clip(u * 8, 0, 1)) * np.clip(1 - u, 0, 1) ** .7; sk = smooth(.0016, -.0016, da - w) * (u > 0) * (u < 1) * smooth(150, 100, ph) * smooth(ER + .035, ER + .055, np.linalg.norm(A - EY, axis=1)); c = mix(c, BRN, sk * .92); hm -= .0014 * sk
+    A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; th, ph = polar(P); th = th - (TH(ph) - TH0) * smooth(150, 60, th); n = len(P); w1 = noise3(P, 2.6, 3) - .5; y = P[:, 1] - YC; gr = noise3(P, 150., 2) - .5
+    c = mix(np.tile(YEL, (n, 1)), GOLD, smooth(.10, .50, y + .10 * w1)); low = smooth(-.02, -.30, y + .05 * w1 + .10 * smooth(60, 20, th) * smooth(.12, .0, np.abs(A[:, 0]) - .12)); c = mix(c, CREAM, low * .9); hm = np.zeros(n); em = c * .05
+    # rays of the wheel: from every needle one coral petal of colour runs into the face
+    k = np.round((ph - 7.5) / 15.); da = np.abs(ph - 7.5 - k * 15.) / 7.5; Ln = 20. + 7. * (k % 2) + 5. * smooth(110, 40, ph); u = (TH0 - 3. - th) / Ln; pet = smooth(.10, -.10, da - .80 * np.sqrt(np.clip(1 - u, 0, 1)) * (1 - .25 * np.clip(u, 0, 1))) * smooth(1., .75, u) * (u > -1); rim = smooth(TH0 - 9., TH0 - 1., th); ey = np.linalg.norm(A - EY, axis=1); clear = smooth(ER + .030, ER + .070, ey); hot = np.maximum(pet * .80, rim) * clear; c = mix(c, mix(COR, X('#ffb08a'), low * .8), hot * .92); hm += .0012 * pet * clear; em = mix(em, c * .10, hot)
+    ln = smooth(.10, .02, da) * smooth(0., .2, u) * smooth(.80, .45, u) * clear; c = mix(c, VIO, ln * .75)
+    # behind the needles: sand, raked in rings that close up towards the tail
+    zt = -P[:, 2] + .045 * np.sin(np.radians(ph) * 6) * smooth(-.1, .3, -P[:, 2]); bk = smooth(TH0 + 2., TH0 + 8., th); rk = .5 + .5 * np.cos(zt * 88.); sd = ramp(['#ffe9b8', '#ffd860', '#ff9a5c', '#ff6f52', '#b04ad0'], np.clip(.10 + 1.05 * smooth(-.30, .80, zt) + .10 * w1, 0, 1)); sd = sd * (1 - .30 * (1 - rk) ** 2)[:, None] * (1 + .55 * gr)[:, None]; sd = mix(sd, X('#fff6e0'), .55 * smooth(.75, 1., rk)); c = mix(c, sd, bk); hm += (.0060 * rk + .0014 * gr) * bk; em = mix(em, sd * .10, bk)
     # the roots of the needles are already poisonous
-    rt = smooth(.036, .024, d[:, 0]) * (th > TH0 - 8); c = mix(c, X('#6a35c4'), rt * .85)
-    # tail stem: rings that close up towards the fin
-    st = smooth(-.60, -.64, P[:, 2]); c = mix(c, BRN, st * smooth(.35, .55, .5 + .5 * np.cos((P[:, 2] + .62) * 150)) * smooth(-.05, .02, y) * .85)
-    # the face: freckles in arcs round the mouth and eyes, warm lips, blush
-    fz = smooth(TH0 - 7., TH0 - 10., th); fq = np.zeros(n)
-    for p, r in FR[:0]: fq = np.maximum(fq, smooth(1.1, .8, np.linalg.norm(A - p, axis=1) / r))
-    c = mix(c, BRN, fq * fz * .85); bl = np.exp(-(np.linalg.norm((A - (C0 + V(.29, -.045, .50))) / V(.10, .07, .16), axis=1)) ** 2.4); c = mix(c, X('#ff8a5c'), .42 * bl * fz)
-    lp = np.linalg.norm((A - MC - V(0, .008, 0))[:, :2] / V(LX + .026, LY + .034), axis=1); lipm = smooth(1.12, .80, lp) * (P[:, 2] > MC[2] - .14); c = mix(c, X('#f7b070'), lipm * .60); ins = smooth(-.004, -.014, field(SOLID, P)) * (P[:, 2] > .45) * (np.abs(A[:, 0]) < .08) * (lp < .9); c = mix(c, X('#5a1a24'), ins)
-    ey = np.linalg.norm(P * V(1, 1, 1) * V(1, 1, 1) * 1. - np.where(P[:, :1] < 0, 1, 0) * 0 - EY, axis=1) if False else np.linalg.norm(A - EY, axis=1); er = smooth(ER + .050, ER + .034, ey) * smooth(ER + .010, ER + .024, ey); c = mix(c, X('#e08a1c'), smooth(ER + .055, ER + .010, ey) * .55)
-    # goose bumps: the small prickles between the big ones
-    gb = smooth(1., .3, DT.query(P, workers=2)[0] / .0075) * smooth(TH0 - 14, TH0 + 8, th); hm += .0024 * gb; c = c * (1 + .06 * gb)[:, None]
-    ro = np.full(n, .42) - .10 * lipm; em = c * .03; return c, hm, ro, em
+    d, _ = KN.query(P, k=1, workers=2); rt = smooth(.044, .026, d); c = mix(c, X('#5a22d0'), rt * .9); em = mix(em, X('#5a22d0') * .25, rt)
+    # the face: warm lips, blush, a soft shadow round the eyes, three freckles of sand under each
+    fz = smooth(TH0 - 7., TH0 - 10., th); bl = np.exp(-(np.linalg.norm((A - (C0 + V(.29, -.060, .50))) / V(.095, .062, .16), axis=1)) ** 2.4); c = mix(c, X('#ff7a66'), .50 * bl * fz)
+    lp = np.linalg.norm((A - MC - V(0, .008, 0))[:, :2] / V(LX + .026, LY + .034), axis=1); lipm = smooth(1.12, .80, lp) * (P[:, 2] > MC[2] - .14); c = mix(c, X('#ff8a70'), lipm * .85); ins = smooth(-.004, -.014, field(SOLID, P)) * (P[:, 2] > .45) * (np.abs(A[:, 0]) < .08) * (lp < .9); c = mix(c, X('#5a1a3a'), ins); c = mix(c, X('#ff9a3a'), smooth(ER + .050, ER + .008, ey) * .60)
+    fq = np.zeros(n)
+    for p, r in FR: fq = np.maximum(fq, smooth(1.1, .8, np.linalg.norm(A - p, axis=1) / r))
+    c = mix(c, X('#fffbe8'), fq); em = mix(em, X('#fffbe8') * .25, fq); hm += .0014 * fq
+    ro = np.full(n, .38) - .10 * lipm + .45 * bk; return c, hm, ro, em
 FR = []
-for R_, n_, a0, a1, r in ((.175, 6, -30, 62, .0095), (.225, 7, -38, 50, .0120)):
-    for a in np.radians(np.linspace(a0, a1, n_)): p, nn = K.hit(C0 + V(np.cos(a) * R_, -.075 + np.sin(a) * R_ * .80, .2), V(0, 0, 1), .7); FR.append((p, r))
-for a, s_ in zip(np.radians(np.linspace(20, 150, 7)), (.9, 1.1, 1.3, 1.4, 1.3, 1.1, .9)): p, nn = K.hit(EY + (U_ * np.cos(a) + V_ * np.sin(a)) * (ER + .040) - ED * .2, ED, .6); FR.append((p, .0095 * s_))
-SOLID = K.base[K.base[:, -1] > 0]; fq_ = [];
-i_ = np.arange(2600) + .5; y_ = 1 - 2 * i_ / 2600; s_ = np.sqrt(1 - y_ * y_); G_ = np.c_[s_ * np.cos(i_ * 2.39996), y_, s_ * np.sin(i_ * 2.39996)]; P_ = C0 + G_ * .3
-for _ in range(40): f_ = field(K.base, P_); P_ = P_ - G_ * np.clip(f_, -.05, .05)[:, None]
-DT = cKDTree(P_[np.abs(field(K.base, P_)) < .004])
+for a, r in ((22, .0085), (4, .0115), (-14, .0135), (-32, .0115), (-50, .0085)): a = rad(a - 78); p, nn = K.hit(EY + (U_ * np.cos(a) + V_ * np.sin(a)) * (ER + .045) - ED * .2, ED, .6); FR.append((p, r))
+SOLID = K.base[K.base[:, -1] > 0]
 def _hard(k, P, sv, N, ed):
     n = len(P); c = np.zeros((n, 3)); hm = np.zeros(n); r = np.full(n, .30); em = np.zeros((n, 3)); nm_ = list(K.pi); i = np.clip(np.floor(sv / 2 + 1e-4), 0, len(nm_) - 1).astype(int); t = np.clip(sv - 2 * i, 0, 1)
     for j in np.unique(i):
         z = i == j; q = nm_[j]; T = t[z]
-        if q == 'needle': g = ramp(['#6a35c4', '#5522a8', '#7a38dc', '#a56cf4', '#dcc4ff'], T); c[z] = g; em[z] = g * (.06 + .22 * smooth(.6, 1., T))[:, None]; r[z] = .22
+        if q == 'needle': g = ramp(['#5a22d0', '#4a18c0', '#6a2cf4', '#a070ff', '#f0e2ff'], T); c[z] = g; em[z] = g * (.16 + .50 * smooth(.45, 1., T))[:, None]; r[z] = .22
         else: g = mix(X('#caa06a'), X('#f7e8c8'), smooth(.1, .5, T)); g = mix(g, X('#8a6a48'), smooth(.0022, .0008, np.abs(P[z][:, 0])) * .8); c[z] = g; r[z] = .25
     return c, hm, r, em
 K._skin, K._hard = _skin, _hard
-def finpaint(P, u, t, c, e):  # rays, fine scalloped rows, the edge dipped in violet like a brush in ink
-    o = X('#f59a1e'); g = mix(np.tile(X('#ffc21c'), (len(t), 1)), o, smooth(.1, .8, t)); ray = np.abs((u * 8) % 1 - .5) * 2; g = g * (1 - .20 * smooth(.6, .15, ray) * smooth(.05, .3, t))[:, None]; sub = .5 + .5 * np.cos(u * TAU * 32); g = g * (1 - .12 * sub * smooth(.35, .7, t))[:, None]; rows = smooth(.75, .95, .5 + .5 * np.cos(t * 38 + 1.2 * ray)) * smooth(.95, .6, t); g = mix(g, X('#b5641c'), rows * .45)
-    v = smooth(.70, .84, t + .035 * (1 - ray)); g = mix(g, X('#7a3ad8'), v); g = mix(g, X('#c9a4ff'), smooth(.955, .985, t)); return g, g * (.05 + .10 * v)[:, None]
-K.sheetfn = {q: finpaint for q in ('pecf', 'tailf', 'smallf')}
+def finpaint(P, u, t, c, e):  # two brushes: coral hairs dipped in ultraviolet
+    ray = np.abs((u * 8) % 1 - .5) * 2; g = ramp(['#ffd21e', '#ff9a4a', '#ff6f52', '#ff5f8a'], np.clip(t * 1.25, 0, 1)); g = g * (1 - .16 * smooth(.6, .15, ray) * smooth(.05, .3, t))[:, None] * (1 - .10 * (.5 + .5 * np.cos(u * TAU * 32)) * smooth(.35, .7, t))[:, None]; v = smooth(.66, .82, t + .05 * (1 - ray)); g = mix(g, X('#6a2cf4'), v); g = mix(g, X('#d8c0ff'), smooth(.945, .985, t)); return g, g * (.08 + .22 * v)[:, None]
+K.sheetfn = {'pecf': finpaint}
 # the eye: a small wheel with violet spokes round a level pupil
 _ep = hero.eye_paint
 def eye_paint(x, y, shape, **k):
@@ -125,20 +106,84 @@ hero.eye_paint = eye_paint; _ey = K._eyes
 def _eyes(iris, one, S=512):
     p = _ey(iris, one, S); A = K.b.arrays(); A = A[[tuple(np.round(q[5:8], 4)) == (ER, ER, ER) for q in A]]; v = p['v']; c = EY * np.where(v[:, :1] < 0, [[-1, 1, 1]], [[1, 1, 1]]); d = v - c; p['n'] = unit3(d); p['v'] = c + unit3(d) * (ER + .0025); p['rough'] = .12; return p
 K._eyes = _eyes
-# ============================================================ the wheel in the sand (picture only, on its own bone `perch`): 24 spokes, a shell at the end of each
-WR = .76
-def sandh(r, a):
-    r = r / WR; s_ = .5 + .5 * np.cos(a * 24); wob = .02 * np.sin(a * 5) ; mid = smooth(.30, .26, r) * (.35 + .25 * np.cos(r * 95)) ; ring = np.exp(-((r - .36) / .045) ** 2) * .9; sp = smooth(.38, .48, r) * smooth(.93, .80, r + wob) * (.25 + .75 * s_ ** 1.4); return (.042 * np.maximum(np.maximum(mid * .5, ring), sp) + .010) * smooth(1., .93, r)
+# ============================================================ the wheel: sand that hangs in the air. It has 24 spokes, each one the way of a needle, and one place where it is not finished yet
+WB = rad(7); E1, E2, E3 = V(1, 0, 0), V(0, np.cos(WB), -np.sin(WB)), V(0, np.sin(WB), np.cos(WB)); DC = C0 + V(0, 0, -.06); R0, R1 = .45, 1.02; RNG = np.random.default_rng(12); OFF = .5
+def spoke(a): x = np.asarray(a) / TAU * 24 - OFF; i = np.round(x); return i.astype(int) % 24, x - i
+DRAWN = {1: .86, 2: .62, 3: .34, 4: .16, 5: .40, 6: .72}
+def drawn(a):  # how far the sand is laid at this angle, 0 at the hub, 1 at the rim
+    x = (np.asarray(a) / TAU * 24 - OFF) % 24; xs = np.arange(25); L = np.array([DRAWN.get(i % 24, 1.2) for i in xs]); return np.interp(x, xs, L) - .16 * np.abs(x - np.round(x)) * 2 * (np.interp(x, xs, L) < 1.1)
+def rim(a): return 1 + .045 * np.cos(np.asarray(a) * 24 - OFF * TAU)
+def relief(s, a):  # the height of the sand
+    q = .5 + .5 * np.cos(a * 24 - OFF * TAU + .5 * np.sin(s * 9)); mid = smooth(.20, .30, s) * smooth(.97, .86, s); rope = np.exp(-((s - .20) / .045) ** 2) * (.80 + .20 * np.cos(a * 72 + s * 60)); chev = .10 * np.cos(s * 70 + 5 * q) * (1 - q) * mid; edge = np.exp(-((s - .93) / .05) ** 2) * (.45 + .55 * q); return .058 * np.maximum(np.maximum(rope, mid * (.06 + .94 * q ** 1.8) + chev), edge) + .008
+def place(s, a, z): r = (R0 + (R1 - R0) * s * rim(a)); dish = -.085 * np.clip(s, 0, 2) ** 1.7; return DC + (E1 * (r * np.sin(a))[..., None] + E2 * (r * np.cos(a))[..., None] + E3 * (dish + z)[..., None])
+MV, MF, MU, MW, nb_ = [], [], [], [], 0
+def add(v, f, u, w):
+    global nb_
+    MV.append(np.asarray(v, float)); MF.append(np.asarray(f, int) + nb_); MU.append(u); MW.append(w); nb_ += len(v)
+def grid_f(n, m): return np.array([k for i in range(n - 1) for j in range(m - 1) for k in ([i * m + j, (i + 1) * m + j, i * m + j + 1], [i * m + j + 1, (i + 1) * m + j, (i + 1) * m + j + 1])])
+PUV = .88  # the lower strip of the picture is for the grains
+def disc():
+    ns, na = 27, 24 * 9; s = np.linspace(0, 1, ns) ** .92; a = np.arange(na + 1) / na * TAU; S_, A_ = np.meshgrid(s, a, indexing='ij'); h_ = relief(S_, A_) * smooth(1.0, .95, S_); f = grid_f(ns, na + 1); sc, ac = S_.ravel()[f].mean(1), A_.ravel()[f].mean(1); pc = place(sc, ac, sc * 0); nz = noise3(pc, 26., 2) - .5; ok = (sc < drawn(ac) + .16 * nz) & (sc < .985 + .10 * nz); f = f[ok]
+    for sd in (1, -1):
+        v = place(S_, A_, h_ * sd * (1. if sd > 0 else .7)).reshape(-1, 3); g = f if sd > 0 else f[:, ::-1]; z = g[0]; g = g if np.cross(v[z[1]] - v[z[0]], v[z[2]] - v[z[0]]) @ E3 * sd > 0 else g[:, ::-1]; us = np.unique(g); rm = np.full(len(v), -1); rm[us] = np.arange(len(us)); rr = .485 * S_.ravel() + .0; r_ = (R0 + (R1 - R0) * S_ * rim(A_)).ravel() / (2.2 * R1); u = np.c_[.5 + r_ * np.sin(A_.ravel()), (.5 - r_ * np.cos(A_.ravel())) * PUV]; add(v[us], rm[g], u[us], 'ring0')
+disc()
+OCT = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1.]]); OF = np.array([[0, 2, 4], [2, 1, 4], [1, 3, 4], [3, 0, 4], [2, 0, 5], [1, 2, 5], [3, 1, 5], [0, 3, 5]])
+def grain(p, r, col, w):
+    q = RNG.normal(size=(3, 3)); q, _ = np.linalg.qr(q); q = q * np.sign(np.linalg.det(q)); add(p + (OCT * r * RNG.uniform(.75, 1.2, 3)) @ q.T, OF, np.tile([(col + .5) / 5 * 1., PUV + (1 - PUV) * .55], (6, 1)), w)
+PICK = lambda s: int(RNG.choice(5, p=[.30, .30, .22, .10, .08] if s < .6 else [.16, .34, .22, .18, .10]))
+for i, L in DRAWN.items():  # grains that run along into the new spokes
+    s = L - .02
+    while s < 1.06:
+        for _ in range(int(RNG.integers(4, 7) * (1.20 - .60 * s))): a = (i + OFF) / 24 * TAU + RNG.normal() * (.011 + .05 * max(0, s - L)); grain(place(np.array(s + RNG.uniform(-.02, .02)), np.array(a), np.array(RNG.uniform(.0, .045) + RNG.normal() * .02 * (s - L + .2))), RNG.uniform(.008, .0165), PICK(s), 'ring0')
+        s += .030
+for _ in range(330):  # and grains that the wheel loses on its way: a thin veil behind the rim, always blown the same way
+    a = RNG.uniform(0, TAU); q = RNG.exponential(.055); i, x = spoke(np.array(a)); 
+    if q > .28 or drawn(np.array(a)) < 1: continue
+    grain(place(np.array(.985 + q * 1.5), np.array(a + q * .9), np.array(RNG.normal() * (.012 + .10 * q))), RNG.uniform(.0065, .0150) * (1 - 1.6 * q), PICK(1.), 'ring1')
+def shell(a, k, big=1.):  # a scallop on the crest of a spoke
+    o = place(np.array(.90), np.array(a), relief(np.array(.90), np.array(a)) + .012); up = unit(E1 * np.sin(a) + E2 * np.cos(a) + E3 * .30); sd = unit(np.cross(up, E3)); nn = unit(np.cross(sd, up)); nn = nn * np.sign(nn @ E3); s_ = .050 * (1 + .18 * np.sin(k * 2.4)) * big; t = np.linspace(-1.30, 1.30, 11); sc = 1 + .07 * np.cos(np.arange(11) * PI); ed = o + (sd * np.sin(t)[:, None] + up * np.cos(t)[:, None]) * (s_ * sc)[:, None]; hb = o - up * s_ * .80; md = (ed + hb) / 2 + nn * (s_ * (.42 + .10 * np.cos(np.arange(11) * PI)))[:, None]; bk = o - nn * s_ * .10
+    v = np.vstack([hb[None], md, ed, bk[None]]); g = [[0, 1 + j, 2 + j] for j in range(10)] + [z for j in range(10) for z in ([1 + j, 12 + j, 2 + j], [2 + j, 12 + j, 13 + j])] + [[12 + j, 23, 13 + j] for j in range(10)] + [[0, 23, 12], [0, 22, 23]]; g = np.array(g); g = g if np.cross(v[g[3][1]] - v[g[3][0]], v[g[3][2]] - v[g[3][0]]) @ nn > 0 else g[:, ::-1]; cu = (3.5 if k % 2 else 4.5) / 5; u = np.c_[np.full(24, cu), np.r_[PUV + .01, np.full(11, PUV + .05), np.full(11, PUV + .11), PUV + .06]]; add(v, g, u, 'ring0')
+for i in range(24):
+    if DRAWN.get(i, 1.2) > .8: shell((i + OFF) / 24 * TAU, i)
+shell((4 + OFF) / 24 * TAU, 4, 1.35)  # number twenty-five waits for its spoke
+# ============================================================ the tail: running sand, three twisted strands that thin out and pour into the gap
+def sandtail():
+    n, m = 72, 10; C = catmull(TP, n); t = np.linspace(0, 1, n); T = unit3(np.gradient(C, axis=0)); u = [unit(np.cross(T[0], V(1, 0, 0)))]
+    for q in T[1:]: u.append(unit(u[-1] - q * (u[-1] @ q)))
+    u = np.array(u); w = np.cross(T, u); R_ = np.interp(t, [0, .10, .35, .65, .88, 1], [.118, .115, .112, .098, .076, .055]); s_ = np.interp(t, [0, .16, .34, .55, .76, 1], [0, 1, 2, 3, 4, 4.0])
+    for k in range(3):  # each strand winds round the others and thins out at its own pace
+        fi = TAU * (k / 3 + 1.75 * t ** .9); L = (1., .90, .80)[k]; q = np.clip(t / L, 0, 1); of = np.interp(t, [0, .15, .5, 1], [.040, .055, .066, .050]); c = C + (u * np.cos(fi)[:, None] + w * np.sin(fi)[:, None]) * of[:, None]; r = np.interp(q, [0, .12, .45, .80, 1], [.094, .078, .056, .030, .002]) * (1 + .05 * np.cos(q * 90)); T2 = unit3(np.gradient(c, axis=0)); u2 = unit3(np.cross(T2, u + .3 * w)); w2 = np.cross(T2, u2); a = np.arange(m) / (m - 1) * TAU; v = (c[:, None] + (u2[:, None] * np.cos(a)[None, :, None] + w2[:, None] * np.sin(a)[None, :, None]) * r[:, None, None]).reshape(-1, 3); f = grid_f(n, m); tc = np.repeat(q, m)[f].mean(1); f = f[tc < .999]; nz = noise3(v[f].mean(1), 30., 2); f = f[nz > .52 * smooth(.62, 1., tc[tc < .999])]; z = f[40]; f = f if np.cross(v[z[1]] - v[z[0]], v[z[2]] - v[z[0]]) @ (v[z[0]] - c[z[0] // m]) > 0 else f[:, ::-1]; add(v, f, ('tail', k, np.repeat(q, m), np.tile(np.arange(m) / (m - 1), n)), np.repeat(s_, m))
+    for _ in range(420):
+        q = RNG.uniform(.05, 1) ** .55; j = int(q * (n - 1)); aa = RNG.uniform(0, TAU); p = C[j] + (u[j] * np.cos(aa) + w[j] * np.sin(aa)) * R_[j] * RNG.uniform(.95, 1.35 + 1.1 * q ** 3); grain(p, RNG.uniform(.0070, .0160), PICK(q), np.full(6, s_[j]))
+    e = C[-1]; tip = place(np.array(.55), np.array((3.6 + OFF) / 24 * TAU), np.array(.05))  # and the last grains fall over the rim into the lines
+    for _ in range(110): q = RNG.uniform(0, 1); p = lerp(e, tip, q) + V(0, .10, .10) * np.sin(PI * q) + RNG.normal(size=3) * (.018 + .040 * q); grain(p, RNG.uniform(.0070, .0150), PICK(q), np.full(6, 4.))
+sandtail()
 def sand(bn, bi, one, S):
-    nr, na = 22, 192; r = np.linspace(0, WR, nr); a = np.arange(na + 1) / na * TAU; R_, A_ = np.meshgrid(r, a, indexing='ij'); P = np.stack([R_ * np.sin(A_), sandh(R_, A_), R_ * np.cos(A_)], -1).reshape(-1, 3); f = np.array([k for i in range(nr - 1) for j in range(na) for k in ([i * (na + 1) + j, (i + 1) * (na + 1) + j, i * (na + 1) + j + 1], [i * (na + 1) + j + 1, (i + 1) * (na + 1) + j, (i + 1) * (na + 1) + j + 1])]); f = f[np.linalg.norm(np.cross(P[f[:, 1]] - P[f[:, 0]], P[f[:, 2]] - P[f[:, 0]]), axis=1) > 1e-9]; f = f if np.cross(P[f[600][1]] - P[f[600][0]], P[f[600][2]] - P[f[600][0]])[1] > 0 else f[:, ::-1]
-    S = 512; y, x = np.mgrid[0:S, 0:S] / (S - 1.); px, pz = (x - .5) * 2.04 * WR, (y - .5) * 2.04 * WR; r2, a2 = np.hypot(px, pz), np.arctan2(px, pz); hh = np.maximum(sandh(r2, a2) / .05, smooth(.80, .92, r2 / WR) * .42); gr = noise3(np.c_[px.ravel(), pz.ravel(), px.ravel() * 0], 90., 2).reshape(S, S); c = ramp(['#a08258', '#cbae80', '#e6d1a4', '#f6eacd'], np.clip(hh.ravel() * 1.05, 0, 1)).reshape(S, S, 3) * (.86 + .28 * gr)[..., None]; im = lambda q: Image.fromarray((srgb(q).clip(0, 1) * 255 + .5).astype(np.uint8))
-    uv = np.c_[P[:, 0] / (2.04 * WR) + .5, P[:, 2] / (2.04 * WR) + .5]; c[:40, :40] = np.where((np.abs((x[:40, :40] * 511 / 40 * 7) % 1 - .5) < .16)[..., None], X('#e79a86'), X('#fff1e2')); V2, F2, U2, n0 = [P], [f], [uv], len(P)
-    for i in range(24):  # a scallop shell at the end of every spoke
-        a0 = i * TAU / 24; o = V(np.sin(a0), 0, np.cos(a0)) * WR * .905; e1, e2 = V(np.cos(a0), 0, -np.sin(a0)), V(np.sin(a0), .30, np.cos(a0)); s_ = .040 * (1 + .25 * np.sin(i * 2.4)); t = np.linspace(-1.35, 1.35, 8); ed = o + V(0, .022, 0) + (e1 * np.sin(t)[:, None] + e2 * np.cos(t)[:, None]) * s_; hb = o + V(0, .020, 0) - e2 * s_ * .75; md = (ed + hb) / 2 + V(0, .017, 0); q = np.vstack([hb[None], md, ed]); g = [[0, 1 + j, 2 + j] for j in range(7)] + [z_ for j in range(7) for z_ in ([1 + j, 9 + j, 2 + j], [2 + j, 9 + j, 10 + j])]; g = np.array(g); g = g if np.cross(q[g[0][1]] - q[g[0][0]], q[g[0][2]] - q[g[0][0]])[1] > 0 else g[:, ::-1]; w_ = np.linspace(.004, .072, 8); V2.append(q); F2.append(g + n0); n0 += len(q); U2.append(np.vstack([[[.038, .01]], np.c_[w_, w_ * 0 + .03], np.c_[w_, w_ * 0 + .06]]))
-    P, f, uv = np.vstack(V2), np.vstack(F2), np.vstack(U2); n = kit.normals(P, f); return dict(name='sand', v=P, n=n, uv=uv, f=f, w=one(len(P), 'perch'), color=im(c), emit=im(c * .0), rough=.95)
-K.extra = [sand]; _wg = kit.write_glb
+    S = 1024; y, x = np.mgrid[0:S, 0:S] / (S - 1.); c = np.zeros((S, S, 3)); e = np.zeros((S, S, 3)); R = lambda cs, q: ramp(cs, np.clip(q, 0, 1).ravel()).reshape(*q.shape, 3)
+    px, py = (x - .5) * 2.2 * R1, (.5 - y / PUV) * 2.2 * R1; r = np.hypot(px, py); a = np.arctan2(px, py) % TAU; s = (r - R0) / ((R1 - R0) * rim(a)); hh = relief(np.clip(s, 0, 1), a) / .066; gr = noise3(np.c_[px.ravel(), py.ravel(), px.ravel() * 0], 95., 2).reshape(S, S) - .5; q = .5 + .5 * np.cos(a * 24 - OFF * TAU + .5 * np.sin(s * 9))
+    g = R(['#ffe08a', '#ffd02a', '#ffb030', '#ff8a4e', '#ff6f5a', '#ffb890'], s); val = R(['#fff0c4', '#ffe2a4', '#f8cf92', '#f0bf8e'], s); rip = .5 + .5 * np.cos(s * 78 + 5 * q); val = val * (.80 + .24 * rip)[..., None]; g = mix(val, g, smooth(.30, .66, hh)); g = mix(g, X('#fff9e6'), .60 * smooth(.86, 1., hh)); spk = np.random.default_rng(8).random((S // 2, S // 2)).repeat(2, 0).repeat(2, 1); g = mix(g, X('#8a4cff'), .55 * (spk < .022)); g = mix(g, X('#ff5f4a'), .55 * ((spk > .03) & (spk < .065))); g = mix(g, X('#ffffff'), .65 * (spk > .93)); g = mix(g, X('#b8743a'), .35 * ((spk > .10) & (spk < .15))); ln = smooth(.055, .012, q) * smooth(.26, .32, s) * smooth(.88, .80, s); g = mix(g, X('#6a2cf4'), ln * .9); rl = np.maximum(np.exp(-((s - .125) / .012) ** 2), np.exp(-((s - .275) / .010) ** 2)); g = mix(g, X('#6a2cf4'), rl * .8); g = g * (1 + .62 * gr)[..., None]; g = g.clip(0, 1); c[:] = g; e[:] = g * (.06 + .45 * np.maximum(ln, rl))[..., None]
+    lo = y > PUV; cells = ['#ffd836', '#ff7a4e', '#fff4d8', '#8a4cff', '#ff9ab8']; k = np.clip((x * 5).astype(int), 0, 4); g = np.array([X(q) for q in cells])[k]; yy = (y - PUV) / (1 - PUV); top = np.exp(-((yy - .9) / .10) ** 2); g = mix(g, X('#ffffff'), .75 * top); g = g * (1 - .35 * smooth(.35, .10, yy))[..., None]; c[lo] = g[lo]; e[lo] = (g * .30)[lo]; c, e = c.clip(0, 1), e.clip(0, 1); im = lambda q: Image.fromarray((srgb(q).clip(0, 1) * 255 + .5).astype(np.uint8))
+    main = [i for i, q in enumerate(MU) if not isinstance(q, tuple)]; tl = [i for i, q in enumerate(MU) if isinstance(q, tuple)]
+    def wts(w, n):
+        if isinstance(w, str): return one(n, w)
+        z = np.zeros((n, len(bn)), np.float32); i = np.minimum(w.astype(int), 3); f_ = w - i
+        for k_ in range(5): z[:, bi[f'veil{k_}']] = np.where(i == k_, 1 - f_, 0) + np.where(i + 1 == k_, f_, 0)
+        return z
+    V_all, off, n0 = [], {}, 0
+    for i in main: off[i] = n0; n0 += len(MV[i]); V_all.append(MV[i])
+    st = np.cumsum([0] + [len(q) for q in MV]); v = np.vstack(V_all); f = np.vstack([MF[i] - st[i] + off[i] for i in main]); print('sand', len(f), 'tail', sum(len(MF[i]) for i in tl)); P1 = dict(name='sand', v=v, n=kit.normals(v, f), uv=np.vstack([MU[i] for i in main]), f=f, w=np.vstack([wts(MW[i], len(MV[i])) for i in main]), color=im(c), emit=im(e), rough=.92)
+    o2 = np.cumsum([0] + [len(MV[i]) for i in tl]); v = np.vstack([MV[i] for i in tl]); f = np.vstack([MF[i] - st[i] + o2[j] for j, i in enumerate(tl)]); uv = np.vstack([np.c_[(MU[i][1] + .04 + .92 * MU[i][3]) / 3, MU[i][2] * .98 + .01] for i in tl]); T_ = 512; y, x = np.mgrid[0:T_, 0:T_] / (T_ - 1.); k = np.clip((x * 3).astype(int), 0, 2); gr = gaussian_filter(np.random.default_rng(3).normal(size=(T_, T_)), 1.0, mode='wrap') * 2.2; g = np.zeros((T_, T_, 3))
+    for j, cs in enumerate((['#8a34c8', '#ff6f52', '#ffb42a', '#ffd836', '#fff0b0'], ['#9a3cc8', '#ff8a5a', '#ffd0a0', '#fff4da', '#ffffff'], ['#7a30d0', '#c04ac0', '#ff6f8a', '#ff9a5a', '#ffd836'])): z = k == j; g[z] = R(cs, y * 1.05)[z]
+    g = (g * (.84 + .16 * np.cos(y * 210 + 5 * np.sin(x * 19)) + .22 * gr)[..., None]).clip(0, 1); P2 = dict(name='sandtail', v=v, n=kit.normals(v, f), uv=uv, f=f, w=np.vstack([wts(MW[i], len(MV[i])) for i in tl]), color=im(g), emit=im(g * .12), rough=.92, double=True); return [P1, P2]
+_pt = []
+def part(i):
+    def g(*q):
+        if not _pt: _pt.extend(sand(*q))
+        return _pt[i]
+    return g
+K.extra = [part(0), part(1)]; _wg = kit.write_glb
 def write_glb(path, bones, parts, quality=90): bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + [g_(bn, bi, one, 512) for g_ in K.extra], quality)
 kit.write_glb = write_glb
-# ============================================================ pose: hanging in the water over his work, a little tilted, one fan forward, the tail folded to the side
-K.pose = dict(body1=[.04, .06, -.05], body0=[.0, .06, 0], head=[.02, .08, 0], body2=[0, .16, 0], body3=[0, .34, 0], fintail=[0, .30, 0], pfR=[0, -.10, .16], pfL=[0, .35, -.10])
+# ============================================================ pose: it hangs in the air and looks up at you: do you like it?
+K.pose = dict(body1=[-.02, .10, -.05], body0=[.0, .04, 0], head=[.02, .06, 0], body2=[0, 0, 0], pfR=[0, -.15, .16], pfL=[0, .35, -.10])
 K.save(res=.0072, tris=46000, head_tex=1.7)

@@ -8,6 +8,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RigDef, PROP } from './anim/rig.js';
 import { reseat } from './anim/seat.js';
 import { applyVariant } from '../rings/variant.js';
+import { attachWonder } from '../combat/fx/wonder.js';
 
 const ROOT = new URL('../../', import.meta.url), KEEP = 10, cache = new Map(); let loader = null, tables = null, clock = 0;
 const getLoader = () => loader || ((loader = new GLTFLoader()), loader.setMeshoptDecoder(MeshoptDecoder), loader);
@@ -103,6 +104,7 @@ export async function loadCreature(id, { stage = 3, far = false, perch = false }
     dispose() { if (gone) return; gone = true; clearTimeout(info._f); root.removeFromParent(); for (const m of mats) m.dispose(); for (const s of skeletons) s.dispose(); e.users--; e.used = ++clock; tidy(); },
   };
   if (rec.variant) applyVariant(info, rec.variant); /* forged creatures wear their own colours from the first frame */ else if (placeholder) info.setTint(cls.color, 0.62);
+  try { attachWonder(info, root, tpl.scene, rec.cls || id.split('_')[0]); } catch (e) { console.error('wonder ' + id + ': ' + (e?.stack || e)); } // travelling light, windows into another sky, dissolving ends, circling orbs, rim light
   return { root, info, dispose: info.dispose };
 }
 /** Reads a model into memory ahead of time (transformations, bosses). */

@@ -25,21 +25,26 @@ def wonder(K, sky=None, window=(), colors=None, heart=None, zoom=1., ends=(), in
     for q in window + ends + shed + flow:
         n = q if isinstance(q, str) else q[0] if isinstance(q, tuple) else None; say(n is None or n in pals, f'there is no colour called {n!r}; known: {", ".join(pals)}')
     cls = getattr(K, 'name', 'magic_01').split('_')[0]; w = dict(sky=sky, window=window, colors=list(colors or CLS.get(cls, CLS['magic'])), heart=heart, zoom=zoom, ends=ends, into=into, shed=shed, flow=flow, trace=trace, pulse=pulse)
-    rec = []; paint, skin, done = getattr(K, '_pal', None), getattr(K, '_skin', None), K.done
-    if paint:
-        def _pal(p, t, x, P, *a, **k):
-            n = next((q for q, v in pals.items() if v is p), None); s = max(1, len(P) // 200000); rec.append((n, np.asarray(t, float)[::s] * np.ones(len(P[::s])), np.asarray(P, float)[::s].copy())); return paint(p, t, x, P, *a, **k)
-        K._pal = _pal
-    if skin:
-        def _skin(P, N):  # bare skin beside a coloured lock must not be taken for the lock
-            free = [np.ones(len(P), bool)]; fur = K.furmap
-            def furmap(X):
-                m = fur(X)
-                if len(X) == len(P): free[0] = np.asarray(m['on']) <= .01
-                return m
-            K.furmap = furmap; r = skin(P, N); K.furmap = fur; q = P[free[0]]; s = max(1, len(q) // 400000); rec.append((None, np.zeros(len(q[::s])), q[::s].copy())); return r
-        K._skin = _skin
-    def finished(out, *a, **k): r = done(out, *a, **k); mark(out, w, K, rec); return r
+    rec = []; done = K.done; names = list(getattr(K, 'pi', {})); keep = lambda n, t_, P: rec.append((n, np.asarray(t_, float)[::(s := max(1, len(P) // 250000))], np.asarray(P, float)[::s].copy())) if len(P) else None
+    def split(sv, P):  # added parts carry 2 * number of the colour + place from root to tip
+        i = np.clip(np.floor(sv / 2 + 1e-4), 0, max(0, len(names) - 1)).astype(int)
+        for j in np.unique(i): z = i == j; keep(names[j] if names else None, np.clip(sv[z] - 2 * j, 0, 1), P[z])
+    def finished(out, tex, skin, hard, sheet=None, *a, **k):
+        def skin_(P, N):
+            got = [None]; fur = getattr(K, 'furmap', None)
+            def furmap(X): m = fur(X); got[0] = m if len(X) == len(P) else got[0]; return m
+            if fur and getattr(K, 'locks', None): K.furmap = furmap
+            r = skin(P, N); on = np.zeros(len(P), bool)
+            if fur and 'furmap' in vars(K): K.furmap = fur
+            if got[0] is not None:
+                m = got[0]; on = np.asarray(m['on']) > .3; ti = np.asarray(m['tint'])
+                for j in np.unique(ti[on]).astype(int): z = on & (ti == j); keep(names[j] if 0 <= j < len(names) else None, np.clip(m['t'][z], 0, 1), P[z])
+            keep(None, np.zeros(int((~on).sum())), P[~on]); return r
+        def hard_(kind, P, sv, N, ed): split(np.asarray(sv, float), P) if kind == 8 else keep(None, np.zeros(len(P)), P); return hard(kind, P, sv, N, ed)
+        def sheet_(r, u, t, n, P):
+            for j in np.unique(r): z = r == j; ids = getattr(K, 'sheetids', []); keep(ids[int(j)] if int(j) < len(ids) else None, t[z], P[z])
+            return sheet(r, u, t, n, P)
+        r = done(out, tex, skin_, hard_, sheet_ if sheet else None, *a, **k); mark(out, w, K, rec); return r
     K.done = finished
 
 # ------------------------------------------------------------ reading and writing GLB files

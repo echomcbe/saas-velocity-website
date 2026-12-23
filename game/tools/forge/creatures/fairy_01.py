@@ -1,12 +1,12 @@
 """FAIRY 1, leader. LAPELUNE, the Midsummer Dancer (lapin = rabbit, lune = moon).
-ONE IDEA: every clear midsummer night a door opens in the meadow and she comes dancing out of it; the back half of her is still the night on the other side.
-BODY: a hare made of dusk. Face and breast are pearl, the shoulders blush, the haunches are deep night with drifting stars, and from her rump the night streams on as long veils, back into the sky she came from.
+ONE IDEA: every clear midsummer evening a door opens in the meadow and she comes dancing out of it; the back half of her is still the early dusk on the other side.
+BODY: a hare made of dusk. Face and breast are pearl, the shoulders blush, the haunches are heather-violet evening sky with the first three stars, and from her rump the dusk streams on as long veils, back to where she came from.
 Her legs thin out into moonlit mist; she never touches the ground, only rings of light open where her toes point.
-CANNOT BE: the small moon followed her out and floats between her ears; the door shows a sky that is not ours.
-HARE: the long ears (now moth wings with the night inside), the big round haunch, the tucked waist, the short split-lipped face, the habit of standing still and listening, one paw raised.
+CANNOT BE: the small moon followed her out and floats between her ears; the door shows an evening that is not ours. THREE is her number: three stars in the door, the same three on her haunch, three gold freckles under each eye.
+HARE: the long ears (now moth wings), the big round haunch, the tucked waist, the short split-lipped face, the habit of standing still and listening, one paw raised.
 WHY FAIRY: hares really dance in dusk meadows where fairy rings of toadstools grow; the frame of her door is such a ring, thick with petals on one side and thin on the other, so it is also a waxing moon.
 SHAPE MOTIF: the crescent (eyes, brow mark, ears, door, veils). FLOW: from the toes up the S of breast, neck and head, out over the ears, down the back and away through the veils.
-COLOUR: pearl to rose to violet to night along the body, one gold accent (moon, toadstools, the crescent in the eye)."""
+COLOUR: pearl to rose to heather violet along the body, one gold accent (moon, toadstools, the crescent in the eye)."""
 import sys, os, json, struct; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
 import kit as kit_, hero as hero_
@@ -56,17 +56,16 @@ EA, EL, ET_ = (.096, .030, .122), (.74, .07, .67), 7; ed = unit(V(*EL)); eu = un
 ep = K.drop(b.arrays(), [h(*EA)], ed)[0]; b.ell('head', ep + (ed * .032 + ev * .006) * H, V(.104, .080, .034) * H, .050 * H, ER_, -1); b.ell('head', ep - ed * .0730 * H, V(.099, .086, .0665) * H, .008 * H, ER_)
 b.cut('head', h(0, -.056, .292), np.array([.0020, .015, .014]) * H, .008 * H); b.cut('head', h(.0145, -.026, .294), np.array([.0056, .0024, .007]) * H, .0035 * H, rot(0, 24, -34)); K.my = lambda P: K.hc[1] + (-.086 + .006 * np.clip((K.hc[2] + .25 * K.H - P[:, 2]) / (.08 * K.H), 0, 2) ** 2) * K.H
 EYES['lune'] = [(-1.04, -.30), (-.72, .20), (-.14, .50), (.46, .56), (1.14, .36), (.88, -.18), (.38, -.52), (-.24, -.60), (-.78, -.50)]
-K.look('lune', at=EA, look=EL, size=.086, top='#1b0d4a', low='#e48ad0', tilt=ET_, lid=0, iris=(.02, -.01, .60), lash='#2a1450')
+K.look('lune', at=EA, look=EL, size=.086, top='#1b0d4a', low='#e48ad0', tilt=ET_, lid=0, iris=(.02, -.01, .60), lash='#32184f')
 def moon_eye(x, y, shape, **k):
     """Dusk inside the eye, and a crescent moon for an iris around a wide dark pupil."""
     n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(n); ix, iy = .03, -.01; dx, dy = x - ix, y - iy
-    c = ramp(['#ffb3d6', '#c884e2', '#7a4fc6', '#2f1b7a', '#160b46'], np.clip((dy + .55) / 1.05, 0, 1).ravel()).reshape(*n, 3); e = c * .34
+    c = ramp(['#ffc2d8', '#e09ad8', '#a56cc4', '#5f3a92', '#38205f'], np.clip((dy + .55) / 1.05, 0, 1).ravel()).reshape(*n, 3); e = c * .34
     r = np.hypot(dx, dy) / .50; halo = np.exp(-np.clip(r - 1, 0, 9) / .16) * .5; c = mix(c, hexc('#ffe9c4'), halo * .55); e = mix(e, hexc('#ffd9a0') * .5, halo * .6); m = smooth(1.03, .97, r); g = ramp(['#fffdf0', '#ffe9a8', '#ffc861'], np.clip((dy + .5) / .9, 0, 1).ravel()).reshape(*n, 3); c = mix(c, g, m); e = mix(e, g * .85, m)
-    r2 = np.hypot(dx - .075, dy - .085) / .405; p = smooth(1.04, .97, r2); pc = mix(np.broadcast_to(hexc('#0b0530'), c.shape), hexc('#3a2494'), smooth(-.05, -.40, dy - .085) * .8); c = mix(c, pc, p); e = mix(e, pc * .35, p)
-    for sx, sy, sr in ((-.70, -.16, .030), (.70, .16, .034), (.60, -.24, .020), (-.52, .12, .020)): s_ = np.exp(-(np.hypot(x - sx, y - sy) / sr) ** 2); c = mix(c, V(1, 1, 1), s_ * .9); e = mix(e, V(1, 1, 1), s_ * .8)
+    r2 = np.hypot(dx - .075, dy - .085) / .405; p = smooth(1.04, .97, r2); pc = mix(np.broadcast_to(hexc('#190a33'), c.shape), hexc('#5b3a92'), smooth(-.05, -.40, dy - .085) * .8); c = mix(c, pc, p); e = mix(e, pc * .35, p)
     sh = smooth(-.26, .0, d) * smooth(-.05, .28, y); c = c * (1 - .50 * sh)[..., None]; e = e * (1 - .60 * sh)[..., None]
     for hx_, hy_, a_, b_ in ((-.105, .195, .105, .090), (.20, -.105, .042, .036)): q = smooth(1.08, .80, np.hypot((dx - hx_) / a_, (dy - hy_) / b_)); c = mix(c, V(1, 1, 1), q); e = mix(e, V(1, 1, 1) * .9, q)
-    inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(hexc('#2a1450'), c.shape), c, inn); e = e * inn[..., None]; up = .035 + .115 * smooth(-.18, .30, y) + .030 * smooth(.3, 1.1, x) * smooth(-.1, .3, y); return np.dstack([c, smooth(.012, -.012, d - up)]), e
+    inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(hexc('#32184f'), c.shape), c, inn); e = e * inn[..., None]; up = .035 + .115 * smooth(-.18, .30, y) + .030 * smooth(.3, 1.1, x) * smooth(-.1, .3, y); return np.dstack([c, smooth(.012, -.012, d - up)]), e
 hero_.eye_paint = moon_eye
 def lid(ks, off, r, d_, k):
     q = K.dec[0]; p = catmull([(*EYES['lune'][i], 0) for i in ks], 12)[:, :2]; o = ep + (q['u'] * (p[:, :1] * 1.03) + q['v'] * (p[:, 1:] + off)) * q['z']; o = K.drop(b.arrays(), o, ed) + ed * d_ * H; w = np.sin(np.pi * np.linspace(.10, .93, 12)) ** .9
@@ -165,39 +164,36 @@ def put(img, em, name, c, a, e):
     _, x0, y0, x1, y1 = RECT[name]; img[y0:y1, x0:x1, :3] = c; img[y0:y1, x0:x1, 3] = a; em[y0:y1, x0:x1] = e
 def axes(name): _, x0, y0, x1, y1 = RECT[name]; t, x = np.mgrid[0:y1 - y0, 0:x1 - x0]; return (t + .5) / (y1 - y0), (x + .5) / (x1 - x0) * 2 - 1
 def nz(t, x, ft, fx, seed=0., o=4): return noise3(np.c_[(x * fx).ravel(), (t * ft).ravel(), np.full(t.size, seed * 7.31)], 1., o).reshape(t.shape)
-def stars(shape, sx, sy, n, seed, r0, r1, prob, cross=.25):
-    """Round soft stars; sx, sy: pixels per metre (arrays or numbers)."""
-    rg = np.random.default_rng(seed); hh, ww = shape; o = np.zeros(shape); SX, SY = np.broadcast_to(sx, shape), np.broadcast_to(sy, shape); PR = np.broadcast_to(prob, shape)
-    for _ in range(n):
-        j, i = rg.uniform(0, hh), rg.uniform(0, ww); a, c = int(j), int(i)
-        if rg.random() > PR[a, c]: continue
-        r = r0 * (r1 / r0) ** (rg.random() ** 3.2); ax, ay = max(.6, r * SX[a, c]), max(.6, r * SY[a, c]); big = r > r0 * (r1 / r0) ** .55; k = 5 if big else 2.4; A0, A1, B0, B1 = max(0, int(j - k * ay)), min(hh, int(j + k * ay) + 2), max(0, int(i - k * ax)), min(ww, int(i + k * ax) + 2); y, x = np.mgrid[A0:A1, B0:B1]; dy, dx = np.abs(y + .5 - j) / ay, np.abs(x + .5 - i) / ax; s = np.exp(-(dx ** 2 + dy ** 2)) + .16 * np.exp(-(dx + dy) * .9) * big
-        if big: s = s + .75 * np.exp(-dx * .9 - (dy * 3.2) ** 1.) + .75 * np.exp(-dy * .9 - (dx * 3.2) ** 1.)
-        o[A0:A1, B0:B1] = np.maximum(o[A0:A1, B0:B1], s * rg.uniform(.65, 1.))
-    return np.clip(o, 0, 1)
+def spark(dx, dy, r):
+    """One soft evening star: a round heart and four fine rays."""
+    a, c = np.abs(dx) / r, np.abs(dy) / r; return np.clip(np.exp(-(a ** 2 + c ** 2) * 22) * 1.2 + .85 * np.exp(-a * 3.2 - (c * 16) ** 1.1) + .85 * np.exp(-c * 3.2 - (a * 16) ** 1.1) + .16 * np.exp(-(a ** 2 + c ** 2) * 1.6), 0, 1)
+DUSK = ['#ffe8c4', '#ffcbb8', '#f7abc4', '#d995d0', '#b27cc6', '#8f61b2', '#72499c', '#5d3a88']; THREE = [(-.30, .30, .115), (.02, .52, .150), (.30, .36, .100)]      # the first three stars: a low arc, the middle one brightest
 R3 = lambda cs, t: ramp(cs, np.clip(t, 0, 1).ravel()).reshape(*t.shape, 3)
 def paint():
     N_, Ne = np.zeros((1024, 1024, 4)), np.zeros((1024, 1024, 3)); Do, De = np.zeros((1024, 1024, 4)), np.zeros((1024, 1024, 3)); Ve, Vm = np.zeros((1024, 1024, 4)), np.zeros((1024, 1024, 3)); W_ = V(1, 1, 1)
-    # ear, front: rose at the root, then the night; pearl hem, a thin gold line inside it, moth veins
-    t, x = axes('earin'); ax = np.abs(x); w = EW(t); cl = nz(t, x, 6, 1.6, 1); c = R3(['#fff0f4', '#ffc4da', '#d884cc', '#8450c0', '#46289a', '#24136a', '#1a0f58', '#35208a', '#8b5fc7'], t * 1.0 + .10 * (cl - .5)); c = c * (.80 + .45 * cl)[..., None]; c = mix(c, hexc('#a06be0'), smooth(.52, .80, nz(t, x, 5, 2.2, 2)) * smooth(.25, .5, t) * .55); e = c * (.55 * smooth(.08, .35, t))[..., None]
-    ve = np.abs(((t * 8.5 - ax ** 1.3 * (1.5 + .8 * t)) % 1) - .5) * 2; ve = smooth(.93, 1., ve) * smooth(.06, .25, ax) * smooth(.96, .80, ax) * smooth(.14, .26, t); mid = np.exp(-(x / .035) ** 2) * smooth(.95, .7, t); l = np.clip(ve * .42 + mid * .55, 0, 1); c = mix(c, hexc('#f3b6e0'), l); e = mix(e, hexc('#f3b6e0') * .5, l)
-    s = stars(t.shape, 256 / np.maximum(w, .02), 1024 / 1.38, 1500, 3, .0016, .0085, smooth(.16, .50, t) * (.35 + .65 * smooth(.45, .7, cl)) * smooth(.93, .85, ax)); c = mix(c, W_, s); e = mix(e, W_ * .95, s); hem_ = smooth(.905, .935, ax + .012 * np.sin(t * 90)); g = np.exp(-((ax - .885) / .012) ** 2) * smooth(.12, .3, t); c = mix(c, hexc('#ffd98a'), g * .9); e = mix(e, hexc('#ffc861') * .7, g * .9); c = mix(c, R3(['#fff6fa', '#fde6f0', '#e9bfe2', '#a77bd8'], t), hem_); e = e * (1 - hem_)[..., None]; put(N_, Ne, 'earin', c, 1, e)
+    # ear, front: a moth wing at dusk. Fan veins, a pale scalloped border, and the moth's eye-spot is a young moon
+    t, x = axes('earin'); ax = np.abs(x); w = EW(t); cl = nz(t, x, 7, 1.3, 1); c = R3(['#fff2f4', '#ffd0df', '#f3a6cf', '#cf88cb', '#a169ba', '#7c50a4', '#633d8e', '#6d4598', '#b98ad0'], t * 1.0 + .10 * (cl - .5)); c = c * (.88 + .26 * cl)[..., None]; c = mix(c, hexc('#ffb9cf'), smooth(.55, .80, nz(t, x, 9, 1.2, 2)) * smooth(.22, .4, t) * smooth(.95, .75, t) * .55); e = c * (.42 * smooth(.08, .35, t))[..., None]
+    fan = t * 7.5 - ax ** 1.35 * (1.5 + .8 * t); ve = np.abs((fan % 1) - .5) * 2; ve = smooth(.915, 1., ve) * smooth(.05, .22, ax) * smooth(.98, .86, ax) * smooth(.12, .24, t); mid = np.exp(-(x / .030) ** 2) * smooth(.97, .7, t); l = np.clip(ve * .60 + mid * .75, 0, 1)
+    sc = ax + .050 * np.abs(((fan) % 1) - .5) * 2; bd = np.exp(-((sc - .84) / .030) ** 2) * smooth(.22, .40, t) * smooth(1., .93, t); dk = smooth(.70, .84, sc) * smooth(.93, .86, sc) * smooth(.22, .40, t); c = mix(c, hexc('#54327f'), dk * .50); e = e * (1 - .4 * dk)[..., None]; c = mix(c, hexc('#ffd9e4'), bd * .75); e = mix(e, hexc('#ffc4d8') * .5, bd * .7); c = mix(c, hexc('#ffe3ee'), l * .8); e = mix(e, hexc('#ffd0e4') * .5, l * .7)
+    ry, rx = (t - .625) * 1.38 * 1.06, x * w * 1.06; r = np.hypot(rx, ry) / .058; eo = smooth(1.12, 1.0, r); c = mix(c, hexc('#ffe6ec'), eo); c = mix(c, hexc('#b27cc6'), smooth(.88, .80, r)); c = mix(c, hexc('#54327f'), smooth(.74, .58, r)); e = mix(e, c * .38, eo); cr = smooth(.60, .54, r) * smooth(.46, .54, np.hypot(rx - .012, ry + .014) / .058); c = mix(c, hexc('#ffe6a0'), cr); e = mix(e, hexc('#ffcf6e') * .95, cr)
+    hem_ = smooth(.925, .945, ax + .010 * np.sin(t * 90)); c = mix(c, R3(['#fff6fa', '#fde6f0', '#f0c8e2', '#c79bd8'], t), hem_); e = e * (1 - .8 * hem_)[..., None]; put(N_, Ne, 'earin', c, 1, e)
     # ear, back: pearl silk that turns to dusk toward the tip
-    t, x = axes('earout'); ax = np.abs(x); c = R3(['#fdf6fa', '#fbeaf2', '#f2cfe4', '#d3a4dc', '#9a6bcb', '#6a42b0', '#8b5fc7'], t + .08 * (nz(t, x, 5, 2, 4) - .5)); ve = np.abs(((t * 8.5 - ax ** 1.3 * (1.5 + .8 * t)) % 1) - .5) * 2; ve = smooth(.88, 1., ve) * smooth(.05, .2, ax) * smooth(.16, .28, t); c = mix(c, hexc('#ffffff'), np.clip(ve * .45 + .5 * np.exp(-(x / .05) ** 2), 0, 1)); c = mix(c, hexc('#fff6fa'), smooth(.93, .97, ax)); put(N_, Ne, 'earout', c, 1, c * .06)
+    t, x = axes('earout'); ax = np.abs(x); c = R3(['#fdf6fa', '#fcebf2', '#f7d3e4', '#e2b0d8', '#bd8acb', '#9566b2', '#a87cc6'], t + .08 * (nz(t, x, 5, 2, 4) - .5)); ve = np.abs(((t * 8.5 - ax ** 1.3 * (1.5 + .8 * t)) % 1) - .5) * 2; ve = smooth(.88, 1., ve) * smooth(.05, .2, ax) * smooth(.16, .28, t); c = mix(c, hexc('#ffffff'), np.clip(ve * .45 + .5 * np.exp(-(x / .05) ** 2), 0, 1)); c = mix(c, hexc('#fff6fa'), smooth(.93, .97, ax)); put(N_, Ne, 'earout', c, 1, c * .06)
     # the moon
     t, x = axes('moon'); q = np.stack([np.sin(np.pi * t) * np.sin(np.pi * (x + 1)), np.cos(np.pi * t), np.sin(np.pi * t) * np.cos(np.pi * (x + 1))], -1).reshape(-1, 3); k = noise3(q, 2.2, 4).reshape(t.shape); c = mix(hexc('#fff3d2') * np.ones((*t.shape, 1)), hexc('#f3c98c'), smooth(.50, .66, k) * .75)
     for d_, r_ in ((unit(V(.5, .5, .7)), .22), (unit(V(-.3, -.4, .85)), .16), (unit(V(.75, -.35, .5)), .13), (unit(V(.1, .1, 1)), .10), (unit(V(-.7, .3, -.6)), .24)): r = np.arccos(np.clip(q @ d_, -1, 1)).reshape(t.shape) / r_; c = mix(c, hexc('#e9b878'), smooth(1., .85, r) * .45); c = mix(c, hexc('#fffbea'), np.exp(-((r - 1.02) / .10) ** 2) * .5)
     put(N_, Ne, 'moon', c * .55, 1, c * .62)
-    # behind the door: a deeper sky, a river of stars, dawn low over a dark meadow
-    t, x = axes('door'); y = 1 - 2 * t; r = np.hypot(x, y); w1, w2 = nz(t, x, 5, 2.5, 5, 5), nz(t, x, 11, 5.5, 6, 4); c = R3(['#ffe0b0', '#ffb0bc', '#e07cc4', '#9a55c6', '#5a35a8', '#2c1a7c', '#170e54', '#0f0a40'], (y + .62) / 1.45 + .10 * (w1 - .5)); band = np.exp(-(((y - .10) - .55 * x + .22 * (w1 - .5)) / .24) ** 2); c = mix(c, hexc('#a878ec'), band * smooth(.38, .72, w2) * .60 * smooth(-.35, -.05, y)); c = mix(c, hexc('#ffc2e4'), band * smooth(.55, .80, w2) * .50 * smooth(-.35, -.05, y))
-    s = stars(t.shape, 1024 / 1.51, 1024 / 1.51, 1700, 9, .0016, .0125, smooth(-.42, .0, y) * (.30 + .70 * band)); c = mix(c, W_, s); hl = -.60 + .075 * np.sin(x * 3.1 + .6) + .03 * np.sin(x * 8.); h2 = -.72 + .06 * np.sin(x * 4.2 + 2.6); c = mix(c, hexc('#7a3f9c'), smooth(-.006, .006, hl - y)); c = mix(c, hexc('#3d1d74'), smooth(-.006, .006, h2 - y))
-    for i in range(26): a_ = np.random.default_rng(40 + i); px, k_ = a_.uniform(-.62, .62), a_.uniform(.010, .022); py = -.72 + .06 * np.sin(px * 4.2 + 2.6) - a_.uniform(.01, .16); g = np.exp(-(np.hypot(x - px, y - py) / k_) ** 2); c = mix(c, hexc('#ffd98a'), g * .95)
-    c = c * (1 - .45 * smooth(.80, 1., r))[..., None]; put(Do, De, 'door', c * .22, 1, c * .86)
+    # behind the door: early dusk over a heather meadow, thin clouds lit from below, and the first three stars
+    t, x = axes('door'); y = 1 - 2 * t; r = np.hypot(x, y); w1, w2 = nz(t, x, 3, 1.6, 5, 4), nz(t, x, 15, 2.0, 6, 5); c = R3(DUSK, (y + .60) / 1.30 + .07 * (w1 - .5)); cb = smooth(.50, .72, w2) * smooth(-.56, -.30, y) * smooth(.62, .10, y); c = mix(c, R3(['#fff0d0', '#ffc9c0', '#f7a9cc', '#c990d4'], (y + .5) / .95), cb * .80); glowh = np.exp(-((y + .50) / .16) ** 2) * np.exp(-((x + .15) / .55) ** 2); c = mix(c, hexc('#fff3d6'), glowh * .7)
+    for sx, sy, k_ in THREE: g = spark(x - sx, y - sy, k_); c = mix(c, hexc('#fffaf0'), g)
+    hl = -.58 + .070 * np.sin(x * 3.1 + .6) + .03 * np.sin(x * 8.); h2 = -.71 + .06 * np.sin(x * 4.2 + 2.6); f1 = nz(t, x, 60, 60, 8, 2); c = mix(c, mix(hexc('#a36bb4') * np.ones((*t.shape, 1)), hexc('#d08cc4'), smooth(.45, .75, f1)), smooth(-.008, .008, hl - y)); c = mix(c, mix(hexc('#6d4494') * np.ones((*t.shape, 1)), hexc('#b06cb4'), smooth(.50, .75, f1)), smooth(-.008, .008, h2 - y))
+    for i in range(16): a_ = np.random.default_rng(40 + i); px, k_ = a_.uniform(-.60, .60), a_.uniform(.008, .016); py = -.71 + .06 * np.sin(px * 4.2 + 2.6) - a_.uniform(.02, .15); g = np.exp(-(np.hypot(x - px, y - py) / k_) ** 2) + .25 * np.exp(-(np.hypot(x - px, y - py) / (k_ * 2.6)) ** 2); c = mix(c, hexc('#ffdf98'), np.clip(g, 0, 1) * .95)
+    c = c * (1 - .30 * smooth(.80, 1., r))[..., None]; put(Do, De, 'door', c * .22, 1, c * .86)
     # veils: night at the root, rose, pearl light at the end; silk streaks along them, a bright hem, stars that have not gone out yet
-    for name, cs, nst in (('veil', ['#2a1a72', '#4a2c9e', '#8a58cc', '#d884cc', '#f8a8c8', '#ffd2dc', '#fff0e8'], 420), ('pearl', ['#fffafc', '#fdeaf3', '#fbc9df', '#eca0cf', '#b684dc', '#8f6ee0'], 60)):
+    for name, cs, nst in (('veil', ['#5d3a88', '#7d52a6', '#ab76c4', '#dd9ad0', '#fab6cc', '#ffd6dc', '#fff2ea'], 0), ('pearl', ['#fffafc', '#fdeaf3', '#fbc9df', '#eca0cf', '#c08fd2', '#a274c4'], 0)):
         t, x = axes(name); ax = np.abs(x); sl = nz(t, x, 1.6, 9, 11, 3); cl = nz(t, x, 7, 2, 12); c = R3(cs, t * 1.02 + .14 * (cl - .5)); c = c * (.84 + .36 * sl)[..., None]; st_ = smooth(.60, .74, sl); hem_ = np.exp(-((ax - .955) / .030) ** 2); al = .50 + .26 * st_ + .20 * smooth(.55, 1., ax) + .10 * (cl - .5); al = al * (.74 if name == 'pearl' else 1.); al = np.maximum(al, (.85 if name == 'veil' else .55) * hem_); al = lerp(al, 1., smooth(.22, .02, t)); al = al * smooth(1., .955, ax) ** .5 * (smooth(1., .70, t) if name == 'veil' else smooth(1., .55, t)); c = mix(c, hexc('#fff2f6'), np.clip(hem_ * .8 * smooth(.08, .25, t) + st_ * .22, 0, 1)); e = c * (.16 + .34 * smooth(.1, .6, t))[..., None]
-        s = stars(t.shape, 1000, 1024 / 1.6, nst, 21, .0020, .0085, smooth(1., .3, t) * smooth(.98, .85, ax)); c = mix(c, W_, s); e = mix(e, W_, s); al = np.maximum(al, s * .95); put(Ve, Vm, name, c, np.clip(al, 0, 1), e)
-    t, x = axes('mist'); ax = np.abs(x); sl = nz(t, x, 2.2, 3.2, 15, 4); al = smooth(1., .25, ax) * smooth(0, .22, t) * smooth(1., .78, t) * (.22 + .75 * smooth(.32, .70, sl)); c = R3(['#c9b4f4', '#e4d8ff', '#fdf6ff'], t); put(Ve, Vm, 'mist', c, al * .85, c * .55)
+        put(Ve, Vm, name, c, np.clip(al, 0, 1), e)
+    t, x = axes('mist'); ax = np.abs(x); sl = nz(t, x, 2.2, 3.2, 15, 4); al = smooth(1., .25, ax) * smooth(0, .22, t) * smooth(1., .78, t) * (.22 + .75 * smooth(.32, .70, sl)); c = R3(['#e2c4f0', '#f0dcff', '#fff6fb'], t); put(Ve, Vm, 'mist', c, al * .85, c * .55)
     t, x = axes('ripple'); r = np.hypot(x, 2 * t - 1); al = .95 * np.exp(-((r - .46) / .028) ** 2) + .55 * np.exp(-((r - .74) / .022) ** 2) + .28 * np.exp(-((r - .93) / .016) ** 2) + .55 * np.exp(-(r / .26) ** 2); c = R3(['#fffdf4', '#ffe6f2', '#cdb0ff'], r); put(Ve, Vm, 'ripple', c, np.clip(al, 0, 1) * smooth(1., .97, r), c * .95)
     t, x = axes('halo'); r = np.hypot(x, 2 * t - 1); al = .60 * np.exp(-(r / .42) ** 2) + .20 * np.exp(-((r - .74) / .030) ** 2); c = R3(['#fff3d2', '#ffd9b4', '#d8b4ff'], r); put(Ve, Vm, 'halo', c, al * smooth(1., .92, r), c * .7)
     U8 = lambda a: (srgb(np.clip(a, 0, 1)) * 255 + .5).astype(np.uint8); return dict(night=(Image.fromarray(U8(N_[..., :3])), Image.fromarray(U8(Ne))), door=(Image.fromarray(U8(Do[..., :3])), Image.fromarray(U8(De))), veil=(Image.fromarray(np.dstack([U8(Ve[..., :3]), (np.clip(Ve[..., 3], 0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA'), Image.fromarray(U8(Vm))))
@@ -242,22 +238,17 @@ def dusk(A, P):
     """0 pearl, 1 night: along the body, a little earlier on the back than on the belly."""
     s = (.36 - A[:, 2]) / .80 + .10 * (A[:, 1] - .85) * smooth(.4, .1, A[:, 2]) + .13 * (noise3(P, 3.2, 4) - .5); s = lerp(s, np.minimum(s, .06 + .16 * smooth(.40, .22, A[:, 2])), smooth(.93, 1.10, A[:, 1])); return np.clip(s, 0, 1)
 def m_dusk(A, N, q, P):
-    s = dusk(A, P); c = ramp(['#fffbfb', '#fdf0f5', '#f8d6e6', '#e6aede', '#b27fdb', '#6d43ba', '#3a2190', '#23146c', '#1c1058'], s); w = noise3(P, 5.5, 4); c = mix(c, hexc('#8a56d2'), smooth(.54, .74, w) * smooth(.55, .85, s) * .45); return np.ones(len(A)), c, .16 * smooth(.45, 1., s)
+    s = dusk(A, P); c = ramp(['#fffbfb', '#fdf1f5', '#fbdce8', '#f3bfdc', '#d99bd0', '#b27cc6', '#8f61b2', '#74499e', '#623d8e'], s); w = noise3(P * V(1, 3.4, .9), 3.0, 4); cb = smooth(.52, .70, w) * smooth(.38, .62, s) * smooth(1.0, .72, s); c = mix(c, hexc('#ffc3d6'), cb * .55); return np.ones(len(A)), c, .13 * smooth(.45, 1., s) + .10 * cb
+def skinpt(y, z): return tuple(K.hit(V(.02, y, z), V(1, 0, 0), .5)[0])
+S3 = [(V(*skinpt(*p)), r) for p, r in (((.735, -.190), .058), ((.850, -.270), .078), ((.720, -.355), .050))]
 def m_night(A, N, q, P):
-    """Stars wake up along her flank, more and more toward the rump."""
-    s = dusk(A, P); o = np.zeros(len(P))
-    for cell, r, lo, sd in ((.060, .0072, .46, 7), (.034, .0036, .40, 11), (.105, .0120, .62, 19)): m_, _, _ = K.m_stars('#ffffff', cell, r, 1., None, sd)(A, N, q, P); o = np.maximum(o, m_ * smooth(lo, lo + .28, s))
-    return o * smooth(.33, .44, A[:, 1]), '#fff6ff', .95
-LEP = [(.010, -.300), (.095, -.235), (.120, -.345), (.030, -.415), (-.060, -.330), (-.120, -.235), (-.030, -.170)]      # her own constellation on the haunch: a small dancing hare
-def skinpt(y, z): return tuple(K.hit(V(.02, .665 + y, z), V(1, 0, 0), .5)[0])
-LP = [skinpt(*p) for p in LEP]
-def m_lines(A, N, q, P):
+    """The first three stars, the same arc as in the door."""
     o = np.zeros(len(A))
-    for i, j in ((0, 1), (1, 2), (2, 3), (3, 0), (0, 4), (4, 5), (0, 6)): a, c = V(*LP[i]), V(*LP[j]); x = c - a; u = np.clip(((A - a) @ x) / (x @ x), 0, 1); d = np.linalg.norm(A - a - x * u[:, None], axis=1); o = np.maximum(o, smooth(.0030, .0014, d) * smooth(.0, .16, u) * smooth(1., .84, u))
-    return o * .7, '#d9c2ff', .75
+    for c, r in S3: X = A - c; near = np.linalg.norm(X, axis=1) < r * 1.6; g = np.zeros(len(A)); u = np.sign(X[:, 2]) * np.hypot(X[:, 0], X[:, 2]); g[near] = spark(u[near], X[near, 1], r); o = np.maximum(o, g)
+    return o, '#fffaf0', .95
 def m_mist(A, N, q, P):
     """Below wrist and hock she turns into light."""
-    d1, _ = SPX.query(A); d2, _ = BPX.query(A); on = smooth(.060, .045, np.minimum(d1, d2)) * smooth(.36, .18, A[:, 1]); return on, ramp(['#fffdff', '#efe4ff', '#c9b0f6', '#a98ae8'], (A[:, 1] - .03) / .32), .30 + .55 * smooth(.27, .04, A[:, 1])
+    d1, _ = SPX.query(A); d2, _ = BPX.query(A); on = smooth(.060, .045, np.minimum(d1, d2)) * smooth(.36, .18, A[:, 1]); return on, ramp(['#fffdff', '#efe4ff', '#dcb8ea', '#b88ad0'], (A[:, 1] - .03) / .32), .30 + .55 * smooth(.27, .04, A[:, 1])
 def moonmark(A, N, q, P):
     d1, d2 = np.hypot(q[:, 0], (q[:, 1] - .118) * 1.), np.hypot(q[:, 0], q[:, 1] - .134); return smooth(.0330, .0308, d1) * smooth(.0290, .0310, d2) * (q[:, 2] > .05), '#ffc861', .6
 LIP = [tuple((K.hit(h(0, np.interp(a, [0, 25, 55, 80, 100, 125], [-.076, -.083, -.086, -.082, -.070, -.050]), .19), V(np.sin(D(a)), 0, np.cos(D(a))), .4)[0] - K.hc) / H) for a in range(1, 122, 8)]; LT = cKDTree(catmull(LIP, 300))
@@ -265,8 +256,8 @@ def m_lip(A, N, q, P): d, j = LT.query(np.c_[np.abs(q[:, 0]), q[:, 1:]], workers
 eq = lambda x, y: tuple((ep + (K.dec[0]['u'] * x + K.dec[0]['v'] * y) * K.dec[0]['z'] - K.hc) / H)
 def onskin(x, y): p = V(*eq(x, y)); q, _ = K.hit(h(*p) - ed * .09 * H, ed, .3); return tuple((q - K.hc) / H)
 K.coat('#fdf4f8', '#fffafc', '#fffdfd', 'fur', .030, .34, tone=.04, gap=.08, nose=None, mouthc='#f3e2ec', marks=[
-    m_dusk, K.m_head('#f9d3e6', (.100, .078, .115), (.080, .040, .070), .9), K.m_head('#ffc6da', (.088, -.052, .155), (.050, .030, .070), .9), m_night, m_lines, m_mist, moonmark,
-    K.m_line('#7a4fc0', [onskin(1.05, .40), onskin(1.42, .60), onskin(1.80, .92)], .0075, head=True), K.m_dots('#ffcf6e', [onskin(-.30, -.98), onskin(.12, -1.04), onskin(.52, -.96)], [.0042, .0056, .0042], .8, head=True),
+    m_dusk, K.m_head('#f9d3e6', (.100, .078, .115), (.080, .040, .070), .9), K.m_head('#ffc6da', (.088, -.052, .155), (.050, .030, .070), .9), m_night, m_mist, moonmark,
+    K.m_line('#8f61b2', [onskin(1.05, .40), onskin(1.42, .60), onskin(1.80, .92)], .0075, head=True), K.m_dots('#ffcf6e', [onskin(-.30, -.98), onskin(.12, -1.04), onskin(.52, -.96)], [.0042, .0056, .0042], .8, head=True),
     K.m_head('#f08fb4', (0, -.022, .296), (.0205, .0130, .020), .12), K.m_line('#c98ab0', [(0, -.040, .300), (0, -.056, .299), (0, -.069, .296)], .0030, head=True, taper=False), m_lip])
 # ================================================================ the pose: she has just stepped out. One paw stays in the air, held one beat too long, chin high
 def euler(R): return [float(np.arctan2(R[2, 1], R[2, 2])), float(-np.arcsin(np.clip(R[2, 0], -1, 1))), float(np.arctan2(R[1, 0], R[0, 0]))]

@@ -42,7 +42,7 @@ export class Chart {
   }
   /** known: function(region id) -> has the player been there. Paints the finished picture. */
   async paint(known) {
-    if (this.job) { this.again = known; return this.job; } this.job = (async () => { if (!this.ready) await this.prepare(); do { this.again = null; await this.ink(known); if (this.again) known = this.again; } while (this.again); })(); try { await this.job; } finally { this.job = null; } return this.canvas;
+    if (this.job) { this.again = known; await this.job; return this.canvas; } this.job = (async () => { if (!this.ready) await this.prepare(); do { this.again = null; await this.ink(known); if (this.again) known = this.again; } while (this.again); })(); try { await this.job; } finally { this.job = null; } return this.canvas;
   }
   async ink(known) {
     const rest = breath(), c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), o = im.data, A = this.land3, B = this.dim3, id = this.id, see = IDS.map((n) => (known(n) ? 1 : 0)), all = see.every(Boolean), F = new Float32Array(S * S); for (let k = 0; k < S * S; k++) F[k] = see[id[k]];

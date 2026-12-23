@@ -1,4 +1,5 @@
 // How one creature moves: starts from its size, body and temper, then takes what data/motion.json says about it.
+import { isFlightless } from '../grounded.js';
 import { clamp, lerp } from './math.js';
 
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
@@ -13,8 +14,8 @@ const IDLES = {
   swim: { fierce: 'drift look', proud: 'drift', calm: 'drift', curious: 'drift look rollover', shy: 'drift look' },
 };
 /** Birds that cannot fly. Those that row under water with their wings have stiff blades that never fold. motion.json may say it for one creature: "flightless": true or false, "stiff": true or false. */
-const GROUNDED = /penguin|great auk|ostrich|\bemu\b|cassowary|\brhea\b|\bdodo\b/, BLADES = /penguin|great auk/;
-export const isFlightless = (rec, m = {}) => m?.flightless ?? GROUNDED.test(String(rec?.animal || '').toLowerCase());
+const BLADES = /penguin|great auk/;
+export { isFlightless };
 const list = (x) => (Array.isArray(x) ? x : String(x || '').split(/\s+/).filter(Boolean));
 export const DEFAULTS = Object.freeze({
   weight: 0.4, energy: 0.5, tempo: 1, stride: 1, maxStep: 2.9, lift: 1, gallopAt: 1.55, noGallop: false, hop: 0, bound: 0, sway: 1, bounce: 1, roll: 1, steady: 0.7, bob: 0, look: 1,

@@ -207,7 +207,7 @@ export class Rings {
   // ---- calling and wearing ----------------------------------------------------------------------------------
   get busy() { return !!this.scene; }
   lock(name) { this.scene = name; const p = this.g.player; this.float = name === 'wear' && p.pos.y - Math.max(this.g.world.groundAt(p.pos.x, p.pos.y + 0.5, p.pos.z), this.g.world.waterAt?.(p.pos.x, p.pos.z) ?? -Infinity) > 1.6; // the ring carries you when you put it on in the air
-    p.controlled = false; p.vel?.set(0, 0, 0); this.hold = p.pos.clone(); this.g.bus.emit('ring:scene', { name, on: true }); }
+    p.controlled = false; p.vel?.set(0, 0, 0); if (this.float && p.state === 'glide') { p.walker?.glider?.open?.(false); p.state = 'air'; } this.hold = p.pos.clone(); this.g.bus.emit('ring:scene', { name, on: true }); }
   unlock() { const n = this.scene; this.scene = null; this.hold = null; this.float = false; this.g.player.controlled = true; this.g.bus.emit('ring:scene', { name: n, on: false }); }
   spot(d, a = 0) { const p = this.g.player, y = Math.atan2(p.aim.x, p.aim.z) + a, v = new THREE.Vector3(p.pos.x + Math.sin(y) * d, p.pos.y, p.pos.z + Math.cos(y) * d); this.g.world.collide?.(v, 1.2); v.y = this.g.world.groundAt(v.x, p.pos.y + 2, v.z); if (Math.abs(v.y - p.pos.y) > 4) { v.copy(p.pos); } return v; }
   async spawn(r, pos) {
@@ -305,7 +305,7 @@ export class Rings {
   }
 
   /** Keeps the bodies of the three equipped rings in memory, one after the other, so that a transformation never waits for a file. */
-  foresee() { if (!this.fetchBody || this.scene || this.fetching) return; this.look3 = ((this.look3 ?? this.active ?? 0) + 1) % 3; const r = this.owned?.find((q) => q.uid === this.equipped[this.look3]); if (!r) return; this.fetching = true; this.fetchBody(r.id, Math.min(3, r.stage)).catch(() => null).finally(() => { this.fetching = false; }); }
+  foresee() { if (!this.fetchBody || this.scene || this.fetching) return; let r = null; for (let i = 0; i < 3 && !r; i++) { this.look3 = this.look3 === undefined ? this.active : (this.look3 + 1) % 3; r = this.get(this.equipped[this.look3]); } if (!r) { this.look3 = undefined; return; } this.fetching = true; this.fetchBody(r.id, Math.min(3, r.stage)).catch(() => null).finally(() => { this.fetching = false; }); }
   /** A change high in the air ends in the air: people open the glider, creatures with wings beat them. It waits until the player has taken over the new body. */
   spread() { const p = this.g.player; try { if (p.mode === 'creature') { const b = p.beast, pw = b?.pw; if (pw?.fly && b.state !== 'fly' && b.state !== 'swim') b.takeWing?.(pw); } else if (p.state !== 'swim' && p.pos.y - this.g.world.groundAt(p.pos.x, p.pos.y, p.pos.z) > 2) p.walker?.toGlide?.(); } catch (e) { report(e, 'wings'); } }
   update(dt) {
@@ -315,7 +315,7 @@ export class Rings {
       if (I.hit('nextRing')) this.nextRing(); else if (I.hit('throw')) { if (this.companion && this.companionRing === this.current) this.recall(); else this.throwRing(); } else if (I.hit('wear')) { if (this.worn && this.worn === this.current) this.unwear(); else this.wear(); } else if (I.hit('transform') && !(this.form && this.bestForm() <= this.form)) this.transform(); // once transformed, the same key is the finisher (combat)
     }
     if (this.form) { this.formLeft -= dt; this.anim.formTick(clamp(this.formLeft / this.formTime)); if (this.formLeft <= 0 && !this.busy) this.endForm(); } else if (this.formRest > 0) this.formRest -= dt;
-    this.anim.update(dt); this.tick(dt); if ((this.soon = (this.soon ?? 0.5) - dt) <= 0) { this.soon = 1.2; this.foresee(); }
+    this.anim.update(dt); this.tick(dt); if ((this.soon = (this.soon ?? 0.5) - dt) <= 0) { this.soon = 0.4; this.foresee(); }
     if (this.queue.length && !this.busy && !this.loading && !this.recalling && !g.combat?.boss && !g.combat?.inFight && !g.ui?.current && !this.form && p.alive && p.controlled !== false) { this.calm = (this.calm || 0) + dt; if (this.calm > 2.2) { this.calm = 0; this.evolve(this.queue[0]); } } else this.calm = 0;
   }
   /** Slow needs: about 45 minutes of play from full to hungry, faster when out. Life comes back inside the ring. */

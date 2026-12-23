@@ -1,0 +1,126 @@
+// The wonder layer: what makes a creature more than an animal. Light travels along its glowing lines and follows its mood, marked parts of the skin open into another sky, marked ends dissolve,
+// orbs circle, a soft rim in the class colour shows it at dusk, and its steps leave something behind for a moment.
+//   attachWonder(info, root, template, cls)   called once by creatures/model.js for every loaded copy. The artists' marks come from the file (tools/forge/wonder.py, MAGIC.md "How to mark magic for the game").
+//   info.wonder.mood = 'calm' | 'angry' | 'hurt' | 'sleep' | 'faint'     set by the game loop below; films may set it themselves (info.wonder.hold = true keeps it)
+//   new Wonders(fx).update(dt)                moods, drifting motes and traces of all living copies
+import * as THREE from 'three';
+import { SKYLIB, SKIES } from './wonder_sky.js';
+import { Pool, material, U } from './gpu.js';
+import { T } from './atlas.js';
+import { pal } from './palette.js';
+
+const LIVE = new Set(), DUSK = { value: 0 }, SOFT = { mist: 1, smoke: 1, light: 1 };
+const MOOD = { calm: [0.30, 0.45, 1, 0], angry: [1.15, 1, 1.3, 0], hurt: [0.7, 0.7, 0.8, 0.75], sleep: [0.12, 0.3, 0.38, 0], faint: [0.05, 0, 0.12, 0] }; // speed, how deep the wave is, brightness, flicker
+const v = new THREE.Vector3(), w = new THREE.Vector3(), c = new THREE.Color(), m4 = new THREE.Matrix4(), m5 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
+const hash = (s) => { let h = 7; for (const k of String(s)) h = (h * 31 + k.charCodeAt(0)) % 9973; return h / 9973; };
+
+// ---------------------------------------------------------------- the skin
+const FHEAD = /* glsl */`uniform vec4 uWM,uWZ,uWR; varying vec2 vWo;
+`, WINDOW = /* glsl */`uniform vec4 uWH,uWE; uniform vec3 uWA,uWB,uWC;
+float wat(float y,float x){ return atan(y,x); }
+`;
+function dress(m, u, o) {
+  const old = m.onBeforeCompile, key = m.customProgramCacheKey?.() || '', win = o.sky && m.metalnessMap, id = 'W' + (win ? o.sky : '') + (o.ends ? (o.soft ? 's' : 'h') : '') + (o.flow ? 'f' : ''); if (o.ends) m.side = THREE.DoubleSide;
+  m.onBeforeCompile = function (s, R) {
+    old?.call(m, s, R); Object.assign(s.uniforms, u);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 _wonder; varying vec2 vWo; uniform vec4 uWM,uWZ;').replace('#include <skinning_vertex>', `#include <skinning_vertex>\nvWo=_wonder;${o.flow ? ' if(_wonder.y>.002){ float wq=dot(transformed-uWZ.xyz,vec3(2.1,3.7,2.9))*uWZ.w; float wk=_wonder.y*_wonder.y/uWZ.w*.030*(.8+.5*uWM.y); transformed+=normalize(objectNormal)*(sin(uWM.w*2.1-wq*3.1)+.5*sin(uWM.w*3.7-wq*5.3+1.7))*wk; transformed.y+=wk*.6*sin(uWM.w*1.6-wq*2.3); }' : ''}`);
+    let f = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FHEAD + (win || o.ends ? (win ? WINDOW : 'uniform vec3 uWB,uWC; float wat(float y,float x){ return atan(y,x); }\n') + SKYLIB : '') + (win ? SKIES[o.sky] : ''));
+    if (o.ends) f = f.replace('#include <color_fragment>', `#include <color_fragment>\n float wBurn=0.; if(vWo.x>.002){ vec3 wq=(vCr-uWZ.xyz)*uWZ.w*11.; float wa=wend(wq.x,wq.y,-wq.z,vWo.x,uWM.w*.4,${o.soft ? '0.' : '1.'}); ${o.soft ? 'float wd=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); if(wa<=wd*.96+.02) discard; wBurn=vWo.x*ss(1.,.35,wa)*.5;' : 'if(wa<.5) discard; wBurn=vWo.x*ss(1.,.2,wend(wq.x,wq.y,-wq.z,min(1.,vWo.x+.07),uWM.w*.4,1.));'} }`);
+    f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n { float wl=distance(vCr,uWZ.xyz)*uWZ.w; float wv=.5+.5*cos(6.2832*(wl*1.5-uWM.x)); totalEmissiveRadiance*=uWM.z*(1.-.30*uWM.y+uWM.y*.95*wv*wv*wv); }');
+    f = f.replace('vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;', `vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance; { vec3 wn3=normalize(vNormal); float wf3=1.-saturate(abs(dot(normalize(vViewPosition),wn3)));
+${o.ends ? 'if(!gl_FrontFacing&&vWo.x>.002) outgoingLight=mix(uWB,uWC,.35+.5*vWo.x)*(.75+.35*wf3); outgoingLight+=mix(uWB,uWC,.65)*wBurn;' : ''}
+${win ? `float ww=wcover(texture2D(metalnessMap,vMetalnessMapUv).b); if(ww>.002){ vec2 wd=(-vViewPosition-uWH.xyz).xy*uWH.w+wn3.xy*.07; outgoingLight=mix(outgoingLight,wpane(wsky(wd.x,wd.y,uWE.x,uWE.y,uWE.z,uWA,uWB,uWC),texture2D(metalnessMap,vMetalnessMapUv).b,wf3*wf3,uWC)*uWE.w,ww); }` : ''}
+ outgoingLight+=uWR.rgb*uWR.a*wf3*wf3*wf3*(.6+.4*wn3.y); }`);
+    s.fragmentShader = f;
+  };
+  m.customProgramCacheKey = () => key + id; m.needsUpdate = true;
+}
+/** the shadow of a creature must not show the ends that have dissolved */
+let shade = null; function thinShadow() { if (shade) return shade; shade = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); shade.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 _wonder; varying float vWd;').replace('#include <skinning_vertex>', '#include <skinning_vertex>\nvWd=_wonder.x;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWd;').replace('#include <map_fragment>', '#include <map_fragment>\nif(vWd>.55) discard;'); }; shade.customProgramCacheKey = () => 'wonder-shadow'; return shade; }
+
+// ---------------------------------------------------------------- one copy
+/** three or more bones called orb0, orb1 ... that share a parent circle round their common middle; one or two hover where they are */
+function orbits(tpl) {
+  if (tpl.userData.orbits) return tpl.userData.orbits; const by = new Map(), out = []; tpl.updateMatrixWorld(true); tpl.traverse((o) => { if (o.isBone && /^orb\d*$/.test(o.name)) { const l = by.get(o.parent) || []; l.push(o); by.set(o.parent, l); } });
+  for (const [p, l] of by) { const P = l.map((o) => o.position.clone()), mid = new THREE.Vector3(); for (const a of P) mid.add(a); mid.divideScalar(P.length); let ax = null; if (P.length > 2) { ax = new THREE.Vector3(); for (let i = 0; i < P.length; i++) ax.add(v.subVectors(P[i], mid).cross(w.subVectors(P[(i + 1) % P.length], mid)).clone()); if (ax.length() < 1e-6) ax.set(0, 1, 0); ax.normalize(); } out.push({ parent: p.name, names: l.map((o) => o.name), mid, ax }); } return (tpl.userData.orbits = out);
+}
+export function attachWonder(info, root, tpl, cls = 'light') {
+  if (!root || !info?.materials || info.far) return null; let W = null; tpl.traverse((o) => { W ||= o.userData?.wonder; }); const P = pal(cls), size = W?.size || Math.max(info.height, info.length), own = W?.colors && !info.placeholder, V = info.rec?.variant || info.variant;
+  const col = (i, d) => { c.set(own && !V ? W.colors[i] : '#000'); return own && !V ? new THREE.Vector3(c.r, c.g, c.b) : new THREE.Vector3(...d); }, A = col(0, P.deep), B = col(1, P.main), C = col(2, P.hot); if (V?.tones) [A, B, C].forEach((q, i) => { c.set(V.tones[i]); q.set(c.r, c.g, c.b); }); if (V?.glow) { c.set(V.glow); C.set(c.r, c.g, c.b).lerp(w.set(1, 1, 1), 0.25); }
+  const bones = info.meshes[0].skeleton.bones, bone = (n) => bones.find((b) => b.name === n), h = W?.heart, H = (h && bone(h[0])) || bone('chest') || bone('spine') || bones[0], off = h && H.name === h[0] ? new THREE.Vector3(h[1], h[2], h[3]) : new THREE.Vector3(), seed = hash(info.id) * 40; root.updateWorldMatrix(true, true);
+  const rest = v.copy(off).applyMatrix4(H.matrixWorld).applyMatrix4(m4.copy(root.matrixWorld).invert()).clone();
+  const u = { uWM: { value: new THREE.Vector4(seed, 0.45, 1, seed) }, uWZ: { value: new THREE.Vector4(rest.x, rest.y, rest.z, 1 / size) }, uWR: { value: new THREE.Vector4(P.main[0] * 0.55 + P.hot[0] * 0.45, P.main[1] * 0.55 + P.hot[1] * 0.45, P.main[2] * 0.55 + P.hot[2] * 0.45, 0) }, uWH: { value: new THREE.Vector4(0, 0, 0, 1) }, uWE: { value: new THREE.Vector4(0, 0, seed, 1) }, uWA: { value: A }, uWB: { value: B }, uWC: { value: C } };
+  const o = { sky: W?.sky && SKIES[W.sky] ? W.sky : null, ends: !!W?.ends, soft: !!SOFT[W?.into], flow: !!W?.flow }; for (const m of info.materials) if (!m.userData.eye) dress(m, u, o); if (o.ends) for (const m of info.meshes) if (!m.userData.eye) m.customDepthMaterial = thinShadow();
+  const rings = orbits(tpl).map((r) => ({ ...r, on: bone(r.names[0])?.parent, list: r.names.map((n) => { const b = bone(n); return bones.map((q, k) => { while (q && q !== b && q.isBone) q = q.parent; return q === b ? k : -1; }).filter((k) => k >= 0); }) })), S = { info, root, W, u, cls, size, seed, mood: 'calm', hold: false, rim: 0, now: MOOD.calm.slice(), last: performance.now() / 1000, ex: 0, spots: (W?.spots || []).map((s) => [bone(s[0]), new THREE.Vector3(s[1], s[2], s[3])]).filter((s) => s[0]), pulse: W?.pulse ?? 1, seen: 0, next: Math.random(), foot: null };
+  // orbs: turned on the graphics side only, so the animator's bones stay as they are
+  if (rings.length) for (const sk of new Set(info.meshes.map((m) => m.skeleton))) { const base = sk.update; sk.update = function () { base.call(this); const D = this.boneMatrices; for (const r of rings) if (r.on) r.list.forEach((own_, i) => { const t = S.u.uWM.value.w; if (r.ax) { m4.makeTranslation(r.mid.x, r.mid.y, r.mid.z).multiply(m5.makeRotationFromQuaternion(q4.setFromAxisAngle(r.ax, t * 0.55))).multiply(m5.makeTranslation(-r.mid.x, -r.mid.y, -r.mid.z)); } else m4.identity(); const y = Math.sin(t * 1.3 + i * 2.1) * size * 0.012; m4.premultiply(m5.makeTranslation(0, y, 0)); m4.premultiply(r.on.matrixWorld).multiply(m5.copy(r.on.matrixWorld).invert()); for (const k of own_) m5.fromArray(D, k * 16).premultiply(m4).toArray(D, k * 16); }); if (this.boneTexture) this.boneTexture.needsUpdate = true; }; }
+  const see = (ren, scene, cam) => {
+    const now = performance.now() / 1000, dt = Math.min(0.1, now - S.last), M = u.uWM.value; if (dt > 0) { S.last = now; const to = MOOD[S.mood] || MOOD.calm, k = 1 - Math.exp(-dt * 3); for (let i = 0; i < 4; i++) S.now[i] += (to[i] - S.now[i]) * k; M.x = (M.x + dt * S.now[0]) % 1000; M.w += dt; M.y = S.now[1] * S.pulse; const fl = S.now[3] > 0.02 ? 1 - S.now[3] * Math.max(0, Math.sin(M.w * 23) * Math.sin(M.w * 7.3 + 1) - 0.1) : 1; M.z = S.now[2] * fl; u.uWR.value.w = S.rim; u.uWE.value.z += dt * (0.7 + 0.5 * S.now[0]); u.uWE.value.w = (0.5 + 0.5 * Math.min(1.15, S.now[2])) * (0.4 + 0.6 * fl); }
+    S.seen = now; if (!o.sky) return; const e = v.copy(off).applyMatrix4(H.matrixWorld), sc = root.matrixWorld.getMaxScaleOnAxis() || 1; w.setFromMatrixPosition(cam.matrixWorld).sub(e); let a = Math.atan2(w.x, w.z); a += Math.round((S.ex - a) / (Math.PI * 2)) * Math.PI * 2; S.ex = a; u.uWE.value.x = a; u.uWE.value.y = Math.atan2(w.y, Math.hypot(w.x, w.z)); e.applyMatrix4(cam.matrixWorldInverse); u.uWH.value.set(e.x, e.y, e.z, 1 / (sc * (W.span || size)));
+  };
+  for (const m of info.meshes) if (!m.userData.eye) m.onBeforeRender = see; const end = info.dispose; info.dispose = () => { LIVE.delete(S); end?.(); }; LIVE.add(S); return (info.wonder = S);
+}
+
+// ---------------------------------------------------------------- traces: small pictures that lie on the slope where a foot came down
+const KINDS = ['blossoms', 'leaves', 'frost', 'embers', 'ripples', 'light', 'stars', 'dust', 'bubbles', 'sparks', 'shadow', 'mist'];
+const TVS = /* glsl */`
+attribute vec4 i0,i1,i2,i3; // centre birth | slope x z radius life | colour kind | colour2 seed
+varying vec2 vP; varying vec4 vA,vB; varying vec2 vT;
+void main(){ float age=uT-i0.w,u=age/i1.w; if(age<0.||u>=1.){ gl_Position=GONE; return; } vP=position.xy; vec2 d=position.xy*i1.z; vec4 mv=viewMatrix*vec4(i0.x+d.x,i0.y+dot(d,i1.xy)+.035,i0.z+d.y,1.); mv.xyz*=1.-.010/max(1.,1.+length(mv.xyz)*.05); gl_Position=projectionMatrix*mv; vA=i2; vB=i3; vT=vec2(u,age); }`;
+const TFS = /* glsl */`
+varying vec2 vP; varying vec4 vA,vB; varying vec2 vT;
+void main(){ float r=length(vP); if(r>1.) discard; int k=int(vA.w+.5); float u=vT.x,t=vT.y,sd=vB.w; float out_=smoothstep(1.,.45,u); vec3 A=vA.rgb,B=vB.rgb,c=A; float a=0.,add=0.; vec2 p=rot(sd*6.283)*vP;
+  if(k<=1||k==6){ for(int i=0;i<5;i++){ float f=float(i),h=h1(f*3.1+sd*17.),g=h1(f*7.7+sd*5.); if(i==4&&h<.5) break; float an=f*2.4+h; vec2 o=vec2(cos(an),sin(an))*(.18+.52*g); float open=back(clamp((t-f*.07)*3.2,0.,1.)); vec2 q=rot(h*6.28)*(p-o); float R=(.17+.09*h)*open; if(R<.01) continue; float l=length(q)/R;
+      if(k==0){ float an5=atan(q.y,q.x); float pe=.62+.38*abs(cos(an5*2.5)); float s=smoothstep(pe,pe-.12,l); c=mix(c,mix(A,B,.25+.75*l),s); c=mix(c,vec3(1.,.72,.28),smoothstep(.30,.20,l)); a=max(a,s); }
+      else if(k==1){ q/=R; float w_=.42*(1.-q.x*q.x); float s=smoothstep(.0,.08,w_-abs(q.y)); c=mix(c,mix(A,B,.3+.6*step(0.,q.y))*(.75+.4*smoothstep(.05,.0,abs(q.y))),s); a=max(a,s); }
+      else { q/=R; float s=exp(-l*l*7.)+smoothstep(1.,.0,abs(q.x)+abs(q.y)*9.)+smoothstep(1.,.0,abs(q.y)+abs(q.x)*9.); s*=.6+.4*sin(t*4.+f*2.); c=B; a=max(a,s*.9); add=.9; } } if(k<2) c*=lit(); }
+  else if(k==2){ float an=atan(p.y,p.x),s6=abs(mod(an,PI/3.)-PI/6.); vec2 q=vec2(cos(s6),sin(s6))*r; float gr=outc(t*1.6); float arm=smoothstep(.03,.008,q.y)*step(r,.95*gr); float br=0.; for(int i=1;i<5;i++){ float x=float(i)*.2; vec2 b=q-vec2(x,0.); float d=abs(b.y-b.x*1.5)/1.8; br=max(br,smoothstep(.026,.006,d)*step(0.,b.y)*step(b.y,.24*(1.-x*.7))*step(x+.1,gr)); } float ha=smoothstep(.95*gr,.1,r)*.30; c=mix(A,B,.75); a=max(max(arm,br)*.95,ha); add=.12; }
+  else if(k==3){ float n=nz(p*.23+sd).g; float s=smoothstep(.95,.35,r+n*.3); float cr=smoothstep(.13,.0,abs(n-.5)); float hot=smoothstep(.75,.0,u); c=mix(vec3(.02,.010,.008),mix(A,B,hot*cr)*1.6,cr*hot); a=s*mix(.55,.95,cr*hot); add=cr*hot*.6; }
+  else if(k==4){ float e=0.; for(int i=0;i<3;i++){ float R=outc((t-float(i)*.22)/1.7)*.95; e=max(e,step(.02,R)*smoothstep(.055,.0,abs(r-R))*(1.-R)); } c=mix(A,B,.7); a=e*1.3; add=.35; }
+  else if(k==5){ float g=exp(-r*r*5.); float ri=smoothstep(.05,.0,abs(r-.30-.45*outc(t*.9)))*(1.-u); c=mix(A,B,.5+.5*g); a=g*.60+ri*.5; add=.85; }
+  else if(k==7){ float n=nz(p*.2+sd+t*.02).r; a=smoothstep(1.,.2,r+n*.4)*.40; c=A*lit(); }
+  else if(k==8){ for(int i=0;i<5;i++){ float f=float(i),h=h1(f*3.1+sd*17.); float an=f*2.4+h; vec2 q=p-vec2(cos(an),sin(an))*(.2+.5*h1(f*7.7+sd)); float R=(.08+.10*h)*step(t,1.+h*2.); float l=length(q); a=max(a,smoothstep(.02,.0,abs(l-R))*step(.02,R)+smoothstep(R,R*.6,l)*.15); } c=mix(A,B,.8); add=.3; }
+  else if(k==9){ float s=floor(t*11.); float n=nz(p*.35+vec2(h1(s+sd),h1(s+3.))).g; a=smoothstep(.05,.0,abs(n-.55))*smoothstep(1.,.3,r)*step(.35,h1(s*1.7+sd)); c=mix(A,B,.6); add=.9; }
+  else if(k==10){ float n=nz(rot(r*2.-t*.3)*p*.2+sd).r; a=smoothstep(1.,.25,r+n*.5)*.72; c=mix(vec3(.006,.004,.016),A*.6,smoothstep(.55,.9,n)); }
+  else { float n=nz(p*.14+sd+t*.03).r; a=smoothstep(1.,.0,r+(n-.5)*.7)*.42; c=mix(A,B,n); add=.2; }
+  a*=out_*smoothstep(0.,.03,u); if(a<.004) discard; put(c,a,add); }`;
+class Traces {
+  constructor(fx, parent, cap) { this.fx = fx; this.base = new THREE.PlaneGeometry(2, 2); this.pool = new Pool(parent, this.base, 4, cap, material(TVS, TFS, { offset: -2, side: THREE.DoubleSide }), { order: 9, name: 'traces', ring: true }); }
+  add(kind, x, y, z, r, life, a, b) { const g = this.fx.ground, f = (X, Z) => { const h = g.at(X, y + 0.5, Z); return Math.abs(h - y) < r * 1.4 ? h : y; }, now = this.fx.time, i = this.pool.slot(now, now + life), k = i * this.pool.F, D = this.pool.data, wet = kind === 4 || kind === 8; D[k] = x; D[k + 1] = y; D[k + 2] = z; D[k + 3] = now; D[k + 4] = wet ? 0 : (f(x + r * 0.7, z) - f(x - r * 0.7, z)) / (1.4 * r); D[k + 5] = wet ? 0 : (f(x, z + r * 0.7) - f(x, z - r * 0.7)) / (1.4 * r); D[k + 6] = r; D[k + 7] = life; D[k + 8] = a.x; D[k + 9] = a.y; D[k + 10] = a.z; D[k + 11] = kind; D[k + 12] = b.x; D[k + 13] = b.y; D[k + 14] = b.z; D[k + 15] = Math.random(); }
+  dispose() { this.pool.dispose(); this.base.dispose(); }
+}
+
+// ---------------------------------------------------------------- what drifts off a creature
+const DRIFT = { // tile, life, size (share of the creature), and how it moves
+  mist: { tile: [T.dust, T.puff, 5], life: [1.6, 2.8], size: [0.05, 0.09], grow: [1.8, 2.6], speed: [0.02, 0.12], up: [0.02, 0.12], turb: 0.12, erode: 0.7, alpha: 0.30, fade: 0.35, spin: [0.1, 0.4], add: 0.2, k: 0.9 },
+  smoke: { tile: [T.dust, 5, 6], life: [1.4, 2.4], size: [0.04, 0.08], grow: [2, 2.8], speed: [0.02, 0.1], up: [0.15, 0.4], turb: 0.15, erode: 0.8, alpha: 0.42, fade: 0.3, spin: [0.1, 0.5], add: 0, k: 0.35 },
+  snow: { tile: T.flake, life: [1.6, 3], size: [0.010, 0.022], speed: [0.03, 0.15], up: [-0.3, -0.1], turb: 0.3, spin: [0.4, 1.6], add: 0.4, fade: 0.25, k: 1.2 },
+  embers: { tile: [T.spark, T.glow], life: [0.9, 1.9], size: [0.007, 0.014], grow: 0.4, speed: [0.05, 0.25], up: [0.3, 0.9], turb: 0.4, add: 1, stretch: 0.06, fade: 0.1, k: 2 },
+  sparks: { tile: [T.zig, T.spark, T.zig + 1], life: [0.14, 0.32], size: [0.018, 0.045], speed: [0.1, 0.8], add: 0.95, fade: 0.02, k: 2 },
+  petals: { tile: T.petal, life: [2, 3.4], size: [0.014, 0.026], speed: [0.05, 0.25], up: [-0.1, 0.15], g: -0.25, turb: 0.4, spin: [0.6, 2.4], fade: 0.15, vary: 0.2, k: 1 },
+  leaves: { tile: [T.leaf, T.leaf, T.maple], life: [2, 3.4], size: [0.014, 0.028], speed: [0.05, 0.25], up: [-0.1, 0.15], g: -0.3, turb: 0.45, spin: [0.6, 2.6], fade: 0.12, vary: 0.35, k: 1 },
+  bubbles: { tile: T.bubble, life: [1.4, 2.8], size: [0.010, 0.026], grow: 1.25, speed: [0.03, 0.15], up: [0.2, 0.5], turb: 0.25, add: 0.3, fade: 0.1, k: 1.1 },
+  paper: { tile: T.chip, life: [1.8, 3], size: [0.014, 0.026], speed: [0.05, 0.25], up: [0, 0.25], g: -0.12, turb: 0.4, spin: [0.8, 3], fade: 0.12, vary: 0.15, k: 1 },
+  stars: { tile: [T.star4, T.star4, T.glint], life: [1.1, 2.4], size: [0.012, 0.030], grow: 0.5, speed: [0.02, 0.14], up: [0.02, 0.2], turb: 0.12, spin: [0.2, 0.8], add: 0.9, fade: 0.3, k: 1.7 },
+  feathers: { tile: T.feather, life: [2.2, 3.6], size: [0.018, 0.034], speed: [0.04, 0.2], up: [-0.1, 0.1], g: -0.2, turb: 0.45, spin: [0.3, 1.4], fade: 0.12, k: 1 },
+  light: { tile: [T.glow, T.spark], life: [1, 2.2], size: [0.008, 0.018], grow: 0.4, speed: [0.02, 0.14], up: [0.08, 0.35], turb: 0.25, add: 1, fade: 0.3, k: 1.7 },
+};
+const LEAVE = { fire: 'embers', water: 'ripples', ice: 'frost', earth: 'dust', leaf: 'leaves', magic: 'stars', sky: 'mist', electric: 'sparks', fairy: 'blossoms', dark: 'shadow', light: 'light', poison: 'bubbles' }, LAST = { blossoms: 4.5, leaves: 4.5, frost: 4, embers: 3, ripples: 2.2, light: 2.4, stars: 2.6, dust: 1.6, bubbles: 2.6, sparks: 0.7, shadow: 2.6, mist: 2.4 };
+export class Wonders {
+  constructor(fx, parent, low) { this.fx = fx; this.low = low; this.traces = new Traces(fx, parent, low ? 24 : 48); this.who = new Map(); this.steps = 0; this.puffs = 0; this.tick = 0; this.cam = new THREE.Vector3(); }
+  get pool() { return this.traces.pool; }
+  preset(S) { if (S.pre) return S.pre; const D = DRIFT[S.W.into], B = S.u.uWB.value, C = S.u.uWC.value, k = D.k, up = (a) => (Array.isArray(a) ? a.map((q) => q * S.size) : (a || 0) * S.size); return (S.pre = { ...D, size: up(D.size), speed: up(D.speed), up: up(D.up), g: D.g ? D.g * S.size : 0, turb: D.turb * S.size * 0.5, shape: 'sphere', soft: true, a: [B.x * k, B.y * k, B.z * k], b: [C.x * k, C.y * k, C.z * k] }); }
+  update(dt) {
+    const g = this.fx.g, h = g.world?.hour ?? 12, day = Math.min(1, Math.max(0, (h - 5.6) / 1.6)) * Math.min(1, Math.max(0, (19.6 - h) / 1.8)); DUSK.value = (1 - day) * 0.85 + 0.10; if (g.camera) this.cam.setFromMatrixPosition(g.camera.matrixWorld);
+    if (--this.tick < 0) { this.tick = 12; this.who.clear(); for (const o of g.creatures?.list || []) if (o.view?.info) this.who.set(o.view.info, o); } const most = this.low ? 14 : 30; this.steps = Math.min(4, this.steps + dt * (this.low ? 5 : 10)); this.puffs = Math.min(6, this.puffs + dt * most * this.fx.density); const now = performance.now() / 1000;
+    for (const S of LIVE) {
+      if (now - S.seen > 0.5) { S.foot = null; continue; } const o = this.who.get(S.info); S.rim = o ? DUSK.value : 0.1; if (!S.hold && o) S.mood = o.alive === false || o.hp <= 0 ? 'faint' : o.view.loop === 'sleep' ? 'sleep' : o.hp < o.maxHp * 0.3 ? 'hurt' : o.brain || o.anger > 0.5 || o.view.shine > 0.4 ? 'angry' : 'calm';
+      w.setFromMatrixPosition(S.root.matrixWorld); const far = w.distanceTo(this.cam), sc = S.root.matrixWorld.getMaxScaleOnAxis(); if (far > 45 || !S.root.parent) continue;
+      if (S.W?.into && S.spots.length && far < 28 && (S.next -= dt) < 0) { const hot = S.mood === 'angry' ? 2.2 : S.mood === 'sleep' ? 0.35 : 1; S.next = (0.32 + Math.random() * 0.34) / hot * (far > 14 ? 1.7 : 1); if (this.puffs >= 1 && S.mood !== 'faint') { this.puffs -= 1; const s = S.spots[(Math.random() * S.spots.length) | 0]; v.copy(s[1]).applyMatrix4(s[0].matrixWorld); this.fx.sprites.spray(this.preset(S), v.x, v.y, v.z, 1, sc, null, S.size * sc * 0.02); } }
+      if (!o || o.worn && !o.pos) continue; const kind = S.W?.trace || LEAVE[S.cls]; if (kind === 'none' || far > 32) continue; const step = Math.max(0.7, S.size * sc * 0.42); if (!S.foot) { S.foot = w.clone(); continue; }
+      if (S.foot.distanceToSquared(w) < step * step) continue; const side = (S.side = -(S.side || 1)), dx = w.x - S.foot.x, dz = w.z - S.foot.z, L = Math.hypot(dx, dz) || 1; S.foot.copy(w); if (L > step * 4 || this.steps < 1 || o.medium === 'air') continue; const x = w.x - dz / L * side * S.info.radius * sc * 0.45, z = w.z + dx / L * side * S.info.radius * sc * 0.45, y = this.fx.floorAt(x, w.y, z); if (Math.abs(y - w.y) > 0.7) continue; this.steps -= 1; const wet = (g.world.waterAt?.(x, z) ?? -1e9) >= y - 0.02, r = Math.min(1.5, Math.max(0.28, S.size * sc * 0.17)), n = wet ? 'ripples' : kind, B = S.u.uWB.value, C = S.u.uWC.value; this.traces.add(KINDS.indexOf(n), x, y, z, n === 'ripples' ? r * 1.5 : r, LAST[n] * (this.low ? 0.7 : 1), B, C);
+    }
+  }
+  dispose() { this.traces.dispose(); }
+}
+export const living = () => LIVE;

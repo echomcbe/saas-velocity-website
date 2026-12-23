@@ -91,6 +91,8 @@ if os.environ.get('WATER'):
     o.data.materials.append(mat('w', wf))
 if STUDIO:
     o.hide_render = True; fl = next(q for q in sc.objects if q.type == 'MESH' and q.name.startswith('Plane')); fl.is_shadow_catcher = True; sc.render.film_transparent = True; sc.render.image_settings.color_mode = 'RGBA'
+import wonder_stage; w_ = wonder_stage.words(src)  # magic marks (wonder.py): windows, dissolving ends. Models without marks: nothing happens
+if w_: wonder_stage.dress(sc, arm, cam, src, w_)
 sc.render.filepath = out; bpy.ops.render.render(write_still=True)
 from PIL import Image, ImageFilter
 im = Image.open(out)

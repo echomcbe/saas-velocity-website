@@ -5,12 +5,12 @@ import C from './words-camps.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), soft = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 // need: what they ask for. give: the clothes you get for it. do: what their hands are busy with.
 export const MORE = {
-  eskil: { tall: 1.76, sit: 1, do: 'mend', need: { fish: 1 }, give: 'bucket', buys: [[{ glass: 2 }, 3], [{ fish: 1 }, 3]], sells: [[{ peg: 1 }, 4]], swaps: [[{ wood: 2 }, { fish: 1 }], [{ feather: 2 }, { peg: 1 }]] },
-  runa: { tall: 1.71, do: 'post', give: 'blue', buys: [[{ feather: 1 }, 2], [{ berry: 4 }, 3]], sells: [[{ berry: 5 }, 4]], swaps: [[{ glass: 1 }, { feather: 2 }], [{ mush: 2 }, { berry: 4 }]] },
-  tobba: { tall: 1.62, do: 'staff', need: { bell: 1 }, give: 'wool', buys: [[{ rowan: 1 }, 2], [{ acorn: 4 }, 3]], sells: [[{ wood: 3 }, 2], [{ hide: 1 }, 9]], swaps: [[{ mush: 2 }, { rowan: 1 }], [{ berry: 6 }, { hide: 1 }]] },
-  signe: { tall: 1.53, do: 'basket', need: { mush: 3 }, give: 'earflap', buys: [[{ hide: 1 }, 6], [{ mush: 2 }, 3]], sells: [[{ hide: 1 }, 9], [{ mush: 3 }, 5]], swaps: [[{ feather: 3 }, { hide: 1 }], [{ meat: 1 }, { hide: 2 }]] },
-  halvard: { tall: 1.74, do: 'write', need: { meat: 1 }, give: 'felt', buys: [[{ quartz: 1 }, 3], [{ meat: 1 }, 8]], sells: [[{ wood: 4 }, 2]], swaps: [[{ wood: 3 }, { quartz: 2 }], [{ rowan: 1 }, { wood: 3 }]] },
-  lin: { tall: 1.66, do: 'coil', need: { peg: 2 }, give: 'goggles', buys: [[{ quartz: 1 }, 3], [{ berry: 4 }, 3]], sells: [[{ peg: 1 }, 5]], swaps: [[{ quartz: 1 }, { peg: 1 }], [{ meat: 1 }, { peg: 3 }]] }
+  eskil: { tall: 1.76, sit: 1, do: 'mend', need: { fish: 1 }, give: 'bucket', buys: [[{ glass: 2 }, 3], [{ fish: 1 }, 3]], sells: [[{ peg: 1 }, 4]], ammo: [[{ arrow: 3 }, 3, { fish: 1 }]], swaps: [[{ wood: 2 }, { fish: 1 }], [{ feather: 2 }, { peg: 1 }]] },
+  runa: { tall: 1.71, do: 'post', give: 'blue', buys: [[{ feather: 1 }, 2], [{ berry: 4 }, 3]], sells: [[{ berry: 5 }, 4]], ammo: [[{ arrow: 4 }, 4, { feather: 2 }]], swaps: [[{ glass: 1 }, { feather: 2 }], [{ mush: 2 }, { berry: 4 }]] },
+  tobba: { tall: 1.62, do: 'staff', need: { bell: 1 }, give: 'wool', buys: [[{ rowan: 1 }, 2], [{ acorn: 4 }, 3]], sells: [[{ wood: 3 }, 2], [{ hide: 1 }, 9]], ammo: [[{ shot: 2 }, 6, { rowan: 3 }]], swaps: [[{ mush: 2 }, { rowan: 1 }], [{ berry: 6 }, { hide: 1 }]] },
+  signe: { tall: 1.53, do: 'basket', need: { mush: 3 }, give: 'earflap', buys: [[{ hide: 1 }, 6], [{ mush: 2 }, 3]], sells: [[{ hide: 1 }, 9], [{ mush: 3 }, 5]], ammo: [[{ arrow: 4 }, 4, { hide: 1 }]], swaps: [[{ feather: 3 }, { hide: 1 }], [{ meat: 1 }, { hide: 2 }]] },
+  halvard: { tall: 1.74, do: 'write', need: { meat: 1 }, give: 'felt', buys: [[{ quartz: 1 }, 3], [{ meat: 1 }, 8]], sells: [[{ wood: 4 }, 2]], ammo: [[{ shot: 2 }, 6, { quartz: 2 }]], swaps: [[{ wood: 3 }, { quartz: 2 }], [{ rowan: 1 }, { wood: 3 }]] },
+  lin: { tall: 1.66, do: 'coil', need: { peg: 2 }, give: 'goggles', buys: [[{ quartz: 1 }, 3], [{ berry: 4 }, 3]], sells: [[{ peg: 1 }, 5]], ammo: [[{ arrow: 3 }, 4, { quartz: 1 }]], swaps: [[{ quartz: 1 }, { peg: 1 }], [{ meat: 1 }, { peg: 3 }]] }
 };
 for (const k in MORE) Object.assign(MORE[k], C.people[k], { id: k, wares: [] });
 export const PASTURE = { x: -22, z: 696, r: 9.5 }, BELL = { k: 1, i: 127, off: 2.6 }, ROPE = { x: 129.4, z: -78.6 }, NET = { x: -423.6, z: 856.4, yaw: 1.15 }, POLES = [[-160.6, 63.2], [-157.4, 58.6], [-164.4, 67.6]], MUSH = [[66.2, 636.2], [63.9, 638.4], [68.1, 639.4], [65.4, 633.4]];

@@ -139,28 +139,28 @@ export default {
   "intro": "I've got hides, a needle and several cold places. Time to join them up.",
   "items": {
    "hidehat": {
-    "name": "Shaggy hide cap",
-    "text": "Goes over the red hat. Now Dad's hat has a hat."
+    "name": "Buckskin cap",
+    "text": "Soft as a goat\u2019s ear, with flaps to match."
    },
    "hidecoat": {
-    "name": "Patchwork hide coat",
-    "text": "Warm as a goat shed, and the sleeves very nearly match."
+    "name": "Fringed buckskin coat",
+    "text": "Warm as a goat shed, and the fringe keeps the rain off. Mostly."
    },
    "hidecloak": {
-    "name": "Long hide cloak",
-    "text": "Stops the wind. From behind I'm a small haystack."
+    "name": "Long buckskin cloak",
+    "text": "Stops the wind. It swishes when I walk, so I walk more."
    },
    "hidelegs": {
-    "name": "Hide leg wraps",
-    "text": "Tied on with cord. My knees have never been so spoiled."
+    "name": "Fringed leggings",
+    "text": "Sewn down the side with sinew. My knees have never been so spoiled."
    },
    "hideboots": {
-    "name": "Soft hide boots",
-    "text": "Fur side in. My toes have withdrawn their complaint."
+    "name": "Tall moccasins",
+    "text": "Soft soles, a beaded toe, and laces round the ankle. My toes have withdrawn their complaint."
    },
    "mitts": {
-    "name": "Stiff hide mitts",
-    "text": "Both thumbs are on the right side. Don't tell Mum."
+    "name": "Buckskin mitts",
+    "text": "Both thumbs are on the right side. Don\u2019t tell Mum."
    }
   },
   "made": [
@@ -298,7 +298,7 @@ export default {
    ],
    "again": [
     "If a mushroom's very pretty, leave it where it is.",
-    "Fur goes inside. Yes, it looks worse. Are you off to a wedding?",
+    "Soft side goes inside. The fringe goes outside. Yes, it swishes. That is the point.",
     "Wax your thread. Candle end, old comb, whatever's nearest."
    ],
    "ask": "Ask who taught Signe to sew",

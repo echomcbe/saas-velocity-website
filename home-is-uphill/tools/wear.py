@@ -94,6 +94,135 @@ def ease_hands():
         t = (at3(H1 + 'Thumb3') - at3(H1 + 'Thumb1')).normalized(); q = t.cross((d + palm * .5).normalized())
         if q.length > 1e-3: q.normalize(); turn(H1 + 'Thumb1', q, math.radians(17)); turn(H1 + 'Thumb2', q, math.radians(9)); turn(H1 + 'Thumb3', q, math.radians(12))
 ease_hands()
+# the whole body, also the parts that clothes hide
+# strips of leather: root, which way it hangs, how long, how wide. The picture coordinates say how far along each strip is.
+rnd2 = np.random.default_rng(12)
+def strands(bm, L, uvl):
+    for p, d, side, ln, wd in L:
+        tag = 2 + float(rnd2.random()); ln *= .86 + .28 * float(rnd2.random()); side = side.normalized(); d = d.normalized(); d = (d + side * (float(rnd2.random()) - .5) * .22).normalized(); n = 3; prev = None
+        for i in range(n + 1):
+            t = i / n; c = p + d * ln * t + Vector((0, 0, -.012 * t * t)); w = wd * (1 - .45 * t) / 2; a, b = bm.verts.new(c - side * w), bm.verts.new(c + side * w)
+            if prev:
+                f = bm.faces.new((prev[0], prev[1], b, a)); f.smooth = True
+                for l, (u_, v_) in zip(f.loops, ((0, t - 1 / n), (1, t - 1 / n), (1, t), (0, t))): l[uvl].uv = (tag, v_)
+            prev = (a, b)
+def ring(tree, c, z, n, reach=.5):
+    out = []
+    for i in range(n):
+        a = i / n * math.tau; d = Vector((math.cos(a), math.sin(a), 0)); h = tree.ray_cast(Vector((c.x, c.y, z)) + d * reach, -d, reach)
+        if h[0] is not None: out.append((h[0], d))
+    return out
+def trim(bm, src, mw):
+    # a soft boot: folded cuff with a fringe, a second fringe at the ankle, and a lace tied in front
+    from mathutils.bvhtree import BVHTree
+    bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table(); tree = BVHTree.FromBMesh(bm); uvl = bm.loops.layers.uv.get('u') or bm.loops.layers.uv.new('u'); I = mw.inverted(); top = max(v.co.z for v in bm.verts); todo = []
+    for s in ('Left', 'Right'):
+        k, f = I @ J[s + 'Leg'], I @ J[s + 'Foot']; at = lambda z: f.lerp(k, max(0, min(1, (z - f.z) / (k.z - f.z))))
+        for z, drop, flare, m, fl in ((top - .014, .046, .012, 40, .066), (.148, .016, .007, 34, .052)):
+            A = ring(tree, at(z), z, m, .1); B = [(q[0] + q[1] * flare, q[1]) for q in ring(tree, at(z - drop), z - drop, m, .1)]
+            if len(A) != m or len(B) != m: print('   cuff ring', len(A), len(B)); continue
+            a0 = [bm.verts.new(p + d * .001 + Vector((0, 0, .004))) for p, d in A]; a1 = [bm.verts.new(p + d * .008 + Vector((0, 0, .002))) for p, d in A]; b = [bm.verts.new(p + Vector((0, 0, .003 * math.sin(i * 2.4)))) for i, (p, d) in enumerate(B)]
+            for i in range(m):
+                j = (i + 1) % m
+                for q in ((a0[i], a1[i], a1[j], a0[j]), (a1[i], b[i], b[j], a1[j])):
+                    fc = bm.faces.new(q); fc.smooth = True
+                    for l in fc.loops: l[uvl].uv = (1.2, .5)
+            c = at(z - drop); n = m * 2
+            for p, d in ring(tree, c, z - drop + .004, n, .1): todo.append((p + d * (flare - .002), Vector((0, 0, -1)) + d * .30, Vector((-d.y, d.x, 0)), fl, .0062))
+        for z in (.112, .124): # the lace, twice round
+            P = [p + d * .003 for p, d in ring(tree, at(z), z, 26, .1)]; m = len(P); R = []
+            for i, p in enumerate(P):
+                d = (P[(i + 1) % m] - P[i - 1]).normalized(); x = Vector((0, 0, 1)); y = d.cross(x); R.append([bm.verts.new(p + x * math.cos(t) * .0036 + y * math.sin(t) * .0026) for t in (0, 1.57, 3.14, 4.71)])
+            for i in range(m):
+                for j in range(4):
+                    fc = bm.faces.new((R[i][j], R[i][(j + 1) % 4], R[(i + 1) % m][(j + 1) % 4], R[(i + 1) % m][j])); fc.smooth = True
+                    for l in fc.loops: l[uvl].uv = (1.6, .5)
+        h = tree.ray_cast(Vector((f.x, f.y - .5, .118)), Vector((0, 1, 0)), .6)[0]
+        if h is not None:
+            for sx in (-1, 1): todo.append((h + Vector((sx * .004, -.006, 0)), Vector((sx * .42, -.35, -1)), Vector((1, .1, 0)), .075, .0075))
+    strands(bm, todo, uvl); bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if False]) if False else None
+import math
+def fringe():
+    # strips along the sleeves, the shoulders, the hem and the outside of the legs
+    from mathutils.bvhtree import BVHTree
+    def make(name, src, L):
+        me = bpy.data.meshes.new(name); bm = bmesh.new(); uvl = bm.loops.layers.uv.new('u'); strands(bm, L, uvl); bm.to_mesh(me); bm.free(); px = np.ones((8, 8, 4), np.float32); px[..., :3] = .604 ** (1 / 2.2); me.materials.append(material(name, px, None)); n = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(n)
+        gn = [g.name for g in src.vertex_groups]; tr = BVHTree.FromPolygons([src.matrix_world @ v.co for v in src.data.vertices], [list(p.vertices) for p in src.data.polygons]); roots = [me.vertices[i // 8 * 8].co for i in range(0, len(me.vertices), 8)]
+        for i, p in enumerate(roots):
+            w = {}
+            for vi in src.data.polygons[tr.find_nearest(p)[2]].vertices:
+                for g in src.data.vertices[vi].groups: w[gn[g.group]] = w.get(gn[g.group], 0) + g.weight
+            t = sum(w.values()) or 1; best = sorted(w.items(), key=lambda q: -q[1])[:4]
+            for g, q in best: (n.vertex_groups.get(g) or n.vertex_groups.new(name=g)).add(list(range(i * 8, i * 8 + 8)), q / t, 'REPLACE')
+        print('  ', name, 'strips', len(L)); outs[name] = n
+    def tree_of(k): o = outs[k]; return BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices], [list(p.vertices) for p in o.data.polygons])
+    t = tree_of('leg_wool'); L = []
+    for s, sx in (('Left', 1), ('Right', -1)):
+        a, b, c = J[s + 'UpLeg'], J[s + 'Leg'], J[s + 'Foot']; sx = 1 if a.x > 0 else -1; z = a.z + .015
+        while z > .085:
+            q = a.lerp(b, max(0, (a.z - z) / (a.z - b.z))) if z > b.z else b.lerp(c, (b.z - z) / (b.z - c.z)); d = Vector((sx, .22, 0)).normalized(); h = t.ray_cast(Vector((q.x, q.y, z)) + d * .4, -d, .4)[0]
+            if h is not None: L.append((h + d * .0015, d * .62 + Vector((0, .12, -1)), Vector((0, .25, 1)), .058, .0068))
+            z -= .0088
+    make('fr_leg', outs['leg_wool'], L)
+    o = outs['top_coat']; t = tree_of('top_coat'); L = []; low = min((o.matrix_world @ v.co).z for v in o.data.vertices); N, S = J['Neck'], J['Spine2']
+    for s in ('Left', 'Right'):
+        a, b, c = J[s + 'Arm'], J[s + 'ForeArm'], J[s + 'Hand']
+        for p0, p1, k0, k1 in ((a, b, .22, 1), (b, c, 0, .86)):
+            ax = (p1 - p0).normalized(); m = int((p1 - p0).length * (k1 - k0) / .0085); out = (Vector((0, 1, 0)) - ax * ax.y); out = (out.normalized() + (Vector((0, 0, -1)) + ax * ax.z).normalized() * .55).normalized()
+            for i in range(m):
+                q = p0.lerp(p1, k0 + (k1 - k0) * i / m); h = t.ray_cast(q + out * .3, -out, .3)[0]
+                if h is not None and (h - q).length < .12: L.append((h + out * .001, ax * .9 + out * .62, ax.cross(out).cross(out) * -1 if False else ax, .072, .0068))
+    for y, z in ((-1, S.z + .055), (1, S.z + .075)):
+        for x in np.arange(-.172, .173, .0086):
+            h = t.ray_cast(Vector((x, y * .5, z - .05 * (1 - (x / .175) ** 2))), Vector((0, -y, 0)), .6)
+            if h[0] is not None: L.append((h[0] + Vector((0, y * .002, 0)), Vector((0, y * .16, -1)), Vector((1, 0, 0)), .070, .0068))
+    c = Vector((0, sum((o.matrix_world @ v.co).y for v in o.data.vertices) / len(o.data.vertices), 0))
+    for p, d in ring(t, c, low + .016, 128): L.append((p, d * .10 + Vector((0, 0, -1)), Vector((-d.y, d.x, 0)), .062, .0085))
+    make('fr_top', o, L)
+def underwear(o):
+    was = [(m, m.show_viewport) for m in o.modifiers]
+    for m in o.modifiers:
+        if m.type == 'MASK': print('   mask', m.name, m.vertex_group); m.show_viewport = 'elete' not in m.name
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); full = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg); W = {}; mw = o.matrix_world.copy()
+    for m, v in was: m.show_viewport = v
+    for v in full.vertices:
+        for gr in v.groups:
+            t = goal(o.vertex_groups[gr.group].name) if gr.group < len(o.vertex_groups) else None
+            if t and gr.weight > .001: W.setdefault(t, {}).setdefault(v.index, 0); W[t][v.index] += gr.weight
+    # long wool underwear, for when everything else has worn out: the body itself, smoothed and a little wider
+    for uk, sel in (('top_under', lambda q, k: k not in ('Head',) and not k.endswith(('Hand', 'Leg', 'Foot')) and q.z > J['Hips'].z - .09 and (q - J['Neck']).length > .055 and q.z < J['Neck'].z + .012), ('leg_under', lambda q, k: (k == 'Hips' or k.endswith(('UpLeg', 'Leg')) or k == 'Spine02') and q.z < J['Hips'].z + .10 and q.z > .085), ('foot_under', lambda q, k: k.endswith(('Leg', 'Foot')) and q.z < .20), ('foot_mocc', lambda q, k: k.endswith(('Leg', 'Foot')) and q.z < .315)):
+        bm = bmesh.new(); bm.from_mesh(full); [bm.verts.layers.deform.remove(q) for q in list(bm.verts.layers.deform.values())]; lay = bm.verts.layers.int.new('old'); bm.verts.ensure_lookup_table(); rm = []
+        for v in bm.verts:
+            v[lay] = v.index; k = max(W, key=lambda t: W[t].get(v.index, 0))
+            if not sel(mw @ v.co, k): rm.append(v)
+        bmesh.ops.delete(bm, geom=rm, context='VERTS'); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0008); rim = {v for e in bm.edges if e.is_boundary for v in e.verts}; soft = [v for v in bm.verts if v not in rim]
+        for v in bm.verts: v.co = v.co  # the rims stay where they are
+        for _ in range(26 if uk[:4] != 'foot' else 9): bmesh.ops.smooth_vert(bm, verts=soft, factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+        bm.normal_update(); grow = {v: v.normal.copy() for v in bm.verts}
+        for v, d in grow.items(): v.co += d * (.0105 if uk == 'top_under' else .0095 if uk == 'leg_under' else .011 if uk == 'foot_mocc' else .005) * (1 if v not in rim else .55)
+        m3 = bpy.data.meshes.new(uk); bm.verts.index_update(); old = [v[lay] for v in bm.verts]; bm.to_mesh(m3); bm.free(); u = bpy.data.objects.new(uk, m3); bpy.context.scene.collection.objects.link(u); u.matrix_world = mw; m3.materials.clear(); px = np.ones((8, 8, 4), np.float32); px[..., :3] = .604 ** (1 / 2.2); m3.materials.append(material(uk, px, None))
+        for p in m3.polygons: p.material_index = 0; p.use_smooth = True
+        for t, vs in W.items():
+            vg = None
+            for i, o_ in enumerate(old):
+                if o_ in vs: vg = vg or u.vertex_groups.new(name=t); vg.add([i], min(1, vs[o_]), 'REPLACE')
+        m3.validate()
+        if uk[:4] == 'foot': # a sock has no toes
+            from mathutils.kdtree import KDTree
+            src = [(v.co.copy(), {u.vertex_groups[g.group].name: g.weight for g in v.groups}) for v in m3.vertices]; bm = bmesh.new(); bm.from_mesh(m3); bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0); bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(m3); bm.free(); kd = KDTree(len(src)); [kd.insert(c, i) for i, (c, _) in enumerate(src)]; kd.balance(); top = max(c.z for c, _ in src); r = u.modifiers.new('r', 'REMESH'); r.mode = 'VOXEL'; r.voxel_size = .009; q = u.modifiers.new('q', 'SMOOTH'); q.factor = .5; q.iterations = 9
+            if uk == 'foot_mocc': e = u.modifiers.new('e', 'DECIMATE'); e.ratio = .3
+            bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); mr = bpy.data.meshes.new_from_object(u.evaluated_get(dg), depsgraph=dg); u.modifiers.clear(); bm = bmesh.new(); bm.from_mesh(mr); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > top - .010], context='VERTS'); bm.normal_update()
+            for v in bm.verts: v.co += v.normal * (.006 if uk == 'foot_mocc' else .003)
+            if uk == 'foot_mocc': # a flat soft sole
+                z0 = min(v.co.z for v in bm.verts)
+                for v in bm.verts: v.co.z = max(v.co.z, z0 + .007) if v.co.z > z0 + .012 else z0 + .004
+                bm.normal_update(); trim(bm, src, mw)
+            bm.to_mesh(mr); bm.free(); (mr.uv_layers.get('u') or mr.uv_layers.new(name='u')); mr.materials.clear(); mr.materials.append(m3.materials[0]); u.data = m3 = mr; [u.vertex_groups.remove(g) for g in list(u.vertex_groups)]
+            for v in mr.vertices:
+                for g, w_ in src[kd.find(v.co)[1]][1].items(): (u.vertex_groups.get(g) or u.vertex_groups.new(name=g)).add([v.index], w_, 'REPLACE')
+            for p in mr.polygons: p.use_smooth = True
+        k2 = sum(len(p.vertices) - 2 for p in m3.polygons); most = {'top_under': 2600, 'leg_under': 2100, 'foot_under': 1300, 'foot_mocc': 99999}[uk]; d = u.modifiers.new('d', 'DECIMATE'); d.ratio = min(1, most / k2); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); m4 = bpy.data.meshes.new_from_object(u.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg); u.modifiers.clear(); u.data = m4; m4.validate(); print('  ', uk, 'tris', k2, len(m4.polygons)); outs[uk] = u
+underwear(body)
 for key, o, _, _, most in parts:
     for m in o.modifiers: m.show_viewport = m.type != 'ARMATURE' or key == 'body'
     bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg); W = {}
@@ -128,6 +257,7 @@ for key, o, _, _, most in parts:
     k = sum(len(p.vertices) - 2 for p in me.polygons)
     if k > most: d = n.modifiers.new('d', 'DECIMATE'); d.ratio = most / k; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); m2 = bpy.data.meshes.new_from_object(n.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg); n.modifiers.clear(); n.data = m2
     print('  ', key, o.name, 'tris', k, '->', sum(len(p.vertices) - 2 for p in n.data.polygons), 'z %.2f..%.2f' % (low, top)); outs[key] = n; base += [n] if key in at else []
+fringe()
 # which hair each hat hides: from the middle of the head, is there hat behind it? One bit a hat. Bit 6: hair that goes inside a hood.
 from mathutils.bvhtree import BVHTree
 HATS = ['hat_beanie', 'hat_knit', 'hat_sherpa', 'hat_fish', 'hat_fedora', 'hat_flat']; mid = J['Head'] + Vector((0, -.005, .1)); trees = []

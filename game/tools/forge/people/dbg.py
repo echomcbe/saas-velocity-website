@@ -1,8 +1,10 @@
 import sys, os; os.environ['DRAFT'] = '1'
 from cast import *
-import folk
-n = NPC['oda']; s = Cast('oda', build='medium', H=.268, face=face_of('oda', n['look'], 'she'), body={}); s.hsz = 1.; s.hand_frame(); s.skin = {}; s.tint('#a9683f', '#ffffff', '#5a3a20')
-for bare in (0, 1.):
-    s.hands(tris=1000, slim=1.04, bare=bare); v = s.parts[-2]['v']; print(bare, len(s.parts[-2]['f']), v.min(0).round(3), v.max(0).round(3))
-s.outer('#3b332e', '#a8712e', .965, s.opening([(.9, .050), (1.05, .036), (1.2, .044), (1.33, .078), (1.40, .078)]), sleeve=0, thick=.007, tris=1300, piping=.0055, back=True)
-for p in s.parts[2:4]: v = p['v'][p['f']].reshape(-1, 3); print(len(p['f']), v.min(0).round(3), v.max(0).round(3))
+import wardrobe
+n = NPC['yara']; L = n['look']; s = Cast('yara', build='medium', H=.268, face=face_of('yara', L, 'she'), body={}); s.hsz = 1.; s.hand_frame(); s.skin = {}; s.kid = 0; s.R_ = {}; s.name = 'yara'; s.motif = 'wave'; s.tint('#a9683f', '#ffffff', '#5a3a20')
+def rep(t):
+    for i, p in enumerate(s.parts):
+        v = p['v'][p['f']].reshape(-1, 3); c = v[np.abs(v[:, 0]) > .08]; print(t, i, p['mat'], len(p['f']), 'y', v[:, 1].min().round(3), v[:, 1].max().round(3), 'side top', c[:, 1].max().round(3) if len(c) else None)
+s.base(L); rep('base')
+s.shirt('#3f5f7a', '#f2e6cf', y0=.95, sleeve=0, cuffh=0, belt=1, under=.002); rep('shirt')
+s.outer('#c9402f', '#f2e6cf', .945, s.opening([(.9, .010), (1.2, .02), (1.4, .06)]), sleeve=.95, thick=.012); rep('outer')

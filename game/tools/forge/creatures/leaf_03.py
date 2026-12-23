@@ -37,7 +37,7 @@ for i in range(73): b.slab(tb((i + .5) / 73), TP[i], TP[i + 1], TRD[i], TRD[i + 
 b.ell(f'tail{NB - 1}', TP[-1], V(.8, 1, 1) * .031, .01)
 # legs: slim, elbows and knees out
 S_, E_, W_ = V(.070, .49, .29), V(.225, .375, .19), V(.078, .190, .33); A_, N_, F_ = V(.065, .50, -.31), V(.235, .415, -.19), V(.078, .190, -.32)
-for n, par, (p0, p1, p2), r in (('f', 'chest', (S_, E_, W_), (.056, .036, .025)), ('b', 'hips', (A_, N_, F_), (.062, .038, .026))):
+for n, par, (p0, p1, p2), r in (('f', 'chest', (S_, E_, W_), (.050, .031, .022)), ('b', 'hips', (A_, N_, F_), (.056, .033, .023))):
     K.pair(n + 'a', par, p0); K.pair(n + 'b', n + 'a', p1); K.pair(n + 'c', n + 'b', p2); b.cap(n + 'aR', p0, p1, r[0], r[1], .035); b.ell(n + 'aR', lerp(p0, p1, .42), [r[0] * .92, np.linalg.norm(p1 - p0) * .42, r[0] * 1.10], .03, align(p1 - p0)); b.cap(n + 'bR', p1, p2, r[1], r[2], .02); b.ell(n + 'bR', lerp(p1, p2, .30), [r[1] * 1.06, np.linalg.norm(p2 - p1) * .30, r[1] * 1.12], .02, align(p2 - p1)); b.ell(n + 'bR', p1, V(1, 1, 1) * r[1] * 1.02, .012)
 # mitten: two bundles of toes, one outside and one inside the branch, like tongs
 for bn, w, outer in (('fcR', W_, 2), ('bcR', F_, 3)):
@@ -88,13 +88,13 @@ for i in range(n_):
     t = i / (n_ - 1); z = lerp(.40, -.50, t); p, n = K.hit(V(0, .56, z), V(0, 1, 0), .5); L_ = np.interp(t, [0, .3, .62, 1], [.085, .150, .165, .095]); bn = 'neck' if z > .36 else 'chest' if z > .10 else 'spine' if z > -.20 else 'hips'; tooth(p - n * .018, V(0, 1., -.95 - .35 * t), L_, L_ * .25, bn, .10 * (-1) ** i, 'turn', .14, 9)
 for i, (z, y0, L_, bn) in enumerate([(.30, -.12, .040, 'jaw'), (.235, -.13, .050, 'jaw'), (.165, -.14, .060, 'jaw'), (.09, -.15, .068, 'jaw'), (.01, -.15, .072, 'jaw'), (-.07, -.15, .066, 'jaw')]): p, n = K.hit(h(0, y0 + .04, z), V(0, -1, 0), .4); tooth(p - n * .012, V(0, -1., -.75), L_ * 1.15, L_ * .25, bn, .08 * (-1) ** i, 'turn', .16)
 for i, z in enumerate(np.linspace(.30, -.30, 13)): p, n = K.hit(V(0, .48, z), V(0, -1, 0), .5); tooth(p - n * .012, V(0, -.62, -1.), np.interp(i, [0, 5, 12], [.052, .072, .045]), .020, 'chest' if z > .10 else 'spine' if z > -.2 else 'hips', .08 * (-1) ** i)
-for (x, y, z), d, L_, w in (((.070, .235, -.235), (.25, .10, -1.), .225, .044), ((.095, .110, -.210), (.62, -.10, -1.), .200, .040), ((.105, -.030, -.180), (.85, -.42, -.9), .150, .030)): p = h(x, y, z); K.leaf(p, V(*d), V(1, .15, .35), L_, w, 'turn', 'head', 'leaf', -.16, .10, .24, True, thick=.004, m=11)
+for (x, y, z), d, L_, w in (((.070, .235, -.235), (.34, .14, -1.), .225, .040), ((.095, .110, -.210), (.80, .02, -1.), .200, .036), ((.105, -.030, -.180), (1.0, -.36, -.9), .155, .030)): p = h(x, y, z); K.leaf(p, V(*d), V(1, .15, .35), L_, w, 'turn', 'head', 'leaf', -.16, .10, .24, True, thick=.004, m=11)
 for i, t in enumerate(np.linspace(.12, .92, 7)): q0, q1 = V(0, .215, .080), V(0, .490, -.365); p = h(*lerp(q0, q1, t)); tooth(p, V(0, 1., -.42), .040 + .030 * np.sin(pi * t), .017, 'head', .06 * (-1) ** i, 'turn', .05, 6)
 # ------------------------------------------------------------------ fern leaflets on the outer edge of the spiral, in pairs
 T_ = unit3(np.gradient(TP, axis=0)); n_ = 44
 for i in range(n_):
-    t = .13 + .83 * (i / (n_ - 1)) ** .96; j = int(t * 73); O = np.cross(T_[j], V(1, 0, 0)); O = O if O @ (TP[j] - (TC if t > .22 else V(0, .40, -.75))) > 0 else -O; L_ = np.interp(t, [.13, .24, .46, .60, 1], [.085, .125, .105, .046, .020])
-    for sg in (-1, 1): K.leaf(TP[j] + O * TRD[j] * .80 + V(sg * TRD[j] * .28, 0, 0), O + T_[j] * .55 + V(sg * .34, 0, 0), V(sg, 0, 0) - O * .3 * sg * sg, L_, L_ * .27, 'fern', tb(t), 'leaf', -.12, .10, .14, False, thick=.0025, m=5)
+    t = .13 + .83 * (i / (n_ - 1)) ** .96; j = t * 73; at_ = lambda A: V(*[np.interp(j, np.arange(74), A[:, q]) for q in range(3)]); tp, tt_, tr = at_(TP), unit(at_(T_)), np.interp(j, np.arange(74), TRD); O = np.cross(tt_, V(1, 0, 0)); O = O if O @ (tp - (TC if t > .22 else V(0, .40, -.75))) > 0 else -O; L_ = np.interp(t, [.13, .24, .46, .60, 1], [.085, .125, .105, .046, .020])
+    for sg in (-1, 1): K.leaf(tp + O * tr * .80 + V(sg * tr * .28, 0, 0), O + tt_ * .55 + V(sg * .34, 0, 0), V(sg, 0, 0) - O * .3 * sg * sg, L_, L_ * .27, 'fern', tb(t), 'leaf', -.12, .10, .14, False, thick=.0025, m=5)
 # ------------------------------------------------------------------ the branch he stands on (its own bone `perch`, so that the game can hide it when he walks)
 tube([(.03, .115, .86), (-.01, .082, .66), (.01, .070, .38), (.0, .070, .0), (-.01, .068, -.40), (.012, .064, -.72), (-.02, .058, -.98), (.01, .070, -1.10)], [.036, .050, .058, .066, .064, .062, .052, .034], 'trunk', 'perch', 60, 13, .07, 1.1)
 tube([(.0, .080, .60), (.09, .12, .74), (.17, .19, .84), (.21, .27, .90)], [.034, .024, .016, .008], 'trunk', 'perch', 14, 8, .05); tube([(.0, .066, -.80), (.11, .066, -.92), (.22, .052, -.99)], [.034, .024, .014], 'trunk', 'perch', 10, 8, .05)
@@ -109,22 +109,22 @@ MZ = MR[::-1]
 def rib(P):  # height above the midrib in half heights of the leaf, signed; way along it
     y = np.interp(P[:, 2], MZ[:, 2], MZ[:, 1]); up = np.interp(P[:, 2], [-.52, -.35, -.05, .25, .42], [.09, .16, .280, .195, .12]); dn = np.interp(P[:, 2], [-.52, -.35, -.05, .25, .42], [.09, .19, .310, .225, .12]); d = P[:, 1] - y; return d / np.where(d > 0, up, dn), d
 def veins(P):
-    u, d = rib(P); a = np.abs(u); on = smooth(-.55, -.46, P[:, 2]) * smooth(.36, .29, P[:, 2]) * smooth(.128, .112, np.abs(P[:, 0])); s_ = (-P[:, 2] - .16 * a + .07 * a * a * a) / .088 + (d > 0) * .5; f = np.abs((s_ % 1) - .5); side = smooth(.5 - .095 * (1.15 - .75 * a), .5 - .035 * (1.15 - .75 * a), f) * smooth(1.08, .90, a); return np.clip(side, 0, 1) * on, a, on, s_
+    u, d = rib(P); a = np.abs(u); on = smooth(-.55, -.46, P[:, 2]) * smooth(.36, .29, P[:, 2]) * smooth(.128, .112, np.abs(P[:, 0])); s_ = (-P[:, 2] - .16 * a + .07 * a * a * a) / .088 + (d > 0) * .5; f = np.abs((s_ % 1) - .5); side = smooth(.5 - .095 * (1.15 - .75 * a), .5 - .035 * (1.15 - .75 * a), f) * smooth(1.08, .90, a); return np.clip(side, 0, 1) * on, a, on, 1 - (2 * f) ** 2
 def grad_(P, shift=0.): return ramp(AUT, np.clip(along(P) + shift, 0, 1))
 def leafskin(A, N, q, P):
-    v, a, on, s_ = veins(P); w = noise3(P, 5., 3) - .5; sh = .10 * w + on * (.17 * smooth(.35, 1., a) - .05) - .16 * v; c_ = grad_(P, sh); _, i, ed = cracks(P * V(.4, 1, 1), .030, 5, .4); c_ = c_ * (1 - .16 * on * smooth(.16, .02, ed) * (1 - v))[:, None]; c_ = mix(c_, c_ * 1.25 + V(.10, .09, .02), v * .55); return np.ones(len(P)), mix(c_, c_ * V(1.10, 1.06, .80) + V(.10, .08, .01), smooth(-.15, -.85, N[:, 1]) * .6), 0.
+    v, a, on, pf = veins(P); w = noise3(P, 5., 3) - .5; sh = .10 * w + on * (.17 * smooth(.35, 1., a) - .05) - .16 * v; c_ = grad_(P, sh); _, i, ed = cracks(P * V(.4, 1, 1), .021, 5, .4); net = on * smooth(.14, .02, ed) * (1 - v); c_ = c_ * (1 + on * (.24 * pf - .15))[:, None]; c_ = mix(c_, c_ * V(1.12, 1.10, .9) + V(.05, .06, .01), net * .55); sp = smooth(.66, .74, noise3(P, 26., 2)) * smooth(.35, .9, a) * on * (1 - v); c_ = mix(c_, c_ * V(.72, .42, .30), sp * .8); c_ = mix(c_, c_ * 1.25 + V(.10, .09, .02), v * .55); return np.ones(len(P)), mix(c_, c_ * V(1.10, 1.06, .80) + V(.10, .08, .01), smooth(-.15, -.85, N[:, 1]) * .6), 0.
 MRF = np.stack([np.interp(np.linspace(0, 39, 500), np.arange(len(MR)), MR[:, j]) for j in range(3)], 1)
 def ribm(A, N, q, P): d, i = cKDTree(MRF).query(A, workers=-1); k = np.interp(i / 500 * 39, [0, 9, 30, 39], [.003, .016, .019, .010]); return smooth(k, k * .6, d) * .85, mix(X('#b8d858'), X('#f2c25a'), smooth(.1, -.3, P[:, 2])), 0.
 def legs(A, N, q, P): lw = smooth(.115, .15, A[:, 0]) * smooth(.52, .44, P[:, 1]) + smooth(.30, .24, P[:, 1]) * (np.abs(P[:, 2]) < .60); r = .5 + .5 * np.sin(P[:, 1] * 95 + A[:, 0] * 30); return np.clip(lw, 0, 1) * smooth(.62, .82, r) * .35, X('#7a3a1c'), 0.
 def rim(A, N, q, P): return K._rim(A, N, q, P)
 RL = catmull([V(.108, .140, .120), V(.118, .150, .060), V(.098, .235, -.070), V(.075, .310, -.190), V(.040, .405, -.285), V(.012, .480, -.360)], 26); RL = np.array([K.hit(h(*q), V(.9, .62, .12), .2)[0] for q in RL]); RL = [(q - K.hc) / H for q in RL]
 K._rim = K.m_line('#c9d65c', RL, .0080, head=True)
-def lips(A, N, q, P): d = (P[:, 1] - K.my(P)) / H; z = q[:, 2]; ok = smooth(-.060, -.020, z) * (np.abs(q[:, 0]) < .2) * (z < .5); ln = smooth(.0075, .0025, np.abs(d)); pale = smooth(-.034, -.012, d) * smooth(-.004, -.010, d) * .60; return np.maximum(ln, pale) * ok, mix(X('#b5cf58'), X('#22300f'), ln), 0.
+def lips(A, N, q, P): d = (P[:, 1] - K.my(P)) / H; z = q[:, 2]; ok = smooth(-.060, -.020, z) * (np.abs(q[:, 0]) < .2) * (z < .5); ln = smooth(.0055, .0015, np.abs(d)); pale = smooth(-.034, -.012, d) * smooth(-.004, -.010, d) * .60; return np.maximum(ln, pale) * ok, mix(X('#b5cf58'), X('#2c4014'), ln), 0.
 def nostril(A, N, q, P): return smooth(1.2, .8, np.linalg.norm((hq(q) - V(.043, .006, .380)) / V(.010, .008, .012), axis=1)), '#24350f', 0.
 K.coat('#5fae35', '#5fae35', '#d6c536', 'scales', .020, .30, tone=.13, gap=.16, nose=None, mouthc='#26180c', marks=[leafskin, legs, ribm, rim, lips, nostril], flow=lambda p, n_: unit3(np.tile(V(0, -.15, -1.), (len(p), 1))), sizef=lambda p: np.where(np.linalg.norm(p - K.hc, axis=1) < .36 * H, .013, .019))
 skin0, pal0 = K._skin, K._pal
 def skin(P, N):
-    c_, hm, ro, em = skin0(P, N); v, a, on, _ = veins(P); return c_, hm + .0045 * v + .0008 * on * (noise3(P, 60., 2) - .5), ro, em
+    c_, hm, ro, em = skin0(P, N); v, a, on, pf = veins(P); return c_, hm + .0045 * v + .0050 * on * np.sqrt(np.clip(pf, 0, 1)) + .0008 * on * (noise3(P, 60., 2) - .5), ro, em
 RC_ = ['#4f9f33', '#d9c93c', '#5fae35', '#e8a02e', '#4f9f33', '#d9c93c', '#3a7a2a']
 def pal(p, t, x, P, N, wob=0.):
     c_, hm, ro, em = pal0(p, t, x, P, N, wob); nm = next(k for k, v in K.pals.items() if v is p)
@@ -154,4 +154,4 @@ if os.environ.get('COUNT'):
     C_ = Counter()
     for (q, g, sl), mt, bn, mi in K.parts: C_[list(K.pi)[int(np.asarray(sl)[0, 0] // 2)]] += len(g) * (2 if mi else 1)
     print(C_, sum(C_.values()), len(b.p))
-K.save(res=.0052, tris=74000, head_tex=2.0)
+K.save(res=.0052, tris=88000, head_tex=2.0)

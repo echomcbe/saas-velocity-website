@@ -26,13 +26,14 @@ const KEYS = [['ability1', IN.A1], ['ability2', IN.A2], ['ability3', IN.A3], ['a
 const LEVELS = { even: 'Same level for everybody', match: 'Level 50 for everybody, fully grown', own: 'Every ring as it is' };
 
 export class Arena {
-  constructor(g) { this.g = g; this.match = null; this.balance = {}; this.style = {}; this.likes = {}; this.league = 0; this.champs = {}; this.rivalMet = 0; this.echoes = []; this.count = { won: 0, lost: 0 }; this.stage = null; this.hud = new ArenaHud(g); this.timers = []; this.acc = 0; this.near = []; this.nearT = 0; this.told = -99; }
+  constructor(g) { this.g = g; this.match = null; this.balance = {}; this.style = {}; this.likes = {}; this.league = 0; this.champs = {}; this.rivalMet = 0; this.echoes = []; this.count = { won: 0, lost: 0 }; this.stage = null; this.hud = new ArenaHud(g); this.timers = []; this.offs = []; this.acc = 0; this.near = []; this.nearT = 0; this.told = -99; }
 
   async init() {
     const g = this.g; this.stage = new Stage(g); if (g.data?.balance?.creatures) this.balance = g.data.balance; else try { const r = await fetch('data/balance.json'); if (r.ok) this.balance = await r.json(); } catch (e) { /* without corrections it still works */ }
     if (!g.data.byId) g.data.byId = Object.fromEntries((g.data.creatures || []).map((c) => [c.id, c]));
     g.save?.slice?.('arena', () => ({ style: this.style, likes: this.likes, league: this.league, champs: this.champs, rivalMet: this.rivalMet, echoes: this.echoes, count: this.count }), (s) => { this.style = s.style || {}; this.likes = s.likes || {}; this.league = Math.min(12, s.league || 0); this.champs = s.champs || {}; this.rivalMet = s.rivalMet || 0; this.echoes = (s.echoes || []).filter((c) => typeof c === 'string').slice(0, 8); this.count = { won: 0, lost: 0, ...s.count }; });
     this.hud.onQuit = () => this.giveUp();
+    const menu = (name) => setTimeout(() => { const M = this.match, on = name === 'pause' && this.g.ui?.current === 'pause' && !!M?.live && M.engine.phase !== 'over'; this.hud.pause(on); }, 0); this.offs.push(g.bus.on('menu:open', (e) => menu(e?.name)), g.bus.on('menu:close', () => menu(null)));
   }
 
   // ---------- teams and codes ----------
@@ -122,5 +123,5 @@ export class Arena {
     const c = REGIONS.lanternport?.site; if (c && Math.hypot(c.x - p.pos.x, c.z - p.pos.z) < 60) { const l = LEAGUE[Math.min(11, this.league)]; want.set('league' + this.league, { pos: { x: c.x, y: g.world.groundAt(c.x, 999, c.z), z: c.z }, text: this.league < 12 ? `Round League: ${l.name}` : 'Round League: once more', fn: () => this.fight(l.id, null) }); }
     for (const q of [...this.near]) if (!want.has(q.k)) { q.off?.(); this.near.splice(this.near.indexOf(q), 1); } for (const [k, w] of want) if (!this.near.some((q) => q.k === k)) this.near.push({ k, off: p.addInteract({ pos: { x: w.pos.x, y: w.pos.y, z: w.pos.z }, r: 3.4, text: w.text, when: () => !this.match && !this.busy && !g.combat?.inFight && !g.combat?.boss && (g.rings?.owned?.length || 0) > 0, fn: w.fn }) });
   }
-  dispose() { for (const q of this.near) q.off?.(); this.near.length = 0; this.stage?.dispose(); this.hud.dispose(); }
+  dispose() { for (const f of this.offs) f?.(); this.offs.length = 0; for (const q of this.near) q.off?.(); this.near.length = 0; this.stage?.dispose(); this.hud.dispose(); }
 }

@@ -59,7 +59,7 @@ c_('jaw', (0, -.225, .06), (0, -.200, .42), .115, .070, .08)
 K.look('calm', at=tuple(EY), look=(.90, .06, .42), size=.098, top='#1a78a8', low='#c8ffff', tilt=9, lid=0)
 E_ = K.dec[-1]; tp = E_['shape'][:int(np.argmax(E_['shape'][:, 0])) + 1]; tc = catmull(np.c_[tp, tp[:, 0] * 0], 13)[:, :2] + V(0, .16); tq = K.drop(b.arrays(), E_['o'] + (E_['u'] * tc[:, :1] + E_['v'] * tc[:, 1:]) * E_['z'], E_['d']); tr = np.interp(np.linspace(0, 1, 13), [0, .3, .65, 1], [.004, .014, .017, .005])
 for i in range(12): b.cap('head', tq[i] - E_['d'] * tr[i] * .30, tq[i + 1] - E_['d'] * tr[i + 1] * .30, tr[i], tr[i + 1], .022)
-mz_ = np.array([.030, .108]) + K.hc[2]; mq = K.drop(b.arrays(), np.array([[.31, K.my(np.array([[.31, 0, z]]))[0] + .004, z] for z in mz_]), V(1, 0, 0)); b.cap('head', mq[0] - V(.030, 0, 0), mq[1] - V(.021, 0, 0), .030, .022, .022)   # the soft fold that closes the corner of the mouth
+mz_ = np.array([.000, .106]) + K.hc[2]; mq = K.drop(b.arrays(), np.array([[.31, K.my(np.array([[.31, 0, z]]))[0] + .004, z] for z in mz_]), V(1, 0, 0)); b.cap('head', mq[0] - V(.034, 0, 0), mq[1] - V(.026, 0, 0), .036, .029, .020)   # the soft fold that closes the corner of the mouth
 # ------------------------------------------------ paddles and flukes: thick front edge, thin back edge, one solid with the body
 def paddle(n, parent, C_, W_, nrm, flat, bones, k0=.09):
     P = catmull([V(*q) for q in C_], 25); w = PI(np.linspace(0, 1, len(W_)), W_)(np.linspace(0, 1, 25)); names = [n + 'abc'[i] for i in range(bones)]; par = parent
@@ -82,7 +82,7 @@ def skin(z, v):
 def shell(st, pal, lift, i0=6, i1=493, n=44, m=13, bone='body0', e=2.6):
     """A plate that follows the skin exactly under a painted stroke, swells in the middle and sinks into the skin all round. Paint gets t (along) and u (across)."""
     js = np.linspace(i0, i1, n).astype(int); xs = np.sin(np.linspace(-1, 1, m) * np.pi / 2); f = np.repeat(np.arange(n) / (n - 1), m); x = np.tile(xs, n); jj = np.repeat(js, m); q = st.c[jj] + np.c_[-st.n[jj, 1], st.n[jj, 0]] * (x * st.w[jj] * 1.02)[:, None]
-    p, nn = skin(q[:, 0], q[:, 1] / LV); v = p + nn * (lift * smooth(0, .16, f) * smooth(1., .78, f) * (1 - np.abs(x) ** e) - .0035 * np.abs(x) ** 8 - .003 * ((f <= 0) | (f >= 1)) - .030 * smooth(1.25, 1.0, eyed(p)))[:, None]
+    p, nn = skin(q[:, 0], q[:, 1] / LV); v = p + nn * (lift * smooth(0, .16, f) * smooth(1., .78, f) * (1 - np.abs(x) ** e) - .0035 * np.abs(x) ** 8 - .003 * ((f <= 0) | (f >= 1)) - .032 * smooth(1.42, 1.14, eyed(p)))[:, None]
     v = np.array(v); i, j = np.meshgrid(np.arange(n - 1), np.arange(m - 1), indexing='ij'); a = (i * m + j).ravel(); f = np.concatenate([np.c_[a, a + m, a + 1], np.c_[a + m, a + m + 1, a + 1]]); g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f if g[:, 0].sum() > 0 else f[:, ::-1]; t = js / 499.
     K.parts.append(((v, f, np.c_[np.repeat(t, m) * .999 + 2 * K.T(pal), np.tile(xs * .5 + .5, n)]), 8, bone, True))
 MARK = Stroke([(1.285, .640), (1.395, .615), (1.462, .545), (1.440, .440), (1.300, .358), (1.080, .316), (.850, .300), (.630, .310)], [.003, .008, .015, .040, .074, .076, .044, .004], .66, 3., 5.); K.pal('mark', ['#ffffff']); shell(MARK, 'mark', .015, 190, 493, bone='head')
@@ -114,13 +114,13 @@ def outer(y, z):
     x = np.linspace(.50, .02, 400); f = field(K.base, np.c_[x, x * 0 + y, x * 0 + z]); return V(x[np.argmax(f < 0)], y, z)
 def fang(z, L_, r):
     o = h(0, 0, z); x = .25
-    for _ in range(4): y = K.my(np.array([[x, 0, o[2]]]))[0]; x = outer(y + .012, o[2])[0]
-    p, q = outer(y + .013, o[2]), outer(y - L_, o[2]); n = unit(grads(K.base, p[None])[0] * V(1, 0, 1)); K.hard2([p - n * .012, lerp(p, q, .35) - n * .0045, lerp(p, q, .68) + n * .0030, q + n * .0048 + V(0, 0, .002)], np.array([r, r, r * .66, r * .10]), 'tooth', 'head', n=6, seg=7, up=(0, 0, 1))
+    for _ in range(4): y = K.my(np.array([[x, 0, o[2]]]))[0]; x = outer(y + .032, o[2])[0]
+    p, q = outer(y + .013, o[2]), outer(y - L_, o[2]); n = unit(grads(K.base, p[None])[0] * V(1, 0, 1)); K.hard2([p - n * .012, lerp(p, q, .35) - n * .0045, outer(lerp(p[1], q[1], .66), o[2]) * V(0, 1, 1) + V(max(outer(lerp(p[1], q[1], .66), o[2])[0], lerp(p[0], q[0], .66)) + .0042, 0, 0), q + n * .0056 + V(0, 0, .002)], np.array([r, r, r * .66, r * .10]), 'tooth', 'head', n=6, seg=7, up=(0, 0, 1))
 for i, z in enumerate(np.linspace(.400, .160, 10)): fang(z, .0125 + .0045 * np.sin((z - .16) / .24 * np.pi) - .002 * (i % 2), .0056)
 # ------------------------------------------------ the tide: one current that leaves the painted wave, crosses the back, dives under and rises at the shoulder
 TN, TK = 150, 15
 def tide():
-    t = np.linspace(0, 1, TN); kn = lambda *q: PI([a for a, _ in q], [c for _, c in q])(t); ph = np.radians(kn((0, -84), (.16, 0), (.38, 92), (.62, 180), (.82, 258), (1, 308))); z = kn((0, -.98), (.16, -1.12), (.38, -.94), (.62, -.50), (.82, -.12), (1, .30)); gap = kn((0, .004), (.12, .050), (.30, .120), (.62, .170), (.82, .215), (1, .400)); W_ = kn((0, .010), (.14, .075), (.38, .140), (.64, .205), (.84, .225), (.95, .185), (1, .110)); tw = np.radians(kn((0, 0), (.3, -12), (.62, 6), (.84, 16), (.94, 40), (1, 78)))
+    t = np.linspace(0, 1, TN); kn = lambda *q: PI([a for a, _ in q], [c for _, c in q])(t); ph = np.radians(kn((0, -84), (.16, 0), (.38, 92), (.62, 180), (.82, 256), (1, 296))); z = kn((0, -.98), (.16, -1.12), (.38, -.94), (.62, -.50), (.82, -.10), (1, .28)); gap = kn((0, .004), (.12, .050), (.30, .120), (.62, .170), (.82, .210), (1, .310)); W_ = kn((0, .010), (.14, .075), (.38, .140), (.64, .205), (.84, .225), (.95, .185), (1, .110)); tw = np.radians(kn((0, 0), (.3, -12), (.62, 6), (.84, 16), (.94, 40), (1, 78)))
     rw, rh = atz(z, CW), atz(z, CH); sn, cs = -np.sin(ph), np.cos(ph); n = unit3(np.c_[sn / rw, cs / rh, z * 0]); C = np.c_[sn * rw, atz(z, CY) + cs * rh, z] + n * gap[:, None]; T = unit3(np.gradient(C, axis=0)); n = unit3(n - T * (n * T).sum(1, keepdims=True)); s = np.cross(T, n); s = s * np.where(s[:, 2:] < 0, -1, 1); a = np.cos(tw)[:, None]; c_ = np.sin(tw)[:, None]; S_ = s * a + n * c_; N_ = n * a - s * c_
     x = np.linspace(-1, 1, TK); rip = .012 * np.sin(t[:, None] * 34 + x[None] * 2.2) * smooth(0, .2, t)[:, None]; sc = (crest(t * 19) * .42 * smooth(.05, .5, t))[:, None] * smooth(.35, 1., x)[None]; P = C[:, None] + (S_[:, None] + T[:, None] * (.35 * sc)[..., None]) * ((x[None] + sc) * W_[:, None])[..., None] + N_[:, None] * ((.32 * x[None] ** 2 * W_[:, None]) + rip)[..., None]; hh = (.004 + .20 * W_[:, None] * (1 - x[None] ** 2) ** .8 * .7); return t, x, P, N_, S_, C, W_, hh, T
 Tt, Tx, TP, Tn, Ts, TC, TW, Th, TT = tide(); K.pal('foam', ['#e6f8fc', '#ffffff', '#ffffff'], glow=(.16, .22))
@@ -156,15 +156,16 @@ def coat(A, N, q, P):
     for R in RIB: a, t, _ = R(z, v); c = mix(c, mix(STEEL, X('#4f86b4'), t), a * wm * .85)
     sh = np.exp(-(np.clip(sd, 0, 9) / .030)) * wm; c = mix(c, X('#a9c4da'), sh * .55); out = np.exp(-(np.clip(-sd, 0, 9) / .020)) * (1 - wm) * body * smooth(-1.65, -1.5, z); c = c * (1 - .55 * out)[:, None]
     a, t, xs = SADDLE(z, v); c = mix(c, mix(STEEL, X('#5b7ea3'), smooth(.2, 1., t)) * (1 + .25 * (fo - .5))[:, None], a * (1 - wm) * body * .92)
-    a, t, _ = FLOW1(z, v); c = mix(c, STEEL, a * (1 - wm) * body * .90); a, t, _ = FLOW2(z, v); c = mix(c, CYAN * .75, a * (1 - wm) * body * .85)
-    a, t, xs = MARK(z, v); ed = eyed(A); mk = a * body * smooth(1.0, 1.12, ed); c = c * (1 - .45 * smooth(1.5, .8, ed) * body)[:, None]; c = mix(c, WHITE * (1 - .10 * np.clip(np.abs(xs), 0, 1))[:, None], mk); rel += -.0010 * smooth(.75, 1.05, np.abs(xs)) * smooth(1.5, 1.05, np.abs(xs)) * (t > .02) * (t < .9)
+    pd, pj = KD(PFf).query(A); clear = smooth(1.05, 1.45, pd / np.maximum(PWf[pj], .10)); a, t, _ = FLOW1(z, v); a = a * clear; c = mix(c, STEEL, a * (1 - wm) * body * .90); a, t, _ = FLOW2(z, v); a = a * clear; c = mix(c, CYAN * .75, a * (1 - wm) * body * .85)
+    a, t, xs = MARK(z, v); ed = eyed(A); mk = a * body * smooth(1.06, 1.18, ed); c = c * (1 - .45 * smooth(1.5, .8, ed) * body)[:, None]; c = mix(c, WHITE * (1 - .10 * np.clip(np.abs(xs), 0, 1))[:, None], mk); rel += -.0010 * smooth(.75, 1.05, np.abs(xs)) * smooth(1.5, 1.05, np.abs(xs)) * (t > .02) * (t < .9)
     for R in []:
         a, t, xs = R(z, v); a = a * body; ax = np.abs(xs); pc = mix(NAVY, SEA, smooth(.0, 1., t) * .8) * (1 + .22 * (fo - .5))[:, None]; pc = mix(pc, STEEL, smooth(.74, .86, ax) * smooth(.0, .14, t) * .90); c = mix(c, pc, a); c = c * (1 - .5 * np.exp(-((ax - 1.06) / .07) ** 2) * (t > .01) * (t < .97) * body)[:, None]
     for R in SCAR: a, t, _ = R(z, v); c = mix(c, X('#9fb0c4'), a * body * .80); rel -= .0022 * a * body
     # paddles and flukes: dark, a steel brush edge along the front, faint finger bones; the flukes are white below
     if (limb > .01).any():
         m = limb > .01; pf = m & (z > -.6); d, j = KD(PFf).query(A[pf]); i2 = np.clip(j, 5, 715); T = unit3(PFf[i2 + 5] - PFf[i2 - 5]); ch = unit3(np.cross(T, np.cross(V(0, 0, 1), T))); s_ = ((A[pf] - PFf[j]) * ch).sum(1) / np.maximum(PWf[j], .05); tt = j / 720; cc = navy(P[pf], N[pf]); fr = smooth(.70, .93, s_ + .10 * (fbm1(tt * 9, s_ * 2, 3.) - .5)); cc = mix(cc, STEEL, fr * smooth(.36, .62, tt) * .85); bo = np.max([np.exp(-((s_ - o - .10 * tt) / .045) ** 2) for o in (-.62, -.22, .18, .52)], 0) * smooth(.25, .45, tt) * smooth(1.02, .8, tt); cc = mix(cc, SEA, bo * .55); c[pf] = mix(c[pf], cc, limb[pf]); rel[pf] += .0030 * bo * limb[pf]
-        fl = m & (z <= -.6); d, j = KD(FPf).query(A[fl]); s_ = (A[fl][:, 2] - FPf[j][:, 2]) / np.maximum(FWf[j], .02); tt = j / 720; cc = navy(P[fl], N[fl]); un = smooth(.05, -.30, N[fl][:, 1]) * smooth(.95, .72, np.abs(s_)); cc = mix(cc, wc[fl], un); fr = smooth(.62, .9, s_ + .1 * (fbm1(tt * 9, s_, 8.) - .5)); cc = mix(cc, STEEL, fr * smooth(.12, .4, tt) * .85); c[fl] = mix(c[fl], cc, limb[fl])
+        fl = m & (z <= -.6); d, j = KD(FPf).query(A[fl]); s_ = (A[fl][:, 2] - FPf[j][:, 2]) / np.maximum(FWf[j], .02); tt = j / 720; cc = mix(navy(P[fl], N[fl]), SEA, .55) * 1.10; un = smooth(.05, -.30, N[fl][:, 1]) * smooth(.95, .72, np.abs(s_)); cc = mix(cc, wc[fl], un); fr = smooth(.62, .9, s_ + .1 * (fbm1(tt * 9, s_, 8.) - .5)); cc = mix(cc, STEEL, fr * smooth(.12, .4, tt) * .85); c[fl] = mix(c[fl], cc, limb[fl])
+    mc = np.hypot((z - K.hc[2] - .088) * .8, y - K.my(np.c_[x, y, z * 0 + K.hc[2] + .088])); c = mix(c, INK, smooth(.036, .016, mc) * .85 * (np.abs(z - K.hc[2] - .088) < .06))
     K.rel = rel; K.limb = limb; K.cut = np.maximum(wm, 0) * 0 + 1; return np.ones(n), c, 0.
 def iris(x, y, shape, **k):
     """A real orca eye: dark, wet, with a cold ring of light and a soft level pupil, half hidden under a heavy lid."""
@@ -173,7 +174,7 @@ def iris(x, y, shape, **k):
     pr = np.hypot(dx / .235, (dy + .02 - .10 * (dx / .235) ** 2 * .0) / .165); pm = smooth(1.06, .94, pr); c = mix(c, X('#01050c'), pm); sh = smooth(-.34, -.02, d) * smooth(-.10, .25, y); c = c * (1 - .66 * sh)[..., None]; g = (smooth(1.0, .55, r) * (1 - pm) * (1 - .75 * sh))[..., None]; e = c * g * .55
     h1 = smooth(1.08, .90, np.hypot(dx + .13, (dy - .12) * 1.15) / .080); h2 = smooth(1.2, .5, np.hypot(dx - .17, (dy + .20) * 1.4) / .080) * .45; c = mix(c, V(1, 1, 1), np.maximum(h1, h2)); e = mix(e, V(1, 1, 1), h1 * .9); inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X('#030814'), c.shape), c, inn); e = e * inn[..., None]; up = .12 * (.6 + .8 * smooth(-.25, .25, y)); return np.dstack([c, smooth(.012, -.012, d - up)]), e
 hero.eye_paint = iris
-K.coat('#0a1226', '#14274a', '#f7fbff', 'slick', .05, relief=.35, tone=.0, bellyw=.5, mouthc='#3a1420', rough=.42, marks=[coat])
+K.coat('#0a1226', '#14274a', '#f7fbff', 'slick', .05, relief=.14, tone=.0, bellyw=.5, mouthc='#3a1420', rough=.42, marks=[coat])
 # ------------------------------------------------ every part of the body bends on one smooth line, and the water is its own see-through skin
 WG0 = kit.write_glb
 def chainw(z): e = [(.98, .20), (.10 + .50, .22), (.06, .24), (-.40, .20), (-.82, .18), (-1.22, .16)]; g = [smooth(q - w, q + w, z) for q, w in e]; names = ['head', 'body0', 'body1', 'body2', 'body3', 'body4', 'body5']; o = []; left = np.ones(len(z)); [(o.append(left * gi), left := left * (1 - gi)) for gi in g]; o.append(left); return names, np.stack(o, 1)

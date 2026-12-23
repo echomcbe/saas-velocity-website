@@ -21,12 +21,12 @@ class Octo(Beast):
     def _pal(s, p, t, x, P, N, wob=0.): return p['fn'](t, x, P, N) if p.get('fn') else super()._pal(p, t, x, P, N, wob)
     def _skin(s, P, N): c, hm, ro, em = super()._skin(P, N); return c, hm + s.rel, np.where(s.cut > .5, .42, ro), em + s.lit
     def _eyes(s, *a, **k): e = super()._eyes(*a, **k); e['rough'] = .8; return e
-K = Octo('water_03'); K.lift = 0.; K.alive = .5; K.shade = (.72, .50, .66); b = K.b; B = b.bone
+K = Octo('water_03'); K.lift = 0.; K.alive = .5; K.shade = (.80, .50, .58); b = K.b; B = b.bone
 K.H = H = 1.0; K.hc = V(0, 1.02, .02); K.S, K.L = 1.2, 1.; K.nk = [V(0, .80, 0)]; K.nb = V(0, .7, 0); K.tail = [V(0, .6, -.2)] * 2; h = K.h
 B('root', None, [0, 0, 0]); B('hips', 'root', V(0, .66, 0)); B('head', 'hips', V(0, .84, 0)); B('mant1', 'head', V(0, 1.22, -.03)); B('mant2', 'mant1', V(0, 1.62, -.14)); B('whirl', 'hips', V(0, .74, .78))
 # ------------------------------------------------ the hood: a tall soft mantle over a narrow neck
 b.ell('hips', (0, .690, 0), (.265, .185, .265), .10); b.ell('head', (0, .985, .020), (.292, .235, .272), .12)
-MP = catmull([V(*q) for q in ((0, 1.10, -.010), (0, 1.33, -.040), (0, 1.58, -.075), (0, 1.83, -.140), (0, 2.05, -.250), (0, 2.19, -.400), (0, 2.18, -.560))], 25); MR = PI(np.linspace(0, 1, 7), [.245, .292, .302, .248, .165, .088, .020])(np.linspace(0, 1, 25))
+MP = catmull([V(*q) for q in ((0, 1.10, -.010), (0, 1.33, -.040), (0, 1.58, -.075), (0, 1.83, -.140), (0, 2.05, -.250), (0, 2.19, -.400), (0, 2.18, -.560))], 25); MR = PI(np.linspace(0, 1, 7), [.245, .292, .300, .236, .148, .074, .018])(np.linspace(0, 1, 25))
 for i in range(24): b.cap('head' if MP[i][1] < 1.22 else 'mant1' if MP[i][1] < 1.62 else 'mant2', MP[i], MP[i + 1], MR[i], MR[i + 1], .06)
 b.ell('head', (.225, 1.045, .185), (.112, .108, .112), .06)                               # the eyes stand out from the head
 b.ell('head', (.150, .900, .185), (.110, .075, .090), .08)                                # soft cheeks
@@ -50,12 +50,12 @@ ARM = dict(ta=Arm([(.085, .660, .185), (.235, .560, .400), (.440, .505, .590), (
 for n, a in ARM.items():
     par = 'hips'; J = np.linspace(0, 56, NB + 1).astype(int); a.J = J
     for i in range(NB): K.pair(n + 'abcdefghi'[i], par, a.P[J[i]]); par = n + 'abcdefghi'[i]
-    for i in range(56): b.cap(n + 'abcdefghi'[min(NB - 1, i * NB // 56)] + 'R', a.P[i], a.P[i + 1], a.R[i], a.R[i + 1], .05 if i < 7 else .018)
+    for i in range(56): b.cap(n + 'abcdefghi'[min(NB - 1, i * NB // 56)] + 'R', a.P[i], a.P[i + 1], a.R[i], a.R[i + 1], .05 if i < 7 else min(.012, .22 * a.R[i]))
 # the robe: skin hung between the arm roots
 for p, q in (('ta', 'tb'), ('tb', 'tc'), ('tc', 'td')):
-    for i, r, k in [(i, .064 - .0026 * i, .075 - .0015 * i) for i in range(3, 18, 2)]: m = (ARM[p].P[i] + ARM[q].P[i]) / 2 * V(.93, 1, .93) + V(0, .02, 0); [b.cap('hips', c.P[i], m, r * .9, r * .7, k) for c in (ARM[p], ARM[q])]
+    for i, r, k in [(i, .064 - .0022 * i, .080) for i in range(3, 17)]: m = (ARM[p].P[i] + ARM[q].P[i]) / 2 * V(.93, 1, .93) + V(0, .02, 0); [b.cap('hips', c.P[i], m, r * .9, r * .8, k) for c in (ARM[p], ARM[q])]
 for n in ('ta', 'td'):
-    for i, r, k in [(i, .064 - .0028 * i, .075 - .0015 * i) for i in range(3, 17, 2)]: p = ARM[n].P[i]; b.cap('hips', p, V(0, p[1] + .015, p[2] * .93), r * .9, r * .7, k)
+    for i, r, k in [(i, max(.036, .064 - .0024 * i), .085) for i in range(3, 16)]: p = ARM[n].P[i]; b.cap('hips', p, V(0, p[1] + .015, p[2] * .93), r * .9, r * .7, k)
 # ------------------------------------------------ the brim of the hood, heavy lids, soft brows
 BR = catmull([V(*q) for q in ((0, 1.285, .310), (.120, 1.272, .290), (.225, 1.225, .215), (.300, 1.150, .100), (.320, 1.040, -.020), (.285, .930, -.110), (.210, .840, -.170))], 25); BD = unit3(BR - V(0, 1.08, -.02)); BP = (lambda A_: np.array([K.drop(A_, BR[i:i + 1], BD[i])[0] for i in range(25)]))(b.arrays())
 for i in range(24): r0, r1 = [.036 * np.interp(q / 24, [0, .5, 1], [1.05, 1., .35]) for q in (i, i + 1)]; b.cap('head', BP[i] - BD[i] * r0 * .25, BP[i + 1] - BD[i + 1] * r1 * .25, r0, r1, .035)
@@ -68,26 +68,26 @@ def lid(pts, off, rad, sink, k):
 lid(EYE[:6], .235, [.008, .024, .030, .028, .010], .34, .034); lid([(1.0, -.25), (.50, -.66), (-.15, -.80), (-.80, -.56)], -.05, [.003, .012, .012, .003], .45, .026)
 # ------------------------------------------------ the crown: living coral that grew out of the brim, thick at the root, forked, pale at the growing tips
 rg = np.random.default_rng(11); COR = []
-def coral(p, d, L_, r, depth, side, t0):
+def coral(p, d, L_, r, depth, side, t0, out):
     """One bent branch, then its forks. Every joint is a smooth union, so the coral is one piece with the brim."""
     d = unit(d); q = [p]; e = d; ns = 4; bend = side * rg.uniform(-.10, .10) * (abs(p[0]) > 1e-6 or abs(d[0]) > 1e-6)
     for i in range(ns): e = unit(e + V(0, .10, 0) + bend); q.append(q[-1] + e * L_ / ns)
     t1 = t0 + (1 - t0) * (.42 if depth < 2 else 1.); r1 = r * (.80 if depth < 2 else .70)
     for i in range(ns): f0, f1 = i / ns, (i + 1) / ns; b.cap('head', q[i], q[i + 1], lerp(r, r1, f0), lerp(r, r1, f1), .030 if depth == 0 and i == 0 else .010); [COR.append((*lerp(q[i], q[i + 1], u), lerp(r, r1, lerp(f0, f1, u)), lerp(t0, t1, lerp(f0, f1, u)))) for u in (0., .5, 1.)]
     if depth == 2: return
-    z = np.cross(d, side); mid = abs(p[0]) < 1e-6
-    for a in ((0., .60) if mid else (-.55, .10, .62) if depth == 0 and L_ > .12 else (-.42, .48)): u = rg.uniform(.88, 1.12); coral(q[-1] - e * r1 * .4, e * np.cos(a * u) + side * np.sin(a * u) + z * rg.uniform(-.25, .25) * (a != 0), L_ * rg.uniform(.60, .80), r1 * .92, depth + 1, side, t1)
-for f, L_, r in ((0, .180, .026), (.140, .150, .024), (.270, .120, .021), (.385, .086, .018), (.485, .054, .0145)): j = int(f * 24); p, o = BP[j], BD[j]; sd = V(1, 0, 0) if f == 0 else unit(np.cross(V(0, 1, 0), o)); coral(p - o * .005, o * .50 + V(0, 1, 0) + V(.22 * (f > 0), 0, 0), L_ * rg.uniform(.92, 1.10), r, 0, sd, 0.)
+    mid = abs(p[0]) < 1e-6
+    for a in ((0., .60) if mid else (-.52, .46) if depth == 0 else (-.44, .50)): u = rg.uniform(.88, 1.12); coral(q[-1] - e * r1 * .4, e * np.cos(a * u) + side * np.sin(a * u) + out * rg.uniform(.06, .38), L_ * rg.uniform(.66, .88), r1 * .92, depth + 1, side, t1, out)
+for f, L_, r in ((0, .180, .026), (.140, .150, .024), (.270, .120, .021), (.385, .086, .018), (.485, .054, .0145)): j = int(f * 24); p, o = BP[j], BD[j]; sd = V(1, 0, 0) if f == 0 else unit(np.cross(V(0, 1, 0), o)); coral(p - o * .005, o * .64 + V(0, 1, 0) + V(.22 * (f > 0), 0, 0), L_ * rg.uniform(.92, 1.10), r, 0, sd, 0., unit(o * V(1, .3, 1)))
 COR = np.array(COR); CK = KD(COR[:, :3])
 K.freeze()
 # ------------------------------------------------ suckers: two clean rows that shrink towards the tip
 K.pal('sucker', ['#ffd9c9'])
 def cups(n, a):
-    prof = np.array([(.90, -.40, 0.), (1.0, .14, .22), (.78, .34, .45), (.38, .10, .78), (.0, -.02, 1.)]); by = {}; fr = np.linspace(0, 1, 57); s, j_ = .115 * a.len, 0
+    prof = np.array([(.90, -.40, 0.), (1.0, .14, .22), (.78, .34, .45), (.40, .13, .78), (.0, .05, 1.)]); by = {}; fr = np.linspace(0, 1, 57); s, j_ = .115 * a.len, 0
     while True:
         f = s / a.len; r = float(np.interp(f, fr, a.R)); rs = .33 * r + .0012
         if f > .975 or rs < .0042: break
-        P, T, U = [np.array([np.interp(f, fr, Q[:, i]) for i in range(3)]) for Q in (a.P, a.T, a.U)]; T = unit(T); U = unit(U - T * (T @ U)); S = np.cross(T, U); sg = 1 if j_ % 2 else -1; o = unit(U * np.cos(.52) + S * sg * np.sin(.52)); e1, e2 = T, np.cross(o, T); m = 9 if rs > .018 else 8 if rs > .010 else 6; an = np.arange(m) / m * TAU; c = P + o * r * .985; grow = smooth(.10, .20, f) * .35 + .65; rs *= grow
+        P, T, U = [np.array([np.interp(f, fr, Q[:, i]) for i in range(3)]) for Q in (a.P, a.T, a.U)]; T = unit(T); U = unit(U - T * (T @ U)); S = np.cross(T, U); sg = 1 if j_ % 2 else -1; o = unit(U * np.cos(.52) + S * sg * np.sin(.52)); e1, e2 = T, np.cross(o, T); m = 9 if rs > .018 else 8 if rs > .010 else 6; an = np.arange(m) / m * TAU; c = P + o * r * 1.015; grow = smooth(.10, .20, f) * .35 + .65; rs *= grow
         v = np.concatenate([c + o * z * rs + (e1 * np.cos(an)[:, None] + e2 * np.sin(an)[:, None]) * q * rs for q, z, _ in prof[:-1]] + [(c + o * prof[-1][1] * rs)[None]]); k = len(prof) - 1; F = [[i * m + q, i * m + (q + 1) % m, (i + 1) * m + q] for i in range(k - 1) for q in range(m)] + [[i * m + (q + 1) % m, (i + 1) * m + (q + 1) % m, (i + 1) * m + q] for i in range(k - 1) for q in range(m)] + [[(k - 1) * m + q, (k - 1) * m + (q + 1) % m, k * m] for q in range(m)]; F = np.array(F); g = np.cross(v[F[0, 1]] - v[F[0, 0]], v[F[0, 2]] - v[F[0, 0]]); F = F if g @ (e1 * np.cos(an[0]) + e2 * np.sin(an[0])) > 0 else F[:, ::-1]
         by.setdefault(min(NB - 1, int(f * NB)), []).append((v, F, np.r_[np.repeat(prof[:-1, 2], m), 1.], np.full(len(v), f))); s += rs * 1.20 / grow; j_ += 1
     for i, q in by.items():
@@ -108,20 +108,20 @@ def coat(A, N, q, P):
     n = len(P); x, y, z = A.T; Na = N * np.where(P[:, :1] < 0, V(-1, 1, 1), V(1, 1, 1)); d, j = AK.query(A); r = A - AP[j]; u_ = unit3(r); under = (u_ * AU[j]).sum(1); f = AF[j]; arm = smooth(1.75, 1.15, d / AR[j]) * smooth(.06, .20, f); body = 1 - arm
     w1, w2, w3 = noise3(P, 3.2, 3) - .5, noise3(P + 5, 9., 3) - .5, noise3(P + 9, 30., 2) - .5
     # dusk on the hood, warming to coral as it comes down into the face and the arms
-    hy = y + .10 * w1 - .22 * z; c = ramp([CORAL, X('#c8464f'), WINE, PLUM, DUSK], np.clip((hy - .62) / 1.25, 0, 1)); face = np.exp(-((x / .36) ** 4 + ((y - .985) / .20) ** 4)) * smooth(.02, .22, z); c = mix(c, mix(X('#ee6d58'), X('#ffb095'), np.exp(-((x / .16) ** 2 + ((y - .97) / .20) ** 2)) * .45), face * .85)
+    hy = y + .10 * w1 - .22 * z; c = ramp([CORAL, X('#c8464f'), WINE, PLUM, DUSK], np.clip((hy - .62) / 1.25, 0, 1)); face = np.exp(-((x / .36) ** 4 + ((y - .985) / .20) ** 4)) * smooth(.02, .22, z); c = mix(c, mix(X('#f6735a'), X('#ff9c7c'), np.exp(-((x / .16) ** 2 + ((y - .97) / .20) ** 2)) * .45), face * .85)
     ca = mix(ramp([X('#a93650'), CORAL, X('#ee6a55'), ROSE], np.clip(f * 1.1 + .25 * w1, 0, 1)), PLUM, smooth(-.35, -.98, under) * .55 * smooth(1., .45, f)); c = mix(c, ca, arm)
     # soft mottling, the way colour cells open and close
     ck = cracks(P, .055, 3, .7); cell = smooth(.10, .42, ck[2]); c = c * (1 + .10 * (cell - .5) + .14 * w2 + .06 * w3)[:, None]; 
     # the painted whirl on the hood
     e2 = unit(V(0, 1, -.35)); o = unit(SW - V(0, SW[1], -.12)); e2 = unit(e2 - o * (e2 @ o)); e1 = np.cross(e2, o); D = A - SW; a_, b_ = D @ e1, D @ e2; rr = np.hypot(a_, b_) + 1e-6; th = np.arctan2(b_, a_); ph = (3 * (th + 2.1 * np.log(rr / .09)) / TAU + .10 * w1); s_ = np.abs((ph % 1) - .5) * 2; wd = np.interp(rr, [.09, .16, .30, .44], [.30, .46, .34, .06]); sw = smooth(wd + .07, wd - .07, s_) * smooth(.092, .120, rr) * smooth(.45, .34, rr) * smooth(1.18, 1.30, y) * body * smooth(.35, .15, np.abs(D @ o)); c = mix(c, mix(CORAL, ROSE, smooth(.30, .10, rr)), sw * .72); ln = np.exp(-((s_ - wd) / .07) ** 2) * (sw > .02); c = mix(c, PEACH, ln * .38 * smooth(.44, .2, rr))
     # pale undersides, edge drawn as a row of small waves
-    ed = under - (.40 + .07 * np.sin(f * 88)) - .25 * w2; un = smooth(-.05, .09, ed) * arm; und = np.maximum(un, smooth(.0, -.55, Na[:, 1]) * smooth(.62, .48, y) * body * 0); c = mix(c, mix(PEACH, ROSE, .25 + .5 * w2), un); c = mix(c, WINE, np.exp(-((ed + .10) / .06) ** 2) * arm * .40 * smooth(1., .7, f))
+    ed = under - (.40 + .07 * np.sin(f * 88)) - .25 * w2; un = smooth(-.05, .09, ed) * arm * smooth(.20, .36, f); und = np.maximum(un, smooth(.0, -.55, Na[:, 1]) * smooth(.62, .48, y) * body * 0); c = mix(c, mix(PEACH, ROSE, .25 + .5 * w2), un); c = mix(c, WINE, np.exp(-((ed + .10) / .06) ** 2) * arm * .40 * smooth(1., .7, f))
     br, bj = KD(BP).query(A); br = br + .06 * smooth(1.6, 1.2, CK.query(A)[0] / COR[CK.query(A)[1], 3]); c = mix(c, PEACH, np.exp(-(br / .026) ** 2) * .45); c = mix(c, DUSK, np.exp(-((br - .060) / .022) ** 2) * .35)
     # coral: deep red at the root, pale where it grows
-    cd, cj = CK.query(A); cm = smooth(1.75, 1.35, cd / COR[cj, 3]) * smooth(.0, .10, COR[cj, 4]); cc = ramp([X('#a52a48'), CORAL, X('#ff8f72'), X('#ffd2bd'), CREAM], np.clip(COR[cj, 4] + .16 * w3, 0, 1)); pol = cracks(P + 7, .0135, 4, .6); cc = cc * (1 - .28 * smooth(.45, .15, pol[0] / .0135) * smooth(1., .8, COR[cj, 4]))[:, None]; c = mix(c, cc, cm)
+    cd, cj = CK.query(A); md, mj = KD(MP).query(A); cm = np.maximum(smooth(1.6, 1.3, cd / COR[cj, 3]), smooth(2.6, 2.1, cd / COR[cj, 3]) * smooth(1.03, 1.07, md / MR[mj])) * smooth(.0, .10, COR[cj, 4]); cc = ramp([X('#a52a48'), CORAL, X('#ff8f72'), X('#ffc3a8'), X('#ffe6d6')], np.clip(COR[cj, 4] + .16 * w3, 0, 1)); pol = cracks(P + 7, .0135, 4, .6); cc = cc * (1 - .28 * smooth(.45, .15, pol[0] / .0135) * smooth(1., .8, COR[cj, 4]))[:, None]; c = mix(c, cc, cm)
     # the rings
     dd, jj = RT.query(A, k=4); q_ = dd / RR[jj]; i_ = np.argmin(q_, 1); q_ = q_[np.arange(n), i_]; R_ = RR[jj[np.arange(n), i_]]; wob = 1 + .10 * w2; q_ = q_ * wob; halo = smooth(1.62, 1.18, q_); ring = smooth(.30, .16, np.abs(q_ - .86)); core = smooth(.62, .50, q_); c = mix(c, DUSK, halo * .85); c = mix(c, mix(TURQ, X('#b8fff4'), np.exp(-((q_ - .86) / .12) ** 2) * .5), ring); c = mix(c, mix(DEEP, X('#2aa7a8'), smooth(.45, .0, q_)), core * .9); lit = (ring * .62 + core * .10)[:, None] * TURQ + cc * (cm * .16 * smooth(.3, 1., COR[cj, 4]))[:, None]
-    K.rel = .0005 * (cell - .5) * (1 - ring) * (1 - un * .8) + .0030 * ring - .0020 * halo * (1 - ring) + .004 * np.clip(w2, 0, 1) * body * smooth(1.2, 1.5, y); K.cut = np.ones(n); K.lit = lit; return np.ones(n), c, 0.
+    K.rel = .0002 * (cell - .5) * (1 - ring) * (1 - un * .8) + .0030 * ring - .0020 * halo * (1 - ring) + .003 * w1 * body * smooth(1.2, 1.5, y); K.cut = np.ones(n); K.lit = lit; return np.ones(n), c, 0.
 # ------------------------------------------------ the eyes: warm gold, a level bar, half asleep and missing nothing
 def iris(x, y, shape, **k):
     n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 120)[:-1, :2]).reshape(n); ix, iy, ir = -.04, -.10, .60; dx, dy = x - ix, y - iy; r = np.hypot(dx, dy) / ir; a = np.arctan2(dy, dx); fb = .5 + .5 * np.sin(a * 34 + 3 * np.sin(a * 7) + r * 4)
@@ -145,23 +145,27 @@ K.pal('foam', ['#e8fffb', '#ffffff', '#ffffff'], glow=(.16, .22))
 for i in range(9): a = i * 2.4; r = .10 + .020 * i; K.ball(WC + WG @ V(np.cos(a) * r, .075 + .030 * np.sin(i * 1.7) + .012 * i, np.sin(a) * r), .0055 + .0045 * abs(np.sin(i * 2.3)), 'foam', 'whirl', False)
 # ------------------------------------------------ gestures: every arm is posed by drawing the curve it should follow
 def gesture(n, side, pts, end=None):
-    a = ARM[n]; M_ = V(side, 1, 1); P0 = a.P * M_; T0 = unit3(np.gradient(P0, axis=0)); U0 = a.U * M_; C = catmull([V(*q) for q in pts], 500); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; sm = np.linspace(0, a.len, 57); P1 = np.stack([np.interp(sm, L, C[:, i]) for i in range(3)], 1); far = sm > L[-1]; P1[far] += unit(C[-1] - C[-5]) * (sm[far] - L[-1])[:, None]; print('gesture', n, side, 'arm %.2f curve %.2f' % (a.len, L[-1])); J = a.J
-    D0, D1 = [unit3(np.diff(Q[J], axis=0)) for Q in (P0, P1)]; u0 = [unit(U0[(J[i] + J[i + 1]) // 2] - D0[i] * (U0[(J[i] + J[i + 1]) // 2] @ D0[i])) for i in range(NB)]; x = np.cross(D0[0], D1[0]); s = np.linalg.norm(x); st_ = u0[0] if s < 1e-9 else turn(u0[0], x / s, np.arctan2(s, D0[0] @ D1[0])); u1 = carry(D1, st_, None if end is None else V(*end)); G0 = np.eye(3); fr = lambda d, u: np.stack([d, u, np.cross(d, u)], 1)
-    for i in range(NB): G = fr(D1[i], unit(u1[i] - D1[i] * (u1[i] @ D1[i]))) @ fr(D0[i], u0[i]).T; Q = G0.T @ G; K.pose[n + 'abcdefghi'[i] + ('R' if side > 0 else 'L')] = [round(float(q), 3) for q in (np.arctan2(Q[2, 1], Q[2, 2]), np.arcsin(np.clip(-Q[2, 0], -1, 1)), np.arctan2(Q[1, 0], Q[0, 0]))]; G0 = G
-K.pose = dict(head=[.05, .10, -.09], mant1=[.04, .05, -.08], mant2=[-.04, .06, -.14])
-gesture('tb', 1, [(.185, .680, .080), (.420, .565, .220), (.660, .545, .360), (.800, .670, .460), (.765, .850, .520), (.610, .960, .500), (.450, .960, .430), (.345, .900, .370), (.310, .820, .380)], (-.6, .2, -.7))
-gesture('tc', 1, [(.185, .660, -.080), (.430, .380, .000), (.660, .140, .160), (.880, .078, .440), (.900, .062, .760), (.740, .050, .980), (.540, .040, .980), (.500, .032, .840), (.600, .026, .800)])
-gesture('tc', -1, [(-.185, .660, -.080), (-.480, .400, -.100), (-.760, .150, -.120), (-1.080, .078, -.040), (-1.380, .062, .140), (-1.600, .050, .100), (-1.620, .040, -.080), (-1.480, .032, -.110), (-1.440, .026, -.020)])
+    a = ARM[n]; M_ = V(side, 1, 1); P0 = a.P * M_; T0 = unit3(np.gradient(P0, axis=0)); U0 = a.U * M_; C = catmull([V(*q) for q in pts], 500); J = a.J; C = np.concatenate([C, C[-1] + unit(C[-1] - C[-6]) * np.linspace(.005, 1., 200)[:, None]]); jp, k_ = [C[0]], 0
+    for i in range(NB): l_ = np.linalg.norm(P0[J[i + 1]] - P0[J[i]]); k_ += int(np.argmax(np.linalg.norm(C[k_:] - jp[-1], axis=1) >= l_)); jp.append(jp[-1] + unit(C[k_] - jp[-1]) * l_)      # walk the drawn curve in steps as long as the bones
+    print('gesture', n, side, 'used %d of 500' % k_)
+    D0, D1 = unit3(np.diff(P0[J], axis=0)), unit3(np.diff(np.array(jp), axis=0)); u0 = [unit(U0[(J[i] + J[i + 1]) // 2] - D0[i] * (U0[(J[i] + J[i + 1]) // 2] @ D0[i])) for i in range(NB)]; x = np.cross(D0[0], D1[0]); s = np.linalg.norm(x); st_ = u0[0] if s < 1e-9 else turn(u0[0], x / s, np.arctan2(s, D0[0] @ D1[0])); u1 = carry(D1, st_, None if end is None else V(*end)); G0 = np.eye(3); fr = lambda d, u: np.stack([d, u, np.cross(d, u)], 1)
+    for i in range(NB): G = fr(D1[i], unit(u1[i] - D1[i] * (u1[i] @ D1[i]))) @ fr(D0[i], u0[i]).T; Q = G @ G0.T; K.pose[n + 'abcdefghi'[i] + ('R' if side > 0 else 'L')] = [round(float(q), 3) for q in (np.arctan2(Q[2, 1], Q[2, 2]), np.arcsin(np.clip(-Q[2, 0], -1, 1)), np.arctan2(Q[1, 0], Q[0, 0]))]; G0 = G
+K.pose = dict(head=[.05, .10, -.09], mant1=[.05, -.08, -.08], mant2=[-.05, -.50, -.20])
+gesture('tb', 1, [(.185, .680, .080), (.440, .560, .200), (.700, .495, .320), (.890, .560, .450), (.880, .715, .540), (.730, .815, .560), (.560, .855, .515), (.425, .845, .425), (.350, .850, .345), (.335, .878, .298), (.350, .910, .262)], (-.6, .1, -.7))
+gesture('tc', 1, [(.185, .660, -.080), (.430, .380, .000), (.660, .140, .160), (.860, .078, .400), (.880, .062, .680), (.730, .052, .890), (.550, .070, .960), (.420, .160, .970), (.430, .285, .955), (.530, .310, .945), (.560, .235, .940)])
+gesture('tc', -1, [(-.185, .660, -.080), (-.480, .400, -.100), (-.760, .150, -.120), (-1.080, .078, -.040), (-1.380, .062, .080), (-1.640, .050, .220), (-1.740, .042, .430), (-1.630, .034, .600), (-1.470, .028, .560)])
 # ------------------------------------------------ arms that bend like water: smooth weights by the length along each arm
 WG0 = kit.write_glb
 def write(path, bones, parts, **k):
-    bi = {q[0]: i for i, q in enumerate(bones)}; v, w = parts[0]['v'], parts[0]['w'].copy(); fr = np.linspace(0, 1, 57); own = {}
-    for n, a in ARM.items():
-        for sd in 'RL':
-            ii = [bi[n + c + sd] for c in 'abcdefghi']; m = np.nonzero(w[:, ii].sum(1) > .5)[0]; q = v[m] * V(1 if sd == 'R' else -1, 1, 1); d, j = KD(a.P).query(q, k=2); i2 = np.clip(j[:, 0], 0, 55); ab = a.P[i2 + 1] - a.P[i2]; f = np.clip((i2 + ((q - a.P[i2]) * ab).sum(1) / (ab * ab).sum(1)) / 56, 0, 1); left = 1 - smooth(.16, .02, f) * .85; W = np.zeros((len(m), w.shape[1]), w.dtype); W[:, bi['hips']] = 1 - left
-            for i in range(NB): g = 1 - smooth((i + 1) / NB - .055, (i + 1) / NB + .055, f) if i < NB - 1 else np.ones(len(f)); W[:, ii[i]] = left * g; left = left * (1 - g)
-            w[m] = W
-    y = v[:, 1] - .12 * v[:, 2]; md = [bi[q] for q in ('hips', 'head', 'mant1', 'mant2')]; ct = w[:, md].sum(1) > .999; hd = ct & (w[:, bi['head']] > .99) & (y > 1.16) & (np.abs(v[:, 0]) < .001 * 0 + .5); core = np.nonzero(ct)[0]; yy = v[core, 1]; g1, g2, g3 = smooth(.72, .92, yy), smooth(1.18, 1.42, yy), smooth(1.50, 1.80, yy); crown = np.linalg.norm(np.c_[np.abs(v[core, 0]), v[core, 1:]][:, None] - BP[None, ::4], axis=2).min(1); front = smooth(-.02, .06, v[core, 2] - np.interp(yy, MP[:, 1], MP[:, 2] + MR)); g2 = g2 * (1 - front); g3 = g3 * (1 - front)
+    bi = {q[0]: i for i, q in enumerate(bones)}; v, w = parts[0]['v'], parts[0]['w'].copy(); hw0 = w[:, bi['head']].copy()
+    names = list(ARM); ID = np.array([[[bi[n + c + sd] for c in 'abcdefghi'] for n in names] for sd in 'RL']); low = np.nonzero((w[:, ID.ravel()].sum(1) > .5) | ((w[:, bi['hips']] > .4) & (v[:, 1] < .82)))[0]; q = v[low] * V(1, 1, 1); q[:, 0] = np.abs(q[:, 0]); own = np.stack([w[low][:, ID[:, n].ravel()].sum(1) for n in range(4)], 1); S, F = np.zeros((len(low), 4)), np.zeros((len(low), 4))
+    for n, a in enumerate(ARM.values()): d, j = KD(a.P).query(q); i2 = np.clip(j, 0, 55); ab = a.P[i2 + 1] - a.P[i2]; F[:, n] = np.clip((i2 + ((q - a.P[i2]) * ab).sum(1) / (ab * ab).sum(1)) / 56, 0, 1); S[:, n] = np.exp(-np.clip(d - a.R[j], 0, 1) / .040)
+    far = np.argmax(own, 1); on = (own.max(1) > .5) & (F[np.arange(len(low)), far] > .30); S[on] = np.eye(4)[far[on]]; S /= S.sum(1, keepdims=True); W = np.zeros((len(low), w.shape[1]), w.dtype)
+    for n in range(4):
+        f = F[:, n]; share = S[:, n] * smooth(.02, .17, f); rt = np.where(on, v[low][:, 0] > 0, smooth(-.07, .07, v[low][:, 0])); left = np.ones(len(f)); W[:, bi['hips']] += S[:, n] - share
+        for i in range(NB): g = 1 - smooth((i + 1) / NB - .055, (i + 1) / NB + .055, f) if i < NB - 1 else np.ones(len(f)); u = share * left * g; W[:, ID[0, n, i]] += u * rt; W[:, ID[1, n, i]] += u * (1 - rt); left = left * (1 - g)
+    w[low] = W
+    y = v[:, 1] - .12 * v[:, 2]; md = [bi[q] for q in ('hips', 'head', 'mant1', 'mant2')]; ct = (w[:, md].sum(1) > .999) & (v[:, 1] > .70); hd = ct & (w[:, bi['head']] > .99) & (y > 1.16) & (np.abs(v[:, 0]) < .001 * 0 + .5); core = np.nonzero(ct)[0]; yy = v[core, 1]; g1, g2, g3 = smooth(.72, .92, yy), smooth(1.18, 1.42, yy), smooth(1.50, 1.80, yy); front = smooth(.35, .65, hw0[core]) * smooth(1.26, 1.34, yy); g2 = g2 * (1 - front); g3 = g3 * (1 - front)   # the coral and the brim move with the head, the hood behind them with the mantle
     W = np.zeros((len(core), w.shape[1]), w.dtype); W[:, md[0]] = 1 - g1; W[:, md[1]] = g1 * (1 - g2); W[:, md[2]] = g1 * g2 * (1 - g3); W[:, md[3]] = g1 * g2 * g3; w[core] = W
     parts[0]['w'] = w; tv, tf, tuv = whirlmesh(); tw = np.zeros((len(tv), len(bones)), np.float32); tw[:, bi['whirl']] = 1; col, em = whirlimage(); parts = [parts[0], dict(name='water', v=tv, n=normals(tv, tf), uv=tuv, f=tf, w=tw, color=col, emit=em, rough=.22, double=False)] + parts[1:]; WG0(path, bones, parts, **k)
     if WG0.__module__ == 'forge':  # the writer only knows cut-out alpha; water needs real transparency

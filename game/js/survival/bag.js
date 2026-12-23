@@ -15,7 +15,8 @@ export class Bag {
   count(id) { id = this.id(id); const b = this.real, v = b ? b.count?.(id) : this.own[id]; return typeof v === 'object' ? v?.n || 0 : v || 0; }
   give(id, n = 1, o = {}) { id = this.id(id); if (n <= 0) return 0; this.item(id); const b = this.real; if (b && o.quiet && this.g.story.touch && b === this.g.story.bag) { b[id] = (b[id] || 0) + n; this.g.bus.emit('item', { id, n, quiet: true }); this.g.story.touch(); } else if (b) b.give(id, n, o); else { this.own[id] = (this.own[id] || 0) + n; this.g.bus.emit('item', { id, n, quiet: o.quiet }); } return n; }
   take(id, n = 1) { id = this.id(id); if (this.count(id) < n) return false; const b = this.real; if (b) return b.take(id, n) !== false; if ((this.own[id] -= n) <= 0) delete this.own[id]; return true; }
-  get items() { const b = this.real; if (!b) return this.own; const m = b.items || b.things || b.all || b.list; const v = typeof m === 'function' ? m.call(b) : m; if (v instanceof Map) return Object.fromEntries(v); if (Array.isArray(v)) return Object.fromEntries(v.map((q) => [q.id, q.n ?? q.count ?? 1])); return v || {}; }
+  get items() { const b = this.real; if (!b) return this.own; const m = b.items || b.things || b.all || b.list || b; const v = typeof m === 'function' ? m.call(b) : m; // the story's bag is a plain {id: number}
+    if (v instanceof Map) return Object.fromEntries(v); if (Array.isArray(v)) return Object.fromEntries(v.map((q) => [q.id, q.n ?? q.count ?? 1])); return v || {}; }
   /** All ids in the bag that pass a test, as [id, count]. */
   all(f) { const out = [], I = this.items; for (const id in I) { const n = this.count(id); if (n > 0 && (!f || f(this.item(id), id))) out.push([id, n]); } return out; }
   fits(q, id) { const it = this.item(id); return this.S.data.groups[q] ? !!it.is?.includes(q) : q === id; }

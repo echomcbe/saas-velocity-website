@@ -36,7 +36,8 @@ export class Base {
     const v = this.view; if (!v) return; if (this.want && !this.busy && (this.wait -= dt) <= 0) { const n = this.want; this.want = 0; this.busy = true; this.B.baker.ask({ parts: this.parts.map((p) => ({ ...p })), have: v.have, n }).then((r) => { this.busy = false; if (r && this.view === v) { v.take(r); this.tris = r.tris; } }); } v.update(dt, cam, night, still);
   }
   /** Shows new parts at once, one after the other. */
-  pop(L, gap = 0) { if (!this.view) return; const P = this.plan; L.slice(0, 160).forEach((p, i) => { const B = new Draw(1, {}); if (p.p === 'roof') return; compose([p], { builder: B }); this.view.pop(B, p, this.n, i * gap); }); void P; }
+  /** New parts spring up one after another from the ground; the finished house replaces them when the last one stands. */
+  pop(L, gap = 0) { if (!this.view || (gap && this.g.settings?.v?.reducedMotion)) return; let i = 0; for (const p of (gap ? [...L].sort((a, b) => a.y - b.y) : L).slice(0, 160)) if (p.p !== 'roof') this.view.pop(() => { const B = new Draw(1, {}); compose([p], { builder: B }); return B; }, p, this.n, i++ * gap); if (gap) this.wait = Math.max(this.wait, i * gap + .25); }
   dispose() { this.unload(); this.off?.(); }
   // ---- saved small
   save() { const T = [], ti = (n) => { let i = T.indexOf(n); if (i < 0) i = T.push(n) - 1; return i; }, P = this.parts.map((p) => { const a = [p.id, ti(p.p), STYLE_IDS.indexOf(p.s) * 4 + (p.c || 0), Math.round(p.x * 40), Math.round(p.y * 100), Math.round(p.z * 40), p.r || 0], e = {}; for (const k of ['v', 'k', 'q', 'd', 'h', 'on', 'g', 'fl']) if (p[k] !== undefined && p[k] !== null) e[k] = p[k]; if (Object.keys(e).length) a.push(e); return a; }); return { id: this.id, name: this.name, x: this.x, y: this.y, z: this.z, w: Math.round(this.yaw * 1e4) / 1e4, next: this.next, T, P, stock: this.stock, seen: this.seen, life: this.life }; }

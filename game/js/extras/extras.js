@@ -31,7 +31,7 @@ export class Extras {
     g.bus.on('ready', () => { for (const [k, p] of this.parts) try { p.ready?.(); } catch (e) { report(e, 'extras ' + k); } });
   }
   /** Two buttons that only the extras use. The player can change them like all others once the interface knows them. */
-  keys() { const I = this.g.input, add = () => { const K = this.g.ui?.keys, L = { power: ['KeyZ'], photo: ['KeyO'] }; if (K?.map && K.apply) { for (const a in L) K.map[a] ||= this.g.settings?.v?.keys?.[a] || L[a]; K.apply(); } else if (I?.by) for (const a in L) for (const k of L[a]) { const l = (I.by[k] ||= []); if (!l.includes(a)) l.push(a); } }; add(); this.g.bus.on('ready', add); this.g.bus.on('settings', add); }
+  keys() { const I = this.g.input, add = () => { const K = this.g.ui?.keys, L = { power: ['KeyZ'], photo: ['KeyO'] }; if (K?.map && K.apply) { let n = 0; for (const a in L) { if (K.stock) K.stock[a] ||= [...L[a]]; if (!K.map[a]) { K.map[a] = [...(this.g.settings?.v?.keys?.[a] || L[a])]; n = 1; } } if (n) { K.apply(); K.redraw?.(); } } else if (I?.by) for (const a in L) for (const k of L[a]) { const l = (I.by[k] ||= []); if (!l.includes(a)) l.push(a); } }; add(); this.g.bus.on('ready', add); this.g.bus.on('settings', add); }
   update(dt) { this.kit?.update(dt); for (const [k, p] of this.parts) { if (this.bad[k] > 20) continue; try { p.update?.(dt); } catch (e) { this.bad[k] = (this.bad[k] || 0) + 1; if (this.bad[k] < 3) report(e, 'extras ' + k); } } }
   /** The name of a region for people. */
   land(id) { return this.g.world?.layout?.REGIONS?.[id]?.name || (this.g.data.world?.regions || []).find((r) => r.id === id)?.name || id; }

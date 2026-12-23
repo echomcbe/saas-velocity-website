@@ -428,3 +428,4 @@ kbd{text-shadow:none}
 #ui[data-fight] .teach>div{flex-wrap:nowrap}#ui[data-fight] .teach p{max-width:16rem}
 #ui[data-small] .h-eff,#ui[data-small] .move .cost,#ui[data-small] .bar .n{font-size:.96rem}#ui[data-small] .bar .n{top:.05rem}
 .wheeled:not(.rage) .b-rage{display:none}
+.key.unset{display:none}#ui:has(.catch.on) .teach,#ui:has(.omen.on):not([data-fight]) .teach{opacity:0}

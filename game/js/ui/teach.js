@@ -5,7 +5,7 @@ import { $, el, cls, clamp, num, esc } from './dom.js';
 
 // id, sign, buttons, words, when(t) may it appear, how much is done 0..1. `t` is this Teach; t.n(event) counts events since the card came up.
 const L = [
-  ['look', 'eye', ['look'], 'Look around', (t) => t.fresh, (t) => t.turned / 260, 1],
+  ['look', 'camera', ['look'], 'Look around', (t) => t.fresh, (t) => t.turned / 260, 1],
   ['walk', 'run', ['move'], 'Walk', (t) => t.done.look && t.fresh, (t) => t.walked / 7, 1],
   ['run', 'run', ['sprint'], 'Hold to run', (t) => t.done.walk && t.fresh, (t) => t.ran / 1.1, 1],
   ['jump', 'jump', ['jump'], 'Jump. Near a wall it climbs', (t) => t.done.run && t.fresh, (t) => t.jumps, 1],

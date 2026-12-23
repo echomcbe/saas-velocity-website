@@ -150,8 +150,8 @@ for r_, (t, L_, w, pal) in enumerate(((.20, .27, .060, 'ruff2'), (.42, .27, .062
     o = lerp(LG[2], LG[3], t)
     for i in range(9): q = (i + .5 * (r_ % 2)) / 9 * 2 * pi; dr = V(np.cos(q), 0, np.sin(q)); p, n = K.hit(o, dr, .3); d = V(0, -1, 0) + dr * (.34 if r_ == 1 else .26); quill(p - n * .006, d, n, L_ * (1 + .12 * np.sin(-q)), w, pal, 'fcR', bend=-.05, fold=-.18, m=5)
 tl = catmull([rg(-90, .30, -.3), WS[2] + V(0, .02, 0), WS[3]] + TP[1:], 200); K.tl = tl
-for i in range(41):
-    t = .030 + .870 * (i / 40) ** 1.18; z_ = np.interp(t, np.linspace(0, 1, 200), tl[:, 2]); k = np.interp(t, [.03, .10, .25, .5, .9], [.80, .92, 1., .8, .34]); ti = int(np.clip((-.98 - z_) / TL * NT, -1, NT - 1)); bn = f'tail{ti}' if z_ < -.98 else 'hips' if z_ < -.55 else 'spine'
+for i in range(44):
+    t = .030 + .885 * (i / 43) ** 1.06; z_ = np.interp(t, np.linspace(0, 1, 200), tl[:, 2]); k = np.interp(t, [.03, .10, .25, .5, .9], [.80, .92, 1., .8, .40]); ti = int(np.clip((-.98 - z_) / TL * NT, -1, NT - 1)); bn = f'tail{ti}' if z_ < -.98 else 'hips' if z_ < -.55 else 'spine'
     for a in ((0., .62, 1.24) if i % 2 == 0 else (.31, .93)): p, T, n = K.aim(tl, t, a, .5); K.lock(p, T, n, .27 * k, .080 * k * (1.08 if a < .1 else .92), bn, .10 + .16 * smooth(.20, .05, t), .05, 0, 0, .28, K.T('back'))
 # ------------------------------------------------------------------ wings: a dark sky with twelve great feathers
 A_, E_, W_, T_ = V(.44, 2.28, -.20), V(.98, 2.66, -.42), V(1.36, 3.24, -.50), V(1.56, 3.66, -.55); K.pair('wa', 'chest', A_); K.pair('wb', 'wa', E_); K.pair('wc', 'wb', W_)
@@ -268,7 +268,7 @@ K.pose = ph({'neck': [.12, .02, -.04], 'neck1': [.32, .06, 0], 'neck2': [.28, .0
     {'neck': [-.04, .02, -.09], 'neck1': [.10, .10, -.05], 'neck2': [.16, .12, .07], 'head': [.26, .12, .12], 'faR': [-.16, 0, .02], 'fbR': [.10, 0, 0], 'faL': [.10, 0, -.02], 'fbL': [-.06, 0, 0], 'waR': [0, .06, .04], 'waL': [0, -.02, -.10], 'hips': [0, .05, 0]},
     {'neck': [-.16, .02, .05], 'neck1': [-.02, .08, .03], 'neck2': [.14, .10, -.03], 'head': [.32, .10, -.06], 'faR': [.08, 0, .02], 'fbR': [-.04, 0, 0], 'faL': [-.18, 0, -.02], 'fbL': [.10, 0, 0], 'waR': [0, .10, -.26], 'waL': [0, -.10, .26], 'wbR': [0, 0, -.10], 'wbL': [0, 0, .10], 'hips': [0, .05, 0]})
 K.pose['jaw'] = [-.045, 0, 0]
-for i in range(NT): K.pose[f'tail{i}'] = [0, -np.interp(i, [0, 1, 3, 9, 13], ph([.16, .34, .39, .39, .30], [.12, .28, .34, .34, .20], [.12, .26, .32, .30, .10])), 0]
+for i in range(NT): K.pose[f'tail{i}'] = [0, -np.interp(i, [0, 1, 3, 9, 13], ph([.18, .36, .38, .334, .114], [.12, .28, .34, .34, .20], [.12, .28, .335, .33, .16])), 0]
 def frame(i, phase):
     """Position, axes and size of piece i in a phase (the same axes as in piece())."""
     a0, R_, dp, tw, pt, sz, sg = seat(i, phase); o = rg(a0, R_, dp); O = unit(o - rg(0, 0, dp)); T0 = unit(rg(a0 + 1, R_, dp) - o) * sg; pt = np.radians(pt); O, T0 = O * np.cos(pt) - T0 * np.sin(pt), T0 * np.cos(pt) + O * np.sin(pt); c_, s_ = np.cos(np.radians(30 + tw)), np.sin(np.radians(30 + tw)); return o, np.stack([O * s_ + F_ * c_, T0, -O * c_ + F_ * s_], 1), sz

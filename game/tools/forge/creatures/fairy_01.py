@@ -26,7 +26,7 @@ class Moon(Beast):
         return c, hm, ro, em
     def _eyes(s, iris, one, S=512):
         """The painted light in the eye is the only one: a matt surface keeps the sun from greying the pupil."""
-        q = super()._eyes(iris, one, S); q['rough'] = .85; return q
+        q = super()._eyes(iris, one, S); q['rough'] = .85; q['v'] = q['v'] + q['n'] * .0022; return q
 K = Moon('fairy_01'); b = K.b; B = b.bone
 hx = lambda c: '#%02x%02x%02x' % tuple(int(round(q)) for q in np.clip(c, 0, 255)); rgb_ = lambda c: V(*[int(c[i:i + 2], 16) for i in (1, 3, 5)])
 def steps(name, n, stops, **k):
@@ -61,8 +61,8 @@ e_('head', (0, .035, -.045), (.148, .150, .205), .06); e_('head', (0, .058, .085
 e_('head', (.030, -.058, .325), (.044, .046, .060), .030); e_('head', (0, -.020, .372), (.027, .019, .019), .014); e_('jaw', (0, -.112, .150), (.062, .044, .140), .06); e_('jaw', (0, -.098, .280), (.034, .027, .054), .030)
 c_('head', (.074, .112, .150), (.130, .100, .020), .010, .015, .060)      # the calm brow
 EA, EL, ET_ = (.120, .034, .118), (.85, .07, .52), 2; ed = unit(V(*EL)); eu = unit(np.cross(V(0, 1, 0), ed)); ev = np.cross(ed, eu); eu, ev = eu * np.cos(D(ET_)) + ev * np.sin(D(ET_)), ev * np.cos(D(ET_)) - eu * np.sin(D(ET_)); ER_ = np.stack([eu, ev, ed], 1)
-ep = K.drop(b.arrays(), [h(*EA)], ed)[0]; b.ell('head', ep + (ed * .034 + ev * .010) * H, V(.104, .068, .042) * H, .060 * H, ER_, -1); b.ell('head', ep - ed * .066 * H, V(.094, .074, .062) * H, .010 * H, ER_)      # socket, and the eyeball in it
-b.cut('head', h(0, -.062, .388), np.array([.0024, .024, .018]) * H, .010 * H); b.cut('head', h(.019, -.022, .388), np.array([.0070, .0028, .008]) * H, .004 * H, rot(0, 24, -34)); K.my = lambda P: K.hc[1] + (-.090 + .006 * np.clip((K.hc[2] + .34 * K.H - P[:, 2]) / (.10 * K.H), 0, 2) ** 2) * K.H; K.mz = (.215, .40)      # a closed mouth: only a fine line under the split lip, turned up at the corner; the jaw can still open along it; K.nos = []
+ep = K.drop(b.arrays(), [h(*EA)], ed)[0]; b.ell('head', ep + (ed * .034 + ev * .010) * H, V(.104, .062, .036) * H, .060 * H, ER_, -1); b.ell('head', ep - ed * .066 * H, V(.094, .074, .062) * H, .010 * H, ER_)      # socket, and the eyeball in it
+b.cut('head', h(0, -.062, .388), np.array([.0024, .024, .018]) * H, .010 * H); b.cut('head', h(.019, -.022, .388), np.array([.0070, .0028, .008]) * H, .004 * H, rot(0, 24, -34)); K.my = lambda P: K.hc[1] + (-.090 + .006 * np.clip((K.hc[2] + .34 * K.H - P[:, 2]) / (.10 * K.H), 0, 2) ** 2) * K.H      # a closed mouth: only a fine line under the split lip, turned up at the corner; the jaw can still open along it; K.nos = []
 # ================================================================ ears: long, full spoons with real thickness, rolled at the root, a gentle S
 EP = [(.066, .125, -.070), (.088, .300, -.100), (.138, .560, -.158), (.198, .850, -.210), (.244, 1.110, -.212), (.264, 1.340, -.150)]; NE = 4; EC = catmull([h(*p) for p in EP], 25); et = np.linspace(0, 1, 25)
 ER = PchipInterpolator([0, .10, .28, .52, .72, .88, .96, 1], [.050, .058, .094, .124, .108, .062, .030, .006])(et) * H; ET = unit3(np.gradient(EC, axis=0)); EN = V(.42, .10, 1.); EN = unit3(EN - ET * (ET @ EN)[:, None]); EF = np.interp(et, [0, .10, .3, .7, 1], [.90, .70, .36, .30, .40]); par = 'head'
@@ -77,10 +77,10 @@ EYES['hare'] = [(-1.08, -.16), (-.70, .30), (-.10, .54), (.50, .48), (1.06, .10)
 K.look('hare', at=EA, look=EL, size=.076, top='#2f1569', low='#a070e6', tilt=2, slit=.60, tall=.66, lid=0, iris=(.02, .02, .76), lash='#3b2350', pupil='#120922', glow=.16); K.dec[-1]['paint']['edge'] = .075
 def lid(ks, off, r, d_, k):
     """A soft roll of skin along the edge of the eye."""
-    q = K.dec[0]; p = catmull([(*EYES['hare'][i], 0) for i in ks], 12)[:, :2]; o = q['o'] * 0 + ep + (q['u'] * (p[:, :1] * 1.05) + q['v'] * (p[:, 1:] + off)) * q['z'] + q['d'] * d_ * H; w = np.sin(np.pi * np.linspace(.12, .88, 12))
+    q = K.dec[0]; p = catmull([(*EYES['hare'][i], 0) for i in ks], 12)[:, :2]; o = q['o'] * 0 + ep + (q['u'] * (p[:, :1] * 1.05) + q['v'] * (p[:, 1:] + off)) * q['z'] + q['d'] * d_ * H; w = np.sin(np.pi * np.linspace(.12, .95, 12)) ** .8
     for i in range(11): b.cap('head', o[i], o[i + 1], r * H * w[i], r * H * w[i + 1], k * H)
-lid((0, 1, 2, 3, 4), .16, .0105, -.004, .020); K.freeze()
-LIP = [tuple((K.hit(h(0, y, z), V(np.sin(D(a)), 0, np.cos(D(a))), .4)[0] - K.hc) / H) for a, y, z in ((2, -.078, .30), (25, -.086, .30), (50, -.090, .29), (75, -.088, .28), (90, -.082, .255), (90, -.072, .225), (90, -.058, .200))]      # the quiet line of the mouth
+lid((0, 1, 2, 3, 4), .19, .0068, -.004, .024); K.freeze()
+LIP = [tuple((K.hit(h(0, np.interp(a, [0, 25, 55, 80, 100, 125], [-.080, -.087, -.090, -.086, -.074, -.054]), .27), V(np.sin(D(a)), 0, np.cos(D(a))), .4)[0] - K.hc) / H) for a in range(1, 122, 8)]      # the quiet line of the mouth
 def face(pts):
     """Head points dropped onto the skin, for painted lines."""
     o = []
@@ -93,7 +93,7 @@ def grid(P, N, t, x, pal, bone, th=.0035, mirror=False):
     """Closed two-sided sheet from a grid of points [along, across]."""
     m, n = t.shape; o = N * (th * (1.08 - np.abs(x)))[..., None]; v = np.concatenate([(P + o).reshape(-1, 3), (P - o).reshape(-1, 3)]); i, j = [q.ravel() for q in np.meshgrid(np.arange(m - 1), np.arange(n - 1), indexing='ij')]; a = i * n + j; f = np.concatenate([np.c_[a, a + n, a + 1], np.c_[a + 1, a + n, a + n + 1]]); k = len(f) // 4; c = np.cross(v[f[k, 1]] - v[f[k, 0]], v[f[k, 2]] - v[f[k, 0]]); f = f if c @ N[i[k], j[k]] > 0 else f[:, ::-1]; f = np.concatenate([f, f[:, ::-1] + m * n])
     K.parts.append(((v, f, np.c_[np.tile(t.ravel(), 2) + 2 * K.T(pal), np.tile(np.abs(x).ravel(), 2)]), 8, bone, mirror))
-PW = dict(leaf=([0, .15, .45, .70, .88, .96, 1], [.30, .56, .95, .94, .56, .26, 0]), veil=([0, .14, .42, .70, .87, .955, 1], [.26, .50, .86, 1., .80, .46, .0]), long=([0, .12, .40, .68, .88, .96, 1], [.34, .56, .92, 1., .58, .24, .0]), round=([0, .20, .55, .80, .92, .98, 1], [.30, .62, 1., .95, .70, .36, .06]))
+PW = dict(fur=([0, .18, .42, .70, .88, 1], [.55, .95, 1., .60, .26, .02]), leaf=([0, .15, .45, .70, .88, .96, 1], [.30, .56, .95, .94, .56, .26, 0]), veil=([0, .14, .42, .70, .87, .955, 1], [.26, .50, .86, 1., .80, .46, .0]), long=([0, .12, .40, .68, .88, .96, 1], [.34, .56, .92, 1., .58, .24, .0]), round=([0, .20, .55, .80, .92, .98, 1], [.30, .62, 1., .95, .70, .36, .06]))
 def petal(C, n, w, pal, bone, shape='long', cup=.28, twist=0., wave=0., ph=0., m=14, q=7, mirror=False, th=.003):
     """Curved petal along the points C (or a ready line with m points), facing n (one normal or one per point). wave: silk ripples toward the tip."""
     C = catmull([V(*p) for p in C], m) if len(C) != m else np.asarray(C); T = unit3(np.gradient(C, axis=0)); t = np.linspace(0, 1, m); n = np.asarray(n, float); n = np.tile(n, (m, 1)) if n.ndim == 1 else n; nn = unit3(n - T * (T * n).sum(1)[:, None]); sd = np.cross(T, nn); a = (twist * t)[:, None]; nn, sd = nn * np.cos(a) + sd * np.sin(a), sd * np.cos(a) - nn * np.sin(a)
@@ -174,12 +174,12 @@ p, n = K.hit(h(.02, .06, -.03), V(.62, .72, .34), .4); blossom(p + n * .006, n *
 # ================================================================ soft fur: a bib on the proud chest, a small ruff on the cheek, a downy scut. White on white, only the light finds it
 fr_ = np.random.default_rng(11)
 def fur_leaf(p, d, n, L, w, bone, lift=.10, mirror=True):
-    d = unit(d + fr_.normal(0, .13, 3)); n = unit(n); d = unit(d - n * (d @ n)); L = L * fr_.uniform(.8, 1.2); C = [p - n * .010 - d * L * .12, p + d * L * .32 + n * L * lift, p + d * L * .68 + n * L * lift * 1.15, p + d * L + n * L * lift * .55]; k = len(K.parts); petal(C, n, w * fr_.uniform(.85, 1.15), 'fur', bone, 'long', cup=-.30, m=7, q=3, mirror=mirror, th=.0016); v = K.parts[k][0][0]; h_ = len(v) // 2; FURV.extend([v[:h_], v[:h_] * V(-1, 1, 1)])
+    d = unit(d + fr_.normal(0, .13, 3)); n = unit(n); d = unit(d - n * (d @ n)); L = L * fr_.uniform(.8, 1.2); C = [p - n * .010 - d * L * .12, p + d * L * .32 + n * L * lift, p + d * L * .68 + n * L * lift * .95, p + d * L + n * L * lift * .12]; k = len(K.parts); petal(C, n, w * fr_.uniform(.85, 1.15), 'fur', bone, 'fur', cup=-.45, m=8, q=3, mirror=mirror, th=.0016); v = K.parts[k][0][0]; h_ = len(v) // 2; FURV.extend([v[:h_], v[:h_] * V(-1, 1, 1)])
 FL = catmull([h(0, -.06, -.10), NK[2], NK[1], NK[0] + V(0, -.02, -.02), V(0, .860, .260), V(0, .760, .180)], 80); fbn = lambda p: min(('neck1', 'neck', 'chest'), key=lambda q: np.linalg.norm((p - lerp(JP[q], JP[dict(neck1='head', neck='neck1', chest='neck')[q]], .45)) * V(0, 1, 1)))
-for i, t in enumerate(np.linspace(.12, .97, 20)):  # the bib narrows to a point between the forelegs, so it has no hem
-    q = np.sin(np.pi * np.clip((t - .06) / .94, 0, 1)) ** .8 * smooth(.02, .50, t); amin = np.interp(t, [0, .45, .72, .97], [1.55, 1.70, 2.25, 2.95])
-    for a in np.arange(3.14 - .105 * (i % 2), amin, -.21): p, T, n = K.aim(FL, t, a); e_f = smooth(amin - .15, amin + .55, a); fur_leaf(p, T + V(-.55 * np.sin(a) * smooth(.3, .8, t), -.35, 0), n, (.044 + .074 * q) * (.45 + .55 * e_f), .0085 + .0055 * q, fbn(FL[int(t * 79)]), .045 + .035 * e_f * q, mirror=a < 3.1)
-for i in range(13): a = i / 18; p, n = K.hit(h(0, lerp(.050, -.165, a), lerp(-.085, .060, a)), V(1, -.10 - .25 * a, -.18 * (1 - a)), .4); fur_leaf(p, V(.22, -.20 - .9 * a, -.95 + .4 * a), n, .066 + .020 * np.sin(np.pi * a), .0125, 'head', .13)
+for i, t in enumerate(np.linspace(.16, .97, 22)):  # the bib narrows to a point between the forelegs, so it has no hem
+    q = np.sin(np.pi * np.clip((t - .08) / .92, 0, 1)) ** .8 * smooth(.05, .50, t); amin = np.interp(t, [0, .30, .45, .72, .97], [1.15, 1.25, 1.55, 2.30, 2.95])
+    for a in np.arange(3.14 - .085 * (i % 2), amin, -.17): p, T, n = K.aim(FL, t, a); e_f = smooth(amin - .10, amin + .55, a); fur_leaf(p, T + V(-.55 * np.sin(a) * smooth(.3, .8, t), -.35, 0), n, (.050 + .085 * q) * (.45 + .55 * e_f), .0070 + .0042 * q, fbn(FL[int(t * 79)]), .040 + .025 * e_f * q, mirror=a < 3.1)
+for i in range(13): a = i / 18; p, n = K.hit(h(0, lerp(.050, -.165, a), lerp(-.085, .060, a)), V(1, -.10 - .25 * a, -.18 * (1 - a)), .4); fur_leaf(p, V(.22, -.20 - .9 * a, -.95 + .4 * a), n, .070 + .024 * np.sin(np.pi * a), .0085, 'head', .06)
 # ================================================================ the coat
 D_ = catmull(EC, 400); DN = unit3(np.array([np.interp(np.linspace(0, 1, 400), et, EN[:, i]) for i in range(3)]).T); DX = np.cross(unit3(np.gradient(D_, axis=0)), DN); DW = np.interp(np.linspace(0, 1, 400), et, ER); DT = cKDTree(D_)
 def m_ear(A, N, q, P):
@@ -195,11 +195,11 @@ def eyering(A, N, q, P):
     X = A - ed['o']; x, y = X @ ed['u'] / ed['z'], X @ ed['v'] / ed['z']; d = poly(x, y, np.array(ed['shape'])); return smooth(.42, .34, d) * (np.abs(X @ ed['d']) < .10 * H), '#ffffff', .04
 K.coat('#eee4f0', '#fbf6fa', '#fffdfd', 'fur', .032, .75, tone=.06, gap=.10, nose=None, mouthc='#f3e2ec', marks=[
     K.m_below('#f6dbe7', .050, .035), K.m_below('#d9b0d8', .016, .02), m_ear,
-    K.m_head('#f3e8f2', (0, .070, .16), (.075, .060, .22), .8), K.m_head('#efdcea', (.118, .030, .120), (.095, .070, .110), .4), K.m_head('#f7cfde', (.060, -.075, .180), (.060, .035, .090), .8), eyering,
-    K.m_line('#e6c6de', face([(.150, .050, .030), (.150, .070, -.030), (.140, .100, -.090)]), .012, head=True), K.m_head('#ea9ab6', (0, -.020, .385), (.030, .021, .024), .15), K.m_line('#d58aa8', [(0, -.040, .392), (0, -.062, .392), (0, -.078, .392)], .0042, head=True, taper=False), K.m_line('#c98aa6', LIP, .0050, head=True), moonmark])
+    K.m_head('#f3e8f2', (0, .070, .16), (.075, .060, .22), .8), K.m_head('#efdcea', (.118, .030, .120), (.095, .070, .110), .4), K.m_head('#fadfe9', (.060, -.070, .170), (.060, .035, .090), .7), eyering,
+    K.m_line('#e6c6de', face([(.150, .050, .030), (.150, .070, -.030), (.140, .100, -.090)]), .012, head=True), K.m_head('#eb9db8', (0, -.017, .388), (.027, .0165, .026), .10), K.m_line('#d58aa8', [(0, -.040, .392), (0, -.062, .392), (0, -.078, .392)], .0042, head=True, taper=False), K.m_line('#d29db4', LIP, .0036, head=True), K.m_line('#a8607d', [tuple((K.hit(h(0, y, .33), V(x, 0, 1), .3)[0] - K.hc) / H) for x, y in ((.10, -.024), (.20, -.018), (.30, -.010), (.36, -.006))], .0042, head=True), moonmark])
 bR, bL = ik('hind R', 'hips', BK, -.470, -1), ik('hind L', 'hips', BK, -.410, -1); fR, fL = ik('fore R', 'chest', FR, .165, 1), ik('fore L', 'chest', FR, .245, 1)
 K.pose = {k: [D(v), 0, 0] for k, v in PI.items()}
 for n, r, l in (('b', bR, bL), ('f', fR, fL)):
     for i, q in enumerate('abc'): K.pose[f'{n}{q}R'] = [r[i], 0, 0]; K.pose[f'{n}{q}L'] = [l[i], 0, 0]
 K.pose.update(neck=[D(0), .12, 0], neck1=[D(8), .13, 0], head=[D(39), .38, .04], eaaR=[-.10, .34, -.10], eabR=[.03, .06, -.03], eacR=[.05, 0, -.03], eaaL=[.05, -.14, .20], eabL=[-.03, -.04, .03], eacL=[-.05, 0, .05])
-K.save(tris=60000)
+K.save(tris=57000)

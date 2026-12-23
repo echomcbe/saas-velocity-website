@@ -458,7 +458,7 @@ export class RingActor {
       }`, 'atan(vQ.y,vQ.x)/6.2831853+uTime*.2') })); this.hoop.frustumCulled = false; this.hoop.renderOrder = 7; this.hoop.visible = false; this.tilt.add(this.hoop); this.glow.frustumCulled = false; this.glow.renderOrder = 7; this.front = 1; this.glow.material.forceSinglePass = true; this.tilt.add(this.glow);
   }
   set(model) {
-    this.clear(); this.light(false); if (!model) return; model.position.set(0, 0, 0); model.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(model), s = b.getSize(new THREE.Vector3()), ax = s.x <= s.y && s.x <= s.z ? 0 : s.y <= s.z ? 1 : 2; let r = model.userData.radius; if (!r) { const h = [Math.min(b.max.x, -b.min.x), Math.min(b.max.y, -b.min.y), Math.min(b.max.z, -b.min.z)]; h.splice(ax, 1); r = Math.max(0.01, Math.min(...h)) * 0.95; }
+    this.clear(); this.light(false); if (!model) return; model.position.set(0, 0, 0); model.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(model), s = b.getSize(new THREE.Vector3()), ax = s.x <= s.y && s.x <= s.z ? 0 : s.y <= s.z ? 1 : 2; let r = model.userData.radius || model.userData.outer * 0.97; if (!r) { const h = [Math.min(b.max.x, -b.min.x), Math.min(b.max.y, -b.min.y), Math.min(b.max.z, -b.min.z)]; h.splice(ax, 1); r = Math.max(0.01, Math.min(...h)) * 0.95; }
     this.fit.rotation.set(ax === 2 ? -Math.PI / 2 * this.front : 0, 0, ax === 0 ? Math.PI / 2 : 0); this.fit.scale.setScalar(1 / r); this.fit.add(model); this.model = model; model.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
   }
   /** The metal turns into a hoop of pure light (or back). */

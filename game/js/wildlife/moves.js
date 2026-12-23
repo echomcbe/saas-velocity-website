@@ -7,14 +7,14 @@ const S = Math.sin, K = Math.cos, PI = Math.PI, TAU = PI * 2, cl = (x, a = 0, b 
 export function measure(m) {
   const rig = new Rig(m.bones), N = rig.names, at = (n) => m.bones[N[n]].at, o = { rig, N, move: m.move, box: m.box, toes: m.toes, n: rig.n };
   const legs = (list) => (o.legs = list.map(([a, b, c, off, side, hind]) => { const t = m.toes[a], q = at(c), f = [q[0], q[1] + t[0], q[2] + t[1]]; return { a: N[a], b: N[b], c: N[c], x: f[0], y: f[1], z: f[2], off, side, hind, h: at(a)[1] - f[1], root: at(a) }; }));
-  if (m.move === 'bird') { legs([['thL', 'shL', 'ftL', 0, 1, 1], ['thR', 'shR', 'ftR', 0.5, -1, 1]]); o.neck = Math.hypot(at('head')[1] - at('neck')[1], at('head')[2] - at('neck')[2]); o.span = at('handL')[0] - at('wingL')[0]; o.draft = at('body')[1] * 0.62; }
+  if (m.move === 'bird') { legs([['thL', 'shL', 'ftL', 0, 1, 1], ['thR', 'shR', 'ftR', 0.5, -1, 1]]); o.neck = Math.hypot(at('head')[1] - at('neck')[1], at('head')[2] - at('neck')[2]); o.stub = sm(0.13, 0.08, o.neck / m.unit); o.span = at('handL')[0] - at('wingL')[0]; o.draft = at('body')[1] * 0.62; }
   if (/quad|hopper|frog|crawl/.test(m.move)) legs([['haL', 'hbL', 'hcL', 0, 1, 1], ['haR', 'hbR', 'hcR', 0.5, -1, 1], ['faL', 'fbL', 'fcL', 0.25, 1, 0], ['faR', 'fbR', 'fcR', 0.75, -1, 0]]);
   if (o.legs) { o.h = o.legs.reduce((s, l) => s + l.h, 0) / o.legs.length; const p = new Pose(rig); p.toes = m.toes; const j = N.jaw, reach = m.box.z1 - at('jaw')[2]; const y = (g) => { p.reset(); bow(p, o, g, 0); p.solve(); p.at(j, V, 0, -0.01 * m.unit, reach * 0.8); return V[1]; }; let g = 0; while (g < 1 && y(g) > 0.012 * m.unit) g += 0.02; o.bow = g; o.belly = Math.min(...m.bones.map((b) => b.at[1])); }
   const spine = ['s1', 's2', 's3', 'tail'].filter((n) => n in N); o.spine = spine.map((n) => N[n]); o.L = m.box.z1 - m.box.z0; return o;
 }
 export const newPose = (o) => { const p = new Pose(o.rig); if (o.toes) p.toes = o.toes; return p; };
 /** Head to the ground (g 0..1), body leaning in. */
-const bow = (p, o, g, chew) => { const N = o.N, h = o.h, bird = o.move === 'bird'; if (bird) { p.rx[N.body] += g * 0.62; p.rx[N.neck] = g * 1.25; p.rx[N.head] = g * 0.35 + chew; p.ty[N.body] -= g * h * 0.22; } else { const deep = o.move === 'quad' ? 1 : 0.6; p.rx[N.body] += g * 0.2 * deep; p.ty[N.body] -= g * h * 0.16; p.rx[N.neck] = g * 1.75; p.rx[N.head] = -g * 0.55 + chew * 0.5; p.rx[N.hips] -= g * 0.1; } };
+const bow = (p, o, g, chew) => { const N = o.N, h = o.h, bird = o.move === 'bird'; if (bird) { const e = o.stub || 0; p.rx[N.body] += g * (0.62 + e * 0.5); p.rx[N.neck] = g * (1.25 - e * 1.05); p.rx[N.head] = g * (0.35 - e * 0.2) + chew; p.ty[N.body] -= g * h * (0.22 + e * 0.1); } else { const deep = o.move === 'quad' ? 1 : 0.6; p.rx[N.body] += g * 0.2 * deep; p.ty[N.body] -= g * h * 0.16; p.rx[N.neck] = g * 1.75; p.rx[N.head] = -g * 0.55 + chew * 0.5; p.rx[N.hips] -= g * 0.1; } };
 
 export function pose(a, p, o, dt) {
   p.reset(); const f = MOVE[o.move] || MOVE.fish; f(a, p, o, dt); const N = o.N;

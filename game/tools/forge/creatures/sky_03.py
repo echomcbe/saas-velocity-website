@@ -135,7 +135,7 @@ for i, t in enumerate(np.linspace(.975, .10, 37)):
         ia = float(inka(t)) + jit.uniform(-.22, .22)
         if t > .24 and a < ia - .42:   # velvet: short black strokes that lie flat
             K.hug(p, -T_, n, .072 * sz, .0190 * sz, 'velvet', nb_(t), 'cov', .0015, .003, .06, mirror=not mid, m=6, nx=3); continue
-        nm = 'ink' if a < ia - .12 else 'inkw' if a < ia + .12 and t < .80 else 'white'; K.hug(p, -T_, n, .094 * sz, .0175 * sz, nm, nb_(t), 'lance' if t > .3 else 'cov', .003, .008, .22, mirror=not mid, m=7, nx=3)
+        nm = 'ink' if a < ia - .12 and t > .24 else 'inkw' if a < ia + .12 and .24 < t < .80 else 'white'; K.hug(p, -T_, n, .094 * sz, .0175 * sz, nm, nb_(t), 'lance' if t > .3 else 'cov', .003, .008, .22, mirror=not mid, m=7, nx=3)
 # ---- body: long soft feathers in even rows
 P0, P1 = c + fw * .30, T0 + fw * .02
 for i in range(14):
@@ -162,7 +162,7 @@ def pleats(N, k, amp, off, pal_, m=12, r0=.0, u0=0., u1=1., tipd=.055, sg=1):
 pleats(15, 1., .038, 0., 'paper'); pleats(12, .56, .030, .052, 'paper2', m=9); pleats(12, .56, .030, -.052, 'paper2', m=9, sg=-1)
 for sg in (1, -1):   # where paper turns back into bird: soft coverts over the arm
     for r, (cnt, L_, w, z_) in enumerate(((17, .30, .040, .082), (15, .21, .036, .088), (13, .14, .032, .086))):
-        for i in range(cnt): u = (i + .5 * (r % 2)) / cnt; dx, dy = wd(min(1., u)); d = X_ * dx + U_ * dy; K.quill(root(u) - d * (.030 + .030 * r) + n_ * sg * (z_ - .040 * u - .010 * r + .010), d, n_ * sg, L_ * lerp(1.05, .80, u), w, 'soft', wb(u), 'cov', bend=-.10, camber=.24, m=8, nx=3, back=False)
+        for i in range(2, cnt): u = (i + .5 * (r % 2)) / cnt; dx, dy = wd(min(1., u)); d = X_ * dx + U_ * dy; K.quill(root(u) - d * (.030 + .030 * r) + n_ * sg * (z_ - .040 * u - .010 * r + .010), d, n_ * sg, L_ * lerp(1.05, .80, u), w, 'soft', wb(u), 'cov', bend=-.10, camber=.24, m=8, nx=3, back=False)
 # ---- tail: a small folded fan, and the two long wind plumes that fall from the back
 td = unit(-fw * .92 - V(0, .30, 0)); tn = unit(np.cross(td, X_)); tn = tn if tn[1] > 0 else -tn
 for i in range(5):
@@ -188,12 +188,12 @@ for a, l, r in ((-32, .165, .0125), (2, .205, .0135), (36, .160, .0125), (180, .
     for t in (.38, .72): b.ell('bdR', g(t, .022 - .006 * (t > .5)), V(1.15, 1.0, 1.05) * r * (1.12 - .16 * (t > .5)), .005)
     K.hard2([J[3] - d * .008, J[3] + d * .018 + V(0, .003, 0), J[3] + d * .040 - V(0, .008, 0)], [.0098, .0080, .0008], 'claw', 'bdR', n=9, seg=8)
 tl = [LEG[0], LEG[1], lerp(LEG[1], LEG[2], .50)]; TL = catmull(tl, 40); BB = K.base; K.base = b.arrays()
-for i in range(9):
-    t = i / 8; k = int(t * 39); T_ = unit(TL[min(39, k + 1)] - TL[max(0, k - 1)]); s0 = unit(np.cross(T_, V(0, 0, 1))); f0 = np.cross(s0, T_)
-    for j in range(8):
-        a = 2 * PI * (j + .5 * (i % 2)) / 8; dr = s0 * np.cos(a) + f0 * np.sin(a)
-        if t < .4 and dr[0] < -.3: continue
-        p, n = K.hit(TL[k], dr, .3); K.hug(p, T_, n, lerp(.125, .080, t), lerp(.032, .017, t), 'soft', 'baR' if t < .45 else 'bbR', 'cov', .003, .010, .22, m=7, nx=3)
+for i in range(13):
+    t = i / 12; k = int(t * 39); T_ = unit(TL[min(39, k + 1)] - TL[max(0, k - 1)]); s0 = unit(np.cross(T_, V(0, 0, 1))); f0 = np.cross(s0, T_)
+    for j in range(9):
+        a = 2 * PI * (j + .5 * (i % 2)) / 9; dr = s0 * np.cos(a) + f0 * np.sin(a)
+        if t < .2 and dr[0] < -.5: continue
+        p, n = K.hit(TL[k], dr, .3); K.hug(p, T_, n, lerp(.115, .070, t), lerp(.032, .016, t), 'soft', 'baR' if t < .45 else 'bbR', 'cov', .002, .006, .16, m=7, nx=3)
 K.base = BB; K.lay()
 # ---- skin under it all: white, ink where the ink is, dark legs with fine rings
 def inkn(A, N, q, P):

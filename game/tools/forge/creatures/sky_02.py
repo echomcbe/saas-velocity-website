@@ -121,14 +121,14 @@ for r_ in range(11):
         if a > np.interp(z, [-.02, .03, .19], [2.05, 1.08, .98]): continue
         p, n = K.hit(h(0, -.005, z), V(np.sin(a), np.cos(a), 0), .4); mid = a < .02; p[0] *= not mid
         e_ = np.linalg.norm(p - K.ball['c'] - K.ball['d'] * K.ball['R']) / H; kk = rr * lerp(.60, 1., float(smooth(.07, .17, e_)))
-        if e_ < (.088 if p[2] > K.ball['c'][2] + .02 else .070): continue
+        if e_ < (.078 if p[2] > K.ball['c'][2] + .02 else .064): continue
         K.hug(p, (n[0] * .30, -.25 * q, -1), n, .072 * kk ** .85 * H, .0225 * kk ** .5 * H, 'head', 'head', 'petal', .002, .0045, .13, mirror=not mid, m=7)
 for i, z in enumerate(np.linspace(.300, .170, 7)):   # the finest scales of all run out onto the needle
     for j in range(5):
         a = PI * (j + .5 * (i % 2)) / 4
         if a > lerp(PI, 1.2, i / 6) + .01: continue
         mid = a < .02 or a > PI - .02; p, n = K.hit(h(0, -.011, z), V(np.sin(a), np.cos(a), 0), .2); p[0] *= not mid; K.hug(p, (n[0] * .2, 0, -1), n, lerp(.040, .056, i / 6) * H, lerp(.0088, .0150, i / 6) * H, 'head', 'head', 'petal', .0015, .002, .12, mirror=not mid, m=7, nx=3)
-for i, (z, a, L_) in enumerate(((-.095, 0, .26), (-.110, .30, .235), (-.120, .60, .20), (-.135, .14, .20), (-.150, .44, .17))): p, n = K.hit(h(0, .0, z), V(np.sin(a), np.cos(a), -.35), .4); mid = a < .02; p[0] *= not mid; K.quill(p - n * .014, (n[0] * .30, .16 - .30 * a, -1), n + V(0, .3, 0), L_ * H, .026 * H, 'back', 'head', 'drop', bend=-.12, camber=.40, mirror=not mid, m=11)
+for i, (z, a, L_) in enumerate(((-.095, 0, .26), (-.110, .30, .235), (-.120, .60, .20), (-.135, .14, .20), (-.150, .44, .17))): p, n = K.hit(h(0, .0, z), V(np.sin(a), np.cos(a), -.35), .4); mid = a < .02; p[0] *= not mid; K.quill(p - n * .014, (n[0] * .30, -.10 - .25 * a, -1), n + V(0, .3, 0), L_ * .82 * H, .026 * H, 'back', 'head', 'drop', bend=-.12, camber=.40, mirror=not mid, m=11)
 # ---- body: even rows from nape to tail. Emerald over the back, paling round the flank to a white belly
 P0, P1 = c + fw * .36, T0 + fw * .02; jit = np.random.default_rng(4)
 for i in range(19):

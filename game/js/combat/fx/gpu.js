@@ -29,7 +29,7 @@ export const FRAG = COMMON + /* glsl */`
 // c = light or paint colour, a = cover, add = 0 paint .. 1 pure light. Blending is ONE, ONE_MINUS_SRC_ALPHA, so paint and light share one draw call.
 // uPaint: x = how pale the sunlit floor is (snow, sand, white stone): colours get deeper and cover more, so that light on white still reads. y = how much light may shine through
 void put(vec3 c,float a,float add){ a=clamp(a,0.,1.); if(a<.004) discard; add*=uPaint.y;
-  if(uPaint.x>.01){ c=max(c,0.); float m=max(max(c.r,c.g),max(c.b,1e-3)); c=pow(max(c/m,1e-4),vec3(1.+2.2*uPaint.x))*m*(1.-.28*uPaint.x); a=mix(a,a*(2.-a),uPaint.x*.8); }
+  if(uPaint.x>.01){ c=max(c,0.); float m=max(max(c.r,c.g),max(c.b,1e-3)); float w=min(min(c.r,c.g),c.b)*.62*uPaint.x; c=(c-w)/max(m-w,1e-3); c=pow(max(c,1e-4),vec3(1.+.4*uPaint.x))*m*(1.-.2*uPaint.x); a=mix(a,a*(2.-a),uPaint.x*.8); }
   #if defined(TONE_MAPPING)
   c=toneMapping(c);
   #endif

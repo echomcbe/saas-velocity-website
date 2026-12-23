@@ -31,6 +31,8 @@ class Kit {
   start(S) { for (const p of this.parts) { p.seat?.(S.ground, S.base, S.R); if (p instanceof Matter || p instanceof Curtain) p.u.uGround.value = S.base.y; if (p.mesh) p.mesh.visible = false; } }
   hide() { for (const p of this.parts) p.mesh.visible = false; }
   dispose() { for (const p of this.parts) { p.mesh.removeFromParent(); p.dispose(); } }
+  /** Lets the body be seen through crowded scenes: all light planes and curtains at a part of their strength. Call it right after frame(). */
+  thin(k) { for (const p of this.parts) if (p instanceof Curtain || p instanceof Disc) { const a = p.u.uA; if (a.value !== p.thinned) p.full = a.value; p.thinned = a.value = p.full * k; } }
   // shared moves
   swarm(m, S, t, o = {}) { const T = S.T, u = m.u; u.uIn.value = seg(t, T.grow, T.flow); u.uSuck.value = in2(seg(t, T.close - 0.22, T.land - 0.02)) * (o.suck ?? 1); u.uOut.value = seg(t, T.land, T.land + (o.out ?? 0.95)) * 1.15; u.uR.value = lerp(0.95, S.R * (o.r ?? 1.05), S.B); u.uH.value = lerp(2, S.H * (o.h ?? 1.1), S.B); u.uSpinT.value = S.spin * (o.spin ?? 1); u.uScale.value = (o.size ?? 0.07) * lerp(1, S.size, 0.5); u.uGlowIn.value = S.glow; m.mesh.visible = t > T.grow && t < T.land + (o.out ?? 0.95) + 0.1; }
   face(d, S, x, y, z, s) { d.mesh.position.set(S.base.x + x, S.base.y + y, S.base.z + z); d.mesh.quaternion.copy(S.cam.quaternion); d.mesh.scale.setScalar(s); }

@@ -105,7 +105,8 @@ export class Rings {
   get out() { return this.worn || (this.companion ? this.companionRing : null); }
 
   // ---- looks -------------------------------------------------------------------------------------------------
-  model(id, o = {}) { const d = this.data(id); try { const f = this.models?.buildRing; if (f) return f(d, { stage: o.stage || 3, skin: o.skin, game: this.g }); } catch (e) { if (!this.warned) { this.warned = 1; report(e, 'buildRing'); } } return plainRing(d, this.g.data.classes); }
+  /** The 3D ring of an owned entry, with everything the player did to it (trinkets, temper nails), or the plain ring of a creature when only its id is given. o: {stage, trinkets, temper} win over the entry. */
+  model(q, o = {}) { const r = typeof q === 'object' ? q : this.get(q), d = this.data(r?.id || q); try { const f = this.models?.buildRing; if (f) return f(d, { stage: o.stage || r?.stage || 3, skin: o.skin ?? r?.skin, trinkets: (o.trinkets || r?.trinkets || NONE).map((t) => t?.id || t || null), temper: o.temper ?? r?.temper ?? 0, game: this.g }); } catch (e) { if (!this.warned) { this.warned = 1; report(e, 'buildRing'); } } return plainRing(d, this.g.data.classes); }
   icon(id, o = {}) {
     const key = id + (o.stage || ''); if (this.icons.has(key)) return this.icons.get(key); let url = null; const M = this.models, f = M?.ringIcon || M?.icon || M?.buildIcon; try { url = f?.(this.data(id), { ...o, game: this.g }); } catch (e) { report(e, 'ring icon'); }
     if (!url || typeof url !== 'string') url = drawIcon(this.g.data.classes[this.data(id).cls]); this.icons.set(key, url); return url;
@@ -168,7 +169,7 @@ export class Rings {
     const old = this.standins.get(uid); if (old && !old.gone) { this.g.creatures.settle?.(old, live); return old; } if (this.asking.has(uid)) return null; this.asking.add(uid);
     try { const c = await this.spawn(r, live.home); if (!c) return null; if (!r.home || this.get(uid) !== r) { c.dispose?.(); return null; } if (o.yaw !== undefined) c.yaw = o.yaw; c.standin = true; this.standins.set(uid, c); this.g.creatures.settle?.(c, live); this.g.bus.emit('ring:standin', { uid, creature: c, base: r.base }); return c; } catch (e) { report(e, 'standin'); return null; } finally { this.asking.delete(uid); }
   }
-  leaveBase(r) { r.home = null; r.job = null; r.base = null; const c = this.standins.get(r.uid); this.standins.delete(r.uid); if (!c || c.gone) return Promise.resolve(); this.keep(r, c); c.hold = true; c.stop?.(); const far = c.pos.distanceTo(this.g.player.pos) > 60; return (far ? Promise.resolve() : this.anim.run('recall', { from: c, cls: this.look(r), ring: this.model(r.id, { stage: r.stage }), size: this.handSize })).then(() => { c.dispose?.(); this.g.bus.emit('ring:home', { uid: r.uid }); }); }
+  leaveBase(r) { r.home = null; r.job = null; r.base = null; const c = this.standins.get(r.uid); this.standins.delete(r.uid); if (!c || c.gone) return Promise.resolve(); this.keep(r, c); c.hold = true; c.stop?.(); const far = c.pos.distanceTo(this.g.player.pos) > 60; return (far ? Promise.resolve() : this.anim.run('recall', { from: c, cls: this.look(r), ring: this.model(r, { stage: r.stage }), size: this.handSize })).then(() => { c.dispose?.(); this.g.bus.emit('ring:home', { uid: r.uid }); }); }
   /** Take a ring that lives at a base back into the bag. */
   bringHome(uid) { const r = this.get(uid); return !!r?.home && this.take(uid); }
   /** Creatures at far bases are not kept in the world; they step out again when you come near. */
@@ -194,10 +195,10 @@ export class Rings {
       let c = this.bodyOf(r); const from = this.name(r), worn = this.worn === r, guest = !c; const p = g.player; const at = c ? c.pos : this.spot(4.4);
       if (guest) { c = await this.spawn(r, at); if (!c) return false; c.yaw = Math.atan2(p.pos.x - at.x, p.pos.z - at.z); hide(c, false); }
       const stage = r.stage + 1, big = await this.spawn({ ...r, stage }, c.pos); if (!big) return false; big.yaw = c.yaw; hide(big, false); r.stage = stage; r.hp = 1; g.audio?.play?.('evolve_start');
-      await this.anim.run('evolve', { from: c, to: big, cls: this.look(r), ring: this.model(r.id, { stage }), rings: stage, skip: true, name: this.name(r), was: from, appear: guest });
+      await this.anim.run('evolve', { from: c, to: big, cls: this.look(r), ring: this.model(r, { stage }), twin: () => this.model(r, { stage }), rings: stage, skip: true, name: this.name(r), was: from, appear: guest });
       if (worn) { p.body = big; } else if (this.companion === c) { this.companion = big; }
       c.dispose?.(); g.bus.emit('evolve', { uid, id: r.id, stage, from, to: this.name(r) }); g.ui?.toast?.(`${from} became ${this.name(r)}`, { icon: 'ring', kind: 'great' });
-      if (guest) { await this.anim.run('recall', { from: big, cls: this.look(r), ring: this.model(r.id, { stage }), size: this.handSize }); big.dispose?.(); }
+      if (guest) { await this.anim.run('recall', { from: big, cls: this.look(r), ring: this.model(r, { stage }), size: this.handSize }); big.dispose?.(); }
       return true;
     } catch (e) { report(e, 'evolve'); return false; } finally { this.unlock(); }
   }
@@ -221,14 +222,14 @@ export class Rings {
     try {
       let at = this.spot(5); if (foe?.pos && foe.pos.distanceTo(p.pos) < 26) { V.subVectors(foe.pos, p.pos).setY(0); const l = V.length(), k = Math.max(3, l - (foe.radius || 1) - 4); at = new THREE.Vector3().copy(p.pos).addScaledVector(V.normalize(), k); at.y = g.world.groundAt(at.x, p.pos.y + 2, at.z); }
       p.play?.('throw'); g.bus.emit('ring:throw', { id: r.id, uid: r.uid, pos: at }); g.audio?.play?.('ring_throw', { pos: p.pos }); const coming = this.spawn(r, at).then((c) => { if (c) { hide(c, false); c.yaw = Math.atan2(at.x - p.pos.x, at.z - p.pos.z); c.hold = true; } return c; });
-      const c = await this.anim.run('throw', { from: p, at, coming, cls: this.look(r), ring: this.model(r.id, { stage: r.stage }), size: this.handSize }); if (!c) return null;
+      const c = await this.anim.run('throw', { from: p, at, coming, cls: this.look(r), ring: this.model(r, { stage: r.stage }), size: this.handSize }); if (!c) return null;
       c.hold = false; c.follow = p; this.companion = c; this.companionRing = r; r.rest = clamp(r.rest - 1, 0, 100); return c;
     } catch (e) { report(e, 'throwRing'); return null; } finally { this.loading = false; }
   }
 
   async recall(o = {}) {
     const c = this.companion, r = this.companionRing; if (!c || this.recalling) return false; this.recalling = true; if (this.form) this.endForm(true);
-    try { this.keep(r, c); c.hold = true; c.follow = null; c.stop?.(); this.g.bus.emit('ring:recall', { id: r.id, uid: r.uid }); this.g.audio?.play?.('ring_recall', { pos: c.pos }); await this.anim.run('recall', { from: c, cls: this.look(r), ring: this.model(r.id, { stage: r.stage }), size: this.handSize, quick: o.quick }); } catch (e) { report(e, 'recall'); } finally { this.companion = null; this.companionRing = null; c.dispose?.(); this.recalling = false; } return true;
+    try { this.keep(r, c); c.hold = true; c.follow = null; c.stop?.(); this.g.bus.emit('ring:recall', { id: r.id, uid: r.uid }); this.g.audio?.play?.('ring_recall', { pos: c.pos }); await this.anim.run('recall', { from: c, cls: this.look(r), ring: this.model(r, { stage: r.stage }), size: this.handSize, quick: o.quick }); } catch (e) { report(e, 'recall'); } finally { this.companion = null; this.companionRing = null; c.dispose?.(); this.recalling = false; } return true;
   }
 
   /** Become the creature. */
@@ -238,7 +239,7 @@ export class Rings {
     try {
       if (this.worn) { this.scene = null; await this.unwear({ quick: true }); this.lock('wear'); } if (this.companion) await this.recall({ quick: true });
       let c = null; const id = r.id, first = !this.seen[id], coming = this.spawn(r, p.pos).then((q) => { if (q) { c = q; hide(q, false); q.yaw = p.yaw; q.hold = true; q.worn = true; } return q; }); this.seen[id] = 1; r.rest = clamp(r.rest - 1.5, 0, 100); p.play?.('wear'); g.bus.emit('ring:wear', { id, uid: r.uid });
-      await this.anim.run('wear', { from: p, coming, cls: this.look(r), legend: !!this.data(r).legendary || this.look(r) === 'first', ring: this.model(id, { stage: r.stage }), size: this.handSize, skip: !first, control: () => { if (!c || this.worn === r) return; c.hold = false; this.worn = r; p.body = c; p.mode = 'creature'; p.onBody?.(c); if (this.scene === 'wear') this.unlock(); } }); return !!c;
+      await this.anim.run('wear', { from: p, coming, cls: this.look(r), legend: !!this.data(r).legendary || this.look(r) === 'first', ring: this.model(r, { stage: r.stage }), size: this.handSize, skip: !first, control: () => { if (!c || this.worn === r) return; c.hold = false; this.worn = r; p.body = c; p.mode = 'creature'; p.onBody?.(c); if (this.scene === 'wear') this.unlock(); } }); return !!c;
     } catch (e) { report(e, 'wear'); this.humanBack(); return false; } finally { if (this.scene === 'wear') this.unlock(); }
   }
 
@@ -249,7 +250,7 @@ export class Rings {
     try {
       if (old.fight?.act) C?.endAction?.(old.fight.act); C?.clearStatus?.(old); old.invulnerable = true; old.hold = true; old.stop?.(); g.audio?.play?.('ring_swap', { pos: old.pos }); g.bus.emit('ring:recall', { id: was.id, uid: was.uid, quick: true, swap: true });
       const coming = this.spawn(r, old.pos).then((c) => { if (c) { hide(c, false); c.yaw = old.yaw; if (c.heading !== undefined) c.heading = old.yaw; c.hold = true; if (worn) c.worn = true; } return c; });
-      const done = await new Promise((ok) => { this.anim.run('swap', { from: old, coming, cls: this.look(r), ring: this.model(r.id, { stage: r.stage }), control: (c) => { // the new one is there
+      const done = await new Promise((ok) => { this.anim.run('swap', { from: old, coming, cls: this.look(r), ring: this.model(r, { stage: r.stage }), control: (c) => { // the new one is there
         if (!c) { ok(null); return; } this.keep(was, old); c.hold = false; if (worn) { this.worn = r; p.body = c; p.mode = 'creature'; p.onBody?.(c); } else { c.follow = p; this.companion = c; this.companionRing = r; } this.active = slot; r.rest = clamp(r.rest - 0.5, 0, 100); old.dispose?.(); g.bus.emit(worn ? 'ring:wear' : 'ring:throw', { id: r.id, uid: r.uid, pos: c.pos, quick: true, swap: true }); g.bus.emit('ring:select', { slot, uid: r.uid }); ok(c); } }).then(() => ok(null)); });
       if (!done) { old.invulnerable = safe; old.hold = held; } return done;
     } catch (e) { report(e, 'swapTo'); old.invulnerable = safe; old.hold = held; return null; } finally { this.loading = false; }
@@ -258,7 +259,7 @@ export class Rings {
   async unwear(o = {}) {
     const g = this.g, p = g.player, r = this.worn, c = p.body; if (!r || !c || this.busy) return false; if (this.form) this.endForm(true); this.lock('unwear');
     try { this.keep(r, c); c.hold = true; p.pos.copy(c.pos); p.pos.y = g.world.groundAt(p.pos.x, p.pos.y + 0.5, p.pos.z); this.hold.copy(p.pos); p.yaw = c.yaw; p.root?.position.copy(p.pos); if (p.root) p.root.rotation.y = p.yaw; g.bus.emit('ring:unwear', { id: r.id, uid: r.uid });
-      await this.anim.run('unwear', { from: c, to: p, cls: this.look(r), ring: this.model(r.id, { stage: r.stage }), size: this.handSize, skip: true, quick: o.quick, control: () => { this.humanBack(); if (this.scene === 'unwear') this.unlock(); } });
+      await this.anim.run('unwear', { from: c, to: p, cls: this.look(r), ring: this.model(r, { stage: r.stage }), size: this.handSize, skip: true, quick: o.quick, control: () => { this.humanBack(); if (this.scene === 'unwear') this.unlock(); } });
     } catch (e) { report(e, 'unwear'); } finally { this.humanBack(); c.dispose?.(); if (this.scene === 'unwear') this.unlock(); } return true;
   }
   humanBack() { const p = this.g.player; if (p.mode === 'creature' || p.body) { p.body = null; p.mode = 'human'; p.onBody?.(null); } this.worn = null; if (p.root) p.root.visible = true; }
@@ -283,8 +284,8 @@ export class Rings {
     if (this.blocked()) return false; const why = this.canTransform(stage); if (why) { this.g.ui?.toast?.(why, { icon: 'ring' }); this.g.audio?.play?.('denied'); return false; }
     const g = this.g, c = this.fighter, r = this.out, d = this.data(r), cls = this.look(r), grand = !!d.legendary || cls === 'first', F = FORM[stage], key = `${r.id}/${stage}`, first = !this.seen[key]; this.seen[key] = 1; this.lock('form'); this.charge = 0; /* trinkets that make it last longer are added by combat.awaken() */
     try {
-      c.invulnerable = true; c.hold = true; g.bus.emit('ring:transform', { stage, id: r.id, uid: r.uid, time: F.time }); const model = this.model(r.id, { stage: 3 });
-      await this.anim.run('form', { from: c, to: c, stage, cls, grand, ring: model, grow: F.grow, skip: !first, control: () => { c.hold = false; if (this.scene === 'form') this.unlock(); } });
+      c.invulnerable = true; c.hold = true; g.bus.emit('ring:transform', { stage, id: r.id, uid: r.uid, time: F.time }); const model = this.model(r, { stage: 3 });
+      await this.anim.run('form', { from: c, to: c, stage, cls, grand, ring: model, twin: () => this.model(r, { stage: 3 }), grow: F.grow, skip: !first, control: () => { c.hold = false; if (this.scene === 'form') this.unlock(); } });
       this.form = stage; this.formLeft = this.formTime = F.time; this.formBody = c; c.form = stage; c.boost = F.boost; if (c.maxHp && !c._hp3) { c._hp3 = c.maxHp; c.maxHp = Math.round(c.maxHp * (stage === 5 ? 1.4 : 1.2)); c.hp = Math.min(c.maxHp, c.hp + c._hp3 * 0.3); } return true;
     } catch (e) { report(e, 'transform'); return false; } finally { c.invulnerable = false; c.hold = false; if (this.scene === 'form') this.unlock(); }
   }
@@ -296,7 +297,7 @@ export class Rings {
   // ---- things that happen in the world ----------------------------------------------------------------------
   onHit(e) { if (!e) return; const c = this.fighter, r = this.out; if (!c || !r) return; if (e.from === c) { this.charge = clamp(this.charge + (this.form ? 0 : 0.035) + (e.crit ? 0.015 : 0)); } else if (e.target === c && !this.form) this.charge = clamp(this.charge + 0.05); }
   onFaint(e) {
-    const a = e?.actor; if (!a) return; if (a === this.g.player.body || a === this.companion) { this.faintBack(a); return; } if (a.standin) { const r = this.get(a.uid); if (r) r.hp = 0.02; this.wait(1.4).then(() => { if (this.standins.get(a.uid) !== a) return; this.standins.delete(a.uid); this.g.ui?.toast?.(`${r ? this.name(r) : 'Your creature'} has gone back into its ring to rest`); this.anim.run('recall', { from: a, cls: this.look(r), ring: this.model(a.id, { stage: r?.stage || 3 }), size: this.handSize, stay: true }).then(() => a.dispose?.()); }); return; }
+    const a = e?.actor; if (!a) return; if (a === this.g.player.body || a === this.companion) { this.faintBack(a); return; } if (a.standin) { const r = this.get(a.uid); if (r) r.hp = 0.02; this.wait(1.4).then(() => { if (this.standins.get(a.uid) !== a) return; this.standins.delete(a.uid); this.g.ui?.toast?.(`${r ? this.name(r) : 'Your creature'} has gone back into its ring to rest`); this.anim.run('recall', { from: a, cls: this.look(r), ring: this.model(r || a.id, { stage: r?.stage || 3 }), size: this.handSize, stay: true }).then(() => a.dispose?.()); }); return; }
     if ((a.wild || a.boss) && !a.xpGiven) { a.xpGiven = true; const n = (14 + (a.level || 5) * 7) * (a.boss ? 5 : 1) * (a.data?.legendary ? 1.6 : 1), main = this.out || this.current; for (const u of this.equipped) { const r = this.get(u); if (!r) continue; this.gainXp(u, r === main ? n : n * 0.4); if (r === main) this.bondUp(r, a.boss ? 4 : 1.2); } }
   }
 

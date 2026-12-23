@@ -25,7 +25,7 @@ export class Keys {
   bind(a, done) { this.binding = { a, done }; }
   bound(code) { const { a, done } = this.binding; this.binding = null; if (code !== 'Escape') { for (const k in this.map) if (k !== a) this.map[k] = this.map[k].filter((c) => c !== code); this.map[a] = [code, ...this.map[a].filter((c) => c !== code).slice(0, 1)].slice(0, 2); this.save(); } this.g.input.pressed?.clear?.(); done?.(code !== 'Escape'); }
   device(d) { if (this.dev === d) return; this.dev = d; if (this.ui.root) this.ui.root.dataset.dev = d; this.redraw(); this.g.bus.emit('device', d); }
-  redraw() { if (this.ui.root) for (const n of $$(this.ui.root, '[data-key]')) n.innerHTML = this.cap(n.dataset.key); }
+  redraw() { if (this.ui.root) for (const n of $$(this.ui.root, '[data-key]')) { n.innerHTML = this.cap(n.dataset.key); n.classList.toggle('unset', n.textContent.trim() === 'None'); } }
   /** The picture of the button for an action. */
   cap(a) {
     if (this.dev === 'pad') { const v = PAD[a] || PAD[{ close: 'cancel', back2: 'cancel' }[a]] || ''; return `<kbd class="p p-${/^[ABXY]$/.test(v) ? v : 'o'}">${esc(v)}</kbd>`; } if (this.dev === 'touch') return `<kbd class="t">${icon({ interact: 'hand', attack: 'attack', guard: 'guard', dodge: 'dodge', jump: 'jump', throw: 'throw', wear: 'wear', nextRing: 'swap', transform: 'transform', lock: 'aim', tool: 'swap', build: 'build', camp: 'fire', orders: 'follow', pack: 'pack', map: 'map', care: 'care' }[a] || 'hand')}</kbd>`;

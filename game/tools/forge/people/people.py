@@ -147,6 +147,17 @@ def polygonise2(f, lo, hi, s):
             for k in (0, 1): cell |= m[i:n[0] - 1 + i, j:n[1] - 1 + j, k:n[2] - 1 + k]
     M = np.zeros(N, bool); M[:-1, :-1, :-1] = np.repeat(np.repeat(np.repeat(cell, c, 0), c, 1), c, 2); M[1:] |= M[:-1]; M[:, 1:] |= M[:, :-1]; M[:, :, 1:] |= M[:, :, :-1]; q = np.argwhere(M); g[M] = f(lo + q * s); polygonise2.last = Near(lo, s, g); v, t, _, _ = marching_cubes(g, 0.); return v * s + lo, t[:, ::-1]
 
+def pieces(p):
+    """Connected pieces of a part: welded index per vertex, piece per vertex, faces per piece."""
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    _, u = np.unique(np.round(p['v'], 5), axis=0, return_inverse=True); u = u.ravel(); f = u[p['f']]; n = u.max() + 1; e = np.vstack([f[:, :2], f[:, 1:]]); _, l = connected_components(coo_matrix((np.ones(len(e)), e.T), (n, n)), False); return u, l[u], np.bincount(l[f[:, 0]], minlength=l.max() + 1)
+def outward(p):
+    """Turns pieces right side out: the game draws front faces only."""
+    if not len(p['f']): return 0
+    u, l, c = pieces(p); k = len(c); L = l[p['f'][:, 0]]; v = p['v']; ctr = np.stack([np.bincount(l, v[:, i], k) / np.maximum(np.bincount(l, minlength=k), 1) for i in range(3)], 1); q = v[p['f']] - ctr[L][:, None]; vol = np.bincount(L, np.einsum('ij,ij->i', np.cross(q[:, 0], q[:, 1]), q[:, 2]), k)
+    f = u[p['f']]; e = np.sort(np.vstack([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), 1); _, inv, cnt = np.unique(e, axis=0, return_inverse=True, return_counts=True); op = np.bincount(np.tile(L, 3), cnt[inv.ravel()] == 1, k); bad = (vol < 0) & (op < .25 * c) & (c > 0)
+    if bad.any(): t = bad[L]; p['f'] = np.where(t[:, None], p['f'][:, ::-1], p['f']); p['n'] = np.where(bad[l][:, None], -p['n'], p['n'])
+    return int(bad.sum())
 class Near:
     """A finished shape as a grid of distances: stands in for a costly function once a garment is cut. hull() leaves out sleeves and gloves, for belts, bags and straps."""
     def __init__(s, lo, h, g): s.lo, s.h, s.g, s.arm = lo, h, g, None
@@ -299,6 +310,7 @@ class Person:
         """Bakes every bucket. Returns primitives: one per bucket and node."""
         out = []; nb = len(s.bones)
         for p in s.parts: p['w'] = p['w'] if p['w'].shape[1] == nb else np.pad(p['w'], ((0, 0), (0, nb - p['w'].shape[1])))  # bones added later
+        for p in s.parts: outward(p)
         for mat in dict.fromkeys(p['mat'] for p in s.parts):
             ps = [p for p in s.parts if p['mat'] == mat]; M = dict(size=1024); M.update(s.mats.get(mat, {}))
             if 'pic' in M:  # parts that already carry picture coordinates

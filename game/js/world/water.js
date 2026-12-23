@@ -60,27 +60,27 @@ export function makeOcean(quality) {
 const KIND = { river: 0, water: 1, hot: 2, salt: 3, cloud: 4 };
 /** Rivers, lakes and pools in a few meshes, plus lava. Returns {group, lava, falls:[{x, y, z, h, w}], steam:[{x, y, z, r}]} */
 export function makeInland(quality, pools = []) {
-  const chunks = new Map(), lava = { p: [], f: [], k: [], i: [] }, falls = [];
-  const chunk = (x, z) => { const k = Math.floor(x / 1366) + ',' + Math.floor(z / 1366); if (!chunks.has(k)) chunks.set(k, { p: [], f: [], k: [], i: [] }); return chunks.get(k); };
+  const chunks = new Map(), lava = { p: [], f: [], k: [], i: [], u: [] }, falls = [];
+  const chunk = (x, z) => { const k = Math.floor(x / 1366) + ',' + Math.floor(z / 1366); if (!chunks.has(k)) chunks.set(k, { p: [], f: [], k: [], i: [], u: [] }); return chunks.get(k); };
   for (const v of Y.RIVERS) {
-    const n = v.pts.length, L = v.levels, isLava = v.kind === 'lava'; let run = null, drop = null;
+    const n = v.pts.length, L = v.levels, isLava = v.kind === 'lava', along = [0]; let run = null, drop = null; for (let i = 1; i < n; i++) along.push(along[i - 1] + Math.hypot(v.pts[i][0] - v.pts[i - 1][0], v.pts[i][1] - v.pts[i - 1][1], Math.max(0, L[i - 1] - L[i])));
     for (let i = 0; i < n - 1; i++) {
       const [ax, az] = v.pts[i], [bx, bz] = v.pts[i + 1], inside = Y.LAKES.some((l) => (l.kind === 'lava') === isLava && lakeR(l, ax, az) < 0.97 && lakeR(l, bx, bz) < 0.97); if (inside || (L[i] < 0.06 && L[i + 1] < 0.06)) { run = null; continue; }
       const c = isLava ? lava : chunk(ax, az), sl = (L[i] - L[i + 1]) / Math.hypot(bx - ax, bz - az); if (sl > 0.9 && !isLava) { if (!drop) falls.push(drop = { x: bx, z: bz, y: L[i + 1], top: L[i], w: v.widths[i] }); else { drop.x = bx; drop.z = bz; drop.y = L[i + 1]; } } else drop = null;
-      if (run !== c) run = null; const row = (j) => { const p = v.pts[Math.max(0, j - 1)], q = v.pts[Math.min(n - 1, j + 1)], dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz) || 1, w = v.widths[j] / 2 + (isLava ? 5 : 4), s = j < n - 1 ? (L[j] - L[j + 1]) / 10 : 0, s2 = j ? (L[j - 1] - L[j]) / 10 : 0, st = Math.max(s, s2), base = c.p.length / 3; for (let u = -2; u <= 2; u++) { c.p.push(v.pts[j][0] - dz / l * w * u / 2, L[j] + 0.02, v.pts[j][1] + dx / l * w * u / 2); c.f.push(dx / l, dz / l, 0.5 + Math.min(st * 5, 6), clamp((st - 0.05) / 0.5)); c.k.push(KIND.river); } return base; };
+      if (run !== c) run = null; const row = (j) => { const p = v.pts[Math.max(0, j - 1)], q = v.pts[Math.min(n - 1, j + 1)], dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz) || 1, w = v.widths[j] / 2 + (isLava ? 5 : 4), s = j < n - 1 ? (L[j] - L[j + 1]) / 10 : 0, s2 = j ? (L[j - 1] - L[j]) / 10 : 0, st = Math.max(s, s2), base = c.p.length / 3; for (let u = -2; u <= 2; u++) { c.p.push(v.pts[j][0] - dz / l * w * u / 2, L[j] + 0.02, v.pts[j][1] + dx / l * w * u / 2); c.f.push(dx / l, dz / l, 0.5 + Math.min(st * 5, 6), clamp((st - 0.05) / 0.5)); c.k.push(KIND.river); c.u.push(w * u / 2, along[j]); } return base; };
       if (!run) row(i); const b = row(i + 1), a = b - 5; for (let u = 0; u < 4; u++) c.i.push(a + u, a + u + 1, b + u, b + u, a + u + 1, b + u + 1); run = c;
     }
   }
   const steam = []; for (const l of [...Y.LAKES, ...pools]) {
     if (l.kind === 'ice' || (l.id === 'skylight' && !l)) continue; const c = l.kind === 'lava' ? lava : l.kind === 'cloud' ? chunk(l.x + 1e5, l.z) : chunk(l.x, l.z), b = c.p.length / 3, A = 56, R = 5, k = KIND[l.kind] ?? 1; if (l.kind === 'hot') steam.push({ x: l.x, y: l.level, z: l.z, r: Math.min(l.rx, l.rz) * 0.8 });
-    c.p.push(l.x, l.level, l.z); c.f.push(0.5, 0.2, 0.05, 0); c.k.push(k); for (let r = 1; r <= R; r++) for (let a = 0; a < A; a++) { const t = a / A * 6.2831853, cs = Math.cos(t), sn = Math.sin(t), e = (r / R) * 1.05 / lakeEdge(l, cs, sn); c.p.push(l.x + cs * l.rx * e, l.level, l.z + sn * l.rz * e); c.f.push(-sn * 0.4, cs * 0.4, 0.06, 0); c.k.push(k); }
+    c.p.push(l.x, l.level, l.z); c.f.push(0.5, 0.2, 0.05, 0); c.k.push(k); c.u.push(l.x, l.z); for (let r = 1; r <= R; r++) for (let a = 0; a < A; a++) { const t = a / A * 6.2831853, cs = Math.cos(t), sn = Math.sin(t), e = (r / R) * 1.05 / lakeEdge(l, cs, sn); c.p.push(l.x + cs * l.rx * e, l.level, l.z + sn * l.rz * e); c.f.push(-sn * 0.4, cs * 0.4, 0.06, 0); c.k.push(k); c.u.push(l.x + cs * l.rx * e, l.z + sn * l.rz * e); }
     for (let a = 0; a < A; a++) { const n = (a + 1) % A; c.i.push(b, b + 1 + n, b + 1 + a); for (let r = 1; r < R; r++) { const o = b + 1 + (r - 1) * A, u = o + A; c.i.push(o + a, o + n, u + a, u + a, o + n, u + n); } }
   }
-  const geo = (c) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(c.p, 3)); g.setAttribute('aF', new THREE.Float32BufferAttribute(c.f, 4)); g.setAttribute('aK', new THREE.Float32BufferAttribute(c.k, 1)); g.setIndex(c.i); g.computeBoundingSphere(); return g; }, isl = isles();
+  const geo = (c) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(c.p, 3)); g.setAttribute('aF', new THREE.Float32BufferAttribute(c.f, 4)); g.setAttribute('aK', new THREE.Float32BufferAttribute(c.k, 1)); g.setAttribute('aU', new THREE.Float32BufferAttribute(c.u, 2)); g.setIndex(c.i); g.computeBoundingSphere(); return g; }, isl = isles();
   const mat = new THREE.ShaderMaterial({
     uniforms: { ...G, uIs: { value: isl } }, side: THREE.DoubleSide, defines: { RT: Math.round(quality.rt * 0.6), NI: isl.length },
-    vertexShader: 'attribute vec4 aF; attribute float aK; varying vec3 vW; varying vec4 vF; varying float vK; void main(){ vW=position; vF=aF; vK=aK; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }',
-    fragmentShader: `precision highp float; ${GLSL_COMMON}\nvarying vec3 vW; varying vec4 vF; varying float vK; uniform float uSub;\n${REFLECT}
+    vertexShader: 'attribute vec4 aF; attribute float aK; attribute vec2 aU; varying vec2 vU; varying vec3 vW; varying vec4 vF; varying float vK; void main(){ vW=position; vU=aU; vF=aF; vK=aK; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }',
+    fragmentShader: `precision highp float; ${GLSL_COMMON}\nvarying vec3 vW; varying vec4 vF; varying float vK; varying vec2 vU; uniform float uSub;\n${REFLECT}
       float N2(vec2 p){ return texture2D(uNoise,p*.09).r+texture2D(uNoise,p*.23).g*.6+texture2D(uNoise,p*.51).a*.3; }
       void main(){ vec3 V=uCam-vW; float dist=length(V); V/=dist; vec2 q=vW.xz,fl=normalize(vF.xy+1e-4)*vF.z; float lod=smoothstep(700.,40.,dist),fall=smoothstep(.05,.9,vF.w); int kd=int(vK+.5);
         float cyc=.45,t0=fract(uTime*cyc),t1=fract(uTime*cyc+.5),wm=abs(t0*2.-1.); vec2 p0=q-fl*t0/cyc*1.3,p1=q-fl*t1/cyc*1.3+7.3; vec2 e=vec2(.4,0.);
@@ -93,9 +93,11 @@ export function makeInland(quality, pools = []) {
         else if(kd==4){ float sw=texture2D(uNoise,q*.011+vec2(uTime*.004,h0*.05)).r*.6+texture2D(uNoise,q*.031-uTime*.006).g*.4; bed=mix(vec3(.42,.60,.86),vec3(.94,.93,.98),smoothstep(.34,.62,sw)); ab=vec3(.05); sc=vec3(.5,.6,.8); }
         float ca=texture2D(uNoise,rq*.14+uTime*.014).b*texture2D(uNoise,rq*.19-uTime*.017).b; bed*=1.+smoothstep(.25,.6,ca)*1.3*sun*exp(-rd*.4)*lod*(1.-uNight)*step(vK,3.5);
         vec3 body=waterBody(bed,ab,sc,path,light); vec3 refl=deep?vec3(.02,.018,.03):trace(vW+vec3(0.,.15,0.),R); if(kd==4) F*=.6; vec3 c=mix(body,refl,F); c+=uSunCol*glint(n,V,mix(.09,.035,lod))*sun*.2;
-        float st=mix(texture2D(uNoise,vec2(dot(p0,vec2(-vF.y,vF.x))*.16,dot(p0,vF.xy)*.03)).a+texture2D(uNoise,p0*.13).r,texture2D(uNoise,vec2(dot(p1,vec2(-vF.y,vF.x))*.16,dot(p1,vF.xy)*.03)).a+texture2D(uNoise,p1*.13).r,wm)*.5;
+        vec2 s0=vec2(vU.x*.16,(vU.y-vF.z*t0/cyc*1.3)*.03),s1=vec2(vU.x*.16+.37,(vU.y-vF.z*t1/cyc*1.3)*.03); float st=mix(texture2D(uNoise,s0).a+texture2D(uNoise,p0*.13).r,texture2D(uNoise,s1).a+texture2D(uNoise,p1*.13).r,wm)*.5;
         float foam=smoothstep(.62,.80,st+fall*.55+min(vF.z*.03,.12))*(.2+.8*fall)+fall*.35; float bank=smoothstep(.55,.02,dep)*smoothstep(.45,.62,st+.05)*(kd<2?.55:0.); foam=clamp(foam+bank,0.,1.);
-        if(vF.w>.35){ float lat=dot(q,normalize(vec2(-vF.y,vF.x))); float str=texture2D(uNoise,vec2(lat*.12+vW.y*.0015,vW.y*.011+uTime*.30)).r*.55+texture2D(uNoise,vec2(lat*.47,vW.y*.03+uTime*.75)).g*.5; float fk=smoothstep(.35,.8,vF.w); c=mix(c,vec3(.10,.26,.32)*light*1.3,fk*.85); foam=mix(foam,.10+.90*smoothstep(.40,.64,str),fk); }
+        if(vF.w>.35){ float fk=smoothstep(.35,.8,vF.w),y=vU.y,x=vU.x+(texture2D(uNoise,vec2(vU.x*.03,y*.012-uTime*.10)).g-.5)*3.; // falling water: long threads, fast fine ones over slow broad ones, open gaps
+          float big=texture2D(uNoise,vec2(x*.085,y*.006-uTime*.13)).r,mid=texture2D(uNoise,vec2(x*.23+.4,y*.013-uTime*.30)).g,thin=texture2D(uNoise,vec2(x*.62,y*.022-uTime*.52)).a; float str=big*.45+mid*.35+thin*.35; float puls=texture2D(uNoise,vec2(x*.05+.7,y*.035-uTime*.62)).r;
+          c=mix(c,vec3(.075,.20,.25)*light*1.25,fk*.9); foam=mix(foam,clamp(.04+1.05*smoothstep(.46,.68,str)+.45*smoothstep(.55,.75,puls),0.,1.),fk); foam=max(foam,fk*smoothstep(9.,1.,vW.y-max(gh,0.)-0.)*step(gh,1.)*.8); }
         float ring=length(q-uPlayer.xz); foam=clamp(foam+smoothstep(.5,.0,abs(ring-1.2-fract(uTime*.9)*2.2)-.15)*uPlayer.w*step(abs(uPlayer.y-vW.y),2.)*(1.-fract(uTime*.9))*.6,0.,1.); c=mix(c,vec3(.80,.87,.90)*light*mix(1.5,1.05,fall),foam*smoothstep(3000.,600.,dist));
         if(kd==4) c+=vec3(.25,.30,.5)*uNight*.35; if(uSub>.5&&uCam.y<vW.y-.02&&!deep&&vF.w<.3&&dist<60.) c=mix(vec3(.02,.14,.15)*light,skyAt(vec3(0.,1.,0.))*.85,smoothstep(.62,.74,abs(dot(n,V))));
         gl_FragColor=vec4(max(c,0.),1.); }`,

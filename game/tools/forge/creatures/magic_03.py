@@ -60,8 +60,8 @@ INK, NIGHT, VIO, PET, GOLD = '#14111f', '#1d1930', '#4b38a0', '#17566a', '#f0c75
 def pal(n, c, rim, text=0, **k): K.pal(n, c, rough=k.pop('rough', .46)); K.pals[n].update(q=dict(rim=rim, text=text, **k))
 pal('sec', [INK, '#1b1730', '#241e44'], VIO, 1); pal('gco', [INK, '#1c1832', '#28214a'], VIO, 1); pal('prim', [INK, '#161428', '#1b2440'], PET, 1); pal('tail', [INK, '#17142a', '#1d2745'], PET, 1)
 pal('mco', [INK, '#1a1730', '#251f48'], VIO); pal('lco', [INK, '#17152a', '#1c2a44'], PET); pal('cape', [INK, '#1b1732', '#2b2354'], '#6a54c8'); pal('body', [INK, '#17142a', '#1c2b45'], PET); pal('head', ['#120f1c', '#191630', '#241f48'], VIO); pal('leg', [INK, '#17142a', '#221c40'], VIO)
-pal('beard', ['#1a1630', '#37305a', '#7d73a6', '#c9c2e2'], '#d9d3ee'); pal('brow', ['#1a1630', '#4a4272', '#a49bc8', '#e2ddf2'], '#efeafa'); pal('brist', ['#0f0d18', '#1c1930', '#2c274a'], '#3b3468')
-K.pal('beak', ['#33303f', '#24212e', '#1a1822'], rough=.40); K.pal('toe', ['#3b3648', '#2f2a3a', '#231f2d'], rough=.52); K.pal('claw', ['#2b2836', '#121019'], rough=.38); K.pal('lin', ['#0f0d18', '#151222', '#191630'], rough=.7); K.pal('rune', ['#f0bf4e', '#ffe08c', '#f0bf4e'], glow=.42, rough=.45); K.pal('hoop', ['#d89a34', '#ffd878', '#d89a34'], glow=.30, rough=.45)
+pal('beard', ['#1c182c', '#3d3756', '#8d85a8', '#dcd7ea', '#f4f1fa'], '#e4dff2'); pal('brow', ['#1e1a30', '#5a5376', '#b4acca', '#efecf8'], '#f4f1fa'); pal('brist', ['#0f0d18', '#1c1930', '#2c274a'], '#3b3468')
+K.pal('beak', ['#33303f', '#24212e', '#1a1822'], rough=.40); K.pal('toe', ['#3b3648', '#2f2a3a', '#231f2d'], rough=.52); K.pal('claw', ['#2b2836', '#121019'], rough=.38); K.pal('lin', ['#0f0d18', '#151222', '#191630'], rough=.7); K.pal('rune', ['#f0bf4e', '#ffe08c', '#f0bf4e'], glow=.42, rough=.45); K.pal('hoop', ['#d89a34', '#ffd878', '#d89a34'], glow=.20, rough=.45)
 # ------------------------------------------------------------------ skeleton: hunched, tail low, head pushed forward between the shoulders
 PIT = 36; c0 = V(0, 1.02, 0); RB = rot(-PIT); fw, up = RB @ V(0, 0, 1), RB @ V(0, 1, 0); K.hc = hc = V(0, 1.440, .440); h = K.h; K.S, K.L = 1.15, .45
 N0, N1 = c0 + fw * .27 + up * .10, V(0, 1.350, .300); T0 = c0 - fw * .40 + up * .02; K.nk, K.nb, K.tail = [N0, N1], N0, [T0, T0 - fw * .3]
@@ -129,7 +129,7 @@ PROF = dict(quill=pch([0, .06, .25, .60, .84, .95, 1], [.30, .62, .92, 1., .82, 
 along = lambda m: np.r_[np.linspace(0, .84, m - 3), .92, .97, 1.]
 def sheet(G, t, X, out, pal_, bone, mirror=True, back=True, th=.0032):
     """A feather from its grid (across, along, 3). out: the way its good side looks."""
-    a, m = G.shape[:2]; nn = unit3(np.cross(np.gradient(G, axis=0), np.gradient(G, axis=1))); nn = nn * (np.sign((nn * out).sum()) or 1.); o = (th * (1.02 - np.abs(X) ** 2))[:, None, None]; f = np.array([q for i in range(a - 1) for j in range(m - 1) for q in ([i * m + j, (i + 1) * m + j, i * m + j + 1], [(i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1])]); v = (G + nn * o).reshape(-1, 3)
+    a, m = G.shape[:2]; nn = unit3(np.cross(np.gradient(G, axis=0), np.gradient(G, axis=1))); nn = nn * (np.sign((nn * out).sum()) or 1.); o = th * (1.02 - np.abs(X) ** 2)[:, None, None] * lerp(1., .12, smooth(.45, 1., t))[None, :, None]; f = np.array([q for i in range(a - 1) for j in range(m - 1) for q in ([i * m + j, (i + 1) * m + j, i * m + j + 1], [(i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1])]); v = (G + nn * o).reshape(-1, 3)
     q = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]).sum(0); f = f if q @ nn.reshape(-1, 3).sum(0) > 0 else f[:, ::-1]; sv, xv = np.tile(t, a), np.repeat((X + 1) / 2, m)
     if back: v = np.vstack([v, (G - nn * o).reshape(-1, 3)]); f = np.vstack([f, f[:, ::-1] + a * m]); sv, xv = np.r_[sv, sv], np.r_[xv, xv]
     K.parts.append(((v, f, np.c_[sv * .9995 + 2 * K.T(pal_), xv]), 8, bone, mirror))
@@ -143,7 +143,7 @@ def hug(p, d, L_, w, pal_, bone, prof='cov', off=.004, lift=.014, m=7, nx=5, mir
     n = grads(K.base, np.asarray(p, float)[None])[0]; d = V(*d)
     if bone == 'head' and np.linalg.norm(np.asarray(p) + unit(d) * L_ * .55 - EO) < 1.75 * ez: return
     if bone == 'head' and np.linalg.norm(np.asarray(p) + unit(d) * L_ - EO) < 1.45 * ez: L_ = L_ * .6
-    d = unit(d - n * (d @ n)); q = np.cross(d, n); t = along(m); X = np.linspace(-1, 1, nx); C = p + d * (t * L_)[:, None] + q * (side * L_ * t ** 2)[:, None]; W = PROF[prof](t) * w; HUG.append((np.stack([C + q * (W * x)[:, None] for x in X]), np.stack([off + lift * t ** 1.6 + .10 * W * (1 - x * x) - .014 * (1 - smooth(0, .3, t)) for x in X]), t, X, pal_, bone, mirror))
+    d = unit(d - n * (d @ n)); q = np.cross(d, n); t = along(m); X = np.linspace(-1, 1, nx); C = p + d * (t * L_)[:, None] + q * (side * L_ * t ** 2)[:, None]; W = PROF[prof](t) * w; HUG.append((np.stack([C + q * (W * x)[:, None] for x in X]), np.stack([off + lift * t ** 1.6 + .10 * W * (1 - x * x) - min(.014, .07 * L_) * (1 - smooth(0, .3, t)) for x in X]), t, X, pal_, bone, mirror))
 def lay():
     P = np.concatenate([g[0].reshape(-1, 3) for g in HUG]); O = np.concatenate([g[1].ravel() for g in HUG]); i = 0
     for _ in range(4): P = P - grads(K.base, P) * np.clip(field(K.base, P), -.05, .05)[:, None]
@@ -169,21 +169,21 @@ def loft(top, low, wid, pal_, bone, n=28, seg=22, keel=.30):
     f += [[n * seg, (k + 1) % seg, k] for k in range(seg)] + [[n * seg + 1, (n - 1) * seg + k, (n - 1) * seg + (k + 1) % seg] for k in range(seg)]; f = np.array(f); q = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f if (q * (v[f].mean(1) - v.mean(0))).sum() > 0 else f[:, ::-1]; K.parts.append(((v, f, np.c_[np.r_[np.repeat(t, seg), 0, 1] * .9995 + 2 * K.T(pal_), np.zeros(len(v))]), 8, bone, False))
 loft([(.064, .110), (.074, .200), (.074, .300), (.058, .400), (.020, .490), (-.048, .550), (-.080, .556)], [(-.030, .110), (-.036, .200), (-.044, .300), (-.053, .400), (-.063, .480), (-.076, .535), (-.084, .552)], [.050, .062, .054, .043, .030, .015, .002], 'beak', 'head')
 loft([(-.038, .100), (-.046, .200), (-.054, .300), (-.063, .400), (-.072, .480), (-.078, .518)], [(-.074, .100), (-.090, .200), (-.100, .300), (-.100, .400), (-.090, .480), (-.079, .520)], [.036, .052, .046, .036, .022, .002], 'beak', 'jaw', n=20, seg=16, keel=-.30)
-for y, L_, w_, dy in ((.050, .165, .0120, .012), (.030, .190, .0125, .0), (.010, .185, .0125, -.012), (-.010, .160, .0115, -.022), (-.028, .125, .0105, -.030)): p = h(.050, y, .176); quill([p, p + V(.016, dy * .4, L_ * .45) * H, p + V(.004, dy, L_) * H], (1, .35, 0), w_ * H, 'brist', 'head', 'lance', m=9, nx=3)
+for y, L_, w_, dy in ((.052, .150, .0062, .010), (.040, .175, .0066, .004), (.028, .190, .0068, -.002), (.015, .190, .0068, -.009), (.002, .175, .0066, -.015), (-.012, .155, .0064, -.022), (-.026, .130, .0060, -.028)): p = h(.049, y, .172); quill([p, p + V(.016, dy * .4, L_ * .45) * H, p + V(.004, dy, L_) * H], (1, .35, 0), w_ * H, 'brist', 'head', 'lance', m=9, nx=3)
 for x_, L_ in ((0., .175), (.022, .165)): p, n = K.hit(h(x_, 0, .150), V(0, 1, 0), .3); quill([p - n * .003, p + V(x_ * .2, .012, L_ * .5) * H, p + V(x_ * .1, -.004, L_) * H], (x_ * 8, 1, 0), .0135 * H, 'brist', 'head', 'lance', m=9, nx=3, mirror=x_ > 0)
 # ------------------------------------------------------------------ head and neck feathers, old man's brows, beard
 sm = lambda *q: catmull([V(*p) for p in q], 60)
 NL = [h(0, .02, .16), h(0, .03, .02), h(0, .02, -.12), N1 + V(0, .02, -.04), N0 + V(0, .03, -.05)]
 nbone = lambda p: 'head' if p[2] > .36 and p[1] > 1.30 else 'neck'
-rows(NL[:3], np.linspace(.04, .95, 10), 2.75, .27, lambda t, a: .085 * H, .017 * H, 'head', 'head', prof='lance', off=.002, lift=.006)
+rows(NL[:3], np.linspace(.04, .95, 10), 2.75, .27, lambda t, a: lerp(.050, .088, smooth(.0, .4, t)) * H, lambda t, a: lerp(.012, .0175, smooth(.0, .4, t)) * H, 'head', 'head', prof='lance', off=.002, lift=.004)
 rows(NL[2:], np.linspace(.0, .92, 8), 1.75, .26, lambda t, a: lerp(.115, .185, t), lambda t, a: lerp(.022, .032, t), 'head', 'neck', prof='lance', off=.003, lift=.016)
-for i, (t, L_, r_, w_) in enumerate(((.10, .080, .02, .0120), (.26, .105, .06, .0140), (.42, .130, .12, .0150), (.58, .150, .18, .0150), (.74, .150, .20, .0140), (.90, .125, .16, .0120))):
+for i, (t, L_, r_, w_) in enumerate(((.04, .062, .02, .0092), (.15, .078, .04, .0104), (.26, .092, .07, .0114), (.37, .104, .10, .0120), (.48, .113, .13, .0122), (.59, .119, .15, .0122), (.70, .120, .17, .0118), (.81, .114, .17, .0112), (.92, .100, .15, .0104))):
     C = sm(*BRW); p = C[int(t * 59)]; d = unit(C[min(59, int(t * 59) + 4)] - C[max(0, int(t * 59) - 4)]); q, n = K.hit(p, V(.45, 1, .3), .2); quill([q - n * .004, q + (d * .40 + V(.10, .17, -.04)) * L_ * H, q + (d * .78 + V(.22, .10 - r_ * .3, -.10)) * L_ * H, q + (d * 1.0 + V(.34, -.28 - r_ * .5, -.18)) * L_ * H * 1.05], (.5, .8, .4), w_ * H, 'brow', 'head', 'lance', m=10, nx=3)
 rg = np.random.default_rng(4)
-for r_, (y, z, n_, L_, amx) in enumerate(((-.150, -.130, 7, .270, 1.5), (-.135, -.070, 7, .265, 1.35), (-.120, -.010, 6, .245, 1.2), (-.105, .045, 5, .205, 1.0), (-.092, .095, 4, .160, .8), (-.090, .140, 3, .115, .6))):
+for r_, (y, z, n_, L_, amx) in enumerate(((-.150, -.130, 9, .270, 1.5), (-.142, -.095, 9, .275, 1.42), (-.133, -.055, 9, .265, 1.34), (-.120, -.010, 8, .245, 1.2), (-.105, .040, 7, .205, 1.0), (-.092, .085, 6, .160, .85), (-.090, .125, 4, .115, .65))):
     for k in range(n_):
         a = amx * (k + (.5 if r_ % 2 else 0.)) / (n_ - .5); p, n = K.hit(h(0, y + .06, z), V(np.sin(a), -np.cos(a) * 1., .12), .5); mid = a < .02; p[0] *= not mid; L = L_ * H * rg.uniform(.90, 1.08) * lerp(1.42, .72, smooth(0, 1., a / 1.3)); dr = unit(V(.30 * np.sin(a), -1., .34 - .05 * r_)); sw = V(-.50 * np.sin(a) + .05 * np.sin(k * 5. + r_ * 2), 0, .05) * L * .5
-        quill([p + dr * L * q + V(0, -.10, -.30) * L * q * q + sw * q * q + n * (.028 * np.sin(pi * q) - .006 * (q == 0)) for q in (0, .33, .67, 1.)], n + V(0, .1, .3), (.0150 - .001 * r_) * H, 'beard', 'neck' if r_ < 3 else 'jaw' if r_ > 3 else 'head', 'lance', m=11, nx=5, mirror=not mid)
+        quill([p + dr * L * q + V(0, -.10, -.30) * L * q * q + sw * q * q + n * (.028 * np.sin(pi * q) - .006 * (q == 0)) for q in (0, .33, .67, 1.)], n + V(0, .1, .3), (.0122 - .0006 * r_) * H, 'beard', 'neck' if r_ < 3 else 'jaw' if r_ > 4 else 'head', 'hair', m=11, nx=3, mirror=not mid)
 
 # ------------------------------------------------------------------ body feathers, trousers
 CL = [N0 - V(0, .02, 0), c0 + fw * .05, c0 - fw * .22, T0]
@@ -237,14 +237,14 @@ turn('hips', 0, 0, 3); turn('spine', 0, 3, 3); turn('chest', 2, 6, 2)
 for c in 'abcd': turn('b' + c + 'L', 0)
 A0 = where('baR'); FT = [A0, A0 + unit(V(.30, -.22, 1.)) * np.linalg.norm(LEG[1] - LEG[0]), None, V(.235, .575, .640)]; l1, l2 = np.linalg.norm(LEG[2] - LEG[1]), np.linalg.norm(LEG[3] - LEG[2]); D_ = FT[3] - FT[1]; dl = min(np.linalg.norm(D_), (l1 + l2) * .985); ca = (l1 ** 2 + dl ** 2 - l2 ** 2) / (2 * l1 * dl); ax_ = unit(D_); bend = unit(V(.12, -1., -.55) - ax_ * (V(.12, -1., -.55) @ ax_)); FT[2] = FT[1] + (ax_ * ca + bend * np.sqrt(max(0, 1 - ca * ca))) * l1
 for i, n in enumerate(('baR', 'bbR', 'bcR')): put(n, between(LEG[i + 1] - LEG[i], FT[i + 1] - FT[i]))
-HY = float(os.environ.get('HY', 20)); turn('neck', -6, HY * .4, 5); turn('head', -7, HY, 15); turn('jaw', -10, HY, 15); turn('tail0', 0, 2)
+HY = float(os.environ.get('HY', 20)); turn('neck', -6, HY * .4, 5); turn('head', -23, HY, 14); turn('jaw', -27, HY, 14); turn('tail0', 0, 2)
 # the ring: letters between two thin gold circles. It floats with him; in this pose his claw has it by the edge
 RR, BW = .240, .036; nR = unit(V(.36, .10, .93)); uR = unit(V(0, 1, 0) - nR * nR[1]); sR = np.cross(uR, nR); GA = np.radians(-38); oR = sR * np.cos(GA) + uR * np.sin(GA); tR = np.cross(nR, oR); F_ = where('bdR'); CTR = F_ - oR * (.058 + RR + BW) + nR * .004; W0 = world('chest'); inv = lambda p: AT['chest'] + W0.T @ (p - where('chest')); B('spell', 'chest', inv(CTR)); PAR, AT = BN(); put('spell', np.eye(3)); back_ = lambda p: AT['spell'] + (p - CTR)
 print('ankle', F_.round(3), 'ring centre', CTR.round(3), 'low edge', round(CTR[1] - RR - BW, 3)); WF = world('bdR'); foot_ = lambda p: AT['bdR'] + WF.T @ (p - F_); g3 = lambda o, n, t: F_ - oR * o + nR * n + tR * t
 for k, l in ((-1., .94), (.0, 1.06), (1., .96)): toe([g3(-.004, .006, k * .012), g3(.034 * l, .042, k * .040), g3(.090 * l, .046, k * .064), g3(.134 * l, .026, k * .074)], [g3(.148 * l, .015, k * .075), g3(.163 * l, -.004, k * .074), g3(.163 * l, -.026, k * .072)], nR, .0185, 'bdR', foot_, lambda v: WF.T @ v)
 toe([g3(-.004, -.006, 0), g3(.030, -.040, .004), g3(.076, -.046, .008), g3(.108, -.032, .010)], [g3(.121, -.024, .011), g3(.136, -.010, .012), g3(.140, .008, .012)], -nR, .0195, 'bdR', foot_, lambda v: WF.T @ v)
 circ = lambda r, a: CTR + (sR * np.cos(a) + uR * np.sin(a)) * r
-for r, th in ((RR - BW, .0048), (RR + BW, .0062)): tube([back_(circ(r, a)) for a in np.linspace(0, 2 * pi, 85)[:-1]], th, nR, 'hoop', 'spell', seg=8, closed=True)
+for r, th in ((RR - BW, .0038), (RR + BW, .0054)): tube([back_(circ(r, a)) for a in np.linspace(0, 2 * pi, 85)[:-1]], th, nR, 'hoop', 'spell', seg=8, closed=True)
 rl = np.random.default_rng(11); a = 0.; LET = [[((0, -1), (0, 1))], [((-.5, -1), (-.5, 1)), ((-.5, .2), (.5, 1))], [((-.5, -1), (.1, 1)), ((.1, 1), (.6, -1))], [((0, -1), (0, 1)), ((-.55, .1), (.55, -.3))], [((-.5, 1), (.5, .2)), ((.5, .2), (-.4, -1))], [((-.45, -1), (-.45, 1)), ((.45, -1), (.45, 1)), ((-.45, .5), (.45, -.2))], [((0, -1), (0, .3)), ((0, .3), (-.55, 1)), ((0, .3), (.55, 1))], [((-.5, -1), (-.5, 1)), ((-.5, 1), (.5, .5)), ((.5, .5), (-.5, 0))]]; NL_ = 22
 for i in range(NL_):
     a = 2 * pi * i / NL_
@@ -256,7 +256,7 @@ def scutes(A):
     """The plates of the leg: rings down the shank and over the toes."""
     y = A[:, 1]; s_ = np.where(y > .10, y / .030, np.hypot(A[:, 0] - LEG[3][0], A[:, 2] - LEG[3][2]) / .020); return np.abs(s_ % 1 - .5) * 2
 def m_shank(A, N, q, P): on = smooth(.475, .435, A[:, 1]) * (A[:, 0] < .40); e_ = scutes(A); return on, mix(hexc('#3a3548'), hexc('#1a1724'), smooth(.70, .95, e_) * .9 + .25 * smooth(.2, .02, A[:, 1])), 0.
-def m_socket(A, N, q, P): d = np.linalg.norm(A - EO, axis=1) / ez; return smooth(1.9, 1.2, d), '#0f0c18', 0.
+def m_socket(A, N, q, P): d = np.linalg.norm(A - EO, axis=1) / ez; return smooth(2.0, 1.2, d) * .9, '#1a1629', 0.
 K.coat('#171426', '#15121f', '#1b2036', 'soft', .05, .6, marks=[m_shank, m_socket], nose=None, tone=.18, rough=.58)
 base_hard, base_skin = K._hard, K._skin
 def skin(P, N): c, hm, r, e_ = base_skin(P, N); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; on = smooth(.475, .435, A[:, 1]) * (A[:, 0] < .40); return c, hm - .0022 * on * smooth(.80, 1., scutes(A)), r, e_

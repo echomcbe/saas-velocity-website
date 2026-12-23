@@ -30,9 +30,9 @@ class Potoo(Beast):
         n, m = 22, 40; a = np.linspace(0, 1.75, n); q = np.linspace(0, 2 * np.pi, m + 1); A_, Q_ = np.meshgrid(a, q, indexing='ij'); d = np.stack([np.sin(A_) * np.cos(Q_), np.sin(A_) * np.sin(Q_), np.cos(A_)], 2).reshape(-1, 3); r = np.minimum(A_ / 1.75, 1).ravel(); uv0 = np.c_[.5 + .495 * r * np.cos(Q_.ravel()), .5 - .495 * r * np.sin(Q_.ravel())]; f = np.array([t for i in range(n - 1) for j in range(m) for t in ([i * (m + 1) + j, (i + 1) * (m + 1) + j, i * (m + 1) + j + 1], [i * (m + 1) + j + 1, (i + 1) * (m + 1) + j, (i + 1) * (m + 1) + j + 1])]); v, nn, uv, F = [], [], [], []
         for k, sg in enumerate((1, -1)): l = unit(GAZE * V(sg, 1, 1)); x = unit(np.cross(V(0, 1, 0), l)); R = np.stack([x, np.cross(l, x), l], 1); p = d @ R.T; v.append(p * ER + EC * V(sg, 1, 1)); nn.append(p); uv.append(uv0); F.append(f + k * len(d))
         y, x = np.mgrid[0:S, 0:S] / (S - 1) * 2 - 1; r = np.hypot(x, y) * 1.75 / 1.0; th = np.arctan2(y, x); st_ = noise3(np.stack([np.cos(th) * 9, np.sin(th) * 9, r * .7], -1).reshape(-1, 3), 1.6, 3).reshape(S, S); st2 = noise3(np.stack([np.cos(th) * 26, np.sin(th) * 26, r * .5], -1).reshape(-1, 3), 1.6, 2).reshape(S, S)
-        gold = mix(X('#f8e3a0'), X('#d8ac4a'), smooth(.34, .80, r)); gold = mix(gold, X('#8f6420'), smooth(.78, .98, r) * .9); gold = gold * (.80 + .22 * st_ + .20 * st2)[..., None]; c = mix(np.broadcast_to(X('#090708'), gold.shape), gold, smooth(.335, .350, r + .010 * (st2 - .5))); g = smooth(.335, .36, r) * (.62 - .50 * smooth(.36, .70, r)); c = mix(c, X('#0c090a'), smooth(.965, .985, r)); g = g * (1 - smooth(.965, .985, r)); ring = smooth(1.05, 1.065, r) * smooth(1.12, 1.105, r); c = mix(c, X('#f0d483'), ring); g = np.maximum(g, ring * .55); em = c * g[..., None]
+        gold = mix(X('#fbe9b8'), X('#dcb457'), smooth(.34, .74, r)); gold = mix(gold, X('#6f4a18'), smooth(.70, .97, r)); gold = gold * (.80 + .22 * st_ + .20 * st2)[..., None]; c = mix(np.broadcast_to(X('#090708'), gold.shape), gold, smooth(.335, .350, r + .010 * (st2 - .5))); g = smooth(.335, .36, r) * (.62 - .50 * smooth(.36, .70, r)); c = mix(c, X('#0c090a'), smooth(.965, .985, r)); g = g * (1 - smooth(.965, .985, r)); ring = smooth(1.05, 1.065, r) * smooth(1.12, 1.105, r); c = mix(c, X('#f0d483'), ring); g = np.maximum(g, ring * .55); em = c * g[..., None]
         top = smooth(.1, -.9, y) * (r < 1.); c = c * (1 - .35 * top)[..., None]; h = smooth(.046, .034, np.hypot(x + .085, y + .105)); c = mix(c, V(1, 1, 1), h); em = mix(em, V(1, 1, 1), h * .9); f_ = lambda z: Image.fromarray((srgb(z.clip(0, 1)) * 255 + .5).astype(np.uint8))
-        return dict(name='eye', v=np.vstack(v), n=np.vstack(nn), uv=np.vstack(uv), f=np.vstack(F), w=one(2 * len(d), 'head'), color=f_(c), emit=f_(em), rough=.12)
+        return dict(name='eye', v=np.vstack(v), n=np.vstack(nn), uv=np.vstack(uv), f=np.vstack(F), w=one(2 * len(d), 'head'), color=f_(c), emit=f_(em), rough=.34)
 K = Potoo('dark_03'); b = K.b; K.alive = .10; K.shade = (.50, .46, .50); rg = np.random.default_rng(5)
 # ============================================================ the body: one stretched column, no waist, no neck: a trunk
 H = .66; K.H = H; K.S = 1.3; K.L = .2; hc = V(0, 1.255, .045); K.hc = hc; B = b.bone; ST = .195  # height of the stump
@@ -59,7 +59,7 @@ K.pal('claw', ['#1c181a', '#4a4442', '#8c857c'], rough=.4); K.pal('beak', ['#3a3
 K.pal('ash', ['#4b4541', '#7d766e', '#a39b90'], **bark); K.pal('pale', ['#5d5650', '#a0978b', '#cfc7b8'], **bark); K.pal('dusk', ['#2a2527', '#544d49', '#857d74'], **bark); K.pal('night', ['#151214', '#2c2729', '#57504c'], **bark)
 K.pal('prim', ['#3a3434', '#6a625b', '#8f877c'], **bark); K.pal('face', ['#4a4340', '#8c857c', '#c9c1b2'], **bark); K.pal('halo', ['#1a1618', '#57504c', '#c9c1b2'], **bark); K.pal('halo2', ['#0f0c0e', '#1a1618', '#2c2628'], **bark); K.pal('lid', ['#a59c90', '#8a8178', '#5d5550'], **bark)
 K.pal('lidf', ['#3a3432', '#8c857c', '#bdb4a6'], **bark); K.pal('wood', ['#8a7a66', '#b8a88e', '#d9ccb4'], **bark); K.pal('heart', ['#1a1416', '#3a2e2a', '#7a6856'], **bark); K.pal('bark', ['#3b3533', '#6d655d', '#8f877c'], **bark); K.pal('cut', ['#3b3430', '#857a6c', '#a89c8a'], **bark)
-K.pal('lich', ['#5a6450', '#8c9880', '#b3bca2'], **bark); K.pal('moth', ['#4a3f31', '#8f7f60', '#cdbd98'], **bark); K.pal('mbody', ['#a08e6a', '#d8c9a6'], **bark)
+K.pal('lich', ['#56604f', '#848c78', '#a9b098'], **bark); K.pal('moth', ['#4a3f31', '#8f7f60', '#cdbd98'], **bark); K.pal('mbody', ['#a08e6a', '#d8c9a6'], **bark)
 WOODY = {K.pi[q] for q in ('ash', 'pale', 'dusk', 'night', 'prim', 'face', 'halo', 'lidf', 'wood', 'heart', 'bark')}
 # ============================================================ splinter feathers: flat blades whose vanes end at different lengths, like torn wood
 XF = np.array([-1, -.62, -.25, .25, .62, 1.]); PROF = PchipInterpolator([0, .15, .45, .80, 1], [.55, .88, 1., .92, .62]); LK = []
@@ -100,8 +100,8 @@ for i, y in enumerate(np.linspace(-.17, .12, 6)):
         a = .30 + (j + .5 * (i % 2)) * .36; p, n = K.hit(h(0, y, -.02), V(np.sin(a), 0, np.cos(a)), .4); q = K.hp(p[None])[0]
         if np.linalg.norm(p - EC) < ER * 1.38 or (-.022 < q[1] - YZ(q[0]) < .040 and q[2] > -.08): continue
         lk(p, n, V(np.sin(a) * .5, (-1. if q[1] < YZ(q[0]) else -.12) if y < 0 else .10, -1. + .2 * np.cos(a)), .085, .0185, 'face' if a < 1.6 else 'dusk', 'head' if q[1] > YZ(q[0]) else 'jaw', .05, V(0, -.7, -.8))
-for r_, y in enumerate((-.205, -.178, -.150)):  # the chin: short bristly rows right under the lip
-    for j in range(8): a = (j + .5 * (r_ % 2)) * .27; p, n = K.hit(h(0, y, .0), V(np.sin(a), 0, np.cos(a)), .4); lk(p, n, V(np.sin(a) * .2, -1, .1), .055, .0155, 'face' if (j + r_) % 3 else 'ash', 'jaw', .06, V(0, -1, -.3), .6, .005)
+for r_, y in enumerate((-.205, -.180, -.155, -.132)):  # the chin: short bristly rows right under the lip
+    for j in range(8): a = (j + .5 * (r_ % 2)) * .27; p, n = K.hit(h(0, y, .0), V(np.sin(a), 0, np.cos(a)), .4); lk(p, n, V(np.sin(a) * .2, -1, .1), .055 - .006 * r_, .0155 - .0012 * r_, 'face' if (j + r_) % 3 else 'ash', 'jaw', .06, V(0, -1, -.3), .6, .005)
 for y, a, L_, o in ((1.02, 1.25, .20, .30), (.94, 1.75, .22, .26), (.86, 1.05, .19, .22), (.74, 1.30, .21, .24), (.66, .95, .19, .20), (.58, 1.45, .20, .26)):  # loose splinters break the outline
     p, n = K.hit(V(0, y, 0), V(np.sin(a), 0, np.cos(a)), .5); quill(p + n * .012, V(np.sin(a) * o, -1, np.cos(a) * o), n, L_, .021, 'dusk' if y > .8 else 'ash', 'chest' if y > .76 else 'spine' if y > .6 else 'hips', .06, 0, True, 7, .2)
 for x, z, L_ in ((0, .235, .075), (.045, .215, .075), (.088, .215, .070), (.022, .175, .085), (.068, .165, .085), (.115, .165, .080), (0, .12, .09), (.045, .11, .09), (.092, .10, .09)): p, n = K.hit(h(x, 0, z * .6), V(x * 2.0, 1, z * 2.6), .4); lk(p, n, V(x * .8, .5, -1), L_, .018, 'face', 'head', .06, V(x, .7, -1))
@@ -130,7 +130,7 @@ K.claw(1.0)
 # ============================================================ the snapped crown: splinters round a dark hollow, high at the back left, broken low at the front right
 for r, (pal, n_, R0, k) in enumerate((('heart', 17, 1.05, .74), ('dusk', 23, 1.70, 1.0), ('ash', 23, 2.40, .84), ('pale', 21, 3.30, .52))):
     for i in range(n_):
-        a = 6.283 * (i + .5 * (r % 2)) / n_ + rg.uniform(-.08, .08); hh = .100 + .26 * max(0, .5 + .5 * np.cos(a - np.radians(208))) ** 1.5; hh *= k * rg.uniform(.72, 1.30); d = V(np.sin(a), 0, np.cos(a)); p, n = K.hit(h(0, .02, -.05), V(d[0] * .62 * R0, 1, d[2] * .52 * R0), .5)
+        a = 6.283 * (i + .5 * (r % 2)) / n_ + rg.uniform(-.08, .08); hh = .085 + .29 * max(0, .5 + .5 * np.cos(a - np.radians(248))) ** 1.6; hh *= k * rg.uniform(.72, 1.30); d = V(np.sin(a), 0, np.cos(a)); p, n = K.hit(h(0, .02, -.05), V(d[0] * .62 * R0, 1, d[2] * .52 * R0), .5)
         if d[2] > .2: hh *= .62
         if np.linalg.norm(np.abs(p * V(1, 0, 0)) + p * V(0, 1, 1) - EC) < ER * 1.35: continue
         quill(p - V(0, .020, 0), V(d[0] * .16, 1, d[2] * .16 - .05), d, max(.05, hh), .0255 * rg.uniform(.8, 1.25), pal, 'head', rg.uniform(-.02, .07), rg.uniform(-.06, .06), False, 7, .30)
@@ -156,10 +156,10 @@ stump()
 for a, y, L_, w in ((3.5, .15, .22, .028), (3.95, .15, .16, .024), (2.9, .15, .17, .026), (4.5, .15, .10, .022), (2.3, .15, .12, .022)): d = V(np.sin(a), 0, np.cos(a)); quill(d * .205 + V(0, y, 0), V(d[0] * .08, 1, d[2] * .08), d, L_, w, 'bark', 'root', .0, .05, False, 6, .3)
 # ---- lichen: small ruffled rosettes on the stump, one shoulder and the crown
 def rosette(p, n, R_, bone):
-    n = unit(V(*n)); u = unit(np.cross(n, V(.3, 1, .2))); w = np.cross(n, u); k = 7
+    n = unit(V(*n)); u = unit(np.cross(n, V(.3, 1, .2))); w = np.cross(n, u); k = 8
     for r in range(2):
-        for i in range(k - 2 * r): a = 6.283 * (i + .5 * r) / (k - 2 * r); d = u * np.cos(a) + w * np.sin(a); K.leaf(V(*p) + n * .003 * r, d + n * (.25 + .4 * r), n, R_ * (1 - .3 * r), R_ * .42, 'lich', bone, 'fan', .25, .0, .3, mirror=False, m=5, thick=.0015)
-for a, y, R_ in ((.62, .115, .034), (.88, .080, .026), (.50, .066, .020), (-.75, .10, .030), (-1.05, .13, .022), (2.0, .10, .030)): d = V(np.sin(a), .15, np.cos(a)); f0 = [q for q in K.parts if q[2] == 'root'][0][0][0]; j = np.argmin(((f0 - (d * V(1, 0, 1) * .26 + V(0, y, 0))) ** 2).sum(1)); rosette(f0[j], d, R_, 'root')
+        for i in range(k - 3 * r): a = 6.283 * (i + rg.uniform(-.25, .25)) / (k - 3 * r); d = u * np.cos(a) + w * np.sin(a) * .8; Rr = R_ * rg.uniform(.55, 1.15) * (1 - .4 * r); K.leaf(V(*p) + n * .002 * r, d + n * (.10 + .30 * r), n, Rr, Rr * rg.uniform(.34, .50), 'lich', bone, 'fan', rg.uniform(.05, .35), .0, .3, mirror=False, m=5, thick=.0012)
+for a, y, R_ in ((.62, .120, .030), (.80, .098, .018), (.55, .082, .012), (.95, .128, .011), (-.35, .075, .015), (-.75, .10, .024), (-1.05, .13, .016), (2.0, .10, .026), (2.25, .07, .014), (3.6, .09, .022)): d = V(np.sin(a), .15, np.cos(a)); f0 = [q for q in K.parts if q[2] == 'root'][0][0][0]; j = np.argmin(((f0 - (d * V(1, 0, 1) * .26 + V(0, y, 0))) ** 2).sum(1)); rosette(f0[j], d, R_, 'root')
 for x, y, z, R_ in ((-.150, 1.020, .30, .026), (-.185, .965, .30, .020), (-.118, .975, .30, .016)): p, n = K.hit(V(0, y, 0), V(x, 0, .10), .5); rosette(p + n * .018, n, R_, 'chest')
 # ---- the moth that has not noticed: wings flat on the bark, an eclipse on each
 MP, MN = K.hit(V(0, .840, 0), V(.115, 0, .17), .5); MP = MP + MN * .020; MU = unit(V(-.62, 1, 0) - MN * (V(-.62, 1, 0) @ MN)); MS = np.cross(MU, MN)
@@ -168,16 +168,20 @@ K.hard2([MP - MU * .034 + MN * .004, MP - MU * .012 + MN * .008, MP + MU * .010 
 MW = [MP + MU * .010 + (MS * sg + MU * .34) * .040 for sg in (1, -1)]
 # ============================================================ painting: bark runs over every feather, so bird and tree are one thing
 def barkmap(P):
-    f1 = np.abs(noise3(P * V(1, .16, 1) + 3, 13., 3) - .5) * 2; f2 = np.abs(noise3(P * V(1, .22, 1) + 9, 30., 2) - .5) * 2; bl = noise3(P * V(1, .5, 1) + 1, 3.4, 3); return smooth(.13, .02, f1), smooth(.14, .03, f2), bl
+    f1 = np.abs(noise3(P * V(1, .16, 1) + 3, 13., 3) - .5) * 2; f2 = np.abs(noise3(P * V(1, .22, 1) + 9, 30., 2) - .5) * 2; bl = noise3(P * V(1, .5, 1) + 1, 3.4, 3); return smooth(.17, .03, f1), smooth(.14, .03, f2), bl
 LICH = lambda P: smooth(.60, .66, noise3(P + 5, 9., 3)) * smooth(.52, .60, noise3(P + 11, 2.6, 2))
 def hard(k, P, sv, N, ed):
     c, hm, r, e_ = Beast._hard(K, k, P, sv, N, ed); i = np.floor(sv / 2 + 1e-4).astype(int); t = sv - 2 * i; x = K.sidev; z = np.isin(i, list(WOODY))
     if z.any():
-        P_, t_, x_ = P[z], t[z], x[z]; a, a2, bl = barkmap(P_); q = c[z] * (.80 + .45 * bl)[:, None]; shaft = np.exp(-(x_ / .16) ** 2) * smooth(.95, .55, t_) * smooth(.0, .2, t_) * (noise3(P_, 24., 2) > .42); bars = smooth(.62, .72, noise3(np.c_[t_ * 14, x_ * 2.2, i[z] + P_[:, 0] * 3], 1., 2)) * smooth(.1, .4, x_)
-        q = mix(q, X('#171315'), a * .80); q = mix(q, X('#241f20'), a2 * .45); q = mix(q, X('#1a1618'), shaft * .75); q = mix(q, X('#3a3432'), bars * .40); q = mix(q, X('#d6cebe'), smooth(.88, 1., t_) * .35); lc = LICH(P_); q = mix(q, X('#98a58a'), lc * .55); c[z] = q; hm[z] = hm[z] - .0030 * a - .0014 * a2 - .001 * shaft
+        P_, t_, x_ = P[z], t[z], x[z]; a, a2, bl = barkmap(P_); q = c[z] * (.80 + .45 * bl)[:, None]; shaft = np.exp(-(x_ / .16) ** 2) * smooth(.95, .55, t_) * smooth(.0, .2, t_) * (noise3(P_, 24., 2) > .42); barb = np.sin(t_ * 66 - x_ * 26 + 2.2 * bl) * smooth(.05, .25, x_) * smooth(.0, .15, t_); q = q * (1 + .11 * barb)[:, None]; bars = smooth(.62, .72, noise3(np.c_[t_ * 14, x_ * 2.2, i[z] + P_[:, 0] * 3], 1., 2)) * smooth(.1, .4, x_)
+        q = mix(q, X('#171315'), a * .80); q = mix(q, X('#241f20'), a2 * .45); q = mix(q, X('#1a1618'), shaft * .75); q = mix(q, X('#3a3432'), bars * .40); q = mix(q, X('#d6cebe'), smooth(.88, 1., t_) * .35); lc = LICH(P_); q = mix(q, X('#98a58a'), lc * .55); c[z] = q; hm[z] = hm[z] + .0008 * barb - .0030 * a - .0014 * a2 - .001 * shaft
     z = i == K.pi['moth']
     if z.any():
         rr = np.min([np.linalg.norm(P[z] - m_, axis=1) for m_ in MW], 0); q = c[z]; q = mix(q, X('#4a3a2c'), smooth(.0105, .0092, rr)); q = mix(q, X('#f3e2a8'), smooth(.0074, .0062, rr)); q = mix(q, X('#141013'), smooth(.0043, .0032, rr)); q = mix(q, X('#6a5844'), smooth(.80, .86, t[z]) * smooth(.95, .90, t[z]) * .8); c[z] = q
+    z = i == K.pi['bark']
+    if z.any():  # fissures run with the wood, from the rim out along every root
+        P_ = P[z]; an = np.arctan2(P_[:, 0], P_[:, 2]); rr = np.hypot(P_[:, 0], P_[:, 2]); X_ = np.c_[np.sin(an), np.cos(an)]; w1 = noise3(np.c_[X_ * 2.5, P_[:, 1] * 9], 1.3, 2) * .35; g1 = np.abs(noise3(np.c_[X_ * 7.5, w1 * 2 + P_[:, 1] * 1.6], 1.5, 2) - .5) * 2; g2 = np.abs(noise3(np.c_[X_ * 19, w1 * 5 + P_[:, 1] * 5], 1.5, 2) - .5) * 2; pl = noise3(np.c_[X_ * 9, P_[:, 1] * 22], 1.2, 2)
+        q = ramp(['#4a423e', '#7d7268', '#9a8f83'], np.clip(.15 + 1.1 * pl, 0, 1)); q = mix(q, X('#1a1516'), smooth(.24, .05, g1) * .92); q = mix(q, X('#2a2322'), smooth(.20, .04, g2) * .60); q = mix(q, X('#241e1d'), smooth(.05, .0, P_[:, 1]) * .5); q = mix(q, X('#8f9a80'), LICH(P_) * .5); c[z] = q; hm[z] = -.0045 * smooth(.26, .05, g1) - .0018 * smooth(.22, .04, g2) + .0016 * pl
     z = i == K.pi['cut']
     if z.any(): R_ = np.hypot(P[z][:, 0], P[z][:, 2]) + .008 * noise3(P[z], 12., 2); c[z] = c[z] * (.62 + .38 * (.5 + .5 * np.cos(R_ * 300)))[:, None]
     z = i == K.pi['lid']

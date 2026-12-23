@@ -129,6 +129,7 @@ const KIND = {
 };
 function iceBlock() { const g = new THREE.BoxGeometry(1.7, 1.75, 1.45, 5, 6, 5), p = g.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i) + .875, z = p.getZ(i); const n = Math.sin(x * 3 + y * 2) * .05 + Math.sin(z * 4 + y * 3) * .05, t = y / 1.75; x *= 1 - t * .16 + n; z *= 1 - t * .14 - n; if (Math.abs(x) > .7 && Math.abs(z) > .58) { x *= .9; z *= .9; } p.setXYZ(i, x, y - .06 + (t > .9 ? n : 0), z); } const f = g.toNonIndexed(); g.dispose(); f.computeVertexNormals(); return f; }
 
+const CLASS = { goldgrass: 'light', cinderhorn: 'fire', lanternport: 'water', coral: 'water', deep: 'water', frostmantle: 'ice', sunscar: 'earth', hollowdeep: 'earth', elderwood: 'leaf', skyshards: 'magic', stormbreak: 'sky', cogspire: 'electric', bloomvale: 'fairy', duskmoor: 'dark', mirefen: 'poison', empire: 'electric', halo: 'light' };
 export class Secrets {
   constructor(g, x) { this.g = g; this.x = x; this.all = []; this.by = new Map(); this.live = new Map(); this.t = 0; this.met = new Map(); this.found = 0; }
   init() { for (const q of this.x.data.secrets || []) { const s = { ...q, state: 0, pos: new V(q.x, 0, q.z) }; this.all.push(s); this.by.set(s.id, s); } this.room(); }
@@ -151,8 +152,12 @@ export class Secrets {
     g.bus.emit('secret:done', { id: q.id, name: q.name, region: q.region, done: n.done, of: n.of, all: this.found }); if (n.done === n.of && !q.ever) { g.story?.give?.('washer', 100); setTimeout(() => g.ui?.toast?.(`Every keepbox in ${g.world.regionAt?.(q.x, q.z)?.name || 'this land'} found`, { kind: 'great', icon: 'chest' }), 5200); } g.save?.write?.();
   }
   read(q) { this.g.ui?.lore?.(`${q.note}  (${q.by === 'M' ? 'Maud' : 'Osric'})`, q.name); }
-  /** A trinket that waits for finders of keepboxes, or something good from the smith. */
-  trinket(q) { const T = this.g.data.trinkets, L = !T ? [] : Array.isArray(T) ? T : Array.isArray(T.trinkets) ? T.trinkets : Object.entries(T.trinkets || T).map(([id, v]) => ({ id, ...v })); const have = (id) => this.g.story?.count?.(id) > 0 || this.g.rings?.trinketCount?.(id) > 0, t = L.find((t) => t.earn === 'secret:' + q.id) || L.filter((t) => /^(secret|keepbox|find|hidden)/.test(String(t.earn || t.from || '')) && !String(t.earn).includes(':')).find((t) => !have(t.id)); if (t) this.g.story?.give?.(t.id, 1); else for (const [id, n] of [['ring_polish', 1], ['spark_drink', 2]]) this.g.story?.give?.(id, n); }
+  /** Something small that somebody made long ago: a ready charm in the class of the land, or stuff for one when you have them all. The trinkets with a story of their own stay where they belong. */
+  trinket(q) {
+    const g = this.g, T = g.data.trinkets, L = (Array.isArray(T) ? T : T?.trinkets || []).filter((t) => t.make && t.rarity !== 'legendary'), cls = q.cls || CLASS[q.region] || 'light', rank = q.rank ?? 1, have = (t) => (g.rings?.charms?.have?.(t.id) ?? g.story?.count?.(t.id) ?? 0) > 0; let B = null, bs = 1e9;
+    for (const t of L) { if (have(t)) continue; const r = { common: 0, fine: 1, rare: 2 }[t.rarity] ?? 0, s = (t.cls === cls ? 0 : 6) + Math.abs(r - rank) + (r > rank ? 2 : 0); if (s < bs) { bs = s; B = t; } }
+    if (B && bs < 6 && g.data.items?.[B.id]) { g.story?.give?.(B.id, 1); return B.id; } for (const [id, n] of [['m_' + cls, 1 + rank], ['ring_polish', 1]]) if (g.data.items?.[id]) g.story?.give?.(id, n); return null;
+  }
   load(q) { const S = new Spot(this, q); if (q.o?.skerry) { S.base = 0; const h = 13; S.put('needle', { h, r: 8.5, lean: 0 }, 0, 0, 0, 0, 1, { abs: 2.6 - h + .42 }); S.put('needle', { h: 8, r: 3.4, lean: 0 }, 1.5, 11.6, 0, 0, 1, { abs: .5 - 8 + .42 }); S.base = S.y = 2.6; q.pos.y = 2.6; } KIND[q.kind].build(S); this.live.set(q.id, S); }
   unload(id) { this.live.get(id)?.dispose(); this.live.delete(id); }
   update(dt) {

@@ -28,10 +28,16 @@ export class Boss extends BossFight {
   static SIGN = SIGN;
   constructor(C, creature, opts) {
     super(C, creature, opts); this.arena.radius = Math.min(this.arena.radius, 34); this.act.K.kb = 5; this.at = 0; this.turnT = 1e9; this.pat = 1e9; this.deckN = 0; this.quiet = 0; this.openT = 0; this.wave = -1; this.floor = 1; this.sigT = 0; this.sigN = 0; this.helpT = 4; this.helpN = 0; this.focus = null; this.lit = []; this.book = []; this.ends = null; this.cut = null; this.busy = 0; this.circleT = 1e9; this.unT = 1e9; this.offs = [];
-    this.rig = new Rig(this); this.parts = this.rig.parts; this.info.wheel = { now: [], next: [], k: 0, lit: this.lit }; this.setPair(); this.offs.push(C.g.bus.on('hit', (e) => this.note(e)), C.g.bus.on('swap', () => { this.cut?.end?.(false); }));
+    this.rig = new Rig(this); this.parts = this.rig.parts; this.info.wheel = { now: [], next: [], k: 0, lit: this.lit }; this.old = new THREE.Vector3().copy(creature.pos); this.offs.push(C.g.bus.on('hit', (e) => this.note(e)), C.g.bus.on('swap', () => { this.cut?.end?.(false); }));
   }
   makePhases() { return [{ name: 'The Circle', at: 1 }, { name: 'The Twelve', at: 0.76 }, { name: 'The Whole', at: 0.4 }]; }
   loom() { this.act.radius = this.c.radius || 1; } // it is large enough
+  border() {} // the floor of the Halo is a clock already; the rig draws one thin line where the arena ends
+  /** Huge and calm: it never walks over anybody, and it stays near the middle of its clock. */
+  stay() {
+    const c = this.c, o = this.old, m = this.aim, L = this.arena, dx = c.pos.x - o.x, dz = c.pos.z - o.z, tx = m.pos.x - o.x, tz = m.pos.z - o.z, d = Math.hypot(tx, tz) || 1, min = this.act.radius + (m.radius || 0.5) + 1.8, f = (dx * tx + dz * tz) / d;
+    if (f > 0 && d - f < min) { const cut = f - Math.min(f, Math.max(0, d - min)); c.pos.x -= tx / d * cut; c.pos.z -= tz / d * cut; } const r = flat(c.pos, L.pos), top = Math.max(9, flat(o, L.pos)); if (r > top) { c.pos.x = L.pos.x + (c.pos.x - L.pos.x) * top / r; c.pos.z = L.pos.z + (c.pos.z - L.pos.z) * top / r; } o.copy(c.pos);
+  }
   name(cls) { return this.g.data.classes[cls]?.name || cls; }
   tell(key, text, cls, kind = 'warn') { if (this.told.has(key)) return; this.told.add(key); this.g.ui?.toast?.(text, { kind, icon: cls || this.cls }); this.g.bus.emit('boss:warn', { text, kind: key }); }
   hand(cls) { return { ...this.act, cls, hits: new Set() }; }
@@ -54,7 +60,7 @@ export class Boss extends BossFight {
   intro() { super.intro(); const at = this.c.pos; this.C.later(1.7, () => { if (!this.off) this.rig.appear(); }); this.g.fx?.shockwave?.(at, { cls: 'light', radius: this.arena.radius * 0.8, soft: true }); }
   enter(i) {
     const c = this.c, B = this.brain, d = c.data || {}, m = (k) => (d.moves || []).find((q) => q.kind === k); this.hazT = this.finT = 1e9; B.strings = []; c.fight.rage = 1; B.asleep = i === 1; if (i === 1 && c.fight.act) this.C.endAction(c.fight.act);
-    if (i === 0) { B.moves = [STEP, TAIL, m('wave')].filter(Boolean); B.mul = { gap: 2.1, chain: -1, links: 0 }; this.turnT = 17; this.pat = 3; this.tell('two', `Two of its parts are lit: ${this.name(c.cls)} and ${this.name(c.cls2)}. That is what it is, for now.`, c.cls, 'lore'); }
+    if (i === 0) { this.setPair(); B.moves = [STEP, TAIL, m('wave')].filter(Boolean); B.mul = { gap: 2.1, chain: -1, links: 0 }; this.turnT = 17; this.pat = 3; this.tell('two', `Two of its parts are lit: ${this.name(c.cls)} and ${this.name(c.cls2)}. That is what it is, for now.`, c.cls, 'lore'); }
     else if (i === 1) { c.stop?.(); this.turnT = 1e9; this.pat = 1e9; this.floor = this.phases[1].at; this.close(); this.C.later(0.8, () => this.loosen()); }
     else { this.focus = null; B.moves = [STEP, TAIL, m('wave')].filter(Boolean); B.mul = { gap: 1.45, chain: -0.6, links: 1 }; c.fight.rage = 1.06; this.turnT = 11; this.pat = 2.5; this.circleT = 26; this.unT = 13; this.rig.wake(1); this.tell('whole', 'All twelve at once. Watch the ground, and swap to what beats the two that are lit.', c.cls, 'lore'); }
   }
@@ -63,7 +69,7 @@ export class Boss extends BossFight {
     if (this.quiet > 0) this.quiet -= dt; if (this.busy > 0) this.busy -= dt; if (this.info.phase === 1) this.twelve(dt); else if (calm) { if (this.busy <= 0) this.wheel(dt); this.pat -= dt; if (this.info.phase === 0) this.circle(); else this.whole(dt); } this.gifts(dt);
   }
   wheel(dt) { const w = this.info.wheel, every = this.info.phase === 0 ? 17 : 11; this.turnT -= dt; w.k = clamp(1 - this.turnT / every); if (this.turnT < 1.3 && !this.warned) { this.warned = true; this.quiet = Math.max(this.quiet, 1.3); this.rig.soon = 1.3; this.C.sound('ring_select', this.c, 0.7); } if (this.turnT <= 0) { this.turnT = every; this.warned = false; this.turn(); } }
-  update(dt) { super.update(dt); if (this.off) return; const c = this.c; if (this.info.phase === 1 && this.state === 'fight') { const L = this.arena, d = flat(c.pos, L.pos); if (d > 0.6 && c.fight.stagT <= 0) { const k = Math.min(1, dt * 1.6 / d * 2); c.pos.x += (L.pos.x - c.pos.x) * k; c.pos.z += (L.pos.z - c.pos.z) * k; } const m = this.aim, y = Math.atan2(m.pos.x - c.pos.x, m.pos.z - c.pos.z); this.C.turnYaw(c, y, dt * 0.7); } this.rig.update(dt); if (this.ends) this.ending(dt); }
+  update(dt) { super.update(dt); if (this.off) return; const c = this.c; this.stay(); if (this.info.phase === 1 && this.state === 'fight') { const L = this.arena, d = flat(c.pos, L.pos); if (d > 0.6 && c.fight.stagT <= 0) { const k = Math.min(1, dt * 1.6 / d * 2); c.pos.x += (L.pos.x - c.pos.x) * k; c.pos.z += (L.pos.z - c.pos.z) * k; } const m = this.aim, y = Math.atan2(m.pos.x - c.pos.x, m.pos.z - c.pos.z); this.C.turnYaw(c, y, dt * 0.7); } this.rig.update(dt); if (this.ends) this.ending(dt); }
 
   // ======== 1 The Circle ========
   circle() {
@@ -227,9 +233,9 @@ export class Boss extends BossFight {
 
   // ======== the end: no killing blow ========
   sink() {
-    if (!this.on) return; const c = this.c, C = this.C, g = this.g, L = this.arena, R = g.rings; this.cut?.end?.(true); this.setState('sink'); this.t = 1e9; c.fight.immune = true; c.invulnerable = true; c.hp = 1; this.focus = null; this.brain.relax(); this.brain.asleep = true; c.stop?.(); this.sweep(); if (c.fight.act) C.endAction(c.fight.act); c.fight.stagT = 0; C.clearStatus(c); this.info.hp = 0; g.bus.emit('boss:hp', { hp: 0, max: c.maxHp, stagger: 0 });
-    g.audio?.music?.('silence'); C.hitstop(0.15); C.slow(0.2, 1.6); C.sound('boss_fall', c); g.fx?.flash?.('#fff8ea', 0.4, 0.8); C.play(c, 'stagger', { time: 1.6 }); const y = Math.atan2(this.aim.pos.x - c.pos.x, this.aim.pos.z - c.pos.z), h = c.height || 6, r = (c.radius || 2) + h * 0.9 + 3, at = c.pos.clone(); this.ends = { t: 0, y, state: 0, spot: this.ground(new THREE.Vector3(at.x + Math.sin(y) * ((c.radius || 2) + 2.4), 0, at.z + Math.cos(y) * ((c.radius || 2) + 2.4))) }; this.rig.rest(this.ends.spot, y);
-    C.camera(6.2, (k, p, l) => { const e = smooth(0, 1, k), a = y + 1.55 - e * 1.2; p.set(at.x + Math.sin(a) * r * (1.05 - e * 0.2), at.y + h * (0.55 - e * 0.32), at.z + Math.cos(a) * r * (1.05 - e * 0.2)); l.set(at.x, at.y + h * (0.55 - e * 0.25), at.z); }, { lock: true, in: 0.6, out: 0.9 }); if (R?.form) R.endForm?.(); g.bus.emit('aeonyx:sink', { creature: c, pos: this.ends.spot }); void L;
+    if (!this.on) return; const c = this.c, C = this.C, g = this.g, R = g.rings; this.cut?.end?.(true); this.setState('sink'); this.t = 1e9; c.fight.immune = true; c.invulnerable = true; c.hp = 1; this.focus = null; this.brain.relax(); this.brain.asleep = true; c.stop?.(); this.sweep(); if (c.fight.act) C.endAction(c.fight.act); c.fight.stagT = 0; C.clearStatus(c); this.info.hp = 0; g.bus.emit('boss:hp', { hp: 0, max: c.maxHp, stagger: 0 });
+    g.audio?.music?.('silence'); C.hitstop(0.15); C.slow(0.2, 1.6); C.sound('boss_fall', c); g.fx?.flash?.('#fff8ea', 0.4, 0.8); C.play(c, 'stagger', { time: 1.6 }); const y = Math.atan2(this.aim.pos.x - c.pos.x, this.aim.pos.z - c.pos.z), h = c.height || 6, r = (c.radius || 2) + h * 1.2 + 4.5, at = c.pos.clone(), out = (c.radius || 2) + 2.4 + Math.max(0, h - 4) * 0.35; this.ends = { t: 0, y, state: 0, spot: this.ground(new THREE.Vector3(at.x + Math.sin(y) * out, 0, at.z + Math.cos(y) * out)) }; const E0 = this.ends.spot; this.rig.rest(E0, y);
+    C.camera(6.2, (k, p, l) => { const e = smooth(0, 1, k), a = y + 1.55 - e * 1.2; p.set(at.x + Math.sin(a) * r * (1.05 - e * 0.15), at.y + 1 + h * (0.5 - e * 0.28), at.z + Math.cos(a) * r * (1.05 - e * 0.15)); l.set(at.x + (E0.x - at.x) * e, at.y + h * 0.5 * (1 - e) + 2 * e, at.z + (E0.z - at.z) * e); }, { lock: true, in: 0.6, out: 0.9 }); if (R?.form) R.endForm?.(); g.bus.emit('aeonyx:sink', { creature: c, pos: this.ends.spot });
   }
   ending(dt) {
     const E = this.ends, c = this.c, g = this.g, C = this.C, p = g.player; E.t += dt; if (E.state === 0 && E.t > 1.7) { E.state = 1; C.play(c, 'faint'); C.shake(0.4, 0.8); g.fx?.shockwave?.(c.pos, { cls: 'light', radius: 14, soft: true }); if (p.mode === 'creature' && typeof g.rings?.unwear === 'function') Promise.resolve(g.rings.unwear({ quick: true })).catch(() => {}); }

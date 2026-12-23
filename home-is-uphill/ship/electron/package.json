@@ -16,5 +16,73 @@
   "devDependencies": {
     "electron": "45.8.2",
     "electron-builder": "26.18.0"
+  },
+  "author": "Home Is Uphill",
+  "build": {
+    "appId": "com.example.homeisuphill",
+    "productName": "Home Is Uphill",
+    "copyright": "",
+    "asar": true,
+    "npmRebuild": false,
+    "publish": null,
+    "directories": {
+      "output": "../out",
+      "buildResources": "../icons"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "steam.json",
+      {
+        "from": "../dist/desktop",
+        "to": "game"
+      },
+      {
+        "from": "../icons",
+        "to": ".",
+        "filter": [
+          "icon.png"
+        ]
+      }
+    ],
+    "asarUnpack": [
+      "node_modules/steamworks.js/**"
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "grantFileProtocolExtraPrivileges": false
+    },
+    "win": {
+      "icon": "../icons/icon.ico",
+      "target": [
+        "dir",
+        "zip"
+      ]
+    },
+    "mac": {
+      "icon": "../icons/mac.png",
+      "category": "public.app-category.adventure-games",
+      "target": [
+        "dir",
+        "zip"
+      ]
+    },
+    "linux": {
+      "icon": "../icons/icon.png",
+      "category": "Game",
+      "executableName": "home-is-uphill",
+      "target": [
+        "dir",
+        "tar.gz"
+      ]
+    }
   }
 }

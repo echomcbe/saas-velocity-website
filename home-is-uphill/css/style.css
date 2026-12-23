@@ -90,3 +90,4 @@ body.cave #mark, body.cave #mapb, body.cave #bagb, body.cave #bowb, body.cave #w
 @media (max-height: 460px) { #closet .sheet { padding: 10px 14px; gap: 7px; } #closet h2 { font-size: 19px; } #closett, #closetn { display: none; } #rack { min-height: 60px; } #who .sheet { padding: 12px 16px; gap: 8px; } .pair img { aspect-ratio: 16 / 9; object-position: 50% 18%; } }
 body:has(#closet.on) #tell, body:has(#stove.on) #tell { visibility: hidden; }
 #closet .sheet > * { flex: none; } #closet .sheet > #rack { flex: 0 1 auto; } @media (max-aspect-ratio: 9/10) and (max-height: 700px) { #closet .sheet { max-height: 60%; } }
+.sheet, .sheet *, .paper { scrollbar-width: thin; scrollbar-color: #5b6b7b transparent; }

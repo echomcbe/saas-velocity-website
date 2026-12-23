@@ -77,7 +77,7 @@ for n, par_, P in (('f', 'chest', F), ('b', 'hips', R_)):
 K.pair('ear', 'head', h(.092, .082, -.075))
 K.fr, K.bk, K.S, K.L, K.nk, K.nb, K.tail = F, R_, 1.10, .42, NK, NK[0], TL
 b.ell('chest', [0, .960, .250], [.120, .205, .235], .08, rot(-10)); b.ell('chest', [0, 1.010, .392], [.084, .140, .100], .09, rot(-14)); b.ell('chest', [0, 1.120, .200], [.046, .066, .165], .07, rot(6))
-b.ell('chest', [.070, 1.015, .300], [.046, .185, .100], .09, rot(-22, 0, 7)); b.cap('chest', [.034, .905, .365], [.078, .790, .285], .064, .048, .14); b.ell('chest', [0, .893, .272], [.066, .060, .130], .11)
+b.ell('chest', [.070, 1.015, .300], [.046, .185, .100], .09, rot(-22, 0, 7)); b.cap('chest', [.034, .930, .350], [.078, .800, .285], .058, .046, .14); b.ell('chest', [0, .893, .272], [.066, .060, .130], .11)
 for i in range(2): b.slab('neck' if i == 0 else 'neck1', NK[i], NK[i + 1], (.128, .076)[i], (.076, .049)[i], V(1, 0, 0), (.80, .78)[i], .16)
 b.slab('neck1', NK[2], h(0, -.02, -.07), .049, .066, V(1, 0, 0), .84, .09); b.cap('neck1', h(0, -.070, .055), lerp(NK[1], NK[2], .52) + V(0, 0, .030), .026, .040, .10); b.cap('neck1', h(.044, -.058, -.020), lerp(NK[1], NK[2], .50) + V(.022, 0, .006), .036, .030, .08); b.cap('chest', V(0, 1.01, .32), NK[0] + V(0, .05, .035), .102, .086, .15)
 b.cap('neck1', V(.034, 1.585, .572), V(.060, 1.340, .492), .015, .022, .045); b.cap('neck', V(.060, 1.340, .492), V(.094, 1.070, .365), .022, .036, .055); b.cap('chest', V(.046, 1.150, .165), V(.086, .950, .345), .018, .022, .070)  # one long line of muscle from the ear to the shoulder
@@ -88,7 +88,7 @@ b.cap('fcR', F[2] - V(0, .018, 0), lerp(F[2], F[3], .55), .0215, .0150, .016); b
 def hoof(bone, j, k=1.):
     """Fetlock, sloping pastern and two slim pointed toes of dark horn, standing flat on the ground."""
     x, y, z = j; b.ell(bone, j, [.0290 * k, .029, .0315 * k], .009); c = V(x, .066, z + .036); b.cap(bone, j, c, .0205 * k, .0285 * k, .014); m = 20; a = np.linspace(0, 2 * pi, m, endpoint=False); lat, fw = np.sin(a), np.cos(a)
-    for sd in (-1, 1): b.ell(bone, j + V(sd * .014, -.010, -.031), V(.011, .015, .012), .007)
+    for sd in (-1, 1): b.ell(bone, j + V(sd * .012, -.008, -.024), V(.012, .017, .011), .010)
     prof = [(.074, .74, -.014), (.056, .90, -.006), (.030, 1.0, .002), (.006, 1.06, .008), (.0, 1.02, .008)]
     for sd in (-1, 1):
         ox = np.where(lat * sd > 0, lat * .031, lat * .0155) * (1 - .62 * np.clip(fw, 0, 1) ** 2.); oz = np.where(fw > 0, fw * .074, fw * .038); v, t = [], []
@@ -227,14 +227,14 @@ pane(None, .0, 'sky', t0=.02); pane(hill_(.300, 1.2, .8), .007, 'hill', n=8, m=4
 # ------------------------------------------------------------------ mist: slow round tongues with an outline of gold ink
 def mote(c, r, bone, pal='mote', mirror=False):
     n, m = 7, 8; a, q = np.linspace(-pi / 2, pi / 2, n), np.arange(m) / m * 2 * pi; v = np.stack([np.outer(np.cos(a), np.cos(q)), np.outer(np.sin(a), np.ones(m)), np.outer(np.cos(a), np.sin(q))], 2).reshape(-1, 3) * r + V(*c); f = [[i * m + j, (i + 1) * m + j, i * m + (j + 1) % m] for i in range(n - 1) for j in range(m)] + [[i * m + (j + 1) % m, (i + 1) * m + j, (i + 1) * m + (j + 1) % m] for i in range(n - 1) for j in range(m)]; K.parts.append(((v, np.array(f), np.c_[np.full(len(v), .6 + 2 * K.T(pal)), np.zeros(len(v))]), 8, bone, mirror))
-WPF = PchipInterpolator([0, .08, .26, .50, .74, .90, 1], [.25, .62, 1., .92, .60, .28, .02]); NS = 8
+WPF = PchipInterpolator([0, .08, .26, .50, .74, .90, 1], [.03, .34, 1., .92, .60, .28, .02]); NS = 8
 def tongue(C, N, w, pal, bone, flat=.36, mirror=True, prof=WPF, wob=0., t0=0., t1=1., ink=True):
     """A tongue of mist along C: lens-shaped across, soft at both ends. The two sharp sides carry the ink line."""
     m = len(C); t = np.linspace(0, 1, m); T = unit3(np.gradient(C, axis=0)); N = unit3(N - T * (N * T).sum(1, keepdims=True)); S = np.cross(T, N); W = prof(t) * w * (1 + .10 * np.sin(t * 13 + wob)); a = np.arange(NS) / NS * 2 * pi; ca, sa = np.cos(a), np.sin(a); ca = np.sign(ca) * np.abs(ca) ** .9
     v = (C[:, None] + (S[:, None] * ca[None, :, None] + N[:, None] * (sa * flat)[None, :, None]) * W[:, None, None]).reshape(-1, 3); f = []
     for i in range(m - 1):
         for q in range(NS): p = (q + 1) % NS; f += [[i * NS + q, (i + 1) * NS + q, i * NS + p], [i * NS + p, (i + 1) * NS + q, (i + 1) * NS + p]]
-    f = np.array(f); e = v[f[NS]]; f = f if np.cross(e[1] - e[0], e[2] - e[0]) @ (e.mean(0) - C[1]) > 0 else f[:, ::-1]; x = np.abs(np.arange(NS) / NS * 2 - 1) if ink else np.full(NS, .5); K.parts.append(((v, f, np.c_[np.repeat(lerp(t0, t1, t), NS) * .995 + 2 * K.T(pal), np.tile(x, m)]), 8, bone, mirror))
+    f = np.array(f); e = v[f]; f = f if (np.cross(e[:, 1] - e[:, 0], e[:, 2] - e[:, 0]) * (e.mean(1) - np.repeat((C[:-1] + C[1:]) / 2, 2 * NS, axis=0))).sum() > 0 else f[:, ::-1]; x = np.abs(np.arange(NS) / NS * 2 - 1) if ink else np.full(NS, .5); K.parts.append(((v, f, np.c_[np.repeat(lerp(t0, t1, t), NS) * .995 + 2 * K.T(pal), np.tile(x, m)]), 8, bone, mirror))
 rooted = lambda C: np.vstack([C[:1] - grads(K.base, C[:1]) * (field(K.base, C[:1])[:, None] + .022), C])
 def hug(ctrl, lift=.004, m=44, A=GUIDE, it=6):
     """A smooth line through the control points that lies on the guide animal at a given height."""
@@ -290,20 +290,20 @@ def tube(C, r, up, pal, bone, seg=8, closed=False, s0=0., s1=1., xs=1., mirror=F
 # ------------------------------------------------------------------ her power: the gate is open, and one bundle of gold light draws the rest of her
 from scipy.ndimage import gaussian_filter1d
 # gold ink draws what is missing: the far hind leg is finished down to the hoof, on the near one the line is still running
-LR_ = lambda t: float(np.interp(t, [0, .2, .35, .5, .65, .8, .93, 1.], [.150, .118, .088, .062, .046, .040, .044, .050]))
+LR_ = lambda t: float(np.interp(t, [0, .2, .35, .5, .65, .8, .93, 1.], [.172, .142, .104, .070, .050, .043, .045, .050]))
 FX = V(-1, 1, 1); G0 = gate(0., .40, .016); HF = lp(.99, 0, 0.) * FX
-AIR = [gate(0., .42, -.010), gate(0., .44, -.10), V(.020, 2.300, .235), V(.050, 2.215, -.060), V(.075, 1.985, -.290), V(.080, 1.720, -.400), V(.070, 1.480, -.420), V(.056, 1.300, -.415)]
+AIR = [gate(0., .42, -.010), V(.008, 2.268, .310), V(.050, 2.235, .080), V(.110, 2.030, -.100), V(.150, 1.770, -.115), V(.158, 1.560, -.075), V(.148, 1.395, -.095), V(.118, 1.300, -.195)]
 hoof_ = [HF + V(0, y, z) for y, z in ((.012, .046), (-.022, .066), (-.052, .080), (-.056, .030), (-.050, -.030), (-.016, -.048), (.012, -.044))]
 LINES = [  # what each line of the bundle draws after it has come down; the offset in the bundle; how far it has got
-    ([bp(-.44, 34) + V(0, .012, 0), *[lp(t, 92, LR_(t)) for t in np.linspace(.20, .72, 9)]], (0., 0.), .0056),
-    ([bp(-.40, 40) + V(0, .012, 0), bp(-.36, 66), *[lp(t, -92, LR_(t)) for t in np.linspace(.26, .56, 6)]], (1., .4), .0046),
-    ([bp(-.46, -30) + V(0, .012, 0), *[lp(t, 92, LR_(t)) * FX for t in np.linspace(.22, .985, 12)], *hoof_[::-1][:5]], (-.7, 1.), .0046),
-    ([bp(-.38, -36) + V(0, .012, 0), bp(-.35, -66), *[lp(t, -92, LR_(t)) * FX for t in np.linspace(.26, .985, 12)], *hoof_[:4]], (-1., -.5), .0046),
-    ([bp(-.50, 0) + V(0, .030, 0), *[tp(t, 0, .058) for t in (.12, .26, .42, .58, .72, .86)]], (.4, -1.1), .0046)]
-AD = catmull([V(*p) for p in AIR], 160); AT_ = unit3(np.gradient(AD, axis=0)); AS_ = unit3(np.cross(AT_, V(1, 0, 0) + 0 * AT_)); AO = np.cross(AS_, AT_)
+    ([bp(-.33, 30) + V(.010, .032, 0), bp(-.47, 40) + V(.022, .026, 0), *[lp(t, 92, LR_(t)) for t in np.linspace(.20, .72, 9)]], (0., 0.), .0056),
+    ([bp(-.27, 40) + V(.014, .026, 0), bp(-.33, 62) + V(.032, .010, 0), *[lp(t, -92, LR_(t)) for t in np.linspace(.26, .56, 6)]], (1., .4), .0046),
+    ([bp(-.33, 6) + V(0, .034, 0), bp(-.48, -34) + V(-.020, .026, 0), *[lp(t, 92, LR_(t)) * FX for t in np.linspace(.22, .985, 12)], *hoof_[::-1][:5]], (-.7, 1.), .0046),
+    ([bp(-.29, -8) + V(0, .034, 0), bp(-.34, -58) + V(-.032, .012, 0), *[lp(t, -92, LR_(t)) * FX for t in np.linspace(.26, .985, 12)], *hoof_[:4]], (-1., -.5), .0046),
+    ([bp(-.34, 18) + V(0, .034, 0), bp(-.52, 2) + V(0, .038, 0), *[tp(t, 0, .068) for t in (.12, .26, .42, .58, .72, .86)]], (.4, -1.1), .0046)]
+AD = gaussian_filter1d(catmull([V(*p) for p in AIR], 160), 5., axis=0, mode='nearest'); AT_ = unit3(np.gradient(AD, axis=0)); AS_ = unit3(np.cross(AT_, V(1, 0, 0) + 0 * AT_)); AO = np.cross(AS_, AT_)
 for own, (ox, oy), w in LINES:
     q = np.linspace(0, 1, 160); sp = .003 + .013 * smooth(0, .30, q) * (1 + .5 * np.sin(q * 5.)); tw = q * 2.6; up_ = AD + (AO * (ox * np.cos(tw) - oy * np.sin(tw))[:, None] + AS_ * (ox * np.sin(tw) + oy * np.cos(tw))[:, None]) * sp[:, None]
-    C = np.vstack([up_[:-14], catmull([V(*p) for p in own], 120)]); l_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; C = np.stack([np.interp(np.linspace(0, l_[-1], 300), l_, C[:, k]) for k in range(3)], 1); C = np.vstack([C[:1], gaussian_filter1d(C, 5., axis=0, mode='nearest')[1:-1], C[-1:]]); m = 104; C = C[np.linspace(0, 299, m).round().astype(int)]; t = np.linspace(0, 1, m)
+    C = np.vstack([up_[:-6], catmull([V(*p) for p in own], 120)]); l_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; C = np.stack([np.interp(np.linspace(0, l_[-1], 300), l_, C[:, k]) for k in range(3)], 1); C = np.vstack([C[:1], gaussian_filter1d(C, 5., axis=0, mode='nearest')[1:-1], C[-1:]]); m = 104; C = C[np.linspace(0, 299, m).round().astype(int)]; t = np.linspace(0, 1, m)
     tube(C, w * (.40 + .60 * smooth(0, .10, t)) * (1 + .22 * np.sin(t * 17. + ox)) * (1. if (ox, oy) == (0., 0.) else .30 + .70 * smooth(1., .86, t)), V(1, .2, .1), 'beam', 'hips', seg=5)
     if (ox, oy) == (0., 0.): mote(C[-1], .0140, 'hips', 'mote')  # here the pen is at this moment
 nm_all = [q[0] for q in b.bones]
@@ -356,13 +356,13 @@ EAC = catmull(EAR[0], 120); EAW = np.interp(np.linspace(0, 1, 120), np.linspace(
 headness = lambda P: smooth(1.62, 1.70, P[:, 1] + .25 * (P[:, 2] - .60)); tpn = lambda P: np.linalg.norm(P - NOSE, axis=1) / H; legness = lambda P: smooth(.90, .76, P[:, 1]) * (P[:, 2] > .10)
 def keep(P, N):
     d_, j = cKDTree(EAC).query(P); ear_ = (d_ < EAW[j] * 1.25 + .004) & (j > 22); q = P - EO; x, y = q @ eu / ez, q @ ev / ez; eye_ = (np.hypot(x / 1.62, (y + .02) / 1.10) < 1.) & (np.abs(q @ ed) < .09); mouth_ = (np.abs(P[:, 1] - K.my(P)) < .0055) & (tpn(P) < .26)
-    return ~(ear_ | eye_ | mouth_ | (INT.query(P)[0] < .0062) | (tpn(P) < .060) | (np.linalg.norm(P - PEG, axis=1) < .036)) & (P[:, 1] > .47) & (P[:, 2] > -.13)
+    return ~(ear_ | eye_ | mouth_ | (INT.query(P)[0] < .0062) | (tpn(P) < .060) | (np.linalg.norm(P - PEG, axis=1) < .036)) & (P[:, 1] > .150) & (P[:, 2] > -.13)
 def flow(P, N):
     hd_ = headness(P)[:, None]; lg = legness(P)[:, None]; bk_ = (smooth(.34, .10, P[:, 2]) * smooth(1.30, 1.12, P[:, 1]))[:, None]; f = unit3(P - NOSE + V(0, .05, .02)) + V(0, -.12, -.10); nk_ = V(0, -1., -.42) * (1 - bk_) + V(0, -.34, -1.) * bk_; return f * hd_ + (nk_ * (1 - lg) + V(0, -1., -.12) * lg) * (1 - hd_)
-def long_(P, N): hd_ = headness(P); return hd_ * lerp(.0085, .024, smooth(.05, .34, tpn(P))) + (1 - hd_) * ((.034 + .030 * smooth(.16, -.12, P[:, 2]) * smooth(1.30, 1.10, P[:, 1])) * (1 - legness(P)) + .021 * legness(P))
-def gap_(P, N): hd_ = headness(P); return hd_ * lerp(.0058, .0102, smooth(.05, .30, tpn(P))) + (1 - hd_) * (.0132 * (1 - legness(P)) + .0098 * legness(P))
+def long_(P, N): hd_ = headness(P); return hd_ * lerp(.0090, .030, smooth(.05, .34, tpn(P))) + (1 - hd_) * ((.042 + .030 * smooth(.16, -.12, P[:, 2]) * smooth(1.30, 1.10, P[:, 1])) * (1 - legness(P)) + (.012 + .012 * smooth(.40, .62, P[:, 1])) * legness(P))
+def gap_(P, N): hd_ = headness(P); return hd_ * lerp(.0058, .0102, smooth(.05, .30, tpn(P))) + (1 - hd_) * (.0138 * (1 - legness(P)) + (.0112 - .0012 * smooth(.40, .62, P[:, 1])) * legness(P))
 def tone_(P, N): g_ = np.random.default_rng(5).random(len(P)); return np.where(g_ < .055, 'pelts', np.where(g_ < .5, 'peltb', 'pelt'))
-PELT = pelt(K, (0, .46, -.15), (.26, 1.95, 1.10), keep, flow, long_, gap_, lambda P, N: np.where(P[:, 1] > 1.62, 'head', 'chest'), tone_, lift=.10, width=.21, sag=.04, sway=.10, n0=260000, m=3)
+PELT = pelt(K, (0, .13, -.15), (.26, 1.95, 1.10), keep, flow, long_, gap_, lambda P, N: np.where(P[:, 1] > 1.62, 'head', 'chest'), tone_, lift=.09, width=.145, sag=.04, sway=.13, n0=260000, m=3)
 
 # ------------------------------------------------------------------ colour: from jewel to mist, by the distance from the face
 def edge(d, w, s=.0016): return smooth(w + s, w - s, d)
@@ -403,8 +403,8 @@ def hard(k, P, sv, N, ed_):
     for nm in VEILS:
         z = i == K.pi[nm]
         if z.any():
-            tt, xx = t[z], x[z]; Pz = P[z]; f_ = np.clip(far(Pz) * 1.10 + .07, 0, 1) if nm == 'fog' else np.clip(.22 + .84 * np.clip(CRT.query(Pz, workers=-1)[0] / .74, 0, 1) ** .85, 0, 1); n1 = noise3(Pz * V(1, 1, .6), 9., 3) - .5; face = np.abs(xx * 2 - 1); c[z] = ramp(BODY, np.clip(f_ + .07 * n1, 0, 1)); warm = smooth(.55, .95, f_) * smooth(.45, .75, noise3(Pz + 5, 3.2, 2)); c[z] = mix(c[z], hexc('#ffcfc6'), warm * .45)
-            c[z] = c[z] * (.90 + .14 * np.clip(N[z][:, 1] * .5 + .5, 0, 1))[:, None]; ink = smooth(.085, .045, np.minimum(xx, 1 - xx)) * smooth(.04, .14, tt) * smooth(.99, .90, tt) * (nm == 'fog'); e[z] = c[z] * (.05 + .24 * smooth(.35, 1., f_))[:, None]; c[z] = mix(c[z], hexc('#ffcf84'), ink); e[z] = mix(e[z], hexc('#ffc873') * .75, ink)
+            tt, xx = t[z], x[z]; Pz = P[z]; f_ = np.clip((far(Pz) * 1.10 + .07) * np.where(Pz[:, 2] > -.35, lerp(.62, 1., smooth(.02, .30, tt)), 1.), 0, 1) if nm == 'fog' else np.clip(.22 + .84 * np.clip(CRT.query(Pz, workers=-1)[0] / .74, 0, 1) ** .85, 0, 1); n1 = noise3(Pz * V(1, 1, .6), 9., 3) - .5; face = np.abs(xx * 2 - 1); c[z] = ramp(BODY, np.clip(f_ + .07 * n1, 0, 1)); warm = smooth(.55, .95, f_) * smooth(.45, .75, noise3(Pz + 5, 3.2, 2)); c[z] = mix(c[z], hexc('#ffcfc6'), warm * .45)
+            c[z] = c[z] * (.90 + .14 * np.clip(N[z][:, 1] * .5 + .5, 0, 1))[:, None]; ink = smooth(.085, .045, np.minimum(xx, 1 - xx)) * smooth(.10, .28, tt) * smooth(.99, .90, tt) * (nm == 'fog'); e[z] = c[z] * (.05 + .24 * smooth(.35, 1., f_))[:, None]; c[z] = mix(c[z], hexc('#ffcf84'), ink); e[z] = mix(e[z], hexc('#ffc873') * .75, ink)
     for nm in ('pelt', 'peltb', 'pelts'):
         z = i == K.pi[nm]
         if z.any():
@@ -419,7 +419,7 @@ def hard(k, P, sv, N, ed_):
         st = noise3(np.c_[u_, v_ * GH, 0 * u_ + 8.], 120., 1); S = mix(S, V(1, 1, 1), smooth(.80, .85, st) * smooth(.60, .74, v_)); lake = ramp(['#5a2f9c', '#e283b0', '#ffd9a0'], np.clip(v_ / .17, 0, 1)); path = smooth(.030, .006, np.abs(u_ + .030) - .012 * np.sin(v_ * 260)); lake = mix(lake, hexc('#fff3cf'), path * .85); S = mix(S, lake, smooth(.152, .148, v_)); em = np.full(len(S), .72)
         hz = (i[z] == K.pi['hill']); nearer = np.abs((P[z] - H0) @ hb - lean_(np.clip(v_, 0, 1))) > .0105; hc_ = np.where(nearer[:, None], ramp(['#c066b0', '#4a2288', '#2a1258'], np.clip(v_ / .24, 0, 1)), ramp(['#ffc6a8', '#c96fb8', '#7a48b8'], np.clip((v_ - .10) / .26, 0, 1))); S = np.where(hz[:, None], hc_, S); c[z] = S; e[z] = S * np.where(hz, .50, em)[:, None]; r[z] = .9
     z = i == K.pi['lid']
-    if z.any(): q_ = skin(P[z], N[z]); c[z] = mix(hexc('#10051c'), q_[0], smooth(.10, .26, t[z])); e[z] = q_[3] * smooth(.1, .3, t[z])[:, None]; r[z] = .40
+    if z.any(): q_ = skin(P[z], N[z]); c[z] = mix(hexc('#10051c'), q_[0], smooth(.10, .26, t[z])); e[z] = q_[3] * smooth(.1, .3, t[z])[:, None]; r[z] = .46 + .40 * smooth(.06, .30, t[z])
     z = i == K.pi['print']
     if z.any(): e[z] = c[z] * .95
     z = i == K.pi['beam']
@@ -430,9 +430,9 @@ def hard(k, P, sv, N, ed_):
     return c, hm, r, e
 K._hard = hard
 base_skin = K._skin
-def skin(P, N): N = N * np.c_[np.where(P[:, 0] < 0, -1., 1.), np.ones((len(P), 2))]; c, hm, r, e = base_skin(P, N); d = G0 - P; l_ = np.linalg.norm(d, axis=1); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; up = smooth(.055, .13, np.linalg.norm(A - h(*EA), axis=1)) * np.clip((N * d).sum(1) / l_ * .8 + .25, 0, 1) * np.exp(-np.clip(l_ - .22, 0, None) / .20); dn = np.clip(-N[:, 1] * .8 + .15, 0, 1) * smooth(1.0, .35, P[:, 1]); return c, hm, r, np.clip(e + hexc('#ff9d86') * (up * .26)[:, None] + hexc('#ffa860') * (dn * .16)[:, None], 0, 1)
+def skin(P, N): N = N * np.c_[np.where(P[:, 0] < 0, -1., 1.), np.ones((len(P), 2))]; c, hm, r, e = base_skin(P, N); d = G0 - P; l_ = np.linalg.norm(d, axis=1); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; up = smooth(.055, .13, np.linalg.norm(A - h(*EA), axis=1)) * np.clip((N * d).sum(1) / l_ * .8 + .25, 0, 1) * np.exp(-np.clip(l_ - .22, 0, None) / .20); dn = np.clip(-N[:, 1] * .8 + .15, 0, 1) * smooth(1.0, .35, P[:, 1]); return c, hm, r, np.clip(e + hexc('#ff9d86') * (up * .26)[:, None] + hexc('#ffa860') * (dn * .04)[:, None], 0, 1)
 K._skin = skin; K.shade = (.50, .40, .70)
 from wonder import wonder
 def m_pane(A, N, q, P): X = A - H0; t_ = X @ hd / GH; o = X @ hb - lean_(np.clip(t_, 0, 1)); return ((np.abs(o) < .0042) & (np.abs(N @ hb) > .80) & (t_ > 0) & (A[:, 0] < GP(np.clip(t_, 0, 1)) + .03)).astype(float), 0, 0.  # exactly the pane, not the skin beside it
 wonder(K, sky='land', window=[m_pane], colors=['#3a2490', '#ff86c0', '#fff0c4'], heart=tuple(float(q) for q in G0), ends=[('fog', .40, 1.08), ('mane', .70, 1.05), ('beam', -.10, 1.9)], into='mist', power=tuple(float(q) for q in gate(0., .40, .05)), reach=.24, flow=[('fog', .30), 'mane', ('beam', .10)], trace='light')
-if __name__ == '__main__': K.save(tris=33000)
+if __name__ == '__main__': K.save(tris=26500)

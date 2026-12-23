@@ -203,18 +203,18 @@ def ridge(A, N, q, P): R_ = catmull(BROW, 200); d, j = cKDTree(R_).query(A, work
 def cap_(A, N, q, P): g = np.array([(p - hc) / H for p in BROW]); bx = np.interp(q[:, 2], g[::-1, 2], g[::-1, 0]); return smooth(.006, -.006, np.abs(q[:, 0]) - bx) * smooth(.060, .072, q[:, 1]) * smooth(-.22, -.16, q[:, 2]) * smooth(.26, .22, q[:, 2]), '#eef4fc', 0.
 # brow feathers, laid like roof tiles along the ridge; the last ones stream off into the crest
 bl = lambda t: catmull(BROW, 60)[int(round(np.clip(t, 0, 1) * 59))]
-for row, (up_, n_, L0, L1, w0, w1, pn_) in enumerate(((-.70, 13, .050, .080, .0085, .0110, 'brow'), (-.22, 14, .050, .085, .0085, .0115, 'brow'), (.30, 13, .055, .090, .0110, .0140, 'crown'), (.85, 12, .055, .095, .0115, .0145, 'crown'))):   # two rows of blue: the flat eye stripe under the ridge, from the beak to the nape; two rows of white: the ridge itself
+for row, (up_, n_, L0, L1, w0, w1, pn_) in enumerate(((-.70, 13, .050, .080, .0085, .0110, 'brow'), (-.22, 14, .050, .085, .0085, .0115, 'brow'), (.12, 14, .060, .090, .0100, .0130, 'brow'), (.30, 13, .055, .090, .0110, .0140, 'crown'), (.85, 12, .055, .095, .0115, .0145, 'crown'))):   # two rows of blue: the flat eye stripe under the ridge, from the beak to the nape; two rows of white: the ridge itself
     for i in range(n_):
         t = (i + .5 * (row % 2)) / n_ * .97; p0 = bl(t); dr = unit(bl(t + .06) - bl(t - .06)); o_ = unit(np.cross(dr, V(0, 1, 0))); o_ = o_ if o_[0] > 0 else -o_; p, n = K.hit(p0, o_ * np.cos(up_) + V(0, 1, 0) * np.sin(up_), .2)
-        if np.linalg.norm(p - EC - ED * ER) < .72 * EZ: continue
-        K.hug(p, dr, n, lerp(L0, L1, t) * H, lerp(w0, w1, np.sin(PI * min(t * 1.1, 1) * .8 + .3)) * H, pn_, 'head', 'lance', .002 + .0008 * row, .004, .16, m=7, nx=3)
-for i, (dy, L_, w) in enumerate(((-.06, .105, .0115), (-.20, .090, .0105))): p = bl(.96) + V(.002, .002 - .010 * i, 0) * H; K.quill(p, (.06, dy, -1.), (.9, .4, .1), L_ * H, w * H, 'brow', 'head', 'hackle', bend=.04, camber=.30, m=9, nx=3)
+        if np.linalg.norm(p - EC - ED * ER) < .72 * EZ or (row == 2 and t < .46) or (row > 2 and t > .80): continue
+        K.hug(p, dr, n, lerp(L0, L1, t) * H, lerp(w0, w1, np.sin(PI * min(t * 1.1, 1) * .8 + .3)) * H, pn_, 'head', 'lance', .002 + .0008 * row + .0085 * float(smooth(.42, .62, t)) * (pn_ == 'brow'), .004, .16, m=7, nx=3)
+for i, (dy, L_, w) in enumerate(((.02, .125, .0125), (-.10, .135, .0125), (-.22, .110, .0115))): p = bl(.90) + V(.008, .008 - .009 * i, 0) * H; K.quill(p, (.10, dy, -1.), (.9, .4, .1), L_ * H, w * H, 'brow', 'head', 'hackle', bend=.04, camber=.30, m=9, nx=3)
 # ---- crown: hackles lie flat on the forehead, then rise into a swept-back crest on the nape, as on an eagle facing the wind
 for r_ in range(9):
     q = r_ / 8; z = lerp(.165, -.075, q)
     for j in range(5):
         a = .27 * (j + .5 * (r_ % 2))
-        if a > (.42 if z > .10 else .60 if z > .02 else .62): continue
+        if a > (.60 if z > .10 else .76 if z > .02 else .76): continue
         p, n = K.hit(h(0, 0, z), V(np.sin(a), np.cos(a), 0), .3); mid = a < .03; p[0] *= not mid; K.hug(p, (n[0] * .4, 0, -1), n, lerp(.095, .130, q) * H, lerp(.027, .036, q) * H, 'crown', 'head', 'lance', .003, (.006 + .014 * q) * float(smooth(.62, .20, a) * .75 + .25), .15, mirror=not mid, m=7, nx=3)
 for i in range(16):   # a second row of white laps over the roots of the brow, so nothing dark looks through
     t = (i + .5) / 16; p, n = K.hit(bl(t * .80 + .03) + V(-.020 - .006 * t, 0, .006) * H, (-.10, 1, 0), .2); K.hug(p, (.40, 0, -1), n, lerp(.060, .085, t) * H, lerp(.0125, .0160, t) * H, 'crown', 'head', 'lance', .0075, .005, .22, m=7, nx=3)

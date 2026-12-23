@@ -19,7 +19,7 @@ b.ell('hips', [0, .385, -.045], [.285, .230, .268], .08); b.ell('spine', [0, .45
 e, cc = K._e, K._c; K.nz = .45
 e('head', (0, .008, -.020), (.146, .136, .146), .05); e('head', (.052, -.040, .040), (.090, .078, .092), .05); e('head', (0, .040, .050), (.110, .082, .092), .05); cc('head', (0, .000, .100), (0, -.006, .150), .056, .040, .035); e('jaw', (0, -.044, .098), (.046, .026, .050), .03)
 K.eyeball((.102, .004, .096), (.70, .01, .71), 8, .0620, 1.42, [(-1.06, -.18), (-.84, .20), (-.40, .46), (.14, .62), (.64, .60), (1.04, .24), (.92, -.36), (.48, -.76), (-.10, -.84), (-.66, -.66), (-.96, -.44)], sink=.002, hollow=(1.55, 1.42, .74), lift=.40, rim=(.0046, .0072), paint=iris(['#fff0a8', '#ffcf52', '#ffab2e', '#e8741e', '#a8421c'], rim='#1c1038', dark='#0e0a24', pupil=.47, radial=True, top=.52))
-bl = lambda t: catmull([h(.034, .020, .150), h(.076, .052, .132), h(.128, .062, .078), h(.152, .050, .000), h(.140, .030, -.075)], 60)[int(np.clip(t, 0, 1) * 59)]   # an eagle's ridge: begins at the corner of the beak, a flat roof over the eye, runs out to the nape
+bl = lambda t: catmull([h(.036, .020, .158), h(.082, .041, .132), h(.128, .050, .080), h(.149, .043, .010), h(.141, .022, -.075)], 60)[int(np.clip(t, 0, 1) * 59)]   # an eagle's ridge: begins at the corner of the beak, a flat roof over the eye, runs out to the nape
 for t0, t1, r0, r1 in ((0, .30, .006, .012), (.30, .60, .012, .011), (.60, 1., .011, .003)): b.cap('head', bl(t0), bl(t1), r0 * H, r1 * H, .024 * H)
 # ---- mittens: one broad lobe and a thumb
 SH = V(.215, .585, .020); HA = V(.400, .440, .070); [B('wa' + s_, 'chest', SH * V(q, 1, 1)) for q, s_ in ((-1, 'L'), (1, 'R'))]
@@ -47,7 +47,7 @@ K.lay()
 eb = K.ball; EC, EO = eb['c'], eb['c'] + eb['d'] * eb['R']; BR = np.array([bl(t) for t in np.linspace(0, 1, 30)]); T_ = cKDTree(BR); hd = lambda P: np.linalg.norm(P - hc, axis=1) < .285
 el = lambda P: (np.hypot(((P - EO) @ eb['u'] / eb['z'] - .02) / 1.10, ((P - EO) @ eb['v'] / eb['z'] + (.12 - .30 * ((P - EO) @ eb['v'] > 0))) / np.where((P - EO) @ eb['v'] > 0, 1.06, .84)) - 1.) * eb['z']   # how far a place is from the rim of the eye
 bk = lambda P: np.linalg.norm(P - h(0, .0, .165), axis=1) - .046 * H; br = lambda P: T_.query(P)[0] - .017 * H
-def keep(P, N): return (el(P) > .004) & (br(P) > -.004) & (bk(P) > .010) & (P[:, 1] > .150) & ~((P[:, 1] < .30) & (N[:, 1] < -.55)) & ~((np.abs(P[:, 1] - .685) < .030) & (np.linalg.norm(P[:, [0, 2]], axis=1) < .26))
+def keep(P, N): return (el(P) > np.where((P - EO) @ eb['v'] > .2 * eb['z'], .030, .004)) & (br(P) > -.004) & (bk(P) > .010) & (P[:, 1] > .150) & ~((P[:, 1] < .30) & (N[:, 1] < -.55)) & ~((np.abs(P[:, 1] - .685) < .030) & (np.linalg.norm(P[:, [0, 2]], axis=1) < .26))
 near = lambda P: np.maximum(0, np.minimum(np.minimum(el(P), bk(P)), br(P) + .012))
 def flow(P, N):
     q = (P - h(0, .01, .16)); f = np.where(hd(P)[:, None], unit3(q * V(1, 1, 1)) + V(0, -.10, -.55), V(0, -1., -.30) + N * V(.4, 0, .2)); w = (P[:, 0] > .315) & (P[:, 1] < .62); f[w] = fd; return f

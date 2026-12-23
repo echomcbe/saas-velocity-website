@@ -19,7 +19,7 @@ b.ell('hips', [0, .385, -.045], [.250, .215, .240], .08); b.ell('spine', [0, .45
 e, cc = K._e, K._c; K.nz = .43
 e('head', (0, .008, -.020), (.146, .138, .146), .05); e('head', (.054, -.042, .040), (.090, .080, .092), .05); e('head', (0, .040, .050), (.108, .082, .092), .05); cc('head', (0, -.006, .100), (0, -.014, .142), .050, .036, .035); e('jaw', (0, -.046, .096), (.044, .024, .048), .03)
 IRIS = iris(['#fff8d0', '#ffd95c', '#ffab3a', '#f26a3e', '#9a2456', '#4a1048'], rim='#3a0e30', dark='#1a0618', pupil=.46, top=.54)
-K.eyeball((.100, .006, .096), (.72, .02, .69), 6, .0590, 1.42, [(-1.04, -.24), (-.86, .12), (-.44, .44), (.10, .60), (.60, .54), (1.02, .20), (.92, -.36), (.48, -.74), (-.10, -.82), (-.66, -.66), (-.96, -.44)], sink=.002, hollow=(1.55, 1.42, .74), lift=.40, rim=(.0046, .0084), paint=IRIS)
+K.eyeball((.100, .006, .096), (.72, .02, .69), 6, .0590, 1.42, [(-1.04, -.24), (-.86, .12), (-.44, .44), (.10, .60), (.60, .54), (1.02, .20), (.92, -.36), (.48, -.74), (-.10, -.82), (-.66, -.66), (-.96, -.44)], sink=.002, hollow=(1.34, 1.18, .60), lift=.40, rim=(.0040, .0062), paint=IRIS)
 # ---- stub wings: a lobe and a thumb, thrown back
 SH = V(.200, .610, .020); HA = V(.365, .500, -.030); [B('wa' + s_, 'chest', SH * V(q, 1, 1)) for q, s_ in ((-1, 'L'), (1, 'R'))]
 b.cap('waR', SH - X_ * .04, lerp(SH, HA, .7), .080, .068, .06); b.ell('waR', HA, [.072, .108, .058], .05, rot(0, 0, 40)); b.ell('waR', HA + V(.030, .056, .046), [.030, .046, .030], .028, rot(20, 0, -30))
@@ -28,15 +28,15 @@ J = [V(.112, .300, -.010), V(.134, .200, .050), V(.124, .116, -.012), V(.134, .0
 claws = legs(K, J, [.084, .058, .032, .029], ((-34, .132, .0235), (3, .158, .0255), (39, .134, .0235), (180, .088, .0215)), foot=.040, thigh=([.116, .270, .006], [.094, .088, .096], .05))
 K.freeze(); claws(.8)
 # ---- the sliver of sun in the down of the rump
-SC, SR = V(0, .545, -.262), .118; UP = unit(V(0, 1., -.42)); BK = unit(np.cross(X_, UP)); BK = BK * -np.sign(BK[2]); ball(SC, SR, 'sun', 'tail1', 20, 32)
-for i, (a, L_, w) in enumerate(((0, .165, .034), (34, .120, .030), (66, .135, .031), (98, .085, .026))):
+SC, SR = V(0, .565, -.300), .138; UP = unit(V(0, 1., -.42)); BK = unit(np.cross(X_, UP)); BK = BK * -np.sign(BK[2]); ball(SC, SR, 'sun', 'tail1', 20, 32)
+for i, (a, L_, w) in enumerate(((0, .250, .042), (32, .165, .036), (62, .205, .038), (94, .120, .030))):
     d = UP * np.cos(rad(a)) + X_ * np.sin(rad(a)); o = SC + d * SR * .86; flame([o, o + d * L_ * .35, o + d * L_ * .72 + BK * .010 * i, o + d * L_ + BK * .020], w, .013, 'stub', 'tail1', mirror=a > 0, side=BK, m=10, seg=8)
 # ---- beak, closed in rest, thrown open by the peep
-UPL = [(-.018, .108), (-.021, .146), (-.026, .176), (-.033, .200)]
-K.loft([(.030, .108), (.030, .142), (.012, .176), (-.031, .202)], UPL, [.046, .042, .030, .002], 'beak', 'head', n=26, ridge=.30, seg=22); K.loft([(-.018, .100), (-.022, .140), (-.027, .168), (-.035, .188)], [(-.046, .100), (-.050, .138), (-.046, .166), (-.037, .189)], [.043, .038, .026, .002], 'beaklo', 'jaw', n=20, seg=18, ridge=-.26)
-K.hard2([h(0, -.030, .090), h(0, -.024, .118), h(0, -.021, .146), h(0, -.026, .166)], [.020, .024, .020, .006], 'tongue', 'jaw', mirror=False, n=12, seg=12)
+UPL = [(-.016, .100), (-.020, .154), (-.027, .196), (-.040, .226)]
+K.loft([(.038, .098), (.037, .150), (.014, .198), (-.038, .229)], UPL, [.054, .049, .035, .002], 'beak', 'head', n=26, ridge=.30, seg=22); K.loft([(-.018, .098), (-.022, .150), (-.028, .186), (-.040, .210)], [(-.052, .098), (-.057, .148), (-.051, .182), (-.042, .211)], [.051, .045, .031, .002], 'beaklo', 'jaw', n=20, seg=18, ridge=-.26)
+K.hard2([h(0, -.032, .090), h(0, -.025, .126), h(0, -.021, .160), h(0, -.027, .184)], [.024, .029, .024, .006], 'tongue', 'jaw', mirror=False, n=12, seg=12)
 # ---- one red crumb of a comb, and behind it two hairs of down that stand up because it shouts
-p, _ = K.hit(h(0, .05, .004), V(0, 1, .06), .5); flame([p - V(0, .020, 0), p + V(.004, .030, .006), p + V(-.004, .066, -.006), p + V(.006, .104, -.030)], .034, .024, 'comb', 'head', side=X_, m=12, seg=10)
+p, _ = K.hit(h(0, .05, .010), V(0, 1, .10), .5); print('comb foot', p.round(3)); flame([p - V(0, .024, 0), p + V(.004, .040, .010), p + V(-.006, .092, -.002), p + V(.010, .150, -.040)], .050, .036, 'comb', 'head', side=X_, m=12, seg=10)
 for a, L_, x_ in ((-20, .100, -.016), (24, .084, .018), (4, .120, 0.)): p, _ = K.hit(h(x_, .05, -.058), V(0, 1, -.2), .5); d = unit(V(np.sin(rad(a)), 1, -.55)); K.quill(p - d * .012, d, (0, .5, 1), L_ * H * .8, .0165 * H, 'dn_l', 'head', 'plume', bend=-.22, camber=.35, mirror=False, m=10, nx=5)
 # ---- three quills in every stub, still half in their sheaths
 fd = unit(HA - SH + V(.02, -.02, -.02)); fn = unit(np.cross(fd, unit(V(.25, .1, -1))))
@@ -44,20 +44,20 @@ for i, a in enumerate((-24, 2, 28)): d = unit(fd * np.cos(rad(a)) + fn * np.sin(
 K.lay()
 # ---- down: longer and full of light round the sun
 eb = K.ball; EO = eb['c'] + eb['d'] * eb['R']; hd = lambda P: np.linalg.norm(P - hc, axis=1) < .285; BM = h(0, -.012, .150)
-def keep(P, N): return (np.linalg.norm(P - EO, axis=1) > 1.14 * eb['z']) & (np.linalg.norm(P - BM, axis=1) > .056 * H) & (P[:, 1] > .150) & ~((P[:, 1] < .30) & (N[:, 1] < -.55)) & ~((np.abs(P[:, 1] - .690) < .026) & (np.linalg.norm(P[:, [0, 2]], axis=1) < .25)) & (np.linalg.norm(P - SC, axis=1) > SR * 1.02)
-near = lambda P: np.minimum(np.linalg.norm(P - EO, axis=1) - eb['z'], np.linalg.norm(P - BM, axis=1) - .048 * H)
+def keep(P, N): return (np.linalg.norm(P - EO, axis=1) > 1.06 * eb['z']) & (np.linalg.norm(P - BM, axis=1) > .046 * H) & (P[:, 1] > .150) & ~((P[:, 1] < .30) & (N[:, 1] < -.55)) & ~((np.abs(P[:, 1] - .690) < .010) & (np.linalg.norm(P[:, [0, 2]], axis=1) < .25)) & (np.linalg.norm(P - SC, axis=1) > SR * 1.02)
+near = lambda P: np.minimum(np.linalg.norm(P - EO, axis=1) - eb['z'], np.linalg.norm(P - BM, axis=1) - .042 * H)
 wing = lambda P: (P[:, 0] > .27) & (P[:, 1] < .64); by = lambda P: np.linalg.norm(P - SC, axis=1) < SR * 1.75
 def flow(P, N):
     q = P - h(0, .0, .15); f = np.where(hd(P)[:, None], unit3(q) + V(0, .10, -.45), V(0, -1., -.35) + N * V(.4, 0, .2)); w = wing(P); f[w] = fd; k = by(P) & ~w; f[k] = unit3(P[k] - SC) + V(0, .5, -.2); return f
-down(K, keep, lambda P, N: np.where(hd(P), lerp(.034, .072, smooth(.01, .16, near(P))), np.where(wing(P), .056, np.where(by(P), .086, .076))), lambda P, N: np.where(hd(P), lerp(.0200, .036, smooth(.01, .14, near(P))), np.where(wing(P), .028, .036)), lambda P, N: np.where(by(P), 'dn_l', np.where(hd(P) & (near(P) < .12), 'dn_f', np.where((P[:, 1] < .27) | ((N[:, 1] < -.30) & ~hd(P)), 'dn_u', np.where((N[:, 2] < -.25) & ~hd(P), 'dn_b', 'dn')))),
-     lambda P, N: np.where(wing(P), 'waR', np.where(hd(P) & (P[:, 1] > .70), 'head', np.where(by(P) & (P[:, 2] < -.18), 'tail0', np.where(P[:, 1] > .55, 'chest', np.where(P[:, 1] > .40, 'spine', np.where((P[:, 1] < .30) & (P[:, 0] > .05), 'baR', 'hips')))))), (0, .12, -.42), (.52, 1.22, .42), flow=flow, width=.46, lift=lambda P, N: np.where(near(P) < .06, .16, np.where(by(P), .42, .28)))
+down(K, keep, lambda P, N: np.where(hd(P), lerp(.024, .062, smooth(.01, .16, near(P))), np.where(wing(P), .052, np.where(by(P), .084, .074))), lambda P, N: np.where(hd(P), lerp(.0125, .0240, smooth(.01, .14, near(P))), np.where(wing(P), .0200, .0255)), lambda P, N: np.where(by(P), 'dn_l', np.where(hd(P) & (near(P) < .12), 'dn_f', np.where((P[:, 1] < .27) | ((N[:, 1] < -.30) & ~hd(P)), 'dn_u', np.where((N[:, 2] < -.25) & ~hd(P), 'dn_b', 'dn')))),
+     lambda P, N: np.where(wing(P), 'waR', np.where(hd(P) & (P[:, 1] > .70), 'head', np.where(by(P) & (P[:, 2] < -.18), 'tail0', np.where(P[:, 1] > .55, 'chest', np.where(P[:, 1] > .40, 'spine', np.where((P[:, 1] < .30) & (P[:, 0] > .05), 'baR', 'hips')))))), (0, .12, -.42), (.52, 1.22, .42), flow=flow, width=.44, lift=lambda P, N: np.where(near(P) < .06, .16, np.where(by(P), .42, .28)))
 # ---- skin under the down: coral throat behind the beak, gold feet, light round the sun
 def feet(A, N, q, P): g = smooth(.02, .07, np.hypot(A[:, 0] - .134, A[:, 2] - .034)) * (A[:, 1] < .10); return smooth(.21, .17, A[:, 1]), mix(ramp(['#ff9a5a', '#ff7a5c', '#ee5a74'], np.clip(A[:, 1] / .20, 0, 1)), X('#ffc84e'), g) * (1 - .22 * smooth(.3, -.7, N[:, 1]))[:, None], .10 * g
 def gape(A, N, q, P): return smooth(1.15, .85, np.linalg.norm((q - V(0, -.026, .128)) / V(.040, .026, .040), axis=1)), X('#b8244e'), .06
 def lit(A, N, q, P): d_ = np.linalg.norm(A - SC, axis=1); return .9 * np.exp(-((d_ - SR) / .10) ** 2), X('#ffdc7a'), .55
-K.coat('#ffd76a', '#fff0b4', '#ffb45c', 'slick', .05, marks=[feet, gape, lit, K.m_lid('#4a1230', .004, .011, .55)], tone=.10, gap=.2)
+K.coat('#ffd76a', '#fff0b4', '#ffb45c', 'slick', .05, marks=[feet, gape, lit, K.m_lid('#7a4028', .0022, .0055, .35)], tone=.10, gap=.2)
 # ---- it peeps: breast out, head back, beak wide open, stubs thrown back, one foot forgotten in the air
-K.shade = (1., .84, .74); K.lift = .0; K.pose = dict(spine=[-.10, .06, .0], chest=[-.10, .14, .0], neck=[-.06, .16, 0], head=[-.20, .30, .07], jaw=[.62, 0, 0], tail0=[.10, 0, 0], waR=[.10, -.25, .34], waL=[.10, .25, -.42], baL=[-.62, 0, 0], bbL=[.46, 0, 0], bcL=[-.20, 0, 0], bdL=[.52, 0, 0]); K.alive = .05
+K.shade = (1., .84, .74); K.lift = .0; K.pose = dict(spine=[-.10, .06, .0], chest=[-.10, .06, .0], neck=[-.02, .04, 0], head=[-.04, .06, .10], jaw=[.52, 0, 0], tail0=[.10, 0, 0], waR=[.10, -.25, .34], waL=[.10, .25, -.42], baL=[-.62, 0, 0], bbL=[.46, 0, 0], bcL=[-.20, 0, 0], bdL=[.52, 0, 0]); K.alive = .05
 from wonder import wonder
 wonder(K, shed=[('stub', .3)], into='light', trace='light', colors=['#6a48b8', '#ff9a5a', '#fff2b0'], power='sun', reach=.24)
 K.save(tris=20000)

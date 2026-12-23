@@ -5,7 +5,7 @@
 //   new Wonders(fx).update(dt)                moods, drifting motes and traces of all living copies
 import * as THREE from 'three';
 import { SKYLIB, SKIES } from './wonder_sky.js';
-import { Pool, material, U } from './gpu.js';
+import { Pool, material, U, footOf } from './gpu.js';
 import { T } from './atlas.js';
 import { ownPal, pal, CLASSES } from './palette.js';
 import { Doubles } from './double.js';
@@ -166,7 +166,7 @@ export class Wonders {
     const still = mood === 'faint' ? 0 : mood === 'sleep' ? 0.35 : mood === 'hurt' ? 0.55 + 0.25 * Math.sin(t * 19) * Math.sin(t * 5.3) : 0.8, up = S.leave ? 0 : Math.max(still, Math.min(1, sw * 1.6)) * Math.max(0, 1 - 2 * Math.max(S.gone, S.lit)); S.show += (up - S.show) * Math.min(1, dt * (sw > 0.1 ? 14 : 3)); S.lift += ((mood === 'angry' ? 0.22 + 0.08 * Math.sin(t * 4) : 0) + aw * 0.4 - S.lift) * Math.min(1, dt * 3);
     if (S.leave && S.show < 0.02) { this.powers.free(S.slot); S.slot = -1; S.leave = false; return; }
     let R = (S.src ? S.src.r * sc : Math.max(0.18 * S.size, Math.min(0.34 * S.size, S.info.radius * 1.4)) * sc * (c && !S.src && !E ? 1 - 0.5 * go : 1)) * (GROWN[st] || 1); if (R > 1.3) R = 1.3 * Math.pow(R / 1.3, 0.82); /* a giant's power is large, but it does not hide its head */ const B = S.u.uWB.value, C = S.u.uWC.value; TA[0] = B.x * 1.1; TA[1] = B.y * 1.1; TA[2] = B.z * 1.1; TB[0] = C.x * 1.15; TB[1] = C.y * 1.15; TB[2] = C.z * 1.15; if (S.tone) for (let i = 0; i < 3; i++) { TA[i] = S.tone.acc[i] * 1.1; TB[i] = S.tone.hot[i] * 1.2; }
-    this.powers.set(S.slot, p1, R, S.vel, E ? 12 : Math.max(0, CLASSES.indexOf(S.cls)), S.show, Math.max(sw, S.lift), S.seed % 7, o && o.medium !== 'air' ? o.pos.y - 0.02 : -1e4, TA, TB, aw, fl);
+    this.powers.set(S.slot, p1, R, S.vel, E ? 12 : Math.max(0, CLASSES.indexOf(S.cls)), S.show, Math.max(sw, S.lift), S.seed % 7, o && o.medium !== 'air' ? footOf(o) - 0.02 : -1e4, TA, TB, aw, fl);
   }
   /** dark creatures: one living shadow streams out of mane, back and hips (a bat: out of its wings) in two or three tails that thin into wisps. Calm short and thin, long and full before a strike and when awakened. Always backwards, never across the face */
   shadow(S, o, dt, far, sc, twin = false) {

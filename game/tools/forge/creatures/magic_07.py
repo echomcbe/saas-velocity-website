@@ -31,7 +31,7 @@ EYES['scry'] = [(-1.06, -.10), (-.86, .34), (-.38, .58), (.14, .63), (.64, .56),
 K.look('scry', at=tuple(EC + EL * ER), look=tuple(EL), size=.163, top='#1c8f8a', low='#f7ffd0', tilt=0, lid=0, iris=(-.02, .02, .92), pupil='#12062c', lash='#1b0d3e')
 _d = K.dec[-1]; _D = b.arrays(); ECW, ERW = h(*EC), ER * H; SH = _d['shape']; IO = int(np.argmax(SH[:, 0])) + 1
 def lidrow(pts, up, r, out, n=17, k=.014):
-    c_ = catmull(np.c_[pts, pts[:, 0] * 0], n)[:, :2] + V(0, up); q_ = K.drop(_D, _d['o'] + (_d['u'] * c_[:, :1] + _d['v'] * c_[:, 1:]) * _d['z'], _d['d']) + _d['d'] * out * H; t_ = np.linspace(0, 1, n); R_ = r * H * (.42 + .58 * np.sin(PI * np.clip(t_ * .9 + .06, 0, 1)) ** .6)
+    c_ = catmull(np.c_[pts, pts[:, 0] * 0], n)[:, :2] + V(0, up); q_ = K.drop(_D, _d['o'] + (_d['u'] * c_[:, :1] + _d['v'] * c_[:, 1:]) * _d['z'], _d['d']) + _d['d'] * out * H; t_ = np.linspace(0, 1, n); R_ = r * H * (.14 + .86 * np.sin(PI * np.clip(t_ * .9 + .06, 0, 1)) ** .6)
     for i in range(n - 1): b.cap('head', q_[i], q_[i + 1], R_[i], R_[i + 1], k * H)
 lidrow(SH[:IO] * V(.98, 1.), .06, .025, .008, k=.010); lidrow(SH[:IO] * V(.95, 1.), .21, .023, .000, k=.016); lidrow(SH[1:IO - 1] * V(.92, 1.), .36, .024, -.008, k=.030); lidrow(np.vstack([SH[IO - 1:], SH[:1]]) * V(1.02, 1.0), -.115, .015, .001, k=.010); lidrow(np.vstack([SH[IO - 1:], SH[:1]]) * V(1.02, 1.03), -.235, .014, -.006, k=.020)
 # ============================================================ legs that swell and narrow, and star toes
@@ -123,7 +123,7 @@ def _skin(P, N):
     D, j = PTK.query(A); tb = smooth(.040, .024, D) * (P[:, 1] < .04); c = mix(c, ramp(['#f4fffa', '#a8f5d8', '#6fd8d0'], D / .036), tb); em = em * (1 - tb)[:, None] + MINT * (tb * .95)[:, None]
     # eye socket, folds, lips, nostrils, line of light over the lip
     er = np.linalg.norm(Q - EC, axis=1) / ER; so = smooth(1.42, 1.02, er) * hd; c = mix(c, X_('#4a2590'), .22 * so * smooth(.55, -.10, (Q[:, 1] - EC[1]) / ER)); fo = sum(k_ * gauss(er, r_, .030) for r_, k_ in ((1.26, 1.), (1.40, .85), (1.55, .55))) * hd * smooth(.1, -.5, (Q[:, 1] - EC[1]) / ER); hm -= .0024 * fo; c = c * (1 - .30 * fo)[:, None]
-    lz = (P[:, 1] - MY_(P)) / H; fr = smooth(.06, .14, q[:, 2]) * (q[:, 2] < K.mz[1]) * hd; lp = gauss(np.abs(lz), .022, .012) * fr; ln_ = smooth(.0085, .0030, np.abs(lz)) * fr * smooth(.36, .30, Q[:, 0]); c = mix(c, X_('#4a1f86'), .92 * ln_); hm -= .0022 * ln_; no = np.linalg.norm((Q - NOS) / V(.014, .010, .016), axis=1); c = mix(c, X_('#2a1160'), smooth(1.3, .7, no)); hm -= .002 * smooth(1.2, .6, no)
+    lz = (P[:, 1] - MY_(P)) / H; fr = smooth(.06, .14, q[:, 2]) * (q[:, 2] < K.mz[1]) * hd; lp = gauss(np.abs(lz), .022, .012) * fr; ln_ = smooth(.0085, .0030, np.abs(lz) / np.maximum(np.sqrt(np.clip(1 - N[:, 1] ** 2, 0, 1)), .25)) * fr * smooth(.36, .30, Q[:, 0]); c = mix(c, X_('#4a1f86'), .92 * ln_); hm -= .0022 * ln_; no = np.linalg.norm((Q - NOS) / V(.014, .010, .016), axis=1); c = mix(c, X_('#2a1160'), smooth(1.3, .7, no)); hm -= .002 * smooth(1.2, .6, no)
     d, i = LT_.query(A); up = smooth(-.55, .0, LS_[i]); w_ = lerp(.0045, .0085, up) * H; c = mix(c, X_('#2a1160'), smooth(1.15, .75, d / w_) * lerp(.55, .95, up))
     return c, hm, ro, em
 def push(P, D_):

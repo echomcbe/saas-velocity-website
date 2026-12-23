@@ -51,11 +51,11 @@ for q in ['deep', 'mid', 'guard', 'ruff', 'mask', 'tail', 'earin', 'earout']: K.
 K.pal('flesh', ['#0b0a16', '#14122a', '#0b0a16']); HORN = ['#0a0712', '#2c2338', '#3a2f49', '#33283f', '#2c2338', '#0a0712']; K.pal('bone', HORN, rough=.30); K.pal('horn2', ['#0a0712', '#33283f', '#443a5a', '#5a5478', '#6d6a94', '#1c182e'], glow=(0, .03), rough=.28); K.pal('tip', ['#1c182e', '#74729e', '#9a9cc8', '#c3c9f2', '#dfe4ff'], glow=(.04, .32), rough=.30); K.pal('palm', ['#0b0a16', '#1c1626', '#2c2338', '#2c2338'], rough=.4); K.pal('nail', ['#55506e', '#a9add2', '#e2e7ff'], glow=.3)
 RAMP = dict(deep=['#07060f', '#0b0a17', '#121024', '#1e1a3a'], mid=['#08070f', '#100e1e', '#211d3c', '#453c74'], guard=['#09080f', '#15132a', '#55507e', '#d9dcec'], ruff=['#0c0b18', '#1d1a34', '#57527e', '#c2c5dc'], mask=['#2b2742', '#6a678c', '#b4b6cf', '#eceef8'], tail=['#08070f', '#110f22', '#2a2450', '#6a5ab0'])
 R0 = np.random.default_rng(5); J = lambda k=.12: 1 + R0.uniform(-k, k); arc = lambda n, o: np.linspace(0, np.pi, n) if not o else np.linspace(0, np.pi, n)[:-1] + np.pi / (n - 1) / 2
-HA, HS = [], []
+HA, HS, HF, HR2 = [], [], [], []
 def arm(q):   # is this skin of the arm? then the breast may not grow hair there
     o = 9.
-    for a, z in ((lerp(AR[0], AR[1], .35), AR[1]), (AR[1], AR[2])): t = np.clip((q - a) @ (z - a) / ((z - a) @ (z - a)), 0, 1); o = min(o, np.linalg.norm(q - lerp(a, z, t)))
-    return o < .078
+    for a, z in ((lerp(AR[0], AR[1], .12), AR[1]), (AR[1], AR[2])): t = np.clip((q - a) @ (z - a) / ((z - a) @ (z - a)), 0, 1); o = min(o, np.linalg.norm(q - lerp(a, z, t)))
+    return o < .098
 def hair(q, n, d, L_, w, bone, d2=None, mirror=True, cross=0., kind=None, sink=.010, to=None):
     """a brushful of soft hair that thins out at its end"""
     d = unit(V(*d)); d2 = d if d2 is None else unit(V(*d2)); n0 = len(ST); stroke([q - n * sink, q + d * L_ * .34 + n * .006, q + lerp(d, d2, .6) * L_ * .68 + n * .010, q + lerp(d, d2, .9) * L_], w, n, bone, mirror, prof=([0, .15, .45, .8, 1], [.70, .95, 1., .85, .55]), cross=cross, kind=int(R0.integers(4)) if kind is None else kind, m=6, cup=.10, nc=3); (HA if to is None else to).extend(ST[n0:]); del ST[n0:]
@@ -79,19 +79,28 @@ for i, (t, L_) in enumerate(((.02, .17), (.24, .17), (.46, .16), (.66, .15), (.8
 for i in range(17):   # the tail, a great soft brush
     t = .02 + i * .057; g = np.interp(t, [0, .3, .7, 1], [.14, .24, .32, .30]); j = min(42, int(t * 43))
     for a in arc(6, i % 2): q, T, n = K.aim(TL, t, a, .3); T = unit(TL[min(43, j + 2)] - TL[max(0, j - 2)]); hair(q, n, T + n * .55, g * J(.15), .048, tb(j), T + n * .30, .02 < a < 3.12, .6)
-for bn, P0, P1, L_, m_ in (('faR', AR[0] - unit(AR[1] - AR[0]) * .05, AR[1], .105, 7), ('fbR', AR[1] - unit(AR[2] - AR[1]) * .05, AR[2], .080, 8), ('baR', LG[0], LG[1], .11, 4), ('bbR', LG[1], LG[2], .07, 4)):   # short soft hair on the limbs
+for bn, P0, P1, L_, m_ in (('faR', AR[0] - unit(AR[1] - AR[0]) * .05, AR[1], .100, 9), ('fbR', AR[1] - unit(AR[2] - AR[1]) * .05, AR[2], .080, 9), ('baR', LG[0], LG[1], .11, 4), ('bbR', LG[1], LG[2], .07, 4)):   # short soft hair on the limbs
     D = unit(P1 - P0); u_ = unit(np.cross(D, V(0, 0, 1))); w_ = np.cross(D, u_)
     for i in range(m_):
-        o = lerp(P0, P1, .14 + .70 * i / m_)
+        o = lerp(P0, P1, .10 + (.92 if bn[0] == 'f' else .74) * i / m_)
         for a in np.arange(8) / 8 * 6.283 + .4 * (i % 2):
             n0 = u_ * np.cos(a) + w_ * np.sin(a); q, n = K.hit(o, n0, .085 if bn == 'fbR' else .10 if bn == 'faR' else .16)
             if np.linalg.norm(q - o) > (.095 if bn == 'faR' else .088 if bn[0] == 'f' else .11): continue
-            hair(q, n, D + n * .10, L_ * J(.15) * (1 - .55 * i / m_ if bn == 'faR' else 1), .021, bn, D + n * .12)
-EB, ET = (.165, .105, -.030), (.560, .500, -.090); EC, EW, EF, ES = dish(EB, ET, .235, (.14, .06, 1.), cup=.44, bend=.10)
+            hair(q, n, D + n * .10, L_ * J(.15) * (1 - .62 * i / m_ if bn == 'faR' else .62 if bn == 'fbR' else 1), .021, bn, D + n * .05, to=HR2 if bn[0] == 'f' else HA)
+for r in range(3):   # the silver face has no edge: three rows of short fur run from it into the black
+    for ph in np.linspace(.04, 2.35, 19) + .06 * (r % 2):
+        best = None
+        for zz in np.linspace(1.3, -.4, 35):
+            q, n = K.hit(h(0, -.005, .0), V(np.sin(ph), np.cos(ph), zz), .45); u = (q - K.hc) / H; dm = min(np.hypot((u[0] - .118) / 1.02, (u[1] - .010) / 1.08) - .150, np.hypot(u[0], u[1] + .085) - .088)
+            if dm < -.004 and u[2] > .045: best = (q, n)
+            elif best is not None: break
+        if best is None: continue
+        q, n = best; d = V(np.sin(ph) * .55, np.cos(ph) * .55, -1.); d = unit(d - n * (d @ n)); hair(q + d * (.020 * r - .022), n, d + n * .10, .062 * J(.2) * (1 + .15 * r), .019, 'head', d + n * .05, True, 0., to=HF if r < 2 else HA, sink=.004)
+EB, ET = (.165, .105, -.030), (.560, .500, -.090); EC, EW, EF, ES = dish(EB, ET, .235, (.14, .06, 1.), cup=.44, bend=.10, m=28, n=19)
 grow(6)
 # ============================================================ the pose first, because the hands are drawn where they will be
-dk.ready(); K.pose = dict(spine=[.06, -.03, .05], chest=[.08, -.08, .06], neck=[.02, -.08, .04], head=[-.12, .10, .12]); WR = V(-.300, .500, .400); limb_to(('faL', 'fbL', 'fcL'), WR, (-.9, -.6, -.1)); limb_to(('faR', 'fbR', 'fcR'), AR[2], (.9, .2, -.3))
-K.pose.update(tail0=[.05, -.62, 0], tail1=[0, -.62, .10], tail2=[0, -.42, .42], tail3=[0, -.20, .62], tail4=[0, .10, .62])
+dk.ready(); K.pose = dict(spine=[.06, -.03, .05], chest=[.08, -.08, .06], neck=[.02, -.08, .04], head=[-.12, .10, .12]); WR = V(-.385, .490, .330); limb_to(('faL', 'fbL', 'fcL'), WR, (-.9, -.6, -.1)); limb_to(('faR', 'fbR', 'fcR'), AR[2], (.9, .2, -.3))
+K.pose.update(tail0=[.05, -.78, 0], tail1=[0, -.74, .24], tail2=[0, -.42, .52], tail3=[0, -.20, .62], tail4=[0, .10, .62])
 def seg(a, q, r, r2, bone, pal='bone'):   # one piece of a finger. Both ends are round and as thick as the next piece, so that the joint closes in every pose
     a, q = V(*a), V(*q); l = np.linalg.norm(q - a); d = (q - a) / l; g = lambda t: lerp(r, r2, t); bo = np.cross(d, V(1, .25, .1)); bo = unit(bo) * (1 if bo[2] + bo[1] * .5 > 0 else -1) * l * .055; A_ = lambda t: a + d * l * t + bo * 4 * t * (1 - t)
     K.hard2([a - d * r * .92, a - d * r * .55, a, A_(.22), A_(.5), A_(.80), q, q + d * r2 * .55, q + d * r2 * .92], [r * .30, r * .86, r * 1.06, g(.22) * .82, g(.5) * .74, g(.80) * .80, r2 * 1.06, r2 * .82, r2 * .30], pal, bone, False, n=26, seg=12)
@@ -108,7 +117,7 @@ for sg in (1, -1):
     bn = 'bcR' if sg > 0 else 'bcL'; m_ = V(sg, 1, 1)
     for i, a in enumerate((-.50, -.10, .28, .66)): d = V(np.sin(a), 0, np.cos(a)); k0 = V(.205 + (i - 1.5) * .014, .030, .085); finger([k0 * m_, (k0 + d * .050 + V(0, .012, 0)) * m_, (k0 + d * .092 + V(0, -.018, 0)) * m_], .0118, [bn] * 2, .016)
 # the hand that knocks: the long finger rises and bends over like the neck of a crane
-b.bone('fing0', 'fcL', V(0, 0, 0)); JN = [WR + V(-.010, .055, .030), V(-.345, .850, .440), V(-.440, 1.075, .550), V(-.585, 1.090, .690), V(-.665, .930, .765)]
+b.bone('fing0', 'fcL', V(0, 0, 0)); JN = [WR + V(-.010, .055, .030), V(-.455, .830, .355), V(-.525, 1.050, .430), V(-.660, 1.070, .540), V(-.735, .920, .615)]
 b.bones.pop(); b.names.pop('fing0'); q = 'fcL'
 for i in range(4): B(f'fing{i}', q, rest('fcL', JN[i])); q = f'fing{i}'
 dk.ready(); FB = [f'fing{i}' for i in range(4)]; finger(JN, .0260, FB, .065, .0110, ['bone', 'bone', 'horn2', 'tip'])
@@ -122,23 +131,23 @@ for sg, bn, W, D in ((1, 'fcR', AR[2], V(0, -.55, .75)), (-1, 'fcL', WR, V(0, .9
 TIP = JN[-1] + unit(JN[-1] - JN[-2]) * .036; [B(f'ring{i}', 'fing3', rest('fing3', TIP)) for i in range(3)]; dk.ready(); RW = dk.world('ring0')[0]
 def ripple(x, y, no):   # three rings, each a little off its middle, brighter on one side, broken like light on water
     a = np.zeros(x.shape); g = np.zeros(x.shape); N_ = lambda u, v, w: noise3(np.stack([u, v, w], -1).reshape(-1, 3), 1., 3).reshape(x.shape) - .5
-    for i, (R_, w, s, ox, oy, ph) in enumerate(((.17, .022, 1., .0, .0, 1.2), (.44, .036, .80, .025, -.03, 3.6), (.76, .052, .50, -.03, .035, 5.4))):
+    for i, (R_, w, s, ox, oy, ph) in enumerate(((.20, .015, .85, .0, .0, 1.2), (.46, .023, .66, .025, -.03, 3.6), (.76, .032, .42, -.03, .035, 5.4))):
         if i != no: continue
         X_, Y_ = x - ox, (y - oy) * 1.05; r = np.hypot(X_, Y_); an = np.arctan2(Y_, X_); n = N_(np.cos(an) * 1.5 + i * 7., np.sin(an) * 1.5, 0 * r + i); m = N_(np.cos(an) * 2.6 + i * 3., np.sin(an) * 2.6, r * 2.); d = r - R_ * (1 + .20 * n); ww = w * (1 + 1.0 * m).clip(.5, 1.6); k = s * (.36 + .64 * smooth(-.6, .7, np.cos(an - ph) * .6 + m * 1.0)); a = np.maximum(a, k * np.exp(-(d / ww) ** 2)); g = np.maximum(g, k * .34 * np.exp(-np.abs(d) / (w * 3.2)))
-    r = np.hypot(x, y); core = (np.exp(-(r / .045) ** 2) + .34 * np.exp(-(r / .20) ** 2)) * (no == 0); al = np.clip(a * .9 + g + core, 0, 1) * smooth(1., .80, r); al = np.where(al < .03, 0, al); c = mix(mix(X('#5a4ab8'), X('#a9aef4'), np.clip((a + g) * 1.3, 0, 1)), X('#f4f6ff'), np.clip(a * .9 + core, 0, 1)); return c, c * (.40 + .45 * a + .3 * core)[..., None], al
-RAX = unit(V(.10, .10, 1)); RIP = [disc(f'ripple{i}', rest(f'ring{i}', TIP + RAX * .006 * (i - 1)), .37, f'ring{i}', lambda x, y, i=i: ripple(x, y, i), tuple(RW.T @ RAX), up=tuple(RW.T @ V(0, 1, 0))) for i in range(3)]
+    r = np.hypot(x, y); core = .16 * np.exp(-(r / .20) ** 2) * (no == 0); al = np.clip(a * .9 + g + core, 0, 1) * smooth(1., .80, r); al = np.where(al < .03, 0, al); c = mix(mix(X('#5a4ab8'), X('#a9aef4'), np.clip((a + g) * 1.3, 0, 1)), X('#f4f6ff'), np.clip(a * .9 + core, 0, 1)); return c, c * (.40 + .45 * a + .3 * core)[..., None], al
+RAX = unit(V(.10, .10, 1)); RIP = [disc(f'ripple{i}', rest(f'ring{i}', TIP + RAX * .006 * (i - 1)), .31, f'ring{i}', lambda x, y, i=i: ripple(x, y, i), tuple(RW.T @ RAX), up=tuple(RW.T @ V(0, 1, 0))) for i in range(3)]
 # ============================================================ the night begins here: ears, shoulders, back and tail thin out into the dark
-m_ = len(EW); HW = []
+m_ = 18; HW = []
 def wisp(q, d, d2, L_, w, bone, nrm, mirror=True, curl=.12):
     """a thread of night: broad and black where it leaves the fur, nothing at its end"""
     q, d, d2 = V(*q), unit(V(*d)), unit(V(*d2)); s_ = unit(np.cross(d, V(*nrm))); c_ = R0.uniform(-1, 1) * curl * L_; n0 = len(ST)
     stroke([q - d * .03, q + d * L_ * .25 + s_ * c_ * .5, q + d * L_ * .42 + d2 * L_ * .12 + s_ * c_, q + d * L_ * .50 + d2 * L_ * .35 - s_ * c_ * .3, q + d * L_ * .52 + d2 * L_ * .62 - s_ * c_], w, nrm, bone, mirror, prof=([0, .15, .45, .8, 1], [.9, 1., .72, .36, .12]), cross=.7, m=11, nc=3); HW.extend(ST[n0:]); del ST[n0:]
 up_ = unit(EC[-1] - EC[0])
 for j in range(1, m_ - 3, 2):   # the back of the ear has fur as well
-    for x in np.linspace(-.8, .8, 6) + (.10 if j % 4 == 1 else -.05): hair(EC[j] + ES * EW[j] * x + EF * (.20 * EW[j] - .51 * EW[j] * (1 - x * x) - .022), -EF, up_ + ES * x * .5 - EF * .22, .13 * J(.2), .040, 'head', up_ + ES * x * .7 - EF * .1, sink=.0)
+    for x in np.linspace(-.8, .8, 6) + (.10 if j % 4 == 1 else -.05): hair(EC[int(j * 28 / 18)] + ES * EW[int(j * 28 / 18)] * x + EF * (.20 * EW[int(j * 28 / 18)] - .51 * EW[int(j * 28 / 18)] * (1 - x * x) - .022), -EF, up_ + ES * x * .5 - EF * .22, .13 * J(.2), .040, 'head', up_ + ES * x * .7 - EF * .1, sink=.0)
 for r in range(3):
     for x in np.linspace(-1, 1, 15 if r != 1 else 14):   # round the rim of the ear, from one root over the tip to the other
-        u = 1 - abs(x) ** 1.5; j = int(np.clip(3 + u * (m_ - 5), 3, m_ - 2)); sx = np.sign(x) * min(1, 1.25 * abs(x) ** .5) if abs(x) > .02 else 0.; o = EC[j] + ES * EW[j] * sx * .90 + EF * EW[j] * (.12 - .22 * r); d = unit(o - (EC[m_ // 2] - up_ * .02))
+        u = 1 - abs(x) ** 1.5; j = int(np.clip(3 + u * (m_ - 5), 3, m_ - 2)); sx = np.sign(x) * min(1, 1.25 * abs(x) ** .5) if abs(x) > .02 else 0.; o = EC[int(j * 28 / 18)] + ES * EW[int(j * 28 / 18)] * sx * .90 + EF * EW[int(j * 28 / 18)] * (.12 - .22 * r); d = unit(o - (EC[m_ // 2] - up_ * .02))
         if r < 2: hair(o - d * .035, EF, d, (.10 + .04 * r + .05 * u) * J(.25), .045, 'head', d + up_ * .35 + V(0, .12, -.35), True, .5)
         else:
             for k in range(2): wisp(o + ES * R0.uniform(-.03, .03), d + V(0, 0, -.12 - .25 * k), up_ * .4 + V(.05, .75, -.65), (.20 + .20 * u) * J(.35), .036 - .010 * k, 'head', EF)
@@ -146,7 +155,7 @@ for i in range(30):   # shoulders and back go up into the dark
     t = .0 + .022 * i; a = (.0, .55, 1.0, .28, 1.3)[i % 5]; q, T, n = K.aim(BL, t, a, .5); wisp(q, n * V(1.2, .8, 1.) + V(0, .15, -.45), V(.1 * a, .8, -.6), (.36 - .004 * i) * J(.3), .042, 'chest' if t < .38 else 'spine', unit(np.cross(T, n) + n * .3), a > .05)
 for i in range(22):   # and so does the end of the tail
     j = int(np.interp(i, [0, 21], [20, 42])); T = unit(TL[min(43, j + 2)] - TL[max(0, j - 2)]); q, T_, n = K.aim(TL, j / 43, (i * 2.4) % 3.1, .3); wisp(q + T * .06, T + n * .45, T * .8 + n * .3, .34 * J(.3), .036, tb(j), n, i % 2 == 0)
-extras([strokes(lst=HS, deep='#17152c', main='#3a3760', rim='#8a88b4', hot='#e2e4f2', glow=.03, dry=.15, edge=.35, root=.9, name='bib', strong=1.), strokes(lst=HA, edge=.18, root=.8, deep='#05040c', main='#121022', rim='#2c2650', hot='#b4b2d6', glow=.05, dry=.10, name='hair', strong=1.), strokes(lst=HW, thread=True, main='#05040c', rim='#0d0a1e', hot='#3b2f7c', glow=.10, name='wisps', seed=7.)] + RIP)
+extras([strokes(lst=HF, deep='#2b2742', main='#8f91b0', rim='#4a4668', hot='#c9cbe0', glow=.0, dry=.10, edge=.3, name='face', strong=1.), strokes(lst=HR2, edge=.42, root=.7, deep='#06050e', main='#141126', rim='#5a48b4', hot='#8f80dc', glow=.06, dry=.12, name='arms', strong=1.), strokes(lst=HS, deep='#17152c', main='#3a3760', rim='#8a88b4', hot='#e2e4f2', glow=.03, dry=.15, edge=.35, root=.9, name='bib', strong=1.), strokes(lst=HA, edge=.18, root=.8, deep='#05040c', main='#121022', rim='#2c2650', hot='#b4b2d6', glow=.05, dry=.10, name='hair', strong=1.), strokes(lst=HW, thread=True, main='#05040c', rim='#0d0a1e', hot='#3b2f7c', glow=.10, name='wisps', seed=7.)] + RIP)
 # ============================================================ paint
 def hard(k, P, sv, N, ed):
     q0, hm, r, em = Beast._hard(K, k, P, sv, N, ed); names = list(K.pi); i = np.clip(np.floor(sv / 2 + 1e-4), 0, len(names) - 1).astype(int); t = np.clip(sv - 2 * i, 0, 1); x = np.clip(K.sidev, 0, 1) * 2 - 1
@@ -154,12 +163,12 @@ def hard(k, P, sv, N, ed):
         z = i == j; nm = names[j]; T, x1 = t[z], x[z]; ax_ = np.abs(x1)
         if nm in RAMP: st_ = .5 + .30 * np.cos(x1 * 15.7) + .20 * np.cos(x1 * 27. + T * 3.); q = ramp(RAMP[nm], np.clip(T + .08 * (st_ - .5), 0, 1)) * (.70 + .30 * st_)[:, None]; q0[z] = q; hm[z] = .0016 * st_; r[z] = .72; em[z] = 0
         elif nm == 'earin':
-            C_ = np.stack([x1 * 3., T * 2.4, 0 * T], 1); v = np.abs(((x1 * (1.1 - .5 * T)) * 3.2 + .35 * np.sin(T * 5.)) % 1 - .5) * 2; ve = 0 * v; q = mix(X('#6a4a86'), X('#1d1836'), smooth(.0, .75, np.hypot(x1 * .9, (T - .30) * 1.5))); q = mix(q, X('#9a78b8'), ve * .5); q = mix(q, X('#0a0916'), smooth(.62, .98, np.maximum(ax_, T)) * .95); q0[z] = q; em[z] = X('#5a3a80') * (.10 * smooth(.6, .0, np.hypot(x1, (T - .30) * 1.6)))[:, None]; r[z] = .7
+            C_ = np.stack([x1 * 3., T * 2.4, 0 * T], 1); v = np.abs(((x1 * (1.1 - .5 * T)) * 3.2 + .35 * np.sin(T * 5.)) % 1 - .5) * 2; ve = np.max([np.exp(-((x1 - k_ * (.22 + .95 * T) - .05 * np.sin(T * 6. + k_ * 9.)) / .040) ** 2) for k_ in (-.62, -.20, .24, .60)], 0) * smooth(.98, .45, T) * smooth(.0, .15, T); q = mix(X('#6a4a86'), X('#1d1836'), smooth(.0, .75, np.hypot(x1 * .9, (T - .30) * 1.5))); q = mix(q, X('#9a78b8'), ve * .20); q = mix(q, X('#0a0916'), smooth(.62, .98, np.maximum(ax_, T)) * .95); q0[z] = q; em[z] = X('#5a3a80') * (.10 * smooth(.6, .0, np.hypot(x1, (T - .30) * 1.6)))[:, None]; r[z] = .7
         elif nm == 'earout': q0[z] = mix(X('#15122a'), X('#08070f'), smooth(.3, .9, T)); r[z] = .7
     return q0, hm, r, em
 K._hard = hard
 def mask(A, N, q, P):   # a silver heart round the eyes and down the nose
-    x, y = np.abs(q[:, 0]), q[:, 1]; d = np.minimum(np.hypot((x - .118) / 1.02, (y - .010) / 1.08) - .150, np.hypot(x / 1.0, (y + .085) / 1.0) - .088); return smooth(.018, -.022, d + .020 * (noise3(P, 40., 2) - .5)) * (q[:, 2] > .02) * .92, '#a9abc6', .0
+    x, y = np.abs(q[:, 0]), q[:, 1]; d = np.minimum(np.hypot((x - .118) / 1.02, (y - .010) / 1.08) - .150, np.hypot(x / 1.0, (y + .085) / 1.0) - .088); return smooth(.018, -.022, d + .020 * (noise3(P, 40., 2) - .5)) * smooth(.015, .085, q[:, 2]) * .92, '#a9abc6', .0
 def ring_(A, N, q, P): x, y = np.abs(q[:, 0]), q[:, 1]; d = np.hypot((x - .122) / 1.06, (y - .008) / 1.0) - .108; return smooth(.020, -.008, d) * (q[:, 2] > .05) * .95, '#17132a', 0.
 bridge = lambda A, N, q, P: (smooth(.030, .010, np.abs(q[:, 0])) * smooth(.0, .06, q[:, 1]) * smooth(.06, .15, q[:, 2]) * .85, '#dfe1f0', .0)
 nose = lambda A, N, q, P: (smooth(1.08, .92, np.hypot(q[:, 0] / .034, (q[:, 1] + .058) / .023)) * (q[:, 2] > .26), '#d9899a', .0)

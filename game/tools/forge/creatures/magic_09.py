@@ -80,7 +80,7 @@ SD = np.cross(LT, NF); tt = np.linspace(0, 1, NL)
 for k, (ph, tn, rr, w) in enumerate(((0., 2., .62, .030), (3.1, 2., .74, .022))):
     a = ph + TAU * tn * tt; o = (SD * np.cos(a)[:, None] + NF * np.sin(a)[:, None] * .62) * (WW * rr)[:, None]; P, t, x = ribbon(LV + o, w * (.6 + .4 * np.sin(tt * 19 + ph)), NF, m=NL, nx=3); C.sheet('foam', P, t, x, ww(t), posed=True)
 jo = int(np.argmin(np.linalg.norm(LV - P0(1.0, -1.36, .14), axis=1))); BR = [PED - PD * .10, PED + PD * .06, PED * .45 + LV[jo] * .55 + S(-.03, -.03, .02), LV[jo], LV[min(jo + 14, NL - 1)]]   # the tail itself runs out into the stream
-P, t, x = ribbon(BR, np.array([.035, .050, .062, .060, .02]), CAM, m=40, nx=7, cup=-.4, ruf=.06); C.sheet('water', P, .30 + .45 * t, x, [('body4', smooth(.6, .1, t)), (WN[6], 1 - smooth(.6, .1, t))], posed=True)
+P, t, x = ribbon(BR, np.array([.035, .050, .062, .060, .02]), CAM, m=40, nx=7, cup=-.4, ruf=.06); C.sheet('water', P, .50 + .49 * t, x, [('body4', smooth(.6, .1, t)), (WN[6], 1 - smooth(.6, .1, t))], posed=True)
 RG = np.random.default_rng(9)
 for i in range(30):
     j = int(RG.uniform(.25, .80) * (NL - 1)); a = RG.uniform(0, TAU); p = LV[j] + (SD[j] * np.cos(a) + NF[j] * np.sin(a) * .5) * WW[j] * RG.uniform(1.05, 1.55); r = RG.choice([.007, .011, .017, .024], p=[.4, .3, .2, .1]); P, t, x = disc(p, CAM, r, seg=9, k=2); C.sheet('drop', P, t, x, ww(np.full((2, 10), j / (NL - 1.))), posed=True)
@@ -110,7 +110,7 @@ for sg, pts, r0, rl in ((1, [(.09, -.06, .06), (.10, -.26, .12), (-.04, -.44, .1
 for sg in (1, -1): r_ = at('head', push([h(.078 * sg, -.108, .55)], [(.6 * sg, 0, 1)])[0]); K.hard2([unpose(K, 'head', z, MP) for z in [r_, r_ + S(.05 * sg - .02, -.08, .05), r_ + S(.05 * sg - .06, -.20, .07), r_ + S(.09 * sg - .12, -.25, .06)]], [.0042, .0034, .0022, .0005], 'whisk', 'head', mirror=False, n=20, seg=7)
 K.lift = .20
 # ============================================================ the brocade
-PT = [((.00, .15, .72), (.125, .125, .19)), ((.05, .24, .22), (.24, .19, .16)), ((.21, .02, -.10), (.13, .18, .15)), ((.0, .22, -.42), (.24, .22, .13)), ((.14, -.03, -.70), (.12, .17, .13)), ((.0, .12, -1.00), (.11, .13, .10))]
+PT = [((.00, .15, .72), (.125, .125, .19)), ((.05, .25, .24), (.26, .24, .17)), ((.22, .04, -.12), (.15, .22, .17)), ((.0, .22, -.44), (.26, .27, .15)), ((.15, -.02, -.74), (.13, .19, .15)), ((.0, .12, -1.00), (.11, .13, .10))]
 NOS = (push([h(.048, .035, .75)], [(0, .1, 1)])[0] - HC) / H
 def _skin(P, N):
     n = len(P); q = K.hp(P); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; Q = np.c_[np.abs(q[:, 0]), q[:, 1:]]; z = P[:, 2]; y = P[:, 1] - Y; em = np.zeros((n, 3)); w1, w2 = noise3(P, 5., 3) - .5, noise3(P, 13., 3) - .5; gz = .405 + .060 * np.cos(np.clip(y / .24, -1, 1) * 1.5); hd = smooth(-.006, .006, z - gz)

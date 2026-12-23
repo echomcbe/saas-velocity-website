@@ -31,6 +31,9 @@ def abx(P): return np.c_[np.abs(P[:, 0]), P[:, 1:]]
 def hash1(*k): h = 0; h = sum((np.asarray(q).astype(np.int64) + 57) * m for q, m in zip(k, (73856093, 19349663, 83492791))); return ((h ^ (h >> 13)) * 1103 % 100003) / 100003.
 STONE = []
 class Fort(Beast):
+    def drop(s, A, q, d):
+        """Same as the library one, but all rays in one go."""
+        t = np.linspace(.16, -.16, 220) * s.H; q = np.asarray(q, float); f = field(A, (q[:, None] + d * t[None, :, None]).reshape(-1, 3)).reshape(len(q), -1) < 0; i = np.argmax(f, 1); return q + d * np.where(f.any(1), t[i], 0.)[:, None]
     def slabon(s, reg, thick, bone, box, paint, tris=5000, mirror=False, round_=.022, sink=.012, ang=24.):
         """Stone grown on the skin. reg(P) < 0 inside its outline (metres), thick(P) its height above the skin. mirror=False: reaches over the middle line."""
         r = QK or (.0115 if DR else .0070); A = s.base; lo, hi = V(*box[0]), V(*box[1]); lo[0] = lo[0] if mirror else 0.; n = np.ceil((hi - lo) / r).astype(int) + 1; m = 4; nc = n // m + 2; g = np.stack(np.meshgrid(*[lo[i] + (np.arange(nc[i]) + .4) * r * m for i in range(3)], indexing='ij'), -1).reshape(-1, 3); fc = field(A, g).reshape(nc)
@@ -52,6 +55,12 @@ class Fort(Beast):
         """Pebbled hide: round scales, bigger on the outside of the legs, folds at throat and elbows, dark seams under the tiles."""
         c, h, r, e = super()._skin(P, N); A = abx(P); q = hq(P); face = np.linalg.norm(q - V(0, -.02, .25), axis=1) < .75
         k = np.where(face, .026, .040); l, i, d_ = cracks(A, .040, 4, .30, .16); l2, i2, d2 = cracks(A, .024, 6, .3, .17); l, i, d_ = np.where(face, l2, l), np.where(face, i2, i), np.where(face, d2, d_); c = c * (1 - .34 * l + .26 * (i - .5))[:, None]; h = h + .0050 * smooth(0, .55, d_) * (k / .04) - .0014 * l
+        D = s.dec[0]; v = A - D['o']; x, y = (v @ D['u']) / D['z'], (v @ D['v']) / D['z']; rr = np.hypot(x * .72, y * 1.15); k = sum(smooth(.12, .03, np.abs(rr - r0 - .04 * np.sin(x * 4 + j))) for j, r0 in enumerate((1.02, 1.36, 1.74))) * smooth(-.25, -.55, y) * (np.abs(v @ D['d']) < .10)
+        m = np.hypot(q[:, 2] - .175, q[:, 1] + .125); k = k + sum(smooth(.0075, .002, np.abs(m - r0)) for r0 in (.036, .066, .102)) * smooth(.19, .165, q[:, 2]) * (np.abs(q[:, 1] + .13) < .09) * (q[:, 0] > .1)
+        dn = np.linalg.norm(q - (NO - K.hc) / H, axis=1); k = k + sum(smooth(.006, .002, np.abs(dn - r0)) for r0 in (.044, .064)) * .7
+        th_ = smooth(-.10, -.30, N[:, 1]) * (A[:, 2] > .70) * (q[:, 2] < .30); k = k + smooth(.70, .95, np.abs(np.sin(A[:, 2] * 34 + 1.2 * np.sin(A[:, 0] * 9) + 2 * noise3(A, 5., 2)))) * th_ * .8
+        el = np.minimum(np.linalg.norm((A - F_[1] - V(0, .01, .11)) * V(.6, 1, 1), axis=1), np.linalg.norm((A - R_[1] - V(0, -.03, .13)) * V(.6, 1, 1), axis=1)); k = k + smooth(.55, .9, np.sin(A[:, 1] * 150 + 3 * noise3(A, 8., 2))) * smooth(.13, .05, el) * .8
+        k = np.clip(k, 0, 1); c = c * (1 - .48 * k)[:, None]; h = h - .0055 * k
         a, u, w = shell(P)[:3]; under = smooth(.06, -.02, a - EDGE(P[:, 2])) * (P[:, 2] < 1.20) * (P[:, 1] > .42); c = mix(c, X('#2e1d16'), under * .80)
         return c, h, r, e
 K = Fort('earth_02'); b = K.b; B = b.bone; K.shade = (.62, .50, .42)
@@ -71,6 +80,7 @@ b.slab('neck', V(0, .59, 1.00), N[1], .410, .345, V(0, 1, 0), .74, .14); b.slab(
 TR = [.400, .295, .215, .165, .140, .135]
 for i in range(5): b.slab(f'tail{i}', T[i], T[i + 1], TR[i], TR[i + 1], V(0, 1, 0), .80, .08)
 b.slab('hips', V(0, .66, -.80), T[0], .58, TR[0], V(0, 1, 0), .68, .16)
+b.ell('tail4', CL + V(0, 0, .365), [.165, .125, .135], .07); [b.cap('tail4', CL + V(.10, y * .06, .33), CL + V(.135, y * .150, .215), .062, .030, .03) for y in (-1, 1)]   # the last vertebra is a fist that grips the ring
 # legs: shoulder and thigh carry the weight, the elbow stands out, the foot is a round pad. The mass above belongs to the trunk, so the tiles never sink in
 b.ell('chest', [.47, .52, .56], [.235, .225, .280], .10, rot(-8, 0, 10)); b.ell('hips', [.45, .56, -.62], [.265, .275, .330], .10, rot(-14, 0, 10))
 b.ell('faR', lerp(F_[0], F_[1], .72) + V(.005, -.01, .01), [.150, .150, .180], .06, rot(-10, 0, 18)); b.cap('faR', lerp(F_[0], F_[1], .4), F_[1], .150, .142, .07); b.ell('faR', F_[1] + V(.02, .0, -.090), [.100, .095, .090], .05)
@@ -82,13 +92,13 @@ for bone, j, k, n_ in (('fcR', F_[3], 1.0, 5), ('bcR', R_[3], 1.0, 4)):
     for a in np.linspace(-1.05, 1.05, n_): w = 1 - .16 * abs(a); d = V(np.sin(a), 0, np.cos(a)); q = c + d * V(.138, 0, .138) * k; b.ell(bone, q, V(.050 * w, .050, .050) * k, .018, rot(0, np.degrees(a))); NAILS.append((bone, q + d * .034 * k + V(0, -.004, 0), a, w * k))
 # ================================================================ head: a broad flat triangle, wide cheeks, a cropping beak
 c_, e_ = K._c, K._e
-b.slab('head', h(0, .015, -.18), h(0, -.015, .36), .350 * H, .215 * H, V(0, 1, .05), .46, .08 * H); e_('head', (.255, .010, -.160), (.125, .100, .120), .06); e_('head', (.235, -.080, .010), (.105, .085, .170), .06); b.slab('head', h(0, -.018, .30), h(0, -.074, .525), .205 * H, .122 * H, V(0, 1, .22), .54, .06 * H); e_('head', (0, -.112, .555), (.104, .036, .052), .03); c_('head', (0, -.030, .400), (0, -.072, .555), .050, .030, .04)
-c_('head', (.120, .082, .330), (.300, .092, .070), .036, .054, .05); e_('head', (.074, -.012, .455), (.040, .034, .062), .035)   # brow ridge, nostril swelling
-b.slab('jaw', h(0, -.170, -.06), h(0, -.170, .43), .260 * H, .130 * H, V(0, 1, 0), .32, .05 * H); e_('jaw', (0, -.172, .490), (.094, .036, .070), .04); e_('jaw', (.185, -.150, .0), (.090, .065, .140), .05)
+b.slab('head', h(0, .015, -.18), h(0, -.015, .36), .350 * H, .215 * H, V(0, 1, .05), .46, .08 * H); e_('head', (.255, .010, -.160), (.125, .100, .120), .06); e_('head', (.235, -.080, .010), (.105, .085, .170), .06); b.slab('head', h(0, -.030, .28), h(0, -.080, .505), .185 * H, .092 * H, V(0, 1, .24), .50, .05 * H); e_('head', (0, -.112, .530), (.088, .034, .048), .03); c_('head', (0, -.018, .340), (0, -.066, .530), .052, .026, .035)
+c_('head', (.120, .082, .330), (.300, .092, .070), .036, .054, .05); e_('head', (.066, -.030, .440), (.032, .030, .052), .030)   # brow ridge, nostril swelling
+b.slab('jaw', h(0, -.170, -.06), h(0, -.172, .42), .260 * H, .110 * H, V(0, 1, 0), .30, .05 * H); e_('jaw', (0, -.172, .475), (.080, .032, .064), .04); e_('jaw', (.185, -.150, .0), (.090, .065, .140), .05)
 b.cut('head', h(.300, .018, .205), V(.080, .062, .120) * H, .06 * H, rot(0, 66))   # the socket
-K.nz = .60; K.freeze(); NO, NN = K.hit(h(.066, -.012, .42), V(.60, .22, 1), .4); b.cut('head', NO, V(.026, .018, .030) * H, .012 * H, align(NN)[:, [0, 2, 1]])
+K.nz = .60; K.freeze(); NO, NN = K.hit(h(.060, -.030, .42), V(.85, .10, .85), .4); b.cut('head', NO, V(.022, .016, .026) * H, .010 * H, align(NN)[:, [0, 2, 1]])
 K.mouth(-.128, .16, .66, .0060, .32, 2., .02)
-K.look('guard', at=(.262, .016, .190), look=(.82, .10, .56), size=.092, top='#0c6e72', low='#58e6d0', tilt=0, lid=.018, slit=.30, tall=.80, iris=(.02, -.10, .46), glow=.6, lash='#0f0b0a', pupil='#07100f')
+K.look('guard', at=(.262, .016, .190), look=(.82, .10, .56), size=.104, top='#0c6e72', low='#58e6d0', tilt=0, lid=.018, slit=.30, tall=.80, iris=(.02, -.10, .46), glow=.6, lash='#0f0b0a', pupil='#07100f')
 K.freeze()
 # ================================================================ the shell: rows run round the body, columns run from neck to tail and shrink with it
 ZG = np.linspace(-2.6, 1.4, 161); YC = lambda z: np.interp(z, [-2.6, -1.4, -.9, 1.0, 1.4], [.69, .69, .60, .55, .54])
@@ -119,8 +129,8 @@ def tilepaint(P, N):
     ins = np.abs(sd + .30 * r); line = smooth(.0050, .0018, ins) * (r > .045); c = c * (1 - .46 * line)[:, None]; c = c * (1 - .16 * smooth(-.30, -.36, sd / r) * (r > .045))[:, None]; l, _, e = cracks(A, .30, 21, .5, .010); l = l * (id_ > .45); c = c * (1 - .5 * l)[:, None]; c = c * lerp(.42, 1., smooth(.004, -.012, sd))[:, None]
     return c, h_ - .0055 * line - .004 * l, np.full(len(P), .72), c * 0
 def tileheight(P):
-    A = abx(P); sd, x, y, i, j, r = tile(P); id_ = hash1(i, j, i * 0 + 3); k = np.clip(r / .13, .25, 1.15); keel = np.clip(1 - np.abs(x) * 1.15, 0, 1) ** 1.15 * (.35 + .65 * smooth(-1., .8, y)); return k * (.040 + .014 * (id_ - .5) + .012 * y + .034 * keel) + .016 * k * facet(A, 9., 31) - .007 * smooth(.012, .004, np.abs(sd + .30 * r)) * (r > .06) + .006
-BANDS = [('neck', 0, 2), ('chest', 2, 5), ('spine', 5, 7), ('hips', 7, 10), ('tail0', 10, 11), ('tail1', 11, 13), ('tail2', 13, 15), ('tail3', 15, 17), ('tail4', 17, 18)]; TB = dict(neck=5200, chest=12500, spine=9000, hips=12500, tail0=2600, tail1=2600, tail2=2200, tail3=1700, tail4=800)
+    A = abx(P); sd, x, y, i, j, r = tile(P); id_ = hash1(i, j, i * 0 + 3); k = np.clip(r / .13, .42, 1.15); keel = np.clip(1 - np.abs(x) * 1.15, 0, 1) ** 1.15 * (.35 + .65 * smooth(-1., .8, y)); return k * (.040 + .014 * (id_ - .5) + .012 * y + .034 * keel) + .016 * k * facet(A, 9., 31) - .007 * smooth(.012, .004, np.abs(sd + .30 * r)) * (r > .06) + .006
+BANDS = [('neck', 0, 1), ('chest', 1, 5), ('spine', 5, 7), ('hips', 7, 10), ('tail0', 10, 11), ('tail1', 11, 13), ('tail2', 13, 15), ('tail3', 15, 17), ('tail4', 17, 18)]; TB = dict(neck=2600, chest=15000, spine=9000, hips=12500, tail0=2600, tail1=2600, tail2=2200, tail3=1700, tail4=800)
 def band(i): return next(q for q, a, c in BANDS if a <= i < c)
 for bone, i0, i1 in BANDS[:2] if os.environ.get('HEAD') else BANDS:
     def reg(P, i0=i0, i1=i1): q = tile(P); return np.where((q[3] >= i0) & (q[3] < i1), q[0], .05)
@@ -143,7 +153,7 @@ def merlon(p, d, L_, w, t_, bone, back=(0, 0, -1), pal=CRE, root=BRI, bend=.22):
 SP = [.12, .16, .25, .30, .31, .30, .29, .29, .25, .19, .17, .15, .14, .125, .11, .10, 0, 0]
 for i in range(NR):
     if not SP[i]: continue
-    zc = (ROW[i] + ROW[i + 1]) / 2; L_ = ROW[i] - ROW[i + 1]; z1 = zc - .12; p, n, z = at_shell(zc, EDGE(z1) + .05); merlon(p, unit(n * V(1, .3, 1)) + V(0, .16, -.26), SP[i], L_ * .44, L_ * .27, band(i))
+    zc = (ROW[i] + ROW[i + 1]) / 2; L_ = ROW[i] - ROW[i + 1]; z1 = zc - .12; p, n, z = at_shell(zc, EDGE(z1) + .05); merlon(p + n * .012, unit(n * V(1, .3, 1)) + V(0, .16, -.26), SP[i], L_ * .44, L_ * .27, band(i))
 # ================================================================ the club: a ring of fitted blocks with the wrecking ball held inside
 RR, RB = .365, .285
 def cpol(P): A = abx(P) - CL; r = np.hypot(A[:, 1], A[:, 2]); return A, r, np.arctan2(A[:, 1], A[:, 2])
@@ -157,21 +167,32 @@ def ballpaint(P, N):
     A = abx(P); d = unit3(A - CL); _, i, e = cracks(d * .30, .165, 12, .10); c, h_ = stonecol(A, N, BRI, 15); c = c * (.82 + .32 * i)[:, None] * lerp(.34, 1., smooth(.03, .20, e))[:, None]; c = mix(c, BRI[3], smooth(.45, .9, e) * smooth(.4, .7, noise3(A, 14., 2)) * .35); return c, h_, np.full(len(P), .70), c * 0
 K.solid(ringsdf, CL - V(0, .50, .50), CL + V(.24, .50, .50), 'tail4', ringpaint, 5200, 28.); K.solid(ballsdf, CL - V(0, .37, .37), CL + V(.44, .37, .37), 'tail4', ballpaint, 4200, 28.)
 # ================================================================ skull roof, eyelids, beak, cheek horns
-def roof(P): q = hq(P); return np.maximum(poly(q[:, 2], q[:, 0], [(-.32, -.1), (-.32, .30), (-.12, .335), (.06, .285), (.22, .200), (.36, .135), (.42, .07), (.43, -.1)]), (.045 - .16 * np.clip(q[:, 2] - .1, 0, 1) - q[:, 1])) * H
-def roofcell(P): A = abx(P) * V(1, .55, 1); return cracks(A, .125, 33, .10)
-def roofreg(P): _, _, e = roofcell(P); return smax(.0045 - .060 * e, roof(P), .012)
-def roofpaint(P, N): A = abx(P); _, i, e = roofcell(P); m = (i > .70)[:, None]; c1, h1 = stonecol(A, N, OCH, 5); c2, _ = stonecol(A, N, BRI, 7); c = np.where(m, c2, c1) * (.86 + .28 * i)[:, None] * lerp(.45, 1., smooth(.16, .42, e))[:, None]; return c, h1, np.full(len(P), .72), c * 0
-K.slabon(roofreg, lambda P: .016 + .012 * roofcell(P)[1] + .014 * smooth(.1, .7, roofcell(P)[2]) + .008 * facet(abx(P), 14., 35), 'head', ((0, h(0, -.06, 0)[1], h(0, 0, -.32)[2]), (.34, h(0, .32, 0)[1], h(0, 0, .46)[2])), roofpaint, 5200, round_=.012, ang=30.)
-def lidreg(P): D = K.dec[0]; v = abx(P) - D['o']; x, y = (v @ D['u']) / D['z'], (v @ D['v']) / D['z']; return np.maximum(np.maximum(np.hypot((x - .02) / 1.50, (y - .30) / .62) - 1, .20 - .10 * x * x - y), np.abs(v @ D['d']) / .12 - 1) * D['z'] * .5
-def lidpaint(P, N): A = abx(P); c, h_ = stonecol(A, N, OCH, 7); return c * .86, h_, np.full(len(P), .72), c * 0
-K.slabon(lidreg, lambda P: .022 + .006 * facet(abx(P), 14., 37), 'head', (h(.10, -.04, .02), h(.40, .24, .40)), lidpaint, 1500, mirror=True, round_=.016, ang=30.)
-def bk(P): q = hq(P); return q[:, 2] - .470 + 1.5 * np.clip(q[:, 1] + .088 - .040 * np.exp(-(q[:, 0] / .035) ** 2), 0, 1) + .12 * q[:, 0]     # how far in front of the root of the sheath; a tongue of horn runs up the middle
-def beakpaint(P, N): A = abx(P); q = hq(P); t = smooth(-.005, .115, bk(P)); f = noise3(np.c_[np.arctan2(A[:, 0], .3) * 1.4, A[:, 1] * .25, A[:, 1] * 0], 22., 3) - .5; c = ramp(['#6e5136', '#b4966a', '#d9c598', '#b0936a', '#5a3f2c'], np.clip(t + .30 * f, 0, 1)); g = .5 + .5 * np.sin(bk(P) * 190 + 5 * f); return c * (1 - .16 * g + .3 * f)[:, None], .0022 * f - .0012 * g, np.full(len(P), .50), c * 0
-K.slabon(lambda P: np.maximum(-bk(P), (K.my(P) - P[:, 1]) / H - .010) * H, lambda P: .006 + .010 * smooth(.0, .06, bk(P)), 'head', ((0, h(0, -.22, 0)[1], h(0, 0, .40)[2]), (.24, h(0, .08, 0)[1], h(0, 0, .72)[2])), beakpaint, 1600, round_=.008, ang=34.)
+def roof(P): q = hq(P); return np.maximum(poly(q[:, 2], q[:, 0], [(-.32, -.1), (-.32, .30), (-.12, .335), (.06, .285), (.20, .200), (.32, .128), (.44, .074), (.515, .045), (.525, -.1)]), (.045 - .24 * np.clip(q[:, 2] - .1, 0, 1) - q[:, 1])) * H
+def roofcell(P): q = hq(P); k = lerp(1., 1.7, smooth(.10, .50, q[:, 2])); return cracks(np.c_[q[:, 0] * k, q[:, 1] * .5, q[:, 2] * lerp(1., 1.25, smooth(.1, .5, q[:, 2]))], .125, 33, .10)
+def roofreg(P): _, _, e = roofcell(P); return smax(.0045 - .060 * e, roof(P), .030)
+def roofpaint(P, N): A = abx(P); _, i, e = roofcell(P); m = ((i > .74) | (np.abs(P[:, 0]) < .035 * H))[:, None]; c1, h1 = stonecol(A, N, OCH, 5); c2, _ = stonecol(A, N, BRI, 7); c = np.where(m, c2, c1) * (.86 + .28 * i)[:, None] * lerp(.45, 1., smooth(.16, .42, e))[:, None]; return c, h1, np.full(len(P), .72), c * 0
+K.slabon(roofreg, lambda P: .016 + .012 * roofcell(P)[1] + .014 * smooth(.1, .7, roofcell(P)[2]) + .008 * facet(abx(P), 14., 35), 'head', ((0, h(0, -.14, 0)[1], h(0, 0, -.32)[2]), (.34, h(0, .32, 0)[1], h(0, 0, .56)[2])), roofpaint, 5600, round_=.012, ang=30.)
+def rbox(x, y, a, c, r): qx, qy = np.abs(x) - a + r, np.abs(y) - c + r; return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
+def lidreg(P): D = K.dec[0]; v = abx(P) - D['o']; x, y = (v @ D['u']) / D['z'], (v @ D['v']) / D['z']; return np.maximum(smax(rbox(x - .10 + .16 * y, y - .80, 1.36, .56, .34), .22 - .10 * x * x - y, .16), np.abs(v @ D['d']) / .14 - 1) * D['z']
+def lidpaint(P, N): A = abx(P); c, h_ = stonecol(A, N, BRI, 7); d = lidreg(P); c = mix(c, BRI[3], smooth(-.012, -.003, d) * .35) * (1 - .40 * smooth(.0035, .0012, np.abs(d + .020)))[:, None]; return c, h_, np.full(len(P), .72), c * 0
+K.slabon(lidreg, lambda P: .017 + .012 * facet(abx(P), 11., 37) - .004 * smooth(.006, .002, np.abs(lidreg(P) + .020)), 'head', (h(.08, -.04, .0), h(.42, .24, .42)), lidpaint, 1700, mirror=True, round_=.014, ang=30.)
+def scutes(items, bone, tris, th=.016):
+    """A few small tiles set in the skin. items: (origin, ray, flow, half width, half length, brick?)"""
+    Q = []
+    for o, d, fl, a, c, m in items: p, n = K.hit(V(*o), V(*d), .8); f_ = unit(V(*fl) - n * np.dot(V(*fl), n)); Q.append((p, n, f_, np.cross(n, f_), a, c, m))
+    D_ = lambda P: np.stack([np.maximum(rbox((abx(P) - p) @ s_, (abx(P) - p) @ f_, a, c, .55 * min(a, c)), np.abs((abx(P) - p) @ n) - .06) for p, n, f_, s_, a, c, m in Q], 1)
+    def paint(P, N): A = abx(P); d = D_(P); j = d.argmin(1); d = d.min(1); c1, h_ = stonecol(A, N, OCH, 5); c2, _ = stonecol(A, N, BRI, 7); m = np.array([q[6] for q in Q], bool)[j][:, None]; c = np.where(m, c2, c1); c = mix(c, np.where(m, BRI[3], OCH[3]), smooth(-.009, -.003, d) * .30) * lerp(.40, 1., smooth(.003, -.006, d))[:, None]; return c, h_, np.full(len(P), .72), c * 0
+    P0 = np.array([q[0] for q in Q]); r = max(max(q[4], q[5]) for q in Q) * 1.5 + .05; K.slabon(lambda P: D_(P).min(1), lambda P: th + .010 * facet(abx(P), 12., 51), bone, (np.maximum(P0.min(0) - r, [0, 0, -9]), P0.max(0) + r), paint, tris, mirror=True, round_=.014, ang=30.)
+scutes([(lerp(F_[1], F_[2], t) + V(-.05, 0, 0), (1, .1, .30), (0, -1, .2), a, a * .92, m) for t, a, m in ((.0, .072, 0), (.70, .056, 1), (1.24, .040, 0))], 'fbR', 900)
+scutes([(lerp(R_[0], R_[1], t) + V(-.05, 0, .02), (1, .1, .05), (0, -1, .5), a, a * .92, m) for t, a, m in ((.50, .084, 0), (1.06, .070, 1))], 'baR', 900)
+scutes([(lerp(R_[1], R_[2], t) + V(-.05, 0, -.02), (1, .1, .05), (0, -1, -.4), a, a * .92, m) for t, a, m in ((.56, .054, 0), (1.08, .042, 0))], 'bbR', 700)
+def bk(P): q = hq(P); return q[:, 2] - .430 - 1.6 * np.clip(q[:, 1] + .098 - .040 * np.exp(-(q[:, 0] / .035) ** 2), 0, 1) + .12 * q[:, 0]     # how far in front of the root of the sheath; a tongue of horn runs up the middle
+def beakpaint(P, N): A = abx(P); q = hq(P); t = smooth(-.005, .150, bk(P)); f = noise3(np.c_[np.arctan2(A[:, 0], .3) * 1.4, A[:, 1] * .25, A[:, 1] * 0], 22., 3) - .5; c = ramp(['#7d6040', '#c0a578', '#dfcca0', '#d3ba8c', '#a98a5e', '#5a4030'], np.clip(t + .22 * f, 0, 1)); g = .5 + .5 * np.sin(bk(P) * 190 + 5 * f); return c * (1 - .16 * g + .3 * f)[:, None], .0022 * f - .0012 * g, np.full(len(P), .50), c * 0
+K.slabon(lambda P: np.maximum(-bk(P), (K.my(P) - P[:, 1]) / H - .010 - .020 * np.exp(-(hq(P)[:, 0] / .040) ** 2) * smooth(.46, .53, hq(P)[:, 2])) * H, lambda P: .006 + .010 * smooth(.0, .06, bk(P)), 'head', ((0, h(0, -.22, 0)[1], h(0, 0, .40)[2]), (.24, h(0, .08, 0)[1], h(0, 0, .72)[2])), beakpaint, 1600, round_=.008, ang=34.)
 K.slabon(lambda P: np.maximum(-bk(P) + .015, (P[:, 1] - K.my(P)) / H + .010) * H, lambda P: .004 + .008 * smooth(.0, .06, bk(P)), 'jaw', ((0, h(0, -.30, 0)[1], h(0, 0, .40)[2]), (.24, h(0, -.08, 0)[1], h(0, 0, .72)[2])), beakpaint, 1000, round_=.008, ang=34.)
 for o, d, L_, w in (((.10, .020, -.19), (.86, .26, -.50), .230, .088), ((.10, -.085, -.02), (.90, -.34, -.30), .165, .070)): p, n = K.hit(h(*o), V(*d) * V(1, .3, .6), .6); merlon(p, d, L_ * H, w * H, w * .72 * H, 'head', bend=.20)
-K.pal('nail', ['#3a281c', '#8a6e4a', '#cdb58a'], rough=.55)
-for bone, q, a, w in NAILS: K.ball(q, .050 * w, 'nail', bone, sq=(1.02, .92, .66), R=rot(-20, np.degrees(a)))
+K.pal('nail', ['#33241a', '#6b5238', '#a88c62'], rough=.55)
+for bone, q, a, w in NAILS: K.ball(q - V(np.sin(a), 0, np.cos(a)) * .010, .053 * w, 'nail', bone, sq=(1.05, .80, .62), R=rot(-20, np.degrees(a)))
 # ================================================================ hide: warm sand-brown, pale underneath, dusty feet
 K.coat('#6b4a33', '#7a5639', '#c4a06c', 'plain', .050, 1., tone=.30, rough=.78, mouthc='#2c1618', marks=[K.m_below('#a07c50', .30, .16, .0), K.m_below('#6a4c32', .07, .05, .0), K.m_head('#4a3024', (.25, .03, .20), (.13, .12, .17), .5)])
 # ================================================================ pose: it has stopped, turned its head to look at you, and lifted the tail

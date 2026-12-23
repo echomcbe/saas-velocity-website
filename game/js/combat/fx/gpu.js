@@ -3,7 +3,7 @@ import * as THREE from 'three';
 
 export const U = {
   uT: { value: 0 }, uNoise: { value: null }, uSpr: { value: null }, uSig: { value: null }, uGround: { value: null },
-  uSunD: { value: new THREE.Vector3(0.4, 0.8, 0.3) }, uSunC: { value: new THREE.Color(1, 0.95, 0.85) }, uAmbC: { value: new THREE.Color(0.45, 0.5, 0.55) },
+  uSunD: { value: new THREE.Vector3(0.4, 0.8, 0.3) }, uSunC: { value: new THREE.Color(1, 0.95, 0.85) }, uPaint: { value: new THREE.Vector2(0, 1) }, uAmbC: { value: new THREE.Color(0.45, 0.5, 0.55) },
 };
 export const PATCHES = 8, PN = 17; // ground tiles: 8 x 8 of 17 x 17 heights
 
@@ -11,7 +11,7 @@ export const COMMON = /* glsl */`
 precision highp float; precision highp int;
 #define PI 3.14159265
 #define TAU 6.2831853
-uniform float uT; uniform sampler2D uNoise,uSpr,uSig; uniform vec3 uSunD,uSunC,uAmbC;
+uniform float uT; uniform sampler2D uNoise,uSpr,uSig; uniform vec3 uSunD,uSunC,uAmbC; uniform vec2 uPaint;
 float h1(float n){ return fract(sin(n*127.1+3.7)*43758.5453); }
 mat2 rot(float a){ float c=cos(a),s=sin(a); return mat2(c,-s,s,c); }
 vec4 nz(vec2 p){ return texture2D(uNoise,p); }
@@ -27,7 +27,9 @@ float outc(float x){ x=1.-clamp(x,0.,1.); return 1.-x*x*x; }
 `;
 export const FRAG = COMMON + /* glsl */`
 // c = light or paint colour, a = cover, add = 0 paint .. 1 pure light. Blending is ONE, ONE_MINUS_SRC_ALPHA, so paint and light share one draw call.
-void put(vec3 c,float a,float add){ a=clamp(a,0.,1.); if(a<.004) discard;
+// uPaint: x = how pale the sunlit floor is (snow, sand, white stone): colours get deeper and cover more, so that light on white still reads. y = how much light may shine through
+void put(vec3 c,float a,float add){ a=clamp(a,0.,1.); if(a<.004) discard; add*=uPaint.y;
+  if(uPaint.x>.01){ c=max(c,0.); float m=max(max(c.r,c.g),max(c.b,1e-3)); c=pow(max(c/m,1e-4),vec3(1.+2.2*uPaint.x))*m*(1.-.28*uPaint.x); a=mix(a,a*(2.-a),uPaint.x*.8); }
   #if defined(TONE_MAPPING)
   c=toneMapping(c);
   #endif

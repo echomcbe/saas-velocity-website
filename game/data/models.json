@@ -1147,7 +1147,7 @@
  "dark_01": {
   "file": "assets/creatures/dark_01.glb",
   "far": "assets/creatures/dark_01_far.glb",
-  "tris": 25999,
+  "tris": 25998,
   "head": [
    0,
    1.235,

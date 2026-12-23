@@ -15,7 +15,7 @@ import { Keys } from './keys.js';
 import { Hud } from './hud.js';
 import { Battle } from './battle.js';
 
-const PARTS = [['talk', './talk.js', 'Talk'], ['stage', './stage.js', 'Stage'], ['wmap', './map.js', 'WorldMap'], ['teach', './teach.js', 'Teach'], ['touch', './touch.js', 'Touch'], ['field', './field.js', 'Field'], ['builder', './builder.js', 'Builder'], ['match', './match.js', 'Match'], ['pages', './pages.js', 'Pages'], ['front', './title.js', 'Title']];
+const PARTS = [['talk', './talk.js', 'Talk'], ['stage', './stage.js', 'Stage'], ['wmap', './map.js', 'WorldMap'], ['teach', './teach.js', 'Teach'], ['touch', './touch.js', 'Touch'], ['field', './field.js', 'Field'], ['wild', './wild.js', 'Wild'], ['builder', './builder.js', 'Builder'], ['match', './match.js', 'Match'], ['pages', './pages.js', 'Pages'], ['front', './title.js', 'Title']];
 
 export class UI {
   constructor(game) { this.g = game; this.S = new State(game); this.time = 0; this.rem = 16; this.current = null; this.timers = []; this.bigs = new Map(); this.seen = {}; this.known = {}; this.cine = 0; this.lowT = 0; this.caught = {}; this.teams = []; this.S.ui = this; }
@@ -114,7 +114,7 @@ export class UI {
     this.time += dt; const g = this.g, I = g.input; if (this.later?.length) for (let i = this.later.length - 1; i >= 0; i--) if (g.frame >= this.later[i][1]) { I.setAction(this.later[i][0], false); this.later.splice(i, 1); }
     for (let i = this.timers.length - 1; i >= 0; i--) if (this.time >= this.timers[i].end) { const t = this.timers.splice(i, 1)[0]; t.f(); }
     this.keys.pad(dt); this.hotkeys(I);
-    if (!g.paused && this.current !== 'title') { this.hud.update(dt); this.battle.update(dt); this.teach?.update(dt); this.touch?.update?.(dt); this.field?.update(dt); if (!this.g.building?.hud) this.builder?.update(dt); this.match?.update(dt); if (!this.current) this.played = (this.played || 0) + dt; } const hot = !!this.g.combat?.inFight || !!this.g.combat?.boss; if (hot !== this.hot) { this.hot = hot; this.root.toggleAttribute('data-fight', hot); } this.hud.age(); this.talk?.update?.(dt); this.pages?.update?.(dt); this.front?.update?.(dt); this.stage?.update?.(dt); this.wmap?.update?.(dt);
+    if (!g.paused && this.current !== 'title') { this.hud.update(dt); this.battle.update(dt); this.teach?.update(dt); this.touch?.update?.(dt); this.field?.update(dt); this.wild?.update(dt); if (!this.g.building?.hud) this.builder?.update(dt); this.match?.update(dt); if (!this.current) this.played = (this.played || 0) + dt; } const hot = !!this.g.combat?.inFight || !!this.g.combat?.boss; if (hot !== this.hot) { this.hot = hot; this.root.toggleAttribute('data-fight', hot); } this.hud.age(); this.talk?.update?.(dt); this.pages?.update?.(dt); this.front?.update?.(dt); this.stage?.update?.(dt); this.wmap?.update?.(dt);
     this.painT = Math.max(0, (this.painT || 0) - dt * 1.7); css(this.pain, 'opacity', (Math.max(this.painT, (this.lowK || 0) * (0.5 + 0.18 * Math.sin(this.time * 4))) || 0).toFixed(2));
   }
   hotkeys(I) {

@@ -2,7 +2,7 @@
 //   rings.charms  have(id) free(id) canCraft(id) craft(id) icon(id) attach(uid,id,slot) detach(uid,slot) mods(uid) -> list for js/combat/mods.js   life(uid) -> small helps outside fights
 //   Every trinket and every material is a normal item in the story's bag, so quests, chests and shops give them like anything else. Class materials (m_fire ...) fall from wild creatures of that class.
 import * as THREE from 'three';
-import { buildCharm, charmIcon } from './ringmodel.js';
+import { buildCharm, charmIcon, warmRing } from './ringmodel.js';
 import { Jewel, S, materials, lerp, clamp, TAU } from './designs/kit.js';
 import { rope } from './designs/parts.js';
 import { M } from './designs/kit.js';
@@ -68,9 +68,11 @@ export class Trinkets {
     for (const r of R.owned) { if (!r.trinkets?.some?.(Boolean)) { if (this.care.has(r.uid)) this.care.delete(r.uid); continue; } const L = this.life(r.uid), was = this.care.get(r.uid);
       if (was && dt > 0) { const dh = r.hunger - was.h, dr = was.r - r.rest, db = r.bond - was.b; if (L.hunger && dh > 0 && dh < 3) r.hunger -= dh * Math.min(0.7, L.hunger); if (L.rest && dr > 0 && dr < 3) r.rest += dr * Math.min(0.7, L.rest); if (L.bond && db > 0 && db < 12) r.bond = clamp(r.bond + db * L.bond, 0, 100); if (L.mend && !g.combat?.active && !R.bodyOf(r)) this.mend(L.mend * dt * 0.0022); }
       this.care.set(r.uid, { h: r.hunger, r: r.rest, b: r.bond }); }
-    if (this.byId.t_ear_plugs) this.winnie(); const seen = this.seen ||= new Set(); seen.clear(); for (const r of R.owned) { const c = R.bodyOf(r); if (c && c.view) { seen.add(c); this.dress(c, r.trinkets, r); } }
+    this.warm(); if (this.byId.t_ear_plugs) this.winnie(); const seen = this.seen ||= new Set(); seen.clear(); for (const r of R.owned) { const c = R.bodyOf(r); if (c && c.view) { seen.add(c); this.dress(c, r.trinkets, r); } }
     for (const c of g.creatures?.list || []) { if (c.data?.variant) R.smithy?.paint(c); if (c.trinkets && !seen.has(c) && c.view && c.alive !== false) { seen.add(c); this.dress(c, c.trinkets, null); } } for (const [c, b] of this.bodies) if (!seen.has(c)) { this.undress(b); this.bodies.delete(c); }
   }
+  /** The three rings at your belt are cut before you need them: one at a time, in a quiet moment. */
+  warm() { const g = this.g, R = this.rings; if (this.warming || g.combat?.active || g.paused) return; for (const u of R.equipped || NONE) { const r = u && R.get?.(u), d = r && g.data.byId[r.id]; if (!d) continue; const k = r.id + '|' + (r.stage || 1); if (this.warmed === undefined) this.warmed = new Set(); if (this.warmed.has(k)) continue; this.warmed.add(k); this.warming = true; const go = () => { this.warming = false; try { warmRing(d, r.stage || 1); } catch (e) { /* it is built when it is thrown */ } }; if (globalThis.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 200); return; } }
   mend(k) { let low = null; for (const r of this.rings.owned) if (r.hp > 0 && r.hp < 1 && !this.rings.bodyOf(r) && (!low || r.hp < low.hp)) low = r; if (low) low.hp = Math.min(1, low.hp + k); }
   dress(c, list, r) {
     const root = c.view.root, info = c.view.info, sig = (list || NONE).map((q) => q?.id || q || '').join('|'); let b = this.bodies.get(c); if (!b) this.bodies.set(c, (b = { c, root: null, sig: '', parts: [], pw: null }));

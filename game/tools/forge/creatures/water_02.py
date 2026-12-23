@@ -29,11 +29,13 @@ class Stroke:
 LV = 1.30   # metres of skin from back to belly at the thickest part
 class Orca(Beast):
     def _pal(s, p, t, x, P, N, wob=0.): return p['fn'](t, x, P, N) if p.get('fn') else super()._pal(p, t, x, P, N, wob)
-    def _skin(s, P, N): c, hm, ro, em = super()._skin(P, N); f = getattr(s, 'fr', 0.); return c, hm + s.rel, np.where(s.cut > .5, .36, ro), em
+    def _skin(s, P, N):
+        c, hm, ro, em = super()._skin(P, N); w = np.stack([noise3(P + o, 1.5, 2) for o in (0., 9.)], 1) - .5; Q = np.c_[P[:, 0] + .5 * w[:, 0], P[:, 1] * .4, P[:, 2] + .5 * w[:, 1]]; l = .65 * smooth(.20, .0, cracks(Q, .27, 5, .5)[2]) ** 1.6 + .35 * smooth(.22, .0, cracks(Q + 3., .17, 9, .5)[2]) ** 1.6
+        l = l * smooth(.15, .85, N[:, 1]); c = mix(c, X('#6fb9e0'), l * .17 * (1 - .75 * getattr(s, 'limb', np.zeros(len(c))))); return c, hm + s.rel, np.where(s.cut > .5, .36, ro), em
     def _eyes(s, *a, **k): e = super()._eyes(*a, **k); e['rough'] = .8; return e      # the wet highlight is painted
 K = Orca('water_02'); K.lift = .75; K.alive = .55; K.shade = (.56, .64, .86); b = K.b; B = b.bone
 # ------------------------------------------------ the body: nose to tail, z, y, half width, half height
-ST = np.array([(1.800, 1.180, .084, .072), (1.670, 1.206, .166, .138), (1.470, 1.246, .248, .218), (1.220, 1.284, .322, .312), (.920, 1.300, .385, .400), (.520, 1.300, .432, .455), (.080, 1.300, .430, .465), (-.380, 1.300, .360, .425), (-.800, 1.302, .245, .325), (-1.180, 1.310, .140, .215), (-1.480, 1.322, .078, .135), (-1.700, 1.330, .055, .080)])
+ST = np.array([(1.785, 1.178, .090, .080), (1.660, 1.206, .176, .152), (1.470, 1.246, .252, .232), (1.220, 1.284, .322, .312), (.920, 1.300, .385, .400), (.520, 1.300, .432, .455), (.080, 1.300, .430, .465), (-.380, 1.300, .360, .425), (-.800, 1.302, .245, .325), (-1.180, 1.310, .140, .215), (-1.480, 1.322, .078, .135), (-1.700, 1.330, .055, .080)])
 M_ = 900; q_ = np.linspace(0, len(ST) - 1, M_); from scipy.interpolate import PchipInterpolator as PI
 CZ, CY, CW, CH = [PI(range(len(ST)), ST[:, i])(q_) for i in range(4)]; atz = lambda z, A_: np.interp(-np.asarray(z), -CZ, A_)
 K.H = H = 1.0; K.hc = V(0, YC, 1.26); K.S, K.L = 1.2, 1.; K.nk = [V(0, YC, 1.0)]; K.nb = V(0, YC, .9); K.tail = [V(0, YC, -1.6)] * 2; h = K.h
@@ -52,8 +54,8 @@ b.ell('body0', (.250, 1.200, .800), (.150, .190, .260), .12, rot(-14)); b.ell('b
 b.slab('body1', V(0, 1.66, .22), V(0, 1.70, -.26), .16, .15, V(0, 1, 0), .62, .12)
 # the head: a quiet dark brow over a small eye, the mouth line that runs back and lifts under it
 EY = V(.285, .004, .085); b.cut('head', h(.345, .014, .095), np.array([.052, .052, .092]), .050, rot(0, 14, 0))
-K.nz = .56; K.nos = []; K.mouth(-.146, .070, .58, .0050, .34, 9.5, .040)
-c_('jaw', (0, -.205, .06), (0, -.170, .40), .105, .060, .08)
+K.nz = .56; K.nos = []; K.mouth(-.146, .070, .57, .0050, .34, 9.5, .040)
+c_('jaw', (0, -.225, .06), (0, -.200, .42), .115, .070, .08)
 K.look('calm', at=tuple(EY), look=(.90, .06, .42), size=.098, top='#1a78a8', low='#c8ffff', tilt=9, lid=0)
 E_ = K.dec[-1]; tp = E_['shape'][:int(np.argmax(E_['shape'][:, 0])) + 1]; tc = catmull(np.c_[tp, tp[:, 0] * 0], 13)[:, :2] + V(0, .16); tq = K.drop(b.arrays(), E_['o'] + (E_['u'] * tc[:, :1] + E_['v'] * tc[:, 1:]) * E_['z'], E_['d']); tr = np.interp(np.linspace(0, 1, 13), [0, .3, .65, 1], [.004, .014, .017, .005])
 for i in range(12): b.cap('head', tq[i] - E_['d'] * tr[i] * .30, tq[i + 1] - E_['d'] * tr[i + 1] * .30, tr[i], tr[i + 1], .022)
@@ -70,13 +72,13 @@ def fine(P_, W_): t = np.linspace(0, 24, 721); return np.stack([PI(range(25), P_
 PFf, PWf = fine(PF, PW); FPf, FWf = fine(FP, FW)
 def on(z, v): a = v * np.pi; zc = V(0, float(atz(z, CY)), z); return K.hit(zc, V(np.sin(a), np.cos(a) * float(atz(z, CH) / atz(z, CW)), 0), .9)
 # ------------------------------------------------ smooth plates, grown and few: the war mark over the eye and three at the shoulder
-def shield(st, bone, i0=16, i1=470, n=15, lift=.010, flat=.26):
+def shield(st, bone, i0=16, i1=470, n=44, lift=.010, flat=.26, k=.016):
     """A smooth plate that swells out of the skin exactly under a painted stroke."""
     js = np.linspace(i0, i1, n + 1).astype(int); Q = [on(st.c[j, 0], st.c[j, 1] / LV) for j in js]
-    for i in range(n): (p, m), (p1, m1) = Q[i], Q[i + 1]; b.slab(bone(st.c[js[i], 0]), p - m * lift, p1 - m1 * lift, st.w[js[i]] * 1.03, st.w[js[i + 1]] * 1.03, unit(m + m1), flat, .016)
-MARK = Stroke([(1.275, .585), (1.385, .560), (1.440, .490), (1.395, .405), (1.250, .345), (1.050, .312), (.830, .300), (.620, .312)], [.003, .008, .016, .048, .078, .074, .042, .004], .66, 3., 5.); shield(MARK, lambda z: 'head' if z > 1.10 else 'body0', 120, 430)
+    for i in range(n): (p, m), (p1, m1) = Q[i], Q[i + 1]; b.slab(bone(st.c[js[i], 0]), p - m * lift, p1 - m1 * lift, st.w[js[i]] * 1.03, st.w[js[i + 1]] * 1.03, unit(m + m1), flat, k)
+MARK = Stroke([(1.285, .640), (1.395, .615), (1.462, .545), (1.440, .440), (1.300, .358), (1.080, .316), (.850, .300), (.630, .310)], [.003, .008, .015, .040, .074, .076, .044, .004], .66, 3., 5.); shield(MARK, lambda z: 'head' if z > 1.10 else 'body0', 150, 440, lift=.007, flat=.19, k=.030)
 PLATE = [Stroke(q, [.010, .060 * k_, .070 * k_, .048 * k_, .004], 2., 4.) for q, k_ in (([(.860, .462), (.720, .428), (.510, .384), (.280, .344), (.070, .325)], 1.), ([(.880, .580), (.745, .548), (.545, .500), (.315, .452), (.110, .425)], .96), ([(.850, .694), (.735, .668), (.580, .620), (.400, .570), (.235, .535)], .78))]
-for q in PLATE: shield(q, lambda z: 'body0', 10, 480, 15, .012, .30)
+for q in PLATE: shield(q, lambda z: 'body0', 10, 480, 30, .012, .30)
 # ------------------------------------------------ the sabre
 def loft(L, T, th, pal, bone, M=54, N_=22, groove=None):
     """A blade between a front and a back edge: lens section with keen edges. Paint gets t (root to tip) and u (front to back)."""
@@ -98,10 +100,9 @@ def sabre(t, u, P, N):
 SL, SB = loft([(0, 1.585, .400), (0, 1.900, .285), (0, 2.260, .110), (0, 2.640, -.150), (0, 3.000, -.560)], [(0, 1.585, -.420), (0, 1.880, -.330), (0, 2.200, -.300), (0, 2.600, -.380), (0, 3.000, -.560)], .078, 'sabre', 'fin'); K.pals['sabre']['fn'] = sabre
 # ------------------------------------------------ teeth: a few, small, rooted behind the lip
 K.pal('tooth', ['#d9d2bd', '#fffdf4'])
-def fang(z, L_, r, up=False):
-    sg = 1 if up else -1; o = h(0, 0, z); y = K.my(o[None])[0]; p, n = K.hit(V(0, y - sg * .016, o[2]), V(1, 0, 0) , .5); n = unit(n * V(1, 0, 1)); t = V(0, sg, 0) + V(0, 0, .10); K.hard2([p - n * .011 - V(0, sg * .008, 0), p - n * .0050 + t * L_ * .35, p - n * .0045 + t * L_ * .72, p - n * .0080 + t * L_], np.array([r, r * .92, r * .55, r * .08]), 'tooth', 'jaw' if up else 'head', n=6, seg=7, up=(0, 0, 1))
-for z in np.linspace(.400, .165, 9): fang(z, .017 + .004 * np.sin((z - .165) / .235 * np.pi), .0058)
-for z in np.linspace(.386, .180, 8): fang(z, .015, .0052, True)
+def fang(z, L_, r):
+    o = h(0, 0, z); y = K.my(o[None])[0]; p, n = K.hit(V(0, y + .010, o[2]), V(1, 0, 0), .5); q, _ = K.hit(V(0, y - L_, o[2]), V(1, 0, 0), .5); n = unit(n * V(1, 0, 1)); K.hard2([p - n * .015, lerp(p, q, .30) - n * .0030, lerp(p, q, .66) + n * .0026, q + n * .0030 + V(0, 0, .002)], np.array([r, r, r * .66, r * .10]), 'tooth', 'head', n=6, seg=7, up=(0, 0, 1))
+for i, z in enumerate(np.linspace(.400, .160, 10)): fang(z, .0135 + .0045 * np.sin((z - .16) / .24 * np.pi) - .002 * (i % 2), .0056)
 # ------------------------------------------------ the tide: one current that leaves the painted wave, crosses the back, dives under and rises at the shoulder
 TN, TK = 150, 15
 def tide():
@@ -138,15 +139,15 @@ def coat(A, N, q, P):
     sh = np.exp(-(np.clip(sd, 0, 9) / .030)) * wm; c = mix(c, X('#a9c4da'), sh * .55); out = np.exp(-(np.clip(-sd, 0, 9) / .020)) * (1 - wm) * body * smooth(-1.65, -1.5, z); c = c * (1 - .55 * out)[:, None]
     a, t, xs = SADDLE(z, v); c = mix(c, mix(STEEL, X('#5b7ea3'), smooth(.2, 1., t)) * (1 + .25 * (fo - .5))[:, None], a * (1 - wm) * body * .92)
     a, t, _ = FLOW1(z, v); c = mix(c, STEEL, a * (1 - wm) * body * .90); a, t, _ = FLOW2(z, v); c = mix(c, CYAN * .75, a * (1 - wm) * body * .85)
-    a, t, xs = MARK(z, v); mk = a * body; c = mix(c, WHITE * (1 - .10 * np.clip(np.abs(xs), 0, 1))[:, None], mk); rel += -.0010 * smooth(.75, 1.05, np.abs(xs)) * smooth(1.5, 1.05, np.abs(xs)) * (t > .02) * (t < .9)
+    a, t, xs = MARK(z, v); ed = np.hypot((z - (K.hc[2] + EY[2])) / .092, (y - (K.hc[1] + EY[1]) - .010) / .066); mk = a * body * smooth(1.0, 1.12, ed); c = c * (1 - .45 * smooth(1.5, .8, ed) * body)[:, None]; c = mix(c, WHITE * (1 - .10 * np.clip(np.abs(xs), 0, 1))[:, None], mk); rel += -.0010 * smooth(.75, 1.05, np.abs(xs)) * smooth(1.5, 1.05, np.abs(xs)) * (t > .02) * (t < .9)
     for R in PLATE:
         a, t, xs = R(z, v); a = a * body; ax = np.abs(xs); pc = mix(NAVY, SEA, smooth(.0, 1., t) * .8) * (1 + .22 * (fo - .5))[:, None]; pc = mix(pc, STEEL, smooth(.74, .86, ax) * smooth(.0, .14, t) * .90); c = mix(c, pc, a); c = c * (1 - .5 * np.exp(-((ax - 1.06) / .07) ** 2) * (t > .01) * (t < .97) * body)[:, None]
     for R in SCAR: a, t, _ = R(z, v); c = mix(c, X('#9fb0c4'), a * body * .80); rel -= .0022 * a * body
     # paddles and flukes: dark, a steel brush edge along the front, faint finger bones; the flukes are white below
     if (limb > .01).any():
-        m = limb > .01; pf = m & (z > -.6); d, j = KD(PFf).query(A[pf]); i2 = np.clip(j, 5, 715); T = unit3(PFf[i2 + 5] - PFf[i2 - 5]); ch = unit3(np.cross(T, np.cross(V(0, 0, 1), T))); s_ = ((A[pf] - PFf[j]) * ch).sum(1) / np.maximum(PWf[j], .05); tt = j / 720; cc = navy(P[pf], N[pf]); fr = smooth(.70, .93, s_ + .10 * (fbm1(tt * 9, s_ * 2, 3.) - .5)); cc = mix(cc, STEEL, fr * smooth(.22, .50, tt) * .85); bo = np.max([np.exp(-((s_ - o - .10 * tt) / .045) ** 2) for o in (-.62, -.22, .18, .52)], 0) * smooth(.25, .45, tt) * smooth(1.02, .8, tt); cc = mix(cc, SEA, bo * .55); c[pf] = mix(c[pf], cc, limb[pf]); rel[pf] += .0030 * bo * limb[pf]
+        m = limb > .01; pf = m & (z > -.6); d, j = KD(PFf).query(A[pf]); i2 = np.clip(j, 5, 715); T = unit3(PFf[i2 + 5] - PFf[i2 - 5]); ch = unit3(np.cross(T, np.cross(V(0, 0, 1), T))); s_ = ((A[pf] - PFf[j]) * ch).sum(1) / np.maximum(PWf[j], .05); tt = j / 720; cc = navy(P[pf], N[pf]); fr = smooth(.70, .93, s_ + .10 * (fbm1(tt * 9, s_ * 2, 3.) - .5)); cc = mix(cc, STEEL, fr * smooth(.36, .62, tt) * .85); bo = np.max([np.exp(-((s_ - o - .10 * tt) / .045) ** 2) for o in (-.62, -.22, .18, .52)], 0) * smooth(.25, .45, tt) * smooth(1.02, .8, tt); cc = mix(cc, SEA, bo * .55); c[pf] = mix(c[pf], cc, limb[pf]); rel[pf] += .0030 * bo * limb[pf]
         fl = m & (z <= -.6); d, j = KD(FPf).query(A[fl]); s_ = (A[fl][:, 2] - FPf[j][:, 2]) / np.maximum(FWf[j], .02); tt = j / 720; cc = navy(P[fl], N[fl]); un = smooth(.05, -.30, N[fl][:, 1]) * smooth(.95, .72, np.abs(s_)); cc = mix(cc, wc[fl], un); fr = smooth(.62, .9, s_ + .1 * (fbm1(tt * 9, s_, 8.) - .5)); cc = mix(cc, STEEL, fr * smooth(.12, .4, tt) * .85); c[fl] = mix(c[fl], cc, limb[fl])
-    K.rel = rel; K.cut = np.maximum(wm, 0) * 0 + 1; return np.ones(n), c, 0.
+    K.rel = rel; K.limb = limb; K.cut = np.maximum(wm, 0) * 0 + 1; return np.ones(n), c, 0.
 def iris(x, y, shape, **k):
     """A real orca eye: dark, wet, with a cold ring of light and a soft level pupil, half hidden under a heavy lid."""
     n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 120)[:-1, :2]).reshape(n); ix, iy, ir = .10, -.06, .50; dx, dy = x - ix, y - iy; r = np.hypot(dx, dy) / ir; a = np.arctan2(dy, dx); fb = .5 + .5 * np.sin(a * 40 + 4 * np.sin(a * 5) + r * 3)
@@ -162,12 +163,12 @@ def write(path, bones, parts, **k):
     bi = {q[0]: i for i, q in enumerate(bones)}; v, w = parts[0]['v'], parts[0]['w'].copy(); names, _ = chainw(v[:2, 2]); ii = [bi[q] for q in names]; fi = bi['fin']; fin = w[:, fi] > .5; w[fin, bi['body1']] += w[fin, fi]; w[fin, fi] = 0; s = np.clip((v[:, 1] - 1.70) / 1.3, 0, 1); z = np.where(fin, np.clip(v[:, 2], lerp(-.42, -.12, s), lerp(.40, -.02, s)), v[:, 2]); t = w[:, ii].sum(1, keepdims=True); w[:, ii] = t * chainw(z)[1]
     m = fin & (s > .02); up = (smooth(.0, .5, s) * .999)[m]; w[m, :] *= (1 - up)[:, None]; w[m, fi] += up
     for n in ('pfa', 'fla'):   # shoulders and tail root spread like muscle
-        jt = np.array(bones[bi[n + 'R']][2], float) + V(.05, 0, 0); far = np.linalg.norm(np.c_[np.abs(v[:, 0]), v[:, 1:]] - jt, axis=1); near = np.nonzero(far < .40)[0]; U_, i0, iv = np.unique(np.round(v[near], 5), axis=0, return_index=True, return_inverse=True); wu = w[near][i0]; dd, kk = KD(U_).query(U_, k=40); gk = np.exp(-(dd / .045) ** 2); gk /= gk.sum(1, keepdims=True); fall = smooth(.36, .20, far[near][i0])[:, None]
-        for _ in range(8): wu = lerp(wu, (wu[kk] * gk[..., None]).sum(1), fall)
-        w[near] = wu[iv.ravel()]
+        jt = np.array(bones[bi[n + 'R']][2], float) + V(.05, 0, 0); far = np.linalg.norm(np.c_[np.abs(v[:, 0]), v[:, 1:]] - jt, axis=1); near = np.nonzero(far < .46)[0]; g = np.unique(np.floor(v[near] / .022).astype(int), axis=0, return_index=True)[1]; Q_ = v[near][g]; wu = w[near][g]; dd, kk = KD(Q_).query(Q_, k=24); gk = np.exp(-(dd / .045) ** 2); gk /= gk.sum(1, keepdims=True); fall = smooth(.44, .24, far[near][g])[:, None]
+        for _ in range(12): wu = lerp(wu, (wu[kk] * gk[..., None]).sum(1), fall)
+        dd, kk = KD(Q_).query(v[near], k=8); gk = np.exp(-(dd / .018) ** 2) + 1e-9; gk /= gk.sum(1, keepdims=True); w[near] = lerp(w[near], (wu[kk] * gk[..., None]).sum(1), smooth(.46, .40, far[near])[:, None])
     parts[0]['w'] = w; tv, tf, tuv = tidemesh(); tw = np.zeros((len(tv), len(bones)), np.float32); tw[:, ii] = chainw(tv[:, 2])[1]; col, em = tideimage(); water = dict(name='water', v=tv, n=normals(tv, tf), uv=tuv, f=tf, w=tw, color=col, emit=em, rough=.22, double=False); parts = [parts[0], water] + parts[1:]; WG0(path, bones, parts, **k)
     if WG0.__module__ == 'forge':  # the writer only knows cut-out alpha; water needs real transparency
         d = open(path, 'rb').read(); n = struct.unpack('<I', d[12:16])[0]; J = json.loads(d[20:20 + n]); [(m.update(alphaMode='BLEND'), m.pop('alphaCutoff', None)) for m in J['materials'] if m['name'] == 'water']; j = json.dumps(J, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); d = d[:8] + struct.pack('<I', 12 + 8 + len(j) + len(d) - 20 - n) + struct.pack('<I', len(j)) + b'JSON' + j + d[20 + n:]; open(path, 'wb').write(d)
 kit.write_glb = write
-K.pose = dict(root=[.02, 0, .16], body0=[-.16, .16, 0], head=[-.08, .24, .04], body2=[.20, -.10, 0], body3=[.32, -.16, 0], body4=[.40, .10, .04], body5=[.42, .45, .04], flaR=[-.10, 0, .14], flaL=[-.10, 0, -.14], pfaR=[0.89, -0.41, -0.78], pfbR=[.08, 0, -.10], pfaL=[.05, .20, -.10], pfbL=[0, 0, -.10], jaw=[-.05, 0, 0])
+K.pose = dict(root=[.02, 0, .16], body0=[-.16, .16, 0], head=[-.08, .24, .04], body2=[.20, -.10, 0], body3=[.32, -.16, 0], body4=[.40, .10, .04], body5=[.42, .45, .04], flaR=[-.10, 0, .14], flaL=[-.10, 0, -.14], pfaR=[0.74, -0.26, -0.6], pfbR=[.08, 0, -.10], pfaL=[.05, .20, -.10], pfbL=[0, 0, -.10], jaw=[-.05, 0, 0])
 K.save(res=.0072, tris=88000)

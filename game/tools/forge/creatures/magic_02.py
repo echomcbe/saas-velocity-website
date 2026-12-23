@@ -192,8 +192,7 @@ def crystal_horn(P, rad, pal, bone, n=44, sides=6):
 HL, HA = .86, np.radians(51); hd = V(0, np.sin(HA), -np.cos(HA)); hb = V(0, np.cos(HA), np.sin(HA)); H0 = h(.041, .150, -.055); AR = .078
 HP = [H0 - hd * .035, *[H0 * V(0, 1, 1) + V(x, 0, 0) + hd * HL * t - hb * .070 * np.sin(pi * t ** .9) for t, x in ((.0, .031), (.16, .070), (.36, .106), (.56, .118), (.76, .107), (.90, .090), (1., AR))]]
 HC_ = crystal_horn(HP, [.026, .0275, .0260, .0240, .0205, .0155, .0095, .0012], 'horn', 'head'); tip = HC_[-1]; hu_ = unit(tip - HC_[-4]) * V(0, 1, 1); hu_ = unit(hu_); hf_ = unit(np.cross(V(1, 0, 0), hu_)); LC = tip * V(0, 1, 1) - hu_ * .012
-q_ = np.linspace(-pi / 2, pi / 2, 17); K.hard2([LC + (hu_ * np.cos(x) * 1.15 + V(np.sin(x), 0, 0)) * AR for x in q_], np.sin(pi * np.linspace(0, 1, 17)) ** .5 * .0088 + .0008, 'light', 'head', False, n=52, seg=12, up=hf_)  # the light that jumps from tip to tip
-K.ball(LC + hu_ * AR * .22, .0165, 'mote', 'head', False)  # and what it lights: one drop of mist, a small moon in the window
+q_ = np.linspace(-pi / 2, pi / 2, 17); K.hard2([LC + (hu_ * np.cos(x) * 1.15 + V(np.sin(x), 0, 0)) * AR for x in q_], np.sin(pi * np.linspace(0, 1, 17)) ** .5 * .0098 + .0008, 'light', 'head', False, n=52, seg=12, up=hf_)  # the light that jumps from tip to tip
 
 # ------------------------------------------------------------------ mist: long layered veils
 WP = PchipInterpolator([0, .10, .30, .55, .80, .93, 1], [.70, .90, 1., .80, .42, .17, .01]); XS = np.linspace(-1, 1, 7)

@@ -235,7 +235,7 @@ class Person:
         """Mesh a soft shape. f: Sdf or any function(P). w: bone name, or function(P) -> weights, or None to use the groups of the Sdf. keep(P): drop triangles where it is negative (hidden under other clothes)."""
         res = res * (1.35 if DRAFT and focus is None else 1.); v, t = polygonise2(f, lo, hi, res); n0 = len(t)
         if keep is not None: k = keep(v[t].mean(1)) > 0; t = t[k]; u, j = np.unique(t, return_inverse=True); v, t = v[u], j.reshape(-1, 3)
-        s.dense = polygonise2.last
+        s.dense = dn_ = polygonise2.last
         if focus is None:
             for ag in (agg, 4, 6, 8):  # gentle first, firmer until the budget is met
                 v, t = fs.simplify(v.astype(np.float32), t.astype(np.int32), target_count=min(tris, len(t) - 2), agg=ag); v = v.astype(float)
@@ -259,7 +259,7 @@ class Person:
         if (fn * n[t].mean(1)).sum() < 0: t = t[:, ::-1]
         if w is None: sd = f if isinstance(f, Sdf) else f.sdf; w = s.weigh(v, sd.groups(v), sd.gn)
         elif callable(w): w = w(v)
-        s.add(mat, v, t, w, paint, None, tex, node, n); ao and s.solids.append((f, np.array(lo) - .02, np.array(hi) + .02)); s.say(f'{mat}/{getattr(paint, "__name__", "")}: {n0} -> {len(t)}'); return s.parts[-1]
+        s.add(mat, v, t, w, paint, None, tex, node, n); ao and s.solids.append((dn_, np.array(lo) - .02, np.array(hi) + .02)); s.say(f'{mat}/{getattr(paint, "__name__", "")}: {n0} -> {len(t)}'); return s.parts[-1]
     # -------------------------------------------------------- baking
     def dist(s, P):
         o = np.full(len(P), .5)

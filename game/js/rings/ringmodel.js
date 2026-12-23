@@ -20,6 +20,8 @@ function shapes(id, cls, stage, detail, record) {
   if (cache.size > MAX) for (const [k, q] of cache) { if (q.users > 0 || k === key) continue; q.solid?.dispose(); q.veil?.dispose(); cache.delete(k); if (cache.size <= MAX) break; }
   return e;
 }
+/** Makes the shape of a ring ready while nothing happens, so that the first throw does not stutter. True when there was something to do. */
+export function warmRing(record, stage = 3) { const st = Math.min(3, Math.max(1, stage || 3)), d = detailNow(); if (!record?.id || cache.has(`${record.id}|${st}|${d}`)) return false; shapes(record.id, record.cls || record.id.split('_')[0], st, d, record); return true; }
 const tick = () => { const g = G(); U.uT.value = g ? g.time || performance.now() / 1000 : performance.now() / 1000; U.uStill.value = g?.settings?.v?.reducedMotion ? 0.15 : 1; };
 
 const put = (root, e, m, shadow, cull) => { for (const [geo, mat, order] of [[e.solid, m.solid, 0], [e.veil, m.veil, 1]]) { if (!geo) continue; const q = new THREE.Mesh(geo, mat); q.onBeforeRender = tick; q.renderOrder = order; q.castShadow = !order && shadow; q.frustumCulled = cull; root.add(q); } e.users++; };

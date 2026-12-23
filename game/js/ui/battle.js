@@ -14,7 +14,7 @@ export class Battle {
       <section class="boss" aria-label="Boss"><div class="b-face">${medal('none', '')}</div><div class="b-main"><div class="b-top"><h2></h2><span class="b-title"></span><span class="b-wheel" aria-hidden="true"></span><span class="b-rage">Enraged</span></div><div class="b-bar"><i class="lag"></i><i class="fill"></i><i class="glint"></i><div class="b-marks"></div></div><div class="b-shell"><i></i></div><p class="b-key">${icon('crown')}<span></span></p><div class="b-stag"><i></i><em>Open to attack</em></div></div></section>
       <div class="card-in" aria-live="assertive"></div><div class="banner"></div><div class="won"></div></div>`); root.append(this.el);
     const q = (s) => $(this.el, s); this.n = { heads: q('.heads'), lock: q('.lock'), boss: q('.boss'), face: q('.b-face .medal'), faceIn: q('.b-face .in'), name: q('.boss h2'), title: q('.b-title'), wheel: q('.b-wheel'), bar: q('.b-bar'), marks: q('.b-marks'), stag: q('.b-stag'), shell: q('.b-shell'), key: q('.b-key span'), card: q('.card-in'), banner: q('.banner'), won: q('.won') }; this.threatEls = [...this.el.querySelectorAll('.threat path')];
-    for (let i = 0; i < 8; i++) { const e = el(`<div class="head"><div class="h-top">${emblem('fire')}<b></b><span class="h-lv"></span><span class="h-eff"></span></div><div class="h-bar"><i class="lag"></i><i class="fill"></i></div><div class="h-stag"><i></i></div></div>`); this.n.heads.append(e); this.bars.push({ e, em: $(e, '.emblem'), name: $(e, 'b'), lv: $(e, '.h-lv'), eff: $(e, '.h-eff'), bar: $(e, '.h-bar'), stag: $(e, '.h-stag'), who: null }); }
+    for (let i = 0; i < 8; i++) { const e = el(`<div class="head"><div class="h-top">${emblem('fire')}<b></b><span class="h-lv"></span><span class="h-eff"></span></div><p class="h-pal">Friendly match</p><div class="h-bar"><i class="lag"></i><i class="fill"></i></div><div class="h-stag"><i></i></div></div>`); this.n.heads.append(e); this.bars.push({ e, em: $(e, '.emblem'), name: $(e, 'b'), lv: $(e, '.h-lv'), eff: $(e, '.h-eff'), bar: $(e, '.h-bar'), stag: $(e, '.h-stag'), who: null }); }
   }
   touched(c) { if (c && c !== this.g.player && c.team !== 'player') this.recent.set(c, this.ui.time); }
   warn(a, time, hard) { if (!a?.pos) return; this.threats.push({ a, end: this.ui.time + (time || 1) + 0.2, hard }); if (this.threats.length > 6) this.threats.shift(); }
@@ -29,7 +29,7 @@ export class Battle {
     // ---- bars over heads
     let k = 0, look = null, ld = 1e9; const o = this.o || (this.o = { x: 0, y: 0, z: 0 }), W2 = innerWidth, H2 = innerHeight;
     for (const c of g.creatures?.list || []) {
-      if (!c?.alive || c.team === 'player' || c.boss || k >= 8 || !c.pos) continue; const d = c.pos.distanceTo(me.pos), hot = c === lock || c === foe || now - (this.recent.get(c) || -99) < 6 || c.fight?.brain?.mode === 'fight'; if (d > (hot ? 48 : 17)) continue; if (!this.spot(c, o, 'head', 0.55 + (c.height || 2) * 0.12) || o.x < -40 || o.x > W2 + 40 || o.y > H2) continue;
+      if (!c?.alive || c.team === 'player' || c.boss || k >= 8 || !c.pos) continue; const d = c.pos.distanceTo(me.pos), hot = c === lock || c === foe || c.friendly || now - (this.recent.get(c) || -99) < 6 || c.fight?.brain?.mode === 'fight'; if (d > (hot ? 48 : 17)) continue; if (!this.spot(c, o, 'head', 0.55 + (c.height || 2) * 0.12) || o.x < -40 || o.x > W2 + 40 || o.y > H2) continue;
       if (!hot) { const off = Math.hypot(o.x - W2 / 2, o.y - H2 / 2); if (off < H2 * 0.34 && off < ld) { ld = off; look = c; } continue; } this.bar(this.bars[k++], c, o, d, c === lock, my, true);
     }
     if (look && k < 8 && this.spot(look, o, 'head', 0.55 + (look.height || 2) * 0.12)) { this.bar(this.bars[k++], look, o, look.pos.distanceTo(me.pos), false, my, false); this.ui.saw(look.id); }
@@ -41,7 +41,7 @@ export class Battle {
   bar(b, c, o, d, locked, my, full) {
     if (b.who !== c) { b.who = c; const cl = c.cls || this.S.cls(c.id); b.e.dataset.cls = cl; b.em.dataset.cls = cl; html(b.em, icon('c-' + cl)); text(b.name, this.S.bodyName(c)); b.bar.classList.add('still'); css(b.bar, '--v', tenth(this.S.life(c))); void b.bar.offsetWidth; b.bar.classList.remove('still'); }
     text(b.lv, String(c.level || 1)); const e = my ? this.S.effect(my, c.cls || this.S.cls(c.id)) : 1, w = e > 1.2 ? 'up' : e < 0.8 ? 'down' : ''; if (b.eff._w !== w) { b.eff._w = w; html(b.eff, w ? icon(w) + `<em>${w === 'up' ? 'Strong' : 'Weak'}</em>` : ''); b.eff.className = 'h-eff ' + w; }
-    css(b.bar, '--v', tenth(this.S.life(c))); const f = c.fight, s = f ? share(f.stag, f.stagMax) : 0; css(b.stag, '--v', tenth(s)); cls(b.stag, 'open', f?.stagT > 0); cls(b.e, 'full', full); cls(b.e, 'locked', locked); cls(b.e, 'on', true);
+    css(b.bar, '--v', tenth(this.S.life(c))); const f = c.fight, s = f ? share(f.stag, f.stagMax) : 0; css(b.stag, '--v', tenth(s)); cls(b.stag, 'open', f?.stagT > 0); cls(b.e, 'full', full); cls(b.e, 'locked', locked); cls(b.e, 'pal', !!c.friendly); cls(b.e, 'on', true);
     const k = clamp(1.15 - d / 70, 0.72, 1), s1 = this.keep(b, o, k); b.e.style.transform = `translate3d(${s1.x.toFixed(1)}px,${s1.y.toFixed(1)}px,0) translate(-50%,-100%) scale(${k.toFixed(2)})`;
   }
   /** The parts of the screen that belong to the rest of the display. Looked up a few times a second. */

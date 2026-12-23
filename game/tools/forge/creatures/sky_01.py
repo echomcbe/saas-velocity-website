@@ -173,7 +173,7 @@ for r_ in range(9):
     q = r_ / 8; z = lerp(.165, -.075, q)
     for j in range(5):
         a = .27 * (j + .5 * (r_ % 2))
-        if a > (.42 if z > .10 else .60 if z > .02 else .75): continue
+        if a > (.42 if z > .10 else .60 if z > .02 else .62): continue
         p, n = K.hit(h(0, 0, z), V(np.sin(a), np.cos(a), 0), .3); mid = a < .03; p[0] *= not mid; K.hug(p, (n[0] * .4, 0, -1), n, lerp(.085, .125, q) * H, lerp(.020, .030, q) * H, 'crown', 'head', 'lance', .003, .006 + .014 * q, .24, mirror=not mid, m=7, nx=3)
 for i in range(13):   # the white of the forehead laps over the upper edge of the brow, so it grows out of the head
     t = i / 12; p0 = bl(t * .74 + .06); p, n = K.hit(p0 + V(-.030 - .010 * t, 0, .004) * H, (-.12, 1, 0), .2); K.hug(p, (.42, 0, -1), n, lerp(.050, .085, t) * H, lerp(.0095, .0135, t) * H, 'crown', 'head', 'lance', .004, .005, .22, m=7, nx=3)

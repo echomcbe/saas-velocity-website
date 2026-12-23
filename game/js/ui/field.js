@@ -1,4 +1,4 @@
-// Life outside: the bow, the fishing line, orders for your creature, names of elemental reactions, raids, and the card for a good catch.
+// Life outside: the bow, the fishing line, orders for your creature, names of elemental reactions, wild ones near your camp, and the card for a good catch.
 import { icon } from './icons.js';
 import { arc, setArc, medal, CLASSES } from './art.js';
 import { thing } from './things.js';
@@ -52,13 +52,16 @@ export class Field {
   told(e) { const L = (e.found || []).slice(0, 2).map((f) => f.text || f.word || '').filter(Boolean); if (L.length) this.ui.toast(`${this.S.bodyName(e.creature)} saw ${L.join(' and ')}`, { id: e.creature?.id, time: 6 }); }
   react(e) { const p = this.pop.find((q) => !q.end) || this.pop[0]; if (!e?.name) return; const c = e.cls ? [].concat(e.cls) : [e.a, e.b].filter(Boolean), A = CLASSES.includes(c[0]) ? this.S.classOf(c[0]) : null, B = CLASSES.includes(c[1]) ? this.S.classOf(c[1]) : A; p.e.innerHTML = `<span>${esc(e.name)}</span>`; p.e.style.setProperty('--a', A?.color2 || '#fff3cf'); p.e.style.setProperty('--b', B?.color || '#ffd36b'); p.at = e.target; p.end = 1.5; restart(p.e, 'on'); }
 
-  // ---------- raids ----------
+  // ---------- wild ones that come for a place you care about (events raid:*, never called that on the screen) ----------
   name(e) { const p = e?.place; const n = typeof p === 'string' ? this.ui.wmap?.all?.find((q) => q.id === p || q.id === 'village:' + p || q.name === p)?.name || (p.includes('_') || p === e.kind ? '' : cap(p)) : p?.name; return n || cap(PLACE[e?.kind] || 'this place'); }
   /** One quiet line at the top: something hostile is near a place you care about, or it is over. */
   omen(ic, t, more, good, s = 5) { if (this.ui.hot) { this.ui.toast(t, { icon: ic, kind: good ? 'good' : '' }); return; } const n = this.n.omen; n.innerHTML = `${icon(ic)}<div>${esc(t)}${more ? `<small>${more}</small>` : ''}</div>`; n.className = 'omen' + (good ? ' good' : ''); restart(n, 'on'); this.ui.cancel(this.omT); this.omT = this.ui.after(s, () => n.classList.remove('on')); }
-  warn(e) { const k = this.name(e), at = this.ui.time; if (at - (this.warned ?? -99) < 12) return; this.warned = at; const V = e?.kind === 'village', w = e?.who || e?.id || e?.creature, d = this.S.creature(w?.id || w); this.omen('horn', e?.text || (d ? `${cap(d.name)} is coming towards ${k.replace(/^Your/, 'your').replace(/^The /, 'the ')}` : `Something hostile is near ${k.replace(/^Your/, 'your').replace(/^The /, 'the ')}`), V && !e?.text ? esc('You have stayed here for a long time. The wild ones have noticed.') : ''); this.ui.sound('horn'); }
-  raid(e) { this.warn(e); }
-  over(e) { const won = e?.won !== false, lost = e?.lost || e?.damage, gifts = this.S.pairs(e?.reward || e?.rewards || e?.gifts); this.warned = -99; this.omen(won ? 'shield' : 'home', won ? 'It is quiet again' : 'They got in this time', e?.text ? esc(e.text) : gifts.length ? `<ul class="gifts">${gifts.slice(0, 4).map(([id, k]) => `<li>${thing(id, this.S.item(id) || {})}${esc(this.S.itemName(id))}${k > 1 ? ` × ${k}` : ''}</li>`).join('')}</ul>` : won ? '' : esc(typeof lost === 'string' ? lost : 'Things can be mended. Nobody was lost.'), won, 5.5); this.ui.sound(won ? 'safe' : 'loss'); }
+  warn(e) { const k = this.name(e), at = this.ui.time; if (at - (this.warned ?? -99) < 12) return; this.warned = at; const V = e?.kind === 'village', w = e?.who || e?.id || e?.creature, d = this.S.creature(w?.id || w); this.omen('horn', e?.text || (d ? `${cap(d.name)} is coming closer to ${k.replace(/^Your/, 'your').replace(/^The /, 'the ')}` : 'Something is coming closer'), V && !e?.text ? esc('You have stayed here for a long time. The wild ones have noticed.') : ''); this.ui.sound('horn'); }
+  raid(e) {
+    const at = this.ui.time; if (at - (this.struck ?? -99) < 12) return; this.struck = this.warned = at; const w = e?.who || e?.id || e?.creature, d = this.S.creature(w?.id || w), k = this.name(e).replace(/^Your/, 'your').replace(/^The /, 'the ');
+    this.omen('horn', d ? `${cap(d.name)} attacks ${k}` : num(e?.count) > 1 ? `Wild ones attack ${k}` : `Something attacks ${k}`); this.ui.sound('horn');
+  }
+  over(e) { const won = e?.won !== false, lost = e?.lost || e?.damage, gifts = this.S.pairs(e?.reward || e?.rewards || e?.gifts); this.warned = this.struck = -99; this.omen(won ? 'shield' : 'home', won ? 'It is quiet again' : 'They got in this time', e?.text ? esc(e.text) : gifts.length ? `<ul class="gifts">${gifts.slice(0, 4).map(([id, k]) => `<li>${thing(id, this.S.item(id) || {})}${esc(this.S.itemName(id))}${k > 1 ? ` × ${k}` : ''}</li>`).join('')}</ul>` : won ? '' : esc(typeof lost === 'string' ? lost : 'Things can be mended. Nobody was lost.'), won, 5.5); this.ui.sound(won ? 'safe' : 'loss'); }
 
   // ---------- orders ----------
   get can() { return !!this.g.rings?.companion && !this.ui.current && !this.g.rings.busy && !this.g.building?.active && !this.g.arena?.match; }

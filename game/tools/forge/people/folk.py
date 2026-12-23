@@ -41,7 +41,7 @@ class Folk(Person):
             for c, g_, m in (('R', 'gripB', x), ('L', 'gripA', ~x)): W[m] *= (1 - f_[m])[:, None]; W[m, s.bi[g_]] += f_[m]
             return W
         s.handf = B; E_ = lerp(s.W, s.E, max(bare, .16)); lo = np.minimum(q(.16, -.07, -.05), np.minimum(E_, s.W)) - .055; hi = np.maximum(q(.0, .07, .07), E_) + .055; f = lambda P: B(P); f.sdf = B
-        for sg in (1, -1): a, b = lo * V(sg, 1, 1), hi * V(sg, 1, 1); s.solid(mat, f, np.minimum(a, b), np.maximum(a, b), .0021, tris // 2, wt, paint or s.hand_paint, tex=1.15)
+        for sg in (1, -1): a, b = lo * V(sg, 1, 1), hi * V(sg, 1, 1); hc_ = q(.075, .0, -.02) * V(sg, 1, 1); s.solid(mat, f, np.minimum(a, b), np.maximum(a, b), .0021, int(tris * (1 + .35 * bare)) // 2, wt, paint or s.hand_paint, tex=1.15, focus=(lambda v, c=hc_: c + (v - c) * (1 + 1.1 * np.exp(-(np.linalg.norm(v - c, axis=1) / .085) ** 2))[:, None]) if bare else None)
     def hand_paint(s, P, N, a):
         c, h_, r, *_ = s.face_paint(P, N, a, rims=False); q = (P * np.where(P[:, :1] > 0, V(1, 1, 1), V(-1, 1, 1)) - s.W) @ s.hf.T / s.hsz; k = s.handf.groups(np.c_[np.abs(P[:, 0]), P[:, 1:]]); fi = s.handf.gn.index('fing'); tip = smooth(.085, .125, q[:, 0]) * .30; c = mix(c, V(.96, .64, .58), tip + .22 * np.exp(-((q[:, 0] - .080) / .012) ** 2) * smooth(.0, -.012, q[:, 2])); return c, h_, r
     # -------------------------------------------------------- eyelid curves, angles on the eyeball in radians
@@ -66,7 +66,7 @@ class Folk(Person):
         # mouth: a soft muzzle, two lips with a cupid's bow, small dents at the corners
         lw, lp = .102 * F['lipw'], F['lip']; m0 = -.258 * lg + my; s.lw, s.m0 = lw, m0; zl = .344 + F['chinz'] * .5; e((0, m0 - .002, .262 + F['chinz'] * .5), (.132 * F['lipw'], .086, .074), .08); sm = F['smile']
         e((0, m0 - .062, zl + .010), (.060, .015, .018), .030, None, -1)
-        if F['old']: o = F['old']; B.fold([h(.052, -.158, .372), h(.090, -.205, .345), h(.122, m0 + .012, .300)], .009 * o * H, .026 * H, op=-1); B.fold([h(.132, m0 - .045, .284), h(.124, m0 - .090, .258), h(.104, m0 - .125, .24)], .007 * o * H, .026 * H, op=-1); e((.130, -.085, .283), (.052, .020, .020), .03)
+        if F['old']: o = F['old']; e((.130, -.085, .283), (.052, .020, .020), .03)
         # ear
         a = F['ear']; R = rot(-12, -24, -5); E = V(.288, -.030, -.050); o = lambda x, y, z: E + (R @ V(x, y, z)) * a
         e(o(.012, .012, .0), np.array((.020, .098, .058)) * a, .018, R); e(o(.010, -.070, .010), np.array((.017, .038, .030)) * a, .018, R); e(o(.034, .022, .002), np.array((.016, .070, .036)) * a, .010, R, -1); e(o(.030, -.018, .014), np.array((.022, .032, .022)) * a, .010, R, -1); B.chain([h(*o(.022, .062, -.006)), h(*o(.026, .025, -.020)), h(*o(.022, -.025, -.016))], np.array([.008, .010, .007]) * a * H, .008 * H); e(o(.026, -.022, .034), np.array((.011, .018, .010)) * a, .010, R)

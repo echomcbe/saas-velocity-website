@@ -1,7 +1,9 @@
 // Which trinkets are too strong between equals?
 //   node tools/balance.mjs --trinkets                         in the Round (js/arena): how much each plain factor is worth, and from that every trinket in data/trinkets.json
 //   node tools/balance.mjs --trinkets --real [--pool=FILE]    in the open world (js/combat): the same creature on both sides, the same skill, only one carries the trinket. 50 % means no effect
-// More than 56 % is flagged. The clearly harmless ones are left alone after a while, so the duels go to those that could still be too strong.
+// This first look only finds candidates. It stops with a trinket as soon as it seems clear, so the lucky ones look better than they are: never quote its numbers.
+//   node tools/balance.mjs --trinkets --real --pool=FILE --confirm=FILE2 [--n=200]    the verdict: all candidates of FILE start again from zero, everyone gets the same number of duels, fixed before, with one empty trinket as a check. Several short runs add up in FILE2
+// TOO STRONG means more than 6 points, sure even though many are tested at once.
 // Without data/trinkets.json it measures the "try" values written down in js/combat/mods.js instead, so that the maker of trinkets knows what 6 points are worth.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { duelOf, pointsOf } from '../js/arena/fair.js';
 const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../data/trinkets.json');
@@ -12,12 +14,21 @@ export async function run({ data, arg, word, pct, fight, load }) {
   const list = raw ? (raw.trinkets || raw).map((t) => ({ ...t, mods: [].concat(t.mods || []) })) : Object.entries(TRY).map(([name, mods]) => ({ id: name, name, mods })), normal = Object.values(data.byId).filter((c) => !c.legendary && c.multiplayer !== false), late = () => Date.now() - t0 > SEC * 1000;
   if (!arg('real')) return round();
   const { duel } = await import('./balance_world.mjs');
+  if (word('confirm')) return confirm();
   let S = {}; if (pool) try { S = JSON.parse(fs.readFileSync(pool)); } catch (e) { /* first */ }
   /** Two copies of one creature with the same four moves; one of them carries the trinket. */
   const mirror = async (mods, k) => { const c = normal[Math.floor(D.next() * normal.length)], m = c.moves.map((q) => q.id); while (m.length > 4) m.splice(1 + Math.floor(D.next() * (m.length - 1)), 1); const r = await duel(data, { id: c.id, moves: m, mods: k ? [] : mods }, { id: c.id, moves: m, mods: k ? mods : [] }, Math.floor(D.next() * 1e9)); return k ? 1 - r.won : r.won; };
   const see = (t) => { const s = S[t.id] || [0, 0]; return { r: (s[0] + 2) / (s[1] + 4), n: s[1], e: 0.5 / Math.sqrt(s[1] + 4) }; }; let n = 0; while (!late()) { let b = null, bs = -1; for (const t of list) { const q = see(t), v = q.n < 12 ? 9 - q.n * 0.1 : q.e * (q.r + 1.3 * q.e < 0.56 ? 0.02 : q.r - 1.8 * q.e > 0.56 ? 0.1 : 1); if (v > bs) { bs = v; b = t; } } const s = (S[b.id] ||= [0, 0]); s[0] += await mirror(b.mods, s[1] & 1); s[1]++; n++; } if (pool) fs.writeFileSync(pool, JSON.stringify(S));
   const L = list.filter((t) => S[t.id]?.[1]).map((t) => ({ t, ...see(t) })).sort((a, b) => b.r - a.r), sum = L.reduce((q, l) => [q[0] + S[l.t.id][0], q[1] + S[l.t.id][1]], [0, 0]); console.log(`${raw ? L.length + ' trinkets' : 'data/trinkets.json is not there yet, so these are the values proposed in js/combat/mods.js'}, ${sum[1]} mirror duels in the real battle system (${n} new). A trinket on average: ${pct(sum[0] / sum[1])}`);
-  for (const q of L) if (!raw || q.r > 0.56 || arg('list')) console.log(`  ${pct(q.r)} +-${(q.e * 100).toFixed(1)}  of ${String(q.n).padStart(4)}  ${q.t.name} (${q.t.id}, ${q.t.rarity || '-'})${q.r - 1.6 * q.e > 0.56 ? '   TOO STRONG' : q.r > 0.56 ? '   perhaps, needs more duels' : ''}`);
+  for (const q of L) if (!raw || q.r > 0.56 || arg('list')) console.log(`  ${pct(q.r)} +-${(q.e * 100).toFixed(1)}  of ${String(q.n).padStart(4)}  ${q.t.name} (${q.t.id}, ${q.t.rarity || '-'})${q.r - 1.6 * q.e > 0.56 ? '   candidate' : q.r > 0.56 ? '   perhaps, needs more duels' : ''}`);
+
+  async function confirm() {
+    const from = JSON.parse(fs.readFileSync(pool)), file = word('confirm'), N = arg('n', 200); let C = null; try { C = JSON.parse(fs.readFileSync(file)); } catch (e) { /* first */ }
+    C ||= { n: N, S: Object.fromEntries([['(empty)', [0, 0]], ...list.filter((t) => from[t.id] && (from[t.id][0] + 2) / (from[t.id][1] + 4) > 0.56).map((t) => [t.id, [0, 0]])]) }; const ids = Object.keys(C.S), by = Object.fromEntries(list.map((t) => [t.id, t]));
+    while (!late()) { const id = ids.reduce((a, b) => (C.S[b][1] < C.S[a][1] ? b : a)), q = C.S[id]; if (q[1] >= C.n) break; q[0] += await mirror(by[id]?.mods || [], q[1] & 1); q[1]++; } fs.writeFileSync(file, JSON.stringify(C));
+    const done = ids.every((id) => C.S[id][1] >= C.n), z = 3; console.log(`Second look at ${ids.length - 1} candidates out of ${list.length}, ${C.n} new duels each${done ? '' : ` (NOT FINISHED: ${Math.min(...ids.map((id) => C.S[id][1]))} so far)`}`);
+    for (const id of ids.sort((a, b) => C.S[b][0] / C.S[b][1] - C.S[a][0] / C.S[a][1])) { const [w, n] = C.S[id], v = w / n, e = Math.sqrt(Math.max(0.01, v * (1 - v)) / n); console.log(`  ${pct(v)} +-${(e * 200).toFixed(1)}  ${by[id] ? `${by[id].name} (${id}, ${by[id].rarity})` : 'no trinket at all'}${!done || !by[id] ? '' : v - z * e > 0.56 ? '   TOO STRONG' : v > 0.56 ? '   over the line, not certain' : ''}`); }
+  }
 
   /** The Round knows a trinket only as plain factors, so it is enough to know what each factor is worth. */
   function round() {

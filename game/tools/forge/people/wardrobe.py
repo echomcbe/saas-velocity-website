@@ -39,7 +39,7 @@ class Dress(Wear):
             if p['mat'] == 'skin' and not k.all(): k = k | (c[:, :, 1].max(1) > 1.36)
             p['f'] = p['f'][k]
             if p['mat'] == 'cloth' and len(p['f']):  # what stays close under the edge is tucked in, so nothing pokes through when the body moves
-                u = np.unique(p['f']); q = m(p['v'][u]); w_ = np.clip(q + .010, 0, .010) * smooth(.006, -.002, q); p['v'][u] -= p['n'][u] * w_[:, None]
+                u = np.unique(p['f']); q = m(p['v'][u]); w_ = np.clip(q + .010, 0, .010) * smooth(.006, -.002, q) * smooth(1.22, 1.14, p['v'][u][:, 1]); p['v'][u] -= p['n'][u] * w_[:, None]
         s.parts = [p for p in s.parts if len(p['f'])]
     # -------------------------------------------------------------- border painter
     def border(s, base, mark, y0, h, motif=None, raise_=.0006, round_=.155, both=True):
@@ -163,14 +163,14 @@ class Dress(Wear):
         f = np.array(f); vn = normals(v, f); mid = np.repeat(np.stack(r, 1).mean(1), m, 0); f = f if (vn * (v - mid)).sum() > 0 else f[:, ::-1]; z = np.zeros(len(v)); return v, f, np.repeat(np.linspace(0, 1, n), m), z
     def lapels(s, col, w=.050, y0=1.18, y1=1.385, sg_=(1, -1)):
         """Turned-back front edges of a coat."""
-        ys = np.linspace(y0, y1, 6)
+        ys = np.linspace(y0, y1, 11)
         for sg in sg_:
             f = s.out; A = []; B_ = []
-            for i, y in enumerate(ys): x = s.wv(y) + .003; k = (.10, .55, .9, 1.0, .80, .62)[i] * w; p, n = s.front(sg * x, y, f, .003); q, n2 = s.front(sg * (x + k), y + .012 * (i > 2), f, .009); A.append(p); B_.append(q)
+            for i, y in enumerate(ys): x = s.wv(y) + .003; k = np.interp(i / 2, range(6), (.10, .55, .9, 1.0, .80, .62)) * w; p, n = s.front(sg * x, y, f, .0045); q, n2 = s.front(sg * (x + k), y + .012 * (i > 5), f, .0125); A.append(p); B_.append(q)
             A, B_ = np.array(A), np.array(B_); v = np.stack([A, B_, B_ - V(0, 0, .006), A - V(0, 0, .004)], 1).reshape(-1, 3); F_ = []
-            for i in range(5):
+            for i in range(10):
                 for j in range(4): a, b_, c, d = i * 4 + j, i * 4 + (j + 1) % 4, (i + 1) * 4 + j, (i + 1) * 4 + (j + 1) % 4; F_ += [[a, b_, c], [b_, d, c]]
-            F_ += [[0, 2, 1], [0, 3, 2], [20, 21, 22], [20, 22, 23]]; F_ = np.array(F_); nn = normals(v, F_); F_ = F_ if nn[0::4, 2].sum() + nn[1::4, 2].sum() > 0 else F_[:, ::-1]; s.swept('cloth', (v, F_, np.zeros(len(v)), np.zeros(len(v))), 'chest', fabric(col, trims=()), tex=1.2)
+            F_ += [[0, 2, 1], [0, 3, 2], [40, 41, 42], [40, 42, 43]]; F_ = np.array(F_); nn = normals(v, F_); F_ = F_ if nn[0::4, 2].sum() + nn[1::4, 2].sum() > 0 else F_[:, ::-1]; s.swept('cloth', (v, F_, np.zeros(len(v)), np.zeros(len(v))), 'chest', fabric(col, trims=()), tex=1.2)
     def buttons(s, ys, x=.0, col='#d9a441', r=.0068, f=None, wt=None, metal=True, back=False):
         for y in ys: p, n = s.front(x, y, f or s.layers[-1], .0015, back); z = unit(np.cross(n, V(0, 1, 0))); m = lathe(p, n, [(.0005, -.002), (r, -.002), (r * .95, .0022), (r * .55, .0030), (.0005, .0024)][::1], 9); s.swept('cloth', m, wt or s.near, brass(col) if metal else flat_(col, .5), tex=.9)
     def scarf(s, col, tip=None, loops=2, big=1., tail=(1,), L=.30, clasp=None, tris=1300, pat=None):

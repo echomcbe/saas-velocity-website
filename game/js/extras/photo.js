@@ -50,7 +50,7 @@ export class Photo {
   }
   lens(f) { this.o.fov = clamp(f, 9, 95); const r = this.el && $(this.el, '[data-o=fov]'); if (r) { r.value = 104 - this.o.fov; this.fill(r); } }
   slide(x, y) { const c = this.g.camera; a.setFromMatrixColumn(c.matrixWorld, 0).multiplyScalar(x); this.pos.add(a); a.setFromMatrixColumn(c.matrixWorld, 1).multiplyScalar(y); this.pos.add(a); }
-  bare() { this.el.classList.toggle('bare'); }
+  bare() { this.el.classList.toggle('bare'); this.crop(); }
   // ---- every frame ----
   update(dt) { if (this.g.input?.hit?.('photo') && !this.on) { this.enter(); return; } if (this.on && !this.g.paused) { this.flow -= dt; if (this.flow <= 0) { this.g.paused = true; this.flow = 0; } this.place(dt); this.dials(); this.show(); } }
   tick(dt) {
@@ -129,7 +129,7 @@ export class Photo {
   fill(r) { r.style.setProperty('--f', ((r.value - r.min) / (r.max - r.min)) * 100 + '%'); }
   /** The part of the view that becomes the picture, drawn as a window in a dark mat. */
   crop() {
-    const W = innerWidth, H = innerHeight, F = FRAMES.find((f) => f[0] === this.o.frame), as = F[2], c = $(this.el, '.xp-frame'), k = Math.min(2, devicePixelRatio || 1); c.width = W * k; c.height = H * k; const x = c.getContext('2d'); x.scale(k, k); let w = W, h = H; if (as) { if (as > W / H) { h = W / as; } else { h = H * .86; w = h * as; if (w > W) { w = W; h = w / as; } } } const X = (W - w) / 2, Y = (H - h) / 2; this.rect = { x: X / W, y: Y / H, w: w / W, h: h / H }; if (as) { x.fillStyle = 'rgba(15,10,22,.72)'; x.beginPath(); x.rect(0, 0, W, H); if (F[0] === 'ring') x.arc(W / 2, H / 2, h / 2, 0, 7, true); else { x.moveTo(X, Y); x.lineTo(X, Y + h); x.lineTo(X + w, Y + h); x.lineTo(X + w, Y); } x.fill('evenodd'); x.strokeStyle = 'rgba(248,241,226,.8)'; x.lineWidth = 1.5; if (F[0] === 'ring') { x.beginPath(); x.arc(W / 2, H / 2, h / 2, 0, 7); x.stroke(); } else x.strokeRect(X, Y, w, h); }
+    const W = innerWidth, H = innerHeight, F = FRAMES.find((f) => f[0] === this.o.frame), as = F[2], c = $(this.el, '.xp-frame'), k = Math.min(2, devicePixelRatio || 1); c.width = W * k; c.height = H * k; const x = c.getContext('2d'); x.scale(k, k); const free = as && !this.el.classList.contains('bare') ? $(this.el, '.xp-panel').offsetLeft || W : W; let w = W, h = H; if (as) { h = H * .86; w = h * as; const mw = free < W ? free - 28 : W; if (w > mw) { w = mw; h = w / as; } } const X = (free - w) / 2, Y = (H - h) / 2; this.rect = { x: X / W, y: Y / H, w: w / W, h: h / H }; if (as) { x.fillStyle = 'rgba(15,10,22,.72)'; x.beginPath(); x.rect(0, 0, W, H); if (F[0] === 'ring') { x.moveTo(X + w, Y + h / 2); x.arc(X + w / 2, Y + h / 2, h / 2, 0, Math.PI * 2, true); } else { x.moveTo(X, Y); x.lineTo(X, Y + h); x.lineTo(X + w, Y + h); x.lineTo(X + w, Y); } x.fill('evenodd'); x.strokeStyle = 'rgba(248,241,226,.8)'; x.lineWidth = 1.5; if (F[0] === 'ring') { x.beginPath(); x.arc(X + w / 2, Y + h / 2, h / 2, 0, 7); x.stroke(); } else x.strokeRect(X, Y, w, h); }
     else { x.strokeStyle = 'rgba(248,241,226,.7)'; x.lineWidth = 2; const m = 26, l = 26; for (const [px, py, sx, sy] of [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]]) { x.beginPath(); x.moveTo(px + l * sx, py); x.lineTo(px, py); x.lineTo(px, py + l * sy); x.stroke(); } }
   }
 }

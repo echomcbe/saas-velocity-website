@@ -14,7 +14,7 @@ const SKY = { day: ['#7fb4dc', '#c4dce8', '#dfe8ea'], dawn: ['#3a5078', '#c98a6a
 export class Site {
   constructor(S, name, o = {}) {
     this.S = S; this.film = S.film; this.g = S.film.g; this.o = o; this.name = name; this.real = alive(this.g) && !!this.g.story.places.at(name); this.loose = []; S.travel = true;
-    if (this.real) { this.P = new Place(S, this.film, name, o); S.world = true; const W = this.g.world, y = () => this.P.at.y; this.set = { scene: this.g.scene, actors: S.actors, film: this.film, g: this.g, ground: (x, z) => W.groundAt(x, y() + (o.reach || 3), z), mesh: (geo, mat, q = {}) => { const m = new THREE.Mesh(geo, mat); m.castShadow = q.cast !== false; m.receiveShadow = true; m.userData.film = 1; (q.in || this.g.scene).add(m); this.loose.push(m); S.junk.push(geo, mat); return m; } }; }
+    if (this.real) { this.P = new Place(S, this.film, name, o); S.world = true; const W = this.g.world, y = () => this.P.at.y; this.set = { rest: () => S.rest(), scene: this.g.scene, actors: S.actors, film: this.film, g: this.g, ground: (x, z) => W.groundAt(x, y() + (o.reach || 3), z), mesh: (geo, mat, q = {}) => { const m = new THREE.Mesh(geo, mat); m.castShadow = q.cast !== false; m.receiveShadow = true; m.userData.film = 1; (q.in || this.g.scene).add(m); this.loose.push(m); S.junk.push(geo, mat); return m; } }; }
     else { this.set = S; this.yaw = 0; }
     const over = S.over; S.over = () => { over?.(); for (const m of this.loose) m.removeFromParent(); this.lampBack?.(); };
   }

@@ -20,8 +20,11 @@ import { windup, tagIn, reaction, REACTIONS, SIMPLE, fishline, status } from './
 const UP = new THREE.Vector3(0, 1, 0), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), q1 = new THREE.Quaternion();
 const num = (a, b) => (Number.isFinite(a) ? a : b);
 
+/** how white the floor is in daylight, by kind */
+const PALE = { snow: 1, ice: 0.85, sand: 0.6, stone: 0.65, rock: 0.25, shallow: 0.2, wood: 0.1 };
+
 export class FX {
-  constructor(game) { this.g = game; this.time = 1; this.jobs = []; this.drivers = []; this.slow = []; this.density = 1; this.tier = game.quality?.name || 'medium'; }
+  constructor(game) { this.g = game; this.time = 1; this.jobs = []; this.drivers = []; this.slow = []; this.density = 1; this.day = 1; this.pale = this.paleTo = 0; this.look = 0; this.tier = game.quality?.name || 'medium'; }
 
   async init() {
     const g = this.g, parts = g.quality?.parts || 2400, calm = g.settings?.v?.reducedMotion; this.density = Math.min(1.35, Math.max(0.5, parts / 2400)) * (calm ? 0.6 : 1); const k = this.tier === 'low' ? 0.7 : 1;
@@ -36,7 +39,8 @@ export class FX {
   dispose() { this.off?.(); for (const o of [this.decals, this.warn, this.walls, this.domes, this.hoops, this.strands, this.trails, this.sprites.pool, this.debris, this.numbers, this.lights, this.screen, this.ghosts, this.ground]) o.dispose(); for (const t of Object.values(this.tex)) t.dispose(); this.root.removeFromParent(); this.jobs.length = this.drivers.length = 0; }
 
   update(dt) {
-    this.time += dt; U.uT.value = this.time; const s = this.g.world?.sun; if (s?.isLight) { v1.copy(s.position).sub(s.target.position); if (v1.lengthSq() > 0) U.uSunD.value.copy(v1.normalize()); const i = Math.min(1.25, s.intensity / 3); U.uSunC.value.copy(s.color).multiplyScalar(0.85 * i); const a = 0.3 + 0.24 * i; U.uAmbC.value.setRGB(a * 0.96, a, a * 1.06); }
+    this.time += dt; U.uT.value = this.time; const s = this.g.world?.sun; if (s?.isLight) { v1.copy(s.position).sub(s.target.position); if (v1.lengthSq() > 0) U.uSunD.value.copy(v1.normalize()); const i = Math.min(1.25, s.intensity / 3); U.uSunC.value.copy(s.color).multiplyScalar(0.85 * i); const a = 0.3 + 0.24 * i; U.uAmbC.value.setRGB(a * 0.96, a, a * 1.06); this.day = Math.min(1, Math.max(0, i * 1.3 - 0.25)); }
+    if ((this.look -= dt) < 0) { this.look = 0.7; const W = this.g.world, p = this.g.player?.pos; if (p && W?.floorKind) this.paleTo = PALE[W.floorKind(p.x, p.z, p.y)] ?? 0; } this.pale += (this.paleTo - this.pale) * Math.min(1, dt * 3); U.uPaint.value.set(this.pale * this.day, 1 - (0.12 + 0.7 * this.pale) * this.day);
     for (let i = this.jobs.length - 1; i >= 0; i--) if (this.jobs[i].t <= this.time) { const j = this.jobs[i]; this.jobs[i] = this.jobs[this.jobs.length - 1]; this.jobs.pop(); if (!j.off) j.fn(); }
     for (let i = this.drivers.length - 1; i >= 0; i--) { const d = this.drivers[i]; if (d.off || this.time >= d.end) { this.drivers[i] = this.drivers[this.drivers.length - 1]; this.drivers.pop(); d.done?.(!!d.off); continue; } const age = this.time - d.t0; if (age >= 0 && d.fn(age / d.T, dt, age) === false) d.off = true; }
     this.trails.update(dt); this.lights.update(); this.ghosts.update(); const real = this.g.dt || dt; this.screen.update(real); this.shaker.update(real);

@@ -44,7 +44,8 @@ from eyes import alive
 import hero
 from hero import eye_paint
 EY = [(-1.02, -.10), (-.70, .32), (-.10, .50), (.52, .46), (1.02, .12), (.90, -.32), (.40, -.60), (-.24, -.62), (-.78, -.44)]
-K.decal((.215, .030, .14), (.92, .10, .36), .082, EY, 6, .016, dict(iris=(.0, -.04, .74), edge=.05))
+b.cut('head', M(.335, .030, .145), V(.105, .085, .140) * H, .035 * H)          # a clean shallow socket, or the cheek swallows half the eye
+K.decal((.225, .026, .145), (.97, .06, .22), .084, EY, 6, .016, dict(iris=(.0, -.04, .74), edge=.05))
 def eyefn(x, y, shape, **k): c, e = eye_paint(x, y, shape, top='#a85a1a', low='#ffe08a', slit=.01, tall=.01, iris=k['iris'], edge=k['edge'], glow=.1, spark=0., lash='#0a2026'); return alive(c, e, x, y, iris=k['iris'], pupil=(.42, .42), calm=.3, edge=k['edge'], glow=.6)
 hero.eye_paint = eyefn
 K.freeze()

@@ -40,15 +40,15 @@ for p, n in zip(P, N):   # great painted billows wrap him; where the cloud ends 
 # real curls, little snail shells of cloud: they make the outline of the wool and thin out over back and haunch
 K.pal('curlT', ['#7a3f58', '#c87c68', '#f2b894', '#fff0dc'], rough=.95); K.pal('curlM', ['#3a2768', '#7a4a88', '#c0828c', '#efc0b0'], rough=.95); K.pal('curlL', ['#1c1748', '#3a2f78', '#66509e', '#a486c4'], rough=.95); K.pal('curlB', ['#2c2870', '#4a50b8', '#7f92f0', '#cfdcff'], glow=(.10, .22), rough=.95)
 def curl(p, n, R_, pal, bone, mir):
-    n = unit(n + g.normal(size=3) * .22); a0 = unit(np.cross(n, V(0, 1, 0) + g.normal(size=3) * .3)); b0 = np.cross(n, a0); s_ = np.linspace(0, 1, 12); an_ = g.uniform(0, 6.28) + g.choice([-1, 1]) * s_ * 2 * np.pi * 1.40; rr = R_ * (1 - .86 * s_ ** .85); F.tube(p + n * (R_ * (-.10 + .62 * s_))[:, None] + (a0 * np.cos(an_)[:, None] + b0 * np.sin(an_)[:, None]) * rr[:, None], R_ * (.42 - .20 * s_), pal, bone, seg=5, mirror=mir, cap=False, raw=True)
+    n = unit(n + g.normal(size=3) * .22); a0 = unit(np.cross(n, V(0, 1, 0) + g.normal(size=3) * .3)); b0 = np.cross(n, a0); s_ = np.linspace(0, 1, 11); an_ = g.uniform(0, 6.28) + g.choice([-1, 1]) * s_ * 2 * np.pi * 1.40; rr = R_ * (1 - .86 * s_ ** .85); F.tube(p + n * (R_ * (-.10 + .62 * s_))[:, None] + (a0 * np.cos(an_)[:, None] + b0 * np.sin(an_)[:, None]) * rr[:, None], R_ * (.42 - .20 * s_), pal, bone, seg=5, mirror=mir, cap=False, raw=True)
 cn = 0
-for (p, n) in zip(*scatter_skin(K, 14000, (0, .56, -.74), (.45, 1.50, .74), .058, lambda P, N: (P[:, 1] > .62) & face_free(P) & (np.linalg.norm(np.c_[np.abs(P[:, 0]), P[:, 1:]] - EC, axis=1) > .165), 11)):
+for (p, n) in zip(*scatter_skin(K, 14000, (0, .56, -.74), (.45, 1.50, .74), .054, lambda P, N: (P[:, 1] > .62) & face_free(P) & (np.linalg.norm(np.c_[np.abs(P[:, 0]), P[:, 1:]] - EC, axis=1) > .165), 11)):
     back = smooth(.12, -.62, p[2]); low_ = smooth(1.02, .74, p[1]); wool = cl_(p[None])[0] < 1.16
     if wool:
-        if not (p[1] < .78 or p[1] > 1.02 or g.random() < .62): continue
-    elif p[2] > .10 or g.random() > 1.15 - .50 * back - .60 * low_: continue
-    y = p[1] + .10 * n[1] + g.uniform(-.08, .08); m_ = p[0] < .03; p = p * V(not m_, 1, 1); n = n * V(not m_, 1, 1); R_ = g.uniform(.046, .066) if wool else lerp(.050, .020, np.clip(back * .75 + low_ * .45, 0, 1)) * g.uniform(.85, 1.15)
-    curl(p + n * (.045 if wool else .0), n, R_, 'curlB' if wool and g.random() < .16 else 'curlT' if y > 1.08 else 'curlM' if y > .88 else 'curlL', bnm(p), not m_); cn += 1
+        if g.random() < .08: continue
+    elif p[2] > .10 or g.random() > 1.35 - .55 * back - .60 * low_: continue
+    y = p[1] + .10 * n[1] + g.uniform(-.08, .08); m_ = p[0] < .03; p = p * V(not m_, 1, 1); n = n * V(not m_, 1, 1); R_ = g.uniform(.046, .072) if wool else lerp(.058, .021, np.clip(back * .75 + low_ * .45, 0, 1)) * g.uniform(.85, 1.15)
+    curl(p + n * (.088 if wool else .004), n, R_, 'curlB' if wool and g.random() < .13 else 'curlT' if y > 1.08 else 'curlM' if y > .88 else 'curlL', bnm(p), not m_); cn += 1
 print('curls', cn)
 for i, z in enumerate(np.linspace(.0, -.22, 3)):
     p, n = K.hit(V(0, .92, z), V(0, 1, 0), .5); sz = lerp(.46, .34, i / 2); Fl.tuft(p, n, (0, .3, -1), sz, 'top' if i % 3 else 'mid', bnm(p), mirror=False, dome=.26, stand=.62, wide=1.0, lift=.01)
@@ -62,7 +62,7 @@ G = C[:, None] + (A_[:, None] * (np.cos(an) * .92 * sec)[None, :, None] + W_[:, 
 DU = np.linalg.norm(np.gradient(C, u, axis=0), axis=1)
 def ring_t(P, t):   # where on the spiral is this point? Asked of the point itself: the baked number slips to the next turn where two turns nearly touch
     A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; o = np.array(t, float).copy()
-    for i in range(0, len(A), 20000): D = A[i:i + 20000, None] - C[None]; al = np.einsum('ijk,jk->ij', D, T); ds = np.linalg.norm(D, axis=2); al2 = np.where(ds < 1.45 * TH[None], np.abs(al), 9.); j = al2.argmin(1); k_ = np.arange(len(j)); good = al2[k_, j] < 1.; o[i:i + 20000] = np.where(good, np.clip(u[j] + al[k_, j] / DU[j], 0, 1), o[i:i + 20000])
+    for i in range(0, len(A), 20000): D = A[i:i + 20000, None] - C[None]; al = np.einsum('ijk,jk->ij', D, T); ds = np.linalg.norm(D, axis=2); al2 = np.abs(al) / TH[None] + 3 * np.maximum(0, np.abs(ds / TH[None] - 1) - .12); j = al2.argmin(1); k_ = np.arange(len(j)); good = al2[k_, j] < 1.2; o[i:i + 20000] = np.where(good, np.clip(u[j] + al[k_, j] / DU[j], 0, 1), o[i:i + 20000])
     return o
 def p_horn(p, t, x, P, N):   # copper crest, storm blue slope, light in every gap: dim at the skull, white at the heart
     t = ring_t(P, t); q = t * TURN * NR; f = q % 1; n1 = noise3(P, 6., 4) - .5; n2 = noise3(P, 38., 3) - .5; w_ = f + .10 * n1; crest = smooth(.50, .84, w_) * smooth(1., .95, f); c = ramp(['#0d1138', '#1b2160', '#2b3590', '#3a55c8'], np.clip(.25 + .55 * t + .5 * n1 + .25 * n2, 0, 1)); cop = mix(np.tile(hexc('#b4603a'), (len(t), 1)), hexc('#ffd68a'), smooth(.35, 1., t)); c = mix(c, cop, crest * .95); c = mix(c, hexc('#ffe9c0'), smooth(.80, .88, w_) * smooth(.97, .93, f) * (.35 + .5 * t))
@@ -104,4 +104,4 @@ for sd, q in (('R', 1), ('L', -1)):
     fj, bj = K.fr[3], K.bk[3]; R.leg(['fa' + sd, 'fb' + sd, 'fc' + sd], V(q * fj[0], 0, fj[2] + .03), (q * .075, Y0, .40 + .05 * q), [0, 0, 0]); R.leg(['ba' + sd, 'bb' + sd, 'bc' + sd], V(q * bj[0], 0, bj[2] + .03), (q * .095, Y0, -.20 - .07 * q), [0, 0, 0], guess=(-.4, 0, 0, .3))
 wonder(K, trace='sparks', power=tuple(heart * V(0, 1, 1) + V(0, .10, 0)), reach=.50)
 from solid import solid; solid(K)      # small holes must not dissolve into the skin
-F.save(tris=56000)
+F.save(tris=48000)

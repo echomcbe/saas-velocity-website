@@ -38,10 +38,12 @@ B('crest', 'head', h(0, .13, -.06))
 for k, (x9, y9, L_, up) in enumerate(((0, .16, .40, .62), (.35, .15, .36, .40), (.75, .10, .30, .16))): p, n = K.hit(h(0, .05, -.05), V(x9, 1, -.15), .3); K.leaf(p - n * .014, V(x9 * .35, up, -1), V(.75 if x9 == 0 else .9, .5, .1), L_, .046, 'page', 'crest', 'leaf', bend=.10, side=.18, fold=.15, mirror=x9 > 0)
 RG = np.random.default_rng(12)
 # body pages: three ordered rows over the back, small ones down the neck
+n9 = len(K.parts)
 for r, (t0, L_, w) in enumerate(((.04, .15, .040), (.20, .19, .046), (.36, .22, .050), (.52, .24, .052), (.68, .25, .052), (.84, .24, .046))):
     for a in np.radians((0, 34, 68, 102, 136) if r % 2 == 0 else (17, 51, 85, 119)): p, T, n = K.aim(K.bline, t0, a); K.leaf(p - n * .008, T + n * .16, n, L_, w, 'cov' if r < 2 else 'page', 'chest' if r < 2 else 'spine' if r < 4 else 'hips', 'feather', bend=.10, fold=.14, mirror=a > .01, m=8)
 for r, t0 in enumerate(np.linspace(.08, .92, 10)):
     for a in np.radians((0, 40, 80, 120) if r % 2 == 0 else (20, 60, 100, 140)): p, T, n = K.aim(NL, t0, a, .3); K.leaf(p - n * .006, -T + n * .14, n, .105 - .035 * t0, .028 - .008 * t0, 'cov' if t0 < .55 else 'covd', 'chest' if t0 < .27 else 'neck' if t0 < .6 else 'neck2', 'feather', bend=.08, fold=.14, mirror=a > .01, m=6)
+soften(K, n9)
 for i, z in enumerate(np.linspace(0., 1., 4)):      # trousers of pages on the thighs
     for a in np.radians((20, 65, 110, 155, 200, 245) if i % 2 else (42, 87, 132, 177, 222)): o = lerp(V(.080, .690, -.040), V(.120, .540, .095), z); p, n = K.hit(o, V(np.cos(a), .1, np.sin(a)), .3); K.leaf(p - n * .006, V(0, -1, .15) + n * .22, n, .135, .032, 'cov', 'baR', 'feather', bend=.08, fold=.14, m=6)
 # ================= the tail: one stroke of the pen, drawn from the hip into the air

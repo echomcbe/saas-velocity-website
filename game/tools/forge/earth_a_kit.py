@@ -218,7 +218,7 @@ class Rock(Beast):
         if e > .02: print(f'reach {chain[0]}: misses by {e:.3f} m')
         return e
 def needles(P, N, x): i = np.floor(x / 2 + 1e-4); g = noise3(P, 60., 2) - .5; c = ramp(['#0f3a34', '#1f6a4a', '#4fa858', '#b8e070'], np.clip(.42 + .35 * N[:, 1] + .7 * g + .5 * (h01(i, 3) - .5), 0, 1)); return c, .002 * g, np.full(len(P), .85), 0 * c
-def meadow(P, N, x): g = noise3(P, 9., 2) - .5; c = ramp(['#1a3d26', '#3f7434', '#8fae48', '#dcd878'], np.clip(x * .85 + .5 * g, 0, 1)); return c, 0 * x, np.full(len(P), .95), 0 * c
+def meadow(P, N, x): x = np.clip(x - 2 * np.floor(x / 2 + 1e-4), 0, 1); g = noise3(P, 9., 2) - .5; c = ramp(['#1a3d26', '#3f7434', '#8fae48', '#dcd878'], np.clip(x * .85 + .5 * g, 0, 1)); return c, 0 * x, np.full(len(P), .95), 0 * c
 def euler(a, b, c): r = lambda i, t: rot(*[np.degrees(t) if k == i else 0 for k in range(3)]); return r(2, c) @ r(1, b) @ r(0, a)
 def deuler(R): return [float(np.arctan2(R[2, 1], R[2, 2])), float(np.arcsin(np.clip(-R[2, 0], -1, 1))), float(np.arctan2(R[1, 0], R[0, 0]))]
 def harden(v, f, ang=16.):

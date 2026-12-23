@@ -21,7 +21,7 @@ b.cap('fcR', V(.90, .30, .64), V(.84, .13, .76), .074, .056, .03)
 e, cc = K._e, K._c; e('head', (0, .060, -.06), (.220, .200, .240), .06); cc('head', (0, -.030, .08), (0, -.095, .33), .160, .118, .06); e('head', (.075, -.095, .30), (.080, .062, .085), .03); e('head', (0, -.040, .395), (.078, .048, .050), .03); e('head', (.135, -.030, .06), (.090, .110, .110), .06); e('jaw', (0, -.190, .19), (.115, .055, .175), .04)
 cc('head', (.015, .140, .200), (.120, .150, .165), .050, .054, .04); cc('head', (.120, .150, .165), (.225, .080, .050), .052, .040, .04); b.ell('head', h(.034, -.038, .442), V(.022, .015, .022) * H, .010, None, -1); [b.cut('head', h(.09, .010 - .035 * i, .24 + .03 * i), np.array([.05, .004, .05]) * H, .010 * H, rot(20, 25, -25)) for i in range(2)]
 b.cut('jaw', h(0, -.158, .28), np.array([.150, .0050, .16]) * H, .008, rot(10))
-orb(K, (.128, .052, .165), (.66, -.04, .75), .0720, ['#fffbe0', '#ffe48a', '#ffb43c', '#a04a2a'], pupil=.34, top=.52)
+orb(K, (.128, .052, .165), (.66, -.04, .75), .0720, ['#ffe9a0', '#ffc24a', '#ff8f2a', '#8a2f2a'], pupil=.32, top=.48)
 # ================================================================ the mountain: peaks on the shoulders, one range from left to right, higher behind the head
 MX, MS = np.meshgrid(np.linspace(-1.08, .90, 96), np.linspace(-1, 1, 33)); PKS = ((-.98, .30, .30), (-.62, .74, .36), (-.30, .50, .26), (.10, 1.12, .44), (.44, .66, .28), (.76, .42, .28))
 crest = np.max([q[1] * np.clip(1 - np.abs(MX - q[0]) / (q[2] * 1.35), 0, 1) ** 1.15 for q in PKS], 0) * 1.22 + .16; rid = np.abs(noise3(np.c_[(MX * 5.2).ravel(), (MS * .9).ravel(), 0 * MX.ravel()], 1., 4).reshape(MX.shape) - .5) * 2; rid2 = noise3(np.c_[(MX * 9).ravel(), (MS * 3.2).ravel(), 0 * MX.ravel() + 4], 1., 3).reshape(MX.shape) - .5
@@ -49,7 +49,7 @@ for i in range(13): u = lerp(-1, 1, i / 12.); p = h(.115 * np.sin(u * 1.4), -.21
 K.pose = dict(chest=[-.04, .10, .06], neck=[.0, .06, 0], head=[-.02, .16, .06], spine=[.0, .0, .0]); G = eulerm(*K.pose['chest']) @ eulerm(*K.pose['spine']); aim_chain(K, ['faR', 'fbR'], [V(*q) for q in AR], [V(.55, .80, .15), V(.10, 1, .08)], G); aim_chain(K, ['faL', 'fbL'], [V(*q) * V(-1, 1, 1) for q in AR], [V(-.34, -1, .26), V(-.02, -1, .44)], G);
 RU = G @ eulerm(*K.pose['faR']); DN = {'faR': RU.T @ V(0, -1, 0), 'fbR': (RU @ eulerm(*K.pose['fbR'])).T @ V(0, -1, 0)}      # which way is down for the raised arm
 hq = lambda P: (np.abs(P - V(0, 0, 0)) * V(1, 0, 0) + (P - hc) * V(0, 1, 1)) / H; hd = lambda P: (hq(P)[:, 2] > -.20) & (P[:, 0] < .42) & (P[:, 1] > 1.10)
-def f_keep(P, N): q = hq(P); eye = np.linalg.norm((q - V(.128, .052, .165)) / V(.085, .070, .10), axis=1) < 1; return (P[:, 1] > .20) & ~((P[:, 1] < .52) & (P[:, 0] > .78)) & np.where(hd(P), ~eye & (np.linalg.norm((q - V(0, -.045, .43)) / V(.12, .085, .10), axis=1) > 1) & (q[:, 1] > -.17), True)
+def f_keep(P, N): q = hq(P); eye = np.linalg.norm((q - V(.128, .052, .165)) / V(.085, .070, .10), axis=1) < 1; return (P[:, 1] > .20) & ~((P[:, 1] < .52) & (P[:, 0] > .78)) & np.where(hd(P), ~eye & (np.linalg.norm((q - V(0, -.045, .43)) / V(.090, .060, .075), axis=1) > 1) & (q[:, 1] > -.215), True)
 arm = lambda P: (P[:, 0] > .80) & (P[:, 1] < 1.62)
 f_bone = lambda P, N: np.select([hd(P) & (hq(P)[:, 2] > -.10), hd(P), arm(P) & (P[:, 1] > 1.04), arm(P), (P[:, 1] < .46) & (P[:, 2] < .05), (P[:, 1] < .74) & (P[:, 2] < .05) & (P[:, 0] > .2), P[:, 2] < -.42, P[:, 2] < -.05], ['head', 'neck', 'faR', 'fbR', 'bbR', 'baR', 'hips', 'spine'], 'chest')
 f_len = lambda P, N: np.where(hd(P), lerp(.058, .16, smooth(.36, -.12, hq(P)[:, 2])), np.where(arm(P), .22, .36))
@@ -66,11 +66,11 @@ for i, j, s in ((25, 60, .050), (26, 65, .042), (23, 34, .046)): p, n = G_[i, j]
 S.tex('ava', 1024, 512, torn(['#ffffff', '#f1f6ff', '#c9d9ff', '#93a4f2', '#6f66d8'], 9.4, .70, .08), blend=False); B('veil0', 'chest', V(1.25, 3.3, .1))
 tn('blk', ['#8fa2ea', '#d5e0ff', '#ffffff', '#ffffff'], rough=.85); AC = line([V(.35, 3.52, -.50), V(.90, 3.98, -.25), V(1.55, 4.02, .02), V(2.15, 3.50, .20)], 40)
 for i in range(58):      # broken blocks of the slope, held in the air in one arc
-    u = np.clip(rg.normal(.5, .27), 0, 1); p = AC[int(u * 39)] + V(*rg.normal(0, .085, 3)) * (1 + .6 * (i % 4 == 0)); d = unit(V(*rg.normal(0, 1, 3)) + V(.6, .2, 0)); l = rg.uniform(.10, .36) * (1.1 - .7 * abs(u - .5)); K.crystal(p - d * l * .5, d, l, l * rg.uniform(.30, .44), 'blk' if i % 7 else 'aqua', 'veil0', mirror=False, twist=i, sides=5 + i % 2)
+    u = np.clip(rg.normal(.5, .27), 0, 1); p = AC[int(u * 39)] + V(*rg.normal(0, .085, 3)) * (1 + .6 * (i % 4 == 0)); d = unit(V(*rg.normal(0, 1, 3)) + V(.6, .2, 0)); l = rg.uniform(.10, .36) * (1.1 - .7 * abs(u - .5)); K.crystal(p - d * l * .5, d, l, l * rg.uniform(.20, .42), 'blk' if i % 15 else 'aqua', 'veil0', mirror=False, twist=i, sides=5 + i % 2)
 S.tex('pow', 768, 512, torn(['#ffffff', '#f1f6ff', '#d5e0ff', '#b4c4fa'], 9.4, .40, .07, 1.3), blend=False)
-for i in range(26):      # powder that streams off them to one side
-    u = i / 25.; p = AC[int(u * 39)] + V(*rg.normal(0, .06, 3)); l = rg.uniform(.45, .85); S.ribbon('pow', line([p, p + V(-.20 * l, .10, -.12), p + V(-.60 * l, .20 + .1 * np.sin(i), -.22), p + V(-1.05 * l, .16, -.30)], 12), unit(V(.2, 1, .5 * np.sin(i * 2.))), [.03, .11, .17, .13], 'veil0', n=5, cup=.35, wave=.14, ph=i)
-def skin(A, N, q, P): q = hq(P); f = smooth(.12, .20, q[:, 2]) * hd(P); return f, mix(np.broadcast_to(hexc('#4b479c'), (len(P), 3)), hexc('#a9b6f0'), smooth(.45, .75, noise3(P, 9., 3)) * smooth(-.10, .10, q[:, 1])), .0
+for i in range(44):      # powder that streams off them to one side
+    u = i / 43.; p = AC[int(u * 39)] + V(*rg.normal(0, .06, 3)); l = rg.uniform(.45, .85); S.ribbon('pow', line([p, p + V(-.20 * l, .10, -.12), p + V(-.60 * l, .20 + .1 * np.sin(i), -.22), p + V(-1.05 * l, .16, -.30)], 12), unit(V(.2, 1, .5 * np.sin(i * 2.))), [.03, .11, .17, .13], 'veil0', n=5, cup=.35, wave=.14, ph=i)
+def skin(A, N, q, P): q = hq(P); f = smooth(.12, .20, q[:, 2]) * hd(P); return f, mix(np.broadcast_to(hexc('#5a59ae'), (len(P), 3)), hexc('#a9b6f0'), smooth(.45, .75, noise3(P, 9., 3)) * smooth(-.10, .10, q[:, 1])), .0
 def nosepad(A, N, q, P): q = hq(P); return smooth(1.15, .9, np.linalg.norm((q - V(0, -.035, .41)) / V(.085, .055, .06), axis=1)), '#1f1b4c', .0
 def fist(A, N, q, P): return smooth(.60, .46, A[:, 1]) * smooth(.72, .80, A[:, 0]), mix(np.broadcast_to(hexc('#4fc4e6'), (len(P), 3)), hexc('#d9fbff'), smooth(.4, .65, noise3(P, 5., 3))), .16
 K.coat('#e9f0ff', '#d4e0ff', '#aab8f0', 'fur', .05, .6, tone=.10, gap=.2, nose='#2a2560', mouthc='#1c1846', marks=[skin, nosepad, fist])

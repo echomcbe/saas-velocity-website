@@ -30,9 +30,9 @@ for i, (a0, tw, r0) in enumerate(((.35, .55, .60), (1.05, .45, .72), (1.75, .60,
     Q = [V(np.sin(a0 + tw * q) * R, y, np.cos(a0 + tw * q) * R * .92 - .05) for q, y, R in ((0, 1.2, 4.0), (.25, 3.4, 3.30), (.5, 5.6, 2.90), (.75, 8.0, 2.62), (1, 10.9, 2.25))]
     for k in range(4): Q[k][0] = max(Q[k][0], .1); b.cap(('hips', 'spine', 'chest', 'head')[k], Q[k], Q[k + 1], r0 * (1 - .1 * k), r0 * (.9 - .1 * k), .35)
 # six root legs: they rise out of the trunk, bend over a high knee and grip the ground
-RT = (('f', .50, 6.0), ('l1', 1.55, 6.9), ('b', 2.62, 6.2))
+RT = (('f', .50, 6.0), ('l1', 1.55, 6.9), ('b', 2.50, 5.3))
 for nm, a, far in RT:
-    d = V(np.sin(a), 0, np.cos(a)); P_ = [d * 2.5 + V(0, 2.6, 0), d * far * .66 + V(0, 2.75, 0), d * far * .97 + V(0, .75, 0)]; K.column(nm, 'hips', P_, [1.55, .95, .62], swell=1.05); e_ = P_[2]; bn = nm + 'bR'
+    d = V(np.sin(a), 0, np.cos(a)); P_ = [d * (1.9 if nm == 'b' else 2.5) + V(0, 3.7 if nm == 'b' else 2.6, 0), d * far * (.72 if nm == 'b' else .66) + V(0, 3.1 if nm == 'b' else 2.75, 0)          , d * far * .97 + V(0, .75, 0)]; K.column(nm, 'hips', P_, [1.55, .95, .62], swell=1.05); e_ = P_[2]; bn = nm + 'bR'
     for k in range(4): a2 = a + (-1.05 + .70 * k); g = V(np.sin(a2), 0, np.cos(a2)); sd = V(g[2], 0, -g[0]) * .55 * np.sin(k * 2.3 + a); b.cap(bn, e_ + V(0, -.05, 0), e_ + g * 1.15 + V(0, -.42, 0), .50, .33, .25); b.cap(bn, e_ + g * 1.15 + V(0, -.42, 0), e_ + g * 2.35 + V(0, -.66, 0) + sd, .33, .07, .15)
 for y in (1.6, 2.8, 4.0, 4.9): b.cut('spine', [0, y, 0], [DW, 1.75, 12.], .14)          # the gate goes straight through
 for z in (1, -1):

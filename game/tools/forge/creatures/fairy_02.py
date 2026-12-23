@@ -314,6 +314,13 @@ def m_window(A, N, q, P):
 
 def m_eye(A, N, q, P):
     x, y = eyexy(A); return smooth(.085, .055, rimd(x, y)) * .92 * (np.linalg.norm(q, axis=1) < .40) * smooth(-.02, .02, q[:, 2]), '#2e1c44', .0
+_G = [HP, V(.045, 1.690, .150), V(.085, 1.690, .080), V(.075, 1.680, .0), V(.045, 1.675, -.07)], [HP, V(.040, 1.610, .150), V(.075, 1.590, .08), V(.065, 1.590, .0), V(.04, 1.61, -.06)], [HP, V(0, 1.58, .17), V(0, 1.50, .13), V(0, 1.42, .08), V(0, 1.36, .12)], [V(.045, 1.690, .150)] + [q + V(0, .012, .022) for q in LG[0]], [V(.075, 1.590, .08)] + [q + V(.010, 0, .022) for q in LG[1]]
+VN = []; VF = []
+for k, g_ in enumerate(_G):
+    c = catmull(g_, 120)
+    for _ in range(5): g0 = grads(K.base, c); c = c - g0 * field(K.base, c)[:, None]
+    VN.append(c); VF.append(np.linspace(1., .55, 120) if k < 3 else np.linspace(.75, .55, 120))
+VT = cKDTree(np.vstack(VN)); VF = np.concatenate(VF)
 def m_veins(A, N, q, P):
     """Light runs from her heart to the roots of the wings, down to the gown and along the arms."""
     d, j = VT.query(np.c_[np.abs(P[:, 0]), P[:, 1:]], workers=-1); return np.clip((np.exp(-(d / .0034) ** 2) + .14 * np.exp(-(d / .010) ** 2)) * VF[j], 0, 1) * (P[:, 1] < 1.80), '#ffe2a0', 1.0

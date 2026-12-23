@@ -127,7 +127,7 @@ def ear(base, tip, w, face, cup=.42, m=18, th=.26, torn=(), mirror=True):
             for j in range(m - 1): q, r = (sd * 9 + i) * m + j, (sd * 9 + i + 1) * m + j; fc += [[q, r, q + 1], [r, r + 1, q + 1]] if sd == 0 else [[q, q + 1, r], [r, q + 1, r + 1]]
     v = np.concatenate(v); fc = np.array(fc); g = v[fc[8 * 4]]; g = np.cross(g[1] - g[0], g[2] - g[0]); fc = fc if np.dot(g, f) > 0 else fc[:, ::-1]; K.parts.append(((v, fc, np.c_[np.concatenate(tt), np.concatenate(xx)]), 8, 'head', mirror)); return C, W, f, s_
 ear((.150, .112, -.050), (.285, .262, -.110), .084, (.36, .05, 1.), m=34, torn=((.70, .46, .085), (.49, .20, .050)), mirror=False); ear((-.150, .112, -.050), (-.285, .262, -.110), .084, (-.36, .05, 1.), mirror=False)
-nose = lambda q: smooth(1.10, 1.02, np.minimum(np.linalg.norm((np.c_[np.abs(q[:, 0]) - .010, q[:, 1], q[:, 2]] - V(0, -.008, Z + .000)) / V(.036, .0255, .034), axis=1), np.linalg.norm((q - V(0, -.034, Z + .006)) / V(.0165, .021, .020), axis=1)))
+nose = lambda q: smooth(1.10, 1.02, np.minimum(np.linalg.norm((np.c_[np.abs(q[:, 0]) - .010, q[:, 1], q[:, 2]] - V(0, -.008, Z + .000)) / V(.036, .0255, .034), axis=1), np.linalg.norm((q - V(0, -.028, Z + .008)) / V(.0125, .0135, .018), axis=1)))
 def arcs(Q, wide=1.):  # three arcs of sound on the cheek: 1 in the middle of a line, falling softly to its edges
     d_ = Q - V(.128, -.112, .200); rr = np.linalg.norm(d_ * V(1, 1, .85), axis=1); an = np.degrees(np.arctan2(d_[:, 1], -d_[:, 2])); o = np.zeros(len(Q))
     for R_, ww in ((.056, .0115), (.100, .0130), (.146, .0145)): o = np.maximum(o, np.clip(1 - np.abs(rr - R_) / (2 * wide * ww * np.sqrt(np.clip(1 - ((an - 34) / 46) ** 2, 1e-3, 1))), 0, 1) * smooth(45, 32, np.abs(an - 34)))
@@ -160,7 +160,7 @@ def pelt():
     S.append(h(0, -.045, .325) + D[::3] * .10); P = np.vstack(S)
     for _ in range(14): f_ = field(K.base, P); P = P - grads(K.base, P) * f_[:, None] * .9
     P = P[np.abs(field(K.base, P)) < .002]; N = grads(K.base, P); q = K.hp(P); Q = np.c_[np.abs(q[:, 0]), q[:, 1:]]; A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; tip = np.linalg.norm(q - V(0, -.02, Z), axis=1)
-    ok = (P[:, 0] > .003) & (q[:, 2] > -.155) & (q[:, 1] < .22) & (q[:, 1] > -.21) & (tip > .036) & (nose(q) < .01) & (np.linalg.norm(Q - V(.024, -.026, Z + .01), axis=1) > .030) & (np.linalg.norm(A - ECW, axis=1) > ERW * 1.10) & (LTT.query(A, workers=-1)[0] > .020) & (np.abs(P[:, 1] - K.my(P)) > .013 * (q[:, 2] > .10) * (q[:, 2] < Z)) & (N[:, 1] > -.93) & ~((q[:, 1] > .115) & (Q[:, 0] < .085))
+    ok = (P[:, 0] > .003) & (q[:, 2] > -.155) & (q[:, 1] < .22) & (q[:, 1] > -.21) & (tip > .036) & (nose(q) < .01) & (np.linalg.norm(Q - V(.024, -.026, Z + .01), axis=1) > .030) & ((np.linalg.norm(A - ECW, axis=1) > ERW * 1.10) | (unit3(A - ECW)[:, 2] < .25)) & (LTT.query(A, workers=-1)[0] > .020) & (np.abs(P[:, 1] - K.my(P)) > .013 * (q[:, 2] > .10) * (q[:, 2] < Z)) & (N[:, 1] > -.93) & ~((q[:, 1] > .115) & (Q[:, 0] < .085))
     P, N, q, tip = P[ok], N[ok], q[ok], tip[ok]; g = np.random.default_rng(77); k = thin(P, lerp(.0068, .0215, smooth(.05, .24, tip))); P, N, q, tip = P[k], N[k], q[k], tip[k]
     R = unit3(P - h(0, -.02, Z)); d = R + V(0, -.42, -.10) * smooth(.05, -.12, q[:, 1])[:, None] + V(0, .30, 0) * smooth(.05, .14, q[:, 1])[:, None]; L_ = lerp(.017, .062, smooth(.04, .34, tip)) * g.uniform(.8, 1.25, len(P)); chin = smooth(-.12, -.17, q[:, 1]) * smooth(.12, .2, q[:, 2]); L_ = L_ * (1 + 1.1 * chin)
     jaw = (P[:, 1] < K.my(P)) & (q[:, 2] > .10); short(P, N, d, L_, L_ * g.uniform(.15, .20, len(P)), [(~jaw, 'head', 'pelt'), (jaw, 'jaw', 'pelt')])
@@ -210,7 +210,7 @@ def skin1(P, N, sound=True):
     # short fur on the face: fine strokes that run back from the nose, in two lengths
     fu = q - V(0, -.030, Z - .02); fr_ = np.linalg.norm(fu, axis=1) + 1e-6; fu = fu / fr_[:, None]; s1 = noise3(np.c_[fu[:, 0] * 44, fu[:, 1] * 44, fu[:, 2] * 12 + fr_ * 17], 1., 3) - .5; s2 = noise3(np.c_[fu[:, 0] * 90, fu[:, 1] * 90, fu[:, 2] * 20 + fr_ * 26 + 7], 1., 2) - .5; fk = hd * smooth(.05, .12, fr_); c = c * (1 + (1.05 * s1 + .75 * s2) * fk)[:, None]; hm += (.0052 * s1 + .0028 * s2) * fk; ro = lerp(ro, .86, fk)
     a = nose(q); c = mix(c, X('#ff5fae'), a); hm = hm * (1 - a); np_ = noise3(P, 150., 2) - .5; hm = hm + .0016 * np_ * a; c = c * (1 + .35 * np_ * a)[:, None]; ro = lerp(ro, .50, a); er = smooth(ERW * 1.30, ERW * 1.02, np.linalg.norm(A - ECW, axis=1)) * hd * (1 - lm); c = mix(c, X('#2a1f58'), .85 * er * (1 - bz))
-    m = (q[:, 2] > .02) & (q[:, 2] < Z + .02) & (np.abs(P[:, 1] - K.my(P)) < .034 * H) & (np.linalg.norm((Q - V(.024, -.026, Z + .01)), axis=1) > .035)
+    m = (q[:, 2] > .02) & (q[:, 2] < Z + .02) & (np.abs(P[:, 1] - K.my(P)) < .034 * H) & (np.linalg.norm((Q - V(.024, -.026, Z + .01)), axis=1) > .052)
     if m.any(): d = -field(SOLID, P[m]); w = smooth(.0035, .0075, d); g = ramp(['#241236', '#1a0a22', '#0c0410'], np.clip(d / .05, 0, 1)); c[m] = mix(c[m], g, w); hm[m] *= 1 - w; ro[m] = lerp(ro[m], .4, w); em[m] *= (1 - w)[:, None]
     return c, hm, ro, em
 K._skin = skin1; LT = cKDTree(np.vstack([catmull(LID[:17], 80), catmull(LID[17:], 80)]))
@@ -393,7 +393,7 @@ def eye_paint(x, y, shape, **k):  # ripples run out from the pupil like rings on
     em = g * .20; return alive(np.dstack([mix(c[..., :3], g, ins), a_]), em * ins[..., None], x, y, iris=(ix, iy, ir), pupil=(.37, .37), aspect=asp, light=(-.30 * SIDE[0], .24), calm=.35, fibre=.8, edge=.10)
 hero.eye_paint = eye_paint; _ey = K._eyes
 def _eyes(iris, one, S=512):  # one drawing for each eye, because the eyes of a face that looks at something are not mirror pictures
-    SIDE[0] = 1; p = _ey(iris, one, S); SIDE[0] = -1; o = _ey(iris, one, S); v = p['v']; L = v[:, 0] < 0; c_ = ECW * np.where(L[:, None], [[-1, 1, 1]], [[1, 1, 1]]); d = unit3(v - c_); p['n'] = d; p['v'] = c_ + d * (ERW + .0022); p['rough'] = .85
+    SIDE[0] = 1; p = _ey(iris, one, S); SIDE[0] = -1; o = _ey(iris, one, S); v = p['v']; L = v[:, 0] < 0; c_ = ECW * np.where(L[:, None], [[-1, 1, 1]], [[1, 1, 1]]); d = unit3(v - c_); p['n'] = d; p['v'] = c_ + d * (ERW * lerp(.86, 1., smooth(.12, .34, d[:, 2])) + .0022)[:, None]; p['rough'] = .85  # the far corner sinks in, so that it never comes out at the temple
     for k in ('color', 'emit'): a, b_ = np.asarray(p[k]), np.asarray(o[k]); p[k] = Image.fromarray(np.vstack([a, b_]))
     u = np.array(p['uv'], float); u[:, 1] = u[:, 1] / 2 + .5 * L; p['uv'] = u; return p
 K._eyes = _eyes

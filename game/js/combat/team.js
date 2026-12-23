@@ -5,12 +5,13 @@
 import * as THREE from 'three';
 import { clamp } from '../util.js';
 import { REACTIONS } from './reactions.js';
+import { TUNE } from './moves.js';
 
 const W = new THREE.Vector3();
 export const SWAP = { cool: 7, power: 24, radius: 3.6, rest: 5 }; // rest = energy per second that comes back in the hand
 
 export class Team {
-  constructor(C) { this.C = C; this.cool = 0; this.working = false; this.falling = null; this.bench = new Map(); this.down = new Set(); this.life = new Map(); this.gift = null; this.slots = [0, 1, 2].map(() => ({ uid: null, id: null, cls: null, name: '', hp: 0, energy: 0, out: false, can: false, down: false, hint: null })); }
+  constructor(C) { this.C = C; this.cool = 0; this.working = false; this.falling = null; this.bench = new Map(); this.down = new Set(); this.life = new Map(); this.gift = null; this.slots = [0, 1, 2].map(() => ({ uid: null, id: null, cls: null, name: '', hp: 0, energy: 0, out: false, can: false, down: false, hint: null, fresh: 0 })); }
   get R() { return this.C.g.rings; }
   ring(slot) { const R = this.R, u = R?.equipped?.[slot]; return (u && R.get?.(u)) || null; }
   get out() { const R = this.R; return R?.worn || (R?.companion && R.companionRing) || null; }
@@ -23,10 +24,12 @@ export class Team {
     const C = this.C, hot = C.inFight; if (this.cool > 0) this.cool -= dt * (hot ? 1 : 4); if (!hot) { if (this.down.size) this.down.clear(); if (this.life.size) this.life.clear(); return; }
     for (let i = 0; i < 3; i++) { const r = this.ring(i); if (!r) continue; if (this.down.has(r.uid)) { r.hp = 0; continue; } if (r === this.out) { this.life.delete(r.uid); continue; } const h = this.life.get(r.uid); if (h === undefined) this.life.set(r.uid, r.hp ?? 1); else if (r.hp > h) r.hp = h; } // wounds do not close by themselves in the middle of a fight
   }
-  /** What a swap would do right now. hint = name of the reaction that ring would set off on the foe. */
+  /** How well a ring has rested in the hand, 0..1. */
+  rested(k) { return k ? clamp((this.C.time - k.at) / TUNE.fresh.rest) : 1; }
+  /** What a swap would do right now. fresh = 0..1, at 1 it comes in with more power for a while. hint = name of the reaction that ring would set off on the foe. */
   view() {
     const C = this.C, g = C.g, foe = C.foe, out = this.out, body = this.body; for (let i = 0; i < 3; i++) {
-      const s = this.slots[i], r = this.ring(i), d = r && g.data.byId[r.id], b = r && r === out ? body : null, k = r && this.bench.get(r.uid); s.uid = r?.uid || null; s.id = r?.id || null; s.cls = d?.cls || null; s.name = d?.name || ''; s.out = !!b; s.down = !!r && !this.able(r); s.hp = r ? (b ? clamp(b.hp / b.maxHp) : s.down ? 0 : r.hp ?? 1) : 0; s.energy = b ? b.energy : k ? Math.min(100, k.energy + (C.time - k.at) * SWAP.rest) : r ? r.energy ?? 60 : 0; s.can = !!r && !s.out && !s.down && this.cool <= 0 && !this.working; s.hint = null;
+      const s = this.slots[i], r = this.ring(i), d = r && g.data.byId[r.id], b = r && r === out ? body : null, k = r && this.bench.get(r.uid); s.uid = r?.uid || null; s.id = r?.id || null; s.cls = d?.cls || null; s.name = d?.name || ''; s.out = !!b; s.down = !!r && !this.able(r); s.hp = r ? (b ? clamp(b.hp / b.maxHp) : s.down ? 0 : r.hp ?? 1) : 0; s.energy = b ? b.energy : k ? Math.min(100, k.energy + (C.time - k.at) * SWAP.rest) : r ? r.energy ?? 60 : 0; s.can = !!r && !s.out && !s.down && this.cool <= 0 && !this.working; s.hint = null; s.fresh = s.can ? this.rested(k) : 0;
       if (r && !s.out && !s.down && foe?.status) for (const q of REACTIONS) if (foe.status[q.on] && (q.by === s.cls || q.by === 'heavy')) { s.hint = q.name; break; }
     } return this.slots;
   }
@@ -53,7 +56,7 @@ export class Team {
   }
   /** The entrance: light, a shockwave and the tag-in strike. */
   enter(c, slot, oldRing, foe = this.C.foe, forced = false) {
-    const C = this.C, g = C.g; if (!c) return; C.state(c); C.roster(); const cls = C.clsOf(c), T = c.fight, r = slot >= 0 ? this.ring(slot) : null; T.iT = Math.max(T.iT, forced ? 1.1 : 0.55); if (r) this.resume(c, r); const fx = g.fx; if (fx?.tagIn) fx.tagIn(c, cls); else { fx?.shockwave?.(c.pos, { cls, radius: SWAP.radius + 1.5 }); fx?.burst?.(C.chest(c, W), { cls, size: 2.4, power: 1.2 }); } C.sound('swap_in', c); C.play(c, 'special', { time: 0.6 }); C.slow(0.45, 0.25);
+    const C = this.C, g = C.g; if (!c) return; C.state(c); C.roster(); const cls = C.clsOf(c), T = c.fight, r = slot >= 0 ? this.ring(slot) : null; T.iT = Math.max(T.iT, forced ? 1.1 : 0.55); if (r) { const k = this.bench.get(r.uid), q = forced ? 0 : this.rested(k); T.freshK = TUNE.fresh.more * q; T.freshT = q > 0.3 ? TUNE.fresh.time : 0; if (q > 0.9 && foe) C.number(c, 'Fresh', 'perfect'); this.resume(c, r); } const fx = g.fx; if (fx?.tagIn) fx.tagIn(c, cls); else { fx?.shockwave?.(c.pos, { cls, radius: SWAP.radius + 1.5 }); fx?.burst?.(C.chest(c, W), { cls, size: 2.4, power: 1.2 }); } C.sound('swap_in', c); C.play(c, 'special', { time: 0.6 }); C.slow(0.45, 0.25);
     if (foe && C.alive(foe)) { C.turnTo(c, foe, 9); const d = C.room(c, foe); if (d > 1.5 && d < 12) { T.push.x += Math.sin(c.yaw) * Math.min(d - 1, 8) * 6.5; T.push.z += Math.cos(c.yaw) * Math.min(d - 1, 8) * 6.5; } C.later(0.2, () => C.tagStrike(c, SWAP.power, SWAP.radius * C.reachOf(c))); }
     C.answer(c, 'onSwap', foe); if (this.gift) { for (const q of this.gift) C.give(c, q.do, foe, q.name); this.gift = null; } g.bus.emit('swap', { slot, from: oldRing?.uid || null, to: r?.uid || null, actor: c, forced });
   }

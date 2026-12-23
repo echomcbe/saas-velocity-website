@@ -85,7 +85,7 @@ for s_, z_ in ((1, .035), (-1, -.045)):      # two hands, three small claws each
     for j in (-1, 0, 1): K.hard2([t_] + [c0 + GF * j * .016 + (e0 * np.cos(a) + f0 * np.sin(a) * (1 if j else -1)) * r for a, r in ((.5, .026), (1.4, .026), (2.4, .023))], [.0100, .0088, .0070, .0012], 'claw', 'joust', mirror=False, n=10, seg=6)
 for i in range(16): u = (i + .5) / 16; j = int(8 + u * 50); q = LC[j]; sprite(q + V(rg.uniform(-.05, .05), rg.uniform(.02, .09), rg.uniform(-.05, .05)), (.011, .017, .013, .024)[i % 4], 'joust')
 # ================================================================ the mouth
-K.pal('tong', ['#2c1a10', '#5a3a1a', '#8a5a22']); K.hard2([h(.013, -.068, .172), h(.021, -.079, .182), h(.017, -.091, .187), h(.004, -.097, .186)], [.0062, .0064, .0048, .0010], 'tong', 'jaw', n=12, seg=8)
+K.pal('tong', ['#2c1a10', '#5a3a1a', '#8a5a22']); K.hard2([h(.0195, -.060, .170), h(.0240, -.077, .184), h(.0215, -.095, .190), h(.0145, -.110, .188)], [.0058, .0056, .0040, .0008], 'tong', 'jaw', n=12, seg=8)
 # ================================================================ painting
 stretch(G_, 'fairy_03', 'def put(M, name', 'def m_bands(', change=[("z = mix(z, hexc('#eefab8'), np.clip(ch, 0, 1) * .88)", "z = mix(z, hexc('#c4da92'), np.clip(ch, 0, 1) * (.40 + .45 * nz(X * .5 + .5, Y, 16, 16, seed + 5, 3)))"), ('np.clip(ch, 0, 1) * .26 + .05', 'np.clip(ch, 0, 1) * .02 + .05'), ("rough=.25 if mat == 'wingm' else .7", "rough=.25 if mat == 'wingm' else .95")])
 def m_bands(A, N, q, P): z = bands(P); ks = ('fd', 'fg', 'fa', 'fb', 'fc'); c = np.array([hexc(BC[k]) for k in ks]); return np.ones(len(A)), c[np.array([ks.index(k) for k in z])], .04

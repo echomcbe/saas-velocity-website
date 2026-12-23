@@ -110,4 +110,5 @@ K.coat('#ffd06a', '#ffe6a0', '#ffac6c', 'slick', .05, marks=[shank, heart, gape,
 K.shade = (1., .84, .78); K.lift = .0; K.pose = dict(spine=[-.06, .0, .0], chest=[-.05, .10, .0], neck=[.06, .02, .04], neck1=[-.04, -.02, .04], head=[-.02, -.04, .10], jaw=[.50, 0, 0], tail0=[.06, -.04, 0], waR=[.0, .10, .30], waL=[.0, -.10, -.62], wbL=[0, 0, -.20], baR=[.12, -.16, 0], bbR=[-.06, 0, 0], bcR=[-.06, 0, 0], baL=[-.46, .18, 0], bbL=[.40, 0, 0], bcL=[-.26, 0, 0], bdL=[.34, 0, 0]); K.alive = .05
 from wonder import wonder
 wonder(K, shed=[('hour', .6)], into='stars', flow=[('comb', .3)], trace='light', power='sun', reach=.32)
+from solid import solid; solid(K)   # the skin itself never dissolves
 K.save(res=.0060, tris=26000, head_tex=2.0)

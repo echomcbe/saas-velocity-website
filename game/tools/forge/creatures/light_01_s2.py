@@ -136,7 +136,7 @@ def s_body(P): t, _ = on_tail(P); y = P[:, 1]; return np.where(t, A_(.048, .060)
 def p_body(P, N, g): return ['coat'] * len(P)
 GLN = [((.16, .86, .36), (.12, .030, .16)), ((.17, .70, .33), (.12, .022, .10)), ((.12, .52, .33), (.10, .10, .022)), ((.15, .82, -.42), (.10, .024, .13)), ((.13, .42, -.50), (.08, .09, .020))]   # the light breaks out in a few places, not in good order yet
 def glint(p): return any(np.linalg.norm((p - V(*q)) / V(*r)) < 1 for q, r in GLN)
-lo_, hi_ = V(0, .02, A_(-.80, -1.50)), V(A_(.34, .36), A_(1.12, 1.45), A_(.55, .75)); n1 = down(A_(90000, 170000), lo_, hi_, k_body, f_body, s_body, p_body, gap=A_(.31, .32))
+lo_, hi_ = V(0, .02, A_(-.80, -1.50)), V(A_(.46, .48), A_(1.12, 1.45), A_(.55, .75)); n1 = down(A_(90000, 170000), lo_, hi_, k_body, f_body, s_body, p_body, gap=A_(.335, .335))
 def q_eye(P): E = P - ey['c']; eu, ev = E @ ey['u'] / ey['z'], E @ ey['v'] / ey['z']; return eu, ev, E @ ey['d'] > 0
 def k_face(P, N): q = K.hp(P); x, y, z = q.T; eu, ev, fr = q_eye(P); rr = np.hypot(eu / 1.08, ev / .92); u = lipu(x, z); wr = np.linalg.norm(q - V(0, -.035, Z), axis=1); return (np.linalg.norm(q, axis=1) < A_(.42, .47)) & (z > A_(-.34, -.10)) & ((rr > 1.30) | ~fr) & (wr > .062) & ~((np.abs(y - LIP(u)) < .013) & (z > .05)) & ~((z > Z - .11) & (y > LIP(u)) & (y < -.05) & (x < .03)) & (y > -.24) & ~((y < LIP(u) + .006) & (z > .02)) 
 def f_face(P, N): y = K.hp(P)[:, 1]; return unit3(P - NO) + V(0, 1, 0) * (.45 * smooth(.03, .14, y))[:, None] + V(0, -.15, -.25)
@@ -248,4 +248,5 @@ B('perch', 'root', [0, 0, 0])
 K.alive = .05
 from wonder import wonder   # the little light he already has: in the tail, and where the sun will be
 wonder(K, shed=['halo'] if AGE == 1 else [('mane', .4), 'halo'], into='light', flow=['mane', 'lite'], trace='light', power=tuple(float(k) for k in (TE + V(0, .10, 0) if AGE == 1 else SUN)), reach=A_(.10, .16))
+from solid import solid; solid(K)   # the skin itself never dissolves
 K.save(res=A_(.0050, .0062), tris=A_(22000, 21000), head_tex=2.0)

@@ -3,13 +3,14 @@
 // The old body turns to light and breaks apart the way its class does it (stagings.js), the light gathers into a new shape, and then comes the reveal, the greatest moment of a ring:
 //   land   the new body stands there black against the glow of its class, everything falls silent
 //   eyes   it opens its eyes      marks   the marks of its class begin to burn      cry   colour, light, one great wave and its own cry, then its own gesture
-//   name   only now the picture says who it is and what it can do       free   you may move again
+//   name   only now the picture says who it is and what it can do, and the new ring shows itself in the corner       free   you may move again
+// Before all that the old ring gets a picture of its own (prelude): full and glowing it floats over your open hand, then its light leaves the crest and flies to the creature.
 // The lens stands at knee height, about 38 degrees beside its nose, and far enough away that the body fills 60 to 70 % of the picture: frameShot() measures that from the real points of the body, so it is right for 0.8 m and for 26 m.
 //
-// o: {from, to, cls, ring, twin, rings, skip, appear, grand, card: {name, stage, news, line}}   grand = a legendary rises: slower and bigger.   After the scene o.placed tells whether the player was moved to the edge of the picture.
+// o: {from, to, cls, ring, old: () => model of the ring as it was, twin, rings, skip, appear (the creature comes out of that light), grand, card: {name, stage, news, line}}   grand = a legendary rises: slower and bigger.   After the scene o.placed tells whether the player was moved to the edge of the picture.
 import * as THREE from 'three';
 import { clamp, lerp, TAU, angDiff } from '../util.js';
-import { Disc, HALO, BOOST, ease, seg } from './stagecraft.js';
+import { Disc, HALO, RingActor, ease, seg } from './stagecraft.js';
 import { STAGINGS, TIME } from './stagings.js';
 
 const { io, in2, in3, out2, out3, back, bump } = ease, { sin, cos, tan, atan, atan2, abs, max, min, hypot, PI } = Math, D2R = PI / 180;
@@ -66,11 +67,34 @@ export function makeEvolve(Stage) {
   return class Evolve extends Stage {
     constructor(T, kind, o) {
       super(T, kind, o); const S = this.S, F = (this.F = { ...TIME, ...this.spec.T }), G = (this.grand = o.grand ? 1 : 0), k = 1.55 * (G ? 1.3 : 1); // F: the clock of the class pieces, S.T: the clock of this scene
-      const L = 0.7 + F.land * k, t = this.calm ? { cast: 0, grow: 0.3, light: 0.4, flow: 0.8, close: 1.3, land: 1.45, eyes: 1.65, marks: 1.85, cry: 2.1 } : { cast: 0, grow: 0.7, light: 0.95, flow: 0.7 + F.flow * k * 0.75, close: 0.7 + F.close * k, land: L, eyes: L + (G ? 0.85 : 0.55), marks: L + (G ? 1.35 : 0.85), cry: L + (G ? 2 : 1.25) }; t.name = t.cry + (this.calm ? 1.2 : G ? 2.4 : 1.8); t.free = t.name + (this.calm ? 0.6 : G ? 1.7 : 0.9); t.end = t.free + 0.8; S.T = t;
+      const L = 0.7 + F.land * k, t = this.calm ? { cast: 0, grow: 0.3, light: 0.4, flow: 0.8, close: 1.3, land: 1.45, eyes: 1.65, marks: 1.85, cry: 2.1 } : { cast: 0, grow: 0.7, light: 0.95, flow: 0.7 + F.flow * k * 0.75, close: 0.7 + F.close * k, land: L, eyes: L + (G ? 0.85 : 0.55), marks: L + (G ? 1.35 : 0.85), cry: L + (G ? 2 : 1.25) }; t.name = t.cry + (this.calm ? 1.2 : G ? 2.4 : 1.8); t.free = t.name + (this.calm ? 1.2 : G ? 2.3 : 1.7); t.end = t.free + 0.8; S.T = t;
       this.show(o.from, true); this.cover(this.A, o.from); this.fa = this.wideFit(this.A.box); o.to.pos.copy(o.from.pos); o.to.root.position.copy(o.from.pos); o.to.yaw = o.from.yaw; o.to.root.rotation.y = o.from.yaw; o.to.root.updateWorldMatrix(true, true); this.cover(this.Bd, o.to); this.show(o.to, false); this.fb = this.wideFit(this.Bd.box); S.whole = true; S.R = this.fb.R; S.H = this.fb.H; S.size = clamp(S.R / 1.4, 0.6, 4); S.C.set(S.base.x, this.fa.mid, S.base.z);
       this.frame(); this.cam0 = { ...this.cam0, yaw: o.from.yaw }; this.side = this.shotB.side; // from here on angles count from the nose of the creature, not from the back of the player
-      this.layR = clamp(S.R * 2.4 + 1.6, 4, 18); this.rig.flood.lay(S.ground, S.base, this.layR); this.kit.start(S); this.streamsSet(); this.crew = this.rig.more(max(0, (o.rings || 2) - 1), () => o.twin?.() || T.rings.model(o.from.id, { stage: o.to.stage })); o.from.hold = o.to.hold = true; o.from.play?.('evolve'); T.sound('evolve', this.pos); this.g.ui?.cinematic?.(true); this.cin = true;
+      this.layR = clamp(S.R * 2.4 + 1.6, 4, 18); this.rig.flood.lay(S.ground, S.base, this.layR); this.kit.start(S); this.streamsSet(); this.crew = this.rig.more(max(0, (o.rings || 2) - 1), () => o.twin?.() || T.rings.model(o.from.id, { stage: o.to.stage })); o.from.hold = o.to.hold = true; this.g.ui?.cinematic?.(true); this.cin = true;
       const r = this.rig; if (!r.crownOf) { r.crownOf = { glow: new Disc(r.u, 10), halo: new Disc(r.u, HALO, 9) }; r.node.add(r.crownOf.glow.mesh, r.crownOf.halo.mesh); } this.glow = r.crownOf.glow; this.halo = r.crownOf.halo; this.halo.u.uSeed.value = POINTS[this.cls] || 9; try { this.g.renderer.compileAsync?.(o.to.root, this.g.camera, this.g.scene)?.catch?.(() => {}); } catch (e) { /* then it is built when it is first seen */ }
+      this.wait = this.stand(); this.t = -this.wait; this.late = !!o.appear && this.wait > 0; if (this.late) this.show(o.from, false);
+    }
+    /** Is there room for the picture of the old ring? Gives its length in seconds, 0 = leave it out. */
+    stand() {
+      const P = this.g.player, o = this.o, S = this.S; if (this.grand || this.calm || !o.old || this.fromHuman || P.mode !== 'human' || P.pos.distanceTo(S.base) > 40) return 0; const yaw = atan2(S.base.x - P.pos.x, S.base.z - P.pos.z), h = (this.palm = new THREE.Vector3(P.pos.x + sin(yaw) * 0.54, P.pos.y + 1.33, P.pos.z + cos(yaw) * 0.54)); let best = null;
+      for (const s of [0.5, -0.5, 0.85, -0.85, 1.2, -1.2]) { const a = yaw + s * this.side; V.set(h.x + sin(a) * 1.1, h.y, h.z + cos(a) * 1.1); if (hypot(V.x - S.base.x, V.z - S.base.z) < this.fa.R * 1.6 + 0.35) continue; W.copy(V); this.g.world.collide?.(W, 0.2); if (hypot(W.x - V.x, W.z - V.z) > 0.05 || (this.g.world.heightAt?.(V.x, V.z) ?? -1e9) > V.y - 0.2) continue; best = a; break; } if (best === null) return 0;
+      const r = this.rig; if (!r.held) { r.held = new RingActor(r.u); r.node.add(r.held.node); } r.held.set(o.old()); this.lens = best; this.hand = new THREE.Vector3().copy(h); P.yaw = yaw; P.act?.('give', { time: 3.4 }); return 1.5;
+    }
+    /** The old ring, full of light, over your open hand. */
+    prelude(t) {
+      const g = this.g, cam = g.camera, S = this.S, r = this.rig.held, h = this.palm, a = this.lens, k = seg(t, -this.wait, 0), go = seg(t, -0.5, 0), s = Math.sign(angDiff(g.player.yaw, a)) || 1; this.once('hum', -this.wait, () => this.T.sound('crystal', h, { gain: 0.3, rate: 0.55 })); this.once('go', -0.5, () => this.T.sound('ring_throw', h, { gain: 0.5 }));
+      this.handOf(g.player, W); W.y += 0.17; this.hand.lerpVectors(W, h, io(seg(k, 0.1, 0.5))); this.hand.y += sin(this.T.time * 2.6) * 0.006 + 0.03 * in2(go); r.place(this.hand, 0.085 * out3(seg(k, 0, 0.22)) * (1 + 0.12 * bump(go)), 0, PI / 2 + 0.2, 0, a - 0.42 * s + 0.12 * s * k, 0.12 + 0.75 * go, 0.3 * go); this.beam(t);
+      if (this.fov0 === undefined || cam.fov !== this.myFov) this.fov0 = cam.fov; const D = lerp(1.14, 1.0, out2(k)); V.set(h.x + sin(a) * D, h.y + 0.02, h.z + cos(a) * D); X.set(h.x, h.y + 0.07, h.z); M.lookAt(V, X, UP); cam.quaternion.setFromRotationMatrix(M); cam.position.copy(V); cam.fov = this.myFov = 30; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); S.cam.position.copy(V); S.cam.quaternion.copy(cam.quaternion);
+      this.T.dark = max(this.T.dark, 0.3 * io(k)); W.copy(this.hand); W.x += sin(a) * 0.35; W.z += cos(a) * 0.35; W.y += 0.15; this.T.shine(W, this.rig.u.uC2.value, 0.5 + 1.6 * go);
+    }
+    /** Its light leaves the crest and flies in a bow to the heart of the creature. */
+    beam(t) {
+      const q = this.rig.trail, k = seg(t, -0.42, 0.34), S = this.S, c = V.copy(this.hand); c.y += 0.12; if (k <= 0) { q.fill(0, c); return; } if (t > 0.75) { if (this.beaming) q.mesh.visible = false; this.beaming = false; return; } this.beaming = true; const d = c.distanceTo(S.base), e = in2(k); X.set(S.base.x, this.fa.mid, S.base.z); c.lerp(X, e); c.y += bump(e) * (0.25 + d * 0.1); q.push(0, c); q.u.uW.value = lerp(0.03, 0.05 + 0.14 * S.size, e); q.u.uA.value = 1 - seg(t, 0.34, 0.72); q.mesh.visible = true; q.done();
+    }
+    /** The new ring in the corner, sharp and near. Then it flies into your hand. */
+    coda(t) {
+      const T = this.S.T, r = this.rig.ring; if (t < T.name + 0.1 || !this.rig.ring.model) return; const cam = this.g.camera, P = this.g.player, s = this.corner || 1, k = seg(t, T.name + 0.1, T.name + 0.6), out = io(seg(t, T.free + 0.02, T.free + 0.55)), tn = tan(cam.fov * D2R / 2), ar = cam.aspect || 1.78, slim = min(1, ar / 1.3); let g = this.g.world.groundAt(cam.position.x, cam.position.y + 1, cam.position.z); if (!isFinite(g)) g = cam.position.y - 1; const D = clamp((cam.position.y - g - 0.05) / (0.86 * tn), 0.45, 1.6), size = 0.285 * tn * D * slim;
+      V.set(s * (1 - 0.34 * slim / min(1.78, ar) * 1.5) * tn * ar * D, -0.47 * tn * D, -D).applyQuaternion(cam.quaternion).add(cam.position); let z = size * back(k); if (out > 0) { if (this.o.placed) { this.handOf(P, W); V.lerp(W, out); } z *= 1 - in2(out); } r.light(false); r.place(V, out >= 1 ? 0 : z, 0, PI / 2 + 0.2, 0, atan2(cam.position.x - V.x, cam.position.z - V.z) - 0.42 + 0.25 * (t - T.name - 0.6) * 0.5, 0.9 * (1 - seg(k, 0.4, 1)) + 0.1, 0); this.once('ring', T.name + 0.12, () => this.T.sound('ring_get', this.pos, { gain: 0.45 }));
     }
     wideFit(b) { const x = b.max.x - b.min.x, y = b.max.y - b.min.y, z = b.max.z - b.min.z; return { R: clamp(hypot(x, z) * 0.36, 0.5, 9), H: clamp(y, 0.6, 20), rad: hypot(x, y, z) / 2, mid: (b.min.y + b.max.y) / 2, tall: y }; }
     streamsSet() { const s = this.rig.streams; s.set(this.A.points(s.max, 3), this.Bd.points(s.max, 5)); const n = s.u; n.uR.value = this.S.R; n.uH.value = this.S.H; n.uGround.value = this.S.base.y; n.uSize.value = 0.026 * Math.sqrt(max(1, this.S.size)); }
@@ -81,8 +105,8 @@ export function makeEvolve(Stage) {
       const P = this.g.player, o = this.o, S = this.S; if (this.fromHuman || P.mode !== 'human' || o.stay) return; const at = edgeSpot(this.g.world, this.shotB, this.pts, S.base, this.high, this.high < 3 ? 1 : 1.3); if (!at) return; P.pos.copy(at); P.vel?.set?.(0, 0, 0); P.yaw = atan2(S.base.x - at.x, S.base.z - at.z); P.walker?.reset?.(); P.last?.copy?.(P.pos); P.camYaw = P.yaw + PI; if (P.human) P.human.planted = false; o.placed = true;
     }
     step(dt) {
-      const S = this.S, T = S.T, o = this.o, g = this.g, A = this.A, B = this.Bd, a = A.u, b = B.u, sp = this.spec, rig = this.rig; if (o.skip && this.t > 0.5 && this.t < T.cry && ['interact', 'attack', 'jump', 'menu'].some((k) => g.input.hitAny(k))) this.skipped = true;
-      const t = (this.t += dt * (this.skipped && this.t < T.cry - 0.1 ? 5 : 1)); rig.u.uTime.value += dt * (t > T.land + 0.2 && t < T.cry ? 0.3 : 1); /* the world holds its breath */ if (A.lost && t < T.close) this.cover(A, o.from); if (B.lost && t < T.land + 0.6) this.cover(B, o.to);
+      const S = this.S, T = S.T, o = this.o, g = this.g, A = this.A, B = this.Bd, a = A.u, b = B.u, sp = this.spec, rig = this.rig; const press = o.skip && ((this.t > 0.5 && this.t < T.cry) || (this.t < -0.1 && this.t > 0.35 - this.wait) || (this.t > T.name + 0.5 && this.t < T.free)) && ['interact', 'attack', 'jump', 'menu'].some((k) => g.input.hitAny(k)); if (press) { if (this.t < 0) this.t = -0.02; else if (this.t > T.name) this.t = T.free; else this.skipped = true; }
+      const t = (this.t += dt * (this.skipped && this.t < T.cry - 0.1 ? 5 : 1)); rig.u.uTime.value += dt * (t > T.land + 0.2 && t < T.cry ? 0.3 : 1); /* the world holds its breath */ if (A.lost && t < T.close) this.cover(A, o.from); if (B.lost && t < T.land + 0.6) this.cover(B, o.to); if (t < 0) { this.prelude(t); return false; } if (this.wait) { this.beam(t); if (rig.held.node.visible && t > 0.05) { rig.held.clear(); g.player.act?.(null); } }
       const m = io(seg(t, T.flow, T.close)), up = max(1, this.fa.H / 2.2); S.B = lerp(clamp(this.fa.R / S.R, 0.25, 1), 1, m); S.spin += dt * lerp(1.2, 8, io(seg(t, T.grow, T.flow))) * (this.calm ? 0.25 : 1); S.glow = 0.2 + 0.8 * seg(t, T.light, T.flow) - 0.7 * seg(t, T.land, T.land + 0.3);
 
       // the two bodies of light, on the road of their class
@@ -90,7 +114,7 @@ export function makeEvolve(Stage) {
       const vb = seg(t, T.flow + 0.15, T.close); b.uDirIn.value = sp.dirB ?? 2; b.uRag.value = b.uDirIn.value === 0 ? 1 : sp.ragB ?? 0.3; b.uIn.value = t >= T.land ? 2 : lerp(-0.1, 1.2, out2(vb)); b.uGlow.value = 0.85 + 0.5 * bump(seg(t, T.close, T.land + 0.3)); b.uOut.value = -1;
       if (t < T.land) { const c = this.clock(t); if (this.calm) b.uSc.value = lerp(clamp(this.fa.H / this.fb.H, 0.35, 0.95), 1, back(seg(t, T.flow + 0.2, T.close + 0.1))); else { S.T = this.F; try { sp.move(c, S, a, b); } finally { S.T = T; } a.uLift.value *= up; } }
       else { b.uSc.value = 1; b.uLift.value = b.uWob.value = b.uTwist.value = b.uSpin.value = b.uSqueeze.value = b.uHeat.value = 0; b.uShift.value.set(0, 0, 0); b.uFloor.value = -1e6; b.uDirOut.value = sp.dirC ?? 1; b.uRag.value = 0.16; b.uOut.value = lerp(-0.12, 1.16, seg(t, T.land + 0.02, T.land + 0.34)); } // the light runs off it and leaves it dark
-      A.show(cov > 0 && t < T.close + 0.2); this.show(o.from, cov < 1); B.show(vb > 0 && t < T.land + 0.34); this.show(o.to, t >= T.land);
+      { const born = this.late && t < 0.75; if (born) { a.uIn.value = 2; a.uDirOut.value = 1; a.uRag.value = 0.2; a.uOut.value = lerp(-0.12, 1.16, seg(t, 0.32, 0.72)); a.uSc.value = lerp(0.35, 1, back(seg(t, 0.2, 0.5))); } else if (this.late) { this.late = false; a.uSc.value = 1; } A.show(born ? t > 0.2 : cov > 0 && t < T.close + 0.2); this.show(o.from, cov < 1 && (!born || t > 0.32)); } B.show(vb > 0 && t < T.land + 0.34); this.show(o.to, t >= T.land);
       const s = rig.streams; s.k(seg(t, T.flow - 0.05, T.close + 0.15), 0.7); s.u.uDA.value.set(a.uShift.value.x, a.uLift.value * 0.7, a.uShift.value.z); s.u.uDB.value.set(b.uShift.value.x, b.uLift.value, b.uShift.value.z); const midA = this.fa.mid + a.uLift.value, midB = S.base.y + (this.fb.mid - S.base.y) * b.uSc.value + b.uLift.value; S.C.set(S.base.x + lerp(a.uShift.value.x, b.uShift.value.x, m), max(S.base.y + 0.3, lerp(midA, midB, m)), S.base.z + lerp(a.uShift.value.z, b.uShift.value.z, m));
       { S.T = this.F; try { this.kit.frame(S, this.clock(t)); } finally { S.T = T; } this.kit.thin(lerp(1, 0.55, io(seg(t, T.light, T.flow)) * (1 - seg(t, T.land - 0.1, T.land)))); }
 
@@ -99,7 +123,7 @@ export function makeEvolve(Stage) {
 
       this.reveal(t, dt); this.beats(t);
       const w = min(seg(t, 0, 0.7), 1 - seg(t, T.free, T.end)); this.follow = 0.9 * io(seg(t, T.light, T.flow)) * (1 - io(seg(t, T.land - 0.15, T.land + 0.35))); this.reachY = S.C.y; this.tall = this.follow > 0 ? (lerp(this.fa.H, this.fb.H * b.uSc.value, m) * 0.5 + 0.35) * this.follow : 0;
-      this.film([[0.4, 30, 9, 1.05, 0.5], [T.light, 48, 5, 1.02, 0.52], [T.flow + 0.3, 64, 0, 1.18, 0.52], [T.close, 50, -3, 1.12, 0.5], [T.land, this.shotB.phi, -6, 1.06, 0.5]], w, max(0.9, lerp(this.fa.rad, this.fb.rad, m) * 1.05), dt); this.hero(t, w); if (this.cin && t > T.free) { this.cin = false; g.ui?.cinematic?.(false); } return t >= T.end;
+      this.film([[0.4, 30, 9, 1.05, 0.5], [T.light, 48, 5, 1.02, 0.52], [T.flow + 0.3, 64, 0, 1.18, 0.52], [T.close, 50, -3, 1.12, 0.5], [T.land, this.shotB.phi, -6, 1.06, 0.5]], w, max(0.9, lerp(this.fa.rad, this.fb.rad, m) * 1.05), dt); this.hero(t, w); this.coda(t); if (this.cin && t > T.free) { this.cin = false; g.ui?.cinematic?.(false); } return t >= T.end;
     }
     /** The time of the class pieces: stretched before the landing, a short breath behind it, so the last sparks are gone before the silence. */
     clock(t) { const T = this.S.T, F = this.F; if (t >= T.land) return F.land + (t - T.land) * 2.6; let i = 0; while (i < MARKS.length - 2 && t >= T[MARKS[i + 1]]) i++; const a = MARKS[i], b = MARKS[i + 1]; return lerp(F[a], F[b], seg(t, T[a], T[b])); }
@@ -120,20 +144,20 @@ export function makeEvolve(Stage) {
     }
     /** Sounds, blows, gestures. */
     beats(t) {
-      const S = this.S, T = S.T, o = this.o, c = o.to, g = this.g, mix = g.audio?.mixer, big = 1 + 0.5 * this.grand; this.once('seat', T.flow + 0.3, () => this.seat());
+      const S = this.S, T = S.T, o = this.o, c = o.to, g = this.g, mix = g.audio?.mixer, big = 1 + 0.5 * this.grand; this.once('start', 0, () => { o.from.play?.('evolve'); this.T.sound('evolve', this.pos); }); this.once('seat', T.flow + 0.3, () => this.seat());
       this.once('land', T.land, () => { this.thump(0.55 * big); this.T.sound('transform_land', this.pos, { cls: this.cls }); c.play?.('land'); const s = T.cry - T.land; mix?.duck?.('music', 0.04, s + 0.1, 1.4); mix?.duck?.('amb', 0.05, s + 0.3, 1.6); });
       this.once('still', T.land + 0.3, () => { c.play?.('idle'); const P = g.player; if (o.placed && P.mode === 'human') { P.act?.('surprise', { stay: true }); P.lookAt?.(c, T.end - t); } });
       this.once('eyes', T.eyes, () => this.T.sound('crystal', this.pos, { gain: 0.35, rate: 0.7 }));
       this.once('cry', T.cry - 0.42, () => { const l = c.play?.('roar') || 1.9; this.cryLen = l; }); // the mouth opens 0.4 s before the voice comes
       this.once('wave', T.cry, () => { this.thump(1.15 * big); this.T.sound('evolve_land', this.pos); this.T.sound('roar', this.pos, { id: c.id, rate: 1 / Math.sqrt(clamp(S.size, 0.8, 2.2)) }); g.bus.emit('ring:roar', { id: c.id }); g.fx?.shake?.(this.grand ? 0.8 : 0.22, this.grand ? 2.6 : 0.8, S.H); g.input.rumble?.(0.8, 0.6); });
       this.once('own', T.cry + 1.75, () => { const own = c.view?.anim?.style?.sig; c.play?.(own || 'happy'); if (o.placed) g.player.act?.('cheer'); });
-      this.once('name', T.name, () => { if (o.card) card(o.card, this.shotB.side < 0); });
+      this.once('name', T.name, () => { let x = -this.shotB.side, top = -1; if (o.placed) { const P = g.player.pos; V.set(P.x, P.y + 1.8, P.z).project(g.camera); x = Math.sign(V.x) || x; top = V.y; } this.corner = -x; if (o.card) card(o.card, (top > 0.2 ? -x : x) > 0); }); // the name over you, the new ring in the corner across; if you stand taller than your creature the name moves over
     }
     /** The still, exact picture of the reveal, laid over the moving camera of the change. */
     hero(t, w) {
       const S = this.S, T = S.T, k = io(seg(t, T.close - 0.25, T.land - 0.02)) * io(w); if (k <= 0) return; const g = this.g, cam = g.camera, B = this.shotB, slow = this.calm ? 0 : seg(t, T.land, T.free), near = lerp(1.05, 0.985, out2(slow)), a = B.a - B.side * 3.5 * D2R * slow, D = B.D * near; V.set(S.base.x + sin(a) * D, 0, S.base.z + cos(a) * D); let y = this.g.world.groundAt(V.x, S.base.y + 2.5, V.z); if (!isFinite(y)) y = S.base.y; V.y = max(B.eye.y, y + 0.3); const sea = g.world.waterAt?.(V.x, V.z); if (isFinite(sea) && V.y < sea + 0.3) V.y = sea + 0.3;
       if (this.kick > 0.001 && !this.calm) { const s = this.kick * (g.settings.v.shake ?? 1) * 0.05 * min(3, B.D * 0.2), q = this.t * 46; V.x += sin(q) * s; V.y += sin(q * 1.31 + 1) * s; V.z += sin(q * 0.87 + 2) * s; } M.lookAt(V, B.look, UP); Q.setFromRotationMatrix(M); cam.position.lerp(V, k); cam.quaternion.slerp(Q, k); cam.fov = this.myFov = lerp(cam.fov, B.fov, k); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); S.cam.position.copy(cam.position); S.cam.quaternion.copy(cam.quaternion); this.clearing(cam.position, k);
     }
-    finish() { if (this.cin) this.g.ui?.cinematic?.(false); this.ink?.free(); this.ink = null; this.glow?.set(0, 0); this.halo?.set(0, 0); if (this.o.placed) this.g.player.act?.(null); this.show(this.o.from, false); this.show(this.o.to, true); this.o.to.hold = false; super.finish(); }
+    finish() { if (this.cin) this.g.ui?.cinematic?.(false); this.ink?.free(); this.ink = null; this.glow?.set(0, 0); this.halo?.set(0, 0); this.rig.held?.clear(); this.rig.trail.mesh.visible = false; if (this.o.placed) this.g.player.act?.(null); this.show(this.o.from, false); this.show(this.o.to, true); this.o.to.hold = false; super.finish(); }
   };
 }

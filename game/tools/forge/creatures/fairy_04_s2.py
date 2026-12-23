@@ -28,7 +28,7 @@ stretch(G_, F4, 'NW = unit(', M_ + 'the voice', change=[('lerp(.36, .19, a)', 'l
 # ================================================================ the voice breaks: the ring has gaps, one hoop is bent
 stretch(G_, F4, 'K.hard2([h(0, -.006, .150)', 'POSE = dict(')
 POSE = dict(chest=[D(-14), D(-3), D(5)], head=[D(0), D(-20), D(8)], jaw=[D(20), 0, 0], waR=[D(4), D(-14), D(26)], waL=[D(4), D(10), D(-20)], tail0=[D(14), D(-4), D(-9)], tail1=[D(-4), 0, D(-5)], l0aR=[D(14), 0, D(-3)], l0aL=[D(14), 0, D(3)])
-stretch(G_, F4, 'def posed(p)', M_ + 'painting', change=[('disc(\'wave\', BT + BD * z, BD, r,', "disc('wave', BT + BD * z, unit(BD + V(.0, .34, 0) * (k == 1) + V(.28, -.10, 0) * (k == 2)), r * .92,"), ('for i in range(7): g = i / 7', 'for i in (0, 1, 2, 4): g = i / 7'), ('NO = 8', 'NO = 5'), ('V(-.560, .660, .060), V(-.560, .560, -.140)', 'V(-.460, .820, .100), V(-.330, .960, -.080)'), ('rg.normal(0, .018, 3)', 'rg.normal(0, .036, 3)'), ('lerp(.050, .150, u)', 'lerp(.055, .110, u)')])
+stretch(G_, F4, 'def posed(p)', M_ + 'painting', change=[('disc(\'wave\', BT + BD * z, BO, r,', "disc('wave', BT + BD * z, unit(BO + V(.0, .30, 0) * (k == 1)), r * .92,"), ('for i in range(7): g = i / 7', 'for i in (0, 1, 2, 4): g = i / 7'), ('NO = 8', 'NO = 5'), ('V(-.560, .660, .060), V(-.560, .560, -.140)', 'V(-.460, .820, .100), V(-.330, .960, -.080)'), ('rg.normal(0, .018, 3)', 'rg.normal(0, .036, 3)'), ('lerp(.050, .150, u)', 'lerp(.055, .110, u)')])
 stretch(G_, F4, 'def paint():', M_ + 'the pose')
 # ================================================================ the pose: on tiptoe, neck stretched, the tail pulls her to one side
 K.pose = POSE

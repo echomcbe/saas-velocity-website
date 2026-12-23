@@ -41,6 +41,9 @@ def swirl(P, f, seed=0):
     """Clouds that roll: noise bent by noise. About 0 .. 1"""
     w = np.stack([noise3(P * V(1, 1.5, 1) + seed + k * 7.3, f * .6, 2) - .5 for k in range(3)], 1); q = P * V(1, 1.7, 1) + w * (.62 / f * 1.6); return np.clip((noise3(q + seed, f, 4) - .5) * 1.9 + .5, 0, 1)
 STONE = []; rng = np.random.default_rng(5)
+def crust(P):
+    """0 where the molten body has cooled to a dark flake, 1 in the seams between the flakes."""
+    l, i, d = cracks(P + .05 * (noise3(P, 5., 2) - .5)[:, None], .185, 9, .30, .10); w = noise3(P, 9., 3) - .5; return np.clip(1 - smooth(.10, .52, d + .34 * w) * (.55 + .75 * (i > .22)), 0, 1)
 class Hill(Beast):
     def drop(s, A, q, d):
         t = np.linspace(.16, -.16, 220) * s.H; q = np.asarray(q, float); f = field(A, (q[:, None] + d * t[None, :, None]).reshape(-1, 3)).reshape(len(q), -1) < 0; i = np.argmax(f, 1); return q + d * np.where(f.any(1), t[i], 0.)[:, None]
@@ -51,11 +54,15 @@ class Hill(Beast):
         full = np.pad(full, 1, constant_values=.05); v, f, _, _ = marching_cubes(full, 0.); v = (v - 1) * r + V(lo[0] if mirror else -(n[0] - 1) * r, lo[1], lo[2]); s.stone(v, f, bone, paint, tris, mirror, ang, out)
     def stone(s, v, f, bone, paint, tris=700, mirror=True, ang=27., out=None):
         t = int(tris * (.6 if DR else 1.)); v, f = fs.simplify(v.astype(np.float32), f.astype(np.int32), target_count=t, agg=3) if len(f) > t else (v, f); v = np.asarray(v, float); f = np.asarray(f); lab = connected_components(coo_matrix((np.ones(len(f) * 2), (np.r_[f[:, 0], f[:, 1]], np.r_[f[:, 1], f[:, 2]])), (len(v), len(v))), False)[1]; big = np.bincount(lab[f[:, 0]]).argmax(); f = f[lab[f[:, 0]] == big]; vol = (v[f[:, 0]] * np.cross(v[f[:, 1]], v[f[:, 2]])).sum(); f = f if vol > 0 else f[:, ::-1]; u, iv = np.unique(f, return_inverse=True); v, f = v[u], iv.reshape(f.shape); v = v + (out if out is not None else 0.); v, f = harden(v, f, ang); STONE.append((paint, mirror)); s.parts.append(((v, f, np.full(len(v), len(STONE) - 1.)), 7, bone, mirror))
-    def rock(s, c, R, h, bone, paint, mirror=False, tris=260, seed=0, tilt=11., lean=0., ang=27., point=0.):
+    def rock(s, c, R, h, bone, paint, mirror=False, tris=260, seed=0, tilt=11., lean=0., ang=27., point=0., drum=False):
         """A hewn standing stone: box planes set a little askew, and a few corners struck off."""
         g = np.random.default_rng(seed); h = V(*h); N_ = [q * s_ for q in np.eye(3) for s_ in (1, -1)]; N_ = [unit(q + g.normal(0, np.radians(tilt), 3) * (1 - np.abs(q))) for q in N_]; O = [np.abs(q) @ h * g.uniform(.86, 1.) for q in N_]
         for _ in range(7): q = unit(g.normal(0, 1, 3) * V(1, .8, 1)); N_.append(q); O.append(np.abs(q) @ h * g.uniform(.72, .84))
         if point: N_ += [unit(V(q, h[0] / h[1] * point, 0)) for q in (1, -1)]; O += [h[0] * .86] * 2
+        if drum:      # a column that was round once: the four edges are broken away, each one differently, and two flakes are gone from the upper rim
+            for sx in (1, -1):
+                for sz in (1, -1): q = unit(V(sx * g.uniform(.75, 1.25), g.uniform(-.16, .16), sz * g.uniform(.75, 1.25))); N_.append(q); O.append(np.abs(q) @ h * g.uniform(.76, .86))
+            for a_ in g.uniform(0, 6.283, 3): q = unit(V(np.sin(a_), g.uniform(.7, 1.1), np.cos(a_))); N_.append(q); O.append(np.abs(q) @ h * g.uniform(.70, .78))
         r = max(h) / (15 if QK or DR else 24); n = np.ceil(h * 2.3 / r).astype(int) + 1; P = np.stack(np.meshgrid(*[-h[i] * 1.15 + np.arange(n[i]) * r for i in range(3)], indexing='ij'), -1).reshape(-1, 3); d = P @ N_[0] - O[0]
         for q, o_ in zip(N_[1:], O[1:]): d = smax(d, P @ q - o_, min(h) * .22)
         d = d + min(h) * .16 * facet(P + seed, .55 / min(h), 7); v, f, _, _ = marching_cubes(np.pad(d.reshape(n), 1, constant_values=.05), 0.); v = (v - 1) * r - h * 1.15; v[:, 0] += lean * (v[:, 1] + h[1]); s.stone(V(*c) + v @ R.T, f, bone, paint, tris, mirror, ang)
@@ -67,18 +74,19 @@ class Hill(Beast):
         return c, h, r, e
     def _skin(s, P, N):
         """The storm: rolling golden cloud, lit from behind. Only the head is stone, hewn in planes, with the light in its cracks."""
-        c, h, r, e = super()._skin(P, N); A = abx(P); q = hq(P); hd = smooth(-.36, -.18, q[:, 2] + .25 * (noise3(A, 6., 2) - .5)); w = swirl(P, 2.6); w2 = swirl(P + 5, 6.5); v = np.clip(.72 * w + .28 * w2 + .10 * N[:, 1], 0, 1); cs = ramp(['#4d1a2c', '#b8430f', '#ff9417', '#ffc84a', '#fff3bf'], v); rim = np.exp(-((v - .40) / .035) ** 2); cs = mix(cs, X('#ffe9a0'), rim * .6); es = cs * (.16 + .85 * smooth(.30, .85, v) + .4 * rim)[:, None]
+        c, h, r, e = super()._skin(P, N); A = abx(P); q = hq(P); hd = smooth(-.36, -.18, q[:, 2] + .25 * (noise3(A, 6., 2) - .5)); w = swirl(P, 2.6); w2 = swirl(P + 5, 6.5); v = np.clip(.72 * w + .28 * w2 + .10 * N[:, 1], 0, 1); cs = ramp(['#4d1a2c', '#b8430f', '#ff9417', '#ffc84a', '#fff3bf'], v); rim = np.exp(-((v - .40) / .035) ** 2); cs = mix(cs, X('#ffe9a0'), rim * .6); es = cs * (.16 + .85 * smooth(.30, .85, v) + .4 * rim)[:, None]; cu = crust(P); g6 = noise3(P, 34., 3) - .5; ck_ = ramp(['#1b0b18', '#3a1420', '#6e2616'], np.clip(.30 + 1.1 * g6 + .25 * N[:, 1] + .5 * smooth(.25, .5, cu), 0, 1)); fl_ = smooth(.62, .36, cu); cs = mix(cs, ck_, fl_); es = mix(es, X('#ff7a14') * (.75 * smooth(.16, .44, cu))[:, None], fl_)
         g, gh = granite(P, N, 3); f1 = facet(A, 9., 21); f2 = facet(A, 22., 23); g = g * (1 + .30 * f1 + .16 * f2)[:, None]; c0 = mix(g, c, np.clip(s.keep(A, N, q, P), 0, 1)); c = mix(cs, c0, hd); e = es * (1 - hd)[:, None] + e * hd[:, None]
         no = np.linalg.norm((q - NO_) / V(.036, .024, .036), axis=1); gn = smooth(1.05, .80, no); c = mix(c, X('#0b0920'), gn); gi = smooth(.62, .15, no); c = mix(c, X('#ff9a24'), gi); e = e + X('#ff8a1c') * (gi * .8)[:, None]; dy = (P[:, 1] - s.my(P)) / s.H; on = smooth(MZ[0] - .030, MZ[0] + .02, q[:, 2]) * hd; ln = np.exp(-(dy / .0075) ** 2) * on; c = mix(c, X('#0c0a20'), ln * .8)
-        h = h * hd * .3 + (.010 * f1 + .004 * f2 + gh) * hd + .010 * (v - .5) * (1 - hd) - .006 * ln; r = lerp(.45, .80, hd); c, h, r = ek.eyeskin(c, h, r, A, N, q, EO, ED, hd, .021, ('#141637', '#2c3270'), ('#3d468c', '#7480c0'), '#0b0a22', size=(.122, .094, .122), u0=(.103, .090), folds=(1.10, 1.36), reach=(1.45, 1.05))
-        c, h, r, e2 = ek.lichen(c, h, r, e, A, LICH, ['#3c5a3a', '#7f9a58', '#cfd79a']); e = mix(e2, e, 1 - hd); c, h, r, e = ek.seat(c, h, r, e, A, N, SEAT, .030, cols=MOS); c, h, e = ek.hair_paint(c, h, e, A, N, HAIR); return c, h, r, e
-GRN = ['#15173a', '#2b3068', '#4f5a9c', '#8f9cd2']; MOS = ['#33561a', '#6f9e24', '#b4d83e', '#ecff96']
+        h = h * hd * .3 + (.010 * f1 + .004 * f2 + gh) * hd + (.010 * (v - .5) + .014 * fl_ + .006 * g6 * fl_) * (1 - hd) - .006 * ln; r = lerp(.45 + .45 * fl_, .84, hd); c, h, r = ek.eyeskin(c, h, r, A, N, q, EO, ED, hd, .021, ('#141637', '#2c3270'), ('#3d468c', '#7480c0'), '#0b0a22', size=(.122, .094, .122), u0=(.103, .090), folds=(1.10, 1.36), reach=(1.45, 1.05))
+        c, h, r, e2 = ek.lichen(c, h, r, e, A, LICH, ['#3c5a3a', '#7f9a58', '#cfd79a']); e = mix(e2, e, 1 - hd); c, h, r, e = ek.seat(c, h, r, e, A, N, SEAT, .030, cols=MOS); c3, h3, e3 = ek.hair_paint(c, h, e, A, N, HAIR); on = hd > .5; return np.where(on[:, None], c3, c), np.where(on, h3, h), r, np.where(on[:, None], e3, e)
+GRN = ['#171931', '#30375f', '#566394', '#98a4cc']; MOS = ['#2c4a1e', '#5d842a', '#96b83c', '#d2e27c']
 def granite(P, N, seed, tone=0.):
-    A = abx(P); f1 = facet(A, 4.2, seed); w = noise3(P, 3.5, 3) - .5; sp = noise3(P, 62., 2) - .5; mc = smooth(.80, .86, noise3(P + 9, 46., 2)); v = np.clip(.47 + .42 * f1 + .50 * w + .16 * N[:, 1] + tone, 0, 1); c = ramp(GRN, v); return mix(c * (1 + .34 * sp)[:, None], X('#c3cdf2'), mc * .30), .0026 * sp
+    A = abx(P); f1 = facet(A, 4.2, seed); w = noise3(P, 3.5, 3) - .5; sp = noise3(P, 62., 2) - .5; s2 = noise3(P + 4, 27., 3) - .5; mc = smooth(.74, .80, noise3(P + 9, 58., 2)); mi = smooth(.70, .77, noise3(P + 21, 48., 2)); bl = noise3(P + 30, 11., 3) - .5
+    vn = smooth(.955, .990, 1 - np.abs(2 * noise3(P * V(1, .55, 1) + seed, 3.4, 3) - 1)); v = np.clip(.47 + .42 * f1 + .42 * w + .16 * N[:, 1] + tone + .30 * bl, 0, 1); c = ramp(GRN, v); c = mix(c, X('#7d6f8e'), .42 * smooth(.02, .16, bl)); c = c * (1 + .55 * sp + .62 * s2)[:, None]; c = mix(c, X('#0f1024'), mi * .60); c = mix(c, X('#aab6dc') * (.8 + .8 * noise3(P, 90., 1))[:, None], mc * .55); c = mix(c, X('#8d98c4'), vn * .40); return c, .0044 * sp + .0050 * s2 - .002 * mi + .0016 * vn
 def hewnpaint(seed, gap=None, base=None, moss=1., seat=False):
     """Indigo granite with a lit underside; moss where rain would lie."""
     def fn(P, N):
-        c, h = granite(P, N, 3 + seed % 5, .07 * ((seed * 37 % 11) / 11 - .5)); w = noise3(P, 7., 3) - .5; g = noise3(P, 40., 2) - .5; m = smooth(.36, .66, N[:, 1] + .95 * w + .10 * (moss - 1)) * min(moss, 1.); cm = ramp(MOS, np.clip(.42 + .9 * g + .35 * N[:, 1] * .6 + .5 * w - .22 * (1 - m), 0, 1)); c = mix(c, cm, m); h = h + m * (.007 + .009 * g); r = np.full(len(P), .62) + .3 * m
+        c, h = granite(P, N, 3 + seed % 5, .07 * ((seed * 37 % 11) / 11 - .5)); w = noise3(P, 7., 3) - .5; g = noise3(P, 40., 2) - .5; g8 = noise3(P + 3, 95., 2) - .5; m = smooth(.38, .60, N[:, 1] + .95 * w + .22 * g + .10 * (moss - 1)) * min(moss, 1.); cm = ramp(MOS, np.clip(.36 + 1.0 * g + .55 * g8 + .35 * N[:, 1] * .6 + .7 * w - .30 * (1 - m), 0, 1)); c = mix(c, cm, m); h = h + m * (.007 + .010 * g + .005 * g8); r = np.full(len(P), .62) + .3 * m
         if gap is not None: t = (field(CORE, abx(P)) - gap[0]) / gap[1]; k = smooth(.42, -.02, t + .22 * w)
         else: k = smooth(base[1], base[0], P[:, 1] + .10 * w) * smooth(.2, -.7, N[:, 1]) + .55 * smooth(base[1] * .5 + base[0] * .5, base[0], P[:, 1] + .06 * w)
         k = np.clip(k, 0, 1); c = mix(c, X('#ffb23c'), k * .9)
@@ -171,8 +179,8 @@ LICH = [(K.hit(h(0, y, z), V(1, .10, -.05), .7)[0], r_) for y, z, r_ in ((.052, 
 for bone, j in (('fcR', F_[3]), ('bcR', R_[3])):
     for a in (-.80, 0, .80): d = V(np.sin(a), 0, np.cos(a)); K.rock(V(j[0], .070, j[2] + .010) + d * V(.196, 0, .204), np.stack([V(d[2], 0, -d[0]), V(0, 1, 0), d], 1), (.084, .072, .058), bone, hewnpaint(int(110 + a * 5), base=(-9, -8), moss=.35), True, 130, seed=int(120 + a * 5), tilt=9.)
 for bb, bc, J, k in (('fbR', 'fcR', F_, 1.), ('bbR', 'bcR', R_, 1.02)):      # each leg a column of two great drums of granite, a line of light in the joint, a foot that is wider than the drum
-    ax = unit(J[1] - J[2]); fw_ = unit(V(0, 0, 1) - ax * ax[2]); Rd = np.stack([np.cross(ax, fw_), ax, fw_], 1); c = lerp(J[1], J[2], .50); K.rock(c, Rd, (.212 * k, .176, .216 * k), bb, hewnpaint(130, gap=None, base=(c[1] - .22, c[1] - .10), moss=.75), True, 520, seed=131 + int(k > 1), tilt=6.)
-    K.rock(V(J[3][0], .168, J[3][2] - .006), np.eye(3), (.224 * k, .150, .226 * k), bc, hewnpaint(134, base=(-9, -8), moss=.35), True, 480, seed=135 + int(k > 1), tilt=6.)
+    ax = unit(J[1] - J[2]); fw_ = unit(V(0, 0, 1) - ax * ax[2]); Rd = np.stack([np.cross(ax, fw_), ax, fw_], 1); c = lerp(J[1], J[2], .50); K.rock(c, Rd, (.212 * k, .176, .216 * k), bb, hewnpaint(130, gap=None, base=(c[1] - .22, c[1] - .10), moss=.75), True, 620, seed=131 + int(k > 1), tilt=8., drum=True)
+    K.rock(V(J[3][0], .168, J[3][2] - .006), np.eye(3), (.224 * k, .150, .226 * k), bc, hewnpaint(134, base=(-9, -8), moss=.35), True, 620, seed=135 + int(k > 1), tilt=7., drum=True)
 for i in range(3): c = lerp(T[i], T[i + 1], .55); d = unit(T[i + 1] - T[i]); K.rock(c + V(0, 0, 0), np.stack([V(1, 0, 0), d, np.cross(V(1, 0, 0), d)], 1), (.070 - .008 * i, .060, .066 - .008 * i), f'tail{i}', hewnpaint(150 + i, base=(-9, -8), moss=.6), False, 120, seed=160 + i, tilt=7.)
 # ================================================================ the storm in the horn
 GR_ = ['#1b1f42', '#343c72', '#5f6aa4', '#a4add2']; K.pal('dust', ['#8f6aa8', '#eaa05a', '#ffc566', '#ffe2a0', '#fffbe6'], glow=(.05, .55), rough=.9)
@@ -197,6 +205,6 @@ from wonder import wonder
 def amberlight(A, N, q, P):      # the light body between the stones: only the skin itself, never the stones that hang over it, and not the head
     m = np.zeros(len(P)); i = np.nonzero(q[:, 2] < -.10)[0]
     for a in range(0, len(i), 200000): j = i[a:a + 200000]; m[j] = smooth(.020, .008, np.abs(field(CORE, P[j]))) * smooth(-.12, -.34, q[j, 2])
-    return m, 0
-wonder(K, sky='amber', window=[amberlight], colors=['#6a2212', '#ee8a1e', '#ffe6a4'], zoom=1.0, trace='dust', power=tuple(lerp(HC[1], HC[2], .3)), reach=.42)
+    k = m > 0; m[k] *= smooth(.40, .52, crust(P[k])); return m, 0
+wonder(K, sky='amber', window=[amberlight], colors=['#4a1016', '#d8620e', '#ffb63a'], zoom=1.0, trace='dust', power=tuple(lerp(HC[1], HC[2], .3)), reach=.42)
 K.save(res=.0085, tris=34000)

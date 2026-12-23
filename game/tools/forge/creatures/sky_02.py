@@ -183,9 +183,9 @@ def wing(bone, S, an, dz, k):
         for i in range(5): t = i / 4; K.quill(S + D * (-.045 + .055 * i) * k - q * (.030 - .020 * r) * k + n * (.030 - .010 * abs(r - .5)) * k, D + q * (.10 + .30 * r), n - q * (.8 - .7 * r), .120 * k, .030 * k, 'wcov2', bone, 'petal', camber=.26, m=8, back=False)
 wing('waR', SH, 62, -.20, 1.12)
 # ---- the wings that were here: five hours of light, hanging free in the air
-for i, (an, L_, cnt, sp, gap) in enumerate(((19, 1.04, 5, 14, .40), (-6, .94, 4, 12, .42), (-29, .83, 4, 12, .43), (-50, .71, 3, 10, .44), (-70, .59, 3, 10, .45))):
+for i, (an, L_, cnt, sp, gap) in enumerate(((19, 1.30, 5, 14, .14), (-6, 1.21, 4, 13, .15), (-29, 1.10, 4, 13, .16), (-50, .98, 4, 13, .17), (-70, .86, 3, 12, .18))):
     dz = -.24 - .05 * i; o = SH + V(0, 0, -.05 - .035 * i); bn = [B(f'veil{i + 1}{s_}', 'chest', (o + X_ * .25) * V(q, 1, 1)) for q, s_ in ((-1, 'L'), (1, 'R'))][1]; D = unit(V(np.cos(rad(an)), np.sin(rad(an)), dz)); n = V(-.22, .06, 1); n = unit(n - D * (n @ D)); q = np.cross(D, n); q = q if (q @ V(np.sin(rad(an)), -np.cos(rad(an)), 0)) > 0 else -q; sd = 1. if np.cross(D, n) @ q > 0 else -1.
-    for j in range(cnt): t = j / max(1, cnt - 1); a = rad(-2 + sp * t); d = D * np.cos(a) + q * np.sin(a); L1 = L_ * lerp(1., .50, t ** .9); K.quill(o + d * (gap - .04 * t) - n * .006 * j, d, n, L1, .056 * lerp(1.05, .82, t) * lerp(1., .80, i / 4), f'hour{i}', bn, 'prim', bend=-.05, side=sd * .16, camber=.22, twist=-sd * .16, m=15)
+    for j in range(cnt): t = j / max(1, cnt - 1); a = rad(-2 + sp * t); d = D * np.cos(a) + q * np.sin(a); L1 = L_ * lerp(1., .50, t ** .9); K.quill(o + d * (gap - .02 * t) - n * .006 * j, d, n, L1, .056 * lerp(1.05, .82, t) * lerp(1., .80, i / 4), f'hour{i}', bn, 'prim', bend=-.05, side=sd * .16, camber=.22, twist=-sd * .16, m=15)
 # ---- the air it has beaten into a whirlwind of eight rings, and it stands on top of it. The first ring still holds the gold of the morning, the last one is almost night
 air = Air(K, ('#ffffff', '#e8f3ff', '#c6defc', '#b4c8f8'), glow=.18); rw = np.random.default_rng(6); WT, WB = V(0, 1.20, -.30), V(-.02, .07, .02)
 for i, q in enumerate((('#ffeec2', '#ffdc92'), ('#ffe0bd', '#ffc798'), ('#ffd3c8', '#ffb2a6'), ('#ffcbdc', '#f9a5c6'), ('#f0c9f0', '#d9a2ea'), ('#dccbf8', '#b9a2f0'), ('#ccd3fb', '#9fadf3'), ('#c4dcfc', '#93bbf4'))): pal(f'air{i}', ['#ffffff', *q], vane=0, glow=.20, rough=.8)
@@ -223,7 +223,7 @@ K.coat('#17ad96', '#0b6c7c', '#d6fbec', 'feather', .040, under=under, marks=[che
 K.shade = (.70, .78, 1.)
 K.lift = .10; K.pose = dict(spine=[.02, 0, 0], neck=[0, .08, .03], head=[.06, .12, .08], tail0=[0, 0, 0]); K.alive = .05; 
 from wonder import wonder
-wonder(K, ends=[(f'hour{i}', .80 - .14 * i) for i in range(5)] + [(f'hour{i}', .34, -.04) for i in range(5)] + [('even', .84), air.fade], into='light', flow=['even'], trace='light', colors=['#5a3fd0', '#dcebff', '#fffaf0'], power='ring3', reach=.36)
+wonder(K, ends=[(f'hour{i}', .80 - .14 * i) for i in range(5)] + [(f'hour{i}', .60, .04) for i in range(5)] + [('even', .84), air.fade], into='light', flow=['even'], trace='light', colors=['#5a3fd0', '#dcebff', '#fffaf0'], power='ring3', reach=.36)
 from solid import solid
 solid(K)
 K.save(tris=46000)

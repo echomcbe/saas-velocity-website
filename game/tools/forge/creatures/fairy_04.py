@@ -61,7 +61,7 @@ def zone(P):
     A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; q = (P - K.hc) / H; dl, j = LL.query(A); hd = np.linalg.norm(q / V(1.04, 1., 1.), axis=1) < .205; return np.where((dl < .050) & (j > 14), 3, np.where(hd, 2, 1)), j
 def tint(P):
     z, j = zone(P); q = (P - K.hc) / H; A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; w = .018 * (noise3(P, 24., 2) - .5); bd = BAND.query(A)[0] / H + w; hd = np.where((bd < .030) | (np.linalg.norm(q - V(0, -.012, .138), axis=1) < .062), 'nv', np.where((q[:, 1] < -.055 + w) & (q[:, 2] > -.05), 'nv', 'az'))
-    f = P[:, 2] + .55 * (P[:, 1] - .42) - .9 * np.abs(P[:, 0]) * 0 + w; ty = P[:, 1] + .20 * P[:, 2] + .085 * (noise3(P, 85., 1) - .5); f = f + .040 * (noise3(P + 3.1, 85., 1) - .5); bo = np.where((ty > .585 + w) & (f > .04), 'nv', np.where(f > .035, 'wh', np.where(f > -.020, 'ls', np.where(P[:, 1] > .48, 'vi', 'cb')))); return np.where(z == 2, hd, np.where(z == 3, np.where(j < 26, 'ls', 'nv'), bo))
+    f = P[:, 2] + .55 * (P[:, 1] - .42) - .9 * np.abs(P[:, 0]) * 0 + w; ty = P[:, 1] + .20 * P[:, 2] + .085 * (noise3(P, 85., 1) - .5); f = f + .040 * (noise3(P + 3.1, 85., 1) - .5); dh = np.linalg.norm(q, axis=1) + .11 * (noise3(P + 5.3, 60., 1) - .5); bo = np.where(((ty > .585 + w) | (dh < .285)) & (f > .04), 'nv', np.where(f > .035, 'wh', np.where(f > -.020, 'ls', np.where(P[:, 1] > .48, 'vi', 'cb')))); return np.where(z == 2, hd, np.where(z == 3, np.where(j < 26, 'ls', 'nv'), bo))
 def coatof():
     HT = h(0, -.010, .170); ht = lambda P: np.linalg.norm(P - HT, axis=1) / H; z_ = lambda P: zone(P)[0]
     def keep(P, N): z, j = zone(P); x, y = eyexy(P); return ~((z == 2) & (np.hypot(x / .98, y / .92) < 1.00)) & ~((z == 2) & (ht(P) < .030)) & ~((z == 3) & (j > 33))

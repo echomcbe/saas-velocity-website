@@ -59,7 +59,7 @@ plume([(.098, .100, .06), (.126, .112, -.10), (.152, .172, -.30), (.156, .272, -
 G_ = [[h(.116, y0, -.06), h(.166, y1, -.16), h(.202, y2, z2)] for y0, y1, y2, z2 in ((.008, .000, .012, -.30), (-.026, -.044, -.052, -.295), (-.056, -.090, -.120, -.255))]; K.pal('plumeB', ['#0f5a69']); K.sail(G_, 'plumeB', 'head', True, 4, 12, th=.011, rb=.005, sc=.14); K.pals['plumeB']['fn'] = plumepaint(2)
 exec(use("K.pal('plate'", '# the rows climb', ('while s_ > .30:', 'while s_ > 99:'), ('(.50, 1.02)', '(.62,)'), ('* q * 1.12', '* q * .95')))
 # ================= the low wave along the crest: a ridge of clear water, seven waves that all lean towards the head
-WAT = []; WS = (640, 2048); BAND = dict(crest=(4, 516), rip=(524, 636)); B('perch', 'root', V(0, 0, 0)); exec(use('def grid_', "B('veilR'"))
+WAT = []; WS = (640, 2048); BAND = dict(crest=(4, 516), rip=(524, 636)); B('perch', 'root', V(0, 0, 0)); exec(use('def grid_', "B('veil1'"))
 top = [K.hit(h(0, .02, z), V(0, 1, 0), .5)[0] * V(0, 1, 1) for z in (.150, .095, .035, -.030, -.095)]; js = np.linspace(at(2.60), at(-.42), 60).astype(int); BP = np.vstack([np.array(top), C[js] + CU[js] * (CH[js] * .97)[:, None]])
 from scipy.ndimage import gaussian_filter1d
 BP = catmull(BP, 260); BP = np.c_[BP[:, 0], gaussian_filter1d(BP[:, 1], 5, mode='nearest'), gaussian_filter1d(BP[:, 2], 5, mode='nearest')]; BS = np.r_[0, np.cumsum(np.linalg.norm(np.diff(BP, axis=0), axis=1))]; BT = unit3(np.gradient(BP, axis=0)); BU = np.c_[BT[:, 0] * 0, -BT[:, 2], BT[:, 1]]; BU = BU * np.sign((BU * V(0, 1, .0)).sum(1, keepdims=True) + 1e-9); u_ = BS / BS[-1]

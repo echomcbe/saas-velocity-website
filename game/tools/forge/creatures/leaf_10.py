@@ -3,10 +3,10 @@
 One idea: the acorns it forgot have all come up, on its own tail. A tiny quick squirrel, and behind it a rolling oak wood, bigger than its owner, that it has to carry.
 Power: the first acorn, held in its paws, it splits with light and an oak shoots out of it at once; the same light stands between all the trunks of the tail, Every One I Ever Hid
 Real animal, still readable: a squirrel, by the tufted ears, the haunch, the little hands and above all the tail. The tail is no fur: russet hair becomes acorn scale, scale becomes bark, bark becomes a hillside with trunks, sunlight and crowns, and it rolls up into a fern.
-What cannot be: a wood that grows outward all round a curl; pieces of a rose marble hall hang in its branches, carried off by the roots that broke them.
+What cannot be: a wood that grows outward all round a curl: autumn at the root of the tail, spring at the tip.
 Ring: the fern that rolls round into a spiral, with an acorn in the setting.
 Motif: the roll. Big: the tail. Medium: haunch, cheeks, acorn cap. Small: scales in rows.
-Colour: russet and plum body, fern green and gold wood, rose marble. The light: gold between the trunks.
+Colour: russet and plum body, fern green and gold wood. The light: gold between the trunks.
 Differs from the others of the class: leaf_01 IS trees with antlers, leaf_02 carries a flat meadow, leaf_07 has one tree in a lantern; here a whole forest rolls."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from leaf_a_kit import *
@@ -36,8 +36,12 @@ AR = [V(.098, .545, .100), V(.178, .430, .130), V(.095, .452, .245)]          # 
 K.limb('f', 'chest', AR, [.056, .040, .026], None, bulge=(1.2, 1.2), k=.04); hd = AR[2]
 b.ell('fbR', hd + V(-.012, .004, .020), [.028, .022, .034], .015)
 for i in range(4): p = hd + V(-.020, .012 - .013 * i, .040); d = unit(V(-.70, .10 - .22 * i, .55)); b.cap('fbR', p, p + d * .034, .0100, .0088, .006); b.cap('fbR', p + d * .034, p + d * .034 + unit(d + V(-.5, 0, -.5)) * .022, .0088, .0065, .004)
-mouth_ = K.mouth; K.mouth = lambda y=-.10, z0=.12, z1=.45, open_=.0080, *q, **k: mouth_(y, z0, z1, .0028, *q, **k)          # only a small line
-K.rodent(ml=.62, cheek=1.16, mw=1.08); K.ear((.115, .16, -.05), (.205, .50, -.10), .098, face=(.45, .05, 1.), flat=.40, mid=.05)
+mouth_ = K.mouth
+def small(y=-.10, z0=.12, z1=.45, open_=.0080, *q, **k):
+    """A squirrel's muzzle: two whisker pads split under the nose, a tiny mouth tucked in below them, a small chin."""
+    z = K.nz; K._e('head', (.030, -.054, z - .030), (.037, .034, .046), .012); K._e('jaw', (0, -.122, z - .085), (.036, .026, .050), .020); mouth_(-.093, z - .075, z1, .0026, .046); b.cut('head', K.h(0, -.056, z + .012), V(.0042, .034, .026) * H, .006 * H)
+K.mouth = small
+K.rodent(ml=.55, cheek=1.22, mw=1.0); K.ear((.115, .16, -.05), (.205, .50, -.10), .098, face=(.45, .05, 1.), flat=.40, mid=.05)
 import hero
 from hero import eye_paint
 from eyes import alive
@@ -103,17 +107,6 @@ for bn, q in it.items(): K.blades(q, 'fern', bn, 'lance', 7, 3, fold=.3, thick=.
 def acorn(o, ax, r, bone, pal, mirror=False):
     ax = unit(V(*ax)); K.orb(o, (r, r * 1.35, r), pal, bone, -ax, 15, 22, mirror, prof=[.55, .92, 1., .96, .66]); K.orb(o + ax * r * .62, (r * 1.16, r * .72, r * 1.16), 'cup', bone, ax, 7, 12, mirror, bump=.10, freq=30.); K.tube([o + ax * r * 1.2, o + ax * r * 1.75 + X_ * r * .2], [r * .16, r * .12], 'bark', bone, 4, 6, mirror)
 acorn(S_, (.3, 1, .2), .046, BN[-1], 'nut')
-# ---- pieces of the rose hall in the branches
-def drum(o, ax, r, L, bone):
-    ax = unit(V(*ax)); K.tube([o, o + ax * L * .5, o + ax * L], [r, r * .97, r * .90], 'marble', bone, 5, 48); v = K.parts[-1][0][0]; c = o + ((v - o) @ ax)[:, None] * ax; a = np.tile(np.linspace(0, 2 * PI, 49), 5); v[:] = c + (v - c) * (1 - .24 * np.abs(np.cos(a * 6)) ** .6)[:, None]
-    for e_, k_ in ((o, .14), (o + ax * L, .08)): K.orb(e_, (r * .98, r * k_, r * .98), 'marble', bone, ax, 5, 14)
-    K.orb(o + ax * L * 1.02, (r * 1.30, r * .30, r * 1.30), 'marble', bone, ax, 5, 14); K.orb(o + ax * (L * 1.02 + r * .5), (r * 1.62, r * .26, r * 1.62), 'marble', bone, ax, 5, 4)
-    for a in np.arange(8) * PI / 4: q = align(ax) @ V(np.cos(a), 0, np.sin(a)); K.blades([(o + ax * L * .84 + q * r * .85, ax + q * .25, q, r * 1.15, r * .36, .55)], 'gold', bone, 'broad', 6, 3, fold=.2, thick=.12)          # a wreath of gilded leaves: the capital
-def onwood(ph, ax, h): j = at(ph); return TP[j] + unit(TO[j] * np.cos(ax) + X_ * np.sin(ax)) * (TR[j] + h), TT[j], tb(ph)
-PT, HA = [], unit(TO[at(-245)] * .80 + X_ * .62)          # two columns with a broken beam, lifted out of the ground by the wood that grew under them
-for ph, r_, L in ((-226, .040, .30), (-245, .040, .32), (-264, .042, .20)):
-    j = at(ph); p, n = K.hit(TP[j], unit(TO[j] * .42 + X_ * .9), .35); q = p + n * .015 + HA * .02; drum(q, HA, r_, L, tb(ph)); PT.append(q + HA * (L + r_ * .95)); K.orb(q, (r_ * 1.5, r_ * .5, r_ * 1.5), 'marble', tb(ph), HA, 5, 4)
-q0, q1 = PT[0], PT[1]; e_ = unit(q1 - q0); K.tube([q0 - e_ * .07, q0, q1, q1 + e_ * .035], [.040, .040, .040, .030], 'marble', tb(-240), 9, 4, up=HA)
 it = {}          # the first leaves come up between the scales
 for ph in np.arange(-84, -136, -5.5):
     for ax in (.15, .60, 1.05): j = at(ph + rr.uniform(-2, 2)); d = unit(TO[j] * np.cos(ax) + X_ * np.sin(ax)); p, n = K.hit(TP[j], d, .35); k = np.interp(ph, [-136, -84], [1.25, .6]); it.setdefault(tb(ph), []).append((p - n * .01, n * .9 - TT[j] * rr.uniform(-.2, .5) + X_ * rr.normal(0, .2), TT[j] + n * .3, .115 * k, .036 * k, -.25))
@@ -126,11 +119,23 @@ for i in range(5):
 K.tube([CP + ca * .050, CP + ca * .085 + V(.004, 0, -.006), CP + ca * .118 + V(.012, 0, -.022)], [.013, .010, .012], 'bark', 'head', 7, 7); K.blades([(CP + ca * .10, V(.9, .55, -.5), V(0, 1, 0), .125, .040, -.25)], 'lf3', 'head', 'oak', 16, 5, lobes=4)
 E_ = K.h(.205, .50, -.10)
 K.blades([(E_ + V(-.012, -.045 - .02 * abs(i - 1.5), -.006), V(.10 + .34 * (i - 1.5), 1, -.30), V(.3, .2, 1), L, .021, -.25, .15 * (i - 1.5)) for i, L in enumerate((.105, .150, .165, .115))], 'ruffl', 'head', 'oak', 14, 5, lobes=3, fold=.3, thick=.06, mirror=True)
+# short fur on face, cheeks, throat and shoulders, combed away from the nose; long at the cheeks
+import fairykit
+for n_, c_ in (('hairc', ['#e8bc84', '#fbe2b4', '#fff6e0']), ('hairr', ['#a83a20', '#dc6a30', '#f8a862']), ('haird', ['#6a1c26', '#983026', '#cc5a30'])): K.paint(n_, c_, rough=.85)
+hq = lambda P: (P - hc) / H; cream = lambda q: smooth(.185, .115, np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.06, -.11, .22)) * V(1, 1, .8), axis=1))
+def hkeep(P, N):
+    q = hq(P); eye = np.linalg.norm((q - V(.128, .050, .175)) * V(.8, 1, .8), axis=1) > .108; nose = np.linalg.norm(q - V(0, -.014, K.nz + .010), axis=1) > .046; slit = (np.abs(P[:, 1] - K.my(P)) > .0035) | (q[:, 2] < K.nz - .09); split = (q[:, 0] > .008) | (q[:, 2] < K.nz - .02); body = (P[:, 1] > .62) | (N[:, 2] > -.1)
+    return eye & nose & slit & split & body & (q[:, 1] < .125) & (np.linalg.norm(P - AR[1], axis=1) > .06)
+hfar = lambda P: np.clip(np.linalg.norm(P - K.h(0, -.03, K.nz), axis=1) / .22, 0, 1)
+def hflow_(P, N): q = hq(P); d = unit3(P - K.h(0, -.02, K.nz + .05)); return d + V(0, -.35, -.25) * smooth(.0, -.15, q[:, 1])[:, None] + V(0, -1.2, 0) * smooth(-.18, -.30, q[:, 1])[:, None]
+def hpal_(P, N): q = hq(P); g = np.random.default_rng(3).random(len(P)); c = np.maximum(cream(q), smooth(.075, .050, P[:, 0]) * smooth(-.12, -.2, q[:, 1]) * smooth(.1, .4, N[:, 2])); return np.where(c > .25 + .4 * g, 'hairc', np.where((q[:, 1] > .02) & (g > .45), 'haird', 'hairr'))
+fairykit.pelt(K, (0, .47, -.06), (.20, .90, .50), hkeep, hflow_, lambda P, N: lerp(.011, .046, hfar(P)) * (1 + .5 * smooth(.09, .16, hq(P)[:, 0]) * smooth(.05, -.05, hq(P)[:, 1])), lambda P, N: lerp(.0066, .0185, hfar(P)), lambda P, N: np.where((P[:, 1] < K.my(P)) & (hq(P)[:, 2] > K.nz - .16) & (hq(P)[:, 1] > -.17), 'jaw', np.where(hq(P)[:, 1] > -.20, 'head', np.where(P[:, 1] > .59, 'neck', 'chest'))), hpal_, lift=.16, width=.20, sag=.03, m=3, sway=.14, seed=10, name='face fur')
+for i, (y_, z_, dy) in enumerate(((-.040, -.030, .20), (-.050, -.016, .02), (-.062, -.030, -.16), (-.052, -.046, -.05))): o = K.h(.052, y_, K.nz + z_); d = unit(V(1., dy, -.18 - .1 * i)); K.tube([o - d * .008, o + d * .05, o + d * .105 + V(0, -.012, -.012)], [.0014, .0011, .0003], 'haird', 'head', 7, 4, True)
 K.claw(.8)
 # ---- the first acorn, and the oak that is already coming out of it
 AO = V(0, .455, .315); B('orb0', 'chest', AO); acorn(AO, (0, -1, -.15), .058, 'orb0', 'nut')
-ST = K.tube([AO + V(0, .07, 0), AO + V(.012, .13, .035), AO + V(-.012, .20, .070), AO + V(.0, .285, .085)], [.010, .008, .006, .004], 'stem', 'orb0', 16, 7)
-K.blades([(ST[-1], V(.05, 1, .10), V(.2, 0, 1), .24, .082, .15)] + [(ST[k], V(sg * .9, .55, .25), V(0, .5, 1), L, L * .34, -.15) for k, sg, L in ((6, 1, .16), (8, -1, .175), (11, 1, .19), (13, -1, .175))], 'sap', 'orb0', 'oak', 18, 5, fold=.2, lobes=4)
+ST = K.tube([AO + V(0, .07, 0), AO + V(.012, .115, .050), AO + V(-.012, .165, .110), AO + V(.0, .225, .165)], [.010, .008, .006, .004], 'stem', 'orb0', 16, 7)
+K.blades([(ST[-1], V(.05, .9, .75), V(.2, 0, 1), .20, .082, .15)] + [(ST[k], V(sg * .9, .55, .25), V(0, .5, 1), L, L * .34, -.15) for k, sg, L in ((6, 1, .16), (8, -1, .175), (11, 1, .19), (13, -1, .175))], 'sap', 'orb0', 'oak', 18, 5, fold=.2, lobes=4)
 K.blades([(AO + V(0, .058, 0), V(np.sin(a), .55, np.cos(a)), V(0, 1, 0), .055, .016, .5) for a in np.arange(5) * 1.257], 'nut', 'orb0', 'lance', 6, 3, t0=.5, t1=1.)          # the shell bursts open
 # ---- skin
 TK = cKDTree(TP)
@@ -143,9 +148,10 @@ def eari(A, N, q, P): return smooth(.17, .22, q[:, 1]) * smooth(.25, .6, N[:, 2]
 def legs(A, N, q, P): return smooth(.16, .03, A[:, 1]) * .85, '#4a1a30', 0.
 def paw(A, N, q, P): return smooth(.085, .035, np.linalg.norm(A - AR[2] - V(-.02, 0, .03), axis=1)) * .85, '#5a1f34', 0.
 def nutglow(A, N, q, P): D = AO + V(0, .06, .0) - A; l = np.linalg.norm(D, axis=1); return .55 * np.exp(-(l / .16) ** 2) * np.clip((D * N).sum(1) / (l + 1e-6) + .2, 0, 1), '#ffc85a', .35
-K.coat('#7a2430', '#c84f28', '#f0a860', 'fur', .034, marks=[belly, legs, paw, face, stripe, eari, nutglow, wood], nose='#3a1024', mouthc='#7a2030', tone=.16, gap=.42, flow=lambda p, n: unit3(np.c_[0 * p[:, 0], np.full(len(p), -.9), np.full(len(p), -.55)]))
+K.coat('#7a2430', '#c84f28', '#f0a860', 'fur', .034, marks=[belly, legs, paw, face, stripe, eari, nutglow, wood], nose='#3a1024', mouthc='#4a2620', tone=.16, gap=.42, flow=lambda p, n: unit3(np.c_[0 * p[:, 0], np.full(len(p), -.9), np.full(len(p), -.55)]))
 K._skin = lambda P, N: Beast._skin(K, P, N); K.shade = (.72, .50, .62)
 K.pose = dict(spine=[.10, .06, 0], chest=[.04, .10, 0], neck=[.0, .20, .0], head=[-.10, .28, .12], tail0=[-.04, .05, 0], tail2=[0, .04, .03], tail4=[0, .05, .0], faL=[-.10, 0, 0], baL=[0, .10, 0], root=[0, -.62, 0])
 from wonder import wonder
 wonder(K, flow=[(f'lf{i}', .3) for i in range(5)] + ['fern', ('sap', .3)], trace='leaves', power='orb0', reach=.20, colors=['#2a4a1a', '#e8a03a', '#fff4c0'])
+from solid import solid; solid(K)
 K.save(res=.0048, tris=32000)

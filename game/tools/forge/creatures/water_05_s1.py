@@ -48,10 +48,10 @@ for k, (a, j1) in enumerate(((0., 156), (.9, 146), (1.8, 160), (2.7, 150))):    
 # ================= head: round skull, a short wide muzzle, ears like two buttons set low
 e_, c_ = K._e, K._c
 e_('head', (0, .020, -.035), (.222, .196, .216), .06); e_('head', (.122, -.070, .040), (.116, .096, .132), .08); e_('head', (.112, .036, .098), (.112, .112, .078), .05); e_('head', (0, -.054, .160), (.096, .070, .090), .06); e_('head', (.054, -.066, .200), (.068, .054, .056), .026); e_('head', (0, .000, .190), (.042, .040, .070), .035)
-e_('jaw', (0, -.126, .110), (.088, .042, .110), .05); e_('jaw', (0, -.122, .188), (.046, .030, .036), .03); e_('head', (0, -.016, .252), (.038, .026, .022), .010); b.cut('head', h(.021, -.020, .272), V(.0085, .0055, .012) * H, .004 * H, rot(0, 30, -25))
+e_('jaw', (0, -.126, .110), (.088, .042, .110), .05); e_('jaw', (0, -.142, .176), (.058, .034, .046), .012); e_('head', (0, -.016, .252), (.038, .026, .022), .010); b.cut('head', h(.021, -.020, .272), V(.0085, .0055, .012) * H, .004 * H, rot(0, 30, -25))
 e_('head', (.184, .108, -.080), (.060, .064, .032), .024, rot(0, 38, -24)); b.cut('head', h(.208, .118, -.054), V(.036, .040, .024) * H, .010 * H, rot(0, 38, -24))
-ES = [(-1.0, -.08), (-.78, .32), (-.30, .55), (.24, .59), (.74, .42), (1.02, .00), (.78, -.44), (.28, -.68), (-.28, -.68), (-.78, -.44)]
-K.nz = .32; K.nos = []; K.mouth(-.118, .165, .235, .0050, .046, 4., 0.); K.decal((.118, .024, .150), (.60, .05, .80), .100, ES, 6, 0, dict(top='#6b3a16', low='#d09040', pupil='#0d0608', lash='#0c0608', slit=.5, tall=.8, iris=(.0, .0, .84), glow=.4, white=None))
+ES = [(-1.0, -.04), (-.78, .46), (-.30, .66), (.24, .64), (.74, .38), (1.02, -.10), (.78, -.44), (.28, -.68), (-.28, -.68), (-.78, -.44)]
+K.nz = .32; K.nos = []; K.mouth(-.114, .165, .235, .0050, .046, 0., 0.); b.p.pop(); K.decal((.118, .024, .150), (.60, .05, .80), .098, ES, -5, 0, dict(top='#6b3a16', low='#d09040', pupil='#0d0608', lash='#0c0608', slit=.5, tall=.8, iris=(.0, .0, .84), glow=.4, white=None))
 exec(G5('E_ = K.dec[-1]', '# ---', ('ER = .135', 'ER = .125')))
 # ================= fur in points: a wet quiff, cheeks, elbows
 K.pal('fur', ['#5c2036', '#a5463f', '#d47a68'], rough=.55); K.pal('cream', ['#ffd6bb', '#fff1de', '#fffaf0'], rough=.6); K.pal('plume', ['#a5463f', '#d47a68', '#ffc9b0', '#fffaf2'], rough=.5); K.freeze(); exec(G5('def tuft', 'for y, a, l, w'))
@@ -64,7 +64,7 @@ exec(G5('def stache', 'stache()', ('(-.050, .190, .34, .0034), (-.080, .240, .06
 B('orb0', 'spine', PB); exec(G5('PEB = []', 'def pebbles')); exec(G5('def pebp', "K.pals['pebble']")); K.pals['pebble']['fn'] = pebp
 n_, m_ = 15, 26; a, c = np.meshgrid(np.linspace(0, np.pi, n_), np.arange(m_) / m_ * TAU, indexing='ij'); s = np.stack([np.sin(a) * np.cos(c), np.cos(a), np.sin(a) * np.sin(c)], -1).reshape(-1, 3); f = face(s, quads(n_, m_, True), s[quads(n_, m_, True)[:, 0]]); RP_ = rot(16, 20, 12); v = (s * (1 + .05 * np.sin(s @ V(3, 1, 2) * 2.))[:, None] * V(1.10, .82, .96)) @ RP_.T * .049 + PB; part(v, f, np.full(len(v), .5 / 13), s[:, 1] * .5 + .5, 'pebble', 'orb0')
 # ================= water: the pillow it lies on, a scallop from above, and the end of the tail
-WAT = []; WS = (1024, 1024); BAND = dict(top=(4, 560), under=(568, 760), tail=(768, 1020)); exec(G1('def grid_', "B('veilR'")); B('veil0', 'root', V(0, .06, 0)); B('perch', 'root', V(0, 0, 0))
+WAT = []; WS = (1024, 1024); BAND = dict(top=(4, 560), under=(568, 760), tail=(768, 1020)); exec(G1('def grid_', "B('veil1'")); B('veil0', 'root', V(0, .06, 0)); B('perch', 'root', V(0, 0, 0))
 NR = 11; SR, HZ, YW = .432, -.430, .132
 def pillow(th, r, under):
     """th: -1..1 across the fan, r: 0 at the hinge (behind the head) .. 1 at the rim"""
@@ -106,10 +106,10 @@ def coat(A, N, q, P):
     # head: a brown cap, cream from the whisker pads over the cheeks to the throat
     hb = np.interp(qz, [-.30, -.10, .04, .13, .20, .28], [-.090, -.062, -.040, -.032, -.028, -.032]) + .020 * w2; hc_ = ramp([UMBER, CHEST, X('#c46355'), ROSE, TAN], np.clip(.56 - 2.2 * (qy + .02) + .4 * w1 + .20 * w2, 0, 1)); hc_ = mix(hc_, ramp([WARM, CREAM, X('#fffaf0')], np.clip(.60 + 3.0 * (hb - qy) + .4 * w2, 0, 1)), smooth(.012, -.012, qy - hb)); hc_ = mix(hc_, CHEST * .9, smooth(.082, .060, np.linalg.norm(A - EO, axis=1)) * .30)
     Q3 = np.c_[qx, qy, qz]; ear = smooth(.074, .060, np.linalg.norm((Q3 - V(.188, .112, -.075)) * V(1, 1, .9), axis=1)); inn = ear * smooth(.048, .032, np.linalg.norm(Q3 - V(.208, .118, -.056), axis=1)); hc_ = mix(hc_, CHEST, ear * .5 * (1 - inn)); hc_ = mix(hc_, X('#ffb7a0'), inn * .8)
-    ns = smooth(1.12, .94, np.linalg.norm((Q3 - V(0, -.016, .254)) / V(.040, .028, .030), axis=1)); hc_ = mix(hc_, X('#4a1530'), ns); hc_ = mix(hc_, X('#a04a62'), ns * smooth(.2, .9, N[:, 1]) * .6); nl = smooth(.009, .004, qx) * smooth(-.036, -.042, qy) * smooth(-.112, -.100, qy) * smooth(.20, .22, qz); hc_ = mix(hc_, X('#7a3444'), nl * .8); c = mix(c, hc_, hd)
+    ns = smooth(1.12, .94, np.linalg.norm((Q3 - V(0, -.016, .254)) / V(.040, .028, .030), axis=1)); hc_ = mix(hc_, X('#4a1530'), ns); hc_ = mix(hc_, X('#a04a62'), ns * smooth(.2, .9, N[:, 1]) * .6); nl = smooth(.009, .004, qx) * smooth(-.036, -.042, qy) * smooth(-.112, -.100, qy) * smooth(.20, .22, qz); ml_ = smooth(.0050, .0018, np.abs(qy + .114)) * smooth(.068, .046, qx) * smooth(.12, .16, qz); hc_ = mix(hc_, X('#7a3444'), np.maximum(nl, ml_) * .8); c = mix(c, hc_, hd)
     # the light of the pebble
     gw = smooth(.20, .055, np.linalg.norm(P - PB, axis=1)) * np.clip(.35 + .65 * ((PB - P) * N).sum(1) / (np.linalg.norm(P - PB, axis=1) + 1e-6), 0, 1); c = mix(c, c * V(1.1, .92, .70) + AMBER * .10, gw * .8); em += AMBER * (.30 * gw ** 1.5)[:, None]
-    K.wet = np.clip(ns * .9 + tail * smooth(.35, .55, TS[tj]) * .7, 0, 1); K.em_ = em; K.rel = .0006 * w3 - .002 * nl * hd - .0012 * gr; return np.ones(n), c, 0.
+    K.wet = np.clip(ns * .9 + tail * smooth(.35, .55, TS[tj]) * .7, 0, 1); K.em_ = em; K.rel = .0006 * w3 - .002 * np.maximum(nl, ml_) * hd - .0012 * gr; return np.ones(n), c, 0.
 def flow(p, n_):
     d, j = CK.query(np.c_[np.abs(p[:, 0]), p[:, 1:]]); f = -CT[j] + np.c_[np.sign(p[:, 0]) * .35, 0 * d, 0 * d]; hd = (p[:, 1] > .43)[:, None]; td, tj = TK.query(p); t = (td < .085)[:, None] & (p[:, 2:] > .30); return unit3(np.where(t, TT[tj], np.where(hd, np.c_[p[:, 0] * 2.5, -.25 + 0 * d, -1. + 0 * d], f)))
 K.coat('#a5463f', '#a5463f', '#fff1de', 'fur', .0125, relief=.34, tone=.10, gap=.30, bellyw=.5, mouthc='#240a14', rough=.56, marks=[coat], flow=flow)

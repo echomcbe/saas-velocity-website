@@ -151,7 +151,7 @@ def smoke_mask(a, b_, k=1.):
     P = np.vstack([q[0] for q in SM]); T = cKDTree(np.abs(P) * V(1, 0, 0) + P * V(0, 1, 1)); s_ = np.concatenate([q[2][:, 1] for q in SM])
     def f(A, N, q, P): d, i = T.query(A); return k * (d < .003) * smooth(a, b_, s_[i]), '#000000', 0.
     return f
-def facefur(nose, keep, comb, lo, hi, L=(.015, .040), gap=(.0060, .0094), width=.11, lift=.05, sag=.01, reach=(.02, .22), rim=.075, mouth=.010, tint=None, mixt=(.30, .38), m=2, sway=.10, seed=77, name='facefur', bone=None):
+def facefur(nose, keep, comb, lo, hi, L=(.010, .024), gap=(.0050, .0072), width=.18, lift=.03, sag=.01, reach=(.02, .22), rim=.075, mouth=.010, tint=None, mixt=(.30, .38), m=2, sway=.10, seed=77, name='facefur', bone=None):
     """Short fur as real blades over a face, so that brow, cheeks and muzzle are never bare and smooth. Call after K.freeze() and K.look(), before K._hard is wrapped again.
     nose: point from which the fur runs. keep(P, N, q) -> where it grows (q: head coordinates). comb(P, N, q) -> direction, added to 'away from the nose'. L, gap: near the nose and far from it. rim: free edge round the eyes in eye sizes.
     mouth: free strip along the split of the mouth in head sizes (None: this head has no mouth line). tint: colours root to tip that are mixed in by mixt (at the root, more towards the tip). Blades take the painted colour of the place, so marks keep their shape."""
@@ -163,7 +163,7 @@ def facefur(nose, keep, comb, lo, hi, L=(.015, .040), gap=(.0060, .0094), width=
         for e in K.dec: d = P - e['o']; o &= ~((poly(d @ e['u'] / e['z'], d @ e['v'] / e['z'], e['shape']) < rim) & (np.abs(d @ e['d']) < 1.1 * e['z']))
         return o
     bone = bone or (lambda P, N, q: np.where((P[:, 1] < K.my(P)) & (q[:, 2] > .02), 'jaw', 'head') if getattr(K, 'my', None) is not None else np.full(len(P), 'head')); n0 = len(K.parts)
-    pelt(K, lo, hi, ok, lambda P, N: un(P - NO) + comb(P, N, K.hp(P)), lambda P, N: lerp(L[0], L[1], far_(P)), lambda P, N: lerp(gap[0], gap[1], far_(P)), lambda P, N: bone(P, N, K.hp(P)), lambda P, N: np.full(len(P), name), lift=lift, width=width, sag=sag, m=m, sway=sway, seed=seed, name=name)
+    pelt(K, lo, hi, ok, lambda P, N: un(P - NO) + comb(P, N, K.hp(P)), lambda P, N: lerp(L[0], L[1], far_(P)), lambda P, N: lerp(gap[0], gap[1], far_(P)), lambda P, N: bone(P, N, K.hp(P)), lambda P, N: np.full(len(P), name), lift=lift, width=width, sag=sag, m=m, sway=sway, seed=seed, n0=130000, name=name)
     BV, BR = [], []
     for (v_, f_, _s), _k, _b, _m in K.parts[n0:]:
         q_ = v_.reshape(-1, m, 3, 3); g_ = np.concatenate([lerp(q_[:, a], q_[:, a + 1], k) for a in range(m - 1) for k in (.0, .35, .7)] + [q_[:, m - 1]], 1); BV.append(g_.reshape(-1, 3)); BR.append(np.repeat(q_[:, 0].mean(1), g_.shape[1], 0))

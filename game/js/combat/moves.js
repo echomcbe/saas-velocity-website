@@ -10,7 +10,9 @@ export const growth = (L) => Math.pow(1.035, (L || 1) - 1);
 const STAGE_HP = [0.7, 0.74, 0.87, 1, 1.18, 1.35], STAGE_ATK = [0.7, 0.8, 0.9, 1, 1.3, 1.6];
 /** Rules every hit follows, whoever deals it. */
 export const TUNE = { strong: 1.6, weak: 0.6, soft: 1.3, tough: 0.75, crit: 1.6, counter: 1.7, punish: 1.3, staggered: 1.45, shatter: 1.6, guard: 0.22, mercy: 0.55, timing: 0.2, buffer: 0.28, hold: 0.75,
-  edge: { duel: 0.15, open: 0.35 } }; // edge = share of a class advantage that reaches the damage. duel: between equals the better class wins about two of three. open: against bosses and wild creatures, where rings can be changed at will, the choice may count a little more
+  edge: { duel: 0.15, open: 0.35 },
+  dull: { free: 6, early: 3, /* so many more for every stage it still has to grow: young creatures have few abilities */ step: 0.12, low: 0.4 }, // wild creatures and bosses learn: after `free` plain strikes in a row each one does less, down to `low`. An ability, a held strike, a drop, a perfect dodge or guard and another ring all start again
+  fresh: { rest: 15, time: 6, more: 0.3 } }; // a ring that has rested so long comes in fresh: this much more damage for a while // edge = share of a class advantage that reaches the damage. duel: between equals the better class wins about two of three. open: against bosses and wild creatures, where rings can be changed at will, the choice may count a little more
 /** One sheet per kind of fighter. The hit rules read only these numbers and never ask "is this the player": two fighters with the same sheet are equal, whoever steers them.
  *  life, dmg: times the dex numbers. shield, heal: what support moves are worth. meter: stagger meter. poise: how much it takes to interrupt. breath: energy per second. cool: times cooldowns. windup: [times, at least] seconds of warning.
  *  basic, art: times the plain strikes, times the abilities. weapon: share of a class advantage that its hits carry. plain: has no class of its own. mercy: short safety after being hit. skill: perfect dodge, perfect guard and body tricks. hop: can jump over ground attacks. tell: its attacks are drawn on the ground for the other side. */
@@ -26,6 +28,8 @@ export const ROLE = {
   thing: { own: true, dmg: 0, meter: 1e9, poise: 1e9, breath: 0, cool: 1, crit: 0, weapon: 0, build: 0, stag: 0, plain: true, fixed: true }, // walls, gates and nests of a base
 };
 ROLE.own = ROLE.worn;
+/** Wild creatures grow into real opponents: the first ones fall quickly and hit softly, the last ones do neither. */
+export const wildness = (level) => { const k = clamp((level - 4) / 30); return { life: 0.55 + 0.35 * k, atk: 1 + 0.7 * k }; };
 export function statsFor(d, level = 1, stage = 3, role = 'own') {
   const R = ROLE[role] || ROLE.own, s = d?.stats || { hp: 110, atk: 26, def: 15, spd: 7 }, g = growth(level), base = R.vast ? 70 + s.hp * 0.42 : 34 + s.hp * 0.7;
   return { maxHp: Math.max(1, Math.round(base * (R.life || 1) * g * (STAGE_HP[stage] || 1))), atk: (1 + (clamp(s.atk, 10, 60) - 26) * 0.015) * g * (STAGE_ATK[stage] || 1), def: 1 + (clamp(s.def, 5, 34) - 14) * 0.02, spd: clamp(s.spd, 3, 15), help: g * (STAGE_ATK[stage] || 1) }; // help = what one point of shield or healing power is worth: it grows exactly like damage

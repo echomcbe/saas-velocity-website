@@ -23,6 +23,8 @@ export class Glide {
     }
     for (const [id, c] of this.courses) if (!seen.has(id) && this.live?.c !== c) { c.off?.(); this.courses.delete(id); }
   }
+  /** While a course runs only its own winds carry you: the natural lift over cliffs is weak, and it is still around the net. */
+  calm(x, y, z) { const L = this.live; if (!L) return 1; if (typeof x === 'object') { z = x.z; x = x.x; } const n = L.c.net, d = Math.hypot(x - n.x, z - n.z); return d < n.r + 18 ? 0 : 0.25; }
   start(id) {
     const c = this.courses.get(id), g = this.g, p = g.player; if (!c || this.live) return false; if (p.mode === 'creature') { g.audio?.play?.('denied'); return false; }
     p.pos.copy(c.pos); p.yaw = c.yaw; p.camYaw = c.yaw + Math.PI; p.vel.set(0, 0, 0); const L = (this.live = { c, t: 0, air: 0, got: 0, runs: [], gates: [] });

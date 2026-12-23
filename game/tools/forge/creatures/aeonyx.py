@@ -131,7 +131,7 @@ hero.eye_paint = ring_eye
 K.freeze(); K.nline = catmull([rg(90, .40)] + NK[1:] + [K.hc], 60)
 # ------------------------------------------------------------------ one feather, laid along the skin
 def quill(p, d, n, L_, w, pal, bone, shape='cov', bend=-.10, side=0., fold=-.22, two=False, mirror=True, m=8, wave=0., tip=1.):
-    d = unit(V(*d)); n = np.asarray(n, float); n = unit(n - d * np.dot(n, d)); q = np.cross(d, n); tt, ww = K.SHAPES[shape]; t = 1 - (1 - np.linspace(0, 1, m)) ** tip; W = PchipInterpolator(tt, ww)(t) * w; C = np.asarray(p, float) + d * (t * L_)[:, None] + n * (bend * L_ * t ** 2)[:, None] + q * (side * L_ * t ** 2 + wave * L_ * np.sin(t * 5.2) * t)[:, None]; T = unit3(np.gradient(C, axis=0)); Q = unit3(q - T * (T @ q)[:, None]); Nn = np.cross(Q, T); Nn = Nn * np.sign((Nn @ n).sum() + 1e-9); nc = 3 if pal in ('mane2', 'cov', 'cov2', 'nsec') or pal[:3] == 'ba_' else 5; x = np.linspace(-1, 1, nc); v, f, sv, xv = [], [], [], []   # what lies behind or below gets a simpler sheet
+    d = unit(V(*d)); n = np.asarray(n, float); n = unit(n - d * np.dot(n, d)); q = np.cross(d, n); tt, ww = K.SHAPES[shape]; t = 1 - (1 - np.linspace(0, 1, m)) ** tip; W = PchipInterpolator(tt, ww)(t) * w; C = np.asarray(p, float) + d * (t * L_)[:, None] + n * (bend * L_ * t ** 2)[:, None] + q * (side * L_ * t ** 2 + wave * L_ * np.sin(t * 5.2) * t)[:, None]; T = unit3(np.gradient(C, axis=0)); Q = unit3(q - T * (T @ q)[:, None]); Nn = np.cross(Q, T); Nn = Nn * np.sign((Nn @ n).sum() + 1e-9); nc = 3 if pal in ('mane2', 'mane3', 'throat', 'legf', 'lip2', 'cov', 'cov2', 'nsec') or pal[:3] == 'ba_' else 5; x = np.linspace(-1, 1, nc); v, f, sv, xv = [], [], [], []   # what lies behind or below gets a simpler sheet
     for g in ((1, -1) if two else (1,)):
         o = len(v) * m
         for a in x: v.append(C + Q * (W * a)[:, None] + Nn * (fold * W * abs(a) ** 1.5 + g * .0035 * (1.02 - abs(a)))[:, None]); sv.append(t); xv.append(np.full(m, abs(a)))
@@ -159,7 +159,7 @@ for i in range(6):
 for i in range(12):  # the mane: long soft locks from the crown down the neck; at the shoulders it parts and streams to both sides, never over the hole
     t = lerp(.94, .12, i / 11); j = int(t * 59); T = unit(K.nline[min(59, j + 1)] - K.nline[max(0, j - 1)]); u_ = unit(np.cross(T, X_)); u_ = u_ if u_[2] < 0 or u_[1] > .5 else -u_; pt = smooth(.50, .20, t)
     for a in ((0., .50, 1.02, 1.55) if i % 2 == 0 else (.25, .76, 1.28, 1.82)):
-        L_ = (.52 + .040 * i) * (1 - .13 * a); L_ = L_ if a > .4 else min(L_, max(.14, (K.nline[j][1] - 2.44) * 1.10)); lay(K.nline[j], u_ * np.cos(a) + X_ * np.sin(a), -T * (1 - .55 * pt * (a > .4)) + V((.16 + .42 * pt) * min(a, 1.1), .05, -.26), L_, .070 + .002 * i, 'mane2' if a < .6 else 'mane3', 'chest' if t < .19 else 'neck' if t < .40 else 'neck1' if t < .66 else 'neck2', lerp(.10, .24, smooth(.15, .5, t)), bend=-.16, side=(-.10, .12, .0)[i % 3], shape='lockf', two=a > .9, m=7, wave=.045 * (1 if i % 2 else -1))
+        L_ = (.52 + .040 * i) * (1 - .13 * a); L_ = L_ if a > .4 else min(L_, max(.14, (K.nline[j][1] - 2.44) * 1.10)); lay(K.nline[j], u_ * np.cos(a) + X_ * np.sin(a), -T * (1 - .55 * pt * (a > .4)) + V((.16 + .42 * pt) * min(a, 1.1), .05, -.26), L_, .070 + .002 * i, 'mane2' if a < .6 else 'mane3', 'chest' if t < .19 else 'neck' if t < .40 else 'neck1' if t < .66 else 'neck2', lerp(.10, .24, smooth(.15, .5, t)), bend=-.16, side=(-.10, .12, .0)[i % 3], shape='lockf', two=a > .9, m=7 if a < .6 else 6, wave=.045 * (1 if i % 2 else -1))
 for row, (dz, kL, kw, pal, k0) in enumerate(((-.150, 1.55, 1.45, 'ruff2', 1.), (-.075, 1.22, 1.30, 'ruff3', 1.), (.0, .86, 1.05, 'ruff', 1.))):  # the ruff that frames the face, three rows, dark behind, moonlit in front
     for i, (y, z, L_, w) in enumerate(((.100, -.040, .30, .040), (.052, -.026, .36, .042), (.000, -.016, .40, .044), (-.050, .004, .40, .044), (-.095, .048, .37, .042), (-.126, .100, .28, .036), (-.136, .160, .17, .028))):
         dy = (.74, .38, .04, -.26, -.56, -.80, -.92)[i]; lay(h(0, y, z + dz * (1 if i < 5 else .5)), (1, 0, -.05), (.74, dy, -.92 + .16 * row), L_ * H * kL * .80, w * H * kw * .80, pal, 'head', .34 + .10 * row, bend=-.12, two=row < 2, shape='lockf', side=.08, m=7)
@@ -401,7 +401,7 @@ r = np.random.default_rng(31)
 for q in range(6):
     a = q / 6 * 2 * pi + .95; c = V(np.sin(a) * 1.75, (1.1, 3.3, 2.2, 4.1, 1.7, 2.9)[q], np.cos(a) * 1.75 + .10); B(f'orb{q}', 'chest', c)
     for k in range(3): star(c + r.uniform(-1, 1, 3) * V(.55, .62, .55), unit(V(np.sin(a), .15, np.cos(a))), (.050, .030, .020)[k], 'mote', f'orb{q}', 8, .20)
-    for k in range(16): p = c + r.uniform(-1, 1, 3) * V(.70, .85, .70); R_ = r.uniform(.0045, .0105); v = np.array([[1, 0, 0], [-1, 0, 0], [0, 1.3, 0], [0, -1.3, 0], [0, 0, 1], [0, 0, -1]]) * R_ + p; add(v, np.array([[2, 4, 0], [2, 0, 5], [2, 5, 1], [2, 1, 4], [3, 0, 4], [3, 5, 0], [3, 1, 5], [3, 4, 1]]), np.full(6, r.uniform(0, 1)), np.zeros(6), 'mote', f'orb{q}')
+    for k in range(14): p = c + r.uniform(-1, 1, 3) * V(.70, .85, .70); R_ = r.uniform(.0045, .0105); v = np.array([[1, 0, 0], [-1, 0, 0], [0, 1.3, 0], [0, -1.3, 0], [0, 0, 1], [0, 0, -1]]) * R_ + p; add(v, np.array([[2, 4, 0], [2, 0, 5], [2, 5, 1], [2, 1, 4], [3, 0, 4], [3, 5, 0], [3, 1, 5], [3, 4, 1]]), np.full(6, r.uniform(0, 1)), np.zeros(6), 'mote', f'orb{q}')
 # ------------------------------------------------------------------ paint
 base_pal = K._pal
 def nebula(P, f=1.5, teal=.40):
@@ -531,6 +531,6 @@ if __name__ == '__main__':
         w_.store(path, g, V_)
     kit.write_glb = write_glb
     from wonder import wonder
-    def tailwin(A_, N, q, P): return m_night(A_, N, q, P)[0] * (np.linalg.norm(P - K.hc, axis=1) > .6 * H), None, 0.
+    def tailwin(A_, N, q, P): return m_night(A_, N, q, P)[0] * (P[:, 2] < -.30) * (P[:, 1] < 1.15), None, 0.   # only the tail; a rule by distance from the head once cut black rings into the horns
     wonder(K, sky='galaxy', window=['night', 'nsec', 'back', tailwin], colors=['#0b1030', '#4a3aa0', '#cfe0ff'], ends=[('da1', .55), ('fi1', .6)], into='stars', flow=[('fi1', .2), ('fi2', .2), ('da1', .2)], trace='light', power=tuple(C0 + F_ * .1), reach=.60, heart=tuple(C0 + V(0, 0, -.6)))
-    K.save(res=.0075, tris=25500); J = json.load(open(sys.argv[1] + '.json')); J.update(phase=PHASE, lid='#39478f'); json.dump(J, open(sys.argv[1] + '.json', 'w'))
+    K.save(res=.0075, tris=25500, head_tex=3.2); J = json.load(open(sys.argv[1] + '.json')); J.update(phase=PHASE, lid='#39478f'); json.dump(J, open(sys.argv[1] + '.json', 'w'))

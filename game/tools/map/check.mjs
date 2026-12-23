@@ -9,7 +9,7 @@ const { Land } = await import(R + 'js/world/terrain.js'), { PLACES } = await imp
 const land = new Land(); await land.load(() => {}); let bad = 0; const no = (t) => { bad++; console.log('  WRONG  ' + t); };
 for (const id of process.argv.slice(2)) {
   const p = { ...PLACES.find((q) => q.id === id) }; if (!p.file) { no('no such place ' + id); continue; } if (p.y == null) p.y = land.height(p.x, p.z);
-  for (const q of p.dig || []) land.setPatch(p.id + ':dig', { x: p.x + q[0], z: p.z + q[1], r: q[2], y: p.y - q[3], blend: q[4] });
+  for (const [i, q] of (p.dig || []).entries()) land.setPatch(p.id + ':dig' + (i || ''), { x: p.x + q[0], z: p.z + q[1], r: q[2], y: p.y - q[3], blend: q[4] });
   const job = { file: p.file, key: p.key, yaw: p.yaw || 0, env: { ...p.env, y: p.y, id, cls: p.cls, r: p.r, quality: 'medium' } }; if (p.grid) { const n = p.gridN || 49, r = p.r * 1.15, h = new Float32Array(n * n); for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k++) h[k] = land.height(p.x - r + 2 * r * i / (n - 1), p.z - r + 2 * r * j / (n - 1)) - p.y; job.grid = { r, n, h }; }
   const t0 = Date.now(), r = await build(job), T = {}, N = {}; for (const c of r.chunks) { T[c.lod] = (T[c.lod] || 0) + c.I.length / 3; N[c.lod] = (N[c.lod] || 0) + 1; } let mt = 0, mp = 0; for (const m of r.movers) for (const c of m.parts) { mt += c.I.length / 3; mp++; }
   console.log(`${id} (${p.name}): built in ${((Date.now() - t0) / 1000).toFixed(1)} s, triangles always ${T[0] | 0}, near ${T[1] | 0}, close ${T[2] | 0}, moving ${mt | 0} in ${mp} parts, chunks ${JSON.stringify(N)}, lamps ${r.lamps.length}, rooms ${r.rooms.length}, colliders ${r.colliders.length}, floors ${r.floors.length}`);

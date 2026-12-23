@@ -57,7 +57,7 @@ for i, y in enumerate(np.linspace(-.13, .20, 7)):    # velvet on the head
         if q[2] > .02 and q[1] < .13: continue
         lk(p, n, V(np.sin(a) * .3, .35 if y > 0 else -.3, -1), A_(.072, .056) * J(), A_(.021, .017), 'dusk' if (i * 3 + j) % 8 == 5 else 'fur', 'head', .13, V(np.sin(a) * .1, .1, -1), .3, thick=.45)
 facefur(h(0, -.03, .22), lambda P, N, q: (q[:, 2] > -.02) & (q[:, 1] < .19) & (q[:, 1] > -.20) & (np.linalg.norm(q * V(1, 1, .9), axis=1) < .36),
-    lambda P, N, q: np.where(((q[:, 2] > .17) & (np.abs(q[:, 0]) < .095) & (q[:, 1] < .02))[:, None], V(0, 2.4, .3), V(0, .30, -.8)), h(0, -.22, -.04), h(.34, .22, .36), L=(.016, .042), gap=(.0062, .0098), width=.12, lift=.16, reach=(.02, .20), tint=['#4a2234', '#9a5a62', '#f0cdae'], mixt=(.20, .30), sway=.22)
+    lambda P, N, q: np.where(((q[:, 2] > .17) & (np.abs(q[:, 0]) < .095) & (q[:, 1] < .02))[:, None], V(0, 2.4, .3), V(0, .30, -.8)), h(0, -.22, -.04), h(.34, .22, .36), L=(.012, .026), gap=(.0052, .0076), width=.17, lift=.09, reach=(.02, .20), tint=['#4a2234', '#9a5a62', '#f0cdae'], mixt=(.20, .30), sway=.22)
 if T1: [lk(P_[3] + V(np.sin(a) * .036, .006 + np.cos(a) * .044, -.012), V(np.sin(a), np.cos(a), .4), V(np.sin(a), np.cos(a), -.8), .040, .014, 'fur', 'bcR', .1, V(np.sin(a), np.cos(a), -1), -1., 0.) for a in np.arange(9) * .698]
 else:
     for i in range(6): u = i / 5; p = lerp(P_[0], P_[1], .15 + .8 * u); lk(p + V(.020, 0, 0), V(1, 0, .2), V(.25, -1, -.2), .060 * J(), .016, 'fur', 'baR', .15, V(.1, -1, -.3), -.5, .004); lk(p + V(0, 0, .022), V(0, 0, 1), V(.05, -1, .25), .056 * J(), .015, 'dusk', 'baR', .15, V(.05, -1, 0), -.5, .004)

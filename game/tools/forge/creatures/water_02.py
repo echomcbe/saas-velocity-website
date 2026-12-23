@@ -304,7 +304,8 @@ def lips(p):
     dy = q[:, 1] - K.my(q); q[:, 1] -= dy * .85 * np.exp(-(dy / .016) ** 2) * fall[:, 0]      # and let the lips meet
     p['v'] = np.where(m[:, None], q[iv], v).astype(v.dtype); p['n'] = np.where(m[:, None], unit3(nu[iv]), p['n'])
 def write(path, bones, parts, **k):
-    bi = {q[0]: i for i, q in enumerate(bones)}; lips(parts[0]); v, w = parts[0]['v'], parts[0]['w'].copy(); names, _ = chainw(v[:2, 2]); ii = [bi[q] for q in names]
+    bi = {q[0]: i for i, q in enumerate(bones)}; bones = [({'veilR': 'veil1', 'veilL': 'veil2'}.get(q[0], q[0]), *q[1:]) for q in bones];      # the wave is no pair of wings
+    lips(parts[0]); v, w = parts[0]['v'], parts[0]['w'].copy(); names, _ = chainw(v[:2, 2]); ii = [bi[q] for q in names]
     def body(P): o = np.zeros((len(P), len(bones)), np.float32); o[:, ii] = chainw(P[:, 2])[1]; return o
     def two(P, s, a, c, n1, n2):      # body, first bone, second bone along a fin
         o = body(P); f1, f2 = smooth(*a, s), smooth(*c, s); o *= (1 - f1)[:, None]; o[:, n1] += f1 * (1 - f2); o[:, n2] += f1 * f2; return o

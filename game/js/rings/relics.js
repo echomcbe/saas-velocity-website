@@ -58,7 +58,7 @@ export class Relics {
     const g = this.g, P = g.player; if (!this.here || !P) return; const p = P.pos, L = (this.last ||= p.clone()), step = hypot(p.x - L.x, p.z - L.z); this.v += ((step > 20 ? 0 : step / max(dt, 1e-3)) - this.v) * min(1, dt * 8); this.still = this.v < 0.35 && P.state === 'ground' ? this.still + dt : 0; L.copy(p);
     if ((this.t -= dt) <= 0) {
       this.t = 0.2; this.ask = null; let bd = 1e9; const quiet = this.busy || g.combat?.inFight || g.combat?.boss || g.rings?.busy; for (const s of this.list) {
-        if (s.p && s.H.placed !== false) { const d = hypot(s.p.x - p.x, s.p.z - p.z), up = abs(s.p.y - p.y), far = d > (s.on ? HIDE : SHOW) || (up > 200 && !s.p.isle); if (far) { if (s.on) this.clear(s); } else if (!s.on && !this.busy) this.build(s); s.d = d; }
+        if (s.p && s.H.placed !== false) { const d = hypot(s.p.x - p.x, s.p.z - p.z), up = abs(s.p.y - p.y), far = d > (s.on ? HIDE : SHOW) || (up > 200 && !s.p.isle); if (far) { if (s.on) this.clear(s); } else if (!s.on && !this.busy && this.F.firm(s.p)) this.build(s); s.d = d; }
         const ok = this.live(s); if (s.on) { s.H.mark?.(this, s, ok); const want = ok && this.hourOk(s) && s.H.want?.(this, s) !== false; if (want && !s.O) this.raise(s); else if (!want && s.O && s !== this.hero) this.lower(s); }
         if (!ok || quiet) continue; if (s.H.slow) s.H.slow(this, s, 0.2); const a = (s.on || s.H.placed === false) && s.H.ask(this, s); if (a) { const d = hypot(a.pos.x - p.x, a.pos.z - p.z); if (d < (a.r || 2.3) && abs(a.pos.y - p.y) < (a.high || 3) && d < bd) { bd = d; this.ask = a; } }
       }
@@ -87,7 +87,7 @@ export class Relics {
       await P.cutscene(async (cam) => {
         const D = min(4.2, 1.15 + big * 2.6), side = V(way.z, 0, -way.x); let eye = null; for (const q of [1, -1]) { const e = mid.clone().addScaledVector(side, q * D * 0.82).addScaledVector(way, D * 0.42); e.y += 0.35 + big * 0.5; if (!eye || this.clearAt(e)) { eye = e; if (this.clearAt(e)) break; } }
         P.face?.(from); P.lookAt?.(from, 9); if (P.mode === 'human' && P.state === 'ground') P.act?.('reach', { face: from }); const mx = g.audio?.mixer; try { mx?.duck?.('music', 0.18, 4.4, 2); mx?.duck?.('amb', 0.3, 4, 2); } catch (e) { /* no sound */ } this.sound('relic_hush');
-        if (s.b >= 0) R.scatter.light.dim(s.b, 0.5); const r0 = O.rotation.y, y0 = O.position.y, rx = m.rotation.x, rz = m.rotation.z; this.tween(2.4, (t) => { const e = ease(t); O.position.y = y0 + 0.16 * e; O.rotation.y = r0 + (calm ? 0 : 1.1 * e); m.rotation.x = rx * (1 - e) + 0.08 * e; m.rotation.z = rz * (1 - e); });
+        if (s.b >= 0) R.scatter.light.dim(s.b, 0.5); const r0 = O.rotation.y, y0 = O.position.y, rx = m.rotation.x, rz = m.rotation.z, ry = Math.atan2(eye.x - O.position.x, eye.z - O.position.z) - 0.35 - r0, turn = Math.atan2(sin(ry), cos(ry)); /* it turns its face to the lens */ this.tween(2.4, (t) => { const e = ease(t); O.position.y = y0 + 0.16 * e; O.rotation.y = r0 + turn * e + (calm ? 0 : 0.12 * sin(t * 3)); m.rotation.x = rx * (1 - e) + 0.08 * e; m.rotation.z = rz * (1 - e); });
         await cam.to({ pos: eye, look: mid.clone().setY(mid.y + 0.1), fov: 36, time: 1.5 }); await cam.wait(2);
         this.sound('relic_get'); const line = s.D.text; if (g.ui?.dialogue) await g.ui.dialogue([{ who: '', text: line }]); else await cam.wait(3);
         // and now it goes home

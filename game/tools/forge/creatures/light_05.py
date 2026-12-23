@@ -188,4 +188,5 @@ K._skin = _skin
 K.alive = .03; K.lift = .16; K.pose = dict(hips=[.05, 0, -.03], chest=[-.015, 0, .012], head=[-.015, 0, .010])
 from wonder import wonder   # light runs along ribs, rail and rim, the ships go out as sparks, and the power is the lamp
 wonder(K, shed=[('ship3', .0), ('ship2', .5)], into='light', flow=['rib', 'rim', 'stair'], trace='light', power=tuple(float(k) for k in LC), reach=.22)
+from solid import solid; solid(K)   # the skin itself never dissolves
 K.save(res=.0075, tris=16000, head_tex=1.6)

@@ -103,8 +103,8 @@ exec(use('def fpt', 'def coatcol', ('([(.178, .058), (.203, .064), (.226, .046)]
 def tailat(P): d, j = TT.query(P); return np.where((P[:, 2] < -.56) & (d < .34), j / 120., 0.)
 def tailblue(P):
     """Rings like on a snow leopard's tail; they grow wider and bluer towards the end, and then the snow takes the colour away."""
-    t = tailat(P); w = .5 + .5 * np.cos(6.283 * 8.5 * t + 1.6 * (noise3(P, 9., 2) - .5)); return (smooth(.05, .62, t) * .30 + smooth(.06, .40, t) * .66 * smooth(lerp(.80, .34, smooth(.15, .6, t)), lerp(1., .62, smooth(.15, .6, t)), w)) * (1 - .94 * smooth(.62, .88, t))
-exec(use('def coatcol', 'def furpaint', ("g = smooth(.30, -.10, P[:, 2] + w1 * .25) * smooth(.40, .55, P[:, 1])", "g = np.maximum(.62 * smooth(-.14, -.62, P[:, 2] + w1 * .25) * smooth(.40, .60, P[:, 1]), tailblue(P))")))
+    t = tailat(P); w = .5 + .5 * np.cos(6.283 * 8.5 * t + 1.6 * (noise3(P, 9., 2) - .5)); return (smooth(.10, .62, t) * .18 + smooth(.06, .40, t) * .66 * smooth(lerp(.80, .34, smooth(.15, .6, t)), lerp(1., .62, smooth(.15, .6, t)), w)) * (1 - .94 * smooth(.62, .88, t))
+exec(use('def coatcol', 'def furpaint', ('c = mix(c, SNOW, smooth(.44, .12, P[:, 1]))', 'c = mix(c, SNOW, np.maximum(smooth(.44, .12, P[:, 1]), .75 * smooth(.02, .14, tailat(P))))'), ("g = smooth(.30, -.10, P[:, 2] + w1 * .25) * smooth(.40, .55, P[:, 1])", "g = np.maximum(.62 * smooth(-.14, -.62, P[:, 2] + w1 * .25) * smooth(.40, .60, P[:, 1]), tailblue(P))")))
 exec(use('def furpaint', '# ================= pose', ('.0085 * (1.05', '.0060 * (1.05'), ("X_('#5a5fc8'), so * .62", "X_('#8f94dc'), so * .40")))
 K.coat('#a99cf0', '#dfe2ff', '#ffffff')
 # ================= pose: he stands still with one paw up, and holds on to his tail

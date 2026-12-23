@@ -32,7 +32,7 @@ if S2:  # lanky: a long nose, a jaw that hangs a little, one heavy fold over the
 else:  # a round tadpole head, all eyes, and one small round hole of a mouth
     e('head', (0, .020, -.010), (.300, .255, .300), .06); e('head', (0, -.060, .200), (.190, .130, .150), .08); e('jaw', (0, -.165, .150), (.125, .060, .130), .05); e('head', (.170, -.050, .060), (.130, .130, .160), .07); EY, ER, D0 = V(.2050, .0500, .1650), .1280, unit(V(.66, .06, .75))
 LK = ER / .064; U0 = unit(np.cross(UP, D0)); V0 = np.cross(D0, U0); borrow(G_, 'electric_03_s1', 'shell')
-shell(.0, -.10, .86, .62, 1.09, 10.) if S2 else shell(0., .02, .87, .84, 1.08)
+shell(.0, -.10, .87, .64, 1.18, 10.) if S2 else shell(0., .02, .89, .86, 1.17)
 A1 = b.arrays(); fz = lambda x, y: float((_ray(A1, h(x, y, .04), V(0, 0, 1.), .8)[0][2] - K.hc[2]) / H)
 if S2: MO = None; K.my = lambda P: K.hc[1] + (HG[1] - np.tan(np.radians(8.5)) * (K.hp(P)[:, 2] - HG[2])) * H; K.mz = (9., 9.1)
 else: MO = V(0, -.105, fz(0, -.105)); b.cut('jaw', h(*(MO + V(0, 0, .010))), V(.050, .046, .062) * H, .016 * H); K.my = lambda P: np.full(len(P), K.hc[1] - .105 * H); K.mz = (9., 9.1)
@@ -69,7 +69,7 @@ def silk(pts, ws, n, tw):  # the brow line that one day will be two long ribbons
     for i in range(n): t = i / (n - 1); T = unit(vp[min(n - 1, i + 1)] - vp[max(0, i - 1)]); n1 = unit(V(.35, 1, .1) - T * (V(.35, 1, .1) @ T)); n2 = np.cross(T, n1); a = np.radians(tw * t + 30 * np.sin(t * 9)); d = n1 * np.cos(a) + n2 * np.sin(a); w = np.interp(t, np.linspace(0, 1, len(ws)), ws) * H; cv.append([vp[i] - d * w * .4, vp[i] + d * w * .1 + n2 * w * .10, vp[i] + d * w * .6]); bn.append('head' if t < .2 else 'veil0R' if t < .5 else 'veil1R')
     K.sheet(cv, bn, 0., 0., K.R('silk'), 9, 1, (1, 0, 0), 1.)
 if S2: silk([(.050, .110, .300), (.115, .195, .130), (.200, .290, -.080), (.360, .400, -.260), (.470, .400, -.520), (.640, .540, -.720)], [.010, .070, .120, .150, .110, .004], 44, 100)
-else: silk([(.085, .215, .160), (.120, .290, .080), (.190, .370, -.030), (.270, .400, -.170), (.320, .470, -.280)], [.010, .070, .100, .080, .004], 28, 60)
+else: silk([(.085, .215, .160), (.120, .290, .080), (.190, .370, -.030), (.270, .400, -.170), (.320, .470, -.280)], [.044, .086, .110, .084, .004], 28, 60)
 if S2:  # the crest: uneven rays that stand up when it is frightened, and it is often frightened
     CX = [(.30, .055), (.22, .150), (.14, .115), (.06, .260), (-.02, .190), (-.10, .340), (-.18, .230), (-.25, .270), (-.31, .080)]; CP = []; cv = []
     for z_, l in CX: q, n = K.hit(h(0, .02, z_), UP, .5); d = unit(V(0, 1, -.55 - .5 * (.3 - z_))); tip = q + d * l * H; CP.append((q, tip)); cv.append([q - UP * .010, lerp(q, tip, .5) - V(0, 0, .006), tip]); K.hard2([q - UP * .006, lerp(q, tip, .5), tip], [.0070, .0048, .0006], 'ray', 'head', False, n=9, seg=7)
@@ -94,8 +94,8 @@ PTr = cKDTree(PA); YEL, HOT, MAG, AMB = hexc('#ffcf2e'), hexc('#fff6cc'), hexc('
 K.coat('#158a92', '#0b5160', '#c8f4e0', 'slick', .05, nose=None, mouthc='#22124e', rough=.55); skin0 = K._skin
 def skin(P, N):
     c0, hm, ro, em = skin0(P, N); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; q = K.hp(P); x = np.abs(q[:, 0]); m1, m2 = noise3(P, 9., 4) - .5, noise3(P, 40., 3) - .5; d_, j = PTr.query(P, workers=-1); u = j / (NP_ - 1.) + ((P - PA[j]) * PT_[j]).sum(1) / (np.linalg.norm(PA[-1] - PA[-2]) * (NP_ - 1)); bk = ((P - PA[j]) * PN[j]).sum(1) / PR_[j]; hd = np.maximum(smooth(.93, 1.0, u), smooth(1.0, .7, np.linalg.norm(q / V(.36, .34, .50), axis=1)))
-    f1 = noise3(P * V(1, .7, .7) + (m1 * .03)[:, None], 21., 3) - .5; f2 = noise3(P + 7., 44., 3) - .5; wa = np.clip(np.maximum(smooth(.05, .008, np.abs(f1)) * smooth(-.25, .1, m1), .5 * smooth(.05, .01, np.abs(f2))), 0, 1); dp = smooth(.55, .05, u)
-    k = np.clip(.44 - .34 * bk + .50 * m1, 0, 1); c_ = ramp(['#06303e', '#0d6470', '#1ba3a4', '#5cd8c4', '#d2f6de'], k); c_ = mix(c_, ramp(['#141c50', '#2b3d98', '#4f58cc', '#8a6ede', '#d68ad0'], k), dp * .70); c_ = mix(c_, hexc('#7fe8dc'), wa * .30); hm = .0014 * f1 + .0008 * f2 + .0008 * wa; ro = np.full(len(P), .55); em = hexc('#28e0c8') * (wa * .05)[:, None]
+    f1 = noise3(P * V(1, .7, .7) + (m1 * .03)[:, None], 21. if S2 else 13., 3) - .5; f2 = noise3(P + 7., 44. if S2 else 26., 3) - .5; wa = np.clip(np.maximum(smooth(.05, .008, np.abs(f1)) * smooth(-.25, .1, m1), .5 * smooth(.05, .01, np.abs(f2))), 0, 1); dp = smooth(.55, .05, u)
+    k = np.clip(.44 - .34 * bk + .50 * m1, 0, 1); c_ = ramp(['#06303e', '#0d6470', '#1ba3a4', '#5cd8c4', '#d2f6de'], k); c_ = mix(c_, ramp(['#141c50', '#2b3d98', '#4f58cc', '#8a6ede', '#d68ad0'], k), dp * .70); c_ = mix(c_, hexc('#7fe8dc'), wa * .30); hm = (.0012 * f1 + .0006 * f2 + .0006 * wa) * (.45 if S2 else .30); ro = np.full(len(P), .55); em = hexc('#28e0c8') * (wa * .05)[:, None]
     fo = smooth(.25, .0, np.abs(((u * (64 if S2 else 34) + .4 * m1) % 1) - .5) * 2) * smooth(.1, -.5, bk) * (1 - hd); c_ = c_ * (1 - .22 * fo)[:, None]; hm = hm - .0012 * fo
     # the row of lamps on the side: rings of pale skin with a dark glass in the middle. A few are on, in no order at all
     ul = (u - .10) / .78 * NL; g = np.floor(ul); z = (ul - g - .5) / NL * .78 * (NP_ - 1) * np.linalg.norm(np.diff(PA, axis=0), axis=1).mean(); r0 = PR_[j]; a_ = (bk - .30) * r0; rr = np.hypot(z, a_) / (.0165 if S2 else .0115); on = (g >= 0) * (g < NL) * (1 - hd) * (A[:, 0] > r0 * .35); lit = np.zeros(len(P))
@@ -105,7 +105,7 @@ def skin(P, N):
         for a0, w in ((.026, .020), (.040, .014), (.052, .009)): dq = on * smooth(1.6, .4, np.abs(a_ + a0 + .0012 * np.sin(z * 90 + g)) / .0032) * (np.abs(z) < w); c_ = mix(c_, YEL, dq * lit * .9); em = mix(em, YEL * .55, dq * lit)
     # head: dark above, pale below, a soft violet mouth
     fc = ramp(['#0a4152', '#0f7480', '#24aeac', '#74dcc8', '#d6f7e2'], np.clip(.50 - 1.5 * q[:, 1] - .20 * N[:, 1] + .6 * m1, 0, 1)); fc = mix(fc, hexc('#7fe8dc'), wa * .18); sd = np.linalg.norm(np.c_[x, q[:, 1:]] - EY, axis=1) - ER; fc = mix(fc, hexc('#0d2f52'), np.exp(-(np.clip(sd, 0, None) / .030) ** 2) * .55); fc = fc * (1 - .55 * np.exp(-np.clip(sd, 0, None) / .009))[:, None]
-    if S2: w_ = q - HG; GN = rot(8.5) @ UP; GM = rot(8.5) @ V(0, 0, 1); md, me = w_ @ GM, w_ @ GN; ins = smooth(.10, .5, -np.sign(me) * (N @ GN)) * smooth(.040, .028, np.abs(me)) * smooth(.0, .04, md) * (md < .62)
+    if S2: w_ = q - HG; GN = rot(8.5) @ UP; GM = rot(8.5) @ V(0, 0, 1); md, me = w_ @ GM, w_ @ GN; ins = smooth(.10, .5, -np.sign(me) * (N @ GN)) * smooth(1., .72, np.abs(me) / np.where(me < 0, .040 + .34 * np.clip(md, 0, 1), .040)) * smooth(.0, .04, md) * (md < .62)
     else: ins = smooth(1.10, .88, np.linalg.norm((q - MO - V(0, 0, .006)) / V(.052, .048, .068), axis=1)); md = -.6 * (q[:, 2] - MO[2]) + .1
     fc = mix(fc, ramp(['#8a5ad0', '#5a2fa8', '#2a1660'], np.clip(md / (.5 if S2 else .16), 0, 1)), ins)
     for i in range(3): gx = .30 + .045 * i; gd = np.abs(-q[:, 2] - (.10 if S2 else .13) - .040 * i + .8 * (q[:, 1] + .02) ** 2) - .0075; gi = smooth(.004, -.002, gd) * smooth(.085, .055, np.abs(q[:, 1] + .02)) * (x > .06); fc = mix(fc, hexc('#fff0b0'), gi); em = em + hexc('#ffc23a') * (gi * .55 + .10 * np.exp(-np.clip(gd, 0, None) / .02) * smooth(.12, .05, np.abs(q[:, 1] + .02)) * (x > .06))[:, None] * hd[:, None]  # gills
@@ -121,4 +121,4 @@ K.lift = .10
 from wonder import wonder
 wonder(K, flow=['fin', 'silk'], ends=[('halo', .1, 2.6)], shed=[('halo', -.10, 1.)], into='light', trace='ripples', colors=['#0b5160', '#e23a9b', '#ffcf2e'], heart=tuple(map(float, LC)), power=tuple(map(float, h(0, -.10, .42))), reach=.22 if not S2 else .35)
 from zapkit import firm; firm(K)
-K.save(res=.0060 if S2 else .0036, tris=54000 if S2 else 36000)
+K.save(res=.0050 if S2 else .0034, tris=54000 if S2 else 36000)

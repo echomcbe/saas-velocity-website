@@ -165,12 +165,12 @@ for i, (p, d, r) in enumerate(FG):
 for q, d in FT: K.hard2([q - d * .010, q + d * .020 + V(0, .004, 0), q + d * .052 - V(0, .014, 0)], [.0190, .0185, .001], 'claw', 'bcR', n=9, seg=8)
 # ================================================================ velvet: thousands of short blades that lie close, longer where the coat ends over the sky, over the wrists and on the throat
 from fairykit import pelt
-for i, c_ in enumerate((['#1c0820', '#43122f', '#6a1b3c'], ['#2c0c28', '#6a1a3a', '#93294a'], ['#3e0f2c', '#8c2646', '#c04a5c'], ['#521632', '#b03c50', '#ee8a80'])): K.pal(f'v{i}', c_, glow=(.0, .10), rough=.95)
+for i, c_ in enumerate((['#35102b', '#4a1532', '#6c1d3e'], ['#4c1532', '#70203e', '#962c4c'], ['#64203c', '#8e2a48', '#c04c5e'], ['#7c2a44', '#b04052', '#ec8a80'])): K.pal(f'v{i}', c_, glow=(.0, .10), rough=.95)
 _far = lambda P: np.linalg.norm(abx(P) - SC, axis=1) / H; U3 = lambda v: v / (np.linalg.norm(v, axis=1, keepdims=True) + 1e-9); eo = h(*EO); SW, SH = F_[1], F_[2]; HW, HH = R_[1], R_[2]
 _edge = lambda P: hem(abx(P), hq(P))      # 0 on the edge of the window, negative outside in metres
 _cuf = lambda P: np.minimum((abx(P) - SH) @ unit(SW - SH), np.where(P[:, 2] < -.12, (abx(P) - HH) @ unit(HW - HH), 9.)) * (P[:, 1] < .60)
 def _velvet(P, N):
-    A, q = abx(P), hq(P); d = A - eo; ok = (_edge(P) < -.004) & (BARE(A, q) < .30) & (_far(P) > .175) & (P[:, 1] > .06) & (np.linalg.norm(d * V(1, 1.1, 1), axis=1) > .066 * H)
+    A, q = abx(P), hq(P); d = A - eo; ok = (_edge(P) < -.004) & (BARE(A, q) < .30) & (_far(P) > .175) & (P[:, 1] > .06) & (np.linalg.norm(d * V(1, 1.1, 1), axis=1) > .092 * H)
     for e in K.dec: dd = A - e['o']; ok &= ~((poly(dd @ e['u'] / e['z'], dd @ e['v'] / e['z'], e['shape']) < .10) & (np.abs(dd @ e['d']) < .09))
     return ok & ~((np.abs(P[:, 0]) > .30) & (P[:, 1] < .30) & (P[:, 2] > .30) & (_cuf(P) < .0))
 def _lie(P, N):      # away from the star, over the head to the back, down the flanks, along the arms
@@ -178,7 +178,7 @@ def _lie(P, N):      # away from the star, over the head to the back, down the f
 def _len(P, N): e = _edge(P); th = smooth(-.05, -.22, hq(P)[:, 1]) * smooth(.10, .35, _far(P)) * smooth(.62, .35, P[:, 2] * 0 + np.abs(P[:, 0]) / .5); return lerp(.018, .044, smooth(.16, .52, _far(P))) + .040 * smooth(-.060, -.012, e) + .026 * th + .030 * smooth(.10, .02, np.abs(_cuf(P)))
 def _gap(P, N): return lerp(.0088, .0180, smooth(.16, .60, _far(P))) - .0035 * smooth(-.060, -.012, _edge(P))
 def _tone(P, N): v = .40 + 1.5 * (noise3(P, 5.5, 3) - .5) + .9 * (noise3(P, 60., 1) - .5) + .34 * N[:, 1] + .24 * smooth(.50, .20, _far(P)); return np.array(['v0', 'v1', 'v2', 'v3'])[np.clip(np.searchsorted([.26, .56, .90], v), 0, 3)]
-def _bone(P, N): A = abx(P); q = hq(P); z = P[:, 2]; return np.select([(A[:, 0] > .28) & (z > .10) & (_cuf(P) < .13), (A[:, 0] > .28) & (z > .10), (A[:, 1] < .34) & (z < -.12) & (A[:, 0] > .14), q[:, 2] > -.10, q[:, 2] > -.28, z > .04, z > -.26], ['fbR', 'faR', 'baR', 'head', 'neck', 'chest', 'spine'], 'hips')
+_bone = lambda P, N: ek.bone_at(K, P)
 pelt(K, (0, .0, -1.0), (.85, 1.25, 1.25), _velvet, _lie, _len, _gap, _bone, _tone, lift=lambda P, N: .05 + .16 * smooth(-.050, -.012, _edge(P)), width=.135, sag=.05, m=3, sway=.13, n0=260000)
 # the brow: one fringe of longer hair, it looks out from under it
 for r_, (rr, L_, m) in enumerate(((.086, .046, 9), (.108, .056, 11))):

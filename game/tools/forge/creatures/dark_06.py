@@ -72,6 +72,8 @@ for i, t in enumerate(np.linspace(.92, .0, 9)):   # neck, throat, shoulders, bre
     for a in np.linspace(0, 3.14, 13) - (.12 if i % 2 else 0):
         a = abs(a); q, T, n = K.aim(NL, t, a, .6)
         if abs(q[0]) > .28 or moonw(q) < .02: continue
+        o_ = NL[int(t * 59)]; d_ = np.linalg.norm(q - o_)
+        if d_ > .235 or (uh(q)[1] < -.10 and uh(q)[2] > .10): continue   # that is the lower jaw, not the throat: it would hang in the air when the head turns
         near = smooth(.0, .16, moonw(q)) if q[2] > .05 else 1.
         if q[2] > .05 and moonw(q + V(0, -.15 * (.35 + .65 * near), .02)) < .012: continue
         hair(q, n, -T + V(0, -.5 * (a > 1), 0) + n * .30, .17 * J(.25) * (.35 + .65 * near), .036, 'neck' if t > .4 else 'chest', -T + n * (.9 if a < 1.2 else .25) + V(0, .5 if a < 1.2 else -.4, 0), a < 3.1, .4 if a < 1.2 else 0.)
@@ -92,7 +94,7 @@ for bn, (P0, P1, far) in LIMB.items():
         o = lerp(P0, P1, .05 + 1.0 * i / 8)
         for a in np.arange(10) / 10 * 6.283 + .31 * (i % 2):
             n0 = u_ * np.cos(a) + w_ * np.sin(a); q, n = K.hit(o, n0, .18)
-            if np.linalg.norm(q - o) > .150 or (bn == 'faR' and (q[0] < .19 or (n[1] < -.1 and i < 4))): continue
+            if np.linalg.norm(q - o) > .150 or (bn == 'faR' and (q[0] < .19 or (i < 6 and (n[1] < -.1 or n[0] < .15 and n[1] < .5)))): continue
             hair(q, n, D + n * .18, .120 * J(.2) * (1 if bn == 'faR' else 1 - .35 * i / 8), .036, bn, D + n * (.5 if n[1] < 0 and n[2] < .3 else .1), True)
 # the crest: spikes that never lie down
 for i in range(9):

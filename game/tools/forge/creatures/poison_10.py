@@ -18,7 +18,7 @@ K.vane('lap', ['#1f1426', '#3b2747', '#5e4668', '#8a9a62'], barb=.24, fine=330, 
 K.vane('cape', ['#110b15', '#1c1321', '#2d1e36', '#473254', '#765a88', '#a389b1'], barb=.24, fine=330, sheen=.07, rim='#bfaaca', rimw=.22, shaft='#866d95'); K.vane('cape2', ['#110b15', '#201527', '#372541', '#573f65', '#886c98', '#af95ba'], barb=.24, fine=330, sheen=.07, rim='#cbb7d5', rimw=.22, shaft='#977da7')
 K.vane('lin', ['#1e1325', '#32213b', '#4e3659', '#775a84', '#9d7fa9'], barb=.24, fine=330, sheen=.07, rim='#ccb8ea', rimw=.34, rimglow=.24, shaft='#977da7'); K.vane('linl', ['#1e1325', '#32243c', '#4a3e54', '#66706a', '#90a474'], barb=.24, fine=330, sheen=.07, rim='#b4e070', rimw=.30, rimglow=.40, shaft='#8fa870')
 K.vane('cov', ['#0f0a12', '#18101e', '#271a2c', '#3d2b44'], shaft='#6d5a86', barb=.34, fine=270, sheen=.17, rim='#685076', rimw=.30); K.vane('cov2', ['#110b15', '#1f1526', '#35253f', '#533b60'], shaft='#6d5a86', barb=.34, fine=270, sheen=.17, rim='#896f98', rimw=.30)
-K.vane('brist', ['#1c1520', '#2a2030'], dark=0.); K.vane('ruff', ['#a28eae', '#d5c9d9', '#ece4da', '#f8f2e6'], rim='#fffaf0', rimw=.4, dark=.35, glow=.03); K.vane('brow', ['#c8d0b8', '#ece8da', '#fbf6ea'], dark=.1, glow=.05)
+K.vane('brist', ['#b9c48c', '#e2e6c4'], dark=0.); K.vane('ruff', ['#a28eae', '#d5c9d9', '#ece4da', '#f8f2e6'], rim='#fffaf0', rimw=.4, dark=.35, glow=.03); K.vane('brow', ['#c8d0b8', '#ece8da', '#fbf6ea'], dark=.1, glow=.05)
 pals(K, 'beak', ['#8f7aa6', '#e2d2bc', '#f2e6cc', '#6a4c80', '#3a2450'], rough=.5); pals(K, 'cere', ['#b9b478', '#d6cf98', '#e4dcb4'], rough=.62); pals(K, 'slit', ['#120a14', '#1c0f1c'], rough=.95); pals(K, 'rim', ['#1a1022', '#2c1a36'], rough=.9); pals(K, 'claw', ['#8a76a4', '#4c3860', '#2a1c3c'], rough=.5)
 # ------------------------------------------------------------------ body: high shoulders, a bowed neck
 H = 1.26; hc = V(0, 1.470, .735); K.H, K.hc, K.S, K.L = H, hc, 1.2, .4; h = K.h
@@ -113,9 +113,9 @@ for i in range(3):   # tails of the coat
         a = .14 + .26 * j; K.quill(V(.030 + .050 * j, .93 - .045 * i, -.235 - .02 * i + .025 * j), V(.22 * np.sin(a) + .05, -.72, -.62 * np.cos(a)), V(0, .5, -.9), (.84 - .16 * i) * (1 - .10 * j) * J(.05), .062, ('cape', 'cape2', 'cov')[i], 'tail0', 'plume', bend=.10, side=.05, camber=.24, m=15, nx=5)
 # ------------------------------------------------------------------ wings: a mourning cape that hangs from high shoulders and opens in front of the breast
 AR = np.array([V(.215, 1.590, -.060), V(.560, 1.515, -.070), V(.690, 1.410, .125), V(.640, 1.300, .330)]); AU = [0, .36, .72, 1.]; at = lambda u: np.array([np.interp(u, AU, AR[:, k]) for k in range(3)])
-OD = np.array([V(.30, .30, -.90), V(.72, .10, -.68), V(.98, .06, .10), V(.86, .04, .50)]); ou = lambda u: unit(np.array([np.interp(u, [0, .36, .75, 1.], OD[:, k]) for k in range(3)])); di = lambda u: unit(V(0, -1, 0) + ou(u) * V(1, 0, 1) * float(np.interp(u, [0, .4, .8, 1], [.04, .16, .18, .10])) + V(.17, 0, .0) * float(np.interp(u, [0, .15, .19, .28, .46], [0, .12, 1, 1, 0])))
+OD = np.array([V(.30, .30, -.90), V(.72, .10, -.68), V(.98, .06, .10), V(.86, .04, .50)]); ou = lambda u: unit(np.array([np.interp(u, [0, .36, .75, 1.], OD[:, k]) for k in range(3)])); di = lambda u: unit(V(0, -1, 0) + ou(u) * V(1, 0, 1) * float(np.interp(u, [0, .4, .8, 1], [.04, .16, .18, .10])) + V(.17, 0, .0) * float(np.interp(u, [0, .13, .16, .28, .46], [0, .0, 1, 1, 0])))
 def bn(u):      # every feather hangs stiff on one bone; the innermost stay on the body as shoulder feathers, only the four at the wrist share two bones and close the gap between hand and forearm
-    if u < .175: return 'chest'
+    if u < .15: return 'chest'
     if u < .37: return 'waR'
     if u < .64: return 'wbR'
     k = float(np.clip((u - .62) / .22, 0, 1)); return 'wcR' if k > .99 else [('wbR', 1 - k), ('wcR', k)]
@@ -126,10 +126,10 @@ K.freeze(); FULL = K.base
 NF = 23
 for i in range(NF):
     u = i / (NF - 1); O = ou(u); L_ = FL(u) * (1.0, .88, .96, .82)[i % 4]
-    K.quill(at(u) + O * (.012 + .004 * (i % 2)), di(u), O, L_, .078, 'cape' if i % 2 else 'cape2', bn(u), 'plume', bend=.10, side=.03, camber=.30, m=15, nx=5)
-    if i < NF - 1: u = (i + .5) / (NF - 1); O = ou(u); K.quill(at(u) - O * .020, di(u), -O, FL(u) * (.70, .80)[i % 2], .074, 'linl' if u < .16 or u > .93 else 'lin', 'chest' if u < .22 else bn(u), 'plume', bend=-.08, side=.02, camber=.26, m=13, nx=5)
+    if u > .15: K.quill(at(u) + O * (.012 + .004 * (i % 2)), di(u), O, L_, .078, 'cape' if i % 2 else 'cape2', bn(u), 'plume', bend=.10, side=.03, camber=.30, m=15, nx=5)
+    if 3 <= i < NF - 1: u = (i + .5) / (NF - 1); O = ou(u); K.quill(at(u) - O * .020, di(u), -O, FL(u) * (.70, .80)[i % 2], .074, 'linl' if u < .16 or u > .93 else 'lin', 'waR' if u < .2 else bn(u), 'plume', bend=-.08, side=.02, camber=.26, m=13, nx=5)
 for rw, (n_, f_, w, off) in enumerate(((17, .50, .070, .034), (16, .33, .064, .052), (15, .20, .056, .066))):
-    for i in range(n_): u = lerp(.0, .99, (i + .5 * (rw % 2)) / n_); O = ou(u); K.quill(at(u) + O * off * lerp(1, .7, u), di(u) + O * .05, O, FL(u) * f_ * J(.05), w, ('cov2', 'cov', 'cov')[rw], bn(u), 'plume', bend=.02, camber=.34, m=9, nx=5)
+    for i in range(n_): u = lerp(.0, .99, (i + .5 * (rw % 2)) / n_); O = ou(u); (rw or u > .15) and K.quill(at(u) + O * off * lerp(1, .7, u), di(u) + O * .05, O, FL(u) * f_ * J(.05), w, ('cov2', 'cov', 'cov')[rw], bn(u), 'plume', bend=.02, camber=.34, m=9, nx=5)
 for i in range(13):
     u = .03 + .95 * i / 12; o = at(u); T = unit(at(min(1, u + .04)) - at(max(0, u - .04))); f1 = unit(-di(u) + T * (di(u) @ T)); f2 = np.cross(T, f1)
     for j in range(7): a = (j - 3 + .5 * (i % 2)) * .58; p, n = K.hit(o, f1 * np.cos(a) + f2 * np.sin(a), .22); ok = np.linalg.norm(p - o) < .17 and n[1] > -.35; ok and K.hug(p, di(u) * .9 + T * .35, n, .15, .052, 'cov', 'chest' if field(TRUNK, p[None])[0] < .030 else [('chest', .52), ('waR', .48)] if u < .26 else bn(u), 'cov', .004 + .002 * (j % 2), .014, .30, m=6, nx=5)
@@ -169,7 +169,7 @@ for i in range(3):   # a wisp of fume: strands that part and drift; nothing has 
     w0 = n2(u_ * 1.3, v_ * 2.0, 1., 3, 80 + i * 5) - .5; w1 = n2(u_ * 3., v_ * 4.5, 1., 3, 60 + i * 5) - .5; x = (u_ - .5) * 2 + (.75 * w0 + .30 * w1) * smooth(0, .5, v_); st = n2(x * 2.2 + 1.2 * w1, v_ * 1.5, 1., 4, 90 + i * 3); e0 = np.exp(-(np.abs(x) / (.46 - .10 * v_)) ** 2.4); a = e0 * smooth(.98, .18, v_ + .22 * (st - .5)) ** 2. * lerp(1., .30 + 1.5 * st, smooth(.05, .6, v_)) * 1.25; a = a * smooth(0, .16, u_) * smooth(1, .84, u_) * smooth(.96, .84, v_) * smooth(.0, .06, v_)
     c = ramp2(['#170d22', '#2a2438', '#4c6848', '#86ae68', '#b8dc90', '#cfe8b0', '#bcd2a2'], v_ * 1.30 + .06 + .34 * (st - .5)); c = c * (.80 + .40 * st)[..., None]; ex.picture(f'fume{i}', c, c * (.12 + .42 * smooth(.15, .45, v_) * smooth(1., .55, v_))[..., None], np.clip(a, 0, .92), rough=1.)
 for i, (x, z, ht, dx, dz, w, cu) in enumerate(((.02, -.225, .92, .10, -.16, .26, .16), (.165, -.185, .98, .05, -.15, .20, -.15), (-.160, -.190, 1.00, -.16, -.15, .26, -.20), (.300, -.060, .74, .56, -.08, .21, .20), (-.275, -.070, .74, -.30, -.08, .25, .14), (.330, -.045, .40, .50, .00, .13, .16), (-.320, -.045, .50, -.36, .00, .15, -.20))):
-    sg = np.sign(x); o = V(x, 1.545 - .05 * (abs(x) > .3), z)
+    dz = dz * 2.3 - .06; w = w * .90; sg = np.sign(x); o = V(x, 1.545 - .05 * (abs(x) > .3), z)
     ht_ = lambda k: 1.545 + ht * np.tile(np.linspace(0, 1, 26), 9) * k; vb = lambda y: [('veil0', smooth(2.00, 1.72, y)), ('veil1', smooth(1.72, 2.00, y) * smooth(2.30, 2.02, y)), ('veil2', smooth(2.02, 2.30, y))]
     for q in range(2): p_ = V(-.03 * sg, .0, -.045) * q; k = 1 - .20 * q; m_ = 1 - 1.6 * q; ex.ribbon(f'fume{(i + q) % 3}', [o + p_, o + p_ + V(dx * .30 - cu * .25 * m_, ht * .30, dz * .5), o + p_ + V(dx * .60 - cu * .10 * m_, ht * .62 * k, dz * .9), o + p_ + V(dx * .85 + cu * .55 * m_, ht * .88 * k, dz), o + p_ + V(dx * .85 + cu * 1.35 * m_, ht * .98 * k, dz * .9)], [w * .9, w * 1.15, w * 1.1, w * .95, w * .7], vb(ht_(k)), side=unit(V(.95, 0, -.30 * sg)), nx=9, m=26, u=(.03, .97), v=(.03, .96), curl=.32 * (1 - 2 * q), n=V(0, .5, .85), soft=.6)
 for r_, (el, L_, n_) in enumerate(((.75, .30, 11), (.35, .25, 12))):      # the collar itself: long dark feathers that stand up behind the head, the fume rises out of them

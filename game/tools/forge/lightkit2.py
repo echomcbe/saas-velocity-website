@@ -154,3 +154,20 @@ def world(K, chain, p):
 def plant(K, n, J, foot, side, chain=(), toe=(0, -1, .18)):
     """Puts the last joint of a three-bone leg on `foot`; knee keeps bending the way it does at rest."""
     F = V(side, 1, 1); a, k_, w_, t_ = [q * F for q in J]; a2, G = world(K, chain, a); la, lc, lt = np.linalg.norm(k_ - a), np.linalg.norm(w_ - k_), np.linalg.norm(t_ - w_); t2 = V(*foot); w2 = t2 - unit(V(*toe)) * lt; g = w2 - a2; r = np.linalg.norm(g) / (la + lc); lg = min(np.linalg.norm(g), (la + lc) * .998); e = unit(g); x = (la ** 2 + lg ** 2 - lc ** 2) / (2 * lg); y = np.sqrt(max(la ** 2 - x * x, 0)); o = G @ (k_ - a); o = o - e * (o @ e); k2 = a2 + e * x + unit(o) * y; print(n, side, 'reach', round(r, 3)); aim(K, n, J, [k2 - a2, w2 - k2, t2 - w2], side, G)
+# ------------------------------------------------------------ after wonder(K, ...): corners of the body skin that must neither dissolve nor flow
+def solid(K, where=None):
+    """The one connected body skin stays whole. where(P) -> mask limits it to a part of the body (P in metres, rest shape); without it all of the skin is cleared."""
+    done = K.done
+    def finished(out, *a, **k):
+        import scipy.sparse as sp
+        from scipy.sparse.csgraph import connected_components
+        from wonder import load, store, arr
+        r = done(out, *a, **k); g, Vw = load(out); best = None
+        for p in g['meshes'][0]['primitives']:
+            if g['materials'][p['material']]['name'] != 'skin' or '_WONDER' not in p['attributes']: continue
+            P = arr(g, Vw, p['attributes']['POSITION']).astype(float); f = arr(g, Vw, p['indices']).reshape(-1, 3).astype(np.int64); ix = np.unique(np.round(P * 20000).astype(np.int64), axis=0, return_inverse=True)[1].ravel(); T = ix[f]; n = int(ix.max()) + 1
+            lab = connected_components(sp.coo_matrix((np.ones(2 * len(T)), (np.r_[T[:, 0], T[:, 1]], np.r_[T[:, 1], T[:, 2]])), (n, n)), False)[1]; c = lab[T[:, 0]]; big = np.bincount(c).argmax(); body = lab[ix] == big
+            if best is None or (c == big).sum() > best[0]: best = ((c == big).sum(), p, body, P)
+        if best is None: return r
+        _, p, body, P = best; m = body if where is None else body & where(P); w = arr(g, Vw, p['attributes']['_WONDER']).astype(np.float32).copy(); hit = int((m & (w > .002).any(1)).sum()); w[m] = 0.; i = g['accessors'][p['attributes']['_WONDER']]; Vw[i['bufferView']] = w.tobytes(); i.pop('byteOffset', None); store(out, g, Vw); print('solid:', hit, 'corners of the skin cleared', flush=True); return r
+    K.done = finished

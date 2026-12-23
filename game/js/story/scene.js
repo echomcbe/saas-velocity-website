@@ -45,7 +45,7 @@ export class Scenes {
       case 'cinema': this.cinema(a === 'on'); break;
       case 'play': await S.cine.play(a); break;
       case 'title': if (a === 'nights') await this.card(['One night.', 'Two nights.', 'Three.']); else if (a === 'act') await this.card([ACTS[b]?.[0] || '', ACTS[b]?.[1] || '']); else await this.title(a === 'end'); break;
-      case 'place': { const at = S.places.at(b), p = g.player; if (at) { if (p.teleport) p.teleport(at.x, at.z, at.y); p.pos.set(at.x, at.y, at.z); p.vel?.set?.(0, 0, 0); p.cam?.snap?.(); } break; }
+      case 'place': { const at = S.places.at(b), p = g.player; if (at) { if (p.teleport) await p.teleport(at); else { p.pos.set(at.x, at.y, at.z); p.vel?.set?.(0, 0, 0); p.cam?.snap?.(); } } break; }
       case 'anim': { const who = this.actor(a); who?.play?.(b, b === 'sleep' ? { loop: true, hold: true } : {}); break; }
       case 'walk': S.cast.walk(a, S.places.at(b)); break;
       case 'face': { const x = this.actor(a), t = this.spot(b, A); if (x && t) S.cast.turn(x, t); break; }

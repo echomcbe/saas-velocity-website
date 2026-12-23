@@ -1,4 +1,5 @@
 """ICE 3. Penguin of the polar night. ANTARCHON, the Knight of the Long Night.
+Power: the low sun at his throat, it lifts the shields of his cape off his back and sets them round him like a wall of blades, Cape Unfurled.
 ONE IDEA: it stood on the windward side for a hundred days without sun, until the long night moved into it. It is a knight made of that night, in the shape of an emperor penguin, and it still carries the one low sun at its throat.
 WHAT CANNOT BE:
   * its front is a window. Behind it lies the starless noon of a day without sun: petrol blue air, slow green aurora, one rose line where the day should be, and far down on the ice the huddle, small penguins close together and one standing outside, on the cold side. That is its story.
@@ -109,6 +110,19 @@ for i in range(9):
     if i % 2 == 0 and i < 8: shield(o + un * .058, T + un * .10, un, L_ * 1.12, w * .95, bn, f'sh{(i + 1) % 4}', .10, False)
 for i in range(16):                                                                                                                     # what the wind has already taken
     s_ = K.r.uniform(.45, 1.) ** .7; j = int(s_ * 100); o = TP[j] + V(rj(.26), rj(.10) + .10, rj(.12)) - V(0, 0, .16 * s_); d = unit(TT[j] + V(rj(.5), rj(.4), 0)); shield(o, d, unit(V(rj(1), 1, rj(1))), K.r.uniform(.035, .085), K.r.uniform(.010, .020), 'tail4' if s_ > .7 else 'tail3', f'sh{i % 4}', .05, False)
+# ================= HIS POWER: the wall of shields. They stand round him in the air, points down, each one an arm's length from the next; the front stays open, there he looks at you himself
+for i, (a, R_, y, L_) in enumerate(((-58, 1.02, 1.36, .58), (-86, 1.06, 1.50, .70), (-116, 1.04, 1.62, .78), (88, 1.04, 1.50, .70), (118, 1.06, 1.62, .78), (150, 1.00, 1.74, .84), (-148, 1.00, 1.74, .84))):
+    a = np.radians(a); o = V(np.sin(a), 0, np.cos(a)); c0 = o * R_ + V(0, y, 0); B(f'orb{i}', 'spine', c0 - V(0, L_ * .45, 0)); shield(c0, V(0, -1, 0) - o * .22, o + V(0, .12, 0), L_, L_ * .215, f'orb{i}', f'sh{i % 4}', -.05, False, .13, 0., (.62, .93, 1., .95, .80, .56, .27, .0))
+    for q in range(3): shield(c0 + V(0, .05 + .055 * q, 0) + o * .01 * q, V(0, 1, 0) + o * .15, o, .070 - .018 * q, .016 - .004 * q, f'orb{i}', f'sh{(i + q) % 4}', 0., False, .5)                          # a few splinters still on their way
+ST_ = catmull([V(.46, .62, -.52), V(.78, .74, -.62), V(1.02, 1.08, -.66), V(1.00, 1.50, -.74), V(.80, 1.86, -.80), V(.86, 2.18, -.74), V(1.10, 2.40, -.62)], 101); SF = unit3(np.gradient(ST_, axis=0)); B('veil5', 'spine', ST_[0]); B('veil6', 'veil5', ST_[45])
+for i in range(44):                                                                                                                      # and from the edge of the cape a stream of frost feathers
+    s_ = (i + K.r.uniform(0, .8)) / 44; j = int(s_ * 100); sp = lerp(.020, .070, np.sin(np.pi * min(1, s_ * 1.1))); a = i * 2.4; e1 = unit(np.cross(SF[j], V(0, 1, .3))); e2 = np.cross(SF[j], e1); L_ = lerp(.26, .045, s_ ** .75) * K.r.uniform(.75, 1.15); shield(ST_[j] + (e1 * np.cos(a) + e2 * np.sin(a)) * sp, SF[j] + (e1 * -np.sin(a) + e2 * np.cos(a)) * .16, e1 * np.cos(a) + e2 * np.sin(a), L_, L_ * .19, 'veil5' if s_ < .45 else 'veil6', f'sh{i % 4}', .16, False, .30)
+# the ground answers: ice grows out of it round his feet (only for the picture; in the game every step leaves frost)
+B('perch', 'root', V(0, 0, 0))
+for i in range(46):
+    a = i * 2.39996; R_ = .30 + .36 * (i / 46) ** .8 + rj(.03); o = V(np.sin(a), 0, np.cos(a)); q = V(o[0] * R_, 0, o[2] * R_ + .06)
+    if abs(q[0]) < .24 and q[2] > .0: continue
+    L_ = np.interp(R_, [.30, .42, .66], [.13, .26, .06]) * K.r.uniform(.45, 1.25); shield(q - V(0, .025, 0), V(0, 1, 0) + o * K.r.uniform(.35, .95) + V(rj(.2), 0, rj(.2)), o + V(0, .3, 0), L_ + .03, L_ * .15 + .007, 'perch', f'sh{i % 4}', 0., False, .75, 0., (.90, .92, .88, .78, .62, .42, .20, .0))
 # ================= brow, crest, bill
 SGN = 1.
 shield(h(.004, .054, .262), V(.58, .36, -.76), V(.52, .56, .60), .360, .040, 'head', 'sh1', .10, True, .55, .04, (.40, .80, 1., 1., .80, .50, .22, .0))
@@ -149,6 +163,8 @@ def cloths(ix, nb):
     j = np.linspace(2, 100, 60); jt = j.astype(int); T = TT[jt]; un = unit3(np.cross(T, V(1, 0, 0))); un = un * np.where(un[:, 1:2] + (T[:, 1:2] > .7) * -un[:, 2:3] * 3 > 0, 1, -1); s_ = np.linspace(0, 1, 60); hw = np.interp(s_, [0, .2, .6, 1.], [.20, .25, .15, .03]); r = np.linspace(-1, 1, 13); G = TP[jt][:, None] + V(1, 0, 0)[None, None] * (r[None] * hw[:, None])[..., None] + un[:, None] * (.018 + .018 * np.sin(s_[:, None] * 24 + r[None] * 2.4) * (.3 + s_[:, None]) + .03 * (1 - r[None] ** 2))[..., None]; w = {}; bl = [smooth(.2 * i - .10, .2 * i + .10, s_) for i in range(1, NT)]; left = np.ones(60)
     for i in range(NT): g = bl[i] if i < NT - 1 else 0 * s_; w[f'tail{i}'] = left * (1 - g); left = left * g
     u, v = np.meshgrid((np.arange(S_) + .5) / S_, (np.arange(S_) + .5) / S_); a = noise3(np.c_[u.ravel() * 5, v.ravel() * 13, 0 * u.ravel() + 8], 1., 3).reshape(S_, S_); al = np.clip((.30 + .95 * smooth(.36, .66, a)) * smooth(0, .30, v) * smooth(1, .70, v) * smooth(1., .72, u) * smooth(0, .04, u), 0, .9); c = aur(np.clip(u * 1.05 + .3 * (a - .5), 0, 1).ravel()).reshape(S_, S_, 3); c = mix(c, AQUA, .45 * smooth(.6, .8, a)); sheet(G, w, (c, al), False)
+    BR = catmull([h(*q) for q in ((0, -.040, .500), (-.012, -.070, .590), (-.045, -.130, .680), (-.105, -.200, .745), (-.190, -.250, .770), (-.285, -.255, .760), (-.360, -.200, .740))], 26); BT = unit3(np.gradient(BR, axis=0)); u, v = np.meshgrid((np.arange(S_) + .5) / S_, (np.arange(S_) + .5) / S_); wd = np.interp(np.linspace(0, 1, 26), [0, .15, .5, .85, 1.], [.012, .032, .080, .105, .060]); r = np.linspace(-1, 1, 7)      # his breath: frost that glows
+    for k_, e0 in enumerate((V(1, 0, 0), V(0, 1, .2))): sd = unit3(np.cross(BT, np.cross(e0, BT))); G = BR[:, None] + sd[:, None] * (r[None] * wd[:, None])[..., None]; a = noise3(np.c_[u.ravel() * 5 - v.ravel(), v.ravel() * 3.2, 0 * u.ravel() + 20 + 7 * k_], 1., 4).reshape(S_, S_); al = np.clip((.35 + 1.2 * smooth(.36, .66, a)) * smooth(1., .15, np.abs(v * 2 - 1) + .5 * (a - .5)) * smooth(0, .06, u) * smooth(1., .45, u), 0, .9); c = mix(AQUA * np.ones((S_ * S_, 3)), FROST, np.clip(.25 + 1.2 * (a.ravel() - .4), 0, 1)).reshape(S_, S_, 3); sheet(G, dict(head=np.ones(26)), (c, al), False)
     n_ = len(TX); col = np.concatenate([np.dstack([srgb(c), a]) for c, a in TX]); em = np.concatenate([c * .85 for c, a in TX]); uv = np.vstack(UU); uv[:, 1] /= n_; v, f = np.vstack(VV), np.vstack(FF)
     return dict(name='veil', v=v, n=kit_.normals(v, f), uv=uv, f=f, w=np.vstack(WW), color=Image.fromarray((col.clip(0, 1) * 255 + .5).astype(np.uint8), 'RGBA'), emit=Image.fromarray((srgb(em).clip(0, 1) * 255 + .5).astype(np.uint8)), rough=.6, double=True, blend=True)
 K.cloths = cloths
@@ -206,8 +222,8 @@ dense_unwrap([(2.0, lambda c: front(c) & (c[:, 1] > 1.56)), (1.75, lambda c: fro
 SHEET = {}
 def away(A, N, q, P):
     """The far third of the train and the lower half of the aurora go over into snow. The painted window stays as it is."""
-    if not SHEET: c = cloths({q_[0]: i for i, q_ in enumerate(b.bones)}, len(b.bones)); m = len(c['v']) - 60 * 13; SHEET.update(t=cKDTree(c['v'][:m]), r=np.tile(np.linspace(0, 1, 14), m // 14))
+    if not SHEET: c = cloths({q_[0]: i for i, q_ in enumerate(b.bones)}, len(b.bones)); m, k = 2 * 34 * 14, 26 * 7; w = c['v']; SHEET.update(t=cKDTree(np.vstack([w[:m], w[-2 * k:]])), r=np.r_[np.tile(np.linspace(0, 1, 14), 68), np.tile(np.repeat(np.linspace(-.1, .9, 26), 7), 2)])
     d, j = cKDTree(TP).query(P); e = smooth(.56, .96, j / 100.) * (d < .34) * (P[:, 2] < -.9); d, j = SHEET['t'].query(P); return (np.maximum(e, smooth(.30, .95, SHEET['r'][j]) * (d < 1e-4)),)
 from wonder import wonder
-wonder(K, ends=[away], into='snow')
+wonder(K, ends=[away], into='snow', trace='frost')
 K.save(tris=36000, head_tex=1.)

@@ -42,14 +42,14 @@ export class Hands {
 
   update(dt) {
     const C = this.C, a = this.a, T = a.fight, P = this.pad, human = T.role === 'human', A = T.act; P.read(); if (!P.on) { this.clear(); return; }
-    if (this.t > 0 && (this.t -= dt) <= 0) this.name = ''; for (const n of P.tap) { this.name = n; this.t = TUNE.buffer; if (n === 'attack') this.beat(T, A); } if (!P.local && P.moving && a.moveTo && C.moveScale(a) > 0) { V.set(a.pos.x + P.x * 4, a.pos.y, a.pos.z + P.z * 4); a.moveTo(V, a.top || 7); }
+    if (this.t > 0 && !(T.flinchT > 0) && (this.t -= dt) <= 0) this.name = ''; /* a wish made while you are being hit waits for the end of the flinch */ for (const n of P.tap) { this.name = n; this.t = TUNE.buffer; if (n === 'attack') this.beat(T, A); } if (!P.local && P.moving && a.moveTo && C.moveScale(a) > 0) { V.set(a.pos.x + P.x * 4, a.pos.y, a.pos.z + P.z * 4); a.moveTo(V, a.top || 7); }
     if (A && A.key) A.holding = !!P.hold['ability' + A.key];
     if (T.held) { if (P.tap.length) { T.held.t -= 0.13; if (P.local) C.shake(0.08, 0.1); } return; }
     if (this.name.startsWith('swap')) { const i = +this.name[4] - 1; if (C.swapKey(a, i, this)) { this.name = ''; return; } }
     const free = human ? C.bodyFree(a) : 2; if (free < 2) { // swimming, climbing, gliding: no wrong motions. Rings can still be called, companions still listen, and under the glider single blades still fly
       T.guard = false; this.drop(T); this.holdT = 0; if (A && (!free || A.step?.anim !== 'reach')) C.endAction(A); if (this.name === 'dodge' || this.name === 'transform' || (this.name === 'attack' && !free)) this.name = ''; const k = this.name.startsWith('ability') ? +this.name[7] : 0; if (k && C.order(k - 1)) this.name = ''; if (this.name === 'attack' && !C.stunned(a) && this.strike(a, T)) this.name = ''; return;
     }
-    if (this.name === 'dodge' && !C.stunned(a)) { if (!(A && A.phase === 'on' && A.K === kindOf({ kind: 'dash' }))) { this.name = ''; if (P.moving) V.set(P.x, 0, P.z); else if (P.target) V.set(a.pos.x - P.target.pos.x, 0, a.pos.z - P.target.pos.z); else V.set(-Math.sin(a.yaw), 0, -Math.cos(a.yaw)); C.dodge(a, V.normalize()); } return; }
+    if (this.name === 'dodge' && !C.stunned(a) && !(T.dodgeCool > 0)) { if (!(A && A.phase === 'on' && A.K === kindOf({ kind: 'dash' }))) { this.name = ''; if (P.moving) V.set(P.x, 0, P.z); else if (P.target) V.set(a.pos.x - P.target.pos.x, 0, a.pos.z - P.target.pos.z); else V.set(-Math.sin(a.yaw), 0, -Math.cos(a.yaw)); C.dodge(a, V.normalize()); } return; }
     if (C.stunned(a)) { T.guard = false; this.drop(T); this.holdT = 0; return; }
     // guard: at once from standing, from a combo and from the end of any move
     const late = A && A.phase === 'rec', was = T.guard; T.guard = !!P.hold.guard && (!A || late || (A.basic && A.phase === 'wind')) && T.guardLeft > 0.02 && T.dodgeT > T.dodgeLen; if (T.guard && !was) { T.guardT = 0; if (A) C.endAction(A); this.drop(T); C.play(a, 'guard'); C.sound('guard_up', a); } if (T.guard) { const t = C.pickTarget(a, 30, 1.2); if (t) C.turnTo(a, t, dt * 14); else C.turnYaw(a, P.aim, dt * 10); }

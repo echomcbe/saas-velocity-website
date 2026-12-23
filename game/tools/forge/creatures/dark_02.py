@@ -1,10 +1,12 @@
 """DARK 2. RUBISTRELLE, the Count of the Quiet Table.
+Power: the candle hall in its open wings, lit by the ruby heart; a dozen small bats made of living shadow stream out of it and grow as they come, House Guests.
 One idea: nobody in Hollowdeep goes to sleep hungry. When the count opens the cloak there is no lining in it but a room: a deep red hall, far larger than the bat, with one table that never ends, a chair for everybody, and a candle for every guest.
 Impossible body: the wings are the two halves of a doorway; the coat has no legs under it, it runs out into red-violet smoke.
 In the breast: a real ruby heart, cut like a stone, that hangs in its own small niche and lights the fur around it.
 What cannot be: some of the candles have left the picture and stand in the air before the host, to show the way to the chair.
 Outline: two huge listening ears over a torn collar, and a cloak like a pointed arch with ragged silk at the hem.
 Outside of the cloak: about eleven thousand small stitched lights in rows, one for every favour that was written down.
+The world answers: its shadow on the floor is far larger than itself, and breaks up into bats that fly off by themselves.
 Habitat: vampire bats live in caves, fly in the dark and share their food with those who found none.
 Colour: 50 black plum, 30 wine red, 15 candle rose, 5 ruby light."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -260,9 +262,10 @@ for x, z, L_ in ((0, .10, .085), (.030, .075, .085), (.060, .045, .080), (0, .03
 grow()
 # ============================================================ smoke: the coat ends in it, and the hem of the silk frays into it
 SM = []
+NC = 7  # columns of the smoke picture: 0..2 coat, 3..5 hem, 6 living shadow
 def wisp(p, d, n, L_, w, bone, turn, seed, mirror=True, m=18, tilt=0., wave=.35, hem=0):
     """a ribbon of shadow that thins out into smoke; `turn`: how far it curls in the plane whose normal is n"""
-    d = unit(V(*d)); n = unit(V(*n) - d * (V(*n) @ d)); s_ = np.cross(n, d); t = np.linspace(0, 1, m); an = turn * t ** 1.8 + wave * np.sin(t * 5.5 + seed) * t; T = d * np.cos(an)[:, None] + s_ * np.sin(an)[:, None]; C = V(*p) + np.r_[np.zeros((1, 3)), np.cumsum(T[:-1], 0)] * L_ / (m - 1) + n * (.05 * L_ * np.sin(4.2 * t + seed * 1.7) * t)[:, None]; S_ = np.cross(n, T); S_ = S_ * np.cos(tilt) + n * np.sin(tilt); w_ = w * np.interp(t, [0, .25, .6, 1], [.55, .95, 1.15, .55]); M_ = np.cross(T, S_); v = np.stack([C - S_ * w_[:, None], C + M_ * (w_ * .28)[:, None], C + S_ * w_[:, None]], 1).reshape(-1, 3); nn = unit3(np.stack([M_ - S_ * .5, M_, M_ + S_ * .5], 1).reshape(-1, 3)); j = len(SM) % 3 + 3 * hem; uv = np.stack([np.tile((j + np.array([.03, .5, .97])) / 6, m), np.repeat(t * .996 + .002, 3)], 1); f = np.array([z for r in range(m - 1) for k in range(2) for a in [r * 3 + k] for z in ([a, a + 1, a + 3], [a + 1, a + 4, a + 3])]); SM.append((v, nn, uv, f, bone, mirror))
+    d = unit(V(*d)); n = unit(V(*n) - d * (V(*n) @ d)); s_ = np.cross(n, d); t = np.linspace(0, 1, m); an = turn * t ** 1.8 + wave * np.sin(t * 5.5 + seed) * t; T = d * np.cos(an)[:, None] + s_ * np.sin(an)[:, None]; C = V(*p) + np.r_[np.zeros((1, 3)), np.cumsum(T[:-1], 0)] * L_ / (m - 1) + n * (.05 * L_ * np.sin(4.2 * t + seed * 1.7) * t)[:, None]; S_ = np.cross(n, T); S_ = S_ * np.cos(tilt) + n * np.sin(tilt); w_ = w * np.interp(t, [0, .25, .6, 1], [.55, .95, 1.15, .55]); M_ = np.cross(T, S_); v = np.stack([C - S_ * w_[:, None], C + M_ * (w_ * .28)[:, None], C + S_ * w_[:, None]], 1).reshape(-1, 3); nn = unit3(np.stack([M_ - S_ * .5, M_, M_ + S_ * .5], 1).reshape(-1, 3)); j = len(SM) % 3 + 3 * hem; uv = np.stack([np.tile((j + np.array([.03, .5, .97])) / NC, m), np.repeat(t * .996 + .002, 3)], 1); f = np.array([z for r in range(m - 1) for k in range(2) for a in [r * 3 + k] for z in ([a, a + 1, a + 3], [a + 1, a + 4, a + 3])]); SM.append((v, nn, uv, f, bone, mirror))
 
 for i, u in enumerate((14, 18, 22, 26, 30, 34, 38)):
     for j, a in enumerate((.5, 1.3, 2.1, 2.9)): p = TL[u] + V(np.sin(a), 0, np.cos(a)) * lerp(.10, .015, u / 38.); wisp(p, V(np.sin(a) * .45, -.75, .35 * np.cos(a) - .40), V(np.sin(a) * .4, .2, np.cos(a) * 1.) , .34 + .05 * np.sin(i * 3 + j), .055 - .003 * i, 'tail0' if u < 18 else 'tail1' if u < 28 else 'tail2', (-1.3, 1.1, 1.6, -1.0)[(i + j) % 4], i * 1.7 + j * 2.3, True, tilt=.4 * np.sin(i + j))
@@ -276,6 +279,27 @@ def candle_(p, hh, r, bone):
     for a, l_ in ((.6, .42), (2.4, .28), (4.3, .55)): d = V(np.sin(a), 0, np.cos(a)); K.hard2([a0 + d * r * .86, a0 + d * r * 1.02 - V(0, hh * l_ * .5, 0), a0 + d * r * 1.04 - V(0, hh * l_, 0)], [r * .20, r * .17, r * .27], 'wax', bone, n=7, seg=7)
     K.hard2([p - V(0, r * 1.2, 0), p - V(0, r * .55, 0), p - V(0, r * .20, 0), p + V(0, r * .35, 0), p + V(0, r * .6, 0)], [r * .10, r * .55, r * 1.75, r * 1.65, r * 1.08], 'gold', bone, n=12, seg=14); f0 = a0 + V(0, r * .35, 0); s = r * 1.9; K.hard2([f0, f0 + V(0, s * .35, 0), f0 + V(.05 * s, s * .85, 0), f0 + V(-.04 * s, s * 1.5, 0), f0 + V(.05 * s, s * 2.1, 0)], [s * .10, s * .42, s * .40, s * .16, s * .008], 'flame', bone, n=16, seg=10)
 for i, (p, hh, r) in enumerate((((.395, .840, .330), .105, .0165), ((.285, .470, .420), .125, .0190), ((.600, .560, .430), .145, .0215))): K.pair(f'orb{"abc"[i]}', 'root', V(*p) + V(0, hh * .5, 0)); candle_(p, hh, r, f'orb{"abc"[i]}R')
+# ============================================================ the power: the guests. They come out of the depth of the hall, small at first
+def stream(pts, wid, b0, b1, t0, t1, col, seed=0., m=46, cen=V(0, .80, -.05)):
+    """a long band of living shadow along a curve: two crossed ribbons and two thin strands that wind round them. It leaves bone b0 and hands over to b1 between t0 and t1."""
+    C = catmull([V(*q) for q in pts], m); t = np.linspace(0, 1, m); T = unit3(np.gradient(C, axis=0)); N_ = C - cen; N_ = unit3(N_ - T * (N_ * T).sum(1, keepdims=True)); S_ = np.cross(N_, T); w = np.interp(t, np.linspace(0, 1, len(wid)), wid)
+    for a, k, c_, off in ((.10, 1.55, col, 0.), (1.15, 1.15, col, .35), (-.95, 1.20, col, -.35), (.4, .62, col, 1.25)):
+        q = a + .5 * np.sin(t * 7 + seed); D = S_ * np.cos(q)[:, None] + N_ * np.sin(q)[:, None]; o = (S_ * np.cos(t * 9 + seed + a)[:, None] + N_ * np.sin(t * 9 + seed + a)[:, None]) * (w * .85 * abs(off))[:, None]; M_ = np.cross(D, T); W_ = w * k; v = np.stack([C + o - D * W_[:, None], C + o + M_ * (W_ * .25)[:, None], C + o + D * W_[:, None]], 1).reshape(-1, 3); nn = unit3(np.stack([M_ - D * .6, M_, M_ + D * .6], 1).reshape(-1, 3)); uv = np.stack([np.tile((c_ + np.array([.03, .5, .97])) / NC, m), np.repeat(t * .996 + .002, 3)], 1); f = np.array([z for r in range(m - 1) for j in range(2) for z_ in [r * 3 + j] for z in ([z_, z_ + 1, z_ + 3], [z_ + 1, z_ + 4, z_ + 3])]); SM.append((v, nn, uv, f, (b0, b1, t0, t1), False))
+BT = []; BO = [(0, .20), (.030, .19), (.050, .36), (.095, .185), (.150, .110), (.30, .205), (.455, .300), (.70, .235), (1.0, .020), (.86, .015), (.775, -.105), (.64, -.045), (.535, -.170), (.40, -.075), (.29, -.195), (.185, -.085), (.105, -.215), (.045, -.330), (0, -.250)]
+def guestbat(p, T, n, s_, flap, bone):
+    """a small bat, two folded sheets of shadow. T: where it flies, n: which way its back looks, s_: half its span"""
+    p, T = V(*p), unit(V(*T)); n = unit(V(*n) - T * (V(*n) @ T)); S_ = np.cross(T, n)
+    for sg in (1, -1):
+        v, uv = [], []
+        for x in (0., .22, .46, .74, 1.02):
+            for y in (.42, .0, -.40): f_ = flap * (x if x < .46 else .46 + (x - .46) * .35); v.append(p + (S_ * sg * x * np.cos(f_) + n * x * np.sin(f_) + T * y) * s_); uv.append((x / 1.04, (.42 - y) / .84))
+        f = np.array([z for i in range(4) for k in range(2) for a in [i * 3 + k] for z in ([a, a + 3, a + 1], [a + 1, a + 3, a + 4])]); v = np.array(v); fn = np.cross(v[f[0, 1]] - v[f[0, 0]], v[f[0, 2]] - v[f[0, 0]]); f = f if fn @ n > 0 else f[:, ::-1]; BT.append((v, np.tile(n, (len(v), 1)), np.array(uv), f, bone))
+rb = np.random.default_rng(9); WAYS = [([(.20, 1.06, .02), (.42, 1.00, .17), (.76, .98, .40), (1.10, 1.16, .52), (1.26, 1.52, .44), (1.14, 1.92, .22), (.80, 2.22, .02)], 'a', 7), ([(-.20, 1.06, .02), (-.44, .98, .18), (-.80, .92, .42), (-1.16, 1.02, .52), (-1.36, 1.34, .42), (-1.30, 1.70, .20)], 'b', 6)]
+for pts, nm, k_ in WAYS:
+    C_ = catmull([V(*q) for q in pts], 60); T_ = unit3(np.gradient(C_, axis=0)); bs = [f'veil{nm}{i}' for i in range(3)]
+    for i, u in enumerate((14, 34, 52)): B(bs[i], 'chest' if i == 0 else bs[i - 1], C_[u])
+    for lo, hi, b0, b1 in ((0, 1., bs[0], bs[2]),): stream(pts, [.010, .030, .048, .060, .062, .046, .010], b0, b1, .25, .85, 6, 1.3 + 2 * (nm == 'b'), cen=V(0, 1.1, -.4))
+    for i in range(k_): u = lerp(.10, .985, (i + .15 * (nm == 'b')) / (k_ - 1 + .15 * (nm == 'b'))) ; j = int(u * 59); q = C_[j]; Td = T_[j]; side_ = unit(np.cross(Td, V(0, .3, 1))) * (.075 * (-1) ** i * (.3 + u)); guestbat(q + side_ + V(0, 0, .03), Td + side_ * 1.5, V(.35 * np.sin(i * 2.1), .45, .8), lerp(.045, .185, u ** .8), (.55, -.35, .30, -.55, .70, .05, -.2)[i], bs[min(2, int(u * 3))])
 # ============================================================ painting
 def lit(P, N, c0=OC, k=.0060): d = c0 - P; r = np.linalg.norm(d, axis=1); return np.clip((N * d).sum(1) / (r + 1e-9) * .75 + .35, 0, 1) * np.clip(k / (r * r), 0, 1.) * (r < .40)
 def hard(k, P, sv, N, ed):
@@ -312,22 +336,44 @@ def heart(bn, bi, one, S):
 def smoke(bn, bi, one, S):
     pr = lambda q: q[:-1] + 'L' if q[-1] == 'R' and q[:-1] + 'L' in bi else q; v, n, uv, f, w, gr, o = [], [], [], [], [], [], 0
     for a, b_, c_, d, q, m in SM:
-        for k in range(2 if m else 1): e_ = V(-1, 1, 1) if k else 1.; gr.append((sum(len(z) for z in f), sum(len(z) for z in f) + len(d))); v.append(a * e_); n.append(b_ * e_); uv.append(c_); f.append((d[:, ::-1] if k else d) + o); w.append(one(len(a), pr(q) if k else q)); o += len(a)
-    Wd = S * 3 // 2 // 6 * 6; y, x = np.mgrid[0:S, 0:Wd]; j = x // (Wd // 6); u = (x % (Wd // 6) + .5) / (Wd // 6) * 2 - 1; t = (y + .5) / S; P3 = np.stack([u * 1.4 + j * 7.1 + .5 * np.sin(t * 6 + j), t * 3.2, j * 3.3 + t * .6], -1).reshape(-1, 3); n1 = noise3(P3, 1.3, 4).reshape(S, Wd); n2 = noise3(np.stack([u * 2.7 + j * 5.3 + .9 * np.sin(t * 5 + j * 2), t * 2.8 + u * .5, j * 1.7 + 0 * t], -1).reshape(-1, 3), 1., 3).reshape(S, Wd)
+        for k in range(2 if m else 1): e_ = V(-1, 1, 1) if k else 1.; gr.append((sum(len(z) for z in f), sum(len(z) for z in f) + len(d))); v.append(a * e_); n.append(b_ * e_); uv.append(c_); f.append((d[:, ::-1] if k else d) + o); w.append(one(len(a), pr(q) if k else q) if isinstance(q, str) else (lambda g: one(len(a), q[0]) * (1 - g) + one(len(a), q[1]) * g)(smooth(q[2], q[3], c_[:, 1])[:, None].astype(np.float32))); o += len(a)
+    cw = S // 4; Wd = cw * NC; y, x = np.mgrid[0:S, 0:Wd]; j = x // cw; u = (x % cw + .5) / cw * 2 - 1; t = (y + .5) / S; P3 = np.stack([u * 1.4 + j * 7.1 + .5 * np.sin(t * 6 + j), t * 3.2, j * 3.3 + t * .6], -1).reshape(-1, 3); n1 = noise3(P3, 1.3, 4).reshape(S, Wd); n2 = noise3(np.stack([u * 2.7 + j * 5.3 + .9 * np.sin(t * 5 + j * 2), t * 2.8 + u * .5, j * 1.7 + 0 * t], -1).reshape(-1, 3), 1., 3).reshape(S, Wd)
     ed = smooth(1.0, .45, np.abs(u + .35 * (n1 - .5))); a = ed * smooth(.0, .10, t) * smooth(1.02, .45, t + .30 * (n1 - .5)); a = a * (1 - smooth(.25, .85, t) * smooth(.62, .38, n2) * .95); a = np.clip(a * np.where(j < 3, .90, .78), 0, 1); a[:, :] *= (np.abs(u) < .97); tq = np.clip(t * 1.05 + .5 * (n2 - .5), 0, 1).ravel(); c = np.where((j < 3)[..., None], ramp(['#241026', '#4a1448', '#8a2468', '#d04a86', '#ffa8b4'], tq).reshape(S, Wd, 3), ramp(['#5a0f2a', '#6e1740', '#80286c', '#9c52a4', '#c290d4'], tq).reshape(S, Wd, 3)); em = c * (.06 + .42 * smooth(.3, 1., t))[..., None]
+    dk = j >= 6; P4 = np.stack([u * 1.1 + j * 7.1 + .7 * np.sin(t * 13 + j), t * 8., j * 3.3 + 0 * t], -1).reshape(-1, 3); n3_ = noise3(P4, 1., 4).reshape(S, Wd); n4 = noise3(np.stack([u * 4 + j * 5.3 + 1.2 * np.sin(t * 15 + j * 2), t * 7., j * 1.7 + 0 * t], -1).reshape(-1, 3), 1., 3).reshape(S, Wd); e2 = smooth(.98, .22, np.abs(u) + 1.05 * (n3_ - .5)); a2 = e2 * smooth(.0, .05, t) * smooth(1.0, .80, t) * (1 - .80 * smooth(.60, .40, n4) * smooth(.10, .7, np.abs(u) + .3 * t)) * (np.abs(u) < .97); a = np.where(dk, np.clip(a2 * .97, 0, 1), a); lt = np.clip(.60 * smooth(.30, 1.1, np.abs(u) + 1.1 * (n4 - .5)) + .0 * t, 0, 1); c2 = ramp(['#05020a', '#12061a', '#3a0f34', '#a02a58', '#ff8a98'], lt.ravel()).reshape(S, Wd, 3); c = np.where(dk[..., None], c2, c); em = np.where(dk[..., None], c2 * (.45 * smooth(.35, 1., lt))[..., None], em)
     im = lambda q: Image.fromarray((srgb(q.clip(0, 1)) * 255 + .5).astype(np.uint8)); return dict(name='smoke', v=np.vstack(v), n=np.vstack(n), uv=np.vstack(uv), f=np.vstack(f), w=np.vstack(w), color=Image.fromarray(np.dstack([np.asarray(im(c)), (a * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=im(em), rough=.95, double=True, blend=True, groups=gr)
-K.extra = [heart, smoke]; _wg = kit.write_glb
+BP = catmull(np.c_[np.array(BO + [(-x, y) for x, y in BO[-2:0:-1]] + BO[:1]), np.zeros(2 * len(BO) - 1)], 400)[:-1, :2]
+def batmask(x, y, so): return smooth(so, -so, poly(np.ravel(x), np.ravel(y), BP).reshape(np.shape(x)))
+def guests(bn, bi, one, S):
+    v, n, uv, f, w, gr, o = [], [], [], [], [], [], 0
+    for a, b_, c_, d, q in BT: gr.append((sum(len(z) for z in f), sum(len(z) for z in f) + len(d))); v.append(a); n.append(b_); uv.append(c_); f.append(d + o); w.append(one(len(a), q)); o += len(a)
+    Z = 320; gy, gx = np.mgrid[0:Z, 0:Z]; x, y = (gx + .5) / Z * 1.04, .42 - (gy + .5) / Z * .84; m = batmask(x, y, .012); n1 = noise3(np.stack([x * 6, y * 9, 0 * x], -1).reshape(-1, 3), 1., 4).reshape(Z, Z); hem = smooth(-.34, .02, y + .45 * (n1 - .5)) ; fing = np.zeros((Z, Z))
+    for tx, ty in ((1.0, .02), (.775, -.105), (.535, -.170), (.29, -.195)): d_ = V(tx - .455, ty - .300, 0); L_ = np.hypot(*d_[:2]); t = np.clip(((x - .455) * d_[0] + (y - .30) * d_[1]) / L_ ** 2, 0, 1); fing = np.maximum(fing, smooth(.014, .004, np.hypot(x - .455 - t * d_[0], y - .30 - t * d_[1])))
+    c = ramp(['#05020a', '#170a22', '#451238', '#8a2450'], np.clip(.30 + .8 * (n1 - .5) + .45 * smooth(.1, -.2, y) * smooth(.1, .5, x), 0, 1).ravel()).reshape(Z, Z, 3); c = mix(c, X('#0a0410'), fing * .8); c = mix(c, X('#0b0512'), smooth(.13, .08, np.hypot(x, y * .7))); eye = smooth(.020, .012, np.hypot(x - .032, (y - .150) * 1.2)); c = mix(c, X('#ff5a5a'), eye); al = m * lerp(.35, 1., hem) * .97; em = X('#ff4a50') * (eye * .9)[..., None] + c * .10
+    im = lambda q: Image.fromarray((srgb(q.clip(0, 1)) * 255 + .5).astype(np.uint8)); return dict(name='guests', v=np.vstack(v), n=np.vstack(n), uv=np.vstack(uv), f=np.vstack(f), w=np.vstack(w), color=Image.fromarray(np.dstack([np.asarray(im(c)), (al.clip(0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=im(em), rough=.95, double=True, blend=True, groups=gr)
+def bigshade(bn, bi, one, S):
+    """its shadow on the floor, for the picture (bone perch): one great bat that breaks up into small ones"""
+    Z = 512; gy, gx = np.mgrid[0:Z, 0:Z]; x, y = (gx + .5) / Z * 3. - 1.5, (gy + .5) / Z * 2. - .55; r = np.random.default_rng(8); n1 = noise3(np.stack([x * 3, y * 3, 0 * x], -1).reshape(-1, 3), 1., 3).reshape(Z, Z); a = batmask(x / 1.12, (y - .10) / 1.12, .03) * smooth(1.15, .55, np.abs(x) + .5 * (n1 - .5)); a = np.maximum(a, smooth(.42, .12, np.hypot(x, y * 1.3)) * .9)
+    for i in range(26):
+        sg = (-1) ** i; q = i / 25; cx, cy = sg * lerp(.72, 1.30, r.random()), lerp(-.25, 1.25, r.random()); k = lerp(.10, .22, r.random()); t = r.uniform(-.8, .8); u, v = (x - cx) / k, (y - cy) / k; near = (np.abs(u) < 1.1) & (np.abs(v) < 1.1)
+        if near.any(): a[near] = np.maximum(a[near], batmask((u * np.cos(t) + v * np.sin(t))[near], (v * np.cos(t) - u * np.sin(t))[near], .06) * .92)
+    a *= smooth(1.5, 1.35, np.abs(x)) * smooth(1.45, 1.3, y); c = np.ones((Z, Z, 3)) * X('#0c0412'); warm = np.exp(-(np.hypot(x, y - .05) / .30) ** 2); c = mix(c, X('#b02a48'), warm * .55); em = X('#ff3a50') * (warm * .12)[..., None]; u_ = unit(V(-.30, 0, -1.)); s_ = V(-u_[2], 0, u_[0]); vv, uv = [], []
+    for i in range(5):
+        for k in range(5): p, q = k / 4, i / 4; vv.append(V(0, .006, .02) + s_ * (p * 3. - 1.5) * .92 + u_ * (q * 2. - .55) * 1.05); uv.append((p, q))
+    f = np.array([z for i in range(4) for k in range(4) for z in ([i * 5 + k, (i + 1) * 5 + k, i * 5 + k + 1], [i * 5 + k + 1, (i + 1) * 5 + k, (i + 1) * 5 + k + 1])]); vv = np.array(vv); f = f if np.cross(vv[f[0, 1]] - vv[f[0, 0]], vv[f[0, 2]] - vv[f[0, 0]])[1] > 0 else f[:, ::-1]
+    im = lambda q: Image.fromarray((srgb(q.clip(0, 1)) * 255 + .5).astype(np.uint8)); return dict(name='bigshade', v=vv, n=np.tile(V(0, 1., 0), (len(vv), 1)), uv=np.array(uv), f=f, w=one(len(vv), 'perch'), color=Image.fromarray(np.dstack([np.asarray(im(c)), (a.clip(0, 1) * .78 * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=im(em), rough=1., double=True, blend=True, groups=[(0, len(f))])
+B('perch', 'root', (0, 0, 0))
+K.extra = [bigshade, heart, smoke, guests]; _wg = kit.write_glb
 def write_glb(path, bones, parts, quality=90):
     bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + [g(bn, bi, one, 512) for g in K.extra], quality); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
     for m in j['materials']:
-        if m['name'] == 'smoke': m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
+        if m['name'] in ('smoke', 'guests', 'bigshade'): m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
     j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
 kit.write_glb = write_glb
 # ============================================================ pose: a small bow, and one wing opened a little further than the other: this way, please
 K.pose = dict(hips=[0, 0, 0], spine=[.02, 0, 0], chest=[.04, .05, .02], neck=[.05, .10, 0], head=[.05, .16, .07], waR=[0, -.10, .04], wbR=[0, -.06, .02], wcR=[0, -.10, .0], waL=[0, .06, .05], wbL=[0, .02, -.04], wcL=[0, .04, -.05], earR=[.04, 0, -.03], earL=[-.05, .15, .06], tail0=[.05, 0, .02], tail1=[.05, .10, .05], tail2=[0, .15, .08], baR=[-.05, 0, 0], baL=[.10, 0, 0])
 # ============================================================ magic for the game: smoke and hem flow, small wisps let go of the coat, the steps leave embers of candlelight
 from wonder import wonder
-_sm = cKDTree(np.vstack([q[0] for q in SM])); _st = np.concatenate([q[2][:, 1] for q in SM])
+_sm = cKDTree(np.abs(np.vstack([q[0] for q in SM])) * V(1, 0, 0) + np.vstack([q[0] for q in SM]) * V(0, 1, 1)); _st = np.concatenate([q[2][:, 1] for q in SM])
 def smk_(a, b_, k=1.):
     def f(A_, N, q, P): d, i = _sm.query(A_); return k * (d < .004) * smooth(a, b_, _st[i]), '#000000', 0.
     return f

@@ -1,4 +1,5 @@
 """ICE 4. Polar bear. ARKTOROS, the Breaker of Floes.
+Power: the pressure ridge on his shoulders, its slabs tear loose and hang in the air round him before they fly, Coat of Shards; where his paw comes down the ground breaks and tips up, Floe Breaker.
 ONE IDEA: he is not a bear on the pack ice, he IS the pack ice. Under his coat there is no skin, there is black winter sea; his white fur drifts on it in floes, and when he strikes they slam shut.
 WHAT CANNOT BE:
   * the leads between the floes are deeper than he is thick. Down there, behind the ribs, hangs the fishing lamp of the one man he ever carried home.
@@ -276,6 +277,22 @@ for i, (p, n, w, l_, th, lift, roll, k, turn, par) in enumerate((((.310, 1.190, 
     ((.190, 1.330, .020), (.45, .90, .0), .30, .36, .065, 26, 9, 2, 16, 'spine'), ((-.200, 1.330, -.060), (-.45, .90, .0), .26, .30, .055, 28, -9, 1, -12, 'spine'), ((.060, 1.280, -.330), (.1, 1, .0), .20, .22, .045, 18, 6, 3, 0, 'spine'))): ridge(i, p, n, w, l_, th, lift, roll, k, turn, par)
 for i, (p, s_) in enumerate((((.16, 1.33, -.62), .125), ((-.17, 1.38, -.80), .100), ((.05, 1.47, -.98), .082), ((.27, 1.22, -1.02), .070), ((-.10, 1.30, -1.20), .060), ((.12, 1.55, -1.30), .046), ((.02, 1.42, -1.50), .034))):                                   # the last ones have drifted loose
     nb_ = f'orb{40 + i}'; B(nb_, 'hips', V(*p)); up = unit(V(rj(.35), 1, rj(.35))); X_1 = unit(np.cross(up, V(0, 0, 1))); Z_1 = np.cross(X_1, up); m = 6; a = np.arange(m) / m * 6.283 + r.uniform(0, 1); rr = s_ * r.uniform(.75, 1.15, m); O_ = np.array([V(*p) + (X_1 * np.cos(a[j]) * .85 + Z_1 * np.sin(a[j]) * 1.15) * rr[j] for j in range(m)]); slab_(O_, up, -.30 * s_, .22 * s_, nb_, lambda q: .5); pillow(O_ * .92 + V(*p) * .08 + up * .23 * s_, up, .022 * (s_ / .1), nb_)
+# ================= HIS POWER: the plates of his coat are already in the air, an arc of shards that opens from the shoulders
+def plate(c0, up, long_, L_, w, th, bone, snow=True):
+    """One loose piece of ice: long axis, a broken outline, snow on the upper side."""
+    up = unit(up); long_ = unit(long_ - up * (long_ @ up)); sd = np.cross(up, long_); O_ = np.array([c0 + sd * x_ * w * r.uniform(.62, 1.25) + long_ * y_ * L_ * r.uniform(.75, 1.25) for x_, y_ in ((-.42, -.40), (-.50, .14), (-.20, .52), (.16, .44), (.50, .06), (.34, -.46))]); slab_(O_, up, -.5 * th, .5 * th, bone, lambda q: .75)
+    if snow: pillow(c0 + (O_ - c0) * .88 + up * .5 * th, up, .022 * (w / .16) ** .5, bone)
+for i in range(18):
+    s_ = i / 17; a = np.radians(lerp(-118, 118, s_)); lift_ = r.uniform(.0, .26); R_ = .98 + .30 * (i % 3) / 2 + r.uniform(0, .08); d = unit(V(np.sin(a), np.cos(a) * .80 + .16, -.38 + .30 * (i % 2))); c0 = V(0, 1.02, .16) + d * R_; g_ = i // 3
+    if i % 3 == 0: B(f'orb{70 + g_}', 'chest', c0)
+    L_ = (.30, .20, .12)[i % 3] * r.uniform(.85, 1.15); plate(c0, unit(np.cross(d, V(0, 0, 1.)) * (1 if a < 0 else -1) + V(0, .5, .35) + r.normal(size=3) * .18), d, L_, L_ * r.uniform(.50, .85), L_ * .15, f'orb{70 + g_}', i % 3 < 2)
+# and the ground answers: it breaks under the forepaw he has just put down (only for the picture)
+B('perch', 'root', V(0, 0, 0)); PC = V(.33, 0, .60)
+for i in range(13): a = i / 13 * 6.283 + r.uniform(-.12, .12); o = V(np.sin(a), 0, np.cos(a)); R_ = .40 + .17 * (i % 2) + r.uniform(0, .05); tl = r.uniform(.35, .85) * (1.15 - .5 * (i % 2)); L_ = r.uniform(.17, .27) * (1. if i % 2 else 1.2); plate(PC + o * R_ + V(0, .035 + .10 * tl, 0), V(0, 1, 0) - o * tl, o + V(0, tl, 0), L_, L_ * .85, .050, 'perch', True)
+for i in range(7):                                                                                                                              # cracks that run away from the blow, light in them
+    a = i / 7 * 6.283 + .3; q = PC + V(np.sin(a), 0, np.cos(a)) * .24; pts_ = [q + V(0, .002, 0)]
+    for k in range(6): a += r.choice([-1, 1]) * r.uniform(.25, .75) * (1 if k % 2 else -1); q = q + V(np.sin(a), 0, np.cos(a)) * r.uniform(.07, .13); pts_.append(q + V(0, .002, 0))
+    pts_ = np.array(pts_); w_ = np.interp(np.linspace(0, 1, 7), [0, .3, 1.], [.024, .017, .0005]) * r.uniform(.7, 1.3, 7); e_ = unit3(np.cross(np.gradient(pts_, axis=0), V(0, 1, 0))); A_, B_ = pts_ + e_ * w_[:, None], pts_ - e_ * w_[:, None]; tr_ = [q_ for k in range(6) for q_ in (A_[k], A_[k + 1], B_[k], B_[k], A_[k + 1], B_[k + 1])]; facet(tr_, [.35] * 36, [0.] * 36, 'join', 'perch', np.array(tr_).mean(0) - V(0, 1, 0))
 # ================= the lamp, far down in the lead
 K.pair('orb60', 'spine', LC - V(.075, .02, 0)); LP = LC - V(.075, .02, 0); K.ball(LP, .036, 'lamp', 'orb60R', True, V(1, 1.30, 1), np.eye(3)); K.ball(LP + V(0, .050, 0), .022, 'iron', 'orb60R', True, V(1.3, .55, 1.3), np.eye(3)); K.ball(LP - V(0, .050, 0), .025, 'iron', 'orb60R', True, V(1.2, .40, 1.2), np.eye(3))
 for a in (0, 2.09, 4.19): d = V(np.sin(a), 0, np.cos(a)); K.hard2([LP + d * .034 + V(0, .05, 0), LP + d * .042, LP + d * .034 - V(0, .05, 0)], [.0032, .0032, .0032], 'iron', 'orb60R', n=4, seg=4)
@@ -332,7 +349,7 @@ for r_, (a0, a1, t, L_, arc_) in enumerate(((0, 1, .80, .19, 1.0), (1, 2, .02, .
 def OPEN(P, hd=None):
     """How far out on the open water a point of the skin lies. Below zero: under a floe."""
     hd = np.linalg.norm(P - HC, axis=1) < .46 if hd is None else hd
-    d, j = ST_.query(P, k=10); o_ = np.argsort(d ** 2 - RS[j] ** 2 * WP, axis=1); j = np.take_along_axis(j, o_, 1); v = SEED[j[:, 1:]] - SEED[j[:, :1]]; L_ = np.linalg.norm(v, axis=2) + 1e-9; f = (L_ / 2 + (RS[j[:, :1]] ** 2 - RS[j[:, 1:]] ** 2) * WP / (2 * L_) - ((P - SEED[j[:, 0]])[:, None] * v).sum(2) / L_).min(1); f = np.where(hd, np.minimum(f, holes(P)), f); w = lead(P) - f + .010 * (noise3(P, 24., 3) - .5); w = np.where(ALIVE[j[:, 0]] > 0, w, .03 + np.abs(f)); return w
+    d, j = ST_.query(P, k=10); o_ = np.argsort(d ** 2 - RS[j] ** 2 * WP, axis=1); j = np.take_along_axis(j, o_, 1); v = SEED[j[:, 1:]] - SEED[j[:, :1]]; L_ = np.linalg.norm(v, axis=2) + 1e-9; f = (L_ / 2 + (RS[j[:, :1]] ** 2 - RS[j[:, 1:]] ** 2) * WP / (2 * L_) - ((P - SEED[j[:, 0]])[:, None] * v).sum(2) / L_).min(1); f = np.where(hd, np.minimum(f, holes(P)), f); w = lead(P) - f + .010 * (noise3(P, 24., 3) - .5); w = np.where((ALIVE[j[:, 0]] > 0) & (w > -.010), w, .03 + np.abs(f)); return w
 def paint(s, P, N):
     n = len(P); q = s.hp(P); x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; hd = np.linalg.norm(P - HC, axis=1) < .46; A = np.c_[np.abs(P[:, 0]), P[:, 1:]]
     w = OPEN(P, hd)

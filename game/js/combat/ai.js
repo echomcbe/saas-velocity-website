@@ -13,6 +13,8 @@ export const TEMPER = {
 };
 const HIGH = ['bite', 'slash', 'slam', 'charge', 'dash', 'grab', 'burst', 'wave', 'trap', 'pool']; // cannot reach someone high in the air
 
+const SOAR = ['slam', 'burst', 'beam', 'volley', 'wave']; // a flyer climbs while it gathers these
+
 export class Brain {
   constructor(C, c, o = {}) {
     this.C = C; this.c = c; this.R = () => C.rng(); this.mode = 'calm'; this.st = 'size'; this.t = 0; this.gap = 0; this.target = null; this.home = c.pos.clone(); this.side = this.R() < 0.5 ? -1 : 1; this.sideT = C.rnd(1.5, 3); this.last = null; this.uses = {}; this.links = 0; this.was = null; this.lost = 0; this.pokes = 0; this.lookT = C.rnd(4, 7); this.airT = C.rnd(4, 8); this.up = true; this.plan = null; this.queue = []; this.orders = null; this.seen = null; this.near = 0; this.hits = 0; this.stay = false;
@@ -38,8 +40,8 @@ export class Brain {
     const c = this.c, C = this.C, T = c.fight; if (this.role === 'companion') return this.help(dt); if (this.duel) { if (this.mode !== 'fight') { const t = C.nearestFoe(c, 80); if (t) this.provoke(t, true); return; } } else if (this.mode !== 'fight') return this.rest(dt);
     if (c.brain !== this) c.brain = this; if (!this.choose(dt)) { this.relax(); return; } const t = this.target, d = this.dist(t);
     if (!c.boss && !this.duel && !this.stay) { this.lost = d > 42 || (flat(c.pos, this.home) > 90 && c.fight.hurtT > 8) ? this.lost + dt : 0; if (this.lost > 4) { this.relax(); return; } }
-    if (this.was && !T.act) { this.was = null; this.after(); } if (T.act) { this.was = T.act; return; } if (C.stunned(c) || T.dodgeT < T.dodgeLen) return; if (C.g.rings?.busy && !C.match) { c.stop?.(); return; }
-    this.t -= dt; this.gap -= dt; if ((this.sideT -= dt) < 0) { this.sideT = C.rnd(1.6, 3.6); if (flat(c.pos, this.home) > 16) this.side = angDiff(Math.atan2(c.pos.x - t.pos.x, c.pos.z - t.pos.z), Math.atan2(this.home.x - t.pos.x, this.home.z - t.pos.z)) > 0 ? 1 : -1; else if (this.R() < 0.6) this.side = -this.side; } this.air(dt); if (this.st !== 'notice' && this.answer(t, d)) return;
+    if (this.was && !T.act) { this.was = null; this.after(); } if (T.act) { this.was = T.act; this.air(dt); return; } if (C.stunned(c) || T.dodgeT < T.dodgeLen) return; if (C.g.rings?.busy && !C.match) { c.stop?.(); return; }
+    this.t -= dt; this.gap -= dt; if ((this.sideT -= dt) < 0) { this.sideT = C.rnd(1.6, 3.6); if (flat(c.pos, this.home) > 16) this.side = angDiff(Math.atan2(c.pos.x - t.pos.x, c.pos.z - t.pos.z), Math.atan2(this.home.x - t.pos.x, this.home.z - t.pos.z)) > 0 ? 1 : -1; else if (this.R() < 0.6) this.side = -this.side; const f = C.wayBack(c, t); if (f) this.side = f; /* nobody sneaks round behind the camera */ } this.air(dt); if (this.st !== 'notice' && this.answer(t, d)) return;
     const f = this[this.st + 'ing']; if (f) f.call(this, dt, t, d); else this.sizeing(dt, t, d);
   }
   /** Keeps a living target. Wild creatures look at the leader most of the time and at the helper now and then; duellists go for whoever is close and weak against them. */
@@ -53,7 +55,11 @@ export class Brain {
     const c = this.c; if (c.hp < c.maxHp && c.fight.hurtT > 6) c.hp = Math.min(c.maxHp, c.hp + c.maxHp * 0.08 * dt); if (c.mind || !c.wild) return; const me = this.C.me, d = this.dist(me); const H = this.C.g.creatures.hostility; let hot = (this.temper === 'fierce' && d < 13) || (this.temper === 'proud' && d < 6); if (typeof H === 'function') { if (d < 26 && (this.askT = (this.askT ?? 0) - dt) <= 0) { this.askT = 0.7; this.anger = +H.call(this.C.g.creatures, c.pos, c) || 0; } hot = d < 4 + 20 * (this.anger || 0) && (this.anger || 0) > 0.45; } if (this.C.alive(me) && hot) { this.pokes += dt; if (this.pokes > 0.6) { this.pokes = 0; this.provoke(me, true); } } else this.pokes = 0;
   }
   /** Flying creatures swap between circling overhead and standing on the ground, so close fighters get their turn too. */
-  air(dt) { const c = this.c; if (!c.nature?.flies || !c.fly) return; this.airT -= dt; if (this.airT <= 0) { this.up = !this.up; this.airT = this.up ? this.C.rnd(5, 8) : this.C.rnd(7, 11); } if (this.up) c.fly(1.7 + (c.size || 2) * 0.3); else c.landNow?.(); }
+  air(dt) { // it fights at a height you can reach, rises only to gather a special attack, and comes down quickly from where it soared before
+    const c = this.c, A = c.fight.act; if (!c.nature?.flies || !c.fly) return; this.airT -= dt; if (this.airT <= 0 && !A) { this.up = !this.up; this.airT = this.up ? this.C.rnd(5, 8) : this.C.rnd(7, 11); }
+    const low = clamp(Math.min(1 + (c.size || 2) * 0.14, (this.target?.height || 1.6) + 1.3), 0.9, 2.6), rise = this.up && A?.phase === 'wind' && SOAR.includes(A.move.kind); if (this.up) c.fly(rise ? low + 1.6 + (c.size || 2) * 0.22 : low); else c.landNow?.();
+    if (rise || c.medium !== 'air' || !c.vel) return; const over = c.pos.y - Math.max(c.ground ?? -1e6, c.water ?? -1e6) - (this.up ? low : 0); if (over > 1.2 && over < 200) c.vel.y = Math.min(c.vel.y, -clamp(over * 1.6, 3, 16));
+  }
 
   // ---- states ------------------------------------------------------------------------------------------------
   noticeing(dt, t) { this.face(t, dt); this.c.stop?.(); if (this.t <= 0) this.go('size', 1); }
@@ -127,7 +133,9 @@ export class Brain {
     if (o) { o.left -= dt; const K = kindOf(o.m), d = t ? this.dist(t) : 0; if (o.left <= 0 || !C.ready(c, o.m)) this.orders = null; else if (K.role === 'self' || !t || d <= Math.min(K.far, 20) * 0.9) { if (t) this.face(t, dt); C.start(c, o.m, { target: t }); this.orders = null; this.gap = C.rnd(1.6, 2.4); return; } else { this.walk(t.pos, 1.15, K.far * 0.6 + (c.radius || 0.5) + (t.radius || 0.5)); return; } }
     if (!t) return; const d = this.dist(t); if (flat(c.pos, p.pos) > 26 && d > 12) { this.walk(p.pos, 1.1, 4); return; }
     if (this.gap <= 0) { const m = this.plan || (this.plan = this.friendly(t, d)); if (!m) { this.gap = 0.6; return; } const K = kindOf(m); if (K.role === 'self' || d <= (K.role === 'melee' ? 2.8 : K.far * 0.9)) { this.face(t, dt); C.start(c, m, { target: t }); this.last = m.id; this.plan = null; this.gap = C.rnd(2.2, 3.4); return; } if (this.gap < -3) { this.plan = null; this.gap = 0.5; } this.walk(t.pos, 0.95, 1.4 + (c.radius || 0.5) + (t.radius || 0.5)); return; }
-    const y = Math.atan2(t.pos.x - p.pos.x, t.pos.z - p.pos.z) + this.side * 0.9, r = 5.5 + (c.radius || 0.5) + (t.radius || 0.5); V.set(t.pos.x + Math.sin(y) * r, t.pos.y, t.pos.z + Math.cos(y) * r); if (flat(V, c.pos) > 2.2) this.walk(V, 0.6, 1.2); else this.face(t, dt);
+    // the waiting place: a loose line beside you, a step ahead, everyone on a side of their own
+    const me = C.me, y = Math.atan2(t.pos.x - me.pos.x, t.pos.z - me.pos.z), sx = Math.cos(y), sz = -Math.sin(y); if (!this.lane) { this.lane = (c.pos.x - me.pos.x) * sx + (c.pos.z - me.pos.z) * sz >= 0 ? 1 : -1; for (const o of C.fighters) if (o !== c && o !== me && o.team === c.team && o.fight.brain?.lane === this.lane) { this.lane = -this.lane; break; } }
+    const w = this.lane * (((c.radius || 0.5) + (me.radius || 0.5)) * 1.6 + 2.4), k = Math.min(1.6 + (c.radius || 0.5), flat(t.pos, me.pos) * 0.4); V.set(me.pos.x + sx * w + Math.sin(y) * k, me.pos.y, me.pos.z + sz * w + Math.cos(y) * k); if (flat(V, c.pos) > 1.8) this.walk(V, flat(V, c.pos) > 6 ? 1.05 : 0.65, 0.9); else this.face(t, dt);
   }
   friendly(t, d) { const L = loadoutFor(this.c.data, Math.min(3, this.c.stage || 3), this.C.g.rings?.get?.(this.c.uid)?.moves), first = this.c.data?.moves?.[0]; const keep = this.moves; this.moves = first && !L.includes(first) ? [first, ...L] : L; const m = this.pick(t, d); this.moves = keep; return m; }
 }

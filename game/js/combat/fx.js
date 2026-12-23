@@ -34,7 +34,7 @@ export class FX {
     this.ground = new Ground(g); this.kits = extras(buildKits());
     this.decals = new Decals(this, R, Math.round(44 * k)); this.warn = new Telegraphs(this, R, 22); this.walls = new Walls(this, R, 34); this.domes = new Domes(this, R, 72); this.hoops = new Hoops(this, R, 150); this.strands = new Strands(this, R, Math.round(210 * k)); this.trails = new Trails(this, R, 22);
     this.sprites = new Sprites(this, R, parts); this.debris = new Debris(this, R, k); this.numbers = new Numbers(this, R); this.lights = new Lights(this, R, this.tier === 'low' ? 1 : this.tier === 'high' ? 4 : 3); this.screen = new Flash(R); this.ghosts = new Ghosts(this, R, this.tier === 'low' ? 3 : 7); this.shaker = new Shake(g); this.wonders = new Wonders(this, R, this.tier === 'low');
-    this.pools = [this.decals, this.warn, this.walls, this.domes, this.hoops, this.strands, this.sprites, this.numbers, this.wonders].map((q) => q.pool).concat(this.warn.lines, Object.values(this.debris.pools));
+    this.pools = [this.decals, this.warn, this.walls, this.domes, this.hoops, this.strands, this.sprites, this.numbers, this.wonders, this.wonders.powers].map((q) => q.pool).concat(this.warn.lines, Object.values(this.debris.pools));
     const wrap = () => { const draw = g.draw; if (!draw || draw.fx) return; g.draw = () => { this.flush(); const s = this.shaker.apply(g.camera); try { draw(); } finally { if (s) this.shaker.undo(g.camera); } }; g.draw.fx = true; }; this.off = g.bus?.on('ready', () => setTimeout(() => { wrap(); this.numbers.letters(); }, 0)); if (g.ready) wrap();
   }
   dispose() { this.off?.(); for (const o of [this.decals, this.warn, this.walls, this.domes, this.hoops, this.strands, this.trails, this.sprites.pool, this.debris, this.numbers, this.lights, this.screen, this.ghosts, this.ground, this.wonders]) o.dispose(); for (const t of Object.values(this.tex)) t.dispose(); this.root.removeFromParent(); this.jobs.length = this.drivers.length = 0; }
@@ -150,7 +150,9 @@ export class FX {
   ghost(actor, { cls = 'electric', time = 0.4, strength = 1 } = {}) { const k = this.kit(cls); const G = k.ghost || [k.dome.a, k.dome.b]; this.ghosts.add(actor.root || actor, G[0], G[1], time, Math.min(0.6, Math.max(0.2, k.add * 0.7)), strength); }
   scale(actor) { const h = actor?.height || 1.8; return Math.min(2.6, Math.max(0.65, h / 2.2)); }
 
-  /** the element is drawn in before a move. returns stop() */
+  /** world place of the creature's power source this frame (mark `power` of its model), or null when it has none */
+  source(actor, out) { return this.wonders?.source(actor, out) || null; }
+  /** the element is drawn in before a move and the power of the creature swells. o: cls, kind, time (until the strike leaves), lock (until the direction is fixed), power, finisher, tell (a foe: must be seen from far). returns stop() */
   windup(actor, o = {}) { return windup(this, actor, o); }
   /** a ring creature jumps into the fight. returns { land, end } in seconds */
   tagIn(actor, cls) { return tagIn(this, actor, cls); }

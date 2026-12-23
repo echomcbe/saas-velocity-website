@@ -160,7 +160,7 @@ def spark(a, c_, amp, r_, bn, n=6):
     """One plain running spark: uneven jumps, no side arms."""
     d = unit(c_ - a); s_ = unit(np.cross(d, CF)); g = np.random.default_rng(8); U_ = np.r_[0, np.sort(np.linspace(.18, .84, n - 1) + g.uniform(-.05, .05, n - 1)), 1]; P = [lerp(a, c_, u) + s_ * amp * (1 if j % 2 else -1) * g.uniform(.4, 1.3) * (0 < j < n) for j, u in enumerate(U_)]; Q = [back(lerp(P[j], P[j + 1], t)) for j in range(n) for t in np.linspace(0, 1, 6, endpoint=False)] + [back(P[-1])]; K.hard2(Q, [r_ * .3, r_, r_, r_ * .3], 'spark', bn, False, n=48, seg=6)
 # three small globes of light have come loose and hang over the coil like lamps over the water
-Rg, Tg = glob('s22'); GC = W_((.06, 1.98, .02)) - MID + UP * K.lift * 0
+Rg, Tg = glob('s22'); GC = TIP - CR * .98 + UP * .16 + CF * .75
 for j, (a, r_) in enumerate(((100, .062), (215, .046), (335, .036))):
     a = np.radians(a); q = GC + CR * .20 * np.cos(a) + UP * .13 * np.sin(a) + CF * .10 * np.sin(a); b.bone(f'orb{j+1}', 's22', (q - Tg) @ Rg); v, f = lathe([(r_ * np.cos(t), r_ * np.sin(t)) for t in np.linspace(-np.pi / 2, np.pi / 2, 11)], 16); u = v[f]; f = f if (np.cross(u[:, 1] - u[:, 0], u[:, 2] - u[:, 0]) * u.mean(1)).sum() > 0 else f[:, ::-1]; K.parts.append(((((q + v) - Tg) @ Rg, f, np.c_[2 * K.T('globe') + np.clip(v[:, 1] / r_ * .5 + .5, .01, .99), np.zeros(len(v))]), 8, f'orb{j+1}', False))
 spark(TIP + UP * -.01, LC + AX * .205, .034, .0110, 'orb0')

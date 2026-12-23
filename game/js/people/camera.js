@@ -1,5 +1,7 @@
 // The third person camera: follows softly, never clips into the ground or walls, frames both fighters when locked on, sits over the shoulder to aim, and plays camera moves for scenes.
 //
+// Fights: frame() finds the nearest place from which your own creature stands whole above the buttons and the locked foe whole below the bars, for every screen size. It goes back instead of tilting up.
+//
 // player.cam            this rig
 //   .shot = {dist, height, side, fov, yaw, pitch}   optional extra framing other systems may set (null to clear)
 //   .kick(power)        a short push back, for heavy hits and launches (the shaking itself belongs to fx)
@@ -16,12 +18,12 @@
 import * as THREE from 'three';
 import { clamp, lerp, smooth, damp, dampAng, angDiff } from '../util.js';
 
-const P = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), F = new THREE.Vector3(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4(), HALF = Math.PI / 2;
+const D = new THREE.Vector3(), P = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), F = new THREE.Vector3(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4(), HALF = Math.PI / 2;
 const EASE = { linear: (t) => t, inout: (t) => t * t * (3 - 2 * t), in: (t) => t * t, out: (t) => 1 - (1 - t) * (1 - t) };
 
 export class CameraRig {
   constructor(g, p) {
-    this.g = g; this.p = p; this.pivot = new THREE.Vector3(); this.pv = new THREE.Vector3(); this.dist = 4.6; this.want = 4.6; this.safe = 1e9; this.fov = 58; this.side = 0.3; this.rise = 0; this.focus = new THREE.Vector3(); this.lockW = 0; this.lockYaw = 0; this.lockPitch = 0; this.idle = 9; this.lx = 0; this.ly = 0; this.aimW = 0; this.roll = 0; this.bobT = 0; this.kickV = 0; this.kickX = 0; this.fresh = true; this.zoom = 1; this.shot = null; this.scene = null; this.scenes = []; this.out = 0; this.outPos = new THREE.Vector3(); this.outQ = new THREE.Quaternion(); this.outFov = 58; this.tPos = new THREE.Vector3(); this.baseFov = 58; this.home = new THREE.Vector3(); this.headY = 1.5;
+    this.g = g; this.p = p; this.pivot = new THREE.Vector3(); this.pv = new THREE.Vector3(); this.dist = 4.6; this.want = 4.6; this.safe = 1e9; this.fov = 58; this.side = 0.3; this.rise = 0; this.focus = new THREE.Vector3(); this.lockW = 0; this.lockYaw = 0; this.lockPitch = 0; this.idle = 9; this.lx = 0; this.ly = 0; this.aimW = 0; this.roll = 0; this.bobT = 0; this.kickV = 0; this.kickX = 0; this.fresh = true; this.zoom = 1; this.shot = null; this.scene = null; this.scenes = []; this.out = 0; this.outPos = new THREE.Vector3(); this.outQ = new THREE.Quaternion(); this.outFov = 58; this.tPos = new THREE.Vector3(); this.baseFov = 58; this.home = new THREE.Vector3(); this.headY = 1.5; this.frameW = 0; this.foeP = new THREE.Vector3(); this.foeR = 0.7; this.back = 6; this.lift = 0; this.slide = 0; this.off = new THREE.Vector3(); this.low = -0.58; this.high = 0.68; this.seeT = 0;
   }
   snap() { this.fresh = true; }
   kick(n = 1) { this.kickV += n * 1.6; }
@@ -41,8 +43,8 @@ export class CameraRig {
     // turning
     if (foe && !this.aimW) {
       const dx = foe.pos.x - p.pos.x, dz = foe.pos.z - p.pos.z, sep = Math.max(0.1, Math.hypot(dx, dz)), fr = foe.radius || 0.7, fh = foe.height || 1.6, y = Math.atan2(-dx, -dz), near = smooth(1.2 + fr, 5 + fr, sep); this.lockW = damp(this.lockW, 1, 5, dt); this.lockYaw = clamp(this.lockYaw - mx, -1.25, 1.25); this.lockPitch = clamp(this.lockPitch + my, -0.6, 0.75); if (this.idle > 0.7) { this.lockYaw = damp(this.lockYaw, 0, 1.4, dt); this.lockPitch = damp(this.lockPitch, 0, 1.4, dt); }
-      if (this.sideSign === undefined) this.sideSign = angDiff(y, p.camYaw) >= 0 ? 1 : -1; const off = this.sideSign * lerp(0.62, 0.26, smooth(3, 11, sep)), hy = foe.pos.y + fh * 0.5 - (p.pos.y + h * 0.6), tilt = clamp(-Math.atan2(hy, sep + 2.5) * 0.55, -0.5, 0.45), rate = 5.2 * near + 0.6 + smooth(0.75, 1.6, Math.abs(angDiff(p.camYaw, y))) * 4.5 * smooth(0.3, 1.6, sep - fr); p.camYaw = dampAng(p.camYaw, y + off + this.lockYaw, rate, dt); p.camPitch = damp(p.camPitch, 0.2 + tilt + this.lockPitch + (big ? 0.04 : 0), 4.5, dt);
-      this.sep = damp(this.sep ?? sep, sep, 5, dt); C.set(lerp(p.pos.x, foe.pos.x, 0.5), 0, lerp(p.pos.z, foe.pos.z, 0.5)); C.y = lerp(p.pos.y + h * 0.75, foe.pos.y + Math.min(fh, h * 2.5 + 2) * 0.55, 0.5); this.foeH = damp(this.foeH ?? fh, fh, 4, dt); if (this.lockW < 0.05) this.focus.copy(this.pivot); this.focus.x = damp(this.focus.x, C.x, 9, dt); this.focus.y = damp(this.focus.y, C.y, 7, dt); this.focus.z = damp(this.focus.z, C.z, 9, dt);
+      if (this.sideSign === undefined) this.sideSign = angDiff(y, p.camYaw) >= 0 ? 1 : -1; const part = Math.asin(Math.min(0.8, ((me.radius || 0.5) + fr * 0.8) / (sep + 1.5))), off = this.sideSign * Math.max(lerp(0.6, 0.26, smooth(3, 11, sep)), Math.min(0.72, part)), up2 = Math.atan2(foe.pos.y + fh * 0.5 - (p.pos.y + h * 0.5), sep + 2.5), tilt = up2 > 0 ? -Math.min(0.17, up2 * 0.24) : Math.min(0.5, up2 * -0.6), /* a high foe: a little lower and further back, never up into the empty sky */ rate = 5.2 * near + 0.6 + smooth(0.75, 1.6, Math.abs(angDiff(p.camYaw, y))) * 4.5 * smooth(0.3, 1.6, sep - fr); p.camYaw = dampAng(p.camYaw, y + off + this.lockYaw, rate, dt); p.camPitch = damp(p.camPitch, 0.23 + tilt + this.lockPitch, 4.5, dt);
+      this.sep = damp(this.sep ?? sep, sep, 5, dt); this.foeH = damp(this.foeH ?? fh, fh, 4, dt); this.foeR = damp(this.foeR, fr, 4, dt); if (this.foe !== foe && this.frameW < 0.05) this.foeP.copy(foe.pos); this.foe = foe; const q = foe.pos.distanceToSquared(this.foeP) > 1600 ? 60 : 7; this.foeP.x = damp(this.foeP.x, foe.pos.x, q, dt); this.foeP.y = damp(this.foeP.y, foe.pos.y, q * 0.7, dt); this.foeP.z = damp(this.foeP.z, foe.pos.z, q, dt);
     } else {
       this.sideSign = undefined; this.lockW = damp(this.lockW, 0, 4.5, dt); if (this.lockW < 0.01) { this.lockW = 0; this.sep = undefined; } this.lockYaw = this.lockPitch = 0; p.camYaw -= mx; p.camPitch += my;
       if (this.turnTo) { const T = this.turnTo; p.camYaw = dampAng(p.camYaw, T.yaw, T.t < 0.02 ? 60 : 9, dt); p.camPitch = damp(p.camPitch, 0.24, 6, dt); T.t -= dt; if (T.t <= 0) this.turnTo = null; }
@@ -54,27 +56,53 @@ export class CameraRig {
     this.aimW = damp(this.aimW, p.aiming ? 1 : 0, p.aiming ? 13 : 9, dt); if (this.aimW < 0.004 && !p.aiming) this.aimW = 0; const wheel = g.input.wheel; if (wheel && !p.aiming && !g.ui?.current && p.controlled !== false) this.zoom = clamp(this.zoom + wheel * 0.09, 0.62, 1.55);
     let d = big ? 2.75 + h * 0.95 + (pw?.size || 2) * 0.55 : 4.3, fv = this.baseFov, sd = big ? 0.12 * h : 0.34, up = 0; const fast = smooth(big ? (pw?.run || 8) : 6, big ? (pw?.sprint || 13) : 8.6, sp);
     if (!foe) { d += fast * (big ? 1.4 : 0.55); if (!calm) fv += fast * 6; } if (st === 'fly') { d *= 1.1; if (!calm) fv += smooth(pw?.flySpeed || 14, pw?.flyFast || 24, sp) * 7 + 2; sd = 0; } if (st === 'glide') { d = 6.4; fv += calm ? 0 : 5; sd = 0; } if (st === 'climb') { d = 4.7; sd = 0; } if (st === 'swim' && !big) d = 4.6; if (st === 'slide') { d += 0.6; if (!calm) fv += 5; }
-    if (fight && !foe) { d *= 1.16; } if (boss && boss.alive !== false) { d = Math.max(d, d * 0.9 + (boss.height || 3) * 0.55); fv += 3; }
-    d *= this.zoom; if (this.lockW > 0) { const s2 = this.sep ?? 4, need = (big ? d * 1.02 : 3.9) + s2 * 0.3 + Math.max(0, (this.foeH || 1.6) - 1.8) * 0.55; d = lerp(d, Math.min(need, 26), this.lockW); sd = lerp(sd, (this.sideSign || 0) * -0.1, this.lockW); fv -= 2 * this.lockW; }
+    if (fight && !foe) { d *= 1.16; } if (boss && boss.alive !== false) { if (!foe) d = Math.max(d, d * 0.9 + (boss.height || 3) * 0.55); fv += 3; }
+    d *= this.zoom; if (this.lockW > 0) { sd = lerp(sd, 0, this.lockW); fv -= 2 * this.lockW; }
     const s = this.shot; if (s) { if (s.dist) d = s.dist; if (s.fov) fv = s.fov; if (s.side !== undefined) sd = s.side; up += s.height || 0; if (s.yaw !== undefined) p.camYaw = dampAng(p.camYaw, s.yaw, 5, dt); if (s.pitch !== undefined) p.camPitch = damp(p.camPitch, s.pitch, 5, dt); }
     const aw = this.aimW * this.aimW * (3 - 2 * this.aimW); if (aw > 0) { d = lerp(d, big ? d * 0.7 : 2.05, aw); sd = lerp(sd, big ? h * 0.5 : 0.62, aw); up = lerp(up, 0.1, aw); fv = lerp(fv, p.aimFov || 46, aw); }
     this.want = damp(this.want, d, 4.5 + aw * 9, dt); this.side = damp(this.side, sd, 6 + aw * 6, dt); this.rise = damp(this.rise, up, 6, dt); this.fov = damp(this.fov, fv, 5 + aw * 6, dt); this.kickV += (-this.kickX * 190 - this.kickV * 17) * dt; this.kickX += this.kickV * dt;
     // put it there
     const sy = Math.sin(p.camYaw), cy = Math.cos(p.camYaw), cp = Math.cos(p.camPitch), spn = Math.sin(p.camPitch); B.set(sy * cp, spn, cy * cp); /* from the body to the camera */
-    P.copy(this.pivot); P.y += this.rise; if (this.lockW > 0) P.lerp(this.focus, this.lockW * 0.52 * (big ? 0.8 : 1)); const w = this.want + this.kickX * 0.35; // shoulder offset goes to the right of the view
+    P.copy(this.pivot); P.y += this.rise; const w = this.want + this.kickX * 0.35; // shoulder offset goes to the right of the view
+    const fr = (foe || (fight && (big || boss))) && !p.aiming && !this.shot && st !== 'climb' && st !== 'glide' ? 1 : 0; this.frameW = this.fresh ? fr : damp(this.frameW, fr, fr ? 5 : 3.2, dt); if (this.frameW < 0.004 && !fr) this.frameW = 0;
     let sx = cy * this.side, sz = -sy * this.side; if (Math.abs(this.side) > 0.05) { const f = this.free(P, F.set(sx, 0, sz).normalize(), Math.abs(this.side) + 0.25) - 0.25; const q = clamp(f / Math.abs(this.side)); sx *= q; sz *= q; } P.x += sx; P.z += sz;
-    const roof = this.free(P, B, w); if (roof < this.safe) this.safe = damp(this.safe > w ? w : this.safe, roof, 30, dt); else this.safe = damp(Math.min(this.safe, w), roof, 3.2, dt); this.dist = Math.max(0.35, Math.min(w, this.safe + (roof > this.safe ? 0 : 0))); if (this.dist > roof + 0.25) this.dist = roof + 0.25;
+    let W = w, L = B; if (this.frameW > 0) { // the framed place, as a way from the middle of the body to the camera
+      const O = this.frame(dt, foe, me, h, this.want, sy, cy, spn, cp); C.copy(P).sub(this.pivot).addScaledVector(B, w).lerp(O, this.frameW * this.frameW * (3 - 2 * this.frameW)); W = C.length() || 1; L = D.copy(C).multiplyScalar(1 / W); P.copy(this.pivot);
+    }
+    const roof = this.free(P, L, W); if (roof < this.safe) this.safe = damp(this.safe > W ? W : this.safe, roof, 30, dt); else this.safe = damp(Math.min(this.safe, W), roof, this.frameW > 0.5 ? 7 : 3.2, dt); this.dist = Math.max(0.35, Math.min(W, this.safe)); if (this.dist > roof + 0.25) this.dist = roof + 0.25;
     if (this.fresh) { this.safe = roof; this.dist = roof; this.want = d; this.fov = fv; this.side = sd; this.fresh = false; }
-    cam.position.copy(P).addScaledVector(B, this.dist); const wy = g.world, lift = 0.3 + smooth(0, 1.2, this.dist) * 0.1, ground = wy.heightAt(cam.position.x, cam.position.z) + lift; if (st !== 'cave' && cam.position.y < ground && ground - cam.position.y < 3) { this.under = damp(this.under || 0, ground - cam.position.y, 40, dt); } else this.under = damp(this.under || 0, 0, 8, dt); cam.position.y = Math.max(cam.position.y + this.under, ground - cam.position.y < 3 ? ground : -1e9);
+    cam.position.copy(P).addScaledVector(L, this.dist); const wy = g.world, lift = 0.3 + smooth(0, 1.2, this.dist) * 0.1, ground = wy.heightAt(cam.position.x, cam.position.z) + lift; if (st !== 'cave' && cam.position.y < ground && ground - cam.position.y < 3) { this.under = damp(this.under || 0, ground - cam.position.y, 40, dt); } else this.under = damp(this.under || 0, 0, 8, dt); cam.position.y = Math.max(cam.position.y + this.under, ground - cam.position.y < 3 ? ground : -1e9);
     const ws = wy.waterAt(cam.position.x, cam.position.z); if (ws > -1e6) { const u = p.dive > 0.5 || (big && st === 'swim' && p.pos.y + h < ws), dy = cam.position.y - ws; if (Math.abs(dy) < 0.25) cam.position.y = ws + (u ? -0.25 : 0.25); } // never cut by the water line
     if (!calm && st === 'ground' && sp > 1) { this.bobT += dt * sp * 0.62; const k = Math.min(1, sp / 6) * 0.012 * (1 - aw); cam.position.y += Math.sin(this.bobT * 2) * k; cam.position.x += cy * Math.sin(this.bobT) * k * 0.7; cam.position.z -= sy * Math.sin(this.bobT) * k * 0.7; }
-    F.copy(P).addScaledVector(B, -2); M.lookAt(cam.position, F, UP); cam.quaternion.setFromRotationMatrix(M);
+    F.copy(cam.position).addScaledVector(B, -4); M.lookAt(cam.position, F, UP); cam.quaternion.setFromRotationMatrix(M);
     const lean = calm ? 0 : clamp((big ? p.bank || 0 : 0) * 0.22 + (st === 'glide' ? (p.turnRate || 0) * -0.03 : 0), -0.16, 0.16); this.roll = damp(this.roll, lean, 4, dt); if (Math.abs(this.roll) > 0.001) cam.quaternion.multiply(Q.setFromAxisAngle(C.set(0, 0, 1), this.roll));
     if (this.out > 0) { this.out = Math.max(0, this.out - real / this.outTime); const e = this.out * this.out * (3 - 2 * this.out); this.home.copy(cam.position); cam.position.lerp(this.outPos, e); cam.quaternion.slerp(this.outQ, e); }
     this.lens(this.out > 0 ? lerp(this.fov, this.outFov, this.out) : this.fov); cam.updateMatrixWorld(); cam.getWorldDirection(p.aim);
     if (p.fade3d) p.fade3d(this.dist < (big ? h * 0.6 : 0.95)); // too close to a wall: hide the own body instead of showing its inside
   }
   lens(f) { const c = this.g.camera, a = c.aspect, w = a < 1.2 ? f + (1.2 - a) * 22 : f; if (Math.abs(c.fov - w) > 0.02) { c.fov = w; c.updateProjectionMatrix(); } }
+
+  /** Reads how much of the picture the buttons and the bars take, a few times a second at most. */
+  glass(boss) {
+    if ((this.seeT -= this.g.dt || 0.016) > 0) return; this.seeT = 0.6; const H = innerHeight || 720, kit = (this.kitEl ||= document.querySelector('.kit')), bar = (this.barEl ||= document.querySelector('.boss')); let lo = 0.2, hi = 0.14;
+    if (kit && !kit.classList.contains('off')) { const r = kit.getBoundingClientRect(); if (r.height > 4 && r.top > H * 0.45) lo = 1 - r.top / H; } if (boss && bar) { const r = bar.getBoundingClientRect(); if (r.height > 4 && r.bottom < H * 0.4) hi = Math.max(hi, r.bottom / H + 0.01); }
+    this.lowTo = clamp(-1 + 2 * (lo + 0.015), -0.76, -0.3); this.highTo = clamp(1 - 2 * hi, 0.42, 0.76);
+  }
+  /** The nearest camera from which both fighters are seen whole: my feet stand on the line `low`, right above the buttons, everything else stays under the line `high`. Returns the way from the pivot to the camera.
+   *  Every edge of a body gives a straight limit for the camera in view space, so the answer is exact and costs almost nothing. */
+  frame(dt, foe, me, h, near, sy, cy, spn, cp) {
+    const cam = this.g.camera, boss = this.g.combat?.boss?.creature; this.glass(boss); this.low = damp(this.low, this.lowTo ?? this.low, 5, dt); this.high = damp(this.high, this.highTo ?? this.high, 5, dt); const lo = this.low, hi = this.high;
+    const a = cam.aspect || 1.6, T = Math.tan((a < 1.2 ? this.fov + (1.2 - a) * 22 : this.fov) * Math.PI / 360), X = T * a * 0.8, mr = (me.radius || 0.45) * 1.35; let Lo = 1e9, Up = -1e9, Xl = 1e9, Xr = -1e9, mine = 1e9; const feet = -this.headY;
+    const put = (x, y, z, r, own) => { // a point of a body, relative to the pivot: x z along the ground, r = half its width
+      const rx = x * cy - z * sy, fz = -(x * sy + z * cy), v = y * cp + fz * spn, d = fz * cp - y * spn, n = d - r * 0.7; if (own) mine = Math.min(mine, v - r * 0.7 * spn - lo * T * n); Lo = Math.min(Lo, v - r * 0.7 * spn - lo * T * n); Up = Math.max(Up, v + r * 0.4 * spn - hi * T * d); Xl = Math.min(Xl, rx - r + X * d); Xr = Math.max(Xr, rx + r - X * d);
+    };
+    put(0, feet, 0, mr, true); put(0, feet + h, 0, mr, false); let cap = 15 + h * 2;
+    if (foe) { const x = this.foeP.x - this.pivot.x, y = this.foeP.y - this.pivot.y, z = this.foeP.z - this.pivot.z, fh = this.foeH || 1.6, r = this.foeR * 1.45; put(x, y, z, r, false); put(x, y + fh * 1.08 + 0.25, z, r, false); cap = Math.min(34, 17 + h + fh * 1.3 + Math.max(0, y) * 0.5); }
+    // the closest place that still shows everything, but never nearer than the play distance
+    const need = Math.max((Up - Lo) / (T * (hi - lo)), (Xr - Xl) / (2 * X)) * Math.max(1, this.zoom), want = clamp(need, foe ? near * 0.92 : near, Math.max(cap, near)); this.back = this.fresh || !(this.frameW > 0.02) ? want : damp(this.back, want, want > this.back ? 5.5 : 2.2, dt); const c = -this.back + this.kickX * -0.35;
+    const extra = Math.min(0, Lo - mine), mid = foe ? (Xl + Xr) / 2 : this.side; this.lift = this.fresh ? extra : damp(this.lift, extra, 5, dt); this.slide = this.fresh ? mid : damp(this.slide, mid, 6, dt); const u = mine + lo * T * c + this.lift, x = this.slide;
+    return this.off.set(x * cy - u * sy * spn - c * sy * cp, u * cp - c * spn, -x * sy - u * cy * spn - c * cy * cp);
+  }
 
   /** How far the way from o along d is free, up to max. Checks ground, platforms and solid things. */
   free(o, d, max) {

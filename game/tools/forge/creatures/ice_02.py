@@ -239,4 +239,6 @@ def step(J, n, dz, dy=0.):
 K.pose = dict(neck=[.03, .10, 0], head=[.02, .16, .03], trunk1=[0, 0, -.03], trunk2=[0, 0, -.05], trunk3=[0, -.06, -.04], trunk4=[0, -.10, 0], trunk5=[0, -.10, 0], trunk6=[0, -.10, 0], tail1=[0, 0, .10])
 step(FR, 'fR', .12); step(FR, 'fL', -.10); step(BK, 'bR', -.10); step(BK, 'bL', .10)
 dense_unwrap([(2.1, lambda c: (c[:, 2] > .80) & (c[:, 1] > 1.02) & (np.linalg.norm(c - HC, axis=1) < .62)), (1.7, lambda c: TT.query(c)[0] < .20), (.62, lambda c: (c[:, 1] > .45) & (c[:, 1] < 1.25) & (np.abs(c[:, 0]) < .33) & (c[:, 2] < .7) & (c[:, 2] > -.8))])
-K.save(tris=36000, head_tex=1.)
+from wonder import wonder
+wonder(K, trace='frost')
+K.save(tris=31000, head_tex=1.)

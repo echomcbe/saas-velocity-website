@@ -11,9 +11,10 @@ const facing = (A, v) => v.set(Math.sin(A.yaw || 0), 0, Math.cos(A.yaw || 0));
 
 // ---------- winding up: the element is drawn in to the place the move will come from. returns stop()
 const FOCUS = { bolt: 'mouth', volley: 'mouth', beam: 'mouth', wave: 'mouth', trap: 'mouth', pool: 'mouth', rain: 'sky', slam: 'ground', burst: 'all', summon: 'all', grab: 'ground', charge: 'body', dash: 'body', bite: 'claw', slash: 'claw', shield: 'body', heal: 'body', buff: 'body' };
-export function windup(f, A, { cls, kind = 'bolt', time = 0.4, finisher = false } = {}) {
+export function windup(f, A, { cls, kind = 'bolt', time = 0.4, lock = 0, finisher = false, tell = false } = {}) {
   const k = f.kit(cls || A.cls), s = f.scale(A) * (finisher ? 1.3 : 1), T0 = Math.max(0.12, time), F = FOCUS[kind] || 'body', p = V(), d = facing(A, V()), kills = [], r = A.radius || 0.5, h = A.height || 1.8, big = F === 'all' || finisher;
-  const where = () => { facing(A, d); if (F === 'mouth') return head(A, p).addScaledVector(d, r * 0.9 + 0.3); if (F === 'sky') { p.copy(A.pos); p.y += h + 0.9 * s; return p; } if (F === 'claw') return chest(A, p).addScaledVector(d, r + 0.25); return chest(A, p); };
+  const calm = f.wonders?.charge(A, { T: T0, lock, tell, finisher, F }) || null; // the power of the creature itself swells
+  const where = () => { facing(A, d); if (f.source(A, p)) return p; if (F === 'mouth') return head(A, p).addScaledVector(d, r * 0.9 + 0.3); if (F === 'sky') { p.copy(A.pos); p.y += h + 0.9 * s; return p; } if (F === 'claw') return chest(A, p).addScaledVector(d, r + 0.25); return chest(A, p); };
   const ring = (n, s0, s1, delay, spin) => { const H = f.hoops, i = H.add({ ...k.hoopLit, fade: 0.88, reveal: 0.3 }, p.x, p.y, p.z, n || d, s0, s1, T0 - delay, delay, null, spin), g = H.pool.gen[i]; kills.push(() => H.finish(i, g, 0.12)); return (v) => H.move(i, g, v.x, v.y, v.z, n || d); };
   where(); const moves = [];
   if (F === 'mouth') { moves.push(ring(null, 1.75 * s, 0.5 * s, 0, 4)); const D = f.domes, i = D.add({ ...k.dome, alpha: 1 }, p.x, p.y, p.z, 0.04, 0.42 * s, T0, { mode: 2 }), g = D.pool.gen[i], o = i * D.pool.F; kills.push(() => D.finish(i, g, 0.08)); moves.push((v, u) => { if (D.pool.gen[i] === g) { D.pool.data[o + 5] = (0.14 + 0.36 * u) * s; D.move(i, g, v.x, v.y, v.z); } }); }
@@ -23,7 +24,7 @@ export function windup(f, A, { cls, kind = 'bolt', time = 0.4, finisher = false 
   { const q = A.pos, R0 = (big ? 2.7 : F === 'ground' || F === 'body' ? 1.8 : 1.45) * s + r * 0.4, i = f.decals.add(k.hoop.tile, q.x, q.y, q.z, R0, R0 * 0.45, T0 * 1.12, { ...k.hoop, alpha: 0.9, grow: 1, fadeIn: 0.12, fadeOut: 0.86, inner: 1 }), g = f.decals.pool.gen[i]; kills.push(() => f.decals.finish(i, g, 0.15)); }
   const L = f.lights.add(p, k.light, big ? 0.6 : 0.3, T0 * 1.1, true); let em = 0.8; const GP = { ...k.gather, life: G, over: 0 };
   const J = f.drive(T0, (u, dt) => { if (A.alive === false) return false; where(); for (const m of moves) m(p, u); em += dt * (big ? 90 : 46) * f.density * (0.5 + u); while (em > 1) { em--; f.sprites.spray(GP, p.x, p.y, p.z, 1, 1, null, (big ? 2.4 : 1.25) * s); if (Math.random() < 0.18) f.sprites.spray(k.moteCol, A.pos.x, A.pos.y, A.pos.z, 1, 0.9, null, r * 1.5); } });
-  let on = true; return () => { if (!on) return; on = false; J.off = true; L(); for (const q of kills) q(); };
+  let on = true; return () => { calm?.(); if (!on) return; on = false; J.off = true; L(); for (const q of kills) q(); };
 }
 const G = [0.2, 0.34];
 

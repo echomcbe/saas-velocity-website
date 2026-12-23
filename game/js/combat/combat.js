@@ -94,6 +94,8 @@ export class Combat {
     if (!(a._hp3 > 0) || !had) { const k = a.maxHp ? clamp((a.hp ?? a.maxHp) / a.maxHp) : 1; a.maxHp = s.maxHp; a.hp = Math.max(a.alive === false ? 0 : 1, Math.round(s.maxHp * k)); } if (role !== 'human') { T.combo3 = comboFor(a); T.style = styleOf(a); T.trick = R.skill ? trickOf(a) : null; } return T;
   }
   chest(a, out) { if (a.bonePos) { try { a.bonePos('chest', out); if (Number.isFinite(out.x) && Math.abs(out.x - a.pos.x) < 12) return out; } catch (e) { /* no skeleton yet */ } } return out.set(a.pos.x, a.pos.y + (a.height || 1.6) * 0.55, a.pos.z); }
+  /** Where the power of a creature gathers and where its attacks leave from. The effects know the place (fx.source); without a mark it is the head for breath and shots, the chest for the rest. */
+  source(a, out, body = false) { if (a !== this.g.player) try { const p = this.g.fx?.source?.(a, out); if (p && Number.isFinite(out.x) && out.distanceTo(a.pos) < 14) return out; } catch (e) { /* not marked yet */ } return body ? this.chest(a, out) : this.mouth(a, out); }
   mouth(a, out) { if (a.bonePos) { try { a.bonePos(a === this.g.player ? 'handR' : 'head', out); const d = out.distanceTo(a.pos); if (Number.isFinite(d) && d < 14 && d > 0.1) return out; } catch (e) { /* no skeleton yet */ } } return out.set(a.pos.x + Math.sin(a.yaw) * (a.radius || 0.5), a.pos.y + (a.height || 1.6) * 0.75, a.pos.z + Math.cos(a.yaw) * (a.radius || 0.5)); }
   busy(a) { const T = a.fight; return !!T && (!!T.act || T.dodgeT < T.dodgeLen || this.stunned(a)); }
   /** What the body of a person is free to do: 2 everything, 1 gliding (one hand holds the ring: single blades only), 0 swimming, climbing or vaulting (nothing). Creatures always 2. */
@@ -124,7 +126,7 @@ export class Combat {
     for (let i = 0; i < this.fighters.length; i++) this.tick(this.fighters[i], dt);
     for (let i = this.danger.length - 1; i >= 0; i--) { const d = this.danger[i]; d.left -= dt; if (d.left <= 0 || d.dead) this.danger.splice(i, 1); }
     for (let i = this.things.length - 1; i >= 0; i--) { const t = this.things[i]; if (t && (t.dead || !t.update(dt))) { t.stop?.(); const j = this.things.indexOf(t); if (j >= 0) this.things.splice(j, 1); } }
-    this.bossRun?.update(dt); this.mood(dt); this.fillHud(); this.cinema();
+    if (this.inFight) this.spread(dt); this.bossRun?.update(dt); this.mood(dt); this.fillHud(); this.cinema();
   }
   roster() {
     const l = this.fighters, p = this.g.player, me = this.me; l.length = 0; this.preys.length = 0; if (this.match) { for (const a of this.extra) if (this.alive(a) && !a.hold) { this.state(a); l.push(a); } if (me.fight === undefined) this.state(me); return; }
@@ -132,6 +134,19 @@ export class Combat {
     for (const c of this.g.creatures.list || []) { if (c === p.body || c === me || c.worn || !this.alive(c) || c.hold || this.extra.has(c) || (c.root?.visible === false && !c.boss && !c.fight?.act)) continue; const d = flat(c.pos, me.pos); if (d > 70 && !c.boss) { if (c.fight?.brain?.mode === 'fight') this.calm(c); continue; } if (d > 40 && !c.fight?.brain && !c.boss) continue; const T = this.state(c); if (!T.brain && !T.steer) T.brain = new Brain(this, c); l.push(c); }
     for (const a of this.extra) if (this.alive(a) && !a.hold && !l.includes(a)) { this.state(a); l.push(a); } const L = this.g.wildlife?.list; if (L) for (const a of L) if (a && a.pos && a.alive !== false && flat(a.pos, me.pos) < 45) this.preys.push(a);
   }
+  /** Room for everybody: fighters never stand inside each other, and nobody stays between the camera and your creature. */
+  spread(dt) {
+    const F = this.fighters, me = this.me, cam = this.g.player.cam?.frameW > 0.5 ? this.g.camera.position : null, mr = me.radius || 0.5; let lx = 0, lz = 0, L = 0; if (cam) { lx = me.pos.x - cam.x; lz = me.pos.z - cam.z; L = Math.hypot(lx, lz) || 1; lx /= L; lz /= L; }
+    for (let i = 0; i < F.length; i++) {
+      const c = F[i], T = c.fight, A = T.act, r = c.radius || 0.5; if (c === me || c === this.g.player || T.r.vast || T.r.fixed || T.held || T.air > 0 || T.dodgeT < T.dodgeLen || (A && (A.K.moving || A.phase === 'on'))) continue; let x = 0, z = 0;
+      for (let j = 0; j < F.length; j++) { const o = F[j]; if (o === c || o.fight.held) continue; const s = r + (o.radius || 0.5), m = Math.min(s * 1.4 + 0.3, s + 1.6), dx = c.pos.x - o.pos.x, dz = c.pos.z - o.pos.z, d = Math.hypot(dx, dz); if (d >= m || Math.abs(c.pos.y - o.pos.y) > ((c.height || 1.6) + (o.height || 1.6)) * 0.6) continue; const k = (m - d) * (o === me || o.fight.r.vast ? 5 : 2.6) / (d || 1); x += (d > 0.01 ? dx : 0.01) * k; z += dz * k; }
+      if (cam && !A) { const px = c.pos.x - cam.x, pz = c.pos.z - cam.z, s = px * lx + pz * lz, q = px * lz - pz * lx, w = r * 1.5 + mr * 1.1 + 0.3, u = clamp(s / L); if (s > -r && s < L - mr * 0.6 && Math.abs(q) < w && c.pos.y + (c.height || 1.6) > cam.y + (me.pos.y + (me.height || 1.6) * 0.4 - cam.y) * u) { const k = (q >= 0 ? 1 : -1) * (w - Math.abs(q)) * 4.5; x += lz * k; z -= lx * k; } }
+      const l = Math.hypot(x, z); if (l > 0.02) { const k = Math.min(1, 7 / l) * dt; this.shove(c, x * k, z * k); }
+    }
+  }
+  /** Which way round a foe should walk to come back into your view: 1, -1 or 0 when it is in view already. */
+  wayBack(c, t) { const p = this.g.player; if (t !== this.me || !(p.cam?.frameW > 0.5) || c.boss) return 0; const d = angDiff(p.camYaw + Math.PI, Math.atan2(c.pos.x - t.pos.x, c.pos.z - t.pos.z)); return Math.abs(d) > 1.15 ? (d > 0 ? -1 : 1) : 0; }
+
   /** Everyone this actor could hit: the fighters, and ordinary animals for those who are steered by a person. */
   targets(a) { if (!this.preys.length || !a.fight?.hands) return this.fighters; const l = (this._all ||= []); l.length = 0; for (const b of this.fighters) l.push(b); for (const b of this.preys) l.push(b); return l; }
   foes(a, r = 60, out = (this._foes ||= [])) { out.length = 0; for (const b of this.fighters) if (b !== a && !this.same(a, b) && this.alive(b) && flat(a.pos, b.pos) < r + (b.radius || 0.5)) out.push(b); if (this.preys.length && a.fight?.hands) for (const b of this.preys) if (this.alive(this.wake(b)) && !this.same(a, b) && flat(a.pos, b.pos) < r + (b.radius || 0.5)) out.push(b); return out; }
@@ -268,7 +283,7 @@ export class Combat {
   strike(A, b, o) { if (!(o.power > 0) || A.hits.has(b)) return 0; /* power 0 = a move that is not meant to hurt */ A.hits.add(b); const K = A.K, s = A.step; return this.hit(A.actor, b, { power: o.power * (A.k || 1) * (A.finisher ? 1.15 : 1), cls: A.cls, kind: A.move.kind, stag: (s ? s.stag : K.stag) * (o.tick ? 0.6 : 1) * (A.charge >= 1 ? 1.35 : 1), kb: o.kb ?? (s ? s.kb : K.kb), heavy: s ? !!s.heavy : !!K.heavy || !!A.finisher || A.charge >= 1, hard: !!K.hard, tick: o.tick, beam: o.beam, at: o.at, basic: A.basic, finisher: A.finisher, name: A.move.name }); }
 
   // ======== fights start and end ========
-  engaged(to, from) { if (!from || this.match || this.same(to, from)) return; const R = (x) => x.fight?.r.wild && !x.boss, w = R(to) ? to : R(from) ? from : null; if (w) { w.fight.brain ||= new Brain(this, w); w.fight.brain.provoke(w === to ? from : to); } if (!to.fight?.r.flat) this.calmT = 0; }
+  engaged(to, from) { if (!from || this.match || this.same(to, from)) return; const R = (x) => x.fight?.r.wild && !x.boss, w = R(to) ? to : R(from) ? from : null; if (w && !w.fight.custom) { w.fight.brain ||= new Brain(this, w); w.fight.brain.provoke(w === to ? from : to); } if (!to.fight?.r.flat) this.calmT = 0; }
   /** Things that are ready once per fight. */
   freshFight(a) { const T = a.fight; T.wind2 = false; T.lowTold = false; if (T.m.startShield && !T.shield && !T.r.wild) this.shield(a, this.clsOf(a), a.maxHp * T.m.startShield, 14); }
   engage(c, target = this.me, o = {}) { this.state(c); c.fight.brain ||= new Brain(this, c); c.fight.brain.stay = !!o.stay; c.fight.brain.provoke(target, true); if (o.stay) c.fight.brain.target = target; }

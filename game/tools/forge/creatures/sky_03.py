@@ -1,15 +1,17 @@
 """SKY 3. CRANIGAMI, the letter that folded itself into a crane and came alive.
+Power: the folds under its wings, a broad stream of wind pours out of them, runs once round the body and carries the flock of paper cranes, The Other Nine Hundred.
 
 One idea: a letter to the morning. The heart of it is white, folded paper with a lamp burning inside; towards its edges the paper turns into the sky it has to cross, dawn rose, then day, then night, and there the edges come loose and fly on as little cranes.
 Real animal, still readable at once: a crane, by the long neck in an S, the long bill, the thin legs and the dance on one of them. Everything else is invented: life started at the head and is still on its way down, so the head and throat have feathers, the breast is already half fold, the back, the thighs and the wings are pure paper.
 Habitat in the design: cranes cross the highest mountains, so its wings hold the whole sky from sunrise to stars; the wind it rides trails behind it as four long ribbons, letter on one side and sky on the other.
 Its story in its body: the lines nobody could deliver still run through breast and wings. They are ink where the paper is white and light where it is night. It stops at every lit window, and it carries that light in its own seams.
-Its ring: the loose edges of the wings. The scraps fold themselves into tiny cranes and fly once round it, wing tip to wing tip.
+Its ring: the wind itself. It comes out from under the wing, sweeps once round the crane, and in it fly the letters that folded themselves: tiny at the wing, larger the further they have come.
 What cannot be: a small real sun hangs over its forehead where a crane has its red crown, held by a crest of folded petals.
 Motif: the kite fold. Big in the wings, medium in crest, breast and thighs, small in the flock.
 Colour: white with dawn rose at the heart, blue to night indigo at the edges, one red sun. Light sits in the sun, the seams and the ink, nowhere else."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
+from skywind import Air
 GLOW = '#8cc6f2'
 PI = np.pi; pch = lambda x, y: PchipInterpolator(x, np.asarray(y, float)); rad = np.radians
 PROF = {k: pch(*v) for k, v in dict(
@@ -264,10 +266,19 @@ def crane(o, f, u, k, bone):
         for a in (.22, -.22): T_([p(a, .02), p(0, .03, .12 * q), p(0, -.18)], (.3, .1, .4), s * q - u); T_([p(a, .02), p(0, .03, .12 * q), p(0, .10)], (.3, .1, 0), s * q + u)
         T_([p(.17, .05, .02 * q), p(-.17, .05, .02 * q), p(-.10, .27, .52 * q)], (.1, .2, .6), u); T_([p(.17, .05, .02 * q), p(-.10, .27, .52 * q), p(.13, .27, .52 * q)], (.1, .6, .5), u); T_([p(.13, .27, .52 * q), p(-.10, .27, .52 * q), p(-.06, .20, 1.04 * q)], (.5, .6, 1.), u)
     T_([p(.20, -.05), p(.08, .06), p(.52, .46)], (.2, 0, .4), s); T_([p(.52, .46), p(.46, .39), p(.70, .34)], (.4, .4, 1.), s); T_([p(-.20, -.05), p(-.08, .06), p(-.62, .42)], (.2, 0, 1.), s)
-RC, RR = V(0, 1.66, -.10), 1.95; E1, E2 = X_, V(0, .8, -.6); EN = np.cross(E1, E2)
-NC = 13
+RC = V(0, 1.62, -.10); E1, E2 = X_, unit(V(0, .8, -.6)); EN = np.cross(E1, E2); air = Air(K); TU = 1.22
+RAD = pch([0, .10, .22, .36, .62, .85, TU], [.42, .86, 1.30, 1.62, 1.86, 1.92, 1.94]); PH = lambda t: rad(34 - 360 * np.asarray(t))
+def sp(t, dr=0., dn=0.): t = np.asarray(t, float); a = PH(t); return RC + (E1 * np.cos(a)[..., None] + E2 * np.sin(a)[..., None]) * (RAD(t) + dr)[..., None] + EN * np.asarray(dn + .10 * np.sin(2 * PI * t))[..., None]
+def spw(t, k): a = PH(np.asarray(t, float)); return (E1 * np.cos(a)[:, None] + E2 * np.sin(a)[:, None]) * np.cos(k)[:, None] + EN * np.sin(k)[:, None]
+t_ = np.linspace(0, TU, 220); mid_ = sp(np.linspace(0, 1, 60)).mean(0); RW = air.bone('ringW', 'chest', mid_)
+air.band(sp(t_), spw(t_, rad(14 - 24 * np.sin(2 * PI * t_))), [.08, .19, .25, .27, .26, .22, .10], RW, e0=.27, arc=.30, streaks=3.2, ends=(.07, .24), nx=13, m=170)
+NC = 15
 for i in range(NC):
-    an = 90 - 12.5 - 360 * i / NC - 13 * (i == 4); k = lerp(.150, .190, smooth(1., -.9, np.sin(rad(an)))) * (1.06, .92, 1.)[i % 3]; a = rad(an); r = E1 * np.cos(a) + E2 * np.sin(a); f = E1 * np.sin(a) - E2 * np.cos(a); bn = B(f'orb{i + 1}', 'chest', RC + r * RR); crane(RC + r * (RR + .035 * (-1) ** i + .12 * (i == 4)), f + r * .10 * (-1) ** i, EN * .80 + r * -.30 + V(0, .35, 0), k, bn)
+    t = .085 + (TU - .13) * (i / (NC - 1)) ** .86; e = .004; f = sp(t + e) - sp(t - e); k = lerp(.070, .190, smooth(0, .42, t)) * (1.05, .90, 1.)[i % 3]; o = sp(t, .07 * (-1) ** i, .03); a = PH(t); r = E1 * np.cos(a) + E2 * np.sin(a); crane(o, f + r * .1 * (-1) ** i, EN * .8 - r * .3 + V(0, .35, 0), k, RW)
+# small clouds where the wing tips cut the air, and the ground stirs before a foot has touched it
+for u, L2, k in ((1., 1.13, 1.), (.62, 1.14, .85)): o = root(u) + wdir(u) * float(LEN(u)) * L2 - n_ * .06; q = np.cross(wdir(u), n_); air.puff([(o, .115 * k), (o + q * .125 * k, .080 * k), (o - q * .135 * k, .074 * k), (o + q * .215 * k, .046 * k), (o - q * .225 * k - wdir(u) * .02, .044 * k), (o + wdir(u) * .080 * k + q * .03, .070 * k)], 'veilR', e0=.20, e1=.92, tris=900, seed=int(u * 100))
+FO = V(-.02, .055, .06); air.ring(FO, (0, 1, 0), .50, .120, 'ring1', 'root', flare=.62, turn=1.25, e0=.34, streaks=2.4, nx=9, m=64); air.ring(FO + V(0, .15, 0), (0, 1, 0), .32, .085, 'ring2', 'root', flare=.45, turn=1.2, start=2.4, e0=.38, streaks=2., nx=9, m=48, seed=.3)
+for i in range(7): a = 2 * PI * i / 7 + .3; o = FO + V(np.cos(a), .0, np.sin(a)) * (.46 + .05 * (-1) ** i) + V(0, .05 + .05 * (i % 3), 0); K.kite(o, V(-np.sin(a), .25 * (-1) ** i, np.cos(a)), V(np.cos(a) * .4, 1, np.sin(a) * .4), .085, .024, 'loose', 'ring1', cam=.010, wide=.45, root=.0, mirror=False)
 # ---- legs: folded white thighs, then thin shanks dipped in ink
 LEG = [c - fw * .02 - up * .10 + X_ * .085, V(.108, .975, .130), V(.104, .560, -.020), V(.100, .046, .030)]
 for q, s_ in ((-1, 'L'), (1, 'R')):
@@ -296,7 +307,7 @@ def blush(A, N, q, P): return .55 * smooth(.075, .02, np.linalg.norm((np.c_[np.a
 K.coat(WHITE, '#f3f1fd', '#dcdcf6', 'feather', .045, marks=[lamp, legs, dawn, blush, STROKE, K.m_lid('#141650', .004, .012, .6)], sizef=lambda p: np.where(p[:, 1] < .62, .020, np.where(np.linalg.norm(p - hc, axis=1) < .2, .015, np.where(p[:, 1] > 1.52, .022, .040))), tone=.06, gap=.15)
 K.shade = (.72, .74, .95)
 # ---- pose: the dance. Standing on the left leg, the right one drawn up, head bowed and turned to you
-K.pose = dict(hips=[0, 0, 0], neck=[.02, .0, 0], neck1=[.02, -.02, 0], neck2=[.06, -.04, .02], head=[.16, .02, .06], baL=[0, 0, -.115], bdL=[0, 0, .115], baR=[-.90, 0, .05], bbR=[-1.12, 0, 0], bcR=[2.10, 0, 0], bdR=[1.15, 0, 0], tail0=[0, 0, 0]); K.alive = .04
+K.pose = dict(hips=[0, 0, 0], neck=[.02, .0, 0], neck1=[.02, -.02, 0], neck2=[.06, -.04, .02], head=[.16, .02, .06], baL=[0, 0, -.115], bdL=[0, 0, .115], baR=[-.90, 0, .05], bbR=[-1.12, 0, 0], bcR=[2.10, 0, 0], bdR=[1.15, 0, 0], tail0=[0, 0, 0]); K.alive = .04; K.lift = .11
 from wonder import wonder
-wonder(K, ends=[(f'rib{q}{i}', .74) for q in 'AB' for i in range(4)], into='paper', shed=['loose'], flow=[f'rib{q}{i}' for q in 'AB' for i in range(4)], trace='light')
+wonder(K, ends=[(f'rib{q}{i}', .74) for q in 'AB' for i in range(4)] + [air.fade], into='mist', shed=['loose'], flow=[f'rib{q}{i}' for q in 'AB' for i in range(4)], trace='mist', colors=['#2c62b0', '#a9d3fb', '#ffffff'])
 K.save(tris=52000)

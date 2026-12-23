@@ -1,14 +1,17 @@
 """EARTH 3. PANGODA, the Rolling Roof. A roof that came alive and took the shape of a pangolin. For nine nights it lay on a little house with a family of mice
-inside, and it has kept the house: its body is a paper lantern, and the coat is five tiers of glazed tiles that hang in the air round it and never touch it.
+inside, and it has kept the house: its body is a paper lantern, and the coat is five tiers of carved green stone that hang in the air round it.
+Power: the two great digging picks of black stone with amber light in their cracks. When they come down the ground opens like a termite hill and earth, boulders
+and tiles lose their weight and hang round it (attack: Mound Breaker). Even at rest the floor under its feet is broken and pebbles rise out of the light.
 Warm light shines out between them; there is a row of tiny windows under every eave; the shadows of the mice move on its belly.
 Outline: a tower of upswept roofs, widest at the ground, with a shy long face looking out from under the smallest one. The tail is the stairway down, step by
 step, and its end is still rolled up like a carpet: the spiked wheel it becomes when it rolls. Nine loose tiles, one for each night, circle it: the ring.
-Eyes: two lanterns, the pupil is a dark room with one small flame in it. Earth: everything is fired clay under green and honey-coloured glaze.
-Motif: the upturned tile in three sizes (roofs, steps, loose tiles). 60 deep green glaze / 30 amber light / 10 pale celadon face and hands."""
+Eyes: two lanterns, the pupil is a dark room with one small flame in it. Earth: everything is heavy: stone tiles with broken edges and moss, clods of soil, boulders.
+Motif: the upturned tile in three sizes (roofs, steps, loose tiles). 60 deep green stone / 25 amber light / 15 soil, moss and pale celadon face."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-import hero
+import hero, earthkit as ek
 from plans import *
 GLOW = '#ffb23e'; DR = bool(os.environ.get('DRAFT')); QK = float(os.environ.get('QK', 0)); X = hexc
+STONE = []
 def abx(P): return np.c_[np.abs(P[:, 0]), P[:, 1:]]
 def lamp_eye(x, y, shape, lash='#06201c', edge=.07, **_):
     """A lantern for an eye: ribbed amber paper round a dark room, and in the room one small flame."""
@@ -24,11 +27,19 @@ class Roof(Beast):
         """Same as the library one, but all rays in one go."""
         t = np.linspace(.16, -.16, 220) * s.H; q = np.asarray(q, float); f = field(A, (q[:, None] + d * t[None, :, None]).reshape(-1, 3)).reshape(len(q), -1) < 0; i = np.argmax(f, 1); return q + d * np.where(f.any(1), t[i], 0.)[:, None]
     def _pal(s, p, t, x, P, N, wob=0.):
-        """Glazed clay: dark and deep where the glaze pooled under the neighbour, green on the tile, honey where it ran thin over the edge. Fine crackle."""
+        """Heavy green stone: pale veins, a carved border and rib, chipped edges that show the raw stone, moss where rain would lie, amber light in a few cracks."""
         if not p.get('tile'): return super()._pal(p, t, x, P, N, wob)
-        e = np.maximum(t, .50 * t + .56 * x ** 2.4); w = noise3(P, 7., 3) - .5; c = ramp(p['c'], np.clip(e + .22 * w, 0, 1)); rn = np.exp(-(((x * 3.2 + 2.2 * w) % 1) - .5) ** 2 / .02) * smooth(.45, .75, t) * smooth(.98, .86, t); c = mix(c, hexc(p['c'][-1]), rn * .22)      # runs of glaze
-        l, _, _ = cracks(P, .017, 5, .4, .05); c = c * (1 - .16 * l * smooth(.3, .6, t))[:, None]; rb = smooth(.75, .1, x) * smooth(.12, .4, t); c = c * (.80 + .34 * rb)[:, None]; ed = smooth(.895, .97, e); c = mix(c, hexc(p['rim']), ed * .92); c = c * (1 - .60 * smooth(.36, .10, t))[:, None]
-        return c, .0014 * w + .0012 * ed, np.full(len(t), p['rough']), hexc(p['rim']) * (ed * p.get('edge_glow', .10))[:, None]
+        e = np.maximum(t, .50 * t + .56 * x ** 2.4); w = noise3(P, 7., 3) - .5; g = noise3(P, 42., 3) - .5; c = ramp(p['c'], np.clip(.12 + .62 * e + .60 * w + .34 * g, 0, 1)); vn = np.exp(-((noise3(P * V(1, .6, 1) + 9, 5., 4) - .5) / .010) ** 2); c = mix(c, X('#a5d8ac'), vn * .42)
+        gr = np.exp(-((e - .775) / .026) ** 2); rb = np.exp(-(x / .085) ** 2) * smooth(.18, .32, t) * smooth(.74, .66, t); c = c * (1 - .58 * np.maximum(gr, .75 * rb))[:, None]; h = .0030 * g - .0034 * gr - .0024 * rb
+        ch = smooth(.89, .97, e + .20 * (noise3(P, 26., 2) - .5)); c = mix(c, ramp(['#4f7a5c', '#8fb08a', '#d3dcb4'], np.clip(.5 + 1.3 * g, 0, 1)), ch * .80); h = h - .0016 * ch; c = c * (1 - .62 * smooth(.36, .10, t))[:, None]
+        m = smooth(.44, .60, .42 * N[:, 1] + 1.15 * (noise3(P + 3, 6.5, 3) - .5) + .12 * smooth(.8, .3, t)) * smooth(.12, .3, t); c = mix(c, ramp(ek.MOSS, np.clip(.42 + 1.2 * g + .5 * w, 0, 1)), m * .92); h = h + m * (.003 + .008 * g)
+        l, _, _ = cracks(P, .070, 5, .5, .05); l = l * smooth(.52, .66, noise3(P + 5, 4., 2)) * (1 - m); c = mix(c, X('#ffb23c'), l); return c, h - .002 * l, np.full(len(t), .70) + .2 * m, X('#ff9a24') * (l * 1.0)[:, None]
+    def _hard(s, k, P, sv, N, ed):
+        if k != 7: return super()._hard(k, P, sv, N, ed)
+        n = len(P); c, h, r, e = np.zeros((n, 3)), np.zeros(n), np.full(n, .7), np.zeros((n, 3)); i = np.round(sv).astype(int); o = np.argsort(i, kind='stable'); ct = np.r_[0, np.nonzero(np.diff(i[o]))[0] + 1, n]
+        for a, z in zip(ct[:-1], ct[1:]):
+            if z > a: q = o[a:z]; c[q], h[q], r[q], e[q] = STONE[i[q[0]]](P[q], N[q])
+        return c, h, r, e
     def _skin(s, P, N):
         """Pale glaze on face and hands, a lantern for a body, a cord of light for a tail."""
         c, h, r, e = super()._skin(P, N); A = abx(P); q = hq(P); n1 = noise3(A, 30., 2) - .5; c = c * (1 + .10 * n1)[:, None]; r = r * 0 + .42
@@ -44,7 +55,7 @@ H = K.H = .76; K.S, K.L, K.G, K.leg = .8, .3, .2, .3; K.hc = V(0, 1.105, .215); 
 T = K.tail = [V(0, .400, -.215), V(0, .355, -.40), V(0, .285, -.60), V(0, .222, -.80), V(0, .164, -1.00), V(0, .112, -1.20), V(0, .072, -1.38), V(0, .054, -1.54), V(0, .054, -1.66)]
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, .30, -.05]); B('spine', 'hips', [0, .48, -.05]); B('chest', 'spine', [0, .70, -.01]); B('neck', 'chest', N[0]); B('head', 'neck', h(0, -.08, -.10)); B('jaw', 'head', h(0, -.10, .04)); p = 'hips'
 for i in range(NT): p = B(f'tail{i}', p, T[i])
-F_ = [V(.120, .795, .070), V(.205, .690, .185), V(.085, .700, .315), V(.042, .735, .365)]; R_ = [V(.105, .24, .02), V(.165, .165, .115), V(.150, .075, .080), V(.150, .040, .115)]; K.fr, K.bk = F_, R_
+F_ = [V(.128, .800, .055), V(.270, .715, .110), V(.325, .792, .255), V(.338, .820, .312)]; R_ = [V(.105, .24, .02), V(.165, .165, .115), V(.150, .075, .080), V(.150, .040, .115)]; K.fr, K.bk = F_, R_
 for q, c in ((-1, 'L'), (1, 'R')):
     m = V(q, 1, 1)
     for i, z in enumerate('abc'): B('f' + z + c, 'chest' if i == 0 else 'f' + 'abc'[i - 1] + c, F_[i] * m)
@@ -74,14 +85,14 @@ for a in (-.55, 0, .55): d = V(np.sin(a + .2), 0, np.cos(a + .2)); q = V(.150, .
 K.freeze(); FULL = K.base
 def hitA(A, o, d, far=.7): d = unit(V(*d)); t = np.linspace(0, far, 260); f = field(A, V(*o) + d * t[:, None]); i = np.nonzero(f > 0)[0]; p = V(*o) + d * t[i[0] if len(i) else -1]; return p, grads(A, p[None])[0]
 # ================================================================ roof tiles
-for nm, c in (('t0', ['#031f1f', '#063b38', '#0a5a50', '#18806c']), ('t1', ['#031f1f', '#08443c', '#0f6856', '#239073']), ('t2', ['#041d20', '#06343a', '#0a4f52', '#14726c'])): K.pal(nm, c, rim='#f0a53a', rough=.50); K.pals[nm].update(tile=1, edge_glow=.10)
-for nm, c in (('e0', ['#031f1f', '#08483f', '#11705a', '#2d9a72']), ('e1', ['#031f1f', '#0a5146', '#167c62', '#3aa87a'])): K.pal(nm, c, rim='#ffbe52', rough=.48); K.pals[nm].update(tile=1, edge_glow=.22)
-K.pal('under', ['#ffe9a0', '#e08a28', '#4a2a10'], glow=(.85, .04), rough=.6); K.pal('lamp', ['#fff0b4', '#ffb640', '#c8601a'], glow=(1.05, .22), rough=.6); rng = np.random.default_rng(3); NTILE = [0]
-VT, VW = [0, .22, .50, .72, .88, .96, 1.], [.86, .96, 1., .99, .90, .70, .34]; EW = [.86, .96, 1., 1., .92, .70, .26]; EL = [.50, .84, 1., 1., .92, .70, .26]; ES = [.90, .98, 1., 1., .96, .84, .60]; SHAPE = [None]; UND = [None]
+for nm, c in (('t0', ['#0a2a22', '#125243', '#26806a', '#5fb090']), ('t1', ['#0a2c20', '#15593f', '#2c8760', '#6ab58a']), ('t2', ['#0b2526', '#134848', '#256f68', '#56a090'])): K.pal(nm, c, rim='#f0a53a', rough=.50); K.pals[nm].update(tile=1, edge_glow=.10)
+for nm, c in (('e0', ['#0a2a22', '#14594a', '#2a8a70', '#66b896']), ('e1', ['#0a2c20', '#176046', '#30906a', '#74be94'])): K.pal(nm, c, rim='#ffbe52', rough=.48); K.pals[nm].update(tile=1, edge_glow=.22)
+K.pal('under', ['#ffe9a0', '#e08a28', '#4a2a10'], glow=(.85, .04), rough=.6); K.pal('lamp', ['#fff0b4', '#ffb640', '#c8601a'], glow=(1.05, .22), rough=.6); rng = np.random.default_rng(3); rb_ = np.random.default_rng(12); NTILE = [0]; add = ek.adder(K, STONE)
+VT, VW = [0, .22, .50, .72, .88, .96, 1.], [.88, .96, 1., 1., .98, .93, .80]; EW = [.86, .96, 1., 1., .98, .92, .74]; EL = [.62, .86, 1., 1., .97, .90, .72]; ES = [.90, .98, 1., 1., .96, .84, .60]; SHAPE = [None]; UND = [None]
 def rooftile(p, f, n, L_, w, bone, eave=False, lift=.13, arch=.30, mirror=True, tip=1.):
     """One curved tile with real thickness: rooted under the skin, arched across, its pointed tip turned up."""
-    f = unit(f); n = unit(n - f * np.dot(n, f)); s_ = np.cross(f, n); nv, nx = (7, 7) if (L_ > .200 or eave) and not QK else (6, 5); hb = 0 if eave else nv // 2 - 1; v = np.linspace(0, 1, nv) ** .85; x = np.linspace(-1, 1, nx); W_ = PchipInterpolator(VT, SHAPE[0] or (EW if eave else VW))(v) * w; th = .17 * w + .0042; up = (lift * v ** 2.1 + (.20 * tip if eave else .05) * v ** 5) * L_ + .010 * L_ - .10 * L_ * (1 - v) ** 3
-    top = p + f * (v * L_ - .10 * L_)[:, None, None] + s_ * (W_[:, None] * x[None])[..., None] + n * (up[:, None] + arch * W_[:, None] * (1 - x[None] ** 2) )[..., None]; bot = top - n * (th * (1 - .55 * v))[:, None, None]
+    f = unit(f); n = unit(n - f * np.dot(n, f)); s_ = np.cross(f, n); nv, nx = (7, 7) if (L_ > .200 or eave) and not QK else (6, 5); hb = 0 if eave else nv // 2 - 1; v = np.linspace(0, 1, nv) ** .85; x = np.linspace(-1, 1, nx); W_ = PchipInterpolator(VT, SHAPE[0] or (EW if eave else VW))(v) * w; th = .27 * w + .0062; up = (lift * v ** 2.1 + (.20 * tip if eave else .05) * v ** 5) * L_ + .010 * L_ - .10 * L_ * (1 - v) ** 3
+    xm = W_[:, None] * np.repeat(x[None], nv, 0); vm = np.repeat((v * L_ - .10 * L_)[:, None], nx, 1); bite = rb_.random(); sd_ = 0 if rb_.random() < .5 else -1; k_ = rb_.integers(2, nv - 1); xm[k_, sd_] *= 1 - (rb_.uniform(.14, .34) if bite < .30 else 0.); co_ = rb_.random() < .26; xm[-1, sd_] *= .45 if co_ else 1.; vm[-1, sd_] -= L_ * (rb_.uniform(.10, .20) if co_ else 0.); hz = rb_.uniform(-1, 1, (nv, nx)) * .006 * (L_ / .15) * smooth(.1, .3, v)[:, None]; top = p + f * vm[..., None] + s_ * xm[..., None] + n * (up[:, None] + hz + arch * W_[:, None] * (1 - x[None] ** 2))[..., None]; bot = top - n * (th * (1 - .55 * v))[:, None, None]
     G = lambda a, fl: [q for i in range(hb if fl else 0, nv - 1) for j in range(nx - 1) for q in (([a + i * nx + j, a + (i + 1) * nx + j, a + i * nx + j + 1], [a + i * nx + j + 1, a + (i + 1) * nx + j, a + (i + 1) * nx + j + 1]) if not fl else ([a + i * nx + j, a + i * nx + j + 1, a + (i + 1) * nx + j], [a + i * nx + j + 1, a + (i + 1) * nx + j + 1, a + (i + 1) * nx + j]))]
     m = nv * nx; pal = f"{'e' if eave else 't'}{rng.integers(2 if eave else 3)}"; ring = [i * nx for i in range(nv)] + [(nv - 1) * nx + j for j in range(1, nx)] + [i * nx + nx - 1 for i in range(nv - 2, -1, -1)]; tv, xv = np.repeat(v, nx), np.tile(np.abs(x), nv); fT = np.array(G(0, False)); vt = top.reshape(-1, 3); nn = np.cross(vt[fT[:, 1]] - vt[fT[:, 0]], vt[fT[:, 2]] - vt[fT[:, 0]]); fl = (nn @ n).sum() < 0; fT = fT[:, ::-1] if fl else fT
     K.parts.append(((vt, fT, np.c_[tv + 2 * K.T(pal), xv]), 8, bone, mirror)); vb = bot.reshape(-1, 3); fB = np.array(G(0, True)); fB = fB[:, ::-1] if fl else fB; e = [[ring[i], ring[i + 1]] for i in range(len(ring) - 1)]; vr = np.vstack([vt[ring], vb[ring]]); k = len(ring); fR = np.array([q for i in range(k - 1) for q in ([i, i + 1, k + i], [i + 1, k + i + 1, k + i])]); c = vt.mean(0); nr = np.cross(vr[fR[:, 1]] - vr[fR[:, 0]], vr[fR[:, 2]] - vr[fR[:, 0]]); fR = fR if (nr * (vr[fR].mean(1) - c)).sum() > 0 else fR[:, ::-1]
@@ -124,10 +135,10 @@ while a < 9.2:      # the same steps, rolled up: each a little smaller, light on
     r_ = .172 - .0132 * max(a, 0); k = lerp(1., .46, max(a, 0) / 9.2); L_ = .100 * k; am = a + L_ * .42 / r_; p = spiral(max(a, 0)) if a > 0 else spiral(0) + V(0, 0, -a * r_); n = V(0, -np.cos(am), -np.sin(am)); f = V(0, -np.cos(am + .01) + np.cos(am), -np.sin(am + .01) + np.sin(am)); rooftile(SC + n * (r_ + .030 * k) - unit(f) * L_ * .36, f, n, L_, .094 * k, f'tail{NT - 1}', True, .0, -.10, False, .12); a += L_ * .80 / r_
 SHAPE[0] = None; UND[0] = None; K.pal('flame', ['#c8661a', '#ffb040', '#ffe6a0'], glow=(.5, .8), rough=.5); K.ball(spiral(9.8), .021, 'flame', f'tail{NT - 1}', mirror=False)
 # ---- nine loose tiles, one for each night
-SHAPE[0] = EL
+SHAPE[0] = EL; UND[0] = 'lamp0'
 for i in range(9):
     a = np.radians(82 + i * 33.5); o = V(np.sin(a), 0, np.cos(a)); c = V(0, .80, -.02) + o * V(.70, 0, .66) + V(0, -.17 * np.cos(a - np.radians(36)) + .035 * np.sin(i * 2.4), 0); B(f'orb{i}', 'root', c); f = unit(V(np.cos(a), .18 * np.sin(i * 1.7), -np.sin(a))); n = unit(o * .75 + V(0, .75, 0) + V(*np.sin(np.array([1.3, 2.1, 3.7]) * (i + 1))) * .22); L_ = (.170, .125, .150, .110, .165, .130, .155, .115, .140)[i]; rooftile(c - f * L_ * .4, f, n, L_, L_ * .34, f'orb{i}', True, .12, .28, False, 1.)
-SHAPE[0] = None
+SHAPE[0] = None; UND[0] = None
 # ---- small lanterns under the front corners, three sizes
 K.pal('cord', ['#0a3a32', '#1c7a5e'], rough=.6); K.pal('paper', ['#c8500e', '#ffb03a', '#ffe08a', '#ffb03a', '#c8500e'], glow=(1., 1.), rough=.6)
 for E, bn, sz in ((E2, 'veil1', .021), (E3, 'veil2', .026), (E4, 'veil3', .032)):
@@ -137,9 +148,9 @@ ua = unit(F_[1] - F_[0]); u1 = unit(V(1, .30, .30) - ua * np.dot(V(1, .30, .30),
 for i, (t, L_, w, m) in enumerate(((-.16, .082, .034, 3), (.18, .080, .032, 2), (.50, .078, .030, 3), (.80, .084, .029, 2))):
     for j in range(m): a = (j - (m - 1) / 2) * .78; d = u1 * np.cos(a) + u2 * np.sin(a); p, n = hitA(FULL, lerp(F_[0], F_[1], t), d, .3); rooftile(p + n * .004, unit(ua - n * np.dot(ua, n)), n, L_, w * 1.10, 'faR', False, .05, .16, True, .2)
 # ================================================================ claws: picks of amber
-K.pal('claw', ['#6a2a0a', '#d9701a', '#ffb842', '#fff0b8'], glow=(.05, .60), rough=.3); hd = unit(F_[3] - F_[2]); o = F_[3] + hd * .010
-for k, (dx, dy, L_, r) in enumerate(((.010, .020, .125, .0145), (.003, -.008, .155, .0170), (-.004, -.034, .115, .0135))):
-    p = o + V(dx, dy, 0); K.hard2([p - hd * .026, p + V(-.008, .010, .034), p + V(-.018, -.012, .034 + L_ * .40), p + V(-.022, -.066, .034 + L_ * .60)], [r * .95, r, r * .72, r * .06], 'claw', 'fcR', flat=.80, n=18, seg=12)
+K.pal('claw', ['#0f1a18', '#2c4038', '#5f7a68', '#a9c0a0'], glow=(.0, .0), rough=.6); hd = unit(F_[3] - F_[2]); o = F_[3]      # the source: one great pick to each hand, two short ones beside it
+ek.pick(add, [o - hd * .045, o + V(.002, .050, .050), o + V(.004, .075, .160), o + V(.000, .035, .275), o + V(-.008, -.070, .365), o + V(-.012, -.160, .395)], [.026, .050, .052, .042, .026, .002], 'fcR', rows=11, seg=7, seed=1)
+for k, (dx, dy, L_, r) in enumerate(((.046, -.012, .118, .021), (-.044, -.014, .118, .021))): p = o + V(dx, dy, 0); ek.pick(add, [p - hd * .034, p + V(dx * .10, .020, .040), p + V(dx * .16, .002, .040 + L_ * .50), p + V(dx * .10, -.075, .030 + L_ * .84)], [.017, r, r * .74, .001], 'fcR', rows=7, seg=6, seed=3 + k)
 for q, d in FT: K.hard2([q - d * .010 + V(0, .006, 0), q + d * .026 + V(0, .006, 0), q + d * .054 - V(0, .014, 0)], [.0155, .0160, .003], 'claw', 'bcR', flat=1.15, n=10, seg=10)
 # ================================================================ the lantern: paper in front, a wall with windows at the sides and behind
 def mouse(x, y, s_, look=1):
@@ -180,16 +191,23 @@ gs = .0028 if not QK else .005; gx, gy = np.arange(-.19, .20, gs), np.arange(.30
 zt = np.linspace(.05, .30, 120); hz = np.array([zt[np.argmax(field(CORE, np.c_[np.full(120, x), np.full(120, y), zt]) > 0)] for x, y in pt]); hz = np.array([np.interp(0, field(CORE, np.c_[np.full(5, x), np.full(5, y), z + np.linspace(-.004, .003, 5)]), z + np.linspace(-.004, .003, 5)) for (x, y), z in zip(pt, hz)]); sv = np.c_[pt, hz + .0030]; f3 = tr; nn = np.cross(sv[f3[:, 1]] - sv[f3[:, 0]], sv[f3[:, 2]] - sv[f3[:, 0]]); f3 = np.where(nn[:, 2:] > 0, f3, f3[:, ::-1]); K.pal('shade', ['#a8480f', '#5a1d07', '#3a1005'], glow=(.30, .0), rough=.8); td = np.clip(-scene(pt[:, 0], pt[:, 1]) / .014, 0, 1); YB = [('hips', .0, .40), ('spine', .40, 9.)]; K.parts.append(((sv, f3, np.c_[td + 2 * K.T('shade'), td * 0]), 8, 'spine', False)); print('shadow tris', len(f3))
 q = K.hit(V(.044, .322 + .083, .0), V(0, 0, 1), .5)[0]; K.pal('flame2', ['#ffd060', '#fffbe0'], glow=(1.4, 1.6), rough=.5); K.ball(q + V(0, 0, .001), .0075, 'flame2', 'spine', mirror=False, sq=(.75, 1.5, .5))
 # ================================================================ skin: celadon, honey on the cheeks, a green tear line from the eye down the nose
+# ================================================================ earth without weight: boulders and clods hang in the gaps between the tiers, the floor is broken open
+def tilt_out(a): return V(np.sin(a), 0, -np.cos(a))
+HANG = [(118, .745, .345, .050, 'stone', 'chest'), (62, .770, .330, .040, 'clod', 'chest'), (-100, .755, .350, .056, 'clod', 'chest'), (-35, .750, .330, .040, 'stone', 'chest'), (100, .520, .455, .070, 'clod', 'spine'), (42, .500, .440, .052, 'stone', 'spine'), (-118, .515, .450, .066, 'stone', 'spine'), (-62, .500, .455, .058, 'clod', 'spine'),
+        (122, .285, .545, .084, 'stone', 'hips'), (74, .270, .565, .060, 'clod', 'hips'), (-94, .285, .570, .092, 'clod', 'hips'), (-128, .270, .520, .050, 'stone', 'hips'), (105, .080, .640, .060, 'stone', 'root'), (-112, .090, .640, .070, 'stone', 'root'), (30, .110, .600, .056, 'clod', 'root'), (-150, .420, .520, .040, 'stone', 'spine')]
+for i, (a, y, r_, z, kd, bn) in enumerate(HANG): c = tilt_out(np.radians(a)) * r_ + V(0, y, -.03); B(f'veil{i + 5}', bn, c); ek.rock(add, c, z, f'veil{i + 5}', seed=i + 21, kind=kd, sq=(1, .78, .90) if kd == 'stone' else (1.15, .52, .95), crack=.8 if z > .065 and kd == 'stone' else 0.)
+B('perch', 'root', [0, 0, 0]); ek.ground(add, [(.15, .11), (-.15, .11)], R=.80, centre=(0, .04), seed=5, n=84, green=.18)
+ek.pebbles(add, 20, R=(.28, .72), y=(.03, .50), centre=(0, .10), seed=9, keepout=lambda p: (abs(p[0]) < .24 and p[2] > -.1 and p[1] > .20) or (np.hypot(p[0], p[2]) < .46 and p[1] > .12 and p[2] < .15))
 K.coat('#0f4a40', '#1b6a58', '#8fcfa8', 'plain', .050, 1., tone=.10, rough=.4, nose=None, under=lambda A, N: 0 * A[:, 0], marks=[
     (lambda A, N, q, P: (smooth(.88, 1.00, A[:, 1]) * smooth(-.12, .02, q[:, 2]), '#dcf3d8', 0.)), K.m_head('#f3fbe4', (.05, -.05, .20), (.13, .11, .18), .8), K.m_head('#a6dcb8', (0, -.095, .42), (.08, .07, .10), .8), K.m_head('#17483e', (0, -.130, .495), (.050, .042, .034), .3),
     (lambda A, N, q, P: (smooth(1.25, .80, np.linalg.norm((q - V(*EO)) / V(.135, .125, .135), axis=1)), '#125a4a', 0.)), K.m_head('#ffb25a', (.150, -.095, .070), (.050, .036, .070), .8),
-    (lambda A, N, q, P: (smooth(.03, .10, (A - F_[1]) @ unit(F_[2] - F_[1])) * (A[:, 2] > .16) * (A[:, 1] > .60) * (A[:, 1] < .86), '#cdebcd', 0.)), (lambda A, N, q, P: (smooth(.115, .055, A[:, 1]) * (A[:, 2] > -.02) * (A[:, 0] > .05), '#bfe3c4', 0.))])
+    (lambda A, N, q, P: (smooth(.03, .10, (A - F_[1]) @ unit(F_[2] - F_[1])) * (A[:, 2] > .16) * (A[:, 1] > .60) * (A[:, 1] < .86), '#cdebcd', 0.)), (lambda A, N, q, P: (smooth(.115, .055, A[:, 1]) * (A[:, 2] > -.02) * (A[:, 0] > .05), '#bfe3c4', 0.)), (lambda A, N, q, P: (smooth(.17, .03, np.linalg.norm(A - F_[3], axis=1)) * .85, '#ffb04a', .22))])
 # ================================================================ pose: hands folded, looks past you; the stairs lie round it and end in the wheel
 ry = lambda a: rot(0, np.degrees(a)); rz = lambda a: rot(0, 0, np.degrees(a))
 def eul(R): y = np.arcsin(-R[2, 0]); return [float(np.arctan2(R[2, 1], R[2, 2])), float(y), float(np.arctan2(R[1, 0], R[0, 0]))]
 P_ = dict(spine=[.02, .02, 0], chest=[.03, .03, 0], neck=[.06, -.02, 0], head=[.16, -.05, -.08]); YW = np.array([.70, .66, .58, .48, .34, .20, .10, .05, .05]); G_ = np.eye(3)
 for i in range(NT): Gi = ry(YW[:i + 1].sum()); P_[f'tail{i}'] = eul(Gi @ G_.T); G_ = Gi
-K.pose = P_; print('tile tris', NTILE[0])
+K.pose = P_; print('tile tris', NTILE[0], 'hard tris', sum(len(q[0][1]) * (1 + bool(q[3])) for q in K.parts), 'parts', len(K.parts))
 from wonder import wonder
-wonder(K, trace='light')      # its own glow, the turning roofs and the circling tiles are the magic; its steps leave lamplight
+wonder(K, trace='dust')      # its own glow, the turning roofs and the circling tiles are the magic; its steps leave lamplight
 K.save(res=.0056, tris=40000)

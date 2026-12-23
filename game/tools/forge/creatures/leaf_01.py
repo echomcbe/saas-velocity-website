@@ -100,11 +100,13 @@ K.freeze()
 def mesh(v, f, t, x, pal, bone, mir): K.parts.append(((v, f, np.c_[np.clip(t, 0, 1) * .98 + 2 * K.T(pal), x]), 8, bone, bool(mir)))
 def turnout(v, F, c0): z = v[F[0]]; return F if np.cross(z[1] - z[0], z[2] - z[0]) @ (z.mean(0) - c0) > 0 else F[:, ::-1]
 LP = ([0, .07, .20, .38, .58, .78, .92, 1.], [.10, .42, .80, 1., .92, .58, .24, .0])
-def leafg(path, nrm, W, pal, bone, mir=False, fold=.22, sweep=.35, wave=.05, veins=6, m=14, w=7, prof=LP, thick=.004):
+def leafg(path, nrm, W, pal, bone, mir=False, fold=.22, sweep=.35, wave=.05, veins=6, m=14, w=7, prof=LP, thick=.004, rim_=True):
     """A free leaf or petal along a path; nrm: where its face looks."""
     M = catmull(path, m); t = np.linspace(0, 1, m); T = unit3(np.gradient(M, axis=0)); N = np.broadcast_to(np.asarray(nrm, float), T.shape); N = unit3(N - T * (T * N).sum(1)[:, None]); S = np.cross(T, N); s = np.linspace(-1, 1, w); wd = W * np.interp(t, *prof)[:, None]; a_ = np.abs(s)[None]; g = M[:, None] + S[:, None] * (s[None] * wd * (1 + wave * np.cos(2 * pi * veins * t)[:, None] * a_ ** 2))[..., None] + T[:, None] * (a_ ** 1.4 * wd * sweep)[..., None] + N[:, None] * (a_ * wd * fold + wave * .5 * W * np.sin(2 * pi * veins * t)[:, None] * a_ ** 2)[..., None]
     n = unit3(np.cross(np.gradient(g, axis=0), np.gradient(g, axis=1))); n[0], n[-1] = n[1], n[-2]; tk = thick * np.minimum(1, 4 * (1 - t) + .15)[:, None, None]; v = np.vstack([(g + n * tk / 2).reshape(-1, 3), (g - n * tk / 2).reshape(-1, 3)]); i, j = np.meshgrid(np.arange(m - 1), np.arange(w - 1), indexing='ij'); a = (i * w + j).ravel(); F = np.vstack([np.c_[a, a + w, a + 1], np.c_[a + 1, a + w, a + w + 1]]); k = len(a) // 2; z = v[F[k]]; F = F if np.cross(z[1] - z[0], z[2] - z[0]) @ n.reshape(-1, 3)[F[k, 0]] > 0 else F[:, ::-1]
-    Q = m * w; rim = np.r_[np.arange(m) * w, (m - 1) * w + np.arange(1, w), (np.arange(m) * w + w - 1)[::-1][1:], np.arange(1, w - 1)[::-1]]; q = np.roll(rim, -1); R = turnout(v, np.vstack([np.c_[rim, q, rim + Q], np.c_[q, q + Q, rim + Q]]), g.reshape(-1, 3).mean(0)); mesh(v, np.vstack([F, F[:, ::-1] + Q, R]), np.tile(np.repeat(t, w), 2), np.tile(np.linspace(0, 1, w), 2 * m), pal, bone, mir)
+    Q = m * w
+    if not rim_: return mesh(v, np.vstack([F, F[:, ::-1] + Q]), np.tile(np.repeat(t, w), 2), np.tile(np.linspace(0, 1, w), 2 * m), pal, bone, mir)
+    rim = np.r_[np.arange(m) * w, (m - 1) * w + np.arange(1, w), (np.arange(m) * w + w - 1)[::-1][1:], np.arange(1, w - 1)[::-1]]; q = np.roll(rim, -1); R = turnout(v, np.vstack([np.c_[rim, q, rim + Q], np.c_[q, q + Q, rim + Q]]), g.reshape(-1, 3).mean(0)); mesh(v, np.vstack([F, F[:, ::-1] + Q, R]), np.tile(np.repeat(t, w), 2), np.tile(np.linspace(0, 1, w), 2 * m), pal, bone, mir)
 def tube(pts, rad, pal, bone, n=20, seg=8, mir=False, t0=0., t1=1.):
     C = catmull(pts, n) if len(pts) != n else np.asarray(pts, float); T = unit3(np.gradient(C, axis=0)); t = np.linspace(0, 1, n); R = np.interp(t, np.linspace(0, 1, len(rad)), rad); A = [unit(np.cross(T[0], V(.13, .2, 1)))]
     for i in range(1, n): A.append(unit(A[-1] - T[i] * np.dot(A[-1], T[i])))
@@ -114,8 +116,8 @@ PET = ([0, .22, .55, .80, .93, 1], [.16, .55, .98, 1., .72, .30])
 def blossom(p, face, R_, bone='head', mir=True, spin=0., cup=.30, fine=False):
     n = unit(V(*face)); u = unit(np.cross(V(0, 1, .1), n)); w = np.cross(n, u); p = np.asarray(p, float)
     for lay in range(2 if fine else 1):
-        for i in range(5): a = spin + (i + .5 * lay) * 2 * pi / 5; d = u * np.cos(a) + w * np.sin(a); s_ = R_ * (1 - .30 * lay); o = p + n * .10 * R_ * lay; leafg([o + d * R_ * .04, o + d * s_ * .38 + n * s_ * cup * .20, o + d * s_ * .74 + n * s_ * cup * .75, o + d * s_ * 1.02 + n * s_ * cup * .95], n - d * .2, s_ * .40, 'petal', bone, mir, -.16, .10, .02, 2, 7 if fine else 4, 5 if fine else 4, PET, .003)
-    egg(p + n * R_ * .10, V(1, .62, 1) * R_ * .17, 'heart', bone, mir, n, 5, 7)
+        for i in range(5): a = spin + (i + .5 * lay) * 2 * pi / 5; d = u * np.cos(a) + w * np.sin(a); s_ = R_ * (1 - .30 * lay); o = p + n * .10 * R_ * lay; leafg([o + d * R_ * .04, o + d * s_ * .38 + n * s_ * cup * .20, o + d * s_ * .74 + n * s_ * cup * .75, o + d * s_ * 1.02 + n * s_ * cup * .95], n - d * .2, s_ * .40, 'petal', bone, mir, -.16, .10, .02, 2, 7 if fine else 4, 5 if fine else 3, PET, .0016, fine)
+    egg(p + n * R_ * .10, V(1, .62, 1) * R_ * .17, 'heart', bone, mir, n, 7 if fine else 4, 10 if fine else 5)
 def settle(C, off, pull=.05):
     """Lays a path on the finished body: pushes it out where it is too deep, pulls it in where it floats too far."""
     C = np.array(C, float); e_ = .004
@@ -123,14 +125,14 @@ def settle(C, off, pull=.05):
     return C, g
 def lay(P, off, n=11, up=.012):
     """Few points are laid on the body, a smooth curve goes through them; the tip lifts off."""
-    C, g = settle(P[1:], off, .02); C[0] = lerp(C[0], P[1], .5); C[1:-1] = .5 * C[1:-1] + .25 * (C[:-2] + C[2:]); C[-1] += g[-1] * up * 2.2; C[-2] += g[-2] * up * .5; C[:, 0] = np.maximum(C[:, 0], .003); return catmull(np.vstack([P[:1], C]), n), np.vstack([g[:1], g])
+    P = np.vstack([P[:1], catmull(P[1:], 8)]); C, g = settle(P[1:], off, .02); C[1:-1] = .5 * C[1:-1] + .25 * (C[:-2] + C[2:]); C[0] = lerp(C[0], P[1], .5); C[1:-1] = .5 * C[1:-1] + .25 * (C[:-2] + C[2:]); C[-1] += g[-1] * up * 2.2; C[-2] += g[-2] * up * .5; C[:, 0] = np.maximum(C[:, 0], .003); return catmull(np.vstack([P[:1], C]), n), np.vstack([g[:1], g])
 def lock(P, nrm, W, pal, bone, mir=True, flat=.42, n=11, seg=7, root=.55, tw=0.):
     """One heavy, soft lock of hair: lens shaped, thick in the middle, runs out to a point."""
     C = catmull(P, n); T = unit3(np.gradient(C, axis=0)); N = np.broadcast_to(np.asarray(nrm, float), T.shape) if np.ndim(nrm) == 1 else np.stack([np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(nrm)), nrm[:, i]) for i in range(3)], 1); N = unit3(N - T * (T * N).sum(1)[:, None]); S = np.cross(T, N); t = np.linspace(0, 1, n); R = W * np.interp(t, [0, .15, .38, .62, .84, 1], [root, .82, 1., .78, .36, .012]); a = np.arange(seg) / seg * 2 * pi; ca, sa = np.cos(a), np.sin(a); v = (C[:, None] + S[:, None] * (ca[None] * R[:, None])[..., None] + N[:, None] * (np.sign(sa) * np.abs(sa) ** 1.3 * R[:, None] * flat * np.where(sa > 0, 1.25, .6))[..., None]).reshape(-1, 3); F = np.array([q for i in range(n - 1) for j in range(seg) for q in ([i * seg + j, (i + 1) * seg + j, i * seg + (j + 1) % seg], [i * seg + (j + 1) % seg, (i + 1) * seg + j, (i + 1) * seg + (j + 1) % seg])]); mesh(v, turnout(v, F, C[0]), np.repeat(t, seg), np.tile(.5 + .5 * ca * .98, n), pal, bone, mir)
 # ------------------------------------------------------------------ mane: falls from jaw and crest, long over the breast, and frames the hollow like a curtain
 NL = catmull([V(0, 1.54, .22), NK[0], NK[1], NK[2], K.hc + V(0, -.02, -.10)], 60)
 def nring(t, a, far=.6): j = t * 59; o = V(*[np.interp(j, np.arange(60), NL[:, i]) for i in range(3)]); T = unit(NL[min(59, int(j) + 2)] - NL[max(0, int(j) - 2)]); U = unit(V(0, 0, -1) + T * T[2]); d = U * np.cos(a) + V(1, 0, 0) * np.sin(a); p, n = K.hit(o, d, far); return p, n, T
-for row, (t, L_, n_, W) in enumerate(((.95, .34, 7, .042), (.83, .42, 8, .046), (.70, .46, 8, .050), (.56, .46, 8, .052), (.42, .44, 8, .054), (.28, .42, 7, .054))):
+for row, (t, L_, n_, W) in enumerate(((.95, .34, 7, .042), (.83, .42, 8, .046), (.70, .46, 8, .050), (.56, .46, 8, .052), (.42, .44, 8, .054), (.28, .34, 7, .054))):
     for i in range(n_):
         a = (i + (.5 if row % 2 else .08)) / n_ * pi * .985; fr = smooth(1.9, 2.9, a)
         if row > 2 and fr > .15: continue   # the hollow stays open
@@ -144,10 +146,10 @@ for row, (y, L_, n_, W) in enumerate(((1.66, .80, 6, .050), (1.56, .82, 7, .052)
         P = np.array([p - n * .035 + V(0, .13, .05), p - n * .006 + V(0, .03, .01), lerp(p, E0, .36) + V(.05 * (1 - bk), .060, 0), lerp(p, E0, .72) + V(.015, .005 + wv, 0), E0 + V(0, -.075 + wv, .035)]); C, g = lay(P, .014 + .010 * (3 - row), 13, .010); lock(C, g, W * rr.uniform(.8, 1.2), 'cape', 'chest' if i < 3 else 'spine', n=13, root=.12)
 # ------------------------------------------------------------------ tail: a willow curtain
 JOBS = []; TT = unit3(np.gradient(TP, axis=0))
-for row in range(9):
-    t = .03 + row * .098; j = int(t * 63); T = TT[j]; U = unit(np.cross(T, V(1, 0, 0)));
-    for i in range(5):
-        a = (i + .5 * (row % 2)) / 4.5 * pi; d = U * np.cos(a) + V(1, 0, 0) * np.sin(a); rd = np.interp(t, [0, .3, 1], [.050, .060, .026]); L_ = np.interp(t, [0, .5, 1], [.40, .46, .40]) * rr.uniform(.85, 1.15); j2 = lambda k: TP[min(63, int(j + k * L_ / 1.75 * 63))] + (TT[63] * max(0, j + k * L_ / 1.75 * 63 - 63) / 63 * 1.75); sp = V(np.sin(a), 0, 0); wv = rr.uniform(-.03, .03); P = [TP[j] + d * rd * .5, j2(.3) + d * (rd + .012), j2(.65) + d * (rd * .9 + .018) + sp * (.02 + .5 * wv), j2(1.) + d * (.02 + .02 * (i % 2)) + sp * (.035 + wv)]; P = np.array(P); P[:, 0] = np.maximum(P[:, 0], .003); lock(P, d, .040 * rr.uniform(.85, 1.15), 'tailh', tb(min(.99, t + .06)), True, .45, 10, 7)
+for row in range(8):
+    t = .05 + row * .110; j = int(t * 63); T = TT[j]; U = unit(np.cross(T, V(1, 0, 0)));
+    for i in range(4 if row < 3 else 5):
+        a = (i + .5 * (row % 2)) / (3.5 if row < 3 else 4.5) * pi; d = U * np.cos(a) + V(1, 0, 0) * np.sin(a); rd = np.interp(t, [0, .3, 1], [.050, .060, .026]); L_ = np.interp(t, [0, .5, 1], [.40, .46, .40]) * rr.uniform(.85, 1.15); j2 = lambda k: TP[min(63, int(j + k * L_ / 1.75 * 63))] + (TT[63] * max(0, j + k * L_ / 1.75 * 63 - 63) / 63 * 1.75); sp = V(np.sin(a), 0, 0); wv = rr.uniform(-.03, .03); P = [TP[j] + d * rd * .5, j2(.3) + d * (rd + .012), j2(.65) + d * (rd * .9 + .018) + sp * (.02 + .5 * wv), j2(1.) + d * (.02 + .02 * (i % 2)) + sp * (.035 + wv)]; P = np.array(P); P[:, 0] = np.maximum(P[:, 0], .003); lock(P, d, .040 * rr.uniform(.85, 1.15), 'tailh', tb(min(.99, t + .06)), True, .45, 9, 6)
 for t, a, R_ in ((.02, .3, .078), (.02, 1.3, .080), (.09, .8, .080), (.10, 1.9, .072), (.17, .35, .076), (.18, 1.35, .074), (.26, .8, .070), (.27, 2.1, .062), (.35, .3, .064), (.37, 1.4, .062), (.46, .8, .056), (.48, 2.2, .048), (.57, .4, .050), (.60, 1.6, .046), (.70, .9, .042), (.80, 1.7, .036), (.88, .6, .032)): j = int(t * 63); U = unit(np.cross(TT[j], V(1, 0, 0))); d = unit(U * np.cos(a) + V(1, 0, 0) * np.sin(a)); JOBS.append((TP[j] + d * np.interp(t, [0, .3, 1], [.075, .095, .085]), d + V(0, .15, 0), R_, tb(t)))
 BLC = []
 for i in range(420):   # even points over haunch and thigh, no two too close
@@ -167,18 +169,18 @@ def ring(deg, dr=0., dz=0.): a = np.radians(deg); return CC + EX * (RX + dr) * n
 rad_ = lambda deg: EX * np.sin(np.radians(deg)) - EY * np.cos(np.radians(deg)); tan_ = lambda deg: EX * np.cos(np.radians(deg)) + EY * np.sin(np.radians(deg))
 RC = catmull([B0 - EY * .05, B0 + EX * .018 + EY * .035, B0 + EX * .085 + EY * .070] + [ring(q) for q in (26, 45, 65, 85, 105, 125, 145, 163, 181)], 90)
 for k, r0 in ((0, .046), (1, .042), (2, .036)):   # three strands
-    C = np.array([rope(RC, [.016, .034, .040, .036, .030, .022, .010], k * 120, 3.6, u) for u in np.linspace(0, 1, 74)]); tube(C, [r0 * 1.15, r0 * 1.08, r0, r0 * .82, r0 * .64, r0 * .46, r0 * .20], 'twig', 'head', 74, 8, True, .0, .75)
+    C = np.array([rope(RC, [.016, .034, .040, .036, .030, .022, .010], k * 120, 3.6, u) for u in np.linspace(0, 1, 60)]); tube(C, [r0 * 1.15, r0 * 1.08, r0, r0 * .82, r0 * .64, r0 * .46, r0 * .20], 'twig', 'head', 60, 7, True, .0, .75)
 def twig(p, d0, d1, l, r0, n=12): d0, d1 = unit(d0), unit(d1); return tube([p - d0 * r0, p + d0 * l * .35, p + d0 * l * .62 + d1 * l * .14, p + d0 * l * .74 + d1 * l * .45], [r0, r0 * .75, r0 * .5, .003], 'twig', 'head', n, 6, True, .35, 1.)
 near = lambda deg: RC[int(np.argmin(np.linalg.norm(RC - ring(deg), axis=1)))]
 for deg, l, r0 in ((30, .30, .030), (52, .46, .030), (76, .52, .028), (100, .44, .024), (123, .34, .020), (146, .25, .016), (166, .17, .012)):   # the crown of a tree: all twigs rise
     p = near(deg); C, T, _ = twig(p, rad_(deg) + tan_(deg) * .25 + EZ * .10, tan_(deg) * .5 + rad_(deg) * .45 + EY * .9, l, r0)
     C2, T2, _ = twig(C[5], T[5] * .6 + rad_(deg) * .6 - EY * .15 + EZ * .3, EY * .6 + rad_(deg) * .7, l * .42, r0 * .5, 9)
     for q, D, s_ in ((C[-1], T[-1], 1.), (C2[-1], T2[-1], .85)): blossom(q - D * .004, D * .55 + EZ * .9, .058 * s_ * (1 if l < .3 else 1.15), 'head', True, deg)
-    for q, sg in ((7, 1), (9, -1)): d = unit(T[q] + tan_(deg) * sg * .9 + EZ * .2); leafg([C[q], C[q] + d * .05 + EZ * .01, C[q] + d * .10 + EZ * .012, C[q] + d * .145], EZ, .027, 'jleaf', 'head', True, .25, .3, .03, 4, 8, 5)
+    for q, sg in ((7, 1), (9, -1)): d = unit(T[q] + tan_(deg) * sg * .9 + EZ * .2); leafg([C[q], C[q] + d * .05 + EZ * .01, C[q] + d * .10 + EZ * .012, C[q] + d * .145], EZ, .027, 'jleaf', 'head', True, .25, .3, .0, 4, 6, 5, LP, .002, False)
     if deg > 40: egg(C[8] + rad_(deg) * .018 + EZ * .016, V(.8, 1.3, .8) * .017, 'bud', 'head', True, T[8] + EZ * .5)
 for i, (deg, R_, side, z) in enumerate(((44, .052, .6, .8), (60, .066, -.5, .9), (72, .050, .7, .7), (84, .080, -.2, 1.), (95, .054, -1., .5), (103, .066, .8, .8), (113, .090, -.1, 1.), (121, .056, -1., .5), (130, .072, .9, .7), (137, .098, -.3, 1.), (146, .062, -1.1, .4), (151, .078, .9, .7), (158, .100, -.1, 1.), (166, .066, -1.1, .6), (170, .078, 1.0, .7), (78, .056, .4, -.9), (106, .064, -.2, -1.), (128, .074, .3, -1.), (148, .080, -.2, -1.), (166, .080, .4, -1.))): p = near(deg); n = unit(rad_(deg) * side * .7 + EZ * z); blossom(p + n * (.052 + .010 * (i % 2)), n + EZ * .35 * np.sign(z), R_, 'head', True, i * 1.1, .34)
 blossom(ring(180, .0, .075), EZ + EY * .1, .150, 'head', False, pi / 2, .36, True); blossom(ring(180, .01, -.06), -EZ, .110, 'head', False, 0., .36)
-for i, deg in enumerate((38, 50, 58, 68, 80, 90, 99, 110, 118, 126, 134, 142, 153, 161, 172)): p = near(deg); s_ = (-1) ** i; d = unit(rad_(deg) * s_ + tan_(deg) * .8 + EZ * .15 * (-1) ** (i // 2)); q = p + rad_(deg) * s_ * .03; l = .13 + .03 * np.sin(i * 2.1); leafg([q, q + d * l * .35 + EZ * .012, q + d * l * .7 + EZ * .012, q + d * l], EZ, .034, 'jleaf', 'head', True, .25, .3, .03, 4, 9, 5)
+for i, deg in enumerate((38, 50, 58, 68, 80, 90, 99, 110, 118, 126, 134, 142, 153, 161, 172)): p = near(deg); s_ = (-1) ** i; d = unit(rad_(deg) * s_ + tan_(deg) * .8 + EZ * .15 * (-1) ** (i // 2)); q = p + rad_(deg) * s_ * .03; l = .13 + .03 * np.sin(i * 2.1); leafg([q, q + d * l * .35 + EZ * .012, q + d * l * .7 + EZ * .012, q + d * l], EZ, .034, 'jleaf', 'head', True, .25, .3, .0, 4, 7, 5, LP, .002, False)
 for p, d, R_, bn in JOBS: blossom(p, d, R_, bn, True, R_ * 90, .4)
 # roots of the antlers grip the brow and run down as the lines of the face
 for a, l in ((.6, .10), (1.35, .15), (2.2, .10), (4.2, .13)):
@@ -197,7 +199,7 @@ for x, y, z, r in ((.055, .10, .03, .008), (-.060, .03, .02, .007), (.030, .160,
 for bn, C, d in TOES:
     q = V(d[2], 0, -d[0]); k = rr.uniform(.8, 1.15)
     if rr.random() < .75: p = C[4] + V(0, .016, 0) + q * rr.choice([-1, 1]) * .016; blossom(p, V(0, 1, 0) + d * .5 + q * rr.uniform(-.3, .3), .040 * k, bn, True, rr.uniform(0, 6), .45)
-    for s_ in (-1, 1): p = C[6] + q * s_ * .008; g = unit(d * .5 + q * s_ * .8 + V(0, .9, 0)); l = rr.uniform(.05, .085); leafg([p, p + g * l * .4, p + g * l * .75 + d * .004, p + g * l + d * .012], V(0, .5, 0) + d - g * .3, .013, 'sprout', bn, True, .3, .2, .0, 2, 6, 5)
+    for s_ in (-1, 1): p = C[6] + q * s_ * .008; g = unit(d * .5 + q * s_ * .8 + V(0, .9, 0)); l = rr.uniform(.05, .085); leafg([p, p + g * l * .4, p + g * l * .75 + d * .004, p + g * l + d * .012], V(0, .5, 0) + d - g * .3, .013, 'sprout', bn, True, .3, .2, .0, 2, 5, 3, LP, .002, False)
 # ------------------------------------------------------------------ the winding line of petals from the ring down to the foot
 for i, bn in enumerate(('orb2', 'orb3', 'orb4')): B(bn, 'root', [(-.35, 2.55, .1), (.45, 1.65, .0), (.45, .55, .55)][i])
 PL = catmull([ring(-150, .06, .1), V(-.66, 2.90, .40), V(-.62, 2.40, .05), V(-.25, 2.06, -.40), V(.36, 1.88, -.40), V(.68, 1.66, .08), V(.72, 1.34, .46), V(.70, .98, .72), V(.62, .62, .90), V(.50, .30, .98), V(.30, .06, .95)], 200); s = .02
@@ -211,8 +213,8 @@ def furmask(P, N):
 def barkc(P, N, along='y'): leg = smooth(1.12, .98, P[:, 1]); a_, b_ = fib(P, (75, 9, 75), 1.), fib(P, (80, 80, 12), 1.); g = np.where((P[:, 2] < .12) & (P[:, 1] > 1.05), b_, a_); big = noise3(P, 7., 3); v = np.clip(.36 + 1.25 * (g - .5) + .8 * (big - .5) + .12 * N[:, 1], 0, 1); return ramp(BARK, v), g, leg
 def sap(P):
     """Veins of golden light under the bark: strongest near the chest, thinner towards the ground."""
-    n = noise3(P * V(1, .30, 1) + 5, 17., 3); ln = smooth(.030, .008, np.abs(n - .5)); f = smooth(.10, .35, P[:, 1]) * smooth(1.30, 1.00, P[:, 1]) + .8 * (P[:, 1] >= 1.0) * smooth(1.62, 1.45, P[:, 1]) * smooth(-.44, -.30, P[:, 2]); brk = smooth(.38, .56, noise3(P, 6., 2)); return np.clip(ln * f * brk, 0, 1)
-def sapm(A, N, q, P): m = sap(P) * (1 - furmask(P, N)); return m, '#ffc04a', 1.1
+    n = noise3(P * V(1, .22, 1) + 5, 10., 2); ln = smooth(.020, .005, np.abs(n - .5)); d = np.linalg.norm((P - HC) * V(1, .8, 1), axis=1); near = smooth(.62, .26, d) * (P[:, 1] > .80); legs = .42 * smooth(.12, .45, P[:, 1]) * smooth(1.10, .85, P[:, 1]) * smooth(.46, .60, noise3(P + 3, 4., 2)); return np.clip(ln * np.maximum(near, legs), 0, 1)
+def sapm(A, N, q, P): m = sap(P) * (1 - furmask(P, N)); return m, '#ffb648', .9
 def bark(A, N, q, P): c_, g, leg = barkc(P, N); ms = smooth(.42, .86, N[:, 1] + 1.1 * (noise3(P, 11.3, 4) - .5) + .35 * (noise3(P, 45., 2) - .5)) * .85 * smooth(.02, .10, P[:, 1]); c_ = mix(c_, ramp(FUR, .30 + .5 * (noise3(P, 60., 2))), ms); tip = smooth(.060, .0, P[:, 1]) * smooth(.07, .16, np.minimum(np.hypot(np.abs(P[:, 0]) - W_[0], P[:, 2] - W_[2]), np.hypot(np.abs(P[:, 0]) - F_[0], P[:, 2] - F_[2]))); return np.ones(len(P)), mix(c_, X('#7fe08a'), tip * .85), 0.
 def furr(A, N, q, P): m = furmask(P, N); g = np.where(q[:, 2] > -.25, fib(P, (70, 26, 12)), fib(P, (62, 11, 24))); g = np.where((P[:, 2] < .1), fib(P, (62, 30, 10)), g); v = np.clip(.42 + np.where(q[:, 2] > -.25, .40, .75) * (g - .5) + .25 * (noise3(P, 6., 2) - .5) - .25 * (1 - m), 0, 1); return m, ramp(FUR, v), 0.
 def hollow(A, N, q, P):
@@ -244,7 +246,7 @@ def pal(p, t, x, P, N, wob=0.):
         if nm == 'cape': w = smooth(.24, .02, t + .6 * (g - .5)) * .70; c_ = mix(c_, ramp(BARK, np.clip(.24 + 1.1 * (g - .5), 0, 1)), w)
         if nm == 'tailh': c_ = mix(ramp(['#3a2a5c', '#7a5aa0', '#c79ad0', '#ffb7b4'], np.clip(v * .75 + .35 * smooth(1.35, .55, P[:, 1]), 0, 1)), c_, smooth(1.30, 1.42, P[:, 1]) * .35)
         em = em + c_ * (.10 * smooth(.6, 1., t))[:, None]
-    elif nm == 'twig': g = noise3(np.c_[np.cos(x * 6.283) * 2.6, np.sin(x * 6.283) * 2.6, t * 26], 1., 3); sv = smooth(.075, .02, np.abs(noise3(np.c_[np.cos(x * 6.283) * 1.2, np.sin(x * 6.283) * 1.2, t * 13], 1., 2) - .5)) * smooth(.95, .5, t) * .9; c_ = ramp(BARK, np.clip(.18 + .55 * t + 1.0 * (g - .5), 0, 1)); c_ = mix(c_, X('#ffc04a'), sv); em = em + X('#ffb03a') * (sv * .9)[:, None]; c_ = mix(c_, ramp(FUR, .5 + .5 * g), smooth(.45, .9, N[:, 1] + .7 * (noise3(P, 14., 2) - .5)) * .55 * smooth(.8, .3, t)); hm = hm + .004 * (g - .5); ro = one * .72
+    elif nm == 'twig': g = noise3(np.c_[np.cos(x * 6.283) * 2.6, np.sin(x * 6.283) * 2.6, t * 26], 1., 3); sv = smooth(.030, .008, np.abs(noise3(np.c_[np.cos(x * 6.283) * 1.0, np.sin(x * 6.283) * 1.0, t * 7], 1., 2) - .5)) * smooth(.55, .15, t) * .8; c_ = ramp(BARK, np.clip(.18 + .55 * t + 1.0 * (g - .5), 0, 1)); c_ = mix(c_, X('#ffc04a'), sv); em = em + X('#ffb03a') * (sv * .9)[:, None]; c_ = mix(c_, ramp(FUR, .5 + .5 * g), smooth(.45, .9, N[:, 1] + .7 * (noise3(P, 14., 2) - .5)) * .55 * smooth(.8, .3, t)); hm = hm + .004 * (g - .5); ro = one * .72
     elif nm in ('jleaf', 'ear', 'sprout'):
         q = {'jleaf': ['#0f6a58', '#22a873', '#8fe88a'], 'ear': ['#0c5a50', '#1f9f72', '#a8f29a'], 'sprout': ['#0f7a4a', '#2fb866', '#a4f07c']}[nm]; vn = np.maximum(smooth(.10, .03, s_), smooth(.09, .03, np.abs(((t - s_ * .16) * 6 % 1) - .5)) * .7 * smooth(1., .7, s_)); c_ = ramp(q, np.clip(t * .9 + .25 * s_, 0, 1)) * (.88 + .24 * noise3(P, 40., 2))[:, None]
         if nm == 'ear': c_ = mix(c_, X('#ff9c96'), smooth(.75, .1, s_) * smooth(.95, .35, t) * .55 * (N[:, 2] > 0))
@@ -264,4 +266,4 @@ if os.environ.get('COUNT'):
 from wonder import wonder
 def light_(A, N, q, P): O = V(0, 1.235, .315); d = np.linalg.norm((A - O) / V(.205, .335, .180), axis=1); return hollow(A, N, q, P)[0] * smooth(.80, .90, d) * smooth(TC[2] + .13, TC[2] + .08, A[:, 2]), 0, 0.
 wonder(K, sky='amber', window=[light_], colors=['#7a2c0a', '#f29a26', '#ffe28c'], heart=tuple(HC + V(0, -.12, -.2)), ends=[('tailh', .60)], into='petals', shed=['petal'], flow=[('mane', .4), ('cape', .4), ('tailh', .1)], trace='blossoms')
-K.save(res=.0062, tris=56000, head_tex=2.2)
+K.save(res=.0060, tris=47000, head_tex=2.2)

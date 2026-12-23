@@ -1,6 +1,7 @@
 """LEAF 3. FOLIVEER, the leaf that looks back.
 
 One idea: a leaf stole a painter's colours, liked them too much to give them back, and stood up. Nobody is inside. Great leaves curl round a warm light, and that is the whole animal.
+Power: the golden light between the leaves of his flank, it lifts a stream of leaf blades off the sail that spirals round him and turns from green to red as it flies, Red Season
 
 What is magic about it (the magic is the body)
   hollow body    no flesh at all: a lantern of a few huge leaves round a golden light that shines out through the gaps and up into every vein.
@@ -18,8 +19,8 @@ from scipy.spatial.transform import Rotation
 K = Beast('leaf_03'); GLOW = '#ffc84a'; b = K.b; B = b.bone; X = hexc; pi = np.pi; rr = np.random.default_rng(33)
 YEAR = ['#ffc2d4', '#a6f0c4', '#3fcf7c', '#84da38', '#ffd630', '#ff9726', '#f4472e', '#b81d55', '#6a1a6e', '#341250']
 year = lambda a: ramp(YEAR, np.clip(a, 0, 1))
-for n in ('great', 'sail', 'hood', 'mask', 'fern', 'loose', 'petal', 'petal2'): K.pal(n, ['#8fe03a', '#ffe03c'], rough=.42)
-K.pal('lid', ['#3fcf7c'], rough=.45); K.pal('ballR', ['#ffb020'], rough=.12); K.pal('ballL', ['#2a7cff'], rough=.12); K.pal('spark', ['#ffffff', '#ffffff'], glow=.9); K.pal('drop', ['#0f5cff', '#2f9bff', '#b8f0ff'], glow=(.9, .5), rough=.1); K.pal('nail', ['#ffe9a8', '#fff8e0'], glow=.25, rough=.4)
+for n in ('great', 'sail', 'hood', 'mask', 'fern', 'loose', 'petal', 'petal2', 'blade', 'sprig', 'vine'): K.pal(n, ['#8fe03a', '#ffe03c'], rough=.42)
+K.pal('lid', ['#3fcf7c'], rough=.45); K.pal('ballR', ['#ffb020'], rough=.12); K.pal('ballL', ['#2a7cff'], rough=.12); K.pal('spark', ['#ffffff', '#ffffff'], glow=.9); K.pal('drop', ['#0f5cff', '#2f9bff', '#b8f0ff'], glow=(.9, .5), rough=.1); K.pal('thread', ['#ffe08a', '#ffc84a', '#ff9a5a'], glow=.9, rough=.3); K.pal('nail', ['#ffe9a8', '#fff8e0'], glow=.25, rough=.4)
 # ------------------------------------------------------------------ the line of light: from the nose over neck and back into the tail spiral
 K.S, K.L, K.H = .60, .4, .84; H = K.H; K.hc = V(0, 1.015, .690); NK = V(0, .760, .385); K.nk = [NK, K.hc]; K.nb = NK
 LINE = catmull([V(0, .930, .520), V(0, .850, .455), NK, V(0, .670, .225), V(0, .640, .02), V(0, .640, -.19), V(0, .635, -.40), V(0, .690, -.61)], 90)
@@ -74,8 +75,8 @@ def onhull(a0, th0, a1, th1, W, bone, l0=.004, l1=.075, bow=0., m=22, w=11, vein
     aa = a + s * wd * -db + al * da; tt = th + (s * wd * da + al * db) / R; li = l0 + l1 * t ** 2.2 + ab ** 2 * wd * .10 + .006 * np.sin(2 * pi * veins * t) * ab ** 2 - .010 * (1 - ab) * (t < .9); sheet(hull(aa, tt, li), 'great', bone, mir, .0055)
 al = lambda k: k * LEN
 onhull(al(.64), 82, al(1.20), 66, .100, 'hips', .006, .070, 0.)   # over the haunch
-onhull(al(.30), 134, al(1.05), 130, .078, 'spine', .012, .060, .0, 26, 13, 7); onhull(al(.34), 164, al(.84), 162, .050, 'spine', .004, .045, .0, 18, 7, 6)
-onhull(al(.14), 20, al(1.00), 20, .066, 'chest', .016, .065, .0, 28, 11, 7); onhull(al(.13), 74, al(1.04), 76, .108, 'chest', .024, .085, .0, 34, 15, 8)   # two great leaves make the whole flank
+onhull(al(.30), 150, al(1.05), 146, .070, 'spine', .012, .060, .0, 26, 13, 7); onhull(al(.34), 164, al(.84), 162, .050, 'spine', .004, .045, .0, 18, 7, 6)
+onhull(al(.14), 42, al(1.02), 40, .104, 'chest', .022, .085, -.16, 34, 15, 8); onhull(al(.13), 116, al(1.02), 118, .092, 'chest', .020, .075, .14, 32, 13, 8)   # two great leaves make the whole flank
 for a0, th, a1, W in ((.05, 40, .40, .064), (.04, 88, .40, .070), (.03, 136, .34, .060)): onhull(al(a0), th, al(a1), th + 5, W, 'neck', .008, .115, 0., 16, 9, 5)   # the ruff
 for a0, th, a1, W in ((-.10, 16, .24, .050), (.03, 12, .42, .056), (-.085, 60, .20, .050), (-.085, 108, .20, .052), (-.080, 154, .17, .050)): onhull(al(a0), th, al(a1), th + 4, W, 'neck', .012, .095, 0., 13, 9, 5)
 # ------------------------------------------------------------------ the sail: one leaf, larger than he is
@@ -112,6 +113,28 @@ while th < TH2 - 1.5:
     r = srad(th); L_ = np.interp(th, [TH1, TH1 + 4, TH2 - 1.5], [.150, .100, .040]); p = spir(np.array([th]))[0]; tt_ = unit(spir(np.array([th + .05]))[0] - p); O = unit((p - TC) * V(0, 1, 1)); u_ = rr.uniform(-1, 1); d = unit(tt_ + O * rr.uniform(.0, .5) + V(u_ * .35, 0, 0)); p = p + V(u_ * .030, 0, 0); leafg([p - d * L_ * .5, p - d * L_ * .1 + O * L_ * .06, p + d * L_ * .25 + O * L_ * .05, p + d * L_ * .5], V(rr.uniform(.75, 1.) * (1 if k % 2 else -1), 0, 0) + O * rr.uniform(-.5, .5), L_ * .34, 'loose', 'orb0' if th < (TH1 + TH2 - 1.5) / 2 else 'orb1', False, .30, .30, .05, 4, 8, 5, LP, None, .003); th += (L_ * (1.0 + .02 * k)) / max(r, .03); k += 1
 def ball(c_, r_, pal, bone, n=12, m=18): a, t = np.linspace(-pi / 2, pi / 2, n), np.arange(m) / m * 2 * pi; v = np.stack([np.outer(np.cos(a), np.cos(t)), np.outer(np.sin(a), np.ones(m)), np.outer(np.cos(a), np.sin(t))], 2).reshape(-1, 3); v[:, 1] += .55 * np.clip(v[:, 1], 0, 1) ** 3; F = np.array([q for i in range(n - 1) for j in range(m) for q in ([i * m + j, (i + 1) * m + j, i * m + (j + 1) % m], [i * m + (j + 1) % m, (i + 1) * m + j, (i + 1) * m + (j + 1) % m])]); mesh(v * r_ + c_, F, np.repeat(np.linspace(0, 1, n), m), np.tile(t / (2 * pi), n), pal, bone, False)
 ball(TC, .034, 'drop', 'orb2')
+# ------------------------------------------------------------------ Red Season: blades lift off the sail and fly round him, green, gold, red. They turn round him in the game (three bones in a circle)
+HK = np.array([(186, 1.00, 1.60), (140, .98, 1.62), (90, .92, 1.62), (45, .98, 1.60), (0, 1.06, 1.52), (-45, 1.04, 1.36), (-90, 1.00, 1.16), (-135, 1.10, .96), (-180, 1.28, .80), (-225, 1.16, .56), (-270, .98, .36), (-315, .94, .24), (-360, .92, .17), (-405, .80, .12), (-440, .66, .10)])
+hq_ = np.linspace(0, len(HK) - 1, 400); HX = catmull([V(np.sin(np.radians(f)) * r, y, -.15 + np.cos(np.radians(f)) * r) for f, r, y in HK], 400); HT = unit3(np.gradient(HX, axis=0)); HL = np.linalg.norm(np.diff(HX, axis=0), axis=1).sum(); HKD = cKDTree(HX); CAM = unit(V(np.sin(np.radians(71)), .06, np.cos(np.radians(71))))
+for i in range(3): f = 2 * pi * i / 3; B(f'orb{i + 3}', 'spine', V(np.sin(-f) * .5, .75, -.15 + np.cos(-f) * .5))
+free = lambda p, r: np.linalg.norm((p - K.hc) - CAM * ((p - K.hc) @ CAM)) > r or (p - K.hc) @ CAM < 0
+BP_ = ([0, .10, .30, .52, .75, 1.], [.0, .46, .94, 1., .66, .0]); r3 = np.random.default_rng(7); nb = 92
+for i in range(nb):
+    s_ = (i + r3.uniform(-.5, .5)) / nb; s_ = np.clip(s_ + .018 * np.sin(s_ * 2 * pi * 7), .004, .985); j = int(s_ * 400); L_ = r3.uniform(.62, 1.30) * np.interp(s_, [0, .10, .35, .70, 1], [.170, .215, .235, .205, .105]); sp = np.interp(s_, [0, .08, .3, 1], [.015, .060, .095, .080]); T_h = HT[j]; o1 = unit(np.cross(T_h, V(0, 1, 0))); o2 = np.cross(o1, T_h); p = HX[j] + o1 * np.clip(r3.normal(), -1.6, 1.6) * sp + o2 * np.clip(r3.normal(), -1.6, 1.6) * sp; p[1] = max(p[1], .05)
+    if not free(p, .46): continue
+    d = unit(T_h + o1 * r3.uniform(-.24, .24) + o2 * r3.uniform(-.24, .24)); n_ = unit(o1 * r3.uniform(.5, 1.) * (1 if i % 2 else -1) + o2 * r3.uniform(-.7, .7)); bw = unit(np.cross(d, n_)) * L_ * r3.uniform(.05, .11); on = f'orb{3 + i % 3}'; leafg([p - d * L_ * .5 - bw, p - d * L_ * .16 + bw * .55, p + d * L_ * .18 + bw * .60, p + d * L_ * .5 - bw], n_, L_ * .150, 'blade', on, False, .30, .10, .0, 3, 7, 5, BP_, None, .003)
+    if i % 2 == 0:   # the air it has cut glows for a moment behind it
+        q = np.clip(j - np.linspace(L_ * .42, L_ * 1.7, 7) / (HL / 400), 0, 399); P_ = np.stack([np.interp(q, np.arange(400), HX[:, z]) for z in range(3)], 1) + (p - HX[j]) - bw * .8
+        if j - L_ * 1.7 / (HL / 400) > 0: K.hard2(list(P_), np.array([.0030, .0036, .0032, .0026, .0018, .0010, .0002]), 'thread', on, False, n=9, seg=4)
+# ------------------------------------------------------------------ the ground answers (only in the picture, in the game the trace does it): fern shoots uncurl under every foot
+B('perch0', 'root', V(0, 0, 0))
+def shoot(x, z, hh, f, lean, cr, nlv, pal='vine'):
+    d = V(np.sin(f), 0, np.cos(f)); g0 = V(x, -.02, z); top = g0 + V(0, hh, 0) + d * lean; C = top + d * cr; a = np.linspace(pi, pi - 2.9 * pi, 16); rr_ = cr * np.linspace(1, .16, 16); P_ = [g0, g0 + V(0, hh * .45, 0) + d * lean * .15, g0 + V(0, hh * .80, 0) + d * lean * .62] + [C + d * np.cos(q) * r + V(0, 1, 0) * np.sin(q) * r for q, r in zip(a, rr_)]
+    n_ = len(P_); K.hard2(P_, np.interp(np.arange(n_), [0, 3, n_ - 3, n_ - 1], [.0080, .0060, .0036, .0046]) * (hh / .16) ** .4, pal, 'perch0', False, n=36, seg=5); M_ = catmull(P_[:4], 20)
+    for i in range(nlv): j = 5 + int(12 * i / max(1, nlv - 1)); sd = 1 if i % 2 else -1; q = unit(np.cross(d, V(0, 1, 0)) * sd + V(0, .75, 0) + d * r3.uniform(-.4, .4)); l = hh * np.interp(i, [0, nlv], [.62, .40]); leafg([M_[j], M_[j] + q * l * .5 + V(0, l * .08, 0), M_[j] + q * l - V(0, l * .06, 0)], V(0, 1, 0) - q * .3 + d * .3, l * .24, 'sprig', 'perch0', False, .25, .2, .0, 3, 6, 5, LP, None, .003)
+for (x, z), hh in (((-.205, .325), .15), ((.220, -.445), .17), ((-.220, -.295), .14)):
+    for i in range(3): f = r3.uniform(0, 6.28) + i * 2.1; k = (1.15, .85, .62)[i]; shoot(x + np.sin(f) * .110, z + .05 + np.cos(f) * .110, hh * k, f + r3.uniform(-.4, .4), .050 * k, .024 * k, 3)
+shoot(.275, .420, .200, 2.6, .050, .036, 4); shoot(.355, .505, .130, .7, .045, .022, 3); shoot(.195, .510, .095, 5.4, .03, .017, 2)   # they already know where the next step will be
 # ------------------------------------------------------------------ eyes: they never agree
 BR = ER * .80
 def cap(ax, ang, r, c_, pal, bone, t0=0., t1=1., n=12, m=40):
@@ -152,7 +175,7 @@ def belly(A, N, q, P): return smooth(-.10, -.75, N[:, 1]) * .55 * (q[:, 2] > -.4
 a0_ = lambda q: np.zeros(len(q))
 def blush(A, N, q, P): return .75 * np.maximum(0 * a0_(q), smooth(.085, .0, np.linalg.norm(hq(q) - V(.100, -.060, .150), axis=1)) * .9), '#ff9fc0', .06
 def core(A, N, q, P):
-    d, j = cKDTree(LINE).query(A * V(0, 1, 1), workers=-1); m = smooth(.120, .108, np.hypot(d, A[:, 0] * .55)) * (P[:, 2] < .50) * smooth(-.66, -.56, P[:, 2]) * (np.linalg.norm(P - K.hc, axis=1) > .20); g = noise3(P, 9., 3); return m, mix(X('#ff7a08'), X('#ffc93c'), smooth(.25, .75, g)), 1.3
+    d, j = cKDTree(LINE).query(A * V(0, 1, 1), workers=-1); m = smooth(.120, .108, np.hypot(d, A[:, 0] * .55)) * (P[:, 2] < .50) * smooth(-.66, -.56, P[:, 2]) * (np.linalg.norm(P - K.hc, axis=1) > .20); g = noise3(P, 9., 3); return m, ramp(['#ffe27a', '#ffb422', '#f57a0a', '#b83c06'], np.clip(SLIT.query(P, workers=-1)[0] / .15 + 1.1 * (noise3(P * V(1, 1, .25), 26., 3) - .5) + .5 * (g - .5) - .10, 0, 1)), .80
 def lips(A, N, q, P): d = (P[:, 1] - K.my(P)) / H; z = q[:, 2]; ok = smooth(-.035, -.005, z) * (np.abs(q[:, 0]) < .22) * (z < .5); ln = smooth(-.75, -.45, N[:, 1]) * smooth(1.15, .55, np.abs(d) / np.interp(z, [-.03, .02, .20, .42], [.0014, .0034, .0030, .0018])); pale = smooth(-.030, -.012, d) * smooth(-.003, -.008, d) * .45; return np.maximum(ln, pale) * ok, mix(X('#fff0d0'), X('#123c2a'), ln), 0.
 def nostril(A, N, q, P): a = hq(q); return smooth(1.25, .75, np.linalg.norm(((a - V(.026, -.012, .385)) @ rot(28)) / V(.030, .0042, .0125), axis=1)), '#14523f', 0.
 def socket(A, N, q, P): d = np.linalg.norm(A - EC, axis=1) / ER; return smooth(1.22, .98, d) * .75, '#1a7a50', 0.
@@ -168,6 +191,7 @@ def sole(A, N, q, P): return smooth(.040, .015, P[:, 1]) * .5, '#fff0c0', 0.
 K.coat('#8fe03a', '#8fe03a', '#ffe9a0', 'bare', .04, 1., tone=.06, gap=.1, nose=None, mouthc='#123c2a', rough=.42, marks=[base, belly, blush, sole, socket, stalk, tailv, lips, nostril, core])
 skin0, pal0 = K._skin, K._pal
 def skin(P, N): c_, hm, ro, em = skin0(P, N); tn, br_, ed = wet(P); return c_, hm + .0010 * (br_ - .5), ro - .06 * ed, em
+SLIT = cKDTree(np.vstack([hull(np.linspace(al(.30), al(.88), 40), np.full(40, np.radians(80.)), np.zeros(40)) * V(m_, 1, 1) for m_ in (1, -1)]))
 def pal(p, t, x, P, N, wob=0.):
     c_, hm, ro, em = pal0(p, t, x, P, N, wob); nm = next(k for k, v in K.pals.items() if v is p); s = x - .5
     if nm in ('great', 'hood', 'mask', 'fern', 'loose', 'sail'):
@@ -176,7 +200,13 @@ def pal(p, t, x, P, N, wob=0.):
         a_, vn, mid = veined(t + (.02 if nm != 'sail' else .0), x, nv, 1.3 if nm != 'sail' else .0); a = a + .10 * a_ ** 1.5 * (1 if nm != 'loose' else .3); dr = np.abs(s) * W
         c_, r_ = painted(a, t * L_ + dr * .55 + np.where(s > 0, 3., 0), s * W - np.sign(s) * t * L_ * .10, .024 if nm != 'sail' else .034, .22 if nm != 'sail' else .34, sd, .16 if nm != 'sail' else .20); c_ = c_ * (1 - .42 * smooth(.80, 1., a_))[:, None]; hal = smooth(.55, .0, a_) * smooth(1., .5, t); c_ = mix(c_, c_ * 1.15 + V(.10, .08, .0), hal * .5); br_ = np.interp(t, [0, .5, 1], [1., .75, .30]); vc = mix(LITE, year(a - .10) * 1.2, .25); c_ = mix(c_, vc, vn * .92); g_ = {'great': .55, 'hood': .40, 'mask': .42, 'fern': .50, 'loose': .80, 'sail': .85}[nm]
         em = (X('#ffb02a') * (smooth(.20, .0, t) * .55 * (nm == 'great'))[:, None]) + vc * (vn * br_ * g_)[:, None] + year(a - .06) * (hal * br_ * (.08 if nm != 'loose' else .4) * g_)[:, None]; hm = hm + r_ + .0022 * vn; ro = lerp(ro, .36, .5)
+        if nm == 'mask': tp_ = smooth(.37, .22, t); c_ = mix(c_, mix(X('#7fe6ac'), X('#d8ffd0'), smooth(.30, .0, a_)), tp_); em = em * (1 - tp_)[:, None] + c_ * (tp_ * .10)[:, None]; hm = hm * (1 - tp_)
+        if nm == 'great': gl = np.exp(-(SLIT.query(P, workers=-1)[0] / .050) ** 2); c_ = mix(c_, X('#ffd86a'), gl * .55); em = em + X('#ffa628') * (gl * .85)[:, None]
         if nm == 'loose': bl = smooth(.23, .07, np.linalg.norm(P - TC, axis=1)); c_ = mix(c_, ramp(['#3a2ad0', '#2f8bff', '#a8ecff'], np.clip(.35 * (1 - a_) + .6 * vn + .15 * bl, 0, 1)), bl); em = mix(em, c_ * .8, bl) + c_ * .10
+    elif nm == 'blade':   # young green where it leaves the sail, red where it has flown round once
+        k = HKD.query(P, workers=-1)[1] / 399; a_ = np.abs(s) * 2; g_ = noise3(np.c_[t * 3, s * 60, 0 * t + k * 9], 1., 2); c_ = ramp(['#23b060', '#5fd23c', '#c4e436', '#ffc42a', '#ff7a26', '#f03a30', '#c4183f', '#8a1550'], np.clip(k * 1.02 + .10 * (g_ - .5) + .05 * a_, 0, 1)); c_ = c_ * (.80 + .34 * g_)[:, None]; mid = smooth(.20, .06, a_) * smooth(1., .85, t); ed = smooth(.74, .95, a_); lt = mix(c_, X('#fff2b0'), .72); c_ = mix(c_, lt, np.clip(mid * .85 + ed * .55, 0, 1)); em = c_ * (.16 + .50 * mid + .34 * ed)[:, None]; ro = ro * 0 + .32
+    elif nm == 'sprig': a_, vn, mid = veined(t, x, 4., .8); c_ = mix(ramp(['#1f9a4c', '#59d04a', '#c8ef5a'], np.clip(t * .9 + .2 * a_, 0, 1)), LITE, vn * .8); em = LITE * (vn * .25)[:, None] + c_ * .05
+    elif nm == 'vine': c_ = ramp(['#2c9448', '#4fc64c', '#b6ea4e', '#ffe27a'], t); em = X('#ffd04a') * (smooth(.45, 1., t) * .55)[:, None]
     elif nm in ('petal', 'petal2'):
         a = np.abs(s) * 2; q = ['#fff2c0', '#ff9ec0', '#ff5f97', '#e8307a'] if nm == 'petal' else ['#fff6d8', '#ffd0dc', '#ff8fb4', '#ff5f97']; c_ = ramp(q, np.clip(t * .95 + .08 * a, 0, 1)); br_ = noise3(np.c_[t * 4, s * 26, 0 * t + P[:, 0]], 1., 2); c_ = c_ * (.86 + .28 * br_)[:, None]; r_ = smooth(.12, .03, a); c_ = mix(c_, X('#fff6dc'), r_ * .6 * smooth(1., .6, t)); em = c_ * (.30 * smooth(1., .2, t))[:, None]
     elif nm == 'lid': g_ = noise3(P, 40., 2); c_ = mix(X('#35b27a'), X('#9af0b0'), np.clip(.25 + .6 * smooth(.95, .3, t) + .3 * (g_ - .5), 0, 1)); c_ = mix(c_, X('#0b3324'), smooth(.89, .98, t) * .95)
@@ -206,5 +236,5 @@ if os.environ.get('COUNT'):
 # ------------------------------------------------------------------ alive in the game: the end of the tail comes apart into leaves, the sail ripples, leaves stay where it walked
 from wonder import wonder
 def tailend(A, N, q, P): d, j = AK.query(P * V(0, 1, 1), workers=-1); r = np.linalg.norm((P - TC) * V(0, 1, 1), axis=1); return smooth(.66, 1., (j - TE) / (NT - 1)) * smooth(.232, .250, r) * (P[:, 2] < -.66), 0, 0.
-wonder(K, ends=[tailend], into='leaves', flow=[('sail', .30), ('hood', .45)], trace='leaves')
-K.save(res=.0056, tris=46000, head_tex=2.2)
+wonder(K, ends=[tailend], shed=[('sail', .62)], into='leaves', flow=[('sail', .30), ('hood', .45)], trace='leaves')
+K.save(res=.0056, tris=42000, head_tex=2.2)

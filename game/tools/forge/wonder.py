@@ -16,15 +16,15 @@ CLS = dict(fire=('#3a0a12', '#d8431a', '#ffc24a'), water=('#06303f', '#1f94b0', 
 smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 hexc = lambda h: (lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4))(np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255)
 
-def wonder(K, sky=None, window=(), colors=None, heart=None, zoom=1., ends=(), into=None, shed=(), flow=(), trace=None, pulse=1.):
+def wonder(K, sky=None, window=(), colors=None, heart=None, zoom=1., ends=(), into=None, shed=(), flow=(), trace=None, pulse=1., power=None, reach=None):
     """window, ends, shed, flow: lists of marks (K.m_region ... only the shape counts) and names of colours made with K.pal ('mane', or ('mane', .3) = from 30 % of its length to the tip)."""
     say = lambda c, m: None if c else sys.exit('wonder: ' + m)
     window, ends, shed, flow = [[q] if isinstance(q, str) or callable(q) else list(q) for q in (window, ends, shed, flow)]
     say(not window or sky in SKY, f'sky must be one of {", ".join(SKY)}'); say(not (ends or shed) or into in INTO, f'into must be one of {", ".join(INTO)}'); say(trace is None or trace in TRACE, f'trace must be one of {", ".join(TRACE)}')
-    pals = getattr(K, 'pals', {})
+    pals = getattr(K, 'pals', {}); say(power is None or isinstance(power, str) or len(power) == 3, 'power must be the name of a bone, the name of a colour, or a place (x, y, z) in metres'); say(reach is None or .02 < reach < 3, 'reach is in metres')
     for q in window + ends + shed + flow:
         n = q if isinstance(q, str) else q[0] if isinstance(q, tuple) else None; say(n is None or n in pals, f'there is no colour called {n!r}; known: {", ".join(pals)}')
-    cls = getattr(K, 'name', 'magic_01').split('_')[0]; w = dict(sky=sky, window=window, colors=list(colors or CLS.get(cls, CLS['magic'])), heart=heart, zoom=zoom, ends=ends, into=into, shed=shed, flow=flow, trace=trace, pulse=pulse)
+    cls = getattr(K, 'name', 'magic_01').split('_')[0]; w = dict(sky=sky, window=window, colors=list(colors or CLS.get(cls, CLS['magic'])), heart=heart, zoom=zoom, ends=ends, into=into, shed=shed, flow=flow, trace=trace, pulse=pulse, power=power, reach=reach)
     rec = []; done = K.done; names = list(getattr(K, 'pi', {})); keep = lambda n, t_, P: rec.append((n, np.asarray(t_, float)[::(s := max(1, len(P) // 250000))], np.asarray(P, float)[::s].copy())) if len(P) else None
     def split(sv, P):  # added parts carry 2 * number of the colour + place from root to tip
         i = np.clip(np.floor(sv / 2 + 1e-4), 0, max(0, len(names) - 1)).astype(int)
@@ -88,7 +88,13 @@ def mark(path, w, K=None, rec=()):
         e, fl, sh = values(w['ends'], v, n, near, .35), values(w['flow'], v, n, near, .0), values(w['shed'], v, n, near, .35); pw = values([q for q in w['window'] if not callable(q)], v, n, near, None)
         if w['window'] and 'metallicRoughnessTexture' in mat['pbrMetallicRoughness']:
             im = g['textures'][mat['pbrMetallicRoughness']['metallicRoughnessTexture']['index']]; im = g['images'][im.get('source', im.get('extensions', {}).get('EXT_texture_webp', {}).get('source'))]; vi = im['bufferView']; pic = Image.open(io.BytesIO(V[vi])).convert('RGB'); S = min(pic.size[0], 1024)
-            O, MK = kit.raster(uv, f, np.c_[v, n, pw].astype(np.float32), S); m = MK.astype(bool); P, N = O[m][:, :3].astype(float), O[m][:, 3:6].astype(float); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; named = [q for q in w['window'] if not callable(q)]; q = np.maximum(values([q for q in w['window'] if callable(q)], P, N, None, None), values(named, P, N, ask(P), None) if named and tree is not None else O[m][:, 6]); z = np.zeros((S, S, 3)); z[m] = q[:, None]; z = kit.bleed(z, MK)[..., 0]
+            O, MK = kit.raster(uv, f, np.c_[v, n, pw].astype(np.float32), S); m = MK.astype(bool); P, N = O[m][:, :3].astype(float), O[m][:, 3:6].astype(float); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; named = [q for q in w['window'] if not callable(q)]; q = values([q for q in w['window'] if callable(q)], P, N, None, None)
+            if named and tree is not None:  # the skin that shows between the locks belongs to the window too, so the sky is one calm surface
+                nr = ask(P); on = values(named, P, N, nr, None); full = P[on > .6]
+                if len(full) and 'None' in ids: gap = nr[0] == ids['None']; d = cKDTree(full[::max(1, len(full) // 60000)]).query(P[gap], workers=2, distance_upper_bound=.04)[0]; on[gap] = np.maximum(on[gap], smooth(.034, .020, np.minimum(d, 1.)))
+                q = np.maximum(q, on)
+            else: q = np.maximum(q, O[m][:, 6])
+            z = np.zeros((S, S, 3)); z[m] = q[:, None]; z = kit.bleed(z, MK)[..., 0]
             found['window'] += float((q > .4).mean()); r_, g_, _ = pic.split(); b_ = Image.fromarray((np.clip(z, 0, 1) * 255 + .5).astype(np.uint8)).resize(pic.size, Image.BILINEAR); o = io.BytesIO(); Image.merge('RGB', (r_, g_, b_)).save(o, 'WEBP', quality=94, method=4); V[vi] = o.getvalue(); im['mimeType'] = 'image/webp'
             under(g, V, mat, z, uv, w); u = np.clip((uv * S).astype(int), 0, S - 1); pw = np.maximum(pw, z[u[:, 1], u[:, 0]])
         found['ends'] += float((e > .4).mean()); found['flow'] += float((fl > .2).mean())
@@ -102,10 +108,21 @@ def mark(path, w, K=None, rec=()):
         for _ in range(12):
             spots.append(at(v[k], top[k])); d = np.minimum(d, np.linalg.norm(v[hot] - v[k], axis=1)); j = int(d.argmax()); k = hot[j]
             if d[j] < size * .05: break
-    words = dict(v=1, sky=w['sky'] if w['window'] else None, colors=w['colors'], heart=at(c, hb), span=round(span / w['zoom'], 4), size=round(size, 3), into=w['into'], ends=bool(w['ends']), flow=bool(w['flow']), trace=w['trace'], pulse=w['pulse'], spots=spots); node = next(q for q in g['nodes'] if 'mesh' in q); node['extras'] = {**node.get('extras', {}), 'wonder': words}; store(path, g, V)
+    src = source(w, names, bone, size, Q, ti, ids) if rec else source(w, names, bone, size)
+    words = dict(v=1, sky=w['sky'] if w['window'] else None, colors=w['colors'], heart=at(c, hb), span=round(span / w['zoom'], 4), size=round(size, 3), into=w['into'], ends=bool(w['ends']), flow=bool(w['flow']), trace=w['trace'], pulse=w['pulse'], spots=spots, **({'power': src} if src else {})); node = next(q for q in g['nodes'] if 'mesh' in q); node['extras'] = {**node.get('extras', {}), 'wonder': words}; store(path, g, V)
     print('wonder:', *[f'{k} {found[k] * 100:.1f}%' for k in found if w[k]], f'spots {len(spots)}' if spots else '', flush=True)
     for k in found:
         if w[k] and found[k] <= 0: print(f'wonder: WARNING nothing was marked for {k}, look at the place and size of your marks', flush=True)
+def source(w, names, bone, size, Q=None, ti=None, ids=None):
+    """The place where the power of the creature gathers: [bone, x, y, z, reach / size]. A name that is wrong only gives a warning, a long build is never lost."""
+    p = w['power']; k = round(float(w['reach'] / size if w['reach'] else .13), 4)
+    if p is None: return None
+    if isinstance(p, str):
+        if p in names: return [p, 0., 0., 0., k]
+        if ids and p in ids: c = np.median(Q[ti == ids[p]], axis=0)
+        else: print(f'wonder: WARNING power: there is no bone and no colour called {p!r}; bones: {", ".join(names)}', flush=True); return None
+    else: c = np.asarray(p, float)
+    free = [i for i, q in enumerate(names) if not q.startswith(('orb', 'ring', 'veil', 'perch', 'prop', 'jaw'))]; b = min(free, key=lambda i: np.linalg.norm(bone[i] - c)); return [names[b], *[round(float(x), 4) for x in c - bone[b]], k]
 def under(g, V, mat, z, uv, w):
     """The painted skin below a window gets the colours of its sky, for the far model and for anything that does not know about windows."""
     a, b, c = [hexc(q) for q in w['colors']]
@@ -113,3 +130,9 @@ def under(g, V, mat, z, uv, w):
         if not key: continue
         im = g['textures'][key['index']]; im = g['images'][im.get('source', im.get('extensions', {}).get('EXT_texture_webp', {}).get('source'))]; pic = Image.open(io.BytesIO(V[im['bufferView']])); alpha = pic.getchannel('A') if pic.mode == 'RGBA' else None; p = np.asarray(pic.convert('RGB'), float) / 255; m = np.asarray(Image.fromarray((z * 255).astype(np.uint8)).resize(pic.size, Image.BILINEAR), float) / 255; m = smooth(.3, .52, m)[..., None]
         t = (a * .55 + b * .42 + c * .06) * k; t = np.where(t <= .0031308, t * 12.92, 1.055 * np.maximum(t, 1e-9) ** (1 / 2.4) - .055); q = Image.fromarray(((p * (1 - m) + t * m).clip(0, 1) * 255 + .5).astype(np.uint8)); q.putalpha(alpha) if alpha else None; o = io.BytesIO(); q.save(o, 'WEBP', quality=90, method=4); V[im['bufferView']] = o.getvalue(); im['mimeType'] = 'image/webp'
+
+if __name__ == '__main__':  # python3 tools/forge/wonder.py model.glb power=horn | power=0,1.2,.4 [reach=.3] : sets or moves the source of power in a finished model, no new build needed
+    a = dict(q.split('=', 1) for q in sys.argv[2:]); sys.exit(__doc__) if len(sys.argv) < 3 or 'power' not in a else None; g, V = load(sys.argv[1]); node = next(q for q in g['nodes'] if 'mesh' in q); names = [g['nodes'][j]['name'] for j in g['skins'][0]['joints']]; bone = -arr(g, V, g['skins'][0]['inverseBindMatrices'])[:, 12:15]
+    v = np.concatenate([arr(g, V, p['attributes']['POSITION']) for p in g['meshes'][0]['primitives']]); size = float(max(np.ptp(v[:, 1]), np.ptp(v[:, 2]))); old = node.setdefault('extras', {}).setdefault('wonder', dict(v=1, sky=None, size=round(size, 3), into=None, ends=False, flow=False, trace=None, pulse=1, spots=[]))
+    src = source(dict(power=tuple(float(x) for x in a['power'].split(',')) if ',' in a['power'] else a['power'], reach=float(a['reach']) if 'reach' in a else None), names, bone, old.get('size') or size)
+    if src: old['power'] = src; store(sys.argv[1], g, V); print('wonder: power', *src)

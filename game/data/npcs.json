@@ -1230,7 +1230,7 @@
   {"when":"withcls:dark","say":["dunning: I have got my eye on that one. It has got its eye on me. We respect each other."]},
   {"when":"done:l_night","say":["dunning: You handled some night visitors without breaking anything. I have put you down as \"useful\"."]},
   {"about":"bo","say":["dunning: I have a cell with Bo Rivet's name on it. They have put up curtains."]},
-  {"about":"kit","say":["dunning: We had a report from the desert about a boy who sells seats for raids. I have asked for a ticket. As evidence."]}
+  {"about":"kit","say":["dunning: We had a report from the desert about a boy who sells seats for a wild night. I have asked for a ticket. As evidence."]}
  ]},
 
 "philomena":{"name":"Philomena Grey","job":"Wholehearted, walks at the back","region":"duskmoor","at":"lastlight","spot":[-4,18],"age":66,"pronoun":"she","look":{"age":66,"height":1.63,"build":"old","skin":"#e8c0a0","hair":{"style":"short","color":"#bdb7ae"},"top":{"type":"coat","color":"#7a7a84","trim":"#b9a27a","under":"#e4dcc8"},"legs":{"type":"trousers","color":"#665943"},"boots":{"color":"#313135"},"gloves":"#5b3a26","notes":"grey coat; filled-circle badge, somebody else's gloves"},"voice":{"pitch":0.9,"speed":0.8,"sound":"reedy"},"likes":["travel_bread","I will put half by. In case somebody turns up. Somebody always does, that is why I walk at the back."],"ties":["emmet","hal"],"day":[{"hour":7},{"hour":12,"place":"lastlight","spot":[2,14],"doing":"sit"},{"hour":15},{"hour":22,"place":"indoors"}],

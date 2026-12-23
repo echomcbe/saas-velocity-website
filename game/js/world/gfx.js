@@ -1,7 +1,6 @@
 // Shared GPU state of the world: one set of uniforms, the GLSL every world material has in common, and full-screen passes.
 import * as THREE from 'three';
-import { HALO } from './layout.js';
-import { WORLD } from './layout.js';
+import { WORLD, HALO } from './layout.js';
 
 export const G = {
   uTime: { value: 0 }, uWorld: { value: WORLD }, uCam: { value: new THREE.Vector3() }, uPlayer: { value: new THREE.Vector4() },

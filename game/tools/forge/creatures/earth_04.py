@@ -45,7 +45,8 @@ class Mole(Beast):
         return c, h, r, e
     def _skin(s, P, N):
         """The sky below the ground. Bare rose skin only on nose, hands and feet, with dried clay where it dug."""
-        c, h, r, e = super()._skin(P, N); A = abx(P); q = hq(P); bare = np.clip(BARE(A, q) + s.keep(q), 0, 1); f = 1 - bare; sk, es = sky(P, N); c = mix(c, sk, f); e = e * bare[:, None] + es * f[:, None]; hm = np.exp(-((WIN(A, q) - .5) / .30) ** 2) * (WIN(A, q) > .04) * (WIN(A, q) < .96); c = mix(c, X('#f2a35a'), hm * .9); e = np.maximum(e, X('#ffb060') * (hm * .45)[:, None])
+        c, h, r, e = super()._skin(P, N); A = abx(P); q = hq(P); bare = np.clip(BARE(A, q) + s.keep(q), 0, 1); f = 1 - bare; g = hem(A, q); wn = WIN(A, q); sk, es = sky(P, N); w = noise3(P, 2.2, 3) - .5; hd = smooth(-.25, .10, q[:, 2]); v = np.clip(.30 + .50 * w + .22 * N[:, 1] + .20 * hd - .16 * smooth(.40, .15, A[:, 1]) * (1 - hd), 0, 1); vl = ramp(['#210a22', '#431031', '#7a1b42', '#b93650', '#e06a62'], v); nap = noise3(P * V(1, 1, .35), 60., 2) - .5; vl = vl * (1 + .16 * nap)[:, None]; sh = np.clip(1 - np.abs(N @ unit(V(.2, .5, .85))), 0, 1) ** 3; vl = mix(vl, X('#d8485a'), sh * .35)
+        ho = mix(vl, sk, wn); c = mix(c, ho, f); e = e * bare[:, None] + es * (f * wn)[:, None]; hm = np.exp(-((g + .003) / .0062) ** 2) * f; c = mix(c, X('#ffc070'), hm); e = np.maximum(e, X('#ffae58') * (hm * .55)[:, None]); d2 = np.exp(-((g + .024) / .0030) ** 2) * f * .8; c = mix(c, X('#d98a4a'), d2)
         clay = BARE(A, q) * smooth(.62, .30, noise3(A, 9., 3) + .25 * (A[:, 0] > .3) * smooth(.0, .06, (A - F_[2]) @ unit(F_[3] - F_[2]))) * (A[:, 2] < .75) * (q[:, 1] < -.35); l, i, d_ = cracks(A, .040, 9, .3, .10); c = mix(c, mix(X('#8d5038'), X('#d99a6a'), i) * (1 - .45 * l)[:, None], clay * .9); h = h + clay * (.0035 * smooth(0, .4, d_) - .001 * l)
         dy = (P[:, 1] - s.my(P)) / s.H; on = smooth(.17, .21, q[:, 2]) * smooth(.50, .45, q[:, 2]); ln = np.exp(-(dy / .0075) ** 2) * on; c = mix(c, X('#23061a'), ln * .92); h = h - .0032 * ln
         w = np.linalg.norm(np.cross(P - SC, AX), axis=1); hole = smooth(.122, .100, w / s.H) * (q[:, 2] > .30); c = mix(c, X('#5a0a24'), hole); e = mix(e, X('#a01230') * .8, hole); return c, h, lerp(.92, .50, bare), e
@@ -62,8 +63,10 @@ def threads(Q):
     for T_ in THREAD: d, _ = T_.query(Q); best = np.minimum(best, d)
     return None, best
 GEMS, THREAD = [], []
-def WIN(A, q):      # 1 where you look into the sky
-    hood = q[:, 2] + .55 * np.clip(-q[:, 1] - .02, 0, .5) - .10 * np.clip(q[:, 1], 0, .3) + .010 * np.sin(A[:, 1] * 60) * 0; w = smooth(-.070, -.100, hood); arm = (A[:, 0] > .30) * (A[:, 2] > .08); w = w * (1 - arm * smooth(.045, .020, (A - F_[1]) @ unit(F_[1] - F_[2]) + 0 * A[:, 0] - .0) * smooth(.30, .34, A[:, 0])); leg = (A[:, 0] > .20) * (A[:, 2] < -.12); w = w * (1 - leg * smooth(.230, .205, A[:, 1])); return w * smooth(T[2][2] + .02, T[2][2] + .05, A[:, 2])
+HEMY = PchipInterpolator([-1.2, -.80, -.62, -.44, -.26, -.06, .10, .22, .34, .60], [.30, .30, .36, .455, .40, .285, .36, .52, .66, .74])
+def hem(A, q):      # metres inside the edge of the window: one smooth line from behind the eyes along the flank, over the hip and round the root of the tail
+    g1, g2, g3 = (A[:, 1] - HEMY(np.clip(A[:, 2], -1.2, .6))) * .8, (-.105 - q[:, 2] + .16 * np.clip(q[:, 1], -.3, .4)) * H, A[:, 2] + .735; sm = lambda a, b_, k=.07: np.minimum(a, b_) - np.clip(k - np.abs(a - b_), 0, None) ** 2 / (4 * k); return sm(sm(g1, g2), g3)
+def WIN(A, q): return smooth(-.006, .006, hem(A, q))      # 1 where you look into the sky
 K = Mole('earth_04'); b = K.b; B = b.bone; K.shade = (.52, .36, .48); K.alive = .5
 # ================================================================ body: a round hill. All the strength is in front
 H = K.H = .76; K.S, K.L, K.G, K.leg = .55, .5, .2, .4; K.hc = V(0, .610, .56); h = K.h; hq = lambda P: (abx(P) - K.hc) / H; N = [V(0, .55, .34), V(0, .58, .44)]; K.nk = N; K.nb = N[0]; NT = 6
@@ -75,7 +78,7 @@ for q, c in ((-1, 'L'), (1, 'R')):
     m = V(q, 1, 1)
     for i, z in enumerate('abc'): B('f' + z + c, 'chest' if i == 0 else 'f' + 'abc'[i - 1] + c, F_[i] * m)
     for i, z in enumerate('abc'): B('b' + z + c, 'hips' if i == 0 else 'b' + 'abc'[i - 1] + c, R_[i] * m)
-b.ell('hips', [0, .420, -.36], [.375, .355, .345], .12); b.ell('spine', [0, .500, -.10], [.435, .455, .40], .14); b.ell('chest', [0, .500, .17], [.405, .395, .320], .12); b.slab('neck', V(0, .54, .26), h(0, .01, -.05), .345, .290, V(0, 1, 0), .98, .12)
+b.ell('hips', [0, .430, -.38], [.385, .375, .345], .12); b.ell('spine', [0, .535, -.14], [.445, .490, .41], .14); b.ell('chest', [0, .500, .17], [.405, .395, .320], .12); b.slab('neck', V(0, .54, .26), h(0, .01, -.05), .345, .290, V(0, 1, 0), .98, .12)
 TR = [.100, .084, .070, .058, .048, .040, .034]
 for i in range(NT): b.cap(f'tail{i}', T[i], T[i + 1], TR[i], TR[i + 1], .05)
 b.cap('hips', V(0, .37, -.56), T[0], .16, .100, .08)
@@ -145,7 +148,7 @@ for q, d in FT: K.hard2([q - d * .010, q + d * .020 + V(0, .004, 0), q + d * .05
 # ================================================================ colour that is skin, and the pose: it has just come up and feels the air towards you
 K.keep = lambda q: np.clip(smooth(1.15, .85, np.linalg.norm((q - V(*EO)) / V(.140, .125, .140), axis=1)) * .95 + smooth(.36, .47, q[:, 2]) + smooth(1.2, .8, np.linalg.norm((q - V(0, -.17, .24)) / V(.12, .07, .20), axis=1)) * .6, 0, 1)
 K.coat('#7a1a3a', '#8f2442', '#c65a5a', 'plain', .040, 1., tone=.10, rough=.6, marks=[K.m_head('#3a0826', tuple(EO), (.150, .130, .150), .95), K.m_head('#d8485a', (0, -.03, .50), (.17, .17, .12), .8), (lambda A, N, q, P: (BARE(A, q), '#a8264a', 0.)), (lambda A, N, q, P: (BARE(A, q) * smooth(-.04, .17, (A - F_[3]) @ fw) * (A[:, 0] > .4), '#ff7a66', 0.)), (lambda A, N, q, P: (BARE(A, q) * smooth(.12, .22, (A - F_[3]) @ fw) * (A[:, 0] > .4), '#ffb38c', 0.))])
-K.pose = dict(spine=[-.05, .04, 0], chest=[-.14, .05, 0], neck=[.02, -.02, 0], head=[.12, -.04, -.08], tail0=[.30, -.10, 0], tail1=[.34, -.16, 0], tail2=[.30, -.18, 0], tail3=[.20, -.16, 0], tail4=[.05, -.12, 0], tail5=[-.15, -.06, 0], faL=[-.85, -.05, -.10], fbL=[-.70, .10, 0], fcL=[.60, .25, .20])
+K.pose = dict(spine=[-.05, .04, 0], chest=[-.14, .05, 0], neck=[.02, -.02, 0], head=[.12, -.04, -.08], tail0=[.30, -.10, 0], tail1=[.34, -.16, 0], tail2=[.30, -.18, 0], tail3=[.20, -.16, 0], tail4=[.05, -.12, 0], tail5=[-.15, -.06, 0], faL=[-.42, -.42, -.10], fbL=[-.50, -.05, 0], fcL=[.62, -.10, .10], faR=[.05, .12, 0], fcR=[-.05, .05, 0])
 print('hard tris', sum(len(q[0][1]) * (1 + bool(q[3])) for q in K.parts), 'parts', len(K.parts))
 from wonder import wonder
 def velvet(A, N, q, P):

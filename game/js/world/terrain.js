@@ -93,7 +93,7 @@ export function makeFields(r, land) {
 
 export const TERRAIN_GLSL = /* glsl */`
 uniform sampler2D uPalA,uPalB,uPalR; uniform highp sampler2D uId; uniform mediump sampler2DArray uTex;
-uniform vec4 uLay[17],uPar[17]; uniform vec3 uSandC[17],uPathC[17],uCanC[17],uFlo[34]; uniform vec4 uIce,uCrater; uniform vec3 uSkyL; uniform float uTreeD;
+uniform vec4 uLay[17],uPar[17],uExt[17]; uniform vec3 uSandC[17],uPathC[17],uCanC[17],uFlo[34]; uniform vec4 uIce,uCrater; uniform vec3 uSkyL; uniform float uTreeD;
 float gRough,gAO; vec3 gEmis,gN;
 vec4 gt(float l,vec2 p,float f){ vec4 a=texture(uTex,vec3(p*.23,l));
   #if DETAIL>0
@@ -107,6 +107,8 @@ vec4 terrain(vec3 P,float dist){
   vec4 L=uLay[id],K=uPar[id]; vec4 c1=texture2D(uCtrl1,wuv(xz+(b.rg-.5)*7.)),c2=texture2D(uCtrl2,wuv(xz+(b.gb-.5)*9.));
   vec3 cA=texture2D(uPalA,wuv(xz)).rgb,cB=texture2D(uPalB,wuv(xz)).rgb; cA*=cA; cB*=cB; float f=smoothstep(12.,75.,dist),far=smoothstep(260.,900.,dist);
   vec4 dA=gt(L.x,xz,f),dB=gt(L.y,xz,f); float pw0=.10+.16*smoothstep(150.,900.,dist); float pm=smoothstep(.50-pw0,.50+pw0,c2.r*.9+(dB.g-dA.g)*.4+(b.a-.5)*.35); vec4 g=mix(dA,dB,pm); vec3 col=mix(cA,cB,pm)*mix(vec3(.30,.34,.38),vec3(1.62,1.60,1.52),g.r); gRough=.95; float str=1.;
+  // a third earth in patches: copper soil, sulphur, silver lichen
+  { vec4 X=uExt[id]; float xk=floor(X.w*.01),xs=X.w-xk*100.; if(xs>.01){ float xm=smoothstep(.49,.62,c.r*.5+b.r*.22+a.g*.28+(g.g-.5)*.10)*xs; if(xm>.01){ vec4 l=gt(xk,xz,f); col=mix(col,X.rgb*(.34+1.28*l.r)*mix(.8,1.16,b.g),xm); g=mix(g,l,xm*.8); } } }
   // forest floor
   if(c1.r>.03){ float fm=smoothstep(.25,.75,c1.r+(b.r-.5)*.5); vec4 l=gt(2.,xz,f); vec3 lc=mix(vec3(.11,.075,.035),vec3(.10,.13,.045),smoothstep(.4,.6,c.g)); col=mix(col,lc*(.4+1.3*l.r),fm*.72); g=mix(g,l,fm*.7); }
   // far flower fields
@@ -131,9 +133,9 @@ vec4 terrain(vec3 P,float dist){
   // the rock round the Skylight looks like the cave below it
   { float sk=smoothstep(uSkyL.z*2.1,uSkyL.z*1.25,length(P.xz-uSkyL.xy)+(b.r-.5)*30.)*smoothstep(125.,85.,P.y); col=mix(col,mix(vec3(.17,.15,.215),vec3(.26,.22,.27),c.r)*(.35+1.35*g.r),sk*.9); }
   // roads
-  float rd=nt.a*32.-4.; float pw=smoothstep(.9,-.7,rd+(b.a-.5)*2.4+(g.g-.5)*1.2)*(1.-rm*.7)*step(-.4,P.y); if(pw>.01){ vec4 s=gt(L.w,xz,f*.6); col=mix(col,uPathC[id]*(.40+1.2*s.r),pw*.94); T=mix(T,vec3(s.b*2.-1.,0.,s.a*2.-1.),pw); g=mix(g,s,pw); gRough=mix(gRough,.88,pw); }
+  float rd=nt.a*32.-4.; float pw=smoothstep(.9,-.7,rd+(b.a-.5)*2.4+(g.g-.5)*1.2)*(1.-rm*.7)*step(-.4,P.y); if(pw>.01){ vec4 s=gt(L.w,xz,f*.6); vec4 du=gt(3.,xz,f*.5); float dust=smoothstep(.42,.60,b.r*.45+c.g*.35+a.b*.2+(.5-s.g)*.45)*.8; vec3 pc=mix(uPathC[id]*(.40+1.2*s.r)*mix(.82,1.14,b.g),uPathC[id]*mix(vec3(1.),vec3(1.06,.90,.70),.8)*(.42+1.0*du.r),dust); s=mix(s,du,dust); col=mix(col,pc,pw*.94); T=mix(T,vec3(s.b*2.-1.,0.,s.a*2.-1.),pw); g=mix(g,s,pw); gRough=mix(gRough,.88,pw); }
   // heat of the volcano
-  if(c2.g>.02){ vec4 s=gt(9.,xz,f*.5); float h=smoothstep(.25,.85,c2.g+(b.r-.5)*.4)*(1.-rm*.5); col=mix(col,vec3(.078,.068,.068)*(.5+1.3*s.r),h); g=mix(g,s,h); float cr=smoothstep(.30,.12,s.g)*smoothstep(.62,.95,c2.g+(c.r-.5)*.5)*(1.-pw); gEmis=vec3(3.4,.62,.06)*cr*(.6+.4*sin(uTime*1.1+xz.x*.13+a.r*9.)); gEmis+=col*vec3(2.6,.58,.10)*smoothstep(.30,.95,c2.g)*(.5+.5*nt.b); }
+  if(c2.g>.02){ vec4 s=gt(9.,xz,f*.5); float h=smoothstep(.25,.85,c2.g+(b.r-.5)*.4)*(1.-rm*.5); col=mix(col,vec3(.078,.068,.068)*(.5+1.3*s.r),h); g=mix(g,s,h); float cr=smoothstep(.30,.12,s.g)*smoothstep(.62,.95,c2.g+(c.r-.5)*.5)*(1.-pw); gEmis=vec3(3.4,.62,.06)*cr*(.6+.4*sin(uTime*1.1+xz.x*.13+a.r*9.)); float ember=smoothstep(.52,.66,c.r*.5+b.r*.5+(.5-s.g)*.35); gEmis+=vec3(.115,.021,.003)*smoothstep(.45,.98,c2.g)*(.10+.90*ember)*(.45+1.1*smoothstep(.55,.2,s.g))*(1.-pw); } // glow sits in the hollows of the crust, never as one red sheet
   // wet ground
   float wet=max(smoothstep(.35,.9,c1.b)*.75,smoothstep(1.2,.1,P.y)*step(-2.,P.y)); wet=max(wet,uWet*(.55+.45*smoothstep(.55,.35,g.g))*(1.-rm*.4)); 
   // snow
@@ -156,7 +158,7 @@ export class TerrainMesh {
     const R = Y.REGION_LIST.map((r) => LOOK[r.id]), col = (h) => new THREE.Color(h), v4 = (f) => ({ value: R.map((q, i) => new THREE.Vector4(...f(q, IDS[i]))) }), ice = Y.LAKES.find((l) => l.kind === 'ice');
     this.uH = { value: 0 }; const cv = land.cave;
     this.uniforms = { uGrid: { value: n }, uLodK: { value: this.k }, uCamH: this.uH, uPalA: G.uPalA, uPalB: G.uPalB, uPalR: G.uPalR, uId: G.uId, uTex: { value: tex }, uTreeD: { value: quality.treeDist || 600 }, uCaveT: { value: land.tCave }, uCaveB: { value: new THREE.Vector4(cv.x, cv.z, cv.cell, cv.n) }, uCrater: { value: new THREE.Vector4(Y.CRATER.x, Y.CRATER.z, Y.CRATER.r, Y.CRATER.lava) }, uSkyL: { value: new THREE.Vector3(Y.SKYLIGHT.x, Y.SKYLIGHT.z, Y.SKYLIGHT.r) }, uIce: { value: new THREE.Vector4(ice.x, ice.z, ice.rx, ice.rz) },
-      uLay: v4((q) => [q.a[1], q.b[1], q.rock[1], q.path[1]]), uPar: v4((q, id) => [q.steep, q.band, 0, { mirefen: 0.55, cinderhorn: 0.9, frostmantle: 0.8 }[id] ?? 1]), uSandC: { value: R.map((q) => col(q.sand)) }, uPathC: { value: R.map((q) => col(q.path[0])) }, uCanC: { value: R.map((q) => col(q.canopy)) }, uFlo: { value: R.flatMap((q) => [col(q.flower[0]), col(q.flower[1])]) } };
+      uLay: v4((q) => [q.a[1], q.b[1], q.rock[1], q.path[1]]), uPar: v4((q, id) => [q.steep, q.band, 0, { mirefen: 0.55, cinderhorn: 0.9, frostmantle: 0.8 }[id] ?? 1]), uExt: v4((q) => { const c = col(q.extra?.[0] || '#000000'); return [c.r, c.g, c.b, q.extra ? q.extra[1] * 100 + q.extra[2] : 0]; }), uSandC: { value: R.map((q) => col(q.sand)) }, uPathC: { value: R.map((q) => col(q.path[0])) }, uCanC: { value: R.map((q) => col(q.canopy)) }, uFlo: { value: R.flatMap((q) => [col(q.flower[0]), col(q.flower[1])]) } };
     const mat = this.mat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: 0.35 }); mat.defines = { ...mat.defines, DETAIL: quality.name === 'low' ? 0 : 1 };
     patch(mat, {
       key: 'terrain', uniforms: this.uniforms,
@@ -168,7 +170,7 @@ export class TerrainMesh {
       fHead: `varying float vDist; uniform highp sampler2D uCaveT; uniform vec4 uCaveB;
         bool inCave(vec3 P){ vec2 u=(P.xz-uCaveB.xy)/uCaveB.z-.5; if(u.x<0.||u.y<0.||u.x>=uCaveB.w-1.||u.y>=uCaveB.w-1.) return false; ivec2 i=ivec2(u); vec2 f=fract(u); vec2 v=mix(mix(texelFetch(uCaveT,i,0).rg,texelFetch(uCaveT,i+ivec2(1,0),0).rg,f.x),mix(texelFetch(uCaveT,i+ivec2(0,1),0).rg,texelFetch(uCaveT,i+ivec2(1,1),0).rg,f.x),f.y); return v.y>v.x+.3&&P.y>v.x+.25&&P.y<v.y; }\n` + TERRAIN_GLSL,
       clip: 'if(inCave(vWPos)) discard;',
-      color: 'diffuseColor=terrain(vWPos,length(vWPos-uCam));', rough: 'roughnessFactor=gRough;', fNormal: 'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);', ao: 'reflectedLight.indirectDiffuse*=gAO; reflectedLight.indirectSpecular*=gAO*gAO;',
+      color: 'diffuseColor=terrain(vWPos,length(vWPos-uCam));', rough: 'roughnessFactor=gRough;', fNormal: 'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);', ao: 'reflectedLight.indirectDiffuse*=.34+.66*gAO; reflectedLight.indirectSpecular*=gAO*gAO;',
       emissive: `totalEmissiveRadiance+=gEmis; if(vWPos.y<0.&&uCam.y<6.){ vec2 q=vWPos.xz*.13; float k1=texture2D(uNoise,q+uTime*.013).b,k2=texture2D(uNoise,q*1.3-uTime*.017).b; totalEmissiveRadiance+=diffuseColor.rgb*uSunCol*smoothstep(.55,.95,k1*k2*2.2)*.5*exp(vWPos.y*.12)*max(uSunDir.y,0.)*(1.-uNight); }`,
     });
     this.mesh = new THREE.Mesh(g, mat); this.mesh.frustumCulled = false; this.mesh.receiveShadow = true; this.mesh.matrixAutoUpdate = false; this.fr = new THREE.Frustum(); this.m4 = new THREE.Matrix4(); this.box = new THREE.Box3(); this.count = 0;

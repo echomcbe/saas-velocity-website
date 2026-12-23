@@ -58,7 +58,7 @@ export class UI {
   saw(id) { if (id && this.S.creature(id) && !this.seen[id]) { this.seen[id] = 1; this.hud.toast(`New in your book: ${cap(this.S.creature(id).name)}`, { id }); } }
   questName(id) { const L = this.S.quests(), t = id || this.S.tracked(); return L.find((q) => q.id === t)?.name || (id ? cap(String(id).replace(/_/g, ' ')) : ''); }
   region(r) { if (!r) return; const name = typeof r === 'string' ? r : r.name, id = r.id || name; if (!name || this.regionNow === name) return; this.regionNow = name; const d = (this.g.data.world?.regions || []).find((q) => q.name === name) || {}, first = !this.wmap?.found?.(name); this.wmap?.find?.(name); this.discover(name, first ? d.look : ''); void id; }
-  discover(name, line = '') { if (this.current === 'title' || this.g.combat?.boss) return; if (this.current) { this.later = [name, line]; return; } if (this.g.combat?.inFight) { this.after(3, () => this.discover(name, line)); return; } this.where.innerHTML = `<h1>${esc(name)}</h1><svg class="rule" viewBox="0 0 400 20" aria-hidden="true"><path d="M8 10H176M224 10H392" stroke="currentColor" stroke-width="1.4"/><circle cx="200" cy="10" r="7.4" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="184" cy="10" r="2" fill="currentColor"/><circle cx="216" cy="10" r="2" fill="currentColor"/></svg>${line ? `<p>${esc(line)}</p>` : ''}`; restart(this.where, 'on'); this.sound('region'); }
+  discover(name, line = '') { if (this.current === 'title' || this.g.combat?.boss) return; if (this.current) { this.later = [name, line]; return; } if (this.g.combat?.inFight) { this.after(3, () => this.discover(name, line)); return; } this.where.innerHTML = `<h1>${esc(name)}</h1><svg class="rule" viewBox="0 0 400 20" aria-hidden="true"><path d="M8 10H176M224 10H392" stroke="currentColor" stroke-width="1.4"/><circle cx="200" cy="10" r="7.4" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="184" cy="10" r="2" fill="currentColor"/><circle cx="216" cy="10" r="2" fill="currentColor"/></svg>${line ? `<p>${esc(line)}</p>` : ''}`; restart(this.where, 'on'); this.sound('region'); const n = (this.told = (this.told || 0) + 1); this.after(4.7, () => { if (n === this.told) this.where.classList.remove('on'); }); }
   pained(k) { css(this.pain, '--k', 1); this.painT = Math.min(1, 0.35 + k * 3); }
   danger(k) { this.lowK = k; }
 
@@ -88,7 +88,7 @@ export class UI {
   tab(d) { return this.talk?.box?.() ? false : this.pages?.box?.() ? this.pages.tab(d) : false; }
   alt() { this.pages?.alt?.(); }
   stick(x, y, dt, pad) { this.pages?.stick?.(x, y, dt, pad); }
-  tap(a) { const I = this.g.input; I.setAction(a, true); this.later ||= []; this.later.push([a, this.g.frame + 2]); }
+  tap(a) { const I = this.g.input; I.setAction(a, true); (this.taps ||= []).push([a, this.g.frame + 2]); }
 
   toast(t, o) { this.hud?.toast(t, o); } prompt(t, k) { this.hud?.prompt(this.current ? '' : t, k); } lore(t, title) { if (t) this.hud?.loreCard(t, title); } victory(o) { this.battle?.victory(o); }
   dialogue(lines, o) { return this.talk ? this.talk.say(lines, o) : Promise.resolve(0); }
@@ -111,7 +111,7 @@ export class UI {
   rise() { this.front?.rise?.(); this.fade(false, 1.2); }
 
   update(dt) {
-    this.time += dt; const g = this.g, I = g.input; if (this.later?.length) for (let i = this.later.length - 1; i >= 0; i--) if (g.frame >= this.later[i][1]) { I.setAction(this.later[i][0], false); this.later.splice(i, 1); }
+    this.time += dt; const g = this.g, I = g.input; const Q = this.taps; if (Q?.length) for (let i = Q.length - 1; i >= 0; i--) if (g.frame >= Q[i][1]) { I.setAction(Q[i][0], false); Q.splice(i, 1); }
     for (let i = this.timers.length - 1; i >= 0; i--) if (this.time >= this.timers[i].end) { const t = this.timers.splice(i, 1)[0]; t.f(); }
     this.keys.pad(dt); this.hotkeys(I);
     if (!g.paused && this.current !== 'title') { this.hud.update(dt); this.battle.update(dt); this.teach?.update(dt); this.touch?.update?.(dt); this.field?.update(dt); this.wild?.update(dt); if (!this.g.building?.hud) this.builder?.update(dt); this.match?.update(dt); if (!this.current) this.played = (this.played || 0) + dt; } const hot = !!this.g.combat?.inFight || !!this.g.combat?.boss; if (hot !== this.hot) { this.hot = hot; this.root.toggleAttribute('data-fight', hot); } this.hud.age(); this.talk?.update?.(dt); this.pages?.update?.(dt); this.front?.update?.(dt); this.stage?.update?.(dt); this.wmap?.update?.(dt);

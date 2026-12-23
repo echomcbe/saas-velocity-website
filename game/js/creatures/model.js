@@ -1,11 +1,12 @@
 // Creature models: loads each GLB once, hands out cheap copies, near and far versions, and the look controls every copy has.
-//   const { root, info } = await loadCreature('fire_01', { stage: 3, far: false })
+//   const { root, info } = await loadCreature('fire_01', { stage: 3, far: false })      perch: true keeps the branch or stump of the studio picture (bones named perch or prop); the game leaves it out
 // root is a Group in metres as built (feet at y 0, looking along +z). info: id, stage, far, placeholder, box, height, length, radius, headHeight, lift, plan, rig, bones, motion,
 //   setTint(color, amount), setGlow(amount, color), flash(color, seconds), setLight(0..1, color) body turns to light, setDissolve(0..1, color), setBlink(0..1), update(dt) only for flash, dispose().
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { RigDef } from './anim/rig.js';
+import { RigDef, PROP } from './anim/rig.js';
+import { reseat } from './anim/seat.js';
 import { applyVariant } from '../rings/variant.js';
 
 const ROOT = new URL('../../', import.meta.url), KEEP = 10, cache = new Map(); let loader = null, tables = null, clock = 0;
@@ -33,9 +34,15 @@ function fetchModel(file) {
 }
 function tidy() { const idle = [...cache.values()].filter((e) => e.users <= 0 && e.tpl).sort((a, b) => a.used - b.used); while (idle.length > KEEP) { const e = idle.shift(); cache.delete(e.file); for (const m of e.tpl.meshes) { m.geometry.dispose(); const t = m.material; for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) if (t[k]) { t[k].dispose(); t[k].source?.data?.close?.(); } t.dispose(); } } }
 function prepare(g) {
-  const scene = g.scene, meshes = []; scene.updateMatrixWorld(true); scene.traverse((o) => { if (o.isSkinnedMesh) meshes.push(o); }); let lid = null;
+  const scene = g.scene, meshes = []; scene.updateMatrixWorld(true); scene.traverse((o) => { if (o.isSkinnedMesh) meshes.push(o); }); stump(meshes); try { scene.userData.moved = reseat(meshes); } catch (e) { /* an unusual skeleton keeps its skin as it is */ } let lid = null;
   for (const m of meshes) { const t = m.material; if (t.map) t.map.anisotropy = 4; if (/eye/.test(t.name)) { t.userData.eye = true; t.userData.rows = t.map?.image ? Math.max(1, Math.round(t.map.image.height / t.map.image.width)) : 1; } }
   const eye = meshes.find((m) => m.material.userData.eye), skin = meshes.find((m) => !m.material.userData.eye); if (eye && skin) lid = lidColor(eye, skin); return { scene, meshes, lid };
+}
+/** Skin that hangs on nothing but the root of an animal with hips is not the animal: it is the stump or stone it was painted on. It gets a bone of its own, `perch`, so the game can take it away. */
+function stump(meshes) {
+  const sks = [...new Set(meshes.map((m) => m.skeleton))]; if (!sks[0]?.bones.some((b) => b.name === 'hips') || sks[0].bones.some((b) => PROP.test(b.name) || /^s\d+$/.test(b.name))) return; const hits = [];
+  for (const m of meshes) { const ri = m.skeleton.bones.findIndex((b) => b.name === 'root'), g = m.geometry.attributes; if (ri < 0) return; for (let i = 0; i < g.position.count; i++) for (let c = 0; c < 4; c++) if (g.skinWeight.getComponent(i, c) > 0.9 && g.skinIndex.getComponent(i, c) === ri) hits.push([m, i, c]); } if (hits.length < 30) return;
+  const root = sks[0].bones.find((b) => b.name === 'root'), bone = new THREE.Bone(); bone.name = 'perch'; root.add(bone); for (const s of sks) { s.boneInverses.push(s.boneInverses[s.bones.findIndex((b) => b.name === 'root')].clone()); s.bones.push(bone); } for (const [m, i, c] of hits) m.geometry.attributes.skinIndex.setComponent(i, c, m.skeleton.bones.length - 1);
 }
 /** Colour of the skin right above the eye: that is what the eyelid is made of. */
 function lidColor(eye, skin) {
@@ -75,12 +82,12 @@ function copy(tpl) { // own bones, shared geometry and textures; all meshes hang
 
 const rigs = new Map();
 /** Loads one creature. Never throws for a missing model: a relative stands in, tinted in the class colour (info.placeholder). Returns null root only when there is no model at all. */
-export async function loadCreature(id, { stage = 3, far = false } = {}) {
+export async function loadCreature(id, { stage = 3, far = false, perch = false } = {}) {
   const T = await creatureTables(), rec = T.byId[id] || { id }; let key = id, headScale = 1, grown = true; if (stage < 3) { if (T.models[`${id}_s${stage}`]) key = `${id}_s${stage}`; else { grown = false; headScale = stage === 1 ? 1.34 : 1.14; } }
   let line = T.models[key], placeholder = false; if (!line) { const alt = standIn(rec, T.models); if (!alt) return { root: null, info: { id, placeholder: true } }; key = alt; line = T.models[alt]; placeholder = true; }
   const e = fetchModel(far && line.far ? line.far : line.file); e.users++; let tpl; try { tpl = await e.ready; } catch (err) { e.users--; throw err; }
   let rig = rigs.get(key); if (!rig || (rig.rough && !far)) { rig = new RigDef(tpl.scene, line); rig.rough = far; rigs.set(key, rig); }
-  const { root, meshes, skeletons } = copy(tpl); root.name = 'creature-' + id; const cls = T.classes[rec.cls || id.split('_')[0]] || {}, base = new THREE.Color(cls.color || '#ffffff'), size = Math.max(rig.H, rig.length);
+  const { root, meshes, skeletons } = copy(tpl); root.name = 'creature-' + id; if (!perch) root.traverse((o) => { if (o.isBone && PROP.test(o.name)) o.scale.setScalar(1e-4); }); const cls = T.classes[rec.cls || id.split('_')[0]] || {}, base = new THREE.Color(cls.color || '#ffffff'), size = Math.max(rig.H, rig.length);
   const u = { uTint: { value: new THREE.Vector4(1, 1, 1, 0) }, uGlow: { value: new THREE.Vector4(base.r, base.g, base.b, 0) }, uFlash: { value: new THREE.Vector4(1, 1, 1, 0) }, uLit: { value: new THREE.Vector4(1, 1, 1, 0) }, uGone: { value: new THREE.Vector4(1, 1, 1, 0) }, uFade: { value: new THREE.Vector3(9 / size, 1 / size, 0) } }, ue = { ...u, uLid: { value: 0 }, uLidC: { value: tpl.lid || new THREE.Color('#2a2024') }, uRows: { value: 1 } };
   const mats = [], own = new Map(); const reach = size * 1.1, ball = new THREE.Sphere(new THREE.Vector3(0, rig.H * 0.5, 0), reach);
   for (const m of meshes) { const s = m.material; if (!own.has(s)) { if (s.userData.eye) ue.uRows.value = s.userData.rows || 1; const n = dress(s, s.userData.eye ? ue : u, s.userData.eye); own.set(s, n); mats.push(n); } m.material = own.get(s); m.boundingSphere = ball; m.boundingBox = new THREE.Box3(new THREE.Vector3(-reach, -reach, -reach), new THREE.Vector3(reach, reach + rig.H, reach)); m.castShadow = !m.userData.eye; m.receiveShadow = !m.userData.eye; m.frustumCulled = false; }

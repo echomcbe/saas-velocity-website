@@ -12,6 +12,9 @@ const IDLES = {
   serpent: { fierce: 'sway look tongue', proud: 'sway tongue', calm: 'sway tongue yawn', curious: 'sway look tongue', shy: 'look sway' },
   swim: { fierce: 'drift look', proud: 'drift', calm: 'drift', curious: 'drift look rollover', shy: 'drift look' },
 };
+/** Birds that cannot fly. Those that row under water with their wings have stiff blades that never fold. motion.json may say it for one creature: "flightless": true or false, "stiff": true or false. */
+const GROUNDED = /penguin|great auk|ostrich|\bemu\b|cassowary|\brhea\b|\bdodo\b/, BLADES = /penguin|great auk/;
+export const isFlightless = (rec, m = {}) => m?.flightless ?? GROUNDED.test(String(rec?.animal || '').toLowerCase());
 const list = (x) => (Array.isArray(x) ? x : String(x || '').split(/\s+/).filter(Boolean));
 export const DEFAULTS = Object.freeze({
   weight: 0.4, energy: 0.5, tempo: 1, stride: 1, maxStep: 2.9, lift: 1, gallopAt: 1.55, noGallop: false, hop: 0, bound: 0, sway: 1, bounce: 1, roll: 1, steady: 0.7, bob: 0, look: 1,
@@ -26,9 +29,12 @@ export function styleOf(rec, m = {}, rig, stage = 3) {
   if (m.breath === undefined) S.breath = lerp(0.62, 0.17, Math.pow(w, 0.7)) * lerp(0.85, 1.2, e); if (m.flapHz === undefined) S.flapHz = lerp(5.5, 0.75, Math.pow(w, 0.55)); if (rig.bugwings?.length && m.flapHz === undefined) S.flapHz = 13;
   if (m.stride === undefined) S.stride = lerp(1.06, 0.92, w) * j(8, 0.05); if (m.lift === undefined) S.lift = ({ proud: 1.2, shy: 0.9, calm: 0.92 }[temper] || 1) * j(12); if (m.noGallop === undefined) S.noGallop = w > 0.93; if (m.sway === undefined) S.sway = (rig.sprawl ? 1.5 : 1) * j(16, 0.12); if (m.bounce === undefined) S.bounce = lerp(1.15, 0.8, w) * j(20);
   if (stage < 3) { S.energy = Math.min(1, S.energy + 0.15); S.bounce *= 1.25; S.lift *= 1.15; }
-  if (m.pose === undefined) S.pose = rig.rearing ? 0 : 1; S.feather = !!S.feather;
-  const kind = ['swimmer', 'flipper', 'tentacle', 'float'].includes(plan) ? 'swim' : plan, bag = IDLES[kind] || IDLES.quad; S.idles = list(m.idles || bag[temper] || bag.calm).filter((n) => !(n === 'wings' || n === 'ruffle') || rig.wings.length); if (m.idle) S.sig = '=' + m.idle; if (m.attack) S.attack = '=' + m.attack; S.acts = m.acts || {}; S.stand = keys(m.stand); S.carry = keys(m.carry); S.ready = keys(m.ready); return S;
+  S.flightless = isFlightless(rec, m) && plan === 'bird'; S.stiff = plan === 'bird' && (m.stiff ?? BLADES.test(String(rec?.animal || '').toLowerCase())); S.slide = m.slide ?? (S.stiff ? 1.7 : 0); /* belly slide above this speed (Froude number) */ if (S.flightless) { S.glide = 0; S.foldIdle = Math.max(S.foldIdle, 0.9); }
+  if (m.pose === undefined) S.pose = rig.rearing ? 0 : 1; S.feather = !!S.feather; S.slump = m.slump ?? /tortoise|turtle|snail|sloth|hermit/.test(String(rec?.animal || '').toLowerCase()); /* what carries a house or a garden sinks down flat, it does not roll over */ S.outstretched ??= plan === 'bird' && rig.neck.length > 2 && !foldsNeck(rec); /* crane, swan and flamingo fly with a long straight neck, pelicans and herons fold it */ S.leather = !S.feather && (plan !== 'bird' || /\bbats?\b|pterosaur|glider|wyvern|dragon|draco/.test(String(rec?.animal || '').toLowerCase())); // wings of skin close like an umbrella, wings of feathers like a fan
+  const kind = ['swimmer', 'flipper', 'tentacle', 'float'].includes(plan) ? 'swim' : plan, bag = IDLES[kind] || IDLES.quad; S.idles = list(m.idles || bag[temper] || bag.calm).filter((n) => !(n === 'wings' || n === 'ruffle') || (rig.wings.length && !S.stiff)); if (m.idle) S.sig = '=' + m.idle; if (m.attack) S.attack = '=' + m.attack; S.acts = m.acts || {}; S.stand = keys(m.stand); S.carry = keys(m.carry); S.ready = keys(m.ready); return S;
 }
 /** "np.2 tp-.3" as a list of [channel, value]: a posture that is always held (stand), held while moving (carry) or held in a fight (ready). */
 function keys(t) { return String(t || '').split(/\s+/).filter(Boolean).map((w) => { const q = /^([A-Za-z]+?)(-?[\d.]+)$/.exec(w); return [q[1], +q[2]]; }); }
 function pick(m) { const o = {}; for (const k of Object.keys(DEFAULTS)) if (m[k] !== undefined) o[k] = m[k]; if (m.energy !== undefined) o.energy = m.energy; return o; }
+
+const foldsNeck = (rec) => /pelican|heron|egret|bittern/.test(String(rec?.animal || '').toLowerCase());

@@ -5,9 +5,9 @@ import { smooth, clamp, lerp } from '../util.js';
 
 const KEYS = [ // sun height, zenith, horizon, glow, sunlight, ambient
   [-0.3, [0.008, 0.017, 0.050], [0.028, 0.050, 0.100], [0.0, 0.0, 0.0], [0.56, 0.80, 1.26], [0.150, 0.215, 0.365]],
-  [-0.08, [0.036, 0.062, 0.170], [0.285, 0.165, 0.215], [0.62, 0.235, 0.175], [0.20, 0.22, 0.34], [0.20, 0.21, 0.33]],
-  [0.03, [0.09, 0.17, 0.39], [1.00, 0.51, 0.27], [2.0, 0.75, 0.25], [2.7, 1.12, 0.40], [0.36, 0.34, 0.44]],
-  [0.2, [0.11, 0.27, 0.58], [0.88, 0.70, 0.50], [1.6, 1.0, 0.48], [4.0, 2.65, 1.45], [0.45, 0.50, 0.61]],
+  [-0.08, [0.036, 0.062, 0.170], [0.285, 0.165, 0.215], [0.62, 0.235, 0.175], [0.20, 0.22, 0.34], [0.275, 0.265, 0.40]],
+  [0.03, [0.09, 0.17, 0.39], [1.00, 0.51, 0.27], [2.0, 0.75, 0.25], [2.7, 1.12, 0.40], [0.50, 0.44, 0.55]],
+  [0.2, [0.11, 0.27, 0.58], [0.88, 0.70, 0.50], [1.6, 1.0, 0.48], [4.0, 2.65, 1.45], [0.49, 0.52, 0.63]],
   [0.5, [0.080, 0.240, 0.60], [0.52, 0.71, 0.90], [1.1, 0.95, 0.7], [4.1, 3.62, 2.98], [0.40, 0.50, 0.62]],
   [1.1, [0.062, 0.215, 0.58], [0.48, 0.69, 0.90], [1.0, 0.95, 0.8], [4.2, 3.82, 3.30], [0.42, 0.53, 0.66]],
 ];
@@ -57,7 +57,7 @@ export class Sky {
     const g = lum(hz) * 0.82; hz.lerp(tmp.setRGB(g * 0.93, g, g * 1.06), D * 0.85); const g2 = lum(zn) * 1.25; zn.lerp(tmp.setRGB(g2 * 0.92, g2, g2 * 1.1), D * 0.85); void night;
     const L = G.uSunDir.value; if (s.y > -0.06) L.copy(s).setY(Math.max(s.y, 0.03)).normalize(); else L.set(-s.x * 0.7, 0.62, -0.35).normalize();
     const f = s.y > -0.06 ? smooth(-0.06, 0.06, s.y) : smooth(-0.06, -0.16, s.y); this.sun.color.copy(sc); this.sun.intensity = Math.max(0.02, f);
-    const cave = air.cave; this.hemi.color.copy(am).lerp(tmp.setRGB(0.064, 0.056, 0.108), cave); this.hemi.groundColor.setRGB(0.11, 0.105, 0.075).multiplyScalar(lerp(1, 0.25, G.uNight.value)).lerp(am, 0.25).lerp(tmp.setRGB(0.045, 0.055, 0.075), cave); this.hemi.groundColor.r += air.lava * 3.4; this.hemi.groundColor.g += air.lava * 0.72; this.hemi.groundColor.b += air.lava * 0.10; this.hemi.intensity = 2.45 + air.flash * 5 * (1 - cave);
+    const cave = air.cave; this.hemi.color.copy(am).lerp(tmp.setRGB(0.064, 0.056, 0.108), cave); this.hemi.groundColor.setRGB(0.185, 0.165, 0.125).multiplyScalar(lerp(1, 0.16, G.uNight.value) * lerp(1, 0.7, D)).lerp(am, 0.25).lerp(tmp.setRGB(0.045, 0.055, 0.075), cave); this.hemi.groundColor.r += air.lava * 3.4; this.hemi.groundColor.g += air.lava * 0.72; this.hemi.groundColor.b += air.lava * 0.10; this.hemi.intensity = 2.45 + air.flash * 5 * (1 - cave);
     SHARED[0] = L.x; SHARED[1] = L.y; SHARED[2] = L.z; SHARED[4] = G.uCover.value; SHARED[5] = G.uNight.value; SHARED[6] = G.uTime.value; SHARED[7] = G.uWorld.value;
   }
   full(r) { const t = G.uTime.value; for (let i = 0; i < 6; i++) { G.uTime.value = t + i * 0.031; this.pass.mat.blendAlpha = 1 / (i + 1); this.pass.render(r, this.rt); } G.uTime.value = t; this.pass.mat.blendAlpha = 0.3; }

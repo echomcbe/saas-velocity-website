@@ -3,10 +3,10 @@ import { icon, has } from './icons.js';
 import { medal, emblem, CLASSES, twelve } from './art.js';
 import { $, $$, esc, clamp, num, cap } from './dom.js';
 import { drag } from './bag.js';
+import { KIND } from './state.js';
 
 const LIVES = { land: ['land', 'Lives on land'], water: ['water', 'Lives in the water'], air: ['air', 'Lives in the air'] }, TIME = { day: ['day', 'Awake by day'], night: ['night', 'Awake at night'], dusk: ['anytime', 'Awake at dusk and dawn'], any: ['anytime', 'Awake at any hour'] };
 const TEMPER = { calm: 'Calm. It lets you come close.', curious: 'Curious. It may come to you first.', proud: 'Proud. It fights when you step too near.', fierce: 'Fierce. It attacks on sight.', shy: 'Shy. It runs before you see it well.' };
-const KIND = { bite: 'close bite', slash: 'close slash', slam: 'ground slam', charge: 'charge', bolt: 'single shot', volley: 'many shots', beam: 'beam', wave: 'wave', rain: 'rain from above', burst: 'burst all round', trap: 'trap', pool: 'pool on the ground', shield: 'shield', heal: 'healing', buff: 'strength', dash: 'dash', grab: 'grab', summon: 'helpers' };
 export class BookPage {
   constructor() { this.cls = 'fire'; this.id = null; this.sec = 'about'; }
   get deep() { return !!this.id; }

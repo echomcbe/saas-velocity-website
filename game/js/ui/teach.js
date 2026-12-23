@@ -38,7 +38,7 @@ export class Teach {
   n(e) { return (this.count[e] || 0) - (this.from?.[e] || 0); }
   start(fresh) { this.fresh = !!fresh || !this.done.jump; this.wait = fresh ? 3.5 : 6; this.old = null; this.playing = 0; }
   again(id) { delete this.done[id]; delete this.tries[id]; this.show(L.find((l) => l[0] === id)); }
-  keys() { if (this.now) this.n2 && (this.n.k.innerHTML = this.now[2].map((k) => `<span class="key">${this.ui.keys.cap(k)}</span>`).join('')); }
+  keys() { if (this.now) this.n2 && (this.n.k.innerHTML = [...new Set(this.now[2].map((k) => this.ui.keys.cap(k)))].map((k) => `<span class="key">${k}</span>`).join('')); }
   show(l) { if (!l) return; this.now = l; this.n2 = true; this.from = { ...this.count }; this.turned = this.walked = this.ran = this.jumps = 0; this.old = null; this.up = 0; this.n.i.innerHTML = icon(l[1]); this.keys(); this.n.p.textContent = l[3]; setArc(this.n.ring, 0); this.el.classList.remove('ok'); this.el.classList.add('on'); this.ui.sound('hint'); }
   hide(ok) { const l = this.now; if (!l) return; this.now = null; if (ok) { this.done[l[0]] = 1; setArc(this.n.ring, 1); this.el.classList.add('ok'); this.ui.sound('hint_ok'); this.ui.after(0.75, () => { if (!this.now) this.el.classList.remove('on'); }); this.wait = l[6] ? 1.3 : 2.2; } else { this.el.classList.remove('on'); this.tries[l[0]] = (this.tries[l[0]] || 0) + 1; if (this.tries[l[0]] > 2) this.done[l[0]] = 1; this.wait = 14; } }
   update(dt) {

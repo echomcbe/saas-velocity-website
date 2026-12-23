@@ -30,6 +30,7 @@ export const EXTRA = {
   box: T('.18 P-.7 y.02 lf1 tf.5 np.35 hp.3 / .1 rw1 ry1 rz.1 lw1 ly1 lz.2 / !.09 rz1.05 ry1.1 sy-.3 rp-.4 / .1 rz.2 lz1.05 sy.3 lp-.4 / .1 rz1.0 lz.2 sy-.25 / .12 rw0 lw0 / .26'),
   pounce: T('.2 y-.3 z-.16 P.03 np.18 sp.2 er.6 ty.2 / .06 y-.32 z-.2 ty-.2 / .16 y.4 z.2 P-.25 lf1 lb1 zf.6 zb-.6 np-.1 jw.6 tp.3 / !.12 y-.16 z.42 P.16 lf0 lb0 zf0 zb0 jw.4 np.3 / .12 y-.2 z.36 jw0 / .36'),
   // jaws like a door
+  pinch: T('.15 P-.1 z-.14 y.04 aR.6 sR.75 bR.35 aL.25 sL.4 hp-.15 / !.1 z.36 P.05 y-.08 aR-.1 sR-.65 bR-.35 aL.05 sL-.2 jw.5 / .1 z.3 aR0 sR-.5 aL.4 sL.55 / .1 z.4 aL-.1 sL-.6 bL-.3 sR-.1 jw0 / .34'),
   gape: T('.24 y-.06 P-.1 np-.4 jw1.15 er.6 / .06 jw1.25 np-.46 / !.12 z.28 P.1 y-.12 np.34 jw-.05 / .14 np.24 hr.2 / .12 hr-.2 / .3'),
   // bite, hold and roll the whole body
   deathroll: T('.2 y-.12 np-.2 jw.9 z-.12 / !.12 z.36 jw0 np.18 / .1 lf1 lb1 tf.6 tb.6 y-.2 / .46 R6.283 ty.6 / .1 lf0 lb0 tf0 tb0 / .3 ty0'),
@@ -90,7 +91,7 @@ const WORK = {
     bug: T('0 y-.3 P.1 gl1.6 / .1 y-.36 / .16 y.08 P-.4 rw1 lw1 ry.8 ly.8 rz.4 lz.4 jw.8 wo1 / .24 / .28 rw0 lw0 P0 gl0'),
     line: T('0 nd.7 gl1.6 / .1 nd.8 / .24 nd0 np-.35 nx.7 jw1 y.2 / .2 / .3 nx.5 jw0 gl0 np0'), swim: T('0 y-.4 P-.4 gl1.6 / .22 y.3 P-.3 jw.7 wo1 tp-.4 / .22 y0 P.05 R.25 / .3 jw0 gl0 R0') },
 };
-const FAM = { quad: 'quad', bird: 'bird', biped: 'biped', bug: 'bug', serpent: 'line', swimmer: 'swim', flipper: 'swim', tentacle: 'swim', float: 'swim' };
+const FAM = { quad: 'quad', bird: 'bird', blade: 'bird', biped: 'biped', bug: 'bug', serpent: 'line', swimmer: 'swim', flipper: 'swim', tentacle: 'swim', float: 'swim' };
 /** Finds an action of this file: shared, job, or a creature's own key text ("=..."). */
 export function extra(name, plan) { if (name[0] === '=') return T(name.slice(1)); if (EXTRA[name]) return EXTRA[name]; const w = WORK[name]; return w ? w[FAM[plan] || plan] || w.quad : null; }
 export const WORKS = Object.keys(WORK), EXTRA_NAMES = Object.keys(EXTRA);

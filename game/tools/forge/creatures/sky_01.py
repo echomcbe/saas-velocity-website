@@ -49,7 +49,7 @@ class Eagle(Beast):
         if p.get('tip'): c = mix(c, hexc(p['tip'][0]), smooth(p['tip'][1], p['tip'][1] + .05, t + (p['tip'][2] if len(p['tip']) > 2 else .05) * x * x))
         if p.get('horn'):  # beak: soft yellow cere, a darker hook, a dark nostril slit
             q = s.hp(P); ax = np.abs(q[:, 0]); y, z = q[:, 1], q[:, 2]; up_ = y > -.050 - .10 * np.maximum(z - .24, 0); cz = z - .262 + .16 * (y - .02); ce = smooth(.004, -.004, cz) * up_; tp = np.clip((z - .262) / .145 + np.maximum(.03 - y, 0) * 3.2 * smooth(.300, .365, z), 0, 1.6)
-            c = ramp(['#ffc53c', '#f7a823', '#c9721b', '#5b3318', '#24160f'], tp / 1.25) * (1 + .10 * np.sin(z * 230 + y * 90) * smooth(.2, .5, tp))[:, None]; c = mix(c, hexc('#ffd24e'), ce); c = c * (1 - .45 * np.exp(-(cz / .0045) ** 2) * up_)[:, None]; h = h - .0012 * np.exp(-(cz / .004) ** 2) + .0010 * ce
+            c = ramp(['#f9ac28', '#ee9420', '#b9641a', '#4f2d17', '#20140e'], tp / 1.25) * (1 + .10 * np.sin(z * 230 + y * 90) * smooth(.2, .5, tp))[:, None]; c = mix(c, hexc('#ffdc7c'), ce); c = c * (1 - .68 * np.exp(-(cz / .0045) ** 2) * up_)[:, None]; h = h - .0022 * np.exp(-(cz / .004) ** 2) + .0018 * ce
             n_ = np.hypot((z - .236 - .45 * (y - .038)) / .0085, (y - .038) / .020); c = mix(c, hexc('#2c1406'), smooth(1.15, .80, n_) * (ax > .008)); c = c * (1 - .5 * smooth(-.048, -.060, y) * (z < .335) * up_)[:, None]
         return c, h, r, e
     def _skin(s, P, N):
@@ -100,7 +100,7 @@ pal('prim', [ROYAL, DAY, SKY, WHITE, WHITE], rib='#ffffff', barbs=.35, bars=(ROY
 pal('gcov', [ROYAL, '#2f6bcb', DAY, SKY], rib='#bfe0ff', barbs=.3, under=.35, tip=(PALE, .90)); pal('mcov', [NIGHT, ROYAL, '#2c66c8'], barbs=.3, under=.4, rim='#5f9fea', rimw=.10); pal('gilt', ['#b06a10', '#e79a20', '#ffc244'], barbs=.2, rim='#ffe294', rimw=.10); pal('lcov', [NIGHT, '#1a3f90', ROYAL], barbs=.25, under=.4, rim='#5f9fea', rimw=.10); pal('marg', [NIGHT, '#1b4296', '#2a5fc0'], barbs=.2, under=.3, rim='#7db8f5', rimw=.12)
 pal('body', [NIGHT, '#1a4094', ROYAL], barbs=.25, under=.45, rim='#5a9ae8', rimw=.12); pal('front', [ROYAL, DAY, '#6fb0f0'], barbs=.25, under=.45, rim='#cfe7ff', rimw=.13); pal('leg', [NIGHT, '#173784', '#2356b2'], barbs=.25, under=.30, rib='#3f78cc', rim='#4f8edb', rimw=.10)
 pal('hack', ['#b9d2ee', '#f2f8ff', WHITE], rib='#ffffff', barbs=.2, under=.25, soft=.55); pal('face', ['#e4eefb', WHITE, WHITE], barbs=.15, under=.12); pal('dark', ['#0d1c48', NIGHT, '#1c3c86'], barbs=.2, under=.2); pal('hack1', [SKY, PALE, WHITE], rib='#ffffff', barbs=.2, under=.30, soft=.5); pal('hack2', [NIGHT, ROYAL, DAY, SKY], rib='#bfe0ff', barbs=.2, under=.30); pal('wind', ['#5f9fe6', '#c4e0fb', WHITE, WHITE], rib='#ffffff', barbs=.3, under=.35, soft=.6, tip=(GOLD, .90)); pal('crest', ['#e8f1fc', WHITE, WHITE, '#ffe7a8', '#ffb428'], rib='#ffffff', barbs=.25, under=.20, soft=.5, glow=(0, .10)); pal('crown', ['#dfeafa', WHITE, WHITE], rib='#ffffff', barbs=.15, under=.10, soft=.40); pal('brow', ['#0a1742', '#10235e', '#1b3f8f', '#2a5fc0'], barbs=.2, rib='#2f5fb4', rim='#3f74c8', rimw=.10)
-pal('tail', [SKY, WHITE, WHITE, WHITE], rib='#e9f4ff', barbs=.35, soft=.4, bars=(ROYAL, (.80,), .055), under=.2); pal('stream', [WHITE, PALE, SKY, DAY, ROYAL], rib='#ffffff', barbs=.3, rim='#e8f4ff', rimw=.14, tip=(GOLD, .93)); pal('beak', ['#ffd55a', '#ffc13a', '#f59a1c', '#8a4a12', '#3c2210'], horn=True, rough=.42); pal('claw', ['#5a4326', '#2a2018', '#0f0c0c'], rough=.4); pal('gape', ['#ffcf4e', '#ffb52e']); pal('tongue', ['#a83844', '#e2707a'])
+pal('tail', [SKY, WHITE, WHITE, WHITE], rib='#e9f4ff', barbs=.35, soft=.4, bars=(ROYAL, (.80,), .055), under=.2); pal('stream', [WHITE, PALE, SKY, DAY, ROYAL], rib='#ffffff', barbs=.3, rim='#e8f4ff', rimw=.14, tip=(GOLD, .93)); pal('beak', ['#ffd55a', '#ffc13a', '#f59a1c', '#8a4a12', '#3c2210'], horn=True, rough=.42); pal('claw', ['#5a4326', '#2a2018', '#0f0c0c'], rough=.4); pal('gape', ['#f0a426', '#ffc04a', '#ffd98c'], rough=.45); pal('dusk0', ['#2a4682', '#456bab', '#7f9fcf'], barbs=.3, under=.15); pal('dusk1', ['#5f82b8', '#8eaed8', '#c3d6ee'], barbs=.3, under=.15); pal('dusk2', ['#a9c1e0', '#d2e0f2', WHITE], barbs=.3, under=.12); pal('tongue', ['#a83844', '#e2707a'])
 
 # ---- body: broad keel chest, short back, strong hips. Leaning back on the air, wings braking
 PIT = 27; c = V(0, 1.05, 0); R_ = rot(-PIT); fw, up = R_ @ V(0, 0, 1), R_ @ V(0, 1, 0); H = .97; hc = V(0, 1.69, .635); K.H, K.hc, K.S, K.L = H, hc, 1.2, .5
@@ -143,7 +143,7 @@ K.ball = dict(c=EC, R=ER, z=EZ, u=EU, v=EV, d=ED, shape=LID); RIM = np.array([EC
 for i in range(len(RIM)): j = (i + 1) % len(RIM); b.cap('head', RIM[i], RIM[j], lr(LID[i, 1]), lr(LID[j, 1]), .009 * H)
 K.dec.append(dict(o=EC + ED * ER, d=ED, u=EU, v=EV, z=EZ * 1.25, shape=LID, paint=None, bone='head')); K.nz = .4
 # the brow: a heavy ridge that hangs over the eye and throws its shadow on it
-BROW = [h(.020, .066, .226), h(.096, .080, .148), h(.150, .093, .052), h(.170, .114, -.075)]
+BROW = [h(.020, .066, .226), h(.096, .072, .150), h(.150, .082, .054), h(.170, .108, -.075)]
 for (p, q), (r0, r1) in zip(zip(BROW, BROW[1:]), ((.010, .026), (.026, .027), (.027, .010))): b.cap('head', p, q, r0 * H, r1 * H, .022 * H)
 K.freeze()
 # ---- beak: long straight cere, then the hook
@@ -151,16 +151,26 @@ K.loft([(.074, .110), (.086, .190), (.088, .255), (.071, .318), (.028, .372), (-
 K.loft([(-.044, .100), (-.049, .185), (-.050, .250), (-.055, .295), (-.072, .325)], [(-.080, .100), (-.088, .185), (-.089, .250), (-.084, .295), (-.078, .327)], [.030, .050, .042, .026, .003], 'beak', 'jaw', n=18, seg=16, ridge=-.30)
 # ---- storm marking: one dark sickle of a brow over the eye, its point streaming into the crest; under it the mark splits like a gust, one arm back, one hooked down the cheek
 on = lambda *yz: [tuple((K.hit(h(0, y, z), V(1, 0, 0), .4)[0] - hc) / H) for y, z in yz]   # points on the cheek, given height and depth
-def gust(pts, w0, w1, fade):
+def gust(pts, w0, w1, fade, col='#13265f'):
     """A painted sweep that starts full and dark and dissolves into single feathers."""
     C = catmull([V(*p) for p in pts], 300); T_ = cKDTree(C)
-    def fn(A, N, q, P): d, j = T_.query(np.c_[np.abs(q[:, 0]), q[:, 1:]], workers=-1); t = j / 299.; n = noise3(P * V(1, 1, .22), 95., 2) - .5; w = lerp(w0, w1, t ** .8) * (1 + (.25 + 1.5 * t) * n); s_ = .10 + .55 * t; return smooth(1 + s_, 1 - s_, d / np.maximum(w, 1e-5)) * smooth(1.02, fade, t + .35 * n * t), '#13265f', 0.
+    def fn(A, N, q, P): d, j = T_.query(np.c_[np.abs(q[:, 0]), q[:, 1:]], workers=-1); t = j / 299.; n = noise3(P * V(1, 1, .22), 95., 2) - .5; w = lerp(w0, w1, t ** .8) * (1 + (.25 + 1.5 * t) * n); s_ = .10 + .55 * t; return smooth(1 + s_, 1 - s_, d / np.maximum(w, 1e-5)) * smooth(1.02, fade, t + .35 * n * t), col, 0.
     return fn
-STR = on((.022, .085), (.030, .030), (.044, -.030), (.066, -.105)); HOOK = on((-.022, .086), (-.056, .056), (-.078, .010), (-.082, -.050))
+STR = on((.004, .070), (-.004, .030), (-.004, -.030), (.010, -.105)); MOU = on((-.060, .180), (-.062, .135), (-.068, .085), (-.080, .042))
+for y0, y1, y2, y3, sg in ((-.0560, -.0570, -.0605, -.0720, 1), (-.0700, -.0705, -.0720, -.0775, -1)):   # the corner of the mouth: a soft lip, half sunk in the cheek, closes from the beak back under the eye
+    sk = on((y1, .165), (y2, .115), (y3, .066)); k = np.array([.0070, .0105, .0120, .0110, .0078, .0016]) * (1. if sg > 0 else .88); K.hard2([h(.020, y0, .262), h(.046, y0, .212)] + [h(x - kk * .52, y, z) for (x, y, z), kk in zip(sk[:1], k[2:])] + [h(x - kk * .50, y, z) for (x, y, z), kk in zip(sk[1:], k[3:])] + [h(sk[2][0] - .003, y3 - .0045, .036)], k * H, 'gape', 'head', n=34, seg=12, up=(0, 1, 0))
+C_ = catmull([V(*p) for p in STR], 60)
+for i in range(9):   # behind the eye the white turns to dusk and back again, feather by feather, laid like roof tiles
+    t = .12 + .100 * i
+    for row in range(6):
+        dy = .030 - .0165 * (row + .5 * (i % 2)); q = C_[min(59, int(t * 59))]; p, n = K.hit(h(0, q[1] + dy * (1 + .35 * t), q[2]), V(1, 0, 0), .4)
+        if np.linalg.norm(p - EC - ED * ER) < 1.34 * EZ: continue
+        k = abs(dy + .008) / .036 + 1.1 * max(0, t - .50) + .5 * max(0, .42 - t); K.hug(p, (.10, .10 * (t - .2) + dy * 1.6, -1), n, lerp(.058, .088, t) * H, lerp(.0115, .0150, t) * H, 'dusk0' if k < .34 else 'dusk1' if k < .72 else 'dusk2', 'head', 'lance', .0005, .012, .20, m=7, nx=3)
 def lids(A, N, q, P):
     """The dark lid line sits exactly where the skin meets the ball: full along the upper lid, a breath along the lower one."""
-    D = A - EC; g = np.linalg.norm(D, axis=1) - ER; up = smooth(-.75, .30, D @ EV / EZ); w = (.0035 + .0125 * up) * H; near = smooth(1.75, 1.35, np.hypot(D @ EU, D @ EV) / EZ) * (D @ ED > 0); return smooth(1.12, .82, g / w) * near * (.25 + .75 * up), '#0b0f2a', 0.
-def ridge(A, N, q, P): d, j = cKDTree(catmull(BROW, 200)).query(A, workers=-1); t = j / 199.; return smooth(1.12, .88, d / ((.022 + .016 * np.sin(PI * np.clip(t * .8 + .1, 0, 1))) * H)) * smooth(1.0, .86, t), '#10225c', 0.
+    D = A - EC; g = np.linalg.norm(D, axis=1) - ER; up = smooth(-.75, .30, D @ EV / EZ); w = (.0035 + .0125 * up) * H * lerp(.45, 1., smooth(-1.15, -.35, D @ EU / EZ)); near = smooth(1.75, 1.35, np.hypot(D @ EU, D @ EV) / EZ) * (D @ ED > 0); return smooth(1.12, .82, g / w) * near * (.25 + .75 * up), '#0b0f2a', 0.
+def ridge(A, N, q, P): R_ = catmull(BROW, 200); d, j = cKDTree(R_).query(A, workers=-1); t = j / 199.; lo_ = smooth(.010, -.004, (A - R_[j])[:, 1] / H); return smooth(1.12, .88, d / (lerp(.34, 1., lo_) * (.024 + .018 * np.sin(PI * np.clip(t * .8 + .1, 0, 1))) * H)) * smooth(1.0, .86, t), '#10225c', 0.
+def cap_(A, N, q, P): g = np.array([(p - hc) / H for p in BROW]); bx = np.interp(q[:, 2], g[::-1, 2], g[::-1, 0]); return smooth(-.010, -.022, np.abs(q[:, 0]) - bx) * smooth(.045, .065, q[:, 1]) * smooth(-.22, -.16, q[:, 2]) * smooth(.26, .22, q[:, 2]), '#eef4fc', 0.
 # brow feathers, laid like roof tiles along the ridge; the last ones stream off into the crest
 bl = lambda t: catmull(BROW, 60)[int(round(np.clip(t, 0, 1) * 59))]
 for row, (up_, n_, L0, L1, w0, w1) in enumerate(((-.35, 9, .070, .125, .0105, .0150), (.35, 10, .070, .135, .0110, .0155), (.95, 10, .060, .125, .0110, .0150))):
@@ -174,9 +184,9 @@ for r_ in range(9):
     for j in range(5):
         a = .27 * (j + .5 * (r_ % 2))
         if a > (.42 if z > .10 else .60 if z > .02 else .62): continue
-        p, n = K.hit(h(0, 0, z), V(np.sin(a), np.cos(a), 0), .3); mid = a < .03; p[0] *= not mid; K.hug(p, (n[0] * .4, 0, -1), n, lerp(.085, .125, q) * H, lerp(.020, .030, q) * H, 'crown', 'head', 'lance', .003, .006 + .014 * q, .24, mirror=not mid, m=7, nx=3)
-for i in range(13):   # the white of the forehead laps over the upper edge of the brow, so it grows out of the head
-    t = i / 12; p0 = bl(t * .74 + .06); p, n = K.hit(p0 + V(-.030 - .010 * t, 0, .004) * H, (-.12, 1, 0), .2); K.hug(p, (.42, 0, -1), n, lerp(.050, .085, t) * H, lerp(.0095, .0135, t) * H, 'crown', 'head', 'lance', .004, .005, .22, m=7, nx=3)
+        p, n = K.hit(h(0, 0, z), V(np.sin(a), np.cos(a), 0), .3); mid = a < .03; p[0] *= not mid; K.hug(p, (n[0] * .4, 0, -1), n, lerp(.085, .125, q) * H, lerp(.020, .030, q) * H, 'crown', 'head', 'lance', .003, (.006 + .014 * q) * float(smooth(.62, .20, a) * .75 + .25), .15, mirror=not mid, m=7, nx=3)
+for i in range(22):   # the white of the forehead laps over the upper edge of the brow, so it grows out of the head
+    t = (i % 13) / 12 if i < 13 else (i - 12.5) / 9; p0 = bl(t * .74 + .06); p, n = K.hit(p0 + V(-.030 - .010 * t - .026 * (i > 12), 0, .004) * H, (-.12, 1, 0), .2); K.hug(p, (.42, 0, -1), n, lerp(.050, .085, t) * H, lerp(.0095, .0135, t) * H, 'crown', 'head', 'lance', .004, .005, .22, m=7, nx=3)
 for r_, (z, L_, dy, bd) in enumerate(((-.040, .32, .10, .18), (-.080, .38, .02, .18), (-.115, .41, -.12, .16), (-.145, .38, -.26, .10), (-.168, .32, -.52, .04))):
     for j in range(5):
         a = .27 * (j + .5 * (r_ % 2))
@@ -244,12 +254,12 @@ def scutes(A, N, q, P):  # horny plates across the front of the shank and along 
     j = LEG[3]; low = A[:, 1] < .115; v = np.where(low, np.hypot(A[:, 0] - j[0], A[:, 2] - j[2]), A[:, 1]) / .0235; g = np.abs((v % 1) - .5) * 2; f_ = np.where(low, smooth(.15, .6, N[:, 1]) * (np.hypot(A[:, 0] - j[0], A[:, 2] - j[2]) > .05), smooth(-.1, .5, N[:, 2])); return smooth(.74, .97, g) * f_ * (A[:, 1] < .42) * .75, '#a8620c', 0.
 def warm(A, N, q, P): return smooth(.40, -.55, N[:, 1]) * (A[:, 1] < .42) * .55, '#c9780f', 0.
 def white(A, N, q, P): t = (P - N0) @ ax; return smooth(.10, .20, t) * (np.linalg.norm(P - N0 - t[:, None] * ax, axis=1) < .28), WHITE, 0.
-MARK, HK = gust(STR, .034, .008, .50), gust(HOOK, .021, .005, .50)
-K.coat(ROYAL, '#1a4094', '#2c66c8', 'feather', .055, marks=[white, K.m_below('#f5a81f', .43, .015), scutes, warm, MARK, HK, ridge, lids], sizef=lambda p: np.where(p[:, 1] < .46, .030, np.where(np.linalg.norm(p - hc, axis=1) < .30, .026, .050)), tone=.12, gap=.35)
+DUSK, LIP = gust(STR, .030, .040, .30, '#8fabd2'), gust(MOU, .0050, .0035, .97, '#4a200c')
+K.coat(ROYAL, '#1a4094', '#2c66c8', 'feather', .055, marks=[white, K.m_below('#f5a81f', .43, .015), scutes, warm, DUSK, LIP, ridge, cap_, lids], sizef=lambda p: np.where(p[:, 1] < .46, .030, np.where(np.linalg.norm(p - hc, axis=1) < .30, .026, .050)), tone=.12, gap=.35)
 # ---- pose: just landed. Left foot half a step ahead, both flat on the ground, weight forward, head already on you
 def step(sw):
     """Swing the thigh, then bend knee and heel until the sole is flat on the ground again."""
     def y(k): a = np.cumsum([sw, k, -.6 * k]); p = LEG[0]; return (p + sum(rot(np.degrees(q)) @ (LEG[i + 1] - LEG[i]) for i, q in enumerate(a)))[1] - LEG[3][1]
     k = min(np.linspace(-.7, .7, 1401), key=lambda k: abs(y(k)) + .002 * abs(k)); return [sw, 0, 0], [k, 0, 0], [-.6 * k, 0, 0], [-(sw + .4 * k), 0, 0]
 K.pose = dict(spine=[.04, .0, 0], neck=[.02, .08, 0], head=[.05, .12, .03], **dict(zip(('baR', 'bbR', 'bcR', 'bdR'), step(.12))), **dict(zip(('baL', 'bbL', 'bcL', 'bdL'), step(-.30))))
-K.alive = .05; K.save(tris=54000)
+K.alive = .05; K.save(tris=50000)

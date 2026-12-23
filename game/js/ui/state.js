@@ -2,6 +2,8 @@
 import { clamp, num, share, cap } from './dom.js';
 
 const EMPTY = [], NONE = {};
+/** What an attack does, in two or three words. */
+export const KIND = { bite: 'close bite', slash: 'close slash', slam: 'ground slam', charge: 'charge', bolt: 'single shot', volley: 'many shots', beam: 'beam', wave: 'wave', rain: 'rain from above', burst: 'burst all round', trap: 'trap', pool: 'pool on the ground', shield: 'shield', heal: 'healing', buff: 'strength', dash: 'dash', grab: 'grab', summon: 'helpers' };
 export class State {
   constructor(g) { this.g = g; }
   cls(id) { return this.g.data.byId?.[id]?.cls || 'none'; }

@@ -48,6 +48,7 @@ export class Rings {
     const g = this.g;
     try { this.models = await import('./ringmodel.js'); } catch (e) { if (!missing(e)) report(e, 'ringmodel'); }
     try { this.smith = await import('./forge.js'); } catch (e) { if (!missing(e)) report(e, 'forge'); }
+    try { this.fetchBody = (await import('../creatures/model.js')).preload; } catch (e) { if (!missing(e)) report(e, 'creature models'); }
     try { this.loadout = (await import('../combat/moves.js')).loadoutFor; } catch (e) { if (!missing(e)) report(e, 'moves'); }
     for (const [key, file, cls] of [['charms', './trinkets.js', 'Trinkets'], ['anvil', './temper.js', 'Temper']]) try { const m = await import(file); this[key] = m[cls] ? new m[cls](g, this) : m; await this[key].init?.(g, this); } catch (e) { if (!missing(e)) report(e, file); }
     const F = this.smith?.Forge; if (F) { this.smithy = new F(g, this); await this.smithy.init?.(); }
@@ -205,8 +206,9 @@ export class Rings {
 
   // ---- calling and wearing ----------------------------------------------------------------------------------
   get busy() { return !!this.scene; }
-  lock(name) { this.scene = name; const p = this.g.player; p.controlled = false; p.vel?.set(0, 0, 0); this.hold = p.pos.clone(); this.g.bus.emit('ring:scene', { name, on: true }); }
-  unlock() { const n = this.scene; this.scene = null; this.hold = null; this.g.player.controlled = true; this.g.bus.emit('ring:scene', { name: n, on: false }); }
+  lock(name) { this.scene = name; const p = this.g.player; this.float = name === 'wear' && p.pos.y - Math.max(this.g.world.groundAt(p.pos.x, p.pos.y + 0.5, p.pos.z), this.g.world.waterAt?.(p.pos.x, p.pos.z) ?? -Infinity) > 1.6; // the ring carries you when you put it on in the air
+    p.controlled = false; p.vel?.set(0, 0, 0); this.hold = p.pos.clone(); this.g.bus.emit('ring:scene', { name, on: true }); }
+  unlock() { const n = this.scene; this.scene = null; this.hold = null; this.float = false; this.g.player.controlled = true; this.g.bus.emit('ring:scene', { name: n, on: false }); }
   spot(d, a = 0) { const p = this.g.player, y = Math.atan2(p.aim.x, p.aim.z) + a, v = new THREE.Vector3(p.pos.x + Math.sin(y) * d, p.pos.y, p.pos.z + Math.cos(y) * d); this.g.world.collide?.(v, 1.2); v.y = this.g.world.groundAt(v.x, p.pos.y + 2, v.z); if (Math.abs(v.y - p.pos.y) > 4) { v.copy(p.pos); } return v; }
   async spawn(r, pos) {
     const c = await this.g.creatures.spawn(r.id, { stage: Math.min(3, r.stage), level: r.level, pos: pos.clone ? pos.clone() : pos, team: 'player', wild: false, uid: r.uid, skin: r.skin }); if (!c) return null;
@@ -238,8 +240,8 @@ export class Rings {
     this.lock('wear'); this.active = slot;
     try {
       if (this.worn) { this.scene = null; await this.unwear({ quick: true }); this.lock('wear'); } if (this.companion) await this.recall({ quick: true });
-      let c = null; const id = r.id, first = !this.seen[id], coming = this.spawn(r, p.pos).then((q) => { if (q) { c = q; hide(q, false); q.yaw = p.yaw; q.hold = true; q.worn = true; } return q; }); this.seen[id] = 1; r.rest = clamp(r.rest - 1.5, 0, 100); p.play?.('wear'); g.bus.emit('ring:wear', { id, uid: r.uid });
-      await this.anim.run('wear', { from: p, coming, cls: this.look(r), legend: !!this.data(r).legendary || this.look(r) === 'first', ring: this.model(r, { stage: r.stage }), size: this.handSize, skip: !first, control: () => { if (!c || this.worn === r) return; c.hold = false; this.worn = r; p.body = c; p.mode = 'creature'; p.onBody?.(c); if (this.scene === 'wear') this.unlock(); } }); return !!c;
+      let c = null; const air = this.float ? this.hold.y : 0, id = r.id, first = !this.seen[id], coming = this.spawn(r, p.pos).then((q) => { if (q) { c = q; hide(q, false); q.yaw = p.yaw; q.hold = true; q.worn = true; if (air) { q.pos.y = air; if (q.root && q.root.position !== q.pos) q.root.position.copy(q.pos); } } return q; }); this.seen[id] = 1; r.rest = clamp(r.rest - 1.5, 0, 100); p.play?.('wear'); g.bus.emit('ring:wear', { id, uid: r.uid });
+      await this.anim.run('wear', { from: p, coming, cls: this.look(r), legend: !!this.data(r).legendary || this.look(r) === 'first', ring: this.model(r, { stage: r.stage }), size: this.handSize, skip: !first, flat: !!air, control: () => { if (!c || this.worn === r) return; c.hold = false; if (air) this.wings = 3; this.worn = r; p.body = c; p.mode = 'creature'; p.onBody?.(c); if (this.scene === 'wear') this.unlock(); } }); return !!c;
     } catch (e) { report(e, 'wear'); this.humanBack(); return false; } finally { if (this.scene === 'wear') this.unlock(); }
   }
 
@@ -257,9 +259,10 @@ export class Rings {
   }
 
   async unwear(o = {}) {
-    const g = this.g, p = g.player, r = this.worn, c = p.body; if (!r || !c || this.busy) return false; if (this.form) this.endForm(true); this.lock('unwear');
-    try { this.keep(r, c); c.hold = true; p.pos.copy(c.pos); p.pos.y = g.world.groundAt(p.pos.x, p.pos.y + 0.5, p.pos.z); this.hold.copy(p.pos); p.yaw = c.yaw; p.root?.position.copy(p.pos); if (p.root) p.root.rotation.y = p.yaw; g.bus.emit('ring:unwear', { id: r.id, uid: r.uid });
-      await this.anim.run('unwear', { from: c, to: p, cls: this.look(r), ring: this.model(r, { stage: r.stage }), size: this.handSize, skip: true, quick: o.quick, control: () => { this.humanBack(); if (this.scene === 'unwear') this.unlock(); } });
+    const g = this.g, p = g.player, r = this.worn, c = p.body; if (!r || !c || this.busy) return false; if (this.form) this.endForm(true); this.lock('unwear'); let high = false;
+    try { this.keep(r, c); c.hold = true; const W = g.world, gy = W.groundAt(c.pos.x, c.pos.y + 0.5, c.pos.z), wy = W.waterAt?.(c.pos.x, c.pos.z) ?? -Infinity, low = Math.max(gy, wy - 0.95), up = c.pos.y - low; high = up > 5; // high in the air you come out there and open your glider, under water you stay where you are
+      p.pos.copy(c.pos); p.pos.y = high ? c.pos.y - 1.5 : up < 0 ? Math.max(gy, c.pos.y) : low; this.hold.copy(p.pos); this.float = high; p.yaw = c.yaw; p.root?.position.copy(p.pos); if (p.root) p.root.rotation.y = p.yaw; g.bus.emit('ring:unwear', { id: r.id, uid: r.uid });
+      await this.anim.run('unwear', { from: c, to: p, cls: this.look(r), ring: this.model(r, { stage: r.stage }), size: this.handSize, skip: true, quick: o.quick, control: () => { this.humanBack(); if (this.scene === 'unwear') this.unlock(); if (high) { high = false; this.wings = 3; } } });
     } catch (e) { report(e, 'unwear'); } finally { this.humanBack(); c.dispose?.(); if (this.scene === 'unwear') this.unlock(); } return true;
   }
   humanBack() { const p = this.g.player; if (p.mode === 'creature' || p.body) { p.body = null; p.mode = 'human'; p.onBody?.(null); } this.worn = null; if (p.root) p.root.visible = true; }
@@ -301,14 +304,18 @@ export class Rings {
     if ((a.wild || a.boss) && !a.xpGiven) { a.xpGiven = true; const n = (14 + (a.level || 5) * 7) * (a.boss ? 5 : 1) * (a.data?.legendary ? 1.6 : 1), main = this.out || this.current; for (const u of this.equipped) { const r = this.get(u); if (!r) continue; this.gainXp(u, r === main ? n : n * 0.4); if (r === main) this.bondUp(r, a.boss ? 4 : 1.2); } }
   }
 
+  /** Keeps the bodies of the three equipped rings in memory, one after the other, so that a transformation never waits for a file. */
+  foresee() { if (!this.fetchBody || this.scene || this.fetching) return; this.look3 = ((this.look3 ?? this.active ?? 0) + 1) % 3; const r = this.owned?.find((q) => q.uid === this.equipped[this.look3]); if (!r) return; this.fetching = true; this.fetchBody(r.id, Math.min(3, r.stage)).catch(() => null).finally(() => { this.fetching = false; }); }
+  /** A change high in the air ends in the air: people open the glider, creatures with wings beat them. It waits until the player has taken over the new body. */
+  spread() { const p = this.g.player; try { if (p.mode === 'creature') { const b = p.beast, pw = b?.pw; if (pw?.fly && b.state !== 'fly' && b.state !== 'swim') b.takeWing?.(pw); } else if (p.state !== 'swim' && p.pos.y - this.g.world.groundAt(p.pos.x, p.pos.y, p.pos.z) > 2) p.walker?.toGlide?.(); } catch (e) { report(e, 'wings'); } }
   update(dt) {
-    const g = this.g, I = g.input, p = g.player; if (this.hold && (this.scene === 'wear' || this.scene === 'unwear')) { p.pos.x = this.hold.x; p.pos.z = this.hold.z; p.vel?.set(0, Math.min(0, p.vel.y), 0); }
+    const g = this.g, I = g.input, p = g.player; if (this.wings > 0 && --this.wings === 0) this.spread(); if (this.hold && (this.scene === 'wear' || this.scene === 'unwear')) { p.pos.x = this.hold.x; p.pos.z = this.hold.z; p.vel?.set(0, this.float ? 0 : Math.min(0, p.vel.y), 0); if (this.float) p.pos.y = this.hold.y; }
     if (this.cool > 0) this.cool -= dt; for (let i = this.timers.length - 1; i >= 0; i--) { const q = this.timers[i]; if ((q.s -= dt) <= 0) { this.timers.splice(i, 1); q.ok(); } }
     if (!p.ownsRingKeys && !this.busy && this.cool <= 0 && !g.ui?.current) {
       if (I.hit('nextRing')) this.nextRing(); else if (I.hit('throw')) { if (this.companion && this.companionRing === this.current) this.recall(); else this.throwRing(); } else if (I.hit('wear')) { if (this.worn && this.worn === this.current) this.unwear(); else this.wear(); } else if (I.hit('transform') && !(this.form && this.bestForm() <= this.form)) this.transform(); // once transformed, the same key is the finisher (combat)
     }
     if (this.form) { this.formLeft -= dt; this.anim.formTick(clamp(this.formLeft / this.formTime)); if (this.formLeft <= 0 && !this.busy) this.endForm(); } else if (this.formRest > 0) this.formRest -= dt;
-    this.anim.update(dt); this.tick(dt);
+    this.anim.update(dt); this.tick(dt); if ((this.soon = (this.soon ?? 0.5) - dt) <= 0) { this.soon = 1.2; this.foresee(); }
     if (this.queue.length && !this.busy && !this.loading && !this.recalling && !g.combat?.boss && !g.combat?.inFight && !g.ui?.current && !this.form && p.alive && p.controlled !== false) { this.calm = (this.calm || 0) + dt; if (this.calm > 2.2) { this.calm = 0; this.evolve(this.queue[0]); } } else this.calm = 0;
   }
   /** Slow needs: about 45 minutes of play from full to hungry, faster when out. Life comes back inside the ring. */

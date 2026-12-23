@@ -125,7 +125,7 @@ export class LightBody {
     const at = src?.alphaTest || 0, map = at > 0 ? src.map : null, key = map ? map.uuid : ''; if (this.mats.has(key)) return this.mats.get(key); const m = bodyMaterial(this.shared, { ...this.u, uMap: { value: map || noMap() }, uAlphaTest: { value: map ? at : 0 } }, this.add); this.mats.set(key, m); return m;
   }
   attach(root) {
-    this.detach(); this.root = root; if (!root) return this; root.updateWorldMatrix(true, true); const list = []; const shown = (o) => { for (let q = o; q && q !== root; q = q.parent) if (!q.visible) return false; return true; }; root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !o.userData.lightShell && !o.userData.noShell && shown(o) && o.geometry?.attributes.position && !(o.material?.transparent && o.material.opacity < 0.2)) list.push(o); });
+    this.detach(); this.root = root; if (!root) return this; root.updateWorldMatrix(true, false); root.updateMatrixWorld(true); /* not updateWorldMatrix(true, true): only this one tells a skinned mesh where it stands */ const list = []; const shown = (o) => { for (let q = o; q && q !== root; q = q.parent) if (!q.visible) return false; return true; }; root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !o.userData.lightShell && !o.userData.noShell && shown(o) && o.geometry?.attributes.position && !(o.material?.transparent && o.material.opacity < 0.2)) list.push(o); });
     for (const o of list) {
       const mat = this.material(Array.isArray(o.material) ? o.material[0] : o.material); let s;
       if (o.isSkinnedMesh) { s = new THREE.SkinnedMesh(o.geometry, mat); s.skeleton = o.skeleton; s.bindMatrix = o.bindMatrix; s.bindMatrixInverse = o.bindMatrixInverse; } else s = new THREE.Mesh(o.geometry, mat);

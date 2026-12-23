@@ -63,7 +63,7 @@ export class Stage {
   }
 
   // ---------- portraits ----------
-  portrait(id, stage) { const k = id; if (this.pics.has(k)) return this.pics.get(k); if (!this.failed.has(k) && !this.queue.includes(k)) { const m = this.g.data.models || {}; if (m[id] || id[0] === '@') this.queue.push(k); else this.failed.add(k); } void stage; return null; }
+  portrait(id, stage) { const k = id; if (this.pics.has(k)) return this.pics.get(k); if (!this.failed.has(k) && !this.queue.includes(k)) { const m = this.g.data.models || {}; if (id === '@you') this.queue.unshift(k); else if (m[id] || id[0] === '@') this.queue.push(k); else this.failed.add(k); } void stage; return null; }
   take(dt) { // one picture at a time, only when nothing important is going on
     if (this.busy || !this.queue.length || (this.wait = (this.wait || 0) - dt) > 0) return; if (this.g.combat?.inFight || this.g.rings?.busy) return; this.wait = 0.05; const id = this.queue.shift(); if (!this.V && id[0] !== '@') { this.failed.add(id); return; } this.busy = true; (id[0] === '@' ? this.sit(id.slice(1)) : this.shoot(id)).then((u) => { if (u) { this.pics.set(id, u); this.ui.gotFace(id, u); } else this.failed.add(id); }).catch((e) => { this.failed.add(id); console.warn('portrait ' + id + ': ' + (e?.message || e)); }).finally(() => { this.busy = false; });
   }

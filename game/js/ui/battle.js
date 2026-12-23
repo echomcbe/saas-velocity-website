@@ -46,12 +46,13 @@ export class Battle {
   }
   /** The parts of the screen that belong to the rest of the display. Looked up a few times a second. */
   zones() {
-    const Z = this.Z || (this.Z = []), R = this.ui.root, H = this.zoneEls || (this.zoneEls = ['.vitals', '.kit', '.chain', '.tool', '.goal', '.compass', '.boss', '.tell', '.omen', '.teach'].map((s) => $(R, s)).filter(Boolean)); let i = 0;
+    for (const b of this.bars) if (b.who) b.half = (b.em.offsetWidth + b.name.offsetWidth + b.lv.offsetWidth + b.eff.offsetWidth) / 2 + this.ui.rem * 0.7;
+    const Z = this.Z || (this.Z = []), R = this.ui.root, H = this.zoneEls || (this.zoneEls = ['.vitals', '.kit', '.chain', '.tool', '.goal', '.compass', '.boss', '.tell', '.omen', '.teach', '.catch'].map((s) => $(R, s)).filter(Boolean)); let i = 0;
     for (const e of H) { const c = getComputedStyle(e); if (+c.opacity < 0.2 || c.display === 'none' || e.classList.contains('off') || (e.classList.contains('tell') && !e.childElementCount)) continue; const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue; const z = Z[i] || (Z[i] = { l: 0, t: 0, r: 0, b: 0 }); i++; z.l = r.left; z.t = r.top; z.r = r.right; z.b = r.bottom; } this.zn = i;
   }
   /** Moves a name plate out of the way: inside the screen, clear of the display and of the plates that already stand. */
   keep(b, o, k) {
-    const u = this.ui.rem, W2 = innerWidth, H2 = innerHeight, m = u * 0.7, w = u * 4.9 * k, h = u * 3.1 * k, P = this.plates || (this.plates = Array.from({ length: 8 }, () => ({ l: 0, t: 0, r: 0, b: 0 }))), n = this.pn; let x = clamp(o.x, m + w, W2 - m - w), y = clamp(o.y, m + h, H2 - m);
+    const u = this.ui.rem, W2 = innerWidth, H2 = innerHeight, m = u * 0.7, w = Math.max(u * 4.9, b.half || 0) * k, h = u * 3.1 * k, P = this.plates || (this.plates = Array.from({ length: 8 }, () => ({ l: 0, t: 0, r: 0, b: 0 }))), n = this.pn; let x = clamp(o.x, m + w, W2 - m - w), y = clamp(o.y, m + h, H2 - m);
     let way = 0; for (let pass = 0; pass < 5; pass++) for (let i = 0; i < this.zn + n; i++) {
       const z = i < this.zn ? this.Z[i] : P[i - this.zn], g = i < this.zn ? u * 0.5 : u * 0.15; if (x + w <= z.l - g || x - w >= z.r + g || y <= z.t - g || y - h >= z.b + g) continue; let best = 1e9, bx = x, by = y; const up = z.t - g, down = z.b + g + h, left = z.l - g - w, right = z.r + g + w;
       let go = 0; if (way <= 0 && up >= m + h && y - up < best) { best = y - up; bx = x; by = up; go = -1; } if (way >= 0 && down <= H2 - m && down - y < best) { best = down - y; bx = x; by = down; go = 1; } if (i < this.zn) { if (left >= m + w && x - left < best) { best = x - left; bx = left; by = y; go = 0; } if (right <= W2 - m - w && right - x < best) { bx = right; by = y; go = 0; } } x = bx; y = by; way ||= go;

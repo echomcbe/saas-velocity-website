@@ -2,6 +2,7 @@
 import { icon, has, iconImage } from './icons.js';
 import { arc, setArc, medal, emblem } from './art.js';
 import { thing } from './things.js';
+import { KIND } from './state.js';
 import { $, $$, el, esc, text, html, css, cls, data, clamp, restart, meters, share, num, cap } from './dom.js';
 
 const TAU = Math.PI * 2, wrap = (a) => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; };
@@ -31,16 +32,17 @@ export class Hud {
       <div class="ask" role="status"></div><div class="tell" aria-live="polite"></div><div class="lore"></div>
     </div>`);
     root.append(this.el); const q = (s) => $(this.el, s); this.n = { vit: q('.vitals'), face: q('.face .medal'), faceIn: q('.face .in'), charge: q('.a-charge'), lv: q('.lv'), name: q('.who .name'), states: q('.states'), hp: q('.bar.hp'), hpN: q('.bar.hp .n'), st: q('.bar.st'), en: q('.bar.en'), kit: q('.kit'), said: q('.said'), chain: q('.chain'), goal: q('.goal'), goalB: q('.goal b'), goalP: q('.goal p'), goalF: q('.goal .far'), ask: q('.ask'), tell: q('.tell'), lore: q('.lore'), comp: q('.compass'), does: q('.does'), food: q('.nd-food'), rest: q('.nd-rest'), tool: q('.tool:not(.pow)'), toolIn: q('.tool:not(.pow) .in'), ammo: q('.ammo'), toolW: q('.tool:not(.pow) .t-word'), pow: q('.pow'), powM: q('.pow .medal'), powIn: q('.pow .in'), powA: q('.pow .a-left'), powW: q('.pow .t-word') }; this.n.pow.addEventListener('pointerdown', (e) => { e.preventDefault(); this.g.extras?.power?.(); }); this.n.tool.addEventListener('pointerdown', (e) => { e.preventDefault(); this.ui.tap('tool'); });
-    this.moves = [0, 1, 2, 3, 4].map((i) => { const m = q('.m' + i); return { m, med: $(m, '.medal'), in: $(m, '.in'), cd: $(m, '.cd'), sec: $(m, '.sec'), ready: $(m, '.a-ready'), cost: $(m, '.cost') }; });
+    this.kinds = []; this.moves = [0, 1, 2, 3, 4].map((i) => { const m = q('.m' + i); return { m, med: $(m, '.medal'), in: $(m, '.in'), cd: $(m, '.cd'), sec: $(m, '.sec'), ready: $(m, '.a-ready'), cost: $(m, '.cost') }; });
     this.slots = $$(this.el, '.slot').map((m) => ({ m, med: $(m, '.medal'), in: $(m, '.in'), life: $(m, '.a-life'), fuel: $(m, '.a-fuel'), turn: $(m, '.a-turn'), need: $(m, '.wants'), rx: $(m, '.rx') }));
     this.cv = q('.compass canvas'); this.x = this.cv.getContext('2d');
-    this.off = this.moves.map((o, i) => o.m.addEventListener('pointerdown', (e) => { e.preventDefault(); this.ui.tap(i === 4 ? 'transform' : 'ability' + (i + 1)); })); this.slots.forEach((o, i) => o.m.addEventListener('pointerdown', (e) => { e.preventDefault(); this.g.rings?.select?.(i); }));
+    this.off = this.moves.map((o, i) => o.m.addEventListener('pointerdown', (e) => { e.preventDefault(); this.ui.tap(i === 4 ? 'transform' : 'ability' + (i + 1)); })); this.slots.forEach((o, i) => o.m.addEventListener('pointerdown', (e) => { e.preventDefault(); if (this.g.combat?.inFight) this.ui.tap('swap' + (i + 1)); else this.g.rings?.select?.(i); }));
     this.size();
   }
   size() { const r = this.n.comp.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); this.cw = Math.max(200, r.width || 560); this.ch = Math.max(40, r.height || 64); this.cv.width = this.cw * d; this.cv.height = this.ch * d; this.x.setTransform(d, 0, 0, d, 0, 0); this.rem = this.ui.rem; this.last = null; }
   img(name, color, edge) { const k = name + color; let i = this.imgs.get(k); if (!i) { i = iconImage(name, color, edge); this.imgs.set(k, i); } return i; }
 
   update(dt) {
+    this.dt = dt;
     this.t += dt; const { g, S, n } = this, p = g.player; if (!p) return; const b = S.body, act = b || p, ring = S.ringOut(), R = g.rings || {};
     // ---- who you are
     const c = b ? b.cls || S.cls(b.id) : 'none', key = b ? b.id + '/' + b.stage : 'me'; if (key !== this.shown) { this.shown = key; n.face.dataset.cls = c; n.vit.dataset.cls = c; html(n.faceIn, b ? this.ui.face(b.id) : this.ui.person('you')); restart(n.vit, 'swap'); }
@@ -67,17 +69,22 @@ export class Hud {
 
   // ---------- attacks ----------
   kit(a) {
-    const { S, n, g } = this, H = g.combat?.hud, use = H?.actor && H.who !== 'human' ? H : null; if (use) a = use.actor; const l = use ? null : S.moves(a), on = !!a && (use ? !!use.abilities.some((q) => q.move) : l.length > 0); cls(n.kit, 'off', !on); if (!on) return;
+    const { S, n, g } = this, H = g.combat?.hud, use = H?.actor && H.who !== 'human' ? H : null; if (use) a = use.actor; const l = use ? null : S.moves(a), on = !!a && (use ? !!use.abilities.some((q) => q.move) : l.length > 0); cls(n.kit, 'off', !on); if (!on) { this.tour = null; return; } this.meet(a);
     const c = a.cls || S.cls(a.id), en = num(a.energy, 100), F = S.form(), form = F.stage || a.form || 0, best = g.rings?.bestForm?.() || 0, next = best > form; cls(n.kit, 'helper', a !== S.body);
     for (let i = 0; i < 5; i++) {
-      const o = this.moves[i], fin = i === 4, q = use ? (fin ? use.finisher : use.abilities[i]) : null, m = fin ? (form >= 4 && !next ? S.finisher(a) : null) : use ? q.move : l[i], k = m ? c + m.id : fin ? c + 'form' + best : ''; if (o.key !== k) { o.key = k; o.med.dataset.cls = m || (fin && best) ? c : 'none'; html(o.in, m ? icon(has(m.kind) ? m.kind : 'spark') : fin ? icon('transform') : ''); text(o.cost, m?.cost ? String(m.cost) : ''); o.m.setAttribute('aria-label', m?.name || (fin ? 'Transform' : 'Empty')); }
+      const o = this.moves[i], fin = i === 4, q = use ? (fin ? use.finisher : use.abilities[i]) : null, m = fin ? (form >= 4 && !next ? S.finisher(a) : null) : use ? q.move : l[i], k = m ? c + m.id : fin ? c + 'form' + best : ''; if (o.key !== k) { o.key = k; o.med.dataset.cls = m || (fin && best) ? c : 'none'; html(o.in, m ? icon(has(m.kind) ? m.kind : 'spark') : fin ? icon('transform') : ''); text(o.cost, m?.cost ? String(m.cost) : ''); this.kinds[i] = fin ? null : m; o.m.setAttribute('aria-label', m?.name || (fin ? 'Transform' : 'Empty')); }
       const left = !m ? 0 : q && !fin ? q.cd : S.wait(a, m), whole = q?.cdMax || m?.cool || 1, shut = fin ? !m && !best : !m; if (left > (o.max || 0)) o.max = left; if (left <= 0) o.max = 0; const go = fin ? (m ? left <= 0.05 && en >= (m.cost || 0) : best > 0 && F.charge >= 1) : false;
       cls(o.m, 'shut', shut); cls(o.m, 'wait', left > 0.05); cls(o.m, 'poor', !shut && !!m && en < (m.cost || 0)); css(o.cd, '--k', left > 0.05 ? Math.round(clamp(left / Math.max(o.max, Math.min(whole, 0.5))) * 360) + 'deg' : '0deg'); text(o.sec, left > 0.95 ? String(Math.ceil(left)) : '');
       if (o.was > 0.05 && left <= 0.05) restart(o.m, 'back'); o.was = left; cls(o.m, 'live', go); setArc(o.ready, fin ? (m ? share(en, m.cost || 1) : best ? F.charge : 0) : 0);
     }
   }
+  /** The first time you wear or call a creature its attacks introduce themselves, one after the other. Using one ends it. */
+  meet(a) {
+    const d = this.ui.teach?.done; if (!d || !a?.id) return; if (this.met !== a.id) { this.met = a.id; this.tour = d['kit:' + a.id] || a.team === 'wild' ? null : { i: -1, t: 1 }; }
+    const T = this.tour; if (!T || this.ui.current || (T.t -= this.dt || 0.016) > 0) return; T.t = 1.55; const m = this.moves[++T.i], w = T.i < 4 ? this.kinds[T.i] : null; if (T.i > 3) { d['kit:' + a.id] = 1; this.tour = null; return; } if (!w) { T.t = 0; return; } this.say(w.name, this.moves[T.i].med.dataset.cls, KIND[w.kind] || 'special'); restart(m.m, 'here');
+  }
   /** Says the name of an attack above the row for a moment. */
-  say(name, c) { const n = this.n.said; n.textContent = name; n.dataset.cls = c || 'none'; restart(n, 'on'); }
+  say(name, c, kind) { if (!kind) this.tour = null; const n = this.n.said; n.innerHTML = esc(name) + (kind ? `<small>${esc(kind)}</small>` : ''); n.dataset.cls = c || 'none'; restart(n, 'on'); }
 
   // ---------- the three rings ----------
   chain() {
@@ -89,6 +96,7 @@ export class Hud {
     }
     const H = g.combat?.hud, T = H?.team, fight = !!g.combat?.inFight && !!any; cls(n.chain, 'fight', fight); const wait = num(H?.swapWait ?? g.combat?.team?.cool), whole = this.sw = wait > (this.sw || 0) ? wait : wait <= 0 ? 0 : this.sw;
     for (let i = 0; i < 3; i++) { const o = this.slots[i], q = fight ? T?.[i] : null, own = q && q.uid; cls(o.m, 'down', !!own && !!q.down); cls(o.m, 'later', fight && !!own && !q.out && !q.down && wait > 0.05); setArc(o.turn, fight && own && !q.out && whole > 0 ? wait / whole : 0); if (own) { setArc(o.life, q.hp); setArc(o.fuel, num(q.energy) / 100); } const hint = own && !q.out && q.can && q.hint ? q.hint : ''; cls(o.m, 'hint', !!hint); if (hint) text(o.rx, hint); }
+    let nx = -1; const at = fight && T ? T.findIndex((q) => q?.out) : R.active | 0; for (let k = 1; k < 3 && nx < 0; k++) { const j = ((at < 0 ? R.active | 0 : at) + k) % 3; if (S.slot(j) && !(fight && T?.[j]?.down)) nx = j; } if (nx !== this.nx) { this.nx = nx; this.slots.forEach((o, i) => o.m.classList.toggle('nx', i === nx)); } // the one LT brings
     const cur = S.slot(R.active | 0), worn = R.worn && R.worn === cur, out = R.companion && R.companionRing === cur, busy = !cur; const d = n.does.children; text(d[0].lastChild, out ? 'Call back' : 'Call'); text(d[1].lastChild, worn ? 'Take off' : 'Wear'); cls(d[0], 'dim', busy || !!worn); cls(d[1], 'dim', busy); cls(d[2], 'dim', !(S.slot(0) && (S.slot(1) || S.slot(2))) && !(S.slot(1) && S.slot(2)));
   }
 

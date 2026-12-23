@@ -1,7 +1,7 @@
 // Paints the sixteen tileable ground textures (grass, rock, sand, snow, ..) stroke by stroke, so nothing has to be downloaded.
 // Each texel: tone, height, normal x, normal y.
 import * as THREE from 'three';
-import { rng, clamp, smooth, nextFrame, tileNoise } from '../util.js';
+import { rng, clamp, smooth, lerp, nextFrame, tileNoise } from '../util.js';
 
 export async function paintGround(S, progress) {
   const NL = 16, k = S / 512, data = new Uint8Array(S * S * 4 * NL), H = new Float32Array(S * S), T = new Float32Array(S * S);
@@ -45,11 +45,13 @@ export async function paintGround(S, progress) {
     // 8 snow
     [0.55, () => { base(0.5, 0.52); add(4, 12, 5, 0.6, 0.07, 0.5); const m = noiseMap(256, 13, 1); each((q) => { H[q] += (m[q] - 0.5) * 0.06; T[q] += (m[q] > 0.93 ? 0.4 : 0); }); }],
     // 9 cooled lava
-    [2.2, () => { const c = cells(5, 14), n = noiseMap(6, 14, 6, 0.58), fl = noiseMap(3, 31, 4, 0.5), w = warp(4, 15, 0.24); each((q, i, j) => { const [x, y] = w(q, i, j); c(wrap(x), wrap(y), o); const m = smooth(0.35, 0.62, fl[q]), e = smooth(0, 0.05 + 0.13 * m, o.e), v = j / S * 14 + i / S * 3 + fl[q] * 13, f = v - Math.floor(v), rope = Math.pow(Math.sin(f * 3.1416), 0.7) * (1 - m * 0.75); H[q] = 0.24 + e * (0.22 + 0.10 * (o.c[2] - 0.5)) + 0.17 * rope + (n[q] - 0.5) * 0.52; T[q] = 0.42 + (n[q] - 0.5) * 0.56 + 0.10 * (rope - 0.5) - (1 - e) * 0.20; }); }],
+    [2.2, () => { const c = cells(5, 14), n = noiseMap(6, 14, 6, 0.58), fl = noiseMap(3, 31, 4, 0.5), gone = noiseMap(5, 34, 4, 0.5), w = warp(4, 15, 0.24); // cracks open and close, so they never join into a honeycomb
+      each((q, i, j) => { const [x, y] = w(q, i, j); c(wrap(x), wrap(y), o); const m = smooth(0.35, 0.62, fl[q]), e = lerp(smooth(0, 0.05 + 0.13 * m, o.e), 1, smooth(0.47, 0.60, gone[q])), v = j / S * 14 + i / S * 3 + fl[q] * 13, f = v - Math.floor(v), rope = Math.pow(Math.sin(f * 3.1416), 0.7) * (1 - m * 0.75); H[q] = 0.24 + e * (0.22 + 0.10 * (o.c[2] - 0.5)) + 0.17 * rope + (n[q] - 0.5) * 0.52; T[q] = 0.42 + (n[q] - 0.5) * 0.56 + 0.10 * (rope - 0.5) - (1 - e) * 0.20; }); }],
     // 10 dry cracked ground
     [1.3, () => { const c = cells(8, 16, 0.8), n = noiseMap(12, 16, 5), w = warp(8, 17, 0.03); each((q, i, j) => { const [x, y] = w(q, i, j); c(wrap(x), wrap(y), o); const e = smooth(0.015, 0.09, o.e), rim = smooth(0.3, 0.1, o.e); H[q] = e * (0.5 + 0.16 * rim) + (n[q] - 0.5) * 0.14; T[q] = 0.52 + (o.c[2] - 0.5) * 0.14 + (n[q] - 0.5) * 0.24 - (1 - e) * 0.32 + rim * e * 0.06; }); }],
     // 11 cobbles
-    [1.8, () => { base(0.12, 0.3); add(16, 18, 4, 0.12, 0.2); const n = 14, q0 = rng(9); for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) { const s = S / n / k; pebble((a + (b % 2) * 0.5 + 0.5 + (q0() - 0.5) * 0.14) * S / n, (b + 0.5 + (q0() - 0.5) * 0.14) * S / n, s * (0.43 + q0() * 0.09), s * (0.4 + q0() * 0.08), (q0() - 0.5) * 0.4, 0.6 + q0() * 0.16, 0.42 + q0() * 0.32, 3.2); } add(64, 19, 3, 0.07, 0.14); }],
+    [1.35, () => { // set by hand: no two stones alike, rounded, sunk to different depths, sand between them
+      const c = cells(12, 18, 0.66), n = noiseMap(16, 18, 5, 0.6), m = noiseMap(4, 32, 4), w = warp(12, 33, 0.03); each((q, i, j) => { const [x, y] = w(q, i, j); c(wrap(x), wrap(y), o); const e = clamp((o.e - 0.03) / 0.52), dome = 1 - (1 - e) * (1 - e), top = 0.27 + 0.13 * o.c[2] + (m[q] - 0.5) * 0.34 + 0.24 * dome + 0.07 * (o.dx * o.c[3] + o.dy * o.c[4]), sand = 0.375 + (n[q] - 0.5) * 0.10, on = smooth(-0.02, 0.06, top - sand); H[q] = Math.max(top, sand) + (n[q] - 0.5) * 0.12; T[q] = (0.44 + (o.c[2] - 0.5) * 0.34 + o.c[3] * 0.08 + dome * 0.08 + (n[q] - 0.5) * 0.36) * on + (0.33 + (n[q] - 0.5) * 0.3) * (1 - on); }); }],
     // 12 ash and cinders
     [2.0, () => { base(0.4, 0.46); add(5, 20, 7, 0.9, 0.34, 0.62); for (let i = 0; i < 900; i++) { const q = 1.5 + 6 * r() ** 3; pebble(r() * S, r() * S, q, q * R(0.6, 1), r() * 3, R(0.42, 0.6), R(0.24, 0.62), 1.3); } }],
     // 13 moss and heather

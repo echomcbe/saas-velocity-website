@@ -9,10 +9,11 @@ export class Post {
     this.air = rt(); this.down = []; this.up = []; for (let i = 0; i < 6; i++) { this.down.push(rt()); this.up.push(rt()); }
     this.iv = { value: new THREE.Matrix4() }; this.px = { value: new THREE.Vector2() }; this.near = { value: 0.2 }; const tD = { value: this.scene.depthTexture };
     this.fine = !!(quality.ao || quality.rays); this.half = rt({ type: THREE.HalfFloatType }); this.hpx = { value: new THREE.Vector2() };
-    this.passHalf = new Pass(/* glsl */`uniform highp sampler2D tD; uniform mat4 uIV; uniform vec2 uPx; uniform vec4 uUnder; uniform float uNear; float lin(float d){ return uNear/max(1.-d,1e-7); }
-      void main(){ float d=texture2D(tD,vUv).r; vec4 w=uIV*vec4(vUv*2.-1.,d*2.-1.,1.); vec3 P=w.xyz/w.w; vec3 D=P-uCam; float L=length(D); D/=L; bool sky=d>=.9999999; vec2 g=mod(floor(gl_FragCoord.xy),4.); float j=fract((g.x+g.y*4.)*.4375+.03125*g.y); float ao=0.,s=0.;
+    this.passHalf = new Pass(/* glsl */`const int BAYER[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); uniform highp sampler2D tD; uniform mat4 uIV; uniform vec2 uPx; uniform vec4 uUnder; uniform float uNear; float lin(float d){ return uNear/max(1.-d,1e-7); }
+      void main(){ ivec2 sz=ivec2(uPx),c0=min(ivec2(gl_FragCoord.xy)*2,sz-1); vec2 uv=(vec2(c0)+.5)/uPx; float d=texelFetch(tD,c0,0).r; vec4 w=uIV*vec4(uv*2.-1.,d*2.-1.,1.); vec3 P=w.xyz/w.w; vec3 D=P-uCam; float L=length(D); D/=L; bool sky=d>=.9999999; ivec2 g=ivec2(gl_FragCoord.xy)&3; float j=(float(BAYER[g.y*4+g.x])+.5)/16.; float ao=0.,s=0.;
         #if AO>0
-        if(!sky&&L<260.){ float z=lin(d),o=0.,rad=clamp(.95/z,.0035,.09); float a=j*6.283; for(int i=0;i<AO;i++){ float f=(float(i)+.5)/float(AO); vec2 k=vec2(cos(a),sin(a)*uPx.x/uPx.y)*rad*sqrt(f); a+=2.399963; float z1=lin(texture2D(tD,vUv+k).r),z2=lin(texture2D(tD,vUv-k).r); float dz=z*2.-z1-z2; float R=.95; o+=clamp(dz/(R*sqrt(f))-.06,0.,1.)*smoothstep(R*3.5,R,abs(z-z1))*smoothstep(R*3.5,R,abs(z-z2)); } ao=clamp(o/float(AO)*1.4,0.,.66)*smoothstep(260.,120.,L); }
+        if(!sky&&L<260.){ float z=lin(d),o=0.,rad=clamp(.95/z,.0035,.09)*uPx.x; float a=j*6.283; for(int i=0;i<AO;i++){ float f=(float(i)+.5)/float(AO); ivec2 k=ivec2(round(vec2(cos(a),sin(a))*rad*sqrt(f))); a+=2.399963; // both samples the same whole number of pixels away: any rounding here darkens every slope
+          ivec2 p1=c0+k,p2=c0-k; if(k==ivec2(0)||any(lessThan(min(p1,p2),ivec2(0)))||any(greaterThanEqual(max(p1,p2),sz))) continue; float z1=lin(texelFetch(tD,p1,0).r),z2=lin(texelFetch(tD,p2,0).r); float dz=z*2.-z1-z2; float R=.95; o+=clamp(dz/(R*sqrt(f))-.06,0.,1.)*smoothstep(R*3.5,R,abs(z-z1))*smoothstep(R*3.5,R,abs(z-z2)); } ao=clamp(o/float(AO)*1.4,0.,.66)*smoothstep(260.,120.,L); }
         #endif
         #if RAYS>0
         if(uUnder.w<.5&&uCave<.5){ float len=min(sky?3400.:L,1100.),st=len/float(RAYS); for(int i=0;i<RAYS;i++){ vec3 p=uCam+D*(float(i)+j)*st; s+=terrainSun(p)*exp(-max(p.y-uFog.z,0.)*.0052); } s*=st*.001; }
@@ -23,7 +24,7 @@ export class Post {
       void main(){ vec3 c=min(texture2D(tC,vUv).rgb,vec3(60.)); float d=texture2D(tD,vUv).r; vec4 w=uIV*vec4(vUv*2.-1.,d*2.-1.,1.); vec3 P=w.xyz/w.w; vec3 D=P-uCam; float L=length(D); D/=L; bool sky=d>=.9999999;
         float ray=0.;
         #if FINE>0
-        { float z=min(lin(d),6e4),ws=0.; vec2 h=vec2(0.); for(int i=0;i<9;i++){ vec2 o=vec2(float(i%3)-1.,float(i/3)-1.)*1.34; vec4 t=texture2D(tH,vUv+o/uHp); float k=exp(-abs(t.b-z)*6./(z*.35+1.))+1e-4; h+=t.rg*k; ws+=k; } h/=ws; c*=1.-h.x; ray=h.y; }
+        { float z=min(lin(d),6e4),ws=0.; vec2 h=vec2(0.); ivec2 hb=ivec2(floor(vUv*uHp-.5)),hm=ivec2(uHp)-1; for(int i=0;i<16;i++){ vec4 t=texelFetch(tH,clamp(hb+ivec2(i%4-1,i/4-1),ivec2(0),hm),0); /* a whole 4 x 4 block, so the dither pattern cancels out */ float k=exp(-abs(t.b-z)*6./(z*.35+1.))+1e-4; h+=t.rg*k; ws+=k; } h/=ws; c*=1.-h.x; ray=h.y; }
         #endif
         vec3 hz=skyClear(normalize(vec3(D.x,max(D.y*.6,.02),D.z)));
         if(uUnder.w>.5){ float a=1.-exp(-L*.040); c=mix(c*exp(-L*vec3(.15,.035,.03)),uUnder.rgb*(uSunCol*max(uSunDir.y,.1)*.4+uAmb),a); }

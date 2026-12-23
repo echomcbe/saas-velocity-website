@@ -26,6 +26,7 @@ def clean_unwrap(v, f, n, size, _lib=kit.unwrap):
 kit.unwrap = clean_unwrap
 # ============================================================ wing silk: my own membrane with two faces (black outside, wine inside), folds and a torn hem
 class Bat(Beast):
+    def _eyes(s, *a, **k): e = super()._eyes(*a, **k); e['rough'] = .8; return e  # the highlight is painted; a glossy shell would lay a grey patch over the dark part of the eye
     silks = []
     def silk(s, curves, bones, out, cols=28, rows=14, seed=3, sag=.05, plain=(), skip=()):
         """curves: ribs from the arm to the hem. out: for every panel the direction the outside looks. The hem between two ribs is torn into pointed tatters."""

@@ -28,6 +28,8 @@ FOLK = {
     'frida': dict(hem=.03, m=(.25, .2, .5, .5, .5), race=R(0, 1, 0), skin='toigo_light_skin_female_freckles', warm=(1, .93, .87), hair=('braid01', (.80, .60, .34)), wear=[('mindfront_knitted_sweater_02', (.15, .36, .40)), ('toigo_wool_pants', (.40, .20, .16)), ('toigo_ankle_boots_female', (.32, .2, .13))], brow='eyebrow008', neck=.12),
     'gro': dict(hem=.02, m=(0, .8, .82, .5, .66), race=R(0, 1, 0), skin='old_caucasian_female', warm=(1, .88, .78), hair=('ponytail01', (.56, .53, .49)), wear=[('toigo_fisherman_sweater', (.24, .27, .15)), ('cortu_cargo_pants', (.23, .19, .13)), ('toigo_ankle_boots_female', (.2, .14, .1)), ('mindfront_fishing_hat_01', (.21, .17, .11))], brow='eyebrow010', neck=.1),
     'kaja': dict(smile=.95, hem=.02, m=(0, .5, .72, .4, .54), race=R(0, 1, 0), skin='toigo_light_skin_female_ginger', warm=(1, .93, .87), hair=('ponytail01', (.40, .15, .07)), wear=[('mindfront_lusekofta', (.62, .10, .07)), ('cortu_cargo_pants', (.13, .17, .26)), ('toigo_ankle_boots_female', (.2, .16, .14)), ('mindfront_knitted_hat_01', (.16, .32, .46))], brow='eyebrow006', neck=.12),
+    # the one with the scarf
+    'tam': dict(smile=.35, hem=.02, m=(1, .33, .38, .2, .58), race=R(.2, .6, .2), skin='toigo_light_skin_male_freckles', warm=(1, .9, .82), hair=('cortu_short_messy_hair', (.36, .19, .09)), wear=[('elvs_hooded_sweat_jacket1', (.20, .21, .15)), ('cortu_cargo_pants', (.24, .19, .14)), ('toigo_ankle_boots_male', (.27, .19, .13))], brow='eyebrow006', neck=.12),
     'jonas': dict(smile=.5, m=(1, .97, .4, .46, .5), race=R(0, 1, 0), skin='old_caucasian_male', warm=(1, .93, .85), hair=('short02', (.86, .85, .83)), wear=[('mindfront_knitted_sweater_01', (.68, .62, .5)), ('toigo_wool_pants', (.24, .28, .34)), ('toigo_ankle_boots_male', (.24, .17, .12)), ('rehmanpolanski_beard_viking', (.88, .87, .85)), ('elvs_male_flat_cap1', (.35, .33, .3))], brow='eyebrow012', neck=.1),
 }
 P = FOLK[WHO]; info = TargetService.get_default_macro_info_dict(); g, a, mu, we, he = P['m']; info.update(gender=g, age=a, muscle=mu, weight=we, height=he, cupsize=.4, firmness=.4, race=P['race'])
@@ -92,6 +94,17 @@ def goal(n):
         if n.startswith(s + 'Toe'): return s + 'Foot'
     return MAP.get(n)
 mat = bpy.data.materials.new('person'); mat.use_nodes = True; outs = []; tris = 0
+# Hair under a hat is pulled in, so that none of it comes through the crown.
+from mathutils.bvhtree import BVHTree
+def crown():
+    hats = [o for o, *_ in parts if any(k in o.name.lower() for k in ('cap', 'hat', 'beanie', 'fedora')) and 'hair' not in o.name.lower()]
+    if not hats: return None
+    vs, fs = [], []; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
+    for h in hats:
+        for m in h.modifiers: m.show_viewport = m.type != 'ARMATURE'
+        bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); q = h.evaluated_get(dg).to_mesh(); k = len(vs); vs += [h.matrix_world @ v.co for v in q.vertices]; fs += [[i + k for i in p.vertices] for p in q.polygons]
+    return BVHTree.FromPolygons(vs, fs), Vector((sum(v.x for v in vs) / len(vs), sum(v.y for v in vs) / len(vs), min(v.z for v in vs) + .015))
+CROWN = crown() if P['hair'] else None
 for o, *_ in parts:
     for m in o.modifiers: m.show_viewport = m.type != 'ARMATURE'
     bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg); W = {}
@@ -101,6 +114,14 @@ for o, *_ in parts:
             if t and gr.weight > .001: W.setdefault(t, {}).setdefault(v.index, 0); W[t][v.index] += gr.weight
     mw = o.matrix_world.copy(); n = bpy.data.objects.new(WHO, me); bpy.context.scene.collection.objects.link(n); n.matrix_world = mw; me.materials.clear(); me.materials.append(mat)
     for p in me.polygons: p.material_index = 0; p.use_smooth = True
+    if CROWN and any(k in o.name.lower() for k in ('hair', 'braid', 'short0', 'ponytail', 'afro', 'updo')):
+        tree, mid = CROWN; inv = mw.inverted(); cut = 0
+        for v in me.vertices:
+            p = mw @ v.co; d = p - mid; l = d.length
+            if l < 1e-4: continue
+            hit = tree.ray_cast(mid, d / l); 
+            if hit[0] is not None and l > hit[3] - .007 and l < hit[3] + .05: v.co = inv @ (mid + d / l * max(.02, hit[3] - .009)); cut += 1
+        print('   tucked', cut, 'of', len(me.vertices))
     n.vertex_groups.clear()
     if any(k in o.name for k in ('pants', 'sweat', 'lusek', 'cardigan', 'coat')): # tuck the trousers under the jumper
         zs = [v.co.z for v in me.vertices]; top, low = max(zs), min(zs)

@@ -47,3 +47,7 @@
 #ragged .bare.cold { background: rgba(30, 74, 110, .72); box-shadow: 0 0 0 2px #9ed4ff; }
 /* on a phone the picture-card sits low, clear of the bars; the story line sits under them */
 @media (max-width: 899px) and (min-height: 461px) { #warnc { top: auto; bottom: max(204px, calc(env(safe-area-inset-bottom) + 190px)); translate: -50% 14px; } body.trail #tell { top: max(238px, calc(env(safe-area-inset-top) + 230px)); } body.trail:has(#lifeb:not([hidden])) #tell { top: max(264px, calc(env(safe-area-inset-top) + 256px)); } body.trail:has(#ragged :first-child) #tell { top: max(280px, calc(env(safe-area-inset-top) + 272px)); } body.trail:has(#lifeb:not([hidden])):has(#ragged :first-child) #tell { top: max(306px, calc(env(safe-area-inset-top) + 298px)); } }
+
+/* the people you know */
+.pic.face { width: 92px; height: 92px; background: url(../assets/ui/faces.webp) 0 0 / 500%; border-radius: 6px; border: 5px solid #efe2c4; box-shadow: 0 0 0 1px rgba(60, 36, 14, .55), 0 3px 6px rgba(0, 0, 0, .45); transform: rotate(-2deg); filter: sepia(.18) contrast(.96); }
+.card:nth-child(even) .pic.face { transform: rotate(1.6deg); }

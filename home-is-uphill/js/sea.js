@@ -150,7 +150,7 @@ export class Sea {
     this.mesh = new T.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; this.mesh.visible = false; world.scene.add(this.mesh); this.old = world.sea; this.fw = V(); this.wind(); this.step(0); this.patch();
     Promise.all([texture('assets/sea/foam.webp', { aniso: [1, 2, 4, 8][lv] }), texture('assets/sea/ripple.webp', { aniso: [2, 4, 8, 8][lv] })]).then(([t, rip]) => { u.tFoam.value = t; u.tRip.value = rip; this.old.visible = false; this.mesh.visible = true; this.old.geometry.dispose(); this.old.material.dispose(); world.scene.remove(this.old); world.sea = this.mesh; }).catch(e => console.warn('sea', e));
     this.mesh.onBeforeRender = (r, s, cam) => { if (this.mir && this.mir.busy) return; this.look(r, cam); this.shine(r, s, cam); };
-    if (lv > 1) { this.mir = new Mirror(lv > 2 ? 768 : 384); u.tMir.value = this.mir.rt.texture; u.uMir.value = this.mir.m; mirrored([world.ground, world.sun]); if (lv > 2) mirrored(world.woods); }
+    if (lv > 1) { this.mir = new Mirror(lv > 2 ? 768 : 384); u.tMir.value = this.mir.rt.texture; u.uMir.value = this.mir.m; mirrored([world.ground, world.sun]); mirrored(world.woods); if (world.firMat) Mirror.trees = world.firMat.uniforms.uNear; }
   }
   // For every place in the water: how deep, how long a wave still needs to the beach, and which way it runs.
   field() {

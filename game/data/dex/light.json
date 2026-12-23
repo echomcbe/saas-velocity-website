@@ -1,0 +1,1763 @@
+[
+ {
+  "id": "light_01",
+  "name": "Solaryn",
+  "title": "the Lion Who Faces East",
+  "regions": [
+   "Goldgrass Plains",
+   "Sunscar Desert"
+  ],
+  "time": "day",
+  "temper": "proud",
+  "story": "One grey morning the sun did not come up over Goldgrass, and the lions argued about whose job it was to fetch it. While they were arguing, the smallest cub climbed the hill and sat down facing east, because somebody ought to be there. It sat for an hour in the cold. When the light came at last it came through him, and it has stayed in his mane. Solaryn is old now and still climbs that hill before dawn, and he has begun to look over his shoulder for a cub who might like to learn.",
+  "personality": "He sits so that his friends are in the sun and small creatures are in his shade. He is slow to anger, and he closes his eyes and breathes out once before he stands up.",
+  "motion": "He walks with heavy rolling shoulders and a low level head, and the grass turns a little towards him. At rest he lies like a statue, shakes out the mane and lets the rays settle one by one; to attack he rises to full height, brings both front paws down and roars light.",
+  "ring": {
+   "look": "A golden sun with twelve long rays opens around a cream band, and the rays grow longer towards noon and fold away at night.",
+   "motif": "a golden sun ring in a mane"
+  },
+  "colors": [
+   "#fbf3e2",
+   "#f5b93a",
+   "#e8791e",
+   "#ffe9a3",
+   "#7a2d1c"
+  ],
+  "food": "sun-dried antelope and honeycomb",
+  "size": 2.5,
+  "stats": {
+   "hp": 122,
+   "atk": 29,
+   "def": 14,
+   "spd": 6
+  },
+  "moves": [
+   {
+    "id": "light_01_m1",
+    "name": "Golden Paw",
+    "kind": "slash",
+    "power": 16,
+    "cost": 0,
+    "cool": 1.1,
+    "range": 4,
+    "text": "A wide paw sweeps past, and four bright lines stay in the air behind it.",
+    "stage": 1
+   },
+   {
+    "id": "light_01_m2",
+    "name": "Bright Hiccup",
+    "kind": "wave",
+    "power": 16,
+    "cost": 10,
+    "cool": 3.5,
+    "range": 13,
+    "text": "A short roar rolls out as a ring of yellow light.",
+    "stage": 1
+   },
+   {
+    "id": "light_01_m3",
+    "name": "Noon Comes Down",
+    "kind": "slam",
+    "power": 28,
+    "cost": 16,
+    "cool": 6,
+    "range": 7,
+    "text": "Both front paws land together, and for a moment nothing around him has a shadow.",
+    "stage": 2
+   },
+   {
+    "id": "light_01_m4",
+    "name": "Sit in My Sun",
+    "kind": "buff",
+    "power": 0,
+    "cost": 14,
+    "cool": 14,
+    "range": 10,
+    "text": "His mane opens wide, and every friend it shines on stands taller and hits harder.",
+    "stage": 2
+   },
+   {
+    "id": "light_01_m5",
+    "name": "Twelve Rays",
+    "kind": "beam",
+    "power": 34,
+    "cost": 28,
+    "cool": 9,
+    "range": 26,
+    "text": "The rays of his mane turn to point forward and join into one white-gold beam.",
+    "stage": 3
+   },
+   {
+    "id": "light_01_m6",
+    "name": "Long Shade",
+    "kind": "shield",
+    "power": 36,
+    "cost": 20,
+    "cool": 12,
+    "range": 9,
+    "text": "He steps in front of his friends, and the light bends around his outline like a wall.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "light_01_f",
+   "name": "It Came Through Him",
+   "kind": "wave",
+   "power": 76,
+   "cost": 60,
+   "cool": 31,
+   "range": 20,
+   "text": "He sits down facing the foe, the sun rises directly behind him, and the whole morning goes through his mane.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Solcub",
+    "look": "A cream cub with fat golden feet, a fringe of short soft rays round the face and a tail tip like a candle."
+   },
+   {
+    "name": "Solmane",
+    "look": "The mane has grown on one side faster than on the other, his roar comes out as a bright yellow hiccup, and he sits very straight."
+   },
+   {
+    "name": "Solaryn",
+    "look": "A white sun-king lion with a twelve-rayed mane, a ring of gold set in it, amber stripes along the ribs and a tail like a plume of flame."
+   }
+  ]
+ },
+ {
+  "id": "light_02",
+  "name": "Luciolantern",
+  "title": "the Lamp That Asks a Question",
+  "regions": [
+   "Mirefen",
+   "Elderwood",
+   "Bloomvale"
+  ],
+  "time": "night",
+  "temper": "curious",
+  "story": "Short, short, long. That is what it blinks over the black channels of Mirefen, every summer night from dusk until the mist comes in. Boats use it to find the landing, and children learn to copy it with a candle and a hat. It is not a signal for boats. It is a question, and Luciolantern has been waiting eleven years for somebody to send back long, long, short.",
+  "personality": "It leans forward after each blink and holds perfectly still, listening with its eyes. Any light at all, even a coin or a wet stone, makes it hurry over in hope.",
+  "motion": "It flies slowly, body hanging down, drawing long bright hooks in the dark as fireflies do. At rest it lands, lifts its wings and trims the star in its lantern until it burns evenly; to attack it goes completely dark and lights up again right in front of you.",
+  "ring": {
+   "look": "A dark bronze lantern handle bends into a band, and a glass bead hangs from it with a star inside that blinks short, short, long.",
+   "motif": "the ring handle of a lantern"
+  },
+  "colors": [
+   "#4a3420",
+   "#ffd45c",
+   "#b8f26a",
+   "#fff7d6",
+   "#8a5a24"
+  ],
+  "food": "dew and a little pollen",
+  "size": 1.1,
+  "stats": {
+   "hp": 96,
+   "atk": 29,
+   "def": 9,
+   "spd": 10
+  },
+  "moves": [
+   {
+    "id": "light_02_m1",
+    "name": "Short",
+    "kind": "bolt",
+    "power": 14,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 18,
+    "text": "One quick yellow blink crosses the dark and stings.",
+    "stage": 1
+   },
+   {
+    "id": "light_02_m2",
+    "name": "Dark, Then Here",
+    "kind": "dash",
+    "power": 12,
+    "cost": 8,
+    "cool": 3,
+    "range": 11,
+    "text": "It switches off, and when it switches on again it is behind you.",
+    "stage": 1
+   },
+   {
+    "id": "light_02_m3",
+    "name": "Short, Short, Long",
+    "kind": "volley",
+    "power": 24,
+    "cost": 14,
+    "cool": 4,
+    "range": 22,
+    "text": "Two small flashes hit you, there is a pause, and then a long one does.",
+    "stage": 2
+   },
+   {
+    "id": "light_02_m4",
+    "name": "Lamp on the Landing",
+    "kind": "trap",
+    "power": 20,
+    "cost": 16,
+    "cool": 9,
+    "range": 14,
+    "text": "A small lantern hangs itself in the air, and anyone who comes close is caught in its glow.",
+    "stage": 2
+   },
+   {
+    "id": "light_02_m5",
+    "name": "Leave It Burning",
+    "kind": "heal",
+    "power": 26,
+    "cost": 22,
+    "cool": 13,
+    "range": 9,
+    "text": "A star floats out of the glass and hovers over a friend like a night light.",
+    "stage": 3
+   },
+   {
+    "id": "light_02_m6",
+    "name": "Lantern Wide Open",
+    "kind": "beam",
+    "power": 32,
+    "cost": 26,
+    "cool": 9,
+    "range": 24,
+    "text": "The glass swings open, and all the light inside goes one way.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "light_02_f",
+   "name": "Long, Long, Short",
+   "kind": "rain",
+   "power": 74,
+   "cost": 60,
+   "cool": 29,
+   "range": 18,
+   "text": "From every tree and pool the answer comes at last, ten thousand lights at once, and all of them fall on the foe.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Lucilet",
+    "look": "A bronze bean of a beetle with a glow at its tail no brighter than a match, which goes out when it sneezes."
+   },
+   {
+    "name": "Luciolin",
+    "look": "The glass has formed round the light but it is still cloudy, its leaf-thin wings are crumpled, and it blinks at trees to practise."
+   },
+   {
+    "name": "Luciolantern",
+    "look": "A clear glass abdomen like a lantern with a living star inside, bronze armour, and long gold wings as thin as leaves."
+   }
+  ]
+ },
+ {
+  "id": "light_03",
+  "name": "Chanticlair",
+  "title": "the One Who Calls the Sun",
+  "regions": [
+   "Bloomvale",
+   "Goldgrass Plains"
+  ],
+  "time": "day",
+  "temper": "proud",
+  "story": "The mayor of a small Bloomvale village liked to sleep late, so he sold the rooster. The next morning the sun was twenty minutes behind. The day after that it was an hour, and by Friday they were milking cows by lamplight. The village bought Chanticlair back at four times the price and built him a taller fence. He would still like an apology, and he would like it before breakfast.",
+  "personality": "He inspects everything, including you, with one eye and then with the other. When he is ignored he climbs onto something higher and begins again.",
+  "motion": "He struts with a pause in each step, one foot held in the air, his head staying still while the body catches up. At rest he scratches the ground twice, steps back and looks at what he has found; to attack he leaps with both feet forward so that the golden spurs arrive first.",
+  "ring": {
+   "look": "A half sun stands up on a scarlet band with sickle-shaped rays like tail feathers, and it warms your hand a minute before dawn.",
+   "motif": "a rising sun made of tail feathers"
+  },
+  "colors": [
+   "#fffaf0",
+   "#f6b52c",
+   "#d92f2a",
+   "#ffe08a",
+   "#b86a1f"
+  ],
+  "food": "golden corn, first pick",
+  "size": 1.3,
+  "stats": {
+   "hp": 102,
+   "atk": 28,
+   "def": 13,
+   "spd": 9
+  },
+  "moves": [
+   {
+    "id": "light_03_m1",
+    "name": "Golden Spur",
+    "kind": "slash",
+    "power": 16,
+    "cost": 0,
+    "cool": 1,
+    "range": 3.5,
+    "text": "He jumps, and two bright spurs cross in the air like scissors.",
+    "stage": 1
+   },
+   {
+    "id": "light_03_m2",
+    "name": "Early Call",
+    "kind": "bolt",
+    "power": 15,
+    "cost": 6,
+    "cool": 1.8,
+    "range": 24,
+    "text": "One sharp note leaves his beak as a scarlet spark.",
+    "stage": 1
+   },
+   {
+    "id": "light_03_m3",
+    "name": "Out of My Yard",
+    "kind": "charge",
+    "power": 22,
+    "cost": 13,
+    "cool": 4.5,
+    "range": 14,
+    "text": "He lowers his neck, spreads his wings and runs straight at you, whatever size you are.",
+    "stage": 2
+   },
+   {
+    "id": "light_03_m4",
+    "name": "Sickle Feathers",
+    "kind": "volley",
+    "power": 26,
+    "cost": 18,
+    "cool": 5,
+    "range": 20,
+    "text": "Curved rays fly out of his tail, turn like boomerangs and come home.",
+    "stage": 2
+   },
+   {
+    "id": "light_03_m5",
+    "name": "Rise and Shine",
+    "kind": "buff",
+    "power": 0,
+    "cost": 16,
+    "cool": 14,
+    "range": 12,
+    "text": "He crows, sleepy friends sit up, and everybody moves faster.",
+    "stage": 3
+   },
+   {
+    "id": "light_03_m6",
+    "name": "Daybreak",
+    "kind": "wave",
+    "power": 32,
+    "cost": 26,
+    "cool": 9,
+    "range": 16,
+    "text": "He crows a second time, and a line of light races over the ground as if the night were being rolled up.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "light_03_f",
+   "name": "And Up It Came",
+   "kind": "beam",
+   "power": 76,
+   "cost": 60,
+   "cool": 30,
+   "range": 24,
+   "text": "He throws back his head, and the sun rises exactly where he is pointing, which is behind the foe.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Chantipeep",
+    "look": "A yellow puff with a comb like one red crumb, which peeps as hard as it can at the wrong time of day."
+   },
+   {
+    "name": "Chanticrow",
+    "look": "His legs are long, his comb flops over one eye, the tail has three feathers of light, and his voice cracks on the second note."
+   },
+   {
+    "name": "Chanticlair",
+    "look": "A tall white bird with a comb like a sunrise, golden spurs, and a great sickle tail made of rays of light."
+   }
+  ]
+ },
+ {
+  "id": "light_04",
+  "name": "Nectaray",
+  "title": "the Mirror of the Oasis",
+  "regions": [
+   "Sunscar Desert",
+   "Bloomvale"
+  ],
+  "time": "day",
+  "temper": "curious",
+  "story": "Salt traders in Sunscar carry a small mirror, and it is not for shaving. At the last ridge you flash it three times towards the red aloes. If the answer comes back brighter than you sent it, there is water ahead and Nectaray is at home. It began the game long ago with the sun itself, flashing its throat each noon, and it is quite sure that one day the sun will flash back.",
+  "personality": "It cannot pass a shiny thing without turning its throat to it. It loves being looked at but will not stay still for it, so admirers get a neck ache.",
+  "motion": "It flits in straight quick lines, hovers for a sip and is gone, whirring more than it flaps. At rest it hangs under a flower, turns its throat until it catches the sun and checks who is dazzled; to attack it flashes to blind you, then stabs once with the long curved bill.",
+  "ring": {
+   "look": "A thin gold band carries a disc of tiny overlapping feathers that turns from magenta to emerald to blazing white as the light moves.",
+   "motif": "a sun disc of mirror feathers"
+  },
+  "colors": [
+   "#ffc62e",
+   "#e0218a",
+   "#1fa36b",
+   "#fff2b0",
+   "#2b2a5e"
+  ],
+  "food": "nectar from red aloes",
+  "size": 0.8,
+  "stats": {
+   "hp": 90,
+   "atk": 31,
+   "def": 8,
+   "spd": 10
+  },
+  "moves": [
+   {
+    "id": "light_04_m1",
+    "name": "Mirror Signal",
+    "kind": "bolt",
+    "power": 14,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 22,
+    "text": "A spot of sunlight jumps from its throat onto you, and it burns.",
+    "stage": 1
+   },
+   {
+    "id": "light_04_m2",
+    "name": "Sip and Gone",
+    "kind": "dash",
+    "power": 12,
+    "cost": 7,
+    "cool": 2.8,
+    "range": 12,
+    "text": "A streak of gold goes through you and hovers on the far side.",
+    "stage": 1
+   },
+   {
+    "id": "light_04_m3",
+    "name": "Three Flashes",
+    "kind": "volley",
+    "power": 25,
+    "cost": 15,
+    "cool": 4,
+    "range": 24,
+    "text": "Its throat winks magenta, emerald and gold, and each colour hits.",
+    "stage": 2
+   },
+   {
+    "id": "light_04_m4",
+    "name": "Dazzle",
+    "kind": "buff",
+    "power": 0,
+    "cost": 12,
+    "cool": 12,
+    "range": 0,
+    "text": "It turns so bright that nobody can look straight at it, and attacks go wide.",
+    "stage": 2
+   },
+   {
+    "id": "light_04_m5",
+    "name": "Curved Bill",
+    "kind": "slash",
+    "power": 28,
+    "cost": 16,
+    "cool": 5,
+    "range": 4,
+    "text": "One long thin line of light goes in and out before you see the bird.",
+    "stage": 3
+   },
+   {
+    "id": "light_04_m6",
+    "name": "Noon in a Mirror",
+    "kind": "beam",
+    "power": 34,
+    "cost": 28,
+    "cool": 9,
+    "range": 26,
+    "text": "It catches the sun in its throat feathers and tips all of it onto you.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "light_04_f",
+   "name": "The Sun Flashes Back",
+   "kind": "beam",
+   "power": 78,
+   "cost": 60,
+   "cool": 29,
+   "range": 26,
+   "text": "It asks once with its throat, there is a pause, and the answer comes straight down from the sky.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Nectlet",
+    "look": "A lemon-yellow thimble of a bird with a bill already too long for it, hanging upside down from a petal by mistake."
+   },
+   {
+    "name": "Nectarille",
+    "look": "Half of its throat has turned to mirror and the rest is grey fluff, so that it flashes on one side only."
+   },
+   {
+    "name": "Nectaray",
+    "look": "A sliver of sunrise with a mirror-bright throat, a long curved bill, and tail feathers that stand out like rays."
+   }
+  ]
+ },
+ {
+  "id": "light_05",
+  "name": "Pharosea",
+  "title": "the Lighthouse That Went to Sea",
+  "regions": [
+   "Coral Shallows",
+   "The Deep"
+  ],
+  "time": "night",
+  "temper": "calm",
+  "story": "The last page of the lighthouse keeper's book says: \"Wave took the tower at two. Lamp still lit. Do not know how.\" Since that night a light has been turning over the Coral Shallows where there is no rock to stand on. Pharosea counts each ship that passes and turns once more for luck. There is one name in the keeper's book that has no tick beside it, and it will keep turning until that boat comes in.",
+  "personality": "It pulses in a steady rhythm and grows brighter when anyone looks lost. It has no face to smile with, so it dims and brightens twice, which means the same.",
+  "motion": "It rises with one slow squeeze of the bell and sinks with its long curtain opening out, over and over. At rest a single beam goes round inside the bell and passes across everything nearby; to attack the beam stops on you, and the threads follow it.",
+  "ring": {
+   "look": "A clear glass band has a tiny railed gallery round it, and one amber beam goes round and round behind the rail.",
+   "motif": "the gallery ring of a lighthouse"
+  },
+  "colors": [
+   "#f2fbff",
+   "#ffb845",
+   "#7fe3e0",
+   "#ffffff",
+   "#4a8fa8"
+  ],
+  "food": "plankton, sorted by brightness",
+  "size": 3.0,
+  "stats": {
+   "hp": 132,
+   "atk": 31,
+   "def": 11,
+   "spd": 4
+  },
+  "moves": [
+   {
+    "id": "light_05_m1",
+    "name": "Curtain Sting",
+    "kind": "slash",
+    "power": 15,
+    "cost": 0,
+    "cool": 1.3,
+    "range": 5,
+    "text": "The edge of the bright curtain drifts across you and crackles.",
+    "stage": 1
+   },
+   {
+    "id": "light_05_m2",
+    "name": "Passing Light",
+    "kind": "beam",
+    "power": 22,
+    "cost": 14,
+    "cool": 5,
+    "range": 24,
+    "text": "The beam comes round, slides over you once and leaves a glowing stripe.",
+    "stage": 1
+   },
+   {
+    "id": "light_05_m3",
+    "name": "Lit Water",
+    "kind": "pool",
+    "power": 22,
+    "cost": 16,
+    "cool": 9,
+    "range": 12,
+    "text": "Shining water spreads out below it, and every thread hidden in it can now find you.",
+    "stage": 2
+   },
+   {
+    "id": "light_05_m4",
+    "name": "Harbour Wall",
+    "kind": "shield",
+    "power": 34,
+    "cost": 18,
+    "cool": 12,
+    "range": 10,
+    "text": "A low ring of light rises like a sea wall, and its friends are inside.",
+    "stage": 2
+   },
+   {
+    "id": "light_05_m5",
+    "name": "Do Not Pass",
+    "kind": "beam",
+    "power": 36,
+    "cost": 30,
+    "cool": 9,
+    "range": 30,
+    "text": "The turning light stops, narrows and pins you where you stand.",
+    "stage": 3
+   },
+   {
+    "id": "light_05_m6",
+    "name": "Safe In",
+    "kind": "heal",
+    "power": 30,
+    "cost": 24,
+    "cool": 14,
+    "range": 12,
+    "text": "The beam sweeps gently across its friends, and each of them gets a tick of light beside their name.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "light_05_f",
+   "name": "Every Ship Home",
+   "kind": "beam",
+   "power": 78,
+   "cost": 60,
+   "cool": 32,
+   "range": 30,
+   "text": "It rises as tall as the lost tower, the beam turns three times, faster and faster, and the whole sea is as bright as noon.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Pharlet",
+    "look": "A clear drop with a spark inside and four short threads, which bobs up and down in a bucket as if it were the sea."
+   },
+   {
+    "name": "Pharobell",
+    "look": "The bell has grown a rail that is not quite round, its beam stutters, and it lights up the wrong rocks with great seriousness."
+   },
+   {
+    "name": "Pharosea",
+    "look": "A tall clear bell with a ring gallery, a turning amber beam inside it, and a long shining curtain of threads below."
+   }
+  ]
+ },
+ {
+  "id": "light_06",
+  "name": "Suridial",
+  "title": "the Sentry of the Shadow Clock",
+  "regions": [
+   "Sunscar Desert",
+   "Goldgrass Plains"
+  ],
+  "time": "day",
+  "temper": "curious",
+  "story": "Dawn: one hawk, high, not interested. Mid-morning: two travellers and a goat. Noon: no shadow at all, stayed low. Dusk: beautiful, probably, did not look, was watching the hawk. So reads the log that Suridial scratches in the sand of Sunscar every day, and every day it ends the same way: \"Will somebody please take the last watch, just once, so that I can see one sunset sitting down.\"",
+  "personality": "It stands up straight in the middle of a sentence because it has seen something. It takes turns, queues and break times very seriously, and gives you a job within a minute of meeting you.",
+  "motion": "It runs low with its tail up like a flag, then snaps upright and freezes on its toes. At rest it faces the sun to warm its belly and turns its head in small clicks; to attack it barks a warning, plants its staff, and strikes from wherever the shadow points.",
+  "ring": {
+   "look": "A small brass sundial sits on a sand-coloured band, and its shadow always points to the nearest danger.",
+   "motif": "a sundial"
+  },
+  "colors": [
+   "#e3c38f",
+   "#f3ae2e",
+   "#5a3a22",
+   "#fff3d2",
+   "#b9854a"
+  ],
+  "food": "crunchy beetles, scorpions with the tail off",
+  "size": 1.2,
+  "stats": {
+   "hp": 100,
+   "atk": 23,
+   "def": 17,
+   "spd": 9
+  },
+  "moves": [
+   {
+    "id": "light_06_m1",
+    "name": "Staff Tick",
+    "kind": "slash",
+    "power": 14,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 4.5,
+    "text": "The staff swings one hour forward and raps you.",
+    "stage": 1
+   },
+   {
+    "id": "light_06_m2",
+    "name": "Alarm Bark",
+    "kind": "bolt",
+    "power": 14,
+    "cost": 5,
+    "cool": 1.6,
+    "range": 22,
+    "text": "One short bark flies out as a gold ring, and everyone turns to look at you.",
+    "stage": 1
+   },
+   {
+    "id": "light_06_m3",
+    "name": "Down the Burrow",
+    "kind": "dash",
+    "power": 13,
+    "cost": 8,
+    "cool": 3.5,
+    "range": 13,
+    "text": "It drops into the sand and stands up somewhere else, already looking at you.",
+    "stage": 2
+   },
+   {
+    "id": "light_06_m4",
+    "name": "First Watch",
+    "kind": "buff",
+    "power": 0,
+    "cost": 14,
+    "cool": 13,
+    "range": 12,
+    "text": "It stands guard, and friends are warned of the next blow before it falls.",
+    "stage": 2
+   },
+   {
+    "id": "light_06_m5",
+    "name": "Long Shadow of Five",
+    "kind": "trap",
+    "power": 24,
+    "cost": 18,
+    "cool": 9,
+    "range": 14,
+    "text": "The shadow of its staff stretches out over the sand and shuts around you like a clock hand.",
+    "stage": 3
+   },
+   {
+    "id": "light_06_m6",
+    "name": "The Whole Mob",
+    "kind": "summon",
+    "power": 28,
+    "cost": 25,
+    "cool": 12,
+    "range": 14,
+    "text": "Twelve heads pop up, twelve tails go up, and all of them run at you together.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "light_06_f",
+   "name": "High Noon",
+   "kind": "beam",
+   "power": 72,
+   "cost": 60,
+   "cool": 30,
+   "range": 22,
+   "text": "It plants its staff, the shadow on the sand shrinks to nothing, and the sun comes straight down the pole.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Surikit",
+    "look": "A sand-coloured handful with dark smudged eyes, trying to stand up straight and slowly falling over backwards."
+   },
+   {
+    "name": "Suriwatch",
+    "look": "It carries a stick that is too long, wears its fur like a borrowed coat, and raises the alarm for butterflies."
+   },
+   {
+    "name": "Suridial",
+    "look": "A tall upright watcher with sun-disc eyes, fur that hangs like a robe, a sundial on its back, and a staff that tells the time by its shadow."
+   }
+  ]
+ },
+ {
+  "id": "light_07",
+  "name": "Stellamar",
+  "title": "the Star That Grew Back",
+  "regions": [
+   "Coral Shallows"
+  ],
+  "time": "any",
+  "temper": "calm",
+  "story": "A star fell into the Coral Shallows and broke into five pieces. Then it did what no star in the sky knows how to do, and grew back. Nobody on the reef could tell it where it came from, so it looks up through the water at night and compares. Stellamar has started to walk home. At each low tide it climbs one rock higher, and by its own careful sums it will be there in about nine thousand years.",
+  "personality": "It greets everybody with one raised arm and forgets to put it down. Hurry puzzles it, and losing an arm is, in its opinion, no reason to stop being kind.",
+  "motion": "It walks on hundreds of tiny feet, so that it seems to slide, leading with whichever arm is most interested. At rest it curls up its five tips and lets the sparks circle; to attack it stands up on two rays, cartwheels, and the crystal points come round one after another.",
+  "ring": {
+   "look": "Five small crystal stars sit round a peach-gold band, and if one falls off a new one has grown by morning.",
+   "motif": "a ring of small stars"
+  },
+  "colors": [
+   "#ffcfa1",
+   "#ffe9c9",
+   "#ffffff",
+   "#f58f5a",
+   "#8fd8ea"
+  ],
+  "food": "mussels, opened with patience",
+  "size": 1.5,
+  "stats": {
+   "hp": 140,
+   "atk": 20,
+   "def": 21,
+   "spd": 4
+  },
+  "moves": [
+   {
+    "id": "light_07_m1",
+    "name": "Star Clap",
+    "kind": "slam",
+    "power": 15,
+    "cost": 0,
+    "cool": 1.6,
+    "range": 3.5,
+    "text": "Two crystal arms fold together with you in between.",
+    "stage": 1
+   },
+   {
+    "id": "light_07_m2",
+    "name": "Hold On Tight",
+    "kind": "shield",
+    "power": 28,
+    "cost": 12,
+    "cool": 10,
+    "range": 0,
+    "text": "A thousand tiny feet grip the ground, a pale glow closes over it, and it simply does not move.",
+    "stage": 1
+   },
+   {
+    "id": "light_07_m3",
+    "name": "Orbit, Then Not",
+    "kind": "volley",
+    "power": 22,
+    "cost": 14,
+    "cool": 5,
+    "range": 20,
+    "text": "The sparks that circle it let go one after another and fly off at you.",
+    "stage": 2
+   },
+   {
+    "id": "light_07_m4",
+    "name": "Grow It Back",
+    "kind": "heal",
+    "power": 38,
+    "cost": 24,
+    "cool": 13,
+    "range": 8,
+    "text": "A soft light goes round a friend like a finger round a cup, and whatever was missing is there again.",
+    "stage": 2
+   },
+   {
+    "id": "light_07_m5",
+    "name": "Five-Point Cartwheel",
+    "kind": "charge",
+    "power": 26,
+    "cost": 16,
+    "cool": 6,
+    "range": 14,
+    "text": "It gets up on its tips and rolls over you, point by point by point.",
+    "stage": 3
+   },
+   {
+    "id": "light_07_m6",
+    "name": "White Core",
+    "kind": "burst",
+    "power": 30,
+    "cost": 24,
+    "cool": 8,
+    "range": 8,
+    "text": "Its middle glows until the whole face is one white smile, and then the heat arrives.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "light_07_f",
+   "name": "Falling Star, Again",
+   "kind": "slam",
+   "power": 68,
+   "cost": 60,
+   "cool": 32,
+   "range": 16,
+   "text": "It goes up, very small, and it comes down, very large, with a tail right across the sky.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Stellip",
+    "look": "A peach-coloured biscuit of a star with a sleepy face in the middle, stuck to whatever it touched last."
+   },
+   {
+    "name": "Stellarm",
+    "look": "One arm is shorter than the rest because it is new, the first sparks circle it unevenly, and it waves at boats."
+   },
+   {
+    "name": "Stellamar",
+    "look": "Five rays of glowing crystal round a kind face, a white-hot core, and a slow orbit of small sparks."
+   }
+  ]
+ },
+ {
+  "id": "light_08",
+  "name": "Zerdawn",
+  "title": "the Ears of the Dunes",
+  "regions": [
+   "Sunscar Desert"
+  ],
+  "time": "night",
+  "temper": "curious",
+  "story": "Put your ear to a dune in Sunscar at night and you will hear nothing. Zerdawn hears a seed turn over, forty steps down, and digs until it can have some water. In that way it has planted three small gardens where the maps show only sand. It has heard every secret in the desert but one, which is what the sun says at noon, because at noon everyone sensible is asleep and it has promised itself to stay awake.",
+  "personality": "Its ears arrive in a conversation before it does, and they give away everything it feels. It is brave about storms and strangers, and is frightened of its own tail about once a week.",
+  "motion": "It runs on furry feet with hardly a mark, then stops, tips its head and lets both ears turn on their own. At rest it curls into its tail with one ear up, glowing from behind like a lamp; to attack it listens, springs high and comes down nose first exactly on the spot.",
+  "ring": {
+   "look": "Two tall ear shapes rise from a sand-white band, and a small hoop of light floats in the space between them.",
+   "motif": "light gathered between two great ears"
+  },
+  "colors": [
+   "#f6e7c8",
+   "#f2b440",
+   "#d9822b",
+   "#fffaf0",
+   "#8a5a3a"
+  ],
+  "food": "dates, crickets and one buried melon",
+  "size": 1.1,
+  "stats": {
+   "hp": 94,
+   "atk": 27,
+   "def": 10,
+   "spd": 10
+  },
+  "moves": [
+   {
+    "id": "light_08_m1",
+    "name": "Heard You",
+    "kind": "bolt",
+    "power": 14,
+    "cost": 0,
+    "cool": 1,
+    "range": 20,
+    "text": "Both ears turn to you, and a small ring of gold light snaps shut where you stand.",
+    "stage": 1
+   },
+   {
+    "id": "light_08_m2",
+    "name": "Lit Paw-Prints",
+    "kind": "dash",
+    "power": 12,
+    "cost": 7,
+    "cool": 3,
+    "range": 13,
+    "text": "It is gone, and a line of bright prints runs past you and stings.",
+    "stage": 1
+   },
+   {
+    "id": "light_08_m3",
+    "name": "Dive Under the Sand",
+    "kind": "slam",
+    "power": 24,
+    "cost": 14,
+    "cool": 5,
+    "range": 9,
+    "text": "It springs, flips and lands nose first, and the dune jumps up around you.",
+    "stage": 2
+   },
+   {
+    "id": "light_08_m4",
+    "name": "Dug-Up Sunlight",
+    "kind": "rain",
+    "power": 26,
+    "cost": 18,
+    "cool": 7,
+    "range": 14,
+    "text": "It digs like mad with its back to you, and hot bright sand comes down on your head.",
+    "stage": 2
+   },
+   {
+    "id": "light_08_m5",
+    "name": "Hush, Listen",
+    "kind": "buff",
+    "power": 0,
+    "cost": 14,
+    "cool": 13,
+    "range": 0,
+    "text": "The world goes quiet, its ears fill with light, and it knows where your next blow will be.",
+    "stage": 3
+   },
+   {
+    "id": "light_08_m6",
+    "name": "Sun Dish",
+    "kind": "beam",
+    "power": 34,
+    "cost": 28,
+    "cool": 9,
+    "range": 26,
+    "text": "The space between its ears fills with morning, and then it tips it at you.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "light_08_f",
+   "name": "What the Sun Says at Noon",
+   "kind": "beam",
+   "power": 78,
+   "cost": 60,
+   "cool": 29,
+   "range": 26,
+   "text": "Its ears open as wide as sails, it finally hears the word, and it repeats it exactly.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Zerdip",
+    "look": "A pale pinch of a cub, nearly all ears, that falls over when the wind catches them."
+   },
+   {
+    "name": "Zerdune",
+    "look": "One ear stands and the other one flops, its paw-prints glow for a second and go out, and it digs holes that it then forgets."
+   },
+   {
+    "name": "Zerdawn",
+    "look": "Huge sun-dish ears that glow from behind, a dune-pale coat, a tail like a sunbeam, and paw-prints that stay lit in the sand."
+   }
+  ]
+ },
+ {
+  "id": "light_09",
+  "name": "Quokkasol",
+  "title": "the Keeper of the Good Day",
+  "regions": [
+   "Lanternport",
+   "Goldgrass Plains"
+  ],
+  "time": "day",
+  "temper": "curious",
+  "story": "The ferry from Lanternport to the little island runs once a week. A man took it one autumn with a one-way ticket and a very long face, sat down on the beach, and found somebody small sitting beside him, smiling at the same sea. They shared a sandwich. He drives the ferry now. Quokkasol meets each boat, looks along the faces, and goes to sit by whoever is smiling least.",
+  "personality": "Its mouth is made that way, so it is smiling even when it is cross, and it stamps to explain the difference. It comes close at once, and wants to know what you have in your hand.",
+  "motion": "It goes in soft two-footed hops with its short tail bumping behind, and sits up between them. At rest it holds its own sunflower collar in both paws and pats the pouch where the lamp is; to attack it bounces twice, spins and lands with its whole round bottom.",
+  "ring": {
+   "look": "A little sunflower with real golden petals goes all the way round the finger, and it turns its face to whoever needs it.",
+   "motif": "a sunflower collar"
+  },
+  "colors": [
+   "#d9a04a",
+   "#fff1cf",
+   "#ffd21f",
+   "#8a5a2e",
+   "#f58a2a"
+  ],
+  "food": "leaves, and half of your lunch",
+  "size": 1.0,
+  "stats": {
+   "hp": 126,
+   "atk": 20,
+   "def": 18,
+   "spd": 7
+  },
+  "moves": [
+   {
+    "id": "light_09_m1",
+    "name": "Sunny Side Down",
+    "kind": "slam",
+    "power": 14,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 3.5,
+    "text": "It bounces up and sits on you, still smiling.",
+    "stage": 1
+   },
+   {
+    "id": "light_09_m2",
+    "name": "Half My Sandwich",
+    "kind": "heal",
+    "power": 24,
+    "cost": 16,
+    "cool": 11,
+    "range": 8,
+    "text": "It breaks a warm glow in two and holds the bigger half out to a friend.",
+    "stage": 1
+   },
+   {
+    "id": "light_09_m3",
+    "name": "Pouch Lamp",
+    "kind": "burst",
+    "power": 22,
+    "cost": 15,
+    "cool": 6,
+    "range": 7,
+    "text": "The pouch opens, and a day at the seaside shines out all at once.",
+    "stage": 2
+   },
+   {
+    "id": "light_09_m4",
+    "name": "Best Friend",
+    "kind": "shield",
+    "power": 34,
+    "cost": 18,
+    "cool": 11,
+    "range": 10,
+    "text": "A wide sunflower opens in front of a friend and takes the blow with a nod.",
+    "stage": 2
+   },
+   {
+    "id": "light_09_m5",
+    "name": "Sunflower Seeds",
+    "kind": "volley",
+    "power": 28,
+    "cost": 18,
+    "cool": 5,
+    "range": 20,
+    "text": "The collar spins, and striped seeds fly out in a neat spiral.",
+    "stage": 3
+   },
+   {
+    "id": "light_09_m6",
+    "name": "Everybody Smile",
+    "kind": "buff",
+    "power": 0,
+    "cost": 16,
+    "cool": 14,
+    "range": 12,
+    "text": "There is a flash like a camera, and for a while the whole team can do nothing wrong.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "light_09_f",
+   "name": "The Best Day So Far",
+   "kind": "burst",
+   "power": 68,
+   "cost": 60,
+   "cool": 31,
+   "range": 14,
+   "text": "The sky turns blue, a giant sunflower opens under the arena, and the foe is thrown out of the picture by pure happiness.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Quokkip",
+    "look": "A round honey-coloured crumb looking out of a pouch, smiling, with one yellow petal behind its ear."
+   },
+   {
+    "name": "Quokkabeam",
+    "look": "The collar has more gaps than petals, the pouch lamp flickers, and it hugs things that did not ask, including cactus."
+   },
+   {
+    "name": "Quokkasol",
+    "look": "A round golden body, an open sunflower collar, a bright lamp glowing in the pouch, and a smile that makes people put things down."
+   }
+  ]
+ },
+ {
+  "id": "light_10",
+  "name": "Angelabra",
+  "title": "the Candle of the Drowned Aisle",
+  "regions": [
+   "Coral Shallows"
+  ],
+  "time": "day",
+  "temper": "calm",
+  "story": "A ship was carrying nine hundred candles to a wedding when it went down on the reef. The bride and groom were in another boat, and they were married somewhere else, by lamplight. No one told the reef. Each evening Angelabra swims slowly up the middle of the wreck with its fins lit from end to end, turns round at the broken wheel, and looks back to see whether they are coming.",
+  "personality": "It holds itself very upright and passes everyone on the left. Quarrels upset it, and it will swim between two people and shine until they stop.",
+  "motion": "It glides upright with only its small side fins beating, and turns on the spot like a card. At rest the long fin tips light one after another and are put out again; to attack it turns narrow, almost vanishes, and turns wide again with every stripe blazing.",
+  "ring": {
+   "look": "Two slim fins like church candles rise from a white and gold striped band, and a thin halo joins their flames.",
+   "motif": "a halo joining two candle fins"
+  },
+  "colors": [
+   "#ffffff",
+   "#f4b63a",
+   "#bfe4f7",
+   "#fff4cf",
+   "#3e5f8a"
+  ],
+  "food": "sponge and small bright shrimps",
+  "size": 1.8,
+  "stats": {
+   "hp": 104,
+   "atk": 26,
+   "def": 15,
+   "spd": 8
+  },
+  "moves": [
+   {
+    "id": "light_10_m1",
+    "name": "Thin Side",
+    "kind": "slash",
+    "power": 15,
+    "cost": 0,
+    "cool": 1,
+    "range": 4,
+    "text": "It turns edge-on until it is only a line, and the line passes through you.",
+    "stage": 1
+   },
+   {
+    "id": "light_10_m2",
+    "name": "Wax Drop",
+    "kind": "bolt",
+    "power": 15,
+    "cost": 6,
+    "cool": 1.8,
+    "range": 20,
+    "text": "One hot bright drop falls from a fin tip and bursts.",
+    "stage": 1
+   },
+   {
+    "id": "light_10_m3",
+    "name": "Row of Candles",
+    "kind": "volley",
+    "power": 24,
+    "cost": 16,
+    "cool": 5,
+    "range": 20,
+    "text": "Small flames light up along its fins and fly off from left to right.",
+    "stage": 2
+   },
+   {
+    "id": "light_10_m4",
+    "name": "Vigil",
+    "kind": "heal",
+    "power": 28,
+    "cost": 22,
+    "cool": 13,
+    "range": 10,
+    "text": "A candle stands beside each friend and burns down slowly, and they feel better all the way to the end.",
+    "stage": 2
+   },
+   {
+    "id": "light_10_m5",
+    "name": "Peace Between You",
+    "kind": "shield",
+    "power": 34,
+    "cost": 18,
+    "cool": 11,
+    "range": 9,
+    "text": "It swims between friend and foe, turns broadside, and its stripes become a shining gate.",
+    "stage": 3
+   },
+   {
+    "id": "light_10_m6",
+    "name": "Up the Aisle",
+    "kind": "beam",
+    "power": 34,
+    "cost": 28,
+    "cool": 9,
+    "range": 26,
+    "text": "Two rows of candles light the way to you, and then the light comes along it.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "light_10_f",
+   "name": "Nine Hundred Candles",
+   "kind": "beam",
+   "power": 74,
+   "cost": 60,
+   "cool": 31,
+   "range": 24,
+   "text": "The wreck rises round the arena, every candle in it catches at once, and the halo closes over the foe like a ring at a wedding.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Angelit",
+    "look": "A small white disc with one gold stripe and two stubby fins, each with a flame the size of a grain of rice."
+   },
+   {
+    "name": "Angelwick",
+    "look": "The top fin is long and the bottom one is not, so it tilts, and drops of light run down its sides like wax."
+   },
+   {
+    "name": "Angelabra",
+    "look": "Tall fins stand like church candles above and below, white and gold stripes shine through the body, and a trailing halo joins the tips."
+   }
+  ]
+ },
+ {
+  "id": "light_11",
+  "name": "Miroryx",
+  "title": "the Horns on the Horizon",
+  "regions": [
+   "Sunscar Desert",
+   "Goldgrass Plains"
+  ],
+  "time": "day",
+  "temper": "proud",
+  "story": "Rule one for travellers in Sunscar: do not follow the lake, because there is no lake. Rule two: if two straight white lines stand up out of the heat, follow those. Miroryx knows quite well what a mirage is. All the same, it was born on a day when the whole desert was shining blue, and once a year, when no caravan needs it, it turns and gallops at the lake as hard as it can, just in case.",
+  "personality": "It stands side-on to the sun and side-on to people, and lets you admire only one horn at a time. Its nose twitches when it is lying about not being thirsty.",
+  "motion": "It walks in an even, tireless line and then floats into a high trot in which all four feet leave the sand. At rest it lowers its head until both horns point at the horizon, and heat ripples run up them; to attack it drops to its knees, as real oryx do, and sweeps the horns up from below.",
+  "ring": {
+   "look": "Two long straight horns of light rise from a black and white band, and a small sun hangs between them without touching either.",
+   "motif": "a sun held between two horns"
+  },
+  "colors": [
+   "#fbf7ee",
+   "#26201d",
+   "#f1b84a",
+   "#e9d3a8",
+   "#ffffff"
+  ],
+  "food": "thorn leaves and desert melon",
+  "size": 2.6,
+  "stats": {
+   "hp": 108,
+   "atk": 27,
+   "def": 13,
+   "spd": 9
+  },
+  "moves": [
+   {
+    "id": "light_11_m1",
+    "name": "Kneel and Sweep",
+    "kind": "slash",
+    "power": 17,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 5,
+    "text": "It drops to its knees and both horns come up past you like opening scissors.",
+    "stage": 1
+   },
+   {
+    "id": "light_11_m2",
+    "name": "Heat Shimmer",
+    "kind": "dash",
+    "power": 13,
+    "cost": 8,
+    "cool": 3.5,
+    "range": 12,
+    "text": "It wavers, you strike at it, and it was standing two steps to the left.",
+    "stage": 1
+   },
+   {
+    "id": "light_11_m3",
+    "name": "Straight Line",
+    "kind": "charge",
+    "power": 26,
+    "cost": 15,
+    "cool": 5,
+    "range": 20,
+    "text": "It picks a point behind you and runs to it.",
+    "stage": 2
+   },
+   {
+    "id": "light_11_m4",
+    "name": "There Is No Lake",
+    "kind": "trap",
+    "power": 22,
+    "cost": 16,
+    "cool": 9,
+    "range": 14,
+    "text": "Blue water shines at your feet, and when you look down you cannot move them.",
+    "stage": 2
+   },
+   {
+    "id": "light_11_m5",
+    "name": "White Coat",
+    "kind": "shield",
+    "power": 32,
+    "cost": 18,
+    "cool": 11,
+    "range": 0,
+    "text": "Its coat flares, and whatever was thrown slides off and back.",
+    "stage": 3
+   },
+   {
+    "id": "light_11_m6",
+    "name": "Between the Horns",
+    "kind": "beam",
+    "power": 34,
+    "cost": 28,
+    "cool": 9,
+    "range": 28,
+    "text": "A line of white fire runs up each horn, and the small sun between them lets go.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "light_11_f",
+   "name": "Once a Year, the Lake",
+   "kind": "charge",
+   "power": 78,
+   "cost": 60,
+   "cool": 30,
+   "range": 24,
+   "text": "The whole arena turns into bright blue water, and it gallops straight across the top of it, horns down, believing.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Mirakin",
+    "look": "A sandy calf on shaky legs, with two bright buttons where the horns will be and a mask like a smear of ink."
+   },
+   {
+    "name": "Miragelle",
+    "look": "The horns are half grown and not the same length, its heat shimmer makes three of it, and it sometimes bumps into the wrong one."
+   },
+   {
+    "name": "Miroryx",
+    "look": "Two endless straight horns of light with a sun ring held between them, a clean bold black mask, and a white coat that throws back the day."
+   }
+  ]
+ },
+ {
+  "id": "light_12",
+  "name": "Alpaurora",
+  "title": "the Porter of the Sun Stairs",
+  "regions": [
+   "Frostmantle",
+   "Stormbreak Cliffs"
+  ],
+  "time": "day",
+  "temper": "calm",
+  "story": "There are eleven hundred steps to the old sun temple above Frostmantle, and somebody has to carry things up them. Bread, letters, lamp oil, and once a piano, one key at a time. Alpaurora has made the climb every morning for longer than the steps have been worn. The great gold door at the top has never been opened while it was there, and it always waits a minute longer than it needs to, humming, before it starts back down.",
+  "personality": "It hums all the time: one note for hello, another for worry, and a third for steep. If you overload it, or are rude, it sits down, and that is the end of the discussion.",
+  "motion": "It climbs with soft, sure, two-toed steps, neck upright, tassels swinging in time. At rest it hums, chews and turns its long neck to look back for stragglers; to attack it lays back its ears, lifts its chin and spits a small sun with perfect aim.",
+  "ring": {
+   "look": "A round golden sun disc stands behind a band of woven cream and turquoise wool, and three tiny tassels swing from it.",
+   "motif": "a golden sun disc behind the head"
+  },
+  "colors": [
+   "#fff4dc",
+   "#f0b12f",
+   "#28a9a0",
+   "#d9653b",
+   "#8c5a34"
+  ],
+  "food": "mountain grass and thank-you biscuits",
+  "size": 2.1,
+  "stats": {
+   "hp": 134,
+   "atk": 20,
+   "def": 20,
+   "spd": 5
+  },
+  "moves": [
+   {
+    "id": "light_12_m1",
+    "name": "Aimed Opinion",
+    "kind": "bolt",
+    "power": 15,
+    "cost": 0,
+    "cool": 1.3,
+    "range": 18,
+    "text": "It lifts its chin and spits one small, hot, very accurate sun.",
+    "stage": 1
+   },
+   {
+    "id": "light_12_m2",
+    "name": "Woven Blanket",
+    "kind": "shield",
+    "power": 30,
+    "cost": 14,
+    "cool": 10,
+    "range": 8,
+    "text": "A bright striped blanket unrolls in the air and wraps round a friend.",
+    "stage": 1
+   },
+   {
+    "id": "light_12_m3",
+    "name": "Hum for Hello",
+    "kind": "heal",
+    "power": 26,
+    "cost": 18,
+    "cool": 12,
+    "range": 10,
+    "text": "One low warm note goes round the team, and cold and pain move out of the way.",
+    "stage": 2
+   },
+   {
+    "id": "light_12_m4",
+    "name": "Sits Down",
+    "kind": "slam",
+    "power": 24,
+    "cost": 14,
+    "cool": 5.5,
+    "range": 6,
+    "text": "It has had enough and sits, and the mountain feels it.",
+    "stage": 2
+   },
+   {
+    "id": "light_12_m5",
+    "name": "Terrace by Terrace",
+    "kind": "wave",
+    "power": 30,
+    "cost": 24,
+    "cool": 9,
+    "range": 16,
+    "text": "Steps of golden stone rise out of the ground in rows and roll towards you.",
+    "stage": 3
+   },
+   {
+    "id": "light_12_m6",
+    "name": "Sun Disc",
+    "kind": "beam",
+    "power": 32,
+    "cost": 28,
+    "cool": 10,
+    "range": 26,
+    "text": "The gold disc turns to face you, and the whole morning is in it.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "light_12_f",
+   "name": "The Gold Door Opens",
+   "kind": "beam",
+   "power": 70,
+   "cost": 60,
+   "cool": 32,
+   "range": 24,
+   "text": "Eleven hundred steps rise into the sky, the door at the top swings wide, and what was behind it looks out at the foe.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Alpacria",
+    "look": "A cream cloud on four sticks, with a fringe over its eyes and one gold thread woven in by somebody kind."
+   },
+   {
+    "name": "Alpaurel",
+    "look": "Its neck has shot up, the blanket pattern has come in with mistakes, and it carries a load that is mostly a smaller friend."
+   },
+   {
+    "name": "Alpaurora",
+    "look": "A tall neck of woven light, gold tassels, blanket fur patterned like mountain terraces, and a golden sun disc behind the head."
+   }
+  ]
+ },
+ {
+  "id": "light_L1",
+  "name": "Elyseraph",
+  "title": "the Six Wings of the Skyshards",
+  "regions": [
+   "The Skyshards"
+  ],
+  "time": "day",
+  "temper": "calm",
+  "story": "On the day the Skyshards broke away from the ground there were people on them. Six islands were falling, and something with six wings put one under each. It held them until the last child had been carried across, and that took all of a night and a day. When they looked up to thank it they saw a calm golden mask and nothing else. Elyseraph has forgotten what it looked like before, and it would be grateful to anybody who could draw its face.",
+  "personality": "It is so still that people start whispering without knowing why. It tilts the mask a little to one side when it is moved, and then all of its wing-eyes close for a moment.",
+  "motion": "It hangs upright in the air while the six wings beat in turn, two and two and two, so that it never rises or falls. At rest one pair folds in front of the mask, and the rings of light turn slowly behind it; to attack all six wings open, every eye on them looks at you, and the light follows the look.",
+  "ring": {
+   "look": "Three pairs of fine gold wings close round a white band, and two thin hoops of light turn inside each other above it.",
+   "motif": "rings of light inside six wings"
+  },
+  "colors": [
+   "#ffffff",
+   "#f7cf5e",
+   "#ffc4c9",
+   "#fff6dd",
+   "#e79a4a"
+  ],
+  "food": "light, a little at a time",
+  "size": 6.0,
+  "stats": {
+   "hp": 168,
+   "atk": 44,
+   "def": 20,
+   "spd": 13
+  },
+  "moves": [
+   {
+    "id": "light_L1_m1",
+    "name": "Glance",
+    "kind": "bolt",
+    "power": 20,
+    "cost": 0,
+    "cool": 1.1,
+    "range": 26,
+    "text": "One of the wing-eyes looks at you, and it feels like stepping into noon.",
+    "stage": 1
+   },
+   {
+    "id": "light_L1_m2",
+    "name": "First Pair",
+    "kind": "volley",
+    "power": 28,
+    "cost": 13,
+    "cool": 4,
+    "range": 26,
+    "text": "Two wings sweep down and long white feathers fall in straight lines.",
+    "stage": 1
+   },
+   {
+    "id": "light_L1_m3",
+    "name": "Second Pair",
+    "kind": "heal",
+    "power": 42,
+    "cost": 26,
+    "cool": 14,
+    "range": 14,
+    "text": "Two wings fold around its friends, and inside them it is warm and nothing is falling.",
+    "stage": 2
+   },
+   {
+    "id": "light_L1_m4",
+    "name": "Third Pair",
+    "kind": "shield",
+    "power": 50,
+    "cost": 22,
+    "cool": 13,
+    "range": 14,
+    "text": "The last two wings cross in front of everyone and ring like a bell when they are struck.",
+    "stage": 2
+   },
+   {
+    "id": "light_L1_m5",
+    "name": "Islands of Light",
+    "kind": "rain",
+    "power": 44,
+    "cost": 32,
+    "cool": 11,
+    "range": 22,
+    "text": "Six pieces of bright sky tilt overhead and come down one by one.",
+    "stage": 3
+   },
+   {
+    "id": "light_L1_m6",
+    "name": "Wheel Within Wheel",
+    "kind": "beam",
+    "power": 44,
+    "cost": 32,
+    "cool": 10,
+    "range": 32,
+    "text": "The two hoops of light line up, and something very bright looks through them.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "light_L1_f",
+   "name": "Behind the Mask",
+   "kind": "beam",
+   "power": 104,
+   "cost": 70,
+   "cool": 36,
+   "range": 30,
+   "text": "It reaches up and takes off the mask, and nobody can say afterwards what they saw, only that it was kind and extremely bright.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Elysel",
+    "look": "A soft white glow with two tiny wings and four little bumps, wearing a mask that is much too big and has slipped."
+   },
+   {
+    "name": "Elysera",
+    "look": "Four of the wings work and two are still tucked in, its rings of light wobble like plates, and it apologises to clouds."
+   },
+   {
+    "name": "Elyseraph",
+    "look": "Six white-gold wings around a calm masked face with no body, wheels of light turning behind it, and gentle eyes along the feathers."
+   }
+  ]
+ },
+ {
+  "id": "light_L2",
+  "name": "Qilindor",
+  "title": "the Peace at Sunrise",
+  "regions": [
+   "Goldgrass Plains",
+   "Bloomvale"
+  ],
+  "time": "day",
+  "temper": "calm",
+  "story": "Two villages had been fighting over a bridge for so long that no one could say who built it. One morning Qilindor walked onto the middle of it, out of the sunrise, stepping over a beetle on the way. It did not do anything. A man in the front row felt silly, put down his axe and asked the other side if they had eaten. The bridge has a breakfast table on it now, with an empty place, because Qilindor has always had to go on to the next war and has never once stayed for the tea.",
+  "personality": "It looks where it puts each hoof and goes round ants. Angry people make it sad instead of afraid, and it waits, with its head on one side, for them to finish.",
+  "motion": "It steps on small clouds and does not bend the grass beneath them, lifting each hoof high like a deer in snow. At rest the rainbow round its horn turns slowly, and its scales rise and settle like a breath; to attack it bows first, then springs, and the clouds under its hooves turn to thunderheads of gold.",
+  "ring": {
+   "look": "A band of small golden scales carries one jade horn that branches like coral, with a thin rainbow standing round it even in the dark.",
+   "motif": "a rainbow round a branching horn"
+  },
+  "colors": [
+   "#f3bd3c",
+   "#4fae86",
+   "#ffc3b8",
+   "#fff3cf",
+   "#c97a2b"
+  ],
+  "food": "dew, and rice left on a wall",
+  "size": 4.2,
+  "stats": {
+   "hp": 190,
+   "atk": 34,
+   "def": 30,
+   "spd": 12
+  },
+  "moves": [
+   {
+    "id": "light_L2_m1",
+    "name": "Out of the Sunrise",
+    "kind": "charge",
+    "power": 22,
+    "cost": 6,
+    "cool": 3,
+    "range": 18,
+    "text": "It comes with the light behind it, and you see the hooves last.",
+    "stage": 1
+   },
+   {
+    "id": "light_L2_m2",
+    "name": "Jade Branch",
+    "kind": "slash",
+    "power": 20,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 5.5,
+    "text": "The branching horn sweeps by, and each tip draws a line of a different colour.",
+    "stage": 1
+   },
+   {
+    "id": "light_L2_m3",
+    "name": "A Place at the Table",
+    "kind": "heal",
+    "power": 44,
+    "cost": 26,
+    "cool": 14,
+    "range": 14,
+    "text": "A long table of light appears, everyone on its side sits down for a moment, and they get up mended.",
+    "stage": 2
+   },
+   {
+    "id": "light_L2_m4",
+    "name": "Scales of Morning",
+    "kind": "shield",
+    "power": 50,
+    "cost": 22,
+    "cool": 13,
+    "range": 12,
+    "text": "Its golden scales lift off, grow and close round its friends like a wall of small suns.",
+    "stage": 2
+   },
+   {
+    "id": "light_L2_m5",
+    "name": "Put Down Your Axe",
+    "kind": "wave",
+    "power": 42,
+    "cost": 30,
+    "cool": 10,
+    "range": 20,
+    "text": "A soft bright wave rolls over the field, and raised weapons grow too heavy to hold.",
+    "stage": 3
+   },
+   {
+    "id": "light_L2_m6",
+    "name": "Rainbow Without Rain",
+    "kind": "beam",
+    "power": 42,
+    "cost": 32,
+    "cool": 10,
+    "range": 30,
+    "text": "The ring round its horn tips forward and pours out in seven stripes.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "light_L2_f",
+   "name": "The War Is Over",
+   "kind": "wave",
+   "power": 102,
+   "cost": 70,
+   "cool": 37,
+   "range": 24,
+   "text": "It walks slowly across the arena, the ground behind it turns to morning, and when it stops there is nobody left who wants to fight.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Qilip",
+    "look": "A gold-freckled fawn with one jade bud on its brow, standing on four small clouds that keep sliding apart."
+   },
+   {
+    "name": "Qilinelle",
+    "look": "Half its coat is scales and half is down, the horn has its first branch, and it tries to stop fights between chickens."
+   },
+   {
+    "name": "Qilindor",
+    "look": "A deer-dragon with a single branching horn, scale armour the colour of dawn, cloud hooves, and a rainbow ring round the horn."
+   }
+  ]
+ }
+]

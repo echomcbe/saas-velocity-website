@@ -1,0 +1,1751 @@
+[
+ {
+  "id": "earth_01",
+  "name": "Graniceros",
+  "title": "the Standing Stone",
+  "regions": [
+   "Goldgrass Plains"
+  ],
+  "time": "day",
+  "temper": "fierce",
+  "story": "Rhinos cannot see very well, so Graniceros charges first and is sorry later. It has been sorry about four trees, a haystack and the mayor of a village on Goldgrass. Then came the summer when a wall of dust a mile high rolled over the plains and everybody ran from it. Graniceros charged, as usual, and split the storm down the middle like a loaf, with the whole village safe in the gap. The mayor keeps asking it to do that again, and it is still looking for whatever it hit.",
+  "personality": "It glares at a shape until the shape turns out to be a friend, and then it leans on you with its eyes shut. Little birds sit on its horn and tell it what is coming.",
+  "motion": "It trots lightly for something so heavy, on three broad toes, ears turning in different directions. Idle, it rolls in the dust and scrapes its horn on a stone; to attack it snorts, drops its head, and hooks upward at the end of a straight run.",
+  "ring": {
+   "look": "A rough granite band with a cushion of moss, and a spur of clear amber rising through a small stone hoop.",
+   "motif": "a stone ring round an amber horn"
+  },
+  "colors": [
+   "#6f6e69",
+   "#6b7f3f",
+   "#f0a02e",
+   "#b9b4a6"
+  ],
+  "food": "thorn bushes",
+  "size": 3.7,
+  "stats": {
+   "hp": 124,
+   "atk": 28,
+   "def": 16,
+   "spd": 4
+  },
+  "moves": [
+   {
+    "id": "earth_01_m1",
+    "name": "Amber Hook",
+    "kind": "slash",
+    "power": 16,
+    "cost": 0,
+    "cool": 1,
+    "range": 4,
+    "text": "The big horn dips under the foe and comes up shining.",
+    "stage": 1
+   },
+   {
+    "id": "earth_01_m2",
+    "name": "Three-Toed Stamp",
+    "kind": "slam",
+    "power": 16,
+    "cost": 11,
+    "cool": 3.5,
+    "range": 7,
+    "text": "One foot lands, and a circle of dust and pebbles jumps to knee height.",
+    "stage": 1
+   },
+   {
+    "id": "earth_01_m3",
+    "name": "Squinting Charge",
+    "kind": "charge",
+    "power": 28,
+    "cost": 19,
+    "cool": 6,
+    "range": 24,
+    "text": "It sees something, more or less, and goes through it.",
+    "stage": 2
+   },
+   {
+    "id": "earth_01_m4",
+    "name": "Wallow Coat",
+    "kind": "shield",
+    "power": 32,
+    "cost": 18,
+    "cool": 11,
+    "range": 0,
+    "text": "It rolls over once and gets up in a thick coat of mud that dries into stone.",
+    "stage": 2
+   },
+   {
+    "id": "earth_01_m5",
+    "name": "Shoulder Crystals",
+    "kind": "volley",
+    "power": 33,
+    "cost": 26,
+    "cool": 9,
+    "range": 20,
+    "text": "Amber spikes on its shoulders glow, crack and fire off one side and then the other.",
+    "stage": 3
+   },
+   {
+    "id": "earth_01_m6",
+    "name": "Rolling Dust",
+    "kind": "wave",
+    "power": 35,
+    "cost": 28,
+    "cool": 10,
+    "range": 18,
+    "text": "It scrapes the ground once, and a brown wall of dust and stones rolls out ahead of it.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "earth_01_f",
+   "name": "Split the Storm",
+   "kind": "charge",
+   "power": 78,
+   "cost": 60,
+   "cool": 30,
+   "range": 30,
+   "text": "It runs until the air cannot get out of its way, and the ground folds back on either side.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Pebbleros",
+    "look": "A pebble-grey calf with a button of amber on its nose, round ears and a habit of running at butterflies."
+   },
+   {
+    "name": "Cobbleros",
+    "look": "Slabs of rock have come up on its shoulders, one higher than the other, moss grows where it cannot reach to scratch, and its horn is as long as its temper is short."
+   },
+   {
+    "name": "Graniceros",
+    "look": "Armour of mossy granite slabs, amber crystals bursting from the shoulders, and one giant amber horn with a stone ring round its base."
+   }
+  ]
+ },
+ {
+  "id": "earth_02",
+  "name": "Ankylade",
+  "title": "the Walking Rampart",
+  "regions": [
+   "Sunscar Desert",
+   "The Old Empire"
+  ],
+  "time": "any",
+  "temper": "calm",
+  "story": "The Old Empire built a wall across the desert and forgot to tell anyone where it ended. Ankylade slept against the last tower for so long that the builders tiled it by mistake. When an army came with ladders, the end of the wall stood up, yawned, and took their siege engine to pieces with one swing of its tail. The Empire is gone and so is most of the wall. Ankylade is still on duty, and would be glad if somebody could tell it who won.",
+  "personality": "It inspects you slowly from boots to hat like a guard at a gate, and then lets you by. When you are not looking it tucks its nose under its elbow and snores.",
+  "motion": "It walks low and wide with its belly near the ground, and its tail held stiff and level so that the club never drags. Idle, it crops a mouthful of leaves and one tile after another settles with a click; to attack it turns its back, looks over its shoulder and swings.",
+  "ring": {
+   "look": "A brick-red band of fitted tiles with turquoise studs, joined at the back by a round club of ringed stone.",
+   "motif": "a stone ring in a tail club"
+  },
+  "colors": [
+   "#c08a3e",
+   "#a4482f",
+   "#2fb0a5",
+   "#ead9ae"
+  ],
+  "food": "cycad and clay",
+  "size": 5.8,
+  "stats": {
+   "hp": 118,
+   "atk": 24,
+   "def": 22,
+   "spd": 4
+  },
+  "moves": [
+   {
+    "id": "earth_02_m1",
+    "name": "Club Swing",
+    "kind": "slam",
+    "power": 17,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 5,
+    "text": "The ringed stone ball comes round at knee height and does not slow down.",
+    "stage": 1
+   },
+   {
+    "id": "earth_02_m2",
+    "name": "Beak Crop",
+    "kind": "bite",
+    "power": 13,
+    "cost": 9,
+    "cool": 2.5,
+    "range": 3,
+    "text": "A hard beak shears down as though the foe were a low bush.",
+    "stage": 1
+   },
+   {
+    "id": "earth_02_m3",
+    "name": "Tiles Down",
+    "kind": "shield",
+    "power": 42,
+    "cost": 20,
+    "cool": 12,
+    "range": 0,
+    "text": "It tucks in its legs, drops, and there is nothing left to hit but roof.",
+    "stage": 2
+   },
+   {
+    "id": "earth_02_m4",
+    "name": "Shin Breaker",
+    "kind": "slash",
+    "power": 25,
+    "cost": 18,
+    "cool": 6,
+    "range": 7,
+    "text": "A flat, fast backswing knocks the feet out from under everything in reach.",
+    "stage": 2
+   },
+   {
+    "id": "earth_02_m5",
+    "name": "Gem Skip",
+    "kind": "volley",
+    "power": 31,
+    "cost": 25,
+    "cool": 9,
+    "range": 20,
+    "text": "Turquoise studs pop out of its back and skip over the ground like stones on a pond.",
+    "stage": 3
+   },
+   {
+    "id": "earth_02_m6",
+    "name": "Siege Shock",
+    "kind": "wave",
+    "power": 33,
+    "cost": 27,
+    "cool": 10,
+    "range": 18,
+    "text": "The club hits the floor and a line of stone blocks jumps up, one after another.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "earth_02_f",
+   "name": "The End of the Wall",
+   "kind": "slam",
+   "power": 74,
+   "cost": 60,
+   "cool": 31,
+   "range": 16,
+   "text": "A wall as long as the horizon rises behind it, sways, and comes down with its tail.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Ankylet",
+    "look": "A flat, wide-faced hatchling with soft tiles, a tail like a drumstick and four short legs that all leave at different times."
+   },
+   {
+    "name": "Ankylock",
+    "look": "Its tiles have set hard but in the wrong order, one turquoise gem sits off centre, and the heavy tail pulls it backwards on hills."
+   },
+   {
+    "name": "Ankylade",
+    "look": "A low, broad fortress of ochre and brick tiles studded with turquoise gems, with a tail ending in a wrecking ball of ringed stone."
+   }
+  ]
+ },
+ {
+  "id": "earth_03",
+  "name": "Pangoda",
+  "title": "the Rolling Roof",
+  "regions": [
+   "Goldgrass Plains",
+   "Elderwood"
+  ],
+  "time": "night",
+  "temper": "shy",
+  "story": "A storm on the edge of Elderwood took the roof off a small shrine with a family of mice inside. Something bronze uncurled from a ball, climbed up and lay down where the tiles had been. Pangoda stayed there for nine nights. When the roofer came, she praised the workmanship and tapped a tile, and it tapped back. It would dearly like to be a roof again, but it is too shy to ask anyone who has a house.",
+  "personality": "It clasps its claws in front of its chest and looks at the ground beside you. In the rain it creeps nearer and holds its tail over your head without a word.",
+  "motion": "It walks on its hind legs, leaning forward, with its front claws folded and its tail out behind for balance. Idle, it straightens one scale at a time and flicks out a tongue as long as its arm; to attack it tucks its nose in, rolls up into a ball and comes at you down a hill that is not there.",
+  "ring": {
+   "look": "Overlapping bronze scales that close into a spiked wheel when the hand makes a fist, and lie flat like roof tiles when it opens.",
+   "motif": "a body rolled into a spiked wheel"
+  },
+  "colors": [
+   "#b07a35",
+   "#6b4526",
+   "#d98f4e",
+   "#f0d8a8"
+  ],
+  "food": "termites and honey",
+  "size": 1.7,
+  "stats": {
+   "hp": 102,
+   "atk": 22,
+   "def": 21,
+   "spd": 7
+  },
+  "moves": [
+   {
+    "id": "earth_03_m1",
+    "name": "Pick Claws",
+    "kind": "slash",
+    "power": 13,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 3,
+    "text": "Two long claws dig in and pull, as if the foe were a hard piece of ground.",
+    "stage": 1
+   },
+   {
+    "id": "earth_03_m2",
+    "name": "Long Taste",
+    "kind": "grab",
+    "power": 13,
+    "cost": 10,
+    "cool": 3,
+    "range": 10,
+    "text": "A thin sticky tongue shoots out, sticks, and drags something back for inspection.",
+    "stage": 1
+   },
+   {
+    "id": "earth_03_m3",
+    "name": "Tile Wheel",
+    "kind": "charge",
+    "power": 25,
+    "cost": 17,
+    "cool": 6,
+    "range": 20,
+    "text": "It tucks in and rolls, tiles ringing on the stones like a cart full of bells.",
+    "stage": 2
+   },
+   {
+    "id": "earth_03_m4",
+    "name": "Nine Nights' Roof",
+    "kind": "shield",
+    "power": 40,
+    "cost": 20,
+    "cool": 12,
+    "range": 8,
+    "text": "It climbs over its friends and lies down flat, and its scales spread to cover them all.",
+    "stage": 2
+   },
+   {
+    "id": "earth_03_m5",
+    "name": "Loose Tiles",
+    "kind": "volley",
+    "power": 30,
+    "cost": 24,
+    "cool": 9,
+    "range": 18,
+    "text": "It rattles all over and a row of bronze scales slides off the edge of the roof at you.",
+    "stage": 3
+   },
+   {
+    "id": "earth_03_m6",
+    "name": "Mound Breaker",
+    "kind": "slam",
+    "power": 32,
+    "cost": 25,
+    "cool": 8,
+    "range": 6,
+    "text": "It stands up tall and brings down both picks, and the ground opens like a termite hill.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "earth_03_f",
+   "name": "The Great Bronze Wheel",
+   "kind": "charge",
+   "power": 70,
+   "cost": 60,
+   "cool": 28,
+   "range": 28,
+   "text": "It rolls round the arena until it is as tall as a gate, and then turns inward.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Pangolet",
+    "look": "A pine cone with a long pink nose, which rides on its elder's tail and rolls up when it is spoken to."
+   },
+   {
+    "name": "Pangotile",
+    "look": "It walks on its back legs with its hands folded like a worried shopkeeper, and half its scales overlap the wrong way."
+   },
+   {
+    "name": "Pangoda",
+    "look": "Half upright in rows of bronze scales that curl at the edges like roof tiles, with long claws like picks and a tail as broad as a door."
+   }
+  ]
+ },
+ {
+  "id": "earth_04",
+  "name": "Stellurrow",
+  "title": "the Star Below",
+  "regions": [
+   "Mirefen",
+   "Hollowdeep",
+   "Duskmoor"
+  ],
+  "time": "any",
+  "temper": "curious",
+  "story": "Miners in Hollowdeep used to say that there are no stars underground. Then a tunnel fell in, the lamps went out, and eleven people sat in the dark counting their breaths. A red star came up through the floor. Stellurrow touched each face in turn, gently and very fast, the way it reads everything, and led them out by the sleeve. It has heard that there are more stars above the ground, and it would love to feel one.",
+  "personality": "It gets to know you with a quick wet patter all over your face, and then nods as though it has read you. It waves its hands while it listens, always a little to the left of where you are.",
+  "motion": "It swims through soil with wide strokes of its hands and pops up in a shower of clods. Idle, it sits up and its star flutters over the ground so fast that it blurs; to attack it dives, leaves a running ridge of earth and comes up spinning underneath the foe.",
+  "ring": {
+   "look": "A plum band crusted with clay, crowned by a star of twenty-two ruby rays that close like a flower when touched.",
+   "motif": "a star nose as a ring of rays"
+  },
+  "colors": [
+   "#4b3040",
+   "#d63a5a",
+   "#a8694a",
+   "#ffb3a8"
+  ],
+  "food": "earthworm noodles",
+  "size": 1.3,
+  "stats": {
+   "hp": 100,
+   "atk": 27,
+   "def": 14,
+   "spd": 8
+  },
+  "moves": [
+   {
+    "id": "earth_04_m1",
+    "name": "Drill Claws",
+    "kind": "slash",
+    "power": 14,
+    "cost": 0,
+    "cool": 0.7,
+    "range": 3,
+    "text": "Two spinning claws go in together and throw out a spray of clay.",
+    "stage": 1
+   },
+   {
+    "id": "earth_04_m2",
+    "name": "Sniffed Bubbles",
+    "kind": "volley",
+    "power": 14,
+    "cost": 9,
+    "cool": 2.5,
+    "range": 16,
+    "text": "It blows a string of muddy bubbles, sniffs them, and sends them popping at the foe.",
+    "stage": 1
+   },
+   {
+    "id": "earth_04_m3",
+    "name": "Swim Through Soil",
+    "kind": "dash",
+    "power": 14,
+    "cost": 11,
+    "cool": 3,
+    "range": 20,
+    "text": "It goes under, a ridge races along the ground, and it comes up behind.",
+    "stage": 2
+   },
+   {
+    "id": "earth_04_m4",
+    "name": "Twelve Quick Touches",
+    "kind": "bite",
+    "power": 26,
+    "cost": 18,
+    "cool": 6,
+    "range": 4,
+    "text": "Its star patters over the foe twelve times in a blink and then bites the best place.",
+    "stage": 2
+   },
+   {
+    "id": "earth_04_m5",
+    "name": "Pit Prop",
+    "kind": "trap",
+    "power": 32,
+    "cost": 24,
+    "cool": 9,
+    "range": 14,
+    "text": "It takes away one important piece of ground and waits.",
+    "stage": 3
+   },
+   {
+    "id": "earth_04_m6",
+    "name": "Ruby Feelers",
+    "kind": "beam",
+    "power": 34,
+    "cost": 27,
+    "cool": 10,
+    "range": 22,
+    "text": "Every ray of its star lights up, points the same way and shines one red line through the dark.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "earth_04_f",
+   "name": "The Star Underground",
+   "kind": "burst",
+   "power": 74,
+   "cost": 60,
+   "cool": 28,
+   "range": 16,
+   "text": "It drills straight down, the floor glows red in the shape of a star, and all the points come up.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Stellit",
+    "look": "A velvet plum with no neck, pink paddle hands and a tiny pink star for a nose that it wipes on everything."
+   },
+   {
+    "name": "Stellurk",
+    "look": "One hand has turned into a drill and the other has not caught up; its star has grown so big that it bumps into walls with it."
+   },
+   {
+    "name": "Stellurrow",
+    "look": "Plum-brown velvet under a mantle of clay, two great drill claws, and a nose that opens into a star of ruby feelers."
+   }
+  ]
+ },
+ {
+  "id": "earth_05",
+  "name": "Camelaya",
+  "title": "the Two Mountains",
+  "regions": [
+   "Sunscar Desert"
+  ],
+  "time": "day",
+  "temper": "calm",
+  "story": "Caravans in the Sunscar tell the time by Camelaya: when the sun sits between its two peaks it is noon, and you should drink. A merchant once offered gold for it, then silk, then his whole caravan, and the camel chewed and looked at the horizon. That night a sandstorm came, and the merchant, his silk and his whole caravan slept dry and safe on the small snowy path between the humps. It asks for very little in life: some thorns, a slow road and the sunrise.",
+  "personality": "It looks down its nose at you while chewing, and nothing you do will speed up the chewing. Once it has decided to like you, it rests its whole head on top of yours.",
+  "motion": "It rocks along with both left legs and then both right, soft feet spreading on the sand, peaks swaying against each other. Idle, it chews in slow circles and a small snowfall slides off one hump; to attack it folds down onto its knees, stands up suddenly and drops its full weight.",
+  "ring": {
+   "look": "A sandstone band with two small snowy peaks side by side, and a gold sun that sits exactly between them at noon.",
+   "motif": "a sun ring between two peaks"
+  },
+  "colors": [
+   "#dcb377",
+   "#b3502f",
+   "#f7fafc",
+   "#8a4a6a"
+  ],
+  "food": "thorns and dates",
+  "size": 3.3,
+  "stats": {
+   "hp": 140,
+   "atk": 20,
+   "def": 15,
+   "spd": 6
+  },
+  "moves": [
+   {
+    "id": "earth_05_m1",
+    "name": "Soft-Foot Kick",
+    "kind": "slash",
+    "power": 14,
+    "cost": 0,
+    "cool": 1,
+    "range": 4,
+    "text": "A long leg swings out sideways, in a direction nobody expected.",
+    "stage": 1
+   },
+   {
+    "id": "earth_05_m2",
+    "name": "Opinionated Spit",
+    "kind": "bolt",
+    "power": 14,
+    "cost": 9,
+    "cool": 2.5,
+    "range": 18,
+    "text": "It stops chewing, leans back, and shares its opinion from a great distance.",
+    "stage": 1
+   },
+   {
+    "id": "earth_05_m3",
+    "name": "Double Eyelashes",
+    "kind": "shield",
+    "power": 28,
+    "cost": 16,
+    "cool": 10,
+    "range": 0,
+    "text": "It shuts its long lashes and its nose, and sand blows round it like a cloak.",
+    "stage": 2
+   },
+   {
+    "id": "earth_05_m4",
+    "name": "Hidden Spring",
+    "kind": "heal",
+    "power": 34,
+    "cost": 20,
+    "cool": 12,
+    "range": 10,
+    "text": "Snow melts on its two peaks and a thin cold stream runs down to everyone who is hurt.",
+    "stage": 2
+   },
+   {
+    "id": "earth_05_m5",
+    "name": "Dune Walk",
+    "kind": "wave",
+    "power": 31,
+    "cost": 26,
+    "cool": 9,
+    "range": 20,
+    "text": "It takes four steps, and the desert behind it gets up and follows.",
+    "stage": 3
+   },
+   {
+    "id": "earth_05_m6",
+    "name": "Twin Summits",
+    "kind": "slam",
+    "power": 33,
+    "cost": 27,
+    "cool": 9,
+    "range": 10,
+    "text": "It kneels, rises, and both mountains come down one after the other.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "earth_05_f",
+   "name": "Noon Between the Peaks",
+   "kind": "beam",
+   "power": 70,
+   "cost": 60,
+   "cool": 30,
+   "range": 30,
+   "text": "The sun stops between its humps and one straight gold line pours down the valley.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Camlet",
+    "look": "A gangling sandy calf with two tufts of snow-white hair where mountains will be, and eyelashes too heavy for its eyes."
+   },
+   {
+    "name": "Cameldune",
+    "look": "The humps have turned to loose dunes that slide about when it runs, its knees are striped like sandstone, and it spits by accident."
+   },
+   {
+    "name": "Camelaya",
+    "look": "Two snow-capped peaks with tiny goat paths for humps, legs of banded sandstone, woven patterns like a saddle, and a sun ring between the peaks."
+   }
+  ]
+ },
+ {
+  "id": "earth_06",
+  "name": "Montestudo",
+  "title": "the Mountain That Took a Walk",
+  "regions": [
+   "Sunscar Desert",
+   "Goldgrass Plains"
+  ],
+  "time": "day",
+  "temper": "calm",
+  "story": "The village on the edge of the Sunscar drew its mountain on every map, and every ten years somebody had to draw it again. A girl called Oda worked out why when she was six, by leaving a cup of tea on a rock and finding it next morning facing the other way. She told no one and moved in. She is ninety now, with a garden beside the waterfall, and Montestudo walks so smoothly that her tea never spills. It is going to the sea, because she said once that she would like to see it.",
+  "personality": "It opens one eye to look at you and the other a while later, when it has thought it over. It lifts its feet over beetles, and that is why it is late for everything.",
+  "motion": "It moves one leg at a time with a long pause between, neck stretched out low like a pointing hand. Idle, it draws in its head, sighs, and birds fly up out of its forest and settle again; to attack it pulls everything inside and lets the mountain drop.",
+  "ring": {
+   "look": "A heavy olive band under a green mossy hill, with a circle of tiny standing stones on top that casts a shadow like a clock.",
+   "motif": "a ring of standing stones"
+  },
+  "colors": [
+   "#7b8246",
+   "#8d8a80",
+   "#3f6f3a",
+   "#bfe0df"
+  ],
+  "food": "dandelions",
+  "size": 4.2,
+  "stats": {
+   "hp": 136,
+   "atk": 19,
+   "def": 22,
+   "spd": 4
+  },
+  "moves": [
+   {
+    "id": "earth_06_m1",
+    "name": "Slow Snap",
+    "kind": "bite",
+    "power": 14,
+    "cost": 0,
+    "cool": 1.4,
+    "range": 4,
+    "text": "Its head comes out unhurriedly right up to the end, and then it is very quick.",
+    "stage": 1
+   },
+   {
+    "id": "earth_06_m2",
+    "name": "Step of Ages",
+    "kind": "slam",
+    "power": 15,
+    "cost": 10,
+    "cool": 4,
+    "range": 7,
+    "text": "It puts down one foot, and the ground makes a note of it.",
+    "stage": 1
+   },
+   {
+    "id": "earth_06_m3",
+    "name": "Moss Blanket",
+    "kind": "heal",
+    "power": 34,
+    "cost": 18,
+    "cool": 12,
+    "range": 8,
+    "text": "Soft green moss creeps over its friends and covers up their wounds.",
+    "stage": 2
+   },
+   {
+    "id": "earth_06_m4",
+    "name": "Under-Shell Flip",
+    "kind": "grab",
+    "power": 24,
+    "cost": 18,
+    "cool": 7,
+    "range": 4,
+    "text": "It slides the front of its shell under the foe, heaves, and turns it onto its back.",
+    "stage": 2
+   },
+   {
+    "id": "earth_06_m5",
+    "name": "Standing Stones",
+    "kind": "shield",
+    "power": 46,
+    "cost": 24,
+    "cool": 13,
+    "range": 8,
+    "text": "Grey stones march out of its shell and stand in a circle, shoulder to shoulder.",
+    "stage": 3
+   },
+   {
+    "id": "earth_06_m6",
+    "name": "Little Landslide",
+    "kind": "wave",
+    "power": 31,
+    "cost": 27,
+    "cool": 10,
+    "range": 16,
+    "text": "It shrugs, and part of the mountain comes down with some of the trees still upright.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "earth_06_f",
+   "name": "The Mountain Sits Down",
+   "kind": "slam",
+   "power": 70,
+   "cost": 60,
+   "cool": 33,
+   "range": 18,
+   "text": "It has walked for a hundred years, and it chooses this moment to rest.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Mosstudo",
+    "look": "A palm-sized tortoise with a cushion of moss for a shell and one daisy on top that turns towards the sun."
+   },
+   {
+    "name": "Hillstudo",
+    "look": "Its shell has lifted into a round green hill with three thin trees and a rockslide, and it stops often to let things settle."
+   },
+   {
+    "name": "Montestudo",
+    "look": "An old olive tortoise under an entire mountain, with a forest, a waterfall and a ring of standing stones on the summit."
+   }
+  ]
+ },
+ {
+  "id": "earth_07",
+  "name": "Ratelgar",
+  "title": "the One Who Does Not Care",
+  "regions": [
+   "Goldgrass Plains",
+   "Sunscar Desert"
+  ],
+  "time": "any",
+  "temper": "fierce",
+  "story": "Here is a list of things that have tried to frighten Ratelgar: two lions, nine thousand bees, a landslide, its own mother. It walked through the bees to get the honey, and through the landslide because the honey was on the other side. The lions have asked not to discuss it. Only one thing on Goldgrass has ever stopped it, a very small bird that led it to a hive and then sat down, tired out. Ratelgar carried the bird home in one fist, and growls at anybody who mentions it.",
+  "personality": "It walks straight at things, and they move. It shows that it likes you by bringing you something it has just won, and staring until you eat it.",
+  "motion": "It goes everywhere at the same rolling, flat-footed trot, nose down, never going round an obstacle. Idle, it digs a hole for no reason and sits in it; to attack it bites on, twists round inside its own loose skin and starts hitting with both fists.",
+  "ring": {
+   "look": "Two rings of baked terracotta that knock together, chipped at the edges, on a band half black and half white.",
+   "motif": "a clay ring round each fist"
+  },
+  "colors": [
+   "#17171a",
+   "#f4f1ea",
+   "#c2603a",
+   "#e8b04a"
+  ],
+  "food": "honey, with the bees",
+  "size": 1.4,
+  "stats": {
+   "hp": 104,
+   "atk": 30,
+   "def": 16,
+   "spd": 6
+  },
+  "moves": [
+   {
+    "id": "earth_07_m1",
+    "name": "Clay Fist",
+    "kind": "slash",
+    "power": 15,
+    "cost": 0,
+    "cool": 0.7,
+    "range": 3,
+    "text": "One hard clay knuckle, then the other, then the first again.",
+    "stage": 1
+   },
+   {
+    "id": "earth_07_m2",
+    "name": "Hive Toss",
+    "kind": "bolt",
+    "power": 15,
+    "cost": 10,
+    "cool": 3,
+    "range": 16,
+    "text": "It throws a whole beehive made of clay, and the bees are clay too, and furious.",
+    "stage": 1
+   },
+   {
+    "id": "earth_07_m3",
+    "name": "Loose Skin",
+    "kind": "shield",
+    "power": 30,
+    "cost": 16,
+    "cool": 10,
+    "range": 0,
+    "text": "It turns round inside its own coat, and the blow lands on somewhere it no longer is.",
+    "stage": 2
+   },
+   {
+    "id": "earth_07_m4",
+    "name": "Dig and Barge",
+    "kind": "charge",
+    "power": 27,
+    "cost": 18,
+    "cool": 6,
+    "range": 16,
+    "text": "It goes through the ground, a root and a rock to reach you, in that order.",
+    "stage": 2
+   },
+   {
+    "id": "earth_07_m5",
+    "name": "Won't Let Go",
+    "kind": "grab",
+    "power": 36,
+    "cost": 26,
+    "cool": 9,
+    "range": 4,
+    "text": "It holds on, is shaken, is hit against things, and holds on.",
+    "stage": 3
+   },
+   {
+    "id": "earth_07_m6",
+    "name": "Broken Ground",
+    "kind": "slam",
+    "power": 36,
+    "cost": 27,
+    "cool": 9,
+    "range": 8,
+    "text": "Both fists come down and the dry earth cracks into plates that jump up at the edges.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "earth_07_f",
+   "name": "Does Not Care",
+   "kind": "slash",
+   "power": 80,
+   "cost": 60,
+   "cool": 27,
+   "range": 8,
+   "text": "Everything in the arena hits it at once, it walks through all of that, and then it is its turn.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Ratelit",
+    "look": "A round black pup with a white cap pulled down to its eyes, growling at a flower."
+   },
+   {
+    "name": "Ratelump",
+    "look": "It wears lumps of wet clay on its fists that keep drying at bad angles, and it has started a fight with its own shadow."
+   },
+   {
+    "name": "Ratelgar",
+    "look": "Low, broad and black under a white cloak, in plates of baked clay, with a clay ring round each fist and broken ground on its knuckles."
+   }
+  ]
+ },
+ {
+  "id": "earth_08",
+  "name": "Stratusk",
+  "title": "the Canyon That Digs",
+  "regions": [
+   "Goldgrass Plains",
+   "Sunscar Desert"
+  ],
+  "time": "day",
+  "temper": "calm",
+  "story": "In the ninth dry year the rivers of Goldgrass were roads. Stratusk remembered one bend where it had drunk as a calf, sixty years earlier, and walked there with every thirsty animal on the plains in a line behind it. It laid its trunk on the sand, listened, and dug until the hole was deeper than it was tall. Then it stood back and let the mice drink first. There is another well that it half remembers, somewhere to the west, and when the wind is right it stops, frowns and turns that way.",
+  "personality": "It never forgets a face, and it greets old friends by laying its trunk along their cheek. When it is thinking, one ear flaps and the other stands still.",
+  "motion": "It walks on cushioned feet with almost no sound, hips rolling, trunk curling and uncurling as it goes. Idle, it blows a trunkful of dust over its back and a little sand runs down its stripes; to attack it spreads its ears, rumbles, and drives forward with its tusks low.",
+  "ring": {
+   "look": "A band of layered stone, red, ochre and cream, with a curled trunk that holds a plain round pebble ring at its tip.",
+   "motif": "a stone ring in the curl of a trunk"
+  },
+  "colors": [
+   "#b8623a",
+   "#d9a253",
+   "#f1dfb9",
+   "#7c3f2c"
+  ],
+  "food": "baobab bark",
+  "size": 5.4,
+  "stats": {
+   "hp": 138,
+   "atk": 27,
+   "def": 14,
+   "spd": 4
+  },
+  "moves": [
+   {
+    "id": "earth_08_m1",
+    "name": "Raw Tusk",
+    "kind": "slash",
+    "power": 16,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 5,
+    "text": "A tusk of rough stone scrapes up in a long curve with gravel falling from it.",
+    "stage": 1
+   },
+   {
+    "id": "earth_08_m2",
+    "name": "Trunk of Gravel",
+    "kind": "bolt",
+    "power": 15,
+    "cost": 10,
+    "cool": 3,
+    "range": 20,
+    "text": "It breathes in half a riverbed and blows it back out.",
+    "stage": 1
+   },
+   {
+    "id": "earth_08_m3",
+    "name": "Ear-Slab Clap",
+    "kind": "wave",
+    "power": 25,
+    "cost": 18,
+    "cool": 7,
+    "range": 14,
+    "text": "Two great sandstone ears slam forward and push a wall of dust ahead of them.",
+    "stage": 2
+   },
+   {
+    "id": "earth_08_m4",
+    "name": "Dust Bath",
+    "kind": "shield",
+    "power": 30,
+    "cost": 18,
+    "cool": 11,
+    "range": 0,
+    "text": "It throws red dust over its shoulders, and it settles in layers and turns to stone.",
+    "stage": 2
+   },
+   {
+    "id": "earth_08_m5",
+    "name": "Dig the Well",
+    "kind": "pool",
+    "power": 32,
+    "cost": 26,
+    "cool": 11,
+    "range": 14,
+    "text": "It strikes the ground with its trunk, a pit opens, and cool water rises for its friends while its foes sink.",
+    "stage": 3
+   },
+   {
+    "id": "earth_08_m6",
+    "name": "Knee Drop",
+    "kind": "slam",
+    "power": 37,
+    "cost": 29,
+    "cool": 10,
+    "range": 8,
+    "text": "It lifts both front feet, thinks of something heavy, and comes down.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "earth_08_f",
+   "name": "Sixty Years of Memory",
+   "kind": "summon",
+   "power": 76,
+   "cost": 60,
+   "cool": 32,
+   "range": 26,
+   "text": "It rumbles too low to hear, and a whole herd of red stone rises out of the ground and walks through.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Stratot",
+    "look": "A small terracotta calf with dusty stripes, ears like dropped flowerpots and a trunk that it holds on to with its own foot."
+   },
+   {
+    "name": "Stratrunk",
+    "look": "More stripes have come up on its legs like marks on a riverbank, its tusks are two chips of stone, and it digs holes and falls in."
+   },
+   {
+    "name": "Stratusk",
+    "look": "A walking canyon in bands of terracotta, ochre and cream, with ears like sandstone slabs, raw stone tusks and a stone ring held in its curled trunk."
+   }
+  ]
+ },
+ {
+  "id": "earth_09",
+  "name": "Capricanyon",
+  "title": "the King of the Ledge",
+  "regions": [
+   "Sunscar Desert",
+   "Cogspire",
+   "Stormbreak Cliffs"
+  ],
+  "time": "day",
+  "temper": "proud",
+  "story": "The keeper of the great dam above Cogspire looked up one morning and saw a goat standing on a wall as steep as a door. Capricanyon had come for the salt in the stones, and it licked them one by one all the way up. Near the top it stamped on a single block and would not leave until the keeper climbed up to look, and there behind it was a crack as long as a street. The dam was mended, and a block of salt is left out every market day. It is not there for thanks: it is studying the mountain behind the dam, which is higher.",
+  "personality": "It always stands on the tallest thing near you, and if nothing is tall, it climbs onto your bag. It listens with half-shut eyes and scratches its own back with the tip of a horn.",
+  "motion": "It steps delicately on split hooves and changes direction in mid-leap off a surface no wider than a hand. Idle, it balances with all four feet on one small stone and turns round on it; to attack it rears up on its back legs, tips its head and falls onto the foe with its horns.",
+  "ring": {
+   "look": "Two striped horns of canyon rock that curve back until each one closes on itself, side by side, tied with a beard of fine roots.",
+   "motif": "horns curved into two stone rings"
+  },
+  "colors": [
+   "#c4532f",
+   "#f3e3c3",
+   "#7a4a30",
+   "#e39a5c"
+  ],
+  "food": "rock salt",
+  "size": 2.1,
+  "stats": {
+   "hp": 98,
+   "atk": 27,
+   "def": 13,
+   "spd": 9
+  },
+  "moves": [
+   {
+    "id": "earth_09_m1",
+    "name": "Ridge Horn",
+    "kind": "slash",
+    "power": 13,
+    "cost": 0,
+    "cool": 0.7,
+    "range": 3.5,
+    "text": "A twist of the neck, and one ridged horn rattles across the foe like a stick on a fence.",
+    "stage": 1
+   },
+   {
+    "id": "earth_09_m2",
+    "name": "Kicked Scree",
+    "kind": "volley",
+    "power": 14,
+    "cost": 9,
+    "cool": 2.5,
+    "range": 18,
+    "text": "Its back hooves send a spray of flat red stones skipping down at you.",
+    "stage": 1
+   },
+   {
+    "id": "earth_09_m3",
+    "name": "Cliff Zigzag",
+    "kind": "dash",
+    "power": 12,
+    "cost": 10,
+    "cool": 2.5,
+    "range": 22,
+    "text": "It leaps left off nothing, right off nothing, and lands where it meant to.",
+    "stage": 2
+   },
+   {
+    "id": "earth_09_m4",
+    "name": "Rear and Drop",
+    "kind": "slam",
+    "power": 28,
+    "cost": 19,
+    "cool": 6,
+    "range": 8,
+    "text": "It stands up on its hind legs, looks down its nose, and falls on purpose.",
+    "stage": 2
+   },
+   {
+    "id": "earth_09_m5",
+    "name": "Salt Lick",
+    "kind": "heal",
+    "power": 28,
+    "cost": 22,
+    "cool": 13,
+    "range": 0,
+    "text": "A block of pink salt rises, it licks it with great concentration, and its scratches close.",
+    "stage": 3
+   },
+   {
+    "id": "earth_09_m6",
+    "name": "Horn Echo",
+    "kind": "wave",
+    "power": 34,
+    "cost": 27,
+    "cool": 9,
+    "range": 20,
+    "text": "Its horns knock together, and the sound comes back from every wall as rolling stone.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "earth_09_f",
+   "name": "Top of the World",
+   "kind": "slam",
+   "power": 74,
+   "cost": 60,
+   "cool": 28,
+   "range": 20,
+   "text": "A tower of red rock shoots up under its feet, and it jumps off the top.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Caprikid",
+    "look": "A cream-coloured kid with two bumps on its brow, who stands on top of your bag, your hat or you."
+   },
+   {
+    "name": "Caprock",
+    "look": "Its horns have come in striped and slightly crossed, a few roots hang from its chin, and it leaps first and looks for the ledge second."
+   },
+   {
+    "name": "Capricanyon",
+    "look": "A lean cliff king with huge ridged horns in layers of canyon red and cream, curved right back into two rings, and a beard of roots."
+   }
+  ]
+ },
+ {
+  "id": "earth_10",
+  "name": "Limulith",
+  "title": "the Map of Old Seas",
+  "regions": [
+   "Coral Shallows",
+   "Mirefen"
+  ],
+  "time": "night",
+  "temper": "calm",
+  "story": "On the night of the highest tide the beaches of the Coral Shallows are covered with round shells, all walking the same way. They have done this since before there were fish. Limulith goes at the front because it has the map, carved into its own back by seas that have since dried up. A scholar once copied it, set out for the first mark, and found a desert with a shell on top of the tallest dune. Limulith would like to be told at once if any of those seas come back.",
+  "personality": "It bumps into you, considers this, and then goes over you in a straight line. It has ten eyes and uses them to look at the moon.",
+  "motion": "It ploughs forward like an upturned bowl with small legs rippling underneath, tail drawing a line in the sand. Idle, it sinks until only the dome shows and the carved seas fill with light; to attack it flips itself with its tail, spins, and lands with the spear pointing at you.",
+  "ring": {
+   "look": "A slate band with a curled ammonite in fossil cream, and thin teal coastlines that only show under moonlight.",
+   "motif": "an ammonite spiral in a carved shell"
+  },
+  "colors": [
+   "#57646b",
+   "#e8dcbc",
+   "#2f8f8a",
+   "#a9b7b4"
+  ],
+  "food": "sand worms",
+  "size": 1.9,
+  "stats": {
+   "hp": 114,
+   "atk": 23,
+   "def": 20,
+   "spd": 6
+  },
+  "moves": [
+   {
+    "id": "earth_10_m1",
+    "name": "Spear Tail",
+    "kind": "slash",
+    "power": 14,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 5,
+    "text": "The long tail swings up, over and down like the hand of a clock.",
+    "stage": 1
+   },
+   {
+    "id": "earth_10_m2",
+    "name": "Fossil Disc",
+    "kind": "bolt",
+    "power": 15,
+    "cost": 10,
+    "cool": 3,
+    "range": 20,
+    "text": "A stone spiral lifts off its shell and skims away, spinning.",
+    "stage": 1
+   },
+   {
+    "id": "earth_10_m3",
+    "name": "Half-Buried",
+    "kind": "shield",
+    "power": 36,
+    "cost": 18,
+    "cool": 11,
+    "range": 0,
+    "text": "With a wriggle it sinks into the sand, and blows slide off the dome.",
+    "stage": 2
+   },
+   {
+    "id": "earth_10_m4",
+    "name": "Blue Blood",
+    "kind": "heal",
+    "power": 28,
+    "cost": 18,
+    "cool": 12,
+    "range": 10,
+    "text": "A soft blue glow spreads from under its shell and cleans every wound it meets.",
+    "stage": 2
+   },
+   {
+    "id": "earth_10_m5",
+    "name": "Ammonite Trap",
+    "kind": "trap",
+    "power": 32,
+    "cost": 25,
+    "cool": 10,
+    "range": 14,
+    "text": "A great stone spiral opens in the ground and slowly winds itself shut.",
+    "stage": 3
+   },
+   {
+    "id": "earth_10_m6",
+    "name": "Tide of an Old Sea",
+    "kind": "wave",
+    "power": 33,
+    "cost": 27,
+    "cool": 10,
+    "range": 20,
+    "text": "The map on its back lights up, and a grey tide full of stone shells rolls out of it.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "earth_10_f",
+   "name": "The Night They All Walk",
+   "kind": "summon",
+   "power": 72,
+   "cost": 60,
+   "cool": 31,
+   "range": 24,
+   "text": "The moon comes out, and ten thousand round shells climb out of the ground and go through in a line.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Limulet",
+    "look": "A see-through little helmet with a pin for a tail, which walks in circles and leaves a pattern like embroidery."
+   },
+   {
+    "name": "Limulode",
+    "look": "The shell has clouded to slate with the first carved coastline on it, and it spends a lot of time upside down, waving."
+   },
+   {
+    "name": "Limulith",
+    "look": "A broad slate dome carved with a map of ancient seas and ammonite spirals, a fringe of teal light beneath and a long spear of a tail."
+   }
+  ]
+ },
+ {
+  "id": "earth_11",
+  "name": "Casquarry",
+  "title": "the Drum of the Plains",
+  "regions": [
+   "Goldgrass Plains"
+  ],
+  "time": "day",
+  "temper": "proud",
+  "story": "At dawn on Goldgrass you can hear a drum with no drummer. It is Casquarry, booming through the hollow stone on its beak, and people say that it is calling the rain. The truth is more delicate. It once met a very handsome hornbill in the window of a schoolhouse, tapped politely to say hello, and the window broke. It has been calling for that bird ever since, and it rains on some of those days by chance.",
+  "personality": "It walks beside you with its wings behind its back like a professor, and stops whenever you stop. Show it a mirror and it will bow, fluff out its throat and forget the time.",
+  "motion": "It strides through the grass on the tips of its toes, head turning at every step, and flies only when it must. Idle, it swells its throat and booms four slow notes through its casque; to attack it hops, brings its beak down like a pickaxe and tosses what it has caught.",
+  "ring": {
+   "look": "A hollow ring of carved sandstone set on a black band, which gives a deep note when you blow across it.",
+   "motif": "a hollow stone casque"
+  },
+  "colors": [
+   "#1b1b1f",
+   "#f5f2ea",
+   "#cfa977",
+   "#c0772e"
+  ],
+  "food": "snakes and seed pods",
+  "size": 1.8,
+  "stats": {
+   "hp": 110,
+   "atk": 26,
+   "def": 15,
+   "spd": 7
+  },
+  "moves": [
+   {
+    "id": "earth_11_m1",
+    "name": "Quarry Beak",
+    "kind": "bite",
+    "power": 14,
+    "cost": 0,
+    "cool": 0.8,
+    "range": 3.5,
+    "text": "The heavy beak falls like a pickaxe and chips fly.",
+    "stage": 1
+   },
+   {
+    "id": "earth_11_m2",
+    "name": "Gravel Feathers",
+    "kind": "volley",
+    "power": 15,
+    "cost": 10,
+    "cool": 3,
+    "range": 18,
+    "text": "It flaps once, stiffly, and the stone tips of its wings go rattling off.",
+    "stage": 1
+   },
+   {
+    "id": "earth_11_m3",
+    "name": "Dawn Boom",
+    "kind": "wave",
+    "power": 24,
+    "cost": 18,
+    "cool": 7,
+    "range": 18,
+    "text": "Its throat swells, four deep notes come out, and the ground bounces to them.",
+    "stage": 2
+   },
+   {
+    "id": "earth_11_m4",
+    "name": "Snake Toss",
+    "kind": "grab",
+    "power": 26,
+    "cost": 18,
+    "cool": 6,
+    "range": 5,
+    "text": "It catches the foe crosswise in its beak, throws it up and catches it again.",
+    "stage": 2
+   },
+   {
+    "id": "earth_11_m5",
+    "name": "Casque Hammer",
+    "kind": "slam",
+    "power": 34,
+    "cost": 26,
+    "cool": 9,
+    "range": 6,
+    "text": "It throws back its head and swings the whole stone ring down like a mallet.",
+    "stage": 3
+   },
+   {
+    "id": "earth_11_m6",
+    "name": "Gate of Wings",
+    "kind": "shield",
+    "power": 32,
+    "cost": 22,
+    "cool": 12,
+    "range": 6,
+    "text": "Two stone-edged wings close in front of it like the doors of a quarry.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "earth_11_f",
+   "name": "Drum Up the Rain",
+   "kind": "rain",
+   "power": 72,
+   "cost": 60,
+   "cool": 30,
+   "range": 24,
+   "text": "It drums faster and faster until the clouds come, and what falls out of them is stone.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Casquill",
+    "look": "A black fluffball with a soft beak much too large for it and beautiful eyelashes, walking behind anyone who might have a snack."
+   },
+   {
+    "name": "Casquorn",
+    "look": "A pebble of a casque has started above its beak, it booms and squeaks in the same breath, and its long legs trip over its toes."
+   },
+   {
+    "name": "Casquarry",
+    "look": "A tall black and white ground bird with a giant carved stone beak, a casque like a hollow stone ring, and wings edged in rock."
+   }
+  ]
+ },
+ {
+  "id": "earth_12",
+  "name": "Boulderoo",
+  "title": "the Champion of the Red Dust",
+  "regions": [
+   "Sunscar Desert",
+   "Goldgrass Plains"
+  ],
+  "time": "day",
+  "temper": "curious",
+  "story": "The belt was meant as a joke. A travelling fair came through the red country beyond the Sunscar and offered a prize to anyone who could last three rounds with its strong man, and a kangaroo hopped over the rope. Boulderoo did not hit him once. It ducked for three rounds, let him tire himself out, and caught him when he fell. The strong man gave it the belt and left to keep sheep, and it looks for his face in every crowd so that it can ask how they are.",
+  "personality": "It bounces on its toes while it waits and touches gloves with everyone it meets, including doors. If you lose, it helps you up and dusts you down before it celebrates.",
+  "motion": "It crosses ground in long, easy bounds, tail swinging as a counterweight, and walks on five limbs when it is slow. Idle, it polishes its belt with a glove and shadow-boxes at a fly; to attack it leans right back on its tail and drives out with both feet.",
+  "ring": {
+   "look": "A wide belt-shaped band of grey stone with a round plate in front, scratched with three short lines, one for each round.",
+   "motif": "a champion's belt"
+  },
+  "colors": [
+   "#b5502c",
+   "#f2dfbe",
+   "#8f8f8a",
+   "#d9a441"
+  ],
+  "food": "spinifex grass",
+  "size": 2.3,
+  "stats": {
+   "hp": 112,
+   "atk": 29,
+   "def": 10,
+   "spd": 8
+  },
+  "moves": [
+   {
+    "id": "earth_12_m1",
+    "name": "Boulder Jab",
+    "kind": "slash",
+    "power": 14,
+    "cost": 0,
+    "cool": 0.6,
+    "range": 3.5,
+    "text": "A quick left glove, and dust jumps off the foe before the sound arrives.",
+    "stage": 1
+   },
+   {
+    "id": "earth_12_m2",
+    "name": "Duck and Weave",
+    "kind": "dash",
+    "power": 0,
+    "cost": 9,
+    "cool": 2.5,
+    "range": 12,
+    "text": "It dips under the blow, rolls its shoulders and comes up on the other side.",
+    "stage": 1
+   },
+   {
+    "id": "earth_12_m3",
+    "name": "Tail-Stand Kick",
+    "kind": "slam",
+    "power": 28,
+    "cost": 19,
+    "cool": 6,
+    "range": 7,
+    "text": "It sits back on its tail and both great feet arrive together.",
+    "stage": 2
+   },
+   {
+    "id": "earth_12_m4",
+    "name": "Red Dust Kick",
+    "kind": "wave",
+    "power": 24,
+    "cost": 17,
+    "cool": 7,
+    "range": 14,
+    "text": "One scuff of its foot sends a rolling red cloud along the ground.",
+    "stage": 2
+   },
+   {
+    "id": "earth_12_m5",
+    "name": "Shine the Belt",
+    "kind": "buff",
+    "power": 0,
+    "cost": 18,
+    "cool": 12,
+    "range": 0,
+    "text": "It rubs the stone plate with its glove, lifts its chin, and the plate begins to gleam.",
+    "stage": 3
+   },
+   {
+    "id": "earth_12_m6",
+    "name": "One-Two Rocks",
+    "kind": "volley",
+    "power": 38,
+    "cost": 28,
+    "cool": 9,
+    "range": 16,
+    "text": "Left glove, right glove: both boulders fly off, hit, and bounce back onto its paws.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "earth_12_f",
+   "name": "Third Round",
+   "kind": "slam",
+   "power": 80,
+   "cost": 60,
+   "cool": 28,
+   "range": 20,
+   "text": "A bell rings somewhere, it takes one enormous bound out of sight, and it lands gloves first.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Dustaroo",
+    "look": "A red joey with ears like spoons and two pebbles tied to its paws with grass, peeking over the edge of a borrowed pouch."
+   },
+   {
+    "name": "Thumparoo",
+    "look": "Feet first in every sense; its rock gloves drag along the ground, and it throws a punch, spins round and sits down."
+   },
+   {
+    "name": "Boulderoo",
+    "look": "A tall red-ochre boxer with a cream chest, gloves of grey boulder, a tail like a spring and a great stone champion's belt."
+   }
+  ]
+ },
+ {
+  "id": "earth_L1",
+  "name": "Cairnathor",
+  "title": "the Mountain's Promise",
+  "regions": [
+   "The Old Empire",
+   "Hollowdeep"
+  ],
+  "time": "any",
+  "temper": "calm",
+  "story": "Every stone in Cairnathor was put there by somebody passing. One was for luck, one was for a lost brother, one was because a child liked the shape, until the pile beside the old mountain road was taller than the mountain. On the night the road fell into Hollowdeep with forty travellers on it, the pile stood up. It caught the road in one hand, and it has held that arm a little crooked ever since. It is out looking for the people who left the stones, to ask each of them whether the luck worked.",
+  "personality": "It kneels to talk to you, which takes a while, and holds out one flat palm for you to sit on. When someone gives it a pebble it turns the pebble over many times, and then finds exactly the right place for it.",
+  "motion": "It walks as if every step were a decision, boulders drifting apart as a leg lifts and knocking together as it lands. Idle, a stone falls off, stops, and floats back up into place while the ring in its chest keeps turning; to attack it draws back its crooked arm and lets the stones run down it into one huge fist.",
+  "ring": {
+   "look": "Twelve small mismatched stones that float in a circle without touching, each marked with one gold rune.",
+   "motif": "a ring of stones turning like a heart"
+  },
+  "colors": [
+   "#77756f",
+   "#5f7d3e",
+   "#f2c14e",
+   "#a9a498"
+  ],
+  "food": "nothing, though it likes to be given a stone",
+  "size": 7.2,
+  "stats": {
+   "hp": 190,
+   "atk": 36,
+   "def": 33,
+   "spd": 6
+  },
+  "moves": [
+   {
+    "id": "earth_L1_m1",
+    "name": "Crooked Arm",
+    "kind": "slam",
+    "power": 21,
+    "cost": 0,
+    "cool": 1.3,
+    "range": 6,
+    "text": "Stones run down its bent arm, gather into a fist, and the fist comes down.",
+    "stage": 1
+   },
+   {
+    "id": "earth_L1_m2",
+    "name": "Thrown Keepsake",
+    "kind": "bolt",
+    "power": 23,
+    "cost": 12,
+    "cool": 3,
+    "range": 26,
+    "text": "It picks one good stone out of its own shoulder, says goodbye to it and throws.",
+    "stage": 1
+   },
+   {
+    "id": "earth_L1_m3",
+    "name": "Orbit of Stones",
+    "kind": "shield",
+    "power": 58,
+    "cost": 26,
+    "cool": 14,
+    "range": 8,
+    "text": "Boulders leave its body and circle its friends like slow moons.",
+    "stage": 2
+   },
+   {
+    "id": "earth_L1_m4",
+    "name": "Rune Light",
+    "kind": "buff",
+    "power": 0,
+    "cost": 20,
+    "cool": 13,
+    "range": 0,
+    "text": "Gold signs light up from its feet to its brow, and the ring in its chest spins faster.",
+    "stage": 2
+   },
+   {
+    "id": "earth_L1_m5",
+    "name": "The Hand That Held the Road",
+    "kind": "grab",
+    "power": 48,
+    "cost": 32,
+    "cool": 11,
+    "range": 10,
+    "text": "An open hand as big as a cart closes, gently at first.",
+    "stage": 3
+   },
+   {
+    "id": "earth_L1_m6",
+    "name": "Way-Marks",
+    "kind": "trap",
+    "power": 46,
+    "cost": 30,
+    "cool": 11,
+    "range": 20,
+    "text": "Tall stones spring up all round the foe and lean inwards.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "earth_L1_f",
+   "name": "Every Stone Ever Left",
+   "kind": "rain",
+   "power": 100,
+   "cost": 60,
+   "cool": 33,
+   "range": 28,
+   "text": "All the stones that anyone ever left for luck come down out of the sky together.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Cairnlet",
+    "look": "Five round stones stacked up with a sprout on top, two dots of gold light for eyes, and a wobble when it walks."
+   },
+   {
+    "name": "Cairnoth",
+    "look": "More stones have joined without agreeing on places, so its arms are at different heights; a sapling leans on one shoulder and one rune flickers."
+   },
+   {
+    "name": "Cairnathor",
+    "look": "A giant of floating boulders with gold runes, moss in its joints, a full-grown tree on one shoulder and a ring of stones turning where a heart would be."
+   }
+  ]
+ },
+ {
+  "id": "earth_L2",
+  "name": "Brachierra",
+  "title": "the Range That Breathes",
+  "regions": [
+   "Goldgrass Plains",
+   "Elderwood"
+  ],
+  "time": "day",
+  "temper": "calm",
+  "story": "The weather on Goldgrass is made at the top of Brachierra's neck. This was never the plan. It only wanted the highest leaf on the tallest tree in Elderwood, pushed its head through the sky to reach it, and liked how quiet it was up there; clouds have gathered round its throat ever since. When the plains are dry the farmers climb its tail and shout up, and after an hour or so the answer comes down as rain. It would like somebody to climb the whole way one day and describe the ground.",
+  "personality": "It lowers its head out of the clouds to see who is there, and blinks at how bright and busy everything is. It laughs a long time after the joke, when the joke has reached it.",
+  "motion": "It walks so slowly that birds nest between steps, each foot landing like a far-off door, tail held high like a ridge. Idle, it pulls its head through its collar of cloud and comes out with a little snow on its nose; to attack it rocks back, lifts its front feet off the ground and lets the whole range fall.",
+  "ring": {
+   "look": "An earth-brown band with a line of tiny snowy peaks along it, and a soft ring of real cloud that rests on your knuckles.",
+   "motif": "a ring of cloud round a neck"
+  },
+  "colors": [
+   "#8a6b45",
+   "#5d8a4a",
+   "#f5f9fb",
+   "#c9d8df"
+  ],
+  "food": "the tops of tall trees",
+  "size": 9.0,
+  "stats": {
+   "hp": 210,
+   "atk": 38,
+   "def": 24,
+   "spd": 6
+  },
+  "moves": [
+   {
+    "id": "earth_L2_m1",
+    "name": "Long Neck Sweep",
+    "kind": "slash",
+    "power": 21,
+    "cost": 0,
+    "cool": 1.4,
+    "range": 10,
+    "text": "A neck like a falling tree swings across the whole field at waist height.",
+    "stage": 1
+   },
+   {
+    "id": "earth_L2_m2",
+    "name": "Shaken Boughs",
+    "kind": "volley",
+    "power": 22,
+    "cost": 13,
+    "cool": 3.5,
+    "range": 20,
+    "text": "It pulls the top out of a tree and shakes it, and logs and stones come down on you.",
+    "stage": 1
+   },
+   {
+    "id": "earth_L2_m3",
+    "name": "Distant Thunder",
+    "kind": "slam",
+    "power": 36,
+    "cost": 23,
+    "cool": 7,
+    "range": 14,
+    "text": "One front foot lands, and every loose thing for a mile hops.",
+    "stage": 2
+   },
+   {
+    "id": "earth_L2_m4",
+    "name": "Collar of Cloud",
+    "kind": "heal",
+    "power": 46,
+    "cost": 26,
+    "cool": 14,
+    "range": 14,
+    "text": "The ring of cloud slides down its neck and rains, softly, on its friends only.",
+    "stage": 2
+   },
+   {
+    "id": "earth_L2_m5",
+    "name": "Snowcap Slide",
+    "kind": "rain",
+    "power": 47,
+    "cost": 31,
+    "cool": 11,
+    "range": 24,
+    "text": "It shrugs, and the snow on all its peaks lets go together.",
+    "stage": 3
+   },
+   {
+    "id": "earth_L2_m6",
+    "name": "Range Walk",
+    "kind": "wave",
+    "power": 48,
+    "cost": 32,
+    "cool": 11,
+    "range": 26,
+    "text": "It takes one step, and a line of hills pushes up in front of it and rolls on.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "earth_L2_f",
+   "name": "The Horizon Stands Up",
+   "kind": "slam",
+   "power": 102,
+   "cost": 60,
+   "cool": 34,
+   "range": 26,
+   "text": "It rears until it blocks out the sun, a full mountain range on two legs, and then it comes back down.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Brachip",
+    "look": "A calf like a small green hill on four legs, with a neck that bends like a question mark and one puff of cloud it keeps losing."
+   },
+   {
+    "name": "Brachill",
+    "look": "Foothills roll along its back and slip when it sneezes, and its neck has grown past the point where it can hear its own feet."
+   },
+   {
+    "name": "Brachierra",
+    "look": "A long-necked giant with a snow-capped mountain range from shoulders to tail, forests on its flanks and a ring of cloud round its neck."
+   }
+  ]
+ }
+]

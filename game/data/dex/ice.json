@@ -1,0 +1,1748 @@
+[
+ {
+  "id": "ice_01",
+  "name": "Irbisar",
+  "title": "the Ghost of the High Pass",
+  "regions": [
+   "Frostmantle"
+  ],
+  "time": "night",
+  "temper": "shy",
+  "story": "The pass above Frostmantle has a bell for lost travellers, and nobody could say who rang it. A shepherd hid beside it one night to find out. Just before dawn a great pale cat came down the cliff without a sound, took the rope in its teeth and pulled. Irbisar saw the shepherd, dropped the rope and wrapped its tail round its own face. It wants very much to help, and even more not to be thanked for it.",
+  "personality": "It watches from the highest place in sight, chin on paws, and is gone if you wave. Stop looking at it for long enough and you will find it sitting next to you.",
+  "motion": "It places each back paw exactly in the print of the front one, tail low and swaying to balance. Idle, it curls up and pulls its tail across its nose like a scarf; to attack it crouches with its hips trembling, springs a great distance and steers in the air with its tail.",
+  "ring": {
+   "look": "Two curved horns of clear ice on a white fur band, their tips so close that a snowflake is caught between them.",
+   "motif": "ice horns that almost close into a ring"
+  },
+  "colors": [
+   "#f4f8fb",
+   "#8d9db0",
+   "#5fd0f2",
+   "#d9ecf7"
+  ],
+  "food": "frozen mountain hare",
+  "size": 2.4,
+  "stats": {
+   "hp": 98,
+   "atk": 28,
+   "def": 12,
+   "spd": 9
+  },
+  "moves": [
+   {
+    "id": "ice_01_m1",
+    "name": "Silent Swipe",
+    "kind": "slash",
+    "power": 14,
+    "cost": 0,
+    "cool": 0.7,
+    "range": 3.5,
+    "text": "You see the snow jump before you see the paw.",
+    "stage": 1
+   },
+   {
+    "id": "ice_01_m2",
+    "name": "Rosette Shards",
+    "kind": "volley",
+    "power": 15,
+    "cost": 10,
+    "cool": 3,
+    "range": 18,
+    "text": "The grey rings on its coat freeze, lift off and spin forward like thrown plates.",
+    "stage": 1
+   },
+   {
+    "id": "ice_01_m3",
+    "name": "Cliff Step",
+    "kind": "dash",
+    "power": 0,
+    "cost": 10,
+    "cool": 3,
+    "range": 18,
+    "text": "It bounces off a wall that is not there and lands on the other side of the foe.",
+    "stage": 2
+   },
+   {
+    "id": "ice_01_m4",
+    "name": "Tail Scarf",
+    "kind": "shield",
+    "power": 26,
+    "cost": 16,
+    "cool": 11,
+    "range": 0,
+    "text": "It wraps its great tail round itself and the fur goes stiff with frost.",
+    "stage": 2
+   },
+   {
+    "id": "ice_01_m5",
+    "name": "Ledge Pounce",
+    "kind": "charge",
+    "power": 34,
+    "cost": 24,
+    "cool": 8,
+    "range": 22,
+    "text": "It drops from high above with its paws spread and the snow closes over the landing.",
+    "stage": 3
+   },
+   {
+    "id": "ice_01_m6",
+    "name": "Crystal Mane",
+    "kind": "burst",
+    "power": 33,
+    "cost": 26,
+    "cool": 9,
+    "range": 9,
+    "text": "It shakes itself like a wet cat and every crystal in its mane flies outward.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "ice_01_f",
+   "name": "The Pass Goes Quiet",
+   "kind": "slash",
+   "power": 74,
+   "cost": 60,
+   "cool": 27,
+   "range": 14,
+   "text": "Snow hides everything, one bell rings, and six white strikes land from six directions.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Irbit",
+    "look": "A fat-pawed kitten in smudged grey spots, with two ice bumps between its ears and a tail longer than the rest of it."
+   },
+   {
+    "name": "Irbisel",
+    "look": "Leggy and cautious, it carries its huge tail in its own mouth; ice horns begin to curve and a ruff of small crystals shows at the neck."
+   },
+   {
+    "name": "Irbisar",
+    "look": "A pale leopard with a mane of ice crystals, curved horns that nearly close into a ring, and an enormous fluffy tail with a crystal tip."
+   }
+  ]
+ },
+ {
+  "id": "ice_02",
+  "name": "Morainoth",
+  "title": "the Slow Glacier",
+  "regions": [
+   "Frostmantle",
+   "Goldgrass Plains"
+  ],
+  "time": "day",
+  "temper": "calm",
+  "story": "Glaciers pick up stones and carry them for thousands of years without caring where they end up. The one on Morainoth's back is fussier. It gathers whatever has been left out in the cold of Frostmantle: a cart wheel, a sledge, once a whole sleeping dog. Every spring the mammoth walks down to the edge of the plains to give these things back, and stands swaying while people pretend not to cry. There is one small red boot that nobody has claimed, and it will keep coming until somebody does.",
+  "personality": "It touches everything with the tip of its trunk before it trusts it, and says goodbye the same way. It is never in a hurry, but it is also never late.",
+  "motion": "It walks with a slow roll, swinging its curtain of fur, and tests the snow with one foot before giving it weight. Idle, it sweeps snow aside with its tusks to look for grass; to attack it lowers its head, scoops with the ring of its tusks and heaves.",
+  "ring": {
+   "look": "Two tusks of blue ice curved round until they cross, with a strip of dark wool and a tiny red boot frozen inside.",
+   "motif": "two tusks forming one great ring"
+  },
+  "colors": [
+   "#3a3f52",
+   "#f2f7fa",
+   "#5bb4e0",
+   "#6b5647"
+  ],
+  "food": "frozen meadow grass",
+  "size": 5.0,
+  "stats": {
+   "hp": 138,
+   "atk": 25,
+   "def": 16,
+   "spd": 4
+  },
+  "moves": [
+   {
+    "id": "ice_02_m1",
+    "name": "Snow-Plough Sweep",
+    "kind": "slash",
+    "power": 16,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 5,
+    "text": "The tusks swing low and wide and push a bank of snow in front of them.",
+    "stage": 1
+   },
+   {
+    "id": "ice_02_m2",
+    "name": "Trunkful of Hail",
+    "kind": "volley",
+    "power": 15,
+    "cost": 11,
+    "cool": 3.5,
+    "range": 18,
+    "text": "It breathes in through its trunk, thinks about it, and sneezes a blast of hailstones.",
+    "stage": 1
+   },
+   {
+    "id": "ice_02_m3",
+    "name": "Moraine March",
+    "kind": "charge",
+    "power": 26,
+    "cost": 18,
+    "cool": 7,
+    "range": 18,
+    "text": "It starts at a walk and cannot be stopped, with rocks rolling along under its feet.",
+    "stage": 2
+   },
+   {
+    "id": "ice_02_m4",
+    "name": "Icicle Curtain",
+    "kind": "shield",
+    "power": 34,
+    "cost": 20,
+    "cool": 12,
+    "range": 6,
+    "text": "Its fur drops to the ground and freezes into a fence with friends standing behind it.",
+    "stage": 2
+   },
+   {
+    "id": "ice_02_m5",
+    "name": "Tusk Ring",
+    "kind": "grab",
+    "power": 35,
+    "cost": 27,
+    "cool": 10,
+    "range": 6,
+    "text": "It scoops the foe into the circle of its tusks, lifts, and drops it from the full height.",
+    "stage": 3
+   },
+   {
+    "id": "ice_02_m6",
+    "name": "Calving Wall",
+    "kind": "wave",
+    "power": 37,
+    "cost": 30,
+    "cool": 11,
+    "range": 18,
+    "text": "A cliff of blue ice cracks off its back and slides forward with a groan.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "ice_02_f",
+   "name": "Here Comes the Ice Age",
+   "kind": "wave",
+   "power": 76,
+   "cost": 60,
+   "cool": 32,
+   "range": 26,
+   "text": "The sky turns white, the ground turns blue, and a glacier crosses the arena in one breath.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Morrin",
+    "look": "A knee-high calf hidden in dark woolly fur, with a bobble of snow on its head and a trunk that it keeps stepping on."
+   },
+   {
+    "name": "Moraine",
+    "look": "The shoulders have risen into a hump of packed snow, icicles tinkle on its belly fur, and one tusk is ahead of the other."
+   },
+   {
+    "name": "Morainoth",
+    "look": "A dark blue-brown mammoth with a glacier along its back, a curtain of icicle fur, and two tusks of blue ice that meet in one great ring."
+   }
+  ]
+ },
+ {
+  "id": "ice_03",
+  "name": "Antarchon",
+  "title": "the Knight of the Long Night",
+  "regions": [
+   "Frostmantle"
+  ],
+  "time": "any",
+  "temper": "proud",
+  "story": "In the months when the sun does not rise over Frostmantle, the penguins stand in one great circle and take turns on the cold side. One winter the wind blew for a hundred days, and a young bird on the outer edge never asked to swap. When light came back, the feathers on its shoulders had frozen into a cape. Antarchon still takes the windward side of everything: a door, a campfire, a friend. It is waiting for the day when somebody taps it on the shoulder and says, my turn.",
+  "personality": "It stands to attention even when asleep. It bows deeply to old people and small children, slides over on its stomach, and gets up as if that had been the plan.",
+  "motion": "It walks upright with a short rolling step, cape swinging, and drops onto its belly to toboggan when there is snow. Idle, it rocks back on its heels and tucks its beak into its chest; to attack it squares its shoulders and cuts down with one stiff flipper, then the other.",
+  "ring": {
+   "look": "A plain black band with a gold stone at the throat, and behind it a thin halo of clear ice that stands up like a collar.",
+   "motif": "a halo of ice behind the head"
+  },
+  "colors": [
+   "#14181f",
+   "#f6fafc",
+   "#f2b43a",
+   "#9fe0f5"
+  ],
+  "food": "icefish",
+  "size": 1.9,
+  "stats": {
+   "hp": 116,
+   "atk": 23,
+   "def": 21,
+   "spd": 5
+  },
+  "moves": [
+   {
+    "id": "ice_03_m1",
+    "name": "Flipper Blade",
+    "kind": "slash",
+    "power": 14,
+    "cost": 0,
+    "cool": 0.8,
+    "range": 3,
+    "text": "A stiff flipper comes down like a sword, and a line of frost follows it.",
+    "stage": 1
+   },
+   {
+    "id": "ice_03_m2",
+    "name": "Belly Toboggan",
+    "kind": "charge",
+    "power": 15,
+    "cost": 10,
+    "cool": 3,
+    "range": 18,
+    "text": "It throws itself on its stomach and shoots across the ground, beak first.",
+    "stage": 1
+   },
+   {
+    "id": "ice_03_m3",
+    "name": "Halo Throw",
+    "kind": "bolt",
+    "power": 23,
+    "cost": 16,
+    "cool": 6,
+    "range": 24,
+    "text": "It lifts the ice ring from behind its head, sends it spinning out, and it flies back into place.",
+    "stage": 2
+   },
+   {
+    "id": "ice_03_m4",
+    "name": "Close the Huddle",
+    "kind": "shield",
+    "power": 40,
+    "cost": 20,
+    "cool": 12,
+    "range": 10,
+    "text": "Shapes of snow stand round its friends, shoulder to shoulder, and take the blow together.",
+    "stage": 2
+   },
+   {
+    "id": "ice_03_m5",
+    "name": "Rocket from the Water",
+    "kind": "slam",
+    "power": 31,
+    "cost": 25,
+    "cool": 9,
+    "range": 14,
+    "text": "It bursts up in a stream of silver bubbles, high into the air, and lands on both feet.",
+    "stage": 3
+   },
+   {
+    "id": "ice_03_m6",
+    "name": "Cape Unfurled",
+    "kind": "burst",
+    "power": 31,
+    "cost": 27,
+    "cool": 10,
+    "range": 10,
+    "text": "The cape sweeps open and every frost feather in it leaves at the same time.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "ice_03_f",
+   "name": "A Hundred Days of Wind",
+   "kind": "wave",
+   "power": 68,
+   "cost": 60,
+   "cool": 30,
+   "range": 22,
+   "text": "It plants its feet, steps aside, and lets through all of the wind it once stood against.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Antarchick",
+    "look": "A grey ball of fluff on two big black feet, with a white face, a surprised black cap and no visible knees."
+   },
+   {
+    "name": "Antarquire",
+    "look": "Half its down has fallen out in tufts, it holds its flippers out stiffly like borrowed swords, and a thin rim of ice floats behind its head."
+   },
+   {
+    "name": "Antarchon",
+    "look": "A tall black and white knight with a gold throat, blade flippers, a visor brow, a cape of frost feathers and a halo of ice behind its head."
+   }
+  ]
+ },
+ {
+  "id": "ice_04",
+  "name": "Arktoros",
+  "title": "the Breaker of Floes",
+  "regions": [
+   "Frostmantle"
+  ],
+  "time": "any",
+  "temper": "fierce",
+  "story": "The scar comes from a mistake. Arktoros was young and hungry, and it had waited eleven hours beside a breathing hole in the ice, as bears do. What came up was a fisher who had fallen through, holding out a knife in fright. The bear took the cut, took the fisher by the hood, and walked sixteen miles to the nearest lit window. It still visits the breathing holes, but now it taps twice on the ice first, and hopes for a knock.",
+  "personality": "It sniffs you from boots to hat and then sits down so as not to seem so tall. When it is angry it goes quiet and lowers its head, and its breath comes out as snow.",
+  "motion": "It walks with its head low and swinging, toes turned in, heavy and completely silent. Idle, it lies on its chest with its nose above the ground, as still as a drift; to attack it rears up tall and drives down with both front paws together.",
+  "ring": {
+   "look": "A heavy collar of cracked blue ice, broken in one place and frozen together again, with a tuft of white fur inside.",
+   "motif": "a collar of ice"
+  },
+  "colors": [
+   "#f3efe4",
+   "#2c5f9e",
+   "#a9e2f7",
+   "#16181c"
+  ],
+  "food": "seal-fat candles",
+  "size": 3.2,
+  "stats": {
+   "hp": 130,
+   "atk": 31,
+   "def": 12,
+   "spd": 4
+  },
+  "moves": [
+   {
+    "id": "ice_04_m1",
+    "name": "Two-Paw Punch",
+    "kind": "slam",
+    "power": 18,
+    "cost": 0,
+    "cool": 1.1,
+    "range": 4,
+    "text": "It stands, holds its breath, and drops both paws through whatever is below.",
+    "stage": 1
+   },
+   {
+    "id": "ice_04_m2",
+    "name": "Snow Breath",
+    "kind": "bolt",
+    "power": 15,
+    "cost": 11,
+    "cool": 3,
+    "range": 16,
+    "text": "It huffs once and a lump of packed snow hits like a fist.",
+    "stage": 1
+   },
+   {
+    "id": "ice_04_m3",
+    "name": "Eleven Hours",
+    "kind": "buff",
+    "power": 0,
+    "cost": 16,
+    "cool": 12,
+    "range": 0,
+    "text": "It lies down flat and stops breathing, and the next blow lands with everything it saved.",
+    "stage": 2
+   },
+   {
+    "id": "ice_04_m4",
+    "name": "Neck Wrestle",
+    "kind": "grab",
+    "power": 28,
+    "cost": 20,
+    "cool": 7,
+    "range": 5,
+    "text": "It rises, throws both arms round the foe and leans until something gives.",
+    "stage": 2
+   },
+   {
+    "id": "ice_04_m5",
+    "name": "Floe Breaker",
+    "kind": "wave",
+    "power": 36,
+    "cost": 28,
+    "cool": 10,
+    "range": 18,
+    "text": "It hits the ground once and the crack runs away from it, tipping up slabs of ice.",
+    "stage": 3
+   },
+   {
+    "id": "ice_04_m6",
+    "name": "Coat of Shards",
+    "kind": "volley",
+    "power": 35,
+    "cost": 28,
+    "cool": 10,
+    "range": 16,
+    "text": "It shakes, and every loose plate of its armour goes flying.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "ice_04_f",
+   "name": "The Sea Ice Gives Way",
+   "kind": "slam",
+   "power": 80,
+   "cost": 60,
+   "cool": 30,
+   "range": 16,
+   "text": "It brings down both paws, the whole floor splits into floes, and black water leaps up through the gaps.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Arkub",
+    "look": "A cream-coloured cub with a black button nose and a slipper of ice stuck on one paw, which it refuses to take off."
+   },
+   {
+    "name": "Arktuk",
+    "look": "Its shoulders have outgrown its back legs, plates of cracked ice sit on it like a badly tied coat, and it stands up on two feet to look taller."
+   },
+   {
+    "name": "Arktoros",
+    "look": "A cream-white giant with huge shoulders in broken ice armour, a collar of ice, snow on its breath and a frosted scar across one eye."
+   }
+  ]
+ },
+ {
+  "id": "ice_05",
+  "name": "Narborea",
+  "title": "the Lance of the Aurora",
+  "regions": [
+   "Frostmantle",
+   "The Deep"
+  ],
+  "time": "night",
+  "temper": "curious",
+  "story": "The northern lights had not been seen over Frostmantle for three winters, and old people said that they had drowned. Narborea went to look. Far below, under a ceiling of ice without a single crack, green light was caught in a frozen wave, and the narwhal had one tusk and one breath. It broke through at the very end of that breath with the aurora wound round its lance like thread. Most of it went back up into the sky, and it is still trying to unwind the rest.",
+  "personality": "It says hello by crossing its lance gently with whatever you are holding. It asks for a story by going still, and it lets out all its breath at the ending.",
+  "motion": "It swims in slow curves and often turns upside down, tusk moving like a pointer over a page. Idle, it rests its tusk on the edge of the ice and green light climbs the spiral; to attack it taps once to measure, then drives forward with one beat of its axe tail.",
+  "ring": {
+   "look": "A thin spiral of clear ice that winds three times round the finger, with green light sliding along it and never reaching the end.",
+   "motif": "ice rings climbing a spiral lance"
+  },
+  "colors": [
+   "#5d6f80",
+   "#eef3f5",
+   "#5fe3a1",
+   "#b9f0ff"
+  ],
+  "food": "arctic cod",
+  "size": 4.4,
+  "stats": {
+   "hp": 104,
+   "atk": 29,
+   "def": 11,
+   "spd": 8
+  },
+  "moves": [
+   {
+    "id": "ice_05_m1",
+    "name": "Tusk Tap",
+    "kind": "slash",
+    "power": 14,
+    "cost": 0,
+    "cool": 0.7,
+    "range": 6,
+    "text": "A quick sideways tap that leaves the foe ringing like a glass.",
+    "stage": 1
+   },
+   {
+    "id": "ice_05_m2",
+    "name": "Axe-Tail Spray",
+    "kind": "volley",
+    "power": 15,
+    "cost": 10,
+    "cool": 3,
+    "range": 16,
+    "text": "The split tail chops the surface and the spray freezes on its way over.",
+    "stage": 1
+   },
+   {
+    "id": "ice_05_m3",
+    "name": "Feel the Water",
+    "kind": "buff",
+    "power": 0,
+    "cost": 14,
+    "cool": 11,
+    "range": 0,
+    "text": "It holds its lance quite still, listens through it, and light gathers at the point.",
+    "stage": 2
+   },
+   {
+    "id": "ice_05_m4",
+    "name": "Loose Rings",
+    "kind": "bolt",
+    "power": 25,
+    "cost": 18,
+    "cool": 5,
+    "range": 24,
+    "text": "Rings of ice slide off the end of its lance and fly after one another.",
+    "stage": 2
+   },
+   {
+    "id": "ice_05_m5",
+    "name": "Under-Ice Rush",
+    "kind": "charge",
+    "power": 36,
+    "cost": 25,
+    "cool": 8,
+    "range": 24,
+    "text": "A long bulge runs under the ground, and then the lance comes up through it.",
+    "stage": 3
+   },
+   {
+    "id": "ice_05_m6",
+    "name": "Aurora Ribbon",
+    "kind": "wave",
+    "power": 35,
+    "cost": 28,
+    "cool": 10,
+    "range": 22,
+    "text": "It sweeps its lance across the sky and a curtain of green light falls after it and freezes.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "ice_05_f",
+   "name": "Unwind the Sky",
+   "kind": "beam",
+   "power": 76,
+   "cost": 60,
+   "cool": 29,
+   "range": 32,
+   "text": "The light comes off its lance in one long thread, straightens, and goes through everything ahead.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Narlet",
+    "look": "A round grey calf with white freckles and a tooth like a small icicle, which it uses to poke absolutely everything."
+   },
+   {
+    "name": "Narvane",
+    "look": "The tusk is long, crooked and too heavy, so it swims nose-down; the first green glimmer creeps up its spiral."
+   },
+   {
+    "name": "Narborea",
+    "look": "A slate and white whale with a spiral lance of aurora ice, rings of ice climbing it, and a tail split like two axes."
+   }
+  ]
+ },
+ {
+  "id": "ice_06",
+  "name": "Erminuet",
+  "title": "the Skating Ribbon",
+  "regions": [
+   "Frostmantle",
+   "Duskmoor",
+   "Elderwood"
+  ],
+  "time": "day",
+  "temper": "curious",
+  "story": "Dancing is how an ermine hunts: it spins and tumbles until the rabbit forgets to run away. Erminuet's trouble is that it likes the dancing better. It once waltzed a whole warren through a snowstorm on Duskmoor, round and round a frozen pond, and by the time anybody remembered who was meant to be eating whom, it was morning. The rabbits taught it the polka. It has been looking ever since for one partner who can keep up.",
+  "personality": "It pops up in three different places before it says hello in a fourth. It freezes in a perfect pose whenever it is looked at, and holds it a little too long.",
+  "motion": "It moves in high looping bounds, back arched, and skates the last stretch on one foot. Idle, it stands up like a candle, spins once and catches its own tail; to attack it circles closer and closer in a ring of white until the black tip flicks out.",
+  "ring": {
+   "look": "A thin white ribbon that chases its own black tip round a finger, over a line of violet ice.",
+   "motif": "a ribbon body curled into a spinning ring"
+  },
+  "colors": [
+   "#ffffff",
+   "#17171d",
+   "#c9b8f5",
+   "#dff3ff"
+  ],
+  "food": "pickled quail",
+  "size": 1.0,
+  "stats": {
+   "hp": 92,
+   "atk": 26,
+   "def": 13,
+   "spd": 10
+  },
+  "moves": [
+   {
+    "id": "ice_06_m1",
+    "name": "Skate Cut",
+    "kind": "slash",
+    "power": 12,
+    "cost": 0,
+    "cool": 0.5,
+    "range": 3,
+    "text": "It glides past on one foot, and a violet line opens where it went.",
+    "stage": 1
+   },
+   {
+    "id": "ice_06_m2",
+    "name": "Ink-Tip Flick",
+    "kind": "bolt",
+    "power": 13,
+    "cost": 8,
+    "cool": 2,
+    "range": 16,
+    "text": "The black tip of its tail flicks, and one dark splinter of ice is already there.",
+    "stage": 1
+   },
+   {
+    "id": "ice_06_m3",
+    "name": "Snow Tunnel",
+    "kind": "dash",
+    "power": 10,
+    "cost": 10,
+    "cool": 2.5,
+    "range": 18,
+    "text": "It dives into the ground with a puff and pops up somewhere unhelpful.",
+    "stage": 2
+   },
+   {
+    "id": "ice_06_m4",
+    "name": "Dizzy Waltz",
+    "kind": "trap",
+    "power": 22,
+    "cost": 16,
+    "cool": 7,
+    "range": 10,
+    "text": "It draws a ring on the ice, and whoever steps in has to turn and turn and turn.",
+    "stage": 2
+   },
+   {
+    "id": "ice_06_m5",
+    "name": "Thin Ice",
+    "kind": "pool",
+    "power": 28,
+    "cost": 22,
+    "cool": 9,
+    "range": 14,
+    "text": "A sheet of violet ice spreads under everyone, and only one of them can skate.",
+    "stage": 3
+   },
+   {
+    "id": "ice_06_m6",
+    "name": "Ribbon Spin",
+    "kind": "burst",
+    "power": 33,
+    "cost": 25,
+    "cool": 8,
+    "range": 8,
+    "text": "It curls head to tail and whirls until it is only a white ring with a black edge.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "ice_06_f",
+   "name": "Last Waltz on the Pond",
+   "kind": "slash",
+   "power": 70,
+   "cost": 60,
+   "cool": 25,
+   "range": 12,
+   "text": "The pond freezes, the snow falls in time, and it dances through the foe eleven times.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Ermitten",
+    "look": "A white scrap no longer than a mitten, with a black dot at the end of its tail that it has been chasing since breakfast."
+   },
+   {
+    "name": "Ermila",
+    "look": "Twice as long and no wider, it skates well and stops badly; its tail trails a short ribbon and a ruff of snowflakes sits crooked."
+   },
+   {
+    "name": "Erminuet",
+    "look": "A ribbon-thin white dancer with a neat snowflake ruff, violet ice under its feet, and a long flowing tail tipped in ink black."
+   }
+  ]
+ },
+ {
+  "id": "ice_07",
+  "name": "Yakarillon",
+  "title": "the Walking Bell Tower",
+  "regions": [
+   "Frostmantle"
+  ],
+  "time": "day",
+  "temper": "calm",
+  "story": "A monastery high in Frostmantle lost its bell tower to an avalanche, and with it the only sound that could guide a caravan through thick snow. Yaks were sent down to bring the pieces back up, and Yakarillon was given the bells. It wore all thirty of them in its hair, took a wrong turn in a white-out, and three lost caravans followed the ringing to safety. The tower was never rebuilt. It still has room for one more bell, a low one, for the quiet days.",
+  "personality": "It leans on people it likes, slowly, until they have to lean back. Shake your head at it and it shakes its own, just for the noise.",
+  "motion": "It plods with short, sure steps, its hair sweeping the snow smooth behind it and its bells sounding on every second beat. Idle, it shakes from nose to tail and listens until the last bell stops; to attack it lowers its horns and shoves, or swings its head so that the great bell tolls.",
+  "ring": {
+   "look": "A thick silver nose ring that carries a turquoise bell, with a braid of white hair wound round the band.",
+   "motif": "a great bell ring in the nose"
+  },
+  "colors": [
+   "#f7f8f6",
+   "#33373f",
+   "#37b8b0",
+   "#d6b56a"
+  ],
+  "food": "butter tea and barley",
+  "size": 3.0,
+  "stats": {
+   "hp": 134,
+   "atk": 20,
+   "def": 19,
+   "spd": 5
+  },
+  "moves": [
+   {
+    "id": "ice_07_m1",
+    "name": "Crescent Hook",
+    "kind": "slash",
+    "power": 14,
+    "cost": 0,
+    "cool": 1,
+    "range": 4,
+    "text": "One wide horn swings up in a curve like the moon and every bell jumps.",
+    "stage": 1
+   },
+   {
+    "id": "ice_07_m2",
+    "name": "Icicle Chimes",
+    "kind": "volley",
+    "power": 14,
+    "cost": 10,
+    "cool": 3,
+    "range": 16,
+    "text": "A row of icicles shakes loose from its hair and flies off in a rising scale.",
+    "stage": 1
+   },
+   {
+    "id": "ice_07_m3",
+    "name": "Snowdrift Coat",
+    "kind": "shield",
+    "power": 36,
+    "cost": 18,
+    "cool": 11,
+    "range": 6,
+    "text": "Its hair spreads out into a bank of snow with room for friends inside.",
+    "stage": 2
+   },
+   {
+    "id": "ice_07_m4",
+    "name": "Caravan Push",
+    "kind": "charge",
+    "power": 24,
+    "cost": 18,
+    "cool": 7,
+    "range": 14,
+    "text": "It puts its forehead against the foe and simply keeps walking.",
+    "stage": 2
+   },
+   {
+    "id": "ice_07_m5",
+    "name": "Warm Breath",
+    "kind": "heal",
+    "power": 34,
+    "cost": 24,
+    "cool": 13,
+    "range": 10,
+    "text": "It breathes out a cloud that smells of butter tea, and cold hands and wounds feel better.",
+    "stage": 3
+   },
+   {
+    "id": "ice_07_m6",
+    "name": "Low Toll",
+    "kind": "wave",
+    "power": 31,
+    "cost": 26,
+    "cool": 10,
+    "range": 20,
+    "text": "The bell in its nose rings once and circles of frost run out across the ground.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "ice_07_f",
+   "name": "All Thirty Bells",
+   "kind": "burst",
+   "power": 68,
+   "cost": 60,
+   "cool": 30,
+   "range": 18,
+   "text": "It shakes everything it has, and thirty rings of frozen sound cross each other in the air.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Yakling",
+    "look": "A bundle of white wool with a pink nose somewhere in it, and one small bell that rings when it hiccups."
+   },
+   {
+    "name": "Yakabell",
+    "look": "Its hair has reached its eyes, so it walks into things and rings; crescent horns are coming and turquoise bells hang in knots."
+   },
+   {
+    "name": "Yakarillon",
+    "look": "A walking snowdrift with floor-length hair hung with icicle bells, wide crescent horns, and one great bell ring in its nose."
+   }
+  ]
+ },
+ {
+  "id": "ice_08",
+  "name": "Nivalune",
+  "title": "the Soft Blizzard",
+  "regions": [
+   "Frostmantle",
+   "Duskmoor"
+  ],
+  "time": "night",
+  "temper": "calm",
+  "story": "Shout on the tundra above Frostmantle and the snow will eat the sound. Nivalune is the reason. As an owlet it was woken by an avalanche that a hunter's horn had started, and it was the only one in the nest hollow with time to fly. Since then it has wrapped every loud thing it meets in feathers: horns, barking dogs, once an entire brass band. It would love to hear some music, if somebody would play very, very softly.",
+  "personality": "It turns only its head, a long way round, and closes its eyes when it agrees with you. Whisper and it comes closer; raise your voice and it puts one wing gently over your mouth.",
+  "motion": "It flies low without a sound, wings beating once and then holding, and lands by simply stopping. Idle, it sits on the ground like a drift and turns its head almost all the way round; to attack it listens, leans, and drops feet first through the snow.",
+  "ring": {
+   "look": "A round disc of fine frost feathers with an empty centre, white on silver, that makes the room a little quieter.",
+   "motif": "a face disc of frost"
+  },
+  "colors": [
+   "#fbfdff",
+   "#c4ced8",
+   "#f3dc8f",
+   "#a8dff5"
+  ],
+  "food": "lemming-shaped biscuits",
+  "size": 1.5,
+  "stats": {
+   "hp": 105,
+   "atk": 27,
+   "def": 11,
+   "spd": 9
+  },
+  "moves": [
+   {
+    "id": "ice_08_m1",
+    "name": "Hush Talons",
+    "kind": "slash",
+    "power": 14,
+    "cost": 0,
+    "cool": 0.7,
+    "range": 3,
+    "text": "The strike lands first, and the sound of it never comes.",
+    "stage": 1
+   },
+   {
+    "id": "ice_08_m2",
+    "name": "Feather Flurry",
+    "kind": "volley",
+    "power": 15,
+    "cost": 10,
+    "cool": 3,
+    "range": 18,
+    "text": "It shrugs, and a dozen icy feathers drift out and then remember where they were going.",
+    "stage": 1
+   },
+   {
+    "id": "ice_08_m3",
+    "name": "Low Glide",
+    "kind": "dash",
+    "power": 10,
+    "cost": 10,
+    "cool": 3,
+    "range": 20,
+    "text": "It slides past a hand above the ground and snow settles over its path.",
+    "stage": 2
+   },
+   {
+    "id": "ice_08_m4",
+    "name": "Half-Moon Stare",
+    "kind": "trap",
+    "power": 22,
+    "cost": 16,
+    "cool": 7,
+    "range": 16,
+    "text": "Two pale half moons hang in the snow, and whoever meets them cannot look away.",
+    "stage": 2
+   },
+   {
+    "id": "ice_08_m5",
+    "name": "Through the Snow",
+    "kind": "slam",
+    "power": 33,
+    "cost": 24,
+    "cool": 8,
+    "range": 16,
+    "text": "It hears a heartbeat under the drift, turns over in the air and drops straight down on it.",
+    "stage": 3
+   },
+   {
+    "id": "ice_08_m6",
+    "name": "Frost Disc",
+    "kind": "beam",
+    "power": 35,
+    "cost": 28,
+    "cool": 10,
+    "range": 26,
+    "text": "The ring round its face fills with white light and one silent ray crosses the field.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "ice_08_f",
+   "name": "Everything Goes Quiet",
+   "kind": "rain",
+   "power": 74,
+   "cost": 60,
+   "cool": 29,
+   "range": 24,
+   "text": "All sound stops, large slow flakes begin to fall, and each is as heavy as a stone.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Nivit",
+    "look": "A snowball with a beak and two sleepy yellow half-moons for eyes, which topples over when it turns its head too far."
+   },
+   {
+    "name": "Nivael",
+    "look": "Long wings under scruffy grey bars, feathers beginning to freeze at the edges, and a face that is slowly turning into a disc."
+   },
+   {
+    "name": "Nivalune",
+    "look": "A blizzard in the shape of an owl, with feathers like ice shards, calm half-moon eyes and a face framed by a perfect ring of frost."
+   }
+  ]
+ },
+ {
+  "id": "ice_09",
+  "name": "Walrune",
+  "title": "the Old Chieftain of the Ice",
+  "regions": [
+   "Frostmantle",
+   "Stormbreak Cliffs"
+  ],
+  "time": "day",
+  "temper": "proud",
+  "story": "Each rune on Walrune's hide is a promise. The first was scratched there by its mother with the tip of a tusk, and it says share the ice. One warm summer four hundred walruses came to a single rock off Stormbreak, and there was room for three hundred and ninety-nine. The chieftain slid back into the sea and swam beside them for nine days, hanging on by its tusks whenever it could reach an edge. It has space left for one more rune, and has not yet decided what is worth it.",
+  "personality": "It clears its throat for a long time before it says anything, and expects you to sit. The young ones use its belly as a drum, and it pretends to be asleep so that they will go on.",
+  "motion": "It heaves itself along on its flippers in great rippling lunges, pausing to breathe out through its moustache. Idle, it leans back and pats a slow beat on its drum; to attack it hooks its tusks into the ground, pulls its whole weight forward and lands on top.",
+  "ring": {
+   "look": "An ivory band cut with small frost runes, holding a flat round drum of clear ice that booms when tapped.",
+   "motif": "a frozen drum ring"
+  },
+  "colors": [
+   "#8c6a72",
+   "#f1e6cd",
+   "#a6dff2",
+   "#5b4550"
+  ],
+  "food": "clams by the hundred",
+  "size": 3.5,
+  "stats": {
+   "hp": 128,
+   "atk": 24,
+   "def": 19,
+   "spd": 4
+  },
+  "moves": [
+   {
+    "id": "ice_09_m1",
+    "name": "Tusk Haul",
+    "kind": "slash",
+    "power": 15,
+    "cost": 0,
+    "cool": 1.1,
+    "range": 4,
+    "text": "Two ice pillars hook down and drag back, leaving two deep furrows.",
+    "stage": 1
+   },
+   {
+    "id": "ice_09_m2",
+    "name": "Icicle Moustache",
+    "kind": "volley",
+    "power": 14,
+    "cost": 10,
+    "cool": 3,
+    "range": 16,
+    "text": "It snorts, and its moustache leaves in the form of a great many small spears.",
+    "stage": 1
+   },
+   {
+    "id": "ice_09_m3",
+    "name": "Belly Drum Roll",
+    "kind": "wave",
+    "power": 24,
+    "cost": 18,
+    "cool": 7,
+    "range": 16,
+    "text": "It beats its frozen drum and rings of cold thump across the ground.",
+    "stage": 2
+   },
+   {
+    "id": "ice_09_m4",
+    "name": "Blubber Wall",
+    "kind": "shield",
+    "power": 38,
+    "cost": 18,
+    "cool": 11,
+    "range": 0,
+    "text": "It rolls to face the foe, and blows sink in, wobble and come back out.",
+    "stage": 2
+   },
+   {
+    "id": "ice_09_m5",
+    "name": "Haul-Out",
+    "kind": "slam",
+    "power": 35,
+    "cost": 27,
+    "cool": 9,
+    "range": 8,
+    "text": "It heaves itself up on nothing and lands with its entire weight and dignity.",
+    "stage": 3
+   },
+   {
+    "id": "ice_09_m6",
+    "name": "Rune of Holding",
+    "kind": "trap",
+    "power": 32,
+    "cost": 24,
+    "cool": 11,
+    "range": 14,
+    "text": "It scratches a sign in the frost, and the next to step on it stays there to think.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "ice_09_f",
+   "name": "The Council Drum",
+   "kind": "burst",
+   "power": 72,
+   "cost": 60,
+   "cool": 31,
+   "range": 18,
+   "text": "Every rune lights, the drum sounds four hundred beats in one, and the ice for miles answers.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Walpup",
+    "look": "A wrinkled mauve sausage with a bristly moustache already bigger than its face, and two teeth like grains of rice."
+   },
+   {
+    "name": "Walrumble",
+    "look": "Its tusks are different lengths, its voice has broken into honks, and one frost rune glows on its shoulder."
+   },
+   {
+    "name": "Walrune",
+    "look": "A vast mauve-brown elder with tusks like pillars of ice, a moustache of icicles, a hide scarred with frost runes and a frozen drum ring on its belly."
+   }
+  ]
+ },
+ {
+  "id": "ice_10",
+  "name": "Puffalier",
+  "title": "the Knight of the Sea Cliffs",
+  "regions": [
+   "Stormbreak Cliffs",
+   "Frostmantle"
+  ],
+  "time": "day",
+  "temper": "proud",
+  "story": "Every morning big gulls rob the puffins of Stormbreak, a hundred of them against whoever is flying home with breakfast. One day a single puffin turned round in mid-air, with eleven herring in its beak, and lowered its head. It lost nine of the herring. It also took the lead gull's favourite tail feather, which it wears under its cape where only it can see. It would like a proper sword, but then it would have nowhere to put the fish.",
+  "personality": "It marches up to things ten times its size and looks them in the knee. It bows with its whole body, taps beaks with friends, and never mentions its own bravery more than twice an hour.",
+  "motion": "It walks with quick upright steps and its chest out, and flies in a whirr with its feet spread like rudders. Idle, it tidies its cape and taps its beak twice on the ground; to attack it tucks its head, beats its wings to a blur and flies straight at the foe like a thrown dart.",
+  "ring": {
+   "look": "Three nested bands of ice, blue, coral and white, that fit inside one another like the stripes on a beak.",
+   "motif": "coloured beak bands as nested ice rings"
+  },
+  "colors": [
+   "#171b22",
+   "#f8fbfc",
+   "#6fc3ea",
+   "#ff7d5c"
+  ],
+  "food": "sand eels, held sideways",
+  "size": 1.0,
+  "stats": {
+   "hp": 96,
+   "atk": 24,
+   "def": 16,
+   "spd": 9
+  },
+  "moves": [
+   {
+    "id": "ice_10_m1",
+    "name": "Banded Beak",
+    "kind": "bite",
+    "power": 13,
+    "cost": 0,
+    "cool": 0.6,
+    "range": 3,
+    "text": "A short, very serious peck lands with a click like a lock.",
+    "stage": 1
+   },
+   {
+    "id": "ice_10_m2",
+    "name": "Eleven Herring",
+    "kind": "volley",
+    "power": 14,
+    "cost": 9,
+    "cool": 3,
+    "range": 18,
+    "text": "It opens its beak and a row of frozen herring slides out at great speed.",
+    "stage": 1
+   },
+   {
+    "id": "ice_10_m3",
+    "name": "Underwater Flight",
+    "kind": "dash",
+    "power": 12,
+    "cost": 10,
+    "cool": 3,
+    "range": 18,
+    "text": "It rows with its wings through the ground as if it were sea, and comes up with a splash of snow.",
+    "stage": 2
+   },
+   {
+    "id": "ice_10_m4",
+    "name": "Burrow Guard",
+    "kind": "shield",
+    "power": 30,
+    "cost": 17,
+    "cool": 10,
+    "range": 8,
+    "text": "It stands in the doorway of a burrow of ice with its cape spread, and nothing gets by.",
+    "stage": 2
+   },
+   {
+    "id": "ice_10_m5",
+    "name": "Nested Rings",
+    "kind": "bolt",
+    "power": 32,
+    "cost": 24,
+    "cool": 8,
+    "range": 24,
+    "text": "The bands slip off its beak one inside the other, open out in flight and close on the foe.",
+    "stage": 3
+   },
+   {
+    "id": "ice_10_m6",
+    "name": "Whirr and Dive",
+    "kind": "charge",
+    "power": 33,
+    "cost": 24,
+    "cool": 7,
+    "range": 24,
+    "text": "It climbs in a blur of wings, squares its shoulders and arrives head first.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "ice_10_f",
+   "name": "For the Burrow",
+   "kind": "charge",
+   "power": 72,
+   "cost": 60,
+   "cool": 27,
+   "range": 26,
+   "text": "It pulls down its brow feathers, and a hundred small knights of snow fly in behind it.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Puffling",
+    "look": "A charcoal pompom with a plain grey beak and orange feet, which walks towards every light it sees."
+   },
+   {
+    "name": "Puffarel",
+    "look": "One coloured band has come in on its beak, the cape is a bib, and its landings end with its feet over its head."
+   },
+   {
+    "name": "Puffalier",
+    "look": "A small upright knight with an ice-plate beak in coloured bands, crystal brow feathers, a cape of snow and coral-red feet."
+   }
+  ]
+ },
+ {
+  "id": "ice_11",
+  "name": "Pachyrime",
+  "title": "the Crowned Winter",
+  "regions": [
+   "Frostmantle",
+   "Goldgrass Plains"
+  ],
+  "time": "any",
+  "temper": "fierce",
+  "story": "In the far north of Frostmantle the sun sets in autumn and does not come back for two months. The first time Pachyrime saw this, it supposed that something had taken it. It pushed over a hill to look underneath, then another, and when light finally showed over the third it was sure that it had done the job itself. It has pushed the winter back every year since, and there is a very flat place in the mountains to prove it. Please do not explain to it.",
+  "personality": "It shoves first and works out what it was afterwards. Scratch it behind the frill and the crystals chime, and one back leg starts to thump.",
+  "motion": "It walks on four sturdy legs with its head low, swinging its frill like a lantern in the dark. Idle, it rubs its nose boss against a rock and snorts two jets of snow; to attack it plants its feet, puts its forehead down and pushes from the back legs up.",
+  "ring": {
+   "look": "A full circle of standing ice crystals like a crown, set on a thick slate band with one smooth frozen stone.",
+   "motif": "a crown ring of ice crystals"
+  },
+  "colors": [
+   "#56657a",
+   "#f4f8fb",
+   "#8fd4f7",
+   "#2f3947"
+  ],
+  "food": "pine bark and frozen fern",
+  "size": 4.9,
+  "stats": {
+   "hp": 114,
+   "atk": 27,
+   "def": 18,
+   "spd": 5
+  },
+  "moves": [
+   {
+    "id": "ice_11_m1",
+    "name": "Boss Shove",
+    "kind": "slam",
+    "power": 16,
+    "cost": 0,
+    "cool": 1.1,
+    "range": 3.5,
+    "text": "The frozen lump on its nose meets the foe, and the foe moves.",
+    "stage": 1
+   },
+   {
+    "id": "ice_11_m2",
+    "name": "Ploughed Snow",
+    "kind": "wave",
+    "power": 15,
+    "cost": 11,
+    "cool": 3.5,
+    "range": 10,
+    "text": "It drives its nose along the ground and throws a heavy furrow of snow ahead.",
+    "stage": 1
+   },
+   {
+    "id": "ice_11_m3",
+    "name": "Frill Flash",
+    "kind": "buff",
+    "power": 0,
+    "cost": 16,
+    "cool": 12,
+    "range": 0,
+    "text": "It lifts its crown to the light, and blue lines run up every crystal.",
+    "stage": 2
+   },
+   {
+    "id": "ice_11_m4",
+    "name": "Head-to-Head",
+    "kind": "charge",
+    "power": 28,
+    "cost": 19,
+    "cool": 6,
+    "range": 18,
+    "text": "It stamps twice to be fair, and then comes straight on.",
+    "stage": 2
+   },
+   {
+    "id": "ice_11_m5",
+    "name": "Ring of Points",
+    "kind": "shield",
+    "power": 36,
+    "cost": 22,
+    "cool": 12,
+    "range": 6,
+    "text": "Crystals burst from the ground in a circle, points outward, with friends in the middle.",
+    "stage": 3
+   },
+   {
+    "id": "ice_11_m6",
+    "name": "Falling Crown",
+    "kind": "rain",
+    "power": 35,
+    "cost": 28,
+    "cool": 10,
+    "range": 18,
+    "text": "It tosses its head and the tall crystals of its frill go up, turn over and come down.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "ice_11_f",
+   "name": "Push Back the Winter",
+   "kind": "charge",
+   "power": 76,
+   "cost": 60,
+   "cool": 30,
+   "range": 24,
+   "text": "It leans against the darkness itself, and a whole snowy hillside slides away in front of it.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Pachibo",
+    "look": "A stout slate-grey calf with a soft bump on its nose, a frill like a paper fan and a love of pushing furniture."
+   },
+   {
+    "name": "Pachyfrost",
+    "look": "The bump has set as hard as a helmet, shaggy winter hair grows in patches, and crooked crystals sprout round its frill."
+   },
+   {
+    "name": "Pachyrime",
+    "look": "A slate dinosaur in thick winter hide with a frozen boss on its nose and a tall frill where ice crystals stand like a crown."
+   }
+  ]
+ },
+ {
+  "id": "ice_12",
+  "name": "Clioriel",
+  "title": "the Lantern Heart",
+  "regions": [
+   "Frostmantle",
+   "The Deep"
+  ],
+  "time": "any",
+  "temper": "shy",
+  "story": "Hold a lamp over a hole in the polar ice, and a small light may come up to look at it. A fisher's daughter did this each night while her father was away on the ice of Frostmantle, and each night the light came. On the ninth night it did not. Far out in the dark her father saw a coral spark pass beneath his boots, slowly, as if to say this way, and he followed it home. Clioriel kept the lamp to help it find the others, and it hopes that she does not mind.",
+  "personality": "Its heart shows everything: slow for calm, quick for joy, and out for frightened. It hides behind things that are also made of glass.",
+  "motion": "It rows through the air with two small wings in a figure of eight, body hanging upright like a held breath. Idle, it turns slowly while its heart beats and frost rings widen from it; to attack its pretty head opens without warning, six bright arms shoot out, and then it looks innocent again.",
+  "ring": {
+   "look": "A clear band, almost invisible, with a coral bead that beats like a heart inside a floating circle of frost.",
+   "motif": "a halo of frost round a heart"
+  },
+  "colors": [
+   "#dff6ff",
+   "#ff6b5e",
+   "#ffffff",
+   "#8fd6f5"
+  ],
+  "food": "sea butterflies",
+  "size": 0.8,
+  "stats": {
+   "hp": 104,
+   "atk": 30,
+   "def": 8,
+   "spd": 9
+  },
+  "moves": [
+   {
+    "id": "ice_12_m1",
+    "name": "Wingbeat Shard",
+    "kind": "bolt",
+    "power": 14,
+    "cost": 0,
+    "cool": 0.6,
+    "range": 14,
+    "text": "One flick of a tiny wing sends a sliver of clear ice humming away.",
+    "stage": 1
+   },
+   {
+    "id": "ice_12_m2",
+    "name": "Petal Spiral",
+    "kind": "volley",
+    "power": 15,
+    "cost": 10,
+    "cool": 3,
+    "range": 18,
+    "text": "Its ice petals peel off and whirl at the foe, and new ones grow at once.",
+    "stage": 1
+   },
+   {
+    "id": "ice_12_m3",
+    "name": "Heart Glow",
+    "kind": "heal",
+    "power": 24,
+    "cost": 17,
+    "cool": 11,
+    "range": 10,
+    "text": "Its heart shines through its body and warm red light touches every friend.",
+    "stage": 2
+   },
+   {
+    "id": "ice_12_m4",
+    "name": "Glass Body",
+    "kind": "buff",
+    "power": 0,
+    "cost": 16,
+    "cool": 11,
+    "range": 0,
+    "text": "It goes completely clear, and only a small red spark shows where to be afraid.",
+    "stage": 2
+   },
+   {
+    "id": "ice_12_m5",
+    "name": "Sudden Arms",
+    "kind": "grab",
+    "power": 38,
+    "cost": 26,
+    "cool": 9,
+    "range": 8,
+    "text": "Its gentle face opens and six bright arms snap round the foe.",
+    "stage": 3
+   },
+   {
+    "id": "ice_12_m6",
+    "name": "Frozen Halo",
+    "kind": "trap",
+    "power": 33,
+    "cost": 25,
+    "cool": 10,
+    "range": 16,
+    "text": "A ring of frost sinks over the foe and shrinks with every heartbeat.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "ice_12_f",
+   "name": "Light Under the Ice",
+   "kind": "beam",
+   "power": 78,
+   "cost": 60,
+   "cool": 28,
+   "range": 28,
+   "text": "The floor turns to clear ice, a red star rises beneath it, and the light comes up through everything.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Cliolet",
+    "look": "A clear drop with two tiny flapping wings and a coral speck of a heart that beats faster when you smile."
+   },
+   {
+    "name": "Clionette",
+    "look": "Slim and see-through, wearing two short ice petals like a skirt that does not fit yet, with one feeler on its head longer than the other."
+   },
+   {
+    "name": "Clioriel",
+    "look": "A small glass spirit in ice petals, floating on tiny wings, with a glowing coral heart inside a halo of frost."
+   }
+  ]
+ },
+ {
+  "id": "ice_L1",
+  "name": "Fimbulorn",
+  "title": "the Winter Asleep",
+  "regions": [
+   "Frostmantle",
+   "Hollowdeep"
+  ],
+  "time": "any",
+  "temper": "calm",
+  "story": "Glaciers move because something inside them is turning over in its sleep. Fimbulorn chose the deepest one, where Frostmantle meets the caves of Hollowdeep, and coiled itself round the thing it loves best: a small moon that had fallen out of the sky and gone cold. It has been breathing on it for nine thousand years to warm it. Ice is the only breath it has, and nobody has had the heart to say so. If you carry a little fire with you, it would like a word.",
+  "personality": "It speaks to the moon before it speaks to you, and tells it who you are. It moves very carefully, as people do with something sleeping in their arms.",
+  "motion": "It swims through the air in long slow curves without wings, always keeping its body between you and the moon. Idle, it tightens its coil, breathes on the moon and tilts its head to see whether it has changed; to attack its antlers crackle, its coil springs open and the moon swings out like a flail.",
+  "ring": {
+   "look": "A white glass dragon biting nothing at all, curled round a small dull moon that floats in the middle and turns.",
+   "motif": "a coil round a frozen moon"
+  },
+  "colors": [
+   "#f5fbff",
+   "#7fc4ec",
+   "#c5ced8",
+   "#4a6fb0"
+  ],
+  "food": "moonlight and old snow",
+  "size": 8.0,
+  "stats": {
+   "hp": 168,
+   "atk": 44,
+   "def": 22,
+   "spd": 10
+  },
+  "moves": [
+   {
+    "id": "ice_L1_m1",
+    "name": "Antler Crack",
+    "kind": "bolt",
+    "power": 20,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 22,
+    "text": "A fork of frozen lightning snaps from its antlers and shatters on the foe.",
+    "stage": 1
+   },
+   {
+    "id": "ice_L1_m2",
+    "name": "Glass Coil",
+    "kind": "slash",
+    "power": 23,
+    "cost": 13,
+    "cool": 3,
+    "range": 8,
+    "text": "One loop of its long body slides past like the edge of a skate.",
+    "stage": 1
+   },
+   {
+    "id": "ice_L1_m3",
+    "name": "Glacier Skin",
+    "kind": "shield",
+    "power": 46,
+    "cost": 24,
+    "cool": 13,
+    "range": 0,
+    "text": "Blue ice closes over it, a century thick, with its eyes still glowing inside.",
+    "stage": 2
+   },
+   {
+    "id": "ice_L1_m4",
+    "name": "Breath of Hail",
+    "kind": "volley",
+    "power": 36,
+    "cost": 24,
+    "cool": 7,
+    "range": 24,
+    "text": "It breathes out, and the breath arrives as ten thousand stones of ice.",
+    "stage": 2
+   },
+   {
+    "id": "ice_L1_m5",
+    "name": "Crevasse",
+    "kind": "trap",
+    "power": 46,
+    "cost": 30,
+    "cool": 10,
+    "range": 20,
+    "text": "A thin blue line crosses the ground and quietly opens.",
+    "stage": 3
+   },
+   {
+    "id": "ice_L1_m6",
+    "name": "Swung Moon",
+    "kind": "slam",
+    "power": 54,
+    "cost": 34,
+    "cool": 11,
+    "range": 16,
+    "text": "The frozen moon sweeps round on the end of its coil and lands with a bell-deep crash.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "ice_L1_f",
+   "name": "The Moon Wakes",
+   "kind": "rain",
+   "power": 102,
+   "cost": 60,
+   "cool": 32,
+   "range": 30,
+   "text": "For a moment the little moon shines, and all the snow of nine thousand years falls to meet it.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Fimblet",
+    "look": "A noodle of a white wyrm with two frosty twigs for antlers, asleep in a circle round a snowball that it will not share."
+   },
+   {
+    "name": "Fimbulin",
+    "look": "Longer and paler, with branching antlers that spark, blue glass scales down its back and a moon the size of a melon tucked under its chin."
+   },
+   {
+    "name": "Fimbulorn",
+    "look": "A wingless dragon of white and blue glass with antlers like frozen lightning, coiled in a ring round a frozen moon."
+   }
+  ]
+ },
+ {
+  "id": "ice_L2",
+  "name": "Yetharon",
+  "title": "the King Who Walks Alone",
+  "regions": [
+   "Frostmantle"
+  ],
+  "time": "night",
+  "temper": "shy",
+  "story": "Climbers in Frostmantle sometimes find footprints as long as a sledge, and they always lead to something useful: a cave, a spring, a rope that somebody dropped. Yetharon leaves them on purpose. Long ago it walked into a village to say hello, the screaming brought down half a mountain, and it held the snow up with both arms until the last child was out. The villagers hung a crown of icicles on a pine to say sorry. It wears that crown now, and practises its hello on the rocks in a very small voice.",
+  "personality": "It stoops so as to look shorter and hides behind trees that are much too thin. Offer it a hand and it will hold out one finger, and not move it at all.",
+  "motion": "It walks upright in slow, swinging strides and lifts its feet high out of the snow, setting them down gently for something so large. Idle, it combs ice out of its beard and glances over its shoulder; to attack it digs both fists into the snow, heaves up a piece of the mountain and brings it down.",
+  "ring": {
+   "look": "A thick gate of clear ice standing upright on the band, held shut by five big fingertips of glacier blue.",
+   "motif": "an ice ring the size of a gate"
+  },
+  "colors": [
+   "#f8fbff",
+   "#4b4a9c",
+   "#67dff5",
+   "#d3dbe4"
+  ],
+  "food": "barley porridge left on doorsteps",
+  "size": 5.8,
+  "stats": {
+   "hp": 204,
+   "atk": 42,
+   "def": 22,
+   "spd": 6
+  },
+  "moves": [
+   {
+    "id": "ice_L2_m1",
+    "name": "Glacier Knuckles",
+    "kind": "slam",
+    "power": 22,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 6,
+    "text": "One blue fist comes down, and the ground keeps the shape of it.",
+    "stage": 1
+   },
+   {
+    "id": "ice_L2_m2",
+    "name": "Snowball the Size of a Shed",
+    "kind": "bolt",
+    "power": 24,
+    "cost": 13,
+    "cool": 3.5,
+    "range": 24,
+    "text": "It pats some snow together, goes on patting, and throws.",
+    "stage": 1
+   },
+   {
+    "id": "ice_L2_m3",
+    "name": "Far Whistle",
+    "kind": "wave",
+    "power": 33,
+    "cost": 21,
+    "cool": 7,
+    "range": 26,
+    "text": "It whistles through its beard and the wind comes to it from every peak at once.",
+    "stage": 2
+   },
+   {
+    "id": "ice_L2_m4",
+    "name": "Long Stride",
+    "kind": "dash",
+    "power": 18,
+    "cost": 14,
+    "cool": 5,
+    "range": 28,
+    "text": "It takes a single step and is on the other side of the valley.",
+    "stage": 2
+   },
+   {
+    "id": "ice_L2_m5",
+    "name": "Hold Up the Mountain",
+    "kind": "shield",
+    "power": 58,
+    "cost": 28,
+    "cool": 14,
+    "range": 12,
+    "text": "It lifts both arms, and whatever falls on its friends falls on it instead.",
+    "stage": 3
+   },
+   {
+    "id": "ice_L2_m6",
+    "name": "Gate Ring",
+    "kind": "grab",
+    "power": 52,
+    "cost": 34,
+    "cool": 11,
+    "range": 10,
+    "text": "The great ring drops over the foe, freezes shut and is dragged back.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "ice_L2_f",
+   "name": "Half a Mountain",
+   "kind": "rain",
+   "power": 104,
+   "cost": 60,
+   "cool": 34,
+   "range": 28,
+   "text": "It lets go of the snow that it has been holding up all these years.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Yettikin",
+    "look": "A snowman-shaped youngster with indigo cheeks and enormous mittens for hands, which waves and then hides behind the waving hand."
+   },
+   {
+    "name": "Yetharin",
+    "look": "Arms to its ankles, a silver beard that has only come in on one side, and three icicles on its head that keep falling off."
+   },
+   {
+    "name": "Yetharon",
+    "look": "A snow-white giant with indigo skin, a crown of icicles, fists of blue glacier, a long silver beard and an ice ring as big as a gate in its grip."
+   }
+  ]
+ }
+]

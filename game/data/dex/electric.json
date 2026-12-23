@@ -1,0 +1,1751 @@
+[
+ {
+  "id": "electric_01",
+  "name": "Silverthrum",
+  "title": "the Drummer Under the Storm",
+  "regions": [
+   "Stormbreak Cliffs",
+   "Elderwood"
+  ],
+  "time": "any",
+  "temper": "proud",
+  "story": "The thunder over Stormbreak Cliffs used to have no rhythm, and it frightened everybody. One rainy night a young ape who could not sleep began to beat time on his chest. The next clap came exactly on the beat, and so did the one after it. Silverthrum has kept the storm in time for sixty years, with nine drums he made from thunderheads, and the children on the cliffs now fall asleep to it. He leaves one beat empty in every bar, for his father, who used to play it.",
+  "personality": "He sits like a mountain and lets little ones climb on him, and only his fingers move, tapping. When he is truly angry he becomes quiet first, and even the rain waits.",
+  "motion": "He walks on his knuckles with a slow roll of the shoulders, bolt-cased forearms sparking where they touch the ground. Idle he hums and taps his knee while the nine drums turn behind his back, and he attacks like a silverback: a short sideways run, chest beaten with open hands, then both fists.",
+  "ring": {
+   "look": "Nine small thunder drums hang in a circle on a silver band, and they roll softly when rain is near.",
+   "motif": "nine thunder drums"
+  },
+  "colors": [
+   "#3a3f78",
+   "#c8d0dc",
+   "#ffd21f",
+   "#20223f"
+  ],
+  "food": "Bitter Bog Greens",
+  "size": 2.8,
+  "stats": {
+   "hp": 126,
+   "atk": 30,
+   "def": 16,
+   "spd": 5
+  },
+  "moves": [
+   {
+    "id": "electric_01_m1",
+    "name": "Knuckle Down",
+    "kind": "slam",
+    "power": 15,
+    "cost": 0,
+    "cool": 1,
+    "range": 3.6,
+    "text": "One heavy fist lands and blue sparks run out of the crack.",
+    "stage": 1
+   },
+   {
+    "id": "electric_01_m2",
+    "name": "Drum Roll",
+    "kind": "volley",
+    "power": 15,
+    "cost": 12,
+    "cool": 3.5,
+    "range": 18,
+    "text": "He taps three of his drums, and three small thunderclaps fly out.",
+    "stage": 1
+   },
+   {
+    "id": "electric_01_m3",
+    "name": "Open-Hand Beat",
+    "kind": "buff",
+    "power": 0,
+    "cost": 16,
+    "cool": 12,
+    "range": 0,
+    "text": "He stands up and beats his chest, and the mark on it burns brighter with each blow.",
+    "stage": 2
+   },
+   {
+    "id": "electric_01_m4",
+    "name": "Sideways Run",
+    "kind": "charge",
+    "power": 26,
+    "cost": 18,
+    "cool": 6,
+    "range": 14,
+    "text": "He charges past at an angle and hits with his whole shoulder.",
+    "stage": 2
+   },
+   {
+    "id": "electric_01_m5",
+    "name": "Storm Coat",
+    "kind": "shield",
+    "power": 36,
+    "cost": 22,
+    "cool": 11,
+    "range": 0,
+    "text": "His silver back swells into dark cloud with lightning walking about inside.",
+    "stage": 3
+   },
+   {
+    "id": "electric_01_m6",
+    "name": "Nine In A Circle",
+    "kind": "rain",
+    "power": 36,
+    "cost": 28,
+    "cool": 10,
+    "range": 18,
+    "text": "The nine drums rise, spread out over the foe and are struck one after another.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "electric_01_f",
+   "name": "The Empty Beat",
+   "kind": "slam",
+   "power": 84,
+   "cost": 60,
+   "cool": 31,
+   "range": 20,
+   "text": "Nine drums play, everything stops for exactly one beat, and then the sky plays the tenth.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Thrumpat",
+    "look": "A fuzzy indigo baby with a pale spark on its chest that slaps its tummy and startles itself."
+   },
+   {
+    "name": "Thrumback",
+    "look": "A broad, proud youngster with a first silver stripe, two small drums floating at the wrong height and bolts on one arm."
+   },
+   {
+    "name": "Silverthrum",
+    "look": "A great storm-furred silverback with bolt-cased forearms, a blazing yellow chest mark and a ring of nine floating drums."
+   }
+  ]
+ },
+ {
+  "id": "electric_02",
+  "name": "Ribbolt",
+  "title": "the Lamp in the Brown Water",
+  "regions": [
+   "Mirefen"
+  ],
+  "time": "night",
+  "temper": "shy",
+  "story": "The last village in Mirefen had one light bulb and nothing to put it in. A girl hung it over the river on a wire for luck, and that night it came on. For a year they danced, did homework and got married under that bulb, and never saw who was holding the other end. Ribbolt lies in the mud below with its tail around the wire. Whenever it has come up to say hello somebody has fainted, so it has learned to be happy with the music.",
+  "personality": "It keeps its distance and dims its lights so as not to scare you, and then forgets and glows when you smile. One nervous hiccup is enough to light up the whole river.",
+  "motion": "It swims with a stiff straight back while one long fin under the belly ripples, forwards and backwards alike, and it rises every few minutes to gulp air. Idle a slow yellow pulse walks along its coils like a train at night, and it attacks as the real eel does, two quick clicks to make its prey twitch, then everything at once.",
+  "ring": {
+   "look": "A dark teal coil wound three times, and a yellow light runs round it and never catches its own tail.",
+   "motif": "lit coils"
+  },
+  "colors": [
+   "#0f4f55",
+   "#ffe02e",
+   "#e23a9b",
+   "#06282c"
+  ],
+  "food": "Silver Sprats",
+  "size": 4.5,
+  "stats": {
+   "hp": 116,
+   "atk": 32,
+   "def": 11,
+   "spd": 6.5
+  },
+  "moves": [
+   {
+    "id": "electric_02_m1",
+    "name": "Double Click",
+    "kind": "bolt",
+    "power": 13,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 16,
+    "text": "Two small sparks, a tiny pause between them, and the target jumps.",
+    "stage": 1
+   },
+   {
+    "id": "electric_02_m2",
+    "name": "Live Water",
+    "kind": "pool",
+    "power": 15,
+    "cost": 12,
+    "cool": 5,
+    "range": 14,
+    "text": "It lays its tail on the ground, and a shining puddle spreads and crackles.",
+    "stage": 1
+   },
+   {
+    "id": "electric_02_m3",
+    "name": "Low Hum",
+    "kind": "trap",
+    "power": 22,
+    "cost": 16,
+    "cool": 7,
+    "range": 16,
+    "text": "A quiet yellow field settles on the ground and stings whatever moves.",
+    "stage": 2
+   },
+   {
+    "id": "electric_02_m4",
+    "name": "Gulp Of Air",
+    "kind": "heal",
+    "power": 32,
+    "cost": 20,
+    "cool": 12,
+    "range": 0,
+    "text": "It rises, swallows one huge breath, and its lights come back one by one.",
+    "stage": 2
+   },
+   {
+    "id": "electric_02_m5",
+    "name": "Curl And Clamp",
+    "kind": "grab",
+    "power": 34,
+    "cost": 26,
+    "cool": 9,
+    "range": 5,
+    "text": "It wraps round the target until its head touches its tail, and the circuit closes.",
+    "stage": 3
+   },
+   {
+    "id": "electric_02_m6",
+    "name": "Straight Up",
+    "kind": "charge",
+    "power": 36,
+    "cost": 28,
+    "cool": 9,
+    "range": 14,
+    "text": "It throws half its length out of the water and presses its chin to its foe.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "electric_02_f",
+   "name": "Eight Hundred And Sixty",
+   "kind": "beam",
+   "power": 86,
+   "cost": 60,
+   "cool": 31,
+   "range": 30,
+   "text": "Its coils light up from tail to head, one, two, three, all of them, and the river turns white.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Riblit",
+    "look": "A finger-long teal ribbon with one yellow light in its tail and a surprised round mouth."
+   },
+   {
+    "name": "Ribbuzz",
+    "look": "A lanky, wriggling youngster whose lights come on in the wrong order and whose crest gives it shocks."
+   },
+   {
+    "name": "Ribbolt",
+    "look": "A long, sleek ribbon eel with coil-lit bands of yellow and magenta, a crest of sparks and wide jaws."
+   }
+  ]
+ },
+ {
+  "id": "electric_03",
+  "name": "Cervolt",
+  "title": "the Oak's Own Lightning",
+  "regions": [
+   "Elderwood"
+  ],
+  "time": "night",
+  "temper": "fierce",
+  "story": "Lightning has struck one old oak in Elderwood ninety-one times, and woodcutters stay away from it. Inside, in the soft dark wood, a white grub was asleep for all of them, and it felt each one as a tickle. When Cervolt finally dug itself out, it had the storm in its jaws and an idea that this was simply what the outside felt like. It climbs to the top branch now whenever the clouds come and shouts at them to do it again.",
+  "personality": "It challenges anything larger than itself, including trees, and shakes hands properly afterwards. After a win it holds its pincers up and turns round slowly, so that everyone gets a look.",
+  "motion": "It walks in a stiff strut with its heavy head up, and flies almost standing, legs dangling, with a sound like a small engine. Idle it opens its pincers, lets one thin arc climb up between them and snaps it off at the top, and it fights as stag beetles do on a branch: low, under, lift, and throw.",
+  "ring": {
+   "look": "Two curved brass pincers that nearly meet, with a cyan arc jumping across the gap to finish the circle.",
+   "motif": "lightning between pincers"
+  },
+  "colors": [
+   "#2b1d3f",
+   "#4fe6ff",
+   "#b98b3c",
+   "#6a4bb0"
+  ],
+  "food": "Honeycomb",
+  "size": 1.4,
+  "stats": {
+   "hp": 98,
+   "atk": 29,
+   "def": 21,
+   "spd": 6
+  },
+  "moves": [
+   {
+    "id": "electric_03_m1",
+    "name": "Pincer Snap",
+    "kind": "bite",
+    "power": 14,
+    "cost": 0,
+    "cool": 0.8,
+    "range": 3,
+    "text": "The great jaws close with a crack and a flash of cyan.",
+    "stage": 1
+   },
+   {
+    "id": "electric_03_m2",
+    "name": "Oak Spark",
+    "kind": "bolt",
+    "power": 16,
+    "cost": 12,
+    "cool": 3,
+    "range": 20,
+    "text": "It flicks a small arc off the tips of its pincers.",
+    "stage": 1
+   },
+   {
+    "id": "electric_03_m3",
+    "name": "Lift And Throw",
+    "kind": "grab",
+    "power": 24,
+    "cost": 18,
+    "cool": 7,
+    "range": 4,
+    "text": "It slides its pincers under the target, lifts and throws it backwards.",
+    "stage": 2
+   },
+   {
+    "id": "electric_03_m4",
+    "name": "Thunder Case",
+    "kind": "shield",
+    "power": 32,
+    "cost": 18,
+    "cool": 10,
+    "range": 0,
+    "text": "Its wing cases shut like two dark clouds with a rumble inside.",
+    "stage": 2
+   },
+   {
+    "id": "electric_03_m5",
+    "name": "The Gap",
+    "kind": "beam",
+    "power": 34,
+    "cost": 26,
+    "cool": 8,
+    "range": 22,
+    "text": "Its jaws open wide, the arc between them grows fat and white and then leaps forward.",
+    "stage": 3
+   },
+   {
+    "id": "electric_03_m6",
+    "name": "Standing Flight",
+    "kind": "charge",
+    "power": 32,
+    "cost": 24,
+    "cool": 8,
+    "range": 16,
+    "text": "It takes off upright and comes on like a small angry ship.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "electric_03_f",
+   "name": "Do It Again",
+   "kind": "rain",
+   "power": 80,
+   "cost": 60,
+   "cool": 30,
+   "range": 18,
+   "text": "It lifts its pincers to the clouds and shouts, and ninety-two bolts come down around it.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Cervigrub",
+    "look": "A fat, pale, sleepy grub with two tiny pincers and one blue spark that goes round inside its tummy."
+   },
+   {
+    "name": "Cervispark",
+    "look": "A soft-shelled young beetle with pincers of two different sizes and wing cases that will not close properly."
+   },
+   {
+    "name": "Cervolt",
+    "look": "A black-violet stag beetle with giant brass pincers that arc lightning and wing cases like thunderclouds."
+   }
+  ]
+ },
+ {
+  "id": "electric_04",
+  "name": "Echidnamo",
+  "title": "the Little Power Station",
+  "regions": [
+   "Goldgrass Plains",
+   "Sunscar Desert"
+  ],
+  "time": "any",
+  "temper": "shy",
+  "story": "The windmill on the Goldgrass Plains stopped, and the pump with it, and the cows stood round the dry trough and looked at the farmer. She heard a snuffling under the floor. Echidnamo had followed an ant into the engine house, become stuck in the works and curled up in fright, and every wheel in the place began to turn. It came back each evening that summer for a saucer of milk. It still believes that the pump is an animal, a very sad one, that only cheers up when it is hugged.",
+  "personality": "It meets the world nose first and curls up at any loud noise, even its own. After a while one small black eye looks out to see if you have stayed.",
+  "motion": "It waddles with its back feet turned the wrong way, rolling from side to side, its long beak sweeping the ground in front. Idle it blows a bubble from the end of its nose while sparks hop from spine to spine, and in danger it digs straight down on the spot until only the copper rods are showing.",
+  "ring": {
+   "look": "A curled band of copper rods with one blue spark that jumps from tip to tip, all the way round.",
+   "motif": "ring of sparking spines"
+  },
+  "colors": [
+   "#6e4527",
+   "#d9803a",
+   "#36d6f0",
+   "#f1d3a6"
+  ],
+  "food": "Sour Sparks",
+  "size": 1.2,
+  "stats": {
+   "hp": 116,
+   "atk": 24,
+   "def": 22,
+   "spd": 5
+  },
+  "moves": [
+   {
+    "id": "electric_04_m1",
+    "name": "Spark Tongue",
+    "kind": "bite",
+    "power": 12,
+    "cost": 0,
+    "cool": 0.7,
+    "range": 4,
+    "text": "A long thin tongue flicks out and leaves a tiny blue shock.",
+    "stage": 1
+   },
+   {
+    "id": "electric_04_m2",
+    "name": "Straight Down",
+    "kind": "dash",
+    "power": 0,
+    "cost": 10,
+    "cool": 4,
+    "range": 9,
+    "text": "It sinks into the ground like a stone in water and comes up somewhere else.",
+    "stage": 1
+   },
+   {
+    "id": "electric_04_m3",
+    "name": "Power Ball",
+    "kind": "shield",
+    "power": 34,
+    "cost": 18,
+    "cool": 10,
+    "range": 0,
+    "text": "It rolls up tight, and a cage of sparks closes round the spines.",
+    "stage": 2
+   },
+   {
+    "id": "electric_04_m4",
+    "name": "Spine Relay",
+    "kind": "volley",
+    "power": 24,
+    "cost": 18,
+    "cool": 6,
+    "range": 20,
+    "text": "One spark runs along its back, and each spine it passes fires a bolt.",
+    "stage": 2
+   },
+   {
+    "id": "electric_04_m5",
+    "name": "Muscle Map",
+    "kind": "trap",
+    "power": 28,
+    "cost": 24,
+    "cool": 9,
+    "range": 16,
+    "text": "It lays its beak on the ground, and blue lines run to every beating heart nearby.",
+    "stage": 3
+   },
+   {
+    "id": "electric_04_m6",
+    "name": "Runaway Wheel",
+    "kind": "charge",
+    "power": 34,
+    "cost": 26,
+    "cool": 8,
+    "range": 16,
+    "text": "It rolls downhill as a ball of copper and lightning and does not steer.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "electric_04_f",
+   "name": "The Whole Grid",
+   "kind": "burst",
+   "power": 78,
+   "cost": 60,
+   "cool": 30,
+   "range": 20,
+   "text": "Blue lines run from its spines into the ground, every one of them meets another, and then somebody throws the switch.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Echiggle",
+    "look": "A bald, pink-nosed puggle with six soft copper bristles that fizz when it sneezes."
+   },
+   {
+    "name": "Echispark",
+    "look": "A grumpy, prickly youngster whose rods all lean different ways and spark whenever it tries to be quiet."
+   },
+   {
+    "name": "Echidnamo",
+    "look": "A sturdy umber echidna with a back of arcing copper rods, a long probing beak and stout digging claws."
+   }
+  ]
+ },
+ {
+  "id": "electric_05",
+  "name": "Kleptohm",
+  "title": "the Thief of Small Lights",
+  "regions": [
+   "Cogspire",
+   "Lanternport"
+  ],
+  "time": "night",
+  "temper": "curious",
+  "story": "Every lamp on Tinker Street in Cogspire went missing in one week. The police followed a line of wet handprints over the roofs and down into an old water tank, and there they switched off their torches. Inside, the lamps were hanging from the ceiling like stars, and eleven street children were asleep under them, warm for the first time that winter. The report says that no thief was found. Kleptohm has kept one police torch, because it liked the man, and it means to give it back.",
+  "personality": "Its hands are never still: they pat, turn, unscrew and wash whatever you have just put down. Caught in the act, it holds up both paws, and one of them is holding your watch.",
+  "motion": "It goes along with a humped, rolling gait on flat hands, and stands up like a small person whenever something is interesting. Idle it rubs its paws together over a stolen lamp while the bands of its tail light up one by one, and it attacks with quick grabbing slaps and leaves by a way that you did not know was there.",
+  "ring": {
+   "look": "Striped neon tubing, pink and cyan by turns, bent into a hoop with one stripe that flickers.",
+   "motif": "neon tail bands"
+  },
+  "colors": [
+   "#6d6580",
+   "#ff4fa3",
+   "#3fe0f0",
+   "#2b2638",
+   "#ffe27a"
+  ],
+  "food": "Market Stew",
+  "size": 1.1,
+  "stats": {
+   "hp": 98,
+   "atk": 25,
+   "def": 11,
+   "spd": 9.5
+  },
+  "moves": [
+   {
+    "id": "electric_05_m1",
+    "name": "Light Fingers",
+    "kind": "slash",
+    "power": 11,
+    "cost": 0,
+    "cool": 0.6,
+    "range": 2.8,
+    "text": "Two quick slaps, and a little of the target's glow comes away in its hand.",
+    "stage": 1
+   },
+   {
+    "id": "electric_05_m2",
+    "name": "Lamp Toss",
+    "kind": "bolt",
+    "power": 15,
+    "cost": 10,
+    "cool": 2.8,
+    "range": 20,
+    "text": "It unhooks a lamp from its belt, winks and throws it.",
+    "stage": 1
+   },
+   {
+    "id": "electric_05_m3",
+    "name": "Lights Out",
+    "kind": "dash",
+    "power": 0,
+    "cost": 12,
+    "cool": 3.5,
+    "range": 12,
+    "text": "Everything goes dark for a blink, and then it is on the other side.",
+    "stage": 2
+   },
+   {
+    "id": "electric_05_m4",
+    "name": "Trip Wire",
+    "kind": "trap",
+    "power": 24,
+    "cost": 16,
+    "cool": 7,
+    "range": 15,
+    "text": "A thin pink cable pulls tight across the ground at ankle height.",
+    "stage": 2
+   },
+   {
+    "id": "electric_05_m5",
+    "name": "Pickpocket",
+    "kind": "grab",
+    "power": 26,
+    "cost": 22,
+    "cool": 8,
+    "range": 4,
+    "text": "It hugs the target like an old friend and jumps away with an armful of energy.",
+    "stage": 3
+   },
+   {
+    "id": "electric_05_m6",
+    "name": "Borrowed Power",
+    "kind": "heal",
+    "power": 30,
+    "cost": 22,
+    "cool": 13,
+    "range": 0,
+    "text": "It plugs its tail into something it should not, and all its bands light up.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "electric_05_f",
+   "name": "The Whole Of Tinker Street",
+   "kind": "rain",
+   "power": 74,
+   "cost": 60,
+   "cool": 28,
+   "range": 20,
+   "text": "It pulls down one lever, and every lamp, sign and light it ever stole falls out of the dark, still switched on.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Klepkit",
+    "look": "A round grey kit with a smudgy pink mask, holding a single fairy light in both hands."
+   },
+   {
+    "name": "Kleptick",
+    "look": "A skinny young thief with a tail that flickers, pockets that rattle and one lamp it is very proud of."
+   },
+   {
+    "name": "Kleptohm",
+    "look": "A grey-purple raccoon with a neon mask, a tail of glowing pink and cyan bands and a belt of stolen lamps."
+   }
+  ]
+ },
+ {
+  "id": "electric_06",
+  "name": "Vespadyne",
+  "title": "the Noon Shift",
+  "regions": [
+   "Sunscar Desert",
+   "Bloomvale",
+   "Cogspire"
+  ],
+  "time": "day",
+  "temper": "fierce",
+  "story": "Other insects sleep through noon in the Sunscar Desert, because noon there can kill. The queen of the paper city needed cool air for her eggs, and the wind had stopped. So one worker flew out into the worst heat, spread her amber plates to the sun until they hummed, came back and turned her wings into a fan. She did it every day until the eggs had hatched. The young ones named the hottest hour after her, and Vespadyne still flies out in it, looking for a day that is too hot for her.",
+  "personality": "She is brisk, clean and always on time, and she drums on the table with her front feet when others are late. If you share your fruit with her she will guard you as if you were an egg.",
+  "motion": "She walks in short quick bursts with her wings folded lengthwise like two blades, and flies with her legs trailing. Idle she hangs in the air, dips her abdomen towards the sun and lets the turbine tick round, and she attacks in a dead straight line with one sharp turn at the end of it.",
+  "ring": {
+   "look": "Curved amber blades set in a black hoop, and they start to spin as soon as sunlight touches them.",
+   "motif": "turbine ring"
+  },
+  "colors": [
+   "#e89a1c",
+   "#1b1510",
+   "#3f8cff",
+   "#ffd98a"
+  ],
+  "food": "Sun Melon",
+  "size": 1.3,
+  "stats": {
+   "hp": 94,
+   "atk": 32,
+   "def": 11,
+   "spd": 9.5
+  },
+  "moves": [
+   {
+    "id": "electric_06_m1",
+    "name": "Plasma Sting",
+    "kind": "bite",
+    "power": 13,
+    "cost": 0,
+    "cool": 0.7,
+    "range": 2.8,
+    "text": "A short blue flame of a sting jabs once and is gone.",
+    "stage": 1
+   },
+   {
+    "id": "electric_06_m2",
+    "name": "Blade Wings",
+    "kind": "slash",
+    "power": 16,
+    "cost": 12,
+    "cool": 3,
+    "range": 4,
+    "text": "She flies past sideways, and her wings hum through the target.",
+    "stage": 1
+   },
+   {
+    "id": "electric_06_m3",
+    "name": "Sun Plates",
+    "kind": "heal",
+    "power": 26,
+    "cost": 16,
+    "cool": 11,
+    "range": 0,
+    "text": "Her amber plates open like shutters and drink in the light.",
+    "stage": 2
+   },
+   {
+    "id": "electric_06_m4",
+    "name": "Turbine Spin",
+    "kind": "buff",
+    "power": 0,
+    "cost": 18,
+    "cool": 12,
+    "range": 0,
+    "text": "The ring round her abdomen screams up to full speed and glows blue.",
+    "stage": 2
+   },
+   {
+    "id": "electric_06_m5",
+    "name": "Straight In",
+    "kind": "charge",
+    "power": 34,
+    "cost": 24,
+    "cool": 7,
+    "range": 22,
+    "text": "She draws a line of blue fire across the arena and turns at the end of it.",
+    "stage": 3
+   },
+   {
+    "id": "electric_06_m6",
+    "name": "Three From The Nest",
+    "kind": "summon",
+    "power": 30,
+    "cost": 26,
+    "cool": 11,
+    "range": 18,
+    "text": "Three small guards drop out of the sun and sting in turn.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "electric_06_f",
+   "name": "Too Hot For Anyone",
+   "kind": "beam",
+   "power": 82,
+   "cost": 60,
+   "cool": 29,
+   "range": 28,
+   "text": "She climbs into the sun until nobody can look at her, and sends all of noon down the line of her sting.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Vesplug",
+    "look": "A plump little striped grub-bee with stubby wings and a sting like a blue spark plug."
+   },
+   {
+    "name": "Vespark",
+    "look": "A leggy, impatient youngster with half its amber plates and a turbine that stalls at the wrong moment."
+   },
+   {
+    "name": "Vespadyne",
+    "look": "A sleek amber and black hornet with blade wings, a spinning turbine round the abdomen and a blue plasma stinger."
+   }
+  ]
+ },
+ {
+  "id": "electric_07",
+  "name": "Wildevolt",
+  "title": "the First to Smell Rain",
+  "regions": [
+   "Goldgrass Plains"
+  ],
+  "time": "any",
+  "temper": "proud",
+  "story": "In the dry year the Goldgrass Plains cracked like an old plate, and forty thousand animals stood still because nobody knew which way to go. Then a thin young bull at the back lifted his nose, sneezed out a spark and began to walk towards a storm that was nine days away. They thought he was mad, and one after another they followed him. Wildevolt has led them after the rain every year since then. He has never told them that on the ninth day he was only walking because it was too late to be wrong.",
+  "personality": "He looks over his shoulder every few steps to count who is there. He snorts at strangers, but the smallest calf in the herd is always allowed to walk in front.",
+  "motion": "He goes at a steady rocking canter with a heavy front and a light back end, mane rolling like a cloud. Idle he lifts his nose, tastes the wind and stamps until a spark jumps, and he fights the way real bulls do: he drops to his knees and drives his horns forward, low and hard.",
+  "ring": {
+   "look": "Two lightning-bright horns curve in and meet, and a small grey cloud goes round and round inside them.",
+   "motif": "horns in a lightning hoop"
+  },
+  "colors": [
+   "#5c6478",
+   "#3a3a86",
+   "#ffdf3a",
+   "#d9dee8"
+  ],
+  "food": "Clover Cake",
+  "size": 2.7,
+  "stats": {
+   "hp": 134,
+   "atk": 24,
+   "def": 13,
+   "spd": 7.5
+  },
+  "moves": [
+   {
+    "id": "electric_07_m1",
+    "name": "Bow Of The Bull",
+    "kind": "slam",
+    "power": 15,
+    "cost": 0,
+    "cool": 1,
+    "range": 3.4,
+    "text": "He falls to his front knees and drives both horns forward.",
+    "stage": 1
+   },
+   {
+    "id": "electric_07_m2",
+    "name": "Hoof Sparks",
+    "kind": "volley",
+    "power": 14,
+    "cost": 10,
+    "cool": 3.2,
+    "range": 16,
+    "text": "He kicks backwards, and a spray of yellow sparks flies out.",
+    "stage": 1
+   },
+   {
+    "id": "electric_07_m3",
+    "name": "Smell Of Rain",
+    "kind": "rain",
+    "power": 22,
+    "cost": 18,
+    "cool": 7,
+    "range": 20,
+    "text": "He sneezes, a small dark cloud rolls in and lightning drips from it.",
+    "stage": 2
+   },
+   {
+    "id": "electric_07_m4",
+    "name": "Keep Together",
+    "kind": "shield",
+    "power": 30,
+    "cost": 18,
+    "cool": 11,
+    "range": 8,
+    "text": "Ghostly shapes of the herd close up in a circle round him and his friends.",
+    "stage": 2
+   },
+   {
+    "id": "electric_07_m5",
+    "name": "Lightning Horns",
+    "kind": "charge",
+    "power": 36,
+    "cost": 26,
+    "cool": 8,
+    "range": 20,
+    "text": "He lowers his head, a bolt jumps from horn to horn, and he runs.",
+    "stage": 3
+   },
+   {
+    "id": "electric_07_m6",
+    "name": "Dry Ground Drumming",
+    "kind": "wave",
+    "power": 30,
+    "cost": 24,
+    "cool": 8,
+    "range": 16,
+    "text": "He stamps in time until the ground answers with a rolling yellow crack.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "electric_07_f",
+   "name": "The Great Crossing",
+   "kind": "charge",
+   "power": 82,
+   "cost": 60,
+   "cool": 31,
+   "range": 30,
+   "text": "Dust, thunder, and then forty thousand hooves made of storm run through the arena behind him.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Wildelet",
+    "look": "A knock-kneed calf that can already run, with a puff of grey cloud for a mane and two sparks for horns."
+   },
+   {
+    "name": "Wildewatt",
+    "look": "A thin, stubborn young bull with rain streaks on its sides and horns that only light up when it sneezes."
+   },
+   {
+    "name": "Wildevolt",
+    "look": "A powerful storm-grey bull with a thunderhead mane, curved lightning horns and stripes like falling rain."
+   }
+  ]
+ },
+ {
+  "id": "electric_08",
+  "name": "Gaussmaw",
+  "title": "the Compass of the Trench",
+  "regions": [
+   "The Deep",
+   "Coral Shallows"
+  ],
+  "time": "night",
+  "temper": "calm",
+  "story": "No compass works above the trench in The Deep. Seven ships went down there, one of them full of cannons, but the cannons are not where they fell any more. Gaussmaw has been carrying iron up out of the dark for years, a nail at a time, sticking to its head, and laying it all in one long straight line along the sand. The line points north. It lost its own school as a pup in that spinning water, and it does not want anyone else to go the wrong way.",
+  "personality": "It comes in from the side and studies you with one eye, then turns and checks with the other. Loose metal slides quietly towards it, and it looks embarrassed.",
+  "motion": "It swims with stiff, strong sweeps of the tail, often tilted over on one side to rest, and swings its wide head left and right as if it were searching the sand with a metal detector. Idle the coils on both ends of its head glow by turns, red and then white, and it attacks by pinning its prey flat with the hammer and only then biting.",
+  "ring": {
+   "look": "A horseshoe of steel blue with one red and one white end, and small bits of iron stand up in the gap in curved lines.",
+   "motif": "magnetic field"
+  },
+  "colors": [
+   "#4a6d8c",
+   "#d8343a",
+   "#f3f5f7",
+   "#ffd84a"
+  ],
+  "food": "Smoked Lake Fish",
+  "size": 5,
+  "stats": {
+   "hp": 124,
+   "atk": 29,
+   "def": 15,
+   "spd": 5.5
+  },
+  "moves": [
+   {
+    "id": "electric_08_m1",
+    "name": "Hammer Sweep",
+    "kind": "slash",
+    "power": 16,
+    "cost": 0,
+    "cool": 1.1,
+    "range": 4.6,
+    "text": "The wide head swings round, and one glowing end hits.",
+    "stage": 1
+   },
+   {
+    "id": "electric_08_m2",
+    "name": "Coil Shot",
+    "kind": "bolt",
+    "power": 16,
+    "cost": 12,
+    "cool": 3.2,
+    "range": 24,
+    "text": "A bolt loads at the red side, crosses its brow and leaves from the white.",
+    "stage": 1
+   },
+   {
+    "id": "electric_08_m3",
+    "name": "Pull",
+    "kind": "grab",
+    "power": 24,
+    "cost": 18,
+    "cool": 7,
+    "range": 16,
+    "text": "Curved lines appear in the water, and the target slides along them.",
+    "stage": 2
+   },
+   {
+    "id": "electric_08_m4",
+    "name": "Pinned",
+    "kind": "slam",
+    "power": 30,
+    "cost": 22,
+    "cool": 8,
+    "range": 5,
+    "text": "The flat of the hammer presses the target into the ground and holds it there.",
+    "stage": 2
+   },
+   {
+    "id": "electric_08_m5",
+    "name": "Push",
+    "kind": "wave",
+    "power": 32,
+    "cost": 24,
+    "cool": 8,
+    "range": 15,
+    "text": "It flips its poles, and everything around it is thrown away in one ring.",
+    "stage": 3
+   },
+   {
+    "id": "electric_08_m6",
+    "name": "Lost Cannons",
+    "kind": "rain",
+    "power": 36,
+    "cost": 28,
+    "cool": 10,
+    "range": 20,
+    "text": "Rusty cannons, anchors and chains rise up, remember their weight and fall.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "electric_08_f",
+   "name": "True North",
+   "kind": "beam",
+   "power": 84,
+   "cost": 60,
+   "cool": 31,
+   "range": 32,
+   "text": "Every scrap of iron in the arena turns to point the same way, and then the bolt goes there.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Gaussling",
+    "look": "A pale little pup with a head like a tiny soft hammer, a hairpin stuck to one side and a spoon to the other."
+   },
+   {
+    "name": "Gaussfin",
+    "look": "A long, awkward youngster that swims in curves because one coil is stronger than the other."
+   },
+   {
+    "name": "Gaussmaw",
+    "look": "A steel-blue hammerhead whose head is a huge horseshoe magnet with red and white tips and a glowing coil at each end."
+   }
+  ]
+ },
+ {
+  "id": "electric_09",
+  "name": "Tempetrel",
+  "title": "the Bird Who Walks Ahead of Weather",
+  "regions": [
+   "The Deep",
+   "Stormbreak Cliffs"
+  ],
+  "time": "any",
+  "temper": "curious",
+  "story": "Sailors out of Lanternport used to throw boots at it. Wherever the little dark bird came walking over the waves, a storm was an hour behind, and so they thought that it brought the bad weather. An old cook was the first to see that it only ever looked at the boats, never at the clouds. He turned his ship round, and he was the one who lived to tell it. Now they leave crumbs on the rail for Tempetrel, and it still ducks a little when somebody bends down to tie a shoe.",
+  "personality": "It fusses round you in quick circles until you do what it wants, which is usually to go home. It is the smallest thing in any storm, and the only one that is not worried.",
+  "motion": "It flutters low with its legs hanging down and really does walk on water, patter, patter, stop, as storm petrels do. Idle it dances on the spot while small rings of light spread from its toes, and it attacks by running up an invisible wave and coming down off the top with its forked tail.",
+  "ring": {
+   "look": "Three thin rings of pale light spread out from one dark drop and never quite reach the edge.",
+   "motif": "ripples of light"
+  },
+  "colors": [
+   "#33363f",
+   "#ffffff",
+   "#4aa8ff",
+   "#8f98a8"
+  ],
+  "food": "Kelp Rolls",
+  "size": 0.9,
+  "stats": {
+   "hp": 90,
+   "atk": 24,
+   "def": 13,
+   "spd": 9.5
+  },
+  "moves": [
+   {
+    "id": "electric_09_m1",
+    "name": "Fork Tail",
+    "kind": "slash",
+    "power": 11,
+    "cost": 0,
+    "cool": 0.6,
+    "range": 3,
+    "text": "The split tail flicks round and leaves two small burning cuts.",
+    "stage": 1
+   },
+   {
+    "id": "electric_09_m2",
+    "name": "Flash Step",
+    "kind": "dash",
+    "power": 0,
+    "cost": 10,
+    "cool": 3,
+    "range": 12,
+    "text": "It turns into a line of light and is already at the other end of it.",
+    "stage": 1
+   },
+   {
+    "id": "electric_09_m3",
+    "name": "Storm Patter",
+    "kind": "volley",
+    "power": 20,
+    "cost": 14,
+    "cool": 5,
+    "range": 16,
+    "text": "It runs on the spot, and a spark jumps from every step.",
+    "stage": 2
+   },
+   {
+    "id": "electric_09_m4",
+    "name": "Go Home, Go Home",
+    "kind": "buff",
+    "power": 0,
+    "cost": 16,
+    "cool": 12,
+    "range": 10,
+    "text": "It cries a warning, and all its friends move faster at once.",
+    "stage": 2
+   },
+   {
+    "id": "electric_09_m5",
+    "name": "Ripple Rings",
+    "kind": "wave",
+    "power": 28,
+    "cost": 22,
+    "cool": 8,
+    "range": 16,
+    "text": "One touch of a toe sends three rings of light out over the ground.",
+    "stage": 3
+   },
+   {
+    "id": "electric_09_m6",
+    "name": "An Hour Behind Me",
+    "kind": "rain",
+    "power": 32,
+    "cost": 26,
+    "cool": 10,
+    "range": 22,
+    "text": "The storm it was running from finally catches up with someone else.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "electric_09_f",
+   "name": "Everything It Warned You About",
+   "kind": "rain",
+   "power": 76,
+   "cost": 60,
+   "cool": 29,
+   "range": 26,
+   "text": "It lands in the middle of the arena, looks up, and steps politely aside.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Tempeep",
+    "look": "A ball of charcoal fluff that is scared of puddles, with one toe that glows when it gets wet."
+   },
+   {
+    "name": "Tempaddle",
+    "look": "A busy young bird with a tail that is only half split, tripping over small waves and its own feet."
+   },
+   {
+    "name": "Tempetrel",
+    "look": "A small, rain-dark storm petrel with a lightning-forked tail and feet that light up the water at each step."
+   }
+  ]
+ },
+ {
+  "id": "electric_10",
+  "name": "Arachnode",
+  "title": "the Weaver at the Exchange",
+  "regions": [
+   "Cogspire",
+   "Elderwood"
+  ],
+  "time": "night",
+  "temper": "calm",
+  "story": "When the telephone exchange in Cogspire burned down, the lines came back on the next morning, and the engineers had not even started. They found the hall full of silk. Every call in the city was running through one round web, and in the centre sat Arachnode with a foot on eight different conversations. It puts people through very quickly. Now and then it connects two lonely ones who did not call each other, and says afterwards that it must have been a crossed wire.",
+  "personality": "It listens through its feet and answers with one polite tap. It mends whatever it touches, and it cannot leave a loose thread on your sleeve alone.",
+  "motion": "It walks on the tips of long conductor legs, testing each spot before it trusts it. Idle it plucks a thread, waits for the hum and turns its jewel eyes that way, and to travel it lifts its abdomen, lets out a line of silk and floats away on the charge in the air, which real spiders do too.",
+  "ring": {
+   "look": "A round web of thin yellow light in a navy frame, and one bead of light travels along the threads.",
+   "motif": "glowing round web"
+  },
+  "colors": [
+   "#22305e",
+   "#ffdd33",
+   "#f4f6fa",
+   "#5a78c8"
+  ],
+  "food": "Midnight Grapes",
+  "size": 1.8,
+  "stats": {
+   "hp": 100,
+   "atk": 29,
+   "def": 20,
+   "spd": 6.5
+  },
+  "moves": [
+   {
+    "id": "electric_10_m1",
+    "name": "Plucked Thread",
+    "kind": "bolt",
+    "power": 13,
+    "cost": 0,
+    "cool": 0.8,
+    "range": 18,
+    "text": "It twangs a line of silk, and a yellow spark runs down it.",
+    "stage": 1
+   },
+   {
+    "id": "electric_10_m2",
+    "name": "Eight Conductors",
+    "kind": "slash",
+    "power": 15,
+    "cost": 12,
+    "cool": 3,
+    "range": 3.8,
+    "text": "Eight shining legs tap the target one after another in half a second.",
+    "stage": 1
+   },
+   {
+    "id": "electric_10_m3",
+    "name": "Round Shield",
+    "kind": "shield",
+    "power": 32,
+    "cost": 18,
+    "cool": 9,
+    "range": 0,
+    "text": "It swings the glowing web off its back and stands behind it.",
+    "stage": 2
+   },
+   {
+    "id": "electric_10_m4",
+    "name": "Charged Web",
+    "kind": "trap",
+    "power": 26,
+    "cost": 18,
+    "cool": 7,
+    "range": 18,
+    "text": "The web opens in the air, sticks to the ground and hums.",
+    "stage": 2
+   },
+   {
+    "id": "electric_10_m5",
+    "name": "On The Air",
+    "kind": "dash",
+    "power": 0,
+    "cost": 14,
+    "cool": 5,
+    "range": 16,
+    "text": "It lets out one long thread and is simply carried off.",
+    "stage": 3
+   },
+   {
+    "id": "electric_10_m6",
+    "name": "Crossed Wires",
+    "kind": "beam",
+    "power": 34,
+    "cost": 26,
+    "cool": 8,
+    "range": 24,
+    "text": "It ties two threads together that should never meet, and light jumps along both.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "electric_10_f",
+   "name": "The Big Web",
+   "kind": "trap",
+   "power": 78,
+   "cost": 60,
+   "cool": 31,
+   "range": 22,
+   "text": "Lines shoot out to every edge of the arena, join up into one shining wheel, and it plucks the middle.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Arachdot",
+    "look": "A dot of navy fluff on eight glowing legs that throws out threads and gets caught in them."
+   },
+   {
+    "name": "Arachwire",
+    "look": "A long-legged youngster with a web that has three holes and a spark that keeps falling through."
+   },
+   {
+    "name": "Arachnode",
+    "look": "An elegant navy spider with conductor legs, a glowing abdomen, jewel eyes and a round web carried like a shield."
+   }
+  ]
+ },
+ {
+  "id": "electric_11",
+  "name": "Platypulse",
+  "title": "the One Nobody Believed",
+  "regions": [
+   "Elderwood",
+   "Goldgrass Plains"
+  ],
+  "time": "night",
+  "temper": "curious",
+  "story": "The first explorer who drew it was sent home for making things up. A bill, a beaver's tail, fur, eggs: no, said the Academy, and stamped his notebook. The second one brought back a photograph, in which it was waving. Platypulse still lives in the same stream below Elderwood and knows, with its eyes shut, where every living thing in it is, by the tiny spark of its heart. It likes to swim round newcomers for a while and make sure that it can believe in them.",
+  "personality": "It shuts its eyes when it is really paying attention. It growls like a puppy, falls over like a puppy and is astonished each time that you can tell.",
+  "motion": "On land it shuffles low on its knuckles with its webbed toes folded away; in water it rows with its front feet and is suddenly graceful. Idle it swings its bill left and right with closed eyes while a green ring travels out from it, and it attacks where the echo tells it to, bill first, then a kick with the spurs.",
+  "ring": {
+   "look": "A smooth teal band with one bright dot that goes round like a radar and blinks when somebody is near.",
+   "motif": "radar ring"
+  },
+  "colors": [
+   "#7d5427",
+   "#18b3a2",
+   "#ffe04a",
+   "#3c2814"
+  ],
+  "food": "Red Roots",
+  "size": 1.3,
+  "stats": {
+   "hp": 112,
+   "atk": 23,
+   "def": 14,
+   "spd": 9
+  },
+  "moves": [
+   {
+    "id": "electric_11_m1",
+    "name": "Ping",
+    "kind": "bolt",
+    "power": 11,
+    "cost": 0,
+    "cool": 0.6,
+    "range": 18,
+    "text": "A small green ring slides off its bill and beeps when it hits.",
+    "stage": 1
+   },
+   {
+    "id": "electric_11_m2",
+    "name": "Shut-Eye Sweep",
+    "kind": "slash",
+    "power": 14,
+    "cost": 10,
+    "cool": 2.6,
+    "range": 3.4,
+    "text": "Eyes closed, it swings its bill left and right and does not miss.",
+    "stage": 1
+   },
+   {
+    "id": "electric_11_m3",
+    "name": "Paddle Crack",
+    "kind": "wave",
+    "power": 22,
+    "cost": 16,
+    "cool": 5.5,
+    "range": 11,
+    "text": "Its tail smacks the ground, and a yellow spark ring jumps out.",
+    "stage": 2
+   },
+   {
+    "id": "electric_11_m4",
+    "name": "Found By Heartbeat",
+    "kind": "trap",
+    "power": 24,
+    "cost": 18,
+    "cool": 8,
+    "range": 18,
+    "text": "A green circle blinks under the target and follows it until it goes off.",
+    "stage": 2
+   },
+   {
+    "id": "electric_11_m5",
+    "name": "Spur Zap",
+    "kind": "slam",
+    "power": 32,
+    "cost": 22,
+    "cool": 7,
+    "range": 3.6,
+    "text": "It rolls over and kicks with both back feet, and the spurs flash.",
+    "stage": 3
+   },
+   {
+    "id": "electric_11_m6",
+    "name": "River Door",
+    "kind": "dash",
+    "power": 0,
+    "cost": 16,
+    "cool": 5,
+    "range": 15,
+    "text": "It dives into the bank as if it were water and comes out of another hole.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "electric_11_f",
+   "name": "There You Are",
+   "kind": "beam",
+   "power": 76,
+   "cost": 60,
+   "cool": 29,
+   "range": 30,
+   "text": "It closes its eyes, everything goes dark, one single green dot blinks, and all its lightning goes there.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Platyping",
+    "look": "A pocket-sized brown puggle with a soft round bill that peeps like a toy."
+   },
+   {
+    "name": "Platypatter",
+    "look": "A tubby, tireless youngster with a tail that sparks when it slips and a bill that points at everything twice."
+   },
+   {
+    "name": "Platypulse",
+    "look": "A golden-brown platypus with a teal bolt-shaped bill, a sparking paddle tail and zapping spurs."
+   }
+  ]
+ },
+ {
+  "id": "electric_12",
+  "name": "Rampere",
+  "title": "the Answer to Thunder",
+  "regions": [
+   "Stormbreak Cliffs",
+   "Frostmantle"
+  ],
+  "time": "any",
+  "temper": "fierce",
+  "story": "One thing about thunder had always annoyed Rampere: it never waited for a reply. So it climbed to the highest ledge of Stormbreak Cliffs, stood up on its back legs and answered. The crack of its horns went out over nine valleys. The storm stopped, and then, very carefully, it thundered back. They have talked like this every summer for forty years, and it seems that the storm is a good deal older than it sounds, and rather lonely.",
+  "personality": "It stares straight at you with yellow eyes until one of you blinks, and it has never been the one. It will share its ledge with anybody who climbed up by themselves.",
+  "motion": "It hops up cliffs on hooves no wider than a coin, clack, clack, spark, and never looks down. Idle it turns its heavy head so that the coils wind slowly and hum, and it fights as bighorns do: it walks away, turns, rises on its hind legs and falls forward with its whole weight.",
+  "ring": {
+   "look": "Copper wire wound tight in the shape of a ram's horn, and blue sparks run along the last turn.",
+   "motif": "copper coil horn"
+  },
+  "colors": [
+   "#b8683a",
+   "#f3e7d2",
+   "#58b8ff",
+   "#6a3a20"
+  ],
+  "food": "Desert Salt Lick",
+  "size": 2.2,
+  "stats": {
+   "hp": 110,
+   "atk": 29,
+   "def": 20,
+   "spd": 5.5
+  },
+  "moves": [
+   {
+    "id": "electric_12_m1",
+    "name": "Horn Clash",
+    "kind": "charge",
+    "power": 16,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 6,
+    "text": "It rears up, drops, and the crack of its horns echoes off nothing.",
+    "stage": 1
+   },
+   {
+    "id": "electric_12_m2",
+    "name": "Ledge Hop",
+    "kind": "dash",
+    "power": 0,
+    "cost": 10,
+    "cool": 3,
+    "range": 11,
+    "text": "It bounces off two ledges of light and lands behind you.",
+    "stage": 1
+   },
+   {
+    "id": "electric_12_m3",
+    "name": "Static Wool",
+    "kind": "shield",
+    "power": 30,
+    "cost": 18,
+    "cool": 10,
+    "range": 0,
+    "text": "Its fleece stands on end into a big crackling ball.",
+    "stage": 2
+   },
+   {
+    "id": "electric_12_m4",
+    "name": "Arc Weld",
+    "kind": "beam",
+    "power": 26,
+    "cost": 18,
+    "cool": 6,
+    "range": 16,
+    "text": "It stamps, and a blue line of welding fire runs along the ground.",
+    "stage": 2
+   },
+   {
+    "id": "electric_12_m5",
+    "name": "Stand And Fall",
+    "kind": "slam",
+    "power": 38,
+    "cost": 28,
+    "cool": 9,
+    "range": 6,
+    "text": "It stands up as tall as a door, hangs there for a moment and comes down.",
+    "stage": 3
+   },
+   {
+    "id": "electric_12_m6",
+    "name": "Copper Echo",
+    "kind": "wave",
+    "power": 32,
+    "cost": 24,
+    "cool": 8,
+    "range": 18,
+    "text": "It rings its own horns like a bell, and the sound comes back from every side.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "electric_12_f",
+   "name": "Thunder Answers",
+   "kind": "rain",
+   "power": 84,
+   "cost": 60,
+   "cool": 31,
+   "range": 22,
+   "text": "It strikes its horns together once and waits, and the sky, very politely, replies.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Rambutton",
+    "look": "A woolly cream lamb with two copper buttons for horns and hair that stands up when you stroke it."
+   },
+   {
+    "name": "Ramcoil",
+    "look": "A stubborn young ram with half a turn of coil on each side that runs into things to hear the noise."
+   },
+   {
+    "name": "Rampere",
+    "look": "A copper-brown ram with giant coil horns, cream static wool and hooves that weld the rock they stand on."
+   }
+  ]
+ },
+ {
+  "id": "electric_L1",
+  "name": "Brontavis",
+  "title": "the Weather With a Face",
+  "regions": [
+   "Stormbreak Cliffs",
+   "Cogspire"
+  ],
+  "time": "any",
+  "temper": "fierce",
+  "story": "Nobody on Stormbreak Cliffs can remember a day without thunder, and the reason is asleep on the top stack. When Brontavis turns over, it rains in three counties. Once, long ago, a sea monster dragged the harbour bell off into the deep, and the bird went down after it, wings and lightning and all. It came up three days later, soaked, with the bell in its claws and a look on its mask that nobody has dared to ask about. Each year on that date it flies very low over the town, once, to hear it ring.",
+  "personality": "It looks at small things for a long time, as if from very high up. It never blinks first, and when it does blink there is a flash.",
+  "motion": "It walks heavily, wings half spread, leaving wet prints that steam, and it takes off with a single beat that arrives in your chest before you hear it. Idle rain runs off its tail feathers without stopping while the cloud under its wings turns slowly, and it attacks as an eagle would if an eagle were a storm front.",
+  "ring": {
+   "look": "A dark ring of rolling thundercloud with small gold bolts that jump across the middle.",
+   "motif": "thundercloud ring"
+  },
+  "colors": [
+   "#1d2a4f",
+   "#ffffff",
+   "#f7c83a",
+   "#5f79b8"
+  ],
+  "food": "Snowdrift Berries",
+  "size": 7.5,
+  "stats": {
+   "hp": 184,
+   "atk": 46,
+   "def": 22,
+   "spd": 11
+  },
+  "moves": [
+   {
+    "id": "electric_L1_m1",
+    "name": "Wing Clap",
+    "kind": "wave",
+    "power": 22,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 9,
+    "text": "Its wings meet once in front of it, and that is the thunder.",
+    "stage": 1
+   },
+   {
+    "id": "electric_L1_m2",
+    "name": "Lightning Glance",
+    "kind": "bolt",
+    "power": 28,
+    "cost": 14,
+    "cool": 3.2,
+    "range": 30,
+    "text": "It blinks, and a white bolt stands where it was looking.",
+    "stage": 1
+   },
+   {
+    "id": "electric_L1_m3",
+    "name": "Rain Tail",
+    "kind": "slash",
+    "power": 36,
+    "cost": 22,
+    "cool": 6,
+    "range": 9,
+    "text": "Its long wet tail sweeps round like a curtain of hard rain.",
+    "stage": 2
+   },
+   {
+    "id": "electric_L1_m4",
+    "name": "Bring Back The Bell",
+    "kind": "grab",
+    "power": 42,
+    "cost": 28,
+    "cool": 9,
+    "range": 12,
+    "text": "It drops, takes the target in both claws and goes straight up.",
+    "stage": 2
+   },
+   {
+    "id": "electric_L1_m5",
+    "name": "Storm Front",
+    "kind": "shield",
+    "power": 52,
+    "cost": 28,
+    "cool": 13,
+    "range": 0,
+    "text": "It folds its wings in front of itself, and they are a wall of black cloud.",
+    "stage": 3
+   },
+   {
+    "id": "electric_L1_m6",
+    "name": "Three Counties",
+    "kind": "rain",
+    "power": 54,
+    "cost": 36,
+    "cool": 11,
+    "range": 28,
+    "text": "It turns its head slowly, and lightning walks across the arena behind its eyes.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "electric_L1_f",
+   "name": "The Day Without Thunder",
+   "kind": "beam",
+   "power": 120,
+   "cost": 70,
+   "cool": 35,
+   "range": 34,
+   "text": "All the noise in the world stops, its mask lifts, and everything that thunder ever held back comes out in one white line.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Brontuft",
+    "look": "A round, damp chick with a tiny white mask and a private raincloud that follows it about."
+   },
+   {
+    "name": "Brontalon",
+    "look": "A big-footed youngster with one wing of feathers and one mostly of fog, surprised by its own hiccups of thunder."
+   },
+   {
+    "name": "Brontavis",
+    "look": "A vast thunderbird with wings of storm cloud and lightning feathers, a mask face and a tail of falling rain."
+   }
+  ]
+ },
+ {
+  "id": "electric_L2",
+  "name": "Octempest",
+  "title": "the Horse the Storm Came In On",
+  "regions": [
+   "Goldgrass Plains",
+   "Stormbreak Cliffs"
+  ],
+  "time": "night",
+  "temper": "proud",
+  "story": "The storm god climbed down for a drink at an inn on the Goldgrass Plains, tied his horse outside, and never came back. Some say that he found it warm in there and stayed. Octempest waited one hundred years at the same post, in all weathers, most of which were its own. Then a stable girl who was afraid of everything except horses untied the knot and said sorry that nobody had done it sooner. It goes wherever it likes now, eight legs and all, and once a year it still walks past the inn and looks in at the window.",
+  "personality": "It stands quite still, but its eight hooves cannot agree to, and they shift and spark in turn. It will not be led, but if you walk it will walk beside you.",
+  "motion": "Its gallop is a rolling wave of eight legs, front to back, so that some part of it is always in the air and some part always landing. Idle its mane rumbles and piles up like a thunderhead while the headlight eyes sweep the dark, and it attacks by not stopping: once through, a long skidding turn, and through again.",
+  "ring": {
+   "look": "A harness band of dark blue leather that is really cloud, with lightning for the stitches and eight small gold horseshoes.",
+   "motif": "lightning harness"
+  },
+  "colors": [
+   "#1a2350",
+   "#f5f8ff",
+   "#ffdf2e",
+   "#7f93d8"
+  ],
+  "food": "Honey Oats",
+  "size": 4,
+  "stats": {
+   "hp": 202,
+   "atk": 41,
+   "def": 26,
+   "spd": 12
+  },
+  "moves": [
+   {
+    "id": "electric_L2_m1",
+    "name": "Eight Hooves",
+    "kind": "slam",
+    "power": 23,
+    "cost": 0,
+    "cool": 1.1,
+    "range": 5,
+    "text": "It rears, and eight hooves come down one after another like a drum fill.",
+    "stage": 1
+   },
+   {
+    "id": "electric_L2_m2",
+    "name": "Flash Step",
+    "kind": "dash",
+    "power": 0,
+    "cost": 12,
+    "cool": 3,
+    "range": 18,
+    "text": "It turns into a line of light and is already at the other end of it.",
+    "stage": 1
+   },
+   {
+    "id": "electric_L2_m3",
+    "name": "Headlights",
+    "kind": "beam",
+    "power": 36,
+    "cost": 20,
+    "cool": 6,
+    "range": 28,
+    "text": "Both its eyes go on at once, and the road in front of it burns white.",
+    "stage": 2
+   },
+   {
+    "id": "electric_L2_m4",
+    "name": "Untied",
+    "kind": "buff",
+    "power": 0,
+    "cost": 20,
+    "cool": 13,
+    "range": 0,
+    "text": "The knot in its harness falls open, and its mane goes up like a storm at sea.",
+    "stage": 2
+   },
+   {
+    "id": "electric_L2_m5",
+    "name": "Through And Through Again",
+    "kind": "charge",
+    "power": 50,
+    "cost": 30,
+    "cool": 8,
+    "range": 30,
+    "text": "It runs through the target, throws sparks in the turn and comes back the same way.",
+    "stage": 3
+   },
+   {
+    "id": "electric_L2_m6",
+    "name": "A Hundred Years Of Weather",
+    "kind": "rain",
+    "power": 50,
+    "cost": 36,
+    "cool": 11,
+    "range": 26,
+    "text": "Hail, wind and lightning that it had been saving up fall all together.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "electric_L2_f",
+   "name": "Nobody Holds The Reins",
+   "kind": "charge",
+   "power": 118,
+   "cost": 70,
+   "cool": 34,
+   "range": 38,
+   "text": "The road turns to lightning, thunder rolls out under eight hooves, and it crosses the arena faster than the light it is made of.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Octofoal",
+    "look": "A night-blue foal in a hopeless tangle of eight legs, with a curl of cloud between its ears."
+   },
+   {
+    "name": "Octotrot",
+    "look": "A tall colt that has learned to use six of its legs and lets the last two float, with a mane that rains on it."
+   },
+   {
+    "name": "Octempest",
+    "look": "A mighty storm stallion with eight legs of lightning, a mane of thunderhead and eyes like headlights."
+   }
+  ]
+ }
+]

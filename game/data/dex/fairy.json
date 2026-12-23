@@ -1,0 +1,1764 @@
+[
+ {
+  "id": "fairy_01",
+  "name": "Lapelune",
+  "title": "the Midsummer Dancer",
+  "regions": [
+   "Bloomvale",
+   "Elderwood"
+  ],
+  "time": "night",
+  "temper": "proud",
+  "story": "On midsummer night a miller's daughter in Bloomvale followed music up to the top meadow. There was no band, only a white rabbit dancing inside a ring of mushrooms. She clapped, and the rabbit froze, because nobody had ever clapped before. Lapelune has danced there every clear night since, a little better each time, and always looks up at the end to see if anyone came.",
+  "personality": "It holds every pose one beat too long, chin high, as if a full theatre were watching. Rude noise offends it, and it answers with a slow stare and then a very fast kick.",
+  "motion": "It walks on its toes and runs in zigzags, its ears trailing half a second behind like ribbons in water. At rest it sits up, pulls one ear down and washes it with both paws; to attack it spins on one hind foot and lets the ears and the other foot do the cutting.",
+  "ring": {
+   "look": "A hoop of pale twisted stem where tiny glowing mushrooms and rose petals grow, and the whole wreath turns slowly around the finger.",
+   "motif": "a fairy ring of mushrooms and petals"
+  },
+  "colors": [
+   "#fbf6f7",
+   "#f08fb4",
+   "#8b5fc7",
+   "#4a2a86",
+   "#f0c659"
+  ],
+  "food": "clover dipped in moon honey",
+  "size": 1.7,
+  "stats": {
+   "hp": 100,
+   "atk": 27,
+   "def": 10,
+   "spd": 10
+  },
+  "moves": [
+   {
+    "id": "fairy_01_m1",
+    "name": "Ribbon Flick",
+    "kind": "slash",
+    "power": 14,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 4,
+    "text": "Both long ears whip round and leave two pink ribbons of light hanging in the air.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_01_m2",
+    "name": "Binky Twirl",
+    "kind": "dash",
+    "power": 12,
+    "cost": 8,
+    "cool": 3.5,
+    "range": 10,
+    "text": "It leaps, twists in mid-air the way happy rabbits do, and lands behind you in a puff of petals.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_01_m3",
+    "name": "Meadow Thump",
+    "kind": "slam",
+    "power": 25,
+    "cost": 14,
+    "cool": 5,
+    "range": 6,
+    "text": "One hind foot beats the ground and a circle of glowing mushrooms jumps up around it.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_01_m4",
+    "name": "Mushroom Toss",
+    "kind": "volley",
+    "power": 22,
+    "cost": 14,
+    "cool": 4.5,
+    "range": 22,
+    "text": "Five bright mushroom caps lift off its hoop and fly out one after another, spinning.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_01_m5",
+    "name": "Parasol Gown",
+    "kind": "shield",
+    "power": 30,
+    "cost": 18,
+    "cool": 11,
+    "range": 0,
+    "text": "It turns so fast that the gown opens like a parasol and shots slide off the petals.",
+    "stage": 3
+   },
+   {
+    "id": "fairy_01_m6",
+    "name": "One Dance Only",
+    "kind": "trap",
+    "power": 20,
+    "cost": 18,
+    "cool": 9,
+    "range": 12,
+    "text": "A mushroom ring grows under your feet, and your feet start to dance without asking you.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fairy_01_f",
+   "name": "The Last Waltz",
+   "kind": "burst",
+   "power": 72,
+   "cost": 60,
+   "cool": 30,
+   "range": 14,
+   "text": "Moonlight fills one huge fairy ring, it dances through every foe inside, and on its final bow all the petals burst at once.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Lapelin",
+    "look": "A palm-sized white kit with ears so long that it trips on them, one petal stuck to its chest and one small mushroom that follows it about."
+   },
+   {
+    "name": "Lapelisse",
+    "look": "Its legs grow before the rest of it does, the petals make a short uneven skirt, and it practises turns that mostly end in the grass."
+   },
+   {
+    "name": "Lapelune",
+    "look": "Ribbon-long ears float above a ruff of petals and a flowing gown of fur, tall hind legs carry it like a dancer, and a hoop of glowing mushrooms turns around it."
+   }
+  ]
+ },
+ {
+  "id": "fairy_02",
+  "name": "Chrysalora",
+  "title": "the Rose Window Queen",
+  "regions": [
+   "Bloomvale",
+   "Goldgrass Plains"
+  ],
+  "time": "day",
+  "temper": "proud",
+  "story": "A glassmaker in Bloomvale spent forty years on a round window for a chapel that was never built. When his eyes began to fail, he laid the coloured pieces in the long grass and went home. In spring they had wings. Chrysalora comes to his windowsill at breakfast and opens very slowly, because it wants him to see every colour from his chair.",
+  "personality": "It treats each flower as a throne and waits for you to bow first. When something interests it, it steps on the thing with two careful feet, because that is how it tastes.",
+  "motion": "It flies in soft dips and lifts, never in a straight line, and folds all four wings shut the moment it lands. At rest it opens and closes them slowly to warm them until the full rose window shows; to attack it snaps them wide and the window flares.",
+  "ring": {
+   "look": "Four curved panes of stained glass set in dark lead make a perfect round window, and coloured light slides over your knuckles when you move.",
+   "motif": "a rose window made by four wings"
+  },
+  "colors": [
+   "#d8329b",
+   "#ff9e7a",
+   "#2cc4bd",
+   "#5a1f5e",
+   "#fff0d6"
+  ],
+  "food": "nectar from flowers opened that morning",
+  "size": 1.5,
+  "stats": {
+   "hp": 96,
+   "atk": 30,
+   "def": 9,
+   "spd": 9
+  },
+  "moves": [
+   {
+    "id": "fairy_02_m1",
+    "name": "Nectar Needle",
+    "kind": "bolt",
+    "power": 15,
+    "cost": 6,
+    "cool": 1.6,
+    "range": 18,
+    "text": "Its curled tongue of light unrolls, pricks you and rolls up again as if nothing had happened.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_02_m2",
+    "name": "Hem of Colour",
+    "kind": "slash",
+    "power": 14,
+    "cost": 0,
+    "cool": 1,
+    "range": 4,
+    "text": "It sweeps past and the edge of one wing leaves a magenta cut in the air.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_02_m3",
+    "name": "Wing Fanfare",
+    "kind": "wave",
+    "power": 24,
+    "cost": 18,
+    "cool": 7,
+    "range": 14,
+    "text": "The wings snap open and a wall of coloured scales rolls forward like a curtain.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_02_m4",
+    "name": "Nectar Court",
+    "kind": "heal",
+    "power": 26,
+    "cost": 22,
+    "cool": 13,
+    "range": 9,
+    "text": "Flowers open in a circle, lean towards its friends and let go of small golden drops.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_02_m5",
+    "name": "Glass Sunday",
+    "kind": "beam",
+    "power": 34,
+    "cost": 28,
+    "cool": 9,
+    "range": 26,
+    "text": "The four wings lock into a wheel of glass and the sun pours through it in one thick striped beam.",
+    "stage": 3
+   },
+   {
+    "id": "fairy_02_m6",
+    "name": "Royal Passage",
+    "kind": "summon",
+    "power": 26,
+    "cost": 26,
+    "cool": 13,
+    "range": 16,
+    "text": "A river of small bright butterflies passes through the arena and carries off everything that is not standing firm.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fairy_02_f",
+   "name": "The Unbuilt Chapel",
+   "kind": "beam",
+   "power": 74,
+   "cost": 60,
+   "cool": 32,
+   "range": 24,
+   "text": "Walls of coloured light rise around the foe, the round window fits into place above, and all of its colours arrive together.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Chrysalie",
+    "look": "A round fuzzy body with a caterpillar's tummy, wings no bigger than two petals, and huge eyes that look surprised by everything."
+   },
+   {
+    "name": "Chrysabel",
+    "look": "The wings have opened but are still soft and creased, so it flies sideways, and two bent antennae make a crown that keeps slipping."
+   },
+   {
+    "name": "Chrysalora",
+    "look": "Four great wings hang like a queen's gown and join into a round window, crown antennae rise above a tiny face, and the eyes are old and wise."
+   }
+  ]
+ },
+ {
+  "id": "fairy_03",
+  "name": "Velvalier",
+  "title": "the Knight of the Clover Field",
+  "regions": [
+   "Goldgrass Plains",
+   "Bloomvale"
+  ],
+  "time": "day",
+  "temper": "proud",
+  "story": "The clover field was to be ploughed on Monday. On Sunday evening one bumblebee landed on the farmer's nose, saluted, and stayed there. Neither of them moved for an hour. The field is still clover, and Velvalier patrols it from the first warm morning to the last, hoping to find a queen worth kneeling to.",
+  "personality": "It salutes everything, including gates and cows, and gets back in line if it bumps into you. Before a fight it shivers all over, which looks like fear and is really the engine warming up.",
+  "motion": "It flies low and heavy with its legs hanging, bumps flowers on purpose and turns like a small loaded cart. At rest it combs pollen from its ruff with one leg; to attack it lowers its head, shivers until it hums, and drives the lance sting forward.",
+  "ring": {
+   "look": "A soft gold band wrapped in black velvet, topped with a tiny crown woven from living clover flowers that hum when a friend is near.",
+   "motif": "a crown of clover"
+  },
+  "colors": [
+   "#f2ad2e",
+   "#4b1f3d",
+   "#8e2f62",
+   "#fff1d0",
+   "#c9e6ea"
+  ],
+  "food": "red clover pollen, packed in both pockets",
+  "size": 1.3,
+  "stats": {
+   "hp": 112,
+   "atk": 28,
+   "def": 15,
+   "spd": 7
+  },
+  "moves": [
+   {
+    "id": "fairy_03_m1",
+    "name": "Clover Joust",
+    "kind": "charge",
+    "power": 20,
+    "cost": 10,
+    "cool": 4,
+    "range": 13,
+    "text": "It tucks in its legs and flies flat over the grass, lance first, leaving a gold line behind.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_03_m2",
+    "name": "Squire's Tap",
+    "kind": "slash",
+    "power": 14,
+    "cost": 0,
+    "cool": 1,
+    "range": 3.5,
+    "text": "The sting taps you once on each shoulder, and the second tap is not friendly.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_03_m3",
+    "name": "Buzz Loose",
+    "kind": "burst",
+    "power": 24,
+    "cost": 18,
+    "cool": 7,
+    "range": 7,
+    "text": "It hums one deep note until every flower nearby shakes loose a bang of golden pollen.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_03_m4",
+    "name": "Pauldron Wall",
+    "kind": "shield",
+    "power": 34,
+    "cost": 18,
+    "cool": 11,
+    "range": 0,
+    "text": "The petal shoulders fold forward into a round shield with a clover crest.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_03_m5",
+    "name": "Warm the Engine",
+    "kind": "buff",
+    "power": 0,
+    "cost": 14,
+    "cool": 14,
+    "range": 0,
+    "text": "It shivers faster and faster until the air around it glows gold and its next hits land harder.",
+    "stage": 3
+   },
+   {
+    "id": "fairy_03_m6",
+    "name": "Pollen Lances",
+    "kind": "rain",
+    "power": 30,
+    "cost": 26,
+    "cool": 10,
+    "range": 18,
+    "text": "A cloud of pollen climbs, hardens into small gold lances and drops in neat rows.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fairy_03_f",
+   "name": "For the Field",
+   "kind": "charge",
+   "power": 76,
+   "cost": 60,
+   "cool": 30,
+   "range": 20,
+   "text": "The whole meadow bows, a clover crown lights over its head, and it crosses the arena in one long golden joust.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Velvabee",
+    "look": "A round ball of plum and gold fluff with two wings that look far too small, and a clover leaf that it holds like a shield."
+   },
+   {
+    "name": "Velvasquire",
+    "look": "Petal plates sit crooked on its shoulders, the lance is longer than its body, and it falls forward whenever it salutes."
+   },
+   {
+    "name": "Velvalier",
+    "look": "Petal pauldrons fit close over velvet fur, a gold pollen ruff frames the face, glass wings beat behind it, and the sting is a polished lance."
+   }
+  ]
+ },
+ {
+  "id": "fairy_04",
+  "name": "Wrenaria",
+  "title": "the Voice in the Garden",
+  "regions": [
+   "Bloomvale",
+   "Elderwood"
+  ],
+  "time": "day",
+  "temper": "curious",
+  "story": "Before an egg hatches, Wrenaria sings one secret note to it through the shell, and only a chick that sings it back is fed. One spring a cuckoo's chick in a Bloomvale hedge heard the note by accident. It sang it back, loudly and badly, and was fed with all the others. Now the little singer stops every traveller and asks for a song, in case they are family too.",
+  "personality": "It answers every sound it hears, first correctly and then with improvements. When it is pleased it brings you one petal and watches your face very closely.",
+  "motion": "It never walks; it bounces on both feet with the fan tail standing straight up, flicking left and right with each hop. At rest it carries a petal in its beak and turns to show its best side; to attack it puffs its throat, leans back and throws the note.",
+  "ring": {
+   "look": "A slim silver band with seven enamel petals standing round it, and each one rings a different clear note when touched.",
+   "motif": "a ring of petals that sing"
+  },
+  "colors": [
+   "#2f7be0",
+   "#6f3fc4",
+   "#ffffff",
+   "#14204a",
+   "#8fd0ff"
+  ],
+  "food": "garden spiders and candied violets",
+  "size": 0.8,
+  "stats": {
+   "hp": 90,
+   "atk": 31,
+   "def": 8,
+   "spd": 10
+  },
+  "moves": [
+   {
+    "id": "fairy_04_m1",
+    "name": "First Note",
+    "kind": "bolt",
+    "power": 15,
+    "cost": 5,
+    "cool": 1.5,
+    "range": 24,
+    "text": "One clear blue note leaves its beak as a small hoop and rings when it hits.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_04_m2",
+    "name": "Hedge Hop",
+    "kind": "dash",
+    "power": 11,
+    "cost": 8,
+    "cool": 3,
+    "range": 9,
+    "text": "It bounces three times too quickly to follow and is suddenly on your other side.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_04_m3",
+    "name": "Court Aria",
+    "kind": "wave",
+    "power": 24,
+    "cost": 18,
+    "cool": 7,
+    "range": 15,
+    "text": "The petal ring opens and the song rolls out in visible lines, like ripples lying on their side.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_04_m4",
+    "name": "Secret Password",
+    "kind": "buff",
+    "power": 0,
+    "cost": 14,
+    "cool": 13,
+    "range": 9,
+    "text": "It sings one private note, and every friend who knows it lights up azure.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_04_m5",
+    "name": "Seven Petal Scale",
+    "kind": "volley",
+    "power": 26,
+    "cost": 18,
+    "cool": 5,
+    "range": 22,
+    "text": "Seven petals fly up the scale, each one ringing higher and hitting harder than the last.",
+    "stage": 3
+   },
+   {
+    "id": "fairy_04_m6",
+    "name": "Gift of a Petal",
+    "kind": "trap",
+    "power": 20,
+    "cost": 16,
+    "cool": 9,
+    "range": 14,
+    "text": "It lays a violet petal at your feet, bows, and the petal closes round you like a hand.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fairy_04_f",
+   "name": "Everyone Is Family",
+   "kind": "wave",
+   "power": 70,
+   "cost": 60,
+   "cool": 29,
+   "range": 18,
+   "text": "It sings, the whole garden sings back, and the answer crosses the arena as one enormous wall of sound and petals.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Wrenlet",
+    "look": "A blue pom-pom on toothpick legs, with a beak that is always open and a tail like one short stick."
+   },
+   {
+    "name": "Wrenelle",
+    "look": "The tail has three petals and leans to one side, the jewel mask is half painted, and its voice cracks on every high note."
+   },
+   {
+    "name": "Wrenaria",
+    "look": "A bright jewel mask, cape feathers over the shoulders, a tall fan tail of petals, and a ring of petals that floats before its throat when it sings."
+   }
+  ]
+ },
+ {
+  "id": "fairy_05",
+  "name": "Dormioche",
+  "title": "the Baker of Dreams",
+  "regions": [
+   "Elderwood",
+   "Bloomvale"
+  ],
+  "time": "night",
+  "temper": "shy",
+  "story": "The bakery at the edge of Elderwood opens at five, and the baker has not lit the oven himself for nine years. He used to think he did it in his sleep. Then one cold morning he found the flour bin snoring. Dormioche bakes what people dreamed about, leaves it on the counter and wants just one thing for it, a quiet corner until April.",
+  "personality": "It yawns in the middle of everything, including fights, and apologises with a small bow. If you look sad it will hold a warm bun against your hand until you take it.",
+  "motion": "It climbs and creeps with its round belly close to the ground, one paw always testing the next step. At rest it curls up with the thistle tail over its nose and rocks as it breathes; to attack it wakes with a start and throws whatever it was dreaming of.",
+  "ring": {
+   "look": "A soft golden band that looks exactly like a tiny glazed doughnut, warm to the touch, with a sleeping tail curled round it.",
+   "motif": "a sleeping curl, soft as a doughnut"
+  },
+  "colors": [
+   "#d9a566",
+   "#f2828f",
+   "#a9e3c6",
+   "#7a4a2b",
+   "#fff3df"
+  ],
+  "food": "hazelnuts and warm crumbs",
+  "size": 0.9,
+  "stats": {
+   "hp": 128,
+   "atk": 20,
+   "def": 18,
+   "spd": 6
+  },
+  "moves": [
+   {
+    "id": "fairy_05_m1",
+    "name": "Warm Bun",
+    "kind": "bolt",
+    "power": 14,
+    "cost": 5,
+    "cool": 1.8,
+    "range": 20,
+    "text": "A glowing bun flies in a high arc and bursts into sweet hot steam.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_05_m2",
+    "name": "Five More Minutes",
+    "kind": "buff",
+    "power": 0,
+    "cost": 10,
+    "cool": 12,
+    "range": 0,
+    "text": "It curls into a ball and dozes, and a strawberry-pink glow builds up around it.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_05_m3",
+    "name": "Honey Drowse",
+    "kind": "pool",
+    "power": 18,
+    "cost": 16,
+    "cool": 9,
+    "range": 11,
+    "text": "A puddle of golden dream syrup spreads out, and whoever steps in moves as if through sleep.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_05_m4",
+    "name": "Dough Drop",
+    "kind": "slam",
+    "power": 26,
+    "cost": 14,
+    "cool": 6,
+    "range": 6,
+    "text": "It hugs its tail, puffs up like rising dough and lands on you softly and very heavily.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_05_m5",
+    "name": "Midnight Batch",
+    "kind": "heal",
+    "power": 30,
+    "cost": 24,
+    "cool": 14,
+    "range": 10,
+    "text": "Small lanterns float to each friend carrying something fresh from the oven.",
+    "stage": 3
+   },
+   {
+    "id": "fairy_05_m6",
+    "name": "Winter Nest",
+    "kind": "shield",
+    "power": 36,
+    "cost": 18,
+    "cool": 12,
+    "range": 0,
+    "text": "Honeysuckle and thistle-down wind round it until there is only a snoring ball nobody can open.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fairy_05_f",
+   "name": "Everybody's Breakfast",
+   "kind": "rain",
+   "power": 66,
+   "cost": 60,
+   "cool": 32,
+   "range": 18,
+   "text": "A giant oven door opens in the night sky and a whole town's dreams tumble out, golden, round and heavy.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Dormini",
+    "look": "A thumb-sized ball of biscuit fur, fast asleep under an acorn cup, with a tail like one thistle seed."
+   },
+   {
+    "name": "Dormuffin",
+    "look": "The mushroom hood is two sizes too big and slides over its eyes, and it carries a lantern that it keeps forgetting to light."
+   },
+   {
+    "name": "Dormioche",
+    "look": "A mushroom-cap hood sits neatly on round ears, a thistle-down tail wraps the body like a scarf, and a tiny lantern swings from its paw."
+   }
+  ]
+ },
+ {
+  "id": "fairy_06",
+  "name": "Nuvelaine",
+  "title": "the Forty-First Sheep",
+  "regions": [
+   "Bloomvale",
+   "Goldgrass Plains"
+  ],
+  "time": "any",
+  "temper": "calm",
+  "story": "If you cannot sleep, count sheep. One, two, three, over the gate in Bloomvale they go. Somewhere near the forty-first you may notice that this one has stopped on top of the gate and is counting you. Nuvelaine wants to know how many people are still awake, and it will not lie down until the number is none.",
+  "personality": "It stands very close and breathes slowly until you breathe slowly too. It cannot be hurried, and it chews while it thinks about whether you deserve an answer.",
+  "motion": "It ambles in small steps while the wool sways a moment later, like a cloud on legs, and all its ribbon bells ring softly. At rest it folds its front knees first, sinks into its own fleece and blinks one eye at a time; to attack it backs up three steps, drops the curled horns and bounds.",
+  "ring": {
+   "look": "Two candy-striped horns curl round and meet in a full circle, tied with a mint ribbon and one tiny bell.",
+   "motif": "two horns curled into perfect circles"
+  },
+  "colors": [
+   "#ffd3df",
+   "#fff7ee",
+   "#a5e2c3",
+   "#c79ae0",
+   "#f4c95d"
+  ],
+  "food": "mint and meadow flowers",
+  "size": 1.8,
+  "stats": {
+   "hp": 138,
+   "atk": 18,
+   "def": 20,
+   "spd": 5
+  },
+  "moves": [
+   {
+    "id": "fairy_06_m1",
+    "name": "Over the Gate",
+    "kind": "charge",
+    "power": 18,
+    "cost": 8,
+    "cool": 4,
+    "range": 12,
+    "text": "It skips over a gate that is not there and lands on you wool first.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_06_m2",
+    "name": "Counting Bell",
+    "kind": "bolt",
+    "power": 13,
+    "cost": 4,
+    "cool": 1.6,
+    "range": 20,
+    "text": "A ribbon bell swings and one round pink note floats out with a number inside it.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_06_m3",
+    "name": "Pillow Meadow",
+    "kind": "trap",
+    "power": 18,
+    "cost": 16,
+    "cool": 9,
+    "range": 12,
+    "text": "The ground puffs up into soft blossom wool, and your legs sink in to the knee.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_06_m4",
+    "name": "Cloud Fleece",
+    "kind": "shield",
+    "power": 38,
+    "cost": 18,
+    "cool": 11,
+    "range": 0,
+    "text": "The fleece swells to twice its size and every blow vanishes into it without a sound.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_06_m5",
+    "name": "Candy Butt",
+    "kind": "slam",
+    "power": 28,
+    "cost": 16,
+    "cool": 6,
+    "range": 6,
+    "text": "The two curled horns glow, swing down together and leave a pair of perfect circles in the ground.",
+    "stage": 3
+   },
+   {
+    "id": "fairy_06_m6",
+    "name": "Shepherd's Hush",
+    "kind": "heal",
+    "power": 30,
+    "cost": 24,
+    "cool": 14,
+    "range": 10,
+    "text": "Soft mint light settles on its friends like a blanket being pulled up.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fairy_06_f",
+   "name": "Until There Are None",
+   "kind": "summon",
+   "power": 66,
+   "cost": 60,
+   "cool": 32,
+   "range": 18,
+   "text": "A hundred dream sheep leap one after another over the foe, faster and faster, and the last one does not jump over.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Nuvelamb",
+    "look": "A wobbling puff of pink wool with four thin legs, a bell bigger than its nose and eyes already half shut."
+   },
+   {
+    "name": "Nuvelette",
+    "look": "Buds and blossoms push through a fleece that has grown in every direction, and the first candy horns stick out like handlebars."
+   },
+   {
+    "name": "Nuvelaine",
+    "look": "Blossom clouds of wool float round a calm face with starry sleepy eyes, the candy horns curl into two whole rings, and ribbon bells hang at the neck."
+   }
+  ]
+ },
+ {
+  "id": "fairy_07",
+  "name": "Selkarine",
+  "title": "the Pearl Diver of the Cliffs",
+  "regions": [
+   "Stormbreak Cliffs",
+   "Lanternport"
+  ],
+  "time": "any",
+  "temper": "curious",
+  "story": "A fisher under Stormbreak Cliffs found a grey coat on the rocks, soft as water, and knew the old tale. Hide the coat, and the sea must stay with you. The fisher folded it neatly, put a loaf of bread on top and went home. The next night a pearl as big as a pumpkin was waiting by the boat, and Selkarine has been watching the harbour lights since then, trying to work out which house bakes the bread.",
+  "personality": "It pops up exactly where you are not looking and pretends it was there all along. It will do any trick twice, but only if you laugh the first time.",
+  "motion": "On land it bounces along on its belly in quick ripples; in water it rolls, glides upside down and turns without seeming to try. At rest it balances the great pearl on its nose and claps when it stays; to attack it coils, bursts up through the surface and lets the pearl fly.",
+  "ring": {
+   "look": "A band of mother-of-pearl holding one large moon-white pearl that never sits still; it rolls all the way round and always comes back to the top.",
+   "motif": "a great pearl balanced on a nose"
+  },
+  "colors": [
+   "#f4eef0",
+   "#7fd6d2",
+   "#f3a9bd",
+   "#5f7f9c",
+   "#ffe7b8"
+  ],
+  "food": "silver herring and sea lettuce",
+  "size": 2.3,
+  "stats": {
+   "hp": 124,
+   "atk": 25,
+   "def": 13,
+   "spd": 8
+  },
+  "moves": [
+   {
+    "id": "fairy_07_m1",
+    "name": "Nose Ball",
+    "kind": "bolt",
+    "power": 16,
+    "cost": 6,
+    "cool": 1.8,
+    "range": 22,
+    "text": "It bumps the pearl off its nose, the pearl hits you and bounces straight back.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_07_m2",
+    "name": "Flipper Applause",
+    "kind": "slash",
+    "power": 14,
+    "cost": 0,
+    "cool": 1,
+    "range": 3.5,
+    "text": "Two quick claps of its flippers send out two flat fans of foam.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_07_m3",
+    "name": "Under and Over",
+    "kind": "dash",
+    "power": 13,
+    "cost": 9,
+    "cool": 3.5,
+    "range": 11,
+    "text": "It dives into the ground as if it were water and comes up behind you in a splash.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_07_m4",
+    "name": "Mother-of-Pearl",
+    "kind": "pool",
+    "power": 20,
+    "cost": 16,
+    "cool": 9,
+    "range": 11,
+    "text": "Shining nacre spreads across the floor, and every step on it slides.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_07_m5",
+    "name": "Breach and Bow",
+    "kind": "slam",
+    "power": 30,
+    "cost": 18,
+    "cool": 6,
+    "range": 7,
+    "text": "It leaps high out of a wave that was not there and comes down with the whole sea under it.",
+    "stage": 3
+   },
+   {
+    "id": "fairy_07_m6",
+    "name": "Shell Tiara",
+    "kind": "shield",
+    "power": 32,
+    "cost": 18,
+    "cool": 11,
+    "range": 0,
+    "text": "The tiara unfolds into a great scallop shell that shuts around it and gleams.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fairy_07_f",
+   "name": "Give the Sea Its Coat",
+   "kind": "wave",
+   "power": 74,
+   "cost": 60,
+   "cool": 31,
+   "range": 18,
+   "text": "It throws a grey silk coat across the sky, the coat becomes a wave as tall as the cliffs, and the pearl rolls down it like a moon.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Selkit",
+    "look": "A white velvet pup with enormous wet eyes, whiskers full of drops, and one small pearl it will not let anyone hold."
+   },
+   {
+    "name": "Selkadine",
+    "look": "The baby fur comes off in patches with shining nacre beneath, the veil fins are uneven, and the pearl keeps rolling away from it."
+   },
+   {
+    "name": "Selkarine",
+    "look": "Mother-of-pearl skin shines pink and aqua, veil fins trail like silk sleeves, a shell tiara sits on the brow, and a giant pearl balances on the nose."
+   }
+  ]
+ },
+ {
+  "id": "fairy_08",
+  "name": "Quatrefay",
+  "title": "the Four-Leaf Charm",
+  "regions": [
+   "Bloomvale",
+   "Goldgrass Plains"
+  ],
+  "time": "day",
+  "temper": "curious",
+  "story": "The unluckiest boy in Bloomvale had broken the same arm three times and been chased by a goose on his birthday. In May a ladybug landed on his sleeve and stayed for lunch. That afternoon he found his lost shoe, a silver coin and a friend. Quatrefay has no idea that it is lucky and is trying to work out why everybody is so pleased to see it.",
+  "personality": "It climbs to the highest point of whatever it is on, looks around and is delighted. When startled it falls flat on its back with its legs folded, then peeks.",
+  "motion": "It trots on six quick legs and always goes up, up a stem, up an arm, up you. At rest it lifts its clover wing cases, checks the folded gauze below and tucks one corner back in; to attack it opens them with a click and shoots off like a flipped coin.",
+  "ring": {
+   "look": "Four enamel clover leaves joined at the tips make a small green hoop, and one red heart-shaped spot moves to a new leaf each day.",
+   "motif": "a four-leaf clover charm"
+  },
+  "colors": [
+   "#e0263a",
+   "#ffffff",
+   "#4caf50",
+   "#1d1a22",
+   "#ffd96b"
+  ],
+  "food": "rose greenfly, about a hundred a day",
+  "size": 1.0,
+  "stats": {
+   "hp": 104,
+   "atk": 24,
+   "def": 18,
+   "spd": 8
+  },
+  "moves": [
+   {
+    "id": "fairy_08_m1",
+    "name": "Lucky Bump",
+    "kind": "charge",
+    "power": 17,
+    "cost": 8,
+    "cool": 4,
+    "range": 12,
+    "text": "It clicks open, whirrs straight at you and hits exactly where you were going to step.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_08_m2",
+    "name": "Heart Spot",
+    "kind": "bolt",
+    "power": 14,
+    "cost": 5,
+    "cool": 1.6,
+    "range": 20,
+    "text": "One heart-shaped spot peels off its back, flips like a coin and stings.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_08_m3",
+    "name": "Fold and Peek",
+    "kind": "shield",
+    "power": 32,
+    "cost": 16,
+    "cool": 10,
+    "range": 0,
+    "text": "It drops flat, closes the clover case tight and peeks out while the blows bounce off.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_08_m4",
+    "name": "Make a Wish",
+    "kind": "buff",
+    "power": 0,
+    "cost": 14,
+    "cool": 13,
+    "range": 9,
+    "text": "A green clover opens above each friend, and for a while every hit finds the soft spot.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_08_m5",
+    "name": "Seven Dots",
+    "kind": "volley",
+    "power": 26,
+    "cost": 18,
+    "cool": 5,
+    "range": 20,
+    "text": "Seven dots fly out in a ring, wait a moment in the air and then all drop at once.",
+    "stage": 3
+   },
+   {
+    "id": "fairy_08_m6",
+    "name": "Clover Shower",
+    "kind": "rain",
+    "power": 30,
+    "cost": 25,
+    "cool": 10,
+    "range": 17,
+    "text": "Four-leaf clovers fall slowly from an empty sky, and the ones that touch you go off like firecrackers.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fairy_08_f",
+   "name": "One in Ten Thousand",
+   "kind": "burst",
+   "power": 70,
+   "cost": 60,
+   "cool": 30,
+   "range": 13,
+   "text": "A giant four-leaf clover grows under the arena, spins like a wheel of fortune, and of course it stops on the foe.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Dotfay",
+    "look": "A shiny red button with one black dot, six tiny feet and a clover sprout standing up from its head."
+   },
+   {
+    "name": "Trefay",
+    "look": "Three clover leaves cover its back where four should be, the gauzy wings stick out at the edges, and it bumps into things cheerfully."
+   },
+   {
+    "name": "Quatrefay",
+    "look": "Four clover-shaped wing cases close over a glossy red body with heart spots, and long gauzy wings unfold beneath them like a veil."
+   }
+  ]
+ },
+ {
+  "id": "fairy_09",
+  "name": "Sorbelline",
+  "title": "the Reef's Sweet Tooth",
+  "regions": [
+   "Coral Shallows"
+  ],
+  "time": "day",
+  "temper": "calm",
+  "story": "This much is certain: it becomes what it eats. A blue sponge on Monday, and by Tuesday it is blue. When a painter's box slid off a boat in the Coral Shallows, all the colours sank to the bottom, and for a week nobody could say where they had gone. Then Sorbelline came up over the reef wearing every one of them, and it is still tasting its way along the coral in search of a colour that has no name.",
+  "personality": "It drifts towards anything bright and hums with its whole skirt when the taste is good. Being slow does not trouble it, because in its experience the interesting things wait.",
+  "motion": "It glides on one long rippling foot, and when it swims the ruffled skirts wave like a dancer's hem. At rest the flower on its back opens and closes with each breath; to attack it rears up, spreads the frills and flicks out stings it borrowed from its dinner.",
+  "ring": {
+   "look": "A ring of soft coloured glass like twisted sugar, with a small sea flower on top that opens in water and shuts when someone is rude.",
+   "motif": "the open flower on its back"
+  },
+  "colors": [
+   "#8a4be0",
+   "#ffe14d",
+   "#ff74b8",
+   "#ffffff",
+   "#35c6e8"
+  ],
+  "food": "blue sponge and stolen stings",
+  "size": 1.2,
+  "stats": {
+   "hp": 114,
+   "atk": 31,
+   "def": 14,
+   "spd": 5
+  },
+  "moves": [
+   {
+    "id": "fairy_09_m1",
+    "name": "Ruffle Sting",
+    "kind": "slash",
+    "power": 14,
+    "cost": 0,
+    "cool": 1.1,
+    "range": 4,
+    "text": "The edge of its skirt ripples past and leaves a line of small pink sparks on you.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_09_m2",
+    "name": "Sugar Horn",
+    "kind": "bolt",
+    "power": 16,
+    "cost": 6,
+    "cool": 2,
+    "range": 20,
+    "text": "A twist of candy light spins off one horn and fizzes when it lands.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_09_m3",
+    "name": "Sherbet Tide",
+    "kind": "pool",
+    "power": 22,
+    "cost": 16,
+    "cool": 9,
+    "range": 12,
+    "text": "A puddle of fizzing lemon and violet spreads out, and it pops and stings underfoot.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_09_m4",
+    "name": "Taste Test",
+    "kind": "grab",
+    "power": 22,
+    "cost": 15,
+    "cool": 7,
+    "range": 5,
+    "text": "It folds its skirts right over you, thinks about the flavour and lets go.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_09_m5",
+    "name": "Borrowed Stings",
+    "kind": "volley",
+    "power": 28,
+    "cost": 18,
+    "cool": 5,
+    "range": 20,
+    "text": "Dozens of tiny coloured darts, all collected from its dinners, shoot from the frills in a fan.",
+    "stage": 3
+   },
+   {
+    "id": "fairy_09_m6",
+    "name": "Gill Bloom",
+    "kind": "heal",
+    "power": 26,
+    "cost": 22,
+    "cool": 13,
+    "range": 8,
+    "text": "The flower on its back opens wide and breathes out a pink cloud that closes cuts.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fairy_09_f",
+   "name": "A Colour With No Name",
+   "kind": "burst",
+   "power": 76,
+   "cost": 60,
+   "cool": 31,
+   "range": 14,
+   "text": "Every stripe on its body drains into the back flower, the world goes grey for one breath, and then a colour nobody has seen fills everything.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Sorblet",
+    "look": "A lemon-yellow drop with two sugar-cube horns and one frill, leaving a trail of tiny bubbles."
+   },
+   {
+    "name": "Sorbranch",
+    "look": "The stripes have run into each other, the skirts are far too long on one side, and the back flower opens whenever it sneezes."
+   },
+   {
+    "name": "Sorbelline",
+    "look": "Layers of ruffled skirts in violet, lemon and pink, tall sugar horns, and a wide flower of feathery gills that stands open on its back."
+   }
+  ]
+ },
+ {
+  "id": "fairy_10",
+  "name": "Cygnereine",
+  "title": "the Queen of the Mirror Canal",
+  "regions": [
+   "The Old Empire",
+   "Duskmoor",
+   "Bloomvale"
+  ],
+  "time": "any",
+  "temper": "proud",
+  "story": "Two swans nested under the marble bridge of the Old Empire, and one winter just one of them came back. In the spring it raised its wings to half a heart, as it always had, and looked down. The still water gave it the other half. Cygnereine keeps the canal quiet for that reason, and a boat may pass if it goes slowly and does not break the picture.",
+  "personality": "It moves as though a long train were being carried behind it, and turns only its neck to look at you. Loud splashing makes it hiss first and forgive later.",
+  "motion": "It slides across the water with nothing moving above the surface, then runs on it with huge slapping steps to take off. At rest it lifts both wings until they make a heart and holds still for its reflection; to attack it rises up and beats down with the hard front edge of the wing.",
+  "ring": {
+   "look": "Two silver swan necks bow towards each other and close the band in the shape of a heart, with a white lily where they touch.",
+   "motif": "two wings that meet in a heart"
+  },
+  "colors": [
+   "#ffffff",
+   "#cfd8e6",
+   "#f7c3cf",
+   "#6f9a72",
+   "#f2a33c"
+  ],
+  "food": "water lily roots and white bread",
+  "size": 2.1,
+  "stats": {
+   "hp": 120,
+   "atk": 29,
+   "def": 12,
+   "spd": 7
+  },
+  "moves": [
+   {
+    "id": "fairy_10_m1",
+    "name": "Silver Pinion",
+    "kind": "slash",
+    "power": 16,
+    "cost": 0,
+    "cool": 1.1,
+    "range": 4,
+    "text": "The stiff front edge of one wing swings down in a silver arc.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_10_m2",
+    "name": "Ripple Curtsy",
+    "kind": "wave",
+    "power": 16,
+    "cost": 10,
+    "cool": 4,
+    "range": 13,
+    "text": "It dips its neck, and a flat ring of water runs out along the ground.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_10_m3",
+    "name": "Running on Glass",
+    "kind": "charge",
+    "power": 24,
+    "cost": 15,
+    "cool": 5.5,
+    "range": 16,
+    "text": "It runs over water that appears under each step, wings beating, and strikes with its breast.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_10_m4",
+    "name": "Folded Tiara",
+    "kind": "shield",
+    "power": 32,
+    "cost": 18,
+    "cool": 11,
+    "range": 0,
+    "text": "Both wings close in front of it like a white gate, and a crown of light holds them shut.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_10_m5",
+    "name": "Lily Train",
+    "kind": "trap",
+    "power": 22,
+    "cost": 18,
+    "cool": 9,
+    "range": 13,
+    "text": "Its gown of water lilies slides out across the floor, and the stems wind round your ankles.",
+    "stage": 3
+   },
+   {
+    "id": "fairy_10_m6",
+    "name": "Half a Heart",
+    "kind": "beam",
+    "power": 34,
+    "cost": 28,
+    "cool": 9,
+    "range": 24,
+    "text": "Its raised wings frame half a heart, the reflection adds the rest, and a pale beam pours from the middle.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fairy_10_f",
+   "name": "The Other Half",
+   "kind": "slam",
+   "power": 76,
+   "cost": 60,
+   "cool": 31,
+   "range": 16,
+   "text": "The arena becomes still water, a second swan rises out of the reflection, and the two come down together, wing to wing.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Cygnip",
+    "look": "A grey ball of fluff with a neck like a question mark, paddling hard and getting nowhere."
+   },
+   {
+    "name": "Cygnelle",
+    "look": "White feathers show between the grey ones, the wings make a heart with a gap in it, and it hisses at frogs to seem taller."
+   },
+   {
+    "name": "Cygnereine",
+    "look": "Pure white wings rise like a tiara and meet in a heart, the neck curves like a sceptre, and a long gown of water lilies trails behind."
+   }
+  ]
+ },
+ {
+  "id": "fairy_11",
+  "name": "Hedgelantine",
+  "title": "the Rose Behind the Hedge",
+  "regions": [
+   "Bloomvale",
+   "Elderwood"
+  ],
+  "time": "night",
+  "temper": "shy",
+  "story": "A note is nailed to a garden gate in Bloomvale. \"Whoever leaves roses on our step every night, thank you, they are lovely, please stop, we have no more jars.\" Under it, in very small muddy footprints, somebody has walked out the word NO. Hedgelantine once spent a hard winter under that step, and it means to pay the rent.",
+  "personality": "It hides behind its own paws and comes out one eye at a time. When a friend is in danger it forgets to be shy, and is embarrassed afterwards.",
+  "motion": "It trundles nose down on quick short legs, snuffling, and stops dead at every sound. At rest it picks up a fallen petal and tries to put it back; to attack it tucks in its nose, becomes a ball of roses and thorns, and rolls.",
+  "ring": {
+   "look": "A thorny green stem is bent into a circle and closed with one red rose, and the thorns lie flat for the person it trusts.",
+   "motif": "a rose wreath with soft thorns"
+  },
+  "colors": [
+   "#fff0dc",
+   "#d42a4a",
+   "#4f9a4a",
+   "#7a1530",
+   "#f7a8b8"
+  ],
+  "food": "fallen apples and beetles",
+  "size": 1.0,
+  "stats": {
+   "hp": 106,
+   "atk": 22,
+   "def": 22,
+   "spd": 6
+  },
+  "moves": [
+   {
+    "id": "fairy_11_m1",
+    "name": "Bramble Roll",
+    "kind": "charge",
+    "power": 17,
+    "cost": 8,
+    "cool": 4,
+    "range": 12,
+    "text": "It curls up and rolls at you, leaving a line of petals and small scratches.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_11_m2",
+    "name": "Thorn Post",
+    "kind": "bolt",
+    "power": 14,
+    "cost": 5,
+    "cool": 1.6,
+    "range": 20,
+    "text": "One thorn flies out with a petal tied to it like a tiny letter.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_11_m3",
+    "name": "Closed Bud",
+    "kind": "shield",
+    "power": 36,
+    "cost": 16,
+    "cool": 10,
+    "range": 0,
+    "text": "It snaps into a ball, and the roses fold shut over it like green armour.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_11_m4",
+    "name": "Hedge in a Hurry",
+    "kind": "trap",
+    "power": 20,
+    "cost": 16,
+    "cool": 9,
+    "range": 12,
+    "text": "A low hedge of briars shoots up around your feet and grows its first flower.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_11_m5",
+    "name": "All Thorns Up",
+    "kind": "burst",
+    "power": 30,
+    "cost": 22,
+    "cool": 8,
+    "range": 7,
+    "text": "Every rose stands straight up at once and a ring of thorns shoots out below them.",
+    "stage": 3
+   },
+   {
+    "id": "fairy_11_m6",
+    "name": "Rosehip Tea",
+    "kind": "heal",
+    "power": 26,
+    "cost": 22,
+    "cool": 13,
+    "range": 8,
+    "text": "A warm red cup of light passes from friend to friend and puts colour in their cheeks.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fairy_11_f",
+   "name": "The Whole Bush",
+   "kind": "burst",
+   "power": 70,
+   "cost": 60,
+   "cool": 31,
+   "range": 13,
+   "text": "It takes one brave breath, and a wall of roses three storeys high opens around it, thorns first and flowers after.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Hedgelin",
+    "look": "A cream-faced bean with a back full of tight green buds, so shy that it is usually seen as a ball."
+   },
+   {
+    "name": "Hedgebriar",
+    "look": "Half of the buds have opened, the thorns point every way, and it stands in front of bigger creatures with its eyes shut."
+   },
+   {
+    "name": "Hedgelantine",
+    "look": "A shy, brave cream face looks out from under a whole bush of open red roses and soft green thorns."
+   }
+  ]
+ },
+ {
+  "id": "fairy_12",
+  "name": "Galabetta",
+  "title": "the Belle of the Lily Pool",
+  "regions": [
+   "Mirefen",
+   "Bloomvale"
+  ],
+  "time": "day",
+  "temper": "fierce",
+  "story": "Every evening at six it meets the most beautiful fish it has ever seen, and every evening they quarrel. The frogs of Mirefen come early for the good seats. One day rain broke up the surface and the other dancer did not appear, so Galabetta leapt at the clouds until they cleared. It would like, one day, to be asked for a dance instead of a duel.",
+  "personality": "It flares at mirrors, puddles and polished spoons, and always believes it won. After a fight it blows a neat nest of bubbles and sulks in the middle of it.",
+  "motion": "It hangs almost still and lets the fins do the talking, then turns so sharply that the gown wraps round it twice. At rest it rises, sips a mouthful of air and lets one bubble go; to attack it flares its gills like a collar, spins and lets three layers of fin cut in turn.",
+  "ring": {
+   "look": "Three thin hoops of violet, crimson and rose gold lie one inside the other and spread like a skirt when you turn your hand.",
+   "motif": "a round gown in full turn"
+  },
+  "colors": [
+   "#6a2fc9",
+   "#c2183f",
+   "#e8a07c",
+   "#2a0f4f",
+   "#ffd9e6"
+  ],
+  "food": "bloodworms, served fresh",
+  "size": 1.5,
+  "stats": {
+   "hp": 98,
+   "atk": 32,
+   "def": 9,
+   "spd": 9
+  },
+  "moves": [
+   {
+    "id": "fairy_12_m1",
+    "name": "First Layer",
+    "kind": "slash",
+    "power": 16,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 4,
+    "text": "It turns on the spot, and the violet hem of its gown cuts a clean circle.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_12_m2",
+    "name": "Quick Curtsy",
+    "kind": "dash",
+    "power": 13,
+    "cost": 8,
+    "cool": 3,
+    "range": 10,
+    "text": "It dips, darts under you and comes up behind with its fins still settling.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_12_m3",
+    "name": "Gill Flare",
+    "kind": "burst",
+    "power": 26,
+    "cost": 18,
+    "cool": 7,
+    "range": 7,
+    "text": "Its collar of gills snaps open, and a ring of crimson light bangs outwards.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_12_m4",
+    "name": "Bubble Nest",
+    "kind": "pool",
+    "power": 20,
+    "cost": 16,
+    "cool": 9,
+    "range": 11,
+    "text": "A raft of pink bubbles spreads across the floor and pops one by one under your feet.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_12_m5",
+    "name": "Dressed to Win",
+    "kind": "buff",
+    "power": 0,
+    "cost": 14,
+    "cool": 14,
+    "range": 0,
+    "text": "Jewel scales light up from tail to crown, and each of its next hits comes twice.",
+    "stage": 3
+   },
+   {
+    "id": "fairy_12_m6",
+    "name": "Second Layer",
+    "kind": "wave",
+    "power": 30,
+    "cost": 24,
+    "cool": 8,
+    "range": 14,
+    "text": "The crimson skirt swings wide and throws a curved wall of water across the arena.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fairy_12_f",
+   "name": "Third Layer",
+   "kind": "slash",
+   "power": 78,
+   "cost": 60,
+   "cool": 30,
+   "range": 14,
+   "text": "It spins until the three fins make one round gown, rises, and the rose gold hem passes through everything on the dance floor.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Bettikin",
+    "look": "A bean-sized fish with one stubby fan of a tail, already flaring at its own reflection in a bubble."
+   },
+   {
+    "name": "Waltzabetta",
+    "look": "The new fins are longer than it is, it swims into its own gown at every turn, and it will still fight a heron."
+   },
+   {
+    "name": "Galabetta",
+    "look": "Three layers of ballgown fins sweep round a slim body of jewel scales, and a tall crown fin stands over fierce painted eyes."
+   }
+  ]
+ },
+ {
+  "id": "fairy_L1",
+  "name": "Sylphanthea",
+  "title": "the Dragon of the Hidden Folk",
+  "regions": [
+   "Bloomvale"
+  ],
+  "time": "any",
+  "temper": "shy",
+  "story": "When the first road was cut through Bloomvale, the hidden folk had one night to move their whole city. Sylphanthea bent its head, and they carried the houses up between its flower horns, four streets at a time. The city is still there, in the crown, with its lamps lit in the evening. The dragon has not lain down in three hundred years, and it is looking for a valley quiet enough to set everybody back on the ground.",
+  "personality": "It keeps its head perfectly level whatever its body is doing, and listens to small voices you cannot hear. It is gentle with everyone and terrible with anyone who shakes trees.",
+  "motion": "It swims through the air in slow loops like a ribbon, wings hardly beating, landing only on the tips of its toes. At rest its ribbon whiskers feel the wind and it lowers one ear to the crown to listen; to attack it folds into a tight spiral and opens all at once like a flower.",
+  "ring": {
+   "look": "A flower crown small enough for a finger, with living blossoms on a pearl band and two or three windows that glow among the leaves at dusk.",
+   "motif": "a flower crown with a city inside"
+  },
+  "colors": [
+   "#f7f1ec",
+   "#f7a6c4",
+   "#8fd687",
+   "#d9c9f2",
+   "#f3cf6d"
+  ],
+  "food": "the first dew from a hundred kinds of flower",
+  "size": 5.2,
+  "stats": {
+   "hp": 160,
+   "atk": 44,
+   "def": 18,
+   "spd": 15
+  },
+  "moves": [
+   {
+    "id": "fairy_L1_m1",
+    "name": "Whisker Ribbon",
+    "kind": "slash",
+    "power": 20,
+    "cost": 0,
+    "cool": 1,
+    "range": 6,
+    "text": "Two long ribbons of pink light curl round you and pull tight.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_L1_m2",
+    "name": "Sweet-Pea Darts",
+    "kind": "volley",
+    "power": 26,
+    "cost": 12,
+    "cool": 4,
+    "range": 26,
+    "text": "A flock of petals leaves its wings, turns in the air together and dives.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_L1_m3",
+    "name": "Fold of Air",
+    "kind": "dash",
+    "power": 20,
+    "cost": 10,
+    "cool": 3.5,
+    "range": 14,
+    "text": "It slips sideways behind the light like a letter into an envelope and steps out somewhere else.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_L1_m4",
+    "name": "Lamps in the Crown",
+    "kind": "heal",
+    "power": 40,
+    "cost": 26,
+    "cool": 14,
+    "range": 14,
+    "text": "The little windows in its crown light up, and each friend is given one warm lamp.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_L1_m5",
+    "name": "Four Streets at a Time",
+    "kind": "rain",
+    "power": 40,
+    "cost": 30,
+    "cool": 11,
+    "range": 20,
+    "text": "Tiny doors open in the sky and the hidden folk throw down everything they own that is sharp.",
+    "stage": 3
+   },
+   {
+    "id": "fairy_L1_m6",
+    "name": "Morning Blossom",
+    "kind": "beam",
+    "power": 44,
+    "cost": 32,
+    "cool": 10,
+    "range": 30,
+    "text": "Its horns bloom all at once, and a beam of pink and spring green pours out from between them.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fairy_L1_f",
+   "name": "The City Awake",
+   "kind": "burst",
+   "power": 100,
+   "cost": 70,
+   "cool": 36,
+   "range": 20,
+   "text": "Night falls over the arena, a whole city of tiny lights wakes in its crown, and ten thousand hidden archers let go together.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Sylphkin",
+    "look": "A pearl-white dragon no longer than a scarf, with two flower buds for horns and wings like sweet-pea petals."
+   },
+   {
+    "name": "Sylphanne",
+    "look": "The first blossoms open on its horns, its wings are patched half petal and half butterfly, and it holds its neck very stiffly because someone has moved in."
+   },
+   {
+    "name": "Sylphanthea",
+    "look": "A slim pearl dragon with wide petal-and-butterfly wings, branching flower horns that hold a glowing crown, and long ribbon whiskers."
+   }
+  ]
+ },
+ {
+  "id": "fairy_L2",
+  "name": "Amaranthorn",
+  "title": "the First Dream of the Forest",
+  "regions": [
+   "Elderwood"
+  ],
+  "time": "any",
+  "temper": "calm",
+  "story": "The paths of Elderwood move at night, and one old ranger spent her life drawing them. When she laid all her maps on top of each other, every path bent towards the same white horse. It touched the paper with its horn, and the ink put out leaves. Amaranthorn walks softly, because it is the forest's own dream, and it hopes to see one more spring before the forest wakes up.",
+  "personality": "It looks at you as if it remembers you from long ago and is glad you grew up well. It never backs away; it lowers its head, waits, and lets you be the one who leaves.",
+  "motion": "It walks without bending the grass, and small flowers stand up where each feathered hoof has been. At rest the waterfall mane keeps pouring after the head has stopped, and it scrapes the ground once and listens; to attack it rears, the horn turns with rainbow light, and it strikes down like a key into a lock.",
+  "ring": {
+   "look": "A smooth band of opal spirals up into a small horn, and a halo of living blossoms floats around the tip without touching it.",
+   "motif": "a halo of blossoms round a horn"
+  },
+  "colors": [
+   "#f6f2f0",
+   "#f4a9c4",
+   "#a6e0e8",
+   "#c9b6f2",
+   "#6fae7f"
+  ],
+  "food": "windfall apples and clean rain",
+  "size": 3.2,
+  "stats": {
+   "hp": 195,
+   "atk": 36,
+   "def": 28,
+   "spd": 12
+  },
+  "moves": [
+   {
+    "id": "fairy_L2_m1",
+    "name": "Opal Stroke",
+    "kind": "slash",
+    "power": 20,
+    "cost": 0,
+    "cool": 1.1,
+    "range": 5,
+    "text": "The horn draws one curved line, and all the colours follow it.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_L2_m2",
+    "name": "Path That Moves",
+    "kind": "charge",
+    "power": 26,
+    "cost": 14,
+    "cool": 5,
+    "range": 20,
+    "text": "The forest path slides under its hooves and brings you both together, much too fast.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_L2_m3",
+    "name": "Ivy Remembers",
+    "kind": "trap",
+    "power": 26,
+    "cost": 18,
+    "cool": 9,
+    "range": 16,
+    "text": "Ivy grows out of old stories in the ground and holds you as if it had missed you.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_L2_m4",
+    "name": "Windfall",
+    "kind": "heal",
+    "power": 42,
+    "cost": 26,
+    "cool": 14,
+    "range": 14,
+    "text": "An apple tree grows, flowers and drops its fruit for every friend, all in a single breath.",
+    "stage": 2
+   },
+   {
+    "id": "fairy_L2_m5",
+    "name": "Clearing",
+    "kind": "shield",
+    "power": 48,
+    "cost": 22,
+    "cool": 13,
+    "range": 12,
+    "text": "A round clearing opens around its friends, and nothing thrown from outside comes in.",
+    "stage": 3
+   },
+   {
+    "id": "fairy_L2_m6",
+    "name": "Spring Without Permission",
+    "kind": "wave",
+    "power": 42,
+    "cost": 30,
+    "cool": 10,
+    "range": 20,
+    "text": "It stamps one hoof, and a wall of flowers races out through the ground in every direction.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fairy_L2_f",
+   "name": "Before the Forest Wakes",
+   "kind": "summon",
+   "power": 98,
+   "cost": 70,
+   "cool": 36,
+   "range": 22,
+   "text": "Every tree Elderwood ever dreamed of rises at once around the foe, leans in to look, and closes.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Amarinny",
+    "look": "A long-legged pearl foal with a horn no bigger than an acorn, and one daisy that grows wherever it sneezes."
+   },
+   {
+    "name": "Amaranelle",
+    "look": "The horn has its first turn of colour, the mane is half hair and half stream, and ivy has started to make a harness that slips under its belly."
+   },
+   {
+    "name": "Amaranthorn",
+    "look": "An opal spiral horn ringed with blossoms, a mane that falls like a waterfall, feathered hooves, and a harness of living flowers and vine."
+   }
+  ]
+ }
+]

@@ -1,0 +1,1762 @@
+[
+ {
+  "id": "poison_01",
+  "name": "Najasmine",
+  "title": "the Flower That Looks Back",
+  "regions": [
+   "Mirefen",
+   "Elderwood"
+  ],
+  "time": "day",
+  "temper": "proud",
+  "story": "The sweetest smell in Mirefen comes from a flower as wide as a cartwheel, and a gardener from the city came a long way to cut it. When she raised her scissors, the flower opened its eyes. Behind it was a mound of leaves, pushed together by hand, or rather without hands, and in it were thirty white eggs. The gardener sat down and helped to straighten the leaves. Najasmine let her keep the scissors, and hopes that at least one of the thirty will inherit the hood.",
+  "personality": "It rises slowly to exactly your height, and then a little higher. It cannot bear to be touched but enjoys being described.",
+  "motion": "It flows forward in long curves with the front third of its body held upright, eyes level, as king cobras do. At rest it sways, and drops of dew run round the edge of the hood; to attack it opens the flower wide, holds you with the pattern and strikes low.",
+  "ring": {
+   "look": "A slim violet serpent makes the band, and its hood opens as a great magenta flower with one lime dewdrop that never falls.",
+   "motif": "an open flower hood"
+  },
+  "colors": [
+   "#35155c",
+   "#a8e62e",
+   "#d92fa0",
+   "#1b0b30",
+   "#e9d3ff"
+  ],
+  "food": "other snakes, swallowed with good manners",
+  "size": 4.4,
+  "stats": {
+   "hp": 112,
+   "atk": 30,
+   "def": 12,
+   "spd": 8
+  },
+  "moves": [
+   {
+    "id": "poison_01_m1",
+    "name": "Kiss of Dew",
+    "kind": "bite",
+    "power": 18,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 4.5,
+    "text": "It is still, it is still, and then there are two lime green dots on your arm.",
+    "stage": 1
+   },
+   {
+    "id": "poison_01_m2",
+    "name": "Falling Dewdrop",
+    "kind": "bolt",
+    "power": 15,
+    "cost": 6,
+    "cool": 1.8,
+    "range": 22,
+    "text": "One glowing drop flicks off the hood and bursts into violet perfume.",
+    "stage": 1
+   },
+   {
+    "id": "poison_01_m3",
+    "name": "Look at the Flower",
+    "kind": "trap",
+    "power": 22,
+    "cost": 15,
+    "cool": 8,
+    "range": 13,
+    "text": "The hood spreads and turns slowly, and you forget which way you were going.",
+    "stage": 2
+   },
+   {
+    "id": "poison_01_m4",
+    "name": "Low Coil",
+    "kind": "slash",
+    "power": 24,
+    "cost": 13,
+    "cool": 4,
+    "range": 6,
+    "text": "While you watch its head, the tail comes round behind your knees.",
+    "stage": 2
+   },
+   {
+    "id": "poison_01_m5",
+    "name": "Garden Bed",
+    "kind": "pool",
+    "power": 26,
+    "cost": 20,
+    "cool": 9,
+    "range": 13,
+    "text": "Violet flowers push up through the ground, open together, and breathe out.",
+    "stage": 3
+   },
+   {
+    "id": "poison_01_m6",
+    "name": "Thirty Turns",
+    "kind": "grab",
+    "power": 32,
+    "cost": 20,
+    "cool": 8,
+    "range": 6,
+    "text": "It winds round you once for each egg, and by the last one you are very sorry.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "poison_01_f",
+   "name": "Full Flower",
+   "kind": "bite",
+   "power": 80,
+   "cost": 60,
+   "cool": 30,
+   "range": 15,
+   "text": "The hood opens until it fills the sky, every petal beads with light, and out of the middle comes the strike.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Najabud",
+    "look": "A thin violet ribbon of a snake with a tight green bud behind its head, and a hiss like a very small kettle."
+   },
+   {
+    "name": "Najabloom",
+    "look": "The hood opens on one side only, its lime markings glow when it is showing off, and it sometimes stands so tall that it tips over."
+   },
+   {
+    "name": "Najasmine",
+    "look": "A tall coiled body in dark violet, lime markings down the back, and an enormous flower hood beaded with shining venom dew."
+   }
+  ]
+ },
+ {
+  "id": "poison_02",
+  "name": "Scorvial",
+  "title": "the Glassblower of the Sands",
+  "regions": [
+   "Sunscar Desert",
+   "Hollowdeep"
+  ],
+  "time": "night",
+  "temper": "calm",
+  "story": "People in Sunscar make glass with sand and fire. Scorvial makes it with sand, venom and patience. Once every seven years it finishes a tail, holds it up to the moon and turns it round slowly, and once every seven years it finds the bubble. The market in the city sells the old ones as vases, for more than a house costs. Somewhere in its head is a tail with nothing wrong in it at all, and it has already begun on the next.",
+  "personality": "It handles everything with the very tips of its claws and sets things down exactly where they were. Moonlight makes it glow, and it finds that embarrassing in company.",
+  "motion": "It walks on eight legs in a calm ripple, claws half open, tail carried high and full like a glass on a tray. At rest it holds the tail up to the light and turns it; to attack it grips first with a saw claw, tips the tail forward and pours.",
+  "ring": {
+   "look": "A jointed black tail curls right round the finger and ends in a clear glass bulb, where one drop of green light bubbles slowly.",
+   "motif": "a tail curled into a ring"
+  },
+  "colors": [
+   "#16141c",
+   "#9bf01f",
+   "#6a2fa8",
+   "#d9ffd0",
+   "#3a3350"
+  ],
+  "food": "crickets, one a month, no more",
+  "size": 2.0,
+  "stats": {
+   "hp": 108,
+   "atk": 29,
+   "def": 20,
+   "spd": 5
+  },
+  "moves": [
+   {
+    "id": "poison_02_m1",
+    "name": "Saw Claw",
+    "kind": "slash",
+    "power": 16,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 4,
+    "text": "A toothed claw draws one neat line, the way you would mark something before cutting it.",
+    "stage": 1
+   },
+   {
+    "id": "poison_02_m2",
+    "name": "Glass Bead",
+    "kind": "bolt",
+    "power": 15,
+    "cost": 6,
+    "cool": 2,
+    "range": 20,
+    "text": "A small green bead arcs off its tail and pops with a clink.",
+    "stage": 1
+   },
+   {
+    "id": "poison_02_m3",
+    "name": "Case for Glass",
+    "kind": "shield",
+    "power": 32,
+    "cost": 14,
+    "cool": 10,
+    "range": 0,
+    "text": "The armour plates slide together over it and lock like the lid of a box.",
+    "stage": 2
+   },
+   {
+    "id": "poison_02_m4",
+    "name": "Hold Still, Please",
+    "kind": "grab",
+    "power": 24,
+    "cost": 14,
+    "cool": 6,
+    "range": 5,
+    "text": "Both claws take hold of you, very precisely, and the tail comes down between them.",
+    "stage": 2
+   },
+   {
+    "id": "poison_02_m5",
+    "name": "Spilled Bottle",
+    "kind": "pool",
+    "power": 28,
+    "cost": 20,
+    "cool": 9,
+    "range": 12,
+    "text": "Green light runs out over the floor and hisses wherever it finds a boot.",
+    "stage": 3
+   },
+   {
+    "id": "poison_02_m6",
+    "name": "Moonlight Through Venom",
+    "kind": "beam",
+    "power": 34,
+    "cost": 28,
+    "cool": 9,
+    "range": 24,
+    "text": "It lifts its tail to the moon, and the light comes through the glass thin, green and burning.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "poison_02_f",
+   "name": "Without a Bubble",
+   "kind": "slam",
+   "power": 78,
+   "cost": 60,
+   "cool": 31,
+   "range": 14,
+   "text": "The perfect tail forms, as tall as a tower and clear as water, it admires it for one second, and brings it down.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Vialing",
+    "look": "A soft grey scorpion the size of a thumb, with a single glass bead at the end of its tail that it is terribly careful with."
+   },
+   {
+    "name": "Vialclaw",
+    "look": "The first real bulb is wonky and leaks a little light, one claw is bigger than the other, and it walks as if it were carrying soup."
+   },
+   {
+    "name": "Scorvial",
+    "look": "Saw-edged claws, an armoured back with purple warning marks, and a great curled tail of clear glass with green venom bubbling inside."
+   }
+  ]
+ },
+ {
+  "id": "poison_03",
+  "name": "Orchidart",
+  "title": "the Jewel of Nine Orchids",
+  "regions": [
+   "Mirefen",
+   "Elderwood"
+  ],
+  "time": "day",
+  "temper": "proud",
+  "story": "Nine tadpoles, nine orchids, one very small parent. That was the plan: carry each of them up a tree on your back, give each one its own flower full of rain, and visit them all every day. By Wednesday Orchidart could remember eight. It climbs through Mirefen now from orchid to orchid, looking into every flower and singing, and nothing in the swamp is stupid enough to get in its way.",
+  "personality": "It has no fear at all, because everybody has read the colours. It sits right out in the open, taps its toes and waits for a compliment.",
+  "motion": "It moves in short bright hops with a stop between them, toes tapping as real dart frogs' do. At rest it puffs its throat, sings two notes and looks into the orchid on its back; to attack it hops once to the side and flicks a dart of colour from its skin.",
+  "ring": {
+   "look": "A cobalt band splashed with yellow holds a row of clear round beads like eggs, and a tiny shadow swims in one of them.",
+   "motif": "a ring of eggs like beads"
+  },
+  "colors": [
+   "#1f4fe0",
+   "#ffd91a",
+   "#14121c",
+   "#e88bd0",
+   "#35c98a"
+  ],
+  "food": "ants, preferably spicy ones",
+  "size": 0.9,
+  "stats": {
+   "hp": 92,
+   "atk": 31,
+   "def": 8,
+   "spd": 10
+  },
+  "moves": [
+   {
+    "id": "poison_03_m1",
+    "name": "Wet Paint",
+    "kind": "bolt",
+    "power": 15,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 20,
+    "text": "It flicks its fingers, and a splash of yellow lands on you and tingles badly.",
+    "stage": 1
+   },
+   {
+    "id": "poison_03_m2",
+    "name": "Leaf to Leaf",
+    "kind": "dash",
+    "power": 12,
+    "cost": 7,
+    "cool": 2.8,
+    "range": 12,
+    "text": "It hops three times, leaving a shiny blue print on everything it touches, you included.",
+    "stage": 1
+   },
+   {
+    "id": "poison_03_m3",
+    "name": "Nine Little Darts",
+    "kind": "volley",
+    "power": 26,
+    "cost": 16,
+    "cool": 4.5,
+    "range": 22,
+    "text": "Nine small drops line up in the air and fly off in order.",
+    "stage": 2
+   },
+   {
+    "id": "poison_03_m4",
+    "name": "Read the Colours",
+    "kind": "buff",
+    "power": 0,
+    "cost": 12,
+    "cool": 12,
+    "range": 0,
+    "text": "Its skin turns up so bright that touching it hurts whoever tries.",
+    "stage": 2
+   },
+   {
+    "id": "poison_03_m5",
+    "name": "Tongue Tip",
+    "kind": "slash",
+    "power": 28,
+    "cost": 16,
+    "cool": 5,
+    "range": 7,
+    "text": "Something pink taps your forehead and is back home before you blink.",
+    "stage": 3
+   },
+   {
+    "id": "poison_03_m6",
+    "name": "Orchid Rain",
+    "kind": "rain",
+    "power": 32,
+    "cost": 26,
+    "cool": 10,
+    "range": 17,
+    "text": "Pink flowers open upside down in the air and tip out everything that they were holding.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "poison_03_f",
+   "name": "The Ninth Orchid",
+   "kind": "burst",
+   "power": 78,
+   "cost": 60,
+   "cool": 29,
+   "range": 13,
+   "text": "It finds the flower, nine jewel-bright frogs jump out singing, and everything around them is painted cobalt, gold and very poisonous.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Orchidrop",
+    "look": "A blue tadpole-frog with a tail it has not lost yet, two back legs and a drop of rain it carries about as a hat."
+   },
+   {
+    "name": "Orchibbit",
+    "look": "Its paint splashes have come in all over the place, the orchid on its back is still a bud, and it warns off animals a hundred times its size."
+   },
+   {
+    "name": "Orchidart",
+    "look": "A jewel of cobalt and yellow with splashes that shine like wet paint, wide round toe pads, and a pink orchid open on its back."
+   }
+  ]
+ },
+ {
+  "id": "poison_04",
+  "name": "Whiffriot",
+  "title": "the One-Note Wonder",
+  "regions": [
+   "Goldgrass Plains",
+   "Bloomvale"
+  ],
+  "time": "night",
+  "temper": "curious",
+  "story": "Whiffriot gave its first concert in a barn in Goldgrass to an audience of four cows. It stamped twice, stood on its front paws and played one note. The barn has been empty for six years now, but the farmer says that he has not seen a fox since either, and has put up a poster. The next show is any night with a clear sky, and all that it wants in the world is for somebody to stay for the second song.",
+  "personality": "It counts itself in with its feet, always loudly and always in four. It is honestly hurt when people run, and cheers up as soon as one of them looks back.",
+  "motion": "It rolls along with an easy swagger, tail up like a flag with an opinion. At rest it combs its hair up with one paw and leans on the gas cloud as if it were an amplifier; to attack it stamps, does a handstand as spotted skunks really do, and lets the tail play.",
+  "ring": {
+   "look": "A black and white striped band blows a slow green smoke ring round itself, and a tiny pink stud flashes in time with your steps.",
+   "motif": "a smoke ring"
+  },
+  "colors": [
+   "#17151c",
+   "#f5f3f7",
+   "#a4ea2b",
+   "#ff5fae",
+   "#5c4a7a"
+  ],
+  "food": "grubs, eggs, festival chips",
+  "size": 1.2,
+  "stats": {
+   "hp": 118,
+   "atk": 22,
+   "def": 14,
+   "spd": 8
+  },
+  "moves": [
+   {
+    "id": "poison_04_m1",
+    "name": "Stamp in Four",
+    "kind": "slam",
+    "power": 15,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 4,
+    "text": "One, two, three, and the fourth stamp lands on you.",
+    "stage": 1
+   },
+   {
+    "id": "poison_04_m2",
+    "name": "Smoke Ring",
+    "kind": "bolt",
+    "power": 14,
+    "cost": 5,
+    "cool": 1.8,
+    "range": 20,
+    "text": "A neat green ring puffs out of its tail, wobbles through the air and fits over your head.",
+    "stage": 1
+   },
+   {
+    "id": "poison_04_m3",
+    "name": "Front Row",
+    "kind": "wave",
+    "power": 22,
+    "cost": 15,
+    "cool": 6,
+    "range": 13,
+    "text": "It does a handstand, and a rolling bank of green fog goes out over the crowd.",
+    "stage": 2
+   },
+   {
+    "id": "poison_04_m4",
+    "name": "Louder",
+    "kind": "buff",
+    "power": 0,
+    "cost": 12,
+    "cool": 13,
+    "range": 9,
+    "text": "It throws up both front paws, pink sparks jump from its hair, and the whole band plays harder.",
+    "stage": 2
+   },
+   {
+    "id": "poison_04_m5",
+    "name": "Backstage",
+    "kind": "pool",
+    "power": 26,
+    "cost": 18,
+    "cool": 9,
+    "range": 12,
+    "text": "Thick green mist settles on the floor, and only one of you can breathe in there.",
+    "stage": 3
+   },
+   {
+    "id": "poison_04_m6",
+    "name": "Stage Dive",
+    "kind": "volley",
+    "power": 30,
+    "cost": 20,
+    "cool": 6,
+    "range": 18,
+    "text": "It leaps, bounces across the heads of an audience you cannot see, and leaves a puff with each bounce.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "poison_04_f",
+   "name": "The Second Song",
+   "kind": "burst",
+   "power": 72,
+   "cost": 60,
+   "cool": 30,
+   "range": 15,
+   "text": "Green lights come up, it stamps four times, and the tail plays the note that emptied the barn, and this time it holds it.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Whifflet",
+    "look": "A black and white fluffball with one lock of pink hair standing up, stamping its feet and producing a very small green puff."
+   },
+   {
+    "name": "Whiffpunk",
+    "look": "The hair is mostly spikes and glue, its stripe is not straight, and the tail goes off when it laughs."
+   },
+   {
+    "name": "Whiffriot",
+    "look": "Tall spiked hair, a cheeky grin with one studded ear, bold stripes, and a huge tail that has turned into a rolling cloud of green gas."
+   }
+  ]
+ },
+ {
+  "id": "poison_05",
+  "name": "Fugusto",
+  "title": "the Artist of the Sand Circles",
+  "regions": [
+   "Coral Shallows"
+  ],
+  "time": "day",
+  "temper": "shy",
+  "story": "Divers in the Coral Shallows found a great wheel drawn in the sand, with twenty-four spokes and a shell set on the end of each. They measured it and wrote to three museums. By morning the tide had taken it, and there was a new one with twenty-five. Fugusto works for a week on every circle, using only its fins, and it hides behind a rock when anybody looks. It is hoping for one good review.",
+  "personality": "It puffs up when it is scared, when it is proud, and by accident. While it is round it cannot steer, and it looks you in the eye as it floats past.",
+  "motion": "It hovers and turns like a small worried balloon, tiny fins fluttering, body quite still. At rest it draws a line in the sand with its belly and leans back to look; to attack it gulps, swells in one second to three times its size, and every needle stands up.",
+  "ring": {
+   "look": "A ring of violet needles stands up round a sunny yellow band, and lies down flat again when you speak softly.",
+   "motif": "a circle of standing needles"
+  },
+  "colors": [
+   "#ffcf33",
+   "#8a5a2e",
+   "#fffaf0",
+   "#8c4be0",
+   "#f2a23a"
+  ],
+  "food": "clams, cracked thoughtfully",
+  "size": 1.4,
+  "stats": {
+   "hp": 120,
+   "atk": 20,
+   "def": 22,
+   "spd": 5
+  },
+  "moves": [
+   {
+    "id": "poison_05_m1",
+    "name": "Beak Pinch",
+    "kind": "bite",
+    "power": 15,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 3,
+    "text": "A small strong beak closes, as if you were a clam.",
+    "stage": 1
+   },
+   {
+    "id": "poison_05_m2",
+    "name": "Big Breath",
+    "kind": "buff",
+    "power": 0,
+    "cost": 10,
+    "cool": 11,
+    "range": 0,
+    "text": "It gulps, goes round, and anybody who hits it now will regret the choice.",
+    "stage": 1
+   },
+   {
+    "id": "poison_05_m3",
+    "name": "Loose Needles",
+    "kind": "volley",
+    "power": 24,
+    "cost": 16,
+    "cool": 5,
+    "range": 18,
+    "text": "It hiccups, and a ring of violet needles goes off in all directions.",
+    "stage": 2
+   },
+   {
+    "id": "poison_05_m4",
+    "name": "Sand Circle",
+    "kind": "trap",
+    "power": 22,
+    "cost": 16,
+    "cool": 9,
+    "range": 13,
+    "text": "A beautiful wheel draws itself in the ground around you, and its lines close up.",
+    "stage": 2
+   },
+   {
+    "id": "poison_05_m5",
+    "name": "Unsteered",
+    "kind": "charge",
+    "power": 26,
+    "cost": 16,
+    "cool": 6,
+    "range": 14,
+    "text": "It lets go of its breath all at once and rattles round the arena like a balloon, spikes first.",
+    "stage": 3
+   },
+   {
+    "id": "poison_05_m6",
+    "name": "Pincushion",
+    "kind": "shield",
+    "power": 36,
+    "cost": 18,
+    "cool": 11,
+    "range": 0,
+    "text": "It swells until there is only a ball of needles, and each blow is given straight back.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "poison_05_f",
+   "name": "Masterpiece",
+   "kind": "burst",
+   "power": 68,
+   "cost": 60,
+   "cool": 32,
+   "range": 14,
+   "text": "It draws one perfect circle round the whole arena, sets the last shell in place, and every line in it stands up as a needle.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Fugubble",
+    "look": "A yellow bubble with a blunt surprised face, and prickles as soft as eyelashes."
+   },
+   {
+    "name": "Fugloon",
+    "look": "It inflates unevenly, one side at a time, some of the spikes have come in bent, and it signs its name on every bit of sand."
+   },
+   {
+    "name": "Fugusto",
+    "look": "A patterned globe with a blunt funny face, clever little fins, and a full coat of violet poison needles that stand up when it swells."
+   }
+  ]
+ },
+ {
+  "id": "poison_06",
+  "name": "Fanfaronne",
+  "title": "the Star of the Sunken Theatre",
+  "regions": [
+   "Coral Shallows"
+  ],
+  "time": "any",
+  "temper": "proud",
+  "story": "The pleasure ship that sank off the reef still has its stage, its velvet curtain and, for some reason, its lights. At eight o'clock they come on. Fanfaronne enters from the left with eighteen spines open and turns once so slowly that shrimps weep. The trouble is that no one who has touched the star has ever come back for a second night, so it is thinking about putting up a rope.",
+  "personality": "It does not swim towards you; it makes an entrance. Applause makes it stop, turn its better side and begin the whole thing again.",
+  "motion": "It drifts with its great fins spread wide, turning as if on a slow wheel, and it does not hurry for anyone. At rest it opens and shuts its fan one spine at a time; to attack it corners you with the wide fins, tips forward, and all the spines point at once.",
+  "ring": {
+   "look": "Banded maroon and white spines stand out like the rays of a sunburst, and they close and open slowly like a fan.",
+   "motif": "a sunburst of spines"
+  },
+  "colors": [
+   "#8a1f3c",
+   "#fff6ee",
+   "#c79be8",
+   "#4a0f22",
+   "#f2b45a"
+  ],
+  "food": "small fish who came too close to the stage",
+  "size": 1.7,
+  "stats": {
+   "hp": 110,
+   "atk": 30,
+   "def": 17,
+   "spd": 5
+  },
+  "moves": [
+   {
+    "id": "poison_06_m1",
+    "name": "Edge of the Fan",
+    "kind": "slash",
+    "power": 16,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 4,
+    "text": "The fan closes with a snap, and you were standing a little too near.",
+    "stage": 1
+   },
+   {
+    "id": "poison_06_m2",
+    "name": "Single Spine",
+    "kind": "bolt",
+    "power": 16,
+    "cost": 6,
+    "cool": 1.8,
+    "range": 20,
+    "text": "One banded spine turns towards you, trembles and flies.",
+    "stage": 1
+   },
+   {
+    "id": "poison_06_m3",
+    "name": "Eighteen, in Order",
+    "kind": "volley",
+    "power": 26,
+    "cost": 17,
+    "cool": 5,
+    "range": 20,
+    "text": "The spines leave one after another from left to right, like notes on a piano.",
+    "stage": 2
+   },
+   {
+    "id": "poison_06_m4",
+    "name": "Corner of the Stage",
+    "kind": "trap",
+    "power": 22,
+    "cost": 16,
+    "cool": 9,
+    "range": 12,
+    "text": "Two wide lilac fins spread to either side, and there is suddenly nowhere to go.",
+    "stage": 2
+   },
+   {
+    "id": "poison_06_m5",
+    "name": "Velvet Curtain",
+    "kind": "pool",
+    "power": 28,
+    "cost": 20,
+    "cool": 9,
+    "range": 13,
+    "text": "A deep red curtain drops, and the air behind it is sweet, heavy and bad for you.",
+    "stage": 3
+   },
+   {
+    "id": "poison_06_m6",
+    "name": "Do Not Touch the Star",
+    "kind": "shield",
+    "power": 34,
+    "cost": 18,
+    "cool": 11,
+    "range": 0,
+    "text": "All the spines stand out like a sunburst, and nobody comes closer.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "poison_06_f",
+   "name": "Eight O'Clock",
+   "kind": "volley",
+   "power": 78,
+   "cost": 60,
+   "cool": 31,
+   "range": 20,
+   "text": "The lights go up, it turns once in perfect silence, and on the last beat every spine leaves the stage at the same time.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Fanfin",
+    "look": "A striped scrap of a fish with fins like two paper fans, that bows after every turn and loses its balance."
+   },
+   {
+    "name": "Fanfarelle",
+    "look": "Half of the spines have come through, so the fan opens like a broken umbrella, and it has begun to practise being bored."
+   },
+   {
+    "name": "Fanfaronne",
+    "look": "A slow, splendid fish banded in maroon and white, with a full fan of venom spines behind the head and trailing lilac fins."
+   }
+  ]
+ },
+ {
+  "id": "poison_07",
+  "name": "Komiasma",
+  "title": "the One Who Walks After You",
+  "regions": [
+   "Mirefen",
+   "Cinderhorn"
+  ],
+  "time": "day",
+  "temper": "calm",
+  "story": "In the spring it bit the wheel of the tax collector's cart, and the tax collector laughed. By summer the cart had a wobble. In the autumn, forty miles away at the foot of Cinderhorn, the wheel fell off, and there was Komiasma, a little dusty, who had walked. It asks people very politely, with its eyes, to simply sit down now and save them both the trouble.",
+  "personality": "It has all day, and it lets you know it. It blinks one eye at a time, lies down in doorways, and has not been seen to hurry since it was small.",
+  "motion": "It walks with a slow swing of the hips, belly just off the ground, the tail drawing one long line behind. At rest the forked tongue slides out, tastes the air on the left and then on the right, and it nods; to attack it bites once, steps back and waits.",
+  "ring": {
+   "look": "A heavy band of cracked mud-green plates breathes out a thin violet mist that settles round it like a collar.",
+   "motif": "a collar of swamp mist"
+  },
+  "colors": [
+   "#5c6b2f",
+   "#e0d23a",
+   "#7a4bb0",
+   "#2f3a1e",
+   "#c9e85a"
+  ],
+  "food": "anything, eventually",
+  "size": 3.3,
+  "stats": {
+   "hp": 138,
+   "atk": 27,
+   "def": 15,
+   "spd": 4
+  },
+  "moves": [
+   {
+    "id": "poison_07_m1",
+    "name": "It Will Come to You",
+    "kind": "bite",
+    "power": 18,
+    "cost": 0,
+    "cool": 1.6,
+    "range": 3.5,
+    "text": "It bites once, not very hard, and a slow green glow begins to climb.",
+    "stage": 1
+   },
+   {
+    "id": "poison_07_m2",
+    "name": "Long Tail Line",
+    "kind": "slash",
+    "power": 17,
+    "cost": 7,
+    "cool": 2.5,
+    "range": 6,
+    "text": "The tail comes round in a wide low half circle and takes your feet with it.",
+    "stage": 1
+   },
+   {
+    "id": "poison_07_m3",
+    "name": "Bog Breath",
+    "kind": "pool",
+    "power": 24,
+    "cost": 16,
+    "cool": 9,
+    "range": 12,
+    "text": "Violet mist rolls out of its jaws, lies down on the ground and stays there.",
+    "stage": 2
+   },
+   {
+    "id": "poison_07_m4",
+    "name": "Dried Mud",
+    "kind": "shield",
+    "power": 32,
+    "cost": 16,
+    "cool": 11,
+    "range": 0,
+    "text": "Its plates close over and crust hard, and it looks at you as if you were weather.",
+    "stage": 2
+   },
+   {
+    "id": "poison_07_m5",
+    "name": "Doorstep",
+    "kind": "slam",
+    "power": 32,
+    "cost": 18,
+    "cool": 7,
+    "range": 6,
+    "text": "It lies down, quite suddenly, on top of you.",
+    "stage": 3
+   },
+   {
+    "id": "poison_07_m6",
+    "name": "Forty Miles",
+    "kind": "buff",
+    "power": 0,
+    "cost": 16,
+    "cool": 15,
+    "range": 0,
+    "text": "It begins to walk, and with every step what you already have gets worse.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "poison_07_f",
+   "name": "The Wheel Comes Off",
+   "kind": "grab",
+   "power": 78,
+   "cost": 60,
+   "cool": 33,
+   "range": 12,
+   "text": "The mist lifts and it is already standing beside the foe, everything it ever bit gives way at once, and it closes its jaws and nods.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Komidge",
+    "look": "A striped little lizard with a yellow tongue longer than its head, that lives in trees because its uncles are large."
+   },
+   {
+    "name": "Komodour",
+    "look": "The plates have begun to crack and glow, it practises walking slowly, and it gets tired of waiting after about a minute."
+   },
+   {
+    "name": "Komiasma",
+    "look": "A long heavy monitor in cracked swamp armour, sulphur light between the plates, a forked violet tongue, and a ring of mist round its neck."
+   }
+  ]
+ },
+ {
+  "id": "poison_08",
+  "name": "Anophelia",
+  "title": "the Night Doctor",
+  "regions": [
+   "Mirefen",
+   "Lanternport"
+  ],
+  "time": "night",
+  "temper": "curious",
+  "story": "It was the fever summer in Lanternport, and the only doctor had already caught it. At night the windows were left open for the heat. In the mornings each child had one tiny mark on the wrist, and no fever at all. Anophelia keeps a row of little glass bottles in the reeds of Mirefen, one for every illness it has ever carried away, and there is a single empty bottle at the end that it lies awake thinking about.",
+  "personality": "It hums while it works and says with its feelers that this will only pinch. It is offended by slaps and keeps a list.",
+  "motion": "It hangs in the air on a thin whine, long legs trailing like the tails of a coat, and lands without weight. At rest it holds its serum up to the light and flicks the glass twice; to attack it finds the exact place, folds its front legs and goes in needle first.",
+  "ring": {
+   "look": "A silver band is marked like a dial, and it turns round a small glass of magenta serum that is always exactly half full.",
+   "motif": "a dial round a serum glass"
+  },
+  "colors": [
+   "#6c6f7a",
+   "#e0269a",
+   "#d9dde6",
+   "#2c2a36",
+   "#ffb3de"
+  ],
+  "food": "one careful drop at a time",
+  "size": 1.3,
+  "stats": {
+   "hp": 94,
+   "atk": 30,
+   "def": 8,
+   "spd": 10
+  },
+  "moves": [
+   {
+    "id": "poison_08_m1",
+    "name": "This Will Pinch",
+    "kind": "bolt",
+    "power": 15,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 16,
+    "text": "The glass needle touches you, the dial ticks once, and you feel it a second later.",
+    "stage": 1
+   },
+   {
+    "id": "poison_08_m2",
+    "name": "Through the Netting",
+    "kind": "dash",
+    "power": 12,
+    "cost": 7,
+    "cool": 2.8,
+    "range": 13,
+    "text": "It folds up as thin as a thread, passes straight through and unfolds behind you.",
+    "stage": 1
+   },
+   {
+    "id": "poison_08_m3",
+    "name": "Small Sample",
+    "kind": "grab",
+    "power": 22,
+    "cost": 14,
+    "cool": 6,
+    "range": 5,
+    "text": "It sits on your shoulder, takes one bright drop and holds it up to the light.",
+    "stage": 2
+   },
+   {
+    "id": "poison_08_m4",
+    "name": "House Call",
+    "kind": "heal",
+    "power": 28,
+    "cost": 20,
+    "cool": 12,
+    "range": 9,
+    "text": "A little magenta lamp moves from friend to friend, and each of them stops shivering.",
+    "stage": 2
+   },
+   {
+    "id": "poison_08_m5",
+    "name": "Full Dose",
+    "kind": "beam",
+    "power": 34,
+    "cost": 28,
+    "cool": 9,
+    "range": 22,
+    "text": "The dial turns all the way round, and the serum comes out in a single thin line.",
+    "stage": 3
+   },
+   {
+    "id": "poison_08_m6",
+    "name": "Waiting Room",
+    "kind": "trap",
+    "power": 24,
+    "cost": 18,
+    "cool": 9,
+    "range": 13,
+    "text": "Circles of thin whining light settle round you, and nobody tells you how long it will take.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "poison_08_f",
+   "name": "Fever Summer",
+   "kind": "rain",
+   "power": 78,
+   "cost": 60,
+   "cool": 29,
+   "range": 18,
+   "text": "A cloud of tiny silver doctors rises from the reeds, every needle catches the moon, and they all make their rounds together.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Nophlet",
+    "look": "A grey wisp on six stilts, with a needle that it carries under one arm like an umbrella, and a drop of pink inside."
+   },
+   {
+    "name": "Nophelle",
+    "look": "Its coat-tails tangle in its legs, the serum fizzes when it is excited, and it has bandaged several trees."
+   },
+   {
+    "name": "Anophelia",
+    "look": "An elegant silver-grey doctor on long legs, with a glass needle, clear wings, and a round belly of glowing magenta serum ringed by a dial."
+   }
+  ]
+ },
+ {
+  "id": "poison_09",
+  "name": "Loripenthe",
+  "title": "the Hug You Should Not Ask For",
+  "regions": [
+   "Elderwood",
+   "Mirefen"
+  ],
+  "time": "night",
+  "temper": "shy",
+  "story": "Everybody who meets Loripenthe wants to hug it. It lifts both arms to explain that its elbows are poisonous, and this does not help. In a hollow tree in Elderwood there is a pile of gloves, scarves and one good winter coat, left behind by people who had to lie down for a while. It is sewing them together. The coat will have very long sleeves, and when it is finished it will find out what a hug is like.",
+  "personality": "It does everything at the speed of honey, including being surprised. It looks at you for so long, with such big eyes, that you apologise without knowing what for.",
+  "motion": "It climbs hand over hand without ever letting go with more than one, so slowly that leaves do not move. At rest it hangs by its feet and washes one elbow with great care; to attack it raises both arms over its head, sways, and then moves faster than you believed it could.",
+  "ring": {
+   "look": "Two dark circles like the rings round a pair of enormous eyes are linked side by side, and a tiny pitcher flower hangs between them with a lid that opens when you are sad.",
+   "motif": "the dark rings round its eyes"
+  },
+  "colors": [
+   "#f5e6c8",
+   "#8a5f3c",
+   "#b4ee3a",
+   "#4a2f20",
+   "#d9a0c8"
+  ],
+  "food": "tree gum and sleepy moths",
+  "size": 0.9,
+  "stats": {
+   "hp": 126,
+   "atk": 29,
+   "def": 15,
+   "spd": 4
+  },
+  "moves": [
+   {
+    "id": "poison_09_m1",
+    "name": "Elbow, Sorry",
+    "kind": "slash",
+    "power": 15,
+    "cost": 0,
+    "cool": 1.4,
+    "range": 3.5,
+    "text": "It bumps you with one elbow, looks at the green mark and is truly sorry.",
+    "stage": 1
+   },
+   {
+    "id": "poison_09_m2",
+    "name": "Big Eyes",
+    "kind": "trap",
+    "power": 18,
+    "cost": 14,
+    "cool": 8,
+    "range": 13,
+    "text": "The dark rings round its eyes grow wider and wider, and your feet stop.",
+    "stage": 1
+   },
+   {
+    "id": "poison_09_m3",
+    "name": "Lick and Mix",
+    "kind": "buff",
+    "power": 0,
+    "cost": 10,
+    "cool": 12,
+    "range": 0,
+    "text": "It licks one elbow thoughtfully, and its next bite glows lime.",
+    "stage": 2
+   },
+   {
+    "id": "poison_09_m4",
+    "name": "Slow, Slow, Quick",
+    "kind": "bite",
+    "power": 30,
+    "cost": 16,
+    "cool": 6,
+    "range": 4,
+    "text": "One arm comes up, the other arm comes up, and the bite has already happened.",
+    "stage": 2
+   },
+   {
+    "id": "poison_09_m5",
+    "name": "Pitcher Spill",
+    "kind": "pool",
+    "power": 28,
+    "cost": 20,
+    "cool": 9,
+    "range": 11,
+    "text": "The hood tips forward and pours out sweet green nectar that will not let go of your boots.",
+    "stage": 3
+   },
+   {
+    "id": "poison_09_m6",
+    "name": "Hug",
+    "kind": "grab",
+    "power": 36,
+    "cost": 22,
+    "cool": 9,
+    "range": 4,
+    "text": "It cannot stop itself any longer, and it hugs you.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "poison_09_f",
+   "name": "The Coat With Long Sleeves",
+   "kind": "grab",
+   "power": 80,
+   "cost": 60,
+   "cool": 32,
+   "range": 10,
+   "text": "It puts on the coat, opens arms that reach across the whole arena, and finally, slowly, gets its hug.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Lorikit",
+    "look": "A cream-coloured ball with two huge brown eyes, holding on to a finger or a twig and not planning to let go."
+   },
+   {
+    "name": "Loripitch",
+    "look": "The pitcher hood is still curled shut on one side, its arms have grown long, and it practises waving instead of hugging."
+   },
+   {
+    "name": "Loripenthe",
+    "look": "Big dark rings round shining eyes, soft cream fur, a pitcher-plant hood with a lid, and long slow arms with lime venom at the elbows."
+   }
+  ]
+ },
+ {
+  "id": "poison_10",
+  "name": "Fumeral",
+  "title": "the Gentle Undertaker",
+  "regions": [
+   "Sunscar Desert",
+   "Goldgrass Plains"
+  ],
+  "time": "day",
+  "temper": "calm",
+  "story": "There was a bad summer when the herds of Goldgrass lay down and the wells tasted of iron. Something in black came every day at noon, bowed, and took the sickness away inside itself, one field after another. No one thanked it. They only shut the doors when its shadow went by. Fumeral keeps its collar brushed and its feathers neat, for it has been to four thousand funerals and still hopes to be asked to a birthday.",
+  "personality": "It lowers its head and spreads its wings a little when it meets you, which is a bow and not a threat. It arrives early, stands at the back, and never says that it told you so.",
+  "motion": "It circles for hours on still wings without one beat, then comes down in slow steps as if on stairs. At rest it stands with its wings half open to the sun and straightens its fume collar with its beak; to attack it hops sideways, folds the cape round you, and lets the collar out.",
+  "ring": {
+   "look": "A band of dark polished feathers wears a stiff collar of pale green fume, always freshly brushed and always in place.",
+   "motif": "a collar of fumes"
+  },
+  "colors": [
+   "#2e1f3a",
+   "#7ec94a",
+   "#e9e2cf",
+   "#171220",
+   "#a88fc0"
+  ],
+  "food": "what nobody else should touch",
+  "size": 2.4,
+  "stats": {
+   "hp": 132,
+   "atk": 23,
+   "def": 14,
+   "spd": 7
+  },
+  "moves": [
+   {
+    "id": "poison_10_m1",
+    "name": "Folded Cape",
+    "kind": "slash",
+    "power": 15,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 4,
+    "text": "One black wing sweeps politely across you and leaves a green line.",
+    "stage": 1
+   },
+   {
+    "id": "poison_10_m2",
+    "name": "Moment of Silence",
+    "kind": "buff",
+    "power": 0,
+    "cost": 10,
+    "cool": 13,
+    "range": 10,
+    "text": "It lowers its head, all sound stops, and the foe's strength drains quietly away.",
+    "stage": 1
+   },
+   {
+    "id": "poison_10_m3",
+    "name": "Loosen the Collar",
+    "kind": "wave",
+    "power": 24,
+    "cost": 16,
+    "cool": 7,
+    "range": 14,
+    "text": "It pulls its collar open with one claw, and a low green cloud walks forward.",
+    "stage": 2
+   },
+   {
+    "id": "poison_10_m4",
+    "name": "Take It Away",
+    "kind": "heal",
+    "power": 32,
+    "cost": 24,
+    "cool": 13,
+    "range": 10,
+    "text": "It breathes in, and the sickness lifts off its friends like dark thread and vanishes under its cape.",
+    "stage": 2
+   },
+   {
+    "id": "poison_10_m5",
+    "name": "Down the Last Stair",
+    "kind": "slam",
+    "power": 30,
+    "cost": 18,
+    "cool": 6.5,
+    "range": 8,
+    "text": "It steps off the air from a great height, wings half open, and arrives.",
+    "stage": 3
+   },
+   {
+    "id": "poison_10_m6",
+    "name": "Lilies for Everyone",
+    "kind": "pool",
+    "power": 28,
+    "cost": 20,
+    "cool": 9,
+    "range": 13,
+    "text": "White flowers grow in a neat border round your feet, and their scent makes you very tired.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "poison_10_f",
+   "name": "Four Thousand Wreaths",
+   "kind": "rain",
+   "power": 72,
+   "cost": 60,
+   "cool": 32,
+   "range": 18,
+   "text": "A long black procession circles in the sky, each guest lets one pale green wreath fall, and Fumeral bows last.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Fumlin",
+    "look": "A round chick in white down with a serious bald face and a wisp of green at its neck like a loose bow tie."
+   },
+   {
+    "name": "Fumourn",
+    "look": "It has more collar than neck, wears its first black feathers like a borrowed suit, and trips when it bows."
+   },
+   {
+    "name": "Fumeral",
+    "look": "A bald green head held low and polite, a high collar of drifting fume, and wide ragged wings that hang like a mourning cape."
+   }
+  ]
+ },
+ {
+  "id": "poison_11",
+  "name": "Centurouge",
+  "title": "the Hundredth Coat of Red",
+  "regions": [
+   "Hollowdeep",
+   "Mirefen"
+  ],
+  "time": "night",
+  "temper": "fierce",
+  "story": "Good lacquer has to dry in the dark, in damp air, with no dust. So an old craftswoman carried her finest chest down into Hollowdeep, gave it ninety-nine coats of red, and went home to rest before the last one. When she came back, the chest had legs. Centurouge shines like a wet cherry and polishes itself on every wall, and it is still going from cave to cave with a brush in its feelers, looking for the hand that began the work.",
+  "personality": "It is vain about its plates and stops in the middle of a fight to wipe off a fingerprint. With small things it is astonishingly careful, and curls all of its legs around them like a basket.",
+  "motion": "It runs like poured water, a wave of yellow legs passing from head to tail, and goes up walls without slowing down. At rest it rears up and strokes every plate in turn until it shines; to attack it lifts the front half of its body, spreads its fangs, and comes down along its whole length.",
+  "ring": {
+   "look": "Red lacquered plates with tiny yellow teeth lock into a full circle like a little saw, polished so well that you can see your face in it.",
+   "motif": "a body curled into a saw"
+  },
+  "colors": [
+   "#b3141f",
+   "#120d12",
+   "#f5c32c",
+   "#5e0a14",
+   "#ffe9b0"
+  ],
+  "food": "cave crickets, and dust, which it hates",
+  "size": 3.8,
+  "stats": {
+   "hp": 100,
+   "atk": 31,
+   "def": 14,
+   "spd": 8
+  },
+  "moves": [
+   {
+    "id": "poison_11_m1",
+    "name": "Red Pincers",
+    "kind": "bite",
+    "power": 18,
+    "cost": 0,
+    "cool": 1.1,
+    "range": 4,
+    "text": "Two curved fangs meet in the middle, and there is a flash like wet paint.",
+    "stage": 1
+   },
+   {
+    "id": "poison_11_m2",
+    "name": "Fine Brush",
+    "kind": "slash",
+    "power": 17,
+    "cost": 7,
+    "cool": 2.2,
+    "range": 6,
+    "text": "A tail feeler flicks past and signs its name on you in burning gold.",
+    "stage": 1
+   },
+   {
+    "id": "poison_11_m3",
+    "name": "Along the Ceiling",
+    "kind": "dash",
+    "power": 14,
+    "cost": 8,
+    "cool": 3,
+    "range": 14,
+    "text": "A hundred feet run up the air, over you and down on the other side.",
+    "stage": 2
+   },
+   {
+    "id": "poison_11_m4",
+    "name": "Ninety-Nine Legs",
+    "kind": "charge",
+    "power": 28,
+    "cost": 16,
+    "cool": 5.5,
+    "range": 16,
+    "text": "It comes straight over you, all of it, one leg after another after another.",
+    "stage": 2
+   },
+   {
+    "id": "poison_11_m5",
+    "name": "Whole Length",
+    "kind": "slam",
+    "power": 32,
+    "cost": 20,
+    "cool": 6.5,
+    "range": 8,
+    "text": "It rears as high as a house and falls forward plate by plate, like a line of dominoes.",
+    "stage": 3
+   },
+   {
+    "id": "poison_11_m6",
+    "name": "Saw Ring",
+    "kind": "burst",
+    "power": 34,
+    "cost": 24,
+    "cool": 8,
+    "range": 7,
+    "text": "It bites its own tail, spins into a red wheel, and the yellow legs become teeth.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "poison_11_f",
+   "name": "The Hundredth Coat",
+   "kind": "charge",
+   "power": 80,
+   "cost": 60,
+   "cool": 30,
+   "range": 20,
+   "text": "Fresh red runs over it from head to tail, it closes into one great shining saw, and it goes once round the arena and once through the foe.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Centip",
+    "look": "A coral-red string of beads with more feet than it can count, that trips itself and looks back to see who did it."
+   },
+   {
+    "name": "Centilac",
+    "look": "Some of its plates are glossy and some are still matt, its fangs are too heavy, and the back half often goes a different way."
+   },
+   {
+    "name": "Centurouge",
+    "look": "Long lacquered plates in red and black, a hundred quick yellow legs, bright venom fangs, and tail feelers that work like fine brushes."
+   }
+  ]
+ },
+ {
+  "id": "poison_12",
+  "name": "Physailia",
+  "title": "the Ship That Is Its Own Crew",
+  "regions": [
+   "The Deep",
+   "Coral Shallows"
+  ],
+  "time": "day",
+  "temper": "calm",
+  "story": "We are the crew. There are four thousand of us, and we were never introduced; one of us is the sail, some of us are ropes, and the rest of us cook. We do not steer. We go where the wind goes, over the Deep and along the warm edge of the reef, and we have no idea why other ships move out of our way. If you find a harbour that is big enough and does not mind being stung, please wave something bright.",
+  "personality": "It leans into the wind with great dignity and has no plan whatsoever. When one part of it is startled, the rest find out a moment later, from the front to the back.",
+  "motion": "It sails with its crest raised to the breeze, tilting and slowly swinging, and does not swim at all. At rest it tips to one side and wets the sail, then the other; to attack it lets out fathoms of bright rope and reels them in hand over hand.",
+  "ring": {
+   "look": "Small indigo floats sit in a circle like a mooring ring, and three thin blue ropes hang from it that you should not touch.",
+   "motif": "a mooring ring of floats"
+  },
+  "colors": [
+   "#2f2a8c",
+   "#d9319b",
+   "#2fc4f2",
+   "#1a1650",
+   "#f7c8ee"
+  ],
+  "food": "small fish, delivered by rope",
+  "size": 5.0,
+  "stats": {
+   "hp": 134,
+   "atk": 31,
+   "def": 10,
+   "spd": 4
+  },
+  "moves": [
+   {
+    "id": "poison_12_m1",
+    "name": "Loose Rope",
+    "kind": "slash",
+    "power": 16,
+    "cost": 0,
+    "cool": 1.3,
+    "range": 7,
+    "text": "One long blue thread trails over you, and your whole arm says no.",
+    "stage": 1
+   },
+   {
+    "id": "poison_12_m2",
+    "name": "Haul Away",
+    "kind": "grab",
+    "power": 20,
+    "cost": 12,
+    "cool": 5,
+    "range": 16,
+    "text": "A rope finds you, a hundred tiny hands pull, and you are closer than you wanted to be.",
+    "stage": 1
+   },
+   {
+    "id": "poison_12_m3",
+    "name": "Ropes in the Water",
+    "kind": "pool",
+    "power": 24,
+    "cost": 16,
+    "cool": 9,
+    "range": 13,
+    "text": "Bright threads lie coiled across the floor like spilled string, and all of them are awake.",
+    "stage": 2
+   },
+   {
+    "id": "poison_12_m4",
+    "name": "Full Sail",
+    "kind": "charge",
+    "power": 26,
+    "cost": 16,
+    "cool": 6.5,
+    "range": 18,
+    "text": "The wind fills its crest, and the ship comes on sideways, not looking.",
+    "stage": 2
+   },
+   {
+    "id": "poison_12_m5",
+    "name": "All Hands",
+    "kind": "volley",
+    "power": 32,
+    "cost": 22,
+    "cool": 6,
+    "range": 20,
+    "text": "Four thousand small crew members each throw one small blue sting.",
+    "stage": 3
+   },
+   {
+    "id": "poison_12_m6",
+    "name": "Rigging",
+    "kind": "trap",
+    "power": 26,
+    "cost": 20,
+    "cool": 9,
+    "range": 14,
+    "text": "Ropes come down on every side like a ship's rigging, and you are standing where the ship is.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "poison_12_f",
+   "name": "A Fleet of One",
+   "kind": "rain",
+   "power": 80,
+   "cost": 60,
+   "cool": 33,
+   "range": 20,
+   "text": "A hundred magenta sails cross the sky with the wind behind them, and all of their ropes come down.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Physlet",
+    "look": "A pink and blue bubble with four curly strings, blown about a rock pool and delighted by every bit of it."
+   },
+   {
+    "name": "Physloop",
+    "look": "The sail has a dent, the ropes are in a knot, and different parts of it are trying to go to different places."
+   },
+   {
+    "name": "Physailia",
+    "look": "A great inflated sail in indigo and magenta, a ring of small floats beneath it, and a long curtain of stinging blue ropes."
+   }
+  ]
+ },
+ {
+  "id": "poison_L1",
+  "name": "Lernantha",
+  "title": "the Five Flowers of the Bog",
+  "regions": [
+   "Mirefen"
+  ],
+  "time": "any",
+  "temper": "fierce",
+  "story": "A healer rowed into the heart of Mirefen to ask for medicine for her village. The first head said no. The second said that every cure is a poison, and began to explain. The third was asleep, and the fourth named a price. The fifth had already bent down and dropped a petal in her bag. Lernantha has argued about it for sixty years, and it would like, just once, to have all five of its heads agree on something.",
+  "personality": "The heads interrupt each other, and the one on the left always has to have the last word. When one of them is hurt, the other four stop quarrelling at once.",
+  "motion": "It drags its great body on in slow heaves while the five necks weave in and out without ever knotting. At rest two heads doze, two argue in whispers, and one keeps watch; to attack the necks draw back together like fingers and strike one after another.",
+  "ring": {
+   "look": "Five small flower heads stand in a circle on a band of bog-green scales, each a different poison bloom, and they turn to face each other when nobody is watching.",
+   "motif": "five heads in a ring"
+  },
+  "colors": [
+   "#3f5a2a",
+   "#7a3fc0",
+   "#e6e62e",
+   "#22331c",
+   "#f08fc4"
+  ],
+  "food": "five different dinners",
+  "size": 8.0,
+  "stats": {
+   "hp": 205,
+   "atk": 40,
+   "def": 24,
+   "spd": 8
+  },
+  "moves": [
+   {
+    "id": "poison_L1_m1",
+    "name": "The First Head Says No",
+    "kind": "bite",
+    "power": 22,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 6,
+    "text": "One head snaps forward out of the foxgloves, and the matter is closed.",
+    "stage": 1
+   },
+   {
+    "id": "poison_L1_m2",
+    "name": "A Point From Each of Us",
+    "kind": "volley",
+    "power": 30,
+    "cost": 14,
+    "cool": 4.5,
+    "range": 24,
+    "text": "Five mouths speak in turn, and five colours of venom fly out.",
+    "stage": 1
+   },
+   {
+    "id": "poison_L1_m3",
+    "name": "Bog Moves Over",
+    "kind": "wave",
+    "power": 36,
+    "cost": 22,
+    "cool": 8,
+    "range": 18,
+    "text": "It leans, and a long green swell of swamp and flowers rolls out ahead of it.",
+    "stage": 2
+   },
+   {
+    "id": "poison_L1_m4",
+    "name": "Grow Another",
+    "kind": "heal",
+    "power": 46,
+    "cost": 28,
+    "cool": 15,
+    "range": 6,
+    "text": "Where a flower was cut, two buds open, and both of them look at you.",
+    "stage": 2
+   },
+   {
+    "id": "poison_L1_m5",
+    "name": "Bitter Bouquet",
+    "kind": "rain",
+    "power": 46,
+    "cost": 32,
+    "cool": 11,
+    "range": 20,
+    "text": "Five kinds of blossom fall at once, and every one is medicine in some other amount.",
+    "stage": 3
+   },
+   {
+    "id": "poison_L1_m6",
+    "name": "All Five Necks",
+    "kind": "grab",
+    "power": 44,
+    "cost": 30,
+    "cool": 10,
+    "range": 10,
+    "text": "The necks close round you from five sides, and for once nobody interrupts.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "poison_L1_f",
+   "name": "They Agree",
+   "kind": "burst",
+   "power": 108,
+   "cost": 70,
+   "cool": 37,
+   "range": 20,
+   "text": "The five heads turn to each other, nod, turn to the foe, and every flower in the swamp opens its mouth.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Lernip",
+    "look": "A green pudding of a creature with five sleepy buds on short stalks, all of them hungry at different times."
+   },
+   {
+    "name": "Lernalily",
+    "look": "Three flowers are open and two are still sulking, the necks get tangled, and one head is usually apologising for another."
+   },
+   {
+    "name": "Lernantha",
+    "look": "One broad swamp body with five long necks, and on each a head framed by a different poisonous flower: foxglove, monkshood, oleander, nightshade and thornapple."
+   }
+  ]
+ },
+ {
+  "id": "poison_L2",
+  "name": "Virivern",
+  "title": "the Breath of the Sickness Wind",
+  "regions": [
+   "The Old Empire"
+  ],
+  "time": "any",
+  "temper": "shy",
+  "story": "This is how they tell it in the Old Empire: the wyvern came, and then came the plague. The bell-ringer was the only one looking up, and he wrote it down the other way round. First people fell ill, then the green wind lay in the streets, and then Virivern flew in low over the roofs, breathing in. It carried the wind far out over the empty sea and had to do it nine times. Nobody has read the bell-ringer's page yet, and so it stays in the tower above it, coughing, and watching the door.",
+  "personality": "It keeps its distance and turns its head away from you to breathe. If you come close anyway, it freezes, and very slowly folds the scythe tail behind its back.",
+  "motion": "It walks on its wing knuckles like a bat, hunched and careful, and flies in long silent glides close to the ground. At rest its lit wings breathe in and out, and green fog slides backwards into the mask; to attack it draws one huge breath, sweeps the tail in a half circle, and lets the wind go.",
+  "ring": {
+   "look": "A bone-white band is shaped like a long curved mask, and a thin ring of green fog flows round it and always inwards.",
+   "motif": "a ring of green fog"
+  },
+  "colors": [
+   "#e6dcc0",
+   "#1f3a2a",
+   "#7dff6a",
+   "#101c16",
+   "#b9a878"
+  ],
+  "food": "bad air",
+  "size": 7.0,
+  "stats": {
+   "hp": 165,
+   "atk": 45,
+   "def": 18,
+   "spd": 14
+  },
+  "moves": [
+   {
+    "id": "poison_L2_m1",
+    "name": "Scythe at Low Tide",
+    "kind": "slash",
+    "power": 21,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 7,
+    "text": "The tail blade comes round just above the ground, and the fog closes behind it.",
+    "stage": 1
+   },
+   {
+    "id": "poison_L2_m2",
+    "name": "Over the Rooftops",
+    "kind": "dash",
+    "power": 20,
+    "cost": 10,
+    "cool": 3.5,
+    "range": 18,
+    "text": "It slides past so low and so quiet that you notice only the cold.",
+    "stage": 1
+   },
+   {
+    "id": "poison_L2_m3",
+    "name": "Bad Air",
+    "kind": "wave",
+    "power": 38,
+    "cost": 24,
+    "cool": 8,
+    "range": 20,
+    "text": "It opens its wings, and a green wind comes through all of the holes at once.",
+    "stage": 2
+   },
+   {
+    "id": "poison_L2_m4",
+    "name": "Tolling Cough",
+    "kind": "bolt",
+    "power": 26,
+    "cost": 10,
+    "cool": 3,
+    "range": 30,
+    "text": "It turns its head away, coughs, and a ball of green light rings out like a bell.",
+    "stage": 2
+   },
+   {
+    "id": "poison_L2_m5",
+    "name": "Breathe It In",
+    "kind": "heal",
+    "power": 40,
+    "cost": 28,
+    "cool": 15,
+    "range": 14,
+    "text": "The fog leaves its friends in long ribbons and vanishes behind the mask.",
+    "stage": 3
+   },
+   {
+    "id": "poison_L2_m6",
+    "name": "Nine Flights",
+    "kind": "rain",
+    "power": 48,
+    "cost": 34,
+    "cool": 12,
+    "range": 24,
+    "text": "Nine times its shadow crosses the arena, and each time the sky comes down a little lower.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "poison_L2_f",
+   "name": "The Wind It Swallowed",
+   "kind": "wave",
+   "power": 106,
+   "cost": 70,
+   "cool": 36,
+   "range": 24,
+   "text": "It lifts the mask, says sorry with its eyes, and lets go of everything it ever breathed in.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Virikin",
+    "look": "A leggy black-green chick of a wyvern in a bone mask it has to hold up with one wing, sneezing small glowing puffs."
+   },
+   {
+    "name": "Viriscythe",
+    "look": "Its wings have come in full of holes that shine, the tail blade is heavy and drags, and it practises holding its breath."
+   },
+   {
+    "name": "Virivern",
+    "look": "A two-legged wyvern with a long mask-like skull, moth-eaten wings lit green from within, a scythe tail, and a slow ring of fog round its body."
+   }
+  ]
+ }
+]

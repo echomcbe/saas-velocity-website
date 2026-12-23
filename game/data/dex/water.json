@@ -1,0 +1,1752 @@
+[
+ {
+  "id": "water_01",
+  "name": "Plesiora",
+  "title": "the Last of the Old Sea",
+  "regions": [
+   "The Deep",
+   "Coral Shallows"
+  ],
+  "time": "any",
+  "temper": "calm",
+  "story": "When the ancient sea drained away, the great swimmers followed it down, and Plesiora was left behind in a bay that grew smaller every summer. It sang each night with its neck above the water. One evening a fishing boat, lost in fog, followed the song in, and its crew dug a channel with oars and bare hands until the bay met the ocean again. Plesiora still swims ahead of small boats in bad weather. On calm nights it sings for another reason, in case one more long neck is listening.",
+  "personality": "It arrives neck first and then waits politely for the rest of itself to catch up. When it is happy it lays its chin on your boat, your shoulder or your roof, and hums.",
+  "motion": "It flies through the water on four flippers that beat in pairs, front then back, with its neck held in a smooth curve. Idle, it draws the shape of its name on the surface with the tip of its nose; to attack it pulls its neck back into an S and strikes like a heron.",
+  "ring": {
+   "look": "A tall teal wave that bends over and touches its own beginning, with a pearl held where the two ends meet.",
+   "motif": "a neck and a wave closing into a water ring"
+  },
+  "colors": [
+   "#0f4a55",
+   "#2fb7c9",
+   "#e9f3ea",
+   "#8ff0ee"
+  ],
+  "food": "silver herring",
+  "size": 6.0,
+  "stats": {
+   "hp": 128,
+   "atk": 24,
+   "def": 12,
+   "spd": 7
+  },
+  "moves": [
+   {
+    "id": "water_01_m1",
+    "name": "Long Reach",
+    "kind": "bite",
+    "power": 14,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 6,
+    "text": "Its neck unfolds across a surprising distance and the small jaws snap shut.",
+    "stage": 1
+   },
+   {
+    "id": "water_01_m2",
+    "name": "Swallowed Stones",
+    "kind": "volley",
+    "power": 15,
+    "cost": 11,
+    "cool": 3.5,
+    "range": 18,
+    "text": "It coughs up the smooth stones it keeps in its belly and fires them in a wet burst.",
+    "stage": 1
+   },
+   {
+    "id": "water_01_m3",
+    "name": "Four-Sail Stroke",
+    "kind": "dash",
+    "power": 10,
+    "cost": 12,
+    "cool": 4,
+    "range": 18,
+    "text": "All four flippers pull at once and it shoots ahead on a streak of foam.",
+    "stage": 2
+   },
+   {
+    "id": "water_01_m4",
+    "name": "Neck Loop",
+    "kind": "grab",
+    "power": 25,
+    "cost": 18,
+    "cool": 7,
+    "range": 8,
+    "text": "The long neck slips round the foe in one loop and swings it into the water.",
+    "stage": 2
+   },
+   {
+    "id": "water_01_m5",
+    "name": "Bay Song",
+    "kind": "heal",
+    "power": 32,
+    "cost": 24,
+    "cool": 13,
+    "range": 10,
+    "text": "It lifts its head and sings one low note, and rings of soft blue light spread and mend its friends.",
+    "stage": 3
+   },
+   {
+    "id": "water_01_m6",
+    "name": "Standing Crest",
+    "kind": "wave",
+    "power": 34,
+    "cost": 27,
+    "cool": 10,
+    "range": 18,
+    "text": "The wave on its head leaps down, grows to the height of a house and rushes forward.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "water_01_f",
+   "name": "The Sea Comes Back",
+   "kind": "wave",
+   "power": 72,
+   "cost": 60,
+   "cool": 30,
+   "range": 24,
+   "text": "The ground remembers being a sea bed, and an old green ocean pours in from every side.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Plesling",
+    "look": "A teal calf with a neck only a little too long, paddle feet, and a drip of water that always stands up on its head."
+   },
+   {
+    "name": "Plesinda",
+    "look": "The neck has grown first, so it steers into its own tail; four flippers are filling out and a low wave runs along its crest."
+   },
+   {
+    "name": "Plesiora",
+    "look": "A long-necked sea dragon with flippers like sails, a pearl belly, a fan tail, and a crest of standing water that never falls."
+   }
+  ]
+ },
+ {
+  "id": "water_02",
+  "name": "Orcasabre",
+  "title": "the Blade of the Pod",
+  "regions": [
+   "The Deep",
+   "Stormbreak Cliffs",
+   "Frostmantle"
+  ],
+  "time": "day",
+  "temper": "fierce",
+  "story": "A pod has one voice, and every calf learns it before it learns its own name. Orcasabre learned it from a grandmother with a torn fin, who had led forty calves past the shark grounds off Stormbreak and never lost one. When she grew too slow to lead, the others swam on and it did not. It took her place at the front with her at its side, and every scar it carries was meant for her. It wants to hear her call the whole pod home one more time.",
+  "personality": "It rolls on its side to look you in the eye, and it holds that look for a long time. Friends get a nudge that knocks them over; strangers get the fin first.",
+  "motion": "It rises and falls in long, even curves with the fin cutting a white line. Idle, it hangs upright with its head out of the water and turns slowly to look round; to attack it drops out of sight, waits, and comes up under the foe in a full breach.",
+  "ring": {
+   "look": "A navy band with one tall fin standing up like a blade, circled by a loop of moving tide.",
+   "motif": "a tide ring round a sabre fin"
+  },
+  "colors": [
+   "#101b33",
+   "#f7fbff",
+   "#35c3e6",
+   "#7f9bb8"
+  ],
+  "food": "storm mackerel",
+  "size": 5.2,
+  "stats": {
+   "hp": 108,
+   "atk": 31,
+   "def": 11,
+   "spd": 7
+  },
+  "moves": [
+   {
+    "id": "water_02_m1",
+    "name": "Flank Bite",
+    "kind": "bite",
+    "power": 16,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 4,
+    "text": "It rolls as it passes and takes one clean bite from the side.",
+    "stage": 1
+   },
+   {
+    "id": "water_02_m2",
+    "name": "Seeking Click",
+    "kind": "bolt",
+    "power": 15,
+    "cost": 10,
+    "cool": 2.5,
+    "range": 26,
+    "text": "A sharp click travels out as a blue ring and cracks against whatever it finds.",
+    "stage": 1
+   },
+   {
+    "id": "water_02_m3",
+    "name": "Sabre Fin",
+    "kind": "slash",
+    "power": 25,
+    "cost": 18,
+    "cool": 5,
+    "range": 8,
+    "text": "It turns hard and the tall fin slices past with a curl of white water behind it.",
+    "stage": 2
+   },
+   {
+    "id": "water_02_m4",
+    "name": "Wave Wash",
+    "kind": "wave",
+    "power": 27,
+    "cost": 20,
+    "cool": 8,
+    "range": 16,
+    "text": "It charges, brakes, and the wave it was pushing goes on without it and sweeps the foe away.",
+    "stage": 2
+   },
+   {
+    "id": "water_02_m5",
+    "name": "Belly-Up Flip",
+    "kind": "grab",
+    "power": 35,
+    "cost": 26,
+    "cool": 10,
+    "range": 6,
+    "text": "It hits from below, spins the foe upside down and holds it there, dazed.",
+    "stage": 3
+   },
+   {
+    "id": "water_02_m6",
+    "name": "Full Breach",
+    "kind": "slam",
+    "power": 40,
+    "cost": 31,
+    "cool": 11,
+    "range": 14,
+    "text": "The whole orca leaves the water, hangs for a moment against the sky and comes down flat.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "water_02_f",
+   "name": "Call the Pod",
+   "kind": "summon",
+   "power": 78,
+   "cost": 60,
+   "cool": 30,
+   "range": 24,
+   "text": "It gives the call it learned first, and a dozen black fins of water rise and strike together.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Orcalf",
+    "look": "A chubby black-and-white calf with orange-tinted patches, a floppy fin and a squeak that it thinks is a roar."
+   },
+   {
+    "name": "Orcadirk",
+    "look": "The fin has straightened to a short dirk, wave marks are spreading on its flanks, and it rams things to find out what they are."
+   },
+   {
+    "name": "Orcasabre",
+    "look": "A navy and white war orca with a dorsal fin like a drawn sabre, armour-smooth sides painted with waves, and a ring of tide round its body."
+   }
+  ]
+ },
+ {
+  "id": "water_03",
+  "name": "Octoracle",
+  "title": "the Thinker in the Den",
+  "regions": [
+   "Coral Shallows",
+   "The Deep"
+  ],
+  "time": "night",
+  "temper": "curious",
+  "story": "The reef children leave puzzles outside the den: a jar, a lock, a box inside a box. Octoracle opens them all before breakfast and leaves a shell inside each one as payment. Once they brought a ship's clock. It took the clock apart, laid the pieces out in eight neat rows, and for the first time in its life could not see what a thing was for. It has waited at the mouth of the den each evening since then, hoping someone will come and explain time.",
+  "personality": "One arm shakes your hand while another goes through your pockets and a third gives everything back in better order. It turns plum purple when it is thinking and forgets to change back.",
+  "motion": "It pours itself along the ground on rolling arms, never using the same two twice in a row. Idle, it rolls a ring of water from arm to arm like a juggler; to attack it flares its skin wide like a net, drops on the foe and lets the suckers do the counting.",
+  "ring": {
+   "look": "Two crossed coral-red arms holding a tiny whirlpool in place of a stone, with turquoise rings that open and close.",
+   "motif": "two arms holding a whirlpool"
+  },
+  "colors": [
+   "#e2574a",
+   "#6a2f6e",
+   "#38d0c8",
+   "#ffd9c9"
+  ],
+  "food": "crab in a closed jar",
+  "size": 3.0,
+  "stats": {
+   "hp": 108,
+   "atk": 28,
+   "def": 14,
+   "spd": 7
+  },
+  "moves": [
+   {
+    "id": "water_03_m1",
+    "name": "Eight-Arm Tap",
+    "kind": "slash",
+    "power": 13,
+    "cost": 0,
+    "cool": 0.7,
+    "range": 5,
+    "text": "A quick patter of arm tips, one after another, each leaving a small turquoise ring.",
+    "stage": 1
+   },
+   {
+    "id": "water_03_m2",
+    "name": "Ink Question",
+    "kind": "bolt",
+    "power": 16,
+    "cost": 11,
+    "cool": 3,
+    "range": 18,
+    "text": "A dark blot shaped a little like a question mark flies out and bursts over the foe's eyes.",
+    "stage": 1
+   },
+   {
+    "id": "water_03_m3",
+    "name": "Sucker Catch",
+    "kind": "grab",
+    "power": 25,
+    "cost": 18,
+    "cool": 7,
+    "range": 10,
+    "text": "Two arms whip out, stick fast and pull the foe in to be looked at.",
+    "stage": 2
+   },
+   {
+    "id": "water_03_m4",
+    "name": "Den Door",
+    "kind": "shield",
+    "power": 28,
+    "cost": 17,
+    "cool": 11,
+    "range": 0,
+    "text": "It drags stones and shells into a wall and peers out through the gap.",
+    "stage": 2
+   },
+   {
+    "id": "water_03_m5",
+    "name": "Whirlpool Trick",
+    "kind": "pool",
+    "power": 32,
+    "cost": 25,
+    "cool": 10,
+    "range": 14,
+    "text": "It sets its whirlpool down on the ground, gives it a twist, and it grows.",
+    "stage": 3
+   },
+   {
+    "id": "water_03_m6",
+    "name": "Eight Good Ideas",
+    "kind": "volley",
+    "power": 38,
+    "cost": 29,
+    "cool": 10,
+    "range": 22,
+    "text": "Each arm throws something different: a shell, a pebble, a pot, a lock, a spoon, and three jets of water.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "water_03_f",
+   "name": "The Answer",
+   "kind": "burst",
+   "power": 76,
+   "cost": 60,
+   "cool": 30,
+   "range": 16,
+   "text": "Eight arms spin eight whirlpools, bring them together with a clap, and the whole den goes round.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Octip",
+    "look": "A coral-red blob with giant eyes and eight stubby arms, one of which is always in its mouth."
+   },
+   {
+    "name": "Octally",
+    "look": "Its arms have ideas of their own and tie themselves in knots; the head is rising into a dome and coral buds dot its brow."
+   },
+   {
+    "name": "Octoracle",
+    "look": "A tall plum and coral head under a crown of coral, with eight curling arms ringed in turquoise and a small whirlpool balanced between two of them."
+   }
+  ]
+ },
+ {
+  "id": "water_04",
+  "name": "Coralcazar",
+  "title": "the Castle on the Tide",
+  "regions": [
+   "Coral Shallows",
+   "Lanternport"
+  ],
+  "time": "any",
+  "temper": "proud",
+  "story": "On the lowest tide of the year the crabs of Lanternport line up by size and swap shells, each one moving into the next one up. Coralcazar is always last in the line, because no shell anywhere is bigger than its own. It built the castle itself, adding a piece of coral for every home it ever outgrew. The windows are lit because it has lodgers: eleven shrimps, a blenny and a very old snail. What it really wants is a neighbour.",
+  "personality": "It straightens its towers before it greets you, and it notices if you do not wipe your feet. At any sudden noise the lights go out, the gate shuts, and after a while one window opens a crack.",
+  "motion": "It walks sideways on six stout legs with the castle tilting behind like a cart on a bad road. Idle, it polishes the gate claw with the little one and its windows light one by one; to attack it plants its legs, swings the gate wide and slams it.",
+  "ring": {
+   "look": "A round arch of sandstone and pink coral with a working gate, and a light in one tiny window.",
+   "motif": "the arched gate of a coral castle"
+  },
+  "colors": [
+   "#d9b382",
+   "#ff7f77",
+   "#3fae8f",
+   "#ffe7a8"
+  ],
+  "food": "kelp flakes and candle ends",
+  "size": 3.4,
+  "stats": {
+   "hp": 124,
+   "atk": 22,
+   "def": 22,
+   "spd": 4
+  },
+  "moves": [
+   {
+    "id": "water_04_m1",
+    "name": "Gate Pinch",
+    "kind": "bite",
+    "power": 15,
+    "cost": 0,
+    "cool": 1.1,
+    "range": 4,
+    "text": "The great gate claw swings open on its hinge and claps shut.",
+    "stage": 1
+   },
+   {
+    "id": "water_04_m2",
+    "name": "Barnacle Shot",
+    "kind": "bolt",
+    "power": 15,
+    "cost": 11,
+    "cool": 3,
+    "range": 20,
+    "text": "A window opens and a barnacle flies out with a bang and a puff of spray.",
+    "stage": 1
+   },
+   {
+    "id": "water_04_m3",
+    "name": "Sideways Siege",
+    "kind": "charge",
+    "power": 24,
+    "cost": 18,
+    "cool": 7,
+    "range": 12,
+    "text": "The whole castle comes at you from the side, faster than a castle should.",
+    "stage": 2
+   },
+   {
+    "id": "water_04_m4",
+    "name": "Raise the Walls",
+    "kind": "shield",
+    "power": 40,
+    "cost": 20,
+    "cool": 12,
+    "range": 0,
+    "text": "It sits down, the ground shakes, and coral walls grow up all round it.",
+    "stage": 2
+   },
+   {
+    "id": "water_04_m5",
+    "name": "Lodgers, Out!",
+    "kind": "summon",
+    "power": 32,
+    "cost": 26,
+    "cool": 11,
+    "range": 18,
+    "text": "The front door bursts open and eleven furious shrimps made of water charge down the steps.",
+    "stage": 3
+   },
+   {
+    "id": "water_04_m6",
+    "name": "Tower Volley",
+    "kind": "volley",
+    "power": 35,
+    "cost": 28,
+    "cool": 10,
+    "range": 24,
+    "text": "Every tower fires at once, and shells and jets of water arc across the sky.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "water_04_f",
+   "name": "High Tide at the Castle",
+   "kind": "wave",
+   "power": 72,
+   "cost": 60,
+   "cool": 30,
+   "range": 20,
+   "text": "The sea rises to the top of the towers, every window blazes, and the gate opens to let it all out.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Coralet",
+    "look": "A shy pink crab in a shell with one round window, out of which it watches you go by."
+   },
+   {
+    "name": "Coralodge",
+    "look": "The shell has become a crooked cottage of coral with a chimney, and one claw has outgrown the front door."
+   },
+   {
+    "name": "Coralcazar",
+    "look": "A whole coral castle with towers and lit windows rides on its back, and one great claw closes over the entrance like an arched gate."
+   }
+  ]
+ },
+ {
+  "id": "water_05",
+  "name": "Lutravier",
+  "title": "the River Duelist",
+  "regions": [
+   "Elderwood",
+   "Mirefen",
+   "Stormbreak Cliffs"
+  ],
+  "time": "day",
+  "temper": "curious",
+  "story": "Every summer there is a duel on the flat stone below the weir in Elderwood, and everyone knows the rule: first one into the water loses. Lutravier has lost on purpose for nine years, because the water is the best part. Its shield has one chip in the rim from its only serious fight, when a flood pulled its sister's paw out of its own. It found her two bends downriver, and has slept holding somebody's paw every night since then. If you camp by the river, leave a hand outside the blanket.",
+  "personality": "It bows, slips, and pretends that the slip was part of the bow. It keeps one favourite pebble under its arm and shows it to people it trusts.",
+  "motion": "It lopes on land with an arched back like a rolling hoop, and twists through water without a splash. Idle, it juggles its pebble from paw to paw and behind its neck; to attack it stands up tall, turns side on, and darts in with quick cuts of its forearm fins.",
+  "ring": {
+   "look": "A chestnut band with a round cream shell set in it like a tiny shield, chipped in one place on the rim.",
+   "motif": "a round scallop shell shield"
+  },
+  "colors": [
+   "#6f3f22",
+   "#f6ead2",
+   "#3f8fd6",
+   "#a9dcf2"
+  ],
+  "food": "river mussels",
+  "size": 1.6,
+  "stats": {
+   "hp": 100,
+   "atk": 25,
+   "def": 16,
+   "spd": 8
+  },
+  "moves": [
+   {
+    "id": "water_05_m1",
+    "name": "Fin-Edge Cut",
+    "kind": "slash",
+    "power": 13,
+    "cost": 0,
+    "cool": 0.6,
+    "range": 3,
+    "text": "A quick turn of the wrist and the fin on its forearm draws a thin blue line.",
+    "stage": 1
+   },
+   {
+    "id": "water_05_m2",
+    "name": "Pocket Pebble",
+    "kind": "bolt",
+    "power": 14,
+    "cost": 9,
+    "cool": 2.5,
+    "range": 18,
+    "text": "It takes its favourite pebble from under its arm, throws it, and runs to fetch it back.",
+    "stage": 1
+   },
+   {
+    "id": "water_05_m3",
+    "name": "Mudbank Slide",
+    "kind": "dash",
+    "power": 14,
+    "cost": 12,
+    "cool": 3,
+    "range": 16,
+    "text": "It flops on its belly and shoots past on a stripe of wet mud, paws out in front.",
+    "stage": 2
+   },
+   {
+    "id": "water_05_m4",
+    "name": "Round Guard",
+    "kind": "shield",
+    "power": 28,
+    "cost": 16,
+    "cool": 10,
+    "range": 0,
+    "text": "It swings the shell from back to arm and water spins outward from the rim.",
+    "stage": 2
+   },
+   {
+    "id": "water_05_m5",
+    "name": "Shell Cracker",
+    "kind": "slam",
+    "power": 32,
+    "cost": 24,
+    "cool": 8,
+    "range": 8,
+    "text": "It leaps, turns over and brings the foe down on the shell as if it were a stubborn mussel.",
+    "stage": 3
+   },
+   {
+    "id": "water_05_m6",
+    "name": "Kelp Raft",
+    "kind": "trap",
+    "power": 30,
+    "cost": 24,
+    "cool": 10,
+    "range": 16,
+    "text": "Long ribbons of kelp rise out of the ground and wrap up whoever steps in.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "water_05_f",
+   "name": "First One In",
+   "kind": "charge",
+   "power": 72,
+   "cost": 60,
+   "cool": 27,
+   "range": 18,
+   "text": "It bows, crosses the stone in a flurry of nine cuts, and finishes by knocking the foe into the river with it.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Lutrik",
+    "look": "A round brown pup that cannot sink, floating on its back with a pebble on its tummy and its toes in the air."
+   },
+   {
+    "name": "Lutrande",
+    "look": "Long and slippery, with a shell too big for its back, small fins on its wrists and a habit of bowing to ducks."
+   },
+   {
+    "name": "Lutravier",
+    "look": "A long sleek body with fin-edged forearms, a cream throat, whiskers combed straight and a round scallop shield on its back."
+   }
+  ]
+ },
+ {
+  "id": "water_06",
+  "name": "Seavereign",
+  "title": "the Crown of the Reef",
+  "regions": [
+   "Coral Shallows",
+   "Mirefen"
+  ],
+  "time": "day",
+  "temper": "calm",
+  "story": "Seahorses hold on to a stem of seagrass by the tail so that the current cannot take them. On the night of the great storm there was no seagrass left in the Coral Shallows, and so four hundred young ones held on to Seavereign. It stood upright in the dark until morning and did not give way by the width of a finger. The reef gave it a crown afterwards, which embarrasses it. It would swap all that gold for a quiet meadow and a slow dance at sunrise.",
+  "personality": "It greets everyone, large or small, with the same small bow of the crown. When it laughs it makes no sound, but its cloak ripples from shoulder to hem.",
+  "motion": "It glides upright without a wave of its body, driven by one tiny fin humming at its back. Idle, its tail curls and uncurls round something steady while its eyes turn separately; to attack it lets the tail go, spins and unrolls it like a whip.",
+  "ring": {
+   "look": "A tight sapphire spiral that wraps the finger twice, edged in gold, with a drop of violet coral at the centre.",
+   "motif": "the spiral of a curled tail"
+  },
+  "colors": [
+   "#1f4fa8",
+   "#e8bf4a",
+   "#7a4fc2",
+   "#bfe6ff"
+  ],
+  "food": "the smallest shrimps",
+  "size": 2.4,
+  "stats": {
+   "hp": 118,
+   "atk": 22,
+   "def": 19,
+   "spd": 6
+  },
+  "moves": [
+   {
+    "id": "water_06_m1",
+    "name": "Trumpet Snap",
+    "kind": "bolt",
+    "power": 13,
+    "cost": 0,
+    "cool": 0.8,
+    "range": 12,
+    "text": "Its nose flicks up with a click and a bead of hard water cracks across the gap.",
+    "stage": 1
+   },
+   {
+    "id": "water_06_m2",
+    "name": "Crown Nod",
+    "kind": "slash",
+    "power": 15,
+    "cost": 10,
+    "cool": 3,
+    "range": 4,
+    "text": "A very small bow brings the points of the coral crown down in a golden arc.",
+    "stage": 1
+   },
+   {
+    "id": "water_06_m3",
+    "name": "Tail Anchor",
+    "kind": "grab",
+    "power": 23,
+    "cost": 17,
+    "cool": 7,
+    "range": 8,
+    "text": "The tail uncoils, curls round the foe and holds it exactly where it is.",
+    "stage": 2
+   },
+   {
+    "id": "water_06_m4",
+    "name": "Royal Mantle",
+    "kind": "shield",
+    "power": 36,
+    "cost": 18,
+    "cool": 12,
+    "range": 6,
+    "text": "Its cloak of fins sweeps wide, covers its friends and hardens into blue glass.",
+    "stage": 2
+   },
+   {
+    "id": "water_06_m5",
+    "name": "Dawn Dance",
+    "kind": "heal",
+    "power": 30,
+    "cost": 22,
+    "cool": 13,
+    "range": 10,
+    "text": "It turns slowly in warm pink light, and everyone who turns with it is healed.",
+    "stage": 3
+   },
+   {
+    "id": "water_06_m6",
+    "name": "Royal Spiral",
+    "kind": "wave",
+    "power": 33,
+    "cost": 27,
+    "cool": 10,
+    "range": 16,
+    "text": "It spins on its tail and rings of blue and gold water widen across the floor.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "water_06_f",
+   "name": "Four Hundred Strong",
+   "kind": "volley",
+   "power": 74,
+   "cost": 60,
+   "cool": 30,
+   "range": 24,
+   "text": "Four hundred little seahorses of light let go of its cloak and dart at the foe together.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Seafoal",
+    "look": "A thumb-high curl of blue with a tiny trumpet nose, tail wrapped tightly round the nearest finger, reed or bootlace."
+   },
+   {
+    "name": "Seasquire",
+    "look": "It stands very straight and wobbles; two small fins hang like a borrowed cape, and coral buds are starting on its brow."
+   },
+   {
+    "name": "Seavereign",
+    "look": "Upright and sapphire blue, with a wide fin mantle edged in gold like a king's cloak, a coral crown and a tail curled in a perfect spiral."
+   }
+  ]
+ },
+ {
+  "id": "water_07",
+  "name": "Mantastra",
+  "title": "the Night Carpet",
+  "regions": [
+   "Coral Shallows",
+   "The Deep"
+  ],
+  "time": "night",
+  "temper": "calm",
+  "story": "Divers at the reef swear that on some nights the sky is upside down. What they have seen is Mantastra gliding below them with the stars lit on its back. That pattern was a map once: a drowning navigator drew it there with one finger, so that somebody would know the way home. Mantastra carried the navigator to shore and kept the map. It swims the route every night, looking for anyone else who is lost.",
+  "personality": "It passes close enough to touch and then turns to see whether you dared. Children riding on its back always fall asleep, and it circles until they wake.",
+  "motion": "It flies through the water with slow wingbeats that travel from shoulder to tip, banking like a big bird. Idle, it rolls backwards in one full loop with its mouth open; to attack it dives, turns under and leaps clear out of the sea to land flat.",
+  "ring": {
+   "look": "A flat midnight band with a glowing constellation that changes with the real night sky, joined by one ring of white light.",
+   "motif": "a ring of light among stars"
+  },
+  "colors": [
+   "#0f1b46",
+   "#29b6e8",
+   "#f4fbff",
+   "#6f7fe0"
+  ],
+  "food": "glowing plankton",
+  "size": 5.0,
+  "stats": {
+   "hp": 130,
+   "atk": 21,
+   "def": 12,
+   "spd": 8
+  },
+  "moves": [
+   {
+    "id": "water_07_m1",
+    "name": "Wingtip Cut",
+    "kind": "slash",
+    "power": 13,
+    "cost": 0,
+    "cool": 0.8,
+    "range": 5,
+    "text": "One long wing dips and its edge passes through the foe like a page turning.",
+    "stage": 1
+   },
+   {
+    "id": "water_07_m2",
+    "name": "Plankton Sparks",
+    "kind": "volley",
+    "power": 15,
+    "cost": 11,
+    "cool": 3,
+    "range": 20,
+    "text": "It shakes its back and a handful of small blue stars fly off.",
+    "stage": 1
+   },
+   {
+    "id": "water_07_m3",
+    "name": "Barrel Loop",
+    "kind": "dash",
+    "power": 10,
+    "cost": 12,
+    "cool": 4,
+    "range": 18,
+    "text": "It goes over backwards in one smooth loop and comes out behind the foe.",
+    "stage": 2
+   },
+   {
+    "id": "water_07_m4",
+    "name": "Cleaning Station",
+    "kind": "heal",
+    "power": 26,
+    "cost": 18,
+    "cool": 12,
+    "range": 12,
+    "text": "Tiny fish of light swim out from under its wings and nibble everyone's wounds closed.",
+    "stage": 2
+   },
+   {
+    "id": "water_07_m5",
+    "name": "Feeding Cyclone",
+    "kind": "pool",
+    "power": 32,
+    "cost": 25,
+    "cool": 10,
+    "range": 16,
+    "text": "It circles until the water stands up in a spiral that pulls everything towards the middle.",
+    "stage": 3
+   },
+   {
+    "id": "water_07_m6",
+    "name": "Star Leap",
+    "kind": "slam",
+    "power": 36,
+    "cost": 28,
+    "cool": 10,
+    "range": 14,
+    "text": "It bursts upward, spreads its wings across the moon and lands with a clap like thunder.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "water_07_f",
+   "name": "The Sky Upside Down",
+   "kind": "rain",
+   "power": 74,
+   "cost": 60,
+   "cool": 30,
+   "range": 26,
+   "text": "The ground turns to night, and its stars fall upward through the foe one by one.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Mantot",
+    "look": "A palm-wide triangle of dark blue that flaps too fast, with two little rolled fins like horns and three stars on its back."
+   },
+   {
+    "name": "Mantille",
+    "look": "Its wings have spread like a shawl and curl at the edges; a few more stars have joined up into the first lines."
+   },
+   {
+    "name": "Mantastra",
+    "look": "A wide midnight carpet with a sky of glowing plankton on its back, white beneath, with a ring of light in the middle and a long ribbon tail."
+   }
+  ]
+ },
+ {
+  "id": "water_08",
+  "name": "Crocascade",
+  "title": "the Patient River",
+  "regions": [
+   "Mirefen"
+  ],
+  "time": "any",
+  "temper": "fierce",
+  "story": "The ferry family in Mirefen have crossed the brown channel by the same mossy log for three generations. Crocascade has allowed this, partly because they are polite and partly because it enjoys the joke. The log has moved only once, on the night two thieves chased the youngest daughter across, and only she reached the other side. The family leaves a fish on it now on feast days and says nothing. It is waiting for one of them to come out with it and say good evening.",
+  "personality": "It can lie still for a whole afternoon, but the corner of its mouth gives it away. Being recognised delights it so much that it forgets to be frightening.",
+  "motion": "It slides on its belly without a ripple, then rises on straight legs into a high, fast walk. Idle, it lies with its jaws open and only its eyes above the water; to attack it launches, clamps shut and spins its whole body.",
+  "ring": {
+   "look": "A bottle-green band of mossy tiles with a small brass water wheel that turns when it rains.",
+   "motif": "a water wheel on an armoured tail"
+  },
+  "colors": [
+   "#24503a",
+   "#b98f3c",
+   "#e6f7f2",
+   "#6fa06a"
+  ],
+  "food": "whatever crosses the river",
+  "size": 4.8,
+  "stats": {
+   "hp": 126,
+   "atk": 32,
+   "def": 12,
+   "spd": 4
+  },
+  "moves": [
+   {
+    "id": "water_08_m1",
+    "name": "Slipper Snap",
+    "kind": "bite",
+    "power": 18,
+    "cost": 0,
+    "cool": 1,
+    "range": 4,
+    "text": "A long jaw shuts with the sound of a heavy book.",
+    "stage": 1
+   },
+   {
+    "id": "water_08_m2",
+    "name": "Tile Tail",
+    "kind": "slash",
+    "power": 15,
+    "cost": 11,
+    "cool": 3.5,
+    "range": 6,
+    "text": "The armoured tail sweeps low and throws up a curtain of brown water.",
+    "stage": 1
+   },
+   {
+    "id": "water_08_m3",
+    "name": "Only the Eyes",
+    "kind": "buff",
+    "power": 0,
+    "cost": 16,
+    "cool": 12,
+    "range": 0,
+    "text": "It sinks into a puddle until just two eyes are left, and its next strike hits far harder.",
+    "stage": 2
+   },
+   {
+    "id": "water_08_m4",
+    "name": "River Roll",
+    "kind": "grab",
+    "power": 29,
+    "cost": 20,
+    "cool": 8,
+    "range": 5,
+    "text": "It takes hold and spins, over and over, in a barrel of foam.",
+    "stage": 2
+   },
+   {
+    "id": "water_08_m5",
+    "name": "High Walk",
+    "kind": "charge",
+    "power": 36,
+    "cost": 26,
+    "cool": 9,
+    "range": 18,
+    "text": "It stands up on straight legs and comes at a gallop with its mouth already open.",
+    "stage": 3
+   },
+   {
+    "id": "water_08_m6",
+    "name": "Back-Plate Falls",
+    "kind": "wave",
+    "power": 34,
+    "cost": 28,
+    "cool": 11,
+    "range": 16,
+    "text": "It arches its back and the waterfall between its plates pours over its head in one rush.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "water_08_f",
+   "name": "The Log Wakes",
+   "kind": "bite",
+   "power": 82,
+   "cost": 60,
+   "cool": 30,
+   "range": 10,
+   "text": "The ground under the foe grins, and turns out to be a jaw.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Crocklet",
+    "look": "A stripy little crocodile with a head like a slipper, needle teeth and a leaf that it uses as a hat for hiding."
+   },
+   {
+    "name": "Crocurrent",
+    "look": "It has grown lengthwise only; bumps along its back collect moss and trickle, and it practises lying still but keeps grinning."
+   },
+   {
+    "name": "Crocascade",
+    "look": "A long tyrant in mossy tile armour, with a waterfall running between its back plates, a brass water-wheel ring on its tail and a huge jaw."
+   }
+  ]
+ },
+ {
+  "id": "water_09",
+  "name": "Potamoor",
+  "title": "the Anchor of the River",
+  "regions": [
+   "Goldgrass Plains",
+   "Mirefen"
+  ],
+  "time": "night",
+  "temper": "proud",
+  "story": "Barges on the plains river used to break loose in flood season and end up in the trees. Potamoor grew tired of the noise. One night it hooked its tusks through the ropes, sat down on the river bed and held eleven boats until the water fell. Lilies took root on its back that spring, because it had been so still. It sulks now if nobody ties up to it, though it will yawn at you for trying.",
+  "personality": "It yawns to show you its teeth, then again because the first one felt good. Pat its nose and its ears start to spin, and it cannot stop them.",
+  "motion": "It bounces along the river bed in slow, weightless leaps, but on land it trots with its head down and its belly swinging. Idle, it sinks until only ears, eyes and lilies show and then blows; to attack it opens its mouth as wide as a door and drops it.",
+  "ring": {
+   "look": "A smooth violet band with two ivory anchor hooks that lock together, and one pink lily that opens at night.",
+   "motif": "an anchor ring through the tusks"
+  },
+  "colors": [
+   "#6a5f86",
+   "#f2a3b8",
+   "#7fbf6a",
+   "#d9d2c4"
+  ],
+  "food": "sweet river grass",
+  "size": 3.8,
+  "stats": {
+   "hp": 140,
+   "atk": 26,
+   "def": 14,
+   "spd": 4
+  },
+  "moves": [
+   {
+    "id": "water_09_m1",
+    "name": "Door-Wide Yawn",
+    "kind": "bite",
+    "power": 17,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 4,
+    "text": "The mouth opens, keeps opening, and then comes down like a gate.",
+    "stage": 1
+   },
+   {
+    "id": "water_09_m2",
+    "name": "Belly Flop",
+    "kind": "slam",
+    "power": 17,
+    "cost": 12,
+    "cool": 4,
+    "range": 6,
+    "text": "It hops and lands flat, and a ring of muddy water jumps up all round.",
+    "stage": 1
+   },
+   {
+    "id": "water_09_m3",
+    "name": "Riverbed Run",
+    "kind": "charge",
+    "power": 26,
+    "cost": 18,
+    "cool": 7,
+    "range": 18,
+    "text": "It bounds forward in great slow leaps, each landing harder than the last.",
+    "stage": 2
+   },
+   {
+    "id": "water_09_m4",
+    "name": "Rose Sweat",
+    "kind": "heal",
+    "power": 28,
+    "cost": 18,
+    "cool": 13,
+    "range": 0,
+    "text": "Pink drops bead on its skin, shine like oil and seal every cut.",
+    "stage": 2
+   },
+   {
+    "id": "water_09_m5",
+    "name": "River Bellow",
+    "kind": "wave",
+    "power": 34,
+    "cost": 26,
+    "cool": 10,
+    "range": 16,
+    "text": "It honks and grunts so loudly that the water in front of it stands up and runs away.",
+    "stage": 3
+   },
+   {
+    "id": "water_09_m6",
+    "name": "Tusks to the Ropes",
+    "kind": "grab",
+    "power": 37,
+    "cost": 28,
+    "cool": 10,
+    "range": 7,
+    "text": "Its anchor tusks hook the foe, it sits down, and that is the end of the running.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "water_09_f",
+   "name": "Drop Anchor",
+   "kind": "slam",
+   "power": 78,
+   "cost": 60,
+   "cool": 31,
+   "range": 16,
+   "text": "A giant anchor of river water falls out of the sky with its chain rattling after it.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Potamini",
+    "look": "A shiny violet barrel with short legs, pink cheeks and round ears that spin when they are wet."
+   },
+   {
+    "name": "Potamuck",
+    "look": "Mostly mouth, with two tusks at different angles and one brave lily pad stuck to the top of its head."
+   },
+   {
+    "name": "Potamoor",
+    "look": "A mountain of slate violet with pink folds, tusks curved like anchors, and a spring among water lilies on its broad back."
+   }
+  ]
+ },
+ {
+  "id": "water_10",
+  "name": "Pelagale",
+  "title": "the Storm Sail",
+  "regions": [
+   "Lanternport",
+   "Stormbreak Cliffs"
+  ],
+  "time": "day",
+  "temper": "calm",
+  "story": "Lanternport burned one windy night when every bucket in town was at the bottom of a ship. Pelagale went out to sea and came back full. It made three hundred trips before morning, and on the last it scooped up, by accident, a whole glowing bay with all its little lights. The town was saved and the bay never quite left its beak. Each winter it flies out to put those lights back where they belong, and each winter they follow it home.",
+  "personality": "It offers you a look inside its beak the way other people offer you a chair. It is dignified until a fish is mentioned.",
+  "motion": "It glides for a long time on stiff wings just above the waves, then gives three slow beats and glides again. Idle, it tips its beak up and the glow slides from one end to the other; to attack it folds in mid-air, drops like an anchor and comes up with its pouch full.",
+  "ring": {
+   "look": "A white band with a clear amber pouch hung beneath it, in which a round life-ring floats on a spoonful of glowing sea.",
+   "motif": "a life-ring of glowing water in a beak"
+  },
+  "colors": [
+   "#f5f7f8",
+   "#7c8b99",
+   "#f0a13a",
+   "#59e0e0"
+  ],
+  "food": "a bucket of sprats",
+  "size": 2.2,
+  "stats": {
+   "hp": 106,
+   "atk": 24,
+   "def": 13,
+   "spd": 9
+  },
+  "moves": [
+   {
+    "id": "water_10_m1",
+    "name": "Bill Clap",
+    "kind": "slash",
+    "power": 13,
+    "cost": 0,
+    "cool": 0.8,
+    "range": 4,
+    "text": "The long beak claps left, then right, with a sound like two planks.",
+    "stage": 1
+   },
+   {
+    "id": "water_10_m2",
+    "name": "Fish Toss",
+    "kind": "bolt",
+    "power": 14,
+    "cost": 9,
+    "cool": 2.5,
+    "range": 20,
+    "text": "It flips a silver fish of water out of its pouch and the fish slaps the foe in the face.",
+    "stage": 1
+   },
+   {
+    "id": "water_10_m3",
+    "name": "Skim the Swell",
+    "kind": "dash",
+    "power": 10,
+    "cost": 10,
+    "cool": 3,
+    "range": 22,
+    "text": "It rides a cushion of air a hand above the ground and rises behind the foe.",
+    "stage": 2
+   },
+   {
+    "id": "water_10_m4",
+    "name": "Folding Dive",
+    "kind": "slam",
+    "power": 28,
+    "cost": 20,
+    "cool": 6,
+    "range": 18,
+    "text": "High up, its wings fold in like an umbrella and it lands beak first in a tower of spray.",
+    "stage": 2
+   },
+   {
+    "id": "water_10_m5",
+    "name": "Life-Ring",
+    "kind": "shield",
+    "power": 32,
+    "cost": 22,
+    "cool": 12,
+    "range": 10,
+    "text": "A ring of glowing water floats out of its pouch and settles round the friend who needs it most.",
+    "stage": 3
+   },
+   {
+    "id": "water_10_m6",
+    "name": "Bucket Brigade",
+    "kind": "wave",
+    "power": 33,
+    "cost": 25,
+    "cool": 9,
+    "range": 16,
+    "text": "It opens its beak, leans over, and a truly unreasonable amount of sea falls out.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "water_10_f",
+   "name": "A Whole Bay",
+   "kind": "rain",
+   "power": 74,
+   "cost": 60,
+   "cool": 29,
+   "range": 22,
+   "text": "It climbs into the wind, turns upside down, and an entire glowing bay comes down, lights and all.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Pelichick",
+    "look": "A fuzzy white chick that is nine parts beak, and tips forward into its own pouch when it looks down."
+   },
+   {
+    "name": "Pelagust",
+    "look": "Long wings it has not learned to fold, a pouch that sloshes, and a storm-grey streak coming in along each feather."
+   },
+   {
+    "name": "Pelagale",
+    "look": "White and storm grey with wings like sails, and a great amber beak whose pouch holds a piece of glowing sea."
+   }
+  ]
+ },
+ {
+  "id": "water_11",
+  "name": "Axoluvia",
+  "title": "the One Who Stays Young",
+  "regions": [
+   "The Old Empire",
+   "Bloomvale"
+  ],
+  "time": "night",
+  "temper": "shy",
+  "story": "Long ago the canals of the Old Empire held a hundred kinds of fish and one shy smile. The canals were filled in, one after another, until a single garden pool was left. A mason came to finish the job, cut off a finger with his own chisel, and woke next morning with the finger back and ten small droplets hanging round his bed. He broke the chisel and dug a new canal that same day. Axoluvia smiles at everyone who carries a shovel now, hoping that they have come to dig.",
+  "personality": "It smiles because its face is made that way, so watch the gills instead: spread is happy, folded is frightened. It creeps up to sleeping people and leaves a droplet on the sore places.",
+  "motion": "It walks along the bottom on fingertip steps, stops, and forgets to put one foot down. Idle, it flicks its gills like fans and a droplet drifts from one to the next; to attack it opens its mouth so suddenly that the water, and the foe, go in with it.",
+  "ring": {
+   "look": "A soft rose band with six coral fans opening round a clear droplet, which never falls and never dries.",
+   "motif": "feathery gills in a ring round the face"
+  },
+  "colors": [
+   "#f7c6cc",
+   "#ff7f86",
+   "#8fe3e8",
+   "#fff4f1"
+  ],
+  "food": "bloodworm dumplings",
+  "size": 1.1,
+  "stats": {
+   "hp": 136,
+   "atk": 18,
+   "def": 16,
+   "spd": 7
+  },
+  "moves": [
+   {
+    "id": "water_11_m1",
+    "name": "Sudden Gulp",
+    "kind": "bite",
+    "power": 12,
+    "cost": 0,
+    "cool": 0.8,
+    "range": 3,
+    "text": "There is a smile, then a pop, and the foe has been pulled half a step into it.",
+    "stage": 1
+   },
+   {
+    "id": "water_11_m2",
+    "name": "Droplet Flick",
+    "kind": "volley",
+    "power": 13,
+    "cost": 9,
+    "cool": 3,
+    "range": 16,
+    "text": "The droplets round its head line up and go off like marbles.",
+    "stage": 1
+   },
+   {
+    "id": "water_11_m3",
+    "name": "Grow Back",
+    "kind": "heal",
+    "power": 30,
+    "cost": 18,
+    "cool": 11,
+    "range": 0,
+    "text": "Pale light runs along its body and every hurt part simply grows again.",
+    "stage": 2
+   },
+   {
+    "id": "water_11_m4",
+    "name": "Gill Fan",
+    "kind": "wave",
+    "power": 22,
+    "cost": 17,
+    "cool": 7,
+    "range": 12,
+    "text": "Six coral fans sweep forward together and push a soft, heavy wave of water.",
+    "stage": 2
+   },
+   {
+    "id": "water_11_m5",
+    "name": "Borrowed Breath",
+    "kind": "shield",
+    "power": 34,
+    "cost": 22,
+    "cool": 12,
+    "range": 10,
+    "text": "It blows one large bubble which closes round a friend and bounces blows away.",
+    "stage": 3
+   },
+   {
+    "id": "water_11_m6",
+    "name": "New Canal",
+    "kind": "pool",
+    "power": 28,
+    "cost": 24,
+    "cool": 11,
+    "range": 14,
+    "text": "A straight line of clear water opens in the ground, slows its foes and mends its friends.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "water_11_f",
+   "name": "Ten Thousand Droplets",
+   "kind": "rain",
+   "power": 66,
+   "cost": 60,
+   "cool": 30,
+   "range": 20,
+   "text": "Every drop of water in the air stops, smiles, and falls sideways at the foe.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Axolin",
+    "look": "A see-through pink tadpole with a smile already in place, six gill buds and front feet that it waves before it has back ones."
+   },
+   {
+    "name": "Axolotta",
+    "look": "Its gills are now bigger than its courage; it hides behind them, and two or three droplets have begun to follow it about."
+   },
+   {
+    "name": "Axoluvia",
+    "look": "Pale rose with a wide smile, six feathery gills spread like coral fans round its face, clear fins, and droplets floating round it like moons."
+   }
+  ]
+ },
+ {
+  "id": "water_12",
+  "name": "Marlance",
+  "title": "the Silver Lance",
+  "regions": [
+   "The Deep"
+  ],
+  "time": "day",
+  "temper": "proud",
+  "story": "Tie a red ribbon to your line, the sailors say, and Marlance will race your ship. It began with a doctor's boat that was losing to a storm out over The Deep. Marlance swam ahead of the bow and split each wave with its lance, so that the boat ran in the smooth water behind. They won by one length. It still wears a scrap of ribbon on its sail, and whenever a dark cloud comes up it swims over to see whether it is that same storm.",
+  "personality": "It cannot float still, so it talks to you in passes. It raises its sail when it sees another fast thing, and flattens it, very politely, when it has won.",
+  "motion": "It swims with a stiff body and a blur of tail, sail folded flat until it turns. Idle, it cruises in a tight figure of eight while its stripes fade in and out; to attack its stripes blaze, the sail snaps up, and it slashes sideways with the lance instead of stabbing.",
+  "ring": {
+   "look": "A silver band drawn out to a fine point, passing straight through a hoop of white shock water.",
+   "motif": "a shock ring round a lance"
+  },
+  "colors": [
+   "#1c3fa8",
+   "#c9d6e2",
+   "#38d6f0",
+   "#f4fbff"
+  ],
+  "food": "flying squid",
+  "size": 3.6,
+  "stats": {
+   "hp": 92,
+   "atk": 30,
+   "def": 9,
+   "spd": 10
+  },
+  "moves": [
+   {
+    "id": "water_12_m1",
+    "name": "Lance Slash",
+    "kind": "slash",
+    "power": 14,
+    "cost": 0,
+    "cool": 0.6,
+    "range": 5,
+    "text": "The long bill whips from side to side and leaves two crossed silver lines.",
+    "stage": 1
+   },
+   {
+    "id": "water_12_m2",
+    "name": "Blazing Stripes",
+    "kind": "buff",
+    "power": 0,
+    "cost": 12,
+    "cool": 10,
+    "range": 0,
+    "text": "Its stripes flash electric blue from nose to tail and it begins to tremble with speed.",
+    "stage": 1
+   },
+   {
+    "id": "water_12_m3",
+    "name": "Tail Walk",
+    "kind": "volley",
+    "power": 25,
+    "cost": 18,
+    "cool": 6,
+    "range": 18,
+    "text": "It stands on its tail and shakes its head, and blades of spray fly off in all directions.",
+    "stage": 2
+   },
+   {
+    "id": "water_12_m4",
+    "name": "Lance Run",
+    "kind": "charge",
+    "power": 29,
+    "cost": 19,
+    "cool": 5,
+    "range": 26,
+    "text": "One bright line crosses the field, and the sound of it comes afterwards.",
+    "stage": 2
+   },
+   {
+    "id": "water_12_m5",
+    "name": "Sail Cut",
+    "kind": "wave",
+    "power": 33,
+    "cost": 26,
+    "cool": 9,
+    "range": 18,
+    "text": "It turns so hard that the tall sail carves a standing wall of water and leaves it behind.",
+    "stage": 3
+   },
+   {
+    "id": "water_12_m6",
+    "name": "Shock Hoop",
+    "kind": "burst",
+    "power": 35,
+    "cost": 27,
+    "cool": 10,
+    "range": 10,
+    "text": "It stops dead, and the ring of water round its lance carries on without it.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "water_12_f",
+   "name": "Faster Than the Storm",
+   "kind": "charge",
+   "power": 80,
+   "cost": 60,
+   "cool": 27,
+   "range": 32,
+   "text": "The sky goes dark, one silver line passes through it, and there is blue on the other side.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Marlet",
+    "look": "A finger-long silver dart with a short pin of a nose, a big sail it cannot fold and an alarming top speed."
+   },
+   {
+    "name": "Marlunge",
+    "look": "All spear and no steering; faint stripes flicker on its sides, and it leaves small holes in things."
+   },
+   {
+    "name": "Marlance",
+    "look": "A cobalt and silver racer with a long lance, wave stripes that flash when it hunts, and a sail fin taller than its own body."
+   }
+  ]
+ },
+ {
+  "id": "water_L1",
+  "name": "Balenora",
+  "title": "the World Whale",
+  "regions": [
+   "The Deep"
+  ],
+  "time": "any",
+  "temper": "calm",
+  "story": "There is an island in The Deep that is never twice in the same place on any map. Its people know why: their great-grandparents were shipwrecked, climbed onto a rock covered with coral, and felt it breathe in. Balenora has not gone below the waves since that night two hundred years ago, because there are children on its back. It misses the bottom of the sea. Some nights it sings down there, very low, and the wrecks on its reef hum along.",
+  "personality": "It thinks for a full minute before it answers, and then answers kindly. It holds its breath whenever a small bird lands on it.",
+  "motion": "It moves with one slow stroke of the tail and a long glide, and the clouds over its back drift to keep up. Idle, it breathes out a tall spout that falls as a rainbow; to attack it lifts its whole tail out of the sea, lets it hang, and brings it down.",
+  "ring": {
+   "look": "A broad blue band with a tiny reef growing along the top, and a ring of rain cloud that floats above it and sometimes rains.",
+   "motif": "a ring of rain clouds above a reef"
+  },
+  "colors": [
+   "#1f4f86",
+   "#eef5f7",
+   "#ff8f7a",
+   "#6fd0d8",
+   "#3f8f6a"
+  ],
+  "food": "a cloud of krill",
+  "size": 9.0,
+  "stats": {
+   "hp": 210,
+   "atk": 33,
+   "def": 28,
+   "spd": 7
+  },
+  "moves": [
+   {
+    "id": "water_L1_m1",
+    "name": "Fluke Fall",
+    "kind": "slam",
+    "power": 22,
+    "cost": 0,
+    "cool": 1.3,
+    "range": 9,
+    "text": "A tail as wide as a street rises, hangs in the air and falls.",
+    "stage": 1
+   },
+   {
+    "id": "water_L1_m2",
+    "name": "Krill Cloud",
+    "kind": "volley",
+    "power": 23,
+    "cost": 13,
+    "cool": 3.5,
+    "range": 22,
+    "text": "It opens its mouth a little and a glittering pink cloud swarms out.",
+    "stage": 1
+   },
+   {
+    "id": "water_L1_m3",
+    "name": "Low Song",
+    "kind": "wave",
+    "power": 32,
+    "cost": 21,
+    "cool": 7,
+    "range": 24,
+    "text": "One note too deep to hear rolls through the ground and everything loose begins to jump.",
+    "stage": 2
+   },
+   {
+    "id": "water_L1_m4",
+    "name": "Reef on Its Back",
+    "kind": "shield",
+    "power": 60,
+    "cost": 26,
+    "cool": 14,
+    "range": 8,
+    "text": "Coral grows down over its sides and out over its friends like a roof.",
+    "stage": 2
+   },
+   {
+    "id": "water_L1_m5",
+    "name": "Cathedral Gulp",
+    "kind": "grab",
+    "power": 48,
+    "cost": 33,
+    "cool": 12,
+    "range": 10,
+    "text": "Its starry throat opens like a hall, takes in the sea with the foe inside, and pushes both out again.",
+    "stage": 3
+   },
+   {
+    "id": "water_L1_m6",
+    "name": "Tall Spout",
+    "kind": "rain",
+    "power": 46,
+    "cost": 32,
+    "cool": 12,
+    "range": 24,
+    "text": "A white column climbs out of sight, and for a while afterwards it comes back down in heavy pieces.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "water_L1_f",
+   "name": "One Deep Breath",
+   "kind": "wave",
+   "power": 100,
+   "cost": 60,
+   "cool": 34,
+   "range": 30,
+   "text": "It breathes in and the sea draws back to the horizon; it breathes out, and the sea returns all at once.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Balenip",
+    "look": "A blue calf as big as a boat, with a white grooved chin, a single tuft of seaweed on its back and one crab who has moved in."
+   },
+   {
+    "name": "Balenel",
+    "look": "Small corals and the mast of a dinghy ride on its back, and it cannot see them, so it swims in circles trying to look."
+   },
+   {
+    "name": "Balenora",
+    "look": "A blue whale with a living reef, old wrecks and a waterfall along its back, stars in the white grooves of its throat and a ring of rain clouds above."
+   }
+  ]
+ },
+ {
+  "id": "water_L2",
+  "name": "Serpontis",
+  "title": "the Bridge of Storms",
+  "regions": [
+   "Stormbreak Cliffs",
+   "The Deep"
+  ],
+  "time": "night",
+  "temper": "proud",
+  "story": "Two towns on the Stormbreak shore had hated each other for a century across a mile of black water. One foggy night Serpontis lay down between them to rest, coil after coil, and in the morning each town thought that the other had built a bridge. They met in the middle, both having come to complain. By autumn there was a wedding, held on the seventh coil, and the serpent did not dare to breathe. It has been the monster in a thousand sailors' tales and a bridge only once, and it would like to be asked again.",
+  "personality": "It rises very tall, spreads its crest and waits to be feared; if you wave instead, it does not know what to do with its face. It never lets the end of its tail be seen, because that part wags.",
+  "motion": "It swims in upright arches, each coil following exactly through the hole the last one left. Idle, it rests its chin on its own third coil and breathes out fog; to attack it circles the foe, tightens and lifts its head high over the ring to strike down.",
+  "ring": {
+   "look": "Three jade coils that pass through one another like arches, with gold fins along the outside and foam at the base.",
+   "motif": "coils standing out of the sea like bridge arches"
+  },
+  "colors": [
+   "#1f8f6e",
+   "#e0b23f",
+   "#eafaf5",
+   "#0f4a4a"
+  ],
+  "food": "ship's biscuits",
+  "size": 8.5,
+  "stats": {
+   "hp": 186,
+   "atk": 42,
+   "def": 20,
+   "spd": 9
+  },
+  "moves": [
+   {
+    "id": "water_L2_m1",
+    "name": "Crest Cut",
+    "kind": "slash",
+    "power": 19,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 7,
+    "text": "The golden crest snaps open and sweeps past like the edge of a sail.",
+    "stage": 1
+   },
+   {
+    "id": "water_L2_m2",
+    "name": "Foam Spit",
+    "kind": "bolt",
+    "power": 24,
+    "cost": 13,
+    "cool": 3,
+    "range": 26,
+    "text": "A tight ball of green foam leaves its teeth and bursts with a crack of thunder.",
+    "stage": 1
+   },
+   {
+    "id": "water_L2_m3",
+    "name": "Coil Wall",
+    "kind": "shield",
+    "power": 42,
+    "cost": 22,
+    "cool": 12,
+    "range": 8,
+    "text": "One great coil rises out of the ground and stands between its friends and harm.",
+    "stage": 2
+   },
+   {
+    "id": "water_L2_m4",
+    "name": "Keel Crusher",
+    "kind": "grab",
+    "power": 38,
+    "cost": 24,
+    "cool": 8,
+    "range": 10,
+    "text": "Two coils close round the foe, creak like old timber, and tighten.",
+    "stage": 2
+   },
+   {
+    "id": "water_L2_m5",
+    "name": "Sinking Ring",
+    "kind": "pool",
+    "power": 44,
+    "cost": 30,
+    "cool": 11,
+    "range": 18,
+    "text": "It swims a circle so fast that the middle drops out and the water pours down the hole.",
+    "stage": 3
+   },
+   {
+    "id": "water_L2_m6",
+    "name": "Fathom Strike",
+    "kind": "slam",
+    "power": 51,
+    "cost": 34,
+    "cool": 12,
+    "range": 16,
+    "text": "Its head climbs until it is lost in cloud, and then it is not.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "water_L2_f",
+   "name": "Nine Bridges",
+   "kind": "slam",
+   "power": 102,
+   "cost": 60,
+   "cool": 32,
+   "range": 30,
+   "text": "Nine huge arches leap out of the ground one after another, and each comes down with the sea on its back.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Serpip",
+    "look": "A jade ribbon with a gold tuft for a crest, which ties itself round your wrist and pretends to be jewellery."
+   },
+   {
+    "name": "Serpondel",
+    "look": "It has more coils than it can count and is forever losing the end of itself; gold fins are coming through along its back."
+   },
+   {
+    "name": "Serpontis",
+    "look": "An endless jade serpent with a tall golden crest and gold fins, whose foaming coils stand out of the sea one behind another like the arches of a bridge."
+   }
+  ]
+ }
+]

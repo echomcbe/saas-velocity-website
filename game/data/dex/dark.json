@@ -1,0 +1,1764 @@
+[
+ {
+  "id": "dark_01",
+  "name": "Nocthael",
+  "title": "the Wolf of the Lost Moon",
+  "regions": [
+   "Duskmoor",
+   "Elderwood"
+  ],
+  "time": "night",
+  "temper": "calm",
+  "story": "A lamplighter's daughter was halfway across Duskmoor when the moon went out. In the dark a wolf came and walked beside her, and the moons along its side lit up one after another, so that there was light to see by. It left her at her own gate. Nocthael still walks the moor on every black night, counting the people who are lost, and it will not howl until the number comes to nothing.",
+  "personality": "It walks half a step ahead of whoever it is guarding and looks back every few breaths. Strangers get silence and a long cyan stare; friends get the whole weight of its head on their knees.",
+  "motion": "It trots like a real wolf, hind feet stepping exactly in the prints of the front ones, head low and comet tail streaming. At rest it lifts its muzzle so that the horns ring the moon, and listens; to attack it circles wide, vanishes into its own shadow and comes in from the side.",
+  "ring": {
+   "look": "Two silver crescent horns curve up from a midnight band and almost touch, with a cyan edge that brightens as the real moon grows.",
+   "motif": "an eclipse, not quite closed"
+  },
+  "colors": [
+   "#1c2461",
+   "#5b3fb8",
+   "#d9dcf2",
+   "#7de8f2",
+   "#0e1238"
+  ],
+  "food": "red deer, and bread left out by lamplighters",
+  "size": 2.3,
+  "stats": {
+   "hp": 104,
+   "atk": 29,
+   "def": 11,
+   "spd": 9
+  },
+  "moves": [
+   {
+    "id": "dark_01_m1",
+    "name": "Moonset",
+    "kind": "bite",
+    "power": 16,
+    "cost": 0,
+    "cool": 1,
+    "range": 3.5,
+    "text": "Two silver crescents close on you like the jaws of a small moon.",
+    "stage": 1
+   },
+   {
+    "id": "dark_01_m2",
+    "name": "Through the Shadow",
+    "kind": "dash",
+    "power": 13,
+    "cost": 8,
+    "cool": 3.5,
+    "range": 12,
+    "text": "It drops into its own shadow and steps out of yours.",
+    "stage": 1
+   },
+   {
+    "id": "dark_01_m3",
+    "name": "Crescent Path",
+    "kind": "slash",
+    "power": 22,
+    "cost": 12,
+    "cool": 3.5,
+    "range": 6,
+    "text": "It runs a half circle around you, and the track it leaves lights up and cuts.",
+    "stage": 2
+   },
+   {
+    "id": "dark_01_m4",
+    "name": "Count the Lost",
+    "kind": "buff",
+    "power": 0,
+    "cost": 14,
+    "cool": 14,
+    "range": 12,
+    "text": "The moons on its side light one by one, and every friend grows a little faster with each of them.",
+    "stage": 2
+   },
+   {
+    "id": "dark_01_m5",
+    "name": "Ring Without a Moon",
+    "kind": "beam",
+    "power": 34,
+    "cost": 28,
+    "cool": 9,
+    "range": 26,
+    "text": "Pale fire gathers between the horns and pours out around a perfectly black centre.",
+    "stage": 3
+   },
+   {
+    "id": "dark_01_m6",
+    "name": "The Pack It Remembers",
+    "kind": "summon",
+    "power": 28,
+    "cost": 26,
+    "cool": 13,
+    "range": 16,
+    "text": "Four wolves made of moonlight run out of the dark, strike from four sides and are gone.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "dark_01_f",
+   "name": "Black Moon Howl",
+   "kind": "burst",
+   "power": 76,
+   "cost": 60,
+   "cool": 30,
+   "range": 16,
+   "text": "Every light goes out, it howls at last, and the rim of an eclipse opens around the whole arena and closes like a jaw.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Noctyn",
+    "look": "A round navy cub with paws too big for it, one crescent on its forehead and two silver nubs where the horns will be."
+   },
+   {
+    "name": "Noctharn",
+    "look": "Long legs, a mantle that stands up in tufts, horns like a thin new moon, and only half of the moons on its side are lit."
+   },
+   {
+    "name": "Nocthael",
+    "look": "Great eclipse horns almost close above its head, moon phases shine along its side, a mantle of night sky covers the shoulders, and the tail streams like a comet."
+   }
+  ]
+ },
+ {
+  "id": "dark_02",
+  "name": "Rubistrelle",
+  "title": "the Count of the Quiet Table",
+  "regions": [
+   "Hollowdeep",
+   "Duskmoor"
+  ],
+  "time": "night",
+  "temper": "proud",
+  "story": "The rule of the house is simple: in Hollowdeep, nobody goes to sleep hungry. If one bat comes home with nothing, another shares, and Rubistrelle writes it down. The book now has eleven thousand favours in it and not a single debt. It would dearly like a guest from outside, and it cannot understand why they all leave before the soup.",
+  "personality": "It bows first, then unfolds one wing as if showing you to a chair. Bad manners shock it far more than swords do.",
+  "motion": "On the ground it walks on folded wrists and springs straight up into flight, just as vampire bats do; in the air it is quick and nearly silent. At rest it hangs upside down inside its cloak and smooths the collar with one thumb; to attack it wraps the cloak shut, drops, and opens it in your face.",
+  "ring": {
+   "look": "A black band wears a high torn-silk collar of dark metal, closed at the throat with one ruby that beats slowly like a heart.",
+   "motif": "a cloak collar with a ruby at the throat"
+  },
+  "colors": [
+   "#15101a",
+   "#5c1029",
+   "#d4143c",
+   "#2d2036",
+   "#f1c9c0"
+  ],
+  "food": "blood oranges, and a polite sip of something warmer",
+  "size": 1.9,
+  "stats": {
+   "hp": 96,
+   "atk": 28,
+   "def": 9,
+   "spd": 10
+  },
+  "moves": [
+   {
+    "id": "dark_02_m1",
+    "name": "Small Red Kiss",
+    "kind": "bite",
+    "power": 14,
+    "cost": 0,
+    "cool": 1,
+    "range": 3,
+    "text": "Two tiny points of ruby light touch you, and one warm drop floats back to it.",
+    "stage": 1
+   },
+   {
+    "id": "dark_02_m2",
+    "name": "Ear for Trouble",
+    "kind": "bolt",
+    "power": 15,
+    "cost": 6,
+    "cool": 1.8,
+    "range": 24,
+    "text": "Its ears turn, and thin rings of sound fly out and find you in the dark.",
+    "stage": 1
+   },
+   {
+    "id": "dark_02_m3",
+    "name": "Torn Silk",
+    "kind": "slash",
+    "power": 20,
+    "cost": 10,
+    "cool": 2.5,
+    "range": 5,
+    "text": "The ragged edge of its cloak sweeps past, and the cut appears a moment later.",
+    "stage": 2
+   },
+   {
+    "id": "dark_02_m4",
+    "name": "Shared Supper",
+    "kind": "heal",
+    "power": 28,
+    "cost": 22,
+    "cool": 13,
+    "range": 10,
+    "text": "It unfolds a wing, and small red lights move from the well-fed to the hungry.",
+    "stage": 2
+   },
+   {
+    "id": "dark_02_m5",
+    "name": "Under the Cloak",
+    "kind": "grab",
+    "power": 28,
+    "cost": 18,
+    "cool": 7,
+    "range": 5,
+    "text": "The cloak closes around you both, there is a very short silence, and you fall out dizzy.",
+    "stage": 3
+   },
+   {
+    "id": "dark_02_m6",
+    "name": "House Guests",
+    "kind": "volley",
+    "power": 28,
+    "cost": 20,
+    "cool": 5,
+    "range": 22,
+    "text": "A dozen little bats drop from nowhere and leave by going straight through you.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "dark_02_f",
+   "name": "Dinner Is Served",
+   "kind": "grab",
+   "power": 76,
+   "cost": 60,
+   "cool": 30,
+   "range": 10,
+   "text": "A long table rolls out of the night, candles light themselves, the cloak folds over the foe, and only the ruby is still shining.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Rubip",
+    "look": "A furry plum with ears bigger than its head, wrapped in wings like a baby in a napkin."
+   },
+   {
+    "name": "Rubistrin",
+    "look": "The cloak drags behind it, the collar will only stand up on one side, and the first red hairs have come through on its chest."
+   },
+   {
+    "name": "Rubistrelle",
+    "look": "Cloak wings with torn silk edges, a tall collar, big listening ears, and a patch of ruby fur that shines like a brooch."
+   }
+  ]
+ },
+ {
+  "id": "dark_03",
+  "name": "Snagwraith",
+  "title": "the Stump That Watches",
+  "regions": [
+   "Elderwood",
+   "Mirefen"
+  ],
+  "time": "night",
+  "temper": "shy",
+  "story": "A woodcutter in Elderwood once hung his hat on Snagwraith. It was an easy mistake, since it was standing on a broken trunk with its eyes shut and its beak pointing at the sky. The bird held still all day out of politeness, and at sunset it opened two eyes like full moons and the woodcutter left without the hat. It has kept the hat dry for thirty years and hopes he comes back for it.",
+  "personality": "It believes that you cannot see it, even while you are talking to it. It only moves when you blink, and it is always a little closer than before.",
+  "motion": "It hardly walks at all; it stretches upwards until it becomes a broken branch and glides from perch to perch on silent wings. At rest it closes its eyes to slits and sways as if in the wind; to attack it opens the huge eyes, then the huge mouth, and drops on you from above.",
+  "ring": {
+   "look": "Two bands of grey bark-like silver cross to frame one round pale gold eye, which opens at sunset and follows whoever is speaking.",
+   "motif": "an eye like a ringed eclipse"
+  },
+  "colors": [
+   "#8c857c",
+   "#1f1b1e",
+   "#f0d483",
+   "#57504c",
+   "#c9c1b2"
+  ],
+  "food": "moths, beetles and one hat",
+  "size": 1.5,
+  "stats": {
+   "hp": 112,
+   "atk": 26,
+   "def": 19,
+   "spd": 5
+  },
+  "moves": [
+   {
+    "id": "dark_03_m1",
+    "name": "Wide as a Door",
+    "kind": "bite",
+    "power": 18,
+    "cost": 0,
+    "cool": 1.4,
+    "range": 3,
+    "text": "The whole face opens, and it is dark in there and slightly warm.",
+    "stage": 1
+   },
+   {
+    "id": "dark_03_m2",
+    "name": "Only a Branch",
+    "kind": "buff",
+    "power": 0,
+    "cost": 10,
+    "cool": 12,
+    "range": 0,
+    "text": "It stretches, shuts its eyes and becomes a broken tree that nothing thinks of attacking.",
+    "stage": 1
+   },
+   {
+    "id": "dark_03_m3",
+    "name": "Five Sad Notes",
+    "kind": "wave",
+    "power": 22,
+    "cost": 16,
+    "cool": 6,
+    "range": 15,
+    "text": "Its falling call rolls out through the trees, and each note bends the air lower than the last.",
+    "stage": 2
+   },
+   {
+    "id": "dark_03_m4",
+    "name": "Drop From the Bough",
+    "kind": "slam",
+    "power": 26,
+    "cost": 14,
+    "cool": 5.5,
+    "range": 8,
+    "text": "It lets go of its perch, silent all the way down, and hits like a falling trunk.",
+    "stage": 2
+   },
+   {
+    "id": "dark_03_m5",
+    "name": "The Woodcutter's Hat",
+    "kind": "trap",
+    "power": 22,
+    "cost": 18,
+    "cool": 9,
+    "range": 13,
+    "text": "An old hat lies on the ground, and whoever steps near it is under the bird's eyes and cannot move.",
+    "stage": 3
+   },
+   {
+    "id": "dark_03_m6",
+    "name": "Both Eyes Open",
+    "kind": "beam",
+    "power": 34,
+    "cost": 28,
+    "cool": 9,
+    "range": 24,
+    "text": "The two moons open all the way, and everything between them turns pale and still.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "dark_03_f",
+   "name": "Not a Branch",
+   "kind": "beam",
+   "power": 74,
+   "cost": 60,
+   "cool": 31,
+   "range": 20,
+   "text": "A hundred trees around the foe open their eyes at the same time, and one of them opens its mouth.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Snaglet",
+    "look": "A white powder puff on a twig, with moon eyes that take up most of it and a mouth that surprises even itself."
+   },
+   {
+    "name": "Snaggloom",
+    "look": "Bark-coloured feathers have come in at random, it freezes in plain sight, and one eye always stays open to check whether it is working."
+   },
+   {
+    "name": "Snagwraith",
+    "look": "A tall cloak of bark and ash feathers, enormous pale eyes ringed like eclipses, and a mouth as wide as its whole face."
+   }
+  ]
+ },
+ {
+  "id": "dark_04",
+  "name": "Mementoth",
+  "title": "the Keeper of the Faded Portrait",
+  "regions": [
+   "The Old Empire",
+   "Duskmoor"
+  ],
+  "time": "night",
+  "temper": "calm",
+  "story": "There is a long gallery in the Old Empire where damp has washed the faces off all the portraits. One face is not lost. It is on the back of a moth, pale as bone, with a small kind smile. Mementoth flies from window to window in the villages at night, turning its back to the glass, in case somebody inside should say a name.",
+  "personality": "It lands on old things as gently as a hand on a shoulder. It squeaks like a mouse when alarmed, then looks round as though somebody else had done it.",
+  "motion": "It walks with a slow shiver of folded wings, hovers like a bird, and can stop dead in front of a flower. At rest it cleans each feather antenna by pulling it through a front leg; to attack it hums, throws its wings open so that the owl mask stares, and beats out a cloud of night dust.",
+  "ring": {
+   "look": "Two crescent moons, one of umber and one of bone, close into a circle around a tiny oval portrait whose face you can almost make out.",
+   "motif": "two crescent moons round a portrait"
+  },
+  "colors": [
+   "#5a3b26",
+   "#6a4fa3",
+   "#ece0c8",
+   "#241a2b",
+   "#c79a45"
+  ],
+  "food": "honey, taken without waking the bees",
+  "size": 1.8,
+  "stats": {
+   "hp": 98,
+   "atk": 27,
+   "def": 12,
+   "spd": 9
+  },
+  "moves": [
+   {
+    "id": "dark_04_m1",
+    "name": "Dust of Night",
+    "kind": "bolt",
+    "power": 15,
+    "cost": 5,
+    "cool": 1.7,
+    "range": 22,
+    "text": "A pinch of violet dust flies from its wing and bursts into a small darkness.",
+    "stage": 1
+   },
+   {
+    "id": "dark_04_m2",
+    "name": "Honey Thief",
+    "kind": "dash",
+    "power": 12,
+    "cost": 8,
+    "cool": 3,
+    "range": 11,
+    "text": "It slips past as if it had always belonged there and takes a little of your strength along.",
+    "stage": 1
+   },
+   {
+    "id": "dark_04_m3",
+    "name": "Owl in the Curtain",
+    "kind": "burst",
+    "power": 24,
+    "cost": 18,
+    "cool": 7,
+    "range": 7,
+    "text": "The wings snap open, two huge painted eyes glare out, and the shock knocks you back.",
+    "stage": 2
+   },
+   {
+    "id": "dark_04_m4",
+    "name": "Name the Portrait",
+    "kind": "trap",
+    "power": 22,
+    "cost": 16,
+    "cool": 9,
+    "range": 13,
+    "text": "An empty picture frame rises round your feet and holds you still until you can remember the name.",
+    "stage": 2
+   },
+   {
+    "id": "dark_04_m5",
+    "name": "Gallery of Whispers",
+    "kind": "wave",
+    "power": 30,
+    "cost": 24,
+    "cool": 8,
+    "range": 14,
+    "text": "A row of pale shapes sighs across the floor, and each of them brushes past you.",
+    "stage": 3
+   },
+   {
+    "id": "dark_04_m6",
+    "name": "Remembered Kindly",
+    "kind": "heal",
+    "power": 26,
+    "cost": 22,
+    "cool": 13,
+    "range": 9,
+    "text": "Its dust turns gold, settles on its friends, and old hurts are forgotten first.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "dark_04_f",
+   "name": "Every Forgotten Night",
+   "kind": "rain",
+   "power": 74,
+   "cost": 60,
+   "cool": 30,
+   "range": 18,
+   "text": "The ceiling of the sky peels like old paint, and all the dark that was ever dreamed under it comes down as soft, heavy dust.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Mementip",
+    "look": "A velvety brown egg of a moth with crumpled wings and a pale thumbprint on its back that looks a little like a smile."
+   },
+   {
+    "name": "Mementuft",
+    "look": "The owl mask on its wings has only one eye finished, the antennae are lopsided plumes, and it sheds dust whenever it is nervous."
+   },
+   {
+    "name": "Mementoth",
+    "look": "Wide wings painted like an owl's mask, a thick velvet body with the pale face on its back, tall feather antennae, and night dust falling behind."
+   }
+  ]
+ },
+ {
+  "id": "dark_05",
+  "name": "Angloom",
+  "title": "the One Who Caught the Moon",
+  "regions": [
+   "The Deep"
+  ],
+  "time": "any",
+  "temper": "shy",
+  "story": "The moon's reflection fell into the sea one night, and it sank. It went down past the fish and past the whales, down to where nothing has a colour, and there Angloom caught it very carefully in its mouth. It has always meant to give it back. At every full moon it swims up with the light held out in front of it, and halfway there the sea becomes so bright that it loses its nerve and goes home.",
+  "personality": "It is enormous and hopes that you have not noticed. It shuts its jaws slowly and with great care, like someone closing the door of a room where a baby sleeps.",
+  "motion": "It drifts nose up, fins paddling in tiny circles, and saves its strength for one lunge. At rest it lowers the moon to its own face, looks at it and lets it swing; to attack it dims the light, waits one full breath, and is suddenly all teeth.",
+  "ring": {
+   "look": "A thin dark stalk rises from the band and bends over to hold a pale green moon in a hoop, swinging whenever you move.",
+   "motif": "a small moon caught in a ring"
+  },
+  "colors": [
+   "#0b0f24",
+   "#3d2a78",
+   "#c5f0b8",
+   "#1c1836",
+   "#e9f7dc"
+  ],
+  "food": "anything that says \"what a pretty light\"",
+  "size": 3.6,
+  "stats": {
+   "hp": 130,
+   "atk": 32,
+   "def": 14,
+   "spd": 4
+  },
+  "moves": [
+   {
+    "id": "dark_05_m1",
+    "name": "Lights Out, Teeth In",
+    "kind": "bite",
+    "power": 20,
+    "cost": 0,
+    "cool": 1.5,
+    "range": 3.5,
+    "text": "The lantern goes dark, and where the dark was there are teeth.",
+    "stage": 1
+   },
+   {
+    "id": "dark_05_m2",
+    "name": "Come and See",
+    "kind": "grab",
+    "power": 14,
+    "cost": 10,
+    "cool": 5,
+    "range": 14,
+    "text": "The little moon bobs, a thread of pale light touches you, and you float towards it smiling.",
+    "stage": 1
+   },
+   {
+    "id": "dark_05_m3",
+    "name": "Moon on a String",
+    "kind": "beam",
+    "power": 26,
+    "cost": 20,
+    "cool": 7,
+    "range": 24,
+    "text": "The lantern swings up and pours a cold green ray along the floor.",
+    "stage": 2
+   },
+   {
+    "id": "dark_05_m4",
+    "name": "Where No Colour Is",
+    "kind": "pool",
+    "power": 24,
+    "cost": 18,
+    "cool": 9,
+    "range": 12,
+    "text": "Black water spreads out, and everything standing in it turns grey, slow and heavy.",
+    "stage": 2
+   },
+   {
+    "id": "dark_05_m5",
+    "name": "Whole Sea Above",
+    "kind": "slam",
+    "power": 34,
+    "cost": 20,
+    "cool": 7,
+    "range": 7,
+    "text": "It drops with the weight of the deep on its back, and the ground dents.",
+    "stage": 3
+   },
+   {
+    "id": "dark_05_m6",
+    "name": "Hold It Safe",
+    "kind": "shield",
+    "power": 32,
+    "cost": 18,
+    "cool": 11,
+    "range": 0,
+    "text": "It folds its ragged fins round the moon and will not be moved.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "dark_05_f",
+   "name": "Halfway to the Surface",
+   "kind": "bite",
+   "power": 80,
+   "cost": 60,
+   "cool": 32,
+   "range": 14,
+   "text": "The moon rises, the foe swims up after it, the light goes out, and a jaw as wide as the arena closes once.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Anglim",
+    "look": "A black marble of a fish with one spark on a thread, which it follows round and round in circles."
+   },
+   {
+    "name": "Anglimmer",
+    "look": "The teeth have come in before the jaw is ready for them, its fins are frayed, and the lantern is the size of a cherry and will not hold still."
+   },
+   {
+    "name": "Angloom",
+    "look": "A vast deep-sea jaw, ragged fins like old sails, and a lantern lure where a small pale moon hangs inside a ring."
+   }
+  ]
+ },
+ {
+  "id": "dark_06",
+  "name": "Gnarlstrom",
+  "title": "the Loudest Dinner Guest",
+  "regions": [
+   "Elderwood",
+   "Duskmoor"
+  ],
+  "time": "night",
+  "temper": "fierce",
+  "story": "The last village before Elderwood sent a complaint in writing. It said that the screaming at three in the morning had to stop. Gnarlstrom read it, ate it, screamed, and dragged half a log to the village as an apology. Up in the wood its family eats all together, shouting and sharing at the same time, and it cannot see how anyone could bear a silent supper alone.",
+  "personality": "It has two moods, asleep and very much not. It yawns in your face when it is nervous, turns red at the ears when it is angry, and forgives you the moment there is food.",
+  "motion": "It gallops with a rocking limp, front legs then back legs, nose sweeping the ground. At rest it stamps, spins once and sits on its own fat tail; to attack it whirls until only the white chest crescent can be seen, and bites out of the middle.",
+  "ring": {
+   "look": "A rough dark band with a whirl of shadow that spins round it and never quite touches, and a small white crescent stays still in the storm.",
+   "motif": "a dark whirlwind round its feet"
+  },
+  "colors": [
+   "#17131b",
+   "#f4f0ec",
+   "#e0333f",
+   "#3a2f45",
+   "#8d7fb8"
+  ],
+  "food": "everything, bones included, please pass the bones",
+  "size": 1.4,
+  "stats": {
+   "hp": 112,
+   "atk": 31,
+   "def": 13,
+   "spd": 7
+  },
+  "moves": [
+   {
+    "id": "dark_06_m1",
+    "name": "Bones Included",
+    "kind": "bite",
+    "power": 19,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 3,
+    "text": "The jaws clap shut with a crack, and a grey spark jumps out.",
+    "stage": 1
+   },
+   {
+    "id": "dark_06_m2",
+    "name": "Table Rush",
+    "kind": "charge",
+    "power": 20,
+    "cost": 10,
+    "cool": 4,
+    "range": 13,
+    "text": "It gallops straight in with elbows out, as if there were only one plate left.",
+    "stage": 1
+   },
+   {
+    "id": "dark_06_m3",
+    "name": "Three in the Morning",
+    "kind": "burst",
+    "power": 26,
+    "cost": 18,
+    "cool": 7,
+    "range": 8,
+    "text": "It screams, and the sound is so big that you can see it, red and jagged.",
+    "stage": 2
+   },
+   {
+    "id": "dark_06_m4",
+    "name": "Ears Go Red",
+    "kind": "buff",
+    "power": 0,
+    "cost": 12,
+    "cool": 13,
+    "range": 0,
+    "text": "Its ears light up like coals, its shadow starts to spin, and it hits harder and faster.",
+    "stage": 2
+   },
+   {
+    "id": "dark_06_m5",
+    "name": "Dustless Whirl",
+    "kind": "slash",
+    "power": 30,
+    "cost": 20,
+    "cool": 6,
+    "range": 6,
+    "text": "It becomes a black spinning top with claws, and the white crescent stays calm in the middle.",
+    "stage": 3
+   },
+   {
+    "id": "dark_06_m6",
+    "name": "Eat Something",
+    "kind": "heal",
+    "power": 26,
+    "cost": 22,
+    "cool": 12,
+    "range": 6,
+    "text": "It growls, pushes half of its dinner across to its friends and will not hear a word about it.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "dark_06_f",
+   "name": "Everyone at Once",
+   "kind": "slash",
+   "power": 78,
+   "cost": 60,
+   "cool": 29,
+   "range": 13,
+   "text": "Its whole shadow family arrives shouting, the whirlwinds join into one, and the storm sits down to eat.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Gnarlet",
+    "look": "A black bean with bright red ears, a crooked white crescent on its chest and a scream far bigger than itself."
+   },
+   {
+    "name": "Gnarlwind",
+    "look": "Fur stands up in every direction, the jaws are too heavy for its neck, and its whirlwind usually throws it into a bush."
+   },
+   {
+    "name": "Gnarlstrom",
+    "look": "Huge jaws, wild spikes of fur, a clean white crescent on the chest, and a whirlwind of shadow that runs wherever its feet do."
+   }
+  ]
+ },
+ {
+  "id": "dark_07",
+  "name": "Possumbra",
+  "title": "the One Who Dies Beautifully",
+  "regions": [
+   "Elderwood",
+   "Cogspire"
+  ],
+  "time": "night",
+  "temper": "shy",
+  "story": "According to the records of Cogspire, Possumbra has died forty-one times, twice of them on stage. Each time its body falls down with great feeling, and its ghost slips out to see whether the danger has gone. Last winter the ghost came home very late with a theatre ticket behind its ear. Possumbra pretends that it did not notice, and is planning to stay awake during its next death and follow it.",
+  "personality": "It faints at loud noises, compliments and birds. If nobody rushes over it opens one eye, sighs, and faints again somewhere easier to see.",
+  "motion": "It waddles with its nose down, its bare tail curling round everything it passes as if saying goodbye. At rest it hangs from that tail and lets its ghost sit up and look around; to attack it topples over stiffly, and the ghost swings from behind you.",
+  "ring": {
+   "look": "A bare silver tail curls once and a half round the finger, and a tiny teal ghost sometimes leans out of it to look up at you.",
+   "motif": "a hanging tail's curl"
+  },
+  "colors": [
+   "#8f8c96",
+   "#f3efe6",
+   "#79d9cf",
+   "#4a4654",
+   "#e9b3b8"
+  ],
+  "food": "bins, berries and ticks",
+  "size": 1.2,
+  "stats": {
+   "hp": 128,
+   "atk": 19,
+   "def": 17,
+   "spd": 7
+  },
+  "moves": [
+   {
+    "id": "dark_07_m1",
+    "name": "Farewell Slap",
+    "kind": "slash",
+    "power": 13,
+    "cost": 0,
+    "cool": 1,
+    "range": 4,
+    "text": "The bare tail uncurls, slaps you once and waves a small goodbye.",
+    "stage": 1
+   },
+   {
+    "id": "dark_07_m2",
+    "name": "Oh, I Am Slain",
+    "kind": "buff",
+    "power": 0,
+    "cost": 8,
+    "cool": 11,
+    "range": 0,
+    "text": "It clutches its chest and falls, and blows pass right through it while it lies there.",
+    "stage": 1
+   },
+   {
+    "id": "dark_07_m3",
+    "name": "Ghost Goes First",
+    "kind": "bolt",
+    "power": 17,
+    "cost": 8,
+    "cool": 2.2,
+    "range": 22,
+    "text": "A teal twin slides out of its back, flies through you and comes home by the long way.",
+    "stage": 2
+   },
+   {
+    "id": "dark_07_m4",
+    "name": "Tail Hold",
+    "kind": "grab",
+    "power": 20,
+    "cost": 14,
+    "cool": 6,
+    "range": 5,
+    "text": "It hangs from nothing, and its tail winds round your middle and lifts you off your feet.",
+    "stage": 2
+   },
+   {
+    "id": "dark_07_m5",
+    "name": "Not Dead After All",
+    "kind": "heal",
+    "power": 34,
+    "cost": 24,
+    "cool": 13,
+    "range": 6,
+    "text": "It sits up, brushes itself off, and its friends remember that they are fine too.",
+    "stage": 3
+   },
+   {
+    "id": "dark_07_m6",
+    "name": "Forty-One Encores",
+    "kind": "summon",
+    "power": 26,
+    "cost": 26,
+    "cool": 13,
+    "range": 14,
+    "text": "All of its earlier ghosts step out in a row, take a bow and swoop.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "dark_07_f",
+   "name": "The Great Death Scene",
+   "kind": "summon",
+   "power": 68,
+   "cost": 60,
+   "cool": 32,
+   "range": 15,
+   "text": "A spotlight falls, it dies for a very long time, and when the curtain drops its ghost is as big as the theatre.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Possip",
+    "look": "A pocket-sized grey baby with pink paws, holding its own tail, that falls asleep whenever it is startled."
+   },
+   {
+    "name": "Posswoon",
+    "look": "It has a ragged white face and practises dramatic falls, while the first thin ghost tends to come out feet first."
+   },
+   {
+    "name": "Possumbra",
+    "look": "A ragged bone-white face, a neatly ringed tail, and a ghost twin the colour of deep teal that floats out whenever it drops."
+   }
+  ]
+ },
+ {
+  "id": "dark_08",
+  "name": "Mantelusk",
+  "title": "the Reader of the Falling Snow",
+  "regions": [
+   "The Deep"
+  ],
+  "time": "any",
+  "temper": "calm",
+  "story": "Only one thing ever arrives at the bottom of the Deep, and that is snow. It is made of crumbs, scales and dust, all that is left of everything that lived up in the light. Mantelusk catches each flake on a long thread and holds it until it knows the whole story. Most of them break off before the end, and so it stays awake down there, waiting for the last page of one in particular.",
+  "personality": "It does everything slowly, as if someone were asleep in the next room. When it is frightened it does not flee; it turns its cloak inside out and hopes that you will read the message.",
+  "motion": "It drifts with two fin flaps like slow ears and its webbed arms hanging open as an umbrella. At rest it reels in one thin thread and looks at what is on it; to attack it throws the cloak over its own head, spikes outward, and blue sparks run round the rim.",
+  "ring": {
+   "look": "A wine-black band flares out into a small webbed cloak with soft spikes, and blue sparks run along the hem in the dark.",
+   "motif": "an open cloak ringed with spikes"
+  },
+  "colors": [
+   "#3a0d24",
+   "#a01f3a",
+   "#4fb8ff",
+   "#1a0a18",
+   "#e6d3dc"
+  ],
+  "food": "sea snow, one flake at a time",
+  "size": 2.6,
+  "stats": {
+   "hp": 116,
+   "atk": 23,
+   "def": 20,
+   "spd": 6
+  },
+  "moves": [
+   {
+    "id": "dark_08_m1",
+    "name": "Blue Period",
+    "kind": "bolt",
+    "power": 14,
+    "cost": 5,
+    "cool": 1.7,
+    "range": 22,
+    "text": "One blue spark leaves an arm tip, stops in the air like a full stop, and pops.",
+    "stage": 1
+   },
+   {
+    "id": "dark_08_m2",
+    "name": "Inside Out",
+    "kind": "shield",
+    "power": 30,
+    "cost": 14,
+    "cool": 10,
+    "range": 0,
+    "text": "The cloak flips over its head and becomes a ball of soft dark spikes.",
+    "stage": 1
+   },
+   {
+    "id": "dark_08_m3",
+    "name": "Bookmark Thread",
+    "kind": "trap",
+    "power": 20,
+    "cost": 14,
+    "cool": 8,
+    "range": 14,
+    "text": "A long pale thread drifts across the floor and winds round the first ankle it meets.",
+    "stage": 2
+   },
+   {
+    "id": "dark_08_m4",
+    "name": "Glowing Ink",
+    "kind": "pool",
+    "power": 22,
+    "cost": 18,
+    "cool": 9,
+    "range": 12,
+    "text": "A cloud of blue glitter hangs over the ground, and shapes swim inside it and sting.",
+    "stage": 2
+   },
+   {
+    "id": "dark_08_m5",
+    "name": "Closed Umbrella",
+    "kind": "grab",
+    "power": 28,
+    "cost": 18,
+    "cool": 7,
+    "range": 6,
+    "text": "Eight webbed arms fold shut around you, dark red outside and black within.",
+    "stage": 3
+   },
+   {
+    "id": "dark_08_m6",
+    "name": "Sea Snow",
+    "kind": "rain",
+    "power": 30,
+    "cost": 26,
+    "cool": 10,
+    "range": 18,
+    "text": "White flakes fall slowly through the dark, and each one is heavier than it looks.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "dark_08_f",
+   "name": "The Last Page",
+   "kind": "grab",
+   "power": 70,
+   "cost": 60,
+   "cool": 31,
+   "range": 14,
+   "text": "The cloak opens until it is the whole sky, the stories sewn in its lining start to glow, and then it closes like a book.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Mantlet",
+    "look": "A red-black bell no bigger than a teacup, with round blue eyes and eight short arms that it hides behind."
+   },
+   {
+    "name": "Mantelle",
+    "look": "The web between its arms is growing in panels, it turns inside out by mistake, and its lights blink in the wrong order."
+   },
+   {
+    "name": "Mantelusk",
+    "look": "A full webbed cloak that it can turn inside out, soft spikes along the lining, and clear blue eyes with a spark at every arm tip."
+   }
+  ]
+ },
+ {
+  "id": "dark_09",
+  "name": "Pilfrex",
+  "title": "the King of the Second Supper",
+  "regions": [
+   "Lanternport",
+   "Cogspire",
+   "The Old Empire"
+  ],
+  "time": "night",
+  "temper": "curious",
+  "story": "The crown is made of four forks, a cake knife and the ring from a sugar tongs. Each piece came from a table in Lanternport where there was plenty left and the door was locked. Under the fish market there are now nine hundred chairs, no two of them the same, and Pilfrex is still collecting. It is planning a supper for everybody who has ever eaten alone, and it only needs one more spoon.",
+  "personality": "It talks with its whiskers and never stops counting the exits. Praise makes it stand up very straight, and that is when things fall out of its cloak.",
+  "motion": "It scurries along the wall in quick dashes with a stop after each one, tail held out stiff for balance. At rest it stands up, washes its face, then polishes one fork of the crown on its cloak; to attack it feints left, vanishes under the cloak and strikes from the right with cutlery.",
+  "ring": {
+   "look": "Tiny bent forks and one crooked spoon are twisted into a tarnished gold crown, just the right size to have been stolen.",
+   "motif": "a stolen ring worn as a crown"
+  },
+  "colors": [
+   "#6f6a78",
+   "#5a2f7c",
+   "#b08d3f",
+   "#37323f",
+   "#e7c9c4"
+  ],
+  "food": "cheese rinds, wedding cake, candle ends",
+  "size": 1.1,
+  "stats": {
+   "hp": 100,
+   "atk": 26,
+   "def": 13,
+   "spd": 9
+  },
+  "moves": [
+   {
+    "id": "dark_09_m1",
+    "name": "Butter Knife",
+    "kind": "slash",
+    "power": 15,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 3.5,
+    "text": "A small dull knife flashes twice, and the second cut comes from the tail.",
+    "stage": 1
+   },
+   {
+    "id": "dark_09_m2",
+    "name": "Along the Skirting",
+    "kind": "dash",
+    "power": 11,
+    "cost": 7,
+    "cool": 3,
+    "range": 12,
+    "text": "It runs along a wall that is not there and appears on the far side holding something of yours.",
+    "stage": 1
+   },
+   {
+    "id": "dark_09_m3",
+    "name": "Cutlery Drawer",
+    "kind": "volley",
+    "power": 24,
+    "cost": 16,
+    "cool": 4.5,
+    "range": 22,
+    "text": "Forks, knives and one ladle fly out of the cloak in a glittering fan.",
+    "stage": 2
+   },
+   {
+    "id": "dark_09_m4",
+    "name": "Free Cheese",
+    "kind": "trap",
+    "power": 22,
+    "cost": 16,
+    "cool": 9,
+    "range": 12,
+    "text": "A perfect wedge of cheese lies in the open, and the floor around it closes with a snap.",
+    "stage": 2
+   },
+   {
+    "id": "dark_09_m5",
+    "name": "Friends of the Drain",
+    "kind": "summon",
+    "power": 27,
+    "cost": 24,
+    "cool": 12,
+    "range": 15,
+    "text": "Grates pop open, and a grey river of small loyal feet runs over you.",
+    "stage": 3
+   },
+   {
+    "id": "dark_09_m6",
+    "name": "By Royal Decree",
+    "kind": "buff",
+    "power": 0,
+    "cost": 16,
+    "cool": 14,
+    "range": 10,
+    "text": "It lifts a fork like a sceptre, and every friend gets a crooked paper crown and a burst of courage.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "dark_09_f",
+   "name": "Supper for Nine Hundred",
+   "kind": "summon",
+   "power": 74,
+   "cost": 60,
+   "cool": 31,
+   "range": 16,
+   "text": "A table as long as a street crashes down across the arena, nine hundred guests cheer, and all the plates are thrown at once.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Pilfet",
+    "look": "A round grey mouse-sized pup with pink hands, dragging a teaspoon that is taller than it is."
+   },
+   {
+    "name": "Pilferat",
+    "look": "It wears a soup ladle for a helmet and a tea towel for a cloak, and it takes on cats with a butter knife."
+   },
+   {
+    "name": "Pilfrex",
+    "look": "A crooked crown of cutlery, a patched cloak the colour of dusk, clever hands, and a long thin tail that picks pockets by itself."
+   }
+  ]
+ },
+ {
+  "id": "dark_10",
+  "name": "Omenock",
+  "title": "the Midnight Caller",
+  "regions": [
+   "Elderwood",
+   "Mirefen"
+  ],
+  "time": "night",
+  "temper": "curious",
+  "story": "Three knocks at midnight mean bad news, people in Elderwood used to say, so nobody opened. A widow who could not sleep opened her door one night and found two orange eyes, two enormous ears and one long finger, still raised. There was no news. Omenock had only heard her heart through the wall and thought that it sounded lonely, and now there are two cups on her table and a great many other doors to try.",
+  "personality": "It taps everything once and tilts its head, because everything has something inside. It is delighted when anything answers.",
+  "motion": "It climbs head first in either direction and walks on the ground with its long fingers held up off the dirt. At rest it drums the thin finger on a branch and turns its ears like dishes; to attack it knocks once on the air, listens for where you are hollow, and pokes exactly there.",
+  "ring": {
+   "look": "A tarnished silver door knocker is held in a small dark hand with one very long finger, and it taps twice when somebody is thinking of you.",
+   "motif": "a door knocker"
+  },
+  "colors": [
+   "#151318",
+   "#c9ccd6",
+   "#ff9a2e",
+   "#4a4550",
+   "#6c5a8e"
+  ],
+  "food": "beetle grubs and warm custard",
+  "size": 1.3,
+  "stats": {
+   "hp": 102,
+   "atk": 30,
+   "def": 10,
+   "spd": 8
+  },
+  "moves": [
+   {
+    "id": "dark_10_m1",
+    "name": "One Knock",
+    "kind": "bolt",
+    "power": 16,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 14,
+    "text": "The long finger taps the air, and the tap lands on your chest.",
+    "stage": 1
+   },
+   {
+    "id": "dark_10_m2",
+    "name": "Shadow Finger",
+    "kind": "slash",
+    "power": 18,
+    "cost": 8,
+    "cool": 2,
+    "range": 6,
+    "text": "The finger's shadow stretches over the ground and scratches you from below.",
+    "stage": 1
+   },
+   {
+    "id": "dark_10_m3",
+    "name": "Who Is There",
+    "kind": "trap",
+    "power": 22,
+    "cost": 16,
+    "cool": 8,
+    "range": 14,
+    "text": "A small door stands up in front of you, and when it opens the hinges have hold of your sleeve.",
+    "stage": 2
+   },
+   {
+    "id": "dark_10_m4",
+    "name": "Good Listener",
+    "kind": "buff",
+    "power": 0,
+    "cost": 12,
+    "cool": 13,
+    "range": 0,
+    "text": "The ears swing round, your heartbeat gets loud, and its next hits find the weak place.",
+    "stage": 2
+   },
+   {
+    "id": "dark_10_m5",
+    "name": "Three at Midnight",
+    "kind": "volley",
+    "power": 30,
+    "cost": 20,
+    "cool": 5,
+    "range": 20,
+    "text": "Three slow knocks travel through the floor, and each one jumps up right under your feet.",
+    "stage": 3
+   },
+   {
+    "id": "dark_10_m6",
+    "name": "Out of the Hollow",
+    "kind": "grab",
+    "power": 28,
+    "cost": 18,
+    "cool": 7,
+    "range": 7,
+    "text": "A dark hole opens in the air, one finger hooks you by the collar and pulls you through.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "dark_10_f",
+   "name": "Every Door in the Forest",
+   "kind": "burst",
+   "power": 76,
+   "cost": 60,
+   "cool": 30,
+   "range": 15,
+   "text": "A hundred doors appear around the foe, all of them are knocked on at once, and all of them open.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Nockit",
+    "look": "A scruffy black kitten-sized thing, all orange eyes and ears, sucking one finger that is already too long."
+   },
+   {
+    "name": "Nockaye",
+    "look": "Silver tips have come into its coat, its arms are longer than its legs, and it knocks on trees, stones and sleeping bears."
+   },
+   {
+    "name": "Omenock",
+    "look": "Giant ears, glowing orange night eyes, black fur tipped with silver, and one very long shadow finger that knocks where there is no door."
+   }
+  ]
+ },
+ {
+  "id": "dark_11",
+  "name": "Inkthera",
+  "title": "the Night Between the Leaves",
+  "regions": [
+   "Elderwood",
+   "Mirefen"
+  ],
+  "time": "night",
+  "temper": "proud",
+  "story": "You will not see Inkthera, so this is about the evening it saw you. You were by the river in Elderwood, you had stopped to tie your boot, and you hummed. It had been following you for an hour and was going to go home. But no one had hummed in that part of the forest since it was a kitten, so it walked you all the way to the road, one leaf behind, and it is waiting there for the rest of the song.",
+  "personality": "It behaves as if it had chosen the spot where it happens to be standing. Affection is shown once, very slowly, with one long blink, and it will not be repeated.",
+  "motion": "It pours itself along the ground, shoulder blades rolling, each paw set down without a sound. At rest it lies along a branch with one front leg hanging and the smoke tail writing slow letters; to attack it goes flat, its rosettes go out one by one, and then it is already past you.",
+  "ring": {
+   "look": "A smooth black band looks plain until moonlight touches it, and then a row of pale violet rosettes glows under the surface.",
+   "motif": "a hidden rosette, like a small moonlit ring"
+  },
+  "colors": [
+   "#0b0b14",
+   "#1b2558",
+   "#a99be6",
+   "#33315e",
+   "#d8d2ff"
+  ],
+  "food": "river fish and quiet",
+  "size": 2.5,
+  "stats": {
+   "hp": 98,
+   "atk": 32,
+   "def": 9,
+   "spd": 10
+  },
+  "moves": [
+   {
+    "id": "dark_11_m1",
+    "name": "Sickle Paw",
+    "kind": "slash",
+    "power": 17,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 4,
+    "text": "Three thin violet moons hang in the air where the paw has been.",
+    "stage": 1
+   },
+   {
+    "id": "dark_11_m2",
+    "name": "One Leaf Behind",
+    "kind": "dash",
+    "power": 14,
+    "cost": 8,
+    "cool": 3,
+    "range": 13,
+    "text": "It melts into the dark in front of you and is breathing behind your ear.",
+    "stage": 1
+   },
+   {
+    "id": "dark_11_m3",
+    "name": "Quiet, Now",
+    "kind": "bite",
+    "power": 26,
+    "cost": 14,
+    "cool": 4.5,
+    "range": 3.5,
+    "text": "A shadow closes on you with no sound at all, not even yours.",
+    "stage": 2
+   },
+   {
+    "id": "dark_11_m4",
+    "name": "Rosettes Go Out",
+    "kind": "buff",
+    "power": 0,
+    "cost": 12,
+    "cool": 13,
+    "range": 0,
+    "text": "Its lights fade ring by ring until only two pale eyes are left, waiting.",
+    "stage": 2
+   },
+   {
+    "id": "dark_11_m5",
+    "name": "Rolling Ink",
+    "kind": "charge",
+    "power": 30,
+    "cost": 18,
+    "cool": 6,
+    "range": 17,
+    "text": "A black wave with a cat's shoulders runs down through the leaves and over you.",
+    "stage": 3
+   },
+   {
+    "id": "dark_11_m6",
+    "name": "Moonlit Rings",
+    "kind": "trap",
+    "power": 24,
+    "cost": 18,
+    "cool": 9,
+    "range": 14,
+    "text": "Its rosettes slide off its coat and lie on the ground like puddles, and stepping in one is a mistake.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "dark_11_f",
+   "name": "The Rest of the Song",
+   "kind": "slash",
+   "power": 80,
+   "cost": 60,
+   "cool": 29,
+   "range": 15,
+   "text": "Someone hums in the dark, a hundred violet rings light up all around, and each of them is a claw that has already passed.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Inkitten",
+    "look": "An ink blot with paws and huge violet eyes, whose tail goes up in smoke whenever it pounces."
+   },
+   {
+    "name": "Inkpard",
+    "look": "It is all legs, with faint rings showing in patches, and it hides behind trees that are much thinner than it is."
+   },
+   {
+    "name": "Inkthera",
+    "look": "An ink-smooth body with glowing rosettes hidden in the coat, a tail that ends in smoke, and claws like small sickles."
+   }
+  ]
+ },
+ {
+  "id": "dark_12",
+  "name": "Hyenotaph",
+  "title": "the Laughing Guard of the Bone Field",
+  "regions": [
+   "Goldgrass Plains",
+   "Sunscar Desert"
+  ],
+  "time": "night",
+  "temper": "fierce",
+  "story": "Where Goldgrass turns to sand there is a field of old bones, and at night somebody is laughing in it. Three grave robbers heard it once. The laugh came from under the stone that they were lifting, and they left their shovels behind. Hyenotaph planted the shovels in a neat row. It knows every name in the field and the last joke each of them told, and it would give its best thigh bone for a new one.",
+  "personality": "It laughs when it is nervous, when it is happy, and just before it bites, and it can be hard to tell which one this is. It walks round a grave, never over it.",
+  "motion": "It lopes with high shoulders and low hips, a tireless rocking run that eats up miles. At rest it stands guard, then its head drops, its shoulders shake and the giggle gets out; to attack it bobs left and right, laughing, and comes up under you with the bone jaw.",
+  "ring": {
+   "look": "A circle of old smooth bone has broken once and been tied together again with a lock of black mane, and it chuckles if you shake it.",
+   "motif": "a broken bone ring tied in a mane"
+  },
+  "colors": [
+   "#3a363d",
+   "#e8dfca",
+   "#6b4a86",
+   "#211e25",
+   "#b59a6a"
+  ],
+  "food": "marrow, cracked politely",
+  "size": 2.2,
+  "stats": {
+   "hp": 126,
+   "atk": 25,
+   "def": 16,
+   "spd": 6
+  },
+  "moves": [
+   {
+    "id": "dark_12_m1",
+    "name": "Marrow Crack",
+    "kind": "bite",
+    "power": 18,
+    "cost": 0,
+    "cool": 1.3,
+    "range": 3,
+    "text": "The bone jaw shuts, and the crack echoes back a moment later from the wrong direction.",
+    "stage": 1
+   },
+   {
+    "id": "dark_12_m2",
+    "name": "Nervous Laughter",
+    "kind": "wave",
+    "power": 16,
+    "cost": 10,
+    "cool": 4,
+    "range": 13,
+    "text": "A giggle rolls over the ground in jagged purple rings and shakes your knees.",
+    "stage": 1
+   },
+   {
+    "id": "dark_12_m3",
+    "name": "Headstone",
+    "kind": "slam",
+    "power": 27,
+    "cost": 16,
+    "cool": 6,
+    "range": 6,
+    "text": "It rears up and brings both front feet down, and an old stone jumps out of the ground under you.",
+    "stage": 2
+   },
+   {
+    "id": "dark_12_m4",
+    "name": "Grave Guard",
+    "kind": "shield",
+    "power": 34,
+    "cost": 18,
+    "cool": 11,
+    "range": 8,
+    "text": "Long curved bones rise out of the soil and fold like hands round it and its friends.",
+    "stage": 2
+   },
+   {
+    "id": "dark_12_m5",
+    "name": "Long Lope",
+    "kind": "charge",
+    "power": 26,
+    "cost": 16,
+    "cool": 5.5,
+    "range": 18,
+    "text": "It runs you down without hurrying, banner mane flying, and does not seem to get tired.",
+    "stage": 3
+   },
+   {
+    "id": "dark_12_m6",
+    "name": "The Rest of the Joke",
+    "kind": "summon",
+    "power": 28,
+    "cost": 24,
+    "cool": 12,
+    "range": 15,
+    "text": "Pale paw prints appear in a circle around you, and the laughing starts behind each of them.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "dark_12_f",
+   "name": "Last Laugh",
+   "kind": "wave",
+   "power": 74,
+   "cost": 60,
+   "cool": 31,
+   "range": 18,
+   "text": "The whole bone field sits up to hear the joke, there is one terrible silence, and then the laugh arrives like a wall.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Hyenip",
+    "look": "A fluffy charcoal cub with round ears and a milk-tooth grin, carrying a bone that belongs in a much larger animal."
+   },
+   {
+    "name": "Hyenhowl",
+    "look": "Its shoulders have shot up and its hips have not, the mane stands like a torn flag, and its laugh breaks in the middle."
+   },
+   {
+    "name": "Hyenotaph",
+    "look": "High shoulders under a ragged banner mane, a plate of bone along the jaw, a broken ring knotted in the hair, and a crooked grin."
+   }
+  ]
+ },
+ {
+  "id": "dark_L1",
+  "name": "Vesperoboros",
+  "title": "the Serpent of Dusk and Dawn",
+  "regions": [
+   "The Skyshards",
+   "Duskmoor"
+  ],
+  "time": "night",
+  "temper": "calm",
+  "story": "One head begins the night, and the other head ends it. They share one body, and in all of time they have not met, because each is always just leaving when the other arrives. But on the longest night of the year the circle runs so slowly above the Skyshards that Dusk can see Dawn's tail, and Dawn can hear Dusk breathing. This year, Dusk is going to say something first.",
+  "personality": "The two heads look in opposite directions, and each asks you politely how the other one is. It never hurries and is never late.",
+  "motion": "It flies in one endless circle, scales sliding like dark water, the two heads always half a turn apart. At rest the eclipse in the middle opens and shuts like a slow eye; to attack one head draws you into the ring and the other is waiting on the far side.",
+  "ring": {
+   "look": "Two tiny serpents of black gold chase each other round your finger, and the hollow between them holds a thin white corona that never goes out.",
+   "motif": "the serpent itself, an eclipse in its middle"
+  },
+  "colors": [
+   "#0d0b16",
+   "#5a35a8",
+   "#fdf6e3",
+   "#221a3d",
+   "#e8a86f"
+  ],
+  "food": "the last light of one day and the first of the next",
+  "size": 9.0,
+  "stats": {
+   "hp": 165,
+   "atk": 45,
+   "def": 21,
+   "spd": 13
+  },
+  "moves": [
+   {
+    "id": "dark_L1_m1",
+    "name": "Dusk Says",
+    "kind": "bite",
+    "power": 20,
+    "cost": 0,
+    "cool": 1.1,
+    "range": 6,
+    "text": "The first head strikes, and the light on that side of you goes out.",
+    "stage": 1
+   },
+   {
+    "id": "dark_L1_m2",
+    "name": "Dawn Answers",
+    "kind": "bite",
+    "power": 24,
+    "cost": 10,
+    "cool": 3,
+    "range": 6,
+    "text": "The second head strikes from exactly the opposite side, and the light comes back on your bruise.",
+    "stage": 1
+   },
+   {
+    "id": "dark_L1_m3",
+    "name": "Corona",
+    "kind": "beam",
+    "power": 40,
+    "cost": 28,
+    "cool": 9,
+    "range": 32,
+    "text": "White fire runs round the rim of the eclipse, meets itself and leaps out.",
+    "stage": 2
+   },
+   {
+    "id": "dark_L1_m4",
+    "name": "Closing Circle",
+    "kind": "grab",
+    "power": 34,
+    "cost": 22,
+    "cool": 8,
+    "range": 12,
+    "text": "The great ring settles over you, both heads pass each other, and it draws tight.",
+    "stage": 2
+   },
+   {
+    "id": "dark_L1_m5",
+    "name": "Slow Hour",
+    "kind": "buff",
+    "power": 0,
+    "cost": 18,
+    "cool": 15,
+    "range": 14,
+    "text": "The circle turns more slowly, and the world around the foe slows down with it.",
+    "stage": 3
+   },
+   {
+    "id": "dark_L1_m6",
+    "name": "Longest Night",
+    "kind": "rain",
+    "power": 46,
+    "cost": 32,
+    "cool": 12,
+    "range": 22,
+    "text": "Stars go out one after another overhead, and each of them lands.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "dark_L1_f",
+   "name": "When They Meet",
+   "kind": "burst",
+   "power": 104,
+   "cost": 70,
+   "cool": 36,
+   "range": 22,
+   "text": "The circle stops, two heads look at each other for the very first time, and day and night happen in the same instant.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Vesperling",
+    "look": "A thin black ribbon with a sleepy head at each end, which keeps getting tied in a bow."
+   },
+   {
+    "name": "Vespercoil",
+    "look": "Long enough to make a circle but not to keep one, it rolls like a dropped hoop, with a grey smudge of eclipse in the middle."
+   },
+   {
+    "name": "Vesperoboros",
+    "look": "A great two-headed serpent in black scales that turns in a perfect ring, violet along the spine, with a white-rimmed eclipse burning in the centre."
+   }
+  ]
+ },
+ {
+  "id": "dark_L2",
+  "name": "Atlanox",
+  "title": "the One Who Lowers the Night",
+  "regions": [
+   "Duskmoor"
+  ],
+  "time": "night",
+  "temper": "calm",
+  "story": "Shepherds on Duskmoor say that night does not fall; somebody lowers it. One winter it did not come, and the children lay awake for three bright days. A girl climbed the hill to complain and found a giant sitting there with its arms full of stars, holding perfectly still, because a robin was nesting in its palm. She sat down to wait with it. The eggs hatched on the third evening, and Atlanox let the night down so gently that no one remembers falling asleep.",
+  "personality": "It kneels before it speaks to anyone, and then says nothing, kindly. It looks where it is about to step for a long time.",
+  "motion": "It walks in slow strides, and the hem of its cloak brings evening along the ground behind it. At rest it opens one hand, lets a few stars run through its fingers and closes it again; to attack it lifts the whole night like a blanket and brings it down.",
+  "ring": {
+   "look": "A broad silver band the colour of a clear night, with a crescent crown standing on it and one star that drifts slowly from side to side.",
+   "motif": "a full moon behind a quiet head"
+  },
+  "colors": [
+   "#101a45",
+   "#dfe6ff",
+   "#aeb7d0",
+   "#2a2f6e",
+   "#f6f0c4"
+  ],
+  "food": "nothing, though it likes to be offered some",
+  "size": 8.5,
+  "stats": {
+   "hp": 210,
+   "atk": 34,
+   "def": 32,
+   "spd": 7
+  },
+  "moves": [
+   {
+    "id": "dark_L2_m1",
+    "name": "Quiet Hand",
+    "kind": "slam",
+    "power": 24,
+    "cost": 6,
+    "cool": 2,
+    "range": 8,
+    "text": "A hand the size of a barn is laid down on you, softly, and does not need to be anything else.",
+    "stage": 1
+   },
+   {
+    "id": "dark_L2_m2",
+    "name": "Dropped Star",
+    "kind": "bolt",
+    "power": 20,
+    "cost": 8,
+    "cool": 2,
+    "range": 30,
+    "text": "One star slips through its fingers, and you feel it land before you hear it.",
+    "stage": 1
+   },
+   {
+    "id": "dark_L2_m3",
+    "name": "Hem of the Cloak",
+    "kind": "shield",
+    "power": 54,
+    "cost": 22,
+    "cool": 13,
+    "range": 14,
+    "text": "The edge of the night is lifted, and its friends walk in underneath.",
+    "stage": 2
+   },
+   {
+    "id": "dark_L2_m4",
+    "name": "Sleep Now",
+    "kind": "heal",
+    "power": 44,
+    "cost": 28,
+    "cool": 15,
+    "range": 14,
+    "text": "The wind drops, the lights turn low, and friends wake up as if they had slept for eight hours.",
+    "stage": 2
+   },
+   {
+    "id": "dark_L2_m5",
+    "name": "Evening Comes",
+    "kind": "wave",
+    "power": 40,
+    "cost": 28,
+    "cool": 10,
+    "range": 22,
+    "text": "The hem of its cloak sweeps over the ground, and everything it passes over grows heavy.",
+    "stage": 3
+   },
+   {
+    "id": "dark_L2_m6",
+    "name": "Armful of Stars",
+    "kind": "rain",
+    "power": 44,
+    "cost": 32,
+    "cool": 12,
+    "range": 24,
+    "text": "It opens both arms, and the whole sky that it was carrying comes down.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "dark_L2_f",
+   "name": "It Lowers the Night",
+   "kind": "slam",
+   "power": 102,
+   "cost": 70,
+   "cool": 38,
+   "range": 24,
+   "text": "It stands up to its full height for once, takes hold of the sky by two corners, and lays it over the arena.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Noxlin",
+    "look": "A knee-high shape cut out of the evening sky, with no face, a paper-thin crescent on its head and a blanket for a cloak."
+   },
+   {
+    "name": "Noxwarden",
+    "look": "It is as tall as a house and not used to it, steps over sheep with great care, and drops stars when it is startled."
+   },
+   {
+    "name": "Atlanox",
+    "look": "A gentle faceless giant made of night sky, with a crescent crown, a moon ring behind its head, a cloak that covers hills, and stars falling from its hands."
+   }
+  ]
+ }
+]

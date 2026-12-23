@@ -1,0 +1,1753 @@
+[
+ {
+  "id": "sky_01",
+  "name": "Stratalon",
+  "title": "the King Above the Cliffs",
+  "regions": [
+   "Stormbreak Cliffs",
+   "Frostmantle"
+  ],
+  "time": "day",
+  "temper": "proud",
+  "story": "One nest on Stormbreak Cliffs has been added to for four hundred years, one stick at a time, until ships began to use it as a landmark. In the worst storm of the century the lighthouse went dark. Stratalon stood on the edge of its nest with its wings open and the lightning behind it, and eleven boats steered home by its shape. It did not do it for the sailors. It was looking for its mate, who came in behind the last boat with a stick in her beak.",
+  "personality": "It looks at the far horizon first and at you second. When it approves of you it shifts one step along the ledge, and that is the highest honour there is.",
+  "motion": "On the ground it takes slow, heavy steps with its wings half open like a cloak; in the air it hardly beats them at all and leans on the wind. Idle it turns only its head, sharp and exact, while the cloud collar drifts, and it attacks with a true stoop: wings folded, a long whistling fall, talons at the last moment.",
+  "ring": {
+   "look": "A band of spinning wind held in shape by five white feathers with golden tips.",
+   "motif": "ring of wind"
+  },
+  "colors": [
+   "#ffffff",
+   "#7db8f0",
+   "#f0c04a",
+   "#4a6a94"
+  ],
+  "food": "Smoked Lake Fish",
+  "size": 2.6,
+  "stats": {
+   "hp": 108,
+   "atk": 29,
+   "def": 13,
+   "spd": 8
+  },
+  "moves": [
+   {
+    "id": "sky_01_m1",
+    "name": "Talon Rake",
+    "kind": "slash",
+    "power": 14,
+    "cost": 0,
+    "cool": 0.8,
+    "range": 3.4,
+    "text": "Four golden talons open a pale blue tear in the air.",
+    "stage": 1
+   },
+   {
+    "id": "sky_01_m2",
+    "name": "Updraft",
+    "kind": "buff",
+    "power": 0,
+    "cost": 12,
+    "cool": 9,
+    "range": 0,
+    "text": "A column of warm air lifts it off the ground, and every wingbeat gets faster.",
+    "stage": 1
+   },
+   {
+    "id": "sky_01_m3",
+    "name": "Cloud Collar",
+    "kind": "shield",
+    "power": 26,
+    "cost": 18,
+    "cool": 10,
+    "range": 0,
+    "text": "The cloud round its neck swells up until only the crown feathers show.",
+    "stage": 2
+   },
+   {
+    "id": "sky_01_m4",
+    "name": "Folded Fall",
+    "kind": "charge",
+    "power": 28,
+    "cost": 20,
+    "cool": 7,
+    "range": 22,
+    "text": "It folds its wings high above and falls on the target with a rising whistle.",
+    "stage": 2
+   },
+   {
+    "id": "sky_01_m5",
+    "name": "Locked Talons",
+    "kind": "grab",
+    "power": 32,
+    "cost": 26,
+    "cool": 9,
+    "range": 6,
+    "text": "It grips the target, and they spin down together like a wheel.",
+    "stage": 3
+   },
+   {
+    "id": "sky_01_m6",
+    "name": "Crown Wind",
+    "kind": "wave",
+    "power": 30,
+    "cost": 24,
+    "cool": 9,
+    "range": 18,
+    "text": "It throws its wings open, and the wind it was holding leaves all at once.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "sky_01_f",
+   "name": "The Sky Lands",
+   "kind": "slam",
+   "power": 82,
+   "cost": 60,
+   "cool": 30,
+   "range": 26,
+   "text": "The clouds part in a circle, a shadow grows on the ground, and the sky lands feet first.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Stratlet",
+    "look": "A round white chick with a stern look, a wisp of cloud for a scarf and wings like two mittens."
+   },
+   {
+    "name": "Stratawing",
+    "look": "A lanky young eagle in patchy grey and white with one crown feather standing up and a collar of cloud that keeps slipping."
+   },
+   {
+    "name": "Stratalon",
+    "look": "A great feather-armoured eagle in white and sky blue with a collar of cloud, a golden crown and a long ribbon tail."
+   }
+  ]
+ },
+ {
+  "id": "sky_02",
+  "name": "Colibrisk",
+  "title": "the Second Between Seconds",
+  "regions": [
+   "Bloomvale"
+  ],
+  "time": "day",
+  "temper": "fierce",
+  "story": "Bloomvale holds a race every summer: one lap round the valley, and the prize is a barrel of honey water. Last year the winners were announced before the start. Colibrisk had flown the lap while the judge was lifting the flag, drunk the barrel and gone to sleep on the trophy. The other racers asked for a rule against it. It has never seen a flower open, because to its eyes they take a year, and it would like just once to be slow enough.",
+  "personality": "It never comes to a stop; even when it is listening it is in three places. Then its energy runs out and it falls asleep in mid-sentence, puffed up like a peach.",
+  "motion": "Its feet are too small for walking, so it goes everywhere by hovering, forwards, sideways and backwards, with its body perfectly still between blurred wings. Idle it draws a neat figure of eight in the air, and it attacks in a straight line that you only see afterwards.",
+  "ring": {
+   "look": "A thin silver hoop that hums, with a pale cone of broken air standing out on one side.",
+   "motif": "sonic ring"
+  },
+  "colors": [
+   "#18a86b",
+   "#e0268c",
+   "#dfe7ee",
+   "#0c5a44"
+  ],
+  "food": "Rose Petal Jam",
+  "size": 0.8,
+  "stats": {
+   "hp": 90,
+   "atk": 30,
+   "def": 9,
+   "spd": 10
+  },
+  "moves": [
+   {
+    "id": "sky_02_m1",
+    "name": "Needle Jab",
+    "kind": "bite",
+    "power": 10,
+    "cost": 0,
+    "cool": 0.5,
+    "range": 2.4,
+    "text": "The long beak taps the target three times, and it looks like once.",
+    "stage": 1
+   },
+   {
+    "id": "sky_02_m2",
+    "name": "Reverse Gear",
+    "kind": "dash",
+    "power": 0,
+    "cost": 8,
+    "cool": 2.4,
+    "range": 10,
+    "text": "It flies straight backwards out of trouble, still looking at you.",
+    "stage": 1
+   },
+   {
+    "id": "sky_02_m3",
+    "name": "Eighty Beats",
+    "kind": "volley",
+    "power": 20,
+    "cost": 14,
+    "cool": 4.5,
+    "range": 16,
+    "text": "Its wings turn into a green blur, and small blades of air come off the edges.",
+    "stage": 2
+   },
+   {
+    "id": "sky_02_m4",
+    "name": "Nectar Stop",
+    "kind": "heal",
+    "power": 24,
+    "cost": 16,
+    "cool": 11,
+    "range": 0,
+    "text": "A flower made of light opens for a blink, and it drinks it empty.",
+    "stage": 2
+   },
+   {
+    "id": "sky_02_m5",
+    "name": "Tail Chirp",
+    "kind": "wave",
+    "power": 26,
+    "cost": 22,
+    "cool": 7,
+    "range": 12,
+    "text": "It pulls out of a dive, and its tail feathers snap out one sharp loud note.",
+    "stage": 3
+   },
+   {
+    "id": "sky_02_m6",
+    "name": "Eight Times Round",
+    "kind": "burst",
+    "power": 30,
+    "cost": 24,
+    "cool": 8,
+    "range": 6,
+    "text": "It draws eight rings around the target before the first one has faded.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "sky_02_f",
+   "name": "Faster Than Its Own Sound",
+   "kind": "charge",
+   "power": 80,
+   "cost": 60,
+   "cool": 28,
+   "range": 34,
+   "text": "First there is a line of magenta light, then the target falls over, and at last comes the bang.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Colibit",
+    "look": "A bee-sized ball of green fuzz with a short beak, wings that hum and no idea how to land."
+   },
+   {
+    "name": "Colibuzz",
+    "look": "A twitchy young bird with one magenta patch on its throat that leaves dents in things because it cannot brake yet."
+   },
+   {
+    "name": "Colibrisk",
+    "look": "A jet-fast emerald jewel with a magenta throat, needle beak, four silver blade wings and a trail of broken sound."
+   }
+  ]
+ },
+ {
+  "id": "sky_03",
+  "name": "Cranigami",
+  "title": "the Letter That Dances",
+  "regions": [
+   "Frostmantle",
+   "Goldgrass Plains"
+  ],
+  "time": "day",
+  "temper": "calm",
+  "story": "The winter pass out of Frostmantle was shut, and no letters could get through. So the village teacher had her class fold them into cranes and throw them off the school roof, one by one, into the wind. After nine hundred and ninety-nine a real crane landed in the snow with creases in its wings, and began to dance, badly at first, until the drifts slid off the road. Cranigami flies over the highest mountains twice a year now and delivers whatever it finds folded. It still carries one letter with no address, and it stops at every lit window to ask.",
+  "personality": "It bows to everybody, and waits, quite firmly, for you to bow back. When it is happy it picks up a twig, throws it high and jumps after it.",
+  "motion": "It walks on long legs as if the ground were very thin ice, one slow step and one pause. Idle it stands on one leg with a wing folded in sharp paper creases, and its attack is the cranes' dance: a bow, a leap with both feet up, and a sweep of the open fan.",
+  "ring": {
+   "look": "A white paper fan opened so far that both ends meet, with a black edge and one red dot.",
+   "motif": "full-circle fan"
+  },
+  "colors": [
+   "#ffffff",
+   "#17181c",
+   "#d8263a",
+   "#8cc6f2"
+  ],
+  "food": "Cloudgrass Seed",
+  "size": 2.3,
+  "stats": {
+   "hp": 104,
+   "atk": 26,
+   "def": 14,
+   "spd": 9
+  },
+  "moves": [
+   {
+    "id": "sky_03_m1",
+    "name": "Paper Cut",
+    "kind": "slash",
+    "power": 12,
+    "cost": 0,
+    "cool": 0.7,
+    "range": 3.4,
+    "text": "One folded wing edge slides past, so thin that it hardly looks like a blow.",
+    "stage": 1
+   },
+   {
+    "id": "sky_03_m2",
+    "name": "Bow And Leap",
+    "kind": "dash",
+    "power": 12,
+    "cost": 10,
+    "cool": 3,
+    "range": 11,
+    "text": "It bows low, springs up with trailing legs and lands on the other side.",
+    "stage": 1
+   },
+   {
+    "id": "sky_03_m3",
+    "name": "Fold Small",
+    "kind": "shield",
+    "power": 26,
+    "cost": 16,
+    "cool": 9,
+    "range": 0,
+    "text": "It folds itself into a tight white square, and hits bounce off the corners.",
+    "stage": 2
+   },
+   {
+    "id": "sky_03_m4",
+    "name": "Trumpet Call",
+    "kind": "wave",
+    "power": 24,
+    "cost": 18,
+    "cool": 6,
+    "range": 15,
+    "text": "It points its beak at the sky and lets out a long, clear call that pushes the air ahead of it.",
+    "stage": 2
+   },
+   {
+    "id": "sky_03_m5",
+    "name": "Wind Ribbons",
+    "kind": "trap",
+    "power": 28,
+    "cost": 24,
+    "cool": 9,
+    "range": 16,
+    "text": "Two blue ribbons of wind tie themselves round the target in a neat bow.",
+    "stage": 3
+   },
+   {
+    "id": "sky_03_m6",
+    "name": "The Other Nine Hundred",
+    "kind": "summon",
+    "power": 32,
+    "cost": 26,
+    "cool": 11,
+    "range": 22,
+    "text": "A flock of little paper cranes pours from under its wings and folds round the foe.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "sky_03_f",
+   "name": "The Full Fan",
+   "kind": "burst",
+   "power": 76,
+   "cost": 60,
+   "cool": 30,
+   "range": 18,
+   "text": "Its wings open into a complete circle, turn once, and fold the whole sky along a crease.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Cranote",
+    "look": "A fluffy tan chick on two stalk legs with one paper-stiff feather that it tries to stand straight like."
+   },
+   {
+    "name": "Cranifold",
+    "look": "A tall, wobbly youngster with half-folded wings, a pink spot where the red crown will be and very large knees."
+   },
+   {
+    "name": "Cranigami",
+    "look": "An elegant white crane with a red crown and black-tipped wings that open like a folded paper fan."
+   }
+  ]
+ },
+ {
+  "id": "sky_04",
+  "name": "Finimbus",
+  "title": "the Cloud Surfer",
+  "regions": [
+   "Coral Shallows",
+   "The Deep"
+  ],
+  "time": "any",
+  "temper": "curious",
+  "story": "A school of flying fish jumped off the coast of the Coral Shallows one pink morning, and one of them did not come down. It had landed on a cloud. The cloud was cold, wet and full of small things to eat, so as far as Finimbus could tell it was simply a better sea. It surfs the front edge of the rain now and drops in at home on Sundays. Its brothers do not believe one word, and it has promised to bring them a piece.",
+  "personality": "It cannot see an edge without jumping off it, and it looks back every time to check that you are watching. Between jumps it hangs in the air with its mouth open, amazed.",
+  "motion": "It moves in leaps: a frantic sculling of the tail, a jump, and then a long flat glide on four stiff fins. Idle it bobs in a small puff of mist as if on a swell, and it attacks by skipping off the ground like a flat stone.",
+  "ring": {
+   "look": "A fat white hoop of cloud with a silver fish frozen halfway through its jump.",
+   "motif": "jump through a cloud ring"
+  },
+  "colors": [
+   "#2f6fd0",
+   "#d6e4f2",
+   "#ffb3c4",
+   "#123a7a"
+  ],
+  "food": "Kelp Rolls",
+  "size": 1.5,
+  "stats": {
+   "hp": 94,
+   "atk": 25,
+   "def": 11,
+   "spd": 9.5
+  },
+  "moves": [
+   {
+    "id": "sky_04_m1",
+    "name": "Skipping Stone",
+    "kind": "charge",
+    "power": 13,
+    "cost": 0,
+    "cool": 1,
+    "range": 10,
+    "text": "It bounces twice off nothing and hits on the third skip.",
+    "stage": 1
+   },
+   {
+    "id": "sky_04_m2",
+    "name": "Tail Taxi",
+    "kind": "dash",
+    "power": 0,
+    "cost": 8,
+    "cool": 2.6,
+    "range": 12,
+    "text": "Its tail beats a white zigzag on the ground until it takes off.",
+    "stage": 1
+   },
+   {
+    "id": "sky_04_m3",
+    "name": "Spray Wake",
+    "kind": "wave",
+    "power": 22,
+    "cost": 16,
+    "cool": 5.5,
+    "range": 14,
+    "text": "It turns hard and throws a fan of cold mist off its fins.",
+    "stage": 2
+   },
+   {
+    "id": "sky_04_m4",
+    "name": "Sea Fret",
+    "kind": "pool",
+    "power": 18,
+    "cost": 18,
+    "cool": 9,
+    "range": 14,
+    "text": "It drags a low cloud over the ground, and enemies swing at the wrong shapes.",
+    "stage": 2
+   },
+   {
+    "id": "sky_04_m5",
+    "name": "Whole Shoal",
+    "kind": "volley",
+    "power": 32,
+    "cost": 24,
+    "cool": 7,
+    "range": 24,
+    "text": "Twenty silver fish made of water jump out of the ground in one long arc.",
+    "stage": 3
+   },
+   {
+    "id": "sky_04_m6",
+    "name": "Cloud Hoop",
+    "kind": "buff",
+    "power": 0,
+    "cost": 20,
+    "cool": 12,
+    "range": 0,
+    "text": "It jumps through a ring of cloud and comes out twice as fast, dripping light.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "sky_04_f",
+   "name": "Breaking The Surface",
+   "kind": "burst",
+   "power": 74,
+   "cost": 60,
+   "cool": 29,
+   "range": 16,
+   "text": "The arena floor ripples like the sea, goes quiet, and then the fish comes up through it with the whole wave.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Finlet",
+    "look": "A finger-long silver fish with fins like two leaves that hops from puddle to puddle."
+   },
+   {
+    "name": "Finlift",
+    "look": "A sleek young jumper with one pair of long fins and one short pair that always lands on its chin."
+   },
+   {
+    "name": "Finimbus",
+    "look": "A blue and silver cloud surfer with four long glider fins edged in dawn pink and a wake of white mist."
+   }
+  ]
+ },
+ {
+  "id": "sky_05",
+  "name": "Plumarade",
+  "title": "the One Everyone Came to See",
+  "regions": [
+   "Elderwood"
+  ],
+  "time": "day",
+  "temper": "proud",
+  "story": "Every morning Plumarade sweeps a stage at the very top of Elderwood. It takes away each leaf, tests the floor with one foot and polishes the best branch with its neck. Then it dances for an hour, and for six years nobody came. In the seventh year a small brown bird sat down at the back, tilted her head and left before the end. It has changed the ending four hundred times since then, and today there is somebody at the back again.",
+  "personality": "It cannot pass a puddle without checking its feathers. When someone laughs at the wrong moment it freezes, starts again from the beginning, and dances better.",
+  "motion": "It hops along a branch with quick springy bounces, then stops dead and becomes a shape: an oval, a bell, a black sun with a blue smile. Idle it shivers its plumes one at a time, and it fights in dance steps, with a half turn before each blow and a pose after it.",
+  "ring": {
+   "look": "Two fine tail wires curl right round, and each ends in a small shining teal disc.",
+   "motif": "curled tail wires"
+  },
+  "colors": [
+   "#15131c",
+   "#17b8b0",
+   "#ff8a3c",
+   "#f7d36b"
+  ],
+  "food": "Basket of Wild Figs",
+  "size": 1.1,
+  "stats": {
+   "hp": 98,
+   "atk": 29,
+   "def": 12,
+   "spd": 8
+  },
+  "moves": [
+   {
+    "id": "sky_05_m1",
+    "name": "Skirt Spin",
+    "kind": "slash",
+    "power": 12,
+    "cost": 0,
+    "cool": 0.8,
+    "range": 3,
+    "text": "It twirls on one foot, and the hem of its feathers cuts like a disc.",
+    "stage": 1
+   },
+   {
+    "id": "sky_05_m2",
+    "name": "Clear The Stage",
+    "kind": "wave",
+    "power": 15,
+    "cost": 12,
+    "cool": 4.5,
+    "range": 11,
+    "text": "One sweep of its plumes blows leaves, dust and enemies off the floor.",
+    "stage": 1
+   },
+   {
+    "id": "sky_05_m3",
+    "name": "Throat Shield",
+    "kind": "beam",
+    "power": 24,
+    "cost": 18,
+    "cool": 5.5,
+    "range": 20,
+    "text": "Its chest feathers flip flat and flash teal straight into your eyes.",
+    "stage": 2
+   },
+   {
+    "id": "sky_05_m4",
+    "name": "Black Oval",
+    "kind": "shield",
+    "power": 26,
+    "cost": 18,
+    "cool": 10,
+    "range": 0,
+    "text": "It pulls its cape up into a perfect dark egg with two blue dots that nobody dares to hit.",
+    "stage": 2
+   },
+   {
+    "id": "sky_05_m5",
+    "name": "Wire Loops",
+    "kind": "trap",
+    "power": 30,
+    "cost": 24,
+    "cool": 8,
+    "range": 15,
+    "text": "The two tail wires draw a figure of eight on the ground and pull it tight.",
+    "stage": 3
+   },
+   {
+    "id": "sky_05_m6",
+    "name": "Standing Ovation",
+    "kind": "buff",
+    "power": 0,
+    "cost": 24,
+    "cool": 14,
+    "range": 0,
+    "text": "Invisible hands clap somewhere, and it grows an inch and glows.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "sky_05_f",
+   "name": "Opening Night",
+   "kind": "rain",
+   "power": 78,
+   "cost": 60,
+   "cool": 30,
+   "range": 18,
+   "text": "The light goes down, one bright circle falls on it, and in the last step ten thousand burning orange plumes drop from the dark.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Plumuffin",
+    "look": "A plain brown fluffball with one teal feather on its throat, already bowing."
+   },
+   {
+    "name": "Plumette",
+    "look": "A half-dressed youngster with a crooked skirt of feathers, one tail wire longer than the other and huge confidence."
+   },
+   {
+    "name": "Plumarade",
+    "look": "A velvet-black dancer with sunset plumes, a feather skirt, a shining teal throat shield and two curled tail wires."
+   }
+  ]
+ },
+ {
+  "id": "sky_06",
+  "name": "Odonaut",
+  "title": "the Pilot of the Marsh",
+  "regions": [
+   "Mirefen",
+   "Duskmoor"
+  ],
+  "time": "day",
+  "temper": "fierce",
+  "story": "Odonaut spent three years at the bottom of a pond in Mirefen, looking up at something bright. On a warm night it climbed a reed, split its own back open and pulled out four wet panes of sky. It has flown every day since, as if somebody might ask for them back. It keeps count of everything it has chased and everything it has missed, and the second list has one name on it.",
+  "personality": "It is either perfectly still or already somewhere else. Its head tilts in small clicks while it works out where you are going to be.",
+  "motion": "It does not walk, it perches with its legs in a basket and lifts off straight up like a helicopter. Idle it hovers on the spot with the propeller tail ticking round, and in the hunt it never follows its prey but flies to the place where the two paths will meet.",
+  "ring": {
+   "look": "A small three-bladed rotor turns inside a clear blue hoop, and it speeds up when danger is near.",
+   "motif": "rotor ring"
+  },
+  "colors": [
+   "#a7dcf5",
+   "#8a6ae0",
+   "#c4f04a",
+   "#2f3e66"
+  ],
+  "food": "Silver Sprats",
+  "size": 1.7,
+  "stats": {
+   "hp": 92,
+   "atk": 30,
+   "def": 10,
+   "spd": 10
+  },
+  "moves": [
+   {
+    "id": "sky_06_m1",
+    "name": "Leg Basket",
+    "kind": "grab",
+    "power": 13,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 4,
+    "text": "Six thin legs close under the target like a cage and shake it.",
+    "stage": 1
+   },
+   {
+    "id": "sky_06_m2",
+    "name": "Dead Stop",
+    "kind": "dash",
+    "power": 0,
+    "cost": 8,
+    "cool": 2.2,
+    "range": 12,
+    "text": "It is flying past you, and then it is not flying at all, and it is behind you.",
+    "stage": 1
+   },
+   {
+    "id": "sky_06_m3",
+    "name": "Four Ways At Once",
+    "kind": "slash",
+    "power": 22,
+    "cost": 16,
+    "cool": 4.5,
+    "range": 4.5,
+    "text": "Each wing beats in its own direction and cuts its own line.",
+    "stage": 2
+   },
+   {
+    "id": "sky_06_m4",
+    "name": "Visor Lock",
+    "kind": "buff",
+    "power": 0,
+    "cost": 16,
+    "cool": 11,
+    "range": 0,
+    "text": "Its great eyes light up in rings, and a small mark follows the target.",
+    "stage": 2
+   },
+   {
+    "id": "sky_06_m5",
+    "name": "Where You Will Be",
+    "kind": "bolt",
+    "power": 34,
+    "cost": 24,
+    "cool": 7,
+    "range": 28,
+    "text": "It shoots a lime dart at an empty spot, and the target walks into it.",
+    "stage": 3
+   },
+   {
+    "id": "sky_06_m6",
+    "name": "Rotor Tail",
+    "kind": "burst",
+    "power": 30,
+    "cost": 26,
+    "cool": 9,
+    "range": 8,
+    "text": "Its tail spins up into a disc and mows everything around it.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "sky_06_f",
+   "name": "The One That Got Away",
+   "kind": "charge",
+   "power": 80,
+   "cost": 60,
+   "cool": 28,
+   "range": 32,
+   "text": "It draws a line in the air, waits half a breath, and arrives at the end of it at the same moment as its prey.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Odonymph",
+    "look": "A stubby, mud-brown water nymph with a jaw like a mitten, no wings and big hopeful eyes."
+   },
+   {
+    "name": "Odonette",
+    "look": "A soft, pale youngster fresh out of its skin with crumpled wings and a tail that ticks but does not turn yet."
+   },
+   {
+    "name": "Odonaut",
+    "look": "A sharp ice-blue dragonfly with four wings like stained sky, huge visor eyes and a propeller tail."
+   }
+  ]
+ },
+ {
+  "id": "sky_07",
+  "name": "Albatlas",
+  "title": "the Long Way Round",
+  "regions": [
+   "The Deep",
+   "Stormbreak Cliffs"
+  ],
+  "time": "any",
+  "temper": "calm",
+  "story": "The oldest map in Lanternport has no edges, because the mapmaker drew it by following Albatlas. The bird had left the cliffs as a youngster and had not put a foot on land for six years. He watched it sleep on the wing with one eye open, turn below the last iceberg and come back up the other side of the world. When it finally landed it had forgotten how to walk and fell on its face in front of forty sailors. It is up there now, looking for the one wind that it has not met.",
+  "personality": "It is patient and a little formal, and it clacks its beak three times to say good morning. On land it gives you a look that asks you, please, not to mention it.",
+  "motion": "On the ground it waddles and trips over its own feet, but once a wind comes it only opens its wings and leaves. Idle it points its beak at the sky and claps it like a wooden rattle, and it attacks in one endless dynamic soar: low across the ground, a steep climb, a turn, and down again faster.",
+  "ring": {
+   "look": "A dark blue band with a line of white wind that leaves it, goes all the way round and comes back.",
+   "motif": "wind behind each wingtip"
+  },
+  "colors": [
+   "#f8f8f4",
+   "#5a6b7c",
+   "#f2c57a",
+   "#2f3a48"
+  ],
+  "food": "Wind-Dried Fish",
+  "size": 3.6,
+  "stats": {
+   "hp": 128,
+   "atk": 24,
+   "def": 15,
+   "spd": 7.5
+  },
+  "moves": [
+   {
+    "id": "sky_07_m1",
+    "name": "Captain's Beak",
+    "kind": "bite",
+    "power": 14,
+    "cost": 0,
+    "cool": 1,
+    "range": 3.2,
+    "text": "The heavy hooked beak shuts with a clack like a ship's door.",
+    "stage": 1
+   },
+   {
+    "id": "sky_07_m2",
+    "name": "Long Wing",
+    "kind": "slash",
+    "power": 16,
+    "cost": 12,
+    "cool": 4,
+    "range": 7,
+    "text": "It tilts, and one wing as long as a boat sweeps the ground.",
+    "stage": 1
+   },
+   {
+    "id": "sky_07_m3",
+    "name": "Safe Passage",
+    "kind": "heal",
+    "power": 30,
+    "cost": 20,
+    "cool": 13,
+    "range": 10,
+    "text": "A steady warm wind blows over its friends and lifts the tiredness off them.",
+    "stage": 2
+   },
+   {
+    "id": "sky_07_m4",
+    "name": "Storm Mantle",
+    "kind": "shield",
+    "power": 30,
+    "cost": 20,
+    "cool": 11,
+    "range": 0,
+    "text": "Grey cloud rolls up over its shoulders with small thunder inside.",
+    "stage": 2
+   },
+   {
+    "id": "sky_07_m5",
+    "name": "Low Pass",
+    "kind": "charge",
+    "power": 32,
+    "cost": 24,
+    "cool": 7,
+    "range": 26,
+    "text": "It skims so low that its wingtip writes a line on the ground, then rises through the foe.",
+    "stage": 3
+   },
+   {
+    "id": "sky_07_m6",
+    "name": "Beak Clap",
+    "kind": "wave",
+    "power": 28,
+    "cost": 22,
+    "cool": 8,
+    "range": 15,
+    "text": "It claps its beak faster and faster until the sound itself knocks things over.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "sky_07_f",
+   "name": "Once Around The World",
+   "kind": "charge",
+   "power": 80,
+   "cost": 60,
+   "cool": 32,
+   "range": 36,
+   "text": "It leaves the arena going west with a small wave of its wing, and a moment later it arrives from the east.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Albatot",
+    "look": "An enormous ball of grey down with a serious face that does nothing but wait for lunch."
+   },
+   {
+    "name": "Albaloft",
+    "look": "A gangly youngster with long wings it steps on, tufts of baby down on its head and its first dark brow."
+   },
+   {
+    "name": "Albatlas",
+    "look": "A white ocean giant with the longest wings of all, a storm-cloud mantle and a dark brow like a captain's cap."
+   }
+  ]
+ },
+ {
+  "id": "sky_08",
+  "name": "Skitterkite",
+  "title": "the Night Acrobat",
+  "regions": [
+   "Elderwood",
+   "Bloomvale"
+  ],
+  "time": "night",
+  "temper": "curious",
+  "story": "In the old orchard at the edge of Bloomvale somebody was stealing the stars. Each night one more was missing, and a boy sat up with a net to catch the thief. What he caught was a silver kite with a face. The stars were only hidden behind it: Skitterkite had been hanging in the same place all week to learn them by heart. It carries the whole map on its skin now and has offered to guide the boy anywhere, as long as they leave after dark.",
+  "personality": "It talks with its feet, drumming them when it is excited, and grabs your thumb when it is not sure. It always lands closer to you than it meant to.",
+  "motion": "It scampers in little bounding rushes and runs up anything straight, then jumps with all four legs thrown wide. Idle it sits up, combs its great plume of a tail and folds its skin around itself like a blanket, and it attacks by dropping out of the dark flat as a kite and landing with all four feet.",
+  "ring": {
+   "look": "A round kite of thin navy silk printed with stars, with a silver plume for its tail.",
+   "motif": "round star kite"
+  },
+  "colors": [
+   "#9fb6d8",
+   "#f4ead2",
+   "#1f2a55",
+   "#e8f0ff"
+  ],
+  "food": "Honeycomb",
+  "size": 1,
+  "stats": {
+   "hp": 96,
+   "atk": 24,
+   "def": 11,
+   "spd": 10
+  },
+  "moves": [
+   {
+    "id": "sky_08_m1",
+    "name": "Four Foot Landing",
+    "kind": "slam",
+    "power": 12,
+    "cost": 0,
+    "cool": 0.7,
+    "range": 3.4,
+    "text": "It lands on the target with all its feet at once and springs off again.",
+    "stage": 1
+   },
+   {
+    "id": "sky_08_m2",
+    "name": "Kite Drop",
+    "kind": "dash",
+    "power": 0,
+    "cost": 8,
+    "cool": 2.4,
+    "range": 12,
+    "text": "It snaps its skin open, catches a wind you cannot feel and sails past.",
+    "stage": 1
+   },
+   {
+    "id": "sky_08_m3",
+    "name": "Sap Flask",
+    "kind": "heal",
+    "power": 24,
+    "cost": 16,
+    "cool": 11,
+    "range": 0,
+    "text": "It licks a bright drop of golden sap off its wrist and perks up.",
+    "stage": 2
+   },
+   {
+    "id": "sky_08_m4",
+    "name": "Much Too Loud",
+    "kind": "wave",
+    "power": 20,
+    "cost": 16,
+    "cool": 6,
+    "range": 12,
+    "text": "One sharp bark, much too loud for such a small animal, makes everybody jump.",
+    "stage": 2
+   },
+   {
+    "id": "sky_08_m5",
+    "name": "Tail Pirouette",
+    "kind": "slash",
+    "power": 28,
+    "cost": 20,
+    "cool": 6,
+    "range": 4.5,
+    "text": "It spins on its hands, and the plume of its tail whips round in a silver ring.",
+    "stage": 3
+   },
+   {
+    "id": "sky_08_m6",
+    "name": "Star Map",
+    "kind": "trap",
+    "power": 28,
+    "cost": 24,
+    "cool": 9,
+    "range": 16,
+    "text": "Stars light up on the ground, lines join them, and the foe is standing inside a constellation.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "sky_08_f",
+   "name": "The Night Itself, Falling",
+   "kind": "slam",
+   "power": 74,
+   "cost": 60,
+   "cool": 28,
+   "range": 24,
+   "text": "It climbs until it is one star among the others, spreads out as wide as the sky and comes down like a blanket.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Skitling",
+    "look": "A pink-nosed handful with loose silver skin like an oversized jumper and one star on its tummy."
+   },
+   {
+    "name": "Skittersail",
+    "look": "A scruffy youngster with half a map on its sails and black aviator stripes that make it look braver than it is."
+   },
+   {
+    "name": "Skitterkite",
+    "look": "A silver-blue glider with star-map membranes, aviator face stripes and a huge plume tail."
+   }
+  ]
+ },
+ {
+  "id": "sky_09",
+  "name": "Pennantodon",
+  "title": "the Oldest Flag",
+  "regions": [
+   "Goldgrass Plains",
+   "Sunscar Desert"
+  ],
+  "time": "day",
+  "temper": "fierce",
+  "story": "On the wall of a canyon in Sunscar Desert somebody painted a flag with legs, in red, before there were flags. Two armies found it much later and each claimed that it was theirs. They had just begun to shout about it when the shadow came over, as wide as a street, and took both banners. Pennantodon wore them for a while and then lined its nest with them. It thinks people are the small folk who always wave at it, and it has started to wave back.",
+  "personality": "It stalks about with great dignity and picks up anything bright to see if it is a relative. When something annoys it, it stands up to its full height and lets the crest snap open.",
+  "motion": "On the ground it walks on all fours like a tall stork, folded wings for front legs, stabbing at the grass as it goes. Idle it turns its long head into the wind until the hollow crest hums, and it takes off with one vault from its arms that is an attack in itself.",
+  "ring": {
+   "look": "A white crest bent into a hoop with a hole worn through it by wind, and it whistles when you run.",
+   "motif": "hollow wind crest"
+  },
+  "colors": [
+   "#6fb7ec",
+   "#fdfdf8",
+   "#e8482c",
+   "#2c4c78"
+  ],
+  "food": "Wind-Dried Fish",
+  "size": 5.5,
+  "stats": {
+   "hp": 128,
+   "atk": 31,
+   "def": 12,
+   "spd": 5.5
+  },
+  "moves": [
+   {
+    "id": "sky_09_m1",
+    "name": "Spear Beak",
+    "kind": "bite",
+    "power": 16,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 5,
+    "text": "The long beak drops straight down like a lance.",
+    "stage": 1
+   },
+   {
+    "id": "sky_09_m2",
+    "name": "Vault Launch",
+    "kind": "slam",
+    "power": 18,
+    "cost": 14,
+    "cool": 5,
+    "range": 7,
+    "text": "It throws itself into the air off its folded wings, and the ground jumps too.",
+    "stage": 1
+   },
+   {
+    "id": "sky_09_m3",
+    "name": "Banner Crest",
+    "kind": "buff",
+    "power": 0,
+    "cost": 16,
+    "cool": 12,
+    "range": 0,
+    "text": "The crest unrolls bright red, and it seems to grow a size.",
+    "stage": 2
+   },
+   {
+    "id": "sky_09_m4",
+    "name": "Painted Wings",
+    "kind": "slash",
+    "power": 28,
+    "cost": 20,
+    "cool": 6.5,
+    "range": 8,
+    "text": "Both wings open, painted like shields, and sweep across from side to side.",
+    "stage": 2
+   },
+   {
+    "id": "sky_09_m5",
+    "name": "Whistle Through Stone",
+    "kind": "beam",
+    "power": 36,
+    "cost": 26,
+    "cool": 9,
+    "range": 24,
+    "text": "The wind runs through the ring in its crest and comes out as one hard white note.",
+    "stage": 3
+   },
+   {
+    "id": "sky_09_m6",
+    "name": "Shadow Pass",
+    "kind": "wave",
+    "power": 34,
+    "cost": 26,
+    "cool": 9,
+    "range": 20,
+    "text": "First its shadow crosses the ground, and then the wind behind the shadow.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "sky_09_f",
+   "name": "When Giants Flew",
+   "kind": "rain",
+   "power": 84,
+   "cost": 60,
+   "cool": 32,
+   "range": 24,
+   "text": "The sun goes dark, a whole flock from another age passes over, and their beaks fall like spears.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Pennapeep",
+    "look": "A long-nosed hatchling with a paper-scrap crest, crawling on its elbows in great excitement."
+   },
+   {
+    "name": "Pennadact",
+    "look": "A knobbly young flyer with a crest like a small red flag and wings painted on only one side."
+   },
+   {
+    "name": "Pennantodon",
+    "look": "A sky king as big as a small plane with a long banner crest, painted wing skins and a spear beak."
+   }
+  ]
+ },
+ {
+  "id": "sky_10",
+  "name": "Macorsair",
+  "title": "the Captain of Nothing in Particular",
+  "regions": [
+   "Elderwood",
+   "Lanternport"
+  ],
+  "time": "day",
+  "temper": "proud",
+  "story": "Wanted, says a poster in every tavern of Lanternport: one macaw, scarlet, for the theft of a ship. The ship was found next morning on top of a tree in Elderwood, freshly painted and perfectly safe. Macorsair says that it was not stolen, it was rescued, because it had looked so sad in the harbour. It has a hat, a crew of forty cousins and a song about itself with nineteen verses. What it does not have is a sea, and it has been told that there is one, very big, and it is not sure that it likes that.",
+  "personality": "It swaggers sideways, laughs at its own jokes and salutes with one foot. When it is praised it goes completely silent, and all its feathers stand up.",
+  "motion": "It climbs with its beak as a third foot, hangs upside down to think and walks with a pigeon-toed roll as if the deck were moving. Idle it cracks a nut, inspects it and offers you the shell, and it attacks from a swing, letting go of one rope before it has hold of the next.",
+  "ring": {
+   "look": "Long red, blue and yellow tail feathers stand out from a hub like the spokes of a ship's wheel.",
+   "motif": "ship's wheel of feathers"
+  },
+  "colors": [
+   "#d92b2b",
+   "#1f5fc4",
+   "#f7c62f",
+   "#2a1a18",
+   "#fff2d8"
+  ],
+  "food": "Ember Nuts",
+  "size": 1.4,
+  "stats": {
+   "hp": 102,
+   "atk": 28,
+   "def": 13,
+   "spd": 8
+  },
+  "moves": [
+   {
+    "id": "sky_10_m1",
+    "name": "Nutcracker",
+    "kind": "bite",
+    "power": 15,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 2.6,
+    "text": "The hook beak closes on the target with a loud crack.",
+    "stage": 1
+   },
+   {
+    "id": "sky_10_m2",
+    "name": "Boarding Swing",
+    "kind": "dash",
+    "power": 12,
+    "cost": 10,
+    "cool": 3.2,
+    "range": 13,
+    "text": "A rope that was not there swings it across the arena, feet first.",
+    "stage": 1
+   },
+   {
+    "id": "sky_10_m3",
+    "name": "Broadside",
+    "kind": "volley",
+    "power": 24,
+    "cost": 18,
+    "cool": 5.5,
+    "range": 22,
+    "text": "It lifts one wing, and six bright feathers go off in a row like cannons.",
+    "stage": 2
+   },
+   {
+    "id": "sky_10_m4",
+    "name": "Clay For Breakfast",
+    "kind": "heal",
+    "power": 28,
+    "cost": 18,
+    "cool": 12,
+    "range": 0,
+    "text": "It bites a piece off a red cliff that has just appeared and wipes its beak.",
+    "stage": 2
+   },
+   {
+    "id": "sky_10_m5",
+    "name": "Plunder",
+    "kind": "grab",
+    "power": 30,
+    "cost": 24,
+    "cool": 8,
+    "range": 8,
+    "text": "It snatches the target by the collar and shakes loose whatever power it was carrying.",
+    "stage": 3
+   },
+   {
+    "id": "sky_10_m6",
+    "name": "Nineteen Verses",
+    "kind": "wave",
+    "power": 28,
+    "cost": 24,
+    "cool": 9,
+    "range": 15,
+    "text": "It sings, very badly and with its whole chest, and the noise has a shape.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "sky_10_f",
+   "name": "Every Cousin At Once",
+   "kind": "summon",
+   "power": 78,
+   "cost": 60,
+   "cool": 30,
+   "range": 24,
+   "text": "It whistles once, and a ship with feathers for sails comes down through the clouds with forty cousins on board.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Macadet",
+    "look": "A bald pink chick with three feathers, one of each colour, and a walnut shell for a hat."
+   },
+   {
+    "name": "Macabin",
+    "look": "A noisy young deckhand in half its colours with a crest that falls over one eye and a voice that cracks."
+   },
+   {
+    "name": "Macorsair",
+    "look": "A sky pirate in scarlet, blue and yellow with sail wings, a feather-hat crest and a great hook beak."
+   }
+  ]
+ },
+ {
+  "id": "sky_11",
+  "name": "Fenestrake",
+  "title": "the Window With a Tail",
+  "regions": [
+   "Elderwood"
+  ],
+  "time": "day",
+  "temper": "shy",
+  "story": "There was once a chapel in Elderwood, and all that is left of it is the shape of one window in the light. Every noon the colours fall on the moss, green and amber and blue, though no glass has been there for a century. Fenestrake sits up in the empty arch with its ribs spread wide and does not move for exactly one hour. An old man comes to sit in the light. They have never spoken about it, and each of them believes that the other one is keeping a promise.",
+  "personality": "It makes itself flat against the nearest trunk and shows you one eye round the edge. If you sit in its light without moving it will flick its throat flag at you, once, like a wink.",
+  "motion": "It climbs in short jerky runs, stops, and does three quick press-ups with its throat flag flicking yellow. Idle it opens its ribs halfway so that coloured light wanders over the ground, and it attacks with a running jump into a flat glide and a crack of the whip tail as it passes.",
+  "ring": {
+   "look": "Two half circles of jade and amber glass, held by thin dark ribs, open until they make one round window.",
+   "motif": "stained-glass fan"
+  },
+  "colors": [
+   "#3fae7c",
+   "#f2a93b",
+   "#8fd0ff",
+   "#1f4a3c"
+  ],
+  "food": "Sour Sparks",
+  "size": 1.3,
+  "stats": {
+   "hp": 94,
+   "atk": 26,
+   "def": 12,
+   "spd": 9.5
+  },
+  "moves": [
+   {
+    "id": "sky_11_m1",
+    "name": "Rib Fan",
+    "kind": "slash",
+    "power": 12,
+    "cost": 0,
+    "cool": 0.8,
+    "range": 3.2,
+    "text": "One wing of coloured glass opens and cuts in a half circle.",
+    "stage": 1
+   },
+   {
+    "id": "sky_11_m2",
+    "name": "Long Glide",
+    "kind": "dash",
+    "power": 0,
+    "cost": 8,
+    "cool": 2.6,
+    "range": 14,
+    "text": "It jumps, opens flat and slides over your head, throwing colours on you.",
+    "stage": 1
+   },
+   {
+    "id": "sky_11_m3",
+    "name": "Throat Flag",
+    "kind": "buff",
+    "power": 0,
+    "cost": 14,
+    "cool": 10,
+    "range": 0,
+    "text": "A yellow flag flicks under its chin, and the air around it stands to attention.",
+    "stage": 2
+   },
+   {
+    "id": "sky_11_m4",
+    "name": "Stained Light",
+    "kind": "beam",
+    "power": 26,
+    "cost": 18,
+    "cool": 6,
+    "range": 22,
+    "text": "Sun goes in at its back and comes out of its wings in three colours.",
+    "stage": 2
+   },
+   {
+    "id": "sky_11_m5",
+    "name": "Ribbon Crack",
+    "kind": "slam",
+    "power": 28,
+    "cost": 20,
+    "cool": 5.5,
+    "range": 6,
+    "text": "The thin tail cracks down on the target at the end of a full turn.",
+    "stage": 3
+   },
+   {
+    "id": "sky_11_m6",
+    "name": "Loose Panes",
+    "kind": "volley",
+    "power": 32,
+    "cost": 26,
+    "cool": 8,
+    "range": 22,
+    "text": "Pieces of coloured glass slip out of its wings, hang for a moment and fly.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "sky_11_f",
+   "name": "The Noon Window",
+   "kind": "rain",
+   "power": 76,
+   "cost": 60,
+   "cool": 29,
+   "range": 18,
+   "text": "A window as high as a church lights up in the empty air, and its colours fall through it like blades.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Fenestwig",
+    "look": "A twig-thin green lizard with two tiny clear fans on its ribs, like the wings of a toy."
+   },
+   {
+    "name": "Fenestrel",
+    "look": "A nervous leaper with one glass wing amber and one still plain, and a throat flag it waves at the wrong time."
+   },
+   {
+    "name": "Fenestrake",
+    "look": "A jade dragonlet with fans of ribs like stained glass, a yellow throat flag and a long whip tail."
+   }
+  ]
+ },
+ {
+  "id": "sky_12",
+  "name": "Hirundash",
+  "title": "the Courier of the First Warm Day",
+  "regions": [
+   "Goldgrass Plains",
+   "Cogspire",
+   "Lanternport"
+  ],
+  "time": "day",
+  "temper": "fierce",
+  "story": "Two sisters lived at opposite ends of the world and could not afford the post. In spring a swallow built its mud nest over the elder one's door in Cogspire, and in autumn it flew off with a red thread round its leg. Six months later it was back with a blue one. Hirundash has carried the threads for thirty-one years now, eleven thousand kilometres each way. It has not told either of them that it cannot read, or that it has worked out what the colours mean.",
+  "personality": "It is polite, but you can see it looking at the time. It gives you exactly one second of full attention, and in that second you feel like the only person alive.",
+  "motion": "It seldom lands, and then it only shuffles on its short legs; its real step is one flick of the wings and a hundred metres. Idle it swings in low curves and touches its own reflection for a drink, and it attacks in flat, banking passes, steering with the long split tail.",
+  "ring": {
+   "look": "Two long indigo tail ribbons loop round and cross, sealed where they meet with a drop of rust-red wax.",
+   "motif": "looped tail streamers"
+  },
+  "colors": [
+   "#24306e",
+   "#f7ecd8",
+   "#b9502f",
+   "#6f86d6"
+  ],
+  "food": "Travel Bread",
+  "size": 0.9,
+  "stats": {
+   "hp": 90,
+   "atk": 24,
+   "def": 12,
+   "spd": 10
+  },
+  "moves": [
+   {
+    "id": "sky_12_m1",
+    "name": "Wing Cut",
+    "kind": "slash",
+    "power": 11,
+    "cost": 0,
+    "cool": 0.5,
+    "range": 3,
+    "text": "A thin indigo wing goes by, and the line it leaves opens a second later.",
+    "stage": 1
+   },
+   {
+    "id": "sky_12_m2",
+    "name": "Skim",
+    "kind": "dash",
+    "power": 0,
+    "cost": 8,
+    "cool": 2.2,
+    "range": 14,
+    "text": "It drops flat, runs one wingtip along the ground and is already behind you.",
+    "stage": 1
+   },
+   {
+    "id": "sky_12_m3",
+    "name": "Express Letter",
+    "kind": "bolt",
+    "power": 20,
+    "cost": 14,
+    "cool": 4,
+    "range": 28,
+    "text": "It lets go of a sealed letter at full speed, and the letter does not slow down.",
+    "stage": 2
+   },
+   {
+    "id": "sky_12_m4",
+    "name": "Mud Nest",
+    "kind": "shield",
+    "power": 26,
+    "cost": 16,
+    "cool": 10,
+    "range": 0,
+    "text": "It dabs a hundred pellets of mud into a cup and sits inside with only its eyes showing.",
+    "stage": 2
+   },
+   {
+    "id": "sky_12_m5",
+    "name": "Hairpin Turn",
+    "kind": "charge",
+    "power": 28,
+    "cost": 20,
+    "cool": 5.5,
+    "range": 20,
+    "text": "It flies through the target, folds its tail, turns on a coin and flies through it again.",
+    "stage": 3
+   },
+   {
+    "id": "sky_12_m6",
+    "name": "Return To Sender",
+    "kind": "trap",
+    "power": 26,
+    "cost": 24,
+    "cool": 9,
+    "range": 18,
+    "text": "Its tail ribbons draw a loop in the air, and whatever enters is thrown back out.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "sky_12_f",
+   "name": "Every Letter Ever Sent",
+   "kind": "volley",
+   "power": 76,
+   "cost": 60,
+   "cool": 28,
+   "range": 30,
+   "text": "The flock comes home all at once, and the sky is full of small white envelopes with sharp corners.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Hirunest",
+    "look": "A wide yellow mouth in a ball of fluff, leaning much too far out of the nest."
+   },
+   {
+    "name": "Hirundart",
+    "look": "A keen young flyer with stubby tail feathers, a cream bib and a parcel far too heavy for it."
+   },
+   {
+    "name": "Hirundash",
+    "look": "A blade-winged courier with a glossy indigo back, a long split ribbon tail and a throat like a rust-red letter seal."
+   }
+  ]
+ },
+ {
+  "id": "sky_L1",
+  "name": "Gryphelion",
+  "title": "the Gatekeeper of the Morning",
+  "regions": [
+   "Stormbreak Cliffs",
+   "Frostmantle"
+  ],
+  "time": "day",
+  "temper": "proud",
+  "story": "The eagles wanted the peaks and the lions wanted the valley, and between them they had made a war so old that the stones were tired of it. Then a cub was born on the ledge in the middle, with the front of one side and the back of the other. Both armies came to claim it, and it grew up very fast. Gryphelion has guarded the pass above Stormbreak Cliffs ever since, and it lets everyone through who can name something they love on the other side. It has never seen the other side itself.",
+  "personality": "It stands still like a gate until you have finished speaking, and it hears lies as other animals hear thunder. With children it lies down and pretends to be a hill.",
+  "motion": "It walks like a lion, shoulders rolling, but its front feet are talons and click on the rock. Idle it shakes out its four wings in pairs and settles them again like a cloak, and it fights in two halves: the eagle strikes from above and the lion stays on.",
+  "ring": {
+   "look": "A crown of small gold feathers standing in a circle of wind, never touching each other.",
+   "motif": "wind crown"
+  },
+  "colors": [
+   "#e2b04a",
+   "#ffffff",
+   "#3f5f94",
+   "#8fb6e8",
+   "#6b4a24"
+  ],
+  "food": "Charred Pepper Skewer",
+  "size": 5,
+  "stats": {
+   "hp": 196,
+   "atk": 44,
+   "def": 28,
+   "spd": 10
+  },
+  "moves": [
+   {
+    "id": "sky_L1_m1",
+    "name": "Storm Talon",
+    "kind": "slash",
+    "power": 22,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 4.5,
+    "text": "A golden talon tears down, and a gust follows through the same three lines.",
+    "stage": 1
+   },
+   {
+    "id": "sky_L1_m2",
+    "name": "Updraft",
+    "kind": "buff",
+    "power": 0,
+    "cost": 14,
+    "cool": 9,
+    "range": 0,
+    "text": "The wind comes up the cliff to meet it and lifts all four of its wings.",
+    "stage": 1
+   },
+   {
+    "id": "sky_L1_m3",
+    "name": "The Lion Half",
+    "kind": "grab",
+    "power": 38,
+    "cost": 24,
+    "cool": 8,
+    "range": 8,
+    "text": "It lands on the target with all its weight and shakes it once.",
+    "stage": 2
+   },
+   {
+    "id": "sky_L1_m4",
+    "name": "Wind Crown",
+    "kind": "shield",
+    "power": 50,
+    "cost": 26,
+    "cool": 12,
+    "range": 0,
+    "text": "The crown sinks down over its body and turns into a wall of moving air.",
+    "stage": 2
+   },
+   {
+    "id": "sky_L1_m5",
+    "name": "Dawn Roar",
+    "kind": "wave",
+    "power": 48,
+    "cost": 32,
+    "cool": 10,
+    "range": 22,
+    "text": "Half scream and half roar, it rolls out gold and knocks the clouds back.",
+    "stage": 3
+   },
+   {
+    "id": "sky_L1_m6",
+    "name": "Four Wing Storm",
+    "kind": "rain",
+    "power": 50,
+    "cost": 34,
+    "cool": 11,
+    "range": 24,
+    "text": "Both pairs of wings beat against each other, and feathers of hard wind rain down.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "sky_L1_f",
+   "name": "Nobody Passes",
+   "kind": "beam",
+   "power": 116,
+   "cost": 70,
+   "cool": 34,
+   "range": 34,
+   "text": "It rises in front of the sun, spreads four wings, and the morning comes through them in one straight golden wall.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Gryphlet",
+    "look": "A plump cub with a beak, one pair of fluffy wings and paws that do not match."
+   },
+   {
+    "name": "Gryphault",
+    "look": "A strong, uneven youngster with a second pair of wings just breaking through and a roar that ends in a squeak."
+   },
+   {
+    "name": "Gryphelion",
+    "look": "A mighty griffin, eagle in front and lion behind, in gold and storm-blue feather armour with four wings and a crown of wind."
+   }
+  ]
+ },
+ {
+  "id": "sky_L2",
+  "name": "Quetzirocco",
+  "title": "the River in the Sky",
+  "regions": [
+   "The Old Empire",
+   "The Skyshards"
+  ],
+  "time": "any",
+  "temper": "calm",
+  "story": "Before the first rain, the clouds stood over the Old Empire and would not move, whatever the people drummed. A small green snake climbed the highest stairs, asked each bird in the world for one feather, and promised to give them back when it was finished. Quetzirocco blew the rain in from the sea that night, and it has swept the road for it every year since. It still has all the feathers. The birds have never asked for them, and it has decided to believe that this is a present.",
+  "personality": "Its mask of a face never changes, but a wave of colour runs down its whole length when it is moved. It bends to look you in the eye, however far down that is.",
+  "motion": "It pours itself through the air like a river round stones, and each bend travels all the way to the end of its tail. Idle it rests with its chin on its own coils while its feathers lift and settle in turn, and it strikes like a real snake, with a loose S that is suddenly a straight line.",
+  "ring": {
+   "look": "A feathered snake holds its own tail gently in its mouth, and a wind turns round inside the ring.",
+   "motif": "serpent biting the wind"
+  },
+  "colors": [
+   "#12a06e",
+   "#d8283a",
+   "#f5bf3e",
+   "#2fc4c9",
+   "#7a3bb8"
+  ],
+  "food": "Cloudgrass Seed",
+  "size": 9,
+  "stats": {
+   "hp": 182,
+   "atk": 43,
+   "def": 22,
+   "spd": 12
+  },
+  "moves": [
+   {
+    "id": "sky_L2_m1",
+    "name": "Feather Current",
+    "kind": "slash",
+    "power": 21,
+    "cost": 0,
+    "cool": 0.8,
+    "range": 6,
+    "text": "The tail sweeps by, and a hundred feathers each cut a line of their own.",
+    "stage": 1
+   },
+   {
+    "id": "sky_L2_m2",
+    "name": "Conch Breath",
+    "kind": "wave",
+    "power": 28,
+    "cost": 16,
+    "cool": 5,
+    "range": 20,
+    "text": "It blows one low note, and the air rolls forward like a wave in a shell.",
+    "stage": 1
+   },
+   {
+    "id": "sky_L2_m3",
+    "name": "Hundred Colours",
+    "kind": "volley",
+    "power": 40,
+    "cost": 26,
+    "cool": 7,
+    "range": 28,
+    "text": "Its feathers lift in a wave from head to tail and fly off in every colour.",
+    "stage": 2
+   },
+   {
+    "id": "sky_L2_m4",
+    "name": "Rain Bringer",
+    "kind": "heal",
+    "power": 54,
+    "cost": 28,
+    "cool": 14,
+    "range": 14,
+    "text": "Soft rain sweeps in, and everybody on its side lifts their face to it.",
+    "stage": 2
+   },
+   {
+    "id": "sky_L2_m5",
+    "name": "Coil Of Air",
+    "kind": "trap",
+    "power": 44,
+    "cost": 30,
+    "cool": 10,
+    "range": 20,
+    "text": "It draws one loop round the target, leaves, and the loop goes on turning.",
+    "stage": 3
+   },
+   {
+    "id": "sky_L2_m6",
+    "name": "Sun Crest",
+    "kind": "beam",
+    "power": 50,
+    "cost": 34,
+    "cool": 10,
+    "range": 30,
+    "text": "The crest behind its mask opens like a sunrise and pours out gold.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "sky_L2_f",
+   "name": "The Wind Bites Its Tail",
+   "kind": "burst",
+   "power": 118,
+   "cost": 70,
+   "cool": 34,
+   "range": 28,
+   "text": "It circles the arena until it catches its own tail, and inside the ring a storm stands up as tall as the sky.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Quetzip",
+    "look": "A little green snake with three borrowed feathers, all different, and a very serious face."
+   },
+   {
+    "name": "Quetzephyr",
+    "look": "A bright, tangled youngster with feathers down to the middle, a crest like a half-risen sun and a habit of sneezing up breezes."
+   },
+   {
+    "name": "Quetzirocco",
+    "look": "A sky river of a hundred coloured feathers with a calm mask-like face and a golden sun crest."
+   }
+  ]
+ }
+]

@@ -1,0 +1,1759 @@
+[
+ {
+  "id": "magic_01",
+  "name": "Nefelyx",
+  "title": "the Last Priestess",
+  "regions": [
+   "The Old Empire",
+   "Lanternport"
+  ],
+  "time": "night",
+  "temper": "proud",
+  "story": "The great temple of the Old Empire fell in one night, and in the morning only its cat walked out. The priests had taken the gold, so Nefelyx went from house to house and collected it back, one ring at a time, by sitting on doorsteps and staring. She wears all of it now. Every evening she lights the lamps in a temple that has no roof, no walls and no god. She does it because somebody might still come, and it would be rude to keep them waiting in the dark.",
+  "personality": "She sits like a statue until you doubt that she is alive, and then she blinks once, slowly, which means yes. She will not come when called, but she is already there when you turn round.",
+  "motion": "She walks in one straight line, each back paw set in the print of the front one, with the gold rings turning a little late around her neck. Idle she sits tall and blinks slowly while her crescent tail curls and uncurls, and she attacks like any cat: flat to the ground, a wiggle of the hips, and gone.",
+  "ring": {
+   "look": "Three thin gold bands that float inside each other without touching, with one cyan gem always turned towards you.",
+   "motif": "floating gold bands"
+  },
+  "colors": [
+   "#4b2f7a",
+   "#e8b84a",
+   "#5fe3ec",
+   "#2a1b47"
+  ],
+  "food": "Moon Milk Pudding",
+  "size": 1.6,
+  "stats": {
+   "hp": 100,
+   "atk": 30,
+   "def": 12,
+   "spd": 8.5
+  },
+  "moves": [
+   {
+    "id": "magic_01_m1",
+    "name": "Velvet Claw",
+    "kind": "slash",
+    "power": 13,
+    "cost": 0,
+    "cool": 0.7,
+    "range": 3,
+    "text": "Four soft lines of violet light cross the air where her paw passed.",
+    "stage": 1
+   },
+   {
+    "id": "magic_01_m2",
+    "name": "Blink",
+    "kind": "dash",
+    "power": 0,
+    "cost": 12,
+    "cool": 4,
+    "range": 10,
+    "text": "She closes her eyes slowly, and when they open she is somewhere else.",
+    "stage": 1
+   },
+   {
+    "id": "magic_01_m3",
+    "name": "Gold Collar",
+    "kind": "grab",
+    "power": 20,
+    "cost": 18,
+    "cool": 8,
+    "range": 16,
+    "text": "A ring flies off her neck, drops over the target and pulls tight.",
+    "stage": 2
+   },
+   {
+    "id": "magic_01_m4",
+    "name": "Third Eye",
+    "kind": "beam",
+    "power": 28,
+    "cost": 20,
+    "cool": 6,
+    "range": 24,
+    "text": "The gem on her forehead opens like an eye and draws a thin cyan line.",
+    "stage": 2
+   },
+   {
+    "id": "magic_01_m5",
+    "name": "Nine Shadows",
+    "kind": "summon",
+    "power": 30,
+    "cost": 26,
+    "cool": 12,
+    "range": 16,
+    "text": "Nine shadows with her shape step off the walls and pounce one by one.",
+    "stage": 3
+   },
+   {
+    "id": "magic_01_m6",
+    "name": "Temple Statue",
+    "kind": "shield",
+    "power": 32,
+    "cost": 22,
+    "cool": 12,
+    "range": 0,
+    "text": "She sits down, turns to dark stone with gold edges, and nothing moves her.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "magic_01_f",
+   "name": "Lamps of the Lost Temple",
+   "kind": "burst",
+   "power": 80,
+   "cost": 60,
+   "cool": 30,
+   "range": 18,
+   "text": "A temple of light builds itself around her pillar by pillar, and when the last lamp is lit it all comes down on her enemies.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Nefkit",
+    "look": "A wrinkled violet kitten with ears like two sails and one gold ring that is far too big for its neck."
+   },
+   {
+    "name": "Nefelle",
+    "look": "A long, leggy young cat with a tiny gem starting to glow between the eyes and rings that keep slipping down to her knees."
+   },
+   {
+    "name": "Nefelyx",
+    "look": "A tall, hairless royal cat in midnight violet with huge ears, floating gold bands, a cyan forehead gem and a crescent tail."
+   }
+  ]
+ },
+ {
+  "id": "magic_02",
+  "name": "Seldiel",
+  "title": "the One Nobody Saw",
+  "regions": [
+   "Elderwood",
+   "The Skyshards"
+  ],
+  "time": "any",
+  "temper": "shy",
+  "story": "In a hut in the high mist hung a pair of long straight horns, and the old hunter who lived there swore they had been left on his doorstep as a present. Scholars laughed at him, because no such animal was in their books. They camped in the forest for a whole summer and wrote down nothing but fog. On the last day the cook found hoofprints all round the kitchen tent, and in the middle of them his lost spoon. Seldiel has read every page they wrote, and it would like to be in the book, but not yet.",
+  "personality": "It stands half behind a tree even when there is no tree. If you look away and keep talking quietly, it comes one step closer each time.",
+  "motion": "It picks its way down stream beds on silent, narrow hooves with the mist mane flowing over its shoulders like slow water. Idle it lifts its head and the two horns hum together, and when it is cornered it does what the real saola does: it backs against a rock, lowers its horns until they are level and lets the enemy come.",
+  "ring": {
+   "look": "Two slim crystal horns lean together, and the light between their tips closes the circle like a halo.",
+   "motif": "crystal halo"
+  },
+  "colors": [
+   "#4a2647",
+   "#ffffff",
+   "#e9c25c",
+   "#b9a4d8",
+   "#7d5a86"
+  ],
+  "food": "Basket of Wild Figs",
+  "size": 2.1,
+  "stats": {
+   "hp": 96,
+   "atk": 27,
+   "def": 14,
+   "spd": 9
+  },
+  "moves": [
+   {
+    "id": "magic_02_m1",
+    "name": "Twin Points",
+    "kind": "charge",
+    "power": 14,
+    "cost": 0,
+    "cool": 1.1,
+    "range": 6,
+    "text": "It drops its head and both crystal horns drive forward side by side.",
+    "stage": 1
+   },
+   {
+    "id": "magic_02_m2",
+    "name": "Mist Step",
+    "kind": "dash",
+    "power": 0,
+    "cost": 10,
+    "cool": 3.5,
+    "range": 9,
+    "text": "Its legs turn to fog first, then the rest of it, and it forms again behind a curtain of mist.",
+    "stage": 1
+   },
+   {
+    "id": "magic_02_m3",
+    "name": "Humming Horns",
+    "kind": "bolt",
+    "power": 22,
+    "cost": 16,
+    "cool": 4.5,
+    "range": 24,
+    "text": "The horns ring like glass and a white note flies from between them.",
+    "stage": 2
+   },
+   {
+    "id": "magic_02_m4",
+    "name": "Back To The Rock",
+    "kind": "shield",
+    "power": 26,
+    "cost": 18,
+    "cool": 10,
+    "range": 0,
+    "text": "A tall stone made of mist rises behind it, and nothing can get around.",
+    "stage": 2
+   },
+   {
+    "id": "magic_02_m5",
+    "name": "Rune Mask",
+    "kind": "trap",
+    "power": 28,
+    "cost": 24,
+    "cool": 9,
+    "range": 18,
+    "text": "The stripes on its face light up and copy themselves on the ground under its foe.",
+    "stage": 3
+   },
+   {
+    "id": "magic_02_m6",
+    "name": "Not In Any Book",
+    "kind": "buff",
+    "power": 0,
+    "cost": 24,
+    "cool": 14,
+    "range": 0,
+    "text": "It fades to an outline drawn in gold ink, and attacks pass through the page.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "magic_02_f",
+   "name": "First Sighting",
+   "kind": "beam",
+   "power": 76,
+   "cost": 60,
+   "cool": 30,
+   "range": 30,
+   "text": "The fog lifts, everyone finally sees it clearly, and a wide white light pours out from between its horns.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Seldew",
+    "look": "A damp little calf the colour of plums with white eyebrows, two crystal buds and fog around its ankles."
+   },
+   {
+    "name": "Seldhorn",
+    "look": "A nervous, long-legged youngster whose horns are only as long as its ears, with half a mist mane that keeps blowing off."
+   },
+   {
+    "name": "Seldiel",
+    "look": "A rare plum-dark saola with two long crystal horns, a mane of mist and white rune stripes on its face."
+   }
+  ]
+ },
+ {
+  "id": "magic_03",
+  "name": "Corvellum",
+  "title": "the Wizard's Better Half",
+  "regions": [
+   "The Old Empire",
+   "Duskmoor"
+  ],
+  "time": "any",
+  "temper": "curious",
+  "story": "A wizard of the Old Empire kept a raven to fetch his books, and the raven read them on the way. When the wizard grew old and lost his words, Corvellum sat on his shoulder and said the spells for him in his own voice. Nobody at court noticed for eleven years. It still talks like him when it is tired. It is looking for the one page he tore out and hid, because the raven knows what was on it: a thank-you.",
+  "personality": "It hops sideways towards anything it should not touch and looks at the sky when you catch it. It copies your voice back to you a little bit better than you said it.",
+  "motion": "On the ground it struts, then breaks into bouncing sideways hops, cloak of pages dragging behind. Idle it takes a feather, reads it and puts it back in a different place, and in the air it tucks its wings and rolls right over before it drops with its claws out.",
+  "ring": {
+   "look": "A circle of gold writing in a language that changes when you look closely, held at one side by a small black claw.",
+   "motif": "spell circle"
+  },
+  "colors": [
+   "#1b1826",
+   "#7b4be0",
+   "#f0c75a",
+   "#3a3358"
+  ],
+  "food": "Ember Nuts",
+  "size": 1.3,
+  "stats": {
+   "hp": 92,
+   "atk": 29,
+   "def": 11,
+   "spd": 9
+  },
+  "moves": [
+   {
+    "id": "magic_03_m1",
+    "name": "Quill Peck",
+    "kind": "bite",
+    "power": 12,
+    "cost": 0,
+    "cool": 0.7,
+    "range": 2.6,
+    "text": "The beak stabs forward and leaves a small gold full stop on the target.",
+    "stage": 1
+   },
+   {
+    "id": "magic_03_m2",
+    "name": "Loose Pages",
+    "kind": "volley",
+    "power": 15,
+    "cost": 12,
+    "cool": 3,
+    "range": 20,
+    "text": "Five written feathers slide out of its cloak and cut through the air.",
+    "stage": 1
+   },
+   {
+    "id": "magic_03_m3",
+    "name": "Blink",
+    "kind": "dash",
+    "power": 0,
+    "cost": 12,
+    "cool": 4,
+    "range": 10,
+    "text": "It folds its cloak around itself and the cloak falls down empty.",
+    "stage": 2
+   },
+   {
+    "id": "magic_03_m4",
+    "name": "Say It Back",
+    "kind": "bolt",
+    "power": 26,
+    "cost": 20,
+    "cool": 6,
+    "range": 24,
+    "text": "It opens its beak and the last attack it heard comes out again in violet.",
+    "stage": 2
+   },
+   {
+    "id": "magic_03_m5",
+    "name": "Omen Circle",
+    "kind": "trap",
+    "power": 30,
+    "cost": 24,
+    "cool": 9,
+    "range": 18,
+    "text": "A spell circle draws itself on the ground and shuts like an eye.",
+    "stage": 3
+   },
+   {
+    "id": "magic_03_m6",
+    "name": "Falling Library",
+    "kind": "rain",
+    "power": 32,
+    "cost": 26,
+    "cool": 10,
+    "range": 20,
+    "text": "The sky opens like a cover, and heavy glowing books drop out.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "magic_03_f",
+   "name": "The Last Word",
+   "kind": "burst",
+   "power": 78,
+   "cost": 60,
+   "cool": 30,
+   "range": 20,
+   "text": "Everything goes silent, it says one very small word, and the word is bigger than the arena.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Corink",
+    "look": "A round black chick with a pencil-line of gold on each wing and one eye much brighter than the other."
+   },
+   {
+    "name": "Corquill",
+    "look": "A gawky young raven with ink-stained claws and a short cloak of pages, half of them written upside down."
+   },
+   {
+    "name": "Corvellum",
+    "look": "A wizard raven in ink black with a long cloak of written feathers, staff-like claws and one glowing violet eye."
+   }
+  ]
+ },
+ {
+  "id": "magic_04",
+  "name": "Napestry",
+  "title": "the Eater of Bad Dreams",
+  "regions": [
+   "Elderwood",
+   "Mirefen"
+  ],
+  "time": "night",
+  "temper": "calm",
+  "story": "One child in Mirefen dreamed every night of a black door. Napestry smelled it from across the swamp, walked along the river bed with only its nose above the water, and came up through the floor. It ate the door, the hinges and the thing behind it. Then it was full for a month and slept in her garden. Good dreams it does not eat, it only unrolls them, looks for a while and rolls them up again, because it has never had one of its own.",
+  "personality": "It moves as if it does not want to wake anyone, and it yawns so well that you yawn too. When it is happy a small pink dream floats out of its nose and pops.",
+  "motion": "It ambles with its nose to the ground, soft on its toes, and when it is in a hurry it crashes straight through the bushes like a barrel. Idle the short trunk sniffs in a slow circle and blows a coloured ring of smoke, and in battle it breathes in first, long and deep, and everything leans towards it.",
+  "ring": {
+   "look": "A soft pink and violet ring of smoke that never drifts apart, with a small night sky turning inside it.",
+   "motif": "blown dream ring"
+  },
+  "colors": [
+   "#262a5e",
+   "#f3e6cf",
+   "#ff9fc4",
+   "#8f7be8",
+   "#ffe9a6"
+  ],
+  "food": "Midnight Grapes",
+  "size": 2.4,
+  "stats": {
+   "hp": 132,
+   "atk": 24,
+   "def": 15,
+   "spd": 5.5
+  },
+  "moves": [
+   {
+    "id": "magic_04_m1",
+    "name": "Trunk Tap",
+    "kind": "slam",
+    "power": 14,
+    "cost": 0,
+    "cool": 1,
+    "range": 3,
+    "text": "The short trunk swings and lands with a soft puff of stars.",
+    "stage": 1
+   },
+   {
+    "id": "magic_04_m2",
+    "name": "Dream Ring",
+    "kind": "bolt",
+    "power": 15,
+    "cost": 10,
+    "cool": 3,
+    "range": 20,
+    "text": "It blows a wobbling pink ring that slips over the target and bursts.",
+    "stage": 1
+   },
+   {
+    "id": "magic_04_m3",
+    "name": "Pillow Fog",
+    "kind": "pool",
+    "power": 20,
+    "cost": 18,
+    "cool": 8,
+    "range": 14,
+    "text": "Cream-coloured fog spreads along the ground and legs become very heavy.",
+    "stage": 2
+   },
+   {
+    "id": "magic_04_m4",
+    "name": "Eat The Nightmare",
+    "kind": "heal",
+    "power": 36,
+    "cost": 24,
+    "cool": 13,
+    "range": 0,
+    "text": "It breathes in, dark shapes stream from everyone around, and it swallows them.",
+    "stage": 2
+   },
+   {
+    "id": "magic_04_m5",
+    "name": "Sleepwalk",
+    "kind": "dash",
+    "power": 18,
+    "cost": 16,
+    "cool": 5,
+    "range": 14,
+    "text": "It shuts its eyes, walks into one dream and comes out of another.",
+    "stage": 3
+   },
+   {
+    "id": "magic_04_m6",
+    "name": "Midnight Barrel",
+    "kind": "charge",
+    "power": 34,
+    "cost": 26,
+    "cool": 9,
+    "range": 15,
+    "text": "Head down and eyes closed, it charges through trees that were not there before.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "magic_04_f",
+   "name": "Other People's Dreams",
+   "kind": "rain",
+   "power": 78,
+   "cost": 60,
+   "cool": 31,
+   "range": 20,
+   "text": "It sneezes, and everything it ever ate falls out of the sky: doors, stairs, teeth and one very large clown shoe.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Naplet",
+    "look": "A tiny, wobbly calf in the real tapir baby coat of spots and stripes, except that the spots are little stars."
+   },
+   {
+    "name": "Napirro",
+    "look": "A half-changed youngster with a night-blue front, a few last baby stripes on its cream back and a trunk it sneezes with."
+   },
+   {
+    "name": "Napestry",
+    "look": "A round, gentle tapir, half starry night sky and half cream, breathing coloured dreams from its trunk."
+   }
+  ]
+ },
+ {
+  "id": "magic_05",
+  "name": "Spiralore",
+  "title": "the Library Below",
+  "regions": [
+   "The Deep",
+   "Coral Shallows"
+  ],
+  "time": "night",
+  "temper": "curious",
+  "story": "Each night, when the last light has gone from the water, a round lamp rises out of The Deep. Divers think it is the moon. It is Spiralore coming up to look for something to read, and it takes whatever ships have dropped: log books, love letters, soup labels. It builds a new shelf in its shell every year, always bigger than the last, and it has never thrown one word away. All it lacks is the end of a story about a lighthouse, because the last page got wet.",
+  "personality": "It drifts up very close with one wise eye and reads the writing on your clothes. When it is startled it slams its hood shut and pretends to be closed for the day.",
+  "motion": "It swims backwards in soft pulses, bobbing up and down like a lantern on a string, because it cannot see where it is going and does not mind. Idle its many tentacles turn pages that are not there, and before it attacks the lights on its shelves come on one after another from the inside out.",
+  "ring": {
+   "look": "A pearl spiral with tiny lit shelves inside, and it seems to go in further than it should.",
+   "motif": "lit spiral shell"
+  },
+  "colors": [
+   "#f3ecf7",
+   "#7a4fc0",
+   "#f1c55b",
+   "#c98fd6"
+  ],
+  "food": "Silver Sprats",
+  "size": 2.2,
+  "stats": {
+   "hp": 104,
+   "atk": 28,
+   "def": 21,
+   "spd": 5
+  },
+  "moves": [
+   {
+    "id": "magic_05_m1",
+    "name": "Many Fingers",
+    "kind": "slash",
+    "power": 12,
+    "cost": 0,
+    "cool": 0.8,
+    "range": 3.6,
+    "text": "A dozen thin tentacles write quick violet strokes across the target.",
+    "stage": 1
+   },
+   {
+    "id": "magic_05_m2",
+    "name": "Backward Jet",
+    "kind": "dash",
+    "power": 0,
+    "cost": 10,
+    "cool": 3,
+    "range": 10,
+    "text": "It shoots off tail first in a stream of bubbles and gold dust.",
+    "stage": 1
+   },
+   {
+    "id": "magic_05_m3",
+    "name": "Closed For The Day",
+    "kind": "shield",
+    "power": 34,
+    "cost": 18,
+    "cool": 10,
+    "range": 0,
+    "text": "Its hood drops over the opening like a heavy door.",
+    "stage": 2
+   },
+   {
+    "id": "magic_05_m4",
+    "name": "Chapter Of Storms",
+    "kind": "volley",
+    "power": 26,
+    "cost": 20,
+    "cool": 6,
+    "range": 22,
+    "text": "One shelf slides open, and glowing pages stream out and fold into darts.",
+    "stage": 2
+   },
+   {
+    "id": "magic_05_m5",
+    "name": "Turning Shelves",
+    "kind": "burst",
+    "power": 32,
+    "cost": 26,
+    "cool": 9,
+    "range": 8,
+    "text": "The whole spiral spins, and rings of light roll out from the centre.",
+    "stage": 3
+   },
+   {
+    "id": "magic_05_m6",
+    "name": "Overdue",
+    "kind": "grab",
+    "power": 30,
+    "cost": 24,
+    "cool": 9,
+    "range": 14,
+    "text": "Rune-covered arms reach across the arena and bring the target back to the desk.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "magic_05_f",
+   "name": "The Missing Last Page",
+   "kind": "beam",
+   "power": 80,
+   "cost": 60,
+   "cool": 31,
+   "range": 28,
+   "text": "Every lamp in the shell lights up, and all it has ever read leaves in one long golden line.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Spirlit",
+    "look": "A button-sized pearl shell with one lit window, two big eyes and a beard of tiny tentacles."
+   },
+   {
+    "name": "Spirome",
+    "look": "A lopsided shell with three crooked shelves, tentacles tangled in a scroll and a hood that will not quite close."
+   },
+   {
+    "name": "Spiralore",
+    "look": "A grand spiral shell full of lit shelves, with curling rune tentacles and one wise golden eye."
+   }
+  ]
+ },
+ {
+  "id": "magic_06",
+  "name": "Khepralis",
+  "title": "the One Who Pushes the Morning",
+  "regions": [
+   "Sunscar Desert",
+   "The Old Empire"
+  ],
+  "time": "day",
+  "temper": "proud",
+  "story": "There was a morning, long ago, when the sun did not come up over the Sunscar Desert. People stood on the roofs with cold hands. Then something small came over the last dune, walking backwards, pushing a spark in a ball of sand. By noon the ball was too bright to look at, and it let go. No one had told Khepralis that this was impossible, and nobody has had the heart to tell it that the sun can now manage alone.",
+  "personality": "It takes one job very seriously and will push it round you, over you or through you. After each fight it polishes its ball, checks the sky and nods.",
+  "motion": "It walks on its front legs with its head down and rolls the glowing orb behind it with its back feet, just like a real scarab. Idle it climbs on top of the ball and turns in a slow circle to read the stars, and it attacks by letting the ball go downhill, whichever way downhill is that day.",
+  "ring": {
+   "look": "A smooth gold ring round a small warm sun that rolls inside it and never stops.",
+   "motif": "sun in a gold ring"
+  },
+  "colors": [
+   "#2348a8",
+   "#f4bf3a",
+   "#38c9b8",
+   "#152a66"
+  ],
+  "food": "Sun Melon",
+  "size": 1.1,
+  "stats": {
+   "hp": 94,
+   "atk": 25,
+   "def": 21,
+   "spd": 7
+  },
+  "moves": [
+   {
+    "id": "magic_06_m1",
+    "name": "Sun Shove",
+    "kind": "bolt",
+    "power": 13,
+    "cost": 0,
+    "cool": 1,
+    "range": 16,
+    "text": "It kicks the little sun with both back legs and it bounces off the target.",
+    "stage": 1
+   },
+   {
+    "id": "magic_06_m2",
+    "name": "Rolling Start",
+    "kind": "charge",
+    "power": 16,
+    "cost": 12,
+    "cool": 4,
+    "range": 12,
+    "text": "It runs backwards behind its ball, faster and faster, and hits first with the hot side.",
+    "stage": 1
+   },
+   {
+    "id": "magic_06_m3",
+    "name": "Dance On The Orb",
+    "kind": "buff",
+    "power": 0,
+    "cost": 18,
+    "cool": 12,
+    "range": 0,
+    "text": "It climbs up, turns once under the stars and comes down shining.",
+    "stage": 2
+   },
+   {
+    "id": "magic_06_m4",
+    "name": "Jewelled Case",
+    "kind": "shield",
+    "power": 34,
+    "cost": 18,
+    "cool": 10,
+    "range": 0,
+    "text": "The lapis wing cases snap shut and every mark on them lights up gold.",
+    "stage": 2
+   },
+   {
+    "id": "magic_06_m5",
+    "name": "Buried Sun",
+    "kind": "trap",
+    "power": 32,
+    "cost": 24,
+    "cool": 9,
+    "range": 16,
+    "text": "It pushes the orb under the sand, and the ground glows, swells and bursts.",
+    "stage": 3
+   },
+   {
+    "id": "magic_06_m6",
+    "name": "White Noon",
+    "kind": "beam",
+    "power": 34,
+    "cost": 26,
+    "cool": 9,
+    "range": 24,
+    "text": "The orb climbs straight up and drops one white line of light.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "magic_06_f",
+   "name": "Push The Sun",
+   "kind": "slam",
+   "power": 80,
+   "cost": 60,
+   "cool": 30,
+   "range": 18,
+   "text": "It walks out of the dawn with the real sun behind it, ten storeys high, and rolls it across the arena.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Khepebble",
+    "look": "A bead-shaped blue beetle pushing a glowing crumb, often in the wrong direction."
+   },
+   {
+    "name": "Khepril",
+    "look": "A dusty young scarab with half its marks filled with gold and a lumpy, flickering ball that sometimes rolls back over it."
+   },
+   {
+    "name": "Khepralis",
+    "look": "A jewelled lapis scarab with gold-marked wing cases and turquoise edges, carrying a small sun in a gold ring."
+   }
+  ]
+ },
+ {
+  "id": "magic_07",
+  "name": "Scrystal",
+  "title": "the Fortune on the Ceiling",
+  "regions": [
+   "Lanternport",
+   "The Skyshards"
+  ],
+  "time": "night",
+  "temper": "curious",
+  "story": "Every fortune teller in Lanternport works under a lamp, and on every lamp sits a gecko. For years the best one in town, Madam Oriole, was always right, and only she knew that somebody upside down was holding up cards behind her customers. When she died, Scrystal kept the shop open. It tells people the truth, but upside down, and lets them turn it round themselves. It has seen its own future only once, and it has been in a good mood ever since.",
+  "personality": "It stares, licks one eye clean, and stares harder. It chirps right before something happens, never after.",
+  "motion": "It runs in quick zigzags with its belly low and each toe peeling up last, and walls and ceilings are only more floor to it. Idle it hangs head down and rolls the crystal ball slowly on the tip of its tail, and in a fight it has already stepped aside before you swing.",
+  "ring": {
+   "look": "A clear glass ring round a crystal ball no bigger than a berry, and inside it you can see your own hand, a second from now.",
+   "motif": "crystal ball"
+  },
+  "colors": [
+   "#7a48c8",
+   "#9df0cf",
+   "#dff4ff",
+   "#3b1f66",
+   "#ffd76a"
+  ],
+  "food": "Honeycomb",
+  "size": 1.2,
+  "stats": {
+   "hp": 95,
+   "atk": 27,
+   "def": 10,
+   "spd": 9.5
+  },
+  "moves": [
+   {
+    "id": "magic_07_m1",
+    "name": "Sticky Palm",
+    "kind": "slam",
+    "power": 11,
+    "cost": 0,
+    "cool": 0.7,
+    "range": 2.6,
+    "text": "A star-shaped hand slaps down and leaves a glowing print.",
+    "stage": 1
+   },
+   {
+    "id": "magic_07_m2",
+    "name": "Draw A Card",
+    "kind": "volley",
+    "power": 14,
+    "cost": 10,
+    "cool": 2.8,
+    "range": 20,
+    "text": "Three card-shaped lights flip off its back and spin at the target.",
+    "stage": 1
+   },
+   {
+    "id": "magic_07_m3",
+    "name": "Upside Down",
+    "kind": "dash",
+    "power": 0,
+    "cost": 10,
+    "cool": 3,
+    "range": 11,
+    "text": "It runs up an invisible wall, across a ceiling and drops down behind you.",
+    "stage": 2
+   },
+   {
+    "id": "magic_07_m4",
+    "name": "Dropped Tail",
+    "kind": "summon",
+    "power": 20,
+    "cost": 20,
+    "cool": 10,
+    "range": 12,
+    "text": "Its tail falls off, dances about and pops while everyone is looking at it.",
+    "stage": 2
+   },
+   {
+    "id": "magic_07_m5",
+    "name": "Crystal Gaze",
+    "kind": "beam",
+    "power": 32,
+    "cost": 24,
+    "cool": 8,
+    "range": 24,
+    "text": "The ball on its tail clears, and a cold mint light shines out.",
+    "stage": 3
+   },
+   {
+    "id": "magic_07_m6",
+    "name": "Saw It Coming",
+    "kind": "shield",
+    "power": 26,
+    "cost": 20,
+    "cool": 9,
+    "range": 0,
+    "text": "It tilts its head, and the next hit lands where it was a second ago.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "magic_07_f",
+   "name": "The Future, All Of It",
+   "kind": "burst",
+   "power": 74,
+   "cost": 60,
+   "cool": 29,
+   "range": 18,
+   "text": "The ball grows to the size of a house, shows the end of the fight, and then the end of the fight happens.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Scrydrop",
+    "look": "A coin-sized purple gecko with two huge wet eyes and a tail that ends in a drop of glass."
+   },
+   {
+    "name": "Scrytail",
+    "look": "A twitchy youngster with a cloudy, half-round crystal on its tail and card marks that have not decided on a suit."
+   },
+   {
+    "name": "Scrystal",
+    "look": "A graceful purple gecko with mint card markings, sticky star toes, prophetic eyes and a clear crystal-ball tail."
+   }
+  ]
+ },
+ {
+  "id": "magic_08",
+  "name": "Tarsorcer",
+  "title": "the Small Hours",
+  "regions": [
+   "Elderwood",
+   "The Skyshards"
+  ],
+  "time": "night",
+  "temper": "shy",
+  "story": "In the cloud forest, at three in the morning, all the insects stop at once. That is Tarsorcer thinking. It found a hat, or grew one, nobody is sure, and with it came a feeling that it ought to know some magic. So it learned by watching, because its eyes are too big to look away. It practises alone, on one branch, for an audience of moths, and it would be so happy and so horrified if anybody clapped.",
+  "personality": "It is all eyes and fingertips, and it turns its head right round instead of its body. It hides behind its own hand and peeks through the gaps.",
+  "motion": "It hardly walks at all: it clings upright, folds like a spring and jumps forty times its own length from trunk to trunk. Idle its head turns slowly all the way to the back while the body stays put, and it casts by pointing one long glowing finger that shakes a little.",
+  "ring": {
+   "look": "Two thin amber hoops joined like a pair of spectacles, and things look closer through them.",
+   "motif": "spectacle rings"
+  },
+  "colors": [
+   "#6b4632",
+   "#6d2f6b",
+   "#ffb52e",
+   "#2b1a2e",
+   "#ffe7b0"
+  ],
+  "food": "Moon Milk Pudding",
+  "size": 0.8,
+  "stats": {
+   "hp": 90,
+   "atk": 31,
+   "def": 8,
+   "spd": 10
+  },
+  "moves": [
+   {
+    "id": "magic_08_m1",
+    "name": "Pointed Finger",
+    "kind": "bolt",
+    "power": 13,
+    "cost": 0,
+    "cool": 0.6,
+    "range": 18,
+    "text": "A thin spark jumps from one long fingertip.",
+    "stage": 1
+   },
+   {
+    "id": "magic_08_m2",
+    "name": "Blink",
+    "kind": "dash",
+    "power": 0,
+    "cost": 12,
+    "cool": 4,
+    "range": 10,
+    "text": "Its huge eyes shut, two amber rings hang in the dark, and it is gone.",
+    "stage": 1
+   },
+   {
+    "id": "magic_08_m3",
+    "name": "Too High To Hear",
+    "kind": "wave",
+    "power": 22,
+    "cost": 18,
+    "cool": 6,
+    "range": 12,
+    "text": "It opens its mouth in a scream no one can hear, and glass breaks anyway.",
+    "stage": 2
+   },
+   {
+    "id": "magic_08_m4",
+    "name": "Wide Awake",
+    "kind": "trap",
+    "power": 20,
+    "cost": 18,
+    "cool": 8,
+    "range": 18,
+    "text": "Two giant eyes open on the ground and whoever stands between them cannot move.",
+    "stage": 2
+   },
+   {
+    "id": "magic_08_m5",
+    "name": "Hat Trick",
+    "kind": "summon",
+    "power": 32,
+    "cost": 26,
+    "cool": 11,
+    "range": 18,
+    "text": "It takes off its hat, shakes it, and out come moths, sparks and somebody's rabbit.",
+    "stage": 3
+   },
+   {
+    "id": "magic_08_m6",
+    "name": "Forty Lengths",
+    "kind": "charge",
+    "power": 30,
+    "cost": 22,
+    "cool": 7,
+    "range": 22,
+    "text": "It folds up small and shoots across the arena like a cork.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "magic_08_f",
+   "name": "What The Night Saw",
+   "kind": "beam",
+   "power": 82,
+   "cost": 60,
+   "cool": 30,
+   "range": 28,
+   "text": "Both eyes open wider than they ever have, and all the light they collected in the dark comes out.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Tarsprite",
+    "look": "A furry handful that is mostly eyes, wrapped round a twig, with a tuft that looks like a very small hat."
+   },
+   {
+    "name": "Tarspell",
+    "look": "A jumpy apprentice with a crest bent like a crooked hat and fingers that spark when it is nervous."
+   },
+   {
+    "name": "Tarsorcer",
+    "look": "A tiny sorcerer in cocoa and plum with enormous amber eyes, a hat-shaped crest and long finger bones of light."
+   }
+  ]
+ },
+ {
+  "id": "magic_09",
+  "name": "Nishikira",
+  "title": "the Fish Who Kept Climbing",
+  "regions": [
+   "The Old Empire",
+   "Lanternport",
+   "The Skyshards"
+  ],
+  "time": "any",
+  "temper": "calm",
+  "story": "In the temple pond of the Old Empire lived the smallest koi, and it had heard that a fish that climbs the great waterfall becomes a dragon. It climbed for a year. At the top it found no dragon and no gate, only more sky, so it did not stop. Pilgrims in Lanternport saw it go over with the lanterns and cried, thinking it was one of theirs. People ask when Nishikira will turn into a dragon at last, and it answers that it has been thinking about this and would rather be a fish that can fly.",
+  "personality": "It moves as if there is always music, and opens its mouth in small round O's when it is pleased. Quarrels make it swim in slow circles between the two sides until they stop.",
+  "motion": "It swims through the air with long lazy S-curves, and the veil fins finish each turn a second after the body. Idle it hangs still with its nose slightly up and its lantern whiskers swinging, and it attacks by turning so fast that its fins crack like silk.",
+  "ring": {
+   "look": "Two small koi, one white and one red, swim nose to tail and draw a ring of water that never spills.",
+   "motif": "two koi, one circle"
+  },
+  "colors": [
+   "#fdf7f0",
+   "#f0482e",
+   "#f3bf4d",
+   "#9a6be0"
+  ],
+  "food": "Travel Bread",
+  "size": 2.8,
+  "stats": {
+   "hp": 110,
+   "atk": 25,
+   "def": 14,
+   "spd": 8
+  },
+  "moves": [
+   {
+    "id": "magic_09_m1",
+    "name": "Silk Crack",
+    "kind": "slash",
+    "power": 13,
+    "cost": 0,
+    "cool": 0.8,
+    "range": 4,
+    "text": "Its long tail fin snaps past like a wet banner.",
+    "stage": 1
+   },
+   {
+    "id": "magic_09_m2",
+    "name": "Lantern Whisker",
+    "kind": "bolt",
+    "power": 15,
+    "cost": 10,
+    "cool": 3,
+    "range": 20,
+    "text": "One paper-bright lantern floats off its whisker and pops on the target.",
+    "stage": 1
+   },
+   {
+    "id": "magic_09_m3",
+    "name": "Ring Of Water",
+    "kind": "shield",
+    "power": 28,
+    "cost": 18,
+    "cool": 10,
+    "range": 0,
+    "text": "It chases its own tail until a ring of water stands up all round it.",
+    "stage": 2
+   },
+   {
+    "id": "magic_09_m4",
+    "name": "Temple Rain",
+    "kind": "heal",
+    "power": 32,
+    "cost": 22,
+    "cool": 13,
+    "range": 10,
+    "text": "Warm gold rain falls on it and on every friend beneath.",
+    "stage": 2
+   },
+   {
+    "id": "magic_09_m5",
+    "name": "The Other Koi",
+    "kind": "summon",
+    "power": 30,
+    "cost": 24,
+    "cool": 11,
+    "range": 18,
+    "text": "Its reflection swims up out of the ground and strikes from the far side.",
+    "stage": 3
+   },
+   {
+    "id": "magic_09_m6",
+    "name": "Up The Falls",
+    "kind": "charge",
+    "power": 34,
+    "cost": 26,
+    "cool": 9,
+    "range": 18,
+    "text": "A waterfall appears, running upwards, and it rides it straight through its foe.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "magic_09_f",
+   "name": "The Dragon Gate",
+   "kind": "wave",
+   "power": 80,
+   "cost": 60,
+   "cool": 31,
+   "range": 26,
+   "text": "A red gate rises, a river falls through it, and for one moment the shadow on the water is a dragon's.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Nishimi",
+    "look": "A plump white fry with one red spot like a stamp, floating in a bubble of its own pond."
+   },
+   {
+    "name": "Nishiro",
+    "look": "A slim young koi with patches still moving about, one short whisker lantern and fins it gets tangled in."
+   },
+   {
+    "name": "Nishikira",
+    "look": "A radiant koi of white, vermilion and gold with fins like painted silk and glowing lantern whiskers, at home in the air."
+   }
+  ]
+ },
+ {
+  "id": "magic_10",
+  "name": "Croakdron",
+  "title": "the Cook of Duskmoor",
+  "regions": [
+   "Duskmoor",
+   "Mirefen"
+  ],
+  "time": "night",
+  "temper": "curious",
+  "story": "A witch of Duskmoor retired and left her pot by the pond with a little soup in the bottom. A toad moved in, because it was warm. After ten years nobody could say where the toad ended and the soup began. Croakdron adds one new thing each full moon, and on a good night half the moor queues up with spoons. It is trying to cook the taste of the very first soup, and it has got as close as everything except one ingredient.",
+  "personality": "It tastes the air, tastes the ground, tastes you, and thinks about it with its eyes shut. When a potion goes wrong it blows up like a balloon and looks proud.",
+  "motion": "It walks more than it hops, one bandy leg after another so as not to spill, and then surprises you with one huge heavy leap. Idle its throat swells and its back bubbles in turn like two pots on a stove, and it attacks with a sticky tongue shaped like a ladle.",
+  "ring": {
+   "look": "A thick dark rim like the edge of a cauldron, with green light simmering inside and small mushrooms growing round it.",
+   "motif": "cauldron rim"
+  },
+  "colors": [
+   "#6f7a35",
+   "#7b3fa0",
+   "#7dff5e",
+   "#3a2b1c",
+   "#d9b7ff"
+  ],
+  "food": "Market Stew",
+  "size": 1.9,
+  "stats": {
+   "hp": 134,
+   "atk": 26,
+   "def": 18,
+   "spd": 4.5
+  },
+  "moves": [
+   {
+    "id": "magic_10_m1",
+    "name": "Ladle Tongue",
+    "kind": "grab",
+    "power": 13,
+    "cost": 0,
+    "cool": 1.1,
+    "range": 7,
+    "text": "Its long tongue scoops up the target and drops it closer to the pot.",
+    "stage": 1
+   },
+   {
+    "id": "magic_10_m2",
+    "name": "Bubble Over",
+    "kind": "pool",
+    "power": 16,
+    "cost": 12,
+    "cool": 5,
+    "range": 10,
+    "text": "Green brew runs down its sides and hisses on the ground.",
+    "stage": 1
+   },
+   {
+    "id": "magic_10_m3",
+    "name": "Wrong Potion",
+    "kind": "bolt",
+    "power": 24,
+    "cost": 16,
+    "cool": 5,
+    "range": 20,
+    "text": "It spits a flask-shaped blob, and even it leans in to see what colour comes out.",
+    "stage": 2
+   },
+   {
+    "id": "magic_10_m4",
+    "name": "Second Helping",
+    "kind": "heal",
+    "power": 38,
+    "cost": 24,
+    "cool": 13,
+    "range": 0,
+    "text": "It drinks from its own back and grows rounder and brighter.",
+    "stage": 2
+   },
+   {
+    "id": "magic_10_m5",
+    "name": "Fairy Tale Circle",
+    "kind": "trap",
+    "power": 30,
+    "cost": 24,
+    "cool": 9,
+    "range": 16,
+    "text": "Purple mushrooms pop up in a circle, and nobody leaves before the song is over.",
+    "stage": 3
+   },
+   {
+    "id": "magic_10_m6",
+    "name": "Lid Off",
+    "kind": "burst",
+    "power": 38,
+    "cost": 28,
+    "cool": 10,
+    "range": 9,
+    "text": "It swells up like a drum, and the whole pot blows its lid.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "magic_10_f",
+   "name": "Everything In The Pot",
+   "kind": "rain",
+   "power": 82,
+   "cost": 60,
+   "cool": 32,
+   "range": 20,
+   "text": "It leaps out of sight, and a hundred years of soup comes down before it does.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Croakcup",
+    "look": "A cup-sized toadlet with a stubby tadpole tail and one single bubble on its back."
+   },
+   {
+    "name": "Croakettle",
+    "look": "A wide, warty youngster whose back has sunk into a wobbly bowl, spilling a little with each hop."
+   },
+   {
+    "name": "Croakdron",
+    "look": "A big olive cauldron toad with a back full of glowing green potion and jewellery of purple mushrooms."
+   }
+  ]
+ },
+ {
+  "id": "magic_11",
+  "name": "Ibiscribe",
+  "title": "the Scribe of the First Spells",
+  "regions": [
+   "Mirefen",
+   "The Old Empire"
+  ],
+  "time": "day",
+  "temper": "proud",
+  "story": "Before there was writing, an ibis stood in the mud of Mirefen and looked at its own footprints. It saw that they said something. It took a hundred years to work out what, and by then half the marsh was covered in the first book, and then the tide came in. Ibiscribe has been writing it again ever since, on its own feathers this time. It is stuck on the first sentence, because it remembers that it was perfect.",
+  "personality": "It corrects your posture by tapping your heel with its beak. When it finds a mistake it shuts its eyes for a moment, as if in pain.",
+  "motion": "It walks with slow, measured steps and nods at each one, sweeping the curved beak left and right in front of its feet. Idle it draws out one feather, writes on it and slides it back, and it fights with short strokes of the beak that leave gold lines standing in the air.",
+  "ring": {
+   "look": "A narrow band of black glass with a line of gold script floating round it, and the line has no end.",
+   "motif": "floating script"
+  },
+  "colors": [
+   "#fbf8f1",
+   "#1c1a20",
+   "#e9b949",
+   "#8455d6"
+  ],
+  "food": "Silver Sprats",
+  "size": 1.7,
+  "stats": {
+   "hp": 98,
+   "atk": 30,
+   "def": 13,
+   "spd": 7.5
+  },
+  "moves": [
+   {
+    "id": "magic_11_m1",
+    "name": "Crossed Out",
+    "kind": "slash",
+    "power": 13,
+    "cost": 0,
+    "cool": 0.8,
+    "range": 3.4,
+    "text": "Two strokes of the crystal beak leave a gold X on the target.",
+    "stage": 1
+   },
+   {
+    "id": "magic_11_m2",
+    "name": "Page Turn",
+    "kind": "wave",
+    "power": 15,
+    "cost": 12,
+    "cool": 4,
+    "range": 12,
+    "text": "One white wing sweeps over like a page and pushes everything to the next line.",
+    "stage": 1
+   },
+   {
+    "id": "magic_11_m3",
+    "name": "Underline",
+    "kind": "beam",
+    "power": 26,
+    "cost": 18,
+    "cool": 5,
+    "range": 26,
+    "text": "It draws a straight gold line along the ground, and then the line goes off.",
+    "stage": 2
+   },
+   {
+    "id": "magic_11_m4",
+    "name": "Signed And Sealed",
+    "kind": "shield",
+    "power": 28,
+    "cost": 20,
+    "cool": 10,
+    "range": 0,
+    "text": "Words circle round its body and a violet seal stamps them shut.",
+    "stage": 2
+   },
+   {
+    "id": "magic_11_m5",
+    "name": "Small Print",
+    "kind": "trap",
+    "power": 30,
+    "cost": 24,
+    "cool": 9,
+    "range": 18,
+    "text": "Tiny letters cover the ground, and whoever fails to read them pays.",
+    "stage": 3
+   },
+   {
+    "id": "magic_11_m6",
+    "name": "Flying Column",
+    "kind": "summon",
+    "power": 34,
+    "cost": 26,
+    "cool": 11,
+    "range": 22,
+    "text": "A V of paper ibises folds itself out of its wings and flies through the foe.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "magic_11_f",
+   "name": "The First Sentence",
+   "kind": "beam",
+   "power": 84,
+   "cost": 60,
+   "cool": 31,
+   "range": 30,
+   "text": "It finally remembers the words, writes them across the whole sky, and the sky obeys.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Ibiscuit",
+    "look": "A fluffy grey chick with a beak that is still short and straight and one smudged gold letter on its chest."
+   },
+   {
+    "name": "Ibiscrawl",
+    "look": "A bony young bird with inky feet, a beak that has begun to curve and feathers full of crossings-out."
+   },
+   {
+    "name": "Ibiscribe",
+    "look": "A stately white ibis with a dark, mask-like head, a curved crystal beak and page-like feathers written in gold."
+   }
+  ]
+ },
+ {
+  "id": "magic_12",
+  "name": "Cuttlusion",
+  "title": "the Greatest Show Under Water",
+  "regions": [
+   "Coral Shallows"
+  ],
+  "time": "any",
+  "temper": "curious",
+  "story": "For one season the wrecks of the Coral Shallows had a theatre. Cuttlusion rented the biggest one, hung up a curtain of kelp and played every part itself: the king, the storm, the moon and the audience. A shark came to eat the actor, watched all three acts and cried. Every night it is somebody else, so well that even the crabs are fooled. Lately, when the lights go out, it has begun to wonder which of its colours is its own.",
+  "personality": "It answers every feeling with a new pattern: stripes for no, a blush for yes, stars for thank you. In the middle of a fight it will stop to bow.",
+  "motion": "It hovers and glides on a skirt of fin that ripples all the way round, forwards and backwards with the same ease. Idle dark rings roll over its skin from tail to face like clouds passing, and then two hidden arms shoot out from the middle of the show and take the prize.",
+  "ring": {
+   "look": "A smooth band of living colour where rose and violet rings travel round and round and make you want to watch.",
+   "motif": "travelling hypnotic rings"
+  },
+  "colors": [
+   "#8d4fd1",
+   "#ff8fb0",
+   "#f6c95a",
+   "#3b1f5c",
+   "#c9f0ff"
+  ],
+  "food": "Kelp Rolls",
+  "size": 2.5,
+  "stats": {
+   "hp": 96,
+   "atk": 31,
+   "def": 10,
+   "spd": 9
+  },
+  "moves": [
+   {
+    "id": "magic_12_m1",
+    "name": "Curtain Slap",
+    "kind": "slash",
+    "power": 12,
+    "cost": 0,
+    "cool": 0.7,
+    "range": 3.4,
+    "text": "The veil fin whips round, and the colour lands a moment after the blow.",
+    "stage": 1
+   },
+   {
+    "id": "magic_12_m2",
+    "name": "Fin Ripple",
+    "kind": "dash",
+    "power": 0,
+    "cost": 10,
+    "cool": 3,
+    "range": 10,
+    "text": "The skirt runs in reverse, and it slides away without turning round.",
+    "stage": 1
+   },
+   {
+    "id": "magic_12_m3",
+    "name": "Passing Cloud",
+    "kind": "wave",
+    "power": 22,
+    "cost": 18,
+    "cool": 6,
+    "range": 13,
+    "text": "Dark bands roll down its body and out over the ground, and enemies stare and slow down.",
+    "stage": 2
+   },
+   {
+    "id": "magic_12_m4",
+    "name": "Two Long Arms",
+    "kind": "grab",
+    "power": 28,
+    "cost": 20,
+    "cool": 7,
+    "range": 14,
+    "text": "Feather arms open like a flower, and two more shoot out of the middle.",
+    "stage": 2
+   },
+   {
+    "id": "magic_12_m5",
+    "name": "Ink Double",
+    "kind": "summon",
+    "power": 28,
+    "cost": 24,
+    "cool": 11,
+    "range": 14,
+    "text": "It leaves a perfect copy of itself in ink and strikes from somewhere else.",
+    "stage": 3
+   },
+   {
+    "id": "magic_12_m6",
+    "name": "Colour Break",
+    "kind": "burst",
+    "power": 36,
+    "cost": 28,
+    "cool": 9,
+    "range": 9,
+    "text": "Every colour there is flashes over its skin at once and shatters outwards.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "magic_12_f",
+   "name": "The Final Act",
+   "kind": "wave",
+   "power": 82,
+   "cost": 60,
+   "cool": 30,
+   "range": 22,
+   "text": "The arena goes dark, a curtain opens, and the whole show crashes down on the front row.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Cuttlet",
+    "look": "A thumb-sized jelly bean of a cuttlefish that changes colour each time it blinks."
+   },
+   {
+    "name": "Cuttlure",
+    "look": "A long, eager performer with three patterns running at once and a frill on one side longer than on the other."
+   },
+   {
+    "name": "Cuttlusion",
+    "look": "A violet and rose cuttlefish with a veil fin all around, moving patterns, feather arms and golden W-shaped pupils."
+   }
+  ]
+ },
+ {
+  "id": "magic_L1",
+  "name": "Asterloong",
+  "title": "the River of Stars",
+  "regions": [
+   "The Skyshards"
+  ],
+  "time": "night",
+  "temper": "calm",
+  "story": "The people of the Skyshards count the stars every New Year, and there is always one more than there should be. The extra one is an eye. Asterloong lies across the whole night with its scales arranged to look like constellations, because it once promised a lonely boatman that he would never be without company. In its claws it holds a pearl, and in the pearl a little boat is still sailing. When the boat arrives, wherever it is going, the dragon will be able to close its eyes.",
+  "personality": "It is never in a hurry and never far away, and it lowers its great head until its whiskers rest on your shoulders. Its anger is quiet: the stars on its side simply go out, one after another.",
+  "motion": "It walks on nothing, swimming through the air in long waves that start at the head and take a while to reach the tail. Idle it coils round its pearl and turns it over with one careful claw while its cloud mane drifts, and it strikes by letting the whole river of its body pass through the place where you were.",
+  "ring": {
+   "look": "A small silver dragon curls head to tail round a glowing pearl, and its scales show the stars above you at this moment.",
+   "motif": "dragon round the pearl"
+  },
+  "colors": [
+   "#16265e",
+   "#c9d4ea",
+   "#f3c659",
+   "#5b7fe0",
+   "#f7f9ff"
+  ],
+  "food": "Star Pears",
+  "size": 9,
+  "stats": {
+   "hp": 186,
+   "atk": 42,
+   "def": 24,
+   "spd": 11
+  },
+  "moves": [
+   {
+    "id": "magic_L1_m1",
+    "name": "Claw Of Seven Stars",
+    "kind": "slash",
+    "power": 22,
+    "cost": 0,
+    "cool": 1,
+    "range": 6,
+    "text": "One claw passes, and seven stars in a row burn where it went.",
+    "stage": 1
+   },
+   {
+    "id": "magic_L1_m2",
+    "name": "Cloud Mane",
+    "kind": "shield",
+    "power": 44,
+    "cost": 18,
+    "cool": 11,
+    "range": 0,
+    "text": "The mane pours down over its body until there is only cloud and two eyes.",
+    "stage": 1
+   },
+   {
+    "id": "magic_L1_m3",
+    "name": "Comet Coil",
+    "kind": "charge",
+    "power": 36,
+    "cost": 24,
+    "cool": 7,
+    "range": 24,
+    "text": "It closes into a ring, spins, and shoots out of it with a white tail.",
+    "stage": 2
+   },
+   {
+    "id": "magic_L1_m4",
+    "name": "Pearl Light",
+    "kind": "heal",
+    "power": 52,
+    "cost": 28,
+    "cool": 14,
+    "range": 14,
+    "text": "It lifts the pearl, and soft silver light falls over all its friends.",
+    "stage": 2
+   },
+   {
+    "id": "magic_L1_m5",
+    "name": "Loose Constellation",
+    "kind": "rain",
+    "power": 48,
+    "cost": 34,
+    "cool": 10,
+    "range": 24,
+    "text": "It shakes itself, and a handful of stars comes off and falls.",
+    "stage": 3
+   },
+   {
+    "id": "magic_L1_m6",
+    "name": "Tide Of Night",
+    "kind": "wave",
+    "power": 46,
+    "cost": 32,
+    "cool": 10,
+    "range": 22,
+    "text": "Night rolls out from under its belly in a dark, slow, shining wave.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "magic_L1_f",
+   "name": "The Sky Turns Once",
+   "kind": "rain",
+   "power": 116,
+   "cost": 70,
+   "cool": 34,
+   "range": 32,
+   "text": "It circles the arena, the whole sky turns with it like a wheel, and every star takes its shot.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Asterling",
+    "look": "A ribbon-thin blue hatchling with two silver whiskers, seven bright dots on its side and a dewdrop for a pearl."
+   },
+   {
+    "name": "Asterwend",
+    "look": "A long, looping youngster that gets knots in itself, with a wispy mane and half-drawn constellations."
+   },
+   {
+    "name": "Asterloong",
+    "look": "An immense eastern dragon of deep blue with constellation scales, a cloud mane and a glowing pearl held in its claws."
+   }
+  ]
+ },
+ {
+  "id": "magic_L2",
+  "name": "Orreliath",
+  "title": "the Keeper of the Clockwork Sky",
+  "regions": [
+   "The Skyshards",
+   "The Old Empire"
+  ],
+  "time": "any",
+  "temper": "proud",
+  "story": "The last emperor of the Old Empire asked for a clock that could never be wrong, and got a robe with the planets inside. It told him the hour his empire would end, and it was not wrong. Since then Orreliath has kept the sky running from an island above the ruins: a nudge to the moon, a drop of oil for the tides. It has six hands and not one minute to spare. Somewhere in the great year there is one free evening for it, and it has the date written down.",
+  "personality": "It has no face, so it answers with its planets: they speed up when it is interested and stop when it is not amused. Each of its six hands has its own manners, and one of them waves.",
+  "motion": "It does not walk, it advances, upright and silent, with the robe hanging still and the planets ticking on overhead. Idle its six floating hands wind, polish and measure invisible wheels, and before it strikes everything stops for one tick, which is your warning.",
+  "ring": {
+   "look": "Four thin brass rings turn inside each other at different speeds, each carrying a tiny planet.",
+   "motif": "planet rings"
+  },
+  "colors": [
+   "#11152e",
+   "#c79a4b",
+   "#f08fc0",
+   "#6f7bd9",
+   "#f6e6c0"
+  ],
+  "food": "Ring Biscuit",
+  "size": 8,
+  "stats": {
+   "hp": 200,
+   "atk": 44,
+   "def": 28,
+   "spd": 7
+  },
+  "moves": [
+   {
+    "id": "magic_L2_m1",
+    "name": "Sixth Hand",
+    "kind": "slam",
+    "power": 23,
+    "cost": 0,
+    "cool": 1.3,
+    "range": 7,
+    "text": "A floating hand as big as a cart presses down from above.",
+    "stage": 1
+   },
+   {
+    "id": "magic_L2_m2",
+    "name": "Small Moon",
+    "kind": "bolt",
+    "power": 26,
+    "cost": 14,
+    "cool": 3.5,
+    "range": 28,
+    "text": "It picks a moon out of its own head and flicks it.",
+    "stage": 1
+   },
+   {
+    "id": "magic_L2_m3",
+    "name": "Retrograde",
+    "kind": "dash",
+    "power": 0,
+    "cost": 18,
+    "cool": 7,
+    "range": 16,
+    "text": "The planets run backwards, and it stands where it stood five seconds ago.",
+    "stage": 2
+   },
+   {
+    "id": "magic_L2_m4",
+    "name": "Low Orbit",
+    "kind": "volley",
+    "power": 40,
+    "cost": 26,
+    "cool": 8,
+    "range": 24,
+    "text": "Six little worlds leave their rings, circle once and fly in from all sides.",
+    "stage": 2
+   },
+   {
+    "id": "magic_L2_m5",
+    "name": "Weight Of A World",
+    "kind": "trap",
+    "power": 44,
+    "cost": 30,
+    "cool": 11,
+    "range": 20,
+    "text": "A dark ring opens on the ground, and everything slides towards the middle.",
+    "stage": 3
+   },
+   {
+    "id": "magic_L2_m6",
+    "name": "Great Conjunction",
+    "kind": "beam",
+    "power": 52,
+    "cost": 36,
+    "cool": 11,
+    "range": 30,
+    "text": "All the planets line up, and a light runs through every one of them and out.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "magic_L2_f",
+   "name": "Midnight, Exactly",
+   "kind": "burst",
+   "power": 120,
+   "cost": 70,
+   "cool": 35,
+   "range": 26,
+   "text": "Twelve strokes sound, one for each class of creature, and on the last one the whole sky clicks into place.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Orrebit",
+    "look": "A small dark hood with one bright marble turning above it and two shy mitten hands."
+   },
+   {
+    "name": "Orrelune",
+    "look": "A thin robed figure with three wobbly planets that sometimes bump, and four hands that disagree about who goes first."
+   },
+   {
+    "name": "Orreliath",
+    "look": "A faceless robed giant whose head is a turning brass model of the planets, with six great floating hands."
+   }
+  ]
+ }
+]

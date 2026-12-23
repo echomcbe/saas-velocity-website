@@ -1,0 +1,1761 @@
+[
+ {
+  "id": "leaf_01",
+  "name": "Sylvarn",
+  "title": "the Forest That Walks",
+  "regions": [
+   "Elderwood"
+  ],
+  "time": "any",
+  "temper": "proud",
+  "story": "Every winter Sylvarn drops its antlers, and wherever they land a tree grows. That is why the paths of Elderwood move: half the trees are younger than the maps. One spring a woodcutter's child got lost there and found a line of petals on the ground, one every ten steps, all the way home. The stag still has one last tree to plant, the one it means to sleep under, and it has not found a good enough place.",
+  "personality": "It holds its head high and looks at you over its nose until you stand still. When it trusts you it lowers its antlers slowly and lets you pick one flower.",
+  "motion": "It walks with high, careful steps on bark hooves, then bounds in long flat leaps with the antlers laid back along its neck. At rest it freezes with one foreleg lifted while each ear turns alone, and it attacks like a rutting stag: three stiff side-steps, head down, then a twist of the whole neck.",
+  "ring": {
+   "look": "Two flowering branches grow round and tie themselves into a wreath, and one bud opens each time the ring is used.",
+   "motif": "blossom wreath"
+  },
+  "colors": [
+   "#7a4a2b",
+   "#5fa83f",
+   "#f28a7c",
+   "#dff2a0",
+   "#3c2a1c"
+  ],
+  "food": "Meadow Berries",
+  "size": 2.4,
+  "stats": {
+   "hp": 108,
+   "atk": 24,
+   "def": 12,
+   "spd": 9.5
+  },
+  "moves": [
+   {
+    "id": "leaf_01_m1",
+    "name": "Bramble Rake",
+    "kind": "slash",
+    "power": 13,
+    "cost": 0,
+    "cool": 0.8,
+    "range": 3.2,
+    "text": "Sylvarn sweeps its antlers sideways and leaves three green cuts hanging in the air.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_01_m2",
+    "name": "Leaf Step",
+    "kind": "dash",
+    "power": 0,
+    "cost": 10,
+    "cool": 3,
+    "range": 8,
+    "text": "The body falls apart into leaves and stands together again a few steps away.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_01_m3",
+    "name": "Blossom Trail",
+    "kind": "trap",
+    "power": 18,
+    "cost": 16,
+    "cool": 7,
+    "range": 14,
+    "text": "Petals drop in a line behind it, and thin roots grab the first foot that touches one.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_01_m4",
+    "name": "Autumn Bellow",
+    "kind": "wave",
+    "power": 20,
+    "cost": 18,
+    "cool": 7,
+    "range": 12,
+    "text": "It stretches its neck and bellows, and a wall of red leaves rolls out along the ground.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_01_m5",
+    "name": "Crown Lock",
+    "kind": "grab",
+    "power": 30,
+    "cost": 24,
+    "cool": 9,
+    "range": 4,
+    "text": "It locks its antlers around the target, twists its neck and throws it over its back.",
+    "stage": 3
+   },
+   {
+    "id": "leaf_01_m6",
+    "name": "Behind You",
+    "kind": "burst",
+    "power": 28,
+    "cost": 26,
+    "cool": 9,
+    "range": 7,
+    "text": "It scatters into a cloud of leaves, then bursts back into shape behind its target.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "leaf_01_f",
+   "name": "The Whole Wood Walks",
+   "kind": "charge",
+   "power": 76,
+   "cost": 60,
+   "cool": 30,
+   "range": 26,
+   "text": "Twelve stags made of leaves step out from between the trees and run through the arena with it.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Sylvet",
+    "look": "A wobbly fawn with two green twigs on its head, a coat of pale leaf spots and one flower behind the ear."
+   },
+   {
+    "name": "Sylvane",
+    "look": "A long-legged young deer with small forked branch antlers in bud, a short leaf cape and bark growing up the shins."
+   },
+   {
+    "name": "Sylvarn",
+    "look": "A tall chestnut stag with antlers of living branches in full coral blossom, a deep leaf mantle, bark legs and trailing vines."
+   }
+  ]
+ },
+ {
+  "id": "leaf_02",
+  "name": "Tarrowmoss",
+  "title": "the Hill That Woke Up",
+  "regions": [
+   "Elderwood"
+  ],
+  "time": "day",
+  "temper": "calm",
+  "story": "The villagers of Elderwood had picnics on a certain mossy hill for two hundred years. One day somebody's kettle boiled over, and the hill said ow. Tarrowmoss had lain down for a short rest after a long lunch, and orchids, ferns and a family of moths had moved in. It is not cross about the picnics. It would only like to know who won the cake contest, because it kept falling asleep before the end.",
+  "personality": "It does everything late: it blinks, thinks, and only then turns its head to where you were. It smiles with its whole face and holds very still so the birds on it do not have to move.",
+  "motion": "It walks on the outer edges of its feet with the huge claws curled in, slow and rolling, and often stops to scratch its side until moths fly out. To attack it rears up on its hind legs with the tail as a third leg, hangs there like a falling tree, and drops.",
+  "ring": {
+   "look": "A thick band of soft moss with a crown of tiny ferns and orchids that somebody forgot to take off.",
+   "motif": "forgotten flower wreath"
+  },
+  "colors": [
+   "#6f8f3a",
+   "#6b4a2f",
+   "#f0dfc0",
+   "#e58fb4",
+   "#3d4f24"
+  ],
+  "food": "Star Pears",
+  "size": 5.5,
+  "stats": {
+   "hp": 140,
+   "atk": 24,
+   "def": 19,
+   "spd": 4.5
+  },
+  "moves": [
+   {
+    "id": "leaf_02_m1",
+    "name": "Lazy Swat",
+    "kind": "slash",
+    "power": 16,
+    "cost": 0,
+    "cool": 1.4,
+    "range": 4.5,
+    "text": "One long arm swings round without hurry and flattens the grass.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_02_m2",
+    "name": "Slow Blink",
+    "kind": "dash",
+    "power": 0,
+    "cost": 12,
+    "cool": 5,
+    "range": 9,
+    "text": "It shuts its eyes, crumbles into moss, and opens them again somewhere else.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_02_m3",
+    "name": "Bone Under Moss",
+    "kind": "shield",
+    "power": 30,
+    "cost": 18,
+    "cool": 10,
+    "range": 0,
+    "text": "Small bony plates rise through the fur and the moss closes thick above them.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_02_m4",
+    "name": "Branch Hook",
+    "kind": "grab",
+    "power": 24,
+    "cost": 20,
+    "cool": 8,
+    "range": 8,
+    "text": "The root claws reach far out, hook the target and pull it in close.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_02_m5",
+    "name": "Coat Moths",
+    "kind": "volley",
+    "power": 28,
+    "cost": 22,
+    "cool": 9,
+    "range": 18,
+    "text": "It shakes itself and dozens of pale green moths fly out of its fur at the target.",
+    "stage": 3
+   },
+   {
+    "id": "leaf_02_m6",
+    "name": "Tripod Drop",
+    "kind": "slam",
+    "power": 36,
+    "cost": 28,
+    "cool": 10,
+    "range": 8,
+    "text": "It stands up on legs and tail, blocks out the sun, and falls forward with both claws.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "leaf_02_f",
+   "name": "Two Hundred Years of Growing",
+   "kind": "burst",
+   "power": 84,
+   "cost": 60,
+   "cool": 32,
+   "range": 16,
+   "text": "It yawns, and a whole forest that was waiting in its fur shoots up around it at once.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Tarrit",
+    "look": "A round, sleepy cub in a thin green fuzz, holding on to a twig with three soft claws."
+   },
+   {
+    "name": "Tarrowen",
+    "look": "A shaggy, pear-shaped youngster with moss on its shoulders, a fern growing out of one ear and claws it keeps tripping over."
+   },
+   {
+    "name": "Tarrowmoss",
+    "look": "A giant as big as a hill, grown over with moss, ferns and orchids, with a cream face and claws like tree roots."
+   }
+  ]
+ },
+ {
+  "id": "leaf_03",
+  "name": "Foliveer",
+  "title": "the Leaf That Looks Back",
+  "regions": [
+   "Elderwood",
+   "Mirefen"
+  ],
+  "time": "day",
+  "temper": "shy",
+  "story": "A painter came to Mirefen to paint one perfect autumn leaf. Each morning it was a different colour, and on the fourth morning it stole her red. She worked it out when the leaf rolled one eye at her and kept the other on her lunch. The two of them have an agreement now: she paints, it poses, and it gets first pick of the colours. It is still looking for a proper blue.",
+  "personality": "Its eyes never agree: one watches you while the other checks the way out. When it is caught staring it pretends to be a leaf, and rocks a little for the look of it.",
+  "motion": "It walks like a leaf in the wind, two steps forward and one step back, with the fern tail rolled tight behind it. Idle, its two turret eyes swing in different directions until both lock on you, and then the tongue is out and back before the head has moved.",
+  "ring": {
+   "look": "A fern tip curled into a tight circle whose tiny leaves turn from green to red as its energy fills.",
+   "motif": "curled fern"
+  },
+  "colors": [
+   "#6fbf3f",
+   "#d9c33a",
+   "#e8792f",
+   "#b5342a",
+   "#234d1f"
+  ],
+  "food": "Honeycomb",
+  "size": 1.4,
+  "stats": {
+   "hp": 94,
+   "atk": 28,
+   "def": 10,
+   "spd": 9.5
+  },
+  "moves": [
+   {
+    "id": "leaf_03_m1",
+    "name": "Tongue Snap",
+    "kind": "bolt",
+    "power": 14,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 9,
+    "text": "A long pink tongue shoots out, smacks the target and is gone again.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_03_m2",
+    "name": "Leaf Step",
+    "kind": "dash",
+    "power": 0,
+    "cost": 10,
+    "cool": 3,
+    "range": 8,
+    "text": "It rocks once, turns into loose leaves and lands on a new branch of air.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_03_m3",
+    "name": "Sway With It",
+    "kind": "buff",
+    "power": 0,
+    "cost": 14,
+    "cool": 10,
+    "range": 0,
+    "text": "It rocks like a leaf in the wind and its outline goes soft, so blows slide past.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_03_m4",
+    "name": "Two Targets",
+    "kind": "volley",
+    "power": 24,
+    "cost": 18,
+    "cool": 6,
+    "range": 20,
+    "text": "Each eye picks its own foe and spits a sharp seed at it.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_03_m5",
+    "name": "Just A Branch",
+    "kind": "trap",
+    "power": 30,
+    "cost": 24,
+    "cool": 9,
+    "range": 16,
+    "text": "It leaves its shape behind as a harmless twig that snaps shut on whoever comes close.",
+    "stage": 3
+   },
+   {
+    "id": "leaf_03_m6",
+    "name": "Red Season",
+    "kind": "burst",
+    "power": 32,
+    "cost": 26,
+    "cool": 9,
+    "range": 8,
+    "text": "Its colours run from green to red, and every leaf on its body flies off at once.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "leaf_03_f",
+   "name": "Three Autumns At Once",
+   "kind": "rain",
+   "power": 74,
+   "cost": 60,
+   "cool": 29,
+   "range": 22,
+   "text": "Green, gold and red leaves fall across the arena in three waves, and every one of them has an edge.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Folibud",
+    "look": "A thumb-sized green lizard folded like a new bud, with big round eyes and a tail like a tiny fern curl."
+   },
+   {
+    "name": "Folivet",
+    "look": "A lanky climber whose leaf scales have gone yellow in patches, with one eye always pointing the wrong way."
+   },
+   {
+    "name": "Foliveer",
+    "look": "A sleek chameleon made of overlapping leaves that fade from green to autumn red, with turret eyes and a grand curled fern tail."
+   }
+  ]
+ },
+ {
+  "id": "leaf_04",
+  "name": "Hutanor",
+  "title": "the Elder in the Treetops",
+  "regions": [
+   "Elderwood",
+   "Mirefen"
+  ],
+  "time": "day",
+  "temper": "calm",
+  "story": "When the great rain of Mirefen came, it rained for forty days and everybody ran out of roofs. An old red ape broke off one big leaf, held it over a wet fox, and then broke off another. By the end of the week there was a village of leaf roofs in the treetops and it had learned everyone's name. Hutanor builds a new bed every night and gives the old one away. It hopes to find a pupil who will sit still long enough to learn the knots.",
+  "personality": "It listens with its chin on its fist and nods slowly before it does anything. If you are sad it does not make a sound, it only moves over and leaves room on the branch.",
+  "motion": "It walks on closed fists with long arms swinging from the shoulder, and climbs hand over foot over hand as if it had four hands. Idle it peels a fruit with its lips and holds a leaf over its head, and to attack it bends a whole branch back and lets go.",
+  "ring": {
+   "look": "Thin branches woven over and under each other by patient hands, worn like a collar with one ripe fig as its stone.",
+   "motif": "woven branch collar"
+  },
+  "colors": [
+   "#d9702a",
+   "#f0a63c",
+   "#6b4630",
+   "#7fae45",
+   "#f4dcb8"
+  ],
+  "food": "Basket of Wild Figs",
+  "size": 2.2,
+  "stats": {
+   "hp": 122,
+   "atk": 23,
+   "def": 16,
+   "spd": 7
+  },
+  "moves": [
+   {
+    "id": "leaf_04_m1",
+    "name": "Staff Tap",
+    "kind": "slash",
+    "power": 13,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 3.6,
+    "text": "The fruit staff comes round in one short, exact knock.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_04_m2",
+    "name": "Leaf Umbrella",
+    "kind": "shield",
+    "power": 22,
+    "cost": 14,
+    "cool": 8,
+    "range": 0,
+    "text": "It snaps off a giant leaf and holds it up, and everything runs off the edge.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_04_m3",
+    "name": "Bent Branch",
+    "kind": "bolt",
+    "power": 22,
+    "cost": 16,
+    "cool": 5,
+    "range": 22,
+    "text": "It pulls back a green branch, lets go, and a heavy fruit whistles across the field.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_04_m4",
+    "name": "Four Hands",
+    "kind": "dash",
+    "power": 16,
+    "cost": 16,
+    "cool": 5,
+    "range": 13,
+    "text": "Vines drop from nowhere and it swings through them, kicking on the way past.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_04_m5",
+    "name": "Long Call",
+    "kind": "wave",
+    "power": 30,
+    "cost": 24,
+    "cool": 9,
+    "range": 15,
+    "text": "Its cheeks fill, its throat swells, and a deep rolling call shakes every leaf off the ground.",
+    "stage": 3
+   },
+   {
+    "id": "leaf_04_m6",
+    "name": "A Bed For Tonight",
+    "kind": "heal",
+    "power": 38,
+    "cost": 28,
+    "cool": 14,
+    "range": 0,
+    "text": "It folds branches into a nest around itself in seconds and rests in the middle.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "leaf_04_f",
+   "name": "Fruit of Every Tree",
+   "kind": "rain",
+   "power": 72,
+   "cost": 60,
+   "cool": 30,
+   "range": 20,
+   "text": "It drums on a trunk that is not there, and spiky fruit the size of boulders drops from the green above.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Hutkin",
+    "look": "A fluffy orange baby with a tuft that will not lie down, holding a leaf over its own head."
+   },
+   {
+    "name": "Hutanel",
+    "look": "A gangly young ape with arms far too long for it, bark starting on the cheeks and a stick it calls a staff."
+   },
+   {
+    "name": "Hutanor",
+    "look": "A wise red giant with long hair of autumn leaves, wide bark cheek plates and a staff hung with fruit."
+   }
+  ]
+ },
+ {
+  "id": "leaf_05",
+  "name": "Secatour",
+  "title": "the Standard Bearer",
+  "regions": [
+   "Elderwood",
+   "Bloomvale"
+  ],
+  "time": "any",
+  "temper": "fierce",
+  "story": "In Bloomvale a rose bush disappeared overnight, cut into neat round pieces. The gardener followed the trail down a hole and found a bigger garden than her own, tended by lamplight. The colony had never had a visitor, so Secatour stood in the door with its leaf banner and tried to look like ten soldiers. Now she leaves her cuttings by the hole and finds the best mushrooms in the valley there on Sundays. Secatour wants a queen's medal, and practises standing still for it.",
+  "personality": "It salutes everything, even gates. When nobody is looking it straightens its leaf, checks both sides, and straightens it again.",
+  "motion": "It marches on six legs in a perfect three-and-three beat with the leaf held upright like a flag, never tilting it. Idle it cleans each antenna through a front leg, and its bite is the real one: the jaws tremble so fast that they cut like a saw.",
+  "ring": {
+   "look": "Two hooked thorns curve towards each other like jaws and close the circle, with a bright leaf held between the points.",
+   "motif": "closed thorn jaws"
+  },
+  "colors": [
+   "#7a2e1d",
+   "#58b83a",
+   "#c8ef7a",
+   "#3a1a12"
+  ],
+  "food": "Night Mushrooms",
+  "size": 1.6,
+  "stats": {
+   "hp": 96,
+   "atk": 27,
+   "def": 17,
+   "spd": 8
+  },
+  "moves": [
+   {
+    "id": "leaf_05_m1",
+    "name": "Thousand Snips",
+    "kind": "bite",
+    "power": 12,
+    "cost": 0,
+    "cool": 0.7,
+    "range": 2.6,
+    "text": "The thorn jaws shiver into a blur and cut a clean half circle.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_05_m2",
+    "name": "Cutting Disc",
+    "kind": "bolt",
+    "power": 16,
+    "cost": 12,
+    "cool": 3,
+    "range": 20,
+    "text": "It snips a round piece of leaf and sends it spinning like a saw blade.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_05_m3",
+    "name": "Raise The Banner",
+    "kind": "buff",
+    "power": 0,
+    "cost": 16,
+    "cool": 11,
+    "range": 0,
+    "text": "It plants its leaf flag, stands taller, and a green light runs along its armour.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_05_m4",
+    "name": "Column March",
+    "kind": "charge",
+    "power": 24,
+    "cost": 18,
+    "cool": 6,
+    "range": 15,
+    "text": "It lowers its head and marches straight through, with a line of small ants close behind.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_05_m5",
+    "name": "Leaf Riders",
+    "kind": "summon",
+    "power": 28,
+    "cost": 26,
+    "cool": 12,
+    "range": 18,
+    "text": "Three tiny guards jump off the banner on scraps of leaf and dive at the foe.",
+    "stage": 3
+   },
+   {
+    "id": "leaf_05_m6",
+    "name": "Mushroom Beds",
+    "kind": "pool",
+    "power": 26,
+    "cost": 24,
+    "cool": 10,
+    "range": 12,
+    "text": "It stamps the ground soft and pale fungus grows, tangling every foot that steps in it.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "leaf_05_f",
+   "name": "Harvest Day",
+   "kind": "slash",
+   "power": 78,
+   "cost": 60,
+   "cool": 29,
+   "range": 14,
+   "text": "The whole colony pours past in one green river, and when it is gone the arena is trimmed bare.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Secadot",
+    "look": "A round brown ant with stubby jaws, carrying a leaf scrap three times too big for it."
+   },
+   {
+    "name": "Secatine",
+    "look": "A thin, eager worker with bark plates on its shoulders, thorns coming through on its jaws and a torn leaf for a flag."
+   },
+   {
+    "name": "Secatour",
+    "look": "A proud mahogany soldier in bark armour, with huge thorn jaws and a leaf-blade banner standing over its back."
+   }
+  ]
+ },
+ {
+  "id": "leaf_06",
+  "name": "Frondagon",
+  "title": "the Garden Wall",
+  "regions": [
+   "Goldgrass Plains",
+   "Elderwood"
+  ],
+  "time": "day",
+  "temper": "calm",
+  "story": "Farmers at the edge of the Goldgrass Plains could not keep the wind off their seedlings. Then one evening a green wall walked up, turned sideways and lay down. It stayed until the harvest, and glowed at night like windows in a house. Nobody saw it leave, but the farm children found a five-pointed footprint with a sunflower in it. Every spring they lay out ferns and hope, and somewhere out in the grass Frondagon is hoping that it will be asked again.",
+  "personality": "It chews while it thinks and it thinks for a long time. A butterfly on its nose is enough to stop it completely, and it will go cross-eyed to look.",
+  "motion": "The back legs are much longer than the front, so it walks with high rolling hips and its small head close to the ground. Idle the leaf plates tilt one after another to follow the sun, and to fight it turns its back, plants its front feet and swings the thorn tail in a flat arc.",
+  "ring": {
+   "look": "Broad glowing leaves stand up side by side along the band and open like a half sun when it is worn.",
+   "motif": "fan of leaf plates"
+  },
+  "colors": [
+   "#3f9e6a",
+   "#a8dc3a",
+   "#d6378f",
+   "#f3f0b8",
+   "#24523c"
+  ],
+  "food": "Forest Salad",
+  "size": 7,
+  "stats": {
+   "hp": 138,
+   "atk": 24,
+   "def": 20,
+   "spd": 4.5
+  },
+  "moves": [
+   {
+    "id": "leaf_06_m1",
+    "name": "Fern Crop",
+    "kind": "bite",
+    "power": 15,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 3.6,
+    "text": "The small beak tears up a mouthful of ground, roots and all.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_06_m2",
+    "name": "Four Thorn Swing",
+    "kind": "slash",
+    "power": 20,
+    "cost": 14,
+    "cool": 4,
+    "range": 7,
+    "text": "It turns its back, and four long tail thorns whip past at knee height.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_06_m3",
+    "name": "Bask",
+    "kind": "heal",
+    "power": 30,
+    "cost": 20,
+    "cool": 13,
+    "range": 0,
+    "text": "Every plate turns to face the sun and light runs down the veins into its body.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_06_m4",
+    "name": "Plate Flash",
+    "kind": "burst",
+    "power": 26,
+    "cost": 20,
+    "cool": 8,
+    "range": 10,
+    "text": "The magenta edges blush bright, and all the plates flash at once.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_06_m5",
+    "name": "Shed Blades",
+    "kind": "volley",
+    "power": 32,
+    "cost": 26,
+    "cool": 9,
+    "range": 20,
+    "text": "Six leaf plates lift off its back, spin up and fly out like great green blades.",
+    "stage": 3
+   },
+   {
+    "id": "leaf_06_m6",
+    "name": "Rolling Hillside",
+    "kind": "charge",
+    "power": 36,
+    "cost": 28,
+    "cool": 10,
+    "range": 16,
+    "text": "It puts its head down, and seven metres of dinosaur go through whatever was there.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "leaf_06_f",
+   "name": "Green Half Sun",
+   "kind": "beam",
+   "power": 86,
+   "cost": 60,
+   "cool": 32,
+   "range": 28,
+   "text": "All its plates spread into half a sun and pour one long beam of leaf light across the field.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Frondling",
+    "look": "A tubby green hatchling with a double row of tiny round sprouts and a soft, harmless tail."
+   },
+   {
+    "name": "Frondarm",
+    "look": "A bow-legged youngster with uneven leaf plates, some flopping over, and two thorns on a tail it is very proud of."
+   },
+   {
+    "name": "Frondagon",
+    "look": "A vast jade dinosaur with giant glowing leaf plates edged in magenta, a flower-dotted hide and four long tail thorns."
+   }
+  ]
+ },
+ {
+  "id": "leaf_07",
+  "name": "Mangolier",
+  "title": "the Fruit Seller of the Canopy",
+  "regions": [
+   "Elderwood",
+   "Bloomvale"
+  ],
+  "time": "day",
+  "temper": "curious",
+  "story": "A mango stone, dropped from high up, hit the mayor of Bloomvale on the hat. The next year there was a mango tree in the middle of the market square, and nobody dared to move it. Mangolier says it was an accident. It has had the same accident with papaya, guava and one very large jackfruit, always exactly where the street needed some shade. It is keeping one seed under its tongue for a place that has no trees at all.",
+  "personality": "It greets you by tossing something in the air and catching it, and is offended if you do not clap. It tilts its head right over to look at you with one eye, then the other.",
+  "motion": "It hops with both feet together, the big beak nodding a beat behind the body, and flies in quick flaps and long dips. Idle it throws a berry, snaps it and swallows with its head back, and it fights with its beak like a fencer: tap, tap, then a hard swipe.",
+  "ring": {
+   "look": "Thin slices of orange, kiwi and star fruit overlap round the band like glass, and it smells faintly of summer.",
+   "motif": "ring of fruit slices"
+  },
+  "colors": [
+   "#1f3b2a",
+   "#ff9d2e",
+   "#ff5f86",
+   "#c7e04b",
+   "#fff1c9"
+  ],
+  "food": "Sun Melon",
+  "size": 1.2,
+  "stats": {
+   "hp": 102,
+   "atk": 25,
+   "def": 12,
+   "spd": 9.5
+  },
+  "moves": [
+   {
+    "id": "leaf_07_m1",
+    "name": "Bill Fence",
+    "kind": "slash",
+    "power": 11,
+    "cost": 0,
+    "cool": 0.7,
+    "range": 3,
+    "text": "The bright beak taps left, taps right, then cuts straight across.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_07_m2",
+    "name": "Fruit Toss",
+    "kind": "bolt",
+    "power": 15,
+    "cost": 10,
+    "cool": 2.6,
+    "range": 22,
+    "text": "It flips a mango off its beak and bats it at the target with a splash of juice.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_07_m3",
+    "name": "Cool Bill",
+    "kind": "heal",
+    "power": 26,
+    "cost": 18,
+    "cool": 12,
+    "range": 0,
+    "text": "Heat shimmers off the great beak and its feathers settle fresh and bright.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_07_m4",
+    "name": "Pulp Slick",
+    "kind": "pool",
+    "power": 20,
+    "cost": 18,
+    "cool": 8,
+    "range": 16,
+    "text": "It squashes a papaya over the ground, and everybody who runs through it slides.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_07_m5",
+    "name": "Palm Fan",
+    "kind": "wave",
+    "power": 28,
+    "cost": 22,
+    "cool": 8,
+    "range": 14,
+    "text": "Two beats of its palm-leaf wings send out a warm green gust.",
+    "stage": 3
+   },
+   {
+    "id": "leaf_07_m6",
+    "name": "Stone Drop",
+    "kind": "rain",
+    "power": 30,
+    "cost": 26,
+    "cool": 9,
+    "range": 18,
+    "text": "From high overhead it opens its beak and lets a dozen hard seeds fall.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "leaf_07_f",
+   "name": "Market Day",
+   "kind": "burst",
+   "power": 70,
+   "cost": 60,
+   "cool": 28,
+   "range": 16,
+   "text": "It juggles one of every fruit there is, faster and faster, and then drops the lot.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Mangopip",
+    "look": "A ball of dark fluff with a stubby yellow beak like an unripe mango and very serious eyebrows."
+   },
+   {
+    "name": "Mangoloon",
+    "look": "A scruffy young bird whose beak has grown before the rest of it, with green, orange and pink arriving in stripes."
+   },
+   {
+    "name": "Mangolier",
+    "look": "A glossy toucan with a huge beak striped like tropical fruit, palm-leaf wings and a crest of pink flowers."
+   }
+  ]
+ },
+ {
+  "id": "leaf_08",
+  "name": "Lilimere",
+  "title": "the Pond Keeper",
+  "regions": [
+   "Mirefen",
+   "Coral Shallows"
+  ],
+  "time": "any",
+  "temper": "calm",
+  "story": "A ferryman on the brown channels of Mirefen kept finding lost things on his jetty: a shoe, a doll, once a sleeping cow. He stayed up one night with a lantern. A pond came round the bend, lilies and frogs and all, and gently put down a hat. Lilimere lost her own calf in a flood once and found him again on the third day. She has been bringing things back ever since, because she knows how the first two days feel.",
+  "personality": "She hums to anything small and turns on her side to show it her belly. If you shout she simply sinks, and comes back up when you are ready to be polite.",
+  "motion": "It moves by one slow beat of the round tail and then a long quiet glide, steering with its flippers, and walks on their tips across the bottom. Idle it rolls over with a sigh while the lilies stay upright, and it attacks by rolling its weight into the water so the swell does the work.",
+  "ring": {
+   "look": "A ring of flat lily pads that float a finger's width above the hand, with one pink flower that closes at night.",
+   "motif": "floating lilies"
+  },
+  "colors": [
+   "#7d9484",
+   "#f19cc0",
+   "#ffffff",
+   "#5fa35a",
+   "#ffe28a"
+  ],
+  "food": "Kelp Rolls",
+  "size": 4.2,
+  "stats": {
+   "hp": 140,
+   "atk": 18,
+   "def": 17,
+   "spd": 6.5
+  },
+  "moves": [
+   {
+    "id": "leaf_08_m1",
+    "name": "Flipper Pat",
+    "kind": "slam",
+    "power": 12,
+    "cost": 0,
+    "cool": 1.1,
+    "range": 3.4,
+    "text": "A broad flipper comes down with a soft, very heavy slap.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_08_m2",
+    "name": "Lily Raft",
+    "kind": "heal",
+    "power": 28,
+    "cost": 16,
+    "cool": 10,
+    "range": 8,
+    "text": "A round of lily pads floats out, and whoever stands on it feels better.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_08_m3",
+    "name": "Reed Whiskers",
+    "kind": "grab",
+    "power": 20,
+    "cost": 16,
+    "cool": 7,
+    "range": 7,
+    "text": "Long reed whiskers wrap around the target and hold it kindly but firmly.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_08_m4",
+    "name": "Barrel Turn",
+    "kind": "shield",
+    "power": 32,
+    "cost": 20,
+    "cool": 10,
+    "range": 0,
+    "text": "It rolls over, and the lily meadow on its back swings round to take the blow.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_08_m5",
+    "name": "Meadow Swell",
+    "kind": "wave",
+    "power": 28,
+    "cost": 24,
+    "cool": 8,
+    "range": 16,
+    "text": "One beat of the tail lifts a long green wave full of petals.",
+    "stage": 3
+   },
+   {
+    "id": "leaf_08_m6",
+    "name": "Seagrass Bed",
+    "kind": "trap",
+    "power": 26,
+    "cost": 22,
+    "cool": 9,
+    "range": 14,
+    "text": "Ribbons of seagrass stand up out of the ground and lean in around the target.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "leaf_08_f",
+   "name": "The Whole Lagoon",
+   "kind": "pool",
+   "power": 68,
+   "cost": 60,
+   "cool": 32,
+   "range": 20,
+   "text": "The arena fills with clear water and lilies, friends float, and the rest find out how deep it is.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Lilibob",
+    "look": "A small grey calf like a rolled-up pillow, with one lily pad on its head for a hat."
+   },
+   {
+    "name": "Lilifloe",
+    "look": "A plump, clumsy swimmer with a patchy raft of pads on its back and whiskers like young reeds."
+   },
+   {
+    "name": "Lilimere",
+    "look": "A great gentle sea cow with a whole water-lily meadow on her back, reed whiskers and wise little eyes."
+   }
+  ]
+ },
+ {
+  "id": "leaf_09",
+  "name": "Bambudao",
+  "title": "the Grandmaster of the Grove",
+  "regions": [
+   "Elderwood",
+   "Frostmantle"
+  ],
+  "time": "day",
+  "temper": "calm",
+  "story": "High on the green side of Frostmantle there is a school with no walls and one teacher, and the teacher is eating. A swordsman climbed up to challenge the grandmaster and waited three hours for the meal to end. By then he had watched one hundred stalks snapped clean at the joint, and he put down his sword and asked for a lesson. Bambudao has nine students now. It would like a tenth, but only one who brings his own lunch.",
+  "personality": "It never hurries and never misses, and it bows before a fight with its mouth full. Praise makes it roll over backwards with its feet in the air.",
+  "motion": "It strolls with a pigeon-toed roll, sits down with a thump and eats with its back against anything. In a fight all that softness turns into circles: a forward roll, a handstand, a kick from upside down, and the staff arrives last.",
+  "ring": {
+   "look": "Three thin strips of bamboo plaited into a hoop, polished by years of paws, with a jade bead at the knot.",
+   "motif": "plaited bamboo hoop"
+  },
+  "colors": [
+   "#f5efdc",
+   "#22402c",
+   "#4fae7a",
+   "#a7d36a",
+   "#8a6a3c"
+  ],
+  "food": "Forest Salad",
+  "size": 2.6,
+  "stats": {
+   "hp": 124,
+   "atk": 27,
+   "def": 16,
+   "spd": 6
+  },
+  "moves": [
+   {
+    "id": "leaf_09_m1",
+    "name": "Staff Form One",
+    "kind": "slash",
+    "power": 14,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 3.8,
+    "text": "The bamboo staff turns once in its paw and knocks the target aside.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_09_m2",
+    "name": "Forward Roll",
+    "kind": "dash",
+    "power": 12,
+    "cost": 10,
+    "cool": 3.5,
+    "range": 9,
+    "text": "It tucks in its head and rolls through like a very heavy ball.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_09_m3",
+    "name": "Snack Break",
+    "kind": "heal",
+    "power": 32,
+    "cost": 20,
+    "cool": 13,
+    "range": 0,
+    "text": "It sits down in the middle of the fight and eats a stalk from end to end.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_09_m4",
+    "name": "Stalk Cage",
+    "kind": "trap",
+    "power": 22,
+    "cost": 18,
+    "cool": 8,
+    "range": 15,
+    "text": "Bamboo shoots up in a tight ring and the target stands behind bars.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_09_m5",
+    "name": "Handstand Kick",
+    "kind": "slam",
+    "power": 34,
+    "cost": 26,
+    "cool": 8,
+    "range": 5,
+    "text": "It goes up on its front paws and brings both back feet down like an axe.",
+    "stage": 3
+   },
+   {
+    "id": "leaf_09_m6",
+    "name": "Form Without Form",
+    "kind": "buff",
+    "power": 0,
+    "cost": 22,
+    "cool": 15,
+    "range": 0,
+    "text": "It closes its eyes, breathes out, and jade light gathers round its paws and staff.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "leaf_09_f",
+   "name": "Grove of a Hundred Staffs",
+   "kind": "rain",
+   "power": 78,
+   "cost": 60,
+   "cool": 30,
+   "range": 18,
+   "text": "It plants its staff, bows, and a hundred stalks of bamboo come down like spears in a perfect circle.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Bambud",
+    "look": "A soft cream cub with jade smudges round the eyes, chewing on the bamboo shoot it is meant to be training with."
+   },
+   {
+    "name": "Bambrawl",
+    "look": "A stocky, scruffy youngster with one leaf shoulder pad, a cracked practice pole and more courage than balance."
+   },
+   {
+    "name": "Bambudao",
+    "look": "A broad, calm giant with a moss cape, bamboo-stalk staff arms, a leaf crown and deep jade eye patches."
+   }
+  ]
+ },
+ {
+  "id": "leaf_10",
+  "name": "Quercurl",
+  "title": "the Planter of Oaks",
+  "regions": [
+   "Elderwood",
+   "The Old Empire"
+  ],
+  "time": "day",
+  "temper": "curious",
+  "story": "Quercurl buried a thousand acorns in the courts of the Old Empire and remembered six. The rest became an oak wood that lifts the marble floors and holds up the walls that were about to fall. Scholars think an emperor planned it. The squirrel has heard this and is furious, because somewhere under all those trees is the very first acorn it ever hid, and it was the best one. It is still digging.",
+  "personality": "It starts four things at once and then forgets them all to stare at you. It pats the ground after it hides something, and pats it again if you watched.",
+  "motion": "It moves in bursts, a dash and a dead stop, and goes round tree trunks in a spiral so that you never see where it is. Idle it flicks its huge tail in quick waves and turns an acorn in its paws, and it attacks by spinning so that the tail lands before the body does.",
+  "ring": {
+   "look": "A fern frond rolls round into a spiral with an acorn cup as the setting, and the acorn inside is a different one every day.",
+   "motif": "rolled fern tail"
+  },
+  "colors": [
+   "#b5522b",
+   "#4f9a3a",
+   "#8a5a2e",
+   "#f4d9a6",
+   "#d7e86a"
+  ],
+  "food": "Ember Nuts",
+  "size": 1.5,
+  "stats": {
+   "hp": 94,
+   "atk": 27,
+   "def": 11,
+   "spd": 10
+  },
+  "moves": [
+   {
+    "id": "leaf_10_m1",
+    "name": "Acorn Shot",
+    "kind": "bolt",
+    "power": 12,
+    "cost": 0,
+    "cool": 0.7,
+    "range": 18,
+    "text": "It kicks an acorn off the ground and hits you between the eyes.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_10_m2",
+    "name": "Trunk Spiral",
+    "kind": "dash",
+    "power": 0,
+    "cost": 8,
+    "cool": 2.4,
+    "range": 10,
+    "text": "It races round an invisible tree and comes out on the other side of you.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_10_m3",
+    "name": "Tail Flick",
+    "kind": "slash",
+    "power": 20,
+    "cost": 14,
+    "cool": 4,
+    "range": 4.5,
+    "text": "The great fern tail snaps like a whip with oak leaves on the end.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_10_m4",
+    "name": "False Cache",
+    "kind": "trap",
+    "power": 24,
+    "cost": 16,
+    "cool": 7,
+    "range": 12,
+    "text": "It pretends to bury a nut, pats the earth, and thorny roots wait underneath.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_10_m5",
+    "name": "Full Cheeks",
+    "kind": "volley",
+    "power": 30,
+    "cost": 24,
+    "cool": 7,
+    "range": 20,
+    "text": "It stuffs its cheeks until its eyes bulge and fires the lot in one burst.",
+    "stage": 3
+   },
+   {
+    "id": "leaf_10_m6",
+    "name": "Quick Oak",
+    "kind": "summon",
+    "power": 28,
+    "cost": 26,
+    "cool": 12,
+    "range": 14,
+    "text": "An acorn hits the ground, and a young oak shoots up swinging its branches.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "leaf_10_f",
+   "name": "Every One I Ever Hid",
+   "kind": "burst",
+   "power": 74,
+   "cost": 60,
+   "cool": 28,
+   "range": 18,
+   "text": "The ground bulges in a thousand places, and every acorn it ever forgot comes up at once.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Querk",
+    "look": "A tiny red kitten of a squirrel wearing half an acorn shell as a helmet, with a tail like one curled fern."
+   },
+   {
+    "name": "Querkit",
+    "look": "A skinny, fast youngster with a tail too big to steer, cheeks full and a dented acorn cap."
+   },
+   {
+    "name": "Quercurl",
+    "look": "A quick, clever russet squirrel in acorn armour with a gigantic tail of ferns and oak leaves."
+   }
+  ]
+ },
+ {
+  "id": "leaf_11",
+  "name": "Chiselm",
+  "title": "the River Carpenter",
+  "regions": [
+   "Elderwood",
+   "The Old Empire"
+  ],
+  "time": "night",
+  "temper": "proud",
+  "story": "The canals of the Old Empire should have dried up long ago, because the last engineer left in a hurry. On the night he went, Chiselm heard the sound of running water and could not stand it. It has mended every gate, lock and bridge since, out of whole trees, with no nails. It checks the joints by moonlight and sighs at the emperor's work. One day somebody will ask who built all this, and it has already carved its name, very small, where they should look.",
+  "personality": "It knocks on everything to hear if it is solid, including you. A crooked fence makes its whiskers twitch until it has fixed it.",
+  "motion": "It waddles on land with its flat tail dragging, but in water it swims smooth and straight with the tail as a rudder. Idle it sits up, turns a stick in its paws and gnaws it like corn, and before each attack it slaps the tail down once so everyone knows that it is serious.",
+  "ring": {
+   "look": "A polished slice of tree with every year-ring showing, cut through the middle to fit a finger.",
+   "motif": "tree rings"
+  },
+  "colors": [
+   "#5f3d26",
+   "#e8832b",
+   "#7d9a45",
+   "#d9b48a",
+   "#33231a"
+  ],
+  "food": "Red Roots",
+  "size": 1.8,
+  "stats": {
+   "hp": 116,
+   "atk": 26,
+   "def": 20,
+   "spd": 6
+  },
+  "moves": [
+   {
+    "id": "leaf_11_m1",
+    "name": "Chisel Bite",
+    "kind": "bite",
+    "power": 15,
+    "cost": 0,
+    "cool": 1,
+    "range": 2.8,
+    "text": "Two orange teeth go in and take out a clean chip.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_11_m2",
+    "name": "Tail Slap",
+    "kind": "wave",
+    "power": 16,
+    "cost": 12,
+    "cool": 4,
+    "range": 9,
+    "text": "The flat tail cracks down, and the shock runs through mud and water alike.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_11_m3",
+    "name": "Lodge Wall",
+    "kind": "shield",
+    "power": 36,
+    "cost": 20,
+    "cool": 11,
+    "range": 0,
+    "text": "Logs stack up around it with a rattle, every joint tight.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_11_m4",
+    "name": "Sharp Stakes",
+    "kind": "trap",
+    "power": 24,
+    "cost": 18,
+    "cool": 7,
+    "range": 13,
+    "text": "It gnaws a row of branches to points and sets them in the ground, leaning your way.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_11_m5",
+    "name": "Mind The Tree",
+    "kind": "slam",
+    "power": 36,
+    "cost": 26,
+    "cool": 9,
+    "range": 14,
+    "text": "Three quick bites, a creak, and a whole tree falls in a straight line.",
+    "stage": 3
+   },
+   {
+    "id": "leaf_11_m6",
+    "name": "Log Drive",
+    "kind": "charge",
+    "power": 30,
+    "cost": 24,
+    "cool": 8,
+    "range": 16,
+    "text": "It jumps on a rolling log and steers it downhill, even where there is no hill.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "leaf_11_f",
+   "name": "The Dam Lets Go",
+   "kind": "wave",
+   "power": 80,
+   "cost": 60,
+   "cool": 31,
+   "range": 24,
+   "text": "It pulls one stick from a dam behind it, and the whole river arrives with the timber.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Chipkit",
+    "look": "A chubby brown kit with two tiny orange teeth, dragging one stick with great effort."
+   },
+   {
+    "name": "Chiselet",
+    "look": "A sturdy young builder with bark on its forearms, sawdust in its fur and half-finished rings on its tail."
+   },
+   {
+    "name": "Chiselm",
+    "look": "A broad carpenter with chisel teeth, gauntlets made of logs, moss on its shoulders and a tail like a slice of old tree."
+   }
+  ]
+ },
+ {
+  "id": "leaf_12",
+  "name": "Eucalull",
+  "title": "the Keeper of Naps",
+  "regions": [
+   "Elderwood",
+   "Goldgrass Plains"
+  ],
+  "time": "night",
+  "temper": "shy",
+  "story": "On the edge of the Goldgrass Plains stands one gum tree where nobody has ever had a bad dream. Shepherds bring their crying babies there, and once a general slept under it for a week and called off his war. High up in the leaves Eucalull was asleep the entire time. It breathes in worry with the evening air and breathes out mint. It has only one bad dream of its own, that the tree is empty, and so it always goes to sleep holding on to somebody.",
+  "personality": "It opens one eye, decides that you are fine, and closes it again. When it is frightened it does not run, it takes hold of the nearest thing and squeezes.",
+  "motion": "On the ground it bounds in a clumsy, bow-legged gallop, but in a tree it climbs in strong hugging jumps. Idle it falls asleep in the middle of chewing and slowly tips over, and its attack starts as a nap: the ears lift, the chest fills, and out comes a bellow far too deep for its size.",
+  "ring": {
+   "look": "One long eucalyptus leaf bent into a hoop, cool to the touch, with a small bear-shaped knot holding on to it.",
+   "motif": "hugged leaf hoop"
+  },
+  "colors": [
+   "#8fa9a3",
+   "#f2f5ef",
+   "#a9e0c3",
+   "#4d7a6b",
+   "#d99a8f"
+  ],
+  "food": "Forest Salad",
+  "size": 1.3,
+  "stats": {
+   "hp": 116,
+   "atk": 22,
+   "def": 15,
+   "spd": 7.5
+  },
+  "moves": [
+   {
+    "id": "leaf_12_m1",
+    "name": "Sleepy Swipe",
+    "kind": "slash",
+    "power": 12,
+    "cost": 0,
+    "cool": 1,
+    "range": 2.8,
+    "text": "One paw swings out from under a yawn with five hooked claws on it.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_12_m2",
+    "name": "Leaf Step",
+    "kind": "dash",
+    "power": 0,
+    "cost": 10,
+    "cool": 3,
+    "range": 8,
+    "text": "It nods off, falls through a drift of leaves and wakes up somewhere better.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_12_m3",
+    "name": "Mint Fog",
+    "kind": "pool",
+    "power": 20,
+    "cost": 18,
+    "cool": 8,
+    "range": 14,
+    "text": "It breathes out a cool blue-green cloud, and everyone inside grows heavy-eyed.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_12_m4",
+    "name": "Tight Hug",
+    "kind": "grab",
+    "power": 24,
+    "cost": 18,
+    "cool": 7,
+    "range": 3,
+    "text": "It wraps all four paws around the target and simply does not let go.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_12_m5",
+    "name": "Deep Bellow",
+    "kind": "wave",
+    "power": 30,
+    "cost": 24,
+    "cool": 9,
+    "range": 14,
+    "text": "Its chest fills and a huge rumbling snore rolls over the ground.",
+    "stage": 3
+   },
+   {
+    "id": "leaf_12_m6",
+    "name": "Vine Hammock",
+    "kind": "heal",
+    "power": 36,
+    "cost": 26,
+    "cool": 14,
+    "range": 0,
+    "text": "Vines knot themselves into a hammock, and it swings there while its wounds close.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "leaf_12_f",
+   "name": "Everyone Else Sleeps",
+   "kind": "wave",
+   "power": 68,
+   "cost": 60,
+   "cool": 31,
+   "range": 20,
+   "text": "Night falls in the middle of the arena, the leaves whisper, and one by one all its enemies lie down.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Eucajoey",
+    "look": "A fluffy grey joey with leaf-shaped ears bigger than its face, always holding on to something."
+   },
+   {
+    "name": "Eucadoze",
+    "look": "A drowsy, long-armed youngster with a white bib, a droopy leaf blanket and pale rings growing round its eyes."
+   },
+   {
+    "name": "Eucalull",
+    "look": "A soft blue-green koala with huge leaf ears, sleeping-mask markings and a hammock of living vines."
+   }
+  ]
+ },
+ {
+  "id": "leaf_L1",
+  "name": "Thresholm",
+  "title": "the Door in the Wood",
+  "regions": [
+   "Elderwood"
+  ],
+  "time": "any",
+  "temper": "calm",
+  "story": "The first door in the world grew by itself, in the trunk of an oak, long before there were houses. People who had lost their way walked through it and came out at home, whichever home that was. When towns were built, fewer people came, and the tree took its roots out of the ground and went to look for them. It has walked for a thousand years with birds, bridges and one small village in its branches. Thresholm has let everybody through except itself, and it would like somebody to hold the door.",
+  "personality": "It speaks by creaking and waits a season for the answer. Owls sit on its brows and turn their heads when it turns its eyes.",
+  "motion": "Each step is a slow uprooting: roots pull free, swing forward dripping earth, and take hold again. Idle its crown breathes in and out and lights go on in the windows among its branches, and it strikes by leaning, so that the whole top of the forest comes down behind one long arm.",
+  "ring": {
+   "look": "A living hoop of oak with a tiny arched doorway in it, and if you look through you see a place you know.",
+   "motif": "doorway in the trunk"
+  },
+  "colors": [
+   "#6b4e34",
+   "#a9b83c",
+   "#fbf4e6",
+   "#4c7a34",
+   "#e9c46a"
+  ],
+  "food": "Goldgrass Apple",
+  "size": 9,
+  "stats": {
+   "hp": 210,
+   "atk": 40,
+   "def": 30,
+   "spd": 6
+  },
+  "moves": [
+   {
+    "id": "leaf_L1_m1",
+    "name": "Root Stride",
+    "kind": "slam",
+    "power": 24,
+    "cost": 0,
+    "cool": 1.4,
+    "range": 7,
+    "text": "A root as thick as a bridge swings forward and comes down.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_L1_m2",
+    "name": "Open Door",
+    "kind": "dash",
+    "power": 0,
+    "cost": 14,
+    "cool": 6,
+    "range": 20,
+    "text": "A doorway of light opens in its trunk, and it steps out of another one across the field.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_L1_m3",
+    "name": "Owls At Dusk",
+    "kind": "summon",
+    "power": 34,
+    "cost": 24,
+    "cool": 11,
+    "range": 22,
+    "text": "Leaf owls lift off its brows without a sound and dive one after another.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_L1_m4",
+    "name": "A Thousand Rings",
+    "kind": "shield",
+    "power": 60,
+    "cost": 28,
+    "cool": 14,
+    "range": 0,
+    "text": "Its bark closes over, and a new glowing year-ring appears for each second it holds.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_L1_m5",
+    "name": "Crown Fall",
+    "kind": "rain",
+    "power": 46,
+    "cost": 34,
+    "cool": 11,
+    "range": 22,
+    "text": "It shakes its head, and branches, blossom and somebody's garden gate rain down.",
+    "stage": 3
+   },
+   {
+    "id": "leaf_L1_m6",
+    "name": "Paths That Move",
+    "kind": "trap",
+    "power": 42,
+    "cost": 30,
+    "cool": 11,
+    "range": 18,
+    "text": "The ground itself turns, and roots carry the target back to where it started.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "leaf_L1_f",
+   "name": "Everybody Home",
+   "kind": "beam",
+   "power": 112,
+   "cost": 70,
+   "cool": 34,
+   "range": 30,
+   "text": "The door in its trunk swings wide, and the light of every home there ever was comes out of it.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Thresprig",
+    "look": "A knee-high sapling with two leaves, round knothole eyes and a hole in its trunk just big enough for a mouse."
+   },
+   {
+    "name": "Threstave",
+    "look": "A tall, creaky young tree with stilt roots it does not trust yet, one nest in its hair and an arch opening in its trunk."
+   },
+   {
+    "name": "Thresholm",
+    "look": "A walking thousand-year oak with an owl-old face, a crown the size of a village, root feet and a glowing doorway grown through its trunk."
+   }
+  ]
+ },
+ {
+  "id": "leaf_L2",
+  "name": "Trillimaw",
+  "title": "the Three Polite Mouths",
+  "regions": [
+   "Mirefen"
+  ],
+  "time": "day",
+  "temper": "fierce",
+  "story": "Deep in the bog of Mirefen the soil is so poor that the flowers have to hunt. One grew three heads, and they argued about dinner until they had learned to talk. Left counts, Middle decides and Right says sorry afterwards. A prince once picked the pink one for his wedding, and only his boots went home. All Trillimaw truly wants is for someone to sit with it in the evening and not touch anything.",
+  "personality": "Its three heads never look at the same thing, and when they do, you should run. It is very courteous: it always waits for the second touch.",
+  "motion": "It pads low and quick on thorn feet with the three necks swaying in slow circles like snakes to a flute. Idle the open mouths breathe out sweet mist and the long lashes count each fly that lands, and then a head that was perfectly still is shut, with nothing in between.",
+  "ring": {
+   "look": "Three small red traps set in a circle with their lashes locked together, and they open a little when food is near.",
+   "motif": "three snapping traps"
+  },
+  "colors": [
+   "#9ad23a",
+   "#c2193f",
+   "#ff86b8",
+   "#2f5a22",
+   "#fff0a8"
+  ],
+  "food": "Swamp Pickle",
+  "size": 6.5,
+  "stats": {
+   "hp": 178,
+   "atk": 46,
+   "def": 20,
+   "spd": 9
+  },
+  "moves": [
+   {
+    "id": "leaf_L2_m1",
+    "name": "First Touch",
+    "kind": "bite",
+    "power": 22,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 5,
+    "text": "One flower head snaps down, and red lashes lock across it.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_L2_m2",
+    "name": "Sweet Mist",
+    "kind": "pool",
+    "power": 18,
+    "cost": 14,
+    "cool": 7,
+    "range": 16,
+    "text": "Pink nectar drips from its lips into a puddle that is very hard to walk away from.",
+    "stage": 1
+   },
+   {
+    "id": "leaf_L2_m3",
+    "name": "Second Touch",
+    "kind": "grab",
+    "power": 36,
+    "cost": 24,
+    "cool": 8,
+    "range": 9,
+    "text": "A trap that seemed to be asleep shuts around the target and lifts it off the ground.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_L2_m4",
+    "name": "Thorn Runner",
+    "kind": "dash",
+    "power": 26,
+    "cost": 18,
+    "cool": 5,
+    "range": 15,
+    "text": "Its vines sink into the bog and it bursts out again right beside its prey.",
+    "stage": 2
+   },
+   {
+    "id": "leaf_L2_m5",
+    "name": "Red Throats",
+    "kind": "beam",
+    "power": 48,
+    "cost": 32,
+    "cool": 10,
+    "range": 24,
+    "text": "All three mouths open wide and three crimson beams twist into one.",
+    "stage": 3
+   },
+   {
+    "id": "leaf_L2_m6",
+    "name": "Locked Lashes",
+    "kind": "trap",
+    "power": 44,
+    "cost": 30,
+    "cool": 10,
+    "range": 16,
+    "text": "Giant traps lie open in the grass, and each one closes with the sound of a gate.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "leaf_L2_f",
+   "name": "One Polite Moment",
+   "kind": "bite",
+   "power": 116,
+   "cost": 70,
+   "cool": 33,
+   "range": 12,
+   "text": "A trap as wide as the arena opens under everybody, waits one polite moment, and closes.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Trillibud",
+    "look": "A little potted-looking sprout on four thorn paws with a single pink mouth and one very hungry smile."
+   },
+   {
+    "name": "Trillisnap",
+    "look": "A leggy vine beast with two grown heads that quarrel and a third still shut in its bud."
+   },
+   {
+    "name": "Trillimaw",
+    "look": "A sleek plant dragon of green vines and thorn feet, with three crimson flower-trap heads on long swaying necks."
+   }
+  ]
+ }
+]

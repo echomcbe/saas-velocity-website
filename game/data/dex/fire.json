@@ -1,0 +1,1749 @@
+[
+ {
+  "id": "fire_01",
+  "name": "Pyraxis",
+  "title": "the Keeper of the Crater",
+  "regions": [
+   "Cinderhorn"
+  ],
+  "time": "any",
+  "temper": "proud",
+  "story": "Every dawn the sun climbs over the rim of Cinderhorn, and every dawn Pyraxis takes it personally. One morning it flew up to settle the matter and came home with both wings burning in perfect circles. It has guarded the crater ever since, sure that the sun will one day come down for a second round. It would hate to be asleep when that happens.",
+  "personality": "It lifts its chin before it looks at you, and it only bows to people who do not step back. When it thinks it is alone, it turns one wing towards the light to admire the wheel on it.",
+  "motion": "It walks low and heavy like a big cat, wings folded and tail swinging for balance, with sparks dropping from each footstep. At rest it slowly opens one wing until the fire wheel makes a full turn; to attack it rears on its back legs, throws its neck back and pours out fire in one long line.",
+  "ring": {
+   "look": "A black glass band split by glowing seams, with two small wheels of fire that spin on either side of an ivory horn.",
+   "motif": "a wheel of fire on each wing"
+  },
+  "colors": [
+   "#1b1416",
+   "#a3182b",
+   "#ff6a1f",
+   "#ffc45a",
+   "#efe3c8"
+  ],
+  "food": "charred mountain ore",
+  "size": 5.5,
+  "stats": {
+   "hp": 112,
+   "atk": 30,
+   "def": 13,
+   "spd": 6
+  },
+  "moves": [
+   {
+    "id": "fire_01_m1",
+    "name": "Seam Bite",
+    "kind": "bite",
+    "power": 15,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 3.5,
+    "text": "It snaps forward and the cracks between its plates flash white as the jaws close.",
+    "stage": 1
+   },
+   {
+    "id": "fire_01_m2",
+    "name": "Cinder Cough",
+    "kind": "bolt",
+    "power": 16,
+    "cost": 12,
+    "cool": 3,
+    "range": 24,
+    "text": "A fat orange cinder leaves its throat with a thump and bursts where it lands.",
+    "stage": 1
+   },
+   {
+    "id": "fire_01_m3",
+    "name": "Wheel Sparks",
+    "kind": "volley",
+    "power": 24,
+    "cost": 18,
+    "cool": 6,
+    "range": 22,
+    "text": "One wing wheel spins up to a blur and throws off a fan of six burning sparks.",
+    "stage": 2
+   },
+   {
+    "id": "fire_01_m4",
+    "name": "Rim Drop",
+    "kind": "slam",
+    "power": 28,
+    "cost": 20,
+    "cool": 7,
+    "range": 10,
+    "text": "It leaps, folds its wings and lands hard enough to crack the ground into glowing pieces.",
+    "stage": 2
+   },
+   {
+    "id": "fire_01_m5",
+    "name": "Glass Mantle",
+    "kind": "shield",
+    "power": 34,
+    "cost": 22,
+    "cool": 13,
+    "range": 0,
+    "text": "Fresh lava runs over its body and cools into a coat of black glass that shatters outward when struck.",
+    "stage": 3
+   },
+   {
+    "id": "fire_01_m6",
+    "name": "Crater Breath",
+    "kind": "beam",
+    "power": 38,
+    "cost": 30,
+    "cool": 11,
+    "range": 26,
+    "text": "Head down and wings wide, it pours a steady river of white-orange fire along the ground.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fire_01_f",
+   "name": "Second Sunrise",
+   "kind": "burst",
+   "power": 76,
+   "cost": 60,
+   "cool": 30,
+   "range": 18,
+   "text": "It climbs above the arena with both wheels blazing, joins them into one sun, and lets it fall.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Pyrkin",
+    "look": "A round-bellied hatch-sized dragon with stub horns, soft charcoal scales and wings too small to lift it, one faint orange spark curled on each."
+   },
+   {
+    "name": "Pyrakel",
+    "look": "Long legs and big feet arrive before the grace does; the scales harden into plates with glowing seams, and half a wheel burns on each wing."
+   },
+   {
+    "name": "Pyraxis",
+    "look": "Obsidian plates cover the whole body with fire in the seams, ringed horns form a crown, and a full wheel of fire turns on each burning wing."
+   }
+  ]
+ },
+ {
+  "id": "fire_02",
+  "name": "Onzaru",
+  "title": "the Hot Spring Monk",
+  "regions": [
+   "Frostmantle",
+   "Cinderhorn"
+  ],
+  "time": "any",
+  "temper": "calm",
+  "story": "There is one rule at the top spring in Frostmantle: nobody fights in the water. Onzaru made it on the night two rival hunting parties fell through the same snow bridge and had to share a single pool until morning. It sat down between them, dropped its beads in to keep the water hot, and said nothing at all. By sunrise they were passing round soup. Onzaru is still looking for someone who can sit quietly for longer than it can.",
+  "personality": "It blinks slowly, breathes out steam and answers most questions by moving over to make room. When it is annoyed it does not raise its voice; it stops counting its beads, and everybody notices.",
+  "motion": "It strolls on its knuckles with its robe of fur swaying, then sits upright with its hands on its knees like a bather. Idle, it rolls one coal bead between finger and thumb and lets out a long breath of steam; to attack it stands, turns its hip and strikes once with an open palm.",
+  "ring": {
+   "look": "A string of round black coals on a white cord, each one lit in turn as if somebody were counting them.",
+   "motif": "a string of glowing coal beads"
+  },
+  "colors": [
+   "#f4efe4",
+   "#c8402c",
+   "#2b2726",
+   "#ff8f4a"
+  ],
+  "food": "warm chestnuts",
+  "size": 1.4,
+  "stats": {
+   "hp": 125,
+   "atk": 21,
+   "def": 15,
+   "spd": 7
+  },
+  "moves": [
+   {
+    "id": "fire_02_m1",
+    "name": "Open Palm",
+    "kind": "slash",
+    "power": 13,
+    "cost": 0,
+    "cool": 0.8,
+    "range": 3,
+    "text": "A calm, straight palm strike leaves a glowing handprint hanging in the air.",
+    "stage": 1
+   },
+   {
+    "id": "fire_02_m2",
+    "name": "Flicked Bead",
+    "kind": "bolt",
+    "power": 15,
+    "cost": 10,
+    "cool": 2.5,
+    "range": 20,
+    "text": "It snaps one coal off the string with its thumb and the coal curves back to its hand.",
+    "stage": 1
+   },
+   {
+    "id": "fire_02_m3",
+    "name": "Bath Steam",
+    "kind": "heal",
+    "power": 24,
+    "cost": 18,
+    "cool": 10,
+    "range": 6,
+    "text": "It sits, a pool of warm water spreads under it, and steam closes the wounds of everyone beside it.",
+    "stage": 2
+   },
+   {
+    "id": "fire_02_m4",
+    "name": "Bead Lasso",
+    "kind": "grab",
+    "power": 22,
+    "cost": 18,
+    "cool": 7,
+    "range": 14,
+    "text": "The whole string swings out, loops round the foe and pulls it off its feet.",
+    "stage": 2
+   },
+   {
+    "id": "fire_02_m5",
+    "name": "Hundred Breaths",
+    "kind": "buff",
+    "power": 0,
+    "cost": 20,
+    "cool": 14,
+    "range": 0,
+    "text": "Eyes half shut, it breathes in and out while its skin glows a brighter red with every breath.",
+    "stage": 3
+   },
+   {
+    "id": "fire_02_m6",
+    "name": "Scalding Splash",
+    "kind": "wave",
+    "power": 32,
+    "cost": 26,
+    "cool": 10,
+    "range": 14,
+    "text": "It slaps the ground with both hands and a sheet of boiling water rushes forward.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fire_02_f",
+   "name": "The Spring Opens",
+   "kind": "pool",
+   "power": 66,
+   "cost": 60,
+   "cool": 30,
+   "range": 16,
+   "text": "Its beads sink into the earth in a circle and the whole ring erupts into hot springs and steam.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Onzi",
+    "look": "A ball of white fluff with a pink face and big ears, always damp, holding one warm coal in both hands like a snack."
+   },
+   {
+    "name": "Onzari",
+    "look": "Thin arms and a serious frown, with a short robe of fur it keeps tripping over and a string of six coals round its neck."
+   },
+   {
+    "name": "Onzaru",
+    "look": "Steam-white fur falls round it like a bathing robe, ember skin glows on the face and hands, and a full string of coal beads hangs across its chest."
+   }
+  ]
+ },
+ {
+  "id": "fire_03",
+  "name": "Brandavar",
+  "title": "the Fire Carrier",
+  "regions": [
+   "Goldgrass Plains",
+   "Sunscar Desert"
+  ],
+  "time": "day",
+  "temper": "fierce",
+  "story": "Farmers on Goldgrass will tell you that Brandavar starts fires, and that is true. What they leave out is the great fire, the one that would have taken every village on the plain if a hawk had not flown low in front of it with a burning stick. The strip it burned was bare by the time the big flames came, and they had nothing left to eat. Brandavar has carried a branch ever since so that one is always ready. It would like to hear somebody say thank you, just once.",
+  "personality": "Its head never stops moving, tilting left and right as it measures the wind. It will drop its branch at your feet, step back and stare at you until you understand that this is a present.",
+  "motion": "It hovers on tilted wings with its tail steering, then walks on the ground with a stiff, busy hop. Idle, it turns the burning hoop round in one foot and blows on it; to attack it folds both wings, falls through its own smoke and pulls out at the last moment.",
+  "ring": {
+   "look": "A dark twig bent into a hoop, its two ends joined by a flame, with a single soot-black feather tied beneath.",
+   "motif": "a branch burning in a closed hoop"
+  },
+  "colors": [
+   "#1f1a19",
+   "#8a3b22",
+   "#ff7a26",
+   "#ffd08a"
+  ],
+  "food": "roasted grasshoppers",
+  "size": 1.8,
+  "stats": {
+   "hp": 96,
+   "atk": 28,
+   "def": 10,
+   "spd": 10
+  },
+  "moves": [
+   {
+    "id": "fire_03_m1",
+    "name": "Ember Rake",
+    "kind": "slash",
+    "power": 14,
+    "cost": 0,
+    "cool": 0.7,
+    "range": 3,
+    "text": "Two smouldering talons sweep down and leave orange lines in the air.",
+    "stage": 1
+   },
+   {
+    "id": "fire_03_m2",
+    "name": "Dropped Twig",
+    "kind": "trap",
+    "power": 18,
+    "cost": 12,
+    "cool": 4,
+    "range": 16,
+    "text": "It lets a lit twig fall, and the grass around it catches the moment something steps close.",
+    "stage": 1
+   },
+   {
+    "id": "fire_03_m3",
+    "name": "Smoke Stoop",
+    "kind": "charge",
+    "power": 24,
+    "cost": 18,
+    "cool": 5,
+    "range": 20,
+    "text": "It vanishes into its own smoke above you and drops out of the bottom like a stone.",
+    "stage": 2
+   },
+   {
+    "id": "fire_03_m4",
+    "name": "Grass Line",
+    "kind": "wave",
+    "power": 26,
+    "cost": 20,
+    "cool": 7,
+    "range": 18,
+    "text": "Flying low, it drags the branch along the ground and a line of fire runs forward from it.",
+    "stage": 2
+   },
+   {
+    "id": "fire_03_m5",
+    "name": "Riding the Heat",
+    "kind": "buff",
+    "power": 0,
+    "cost": 20,
+    "cool": 13,
+    "range": 0,
+    "text": "It circles once above its own flames, and the hot air lifts it and makes every feather glow.",
+    "stage": 3
+   },
+   {
+    "id": "fire_03_m6",
+    "name": "Tipfeather Fan",
+    "kind": "volley",
+    "power": 33,
+    "cost": 26,
+    "cool": 9,
+    "range": 22,
+    "text": "Both wings snap open and a dozen burning feather tips fly out in a wide fan.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fire_03_f",
+   "name": "Backburn",
+   "kind": "burst",
+   "power": 70,
+   "cost": 60,
+   "cool": 28,
+   "range": 18,
+   "text": "It flies one full circle with the branch held low, and the closed ring of fire rushes inward.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Brandil",
+    "look": "A sooty puffball of a chick with a yellow beak, proudly dragging a twig that is far too long for it."
+   },
+   {
+    "name": "Brandarel",
+    "look": "All wings and no brakes, with patchy flight feathers, a first ember mask round the eyes and a stick that smokes but will not stay lit."
+   },
+   {
+    "name": "Brandavar",
+    "look": "A wide-winged soot-black hawk with smouldering feather tips, a glowing goggle mask, and a burning branch bent into a closed hoop in its talons."
+   }
+  ]
+ },
+ {
+  "id": "fire_04",
+  "name": "Calderusk",
+  "title": "the Iron Foot",
+  "regions": [
+   "The Deep",
+   "Hollowdeep"
+  ],
+  "time": "any",
+  "temper": "calm",
+  "story": "On the floor of The Deep, beside a chimney of boiling black water, lay an anchor from a ship that got away. Calderusk climbed onto it when it was no bigger than a coin and ate rust for forty years. By the end there was no anchor, only a snail with a foot dressed in iron. Sailors who know the story sometimes lower another one as a present. It is saving up for enough armour to walk all the way to the surface and see where the anchors come from.",
+  "personality": "It never hurries, and it closes one eye at a time when it is pleased. Knock on its shell and it knocks back, exactly as many times as you did.",
+  "motion": "It glides on one long ripple of the foot while the iron scales click against each other like coins. Idle, its eye stalks drift apart to look at two things at once and the crater puffs a ring of smoke; to attack it rears up on its foot and lets the full weight of the shell fall forward.",
+  "ring": {
+   "look": "A band of small iron scales with a brass spiral on top, and a thread of lava that travels up the spiral and sinks again.",
+   "motif": "a spiral of lava climbing a shell"
+  },
+  "colors": [
+   "#2a2627",
+   "#b08a3e",
+   "#e23b1a",
+   "#ff9a3c"
+  ],
+  "food": "rust and vent minerals",
+  "size": 2.2,
+  "stats": {
+   "hp": 130,
+   "atk": 21,
+   "def": 22,
+   "spd": 4
+  },
+  "moves": [
+   {
+    "id": "fire_04_m1",
+    "name": "Iron Rasp",
+    "kind": "slash",
+    "power": 13,
+    "cost": 0,
+    "cool": 1.1,
+    "range": 3,
+    "text": "A tongue like a file scrapes forward in a shower of brass sparks.",
+    "stage": 1
+   },
+   {
+    "id": "fire_04_m2",
+    "name": "Vent Puff",
+    "kind": "bolt",
+    "power": 16,
+    "cost": 10,
+    "cool": 3,
+    "range": 18,
+    "text": "The crater coughs one ball of boiling black smoke that swells as it flies.",
+    "stage": 1
+   },
+   {
+    "id": "fire_04_m3",
+    "name": "Scale Skirt",
+    "kind": "shield",
+    "power": 38,
+    "cost": 18,
+    "cool": 12,
+    "range": 0,
+    "text": "It drops flat and every iron scale locks to the next until only the crater shows.",
+    "stage": 2
+   },
+   {
+    "id": "fire_04_m4",
+    "name": "Slag Trail",
+    "kind": "pool",
+    "power": 24,
+    "cost": 18,
+    "cool": 7,
+    "range": 8,
+    "text": "A bright path of slag spreads from its foot and hisses where anything touches it.",
+    "stage": 2
+   },
+   {
+    "id": "fire_04_m5",
+    "name": "Anvil Drop",
+    "kind": "slam",
+    "power": 33,
+    "cost": 24,
+    "cool": 9,
+    "range": 6,
+    "text": "It rears up tall, then the whole iron shell comes down like a hammer on an anvil.",
+    "stage": 3
+   },
+   {
+    "id": "fire_04_m6",
+    "name": "Crater Cough",
+    "kind": "rain",
+    "power": 35,
+    "cost": 28,
+    "cool": 12,
+    "range": 18,
+    "text": "The shell rumbles three times and small lava stones patter down over a wide circle.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fire_04_f",
+   "name": "Black Smoker",
+   "kind": "beam",
+   "power": 72,
+   "cost": 60,
+   "cool": 30,
+   "range": 20,
+   "text": "It tips its shell forward and a roaring column of black water and lava pours out of the crater.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Rusklet",
+    "look": "A snail about the size of a loaf, with a soft rosy foot, two bright eye stalks and a shell that puffs one bubble of smoke."
+   },
+   {
+    "name": "Calderin",
+    "look": "The foot grows its first crooked iron scales, the shell rises to a lopsided cone, and it leans to one side when it hurries."
+   },
+   {
+    "name": "Calderusk",
+    "look": "A skirt of overlapping iron scales guards the foot, molten eyes glow on armoured stalks, and lava spirals up the shell to an open crater."
+   }
+  ]
+ },
+ {
+  "id": "fire_05",
+  "name": "Salabrasa",
+  "title": "the Hearth Guest",
+  "regions": [
+   "Elderwood",
+   "Cinderhorn"
+  ],
+  "time": "night",
+  "temper": "curious",
+  "story": "A woodcutter in Elderwood put one more log on the fire, and the log looked back at him. Out crawled Salabrasa, yawning and not at all burned, to see whether there was supper. It stayed the winter, kept the hearth alive while the family slept, and left with the thaw. Each year since it has tried a different chimney, hoping to find that house again. Leave a log by the door and you may have a guest.",
+  "personality": "It puts its chin on the nearest warm thing, including you. Loud noises make it slide backwards into cover, but the smile comes back out first.",
+  "motion": "It walks with a slow side-to-side wriggle, belly low, placing each soft foot flat. Idle, it curls its tail into a ring and lies down inside it with its chin on the edge; to attack it freezes, aims with its whole head and fires out its tongue.",
+  "ring": {
+   "look": "A glossy black band with yellow spots that curls round and rests its own chin on its tail, with a stream of lava along the back.",
+   "motif": "a lava ring in the coil of a tail"
+  },
+  "colors": [
+   "#17130f",
+   "#ff7417",
+   "#ffd23c",
+   "#ffb27a"
+  ],
+  "food": "baked slugs and toast crusts",
+  "size": 2.4,
+  "stats": {
+   "hp": 140,
+   "atk": 22,
+   "def": 13,
+   "spd": 6
+  },
+  "moves": [
+   {
+    "id": "fire_05_m1",
+    "name": "Ember Gulp",
+    "kind": "bite",
+    "power": 13,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 3,
+    "text": "The wide mouth opens, closes with a clop, and a puff of sparks escapes at the corners.",
+    "stage": 1
+   },
+   {
+    "id": "fire_05_m2",
+    "name": "Tongue Tag",
+    "kind": "grab",
+    "power": 15,
+    "cost": 12,
+    "cool": 4,
+    "range": 12,
+    "text": "A long glowing tongue sticks to the foe and reels it in.",
+    "stage": 1
+   },
+   {
+    "id": "fire_05_m3",
+    "name": "Doorstep Puddle",
+    "kind": "pool",
+    "power": 22,
+    "cost": 18,
+    "cool": 7,
+    "range": 10,
+    "text": "The river on its back spills over its side and leaves a bright puddle of lava on the ground.",
+    "stage": 2
+   },
+   {
+    "id": "fire_05_m4",
+    "name": "Backfire Spray",
+    "kind": "volley",
+    "power": 24,
+    "cost": 18,
+    "cool": 6,
+    "range": 16,
+    "text": "Two rows of glands down its spine pop one after another and throw hot drops forwards.",
+    "stage": 2
+   },
+   {
+    "id": "fire_05_m5",
+    "name": "Banked Embers",
+    "kind": "heal",
+    "power": 30,
+    "cost": 24,
+    "cool": 14,
+    "range": 0,
+    "text": "It coils into its ring, the flames sink low and warm, and its wounds close over.",
+    "stage": 3
+   },
+   {
+    "id": "fire_05_m6",
+    "name": "Spot by Spot",
+    "kind": "burst",
+    "power": 34,
+    "cost": 28,
+    "cool": 10,
+    "range": 10,
+    "text": "Its yellow spots light up from tail to nose, and at the last one everything around it goes orange.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fire_05_f",
+   "name": "River Down the Back",
+   "kind": "wave",
+   "power": 68,
+   "cost": 60,
+   "cool": 30,
+   "range": 18,
+   "text": "The lava on its back rises like a spring flood and rolls over the whole field ahead of it.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Salabit",
+    "look": "A wriggly black newt with a wide smile, three yellow spots and two tiny gills like matchsticks just lit."
+   },
+   {
+    "name": "Salabrin",
+    "look": "Longer than it can manage, so its back half arrives late round corners; a thin orange stream opens down the spine and the gills begin to flicker."
+   },
+   {
+    "name": "Salabrasa",
+    "look": "A low glossy body with a river of lava down its back, frilled gills of flame round a broad friendly mouth, and a tail coiled into a glowing ring."
+   }
+  ]
+ },
+ {
+  "id": "fire_06",
+  "name": "Furnatusk",
+  "title": "the Ash Digger",
+  "regions": [
+   "Goldgrass Plains"
+  ],
+  "time": "day",
+  "temper": "fierce",
+  "story": "After the dry-season fires, while every other animal on Goldgrass is still running, Furnatusk walks the wrong way. It goes in on its knees with its nose in the warm ash, finds the burrows where smaller ones are stuck, and opens them with its tusks. One year the fire turned round while it was still digging. It came out with nine ground squirrels, a mane that has never gone out, and a terrible temper. What it wants is one long nap in ash that is not too hot.",
+  "personality": "It snorts before every decision and turns its back on compliments. Small animals climb all over it, and it pretends with great effort not to have noticed.",
+  "motion": "It trots with a stiff back and its tail straight up like a flag, then drops to its front knees to root in the ground. Idle, it kneels and pushes a tusk through the ash; to attack it scrapes one hoof, lowers the ring of tusks and tosses its head up on contact.",
+  "ring": {
+   "look": "Four dark curved tusks that meet tip to tip in a circle, with a line of low flame burning along the outside.",
+   "motif": "four tusks curving into one ring"
+  },
+  "colors": [
+   "#2d2827",
+   "#b5522f",
+   "#ff7a22",
+   "#e8d3b0"
+  ],
+  "food": "roasted roots",
+  "size": 2.3,
+  "stats": {
+   "hp": 112,
+   "atk": 28,
+   "def": 13,
+   "spd": 7
+  },
+  "moves": [
+   {
+    "id": "fire_06_m1",
+    "name": "Kneeling Gouge",
+    "kind": "slash",
+    "power": 15,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 3,
+    "text": "It drops to its knees and rips upward, throwing hot ash off the tips of its tusks.",
+    "stage": 1
+   },
+   {
+    "id": "fire_06_m2",
+    "name": "Tail-Up Bolt",
+    "kind": "dash",
+    "power": 10,
+    "cost": 10,
+    "cool": 3,
+    "range": 14,
+    "text": "Its tail goes up, its mane flares, and it is suddenly somewhere else with a smoking track behind it.",
+    "stage": 1
+   },
+   {
+    "id": "fire_06_m3",
+    "name": "Ash Wallow",
+    "kind": "shield",
+    "power": 28,
+    "cost": 16,
+    "cool": 11,
+    "range": 0,
+    "text": "It rolls once in the ash and stands up wearing a thick grey coat that glows underneath.",
+    "stage": 2
+   },
+   {
+    "id": "fire_06_m4",
+    "name": "Out of the Burrow",
+    "kind": "charge",
+    "power": 26,
+    "cost": 18,
+    "cool": 6,
+    "range": 16,
+    "text": "It backs into the ground until only its eyes show, then explodes out tusks first.",
+    "stage": 2
+   },
+   {
+    "id": "fire_06_m5",
+    "name": "Four-Tusk Toss",
+    "kind": "grab",
+    "power": 34,
+    "cost": 26,
+    "cool": 9,
+    "range": 6,
+    "text": "The ring of tusks closes round the foe and flings it high over its own back.",
+    "stage": 3
+   },
+   {
+    "id": "fire_06_m6",
+    "name": "Mane Flare",
+    "kind": "burst",
+    "power": 34,
+    "cost": 26,
+    "cool": 10,
+    "range": 9,
+    "text": "The flame down its spine leaps up to three times its height and rolls off to both sides.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fire_06_f",
+   "name": "Dry Season",
+   "kind": "charge",
+   "power": 74,
+   "cost": 60,
+   "cool": 28,
+   "range": 24,
+   "text": "It runs the length of the arena with its mane grown into a wall of fire that keeps on running without it.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Tusklet",
+    "look": "A bristly little piglet with whiskers, one front tooth and a tuft of warm red hair standing straight up behind its ears."
+   },
+   {
+    "name": "Ashtusk",
+    "look": "Lanky and always dusty, with two uneven tusks, scabby knees from digging and a mane that lights when it is cross."
+   },
+   {
+    "name": "Furnatusk",
+    "look": "Four great tusks of cooled lava curve into a ring before its face, flame runs down the spine, and old burns cross its heavy shoulders."
+   }
+  ]
+ },
+ {
+  "id": "fire_07",
+  "name": "Frillare",
+  "title": "the Standing Sun",
+  "regions": [
+   "Goldgrass Plains",
+   "Sunscar Desert"
+  ],
+  "time": "day",
+  "temper": "shy",
+  "story": "It began as a bluff. A small lizard, cornered by a grass fire at the foot of a lonely tree on Goldgrass, opened its frill, hissed and stood as tall as it could. The fire stopped. Frillare has never worked out why, and lives in dread of being asked. So it opens the frill first, runs second, and practises looking brave in every puddle it comes to.",
+  "personality": "It peeks round things before it steps out from behind them, one eye at a time. Startle it and it becomes enormous for exactly two seconds, then checks to see whether that worked.",
+  "motion": "It sprints upright with its elbows out and its legs wheeling, tail held off the ground as a counterweight. Idle, it stands on one hind leg and swaps to the other when the ground feels hot; to attack it stops dead, leans in and snaps the frill open with a hiss.",
+  "ring": {
+   "look": "A plain gold band when resting, which snaps open into a pleated scarlet sun with a white rim whenever its wearer is in danger.",
+   "motif": "an open neck frill like a sun"
+  },
+  "colors": [
+   "#d9a441",
+   "#e2391f",
+   "#fff1c2",
+   "#7c4a23"
+  ],
+  "food": "crunchy beetles",
+  "size": 1.9,
+  "stats": {
+   "hp": 102,
+   "atk": 28,
+   "def": 11,
+   "spd": 9
+  },
+  "moves": [
+   {
+    "id": "fire_07_m1",
+    "name": "Whip Tail",
+    "kind": "slash",
+    "power": 14,
+    "cost": 0,
+    "cool": 0.7,
+    "range": 4,
+    "text": "It spins on one heel and its long tail cracks past with a red spark at the tip.",
+    "stage": 1
+   },
+   {
+    "id": "fire_07_m2",
+    "name": "Sunburst Bluff",
+    "kind": "burst",
+    "power": 16,
+    "cost": 12,
+    "cool": 4,
+    "range": 6,
+    "text": "The frill snaps wide with a hiss and a ring of hot light knocks everything back a step.",
+    "stage": 1
+   },
+   {
+    "id": "fire_07_m3",
+    "name": "Two-Legged Sprint",
+    "kind": "dash",
+    "power": 0,
+    "cost": 10,
+    "cool": 3,
+    "range": 16,
+    "text": "It rises onto its hind legs and is gone, leaving a row of small burning footprints.",
+    "stage": 2
+   },
+   {
+    "id": "fire_07_m4",
+    "name": "Rim Darts",
+    "kind": "volley",
+    "power": 25,
+    "cost": 18,
+    "cool": 6,
+    "range": 22,
+    "text": "White-hot points along the edge of the frill break loose and fly off one after another.",
+    "stage": 2
+   },
+   {
+    "id": "fire_07_m5",
+    "name": "Treetop Drop",
+    "kind": "slam",
+    "power": 32,
+    "cost": 24,
+    "cool": 8,
+    "range": 14,
+    "text": "It runs straight up the air as if there were a trunk there, turns over and drops with its frill as a parachute of fire.",
+    "stage": 3
+   },
+   {
+    "id": "fire_07_m6",
+    "name": "Pleated Mirror",
+    "kind": "beam",
+    "power": 36,
+    "cost": 28,
+    "cool": 10,
+    "range": 26,
+    "text": "The open frill gathers the daylight and folds it into one thin burning line.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fire_07_f",
+   "name": "The Sun Stands Up",
+   "kind": "burst",
+   "power": 72,
+   "cost": 60,
+   "cool": 28,
+   "range": 18,
+   "text": "It plants both feet, stops being afraid, and opens a frill of fire as wide as a house.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Frillip",
+    "look": "A skinny sand-gold hatchling with huge eyes and a frill like a crumpled collar that pops open whenever it sneezes."
+   },
+   {
+    "name": "Frillick",
+    "look": "It has just found out about running on two legs and falls over a good deal; the frill now opens as a scarlet half circle."
+   },
+   {
+    "name": "Frillare",
+    "look": "It stands tall on runner's legs with a long whip tail, and its neck frill opens into a full burning sun with a white-hot rim."
+   }
+  ]
+ },
+ {
+  "id": "fire_08",
+  "name": "Ventursa",
+  "title": "the Blind Gardener",
+  "regions": [
+   "The Deep"
+  ],
+  "time": "any",
+  "temper": "calm",
+  "story": "Ventursa has never seen its garden. It grows golden threads on its own two arms and sways them in the hot water of a vent in The Deep, all day long, so that they are fed on both sides. A quake once shut that vent, and the crowd of small creatures living around it began to go cold. The gardener put both arms into the crack and pulled until the sea floor opened again. Its left claw still aches before an eruption, and it would love somebody to describe the colour gold.",
+  "personality": "It turns its whole body towards a voice and holds up a claw for you to touch, because that is how it learns a face. It hums while it combs its arms, and loses count, and starts again.",
+  "motion": "It walks sideways in heavy, careful steps with both shaggy arms held up out of the dirt. Idle, it sways its arms from side to side in the warm current and combs them with its mouth; to attack it plants its back legs, lifts both claws high and brings them down together.",
+  "ring": {
+   "look": "A bone-white band wrapped in golden fur, with a small circle of orange fire hanging where two claws almost touch.",
+   "motif": "vent-fire circling between two claws"
+  },
+  "colors": [
+   "#efe8da",
+   "#e8b23a",
+   "#ff7b2e",
+   "#fffbe8"
+  ],
+  "food": "golden vent moss",
+  "size": 2.7,
+  "stats": {
+   "hp": 132,
+   "atk": 27,
+   "def": 15,
+   "spd": 4
+  },
+  "moves": [
+   {
+    "id": "fire_08_m1",
+    "name": "Shag Swipe",
+    "kind": "slash",
+    "power": 15,
+    "cost": 0,
+    "cool": 1,
+    "range": 4,
+    "text": "One huge furry arm swings round and leaves a trail of drifting golden threads.",
+    "stage": 1
+   },
+   {
+    "id": "fire_08_m2",
+    "name": "Comb and Throw",
+    "kind": "volley",
+    "power": 16,
+    "cost": 12,
+    "cool": 4,
+    "range": 16,
+    "text": "It combs a clawful of glowing threads off its arm and flings them like darts.",
+    "stage": 1
+   },
+   {
+    "id": "fire_08_m3",
+    "name": "Garden Sway",
+    "kind": "heal",
+    "power": 26,
+    "cost": 18,
+    "cool": 11,
+    "range": 6,
+    "text": "Both arms sway slowly, warm water swirls round them, and gold light settles on every friend nearby.",
+    "stage": 2
+   },
+   {
+    "id": "fire_08_m4",
+    "name": "Vent Punch",
+    "kind": "slam",
+    "power": 28,
+    "cost": 20,
+    "cool": 7,
+    "range": 6,
+    "text": "A claw drives straight into the ground and a jet of boiling water shoots up through the knuckles.",
+    "stage": 2
+   },
+   {
+    "id": "fire_08_m5",
+    "name": "Hot Crack",
+    "kind": "trap",
+    "power": 32,
+    "cost": 24,
+    "cool": 10,
+    "range": 14,
+    "text": "It scratches a line in the ground that glows, waits, and opens under the next pair of feet.",
+    "stage": 3
+   },
+   {
+    "id": "fire_08_m6",
+    "name": "Golden Hug",
+    "kind": "grab",
+    "power": 37,
+    "cost": 28,
+    "cool": 11,
+    "range": 5,
+    "text": "Two enormous furry arms close round the foe, squeeze, and glow brighter the longer they hold on.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fire_08_f",
+   "name": "Pull the Sea Floor Open",
+   "kind": "wave",
+   "power": 74,
+   "cost": 60,
+   "cool": 30,
+   "range": 18,
+   "text": "It sinks both claws into the earth, heaves, and a burning crack races forward with fire standing on both sides.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Ventuft",
+    "look": "A pale little crab with no eyes to speak of and mittens of yellow fluff, which it waves at everyone in greeting."
+   },
+   {
+    "name": "Ventuska",
+    "look": "The arms outgrow the rest of it, so it drags two shaggy sleeves about and has to stop to comb them."
+   },
+   {
+    "name": "Ventursa",
+    "look": "A bone-white bruiser with claws like bear paws in burning-gold fur, white eyes lit from within, and vent-fire circling between its raised arms."
+   }
+  ]
+ },
+ {
+  "id": "fire_09",
+  "name": "Flamarosa",
+  "title": "the Dancer on the Burning Lake",
+  "regions": [
+   "Cinderhorn",
+   "Sunscar Desert"
+  ],
+  "time": "day",
+  "temper": "proud",
+  "story": "The lake under Cinderhorn burns the skin, so nothing hunts there. That is why the flamingos came, and why ten thousand of them dance in step across the water every evening. Flamarosa was the one who could never stay in line. On the night the mountain woke and the others froze with fear, it danced on alone along the edge of the lava, and the flock followed it out one by one. It still leads from the wrong place and two beats early, and dreams of a single dance that everyone gets right.",
+  "personality": "It walks past you, stops, and waits for you to have an opinion. Clap in time and it will forgive you anything; clap out of time and it will show you how, slowly.",
+  "motion": "It steps high and folds each leg completely before putting it down, as if the water were hot. Idle, it stands on one leg and tucks its neck into a perfect loop; to attack it opens its wings in a stiff salute, turns once on the spot and kicks.",
+  "ring": {
+   "look": "A slim pink band shaped like a curled neck, the beak touching the breast, with flames for feathers and a black tip.",
+   "motif": "a neck curled into a burning ring"
+  },
+  "colors": [
+   "#ff5f8f",
+   "#e8263a",
+   "#ffb199",
+   "#1c1518"
+  ],
+  "food": "pink brine shrimp",
+  "size": 2.6,
+  "stats": {
+   "hp": 104,
+   "atk": 26,
+   "def": 12,
+   "spd": 9
+  },
+  "moves": [
+   {
+    "id": "fire_09_m1",
+    "name": "Stilt Kick",
+    "kind": "slash",
+    "power": 14,
+    "cost": 0,
+    "cool": 0.8,
+    "range": 4,
+    "text": "A long black leg flicks out sideways and draws a neat pink arc of fire.",
+    "stage": 1
+   },
+   {
+    "id": "fire_09_m2",
+    "name": "Upside-Down Sip",
+    "kind": "bolt",
+    "power": 16,
+    "cost": 10,
+    "cool": 3,
+    "range": 20,
+    "text": "It dips its beak in upside down, comes up and spits a jet of stinging hot water.",
+    "stage": 1
+   },
+   {
+    "id": "fire_09_m3",
+    "name": "Stirring Steps",
+    "kind": "pool",
+    "power": 23,
+    "cost": 18,
+    "cool": 7,
+    "range": 9,
+    "text": "It stamps round in a small circle and the ground turns to red, bubbling lake.",
+    "stage": 2
+   },
+   {
+    "id": "fire_09_m4",
+    "name": "One-Leg Pose",
+    "kind": "shield",
+    "power": 28,
+    "cost": 16,
+    "cool": 11,
+    "range": 0,
+    "text": "It tucks up a leg and goes perfectly still while fire folds round it like wings.",
+    "stage": 2
+   },
+   {
+    "id": "fire_09_m5",
+    "name": "Wing Salute",
+    "kind": "wave",
+    "power": 33,
+    "cost": 26,
+    "cool": 9,
+    "range": 15,
+    "text": "Both wings snap open, black tips forward, and a fan of flame sweeps across the field.",
+    "stage": 3
+   },
+   {
+    "id": "fire_09_m6",
+    "name": "The Line Behind",
+    "kind": "summon",
+    "power": 36,
+    "cost": 28,
+    "cool": 12,
+    "range": 18,
+    "text": "A row of burning flamingos rises from the ground and marches through the foe in perfect step.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fire_09_f",
+   "name": "Last Dance on the Lake",
+   "kind": "burst",
+   "power": 72,
+   "cost": 60,
+   "cool": 29,
+   "range": 16,
+   "text": "It spins on one leg, faster and taller, until the dancer is gone and only a spiral of fire is left.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Flampuff",
+    "look": "A grey ball of down on two pink sticks, with a bent beak and one single red feather that it is extremely proud of."
+   },
+   {
+    "name": "Flamarin",
+    "look": "Knees everywhere, a neck it has not learned to steer, and patches of flame pink coming through the grey."
+   },
+   {
+    "name": "Flamarosa",
+    "look": "Layered flame feathers over obsidian legs, black wing tips like dipped ink, and a long neck that curls into a burning ring."
+   }
+  ]
+ },
+ {
+  "id": "fire_10",
+  "name": "Ignuarok",
+  "title": "the King of the Rim",
+  "regions": [
+   "Cinderhorn"
+  ],
+  "time": "day",
+  "temper": "proud",
+  "story": "Once a year the iguanas of Cinderhorn climb three days up to the rim and two days down inside, because the ash there makes the warmest bed for their young. Ignuarok always goes last. It was the smallest of its year, forgotten when the ground shook, and it grew up with a volcano for company. So now it counts everyone up, counts everyone down, and sits on the rim until the two numbers match. One year they did not, and it is still up there most evenings, counting again.",
+  "personality": "It nods slowly when it agrees, and slowly when it does not, and you are expected to know the difference. Young creatures fall asleep against it because it is warm and does not fidget.",
+  "motion": "It hauls itself along in short, deliberate bursts, belly just clear of the rock, tail drawing a line behind. Idle, it lies flat with its eyes shut and bobs its head three times at anyone who comes near; to attack it swells its throat, drops its dewlap and sends out rings of heat.",
+  "ring": {
+   "look": "A rough band of pink-grey lava rock with a crest of small flames, and three thin rings of heat painted one inside the other.",
+   "motif": "rings of heat on a dewlap"
+  },
+  "colors": [
+   "#c98f8a",
+   "#241f20",
+   "#ff6b21",
+   "#f3d2bf"
+  ],
+  "food": "prickly pear, spines and all",
+  "size": 2.5,
+  "stats": {
+   "hp": 120,
+   "atk": 23,
+   "def": 20,
+   "spd": 5
+  },
+  "moves": [
+   {
+    "id": "fire_10_m1",
+    "name": "Cactus Crunch",
+    "kind": "bite",
+    "power": 14,
+    "cost": 0,
+    "cool": 1,
+    "range": 3,
+    "text": "It bites down as if on a cactus, slow and complete, and embers squirt from the sides.",
+    "stage": 1
+   },
+   {
+    "id": "fire_10_m2",
+    "name": "Ridge Tail",
+    "kind": "slash",
+    "power": 16,
+    "cost": 10,
+    "cool": 3,
+    "range": 5,
+    "text": "The heavy tail drags round in a half circle and its flaming ridge cuts the ground.",
+    "stage": 1
+   },
+   {
+    "id": "fire_10_m3",
+    "name": "Slow Nod",
+    "kind": "buff",
+    "power": 0,
+    "cost": 16,
+    "cool": 12,
+    "range": 0,
+    "text": "It bobs its head three times, and at each nod the crest of flames stands taller.",
+    "stage": 2
+   },
+   {
+    "id": "fire_10_m4",
+    "name": "Dewlap Rings",
+    "kind": "wave",
+    "power": 25,
+    "cost": 18,
+    "cool": 7,
+    "range": 15,
+    "text": "Its throat drops open like a flag and rings of heat roll out, each wider than the last.",
+    "stage": 2
+   },
+   {
+    "id": "fire_10_m5",
+    "name": "Basalt Hide",
+    "kind": "shield",
+    "power": 40,
+    "cost": 24,
+    "cool": 13,
+    "range": 0,
+    "text": "Its skin turns to black rock from the feet up, with a warm line of light at every joint.",
+    "stage": 3
+   },
+   {
+    "id": "fire_10_m6",
+    "name": "Loosened Spines",
+    "kind": "volley",
+    "power": 33,
+    "cost": 26,
+    "cool": 10,
+    "range": 20,
+    "text": "The spines along its back lift off one by one and drop on the foe like burning spears.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fire_10_f",
+   "name": "The King Comes Down",
+   "kind": "slam",
+   "power": 72,
+   "cost": 60,
+   "cool": 30,
+   "range": 18,
+   "text": "It slides down out of the sky on a roaring slope of glowing rock and stops with one foot raised.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Iggit",
+    "look": "A stubby pink-grey lizard with a wrinkled grandfather's face and a row of soft spines that glow when it is held."
+   },
+   {
+    "name": "Ignuana",
+    "look": "Its head is too big and its nodding too fast; the spines stand up in uneven flames and rock crusts over its elbows."
+   },
+   {
+    "name": "Ignuarok",
+    "look": "Lava-rock hide over a heavy body, a crest of standing flames from crown to tail, and a dewlap painted with rings of heat."
+   }
+  ]
+ },
+ {
+  "id": "fire_11",
+  "name": "Bombastion",
+  "title": "the Walking Cannon",
+  "regions": [
+   "Elderwood",
+   "Hollowdeep"
+  ],
+  "time": "night",
+  "temper": "shy",
+  "story": "Bombastion gives three warnings. First it coughs, then it turns round, then it clicks. The mining crew at Hollowdeep ignored all three when they tried to hang a lamp on it, and that is how the new tunnel was made, in a single afternoon, perfectly straight. It was very sorry about the hats. All it wants is a quiet log with nobody under it.",
+  "personality": "It tucks its feet in and apologises with its feelers before and after everything it does. Praise makes the furnace in its back glow, so it tries to stand with its back to the wall.",
+  "motion": "It trundles on six short legs with its heavy back end swaying, and tests every step with its feelers. Idle, it opens its wing cases a crack to let out steam, then shuts them quickly; to attack it digs in, swivels its barrels under its own body and fires while sliding backwards.",
+  "ring": {
+   "look": "A thick copper muzzle with rifled grooves inside and violet shell halves at the sides, which puffs a little smoke when tapped.",
+   "motif": "the muzzle ring of a great barrel"
+  },
+  "colors": [
+   "#3d3350",
+   "#b5653a",
+   "#ff8a2b",
+   "#ffe0a3"
+  ],
+  "food": "pepper bark",
+  "size": 2.0,
+  "stats": {
+   "hp": 98,
+   "atk": 32,
+   "def": 17,
+   "spd": 5
+  },
+  "moves": [
+   {
+    "id": "fire_11_m1",
+    "name": "Polite Nip",
+    "kind": "bite",
+    "power": 12,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 2.5,
+    "text": "Its jaws click shut once with a small orange spark, and it hops back.",
+    "stage": 1
+   },
+   {
+    "id": "fire_11_m2",
+    "name": "Pop Shot",
+    "kind": "bolt",
+    "power": 18,
+    "cost": 12,
+    "cool": 2.5,
+    "range": 24,
+    "text": "One barrel goes pop and a boiling ball of copper-coloured spray smacks into the foe.",
+    "stage": 1
+   },
+   {
+    "id": "fire_11_m3",
+    "name": "Swivel Spray",
+    "kind": "volley",
+    "power": 26,
+    "cost": 18,
+    "cool": 6,
+    "range": 20,
+    "text": "The barrels swing in a half circle and rattle off a stream of small hot blasts.",
+    "stage": 2
+   },
+   {
+    "id": "fire_11_m4",
+    "name": "Recoil Hop",
+    "kind": "dash",
+    "power": 12,
+    "cost": 12,
+    "cool": 4,
+    "range": 14,
+    "text": "It fires at the ground in front of it and the kick throws it backwards out of danger.",
+    "stage": 2
+   },
+   {
+    "id": "fire_11_m5",
+    "name": "Open Furnace",
+    "kind": "buff",
+    "power": 0,
+    "cost": 22,
+    "cool": 13,
+    "range": 0,
+    "text": "Its shell splits wide, the furnace roars, and both barrels begin to glow cherry red.",
+    "stage": 3
+   },
+   {
+    "id": "fire_11_m6",
+    "name": "Tunnel Maker",
+    "kind": "bolt",
+    "power": 42,
+    "cost": 32,
+    "cool": 11,
+    "range": 30,
+    "text": "Both barrels fire together and one huge spinning shot bores straight through whatever is there.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fire_11_f",
+   "name": "Third Warning",
+   "kind": "beam",
+   "power": 80,
+   "cost": 60,
+   "cool": 32,
+   "range": 28,
+   "text": "It coughs, turns round, clicks, and five hundred tiny explosions a second become a single roaring line.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Bombit",
+    "look": "A shiny violet beetle the shape of a bean, which goes off with a tiny pop when surprised and looks round to see who did it."
+   },
+   {
+    "name": "Bombardel",
+    "look": "One barrel has grown and the other has not, so every shot turns it in a circle; its shell will not quite close."
+   },
+   {
+    "name": "Bombastion",
+    "look": "A gunmetal-violet beetle with twin copper barrels on its abdomen and a split shell that shows the furnace working inside."
+   }
+  ]
+ },
+ {
+  "id": "fire_12",
+  "name": "Rodacomet",
+  "title": "the Desert Courier",
+  "regions": [
+   "Sunscar Desert"
+  ],
+  "time": "day",
+  "temper": "curious",
+  "story": "A letter once had to cross the Sunscar before nightfall, and every rider said no. A bird no bigger than a hat picked it up and left. Rodacomet arrived while the ink was still wet, turned round and waited for the answer. Nobody has told it that the job is over. It still sprints from well to well with that reply tucked under one wing, looking for a door that the sand covered years ago.",
+  "personality": "It runs on the spot while you talk and finishes your sentences by setting off. If you hand it anything at all, even a stick, it will ask with a tilt of the head who it is for.",
+  "motion": "It runs flat with its head, back and tail in one line, and steers by flicking the tail. Idle, it turns its back to the sun and lifts its feathers to warm up; to attack it circles until the dust stands up like a wheel, then cuts straight through the middle.",
+  "ring": {
+   "look": "A sand-coloured band with cross-shaped footprints running all the way round, and a wheel of dust and fire that never stops turning.",
+   "motif": "a wheel of dust and fire at the feet"
+  },
+  "colors": [
+   "#d8b07a",
+   "#d9622b",
+   "#2fb3ad",
+   "#fff0cf"
+  ],
+  "food": "lizard jerky",
+  "size": 1.5,
+  "stats": {
+   "hp": 94,
+   "atk": 25,
+   "def": 14,
+   "spd": 10
+  },
+  "moves": [
+   {
+    "id": "fire_12_m1",
+    "name": "Quickbeak",
+    "kind": "bite",
+    "power": 12,
+    "cost": 0,
+    "cool": 0.6,
+    "range": 3,
+    "text": "Three pecks land so close together that they sound like one.",
+    "stage": 1
+   },
+   {
+    "id": "fire_12_m2",
+    "name": "Comet Start",
+    "kind": "dash",
+    "power": 12,
+    "cost": 10,
+    "cool": 2.5,
+    "range": 20,
+    "text": "It leans forward and is gone, and a line of flame arrives a moment later.",
+    "stage": 1
+   },
+   {
+    "id": "fire_12_m3",
+    "name": "Crossed Tracks",
+    "kind": "trap",
+    "power": 22,
+    "cost": 16,
+    "cool": 6,
+    "range": 14,
+    "text": "It runs over the ground once and each cross-shaped footprint it leaves bursts when touched.",
+    "stage": 2
+   },
+   {
+    "id": "fire_12_m4",
+    "name": "Rattler Throw",
+    "kind": "grab",
+    "power": 25,
+    "cost": 18,
+    "cool": 6,
+    "range": 6,
+    "text": "It snatches the foe like a snake, whips it overhead and beats it once on the ground.",
+    "stage": 2
+   },
+   {
+    "id": "fire_12_m5",
+    "name": "Sun on the Back",
+    "kind": "buff",
+    "power": 0,
+    "cost": 18,
+    "cool": 12,
+    "range": 0,
+    "text": "It lifts the feathers on its back to the light and heat runs down into its legs.",
+    "stage": 3
+   },
+   {
+    "id": "fire_12_m6",
+    "name": "Dust Wheel",
+    "kind": "burst",
+    "power": 33,
+    "cost": 26,
+    "cool": 9,
+    "range": 12,
+    "text": "It runs rings round the foe until the dust catches fire and closes in.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fire_12_f",
+   "name": "Before the Ink Dries",
+   "kind": "charge",
+   "power": 72,
+   "cost": 60,
+   "cool": 26,
+   "range": 30,
+   "text": "It crosses the arena and comes back before the flame of its first step has gone out.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Rodachick",
+    "look": "A striped, long-tailed chick that runs in circles round your feet and cannot stop without sitting down."
+   },
+   {
+    "name": "Rodadust",
+    "look": "The legs are finished and the rest is not; it leaves dust everywhere, and its crest stands up in a permanent look of surprise."
+   },
+   {
+    "name": "Rodacomet",
+    "look": "A swept crest, cracked-earth armour on the legs, a turquoise streak by the eye and a tail that burns behind it like a comet."
+   }
+  ]
+ },
+ {
+  "id": "fire_L1",
+  "name": "Ashenara",
+  "title": "the Bird That Begins Again",
+  "regions": [
+   "Sunscar Desert",
+   "Cinderhorn"
+  ],
+  "time": "any",
+  "temper": "calm",
+  "story": "Count the rings of ash on the tall red rock in the middle of the Sunscar, and you will know how many times Ashenara has died there. It comes alone, folds all four wings, and burns until the night turns gold for a hundred miles. In the morning a small bird shakes itself out of the ash, remembering everything. The last time, a lost child was asleep against that rock and woke up warm and unharmed. Ashenara has been looking for the child since then, to ask what the end looks like from the outside.",
+  "personality": "It looks at every ordinary thing, a cup, a puddle, a beetle, as if it had missed it. It lowers its great head to listen, and the heat it gives off draws back so that nobody is burned.",
+  "motion": "It flies with its front wings pulling and its back wings answering half a beat later, tail comets weaving behind, and it lands without bending the grass. Idle, one feather falls, turns to ash and grows back; to attack it closes all four wings round its heart, then opens them at once.",
+  "ring": {
+   "look": "A band of pale ash that lights from one point, burns gold all the way round, falls to ash and begins again.",
+   "motif": "a ring of rebirth fire"
+  },
+  "colors": [
+   "#fff1cf",
+   "#ff8a2a",
+   "#e23c8f",
+   "#ffce4d"
+  ],
+  "food": "incense and dry cedar",
+  "size": 7.0,
+  "stats": {
+   "hp": 172,
+   "atk": 42,
+   "def": 18,
+   "spd": 12
+  },
+  "moves": [
+   {
+    "id": "fire_L1_m1",
+    "name": "Goldfire Talons",
+    "kind": "slash",
+    "power": 20,
+    "cost": 0,
+    "cool": 0.8,
+    "range": 5,
+    "text": "Bright talons cross in front of it and leave a burning gold star.",
+    "stage": 1
+   },
+   {
+    "id": "fire_L1_m2",
+    "name": "Loose Comet",
+    "kind": "bolt",
+    "power": 24,
+    "cost": 12,
+    "cool": 3,
+    "range": 30,
+    "text": "One of its seven tail comets swings forward, breaks off and streaks into the foe.",
+    "stage": 1
+   },
+   {
+    "id": "fire_L1_m3",
+    "name": "Four-Wing Gale",
+    "kind": "wave",
+    "power": 33,
+    "cost": 20,
+    "cool": 7,
+    "range": 20,
+    "text": "All four wings beat forward together and a wall of golden fire rolls over the ground.",
+    "stage": 2
+   },
+   {
+    "id": "fire_L1_m4",
+    "name": "Warm Ashes",
+    "kind": "heal",
+    "power": 44,
+    "cost": 26,
+    "cool": 14,
+    "range": 8,
+    "text": "Soft ash drifts down like snow and every wound it touches glows and closes.",
+    "stage": 2
+   },
+   {
+    "id": "fire_L1_m5",
+    "name": "Seven Tails Falling",
+    "kind": "rain",
+    "power": 46,
+    "cost": 30,
+    "cool": 11,
+    "range": 24,
+    "text": "It lifts its tail over its back and seven comets drop, one after another, in a ring.",
+    "stage": 3
+   },
+   {
+    "id": "fire_L1_m6",
+    "name": "White Heart",
+    "kind": "beam",
+    "power": 52,
+    "cost": 34,
+    "cool": 12,
+    "range": 30,
+    "text": "Its breast opens like a shutter and white light pours out in a straight line.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fire_L1_f",
+   "name": "Begin Again",
+   "kind": "burst",
+   "power": 100,
+   "cost": 60,
+   "cool": 32,
+   "range": 24,
+   "text": "It burns away to nothing, the arena goes dark and quiet, and then it rises out of one great ring of fire.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Ashlet",
+    "look": "A damp-looking chick in a nest of warm ash, with four stubby wings, seven short sparks for a tail and very old eyes."
+   },
+   {
+    "name": "Ashenel",
+    "look": "Gold feathers push through the grey in patches; it uses its four wings two at a time and loses a tail spark whenever it lands badly."
+   },
+   {
+    "name": "Ashenara",
+    "look": "A vast bird on four burning wings with a white-hot heart showing through its breast, trailing a tail of seven comets."
+   }
+  ]
+ },
+ {
+  "id": "fire_L2",
+  "name": "Trimaera",
+  "title": "the Hill That Never Went Out",
+  "regions": [
+   "The Old Empire",
+   "Cinderhorn"
+  ],
+  "time": "any",
+  "temper": "fierce",
+  "story": "The lion wanted to fight, the goat wanted to climb and the snake wanted to be left alone. All three were sheltering on the same burning hillside when soldiers of the Old Empire came to put the fire out. By morning the hill still burned, the soldiers had gone home, and there was one animal where there had been three. They have disagreed about everything since, except that. What they want most is a cave wide enough for three opinions.",
+  "personality": "The lion glares at you, the snake looks you up and down, and the goat has already started eating your hat. When one of them is hurt the other two go very quiet, and that is when you should leave.",
+  "motion": "It prowls like a lion with its shoulders rolling while the snake tail rides upright, looking backwards. Idle, the tail leans round to hiss in the lion's ear and gets a cuff for it; to attack it butts first with the horns, follows with the paws and lets the tail have the last word.",
+  "ring": {
+   "look": "Three collars, one bronze, one horn and one of black scales, melted together by a band of fire that will not cool.",
+   "motif": "three collars fused in one fire ring"
+  },
+  "colors": [
+   "#a8743a",
+   "#a8172a",
+   "#1c1614",
+   "#ff8b2e",
+   "#f0d9a8"
+  ],
+  "food": "peppered mutton and thistles",
+  "size": 4.6,
+  "stats": {
+   "hp": 174,
+   "atk": 48,
+   "def": 21,
+   "spd": 8
+  },
+  "moves": [
+   {
+    "id": "fire_L2_m1",
+    "name": "Lion's Share",
+    "kind": "bite",
+    "power": 21,
+    "cost": 0,
+    "cool": 0.9,
+    "range": 4,
+    "text": "The great jaws take the first and largest bite, with fire showing between the teeth.",
+    "stage": 1
+   },
+   {
+    "id": "fire_L2_m2",
+    "name": "Goat's Answer",
+    "kind": "charge",
+    "power": 25,
+    "cost": 14,
+    "cool": 4,
+    "range": 14,
+    "text": "It drops its head and the swept horns hit with a crack and a spray of sparks.",
+    "stage": 1
+   },
+   {
+    "id": "fire_L2_m3",
+    "name": "Tail's Opinion",
+    "kind": "bolt",
+    "power": 30,
+    "cost": 18,
+    "cool": 5,
+    "range": 24,
+    "text": "The serpent rises over its shoulder and spits one long dart of black-red fire.",
+    "stage": 2
+   },
+   {
+    "id": "fire_L2_m4",
+    "name": "Mane Vents",
+    "kind": "wave",
+    "power": 38,
+    "cost": 24,
+    "cool": 8,
+    "range": 15,
+    "text": "Doors of flame open all through its mane and roll forward with a furnace roar.",
+    "stage": 2
+   },
+   {
+    "id": "fire_L2_m5",
+    "name": "Three Collars",
+    "kind": "shield",
+    "power": 48,
+    "cost": 26,
+    "cool": 14,
+    "range": 0,
+    "text": "Bronze, horn and scale rings slide out round its body and turn in three directions.",
+    "stage": 3
+   },
+   {
+    "id": "fire_L2_m6",
+    "name": "Loud Argument",
+    "kind": "volley",
+    "power": 50,
+    "cost": 32,
+    "cool": 11,
+    "range": 24,
+    "text": "Each head throws its own fire, orange, white and crimson, and none of them waits for the others.",
+    "stage": 3
+   }
+  ],
+  "finisher": {
+   "id": "fire_L2_f",
+   "name": "All Three Agree",
+   "kind": "beam",
+   "power": 104,
+   "cost": 60,
+   "cool": 32,
+   "range": 28,
+   "text": "For once all three heads face the same way, and three fires twist together into one.",
+   "stage": 4
+  },
+  "stages": [
+   {
+    "name": "Trimew",
+    "look": "A big-pawed cub with two bumps on its head and a sleepy little snake for a tail, and all three of them want to be carried."
+   },
+   {
+    "name": "Trimarok",
+    "look": "The goat horns are in and the snake is awake, so it walks in three directions; smoke leaks from its scruffy mane."
+   },
+   {
+    "name": "Trimaera",
+    "look": "A bronze lion front with swept goat horns, a proud serpent tail, a furnace chest venting through the mane, and three collars fused into one ring of fire."
+   }
+  ]
+ }
+]

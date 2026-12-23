@@ -69,9 +69,9 @@ export function walkPose(hero, w, t, o = {}) {
 }
 // ---------- the camera
 export class Follow {
-  constructor() { this.yaw = 0; this.pit = .2; this.d = 5.4; this.t = V(); this.free = 0; this.p = V(); }
+  constructor() { this.gain = 1; this.yaw = 0; this.pit = .2; this.d = 5.4; this.t = V(); this.free = 0; this.p = V(); }
   snap(w) { this.yaw = w.yaw + Math.PI; this.pit = .16; this.t.set(w.x, w.y + 1.45, w.z); this.free = 0; this.p.set(0, 0, 0); this.now = 0; }
-  turn(dx, dy) { this.yaw -= dx; this.pit = clamp(this.pit + dy, this.low ?? -.32, 1.15); this.free = 1.6; }
+  turn(dx, dy) { dx *= this.gain; dy *= this.gain; this.yaw -= dx; this.pit = clamp(this.pit + dy, this.low ?? -.32, 1.15); this.free = 1.6; }
   zoom(k) { this.d = clamp(this.d * k, 2.8, 11); }
   // How far back the camera can go in this direction: hills first, then houses.
   room(yaw, D, w, land) { const c = Math.cos(this.pit), dir = this.p.set(Math.sin(yaw) * c, Math.sin(this.pit), Math.cos(yaw) * c); let ok = D; for (let s = .8; s <= D; s += .5) if (land(this.t.x + dir.x * s, this.t.z + dir.z * s) + .42 > this.t.y + dir.y * s) { ok = Math.max(1.6, s - .4); break; } return Math.min(ok, Math.max(.9, w.clear(this.t, dir, D + .3) - .3)); }

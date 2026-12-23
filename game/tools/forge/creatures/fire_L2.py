@@ -11,9 +11,9 @@ import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 from fire_a_kit import *
 PI = np.pi; GLOW = '#ffa050'
 K = Beast('fire_L2'); b = K.b; B = b.bone; K.alive = .05; K.shade = (.52, .42, .56)
-S, L = 1.12, .56
+S, L = .98, .58
 TL6 = [(0, 1.06, -.78), (0, .98, -1.12), (0, 1.12, -1.48), (0, 1.52, -1.68), (0, 1.96, -1.56), (0, 2.26, -1.26)]
-K.body(S=S, L=L, H=.80, limb=1.55, paw=2.05, toes=4, wide=1.42, deep=1.05, waist=1.25, stance=1.12, neck=[(0, 1.12, .62), (0, 1.24, .82), (0, 1.28, .94)], head=(0, 1.290, 1.120), nr=(.250, .215, .180), tail=TL6, tr=(.135, .110, .095, .088, .084, .080))
+K.body(S=S, L=L, H=.80, limb=2.05, paw=2.30, toes=4, wide=1.42, deep=1.05, waist=1.25, stance=1.12, neck=[(0, 1.12, .62), (0, 1.24, .82), (0, 1.28, .94)], head=(0, 1.290, 1.120), nr=(.250, .215, .180), tail=TL6, tr=(.135, .110, .095, .088, .084, .080))
 H, HC, h, e, c = K.H, K.hc, K.h, K._e, K._c
 b.ell('chest', [0, 1.00, .44], [.260, .330, .340], .10, rot(-8)); b.ell('chest', [.185, 1.02, .46], [.130, .240, .190], .08, rot(-16, 0, 6)); b.ell('hips', [.130, .98, -.56], [.130, .230, .220], .08); b.ell('chest', [0, 1.22, .30], [.150, .120, .300], .10)
 K.feline(1.10, 1.08, 1.05, 1.15, 1.); e('head', (0, .110, .06), (.115, .080, .190), .06); K.nos = [(0, -.012, K.nz + .02)]
@@ -32,7 +32,7 @@ F.fn('seye', seye); K.ball(EC, ER, 'seye', 'snake')
 # tongue of jade fire, two small fangs
 K.pal('tooth', ['#e8d8b8', '#fffaf0'], rough=.5); K.hard2([sh(.030, -.040, .180), sh(.031, -.066, .186), sh(.029, -.090, .176)], [.0075, .006, .0006], 'tooth', 'snake', True, n=8, seg=7)
 # ================= the horns: high, ridged, lit with rose from inside
-def horn(p, t, x, P, N): rg = .5 + .5 * np.cos(t * 95); c = ramp(['#3a1a24', '#241820', '#4a2634', '#8a3a50', '#ff7a94'], t); gr = smooth(.35, .05, rg) * smooth(1.0, .2, t) * smooth(.0, .06, t); c = c * (1 - .20 * (1 - rg))[:, None]; c = mix(c, X_('#ff4f7e'), gr * .85); return c, .0050 * rg, np.full(len(t), .7), X_('#ff4a7a') * (gr * .75 + .7 * smooth(.85, 1., t))[:, None]
+def horn(p, t, x, P, N): rg = .5 + .5 * np.cos(t * 95); c = ramp(['#3a1a24', '#241820', '#4a2634', '#8a3a50', '#ff7a94'], t); gr = smooth(.12, .0, rg) * smooth(1.0, .3, t) * smooth(.0, .06, t); c = c * (1 - .20 * (1 - rg))[:, None]; c = mix(c, X_('#ff4f7e'), gr * .8); return c, .0050 * rg, np.full(len(t), .7), X_('#ff4a7a') * (gr * .75 + .7 * smooth(.85, 1., t))[:, None]
 F.fn('horn', horn); K.horn([(.085, .170, .020), (.120, .330, -.040), (.215, .560, -.200), (.330, .740, -.480), (.400, .760, -.800), (.440, .640, -1.040)], (.070, .078, .066, .050, .030, .003), 'horn', rn=22, ridge=.05, n=70, seg=14)
 for k, t in enumerate((.42, .60, .78, .95)): p = bez([h(*q) for q in ((.085, .170, .020), (.120, .330, -.040), (.215, .560, -.200), (.330, .740, -.480), (.400, .760, -.800), (.440, .640, -1.040))], t); F.lick(p, V(.15, 1, -.5), .15 + .05 * k, .030, 'head', .1, .5, phase=k * 2., mirror=True, core=k == 3)
 # ================= the mane: blades of bronze and gold, the hottest inside
@@ -79,7 +79,7 @@ def hill(A, N, q, P): m = smooth(.98, 1.10, P[:, 1] + .10 * (noise3(P, 7., 3) - 
 K.coat('#c8772e', '#b8622a', '#e8b070', tex='fur', size=.040, relief=.7, rough=.85, tone=.20, gap=.32, nose='#3a141c', bellyw=.5, mouthc='#4a1018', mouthglow=.4, marks=[
     zones, furnace, rosef, hill, K.m_below('#3a141c', .16, .10), snakeskin, belly,
     K.m_head('#f0c890', (0, -.11, .36), (.13, .085, .14), .3), K.m_head('#5a1a1c', (.150, .055, .23), (.110, .062, .11), .4), K.m_head('#e89a48', (0, .06, .26), (.045, .16, .22), .4), K.m_line('#ffc05a', [(.05, .13, .26), (.11, .20, .14), (.12, .26, -.02)], .014, .7, head=True), K.m_line('#5a1a1c', [(.10, -.02, .36), (.16, -.06, .28), (.21, -.10, .14)], .016, head=True), K.m_dots('#4a141a', [(.055, -.055, .425), (.075, -.075, .405), (.055, -.085, .42)], .0085, head=True)])
-K.pose = dict(root=[0, -.05, 0], hips=[.03, -.12, 0], spine=[.02, .12, 0], chest=[.05, .10, 0], neck=[.04, .12, 0], head=[-.04, .16, .06], jaw=[.10, 0, 0], faR=[-.62, 0, .02], fbR=[.70, 0, 0], fcR=[.55, 0, 0], faL=[.14, 0, 0], fbL=[-.06, 0, 0], baR=[.22, 0, 0], bbR=[-.12, 0, 0], baL=[-.26, 0, 0], bbL=[.18, 0, 0], tail0=[0, -.35, 0], tail1=[0, -.20, 0], tail2=[0, 0, -.12], tail3=[0, .30, -.12], tail4=[.05, .35, 0], tail5=[.05, .30, 0], snake=[.15, .20, 0])
+K.pose = dict(root=[0, -.05, 0], hips=[.03, -.12, 0], spine=[.02, .12, 0], chest=[.05, .10, 0], neck=[.04, .12, 0], head=[-.04, .16, .06], jaw=[.10, 0, 0], faR=[-.50, 0, .02], fbR=[.62, 0, 0], fcR=[.45, 0, 0], faL=[.14, 0, 0], fbL=[-.06, 0, 0], baR=[.22, 0, 0], bbR=[-.12, 0, 0], baL=[-.26, 0, 0], bbL=[.18, 0, 0], tail0=[0, -.35, 0], tail1=[0, -.20, 0], tail2=[0, 0, -.12], tail3=[0, .30, -.12], tail4=[.05, .35, 0], tail5=[.05, .30, 0], snake=[.15, .20, 0])
 from wonder import wonder
 wonder(K, flow=[('mane', .4), ('fire', .3)], shed=[('mane', .85)], into='embers', trace='embers', power=(0, .92, .98), reach=.40)
 F.save(tris=56000)

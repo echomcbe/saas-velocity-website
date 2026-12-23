@@ -9,16 +9,16 @@ import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 from electric_a_kit import *
 from wonder import wonder
 K = Beast('electric_09'); GLOW = '#4aa8ff'; F = Volt(K); g = np.random.default_rng(9)
-H = .40; K.bird(ht=.330, body=(.105, .102, .235), pitch=7, neck=[(0, .400, .200), (0, .450, .250)], head=(0, .495, .295), H=H, legs=.62, legr=.25, foot=.42, stance=1.0, nr=(.096, .080, .073), knee=.04)
+H = .40; K.bird(ht=.330, body=(.105, .102, .235), pitch=7, neck=[(0, .400, .200), (0, .450, .250)], head=(0, .495, .295), H=H, legs=.62, legr=.19, foot=.42, stance=1.0, nr=(.096, .080, .073), knee=.04)
 b, B = K.b, K.b.bone; h = K.h
 b.ell('head', h(0, .020, .0), V(.150, .122, .235) * H, .03); b.ell('head', h(.055, -.030, .075), V(.080, .075, .130) * H, .03); b.ell('chest', V(0, .325, .170), V(.090, .092, .090), .04)
 K.pal('beak', ['#7482b4', '#3c4672', '#161a32'], rough=.5); K.pal('tube', ['#8f9cca', '#4a5684'], rough=.5)
-K.beak([(.024, .170), (.016, .300), (.002, .420), (-.036, .480), (-.096, .488)], r=(.145, .122, .200), width=.036, low=[(-.016, .17), (-.026, .30), (-.050, .425)], lowr=.8)
+K.beak([(.020, .135), (.016, .300), (.002, .420), (-.036, .480), (-.096, .488)], r=(.145, .122, .200), width=.036, low=[(-.020, .13), (-.026, .30), (-.050, .425)], lowr=.8)
 K.hard2([h(0, .040, .205), h(0, .054, .285), h(0, .046, .335)], [.0088, .0085, .0074], 'tube', 'head', n=10, seg=10)   # the tube nose of a petrel
 b.cap('head', h(.045, .085, .170), h(.150, .080, .020), .022 * H, .028 * H, .02 * H); EG = unit(V(.86, .10, .50)); ER = .050 * H; K.freeze(); pe, ne = K.hit(h(0, .032, .070), V(1, .05, .25), .3); EC = pe - ne * ER * .35; ball_eye(F, 'eye_', EC, EG, ER, ('#0c1026', '#1c2a5a', '#3f6ab8'), rim='#05060e', white='#0a0c18', pupil=(.62, .62), size=1.15, glow=.25)
 # ------------------------------------------------------------ feathers: matt charcoal, rain violet, one white edge
 K.pal('prim', ['#4a5088', '#3a3f70', '#2c3058', '#4f8fe0'], rim='#a8c8f8', rimw=.09, rough=.75); K.pal('sec', ['#6a70a8', '#4e5388', '#3c4070'], rim='#c4cef0', rimw=.10, rough=.8); K.pal('cov', ['#8088c0', '#666ca4', '#8a92cc'], rough=.85); K.pal('fluff', ['#30324c', '#4b4e74', '#8a90bc'], rough=.9); K.pal('white', ['#cfd8f2', '#ffffff'], rough=.9)
-K.wing((.080, .380, .100), (.215, .475, .060), (.420, .540, .120), (.590, .575, .040), prim=10, sec=12, Lp=.44, Ls=.125, w=.026, back=(.16, -.46, -.86), out=(.74, .22, -.62), arm=.014, face=(-.25, .78, .56), cov=2)
+K.wing((.080, .380, .100), (.215, .475, .060), (.420, .540, .120), (.590, .575, .040), prim=10, sec=12, Lp=.44, Ls=.125, w=.026, back=(.16, -.46, -.86), out=(.74, .22, -.62), arm=.014, face=(-.25, .78, .56), cov=1)
 K.pal('fork', ['#23263e', '#2a3a72', '#3f8cff', '#e8f6ff'], rim='#eaf6ff', rimw=.16, glow=(.05, .9), rough=.6)
 T = K.tail[0]; tf = unit(V(0, .22, -1))
 for x, l in ((.055, .36), (.030, .20)): K.leaf(T + V(x * .5, .005, .03), unit(tf + V(x * 7.5, 0, 0)), (0, 1, .2), l, .034, 'fork', 'tail0', 'bolt' if l > .3 else 'feather', bend=.10, fold=.1, zig=.55 if l > .3 else 0)

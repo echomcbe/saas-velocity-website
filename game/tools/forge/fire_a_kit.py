@@ -7,6 +7,12 @@
 """
 from firekit import *
 import firekit as fk_
+_simp = kit_.fs.simplify      # small bodies can have fewer faces than the goal of the draft (kit.finish stops then)
+def _few(v, f, target_count=None, **k): return (v, f) if target_count is not None and target_count >= len(f) else _simp(v, f, target_count=target_count, **k)
+class _FS:
+    simplify = staticmethod(_few)
+    def __getattr__(s, n): return getattr(_fs0, n)
+_fs0 = kit_.fs; kit_.fs = _FS()
 class FireA(Fire):
     def __init__(s, K, seed=31):
         super().__init__(K, seed); s.VE, s.ST = {}, {}; s.hoof = ['#2a1a26', '#5a3a4a', '#c8583a']; old = K._hard

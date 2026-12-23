@@ -20,23 +20,24 @@ orb(K, (.128, .055, .170), (.70, .04, .71), .0620, ['#bfe9ff', '#4a9ae0', '#1f3a
 Beast.ball(K, h(0, -.045, .300), .2 * H, 'beak', 'head', mirror=False); (v, f, sx), *w_ = K.parts[-1]; q = (v - h(0, -.045, .300)) / (.2 * H); t = np.clip(q[:, 2] * .5 + .5, 0, 1); ry = np.interp(t, [0, .2, .45, .7, .9, 1], [1.05, 1.12, .98, .68, .34, .2]); rx = np.interp(t, [0, .3, .7, 1], [.62, .44, .24, .10]); n2 = np.hypot(q[:, 0], q[:, 1]) + 1e-6; s_ = np.sqrt(np.clip(1 - q[:, 2] ** 2, 0, 1)) + 1e-6; e_ = np.minimum(1, s_ * 2.2); q = np.stack([q[:, 0] / n2 * rx * e_, q[:, 1] / n2 * ry * e_ - .55 * smooth(.35, 1, t) ** 1.5, (t - .5) * 2.3], 1); K.parts[-1] = ((h(0, -.045, .300) + q * .2 * H, f, np.c_[2 * K.T('beak') + t * .999, sx[:, 1:]]), *w_)
 for x, y, l in ((.150, .150, .30), (.165, .110, .24), (.140, .185, .22)): p = h(x, y, .06); K.hard2([p, p + V(.10, .05, -.12) * H * l * 3, p + V(.16, .20, -.26) * H * l * 3], [.020, .017, .001], 'brow', 'head', n=12, seg=7)
 # ================================================================ the shadow, risen: blue air with slow snow in it, bright at its outline
-FC = CAM; rt = unit(np.cross(Y_, FC)); KN = lambda x, y, z=0.: V(0, 0, -.52) + rt * (x + .22) + Y_ * y + FC * z      # frame of the picture, a step behind the bird
+FC = CAM; rt = unit(np.cross(Y_, FC)); KN = lambda x, y, z=0.: V(0, 0, -.52) + rt * (x + .16) + Y_ * y + FC * z      # frame of the picture, a step behind the bird
 def air(lo, hi, seed, fade=(.0, .0)):
     def paint(t, x):
-        ax = np.abs(x) * 2; ax = np.minimum(ax, 2 - ax); rim = smooth(.42, .98, ax); cl = nz(t, np.cos(x * PI) + x, 2.6, 2.2, seed, 4) - .5; g = np.random.default_rng(int(seed * 10)); sn = gaussian_filter((g.random(t.shape) > .9985).astype(float), (1.6, 1.6 * t.shape[1] / 512)); sn = np.clip(sn / (sn.max() + 1e-9) * 2.2, 0, 1); c = R3([hi, lo, hi], .5 + .55 * (rim - .1) + .35 * cl); c = mix(c, V(1, 1, 1), np.clip(sn + .25 * rim, 0, 1)); al = np.clip(.30 + .46 * rim + .35 * cl + .8 * sn, 0, .92) * smooth(0, max(fade[0], 1e-3), t) * smooth(0, max(fade[1], 1e-3), 1 - t); return c, al, c * (.08 + .34 * rim + .4 * sn)[..., None]
+        ax = np.abs(x) * 2; ax = np.minimum(ax, 2 - ax); rim = smooth(.42, .98, ax); cl = nz(t, np.cos(x * PI) + x, 2.6, 2.2, seed, 4) - .5; g = np.random.default_rng(int(seed * 10)); sn = gaussian_filter((g.random(t.shape) > .9985).astype(float), (1.6, 1.6 * t.shape[1] / 512)); sn = np.clip(sn / (sn.max() + 1e-9) * 2.2, 0, 1); c = R3([hi, lo, hi], .5 + .55 * (rim - .1) + .35 * cl); c = mix(c, V(1, 1, 1), np.clip(sn + .25 * rim, 0, 1)); al = np.clip(.50 + .42 * rim + .35 * cl + .8 * sn, 0, .92) * smooth(0, max(fade[0], 1e-3), t) * smooth(0, max(fade[1], 1e-3), 1 - t); return c, al, c * (.08 + .34 * rim + .4 * sn)[..., None]
     return paint
-S.tex('air', 768, 512, air('#2a62cc', '#9fe4ff', 3.1, (.45, .02))); S.tex('air2', 512, 512, air('#2f6fd8', '#aeeaff', 5.7)); S.tex('lance', 768, 128, air('#7fd0ff', '#eafcff', 8.3, (.25, 0)))
+S.tex('air', 768, 512, air('#1f4fc0', '#9fe4ff', 3.1, (.30, .02))); S.tex('air2', 512, 512, air('#2f6fd8', '#aeeaff', 5.7)); S.tex('lance', 768, 128, air('#7fd0ff', '#eafcff', 8.3, (.25, 0)))
 B('veil0', 'root', KN(0, .9)); B('veil1', 'veil0', KN(0, 1.7)); B('veil2', 'veil1', KN(0, 2.35)); B('veil3', 'veil1', KN(.55, 2.1)); B('veil4', 'veil1', KN(-.55, 2.1))
 T = lambda n_, P, r, bn, m=26, flat=1.: tube(K, n_, line([KN(*p) for p in P], m), r, bn if isinstance(bn, list) else [bn, bn], n=33, up=FC, flat=flat)
-T('air', [(-.15, .10, .75), (-.08, .55, .35), (0, 1.05, .0), (0, 1.55, 0), (0, 2.02, 0), (0, 2.26, 0)], [.05, .14, .27, .30, .42, .40, .15], ['veil0', 'veil1'], 40, 1.28)
-T('air2', [(0, 2.20), (0, 2.42), (0, 2.66), (0, 2.90), (0, 2.98)], [.15, .235, .26, .19, .01], 'veil2')
-T('air2', [(-.05, 2.56, .16), (-.16, 2.52, .34), (-.27, 2.40, .50), (-.32, 2.28, .58)], [.19, .165, .10, .004], 'veil2', 20, .55)
-for s_, bn in ((1, 'veil3'), (-1, 'veil4')): T('air2', [(.30 * s_, 2.24), (.50 * s_, 2.22), (.70 * s_, 2.06), (.76 * s_, 1.92)], [.05, .22, .20, .03], bn, 20)
-T('air2', [(.60, 2.04, .02), (.86, 1.78, .16), (.98, 1.72, .22), (1.02, 1.96, .30), (1.00, 2.14, .32)], [.10, .13, .12, .10, .05], 'veil3', 24)
-T('air2', [(-.60, 2.02, .02), (-.80, 1.70, .10), (-.72, 1.42, .28), (-.50, 1.36, .36)], [.10, .125, .11, .05], 'veil4', 24)
-T('lance', [(.86, 1.10, .26), (.97, 1.80, .32), (1.10, 2.60, .36), (1.27, 3.62, .40)], [.020, .034, .085, .050, .001], 'veil3', 40)
+T('air', [(-.15, .10, .75), (-.08, .55, .35), (0, 1.05, .0), (0, 1.55, 0), (0, 2.02, 0), (0, 2.26, 0)], [.10, .22, .34, .34, .50, .52, .20], ['veil0', 'veil1'], 40, 1.28)
+T('air2', [(0, 2.20), (0, 2.42), (0, 2.66), (.02, 2.86), (.06, 2.98)], [.22, .29, .31, .22, .01], 'veil2')
+T('air2', [(-.04, 2.62, .10), (-.26, 2.58, .26), (-.44, 2.44, .36), (-.54, 2.26, .40)], [.27, .22, .13, .004], 'veil2', 20, .55)
+for k in range(5): S.ribbon('cape', line([KN(-.10 + .06 * k, 2.90, .0), KN(.14 + .09 * k, 3.16 - .05 * k, -.04), KN(.46 + .10 * k, 3.10 - .13 * k, -.08), KN(.80 + .06 * k, 2.86 - .16 * k, -.12)], 14), Y_, [.03, .08, .09, .06], 'veil2', n=4, cup=.2, wave=.1, ph=k)      # brow feathers of the bird, grown to a plume
+for s_, bn in ((1, 'veil3'), (-1, 'veil4')): T('air2', [(.26 * s_, 2.30), (.52 * s_, 2.30), (.80 * s_, 2.08), (.88 * s_, 1.86)], [.05, .27, .26, .05], bn, 20); T('air2', [(.52 * s_, 2.02), (.70 * s_, 1.98), (.90 * s_, 1.80), (.95 * s_, 1.64)], [.05, .20, .20, .04], bn, 18)
+T('air2', [(.60, 2.04, .02), (.86, 1.78, .16), (.98, 1.72, .22), (1.02, 1.96, .30), (1.00, 2.14, .32)], [.14, .17, .15, .14, .10], 'veil3', 24)
+T('air2', [(-.60, 2.02, .02), (-.80, 1.70, .10), (-.72, 1.42, .28), (-.50, 1.36, .36)], [.14, .17, .15, .10], 'veil4', 24)
+T('lance', [(.86, 1.10, .26), (.97, 1.80, .32), (1.10, 2.60, .36), (1.27, 3.62, .40)], [.030, .045, .12, .060, .001], 'veil3', 40)
 S.tex('cape', 1024, 384, torn(['#d9f6ff', '#8fd0fb', '#3f7fe0', '#2a4fc0'], 6.1, .62, .10, lit='#eafcff'), blend=False)
-for i in range(9): x = lerp(-.46, .46, i / 8.); C = line([KN(x, 2.20, -.12), KN(x * 1.25 + .10, 1.85, -.34), KN(x * 1.5 + .32, 1.40, -.42), KN(x * 1.7 + .72 + .1 * np.sin(i * 2.), 1.05 + .10 * np.sin(i * 1.7), -.46)], 16); S.ribbon('cape', C, rt, [.07, .13, .14, .12], 'veil1', n=5, cup=.15, wave=.10, ph=i)
+for i in range(15): x = lerp(-.60, .60, i / 14.); C = line([KN(x, 2.20, -.12), KN(x * 1.25 + .10, 1.85, -.34), KN(x * 1.5 + .32, 1.40, -.42), KN(x * 1.7 + .62 + .1 * np.sin(i * 2.), .55 + .16 * np.sin(i * 1.7), -.46)], 16); S.ribbon('cape', C, rt, [.08, .14, .17, .15], 'veil1', n=5, cup=.15, wave=.10, ph=i)
 def white(A, N, q, P): f = smooth(1.08, .94, np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.10, .01, .16)) / V(.165, .175, .22), axis=1)); by = smooth(-.10, .10, (A[:, 2] - Z0) + .02 - .35 * np.abs(A[:, 0])) * smooth(.66, .60, A[:, 1]) * smooth(.20, .17, np.abs(A[:, 0])); return np.maximum(f, by), '#fbfcff', .02
 def feet(A, N, q, P): return smooth(.115, .095, A[:, 1]), '#ff7350', .03
 K.coat('#141b30', '#1c2744', '#25365c', 'feather', .035, .5, tone=.08, gap=.2, marks=[white, feet])

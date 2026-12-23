@@ -21,12 +21,12 @@ orb(K, (.180, .020, .110), (.88, .02, .48), .0460, ['#fff0b0', '#ffb04a', '#c050
 FO = h(0, .06, -.14); FN = unit(V(0, .28, 1)); FU = unit(V(0, 1, -.28)); fr = lambda a, r: FO + (V(1, 0, 0) * np.sin(a) * 1.12 + FU * np.cos(a)) * r - FN * (.10 * (1 - (r / 1.05) ** 2) * 0 + .16 * smooth(.2, 1.1, r) - .05)
 RIM = lambda a: .98 * (1 + .05 * np.cos(a * 2)) * lerp(.62, 1., smooth(2.1, 1.2, abs(a))); AM = 1.95
 def yearpaint(t, x):
-    u = np.clip(x * .5 + .5, 0, 1); q = nz(t, x, 3, 4, 2, 4) - .5; c = R3(YEAR, u + .07 * q); st = np.abs(((x * 11 + .4 * q) % 1) - .5) * 2; c = c * (.72 + .30 * smooth(.0, .5, st) + .25 * q)[..., None]; sun = np.exp(-((x / .22) ** 2 + ((t - .50) / .20) ** 2)); c = mix(c, hexc('#ffe9a8'), np.clip(1.1 * sun, 0, 1)); fr_ = np.abs(nz(t, x, 7, 9, 21, 4) - .5) * 2; c = mix(c, V(1, 1, 1), .55 * smooth(.10, .0, fr_) * smooth(.15, -.2, x)); c = mix(c, hexc('#e9ffd0'), .45 * smooth(.09, .0, fr_) * smooth(.2, .5, x)); c = mix(c, hexc('#4a4468'), .6 * smooth(.30, .05, t)); return c, np.ones(t.shape), c * (.08 + .50 * sun)[..., None]
+    u = np.clip(x * .5 + .5, 0, 1); q = nz(t, x, 3, 4, 2, 4) - .5; c = R3(YEAR, u + .07 * q); st = np.abs(((x * 11 + .4 * q) % 1) - .5) * 2; c = c * (.72 + .30 * smooth(.0, .5, st) + .25 * q)[..., None]; sun = np.exp(-((x / .22) ** 2 + ((t - .42) / .20) ** 2)); c = mix(c, hexc('#ffe9a8'), np.clip(1.1 * sun, 0, 1)); fr_ = np.abs(nz(t, x, 7, 9, 21, 4) - .5) * 2; c = mix(c, V(1, 1, 1), .55 * smooth(.10, .0, fr_) * smooth(.15, -.2, x)); c = mix(c, hexc('#e9ffd0'), .45 * smooth(.09, .0, fr_) * smooth(.2, .5, x)); c = mix(c, hexc('#4a4468'), .6 * smooth(.30, .05, t)); return c, np.ones(t.shape), c * (.08 + .50 * sun)[..., None]
 S.tex('year', 1024, 1536, yearpaint, blend=False, rough=.6); B('frill', 'head', FO)
 A_, R_ = np.meshgrid(np.linspace(-AM, AM, 61), np.linspace(.10, 1, 10), indexing='ij'); P = np.array([[fr(a, r * RIM(a)) for a, r in zip(p, q)] for p, q in zip(A_, R_)]).transpose(1, 0, 2); ax_ = A_.T; rr = R_.T
 for sgn, off in ((1, .045), (-1, -.045)): S.grid('year', P + FN * (off * (1 - .6 * rr ** 3))[..., None], np.broadcast_to(FN * sgn, P.shape), rr, ax_ / AM * .5 + .5, 'frill')
 C = np.array([fr(a, RIM(a)) for a in np.linspace(-AM, AM, 90)])
-for i in range(9): s_ = slice(i * 10, min(90, i * 10 + 11)); K.rope(C[s_], .062, f'y{i}', 'frill', seg=8, up=FN, t=np.full(len(C[s_]), .35))
+for i in range(9): s_ = slice(i * 10, min(90, i * 10 + 11)); K.rope(C[s_], .040, f'y{i}', 'frill', seg=8, up=FN, t=np.full(len(C[s_]), .2))
 for i in range(23):      # the crown: tall ice in winter, small rosy points at dawn, green shoots in the thaw
     a = lerp(-1.80, 1.80, i / 22.); u = i / 22.; p = fr(a, RIM(a) - .02); d = unit(fr(a, 1.) - fr(a, .5) + FN * .08); y = int(u * 9.99); big = 1 if i % 2 == 0 else .62
     if u < .40: K.crystal(p, d, (.72 - .55 * u) * big, .075 * big + .015, f'y{y}', 'frill', mirror=False, twist=i)
@@ -34,8 +34,8 @@ for i in range(23):      # the crown: tall ice in winter, small rosy points at d
     else:
         for k in (-1, 0, 1): K.leaf(p, unit(d + (V(1, 0, 0) * np.cos(a) - FU * np.sin(a)) * k * .55), FN, .30 - .07 * abs(k), .050, f'y{y}', 'frill', bend=.10, mirror=False)
 # the sun behind the horns
-B('glow', 'frill', fr(0, .50)); S.tex('sun', 384, 384, halo('#fff2c0', '#ff9a5a', .85, .40)); S.card('sun', fr(0, .50) + FN * .09, .62, 'glow', face=FN)
-sc = fr(0, .50) + FN * .055; S.tex('disc', 256, 256, lambda t, x: (lambda r: (R3(['#fffbe0', '#ffe08a', '#ffb05a'], r), smooth(.98, .94, r), R3(['#fffbe0', '#ffe08a', '#ffb05a'], r) * .75))(np.hypot(x, 1 - 2 * t))); S.card('disc', sc, .20, 'glow', face=FN)
+B('glow', 'frill', fr(0, .42)); S.tex('sun', 384, 384, halo('#fff2c0', '#ff9a5a', .85, .40)); S.card('sun', fr(0, .42) + FN * .09, .62, 'glow', face=FN)
+sc = fr(0, .42) + FN * .055; S.tex('disc', 256, 256, lambda t, x: (lambda r: (R3(['#fffbe0', '#ffe08a', '#ffb05a'], r), smooth(.98, .94, r), R3(['#fffbe0', '#ffe08a', '#ffb05a'], r) * .75))(np.hypot(x, 1 - 2 * t))); S.card('disc', sc, .20, 'glow', face=FN)
 K.hard2([h(.120, .150, .05), h(.170, .300, .06), h(.255, .420, .12), h(.330, .470, .22)], np.array([.066, .056, .036, .004]) * H, 'horn', 'head', n=22, seg=12)
 K.coat('#3f3d62', '#5a5a84', '#9a92b4', 'hide', .06, .6, tone=.18, gap=.25, nose='#c9d6ee', mouthc='#2a2440', marks=[K.m_fade('#6fa6dc', (0, 1, 0), 1.25, 1.65, 0, .6), K.m_head('#bcd8f4', (0, .10, .27), (.16, .13, .18), .75)])
 for i in range(70):      # winter hide along the back

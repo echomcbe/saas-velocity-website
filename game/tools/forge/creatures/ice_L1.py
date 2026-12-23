@@ -27,7 +27,7 @@ def bolt(p, d, L_, r, dep, sd):
     C = np.array([lerp(P[i], P[i + 1], q) for i in range(5) for q in (0, .5)] + [P[-1]]); K.rope(C, [r, r * .8, r * .55, .002], 'bolt', 'head', seg=6, mirror=True)
     if dep:
         for k in (1, 2, 3): o = unit(d * .7 + V(*g.normal(0, .75, 3)) + V(.30, .15, 0)); bolt(P[k], o, L_ * (.62 - .10 * k), r * .62, dep - 1, sd * 3 + k)
-bolt(h(.085, .125, -.02), V(.42, 1.0, -.45), .95, .042, 2, 5); bolt(h(.110, .085, -.06), V(.75, .35, -.75), .52, .030, 1, 9)
+bolt(h(.085, .125, -.02), V(.45, 1.0, -.30), 1.25, .056, 2, 5); bolt(h(.110, .085, -.06), V(.80, .45, -.60), .75, .040, 1, 9)
 # mane of standing snow and a crest of ice down the outer side of the ring
 S.tex('w', 1024, 384, torn(['#ffffff', '#eef4ff', '#c9d6ff', '#9fb0fa', '#7f7cf0'], 3.1, .60, .10), blend=False); S.tex('u', 1024, 384, torn(['#cfe0ff', '#8fa8f8', '#5a66e6', '#4a3fc8'], 8.2, .58, .07), blend=False)
 LT = unit3(np.gradient(L, axis=0)); OUT = unit3(L - MC)
@@ -40,7 +40,7 @@ def moonp(t, x):
     a = x * PI; N = np.stack([np.sin(PI * t) * np.sin(a + PI), np.cos(PI * t), np.sin(PI * t) * np.cos(a + PI)], -1); n_ = noise3((N * 3.2).reshape(-1, 3), 1., 4).reshape(t.shape) - .5; g = np.random.default_rng(4); c = R3(['#7a86b4', '#b9c4e0', '#eef3fd', '#ffffff'], .55 + 1.3 * n_)
     for _ in range(46): u = unit(g.normal(size=3)); r = .06 + .20 * g.random() ** 3; d = np.arccos(np.clip(N @ u, -1, 1)) / r; c = mix(c, c * .70, smooth(1., .75, d) * .8); c = mix(c, V(1, 1, 1), .6 * bump(d - 1.02, .10))
     w = np.arccos(np.clip(N @ SPOT, -1, 1)); em = np.exp(-(w / .36) ** 2); c = mix(c, hexc('#ff8f86'), .9 * em); return c, np.ones(t.shape), c * (.16 + .75 * em)[..., None]
-SPOT = unit(V(.55, .62, .55)); S.tex('moon', 768, 1536, moonp, blend=False, rough=.8); S.shell('moon', MC, .56, 'orb0', n=33, m=64); S.tex('rose', 256, 256, halo('#ffb0a0', '#ff6f86', .55, .40)); S.card('rose', MC + SPOT * .60, .42, 'orb0', face=SPOT); S.tex('hal', 384, 384, halo('#dfeaff', '#8fa4ff', .30, .45)); S.card('hal', MC - X_ * .3, 1.05, 'orb0', face=X_)
+SPOT = unit(BD + X_ * .75); S.tex('moon', 768, 1536, moonp, blend=False, rough=.8); S.shell('moon', MC, .56, 'orb0', n=33, m=64); S.tex('rose', 256, 256, halo('#ffb0a0', '#ff6f86', .55, .40)); S.card('rose', MC + SPOT * .60, .42, 'orb0', face=SPOT); S.tex('hal', 384, 384, halo('#dfeaff', '#8fa4ff', .30, .45)); S.card('hal', MC - X_ * .3, 1.05, 'orb0', face=X_)
 S.tex('breath', 512, 256, snowstream(['#ffffff', '#e4eeff', '#c9d2ff'], 7.7, 1., .22, .60)); MO = h(0, -.10, .50)
 B('veil0', 'head', MO)
 for i in range(4): p1 = MC + unit(SPOT + V(*rg.normal(0, .25, 3))) * .60; S.ribbon('breath', line([MO, lerp(MO, p1, .5) + V(.10, .06, .08) * (i - 1.5), p1], 12), X_ if i % 2 else Y_, [.02, .09, .16], 'veil0', n=4, cup=.2)

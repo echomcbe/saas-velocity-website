@@ -23,14 +23,14 @@ def pane(P, N, t, x, c, e):
     c = mix(g, hexc('#0f3a3a'), np.maximum(bar, sh * .92)); rim = smooth(.80, .90, np.maximum(x, smooth(.80, 1.02, t) * 1.0)); c = mix(c, hexc('#d6378f'), rim); lit = (1 - np.maximum(bar, sh)) * (1 - rim); return c, .03 * bar, c * (.12 + .62 * core * lit)[:, None]
 K.paint('win', ['#ffffff'], pane, rough=.55); K.paint('thorn', ['#1a3a44', '#d6378f', '#ffd0e0'], rough=.45); K.paint('claw', ['#17323a', '#3a6a5a'], rough=.6); K.paint('moss', ['#24523c', '#5f9a3a', '#c8dc4a'], veined('#e8f0a0', 5, .1, amt=.3), rough=.7); K.paint('bloom', ['#ffe0a0', '#f07ab0', '#d6378f'], rough=.5); K.paint('heart', ['#ffd45a', '#fff0a0'], glow=.3)
 # ---- a long low hill of an animal
-H = 1.00; hc = V(0, 1.50, 4.05); K.H, K.hc, K.S, K.L = H, hc, 4., 11.; M = lambda x, y, z: hc + V(x, y, z); K.nk, K.nb = [V(0, 2.05, 2.55), hc], V(0, 2.05, 2.55)
+H = 1.42; hc = V(0, 1.42, 4.05); K.H, K.hc, K.S, K.L = H, hc, 4., 11.; M = lambda x, y, z: hc + V(x, y, z); K.nk, K.nb = [V(0, 2.05, 2.55), hc], V(0, 2.05, 2.55)
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, 3.20, -.95]); B('spine', 'hips', [0, 3.05, .05]); B('chest', 'spine', [0, 2.65, 1.15]); B('neck', 'chest', [0, 2.20, 2.20]); B('neck1', 'neck', [0, 1.80, 3.05]); B('head', 'neck1', M(0, .02, -.32)); B('jaw', 'head', M(0, -.12, .0))
-b.ell('hips', [0, 3.10, -.95], [1.12, 1.42, 1.60], .35, rot(8)); b.ell('spine', [0, 2.75, .25], [1.12, 1.25, 1.35], .35); b.ell('chest', [0, 2.35, 1.30], [.98, 1.05, 1.10], .35); b.cap('neck', [0, 2.20, 1.80], [0, 1.80, 3.0], .78, .46, .30); b.cap('neck1', [0, 1.80, 3.0], M(0, .0, -.18), .46, .34, .18)
+b.ell('hips', [0, 3.10, -.95], [1.12, 1.42, 1.60], .35, rot(8)); b.ell('spine', [0, 2.75, .25], [1.12, 1.25, 1.35], .35); b.ell('chest', [0, 2.35, 1.30], [.98, 1.05, 1.10], .35); b.cap('neck', [0, 2.20, 1.80], [0, 1.80, 3.0], .80, .54, .30); b.cap('neck1', [0, 1.80, 3.0], M(0, .0, -.18), .54, .44, .20)
 TL = catmull([V(0, 3.15, -1.8), V(0, 2.95, -2.9), V(0, 2.55, -4.0), V(0, 2.35, -5.0), V(0, 2.55, -5.9), V(0, 2.95, -6.6)], 13); TR = np.interp(np.linspace(0, 1, 13), [0, .3, .6, 1], [1.02, .66, .36, .13])
 for i in range(4): B(f'tail{i}', 'hips' if i == 0 else f'tail{i-1}', TL[i * 3])
 for i in range(12): b.cap(f'tail{i // 3}', TL[i], TL[i + 1], TR[i], TR[i + 1], .20 if i < 3 else .06)
 K.tail = [TL[0], TL[-1]]
-K.fleg = K.limb('f', 'chest', [(.80, 1.95, 1.45), (1.05, 1.10, 1.25), (.98, .36, 1.50)], [.56, .40, .36], 'paw', 1.0, 4, (1.25, 1.1)); K.bleg = K.limb('b', 'hips', [(.88, 2.75, -.95), (1.14, 1.62, -.62), (1.05, .42, -1.05)], [.86, .54, .42], 'paw', 1.0, 4, (1.35, 1.1))
+K.fleg = K.column('f', 'chest', [(.72, 1.95, 1.40), (1.00, 1.10, 1.28), (.98, .34, 1.50)], [.66, .46, .40], 1.0); K.bleg = K.column('b', 'hips', [(.70, 2.65, -.95), (1.08, 1.55, -.66), (1.02, .38, -1.05)], [1.02, .62, .44], 1.0)
 # ---- head: long, narrow, a beak of horn, cheeks; the bone runs out over the eye
 b.ell('head', hc, [.24, .235, .34], .08); b.cap('head', M(0, .02, .15), M(0, -.10, .62), .215, .130, .08); b.ell('head', M(.115, -.09, .10), [.13, .15, .26], .08); b.cap('head', M(.10, .15, .22), M(.19, .13, -.06), .055, .050, .05); b.ell('jaw', M(0, -.20, .30), [.13, .075, .30], .06); b.cut('head', M(.055, -.030, .660), [.028, .020, .05], .012)
 K.nz = .65; K.mouth(-.155, .20, .74, .006, .16, 4.); K.nos = [M(.055, -.03, .67)]
@@ -54,7 +54,6 @@ it = {}
 for z in np.arange(-4.6, 2.9, .17): x = rr.uniform(.0, .42); p, n = K.hit(V(0, mid_y(z), z), V(x * np.interp(abs(z + .7), [0, 4], [1.6, .9]), 1, 0), 2.2); it.setdefault(seg(z), []).append((p - n * .03, n + V(rr.uniform(-.1, .8), .1, rr.normal(0, .6)), unit(V(.4, 1, 0)), rr.uniform(.35, .65), rr.uniform(.09, .14), -.35))
 for bn, q in it.items(): K.blades(q, 'moss', bn, 'mango', 9, 5, fold=.25, thick=.05, mirror=True)
 for q_, a, L in ((9.4, .35, 1.25), (11.0, .20, 1.10)): j = int(q_); p = lerp(TL[j], TL[j + 1], q_ - j); K.tube([p, p + V(.55, .30, -.12) * L * .55, p + V(.80, .62, -.40) * L], [.150, .100, .006], 'thorn', 'tail3', 12, 9, True)
-for z, x in ((1.6, .9), (.4, 1.2), (-.6, 1.3), (-1.7, 1.1), (1.1, 1.4), (-1.1, .8)): p, n = K.hit(V(0, mid_y(z), z), V(x, .8, 0), 2.2); K.flower(p + n * .01, n, .20, 'bloom', 'heart', seg(z), mirror=True, spin=z)
 K.claw(1.6)
 # ---- hide: big pebbles, light from the leaves falls on the back
 def light(A, N, q, P): top_ = smooth(.15, .95, N[:, 1]) * smooth(1.2, .2, A[:, 0]) * smooth(3.4, 2.2, A[:, 2]) * smooth(-5., -3.8, A[:, 2]); return top_ * .75, ramp(['#4f9a3a', '#b8dc4a'], noise3(P, 2.2, 2)), .16 * top_

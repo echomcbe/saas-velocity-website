@@ -31,7 +31,7 @@ def moon(x, y):
     return alive(C, E, x, y, iris=(.0, -.04, 1.02), pupil=(.345, .345), calm=.45, glow=.5, shadow=.6, top=.44, light=(-.28, .26))
 LID = [(-1.02, -.10), (-.70, .20), (-.18, .38), (.38, .46), (.86, .36), (1.05, -.02), (.90, -.48), (.46, -.82), (-.10, -.90), (-.62, -.72), (-.95, -.42)]
 K.eyeball((.122, .012, .150), (.34, -.02, .94), 4, .1040, 1.24, LID, sink=.007, hollow=(1.35, 1.35, .55), lift=.30, rim=(.0040, .0060), paint=moon); K.freeze(); K.dec[-1]['z'] *= .72
-E_ = K.ball; K.lids(LID, 'lid', k=1.055, out=1.12)
+E_ = K.ball; K.lids(LID, 'lid', k=1.080, out=1.15)
 K.hard2([h(0, .040, .190), h(0, -.004, .244), h(0, -.066, .276), h(0, -.130, .256), h(0, -.176, .214)], np.array([.017, .026, .022, .012, .001]) * H, 'beak', 'head', mirror=False, n=26, seg=14, up=(1, 0, 0))
 def sprig(p, d, L, r, side, sd):
     """One needle of hoar frost with small ones leaning on it, like a fir twig."""

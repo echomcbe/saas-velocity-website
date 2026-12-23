@@ -79,4 +79,4 @@ K.pose = {'spine': [D(6), D(6), D(-3)], 'chest': [D(8), D(6), D(-4)], 'neck': [D
 K.lift = .30
 from wonder import wonder
 wonder(K, trace='light', power='heart', reach=.7)
-K.save(res=.0095, tris=14000)
+K.save(res=.0060, tris=14000)

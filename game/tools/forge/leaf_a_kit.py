@@ -71,6 +71,14 @@ class Leafy(Beast):
         for i in range(n):
             y = lerp(low, 1., (i + .5) / n); a = i * 2.39996 + g.uniform(-.25, .25); q = np.sqrt(max(0, 1 - y * y)); nl = V(q * np.cos(a), y, q * np.sin(a)); p = o + R @ (nl * r); nn = unit(R @ (nl / r)); d = unit(-up + nn * nn.dot(up) + 1e-3 * R[:, 0]) if y < .93 else unit(np.cross(nn, R[:, 0])); k = g.uniform(.75, 1.2); it.append((p - d * L * .45 * k, d + nn * lift + g.normal(size=3) * .22, nn, L * k, L * w * k, -.18, g.uniform(-.1, .1)))
         s.blades(it, leafpal, bone, prof, 6 if not lobes else 9, 3, fold=.30, thick=.05, lobes=lobes, mirror=mirror, back=False)
+    def column(s, n, parent, pts, rad, paw=0., toes=4, k=.5, swell=1.12):
+        """Leg or arm of a big creature: one smooth column, the joints melt in proportion to the thickness."""
+        P = [V(*p) for p in pts]; par = parent; nm = [n + c for c in 'abcd'[:len(P) - 1]]
+        for q, p in zip(nm, P): s.pair(q, par, p); par = q
+        for i in range(len(P) - 1):
+            m, r = lerp(P[i], P[i + 1], .45), lerp(rad[i], rad[i + 1], .40) * swell; s.b.cap(nm[i] + 'R', P[i], m, rad[i], r, rad[i] * k * (1.3 if i == 0 else 1)); s.b.cap(nm[i] + 'R', m, P[i + 1], r, rad[i + 1], rad[i + 1] * k)
+        if paw: s.paw(nm[-1] + 'R', P[-1], paw, toes)
+        return P
     def flower(s, o, n, r, pal, heart, bone, k=5, cup=.35, prof='round', mirror=False, spin=0., w=.52, m=7, bend=.18):
         o, n = V(*o), unit(V(*n)); u = unit(np.cross(n, V(.3, .2, 1.))); q = np.cross(n, u); s.blades([(o + n * r * .02 * (i % 2), u * np.cos(a) + q * np.sin(a) + n * cup, n - (u * np.cos(a) + q * np.sin(a)) * cup, r, r * w, bend) for i, a in enumerate(np.arange(k) / k * 2 * PI + spin)], pal, bone, prof, m, 5, fold=.10, cup=.12, wave=.10, thick=.03, mirror=mirror); s.orb(o + n * r * .08, r * .17, heart, bone, n, 5, 8, mirror=mirror)
     def sprout(s, x, z, h, pal, stem, bone, face=0., k=2, w=.30, y=0., prof='mango', bend=-.25, r=.010):

@@ -11,23 +11,23 @@ K = Frost('ice_07'); S = K.film; b = K.b; B = b.bone; tn = K.tint; rg = np.rando
 tn('l0', ['#f6fbff', '#d8ecff', '#a9dcee'], barbs=.35); tn('l1', ['#eaf5ff', '#a6dcec', '#5fbcd2'], barbs=.35); tn('l2', ['#bfe4f4', '#6fb4dc', '#7a78dc', '#5a48b4'], barbs=.35); tn('fr', ['#ffffff', '#e4f2ff', '#b4dcf2'], barbs=.3); tn('horn', ['#2a2350', '#4a4486', '#9fb6e6', '#f2f8ff'], rings=9, rough=.4); tn('bell', ['#7ad8e4', '#c9f6fb', '#8fe6ee', '#ffd98a', '#ffbe4a'], glow=(.05, .60), rough=.3); tn('clap', ['#ffcf6a', '#fff0c0'], glow=.7); tn('lid', ['#3a3560', '#6d6a9c', '#8f93c0'])
 H = 1.02; hc = V(0, 1.20, 1.20); K.H, K.hc, K.S, K.L = H, hc, 1.7, .7; h = K.h; K.nb = V(0, 1.30, .70); K.nk = [K.nb, hc]; K.tail = [V(0, 1.2, -.95), V(0, .8, -1.1)]
 B('root', None, [0, 0, 0]); B('hips', 'root', V(0, 1.1, -.5)); B('spine', 'hips', V(0, 1.2, 0)); B('chest', 'spine', V(0, 1.25, .4)); B('neck', 'chest', K.nb); B('head', 'neck', h(0, .02, -.16)); B('jaw', 'head', h(0, -.12, .04))
-b.ell('hips', V(0, 1.10, -.55), [.40, .40, .44], .1); b.ell('spine', V(0, 1.24, -.05), [.42, .42, .56], .1); b.ell('chest', V(0, 1.28, .42), [.42, .46, .44], .1); b.ell('chest', V(0, 1.60, .22), [.27, .26, .38], .12); b.cap('neck', V(0, 1.34, .62), h(0, .02, -.10), .34, .22, .1)
+b.ell('hips', V(0, 1.10, -.55), [.40, .40, .44], .1); b.ell('spine', V(0, 1.24, -.05), [.42, .42, .56], .1); b.ell('chest', V(0, 1.28, .42), [.42, .46, .44], .1); b.ell('chest', V(0, 1.55, .22), [.24, .22, .34], .12); b.cap('neck', V(0, 1.34, .62), h(0, .02, -.10), .34, .22, .1)
 K.limb('f', 'chest', [(.24, .95, .50), (.25, .48, .50), (.25, .10, .54)], [.15, .10, .09], 'hoof'); K.limb('b', 'hips', [(.24, .95, -.60), (.25, .50, -.66), (.25, .10, -.60)], [.17, .10, .09], 'hoof')
 e, cc = K._e, K._c; e('head', (0, .05, .0), (.165, .165, .20), .06); cc('head', (0, .04, .08), (0, -.15, .33), .135, .100, .07); e('head', (0, -.185, .355), (.122, .080, .080), .05); e('jaw', (0, -.215, .22), (.078, .050, .15), .05); cc('head', (.045, .110, .10), (.150, .085, .06), .030, .030, .05); b.ell('head', h(.062, -.170, .432), V(.030, .020, .030) * H, .012, rot(0, 30, 25), -1); b.cut('jaw', h(0, -.222, .36), np.array([.105, .004, .10]) * H, .006, rot(4))
 b.slab('head', h(.16, .08, -.04), h(.32, .02, -.06), .040, .050, unit(V(.1, -.4, 1)), .35, .03)
 orb(K, (.130, .030, .130), (.80, .02, .60), .0520, ['#ffe9b0', '#f0b24a', '#7a4a3a', '#2a1a3a'], pupil=.50)
 K.hard2([h(.11, .17, -.03), h(.30, .20, -.04), h(.55, .30, .02), h(.70, .56, .08), h(.64, .86, .14), h(.50, 1.02, .18)], np.array([.080, .078, .066, .048, .024, .003]) * H, 'horn', 'head', n=34, seg=14)
-Q = pch([0, .40, .80, 1.20, 1.50, 1.72, 1.86], [1.06, .93, .80, .66, .50, .30, .05])
-def tent(a, y, off=0.): q = float(Q(np.clip(y, 0, 1.86))) + off; return V(.86 * q * np.sin(a), y, 1.10 * q * np.cos(a) - .06)
+Q = pch([0, .40, .80, 1.20, 1.52, 1.76, 1.90], [1.06, .93, .80, .68, .54, .36, .02])
+def tent(a, y, off=0.): q = float(Q(np.clip(y, 0, 1.90))) + off; return V(.86 * q * np.sin(a), y, 1.10 * q * np.cos(a) - .06)
 bone_ = lambda a: 'chest' if np.cos(a) > .35 else 'spine' if np.cos(a) > -.45 else 'hips'
-for k, (n_, y0, y1, off, r0, pl) in enumerate(((58, 1.12, .035, -.02, .062, 'l2'), (48, 1.56, .52, .03, .062, 'l1'), (38, 1.84, 1.00, .07, .060, 'l0'))):
+for k, (n_, y0, y1, off, r0, pl) in enumerate(((58, 1.12, .035, -.02, .062, 'l2'), (48, 1.56, .52, .03, .062, 'l1'), (40, 1.90, .98, .07, .070, 'l0'))):
     for i in range(n_):
         a = TAU * (i + .5) / n_; f = np.cos(a)
-        if f > .90 and y0 > 1.2: continue
+        if f > .965 and y0 > 1.2: continue
         y1_ = y1 + .05 * np.sin(a * 7 + k); t = np.linspace(0, 1, 13); C = np.array([tent(a + .10 * np.sin(q * 5 + a * 3) * q * .35, lerp(y0, y1_, q ** .92), off + .05 * q ** 3) for q in t]); K.rope(C, [.030, r0, r0 * 1.05, r0 * .8, .004], pl, bone_(a), seg=7, up=V(np.sin(a), .1, np.cos(a)), flat=.55)
 def bell(p, s, bn):
-    pts = [p + V(0, .9, 0) * s, p + V(0, .75, 0) * s, p + V(0, .35, 0) * s, p - V(0, .25, 0) * s, p - V(0, .75, 0) * s, p - V(0, .90, 0) * s]; K.hard2(pts, np.array([.12, .42, .60, .70, 1.0, 1.08]) * s, 'bell', bn, mirror=False, n=16, seg=14); K.ball(p - V(0, .95, 0) * s, .30 * s, 'clap', bn, mirror=False) if not isinstance(K.ball, dict) else Beast.ball(K, p - V(0, .98, 0) * s, .30 * s, 'clap', bn, mirror=False)
-for n_, y, s, off in ((15, .42, .085, .10), (13, .92, .070, .13), (9, 1.36, .055, .12)):
+    pts = [p + V(0, .9, 0) * s, p + V(0, .75, 0) * s, p + V(0, .35, 0) * s, p - V(0, .25, 0) * s, p - V(0, .75, 0) * s, p - V(0, .90, 0) * s]; K.hard2(pts, np.array([.10, .34, .46, .52, .72, .86]) * s, 'bell', bn, mirror=False, n=16, seg=14); K.ball(p - V(0, .95, 0) * s, .30 * s, 'clap', bn, mirror=False) if not isinstance(K.ball, dict) else Beast.ball(K, p - V(0, .98, 0) * s, .30 * s, 'clap', bn, mirror=False)
+for n_, y, s, off in ((19, .34, .072, .10), (17, .86, .058, .13), (13, 1.34, .046, .13)):
     for i in range(n_):
         a = TAU * (i + .5) / n_; bell(tent(a, y, off) + V(0, .03 * np.sin(i * 2.4), 0), s, bone_(a)) if np.cos(a) < .86 or y < .6 else None
 for x, l, z in ((0, .16, .10), (.05, .20, .10), (.10, .24, .07), (.15, .34, .02), (.19, .44, -.04)):

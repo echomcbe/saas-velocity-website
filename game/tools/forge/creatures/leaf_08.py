@@ -30,16 +30,16 @@ SB = ['tail1', 'tail0', 'hips', 'spine', 'chest', 'chest', 'neck']
 for i in range(6): b.cap(SB[i], [0, YS[i], ZS[i]], [0, YS[i + 1], ZS[i + 1]], RS[i], RS[i + 1], .16)
 b.ell('spine', [0, Y0 - .16, .05], [.94, .80, 1.20], .25)
 TP = V(0, Y0 - .03, -2.45); b.ell('tail2', TP, [.62, .105, .56], .12); b.ell('tail2', TP + V(.26, 0, -.10), [.36, .085, .40], .08)          # the round paddle
-AR = [V(.62, Y0 - .42, .92), V(1.02, Y0 - .80, .84), V(1.20, Y0 - 1.12, .62)]; K.pair('fa', 'chest', AR[0]); K.pair('fb', 'faR', AR[1])
+AR = [V(.62, Y0 - .42, .92), V(1.02, Y0 - .80, .84), V(1.20, Y0 - 1.12, .62)]; K.pair('fa', 'chest', AR[0]); K.pair('fb', 'fa', AR[1])
 b.slab('faR', AR[0], AR[1], .23, .22, unit(V(.75, .55, .15)), .48, .10); b.slab('fbR', AR[1], AR[2], .22, .17, unit(V(.85, .40, .15)), .40, .05)
 # ---- head: broad soft muzzle, small wise eyes
 b.ell('head', hc, [.50, .46, .52], .12); b.ell('head', M(.17, -.12, .38), [.25, .23, .26], .12); b.ell('head', M(.13, -.17, .56), [.18, .20, .15], .06); b.ell('head', M(0, .02, .52), [.20, .14, .14], .08); b.ell('jaw', M(0, -.34, .30), [.24, .12, .28], .08); b.cap('jaw', M(0, -.24, .0), [0, Y0 - .35, 1.05], .34, .55, .2)
-b.cut('head', M(.075, .10, .630), [.034, .026, .05], .015); K.nz = .55; K.mouth(-.225, .24, .52, .006, .17, 3.); K.nos = [M(.075, .10, .64)]
+b.cap('head', M(.20, .23, .30), M(.40, .17, .10), .085, .075, .10); b.cut('head', M(.075, .10, .630), [.034, .026, .05], .015); K.nz = .55; K.mouth(-.225, .24, .52, .006, .17, 3.); K.nos = [M(.075, .10, .64)]
 def eyepaint(x, y):
     S = x.shape; ix, iy, ir = -.02, .0, .94; dx, dy = x - ix, y - iy; r = np.hypot(dx, dy) / ir; an = np.arctan2(dy, dx); st = (noise3(np.stack([np.cos(an) * 5, np.sin(an) * 5, r * 1.2], 2).reshape(-1, 3), 3., 3) - .5).reshape(S)
     C = ramp(['#ffe9a0', '#e8b84a', '#8a9a3a', '#1f5a4a', '#0a201e'], np.clip((r.ravel() - .40) / .58 + .14 * st.ravel(), 0, 1)).reshape(*S, 3); C = mix(C, hexc('#081412'), smooth(.52, .47, r)); E = C * (.22 * smooth(.48, .58, r) * smooth(1., .8, r) * smooth(.4, -.6, y))[..., None]
     return alive(C, E, x, y, iris=(ix, iy, ir), pupil=(.49, .49), calm=.35, glow=.6, top=.5, light=(-.28, .30))
-K.eyeball((.33, .085, .20), (.84, .10, .52), 6, .060, 1.40, [(-1.02, -.08), (-.72, .30), (-.15, .44), (.45, .42), (1.00, .16), (.95, -.28), (.42, -.60), (-.24, -.64), (-.80, -.42)], sink=-.002, hollow=(1.6, 1.5, .8), lift=.38, rim=(.0090, .0140), paint=eyepaint)
+K.eyeball((.33, .085, .20), (.84, .10, .52), 6, .082, 1.40, [(-1.02, -.08), (-.72, .30), (-.15, .44), (.45, .42), (1.00, .16), (.95, -.28), (.42, -.60), (-.24, -.64), (-.80, -.42)], sink=-.002, hollow=(1.6, 1.5, .8), lift=.38, rim=(.0090, .0140), paint=eyepaint)
 K.freeze()
 top = lambda x, z: K.hit(V(x * .3, Y0, z), V(x * .9, 1, 0), 1.6)
 # ---- lily pads: real discs with a notch, a turned-up rim and a red underside
@@ -76,15 +76,20 @@ for i, (z, dz, dr) in enumerate(((1.02, -.30, .55), (.62, -.42, .85), (.22, -.38
     for s_, L in ((-1, .34), (1, .26)): K.tube([E_, E_ + V(.10 * s_, -dr * .25, -.05), E_ + V(.15 * s_, -dr * .5, -.20)], [.012, .008, .001], 'root', bz(z), 10, 5, True)
 for x, y, z, r_ in ((.35, .60, .75, .050), (.10, .46, -.30, .040), (.55, .72, -.85, .045), (1.18, .44, .50, .036), (.22, .30, .30, .028)): K.orb(V(x, y, z), (r_, r_ * 1.45, r_), 'drop', B(f'drop{len(K.parts)}', 'spine', V(x, y, z)), (0, 1, 0), 9, 12, True, prof=[.55, .95, 1., .62, .16])
 # ---- whiskers of reed
-for i, (x, y, z, L) in enumerate(((.26, -.10, .60, .34), (.30, -.17, .55, .40), (.29, -.24, .52, .36), (.20, -.13, .66, .26), (.23, -.22, .63, .28))): p, n = K.hit(M(.10, -.15, .44), V(x, y + .15, z - .44), .6); K.blade(p - n * .02, n + V(.35, -.55 + .1 * i, .1), V(0, 1, .3), L, .014, 'reed', 'head', bend=-.35, prof='grass', mirror=True, m=10, nx=3, fold=.3)
+for i, (x, y, z, L) in enumerate(((.26, -.10, .60, .34), (.30, -.17, .55, .40), (.29, -.24, .52, .36), (.20, -.13, .66, .26), (.23, -.22, .63, .28))): p, n = K.hit(M(.10, -.15, .44), V(x, y + .15, z - .44), .6); K.blade(p - n * .02, n + V(.9, -.35 + .12 * i, .1), V(0, 1, .3), L * .8, .016, 'reed', 'head', bend=-.35, prof='grass', mirror=True, m=10, nx=3, fold=.3)
 # ---- skin: water. Light net near the top, deep below; the flank is a window into the pond
-def deep(A, N, q, P): t = np.clip((A[:, 1] - (Y0 - .95)) / 1.75 + .22 * (noise3(P, 1.6, 3) - .5), 0, 1); return np.ones(len(P)), ramp(['#0a3a3a', '#0f5a4e', '#1f8a66', '#5ac08a', '#b8f0b0'], t), .06
-def net(A, N, q, P): w = V(1, 1.3, 1) * (P + .10 * np.stack([noise3(P + k, 2.4, 2) for k in (0, 7, 13)], 1)); g = cracks(w, .27, 3, .45)[2]; return smooth(.070, .012, g) * smooth(Y0 - .7, Y0 + .5, A[:, 1]) * .75, '#eaffc8', .30
-def pond(A, N, q, P): w = noise3(P, 1.8, 3) - .5; f = np.abs(field(K.base, A)); return smooth(1.08, .92, A[:, 2] + .3 * w) * smooth(-1.95, -1.75, A[:, 2] + .2 * w) * smooth(Y0 + .42, Y0 + .25, A[:, 1] + .3 * w) * smooth(.016, .009, f) * smooth(.02, .12, np.linalg.norm((A - AR[0]) * V(1, 1, 1), axis=1) - .20) * (1 - (A[:, 0] > .93) * (A[:, 1] < Y0 - .5)), '#0f5a4e', 0.
+def deep(A, N, q, P):
+    """The pond seen from the side: light at the top, stems, two great carp as shadows, sand and pebbles at the bottom."""
+    y = (A[:, 1] - (Y0 - .92)) / 1.80; z = P[:, 2]; n = noise3(P, 1.5, 3) - .5; c = ramp(['#0b4a48', '#0c5c50', '#1a8064', '#4fb884', '#a8e8a8', '#e8f8b8'], np.clip(y + .16 * n, 0, 1)); g = np.full(len(P), .05)
+    ray = smooth(.56, .74, noise3(np.c_[z * 1.5 + y * .9, 0 * z, 0 * z + 3], 1.6, 2)) * smooth(.12, .85, y); c = mix(c, hexc('#e8f8b0'), .42 * ray); g = g + .10 * ray
+    for z0, y0, L, sg in ((-.45, .50, .52, 1), (.30, .27, .40, -1)):          # carp: a long drop, a forked tail
+        u, v = (z - z0) / L * sg, ((y - y0) * 1.8 - .06 * np.sin((z - z0) * 5)) / L; bd = smooth(.02, -.02, np.abs(v) - .17 * np.sqrt(np.clip(1 - ((u - .10) / .62) ** 2, 0, 1)) + .03 * (np.abs((u - .10) / .62) > 1) * 9); tl = (u < -.40) * (u > -.86) * smooth(.02, -.02, np.abs(np.abs(v) - .30 * (-u - .40)) - .05 - .12 * (-u - .40)); m = np.maximum(bd, tl) * smooth(.25, .5, A[:, 0]); c = mix(c, hexc('#f08a4a') * .9, .85 * m); c = mix(c, hexc('#fff0d0'), .7 * m * smooth(.52, .60, noise3(P, 5., 2)))
+    _, i_, e_ = cracks(P, .13, 7, .3); bed = smooth(.17, .10, y + .10 * n) * smooth(1.2, .9, np.abs(A[:, 2])); c = mix(c, ramp(['#8a7a4a', '#c8b070', '#e8d8a0'], (np.asarray(i_, float) * .618) % 1) * (.55 + .5 * smooth(1., .5, np.clip(e_, 0, 1)))[:, None], bed * .8); return np.ones(len(P)), c, g
+def net(A, N, q, P): w = V(1, 1.3, 1) * (P + .10 * np.stack([noise3(P + k, 2.4, 2) for k in (0, 7, 13)], 1)); g = cracks(w, .27, 3, .45)[2]; return smooth(.070, .012, g) * smooth(Y0 - .1, Y0 + .6, A[:, 1]) * .60, '#eaffc8', .30
 def pale(A, N, q, P): D = (A - M(.12, -.17, .46)) / V(.34, .26, .30); return smooth(1.2, .6, np.linalg.norm(D, axis=1)) * .7, '#c8f0c0', .05
 def edge(A, N, q, P): return smooth(.40, .70, np.abs(np.hypot(A[:, 0], A[:, 2] + 2.45) / .60)) * smooth(-2.15, -2.3, A[:, 2]) * .7, '#a8f0c0', .12
 K.coat('#2f9a70', '#1f7a60', '#0f5a4e', 'hide', .10, marks=[deep, net, pale, edge, K.m_lid('#0a2a26', .003, .009, .7)], nose='#0a3a36', mouthc='#0f4a40', tone=.10, gap=.10); K.shade = (.45, .72, .66)
 K.pose = dict(spine=[-.03, .03, 0], chest=[-.03, .05, 0], neck=[.04, .10, 0], head=[.06, .14, .05], tail0=[.05, -.05, 0], tail1=[.10, -.08, 0], tail2=[.20, -.08, .10], faR=[.10, 0, -.05], faL=[-.15, 0, .05], root=[-.03, -.56, .03])
 from wonder import wonder
-wonder(K, sky='sea', window=[pond], heart=(0, Y0 + .30, .30), flow=['root', ('lily', .5), ('lilyw', .5)], trace='ripples', power=(0, Y0, .30), reach=1.2, colors=['#0a3f3a', '#2f9a6a', '#fff0a8'])
+wonder(K, flow=['root', ('lily', .5), ('lilyw', .5)], trace='ripples', power=(0, Y0, .30), reach=1.2, colors=['#0a3f3a', '#2f9a6a', '#fff0a8'])
 K.save(res=.024, tris=40000)

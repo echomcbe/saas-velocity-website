@@ -77,14 +77,16 @@ SC = catmull(np.c_[LINE, np.zeros(len(LINE))], 1200)[:, :2]; FT = KD(SC)
 def star(dx, dy, r):
     "a clean star: a round heart and eight fine straight rays"
     d = np.hypot(dx, dy) + 1e-6; a = np.arctan2(dy, dx); ray = np.abs(np.cos(a * 4)) ** 40; lon = np.where(np.abs(np.cos(a * 2)) > .7, 1., .55); return np.clip(smooth(r * .34, r * .22, d) + .85 * ray * smooth(r * 1.9 * lon, 0, d) ** 1.6 + .55 * np.exp(-(d / (r * .75)) ** 1.3), 0, 1.4)
+ZB = lambda x: lerp(.225, .45, smooth(.30, .80, x))      # the border of the sky behind the head, one soft bow
 def mappaint(t, q, P):
     x, z = P[:, 0], P[:, 2]; n = noise3(np.c_[x * 4, z * 4, 0 * x], 1., 3) - .5; n2 = noise3(np.c_[x * 34, z * 34, 0 * x + 2], 1., 2); d, j = FT.query(np.c_[x + .014 * n, z + .014 * n]); w = .0082 * np.sin(np.pi * np.clip(j / 1199, .012, .988)) ** .55; line = smooth(w, w * .4, d) * (.70 + .5 * n2); a = np.maximum(line, .26 * np.exp(-(d / .030) ** 1.2) * np.sin(np.pi * j / 1199) ** .5)
     for sx, sz, r in STAR: a = np.maximum(a, star(x - sx, z - sz, r * 1.35))
     e = edgeness(np.c_[np.abs(x), 0 * x, z]); dust = 0 * a      # small stars that seep over the edge of the sky into the wing
     for k_, r_, sd in ((.105, .0085, 7), (.060, .0052, 21)): b_ = np.floor(P[:, [0, 2]] / k_).astype(np.int64); hs = ((b_[:, 0] * 73856093) ^ (b_[:, 1] * 19349663)) + sd * 7919; g_ = np.stack([((hs * m_) % 1000003) / 1000003. for m_ in (1103, 7477, 3571)], 1); dd = np.linalg.norm(b_ * k_ + (.2 + .6 * g_[:, :2]) * k_ - P[:, [0, 2]], axis=1); dust = np.maximum(dust, smooth(r_ * (.5 + g_[:, 2]), r_ * .2, dd) * (g_[:, 2] > .35) * (.4 + .6 * g_[:, 2]))
     dust = dust * smooth(.02, .10, e) * smooth(.34, .18, e); a = np.maximum(a, dust)
-    veil = smooth(.050, .105, e + .05 * n) * smooth(.27, .14, e + .07 * n) * smooth(.56, .46, z + .05 * n)      # night that lies over the border
-    m = smooth(1., .97, np.abs(q)) * smooth(1., .985, np.abs(t * 2 - 1)) * np.maximum(smooth(.42, .52, np.abs(x)), smooth(.36, .28, z)); a = np.clip(a * m, 0, 1); c = mix(X('#7fe8f4'), WHITE, smooth(.35, .8, a)); al = np.maximum(a, veil * m); c = mix(X('#04222c'), c, a / np.maximum(al, 1e-4) * smooth(0, .15, a)); return c, al, mix(X('#7fe8f4'), WHITE, smooth(.35, .8, a)) * (.95 * a ** 1.1)[:, None]
+    ax = np.abs(x); zb = ZB(ax); hide = smooth(.085, .035, np.abs(z - zb + .012 * n)) * smooth(.80, .66, ax) * smooth(.02, .06, e)      # behind the head the border of the sky lies under a soft breath of night: no line
+    veil = smooth(.050, .105, e + .05 * n) * smooth(.27, .14, e + .07 * n) * smooth(.56, .46, z + .05 * n); veil = np.maximum(veil, hide)      # night that lies over the border
+    m = smooth(1., .97, np.abs(q)) * smooth(1., .985, np.abs(t * 2 - 1)) * np.maximum(smooth(.42, .52, np.abs(x)), smooth(.37, .30, z)); a = np.clip(a * m, 0, 1); c = mix(X('#7fe8f4'), WHITE, smooth(.35, .8, a)); al = np.maximum(a, veil * m); c = mix(X('#04222c'), c, a / np.maximum(al, 1e-4) * smooth(0, .15, a)); return c, al, mix(X('#7fe8f4'), WHITE, smooth(.35, .8, a)) * (.95 * a ** 1.1)[:, None]
 W.sheet(mapsheet(), mappaint, 'skin', 'veilmap', px=720)
 # ------------------------------------------------ the skin
 def edgeness(A): x = np.clip(A[:, 0], 0, 2.33); z = A[:, 2]; le, te = LE(x), TE(x); return np.minimum(le - z, z - te)
@@ -106,7 +108,7 @@ def coat(A, N, q, P, Na):
     ld_ = smooth(.030, .016, LT.query(A)[0]); c = mix(c, X('#0b4a50'), ld_ * .85); gr = noise3(P + 2, 110., 2) - .5; hg = smooth(.30, .55, z) * smooth(.62, .45, x) * f; pr = smooth(.16, .04, cracks(P, .021, 9, .3)[2]); c = c * (1 + hg * (.34 * gr - .22 * pr))[:, None]
     c = c * (1 + .30 * w2 + .20 * w3)[:, None]; em = X('#0f4a50') * (f * .30)[:, None] + PEARL * (tl * .25)[:, None] + X('#5fe0da') * (cf * smooth(.5, 1., s) * .30)[:, None]; return c, .0008 * hg * gr - .0008 * hg * pr + .004 * st_ * f * smooth(.2, .5, x) + .0016 * w3 + .003 * tl, em
 K.paint(coat, mouthc='#0a2036', rough=.95)
-sky = lambda A, N, q, P: (smooth(.045, .10, edgeness(A) + .03 * (noise3(P, 6., 2) - .5)) * smooth(.12, .40, N[:, 1]) * smooth(.05, -.05, A[:, 2] - lerp(.36, .45, smooth(.25, .65, A[:, 0]))) * smooth(.04, .10, A[:, 2] + 1.12 + .6 * np.clip(A[:, 0] - .12, 0, .4)), 0, 0)
+sky = lambda A, N, q, P: (smooth(.045, .10, edgeness(A) + .03 * (noise3(P, 6., 2) - .5)) * np.maximum(smooth(.12, .40, N[:, 1]), smooth(.0, .03, A[:, 1] - Y - WY(np.clip(A[:, 0], 0, 2.3))) * smooth(.10, .16, edgeness(A))) * smooth(.012, -.012, A[:, 2] - ZB(A[:, 0])) * smooth(.04, .10, A[:, 2] + 1.12 + .6 * np.clip(A[:, 0] - .12, 0, .4)), 0, 0)
 # ------------------------------------------------ the bank: near wing dips, far wing stands like a sail
 K.pose = dict(root=[.35, .0, -.80], waL=[0, 0, -.06], wbL=[0, 0, -.12], wcL=[.05, 0, -.18], wdL=[.12, 0, -.22], waR=[0, 0, -.06], wbR=[0, 0, -.04], wcR=[0, 0, .10], wdR=[.05, 0, .22], head=[-.42, .12, .14], tail0=[-.05, .05, 0], tail2=[0, .10, 0], back=[-.05, .04, 0])
 W.rough = dict(veilmap=1.); W.done()

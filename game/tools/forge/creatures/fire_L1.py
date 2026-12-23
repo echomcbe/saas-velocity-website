@@ -34,7 +34,6 @@ def flamewing(nm, A_, E_, W_, T_, back, out, face, Ls, ages, arm=.050, n=(17, 14
         for i in range(m):
             t = (i + .35 + .3 * r) / m; t = min(t, 1.); p = bez([A_, E_, W_, T_], t); d = unit(bk * (1 - t ** 1.25) + ot * t ** 1.25); L_ = Ls * (1., .60, .32)[r] * (.50 + .62 * np.sin(PI * np.clip(.12 + .66 * t, 0, 1)) ** 1.2) * RG.uniform(.95, 1.05); q = p + fc * (.012 + .020 * r); K.leaf(q - d * .03, d, fc, L_, w * (1.18, 1.05, .85)[r] * (.85 + .35 * t), ages[min(len(ages) - 1, (2 - r) + (1 if t > .72 and r < 2 else 0))], bn(t), 'leaf', bend=-.10 - .06 * r, side=side * (1 - .3 * t), fold=.16, thick=.004, m=(13, 10, 8)[r])
             if r < 2: K.leaf(q - fc * (.034 + .02 * r) - d * .03, d, -fc, L_ * .82, w * 1.0, ages[min(len(ages) - 1, 2 - r)], bn(t), 'leaf', bend=.10, side=-side, fold=.10, thick=.003, m=8) if i % 2 == 0 else None
-            if r == 0 and t > .30 and i % 2: tp = q + d * L_ * .90 - fc * .10 * L_ * .8 + np.cross(d, fc) * side * L_ * .8; F.lick(tp, d + V(0, .25, 0), L_ * .26, w * .55, cc + 'R' if t > tW else bn(t), .08, .3, mirror=True, more=1, core=False)
 flamewing('w', BC + FW * .25 + UP * .03 + V(.09, 0, 0), (.50, 2.26, -.08), (1.08, 2.58, -.02), (1.72, 2.74, -.14), (.30, -.72, -.38), (.90, .10, -.22), (.05, .25, 1.), 1.12, ['age0', 'age1', 'age1', 'age2'], arm=.058)
 flamewing('v', BC - FW * .02 + UP * .04 + V(.09, 0, 0), (.46, 1.92, -.20), (.92, 1.86, -.20), (1.34, 1.66, -.30), (.10, -1., -.30), (.86, -.52, -.24), (.05, .20, 1.), .92, ['age1', 'age2', 'age3', 'age4'], arm=.046, n=(14, 11, 8), w=.074, side=-.16)
 # ================= the heart: a white star behind an open shutter of feathers
@@ -49,7 +48,7 @@ for r, t0 in enumerate(np.linspace(.10, .90, 9)):
     for a in np.radians((0, 36, 72, 108, 144) if r % 2 == 0 else (18, 54, 90, 126, 162)): p, T, n = K.aim(NL, t0, a, .3); K.leaf(p - n * .006, -T + n * .16, n, .150 - .07 * t0, .034 - .012 * t0, 'age0' if t0 > .30 else 'age1', ('neck', 'neck1', 'neck2', 'neck3')[min(3, int(t0 * 4))], 'leaf', bend=.10, fold=.14, mirror=a > .01, m=6)
 # crown: seven plumes like a sunrise
 B('crest', 'head', h(0, .12, -.05))
-for k, (x9, L_, up) in enumerate(((0, .50, .95), (.45, .46, .80), (.95, .38, .55), (1.6, .28, .25))): p, n = K.hit(h(0, .04, -.04), V(x9 * .8, 1, -.2), .3); K.leaf(p - n * .012, V(x9 * .38, up, -.75), V(x9 * .3, .5, .8), L_, .026, 'age0' if k < 2 else 'age1', 'crest', 'leaf', bend=.16, fold=.16, mirror=x9 > 0, m=10)
+for k, (x9, L_, up) in enumerate(((0, .50, .95), (.45, .46, .80), (.95, .38, .55), (1.6, .28, .25))): p, n = K.hit(h(0, .04, -.04), V(x9 * .8, 1, -.2), .3); K.leaf(p - n * .012, V(x9 * .30, up * .75, -1.), V(x9 * .3, .5, .8), L_, .024, 'age0' if k < 2 else 'age1', 'crest', 'leaf', bend=.16, fold=.16, mirror=x9 > 0, m=10)
 # ================= the train: seven lives on seven long threads
 F.stuff('train', ['#ffc45a', '#f2606a', '#c85a9a', '#a894b8'], glow=(.45, .25), dense=.78, streak=.7, edge='#ffc070', rag=1.1); TA = BC - FW * .42
 COL = [('#fffdf0', '#fff0c0'), ('#fff0b0', '#ffce50'), ('#ffc84a', '#ff9420'), ('#ff9a3a', '#f2502a'), ('#ff7a5a', '#dc2f6a'), ('#e07ab0', '#a05a9c'), ('#d8ccd8', '#9c8ea6')]; b0 = TA
@@ -58,9 +57,9 @@ for k in range(7): pr = B(f'veil{k}', pr, TRN[int((0 if k == 0 else CU[k - 1]) *
 for k in range(7):
     j0, j1 = int(max(0, (CU[k] - .20)) * 79), int(min(1, CU[k] + .10) * 79); w = lerp(.20, .10, k / 6); Q = [TRN[int(q)] for q in np.linspace(j0, j1, 5)]
     for tw in (0, 1): F.veil([q + V(0, .03 * tw, .03 * tw) for q in Q], [.05, w * .8, w, w * .7, .02], 'train', f'veil{max(0, k - 1)}', unit(np.cross(TTN[int(CU[k] * 79)], V(0, .25 - .5 * tw, 1.)) + V(0, 0, .35)), f'veil{k}', .18, 1.1, n=12, m=5)
-    end = TRN[int(CU[k] * 79)]; T = TTN[int(CU[k] * 79)]; r = lerp(.100, .045, k / 6); n3 = f'orbc{k}'; B(n3, f'veil{k}', end); nm = f'comet{k}'
+    end = TRN[int(CU[k] * 79)]; T = TTN[int(CU[k] * 79)]; r = lerp(.125, .055, k / 6); n3 = f'orbc{k}'; B(n3, f'veil{k}', end); nm = f'comet{k}'
     F.fn(nm, (lambda c0, c1, g0: lambda p, t, x, P, N: (lambda c: (c, 0 * t, np.full(len(t), .75), c * g0))(ramp([c0, c0, c1, c1], np.clip(noise3(P, 16., 3) * .9 + .1, 0, 1))))(*COL[k], (.95, .85, .75, .65, .5, .3, .10)[k])); K.ball(end, r, nm, n3, False)
-    for j in range(3 if k < 5 else 2): sd = unit(np.cross(T, V(0, 0, 1.))) * (j - 1); K.leaf(end - T * r * .2 + sd * r * .55, unit(T + sd * .22), V(0, 0, 1), r * (4.4 if j == 1 else 3.0), r * .52, nm, n3, 'leaf', bend=.08, side=.14 * (j - 1), fold=.2, mirror=False, m=8)
+    for j in range(3 if k < 5 else 2): sd = unit(np.cross(T, V(0, 0, 1.))) * (j - 1); K.leaf(end - T * r * .2 + sd * r * .55, unit(T + sd * .22), V(0, 0, 1), r * (5.6 if j == 1 else 3.8), r * .50, nm, n3, 'leaf', bend=.08, side=.14 * (j - 1), fold=.2, mirror=False, m=8)
 # ash tail feathers: the chick
 for i, a in enumerate(np.radians([0, 28, 56])): K.leaf(TA + V(np.sin(a) * .03, 0, 0), unit(-FW + V(np.sin(a) * .7, 0, 0)), UP, .62 - .12 * i, .062, 'age4', 'hips', 'leaf', bend=-.05, fold=.14, mirror=a > .01, m=9)
 # ================= paint
@@ -69,5 +68,5 @@ def heartlight(A, N, q, P): d = np.linalg.norm(P - HEART, axis=1); return smooth
 K.coat('#ffd070', '#ffe0a0', '#fff6e0', tex='feather', size=.026, relief=.5, rough=.85, tone=.12, gap=.18, mouthc='#6a1c3a', marks=[ages, heartlight, K.m_head('#d42a6e', (.110, .05, .10), (.085, .060, .13), .45), K.m_line('#d42a6e', [(.12, .04, .02), (.14, .05, -.10), (.11, .07, -.22)], .026, head=True)])
 K.pose = dict(root=[0, -.05, 0], hips=[0, 0, .40], chest=[0, .06, .04], neck=[0, .06, -.14], neck2=[0, .10, -.14], head=[.10, .22, -.08], waR=[0, -.05, .08], waL=[0, .10, -.02], wbR=[0, 0, .10], vaR=[0, 0, -.05], vaL=[0, .10, .10])
 from wonder import wonder
-wonder(K, flow=[('age1', .35), ('age2', .35), ('age3', .35), ('fire', .3)], ends=[('age4', .45)], into='embers', trace='light', power=tuple(HEART), reach=.34)
+wonder(K, flow=[('age1', .35), ('age2', .35), ('age3', .35)], ends=[('age4', .45)], into='embers', trace='light', power=tuple(HEART), reach=.34)
 F.save(tris=52000)

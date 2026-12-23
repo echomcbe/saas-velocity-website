@@ -8,7 +8,7 @@ import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 from earth_a_kit import *
 GLOW = '#8fffd0'; H = .67
 K = Rock('earth_06'); K.shade = (.50, .50, .62); b = K.b; B = b.bone
-eyes_with(iris=(.0, -.04, .70), pupil=(.50, .60), edge=.08)
+eyes_with(iris=(.0, .0, .74), pupil=(.36, .44), edge=.09)
 # ================================================================ body: a wide low vault on four towers of legs, the neck stretched out like a pointing hand
 S_ = .62; K.S, K.L, K.H = S_, .78, H; K.hc = V(0, .64, 1.74); hc = K.hc; h = K.h; N_ = [V(0, .56, .84), V(0, .52, 1.10), V(0, .56, 1.36)]; K.nk = N_; K.nb = N_[0]
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, S_, -.55]); B('spine', 'hips', [0, S_, -.05]); B('chest', 'spine', [0, S_, .42]); B('neck', 'chest', N_[0]); B('head', 'neck', h(0, -.05, -.22)); B('jaw', 'head', h(0, -.10, .02)); T = K.tail = [V(0, .50, -1.00), V(0, .42, -1.16), V(0, .32, -1.30), V(0, .24, -1.42), V(0, .19, -1.52), V(0, .17, -1.60)]; p = 'hips'
@@ -18,13 +18,13 @@ FL = [V(.42, .56, .56), V(.60, .34, .68), V(.60, .10, .72)]; BL = [V(.42, .54, -
 for n, P, par in (('f', FL, 'chest'), ('b', BL, 'hips')):
     K.pair(n + 'a', par, P[0]); K.pair(n + 'b', n + 'a', P[1]); K.pair(n + 'c', n + 'b', P[2]); b.cap(n + 'aR', P[0], P[1], .24, .205, .09); b.cap(n + 'bR', P[1], P[2], .200, .185, .06); b.cap(n + 'cR', P[2] + V(0, .02, 0), P[2] + V(0, -.02, .02), .200, .215, .05)
     for a in np.linspace(-.95, .95, 4): b.ell(n + 'cR', P[2] + V(np.sin(a) * .205, -.045, .02 + np.cos(a) * .205), [.055, .058, .050], .02, rot(0, np.degrees(a)))
-K._e('head', (0, .045, -.05), (.215, .180, .250), .06); K._e('head', (.125, -.045, .05), (.095, .115, .165), .07); K._c('head', (0, .030, .10), (0, -.005, .335), .140, .078, .07); K._c('head', (0, .035, .34), (0, -.045, .425), .052, .030, .03); K._e('head', (0, -.080, .428), (.026, .036, .020), .02); K._e('jaw', (0, -.140, .10), (.130, .055, .190), .05); K._c('jaw', (0, -.125, .20), (0, -.115, .36), .070, .036, .04); K.nz = .44; K.nos = []; K.mouth(-.088, .08, .47, .0055, .20, -2.)
+K._e('head', (0, .045, -.05), (.215, .180, .250), .06); K._e('head', (.125, -.045, .05), (.095, .115, .165), .07); K._c('head', (0, .030, .10), (0, -.005, .335), .140, .078, .07); K._c('head', (0, .035, .34), (0, -.045, .425), .052, .030, .03); K._e('head', (0, -.080, .428), (.026, .036, .020), .02); K._e('jaw', (0, -.140, .10), (.130, .055, .190), .05); K._c('jaw', (0, -.125, .20), (0, -.115, .36), .070, .036, .04); K.nz = .44; K.nos = []; K.mouth(-.088, .06, .47, .0022, .20, 0.)
 for z, w in ((-.20, .20), (-.31, .22), (-.43, .23)): K._c('head', (0, -.10, z), (w, .02, z - .03), .035, .030, .04)      # folds of old skin behind the jaw
 b.cut('head', h(.024, .020, .400), V(.010, .009, .018) * H, .004 * H, rot(0, 30, 20))      # nostrils, small and high on the beak
 K.freeze(); ED = unit(V(.86, .12, .50)); p, n = K.hit(h(0, .055, .150), ED, .5); EO = (p - hc) / H
-R_ = np.stack([unit(np.cross(V(0, 1, 0), ED)), np.cross(ED, unit(np.cross(V(0, 1, 0), ED))), ED], 1); b.cut('head', h(*(EO + ED * .012)), V(.062, .046, .022) * H, .022 * H, R_); b.ell('head', h(*(EO - ED * .030)), V(.060, .044, .036) * H, .010 * H); b.ell('head', h(*(EO - ED * .012 + V(0, .062, -.005))), V(.056, .026, .100) * H, .035 * H, rot(4, 26, -4)); b.ell('head', h(*(EO - ED * .010 + V(0, -.060, -.01))), V(.045, .016, .065) * H, .025 * H, rot(-4, 26, 0))
-EYES['wise'] = [(-1.04, -.18), (-.60, .12), (.0, .24), (.60, .20), (1.06, .04), (.76, -.34), (.28, -.54), (-.26, -.56), (-.76, -.40)]
-K.look('wise', at=tuple(EO - ED * .002), look=tuple(ED), size=.064, top='#5a2a14', low='#ffc860', tilt=-3, lid=.016, glow=.5, lash='#1a1420', pupil='#0a0810')
+R_ = np.stack([unit(np.cross(V(0, 1, 0), ED)), np.cross(ED, unit(np.cross(V(0, 1, 0), ED))), ED], 1); b.cut('head', h(*(EO + ED * .006)), V(.064, .054, .034) * H, .018 * H, R_); b.ell('head', h(*(EO - ED * .044)), V(.052, .046, .036) * H, .008 * H); b.ell('head', h(*(EO - ED * .012 + V(0, .062, -.005))), V(.066, .032, .100) * H, .030 * H, rot(6, 26, -8)); b.ell('head', h(*(EO - ED * .010 + V(0, -.060, -.01))), V(.045, .016, .065) * H, .025 * H, rot(-4, 26, 0))
+EYES['wise'] = [(-1.0, -.06), (-.72, .38), (-.10, .58), (.52, .46), (.98, .06), (.76, -.42), (.28, -.68), (-.28, -.70), (-.76, -.48)]
+K.look('wise', at=tuple(EO - ED * .014), look=tuple(ED), size=.058, top='#5a2a14', low='#ffc860', tilt=-3, lid=.016, glow=.5, lash='#1a1420', pupil='#0a0810')
 K.freeze()
 # ================================================================ stones
 LAY = ['#c8606e', '#8a3a56', '#e89a80', '#5a3270', '#b85270', '#74609a', '#f0bc98', '#a04862']
@@ -79,11 +79,17 @@ for c, n, q in TOPS:
 for bn_, l in G.items(): K.grass(np.array([z[0] for z in l]), np.array([z[1] for z in l]), bn_, .055, meadow, seed=len(bn_), n=4)
 # the waterfall: out of a cleft in the peak, over the broken root, into the lake; strands that part and join
 def fall(P, N, x):
-    q = P[:, 1]; w = noise3(P * V(1, .10, 1), 46., 3); g = noise3(P * V(1, .25, 1), 18., 2) - .5; k = np.clip(w * 1.5 - .25 + .5 * g, 0, 1); c = ramp(['#5fd8e8', '#d0fffa', '#ffffff'], k); al = np.clip(.62 + .6 * k - .55 * (1 - x) ** 2, .05, .96) * smooth(.92, .98, q); return c, .004 * w, al, c * (.42 + .4 * k)[:, None]
+    q = P[:, 1]; w = noise3(P * V(1, .07, 1), 60., 3); g = noise3(P * V(1, .35, 1), 22., 3) - .5; k = np.clip(w * 2.2 - .62 + 1.1 * g, 0, 1); c = ramp(['#2f9fb8', '#9fe8ea', '#ffffff'], k); al = np.clip(.18 + 1.0 * k - .75 * (1 - x) ** 1.5, .0, .97); return c, .010 * w, al, c * (.10 + .34 * k)[:, None]
 def rockat(y, d):      # how far the peak reaches at height y in direction d
     o = V(O[0], y, O[2]) + d * 1.5; e1, e2 = TRI[:, 1] - TRI[:, 0], TRI[:, 2] - TRI[:, 0]; p_ = np.cross(-d, e2); dt = (e1 * p_).sum(1); dt = np.where(np.abs(dt) < 1e-12, 1e-12, dt); t_ = o - TRI[:, 0]; u_ = (t_ * p_).sum(1) / dt; q_ = np.cross(t_, e1); v_ = -(q_ @ d) / dt; k_ = (e2 * q_).sum(1) / dt; ok_ = (u_ >= 0) & (v_ >= 0) & (u_ + v_ <= 1) & (k_ > 0); return 1.5 - k_[ok_].min() if ok_.any() else 0.
 FD = unit(V(.42, 0, 1)); FS = V(FD[2], 0, -FD[0]); YS = np.linspace(PY + .74, .925, 60); RR = np.maximum.accumulate([max(rockat(y, unit(FD + FS * k_)) for k_ in (-.12, 0, .12)) if y > PY - .02 else 0 for y in YS]) + .020; RR = np.convolve(np.pad(RR, 2, 'edge'), np.ones(5) / 5, 'valid') + .004; RR = np.maximum(RR, 0)
-for i, (dx, w0, w1, dz) in enumerate(((0, .048, .085, 0), (.045, .025, .050, .022), (-.045, .022, .045, .015))):
+def puff(c, r_, bone, seed): v_, f_ = ek.blob(np.random.default_rng(seed), 1); K.put(v_ / np.linalg.norm(v_, axis=1).mean() * r_ * V(1.1, .8, 1.1) + V(*c), f_, .5, foam, bone, hard=False)
+def foam(P, N, x): g = noise3(P, 50., 2) - .5; c = ramp(['#8fd8e0', '#e8ffff', '#ffffff'], np.clip(.55 + .4 * N[:, 1] + g, 0, 1)); return c, .004 * g, np.full(len(P), .7), c * .10
+gf = np.random.default_rng(6); FY = V(O[0], .925, O[2]) + FD * RR[-1]
+for i in range(26): a = i * 2.4; q_ = .125 * np.sqrt((i + .5) / 26); puff(FY + FS * np.cos(a) * q_ * 1.25 + FD * np.sin(a) * q_ + V(0, .035 * (1 - q_ / .13), 0), gf.uniform(.012, .028), 'spine', 300 + i)      # foam where it lands
+for i in range(1, 59):      # and spray where it strikes a ledge
+    if RR[i] - RR[i - 1] > .012: [puff(V(O[0], YS[i], O[2]) + FD * (RR[i] + .008) + FS * z, gf.uniform(.007, .014), 'orb0', 400 + i * 5 + k_) for k_, z in enumerate(gf.uniform(-.055, .055, 3))]
+for i, (dx, w0, w1, dz) in enumerate(((0, .040, .072, 0), (.040, .020, .036, .014), (-.042, .018, .034, .010), (.072, .008, .020, .022), (-.076, .010, .018, .018), (.018, .014, .024, .030))):
     P_ = np.array([V(O[0], y, O[2]) + FD * (R0 + dz) + FS * (dx * (.5 + .7 * a) + .012 * np.sin(a * 11 + i)) for y, R0, a in zip(YS, RR, np.linspace(0, 1, 60))]); t = np.linspace(0, 1, 60); W = lerp(w0, w1, t) * (.75 + .25 * np.sin(t * 9 + i * 2)); X_ = FS; u = np.linspace(-1, 1, 7); v = np.array([p + X_ * w_ * q + FD * w_ * .30 * (1 - q * q) for p, w_ in zip(P_, W) for q in u]); f = np.array([t_ for r_ in range(59) for c_ in range(6) for t_ in ([r_ * 7 + c_, r_ * 7 + c_ + 1, (r_ + 1) * 7 + c_], [r_ * 7 + c_ + 1, (r_ + 1) * 7 + c_ + 1, (r_ + 1) * 7 + c_])]); nn = np.cross(v[f[0, 1]] - v[f[0, 0]], v[f[0, 2]] - v[f[0, 0]]); f = f if nn[2] > 0 else f[:, ::-1]; K.glass(v, f, np.tile(1 - np.abs(u), 60), fall, 'orb0', hard=False)
 # ================================================================ painting: old dry skin
 eo = V(*EO)

@@ -15,10 +15,10 @@ from water_a_kit import *
 GLOW = '#e0b23f'
 K = Sea('water_L2'); W = K.W; b = K.b; B = b.bone; K.shade = (.44, .60, .60); K.alive = .08
 JADE, DEEP, GOLD, WHITE, FOG = [X(q) for q in ('#1f8f6e', '#0f4a4a', '#e0b23f', '#eafaf5', '#8f86b8')]
-K.H = H = 4.6; K.hc = V(0, 8.55, 5.1); K.S, K.L = 5., 6.; K.nk = [V(0, 7., 3.2)]; K.nb = V(0, 6., 3.); K.tail = [V(0, 3., -8.)] * 2; h = K.h
+K.H = H = 6.2; K.hc = V(0, 8.75, 5.5); K.S, K.L = 5., 6.; K.nk = [V(0, 7., 3.2)]; K.nb = V(0, 6., 3.); K.tail = [V(0, 3., -8.)] * 2; h = K.h
 B('root', None, [0, 0, 0]); B('body0', 'root', (0, 0, -1.4))      # body0 swings the neck round the first gate
 # ------------------------------------------------ the front: a neck that rises out of the first gate's foot and bows over it. All in the middle plane
-NK = catmull(np.array([(0, .1, 2.6), (0, 1.5, 3.5), (0, 3.0, 3.6), (0, 4.5, 2.6), (0, 6.1, 1.5), (0, 7.7, 1.5), (0, 8.75, 2.7), (0, 8.75, 4.3)]), 56); NR = np.interp(np.linspace(0, 1, 56), [0, .2, .5, .8, 1], [1.15, 1.15, 1.05, .92, .86]); nb = [f'neck{i}' for i in range(6)]; p_ = 'body0'
+NK = catmull(np.array([(0, .1, 2.6), (0, 1.5, 3.5), (0, 3.0, 3.6), (0, 4.5, 2.6), (0, 6.1, 1.5), (0, 7.7, 1.5), (0, 8.75, 2.7), (0, 8.75, 4.3)]), 56); NR = np.interp(np.linspace(0, 1, 56), [0, .2, .5, .8, 1], [1.20, 1.15, 1.00, .82, .74]); nb = [f'neck{i}' for i in range(6)]; p_ = 'body0'
 for i in range(6): p_ = B(nb[i], p_, NK[i * 9])
 B('head', p_, NK[53]); B('jaw', 'head', h(0, -.10, .0))
 def tube(C, R, names, k=.25, flat=1.):
@@ -55,7 +55,7 @@ for g, (C, R) in enumerate(ARCH): O = unit3(np.stack([C[:, 0] / GATE[g][2], C[:,
 T = unit3(np.gradient(NK, axis=0)); O = np.stack([0 * T[:, 0], T[:, 2], -T[:, 1]], 1)
 for i in range(6): lo, hi = (i * 9 if i else 5), min(len(NK), i * 9 + 10); line(NK[lo:hi], O[lo:hi], NR[lo:hi], [.62, .62], nb[i], -1)
 # the crest: one gold sail that grows out of the brow and is swept far back
-CR = catmull(np.array([h(0, .13, .28), h(0, .19, .10), h(0, .22, -.08), h(0, .18, -.24)]), 24); T = unit3(np.gradient(CR, axis=0)); O = np.stack([0 * T[:, 0], -T[:, 2], T[:, 1]], 1); ridge(CR, O, [.10, .75, 1.35, 1.75, 1.9], 'head', goldp(3.), lean=-1.45, px=200, wave=.05)
+CR = catmull(np.array([h(0, .13, .28), h(0, .19, .10), h(0, .22, -.08), h(0, .18, -.24)]), 24); T = unit3(np.gradient(CR, axis=0)); O = np.stack([0 * T[:, 0], -T[:, 2], T[:, 1]], 1); ridge(CR, O, [.10, .55, 1.05, 1.45, 1.6], 'head', goldp(3.), lean=-1.9, px=200, wave=.05)
 K.pal('horn', ['#5a4a18', '#c8942c', '#ffedb0'], rough=.55); K.horn([(.085, .125, -.02), (.165, .185, -.20), (.215, .175, -.44), (.215, .215, -.70)], [.040, .034, .020, .003], 'horn'); K.horn([(.135, -.03, -.06), (.205, -.02, -.20), (.245, -.05, -.36), (.250, -.03, -.50)], [.030, .024, .014, .003], 'horn')
 W.sheet(np.stack([np.array([TL[-1] + V(np.sin(q) * s * .5, np.cos(q) * s * 1.3, -s * 1.5 * (1 - .35 * abs(q))) for q in np.linspace(-1.9, 1.9, 21)]) for s in np.linspace(0, 1, 10)]), goldp(9.), 'tail1', 'fin', 70)
 # ------------------------------------------------ in every gate stands a film of water, and in it the farther shore
@@ -81,8 +81,8 @@ def coat(A, N, q, P, Na):
     j = XT.query(P)[1]; out = np.einsum('ij,ij->i', N, AO[j]); hd = np.exp(-(np.linalg.norm(q / V(.36, .42, .75), axis=1)) ** 6); w1, w2, w3 = noise3(P, .7, 3) - .5, noise3(P + 5, 3., 3) - .5, noise3(P + 9, 14., 2) - .5; li, idn, e = cracks(P, .20, 3, .18); li2, id2, _ = cracks(P, .085, 5, .2); li = lerp(li, li2, hd); idn = lerp(idn, id2, hd)
     bel = smooth(-.40, -.72, out + .12 * w1) * (1 - hd); c = mix(JADE, DEEP, smooth(.1, .95, out + .5 * w1) * .85); c = mix(c, X('#6fd0a0'), smooth(.2, -.4, out) * .5); c = c * (1 + .42 * (idn - .5) - .45 * li + .16 * w2 + .12 * w3)[:, None]; c = mix(c, X('#4fc094'), smooth(.6, .95, idn) * .30 * (1 - bel)); c = mix(c, GOLD, smooth(.90, .97, out) * (1 - hd) * .6); rib = np.abs((SL[j] * 1.25 + .10 * w1) % 1 - .5) * 2; bc = mix(mix(X('#d8dcb0'), X('#9accaa'), np.clip(.5 + w1 + w2, 0, 1)), X('#6fb090'), smooth(.55, 1., rib) * .55); c = mix(c, bc, bel)
     un = smooth(-.05, -.14, q[:, 1]) * hd; c = mix(c, X('#cfe0b0'), un * .7); br = np.exp(-(np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.11, .125, .16)) / V(.05, .035, .16), axis=1)) ** 2); c = mix(c, GOLD, br * .8); wet = smooth(1.6, .2, A[:, 1]) * (1 - hd); c = mix(c, WHITE, wet * smooth(.52, .66, noise3(P * V(1, .4, 1), 4., 3)) * .7); return c, -.030 * li * (1 - bel) * lerp(1., .4, hd) - .035 * smooth(.55, 1., rib) * bel + .006 * w3, c * .03
-K.paint(coat, mouthc='#8a2f3a', rough=.7)
-K.pose = dict(body0=[0, -.72, 0], neck1=[0, .10, .02], neck2=[0, .20, .04], neck3=[0, .22, .02], neck4=[0, .22, 0], neck5=[.04, .18, 0], head=[.10, .20, -.05], jaw=[.10, 0, 0], body2=[0, -1.02, 0], coil1=[0, .80, 0], body3=[0, -.86, 0], coil2=[0, .74, 0], tail0=[0, -.5, 0])
+K.paint(coat, mouthc='#8a2f3a', rough=.88)
+K.pose = dict(body0=[0, -.72, 0], neck1=[0, .10, .02], neck2=[0, .20, .04], neck3=[0, .22, .02], neck4=[0, .22, 0], neck5=[.04, .18, 0], head=[.10, .20, -.05], jaw=[.05, 0, 0], body2=[0, -1.02, 0], coil1=[0, .80, 0], body3=[0, -.86, 0], coil2=[0, .74, 0], tail0=[0, -.5, 0])
 W.rough = dict(gate=1., fin=.75); W.done()
 from wonder import wonder
 wonder(K, trace='ripples', power=(0, 3.4, 3.4), reach=1.4)

@@ -49,24 +49,39 @@ it = {}
 for i in range(26): a = lerp(-1.9, 1.9, i / 25) + PI; p, n = K.hit(M(0, .14, -.04), V(np.sin(a), 1.15, np.cos(a)), .8); it.setdefault('leafg' if i % 4 == 0 else 'leaf', []).append((p - n * .02, n * .9 + V(np.sin(a) * .7, .3 + .4 * (i % 2), np.cos(a) * .7), V(0, 1, 0) - V(np.sin(a), 0, np.cos(a)) * .4, .42 + .12 * (i % 3), .052, -.25))
 for pal, q in it.items(): K.blades(q, pal, 'head', 'lance', 11, 5, fold=.28, thick=.06)
 for i, (a, L) in enumerate(((1.72, .20), (2.0, .24), (2.3, .25), (2.6, .22))): p, n = K.hit(M(0, -.06, .06), V(np.sin(a), np.cos(a), 0), .8); K.lock(p, V(n[0] * .7, -.75, .1), n, L, .075, 'head', .10, .10, flat=.45, tint=K.T('tuft'))
+for sd in (1, -1):          # and three stalks out of each shoulder itself
+    for j_, (ox, oz, hgt, sp) in enumerate(((.62, .02, 1.05, .30), (.80, .12, .80, .48), (.74, -.16, .95, .52))):
+        p, n = K.hit(V(ox, 1.45, oz), V(.35, 1, -.05), 1.2); fl = V(sd, 1, 1); p, n = p * fl, n * fl; h_ = hgt * (1 if sd > 0 else .86); bn = B(f'sho{j_}' + 'RL'[sd < 0], 'fa' + 'RL'[sd < 0], p); tip = p + V(sp * sd, h_, -.12 + .1 * j_); stalk([p - n * .10, p + n * .08 + V(0, h_ * .25, 0), lerp(p, tip, .65), tip], .034, bn, 8, .40, 30 + j_ + (sd < 0) * 7); K.blades([(p + V(np.cos(q), 0, np.sin(q)) * .04, V(np.cos(q), .9, np.sin(q)), n, .18, .045, -.3) for q in np.arange(5) * 1.257 + j_], 'leaf', bn, 'broad', 7, 3, fold=.25, thick=.06)
 K.claw(1.5)
 # ---- skin: cream like old paper; the dark parts are ink with a country in it
+def peaks(u, f, k):
+    """Jagged silhouettes, high ones between low ones, never the same twice."""
+    a = u * f + k * 3.7; i_ = np.floor(a); h = lambda i: .35 + .65 * np.abs(np.sin(i * 12.99 + k * 4.1)); t = a - i_; m1 = (1 - np.abs(t - .5) * 2) * h(i_); a2 = a + .5; i2 = np.floor(a2); m2 = (1 - np.abs(a2 - i2 - .5) * 2) * h(i2 + 40) * .8; return np.maximum(m1, m2)
+def around(P): return np.arctan2(P[:, 0], P[:, 2] + .10) * .85 + P[:, 2] * .35
 def country(P):
-    """A scroll of hills in wet black ink: every crest is black and thins out downwards into mist, bamboo stands in front."""
-    u = P[:, 0] * .9 + P[:, 2] * .75; y = P[:, 1]; wash = noise3(P, 2.6, 4) - .5; c = mix(np.tile(hexc('#16211f'), (len(P), 1)), hexc('#8fa898'), .55 * smooth(1.30, 1.75, y + .5 * wash)[:, None][:, 0])
-    for k, (y0, am, fq) in enumerate(((1.44, .26, 2.3), (1.10, .26, 3.0), (.76, .24, 3.8), (.42, .20, 4.6))):
-        rg = y0 + am * (.9 - 2.4 * np.abs(noise3(np.c_[u * fq * .55, 0 * u + k * 9.1, 0 * u], 1., 3) * 2 - 1)) + .02 * (noise3(P, 14., 2) - .5); dn = np.clip((rg - y) / .36, 0, 1); m = smooth(.008, -.008, y - rg)
-        hill = mix(np.tile(hexc('#070d0c'), (len(P), 1)), hexc(('#c8d0b0', '#a8bca4', '#7f9a88', '#3f5a50')[k]), smooth(.12, 1., dn + .35 * wash) * .85); rid = smooth(.42, .56, noise3(np.c_[u * 9 + dn * 3, dn * 1.2, 0 * u + k], 1.6, 3)) * smooth(.0, .15, dn) * smooth(.75, .3, dn); c = mix(c, mix(hill, hexc('#070d0c'), .65 * rid), m)
-    for fq, w_, top_, s_ in ((3.1, .026, 1.25, 0.), (4.7, .018, 1.05, .4)): f = (u * fq + s_) % 1; i_ = np.floor(u * fq + s_); h = top_ * (.55 + .45 * np.abs(np.sin(i_ * 7.3))); st_ = smooth(w_ * 1.3, w_ * .8, np.abs(f - .5 - .02 * np.sin(y * 3 + i_))) * (y < h) * (1 - smooth(.012, .004, np.abs((y * 5 + i_ * .37) % 1 - .5) / 5)); c = mix(c, hexc('#050a09'), st_ * .95)
+    """Wet black ink that thins into pale mist; in the mist stands a range of mountains, one in the arms, one in the legs."""
+    u = P[:, 0] * .8 + P[:, 2] * .9; y = P[:, 1] + .07 * (noise3(P, 2.4, 3) - .5); fine = .025 * (noise3(P, 16., 2) - .5); c = np.tile(hexc('#080f0e'), (len(P), 1))
+    for lo, hi, k in ((.86, 1.44, 1), (.20, .72, 2)):
+        sky = smooth(hi + .10, hi - .16, y) * smooth(lo - .02, lo + .14, y); c = mix(c, mix(np.tile(hexc('#5d776c'), (len(P), 1)), hexc('#cfd6ba'), smooth(hi, lo + .16, y)), sky * .92)
+        for q_, (up, am, f, dark, pale) in enumerate(((.10, .34, 3.4, '#5f7a70', '#b4c2ac'), (-.02, .27, 4.6, '#0b1614', '#3f5a50'))):
+            cr = lo + up + am * peaks(u, f, k + q_ * 5) + fine; dn = np.clip((cr - y) / .30, 0, 1); c = mix(c, mix(np.tile(hexc(dark), (len(P), 1)), hexc(pale), smooth(.05, .9, dn) * (.9 if q_ == 0 else .45)), smooth(.010, -.010, y - cr) * smooth(lo - .16, lo - .02, y))
     return c
 def ink(A, N, q, P):
-    w = (noise3(P, 3.2, 4) - .5) * .30; C_ = lambda pts: np.vstack([np.linspace(V(*p), V(*q_), 12) for p, q_ in zip(pts[:-1], pts[1:])]); arm = smooth(.03, -.05, cKDTree(C_([lerp(AR[0], AR[1], .1), AR[1], AR[2], AR[2] + V(-.05, -.12, .4)])).query(A)[0] - .50 + w * .4) * smooth(.30, .42, A[:, 0]); leg = smooth(.03, -.05, cKDTree(C_([(.72, .42, .40), (.86, .44, .72), (.76, .34, 1.14), (.76, .40, 1.45)])).query(A)[0] - .52 + w * .4)
-    band = smooth(.05, -.05, np.abs(A[:, 1] - 1.58) - .24 + w * .6) * smooth(.30, .55, A[:, 0] + .4 * (A[:, 2] < 0)); m = np.maximum(np.maximum(arm, leg), band); an = np.arctan2(A[:, 0], A[:, 2] + .1); dry = noise3(np.c_[an * 1.2, A[:, 1] * 11, 0 * an], 1.6, 3); m = np.clip(smooth(.0, .22, m - .75 * (1 - m) * dry), 0, 1); return m, country(P), .0
+    w = (noise3(P, 3.2, 4) - .5) * .30; C_ = lambda pts: np.vstack([np.linspace(V(*p), V(*q_), 12) for p, q_ in zip(pts[:-1], pts[1:])]); arm = smooth(.12, -.08, cKDTree(C_([lerp(AR[0], AR[1], .1), AR[1], AR[2], AR[2] + V(-.05, -.12, .4)])).query(A)[0] - .48 + w * .4) * smooth(.26, .44, A[:, 0]); leg = smooth(.12, -.08, cKDTree(C_([(.72, .42, .40), (.86, .44, .72), (.76, .34, 1.14), (.76, .40, 1.45)])).query(A)[0] - .50 + w * .4)
+    band = smooth(.14, -.08, np.abs(A[:, 1] - 1.60) - .22 + w * .6) * smooth(.30, .60, A[:, 0] + .5 * (A[:, 2] < 0)); m = np.maximum(np.maximum(arm, leg), band); an = np.arctan2(A[:, 0], A[:, 2] + .1); dry = noise3(np.c_[an * 1.2, A[:, 1] * 11, 0 * an], 1.6, 3); m = np.clip(smooth(.0, .45, m - .60 * (1 - m) * dry), 0, 1); return m, country(P), .0
+def far(A, N, q, P):
+    """The paper itself: distant ranges in thin ink run round belly, flanks and back."""
+    u = around(P); y = P[:, 1] + .02 * (noise3(P, 14., 2) - .5); c = np.tile(hexc('#f3ecd6'), (len(P), 1)); a = np.zeros(len(P)); bk = .55 + .45 * smooth(.25, -.35, A[:, 2])
+    for y0, am, f, col, al in ((1.02, .52, 1.5, '#b3c0ae', .62), (.72, .42, 2.1, '#7f978a', .72), (.42, .30, 2.9, '#3b534b', .85)):
+        cr = y0 + am * peaks(u, f, y0 * 9); dn = np.clip((cr - y) / .42, 0, 1); m = smooth(.010, -.010, y - cr) * (1 - smooth(.15, 1., dn)) * al * bk; c = mix(c, hexc(col), np.where(m > a, 1., .0) * smooth(0, .1, m)); a = np.maximum(a, m)
+    return a * smooth(1.72, 1.55, A[:, 1]), c, 0.
 def rim(A, N, q, P): m = ink(A, N, q, P)[0]; return smooth(.0, .25, m) * smooth(.8, .4, m) * .8, '#9aa896', 0.
-def patch(A, N, q, P): D = q - V(.165, -.005, .27); d = np.hypot(((np.abs(q[:, 0]) - .178) * .62 - (q[:, 1] + .030) * .78) / .118, ((np.abs(q[:, 0]) - .178) * .78 + (q[:, 1] + .030) * .62) / .078) + .25 * (noise3(P, 9., 2) - .5); return smooth(1.12, .88, d) * (q[:, 2] > .1), ramp(['#070d0c', '#16211f', '#33453f'], np.clip(d, 0, 1)), 0.
+def patch(A, N, q, P):
+    """One wet brush stroke: set down heavy above the eye, dragged outwards and down until the hairs run dry."""
+    x, y = np.abs(q[:, 0]) - .178, q[:, 1] + .010; t = x * .62 - y * .78; a = x * .78 + y * .62 + .9 * (t - .02) ** 2; w = .082 * np.interp(t, [-.12, -.07, .03, .16, .30], [.35, 1., .98, .62, .30]); st_ = noise3(np.c_[a * 34, t * 1.4, 0 * t], 1.5, 3); m = smooth(1.10, .88, np.abs(a) / w + .20 * (noise3(P, 9., 2) - .5)) * smooth(-.125, -.10, t) * smooth(.30, .20, t); m = m * (1 - smooth(.06, .24, t) * smooth(.46, .60, st_)); return m * (q[:, 2] > .02), ramp(['#050a09', '#101b18', '#4a6058'], np.clip(t * 3.2 + .2 + .3 * st_, 0, 1)), 0.
 def nosem(A, N, q, P): D = (q - V(0, -.040, .560)) / V(.100, .068, .075); return smooth(1.15, .95, np.linalg.norm(D, axis=1)), '#0e1a18', 0.
 def ears(A, N, q, P): return smooth(.245, .285, q[:, 1] + .35 * (np.abs(q[:, 0]) - .28) + .02) * (np.abs(q[:, 0]) > .17), ramp(['#070d0c', '#2a3a34'], noise3(P, 6., 2)), 0.
-K.coat('#efe6cc', '#f7f0dc', '#fffaf0', 'fur', .11, marks=[rim, ink, patch, ears, nosem], nose='#12221e', mouthc='#8a7a68', tone=.12, gap=.34); K.shade = (.66, .70, .62)
+K.coat('#efe6cc', '#f7f0dc', '#fffaf0', 'fur', .11, marks=[far, rim, ink, patch, ears, nosem], nose='#12221e', mouthc='#8a7a68', tone=.12, gap=.34); K.shade = (.66, .70, .62)
 K.pose = dict(spine=[-.05, .03, .02], chest=[.02, .06, -.02], neck=[.04, .10, .0], head=[.05, .14, .08], faL=[-.10, 0, 0], fbL=[.15, 0, 0], root=[0, -.32, 0])
 from wonder import wonder
 wonder(K, flow=[('leaf', .4), ('leafg', .4)], trace='leaves', power=(0, 1.9, -.4), reach=.9, colors=['#122e28', '#4fae7a', '#e8dca0'])

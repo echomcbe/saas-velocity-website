@@ -7,11 +7,11 @@ Outline: a long sawtooth ridge that falls to the tail and one endless neck, cros
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from earth_a_kit import *
 import earth_a_kit as ea
-GLOW = '#c8f0ff'; H = .44
+GLOW = '#c8f0ff'; H = .60
 K = Rock('earth_L2'); K.shade = (.46, .52, .66); b = K.b; B = b.bone
 eyes_with(iris=(.0, -.04, .70), pupil=(.50, .60), edge=.08)
 # ================================================================ body
-K.S, K.L, K.H = 1.35, .9, H; K.hc = V(0, 3.12, 2.34); hc = K.hc; h = K.h; N_ = [V(0, 1.52, .98), V(0, 1.88, 1.36), V(0, 2.32, 1.62), V(0, 2.72, 1.80), V(0, 3.00, 2.04)]; K.nk = N_; K.nb = N_[0]
+K.S, K.L, K.H = 1.35, .9, H; K.hc = V(0, 3.14, 2.38); hc = K.hc; h = K.h; N_ = [V(0, 1.52, .98), V(0, 1.88, 1.36), V(0, 2.32, 1.62), V(0, 2.72, 1.80), V(0, 3.00, 2.04)]; K.nk = N_; K.nb = N_[0]
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, 1.26, -.62]); B('spine', 'hips', [0, 1.36, -.05]); B('chest', 'spine', [0, 1.36, .48]); B('neck', 'chest', N_[0]); B('neck1', 'neck', N_[1]); B('neck2', 'neck1', N_[2]); B('neck3', 'neck2', N_[3]); B('head', 'neck3', h(0, -.05, -.22)); B('jaw', 'head', h(0, -.10, .0))
 T = K.tail = [V(0, 1.20, -1.02), V(0, 1.10, -1.42), V(0, .98, -1.86), V(0, .92, -2.30), V(0, .98, -2.72), V(0, 1.14, -3.08)]; p = 'hips'
 for i in range(5): p = B(f'tail{i}', p, T[i])
@@ -43,14 +43,27 @@ TRI = []; bl = K.bline = catmull([N_[2], N_[1], N_[0], V(0, 1.56, .30), V(0, 1.5
 def zb(z): return 'neck1' if z > 1.18 else 'neck' if z > .84 else 'chest' if z > .26 else 'spine' if z > -.40 else 'hips' if z > -1.05 else 'tail0' if z > -1.42 else 'tail1' if z > -1.86 else 'tail2' if z > -2.30 else 'tail3'
 MAIN = [(1.06, .20, .10, .05), (.82, .36, .19, -.05), (.52, .62, .30, .05), (.18, .84, .36, -.06), (-.18, 1.04, .42, .04), (-.55, .76, .34, -.06), (-.86, .80, .31, .05), (-1.18, .52, .23, -.03), (-1.48, .44, .18, .02), (-1.78, .31, .135, -.01), (-2.06, .24, .100, .01), (-2.32, .17, .072, 0), (-2.56, .12, .050, 0)]
 PRF = lambda ht, rad: [(0, rad * 1.25), (ht * .14, rad * 1.02), (ht * .27, rad * .80), (ht * .41, rad * .60), (ht * .55, rad * .44), (ht * .68, rad * .30), (ht * .81, rad * .185), (ht * .92, rad * .085), (ht, rad * .012)]
-for i, (z, ht, rad, x) in enumerate(MAIN):      # the ridge
-    p, n = K.hit(V(0, 1.1 if z > -1.2 else .95, z), V(0, 1, 0), 1.6); y0 = p[1] - .10; pr = PRF(ht, rad); TRI.append((K.crag((x, y0, z), pr, 11 if ht > .3 else 8, 20 + i, peak(y0, ht), zb(z), (.95, 1.0), (x * .6 / max(ht, .1) * .3, -.06)), zb(z)))
-for i, (x, z, ht, rad) in enumerate(((.27, .40, .36, .15), (-.27, .30, .40, .16), (.30, .02, .44, .17), (-.29, -.14, .40, .16), (.28, -.40, .40, .16), (-.27, -.56, .38, .15), (.25, -.74, .34, .14), (-.22, -.92, .30, .12), (.18, -1.10, .24, .10), (.34, .20, .20, .10), (.37, -.20, .22, .11), (-.36, .08, .22, .11), (.31, -.60, .20, .10))):      # foothills
-    p, n = K.hit(V(x * .6, 1.15, z), V(x * .9, 1, 0), 1.2); y0 = p[1] - .06; up = unit(V(x * .55, 1, 0)); pr = PRF(ht, rad * 1.15); TRI.append((K.crag(p - up * .06, pr, 8, 50 + i, peak(y0, ht * 1.25), zb(z), up=tuple(up)), zb(z)))
+FOOT = [(.40, .27, .34, .20), (.30, -.29, .38, .20), (.02, .32, .42, .22), (-.14, -.31, .40, .21), (-.40, .30, .42, .22), (-.56, -.29, .38, .20), (-.74, .27, .36, .19), (-.92, -.24, .30, .17), (-1.10, .20, .24, .14), (-1.36, -.15, .20, .12), (.62, .22, .22, .16), (.66, -.22, .24, .16)]
+PK = np.array([(z, x, ht, rad * 1.75) for z, ht, rad, x in MAIN] + [(z, x, ht, rad * 1.5) for z, x, ht, rad in FOOT]); nz_, nu_ = 150, 49; ZZ, UU = np.linspace(1.14, -2.66, nz_), np.linspace(-1, 1, nu_); BS = np.zeros((nz_, nu_, 3)); DR = np.zeros((nz_, nu_, 3))
+zc_, uc_ = np.linspace(1.14, -2.66, 39), np.linspace(-1, 1, 13); BC = np.zeros((39, 13, 3))
+for i, z in enumerate(zc_):
+    c = V(0, np.interp(z, [-2.8, -1.9, -1.2, -.6, .6, 1.2], [1.0, .97, 1.06, 1.14, 1.20, 1.62]), z)
+    for j, u in enumerate(uc_[6:]): p, _ = K.hit(c, V(np.sin(u * 1.30), np.cos(u * 1.30), 0), 1.0); BC[i, 6 + j] = p; BC[i, 6 - j] = p * V(-1, 1, 1)
+from scipy.interpolate import RegularGridInterpolator
+BS = RegularGridInterpolator((-zc_, uc_), BC)(np.stack(np.meshgrid(-ZZ, UU, indexing='ij'), -1)); DR[:] = unit3(np.c_[np.sin(UU * 1.30) * .30, np.ones(nu_), np.zeros(nu_)])[None]
+A_g = BS.reshape(-1, 3); rn = lambda P, f_, s_: 1 - np.abs(2 * noise3(P + s_, f_, 1) - 1); rid = .55 * rn(A_g, 2.6, 3.) + .30 * rn(A_g, 5.5, 7.) + .15 * rn(A_g, 11., 11.); wz = noise3(A_g, 3., 2) - .5
+hh = np.zeros(len(A_g))
+for z, x, ht, R_k in PK: d_ = np.hypot(A_g[:, 2] - z + .12 * wz, A_g[:, 0] - x + .10 * wz); hh = np.maximum(hh, ht * np.clip(1 - d_ / R_k, 0, 1) ** 1.12)
+ENV = np.interp(A_g[:, 2], np.sort(PK[:, 0]), PK[np.argsort(PK[:, 0]), 2]); ENV = np.maximum(ENV, .12); fall_ = smooth(1., .74, np.abs(np.tile(UU, nz_))) * smooth(1.14, 1.02, A_g[:, 2]) * smooth(-2.66, -2.5, A_g[:, 2]); hh = (hh * (.50 + .72 * rid) + .13 * ENV ** .5 * rid) * fall_ - .022 * (1 - fall_)      # spurs and valleys: ridged folds over a chain of summits
+GV = A_g + DR.reshape(-1, 3) * hh[:, None] + np.c_[(noise3(A_g, 14., 2) - .5) * .05, 0 * hh, (noise3(A_g + 9, 14., 2) - .5) * .05] * fall_[:, None]; GX = np.clip(hh / (ENV * .95), 0, 1) * .98 + .01
+def range_(P, N, x):      # x: how far up the slope
+    c, hm, r, e = base_(P, N, x * 0 + .5); w = noise3(P, 3.4, 3) - .5; g = noise3(P, 28., 2) - .5; g2 = noise3(P * V(1, .35, 1), 16., 3) - .5; c = c * (1 + .9 * g2)[:, None]; m = smooth(.30, .55, N[:, 1] + .5 * w + .3 * g) * smooth(.52, .28, x + .25 * w); c = mix(c, ramp(['#123c34', '#2a6a40', '#7fa850'], np.clip(.42 + 1.2 * g + .6 * w, 0, 1)), m); s_ = smooth(.40, .54, x + .22 * w + .14 * g + .45 * (N[:, 1] - .42)); c = mix(c, mix(X('#9fb0dc'), X('#ffffff'), np.clip(.45 + N[:, 1] * .7, 0, 1)), s_); return c, hm * 1.4 + .012 * g2 * (1 - s_), r - .2 * s_, e + X('#c8dcff') * (s_ * .05)[:, None]
+FQ = np.array([t for i in range(nz_ - 1) for j in range(nu_ - 1) for t in (([i * nu_ + j, i * nu_ + j + 1, (i + 1) * nu_ + j], [i * nu_ + j + 1, (i + 1) * nu_ + j + 1, (i + 1) * nu_ + j]) if (i + j) % 2 else ([i * nu_ + j, i * nu_ + j + 1, (i + 1) * nu_ + j + 1], [i * nu_ + j, (i + 1) * nu_ + j + 1, (i + 1) * nu_ + j]))]); q_ = nu_ * 60 + nu_ // 2; nn = np.cross(GV[FQ[q_, 1]] - GV[FQ[q_, 0]], GV[FQ[q_, 2]] - GV[FQ[q_, 0]]); FQ = FQ if nn[1] > 0 else FQ[:, ::-1]; fb = np.array([zb(z) for z in A_g[FQ].mean(1)[:, 2]])
+for bn_ in dict.fromkeys(fb): K.put(GV, FQ[fb == bn_], GX, range_, str(bn_), hard=False); TRI.append((GV[FQ[(fb == bn_) & (GX[FQ].max(1) < .42)]], str(bn_)))
 for i, t in enumerate(np.linspace(.06, .66, 9)):      # the neck is the last ridge: small crags climb it as far as the cloud
     nl = catmull([V(0, 1.50, .74)] + N_, 60); c = nl[int(t * 59)]; T_ = unit(nl[min(59, int(t * 59) + 1)] - nl[int(t * 59) - 1]); up = unit(np.cross(V(1, 0, 0), T_) * V(0, 1, 1)); up = up if up[1] > 0 or up[2] < 0 else -up; up = up if up[2] < 0 else -up; q, n = K.hit(c, up, .8); ht = .26 - .20 * t; x_ = .035 * (-1) ** i; bn_ = 'neck' if c[1] < 1.88 else 'neck1' if c[1] < 2.32 else 'neck2'; TRI.append((K.crag(q + V(x_, 0, 0) - up * .05, PRF(ht, ht * .52), 8, 150 + i, peak(q[1] - .2, .75), bn_, up=tuple(unit(up + V(0, .7, 0)))), bn_))
 nw = 0
-for i, (t_, bn_) in enumerate(TRI): nw += K.wood(t_, 9 if i < 7 else 5, bn_, .070, .038, 7 + i, ea.needles, lambda P, N: P[:, 1] < t_[..., 1].min() + .55 * (t_[..., 1].max() - t_[..., 1].min()))
+for i, (t_, bn_) in enumerate(TRI): nw += K.wood(t_, min(40, len(t_) // 12) if len(t_) > 60 else 4, bn_, .062, .040, 7 + i, ea.needles, None)
 P, N, r = K.seeds((0, .62, -1.9), (.66, 2.1, 1.5), .043, lambda P, N: (N[:, 1] > -.12) & (N[:, 1] < .95) & (noise3(P, 2.6, 2) + .12 * N[:, 1] > .50 + .12 * smooth(1.0, .7, P[:, 1]) + .15 * smooth(1.7, 2.1, P[:, 1])), seed=6); print('trees on ridge', nw, 'on flanks', len(P)); bn_ = K.nearbone(P)
 for i in np.random.default_rng(1).permutation(len(P))[:330]: K.fir(P[i] - V(0, .016, 0), .055 + .050 * h01(np.array([float(i)]), 2)[0], bn_[i], 900 + int(i), ea.needles, True)
 # ================================================================ weather
@@ -68,16 +81,12 @@ for (z0, k) in ((.02, 1.), (-.17, .7)): Z = [SC + V(.03, -.08, z0), SC + V(.05, 
 rainp = lambda P, N, x: (np.tile(X('#a8c8ff'), (len(P), 1)), 0 * x, np.full(len(P), .55), np.tile(X('#a8c8ff') * .15, (len(P), 1)))
 rg = np.random.default_rng(2)
 for i in range(26): p = SC + V(rg.uniform(-.06, .14), -.09 - rg.uniform(0, .16), rg.uniform(-.26, .28)); q = sweep([p, p + V(.012, -.07, -.008)], [.0028, .0006], n=3, seg=4, up=(1, 0, 0)); K.glass(q[0], q[1], .5, rainp, 'orb0', hard=False)
-RB = V(.30, 1.52, .62); t = np.linspace(0, np.pi, 40); u = np.linspace(0, 1, 13)      # the rainbow at the shoulder, from one valley to the next
-G = np.array([RB + V(.13 * np.sin(a), 0, 0) + V(0, np.sin(a), -np.cos(a)) * (.50 + .055 * q) for a in t for q in u]); f = np.array([z for i in range(39) for j in range(12) for z in ([i * 13 + j, i * 13 + j + 1, (i + 1) * 13 + j], [i * 13 + j + 1, (i + 1) * 13 + j + 1, (i + 1) * 13 + j])]); RX_ = np.clip(np.tile(u, 40), 0, 1)
-def bow(P, N, x): q = P - RB; rr = (np.hypot(q[:, 1], q[:, 2]) - .50) / .055; a = np.arctan2(q[:, 1], -q[:, 2]) / np.pi; c = ramp(['#8a5af0', '#4a9af8', '#4ae0a0', '#fff07a', '#ff9a4a', '#ff5a7a'], np.clip(rr, 0, 1)); al = np.sin(np.pi * np.clip(rr, 0, 1)) ** .6 * .34 * smooth(.0, .30, a) * smooth(1., .78, a); return c, 0 * x, al, c * .22
-B('veil0', 'chest', RB); K.glass(np.vstack([G, G + V(.002, 0, 0)]), np.vstack([f, f[:, ::-1] + len(G)]), np.r_[RX_, RX_], bow, 'veil0', hard=False)
 # ================================================================ painting: meadow above, storm violet in the shade below
 eo = V(*EO)
 def land(A, N, q, P):
-    w = noise3(A, 2.4, 3) - .5; g = noise3(A, 16., 3) - .5; g2 = noise3(A, 60., 2) - .5; f_ = np.abs(noise3(A, 34., 2) - .5); v = np.clip(.36 + .34 * N[:, 1] + .6 * w + .7 * g + .9 * g2, 0, 1); c = ramp(['#0f3030', '#23573c', '#5a8a48', '#b4c06a'], v); rk = ramp(['#30263f', '#6d5468', '#a98a8c', '#dcc4b0'], np.clip(.45 + .35 * N[:, 1] + 1.2 * (noise3(A * V(1, .25, 1), 14., 3) - .5) + .8 * g2, 0, 1)); st = smooth(.35, .05, N[:, 1] + .9 * w + .3 * g); lo = smooth(.95, .55, A[:, 1] + .3 * w); c = mix(c, rk, np.clip(st * .75 + lo * .9, 0, 1)); y = A[:, 1] + .35 * w + .10 * g; ny = smooth(2.0, 2.7, y); c = mix(c, mix(rk, X('#8f9cc0'), .35), smooth(1.75, 2.05, y) * .8); c = mix(c, ramp(['#8797bc', '#c6d2ea', '#ffffff'], np.clip(.5 + .5 * N[:, 1] + .8 * g, 0, 1)), ny * smooth(-.35, .25, N[:, 1] + .6 * w)); mist = smooth(.10, .0, np.abs(A[:, 1] - 1.02 - .12 * w)) * smooth(.3, -.2, N[:, 1]) * .30; return np.ones(len(A)), mix(c, X('#a9b8d8'), mist), 0
+    w = noise3(A, 2.4, 3) - .5; g = noise3(A, 16., 3) - .5; g2 = noise3(A, 60., 2) - .5; f_ = np.abs(noise3(A, 34., 2) - .5); v = np.clip(.36 + .34 * N[:, 1] + .6 * w + .7 * g + .9 * g2, 0, 1); c = ramp(['#0f3030', '#23573c', '#5a8a48', '#b4c06a'], v); rk = ramp(['#30263f', '#6d5468', '#a98a8c', '#dcc4b0'], np.clip(.45 + .35 * N[:, 1] + 1.2 * (noise3(A * V(1, .25, 1), 14., 3) - .5) + .8 * g2, 0, 1)); st = smooth(.35, .05, N[:, 1] + .9 * w + .3 * g); lo = smooth(.95, .55, A[:, 1] + .3 * w); c = mix(c, rk, np.clip(st * .75 + lo * .9, 0, 1)); y = A[:, 1] + .35 * w + .10 * g; hdd = np.linalg.norm(A - hc, axis=1) / H; ny = smooth(2.0, 2.7, y) * np.where(hdd < .85, smooth(.45, .8, N[:, 1] + .5 * w) * (q[:, 2] < .16), 1.); c = mix(c, mix(rk, X('#8f9cc0'), .35), smooth(1.75, 2.05, y) * .8 * smooth(.5, .9, hdd)); c = mix(c, rk * .9, smooth(.75, .5, hdd) * .65); c = mix(c, ramp(['#8797bc', '#c6d2ea', '#ffffff'], np.clip(.5 + .5 * N[:, 1] + .8 * g, 0, 1)), ny * smooth(-.35, .25, N[:, 1] + .6 * w)); mist = smooth(.10, .0, np.abs(A[:, 1] - 1.02 - .12 * w)) * smooth(.3, -.2, N[:, 1]) * .30; return np.ones(len(A)), mix(c, X('#a9b8d8'), mist), 0
 K.pal('claw', ['#5a4a70', '#c8b0b8', '#f4ead8'], rough=.7); K.pal('leaf', ['#b87a1a', '#ffcf4a', '#fff2a8'], rough=.6)
-K.coat('#4a9a70', '#3a7a78', '#5a4a88', tex='smooth', size=.03, relief=2., tone=.2, gap=0., mouthc='#4a2a4a', rough=.9, marks=[land, K.m_head('#e8ecfa', (0, -.05, .40), (.10, .06, .12), .6)])
+K.coat('#4a9a70', '#3a7a78', '#5a4a88', tex='smooth', size=.03, relief=2., tone=.2, gap=0., mouthc='#4a2a4a', rough=.9, marks=[land, K.m_head('#5a4456', (0, -.05, .42), (.11, .07, .12), .6), K.m_head('#241c34', eo, (.095, .070, .09), .4)])
 for bn, P in (('fcR', FL), ('bcR', BL)):
     for a in np.linspace(-1., 1., 5): K.shard(P[2] + V(np.sin(a) * .208, -.108, .02 + np.cos(a) * .208), V(np.sin(a), -.2, np.cos(a)), .050, .034, base_, bn, True, sides=5, seed=int(a * 9 + 20), flat=.75)
 for i in range(6): K.chunk(h(.0 + .05 * (i % 2), .215 - .03 * i, -.02 - .10 * i), .034 - .003 * i, peak(3.1, .4), 'head', 70 + i, n=9, mirror=True)      # the last small peaks, on its brow

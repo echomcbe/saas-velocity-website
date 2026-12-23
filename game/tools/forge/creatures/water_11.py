@@ -34,16 +34,16 @@ e_, c_ = K._e, K._c
 e_('head', (0, .020, -.02), (.255, .180, .225), .08); e_('head', (0, -.020, .130), (.205, .118, .130), .08); e_('head', (.165, -.035, .030), (.130, .118, .150), .08); e_('head', (.140, .110, .030), (.095, .060, .080), .09); c_('head', (0, .060, .19), (0, .150, .02), .060, .070, .09)
 e_('jaw', (0, -.105, .085), (.200, .062, .150), .06); K.nos = []; K.nz = .26
 LN = lambda x: -.090 - .25 * x ** 2 + 5. * x ** 4      # the wide mouth line, nearly level
-import plans; plans.EYES['soft'] = [(-1.0, .0), (-.70, .38), (-.10, .50), (.55, .38), (1.02, .02), (.92, -.20), (.50, -.54), (-.10, -.66), (-.70, -.46)]      # a long low lid, round below
-K.look('soft', at=(.178, .048, .180), look=(.50, .06, .86), size=.080, top='#0c4a5e', low='#8ff4ee', tilt=-2, lid=0, slit=0, lash='#d9899c')
+import plans; plans.EYES['round'] = [(float(-np.cos(a) * .92), float(np.sin(a) * .88)) for a in np.arange(12) / 12 * TAU]      # the lidless round eye of an axolotl
+K.look('round', at=(.178, .046, .180), look=(.50, .06, .86), size=.066, top='#0c4a5e', low='#8ff4ee', tilt=0, lid=0, slit=0, lash='#b87488')
 def eye(x, y, shape, **k):
-    c, e = hero._ep(x, y, shape, top='#12657e', low='#7df0ea', pupil='#060a12', lash='#d9899c', slit=0, iris=(-.04, -.02, .76), glow=.35, spark=0, edge=.055); r = np.hypot(x + .04, y + .02) / .76; c[..., :3] = mix(c[..., :3], CORAL, gauss(r - .95, .07) * .5); c, e = alive(c, e, x, y, iris=(-.04, -.02, .76), pupil=(.60, .64), edge=.055); rp = .5 + .5 * np.sin(r * 30. + 1.2 * np.sin(np.arctan2(y, x) * 3)); m = (smooth(.52, .62, r) * smooth(1., .9, r))[..., None]; c = np.array(c); c[..., :3] = c[..., :3] * (1 + m * (.55 * rp[..., None] - .22)); return pupil((c, e), x, y, (-.04, .02), (.42, .45), '#0a1a2a')
+    c, e = hero._ep(x, y, shape, top='#12657e', low='#7df0ea', pupil='#060a12', lash='#b87488', slit=0, iris=(.0, .0, .80), glow=.35, spark=0, edge=.035); r = np.hypot(x, y) / .80; c[..., :3] = mix(c[..., :3], CORAL, gauss(r - .95, .07) * .12); c, e = alive(c, e, x, y, iris=(.0, .0, .80), pupil=(.58, .58), edge=.035); rp = .5 + .5 * np.sin(r * 30. + 1.2 * np.sin(np.arctan2(y, x) * 3)); m = (smooth(.52, .62, r) * smooth(1., .9, r))[..., None]; c = np.array(c); c[..., :3] = c[..., :3] * (1 + m * (.55 * rp[..., None] - .22)); return pupil((c, e), x, y, (.0, .0), (.42, .42), '#0a1a2a')
 hero._ep = hero.eye_paint; hero.eye_paint = eye
-K.fold(.006, .009, .05); K.freeze(); K.eyeout = .007
+K.fold(.0035, .0035, .06); K.freeze(); K.eyeout = .007
 MX = np.linspace(0, .225, 14); MP = []      # a fine groove for the smile, right round the snout, up at the corners
 for x in MX: o = h(x, LN(x), .75)[None]; r = rays(K.base, o, V(0, 0, -1), .8, 160)[0]; MP.append(o[0] - V(0, 0, 0 if np.isnan(r) else r))
 MP = np.array(MP)
-for i in range(13): b.slab('head', MP[i], MP[i + 1], .007, .007, unit(np.cross(MP[i + 1] - MP[i], V(0, .2, 1))), .42, .006, -1)
+for i in range(13): b.slab('head', MP[i], MP[i + 1], .0042, .0042, unit(np.cross(MP[i + 1] - MP[i], V(0, .2, 1))), .30, .003, -1)
 A0 = b.arrays()
 # ------------------------------------------------ six great fans: a bent stalk with two combs of soft threads
 FANS = [((.175, .115, -.075), (.36, 1., -.30), .46, (.75, .25, -.5)), ((.235, .035, -.095), (.95, .55, -.32), .47, (.45, .45, -.4)), ((.215, -.055, -.085), (.95, -.05, .02), .25, (.2, -.7, -.3))]
@@ -121,10 +121,10 @@ def coat(A, N, q, P, Na):
     for o, *_ in FANS: g = np.exp(-(np.linalg.norm(X_ - V(*o), axis=1) / .095) ** 2); c = mix(c, CORAL, g * .8)
     vd, vj = VT.query(X_); vw = .0070 * (1 - .75 * VS[vj]); v_ = np.maximum(smooth(vw * 1.3, vw * .5, vd) * .75, .30 * np.exp(-(vd / (vw * 3)) ** 2)) * hd * (1 - VS[vj] ** 3); c = mix(c, X('#ff4f74'), v_)
     dt, dj = KD(np.array(FR)).query(X_); r = np.array([.0115, .0085, .010, .010, .0080, .0070])[dj]; k = smooth(1.15, .85, dt / r); c = mix(c, HOT, k * .75); ns = smooth(1.2, .8, np.hypot((X_[:, 0] - .040) / .010, (X_[:, 1] - .012) / .0065)) * (q[:, 2] > .15); c = mix(c, WINE, ns)
-    dm, jm = MT.query(A); mw = .0036 * (1 - .75 * (jm / 299.) ** 3); mo = smooth(mw * 1.2, mw * .7, dm); c = mix(c, X('#c9788c'), mo * .8); pass
+    dm, jm = MT.query(A); mw = .0030 * (1 - .75 * (jm / 299.) ** 3); mo = smooth(mw * 1.2, mw * .7, dm); c = mix(c, X('#5e2238'), mo * .9)
     toe = smooth(.075, .015, y); c = mix(c, X('#ff7f90'), toe * .8); c = c * (1 + .14 * w2 + .08 * w3)[:, None]
     hh = np.exp(-(np.linalg.norm((A - V(0, .345, .10)) / V(.10, .09, .11), axis=1)) ** 2); rm = smooth(.62, .98, np.sqrt(np.clip(1 - Na[:, 0] ** 2, 0, 1))) ** 2 * smooth(.38, .20, z) * smooth(.12, .20, y); c = mix(c, X('#fff4f2'), rm * .85); em = c * (.05 + .10 * (1 - hd) + .75 * rm)[:, None] + AQUA * (hh * .30)[:, None] + X('#ff5a78') * (v_ * .16)[:, None]; return c, .0010 * w3 - .002 * k, em
-K.paint(coat, mouthc='#c9788c')
+K.paint(coat, mouthc='#5e2238')
 def glass(P, N):      # clear in the middle, bright and dense at the edge; the legs turn from pink to glass on their way up
     rim = smooth(.60, .98, np.sqrt(np.clip(1 - N[:, 0] ** 2, 0, 1))); leg = smooth(.17, .22, np.abs(P[:, 0])); a = lerp(.09 + .86 * rim ** 2.2, lerp(.35, 1., smooth(.26, .09, P[:, 1])), np.maximum(leg, smooth(.17, .10, P[:, 1]))); return lerp(1., a, smooth(.42, .22, P[:, 2] + .15 * (P[:, 1] - .45)))
 K.glass = glass

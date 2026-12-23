@@ -19,7 +19,7 @@ def split(bone, j, k=1., g=1.):      # a boar's foot: thin pastern, two toes of 
         c9 = V(j[0] + q * .031 * k, 0, j[2] + .030); K.hard([c9 + V(0, .092, -.012), c9 + V(q * .002, .055, .002), c9 + V(q * .005, .016, .020), c9 + V(q * .006, .001, .024)], np.array([.028, .032, .037, .035]) * k, 2, bone, n=14, seg=14, up=(0, 0, 1))
         K.hard([V(j[0] + q * .030 * k, .135, j[2] - .030), V(j[0] + q * .036 * k, .108, j[2] - .058), V(j[0] + q * .038 * k, .082, j[2] - .062)], np.array([.012, .013, .003]) * k, 2, bone, n=8, seg=8)
 K.hoof = split
-K.body(S=S, L=L, H=.80, limb=1.72, paw=1.50, hoof=True, wide=1.65, deep=.9, waist=1.6, stance=1.10, neck=[(0, .80, .50), (0, .74, .72), (0, .67, .86)], head=(0, .62, 1.00), nr=(.35, .32, .28), tail=[(0, .80, -.70), (0, .92, -.82), (0, 1.06, -.84), (0, 1.19, -.78), (0, 1.27, -.74), (0, 1.32, -.72)], tr=(.055, .034, .026, .020, .015, .008))
+K.body(S=S, L=L, H=.80, limb=1.72, paw=1.50, hoof=True, wide=1.65, deep=.9, waist=1.6, stance=1.10, neck=[(0, .80, .50), (0, .74, .72), (0, .67, .86)], head=(0, .62, 1.00), nr=(.35, .32, .28), tail=[(0, .84, -.70), (0, .84, -.82), (0, .74, -.92), (0, .60, -.97), (0, .47, -.97), (0, .37, -.94)], tr=(.060, .040, .030, .024, .018, .010))
 H, HC, h, e, c = K.H, K.hc, K.h, K._e, K._c
 # the mountain of the shoulders, a deep chest, small hard hips
 b.ell('chest', [0, .80, .28], [.350, .400, .420], .12, rot(12)); b.ell('chest', [0, 1.08, .20], [.200, .220, .360], .14, rot(20)); b.ell('spine', [0, .72, -.12], [.310, .300, .420], .12); b.ell('hips', [0, .72, -.52], [.270, .260, .260], .12); b.ell('chest', [.235, .66, .38], [.140, .270, .210], .08, rot(-10, 0, 8)); b.ell('hips', [.185, .60, -.52], [.130, .240, .210], .08, rot(-14, 0, 4))
@@ -32,9 +32,9 @@ b.ell('baR', lerp(r[0], r[1], .50) + V(.01, 0, 0), [.135, .230, .200], .06, rot(
 K.nz = .82; e('head', (0, .060, -.06), (.235, .225, .270), .08); K.b.slab('head', h(0, .075, .06), h(0, -.110, .72), .170 * H, .074 * H, V(0, 1, .25), .90, .08 * H); e('head', (0, -.118, .765), (.088, .072, .050), .035); e('head', (.165, -.070, .060), (.110, .165, .190), .08); e('head', (.068, -.130, .48), (.052, .066, .20), .06)
 b.slab('jaw', h(0, -.185, .02), h(0, -.200, .62), .125 * H, .058 * H, V(0, 1, 0), .62, .06 * H)
 K.mouth(-.160, .30, .80, .0055, .27, -3.); b.cut('head', h(.034, -.114, .812), V(.017, .023, .028) * H, .012 * H); K.nos = []
-b.cut('head', h(.190, .072, .235), V(.066, .050, .075) * H, .030 * H); c('head', (.090, .148, .285), (.225, .140, .080), .022, .036, .08)
+b.cut('head', h(.190, .072, .235), V(.066, .050, .075) * H, .030 * H); c('head', (.090, .148, .285), (.225, .140, .080), .026, .040, .06)
 K.look('noble', at=(.155, .070, .222), look=(.72, .06, .69), size=.060, top='#b81e0a', low='#ff8a24', pupil='#180608', lash='#2c1c28', slit=.34, tall=.62, iris=(.04, .0, .80), tilt=-2, lid=0, glow=1.); K.dec[-1]['paint']['edge'] = .07
-K.ear((.150, .210, .02), (.330, .430, -.05), .095, flat=.40, face=(.5, 0, 1), mid=.05)
+K.ear((.170, .200, .01), (.440, .470, -.10), .125, flat=.52, face=(.45, -.1, 1), mid=.02, inner=.52)
 WART = [((.262, -.020, .230), .044), ((.300, -.130, .090), .056), ((.165, -.070, .430), .032)]
 for q, r in WART: e('head', q, (r, r * .92, r * 1.05), .035)
 K.freeze(); F = FireA(K); F.eyes(glow=.85, calm=0., fibre=1.4, glint=.5, shadow=.6, edge=.06)
@@ -47,25 +47,31 @@ def ashpaint(cols, heat):      # wind-blown ash in long grooves; the ends are st
 F.fn('ash', ashpaint(['#85759a', '#c6b8cf', '#efe6ee'], .95)); F.fn('ashlow', ashpaint(['#62527a', '#a594b4', '#d8c8d8'], .8))
 RG = np.random.default_rng(4)
 # ================= the pelt: long boar bristles, strand over strand, laid by the wind; the longest end in a spark
-F.fn('br1', strand(['#5a4a70', '#b3a3c2', '#efe6ee'])); F.fn('br2', strand(['#43355a', '#8f7ea4', '#c9bace'])); F.fn('br3', strand(['#43344f', '#9a7a98', '#d8a0a0'], '#ff8a4a'))
+F.fn('br1', strand(['#6a5a80', '#b3a3c2', '#e6dce8'], lines=3)); F.fn('br2', strand(['#54456c', '#9a8aae', '#c9bace'], lines=3)); F.fn('br3', strand(['#54445f', '#a48aa8', '#d8a8a8'], '#ff8a4a', 3))
 EY = h(.155, .070, .222); far6 = lambda P: np.clip((K.nz - K.hp(P)[:, 2]) / (K.nz + .1), 0, 1); hi6 = lambda P: smooth(.35, 1.05, P[:, 1])
-def bkeep(P, N): return (K.hp(P)[:, 2] < .02) & (P[:, 1] > .30) & (N[:, 1] > -.80)
-def bflow(P, N): return np.c_[N[:, 0] * .10, -.30 - .75 * smooth(.55, -.3, N[:, 1]) - .5 * smooth(.6, .3, P[:, 1]), np.full(len(P), -1.)]
-pelt(K, (0, .28, -.90), (.80, 1.50, 1.05), bkeep, bflow, lambda P, N: lerp(.125, .270, hi6(P)) * lerp(.8, 1.2, noise3(P, 5., 2)), lambda P, N: lerp(.030, .040, hi6(P)), lambda P, N: nearbone(K, P), lambda P, N: (lambda u: np.where(u > .60, 'br3', np.where(u + .25 * N[:, 1] > .50, 'br1', 'br2')))(noise3(P * 1.0 + 3.1, 7., 2)), lift=.24, width=.092, sag=.12, m=4, sway=.26, name='bristles')
-def fkeep(P, N): q = K.hp(P); return (q[:, 2] >= .0) & (np.linalg.norm((P - EY) / (V(.120, .078, .120) * H), axis=1) > 1) & (q[:, 2] < .70) & (np.abs(P[:, 1] - K.my(P)) > .014 * H) & np.all([np.linalg.norm(q - V(*c9), axis=1) > r * 1.05 for c9, r in WART], axis=0)
-pelt(K, h(0, -.34, -.02), h(.42, .56, .74), fkeep, lambda P, N: unit3(P - h(0, -.05, K.nz + .05)) + V(0, -.10, -.4), lambda P, N: lerp(.024, .100, far6(P)), lambda P, N: lerp(.0115, .0235, far6(P)), lambda P, N: np.where((P[:, 1] < K.my(P)) & (K.hp(P)[:, 2] > .10), 'jaw', 'head'), lambda P, N: (lambda u: np.where(u > .60, 'br3', np.where(u > .47, 'br1', 'br2')))(noise3(P * 1.0 + 1.7, 16., 2)), lift=.26, width=.125, sag=.04, m=3, sway=.20, name='face')
+def ears(q): return seg_d(q, (.19, .22, .0), (.44, .47, -.10))[1] > np.interp(q[:, 1], [.22, .34], [.050, .125])
+def bkeep(P, N): return ears(K.hp(P)) & (K.hp(P)[:, 2] < .02) & (P[:, 1] > .30) & (N[:, 1] > -.80)
+def bflow(P, N): lo = np.maximum(smooth(.35, -.35, N[:, 1]), smooth(.62, .34, P[:, 1])); return np.c_[N[:, 0] * .10, -.22 - 1.5 * lo, -1. + .75 * lo]
+pelt(K, (0, .28, -.90), (.80, 1.50, 1.05), bkeep, bflow, lambda P, N: lerp(.150, .360, hi6(P)) * lerp(.8, 1.2, noise3(P, 5., 2)), lambda P, N: lerp(.0235, .0300, hi6(P)), lambda P, N: nearbone(K, P), lambda P, N: (lambda u: np.where(u > .60, 'br3', np.where(u + .25 * N[:, 1] > .50, 'br1', 'br2')))(noise3(P * 1.0 + 3.1, 7., 2)), lift=.10, width=.036, sag=.16, m=4, sway=.22, name='bristles')
+def fkeep(P, N): q = K.hp(P); return ears(q) & (q[:, 2] >= .0) & (np.linalg.norm((P - EY) / (V(.125, .100, .150) * H), axis=1) > 1) & (q[:, 2] < .70) & (np.abs(P[:, 1] - K.my(P)) > .014 * H) & np.all([np.linalg.norm(q - V(*c9), axis=1) > r * 1.05 for c9, r in WART], axis=0)
+pelt(K, h(0, -.34, -.02), h(.42, .56, .74), fkeep, lambda P, N: unit3(P - h(0, -.05, K.nz + .05)) + V(0, -.10, -.4), lambda P, N: lerp(.016, .075, far6(P)) * lerp(.45, 1., smooth(.10, .26, np.linalg.norm(P - EY, axis=1) / H)), lambda P, N: lerp(.0085, .0150, far6(P)), lambda P, N: np.where((P[:, 1] < K.my(P)) & (K.hp(P)[:, 2] > .10), 'jaw', 'head'), lambda P, N: (lambda u: np.where(u > .60, 'br3', np.where(u > .47, 'br1', 'br2')))(noise3(P * 1.0 + 1.7, 16., 2)), lift=.13, width=.11, sag=.05, m=3, sway=.16, name='face')
+# long hair: the mane that falls to both sides of the fire, the beard of the breast, the fringe under the belly, the tail
+F.stuff('hair', ['#6f5f86', '#8f7ea2', '#b3a3c2', '#d8cbdc'], glow=(.02, .05), dense=1., streak=.62, edge='#e0a8a0', rag=1.5, root=.10)
+fringe(F, K, [((0, y9, z9), (np.sin(a9), np.cos(a9), 0)) for z9, y9 in ((.80, .70), (.62, .76), (.44, .80), (.26, .84), (.08, .82), (-.10, .80), (-.28, .78)) for a9 in (.22, .55)], .46, .075, 'hair', lambda p: 'hips' if p[2] < -.32 else 'spine' if p[2] < .02 else 'chest' if p[2] < .48 else 'neck', (.75, -.45, -.75))
+fringe(F, K, [((0, .56, z9), (np.sin(a9), -np.cos(a9), .15)) for z9 in (.62, .42, .20, -.04, -.28) for a9 in (.25, .85)], .26, .070, 'hair', lambda p: 'spine' if p[2] < .02 else 'chest' if p[2] < .55 else 'neck', (.05, -1., -.45))
+for i9 in range(4): q9 = K.tail[i9 + 1]; F.veil([q9 + V(0, .02, .02), q9 + V(.05, -.06, -.07), q9 + V(.05, -.18, -.12), q9 + V(.02, -.30, -.12)], [.03, .06, .05, .006], 'hair', f'tail{i9}', (0, .3, -1), None, .1, mirror=True, bow=.1, n=9, m=4)
 # ================= the grass fire on his back: low between the brows, high on the neck, a line down to the tail
 for i, t in enumerate(np.linspace(.0, .97, 24)):
     p0 = bez(NL, t); p, n = K.hit(p0, V(0, 1, 0), .6); hi = np.interp(t, [0, .3, .52, .72, .88, 1], [.13, .22, .40, .42, .26, .13]) * RG.uniform(.82, 1.12); g = i % 2
     F.lick(V((.016 if g else -.016) * (t < .93), p[1] - .02, p[2]), V((.10 if g else -.10), 1, -.55), hi * (1.12 if g else .85), .050 if t < .9 else .034, bone_z(p[2]), .09, .30, phase=i * 1.7, more=1)
-F.lick(K.tail[-1] - V(0, .02, 0), V(0, 1, -.2), .20, .034, 'tail4', .08)
+F.lick(K.tail[-1] + V(0, .03, 0), V(0, -.35, -1), .18, .034, 'tail4', .08)
 # ================= ash veils that stream off the shoulders and haunches
 F.stuff('ashveil', ['#8f7ea2', '#ad9bbc', '#cbbacd', '#e2c4c4'], glow=(.02, .16), dense=.95, streak=.34, edge='#ff8a60', rag=1.35, root=.26)
 for n_, par, at in (('veilA', 'chest', (.30, 1.10, -.10)), ('veilB', 'chest', (.36, .85, -.05))): K.pair(n_, par, at)
 W1 = [.05, .12, .15, .10, .02]
 for j in range(4):      # thin streams of ash that the wind pulls out of the bristles, off the withers and off the shoulder
-    o, y = .07 * j, .06 * j; F.veil([(.06 + o, 1.16, .34 - j * .16), (.14 + o, 1.28, .02 - j * .12), (.22 + o * .6, 1.40 + y, -.36 - j * .1), (.20 + o, 1.50 + y, -.78), (.32 + o * .4, 1.60 + y * 1.4, -1.20 + .12 * j)], W1, 'ashveil', 'chest', (.55, .75, .25), 'veilAR', .20, mirror=True, bow=.06, n=14, m=5)
-for j in range(3): o = .05 * j; F.veil([(.36, 1.00 - j * .13, .24 - j * .10), (.44 + o, 1.03 - j * .13, -.10), (.50 + o, 1.06 - j * .12, -.48), (.50 + o, 1.12 - j * .10, -.86), (.60 + o, 1.22 - j * .10, -1.20 + .1 * j)], W1, 'ashveil', 'chest', (.15, 1, .1), 'veilBR', .22, mirror=True, bow=.06, n=14, m=5)
+    o, y = .07 * j, .06 * j; F.veil([(.08 + o, 1.02, .34 - j * .16), (.14 + o, 1.22, .02 - j * .12), (.22 + o * .6, 1.40 + y, -.36 - j * .1), (.20 + o, 1.50 + y, -.78), (.32 + o * .4, 1.60 + y * 1.4, -1.20 + .12 * j)], W1, 'ashveil', 'chest', (.55, .75, .25), 'veilAR', .20, mirror=True, bow=.06, n=14, m=5)
+for j in range(3): o = .05 * j; F.veil([(.26, .98 - j * .13, .24 - j * .10), (.44 + o, 1.03 - j * .13, -.10), (.50 + o, 1.06 - j * .12, -.48), (.50 + o, 1.12 - j * .10, -.86), (.60 + o, 1.22 - j * .10, -1.20 + .1 * j)], W1, 'ashveil', 'chest', (.15, 1, .1), 'veilBR', .22, mirror=True, bow=.06, n=14, m=5)
 # ================= two great tusks of cooled lava: out of the jaw, wide round the snout, their points almost meet before the face; a second pair, short
 def tuskpaint(p, t, x, P, N):
     l, i, ed = cracks(P, .060, 5, .5, .05); n = noise3(P, 30., 3) - .5; rg = .5 + .5 * np.cos(t * 60 + 3 * n); c = ramp(['#4a2c34', '#3a2630', '#4a3038', '#33222c', '#1c1219', '#0c070c'], np.clip(t + .06 * n, 0, 1)) * (1 - .22 * rg * smooth(.5, .1, t))[:, None]; hot = smooth(.10, .02, ed) * smooth(.78, .42, t) * smooth(.02, .20, t); c = mix(c, X_('#ff7a20'), hot); return c, -.004 * hot - .002 * rg * smooth(.5, .1, t), np.full(len(t), .85), X_('#ff6a18') * (hot * .85)[:, None]

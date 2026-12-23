@@ -70,7 +70,7 @@ for k in range(7):
     for tw in (0, 1): F.veil([q + V(0, .03 * tw, .03 * tw) for q in Q], [.05, w * .8, w, w * .7, .02], 'train', f'veil{max(0, k - 1)}', unit(np.cross(TTN[int(CU[k] * 79)], V(0, .25 - .5 * tw, 1.)) + V(0, 0, .35)), f'veil{k}', .18, 1.1, n=12, m=5)
     end = TRN[int(CU[k] * 79)]; T = TTN[int(CU[k] * 79)]; r = lerp(.125, .055, k / 6); n3 = f'orbc{k}'; B(n3, f'veil{k}', end); nm = f'comet{k}'
     F.fn(nm, (lambda c0, c1, g0: lambda p, t, x, P, N: (lambda c: (c, 0 * t, np.full(len(t), .75), c * g0))(ramp([c0, c0, c1, c1], np.clip(noise3(P, 16., 3) * .9 + .1, 0, 1))))(*COL[k], (.95, .85, .75, .65, .5, .3, .10)[k])); K.ball(end, r, nm, n3, False); F.lick(end - T * r * .3, -T + V(0, .10, 0), r * 4.2, r * .85, n3, .10, .4, phase=k * 1.9, more=1, core=k < 4) if k < 6 else None
-    for j in range(3 if k < 5 else 2): sd = unit(np.cross(T, V(0, 0, 1.))) * (j - 1); K.leaf(end - T * r * .2 + sd * r * .55, unit(T + sd * .22), V(0, 0, 1), r * (5.6 if j == 1 else 3.8), r * .50, nm, n3, 'leaf', bend=.08, side=.14 * (j - 1), fold=.2, mirror=False, m=8)
+    for j in range(3 if k < 5 else 0): sd = unit(np.cross(T, V(0, 0, 1.))) * (j - 1); K.leaf(end - T * r * .2 + sd * r * .55, unit(T + sd * .22), V(0, 0, 1), r * (5.6 if j == 1 else 3.8), r * .50, nm, n3, 'leaf', bend=.08, side=.14 * (j - 1), fold=.2, mirror=False, m=8)
 # ash tail feathers: the chick
 for i, a in enumerate(np.radians([0, 28, 56])): K.leaf(TA + V(np.sin(a) * .03, 0, 0), unit(-FW + V(np.sin(a) * .7, 0, 0)), UP, .62 - .12 * i, .062, 'age4', 'hips', 'leaf', bend=-.05, fold=.14, mirror=a > .01, m=9)
 # ================= paint

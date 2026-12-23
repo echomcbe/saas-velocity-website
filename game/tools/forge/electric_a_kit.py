@@ -52,7 +52,7 @@ class Volt(Fire):
             k = len(v); v = np.vstack([v, C[0], C[-1]]); j = np.arange(seg); f = np.vstack([f, np.stack([j * 0 + k, j + 1, j], 1), np.stack([j * 0 + k + 1, (m - 1) * (seg + 1) + j, (m - 1) * (seg + 1) + j + 1], 1)]); tt = np.r_[tt, t]; xx = np.r_[xx, .5, .5]
         q = v[f[seg]]; o = np.cross(q[1] - q[0], q[2] - q[0]) @ (q.mean(0) - C[0]); f = f if o > 0 else f[:, ::-1]; s.mesh(v, f, pal, tt, xx, bone, mirror); return C
     # ------------------------------------------------------------ see-through parts
-    def glass(s, name, paint, S=512, rough=.9, cull=.015): s.GL[name] = dict(paint=paint, S=S, g=[], rough=rough, cull=cull); return name
+    def glass(s, name, paint, S=512, rough=.9, cull=.003): s.GL[name] = dict(paint=paint, S=S, g=[], rough=rough, cull=cull); return name
     def pane(s, name, G, U=None, bone='chest', mirror=False):
         """G: points (n, m, 3). U: places in the picture (n, m, 2), left out: 0..1 across m, 0..1 along n."""
         n, m = G.shape[:2]; U = np.stack(np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, m), indexing='ij')[::-1], -1) if U is None else U; s.GL[name]['g'].append((G.reshape(-1, 3), gridf(n, m), U.reshape(-1, 2), bone))
@@ -140,7 +140,7 @@ def cumulus(segs, W, Hh, pal=('#15143a', '#2c2a66', '#4f4a9a', '#8f88d0', '#dcd6
         b1, b2, b3 = bl(.55, 31., 2), bl(1.25, 47., 2), bl(2.8, 61., 2); u1, u2 = (bl(.55, 31. - .22 * m_ * grain, 2) - b1), (bl(1.25, 47. - .10 * m_ * grain, 2) - b2); top = -np.abs(u1) * 0 + (u1 * .55 + u2 * .45) * sun[1]
         lit = np.clip(tone + .10 * smooth(-.05, -.0, d) * np.maximum(ny, 0) + heads[1] * (nx * sun[0] + ny * sun[1]) + .26 * (v - .5) + .30 * w1 + heads[2] * top - .10 * (1 - b2) * .5 - .06 * (1 - b3) * .5, 0, 1); c = ramp(list(pal), lit); al = smooth(soft[0], -soft[1], d + .035 * m_ / .1 * (b3 - .5) * -.5) * full; e = c * .08
         if T is not None: db, j = T.query(np.c_[X, Y], workers=2); g_ = Q[j, 2] if Q.shape[1] > 2 else 1.; wide = np.exp(-(db / (core * 14)) ** 2) * g_; co = smooth(1.15, .55, db / (core * np.maximum(g_, .05))); co = co * line; c = mix(mix(c, hexc(hot), wide * .62), hexc('#f4fbff'), co); e = e + hexc(hot) * (wide * .42)[:, None] + hexc('#e8f6ff') * co[:, None]
-        if rain: st_ = smooth(.60, .78, noise3(np.stack([(X + lean * (Hh - Y)) * 42 + sd, Y * 1.5, 0 * X], 1), 1., 2)); un_ = np.max([smooth(max(q[0][0], q[1][0]) + q[2], max(q[0][0], q[1][0]) + q[2] * .3, X) * smooth(min(q[0][0], q[1][0]) - q[2], min(q[0][0], q[1][0]) - q[2] * .3, X) * (max(q[0][1], q[1][1]) > Y) for q in segs], 0); ra = st_ * smooth(.0, .12, d) * rain * un_ * smooth(0, .30, v); c = mix(c, hexc('#a9c4ff'), ra * (al < .5)); al = np.maximum(al, ra); e = np.maximum(e, hexc('#7fa8ff') * (ra * .35)[:, None])
+        if rain: st_ = smooth(.60, .78, noise3(np.stack([(X + lean * (Hh - Y)) * 42 + sd, Y * .45, 0 * X], 1), 1., 2)); un_ = np.max([smooth(max(q[0][0], q[1][0]) + q[2], max(q[0][0], q[1][0]) + q[2] * .3, X) * smooth(min(q[0][0], q[1][0]) - q[2], min(q[0][0], q[1][0]) - q[2] * .3, X) * (max(q[0][1], q[1][1]) > Y) for q in segs], 0); ra = st_ * smooth(.0, .12, d) * rain * un_ * smooth(0, .30, v); c = mix(c, hexc('#a9c4ff'), ra * (al < .5)); al = np.maximum(al, ra); e = np.maximum(e, hexc('#7fa8ff') * (ra * .35)[:, None])
         if gone is not None: al = al * (1 - np.clip(gone(X, Y), 0, 1))
         ed = smooth(0, .02, u) * smooth(1, .98, u) * smooth(0, .02, v) * smooth(1, .98, v); return c, e, np.clip(al, 0, 1) * ed
     return paint
@@ -162,6 +162,15 @@ def boil(P, N, size=.10, sun=(.25, .9, .35)):
 def near(LN, A, N, deep=.07):
     """Distance to a line, measured along the skin only, so that a bolt runs unbroken over a bumpy cloud. LN: (n, 3 or 4)."""
     T = cKDTree(LN[:, :3]); d, j = T.query(A, workers=2); q = A - LN[j, :3]; q = q - N * (q * N).sum(1, keepdims=True); return np.where(d < deep, np.linalg.norm(q, axis=1), 9.), j
+
+def headhair(K, base, blaze=None, cols=None, tone=.55, reach=.56, along=2, fk=1.):
+    """Wrap a skin: short hair on the head that runs along the head (along: 0 x, 1 y, 2 z) instead of the kit's scale-like locks. blaze: a mark that is painted in hair colours cols (dark to light)."""
+    def skin(P, N):
+        c, hm, ro, em = base(P, N); q = K.hp(P); hd = smooth(reach + .06, reach - .06, np.linalg.norm(P - K.hc, axis=1) / K.H) * (np.linalg.norm(em, axis=1) < .02); w_ = noise3(q, 5., 2) - .5; Q_ = q + .020 * w_[:, None]; Q_[:, along] = q[:, along] * .10
+        st = np.clip((.55 * noise3(Q_, 46. * fk, 1) + .45 * noise3(Q_ + 7., 21. * fk, 1) - .5) * 1.5 + .5, 0, 1); bz = blaze(np.c_[np.abs(P[:, 0]), P[:, 1:]], N, q, P)[0] * hd if blaze else 0 * hd; bz = np.clip(bz + (st - .5) * 6 * bz * (1 - bz), 0, 1) * (bz > .02)
+        if blaze: c = mix(c, ramp(list(cols), st), bz * .97)
+        return c * (1 + tone * (st - .5) * hd * (1 - bz))[:, None], hm * (1 - .9 * np.maximum(bz, .7 * hd)) + .0012 * (st - .5) * hd, ro, em
+    return skin
 
 def curls(pal, seed=1, hot='#8fb0ff', n=30, light=.5, sun=(-.30, .95)):
     """A tuft of fleece for Volt.glass: curled locks, each a coil of fine strands rolled up on itself, longer downwards. In the gaps between them stands the light of the storm."""

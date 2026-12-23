@@ -48,7 +48,7 @@ def moonp(t, x):
     a = x * PI; N = np.stack([np.sin(PI * t) * np.sin(a + PI), np.cos(PI * t), np.sin(PI * t) * np.cos(a + PI)], -1); n_ = noise3((N * 3.2).reshape(-1, 3), 1., 4).reshape(t.shape) - .5; g = np.random.default_rng(4); c = R3(['#7a86b4', '#b9c4e0', '#eef3fd', '#ffffff'], .55 + 1.3 * n_)
     for _ in range(46): u = unit(g.normal(size=3)); r = .06 + .20 * g.random() ** 3; d = np.arccos(np.clip(N @ u, -1, 1)) / r; c = mix(c, c * .70, smooth(1., .75, d) * .8); c = mix(c, V(1, 1, 1), .6 * bump(d - 1.02, .10))
     w = np.arccos(np.clip(N @ SPOT, -1, 1)); em = np.exp(-(w / .36) ** 2); c = mix(c, hexc('#ff8f86'), .9 * em); return c, np.ones(t.shape), c * (.16 + .75 * em)[..., None]
-SPOT = unit(BD + X_ * .75); S.tex('moon', 768, 1536, moonp, blend=False, rough=.8); S.shell('moon', MC, .56, 'orb0', n=33, m=64); S.tex('rose', 256, 256, halo('#ffb0a0', '#ff6f86', .55, .40)); S.card('rose', MC + SPOT * .60, .42, 'orb0', face=SPOT); S.tex('hal', 384, 384, halo('#dfeaff', '#8fa4ff', .30, .45)); S.card('hal', MC - X_ * .3, 1.05, 'orb0', face=X_)
+SPOT = unit(BD + X_ * .75); S.tex('moon', 768, 1536, moonp, blend=False, rough=.8); S.shell('moon', MC, .56, 'orb0', n=33, m=64); S.tex('rose', 256, 256, halo('#ffb0a0', '#ff6f86', .55, .40)); S.card('rose', MC + SPOT * .60, .42, 'orb0', face=SPOT)
 S.tex('breath', 512, 256, snowstream(['#ffffff', '#e4eeff', '#c9d2ff'], 7.7, 1., .22, .60)); MO = h(0, -.10, .50)
 B('veil0', 'head', MO)
 for i in range(4): p1 = MC + unit(SPOT + V(*rg.normal(0, .25, 3))) * .60; S.ribbon('breath', line([MO, lerp(MO, p1, .5) + V(.10, .06, .08) * (i - 1.5), p1], 12), X_ if i % 2 else Y_, [.02, .09, .16], 'veil0', n=4, cup=.2)

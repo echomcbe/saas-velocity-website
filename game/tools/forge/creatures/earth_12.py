@@ -86,11 +86,11 @@ def dust(A, N, q, P):
 def cream(A, N, q, P):
     n = .05 * (noise3(A, 9., 3) - .5); bl = smooth(.135, .095, A[:, 0] + n + .10 * smooth(1.05, .8, A[:, 1]) * .3) * smooth(.15, .5, N[:, 2]) * smooth(.74, .82, A[:, 1]) * (A[:, 1] < 1.52); th = smooth(-.10, -.17, q[:, 1]) * smooth(-.25, -.1, q[:, 2]); mz = smooth(.26, .42, q[:, 2]) * smooth(.05, -.03, q[:, 1]); return np.where(A[:, 1] > 1.48, np.maximum(th, mz), bl * (A[:, 1] > .80)), '#ffe8cc', 0
 eo = V(*EO)
-K.coat('#f4784a', '#d8452c', '#ffe0c0', tex='fur', size=.045, relief=.6, tone=.14, gap=.3, mouthc='#5a1a2a', rough=.9, marks=[dust, cream, K.m_head('#4a1a2a', eo, (.100, .076, .10), .3), K.m_line('#4a1a2a', [eo + V(-.01, -.05, .06), (.095, -.02, .28), (.075, -.05, .42)], .017, head=True), K.m_head('#3a1430', (0, -.040, .585), (.062, .044, .050), .25), K.m_line('#3a1430', [(0, -.07, .60), (0, -.12, .58)], .008, head=True), K.m_region('#5a2a6a', (.36, .10, .2), (.0, .0, .0))][:-1])
+K.coat('#f4784a', '#d8452c', '#ffe0c0', tex='fur', size=.045, relief=.6, tone=.14, gap=.3, mouthc='#5a1a2a', rough=.9, marks=[dust, cream, K.m_head('#8a3426', eo, (.090, .070, .10), .5), K.m_line('#4a1a2a', [eo + V(-.01, -.05, .06), (.095, -.02, .28), (.075, -.05, .42)], .017, head=True), K.m_head('#3a1430', (0, -.040, .585), (.062, .044, .050), .25), K.m_line('#3a1430', [(0, -.07, .60), (0, -.12, .58)], .008, head=True), K.m_region('#5a2a6a', (.36, .10, .2), (.0, .0, .0))][:-1])
 K.claw(1.5)
 # ================================================================ pose: orthodox stance, left leading, right hand home at the chin
 D = np.radians
-K.pose = {'hips': [D(16), D(16), 0], 'spine': [D(8), D(4), D(2)], 'chest': [D(8), D(6), D(3)], 'neck': [D(-14), D(-4), 0], 'head': [D(-8), D(6), D(-6)], 'tail0': [D(12), D(-12), 0], 'tail1': [0, D(-10), 0]}
+K.pose = {'hips': [D(24), D(16), 0], 'spine': [D(10), D(4), D(2)], 'chest': [D(8), D(6), D(3)], 'neck': [D(-22), D(-4), 0], 'head': [D(-12), D(6), D(-6)], 'tail0': [D(20), D(-12), 0], 'tail1': [0, D(-10), 0]}
 ft = V(.22, 0, .11); K.reach(['baR', 'bbR', 'bcR'], ft, (.30, 0, -.10), (0, 22, 0)); K.reach(['baL', 'bbL', 'bcL'], ft * V(-1, 1, 1), (-.20, 0, .34), (0, 6, 0))
 K.reach(['faL', 'fbL', 'fcL'], (FC) * V(-1, 1, 1), (-.20, 1.42, .92), (-4, 6, 0), start=[(-.9, 0, 0), (-.2, 0, 0)]); K.reach(['faR', 'fbR', 'fcR'], FC, (.36, 1.50, .50), (-50, -14, 0), start=[(-.3, 0, 0), (-1.2, 0, 0)])
 from wonder import wonder

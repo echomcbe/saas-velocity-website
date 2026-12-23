@@ -52,6 +52,9 @@ def nearbone(K, P):
     """The bone (right side) that moves the skin at each place (after earth_a_kit.nearbone)."""
     import forge; bn = [q[0] for q in K.b.bones]; bi = {q: i for i, q in enumerate(bn)}; pr = lambda q, c: bi[q[:-1] + c] if q[-1] in 'LR' and q[:-1] + 'R' in bi else bi[q]; W = forge.skin(K.base, P, len(bn), np.array([[pr(q, 'L'), pr(q, 'R')] for q in bn])); return np.array(bn)[W.argmax(1)]
 
+def fringe(F, K, spots, L_, w, kind, bone, flow, mirror=True, n=9, m=4):      # locks of hair with a drawn strand texture: spots = [(place, direction to the skin)]
+    for i, (o, d) in enumerate(spots):
+        p, q = K.hit(V(*o), V(*d), .9); f = unit(V(*flow)); l = L_ * F.r.uniform(.8, 1.2); f = unit(f - q * min(0, f @ q)); F.veil([p - q * .03 - f * .02, p + q * l * .10 + f * l * .30, p + q * l * .10 + f * l * .66 - V(0, l * .06, 0), p + q * l * .04 + f * l - V(0, l * .18, 0)], [w * .7, w, w * .8, w * .12], kind, bone(p) if callable(bone) else bone, np.cross(f, q), None, .08, mirror=mirror, bow=.12, n=n, m=m)
 def _pelt():      # fairykit.pelt with a longer search for the skin: on big soft blends 9 steps do not arrive and leave bald patches
     import fairykit, inspect; src = inspect.getsource(fairykit.pelt); assert src.count('range(9)') == 1; ns = dict(vars(fairykit)); exec(src.replace('range(9)', 'range(40)').replace("< .035]", "< .06]"), ns); return ns['pelt']
 pelt = _pelt()

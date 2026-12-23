@@ -21,19 +21,22 @@ def pane(P, N, t, x, c, e):
         for sg in (-1, 1): a, b_ = u - .02 * np.sin(2.5) - sg * .030 * s_, v - h - .016 * s_; ca, sa = np.cos(.6 * sg), np.sin(.6 * sg); lf = np.maximum(lf, smooth(1.15, .85, ((a * ca + b_ * sa) / (.036 * s_)) ** 2 + ((-a * sa + b_ * ca) / (.017 * s_)) ** 2))
         sh = np.maximum(sh, np.maximum(st_, lf))
     c = mix(g, hexc('#0f3a3a'), np.maximum(bar, sh * .92)); rim = smooth(.80, .90, np.maximum(x, smooth(.80, 1.02, t) * 1.0)); c = mix(c, hexc('#d6378f'), rim); lit = (1 - np.maximum(bar, sh)) * (1 - rim); return c, .03 * bar, c * (.12 + .62 * core * lit)[:, None]
-K.paint('win', ['#ffffff'], pane, rough=.55); K.paint('thorn', ['#1a3a44', '#d6378f', '#ffd0e0'], rough=.45); K.paint('claw', ['#17323a', '#3a6a5a'], rough=.6); K.paint('moss', ['#24523c', '#5f9a3a', '#c8dc4a'], veined('#e8f0a0', 5, .1, amt=.3), rough=.7); K.paint('bloom', ['#ffe0a0', '#f07ab0', '#d6378f'], rough=.5); K.paint('heart', ['#ffd45a', '#fff0a0'], glow=.3)
+K.paint('win', ['#ffffff'], pane, rough=.55); K.paint('thorn', ['#1a3a44', '#d6378f', '#ffd0e0'], rough=.45); K.paint('claw', ['#5a5a3a', '#c8b87a', '#efe2b0'], rough=.55); K.paint('moss', ['#24523c', '#5f9a3a', '#c8dc4a'], veined('#e8f0a0', 5, .1, amt=.3), rough=.7); K.paint('bloom', ['#ffe0a0', '#f07ab0', '#d6378f'], rough=.5); K.paint('heart', ['#ffd45a', '#fff0a0'], glow=.3)
 # ---- a long low hill of an animal
-H = 2.15; hc = V(0, 1.60, 4.05); K.H, K.hc, K.S, K.L = H, hc, 4., 11.; M = lambda x, y, z: hc + V(x, y, z); K.nk, K.nb = [V(0, 2.05, 2.55), hc], V(0, 2.05, 2.55)
+H = 2.65; hc = V(0, 1.66, 4.22); K.H, K.hc, K.S, K.L = H, hc, 4., 11.; M = lambda x, y, z: hc + V(x, y, z); K.nk, K.nb = [V(0, 2.05, 2.55), hc], V(0, 2.05, 2.55)
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, 3.20, -.95]); B('spine', 'hips', [0, 3.05, .05]); B('chest', 'spine', [0, 2.65, 1.15]); B('neck', 'chest', [0, 2.20, 2.20]); B('neck1', 'neck', [0, 1.80, 3.05]); B('head', 'neck1', M(0, .02, -.32)); B('jaw', 'head', M(0, -.12, .0))
 LN = [(1.62, 3.55, .50), (1.95, 2.75, .74), (2.42, 1.60, 1.10), (2.86, .20, 1.38), (3.02, -1.10, 1.44), (2.98, -2.10, 1.14)]; LC = catmull([V(0, y, z) for y, z, r in LN], 26); LR = np.interp(np.linspace(0, 1, 26), np.linspace(0, 1, 6), [r for y, z, r in LN])
 for i in range(25): z = LC[i][2]; b.cap('neck1' if z > 2.9 else 'neck' if z > 1.9 else 'chest' if z > .7 else 'spine' if z > -.4 else 'hips', LC[i], LC[i + 1], LR[i], LR[i + 1], .16)
 b.ell('hips', [0, 3.0, -1.0], [1.30, 1.50, 1.70], .3)          # also tells the grid how high the back is, it only knows the radius of ellipsoids
-b.cap('neck1', [0, 1.62, 3.5], M(0, .0, -.15), .50, .40, .22)
+b.cap('neck1', [0, 1.62, 3.5], M(0, .0, -.15), .56, .52, .24)
 TL = catmull([V(0, 2.98, -2.0), V(0, 2.82, -3.0), V(0, 2.55, -4.0), V(0, 2.35, -5.0), V(0, 2.55, -5.9), V(0, 2.95, -6.6)], 13); TR = np.interp(np.linspace(0, 1, 13), [0, .3, .6, 1], [1.18, .72, .38, .13])
 for i in range(4): B(f'tail{i}', 'hips' if i == 0 else f'tail{i-1}', TL[i * 3])
 for i in range(12): b.cap(f'tail{i // 3}', TL[i], TL[i + 1], TR[i], TR[i + 1], .20 if i < 3 else .06)
 K.tail = [TL[0], TL[-1]]
 K.fleg = K.column('f', 'chest', [(.72, 1.95, 1.40), (1.00, 1.10, 1.28), (.98, .34, 1.50)], [.66, .44, .38], 1.15); b.ell('faR', [.80, 2.05, 1.35], [.46, .80, .62], .30, rot(-14)); b.ell('fbR', [1.03, 1.12, 1.38], [.44, .36, .42], .16); K.bleg = K.column('b', 'hips', [(.70, 2.65, -.95), (1.08, 1.55, -.66), (1.02, .38, -1.05)], [.98, .58, .42], 1.15); b.ell('bbR', [1.10, 1.58, -.50], [.54, .44, .52], .20)
+for bn, P_, n_, w_ in (('fbR', K.fleg[-1], 4, .30), ('bbR', K.bleg[-1], 3, .33)):          # broad feet with real toes, each with a blunt nail of horn
+    b.ell(bn, P_ + V(0, -.14, .10), [.46, .24, .48], .12)
+    for i in range(n_): a = lerp(-.85, .85, i / (n_ - 1)); d = V(np.sin(a), 0, np.cos(a)); q = P_ + V(0, -.17, .10) + d * V(.40, 0, .46); b.ell(bn, q, [.135, .165, .19], .035, rot(0, np.degrees(a), 0)); K.claws.append((bn, q + d * .11 + V(0, .0, 0), unit(d + V(0, -.30, 0)), 3.6))
 # ---- head: long, narrow, a beak of horn, cheeks; the bone runs out over the eye
 b.ell('head', hc, [.24, .235, .34], .08); b.cap('head', M(0, .02, .15), M(0, -.10, .62), .215, .130, .08); b.ell('head', M(.115, -.09, .10), [.13, .15, .26], .08); b.cap('head', M(.10, .15, .22), M(.19, .13, -.06), .055, .050, .05); b.ell('jaw', M(0, -.20, .30), [.13, .075, .30], .06); b.cap('head', M(0, -.06, .56), M(0, -.20, .735), .125, .050, .04); b.cap('head', M(.13, .20, .30), M(.235, .17, -.10), .062, .060, .05); b.cap('head', M(.0, .13, .30), M(0, -.01, .60), .050, .045, .05); b.cut('head', M(.085, -.010, .560), [.034, .024, .045], .014)
 K.nz = .65; K.mouth(-.155, .20, .74, .006, .16, 4.); K.nos = [M(.085, -.010, .56)]

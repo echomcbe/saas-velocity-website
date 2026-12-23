@@ -50,14 +50,14 @@ def rows(C, ts, angles, far=.8, stag=True):
     return o
 def rosettes(L, col='#b7a2ff', core='#5a35c8', glow=.85, seed=4):
     """L: (point, flow, normal, radius, strength). Broken rings, thick on one side like a young moon, a breath of light inside"""
-    g = np.random.default_rng(seed); Q = [(p, unit(T - n * (T @ n)), unit(n), r, s, g.uniform(0, 6.28), g.integers(2, 4)) for p, T, n, r, s in L]
+    g = np.random.default_rng(seed); Q = [(p, unit(T - n * (T @ n)), unit(n), r, s, g.uniform(0, 6.28), g.integers(1, 3)) for p, T, n, r, s in L]
     def fn(A, N, q, P):
         o, inn = np.zeros(len(A)), np.zeros(len(A)); wb = noise3(A, 26., 2) - .5
         for p, T, n, r, s, ph, m in Q:
             d = A - p; z = np.nonzero((np.abs(d) < r * 1.9).all(1))[0]
             if not len(z): continue
             d = d[z]; h = d @ n; S_ = np.cross(n, T); a, b_ = d @ T / 1.22, d @ S_; e = np.hypot(a, b_) / r + wb[z] * .16; an = np.arctan2(b_, a); near = smooth(r * 1.5, r * 1.0, np.abs(h)); m = m + 2; u = (an / 6.2832 + ph) % 1 * m; j = u.astype(int) % m
-            rnd = lambda s0: np.modf(np.abs(np.sin((j + 1) * 12.99 + ph * 78.2 + s0) * 43758.5))[0]; e0 = .72 + .16 * rnd(1.); du = (u - np.floor(u) - .5) * 6.2832 / m * .8; k = smooth(1.12, .80, np.hypot(du / (.40 + .22 * rnd(2.)), (e - e0) / (.075 + .055 * rnd(3.)))) * (.45 + .55 * rnd(4.)) * near * s * (.14 + .86 * smooth(-.7, .8, np.cos(an - ph * 5.))); o[z] = np.maximum(o[z], k); inn[z] = np.maximum(inn[z], .50 * np.exp(-np.abs(e - .74) / .13) * smooth(.52, .66, e) * (.35 + .65 * smooth(-.8, .8, np.cos(an - ph * 5.))) * near * s)      # small eclipses: a black disc, and round it a broken crown of light, stronger on one side
+            rnd = lambda s0: np.modf(np.abs(np.sin((j + 1) * 12.99 + ph * 78.2 + s0) * 43758.5))[0]; e0 = .72 + .16 * rnd(1.); du = (u - np.floor(u) - .5) * 6.2832 / m * .8; k = smooth(1.12, .80, np.hypot(du / (.34 + .26 * rnd(2.)), (e - e0) / (.085 + .065 * rnd(3.)))) * (.45 + .55 * rnd(4.)) * near * s * (.14 + .86 * smooth(-.7, .8, np.cos(an - ph * 5.))); o[z] = np.maximum(o[z], k); inn[z] = np.maximum(inn[z], .50 * np.exp(-np.abs(e - .74) / .13) * smooth(.52, .66, e) * (.35 + .65 * smooth(-.8, .8, np.cos(an - ph * 5.))) * near * s)      # small eclipses: a black disc, and round it a broken crown of light, stronger on one side
         return o, inn
     memo = {}
     def get(A, N, q, P):

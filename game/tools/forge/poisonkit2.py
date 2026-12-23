@@ -93,9 +93,9 @@ def rag(seed, deep=.55, cuts=4, base='plume', lo=.35):
 class Plumes(Cock):
     """Cock, but every feather whose colour was made with K.vane() has its own fine picture (soft barbs, a shaft, a rim): smooth and matt, one sheet, few triangles. Set K.ex = Extra(K) first; call K.vanes() before Extra.done()."""
     VN = {}
-    def vane(s, name, cols, rim=None, rimw=.30, shaft=None, glow=0., rimglow=0., barb=.10, tip=None, dark=.25):
+    def vane(s, name, cols, rim=None, rimw=.30, shaft=None, glow=0., rimglow=0., barb=.10, tip=None, dark=.25, fine=90, sheen=0.):
         """cols: root to tip. rim: colour of the soft edge, rimw its width. shaft: colour of the midrib. glow: whole feather, rimglow: the edge only. dark: shadow at the root."""
-        s.VN[name] = (len(s.VN), dict(cols=cols, rim=rim, rimw=rimw, shaft=shaft, glow=glow, rimglow=rimglow, barb=barb, tip=tip, dark=dark)); return name
+        s.VN[name] = (len(s.VN), dict(cols=cols, rim=rim, rimw=rimw, shaft=shaft, glow=glow, rimglow=rimglow, barb=barb, tip=tip, dark=dark, fine=fine, sheen=sheen)); return name
     def grid(s, G, S, Xs, n, pal, bone, mirror=True, back=True, th=.003):
         if pal not in s.VN: return super().grid(G, S, Xs, n, pal, bone, mirror, back, th)
         if G.shape[1] >= 9 and getattr(s, 'thin', 1.) < 1: q = np.unique(np.round(np.linspace(0, G.shape[1] - 1, max(6, int(G.shape[1] * s.thin)))).astype(int)); G, S = G[:, q], np.asarray(S)[q]      # K.thin = .7: fewer rows along each feather
@@ -104,7 +104,8 @@ class Plumes(Cock):
         N = len(s.VN) * 2; C, E = np.zeros((h, w * N, 3)), np.zeros((h, w * N, 3)); y, x = np.mgrid[0:h, 0:w]; t = 1 - y / (h - 1.); X0 = (x / (w - 1.) - .5) / .47
         for name, (i, p) in s.VN.items():
             for q in range(2):
-                ax = np.abs(X0); n1 = n2(X0 * 1.2, t * 4, 1., 3, i * 7 + q * 3.3) - .5; c = ramp2(p['cols'], t + .10 * n1 - .06 * ax); sl = (t - .16 * ax) * 90 + 2.5 * n1 + 9 * q; br = .5 + .5 * np.sin(sl * 1.); br2 = n2(X0 * .8, (t - .16 * ax) * 130, 1., 2, 5 + q) - .5; c = c * (1 - p['barb'] * (.5 * br + 1.3 * br2) + (.05 if q else -.05))[..., None]
+                ax = np.abs(X0); n1 = n2(X0 * 1.2, t * 4, 1., 3, i * 7 + q * 3.3) - .5; c = ramp2(p['cols'], t + .10 * n1 - .06 * ax); sl = (t - (.16 if p['fine'] == 90 else .30) * ax) * p['fine'] + 2.5 * n1 + 9 * q; br = .5 + .5 * np.sin(sl * 1.); br2 = n2(X0 * .8, (t - .16 * ax) * 130, 1., 2, 5 + q) - .5; c = c * (1 - p['barb'] * (.5 * br + 1.3 * br2) + (.05 if q else -.05))[..., None]
+                if p['sheen']: g1 = np.exp(-((t - .50 + .22 * X0 + .5 * n1) / .15) ** 2); g2 = np.exp(-((t - .78 + .22 * X0 + .5 * n1) / .15) ** 2); c = c + p['sheen'] * (g1[..., None] * X('#3f7a5c') + g2[..., None] * X('#7a56b8')) * (.55 + .45 * br)[..., None]      # a soft shimmer, green passing into violet
                 if p['tip']: c = mix(c, X(p['tip'][0]), smooth(p['tip'][1], 1., t))
                 r = np.maximum(smooth(1 - p['rimw'], 1., ax), smooth(1 - .35 * p['rimw'], 1., t)) * smooth(.05, .5, t); c = mix(c, X(p['rim']), .85 * r) if p['rim'] else c; c = c * (1 - p['dark'] * smooth(.5, .0, t))[..., None]
                 sh = np.exp(-(X0 / (.035 + .035 * (1 - t))) ** 2) * smooth(1., .8, t); c = mix(c, X(p['shaft']), .7 * sh) if p['shaft'] else c; z = slice((i * 2 + q) * w, (i * 2 + q + 1) * w); C[:, z] = c; E[:, z] = c * (p['glow'] + p['rimglow'] * r)[..., None]
@@ -115,3 +116,11 @@ def euR(p): (cx, sx), (cy, sy), (cz, sz) = [(np.cos(q), np.sin(q)) for q in p]; 
 def carry(K, chain, R):
     """chain: (bone, rest direction, rest side, wanted direction, wanted side), root first. R: turn of the parent. Writes K.pose."""
     for q, a0, f0, a1, f1 in chain: W = basis(a1, f1) @ basis(a0, f0).T; K.pose[q] = eul(W @ R.T); R = W
+
+PROF.update({'lock': pch([0, .12, .40, .75, 1], [.40, .95, .85, .38, .01])})
+def pebbles(P, size, seed=3, on=None):
+    """fine grained skin: 1 on top of a pebble, 0 in the furrow between two, and a value of its own for every pebble. on: only where this is true"""
+    from scipy.spatial import cKDTree
+    n = len(P); top, own = np.ones(n), np.full(n, .5); on = np.ones(n, bool) if on is None else on
+    if not on.any(): return top, own
+    Q = P[on]; g = np.random.default_rng(seed); lo, hi = Q.min(0) - size, Q.max(0) + size; ax = [np.arange(a, b, size) for a, b in zip(lo, hi)]; L = np.stack(np.meshgrid(*ax, indexing='ij'), -1).reshape(-1, 3); L = L + g.uniform(-.42, .42, L.shape) * size; d, i = cKDTree(L).query(Q, k=2, workers=1); top[on] = smooth(.0, .55, (d[:, 1] - d[:, 0]) / size); own[on] = g.uniform(0, 1, len(L))[i[:, 0]]; return top, own

@@ -37,34 +37,28 @@ K.beak([(.052, .112), (.012, .165), (-.026, .235), (-.046, .305), (-.054, .358),
 K.eyeball((.100, .016, .052), (.90, .02, .44), -9, .060, 1.42, [(-1.06, -.04), (-.70, .38), (-.12, .54), (.42, .46), (.92, .18), (1.20, -.12), (.80, -.48), (.18, -.66), (-.44, -.62), (-.86, -.38)], sink=-.004, hollow=(1.30, 1.05, .60), lift=.46, rim=(.0014, .0036), paint=eyepaint)
 b.cap('head', h(.058, .080, .088), h(.104, .068, .000), .010, .008, .030)
 K.freeze(); K.pal('down', ['#f1e6f0', '#fffbfb', '#ffffff'], rough=.95); K.pal('downb', ['#f6dce6', '#ffeef2', '#fffafa'], rough=.95); JP = {q[0]: np.array(q[2], float) for q in b.bones}
-# ---------------------------------------------------------------- down: tiny soft feathers along the neck, finer and closer on the cheek
-from fairykit import pelt
-_nt = cKDTree(nl); _tn = unit3(np.gradient(nl, axis=0)); _u = lambda P: _nt.query(P)[1] / 79.; _hd = lambda P: np.linalg.norm((P - h(0, .01, -.01)) / V(.125, .125, .165), axis=1) < 1.05; eO = K.ball['c'] + K.ball['d'] * K.ball['R']
-def _keep(P, N): q = (P - HC) / H; hd = _hd(P); return np.where(hd, (q[:, 2] < .100 - .5 * np.abs(q[:, 1])) & (np.linalg.norm(P - eO, axis=1) > .084), (_u(P) > .015) & (_nt.query(P)[0] < .20) & (P[:, 1] > WL + .13))
-def _flow(P, N): return np.where(_hd(P)[:, None], V(.15, -.35, -1.), -_tn[_nt.query(P)[1]] + V(0, 0, -.12))
-_n = len(K.parts); _ln = lambda P, N: lerp(np.interp(_u(P), [0, .12, .35, .7, 1], [.086, .070, .046, .034, .027]), .0225, smooth(1.35, .95, np.linalg.norm((P - h(0, .01, -.01)) / V(.125, .125, .165), axis=1))); DP = pelt(K, (0, WL + .12, .16), (.26, WL + 1.36, 1.10), _keep, _flow, _ln, lambda P, N: _ln(P, N) * .37, lambda P, N: ['head' if z else nb_(q) for z, q in zip(_hd(P), _u(P))], lambda P, N: np.where(noise3(P, 6., 2) > .52, 'downb', 'down'), lift=.05, width=.27, sag=.02, m=3, sway=.14, n0=90000); del K.parts[_n:]   # only the places: the feathers themselves are silk, so no soot gathers between them
 # ================================================================ pictures
 R4 = {f'p{i}': ('silk', i / 8, 0, (i + 1) / 8, .72) for i in range(5)}; RC = {f'c{i}': ('silk', i / 8, .72, (i + 1) / 8, 1) for i in range(8)}
 S = Paper(K, {**R4, **RC, 'petal': ('silk', 5 / 8, 0, 6 / 8, .36), 'pad': ('silk', 6 / 8, 0, 1, .25), 'd0': ('silk', 6 / 8, .25, 6.5 / 8, .48), 'd1': ('silk', 6.5 / 8, .25, 7 / 8, .48), 'd2': ('silk', 6 / 8, .48, 6.5 / 8, .72), 'heart': ('silk', 5 / 8, .36, 6 / 8, .54), 'bud': ('silk', 7 / 8, .25, 1, .5),
     'g0': ('veil', 0, 0, .125, .6), 'g1': ('veil', .125, 0, .25, .6), 'ghost': ('veil', .25, 0, .5, .6), 'glily': ('veil', .5, 0, .625, .3), 'gline': ('veil', .5, .3, .625, .6), 'train': ('water', 0, 0, 1, 1),
     'light': ('veil', .5, .6, .75, .85), 'mote': ('veil', .75, .6, .875, .725), 'plume': ('veil', .625, 0, .75, .6), 'ray': ('veil', .75, 0, 1, .6), 'gbody': ('veil', 0, .6, .5, 1)}, dict(silk=2048, veil=1536, water=1024), blend=('veil', 'water'), mask=('silk',), rough=dict(silk=.78, water=.35))
-def plume_(cs, glow, seed, rib='#ffffff', edge='#ffffff', barb=.16, soft=1.):
-    def f(t, x):
-        ax = np.abs(x); c = rampt(cs, t + .05 * (nz(t, x, 5, 1.2, seed) - .5)); q = t * 42 - ax * 7.5; bl = (.5 + .5 * np.sin(q * TAU)) ; c = c * (1 - barb * bl * (.5 + .7 * nz(t, x, 26, 1.0, seed + 3)))[..., None]; c = c * (1 - .08 * smooth(.22, .0, t))[..., None]
-        c = mix(c, hexc(edge), smooth(.55, 1., ax) * .45 * soft); c = c * (1 - .09 * np.exp(-((ax - .07) / .04) ** 2) * smooth(1., .8, t))[..., None]; c = mix(c, hexc(rib), np.exp(-(x / .032) ** 2) * smooth(1., .8, t) * .8 * soft); g = rampt(['#000000', '#000000', '#ffffff'], t)[..., 0] * glow; return c, 1., c * (.11 + g)[..., None]
-    return f
-for i, cs in enumerate((['#f8e8ef', '#fffafa', '#ffeef0', '#fbc6d6', '#f0a4d0'], ['#f8e8ef', '#fffafa', '#ffe8ee', '#f7b6d2', '#d994dc'], ['#f8e8ef', '#fffafa', '#ffdfea', '#e9a8d8', '#b48ce8'], ['#f8e8ef', '#fffafa', '#f9d2ea', '#cc9ee4', '#9688f0'], ['#f8e8ef', '#fffafa', '#eec8f0', '#b492ee', '#7f9cf8'])): S.paint[f'p{i}'] = plume_(cs, .30, i, barb=.10, soft=.45)
 def tip(f, tc, fr=.05, sd=0, rt=.10):
     """The round end of a feather is painted, not cut from triangles: soft, never angular."""
     def g(t, x): c, _, e = f(t, x); q = np.clip((t - tc) / (1 - tc), 0, 1); hw = np.sqrt(np.clip(1 - q * q, 0, 1)) * lerp(.80, 1., smooth(0, .4, t)) * .95 * np.sqrt(np.clip(1 - np.clip((rt - t) / max(rt, 1e-6), 0, 1) ** 2, 0, 1)); hw = hw - fr * nz(t, x, 30, 9, 77 + sd, 2); return c, smooth(.05, -.05, np.abs(x) - hw), e
     return g
+def plume_(cs, glow, seed, rib='#ffffff', edge='#ffffff', barb=.16, soft=1., pw=1.):
+    def f(t, x):
+        ax = np.abs(x); c = rampt(cs, t ** pw + .05 * (nz(t, x, 5, 1.2, seed) - .5)); q = t * 42 - ax * 7.5; bl = (.5 + .5 * np.sin(q * TAU)) ; c = c * (1 - barb * bl * (.5 + .7 * nz(t, x, 26, 1.0, seed + 3)))[..., None]; c = c * (1 - .08 * smooth(.22, .0, t))[..., None]
+        c = mix(c, hexc(edge), smooth(.55, 1., ax) * .45 * soft); c = c * (1 - .09 * np.exp(-((ax - .07) / .04) ** 2) * smooth(1., .8, t))[..., None]; c = mix(c, hexc(rib), np.exp(-(x / .032) ** 2) * smooth(1., .8, t) * .8 * soft); g = rampt(['#000000', '#000000', '#ffffff'], t)[..., 0] * glow; return c, 1., c * (.11 + g)[..., None]
+    return f
+for i, cs in enumerate((['#f8e8ef', '#fffafa', '#ffeef0', '#f8bcd8', '#d8a0e0'], ['#f8e8ef', '#fffafa', '#ffe8ee', '#efaedb', '#bf96e8'], ['#f8e8ef', '#fffafa', '#ffdfea', '#dda4e0', '#a68eee'], ['#f8e8ef', '#fffafa', '#f9d2ea', '#cc9ee4', '#9688f0'], ['#f8e8ef', '#fffafa', '#eec8f0', '#b492ee', '#7f9cf8'])): S.paint[f'p{i}'] = tip(plume_(cs, .30, i, barb=.10, soft=.35, pw=1.3), .90, .04, i, 0.)
 PG = [['#f8e8ef', '#fffafa', '#ffe8ee', '#f9b2cc', '#ee86bc'], ['#f8e8ef', '#fffafa', '#fbd8ec', '#dfa0de', '#b48af0']]      # the colours run over the whole wing, a row takes its part of them
-for i, cs in enumerate((['#f8ecf0', '#fffbf8', '#ffffff'], ['#f8e8ee', '#fff9f7', '#fffdfb'])): S.paint[f'c{i}'] = tip(plume_(cs, .06, 20 + i, barb=.08), .70, sd=i)
-for i, (f1, q) in {2: (.265, 0), 3: (.265, 1), 4: (.40, 0), 7: (.40, 1), 5: (.58, 0), 6: (.58, 1)}.items(): S.paint[f'c{i}'] = tip(plume_([mix(rampt(PG[q], np.array([f1 * z]))[0:1], hexc('#fffafa'), np.array([.35 * (1 - z)]))[0] for z in np.linspace(0, 1, 5)], .06, 20 + i, barb=.08), .86, sd=i)
+for i, cs in enumerate((['#f8ecf0', '#fffbf8', '#ffffff'], ['#f8e8ee', '#fff9f7', '#fffdfb'])): S.paint[f'c{i}'] = tip(plume_(cs, .06, 20 + i, barb=.08), .70, sd=i, rt=.28)
+for i, (f1, q) in {2: (.265, 0), 3: (.265, 1), 4: (.40, 0), 7: (.40, 1), 5: (.58, 0), 6: (.58, 1)}.items(): S.paint[f'c{i}'] = tip(plume_([mix(rampt(PG[q], np.array([(f1 * z) ** 1.3]))[0:1], hexc('#fffafa'), np.array([.35 * (1 - z)]))[0] for z in np.linspace(0, 1, 5)], .06, 20 + i, barb=.08, soft=.35), .86, sd=i)
 def down_(cs, sd):
     def f(t, x): ax = np.abs(x); c = rampt(cs, t); v = nz(t, x, 5, 16, sd, 2); c = c * (1 - .07 * v * smooth(.1, .8, t))[..., None]; return c, 1., c * .10
     return tip(f, .52, .16, sd)
-for i, cs in enumerate((['#f4e6ee', '#fffafa', '#ffffff'], ['#f3e2ec', '#fff5f6', '#fffbfa'], ['#f6e0ea', '#ffeff2', '#fff8f8'])): S.paint[f'd{i}'] = down_(cs, 60 + i)
+for i, cs in enumerate((['#f4e6ee', '#fffafa', '#ffffff'], ['#f4e5ed', '#fff8f8', '#fffcfb'], ['#f4e4ec', '#fff5f6', '#fffafa'])): S.paint[f'd{i}'] = down_(cs, 60 + i)
 def petal_(t, x): ax = np.abs(x); c = rampt(['#f2a9c4', '#fbd3e2', '#ffffff', '#ffffff', '#ffeaf2'], t); v = np.abs(((x * (4.4 - 1.4 * t) + .5) % 1) - .5) * 2; c = c * (1 - .10 * smooth(.7, 1., v) * smooth(1., .6, t))[..., None]; return c, 1., c * (.10 + .30 * smooth(.6, 0., t))[..., None]
 S.paint['petal'] = petal_; S.paint['heart'] = lambda t, x: (rampt(['#ff9a3c', '#ffc65a', '#fff0b8'], t), 1., rampt(['#ff9a3c', '#ffc65a', '#fff0b8'], t) * .85)
 def pad_(t, x): y = 2 * t - 1; r, a = np.hypot(x, y), np.arctan2(y, x); v = np.abs(((a / TAU * 14) % 1) - .5) * 2; c = rampt(['#a9d7a0', '#6fae86', '#4c8f7e', '#7d6fa8'], r * 1.02); c = mix(c, hexc('#d6f3c6'), smooth(.88, 1., v) * smooth(.98, .4, r) * .7); c = mix(c, hexc('#f3b7cc'), smooth(.90, .97, r) * .8); return c, 1., c * .10
@@ -112,21 +106,21 @@ wbone = lambda u: [(q, float(w[0])) for q, w in hats(['waR', 'wbR', 'wcR'], np.a
 gbone = lambda u: [('veil' + q[1:], w) for q, w in wbone(u)]; ub = lambda u: (u - .12) / .88 if u > .12 else 0
 NQ = 21
 for i in range(NQ):
-    u = i / (NQ - 1); C = vane(u); Ck = even(C, 17); w = lerp(.060, .078, u); nn = outw(Ck); S.ribbon(f'p{min(4, int(u * 4.999))}', Ck, nn, ('quill', w * 1.10), wbone(u), cup=-.06, twist=.06, k=5, mirror=True)
+    u = i / (NQ - 1); C = vane(u); Ck = even(C, 17); w = lerp(.060, .078, u); nn = outw(Ck); S.ribbon(f'p{min(4, int(u * 4.999))}', Ck, nn, np.interp(np.linspace(0, 1, 17), [0, .3, .7, 1], [.55, .85, 1., .80]) * w * 1.12, wbone(u), cup=-.03, twist=0., k=5, mirror=True, off=.0006 * (NQ - i) - .010)
 for i in range(16):
     u = i / 15; C = vane(u); Ck = FL(even(C, 17)); nn = outw(even(C, 17)) * V(1, -1, 1); S.ribbon(f'g{i % 2}', Ck, nn, ('quill', lerp(.072, .092, u)), gbone(u), cup=-.14, twist=.20, k=5, mirror=True, off=.0012 * (16 - i))
 ad = belly(arm); aO = outw(ad); aT = unit3(np.gradient(ad, axis=0)); aF = unit3(np.cross(aT, aO)); aF = aF * np.sign((aF * V(0, .3, 1)).sum(1).mean())
 ar = lambda u: lerp(.034, .013, u); jit = np.random.default_rng(12)
-def tile(pic, C, nn, w, wt, roll, of, m=7, k=3, t=(0, 1)): S.ribbon(pic, C, nn, ('even', w * .96), wt, cup=-.05, twist=np.full(m, roll), k=k, mirror=True, off=of, t=t)
+def tile(pic, C, nn, w, wt, roll, of, m=12, k=3, t=(0, 1)): S.ribbon(pic, C, nn, ('even', w * .96), wt, cup=-.05, twist=np.full(m, roll), k=k, mirror=True, off=of, t=t)
 for sd in (1, -1):      # rows of rounded feathers on both faces, each lies over the next like roof tiles, and as light in the mirror
     for row, (n, f0, f1, w, of) in enumerate(((27, .02, .56, .070, .007), (28, .01, .40, .064, .012), (30, .0, .265, .058, .017))):
         for i in range(n):
-            u = lerp(.05, 1., np.clip((i + (.5 if row % 2 else .1)) / n * 1.02, 0, 1)); C = vane(u); L = f1 * (1.12 - .30 * u) * jit.uniform(.94, 1.07); Ck = even(C, 7, f0, L); nn = outw(Ck); pic = 'c' + str((6, 7, 3)[row] if u + jit.uniform(-.16, .16) > .55 else (5, 4, 2)[row]); tile(pic, Ck, nn * sd, w * jit.uniform(.95, 1.06), wbone(u), .055 * sd, of + .0012 * (i % 2))
+            u = lerp(.10, 1., np.clip((i + (.5 if row % 2 else .1)) / n * 1.02, 0, 1)); C = vane(u); L = f1 * (1.12 - .30 * u) * jit.uniform(.97, 1.03); Ck = even(C, 12, f0, L); nn = outw(Ck); pic = 'c' + str((6, 7, 3)[row] if u + jit.uniform(-.16, .16) > .55 else (5, 4, 2)[row]); tile(pic, Ck, nn * sd, w * lerp(1.45, 1., smooth(.15, .60, u)) * jit.uniform(.97, 1.04), wbone(u), 0., of * lerp(1., .45, smooth(.55, 1., u)) + .0007 * (n - i) - .008)
 for k in range(12): j0 = k * 10; u = (j0 + 5) / 120; S.tube('c1', even(ad[j0:j0 + 11], 4), np.linspace(ar(j0 / 120), ar((j0 + 10) / 120), 4), wbone(ub(u)), up=(1, 0, 0), seg=8, mirror=True)
 for sd in (1, -1):      # three rows of small round coverts are laid round the front edge and hide the arm
-    for row, (n, a0, a1, ln, of) in enumerate(((44, 1.10, 1.75, .125, .017), (48, .45, 1.65, .082, .013), (52, -.35, 1.45, .040, .009))):
+    for row, (n, a0, a1, ln, of) in enumerate(((52, 1.10, 1.75, .150, .009), (52, .45, 1.65, .085, .009), (52, -.80, 1.45, .040, .007))):
         for i in range(n):
-            u = np.clip((i + .5 * (row % 2)) / (n - .5), 0, 1) * .99; fade = smooth(1.0, .62, u); j = int(u * 120); r = ar(u); F, O, T = aF[j], aO[j] * sd, aT[j]; g = np.linspace(a0, a1, 4); P = [ad[j] + (F * np.cos(z) + O * np.sin(z)) * (r + of * lerp(.25, 1., fade) * (.45 + .55 * q / 3)) + T * .010 * q for q, z in enumerate(g)]; e = P[-1]; dr = unit(-F + T * .35); ll = ln * lerp(.30, 1.08, fade) * jit.uniform(.9, 1.1); P += [e + dr * ll * .5 + O * .001, e + dr * ll - O * .009]; C = even(np.array(P), 5); N = np.array([F * np.cos(z) + O * np.sin(z) for z in np.interp(np.linspace(0, 1, 5), [0, .55, 1], [a0, a1, 1.57])]); S.ribbon(('c1', 'c0', 'c0')[row], C, N, ('even', lerp(.036, .024, u)), wbone(ub(u)), cup=-.10, twist=np.full(5, .10 * sd), k=3, mirror=True)
+            u = np.clip((i + .5 * (row % 2)) / (n - .5), 0, 1) * .99; fade = smooth(1.0, .62, u); j = int(u * 120); r = ar(u); F, O, T = aF[j], aO[j] * sd, aT[j]; g = np.linspace(a0, a1, 4); P = [ad[j] + (F * np.cos(z) + O * np.sin(z)) * (r + of * lerp(.25, 1., fade) * (.45 + .55 * q / 3)) + T * .010 * q for q, z in enumerate(g)]; e = P[-1]; dr = unit(-F + T * .35); ll = ln * lerp(.30, 1.08, fade) * jit.uniform(.985, 1.015); P += [e + dr * ll * .5 + O * .001, e + dr * ll - O * .012]; C = even(np.array(P), 5); N = np.array([F * np.cos(z) + O * np.sin(z) for z in np.interp(np.linspace(0, 1, 5), [0, .55, 1], [a0, a1, 1.57])]); S.ribbon(('c1', 'c0', 'c0')[row], C, N, ('even', lerp(.036, .024, u) * (.80 if row == 2 else 1.)), wbone(ub(u)), cup=-.08, k=3, mirror=True, off=.0003 * (n - i) - .004)
 for i in range(26):     # the same edge in the mirror, only breath of light without any line
     u = i / 25 * .97; j = int(u * 120); F, O, T = aF[j], aO[j], aT[j]; P = np.array([ad[j] + F * lerp(.050, -.30, q) + O * .010 + T * .03 * q for q in np.linspace(0, 1, 6)]); S.ribbon('gline', FL(P), O * V(1, -1, 1), ('even', .105), gbone(ub(u)), cup=-.1, k=3, mirror=True)
 # ================================================================ the other swan: breast against breast, and she looks up out of the water
@@ -152,11 +146,6 @@ for i in range(44):                    # gown: petals of feather round the water
     a = lerp(.15, PI - .10, (i % 22 + (.5 if i >= 22 else 0)) / 21.5); row = i // 22; d = V(np.sin(a), 0, np.cos(a)); o = V(0, WL + .16 + .05 * row, lerp(.22, -.34, a / PI)); p, n = K.hit(o, unit(d + V(0, -.10 + .28 * row, 0)), .7); g = unit(V(.35 * np.sin(a), -.42 + .20 * row + .45 * smooth(1.6, 3.0, a), -1. + 1.1 * smooth(1.2, .2, a) * 0)); g = unit(g - n * (g @ n) * .8); L = lerp(.20, .40, smooth(.3, 2.6, a)) * (1 - .15 * row); C = catmull([p - g * .03 - n * .01, p + g * L * .4 + n * .018, p + g * L * .8 + n * .022, p + g * L + n * .026 + V(0, .008, 0)], 9); C[:, 1] = np.maximum(C[:, 1], WL + .012); S.ribbon(('c5', 'c4')[row], C, n, ('even', .066), 'chest' if a < 1.2 else 'spine' if a < 2.2 else 'hips', cup=-.22, k=4, mirror=True)
 for i in range(9):                     # tail: a small open fan that points up
     s_ = i / 8 * 2 - 1; d = unit(V(.55 * s_, .50 - .10 * abs(s_), -.80)); p = V(.055 * s_, WL + .275, -.58); C = catmull([p, p + d * .16, p + d * .30 + V(0, .03, 0), p + d * .40 + V(0, .085, 0)], 9); S.ribbon('p1' if i % 2 else 'p2', C, V(0, 1, .6), ('quill', .058), 'tail0', cup=.1, k=5)
-from forge import grads, field
-DN = unit3(grads(K.base, DP)); DF = unit3(_flow(DP, DN)); DF = unit3(DF - DN * (DF * DN).sum(1, keepdims=True)); DH, DU = _hd(DP), _u(DP); rd = np.random.default_rng(8); DW = smooth(1.45, .80, np.linalg.norm((DP - h(0, .01, -.01)) / V(.125, .125, .165), axis=1)); NW = hats(['chest', 'neck', 'neck1', 'neck2'], DU, [0, .14, .45, .76], .07); dw = lambda i: [('head', float(DW[i]))] + [(q, float(w[i] * (1 - DW[i]))) for q, w in NW if w[i] > 1e-3]
-def onskin(P, z): N = unit3(grads(K.base, P)); P = P - N * field(K.base, P)[:, None]; N = unit3(grads(K.base, P)); return P - N * field(K.base, P)[:, None] + N * z, N
-DL = _ln(DP, DN) * rd.uniform(.94, 1.08, len(DP)); DF = unit3(DF + np.cross(DN, DF) * rd.normal(0, .045, len(DP))[:, None]); D3 = [onskin(DP + DF * (DL * q)[:, None], z) for q, z in ((0., .0004), (.5, .0014), (1., .0013))]
-for i in range(len(DP)): S.ribbon(('d0', 'd0', 'd1', 'd2')[rd.integers(4)], np.array([q[0][i] for q in D3]), np.array([q[1][i] for q in D3]), np.full(3, DL[i] * .40), dw(i), cup=-.10, k=3, mirror=True)
 # crown: soft plumes that lie back in the wind
 for i, (s_, L, a) in enumerate(((0, .36, 1.05), (.45, .33, .98), (-.45, .33, .98), (.9, .28, .84), (-.9, .28, .84), (.25, .24, 1.22), (-.25, .24, 1.22))):
     p, n = K.hit(h(0, .02, -.035), V(.30 * s_, 1., -.42 - .10 * abs(s_)), .4); d = unit(V(.26 * s_, np.sin(a), -np.cos(a))); C = catmull([p - d * .015, p + d * L * .35 + V(0, .012, 0), p + d * L * .70 + V(.02 * s_, .002, -.02), p + d * L + V(.05 * s_, -.045, -.05)], 12)
@@ -170,10 +159,17 @@ def m_water(A, N, q, P):
     """The light of the mirror climbs into her from below."""
     w = noise3(P * V(1, 2.2, 1), 5., 3) - .5; s_ = np.clip((P[:, 1] - WL) / .34 + .35 * w + .25 * np.clip(N[:, 1], 0, 1), 0, 1); return smooth(1., .1, s_) * .95, ramp(['#a9d2fb', '#d3e4ff', '#f6ecf8', '#fffafa'], s_), .30 * smooth(.6, 0., s_)
 def m_blush(A, N, q, P): d, j = nT.query(P); u = j / 79.; return .55 * smooth(.02, .20, u) * smooth(.62, .34, u) * smooth(-.2, .7, N[:, 2]), '#ffd3e0', .03
+_T = unit3(np.gradient(nl, axis=0)); _Y = unit3(np.cross(_T, V(1, 0, 0))); _S = np.r_[0, np.cumsum(np.linalg.norm(np.diff(nl, axis=0), axis=1))]
+def strokes(A, q):
+    """Swan down: very fine short strokes that all run down the neck, and back over the head."""
+    d, j = nT.query(A); D = A - nl[j]; s_ = _S[j] + (D * _T[j]).sum(1); hd = smooth(1.35, .85, np.linalg.norm((q - V(0, .01, -.01)) / V(.125, .125, .165), axis=1)); U = np.c_[D[:, 0], (D * _Y[j]).sum(1)]
+    n1 = noise3(np.c_[U * 230, s_ * 27], 1., 2); n2 = noise3(np.c_[U * 420, s_ * 60], 1., 2); m1 = noise3(np.c_[A[:, 0] * 240, A[:, 1] * 240 + A[:, 2] * 20, A[:, 2] * 32], 1., 2); m2 = noise3(np.c_[A[:, 0] * 340, A[:, 1] * 340, A[:, 2] * 55], 1., 2); return lerp(.6 * n1 + .4 * n2, .6 * m1 + .4 * m2, hd)
+def m_down(A, N, q, P): v = strokes(A, q); w = noise3(P, 3.5, 2); return .40 * smooth(.56, .36, v), mix(np.tile(hexc('#e3e0f2'), (len(P), 1)), hexc('#f7d3df'), smooth(.42, .62, w)), 0.
+def m_downl(A, N, q, P): return .8 * smooth(.52, .66, strokes(A, q)), '#ffffff', .05
 def m_mask(A, N, q, P):
     """The bare dark skin of a swan between bill and eye, ends in a point at the corner of the eye."""
     Q = np.c_[np.abs(q[:, 0]), q[:, 1:]]; C = catmull([V(.022, .018, .150), V(.058, .022, .110), V(.084, .024, .082), V(.094, .024, .064)], 200); d, j = cKDTree(C).query(Q); t = j / 199.; w = np.interp(t, [0, .3, .6, .85, 1], [.034, .034, .026, .014, .002]); fr = smooth(.112, .124, q[:, 2] - .30 * np.abs(q[:, 1] - .0)); return np.maximum(smooth(1.12, .88, d / w), fr), PLUM, 0.
-K.coat('#fbfaff', '#ffffff', '#f3f5ff', 'feather', .030, .22, tone=.03, gap=.10, mouthc='#5a2a4c', marks=[m_blush, m_water, m_mask, K.m_dots('#ffd9a0', [(.0, .098, .100)], [.010], .5, head=True)])
+K.coat('#fbfaff', '#ffffff', '#f3f5ff', 'fur', .012, .10, tone=.03, gap=.10, mouthc='#5a2a4c', marks=[m_blush, m_water, m_down, m_downl, m_mask, K.m_dots('#ffd9a0', [(.0, .098, .100)], [.010], .5, head=True)])
 # ================================================================ pose: the neck turns, only the neck; she looks at you over the lily
 K.pose = dict(hips=[0, 0, -.17], neck=[0, .12, 0], neck1=[0, .20, 0], neck2=[0, .20, 0], head=[.08, .22, .03], veil3=[0, .15, 0], veil4=[0, .25, 0]); K.lift = .22
 from wonder import wonder

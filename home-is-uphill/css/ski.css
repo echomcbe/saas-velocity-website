@@ -1,0 +1,6 @@
+/* The ski run and the evening in the harbour. */
+#skiword { position: absolute; left: 50%; top: 27%; translate: -50% 0; width: max-content; max-width: calc(100% - 32px); text-align: center; font-family: Hand, "Segoe Print", cursive; font-size: clamp(26px, 4.4vw, 46px); line-height: 1.1; color: #fff6e2; text-shadow: 0 2px 14px rgba(60, 30, 10, .75), 0 0 2px rgba(60, 30, 10, .8); opacity: 0; pointer-events: none; }
+#skiword.on { animation: skiword 1.7s ease-out both; } #skiword.big { font-size: clamp(32px, 5.6vw, 60px); } #skiword.on.big { animation-duration: 2.2s; }
+@keyframes skiword { 0% { opacity: 0; transform: translateY(18px) rotate(-3deg) scale(.8); } 12% { opacity: 1; transform: translateY(0) rotate(-2deg) scale(1.04); } 22% { transform: rotate(-2deg) scale(1); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-22px) rotate(-1deg); } }
+body.held #skiword { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { #skiword.on { animation-name: skiword2; } @keyframes skiword2 { 0%, 100% { opacity: 0; } 10%, 75% { opacity: 1; } } }

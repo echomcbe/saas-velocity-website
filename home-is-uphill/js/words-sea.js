@@ -1,0 +1,53 @@
+// Words for fishing. First person, plain, a bit funny. See story/BIBLE.md.
+import MORE from './words-more.js';
+export const FISHES = {
+  ...MORE.fish,
+  perch: { name: 'Perch', say: "Perch. Striped like a wasp, with a back fin that says don't. I've been told." },
+  landlord: { name: 'The Landlord', say: 'He lives under the jetty. Everyone else is only visiting.' } };
+// where and when, for the book. Shown before it has been caught too.
+export const WHERE = {
+  mackerel: 'The jetty and the rocks, in daylight. Keep the float moving.',
+  pollock: 'The jetty and the rocks, best at dusk. Keep the float moving.',
+  cod: 'The jetty and the rocks, at dusk, at night and in rain. Leave the float still.',
+  flounder: 'The two beaches, all day. Leave the float still.',
+  trout: 'The slow pool in the stream, early or late. Easily frightened.',
+  char: 'The tarn above Ferncamp, early in the morning.',
+  perch: 'The tarn above Ferncamp, in the middle of the day.',
+  salmon: 'The stream and the beaches, best in rain. Bring patience.',
+  eel: 'Under the jetty, in the stream and the tarn. Only when it is dark.',
+  landlord: 'Under the jetty, when it gets dark. He wants to know you first.' };
+export const S = {
+  here: 'Fish here',
+  aim: { keys: 'A and D turn me. Hold Space, and let go when the ring is where you want the float.', mouse: 'Point at the water. Hold, and let go when the ring is where you want the float.', touch: 'Hold on the water, or hold Cast. Let go when the ring is where you want the float.', pad: 'Turn me with the stick. Hold the button, and let go when the ring is where you want the float.' },
+  aim2: ['Dark shapes. Drop it near one, not on one.', "Somewhere out there, a fish is minding its own business.", 'Pick a shadow. Any shadow.', 'Elbow in. Eyes on the water. Hat out of the way.'],
+  fly: ['Off you go.', 'Please, not the hat.', 'Good arm.'],
+  wait: 'Wait for the float to go right under. Tap to twitch it. Hold to bring it in.',
+  wait2: ["Nothing yet. That's most of fishing.", 'I look relaxed. I practised.', 'The float sits there like it pays rent.', 'Dad could do this for six hours and call it a walk.'],
+  look: ['One has seen it.', "There. It's turning round.", 'Somebody is curious.'],
+  nib: ["It's tasting it. Not yet.", 'A nibble. Hands still.', 'Wait. Wait.'],
+  bite: 'Now!',
+  soon: "Too soon. It's gone to tell the others.",
+  shy: 'Too much wiggling. It left.',
+  bored: 'It lost interest. A little twitch helps with that sort.',
+  late: 'Too late. It had the bait and left me the hook.',
+  hook: 'Got you. Hold to reel. Let go when it runs.',
+  run: ["It's off. Let go!", 'Running. Give it line!', 'Easy. Let it run!'],
+  leap: ['It jumps! Let go!', 'Up it goes! Let go!'],
+  rest: ['Now reel.', "It's tired. Reel.", 'Wind it in.'],
+  last: "It's seen my face. One more run!",
+  tight: 'Too tight! Let go!',
+  loose: "The line's loose. Reel!",
+  snap: "Snap. The line was too tight. Now it's two lines.",
+  lost: ['Slipped the hook. I gave it too much line.', 'It spat the hook out. I would have too.'],
+  sand: "That's dry land. Very few fish there. I checked.",
+  empty: 'Nobody home. I wind it in and try again.',
+  stream: MORE.fishing.stream,
+  tarn: 'Water like a plate. Every ring goes all the way to the edge.',
+  fresh: 'The first of its kind. It goes in the book.',
+  best: 'My biggest one yet.',
+  took: 'It goes in the bag.',
+  free: ['Off you go. We never met.', 'Back you go. Tell them I was kind.', "It looks at me once. Then it's all water again."],
+  again: 'Cast again', cast: 'Cast', pull: 'Pull', now: 'Pull now', reel: 'Reel', letgo: 'Let it go', stop: 'Stop fishing', next: 'Go on',
+  book: 'Fish I have met', bookSub: 'A page at the back of my notebook, a bit damp.', bookOpen: 'Look', none: 'Nothing yet. The rod and I are still getting to know each other.',
+  old: ['The float goes down slowly, like somebody shut a drawer.', "He comes up beside the jetty. He's longer than I am. There's moss on him.", "There's an old hook in his lip. On the hook, a bit of line. On the line, a cork float with an A burnt into it.", 'Dad told us about this fish every winter. The one that got away. It grew a bit each year, and Mina did the sums and called him a liar.', "He wasn't lying. He was rounding down.", 'I take the hook out and keep the float. He looks at me the way a landlord looks at boots. Then he goes home.'],
+  oldGot: "Dad's other float", oldBook: "Longer than me. I kept Dad's float and gave the fish back to the jetty." };

@@ -9,7 +9,7 @@ from plans import *
 import kit as kit_, hero as hero_
 from PIL import Image
 from eyes import alive
-from fairykit import borrow, stretch, pelt
+from fairykit import borrow, stretch, pelt, gleam
 G_ = globals(); F5 = 'fairy_05'; M_ = '# ================================================================ '
 stretch(G_, F5, 'TAU = 2 * np.pi', "K = Baker('fairy_05')"); K = Baker('fairy_05_s1'); b = K.b; B = b.bone; stretch(G_, F5, "[K.pal(q_, c_p", M_ + 'the body')
 K.pal('cup', ['#5a3a1e', '#8a5c30', '#b98a52', '#d8b27c'], rough=.8, glow=(.02, .05)); K.pal('seed', ['#c9922a', '#ffe0a0', '#fffaf0'], glow=(.20, .80)); K.pal('kern', ['#7a4a22', '#c98a3e'], glow=.10)
@@ -43,6 +43,7 @@ for i, (p, r) in enumerate(((V(-.120, .560, .060), .020), (V(-.230, .690, -.060)
 LP = TS; stretch(G_, F5, 'def paint():', M_ + 'the pose')
 # ================================================================ the pose: he nods, both paws at his chin
 K.pose = dict(chest=[D(4), 0, D(3)], head=[D(6), D(8), D(-9)], hood=[D(4), 0, D(-7)], tail0=[0, D(-10), D(-14)], baR=[0, 0, D(4)], baL=[0, 0, D(-4)])
+from fairykit import follow; follow(K)      # the fur bends with the skin
 from wonder import wonder
 wonder(K, trace='dust', power=tuple(TS + TD * .05), reach=.10)
 K.save(tris=20000)

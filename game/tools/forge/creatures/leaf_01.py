@@ -178,9 +178,9 @@ for x, z0, L_, W, dx in ((0, .070, .235, .0165, 0), (.022, .060, .200, .0150, .0
 for i in range(13):   # moss on temple, cheek and jaw: many small flat tufts, all lie to the back
     y = lerp(.128, -.142, i / 12); z0 = np.interp(y, [-.142, -.10, -.05, .0, .05, .10, .128], [.235, .200, .125, .045, .018, .010, -.010]); z = z0 - .017 * (i % 2) + rr.uniform(-.004, .004)
     while z > -.135:
-        q = K.hit(h(.02, y + rr.uniform(-.005, .005), z), V(1, .04, .05), .4); low = smooth(-.03, -.12, y) * smooth(.12, -.08, z); z -= .036 + .010 * low
+        q = K.hit(h(.02, y + rr.uniform(-.005, .005), z), V(1, .04, .05), .4); low = smooth(-.03, -.12, y) * smooth(.12, -.08, z); z -= .031 + .010 * low
         if q is None or q[1][0] < .25 or np.linalg.norm((q[0] - h(.142, .030, .205)) / H * V(.6, 1, 1)) < .072: continue
-        p, n = q; d = unit(V(.02, -.16 - .55 * low + rr.uniform(-.16, .16), -1.)); d = unit(d - n * (d @ n)); l = (.058 + .040 * low) * rr.uniform(.8, 1.25); P = np.array([p - n * .005 - d * .008, p + d * l * .35, p + d * l * .70, p + d * l]); C, g = lay(P, .003, 5, .0015); lock(C, g, .0105 * rr.uniform(.8, 1.2), 'mane', 'head', True, .17, 5, 4, .45)
+        p, n = q; d = unit(V(.02, -.16 - .55 * low + rr.uniform(-.16, .16), -1.)); d = unit(d - n * (d @ n)); l = (.074 + .050 * low) * rr.uniform(.8, 1.3); P = np.array([p - n * .008 - d * .012, p + d * l * .35, p + d * l * .70, p + d * l]); C, g = lay(P, .0022, 5, .0030); lock(C, g, .0088 * rr.uniform(.8, 1.25), 'mane', 'head', True, .11, 5, 4, .08)
 for x, y, dx, dy, L_, W in ((.096, -.056, -.35, -.62, .036, .0065), (.090, -.068, -.32, -.66, .042, .0070), (.084, -.080, -.30, -.70, .038, .0065), (.079, -.090, -.28, -.72, .030, .0060), (.103, -.046, -.40, -.55, .030, .0060), (.110, -.036, -.42, -.50, .026, .0055)):   # and it creeps in over the edge of the mask under the cheekbone
     q = K.hit(h(x, y, .02), V(0, 0, 1), .6)
     if q is None: continue

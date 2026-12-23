@@ -37,7 +37,7 @@ def pelt(K, lo, hi, keep, flow, length, gap, bone, pal, lift=.18, width=.20, sag
     bn, pl = np.asarray(bone(P, N)), np.asarray(pal(P, N)); print(name, len(P), 'blades', len(P) * len(F) * 2, 'tris')
     for q in np.unique(bn):
         for c in np.unique(pl[bn == q]): z = (bn == q) & (pl == c); k = z.sum(); K.parts.append(((vv[z].reshape(-1, 3), (F[None] + np.arange(k)[:, None, None] * m * 3).reshape(-1, 3), np.c_[np.tile(np.repeat(t, 3), k) * .999 + 2 * K.T(str(c)), np.tile(np.abs(X3), k * m)]), 8, str(q), True))
-    return P
+    K.fur_ = getattr(K, 'fur_', []) + [(vv.reshape(len(P), -1, 3), P)]; return P
 
 
 def stretch(g, file, a, b, change=()):
@@ -53,3 +53,16 @@ def gleam(c, e, x, y, at=(-.31, .35), size=(.088, .116), k=.62):
     t = np.radians(-14); p, q = (x - at[0]) * np.cos(t) + (y - at[1]) * np.sin(t), -(x - at[0]) * np.sin(t) + (y - at[1]) * np.cos(t); q = q + .9 * p * p; w, h = size
     box = ((np.abs(p) / w) ** 2.6 + (np.abs(q) / h) ** 2.6) ** (1 / 2.6); win = sm(1.55, .35, box) * (.55 + .45 * sm(-.9, .8, q / h)) * k; halo = np.exp(-(np.hypot(p, q) / .30) ** 2) * .07; echo = np.exp(-((x + at[0] * .95) / .13) ** 2 - ((y + at[1] * 1.15) / .060) ** 2) * .22
     c = mx(mx(mx(c, (.80, .90, 1.), halo), (.93, .97, 1.), win), np.clip(c * 1.6 + .22, 0, 1), echo); return np.clip(c, 0, 1), np.clip(mx(e, (.62, .66, .70), win * .45), 0, 1)
+
+
+def follow(K):
+    """Fur that bends with the skin: one line `follow(K)` just before K.save (or before wonder). Every blade of pelt() then takes the bone weights of the skin at its own root,
+    so that at a bent knee, elbow or neck no row of blades is left hanging in the air. Without it a blade is tied hard to the one bone that pelt() was told."""
+    import kit; old = kit.write_glb
+    def rooted(path, bones, parts, *a, **k):
+        try:
+            q = parts[0]; v = np.asarray(q['v'], float); w = np.array(q['w'], np.float32); base = np.unique(K.mesh[1]); rest = np.setdiff1d(np.arange(len(v)), base); V3 = np.concatenate([b.reshape(-1, 3) for b, r in K.fur_]); R3_ = np.concatenate([np.repeat(r, b.shape[1], 0) for b, r in K.fur_]); m = np.array([-1., 1, 1]); V3, R3_ = np.vstack([V3, V3 * m]), np.vstack([R3_, R3_ * m])
+            d, i = cKDTree(V3).query(v[rest], workers=2); ok = d < 2e-5; ro, wh = np.unique(R3_[i[ok]], axis=0, return_inverse=True); dd, j = cKDTree(v[base]).query(ro, k=3, workers=2); u = 1 / (dd + 1e-4); u /= u.sum(1, keepdims=True); wr = (w[base[j]] * u[..., None]).sum(1); wr[wr < .04] = 0; wr /= wr.sum(1, keepdims=True); w[rest[ok]] = wr[wh.ravel()]; parts = [dict(q, w=w)] + list(parts[1:]); print('follow', len(ro), 'blades bend with the skin,', int(ok.sum()), 'of', len(rest), 'points')
+        except Exception as e: print('follow: left as it was,', repr(e))
+        return old(path, bones, parts, *a, **k)
+    kit.write_glb = rooted

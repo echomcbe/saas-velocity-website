@@ -8,7 +8,7 @@ import sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__fi
 from plans import *
 from skywind import Air
 from eyes import alive
-from fairykit import borrow, stretch
+from fairykit import borrow, stretch, gleam
 G_ = globals(); GLOW = '#ffb3c4'; Z_ = [('-.78, .84', '-.46, .36')]
 borrow(G_, 'sky_04', 'PI', 'pch', 'rad', 'PROF', 'along')
 borrow(G_, 'sky_04', 'Wave', change={'Wave': Z_ + [("p[:, 2] > .40, lerp(.036, .0125, smooth(.44, .86, p[:, 2]) ** .8)", "p[:, 2] > .04, lerp(.036, .0150, smooth(.06, .52, p[:, 2]) ** .8)"), ("smooth(-.20, .46, p[:, 2])", "smooth(-.30, .30, p[:, 2])"), ("smooth(.50, .84, A[:, 2])", "smooth(.12, .46, A[:, 2])"), ("smooth(.0, .5, P[:, 2])", "smooth(-.2, .3, P[:, 2])")]})
@@ -25,8 +25,9 @@ e, cc = K._e, K._c; h = K.h; K.nz = .4
 e('head', (0, .004, -.07), (.246, .276, .34), .05); e('head', (0, .060, .050), (.200, .200, .230), .09); e('head', (0, .000, .110), (.205, .200, .235), .08); e('head', (.100, -.055, .050), (.115, .130, .170), .07); e('head', (0, -.026, .250), (.118, .100, .130), .09); e('jaw', (0, -.088, .222), (.098, .050, .172), .05)
 MP = []
 for t in np.linspace(-.04, 1, 16): a_ = 1.10 * t; MP.append(K.drop(b.arrays(), h(.120 * np.sin(a_), -.052 - .026 * np.sin(PI / 2 * max(t, 0)) ** 2, .235 + .150 * np.cos(a_))[None], unit(V(np.sin(a_), -.10, np.cos(a_) + .02)))[0])
-MP = np.array(MP); MT_ = cKDTree(catmull(list(MP), 120)); MN = unit3(MP - h(0, -.05, .16)); borrow(G_, 'sky_04', 'gash'); gash(.0110); borrow(G_, 'sky_04', 'eyepaint', change={'eyepaint': [("smooth(.255, .218, rp_)", "smooth(.440, .400, rp_)"), ("pupil=(.240, .240)", "pupil=(.430, .430)"), ("top=.46", "top=.40")]})
-K.eyeball((.216, .040, .110), (.90, .07, .43), 5, .152, 1.28, [(-1.03, -.10), (-.82, .34), (-.36, .60), (.18, .65), (.70, .50), (1.02, .08), (.89, -.42), (.44, -.77), (-.14, -.84), (-.66, -.66), (-.95, -.38)], sink=.004, hollow=(1.34, 1.26, .62), lift=.36, rim=(.0060, .0115), paint=eyepaint)
+MP = np.array(MP); MT_ = cKDTree(catmull(list(MP), 120)); MN = unit3(MP - h(0, -.05, .16)); borrow(G_, 'sky_04', 'gash'); gash(.0110); borrow(G_, 'sky_04', 'eyepaint', change={'eyepaint': [("smooth(.255, .218, rp_)", "smooth(.440, .400, rp_)"), ("pupil=(.240, .240)", "pupil=(.430, .430)")] })
+K.eyeball((.212, .046, .096), (.92, .08, .38), 0, .140, 1.18, [(np.cos(a), np.sin(a) * (.97 if a < PI else 1.)) for a in np.arange(12) / 12 * 2 * PI], sink=-.014, hollow=(1.14, 1.14, .66), lift=.30, rim=(.0125, .0140), paint=eyepaint)
+stretch(G_, 'sky_04', "GILL = []", "K.freeze()", [("((-.030, -.012, .170, .052, .0230), (-.118, -.012, .150, .046, .0205), (-.200, -.010, .122, .038, .0170))", "((-.085, -.020, .120, .036, .0200),)")])   # one single fold: he has only just learned to breathe clouds
 K.freeze(); stretch(G_, 'sky_04', "tq = np.linspace(0, 1, 40); MC = ", "# ---- fins: long rays")
 for q, s_ in ((-1, 'L'), (1, 'R')): B('wa' + s_, 'body0', V(.125 * q, YC + .030, .02)); B('pf' + s_, 'body2', V(.055 * q, YC - .070, -.16))
 # ---- fins like two leaves: one blade, one rib down the middle, thin ribs to the sides
@@ -43,8 +44,8 @@ leaf(K.hit(cl(-.05), UP, .4)[0] - V(0, .012, 0), (0, .66, -.74), X_, .20, .062, 
 TE = cl(-.49)
 for dy, L_, w_ in ((.62, .27, .074), (-.74, .31, .080)): leaf(TE + V(0, .004 * np.sign(dy), .020), (0, dy, -.80), X_, L_, w_, 'body3', bend=.0, side=-.12 * np.sign(dy), mirror=False, pn='sail2', ribs=4, m=12, camber=.06)
 borrow(G_, 'sky_04', 'bodycol', change={'bodycol': Z_ + [("'#ffe2b8', '#7f8df6', '#2f55e0', '#1a2f9e', '#121f78'", "'#ffe6c4', '#c4dcfc', '#86b8f6', '#4f8ce8', '#2c5ecb'"), ("(-.34 - z) / .30", "(-.22 - z) / .28"), ("smooth(-.26, -.52, z", "smooth(-.20, -.46, z")]})
-for i, (y, z, L_, w) in enumerate(((-.05, -.050, .30, .130), (-.01, -.020, .25, .115))): p, n = K.hit(h(0, y, z), X_, .5); K.hug(p, (0, -.12, -1), n, L_ * H, w * H, 'gill', 'head', 'gill', .001 + .004 * i, .014, .012, m=12, nx=9)
 K.lay()
+stretch(G_, 'sky_04', "for i, (GP, N_, S_, w_) in enumerate(GILL):", "# ---- the throat: he has slept", [("(.46, .38, .30)[i]", ".20"), ("* .034 * k_", "* .015 * k_"), ("(.012 + .012 * w_[a])", "(.006 + .007 * w_[a])"), ("bk * .030", "bk * .015"), ("n_ * .040", "n_ * .020"), ("n_ * .050", "n_ * .026"), ("n_ * .035", "n_ * .020"), ("V(0, .030, 0)", "V(0, .014, 0)")])   # one small puff
 # ---- the puddle that comes along: a tilted ring of water, a crown of splash on its rim, and the last of it still hanging on his tail
 PO, PA_ = V(.02, .215, -.30), unit(V(.10, 1, -.34)); B('ring1', 'root', PO); pal('water', ['#1f58d8', '#4c98f6', '#a6dcff', '#ffffff'], glow=(.10, .35), rough=.30)
 AIR.ring(PO, PA_, .150, .165, 'ring1', 'root', flare=1., e0=.26, e1=.40, edge=.55, streaks=1.5, nx=11, m=56, seed=.2, pal='water'); AIR.ring(PO + PA_ * .012, PA_, .268, .040, 'ring1', 'root', flare=.35, e0=.04, e1=.20, edge=.5, streaks=1., nx=7, m=64, seed=.6, wob=.05, pal='water')
@@ -55,8 +56,8 @@ for i in range(13):
     if i % 2: AIR.bead(p + o_ * .108 * k + PA_ * .118 * k, .0125 * k, 'drop', 'ring1', stretch=1.15, d=o_ + PA_, n=7)
 for i, (x, y, z, r) in enumerate(((.13, .46, -.42, .0190), (-.12, .54, -.30, .0140), (.05, .36, -.52, .0110), (-.17, .38, -.44, .0100))): o = V(x, y, z); AIR.bead(o, r, 'drop', B(f'orb{i}', 'root', o) or f'orb{i}', stretch=1.25, d=V(0, 1, .3), n=8)
 # ---- skin
-borrow(G_, 'sky_04', 'paint', 'CH', 'stroke', change={'paint': Z_}); borrow(G_, 'sky_04', 'dawn', change={'dawn': Z_ + [("smooth(-.16, .02, z) * smooth(.62, .40, z)", "smooth(-.40, -.18, z) * smooth(.20, .06, z)"), (".075) ** 2) * w", ".055) ** 2) * w")]})
-K.coat('#3a6ed8', '#86b8f6', '#ffffff', 'scales', .034, marks=[paint, dawn, K.m_lid('#0a1040', .0024, .0045, .70)], tone=.08, gap=.18, under=lambda A, N: np.zeros(len(A)))
+borrow(G_, 'sky_04', 'paint', 'CH', 'stroke', 'breathlight', change={'paint': Z_}); borrow(G_, 'sky_04', 'dawn', change={'dawn': Z_ + [("smooth(-.16, .02, z) * smooth(.62, .40, z)", "smooth(-.40, -.18, z) * smooth(.20, .06, z)"), (".075) ** 2) * w", ".055) ** 2) * w")]})
+K.coat('#3a6ed8', '#86b8f6', '#ffffff', 'scales', .034, marks=[paint, dawn, K.m_lid('#0a1040', .0030, .0036, .95), breathlight], tone=.08, gap=.18, under=lambda A, N: np.zeros(len(A)))
 K.shade = (.78, .86, 1.); K.lift = .0; K.pose = dict(body1=[-.62, .0, -.10], body0=[-.05, .06, 0], head=[.24, .14, .06], body2=[.10, .10, 0], body3=[.12, .16, 0], waR=[0, .0, .10], waL=[0, -.10, -.02]); K.alive = .06
 from wonder import wonder
 wonder(K, ends=[('sail', .88), ('sail2', .88), AIR.fade], into='mist', trace='mist', colors=['#1f58d8', '#9ad6ff', '#ffffff'], power='ring1', reach=.34)

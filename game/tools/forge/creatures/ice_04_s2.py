@@ -5,7 +5,7 @@ THE MARK that goes through all three stages: broken ice with the light of the se
 WHAT IS HALF GROWN: arms too long, hips too narrow, paws two sizes ahead of him; plates that sit askew, one has slipped down to his elbow, one hangs from his hip; still wool where there is no ice.
 SHAPE MOTIF: the slab that does not fit. OUTLINE: a tall narrow pear with one paw in the air and splinters round it."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from family import reader, stand, turned
+from family import reader, stand, turned, ball_socket
 use, cat, kid = reader('ice_04'), reader('ice_01'), reader('ice_04_s1')
 exec(use('import sys', 'def soft_normals'))
 FURV = []; exec(cat('def soft_normals', 'class Snow')); exec(use('CREAM, WARM', 'K = Floe('))
@@ -45,6 +45,7 @@ for i in range(3, 57, 4): b.cut('chest' if GZ[i] > .04 else 'spine', GC[i] - V(0
 # ================= head: his father's wedge, but with a round forehead and bigger eyes
 exec(use('c, e = K._c', 'EYES[', ("AT, LK = (.0900, .0400, .1120)", "e('head', (0, .052, -.010), (.140, .122, .140), .06); e('head', (.090, -.040, .010), (.078, .088, .104), .05); AT, LK = (.0920, .0380, .1220)"), ("V(.082, .064, .036) * H", "V(.092, .078, .036) * H"), ("V(.068, .064, .058) * H", "V(.076, .074, .058) * H")))
 EYES['nanuq'] = [(-1.04, -.32), (-.66, .20), (-.05, .50), (.56, .56), (1.04, .32), (.90, -.26), (.34, -.62), (-.24, -.70), (-.72, -.60)]
+ball_socket(K, AT, LK, .0740, 4)
 K.look('nanuq', at=AT, look=tuple(LK), size=.0740, top='#0e6f86', low='#aefcf2', tilt=6, lid=0, slit=.46, tall=.46, iris=(.01, -.05, .74), glow=.50)
 exec(use('def lid', 'lid((', ('* 1.08', '* 1.0'), ('1 - .40 * abs(i - 4) / 4), r * (1 - .40 * abs(i - 3) / 4)', '1 - .85 * abs(i - 4) / 4), r * (1 - .85 * abs(i - 3) / 4)'))); lid((0, 1, 2, 3, 4), .17, .0092, .001, .014)
 exec(use('MX, MY', 'K.nline', ('V(.0066, .0032, .140) * H, .006 * H', 'V(.0002, .0002, .0002) * H, .0001 * H')))

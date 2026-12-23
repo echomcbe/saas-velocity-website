@@ -74,7 +74,7 @@ def eyepaint(x, y):
     ir = smooth(R + .015, R - .015, r); C = mix(C, I, ir); C = mix(C, X('#3a0f3e'), .85 * np.exp(-((r - R) / .035) ** 2)); pu = smooth(.280, .250, r); C = mix(C, X('#1a0830'), pu); C = C * (1 - .30 * smooth(.10, .60, y))[..., None]
     return alive(C, C * (.02 + ir * (1 - pu) * (.30 + .55 * np.exp(-((dx / .50) ** 2 + ((dy + .26) / .34) ** 2))))[..., None], x, y, iris=(.02, .03, .66), pupil=(.40, .40), top=.58, calm=1)
 K.eyeball((.139, .020, .196), (.55, .03, .83), 5, .101, 1.34, [(-1.12, -.22), (-.82, .44), (-.30, .76), (.34, .79), (.88, .55), (1.15, .14), (1.00, -.20), (.54, -.54), (-.10, -.68), (-.76, -.62)], sink=-.004, hollow=(1.42, 1.05, .70), lift=.40, rim=(.0055, .0125), paint=eyepaint)
-for q0, q1, r0, r1 in (((.044, .112, .214), (.108, .132, .180), .005, .008), ((.108, .132, .180), (.184, .112, .096), .008, .005)): b.cap('head', h(*q0) - V(0, .004, .006) * H, h(*q1) - V(0, .004, .006) * H, r0 * .72 * H, r1 * .72 * H, .080 * H)   # brow: one clean line that rises to the temple
+for q0, q1, r0, r1 in (((.044, .112, .214), (.108, .132, .180), .005, .008), ((.108, .132, .180), (.184, .112, .096), .008, .005)): b.cap('head', h(*q0) - V(0, .004, .006) * H, h(*q1) - V(0, .004, .008) * H, r0 * .60 * H, r1 * .60 * H, .100 * H)   # brow: one clean line that rises to the temple
 e('head', (0, .148, .070), (.135, .066, .110), .06)   # behind the dip the forehead rises into the mane
 LIP = pch([0, .030, .060, .100, .160, .240, .320, .400, .450], [-.122, -.145, -.158, -.163, -.156, -.146, -.141, -.143, -.151]); lipu = lambda x_, z_: np.clip(np.abs(x_) + Z - .020 - z_, 0, .45)   # u runs from the middle under the nose round the pad and back to the corner
 def lippt(u, find):
@@ -177,7 +177,7 @@ K.parts.append(((SUN + SR * sv_, sf, np.c_[np.clip(np.repeat(la, 32) / (PI * .36
 def out_of_sun(n_, rr, Ls, w, pl, off, low, m=11, nx=3):
     for i in range(n_ + 1):
         a = (i + off) * PI / n_
-        if a > PI + .01: continue
+        if a > (2.25 if pl == 'heart' else PI + .01): continue   # straight below the light the coat stays quiet
         e_ = V(np.sin(a), np.cos(a), 0); mid = a < .01 or a > PI - .01; p, n = K.hit(V(e_[0] * rr, SY + e_[1] * rr, L * .80), V(0, 0, 1), .8); L_ = Ls[i % len(Ls)] * np.interp(a, [0, .8, 1.6, PI], [.55, .85, 1., 1.15]) * (1 if mid else J(.10))
         lie(p, n, e_ + V(e_[0] * .3, low, -.25), L_, w, 'chest' if p[1] < 1.52 else 'neck', 'f1' if pl == 'brst' and a < 1.25 else pl, .12, .14, mid, .07 * (-1) ** i, m, nx)
 out_of_sun(13, .175, (.52, .66, .46), .044, 'brst', .5, -.80, 12); out_of_sun(14, .145, (.44, .58, .36, .50), .036, 'brst', 0., -.50, 12); out_of_sun(22, .152, (.30, .44, .25, .38), .0150, 'heart', .5, -.30, 11); out_of_sun(20, .140, (.17, .26, .13, .21), .0092, 'heart', 0., -.12, 9)
@@ -191,7 +191,7 @@ for j, t in enumerate((-.16, .00, .16, .32, .48, .64, .80, .96)):   # they lie a
         if a > rad(128 - 10 * j): continue
         p, n = K.hit(lerp(f_[0], f_[1], t), A0 * np.cos(a) + A1 * np.sin(a), .6)
         if np.linalg.norm(p - lerp(f_[0], f_[1], t)) > .34: continue
-        lie(p, n, AT_ + n * .10, (.32 - .016 * j) * J(.12), .036, 'faR', ('f1', 'brst', 'brst', 'brst', 'f2', 'f2', 'f2', 'f2')[j], .06, .05, False, .10 * (-1) ** (i + j), 9, 3)
+        lie(p, n, AT_ + n * .03, (.25 - .012 * j) * J(.10), .033, 'chest' if t < .1 else 'faR', ('f1', 'brst', 'brst', 'brst', 'f2', 'f2', 'f2', 'f2')[j], .030, .012, False, .10 * (-1) ** (i + j), 9, 3)
 for i, (x, z, L_, w) in enumerate(((0, -.070, .085, .013), (.022, -.080, .090, .012), (.044, -.100, .100, .012), (.010, -.100, .120, .013), (.032, -.120, .130, .013), (.058, -.135, .125, .012), (0, -.130, .160, .014), (.022, -.155, .170, .014), (.046, -.165, .165, .013), (.072, -.175, .155, .012), (.010, -.185, .200, .015), (.036, -.200, .200, .014))):   # chin: short locks that lie back and run into the breast
     p, n = K.hit(h(x * .9, -.188, Z + z), V(x * .8, -.6, .10), .3); q = p - n * .012; L_ = L_ * 1.45; t = q + V(x * .35, -.60 * L_, -.76 * L_); ray([q, lerp(q, t, .34) + n * .016, lerp(q, t, .70) + n * .012, t + V(0, -.010, .012)], w * .85, unit(n + V(0, 0, .35)), 'f0', 'jaw', x > 0, 'slim', m=8, nx=3)
 def tube(P, r, pl, bone, mirror=False, seg=8):
@@ -317,7 +317,7 @@ def _skin(P, N):
         ds = lambda p: np.linalg.norm(K.hp(p) - V(0, -.03, Z), axis=1); hf, rf, sf_ = kit.fur(K, P[on_], N[on_], lambda p: np.where(np.linalg.norm(K.hp(p), axis=1) < .60, np.interp(ds(p), [.04, .14, .30, .50], [.0085, .012, .020, .030]) * H, .16), f_both, None, .060, 5, 3.0); k_ = (fon * hd)[on_]
         fc[on_] = fc[on_] * (1 + .26 * (rf - .5) * k_)[:, None]; fc[on_] = mix(fc[on_], fc[on_] * V(.84, .62, .50), .50 * sf_ * k_ * (1 - .85 * bz[on_])); hm[on_] = hm[on_] + hf * k_
     fh = np.exp(-((x / .062) ** 2 + ((y - .135) / .085) ** 2)) * (z > .0); fc = mix(fc, X('#ffe9a4'), .65 * fh); em = em + X('#ffa63e') * (.55 * fh * hd)[:, None]
-    em = em + c_ * (.13 * (1 - hd))[:, None]; c_ = mix(c_, fc, hd); em = em * (1 - hd * (1 - fh))[:, None] + X('#ffce5a') * (sm * hd * .60)[:, None] + fc * (hd * .05)[:, None]; up = smooth(-.7, .3, ev); lid = smooth(1.15, .8, gp / lerp(.006, .015, up)) * smooth(1.42, 1.18, rr) * fr_; c_ = mix(c_, X('#3a1436'), lid * lerp(.75, 1., up))
+    em = em + c_ * (.13 * (1 - hd))[:, None]; c_ = mix(c_, fc, hd); em = em * (1 - hd * (1 - fh))[:, None] + X('#ffce5a') * (sm * hd * .60)[:, None] + fc * (hd * (.05 + .34 * bz))[:, None]; up = smooth(-.7, .3, ev); lid = smooth(1.15, .8, gp / lerp(.006, .015, up)) * smooth(1.42, 1.18, rr) * fr_; c_ = mix(c_, X('#3a1436'), lid * lerp(.75, 1., up))
     eq = (A - EC_) @ EM_; ea = smooth(1.40, 1.20, np.linalg.norm(eq / V(.092, .100, .044), axis=1)) * smooth(-.085, -.060, eq[:, 1]); ei = smooth(1.10, .97, np.linalg.norm((eq - V(0, .004, .038)) / V(.066, .074, .050), axis=1)) * (np.c_[N[:, 0] * np.where(P[:, 0] < 0, -1., 1.), N[:, 1:]] @ EM_[:, 2] > .05); eu_ = np.clip((eq[:, 1] + .070) / .150, 0, 1); ev_ = smooth(.10, .03, np.abs(((np.arctan2(eq[:, 0], eq[:, 1] + .11) * 5.5 + .25 * np.sin(eq[:, 1] * 60)) % 1) - .5)) * smooth(.1, .4, eu_)
     ce = ramp(['#e8782c', '#f79a3c', '#ffc05c', '#ffd98a'], np.clip(eu_ + .5 * fur, 0, 1)) * (1 + .8 * fur)[:, None]; ci = mix(ramp(['#9c2c46', '#d85244', '#f58250', '#ffb878'], np.clip(eu_ * .85 + .30 * (np.abs(eq[:, 0]) / .07) ** 2, 0, 1)), X('#d8483e'), .45 * ev_); c_ = mix(c_, ce, ea); c_ = mix(c_, ci, ea * ei); em = em * (1 - ea)[:, None] + ea[:, None] * (ce * (.10 * (1 - ei))[:, None] + ci * (ei * (.10 + .26 * eu_))[:, None]); hm = hm * (1 - ea * ei)
     ld = LAMP - A; dl = np.linalg.norm(ld, axis=1); lit = np.clip((ld * N).sum(1) / (dl + 1e-6) + .15, 0, 1) * np.exp(-(dl / .98) ** 2); lh = np.clip((ld * N).sum(1) / (dl + 1e-6) + .45, 0, 1.2) * np.exp(-(dl / .85) ** 2) * hd * (1 - fr_ * smooth(1.35, 1.1, rr)); lit = (lit + .80 * np.exp(-(dl / .38) ** 2)) * (1 - hd); c_ = mix(c_, ramp(['#c93a86', '#ff7a52', '#ffb84a'], np.clip(lit * 1.5, 0, 1)), .88 * smooth(.02, .42, lit)); em = em + X('#ff9a48') * (.75 * lit ** 1.25)[:, None]

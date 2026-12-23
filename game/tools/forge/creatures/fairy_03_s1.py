@@ -71,7 +71,7 @@ for k, (p, r) in enumerate(((V(.350, .520, .140), .0190), (V(-.040, .850, -.040)
 # ================================================================ the mouth
 K.pal('tong', ['#2c1a10', '#5a3a1a', '#8a5a22']); K.hard2([h(.0195, -.060, .170), h(.0240, -.077, .184), h(.0215, -.095, .190), h(.0145, -.110, .188)], [.0058, .0056, .0040, .0008], 'tong', 'jaw', n=12, seg=8)
 # ================================================================ painting
-stretch(G_, 'fairy_03', 'def put(M, name', 'def m_bands(', change=[("z = mix(z, hexc('#eefab8'), np.clip(ch, 0, 1) * .88)", "z = mix(z, hexc('#c4da92'), np.clip(ch, 0, 1) * (.40 + .45 * nz(X * .5 + .5, Y, 16, 16, seed + 5, 3)))"), ('np.clip(ch, 0, 1) * .26 + .05', 'np.clip(ch, 0, 1) * .02 + .05'), ("rough=.25 if mat == 'wingm' else .7", "rough=.25 if mat == 'wingm' else .95")])
+stretch(G_, 'fairy_03', 'def put(M, name', 'def m_bands(')
 def m_bands(A, N, q, P): z = bands(P); ks = ('fd', 'fg', 'fa', 'fb', 'fc'); c = np.array([hexc(BC[k]) for k in ks]); return np.ones(len(A)), c[np.array([ks.index(k) for k in z])], .04
 LS = [cKDTree(np.vstack([lerp(l[k], l[k + 1], np.linspace(0, 1, 40)[:, None]) for k in range(3)])) for l in LG]
 borrow(G_, 'fairy_03', 'm_legs', 'm_sun', change={'m_legs': [('smooth(.070, .055, d) * smooth(32, 40, j)', 'smooth(.040, .032, d) * smooth(76, 84, j)'), ("'#35401a'", "'#4a4a22'")], 'm_sun': [('smooth(.42, .05, r)', 'smooth(.20, .03, r)')]})
@@ -79,6 +79,7 @@ def m_cheek(A, N, q, P): d = np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - 
 K.coat('#7ea03a', '#6f9234', '#b4c85e', 'fur', .026, .6, tone=.08, gap=.10, nose=None, mouthc='#a8642a', marks=[m_bands, m_legs, m_sun])
 # ================================================================ the pose: chest out, shield up, very serious
 K.pose = dict(head=[D(-7), .20, D(7)], anaR=[0, .05, D(-6)], anaL=[.10, 0, D(16)], anbL=[0, 0, D(22)], waR=[0, 0, D(8)], waL=[0, 0, D(-4)], tail0=[D(-5), 0, 0], baL=[D(-4), D(6), 0])
+from fairykit import follow; follow(K)      # the fur bends with the skin
 from wonder import wonder
 wonder(K, trace='blossoms', power=tuple(SP + SN * .03), reach=.10)
 K.save(tris=26000)

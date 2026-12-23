@@ -69,10 +69,10 @@ def moon_eye(x, y, shape, **k):
     for hx_, hy_, a_, b_ in ((-.105, .195, .105, .090), (.20, -.105, .042, .036)): q = smooth(1.08, .80, np.hypot((dx - hx_) / a_, (dy - hy_) / b_)); c = mix(c, V(1, 1, 1), q); e = mix(e, V(1, 1, 1) * .9, q)
     inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(hexc('#32184f'), c.shape), c, inn); e = e * inn[..., None]; up = .030 + .070 * smooth(-.10, .34, y) + .040 * smooth(.35, 1.05, x) * smooth(-.1, .3, y); return np.dstack([c, smooth(.012, -.012, d - up)]), e
 from eyes import alive
-from fairykit import borrow, pelt
+from fairykit import borrow, pelt, gleam
 # (the young ones take moon_eye from this file, so its text stays as it is; she wears the same clean version of it as they do)
 borrow(globals(), 'fairy_01', 'moon_eye', change={'moon_eye': [("    for hx_, hy_, a_, b_ in ((-.105, .195, .105, .090), (.20, -.105, .042, .036)):", "    for hx_, hy_, a_, b_ in ():"), ('/ .50; halo', '/ .57; halo'), ('/ .405; p', '/ .47; p'), ("['#ffc2d8', '#e09ad8', '#a56cc4', '#5f3a92', '#38205f']", "['#7a4a94', '#5a3680', '#3c2466', '#2a184c', '#22123e']"), ("hexc('#32184f'), c.shape", "hexc('#24162e'), c.shape"), ('up = .030 + .070 * smooth(-.10, .34, y) + .040 * smooth(.35, 1.05, x) * smooth(-.1, .3, y)', 'up = .030 + .030 * smooth(-.05, .40, y)')]})
-def living_eye(x, y, shape, **k): c, e = moon_eye(x, y, shape, **k); return alive(c, e, x, y, iris=(.03, .0, .57), pupil=(.82, .84), calm=1)
+def living_eye(x, y, shape, **k): c, e = moon_eye(x, y, shape, **k); return gleam(*alive(c, e, x, y, iris=(.03, .0, .57), pupil=(.82, .84), calm=1, glint=0), x, y, size=(.100, .125), k=.74)
 hero_.eye_paint = living_eye
 def lid(ks, off, r, d_, k):
     q = K.dec[0]; p = catmull([(*EYES['lune'][i], 0) for i in ks], 12)[:, :2]; o = ep + (q['u'] * (p[:, :1] * 1.03) + q['v'] * (p[:, 1:] + off)) * q['z']; o = K.drop(b.arrays(), o, ed) + ed * d_ * H; w = np.sin(np.pi * np.linspace(.10, .93, 12)) ** .9
@@ -162,7 +162,7 @@ for J, bn_, y_ in ((FR, ('fbR', 'fcR'), .400), (BK, ('bbR', 'bcR'), .380)):
     for k in range(3): swirl(J, bn_, .040, y_ - .055 * k, .032 + .004 * k, .052 + .016 * k, .022, .060 - .006 * k, 1.15 - .12 * k, .4 + 2.1 * k)
 for n_, J in (('halof', FR), ('halob', BK)): K.pair(n_, 'fc' if J is FR else 'bc', J[3])
 for J, bn_ in ((FR, 'halof'), (BK, 'halob')):
-    for s in (1, -1): disc('ripple', J[3] * V(s, 0, 1) + V(0, .012, 0), V(0, 1, 0), .215, [(bn_ + ('R' if s > 0 else 'L'), np.ones(1))])
+    for s in (1, -1): lathe(J[3] * V(s, 0, 1) + V(0, -.012, 0), np.eye(3), [(.0075, 0), (.0050, .0050), (.0004, .0075)], [0, .5, 1], 'heart', bn_ + ('R' if s > 0 else 'L'), 6); disc('ripple', J[3] * V(s, 0, 1) + V(0, .012, 0), V(0, 1, 0), .215, [(bn_ + ('R' if s > 0 else 'L'), np.ones(1))])
 def wisp(p0, d, L, w, bone, n_, curl=.3, name='pearl', mirror=True, m=16, n=5, ph=0.):
     """A small tongue of pearl mist: hocks, wrists, cheeks and the crest of the neck."""
     d, n_ = unit(d), unit(n_); u = np.linspace(0, 1, m); C = p0 + d * (L * u)[:, None] + n_ * (curl * L * u ** 2)[:, None] + np.cross(d, n_) * (.06 * L * np.sin(u * 5 + ph) * u)[:, None]; T = unit3(np.gradient(C, axis=0)); sd = unit3(np.cross(T, np.cross(d, n_) + n_ * .25)); wd = PchipInterpolator([0, .15, .45, .75, .93, 1], [.55, .85, 1., .66, .24, .03])(u) * w; X_ = np.tile(np.linspace(-1, 1, n)[None], (m, 1)); U_ = np.tile(u[:, None], (1, n)); Nn = unit3(np.cross(sd, T)); P = C[:, None] + sd[:, None] * (wd[:, None] * X_)[..., None] + Nn[:, None] * (.35 * wd[:, None] * X_ ** 2)[..., None]; sheet(name, P, np.tile(Nn[:, None], (1, n, 1)), U_, X_ * .5 + .5, [(bone, np.ones_like(U_))], mirror)
@@ -362,6 +362,7 @@ VT = cKDTree(np.vstack([q[1] for q in SHEETS if q[0] == 'veil'])); VU = np.conca
 def m_veilend(A, N, q, P):
     """The ends of the four long veils: petals drift off here."""
     d, j = VT.query(P, distance_upper_bound=.002); ok = np.isfinite(d); o = np.zeros(len(P)); o[ok] = smooth(.60, 1.02, VU[j[ok]]); return o, 0, 0.
+from fairykit import follow; follow(K)      # the fur bends with the skin
 from wonder import wonder
 wonder(K, shed=[m_veilend], into='petals', trace='blossoms', power='orb0', reach=.26)
-K.save(tris=30000)
+K.save(tris=21000)

@@ -31,7 +31,7 @@ AT, LK = (.1050, .0120, .1380), unit(V(.58, .03, .81)); a_ = np.array(AT); yw = 
 b.cut('head', h(*(a_ + LK * .034)), V(.082, .070, .038) * H, .030 * H, rot(0, yw, 0)); b.ell('head', h(*(a_ - LK * .047)), V(.072, .070, .059) * H, .012 * H, rot(0, yw, 0))
 EYES['knight'] = [(-1.06, -.34), (-.66, .10), (-.02, .42), (.60, .54), (1.05, .36), (.96, -.22), (.48, -.66), (-.14, -.78), (-.76, -.62)]
 K.look('knight', at=AT, look=tuple(LK), size=.0720, top='#ffb53a', low='#fff0b8', tilt=4, lid=0, slit=.52, tall=.52, iris=(.02, -.08, .80), glow=.50)
-exec(use('def lid', 'K.nline', ("lid((0, 1, 2, 3, 4), .16, .0105, .002, .014)", "lid((0, 1, 2, 3, 4), .14, .0095, .001, .013)")))
+exec(use('def lid', 'K.nline', ('r * (1 - .35 * abs(i - 4) / 4), r * (1 - .35 * abs(i - 3) / 4)', 'r * (1 - .85 * abs(i - 4) / 4), r * (1 - .85 * abs(i - 3) / 4)'), ('p[:, :1] * 1.07', 'p[:, :1] * 1.0'), ("lid((0, 1, 2, 3, 4), .16, .0105, .002, .014)", "lid((0, 1, 2, 3, 4), .14, .0095, .001, .013)")))
 K.nline = catmull([V(0, .74, .03), *K.nk, HC], 40); K.bline = catmull([K.nk[0], V(0, .70, .02), V(0, .26, -.02)], 40)
 K.freeze()
 from eyes import alive
@@ -77,7 +77,7 @@ def coatcol(P, N):
 def paint(s, P, N):
     n = len(P); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; x, y, z = A.T; q = (A - HC) / H; hd = smooth(1.12, 1.17, y)
     fl = lambda p, n_: unit3(np.c_[p[:, 0] * .25, np.full(len(p), -1.), np.where(p[:, 1] > 1.15, -.9, -.12)]); hh, rr, sh = fur(s, P, N, lambda p: np.where(p[:, 1] > 1.08, .015, .028), fl, None, .050, 5, 3.6); c = mix(INK * np.ones((n, 3)), INDIGO, smooth(.30, .75, rr) * .55 + .30 * smooth(-.3, .7, N[:, 1])); c = mix(c, c * .45, sh * .7); em = np.zeros((n, 3)); ro = np.full(n, .56); hm = hh * 1.
-    be = bald(P) - edge_(y); gap = smooth(.12, .0, be) * smooth(-.40, -.04, be + .16 * (noise3(P * V(1, .5, 1), 11., 3) - .5)) * smooth(.34, .46, y) * smooth(.90, .74, y) * smooth(-.05, .45, N[:, 2]) * (.35 + .65 * smooth(.75, .35, rr)); ry = noise3(np.c_[P[:, 0] * 46, y * 2.4, 0 * x], 1., 3); hu = aur(np.clip((.88 - y) / .42 + .25 * (ry - .5), 0, 1)); li = gap * (.30 + .90 * smooth(.38, .66, ry)); c = mix(c, hu, np.clip(li, 0, 1) * .92); em += hu * (li * .62)[:, None]          # the aurora, seen through the holes in his childhood
+    be = bald(P) - edge_(y); gap = smooth(.12, .0, be) * smooth(-.55, .02, be + .10 * (noise3(P * V(1, .5, 1), 11., 3) - .5)) * smooth(.34, .46, y) * smooth(.90, .74, y) * smooth(-.05, .45, N[:, 2]) * (.35 + .65 * smooth(.75, .35, rr)); ry = noise3(np.c_[P[:, 0] * 46, y * 2.4, 0 * x], 1., 3); hu = aur(np.clip((.88 - y) / .42 + .25 * (ry - .5), 0, 1)); li = gap * (.34 + .46 * smooth(.34, .70, ry)); c = mix(c, hu, np.clip(li, 0, 1) * .85); em += hu * (li * .50)[:, None]          # the aurora, seen through the holes in his childhood
     dn, ed = coatcol(P, N); lo = smooth(.62, .40, y) * smooth(.080, .105, y) * smooth(-.27, -.20, z); c = mix(c, dn * .80, lo * .9); em = em * (1 - .6 * lo)[:, None] + ed * lo[:, None]
     d, j = GT.query(A); t_ = j / 119.; th = np.interp(t_, [0, .25, .5, .8, 1.], [.010, .024, .015, .014, .020]) * (1 + .3 * (noise3(P, 40., 2) - .5)); go = smooth(1.15, .70, d / th); gc = ramp(['#ff7f8c', '#ff9a68', '#ffb95a', '#ffe39a'], t_); c = mix(c, gc, go * .95); em += gc * (go * (.05 + .28 * t_ ** 2))[:, None]; g2 = np.exp(-(np.linalg.norm(A - SC, axis=1) / .10) ** 2); c = mix(c, X_('#ff9f6e'), .55 * g2); em += X_('#ff9a5a') * (.30 * g2)[:, None]
     ck = smooth(.105, .060, np.linalg.norm((q - V(.128, -.074, .050)) / V(.8, .78, 1.3), axis=1) + .02 * (noise3(P, 60., 2) - .5)) * hd; c = mix(c, X_('#dfeaf4'), ck * .92)          # the last white of the child's face
@@ -89,7 +89,7 @@ exec(use('def reweigh', 'K.reweigh')); K.reweigh = reweigh; write_ = kit_.write_
 def write_glb_(path, bones, parts, **k): parts[0]['w'] = reweigh(np.asarray(parts[0]['v'], float), parts[0]['w'], [q[0] for q in bones]).astype(np.float32); write_(path, bones, parts, **k)
 kit_.write_glb = write_glb_
 # ================= pose: at attention, much too straight, blades far away from the trousers
-K.pose = dict(spine=[-.03, 0, 0], chest=[-.07, .06, 0], neck=[.02, .10, 0], head=[.03, .22, .05], waR=[-.06, -.85, .50], wbR=[0, 0, .04], waL=[.0, .75, -.36], wbL=[0, 0, -.04])
+K.pose = dict(spine=[-.03, 0, 0], chest=[-.07, .06, 0], neck=[.02, .10, 0], head=[.03, .22, .05], waR=[-.06, -.85, .50], wbR=[0, 0, .04], waL=[.0, .40, -.40], wbL=[0, 0, -.04])
 front = lambda c: (field(K.base, np.c_[np.abs(c[:, 0]), c[:, 1:]]) < .004)
 dense_unwrap([(1.9, lambda c: front(c) & (c[:, 1] > 1.10)), (1.4, lambda c: front(c) & (c[:, 2] > .03) & (c[:, 1] > .40))])
 def hem(A, N, q, P): return (smooth(.62, .74, P[:, 1]) * (P[:, 1] < .80) * .45,)

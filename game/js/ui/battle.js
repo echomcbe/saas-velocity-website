@@ -47,7 +47,7 @@ export class Battle {
   }
   bar(b, c, o, d, locked, my, full) {
     if (b.who !== c) { b.who = c; const cl = c.cls || this.S.cls(c.id); b.e.dataset.cls = cl; b.em.dataset.cls = cl; html(b.em, icon('c-' + cl)); text(b.name, this.S.bodyName(c)); b.bar.classList.add('still'); css(b.bar, '--v', tenth(this.S.life(c))); void b.bar.offsetWidth; b.bar.classList.remove('still'); }
-    text(b.lv, String(c.level || 1)); const e = my ? this.S.effect(my, c.cls || this.S.cls(c.id)) : 1, w = e > 1.2 ? 'up' : e < 0.8 ? 'down' : ''; if (b.eff._w !== w) { b.eff._w = w; html(b.eff, w ? icon(w) + `<em>${w === 'up' ? 'Strong' : 'Weak'}</em>` : ''); b.eff.className = 'h-eff ' + w; }
+    text(b.lv, String(c.level || 1)); const e = my ? this.S.effect(my, c.cls || this.S.cls(c.id)) : 1, w = e > 1.2 ? 'up' : e < 0.8 ? 'down' : ''; if (b.eff._w !== w) { b.eff._w = w; html(b.eff, w ? icon(w) + `<em>${w === 'up' ? 'You hit harder' : 'You hit softer'}</em>` : ''); b.eff.className = 'h-eff ' + w; }
     css(b.bar, '--v', tenth(this.S.life(c))); const f = c.fight, s = f ? share(f.stag, f.stagMax) : 0; css(b.stag, '--v', tenth(s)); cls(b.stag, 'open', f?.stagT > 0); cls(b.e, 'full', full); cls(b.e, 'locked', locked); cls(b.e, 'pal', !!c.friendly); cls(b.e, 'on', true);
     const k = clamp(1.15 - d / 70, 0.72, 1), s1 = this.keep(b, o, k); b.e.style.transform = `translate3d(${s1.x.toFixed(1)}px,${s1.y.toFixed(1)}px,0) translate(-50%,-100%) scale(${k.toFixed(2)})`;
   }

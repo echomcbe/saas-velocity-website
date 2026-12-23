@@ -5,7 +5,7 @@ THE MARK that goes through all three stages: ice that grows out of him with a li
 WHAT IS STILL A CHILD: more wool than calf, only the toes look out; a dome of a head, big eyes, tusks like two milk teeth, a trunk too long for him.
 SHAPE MOTIF: the bell. OUTLINE: a woollen bell with a bobble, and one line that runs from the face to the foot."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from family import reader, stand, turned, lay
+from family import reader, stand, turned, lay, ball_socket
 use = reader('ice_02')
 exec(use('import sys', 'K = Glacier(', ("['#22125a', '#4a2ab0', '#7a56e0', '#b49cff']", "['#150e40', '#34218a', '#5f43c4', '#9f8aec']")))
 K = Glacier('ice_02_s1'); b = K.b; B = b.bone; K.alive = .50; K.shade = (.40, .42, .78)
@@ -33,11 +33,11 @@ TP = catmull([h(*q) for q in TRK], 43); TRAD = np.interp(np.linspace(0, 1, 43), 
 for i in range(NT): B(f'trunk{i}', 'head' if i == 0 else f'trunk{i-1}', TP[i * 6])
 exec(use('for i in range(42)', 'tt_ =')); tt_ = unit(TP[-1] - TP[-3]); fr_ = unit(np.cross(V(1, 0, 0), tt_)); b.ell('trunk6', TP[-1] + tt_ * .020 - fr_ * .015, [.017, .028, .013], .014, align(tt_)); b.ell('trunk6', TP[-1] + tt_ * .016 + fr_ * .018, [.019, .021, .012], .014, align(tt_)); b.cut('trunk6', TP[-1] + tt_ * .028, [.020, .020, .015], .008, align(tt_))
 ER = rot(-8, 36, -16); b.slab('head', h(.190, .060, -.040), h(.262, -.070, -.075), .078 * H, .066 * H, ER @ V(0, 0, 1), .22, .028); b.cut('head', h(.240, .000, -.030), V(.048, .070, .020) * H, .010, ER)
-AT, LK = (.1420, -.0080, .1700), unit(V(.52, .02, .85)); a_ = np.array(AT); yw = 31
-b.cut('head', h(*(a_ + LK * .030)), V(.090, .080, .040) * H, .032 * H, rot(0, yw, 3)); b.ell('head', h(*(a_ - LK * .046)), V(.080, .080, .058) * H, .012 * H, rot(0, yw, 0))
+AT, LK = (.1520, -.0060, .1560), unit(V(.66, .03, .75)); a_ = np.array(AT)
+ball_socket(K, AT, LK, .0760, 3)
 EYES['elder'] = [(-1.02, -.22), (-.68, .34), (-.06, .64), (.56, .60), (1.02, .20), (.92, -.28), (.46, -.66), (-.16, -.78), (-.74, -.60)]
 K.look('elder', at=AT, look=tuple(LK), size=.0760, top='#ffae3c', low='#fff0b4', tilt=-2, lid=0, slit=.54, tall=.54, iris=(.00, .00, .88), glow=.42)
-exec(use('def lid', 'lid((')); lid((0, 1, 2, 3, 4), .14, .0085, .001, .011); lid((0, 8, 7, 6, 5, 4), -.12, .0062, -.002, .010)
+exec(use('def lid', 'lid((', ('p[:, :1] * 1.10', 'p[:, :1] * 1.02'), ('r * (1 - .45 * abs(i - 4) / 4), r * (1 - .45 * abs(i - 3) / 4)', 'r * (1 - .85 * abs(i - 4) / 4), r * (1 - .85 * abs(i - 3) / 4)'))); lid((0, 1, 2, 3, 4), .13, .0078, .001, .012)
 MO = [h(.050, -.208, .200), h(.085, -.212, .140), h(.110, -.196, .080)]
 K.nline = catmull([V(0, .52, .15), NK[0], NK[1], HC], 60); K.bline = catmull([NK[0], V(0, .48, .05), V(0, .42, -.20), TAIL[0]], 60)
 K.freeze()
@@ -46,11 +46,11 @@ exec(use('def eye_paint', '# ================= tools')); exec(use('def add', 'bo
 # ================= milk tusks of ice
 for sg, L_ in ((1, 1.), (-1, .82)): pts = [h(*(np.array(q) * V(sg, 1, 1))) for q in ((.094, -.158, .215), (.104, -.158 - .040 * L_, .215 + .034 * L_), (.112, -.158 - .066 * L_, .215 + .078 * L_), (.110, -.158 - .066 * L_, .215 + .118 * L_))]; v, f, t = sweep(pts, np.array([.0230, .0225, .0160, .0015]), n=14, seg=12, up=(0, 1, .2)); add(v, f, .30 + .70 * t, np.r_[np.tile(np.arange(12) / 12, 14), 0], 'tusk', 'head')
 # ================= THE BOBBLE, and the splinter in it that has begun to glow
-TOP, tn = K.hit(h(0, .20, -.045), V(0, 1, 0), .4); BO = TOP + V(0, .058, 0)
+TOP, tn = K.hit(h(0, .20, -.045), V(0, 1, 0), .4); BO = TOP + V(0, .032, -.004)
 def snowball(c0, R_, bone, m=16, seg=22):
     """Packed snow: a ball that somebody has pressed with warm hands."""
-    a, u = np.meshgrid(np.arange(seg) / seg * 6.283, np.linspace(0, np.pi, m)); d = np.stack([np.sin(u) * np.cos(a), np.cos(u), np.sin(u) * np.sin(a)], -1).reshape(-1, 3); w = noise3(d * 2.1 + c0 * 9, 1., 3) - .5; w2 = noise3(d * 6. + c0 * 9, 1., 2) - .5; v = c0 + d * (R_ * (1 + .30 * w + .10 * w2))[:, None]; f = np.array([q for i in range(m - 1) for j in range(seg) for q in ([i * seg + j, i * seg + (j + 1) % seg, (i + 1) * seg + j], [i * seg + (j + 1) % seg, (i + 1) * seg + (j + 1) % seg, (i + 1) * seg + j])]); g = v[f]; nr = np.cross(g[:, 1] - g[:, 0], g[:, 2] - g[:, 0]); ok = np.linalg.norm(nr, axis=1) > 1e-9; f, nr, g = f[ok], nr[ok], g[ok]; f = f if (nr * (g.mean(1) - c0)).sum() > 0 else f[:, ::-1]; add(v, f, np.zeros(len(v)), np.zeros(len(v)), 'snow', bone)
-snowball(BO, .078, 'head'); snowball(BO + V(.052, -.030, .030), .036, 'head', 10, 14); snowball(BO + V(-.050, -.034, .010), .030, 'head', 10, 14)
+    a, u = np.meshgrid(np.arange(seg) / seg * 6.283, np.linspace(0, np.pi, m)); d = np.stack([np.sin(u) * np.cos(a), np.cos(u), np.sin(u) * np.sin(a)], -1).reshape(-1, 3); w = noise3(d * 2.1 + c0 * 9, 1., 3) - .5; w2 = noise3(d * 6. + c0 * 9, 1., 2) - .5; w3 = np.abs(noise3(d * 9. + c0 * 5, 1., 2) - .5); v = c0 + d * (R_ * (1 + .30 * w + .12 * w2 - .16 * w3))[:, None]; f = np.array([q for i in range(m - 1) for j in range(seg) for q in ([i * seg + j, i * seg + (j + 1) % seg, (i + 1) * seg + j], [i * seg + (j + 1) % seg, (i + 1) * seg + (j + 1) % seg, (i + 1) * seg + j])]); g = v[f]; nr = np.cross(g[:, 1] - g[:, 0], g[:, 2] - g[:, 0]); ok = np.linalg.norm(nr, axis=1) > 1e-9; f, nr, g = f[ok], nr[ok], g[ok]; f = f if (nr * (g.mean(1) - c0)).sum() > 0 else f[:, ::-1]; add(v, f, np.zeros(len(v)), np.zeros(len(v)), 'snow', bone)
+snowball(BO, .074, 'head'); snowball(BO + V(.046, -.018, .034), .040, 'head', 10, 14); snowball(BO + V(-.050, -.020, .016), .036, 'head', 10, 14); snowball(BO + V(.004, -.022, -.050), .040, 'head', 10, 14)
 HT = BO + V(.018, .040, .030); grow(HT, (.38, 1, .30), .098, .0190, 300, 'head', 'heart', 6); grow(HT + V(-.012, .0, .010), (-.55, 1, .50), .048, .0115, 304, 'head', 'heart', 5)
 for i, (q, r_) in enumerate((((.10, .075, .050), .0095), ((-.085, .105, .020), .0075), ((.030, .150, -.040), .0060))): B(f'orb{i}', 'head', BO + V(*q)); K.ball(BO + V(*q), r_, 'snow', f'orb{i}', False)          # three flakes that turn round it
 # ================= wool: a bell down to the toes
@@ -70,9 +70,10 @@ for r_, t in enumerate((.10, .40, .70)):
         a = lerp(.6, np.pi, (i + .5 * (r_ % 2)) / 9.5)
         if a <= np.pi: p, T, n = K.aim(K.nline, t, a, .5); wool(p, -T * .4 + V(0, -.6, 0) + n * .5, n, .21 * K.r.uniform(.9, 1.1), .0205, 'neck' if t > .3 else 'chest', 'hair', i, 9, out=.3, mirror=np.sin(a) > .05)
 DO = h(0, .150, -.040)
-for r_, (el, L_, w, a0, m_) in enumerate(((80, .150, .0165, 20, 9), (58, .175, .0170, 26, 13), (34, .185, .0170, 40, 15), (10, .185, .0165, 62, 13), (-12, .170, .0160, 78, 10))):          # the cap: it runs off the dome on both sides of the face
+for r_, (el, L_, w, a0, m_) in enumerate(((82, .150, .0165, 4, 11), (58, .175, .0170, 26, 13), (34, .185, .0170, 40, 15), (10, .185, .0165, 62, 13), (-12, .170, .0160, 78, 10))):          # the cap: it runs off the dome on both sides of the face
     for i in range(m_): a = np.radians(lerp(a0, 180, (i + .5 * (r_ % 2)) / (m_ - .5))); e_ = np.radians(el); d = V(np.sin(a) * np.cos(e_), np.sin(e_), np.cos(a) * np.cos(e_)); p, n = K.hit(DO, d, .4); wool(p, V(d[0] * 1.2 + .25, -.25, d[2] * .7), n, L_ * K.r.uniform(.9, 1.1), w, 'head', 'hair', i, 0, out=.36, mirror=np.sin(a) > .05)
 for i in range(7): a = np.radians(lerp(-50, 50, i / 6)); p, n = K.hit(h(0, .20, -.02), V(np.sin(a) * .7, .62, np.cos(a) * .65), .4); wool(p, V(np.sin(a) * .9, .10, .8), n, (.085, .125, .100, .145, .110, .120, .080)[i], .0140, 'head', 'hair', i + 1, 0, out=.25, mirror=False)          # a fringe that he looks out from under
+for i in range(17): a = i * 6.283 / 17; d = V(np.sin(a), 0, np.cos(a)); p, n = K.hit(TOP - V(0, .06, 0) + d * (.046 + .012 * (i % 2)), V(0, 1, 0), .3); wool(p, d * .9 + V(0, .75, 0), V(0, 1, 0) * .4 + d, (.105, .085, .120)[i % 3], .0125, 'head', 'hair', i, 0, out=.55, mirror=False, m=7)          # a nest of wool: the bobble sits IN his hair, it does not lie on a bald head
 for i, t in enumerate((.35, .62, .90)):
     o = catmull(TAIL, 40)[int(t * 39)]
     for a in np.linspace(0, np.pi, 4): d = V(np.sin(a), 0, -np.cos(a)); wool(o + d * .020, V(0, -1, 0) + d * .5, d, .13, .0145, f'tail{min(2, int(t * 3))}', 'fall', i, 0, mirror=np.sin(a) > .05)
@@ -82,9 +83,9 @@ def paint(s, P, N):
     n = len(P); q = s.hp(P); x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; hm, em, ro = np.zeros(n), np.zeros((n, 3)), np.full(n, .62); big = noise3(P, 6., 3); c = mix(INK * np.ones((n, 3)), PETROL, smooth(-.4, .7, N[:, 1] + (big - .5)))
     D, J = TT.query(P, workers=-1); TG = unit3(np.gradient(TP, axis=0)); sl_ = np.linalg.norm(np.diff(TP, axis=0), axis=1).mean(); tr = np.clip(along(TT, np.arange(43.), TP, TG / sl_, P, 10, .030)[0], 0, 42) / 42.; hd = np.linalg.norm(P - HC, axis=1) < .34; tm = smooth(.035, .0, D - TRAD[J]) * smooth(.02, .12, tr); face = np.maximum(hd * smooth(.0, .10, z) * smooth(.30, .16, y), tm)
     sk = ramp(['#2b43a8', '#3357bc', '#4a80d4', '#79bfe6', '#bff0e6'], np.clip(tr * tm, 0, 1)); sk = sk * (1 + .24 * (noise3(P, 16., 3) - .5) + .22 * N[:, 1])[:, None]; c = mix(c, sk, face); wr = (.5 + .5 * np.cos(tr * 6.283 * 21 + 2.2 * noise3(P, 9., 2))) ** 4 * smooth(.25, .65, noise3(P, 14., 2)); wm = wr * tm * smooth(.05, .2, tr); c = c * (1 - .30 * wm)[:, None]; hm -= .0028 * wm
-    fz = noise3(P * V(1, .45, 1), 60., 2); c = mix(c, X_('#8fb0ee'), face * smooth(.55, .75, fz) * .28 * (1 - .7 * tm))          # peach down on the skin
-    ear = hd * smooth(.205, .225, x) * smooth(.03, -.02, z) * (y < .10) * (y > -.16); c = mix(c, mix(X_('#1d2c86'), X_('#5478d4'), smooth(.205, .27, x)), ear)
-    e_ = s.dec[0]; A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d = A - e_['o']; u, v = d @ e_['u'] / e_['z'], d @ e_['v'] / e_['z']; r = np.hypot(u * .92, v); near = (np.linalg.norm(d, axis=1) < e_['z'] * 3) * 1.; c = mix(c, X_('#8db4f6'), smooth(2.1, 1.2, r) * near * .50); c = mix(c, X_('#141a56'), smooth(1.26, 1.02, r) * near * .75)
+    fz = noise3(P * V(1, .45, 1), 60., 2); c = mix(c, X_('#8fb0ee'), face * smooth(.50, .80, fz) * .16 * (1 - .7 * tm))          # peach down on the skin
+    ear = hd * smooth(.205, .225, x) * smooth(.03, -.02, z) * (y < .10) * (y > -.16) * (z > -.20); c = mix(c, mix(X_('#1d2c86'), X_('#5478d4'), smooth(.205, .27, x)), ear)
+    e_ = s.dec[0]; A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d = A - e_['o']; u, v = d @ e_['u'] / e_['z'], d @ e_['v'] / e_['z']; r = np.hypot(u * .92, v); near = (np.linalg.norm(d, axis=1) < e_['z'] * 3) * 1.; c = mix(c, X_('#8db4f6'), smooth(2.1, 1.1, r) * near * .30); c = mix(c, X_('#141a56'), smooth(1.14, 1.00, r) * near * .55)
     dm = np.min([np.linalg.norm(A - q, axis=1) for q in catmull(MO, 30)], 0); ml = smooth(.0060, .0018, dm); c = mix(c, X_('#141a56'), ml * .75); hm -= .004 * ml
     un_ = (1 - face) * smooth(.10, .20, P[:, 1]) * (1 - ear) * (1 - hd * smooth(.0, .06, z)); hs = noise3(np.c_[P[:, 0] * 90, P[:, 1] * 8, P[:, 2] * 90], 1., 3); c = mix(c, ramp(['#0f0a30', '#2a1a70', '#4c36a4'], np.clip(.15 + 1.1 * (hs - .25), 0, 1)), un_ * .92); hm += .003 * un_ * hs
     low = smooth(.20, .03, P[:, 1]) * (1 - face); c = mix(c, ramp(['#1b2a78', '#2f55b0', '#5fa4d8'], low), low * .85); g = np.exp(-(np.linalg.norm(P - HT, axis=1) / .11) ** 2) * hd; c = mix(c, X_('#8ffbe2'), g * .5); em += LAMP * (.25 * g)[:, None]; return c, hm, ro, em

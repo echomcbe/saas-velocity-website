@@ -28,7 +28,7 @@ def shrink(at, k, i0): K.nail[i0:] = [(bn, at + (p - at) * k, d, n, r * k) for b
 K.nail = []; borrow(G_, 'leaf_04', 'fist'); b_ = b; b = Small(W_, .50); HS, HD, HF, GRIP = fist('fcR', W_, V(-.04, -1, .04), V(.06, .1, 1.)); GRIP = W_ + (GRIP - W_) * .50; shrink(W_, .50, 0); i0 = len(K.nail); FP = V(F_[0], 0, F_[2]); b = Small(FP, .56); stretch(G_, 'leaf_04', 'fd = unit(V(.50, 0, 1.))', '# ------------------------------------------------------------------ head'); shrink(FP, .56, i0); b = b_
 # ------------------------------------------------------------------ head: a high round skull, a small face low in it, a short soft muzzle
 c, e = K._c, K._e; K.nz = .22; K.nos = []
-e('head', (0, .065, -.040), (.232, .222, .222), .06); e('head', (0, -.010, .085), (.172, .150, .112), .06); c('head', (.026, .066, .184), (.140, .050, .140), .024, .026, .045); e('head', (.105, -.078, .085), (.066, .066, .072), .045)
+e('head', (0, .065, -.040), (.232, .222, .222), .06); e('head', (0, -.010, .085), (.172, .150, .112), .06); c('head', (.050, .080, .170), (.142, .056, .136), .016, .024, .050); e('head', (.105, -.078, .085), (.066, .066, .072), .045)
 e('head', (0, -.106, .158), (.096, .062, .082), .045); e('head', (0, -.050, .208), (.024, .017, .020), .012); e('head', (.020, -.056, .204), (.018, .015, .020), .010); e('jaw', (0, -.158, .138), (.074, .034, .080), .040); e('jaw', (0, -.150, .196), (.046, .020, .034), .020)
 b.cut('head', h(.019, -.064, .230), V(.0082, .0050, .014) * H, .005 * H, rot(20, 0, 26)); b.cut('head', h(.098, .002, .232), V(.070, .058, .040) * H, .028 * H, rot(0, 22)); b.ell('head', h(.095, .000, .146), V(.078, .070, .052) * H, .012 * H)
 K.my = lambda P: K.hc[1] + H * (-.134 - .006 * smooth(.02, .08, np.abs(P[:, 0]) / H))
@@ -61,9 +61,9 @@ SK = HC + V(0, .055, -.03) * H; ishead = lambda P: (np.linalg.norm(P - SK, axis=
 def boneat(P, N):
     o = np.where(P[:, 1] < .255, 'hips', np.where(P[:, 1] < .395, 'spine', 'chest')).astype(object); bd = np.full(len(P), 1.12)
     for n, a, c_, r in NEAR: d = seg(P, a, c_) / r; m = (d < bd) & (P[:, 0] > .09); o[m] = n; bd = np.where(m, d, bd)
-    o[ishead(P)] = 'head'; return o.astype(str)
+    far = np.stack([seg(P, a, c_) / r for _, a, c_, r in NEAR], 1); out = (P[:, 0] > .205) & (bd >= 1.12); o[out] = np.array([q[0] for q in NEAR], object)[far[out].argmin(1)]; o[ishead(P)] = 'head'; return o.astype(str)
 def facearea(P): q = (P - HC) / H; return np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(0, -.045, .140)) / V(.170, .150, .20), axis=1)
-def keep(P, N): return ((facearea(P) > 1.0 + .20 * (P[:, 1] > HC[1] - .03 * H)) | (P[:, 2] < HC[2] - .02)) & (seg(P, W_, W_ + HD * .12) > .062) & (np.linalg.norm((P - FP - V(.02, .035, .05)) * V(1, 1, .9), axis=1) > .098) & (P[:, 1] > .030) & ~((np.linalg.norm((P - V(0, .315, .13)) / V(.085, .115, .10), axis=1) < 1.) & (P[:, 2] > .08))
+def keep(P, N): return ((facearea(P) > 1.0 + .20 * (P[:, 1] > HC[1] - .03 * H)) | (P[:, 2] < HC[2] - .02)) & (seg(P, W_, W_ + HD * .12) > .078) & (np.linalg.norm((P - FP - V(.035, .035, .07)) * V(1, 1, .72), axis=1) > .104) & (P[:, 1] > .030) & ~((np.linalg.norm((P - V(0, .315, .13)) / V(.085, .115, .10), axis=1) < 1.) & (P[:, 2] > .08))
 def flow(P, N):
     q = P - HC; hd = ishead(P); d = np.c_[P[:, 0] * .9, -1. + 0 * P[:, 0], P[:, 2] * .8]; r_ = np.c_[q[:, 0] * 1.2, q[:, 1] * 1.0 - .02, q[:, 2] * .4 - .10]; d = np.where(hd[:, None], r_ * 5, d); arm = (seg(P, S_, E_) < .075) | (seg(P, E_, W_) < .062); return np.where((arm & ~hd)[:, None], (W_ - S_) * 3 + V(.1, -.2, 0), d)
 pelt(K, [0, .02, -.32], [.66, 1.05, .36], keep, flow, lambda P, N: np.where(ishead(P), .050 + .020 * smooth(1.0, 1.4, facearea(P)), .058), lambda P, N: np.where(ishead(P), .0205, .0225), boneat, lambda P, N: np.full(len(P), 'fuzz'), lift=.42, width=.150, sag=.10)
@@ -81,7 +81,7 @@ def m_ring(A, N, q, P): a = hq(q); d = np.linalg.norm((a - V(.092, .004, .16)) /
 def m_muz(A, N, q, P): a = hq(q); d = np.linalg.norm((a - V(0, -.112, .170)) / V(.100, .066, .110), axis=1); return smooth(1.14, .82, d) * .75, mix(X('#a58ae0'), X('#c8b0f4'), smooth(.3, .8, noise3(P, 24., 3))), 0.
 def m_mouth(A, N, q, P): a = np.abs(q[:, 0]); return smooth(.0052, .0018, np.abs(P[:, 1] - K.my(P)) / H / np.interp(a, [0, .05, .080], [1., .85, .30])) * smooth(.086, .072, a) * (q[:, 2] > .09), '#2c1650', 0.
 def nostril(A, N, q, P): return smooth(1.15, .75, np.linalg.norm((hq(q) - V(.019, -.063, .224)) / V(.0092, .0066, .020), axis=1)), '#241040', 0.
-def m_hand(A, N, q, P): d = np.minimum(seg(A, W_, W_ + HD * .12) - .058, np.linalg.norm((A - FP - V(.02, .035, .05)) * V(1, 1, .9), axis=1) - .094); return smooth(.012, -.008, d + .02 * (noise3(P, 40., 2) - .5)), mix(X('#4a2f88'), X('#7a5abc'), smooth(.2, .8, noise3(P, 22., 3))), 0.
+def m_hand(A, N, q, P): d = np.minimum(seg(A, W_, W_ + HD * .12) - .058, np.linalg.norm((A - FP - V(.035, .035, .07)) * V(1, 1, .72), axis=1) - .102); return smooth(.012, -.008, d + .02 * (noise3(P, 40., 2) - .5)), mix(X('#4a2f88'), X('#7a5abc'), smooth(.2, .8, noise3(P, 22., 3))), 0.
 K.coat('#e8641e', '#e8641e', '#e8641e', 'bare', .05, .8, tone=.06, gap=.3, nose=None, mouthc='#2c1650', marks=[base, m_belly, m_hand, m_face, m_ring, m_muz, m_mouth, nostril])
 skin0, pal0 = K._skin, K._pal
 def skin(P, N): c_, hm, ro, em = skin0(P, N); g = noise3(P, 90., 3) - .5; return c_ * (1 + .22 * g)[:, None], hm + .0022 * g, ro * 0 + .70, em

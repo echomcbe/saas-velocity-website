@@ -36,7 +36,7 @@ async function boot() {
     g.input.end();
   };
   g.draw = () => { if (g.post) g.post.render(g.scene, g.camera); else { renderer.setRenderTarget(null); renderer.render(g.scene, g.camera); } };
-  renderer.setAnimationLoop((now) => { const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; if (g.manual) return; g.step(dt); try { g.draw(); } catch (e) { failed.draw = (failed.draw || 0) + 1; if (failed.draw < 3) report(e, 'draw'); } });
+  renderer.setAnimationLoop((now) => { const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000 || 0.016)); /* the first picture can begin before `last`: never let time run backwards */ last = now; if (g.manual) return; g.step(dt); try { g.draw(); } catch (e) { failed.draw = (failed.draw || 0) + 1; if (failed.draw < 3) report(e, 'draw'); } });
   setInterval(() => { if (g.ready && !g.paused && !g.combat.boss) g.save.write(); }, 30000); addEventListener('pagehide', () => g.save.write());
 }
 

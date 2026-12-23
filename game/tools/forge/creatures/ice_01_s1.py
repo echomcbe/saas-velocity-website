@@ -96,7 +96,7 @@ def coatcol(P, N):
     wob = np.stack([noise3(A + k * 3.1, 22., 3) - .5 for k in range(3)], 1) * .050; d, j = ST.query((A + wob) * V(1, 1, 1), workers=-1); s1 = smooth(1.45, .35, d / SR[j]); s2 = smooth(2.2, .8, d / SR[j]); body = smooth(.33, .40, q); ta = tailat(P); c = mix(c, SMUDGE, (.62 * s1 + .16 * s2) * body * (ta == 0))
     bd = smooth(.15, .85, .5 + .5 * np.cos(ta * 6.283 * 6.5 + (noise3(P, 14., 2) - .5) * 3.2)) * smooth(.04, .10, ta) * smooth(.90, .74, ta) * (.45 + .55 * smooth(-.4, .5, N[:, 1] - N[:, 2] * .4)); c = mix(c, SMUDGE, .82 * bd); return mix(c, ramp(['#dfe5ff', '#b3c6ff', '#b4ecff', '#ffffff'], (ta - .72) / .28), smooth(.70, .92, ta))
 LIPS = fline([(-.016, -.117), (.004, -.1245), (.024, -.1335), (.044, -.1350), (.060, -.1285)], .0038)          # a kitten's closed mouth: one fine line on the fur
-exec(use('def furpaint', '# ================= pose', ('c = mix(c, INK, lip * .92)', "c = mix(c, X_('#4a4f9a'), LIPS(Q) * F * .85)"), ("c = mix(c, X_('#1f2470'), ins)", ''), ("X_('#5a5fc8'), so * .62", "X_('#8f94dc'), so * .40")))
+exec(use('def furpaint', '# ================= pose', ('c = mix(c, INK, lip * .92)', "c = mix(c, X_('#4a4f9a'), LIPS(Q) * F * .85)"), ("c = mix(c, X_('#1f2470'), ins)", '0'), ("X_('#5a5fc8'), so * .62", "X_('#8f94dc'), so * .40")))
 K.coat('#a99cf0', '#dfe2ff', '#ffffff')
 # ================= pose: he has seen the snowflake above his nose and lifts one paw
 exec(use('def step', 'K.pose ='))

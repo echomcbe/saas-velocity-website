@@ -61,6 +61,13 @@ export function material(vs, fs, o = {}) {
   });
 }
 
+/** Draws programs a few times unseen as soon as the world is drawn, so that none has to be built in the middle of a fight, just when somebody should dodge. mats: materials for skinned bodies, whose numbers stand on "nothing to see". They must stay alive, or the program is thrown away again */
+export function rehearse(parent, mats) {
+  const g = new THREE.BufferGeometry(), z = (n) => new THREE.Float32BufferAttribute(new Float32Array(n * 3), n); g.setAttribute('position', z(3)); g.setAttribute('normal', z(3)); g.setAttribute('uv', z(2)); g.setAttribute('skinIndex', z(4)); g.setAttribute('skinWeight', z(4)); const bone = new THREE.Bone(), sk = new THREE.Skeleton([bone]), box = new THREE.Box3(new THREE.Vector3(-1, -1, -1), new THREE.Vector3(1, 1, 1)), ball = new THREE.Sphere(new THREE.Vector3(), 1), all = [];
+  for (const m of mats) { const s = new THREE.SkinnedMesh(g, m); s.bind(sk, new THREE.Matrix4()); s.boundingBox = box; s.boundingSphere = ball; s.frustumCulled = false; s.name = 'fx-warm'; s.renderOrder = 1; let n = 0; s.onAfterRender = () => { if (++n > 4) s.visible = false; }; parent.add(s); all.push(s); }
+  return () => { for (const s of all) s.removeFromParent(); g.dispose(); sk.dispose(); };
+}
+
 /** Instances live in one interleaved buffer. Slots are reused when their time is up; `ring` pools simply go round. */
 export class Pool {
   constructor(parent, base, vecs, cap, mat, { order = 20, ring = false, name = 'fx' } = {}) {

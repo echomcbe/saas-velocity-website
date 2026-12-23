@@ -1,6 +1,6 @@
 // What touches the whole picture: shake, flashes, slow motion, moving lights, damage numbers and after-images.
 import * as THREE from 'three';
-import { Pool, material, quad, U, VERT, FRAG } from './gpu.js';
+import { Pool, material, quad, U, VERT, FRAG, rehearse } from './gpu.js';
 
 // ---------- numbers
 const CHARS = '0123456789+-!?.,:%×/ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\' '; const COL = 10, ROW = 8;
@@ -41,17 +41,17 @@ export class Lights {
 
 // ---------- flash over the picture, heavier at the edges so the middle stays readable
 export class Flash {
-  constructor(parent) { this.u = { uC: { value: new THREE.Color() }, uA: { value: new THREE.Vector2() } }; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); const m = material('', '', { uniforms: this.u, depthTest: false }); m.vertexShader = VERT + 'varying vec2 vP; void main(){ vP=position.xy; gl_Position=vec4(position.xy,0.,1.); }'; m.fragmentShader = FRAG + 'uniform vec3 uC; uniform vec2 uA; varying vec2 vP; void main(){ float r=length(vP)*.72; float a=uA.x*mix(.35,1.,smoothstep(.1,1.,r)); put(uC,a,uA.y); }'; this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 90; this.mesh.visible = false; this.mesh.name = 'fx-flash'; parent.add(this.mesh); this.t = 0; this.T = 1; this.a = 0; }
+  constructor(parent) { this.u = { uC: { value: new THREE.Color() }, uA: { value: new THREE.Vector2() } }; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); const m = material('', '', { uniforms: this.u, depthTest: false }); m.vertexShader = VERT + 'varying vec2 vP; void main(){ vP=position.xy; gl_Position=vec4(position.xy,0.,1.); }'; m.fragmentShader = FRAG + 'uniform vec3 uC; uniform vec2 uA; varying vec2 vP; void main(){ float r=length(vP)*.72; float a=uA.x*mix(.35,1.,smoothstep(.1,1.,r)); put(uC,a,uA.y); }'; this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 90; this.warm = 0; this.mesh.onAfterRender = () => { this.warm++; }; this.mesh.name = 'fx-flash'; parent.add(this.mesh); this.t = 0; this.T = 1; this.a = 0; }
   add(col, amount, time, light) { if (this.t > 0 && this.a * (this.t / this.T) > amount) return; this.u.uC.value.setRGB(col[0], col[1], col[2]); this.a = amount; this.t = this.T = Math.max(0.03, time); this.u.uA.value.y = light; }
-  update(dt) { if (this.t <= 0) { this.mesh.visible = false; return; } this.t -= dt; const k = Math.max(0, this.t / this.T); this.u.uA.value.x = this.a * k * k; this.mesh.visible = k > 0; }
+  update(dt) { if (this.t <= 0) { this.u.uA.value.x = 0; this.mesh.visible = this.warm < 4; return; } this.t -= dt; const k = Math.max(0, this.t / this.T); this.u.uA.value.x = this.a * k * k; this.mesh.visible = k > 0; }
   dispose() { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
 }
 
 // ---------- the light goes for a moment. Drawn behind the effects and in front of the world, so what glows stays bright
 export class Dim {
-  constructor(parent) { this.u = { uC: { value: new THREE.Color() }, uA: { value: 0 } }; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); const m = material('', '', { uniforms: this.u, depthTest: false }); m.vertexShader = VERT + 'varying vec2 vP; void main(){ vP=position.xy; gl_Position=vec4(position.xy,0.,1.); }'; m.fragmentShader = FRAG + 'uniform vec3 uC; uniform float uA; varying vec2 vP; void main(){ float r=length(vP)*.72; put(uC,uA*mix(.72,1.,smoothstep(.1,1.,r)),0.); }'; this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 8; this.mesh.name = 'fx-dim'; this.mesh.visible = false; this.mesh.matrixAutoUpdate = false; parent.add(this.mesh); this.t = this.T = this.a = this.now = 0; }
+  constructor(parent) { this.u = { uC: { value: new THREE.Color() }, uA: { value: 0 } }; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); const m = material('', '', { uniforms: this.u, depthTest: false }); m.vertexShader = VERT + 'varying vec2 vP; void main(){ vP=position.xy; gl_Position=vec4(position.xy,0.,1.); }'; m.fragmentShader = FRAG + 'uniform vec3 uC; uniform float uA; varying vec2 vP; void main(){ float r=length(vP)*.72; put(uC,uA*mix(.72,1.,smoothstep(.1,1.,r)),0.); }'; this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 8; this.mesh.name = 'fx-dim'; this.warm = 0; this.mesh.onAfterRender = () => { this.warm++; }; this.mesh.matrixAutoUpdate = false; parent.add(this.mesh); this.t = this.T = this.a = this.now = 0; }
   add(col, amount, time) { this.u.uC.value.setRGB(col[0], col[1], col[2]); this.a = Math.max(this.now, amount); this.t = 0; this.T = Math.max(0.3, time); }
-  update(dt) { if (!this.T) { this.mesh.visible = false; return; } this.t += dt; const u = this.t / this.T, to = u >= 1 ? 0 : this.a * (u < 0.45 ? 1 : 1 - (u - 0.45) / 0.55); this.now += (to - this.now) * Math.min(1, dt * 16); this.u.uA.value = this.now; if (u >= 1 && this.now < 0.004) this.T = this.now = 0; this.mesh.visible = this.now > 0.003; }
+  update(dt) { if (!this.T) { this.mesh.visible = this.warm < 4; return; } this.t += dt; const u = this.t / this.T, to = u >= 1 ? 0 : this.a * (u < 0.45 ? 1 : 1 - (u - 0.45) / 0.55); this.now += (to - this.now) * Math.min(1, dt * 16); this.u.uA.value = this.now; if (u >= 1 && this.now < 0.004) this.T = this.now = 0; this.mesh.visible = this.now > 0.003; }
   dispose() { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
 }
 
@@ -71,7 +71,7 @@ const GFS = /* glsl */`uniform vec3 uA_,uB_; uniform float uAge,uK,uAdd; varying
 void main(){ if(vGo>.55) discard; float f=1.-abs(dot(normalize(vN2),normalize(vV2))); float n=nz(vW2.xz*.13+vW2.y*.09).r; float a=(.34+.66*pow(f,1.2))*(1.-uAge*uAge)*smoothstep(uAge*1.1-.12,uAge*1.1+.1,n+.12)*uK; put(mix(uA_,uB_,pow(f,2.5)),a,uAdd); }`;
 const BALL = new THREE.Sphere(new THREE.Vector3(), 3), BOX = new THREE.Box3(new THREE.Vector3(-3, -3, -3), new THREE.Vector3(3, 3, 3)); // a frozen picture needs no real bounds: only the drawing order asks for them
 export class Ghosts {
-  constructor(fx, parent, max) { this.fx = fx; this.parent = parent; this.list = []; for (let i = 0; i < max; i++) { const u = { uA_: { value: new THREE.Color() }, uB_: { value: new THREE.Color() }, uAge: { value: 0 }, uK: { value: 1 }, uAdd: { value: 0.6 } }; const m = material('', '', { uniforms: u, side: THREE.FrontSide }); m.vertexShader = 'uniform float uT;\n' + GVS; m.fragmentShader = FRAG + GFS; this.list.push({ u, m, on: false, meshes: [], t0: 0, time: 1 }); } }
+  constructor(fx, parent, max) { this.fx = fx; this.parent = parent; this.list = []; for (let i = 0; i < max; i++) { const u = { uA_: { value: new THREE.Color() }, uB_: { value: new THREE.Color() }, uAge: { value: 0 }, uK: { value: 1 }, uAdd: { value: 0.6 } }; const m = material('', '', { uniforms: u, side: THREE.FrontSide }); m.vertexShader = 'uniform float uT;\n' + GVS; m.fragmentShader = FRAG + GFS; u.uK.value = 0; this.list.push({ u, m, on: false, meshes: [], t0: 0, time: 1 }); } if (max) this.warm = rehearse(parent, [this.list[0].m]); }
   add(root, A, B, time, add, k = 1) {
     if (!root?.isObject3D || !this.list.length) return; let G = this.list.find((q) => !q.on); if (!G) G = this.list.reduce((a, b) => (a.t0 < b.t0 ? a : b)); this._clear(G); let n = 0; root.updateWorldMatrix(true, true);
     root.traverseVisible((o) => { if (!o.isMesh || n > 5 || o.name.startsWith('fx-') || !o.geometry.attributes.normal || o.material?.userData?.noGhost) return; n++; let c; if (o.isSkinnedMesh) { c = new THREE.SkinnedMesh(o.geometry, G.m); const s = o.skeleton; s.update(); const bm = new Float32Array(s.boneMatrices); c.skeleton = { bones: s.bones, boneInverses: s.boneInverses, boneMatrices: bm, boneTexture: null, update() {}, computeBoneTexture() { THREE.Skeleton.prototype.computeBoneTexture.call(this); return this; }, dispose() { this.boneTexture?.dispose(); this.boneTexture = null; } }; c.boundingSphere = (o.boundingSphere || o.geometry.boundingSphere || BALL).clone(); c.boundingBox = BOX; c.computeBoundingSphere = c.computeBoundingBox = () => {}; c.bindMode = o.bindMode; c.bindMatrix.copy(o.bindMatrix); c.bindMatrixInverse.copy(o.bindMatrixInverse); c.updateMatrixWorld = function () { this.matrixWorldNeedsUpdate = false; }; } else c = new THREE.Mesh(o.geometry, G.m); c.matrixAutoUpdate = false; c.matrixWorldAutoUpdate = false; c.matrixWorld.copy(o.matrixWorld); c.frustumCulled = false; c.renderOrder = 17; c.name = 'fx-ghost'; this.parent.add(c); G.meshes.push(c); });
@@ -79,7 +79,7 @@ export class Ghosts {
   }
   _clear(G) { for (const m of G.meshes) { m.removeFromParent(); m.skeleton?.dispose?.(); } G.meshes.length = 0; G.on = false; }
   update() { for (const G of this.list) if (G.on) { const u = (this.fx.time - G.t0) / G.time; if (u >= 1) this._clear(G); else G.u.uAge.value = u; } }
-  dispose() { for (const G of this.list) { this._clear(G); G.m.dispose(); } }
+  dispose() { this.warm?.(); for (const G of this.list) { this._clear(G); G.m.dispose(); } }
 }
 
 // ---------- shake and slow motion. The offset is put on the camera just before drawing and taken off after, so nobody's camera code notices.

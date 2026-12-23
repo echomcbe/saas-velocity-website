@@ -71,7 +71,7 @@ def bend(path, bones, parts, **k):
     bi = {q[0]: i for i, q in enumerate(bones)}; v, w = parts[0]['v'], parts[0]['w'].copy(); nm = ['head', 'body0', 'body1', 'body2', 'body3', 'body4']; ii = [bi[q] for q in nm]; z = v[:, 2]; g, left = [], np.ones(len(z))
     for q, r in ((.36, .16), (.12, .15), (-.18, .15), (-.46, .14), (-.72, .13)): t = smooth(q - r, q + r, z); g.append(left * t); left = left * (1 - t)
     g.append(left); t = w[:, ii].sum(1, keepdims=True); w[:, ii] = t * np.stack(g, 1); near = np.nonzero(np.linalg.norm(np.c_[np.abs(v[:, 0]), v[:, 1:]] - V(.290, .635, .200), axis=1) < .24)[0]; far = np.linalg.norm(np.c_[np.abs(v[near, 0]), v[near, 1:]] - V(.290, .635, .200), axis=1); T_ = KD(v[near]); dd, kk = T_.query(v[near], k=48); gk = np.exp(-(dd / .024) ** 2); gk /= gk.sum(1, keepdims=True); wu = w[near]; fall = smooth(.24, .14, far)[:, None]
-    for _ in range(9): wu = lerp(wu, (wu[kk] * gk[..., None]).sum(1), fall)
+    for _ in range(18): wu = lerp(wu, (wu[kk] * gk[..., None]).sum(1), fall)
     w[near] = wu; parts[0]['w'] = w; withwater(path, bones, parts, **k)
 kit.write_glb = bend
 # ================= paint
@@ -89,7 +89,7 @@ def coat(A, N, q, P):
     tt = smooth(.34, .60, x); lc = mix(NAVY, ULTRA, smooth(.3, 1., tt)) * (1 + .3 * s1)[:, None]; lc = mix(lc, mix(ap, cream, .5), smooth(-.25, -.7, N[:, 1]) * .8); c = mix(c, lc, limb); em *= (1 - limb)[:, None]; bh = np.exp(-(((z - .330 - 3. * x * x) / .008) ** 2)) * smooth(.040, .026, x) * (y > .95); rel -= .005 * bh; c = mix(c, INK * .6, bh * .8)
     lb = smooth(.0090, .0035, np.abs(y - K.my(A))) * smooth(.40, .48, z); c = mix(c, X('#2a0f22'), lb * .92); rel -= .0060 * smooth(.016, .002, np.abs(y - K.my(A))) * smooth(.40, .48, z); em *= (1 - lb)[:, None]; K.rel = rel; K.limb = limb; K.wetf = smooth(.3, .45, z) * smooth(.6, .3, v); K.cut = np.ones(n); K.em_ = em; return np.ones(n), c, 0.
 K.coat('#040a16', '#081a33', '#fff1da', 'slick', .05, relief=.06, tone=.0, bellyw=.5, mouthc='#a34a4e', rough=.42, marks=[coat])
-K.pose = dict(root=[-.20, 0, .05], body0=[-.06, .10, 0], head=[-.08, .12, .08], body2=[.14, -.12, 0], body3=[.26, -.20, 0], body4=[.30, -.22, .05], flaR=[0, 0, .10], flaL=[0, 0, -.06], pfaR=[-.02, -.08, .22], pfbR=[0, 0, .12], pfaL=[.0, .15, -.20], fin=[-.05, 0, -.04])
+K.pose = dict(root=[-.20, 0, .05], body0=[-.06, .10, 0], head=[-.08, .12, .08], body2=[.14, -.12, 0], body3=[.26, -.20, 0], body4=[.30, -.22, .05], flaR=[0, 0, .10], flaL=[0, 0, -.06], pfaR=[-.02, -.05, .05], pfbR=[0, 0, .10], pfaL=[.0, .10, -.10], fin=[-.05, 0, -.04])
 from wonder import wonder
 wonder(K, trace='ripples', power=tuple(PW), reach=.24)
 K.save(res=.0050, tris=26000)

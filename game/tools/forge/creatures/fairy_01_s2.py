@@ -8,7 +8,7 @@ import sys, json, struct; sys.path.insert(0, os.path.join(os.path.dirname(os.pat
 from plans import *
 import kit as kit_, hero as hero_
 from PIL import Image
-from fairykit import borrow, pelt
+from fairykit import borrow, pelt, gleam
 from eyes import alive
 TAU = 2 * np.pi; D = np.radians; G_ = globals()
 borrow(G_, 'fairy_01', 'Moon', 'hx', 'rgb_')
@@ -45,7 +45,7 @@ b.cut('head', h(0, -.056, .292), np.array([.0020, .015, .014]) * H, .008 * H); b
 EYES['lune'] = [(-.69, -.12), (-.57, .30), (-.17, .57), (.27, .58), (.64, .31), (.71, -.08), (.47, -.47), (.02, -.61), (-.45, -.49)]; EYES['big'] = EYES['lune']
 K.look('lune', at=EA, look=EL, size=.0840, top='#1b0d4a', low='#e48ad0', tilt=ET_, lid=0, iris=(.02, -.01, .60), lash='#24162e')
 borrow(G_, 'fairy_01', 'moon_eye', 'lid', change={'moon_eye': [("    for hx_, hy_, a_, b_ in ((-.105, .195, .105, .090), (.20, -.105, .042, .036)):", "    for hx_, hy_, a_, b_ in ():"), ('/ .50; halo', '/ .58; halo'), ('/ .405; p', '/ .48; p'), ("['#ffc2d8', '#e09ad8', '#a56cc4', '#5f3a92', '#38205f']", "['#7a4a94', '#5a3680', '#3c2466', '#2a184c', '#22123e']"), ("hexc('#32184f'), c.shape", "hexc('#24162e'), c.shape"), ('up = .030 + .070 * smooth(-.10, .34, y) + .040 * smooth(.35, 1.05, x) * smooth(-.1, .3, y)', 'up = .030 + .030 * smooth(-.05, .40, y)')]})
-hero_.eye_paint = lambda x, y, shape, **k: (lambda q: alive(q[0], q[1], x, y, iris=(.03, .0, .58), pupil=(.82, .84), calm=1))(moon_eye(x, y, shape, **k))
+hero_.eye_paint = lambda x, y, shape, **k: (lambda q: gleam(*alive(q[0], q[1], x, y, iris=(.03, .0, .58), pupil=(.82, .84), calm=1, glint=0), x, y, size=(.100, .125), k=.74))(moon_eye(x, y, shape, **k))
 lid((0, 1, 2, 3, 4), .10, .0048, -.0012, .010)
 # ================================================================ ears: nearly as long as they will be, narrow, the wings still creased
 EP = [(.062, .124, -.050), (.098, .300, -.068), (.170, .540, -.105), (.256, .770, -.170), (.336, .960, -.240), (.392, 1.095, -.315), (.430, 1.190, -.390)]; EC = catmull([h(*p) for p in EP], 41); et = np.linspace(0, 1, 41); EW = PchipInterpolator([0, .07, .20, .38, .54, .68, .80, .90, .96, .99, 1], [.034, .040, .062, .104, .128, .126, .104, .070, .040, .016, .004]); EN = V(.36, .10, 1.); ET = unit3(np.gradient(EC, axis=0)); EN = unit3(EN - ET * (ET @ EN)[:, None]); ES = np.cross(ET, EN); ES = ES * np.sign(ES[20, 0]); par = 'head'
@@ -76,8 +76,8 @@ WW = PchipInterpolator([0, .10, .35, .65, .88, 1], [.010, .034, .062, .066, .040
 for j in range(24): u = (j + .5) / 24 * .92 + .04; i = int(u * 89); a = j * 2.4; o = WW[i] * (.2 + 1.3 * ((j * 7) % 11) / 11); sprite(WC[i] + S0[i] * o * np.cos(a) + N0[i] * (o * np.sin(a) * .8 + .02), (.013, .018, .015, .034, .016, .024)[j % 6], lambda t, u=u: wh(np.full_like(t, u)))
 # ---- light opens under her toes
 for n_, J in (('halof', FR), ('halob', BK)):
-    K.pair(n_, 'fc' if J is FR else 'bc', J[3])
-    for s in ((1,) if J is FR else ()): disc('ripple', J[3] * V(s, 0, 1) + V(0, -.012, .010), V(0, 1, 0), .120, [(n_ + ('R' if s > 0 else 'L'), np.ones(1))])
+    if J is FR: B('halofR', 'fcR', J[3])
+    for s in ((1,) if J is FR else ()): lathe(J[3] + V(0, -.010, .004), np.eye(3), [(.0060, 0), (.0040, .0040), (.0004, .0060)], [0, .5, 1], 'heart', 'halofR', 6); disc('ripple', J[3] * V(s, 0, 1) + V(0, -.012, .010), V(0, 1, 0), .120, [(n_ + ('R' if s > 0 else 'L'), np.ones(1))])
 # ---- her scut
 for sg, (y, z) in ((1, (.590, -.395)),): q, _ = K.hit(V(0, y, -.25), V(0, .25, -1.), .4); [down(q + V(dx, dy, .01), V(dx * 9, .55 + dy * 8, -1), .085, .024, 'hips', .75, abs(dx) > .001, m=9) for dx, dy in ((0, 0), (.016, -.012), (.012, .016))]
 # ---- short soft fur on head, throat and breast; on the haunch the skin itself carries the evening
@@ -118,10 +118,11 @@ K.coat('#fdf4f8', '#fffafc', '#fffdfd', 'fur', .028, .40, tone=.04, gap=.08, nos
 borrow(G_, 'fairy_01', 'euler', 'euler_m', 'turn', 'aim', 'plant')
 K.pose = dict(chest=[0, 0, 0], neck=[D(-4), D(8), D(5)], neck1=[0, D(8), D(4)], head=[D(4), D(12), D(-9)], eaaR=[D(-6), .05, D(-6)], eabR=[D(-6), 0, D(-6)], eacR=[D(-14), 0, D(-10)], eadR=[D(-20), 0, D(-8)], eaaL=[D(4), .10, D(16)], eabL=[D(10), .10, D(46)], eacL=[D(12), 0, D(42)], eadL=[D(8), 0, D(18)], orb0=[0, 0, D(14)])
 plant('f', FR, .020, 1); aim('f', FR, [(-.06, -.46, .88), (.05, -.90, -.42), (.04, -.86, -.10)], -1); plant('b', BK, .085, -1); plant('b', BK, .150, 1)
-for n_, s_ in (('f', 'R'), ('f', 'L'), ('b', 'R'), ('b', 'L')):
+for n_, s_ in (('f', 'R'),):
     G = np.eye(3)
     for q in 'abc': G = euler_m(K.pose[f'{n_}{q}{s_}']) @ G
     K.pose[f'halo{n_}{s_}'] = euler(G.T)
+from fairykit import follow; follow(K)      # the fur bends with the skin
 from wonder import wonder
 wonder(K, trace='blossoms', power='orb0', reach=.18)
 K.save(tris=38000)

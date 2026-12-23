@@ -79,7 +79,7 @@ hero.eye_paint = soft_eye; eyes0 = K._eyes
 def eyes(*a, **k):   # the eye lies on the skin all the way round, the brow never cuts into it
     from scipy.ndimage import gaussian_filter
     o = eyes0(*a, **k); e_ = K.dec[0]; v = np.array(o['v'], float); nx, ny = 49, 37; n = nx * ny; p = v[:n]; xy = np.c_[(p - e_['o']) @ e_['u'], (p - e_['o']) @ e_['v']] / e_['z']; dep = (K.drop(K.b.arrays(), p, e_['d']) - p) @ e_['d'] + .0030
-    top_ = np.interp(xy[:, 0], e_['shape'][:5, 0], e_['shape'][:5, 1]); w = 1. * (poly(xy[:, 0], xy[:, 1], e_['shape']) < .10); up = np.clip(dep, 0, .03) * w; up = np.maximum(up, gaussian_filter(up.reshape(ny, nx), 1.4).ravel())
+    top_ = np.interp(xy[:, 0], e_['shape'][:5, 0], e_['shape'][:5, 1]); w = 1. * (poly(xy[:, 0], xy[:, 1], e_['shape']) < .18); up = np.clip(dep, 0, .03) * w; up = np.maximum(up, gaussian_filter(up.reshape(ny, nx), 1.4).ravel())
     v[:n] += e_['d'] * up[:, None]; v[n:2 * n] += e_['d'] * V(-1, 1, 1) * up[:, None]; f = np.asarray(o['f']); far = np.tile(poly(xy[:, 0], xy[:, 1], e_['shape']), 2) > .16; return dict(o, v=v, f=f[~far[f].all(1)], rough=.85)   # nothing of the clear border is kept
 K._eyes = eyes
 K.freeze()
@@ -190,7 +190,7 @@ for i, th in enumerate(np.radians(np.linspace(80, -58, 11))):   # a mane that co
     for k in range(2): t_ = th + .06 * k; p, n = K.hit(h(np.cos(t_) * .20, -.03 + np.sin(t_) * .20, -.05), V(np.cos(t_), np.sin(t_), -.35 - .5 * k), .6); lock(p, n, V(np.cos(t_) * 1.1 + .25, .55 * np.sin(t_) - .45, -.25), np.interp(i, [0, 4, 10], [.30, .42, .28]) * rr.uniform(.8, 1.2), .034 * rr.uniform(.8, 1.2), tone(), 'head', True, rr.uniform(-.8, .8), .55, .020)
 
 for i, (yq, zq, L_) in enumerate(((-.246, .040, .36), (-.244, .080, .38), (-.238, .120, .36), (-.232, .160, .32), (-.224, .196, .26))):   # the beard parts over the throat, so that the light can come out
-    for k in range(6): x = .030 + (k + .5 * (i % 2)) * .0185; p, n = K.hit(h(x * .9, yq + .05, zq - .02), V(x * 2.2, -1, .28 + .15 * i), .3); lock(p, n, V(.18 + x * 2.6, -1., .10), L_ * (.62 + 3.6 * x) * rr.uniform(.8, 1.15), .0230 * rr.uniform(.85, 1.2), 'beard', 'jaw', True, rr.uniform(-.7, .7), .10, .008 + .004 * i, 'hair', 7)
+    for k in range(6): x = .030 + (k + .5 * (i % 2)) * .0185; p, n = K.hit(h(x * .9, yq + .05, zq - .02), V(x * 2.2, -1, .28 + .15 * i), .3); lock(p - n * .010, unit(V(x * 4., .12, 1.)), V(.05 + x * 1.5, -1., .10), L_ * (.62 + 3.6 * x) * rr.uniform(.75, 1.2), .0260 * rr.uniform(.8, 1.2), 'beard', 'jaw', True, rr.uniform(-.45, .45), .10, .008 + .004 * i, 'hair', 7)   # every lock hangs straight down, none crosses another
 for i in range(6): yq = lerp(-.25, -.19, i / 5); p, n = K.hit(h(.10, yq, .02), V(1, -.35, -.1), .4); lock(p, n, V(.25, -1., -.05), .28 * rr.uniform(.8, 1.2), .022, 'beard', 'head', True, rr.uniform(-.6, .6), .15, .016, 'hair')
 lay()
 # ------------------------------------------------------------------ the ring: a collar of three branches, woven over and under, closed by one ripe fig

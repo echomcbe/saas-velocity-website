@@ -120,6 +120,7 @@ def m_throat(A, N, q, P): d = BT - P; r = np.linalg.norm(d, axis=1); return smoo
 K.coat('#3a6ae6', '#5cb8fa', '#edf3ff', 'feather', .022, .3, tone=.06, gap=.08, nose=None, mouthc='#2a3184', marks=[m_tint, m_legs, m_rim, m_throat])
 # ================================================================ the pose: leaning back, throat out, one long high note
 K.pose = POSE
+from fairykit import follow; follow(K)      # the fur bends with the skin
 from wonder import wonder
 wonder(K, trace='ripples', power='note', reach=.14)
 K.save(tris=26000)

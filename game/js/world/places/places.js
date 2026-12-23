@@ -13,6 +13,7 @@ import { Solids } from './solids.js';
 import { Finds } from './finds.js';
 import { Puffs } from './puffs.js';
 import { build } from './build.js';
+import { BAKED } from './far/index.js';
 import { Indoor } from './indoor.js';
 import { ground as isleGround, isleTop } from './isles.js';
 import { ISLES } from '../layout.js';
@@ -22,7 +23,7 @@ import { G as WG } from '../gfx.js';
 const TIER = { low: { k: .7, reach: [700, 110, 25], lights: 0, feed: 2, puffs: 8 }, medium: { k: 1, reach: [900, 170, 75], lights: 2, feed: 3, puffs: 20 }, high: { k: 1.25, reach: [1200, 260, 120], lights: 3, feed: 4, puffs: 32 } };
 const clear = (d) => Math.min(4, Math.max(2.1, d)); // metres in front of the camera that are kept free
 export class Places {
-  constructor(game, world) { this.g = game; this.world = world; this.tier = TIER[game.quality?.name] || TIER.medium; this.on = new Map(); this.far = new Map(); this.jobs = new Map(); this.n = 0; this.t = 0; this.gates = {}; this.gateGoal = {}; this.all = PLACES.map((p) => ({ ...p })); this.root = new THREE.Group(); this.root.name = 'places'; this.lamps = []; this.night = 0; this.pick = 0; }
+  constructor(game, world) { this.g = game; this.world = world; this.tier = TIER[game.quality?.name] || TIER.medium; this.on = new Map(); this.far = new Map(); this.jobs = new Map(); this.n = 0; this.t = 0; this.gates = {}; this.gateGoal = {}; this.all = PLACES.map((p) => ({ ...p, far: p.far || (BAKED.has(p.id) ? 1 : 0) })); this.root = new THREE.Group(); this.root.name = 'places'; this.lamps = []; this.night = 0; this.pick = 0; }
   async init() {
     const g = this.g; g.scene.add(this.root); this.M = await makeMaterials(g.renderer, g.quality); this.U = this.M.U; this.U.uGate.value.fill(0); this.indoor = new Indoor(this); this.indoor.init(); this.puffs = new Puffs(this.M, this.tier.puffs); this.root.add(this.puffs.mesh);
     try { this.worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); this.worker.onmessage = (e) => { const { n, r, err } = e.data; const j = this.jobs.get(n); if (!j) return; this.jobs.delete(n); if (err) { report(err, 'place ' + (j.job.file || 'room ' + j.job.room?.place)); j.done(null); } else j.done(r); }; this.worker.onerror = (e) => { e.preventDefault?.(); this.alone(); }; } catch (e) { this.worker = null; }

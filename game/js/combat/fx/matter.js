@@ -3,10 +3,11 @@
 //   fall…    water that falls: white threads run down
 //   run…     collars of foam run down, one below the other
 //   film…    a thin skin of water: ripples go over it, a breath of rainbow in the edges
+//   page     signs painted on the skin can leave it for a moment (Corvellum): info.wonder.u.uPg, up to three places: x, y, z in the rest pose, how empty (1 empty, on the way to 0 the sign writes itself back from top to bottom)
 //   slosh…   lags behind when the creature moves and swings back (water in a pouch, soup in a pot); the lowest edge of each piece stays where it is
 // All of it is done on the graphics side; only slosh… costs a few numbers per creature. The far model has none of it.
 import * as THREE from 'three';
-const OWN = { fire_07: { steam_fire: 'flare' } }, KIND = /^(flare|fall|run|film|slosh)(?=[_\d.]|$)/i;
+const OWN = { fire_07: { steam_fire: 'flare' }, magic_03: { skin: 'page' } }, KIND = /^(flare|fall|run|film|slosh)(?=[_\d.]|$)/i;
 /** how the matter of this material moves, or '' */
 export const moveOf = (id, name) => { const n = name || ''; return OWN[String(id).split('@')[0]]?.[n] || (KIND.exec(n) || [''])[0].toLowerCase(); };
 
@@ -25,6 +26,7 @@ const VERT = {
   slosh: ['#include <skinning_vertex>', 'transformed+=uMv.xyz*aMl*aMl;'],
   film: ['#include <skinning_vertex>', '{ vec3 mq=(transformed-uWZ.xyz)*uWZ.w; transformed+=normalize(objectNormal)*(sin(mq.y*31.-uWM.w*2.3)+sin(mq.x*27.+mq.z*19.+uWM.w*1.7))*.0022/uWZ.w; }'],
 };
+const PAGE = { r: 0.078, paper: 'vec3(.939,.840,.631)' };
 const FRAG = {
   fall: 'float m1=crN(vec3(mq.x*34.,mq.y*4.+uWM.w*1.5,mq.z*34.)),m2=crN(vec3(mq.x*71.,mq.y*9.+uWM.w*2.3,mq.z*71.)); float mf=smoothstep(.52,.80,m1*.62+m2*.46);',
   run: 'float mb=fract(mq.y*5.+uWM.w*.32+crN(mq*8.)*.35),m2=crN(vec3(mq.x*48.,mq.y*20.+uWM.w*1.4,mq.z*48.)); float mf=smoothstep(.0,.05,mb)*smoothstep(.34,.05,mb)*smoothstep(.22,.62,m2+.25*smoothstep(.16,.04,mb));',
@@ -33,6 +35,13 @@ const FRAG = {
 FRAG.slosh = FRAG.film;
 /** writes the movement into the shader of a creature (called by dress in wonder.js, after its own lines) */
 export function moving(s, kind) {
+  if (kind === 'page') {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPg; uniform vec4 uPgA;').replace('#include <skinning_vertex>', '#include <skinning_vertex>\nvPg=(bindMatrix*vec4(position,1.)).xyz*uPgA.w+uPgA.xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPg; uniform vec4 uPg[3];').replace('#include <color_fragment>', `#include <color_fragment>
+ float pgK=0.,pgL=0.; for(int i=0;i<3;i++){ vec4 g=uPg[i]; if(g.w<=0.) continue; vec3 d=(vPg-g.xyz)/${PAGE.r}; float in_=smoothstep(1.,.86,length(d)),line=g.w*2.5-1.25; pgK=max(pgK,in_*smoothstep(-.06,.06,line-d.y)); pgL=max(pgL,in_*exp(-abs(d.y-line)*9.)*step(g.w,.999)); } diffuseColor.rgb=mix(diffuseColor.rgb,${PAGE.paper},pgK);`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance=totalEmissiveRadiance*(1.-pgK)+vec3(1.,.72,.36)*pgL*1.4;');
+    return;
+  }
   const V = VERT[kind], f = FRAG[kind]; if (V) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + (kind === 'film' ? '' : 'attribute vec4 aMv; attribute float aMl;\n') + 'uniform vec4 uMv;').replace(V[0], V[0] + '\n' + V[1]);
   if (f) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{ vec3 mq=(vCr-uWZ.xyz)*uWZ.w; ${f} outgoingLight=mix(outgoingLight,outgoingLight*1.7+vec3(.9,1.,1.05)*dot(outgoingLight,vec3(.33))*.8,clamp(mf,0.,1.)); diffuseColor.a=max(diffuseColor.a,min(1.,mf)*.92*step(.02,diffuseColor.a)); }\n#include <opaque_fragment>`);
 }
@@ -46,6 +55,13 @@ export class Slosh {
     q.subVectors(p, this.at).divideScalar(dt); this.at.copy(p); const pull = q.clone().sub(this.sp); this.sp.copy(q); const lim = this.size * 6; if (pull.length() > lim) pull.setLength(lim); this.v.addScaledVector(pull, -0.35); for (let n = Math.ceil(dt / 0.02), h = dt / n; n > 0; n--) { this.v.addScaledVector(this.x, -46 * h).multiplyScalar(Math.exp(-2.6 * h)); this.x.addScaledVector(this.v, h); }
     const top = this.size * 0.09; if (this.x.length() > top) { this.x.setLength(top); this.v.multiplyScalar(0.7); } p.copy(this.x).transformDirection(m.copy(this.root.matrixWorld).invert()).multiplyScalar(this.x.length() / (this.root.matrixWorld.getMaxScaleOnAxis() || 1)); this.out.set(p.x, p.y * 0.4, p.z, 0);
   }
+}
+/** Parts that jump one step when their owner strikes and creep back: the wave of rock over Ratelgar. way: metres, in the space of the creature (x right, y up, z forward) */
+const SLIP = { earth_07: { bone: 'veil0', way: [0, -0.07, 0.19] } };
+export function slips(info, root, bones) {
+  const L = SLIP[info.key], b = L && bones.find((q) => q.name === L.bone); if (!b) return null; const own = bones.map((q, k) => { while (q && q !== b && q.isBone) q = q.parent; return q === b ? k : -1; }).filter((k) => k >= 0), o = { x: 0, from: 0, t: 99, way: L.way, go() { this.from = this.x; this.t = 0; }, step(dt) { if (this.t > 4) return; this.t += dt; const u = this.t; this.x = u < 0.1 ? this.from + (1.12 - this.from) * (u / 0.1) : u < 0.22 ? 1.12 - 0.12 * (u - 0.1) / 0.12 : u < 1 ? 1 : Math.max(0, 1 - (u - 1) / 2.4); if (u >= 1) this.x *= this.x * (3 - 2 * this.x); } };
+  for (const sk of new Set(info.meshes.map((q) => q.skeleton))) { const base = sk.update; sk.update = function () { base.call(this); if (o.x < 1e-3) return; p.set(o.way[0], o.way[1], o.way[2]).multiplyScalar(o.x).applyMatrix4(root.matrixWorld).sub(q.setFromMatrixPosition(root.matrixWorld)); const D = this.boneMatrices; for (const k of own) { D[k * 16 + 12] += p.x; D[k * 16 + 13] += p.y; D[k * 16 + 14] += p.z; } if (this.boneTexture) this.boneTexture.needsUpdate = true; }; }
+  return o;
 }
 /** the bone that carries most of a mesh */
 export function carrier(mesh) { const J = mesh.geometry.attributes.skinIndex, W = mesh.geometry.attributes.skinWeight, n = new Map(); if (!J) return null; for (let i = 0; i < J.count; i += 3) { let k = 0; for (let c = 1; c < 4; c++) if (W.getComponent(i, c) > W.getComponent(i, k)) k = c; const j = J.getComponent(i, k); n.set(j, (n.get(j) || 0) + 1); } return mesh.skeleton.bones[[...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0]; }

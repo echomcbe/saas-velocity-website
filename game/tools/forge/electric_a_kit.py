@@ -234,7 +234,7 @@ def softcloud(segs, W, Hh, pal=('#15143a', '#2c2a66', '#4f4a9a', '#8f88d0', '#dc
     lit = 0
     for s_, k in ((.005, .26), (.016, .34), (.060, .40)): h = g(Z, s_); gy, gx = np.gradient(h, m); L = np.array(sun) / np.linalg.norm(sun); lit = lit + k * ((-gx * L[0] - gy * L[1] + L[2]) / np.sqrt(1 + gx * gx + gy * gy))
     ao = np.clip((Z - g(Z, .045)) / (puff * .55), -1, 1); lit = np.clip(.30 + .52 * lit + .34 * ao + .22 * (Y / Hh - .55) + .30 * q(6., 40., 4) + .16 * q(26., 70., 3), 0, 1); lit = g(lit, .0030)
-    M = (Z > 0) * 1.; low = np.clip((foot * Hh * 1.6 - Y) / (foot * Hh * 1.6), 0, 1); tn = q(9., 60., 5); al = lerp(smooth(.18, .88, g(M, .026) + .55 * tn), smooth(.25, .98, g(M, .065) + .7 * tn), np.clip(low * 1.6 + .5 * smooth(.02, .20, q(2.2, 80., 2)), 0, 1)); al = al * (1 - .45 * low ** 1.5)
+    M = (Z > 0) * 1.; low = np.clip((foot * Hh * 1.6 - Y) / max(foot * Hh * 1.6, 1e-6), 0, 1) * (foot > 0); tn = q(9., 60., 5); al = lerp(smooth(.18, .88, g(M, .026) + .55 * tn), smooth(.25, .98, g(M, .065) + .7 * tn), np.clip(low * 1.6 + .5 * smooth(.02, .20, q(2.2, 80., 2)), 0, 1)); al = al * (1 - .45 * low ** 1.5)
     if torn:   # the underside is torn into curtains that hang and thin out
         sk_ = smooth(.40, .66, noise3(np.stack([X.ravel() * 15 + seed * 5., Y.ravel() * 1.1 + 2 * q(2., 3., 2).ravel(), 0 * X.ravel()], 1), 1., 3)).reshape(X.shape); a0, l0 = al.copy(), lit.copy(); ln = torn * (.55 + .9 * noise3(np.stack([X.ravel() * 9, 0 * X.ravel(), 0 * X.ravel() + seed], 1), 1., 2)).reshape(X.shape)
         for k in range(1, 25): h_ = int(k / 24 * torn * 1.45 / m); a_ = np.zeros_like(al); a_[:ny - h_] = a0[h_:]; l_ = np.zeros_like(al); l_[:ny - h_] = l0[h_:]; f_ = np.clip(1 - k / 24 * torn * 1.45 / np.maximum(ln, 1e-3), 0, 1) ** .8 * sk_ * .8 * a_; up_ = f_ > al; al = np.where(up_, f_, al); lit = np.where(up_, l_ * .80, lit)
@@ -246,3 +246,8 @@ def softcloud(segs, W, Hh, pal=('#15143a', '#2c2a66', '#4f4a9a', '#8f88d0', '#dc
     al = al * smooth(0, .02, X / W) * smooth(1, .98, X / W) * smooth(0, .02, Y / Hh) * smooth(1, .98, Y / Hh)
     def paint(u, v): p = [np.clip(v, 0, 1) * ny - .5, np.clip(u, 0, 1) * nx - .5]; at_ = lambda a: mc(a, p, order=1, mode='nearest'); return np.stack([at_(c[..., i]) for i in range(3)], 1), np.stack([at_(e[..., i]) for i in range(3)], 1), np.clip(at_(al), 0, 1)
     return paint
+def veins(bolts, hot='#5aa0ff', core=.008):
+    """inner= for softcloud(): light of bolts that lie inside the cloud."""
+    Q = np.vstack(bolts); T = cKDTree(Q[:, :2])
+    def f(X, Y): d, j = T.query(np.c_[X.ravel(), Y.ravel()], workers=2); g_ = Q[j, 2] if Q.shape[1] > 2 else 1.; e = hexc(hot)[None] * (np.exp(-(d / (core * 13)) ** 2) * g_ * .55)[:, None] + hexc('#eef6ff')[None] * (smooth(1.2, .5, d / (core * np.maximum(g_, .05))) * 1.)[:, None]; return e.reshape(X.shape + (3,))
+    return f

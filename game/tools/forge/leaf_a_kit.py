@@ -44,13 +44,10 @@ class Leafy(Beast):
         import kit, sys; skin0 = kit.skin
         def skin(A, P, nb, side):
             W = skin0(A, P, nb, side)
-            if s.joint <= .022: return W
             hd = [i for i, b in enumerate(s.b.bones) if b[0] in ('head', 'jaw')]; m = smooth(.30, .05, W[:, hd].sum(1))[:, None]; U = W.astype(float) ** (.022 / s.joint); U /= U.sum(1, keepdims=True); o = np.argsort(-U, axis=1)[:, 4:]; np.put_along_axis(U, o, 0., 1); U /= U.sum(1, keepdims=True); return (W * (1 - m) + U * m).astype(np.float32)
-        # the fast distance works in cells that know only their neighbours; with the wide blends of a giant the value jumps from cell to cell, single normals point anywhere, and the painter puts specks of belly colour on the flank
-        import forge; field0 = forge.field; exact = lambda A, P, cell=.045: forge._field_all(A, np.ascontiguousarray(P, np.float64)); kit.skin = skin
-        if s.joint > .022: forge.field = exact
+        if s.joint > .022: kit.skin = skin          # else the shared width, which kit.finish fits to the triangles
         try: super().save(*a, **k)
-        finally: kit.skin = skin0; forge.field = field0
+        finally: kit.skin = skin0
         # calm(sys.argv[1]) is no longer needed: since 23 Dec wonder.js moves the leaves only across the wave
     def done(s, out, tex, skin, hard, sheet=None, res=.0066, tris=88000, head_tex=2.8):      # as in hero.py, but the draft of a giant keeps a grid that fits its size
         if not os.environ.get('DRAFT') or res <= .012: return super().done(out, tex, skin, hard, sheet, res=res, tris=tris, head_tex=head_tex)

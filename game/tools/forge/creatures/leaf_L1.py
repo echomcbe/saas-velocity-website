@@ -12,9 +12,14 @@ import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 from leaf_a_kit import *
 GLOW = '#ffb04a'
 K = Leafy('leaf_L1'); K.joint = 0.24; b = K.b; B = b.bone; X_ = V(1, 0, 0); rr = np.random.default_rng(21)
-for n_, d_, l_ in (('c0', '#55701a', ['#7a9a2a', '#b8c83a', '#f0ea7a']), ('c1', '#8a7a1e', ['#b8a02e', '#e8d04a', '#fff2a0']), ('c2', '#9a4a62', ['#d8648a', '#f8b0c0', '#fff0ec'])): K.paint(n_, [d_, d_, l_[0]], rough=.9); K.paint(n_ + 'l', l_, rough=.65)
+for n_, d_, l_ in (('c0', '#55701a', ['#7a9a2a', '#b8c83a', '#f0ea7a']), ('c1', '#8a7a1e', ['#b8a02e', '#e8d04a', '#fff2a0']), ('c2', '#9a4a62', ['#d8648a', '#f8b0c0', '#fff0ec'])): K.paint(n_, [d_, d_, l_[0]], lambda P, N, t, x, c, e: (c * (lambda a_, b_, q_: a_ + (b_ - a_) * q_)(.30, 1., smooth(-.55, .35, N[:, 1]))[:, None] * (.70 + .60 * noise3(P, 3.2, 2))[:, None], 0 * t, e), rough=.9); K.paint(n_ + 'l', l_, rough=.65)
 K.paint('lit', ['#ff9a2a', '#ffd070', '#fff0b0'], glow=.95, rough=.5); K.paint('hood', ['#2e1630', '#5a3044'], rough=.9); K.paint('shelf', ['#8a4a2a', '#e0a04a', '#fff0c8'], rough=.7); K.paint('claw', ['#2a1428', '#4a2a3a'], rough=.6)
-K.paint('knot', ['#ffffff'], lambda P, N, t, x, c, e: (ramp(['#0c050c', '#0c050c', '#140810', '#2a0e10', '#6a2810', '#c8701a', '#ffb43a', '#ffd878'], np.clip((t - .5) * 2, 0, 1)), 0 * t, .85 * ramp(['#000000', '#000000', '#000000', '#180400', '#5a2004', '#c06a14', '#ffb02a', '#ffd060'], np.clip((t - .5) * 2, 0, 1))), rough=.25)
+def gaze(P, N, t, x, c, e):          # an eye as old as the tree: its iris is the wood's own growth rings, a dark heart, and one point of light deep inside
+    r = 1 - np.clip((t - .5) * 2, 0, 1); an = noise3(N * 2.6, 1., 3) - .5; q = r + .030 * an; ring = smooth(.45, .90, .5 + .5 * np.sin(q * 165 + 4 * an)); fine = noise3(N * 26., 1., 2)
+    I = ramp(['#ffd070', '#ffbe4c', '#ffa02e', '#e86c18', '#98380e', '#3a120c', '#10060a', '#0c050c'], np.clip((q - .05) / .36, 0, 1)); I = mix(I, I * V(.62, .34, .22), .66 * ring * smooth(.36, .26, q)) * (.90 + .20 * fine)[:, None]
+    h = smooth(.105, .050, q); I = mix(I, hexc('#34100a'), h); A = np.c_[np.abs(N[:, 0]), N[:, 1:]]; s_ = smooth(.0125, .0045, r); I = mix(I, hexc('#fff3cc'), s_)
+    gl = smooth(.36, .14, q) * (1 - h) * (1 - .55 * ring); return I, 0 * t, I * (.80 * gl)[:, None] + hexc('#fff0c0') * (s_ * .95)[:, None]
+K.paint('knot', ['#ffffff'], gaze, rough=.55)
 DW, DY0, DY1 = 1.55, .9, 6.7
 def homeart(P, N, t, x, c, e):
     """Another place, always at evening: a low sun, hills, a path to one small house with a lit window."""
@@ -56,9 +61,9 @@ for sg in (1, -1):          # ribs of root stand one behind the other in the pas
 # ---- the crown: broad and low, many cushions of small leaves
 CL = [(0, 18.6, -.6, 3.3, 'c0'), (3.6, 17.6, 1.5, 2.9, 'c1'), (-3.5, 17.9, 1.2, 3.0, 'c0'), (6.9, 15.6, 1.4, 2.8, 'c0'), (-6.9, 15.9, 1.2, 2.8, 'c1'), (9.0, 13.9, .3, 1.9, 'c2'), (-9.1, 14.2, .2, 2.0, 'c0'), (.6, 16.6, 3.6, 2.5, 'c1'), (4.8, 16.4, -4.0, 2.9, 'c1'), (-4.8, 16.6, -4.0, 2.9, 'c0'), (0, 17.0, -5.0, 2.7, 'c0'), (-3.2, 15.2, 3.9, 1.9, 'c0'), (4.0, 14.9, 4.0, 1.8, 'c0')]
 for i, (x, y, z, r, p) in enumerate(CL):
-    bn = B(f'cr{i}', 'crown', V(x * .5, 13.6, z * .5)); K.tube([V(x * .30, 12.4, z * .30), V(x * .62, lerp(12.4, y, .5) - .3, z * .62), V(x, y - r * .2, z)], [.40, .30, .18], 'hood', bn, 10, 7); o, R = V(x, y, z), V(r, r * .66, r); K.orb(o, R * .92, p, bn, (0, 1, 0), 9, 14, bump=.22, freq=7.); N_ = 150; it = []
+    bn = B(f'cr{i}', 'crown', V(x * .5, 13.6, z * .5)); K.tube([V(x * .30, 12.4, z * .30), V(x * .62, lerp(12.4, y, .5) - .3, z * .62), V(x, y - r * .2, z)], [.40, .30, .18], 'hood', bn, 10, 7); o, R = V(x, y, z), V(r, r * .66, r); K.orb(o, R * .92, p, bn, (0, 1, 0), 9, 14, bump=.22, freq=7.); N_ = 172; it = []
     for k in range(N_):
-        h = lerp(-.55, 1., (k + .5) / N_); a = k * 2.39996 + rr.normal(0, .15); q = np.sqrt(max(0, 1 - h * h)); nl = V(q * np.cos(a), h, q * np.sin(a)); nn = unit(nl / R); d = unit(-V(0, 1, 0) + nn * nn[1] + V(1e-3, 0, 0)); L = r * .27 * rr.uniform(.75, 1.25); it.append((o + nl * R * .95 - d * L * .45, d + nn * .5 + rr.normal(size=3) * .25, nn, L, L * .44, .2))
+        h = lerp(-.93, 1., (k + .5) / N_); a = k * 2.39996 + rr.normal(0, .15); q = np.sqrt(max(0, 1 - h * h)); nl = V(q * np.cos(a), h, q * np.sin(a)); nn = unit(nl / R); d = unit(-V(0, 1, 0) + nn * nn[1] + V(1e-3, 0, 0)); L = r * .27 * rr.uniform(.75, 1.25); it.append((o + nl * R * .95 - d * L * .45, d + nn * .5 + rr.normal(size=3) * .25, nn, L, L * .44, .2))
     K.blades(it, p + 'l', bn, 'broad', 5, 3, fold=.2, thick=.05)
 # roots and a few leaves hang over the arch, front and back
 g7 = np.random.default_rng(7)

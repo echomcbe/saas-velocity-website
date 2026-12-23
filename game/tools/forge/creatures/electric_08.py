@@ -19,7 +19,7 @@ b.cut('head', V(1.0, Y + .04, 2.50), V(.42, .42, .19), .03); b.ell('body0', V(0,
 b.ell('jaw', V(0, Y - .135, .93), V(.33, .100, .27), .06); K.nos = []; K.nz = .40
 for i in range(5): z = .66 - i * .085; b.slab('body0', V(.440 - .006 * i, Y + .17, z + .03), V(.450 - .006 * i, Y - .15, z - .03), .021, .015, V(0, 0, 1), 1.8, .010, -1)
 for i in range(12): a, a2 = np.linspace(-1.25, 1.25, 13)[i:i + 2]; q_ = lambda a: V(.300 * np.sin(a), Y - .165 + .030 * np.cos(a), .93 + .262 * np.cos(a)); b.slab('jaw', q_(a), q_(a2), .024, .024, V(0, 1, 0), .9, .010, -1)   # the mouth lies under the head
-EG = unit(V(.72, .22, .66)); ER = .088; EC = V(1.150, Y + .075, 2.00); socket(K, 'head', EC, EG, ER, (1.0, .74), lid=1.30, k=.03)
+b.ell('head', V(1.055, Y + .105, 1.86), V(.125, .085, .150), .05); EG = unit(V(.46, .60, .66)); ER = .090; EC = V(1.085, Y + .150, 1.925); socket(K, 'head', EC, EG, ER, (1.0, .74), lid=1.30, k=.03)
 K.freeze(); ball_eye(F, 'eye_', EC, EG, ER, ('#12306e', '#3a8fe0', '#c8f0ff'), rim='#070c22', white='#0c1024', pupil=(.60, .30), size=.95, glow=.35)
 # ------------------------------------------------------------ iron sand: blade beside blade along the field lines
 def p_sand(p, t, x, P, N): n = noise3(P, 60., 2) - .5; c = ramp(['#151226', '#201b3a', '#3a3270', '#8f7bff'], np.clip(.10 + .62 * t ** 1.6 + .25 * (1 - np.abs(x * 2 - 1)) * .6 + .35 * n, 0, 1)); e = hexc('#8f7bff')[None] * (smooth(.62, 1., t) * .55 + smooth(.10, 0, t) * .35)[:, None]; return c, .0018 * n, np.full(len(t), .62), e
@@ -63,7 +63,7 @@ def lines(A, N, q, P): v = yb(P); w = v * 3.4 + .25 * np.sin(P[:, 2] * 1.7); d =
 pol = lambda A, N, q, P: (smooth(1.62, 1.72, P[:, 2] + .10 * (noise3(P, 7., 3) - .5)) * (A[:, 0] > .6), np.where(P[:, :1] > 0, ramp(['#c4ccd8', '#eef2f7'], noise3(P, 5., 2))[:], ramp(['#8a1824', '#b42430', '#cc363e'], noise3(P, 5., 2))), .10)
 speck = lambda A, N, q, P: (smooth(.66, .74, noise3(P, 48., 2)) * smooth(-.2, .3, yb(P)) * smooth(1.6, 1.4, P[:, 2]) * .40, hexc('#8fb4d6'), 0.); rough_ = lambda A, N, q, P: (smooth(.60, .72, noise3(P, 9., 3)) * .5, hexc('#14284e'), 0.)
 K.coat('#2c537f', '#1d3b66', '#152a50', 'hide', .034, 1.7, marks=[rough_, speck, lines, belly, pol], tone=.42, gap=.65, mouthc='#2a1424')
-K.pose = {'body1': [-.10, .02, -.14], 'head': [-.10, .04, .02], 'body2': [0, -.10, 0], 'body3': [.02, -.20, 0], 'body4': [.03, -.26, 0], 'body5': [.02, -.24, 0], 'pfR': [0, 0, .22], 'pfL': [0, 0, .14]}
+K.pose = {'body1': [.20, .04, -.20], 'head': [.10, .06, .02], 'body2': [0, -.10, 0], 'body3': [.02, -.20, 0], 'body4': [.03, -.26, 0], 'body5': [.02, -.24, 0], 'pfR': [0, 0, .22], 'pfL': [0, 0, .14]}
 wonder(K, trace='sparks', power=(0, Y + .25, 2.35), reach=.75)
 from solid import solid; solid(K)      # small holes must not dissolve into the skin
 F.save(res=.0125, tris=52000)

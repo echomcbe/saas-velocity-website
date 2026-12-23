@@ -5110,7 +5110,7 @@
  "electric_09": {
   "file": "assets/creatures/electric_09.glb",
   "far": "assets/creatures/electric_09_far.glb",
-  "tris": 26568,
+  "tris": 26556,
   "head": [
    0,
    0.448,
@@ -5170,14 +5170,14 @@
     0
    ],
    "waL": [
+    -0.45,
     0,
-    0.1,
-    -0.42
+    -0.86
    ],
    "waR": [
+    -0.45,
     0,
-    0.05,
-    -0.06
+    0.72
    ],
    "veil1": [
     0,
@@ -5190,7 +5190,7 @@
  "ice_12": {
   "file": "assets/creatures/ice_12.glb",
   "far": "assets/creatures/ice_12_far.glb",
-  "tris": 25994,
+  "tris": 25995,
   "head": [
    0,
    1.82,
@@ -6658,6 +6658,71 @@
     0.1,
     0.2,
     -0.06
+   ]
+  },
+  "stage": 3
+ },
+ "leaf_08": {
+  "file": "assets/creatures/leaf_08.glb",
+  "far": "assets/creatures/leaf_08_far.glb",
+  "tris": 25999,
+  "head": [
+   0,
+   1.6199999999999999,
+   1.78
+  ],
+  "H": 1.25,
+  "lift": 0,
+  "pose": {
+   "spine": [
+    -0.03,
+    0.03,
+    0
+   ],
+   "chest": [
+    -0.03,
+    0.05,
+    0
+   ],
+   "neck": [
+    0.04,
+    0.1,
+    0
+   ],
+   "head": [
+    0.06,
+    0.14,
+    0.05
+   ],
+   "tail0": [
+    0.05,
+    -0.05,
+    0
+   ],
+   "tail1": [
+    0.1,
+    -0.08,
+    0
+   ],
+   "tail2": [
+    0.2,
+    -0.08,
+    0.1
+   ],
+   "faR": [
+    0.1,
+    0,
+    -0.05
+   ],
+   "faL": [
+    -0.15,
+    0,
+    0.05
+   ],
+   "root": [
+    -0.03,
+    -0.56,
+    0.03
    ]
   },
   "stage": 3

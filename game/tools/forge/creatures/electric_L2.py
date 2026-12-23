@@ -25,14 +25,14 @@ for i, p in enumerate(CR):
     bn = 'head' if i < 4 else 'neck' if i < 17 else 'chest'
     for x, sz, pal in ((0, .30, 'top'), (.9, .30, 'low')): q, n = K.hit(p - V(0, .30, .06), V(x, 1, .1), .8); Fl.tuft(q, n, (0, .4, -1), sz * lerp(.75, 1.25, np.sin(np.pi * i / 25)), pal, bn, mirror=x > 0, dome=.26, stand=.8)
 # ------------------------------------------------------------ weather fronts: mane and tail
-CP = ('#12163c', '#26306e', '#4c5cae', '#93a2e2', '#e9eeff'); HH = 1.30; W0 = np.linalg.norm(np.diff(CR, axis=0), axis=1).sum(); PC = np.vstack([CR, CR[-1] + np.linspace(0, 1, 9)[1:, None] * V(0, -.02, -.80)]); PC = even(PC, 34); W0 = np.linalg.norm(np.diff(PC, axis=0), axis=1).sum()
-tw = lambda x, y1, r, l=.95: ((x, .02), (x + l * y1, y1), r, r * .80); SG = [((.05, .05), (W0 - .16, .06), .10, .13)] + [tw(x, y, r) for x, y, r in ((.10, .34, .10), (.30, .62, .13), (.55, .88, .16), (.85, .98, .18), (1.15, .84, .19), (1.45, .64, .18), (1.75, .44, .15), (2.00, .26, .12))]
+CP = ('#12163c', '#26306e', '#4c5cae', '#93a2e2', '#e9eeff'); HH = 1.62; W0 = np.linalg.norm(np.diff(CR, axis=0), axis=1).sum(); PC = np.vstack([CR, CR[-1] + np.linspace(0, 1, 9)[1:, None] * V(0, -.02, -.80)]); PC = even(PC, 34); W0 = np.linalg.norm(np.diff(PC, axis=0), axis=1).sum()
+tw = lambda x, y1, r, l=.95: ((x, .02), (x + l * y1, y1), r, r * .80); SG = [((.05, .05), (W0 - .16, .06), .10, .13)] + [tw(x, y, r) for x, y, r in ((.08, .56, .11), (.26, .92, .14), (.50, 1.18, .17), (.80, 1.22, .19), (1.10, 1.02, .19), (1.40, .76, .18), (1.70, .50, .15), (1.98, .28, .12))]
 B('veil1', 'neck', V(0, 2.1, .75)); q = np.linspace(0, 1, 34)
-F.glass('maneA', cumulus(SG, W0, HH, CP, 5, 8, .10, bolts=[flashes((.30, .12), (1.45, .78), .13, 3), flashes((1.25, .16), (2.10, .52), .13, 9, 1)], hot='#6f94ff', sun=(-.45, .85), tone=.45), 1024); F.glass('maneB', cumulus([(a, b_, r0 * .9, r1 * .8) for a, b_, r0, r1 in SG], W0, HH, CP, 13, 8, .10, bolts=[flashes((.60, .14), (1.70, .66), .13, 21, 1)], hot='#6f94ff', sun=(-.45, .85), tone=.45), 1024)
+F.glass('maneA', softcloud(SG, W0, HH, CP, 5, 1200, puff=.15, foot=0., inner=veins([flashes((.30, .12), (1.45, .78), .13, 3), flashes((1.25, .16), (2.10, .52), .13, 9, 1)], '#6f94ff')), 1024); F.glass('maneB', softcloud([(a, b_, r0 * .9, r1 * .8) for a, b_, r0, r1 in SG], W0, HH, CP, 13, 1000, puff=.15, foot=0., inner=veins([flashes((.60, .14), (1.70, .66), .13, 21, 1)], '#6f94ff')), 1024)
 for nm, a, dx, mir in (('maneA', 0, 0, False), ('maneB', 36, .06, True)): d = unit(V(np.sin(np.radians(a)), .86 * np.cos(np.radians(a)), -.62)); F.pane(nm, sail(PC + V(dx, -.06, 0), np.tile(d, (34, 1)), np.full(34, HH), .12 if a else 0, 10, V(1, 0, 0)), np.stack(np.meshgrid(q, np.linspace(0, 1, 10), indexing='ij'), -1), 'veil1', mir)
 TL = even(catmull([V(0, 1.64, -.72), V(0, 1.90, -1.02), V(0, 1.92, -1.50), V(0, 1.80, -2.05), V(0, 1.82, -2.70)], 100), 30); WT = np.linalg.norm(np.diff(TL, axis=0), axis=1).sum(); TG = [((.06, .62), (.40, .66), .06, .15), ((.40, .66), (.90, .64), .18, .23), ((.90, .64), (1.35, .70), .22, .13), ((1.35, .70), (WT - .10, .84), .12, .03), ((.70, .60), (1.15, .42), .15, .05), ((.95, .74), (1.40, .98), .12, .04)]
 B('veil2', 'tail1', V(0, 1.7, -1.0)); ql = np.linspace(0, 1, 30)
-for nm, a, sd in (('tailA', 90, 6), ('tailB', 25, 17)): F.glass(nm, cumulus(TG, WT, 1.2, CP, sd, 9, .10, bolts=[flashes((.35, .68), (1.10, .58), .12, sd, 2)], hot='#6f94ff', rain=.6 if a == 90 else 0., lean=-.35, tone=.45), 1024); d = V(np.cos(np.radians(a)), np.sin(np.radians(a)), 0); F.pane(nm, TL[:, None] + d[None, None] * (np.linspace(0, 1, 10) * 1.2 - .64)[None, :, None], np.stack(np.meshgrid(ql, np.linspace(0, 1, 10), indexing='ij'), -1), 'veil2')
+for nm, a, sd in (('tailA', 90, 6), ('tailB', 25, 17)): F.glass(nm, softcloud(TG, WT, 1.2, CP, sd, 1000, puff=.13, foot=.25, torn=.30, rain=.6 if a == 90 else 0., inner=veins([flashes((.35, .68), (1.10, .58), .12, sd, 2)], '#6f94ff')), 1024); d = V(np.cos(np.radians(a)), np.sin(np.radians(a)), 0); F.pane(nm, TL[:, None] + d[None, None] * (np.linspace(0, 1, 10) * 1.2 - .64)[None, :, None], np.stack(np.meshgrid(ql, np.linspace(0, 1, 10), indexing='ij'), -1), 'veil2')
 # ------------------------------------------------------------ four legs of light: the stride that is still there
 def p_leg(p, t, x, P, N): n = np.abs(noise3(P, 7., 3) - .5) * 2; c = ramp(['#141c58', '#2446c8', '#5c9cff', '#cfe6ff', '#ffffff'], np.clip(t ** 1.25 * 1.02 + .08 * N[:, 1], 0, 1)); v = smooth(.075, .02, n) * smooth(.05, .3, t) * smooth(.95, .6, t); c = mix(c, hexc('#f4faff'), v * .9); return c, 0 * t, 0 * t + .75, c * np.clip(.10 + .85 * t + .5 * v, 0, 1)[:, None]
 F.fn('lleg', p_leg); LJ = {}
@@ -40,8 +40,11 @@ tone_ = lambda v: np.clip(1.08 - v[:, 1] / (S * .92), 0, 1)
 for n_, J, par, rr_ in (('g', K.fr, 'chest', (.115, .064, .040, .026)), ('k', K.bk, 'hips', (.140, .072, .040, .026))):
     J = [V(j[0] * .92, j[1], j[2] + (-.16 if n_ == 'g' else .16)) for j in J]; J[3][1] = .0; LJ[n_] = J; p = par
     for i, c in enumerate('abc'): K.pair(n_ + c, p if i == 0 else p + 'R', J[i]); p = n_ + c
-    a, k_, f_, e_ = J; m1, m2 = lerp(a, k_, .35), lerp(k_, f_, .25); shell_limb(F, n_ + 'aR', [(a, m1, rr_[0] * .95, rr_[0]), (m1, k_, rr_[0], rr_[1])], 'lleg', tone_); shell_limb(F, n_ + 'bR', [(k_, m2, rr_[1], rr_[1] * .92), (m2, f_, rr_[1] * .92, rr_[2])], 'lleg', tone_); ank = lerp(f_, e_, .60) + V(0, 0, .02); shell_limb(F, n_ + 'cR', [(f_, ank, rr_[2], .028), (ank, e_ + V(0, .05, .05), .028, .010)], 'lleg', tone_, res=.008)
-    for an, l_ in ((-.9, .17), (-.25, .24), (.45, .15)): d_ = V(.35 * np.sin(an * 3), -np.cos(an) * .8, -.55 + np.sin(an)); F.tube(F.zig(ank + V(0, -.02, .01), ank + unit(d_) * l_ * 1.7, .16, 60 + int(an * 10), 3), [.013, .009, .002], 'vcore', n_ + 'cR', seg=5, m=14, mirror=True)      # no hoof: the light runs out into sparks
+    a, k_, f_, e_ = J; e2 = e_ + V(0, .03, .03); hk = 1. if n_ == 'g' else 1.15      # clean slender limbs of light: one thigh, one shin, one cannon, round joints
+    for bn_, p0, p1, rs in ((n_ + 'aR', a + V(0, .10, 0), k_, (.120 * hk, .128 * hk, .100 * hk, .066)), (n_ + 'bR', k_, f_, (.066, .070, .052, .040)), (n_ + 'cR', f_, e2, (.041, .031, .028, .012))):
+        C_ = lerp(p0[None], p1[None], np.linspace(0, 1, 14)[:, None]); F.tube(C_, np.interp(np.linspace(0, 1, 14), [0, .30, .65, 1], rs), 'lleg', bn_, seg=18, mirror=True, raw=True, t=(float(tone_(p0[None])[0]), float(tone_(p1[None])[0])))
+    for bn_, p_, r_ in ((n_ + 'bR', k_, .0665), (n_ + 'cR', f_, .0415)): F.tube([p_ + V(0, np.cos(q_) * r_, 0) for q_ in np.linspace(0, np.pi, 10)], [max(.0005, r_ * np.sin(q_)) for q_ in np.linspace(0, np.pi, 10)], 'lleg', bn_, seg=18, mirror=True, raw=True, t=(float(tone_(p_[None])[0]),) * 2)
+    for an, l_ in ((-.55, .20), (.10, .15)): d_ = V(.25 * np.sin(an * 3), -np.cos(an), -.75 + np.sin(an)); F.tube(F.zig(e2 + V(0, .02, 0), e2 + unit(d_) * l_, .10, 60 + int(an * 10), 3), [.0085, .005, .001], 'vcore', n_ + 'cR', seg=5, m=14, mirror=True)      # no hoof: the light runs out into two fine sparks
 # ------------------------------------------------------------ hide: night with a storm inside
 LN = []
 for (a_, c_, sd) in (((.24, 1.62, .42), (.16, 1.20, -.10), 1), ((.20, 1.60, -.40), (.24, 1.10, -.60), 2), ((.14, 1.98, .92), (.20, 1.62, .55), 3)):
@@ -61,9 +64,9 @@ R = Rig(K); fj, bj = K.fr[3], K.bk[3]; T_ = lambda J, q_: V(q_ * J[0], 0, J[2] +
 lg_ = lambda q, tp, goal, turn, ge: R.leg([q[:-1] + c + q[-1] for c in 'abc'], tp, goal, turn, guess=ge)
 gJ, kJ = LJ['g'][3], LJ['k'][3]; mr = V(-1, 1, 1); fl_ = lambda J: V(J[0], 0, J[2])
 lg_('fR', T_(fj, 1), (.24, 1.12, 1.98), [-.30, 0, 0], (-1.35, 0, 0, .5)); lg_('fL', T_(fj, -1), (-.24, .74, 1.62), [.30, 0, 0], (-1.1, 0, 0, .9))
-lg_('gR', fl_(gJ), (.25, .30, 1.02), [.10, 0, 0], (-.6, 0, 0, .4)); lg_('gL', fl_(gJ) * mr, (-.24, .34, .22), [1.2, 0, 0], (.1, 0, 0, .9))
+lg_('gR', fl_(gJ), (.25, -.06, 1.30), [-.25, 0, 0], (-.6, 0, 0, .4)); lg_('gL', fl_(gJ) * mr, (-.24, -.10, .52), [.35, 0, 0], (.1, 0, 0, .9))
 lg_('bR', T_(bj, 1), (.25, .70, -1.95), [1.25, 0, 0], (1.1, 0, 0, .1)); lg_('bL', T_(bj, -1), (-.25, .34, -1.60), [.95, 0, 0], (.8, 0, 0, .1))
-lg_('kR', fl_(kJ), (.24, .22, -.86), [.45, 0, 0], (.2, 0, 0, .1)); lg_('kL', fl_(kJ) * mr, (-.24, .30, -.16), [-.2, 0, 0], (-.6, 0, 0, .4))
+lg_('kR', fl_(kJ), (.24, -.08, -1.02), [.55, 0, 0], (.2, 0, 0, .1)); lg_('kL', fl_(kJ) * mr, (-.24, -.10, -.24), [.05, 0, 0], (-.6, 0, 0, .4))
 wonder(K, trace='sparks', power=(0, 1.44, .86), reach=.8)
 from solid import solid; solid(K)      # small holes must not dissolve into the skin
 F.save(res=.0105, tris=66000)

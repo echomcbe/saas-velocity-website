@@ -18,16 +18,16 @@ B('root', None, [0, 0, 0]); B('chest', 'root', HC); B('neck', 'chest', L[34]); B
 for i, j in enumerate(TJ): B(TB[i], TB[i - 1] if i else 'chest', L[j])
 # ================================================================ the milky core of the drop: it carries the face and ends in a point above the heart
 for j in range(6, 42, 3): b.cap('head' if j < 26 else 'neck', L[j], L[j + 3], .017 + .010 * float(bump(j - 12, 5)), .017 + .010 * float(bump(j - 9, 5)), .02)      # only a fine frosted nerve runs through the clear head ...
-b.ell('head', h(0, .010, -.02), [.030, .028, .026], .02); b.cap('head', h(.02, .008, .0), h(.092, .002, .058), .014, .036, .02)      # ... and two lobes carry the eyes
+b.ell('head', h(0, .010, -.02), [.030, .028, .026], .02); b.cap('head', h(.02, .008, .0), h(.098, .002, .060), .014, .036, .02)      # ... and two lobes carry the eyes
 LID = [(-1.0, -.16), (-.82, .30), (-.40, .64), (.14, .74), (.66, .58), (1.02, .20), (.98, -.28), (.62, -.70), (.06, -.88), (-.52, -.74), (-.90, -.46)]
 def deep(x, y):
     '''A drop of polar night with one small star of ice in it.'''
     r = np.hypot(x, y) / .98; c = R3(['#04061e', '#070c34', '#10195a', '#1c2a7c', '#22338c'], np.clip(.95 * smooth(.35, 1., r), 0, 1)); e_ = c * 0.
     dx, dy = x + .34, y + .02; q = np.hypot(dx, dy); a = np.arctan2(dy, dx) + PI / 6; f = np.abs((a / (PI / 3) + .5) % 1 - .5) * PI / 3; u, v = q * np.cos(f), q * np.sin(f); st = np.exp(-(v / (.013 * (1.15 - u / .46).clip(.25, 1))) ** 2) * smooth(.45, .26, u)      # six fine arms ...
     for u0, l0 in ((.10, .075), (.18, .110), (.27, .080), (.35, .045)): w_ = (u - u0) * np.cos(PI / 3) + v * np.sin(PI / 3); st = np.maximum(st, .85 * np.exp(-(((u - u0) * np.sin(PI / 3) - v * np.cos(PI / 3)) / .0095) ** 2) * smooth(-.005, .01, w_) * smooth(l0, l0 * .55, w_))      # ... each with side twigs
-    halo_ = .62 * np.exp(-(q / .40) ** 2) + .25 * np.exp(-(q / .16) ** 2); spot = smooth(.115, .085, np.hypot(x + .10, (y - .50) * 1.15)); c = mix(c, hexc('#4a86f0'), np.clip(halo_, 0, .85)); c = mix(c, hexc('#dcf6ff'), np.clip(.95 * st, 0, 1)); c = mix(c, V(1, 1, 1), spot); return c, e_ + c * (.75 * st + .8 * halo_ + .4 * spot)[..., None]
+    halo_ = .75 * np.exp(-(q / .52) ** 2) + .25 * np.exp(-(q / .16) ** 2); spot = smooth(.115, .085, np.hypot(x + .10, (y - .50) * 1.15)); c = mix(c, hexc('#6fb4ff'), np.clip(halo_, 0, .85)); c = mix(c, hexc('#dcf6ff'), np.clip(.95 * st, 0, 1)); c = mix(c, V(1, 1, 1), spot); return c, e_ + c * (.75 * st + 1.1 * halo_ + .4 * spot)[..., None]
 LID = [(np.cos(q) * 1.0, np.sin(q) * 1.0) for q in np.linspace(PI, -PI, 17)[:-1]]
-K.eyeball((.112, .002, .078), (.78, .0, .63), 0, .0720, 1.04, LID, sink=-.012, hollow=(.70, .70, .02), lift=.0, rim=(.0008, .0008), paint=deep); K.freeze()
+K.eyeball((.118, .002, .080), (.78, .0, .63), 0, .0650, 1.04, LID, sink=-.012, hollow=(.70, .70, .02), lift=.0, rim=(.0008, .0008), paint=deep); K.freeze()
 # the frost flower that grows behind the eyes
 tn('flo', ['#ff8f98', '#b9b2ff', '#8fd8ff', '#ffffff'], glow=(.10, .35), rough=.35); FL = h(0, .085, -.060)
 for ring, (n_, l_, w_, tilt, ph) in enumerate(((9, .205, .0380, .04, .0), (9, .160, .0330, .30, .35), (6, .090, .0250, .80, .2))):
@@ -74,7 +74,16 @@ C = line([h(.075, .150, .040), h(.120, .300, .075), h(.190, .430, .070), h(.290,
 # ================================================================ coat and pose
 def m_lamp(A, N, q, P): d = HC - P; r = np.linalg.norm(d, axis=1); return smooth(.52, .12, r) * np.clip((N * d).sum(1) / r + .55, 0, 1), '#ff7566', .40
 EB = dict(K.ball)
-def m_eye(A, N, q, P): return smooth(1.13, 1.07, np.linalg.norm(A - EB['c'], axis=1) / EB['R']), '#22338c', .06      # the whole ball is one dark drop, socket and all
+def drop(sg):
+    '''The whole eye is one drop of polar night without a seam: light stands behind the ice star, and the rim is thin and clear like a jelly lens.'''
+    D = unit(V(.26 * sg, .04, .97)); Q = unit(np.cross(Y_, D)); U = np.cross(D, Q); HL = unit(V(.18 + .10 * sg, .62, .76))
+    def paint(t, x):
+        a_ = x * PI; N = np.stack([np.sin(PI * t) * np.sin(a_ + PI), np.cos(PI * t), np.sin(PI * t) * np.cos(a_ + PI)], -1); w = np.arccos(np.clip(N @ D, -1, 1)); th = np.arctan2(N @ U, N @ Q) + PI / 6; q = w * .62; f = np.abs((th / (PI / 3) + .5) % 1 - .5) * PI / 3; u, v = q * np.cos(f), q * np.sin(f); st = np.exp(-(v / (.012 * (1.15 - u / .46).clip(.25, 1))) ** 2) * smooth(.45, .26, u)
+        for u0, l0 in ((.10, .075), (.18, .110), (.27, .080), (.35, .045)): w_ = (u - u0) * np.cos(PI / 3) + v * np.sin(PI / 3); st = np.maximum(st, .85 * np.exp(-(((u - u0) * np.sin(PI / 3) - v * np.cos(PI / 3)) / .0095) ** 2) * smooth(-.005, .01, w_) * smooth(l0, l0 * .55, w_))
+        c = R3(['#0a1040', '#141f66', '#2f3fa8', '#7f86ec', '#b9b4fa'], np.clip(.10 + .62 * smooth(.75, 2.0, w) - .16 * N[..., 1], 0, 1)); hl = np.exp(-(w / .50) ** 2); c = mix(c, hexc('#5fa8ff'), .85 * hl); spot = smooth(.20, .13, np.arccos(np.clip(N @ HL, -1, 1))); c = mix(c, hexc('#e8fbff'), np.clip(st, 0, 1)); c = mix(c, V(1, 1, 1), spot); return c, np.ones(t.shape), c * (.10 + .75 * hl + .8 * st + .5 * spot)[..., None]
+    return paint
+for sg in (1, -1): S.tex(f'drop{sg + 1}', 512, 1024, drop(sg), blend=False, rough=.28); S.shell(f'drop{sg + 1}', EB['c'] * V(sg, 1, 1), EB['R'] * 1.13, 'head', n=25, m=40)
+def m_eye(A, N, q, P): return smooth(1.13, 1.07, np.linalg.norm(A - EB['c'], axis=1) / EB['R']), mix(np.broadcast_to(hexc('#22338c'), (len(P), 3)), hexc('#8f86f0'), smooth(.5, -1., ((A - EB['c']) @ V(0, 1, 0)) / EB['R'])), .12      # the whole ball is one dark drop, socket and all
 def m_ice(A, N, q, P): fr = np.abs(noise3(P * V(1, .8, 1), 9., 4) - .5) * 2; return smooth(.07, .0, fr) * .55 * smooth(.10, -.02, q[:, 2]), '#ffffff', .05
 K.coat('#d9ccf6', '#eaf0ff', '#ffffff', 'slick', .05, .3, tone=.06, gap=.05, marks=[m_ice, m_lamp, m_eye])
 K.lift = .40; K.pose = dict(root=[-.04, .16, -.16], head=[.05, .06, .12], feL=[0, 0, .12], feR=[.08, 0, 0])

@@ -25,11 +25,13 @@ TR = [(0, .02, .26), (0, -.20, .43), (0, -.48, .50), (0, -.78, .53), (0, -1.03, 
 for i, q in enumerate(((0, .37, -.12), (0, .345, .02), (0, .27, .13), (0, .18, .20), (0, .07, .27))): b.cut('head', h(*q), V(.050, .045, .085) * H, .035 * H)
 K.freeze()
 for z in np.linspace(.86, -.05, 9): q_, n_ = K.hit(V(0, 1.42, z), V(0, 1, 0), 1.); b.cut('neck' if z > .80 else 'chest' if z > .25 else 'spine', q_ + V(0, .015, 0), V(.105, .055, .10), .04)
-tc = catmull([h(*q) for q in TR], 60); tt = np.linspace(0, 1, 60); tU = unit3(np.cross(np.gradient(tc, axis=0), np.tile(V(-1, 0, 0), (60, 1)))); tU = tU * (1 if tU[10, 2] > 0 else -1); RV = [K.hit(h(0, .04, -.02), unit(V(0, y, z)), .8)[0] for y, z in ((.62, .78), (.40, .92), (.18, .98))] + [K.hit(tc[i], tU[i], .4)[0] for i in range(5, 58)]
+def front(x, y):      # the skin of the forehead seen from in front
+    q = np.array([h(x, y, z) for z in np.linspace(.7, .0, 500)]); return q[np.argmax(forge.field(K.b.arrays(), q) < 0)]
+tc = catmull([h(*q) for q in TR], 60); tt = np.linspace(0, 1, 60); tU = unit3(np.cross(np.gradient(tc, axis=0), np.tile(V(-1, 0, 0), (60, 1)))); tU = tU * (1 if tU[10, 2] > 0 else -1); RV = [front(0, y) for y in (.150, .095, .040)] + [K.hit(tc[i], tU[i], .4)[0] for i in range(5, 58)]
 for i in range(0, len(RV) - 1, 2): d_ = unit(RV[min(i + 1, len(RV) - 1)] - RV[max(i - 1, 0)]); o_ = unit(np.cross(d_, V(1, 0, 0))); q_ = 1 - .6 * i / len(RV); b.cut('head' if i < 4 else f'trunk{min(7, int(tt[min(59, i + 2)] * 8))}', RV[i] + o_ * 0, V(.050 * q_, .022 * q_ + .004, .050), .012, np.stack([V(1, 0, 0), o_, d_], 1))      # the bed the river has cut
 for i in range(1, len(RV) - 3, 2): q_ = 1 - .6 * i / len(RV); wb = .062 * q_ * (1 + .16 * np.sin(i * 2.1)); b.cap('head' if i < 4 else f'trunk{min(7, int(tt[min(59, i + 2)] * 8))}', RV[i] + V(wb, 0, 0), RV[i + 2] + V(.062 * (q_ - 1.2 / len(RV)) * (1 + .16 * np.sin((i + 2) * 2.1)), 0, 0), .014 * q_ * (1 + .3 * np.sin(i * 1.3)), .013 * q_, .012)      # and its raised banks
 RT = cKDTree(catmull(RV, 300)); b.cut('jaw', h(0, -.225, .08), V(.16, .010, .12) * H, .008 * H, rot(-6)); K.my = lambda P: hc[1] - .225 * H + np.tan(np.radians(6)) * (P[:, 2] - hc[2] - .08 * H); K.mz = (.0, .16)      # the mouth lies behind the trunk and never cuts it
-K.freeze(); ED = unit(V(.86, .06, .50)); p, n = K.hit(h(0, .055, .155), ED, .6); EO = (p - hc) / H
+K.freeze(); ED = unit(V(.86, .06, .50)); p, n = K.hit(h(0, .055, .155) + ED * .085 * H, ED, .5); EO = (p - hc) / H
 R_ = np.stack([unit(np.cross(V(0, 1, 0), ED)), np.cross(ED, unit(np.cross(V(0, 1, 0), ED))), ED], 1); b.ell('head', h(*(EO - ED * .026)), V(.080, .066, .036) * H, .024 * H, R_); b.cut('head', h(*(EO + ED * .012)), V(.052, .044, .032) * H, .008 * H, R_); b.ell('head', h(*(EO - ED * .040)), V(.050, .044, .036) * H, .005 * H)      # a low soft rim all round
 EYES['elder'] = [(-1.04, -.10), (-.62, .30), (.0, .46), (.60, .44), (1.08, .20), (.80, -.26), (.28, -.52), (-.26, -.54), (-.76, -.40)]
 K.look('elder', at=tuple(EO - ED * .002), look=tuple(ED), size=.056, top='#6a2a18', low='#ffc860', tilt=0, lid=.014, glow=.5, lash='#2a141c', pupil='#0a0608')
@@ -101,17 +103,15 @@ for sx, w_ in ((.0, .040), (.030, .022), (-.028, .020)):
 gf = np.random.default_rng(6)
 def foam(P, N, x): g = noise3(P, 50., 2) - .5; c = ramp(['#8fd8e0', '#e8ffff', '#ffffff'], np.clip(.55 + .4 * N[:, 1] + g, 0, 1)); return c, .004 * g, np.full(len(P), .5), c * .10
 for i in range(24): a = i * 2.4; q_ = .10 * np.sqrt((i + .5) / 24); v_, f_ = ek.blob(np.random.default_rng(300 + i), 1); K.put(v_ / np.linalg.norm(v_, axis=1).mean() * gf.uniform(.012, .030) * V(1.3, .55, 1.3) + PF[-1] + V(np.cos(a) * q_ * 1.2, .03 + .05 * (1 - q_ / .1), np.sin(a) * q_), f_, .5, foam, 'trunk7', hard=False)      # foam where it lands
-def front(x, y):      # the skin of the forehead seen from in front
-    q = np.array([h(x, y, z) for z in np.linspace(.7, .0, 500)]); return q[np.argmax(forge.field(K.b.arrays(), q) < 0)]
 for i in range(9):      # the spring: a small basin of rocks, open where the water leaves
-    a = np.radians(-50 + i * 35); q = front(.098 * np.cos(a), .108 + .078 * np.sin(a)); print('basin', ((q - hc) / H).round(3)) if i == 4 else 0
-    K.chunk(q, (.030 + .008 * np.sin(i * 2.3)), wallst, 'head', 500 + i, (1.15, .9, 1.), 10)
+    a = np.radians(-50 + i * 35); q = front(.104 * np.cos(a), .138 + .070 * np.sin(a)); print('EO', EO.round(3), 'RV', ((RV[:4] - hc) / H).round(3).tolist()) if i == 4 else 0
+    K.chunk(q, (.027 + .008 * np.sin(i * 2.3)), wallst, 'head', 500 + i, (1.15, .9, 1.), 10)
 # ================================================================ painting
 eo = V(*EO)
 def skin(A, N, q, P):
     c, hm, j = strata(A, N); RD, ri = RT.query(P); ri = ri / 299.; bw = lerp(.044, .015, ri) * (.9 + .9 * (noise3(P * V(0, 1, 1), 9., 2) - .5)) * smooth(-.01, .05, ri + .01); fl = noise3(np.c_[P[:, 0] * 13. + .5 * np.sin(ri * 26), ri * 1.5, 0 * ri], 9., 3) - .5; g_ = noise3(P, 80., 2) - .5; wt = smooth(bw + .004, bw - .002, RD); bank = smooth(bw + .026, bw + .004, RD) * (1 - wt); u_ = np.clip(1 - RD / bw, 0, 1); fo = np.clip(smooth(.26, .02, u_ + 1.5 * fl) * .8 + smooth(.10, .20, fl + .5 * g_), 0, 1); wc = mix(ramp(['#0a5468', '#16929c', '#48d8cc', '#c0fff4'], np.clip(.66 - .30 * u_ + 1.4 * fl, 0, 1)), X('#f4fffc'), fo * .85); c = mix(c, c * .45 + X('#24505a') * .25, bank * .8); c = mix(c, wc, wt); ia = smooth(1.12, 1.0, np.linalg.norm((A - AC) / AS * V(0, 1, 1), axis=1)) * (np.abs(A[:, 0]) < .42); c = mix(c, c * .75 + X('#2fc8c0') * .22, ia); return np.ones(len(A)), c, .06 * ia + .16 * wt
 K.pal('claw', ['#8a4a5a', '#f0c8a8', '#fff0dc'], rough=.7)
-K.coat('#d8785a', '#c8603e', '#8a4070', tex='smooth', size=.06, relief=.6, tone=.05, gap=.0, mouthc='#5a2038', rough=.88, marks=[skin, K.m_head('#4a1c34', eo, (.085, .062, .09), .4)])
+K.coat('#d8785a', '#c8603e', '#8a4070', tex='smooth', size=.06, relief=.6, tone=.05, gap=.0, mouthc='#5a2038', rough=.88, marks=[skin, K.m_head('#7a3030', eo, (.070, .052, .07), .35)])
 for bn, P in (('fcR', FL), ('bcR', BL)):
     for a in np.linspace(-1., 1., 5): K.shard(P[2] + V(np.sin(a) * .222, -.118, .02 + np.cos(a) * .222), V(np.sin(a), -.2, np.cos(a)), .055, .038, raw, bn, True, sides=5, seed=int(a * 9 + 20), flat=.75)
 # ================================================================ pose: it walks, slowly, and has just turned its head

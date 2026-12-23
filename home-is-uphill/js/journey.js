@@ -40,7 +40,8 @@ import { Swim } from './swim.js';
 import LW from './words-lift.js';
 import { Ford } from './ford.js';
 import { Keep } from './keep.js';
-import { Hollow } from './hollow.js';
+import { Hollow, HX, HZ } from './hollow.js';
+import { Net } from './net.js';
 import W from './words.js';
 import { Skies } from './skies.js';
 import X from './words-wild.js';
@@ -67,6 +68,8 @@ export class Journey {
     this.hollow = ISLE.main ? new Hollow(this) : idle(Hollow);
     // fog, thunder, the earthquake and the whirlwind
     this.skies = ISLE.main ? new Skies(this) : idle(Skies);
+    // nobody gets stuck: js/net.js
+    this.net = new Net(this); if (ISLE.main) this.net.own.push([HX, HZ, 6.5]);
   }
   // Too busy for menus: running, falling asleep in the snow, in the cave, looking at something, or reaching for something.
   get busy() { return !!(this.danger || (this.lift && this.lift.mode) || (this.swim && this.swim.on) || this.cave || this.gl || this.reach || this.trial.out); }

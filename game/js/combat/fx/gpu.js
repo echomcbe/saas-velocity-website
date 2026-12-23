@@ -1,0 +1,95 @@
+// Shared parts of every effect: common uniforms and GLSL, and an instance pool that uploads only what changed.
+import * as THREE from 'three';
+
+export const U = {
+  uT: { value: 0 }, uNoise: { value: null }, uSpr: { value: null }, uSig: { value: null }, uGround: { value: null },
+  uSunD: { value: new THREE.Vector3(0.4, 0.8, 0.3) }, uSunC: { value: new THREE.Color(1, 0.95, 0.85) }, uAmbC: { value: new THREE.Color(0.45, 0.5, 0.55) },
+};
+export const PATCHES = 8, PN = 17; // ground tiles: 8 x 8 of 17 x 17 heights
+
+export const COMMON = /* glsl */`
+precision highp float; precision highp int;
+#define PI 3.14159265
+#define TAU 6.2831853
+uniform float uT; uniform sampler2D uNoise,uSpr,uSig; uniform vec3 uSunD,uSunC,uAmbC;
+float h1(float n){ return fract(sin(n*127.1+3.7)*43758.5453); }
+mat2 rot(float a){ float c=cos(a),s=sin(a); return mat2(c,-s,s,c); }
+vec4 nz(vec2 p){ return texture2D(uNoise,p); }
+`;
+export const VERT = COMMON + /* glsl */`
+uniform highp sampler2D uGround;
+// height of the ground at xz, from the small tile sampled when the effect began. pt = centre x, centre z, half size, tile number
+float gh(vec2 xz,vec4 pt){ vec2 g=clamp((xz-pt.xy)/pt.z*.5+.5,0.,1.)*16.; vec2 i=min(floor(g),15.),f=g-i; int n=int(pt.w+.5); ivec2 o=ivec2(n%${PATCHES},n/${PATCHES})*${PN}+ivec2(i);
+  float a=texelFetch(uGround,o,0).r,b=texelFetch(uGround,o+ivec2(1,0),0).r,c=texelFetch(uGround,o+ivec2(0,1),0).r,d=texelFetch(uGround,o+ivec2(1,1),0).r; return mix(mix(a,b,f.x),mix(c,d,f.x),f.y); }
+const vec4 GONE=vec4(2.,2.,2.,1.);
+float back(float x){ x=clamp(x,0.,1.); float c=1.9; return 1.+(c+1.)*pow(x-1.,3.)+c*pow(x-1.,2.); }
+float outc(float x){ x=1.-clamp(x,0.,1.); return 1.-x*x*x; }
+`;
+export const FRAG = COMMON + /* glsl */`
+// c = light or paint colour, a = cover, add = 0 paint .. 1 pure light. Blending is ONE, ONE_MINUS_SRC_ALPHA, so paint and light share one draw call.
+void put(vec3 c,float a,float add){ a=clamp(a,0.,1.); if(a<.004) discard;
+  #if defined(TONE_MAPPING)
+  c=toneMapping(c);
+  #endif
+  c=linearToOutputTexel(vec4(max(c,0.),1.)).rgb; gl_FragColor=vec4(c*a,a*(1.-clamp(add,0.,1.))); }
+vec3 lit(){ return uAmbC+uSunC*.55; }
+float edge(float d,float w){ return smoothstep(w,0.,abs(d)); }
+`;
+
+const QUAD = new THREE.PlaneGeometry(2, 2);
+export const quad = () => QUAD;
+
+export function material(vs, fs, o = {}) {
+  return new THREE.ShaderMaterial({
+    uniforms: o.uniforms ? { ...U, ...o.uniforms } : U, vertexShader: VERT + vs, fragmentShader: FRAG + fs, side: o.side ?? THREE.DoubleSide, defines: o.defines || {},
+    ...(o.opaque ? {} : { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, premultipliedAlpha: true }),
+    depthTest: o.depthTest ?? true, polygonOffset: !!o.offset, polygonOffsetFactor: o.offset || 0, polygonOffsetUnits: o.offset || 0,
+  });
+}
+
+/** Instances live in one interleaved buffer. Slots are reused when their time is up; `ring` pools simply go round. */
+export class Pool {
+  constructor(parent, base, vecs, cap, mat, { order = 20, ring = false, name = 'fx' } = {}) {
+    this.F = vecs * 4; this.cap = cap; this.ring = ring; this.end = new Float32Array(cap).fill(-1); this.gen = new Uint32Array(cap); this.high = 0; this.cur = 0; this.last = -1; this.lo = 1e9; this.hi = -1;
+    this.data = new Float32Array(this.F * cap); this.ib = new THREE.InstancedInterleavedBuffer(this.data, this.F, 1); this.ib.setUsage(THREE.DynamicDrawUsage);
+    const g = (this.geo = new THREE.InstancedBufferGeometry()); g.index = base.index; for (const k of Object.keys(base.attributes)) g.setAttribute(k, base.attributes[k]);
+    for (let i = 0; i < vecs; i++) g.setAttribute('i' + i, new THREE.InterleavedBufferAttribute(this.ib, 4, i * 4)); g.instanceCount = 0;
+    this.mat = mat; this.mesh = new THREE.Mesh(g, mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = order; this.mesh.name = 'fx-' + name; this.mesh.matrixAutoUpdate = false; this.mesh.castShadow = this.mesh.receiveShadow = false; parent.add(this.mesh);
+  }
+  /** returns the index of a slot that is free until `end`; write to this.data from index*F and call mark(index) */
+  slot(now, end) {
+    let i = 0;
+    if (this.ring) { if (this.last < now) this.cur = this.high = 0; i = this.cur; this.cur = (this.cur + 1) % this.cap; }
+    else { let worst = 0, we = Infinity, found = -1; const E = this.end; for (let k = 0; k < this.cap; k++) { if (E[k] < now) { found = k; break; } if (E[k] < we) { we = E[k]; worst = k; } } i = found < 0 ? worst : found; }
+    this.end[i] = end; this.gen[i]++; if (end > this.last) this.last = end; if (i >= this.high) this.high = i + 1; this.mark(i); return i;
+  }
+  mark(i) { if (i < this.lo) this.lo = i; if (i > this.hi) this.hi = i; }
+  kill(i, gen) { if (gen !== undefined && this.gen[i] !== gen) return; this.end[i] = -1; this.data[i * this.F + 3] = -1e6; this.mark(i); }
+  alive(i, gen, now) { return this.gen[i] === gen && this.end[i] >= now; }
+  flush(now) {
+    if (this.hi >= 0) { this.ib.addUpdateRange(this.lo * this.F, (this.hi - this.lo + 1) * this.F); if (this.ib.updateRanges.length > 24) { this.ib.clearUpdateRanges(); } this.ib.needsUpdate = true; this.lo = 1e9; this.hi = -1; }
+    if (this.last < now) this.high = 0; else if (!this.ring) while (this.high > 0 && this.end[this.high - 1] < now) this.high--;
+    this.geo.instanceCount = this.high;
+  }
+  count(now) { let n = 0; for (let i = 0; i < this.high; i++) if (this.end[i] >= now) n++; return n; }
+  dispose() { this.mesh.removeFromParent(); this.geo.dispose(); this.mat.dispose(); }
+}
+
+/** Little height maps under effects, so rings, marks and warnings hug hills, floors and bridges. */
+export class Ground {
+  constructor(game) {
+    this.g = game; const n = PATCHES * PN; this.data = new Float32Array(n * n); this.n = n; this.tex = new THREE.DataTexture(this.data, n, n, THREE.RedFormat, THREE.FloatType); this.tex.needsUpdate = true; U.uGround.value = this.tex;
+    this.p = []; for (let i = 0; i < PATCHES * PATCHES; i++) this.p.push({ i, x: 0, z: 0, y: 0, half: 0, end: -1, born: -1 });
+  }
+  at(x, y, z) { const w = this.g.world; const h = w.groundAt ? w.groundAt(x, y, z) : w.heightAt?.(x, z); return Number.isFinite(h) ? h : y; }
+  /** a tile covering at least `half` metres around the point; shared by effects that start together */
+  tile(x, y, z, half, now, end) {
+    let best = null, old = null;
+    for (const p of this.p) { if (p.end >= now) { if (now - p.born < 1.5 && Math.abs(p.y - y) < 0.6 && p.half <= half * 2.2 && Math.abs(p.x - x) + half <= p.half + 0.01 && Math.abs(p.z - z) + half <= p.half + 0.01) { if (end > p.end) p.end = end; return p; } } else if (!best) best = p; if (!old || p.end < old.end) old = p; }
+    const p = best || old; p.x = x; p.z = z; p.y = y; p.half = half; p.end = end; p.born = now;
+    const w = this.g.world, water = w.waterAt?.(x, z) ?? -Infinity, ox = (p.i % PATCHES) * PN, oz = Math.floor(p.i / PATCHES) * PN, cy = Math.max(this.at(x, y + 0.6, z), water), lim = 1.2 + half * 0.8;
+    for (let j = 0; j < PN; j++) for (let i = 0; i < PN; i++) { let h = this.at(x + (i / 16 * 2 - 1) * half, Math.max(y, cy) + 0.8, z + (j / 16 * 2 - 1) * half); if (h < water) h = water; h = Math.min(cy + lim, Math.max(cy - lim, h)); this.data[(oz + j) * this.n + ox + i] = h; }
+    this.tex.needsUpdate = true; return p;
+  }
+  dispose() { this.tex.dispose(); }
+}

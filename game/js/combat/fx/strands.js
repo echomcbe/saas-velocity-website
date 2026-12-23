@@ -1,0 +1,106 @@
+// Long shapes: slashes, whips, vines, wind ribbons, beams, lightning, tentacles and the trails behind moving things.
+// A strand is one instance of a strip whose path is worked out in the vertex shader. Trails follow real movement and share the same paint.
+import * as THREE from 'three';
+import { Pool, material, U, COMMON } from './gpu.js';
+
+// paint for every class. q.x = metres along, q.y = -1..1 across, v = 0..1 along, u = life. returns colour + cover, sets add
+export const PAINT = /* glsl */`
+vec4 paint(int st,vec2 q,float v,float u,float sd,vec3 A,vec3 B,float base,out float add){ add=base; float y=q.y,ay=abs(y),x=q.x+sd*17.; vec3 c=A; float a=0.; vec3 D=A*A*.55;
+  if(st==0){ float n=nz(vec2(x*.16-uT*.9,y*.22+sd)).r,n2=nz(vec2(x*.38-uT*1.5,y*.4+sd*3.)).b; float b=1.-ay+(n-.5)*1.5+(n2-.5)*.45-u*.35; a=smoothstep(.16,.42,b); float h=smoothstep(.45,1.15,b); c=mix(mix(D*1.6,A,smoothstep(.2,.55,b)),B,h*h); add=base*(.45+.55*h); }
+  else if(st==1){ float n=nz(vec2(x*.12-uT*.5,y*.3+sd)).r,l=nz(vec2(x*.07-uT*.8,y*.55+sd)).b; float w=.82+(n-.5)*.36; float e=smoothstep(w,w-.1,ay); float rim=smoothstep(.24,.03,abs(ay-w+.1)); float st2=smoothstep(.62,.86,l); float fo=smoothstep(.45,.75,nz(vec2(x*.5-uT*.7,y*.9)).g*1.4*ay); c=mix(D+A*.35,A*1.15,.5+.5*y); c=mix(c,B,clamp(rim*.9+st2*.55+fo*.35,0.,1.)); a=e*(.62+.38*max(rim,st2)); add=base*(.3+.7*rim); }
+  else if(st==2){ float cx=x*2.4; float id=floor(cx),f=fract(cx); float h=h1(id+7.*step(0.,y)); float w=.42+.55*h*(1.-abs(f*2.-1.)); a=smoothstep(w,w-.05,ay); float fc=f<.5?.35:.85; c=mix(A,B,clamp(fc*(1.-ay*.4)+smoothstep(w-.16,w,ay)*.6,0.,1.)); a*=.92; add=base*.45; }
+  else if(st==3){ float n=nz(vec2(x*.1-uT*.12,y*.35+sd)).r,g=nz(vec2(x*.9,y*1.3+sd)).g; float b=1.-ay*ay+(n-.5)*1.3-u*.45; a=smoothstep(.12,.6,b); c=mix(A*.7,B,clamp(n*.9+.15*(y+.4),0.,1.)); c*=.75+.5*smoothstep(.12,.4,g); add=0.; }
+  else if(st==4){ float vy=y+.32*sin(x*2.3); float va=abs(vy)/.24; float vine=smoothstep(1.,.8,va); float sh=.45+.55*sqrt(max(1.-va*va,0.)); c=mix(D,A,sh); a=vine; float cx=x*1.5; float id=floor(cx); float sg=mod(id,2.)<.5?1.:-1.; vec2 z=vec2(fract(cx)-.3,(y*sg-.1)); z=rot(.75)*z; float ly=z.x/.62; float lw=.26*sqrt(max(sin(PI*clamp(ly,0.,1.)),0.))*(1.-.3*ly); float lf=(ly>0.&&ly<1.)?smoothstep(.0,.03,lw-abs(z.y)):0.; if(lf>.02){ c=mix(c,mix(A,B,.25+.55*step(0.,z.y)+.3*smoothstep(.03,.0,abs(z.y))),lf); a=max(a,lf); } add=0.; }
+  else if(st==5){ float s=sin(x*3.4+uT*2.); float l1=smoothstep(.13,.02,abs(y-.55*s)),l2=smoothstep(.13,.02,abs(y+.55*s)); float mid=smoothstep(.08,.02,ay)*step(.5,fract(x*1.6-uT*1.4)); vec2 z=vec2(fract(x*1.0823)-.5,y); float node=smoothstep(.06,.0,abs(abs(z.x)*.9+abs(z.y)-.3)-.03); a=clamp(max(max(l1,l2),max(mid,node))+.13*(1.-ay),0.,1.); c=mix(A,B,clamp(max(node,mid)+.35*l1,0.,1.)); }
+  else if(st==6){ for(int i=0;i<4;i++){ float f=float(i); float yc=-.66+.44*f+.2*sin(x*.55+f*2.1+uT*1.3); float w=.13*(.5+h1(f+sd*9.)); float br=smoothstep(.28,.62,nz(vec2(x*.05-uT*.42+f*.37,f*.21+sd)).r); a=max(a,smoothstep(w,w*.15,abs(y-yc))*br); } float veil=(1.-ay)*.26*nz(vec2(x*.08-uT*.3,y*.2)).r; c=mix(A,B,clamp(a*1.2,0.,1.)); a=max(a*.95,veil); }
+  else if(st==7){ float fl=.65+.35*step(.35,h1(floor(uT*26.)+sd*31.)); float co=smoothstep(.2,.07,ay); float gl=exp(-ay*3.6)*(1.-ay); a=clamp(co+gl*.75,0.,1.)*fl; c=mix(A,B,co); }
+  else if(st==8){ float tw=.5+.5*sin(x*1.5+y*1.5+sd*6.); float w=.9; a=smoothstep(w,w-.08,ay)*.93; float sh=.55+.55*tw; c=mix(A,B,smoothstep(.72,.98,tw)*.75)*sh; float ed=smoothstep(.12,.03,abs(ay-.78)); c=mix(c,B*1.15,ed*.85); vec2 z=vec2(fract(x*1.8)-.5,y); c=mix(c,B*1.3,smoothstep(.16,.1,length(z*vec2(.7,1.)))*.8); add=base*.5; }
+  else if(st==9){ float n=nz(vec2(x*.06-uT*.12,y*.75+sd)).r,b2=nz(vec2(x*.2-uT*.2,y*.3+sd)).a; float b=1.-ay+(n-.5)*.95+(b2-.5)*.3-u*.25; a=smoothstep(.1,.3,b); float rim=smoothstep(.0,.16,b-.1)*smoothstep(.46,.2,b); float st2=smoothstep(.78,.95,nz(vec2(x*.7,y*1.1+sd)).b)*.7; c=mix(A*.4,B*1.25,clamp(rim*.85+st2*.5,0.,1.)); add=rim*.35; }
+  else if(st==10){ float b=pow(max(1.-ay,0.),1.5); float r=.8+.2*nz(vec2(x*.02,y*1.2+sd)).b; a=b*r; c=mix(A,B,smoothstep(.35,.95,b)); float hl=smoothstep(.1,.0,abs(ay-.62))*.22; a+=hl; }
+  else { float w=.6+.2*sin(x*2.1+sd*9.)+.16*sin(x*4.7-uT*2.); a=smoothstep(w,w-.1,ay); float rim=smoothstep(.28,.0,w-ay); float hi=smoothstep(.12,.03,abs(y+.32*w))*smoothstep(.3,.5,fract(x*.55+.2*sin(x))); vec2 z=vec2(fract(x*1.3)-.5,y-.25); float bb=length(z*vec2(.77,1.)); float bu=smoothstep(.2,.17,bb)*(.3+.7*smoothstep(.1,.18,bb)); c=mix(A*.95,B,clamp(rim*.55+bu*.6,0.,1.))+hi*.8; c=mix(c,vec3(.32,.05,.6),rim*.45); a*=.93; add=base*.3*rim; }
+  return vec4(c,a); }
+`;
+const VS = /* glsl */`
+attribute vec4 i0,i1,i2,i3,i4,i5,i6,i7; // p0 birth | p1 life | p2 width | p3 code(style+32*taper+seed) | colA alpha | colB add | mode q1 q2 q3 | grow tail amp flow
+varying vec2 vQ; varying vec4 vA,vB,vT; varying float vSt;
+float sd; 
+float zz(float x,float s){ float i=floor(x),f=fract(x); return mix(h1(i+s),h1(i+1.+s),f)*2.-1.; }
+vec3 bez(float t){ float k=1.-t; return i0.xyz*k*k*k+i1.xyz*3.*k*k*t+i2.xyz*3.*k*t*t+i3.xyz*t*t*t; }
+void frame(vec3 ax,out vec3 a,out vec3 b){ vec3 h=abs(ax.y)>.93?vec3(1.,0.,0.):vec3(0.,1.,0.); a=normalize(cross(ax,h)); b=cross(a,ax); }
+vec3 path(float t,float age){ int m=int(i6.x+.5); vec3 p;
+  if(m==1){ vec3 d=i3.xyz-i0.xyz; vec3 a,b; frame(normalize(d),a,b); float r=mix(i6.y,i6.z,t); float g=sd*TAU+i6.w*TAU*t+i7.w*age; p=i0.xyz+d*t+(a*cos(g)+b*sin(g))*r+(i1.xyz*age); }
+  else if(m==2){ float g=mix(i6.z,i6.w,t)+i7.w*age; p=i0.xyz+i3.xyz*age+(i1.xyz*cos(g)+i2.xyz*sin(g))*i6.y; }
+  else { float tt=t; if(m==3) tt=i6.y+t*i6.z; p=bez(tt); vec3 d=normalize(i3.xyz-i0.xyz+vec3(.0001)); vec3 a,b; frame(d,a,b);
+    if(i7.z>0.){ float L=length(i3.xyz-i0.xyz); float en=min(1.,tt*7.)*(m==3?1.:min(1.,(1.-tt)*7.)); if(int(mod(i3.w,32.))==7){ float s=floor(uT*17.+sd*5.)*3.7+sd*50.; float x=tt*L; p+=(a*(zz(x*.7,s)+.5*zz(x*1.9,s+9.)+.28*zz(x*4.3,s+3.))+b*(zz(x*.75,s+40.)+.5*zz(x*2.,s+60.)+.28*zz(x*4.1,s+80.)))*i7.z*en; }
+      else p+=(a*sin(tt*L*1.1-uT*5.+sd*20.)+b*cos(tt*L*.9-uT*4.+sd*9.))*i7.z*en; }
+    if(m==3){ float g=i6.w; p+=(a*cos(g*20.)+b*sin(g*20.))*abs(g)*t*t+(a*zz(t*3.,g*9.)+b*zz(t*3.+5.,g*7.))*abs(g)*.22*t; } }
+  return p; }
+void main(){ float age=uT-i0.w,u=age/i1.w; if(age<0.||u>=1.){ gl_Position=GONE; return; } float code=i3.w; sd=fract(code); float ta=floor(mod(code,256.)/32.); vSt=floor(mod(code,32.));
+  float t=position.x,sidey=position.y; int m=int(i6.x+.5); vec3 p=path(t,age),p2=path(min(t+.012,1.),age),p1=path(max(t-.012,0.),age); vec3 tg=normalize(p2-p1+vec3(1e-5)); 
+  vec3 side; float w=i2.w; if(m==2){ w=i7.z; side=normalize(p-(i0.xyz+i3.xyz*age)); } else { vec3 vd=normalize(cameraPosition-p); side=cross(tg,vd); float l=length(side); side=l>.05?side/l:vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]); }
+  float pr=ta<.5?1.:ta<1.5?pow(max(sin(PI*clamp(t,.0,1.)),0.),.6):ta<2.5?pow(max(1.-t,0.),.55):ta<3.5?pow(t,.6):ta<4.5?pow(max(sin(PI*pow(clamp(t,0.,1.),1.9)),0.),.75):smoothstep(0.,.06,t)*smoothstep(1.,.94,t);
+  if(m==2) p+=side*w*pr*(sidey*.5-.5); else p+=side*w*pr*sidey;
+  float L=length(i3.xyz-i0.xyz); if(m==2) L=abs(i6.w-i6.z)*i6.y; else if(m==1) L=length(vec2(L,i6.w*TAU*max(i6.y,i6.z)));  else if(m==3) L*=i6.z;
+  float hd=i7.x>0.?clamp(u/i7.x,0.,1.):1.; float tl=i7.y<1.?clamp((u-i7.y)/(1.-i7.y),0.,1.):0.; hd=1.-(1.-hd)*(1.-hd); 
+  float fade=i7.y<1.?1.:smoothstep(1.,.66,u); vQ=vec2(t*L,sidey); vA=i4; vA.a*=fade; vB=i5; vT=vec4(t,u,hd*1.08,tl*1.12-.12); vec4 mv=viewMatrix*vec4(p,1.); vA.a*=smoothstep(.2,.8,-mv.z); gl_Position=projectionMatrix*mv; vSt+=sd*.99; }`;
+const FS = PAINT + /* glsl */`
+varying vec2 vQ; varying vec4 vA,vB,vT; varying float vSt;
+void main(){ float add,sd=fract(vSt)/.99; vec4 c=paint(int(floor(vSt)),vQ,vT.x,vT.y,sd,vA.rgb,vB.rgb,vB.a,add); float k=smoothstep(vT.z,vT.z-.1,vT.x)*smoothstep(vT.w,vT.w+.14,vT.x); put(c.rgb*(add<.12?lit():vec3(1.)),c.a*k*vA.a,add); }`;
+
+export const TAPER = { none: 0, both: 1, tip: 2, base: 3, blade: 4, ends: 5 };
+export class Strands {
+  constructor(fx, parent, cap) {
+    this.fx = fx; const n = fx.tier === 'low' ? 30 : 44, p = [], ix = []; for (let i = 0; i <= n; i++) { p.push(i / n, -1, 0, i / n, 1, 0); if (i < n) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); this.base = g; this.pool = new Pool(parent, g, 8, cap, material(VS, FS), { order: 22, name: 'strands' });
+  }
+  _put(st, taper, life, delay, A, B, alpha, add, w) {
+    const now = this.fx.time, i = this.pool.slot(now, now + delay + life), o = i * this.pool.F, D = this.pool.data; D[o + 3] = now + delay; D[o + 7] = life; D[o + 11] = w; D[o + 15] = st + 32 * taper + Math.random() * 0.97;
+    D[o + 16] = A[0]; D[o + 17] = A[1]; D[o + 18] = A[2]; D[o + 19] = alpha; D[o + 20] = B[0]; D[o + 21] = B[1]; D[o + 22] = B[2]; D[o + 23] = add; this.i = i; return o;
+  }
+  /** a bezier. P = {st, w, a, b, alpha, add, taper, grow, tail, amp} */
+  curve(P, a, b, c, d, life, delay = 0, k = 1, w = 0) { const o = this._put(P.st, P.taper ?? 1, life, delay, P.a, P.b, P.alpha ?? 1, P.add ?? 0.5, w || P.w * k), D = this.pool.data; D[o] = a.x; D[o + 1] = a.y; D[o + 2] = a.z; D[o + 4] = b.x; D[o + 5] = b.y; D[o + 6] = b.z; D[o + 8] = c.x; D[o + 9] = c.y; D[o + 10] = c.z; D[o + 12] = d.x; D[o + 13] = d.y; D[o + 14] = d.z; D[o + 24] = 0; D[o + 28] = P.grow ?? 0.35; D[o + 29] = P.tail ?? 0.5; D[o + 30] = (P.amp || 0) * k; D[o + 31] = 0; return this.i; }
+  line(P, a, b, life, delay = 0, k = 1, w = 0) { const o = this._put(P.st, P.taper ?? 1, life, delay, P.a, P.b, P.alpha ?? 1, P.add ?? 0.5, w || P.w * k), D = this.pool.data; this._ends(o, a.x, a.y, a.z, b.x, b.y, b.z); D[o + 24] = 0; D[o + 28] = P.grow ?? 0.2; D[o + 29] = P.tail ?? 1; D[o + 30] = (P.amp || 0) * k; D[o + 31] = 0; return this.i; }
+  _ends(o, ax, ay, az, bx, by, bz) { const D = this.pool.data; D[o] = ax; D[o + 1] = ay; D[o + 2] = az; D[o + 12] = bx; D[o + 13] = by; D[o + 14] = bz; D[o + 4] = ax + (bx - ax) / 3; D[o + 5] = ay + (by - ay) / 3; D[o + 6] = az + (bz - az) / 3; D[o + 8] = ax + (bx - ax) * 2 / 3; D[o + 9] = ay + (by - ay) * 2 / 3; D[o + 10] = az + (bz - az) * 2 / 3; }
+  setEnds(i, gen, a, b) { if (this.pool.gen[i] !== gen) return; this._ends(i * this.pool.F, a.x, a.y, a.z, b.x, b.y, b.z); this.pool.mark(i); }
+  /** a side branch of strand i (lightning): starts at t0 of the parent, runs len of it, spreads by `spread` metres */
+  branch(i, t0, len, spread, wk) { const F = this.pool.F, D = this.pool.data, s = i * F, now = this.fx.time, end = this.pool.end[i]; const j = this.pool.slot(now, end); if (j === i) return j; D.copyWithin(j * F, s, s + F); const o = j * F; D[o + 11] *= wk; D[o + 24] = 3; D[o + 25] = t0; D[o + 26] = len; D[o + 27] = spread; D[o + 15] = (D[o + 15] % 32) + 32 * 2; return j; }
+  /** a spiral around the line a to b, radius r0 to r1 */
+  helix(P, a, b, r0, r1, turns, life, delay = 0, k = 1, spin = 0, w = 0, drift = null) { const o = this._put(P.st, P.taper ?? 1, life, delay, P.a, P.b, P.alpha ?? 1, P.add ?? 0.5, w || P.w * k), D = this.pool.data; D[o] = a.x; D[o + 1] = a.y; D[o + 2] = a.z; D[o + 4] = drift ? drift.x : 0; D[o + 5] = drift ? drift.y : 0; D[o + 6] = drift ? drift.z : 0; D[o + 12] = b.x; D[o + 13] = b.y; D[o + 14] = b.z; D[o + 24] = 1; D[o + 25] = r0; D[o + 26] = r1; D[o + 27] = turns; D[o + 28] = P.grow ?? 0.45; D[o + 29] = P.tail ?? 0.5; D[o + 30] = 0; D[o + 31] = spin; return this.i; }
+  setHelix(i, gen, a, b) { if (this.pool.gen[i] !== gen) return; const o = i * this.pool.F, D = this.pool.data; D[o] = a.x; D[o + 1] = a.y; D[o + 2] = a.z; D[o + 12] = b.x; D[o + 13] = b.y; D[o + 14] = b.z; this.pool.mark(i); }
+  /** a flat blade shape: part of a circle around c in the plane of unit vectors u and v, outer radius r, width w, moving with vel */
+  arc(P, c, u, v, r, w, a0, a1, life, delay = 0, vel = null, spin = 0) { const o = this._put(P.st, P.taper ?? 4, life, delay, P.a, P.b, P.alpha ?? 1, P.add ?? 0.5, w), D = this.pool.data; D[o] = c.x; D[o + 1] = c.y; D[o + 2] = c.z; D[o + 4] = u.x; D[o + 5] = u.y; D[o + 6] = u.z; D[o + 8] = v.x; D[o + 9] = v.y; D[o + 10] = v.z; D[o + 12] = vel ? vel.x : 0; D[o + 13] = vel ? vel.y : 0; D[o + 14] = vel ? vel.z : 0; D[o + 24] = 2; D[o + 25] = r; D[o + 26] = a0; D[o + 27] = a1; D[o + 28] = P.grow ?? 0.4; D[o + 29] = P.tail ?? 0.4; D[o + 30] = w; D[o + 31] = spin; return this.i; }
+  dispose() { this.pool.dispose(); this.base.dispose(); }
+}
+
+// ---------- trails: a strip through the last positions of something that moves
+const N = 26;
+const TVS = /* glsl */`
+attribute vec4 aP,aT; attribute vec4 aA,aB; varying vec2 vQ; varying vec4 vA,vB,vT; varying float vSt; // pos side | tangent width | colA style+seed | colB add ; position = t, metres, fade
+void main(){ vec3 p=aP.xyz; vec3 s=cross(normalize(aT.xyz+vec3(1e-5)),normalize(cameraPosition-p)); float l=length(s); s=l>.02?s/l:vec3(0.); p+=s*aP.w*aT.w; vQ=vec2(position.y,aP.w); vA=vec4(aA.rgb,position.z); vB=aB; vT=vec4(position.x,position.x*.7,2.,-1.); vSt=aA.w; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;
+export class Trails {
+  constructor(fx, parent, max = 14) {
+    this.fx = fx; this.max = max; const V = max * N * 2; this.g = new THREE.BufferGeometry(); this.A = {}; for (const [k, s] of [['position', 3], ['aP', 4], ['aT', 4], ['aA', 4], ['aB', 4]]) { const at = new THREE.BufferAttribute(new Float32Array(V * s), s); at.setUsage(THREE.DynamicDrawUsage); this.g.setAttribute(k, at); this.A[k] = at; }
+    const ix = []; for (let q = 0; q < max; q++) for (let i = 0; i < N - 1; i++) { const a = (q * N + i) * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } this.g.setIndex(ix); this.g.setDrawRange(0, 0);
+    this.mesh = new THREE.Mesh(this.g, material(TVS, FS)); this.mesh.frustumCulled = false; this.mesh.renderOrder = 22; this.mesh.name = 'fx-trails'; this.mesh.matrixAutoUpdate = false; parent.add(this.mesh);
+    this.list = []; for (let i = 0; i < max; i++) this.list.push({ i, on: false, h: new Float32Array(N * 4), n: 0, src: null, off: null, fade: 1 }); this.v = new THREE.Vector3(); this.used = 0;
+  }
+  /** src: Object3D or anything with x y z, or a function(out). returns stop() */
+  add(src, P, width, time) { let t = this.list.find((q) => !q.on); if (!t) t = this.list.reduce((a, b) => (a.born < b.born ? a : b)); t.on = true; t.stop = false; t.src = src; t.w = width; t.time = time; t.P = P; t.n = 0; t.len = 0; t.fade = 1; t.born = this.fx.time; t.seed = 0.02 + Math.random() * 0.93; t.gen = (t.gen || 0) + 1; const g = t.gen; return () => { if (t.gen === g) t.stop = true; }; }
+  update(dt) {
+    let any = 0; const A = this.A, v = this.v, now = this.fx.time;
+    for (const t of this.list) {
+      if (!t.on) continue; const h = t.h;
+      if (!t.stop) { const s = t.src; if (typeof s === 'function') s(v); else if (s.isObject3D) { if (!s.parent) t.stop = true; s.getWorldPosition(v); } else v.copy(s);
+        if (!Number.isFinite(v.x)) v.set(h[0], h[1], h[2]); const step = (t.time / (N - 2)); if (!t.n) { h[0] = v.x; h[1] = v.y; h[2] = v.z; h[3] = now; t.n = 1; }
+        if (t.n < 2 || now - h[7] >= step) { h.copyWithin(4, 0, (N - 1) * 4); t.n = Math.min(N, t.n + 1); } h[0] = v.x; h[1] = v.y; h[2] = v.z; h[3] = now; }
+      while (t.n > 1 && now - h[(t.n - 1) * 4 + 3] > t.time) t.n--; if (t.n < 2) { if (t.stop) { t.on = false; t.src = null; } continue; }
+      let met = 0; const o0 = any * N * 2; const P = t.P;
+      for (let i = 0; i < N; i++) { const k = Math.min(i, t.n - 1), o = k * 4, pa = Math.max(0, k - 1) * 4, pb = Math.min(t.n - 1, k + 1) * 4, age = Math.min(1, (now - h[o + 3]) / t.time); if (i && i < t.n) met += Math.hypot(h[o] - h[o - 4], h[o + 1] - h[o - 3], h[o + 2] - h[o - 2]);
+        const w = t.w * Math.pow(Math.max(0, 1 - age), P.widen ? 0.3 : 0.75) * (P.widen ? 0.4 + age : 1) * Math.min(1, 0.35 + i * 0.3), a = (i >= t.n - 1 ? 0 : 1 - age * age) * (P.alpha ?? 1);
+        for (let s = 0; s < 2; s++) { const q = o0 + i * 2 + s; A.position.setXYZ(q, age, met - now * 2 % 1000, a); A.aP.setXYZW(q, h[o], h[o + 1], h[o + 2], s ? 1 : -1); A.aT.setXYZW(q, h[pa] - h[pb], h[pa + 1] - h[pb + 1], h[pa + 2] - h[pb + 2], w); A.aA.setXYZW(q, P.a[0], P.a[1], P.a[2], P.st + t.seed); A.aB.setXYZW(q, P.b[0], P.b[1], P.b[2], P.add ?? 0.5); } }
+      any++;
+    }
+    this.used = any; this.g.setDrawRange(0, any * (N - 1) * 6); if (any) for (const k in A) { A[k].clearUpdateRanges(); A[k].addUpdateRange(0, any * N * 2 * A[k].itemSize); A[k].needsUpdate = true; }
+  }
+  dispose() { this.mesh.removeFromParent(); this.g.dispose(); this.mesh.material.dispose(); }
+}

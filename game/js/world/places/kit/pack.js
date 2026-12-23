@@ -1,0 +1,36 @@
+// Finishes a build: soft shade from the shapes around each point, warm light from the lamps, then cuts everything into chunks ready for the graphics card.
+import { min, max, floor, ceil, hypot, sqrt } from './mesh.js';
+
+const DIRS = []; for (let i = 0; i < 18; i++) { const y = 1 - (i + .5) / 9 * 1, r = sqrt(max(0, 1 - y * y)), a = i * 2.39996; DIRS.push([Math.cos(a) * r, y, Math.sin(a) * r]); }
+const STEPS = [.6, 1.5, 2.7, 4.3, 6.6];
+
+function voxels(B, o) {
+  let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9; for (const b of B.buckets.values()) { if (b.kind === 'glow' || b.kind === 'water') continue; for (let i = 0; i < b.n * 3; i += 3) { const x = b.P[i], y = b.P[i + 1], z = b.P[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; } } if (x1 < x0) return null;
+  let c = o.cell || 1; while (((x1 - x0) / c + 3) * ((y1 - y0) / c + 3) * ((z1 - z0) / c + 3) > 9e6) c *= 1.2; const nx = ceil((x1 - x0) / c) + 3, ny = ceil((y1 - y0) / c) + 3, nz = ceil((z1 - z0) / c) + 3, G = new Uint8Array(nx * ny * nz); x0 -= c; y0 -= c; z0 -= c; const k = 1 / c;
+  for (const b of B.buckets.values()) { if (b.kind === 'glow' || b.kind === 'water') continue; const P = b.P, I = b.I, val = b.kind === 'leaf' ? 90 : 255, T = b.T; for (let t = 0; t < b.ni; t += 3) { const a = I[t] * 3, d = I[t + 1] * 3, e = I[t + 2] * 3; const ux = P[d] - P[a], uy = P[d + 1] - P[a + 1], uz = P[d + 2] - P[a + 2], vx = P[e] - P[a], vy = P[e + 1] - P[a + 1], vz = P[e + 2] - P[a + 2]; const n = min(60, max(1, ceil(max(hypot(ux, uy, uz), hypot(vx, vy, vz)) * k * 1.3))); for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) { const p = i / n, q = j / n, g = floor((P[a] + ux * p + vx * q - x0) * k) + nx * (floor((P[a + 1] + uy * p + vy * q - y0) * k) + ny * floor((P[a + 2] + uz * p + vz * q - z0) * k)); if (G[g] < val) G[g] = val; } } }
+  return { G, nx, ny, nz, x0, y0, z0, c, k };
+}
+function occlude(b, X, amount, floorY) {
+  const { G, nx, ny, nz, x0, y0, z0, c, k } = X, lead = b.kind === 'leaf'; for (let i = 0; i < b.n; i++) {
+    const L = b.T[i * 4]; if (lead && L < 24) continue; const a = b.N[i * 4] / 127, d = b.N[i * 4 + 1] / 127, e = b.N[i * 4 + 2] / 127, px = b.P[i * 3] + a * c * .8, py = b.P[i * 3 + 1] + d * c * .8, pz = b.P[i * 3 + 2] + e * c * .8; let s = 0, w = 0;
+    for (const D of DIRS) { const m = D[0] * a + D[1] * d + D[2] * e; if (m < .12) continue; w += m; for (const t of STEPS) { const y = py + D[1] * t * c, gx = floor((px + D[0] * t * c - x0) * k), gy = floor((y - y0) * k), gz = floor((pz + D[2] * t * c - z0) * k); if (floorY !== null && y < floorY - .2) { s += m * (1 - t / 8); break; } if (gx < 0 || gy < 0 || gz < 0 || gx >= nx || gy >= ny || gz >= nz) break; const g = G[gx + nx * (gy + ny * gz)]; if (g) { s += m * (1 - t / 8) * g / 255; break; } } }
+    const o = 1 - amount * s / (w || 1); b.C[i * 4 + 3] = b.C[i * 4 + 3] * max(.16, o * o * .4 + o * .6);
+  }
+}
+function shine(b, lamps, L) {
+  const S = 8, H = new Map(); for (const l of lamps) { const r = l[6]; for (let x = floor((l[0] - r) / S); x <= floor((l[0] + r) / S); x++) for (let z = floor((l[2] - r) / S); z <= floor((l[2] + r) / S); z++) { const k = x * 4096 + z; if (!H.has(k)) H.set(k, []); H.get(k).push(l); } }
+  for (let i = 0; i < b.n; i++) { const x = b.P[i * 3], y = b.P[i * 3 + 1], z = b.P[i * 3 + 2], c = H.get(floor(x / S) * 4096 + floor(z / S)); if (!c) continue; let r = 0, g = 0, u = 0; const nx = b.N[i * 4] / 127, ny = b.N[i * 4 + 1] / 127, nz = b.N[i * 4 + 2] / 127, wrap = b.kind === 'solid' ? .12 : .5; for (const l of c) { const dx = l[0] - x, dy = l[1] - y, dz = l[2] - z, d = hypot(dx, dy, dz), R = l[6]; if (d >= R) continue; const q = 1 - (d / R) * (d / R), k = max(wrap, (nx * dx + ny * dy + nz * dz) / (d + .3)); const e = l[7] * q * q * k * 1.5 / (1 + (d / (R * .28)) * (d / (R * .28))); r += l[3] * l[3] * e; g += l[4] * l[4] * e; u += l[5] * l[5] * e; } L[i * 4] = 255 * sqrt(min(1, r)); L[i * 4 + 1] = 255 * sqrt(min(1, g)); L[i * 4 + 2] = 255 * sqrt(min(1, u)); }
+}
+const small = (I, n) => (n < 65536 ? Uint16Array.from(I) : I);
+function cut(b, lampA, size) { // split by where each triangle sits
+  const cells = new Map(), I = b.I, P = b.P; if (!size) cells.set(0, I.subarray(0, b.ni)); else { const cnt = new Map(), key = new Int32Array(b.ni / 3); for (let t = 0; t < b.ni; t += 3) { const x = (P[I[t] * 3] + P[I[t + 1] * 3] + P[I[t + 2] * 3]) / 3, z = (P[I[t] * 3 + 2] + P[I[t + 1] * 3 + 2] + P[I[t + 2] * 3 + 2]) / 3, k = (floor(x / size) + 512) * 1024 + floor(z / size) + 512; key[t / 3] = k; cnt.set(k, (cnt.get(k) || 0) + 3); } for (const [k, n] of cnt) cells.set(k, { a: new Uint32Array(n), n: 0 }); for (let t = 0; t < b.ni; t += 3) { const c = cells.get(key[t / 3]); c.a[c.n++] = I[t]; c.a[c.n++] = I[t + 1]; c.a[c.n++] = I[t + 2]; } for (const [k, c] of cells) cells.set(k, c.a); }
+  const out = [], map = new Int32Array(b.n); for (const idx of cells.values()) { map.fill(-1); let n = 0; const J = new Uint32Array(idx.length), ord = []; for (let i = 0; i < idx.length; i++) { let m = map[idx[i]]; if (m < 0) { m = map[idx[i]] = n++; ord.push(idx[i]); } J[i] = m; }
+    const o = { kind: b.kind, lod: b.lod, n, P: new Float32Array(n * 3), N: new Int8Array(n * 4), C: new Uint8Array(n * 4), U: new Float32Array(n * 2), T: new Uint8Array(n * 4), L: lampA ? new Uint8Array(n * 4) : null, I: small(J, n) }; let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < n; i++) { const s = ord[i]; for (let k = 0; k < 3; k++) { const p = o.P[i * 3 + k] = P[s * 3 + k]; if (p < lo[k]) lo[k] = p; if (p > hi[k]) hi[k] = p; } for (let k = 0; k < 4; k++) { o.N[i * 4 + k] = b.N[s * 4 + k]; o.C[i * 4 + k] = b.C[s * 4 + k]; o.T[i * 4 + k] = b.T[s * 4 + k]; if (lampA) o.L[i * 4 + k] = lampA[s * 4 + k]; } o.U[i * 2] = b.U[s * 2]; o.U[i * 2 + 1] = b.U[s * 2 + 1]; } o.lo = lo; o.hi = hi; out.push(o); } return out;
+}
+/** Everything a place needs, as plain arrays. o: cell (shade grid), ao (strength), chunk (metres), floorY (ground level for shading, or null) */
+export function finish(B, o = {}) {
+  const X = o.ao === 0 ? null : voxels(B, o), chunks = []; for (const b of B.buckets.values()) { if (!b.ni) continue; if (X && b.kind !== 'glow' && b.kind !== 'water') occlude(b, X, o.ao ?? .95, o.floorY === undefined ? 0 : o.floorY); let L = null; if (B.lamps.length && b.kind !== 'glow') { L = new Uint8Array(b.n * 4); shine(b, B.lamps, L); } chunks.push(...cut(b, L, o.chunk ?? 64)); }
+  const movers = B.movers.map(({ buckets, ...m }) => { const parts = []; for (const b of buckets.values()) { let L = null; if (B.lamps.length && b.kind !== 'glow') { L = new Uint8Array(b.n * 4); const P0 = b.P; b.P = b.P.slice(); for (let i = 0; i < b.n; i++) { b.P[i * 3] += m.pos[0]; b.P[i * 3 + 1] += m.pos[1]; b.P[i * 3 + 2] += m.pos[2]; } shine(b, B.lamps, L); b.P = P0; } parts.push(...cut(b, L, 0)); } return { ...m, parts }; });
+  return { chunks, movers, colliders: B.colliders, floors: B.floors, lamps: B.lamps, spots: B.spots, name: B.name, tris: B.tris };
+}
+export function transfers(r) { const t = []; const add = (c) => { for (const k of ['P', 'N', 'C', 'U', 'T', 'L', 'I']) if (c[k]) t.push(c[k].buffer); }; r.chunks.forEach(add); r.movers.forEach((m) => m.parts.forEach(add)); return t; }

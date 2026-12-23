@@ -1,0 +1,559 @@
+{
+"oda":{"name":"Oda Kettleby","job":"smith","region":"goldgrass","at":"mill","spot":[4,6],"age":68,"pronoun":"she","look":{"age":68,"height":1.6,"build":"broad","skin":"#c08a63","hair":{"style":"bun","color":"#b9b2a8"},"top":{"type":"vest","color":"#d8c6a0","trim":"#3b332e","under":"#3b332e"},"legs":{"type":"trousers","color":"#776d58"},"boots":{"color":"#311a13"},"apron":"#7a4030","glasses":true,"sleeves":"short","notes":"apron; glasses, hammer, rolled sleeves"},"voice":{"pitch":0.8,"speed":0.95,"sound":"gravel"},
+ "lines":[
+  {"when":"ending:come","say":["Tell it the soup is on. Tell it soup is a thing you eat, not a thing you are.","It asked me what a hammer is for. I have been a smith for fifty years and I had to sit down."]},
+  {"when":"ending:stay","say":["I walked up to see it on Tuesday. We did not say much. It likes to be in the room with somebody. So do I, as it turns out.","You are doing the job properly. That means you are late. Good."]},
+  {"when":"ending:ask","say":["Is it here or is it there today? Never mind. It will say. That is rather the point of it, is it not.","Forty years I told people what their rings needed. Nobody ever thought to ask the ring."]},
+  {"when":"act:3","say":["I sat down. I do not know what all the fuss is about. It is just a chair.","If you are waiting for me to say I am proud of you, you had better sit down as well."]},
+  {"when":"gates>=9","say":["Three doors left. My hands are shaking and I have blamed the tea.","You have been gone a long time. I was not counting. It was nineteen days."]},
+  {"when":"gates>=5","say":["Your boots are a disgrace. That means you are doing it right.","What? Speak up. No, do not shout, I am not deaf. What?"]},
+  {"when":"done:m07","say":["Any door you like, any order. I would not start with the volcano. I would start with a proper breakfast.","The big Forge up on Cinderhorn? Shut. It has been shut for thirty years. The key is on a hook and it can stay there."]},
+  {"when":"done:m04","say":["You knocked. That is the hard part of the job. The rest of it is only walking.","Bad batch. That is all it is. Pass me the small hammer."]},
+  {"say":["Do not lean on that. Or that. That one bites.","Mending is easy. You find where it is broken, and you do not look away."]}
+ ]},
+
+"tamsin":{"name":"Tamsin Pike","job":"the other one","region":"goldgrass","at":"mill","spot":[12,-3],"age":14,"pronoun":"she","look":{"age":14,"height":1.56,"build":"woman","skin":"#8d5a3b","hair":{"style":"braid","color":"#1f1a1c"},"top":{"type":"coat","color":"#2f5d62","trim":"#e3b04b","under":"#f2e6cf"},"legs":{"type":"trousers","color":"#7d6129"},"boots":{"color":"#132527"},"pack":{"color":"#9f7b35"},"notes":"coat; satchel, notebook, patched knees"},"voice":{"pitch":1.2,"speed":1.15,"sound":"bright"},
+ "moves":[{"when":"done:ending","at":"forge_steps"},{"when":"done:m21","at":"lastlight"},{"when":"flag:tamsin_left","at":"nowhere"},{"when":"done:m18","at":"tumbledown"},{"when":"done:m07","at":"barleymow"}],
+ "lines":[
+  {"when":"act:4","say":["Mind the step, it is hot. Everything in here is hot. I have never been so happy, do not tell anybody.","Doormat. Hold this. No, by the end that is not on fire.","Perish is asleep. Actually asleep. I check. I will always check."]},
+  {"when":"done:m22","say":["I still have the notebook. I crossed out about a third of it.","I let go for four seconds. Next time, six."]},
+  {"when":"gone:tamsin","say":["..."]},
+  {"when":"done:m18","say":["The lip is on the outside, Doormat. I have checked it eleven times. I am going to check it again.","Everyone keeps telling me that it is only a wall. Exactly! Walls cannot change their story afterwards."]},
+  {"when":"done:m05","say":["You beat me once. In a field. With the sun in my eyes. I am writing down the conditions.","I would come along, only my knee is bad today. The other knee."]},
+  {"say":["I have a system. You have a rumpled face. We will see.","Three years of study. Four days in the queue. I am not angry. This is how I look."]}
+ ]},
+
+"emmet":{"name":"Emmet Loam","job":"the last Ringbearer","region":"goldgrass","at":"barleymow","spot":[-18,14],"age":45,"pronoun":"he","look":{"age":45,"height":1.82,"build":"slim","skin":"#e0b48f","hair":{"style":"long","color":"#6d5a45"},"top":{"type":"coat","color":"#5b6652","trim":"#a8926a","under":"#e9dcc0"},"legs":{"type":"trousers","color":"#5c503a"},"boots":{"color":"#242921"},"beard":"stubble","notes":"long coat; stubble, filled-circle badge, worn boots"},"voice":{"pitch":0.9,"speed":0.85,"sound":"soft"},
+ "moves":[{"when":"act:4","at":"barleymow"},{"when":"done:m22","at":"ringfoot"},{"when":"done:m21","at":"lastlight"},{"when":"done:m18","at":"lanternport"},{"when":"done:m06","at":"lanternport"}],
+ "lines":[
+  {"when":"act:4","say":["Two hundred and six so far. I still cannot get used to it when they open the door and they are laughing.","You have to knock. Even with good news. Especially with good news. They will want a minute.","I washed up. You looked busy."]},
+  {"when":"done:m19","say":["I know what you think about it. Have some soup anyway. We do not have to agree to eat.","She is all right. She sleeps. She asks about you by not asking about you."]},
+  {"when":"gates>=4","say":["Good shoes, dry socks, and never knock with the hand that has the ring in it. That is all I know about anything.","The path past the mill floods. Go round by the wall. I left a plank there for you."]},
+  {"when":"done:m06","say":["It woke up. In my own hand. In twenty-two years, not one of them ever woke up."]},
+  {"say":["You are the new one. You have my bag. No, no, keep it. I never could get the strap right either.","Have you eaten? People forget to ask that. It is nearly always the right question."]}
+ ]},
+
+"bertil":{"name":"Bertil Hask","job":"alpaca farmer","region":"goldgrass","at":"hask_farm","spot":[5,4],"age":74,"pronoun":"he","look":{"age":74,"height":1.7,"build":"old","skin":"#edc3a2","hair":{"style":"bald","color":"#ddd6cc"},"top":{"type":"tunic","color":"#8c7a55","trim":"#5d6f8a","under":"#cbb88c"},"legs":{"type":"trousers","color":"#333d4c"},"boots":{"color":"#383122"},"beard":"stubble","notes":"shirt; braces, white moustache, walking stick"},"voice":{"pitch":0.85,"speed":0.8,"sound":"reedy"},
+ "lines":[
+  {"when":"act:4","say":["He bit the mayor. I have never been so proud.","We have breakfast at six. He starts at five, to be ready."]},
+  {"when":"done:m06","say":["One eye! He opened one eye, looked at me, and spat. I cried like a baby.","I still set out her cup, my wife's. But now somebody drinks out of it. He is not supposed to."]},
+  {"when":"done:m04","say":["You did right to come yourself. Some would have left it on the step.","It is the quiet at feeding time. You would not think a thing like that has a sound."]},
+  {"say":["He is coming home today! I have aired his blanket. He hates that blanket."]}
+ ]},
+
+"winnie":{"name":"Winnie Sayle","job":"Keeper of the Sun Gate","region":"goldgrass","at":"sun_gate","spot":[-7,9],"age":81,"pronoun":"she","look":{"age":81,"height":1.48,"build":"old","skin":"#7b4a2d","hair":{"style":"short","color":"#f0ece4"},"top":{"type":"tunic","color":"#d98f2b","trim":"#6b3d2a","under":"#f6e3b0"},"legs":{"type":"trousers","color":"#3b2217"},"boots":{"color":"#573911"},"scarf":{"color":"#6b3d2a"},"notes":"shawl; lantern, cane, very bright eyes"},"voice":{"pitch":1.05,"speed":0.8,"sound":"reedy"},
+ "lines":[
+  {"when":"act:4","say":["I had a lie-in this morning. The sun came up anyway. Cheeky thing."]},
+  {"when":"gate:light","say":["Thirty years I said \"next year\". Do you know what I said this morning? \"Again\".","My knees are the same. The rest of me is about nineteen."]},
+  {"say":["The lamp faces in. It always has. My mother said it is not for us to see by. It is so somebody in there can see us.","I would fight it myself, only I would have to stand up."]}
+ ]},
+
+"dot":{"name":"Dot Merriweather","job":"weather girl","region":"goldgrass","at":"barleymow","spot":[10,-22],"age":11,"pronoun":"she","look":{"age":11,"height":1.38,"build":"slim","skin":"#f0c9a4","hair":{"style":"bun","color":"#a8542b"},"top":{"type":"coat","color":"#e8c22e","trim":"#3f6f8f","under":"#ffffff"},"legs":{"type":"trousers","color":"#233d4f"},"boots":{"color":"#5d4e12"},"child":true,"notes":"raincoat; wellingtons, megaphone made of card"},"voice":{"pitch":1.45,"speed":1.15,"sound":"bright"},
+ "lines":[
+  {"when":"done:s_gold1","say":["Today: sun, then more sun, then Dad.","I got it right two days running. I do not want to talk about it. YES I DO."]},
+  {"when":"weather:rain","say":["I SAID SO. I SAID SO! Nobody say anything. Just look at me and look at the sky."]},
+  {"say":["Today it will rain. It will rain so much. You will see.","It has not rained yet because it is saving up."]}
+ ]},
+
+"corwin":{"name":"Corwin Merriweather","job":"drover","region":"goldgrass","at":"rain_ridge","spot":[6,-5],"age":39,"pronoun":"he","look":{"age":39,"height":1.85,"build":"broad","skin":"#e6b990","hair":{"style":"curly","color":"#8f4a28"},"top":{"type":"coat","color":"#6b5a3f","trim":"#90794f","under":"#c8b387"},"legs":{"type":"trousers","color":"#4f432b"},"boots":{"color":"#2b2419"},"hat":{"type":"wide","color":"#90794f"},"notes":"long coat; wide hat, rope, muddy to the knee"},"voice":{"pitch":0.75,"speed":0.9,"sound":"round"},
+ "moves":[{"when":"done:s_gold1","at":"barleymow"}],
+ "lines":[
+  {"when":"done:s_gold1","say":["She stands at the gate and tells me what the sky will do. I say \"yes, boss\"."]},
+  {"say":["The herd follows the rain and I follow the herd. That is the job. Nobody told me the rain would go the long way round."]}
+ ]},
+
+"hettie":{"name":"Hettie Marl","job":"innkeeper","region":"goldgrass","at":"barleymow","spot":[-8,-10],"age":51,"pronoun":"she","look":{"age":51,"height":1.63,"build":"round","skin":"#d49b75","hair":{"style":"bun","color":"#5c3422"},"top":{"type":"tunic","color":"#7c2f3b","trim":"#f1ddc0","under":"#caa25a"},"legs":{"type":"skirt","color":"#857a6a"},"boots":{"color":"#321318"},"notes":"dress; tea towel over the shoulder"},"voice":{"pitch":0.95,"speed":1.1,"sound":"round"},"shop":["travel_bread","market_stew","honey_oats","heal_tea","wool_blanket","scarf_red","firewood"],
+ "lines":[
+  {"when":"act:4","say":["That Emmet had his supper here. A proper one. He asked for seconds and then he apologised to the plate."]},
+  {"when":"done:s_gold2","say":["He crows at seven now. We shook hands on it. Well. Hand and claw."]},
+  {"when":"time:night","say":["Kitchen is shut. Sit down. What do you want to eat?"]},
+  {"say":["A bed is six washers. An opinion is free, and you get one with the bed.","Every ring that came back mended used to get a drink on the house. I have not poured one in a month."]}
+ ]},
+
+"gil":{"name":"Gil Barrow","job":"carter","region":"goldgrass","at":"mill","spot":[-16,20],"age":38,"pronoun":"he","look":{"age":38,"height":1.74,"build":"round","skin":"#f0c8a8","hair":{"style":"short","color":"#c48a3f"},"top":{"type":"tunic","color":"#58714b","trim":"#8a5a35","under":"#e6d3a8"},"legs":{"type":"trousers","color":"#4c321d"},"boots":{"color":"#232d1e"},"hat":{"type":"straw","color":"#8a5a35"},"notes":"shirt; straw hat, reins"},"voice":{"pitch":0.85,"speed":0.95,"sound":"round"},
+ "lines":[
+  {"when":"act:4","say":["I tell everyone I drove you. I leave out that you snored."]},
+  {"when":"done:m07","say":["Longest ride I ever gave anyone for free. You talked in your sleep, you know. You kept saying \"come in\"."]},
+  {"say":["You paid me in half a sandwich. Best fare of the week.","I would drive you further, but the horse has a rule about hills."]}
+ ]},
+
+"ismene":{"name":"Ismene Pockett","job":"walking shop","region":"goldgrass","at":"barleymow","spot":[22,8],"age":34,"pronoun":"she","look":{"age":34,"height":1.72,"build":"woman","skin":"#5b3a29","hair":{"style":"braid","color":"#20191a"},"top":{"type":"coat","color":"#7a3f6d","trim":"#d6a544","under":"#efe2c6"},"legs":{"type":"trousers","color":"#765b25"},"boots":{"color":"#31192c"},"pack":{"color":"#967330"},"notes":"travel coat; enormous backpack with drawers, bells on her boots"},"voice":{"pitch":1.1,"speed":1.1,"sound":"bright"},"shop":["meadow_berries","honey_oats","travel_bread","plaster","heal_tea","spark_drink","ring_oil","ring_polish","tent","cook_pot","lantern","firewood","skin_ribbon","skin_patchwork","hat_straw"],
+ "lines":[
+  {"when":"act:4","say":["Business is terrible. Everybody is happy. Happy people buy one thing and go home."]},
+  {"when":"gates>=6","say":["I buy where they are bored and I sell where they are hungry. Lately I only have to sell. People are going places again."]},
+  {"say":["If I do not have it, you do not need it. If you do need it, it is in the bottom drawer and that will take an hour."]}
+ ]},
+
+"wick":{"name":"Wick Pike","job":"small brother","region":"goldgrass","at":"barleymow","spot":[2,26],"age":8,"pronoun":"he","look":{"age":8,"height":1.24,"build":"slim","skin":"#8d5a3b","hair":{"style":"curly","color":"#241d1d"},"top":{"type":"tunic","color":"#a23b32","trim":"#2f5d62","under":"#f2e6cf"},"legs":{"type":"trousers","color":"#1a3336"},"boots":{"color":"#411814"},"child":true,"notes":"jumper; missing front tooth"},"voice":{"pitch":1.55,"speed":1.2,"sound":"bright"},
+ "lines":[
+  {"when":"act:4","say":["Tamsin made me a ring! It is a practice one. It is a bit square."]},
+  {"when":"flag:tamsin_left","say":["She sends money every week. It comes in an envelope. She used to come in as well."]},
+  {"say":["My sister is going to be the Ringbearer. ...Oh. It is you. Do you want to see my scab?"]}
+ ]},
+
+"dob":{"name":"Dob Pike","job":"smaller brother","region":"goldgrass","at":"barleymow","spot":[4,28],"age":5,"pronoun":"he","look":{"age":5,"height":1.05,"build":"slim","skin":"#8d5a3b","hair":{"style":"curly","color":"#241d1d"},"top":{"type":"tunic","color":"#3f7a4a","trim":"#a23b32","under":"#f2e6cf"},"legs":{"type":"trousers","color":"#59201c"},"boots":{"color":"#19311e"},"child":true,"notes":"jumper; blanket as a cape"},"voice":{"pitch":1.7,"speed":1,"sound":"soft"},
+ "lines":[
+  {"when":"act:4","say":["Perish let me hold his tail."]},
+  {"when":"flag:tamsin_left","say":["Is Perish still asleep?"]},
+  {"say":["Perish died in our kitchen. He does it when there is washing-up."]}
+ ]},
+
+"clementine":{"name":"Clementine Posy","job":"mayor, Keeper of the Flower Gate","region":"bloomvale","at":"sweetwick","spot":[0,-12],"age":56,"pronoun":"she","look":{"age":56,"height":1.62,"build":"round","skin":"#f2cdb0","hair":{"style":"curly","color":"#d8b35a"},"top":{"type":"jacket","color":"#c85f86","trim":"#fbe7d0","under":"#7ea64b"},"legs":{"type":"trousers","color":"#8a7f72"},"boots":{"color":"#502636"},"notes":"suit; chain of office made of daisies, rosettes"},"voice":{"pitch":1.1,"speed":1.05,"sound":"round"},
+ "lines":[
+  {"when":"act:4","say":["This year's show has a new class: Best Black Eye. I came second."]},
+  {"when":"gate:fairy","say":["I have a bruise the size of a dinner plate and I have never felt so well."]},
+  {"say":["Welcome to Sweetwick! Please do not walk on the grass, the borders, the edging or the path.","We used to have fights here, you know. Dreadful. So much more civilised now. Is it not? It is. Is it not?"]}
+ ]},
+
+"jory":{"name":"Jory Applegarth","job":"orchard boy","region":"bloomvale","at":"sweet_orchard","spot":[8,3],"age":16,"pronoun":"he","look":{"age":16,"height":1.76,"build":"slim","skin":"#d9a87c","hair":{"style":"long","color":"#4a2f22"},"top":{"type":"tunic","color":"#e8e0cc","trim":"#6b8a46","under":"#a4523d"},"legs":{"type":"trousers","color":"#3b4c27"},"boots":{"color":"#5d5a52"},"notes":"shirt; ladder, ink on his fingers"},"voice":{"pitch":1,"speed":0.95,"sound":"soft"},
+ "lines":[
+  {"when":"done:s_bloom2","say":["Benno says a poem has to have dirt under its nails. I am learning to dig."]},
+  {"say":["What rhymes with \"orchard\"? Nothing that helps.","She said hello to me once. In April. It was to the tree, but I was near it."]}
+ ]},
+
+"marguerite":{"name":"Marguerite Finch","job":"beekeeper","region":"bloomvale","at":"bee_hill","spot":[4,2],"age":60,"pronoun":"she","look":{"age":60,"height":1.68,"build":"woman","skin":"#a9714b","hair":{"style":"short","color":"#cfc8bd"},"top":{"type":"tunic","color":"#f1e8cf","trim":"#d9a02e","under":"#6e7f4e"},"legs":{"type":"trousers","color":"#775819"},"boots":{"color":"#605d53"},"hat":{"type":"wide","color":"#d9a02e"},"notes":"smock; veil hat pushed back"},"voice":{"pitch":0.95,"speed":0.9,"sound":"soft"},"shop":["honeycomb","rose_jam","clover_cake","honey_oats","moss_salad"],
+ "lines":[
+  {"when":"gate:fairy","say":["They have been dancing on the roof of the hive since you lit that gate. Bees do not dance for nothing. It is directions."]},
+  {"say":["A bee that has found something good goes home and tells everybody. It is the going home I admire."]}
+ ]},
+
+"pip":{"name":"Pip Larkin","job":"cannot sleep","region":"bloomvale","at":"sweetwick","spot":[18,16],"age":8,"pronoun":"they","look":{"age":8,"height":1.22,"build":"slim","skin":"#e9bd97","hair":{"style":"tousled","color":"#7c4a2a"},"top":{"type":"tunic","color":"#cfe0ea","trim":"#8aa7c4","under":"#ffffff"},"legs":{"type":"trousers","color":"#4c5c6c"},"boots":{"color":"#535a5e"},"child":true,"notes":"nightshirt; slippers, dark rings under the eyes"},"voice":{"pitch":1.5,"speed":0.9,"sound":"soft"},
+ "lines":[
+  {"when":"done:s_bloom1","say":["Fifty! And I do not remember after that!"]},
+  {"say":["Forty-seven, forty-eight, forty-nine. ... There is always one missing. How is anyone supposed to sleep with one missing?"]}
+ ]},
+
+"benno":{"name":"Benno Tulloch","job":"florist","region":"bloomvale","at":"sweetwick","spot":[-16,6],"age":58,"pronoun":"he","look":{"age":58,"height":1.8,"build":"broad","skin":"#f0c4a2","hair":{"style":"bald","color":"#9c8f80"},"top":{"type":"vest","color":"#f0e6d6","trim":"#c85f86","under":"#c85f86"},"legs":{"type":"trousers","color":"#847f76"},"boots":{"color":"#203124"},"apron":"#4f7a5a","notes":"apron; peg on his nose, handkerchief"},"voice":{"pitch":0.7,"speed":0.9,"sound":"round"},
+ "lines":[
+  {"when":"done:s_bloom2","say":["He came to say sorry and he stayed to weed. It is the nicest thing anybody has done by mistake."]},
+  {"say":["Flowers are by life. I ab allergic to theb. Life is like that.","Roses, six washers. Tissues, free."]}
+ ]},
+
+"aldous":{"name":"Old Aldous Prynne","job":"cannot find his glasses","region":"bloomvale","at":"bee_cottage","spot":[3,3],"age":83,"pronoun":"he","look":{"age":83,"height":1.65,"build":"old","skin":"#f1cbb0","hair":{"style":"short","color":"#f0eee8"},"top":{"type":"robe","color":"#7d6a9a","trim":"#c9b98f","under":"#efe6d2"},"legs":{"type":"skirt","color":"#6f664f"},"boots":{"color":"#322a3e"},"glasses":true,"notes":"dressing gown; glasses on his forehead"},"voice":{"pitch":0.8,"speed":0.75,"sound":"reedy"},
+ "lines":[
+  {"when":"done:s_bloom1","say":["She comes on Sundays now. We both know she is a sheep. We do not bring it up."]},
+  {"say":["My wife is asleep, please do not wake her. She has gone very woolly about the ears."]}
+ ]},
+
+"hob":{"name":"Hob Nettlefold","job":"Keeper of the Walking Gate","region":"elderwood","at":"underleaf","spot":[6,-9],"age":62,"pronoun":"he","look":{"age":62,"height":1.78,"build":"slim","skin":"#dba97e","hair":{"style":"long","color":"#a39a86"},"top":{"type":"coat","color":"#5a6b38","trim":"#8a6b45","under":"#c8b27a"},"legs":{"type":"trousers","color":"#4c3b26"},"boots":{"color":"#242b16"},"beard":"long","pack":{"color":"#614b30"},"notes":"patched coat; ladder on his back, leaves in his beard, long beard"},"voice":{"pitch":0.9,"speed":1,"sound":"gravel"},
+ "lines":[
+  {"when":"act:4","say":["It stops for me now. Every evening. I go up two rungs and we look at the view."]},
+  {"when":"gate:leaf","say":["Eleven years I ran after it. I never once thought of shouting \"wait\"."]},
+  {"say":["I have not lost the gate. I know exactly where it is. It is just never there.","Have you seen a tree? Large. Walking. Looks as if it has thought of something."]}
+ ]},
+
+"sorrel":{"name":"Sorrel Dunmore","job":"forest ranger","region":"elderwood","at":"underleaf","spot":[-10,4],"age":29,"pronoun":"she","look":{"age":29,"height":1.75,"build":"broad","skin":"#6a4028","hair":{"style":"braid","color":"#241a17"},"top":{"type":"tunic","color":"#3e5b3a","trim":"#7a5a38","under":"#d9c58a"},"legs":{"type":"trousers","color":"#43321f"},"boots":{"color":"#192417"},"notes":"tunic; bow, rope, badge"},"voice":{"pitch":0.95,"speed":1.05,"sound":"bright"},"shop":["moss_salad","fig_basket","heal_tea","firewood","plaster","tent"],
+ "lines":[
+  {"when":"gate:leaf","say":["The paths have settled down. I have had to throw away nine years of maps. Lovely."]},
+  {"when":"time:night","say":["If you hear your name in the trees at night, it is probably Finn. If it is not Finn, answer politely."]},
+  {"say":["Rule one: the path moves. Rule two: it is not doing it to annoy you.","Look for claw marks at shoulder height. My shoulder, not yours."]}
+ ]},
+
+"aldith":{"name":"Granny Aldith Moss","job":"ninety","region":"elderwood","at":"underleaf","spot":[3,14],"age":90,"pronoun":"she","look":{"age":90,"height":1.45,"build":"slim","skin":"#edc7a7","hair":{"style":"braid","color":"#f4f1ea"},"top":{"type":"tunic","color":"#7b5a78","trim":"#8fa36a","under":"#e9dcc0"},"legs":{"type":"trousers","color":"#4f5a3a"},"boots":{"color":"#312430"},"notes":"cardigan; two sticks, one of them for pointing"},"voice":{"pitch":1,"speed":0.75,"sound":"reedy"},
+ "lines":[
+  {"when":"done:s_elder2","say":["I can see it from my window. Forty feet up. Finest ring in the wood, and no thief will ever get it."]},
+  {"say":["That oak and I are the same age. It has done more with it.","I buried a husband, two dogs and a very good biscuit tin. I miss them in that order. Mostly."]}
+ ]},
+
+"finn":{"name":"Finn Oakes","job":"lost on purpose","region":"elderwood","at":"underleaf","spot":[16,-16],"age":12,"pronoun":"he","look":{"age":12,"height":1.5,"build":"slim","skin":"#c98f63","hair":{"style":"curly","color":"#3c2a1e"},"top":{"type":"tunic","color":"#a5803f","trim":"#496b3c","under":"#e7d8b4"},"legs":{"type":"trousers","color":"#283b21"},"boots":{"color":"#423319"},"child":true,"sleeves":"short","notes":"shirt; barefoot, twigs, whistle"},"voice":{"pitch":1.3,"speed":1.15,"sound":"bright"},
+ "lines":[
+  {"when":"gate:leaf","say":["Now that the paths stay put I have to be lost all by myself. It is much harder."]},
+  {"say":["I am not lost. I am finding out where this is.","You get lost four times. After that you just live here."]}
+ ]},
+
+"wilf":{"name":"Wilf Burdock","job":"sawmill owner","region":"elderwood","at":"sawmill","spot":[4,6],"age":50,"pronoun":"he","look":{"age":50,"height":1.7,"build":"round","skin":"#f1c3a0","hair":{"style":"short","color":"#8a4b2a"},"top":{"type":"coat","color":"#7b3e2c","trim":"#c9a765","under":"#3e3a33"},"legs":{"type":"trousers","color":"#6f5c38"},"boots":{"color":"#311912"},"beard":"stubble","notes":"waistcoat; pencil behind both ears, rolled papers"},"voice":{"pitch":0.85,"speed":1.1,"sound":"round"},
+ "lines":[
+  {"when":"done:s_elder1","say":["My partner starts at dusk, takes no wages and has never once read my contract. We are doing very well."]},
+  {"say":["I shall see that beaver in COURT!","Exhibit A: my planks. Exhibit B: my planks, in a dam. A better dam than I have ever built. Strike that from the record."]}
+ ]},
+
+"sabine":{"name":"Doctor Sabine Rushlight","job":"fever doctor, Keeper of the Five-Headed Gate","region":"mirefen","at":"stiltham","spot":[0,-8],"age":47,"pronoun":"she","look":{"age":47,"height":1.74,"build":"woman","skin":"#4f3122","hair":{"style":"short","color":"#6a2f62"},"top":{"type":"coat","color":"#e6e0d0","trim":"#6f8a3c","under":"#6a2f62"},"legs":{"type":"trousers","color":"#3d4c21"},"boots":{"color":"#5c5a53"},"hat":{"type":"wrap","color":"#6f8a3c"},"gloves":"#5b3a26","notes":"long coat; gloves to the elbow, vials on a belt"},"voice":{"pitch":0.9,"speed":0.95,"sound":"soft"},"shop":["mending_salve","heal_tea","plaster","bitter_greens","swamp_pickle","ring_oil"],
+ "lines":[
+  {"when":"act:4","say":["I ask first now. Middle head usually says yes. Left head wants a biscuit."]},
+  {"when":"gate:poison","say":["I kept a list of everyone the medicine saved. I went and read it aloud to all five of them. It took the whole night. Nobody yawned."]},
+  {"say":["Drink this. Do not smell it first. That was the smell, was it not. I am sorry.","Every fever in the fen is cured by one creature. I have never told anybody which."]}
+ ]},
+
+"ferdy":{"name":"Ferdy Muck","job":"ferryman","region":"mirefen","at":"ferry","spot":[2,3],"age":35,"pronoun":"he","look":{"age":35,"height":1.83,"build":"broad","skin":"#d29d74","hair":{"style":"ponytail","color":"#6b4a2f"},"top":{"type":"vest","color":"#3f6a63","trim":"#a98a56","under":"#e0d3ae"},"legs":{"type":"trousers","color":"#5d4c2f"},"boots":{"color":"#192a28"},"notes":"vest; pole, three life-rings"},"voice":{"pitch":0.8,"speed":1,"sound":"round"},
+ "lines":[
+  {"when":"done:s_mire2","say":["Look! Look! Both feet off the bottom! ...That was one foot. But LOOK!"]},
+  {"say":["Safest ferry in the fen. Never sunk. I do not know how, to be honest with you.","Swim? Me? Ha. Why would a ferryman need to... mind the edge. Mind the EDGE."]}
+ ]},
+
+"lotte":{"name":"Lotte Reed","job":"collects smells","region":"mirefen","at":"stiltham","spot":[14,9],"age":13,"pronoun":"she","look":{"age":13,"height":1.52,"build":"woman","skin":"#e3b58c","hair":{"style":"bun","color":"#2f2320"},"top":{"type":"tunic","color":"#6f8a3c","trim":"#c9a13b","under":"#efe3c6"},"legs":{"type":"skirt","color":"#6f5920"},"boots":{"color":"#2c3718"},"notes":"dress; shoulder strap full of jars"},"voice":{"pitch":1.3,"speed":1.1,"sound":"bright"},
+ "lines":[
+  {"when":"done:s_mire1","say":["He said her name today. Then he laughed for ten minutes. Then he asked who I was. But he was still laughing."]},
+  {"say":["That is Monday. That one is the inside of a boat. This one is my teacher when he is disappointed."]}
+ ]},
+
+"teodor":{"name":"Teodor Reed","job":"fiddler","region":"mirefen","at":"stiltham","spot":[17,12],"age":77,"pronoun":"he","look":{"age":77,"height":1.69,"build":"old","skin":"#dba983","hair":{"style":"short","color":"#dcd5c8"},"top":{"type":"coat","color":"#6b3a3a","trim":"#a08a5a","under":"#efe3c6"},"legs":{"type":"trousers","color":"#584c32"},"boots":{"color":"#2b1717"},"notes":"waistcoat; fiddle, one sock"},"voice":{"pitch":0.85,"speed":0.75,"sound":"reedy"},
+ "lines":[
+  {"when":"done:s_mire1","say":["There was a girl, and there was a skunk, and I said, \"Is that you or it?\" And she married me anyway."]},
+  {"say":["Do I know you? You have a kind face. I had a kind face somewhere. Lotte puts things away.","The frogs keep better time than I do. I play along."]}
+ ]},
+
+"philippa":{"name":"Philippa Strand","job":"director of the dam, Keeper of the Storm Gate","region":"cogspire","at":"cogspire","spot":[-20,-30],"age":52,"pronoun":"she","look":{"age":52,"height":1.77,"build":"woman","skin":"#e8bb96","hair":{"style":"bob","color":"#3a3a42"},"top":{"type":"coat","color":"#38445c","trim":"#d9b13a","under":"#c7ccd4"},"legs":{"type":"trousers","color":"#776120"},"boots":{"color":"#161b25"},"notes":"uniform coat; clipboard, keys, never blinks"},"voice":{"pitch":0.85,"speed":1.05,"sound":"gravel"},
+ "lines":[
+  {"when":"act:4","say":["We have a dark night every month now. Attendance is excellent. People bring blankets."]},
+  {"when":"gate:electric","say":["The grid ran on a sleeping animal for thirty years and I signed for it every morning. I have a new pen now."]},
+  {"say":["Four hundred thousand lamps. Every one of them on time. Do not touch that.","What is behind the red door? Maintenance. What kind? The kind that breathes."]}
+ ]},
+
+"nik":{"name":"Nik Sparrow","job":"last lamplighter","region":"cogspire","at":"cogspire","spot":[30,18],"age":19,"pronoun":"he","look":{"age":19,"height":1.8,"build":"slim","skin":"#7a4c32","hair":{"style":"short","color":"#1f1816"},"top":{"type":"coat","color":"#4a3f5c","trim":"#d9a441","under":"#a9b2bd"},"legs":{"type":"trousers","color":"#775a24"},"boots":{"color":"#1e1925"},"notes":"long coat; lamp pole with nothing to light"},"voice":{"pitch":1.05,"speed":1,"sound":"soft"},
+ "lines":[
+  {"when":"done:m11","say":["One night. Four hundred candles. Every single one of them asked for me by name."]},
+  {"say":["They gave me a medal and a switch on the wall. The switch does my job now.","I still walk the round. Somebody ought to check that it is dark in the right places."]}
+ ]},
+
+"bo":{"name":"Bo Rivet","job":"inventor","region":"cogspire","at":"low_street","spot":[3,4],"age":10,"pronoun":"they","look":{"age":10,"height":1.34,"build":"slim","skin":"#f0c9a6","hair":{"style":"short","color":"#d2762f"},"top":{"type":"vest","color":"#46688f","trim":"#d8a13a","under":"#c44d38"},"legs":{"type":"shorts","color":"#775920"},"boots":{"color":"#1c2a39"},"hat":{"type":"goggles","color":"#d8a13a"},"child":true,"notes":"overalls; burn marks, screwdriver"},"voice":{"pitch":1.45,"speed":1.25,"sound":"bright"},"shop":["sour_sparks","copper_corn","spark_drink","goggles_brass","lantern"],
+ "lines":[
+  {"when":"done:s_cog1","say":["My new partner has very small hands and no respect for property. We are making GOOD progress."]},
+  {"say":["Stand back. Further. Have you got any pets? Further.","Our street has not had a lamp in two years. So I built one. It exploded. It was very bright, though."]}
+ ]},
+
+"ines":{"name":"Ines Calloway","job":"night tram driver","region":"cogspire","at":"tram_stop","spot":[2,2],"age":44,"pronoun":"she","look":{"age":44,"height":1.67,"build":"broad","skin":"#a86f47","hair":{"style":"curly","color":"#2c2222"},"top":{"type":"coat","color":"#6d2e35","trim":"#d8b45a","under":"#efe6d2"},"legs":{"type":"trousers","color":"#776332"},"boots":{"color":"#2c1215"},"hat":{"type":"cap","color":"#d8b45a"},"notes":"uniform; cap, thermos"},"voice":{"pitch":0.9,"speed":0.9,"sound":"soft"},
+ "lines":[
+  {"when":"done:s_cog2","say":["Two passengers tonight. I nearly had to use the bell."]},
+  {"say":["Last tram leaves at eleven. It is empty. It leaves anyway.","Seat by the window is taken. I know nobody is in it."]}
+ ]},
+
+"augustin":{"name":"Augustin Fell","job":"clockmaker","region":"cogspire","at":"clock_loft","spot":[2,3],"age":63,"pronoun":"he","look":{"age":63,"height":1.73,"build":"slim","skin":"#f0c6a6","hair":{"style":"short","color":"#b8b0a4"},"top":{"type":"coat","color":"#3f4a3f","trim":"#b98a3c","under":"#e9dfca"},"legs":{"type":"trousers","color":"#664c21"},"boots":{"color":"#191e19"},"notes":"waistcoat; six watches, all wrong"},"voice":{"pitch":0.8,"speed":0.85,"sound":"reedy"},
+ "lines":[
+  {"when":"done:s_cog2","say":["I am ten minutes late for everything. I find I do not mind, as long as I am going."]},
+  {"say":["They all stopped on the same day. I could mend them. But then it would be later."]}
+ ]},
+
+"perpetua":{"name":"Perpetua Dunn","job":"Keeper of the left half of the Stone Gate","region":"sunscar","at":"saltwell","spot":[-14,-4],"age":58,"pronoun":"she","look":{"age":58,"height":1.66,"build":"broad","skin":"#a9683f","hair":{"style":"braid","color":"#6b625a"},"top":{"type":"robe","color":"#b5532e","trim":"#e2c48a","under":"#6b3a22"},"legs":{"type":"trousers","color":"#7c6c4c"},"boots":{"color":"#482112"},"notes":"robe; half a key round her neck"},"voice":{"pitch":0.9,"speed":1,"sound":"gravel"},
+ "lines":[
+  {"when":"act:4","say":["She still snores. I can hear it now that I sleep on the same side of the street."]},
+  {"when":"gate:earth","say":["Eleven years. Over a bucket. It was not even a good bucket."]},
+  {"say":["Tell my sister that I am not speaking to her.","She keeps her half of the gate filthy. I can see it from my half. I look every day."]}
+ ]},
+
+"prudence":{"name":"Prudence Dunn","job":"Keeper of the right half of the Stone Gate","region":"sunscar","at":"saltwell","spot":[14,-4],"age":58,"pronoun":"she","look":{"age":58,"height":1.66,"build":"broad","skin":"#a9683f","hair":{"style":"short","color":"#6b625a"},"top":{"type":"robe","color":"#2e6b6b","trim":"#e2c48a","under":"#23443f"},"legs":{"type":"trousers","color":"#7c6c4c"},"boots":{"color":"#122b2b"},"notes":"robe; the other half of the key"},"voice":{"pitch":1,"speed":0.9,"sound":"gravel"},
+ "lines":[
+  {"when":"act:4","say":["I let her win at cards. She knows. She lets me let her."]},
+  {"when":"gate:earth","say":["I kept her plate on the shelf the whole time. Dusted. I would like that known."]},
+  {"say":["Tell my sister that I heard that.","She started it. I remember it clearly. I remember it every night."]}
+ ]},
+
+"yusuf":{"name":"Yusuf Amrani","job":"water seller","region":"sunscar","at":"saltwell","spot":[4,20],"age":40,"pronoun":"he","look":{"age":40,"height":1.79,"build":"slim","skin":"#b5794c","hair":{"style":"short","color":"#efe4cc"},"top":{"type":"tunic","color":"#efe4cc","trim":"#3a7f8a","under":"#c28a3a"},"legs":{"type":"trousers","color":"#20464c"},"boots":{"color":"#605b52"},"hat":{"type":"wrap","color":"#3a7f8a"},"beard":"short","notes":"tunic; water skins, neat beard"},"voice":{"pitch":0.85,"speed":0.9,"sound":"soft"},"shop":["sun_melon","red_roots","salt_lick","spark_drink","travel_bread","tent","plaster"],
+ "lines":[
+  {"when":"done:s_sun1","say":["The boy invented an oasis and I have just filled six skins from it. I no longer know what a lie is."]},
+  {"say":["In the city they sell water by the bottle. Here I sell it by the hour you have left.","Drink before you are thirsty. Talk before you are lonely. Same rule."]}
+ ]},
+
+"kit":{"name":"Kit Sandler","job":"guide, honest, probably","region":"sunscar","at":"saltwell","spot":[20,10],"age":15,"pronoun":"he","look":{"age":15,"height":1.68,"build":"slim","skin":"#c98d5f","hair":{"style":"tousled","color":"#2b211d"},"top":{"type":"tunic","color":"#d8b06a","trim":"#a03f35","under":"#f3e8cf"},"legs":{"type":"trousers","color":"#58231d"},"boots":{"color":"#56462a"},"notes":"shirt; sash of badges he made himself"},"voice":{"pitch":1.2,"speed":1.25,"sound":"bright"},
+ "lines":[
+  {"when":"done:s_sun1","say":["Everything I say on the tour is true now. It is exhausting. I have had to go and look at things."]},
+  {"say":["This stone is nine thousand years old! That stone is his brother! They do not get on!","The camels here can count. Up to one."]}
+ ]},
+
+"rosalind":{"name":"Rosalind Bray","job":"runner","region":"sunscar","at":"salt_line","spot":[2,4],"age":70,"pronoun":"she","look":{"age":70,"height":1.7,"build":"old","skin":"#8a5433","hair":{"style":"short","color":"#d8d4cc"},"top":{"type":"tunic","color":"#d9542f","trim":"#f4ead2","under":"#2f4b63"},"legs":{"type":"trousers","color":"#868174"},"boots":{"color":"#572213"},"pack":{"color":"#aba493"},"notes":"running clothes; number 1 on her back, stopwatch"},"voice":{"pitch":0.95,"speed":1.05,"sound":"gravel"},
+ "lines":[
+  {"when":"done:s_sun2","say":["We are doing it again next year. He asked. He looked at the line and then he looked at me."]},
+  {"say":["I have won two hundred races. I am losing this one, very slowly, to a tortoise."]}
+ ]},
+
+"bettany":{"name":"Bettany Cope","job":"cook for the Wholehearted","region":"lanternport","at":"soup_kitchen","spot":[2,3],"age":55,"pronoun":"she","look":{"age":55,"height":1.6,"build":"round","skin":"#6b412b","hair":{"style":"short","color":"#d9a13b"},"top":{"type":"vest","color":"#f0e4cc","trim":"#d9a13b","under":"#d9a13b"},"legs":{"type":"trousers","color":"#847d70"},"boots":{"color":"#372431"},"apron":"#8a5a7a","hat":{"type":"wrap","color":"#f0e4cc"},"notes":"apron; ladle, filled-circle badge"},"voice":{"pitch":0.95,"speed":0.9,"sound":"round"},"shop":["brave_soup","market_stew"],
+ "lines":[
+  {"when":"act:4","say":["Same soup, same door, same big pot. We changed the badge. It took one minute with a hammer."]},
+  {"when":"done:m23","say":["I gave them forty rings. With my own hands. I said \"off you go, love\". I would like a word with myself."]},
+  {"when":"done:m19","say":["I tried to picture it, you know. The other side. I can see a lovely warm light. I cannot see who is holding the door."]},
+  {"say":["Sit. Eat. Nobody here is going to ask what happened. You can tell us or you can have seconds. You can have both."]}
+ ]},
+
+"ned":{"name":"Ned Fallow","job":"Wholehearted","region":"lanternport","at":"soup_kitchen","spot":[-5,6],"age":17,"pronoun":"he","look":{"age":17,"height":1.75,"build":"slim","skin":"#f1cdb0","hair":{"style":"long","color":"#c9a25c"},"top":{"type":"tunic","color":"#7c8b8f","trim":"#4f5d61","under":"#e6dcc6"},"legs":{"type":"trousers","color":"#2b3335"},"boots":{"color":"#323839"},"notes":"jumper; sleeves over his hands, badge"},"voice":{"pitch":1,"speed":0.85,"sound":"soft"},
+ "lines":[
+  {"when":"act:4","say":["She came back fat. FAT! She has been asleep inside a god for a year and she put on weight."]},
+  {"say":["I had a seal. She used to push the door open with her nose. I still leave it open a bit.","Emmet sat with me for three days. He did not say anything clever. That is how I knew."]}
+ ]},
+
+"lucia":{"name":"Lucia Marchetti","job":"theatre director","region":"lanternport","at":"theatre","spot":[4,2],"age":47,"pronoun":"she","look":{"age":47,"height":1.71,"build":"woman","skin":"#dba37c","hair":{"style":"bun","color":"#2b1d22"},"top":{"type":"coat","color":"#7b1f3a","trim":"#d6a43f","under":"#1f1a24"},"legs":{"type":"skirt","color":"#765a23"},"boots":{"color":"#310c17"},"scarf":{"color":"#d6a43f"},"notes":"gown coat; scarf that arrives first"},"voice":{"pitch":1.05,"speed":1.15,"sound":"bright"},
+ "lines":[
+  {"when":"done:s_lan1","say":["Eleven curtain calls! For an octopus! I shall never work with people again. I say this fondly."]},
+  {"say":["The theatre is on fire, darling. Not really. It is a feeling I have. Every night at six."]}
+ ]},
+
+"rafferty":{"name":"Rafferty Blue","job":"plays the monster","region":"lanternport","at":"theatre","spot":[-6,5],"age":28,"pronoun":"he","look":{"age":28,"height":1.9,"build":"broad","skin":"#f0c7a7","hair":{"style":"tousled","color":"#2f3c6b"},"top":{"type":"jacket","color":"#3b4f8a","trim":"#c9a23f","under":"#e8e2d2"},"legs":{"type":"trousers","color":"#6f5923"},"boots":{"color":"#182037"},"notes":"costume; half a monster suit, paper teeth"},"voice":{"pitch":0.75,"speed":0.95,"sound":"round"},"shop":["mask_theatre"],
+ "lines":[
+  {"when":"done:s_lan1","say":["I roared. Did you hear? The front row spilled their nuts."]},
+  {"say":["Rarr. ...Was that all right? I did not startle you?","I have played eleven monsters. I have never met one. I would like to keep it like that."]}
+ ]},
+
+"mei":{"name":"Mei Aoyama","job":"noodle cook","region":"lanternport","at":"night_market","spot":[3,3],"age":33,"pronoun":"she","look":{"age":33,"height":1.62,"build":"woman","skin":"#e2b48c","hair":{"style":"bun","color":"#17141a"},"top":{"type":"vest","color":"#e0563b","trim":"#f4e9d3","under":"#f4e9d3"},"legs":{"type":"trousers","color":"#7b2f20"},"boots":{"color":"#0c171e"},"apron":"#1f3a4a","notes":"apron jacket; chopsticks in her hair, burn scars"},"voice":{"pitch":1.05,"speed":1.2,"sound":"bright"},"shop":["market_stew","kelp_rolls","silver_sprats","char_skewer","night_mushrooms","spark_drink"],
+ "lines":[
+  {"when":"done:s_lan2","say":["Thirty-two. That one was his. I am going to write it on the wall and then I am going to change it."]},
+  {"when":"time:night","say":["You are late. Good. The best customers are late. Sit."]},
+  {"say":["Thirty-one soups on the board. Every one is perfect. Not one of them is right."]}
+ ]},
+
+"amara":{"name":"Amara Tolliver","job":"skipper, Keeper of the Tide Gate","region":"coral","at":"seven_masts","spot":[4,-10],"age":41,"pronoun":"she","look":{"age":41,"height":1.76,"build":"broad","skin":"#4a2c1e","hair":{"style":"braid","color":"#1b1413"},"top":{"type":"coat","color":"#1f5a66","trim":"#e0a93a","under":"#ece2cb"},"legs":{"type":"trousers","color":"#7b5d20"},"boots":{"color":"#0c2429"},"hat":{"type":"cap","color":"#e0a93a"},"notes":"oilskin; captain cap, spyglass, scar on the chin"},"voice":{"pitch":0.8,"speed":1,"sound":"gravel"},
+ "lines":[
+  {"when":"act:4","say":["My brother is making dinner. I have asked the serpent to stay close, in case we need to swim for it."]},
+  {"when":"gate:water","say":["Six years I swore at that animal through a spyglass. It was holding up his boat the whole time. With its back."]},
+  {"say":["I look after the gate. From over here. With this.","If you see a long green shape out there, it is not a wave. Spit."]}
+ ]},
+
+"nerys":{"name":"Nerys Tidewell","job":"wreck librarian","region":"coral","at":"seven_masts","spot":[-12,4],"age":36,"pronoun":"she","look":{"age":36,"height":1.69,"build":"woman","skin":"#c98f68","hair":{"style":"curly","color":"#7b3a2a"},"top":{"type":"jacket","color":"#2f7f86","trim":"#f0b95a","under":"#17333a"},"legs":{"type":"trousers","color":"#846632"},"boots":{"color":"#133336"},"hat":{"type":"goggles","color":"#f0b95a"},"notes":"diving suit; goggles, waterproof notebook"},"voice":{"pitch":1.05,"speed":0.95,"sound":"soft"},"shop":["kelp_rolls","silver_sprats","heal_tea","lantern","cloud_seed"],
+ "lines":[
+  {"when":"gate:water","say":["The current has turned round. Rubbish goes out, seahorses come in. Nobody has ever thanked a door before, but I did."]},
+  {"say":["Seven ships went down here, and I have a card for every one. You may borrow a ship for two weeks."]}
+ ]},
+
+"coco":{"name":"Coco Baptiste","job":"landlady","region":"coral","at":"crab_beach","spot":[2,4],"age":9,"pronoun":"she","look":{"age":9,"height":1.3,"build":"slim","skin":"#5a3524","hair":{"style":"curly","color":"#1c1413"},"top":{"type":"tunic","color":"#f07a4a","trim":"#4fc3c0","under":"#fff1d6"},"legs":{"type":"skirt","color":"#2b6b6a"},"boots":{"color":"#60311e"},"child":true,"notes":"dress; rent book, bucket"},"voice":{"pitch":1.5,"speed":1.15,"sound":"bright"},
+ "lines":[
+  {"when":"done:s_cor1","say":["Four families moved house in one afternoon and nobody signed ANYTHING."]},
+  {"say":["That crab owes me three weeks' rent. I take shells, shiny things or a wave."]}
+ ]},
+
+"fitch":{"name":"Barnabas Fitch","job":"retired pirate","region":"coral","at":"seven_masts","spot":[14,12],"age":66,"pronoun":"he","look":{"age":66,"height":1.68,"build":"round","skin":"#e9ae88","hair":{"style":"short","color":"#a02f35"},"top":{"type":"tunic","color":"#5a6f8a","trim":"#b9a27a","under":"#efe4cc"},"legs":{"type":"trousers","color":"#665943"},"boots":{"color":"#242c37"},"hat":{"type":"wrap","color":"#b9a27a"},"glasses":true,"notes":"cardigan; reading glasses, one gold tooth, ledger"},"voice":{"pitch":0.8,"speed":0.9,"sound":"gravel"},
+ "lines":[
+  {"when":"done:s_cor2","say":["Two down. Three hundred and four to go. I have bought a bigger bag."]},
+  {"say":["I was a terrible pirate. I always kept the receipt."]}
+ ]},
+
+"sim":{"name":"Sim Tolliver","job":"lamp man, officially lost at sea","region":"deep","at":"patience","spot":[4,-6],"age":34,"pronoun":"he","look":{"age":34,"height":1.78,"build":"slim","skin":"#4a2c1e","hair":{"style":"braid","color":"#1b1413"},"top":{"type":"tunic","color":"#d9b13a","trim":"#2b4a63","under":"#efe4cc"},"legs":{"type":"trousers","color":"#182936"},"boots":{"color":"#574717"},"beard":"short","notes":"jumper; keeps his back to the shore"},"voice":{"pitch":0.95,"speed":0.95,"sound":"soft"},
+ "lines":[
+  {"when":"act:4","say":["She hit me with a fish. Then she held on to me for about an hour. She was still holding the fish."]},
+  {"when":"gate:water","say":["I go home on Sundays. I am allowed to stay as long as I do not say \"it seemed simpler\"."]},
+  {"say":["I owe my sister a boat. I was going to go home when I had one. It has been six years. Boats are expensive."]}
+ ]},
+
+"greta":{"name":"Greta Holm","job":"bosun","region":"deep","at":"patience","spot":[-5,3],"age":59,"pronoun":"she","look":{"age":59,"height":1.72,"build":"broad","skin":"#f0c3a3","hair":{"style":"short","color":"#e2ded4"},"top":{"type":"coat","color":"#22344a","trim":"#c9a23f","under":"#e9e0cc"},"legs":{"type":"trousers","color":"#6f5923"},"boots":{"color":"#0e151e"},"notes":"pea coat; pipe that she never lights"},"voice":{"pitch":0.75,"speed":0.85,"sound":"gravel"},
+ "lines":[
+  {"when":"done:s_deep1","say":["It said goodnight first tonight. I pretended that I had something in my eye. A lighthouse, probably."]},
+  {"say":["One long, two short. That means \"all well\". I send it every night. You have to tell somebody."]}
+ ]},
+
+"quentin":{"name":"Professor Quentin Abbs","job":"maps the bottom of the sea","region":"deep","at":"patience","spot":[6,6],"age":54,"pronoun":"he","look":{"age":54,"height":1.65,"build":"round","skin":"#f2cdb1","hair":{"style":"short","color":"#8f8577"},"top":{"type":"jacket","color":"#7a5a2f","trim":"#3b6a7a","under":"#efe4cc"},"legs":{"type":"trousers","color":"#203a43"},"boots":{"color":"#312413"},"glasses":true,"notes":"diving jacket; round glasses, blue ink everywhere"},"voice":{"pitch":1,"speed":1.05,"sound":"reedy"},
+ "lines":[
+  {"when":"done:s_deep2","say":["Do you know what is at the bottom of the sea? The beginning of the other side. I am going to need more blue."]},
+  {"say":["It is nearly finished. It has been nearly finished for nine years."]}
+ ]},
+
+"beck":{"name":"Captain Halloran Beck","job":"Keeper of the Wind Gate","region":"stormbreak","at":"hangnest","spot":[0,6],"age":57,"pronoun":"he","look":{"age":57,"height":1.88,"build":"broad","skin":"#e2b08a","hair":{"style":"ponytail","color":"#8d8a86"},"top":{"type":"coat","color":"#6d4a30","trim":"#5f7f9a","under":"#e9dcc0"},"legs":{"type":"trousers","color":"#344655"},"boots":{"color":"#2c1e13"},"notes":"flying coat; medals, sandbags on his belt"},"voice":{"pitch":0.7,"speed":0.9,"sound":"gravel"},
+ "lines":[
+  {"when":"act:4","say":["I went up a ladder this morning. Four rungs. I told everybody. I told the ladder."]},
+  {"when":"gate:sky","say":["I looked down. It was only the ground. It had been there the whole time."]},
+  {"say":["I live in the cellar. For the wine. There is no wine.","Nineteen years on the ground. I recommend it. It hardly ever drops you."]}
+ ]},
+
+"yara":{"name":"Yara Stormwell","job":"kite courier","region":"stormbreak","at":"hangnest","spot":[-14,-10],"age":22,"pronoun":"she","look":{"age":22,"height":1.71,"build":"woman","skin":"#9a6040","hair":{"style":"bun","color":"#1f1a1c"},"top":{"type":"jacket","color":"#c9402f","trim":"#f2e6cf","under":"#3f5f7a"},"legs":{"type":"trousers","color":"#857f72"},"boots":{"color":"#501a13"},"pack":{"color":"#a9a191"},"notes":"harness jacket; kite rolled on her back"},"voice":{"pitch":1.15,"speed":1.25,"sound":"bright"},"shop":["cloud_seed","wind_dried","spark_drink","plaster","heal_tea","skin_ribbon"],
+ "lines":[
+  {"when":"gate:sky","say":["The wind has a middle again! You can feel where it wants to go. I did Lanternport and back before lunch."]},
+  {"say":["I can have a letter anywhere by tonight. I cannot promise which anywhere."]}
+ ]},
+
+"ollo":{"name":"Ollo Crag","job":"counts birds","region":"stormbreak","at":"count_ledge","spot":[2,3],"age":65,"pronoun":"he","look":{"age":65,"height":1.74,"build":"old","skin":"#efc6a5","hair":{"style":"short","color":"#cfc6b8"},"top":{"type":"coat","color":"#5d6b4a","trim":"#a58a55","under":"#e9e0cc"},"legs":{"type":"trousers","color":"#5b4c2f"},"boots":{"color":"#252b1e"},"notes":"waxed coat; telescope, bird on his hat that he has not noticed"},"voice":{"pitch":0.85,"speed":0.85,"sound":"reedy"},
+ "lines":[
+  {"when":"done:s_storm1","say":["Finished! Forty-one thousand and seven. Tomorrow I begin again. Some of them will have moved."]},
+  {"say":["Shh. Thirty-nine thousand, four hundred and... no. Gone. Hello."]}
+ ]},
+
+"tilda":{"name":"Tilda Crag","job":"going to fly","region":"stormbreak","at":"hangnest","spot":[10,-14],"age":7,"pronoun":"she","look":{"age":7,"height":1.2,"build":"slim","skin":"#efc6a5","hair":{"style":"braid","color":"#b5652f"},"top":{"type":"tunic","color":"#4f7f9a","trim":"#e0b040","under":"#ffffff"},"legs":{"type":"skirt","color":"#7b6123"},"boots":{"color":"#20333e"},"child":true,"notes":"pinafore; home-made wings, plaster on each knee"},"voice":{"pitch":1.6,"speed":1.1,"sound":"bright"},
+ "lines":[
+  {"when":"done:s_storm2","say":["It was WET. A cloud is WET. All the books are liars."]},
+  {"say":["Version nine has more feathers. Version eight had more roof."]}
+ ]},
+
+"gusto":{"name":"Gusto Pellam","job":"baker, Keeper of the Fire Gate","region":"cinderhorn","at":"kilnfoot","spot":[2,-10],"age":49,"pronoun":"he","look":{"age":49,"height":1.73,"build":"round","skin":"#b9744a","hair":{"style":"short","color":"#1f1a18"},"top":{"type":"tunic","color":"#f4ede0","trim":"#c4472b","under":"#6b3a22"},"legs":{"type":"trousers","color":"#6c2718"},"boots":{"color":"#625f5a"},"notes":"whites; rolling pin, eyebrows burnt off"},"voice":{"pitch":0.85,"speed":1.15,"sound":"round"},"shop":["travel_bread","ring_biscuit","char_skewer","ember_nuts","honey_oats"],
+ "lines":[
+  {"when":"act:4","say":["New oven! It is just an oven. The bread is nearly as good. Nobody has the heart to tell me. I can see it in their faces. I love them."]},
+  {"when":"gate:fire","say":["I said it out loud in front of everyone. \"I bake in the gate.\" And old Hoshi said, \"We know. We can smell the feathers.\""]},
+  {"say":["Best bread on the mountain! Secret oven! Do not ask about the oven!","You smell that? That is six hundred years of... yeast. I was going to say yeast."]}
+ ]},
+
+"petra":{"name":"Petra Slagg","job":"glassblower","region":"cinderhorn","at":"glasspoint","spot":[3,4],"age":48,"pronoun":"she","look":{"age":48,"height":1.64,"build":"broad","skin":"#d9a27c","hair":{"style":"ponytail","color":"#7c3a22"},"top":{"type":"vest","color":"#d9762f","trim":"#cfe0e2","under":"#cfe0e2"},"legs":{"type":"trousers","color":"#77411a"},"boots":{"color":"#241712"},"apron":"#5a3a2c","notes":"leather apron; burnt cuffs, glass beads"},"voice":{"pitch":0.85,"speed":0.9,"sound":"soft"},
+ "lines":[
+  {"when":"done:s_cin2","say":["It hangs in the window. When the sun is low the whole room is his breath. I sing at it."]},
+  {"say":["Glass is only sand that somebody was patient with."]}
+ ]},
+
+"hoshi":{"name":"Hoshi Arakawa","job":"keeps the hot springs","region":"cinderhorn","at":"geysers","spot":[3,2],"age":31,"pronoun":"they","look":{"age":31,"height":1.72,"build":"slim","skin":"#e6b98f","hair":{"style":"bun","color":"#1c181a"},"top":{"type":"robe","color":"#e9e4d6","trim":"#7a9aa0","under":"#b5532e"},"legs":{"type":"trousers","color":"#435558"},"boots":{"color":"#5d5b56"},"notes":"bathrobe; bucket, folded towel on the head"},"voice":{"pitch":0.95,"speed":0.75,"sound":"soft"},
+ "lines":[
+  {"when":"done:s_cin1","say":["He has put up a second sign. It says \"Same rules\". I am very moved."]},
+  {"say":["The water is hot. The mind is also hot. Wash one first.","There is a monkey in my bath. He was here before me. He says so."]}
+ ]},
+
+"cole":{"name":"Cole Embry","job":"fire brigade","region":"cinderhorn","at":"kilnfoot","spot":[-14,12],"age":14,"pronoun":"he","look":{"age":14,"height":1.63,"build":"slim","skin":"#f0c39f","hair":{"style":"short","color":"#a8482a"},"top":{"type":"coat","color":"#b8352b","trim":"#e0b040","under":"#2f2a2c"},"legs":{"type":"trousers","color":"#7b6123"},"boots":{"color":"#4a1511"},"hat":{"type":"helmet","color":"#e0b040"},"notes":"uniform; helmet too big, bucket labelled BUCKET"},"voice":{"pitch":1.15,"speed":1.1,"sound":"bright"},
+ "lines":[
+  {"when":"gate:fire","say":["A FIRE! A real one! It was the gate and I was not allowed to put it out."]},
+  {"say":["I live on a volcano and nothing has ever caught fire near me. I think I am good at it."]}
+ ]},
+
+"inge":{"name":"Inge Frostad","job":"Keeper of the Ice Gate","region":"frostmantle","at":"warmwater","spot":[4,-8],"age":9,"pronoun":"she","look":{"age":9,"height":1.28,"build":"slim","skin":"#f3cfb4","hair":{"style":"braid","color":"#f1e2b8"},"top":{"type":"jacket","color":"#3b6f9a","trim":"#f1ece0","under":"#c4472b"},"legs":{"type":"trousers","color":"#85827b"},"boots":{"color":"#182c3e"},"child":true,"notes":"parka; notebook on a string, mittens on a string"},"voice":{"pitch":1.4,"speed":0.95,"sound":"soft"},
+ "lines":[
+  {"when":"act:4","say":["I added a rule. Rule 12: you are allowed to ask."]},
+  {"when":"gate:ice","say":["He laughed so hard that a bit of the mountain fell off. It was MY joke. Not even Grandpa's."]},
+  {"say":["Are you allowed to be here? I have to look it up.","I have been the Keeper for two hundred and nine days. I have not done anything wrong yet. I think."]}
+ ]},
+
+"bjorn":{"name":"Bjorn Frostad","job":"knits","region":"frostmantle","at":"warmwater","spot":[-9,4],"age":45,"pronoun":"he","look":{"age":45,"height":1.95,"build":"broad","skin":"#f0c5a4","hair":{"style":"bald","color":"#b5532e"},"top":{"type":"tunic","color":"#8a2f35","trim":"#e9e0cc","under":"#3b6f9a"},"legs":{"type":"trousers","color":"#807b70"},"boots":{"color":"#371315"},"beard":"short","notes":"enormous jumper; needles the size of oars"},"voice":{"pitch":0.65,"speed":0.85,"sound":"round"},"shop":["frozen_berries","smoked_char","wool_blanket","jumper_mammoth","heal_tea","tent"],
+ "lines":[
+  {"when":"done:s_fro1","say":["She comes back when it is time for the next size. I have started on the legs."]},
+  {"say":["I cannot talk now. I am turning a heel. It is a very big heel."]}
+ ]},
+
+"signe":{"name":"Signe Vinter","job":"postwoman","region":"frostmantle","at":"warmwater","spot":[14,14],"age":67,"pronoun":"she","look":{"age":67,"height":1.66,"build":"old","skin":"#eec4a3","hair":{"style":"short","color":"#dcd6cc"},"top":{"type":"coat","color":"#7a2f2f","trim":"#d9b45a","under":"#e9e0cc"},"legs":{"type":"trousers","color":"#776332"},"boots":{"color":"#311313"},"hat":{"type":"fur","color":"#d9b45a"},"pack":{"color":"#987e3f"},"notes":"postal coat; sled, bag, frost on her eyelashes"},"voice":{"pitch":0.95,"speed":1,"sound":"gravel"},
+ "lines":[
+  {"when":"gate:ice","say":["The high pass is open. I have delivered a birthday card from 1958. It was very well received."]},
+  {"say":["I have letters here for people who moved. For people who moved on. I still go to the door. Somebody might have come back."]}
+ ]},
+
+"magnus":{"name":"Magnus Pell","job":"comedian","region":"frostmantle","at":"penguin_bay","spot":[4,5],"age":30,"pronoun":"he","look":{"age":30,"height":1.83,"build":"slim","skin":"#eec2a0","hair":{"style":"short","color":"#3a2a22"},"top":{"type":"jacket","color":"#6a3f8a","trim":"#e0b040","under":"#1f1a24"},"legs":{"type":"trousers","color":"#7b6123"},"boots":{"color":"#2a1937"},"notes":"stage jacket; bow tie, frozen flower that squirts"},"voice":{"pitch":1.05,"speed":1.15,"sound":"bright"},
+ "lines":[
+  {"when":"done:s_fro2","say":["Tough crowd. Warm crowd, though. They let me stand in the middle on Tuesdays."]},
+  {"say":["A walrus goes into a tea shop. No? Nothing? You are as bad as they are."]}
+ ]},
+
+"leopold":{"name":"Doctor Leopold Ames","job":"historian of the Empire","region":"empire","at":"old_library","spot":[6,4],"age":56,"pronoun":"he","look":{"age":56,"height":1.79,"build":"slim","skin":"#f0cdb1","hair":{"style":"short","color":"#a89a86"},"top":{"type":"tunic","color":"#7a6a4a","trim":"#5a2f35","under":"#efe4cc"},"legs":{"type":"trousers","color":"#321a1d"},"boots":{"color":"#312a1e"},"notes":"tweed; bow tie, brush, dust"},"voice":{"pitch":0.9,"speed":1,"sound":"reedy"},
+ "lines":[
+  {"when":"act:4","say":["I am writing it again from page one. The first sentence is \"I was wrong about the chisel\". It is the best thing I have ever written."]},
+  {"when":"done:m18","say":["That girl found it in ten minutes. I have walked past it for thirty years. I said good morning to it."]},
+  {"say":["The First Smith! Taker of the Twelve! Grandfather of emperors! It is carved on every wall, so it must be... well. It is on every wall."]}
+ ]},
+
+"dorothea":{"name":"Dorothea the Ninth","job":"last Empress, so she says","region":"empire","at":"roofless_palace","spot":[2,5],"age":78,"pronoun":"she","look":{"age":78,"height":1.6,"build":"old","skin":"#e3b48f","hair":{"style":"bun","color":"#e4e0da"},"top":{"type":"robe","color":"#6b2f6a","trim":"#d6a43f","under":"#efe4cc"},"legs":{"type":"trousers","color":"#765a23"},"boots":{"color":"#2b132a"},"hat":{"type":"crown","color":"#d6a43f"},"notes":"patched robe; paper crown, hen under one arm"},"voice":{"pitch":1,"speed":0.85,"sound":"reedy"},
+ "lines":[
+  {"when":"done:s_emp1","say":["I am plain Dorothea now. I had soup with a spoon that nobody polished. It was marvellous."]},
+  {"say":["You may approach. Wipe your feet. We have not had a roof since We were six, but We have standards."]}
+ ]},
+
+"rumi":{"name":"Rumi Vale","job":"lives in the library","region":"empire","at":"old_library","spot":[-6,-3],"age":20,"pronoun":"they","look":{"age":20,"height":1.7,"build":"slim","skin":"#7d4e34","hair":{"style":"curly","color":"#1f1817"},"top":{"type":"tunic","color":"#b0693a","trim":"#3f5f5a","under":"#efe4cc"},"legs":{"type":"trousers","color":"#233432"},"boots":{"color":"#462a17"},"sleeves":"short","notes":"layers; candle stubs, bare feet, five books at once"},"voice":{"pitch":1.05,"speed":0.9,"sound":"soft"},
+ "lines":[
+  {"when":"done:s_emp2","say":["He let me stamp one. A real stamp. DUE BACK: WHENEVER."]},
+  {"say":["No roof, so you have to read quickly when it rains.","The raven is in charge. I just live here."]}
+ ]},
+
+"shen":{"name":"Shen Lo","job":"looks after the koi","region":"empire","at":"tumbledown","spot":[14,10],"age":71,"pronoun":"he","look":{"age":71,"height":1.66,"build":"old","skin":"#dcab80","hair":{"style":"long","color":"#efece4"},"top":{"type":"robe","color":"#7f8f86","trim":"#c9a46a","under":"#efe4cc"},"legs":{"type":"trousers","color":"#6f5a3a"},"boots":{"color":"#333936"},"hat":{"type":"straw","color":"#c9a46a"},"notes":"plain robe; broom, bamboo hat"},"voice":{"pitch":0.85,"speed":0.75,"sound":"soft"},"shop":["star_pears","moon_milk","heal_tea","silver_sprats","skin_midnight"],
+ "lines":[
+  {"when":"gate:magic","say":["They have gone up. All of them. They are swimming round the top of the tower. I have to feed them with a kite."]},
+  {"say":["They say a koi that climbs the waterfall becomes a dragon. I say, what is wrong with being a koi?"]}
+ ]},
+
+"zuleika":{"name":"Professor Zuleika Orne","job":"Keeper of the Star Gate","region":"skyshards","at":"upper_tether","spot":[2,-8],"age":72,"pronoun":"she","look":{"age":72,"height":1.64,"build":"old","skin":"#8f5a3a","hair":{"style":"bun","color":"#d9d5cf"},"top":{"type":"robe","color":"#2b2a5a","trim":"#d6a43f","under":"#a78fd0"},"legs":{"type":"trousers","color":"#765a23"},"boots":{"color":"#111124"},"notes":"star-gazer robe; seven pencils in her hair"},"voice":{"pitch":1,"speed":0.95,"sound":"reedy"},
+ "lines":[
+  {"when":"act:4","say":["I have stopped working out the right moment. I had lunch when I was hungry. Extraordinary."]},
+  {"when":"gate:magic","say":["Forty years of sums. And then you just walked in. I have decided to call that a method."]},
+  {"say":["Not now. Not now. Nearly now. No. We have missed it. Next one is in eleven years."]}
+ ]},
+
+"mabel":{"name":"Mabel Tether","job":"rope keeper","region":"skyshards","at":"upper_tether","spot":[-12,6],"age":50,"pronoun":"she","look":{"age":50,"height":1.7,"build":"broad","skin":"#e6b48e","hair":{"style":"bun","color":"#7f6f5f"},"top":{"type":"tunic","color":"#6b5a3a","trim":"#a03f35","under":"#d9c9a4"},"legs":{"type":"trousers","color":"#58231d"},"boots":{"color":"#2b2417"},"notes":"work clothes; rope round everything"},"voice":{"pitch":0.85,"speed":0.95,"sound":"gravel"},"shop":["star_pears","cloud_seed","moon_milk","plaster","spark_drink","skin_dawn"],
+ "lines":[
+  {"when":"done:s_sky1","say":["Nine hundred knots, and the hardest one was undoing it."]},
+  {"say":["I tie the islands together. If I stop they drift off. I have not had a day off since I was twelve."]}
+ ]},
+
+"pascal":{"name":"Pascal Drift","job":"balloon postman","region":"skyshards","at":"post_mast","spot":[3,3],"age":26,"pronoun":"he","look":{"age":26,"height":1.77,"build":"round","skin":"#f1caa9","hair":{"style":"short","color":"#d8a23f"},"top":{"type":"jacket","color":"#c9692f","trim":"#efe4cc","under":"#3f5f7a"},"legs":{"type":"trousers","color":"#837d70"},"boots":{"color":"#502a13"},"pack":{"color":"#a7a08f"},"notes":"flying suit; parcels, sick bag"},"voice":{"pitch":1.1,"speed":1.15,"sound":"bright"},
+ "lines":[
+  {"when":"done:s_sky2","say":["He signs for them now. With his tongue. It is legally very exciting."]},
+  {"say":["I have eleven parcels for an address that is underneath us. Underneath! Who lives underneath?"]}
+ ]},
+
+"garnet":{"name":"Garnet Hollis","job":"mine foreman","region":"hollowdeep","at":"candlemine","spot":[0,-8],"age":53,"pronoun":"she","look":{"age":53,"height":1.68,"build":"broad","skin":"#e0ab86","hair":{"style":"short","color":"#6b3a26"},"top":{"type":"vest","color":"#4a4f5c","trim":"#d9a13b","under":"#a03f35"},"legs":{"type":"trousers","color":"#775920"},"boots":{"color":"#1e2025"},"hat":{"type":"helmet","color":"#d9a13b"},"notes":"overalls; helmet lamp, voice that fills a tunnel"},"voice":{"pitch":0.7,"speed":1,"sound":"gravel"},"shop":["lantern","red_roots","night_mushrooms","plaster","ring_oil","travel_bread"],
+ "lines":[
+  {"when":"act:4","say":["They are putting a glass wall in front of the picture. I said, leave a hole in it. For a hand."]},
+  {"when":"done:m20","say":["My great-gran used to say good morning to that wall. I thought she was cracked. Turns out the wall was."]},
+  {"say":["Mind your head. Mind the other side of your head.","Down here you say who you are before you come round a corner. It is only manners."]}
+ ]},
+
+"tuck":{"name":"Tuck Hollis","job":"miner, afraid of the dark","region":"hollowdeep","at":"candlemine","spot":[9,5],"age":16,"pronoun":"he","look":{"age":16,"height":1.78,"build":"broad","skin":"#e0ab86","hair":{"style":"short","color":"#5a3524"},"top":{"type":"vest","color":"#5c5247","trim":"#d9a13b","under":"#6f8a9a"},"legs":{"type":"trousers","color":"#775920"},"boots":{"color":"#25211c"},"notes":"overalls; three lamps, a spare lamp, a candle in case"},"voice":{"pitch":1,"speed":1,"sound":"soft"},
+ "lines":[
+  {"when":"done:s_hol2","say":["He knew. He KNEW. He says I do a better Josef than Josef did."]},
+  {"when":"done:s_hol1","say":["I went in with only two lamps yesterday."]},
+  {"say":["I am not scared of the dark. I just like to know what it is up to."]}
+ ]},
+
+"silas":{"name":"Silas Penn","job":"last of the late shift","region":"hollowdeep","at":"echo_hall","spot":[2,2],"age":80,"pronoun":"he","look":{"age":80,"height":1.67,"build":"old","skin":"#efcab0","hair":{"style":"short","color":"#efece4"},"top":{"type":"coat","color":"#3f4350","trim":"#8a7a5a","under":"#d9c9a4"},"legs":{"type":"trousers","color":"#4c4332"},"boots":{"color":"#191b20"},"notes":"miner coat; lunch tin for two"},"voice":{"pitch":0.8,"speed":0.7,"sound":"reedy"},
+ "lines":[
+  {"when":"done:s_hol2","say":["Goodnight, Josef! ...Goodnight, Tuck! There. Two of them now. I am a rich man."]},
+  {"say":["I say goodnight to my brother down that tunnel. He always answers. He was never one for getting out of bed."]}
+ ]},
+
+"lull":{"name":"Thomas Lull","job":"night watchman, Keeper of the Night Gate","region":"duskmoor","at":"night_gate","spot":[-6,8],"age":69,"pronoun":"he","look":{"age":69,"height":1.85,"build":"old","skin":"#5f3a29","hair":{"style":"short","color":"#e4e0da"},"top":{"type":"coat","color":"#2c2f4a","trim":"#8f8fb5","under":"#d9d0b4"},"legs":{"type":"trousers","color":"#4f4f64"},"boots":{"color":"#12131e"},"notes":"long dark coat; small lamp, hums"},"voice":{"pitch":0.7,"speed":0.75,"sound":"soft"},
+ "lines":[
+  {"when":"act:4","say":["I sit on this side for a bit, and then I sit on that side for a bit. It is the same chair."]},
+  {"when":"gate:dark","say":["It was never locked, you know. People only ever stood outside and decided what was in it."]},
+  {"say":["I sit up with folk who cannot sleep. Some of them are old and some of them are four.","The dark is only a room with nobody talking in it yet."]}
+ ]},
+
+"edda":{"name":"Edda Crake","job":"carves gravestones","region":"duskmoor","at":"lastlight","spot":[-10,-6],"age":64,"pronoun":"she","look":{"age":64,"height":1.61,"build":"broad","skin":"#e9bd9a","hair":{"style":"short","color":"#8f8a84"},"top":{"type":"tunic","color":"#6a6a72","trim":"#b9a27a","under":"#3f3a44"},"legs":{"type":"trousers","color":"#665943"},"boots":{"color":"#2a2a2e"},"notes":"smock; chisel, dust, crooked smile"},"voice":{"pitch":0.8,"speed":0.95,"sound":"gravel"},"shop":["black_grapes","night_mushrooms","cloak_dusk","lantern","heal_tea","ring_oil"],
+ "lines":[
+  {"when":"done:s_dusk1","say":["I put it up in the garden. It says what they said. I read it with my tea."]},
+  {"say":["\"Here lies Harold. He is not cross any more.\" That is a good one. That took me a week."]}
+ ]},
+
+"milo":{"name":"Milo Grist","job":"a bat, actually","region":"duskmoor","at":"lastlight","spot":[8,9],"age":10,"pronoun":"he","look":{"age":10,"height":1.36,"build":"slim","skin":"#f4d9c6","hair":{"style":"short","color":"#1b181f"},"top":{"type":"tunic","color":"#1f1a2c","trim":"#8a1f35","under":"#d9d0d8"},"legs":{"type":"trousers","color":"#4c111d"},"boots":{"color":"#0c0a12"},"hat":{"type":"straw","color":"#8a1f35"},"child":true,"notes":"cape; cardboard fangs, sunhat for the daytime"},"voice":{"pitch":1.35,"speed":0.95,"sound":"soft"},
+ "lines":[
+  {"when":"done:s_dusk2","say":["I am still a bat. But I am a bat with a friend. We hang out. That is a joke. Bats hang."]},
+  {"when":"time:day","say":["I am asleep. You cannot see me. I am in a cupboard."]},
+  {"say":["I do not go out in the sun. It is because of the bat thing. It is not because of anything else."]}
+ ]},
+
+"isadora":{"name":"Isadora Fenn","job":"astronomer","region":"duskmoor","at":"west_light","spot":[3,2],"age":39,"pronoun":"she","look":{"age":39,"height":1.78,"build":"woman","skin":"#cf9a72","hair":{"style":"short","color":"#1d1a22"},"top":{"type":"tunic","color":"#32365f","trim":"#a79fd0","under":"#e6d9b8"},"legs":{"type":"trousers","color":"#5c5772"},"boots":{"color":"#141626"},"notes":"long cardigan; telescope made of three telescopes"},"voice":{"pitch":0.9,"speed":0.9,"sound":"soft"},
+ "lines":[
+  {"when":"act:4","say":["There is a new star in the middle of the Halo. It is not a star. It waved."]},
+  {"when":"gates>=8","say":["The Halo has moved. By the width of a hair. I have measured it nine times and I would like somebody else to be holding my hand."]},
+  {"say":["You need the dark to see how many of them there are. I tell that to everyone who is sad. It is also just astronomy."]}
+ ]},
+
+"constance":{"name":"Constance Weir","job":"paints the Halo","region":"halo","at":"ringfoot","spot":[-14,10],"age":62,"pronoun":"she","look":{"age":62,"height":1.6,"build":"round","skin":"#a8704c","hair":{"style":"short","color":"#a39b90"},"top":{"type":"tunic","color":"#e4dcc8","trim":"#6f8fb5","under":"#d9862f"},"legs":{"type":"trousers","color":"#3d4f64"},"boots":{"color":"#5b5850"},"notes":"smock; easel, brush behind the ear, brush in the mouth"},"voice":{"pitch":1,"speed":0.9,"sound":"soft"},
+ "lines":[
+  {"when":"act:4","say":["Number 4,016. First one with somebody in the middle. It would not sit still."]},
+  {"when":"done:s_halo2","say":["Eleven years I thought I was bad at drawing. It was the subject that moved."]},
+  {"say":["Same view, every day, for eleven years. And I have never once got it right."]}
+ ]},
+
+"barnaby":{"name":"Barnaby Stoke","job":"sweeps the steps","region":"halo","at":"ringfoot","spot":[12,-6],"age":49,"pronoun":"he","look":{"age":49,"height":1.81,"build":"broad","skin":"#dba47b","hair":{"style":"short","color":"#5f4a38"},"top":{"type":"coat","color":"#6b6f5a","trim":"#b98a3c","under":"#e4dcc8"},"legs":{"type":"trousers","color":"#664c21"},"boots":{"color":"#2b2c24"},"notes":"work coat; broom twice as wide as he is"},"voice":{"pitch":0.8,"speed":0.9,"sound":"round"},
+ "lines":[
+  {"when":"act:4","say":["More feet than ever. Look at that mud! That is mud from EVERYWHERE!"]},
+  {"when":"done:s_halo1","say":["Company on the steps this morning. He does the left side with his tail."]},
+  {"say":["Nobody has come up here for thirty years. That is no reason for it to be dirty when they do."]}
+ ]},
+
+"ottoline":{"name":"Ottoline Crisp","job":"pilgrim with a kettle","region":"halo","at":"ringfoot","spot":[4,16],"age":37,"pronoun":"she","look":{"age":37,"height":1.73,"build":"woman","skin":"#f0c8a6","hair":{"style":"short","color":"#6a4a33"},"top":{"type":"tunic","color":"#4f6b5a","trim":"#c9a46a","under":"#a04a35"},"legs":{"type":"trousers","color":"#6f5a3a"},"boots":{"color":"#202b24"},"notes":"walking clothes; kettle, map, second kettle"},"voice":{"pitch":1.05,"speed":1.1,"sound":"bright"},"shop":["heal_tea","travel_bread","honey_oats","market_stew","firewood","mending_salve","ring_polish","pin_open"],
+ "lines":[
+  {"when":"gates>=11","say":["It hums at night now. In A. My kettle has started to join in."]},
+  {"say":["I came for the view and stayed for the quiet. Tea?"]}
+ ]},
+
+"hal":{"name":"Doctor Hal Meridew","job":"Wholehearted, with doubts","region":"halo","at":"ringfoot","spot":[-4,-18],"age":41,"pronoun":"he","look":{"age":41,"height":1.8,"build":"slim","skin":"#7c4b31","hair":{"style":"short","color":"#1f1816"},"top":{"type":"coat","color":"#e4e0d4","trim":"#6f7f8a","under":"#a04a35"},"legs":{"type":"trousers","color":"#3d464c"},"boots":{"color":"#5b5a55"},"notes":"white coat; filled-circle badge worn upside down"},"voice":{"pitch":0.9,"speed":1,"sound":"soft"},
+ "lines":[
+  {"when":"act:4","say":["I kept a list of every ring that went in. People called it morbid. This week I ticked them off."]},
+  {"when":"done:m20","say":["I asked Emmet what it is like in there. He said \"warm\". I asked who told him that. He looked at his boots."]},
+  {"say":["We carry the quiet ones up the steps and we let them go into the middle. I write down the names. Somebody should."]}
+ ]},
+
+"dunning":{"name":"Constable Ida Dunning","job":"the law","region":"cogspire","at":"cogspire","spot":[24,-14],"age":46,"pronoun":"she","look":{"age":46,"height":1.7,"build":"broad","skin":"#c48a62","hair":{"style":"bun","color":"#33261f"},"top":{"type":"coat","color":"#2f4a3f","trim":"#d8b45a","under":"#e9e0cc"},"legs":{"type":"trousers","color":"#776332"},"boots":{"color":"#131e19"},"notes":"uniform; whistle, very small notebook"},"voice":{"pitch":0.8,"speed":1.05,"sound":"gravel"},
+ "lines":[
+  {"when":"done:s_cog1","say":["Case closed. I have put \"raccoon\" under \"helping the police\". My sergeant wants a word."]},
+  {"say":["Forty-one lamps stolen. No fingerprints. A great many paw prints. I am keeping an open mind."]}
+ ]},
+
+"philomena":{"name":"Philomena Grey","job":"Wholehearted, walks at the back","region":"duskmoor","at":"lastlight","spot":[-4,18],"age":66,"pronoun":"she","look":{"age":66,"height":1.63,"build":"old","skin":"#e8c0a0","hair":{"style":"short","color":"#bdb7ae"},"top":{"type":"coat","color":"#7a7a84","trim":"#b9a27a","under":"#e4dcc8"},"legs":{"type":"trousers","color":"#665943"},"boots":{"color":"#313135"},"gloves":"#5b3a26","notes":"grey coat; filled-circle badge, somebody else's gloves"},"voice":{"pitch":0.9,"speed":0.8,"sound":"reedy"},
+ "lines":[
+  {"when":"act:4","say":["He is back. He has left hair all over the good chair. I am never going to brush it off."]},
+  {"say":["I walk at the back so that nobody gets left. Emmet asked me to. He used to do it himself."]}
+ ]},
+
+"perrin":{"name":"Perrin Shaw","job":"lights the harbour","region":"lanternport","at":"lanternport","spot":[24,30],"age":12,"pronoun":"they","look":{"age":12,"height":1.47,"build":"slim","skin":"#b97a50","hair":{"style":"short","color":"#1f1a18"},"top":{"type":"tunic","color":"#2f5d7a","trim":"#e0a93a","under":"#f4e9d3"},"legs":{"type":"trousers","color":"#7b5d20"},"boots":{"color":"#132531"},"child":true,"notes":"shirt; string of lanterns round the neck"},"voice":{"pitch":1.3,"speed":1.1,"sound":"bright"},
+ "lines":[
+  {"when":"act:4","say":["I put one up for the First Ring as well. It is shaped like a hand."]},
+  {"say":["One lantern for every boat that is out. When you are home I take yours down.","You are not a boat, but I put one up for you."]}
+ ]},
+
+"agnes":{"name":"Agnes Thorley","job":"caretaker of a locked door","region":"cinderhorn","at":"forge_steps","spot":[-8,6],"age":72,"pronoun":"she","look":{"age":72,"height":1.62,"build":"old","skin":"#dda981","hair":{"style":"bun","color":"#ece8e0"},"top":{"type":"coat","color":"#5f4a42","trim":"#c4472b","under":"#e4dcc8"},"legs":{"type":"trousers","color":"#6c2718"},"boots":{"color":"#261e1a"},"notes":"dusty coat; broom, ring of keys, chair by the door"},"voice":{"pitch":0.85,"speed":0.85,"sound":"gravel"},
+ "lines":[
+  {"when":"act:4","say":["That girl sings when she hammers. Badly. I have moved my chair closer."]},
+  {"when":"done:f_cold","say":["You can feel it through the floor again. Like somebody humming downstairs."]},
+  {"say":["This is the Ring Forge. It is shut. I have swept the step every day so that it does not look shut on purpose."]}
+ ]},
+
+"marten":{"name":"Marten Sorley","job":"Oda's neighbour","region":"goldgrass","at":"barleymow","spot":[-26,-4],"age":33,"pronoun":"he","look":{"age":33,"height":1.79,"build":"broad","skin":"#7a4a30","hair":{"style":"short","color":"#201917"},"top":{"type":"tunic","color":"#3f6f5a","trim":"#d9b45a","under":"#efe4cc"},"legs":{"type":"trousers","color":"#776332"},"boots":{"color":"#192c24"},"notes":"shirt; baby in a sling"},"voice":{"pitch":0.85,"speed":0.85,"sound":"round"},
+ "lines":[
+  {"when":"act:4","say":["She said her first word. It was \"again\". Good word."]},
+  {"when":"done:m06","say":["The baby laughed at sunrise today. Every day until now she only looked at it."]},
+  {"say":["Shh. She has only just gone off. ...No, that was me whispering. Go on, you may breathe."]}
+ ]}
+}

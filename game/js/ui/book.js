@@ -1,0 +1,50 @@
+// The creature book: twelve classes, fourteen creatures each. Shadows until you have met them, then everything about them and a model to turn.
+import { icon, has } from './icons.js';
+import { medal, emblem, CLASSES, twelve } from './art.js';
+import { $, $$, esc, clamp, num, cap } from './dom.js';
+import { drag } from './bag.js';
+
+const LIVES = { land: ['land', 'Lives on land'], water: ['water', 'Lives in the water'], air: ['air', 'Lives in the air'] }, TIME = { day: ['day', 'Awake by day'], night: ['night', 'Awake at night'], dusk: ['anytime', 'Awake at dusk and dawn'], any: ['anytime', 'Awake at any hour'] };
+const TEMPER = { calm: 'Calm. It lets you come close.', curious: 'Curious. It may come to you first.', proud: 'Proud. It fights when you step too near.', fierce: 'Fierce. It attacks on sight.', shy: 'Shy. It runs before you see it well.' };
+const KIND = { bite: 'close bite', slash: 'close slash', slam: 'ground slam', charge: 'charge', bolt: 'single shot', volley: 'many shots', beam: 'beam', wave: 'wave', rain: 'rain from above', burst: 'burst all round', trap: 'trap', pool: 'pool on the ground', shield: 'shield', heal: 'healing', buff: 'strength', dash: 'dash', grab: 'grab', summon: 'helpers' };
+export class BookPage {
+  constructor() { this.cls = 'fire'; this.id = null; this.sec = 'about'; }
+  get deep() { return !!this.id; }
+  get view3d() { return this.deep; }
+  keep() { return this.id || this.cls; }
+  hints() { return this.deep ? [['look', 'Turn'], ['cancel', 'Back to the book']] : [['ok', 'Open'], ['cancel', 'Back']]; }
+  of(c) { return (this.g.data.creatures || []).filter((d) => d.cls === c).sort((a, b) => a.n - b.n); }
+  known(id) { return !!(this.ui.known[id] || this.ui.S.owned.some((r) => r.id === id) || this.g.rings?.dex?.[id]); }
+  met(id) { return this.known(id) || !!this.ui.seen[id]; }
+  html(arg) {
+    const S = this.ui.S, d = arg && S.creature(arg); if (d) { this.id = d.id; this.cls = d.cls; } else { this.id = null; if (CLASSES.includes(arg)) this.cls = arg; } this.hue = this.cls; if (this.deep) return this.detail(); const all = this.g.data.creatures || [], seen = all.filter((q) => this.met(q.id)).length, own = all.filter((q) => this.known(q.id)).length, L = this.of(this.cls);
+    return `<div class="book"><section class="wheel"><div class="dialw">${twelve(this.g.data.classes, { r: 41, w: 13, gap: 3.4 })}${CLASSES.map((c, i) => { const a = (i * 30 + 15 - 90) * Math.PI / 180; return `<button class="cl" data-c="${c}" aria-label="${S.classOf(c).name}" aria-pressed="${c === this.cls}" style="left:${(50 + Math.cos(a) * 41).toFixed(2)}%;top:${(50 + Math.sin(a) * 41).toFixed(2)}%">${icon('c-' + c)}</button>`; }).join('')}<div class="hub"><b>${seen}</b><span>of ${all.length} met</span><em>${own} won</em></div></div></section><section class="leafs" data-cls="${this.cls}"><header><h2>${esc(S.classOf(this.cls).name)}</h2><p>${L.filter((q) => this.met(q.id)).length} of ${L.length} met</p></header><div class="tray scroll">${L.map((q, i) => this.cell(q, i)).join('')}</div></section></div>`;
+  }
+  cell(q, i) { const m = this.met(q.id), k = this.known(q.id); return `<button class="cell ${m ? '' : 'dark'} ${q.legendary ? 'leg' : ''}" data-id="${q.id}" data-cls="${q.cls}" ${i ? '' : 'data-first'} aria-label="${m ? esc(q.name) : 'Not met yet'}">${medal(m ? q.cls : 'none', this.ui.face(q.id))}${k ? `<em class="have" aria-label="Ring won">${icon('ring')}</em>` : ''}${q.legendary ? `<em class="crown">${icon('crown')}</em>` : ''}<span>${m ? esc(cap(q.name)) : 'Not met'}</span></button>`; }
+  detail() {
+    const S = this.ui.S, d = S.creature(this.id), m = this.met(d.id), own = S.owned.filter((r) => r.id === d.id), r = own[0]; this.stage = r ? clamp(r.stage, 1, 3) : 3; if (d.legendary) this.stage = 3; const L = this.of(this.cls), i = L.indexOf(d);
+    return `<div class="leafd" data-cls="${d.cls}"><div class="c-view" data-view></div><div class="d-flip"><button data-step="-1" aria-label="Previous creature">${icon('back')}</button><span>${i + 1} of ${L.length}</span><button data-step="1" aria-label="Next creature">${icon('next')}</button></div><div class="d-acts">${d.legendary ? '' : `<div class="beads" role="group" aria-label="Stages">${[1, 2, 3].map((s) => `<button data-stage="${s}" aria-pressed="${s === this.stage}" aria-label="Stage ${s}">${s}</button>`).join('<i></i>')}</div>`}${m ? `<div class="poses">${[['roar', 'Call'], ['walk', 'Walk'], ['special', 'Show off'], ['sleep', 'Sleep']].map(([k, t]) => `<button class="btn small" data-pose="${k}">${t}</button>`).join('')}</div>` : ''}</div>
+      <section class="d-side"><div class="d-name"><p class="r-cls">${emblem(d.cls)}${esc(S.classOf(d.cls).name)}${d.legendary ? `<span class="legend">${icon('crown')}Legendary</span>` : ''}</p><h1>${m ? esc(cap(d.name)) : 'Not met yet'}</h1><p class="d-title">${m ? esc(d.title || '') : 'You have only seen its shadow.'}</p></div><nav class="pick">${[['about', 'Life'], ['moves', 'Attacks'], ['grow', 'Stages'], ['ring', 'Ring']].map(([k, t], j) => `<button data-sec="${k}" aria-pressed="${k === this.sec}" ${j ? '' : 'data-first'}>${t}</button>`).join('')}</nav><div class="d-body scroll" tabindex="0">${this.section(d, m, r)}</div></section></div>`;
+  }
+  section(d, m, r) {
+    const S = this.ui.S, homes = d.regions || [], T = TIME[d.time] || TIME.any, V = LIVES[d.lives] || LIVES.land, where = `<ul class="facts"><li>${icon('pin')}<span>${esc(homes.join(' and ') || 'Nobody knows where')}</span></li><li>${icon(V[0])}<span>${V[1]}</span></li><li>${icon(T[0])}<span>${T[1]}</span></li>`;
+    if (!m) return `${where}</ul><p>Go there and look around. Once you have seen it up close, its story, attacks and stages appear on this page.</p>`;
+    if (this.sec === 'about') { const food = S.item(d.food)?.name || cap(d.food || ''); return `<p class="tale">${esc(d.story || d.look || '')}</p>${d.personality ? `<p>${esc(d.personality)}</p>` : ''}${where}<li>${icon('heart')}<span>${esc(TEMPER[d.temper] || cap(d.temper || ''))}</span></li>${food ? `<li>${icon('food')}<span>Favourite food: ${esc(food.toLowerCase())}</span></li>` : ''}</ul>${d.why ? `<h3>Why ${/^[aeiou]/i.test(S.classOf(d.cls).name) ? 'an' : 'a'} ${esc(S.classOf(d.cls).name.toLowerCase())} creature</h3><p>${esc(cap(d.why))}${/[.!?]$/.test(d.why) ? '' : '.'}</p>` : ''}`; }
+    if (this.sec === 'moves') return `<ol class="mv">${(d.moves || []).map((q) => this.move(q, r)).join('')}${d.finisher ? this.move(d.finisher, r, true) : ''}</ol>`;
+    if (this.sec === 'grow') return `<ol class="gr">${(d.legendary ? [2] : [0, 1, 2]).map((i) => { const got = r && r.stage > i, lv = [1, 16, 34][i]; return `<li class="${got ? 'got' : ''}"><i>${i + 1}</i><div><h3>${esc(cap(d.stages?.[i]?.name || d.name))}</h3><p>${d.legendary ? 'Legendary creatures are born fully grown.' : i ? `From level ${lv}. ${esc(d.stages?.[i]?.text || '')}` : `The first form. ${esc(d.stages?.[i]?.text || '')}`}</p></div></li>`; }).join('')}<li class="${r?.copies > 1 ? 'got' : ''}"><i>4</i><div><h3>First transformation</h3><p>Win a second ring of this creature. In a fight it grows for half a minute and its finisher opens.</p></div></li><li class="${r?.copies > 2 ? 'got' : ''}"><i>5</i><div><h3>Full transformation</h3><p>Win a third ring. Shorter, larger, and the strongest it can ever be.</p></div></li></ol>`;
+    return `<div class="rg">${this.ui.bigRing(d.id, this.stage)}<p>${esc(cap(d.ring?.look || ''))}${/[.!?]$/.test(d.ring?.look || '.') ? '' : '.'}</p></div>${r ? `<p><b>Level ${r.level}</b>, ${num(r.copies, 1)} of 3 rings won.</p>` : `<p>Beat it in the wild and this ring is yours.</p>`}`;
+  }
+  move(q, r, fin) { return `<li class="${fin ? 'fin' : ''}">${medal(this.cls, icon(has(q.kind) ? q.kind : 'spark'))}<div><h3>${esc(q.name)}</h3><p>${esc(q.text || cap(KIND[q.kind] || q.kind))}</p><p class="nums">${q.power ? `<span>Power <b>${q.power}</b></span>` : ''}<span>Energy <b>${q.cost || 0}</b></span><span>Wait <b>${q.cool} s</b></span><span>${fin ? 'Stage 4' : 'Stage ' + (q.stage || 1)}</span></p></div></li>`; }
+  mount(root) {
+    this.root = root; const u = this.ui; if (!this.deep) {
+      u.pages.hue(this.cls); root.addEventListener('click', (e) => { const c = e.target.closest('[data-c]'), d = e.target.closest('[data-id]'); if (c) { this.cls = c.dataset.c; u.pages.show('dex', this.cls, true); u.keys.focus($(u.pages.body, `[data-c="${this.cls}"]`), true); } else if (d) u.pages.show('dex', d.dataset.id); }); return;
+    }
+    this.view(); drag($(root, '[data-view]'), (x, y) => u.stage?.drag(x, y));
+    root.addEventListener('click', (e) => { const t = e.target, s = t.closest('[data-sec]'), st = t.closest('[data-stage]'), p = t.closest('[data-pose]'), f = t.closest('[data-step]'); if (s) { this.sec = s.dataset.sec; $$(root, '[data-sec]').forEach((n) => n.setAttribute('aria-pressed', n === s)); this.fill(); } else if (st) { this.stage = +st.dataset.stage; $$(root, '[data-stage]').forEach((n) => n.setAttribute('aria-pressed', n === st)); this.view(); if (this.sec === 'ring') this.fill(); } else if (p) u.stage?.play(p.dataset.pose); else if (f) { const L = this.of(this.cls), i = L.findIndex((q) => q.id === this.id); u.pages.show('dex', L[(i + +f.dataset.step + L.length) % L.length].id, true); u.keys.focus($(u.pages.body, `[data-step="${f.dataset.step}"]`), true); } });
+  }
+  fill() { const d = this.ui.S.creature(this.id), b = $(this.root, '.d-body'); b.innerHTML = this.section(d, this.met(d.id), this.ui.S.owned.find((r) => r.id === d.id)); b.scrollTop = 0; }
+  view() { this.ui.stage?.show($(this.root, '[data-view]'), { id: this.id, stage: this.stage, dark: !this.met(this.id) }); }
+  back() { if (!this.deep) return false; const c = this.id, st = this.ui.pages.stack, top = st[st.length - 1]; if (top && top[0] !== 'dex') return false; if (top) st.pop(); this.ui.sound('ui_back'); this.ui.pages.show('dex', this.cls, true); this.ui.keys.focus($(this.ui.pages.body, `[data-id="${c}"]`), true); return true; }
+  stick(x, y, dt) { if (this.deep && Math.abs(x) + Math.abs(y) > 0.2) this.ui.stage?.drag(x * dt * 260, y * dt * 200); }
+  leave() { this.ui.stage?.hide(); }
+}

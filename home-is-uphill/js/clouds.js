@@ -2,9 +2,9 @@
 import * as T from '../vendor/three.module.js';
 import { AIR, airU } from './air.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
-// x: how much storm covers the sky, y: lightning inside the cloud, z: from which side (an angle), w: how near the tower over the sea has come
-export const skyU = { uTow: { value: new T.Vector4(0, 0, 0, 0) }, uTowA: { value: -2.2 }, uGreen: { value: 0 } };
-const SKY = `uniform vec4 uTow; uniform float uTowA, uGreen;
+// uGloom comes from fogbank.js. x: how much storm covers the sky, y: lightning inside the cloud, z: from which side (an angle), w: how near the tower over the sea has come
+export const skyU = { uTow: { value: new T.Vector4(0, 0, 0, 0) }, uTowA: { value: -2.2 } };
+const SKY = `uniform vec4 uTow; uniform float uTowA;
 float cbm(vec2 p) { float o = 0., a = .54; for (int i = 0; i < 5; i++) { o += fgN(p) * a; p = mat2(1.62, 1.18, -1.18, 1.62) * p + 7.3; a *= .5; } return o; }
 float puff(vec2 p) { float o = 0., a = .56; for (int i = 0; i < 5; i++) { float n = fgN(p); o += (1. - abs(n * 2. - 1.)) * a; p = mat2(1.7, 1.05, -1.05, 1.7) * p + 3.1; a *= .48; } return o; }
 vec3 stormy(vec3 c, vec3 v) {
@@ -14,7 +14,7 @@ vec3 stormy(vec3 c, vec3 v) {
   if (m > .003) { float b = puff(vec2(az * 5. + uTime * .0035, el * 5.5 - uTime * .006) + .11 * vec2(sign(sin(uSunAz - uTowA)), 1.)) - .5 - edge, lit = clamp(.42 + b * 2.6 + q.y * .42, 0., 1.); lit *= smoothstep(-.05, .75, q.y); vec3 k = lum * mix(vec3(.2, .235, .3), vec3(1.25, 1.2, 1.18), lit) + uSunCol * lit * lit * .2; k += vec3(.75, .85, 1.2) * uTow.y * exp(-dot(q - vec2(0., .4), q - vec2(0., .4)) * 2.2) * (.4 + edge + .5); c = mix(c, k, m * min(1., uTow.w * 3.)); } }
  if (uTow.x > .01) { vec2 p = v.xz / (up + .13), w = vec2(uTime * .012, uTime * .005); float a = cbm(p * .55 + w), b = cbm(p * 1.5 + w * 1.8 + a * 1.7), d = a * .62 + b * .38; float dark = mix(1.05, .13, smoothstep(.36, .6, d)); dark *= mix(.62, 1., smoothstep(.9, .15, up)); float strip = smoothstep(.2, .015, up) * (.45 + .55 * smoothstep(.35, .6, fgN(normalize(v.xz) * 2.6 + uTime * .004))); vec3 k = lum * mix(vec3(.8, .9, 1.06), vec3(1.05, 1., .92), strip) * mix(dark, 1.35, strip * .8); float shaft = smoothstep(.46, .75, fgN(normalize(v.xz) * 9. + v.y * 3.)) * smoothstep(.3, .05, up); k *= 1. - shaft * .4; vec3 hz = skyAt(normalize(vec3(v.x, .035, v.z)), 5.); k = mix(k, hz * mix(1., .62, shaft), smoothstep(.17, .0, up));
   if (uTow.y > .003) { float az = atan(v.x, v.z) - uTow.z; az = atan(sin(az), cos(az)); k += vec3(.62, .74, 1.1) * uTow.y * (.12 + 1.1 * exp(-az * az * 1.6 - (up - .25) * (up - .25) * 5.)) * (.25 + 1.5 * smoothstep(.62, .3, d)); }
-  k = mix(k, k * vec3(.7, 1.04, .76), uGreen); c = mix(c, k, smoothstep(0., .8, uTow.x)); }
+  k = gloomy(k, .9) * mix(1., .82, uGloom * strip); c = mix(c, k, smoothstep(0., .8, uTow.x)); }
  return c; }
 void main() { skyMain(); vec3 v = normalize(d); vec3 c = gl_FragColor.rgb; if (uTow.x + uTow.w > .01) c = stormy(c, v); if (uFog.x > 0.) { if (uEnv > .5) c = mix(c, fogCol(v), uFogB.w); else c = mix(fogCol(v), c, fogThrough(cameraPosition, cameraPosition + v * 9000.)); } gl_FragColor.rgb = c; }`;
 export function cloudSky(world) { const m = world.dome.material; Object.assign(m.uniforms, skyU); m.fragmentShader = m.fragmentShader.replace('void main() {', 'void skyMain() {') + '\n' + SKY; m.needsUpdate = true; }

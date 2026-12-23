@@ -37,6 +37,13 @@ Every creature, every stage, shows all four:
 
 The 14 creatures of a class must not show the same thing: each takes another form of the element and another source, so look at what your others use. Write one line at the top of your creature file: `Power: <source>, <what the element does>, <attack it belongs to>`. Stage 1 has a first spark of it, stage 2 can hold it for a moment, stage 3 rules it, and the awakened stages 4 and 5 are overflowing with it.
 
+## Power, not a painted scene (23 December, from the user's own words)
+The user saw Rubistrelle: "THE BAT IS GOOD ... BUT I DONT LIKE THE CANDLELIT DOSIGN OR THE SHADOWS THAT MUCH BUT THE BODY IS GOOD". So:
+- No picture of rooms, tables, furniture or still life across a creature's wings or body as its main idea. What shines through a body is its own element: light, night sky, water, storm, fire, crystal, living wood.
+- Wings, sails and tails must first be great as anatomy (bone, membrane, feather, long swept outline); magic comes after that and follows their lines.
+- No thick dark smoke bands round a creature. Shadow is thin, soft and close to the body, or it has a clear shape.
+- The body is what the user praises: when an idea hides the body, cut the idea.
+
 ## What makes it magical: use at least five of these seven, and number 1 always
 1. **Impossible body.** A large part of the body really is its element or its story, and flows into the living part without a border: a mane that is a sun's corona, legs that dissolve into mist, a belly that is a window into a night sky with moving stars, wings that turn into clouds, fur that becomes a falling wave, bark with golden light inside.
 2. **Invented outline.** Change the proportions boldly. Lengthen, sweep, hollow out, multiply: several tails, a second pair of wings, a huge mane, a neck like a flame, a body with an opening right through it. The black silhouette must be exciting and must NOT be the silhouette of the real animal.

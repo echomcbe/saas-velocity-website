@@ -335,5 +335,5 @@ _sm = cKDTree(np.vstack([q[0] for q in SM + NS])); _st = np.concatenate([q[2][:,
 def stk_(a, b_, k=1.):
     def f(A_, N, q, P): d, i = _sm.query(A_); return k * (d < .003) * smooth(a, b_, _st[i]), '#000000', 0.
     return f
-wonder(K, shed=[stk_(.4, .8)], into='smoke', flow=[stk_(.1, .9, .7)], trace='dust', colors=['#3a1a34', '#b0647c', '#ffd9a0'])
+wonder(K, shed=[stk_(.4, .8)], into='smoke', flow=[stk_(.1, .9, .7)], trace='dust', colors=['#3a1a34', '#b0647c', '#ffd9a0'], power=(0, .62, .42), reach=.34)
 if __name__ == '__main__': K.save(tris=26000)

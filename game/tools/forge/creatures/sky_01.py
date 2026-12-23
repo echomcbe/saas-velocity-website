@@ -295,7 +295,7 @@ for i in range(11): a = 2 * PI * (i + .25) / 11; o = round_(a, .43) + ax * (.030
 # ---- the wind he holds back: it stands between the open wings like a full sail, three broad arches over his head, ready for Crown Wind
 WO = V(0, 1.52, -.20)
 for i, (R, sp, w, z_, e_) in enumerate(((.86, 50, .115, .10, .06), (1.16, 47, .130, .02, .08), (1.47, 42, .135, -.10, .12))):
-    a_ = rad(np.linspace(-sp, sp, 90)); rd = np.stack([np.sin(a_), np.cos(a_), 0 * a_], 1); bulge = np.cos(a_ / rad(sp) * PI / 2); AIR.bone('veilW', 'chest', WO); AIR.band(WO + rd * (R * np.array([1.06, .92, 1.]))  + V(0, 0, 1) * (z_ + .34 * bulge ** 1.2)[:, None], rd * .75 + V(0, 0, -.65), np.array([.02, .60, .92, 1., .92, .60, .02]) * w, 'veilW', e0=e_, e1=.42 + .03 * i, edge=.55, streaks=3., sway=.06, fold=.10, arc=.36, ends=(.05, .05), nx=11, m=100, seed=.5)
+    a_ = np.radians(np.linspace(-sp, sp, 90)); rd = np.stack([np.sin(a_), np.cos(a_), 0 * a_], 1); bulge = np.cos(a_ / np.radians(sp) * PI / 2); AIR.bone('veilW', 'chest', WO); AIR.band(WO + rd * (R * np.array([1.06, .92, 1.]))  + V(0, 0, 1) * (z_ + .34 * bulge ** 1.2)[:, None], rd * .75 + V(0, 0, -.65), np.array([.02, .60, .92, 1., .92, .60, .02]) * w, 'veilW', e0=e_, e1=.42 + .03 * i, edge=.55, streaks=3., sway=.06, fold=.10, arc=.36, ends=(.05, .05), nx=11, m=100, seed=.5)
 # ---- trousers and talons
 for A_, B_, bn, rows, k, L_, w, bk in ((LEG[0], LEG[1], 'baR', (.05, .26, .47, .68, .88, 1.05), 12, .185, .043, -.22), (LEG[1], LEG[2], 'bbR', (.12, .25, .38, .51, .64, .77), 11, .175, .034, -.50)):
     for i, t in enumerate(rows):

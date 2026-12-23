@@ -4,9 +4,9 @@ One idea: nobody in Hollowdeep goes to sleep hungry. When the count opens the cl
 Impossible body: the wings are the two halves of a doorway; the coat has no legs under it, it runs out into red-violet smoke.
 In the breast: a real ruby heart, cut like a stone, that hangs in its own small niche and lights the fur around it.
 What cannot be: some of the candles have left the picture and stand in the air before the host, to show the way to the chair.
-Outline: two huge listening ears over a torn collar, and a cloak like a pointed arch with ragged silk at the hem.
+Outline: two huge listening ears over a torn collar, and a cloak that sweeps out wide and ends in long pointed bays of ragged silk.
 Outside of the cloak: about eleven thousand small stitched lights in rows, one for every favour that was written down.
-The world answers: its shadow on the floor is far larger than itself, and breaks up into bats that fly off by themselves.
+The world answers: the hall is a real room. Golden candlelight falls out of it onto the floor in the shape of an open door, with the long-eared shadow of the host in the middle.
 Habitat: vampire bats live in caves, fly in the dark and share their food with those who found none.
 Colour: 50 black plum, 30 wine red, 15 candle rose, 5 ruby light."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -28,7 +28,7 @@ def clean_unwrap(v, f, n, size, _lib=kit.unwrap):
     o = np.stack([np.arange(k) % (size // CE) * CE + 2.5, size - ST + np.arange(k) // (size // CE) * CE + 2.5], 1); nu = ((q + o[:, None]) / size).reshape(-1, 2).astype(uv.dtype)
     i = i.copy(); mb = m[i[bad]].reshape(-1); i[bad] = (len(m) + np.arange(k * 3)).reshape(-1, 3).astype(i.dtype); return np.r_[m, mb], i, np.r_[uv, nu]
 kit.unwrap = clean_unwrap
-HW, HH, HS, VPY = 1.16, 1.76, 640, 1.14  # the painted piece of the hall: width, height (metres on the open wing), pixels per metre, height of the vanishing point
+HW, HH, HS, VPY = 1.52, 1.80, 600, 1.14  # the painted piece of the hall: width, height (metres on the open wing), pixels per metre, height of the vanishing point
 def hall():
     """The red hall seen through the open cloak, one point perspective, right half (the left is its mirror). A long table runs away from the host to a warm light; candles stand on it in rows, one for every guest."""
     w, h = int(HW * HS), int(HH * HS); y, x = np.mgrid[0:h, 0:w]; px, py = (x + .5) / HS, (y + .5) / HS - VPY; WD, CE, FL, TW, TT = 1.75, 1.75, -1.15, .66, -.50
@@ -98,7 +98,7 @@ HALL, HGLOW = hall()
 class Bat(Beast):
     def _eyes(s, *a, **k): e = super()._eyes(*a, **k); e['rough'] = .8; return e
     silks = []
-    def silk(s, curves, bones, out, cols=28, rows=14, seed=3, sag=.05, plain=(), skip=()):
+    def silk(s, curves, bones, out, cols=28, rows=14, seed=3, sag=.05, plain=(), skip=(), bay=None):
         """curves: ribs from the arm to the hem. out: for every panel the direction the outside looks. The hem between two ribs is torn into pointed tatters."""
         C = [catmull(np.array(q, float), 60) for q in curves]; r = np.random.default_rng(seed); V_, U_, T_, H_, W_, F_ = [], [], [], [], [], []; base = 0; tt = np.linspace(0, 1, 60); t = np.linspace(0, 1, rows) ** .85
         at_ = lambda c, q: np.stack([np.interp(q, tt, c[:, a]) for a in range(3)], -1)
@@ -106,7 +106,7 @@ class Bat(Beast):
             if i in skip: continue
             k = np.linspace(0, 1, cols + 1); e = np.ones(cols + 1); cut = [0]
             while cut[-1] < cols: cut.append(cut[-1] + int(r.integers(4, 7)))
-            cut = np.round(np.array(cut) * cols / cut[-1]).astype(int); tip = 1 - .10 * np.sin(np.pi * k[cut]) ** .7 + r.uniform(-.035, .045, len(cut)) * (np.arange(len(cut)) % len(cut) > 0); tip[0] = tip[-1] = 1.
+            cut = np.round(np.array(cut) * cols / cut[-1]).astype(int); tip = 1 - (.10 if bay is None else bay[i]) * np.sin(np.pi * k[cut]) ** .8 + r.uniform(-.035, .045, len(cut)) * (np.arange(len(cut)) % len(cut) > 0); tip[0] = tip[-1] = 1.
             for u0, u1, y0, y1 in zip(cut[:-1], cut[1:], tip[:-1], tip[1:]):  # an arch between two points; its top sits off the middle, some tear deep
                 dp = r.uniform(.055, .10) if r.random() > .34 else r.uniform(.11, .16); c0 = r.uniform(.35, .65)
                 for j in range(u0, u1 + 1): x = (j - u0) / max(1, u1 - u0); x = x / c0 * .5 if x < c0 else .5 + (x - c0) / (1 - c0) * .5; e[j] = lerp(y0, y1, x) - dp * (1 - abs(2 * x - 1) ** 2.4)
@@ -145,7 +145,7 @@ _ep = hero.eye_paint
 def eye_paint(x, y, shape, **k):
     """in each dark pupil stands one small candle flame"""
     c, e = _ep(x, y, shape, **{**k, 'spark': 0.}); ix, iy, ir = k['iris']; u, v = (x - ix) / ir, (y - iy) / ir; g = np.exp(-(np.hypot(u * 1.0, (v + .16) * .9) / .30) ** 2) * .42; w = np.interp(v, [-.44, -.38, -.27, -.13, .10, .16], [0, .055, .090, .066, .010, 0]); f = smooth(1.15, .75, np.abs(u) / np.maximum(w, 1e-3)) * (w > .004); f2 = smooth(1.1, .5, np.abs(u) / np.maximum(w * .5, 1e-3)) * (v < -.02) * (w > .004); sp = np.maximum(smooth(1.05, .85, np.hypot((u + .30) / .150, (v - .36) / .135)), .7 * smooth(1.1, .85, np.hypot((u - .34) / .06, (v + .38) / .055))); on = c[..., 3] > .5; q = c[..., :3]
-    for col, a, gl in ((X('#d8483a'), g, .5), (X('#ffc070'), f, .8), (X('#fff6d8'), f2, 1.), (V(1, 1, 1), sp, .9)): q = mix(q, col, a * on); e = mix(e, col * gl, a * on)
+    for col, a, gl in ((X('#d8783a'), g, .5), (X('#ffc070'), f, .8), (X('#fff6d8'), f2, 1.), (V(1, 1, 1), sp, .9)): q = mix(q, col, a * on); e = mix(e, col * gl, a * on)
     return np.dstack([q, c[..., 3]]), e
 hero.eye_paint = eye_paint
 K = Bat('dark_02'); b = K.b; K.alive = .08; K.shade = (.50, .38, .56)
@@ -172,10 +172,10 @@ e('head', (.104, .128, .104), (.064, .024, .044), .06, rot(0, 0, -24)); e('jaw',
 b.cut('head', h(.112, .034, .215), V(.058, .052, .040) * H, .024 * H); b.cut('head', h(.0165, -.024, .290), V(.0085, .0115, .020) * H, .004 * H, rot(0, 20, 24)); b.cut('head', h(0, -.062, .285), V(.0030, .030, .030) * H, .006 * H)
 b.cut('jaw', h(0, -.094, .190), V(.060, .0036, .100) * H, .006 * H, rot(-12)); K.my = lambda P: K.hc[1] - .094 * H - np.tan(np.radians(-12)) * (P[:, 2] - K.hc[2] - .190 * H)
 EYES['host'] = [(-1.00, .02), (-.82, .46), (-.30, .82), (.34, .84), (.88, .40), (1.04, -.14), (.68, -.62), (-.02, -.78), (-.68, -.52)]
-K.look('host', at=(.102, .012, .165), look=(.48, .04, .87), size=.104, top='#c01e40', low='#ffb08c', tilt=-4, slit=.66, tall=.66, iris=(.03, .0, .86), glow=.34, white='#2a0c1a', lid=.016, lash='#0c050c', pupil='#14040c')
+K.look('host', at=(.102, .012, .165), look=(.48, .04, .87), size=.104, top='#6e2e3c', low='#f2bd84', tilt=-1, slit=.60, tall=.66, iris=(.03, .0, .86), glow=.30, white='#1c1020', lid=.016, lash='#0c050c', pupil='#14040c')
 h = K.h; K.freeze(); BODY = K.base; b.cut('chest', OC + V(0, .002, .020), V(.074, .092, .064), .012); b.cut('chest', OC + V(0, .085, .016), V(.024, .045, .045), .02); b.cut('chest', OC + V(0, -.075, .016), V(.024, .045, .045), .02); K.freeze()
 # ============================================================ colours of the added parts
-K.pal('claw', ['#2a1a24', '#7b6570', '#d9ccd0'], rough=.4); K.pal('fang', ['#d8c6c0', '#fff6ee'], rough=.3); K.pal('leafnose', ['#5a2238', '#8c3c52', '#b0606e'], rim='#c97e88', rib='#7a2f45', rimw=.10); K.pal('shoe', ['#a34a60', '#c06a78'])
+K.pal('claw', ['#2a1a24', '#7b6570', '#d9ccd0'], rough=.4); K.pal('fang', ['#d8c6c0', '#fff6ee'], rough=.3); K.pal('leafnose', ['#3c2438', '#62405a', '#86607a'], rim='#ab8aa0', rib='#4c2c46', rimw=.10); K.pal('shoe', ['#74506a', '#92708a'])
 K.pal('rib', ['#2a1828', '#4a1430', '#8a2444', '#d0506a'], rough=.45); K.pal('earin', ['#2c0a18', '#7a2a44', '#b0586c', '#8a3450', '#471a30'], rings=11, rim='#24141f', rib='#4e162e', rimw=.07); K.pal('earout', ['#1a121d', '#21152a', '#2c1a36'], rim='#5c2040', rimw=.08)
 rg = np.random.default_rng(7); K.pal('tails', ['#1d1124', '#4a1438', '#a02a5c'], rim='#e0608a', barbs=.5, rimw=.05, glow=(0, .18)); K.pal('coat', ['#140e18', '#221629', '#3a2540'], rim='#54365a', barbs=.5, rimw=.05); K.pal('breast', ['#1a111d', '#332036', '#5a3a58'], rim='#7a5074', barbs=.5, rimw=.05); K.pal('ruby', ['#4a0818', '#c01238', '#ff4a66'], glow=(.25, .80), rough=.4)
 K.pal('colO', ['#0f0a13', '#1d1324', '#3a2440'], rim='#6a4468', rib='#171019', barbs=.45, rimw=.06); K.pal('colI', ['#2e0612', '#560c20', '#84203a'], rim='#c04a62', rib='#3a0818', barbs=.45, rimw=.05)
@@ -201,12 +201,13 @@ def nleaf():
 nleaf(); K.hard2([h(.010, .008, .284), h(.027, .002, .279), h(.034, -.018, .274), h(.024, -.036, .280), h(.005, -.042, .288)], np.array([.003, .0058, .0066, .0056, .003]) * H * 1.2, 'shoe', 'head', n=20, seg=8, up=(0, 0, 1))
 p, n = K.hit(h(.023, -.076, .10), V(.05, 0, 1), .4); K.hard2([p + V(0, .008, -.008), p + V(0, -.007, -.001), p + V(-.001, -.021, -.004)], [.0052, .0044, .0004], 'fang', 'head', n=10, seg=9); K.claw(1.0)
 # ============================================================ the wing: ribs like long pointed arches, the silk hangs from them to the floor
-FI = [catmull([W, V(.835, 1.560, .020), V(.990, 1.310, .070), V(1.075, .990, .110), V(1.085, .700, .135)], 9), catmull([W, V(.790, 1.310, .015), V(.950, .920, .085), V(1.040, .480, .150), V(1.020, .170, .185)], 9), catmull([W, V(.705, 1.170, -.030), V(.785, .720, .050), V(.830, .310, .125), V(.805, .035, .175)], 9), catmull([W, V(.590, 1.180, -.075), V(.570, .660, -.030), V(.560, .260, .040), V(.540, .030, .095)], 9)]
+FI = [catmull([W, V(.850, 1.700, .010), V(1.090, 1.665, .045), V(1.290, 1.530, .080), V(1.435, 1.310, .110)], 9), catmull([W, V(.845, 1.450, .015), V(1.070, 1.180, .075), V(1.250, .870, .125), V(1.360, .560, .160)], 9), catmull([W, V(.735, 1.230, -.030), V(.880, .790, .050), V(.985, .370, .125), V(1.030, .045, .175)], 9), catmull([W, V(.600, 1.180, -.075), V(.600, .660, -.030), V(.600, .260, .040), V(.585, .030, .095)], 9)]
+BAY = [0, 0, .27, .25, .20, .13, .12, .10]  # how deep the hem swings in between two points: the wings end in long pointed bays, not in a straight edge
 for q in FI: K.hard2(list(q), [.0190, .0130, .0105, .0145, .0095, .0118, .0070, .0010], 'rib', 'wcR', n=44, seg=9)
 MID = [E, V(.365, 1.00, -.145), V(.340, .62, -.125), V(.325, .28, -.085), V(.300, .035, -.050)]; RT = [A + V(-.02, -.02, -.02), V(.135, 1.00, -.10), V(.125, .84, -.13), V(.110, .50, -.18), V(.100, .20, -.24)]
 for i, y, z in ((0, 1.17, -.02), (1, 1.00, -.04), (2, .90, -.05)): p, n = K.hit(V(0, y, z), V(1, .10, -.35), .5); RT[i] = p - n * .015
 S0 = V(.108, 1.300, .010); LEAD = [S0, lerp(S0, W, .33) + V(.015, -.040, -.050), lerp(S0, W, .67) + V(.020, -.045, -.045), W + V(-.012, .004, .006)]; ARM = [A, lerp(A, E, .5), E, lerp(E, W, .33), lerp(E, W, .66), W]
-K.silk([LEAD, ARM] + FI + [MID, RT], [[('chest', ((0, 1), (.5, .4), (1, 0))), ('wbR', ((0, 0), (.5, .6), (1, 1)))], [('waR', ((0, 1), (.36, 1), (.44, 0), (1, 0))), ('wbR', ((0, 0), (.36, 0), (.44, 1), (1, 1)))], 'wcR', 'wcR', 'wcR', 'wcR', [('waR', ((0, 1), (.2, .5), (1, .2))), ('wbR', ((0, 0), (.2, .5), (1, .8)))], [('chest', ((0, 1), (.3, 1), (.6, .2), (1, 0))), ('hips', ((0, 0), (.3, 0), (.6, .8), (1, 1)))]], [(0, .3, -1), (0, 0, -1), (.5, .1, -1), (.4, .1, -1), (.2, .1, -1), (0, .1, -1), (0, .1, -1)], cols=26, rows=20, sag=.045, plain=(0,), skip=(1,))
+K.silk([LEAD, ARM] + FI + [MID, RT], [[('chest', ((0, 1), (.5, .4), (1, 0))), ('wbR', ((0, 0), (.5, .6), (1, 1)))], [('waR', ((0, 1), (.36, 1), (.44, 0), (1, 0))), ('wbR', ((0, 0), (.36, 0), (.44, 1), (1, 1)))], 'wcR', 'wcR', 'wcR', 'wcR', [('waR', ((0, 1), (.2, .5), (1, .2))), ('wbR', ((0, 0), (.2, .5), (1, .8)))], [('chest', ((0, 1), (.3, 1), (.6, .2), (1, 0))), ('hips', ((0, 0), (.3, 0), (.6, .8), (1, 1)))]], [(0, .3, -1), (0, 0, -1), (.5, .1, -1), (.4, .1, -1), (.2, .1, -1), (0, .1, -1), (0, .1, -1)], cols=26, rows=20, sag=.045, plain=(0,), skip=(1,), bay=BAY)
 # ============================================================ fur: every lock is a curved blade that follows the skin, then lets go
 PX, PY = [0, .12, .28, .50, .76, 1], [.60, .92, 1., .80, .40, .0]; prof = PchipInterpolator(PX, PY); XF = np.array([-1, -.62, 0, .62, 1.]); CF = np.array([0, .62, 1., .62, 0]); LK = []
 def lk(p, n, d, L_, w, pal, bone, lift=.10, d2=None, free=.55, sink=.010, thick=.42, mid=None):
@@ -272,7 +273,7 @@ for i, u in enumerate((14, 18, 22, 26, 30, 34, 38)):
 for i, u in enumerate((30, 34, 38)): wisp(TL[u], V(.0, -.5, -.8), V(1, .3, 0), .46, .055, 'tail2', (.9, -.8, 1.3)[i], 3 + i * 2, False)
 HB = [('wcR', FI[0]), ('wcR', FI[1]), ('wcR', FI[2]), ('wcR', FI[3]), ('wbR', catmull([V(*q) for q in MID], 9)), ('hips', catmull([V(*q) for q in RT], 9))]
 for i in range(5):
-    for j in range(5): u = (j + .5 + .2 * np.sin(j * 5 + i)) / 5; bn = HB[i][0] if u < .5 else HB[i + 1][0]; a_, b_ = HB[i][1], HB[i + 1][1]; p = lerp(a_[-3], b_[-3], u) * .75 + lerp(a_[-2], b_[-2], u) * .25 - V(0, 0, .040); d = unit(lerp(a_[-1] - a_[-3], b_[-1] - b_[-3], u)); wisp(p, d + V(.10, 0, .05), V(-.2, .1, 1), .36 + .10 * np.sin(i * 2 + j * 3), .064, bn, (.8, -.6, 1.2, -1.0, .6)[(i + j) % 5], i * 3.1 + j * 1.9, True, tilt=.2 * np.sin(j * 2 + i), hem=1)
+    for j in range(5): u = (j + .5 + .2 * np.sin(j * 5 + i)) / 5; bn = HB[i][0] if u < .5 else HB[i + 1][0]; a_, b_ = HB[i][1], HB[i + 1][1]; e_ = .94 - BAY[i + 2] * np.sin(np.pi * u) ** .8; on_ = lambda c_: np.array([np.interp(e_, np.linspace(0, 1, len(c_)), np.asarray(c_)[:, z_]) for z_ in range(3)]); p = lerp(on_(a_), on_(b_), u) - V(0, 0, .035); d = unit(lerp(a_[-1] - a_[-3], b_[-1] - b_[-3], u)); wisp(p, d + V(.10, 0, .05), V(-.2, .1, 1), .36 + .10 * np.sin(i * 2 + j * 3), .064, bn, (.8, -.6, 1.2, -1.0, .6)[(i + j) % 5], i * 3.1 + j * 1.9, True, tilt=.2 * np.sin(j * 2 + i), hem=1)
 # ============================================================ candles that have stepped out of the hall
 def candle_(p, hh, r, bone):
     p = V(*p); K.hard2([p, p + V(0, hh * .5, 0), p + V(0, hh, 0)], [r * 1.02, r, r * .94], 'wax', bone, n=8, seg=12); a0 = p + V(0, hh, 0); K.hard2([a0 - V(0, .001, 0), a0 + V(0, r * .10, 0)], [r * .94, r * .30], 'wax', bone, n=3, seg=12)
@@ -310,7 +311,7 @@ glowf = lambda A_, N, q, P: (np.clip(lit(P, N), 0, .7), '#c01c3a', .35)
 bare = lambda A_, N, q, P: (smooth(.32, .40, A_[:, 0]) * 1., '#3a1a30', 0.)
 smk = lambda A_, N, q, P: (smooth(.70, .25, P[:, 1]) * smooth(.3, .2, A_[:, 0]), '#6a1848', .12)
 def poly_(pts, col, e=.010, zmin=.02, glow=0.): pts = catmull(np.c_[pts + pts[:1], np.zeros(len(pts) + 1)], 90)[:-1, :2]; return lambda A_, N, q, P: (smooth(e, -e, poly(np.abs(q[:, 0]), q[:, 1], pts)) * (q[:, 2] > zmin) * (N[:, 2] > -.2) * .8, col, glow)
-mask = K.m_head('#664460', (.090, -.050, .14), (.110, .085, .14), .6); muz = K.m_head('#96647a', (0, -.060, .235), (.078, .056, .080), .5); shadow = poly_([(.046, .150), (.082, .182), (.134, .172), (.190, .128), (.216, .066), (.186, .100), (.138, .136), (.088, .150)], '#8a2c4e'); nosep = K.m_head('#a34a60', (0, -.018, .285), (.030, .030, .034), .25)
+mask = K.m_head('#664460', (.090, -.050, .14), (.110, .085, .14), .6); muz = K.m_head('#80647c', (0, -.060, .235), (.078, .056, .080), .5); shadow = poly_([(.046, .150), (.082, .182), (.134, .172), (.190, .128), (.216, .066), (.186, .100), (.138, .136), (.088, .150)], '#33203a'); nosep = K.m_head('#7a566e', (0, -.018, .285), (.030, .030, .034), .25)
 LP = [K.hp(K.hit(h(0, y, .10), V(x, 0, 1 - 2.6 * x), .4)[0][None])[0] for x, y in zip(np.linspace(0, .50, 26), np.interp(np.linspace(0, .50, 26), [0, .06, .18, .30, .40, .50], [-.084, -.092, -.095, -.090, -.090, -.098]))]
 LP = []
 for x in np.linspace(0, .62, 30):  # the painted lip follows the real cut
@@ -351,14 +352,17 @@ def guests(bn, bi, one, S):
     c = ramp(['#05020a', '#170a22', '#451238', '#8a2450'], np.clip(.30 + .8 * (n1 - .5) + .45 * smooth(.1, -.2, y) * smooth(.1, .5, x), 0, 1).ravel()).reshape(Z, Z, 3); c = mix(c, X('#0a0410'), fing * .8); c = mix(c, X('#0b0512'), smooth(.13, .08, np.hypot(x, y * .7))); eye = smooth(.020, .012, np.hypot(x - .032, (y - .150) * 1.2)); c = mix(c, X('#ff5a5a'), eye); al = m * lerp(.35, 1., hem) * .97; em = X('#ff4a50') * (eye * .9)[..., None] + c * .10
     im = lambda q: Image.fromarray((srgb(q.clip(0, 1)) * 255 + .5).astype(np.uint8)); return dict(name='guests', v=np.vstack(v), n=np.vstack(n), uv=np.vstack(uv), f=np.vstack(f), w=np.vstack(w), color=Image.fromarray(np.dstack([np.asarray(im(c)), (al.clip(0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=im(em), rough=.95, double=True, blend=True, groups=gr)
 def bigshade(bn, bi, one, S):
-    """its shadow on the floor, for the picture (bone perch): one great bat that breaks up into small ones"""
-    Z = 512; gy, gx = np.mgrid[0:Z, 0:Z]; x, y = (gx + .5) / Z * 3. - 1.5, (gy + .5) / Z * 2. - .55; r = np.random.default_rng(8); n1 = noise3(np.stack([x * 3, y * 3, 0 * x], -1).reshape(-1, 3), 1., 3).reshape(Z, Z); a = batmask(x / 1.12, (y - .10) / 1.12, .03) * smooth(1.15, .55, np.abs(x) + .5 * (n1 - .5)); a = np.maximum(a, smooth(.42, .12, np.hypot(x, y * 1.3)) * .9)
-    for i in range(26):
-        sg = (-1) ** i; q = i / 25; cx, cy = sg * lerp(.72, 1.30, r.random()), lerp(-.25, 1.25, r.random()); k = lerp(.10, .22, r.random()); t = r.uniform(-.8, .8); u, v = (x - cx) / k, (y - cy) / k; near = (np.abs(u) < 1.1) & (np.abs(v) < 1.1)
+    """on the floor, for the picture (bone perch): the hall is a real room, so its golden candlelight falls out of it in the shape of the open door, with the shadow of the host in the middle; further out the shadows of the guests"""
+    Z = 768; gy, gx = np.mgrid[0:Z, 0:Z]; x, y = (gx + .5) / Z * 3. - 1.5, (gy + .5) / Z * 2. - 1.12; r = np.random.default_rng(8); n1 = noise3(np.stack([x * 3, y * 3, 0 * x], -1).reshape(-1, 3), 1., 3).reshape(Z, Z); a = np.zeros((Z, Z))
+    for i in range(22):
+        sg = (-1) ** i; cx, cy = sg * lerp(.86, 1.30, r.random()), lerp(-.75, .70, r.random()); k = lerp(.09, .18, r.random()); t = r.uniform(-.8, .8); u, v = (x - cx) / k, (y - cy) / k; near = (np.abs(u) < 1.1) & (np.abs(v) < 1.1)
         if near.any(): a[near] = np.maximum(a[near], batmask((u * np.cos(t) + v * np.sin(t))[near], (v * np.cos(t) - u * np.sin(t))[near], .06) * .92)
-    a *= smooth(1.5, 1.35, np.abs(x)) * smooth(1.45, 1.3, y); c = np.ones((Z, Z, 3)) * X('#0c0412'); warm = np.exp(-(np.hypot(x, y - .05) / .30) ** 2); c = mix(c, X('#b02a48'), warm * .55); em = X('#ff3a50') * (warm * .12)[..., None]; u_ = unit(V(-.30, 0, -1.)); s_ = V(-u_[2], 0, u_[0]); vv, uv = [], []
+    a = np.maximum(a, smooth(.95, .25, np.hypot(x / 1.25, (y - .12) / .42) + .3 * (n1 - .5)) * .62); a *= smooth(1.5, 1.35, np.abs(x)); f_ = np.clip(-y, 0, 1.2)  # f_: how far the light has come out of the door
+    D_ = catmull(np.c_[np.array([(-.40, .22), (-.47, -.20), (-.55, -.58), (-.44, -.84), (-.20, -1.00), (0, -1.09), (.20, -1.00), (.44, -.84), (.55, -.58), (.47, -.20), (.40, .22), (-.40, .22)]), np.zeros(12)], 40)[:-1, :2]; dd = poly(x.ravel(), y.ravel(), D_).reshape(Z, Z); so = .012 + .050 * f_; door = smooth(so, -so, dd); frame = smooth(.012 + so * .5, .004, np.abs(dd + .055 + .02 * f_)) * .30
+    H_ = catmull(np.c_[np.array([(-.13, .20), (-.15, -.18), (-.10, -.40), (-.115, -.52), (-.20, -.80), (-.17, -.86), (-.05, -.62), (.05, -.62), (.17, -.86), (.20, -.80), (.115, -.52), (.10, -.40), (.15, -.18), (.13, .20), (-.13, .20)]), np.zeros(15)], 30)[:-1, :2]; hd = poly(x.ravel(), y.ravel(), H_).reshape(Z, Z); host = smooth(so * 1.1, -so * 1.1, hd) * .80; g = door * (1 - frame) * (1 - host) * lerp(1., .62, smooth(0, 1.1, f_)) * (.92 + .16 * n1); halo_ = np.exp(-(np.maximum(dd, 0) / .16) ** 1.5) * .22 * (1 - door)
+    c = np.ones((Z, Z, 3)) * X('#0c0412'); c = mix(c, X('#5a3220'), host * door); c = mix(c, mix(X('#ffd48c'), X('#f0a048'), smooth(.1, 1.1, f_)), np.clip(g + halo_ * 2, 0, 1)); em = X('#ffb24e') * (g * .62 + halo_ * .30)[..., None]; a = np.maximum(a * (1 - door), np.maximum(door * (.80 - .10 * g), halo_)) / .78 * .86; u_ = unit(V(-.30, 0, -1.)); s_ = V(-u_[2], 0, u_[0]); vv, uv = [], []
     for i in range(5):
-        for k in range(5): p, q = k / 4, i / 4; vv.append(V(0, .006, .02) + s_ * (p * 3. - 1.5) * .92 + u_ * (q * 2. - .55) * 1.05); uv.append((p, q))
+        for k in range(5): p, q = k / 4, i / 4; vv.append(V(0, .006, .02) + s_ * (p * 3. - 1.5) * .92 + u_ * (q * 2. - 1.12) * .92); uv.append((p, q))
     f = np.array([z for i in range(4) for k in range(4) for z in ([i * 5 + k, (i + 1) * 5 + k, i * 5 + k + 1], [i * 5 + k + 1, (i + 1) * 5 + k, (i + 1) * 5 + k + 1])]); vv = np.array(vv); f = f if np.cross(vv[f[0, 1]] - vv[f[0, 0]], vv[f[0, 2]] - vv[f[0, 0]])[1] > 0 else f[:, ::-1]
     im = lambda q: Image.fromarray((srgb(q.clip(0, 1)) * 255 + .5).astype(np.uint8)); return dict(name='bigshade', v=vv, n=np.tile(V(0, 1., 0), (len(vv), 1)), uv=np.array(uv), f=f, w=one(len(vv), 'perch'), color=Image.fromarray(np.dstack([np.asarray(im(c)), (a.clip(0, 1) * .78 * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=im(em), rough=1., double=True, blend=True, groups=[(0, len(f))])
 B('perch', 'root', (0, 0, 0))
@@ -377,5 +381,5 @@ _sm = cKDTree(np.abs(np.vstack([q[0] for q in SM])) * V(1, 0, 0) + np.vstack([q[
 def smk_(a, b_, k=1.):
     def f(A_, N, q, P): d, i = _sm.query(A_); return k * (d < .004) * smooth(a, b_, _st[i]), '#000000', 0.
     return f
-wonder(K, shed=[smk_(.45, .8)], into='smoke', flow=[smk_(.1, .9, .8)], trace='embers', colors=['#1d0a1c', '#9a2262', '#ffb088'])
+wonder(K, shed=[smk_(.45, .8)], into='smoke', flow=[smk_(.1, .9, .8)], trace='embers', colors=['#1d0a1c', '#9a2262', '#ffb088'], power='orb', reach=.22)
 if __name__ == '__main__': K.save(tris=34000)

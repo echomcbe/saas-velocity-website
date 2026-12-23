@@ -270,5 +270,5 @@ _sm = cKDTree(np.abs(np.vstack([q[0] for q in SM])) * V(1, 0, 0) + np.vstack([q[
 def nw_(a, b_, k=1.):
     def f(A_, N, q, P): d, i = _sm.query(A_); return k * (d < .003) * smooth(a, b_, _st[i]), '#000000', 0.
     return f
-wonder(K, shed=[nw_(.4, .8)], into='smoke', flow=[nw_(.1, .9, .8)], trace='shadow')
+wonder(K, shed=[nw_(.4, .8)], into='smoke', flow=[nw_(.1, .9, .8)], trace='shadow', power='orb', reach=.42)
 if __name__ == '__main__': K.save(tris=50000)

@@ -42,7 +42,8 @@ hero.eye_paint = eye_paint
 K.look('devil', at=AT, look=tuple(LK), size=.082, top='#a8502e', low='#ffd9a0', tilt=6, lid=0, slit=.40, tall=.44, iris=(.0, -.05, .74), glow=.42, white='#22101a', lash='#07050c', pupil='#080408')
 q_ = K.dec[0]; p_ = catmull([(x_, y_, 0) for x_, y_ in EYES['devil'][:5]], 9)[:, :2]; o_ = q_['o'] + (q_['u'] * (p_[:, :1] * 1.05) + q_['v'] * (p_[:, 1:] + .26)) * q_['z'] - q_['d'] * .002 * H
 for i in range(8): b.cap('head', o_[i], o_[i + 1], .0120 * H * (1 - .4 * abs(i - 4) / 4), .0120 * H * (1 - .4 * abs(i - 3) / 4), .030 * H)
-K.my = lambda P: 0 * P[:, 0] - 9.; K.mz = (9., 9.1); K.nos = []; b.cut('head', h(.024, .068, .420), V(.012, .009, .016) * H, .006 * H, rot(0, 30, -20))
+K.my = lambda P: K.hc[1] - .085 * H - .42 * (P[:, 2] - K.hc[2] - .06 * H)   # through the open mouth: above it the skin follows the head, below it the jaw
+K.mz = (9., 9.1);  K.nos = []; b.cut('head', h(.024, .068, .420), V(.012, .009, .016) * H, .006 * H, rot(0, 30, -20))
 b.ell('head', h(.165, .190, -.050), V(.070, .055, .045) * H, .040 * H)
 K.freeze()
 NL = catmull([V(0, .84, .02), V(0, .95, .09), HC - V(0, .02, .02)], 60); BL = catmull([V(0, 1.0, .08), V(0, .86, .03), V(0, .72, .0), V(0, .56, -.05)], 60); K.nline, K.bline = NL, BL
@@ -50,7 +51,7 @@ NL = catmull([V(0, .84, .02), V(0, .95, .09), HC - V(0, .02, .02)], 60); BL = ca
 R0 = np.random.default_rng(6); J = lambda k=.15: 1 + R0.uniform(-k, k); HA, HS, HC_, HQ, HW = [], [], [], [], []; uh = lambda q: (q - K.hc) / H
 def hair(q, n, d, L_, w, bone, d2=None, mirror=True, cross=0., to=None, sink=.010, m=6, prof=([0, .15, .45, .8, 1], [.70, .95, 1., .85, .55]), lift=.010):
     d = unit(V(*d)); d2 = d if d2 is None else unit(V(*d2)); n0 = len(ST); stroke([q - n * sink, q + d * L_ * .34 + n * lift * .6, q + lerp(d, d2, .6) * L_ * .68 + n * lift, q + lerp(d, d2, .9) * L_], w, n, bone, mirror, prof=prof, cross=cross, kind=int(R0.integers(4)), m=m, cup=.10, nc=3); (HA if to is None else to).extend(ST[n0:]); del ST[n0:]
-CR = catmull([V(-.190, .870, 0), V(-.165, .765, 0), V(-.080, .690, 0), V(.040, .680, 0), V(.145, .745, 0), V(.190, .850, 0)], 41)   # the crescent, a young moon lying on its back
+CR = catmull([V(-.185, .900, 0), V(-.158, .795, 0), V(-.075, .724, 0), V(.035, .714, 0), V(.138, .775, 0), V(.182, .880, 0)], 41)   # the crescent, a young moon lying on its back
 CP = []
 for x, y, _ in CR: q, n = K.hit(V(x, y, .0), V(x * .6, -.05, 1), .5); CP.append((q, n))
 CT = cKDTree(np.array([q for q, n in CP])); moonw = lambda q: CT.query(q)[0] - .066 * np.sin(np.pi * (CT.query(q)[1] + 1) / 42) ** .6
@@ -59,38 +60,40 @@ for i in range(1000):   # the head: short on the nose, long and wild behind
     z_ = 1 - 2 * (i + .5) / 1000; a = i * 2.39996; n0 = V(np.sqrt(1 - z_ * z_) * np.cos(a), np.sqrt(1 - z_ * z_) * np.sin(a), z_)
     if n0[0] < -.004: continue
     q, n = K.hit(h(0, .06, .03), n0, .42); u = uh(q); dd = q - ec; ex, ey = dd @ eq['u'] / eq['z'], dd @ eq['v'] / eq['z']
-    if (abs(ex) < 1.32 and -.92 < ey < .86 and u[2] > .02) or (u[2] > .355 and u[1] > .02) or u[1] < -.03 or u[2] < -.27: continue
+    if (abs(ex) < 1.32 and -.92 < ey < .86 and u[2] > .02) or (u[2] > .355 and u[1] > .02) or u[1] < -.03 or (n[1] < -.2 and u[2] > .1) or u[2] < -.27: continue
     g = np.linalg.norm(u - V(0, .07, .39)); hair(q, n, (u - V(0, .05, .42)) * V(1., .9, 1) + V(0, .10 * g, 0), (.026 + .15 * g ** 1.35) * J(.25), .0095 + .022 * g, 'head', None, u[0] > .012, sink=.003, lift=.004 + .05 * g ** 2)
 for i in range(420):   # the lower jaw from outside
     z_ = 1 - 2 * (i + .5) / 420; a = i * 2.39996; n0 = V(np.sqrt(1 - z_ * z_) * np.cos(a), np.sqrt(1 - z_ * z_) * np.sin(a), z_)
     if n0[0] < -.004 or n0[1] > .5: continue
-    q, n = K.hit(h(0, -.30, .10), n0, .30); u = uh(q)
-    if n[1] > .15 or u[2] < -.06 or n @ (RJ @ V(0, 1, 0)) > .1: continue
+    q, n = K.hit(h(0, -.315, .165), n0, .30); u = uh(q)
+    if n[1] > .15 or u[2] < -.04 or field(K.base, h(0, -.315, .165)[None])[0] > 0 or n @ (RJ @ V(0, 1, 0)) > .1: continue
     hair(q, n, RJ @ V(n[0] * .4, -.2, -1.), .060 * J(.25) * (1.3 - 1.4 * u[2]), .014, 'jaw', None, u[0] > .012, sink=.003, lift=.004)
 for i, t in enumerate(np.linspace(.92, .0, 9)):   # neck, throat, shoulders, breast
     for a in np.linspace(0, 3.14, 13) - (.12 if i % 2 else 0):
         a = abs(a); q, T, n = K.aim(NL, t, a, .6)
         if abs(q[0]) > .28 or moonw(q) < .02: continue
         near = smooth(.0, .16, moonw(q)) if q[2] > .05 else 1.
+        if q[2] > .05 and moonw(q + V(0, -.15 * (.35 + .65 * near), .02)) < .012: continue
         hair(q, n, -T + V(0, -.5 * (a > 1), 0) + n * .30, .17 * J(.25) * (.35 + .65 * near), .036, 'neck' if t > .4 else 'chest', -T + n * (.9 if a < 1.2 else .25) + V(0, .5 if a < 1.2 else -.4, 0), a < 3.1, .4 if a < 1.2 else 0.)
 for i, t in enumerate(np.linspace(.05, 1., 9)):
     for a in np.linspace(0, 3.14, 15) - (.11 if i % 2 else 0):
         a = abs(a); q, T, n = K.aim(BL, t, a, .5)
         if abs(q[0]) > .27 or moonw(q) < .006: continue
         near = smooth(.0, .16, moonw(q)) if q[2] > .05 else 1.
+        if q[2] > .05 and moonw(q + V(0, -.13 * (.35 + .65 * near), .02)) < .008: continue
         hair(q, n, V(0, -1, 0) + n * .30 + V(0, 0, -.3 if a < 1.6 else 0), .15 * J(.25) * (.35 + .65 * near), .036, 'chest' if t < .55 else 'spine', V(0, -1, 0) + n * (.8 if a < 1.6 else .2), a < 3.1, .4 if a < 1.4 else 0.)
-for k in range(170):   # the white crescent: fur as well
-    s_ = R0.uniform(0, 1); j = int(s_ * 40); w = .064 * np.sin(np.pi * (j + 1) / 42) ** .6; x, y, _ = CR[j]; T = unit(CR[min(40, j + 1)] - CR[max(0, j - 1)]); N2 = V(-T[1], T[0], 0); o = R0.uniform(-1, 1); q, n = K.hit(V(x, y, 0) + N2 * w * o * .9, V(x * .6, -.05, 1), .5)
-    hair(q, n, V(-x * .9, -1., 0) * (1 if y > .73 else .6) + T * (.6 if x > 0 else -.6) * (y < .77), .062 * J(.2) * (.5 + .5 * np.sin(np.pi * s_)), .016, 'chest', None, False, to=HC_, sink=.002, lift=.010)
+for k in range(300):   # the white crescent: fur as well, combed along the moon
+    s_ = (k + .5) / 300; j = int(s_ * 40); w = .066 * np.sin(np.pi * (j + 1) / 42) ** .6; x, y, _ = CR[j]; T = unit(CR[min(40, j + 1)] - CR[max(0, j - 1)]); N2 = V(-T[1], T[0], 0); o = (k * .618) % 1 * 2 - 1; q, n = K.hit(V(x, y, 0) + N2 * w * o * .88, V(x * .6, -.05, 1), .5); sg = 1 if x > 0 else -1
+    hair(q, n, T * sg + V(0, -.25, 0), .085 * J(.25) * (.40 + .60 * np.sin(np.pi * s_)), .0068, 'chest', None, False, to=HC_, sink=.002, lift=.008, prof=([0, .2, .5, 1], [.6, 1., .8, .2]))
 LIMB = dict(faR=(AR[0], AR[1], .115), fbR=(AR[1], AR[2], .125))
 for bn, (P0, P1, far) in LIMB.items():
     D = unit(P1 - P0); u_ = unit(np.cross(D, V(0, .3, 1))); w_ = np.cross(D, u_)
     for i in range(8):
         o = lerp(P0, P1, .05 + 1.0 * i / 8)
-        for a in np.arange(12) / 12 * 6.283 + .26 * (i % 2):
+        for a in np.arange(10) / 10 * 6.283 + .31 * (i % 2):
             n0 = u_ * np.cos(a) + w_ * np.sin(a); q, n = K.hit(o, n0, .18)
-            if np.linalg.norm(q - o) > .150 or (bn == 'faR' and q[0] < .19): continue
-            hair(q, n, D + n * .18, .115 * J(.2) * (1 if bn == 'faR' else 1 - .35 * i / 8), .030, bn, D + n * (.5 if n[1] < 0 and n[2] < .3 else .1), True)
+            if np.linalg.norm(q - o) > .150 or (bn == 'faR' and (q[0] < .19 or (n[1] < -.1 and i < 4))): continue
+            hair(q, n, D + n * .18, .120 * J(.2) * (1 if bn == 'faR' else 1 - .35 * i / 8), .036, bn, D + n * (.5 if n[1] < 0 and n[2] < .3 else .1), True)
 # the crest: spikes that never lie down
 for i in range(9):
     t = i / 8
@@ -109,14 +112,16 @@ for j in range(1, 15, 2):
 # teeth and claws, whiskers
 K.pal('tooth', ['#6d6480', '#d9d2dc', '#fbf6f0'], rough=.30); K.pal('claw', ['#3a3252', '#a9a2cc', '#f1edff'], glow=.06, rough=.30); K.pal('tongue', ['#7a2036', '#d2485c', '#ea6c78', '#d85a6a'], rough=.35); K.pal('white', ['#8a80c0', '#d9d4f2', '#f2f0ff'], glow=.05, rough=.5); K.pal('lid', ['#2c2650', '#383062', '#2c2650'], rough=.22)
 def tooth(p, d, L_, r, bone, bend): p, d = h(*p), unit(V(*d)); K.hard2([p - d * L_ * .35 * H, p + d * L_ * .35 * H, p + (d * .75 + V(*bend) * .10) * L_ * H, p + (d + V(*bend) * .22) * L_ * H], [r * H, r * .92 * H, r * .55 * H, .0010], 'tooth', bone, n=12, seg=10)
-def edge_(up, a, o0):   # walks along the lip from inside to its edge
-    best = None
-    for r in np.linspace(.03, .36, 67):
-        p = h(o0[0] + np.sin(a) * r * .80, o0[1] + (0 if up > 0 else -np.tan(np.radians(34)) * np.cos(a) * r), o0[2] + np.cos(a) * r); d = V(0, 1, 0) if up > 0 else -(RJ @ V(0, 1, 0)); f = [K.hit(p, d, .11 * H)]; q, n = f[0]
-        if field(K.base, (q + d * .002)[None])[0] <= 0: 
+def edge_(up, a, o0):   # walks along the lip from inside the mouth to its edge
+    best = None; d = V(0, 1, 0) if up > 0 else -(RJ @ V(0, 1, 0)); t = np.linspace(0, .20 * H, 120)
+    for r in np.linspace(.02, .40, 77):
+        p = h(o0[0] + np.sin(a) * r * .80, o0[1] - (np.tan(np.radians(17 if up > 0 else 28)) * np.cos(a) * r), o0[2] + np.cos(a) * r); f = field(K.base, p + d * t[:, None]); k = np.nonzero(f < 0)[0]
+        if not len(k) or k[0] == 0:
             if best is not None: break
             continue
-        if n @ d < -.45: best = (q, n, r)
+        q = p + d * t[k[0]]; n = grads(K.base, q[None])[0]
+        if n @ d < -.55: best = (q, n, r)
+        elif best is not None: break
     return best
 def row(up, bone, L0):
     for a, l, r in L0:
@@ -161,7 +166,7 @@ dk.ready()
 # ============================================================ leaning forward, one paw reaches, one is thrown up
 K.pose = dict(spine=[.10, .0, .03], chest=[.10, -.06, .05], neck=[-.02, .10, .0], head=[-.30, .34, .10])
 limb_to(('faL', 'fbL', 'fcL'), V(-.580, 1.190, .150), (-.7, -.9, -.2)); limb_to(('faR', 'fbR', 'fcR'), V(.600, .800, .300), (.6, -.9, -.4)); K.pose['fcL'] = [-1.15, 0, .35]; K.pose['fcR'] = [-.12, .1, 0]
-extras([strokes(lst=THR, thread=True, main='#0b0a18', rim='#3a2f86', hot='#a596f6', glow=.22, name='threads', seed=5.), strokes(lst=STB, deep='#05050d', main='#110f2a', rim='#5a46c8', hot='#b9a8ff', glow=.26, dry=.40, name='storm', seed=2.), strokes(lst=HC_, edge=.25, root=.0, deep='#b9b2d8', main='#efeaff', rim='#ffffff', hot='#ffffff', glow=.30, dry=.35, name='crescent', strong=1.), strokes(lst=HA, edge=.12, root=.8, deep='#06050d', main='#13111f', rim='#2c2650', hot='#6a5fae', glow=.02, dry=.15, name='fur', strong=1., seed=9.), strokes(lst=HQ, edge=.60, root=.7, deep='#05040c', main='#110f22', rim='#4a3ca0', hot='#a596f0', glow=.10, dry=.55, name='crest', seed=4.)])
+extras([strokes(lst=THR, thread=True, main='#0b0a18', rim='#3a2f86', hot='#a596f6', glow=.22, name='threads', seed=5.), strokes(lst=STB, deep='#05050d', main='#110f2a', rim='#5a46c8', hot='#b9a8ff', glow=.26, dry=.40, name='storm', seed=2.), strokes(lst=HC_, thread=True, main='#e6e0fa', rim='#f6f2ff', hot='#ffffff', glow=.30, fade=.35, name='crescent', strong=1.), strokes(lst=HA, edge=.12, root=.8, deep='#06050d', main='#13111f', rim='#2c2650', hot='#6a5fae', glow=.02, dry=.15, name='fur', strong=1., seed=9.), strokes(lst=HQ, edge=.60, root=.7, deep='#05040c', main='#110f22', rim='#4a3ca0', hot='#a596f0', glow=.10, dry=.55, name='crest', seed=4.)])
 from wonder import wonder
 wonder(K, trace='shadow', heart=(0, .80, .2), pulse=1.4, power='chest', reach=.35)
-if __name__ == '__main__': K.save(res=.0060, tris=46000)
+if __name__ == '__main__': K.save(res=.0060, tris=42000)

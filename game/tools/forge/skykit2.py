@@ -28,6 +28,19 @@ def _own(uv, f, attr, S, O, M):
 _raster = kit_.raster
 def raster_all(uv, f, attr, S): O, M = _raster(uv, f, attr, S); _own(uv, f, attr, S, O, M); return O, M
 if not os.environ.get('DRAFT'): kit_.raster = raster_all
+_unwrap, _TW = kit_.unwrap, {}
+def unwrap_by_weight(v, f, n, size):
+    """The picture is shared out by surface, so a hundred soft puffs can eat it up and a wing pane gets blocks. K.texw = [(palette names, factor)]: these parts get so much more (or less) of it."""
+    k = _TW.get('k'); w = getattr(k, 'texw', None)
+    if w and not os.environ.get('DRAFT'):
+        v = np.array(v, float); fac = np.ones(len(v)); ht = _TW['ht']; near = lambda P: k.hc + (P - k.hc) * (1 + (ht - 1) * smooth(0, .12, P[:, 2] - k.h(0, 0, -.32)[2]) * ((P[:, 2] > k.h(0, 0, -.32)[2]) & (P[:, 1] > k.h(0, -.36, 0)[1])))[:, None]; names = list(k.pi)
+        for ids, z in w:
+            Q = [np.asarray(q[0], float) for q, mat, bone, mir in k.parts if mat == 8 and names[int(np.asarray(q[2])[0, 0] / 2 + 1e-4)] in ids]
+            if not Q: continue
+            Q = np.vstack(Q); Q = np.vstack([near(Q), near(Q * np.array([-1., 1, 1]))]); hit = cKDTree(Q).query(v, distance_upper_bound=2e-5)[0] < 2e-5; fac[hit] = z; print('texture weight', ids, z, int(hit.sum()), 'points')
+        v = v * fac[:, None]
+    return _unwrap(v, f, n, size)
+kit_.unwrap = unwrap_by_weight
 PI = np.pi; pch = lambda x, y: PchipInterpolator(x, np.asarray(y, float)); X_, Y_, Z_ = V(1, 0, 0), V(0, 1, 0), V(0, 0, 1); rad = np.radians
 PROF = {k: pch(*v) for k, v in dict(
     prim=([0, .08, .30, .55, .80, .94, .985, 1], [.30, .62, .98, 1., .74, .42, .22, .02]), cov=([0, .12, .45, .75, .92, 1], [.55, .84, 1., .88, .48, .02]),
@@ -63,7 +76,33 @@ class Sky(Beast):
             if m.any(): s.coatf['tex'] = tex; [o.__setitem__(m, q) for o, q in zip(out, super()._skin(P[m], N[m]))]
         return tuple(out)
     def finish(s, *a, **k):      # small bodies have fewer faces than a draft asks for
-        k['res'] = k['res'] * .86 if os.environ.get('DRAFT') else k['res']; k['tris'] = min(k['tris'], 34000); return super().finish(*a, **k)
+        _TW.update(k=s, ht=k.get('head_tex', 1.9)); k['res'] = k['res'] * .86 if os.environ.get('DRAFT') else k['res']; k['tris'] = min(k['tris'], 34000); return super().finish(*a, **k)
+    def down(s, lo, hi, keep, flow, length, gap, bone, tone, tones, lift=.16, width=.34, m=5, n0=120000, seed=5, sway=.10, name='down', hairs=26):
+        """Soft down: see-through locks of many fine hairs over a frozen body, mirrored. Everything is a function of (P, N) as in fairykit.pelt. tone -> 0 .. 3, which of the four colours (root, tip) in tones.
+        Lay a short solid pelt under it. Put the result into darkkit.extras([...])."""
+        import darkkit as dk
+        from forge import field, grads
+        g = np.random.default_rng(seed); val = lambda f, P, N: np.asarray(f(P, N), float) if callable(f) else np.full(len(P), float(f)); P = g.uniform(lo, hi, (n0, 3)); P = P[np.abs(field(s.base, P)) < .035]
+        for _ in range(9): P = P - grads(s.base, P) * field(s.base, P)[:, None] * .9
+        P = P[(np.abs(field(s.base, P)) < .002) & (P[:, 0] > .002)]; N = grads(s.base, P); ok = keep(P, N); P, N = P[ok], N[ok]; r = val(gap, P, N); T_ = cKDTree(P); dead = np.zeros(len(P), bool); kp = []
+        for k in range(len(P)):
+            if not dead[k]: kp.append(k); dead[T_.query_ball_point(P[k], r[k])] = True
+        P, N = P[kp], N[kp]; n_ = len(P); d = flow(P, N); d = unit3(d - N * (d * N).sum(1, keepdims=True)); d = unit3(d + np.cross(N, d) * g.normal(0, sway, (n_, 1))); L = val(length, P, N) * g.uniform(.85, 1.2, n_); w = L * width * g.uniform(.85, 1.15, n_); lf = val(lift, P, N); t = np.linspace(0, 1, m); X = np.array([-1., 0, 1.]); vv, nn = np.zeros((n_, m, 3, 3)), np.zeros((n_, m, 3, 3))
+        for k in range(m):
+            c = P + d * (L * t[k])[:, None] + N * (-.004 + .012 * min(1, t[k] * 4) + L * lf * t[k] ** 1.7)[:, None] - np.array([0, 1., 0]) * (L * .06 * t[k] ** 2)[:, None]; fl = field(s.base, c); G = grads(s.base, c); c = c - G * np.minimum(fl - (.006 + .04 * L * t[k]), 0)[:, None] * (k > 0); B_ = unit3(np.cross(d, G))
+            for x in range(3): vv[:, k, x] = c + B_ * (w * (.75 + .25 * t[k]) * X[x])[:, None] - G * (w * .16 * X[x] ** 2)[:, None]; nn[:, k, x] = unit3(G + B_ * .35 * X[x] + d * .15)
+        q = np.array([z for k in range(m - 1) for x in range(2) for z in ([k * 3 + x, k * 3 + x + 1, k * 3 + x + 3], [k * 3 + x + 1, k * 3 + x + 4, k * 3 + x + 3])]); a0 = vv[0].reshape(-1, 3)[q[0]]; q = q if np.cross(a0[1] - a0[0], a0[2] - a0[0]) @ N[0] > 0 else q[:, ::-1]; F = (q[None] + np.arange(n_)[:, None, None] * m * 3).reshape(-1, 3); tn = np.clip(val(tone, P, N) + g.normal(0, .22, n_), 0, 3).round(); U = ((tn[:, None, None] + .5 + .47 * X[None, None] * np.where(g.random(n_) < .5, 1, -1)[:, None, None]) / 4) * np.ones((1, m, 1)); uv = np.stack([U, np.tile((.004 + .99 * t)[None, :, None], (n_, 1, 3))], -1).reshape(-1, 2); bo = [str(z) for z in np.asarray(bone(P, N))]; print(name, n_, 'locks', 2 * len(F), 'tris')
+        def fn(bn, bi, one, S_):
+            pr = lambda z: z[:-1] + 'L' if z[-1] == 'R' and z[:-1] + 'L' in bi else z; Z = 1024; cw = Z // 4; A = np.zeros((Z, Z)); H_ = np.zeros((Z, Z)); y = np.arange(Z); ty = y / Z; h = np.random.default_rng(3)
+            for j in range(4):
+                xx = np.arange(cw)
+                for i in range(hairs):
+                    r0 = (i + .5) / hairs * 2 - 1; e = h.uniform(.62, 1.) * (1 - .34 * abs(r0) ** 2); wv = h.uniform(-.10, .10); cx = (r0 * .72 * (1 - .25 * ty) + wv * np.sin(ty * h.uniform(2, 4) + h.uniform(0, 6)) * ty) * .5 + .5; hw = h.uniform(4.2, 6.6) * np.sqrt(np.clip(1 - ty / e, 0, 1)) * (.55 + .45 * np.minimum(1, ty * 5 + .3)); br = h.uniform(-.5, .5); a = np.clip((hw[:, None] + .8 - np.abs(xx[None] - cx[:, None] * cw)) / 1.6, 0, 1) * smooth(0, .16, ty)[:, None] * (ty < e)[:, None] * (1 - .35 * ty)[:, None]; sl = slice(j * cw, (j + 1) * cw); on = a >= A[:, sl] * .9; H_[:, sl] = np.where(on & (a > .02), br, H_[:, sl]); A[:, sl] = np.maximum(A[:, sl], a)
+            C = np.zeros((Z, Z, 3))
+            for j in range(4): sl = slice(j * cw, (j + 1) * cw); k_ = smooth(.05, .85, ty)[:, None, None]; C[:, sl] = hexc(tones[j][0]) * (1 - k_) + hexc(tones[j][1]) * k_
+            C = C * (1 + .34 * H_)[..., None]; v1, n1 = vv.reshape(-1, 3), nn.reshape(-1, 3); W1 = np.repeat(np.eye(len(bn), dtype=np.float32)[[bi[z] for z in bo]], m * 3, 0); W2 = np.repeat(np.eye(len(bn), dtype=np.float32)[[bi[pr(z)] for z in bo]], m * 3, 0); mx = np.array([-1., 1, 1])
+            return dict(name=name, v=np.vstack([v1, v1 * mx]), n=np.vstack([n1, n1 * mx]), uv=np.vstack([uv, uv]), f=np.vstack([F, F[:, ::-1] + len(v1)]), w=np.vstack([W1, W2]), color=dk.rgba_(C, A), emit=dk.img_(C * 0), rough=.95, double=True, blend=True, groups=[(0, 2 * len(F))])
+        return fn
     # ------------------------------------------------------------ sheets
     def grid(s, G, S, X, n, pal, bone, mirror=True, back=True, th=.003):
         """G[across, along, 3]: a sheet with two sides. S: place from root to tip, X: -1 .. 1 across."""

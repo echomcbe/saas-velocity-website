@@ -128,19 +128,19 @@ class Cloth:
         def write(path, bones, parts, quality=90):
             ex = s.build([b[0] for b in bones]); wg(path, bones, parts + ex, quality); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
             for m in j['materials']:
-                if m['name'] in s.pics and s.pics[m['name']]['blend']: m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
+                if m['name'] in s.pics and s.pics[m['name']]['blend'] and not s.pics[m['name']]['cut']: m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
             j = json.dumps(j, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
         kit_.write_glb = write
-    def pic(s, name, w, h, paint, blend=True, double=True, rough=.6):
+    def pic(s, name, w, h, paint, blend=True, double=True, rough=.6, cut=False, bump=1.):
         """paint(t, x) -> colour (h, w, 3) in linear light, alpha (h, w) or 1, glow (h, w, 3). t runs down 0..1, x across 0..1."""
-        s.pics[name] = dict(size=(w, h), paint=paint, blend=blend, double=double, rough=rough)
+        s.pics[name] = dict(size=(w, h), paint=paint, blend=blend, double=double, rough=rough, cut=cut, bump=bump)   # cut: hard outline instead of see-through. paint may return a 4th array: relief (1 = as deep as a pixel is wide), rough may be a number
     def atlas(s, name, w, h, parts, **k):
         """Several pictures on one sheet of paper. parts: key -> (x0, t0, x1, t1, paint), places 0..1. Afterwards C.sheet(key, ...) finds its own part."""
         s.at = getattr(s, 'at', {}); s.at.update({q: (name, v[:4]) for q, v in parts.items()})
         def paint(t, x):
-            c, a, e = np.zeros((h, w, 3)), np.zeros((h, w)), np.zeros((h, w, 3))
-            for x0, t0, x1, t1, fn in parts.values(): i0, i1, j0, j1 = int(t0 * h), int(t1 * h), int(x0 * w), int(x1 * w); tt, xx = np.mgrid[0:i1 - i0, 0:j1 - j0]; q = fn((tt + .5) / (i1 - i0), (xx + .5) / (j1 - j0)); c[i0:i1, j0:j1], a[i0:i1, j0:j1], e[i0:i1, j0:j1] = q
-            return c, a, e
+            c, a, e, hh = np.zeros((h, w, 3)), np.zeros((h, w)), np.zeros((h, w, 3)), np.zeros((h, w))
+            for x0, t0, x1, t1, fn in parts.values(): i0, i1, j0, j1 = int(t0 * h), int(t1 * h), int(x0 * w), int(x1 * w); tt, xx = np.mgrid[0:i1 - i0, 0:j1 - j0]; q = fn((tt + .5) / (i1 - i0), (xx + .5) / (j1 - j0)); c[i0:i1, j0:j1], a[i0:i1, j0:j1], e[i0:i1, j0:j1] = q[:3]; hh[i0:i1, j0:j1] = q[3] if len(q) > 3 else 0
+            return c, a, e, hh
         s.pic(name, w, h, paint, **k)
     def sheet(s, name, P, t, x, w, mirror=False, posed=False, flip=False, box=(0, 0, 1, 1)):
         """P: (m, n, 3) points. w: name of a bone, or list of (bone, array of the grid's shape or number), or f(P flat) -> the same list. box: part of the picture (x0, t0, x1, t1)."""
@@ -166,7 +166,39 @@ class Cloth:
                 if (W > 1e-4).sum(1).max() > 4: k_ = np.sort(W, 1)[:, -4][:, None]; W = np.where(W >= k_, W, 0)
                 W = W / np.maximum(W.sum(1, keepdims=True), 1e-6)
                 if po: I = np.linalg.inv(np.einsum('ij,jkl->ikl', W, MM)); v = np.einsum('ikl,il->ik', I[:, :3, :3], v) + I[:, :3, 3]
-                vv.append(v); nn.append(kit_.normals(v, f)); uu.append(uv); ff.append(f + o); ww.append(W); o += len(v)
-            w_, h_ = p['size']; t, x = np.mgrid[0:h_, 0:w_]; c, a, e = p['paint']((t + .5) / h_, (x + .5) / w_); u8 = lambda q: (srgb(np.clip(q, 0, 1)) * 255 + .5).astype(np.uint8); col = Image.fromarray(np.dstack([u8(c), (np.clip(np.broadcast_to(a, (h_, w_)), 0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA') if p['blend'] else Image.fromarray(u8(c)); f = np.vstack(ff); print('cloth', name, len(f), 'tris')
+                vv.append(v); v0 = z[len(nn)][1]; nn.append(s.force[id(v0)] if id(v0) in getattr(s, 'force', {}) else kit_.normals(v, f)); uu.append(uv); ff.append(f + o); ww.append(W); o += len(v)
+            w_, h_ = p['size']; t, x = np.mgrid[0:h_, 0:w_]; q_ = p['paint']((t + .5) / h_, (x + .5) / w_); c, a, e = q_[:3]; u8 = lambda q: (srgb(np.clip(q, 0, 1)) * 255 + .5).astype(np.uint8); col = Image.fromarray(np.dstack([u8(c), (np.clip(np.broadcast_to(a, (h_, w_)), 0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA') if p['blend'] else Image.fromarray(u8(c)); f = np.vstack(ff); print('cloth', name, len(f), 'tris')
             out.append(dict(name=name, v=np.vstack(vv), n=np.vstack(nn), uv=np.vstack(uu), f=f, w=np.vstack(ww), color=col, emit=Image.fromarray(u8(np.broadcast_to(e, (h_, w_, 3)))), rough=p['rough'], double=p['double'], blend=p['blend']))
+            if len(q_) > 3 and np.ptp(q_[3]) > 0: g_ = q_[3] * p['bump']; dy, dx = np.gradient(g_); N_ = unit3(np.dstack([-dx, dy, np.ones(g_.shape)]).reshape(-1, 3)).reshape(h_, w_, 3); out[-1]['normal'] = Image.fromarray(((N_ * .5 + .5) * 255 + .5).astype(np.uint8))
         return out
+
+# ------------------------------------------------------------ real fur: many small see-through brushes that hug the body
+def p_locks(root, mid, tip, seed=1, n=9, glow=.0, broad=1., cut=.55, var=.35):
+    """One brushful of hair for C.atlas: n fine locks, each runs out in its own point. Colours from the root to the tips."""
+    def fn(t, x):
+        g = np.random.default_rng(seed); A = np.zeros(t.shape); c = np.zeros(t.shape + (3,)); u = 2 * x - 1; H_ = np.zeros(t.shape); order = g.permutation(n)
+        for i in order:
+            x0 = (-1 + 2 * (i + .5) / n) * .80; k = g.uniform(-.16, .16); L_ = g.uniform(cut, 1.) * (1 - .30 * abs(x0)); q = t / L_; mx = x0 + k * t ** 1.6 + .035 * np.sin(t * 7 + i * 2.1); w_ = broad * 1.55 / n * np.interp(q, [0, .25, .6, .88, 1, 1.01], [.85, 1., .78, .34, .02, 0]); d = np.abs(u - mx) / np.maximum(w_, 1e-4); a = smooth(1.05, .62, d) * (q < 1) * (w_ > .002); b_ = 1 + g.uniform(-var, var); st_ = .5 + .5 * np.sin((u - mx) / np.maximum(w_, .01) * 5 + i); cc = R3([root, mid, tip], np.clip(q * .95 + .06 * b_ - .05, 0, 1)) * (b_ * (.88 + .12 * st_) * (.80 + .20 * smooth(1., .3, d)))[..., None]; c = np.where((A < .02)[..., None], cc, mix(c, cc, a)); H_ = np.where(a > .5, (1 - np.minimum(d, 1) ** 2) * 2, H_); A = np.maximum(A, a)
+        A = A * smooth(0, .16, t); return c, np.clip(A, 0, 1), c * glow, H_
+    return fn
+def coatof(K, C, A, size, rule, seed=5, res=.012, stand=.0, bow=.35, fade=None, m=4, nx=3, order=None):
+    """A coat of fur cards over the finished body. A: arrays of the body. size(P) -> distance between two brushes. rule(P, n) -> dict(L, w, d (N, 3), lift, key (N names of pictures)); L <= 0: bald there. Every card hugs the skin and takes the skin's light, so that no dark backs show."""
+    b = K.b; pos = [q for q in b.p if q[-1] > 0]; lo = np.min([np.minimum(q[2:5], q[5:8]) - .22 if q[0] != 1 else np.array(q[2:5]) - max(q[5:8]) - .05 for q in pos], 0); hi = np.max([np.maximum(q[2:5], q[5:8]) + .22 if q[0] != 1 else np.array(q[2:5]) + max(q[5:8]) + .05 for q in pos], 0); lo[0] = -.03; v, f = forge_.polygonise(A, lo, hi, res); v = v.astype(float); ce = v[f].mean(1); f = f[ce[:, 0] > .001]; P, S = kit_.scatter(v, f, size, seed); g = forge_.grads(A, P); P = P - g * field(A, P)[:, None]; R = rule(P, g); ok = R['L'] > .004; P, g = P[ok], g[ok]; L, w, d, lift, key = [np.asarray(R[k])[ok] for k in ('L', 'w', 'd', 'lift', 'key')]; rg = np.random.default_rng(seed)
+    d = d - g * (d * g).sum(1)[:, None]; d = unit3(d + 1e-6); sd = np.cross(g, d); d = unit3(d + sd * rg.normal(0, .10, len(d))[:, None]); sd = np.cross(g, d); L = L * rg.uniform(.82, 1.18, len(L)); T = np.linspace(0, 1, m); X = np.linspace(-1, 1, nx); G = np.zeros((len(P), m, nx, 3))
+    for i, t in enumerate(T):
+        q = P + d * (L * (t - .10))[:, None]
+        if i:
+            for _ in range(2): h_ = field(A, q); gq = forge_.grads(A, q); want = (lift * L) * t ** 1.3 + .003; q = q - gq * np.clip(h_ - want, -1, .10)[:, None] * (1. if t < .8 else .8)
+        else: q = q - g * .005
+        for j, x in enumerate(X): G[:, i, j] = q + sd * (w * x)[:, None] - g * (bow * w * x * x)[:, None]
+    bn = [q[0] for q in b.bones]; bi = {q: i for i, q in enumerate(bn)}; pr = lambda q, c_: bi[q[:-1] + c_] if q[-1] in 'LR' and q[:-1] + 'R' in bi else bi[q]; W = forge_.skin(A, P, len(bn), np.array([[pr(q, 'L'), pr(q, 'R')] for q in bn])); o = order(P) if order else P[:, 1]; o = np.argsort(o); C.force = getattr(C, 'force', {}); a = np.arange(m * nx).reshape(m, nx); q0 = np.concatenate([np.c_[a[:-1, :-1].ravel(), a[1:, :-1].ravel(), a[:-1, 1:].ravel()], np.c_[a[:-1, 1:].ravel(), a[1:, :-1].ravel(), a[1:, 1:].ravel()]])
+    v_ = G[o].reshape(-1, 3); n_ = np.repeat(g[o], m * nx, 0) + np.tile(np.tile(X, m), len(o))[:, None] * np.repeat(sd[o], m * nx, 0) * .30; n_ = unit3(n_); F = (np.arange(len(o))[:, None, None] * m * nx + q0[None]).reshape(-1, 3); uu = np.zeros((len(o), m * nx, 2)); w_, h_ = 0, 0
+    for i, k in enumerate(o): bx = C.at[key[k]][1]; pic = C.at[key[k]][0]; uu[i] = np.c_[lerp(bx[0], bx[2], np.tile(.02 + .96 * (X + 1) / 2, m)), lerp(bx[1], bx[3], np.repeat(.004 + .990 * T, nx))]
+    g3 = v_[F]; flip = (np.cross(g3[:, 1] - g3[:, 0], g3[:, 2] - g3[:, 0]) * n_[F[:, 0]]).sum(1).mean() < 0; F = F[:, ::-1] if flip else F; Wv = np.repeat(W[o], m * nx, 0); wl = [(bn[k], Wv[:, k]) for k in range(len(bn)) if Wv[:, k].max() > .01]; C.q.append((pic, v_, F, uu.reshape(-1, 2), wl, False)); C.force[id(v_)] = n_
+    v2 = v_ * V(-1, 1, 1); C.q.append((pic, v2, F[:, ::-1], uu.reshape(-1, 2), [(k[:-1] + 'L' if k[-1] == 'R' and k[:-1] + 'L' in b.names else k, q) for k, q in wl], False)); C.force[id(v2)] = n_ * V(-1, 1, 1); print('fur', len(o) * 2, 'brushes', len(F) * 2, 'tris'); return P
+def leafcard(C, key, p, d, n, L, w, bone, bend=.1, side=0., cup=.3, m=4, nx=3, mirror=False, tipbone=None):
+    """One painted leaf or feather on a thin curved sheet, 12 triangles."""
+    d = unit(V(*d)); n = unit(V(*n) - d * (V(*n) @ d)); q = np.cross(d, n); t = np.linspace(0, 1, m); x = np.linspace(-1, 1, nx); c = V(*p) + d * (t * L)[:, None] + n * (bend * L * t ** 2)[:, None] + q * (side * L * t ** 2)[:, None]; P = c[:, None] + q * (w * x)[None, :, None] - n * (cup * w * (x ** 2))[None, :, None]; wt = bone if tipbone is None else [(bone, np.repeat((1 - t ** 1.2)[:, None], nx, 1)), (tipbone, np.repeat((t ** 1.2)[:, None], nx, 1))]; C.sheet(key, P, t[:, None], (x[None] + 1) / 2, wt, mirror)
+def p_leaf(cols, rim, rib, glow=.0, prof=([0, .15, .40, .70, 1], [.10, .66, 1., .62, .02]), rimglow=0.):
+    def fn(t, x): u = 2 * x - 1; W = np.interp(t, *prof) * .93; d = np.abs(u) / np.maximum(W, .02); a = smooth(1.02, .96, d) * (t < .995); c = R3(cols, t); st_ = np.sin((np.abs(u) * 2.2 - t * 5) * 9); c = c * (1 + .16 * st_)[..., None]; r_ = smooth(.70, .97, d); b = np.exp(-(u / .07) ** 2) * smooth(1., .7, t); c = mix(c, X1(rib), .8 * b); c = mix(c, X1(rim), .75 * r_); return c, a, c * (glow * t + rimglow * r_)[..., None], 2.2 * (1 - d ** 2) + 2. * b + .5 * st_
+    return fn

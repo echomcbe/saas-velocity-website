@@ -77,12 +77,12 @@ K.paint('plate', ['#6e4642', '#8a5648', '#74463e'], lambda P, N, t, x, c, e: ((l
 K.paint('mossl', ['#4a6a1e', '#94ac34', '#dce070'], veined('#f4f0a8', 5, .12, amt=.35), rough=.7); g5 = np.random.default_rng(5); PL = {}
 SP = []                                        # ridges of bark, packed close and uneven: never in rows
 for _ in range(9000):
-    a, y = g5.uniform(.02, 1.80), g5.uniform(6.9, 12.0); q = V(a * 2.6, y, 0); r_ = 1. if a < 1.15 else 1.7
+    a, y = g5.uniform(.02, 1.80), g5.uniform(6.9, 12.0); q = V(a * 2.6, y, 0); r_ = .78 if y < 8.0 and a < 1.3 else 1. if a < 1.15 else 1.7
     if SP and min(((q[0] - o[0]) / (.135 * r_)) ** 2 + ((q[1] - o[1]) / (.40 * r_)) ** 2 for o in SP) < 1: continue
     SP.append(q)
 for q in SP:
     a, y = q[0] / 2.6, q[1]; p, n = K.hit(V(0, y, 0), V(np.sin(a), 0, np.cos(a)), 5.); L = g5.uniform(.70, 1.50); L = min(L, max(.0, (p[1] - 6.95) * 2)) if p[0] < DW + .35 else L
-    if np.linalg.norm((p - EC) * V(1, 1, .5)) < .92 or np.linalg.norm((p - V(0, L * .5, 0) - EC) * V(1, 1, .5)) < .80 or L < .34 or min(np.linalg.norm(p * V(k_, 1, 1) - w_) for w_ in WN for k_ in (1, -1)) < .50 or (abs(p[1] - 9.70) < .40 and p[0] < 2.5 and p[2] > 1.4) or p[0] < .04: continue
+    if np.linalg.norm((p - EC) * V(1, 1, .5)) < .92 or np.linalg.norm((p - V(0, L * .5, 0) - EC) * V(1, 1, .5)) < .80 or L < .34 or any(np.hypot(p[0] * k_ - w_[0], p[2] - w_[2]) < .34 and abs(p[1] - w_[1]) < L * .5 + .42 for w_ in WN for k_ in (1, -1)) or (abs(p[1] - 9.70) < .40 and p[0] < 2.5 and p[2] > 1.4) or p[0] < .04: continue
     PL.setdefault('chest' if y < 8 else 'head', []).append((p + V(0, L * .5, 0) - n * .065, V(g5.normal(0, .09), -1, 0) + n * (.13 / L), n, L, g5.uniform(.06, .125), g5.uniform(-.07, .0), g5.normal(0, .08)))
 EU = unit(np.cross(V(0, 1, 0), ED)); EV = np.cross(ED, EU)
 for ring, (r0_, k_, L_) in enumerate(((.74, 13, .42), (.96, 12, .52))):

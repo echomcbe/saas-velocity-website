@@ -98,11 +98,14 @@ def fall2(P, N, x): c, hm, al, e = fall(P, N, x); k = smooth(PF[-1, 1] - .10, PF
 t = np.linspace(0, 1, 28); PF = np.array([tp + td * .03 + V(0, .10 * a - (tp[1] + .16) * a * a, .30 * a) for a in t])      # and off the tip it falls free, two strands that thin out
 for sx, w_ in ((.0, .040), (.030, .022), (-.028, .020)):
     u = np.linspace(-1, 1, 7); WF = w_ * (.55 + 1.1 * t) * np.clip((1 - t) / .22, 0, 1) ** .5; v = np.array([p + V(1, 0, .2) * w * q + V(sx * a, 0, 0) + V(0, 0, .4) * w * (1 - q * q) for p, w, a in zip(PF, WF, t) for q in u]); f = np.array([z for r_ in range(27) for c_ in range(6) for z in ([r_ * 7 + c_, r_ * 7 + c_ + 1, (r_ + 1) * 7 + c_], [r_ * 7 + c_ + 1, (r_ + 1) * 7 + c_ + 1, (r_ + 1) * 7 + c_])]); K.glass(np.vstack([v, v - V(0, 0, .004)]), np.vstack([f, f[:, ::-1] + len(v)]), np.tile(1 - np.abs(u), 56), fall2, 'trunk7', hard=False)
-print('RV', [((q - hc) / H).round(3).tolist() for q in RV[:6]]); gf = np.random.default_rng(6)
+gf = np.random.default_rng(6)
 def foam(P, N, x): g = noise3(P, 50., 2) - .5; c = ramp(['#8fd8e0', '#e8ffff', '#ffffff'], np.clip(.55 + .4 * N[:, 1] + g, 0, 1)); return c, .004 * g, np.full(len(P), .5), c * .10
 for i in range(24): a = i * 2.4; q_ = .10 * np.sqrt((i + .5) / 24); v_, f_ = ek.blob(np.random.default_rng(300 + i), 1); K.put(v_ / np.linalg.norm(v_, axis=1).mean() * gf.uniform(.012, .030) * V(1.3, .55, 1.3) + PF[-1] + V(np.cos(a) * q_ * 1.2, .03 + .05 * (1 - q_ / .1), np.sin(a) * q_), f_, .5, foam, 'trunk7', hard=False)      # foam where it lands
+def front(x, y):      # the skin of the forehead seen from in front
+    q = np.array([h(x, y, z) for z in np.linspace(.7, .0, 500)]); return q[np.argmax(forge.field(K.b.arrays(), q) < 0)]
 for i in range(9):      # the spring: a small basin of rocks, open where the water leaves
-    a = np.radians(-62 + i * 38); d_ = unit(RV[1] - RV[0]); o_ = unit(np.cross(d_, V(1, 0, 0))); o_ = o_ if o_[2] > 0 else -o_; e = -d_ * np.cos(a - np.radians(90)) + V(1, 0, 0) * np.sin(a - np.radians(90)); K.chunk(RV[0] + e * .066 + o_ * .004, .026 + .007 * np.sin(i * 2.3), wallst, 'head', 500 + i, (1.1, .8, 1.), 10)
+    a = np.radians(-50 + i * 35); q = front(.098 * np.cos(a), .108 + .078 * np.sin(a)); print('basin', ((q - hc) / H).round(3)) if i == 4 else 0
+    K.chunk(q, (.030 + .008 * np.sin(i * 2.3)), wallst, 'head', 500 + i, (1.15, .9, 1.), 10)
 # ================================================================ painting
 eo = V(*EO)
 def skin(A, N, q, P):

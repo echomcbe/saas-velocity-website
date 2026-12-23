@@ -6616,5 +6616,50 @@
   },
   "stage": 3,
   "lid": "#5a56a0"
+ },
+ "water_06": {
+  "file": "assets/creatures/water_06.glb",
+  "far": "assets/creatures/water_06_far.glb",
+  "tris": 25996,
+  "head": [
+   0,
+   1.9,
+   0.24
+  ],
+  "H": 0.62,
+  "lift": 0,
+  "pose": {
+   "root": [
+    0,
+    0,
+    0.03
+   ],
+   "hips": [
+    0,
+    0.05,
+    0.04
+   ],
+   "spine": [
+    -0.02,
+    0.04,
+    0.02
+   ],
+   "chest": [
+    0,
+    0.05,
+    -0.05
+   ],
+   "neck": [
+    0,
+    0.14,
+    -0.03
+   ],
+   "head": [
+    0.1,
+    0.2,
+    -0.06
+   ]
+  },
+  "stage": 3
  }
 }

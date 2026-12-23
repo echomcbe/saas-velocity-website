@@ -11,7 +11,7 @@ from wonder import wonder
 K = Beast('electric_10'); GLOW = '#ffdd33'; F = Volt(K, ('#ffc21e', '#fff6c8')); g = np.random.default_rng(10)
 H = .74; GC, GR_ = V(0, 1.30, -.34), .56
 lg = lambda a, k, r1, r2, up: [(.10 * np.sin(np.radians(a)) + .05, .90, .30 + .13 * np.cos(np.radians(a))), (r1 * np.sin(np.radians(a)), up, .22 + r1 * np.cos(np.radians(a))), (r2 * .93 * np.sin(np.radians(a)), .52, .22 + r2 * .93 * np.cos(np.radians(a))), (r2 * np.sin(np.radians(a)) * 1.04, .004, .22 + r2 * np.cos(np.radians(a)) * 1.04)]
-K.bug(head=((0, .965, .560), (.198, .168, .160), 0), thorax=((0, .930, .300), (.150, .115, .175), 0), abdomen=[((0, 1.000, .10), (.055, .055, .10), 30)], legs=[lg(60, 0, .66, 1.16, 1.46), lg(86, 0, .66, 1.16, 1.66), lg(114, 0, .68, 1.18, 1.62), lg(148, 0, .74, 1.28, 1.40)], legr=(.027, .0165, .0088, .0030), H=H, neck=.10, k=.015)
+K.bug(head=((0, .965, .560), (.198, .168, .160), 0), thorax=((0, .930, .300), (.150, .115, .175), 0), abdomen=[((0, 1.000, .10), (.055, .055, .10), 30)], legs=[lg(60, 0, .66, 1.16, 1.46), lg(86, 0, .66, 1.16, 1.66), lg(114, 0, .68, 1.18, 1.62), lg(148, 0, .74, 1.28, 1.40)], legr=(.027, .0170, .0105, .0066), H=H, neck=.10, k=.015)
 b, B = K.b, K.b.bone; h = K.h; K.hc = V(0, .965, .540)
 b.ell('head', h(0, .10, .02), V(.200, .150, .190) * H, .06 * H); b.ell('head', h(.120, -.075, .10), V(.115, .100, .120) * H, .05 * H); b.ell('head', h(.048, -.150, .175), V(.052, .070, .055) * H, .02 * H)   # round brow, cheeks, two soft jaws
 EG = unit(V(.30, .06, .95)); ER = .104 * H; K.freeze(); EC = seat(K, h(.100, .010, .02), EG, ER, .30); b.ell('head', EC - EG * ER * .30, V(1, 1, 1) * ER * 1.10, .02); K.freeze()
@@ -29,7 +29,7 @@ def silk(cs, lit=0.):   # a skein: seventeen spun strands side by side, each wit
     return f
 for n_, cs in COL.items(): F.fn('s_' + n_, silk(cs))
 F.fn('s_lit', silk(['#ffb81e', '#ffe45a', '#fffbe0'], .75)); F.fn('core', lambda p, t, x, P, N: (lambda k: (mix(np.tile(hexc('#0b1236'), (len(t), 1)), hexc('#ffb43c'), k * .0), 0 * t, 0 * t + .9, hexc('#ff9a2a')[None] * 0 * k[:, None]))(0 * t)); K.ball(GC, GR_ * .985, 'core', 'globe', False)
-def band(ax, off, w, lay, pal, m=84, bone='globe'):
+def band(ax, off, w, lay, pal, m=96, bone='globe'):
     ax = unit(V(*ax)); a = np.linspace(0, 2 * np.pi, m); e1 = unit(np.cross(ax, V(.3, .2, 1.))); e2 = np.cross(ax, e1); X = np.linspace(-1, 1, 5); R_ = GR_ + .0075 * lay; G = []
     for x in X: o = off + x * w; q = np.sqrt(max(1e-4, 1 - (o / GR_) ** 2)); d = (e1 * np.cos(a)[:, None] + e2 * np.sin(a)[:, None]) * q + ax * (o / GR_); G.append(GC + d * (R_ + .0075 * (1 - x ** 4) - .006 * (abs(x) > .9)))
     G = np.stack(G, 1); v = G.reshape(-1, 3); f = gridf(m, 5); f = f if np.cross(v[f[0, 1]] - v[f[0, 0]], v[f[0, 2]] - v[f[0, 0]]) @ (v[f[0]].mean(0) - GC) > 0 else f[:, ::-1]; F.mesh(v, f, pal, np.repeat(np.linspace(0, 1, m), 5), np.tile(X * .5 + .5, m), bone)
@@ -52,7 +52,7 @@ F.fn('voice', lambda p, t, x, P, N: (np.tile(hexc('#fff0a0'), (len(t), 1)), 0 * 
 # ------------------------------------------------------------ velvet, and legs that conduct
 JT = []
 for i in range(4): JT += [q[0] and K.b.bones[K.b.names[f'l{i}{c}R']][2] for q, c in (((1,), 'b'), ((1,), 'c'))]
-JT = np.array(JT); legm = lambda A: smooth(.26, .34, np.linalg.norm(A - V(0, .92, .36), axis=1))
+JT = np.array(JT); legm = lambda A: smooth(.26, .34, np.linalg.norm(A - V(0, .92, .36), axis=1)) * smooth(1.10, 1.25, np.linalg.norm((A - V(0, .955, .565)) / V(.21, .20, .20), axis=1))      # never on the head
 bandm = lambda A, N, q, P: (legm(A) * smooth(.35, .55, .5 + .5 * np.cos(A[:, 1] * 2 * np.pi * 7)) * smooth(1.35, .5, A[:, 1]), hexc('#2fb8d0'), .18)
 K.coat('#26388c', '#1a2668', '#141c52', 'fur', .024, .5, marks=[lambda A, N, q, P: (legm(A), ramp(['#fff0a0', '#3fd0d8', '#2446a8', '#1b2668'], np.clip(A[:, 1] / 1.1, 0, 1)), 0.), bandm, lambda A, N, q, P: (legm(A) * smooth(.16, .02, A[:, 1]), hexc('#ffe45a'), .8), K.m_dots('#ffe45a', JT, .034, .75), K.m_head('#8fd8f0', (0, .02, .22), (.030, .10, .08), .5), K.m_head('#5a78d8', (.048, -.17, .20), (.05, .05, .08), .5)], tone=.2, gap=.35, mouthc='#0a0c24')
 K.pose = {'chest': [-.06, .06, 0], 'head': [.04, .30, .08], 'l0aR': [-.05, .06, .04]}

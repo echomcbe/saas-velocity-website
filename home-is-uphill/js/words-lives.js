@@ -2,7 +2,9 @@
 // ask: the button. now: what they want. say: your two answers. then: what they say to each of them.
 // next: a day or a stretch of trail later, for each answer. end: after you have been to the top, for each answer.
 // aim, did, over: the short lines in the People page of the bag. tale: one more story. hill: what they know about the hill that walks.
+import TAM from './words-tam.js';
 export default {
+  tam: TAM.life,
   marta: {
     ask: 'Ask about the boat in the shed', aim: 'Has a finished boat that never leaves the shed.',
     now: ['She\u2019s been finished four years. I tell people it\u2019s the varnish.', 'One coat every spring. There\u2019s more varnish than boat by now.', 'She\u2019s meant for going out past the point. That\u2019s where he went. So I paint.'],

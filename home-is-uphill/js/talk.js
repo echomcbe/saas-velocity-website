@@ -16,7 +16,7 @@ export class Talk {
   get trip() { return this.g.save.trip; }
   gear(k) { const t = this.trip; if (!t.gear.includes(k)) { t.gear.push(k); if (k === 'flask') t.sips = 3; this.g.keep(); return true; } return false; }
   buttons(list) { const b = $('talkb'); b.replaceChildren(...list.map(([t, f, big]) => { const e = el('button', big ? 'big' : '', t); e.onclick = () => { this.g.snd.fx('tap'); f(); }; return e; })); b.firstElementChild.focus({ preventScroll: true }); }
-  open(id) { this.id = id; const P = PEOPLE[id], t = this.trip; $('talkname').textContent = P.name; $('talkjob').textContent = P.job; this.g.show('talk'); if (!t.met.includes(id)) this.lines(P.first, () => { t.met.push(id); if (P.gift && this.gear(P.gift)) this.got(P.gift, () => this.menu(true)); else { this.g.keep(); this.menu(true); } }); else this.menu(); }
+  open(id) { this.id = id; const P = PEOPLE[id], t = this.trip; $('talkname').textContent = P.name; $('talkjob').textContent = P.job; this.g.show('talk'); if (this.own && this.own(id)) return; if (!t.met.includes(id)) this.lines(P.first, () => { t.met.push(id); if (P.gift && this.gear(P.gift)) this.got(P.gift, () => this.menu(true)); else { this.g.keep(); this.menu(true); } }); else this.menu(); }
   // Say some lines, one tap each.
   lines(list, then, asks) { let i = 0; const next = () => { if (i >= list.length) { this.saying = 0; then(); return; } this.say(list[i++]); if (asks && i === list.length) { then(); return; } this.buttons([[i < list.length ? 'Go on' : 'Continue', next, true]]); }; next(); }
   // The same words for a man or a woman.

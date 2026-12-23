@@ -126,6 +126,7 @@ export class Score {
     if (T && (s.mode === 'walk' || s.mode === 'rest')) {
       if (T.trial && T.trial.out) return ['caught', 0, true, 'worn out'];
       const D = T.danger; if (D && !D.vine) { const st = D.st; if (st === 'run') return ['chase', .3 + .7 * clamp(1 - (D.gap - 1.2) / 8.5, 0, 1), this.want !== 'chase', 'gap']; if (st === 'caught') return ['caught', 0, true, 'caught']; if (st === 'safe') return ['escaped', 0, false, 'safe']; if (st === 'over') return [this.want === 'caught' ? 'caught' : 'escaped', 0, false, 'over']; return ['danger', st === 'intro' ? .8 : .35, st === 'intro' && this.want !== 'danger', st]; }
+      if (T.tam && T.tam.hot) return ['chase', .4, this.want !== 'chase', 'bandit'];
       if (T.cave && T.cave === T.rapids) { const q = T.cave.ride, k = T.cave.st === 'ride' ? clamp(.3 + (100 - (q.grip ?? 100)) / 110 + (q.rough || 0) * .5, 0, 1) : .9; return ['raft', k, false, 'river']; }
       if (T.cave) { const g = sc === 'glow' || S.lake; let dug = false; try { dug = T.cave.mine.here(T.cave.w); } catch (e) { /* no mine yet */ } return [g ? 'glow' : dug ? 'mystery' : 'cave', .3, false, g ? 'lake' : dug ? 'mine' : 'cave']; }
       const r = T.reck; if (r && r.st && r.st !== 'off' && !(r.st === 'leave' && r.fade > .85)) return ['watched', r.close ? 1 : r.told ? .7 : r.st === 'bell' ? .1 : .35, false, 'reckoner ' + r.st]; if (T.chat) return ['talk', 0, false, 'talk'];

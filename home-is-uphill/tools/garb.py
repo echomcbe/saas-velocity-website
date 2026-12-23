@@ -129,6 +129,9 @@ def crooked(z0, amp, turn=1.4, dent=.0): # bends a tall hat so it leans one way,
 def droop(side=.02, back=.0, wob=.01, seed=0, r0=.115): # a brim that hangs and waves
     def f(v): r = np.hypot(v[:, 0], v[:, 1]); a = np.arctan2(v[:, 0], -v[:, 1]); k = np.clip((r - r0) / .1, 0, 2) * (v[:, 2] < .035); v = v.copy(); v[:, 2] += k * (-side * np.abs(np.sin(a)) - back * np.clip(-np.cos(a), 0, 1) + wob * np.sin(a * 3 + seed) + wob * .6 * np.sin(a * 5 + seed * 2)); return v
     return f
+def pinned(at=1.35, up=.12, wide=.75, r0=.105): # a big brim with one side fastened up against the crown
+    def f(v): r = np.hypot(v[:, 0], v[:, 1]); a = np.arctan2(v[:, 0], -v[:, 1]); k = np.clip((r - r0) / .12, 0, 1.3) * (v[:, 2] < .012); d = np.arctan2(np.sin(a - at), np.cos(a - at)); g = np.exp(-(d / wide) ** 2); q = 1 - .52 * k * g; v = v.copy(); v[:, 0] *= q; v[:, 1] *= q; v[:, 2] += k * (up * g - .030 * (1 - g) * np.abs(np.sin(a)) + .012 * np.sin(a * 3 + 1)); return v
+    return f
 def band(cols, z, h, r=.122): # a ribbon round the hat; z is above the eyes
     def f(p, lum, c0): c = c0.copy(); t = (p[:, 2] - z) / h; w = (t > 0) & (t < 1) & (np.hypot(p[:, 0], p[:, 1] + .02) < r); i = np.clip((t * len(cols)).astype(int), 0, len(cols) - 1); c[w] = np.array(cols, np.float32)[i[w]]; return c
     return f

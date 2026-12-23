@@ -1,0 +1,21 @@
+{
+  "name": "home-is-uphill-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "game": "node ../build.mjs mobile",
+    "android": "npm run game && node prepare.mjs android",
+    "ios": "npm run game && node prepare.mjs ios",
+    "apk": "npm run android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/ios": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}

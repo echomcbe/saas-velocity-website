@@ -1,0 +1,6 @@
+{
+  "appId": "com.example.homeisuphill",
+  "appName": "Home Is Uphill",
+  "webDir": "../dist/mobile",
+  "backgroundColor": "#1d2430"
+}

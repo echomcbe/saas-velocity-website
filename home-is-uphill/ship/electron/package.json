@@ -1,0 +1,20 @@
+{
+  "name": "home-is-uphill",
+  "productName": "Home Is Uphill",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A calm 3D adventure about getting home.",
+  "main": "main.cjs",
+  "scripts": {
+    "game": "node ../build.mjs desktop",
+    "start": "npm run game && electron .",
+    "pack": "npm run game && electron-builder --dir",
+    "linux": "npm run game && electron-builder --linux",
+    "win": "npm run game && electron-builder --win",
+    "mac": "npm run game && electron-builder --mac"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  }
+}

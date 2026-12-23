@@ -1,12 +1,12 @@
 # Working on this game from several sessions
 
-Four cloud sessions build this game at the same time, each on its own machine and its own branch. **Read this first, then ARCHITECTURE.md, and MAP.md or tools/forge/GUIDE2.md + MAGIC.md + WONDERS.md for your part.**
+Four cloud sessions build this game at the same time, each on its own machine and its own branch. **Read this first, then MYTHICALS.md (newest words of the person: Aeonyx as a god, the player's father made the rings, time and space as two more mythical beings), then ARCHITECTURE.md, and MAP.md or tools/forge/GUIDE2.md + MAGIC.md + WONDERS.md for your part.**
 
 | Session | Branch | Builds |
 |---|---|---|
 | main | `claude/funny-heisenberg-0pf1al` | direction, review, game code, creatures 01 to 05 of every class (with their young stages), Aeonyx, land, light, plants, rooms, Barleymow, Seven Masts, Sweetwick, Kilnfoot, Lastlight, Upper Tether, Warmwater, Cogspire |
-| creatures-a | `claude/ringbound-creatures-a` | fire, water, ice, earth, leaf, electric: creatures 06 to 12 and L1, L2 |
-| creatures-b | `claude/ringbound-creatures-b` | magic, sky, fairy, dark, light, poison: creatures 06 to 12 and L1, L2 |
+| creatures-a | `claude/ringbound-creatures-a` | fire, water, ice, earth, leaf, electric: creatures 06 to 12 and L1, L2; **Vastaryn (space)** |
+| creatures-b | `claude/ringbound-creatures-b` | magic, sky, fairy, dark, light, poison: creatures 06 to 12 and L1, L2; **Kairoth (time)** |
 | map | `claude/ringbound-map` | villages Underleaf, Stiltham, Saltwell, Hangnest; towns Lanternport, Patience, Tumbledown, Candlemine; after that arenas, landmarks, caves and floating islands |
 
 ## Start

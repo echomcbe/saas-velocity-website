@@ -3,7 +3,7 @@ import * as T from '../vendor/three.module.js';
 import { real, U } from './air.js';
 import { rng } from './world.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), UP = V(0, 1, 0);
-const KIND = { rowan: { h: 1.75, r: .085, depth: 4, kids: [4, 3, 3, 2], short: .74, open: .62, bend: .16, lift: .16, taper: .74, stems: 3, leaf: .62, per: 2, bark: [.2, .19, .17] }, oak: { h: 2.1, r: .27, depth: 5, kids: [5, 3, 3, 2, 2], short: .76, open: .82, bend: .24, lift: .05, taper: .7, stems: 1, leaf: .74, per: 2, bark: [.13, .11, .085] } };
+const KIND = { rowan: { h: 1.75, r: .085, depth: 4, kids: [4, 3, 3, 2], short: .74, open: .62, bend: .16, lift: .16, taper: .74, stems: 3, leaf: .62, per: 2, bark: [.115, .1, .08] }, oak: { h: 2.1, r: .27, depth: 5, kids: [5, 3, 3, 2, 2], short: .76, open: .82, bend: .24, lift: .05, taper: .7, stems: 1, leaf: .74, per: 2, bark: [.13, .11, .085] } };
 // Where they stand. Only depends on the land, so it can be tested.
 export function plant(land, grid, zones) {
   const want = [['rowan', 0, .42], ['oak', 0, .62], ['rowan', 0, .84], ['oak', 1, .2], ['rowan', 1, .38], ['oak', 1, .62], ['rowan', 1, .74], ['oak', 2, .12], ['rowan', 2, .26], ['oak', 2, .4], ['rowan', 2, .62]], out = []; const near = (x, z, r) => { if (!grid) return false; const c = Math.floor(x / 32), d = Math.floor(z / 32); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) for (const o of grid.get((c + i) + ',' + (d + j)) || []) if (Math.hypot(o.x - x, o.z - z) < r) return true; return false; };

@@ -1,0 +1,160 @@
+"""Shared brushes of electric 06 to 12 and L1, L2 (session creatures-a). Built on firekit.Fire (own colours, floor pictures, living eyes, see-through parts).
+
+    from electric_a_kit import *
+    K = Beast('electric_12'); F = Volt(K)
+    F.fn('name', f)                      a colour of its own: f(p, t, x, P, N) -> colour, relief, roughness, glow
+    F.mesh(v, f, 'pal', t, x, 'bone')    any mesh. F.tube(points, radii, 'pal', 'bone') a clean tube without twist, x runs once round it
+    F.glass('name', paint); F.pane(...)  see-through sheets. paint(u, v) -> colour, glow, alpha
+    F.bolt(a, b, width, 'bone', ...)     lightning: white core, blue breath of light round it, few forks that thin out
+    R = Rig(K); R.leg('fR', place, ...)  puts a foot on a point of the ground after the rest of the pose is set
+"""
+from firekit import *
+from scipy.optimize import least_squares
+from scipy.ndimage import gaussian_filter
+UP = V(0, 1, 0); Rx = lambda a: rot(np.degrees(a)); euler3 = lambda e: rot(*np.degrees(e))
+def eul(R): return [float(np.arctan2(R[2, 1], R[2, 2])), float(-np.arcsin(np.clip(R[2, 0], -1, 1))), float(np.arctan2(R[1, 0], R[0, 0]))]
+def even(C, m):
+    C = np.asarray(C, float); l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; q = np.linspace(0, l[-1], m); return np.stack([np.interp(q, l, C[:, k]) for k in range(3)], 1)
+def frames(C, up=None):
+    """Tangent, side and normal along a curve, carried along without twist."""
+    T = unit3(np.gradient(C, axis=0)); n = np.zeros_like(T); u = V(*up) if up is not None else np.eye(3)[np.argmin(np.abs(T[0]))]; n[0] = unit(u - T[0] * (u @ T[0]))
+    for i in range(1, len(C)): q = n[i - 1] - T[i] * (n[i - 1] @ T[i]); n[i] = unit(q)
+    return T, np.cross(T, n), n
+def gridf(n, m): i, j = np.meshgrid(np.arange(n - 1), np.arange(m - 1), indexing='ij'); o = (i * m + j).ravel(); return np.stack([o, o + 1, o + m, o + 1, o + m + 1, o + m], 1).reshape(-1, 3)
+class Rig:
+    """Where every bone is after the pose. The pose is written parent first, as the studio reads it."""
+    def __init__(s, K): s.K = K; s.B = K.b.bones; s.at = {q[0]: q[2] for q in s.B}; s.par = {q[0]: q[1] for q in s.B}
+    def world(s, n):
+        if n is None: return np.eye(3), V(0, 0, 0)
+        G, p = s.world(s.par[n]); a = s.par[n]; q = p + G @ (s.at[n] - (s.at[a] if a else 0.)); r = s.K.pose.get(n); return (euler3(r) @ G if r is not None else G), q
+    def place(s, n, P): G, p = s.world(n); return p + (np.asarray(P, float) - s.at[n]) @ G.T
+    def dir(s, n, d): return s.world(n)[0] @ V(*d)
+    def rest(s, n, P): G, p = s.world(n); return s.at[n] + (np.asarray(P, float) - p) @ G
+    def leg(s, bones, tip, goal, turn=None, guess=(0, 0, 0, 0), stiff=.03):
+        """bones: three names from the body down. tip: resting point of the sole. goal: where it goes. turn: [pitch, yaw, roll] of the foot in the world (None: as at rest)."""
+        a, b, c = bones; K = s.K; Rf = euler3(turn) if turn is not None else np.eye(3); goal = V(*goal); heel = goal - Rf @ (V(*tip) - s.at[c]); g = np.array(guess, float)
+        def f(q): K.pose[a] = [q[0], q[1], q[2]]; K.pose[b] = [q[3], 0, 0]; return np.r_[(s.world(c)[1] - heel) * 8, (q - g) * stiff]
+        r = least_squares(f, g); f(r.x); K.pose[c] = eul(Rf @ s.world(b)[0].T); e = np.linalg.norm(s.world(c)[1] - heel); print('leg', a, 'miss', round(float(e), 3), np.round(r.x, 2)); return e
+    def sort(s): s.K.pose = {q[0]: s.K.pose[q[0]] for q in s.B if q[0] in s.K.pose}
+def p_core(p, t, x, P, N): w = np.clip(1 - .55 * t, 0, 1)[:, None]; c = hexc('#8fd4ff') * (1 - w) + hexc('#f6fcff') * w; return c, 0 * t, np.full(len(t), .8), c * 1.
+def halo(col='#3f8cff', hot='#c4e8ff', a=.62):
+    def f(u, v): d = np.abs(u * 2 - 1); g = np.exp(-(d / .34) ** 2) * smooth(1., .80, d); c = mix(np.tile(hexc(col), (len(u), 1)), hexc(hot), np.exp(-(d / .16) ** 2)); return c, c * .9, g * a * smooth(0, .03, v) * smooth(1, .93, v)
+    return f
+class Volt(Fire):
+    def __init__(s, K, blue=('#3f8cff', '#c4e8ff')): super().__init__(K); s.GL = {}; s.fn('vcore', p_core); s.glass('halo', halo(*blue), 256); s.extra.append(s._panes); s.seed = 0
+    # ------------------------------------------------------------ solid parts
+    def mesh(s, v, f, pal, t, x, bone, mirror=False): s.K.parts.append(((np.asarray(v, float), np.asarray(f), np.c_[np.clip(t, 0, 1) * .999 + 2 * s.K.T(pal), x]), 8, bone, mirror))
+    def tube(s, C, rad, pal, bone, seg=12, m=None, mirror=False, up=None, flat=1., t=(0, 1), cap=True, raw=False):
+        """rad: numbers along the way or one per point (raw). x runs once round the tube, with an open seam, so pictures can go round it."""
+        C = np.asarray(C, float); C = C if raw else even(catmull(C, 200), m or 32); m = len(C); rad = np.asarray(rad, float); rad = rad if len(rad) == m else np.interp(np.linspace(0, 1, m), np.linspace(0, 1, len(rad)), rad); T, B, n = frames(C, up); a = np.linspace(0, 2 * np.pi, seg + 1)
+        v = (C[:, None] + (B[:, None] * np.cos(a)[None, :, None] + n[:, None] * np.sin(a)[None, :, None] * flat) * rad[:, None, None]).reshape(-1, 3); f = gridf(m, seg + 1); tt = np.repeat(np.linspace(t[0], t[1], m), seg + 1); xx = np.tile(np.linspace(0, 1, seg + 1), m)
+        if cap:
+            k = len(v); v = np.vstack([v, C[0], C[-1]]); j = np.arange(seg); f = np.vstack([f, np.stack([j * 0 + k, j + 1, j], 1), np.stack([j * 0 + k + 1, (m - 1) * (seg + 1) + j, (m - 1) * (seg + 1) + j + 1], 1)]); tt = np.r_[tt, t]; xx = np.r_[xx, .5, .5]
+        q = v[f[seg]]; o = np.cross(q[1] - q[0], q[2] - q[0]) @ (q.mean(0) - C[0]); f = f if o > 0 else f[:, ::-1]; s.mesh(v, f, pal, tt, xx, bone, mirror); return C
+    # ------------------------------------------------------------ see-through parts
+    def glass(s, name, paint, S=512, rough=.9): s.GL[name] = dict(paint=paint, S=S, g=[], rough=rough); return name
+    def pane(s, name, G, U=None, bone='chest', mirror=False):
+        """G: points (n, m, 3). U: places in the picture (n, m, 2), left out: 0..1 across m, 0..1 along n."""
+        n, m = G.shape[:2]; U = np.stack(np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, m), indexing='ij')[::-1], -1) if U is None else U; s.GL[name]['g'].append((G.reshape(-1, 3), gridf(n, m), U.reshape(-1, 2), bone))
+        if mirror: s.GL[name]['g'].append((G.reshape(-1, 3) * V(-1, 1, 1), gridf(n, m)[:, ::-1], U.reshape(-1, 2), bone[:-1] + 'L' if bone[-1] == 'R' else bone))
+    def ribbon(s, name, C, w, bone, up=None, cross=1, v=(0, 1), mirror=False):
+        """A flat see-through band along a curve; cross=2: a second one at right angles, so that it has body from every side."""
+        C = np.asarray(C, float); T, B, n = frames(C, up); w = np.interp(np.linspace(0, 1, len(C)), np.linspace(0, 1, len(w)), w) if np.ndim(w) else np.full(len(C), w); x = np.linspace(-1, 1, 3); U = np.stack(np.meshgrid(np.linspace(v[0], v[1], len(C)), x * .5 + .5, indexing='ij')[::-1], -1)
+        for A in (B, n)[:cross]: s.pane(name, C[:, None] + A[:, None] * (x[None] * w[:, None])[..., None], U, bone, mirror)
+    def _panes(s, bn, bi, one):
+        out = []
+        for name, q in s.GL.items():
+            if not q['g']: continue
+            S = q['S']; y, x = np.mgrid[0:S, 0:S]; c, e, a = q['paint']((x.ravel() + .5) / S, (y.ravel() + .5) / S); im = lambda z, k: (np.clip(z, 0, 1).reshape(S, S, k) * 255 + .5).astype(np.uint8); v, f, u, w, k = [], [], [], [], 0
+            for V_, F_, U_, b in q['g']: v.append(V_); f.append(F_ + k); u.append(np.clip(U_, .002, .998)); w.append(one(len(V_), b)); k += len(V_)
+            v, f = np.vstack(v), np.vstack(f); out.append(dict(name='steam_' + name, v=v, n=kit_.normals(v, f), uv=np.vstack(u), f=f, w=np.vstack(w), color=Image.fromarray(np.dstack([im(srgb(np.clip(c, 0, 1)), 3), im(np.asarray(a), 1)]), 'RGBA'), emit=Image.fromarray(im(srgb(np.clip(e, 0, 1)), 3)), rough=q['rough'], double=True))
+        return out[0] if len(out) == 1 else out
+    # ------------------------------------------------------------ lightning
+    def zig(s, a, b, amp=.13, seed=0, lev=5, bow=(0, 0, 0)):
+        g = np.random.default_rng(seed); P = [V(*a), V(*b)]; k = amp; L = np.linalg.norm(P[1] - P[0])
+        for l in range(lev):
+            Q = [P[0]]
+            for p, q in zip(P[:-1], P[1:]): d = q - p; r = g.normal(size=3); r = unit(r - unit(d) * (r @ unit(d))); u = g.uniform(.38, .62); Q += [p + d * u + r * np.linalg.norm(d) * k * g.uniform(.6, 1.25) + (V(*bow) * L if l == 0 else 0), q]
+            P = Q; k *= .86
+        return np.array(P)
+    def bolt(s, a, b, w, bone, forks=3, amp=.13, seed=1, bow=(0, 0, 0), fork=.38, thin=.45, glow=5., mirror=False, deep=1, pts=None, sag=None, end=None):
+        """w: radius of the white core. forks: how many side branches; each has at most `deep` smaller ones. thin: how thin it is at its end (0: a point)."""
+        P = np.asarray(pts, float) if pts is not None else s.zig(a, b, amp, seed, 5 if np.linalg.norm(V(*b) - V(*a)) > .35 else 4, bow); m = len(P); g = np.random.default_rng(seed + 99); R = w * np.interp(np.linspace(0, 1, m), [0, .15, 1], [1, 1, thin]); s.tube(P, R, 'vcore', bone, seg=5, mirror=mirror, raw=True, t=(0, 1 - thin)); s.ribbon('halo', P, R * glow, bone, cross=2, mirror=mirror); L = np.linalg.norm(P[-1] - P[0])
+        for i in range(forks):
+            j = int(m * (.16 + .66 * (i + g.uniform(.2, .8)) / max(1, forks))); d = unit(P[min(m - 1, j + 3)] - P[j]); r = g.normal(size=3); r = unit(r - d * (r @ d)); l = L * fork * g.uniform(.65, 1.15) * (1 - .45 * j / m); e = P[j] + unit(d + r * g.uniform(.6, 1.05)) * l + (V(*sag) * l if sag is not None else 0); s.bolt(P[j], e, R[j] * .58, bone, forks=2 if deep > 0 else 0, amp=amp, seed=seed * 7 + i + 1, fork=.42, thin=0.02, glow=glow, mirror=mirror, deep=deep - 1, sag=sag)
+        return P
+    def save(s, **k):  # _panes may hand over several materials at once
+        K = s.K; fin = K.finish; sim = kit_.fs.simplify; R_, N_ = k.get('res', .0070), k.get('tris', 90000)
+        def finish(*a, **q): q.update(res=R_ * 1.3, tris=int(N_ * .6)) if os.environ.get('DRAFT') else None; return fin(*a, **q)   # drafts follow the size of the creature
+        def simplify(v, f, *a, **q): return (v, f) if q.get('target_count', 0) >= len(f) - 2 else sim(v, f, *a, **q)
+        K.finish = finish; kit_.fs.simplify = simplify; wg = kit_.write_glb; ex = s.extra + ([s._card] if s.TON else []); s.extra = []; s.TON = []; Rig(K).sort()
+        def write_glb(path, bones, parts, *a, **kw):
+            bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); E = []
+            for g in ex: q = g(bn, bi, one); E += q if isinstance(q, list) else [q]
+            print(*[(q['name'], len(q['f'])) for q in parts + E]); wg(path, bones, parts + E, *a, **kw); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
+            for m in j['materials']:
+                if m['name'][:5] == 'steam': m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
+            j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
+        kit_.write_glb = write_glb; K.save(**k)
+def scatter_skin(K, n, lo, hi, gap, keep=None, seed=5):
+    """Even points on one half of the frozen body (x > 0): places and normals. gap: distance between them, a number or f(points)."""
+    g = np.random.default_rng(seed); P = g.uniform(lo, hi, (n, 3)); f = field(K.base, P)
+    for _ in range(5): N = grads(K.base, P); P = P - N * f[:, None]; f = field(K.base, P)
+    ok = (np.abs(f) < .004) & (P > np.array(lo) - .02).all(1) & (P < np.array(hi) + .02).all(1); P = P[ok]; N = grads(K.base, P); 
+    if keep is not None: k = keep(P, N); P, N = P[k], N[k]
+    G = gap(P) if callable(gap) else np.full(len(P), gap); on, T = [], []
+    grid = {}
+    for i in np.argsort(g.random(len(P))):
+        c = tuple((P[i] / .05).astype(int)); r = int(np.ceil(G[i] / .05)); bad = False
+        for a in range(-r, r + 1):
+            for b in range(-r, r + 1):
+                for d in range(-r, r + 1):
+                    for j in grid.get((c[0] + a, c[1] + b, c[2] + d), ()):
+                        if np.linalg.norm(P[i] - P[j]) < G[i]: bad = True; break
+                    if bad: break
+                if bad: break
+            if bad: break
+        if not bad: grid.setdefault(c, []).append(i); on.append(i)
+    return P[on], N[on]
+
+
+# ------------------------------------------------------------ painted storm: a cloud picture for a curved sheet
+def seg2(X, Y, a, b, r0, r1):
+    dx, dy = b[0] - a[0], b[1] - a[1]; t = np.clip(((X - a[0]) * dx + (Y - a[1]) * dy) / (dx * dx + dy * dy + 1e-9), 0, 1); return np.hypot(X - a[0] - t * dx, Y - a[1] - t * dy) - (r0 + t * (r1 - r0))
+def cumulus(segs, W, Hh, pal=('#15143a', '#2c2a66', '#4f4a9a', '#8f88d0', '#dcd6ff'), seed=1, n=7, warp=.09, soft=(.045, .055), bolts=(), hot='#5aa0ff', core=.0085, full=.95, sun=(-.25, .9), rain=0., lean=.0, gone=None, tone=.42):
+    """Boiling cloud as a painter sees it, for Volt.glass. The sheet is W wide and Hh high (metres), u runs along W, v upwards.
+    segs: ((x, y), (x, y), r0, r1) capsules that make the outline; its rim boils and goes over into air. bolts: polylines (n, 2) of light inside the cloud. rain: how strong it rains out of the foot, lean: how far the wind blows it.
+    gone(x, y) -> 0..1: takes away more of it. n: heads per capsule."""
+    rr = np.random.default_rng(seed); CC = []; sd = seed * 7.3; Q = np.vstack([q for q in bolts]) if len(bolts) else None; T = cKDTree(Q[:, :2]) if Q is not None else None
+    for a, b, r0, r1 in segs:
+        for t in rr.uniform(0, 1, n): r = lerp(r0, r1, t); an = rr.uniform(0, 2 * np.pi); CC.append((lerp(a[0], b[0], t) + np.cos(an) * r * .65, lerp(a[1], b[1], t) + np.sin(an) * r * .65, max(.12 * r0, r * rr.uniform(.42, .85))))
+    def paint(u, v):
+        X, Y = u * W, v * Hh; f = lambda k, o, c: noise3(np.stack([X + sd, Y + o, 0 * X], 1), k, c) - .5; w1, w2, w3, w4 = f(4.5, 0., 3), f(14., 7., 3), f(4.5, 19., 3), f(14., 23., 3); x, y = X + warp * (1.1 * w1 + .40 * w2), Y + warp * (1.1 * w3 + .40 * w4); d = np.min([seg2(x, y, *q) for q in segs], 0); z = 0. * X; nx, ny = 0 * z, 0 * z
+        k_ = .30 * np.median([q[2] for q in CC]); W_ = 1e-6 + 0 * z; mz = 0 * z
+        for cx, cy, r in CC: dx, dy = x - cx, y - cy; q = r * r - dx * dx - dy * dy; zz = np.sqrt(np.maximum(q, 0)) + r * .3; w_ = np.where(q > 0, np.exp(np.minimum(zz / k_, 40)), 0); W_ += w_; nx += w_ * dx / r; ny += w_ * dy / r
+        nx, ny = nx / W_, ny / W_; m_ = np.mean([q[2] for q in CC]); bl = lambda k, o, c: 1 - np.abs(f(k / m_, o, c)) * 5.   # billows: round heads, dark creases
+        b1, b2, b3 = bl(.55, 31., 2), bl(1.25, 47., 2), bl(2.8, 61., 2); u1, u2 = (bl(.55, 31. - .22 * m_, 2) - b1), (bl(1.25, 47. - .10 * m_, 2) - b2); top = -np.abs(u1) * 0 + (u1 * .55 + u2 * .45) * sun[1]
+        lit = np.clip(tone + .10 * smooth(-.05, -.0, d) * np.maximum(ny, 0) + .46 * (nx * sun[0] + ny * sun[1]) + .26 * (v - .5) + .30 * w1 + .36 * top - .10 * (1 - b2) * .5 - .06 * (1 - b3) * .5, 0, 1); c = ramp(list(pal), lit); al = smooth(soft[0], -soft[1], d + .035 * m_ / .1 * (b3 - .5) * -.5) * full; e = c * .08
+        if T is not None: db, j = T.query(np.c_[X, Y], workers=2); g_ = Q[j, 2] if Q.shape[1] > 2 else 1.; wide = np.exp(-(db / (core * 14)) ** 2) * g_; co = smooth(1.15, .55, db / (core * np.maximum(g_, .05))); c = mix(mix(c, hexc(hot), wide * .62), hexc('#f4fbff'), co); e = e + hexc(hot) * (wide * .42)[:, None] + hexc('#e8f6ff') * co[:, None]
+        if rain: st_ = smooth(.60, .78, noise3(np.stack([(X + lean * (Hh - Y)) * 42 + sd, Y * 1.5, 0 * X], 1), 1., 2)); un_ = np.max([smooth(max(q[0][0], q[1][0]) + q[2], max(q[0][0], q[1][0]) + q[2] * .3, X) * smooth(min(q[0][0], q[1][0]) - q[2], min(q[0][0], q[1][0]) - q[2] * .3, X) * (max(q[0][1], q[1][1]) > Y) for q in segs], 0); ra = st_ * smooth(.0, .12, d) * rain * un_ * smooth(0, .30, v); c = mix(c, hexc('#a9c4ff'), ra * (al < .5)); al = np.maximum(al, ra); e = np.maximum(e, hexc('#7fa8ff') * (ra * .35)[:, None])
+        if gone is not None: al = al * (1 - np.clip(gone(X, Y), 0, 1))
+        ed = smooth(0, .02, u) * smooth(1, .98, u) * smooth(0, .02, v) * smooth(1, .98, v); return c, e, np.clip(al, 0, 1) * ed
+    return paint
+def flash(a, b, amp=.2, seed=1, m=100, bow=0.):
+    """One bolt for cumulus(): thick in the middle, thin at both ends."""
+    r = np.random.default_rng(seed); d = V(b[0] - a[0], b[1] - a[1]); L_ = np.hypot(*d); q = V(-d[1], d[0]) / L_; t = np.linspace(0, 1, 7); o = r.uniform(-1, 1, 7) * amp * np.array([0, .7, 1, 1, 1, .7, 0]) + bow * np.sin(np.pi * t); t2 = np.sort(np.r_[t, (t[1:] + t[:-1]) / 2 + r.uniform(-.03, .03, 6)]); o2 = np.interp(t2, t, o); o2[1:-1] += r.uniform(-.28, .28, 11) * amp; s_ = np.linspace(0, 1, m); os_ = np.interp(s_, t2, o2)
+    return np.stack([a[0] + d[0] * s_ + q[0] * os_ * L_, a[1] + d[1] * s_ + q[1] * os_ * L_, .20 + .80 * np.sin(np.pi * np.clip(s_, .03, .97)) ** .7], 1)
+def flashes(a, b, amp=.2, seed=1, forks=2):
+    """A bolt with thinner forks, for cumulus(bolts=)."""
+    r = np.random.default_rng(seed + 90); Q = flash(a, b, amp, seed); out = [Q]; L_ = np.hypot(b[0] - a[0], b[1] - a[1]); d = V(b[0] - a[0], b[1] - a[1]) / L_
+    for i in range(forks): p = Q[int(r.uniform(.25, .7) * 99)]; an = np.radians(r.uniform(28, 55)) * (1 if i % 2 else -1); e = V(d[0] * np.cos(an) - d[1] * np.sin(an), d[0] * np.sin(an) + d[1] * np.cos(an)) * L_ * r.uniform(.28, .45); f = flash(p[:2], p[:2] + e, amp, seed + 7 * i + 3); f[:, 2] = np.linspace(.50, .08, 100); out.append(f)
+    return np.vstack(out)
+def sail(C, U, h, bow=0., nv=9, N=None):
+    """Grid for a cloud sheet: root line C (m, 3), direction U each point grows in, height h (m,), bow: how far it bulges along N."""
+    v = np.linspace(0, 1, nv); G = C[:, None] + (U * h[:, None])[:, None] * v[None, :, None]; return G if N is None else G + (N[:, None] if np.ndim(N) == 2 else N[None, None]) * (bow * np.sin(np.pi * v) * 1.)[None, :, None]
+def boil(P, N, size=.10, sun=(.25, .9, .35)):
+    """Painted cumulus for a solid cloud: round heads and soft creases in three sizes, lit from above. Gives light (about -.5 .. .5) and relief (about -1 .. 1). size: metres of a large head."""
+    L = unit(V(*sun)); f = lambda k, o, c, D=0.: 1 - np.abs(noise3(P + o + D, k / size, c) - .5) * 5.; b1, b2, b3 = f(.42, 3., 2), f(.95, 17., 2), f(2.1, 41., 2); u1, u2 = b1 - f(.42, 3., 2, L * size * .22), b2 - f(.95, 17., 2, L * size * .10); return .42 * u1 + .30 * u2 + .16 * (b2 - .4) + .10 * (b3 - .4), .55 * b1 + .32 * b2 + .13 * b3 - .5
+def near(LN, A, N, deep=.07):
+    """Distance to a line, measured along the skin only, so that a bolt runs unbroken over a bumpy cloud. LN: (n, 3 or 4)."""
+    T = cKDTree(LN[:, :3]); d, j = T.query(A, workers=2); q = A - LN[j, :3]; q = q - N * (q * N).sum(1, keepdims=True); return np.where(d < deep, np.linalg.norm(q, axis=1), 9.), j

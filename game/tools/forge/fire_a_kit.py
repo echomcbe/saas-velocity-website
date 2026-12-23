@@ -1,0 +1,43 @@
+"""Second fire kit (creatures fire_06 to fire_12, L1, L2). Everything of firekit, and see-through veils that carry over into the game on their own bones.
+
+    from fire_a_kit import *
+    K = Beast('fire_06'); ... ; K.freeze(); F = FireA(K)
+    F.stuff('ash', ['#..', ...], glow=(.0, .4), dense=.8)         a kind of veil: colours root to tip, glow root to tip
+    F.veil([points root to tip], [half widths], 'ash', 'chest', wide=(0, 1, 0), tip='veilA')    one broad sheet
+"""
+from firekit import *
+import firekit as fk_
+class FireA(Fire):
+    def __init__(s, K, seed=31):
+        super().__init__(K, seed); s.VE, s.ST = {}, {}; s.hoof = ['#2a1a26', '#5a3a4a', '#c8583a']; old = K._hard
+        def _hard(k, P, sv, N, ed):      # hoofs of the body plans come without a colour
+            if k == 8: return old(k, P, sv, N, ed)
+            t = np.clip(P[:, 1] / max(P[:, 1].max(), 1e-3), 0, 1); return ramp(s.hoof, t), 0 * t, np.full(len(t), .7), ramp(s.hoof, t) * (.5 * smooth(.8, 1., t))[:, None]
+        K._hard = _hard
+    def stuff(s, name, cols, glow=(.1, .1), dense=.85, streak=1., edge=None, rag=1., root=.10):
+        """edge: a hot colour that lines the torn rim. rag: how torn the end is."""
+        s.ST[name] = dict(cols=cols, glow=glow, dense=dense, streak=streak, edge=edge, rag=rag, root=root); s.VE[name] = []; s.extra.append(lambda bn, bi, one: s._veils(name, bn, bi)); return name
+    def veil(s, pts, wd, kind, bone, wide=(0, 1, 0), tip=None, ripple=.10, waves=1.6, twist=0., mirror=False, n=16, m=7, phase=None, bow=.0):
+        """pts: middle line root to tip; wide: the direction of its breadth; ripple: how far it swings, as a part of its width; tip: bone of the far half."""
+        ph = s.r.uniform(0, 6.28) if phase is None else phase; C = catmull([V(*p) for p in pts], n); u = np.linspace(0, 1, n); W = PchipInterpolator(np.linspace(0, 1, len(wd)), wd)(u); T = unit3(np.gradient(C, axis=0)); wv = V(*wide); A = unit3(wv - T * (T @ wv)[:, None]); N = np.cross(T, A); an = twist * u; A, N = A * np.cos(an)[:, None] + N * np.sin(an)[:, None], N * np.cos(an)[:, None] - A * np.sin(an)[:, None]; x = np.linspace(-1, 1, m)
+        rp = ripple * W[:, None] * np.sin(u[:, None] * waves * 6.283 + x[None] * 1.7 + ph) * smooth(0, .35, u)[:, None] + bow * W[:, None] * (1 - x[None] ** 2); v = C[:, None] + A[:, None] * (x[None] * W[:, None])[..., None] + N[:, None] * rp[..., None]; col = int(s.r.integers(4)); fl = int(s.r.integers(2))
+        for q in ((1, -1) if mirror else (1,)): sw = lambda z: z if z is None or q > 0 or z[-1] != 'R' else z[:-1] + 'L'; s.VE[kind].append((v * V(q, 1, 1), col, fl, sw(bone), sw(tip or bone), q))
+    def swept(s, o, d, flow, L_, w, bone, pal, lift=.08, tip=.12, flat=.26, sag=0., curl=0., k0=.03, far=.9, n_=10):
+        """One long pointed lock or plate, part of the solid: rooted where the ray o, d leaves the body."""
+        K = s.K; p, n = K.hit(V(*o), V(*d), far); f = unit(V(*flow)); n = unit(n - f * (n @ f)); sd = np.cross(f, n); P = [p - n * w * .35 - f * w * .6, p + f * L_ * .22 + n * L_ * lift * .8, p + f * L_ * .50 + n * L_ * lift * 1.1 + sd * curl * L_ * .06, p + f * L_ * .78 + n * L_ * (lift * .9 + tip * .4) + sd * curl * L_ * .16 - V(0, sag * L_ * .4, 0), p + f * L_ + n * L_ * (tip + lift * .5) + sd * curl * L_ * .30 - V(0, sag * L_, 0)]; K.blade(P, np.array([.80, 1., .74, .34, .015]) * w, n, flat, bone, pal, n_=n_, k0=k0, grow=False); return p, n, P[-1]
+    def lathe(s, p, axis, prof, pal, bone, mirror=False, seg=20):
+        """prof: (distance along the axis, radius), from the start round to the end; it may turn back inside, so it makes barrels, bells and cups. t runs along the profile."""
+        R = align(axis); a = np.arange(seg) / seg * 6.283185; Q = np.array(prof, float); n = len(Q); v = (V(*p) + R[:, 1] * Q[:, :1])[:, None] + ((R[:, :1] * np.cos(a) + R[:, 2:] * np.sin(a)).T[None] * Q[:, 1][:, None, None]); I = np.arange(n * seg).reshape(n, seg); o = I[:-1].ravel(); r = np.roll(I, -1, 1)[:-1].ravel(); f = np.vstack([np.c_[o, o + seg, r], np.c_[r, o + seg, r + seg]]); g = np.roll(I, -1, 1); v = v.reshape(-1, 3); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]; t = np.repeat(d / d[-1], seg) * .99; s.K.parts.append(((v, f, np.c_[t + 2 * s.K.T(pal), 0 * t]), 8, bone, mirror))
+    def solid(s, G, th, pal, bone, mirror=False):
+        """A bent plate with thickness. G: grid of points [along, across, 3] of the outer face; th: thickness inwards. t runs along, x is 0 in the middle and 1 on the edge."""
+        n, m = G.shape[:2]; N = unit3(np.cross(np.gradient(G, axis=0), np.gradient(G, axis=1)) + 1e-12); c = G.reshape(-1, 3).mean(0); th = np.asarray(th) * np.ones((n, m)); x = np.abs(np.linspace(-1, 1, m)); prof = (1 - x ** 6)[None] * smooth(0, .06, np.linspace(0, 1, n))[:, None] * smooth(1, .94, np.linspace(0, 1, n))[:, None]; A, C = G + N * (th * prof * .5)[..., None], G - N * (th * prof * .5)[..., None]; I = np.arange(n * m).reshape(n, m); o = I[:-1, :-1].ravel(); f = np.vstack([np.c_[o, o + m, o + 1], np.c_[o + 1, o + m, o + m + 1]]); k = n * m; v = np.vstack([A.reshape(-1, 3), C.reshape(-1, 3)]); e_ = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); w = (e_ * N.reshape(-1, 3)[f[:, 0]]).sum(1).sum() > 0; f = f if w else f[:, ::-1]; t = np.repeat(np.linspace(0, .99, n), m); q = np.tile(x, n); s.K.parts.append(((v, np.vstack([f, f[:, ::-1] + k]), np.c_[np.r_[t, t] + 2 * s.K.T(pal), np.r_[q, q]]), 8, bone, mirror))
+    def _veils(s, name, bn, bi, S=768):
+        o = s.ST[name]; V_, F_, U_, W_, k = [], [], [], [], 0
+        for v, col, fl, b0, b1, q in s.VE[name]:
+            n, m = v.shape[:2]; I = np.arange(n * m).reshape(n, m); a = I[:-1, :-1].ravel(); f = np.vstack([np.c_[a, a + 1, a + m], np.c_[a + 1, a + m + 1, a + m]]); f = f if q > 0 else f[:, ::-1]; u, x = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, m), indexing='ij'); x = 1 - x if fl else x; w = np.zeros((n * m, len(bn)), np.float32); z = smooth(.10, .75, u.ravel()); w[:, bi[b0]] += 1 - z; w[:, bi[b1]] += z; V_.append(v.reshape(-1, 3)); F_.append(f + k); U_.append(np.c_[(col + .02 + .96 * x.ravel()) / 4, .003 + .994 * u.ravel()]); W_.append(w); k += n * m
+        y, x = np.mgrid[0:S, 0:S] / S; ci = np.minimum((x * 4).astype(int), 3); x = (x * 4 - ci) * 2 - 1; ns = lambda a, b_, z, oc=3: noise3(np.stack([x * a + ci * 9.1, y * b_, 0 * x + z], -1).reshape(-1, 3), 2.4, oc).reshape(S, S) - .5; bend = .30 * ns(.5, 1.0, 11., 2); x2 = x + bend
+        ns2 = lambda a, b_, z, oc=3: noise3(np.stack([x2 * a + ci * 9.1, y * b_, 0 * x + z], -1).reshape(-1, 3), 2.4, oc).reshape(S, S) - .5; st, fine, lo = ns2(3.2, .55, 0.), ns2(11., 1.2, 3., 2), ns(1.0, 1.6, 7.)
+        d = np.abs(x) + o['rag'] * (.55 * st + .30 * fine) * smooth(0., .7, y); lim = lerp(1.0, .55, smooth(.45, 1., y)); side = smooth(lim, lim - .42, d); end = smooth(1.0, .55, y + o['rag'] * (.75 * st + .35 * fine + .2 * lo)); a = side * end * smooth(0, o['root'], y) * smooth(1., .90, np.abs(x)) * smooth(1., .93, y); a = np.clip(a * o['dense'] * (1 - o['streak'] * .85 * smooth(.02, -.22, st + .4 * fine) * smooth(.1, .6, y)), 0, 1)
+        t = np.clip(y + .35 * st + .15 * lo, 0, 1).ravel(); c = ramp(o['cols'], t).reshape(S, S, 3) * (1 + o['streak'] * (.55 * st + .45 * fine))[..., None]; g = lerp(o['glow'][0], o['glow'][1], smooth(0, 1, y))
+        if o['edge']: e_ = smooth(.55, .12, a) * smooth(.0, .06, a) * smooth(.1, .4, y); c = mix(c.reshape(-1, 3), X_(o['edge']), e_.ravel() * .8).reshape(S, S, 3); g = lerp(g, .8, e_)
+        q = lambda z_: (np.clip(z_, 0, 1) * 255 + .5).astype(np.uint8); v, f = np.vstack(V_), np.vstack(F_); return dict(name='steam_' + name, v=v, n=kit_.normals(v, f), uv=np.vstack(U_), f=f, w=np.vstack(W_), color=Image.fromarray(np.dstack([q(srgb(c.clip(0, 1))), q(a)]), 'RGBA'), emit=Image.fromarray(q(srgb((c * g[..., None]).clip(0, 1)))), rough=.95, double=True)

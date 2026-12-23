@@ -1,0 +1,99 @@
+"""EARTH 7. RATELGAR, the One Who Does Not Care. Once it walked through a landslide, because the honey was on the other side. The landslide has been following it ever since and has not landed yet.
+ONE IDEA: a small, broad brawler in the front of a breaking wave of rock. Its white cloak begins as fur on the brow, turns to chalk over the back and stands up behind it as a wave of slabs that curls over its head and hangs there.
+Impossible body: from the shoulders back the coat IS the landslide. What cannot be: tons of stone in the air, and one small blue bird asleep on top of them.
+Power: the fists, ringed with baked clay; when one comes down the wave slides one step further (Broken Ground, Clay Fist). Honey light glows in the hollow of the wave.
+Outline: low wide wedge, two huge forearms, one fist up, a curling crest above. Ring: the clay ring round each fist. Motif: the broken slab.
+55 ink violet / 25 chalk / 12 terracotta / 8 honey; the bird turquoise. Small: big eyes, few and bold shapes. Differs from all others: lowest and widest, the only one that fights with its hands on the ground, the only frozen movement."""
+import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from earth_a_kit import *
+GLOW = '#ffc24a'; H = .60
+K = Rock('earth_07'); K.shade = (.50, .44, .66); b = K.b; B = b.bone
+eyes_with(iris=(.0, -.06, .70), pupil=(.34, .46), edge=.08)
+# ================================================================ body: a barrel on short legs, all the weight in the shoulders
+K.S, K.L, K.H = .56, .40, H; K.hc = V(0, .600, .700); hc = K.hc; h = K.h; K.nb = V(0, .56, .44); K.nk = [K.nb]
+B('root', None, [0, 0, 0]); B('hips', 'root', [0, .40, -.36]); B('spine', 'hips', [0, .45, -.06]); B('chest', 'spine', [0, .49, .20]); B('neck', 'chest', [0, .56, .44]); B('head', 'neck', h(0, -.05, -.20)); B('jaw', 'head', h(0, -.10, .02)); T = K.tail = [V(0, .40, -.56), V(0, .36, -.68), V(0, .34, -.80), V(0, .35, -.91), V(0, .39, -1.00), V(0, .45, -1.06)]; p = 'hips'
+for i in range(5): p = B(f'tail{i}', p, T[i])
+b.ell('chest', [0, .500, .235], [.290, .235, .270], .10); b.ell('spine', [0, .440, -.06], [.255, .205, .300], .12); b.ell('hips', [0, .400, -.350], [.245, .205, .225], .10); b.cap('neck', [0, .560, .36], h(0, .0, -.08), .200, .165, .10); b.chain([f'tail{i}' for i in range(5)], T, [.085, .075, .062, .048, .034, .012], .05)
+A_ = [V(.235, .560, .270), V(.415, .335, .200), V(.385, .160, .425), V(.385, .080, .490)]; R_ = [V(.160, .400, -.370), V(.255, .235, -.250), V(.235, .105, -.425), V(.240, .055, -.375)]
+for n, P, par in (('f', A_, 'chest'), ('b', R_, 'hips')): K.pair(n + 'a', par, P[0]); K.pair(n + 'b', n + 'a', P[1]); K.pair(n + 'c', n + 'b', P[2])
+b.ell('faR', A_[0] + V(.030, -.01, .0), [.135, .165, .150], .08, rot(0, 0, 28)); b.cap('faR', A_[0], A_[1], .120, .092, .06); b.ell('fbR', lerp(A_[1], A_[2], .34) + V(.012, .01, -.01), [.098, .140, .108], .05, align(A_[2] - A_[1])); b.cap('fbR', A_[1], A_[2], .088, .066, .04)
+FC = A_[3]; b.ell('fcR', FC + V(0, .004, .004), [.100, .076, .088], .03)
+for i, x in enumerate((-.062, -.021, .021, .062)): b.ell('fcR', FC + V(x, .022 - .010 * abs(x) / .06, .072 - .018 * (abs(x) / .06) ** 2), [.0235, .036, .034], .006); b.ell('fcR', FC + V(x, -.040, .066 - .014 * (abs(x) / .06) ** 2), [.0225, .034, .030], .006)
+b.cap('fcR', FC + V(-.078, .0, .01), FC + V(-.058, -.024, .085), .028, .022, .008)      # the thumb lies across the fingers
+b.ell('baR', lerp(R_[0], R_[1], .45), [.110, .150, .140], .07, rot(-24, 0, 16)); b.cap('baR', R_[0], R_[1], .110, .078, .06); b.cap('bbR', R_[1], R_[2], .072, .048, .04); K.paw('bcR', R_[3], 1.65, 4)
+K.bear(ml=.62, mw=1.02, cheek=1.15, brow=1.35); K._e('head', (0, .115, -.02), (.19, .10, .20), .06); K._c('head', (0, .060, .16), (0, .000, .29), .050, .044, .05); K._e('head', (.056, -.076, .25), (.056, .046, .070), .04)
+K.freeze(); ED = unit(V(.50, .10, .86)); p, n = K.hit(h(.10, .042, .05), ED, .5); EO = (p - hc) / H
+b.cut('head', h(*(EO + ED * .010)), V(.120, .090, .030) * H, .030 * H, np.stack([unit(np.cross(V(0, 1, 0), ED)), np.cross(ED, unit(np.cross(V(0, 1, 0), ED))), ED], 1)); b.ell('head', h(*(EO - ED * .052)), V(.094, .074, .060) * H, .012 * H)
+EYES['brawl'] = [(-1.04, -.40), (-.52, .02), (.02, .26), (.62, .46), (1.12, .54), (1.00, -.02), (.54, -.52), (-.10, -.66), (-.72, -.58)]
+K.look('brawl', at=tuple(EO - ED * .004), look=tuple(ED), size=.112, top='#b4470e', low='#ffd24a', tilt=3, lid=.026, glow=.35, lash='#0e0a1c', pupil='#0a0610')
+b.ell('head', h(.205, .085, -.045), V(.050, .062, .036) * H, .02 * H, rot(0, 30, -20)); b.cut('head', h(.222, .085, -.020), V(.028, .040, .020) * H, .012 * H)
+K.freeze()
+# ================================================================ colours
+CH = ['#6a5a86', '#b9a9b4', '#f0e4d4', '#fffaf0']; TC = ['#6a2430', '#b04a30', '#d9774a', '#f6b684']
+K.pal('chalk', ['#c8b8c4', '#f2e8dc', '#ffffff'], rough=.9); K.pal('ink', ['#150f2a', '#2e2354', '#5a4a92'], rough=.8); K.pal('claw', ['#5a4a6a', '#e8d8c0', '#fff6e6'], rough=.6); K.pal('tooth', ['#e8d4b4', '#fffaf0'], rough=.5)
+CAV = V(0, .84, .02)
+def hollow(A, N, x): d = unit3(CAV - A); return smooth(.10, .80, (N * d).sum(1)) * smooth(1.0, .35, np.linalg.norm(A - CAV - V(0, .05, -.15), axis=1)) * .30
+chalk = stone(CH, 4., .55, .62, .7, rim='#ffffff', strata=((0, 1, .15), .055, ['#d9714a', '#f2e4d2', '#c9b2bc', '#fff4e4', '#8a6a9a'], .42), glow=('#ffb43a', hollow), seed=2)
+chalk0 = chalk
+def chalk(P, N, x):      # outside chalk; inside, honey light that dies away through clay red to plum at the rim
+    c, hm, ro, e = chalk0(P, N, x); i = np.floor(x / 2 + 1e-4); d = unit3(CAV - P); k = smooth(.0, .55, (N * d).sum(1)); t = np.clip(np.linalg.norm((P - CAV - V(0, .02, -.25)) * V(1.15, .9, .8), axis=1) / .62 + .34 * (h01(i, 7) - .5) + .25 * (noise3(P, 9., 3) - .5), 0, 1); q = ramp(['#ffe08a', '#ffb638', '#ec7a34', '#a83e4a', '#5a2a66'], t); b = np.abs(((P[:, 1] + .15 * P[:, 2] + .03 * noise3(P, 5., 3)) / .045 % 1) - .5) * 2; q = q * (1 - .22 * smooth(.6, 1., b))[:, None]; lt = k * smooth(.55, .05, t); return mix(c, q, k), hm, ro, e + q * (lt * .75)[:, None]
+clay = stone(TC, 6., .6, .55, .65, rim='#ffd9ae', seed=4); clay2 = stone(TC, 6., .6, .50, .6, rim='#ffd9ae', crack=(.07, '#ffc24a', .9), seed=5)
+# ================================================================ the cloak: fur on the brow, chalk blocks over the back
+LINE = catmull([h(0, .16, .22), h(0, .26, .0), V(0, .770, .46), V(0, .745, .22), V(0, .680, -.10), V(0, .610, -.36), V(0, .47, -.55)], 50)
+axis = catmull([h(0, .02, .20), h(0, .02, -.05), V(0, .56, .40), V(0, .50, .20), V(0, .45, -.06), V(0, .40, -.34), V(0, .42, -.50)], 50)
+bn = lambda t: 'head' if t < .20 else 'neck' if t < .34 else 'chest' if t < .56 else 'spine' if t < .74 else 'hips'
+for r_, t in enumerate(np.linspace(.09, .52, 12)):
+    for a in np.linspace(0, 1.15, 7 if t > .15 else 6) + (.14 if r_ % 2 else 0):
+        p, T_, n = K.aim(axis[::-1], 1 - t, a); L_ = .13 + .16 * t; K.tuft(p, V(np.sin(a) * .5, -.15, -1), n, L_ * K.r.uniform(.8, 1.2), .020 + .030 * t, bn(t), 'chalk', .12, .05, K.r.uniform(-.5, .5) * (a > .1), .5)
+for r_, t in enumerate(np.linspace(.08, .97, 13)):      # the ragged seam between chalk and ink
+    a = 1.36 + .06 * np.sin(r_ * 2.1); p, T_, n = K.aim(axis[::-1], 1 - t, a); K.tuft(p, V(.25, -.75, -.8), n, .085 + .09 * np.sin(np.pi * min(1, t + .1)), .034, bn(t), 'chalk', .14, .04, 0, .36); p, T_, n = K.aim(axis[::-1], 1 - t, a + .36); K.tuft(p, V(.15, -.9, -.8), n, .10 + .06 * t, .036, bn(t), 'ink', .10, .03, 0, .36)
+K.freeze0 = K.base
+# ================================================================ painting
+def coat(A, N, q, P):
+    st_ = noise3(A * V(60, 14, 14), 1., 3) - .5; up = smooth(.1, .8, N[:, 1]); c = mix(X('#1a1232'), X('#43347a'), np.clip(up * .8 + .5 * st_ + .15, 0, 1)); c = mix(c, X('#7a4a8a'), smooth(.30, .05, A[:, 1]) * .35); return np.ones(len(A)), c, 0
+def cap(A, N, q, P):
+    z = q[:, 2]; j = .022 * np.sin(q[:, 0] * 60 + z * 9); hd = smooth(-.36, -.22, z) * smooth(-.4, -.2, q[:, 1]); ln = np.interp(z, [-.4, -.1, .10, .22, .33, .5], [-.06, .02, .105, .125, .16, .20]); m1 = smooth(ln - .012, ln + .012, q[:, 1] + j) * hd * smooth(.40, .34, z); return m1, '#fbf3e6', 0
+def back(A, N, q, P): return smooth(.16, .30, N[:, 1] + .20 * (noise3(A, 12., 2) - .5)) * (A[:, 1] > .42) * (q[:, 2] < -.12) * (A[:, 0] < .30), '#efe3d6', 0
+eo = V(*EO)
+K.coat('#43347a', '#2a2050', '#1a1232', tex='fur', size=.05, relief=.8, tone=.2, gap=.4, nose='#1a1024', mouthc='#3a1230', rough=.85, marks=[coat, back, cap, K.m_head('#0f0a20', eo, (.125, .100, .11), .35), K.m_head('#8a5f9a', (0, -.05, .36), (.12, .075, .10), .5)])
+K.claw(1.9)
+def fangs(n, L_, r_, up, a0, a1, big):      # teeth whose roots sit inside the lip
+    zc = K.hc[2] + H * lerp(K.mz[0], K.mz[1], .42); sg = 1 if up else -1
+    for i, a in enumerate(np.radians(np.linspace(a0, a1, n))):
+        d = V(np.sin(a), 0, np.cos(a)); y = K.my(V(0, 0, zc)[None])[0]
+        for _ in range(3): p, nn = K.hit(V(0, y + sg * .022 * H, zc), d, .9 * H + .2); y = K.my(p[None])[0]
+        k = (big if i == 2 else 1.) * (1 - .30 * i / n); l = L_ * H * k; q = r_ * H * k ** .6; nn = unit(nn * V(1, 0, 1)); b_ = p - nn * q * 1.7; b_[1] = y + sg * .020 * H; tip_ = b_ - V(0, sg * (l + .020 * H), 0) + nn * q * .5; K.hard2([b_ + V(0, sg * .02 * H, 0), lerp(b_, tip_, .45) + nn * q * .5, tip_], [q, q * .9, q * .06], 'tooth', 'head' if up else 'jaw', n=10, seg=9)
+fangs(5, .050, .0135, True, 9, 78, 2.0); fangs(4, .040, .012, False, 7, 60, 2.1)
+# ================================================================ clay: a ring round each fist, plates on knuckles and shoulders
+wd = unit(A_[3] - A_[2]); K.ringstone(A_[2] + wd * .004, wd, .058, .116, .080, clay2, 'fcR', n=7, gap=.12, seed=2, up=(1, 0, 0))
+for i, x in enumerate((-.062, -.021, .021, .062)): K.poly_slab(irregular(6, .026, i, .10, (.85, 1.15)), -.012, .016, clay, 'fcR', True, frame=align((0, .60, .80), (0, 1, -.7)), o=FC + V(x, .034, .098 - .018 * (abs(x) / .06) ** 2), bevel=.2)
+P, N, r = K.seeds((0, .3, .0), (.6, .8, .5), .125, lambda P, N: (np.linalg.norm((P - A_[0] - V(.09, .06, .0)) / V(.12, .15, .16), axis=1) < 1.) & (N[:, 0] > .35), seed=3); K.mosaic(P, N, r, clay, 'faR', thick=.042, gap=.012, tilt=.26, most=.85, flow=lambda P, N: np.tile(V(0, .5, .8), (len(P), 1)))
+pk = lambda P, N: (P[:, 1] > .09) & (P[:, 1] < .60) & (N[:, 1] < .75) & (np.linalg.norm(P - FC, axis=1) > .13) & (np.linalg.norm(P - A_[2], axis=1) > .06) & ~((P[:, 1] > .46) & (P[:, 0] < .30)) & (P[:, 2] < .52)
+K.pal('fur', ['#120c26', '#3a2c74', '#7b63b8'], rough=.85); K.pelt((0, .05, -.65), (.62, .72, .62), pk, lambda P, N: np.tile(V(.0, -.75, -.75), (len(P), 1)), lambda P, N: .060 + .035 * noise3(P, 4., 2), .034, 'fur', lift=.22, width=.26, m=4)
+# ================================================================ the wave
+for i, (q, par) in enumerate((((0, .50, -.52), 'hips'), ((0, 1.02, -.76), 'veil0'), ((0, 1.40, -.30), 'veil1'))): B(f'veil{i}', par, q)
+PR = np.array([(0, .36, -.50), (0, .58, -.68), (0, .86, -.80), (0, 1.14, -.74), (0, 1.36, -.48), (0, 1.44, -.12), (0, 1.38, .24), (0, 1.22, .46), (0, 1.05, .50)], float); PC = catmull(PR, 200); HW = PchipInterpolator([0, .15, .35, .6, .85, 1.], [.18, .27, .37, .49, .50, .34])
+def wave(u, v):
+    u, v = np.asarray(u, float), np.asarray(v, float); i = np.clip(u, 0, 1) * 199; j = np.minimum(i.astype(int), 198); c = PC[j] + (PC[j + 1] - PC[j]) * (i - j)[..., None]; T_ = unit3(PC[j + 1] - PC[j]); nn = np.stack([0 * u, -T_[..., 2], T_[..., 1]], -1); w = HW(np.clip(u, 0, 1)); s_ = np.sin(v * 1.35) / np.sin(1.35); return c + np.stack([s_ * w, 0 * u, 0 * u], -1) - nn * (.20 * (v ** 2) * w / .4)[..., None] * -1 * WS + np.stack([0 * u, .03 * np.sin(v * 3 + u * 5), .05 * np.sin(v * 2.2 + 1)], -1)
+WS = 1.
+P, N, r, (u, v) = K.onsurf(wave, lambda u, v: .185 - .04 * h01(np.round(u * 5) + 9 * np.round(v * 2), 2) - .045 * np.abs(v) - .035 * smooth(.75, 1., u), seed=5, out=CAV); vb = lambda p: (lambda t: 'veil0' if t < .30 else 'veil1' if t < .62 else 'veil2')(np.argmin(np.linalg.norm(PC - p * V(0, 1, 1), axis=1)) / 199)
+print('wave slabs', len(P)); TOP = K.mosaic(P, N, r, chalk, vb, thick=.068, gap=.022, bevel=.20, tilt=.22, sink=.030, mirror=False, proj=False, half=False, lift=.001, most=.95, seed=2)
+for i, v_ in enumerate(np.linspace(-.92, .92, 9)):      # the claws of the crest, in order from the middle to the sides
+    p = wave(np.array([.985]), np.array([v_]))[0]; q = 1 - .55 * abs(v_); d = V(v_ * .28, -.85, .10 + .25 * np.sin(i * 2.)); K.shard(p - unit(d) * .03, d, .24 * q * (1.2 if i % 2 else .75), .052 * (.6 + .4 * q), chalk, 'veil2', sides=5, seed=i, flat=.7)
+for sx in (-1, 1):
+    for i, u_ in enumerate(np.linspace(.40, .90, 6)): p = wave(np.array([u_]), np.array([sx * 1.02]))[0]; K.shard(p, V(sx * .75, -.35, .55 - .5 * (u_ < .6)), .13 + .03 * np.sin(i * 2.4), .036, chalk, vb(p), sides=5, seed=20 + i, flat=.7)
+for i, (c, r_) in enumerate((((.30, .98, .62), .040), ((-.24, 1.02, .66), .032), ((.54, .90, .30), .030), ((-.56, .92, .24), .036))): B(f'orb{i}', 'veil2', c); K.chunk(c, r_, chalk, f'orb{i}', seed=i, n=9)
+# ================================================================ the bird that is asleep up there
+def birdy(P, N, x): t = P[:, 1] - BP[1]; c = mix(X('#0f8fa6'), X('#6ff0e0'), smooth(-.02, .05, t)); c = mix(c, X('#fff0c8'), smooth(.0, .5, N[:, 2]) * smooth(.02, -.03, t) * .8); return c, 0 * t, np.full(len(P), .8), c * .12
+i_ = int(np.argmin([np.linalg.norm(c - V(.24, 1.45, .02)) for c, n, q in TOP])); BP = TOP[i_][0] + V(0, .035, 0); v, f = ek.blob(np.random.default_rng(2), 2); v = unit3(v); K.put(v * V(.050, .042, .058) + BP, f, .5, birdy, 'veil2', hard=False); K.put(v * V(.033, .032, .034) + BP + V(.012, .036, .040), f, .5, birdy, 'veil2', hard=False)
+K.pal('bk', ['#ff9a3a', '#ffcf6a']); K.pal('bw', ['#0a6a86', '#2fc0c8', '#a8fff0'], rough=.8); K.pal('lash', ['#0a2a3a', '#0a2a3a'])
+K.hard2([BP + V(.018, .030, .068), BP + V(.026, .024, .088)], [.009, .001], 'bk', 'veil2', False, n=5, seg=6)
+for sx in (-1, 1): K.leaf(BP + V(sx * .040, .012, .020), (sx * .10, .05, -1), (sx, .3, 0), .085, .026, 'bw', 'veil2', 'feather', mirror=False); K.hard2([BP + V(.012 + sx * .018, .040, .070), BP + V(.012 + sx * .025, .036, .066), BP + V(.012 + sx * .031, .040, .060)], [.0028, .0032, .0024], 'lash', 'veil2', False, n=5, seg=5)
+K.leaf(BP + V(0, .0, -.045), (0, .25, -1), (0, 1, 0), .07, .02, 'bw', 'veil2', 'feather', mirror=False)
+# ================================================================ pose: right fist planted, left fist up, chin down, looking straight at you
+D = np.radians
+K.pose = {'chest': [D(-6), D(10), D(5)], 'neck': [D(6), D(8), 0], 'head': [D(6), D(14), D(-5)], 'jaw': [.10, 0, 0], 'tail0': [D(10), D(-14), 0], 'tail2': [0, D(-16), 0]}
+tip = FC - V(0, .080, 0); K.reach(['faR', 'fbR', 'fcR'], tip, (.40, .0, .52), (0, 8, 0)); K.reach(['faL', 'fbL', 'fcL'], tip * V(-1, 1, 1), (-.36, .56, .86), (-62, 12, -10), start=[(-.8, .2, 0), (-.5, 0, 0)])
+from wonder import wonder
+wonder(K, trace='dust', flow=[], power='fcR', reach=.28)
+K.save(res=.0062, tris=60000)

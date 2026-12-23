@@ -1,0 +1,75 @@
+"""ELECTRIC 7. WILDEVOLT, the first to smell rain.
+Power: the thunderhead on his shoulders. Rain falls out of it behind him, and where it lands small bulls of light jump up and run with him: The Great Crossing is his own rain, forty thousand strong.
+One idea: he walked first because it was too late to be wrong, and the herd that follows him is made of the rain he was looking for.
+Impossible body: from the brow to the middle of the back he is weather, a cloud that he pushes through the country like a ship its wave.
+Face: broad, low, stubborn and kind; short lashes, eyes that count who is there.
+Differs from the class: the only one in full run, a wedge: all weight in front and high, light behind; the only one who is not alone.
+Motif: the horn curve, big (hump and cloud), medium (horns), small (the light bulls' horns). 55 storm indigo, 25 silver lilac, 15 rain blue, 5 lemon."""
+import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from electric_a_kit import *
+from wonder import wonder
+K = Beast('electric_07'); GLOW = '#ffdf3a'; F = Volt(K, ('#ffcf2e', '#fff6c0')); g = np.random.default_rng(7)
+S, L, H = 1.40, .60, .84
+K.quad(S=S, L=L, H=H, neck=[(0, 1.28, .62), (0, 1.29, .84), (0, 1.22, 1.02)], head=(0, 1.16, 1.18), tail=[(0, 1.24, -.80), (0, 1.26, -.98), (0, 1.22, -1.18), (0, 1.16, -1.38), (0, 1.12, -1.56), (0, 1.12, -1.72)], tr=(.05, .035, .028, .024, .020, .010), nr=(.30, .25, .20), limb=1.18, wide=1.14, deep=1.12, paw=1.25, hoof=True, waist=.80)
+b, B = K.b, K.b.bone; h = K.h
+K.long(ml=.54, mw=1.42, deep=1.12, brow=1.2, nose=1.12, cheek=1.05); b.ell('head', h(0, .10, .03), V(.205, .115, .17) * H, .06 * H); b.cap('head', h(.060, .095, .235), h(.215, .115, .10), .036 * H, .040 * H, .03 * H)
+b.ell('chest', V(0, 1.42, .30), V(.23, .30, .36), .12); b.ell('chest', V(0, .98, .56), V(.21, .26, .20), .10); b.ell('neck', V(0, 1.05, .84), V(.10, .16, .20), .08)
+K.ear((.205, .035, -.05), (.46, -.055, -.08), .070, face=(.2, .4, 1.)); i0 = len(b.p); K.freeze()
+MB = [((0, 1.58, .30), (.27, .30, .42)), ((0, 1.44, .74), (.24, .23, .30)), ((.20, 1.24, .46), (.16, .30, .34)), ((0, .92, .66), (.18, .24, .20))]; cl_ = lambda P: np.min([np.linalg.norm((np.c_[np.abs(P[:, 0]), P[:, 1:]] - V(*c)) / V(*r), axis=1) for c, r in MB], 0)
+bnm = lambda p: 'neck' if p[2] > .66 else 'chest'
+for gap, r0, k_, seed in ((.200, .150, .090, 2), (.120, .074, .045, 5), (.062, .033, .018, 8)):
+    P, N = scatter_skin(K, 16000, (0, .55, -.30), (.6, 2.1, 1.3), gap, lambda P, N: (cl_(P) < 1.16) & (np.linalg.norm((P - K.h(0, 0, .16)) / V(1, 1, 1.3), axis=1) > .32), seed)
+    for p, n in zip(P, N): r = r0 * g.uniform(.75, 1.25) * (1 + .35 * max(0, n[1])); p = p * V(p[0] > .05, 1, 1); b.ell(bnm(p), p + (n * .15 + V(0, .10, -.12)) * r, V(1, .95, 1) * r, k_)
+    K.freeze()
+CLOUD = np.array([[*q[2:5], max(q[5:8])] for q in b.p[i0:]]); CT = cKDTree(CLOUD[:, :3])
+K.look('gentle', at=(.170, .020, .205), look=(.55, .0, .83), size=.105, top='#ffb01e', low='#fff3a0', tilt=6, lid=.018, pupil='#1a0e10', lash='#141228', slit=.46, tall=.34, iris=(.05, .0, .76), glow=.7)
+F.eyes(pupil=(.46, .34), glow=.8); K.freeze()
+# ------------------------------------------------------------ horns: a bolt that was bent and kept its corners
+K.pal('horn', ['#2b2c52', '#6a5a7a', '#ffcf2e', '#fff3a8', '#ffffff'], glow=(0., 1.3), rough=.5)
+HP = np.array([h(.150, .135, .06), h(.360, .150, .06), h(.470, .270, .13), h(.590, .300, .12), h(.590, .500, .24), h(.500, .560, .24), h(.440, .760, .38), h(.200, .860, .46)]); HC = even(HP, 90); HC = np.stack([gaussian_filter(HC[:, i], 1.4, mode='nearest') for i in range(3)], 1); HC[0], HC[-1] = HP[0], HP[-1]
+F.tube(HC, PchipInterpolator([0, .2, .5, .8, 1], [.074, .064, .046, .026, .003])(np.linspace(0, 1, 90)), 'horn', 'head', seg=14, mirror=True, up=(0, 0, 1), flat=.8, raw=True); F.ribbon('halo', HC[35:], .085, 'head', cross=2, mirror=True)
+F.bolt(HC[-1] * V(-1, 1, 1), HC[-1], .0085, 'head', forks=2, amp=.16, seed=4, fork=.3, thin=.9, deep=0)
+# ------------------------------------------------------------ the thunderhead: three sails of cloud that the run lays back
+PC = even(catmull([V(0, 1.42, 1.02), V(0, 1.68, .72), V(0, 1.82, .34), V(0, 1.70, -.06), V(0, 1.50, -.44), V(0, 1.42, -.80)], 100), 34); W0 = np.linalg.norm(np.diff(PC, axis=0), axis=1).sum(); HH = 1.05; tw = lambda x, y0, y1, r0, r1, l=.25: ((x, y0), (x + l * (y1 - y0), y1), r0, r1)
+SG = [((.06, .05), (W0 - .35, .06), .10, .11)] + [tw(x, .05, y, r, r * .85) for x, y, r in ((.20, .26, .11), (.45, .50, .14), (.72, .72, .17), (1.00, .58, .15), (1.28, .42, .12), (1.55, .24, .09))]
+CP = ('#1a1a44', '#34336e', '#625fa8', '#a9a4dc', '#f0ebff'); F.glass('cloudA', cumulus(SG, W0, HH, CP, 3, 9, .11, bolts=[flash((.40, .42), (1.00, .10), .16, 5), flash((.95, .55), (1.30, .12), .16, 9)], hot='#7f8cff', sun=(-.35, .85)), 1024); F.glass('cloudB', cumulus([(a, b_, r0 * .9, r1 * .85) for a, b_, r0, r1 in SG], W0, HH, CP, 11, 9, .11, bolts=[flash((.62, .60), (.90, .08), .18, 15)], hot='#7f8cff', sun=(-.35, .85)), 1024)
+B('veil1', 'chest', V(0, 1.70, .30)); tt = np.linspace(0, 1, 34); hh = np.full(34, HH)
+for nm, a, dx, mir in (('cloudA', 0, 0, False), ('cloudB', 34, .12, True)): d = unit(V(np.sin(np.radians(a)), np.cos(np.radians(a)), -.30)); U_ = np.tile(d, (34, 1)); C = PC + V(dx, -.10 - dx * .5, 0); Gd = sail(C, U_, hh, .10 if a else 0., 10, V(1, 0, 0)); F.pane(nm, Gd, np.stack(np.meshgrid(tt, np.linspace(0, 1, 10), indexing='ij'), -1), 'veil1', mir)
+# rain, blown back from the foot of the cloud
+def rainp(u, v): s_ = noise3(np.stack([u * 34, v * 1.3, 0 * u], 1), 1., 2); a = smooth(.56, .76, s_) * smooth(0, .12, v) * smooth(1, .60, v) * smooth(0, .15, u) * smooth(1, .75, u); c = mix(np.tile(hexc('#c9cfff'), (len(u), 1)), hexc('#ffe68a'), smooth(.55, 1, v)); return c, c * .5, a * .62
+F.glass('rain', rainp, 768); B('veil2', 'hips', V(0, 1.3, -.5)); q = np.linspace(0, 1, 12)
+for x0, x1, zz in ((.30, .62, .0), (.12, .20, -.25)): A0 = np.stack([x0 + 0 * q, 1.62 - .30 * q, .10 - 1.0 * q + zz], 1); A1 = np.stack([x1 + .25 * q, .20 + .0 * q, -.75 - 1.05 * q + zz], 1); v_ = np.linspace(0, 1, 9); F.pane('rain', A0[:, None] * (1 - v_[None, :, None]) + A1[:, None] * v_[None, :, None] + V(0, .16, 0) * np.sin(np.pi * v_)[None, :, None], np.stack(np.meshgrid(q, v_, indexing='ij'), -1), 'veil2', True)
+# ------------------------------------------------------------ the herd: three bulls of light that jump out of the rain
+def p_spirit(p, t, x, P, N): c = ramp(['#4a55d8', '#7f9cff', '#ffe27a', '#fffbe0'], np.clip(t * 1.05 + .16 * N[:, 1], 0, 1)); return c, 0 * t, 0 * t + .8, c * (.45 + .45 * t)[:, None]
+F.fn('spirit', p_spirit)
+CAPS = [((0, .56, -.20), (0, .58, .06), .125, .150, 0), ((0, .62, .06), (0, .66, .18), .150, .150, 0), ((0, .62, .20), (0, .50, .42), .125, .085, 0), ((0, .50, .42), (0, .35, .55), .080, .048, 0), ((.05, .55, .42), (.17, .57, .47), .026, .020, 1), ((.17, .57, .47), (.17, .71, .55), .020, .005, 1), ((.07, .46, .16), (.08, .40, .40), .060, .036, 1), ((.08, .40, .40), (.08, .24, .50), .034, .022, 1), ((.07, .50, -.20), (.08, .34, -.38), .075, .040, 1), ((.08, .34, -.38), (.08, .20, -.58), .036, .020, 1), ((0, .64, -.30), (0, .72, -.50), .018, .012, 0), ((0, .72, -.50), (0, .66, -.68), .012, .022, 0)]
+def bull(o, k, yaw, pitch, bone):
+    R_ = rot(pitch, yaw, 0); w = lambda q: V(*o) + R_ @ (V(*q) * k); n0 = len(K.parts)
+    def pr(Q):
+        for a, b_, r0, r1, m in CAPS:
+            for s_ in ((1, -1) if m else (1,)): Q.cap('x', w(V(*a) * V(s_, 1, 1)), w(V(*b_) * V(s_, 1, 1)), r0 * k, r1 * k, .035 * k)
+    K.shell(pr, bone, mat=8, res=.0185 * k, gap=-9., tris=3600); v, f = K.parts.pop()[0][:2]; z = ((v - V(*o)) @ R_[:, 2]) / k; F.mesh(v, f, 'spirit', np.clip((z + .62) / 1.15, 0, 1), np.zeros(len(v)), bone)
+for i, (o, k, yw, pt) in enumerate((((.98, -.02, -.95), .92, -6, -8), ((.55, .10, -1.72), .74, 4, -14), ((1.30, -.06, -2.05), .58, -10, 4))): B(f'veil{i+3}', 'root', V(*o) + V(0, .5 * k, 0)); bull(o, k, yw, pt, f'veil{i+3}')
+# ------------------------------------------------------------ hide
+def cloudskin(P, N):
+    A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d, j = CT.query(A, k=6, workers=2); on = smooth(.035, .008, (d - CLOUD[j, 3]).min(1)) * (cl_(P) < 1.9); n1, n2 = noise3(P, 4.5, 4) - .5, noise3(P, 20., 3) - .5; li, re = boil(P, N, .17); up = np.clip(.32 + .16 * N[:, 1] + .55 * (P[:, 1] - 1.35) + .20 * n1 + .62 * li, 0, 1); c = ramp(list(CP), up); return on, c, .026 * re, c * .05
+sk0 = K._skin
+def skin(P, N): c, hm, ro, em = sk0(P, N); on, c2, h2, e2 = cloudskin(P, N); w = on[:, None]; return c * (1 - w) + c2 * w, hm * (1 - on) + h2 * on, np.maximum(ro, on * .95), em * (1 - w) + e2 * w
+K._skin = skin
+def streak(A, N, q, P): s_ = noise3(np.stack([(A[:, 2] + .55 * A[:, 1]) * 17, A[:, 1] * 2.2, 0 * A[:, 0]], 1), 1., 2); return smooth(.58, .72, s_) * smooth(.2, -.1, A[:, 2]) * smooth(.55, .85, A[:, 1]) * (np.abs(N[:, 0]) > .3) * .85, hexc('#aeb6e8'), .06
+blaze = lambda A, N, q, P: (smooth(.012, -.012, np.abs(q[:, 0]) - np.interp(q[:, 2], [.10, .26, .40, .60], [.010, .055, .030, .060])) * (q[:, 1] > -.03) * (q[:, 2] > .10), hexc('#d9dee8'), 0.)
+K.coat('#474c7e', '#2b2d5c', '#1c1c42', 'fur', .030, .55, marks=[streak, blaze, K.m_head('#7a7fb4', (.13, -.06, .20), (.06, .05, .16), .5), K.m_head('#16163a', (.170, .02, .19), (.10, .075, .08), .4), K.m_head('#8f92bc', (0, -.12, .48), (.12, .05, .08), .6)], legs='#17173a', nose='#1a1630', mouthc='#1a1020', tone=.22, gap=.35)
+K.pal('tuft', ['#2b2d5c', '#7a7fb4', '#ffe27a'], glow=(0, .5), rough=.8)
+for i in range(7): a = 2 * np.pi * i / 7; K.leaf(K.tail[0] * 0 + V(np.cos(a) * .012, 1.12 + np.sin(a) * .012, -1.68), (np.cos(a) * .35, np.sin(a) * .3 - .05, -1), (np.cos(a), np.sin(a), 0), .30, .040, 'tuft', 'tail5', 'blade', bend=.12, mirror=False)
+_h0 = K._hard
+def hard(k, P, sv, N, ed):
+    if k == 2: e = smooth(.09, .0, P[:, 1]); c = mix(np.tile(hexc('#141232'), (len(P), 1)), hexc('#ffd84a'), e * .85); return c, 0 * e, np.full(len(P), .55), hexc('#ffcf2e')[None] * (e * .8)[:, None]
+    return _h0(k, P, sv, N, ed)
+K._hard = hard
+# ------------------------------------------------------------ the charge
+K.pose = {'hips': [.05, 0, 0], 'spine': [.03, 0, 0], 'chest': [.03, .04, 0], 'neck': [.16, .16, 0], 'head': [.24, .26, .04], 'tail0': [-.25, 0, 0]}
+R = Rig(K); fj, bj = K.fr[3], K.bk[3]
+R.leg(['faR', 'fbR', 'fcR'], V(fj[0], 0, fj[2] + .03), (.20, .38, 1.12), [.55, 0, 0], guess=(-1.0, 0, 0, .9)); R.leg(['faL', 'fbL', 'fcL'], V(-fj[0], 0, fj[2] + .03), (-.17, .02, .62), [.0, 0, 0])
+R.leg(['baR', 'bbR', 'bcR'], V(bj[0], 0, bj[2] + .03), (.20, .10, -1.02), [.75, 0, 0], guess=(.5, 0, 0, .3)); R.leg(['baL', 'bbL', 'bcL'], V(-bj[0], 0, bj[2] + .03), (-.20, .03, -.62), [.25, 0, 0], guess=(.2, 0, 0, .3))
+wonder(K, trace='sparks', power=(0, 1.75, .3), reach=.75)
+F.save(res=.0100, tris=78000)

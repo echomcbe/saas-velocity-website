@@ -18,9 +18,14 @@ Four cloud sessions build this game at the same time, each on its own machine an
 - Only your own files. Creatures: `tools/forge/creatures/<id>*.py`, `assets/creatures/<id>*`, your ids in `data/models.json` and `data/motion.json`, kits of your own in new files. Map: your places in `js/world/places/towns/` (and their files), new kit files. If something else must change, write to the main session what and why. `data/dex*.json` belongs to main.
 - Commit often, push only to your own branch, no pull request. Merge the main branch into yours about once per finished creature or place. Never rewrite pushed history.
 - Free tools only: code and Blender. No paid service, no generator for pictures or 3D models, no downloaded models or third-party model code. Nothing about the user or this project goes to outside services.
+- **Check code with `node tools/syntax.mjs`** (seconds, all files). `node --check file.js` does not find broken brackets in our module files.
 - New files are saved before the files that import them. Scripts write to `.new` and then replace.
 - A question goes to the main session, not to the user. If no answer comes, take the sensible way and note it.
 - When something is finished: put the pictures as JPG (1000 px, quality 85) in `game/review/new/<id>_hero.jpg`, `<id>_face.jpg` or `<place>_1.jpg`, push, and tell the main session in one message with several things together, not one message each. Main has the last word and shows the user.
+
+## Staying on the same page
+- On one machine: the board. Between machines: main passes news on with a message at once if it changes a rule or someone's files, and pushes `BOARD.md` with every commit.
+- Tell main what others should know (a new tool, a changed name, a trap you fell into), together with your next report.
 
 ## What the user wants from creatures (their words, in short)
 - Vastly different from each other; a bit scary but cute; "polished, purposeful, like a work of art", never goofy, never robotic, metallic or plastic.
@@ -30,6 +35,7 @@ Four cloud sessions build this game at the same time, each on its own machine an
 - **True sizes differ hugely** (`size` in `data/dex.json`, 0.7 to 26 m) and one must feel it: giants have small eyes, fine skin pattern, heavy feet; tiny ones large eyes and simple bold forms.
 - Three real stages for normal creatures: `<id>_s1` child, `<id>_s2` youth, `<id>` grown. One clear mark grows through all three. Legendaries have two: `<id>` (as strong in looks as any stage 3, and more) and `<id>_r`, the risen form after forging, clearly mightier.
 - Order: stage 3 of all your creatures first, then _s2 and _s1, then _r. Read each creature's entry in `data/dex/<class>.json` (look, story, home, attacks) before drawing.
+- **The hero picture shows the creature as it looks in the game.** What is in the picture must be in the packed model or drawn by the effects builder (tell main in one line), or it stays out. Studio floors stay empty.
 - `review/passed/` holds pictures that passed: that is the bar. Judge your own work next to them and send it back yourself until it holds up. Budget and packing: `node tools/pack.mjs assets/creatures FILE.glb`.
 
 ## What the user wants from the map (their words, in short)

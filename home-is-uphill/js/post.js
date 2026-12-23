@@ -60,6 +60,8 @@ export class Post {
         for (int i = 0; i < 14; i++) { float a = (float(i) + q) * 2.39996, k = sqrt((float(i) + .5) / 14.); vec3 s = at(vUv + vec2(cos(a), sin(a)) * k * rs) - p; float d = length(s) + .0001, c = max(dot(n, s / d) - .1, 0.); o += c * smoothstep(R * 1.6, R * .4, d); w += 1.; }
         gl_FragColor = vec4(mix(clamp(1. - o / w * 1.75, 0., 1.), 1., smoothstep(90., 170., z)), z, 0., 1.); }`, { dep: { value: null }, near: { value: .1 }, far: { value: 100 }, px: { value: new THREE.Vector2() }, tan2: { value: new THREE.Vector2() } });
     this.even = mat(`varying vec2 vUv; uniform sampler2D t; uniform vec2 px; void main() { vec4 c = texture2D(t, vUv); float s = 0., w = 0.; for (int j = -2; j < 2; j++) for (int i = -2; i < 2; i++) { vec4 q = texture2D(t, vUv + (vec2(float(i), float(j)) + .5) * px); float k = exp(-abs(q.g - c.g) / (c.g * .04 + .05)); s += q.r * k; w += k; } gl_FragColor = vec4(s / max(w, .001), c.g, 0., 1.); }`, { t: { value: null }, px: { value: new THREE.Vector2() } });
+    // Read the depth in the middle of its own dot: on the border between two the rounding tilted flat water and floors in bands.
+    this.occ.fragmentShader = this.occ.fragmentShader.replace('vec3 at(vec2 u) {', 'vec3 at(vec2 u) { vec2 S = vec2(textureSize(dep, 0)); u = (floor(u * S) + .5) / S;');
     // Where nothing around is equally far (a crest against the sky) keep the value: dividing by nothing drew black dashes along the horizon.
     this.even.fragmentShader = this.even.fragmentShader.replace('s / max(w, .001)', 'w < .01 ? c.r : s / w');
     // Sunbeams: walk along each line of sight and ask at every step whether the trees let the sun through.

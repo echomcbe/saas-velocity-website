@@ -32,12 +32,12 @@ export class Post {
         float blur = speed * smoothstep(0.03, 0.42, r2);
         if (blur > 0.002) { float j = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)) + time) * 43758.5453); for (int i = 0; i < 8; i++) { col += texture2D(t, vUv - c * blur * 0.11 * ((float(i) + j) / 8.0)).rgb; } col /= 8.0; }
         else col = texture2D(t, vUv).rgb;
-        if (fine > .5 && blur < .01) { vec3 m = (texture2D(t, vUv + vec2(px.x, 0.)).rgb + texture2D(t, vUv - vec2(px.x, 0.)).rgb + texture2D(t, vUv + vec2(0., px.y)).rgb + texture2D(t, vUv - vec2(0., px.y)).rgb) * .25; col = max(col + clamp((col - m) * .32, -.12 * (m + .05), .3 * (m + .05)), 0.); }
+        if (fine > .5 && blur < .01) { vec3 m = (texture2D(t, vUv + vec2(px.x, 0.)).rgb + texture2D(t, vUv - vec2(px.x, 0.)).rgb + texture2D(t, vUv + vec2(0., px.y)).rgb + texture2D(t, vUv - vec2(0., px.y)).rgb) * .25; float lc = dot(col, vec3(.2126, .7152, .0722)), lm = dot(m, vec3(.2126, .7152, .0722)), d = clamp((lc - lm) * .32, -.12 * (lm + .05), .3 * (lm + .05)); col *= max(1. + d / max(lc, .002), .5); }
         if (dof > 0.001) { float z = texture2D(dep, vUv).r; z = near * far / max(far - z * (far - near), 0.0001); float co = clamp(abs(z - focus) / (focus * 0.55 + 0.6) - 0.25, 0.0, 1.0) * dof; col = mix(col, texture2D(soft, vUv).rgb, co); }
-        float ca = 0.0016 + 0.004 * speed; col.r = mix(col.r, texture2D(t, vUv - c * ca * r2 * 4.0).r, 0.6); col.b = mix(col.b, texture2D(t, vUv + c * ca * r2 * 4.0).b, 0.6);
+        float ca = 0.004 * speed; if (ca > .0002) { col.r = mix(col.r, texture2D(t, vUv - c * ca * r2 * 4.0).r, 0.6); col.b = mix(col.b, texture2D(t, vUv + c * ca * r2 * 4.0).b, 0.6); }
         if (fine > .5) { float a = texture2D(occ, vUv).r; col *= mix(vec3(a), vec3(1.), clamp(dot(col, vec3(.3)) * .5, 0., .5)); col += texture2D(beam, vUv).rgb; }
         col += texture2D(b, vUv).rgb * 0.16 + texture2D(g, vUv).rgb;
-        col *= expo * (1.0 + flash) * clamp(pow(key / max(texture2D(lum, vec2(.5)).r, .001), .5), .8, 1.75);
+        col *= expo * (1.0 + flash) * clamp(pow(key / max(texture2D(lum, vec2(.5)).r, .001), .5), .8, 2.25);
         float l = dot(col, vec3(0.2126, 0.7152, 0.0722)); col *= mix(cool, warm, smoothstep(0.02, 0.75, l));
         col = aces(col * 1.12);
         l = dot(col, vec3(0.2126, 0.7152, 0.0722)); col = mix(vec3(l), col, 1.12);

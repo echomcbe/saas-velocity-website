@@ -15,7 +15,7 @@ from plans import *
 from scipy.optimize import fsolve
 from scipy.spatial import ConvexHull
 import kit as kit_, hero as hero_
-GLOW = '#7dffd8'
+GLOW = '#7dffd8'; WHITE_ = np.ones(3)
 X_ = hexc
 SOFTV = []
 def soft_normals(v, f, _n=kit_.normals):
@@ -41,6 +41,7 @@ class Glacier(Beast):
         if k == 'fall':      # a lock of violet wool that freezes on its way down. t: root to tip, x: round the lock
             st_ = noise3(np.c_[np.cos(x * 6.283) * 2.4 + P[:, 2] * 9, t * 1.2, np.sin(x * 6.283) * 2.4 + P[:, 0] * 9], 1., 3); a = p.get('a', .60); ha = .5 + .5 * np.cos(x * 6.283 * 5 + 2. * np.sin(t * 4.)); c = ramp(['#241552', '#4a2c9a', '#7a56d8', '#a98cff'], np.clip(.12 + t / a * .62 + .60 * (st_ - .5) + .16 * f, 0, 1)) * (.62 + .46 * ha)[:, None]; st2 = noise3(np.c_[x * 30, t * 2.0, P[:, 2] * 7], 1., 2); c = mix(c, X_('#d3c4ff'), smooth(.60, .74, st2) * .40 * smooth(0, .2, t)); li = smooth(a - .08, a + .20, t + .16 * (st_ - .5)); hu = ends(np.clip((t - a) / (1 - a), 0, 1)); c = mix(c, hu * (.75 + .35 * ha)[:, None], li); return c, .004 * ha + .003 * st_, .62 - .42 * li, hu * (li * .50)[:, None]
         if k == 'ice': c = ramp(p['c'], np.clip(t + .16 * f, 0, 1)) * (1 + .38 * f)[:, None]; c = mix(c, FOAM, .75 * smooth(.72, .98, x)); return c, 0 * t, np.full(n, .18), c * (p['glow'] * (1 - .6 * x))[:, None]
+        if k == 'crack': c = mix(MINT * np.ones((n, 3)), WHITE_, smooth(.45, 0., t)); return c, 0 * t, np.full(n, .3), c * (1.7 - 1.0 * t)[:, None]
         if k == 'edge': return FOAM * np.ones((n, 3)), 0 * t, np.full(n, .35), FOAM * np.full((n, 1), .16)
         if k == 'snow': b_ = noise3(P, 9., 3); c = mix(SNOWB * np.ones((n, 3)), SNOW, smooth(-.35, .45, N[:, 1] + .5 * (b_ - .5))); return c, .004 * (b_ - .5), np.full(n, .8), 0 * c
         if k == 'lamp': c = mix(X_('#3aa9c0') * np.ones((n, 3)), LAMP2, smooth(-.6, .7, f)); return c, 0 * t, np.full(n, .5), c * (.55 + .4 * smooth(-.2, .8, f))[:, None]
@@ -52,7 +53,7 @@ class Glacier(Beast):
     def _skin(s, P, N): return paint(s, P, N)
 K = Glacier('ice_02'); b = K.b; B = b.bone
 def pal(n, kind, c=('#ffffff',), glow=0., **k): K.pal(n, list(c), glow=glow); K.pals[n].update(kind=kind, **k)
-pal('fall', 'fall'); pal('fall2', 'fall', a=.48); pal('hair', 'fall', a=.86); pal('ice', 'ice', ['#1a3f9a', '#3fb8d0', '#a6f7e2', '#f4fffb'], .10); pal('edge', 'edge'); pal('snow', 'snow'); pal('lamp', 'lamp'); pal('boot', 'boot'); pal('tusk', 'tusk'); pal('brow', 'brow'); K.pal('nail', ['#4fbfcf', '#dcfff6'])
+pal('fall', 'fall'); pal('fall2', 'fall', a=.48); pal('hair', 'fall', a=.86); pal('ice', 'ice', ['#1a3f9a', '#3fb8d0', '#a6f7e2', '#f4fffb'], .10); pal('edge', 'edge'); pal('crack', 'crack'); pal('snow', 'snow'); pal('lamp', 'lamp'); pal('boot', 'boot'); pal('tusk', 'tusk'); pal('brow', 'brow'); K.pal('nail', ['#4fbfcf', '#dcfff6'])
 rj = lambda a: K.r.uniform(-a, a)
 # ================= body: dome, dip, summit, long slope down to the rump
 H = K.H = 1.; K.S, K.L, K.G, K.leg = 1.5, .5, .2, 1.; HC = K.hc = V(0, 1.36, .98); NK = [V(0, 1.18, .50), V(0, 1.27, .74)]; K.nk = NK; K.nb = NK[0]
@@ -147,8 +148,16 @@ def cliff(c0, u, L_, w, sd, bn, m=6, edge=.0032):
     u = unit(V(*u)); c0 = V(*c0); v = crystal(c0 - u * L_ * .5, c0 + u * L_ * .5, (w, w * .62), (w * .86, w * .55), sd, m); HULL.append((v, bn)); return dress(v, bn, edge) if edge else None
 # HIS POWER: whole cliffs have cracked off the mountain and hang there, leaning outward, with their splinters round them
 for i, (c0, u, L_, w) in enumerate((((.60, 2.00, -.42), (.52, 1, -.10), .62, .150), ((.78, 1.66, -.86), (.80, 1, -.34), .50, .125), ((.40, 2.42, -.40), (.34, 1, -.20), .42, .095), ((-.62, 1.98, -.40), (-.52, 1, -.10), .60, .145), ((-.60, 2.42, .02), (-.40, 1, .10), .40, .090), ((.10, 2.04, -1.12), (.10, 1, -.62), .52, .130), ((-.46, 1.66, -1.16), (-.55, 1, -.60), .40, .100), ((.52, 1.50, -1.36), (.55, 1, -.85), .32, .080))):
-    bn = f'orb{10 + i}'; B(bn, 'spine' if c0[2] > -.6 else 'hips', V(*c0)); cliff(c0, u, L_, w, 70 + i, bn)
+    bn = f'orb{10 + i}'; B(bn, 'spine' if c0[2] > -.6 else 'hips', V(*c0)); cliff(c0, u, L_, w, 70 + i, bn); u_ = unit(V(*u)); e1 = unit(np.cross(u_, V(.2, .1, 1))); e2 = np.cross(u_, e1); g0 = V(*c0) - u_ * L_ * .40; tube([g0 + (e1 * K.r.uniform(-.8, .8) + e2 * K.r.uniform(-.5, .5)) * w * .6 + u_ * L_ * .14 * m for m in range(5)], [.007, .006, .0045, .003, .0008], 'crack', bn, 5)
     for k in range(3): o = unit(V(*u) + V(rj(.7), rj(.4), rj(.7))); cliff(V(*c0) + o * (L_ * K.r.uniform(.45, .72)) + V(0, .05, 0), o, L_ * K.r.uniform(.14, .30), w * K.r.uniform(.16, .30), 90 + i * 5 + k, bn, 4, 0)
+# the source: the place on the summit where they broke off. Light runs down from it through fresh cracks, and shines out of the broken undersides
+def skin_of(v, p, d): n_ = unit3(np.cross(v[:, 1] - v[:, 0], v[:, 2] - v[:, 0])); q = n_ @ d; t = ((v[:, 0] - p) * n_).sum(1) / np.where(np.abs(q) < 1e-6, 1e-6, q); t = t[q > 1e-4].min(); return p + d * (t + .003)
+V0 = HULL[0][0]; CX = V(-.03, 0, -.02)
+for i, a in enumerate((.35, 1.35, 2.25, 3.40, 4.40, 5.50)):
+    pts, aa = [], a
+    for k in range(15): y = 2.12 - .060 * k * (1.25 if i % 2 else 1.); aa += K.r.choice([-1, 1]) * K.r.uniform(.03, .16); pts.append(skin_of(V0, CX + V(0, y, 0), V(np.sin(aa), 0, np.cos(aa))))
+    n_ = len(pts); tube(np.array(pts), .0095 * (1 - np.linspace(0, 1, n_)) ** .8 + .0008, 'crack', 'spine', 5)
+    for k in (4, 8): q = [pts[k]]; ab = np.arctan2(*(pts[k] - CX)[[0, 2]]); sg = 1 if (i + k) % 2 else -1; [q.append(skin_of(V0, CX + V(0, pts[k][1] - .035 * (m + 1), 0), V(np.sin(ab + sg * .10 * (m + 1)), 0, np.cos(ab + sg * .10 * (m + 1))))) for m in range(4)]; tube(np.array(q), .0045 * (1 - np.linspace(0, 1, 5)) + .0006, 'crack', 'spine', 4)
 # and the ground answers: ice stands up round his feet (only for the picture; in the game every step leaves frost)
 B('perch', 'root', V(0, 0, 0))
 for i in range(34):
@@ -198,8 +207,8 @@ for r_, (el, L_, w, m_) in enumerate(((62, .34, .034, 9), (34, .40, .036, 11), (
 for r_, (y_, L_, w) in enumerate(((-.16, .30, .034), (-.03, .28, .032))):
     for i in range(5): z = lerp(.10, -.16, i / 4) - .02 * r_; p, n = K.hit(h(0, y_, z), V(1, -.12, 0), .5); column(p, V(.35, -1, -.25), n, L_ * K.r.uniform(.9, 1.1), w, 'head', 'hair', ph=i, out=.1, m=8, seg=7)
 for i in range(5): p, n = K.hit(h(0, -.26, .16 - i * .050), V(.75, -.6, 0), .4); column(p, V(.1, -1, -.05), n, .26 - .014 * i, .030, 'jaw', 'fall', ph=i, m=8, seg=7)
-BR = catmull([h(.062, .112, .236), h(.112, .128, .200), h(.166, .108, .146), h(.206, .062, .082)], 12)                                                          # brows of rime
-for i in range(8): j = i / 7.6; o = BR[int(min(1, j) * 11)]; d_ = unit(V(.40 + .7 * j, .10, 1 - .75 * j)); p, n = K.hit(o - d_ * .08, d_, .3); column(p + n * .004, V(.75 + .3 * j, .10 - .55 * j, .30 - .5 * j), n, .105 + .050 * np.sin(np.pi * min(1, j * .7 + .2)), .0150, 'head', 'brow', .45, 0, True, 7, 6, .7, i)
+BR = catmull([h(.062, .100, .240), h(.112, .128, .204), h(.166, .122, .150), h(.208, .086, .086)], 12)                                                          # brows of rime
+for i in range(8): j = i / 7.6; o = BR[int(min(1, j) * 11)]; d_ = unit(V(.40 + .7 * j, .10, 1 - .75 * j)); p, n = K.hit(o - d_ * .08, d_, .3); column(p + n * .004, V(.75 + .3 * j, .16 - .40 * j, .30 - .5 * j), n, .105 + .050 * np.sin(np.pi * min(1, j * .7 + .2)), .0150, 'head', 'brow', .45, 0, True, 7, 6, .7, i)
 for i, t in enumerate(np.linspace(0, .92, 7)):                                                                                                         # tail
     o = catmull(TAIL, 60)[int(t * 59)]
     for a in np.linspace(0, np.pi, 4): d = V(np.sin(a), 0, -np.cos(a)); column(o + d * .035, V(0, -1, 0) + d * .5, d, .30, .030, f'tail{min(3, int(t * 4))}', 'fall', ph=i, mirror=np.sin(a) > .05, m=8, seg=6)

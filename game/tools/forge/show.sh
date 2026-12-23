@@ -3,6 +3,8 @@
 # DRAFT=1 quick coarse build, SKIP=1 only render again (pose or camera change), TEX=2048 final. Builds and renders wait their turn, so several artists can work at once.
 S=/tmp/claude-0/s/398885315569/scratchpad; W=$S/work/${DIR:-$1_new}; mkdir -p $W $S/slots; cd "$(dirname "$0")"; V=${2:-hero face}; Z=${4:-620}
 [ -z "$ARENA" ] && case $1 in *_*) export ARENA=${1%%_*};; esac; [ "$ARENA" = none ] && unset ARENA
+pri() { [ "${TEX:-0}" -ge 2048 ] && renice -n 3 -p $BASHPID >/dev/null 2>&1 || renice -n 10 -p $BASHPID >/dev/null 2>&1; } # final pictures go before previews
+pri
 if [ -z "$SKIP" ]; then
   while :; do for i in 1 2; do exec 8>$S/slots/b$i; flock -n 8 && break 2; done; sleep 1; done
   rm -f $W/$1.glb; NUMBA_NUM_THREADS=2 OMP_NUM_THREADS=2 timeout ${BT:-170} $S/bl/bin/python creatures/$1.py $W/$1.glb ${TEX:-1536} > $W/build.log 2>&1; exec 8>&-; tail -1 $W/build.log | cut -c1-300; [ -f $W/$1.glb ] || { tail -12 $W/build.log | cut -c1-400; echo BUILD FAILED; exit 1; }

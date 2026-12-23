@@ -1,7 +1,7 @@
 """EARTH 1. GRANICEROS, the Standing Stone. It split the storm down the middle like a loaf, and the storm never left: it still burns inside it, golden, and is its body now.
 Mossy stones hover a hand above that light. They are cut from one hill, so every edge fits its neighbour, and when it charges they slam shut and the light goes out.
 Power: the clear horn, full of the storm it swallowed. It hooks under the foe and comes up shining; dust rolls off it in long curls and is parted for good (attacks:
-Amber Hook, Rolling Dust). Where it stands the granite floor bursts, amber light in every crack, and the pebbles forget their weight.
+Amber Hook, Rolling Dust). Where it stops, standing stones shoot up out of the ground all round it, leaning away from it, and none of them is ever taken back.
 On its shoulders a circle of standing stones floats, higher than any man could lift them. Behind it the dust still hangs in the air, parted in two like that day.
 Outline: a hill that leans forward, a crown of stones, one giant clear horn. Eye: honey, and the pupil is a standing stone inside its circle.
 Ring: the horn stands in a hoop of fitted stones, amber in the joints. Motif: the leaning standing stone (crown, ears, slabs, toes).
@@ -163,7 +163,10 @@ HQ = catmull(np.array(HC), 60)
 for i, (u, k_, x_) in enumerate(((.40, .92, .14), (.60, 1.12, .17), (.79, .92, .10), (.94, .66, .05))): a_ = HQ[int(u * 59)] + V(.030 * (1 - u) + .012, 0, -.02); curl(a_, a_ + V(x_ * .5, .02, -.13) * k_, a_ + V(x_ * 1.1, .09, -.29) * k_, a_ + V(x_ * 1.7, .20, -.41) * k_, .105 * k_, 1.25, 'veil2', ('dust', 'dust2') if i % 2 else ('dust2', 'dust'))
 # ================================================================ the floor bursts under it
 B('perch', 'root', [0, 0, 0]); add = lambda v, f, fn, bone, mirror=False: (STONE.append((fn, mirror)), K.parts.append(((v, f, np.full(len(v), len(STONE) - 1.)), 7, bone, mirror))); GR = ['#1b1f42', '#343c72', '#5f6aa4', '#a4add2']
-ek.ground(add, [(.425, .56), (-.425, .42), (.395, -.78), (-.395, -.58)], R=1.30, centre=(0, -.05), n=96, lift=.105, ring=.70, cols=GR, green=.7, seed=8, foot=.20, width=.040)
+ek.ground(add, [(.425, .56), (-.425, .42), (.395, -.78), (-.395, -.58)], R=1.02, centre=(0, -.05), n=70, lift=.075, ring=.66, cols=GR, green=.35, seed=8, foot=.20, width=.036)
+for i, (a, hh, w_, k_) in enumerate(((96, .30, .13, 1.0), (124, .47, .17, 1.05), (150, .34, .13, 1.12), (176, .56, .19, 1.04), (203, .38, .14, 1.12), (229, .60, .19, 1.02), (256, .33, .13, 1.06), (281, .50, .17, 1.10), (306, .27, .12, 1.0), (334, .17, .10, 1.02), (2, .12, .09, 1.06), (30, .10, .085, 1.08), (58, .13, .10, 1.10), (78, .19, .10, 1.16))):      # each one is a slab from below, still hot where it left the ground
+    a = np.radians(a); d = V(np.sin(a), 0, np.cos(a)); c = d * V(1.16, 0, 1.42) * k_ + V(0, 0, -.08); lean = .22 + .16 * np.sin(i * 2.3); up = unit(V(0, 1, 0) + d * lean); tg = unit(np.cross(up, d)); K.rock(c + up * hh * .72, np.stack([tg, up, np.cross(tg, up)], 1), (w_, hh, w_ * .58), 'perch', hewnpaint(200 + i, base=(-.02, .10 + .10 * hh), moss=.8), False, 230, seed=300 + i, tilt=8.)
+    for q in (-1, 1): b_ = c + tg * q * w_ * 1.25 + d * .05; ek.rock(add, b_ + V(0, .035, 0), w_ * .42, 'perch', seed=500 + i * 2 + q, cols=GR, green=.4, light=1.)
 ek.pebbles(add, 26, R=(.62, 1.25), y=(.04, .75), size=(.016, .052), seed=12, cols=GR, green=.5)
 # ================================================================ colour that stays on the head, pose
 MK = [K.m_head('#7f8cc8', (0, -.10, .505), (.16, .12, .14), .5), K.m_head('#0f1030', tuple(EO), (.140, .105, .140), .8)]
@@ -181,5 +184,5 @@ def amberlight(A, N, q, P):      # the light body between the stones: only the s
     m = np.zeros(len(P)); i = np.nonzero(q[:, 2] < -.10)[0]
     for a in range(0, len(i), 200000): j = i[a:a + 200000]; m[j] = smooth(.020, .008, np.abs(field(CORE, P[j]))) * smooth(-.12, -.34, q[j, 2])
     return m, 0
-wonder(K, sky='amber', window=[amberlight], colors=['#6a2212', '#ee8a1e', '#ffe6a4'], zoom=1.0, ends=[('dust', .45), ('dust2', .45)], into='light', flow=['dust', 'dust2'], trace='dust')
+wonder(K, sky='amber', window=[amberlight], colors=['#6a2212', '#ee8a1e', '#ffe6a4'], zoom=1.0, ends=[('dust', .45), ('dust2', .45)], into='light', flow=['dust', 'dust2'], trace='dust', power=tuple(lerp(HC[2], HC[3], .5)), reach=.42)
 K.save(res=.0085, tris=34000)

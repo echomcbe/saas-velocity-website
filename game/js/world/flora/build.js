@@ -39,6 +39,7 @@ export function spline(pts, n) {
 export const at = (path, t) => { const k = clamp(t) * (path.length - 1), i = Math.min(path.length - 2, Math.floor(k)); return mix3(path[i], path[i + 1], k - i); };
 export const dirAt = (path, t) => { const i = Math.min(path.length - 2, Math.floor(clamp(t) * (path.length - 1))); return norm(sub(path[i + 1], path[i])); };
 
+const MOVES = ['still', 'float', 'orbit', 'rise', 'drip', 'opens', 'face', 'spin', 'arc', 'wheel', 'burst'], GLOWS = ['steady', 'pulse', 'near', 'gust', 'flicker', 'wave'];
 export class Builder {
   constructor(seed = 1, lod = 0) {
     this.seed = seed; this.r = rng(seed); this.lod = lod; this.k = 0; this.P = []; this.N = []; this.T = []; this.A = []; this.B = []; this.K = []; this.X = []; this.I = [];
@@ -50,6 +51,18 @@ export class Builder {
   sway(y) { return this.swayAmp * Math.pow(clamp(y / this.H, 0, 1.3), this.swayPow); }
   vert(p, n, u, v, a, ao, b, em, mode, o = {}) { this.P.push(p[0], p[1], p[2]); this.N.push(n[0], n[1], n[2]); this.T.push(u, v); this.A.push(a[0], a[1], a[2], ao * 255); this.B.push(b[0], b[1], b[2], em * 255); this.K.push(mode, (o.sway ?? this.sway(p[1])) * 100, (o.flut ?? 0) * 255, ((o.ph ?? this.ph) % 1) * 255); this.X.push(o.x ?? 0, o.y ?? 0, o.z ?? 0); return this.n - 1; }
   tri(a, b, c) { this.I.push(a, b, c); }
+  // ---- plants with power: pieces that move by themselves (see material.js) ----
+  need() { if (!this.D) { this.D = []; this.W = []; } while (this.W.length < this.n * 4) { this.D.push(0, 0, 0, 0); this.W.push(0, 0, 0, 0); } }
+  /** Everything built inside fn moves as one piece. do: 'float' | 'orbit' | 'rise' | 'drip' | 'face' | 'spin' | 'arc' | 'wheel' | 'burst'; amp = metres, way or share of time; speed; ph = 0..1; glow: 'pulse' | 'near' | 'gust' | 'flicker' | 'wave'; c = centre. */
+  live(o, fn) {
+    this.need(); const s = this.n; fn(); this.need(); const e = this.n; if (e === s) return; let c = o.c; if (!c) { const a = [1e9, 1e9, 1e9], z = [-1e9, -1e9, -1e9]; for (let i = s; i < e; i++) for (let k = 0; k < 3; k++) { const v = this.P[i * 3 + k]; if (v < a[k]) a[k] = v; if (v > z[k]) z[k] = v; } c = [0, 1, 2].map((k) => (a[k] + z[k]) / 2); }
+    const ty = MOVES.indexOf(o.do ?? 'still'), g = GLOWS.indexOf(o.glow ?? 'steady'), ph = o.ph ?? this.r(); for (let i = s; i < e; i++) { if (this.W[i * 4]) { if (o.glow) this.D[i * 4 + 3] = g; continue; } for (let k = 0; k < 3; k++) this.D[i * 4 + k] = this.P[i * 3 + k] - c[k]; this.D[i * 4 + 3] = g; this.W[i * 4] = ty; this.W[i * 4 + 1] = o.amp ?? 0.2; this.W[i * 4 + 2] = o.speed ?? 1; this.W[i * 4 + 3] = ph; }
+  }
+  /** Opens and closes: fn(k) builds the shape for k = 0 closed and k = 1 open, both times with the same number of points. when: 'near' | 'night' | 'both' | 'away' | 'breath'; late = how long this piece waits, 0..1.5. */
+  opens(o, fn) {
+    this.need(); const s = this.n, i0 = this.I.length, k0 = this.k, lod = this.cols.length; fn(1); const e = this.n, open = this.P.slice(s * 3), k1 = this.k, ox = this.X.slice(s * 3); this.k = k0; const cut = () => { for (const [a, w] of [['P', 3], ['N', 3], ['T', 2], ['A', 4], ['B', 4], ['K', 4], ['X', 3]]) this[a].length = e * w; }, i1 = this.I.length; fn(0); const shut = this.P.slice(e * 3); cut(); this.I.length = i1; this.k = k1; this.cols.length = lod; if (shut.length !== open.length) throw new Error('opens: the two shapes differ'); void i0; void ox;
+    this.need(); const m = ['near', 'night', 'both', 'away', 'breath'].indexOf(o.when ?? 'near'), g = GLOWS.indexOf(o.glow ?? 'near'); for (let i = s; i < e; i++) { for (let k = 0; k < 3; k++) this.D[i * 4 + k] = open[(i - s) * 3 + k] - shut[(i - s) * 3 + k]; this.D[i * 4 + 3] = g; this.W[i * 4] = 5; this.W[i * 4 + 1] = m; this.W[i * 4 + 2] = o.speed ?? 1; this.W[i * 4 + 3] = o.late ?? 0; }
+  }
   col(x, z, r, h) { if (!this.lod) this.cols.push({ x, z, r, h }); } // solid cylinder for walking into
 
   /** Trunk, branch, root, stem. path = points, rad = number, [r0, r1] or fn(t). lobe(angle, t) shapes the cross-section. */
@@ -135,7 +148,7 @@ export class Builder {
   data() {
     const n = this.n, N = new Int8Array(n * 4), u8 = (a) => { const o = new Uint8Array(a.length); for (let i = 0; i < o.length; i++) o[i] = a[i] < 0 ? 0 : a[i] > 255 ? 255 : Math.round(a[i]); return o; }; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) N[i * 4 + k] = Math.round(clamp(this.N[i * 3 + k], -1, 1) * 127);
     let rad = 0, y0 = 1e9, y1 = -1e9; for (let i = 0; i < n; i++) { const e = this.K[i * 4] > 32.5 ? Math.hypot(this.X[i * 3], this.X[i * 3 + 1]) : 0, y = this.P[i * 3 + 1]; if (y - e < y0) y0 = y - e; if (y + e > y1) y1 = y + e; const r = Math.hypot(this.P[i * 3], this.P[i * 3 + 2]) + e; if (r > rad) rad = r; }
-    return { position: new Float32Array(this.P), normal: N, uv: new Float32Array(this.T), aA: u8(this.A), aB: u8(this.B), aK: u8(this.K), aX: new Float32Array(this.X), index: n > 65535 ? new Uint32Array(this.I) : new Uint16Array(this.I), info: { rad, tris: this.I.length / 3, y0, y1, cols: this.cols } };
+    return { position: new Float32Array(this.P), normal: N, uv: new Float32Array(this.T), aA: u8(this.A), aB: u8(this.B), aK: u8(this.K), aX: new Float32Array(this.X), ...(this.D ? (this.need(), { aD: new Float32Array(this.D), aW: new Float32Array(this.W) }) : {}), index: n > 65535 ? new Uint32Array(this.I) : new Uint16Array(this.I), info: { rad, tris: this.I.length / 3, y0, y1, cols: this.cols } };
   }
 }
 export { clamp, lerp, smooth, noise, TAU, n3 };

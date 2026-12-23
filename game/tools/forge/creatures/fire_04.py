@@ -205,5 +205,5 @@ K.coat('#3a2022', '#3a2022', '#3a2022')
 K.pose = dict(chest=[0, .05, 0], neck=[-.03, .12, 0], head=[.05, .16, .03], staR=[.05, .02, -.05], stbR=[.0, .0, -.02], staL=[-.05, .0, .09], stbL=[.02, .04, .04], tail0=[0, -.12, 0], tail1=[0, -.22, 0], palpR=[.0, .1, 0], palpL=[.12, .0, 0])
 K.h, K.hp = (lambda x, y, z: HC + V(x, y, z) * H), (lambda P: (P - HC) / H); K.hc, K.H = HC + V(0, .17, .03), .74      # the portrait takes in the eyes on their stalks
 from wonder import wonder
-wonder(K, shed=[lambda A, N, q, P: (smooth(.16, .08, np.linalg.norm(P - TOPC, axis=1)), 0, 0)], into='smoke', trace='light')      # smoke stands above the crater, he leaves a shining trail like every snail
+wonder(K, shed=[lambda A, N, q, P: (smooth(.16, .08, np.linalg.norm(P - TOPC, axis=1)), 0, 0)], into='smoke', trace='light', power=tuple(TOPC + V(0, .08, 0)), reach=.32)      # smoke stands above the crater, he leaves a shining trail like every snail
 K.alive = .10; K.save(tris=33000)

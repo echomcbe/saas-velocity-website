@@ -110,7 +110,7 @@ def mark(path, w, K=None, rec=()):
             if d[j] < size * .05: break
     src = source(w, names, bone, size, Q, ti, ids) if rec else source(w, names, bone, size)
     words = dict(v=1, sky=w['sky'] if w['window'] else None, colors=w['colors'], heart=at(c, hb), span=round(span / w['zoom'], 4), size=round(size, 3), into=w['into'], ends=bool(w['ends']), flow=bool(w['flow']), trace=w['trace'], pulse=w['pulse'], spots=spots, **({'power': src} if src else {})); node = next(q for q in g['nodes'] if 'mesh' in q); node['extras'] = {**node.get('extras', {}), 'wonder': words}; store(path, g, V)
-    print('wonder:', *[f'{k} {found[k] * 100:.1f}%' for k in found if w[k]], f'spots {len(spots)}' if spots else '', flush=True)
+    print('wonder:', *[f'{k} {found[k] * 100:.1f}%' for k in found if w[k]], f'spots {len(spots)}' if spots else '', f'power at {src[0]}' if src else '(no power= yet)', flush=True)
     for k in found:
         if w[k] and found[k] <= 0: print(f'wonder: WARNING nothing was marked for {k}, look at the place and size of your marks', flush=True)
 def source(w, names, bone, size, Q=None, ti=None, ids=None):
@@ -119,7 +119,7 @@ def source(w, names, bone, size, Q=None, ti=None, ids=None):
     if p is None: return None
     if isinstance(p, str):
         if p in names: return [p, 0., 0., 0., k]
-        if ids and p in ids: c = np.median(Q[ti == ids[p]], axis=0)
+        if ids and p in ids: m = Q[ti == ids[p]]; c = np.median(m, axis=0); c[0] *= abs(m[:, 0].min() + m[:, 0].max()) > .3 * np.ptp(m[:, 0])  # on both sides: the middle
         else: print(f'wonder: WARNING power: there is no bone and no colour called {p!r}; bones: {", ".join(names)}', flush=True); return None
     else: c = np.asarray(p, float)
     free = [i for i, q in enumerate(names) if not q.startswith(('orb', 'ring', 'veil', 'perch', 'prop', 'jaw'))]; b = min(free, key=lambda i: np.linalg.norm(bone[i] - c)); return [names[b], *[round(float(x), 4) for x in c - bone[b]], k]

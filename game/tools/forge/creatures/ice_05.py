@@ -61,9 +61,9 @@ b.cut('head', V(0, 1.565, .70), V(.050, .030, .022), .020)                      
 T0, TA = V(.034, 1.132, 1.150), unit(V(.012, .085, 1.)); b.ell('head', T0 + TA * .050, (.090, .080, .050), .035)                              # the lip that holds the tusk
 # eye: small, set low and wide like hers really is, with soft folds around it
 AT, LK = (.262, -.010, .100), unit(V(.80, .05, .58)); a_ = np.array(AT); yw = np.degrees(np.arctan2(LK[0], LK[2])); K.tilt = 4
-b.cut('head', h(*(a_ + LK * .030)), V(.090, .068, .040), .032, rot(0, yw, 4)); b.ell('head', h(*(a_ - LK * .040)), V(.078, .074, .066), .012, rot(0, yw, 0))
+b.cut('head', h(*(a_ + LK * .030)), V(.100, .084, .044), .034, rot(0, yw, 4)); b.ell('head', h(*(a_ - LK * .040)), V(.078, .074, .066), .012, rot(0, yw, 0))
 EYES['narwal'] = [(-1.06, -.24), (-.66, .20), (-.04, .42), (.58, .40), (1.10, .06), (.70, -.46), (.04, -.70), (-.62, -.58)]
-K.look('narwal', at=AT, look=tuple(LK), size=.0900, top='#2ff2a2', low='#ff4fcb', tilt=-2, lid=0, slit=.40, tall=.40, iris=(.02, -.10, .70), glow=.55)
+K.look('narwal', at=AT, look=tuple(LK), size=.0850, top='#2ff2a2', low='#ff4fcb', tilt=-2, lid=0, slit=.40, tall=.40, iris=(.02, -.10, .70), glow=.55)
 def lid(rng, off, r, d_, k, s_=1.08):
     """Folds of skin that follow the outline of the eye."""
     q = K.dec[0]; p = catmull([(*EYES['narwal'][i], 0) for i in rng], 9)[:, :2]; o = q['o'] + (q['u'] * p[:, :1] * s_ + q['v'] * (p[:, 1:] * s_ + off)) * q['z'] + q['d'] * d_
@@ -124,7 +124,7 @@ for i, (d_, r0) in enumerate(((.17, .070), (.33, .108), (.54, .150))):
 DWN = -((rot(*np.degrees(POSE['head'])) @ rot(*np.degrees(POSE['body0'])) @ rot(*np.degrees(POSE['root']))).T)[:, 1]
 CI0, CI1, CM = 44, 169, 9; ci = np.arange(CI0, CI1 + 1, 1); cs_ = (ci - CI0) / (CI1 - CI0); CHH = np.interp(cs_, [0, .10, .30, .55, .80, 1.], [.03, .30, .62, .74, .58, .22]) * (1 + .10 * np.sin(cs_ * 23)); csd = unit3(np.cross(SKT[ci], V(0, 1, 0))); cd = np.linspace(0, 1, CM); CUR = SKYT[ci][:, None] + DWN[None, None] * (CHH[:, None] * cd[None])[..., None] + csd[:, None] * ((.075 * np.sin(cs_ * 31)[:, None] + .035 * np.sin(cs_ * 67 + 1)[:, None]) * cd[None] ** .8 + .10 * cd[None] ** 2)[..., None]
 skb = lambda j: 'veil2' if j < 75 else 'veil3' if j < 120 else 'veil4'
-for i in range(3, len(ci) - 14):
+for i in range(20, len(ci) - 14):
     if K.r.uniform() > .30 + .28 * np.sin(cs_[i] * 40): continue
     L_ = K.r.uniform(.05, .11) * K.r.choice([1., 1.3, 2.4]) * (.35 + CHH[i]); needle(CUR[i, -1] - DWN * .050, DWN + V(rj(.05), 0, rj(.05)), L_ + .05, .0075 + .035 * L_, skb(ci[i]))
 # the world answers: she swims in air as in water. Under her the ground rings like a pond, and frost stands up along the rings (only for the picture; in the game she leaves light)

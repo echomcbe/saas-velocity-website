@@ -254,6 +254,6 @@ ek.pebbles(add, 20, R=(.45, .95), y=(.04, .80), size=(.012, .034), seed=19, cols
 # ================================================================ pose: pacing, both right legs swing forward together, the head stays level and high
 K.pose = dict(hips=[0, .02, .025], spine=[0, .02, -.01], chest=[0, .02, -.015], neck=[-.04, .08, 0], neck1=[-.02, .08, 0], neck2=[.02, .08, 0], neck3=[.02, .06, 0], head=[-.10, .06, .03], jaw=[.0, 0, .05], faR=[-.30, 0, 0], fbR=[-.02, 0, 0], fcR=[.18, 0, 0], fdR=[.10, 0, 0], baR=[-.26, 0, 0], bbR=[.02, 0, 0], bcR=[.06, 0, 0], bdR=[.16, 0, 0], faL=[.12, 0, 0], fbL=[.06, 0, 0], fcL=[-.02, 0, 0], fdL=[-.16, 0, 0], baL=[.12, 0, 0], bbL=[.02, 0, 0], bcL=[.04, 0, 0], bdL=[-.18, 0, 0], tail0=[.05, .10, 0], tail1=[.05, .10, 0], tail2=[-.10, 0, 0])
 from wonder import wonder
-wonder(K, flow=['fall', 'spring', lambda A, N, q, P: (smooth(.150, .095, np.hypot(P[:, 0], P[:, 1] - WY)) * smooth(.15, .10, np.abs(P[:, 2] - WZ)), 0)], shed=[lambda A, N, q, P: (smooth(BY + .30, BY + .52, P[:, 1]) * (P[:, 2] < -.20), 0)], into='sparks', trace='ripples')
+wonder(K, flow=['fall', 'spring', lambda A, N, q, P: (smooth(.150, .095, np.hypot(P[:, 0], P[:, 1] - WY)) * smooth(.15, .10, np.abs(P[:, 2] - WZ)), 0)], shed=[lambda A, N, q, P: (smooth(BY + .30, BY + .52, P[:, 1]) * (P[:, 2] < -.20), 0)], into='sparks', trace='light', power=tuple(SPR + V(0, .14, -.02)), reach=.42)
 print('hard tris', sum(len(q[0][1]) * (1 + bool(q[3])) for q in K.parts), 'parts', len(K.parts))
 K.save(res=.0085, tris=36000)

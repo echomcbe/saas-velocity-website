@@ -256,13 +256,13 @@ def sproutx(x, z_, L_, sg, face):  # a strange sprout that curls up where venom 
     t = np.linspace(0, 1, 40); fi = PI2 / 4 + sg * PI2 * 1.35 * np.clip((t - .30) / .70, 0, 1) ** 1.5; dx = np.cumsum(np.c_[np.cos(fi), np.sin(fi)] * (L_ * 2.6 / 40 * (1 - .78 * t))[:, None], 0); ax = V(np.cos(face), 0, -np.sin(face)); C = V(x, -.004, z_) + ax * dx[:, :1] + V(0, 1, 0) * dx[:, 1:]; Rr = Rmx(*K.pose.get('root', [0, 0, 0])).T; C2 = C @ Rr.T; tubex(C2, L_ * np.interp(t, [0, .2, .9, 1], [.085, .062, .032, .044]), 'perch')
     for j, s2 in ((6, 1), (10, -1), (14, 1), (18, -1)): d_ = unit(ax * s2 + V(0, .5, 0)) @ Rr.T; q = C2[j]; tt = np.linspace(0, 1, 5); tubex(q + d_ * (tt * L_ * .20)[:, None], L_ * .034 * (1 - .96 * tt), 'perch', .42, .66, 5)
     for s2 in (1, -1): d_ = unit(ax * .8 * s2 + V(0, .55, 0) + np.cross(ax, V(0, 1, 0)) * .45 * s2) @ Rr.T; leafx(C2[4], d_, L_ * .72, L_ * .17, V(0, 1, .4), 'perch')
-STEM, LEAF, X_LINE = ['#2a1850', '#4a2688', '#7d38d0', '#b8ff4a'], ['#2a1850', '#4a2688', '#7d38d0'], hexc('#c79bff'); MIST, MISTA = ['#e6ff8a', '#b4f55a', '#7fdc6a', '#a78af0', '#c79bff'], .80
-for i, L_ in ((1, .20), (2, .24), (3, .28), (4, .26), (5, .30)):  # warm breath that slips out at the necks of the flasks and curls up
-    a = J[i]; sd = 1 if i % 2 else -1; wispx([a + V(.05 * sd, .03, 0), a + V(.085 * sd, .08 + .1 * L_, -.01), a + V(.055 * sd, .06 + .45 * L_, -.03), a + V(.10 * sd, .05 + .75 * L_, -.045), a + V(.06 * sd, .05 + 1.1 * L_, -.05)], [.018, .036, .046, .050, .030], f'tail{i}', i * .9)
+STEM, LEAF, X_LINE = ['#2a1850', '#4a2688', '#7d38d0', '#b8ff4a'], ['#2a1850', '#4a2688', '#7d38d0'], hexc('#c79bff'); MIST, MISTA = ['#f0ffa0', '#c4f86a', '#92e870', '#b49cf6', '#d0aaff'], 1.
+for i, L_ in ((1, .30), (2, .36), (3, .42), (4, .42), (5, .50)):  # warm breath that slips out at the necks of the flasks and curls up
+    a = J[i]; sd = 1 if i % 2 else -1; wispx([a + V(.05 * sd, .03, 0), a + V(.085 * sd, .08 + .1 * L_, -.01), a + V(.055 * sd, .06 + .45 * L_, -.03), a + V(.10 * sd, .05 + .75 * L_, -.045), a + V(.06 * sd, .05 + 1.1 * L_, -.05)], [.024, .056, .076, .082, .046], f'tail{i}', i * .9)
 q_ = e_[-1] - V(0, r_ * 2.95, 0); y0 = posed('tail5', q_)[1]; y = .075
-for k in range(4): dropx(q_ - V(0, y, 0), .0165 - .0018 * k, 'tail5', 1.8, n=7, m=8); y += .075 + .022 * k
-g0 = posed('tail5', q_) * V(1, 0, 1); puddlex(toperch(g0), .115, 2.); puddlex(toperch(g0 + V(-.20, 0, .10)), .045, 5.); puddlex(toperch(g0 + V(.15, 0, .16)), .034, 8.)
-for sd, x in ((.4, .02), (2.3, -.05)): wispx([toperch(g0 + V(x, .01, 0)), toperch(g0 + V(x + .05, .09, .01)), toperch(g0 + V(x - .02, .17, .0)), toperch(g0 + V(x + .04, .26, -.02))], [.045, .050, .046, .026], 'perch', sd)
+for k in range(2): dropx(q_ - V(0, y, 0), .0165 - .0018 * k, 'tail5', 1.8, n=7, m=8); y += .075 + .022 * k
+for x, z_, R_, sd in ((-.30, 1.04, .115, 2.), (-.50, .90, .044, 5.), (-.10, 1.16, .036, 8.), (.72, .84, .062, 3.)): puddlex(V(x, 0, z_), R_, sd)  # where the sting has been
+for x, z_, k, sd in ((-.30, 1.04, 1., .4), (-.34, 1.02, .8, 2.3), (.72, .84, .6, 1.2)): wispx([V(x, .01, z_), V(x + .05 * k, .08 * k, z_), V(x - .03 * k, .15 * k, z_ - .01), V(x + .03 * k, .24 * k, z_ - .02)], [.05 * k, .055 * k, .05 * k, .026 * k], 'perch', sd)
 from wonder import wonder
 wonder(K, power='tail5', trace='bubbles', colors=['#53308c', '#8cec1c', '#eaffb0'])
 K.save(res=.0068, tris=52000, head_tex=1.6)

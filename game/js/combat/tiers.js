@@ -14,12 +14,12 @@ export const TIERS = [
   { tier: 6, level: 26, life: 0.87, harm: 0.94, speed: 1.00, read: 1.10, gap: 1.13, chain: 3, strings: 3, dangers: 2, every: 14.5, phases: 3, meter: 0.98, rage: 395 },
   { tier: 7, level: 30, life: 0.94, harm: 1.04, speed: 1.02, read: 1.08, gap: 1.10, chain: 3, strings: 3, dangers: 2, every: 14, phases: 4, meter: 1.02, rage: 390 },
   { tier: 8, level: 34, life: 1.01, harm: 1.37, speed: 1.03, read: 1.06, gap: 1.06, chain: 3, strings: 3, dangers: 2, every: 13.5, phases: 4, meter: 1.06, rage: 385 },
-  { tier: 9, level: 38, life: 1.09, harm: 1.46, speed: 1.05, read: 1.04, gap: 1.03, chain: 4, strings: 4, dangers: 2, every: 13, phases: 4, meter: 1.1, rage: 380 },
-  { tier: 10, level: 42, life: 1.16, harm: 1.52, speed: 1.06, read: 1.01, gap: 1.00, chain: 4, strings: 4, dangers: 3, every: 12.5, phases: 4, meter: 1.14, rage: 375 },
-  { tier: 11, level: 45, life: 1.22, harm: 1.62, speed: 1.08, read: 0.99, gap: 0.96, chain: 4, strings: 4, dangers: 3, every: 12, phases: 4, meter: 1.18, rage: 370 },
-  { tier: 12, level: 48, life: 1.26, harm: 1.70, speed: 1.09, read: 0.97, gap: 0.93, chain: 4, strings: 5, dangers: 3, every: 11.5, phases: 4, meter: 1.22, rage: 365 }, // the last guardian
-  { tier: 13, level: 52, life: 1.30, harm: 1.66, speed: 1.11, read: 0.94, gap: 0.89, chain: 5, strings: 5, dangers: 3, every: 11, phases: 5, meter: 1.26, rage: 360 }, // the hidden second legendaries, up to tier 14
-  { tier: 14, level: 56, life: 1.33, harm: 1.64, speed: 1.12, read: 0.92, gap: 0.86, chain: 5, strings: 5, dangers: 3, every: 10.5, phases: 5, meter: 1.3, rage: 360 },
+  { tier: 9, level: 38, life: 1.09, harm: 1.49, speed: 1.05, read: 1.04, gap: 1.03, chain: 4, strings: 4, dangers: 2, every: 13, phases: 4, meter: 1.1, rage: 380 },
+  { tier: 10, level: 42, life: 1.16, harm: 1.58, speed: 1.06, read: 1.01, gap: 1.00, chain: 4, strings: 4, dangers: 3, every: 12.5, phases: 4, meter: 1.14, rage: 375 },
+  { tier: 11, level: 45, life: 1.22, harm: 1.72, speed: 1.08, read: 0.99, gap: 0.96, chain: 4, strings: 4, dangers: 3, every: 12, phases: 4, meter: 1.18, rage: 370 },
+  { tier: 12, level: 48, life: 1.26, harm: 1.84, speed: 1.09, read: 0.97, gap: 0.93, chain: 4, strings: 5, dangers: 3, every: 11.5, phases: 4, meter: 1.22, rage: 365 }, // the last guardian
+  { tier: 13, level: 52, life: 1.30, harm: 1.81, speed: 1.11, read: 0.94, gap: 0.89, chain: 5, strings: 5, dangers: 3, every: 11, phases: 5, meter: 1.26, rage: 360 }, // the hidden second legendaries, up to tier 14
+  { tier: 14, level: 56, life: 1.33, harm: 1.80, speed: 1.12, read: 0.92, gap: 0.86, chain: 5, strings: 5, dangers: 3, every: 10.5, phases: 5, meter: 1.3, rage: 360 },
   { tier: 15, level: 60, life: 3.05, harm: 4.10, speed: 1.16, read: 0.88, gap: 0.8, chain: 5, strings: 6, dangers: 3, every: 10, phases: 3, meter: 1.7, rage: 620 }, // Aeonyx, the Creator: a step of its own above the curve. Three awakened rings, six to nine minutes. His fight is written in aeonyx.js
 ];
 const rows = {};

@@ -1,4 +1,5 @@
 """SKY 1. STRATALON, the king who has two cloudbanks for arms.
+Power: the space between his open wings, there he holds back the wind until it stands over his head like a full sail, with storms charging under the wing tips, Crown Wind.
 
 One idea: he is weather in the shape of an eagle. Near the body his wings are feathers; further out nobody could say where the feather ends and the cloud begins, and the long fingers fray into white mist.
 Real animal, still readable at once: a sea eagle, by the hooked beak, the shelf of a brow, the plank-broad wings and the great feet. Everything else is invented.
@@ -10,6 +11,7 @@ Motif: the billow. Big in the wings, medium in the collar, small in the storms.
 Colour: night blue, noon blue, white, rose on the edges; lamp gold is the one accent and it is all light."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
+from skywind import Air
 GLOW = '#8fc4ff'
 PI = np.pi; pch = lambda x, y: PchipInterpolator(x, np.asarray(y, float))
 PROF = {k: pch(*v) for k, v in dict(
@@ -118,6 +120,7 @@ for n_, q, rim in (('prim', ['#3f8cec', '#9ccbff', WHITE, WHITE], '#ffffff'), ('
 K.pals['wind'].update(c=['#dfeaff', WHITE, WHITE, WHITE], tip=(GOLD, .84)); K.pals['crest'].update(c=[WHITE, WHITE, '#fff0c0', '#ffd468', '#ffb42e'], glow=(0, .55)); K.pals['claw'].update(c=['#ffb42e', '#ffd468', '#fff0c0'], glow=(.15, .55)); K.pals['gape'].update(c=['#ee8f2c', '#ffb648', '#ffd98c']); K.pals['brow'].update(c=['#0c1340', '#152566', '#234698', '#3a78d8'])
 for n_, q, g in (('dusk0', ['#ff9d2e', '#ffc23a', '#ffe27a'], .55), ('dusk1', ['#ffc23a', '#ffe27a', '#fff3c4'], .35), ('dusk2', ['#ffe3a0', '#fff6dc', WHITE], .14)): K.pals[n_].update(c=q, glow=g)
 pal('cloud', [WHITE], rough=.8); K.pals['cloud']['cloud'] = 1; pal('collar', [WHITE], rough=.8); K.pals['collar']['cloud'] = 1; pal('storm', ['#33368c'], rough=.8); K.pals['storm']['storm'] = 1; pal('lamp', ['#fff3c0', '#ffd468'], glow=1., rough=.4); pal('bolt', ['#ffffff', '#ffffff', '#c9c4ff'], glow=1., rough=.4)
+AIR = Air(K, ('#ffffff', '#e2eeff', '#bcd4fb', '#ffc9cf'), glow=.12)
 # ---- body: broad keel chest, short back, strong hips. Leaning back on the air, wings braking
 PIT = 27; c = V(0, 1.05, 0); R_ = rot(-PIT); fw, up = R_ @ V(0, 0, 1), R_ @ V(0, 1, 0); H = .97; hc = V(0, 1.69, .635); K.H, K.hc, K.S, K.L = H, hc, 1.2, .5
 N0, N1 = c + fw * .33 + up * .10, V(0, 1.475, .455); T0 = c - fw * .54 + up * .03; K.nk, K.nb, K.tail = [N0, N1], N0, [T0, T0 - fw * .3]
@@ -288,7 +291,11 @@ for sg in (1, -1):
     for i, s_ in enumerate((-.45, -.15, .15, .45, .75)):
         for v in (-.10, -.035, .03, .095, .16): o = root(0) + (root(.2) - root(0)) * s_ + wdir(.05) * (v + .03 * (i % 2)); p, n = K.hit(o, wn(.05) * sg, .45); K.hug(p, wdir(.06) + V(.15, 0, 0), n, .135, .046, 'lcov', 'chest' if s_ < .1 else 'waR', 'cov', .008, .012, .16, nx=3)
 B('ring1', 'chest', RO); billow([(round_(PI * i / 9, .285) + ax * .012 * np.sin(i), (.080, .064, .074, .068)[i % 4], .0) for i in range(10)], 'ring1', 'collar', 3000, .010, np.random.default_rng(11), 5)
-for i in range(11): a = 2 * PI * (i + .25) / 11; o = round_(a, .43) + ax * (.030 * np.sin(2 * a) + .02); K.ball(o, .0135 if i % 3 else .0175, 'lamp', B(f'orb{i}', 'chest', o), mirror=False)
+for i in range(11): a = 2 * PI * (i + .25) / 11; o = round_(a, .43) + ax * (.030 * np.sin(2 * a) + .02); AIR.bead(o, .0135 if i % 3 else .0175, 'lamp', B(f'orb{i}', 'chest', o))
+# ---- the wind he holds back: it stands between the open wings like a full sail, three broad arches over his head, ready for Crown Wind
+WO = V(0, 1.52, -.20)
+for i, (R, sp, w, z_, e_) in enumerate(((.86, 50, .115, .10, .06), (1.16, 47, .130, .02, .08), (1.47, 42, .135, -.10, .12))):
+    a_ = rad(np.linspace(-sp, sp, 90)); rd = np.stack([np.sin(a_), np.cos(a_), 0 * a_], 1); bulge = np.cos(a_ / rad(sp) * PI / 2); AIR.bone('veilW', 'chest', WO); AIR.band(WO + rd * (R * np.array([1.06, .92, 1.]))  + V(0, 0, 1) * (z_ + .34 * bulge ** 1.2)[:, None], rd * .75 + V(0, 0, -.65), np.array([.02, .60, .92, 1., .92, .60, .02]) * w, 'veilW', e0=e_, e1=.42 + .03 * i, edge=.55, streaks=3., sway=.06, fold=.10, arc=.36, ends=(.05, .05), nx=11, m=100, seed=.5)
 # ---- trousers and talons
 for A_, B_, bn, rows, k, L_, w, bk in ((LEG[0], LEG[1], 'baR', (.05, .26, .47, .68, .88, 1.05), 12, .185, .043, -.22), (LEG[1], LEG[2], 'bbR', (.12, .25, .38, .51, .64, .77), 11, .175, .034, -.50)):
     for i, t in enumerate(rows):
@@ -310,5 +317,5 @@ def step(sw):
 K.pose = dict(spine=[.04, .0, 0], neck=[.02, .08, 0], head=[.05, .12, .03], **dict(zip(('baR', 'bbR', 'bcR', 'bdR'), step(.12))), **dict(zip(('baL', 'bbL', 'bcL', 'bdL'), step(-.30))))
 K.alive = .05; 
 from wonder import wonder
-wonder(K, ends=[('cloud', .72), ('stream', .74), ('tail', .80)], into='mist', shed=['collar'], trace='mist', colors=['#2c62b0', '#ffc2bd', '#ffffff'])
+wonder(K, ends=[('cloud', .72), ('stream', .74), ('tail', .80), AIR.fade], into='mist', shed=['collar'], trace='mist', colors=['#2c62b0', '#ffc2bd', '#ffffff'])
 K.save(tris=42000)

@@ -22,6 +22,25 @@ export class Site {
   gather(x, z, R) { const l = this.local || (this.local = []), f = this.flat || (this.flat = []), P = this.land?.patches; l.length = f.length = 0; for (const c of this.cleared) if (Math.abs(c[0] - x) < R + c[2] && Math.abs(c[1] - z) < R + c[2]) l.push(c); if (P) for (const p of P.values()) if (Math.abs(p.x - x) < R + p.r && Math.abs(p.z - z) < R + p.r) f.push(p); return l.length + f.length; }
   /** Inside a circle that was emptied for building, or (plants only) on ground that was levelled. */
   isClear(x, z, grass = false) { for (const c of this.local) if ((x - c[0]) * (x - c[0]) + (z - c[1]) * (z - c[1]) < c[2] * c[2]) return true; if (!grass) for (const p of this.flat) if ((x - p.x) * (x - p.x) + (z - p.z) * (z - p.z) < p.r * p.r) return true; return false; }
+  /** Reads built.bin (made by bake_built.mjs): for every square metre with floors, walls or doorways the lowest built thing above the ground (low half byte, half metres, 15 = free) and the highest (high half byte, metres). */
+  setBuilt(u8) { const d = new DataView(u8.buffer, u8.byteOffset), n = d.getUint32(0, true), m = (this.built = new Map()); for (let i = 0; i < n; i++) m.set((u8[4 + i * 5] * 2048 + d.getInt16(5 + i * 5, true) + 1024) * 2048 + d.getInt16(7 + i * 5, true) + 1024, u8.subarray(4 + n * 5 + i * 256, 260 + n * 5 + i * 256)); }
+  tile(l, i, j) { return this.built?.get((l * 2048 + i + 1024) * 2048 + j + 1024); }
+  builtAt(l, x, z) { x = Math.floor(x); z = Math.floor(z); const t = this.tile(l, x >> 4, z >> 4); return t ? t[(z & 15) * 16 + (x & 15)] : 15; }
+  /** Is anything built inside this circle, lower than `h` metres and reaching higher than `from`? */
+  hits(l, x, z, r, h, from = -1) {
+    if (!this.built) return false; const x0 = Math.floor(x - r), x1 = Math.floor(x + r), z0 = Math.floor(z - r), z1 = Math.floor(z + r), r2 = r * r;
+    for (let tj = z0 >> 4; tj <= z1 >> 4; tj++) for (let ti = x0 >> 4; ti <= x1 >> 4; ti++) { const t = this.tile(l, ti, tj); if (!t) continue; const a = Math.max(x0, ti * 16), b = Math.min(x1, ti * 16 + 15), c = Math.max(z0, tj * 16), d = Math.min(z1, tj * 16 + 15); for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) { const v = t[(j & 15) * 16 + (i & 15)], lo = v & 15; if (lo === 15 || lo * 0.5 >= h || v >> 4 <= from) continue; const dx = Math.max(i - x, 0, x - i - 1), dz = Math.max(j - z, 0, z - j - 1); if (dx * dx + dz * dz <= r2) return true; } } return false;
+  }
+  /** Metres from here to the edge of the nearest road, measured on its true line. */
+  line(l, x, z) {
+    if (!this.land) return 99; if (!this.lines) { this.lines = new Map(); for (const r of Y.ROADS) for (let i = 0; i < r.pts.length - 1; i++) { const [ax, az] = r.pts[i], [bx, bz] = r.pts[i + 1], cave = r.cave > 0 && i >= r.cave ? 2 : 0, s = [ax, az, bx - ax, bz - az, r.w / 2], R = r.w / 2 + 12; for (let b = Math.floor((Math.min(az, bz) - R) / 32); b <= Math.floor((Math.max(az, bz) + R) / 32); b++) for (let a = Math.floor((Math.min(ax, bx) - R) / 32); a <= Math.floor((Math.max(ax, bx) + R) / 32); a++) { const k = (cave * 1024 + a + 512) * 1024 + b + 512; let q = this.lines.get(k); if (!q) this.lines.set(k, (q = [])); q.push(s); } } }
+    const q = this.lines.get((l * 1024 + Math.floor(x / 32) + 512) * 1024 + Math.floor(z / 32) + 512); let d = 12; if (q) for (const s of q) { const t = clamp(((x - s[0]) * s[2] + (z - s[1]) * s[3]) / (s[2] * s[2] + s[3] * s[3] || 1)), e = Math.hypot(x - s[0] - s[2] * t, z - s[1] - s[3] * t) - s[4]; if (e < d) d = e; } return d;
+  }
+  /** May this plant stand here? Never on floors, paving, roads, bridges, in walls and doorways; crowns do not grow into roofs. R = crown or body radius, h = height. */
+  fits(l, type, x, z, R, h) {
+    const tree = type === 'tree', body = tree ? clamp(0.25 * R + 0.5, 0.8, 3.2) : type === 'rock' ? 0.9 * R + 0.3 : Math.min(1.6, 0.8 * R) + 0.1; if (this.hits(l, x, z, body, h)) return false; if (tree && this.hits(l, x, z, 0.8 * R, h * 0.95, h * 0.32)) return false;
+    return l === 1 || this.line(l, x, z) > (tree ? 0.12 * R + 0.8 : type === 'rock' ? 0.8 * R + 0.3 : h > 0.7 ? Math.min(1.4, R) : 0);
+  }
   height(x, z) { return this.land ? this.land.height(x, z) : this.w.heightAt(x, z); }
   slope(x, z, o, e = 1.6) { const a = this.height(x - e, z), b = this.height(x + e, z), c = this.height(x, z - e), d = this.height(x, z + e), nx = (a - b) / (2 * e), nz = (c - d) / (2 * e), l = 1 / Math.sqrt(nx * nx + nz * nz + 1); o.nx = nx * l; o.ny = l; o.nz = nz * l; o.st = 1 - l; }
   /** Everything about a point on the open land. */

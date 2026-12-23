@@ -44,6 +44,8 @@ class Roof(Beast):
         """Pale glaze on face and hands, a lantern for a body, a cord of light for a tail."""
         c, h, r, e = super()._skin(P, N); A = abx(P); q = hq(P); n1 = noise3(A, 30., 2) - .5; c = c * (1 + .10 * n1)[:, None]; r = r * 0 + .42
         l, i, _ = cracks(A, .020, 7, .4, .05); hd = smooth(-.10, .02, q[:, 2]) * (A[:, 1] > .90); c = c * (1 - .07 * l * hd - .13 * l * (1 - hd) + .10 * (i - .5) * (1 - hd))[:, None]
+        ck = hd * smooth(.44, .30, q[:, 2]) * smooth(1.0, 1.35, np.linalg.norm((q - V(*EO)) / V(.135, .125, .135), axis=1)) * smooth(-.36, -.24, q[:, 1]); l2, i2, d2 = cracks(A * V(1., 1.25, .85), .0165, 11, .22, .13); dm = smooth(.02, .55, d2)      # fine stone scales on the cheek, each with its own shade, a few with gold in the seam
+        sc = mix(X('#8fcdb0'), X('#f4fbe6'), np.clip(.25 + .75 * i2, 0, 1)); c = mix(c, c * .55 + sc * .45, ck * .85); c = c * (1 + ck * (.10 * dm - .06))[:, None]; c = mix(c, X('#5fa98c'), l2 * ck * .62); gs = l2 * ck * smooth(.60, .72, noise3(A, 11., 2)); c = mix(c, X('#ffb84a'), gs * .9); e = e + X('#ff9a2e') * (gs * .35)[:, None]; h = h + ck * .0021 * dm; r = r + ck * .12
         cl, hl, el = lantern(P, A, N); m = smooth(.012, .004, field(CORE, P)) * smooth(-.30, -.24, A[:, 2]) * (1 - smooth(.90, .935, A[:, 1])); c = mix(c, cl, m); h = h * (1 - m) + hl * m; e = e * (1 - m)[:, None] + el * m[:, None]
         t = smooth(-.235, -.30, A[:, 2]) * (A[:, 1] < .62); rb = np.abs(((A[:, 2] / .030 + .15 * A[:, 0]) % 1) - .5) * 2; ct = mix(X('#ffc65a'), X('#d8661a'), smooth(.0, 1.1, -N[:, 1] + .4 * smooth(.6, 1., rb))); roll = smooth(-1.44, -1.52, A[:, 2]); lo = np.maximum(smooth(.10, -.35, N[:, 1]), roll); ct = mix(ct, X('#0b3d34'), lo); c = mix(c, ct, t); e = e * (1 - t)[:, None] + ct * (t * (1 - lo) * (.75 - .45 * smooth(.6, 1., rb)) * (1 - roll))[:, None]; h = h + t * .003 * (1 - rb)
         dn = np.linalg.norm((q - V(*NOS)) / V(.018, .013, .020), axis=1); c = c * lerp(.15, 1., smooth(.8, 1.25, dn))[:, None]
@@ -209,5 +211,5 @@ P_ = dict(spine=[.02, .02, 0], chest=[.03, .03, 0], neck=[.06, -.02, 0], head=[.
 for i in range(NT): Gi = ry(YW[:i + 1].sum()); P_[f'tail{i}'] = eul(Gi @ G_.T); G_ = Gi
 K.pose = P_; print('tile tris', NTILE[0], 'hard tris', sum(len(q[0][1]) * (1 + bool(q[3])) for q in K.parts), 'parts', len(K.parts))
 from wonder import wonder
-wonder(K, trace='dust')      # its own glow, the turning roofs and the circling tiles are the magic; its steps leave lamplight
+wonder(K, trace='dust', power=(.338, .880, .470), reach=.26)      # its own glow, the turning roofs and the circling tiles are the magic; its steps leave lamplight
 K.save(res=.0056, tris=40000)

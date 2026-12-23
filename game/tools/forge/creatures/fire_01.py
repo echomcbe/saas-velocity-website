@@ -159,5 +159,5 @@ def sheet_paint(r, u, t, n, P):
     lb = smooth(.70, .87, d); ir = mix(ir, X('#2a060a'), lb); sl = smooth(.022, -.014, sd) * (np.abs(ey) < .75); ir = mix(ir, X('#120305'), sl); ie = ie * (1 - lb) * (1 - sl); eye = smooth(.925, .895, d); g = mix(g, ir, eye); lit = np.maximum.reduce([rg, eye * ie, o1 * .55 * hot + o1 * .25])
     return g, -.002 * vn - .001 * v2, t * 0 + .60, g * (lerp(.10, .40, smooth(.1, 1., t)) * (1 - bg) * (1 - .5 * vn) + .58 * lit)[:, None]
 from wonder import wonder
-wonder(K, trace='sparks')
+wonder(K, trace='sparks', power=tuple(h(0, -.075, .42)), reach=.34)
 K.done(out, tex, skin_paint, hard_paint, sheet_paint, res=.0070, tris=100000)

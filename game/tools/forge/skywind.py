@@ -29,15 +29,15 @@ class Air:
     def _add(s, v, f, t, x, e, bone, pal, mirror):
         s.K.parts.append(((v, f, np.c_[np.clip(t, 0, 1) * .9995 + 2 * s.K.T(pal), x]), 8, bone, mirror)); s.P.append(v); s.E.append(e); s.tree = None
         if mirror: s.P.append(v * np.array([-1., 1, 1])); s.E.append(e)
-    def band(s, C, side, width, bone, e0=.05, e1=.34, edge=.60, arc=.30, streaks=3.5, sway=.20, fold=.09, m=None, nx=11, ends=(.16, .22), seed=0., closed=False, mirror=False, pal='wind_', col=None):
+    def band(s, C, side, width, bone, e0=.05, e1=.34, edge=.60, arc=.30, streaks=3.5, sway=.20, fold=.09, twist=0, m=None, nx=11, ends=(.16, .22), seed=0., closed=False, mirror=False, pal='wind_', col=None):
         """C: the way of the wind (any number of points). side: which way its width lies, one vector or one per point. width: half width in metres, a number or a list along the way.
         It is one unbroken cloth of air with long folds. e0: how gone the crests of the folds are (.05 solid, .3 a breath), e1: the valleys between them, edge: where across the width the fade to nothing begins.
-        ends: how much of the length fades in and out. arc: how much the sheet is hollowed, fold: how deep the folds are, streaks: twice their number."""
+        twist: how often the folds wind round the sheet along the way, whole numbers for a closed ring. ends: how much of the length fades in and out. arc: how much the sheet is hollowed, fold: how deep the folds are, streaks: twice their number."""
         C = np.asarray(C, float); L = np.linalg.norm(np.diff(C, axis=0), axis=1).sum(); m = m or int(np.clip(L / .045, 24, 200)); src = np.linspace(0, 1, len(C)); l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))] / L; t = np.linspace(0, 1, m); D = np.asarray(side, float); D = np.tile(D, (len(C), 1)) if D.ndim == 1 else D
         C2 = resample(C, m); D = np.stack([np.interp(t, l, D[:, k]) for k in range(3)], 1); T = np.gradient(C2, axis=0)
         if closed: T[0] = T[-1] = C2[1] - C2[-2]
         T = un(T); D = un(D - T * (D * T).sum(1)[:, None]); n = un(np.cross(T, D)); W = np.full(m, float(width)) if np.isscalar(width) else pch(np.linspace(0, 1, len(width)), width)(t); X = np.linspace(-1, 1, nx)
-        u = t * L; fo = np.stack([.5 + .5 * np.cos(2 * PI * (streaks * x * .5 + seed + sway * np.sin((2 * PI * t if closed else u * 1.7) + seed * 9))) for x in X])
+        u = t * L; fo = np.stack([.5 + .5 * np.cos(2 * PI * (streaks * x * .5 + seed + twist * t + sway * np.sin((2 * PI * t if closed else u * 1.7) + seed * 9))) for x in X])
         G = np.stack([C2 + D * (W * x)[:, None] + n * (W * (arc * (.5 - x * x) + fold * (fo[i] - .5)))[:, None] for i, x in enumerate(X)]); E = lerp(e1, e0, fo ** 1.7); E = E + (1.03 - E) * smooth(edge, 1., np.abs(X))[:, None]
         if not closed: g = np.maximum(smooth(ends[0], 0, t), smooth(1 - ends[1], 1, t)); E = E + (1.05 - E) * g[None]
         E = np.clip(E, .03, 1.); a = nx; f = np.array([q for i in range(a - 1) for j in range(m - 1) for q in ([i * m + j, (i + 1) * m + j, i * m + j + 1], [(i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1])])
@@ -47,13 +47,15 @@ class Air:
         """A ring of air standing round o. flare: 0 = a wall, 1 = a flat disc. turn: how far round it goes, its ends fade out into each other."""
         o, axis = np.asarray(o, float), un(np.asarray(axis, float)); a0 = un(np.cross(axis, (0, 0, 1.) if abs(axis[2]) < .9 else (1., 0, 0))); a1 = np.cross(axis, a0); s.bone(bone, parent, o)
         if mirror: s.bone(bone[:-1] + 'L', parent[:-1] + 'L' if parent[-1] == 'R' else parent, o * np.array([-1., 1, 1]))
-        a = start + 2 * PI * turn * np.linspace(0, 1, 160); r = a0 * np.cos(a)[:, None] + a1 * np.sin(a)[:, None]; k.setdefault('ends', (.30, .30)); q = np.linspace(-.5, .5, 160) * (turn - 1 + .12)
-        return s.band(o + r * (R * (1 + wob * np.sin(3 * a)))[:, None] + axis * (q * width * 1.6)[:, None], axis * (1 - flare) + r * flare, width, bone, mirror=mirror, m=m, **k)
+        a = start + 2 * PI * turn * np.linspace(0, 1, 160); r = a0 * np.cos(a)[:, None] + a1 * np.sin(a)[:, None]; cl = turn == 1
+        if cl: k.setdefault('twist', 1); k.setdefault('sway', .10); q = np.zeros(160)
+        else: k.setdefault('ends', (.30, .30)); q = np.linspace(-.5, .5, 160) * (turn - 1 + .12)
+        return s.band(o + r * (R * (1 + wob * np.sin((2 if cl else 3) * a)))[:, None] + axis * (q * width * 1.6)[:, None], axis * (1 - flare) + r * flare, width, bone, mirror=mirror, m=m, closed=cl, **k)
     def cyclone(s, o, down, R, h, bone, parent, n=3, mirror=True, e0=.08, **k):
         """A small whirlwind that hangs from o: n turning rings, wide above, a tail below. bone: name without number and side."""
         o, down = np.asarray(o, float), un(np.asarray(down, float)); side = un(np.cross(down, (0, 0, 1.)))
         for i in range(n):
-            q = i / max(1, n - 1); r = R * (1 - .72 * q ** .8); w = h / n * .80 * (1 - .18 * q); s.ring(o + down * h * (q * .86) + side * R * .12 * np.sin(q * 3.2), -down, r, w, f'{bone}{i + 1}' + ('R' if mirror else ''), parent, flare=.42 - .12 * q, turn=1.22, start=2.1 * i, mirror=mirror, e0=e0 + .05 * q, streaks=2.4, seed=.37 * i, nx=9, m=44, **k)
+            q = i / max(1, n - 1); r = R * (1 - .74 * q ** .85); w = h / n * .56 * (1 - .10 * q); s.ring(o + down * h * (q * .84) + side * R * .22 * np.sin(q * 3.4), -down + side * .16 * (-1) ** i, r, w, f'{bone}{i + 1}' + ('R' if mirror else ''), parent, flare=.34 - .10 * q, mirror=mirror, e0=e0 + .02 * q, streaks=2.2, seed=.37 * i, nx=9, m=40, **k)
     def wisp(s, o, d, wind, L, w, bone, n=3, mirror=True, seed=0., e0=.05, e1=.40, pal='puff_', **k):
         """A soft cloud that grows out of a point: n short broad sheets that start along d and are bent over by the wind."""
         o, d, wind = np.asarray(o, float), un(np.asarray(d, float)), un(np.asarray(wind, float)); a0 = un(np.cross(d, wind + (.01, .02, .03))); t = np.linspace(0, 1, 24)

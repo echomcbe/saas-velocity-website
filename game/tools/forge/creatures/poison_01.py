@@ -191,7 +191,7 @@ def sproutx(x, z_, L_, sg, face):  # a strange sprout that curls up where venom 
     t = np.linspace(0, 1, 40); fi = PI2 / 4 + sg * PI2 * 1.35 * np.clip((t - .30) / .70, 0, 1) ** 1.5; dx = np.cumsum(np.c_[np.cos(fi), np.sin(fi)] * (L_ * 2.6 / 40 * (1 - .78 * t))[:, None], 0); ax = V(np.cos(face), 0, -np.sin(face)); C = V(x, -.004, z_) + ax * dx[:, :1] + V(0, 1, 0) * dx[:, 1:]; Rr = Rmx(*K.pose.get('root', [0, 0, 0])).T; C2 = C @ Rr.T; tubex(C2, L_ * np.interp(t, [0, .2, .9, 1], [.085, .062, .032, .044]), 'perch')
     for j, s2 in ((6, 1), (10, -1), (14, 1), (18, -1)): d_ = unit(ax * s2 + V(0, .5, 0)) @ Rr.T; q = C2[j]; tt = np.linspace(0, 1, 5); tubex(q + d_ * (tt * L_ * .20)[:, None], L_ * .034 * (1 - .96 * tt), 'perch', .42, .66, 5)
     for s2 in (1, -1): d_ = unit(ax * .8 * s2 + V(0, .55, 0) + np.cross(ax, V(0, 1, 0)) * .45 * s2) @ Rr.T; leafx(C2[4], d_, L_ * .72, L_ * .17, V(0, 1, .4), 'perch')
-STEM, LEAF, X_LINE = ['#22083e', '#5a1888', '#b81e8a', '#c8f04a'], ['#22083e', '#560f70', '#a01c88'], hexc('#c9ec62'); MIST, MISTA = ['#ff8ad8', '#e060d8', '#b45cf6', '#7a3cd8', '#5a2ab0'], .62
+STEM, LEAF, X_LINE = ['#22083e', '#5a1888', '#b81e8a', '#c8f04a'], ['#22083e', '#560f70', '#a01c88'], hexc('#c9ec62'); MIST, MISTA = ['#ff9ae0', '#ee74e0', '#c46cf8', '#8a4cec', '#6a3ac8'], .86
 for sg in (1, -1): p = h(.030 * sg, -.068, .328) + V(0, -.062, -.007) * V(1, 1, 1); dropx(p - V(0, .012 * H, 0), .0125 * H, 'head', 1.6, 0., .6); dropx(p - V(0, .058 * H, 0), .0092 * H, 'head', 1.8, 0., .7); dropx(p - V(0, .110 * H, 0), .0066 * H, 'head', 1.8, 0., .8)  # venom gathers bright at the fangs and falls
 for i, C_p in enumerate(tips[:6]):  # it runs along the edges of the petals too, drop after drop, towards the tip
     s_, f_, a_, L_, w_ = FRONT[i]; bn = bone_s(s_); m = len(C_p); T = unit3(np.gradient(C_p, axis=0)); W_ = PchipInterpolator([0, .07, .17, .44, .66, .84, .94, 1], [.12, .46, .75, 1., .84, .45, .17, .0])(np.linspace(0, 1, m) ** .92) * w_; b0 = at(s_, BN)
@@ -201,8 +201,8 @@ for i, C_p in enumerate(tips[:6]):  # it runs along the edges of the petals too,
 hb = bone_s(.55); c0 = at(.55); fw, up = at(.55, BN), at(.55, T0)
 for sx in (1, -1):  # the scent: a violet breath that flows out from under the petals, sinks and turns round her
     for sd, y0, y1, ou, w_ in ((.3, .10, -.55, 1.18, .150), (1.7, .42, -.02, 1.30, .125), (3.1, -.30, -.98, .92, .140)): wispx([c0 + V(sx * .34, 0, 0) + up * y0 - fw * .10, c0 + V(sx * .72, 0, 0) + up * (y0 + .06) - fw * .20, c0 + V(sx * ou * .92, 0, 0) + up * lerp(y0, y1, .25) - fw * .16, c0 + V(sx * ou, 0, 0) + up * lerp(y0, y1, .62) + fw * .02, c0 + V(sx * ou * .86, 0, 0) + up * y1 + fw * .22], [.05, .8 * w_, w_, w_, .5 * w_], hb, sd + (sx > 0) * .5, 1.0)
-for x, z_, L_, sg, fc in ((1.32, .95, .34, 1, .5), (-1.18, 1.20, .27, -1, .2), (.20, 1.52, .22, 1, -.2), (-1.55, .25, .30, 1, .9), (1.62, .30, .20, -1, .8)): sproutx(x, z_, L_, sg, fc)
-puddlex(toperch(V(.80, 0, 1.42)), .110, 3.); puddlex(toperch(V(-.62, 0, 1.55)), .070, 6.)
+for x, z_, L_, sg, fc in ((.98, .72, .40, 1, .5), (-.72, .98, .34, -1, .2), (-.50, 1.12, .20, 1, .6), (-1.16, .20, .36, 1, .9), (1.20, .42, .24, -1, .8)): sproutx(x, z_, L_, sg, fc)
+puddlex(toperch(V(.42, 0, 1.16)), .125, 3.); puddlex(toperch(V(.72, 0, 1.12)), .052, 6.); puddlex(toperch(V(-1.05, 0, .62)), .070, 9.)
 from wonder import wonder
 wonder(K, power='head', trace='mist', colors=['#5a1888', '#ff8ad8', '#c9ec62'])
 K.save(res=.0072, tris=86000, head_tex=1.0)

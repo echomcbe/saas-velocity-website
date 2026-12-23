@@ -102,7 +102,7 @@ def settle(C, off, pull=.05):
 def lay(P, off, n=11, up=.012, pull=.03):
     """A smooth curve laid on the body; the tip lifts off."""
     P = np.vstack([P[:1], catmull(P[1:], 8)]); C, g = settle(P[1:], off, pull); C[1:-1] = .5 * C[1:-1] + .25 * (C[:-2] + C[2:]); C[0] = lerp(C[0], P[1], .5); C[1:-1] = .5 * C[1:-1] + .25 * (C[:-2] + C[2:]); C[-1] += g[-1] * up * 2.2; C[-2] += g[-2] * up * .5; C[:, 0] = np.maximum(C[:, 0], .003); C[:, 1] = np.maximum(C[:, 1], .02); return catmull(np.vstack([P[:1], C]), n), np.vstack([g[:1], g])
-RB = ([0, .12, .32, .56, .78, .92, 1], [.62, .92, 1., .82, .50, .20, .01])   # a cushion of moss that hangs: full to the end, then a soft tip
+RB = ([0, .12, .32, .56, .78, .92, 1], [.30, .84, 1., .84, .52, .20, .01])   # a cushion of moss that hangs: full to the end, then a soft tip
 def lock(P, nrm, W, pal, bone, mir=True, flat=.28, n=9, seg=7, prof=RB):
     C = catmull(P, n); T = unit3(np.gradient(C, axis=0)); N = np.broadcast_to(np.asarray(nrm, float), T.shape) if np.ndim(nrm) == 1 else np.stack([np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(nrm)), nrm[:, i]) for i in range(3)], 1); N = unit3(N - T * (T * N).sum(1)[:, None]); S = np.cross(T, N); t = np.linspace(0, 1, n); R = W * np.interp(t, *prof); a = np.arange(seg) / seg * 2 * pi; ca, sa = np.cos(a), np.sin(a); v = (C[:, None] + S[:, None] * (ca[None] * R[:, None])[..., None] + N[:, None] * (np.sign(sa) * np.abs(sa) ** 1.2 * R[:, None] * flat * np.where(sa > 0, 1.25, .5))[..., None]).reshape(-1, 3); F = np.array([q for i in range(n - 1) for j in range(seg) for q in ([i * seg + j, (i + 1) * seg + j, i * seg + (j + 1) % seg], [i * seg + (j + 1) % seg, (i + 1) * seg + j, (i + 1) * seg + (j + 1) % seg])]); mesh(v, turnout(v, F, C[0]), np.repeat(t, seg), np.tile(.5 + .5 * ca * .98, n), pal, bone, mir)
 # ------------------------------------------------------------------ where the water lies and runs (the moss leaves it free)
@@ -116,12 +116,12 @@ PCW = np.vstack([pe(a, .8)[None] for a in np.linspace(0, 6.28, 19)] + [PC[None],
 def drape(p, n, d, L_, W, pal, bone, off, mir=True, wv=0., up=.018, thin=2):
     n = unit(np.asarray(n, float)); d = unit(V(*d) - n * np.dot(V(*d), n) * .9); sd = np.cross(d, n)
     for k in range(1 + thin):
-        o, l, w, ph = ((0, 1., 1., 0.), (.72, 1.16, .40, .5), (-.78, .92, .46, -.6))[k]; q = p + sd * o * W; l = l * L_ * (rr.uniform(.88, 1.12) if k else 1); P = np.array([q - n * .05 - d * l * .10, q + d * l * .10, q + d * l * .42 + sd * (wv + ph * W * .3), q + d * l * .74 - sd * wv * .6, q + d * l + sd * (wv * .8 + ph * W * .4) + V(0, -.02, 0)]); C, g = lay(P, off + (.010 if k else 0), 10 if k == 0 else 7, up)
+        o, l, w, ph = ((0, 1., 1., 0.), (.72, 1.16, .40, .5), (-.78, .92, .46, -.6))[k]; q = p + sd * o * W; l = l * L_ * (rr.uniform(.88, 1.12) if k else 1); P = np.array([q - n * .06 - d * l * .22, q + d * l * .10, q + d * l * .42 + sd * (wv + ph * W * .3), q + d * l * .74 - sd * wv * .6, q + d * l + sd * (wv * .8 + ph * W * .4) + V(0, -.02, 0)]); C, g = lay(P, off + (.010 if k else 0), 10 if k == 0 else 7, up)
         for sg in ((1,) if not mir else (1, -1)):   # the pond side stays free where the water lies
             Q = C * V(sg, 1, 1)
             if sg == 1 and mir and pal == 'moss' and bone != 'head' and wet_(Q): continue
-            if sg == 1 and not mir: lock(C, g, W * w, pal, bone, False, n=10 if k == 0 else 7, seg=6 if k == 0 else 4); continue
-            lock(Q, g * V(sg, 1, 1), W * w, pal, bone if bone[-1] != 'R' else bone[:-1] + ('R' if sg == 1 else 'L'), False, n=10 if k == 0 else 7, seg=6 if k == 0 else 4)
+            if sg == 1 and not mir: lock(C, g, W * w, pal, bone, False, n=8 if k == 0 else 6, seg=5 if k == 0 else 3); continue
+            lock(Q, g * V(sg, 1, 1), W * w, pal, bone if bone[-1] != 'R' else bone[:-1] + ('R' if sg == 1 else 'L'), False, n=8 if k == 0 else 6, seg=5 if k == 0 else 3)
 def wet_(Q): return min(np.linalg.norm(Q[:, None] - PCW[None], axis=2).min(0)[:20].min() - .20, np.linalg.norm(Q[:, None] - PCW[None], axis=2).min(0)[20:].min() - .07) < 0
 for row, (el, L_, W, cnt, off) in enumerate(((47, .40, .100, 9, .040), (30, .46, .108, 10, .032), (12, .46, .110, 10, .025), (-8, .42, .106, 10, .018), (-30, .36, .100, 9, .012))):
     for i in range(cnt):
@@ -144,7 +144,8 @@ for i, (y, z) in enumerate(((.58, .60), (.78, .68), (.98, .74))):   # breast
 # hood and beard frame the face
 for i, (zq, L_, w, off) in enumerate(((-.17, .36, .066, .020), (-.05, .32, .056, .030), (.055, .22, .040, .034))):
     for an in np.linspace(24 + 9 * (i % 2), 150, 8 - i): a = np.radians(an); p, n = K.hit(h(0, -.01, zq), V(np.sin(a), np.cos(a), 0), .4); drape(p, n, (np.sin(a) * .45, -1., -.35 + .35 * (i == 2)), L_ * (1 + .25 * (an > 110)) * rr.uniform(.9, 1.1), w, 'hood', 'head', off * .6, True, rr.uniform(-1, 1) * .015, .014)
-for x, z, L_, W in ((.0, .235, .40, .040), (.045, .215, .36, .038), (.088, .17, .34, .040), (.125, .11, .32, .044), (.0, .12, .34, .050), (.06, .08, .34, .050)): p, n = K.hit(h(x, -.12, z), V(x * 3, -1, .10), .3); lock([p - n * .02, p + V(x * .3, -L_ * .30, .030), p + V(x * .5, -L_ * .66, .010 + rr.uniform(-.02, .02)), p + V(x * .4, -L_, -.035)], V(x * 5, .1, 1), W, 'beard', 'head', x > 0, .5, 9, 7, ([0, .15, .4, .7, .9, 1], [.7, 1., .92, .60, .28, .02]))
+for k, (x, z, L_, W) in enumerate(((.0, .238, .44, .026), (.028, .232, .38, .022), (.055, .215, .42, .026), (.082, .188, .34, .022), (.104, .155, .38, .026), (.126, .115, .30, .024), (.140, .070, .34, .028), (.014, .17, .46, .030), (.050, .14, .42, .030), (.090, .10, .38, .030), (.0, .09, .36, .034), (.045, .05, .34, .034))):
+    p, n = K.hit(h(x, -.12, z), V(x * 3, -1, .10), .3); w = rr.uniform(-.03, .03); lock([p - n * .02, p + V(x * .3 + w * .3, -L_ * .30, .034), p + V(x * .5 - w, -L_ * .64, .012 + w * .5), p + V(x * .35 + w, -L_, -.030)], V(x * 5, .1, 1), W, 'beard', 'head', x > 0, .55, 9, 6, ([0, .15, .4, .7, .9, 1], [.7, 1., .90, .56, .24, .01]))
 for d, L_, w, y0 in ((V(.86, .52, .06), .50, .125, .090), (V(.95, .16, -.10), .36, .095, .060)): p, n = K.hit(h(.085, y0, .06), V(.25, .1, 1), .4); frond(p + V(0, .004, .008), d, V(-.10, -.15, 1), L_, w, 'head', True, -.16, 11, 'fern', -.22)   # the brows
 # ------------------------------------------------------------------ the forgotten wreath
 RC, RR, RA = h(0, .245, -.030), .235 * H, unit(V(0, .85, .53)); RU = unit(V(0, 0, 1.) - RA * RA[2]); ringp = lambda a, r=1.: RC + (V(1, 0, 0) * np.sin(a) + RU * np.cos(a)) * RR * r
@@ -219,8 +220,8 @@ for i, (c_, r) in enumerate(ST_): stone(c_, r, f'orb{i}', i * 1.7 + .4)
 B('perch0', 'root', V(0, 0, 0))
 def climb(g0, c_, r, r0, turns, amp, sd):
     """A root that breaks out of the ground, winds upward like a corkscrew and closes round a stone."""
-    n = 60; t = np.linspace(0, 1, n); base = catmull([g0 - V(0, .06, 0), g0 + V(0, .16, 0), lerp(g0, c_, .5) + V(-.10 * np.sin(sd), .02, .10 * np.cos(sd)), c_ + V(0, -r * 1.1, 0)], n); a = t * turns * 2 * pi + sd; P = base + np.stack([np.sin(a), 0 * a, np.cos(a)], 1) * (amp * np.sin(pi * np.clip(t * 1.05, 0, 1)) ** .7)[:, None]; e0 = a[-1]; q = np.linspace(0, 1.1 * 2 * pi, 22)[1:]; W2 = np.array([c_ + V(np.sin(e0 + z) * 1.08, -.85 + 1.35 * i / 20, np.cos(e0 + z) * 1.04) * V(1, 1, 1) * r * V(np.interp(i, [0, 5, 20], [.55, 1., 1.0]), 1, np.interp(i, [0, 5, 20], [.55, 1., 1.0])) for i, z in enumerate(q)]); Q = np.vstack([P, W2]); C, T, R = tube(Q, [r0, r0 * .92, r0 * .80, r0 * .62, r0 * .42, r0 * .10], 'root', 'perch0', 84, 7, False, 0., 1., .10, 5)
-    for k, j in enumerate(range(14, 80, 7)): s_ = np.interp(j, [14, 80], [.075, .120]); o = unit(np.cross(T[j], V(np.cos(k * 2.4), .3, np.sin(k * 2.4)))); d = unit(o + T[j] * .7 + V(0, .3, 0)); leafg([C[j] + o * R[j] * .8, C[j] + d * s_ * .5 + V(0, .008, 0), C[j] + d * s_], V(0, .6, .5) + o * .4, s_ * .28, 'sproutl', 'perch0', False, .25, .25, .0, 3, 6, 5)
+    n = 60; t = np.linspace(0, 1, n); base = catmull([g0 - V(0, .06, 0), g0 + V(0, .16, 0), lerp(g0, c_, .5) + V(-.10 * np.sin(sd), .02, .10 * np.cos(sd)), c_ + V(0, -r * 1.1, 0)], n); a = t * turns * 2 * pi + sd; P = base + np.stack([np.sin(a), 0 * a, np.cos(a)], 1) * (amp * np.sin(pi * np.clip(t * 1.05, 0, 1)) ** .7)[:, None]; e0 = a[-1]; q = np.linspace(0, 1.1 * 2 * pi, 22)[1:]; W2 = np.array([c_ + V(np.sin(e0 + z) * 1.08, -.85 + 1.35 * i / 20, np.cos(e0 + z) * 1.04) * V(1, 1, 1) * r * V(np.interp(i, [0, 5, 20], [.55, 1., 1.0]), 1, np.interp(i, [0, 5, 20], [.55, 1., 1.0])) for i, z in enumerate(q)]); Q = np.vstack([P, W2]); C, T, R = tube(Q, [r0, r0 * .92, r0 * .80, r0 * .62, r0 * .42, r0 * .10], 'root', 'perch0', 66, 6, False, 0., 1., .10, 5)
+    for k, j in enumerate(range(14, 80, 7)): j = int(j * 65 / 83); s_ = np.interp(j, [14, 64], [.075, .120]); o = unit(np.cross(T[j], V(np.cos(k * 2.4), .3, np.sin(k * 2.4)))); d = unit(o + T[j] * .7 + V(0, .3, 0)); leafg([C[j] + o * R[j] * .8, C[j] + d * s_ * .5 + V(0, .008, 0), C[j] + d * s_], V(0, .6, .5) + o * .4, s_ * .28, 'sproutl', 'perch0', False, .25, .25, .0, 3, 6, 5)
     return C
 climb(V(-1.02, 0, 1.28), ST_[0][0], ST_[0][1], .062, 1.5, .10, .5); climb(V(-1.34, 0, .84), ST_[1][0], ST_[1][1], .046, 1.2, .07, 2.2); climb(V(-.66, 0, 1.16), ST_[2][0], ST_[2][1], .050, 2.1, .09, 4.); climb(V(-.30, 0, 1.70), ST_[3][0], ST_[3][1], .034, 1., .05, 1.2)
 for (x, z), k in (((-1.02, 1.28), 1.2), ((-1.34, .84), 1.), ((-.66, 1.16), 1.), ((-.30, 1.70), .8), ((.60, 1.42), .8), ((.86, .60), .6)):   # broken ground and young grass where they came up
@@ -240,8 +241,8 @@ for i, (p, s_) in enumerate(((V(.80, 2.10, .05), .044), (V(-.30, 2.62, -.10), .0
 # ------------------------------------------------------------------ paint
 hq = lambda q: np.c_[np.abs(q[:, 0]), q[:, 1:]]
 sun = lambda P, N: smooth(-.05, .85, N @ SUN) * smooth(1.05, 1.75, P[:, 1])   # low light that only falls up there
-def mossc(P, N, v): c_ = ramp(MOSS, np.clip(v, 0, 1)); s_ = sun(P, N); return mix(c_, c_ * V(1.15, .95, .55) + HON * .32, s_ * .85)
-hgt = lambda P: np.interp(P[:, 1], [.1, .7, 1.2, 1.7, 2.1], [.10, .24, .42, .66, .74])
+def mossc(P, N, v): c_ = ramp(MOSS, np.clip(v, 0, 1)); s_ = sun(P, N); return mix(c_, c_ * V(1.12, .95, .60) + HON * .24, s_ * .80)
+hgt = lambda P: np.interp(P[:, 1], [.1, .6, 1.1, 1.6, 2.1], [.20, .32, .46, .62, .72])
 def base(A, N, q, P):
     g = noise3(P, 38., 3); big = noise3(P, 6., 2); v = hgt(P) + .42 * (g - .5) + .30 * (big - .5) + .10 * N[:, 1]; c_ = mossc(P, N, v); j = tp + V(0, .02, 0) - SUN * V(1, 0, 1) * .05; d = P - j; along_ = -(d @ unit(SUN * V(1, 0, 1))); across = np.abs(d @ unit(np.cross(SUN * V(1, 0, 1), V(0, 1, 0)))); sh = smooth(-.02, .05, along_) * smooth(.75, .55, along_) * smooth(1.15, .75, across / np.interp(along_, [0, .22, .30, .5, .7], [.05, .05, .15, .19, .08])) * smooth(1.5, 1.7, P[:, 1])
     return np.ones(len(P)), mix(c_, X('#0c5c50'), sh * .7), 0.
@@ -254,7 +255,7 @@ K._st = cKDTree(np.array([(K.hit(h(*(s_ * .3)), unit(s_ * .7), .5)[0] - K.hc) / 
 def lidm(A, N, q, P):
     e_ = K.dec[0]; r = (A - e_['o']) / e_['z']; x, y = r @ e_['u'], r @ e_['v']; near = np.linalg.norm(r, axis=1) < 2.2; d = np.full(len(A), 9.); sh = catmull(np.c_[np.vstack([e_['shape'], e_['shape'][:1]]), np.zeros(len(e_['shape']) + 1)], 90)[:-1, :2]
     if near.any(): d[near] = poly(x[near], y[near], sh)
-    up = smooth(-.24, .02, y) * smooth(1.35, .85, np.abs(x)); w = .05 + .05 * up; m = np.maximum(smooth(.03, -.03, d - w), smooth(.10, -.04, d - .42) * up * .95); return m, mix(X('#3aa276'), X('#06262c'), smooth(.03, -.03, d - w)), 0.
+    up = smooth(-.24, .02, y) * smooth(1.35, .85, np.abs(x)); w = .05 + .05 * up; m = np.maximum(smooth(.03, -.03, d - w), smooth(.10, -.04, d - .42) * up * .95); return m, mix(X('#2f9a72'), X('#06262c'), smooth(.03, -.03, d - w) * smooth(-.09, -.02, d)), 0.
 def lipline(A, N, q, P): a = np.abs(q[:, 0]); return smooth(.0080, .0025, np.abs(P[:, 1] - K.my(P)) / H / np.interp(a, [0, .05, .090, .108], [1., .95, .7, .2])) * smooth(.112, .102, a) * (q[:, 2] > .13), '#4a3a34', 0.
 def nose(A, N, q, P): d = np.linalg.norm((hq(q) - V(0, -.034, .285)) / V(.056, .038, .046), axis=1); return smooth(1.06, .94, d), mix(X('#0a3038'), X('#2a6a66'), smooth(.2, .9, N[:, 1])), 0.
 def nostril(A, N, q, P): return smooth(1.15, .8, np.linalg.norm((hq(q) - V(.024, -.044, .304)) / V(.013, .011, .020), axis=1)), '#04181c', 0.
@@ -272,7 +273,8 @@ def sky(u, v):
 def pal(p, t, x, P, N, wob=0.):
     c_, hm, ro, em = pal0(p, t, x, P, N, wob); nm = next(k for k, v in K.pals.items() if v is p); s_ = np.abs(x - .5) * 2; one = np.ones(len(t))
     if nm in ('moss', 'hood', 'beard'):
-        g = noise3(np.c_[x * 9, t * 1.6, P[:, 1] * 1.2 + P[:, 2] + P[:, 0]], 1., 3); f = noise3(P, 60., 3); v = hgt(P) + {'moss': -.10, 'hood': .10, 'beard': .24}[nm] + np.interp(t, [0, .3, .75, 1], [-.22, -.02, .14, .34]) + .42 * (g - .5) + .24 * (f - .5) - .12 * s_ ** 2; c_ = mossc(P, N, v); em = em + c_ * (.10 * smooth(.6, 1., t))[:, None]; hm = hm + .0030 * (g - .5) + .0030 * (f - .5); ro = one * .78
+        g = noise3(np.c_[x * 9, t * 1.6, P[:, 1] * 1.2 + P[:, 2] + P[:, 0]], 1., 3); f = noise3(P, 60., 3); v = hgt(P) + {'moss': -.02, 'hood': .10, 'beard': .20}[nm] + np.interp(t, [0, .3, .75, 1], [.0, .02, .16, .40]) + .46 * (g - .5) + .24 * (f - .5) - .16 * s_ ** 2; c_ = mossc(P, N, v); em = em + c_ * (.10 * smooth(.6, 1., t))[:, None]; hm = hm + .0030 * (g - .5) + .0030 * (f - .5); ro = one * .78
+        if nm == 'moss': bd = mossc(P, N, hgt(P) + .42 * (noise3(P, 38., 3) - .5) + .30 * (noise3(P, 6., 2) - .5) + .10 * N[:, 1]); w = smooth(.62, .10, t); c_ = mix(c_, bd, w); hm = hm + .010 * (noise3(P, 70., 3) - .5) * w
         if nm == 'beard': c_ = mix(c_, X('#ffe9bd'), smooth(.3, 1., t) * .45)
     elif nm in ('grass', 'crown', 'fern', 'sproutl', 'inner'):
         q = {'grass': ['#0f6a50', '#4fa83c', '#b8dc4c', '#f2f49a'], 'crown': ['#0c5c50', '#2f8f45', '#8cc63c', '#dcee7a'], 'fern': ['#0b5a4e', '#249058', '#86d060', '#dcf69a'], 'sproutl': ['#1f7a48', '#4fb848', '#b4e65a', '#ecfaa0'], 'inner': ['#06363c', '#0a4a46', '#0f6a50', '#1f7a48']}[nm]; g = noise3(P, 13., 2); u = P[:, 0] * 0 + (t * .8 + .1 if nm != 'crown' else .15 + .35 * t + .35 * smooth(-.4, .9, N[:, 1])) + .5 * (g - .5); c_ = ramp(q, np.clip(u, 0, 1)); w = (sun(P, N) if nm != 'crown' else smooth(-.1, .7, N @ SUN)) * (.85 if nm != 'inner' else .3); c_ = mix(c_, c_ * V(1.2, .95, .5) + HON * .30, w * (P[:, 1] > 1.2)); rb = smooth(.22, .06, s_) if nm in ('crown', 'sproutl') else 0 * t; c_ = mix(c_, X('#f4fbb0'), rb * .35); em = c_ * (.05 + .10 * smooth(.4, 1., t))[:, None]
@@ -304,4 +306,4 @@ if os.environ.get('COUNT'):
 # ------------------------------------------------------------------ alive in the game: the pond is a window into his evening; leaves of light where he sets his hands
 from wonder import wonder
 wonder(K, sky='land', window=['water', 'fall'], colors=['#8a4a86', '#ff9a6a', '#ffe9a0'], heart=tuple(PC), flow=['moss', 'beard', 'grass', 'crown'], trace='blossoms')
-K.save(res=.0085, tris=36000, head_tex=2.2)
+K.save(res=.0085, tris=33000, head_tex=2.2)

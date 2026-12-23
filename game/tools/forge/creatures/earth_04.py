@@ -183,5 +183,5 @@ def velvet(A, N, q, P):
     m = WIN(A, q); i = np.nonzero(m > .01)[0]; on = np.zeros(len(P))
     for a in range(0, len(i), 200000): j = i[a:a + 200000]; on[j] = smooth(.016, .006, np.abs(field(FULLB, P[j])))
     return m * on, 0
-wonder(K, sky='night', window=[velvet], colors=['#2b0620', '#a5203f', '#ffb98a'], zoom=.62, trace='stars')
+wonder(K, sky='night', window=[velvet], colors=['#2b0620', '#a5203f', '#ffb98a'], zoom=.62, trace='stars', power=tuple(SC + AX * .16), reach=.34)
 K.save(res=.0062, tris=40000)

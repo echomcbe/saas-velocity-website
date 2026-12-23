@@ -1,15 +1,17 @@
 """SKY 2. COLIBRISK, the bird that lives between two seconds.
+Power: the beat of its wings, it whips the air into rings that stand round it and into small cyclones under the wing tips, eight in all, Eight Times Round.
 
 One idea: it is so fast that a whole day fits between two beats of its wings, and all the light of that day is still hanging in the air behind it.
 Real animal, still readable at once: a hummingbird, by the drop of a body that hangs upright on the spot, the needle, the shining throat and wings that are all hand. Everything else is invented.
 Habitat in the design: it hovers over the flowers of the Bloomvale from the first light to the last. So its throat is the sunrise itself, with the sun coming up over the horizon of its breast, and its wings carry the hours.
 Its story in its body: only one pair of wings is here, at noon. Where it beat a moment ago it is still morning gold, before that sunrise coral, then rose, then violet, then night: after-images of light that hang free in the air, each one simpler and smaller, until only a stroke is left. In front of the needle a splash of nectar has burst and stands still, because the next second has not come yet.
-Its ring: the hours themselves. They stand round it in one circle, from noon at the top down to night on both sides, and light drifts off them like the last shine of a sparkler.
+Its ring: the hours themselves, and the air it has set turning. They stand round it in one circle, from noon at the top down to night on both sides, and light drifts off them like the last shine of a sparkler.
 What cannot be: hours that hang in the air, drops that do not fall, a body that runs out into two endless ribbons of evening light.
 Motif: the drop. Big: the body and every blade of the wings. Medium: crown, throat, hind feathers. Small: the frozen nectar.
 Colour: emerald and turquoise body, one single bright sunrise (gold, coral, rose) in the throat, and the same sunrise again, softer, in the after-images. Light sits in the throat and in the ends of things."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
+from skywind import Air
 GLOW = '#8fd8ff'
 PI = np.pi; pch = lambda x, y: PchipInterpolator(x, np.asarray(y, float)); rad = np.radians
 PROF = {k: pch(*v) for k, v in dict(
@@ -182,15 +184,29 @@ wing('waR', SH, 62, -.20, 1.12)
 for i, (an, L_, cnt, sp, gap) in enumerate(((19, 1.04, 5, 14, .40), (-6, .94, 4, 12, .42), (-29, .83, 4, 12, .43), (-50, .71, 3, 10, .44), (-70, .59, 3, 10, .45))):
     dz = -.24 - .05 * i; o = SH + V(0, 0, -.05 - .035 * i); bn = [B(f'veil{i + 1}{s_}', 'chest', (o + X_ * .25) * V(q, 1, 1)) for q, s_ in ((-1, 'L'), (1, 'R'))][1]; D = unit(V(np.cos(rad(an)), np.sin(rad(an)), dz)); n = V(-.22, .06, 1); n = unit(n - D * (n @ D)); q = np.cross(D, n); q = q if (q @ V(np.sin(rad(an)), -np.cos(rad(an)), 0)) > 0 else -q; sd = 1. if np.cross(D, n) @ q > 0 else -1.
     for j in range(cnt): t = j / max(1, cnt - 1); a = rad(-2 + sp * t); d = D * np.cos(a) + q * np.sin(a); L1 = L_ * lerp(1., .50, t ** .9); K.quill(o + d * (gap - .04 * t) - n * .006 * j, d, n, L1, .056 * lerp(1.05, .82, t) * lerp(1., .80, i / 4), f'hour{i}', bn, 'prim', bend=-.05, side=sd * .16, camber=.22, twist=-sd * .16, m=15)
+# ---- the air it has beaten into a whirlwind of eight rings, and it stands on top of it. The first ring still holds the gold of the morning, the last one is almost night
+air = Air(K, ('#ffffff', '#e8f3ff', '#c6defc', '#b4c8f8'), glow=.18); rw = np.random.default_rng(6); WT, WB = V(0, 1.20, -.30), V(-.02, .07, .02)
+for i, q in enumerate((('#ffeec2', '#ffdc92'), ('#ffe0bd', '#ffc798'), ('#ffd3c8', '#ffb2a6'), ('#ffcbdc', '#f9a5c6'), ('#f0c9f0', '#d9a2ea'), ('#dccbf8', '#b9a2f0'), ('#ccd3fb', '#9fadf3'), ('#c4dcfc', '#93bbf4'))): pal(f'air{i}', ['#ffffff', *q], vane=0, glow=.20, rough=.8)
+for i in range(8):
+    q = i / 7; R = lerp(.80, .17, q ** .80); o = lerp(WT, WB, q ** .92) + V(.07 * np.sin(q * 5.), 0, .05 * np.cos(q * 4.) - .05); n_ = unit(V(.16 * np.sin(i * 2.4) * (1 - .5 * q), 1, lerp(.42, .04, q) + .10 * np.cos(i * 2.1))); air.ring(o, n_, R, lerp(.094, .060, q), f'ring{i + 1}', 'hips' if i < 4 else 'root', flare=.30 - .15 * q, e0=.03, e1=.34, edge=.62, streaks=2.0, nx=9, m=int(lerp(110, 44, q)), seed=.23 * i, pal=f'air{i}')
+    a0 = unit(np.cross(n_, V(0, 0, 1))); a1 = np.cross(n_, a0)
+    for j in range((5, 0, 5, 0, 4, 0, 3, 0)[i]):   # gold drops and small feathers that the current carries
+        a = 2 * PI * (j + rw.uniform(-.2, .2)) / (5, 1, 5, 1, 4, 1, 3, 1)[i] + i; rd = a0 * np.cos(a) + a1 * np.sin(a); T_ = a1 * np.cos(a) - a0 * np.sin(a); p = o + rd * (R + rw.uniform(.03, .09)) + n_ * rw.uniform(-.06, .08)
+        if j % 2: K.quill(p, T_ + n_ * rw.uniform(-.3, .3), n_ + rd * rw.uniform(-.5, .5), .150, .030, ('hour0', 'wcov', 'hour2', 'wcov')[(i + j) % 4], f'ring{i + 1}', 'petal', bend=.25, side=.12, camber=.24, mirror=False, m=9)
+        else: drop(p, rw.uniform(.013, .022), f'ring{i + 1}', T_, 1.6, m=8, k=9)
+# and at each wing tip the air still curls: one small cyclone, a single stream that winds down to a point
+t_ = np.linspace(0, 1, 120); CO, CD = V(1.02, 2.80, -.30), unit(V(.16, -1, .02)); CA = unit(np.cross(CD, V(0, 0, 1.))); CE = np.cross(CD, CA); a_ = 2 * PI * 3.3 * t_ + 2.6; Rr = .165 * (1 - t_) ** .85 + .010
+air.band(CO + CD * (t_ ** .95 * .47)[:, None] + (CA * np.cos(a_)[:, None] + CE * np.sin(a_)[:, None]) * Rr[:, None], CD * .95 + 0 * CA, [.02, .058, .064, .054, .038, .008], 'waR', e0=.05, e1=.32, edge=.60, streaks=2., nx=9, m=110, ends=(.03, .05), mirror=True)
 # ---- the tail: two very long ribbons of evening light, each ends in a slow curl
 def ribbon(i, P, cc, u, r0, turns, w, turn, m=110):
     """P: the way down; then one clean spiral round cc, in the plane of u and up."""
     u = unit(V(*u)); y_ = V(0, 1, 0); fi = np.linspace(-PI / 2 - .6, -PI / 2 + 2 * PI * turns, 15); rr = np.linspace(r0, r0 * .30, 15); S_ = V(*cc) + rr[:, None] * (np.cos(fi)[:, None] * u + np.sin(fi)[:, None] * y_)
     C = catmull([V(*p) for p in P] + list(S_), 900); l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; t = np.linspace(0, 1, m); C = np.stack([np.interp(t * l[-1], l, C[:, k]) for k in range(3)], 1)
+    from scipy.ndimage import gaussian_filter1d; C = gaussian_filter1d(C, 5., axis=0, mode='nearest')
     bone = B(f'veil{i}T', 'tail0', T0); T = unit3(np.gradient(C, axis=0)); nn = np.cross(u, y_); nn = nn * np.sign(nn @ V(.55, .15, .8)); k = smooth(.12, .50, t)[:, None]; a = V(0, .3, 1.) * (1 - k) + nn * k; a = unit3(a - T * (a * T).sum(1)[:, None]); bb = np.cross(T, a); an = rad(np.interp(t, np.linspace(0, 1, len(turn)), turn)); N_ = a * np.cos(an)[:, None] + bb * np.sin(an)[:, None]
     Q = np.cross(T, N_); W = w * pch([0, .05, .30, .62, .88, 1.], [.40, .62, .92, 1., .60, .04])(t); X = np.linspace(0, 1, 7)
     K.grid(np.stack([C + Q * (W * (2 * x - 1))[:, None] + N_ * (.22 * W * (.5 - (2 * x - 1) ** 2))[:, None] for x in X]), t, np.linspace(-1, 1, 7), N_.mean(0), 'even', bone, False, True, .0022)
-ribbon(1, [T0 + fw * .06, T0 - fw * .22 + V(.02, 0, -.02), (.12, .84, -.84), (.44, .67, -.78)], (.98, .74, -.66), (1, 0, .12), .32, 1.18, .050, (0, 26, 34, 24, 30)); ribbon(2, [T0 + fw * .06, T0 - fw * .20 + V(-.02, 0, 0), (-.02, .66, -.70), (.02, .50, -.38), (-.02, .36, -.10)], (-.19, .46, .28), (-.42, 0, .91), .30, 1.18, .046, (0, -26, -34, -24, -30))
+ribbon(1, [T0 + fw * .06, T0 - fw * .22 + V(.02, 0, -.02), (.12, .84, -.84), (.44, .67, -.78)], (.98, .74, -.66), (1, 0, .12), .32, 1.18, .050, (0, 26, 34, 24, 30)); ribbon(2, [T0 + fw * .06, T0 - fw * .20 + V(-.02, 0, 0), (-.10, .70, -.62), (-.42, .50, -.42)], (-.92, .66, .02), (-.95, 0, .30), .30, 1.18, .046, (0, -26, -34, -24, -30))
 K.lay()
 # ---- skin
 on = lambda *yz: [tuple((K.hit(h(0, y, z), V(1, 0, 0), .4)[0] - hc) / H) for y, z in yz]
@@ -205,5 +221,5 @@ K.coat('#17ad96', '#0b6c7c', '#d6fbec', 'feather', .040, under=under, marks=[che
 K.shade = (.70, .78, 1.)
 K.lift = .10; K.pose = dict(spine=[.02, 0, 0], neck=[0, .08, .03], head=[.06, .12, .08], tail0=[0, 0, 0]); K.alive = .05; 
 from wonder import wonder
-wonder(K, ends=[(f'hour{i}', .80 - .14 * i) for i in range(5)] + [(f'hour{i}', .34, -.04) for i in range(5)] + [('even', .84)], into='light', flow=['even'], trace='light', colors=['#5a3fd0', '#ff8a5e', '#fff0b0'])
+wonder(K, ends=[(f'hour{i}', .80 - .14 * i) for i in range(5)] + [(f'hour{i}', .34, -.04) for i in range(5)] + [('even', .84), air.fade], into='light', flow=['even'], trace='light', colors=['#5a3fd0', '#dcebff', '#fffaf0'])
 K.save(tris=46000)

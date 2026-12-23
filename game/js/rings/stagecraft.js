@@ -449,7 +449,7 @@ export class Ribbons {
 // ---------------------------------------------------------------------------------------------------------------
 export class RingActor {
   constructor(u) {
-    this.node = new THREE.Group(); this.tilt = new THREE.Group(); this.fit = new THREE.Group(); this.node.add(this.tilt); this.tilt.add(this.fit); this.tilt.rotation.order = 'XZY'; this.node.visible = false; this.u = { uA: { value: 0 }, uFast: { value: 0 } };
+    this.node = new THREE.Group(); this.tilt = new THREE.Group(); this.fit = new THREE.Group(); this.node.add(this.tilt); this.tilt.add(this.fit); this.tilt.rotation.order = 'XZY'; this.node.visible = false; this.span = 1.1; this.u = { uA: { value: 0 }, uFast: { value: 0 } };
     this.glow = new THREE.Mesh(keep('halo', () => new THREE.PlaneGeometry(3, 3).rotateX(-Math.PI / 2)), new THREE.ShaderMaterial({ side: THREE.DoubleSide, ...over, uniforms: share(u, this.u), vertexShader: `varying vec2 vQ; void main(){ vQ=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
       fragmentShader: HEAD + NOISE + twelve(/* glsl */`uniform float uA,uFast; varying vec2 vQ; void main(){ float r=length(vQ),a=atan(vQ.y,vQ.x); float d=abs(r-1.); float g=exp(-d*d*70.)*.42+exp(-d*d*900.)*.75; float sw=.45+.55*mix(1.,pow(.5+.5*sin(a*2.-uTime*22.),2.),uFast); float bl=smoothstep(.14,.0,d)*uFast*.35; vec3 c=mix(uC1,mix(uC2,uHot,.45),exp(-d*d*700.)*.8)*(g*sw+bl)*uA; if(dot(c,c)<1e-5) discard; gl_FragColor=vec4(c*1.15,(g*sw+bl)*uA*.35);
       ${OUT}
@@ -459,7 +459,7 @@ export class RingActor {
   }
   set(model) {
     this.clear(); this.light(false); if (!model) return; model.position.set(0, 0, 0); model.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(model), s = b.getSize(new THREE.Vector3()), ax = s.x <= s.y && s.x <= s.z ? 0 : s.y <= s.z ? 1 : 2; let r = model.userData.radius || model.userData.outer * 0.97; if (!r) { const h = [Math.min(b.max.x, -b.min.x), Math.min(b.max.y, -b.min.y), Math.min(b.max.z, -b.min.z)]; h.splice(ax, 1); r = Math.max(0.01, Math.min(...h)) * 0.95; }
-    this.fit.rotation.set(ax === 2 ? -Math.PI / 2 * this.front : 0, 0, ax === 0 ? Math.PI / 2 : 0); this.fit.scale.setScalar(1 / r); this.fit.add(model); this.model = model; model.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
+    const far = [Math.max(b.max.x, -b.min.x), Math.max(b.max.y, -b.min.y), Math.max(b.max.z, -b.min.z)]; far.splice(ax, 1); this.span = Math.min(1.6, Math.max(1.1, ...far.map((v) => v / r * 1.03))); /* how far the figure on the ring stands out */ this.fit.rotation.set(ax === 2 ? -Math.PI / 2 * this.front : 0, 0, ax === 0 ? Math.PI / 2 : 0); this.fit.scale.setScalar(1 / r); this.fit.add(model); this.model = model; model.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
   }
   /** The metal turns into a hoop of pure light (or back). */
   light(on) { this.hoop.visible = on; this.fit.visible = !on; }

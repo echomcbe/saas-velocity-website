@@ -3,7 +3,7 @@ Power: the painted owl, whose eyes are lit windows; at the hem its brush strokes
 One idea: the four wings are one old painting. It shows a calm owl. Damp has washed its colours to violet and loosened the strokes at the hem, and the shy moth in the middle is only the owl's beak. One small picture on the moth's back has stayed bright: a sleeping house under the moon, with one lit window.
 What cannot be: from that lit window warm colour spreads over the painting in a ring, and inside the ring everything has its colours again. At the hem the brush strokes have come off the canvas and hang in the air.
 Impossible body: canvas, paint and brush. The wings are oil on canvas, the fur is laid in strokes, the tail is a round brush that is still wet.
-The world answers: under the hovering moth the shadow of a great owl lies on the ground, and its eyes are lit too.
+The world answers: the shadow under the hovering moth is not a moth but the old house it remembers, and in two windows there is still light.
 Ring: two crescent moons, one of bone and one of umber, close into the circle in which the colour returns.
 Habitat: a death's-head hawkmoth flies at night, hovers like a hummingbird, steals honey, and carries a face on its back. The owl eyes are borrowed from the owl butterflies; in each of them the same window is lit.
 Colour: umber rose and parchment inside the ring, dusk violet and washed lavender outside, moon blue and one lamp-gold window on the back.
@@ -58,7 +58,7 @@ class Moth(Beast):
             if z.any(): c[z], h[z], r[z], e[z] = portrait_paint(P[z])
         return c, h, r, e
 # ============================================================ the painting: thousands of brush strokes laid over each other, big ones first, each with its own bristles, dry end and thickness
-ZC = .02; EO, RE = np.array([.455, .135]), .172; RR = .725; PX_, ZL, ZH_, XM = (1000 if os.environ.get('DRAFT') else 1800), -.94, .92, 1.18
+ZC = .02; EO, RE = np.array([.455, .135]), .172; RR = .725; PX_, ZL, ZH_, XM = (1000 if os.environ.get('DRAFT') else 2300), -.94, .92, 1.18
 n3 = lambda *z, o=2: noise3(np.stack([np.ravel(q) for q in np.broadcast_arrays(*z)], 1), 1., o) - .5
 def target(a, b):
     """what the painter wanted: colour, direction of the brush"""
@@ -275,13 +275,17 @@ def night(bn, bi, one, S):
     cw = S // 4; Wd = cw * NK; y, x = np.mgrid[0:S, 0:Wd]; j = x // cw; u = (x % cw + .5) / cw * 2 - 1; t = (y + .5) / S; P3 = np.stack([u * 1.4 + j * 7.1 + .5 * np.sin(t * 6 + j), t * 3.2, j * 3.3 + t * .6], -1).reshape(-1, 3); n1 = noise3(P3, 1.3, 4).reshape(S, Wd); n2 = noise3(np.stack([u * 5 + j * 5.3 + .9 * np.sin(t * 7 + j * 2), t * 2.4, j * 1.7 + 0 * t], -1).reshape(-1, 3), 1., 3).reshape(S, Wd)
     ed = smooth(1.0, .45, np.abs(u + .35 * (n1 - .5))); a = ed * smooth(.0, .10, t) * smooth(1.02, .45, t + .30 * (n1 - .5)); a = a * (1 - smooth(.25, .85, t) * smooth(.62, .38, n2) * .95); a = np.clip(a * .92, 0, 1); a[:, :] *= (np.abs(u) < .97); c = ramp(['#06050f', '#100c30', '#2c2374', '#7f66d4', '#d8c4f4'], np.clip(t * 1.05 + .5 * (n2 - .5), 0, 1).ravel()).reshape(S, Wd, 3); em = c * (.06 + .42 * smooth(.3, 1., t))[..., None]
     im = lambda q: Image.fromarray((srgb(q.clip(0, 1)) * 255 + .5).astype(np.uint8)); return dict(name='night', v=np.vstack(v), n=np.vstack(n), uv=np.vstack(uv), f=np.vstack(f), w=np.vstack(w), color=Image.fromarray(np.dstack([np.asarray(im(c)), (a * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=im(em), rough=.95, double=True, blend=True, groups=gr)
-def owlshade(bn, bi, one, S):
-    """its shadow on the ground, for the picture (bone perch): the whole owl, eyes open, a window lit in each"""
-    Z = 512; gy, gx = np.mgrid[0:Z, 0:Z]; x, y = (gx + .5) / Z * 3. - 1.5, (gy + .5) / Z * 2.6 - 1.2; n1 = noise3(np.stack([x * 5, y * 5, 0 * x], -1).reshape(-1, 3), 1., 4).reshape(Z, Z) - .5; ax = np.abs(x); O = catmull(np.c_[np.array([(0, .62), (.30, .66), (.62, .86), (.86, 1.24), (.95, .92), (.98, .50), (1.14, .20), (1.10, -.20), (.86, -.62), (.50, -.92), (0, -1.02), (-.3, -.98), (-.3, .62), (0, .62)]), np.zeros(14)], 300)[:, :2]; so = .05 + .05 * smooth(.6, 1.2, np.hypot(x, y)); a = smooth(so, -so, poly((ax + .10 * n1).ravel(), (y + .10 * n1).ravel(), O).reshape(Z, Z)); ex, ey = ax - .42, y - .22; er_ = np.hypot(ex, ey); rg2 = smooth(.29, .27, er_) * smooth(.23, .25, er_); win = smooth(.012, -.012, np.maximum(np.abs(ex) - .055, -(ey + .10))) * smooth(.012, -.012, np.where(ey > .03, np.hypot(ex, ey - .03) - .055, -1)); hl = np.exp(-(er_ / .16) ** 2); c = np.ones((Z, Z, 3)) * X('#0a0720'); c = mix(c, X('#8a4a5a'), hl * .7); c = mix(c, X('#d89a80'), rg2 * .8); c = mix(c, X('#ffd070'), win); em = X('#ffc060') * win[..., None] * .9 + X('#d86a50') * (hl * .12)[..., None] + X('#d89a80') * (rg2 * .10)[..., None]; al = np.maximum(a * .80, win * .95); u_ = unit(V(-.25, 0, -1.)); s_ = V(-u_[2], 0, u_[0]); vv, uv = [], []
+def houseshade(bn, bi, one, S):
+    """its shadow on the ground, for the picture (bone perch): the old house it remembers, and in two windows there is still light"""
+    Z = 768; gy, gx = np.mgrid[0:Z, 0:Z]; x, y = (gx + .5) / Z * 3. - 1.5, (gy + .5) / Z * 2.6 - 1.2; n1 = noise3(np.stack([x * 4, y * 4, 0 * x], -1).reshape(-1, 3), 1., 4).reshape(Z, Z) - .5; H_ = np.array([(-1.22, -.98), (-1.18, -.47), (-1.30, -.53), (-.80, -.17), (-.76, .05), (-1.02, -.03), (-.66, .40), (-.36, .76), (-.05, 1.10), (.05, 1.08), (.32, .78), (.35, 1.14), (.31, 1.18), (.60, 1.16), (.55, 1.12), (.53, .55), (.80, .23), (1.05, -.05), (.76, .04), (.82, -.98)], float)
+    hd = poly((x + .035 * n1 + .03 * np.sin(y * 4)).ravel(), (y + .035 * n1).ravel(), H_).reshape(Z, Z); so = .016 + .03 * smooth(.2, 1.2, y); a = smooth(so, -so, hd); yy = np.clip((y - 1.15) / .30, 0, 1); a = np.maximum(a, smooth(.07, .01, np.abs(x - .46 - .13 * np.sin(yy * 5.)) - .02 - .05 * yy) * (y > 1.12) * (1 - yy) * .8)
+    win = np.zeros((Z, Z)); hl = np.zeros((Z, Z))
+    for cx, cy, k in ((-.36, -.20, 1.), (.36, -.14, .94)): ex, ey = (x - cx) / k, (y - cy) / k; ar_ = np.where(ey > .06, np.hypot(ex, ey - .06) - .135, np.maximum(np.abs(ex) - .135, -(ey + .26))); bars = smooth(.008, .014, np.abs(ex)) * smooth(.007, .012, np.abs(ey - .055)) * smooth(.007, .012, np.abs(ey + .10)); win = np.maximum(win, smooth(.010, -.010, ar_) * bars); hl = np.maximum(hl, np.exp(-(np.maximum(ar_, 0) / .13) ** 2))
+    door = smooth(.012, -.012, np.maximum(np.abs(x - .01) - .115, np.abs(y + .72) - .27)); c = np.ones((Z, Z, 3)) * X('#0a0720'); c = mix(c, X('#8a4a5a'), hl * .75); c = mix(c, X('#03020a'), door * .8); c = mix(c, mix(X('#ffb050'), X('#ffe3a0'), smooth(-.5, .1, y)), win); em = X('#ffc060') * win[..., None] * .9 + X('#d86a50') * (hl * a * .16)[..., None]; al = np.maximum(a * .84, win * .96); u_ = unit(V(-.36, 0, -1.)); s_ = V(-u_[2], 0, u_[0]); vv, uv = [], []
     for i in range(5):
-        for k in range(5): p, q = k / 4, i / 4; vv.append(V(0, YG, .12) + s_ * (p * 3. - 1.5) * .92 + u_ * (q * 2.6 - 1.2) * 1.10); uv.append((p, q))
+        for k in range(5): p, q = k / 4, i / 4; vv.append(V(0, YG, .12) + s_ * (p * 3. - 1.5) * .92 + u_ * (q * 2.6 - 1.2) * 1.22); uv.append((p, q))
     f = np.array([z for i in range(4) for k in range(4) for z in ([i * 5 + k, (i + 1) * 5 + k, i * 5 + k + 1], [i * 5 + k + 1, (i + 1) * 5 + k, (i + 1) * 5 + k + 1])]); vv = np.array(vv); f = f if np.cross(vv[f[0, 1]] - vv[f[0, 0]], vv[f[0, 2]] - vv[f[0, 0]])[1] > 0 else f[:, ::-1]
-    im = lambda q: Image.fromarray((srgb(q.clip(0, 1)) * 255 + .5).astype(np.uint8)); return dict(name='owlshade', v=vv, n=np.tile(V(0, 1., 0), (len(vv), 1)), uv=np.array(uv), f=f, w=one(len(vv), 'perch'), color=Image.fromarray(np.dstack([np.asarray(im(c)), (al.clip(0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=im(em), rough=1., double=True, blend=True, groups=[(0, len(f))])
+    im = lambda q: Image.fromarray((srgb(q.clip(0, 1)) * 255 + .5).astype(np.uint8)); return dict(name='houseshade', v=vv, n=np.tile(V(0, 1., 0), (len(vv), 1)), uv=np.array(uv), f=f, w=one(len(vv), 'perch'), color=Image.fromarray(np.dstack([np.asarray(im(c)), (al.clip(0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=im(em), rough=1., double=True, blend=True, groups=[(0, len(f))])
 b.bone('perch', 'root', V(0, 0, 0)); YG = -.50  # the ground under the hovering moth, in rest coordinates
 def strokes(bn, bi, one, S):
     pr = lambda q: q[:-1] + 'L' if q[-1] == 'R' and q[:-1] + 'L' in bi else q; v, n, uv, f, w, gr, o = [], [], [], [], [], [], 0
@@ -293,11 +297,11 @@ def strokes(bn, bi, one, S):
     for i in range(COLS): z = j == i; c[z] = ramp(list(pal_[i]), np.clip(.5 + .9 * (B_[z] - .5) + .5 * (n1[z] - .5) + .25 * (np.abs(u[z]) > .8), 0, 1))
     nt = smooth(.42, .92, t + .30 * (n1 - .5)) * (j < 6) * np.array([1., .8, .9, .55, .45, 1., 0.])[j]; c = mix(c, X('#0b0822'), nt); g_ = g_ * (1 - nt)
     im = lambda q: Image.fromarray((srgb(q.clip(0, 1)) * 255 + .5).astype(np.uint8)); return dict(name='strokes', v=np.vstack(v), n=np.vstack(n), uv=np.vstack(uv), f=np.vstack(f), w=np.vstack(w), color=Image.fromarray(np.dstack([np.asarray(im(c)), (al.clip(0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=im(c * g_[..., None]), rough=.6, double=True, blend=True, groups=gr)
-K.extra = [owlshade, strokes, night]; _wg = kit.write_glb
+K.extra = [houseshade, strokes, night]; _wg = kit.write_glb
 def write_glb(path, bones, parts, quality=90):
     bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + [g(bn, bi, one, 512) for g in K.extra], quality); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
     for m in j['materials']:
-        if m['name'] in ('strokes', 'night', 'owlshade'): m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
+        if m['name'] in ('strokes', 'night', 'houseshade'): m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
     j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
 kit.write_glb = write_glb
 # ============================================================ the coat under the fur

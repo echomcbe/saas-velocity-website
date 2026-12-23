@@ -35,7 +35,8 @@ export class Placer {
     if (far) { L[i] = clamp(7 + h * 2.3, 14, 70) * q; L[i + 1] = clamp(h * 7.5, 45, 230) * q; L[i + 2] = Math.max(L[i + 1] * 1.3, D * clamp(0.5 + h / 26, 0.6, 1.7)); }
     else { L[i] = clamp(5 + h * 7, 9, 34) * q; L[i + 1] = L[i + 2] = k.near ? 30 * q : k.type === 'rock' ? clamp(h * 70, 60, 260) * q : Math.min(this.plantR, clamp(26 + h * 34, 30, 150) * q); }
   }
-  put(c, k, x, y, z, s, yaw, id, o = {}) { const K = KINDS[k], n = o.n || S; c.list.push({ k, x, y: y - (o.sink ?? 0), z, s, yaw: K.yaw !== undefined ? K.yaw + Math.sin(x * 7.1 + z * 3.3) * 0.16 : yaw, id, nx: n.nx, ny: n.ny, nz: n.nz, tilt: o.tilt ?? 0, warm: clamp(0.42 * noise(x / 26, z / 26) + 0.3 * (((x * 1.7 + z * 2.3) % 1 + 1) % 1 - 0.5), -1, 1), bright: 0.9 + 0.2 * (((x * 3.1 + z * 0.7) % 1 + 1) % 1) }); }
+  /** The only way into a square. Keeps everything off what people have built and off the roads; `kept` counts what was turned away. */
+  put(c, k, x, y, z, s, yaw, id, o = {}) { const K = KINDS[k], n = o.n || S; if (!this.site.fits(c.layer === 'g' ? 0 : c.layer === 'i' ? 1 : 2, K.type, x, z, span(K) * s, K.h * s)) { this.kept?.(c, K, x, z, s); return false; } c.list.push({ k, x, y: y - (o.sink ?? 0), z, s, yaw: K.yaw !== undefined ? K.yaw + Math.sin(x * 7.1 + z * 3.3) * 0.16 : yaw, id, nx: n.nx, ny: n.ny, nz: n.nz, tilt: o.tilt ?? 0, warm: clamp(0.42 * noise(x / 26, z / 26) + 0.3 * (((x * 1.7 + z * 2.3) % 1 + 1) % 1 - 0.5), -1, 1), bright: 0.9 + 0.2 * (((x * 3.1 + z * 0.7) % 1 + 1) % 1) }); return true; }
 
   // Trees that line the roads, worked out once.
   avenues() {

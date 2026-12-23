@@ -39,7 +39,13 @@ i0 = len(b.p)
 K.bug(head=((0, 1.205, .235), (.205, .118, .140), 8), thorax=((0, 1.045, .015), (.265, .205, .165), 24), abdomen=[((0, .800, -.120), (.235, .130, .215), 28), ((0, .660, -.190), (.220, .160, .200), 28), ((0, .500, -.270), (.195, .160, .180), 28), ((0, .370, -.335), (.130, .130, .125), 28)],
       legs=[], H=.50, neck=.10, k=.02)
 b.ell('tail1', V(0, .585, -.228), V(.222, .285, .205), .06, rot(28)); b.cap('tail3', V(0, .330, -.360), V(0, .195, -.428), .040, .006, .035)  # one smooth nut with a point
-mark('body', i0); i0 = len(b.p); b.ell('tail0', V(0, .815, -.112), V(.272, .118, .248), .02, rot(28)); b.ell('tail0', V(0, .770, -.136), V(.268, .060, .244), .03, rot(28)); mark('cup', i0); H = K.H; h = K.h; c, e = K._c, K._e; K.nz = .30; K.nos = []
+mark('body', i0); i0 = len(b.p); b.ell('tail0', V(0, .815, -.112), V(.272, .118, .248), .02, rot(28)); b.ell('tail0', V(0, .770, -.136), V(.268, .060, .244), .03, rot(28)); mark('cup', i0); i0 = len(b.p); R28 = rot(28)  # the nut wears plates of bark. The light inside shows in the gaps
+for al, n_, st_, hw_, hh_ in ((30, 6, 0., .062, .100), (58, 9, .5, .066, .112), (84, 9, 0., .077, .112), (108, 9, .5, .078, .100)):
+    for k_ in range(n_):
+        f_ = np.radians(-90 + 360. / n_ * (k_ + st_)); a_ = np.radians(al)
+        if np.cos(f_) < -.02: continue
+        l_ = V(np.sin(a_) * np.cos(f_), -np.cos(a_), np.sin(a_) * np.sin(f_)); p_ = V(0, .585, -.228) + R28 @ (l_ * V(.222, .285, .205)); nn_ = unit(R28 @ (l_ / V(.222, .285, .205))); dn_ = unit(R28 @ V(0, -1, 0) - nn_ * (nn_ @ (R28 @ V(0, -1, 0)))); nt_ = unit(nn_ + dn_ * -.20); dt_ = unit(dn_ - nt_ * (dn_ @ nt_)); b.ell('tail1', p_ + nn_ * .008, V(hw_ * (1 + .10 * np.sin(k_ * 2.7 + al)), hh_ * (1 + .10 * np.sin(k_ * 4.1 + al)), .024), .003, np.stack([np.cross(dt_, nt_), dt_, nt_], 1))
+mark('plate', i0); H = K.H; h = K.h; c, e = K._c, K._e; K.nz = .30; K.nos = []
 # shield of the thorax: a broad collar with a lobed edge like an oak leaf
 i0 = len(b.p)
 for a, l, r in ((90, .275, .070), (54, .290, .074), (20, .290, .070), (-12, .268, .060)): a = np.radians(a); d = V(np.cos(a), .80 * np.sin(a), 0); q = V(0, 1.085, -.045) + d * l; b.ell('chest', q, V(.105, .060 if a else .075, .030), .008, rot(24) @ align(unit(V(-d[1], d[0], 0) * 1.)).T[[1, 0, 2]].T if False else rot(24, 0, np.degrees(np.arctan2(d[1], d[0])) + 90))
@@ -199,7 +205,7 @@ for sd, (q, rad, br, bow) in enumerate((((.500, .720, .645), .0120, 2, .02), ((-
 LIT.append(BC + v * BR); LTR = cKDTree(np.vstack(LIT))
 # ------------------------------------------------------------ the paint
 BASE = b.arrays()[:NP0]; LAB = np.zeros(NP0, int)
-for i, n in enumerate(('body', 'shield', 'head', 'pin', 'legs', 'cloud', 'bib', 'cup')): LAB[GR[n]] = i
+for i, n in enumerate(('body', 'shield', 'head', 'pin', 'legs', 'cloud', 'bib', 'cup', 'plate')): LAB[GR[n]] = i
 BN_ = BASE[:, 1].astype(int); LB = np.array([q[0].startswith('l') and q[0][1:2].isdigit() for q in b.bones]); LAB[(LAB == 0) & LB[BN_]] = 4; BIB = BASE[GR['bib']]; PM = catmull([h(*p) for p in PP], 4000); PTr = cKDTree(PM); PTan = unit3(np.gradient(PM, axis=0))
 SC = []; GAP_[0] = .010; g_ = np.random.default_rng(3)  # fern shaped burns, drawn on the unrolled pincer: length along it, way round it
 for y, a in ((.10, .3), (.24, -.9), (.40, 1.4), (.55, .2)): fork(np.array([y, a * .05]), [1., g_.uniform(-.2, .2)], .24, .0042, 2, g_, SC)
@@ -216,6 +222,8 @@ def skin(P, N):
         w_ = U + (noise3(U, .9, 3) - .5)[:, None] * .7; rg = np.abs(noise3(w_, 1.6, 4) - .5) * 2; r2 = np.abs(noise3(w_ + 9, 4.2, 3) - .5) * 2; hi = smooth(.04, .42, rg) * (.7 + .5 * smooth(.02, .4, r2)); return ramp(['#150f2a', '#33264f', '#5b4a86', '#8d7ab8'], np.clip(.10 + .62 * hi + .30 * n1 + .16 * up, 0, 1)) * f, .0065 * hi
     # the acorn: polished nut, bronze above, violet to the tip, and its cup of small overlapping scales
     ax = unit(V(0, -.62, -.30)); y_ = (A_ - V(0, .80, -.12)) @ ax; rv = A_ - V(0, .80, -.12) - y_[:, None] * ax; an_ = np.arctan2(rv[:, 0], rv @ unit(np.cross(V(1, 0, 0), ax))); z = (lb == 0) * (P[:, 1] < .86) * (A_[:, 1] < .82); st_ = noise3(np.c_[np.cos(an_) * 7, np.sin(an_) * 7, y_ * 1.6], 1., 3) - .5; nu = ramp(['#f0bf62', '#c07a34', '#7a3f5e', '#3a2464', '#241746'], np.clip(y_ * 1.55 - .02 + .30 * st_, 0, 1)) * (.80 + .45 * up)[:, None] * (1 + .35 * st_)[:, None]; c_ = np.where(z[:, None], nu, c_); hm = np.where(z, .0008 * st_, hm); ro = np.where(z, .24, ro); tp = z * smooth(.60, .69, y_); c_ = mix(c_, CY, tp); em = em + CY * (tp * .8)[:, None]
+    ga = (lb == 0) * (P[:, 1] < .86) * (A_[:, 1] < .82) * smooth(.04, .10, y_) * smooth(.60, .50, y_); gc = mix(hexc('#2fb4ff'), hexc('#a8f2ff'), smooth(-.05, .30, n1)); c_ = mix(c_, gc, ga * .95); em = em + gc * (ga * .62)[:, None]
+    z = lb == 8; bc, bh = barkpaint(np.c_[np.cos(an_) * 4.6, np.sin(an_) * 4.6, y_ * 5.0]); bc = mix(bc, ramp(['#d49a4a', '#a8653a', '#6a3a62', '#3a2464'], np.clip(y_ * 1.7 + .1 * n2, 0, 1)) * (.75 + .5 * up)[:, None], .55); eg = z * smooth(.010, .0, O[:, 2] - .002) ; c_ = np.where(z[:, None], bc, c_); hm = np.where(z, bh * .9, hm); ro = np.where(z, .60, ro); c_ = mix(c_, hexc('#7fe6ff'), eg * .55); em = em + CY * (eg * .30)[:, None]
     z = lb == 7; rw = (y_ + .13) / .034; ro_ = np.floor(rw); an2 = an_ / np.pi * 11 + .5 * (ro_ % 2); u_ = (an2 % 1) - .5; v_ = rw - ro_; sc_ = np.clip(1 - np.hypot(u_ * 1.7, (v_ - .25) * 1.15), 0, 1); cu = mix(hexc('#2a1a3a'), hexc('#8a6038'), smooth(.0, .75, sc_ + .4 * n1)) * (.8 + .4 * up)[:, None]; c_ = np.where(z[:, None], cu, c_); hm = np.where(z, .008 * smooth(0, .8, sc_), hm); ro = np.where(z, .62, ro)
     # plates of bark round the neck
     z = lb == 1; an = np.arctan2(A_[:, 1] - 1.08, A_[:, 0]); rd = np.hypot(A_[:, 0], (A_[:, 1] - 1.08) / .78); bc, bh = barkpaint(np.c_[an * 5, rd * 5, P[:, 2] * 4]); c_ = np.where(z[:, None], bc, c_); hm = np.where(z, bh, hm); ro = np.where(z, .70, ro)
@@ -228,7 +236,7 @@ def skin(P, N):
     # pincers: bark at the root, polished horn to the tip, burnt ferns
     z = lb == 3; d, j = PTr.query(A_, workers=-1); s = j / 3999.; T = PTan[j]; v = A_ - PM[j]; X = unit3(np.cross(T, V(0, .2, 1.))); Y = np.cross(T, X); a = np.arctan2((v * Y).sum(1), (v * X).sum(1)); s2 = s + .55 * np.clip(d - .055, 0, .2); fib = noise3(np.c_[np.cos(a) * 5, np.sin(a) * 5, s * 9], 1., 4) - .5; ba = np.abs(noise3(np.c_[np.cos(a) * 3.6, np.sin(a) * 3.6, s * 12 + 5], 1., 3) - .5) * 2
     hn = ramp(['#2a1a1c', '#5a3820', '#9a6a2c', '#c99a48', '#f2d894'], np.clip(s2 * 1.02 + .10 * fib, 0, 1)) * (1 + .75 * fib)[:, None]; k = smooth(.34, .06, s + .25 * n1); hn = mix(hn, mix(hexc('#241a1a'), hexc('#7d6040'), smooth(.04, .55, ba)), k); h_ = .0060 * k * smooth(0, .35, ba) + .0022 * fib * (1 - .6 * s)
-    ds, js = ST.query(np.c_[s, a * .05], workers=-1); sc = smooth(1.35, .65, ds / SR[js]) * smooth(.050, .0, np.clip(d - .055, 0, 1)); hn = mix(hn, hexc('#2a1210'), sc * .85); h_ = h_ - .0022 * sc; hn = hn * (.78 + .44 * up)[:, None]
+    ds, js = ST.query(np.c_[s, a * .05], workers=-1); sc = smooth(1.35, .65, ds / SR[js]) * smooth(.050, .0, np.clip(d - .055, 0, 1)); hn = mix(hn, hexc('#2a1210'), sc * .85); h_ = h_ - .0022 * sc; hn = hn * ((.78 + .44 * up) * (.42 + .58 * smooth(.02, .36, s)))[:, None]
     c_ = np.where(z[:, None], hn, c_); hm = np.where(z, h_, hm); ro = np.where(z, .50 - .16 * s, ro)
     # legs: roots
     z = lb == 4; tw = np.zeros(len(P)); L0 = np.full(len(P), 9.); AXL = np.zeros((len(P), 3))
@@ -262,9 +270,10 @@ def glob(n):
     q, a = AT[n]; R, t = glob(q); j = R @ a + t; r_ = rm(K.pose.get(n, [0, 0, 0])); return r_ @ R, r_ @ (t - j) + j
 # the ground answers: a stroke from the lowest feet, and sparks that run out where it lands
 YG = float(min((glob(f'l2c{c}')[0] @ (TIP[2] * V(m, 1, 1)) + glob(f'l2c{c}')[1])[1] for c, m in (('R', 1), ('L', -1)))) - .34; K.lift = 0.; b.bone('perch', 'root', V(0, 0, 0)); g_ = np.random.default_rng(9)
-for k_, (c, m) in enumerate((('R', 1), ('L', -1))):
-    R, t = glob(f'l2c{c}'); q = R @ (TIP[2] * V(m, 1, 1) + V(.0, -.07, .03)) + t; e_ = V(q[0] * 1.10, YG + .01, q[2] + .10); w = strike(q, e_, (0, 0, 0), .075, .0125, 640 + k_, 4, 0, (.5, .9)); lightning(w, f'l2c{c}', lambda v, R=R, t=t: (np.asarray(v) - t) @ R)
-    for j in range(7): an = np.radians(j * 51.4 + g_.uniform(-14, 14)); d = V(np.cos(an), 0, np.sin(an)); w = strike(e_ + d * .015, e_ + d * g_.uniform(.18, .40), (0, 0, 0), .085, .0068, 660 + j + 20 * k_, 3, 0, (1., .1)); lightning([(np.c_[u[:, 0], np.full(len(u), YG + .010), u[:, 2]], r_) for u, r_ in w], 'perch', None, True, 2.2)
+for k_, (c, m, off, fan, l0, l1, rad) in enumerate((('R', 1, (.10, .16), (-20, 12, 40, 78, 150), .26, .52, .0140), ('L', -1, (.02, -.06), (95, 150, 185, 240, 290, 330, 20, 60), .10, .26, .0095))):  # one stroke lands and runs forward, the other only taps the ground
+    R, t = glob(f'l2c{c}'); q = R @ (TIP[2] * V(m, 1, 1) + V(.0, -.07, .03)) + t; e_ = V(q[0] + off[0], YG + .01, q[2] + off[1]); bk = lambda v, R=R, t=t: (np.asarray(v) - t) @ R; w = strike(q, e_, (0, 0, 0), .075, rad, 640 + k_, 4, 0, (.5, .9)); lightning(w, f'l2c{c}', bk)
+    if c == 'R': P_ = w[0][0]; e2 = V(q[0] + .20, YG + .01, q[2] - .12); lightning(strike(P_[len(P_) // 3], e2, (0, 0, 0), .08, .0080, 77, 2, 0, (.9, .8)), f'l2c{c}', bk)
+    for j, an in enumerate(fan): an = np.radians(an + g_.uniform(-8, 8)); d = V(np.cos(an), 0, np.sin(an)); w = strike(e_ + d * .012, e_ + d * g_.uniform(l0, l1), (0, 0, 0), .085, .0080 if c == 'R' else .0056, 660 + j + 20 * k_, 3 if c == 'R' else 1, 0, (1., .1)); lightning([(np.c_[u[:, 0], np.full(len(u), YG + .010), u[:, 2]], r_) for u, r_ in w], 'perch', None, True, 2.2)
 from wonder import wonder
 def cloudcase(A, N, q, P):  # the back of each wing case is a thundercloud in a frame of bark
     v = A - E0; t, w = (v @ Ed) / EL, v @ Eq; nn = np.c_[np.where(P[:, 0] < 0, -N[:, 0], N[:, 0]), N[:, 1:]]; return (LAB[owner(BASE, P)[:, 0].astype(int)] == 5) * smooth(-.05, -.30, nn @ En) * smooth(1.12, .94, np.hypot((t - .42) / .36, (w - .02) / .150)), 0, 0.

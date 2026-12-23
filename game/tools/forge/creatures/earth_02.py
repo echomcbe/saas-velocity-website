@@ -189,6 +189,7 @@ for q in (-1, 1):
     for j in range(2): K.block(gc + Rg[:, 0] * q * .136 - Rg[:, 1] * (.060 + .118 * j), Rg, (.036, .053, .076), 'tail4', False, hue=('#b0567c', '#f0a07c'))
 pane(gc - Rg[:, 1] * .070 + Rg[:, 2] * .012, Rg, .100, .172, 'tail4', False, n=12, dim=0.)
 K.pal('fire', ['#1fb8ae', '#8ff8e8', '#f2fff8'], glow=(.9, 1.4), rough=.5); K.ball(CL + V(0, .0, -.86), .085, 'fire', 'ring2', mirror=False, sq=(1, 1, 1.25))
+for i in range(5): t = i / 5 * 6.283 + .4; k = (.075, .055, .085, .050, .066)[i]; c = CL + V(np.sin(t) * .52, np.cos(t) * .52, -.16 - .10 * (i % 2)); B(f'orb{i}', 'tail4', c); K.block(c, rot(40 * i, 70 * i, 25 * i), (k, k * .74, k * .86), f'orb{i}', False, hue=('#b0567c', '#ffbe72') if i % 2 else ('#c8643e', '#ffd08a'))      # stones it has already pulled out of the ground circle the tower
 # ================================================================ battlements for a brow, plates on the skull, small hanging towers on the cheeks
 BW = [(x, .185 - .95 * x * x - .25 * x) for x in np.arange(5) * .062]
 for i, (x, z) in enumerate(BW):      # a low parapet that follows the brow, and a tooth on every second stone
@@ -204,22 +205,23 @@ def gwin(P, N, c, R, h, dim=1.): b = np.broadcast_to(X('#3a2a62'), P.shape); ret
 WP = catmull(np.array([(.55, 0, -2.10), (-.55, 0, -2.35), (-1.45, 0, -2.05), (-2.10, 0, -1.40), (-2.45, 0, -.55)], float), 200); WL = np.r_[0, np.cumsum(np.linalg.norm(np.diff(WP[:, [0, 2]], axis=0), axis=1))]; TOTAL = WL[-1]; print('ghost length', TOTAL.round(2))
 def gp(s_): i = [np.interp(s_, WL, WP[:, k]) for k in range(3)]; j = [np.interp(s_ + .02, WL, WP[:, k]) for k in range(3)]; t = unit(V(*j) - V(*i)); return V(*i), t
 GT = np.linspace(.04, .96, 5) * TOTAL; UP = V(0, 1, 0)
+def sunk(c, rows): return int(round(rows * (1 - smooth(-.55, -1.75, c[0]))))      # right behind it the wall still stands deep in the ground (so nobody who walks behind it loses sight of it), further on it has risen
 def lost(f, y): return rng.random() < .52 * smooth(.25, 1.05, f) * (.55 + .7 * (1 - y))      # what is still remembered: the tops longest
 for i, s0 in enumerate(GT):
-    f = s0 / TOTAL; c, t = gp(s0); B(f'veil{i}', 'root', c); r = .235 * lerp(1., .84, f); top = lerp(1.66, 1.50, f); ny = 7; fd = lerp(1., .6, f); th0 = np.arctan2(.59 * 1, .81); kk = 8; sq = lerp(1., .80, f)
+    f = s0 / TOTAL; c, t = gp(s0); B(f'veil{i}', 'root', c); r = .235 * lerp(1., .84, f); top = lerp(1.66, 1.50, f); ny = 7; fd = lerp(1., .6, f); th0 = np.arctan2(.59 * 1, .81); kk = 8; sq = lerp(1., .80, f); S = sunk(c, 4) * top / ny
     for l in range(ny + 2):
         cr, me = l == ny, l == ny + 1; y = (l + .5) / ny * top if l < ny else top + (.045 if cr else .150); rr = r * (1.24 if l >= ny else 1.)
         for j in range(kk):
             if me and j % 2: continue
-            a = (j + .5 * (l % 2 if l < ny else 0)) / kk * 6.283; d = V(np.sin(a), 0, np.cos(a)); (me or cr or not lost(f, l / ny)) and K.block(c + d * (rr - .03) + V(0, y, 0), np.stack([np.cross(UP, d), UP, d], 1), V(rr * np.tan(np.pi / kk) * .93 * sq, (top / ny / 2 - .008) * sq if l < ny else .036 if cr else .062, .036), f'veil{i}', False, paint=ghost, fade=fd, jit=0., bulge=0., ch=.15)
-    for q in (-.62, .62): d = V(np.sin(th0 + q), 0, np.cos(th0 + q)); pane(c + d * (r * 1.02) + UP * top * .80, np.stack([np.cross(UP, d), UP, d], 1), .034, .075, f'veil{i}', False)
+            a = (j + .5 * (l % 2 if l < ny else 0)) / kk * 6.283; d = V(np.sin(a), 0, np.cos(a)); y - S > 0 and (me or cr or not lost(f, l / ny)) and K.block(c + d * (rr - .03) + V(0, y - S, 0), np.stack([np.cross(UP, d), UP, d], 1), V(rr * np.tan(np.pi / kk) * .93 * sq, (top / ny / 2 - .008) * sq if l < ny else .036 if cr else .062, .036), f'veil{i}', False, paint=ghost, fade=fd, jit=0., bulge=0., ch=.15)
+    for q in (-.62, .62): d = V(np.sin(th0 + q), 0, np.cos(th0 + q)); pane(c + d * (r * 1.02) + UP * (top * .80 - S), np.stack([np.cross(UP, d), UP, d], 1), .034, .075, f'veil{i}', False)
     if i < len(GT) - 1:
         s1 = GT[i + 1]; n = int(round((s1 - s0 - 2 * r) / .200))
         for k in range(n):
-            sm = s0 + r + (k + .5) / n * (s1 - s0 - 2 * r); f2 = sm / TOTAL; p, t = gp(sm); o = np.cross(t, UP); hh = lerp(1.14, 1.02, f2); w = (s1 - s0 - 2 * r) / n; sq = lerp(1., .80, f2)
+            sm = s0 + r + (k + .5) / n * (s1 - s0 - 2 * r); f2 = sm / TOTAL; p, t = gp(sm); o = np.cross(t, UP); hh = lerp(1.14, 1.02, f2); w = (s1 - s0 - 2 * r) / n; sq = lerp(1., .80, f2); S = sunk(p, 3) * hh / 5
             for l in range(6):
                 if l == 5 and k % 2: continue
-                (l >= 4 or not lost(f2, l / 5)) and K.block(p + V(0, (l + .5) / 5 * hh, 0) + t * (.25 * w * (1 if l % 2 else -1)), np.stack([t, UP, o], 1), V((w / 2 - .008) * sq, (hh / 10 - .008) * sq, .042), f'veil{i}', False, paint=ghost, fade=lerp(1., .6, f2), jit=0., bulge=0., ch=.15)
+                (l + .5) / 5 * hh > S and (l >= 4 or not lost(f2, l / 5)) and K.block(p + V(0, (l + .5) / 5 * hh - S, 0) + t * (.25 * w * (1 if l % 2 else -1)), np.stack([t, UP, o], 1), V((w / 2 - .008) * sq, (hh / 10 - .008) * sq, .042), f'veil{i}', False, paint=ghost, fade=lerp(1., .6, f2), jit=0., bulge=0., ch=.15)
 # ================================================================ Siege Shock: the club has just touched the ground, and the wall jumps up after it
 B('perch', 'root', [0, 0, 0]); add = lambda v, f, fn, bone, mirror=False: K.mesh7(v, f, bone, mirror, fn); TQ = ('#25cfc4', '#5ff0e0', '#c8fff4'); TC = ('#1c1836', '#14787e', '#3fe0d0', '#eafff9'); SO = ['#34203a', '#6e3d50', '#a8645a', '#e2a27c']
 SHK = catmull(np.array([(.42, 0, -2.02), (.98, 0, -1.78), (1.36, 0, -1.24), (1.48, 0, -.55), (1.42, 0, .10)], float), 7); rs = np.random.default_rng(14)
@@ -245,5 +247,5 @@ K.pose = P_; print('hard tris', sum(len(q[0][1]) * (1 + bool(q[3])) for q in K.p
 from wonder import wonder
 def forgotten(A, N, q, P):      # the remembered wall gets fainter tower by tower and drifts away as light at its far end
     d, i = cKDTree(WP[:, [0, 2]]).query(P[:, [0, 2]]); f = WL[i] / TOTAL; return smooth(.42, .22, d) * smooth(-1.60, -1.75, P[:, 2] + .9 * smooth(-1.2, -1.6, P[:, 0])) * smooth(.45, 1.02, f + .22 * (noise3(P, 7., 2) - .5) + .10 * smooth(.6, 1.7, P[:, 1])), 0
-wonder(K, ends=[forgotten], into='light', trace='mist')
+wonder(K, ends=[forgotten], into='light', trace='mist', power=tuple(T[-1] + V(0, .16, -.52)), reach=.46)
 K.save(res=.0085, tris=36000)

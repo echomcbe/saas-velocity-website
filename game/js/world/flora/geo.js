@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import { buildData } from './kinds.js';
 import { paintLeaves, paintSurfaces } from './paint.js';
 
-const FORM = { position: [3], normal: [4, true], uv: [2], aA: [4, true], aB: [4, true], aK: [4], aX: [3] };
-export function toGeometry(d) { const g = new THREE.BufferGeometry(); for (const k in FORM) g.setAttribute(k, new THREE.BufferAttribute(d[k], FORM[k][0], !!FORM[k][1])); g.setIndex(new THREE.BufferAttribute(d.index, 1)); const u = d.info; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, (u.y0 + u.y1) / 2, 0), Math.hypot(u.rad, (u.y1 - u.y0) / 2)); g.userData = u; return g; }
+const FORM = { position: [3], normal: [4, true], uv: [2], aA: [4, true], aB: [4, true], aK: [4], aX: [3], aD: [4], aW: [4] };
+export function toGeometry(d) { const g = new THREE.BufferGeometry(); for (const k in FORM) if (d[k]) g.setAttribute(k, new THREE.BufferAttribute(d[k], FORM[k][0], !!FORM[k][1])); g.setIndex(new THREE.BufferAttribute(d.index, 1)); const u = d.info; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, (u.y0 + u.y1) / 2, 0), Math.hypot(u.rad, (u.y1 - u.y0) / 2)); g.userData = u; return g; }
 export const buildKind = (id, lod = 0) => toGeometry(buildData(id, lod));
 
 /** Asks the worker for a mesh. Without a worker the mesh is made here. */

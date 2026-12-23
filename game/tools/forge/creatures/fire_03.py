@@ -306,5 +306,5 @@ K.dec = [dict(o=EC, d=ED, u=eu, v=ev, z=ER_ * 1.2, shape=np.array([(np.cos(a), n
 from wonder import wonder
 _cv = np.vstack([q[0] for q in CARDS]); _ct = np.concatenate([q[3] * (q[2][:, 0].mean() * 16 > 9) for q in CARDS]); _tr = cKDTree(np.c_[np.abs(_cv[:, 0]), _cv[:, 1:]])
 def burning(A, N, q, P): d, j = _tr.query(A, distance_upper_bound=.004); ok = np.isfinite(d); return smooth(.55, .95, np.where(ok, _ct[np.minimum(j, len(_ct) - 1)], 0.)), 0, 0
-wonder(K, shed=[burning], into='embers', flow=[burning], trace='embers')      # sparks leave the tips of wings, tail and crest; his steps glow for a moment
+wonder(K, shed=[burning], into='embers', flow=[burning], trace='embers', power=(0, .88, .33), reach=.36)      # sparks leave the tips of wings, tail and crest; his steps glow for a moment
 K.alive = .06; K.save(tris=40000)

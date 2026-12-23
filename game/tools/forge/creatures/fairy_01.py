@@ -77,7 +77,7 @@ lid((0, 1, 2, 3, 4), .13, .0060, -.0015, .012)
 EP = [(.058, .118, -.050), (.092, .290, -.070), (.172, .560, -.120), (.268, .840, -.205), (.356, 1.060, -.300), (.420, 1.215, -.385), (.468, 1.335, -.470)]; EC = catmull([h(*p) for p in EP], 41); et = np.linspace(0, 1, 41); EW = PchipInterpolator([0, .07, .20, .38, .54, .68, .80, .90, .96, .99, 1], [.036, .044, .078, .142, .178, .178, .146, .098, .056, .022, .004]); EN = V(.36, .10, 1.); ET = unit3(np.gradient(EC, axis=0)); EN = unit3(EN - ET * (ET @ EN)[:, None]); ES = np.cross(ET, EN); ES = ES * np.sign(ES[20, 0])
 par = 'head'
 for i in range(4): K.pair('ea' + 'abcd'[i], par, EC[i * 10]); par = 'ea' + 'abcd'[i]
-for i in range(4): b.cap('eaaR', EC[i] - EN[i] * .014, EC[i + 1] - EN[i + 1] * .014, .042 - .0055 * i, .0365 - .0055 * i, .045 if i == 0 else .010)
+for i in range(3): b.cap('eaaR', EC[i] - EN[i] * .020, EC[i + 1] - EN[i + 1] * .022, .038 - .009 * i, .029 - .009 * i, .045 if i == 0 else .010)
 K.freeze(); JP = {q[0]: np.array(q[2], float) for q in b.bones}
 # ================================================================ petals, blossoms, toadstools
 def grid(P, N, t, x, pal, bone, th=.0035, mirror=False):
@@ -189,9 +189,9 @@ WW = PchipInterpolator([0, .05, .20, .42, .62, .80, .94, 1], [.045, .060, .105, 
 for ph, k in ((0., 1.10), (2.6, 1.22)): a = wu * 15. + ph; r = WW * k * smooth(0, .10, wu) * smooth(1., .88, wu); stream2('strand', WC + N0 * (r * np.sin(a) * .8)[:, None] + S0 * (r * np.cos(a))[:, None], .010 + .010 * np.sin(np.pi * wu), 0 * wu, n=3)
 def sprite(p, r, wt, name='spark'):
     """A small light that can be seen from every side: two crossed sheets."""
-    for d in (unit(CAM), unit(np.cross(CAM, V(0, 1, 0)))): e1 = unit(np.cross(V(0, 1, 0), d)); e2 = np.cross(d, e1); t, x = np.mgrid[0:3, 0:3] / 2.; sheet(name, p + (e1 * (x[..., None] * 2 - 1) + e2 * (1 - 2 * t[..., None])) * r, np.tile(d, (3, 3, 1)), t, x, wt(t) if callable(wt) else [(wt, np.ones_like(t))])
-for j in range(17):  # larger grains of dust, sparse, always just beside the stream
-    u = (j + .5) / 17 * .90 + .04; i = int(u * 89); a = j * 2.4; o = WW[i] * (1.02 + .55 * ((j * 7) % 5) / 5); sprite(WC[i] + S0[i] * o * np.cos(a) + N0[i] * o * np.sin(a), (.030, .046, .026, .036)[j % 4], lambda t, u=u: wh(np.full_like(t, u)))
+    for d in (unit(CAM), unit(np.cross(CAM, V(0, 1, 0)))): e1 = unit(np.cross(V(0, 1, 0), d)); e2 = np.cross(d, e1); t, x = np.mgrid[0:2, 0:2] / 1.; sheet(name, p + (e1 * (x[..., None] * 2 - 1) + e2 * (1 - 2 * t[..., None])) * r, np.tile(d, (2, 2, 1)), t, x, wt(t) if callable(wt) else [(wt, np.ones_like(t))])
+for j in range(58):  # fairy dust: real star-shaped sparkles in and beside the stream, most of them small
+    u = (j + .5) / 58 * .92 + .03; i = int(u * 89); a = j * 2.4; o = WW[i] * (.15 + 1.45 * ((j * 7) % 11) / 11); sprite(WC[i] + S0[i] * o * np.cos(a) + N0[i] * (o * np.sin(a) * .8 + .02), (.015, .020, .016, .042, .018, .026, .015, .032, .020)[j % 9], lambda t, u=u: wh(np.full_like(t, u)))
 # ---- One Dance Only: the ground answers. A fairy ring springs up, and small lights dance in it
 GC = V(.02, 0, .10); B('perch', 'root', GC); e_x, e_z = V(1, 0, 0), V(0, 0, 1); disc('dance', GC + V(0, .006, 0), V(0, 1, 0), 1.10, [('perch', np.ones(1))], k=4, seg=44); gp = lambda a, r: GC + V(np.sin(D(a)) * r, 0, np.cos(D(a)) * r); RG = np.random.default_rng(12)
 for i, (a, kind, sz) in enumerate(((4, 'm', .92), (15, 'm', .52), (27, 'b', .8), (44, 'm', .62), (58, 'b', .62), (69, 'm', 1.0), (81, 'm', .56), (96, 'b', .85), (114, 'm', .74), (124, 'm', .46), (140, 'b', .7), (158, 'm', .66), (182, 'b', .6), (203, 'm', .6), (222, 'm', .84), (233, 'm', .5), (250, 'b', .8), (270, 'm', .72), (289, 'b', .7), (306, 'm', .86), (318, 'm', .5), (337, 'b', .82), (350, 'm', .58))):
@@ -234,7 +234,7 @@ def paint():
     c = c * (1 - .30 * smooth(.80, 1., r))[..., None]; put(Do, De, 'door', c * .22, 1, c * .86)
     # veils: night at the root, rose, pearl light at the end; silk streaks along them, a bright hem, stars that have not gone out yet
     for name, cs, nst in (('veil', ['#5d3a88', '#7d52a6', '#ab76c4', '#dd9ad0', '#fab6cc', '#ffd6dc', '#fff2ea'], 0), ('pearl', ['#fffafc', '#fdeaf3', '#fbc9df', '#eca0cf', '#c08fd2', '#a274c4'], 0)):
-        t, x = axes(name); ax = np.abs(x); sl = nz(t, x, 1.6, 9, 11, 3); cl = nz(t, x, 7, 2, 12); c = R3(cs, t * 1.02 + .14 * (cl - .5)); c = c * (.84 + .36 * sl)[..., None]; st_ = smooth(.60, .74, sl); hem_ = np.exp(-((ax - .955) / .030) ** 2); al = .50 + .26 * st_ + .20 * smooth(.55, 1., ax) + .10 * (cl - .5); al = al * (.74 if name == 'pearl' else 1.); al = np.maximum(al, (.85 if name == 'veil' else .55) * hem_); al = lerp(al, 1., smooth(.22, .02, t)); al = al * smooth(1., .955, ax) ** .5 * (smooth(1., .86, t) if name == 'veil' else smooth(1., .55, t)); c = mix(c, hexc('#fff2f6'), np.clip(hem_ * .8 * smooth(.08, .25, t) + st_ * .22, 0, 1)); e = c * (.16 + .34 * smooth(.1, .6, t))[..., None]
+        t, x = axes(name); ax = np.abs(x); sl = nz(t, x, 1.6, 9, 11, 3); cl = nz(t, x, 7, 2, 12); c = R3(cs, t * 1.02 + .14 * (cl - .5)); c = c * (.84 + .36 * sl)[..., None]; st_ = smooth(.60, .74, sl); hem_ = np.exp(-((ax - .955) / .030) ** 2); al = .50 + .26 * st_ + .20 * smooth(.55, 1., ax) + .10 * (cl - .5); al = al * (.74 if name == 'pearl' else 1.); al = np.maximum(al, (.85 if name == 'veil' else .55) * hem_); al = lerp(al, 1., smooth(.22, .02, t)); al = al * smooth(1., .955, ax) ** .5 * (smooth(.99, .60, t) if name == 'veil' else smooth(1., .55, t)); c = mix(c, hexc('#fff2f6'), np.clip(hem_ * .8 * smooth(.08, .25, t) + st_ * .22, 0, 1)); e = c * (.16 + .34 * smooth(.1, .6, t))[..., None]
         put(Ve, Vm, name, c, np.clip(al, 0, 1), e)
     t, x = axes('mist'); ax = np.abs(x); sl = nz(t, x, 2.2, 3.2, 15, 4); al = smooth(1., .15, ax) ** 1.3 * smooth(0, .30, t) * smooth(1., .80, t) * (.25 + .60 * smooth(.32, .70, sl)); c = R3(['#e2c4f0', '#f0dcff', '#fff6fb'], t); put(Ve, Vm, 'mist', c, al * .85, c * .55)
     t, x = axes('leg'); q = np.c_[(np.cos(np.pi * x) * 1.5).ravel(), (np.sin(np.pi * x) * 1.5).ravel(), (t * 2.4).ravel()]; sl = noise3(q, 1., 4).reshape(t.shape); al = smooth(0, .16, t) * np.clip(1.10 - 1.25 * smooth(.20, .98, t) + .75 * (sl - .5) * smooth(.15, .45, t), 0, 1); c = R3(['#dcb8ea', '#ecd4f4', '#fbeefb', '#fffafd'], t * 1.1); put(Ve, Vm, 'leg', c, al * smooth(1., .90, t), c * (.30 + .35 * t)[..., None])
@@ -242,10 +242,7 @@ def paint():
     t, x = axes('halo'); r = np.hypot(x, 2 * t - 1); al = .60 * np.exp(-(r / .42) ** 2) + .20 * np.exp(-((r - .74) / .030) ** 2); c = R3(['#fff3d2', '#ffd9b4', '#d8b4ff'], r); put(Ve, Vm, 'halo', c, al * smooth(1., .92, r), c * .7)
     Gl, Gm = np.zeros((1024, 1024, 4)), np.zeros((1024, 1024, 3)); GOLD = hexc('#ffd98a')
     t, x = axes('beam'); ax = np.abs(x); sl, cl = nz(t, x, 2.6, 7., 31, 4), nz(t, x, 9., 2.4, 32, 3); core = np.exp(-(x / .34) ** 2); al = smooth(1., .25, ax) * (.26 + .42 * core + .44 * smooth(.46, .74, sl)) + .55 * np.exp(-((ax - .70 - .10 * np.sin(t * 19)) / .035) ** 2) * smooth(.40, .7, cl); al = al * smooth(0, .03, t) * smooth(1., .90, t); c = R3(['#fff3d0', '#ffe9c8', '#ffe2dc', '#fbd0ea', '#f3c4f2', '#ffd2dc', '#ffe6c4'], t); c = mix(c, hexc('#fffdf4'), np.clip(core * .7 + .5 * smooth(.62, .8, sl), 0, 1)); e = c * .85
-    rg = np.random.default_rng(77); gl = np.zeros(t.shape)
-    for _ in range(170):  # fairy dust: crisp grains, most of them small, thinner toward the hem
-        cy, cx = rg.uniform(.02, .96), np.clip(rg.normal(0, .42), -.93, .93); r_ = .0062 * (1 + 2.6 * rg.random() ** 5); j0, i0 = int(cy * t.shape[0]), int((cx * .5 + .5) * t.shape[1]); k = int(r_ * 3.4 * t.shape[1] / .13) + 3; a0, a1, b0, b1 = max(0, j0 - k), j0 + k, max(0, i0 - k), i0 + k; gl[a0:a1, b0:b1] = np.maximum(gl[a0:a1, b0:b1], spark((x[a0:a1, b0:b1] - cx) * .13, (t[a0:a1, b0:b1] - cy) * 4.6, r_ * 2.6) * rg.uniform(.6, 1.))
-    c = mix(c, hexc('#fff6d8'), gl); e = mix(e, hexc('#fff0c0') * 1.1, gl); put(Gl, Gm, 'beam', c, np.clip(np.maximum(al, gl), 0, 1), e)
+    put(Gl, Gm, 'beam', c, np.clip(al, 0, 1), e)
     t, x = axes('strand'); d_ = nz(t, x, 60, 1.5, 34, 3); al = np.exp(-(x / .36) ** 2) * (.35 + .75 * smooth(.42, .66, d_)) * smooth(0, .06, t) * smooth(1., .92, t); c = R3(['#ffdf98', '#fff0c8', '#ffd98a', '#ffe9c4'], t); put(Gl, Gm, 'strand', c, np.clip(al, 0, 1) * smooth(1., .8, np.abs(x)), c)
     t, x = axes('spark'); g = np.maximum(spark(x, 2 * t - 1, .62), .30 * np.exp(-(np.hypot(x, 2 * t - 1) / .30) ** 2)); c = mix(np.tile(GOLD, (*t.shape, 1)), hexc('#fffdf0'), smooth(.25, .7, g)); put(Gl, Gm, 'spark', c, g * smooth(1., .85, np.hypot(x, 2 * t - 1)), c * 1.05)
     t, x = axes('light'); r = np.hypot(x, 2 * t - 1); g = np.exp(-(r / .17) ** 2) + .42 * np.exp(-(r / .42) ** 2) + .5 * spark(x, 2 * t - 1, .80); c = R3(['#fffef6', '#ffe6a0', '#ffc6b4', '#f3a8dc'], r * 1.5); put(Gl, Gm, 'light', c, np.clip(g, 0, 1) * smooth(1., .75, r), c)
@@ -314,7 +311,7 @@ def m_moonlit(A, N, q, P):
     d = MC - P; r = np.linalg.norm(d, axis=1); return smooth(1.0, .34, r) * np.clip((N * d).sum(1) / r, 0, 1) ** .8 * .75, '#fff1d6', .30
 def moonmark(A, N, q, P):
     d1, d2 = np.hypot(q[:, 0], (q[:, 1] - .118) * 1.), np.hypot(q[:, 0], q[:, 1] - .134); return smooth(.0330, .0308, d1) * smooth(.0290, .0310, d2) * (q[:, 2] > .05), '#ffc861', .6
-LIP = [tuple((K.hit(h(0, np.interp(a, [0, 25, 55, 80, 100, 125], [-.076, -.083, -.086, -.082, -.070, -.050]), .19), V(np.sin(D(a)), 0, np.cos(D(a))), .4)[0] - K.hc) / H) for a in range(1, 122, 8)]; LT = cKDTree(catmull(LIP, 300))
+LIP = [tuple((K.hit(h(0, np.interp(a, [0, 25, 55, 80, 100, 125], [-.076, -.084, -.085, -.077, -.060, -.036]), .19), V(np.sin(D(a)), 0, np.cos(D(a))), .4)[0] - K.hc) / H) for a in range(1, 122, 8)]; LT = cKDTree(catmull(LIP, 300))
 def m_lip(A, N, q, P): d, j = LT.query(np.c_[np.abs(q[:, 0]), q[:, 1:]], workers=-1); return .60 * np.exp(-(d / .0052) ** 2) * (1 - .55 * j / 299.) * smooth(299, 250, j), '#c98ab0', 0.
 eq = lambda x, y: tuple((ep + (K.dec[0]['u'] * x + K.dec[0]['v'] * y) * K.dec[0]['z'] - K.hc) / H)
 def onskin(x, y): p = V(*eq(x, y)); q, _ = K.hit(h(*p) - ed * .09 * H, ed, .3); return tuple((q - K.hc) / H)
@@ -340,8 +337,8 @@ for n_, s_ in (('f', 'R'), ('f', 'L'), ('b', 'R'), ('b', 'L')):  # the light und
     K.pose[f'halo{n_}{s_}'] = euler(G.T)
 VT = cKDTree(np.vstack([q[1] for q in SHEETS if q[0] == 'veil'])); VU = np.concatenate([np.where(q[3][:, 0] < RECT['veil'][3] / 1024, q[3][:, 1], 0.) for q in SHEETS if q[0] == 'veil'])
 def m_veilend(A, N, q, P):
-    """The last third of the five long veils."""
+    """The ends of the four long veils: petals drift off here."""
     d, j = VT.query(P, distance_upper_bound=.002); ok = np.isfinite(d); o = np.zeros(len(P)); o[ok] = smooth(.60, 1.02, VU[j[ok]]); return o, 0, 0.
 from wonder import wonder
-wonder(K, ends=[m_veilend], into='petals', trace='blossoms')
+wonder(K, shed=[m_veilend], into='petals', trace='blossoms', power='orb0', reach=.26)
 K.save(tris=44000)

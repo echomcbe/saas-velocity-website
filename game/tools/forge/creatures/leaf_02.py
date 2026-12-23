@@ -267,18 +267,6 @@ def stone(c_, r, bone, sd):
 ST_ = [(V(-1.12, 1.30, .92), .190), (V(-1.36, .72, .62), .130), (V(-.80, 1.86, .96), .125), (V(-.42, .50, 1.62), .095), (V(1.02, 1.86, -.30), .110), (V(-.98, 1.90, -.62), .100)]
 for i in range(6): f = -i * 2 * pi / 6; B(f'orb{i}', 'root', V(np.sin(f), 1.1, np.cos(f)))
 for i, (c_, r) in enumerate(ST_): stone(c_, r, f'orb{i}', i * 1.7 + .4)
-B('perch0', 'root', V(0, 0, 0))
-def climb(g0, c_, r, r0, turns, amp, sd):
-    """A root that breaks out of the ground, winds upward like a corkscrew and closes round a stone."""
-    n = 60; t = np.linspace(0, 1, n); base = catmull([g0 - V(0, .06, 0), g0 + V(0, .16, 0), lerp(g0, c_, .5) + V(-.10 * np.sin(sd), .02, .10 * np.cos(sd)), c_ + V(0, -r * 1.1, 0)], n); a = t * turns * 2 * pi + sd; P = base + np.stack([np.sin(a), 0 * a, np.cos(a)], 1) * (amp * np.sin(pi * np.clip(t * 1.05, 0, 1)) ** .7)[:, None]; e0 = a[-1]; q = np.linspace(0, 1.1 * 2 * pi, 22)[1:]; W2 = np.array([c_ + V(np.sin(e0 + z) * 1.08, -.85 + 1.35 * i / 20, np.cos(e0 + z) * 1.04) * V(1, 1, 1) * r * V(np.interp(i, [0, 5, 20], [.55, 1., 1.0]), 1, np.interp(i, [0, 5, 20], [.55, 1., 1.0])) for i, z in enumerate(q)]); Q = np.vstack([P, W2]); C, T, R = tube(Q, [r0, r0 * .92, r0 * .80, r0 * .62, r0 * .42, r0 * .10], 'root', 'perch0', 66, 6, False, 0., 1., .10, 5)
-    for k, j in enumerate(range(14, 80, 7)): j = int(j * 65 / 83); s_ = np.interp(j, [14, 64], [.075, .120]); o = unit(np.cross(T[j], V(np.cos(k * 2.4), .3, np.sin(k * 2.4)))); d = unit(o + T[j] * .7 + V(0, .3, 0)); leafg([C[j] + o * R[j] * .8, C[j] + d * s_ * .5 + V(0, .008, 0), C[j] + d * s_], V(0, .6, .5) + o * .4, s_ * .28, 'sproutl', 'perch0', False, .25, .25, .0, 3, 6, 5)
-    return C
-climb(V(-1.02, 0, 1.28), ST_[0][0], ST_[0][1], .062, 1.5, .10, .5); climb(V(-1.34, 0, .84), ST_[1][0], ST_[1][1], .046, 1.2, .07, 2.2); climb(V(-.66, 0, 1.16), ST_[2][0], ST_[2][1], .050, 2.1, .09, 4.); climb(V(-.30, 0, 1.70), ST_[3][0], ST_[3][1], .034, 1., .05, 1.2)
-for (x, z), k in (((-1.02, 1.28), 1.2), ((-1.34, .84), 1.), ((-.66, 1.16), 1.), ((-.30, 1.70), .8), ((.60, 1.42), .8), ((.86, .60), .6)):   # broken ground and young grass where they came up
-    for i in range(6): f = i * 1.05 + x * 5; r = rr.uniform(.08, .13) * k; egg(V(x + np.sin(f) * r, .010, z + np.cos(f) * r), V(.040, .026, .034) * k * rr.uniform(.6, 1.2), 'stone', 'perch0', False, V(np.sin(f) * .5, 1, np.cos(f) * .5), 5, 7, .3, i + x)
-    its = []
-    for i in range(80): f = i * 2.4; r = k * .19 * np.sqrt((i + .5) / 80); g = V(np.sin(f) * .4, 1, np.cos(f) * .4) + rr.normal(size=3) * .2; its.append((V(x + np.sin(f) * r, -.01, z + np.cos(f) * r), g, unit(np.cross(g, rr.normal(size=3))), rr.uniform(.04, .095) * k, .0050))
-    blades(its, 'grass', 'perch0')
 # ------------------------------------------------------------------ moths: what the water turns into, and what has always lived in the moss
 def moth(p, s_, bone, hd_, op=.6):
     f = unit(V(*hd_)); r = unit(np.cross(V(0, 1, 0), f)); u = np.cross(f, r); egg(p, V(.10, .42, .10) * s_, 'moth', bone, False, f, 3, 5)

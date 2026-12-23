@@ -1,8 +1,8 @@
 """EARTH 1. GRANICEROS, the Standing Stone. It split the storm down the middle like a loaf, and the storm never left: it still burns inside it, golden, and is its body now.
 Mossy stones hover a hand above that light. They are cut from one hill, so every edge fits its neighbour, and when it charges they slam shut and the light goes out.
 Power: the clear horn, full of the storm it swallowed. It hooks under the foe and comes up shining; glowing grit winds up round it and never comes down (attacks:
-Amber Hook, Rolling Dust). Where it stops, standing stones shoot up out of the ground all round it, leaning away from it, and none of them is ever taken back.
-On its shoulders a circle of standing stones floats, higher than any man could lift them. Small trees have been growing on its back for a hundred years, all of them bent backwards by its charges.
+Amber Hook, Rolling Dust). The root of the horn glows like a forge, its tip is old dull stone. That standing stones shoot up where it strikes is an effect of the game.
+Over its shoulders floats a crooked circle of seven standing stones, no two of one height. Small trees have been growing on its back for a hundred years, all of them bent backwards by its charges.
 Outline: a hill that leans forward, a crown of stones, one giant clear horn. Eye: honey, and the pupil is a standing stone inside its circle.
 Ring: the horn stands in a hoop of fitted stones, amber in the joints. Motif: the leaning standing stone (crown, ears, slabs, toes).
 60 indigo granite / 25 lime moss / 15 honey amber, the only light."""
@@ -99,9 +99,9 @@ for q, c in ((-1, 'L'), (1, 'R')):
     for i, z in enumerate('abc'): B('b' + z + c, 'hips' if i == 0 else 'b' + 'abc'[i - 1] + c, R_[i] * m)
 b.ell('chest', [0, 1.02, .32], [.455, .470, .50], .14); b.ell('chest', [0, 1.30, .26], [.310, .300, .42], .16); b.ell('spine', [0, .97, -.20], [.440, .400, .58], .14); b.ell('hips', [0, .98, -.62], [.395, .385, .40], .14)
 b.chain(['neck', 'neck', 'neck'], [V(0, 1.10, .60), N[0], N[1], h(0, -.02, -.10)], [.37, .345, .290, .220], .12); b.cap('neck', V(0, 1.30, .56), h(0, .09, -.18), .20, .14, .12); b.chain([f'tail{i}' for i in range(3)], T, [.080, .056, .044, .030], .05)
-b.ell('chest', [.31, .98, .42], [.175, .320, .270], .09, rot(-10, 0, 5)); b.cap('faR', F_[0], F_[1], .185, .145, .08); b.cap('fbR', F_[1], F_[2], .145, .112, .06); b.cap('fcR', F_[2], F_[3], .112, .125, .04)
-b.ell('baR', lerp(R_[0], R_[1], .45), [.175, .330, .270], .10, rot(-24, 0, 6)); b.cap('baR', R_[0], R_[1], .20, .155, .08); b.cap('bbR', R_[1], R_[2], .150, .110, .06); b.cap('bcR', R_[2], R_[3], .110, .122, .04)
-for bone, j in (('fcR', F_[3]), ('bcR', R_[3])): b.ell(bone, V(j[0], .060, j[2] + .015), [.128, .070, .132], .04)
+b.ell('chest', [.31, .98, .42], [.175, .320, .270], .09, rot(-10, 0, 5)); b.cap('faR', F_[0], F_[1], .200, .175, .08); b.cap('fbR', F_[1], F_[2], .170, .150, .06); b.cap('fcR', F_[2], F_[3], .150, .160, .04)
+b.ell('baR', lerp(R_[0], R_[1], .45), [.175, .330, .270], .10, rot(-24, 0, 6)); b.cap('baR', R_[0], R_[1], .215, .180, .08); b.cap('bbR', R_[1], R_[2], .172, .150, .06); b.cap('bcR', R_[2], R_[3], .150, .160, .04)
+for bone, j in (('fcR', F_[3]), ('bcR', R_[3])): b.ell(bone, V(j[0], .060, j[2] + .015), [.172, .070, .176], .04)
 # ================================================================ head: a wedge of rock. Deep cheeks, heavy brow, square lip
 c_, e_ = K._c, K._e
 e_('head', (0, .035, -.05), (.215, .185, .245), .07); b.slab('head', h(0, .000, .05), h(0, -.080, .445), .180 * H, .134 * H, V(0, 1, .12), 1.0, .08 * H); e_('head', (0, -.112, .515), (.134, .100, .096), .05); e_('head', (.128, -.100, .010), (.098, .150, .175), .07); e_('head', (0, .035, .360), (.110, .070, .140), .06); e_('head', (.078, -.102, .542), (.060, .058, .064), .03)
@@ -120,7 +120,7 @@ def cell(P, i):
     A = abx(P); D = np.linalg.norm(A[:, None] - SP[None], axis=2) - np.array([q[4] for q in SD]) * .55; k = D[:, i].copy(); D[:, i] = 9.; j = D.argmin(1); o = D[np.arange(len(P)), j]; w = np.linalg.norm(SP[j] - SP[i], axis=1); e = (o - k) * .5 * np.clip((o + k + 1.) / (w + 1.), .7, 1.3); lim = SD[i][4] - np.linalg.norm(A - SP[i], axis=1); return np.minimum(e, lim) + .030 * facet(A, 3.4, 3)
 GAP = .092
 for i, (x, y, z, bone, R0, th) in enumerate(SD):
-    if os.environ.get('HEAD') and z < -.1: continue
+    if (os.environ.get('HEAD') and z < -.1) or i in (16, 18): continue      # the lower legs are columns of their own
     leg = i > 14; gp_ = GAP * (.62 if leg else 1.); thick = lambda P, i=i, th=th: th * (.62 + .38 * smooth(.0, .13, cell(P, i))) + .30 * th * 2 * facet(abx(P), 3.0, 11 + i) + .035 * facet(abx(P), 7.5, 31); ex = R0 + .12; g_ = grads(CORE, V(max(x, 1e-3), y, z)[None])[0]; g_ = g_ / np.linalg.norm(g_); g_ = g_ * V(x > 0, 1, 1)
     K.slabon(lambda P, i=i: .029 - cell(P, i), gp_, thick, bone, ((x - ex, y - ex, z - ex), (x + ex, y + ex, z + ex)), hewnpaint(i, gap=(gp_ + .03, th)), 1100 if x == 0 else 460 if leg else 760, x > 0, out=g_ * rng.uniform(0, .050))
 # ---- between the great stones hang middle ones, and between those little ones: a whole field of rock that has come loose
@@ -141,16 +141,19 @@ if not os.environ.get('HEAD'):
     for i in range(34):
         x, z = gq.uniform(-.62, .62), gq.uniform(-1.10, .95); q, bn = ek.top_of(K, x, z, ('chest', 'spine', 'hips', 'neck')); bn and q[1] > 1.15 and ek.tuft(K, q - V(0, .006, 0), gq.uniform(.07, .125), bn, seed=i, n=4, wind=(0, -1.))
 print('slabs', sum(len(q[0][1]) * (1 + bool(q[3])) for q in K.parts))
-# ================================================================ the circle: nine standing stones that float over the shoulders
-B('ring0', 'chest', V(0, 1.78, .16)); CH = [.29, .23, .32, .21, .27, .21, .30, .22, .28]
-for i in range(9): a = np.radians(20 + i * 40); d = V(np.sin(a), 0, np.cos(a)); hh = CH[i]; c = V(0, 1.71 + .10 * abs(np.cos(a)) + hh * .92 + .02 * np.sin(i * 2.6), .16) + d * V(.60, 0, .64); up = unit(V(0, 1, 0) + d * .20); u = unit(np.cross(up, d)); K.rock(c, np.stack([u, up, np.cross(u, up)], 1), (.132 - .014 * (i % 3), hh, .078), 'ring0', hewnpaint(i + 20, base=(1.72, 1.80 + hh * .75)), False, 260, seed=40 + i, tilt=7., lean=.10 * np.sin(i * 1.7))
+# ================================================================ the circle: standing stones that float over the shoulders
+B('ring0', 'chest', V(0, 1.78, .16))
+for i, (a, hh, w_, rr) in enumerate(((14, .150, .088, .47), (62, .105, .070, .52), (118, .195, .098, .50), (171, .130, .080, .46), (214, .215, .100, .50), (268, .115, .074, .53), (322, .170, .086, .48))):
+    a = np.radians(a); d = V(np.sin(a), 0, np.cos(a)); c = V(0, 1.735 - .085 * np.cos(a) + hh * .9 + .03 * np.sin(i * 2.6), .13) + d * rr; up = unit(V(0, 1, 0) + d * (.26 + .16 * np.sin(i * 2.1))); u = unit(np.cross(up, d)); K.rock(c, np.stack([u, up, np.cross(u, up)], 1) @ rot(0, 25 * np.sin(i * 3.1), 9 * np.sin(i * 1.9)), (w_, hh, w_ * .68), 'ring0', hewnpaint(i + 20, base=(c[1] - hh, c[1] - .30 * hh), moss=.9), False, 220, seed=40 + i, tilt=9., lean=.16 * np.sin(i * 1.7), point=1.5)
 # ================================================================ the horn: one tall clear crystal of amber, the storm frozen in it, standing in a hoop of stone
 HB = h(0, .056, .385); HD = unit(V(0, .80, .60)); HC = [HB - HD * .05, HB + HD * .22, HB + HD * .50 + V(0, .015, -.03), HB + HD * .82 + V(0, .06, -.13), HB + HD * 1.12 + V(0, .13, -.32)]
 def horn(C, r0, bone, n=30, seg=9, seed=0):
     q = catmull(np.array(C), n); t = np.linspace(0, 1, n); Tn = np.gradient(q, axis=0); Tn /= np.linalg.norm(Tn, axis=1, keepdims=True); rad = r0 * np.interp(t, [0, .12, .4, .75, .93, 1], [.94, 1., .74, .36, .13, .004]); s1 = V(1, 0, 0); s2 = np.cross(Tn, s1); s2 /= np.linalg.norm(s2, axis=1, keepdims=True); a = (np.arange(seg) + .5) / seg * 6.283; tw = .0
     v = (q[:, None] + (s1 * np.sin(a[None] + tw * t[:, None])[..., None] + s2[:, None] * np.cos(a[None] + tw * t[:, None])[..., None]) * (rad[:, None] * (1 + .07 * np.sin(np.arange(seg) * 2.4 + 1)[None]))[..., None]).reshape(-1, 3); f = np.array([z for i in range(n - 1) for j in range(seg) for z in ([i * seg + j, i * seg + (j + 1) % seg, (i + 1) * seg + j], [i * seg + (j + 1) % seg, (i + 1) * seg + (j + 1) % seg, (i + 1) * seg + j])]); nn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f if (nn * (v[f].mean(1) - np.repeat(q[:-1], seg * 2, 0))).sum() > 0 else f[:, ::-1]; v, f = harden(v, f, 22.); kt = cKDTree(q)
     def fn(P, N):
-        i = kt.query(P)[1]; tt = np.clip(t[i] + ((P - q[i]) * Tn[i]).sum(1) / (np.linalg.norm(q[-1] - q[0]) * 1.05), 0, 1); w = swirl(P * V(1.6, .8, 1.6) + seed, 5.); fl = np.clip(tt + .16 * (w - .5), 0, 1); c = ramp(['#3a1230', '#a83a10', '#f07a12', '#ffad2a', '#ffd766', '#fff6cc'], fl); cl = np.exp(-((w - .52) / .045) ** 2) * smooth(.95, .6, tt); c = mix(c, X('#fff0b0'), cl * .55); bub = smooth(.80, .86, noise3(P + 4, 34., 2)) * smooth(.8, .3, tt); c = mix(c, X('#fff6d8'), bub * .7); return c, 0 * tt, np.full(len(P), .10), c * (.10 + .80 * smooth(.15, .95, fl) + .45 * cl)[:, None]
+        i = kt.query(P)[1]; tt = np.clip(t[i] + ((P - q[i]) * Tn[i]).sum(1) / (np.linalg.norm(q[-1] - q[0]) * 1.05), 0, 1); w = swirl(P * V(1.6, .8, 1.6) + seed, 5.); fl = np.clip(tt + .16 * (w - .5), 0, 1); c = ramp(['#fff0b8', '#ffc648', '#ff9a1e', '#e0660e', '#9a3a12', '#5a2418'], np.clip(fl / .66, 0, 1)); cl = np.exp(-((w - .52) / .045) ** 2) * smooth(.80, .35, tt); c = mix(c, X('#fff0b0'), cl * .55); bub = smooth(.80, .86, noise3(P + 4, 34., 2)) * smooth(.55, .2, tt); c = mix(c, X('#fff6d8'), bub * .7)
+        g = noise3(P + 7, 52., 2) - .5; f1 = facet(P, 12., 61); st = smooth(.40, .60, tt + .20 * (w - .5) + .07 * f1); gr = .5 + .5 * np.cos((tt * 26 + 1.2 * w) * 6.283); cs = ramp(['#4a4664', '#77738e', '#a8a2ae', '#d2cbc8'], np.clip(.30 + .42 * tt + .55 * f1 + .30 * g, 0, 1)) * (1 - .26 * smooth(.75, 1., gr))[:, None]; vein = cl * st * smooth(.95, .6, tt) * .8
+        c = mix(mix(c, cs, st), X('#ffb648'), vein); em = (1 - st) * (.34 + .66 * smooth(.45, .0, tt)) + .40 * cl * (1 - st) + .55 * vein; return c, st * (.0030 * g - .0024 * smooth(.75, 1., gr)), lerp(.14, .88, st), c * em[:, None]
     STONE.append((fn, False)); K.parts.append(((v, f, np.full(len(v), len(STONE) - 1.)), 7, bone, False))
 horn(HC, .118 * H, 'head'); HB2 = h(0, .168, .130); horn([HB2 - V(0, .05, .0), HB2 + V(0, .10, .035), HB2 + V(0, .21, .045), HB2 + V(0, .32, .010)], .058 * H, 'head', n=14, seed=9)
 ho = np.stack([V(1, 0, 0), np.cross(HD, V(1, 0, 0)), HD], 1); SEAT = []
@@ -166,25 +169,21 @@ HAIR = ek.hairlines(K, [[(-.035, .070), (-.070, .125), (-.066, .190), (-.104, .2
 LICH = [(K.hit(h(0, y, z), V(1, .10, -.05), .7)[0], r_) for y, z, r_ in ((.052, -.030, .042), (.020, -.085, .030), (-.225, .030, .036), (-.130, .400, .024))]
 # ================================================================ feet: three toe stones, a cuff above
 for bone, j in (('fcR', F_[3]), ('bcR', R_[3])):
-    for a in (-.80, 0, .80): d = V(np.sin(a), 0, np.cos(a)); K.rock(V(j[0], .076, j[2] + .010) + d * V(.128, 0, .140), np.stack([V(d[2], 0, -d[0]), V(0, 1, 0), d], 1), (.070, .080, .058), bone, hewnpaint(int(110 + a * 5), base=(-9, -8), moss=.35), True, 130, seed=int(120 + a * 5), tilt=9.)
+    for a in (-.80, 0, .80): d = V(np.sin(a), 0, np.cos(a)); K.rock(V(j[0], .070, j[2] + .010) + d * V(.196, 0, .204), np.stack([V(d[2], 0, -d[0]), V(0, 1, 0), d], 1), (.084, .072, .058), bone, hewnpaint(int(110 + a * 5), base=(-9, -8), moss=.35), True, 130, seed=int(120 + a * 5), tilt=9.)
+for bb, bc, J, k in (('fbR', 'fcR', F_, 1.), ('bbR', 'bcR', R_, 1.02)):      # each leg a column of two great drums of granite, a line of light in the joint, a foot that is wider than the drum
+    ax = unit(J[1] - J[2]); fw_ = unit(V(0, 0, 1) - ax * ax[2]); Rd = np.stack([np.cross(ax, fw_), ax, fw_], 1); c = lerp(J[1], J[2], .50); K.rock(c, Rd, (.212 * k, .176, .216 * k), bb, hewnpaint(130, gap=None, base=(c[1] - .22, c[1] - .10), moss=.75), True, 520, seed=131 + int(k > 1), tilt=6.)
+    K.rock(V(J[3][0], .168, J[3][2] - .006), np.eye(3), (.224 * k, .150, .226 * k), bc, hewnpaint(134, base=(-9, -8), moss=.35), True, 480, seed=135 + int(k > 1), tilt=6.)
 for i in range(3): c = lerp(T[i], T[i + 1], .55); d = unit(T[i + 1] - T[i]); K.rock(c + V(0, 0, 0), np.stack([V(1, 0, 0), d, np.cross(V(1, 0, 0), d)], 1), (.070 - .008 * i, .060, .066 - .008 * i), f'tail{i}', hewnpaint(150 + i, base=(-9, -8), moss=.6), False, 120, seed=160 + i, tilt=7.)
 # ================================================================ the parted storm: two banks of dust that still hang where it broke through
 B('veilR', 'root', V(.9, .5, -.9)); B('veilL', 'root', V(-.9, .5, -.9)); g = np.random.default_rng(8)
 GR_ = ['#1b1f42', '#343c72', '#5f6aa4', '#a4add2']; K.pal('dust', ['#8f6aa8', '#eaa05a', '#ffc566', '#ffe2a0', '#fffbe6'], glow=(.05, .55), rough=.9); K.pal('dust2', ['#7a5ca6', '#d9885a', '#ffb04c', '#ffd388', '#fff3cf'], glow=(.05, .45), rough=.9)
-for i in range(11): t = g.random(); q = V(1.15 + .45 * g.random(), .35 + 1.1 * g.random(), -.3 - 1.9 * t); K.rock(q, rot(*g.uniform(-90, 90, 3)), np.array([1, .8, .7]) * (.022 + .034 * g.random() ** 2), 'veilR', hewnpaint(170 + i, base=(-9, -8), moss=.4), True, 40, seed=180 + i)
+for i in range(7): t = g.random(); q = V(1.05 + .30 * g.random(), .35 + 1.1 * g.random(), -.3 - 1.9 * t); K.rock(q, rot(*g.uniform(-90, 90, 3)), np.array([1, .8, .7]) * (.022 + .034 * g.random() ** 2), 'veilR', hewnpaint(170 + i, base=(-9, -8), moss=.4), True, 40, seed=180 + i)
 # ---- the storm in the horn pulls the ground up: glowing grit and little stones wind round it, from the hoop to the tip, and never stop
 HQ = catmull(np.array(HC), 60); TQ_ = unit3(np.gradient(HQ, axis=0)); B('ring1', 'head', HQ[26]); gd = np.random.default_rng(14); hadd = lambda v, f, fn, bone, mirror=False: (STONE.append((fn, mirror)), K.parts.append(((v, f, np.full(len(v), len(STONE) - 1.)), 7, bone, mirror)))
 for arm in range(2):
     for i in range(30):
-        t = (i + gd.uniform(-.3, .3) + .5) / 30; k = int(np.clip(4 + t * 50, 0, 59)); ax = TQ_[k]; s1 = unit(V(1, 0, 0) - ax * ax[0]); s2 = np.cross(ax, s1); an = arm * 3.1416 + t * 6.283 * 1.35; rr = lerp(.215, .105, t) * (1 + .14 * np.sin(i * 1.9)) * H; c = HQ[k] + (s1 * np.cos(an) + s2 * np.sin(an)) * rr; z = .007 + .021 * gd.random() ** 2.2 * (1.2 - .6 * t)
+        t = (i + gd.uniform(-.3, .3) + .5) / 30; k = int(np.clip(3 + t * 42, 0, 59)); ax = TQ_[k]; s1 = unit(V(1, 0, 0) - ax * ax[0]); s2 = np.cross(ax, s1); an = arm * 3.1416 + t * 6.283 * 1.35; rr = lerp(.215, .105, t) * (1 + .14 * np.sin(i * 1.9)) * H; c = HQ[k] + (s1 * np.cos(an) + s2 * np.sin(an)) * rr; z = .007 + .021 * gd.random() ** 2.2 * (1.2 - .6 * t)
         ek.rock(hadd, c, z, 'ring1', seed=600 + arm * 40 + i, cols=GR_ if i % 4 == 0 else ['#c8560e', '#ff9a22', '#ffc85a', '#fff0b8'], green=.4 if i % 4 == 0 else 0., light=1., crack=0. if i % 4 == 0 else .9, n=7, bevel=0)
-# ================================================================ the floor bursts under it
-B('perch', 'root', [0, 0, 0]); add = lambda v, f, fn, bone, mirror=False: (STONE.append((fn, mirror)), K.parts.append(((v, f, np.full(len(v), len(STONE) - 1.)), 7, bone, mirror))); GR = ['#1b1f42', '#343c72', '#5f6aa4', '#a4add2']
-ek.ground(add, [(.425, .56), (-.425, .42), (.395, -.78), (-.395, -.58)], R=1.02, centre=(0, -.05), n=70, lift=.075, ring=.66, cols=GR, green=.35, seed=8, foot=.20, width=.036)
-for i, (a, hh, w_, k_) in enumerate(((96, .30, .13, 1.0), (124, .47, .17, 1.05), (150, .34, .13, 1.12), (176, .56, .19, 1.04), (203, .38, .14, 1.12), (229, .60, .19, 1.02), (256, .33, .13, 1.06), (281, .50, .17, 1.10), (306, .27, .12, 1.0), (334, .17, .10, 1.02), (2, .12, .09, 1.06), (30, .10, .085, 1.08), (58, .13, .10, 1.10), (78, .19, .10, 1.16))):      # each one is a slab from below, still hot where it left the ground
-    a = np.radians(a); d = V(np.sin(a), 0, np.cos(a)); c = d * V(1.16, 0, 1.42) * k_ + V(0, 0, -.08); lean = .22 + .16 * np.sin(i * 2.3); up = unit(V(0, 1, 0) + d * lean); tg = unit(np.cross(up, d)); K.rock(c + up * hh * .72, np.stack([tg, up, np.cross(tg, up)], 1), (w_, hh, w_ * .58), 'perch', hewnpaint(200 + i, base=(-.02, .10 + .10 * hh), moss=.8), False, 230, seed=300 + i, tilt=8.)
-    for q in (-1, 1): b_ = c + tg * q * w_ * 1.25 + d * .05; ek.rock(add, b_ + V(0, .035, 0), w_ * .42, 'perch', seed=500 + i * 2 + q, cols=GR, green=.4, light=1.)
-ek.pebbles(add, 26, R=(.62, 1.25), y=(.04, .75), size=(.016, .052), seed=12, cols=GR, green=.5)
 # ================================================================ colour that stays on the head, pose
 MK = [K.m_head('#7f8cc8', (0, -.10, .505), (.16, .12, .14), .5), K.m_head('#0f1030', tuple(EO), (.140, .105, .140), .8)]
 class _: pass
@@ -201,5 +200,5 @@ def amberlight(A, N, q, P):      # the light body between the stones: only the s
     m = np.zeros(len(P)); i = np.nonzero(q[:, 2] < -.10)[0]
     for a in range(0, len(i), 200000): j = i[a:a + 200000]; m[j] = smooth(.020, .008, np.abs(field(CORE, P[j]))) * smooth(-.12, -.34, q[j, 2])
     return m, 0
-wonder(K, sky='amber', window=[amberlight], colors=['#6a2212', '#ee8a1e', '#ffe6a4'], zoom=1.0, trace='dust', power=tuple(lerp(HC[2], HC[3], .5)), reach=.42)
+wonder(K, sky='amber', window=[amberlight], colors=['#6a2212', '#ee8a1e', '#ffe6a4'], zoom=1.0, trace='dust', power=tuple(lerp(HC[1], HC[2], .3)), reach=.42)
 K.save(res=.0085, tris=34000)

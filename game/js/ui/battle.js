@@ -14,9 +14,13 @@ export class Battle {
       <div class="lock"><svg viewBox="0 0 100 100" aria-hidden="true"><g class="l1">${[0, 1, 2].map((i) => `<path transform="rotate(${i * 120} 50 50)" d="M22.6 18.8A41 41 0 0 1 77.4 18.8"/>`).join('')}</g><g class="l2">${[0, 1, 2].map((i) => `<path transform="rotate(${60 + i * 120} 50 50)" d="M50 21L54.4 12.6L50 8L45.6 12.6Z"/>`).join('')}</g></svg></div>
       <svg class="threat" viewBox="-100 -100 200 200" aria-hidden="true">${[0, 1, 2, 3].map(() => '<path d="M-27 -82.7A87 87 0 0 1 27 -82.7A128 128 0 0 0 4.6 -90L0 -96L-4.6 -90A128 128 0 0 0 -27 -82.7Z"/>').join('')}</svg>
       <section class="boss" aria-label="Boss"><div class="b-face">${medal('none', '')}</div><div class="b-main"><p class="b-mem">A memory</p><div class="b-top"><h2></h2><span class="b-title"></span><span class="b-wheel" aria-hidden="true"></span><span class="b-rage">Enraged</span></div><div class="b-bar"><i class="lag"></i><i class="fill"></i><i class="glint"></i><div class="b-marks"></div></div><div class="b-shell"><i></i></div><p class="b-key">${icon('crown')}<span></span></p><div class="b-stag"><i></i><em>Open to attack</em></div></div></section>
-      <div class="card-in" aria-live="assertive"></div><div class="banner"></div><div class="won"></div></div>`); root.append(this.el);
-    const q = (s) => $(this.el, s); this.n = { heads: q('.heads'), lock: q('.lock'), boss: q('.boss'), face: q('.b-face .medal'), faceIn: q('.b-face .in'), name: q('.boss h2'), title: q('.b-title'), wheel: q('.b-wheel'), bar: q('.b-bar'), marks: q('.b-marks'), stag: q('.b-stag'), shell: q('.b-shell'), key: q('.b-key span'), card: q('.card-in'), banner: q('.banner'), won: q('.won') }; this.threatEls = [...this.el.querySelectorAll('.threat path')];
+      <div class="rider" role="status"><span class="dr-c">${arc('hold', { w: 8, r: 43 })}<span class="key"></span></span><b></b></div><div class="card-in" aria-live="assertive"></div><div class="banner"></div><div class="won"></div></div>`); root.append(this.el);
+    const q = (s) => $(this.el, s); this.n = { ride: q('.rider'), rideA: q('.a-hold'), rideK: q('.rider .key'), rideB: q('.rider b'), heads: q('.heads'), lock: q('.lock'), boss: q('.boss'), face: q('.b-face .medal'), faceIn: q('.b-face .in'), name: q('.boss h2'), title: q('.b-title'), wheel: q('.b-wheel'), bar: q('.b-bar'), marks: q('.b-marks'), stag: q('.b-stag'), shell: q('.b-shell'), key: q('.b-key span'), card: q('.card-in'), banner: q('.banner'), won: q('.won') }; this.threatEls = [...this.el.querySelectorAll('.threat path')];
     for (let i = 0; i < 8; i++) { const e = el(`<div class="head"><div class="h-top">${emblem('fire')}<b></b><span class="h-lv"></span><span class="h-eff"></span></div><p class="h-pal">Friendly match</p><div class="h-bar"><i class="lag"></i><i class="fill"></i></div><div class="h-stag"><i></i></div></div>`); this.n.heads.append(e); this.bars.push({ e, em: $(e, '.emblem'), name: $(e, 'b'), lv: $(e, '.h-lv'), eff: $(e, '.h-eff'), bar: $(e, '.h-bar'), stag: $(e, '.h-stag'), who: null }); }
+  }
+  /** On the back of a giant: how long you can hold on, and when to jump. */
+  rides(R) {
+    const n = this.n, on = !!R && num(R.left, 1) > 0; cls(n.ride, 'on', on); if (!on) return; const len = Math.max(1, num(R.len, 3.4)); setArc(n.rideA, num(R.left, len) / len); cls(n.ride, 'now', !!R.warned); text(n.rideB, R.warned ? 'Jump now' : 'Hold on and strike'); const K = this.ui.keys, d = K.dev + (R.warned ? 1 : 0); if (this.rideD !== d) { this.rideD = d; html(n.rideK, K.cap(R.warned ? 'jump' : 'attack')); }
   }
   touched(c) { if (c && c !== this.g.player && c.team !== 'player') this.recent.set(c, this.ui.time); }
   warn(a, time, hard) { if (!a?.pos) return; this.threats.push({ a, end: this.ui.time + (time || 1) + 0.2, hard }); if (this.threats.length > 6) this.threats.shift(); }
@@ -28,6 +32,7 @@ export class Battle {
     const { g, S, n } = this, p = g.player; if (!p?.pos) return; const me = S.body || p, boss = g.combat?.boss, now = this.ui.time, lock = p.lockTarget && p.lockTarget.alive !== false ? p.lockTarget : null, foe = g.combat?.foe, my = S.partner?.cls || null;
     g.camera.updateMatrixWorld(); g.camera.matrixWorldInverse.copy(g.camera.matrixWorld).invert();
     this.dt = dt; this.pn = 0; if ((this.zt = (this.zt || 0) - dt) <= 0) { this.zt = 0.3; this.zones(); }
+    this.rides(g.combat?.me?.fight?.ride || null);
     // ---- bars over heads
     let k = 0, look = null, ld = 1e9; const o = this.o || (this.o = { x: 0, y: 0, z: 0 }), W2 = innerWidth, H2 = innerHeight;
     for (const c of g.creatures?.list || []) {

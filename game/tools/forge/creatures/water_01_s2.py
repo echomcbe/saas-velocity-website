@@ -48,21 +48,21 @@ K.look('teen', at=tuple(AT), look=tuple(LK), size=.092, top='#0a7486', low='#a6f
 E_ = K.dec[-1]; tp = E_['shape'][:int(np.argmax(E_['shape'][:, 0])) + 1]; tc = catmull(np.c_[tp, tp[:, 0] * 0], 17)[:, :2] + V(0, .10); tq = K.drop(b.arrays(), E_['o'] + (E_['u'] * tc[:, :1] + E_['v'] * tc[:, 1:]) * E_['z'], E_['d']); tr = np.interp(np.linspace(0, 1, 17), [0, .25, .6, 1], [.003, .0090, .0120, .0045]) * H
 for i in range(1, 16): b.cap('head', tq[i] - E_['d'] * tr[i] * .3, tq[i + 1] - E_['d'] * tr[i + 1] * .3, tr[i], tr[i + 1], .013 * H)
 K.freeze()
-# ================= tail fan, short gill plumes, the first plates on the nape
+# ================= tail fan, short gill plumes; the armour plates of the grown one have not come yet
 F_ = []
 for i in range(8): f = i / 7; a = np.radians(lerp(-56, 66, f)); j = int(np.searchsorted(CS, np.interp(f, [0, .42, 1], [.18, .0, .32]))); ft, fu = -CT[j], CU[j]; o = C[j] + fu * np.interp(f, [0, .42, 1], [-1, 0, 1]) * CH[j] * .5; d = unit(ft * np.cos(a) + fu * np.sin(a)); L_ = np.interp(f, [0, .3, .75, 1], [.25, .30, .39, .30]); F_.append([o - d * .02, o + d * L_ * .4, o + d * L_ * .75 + fu * .01, o + d * L_ + fu * .045])
 K.sail(F_, 'fan', 'tail2', False, 4, 16, th=.014, rb=.008, sc=.12, bead=4); K.pals['fan']['fn'] = sailpaint(7)
 exec(use('def plume(', 'plume(['))
 plume([(.098, .100, .06), (.126, .112, -.10), (.152, .172, -.30), (.156, .272, -.50)], [(.126, .070, .02), (.148, .072, -.14), (.170, .108, -.31), (.172, .178, -.46)], 3, .82, 'plumeA', .013, T_=14)
 G_ = [[h(.116, y0, -.06), h(.166, y1, -.16), h(.202, y2, z2)] for y0, y1, y2, z2 in ((.008, .000, .012, -.30), (-.026, -.044, -.052, -.295), (-.056, -.090, -.120, -.255))]; K.pal('plumeB', ['#0f5a69']); K.sail(G_, 'plumeB', 'head', True, 4, 12, th=.011, rb=.005, sc=.14); K.pals['plumeB']['fn'] = plumepaint(2)
-exec(use("K.pal('plate'", '# the rows climb', ('while s_ > .30:', 'while s_ > 1.0:'), ('(.50, 1.02)', '(.62,)'), ('* q * 1.12', '* q * .95')))
+exec(use("K.pal('plate'", '# the rows climb', ('while s_ > .30:', 'while s_ > 99:'), ('(.50, 1.02)', '(.62,)'), ('* q * 1.12', '* q * .95')))
 # ================= the low wave along the crest: a ridge of clear water, seven waves that all lean towards the head
 WAT = []; WS = (640, 2048); BAND = dict(crest=(4, 516), rip=(524, 636)); B('perch', 'root', V(0, 0, 0)); exec(use('def grid_', "B('veilR'"))
 top = [K.hit(h(0, .02, z), V(0, 1, 0), .5)[0] * V(0, 1, 1) for z in (.150, .095, .035, -.030, -.095)]; js = np.linspace(at(2.60), at(-.42), 60).astype(int); BP = np.vstack([np.array(top), C[js] + CU[js] * (CH[js] * .97)[:, None]])
 from scipy.ndimage import gaussian_filter1d
 BP = catmull(BP, 260); BP = np.c_[BP[:, 0], gaussian_filter1d(BP[:, 1], 5, mode='nearest'), gaussian_filter1d(BP[:, 2], 5, mode='nearest')]; BS = np.r_[0, np.cumsum(np.linalg.norm(np.diff(BP, axis=0), axis=1))]; BT = unit3(np.gradient(BP, axis=0)); BU = np.c_[BT[:, 0] * 0, -BT[:, 2], BT[:, 1]]; BU = BU * np.sign((BU * V(0, 1, .0)).sum(1, keepdims=True) + 1e-9); u_ = BS / BS[-1]
 NWV = 7; ph_ = np.interp(u_, [0, .115, .25, .385, .52, .655, .80, 1.], np.arange(8)); fp = ph_ % 1; bump = np.where(fp < .30, smooth(0, .30, fp), smooth(1., .30, fp) ** 1.25)      # steep in front, long behind
-env = np.interp(u_, [0, .04, .10, .22, .45, .68, .84, 1], [.02, .11, .135, .100, .100, .150, .120, .0]); hgt = env * (.30 + .85 * bump); mc = 13; qv = np.linspace(-1, 1, mc); vv = 1 - np.abs(qv); wid = np.interp(u_, [0, .06, .3, .7, 1], [.018, .036, .032, .050, .020])
+env = np.interp(u_, [0, .04, .10, .22, .45, .68, .84, 1], [.02, .12, .165, .150, .150, .200, .170, .0]); hgt = env * (.30 + .85 * bump); mc = 13; qv = np.linspace(-1, 1, mc); vv = 1 - np.abs(qv); wid = np.interp(u_, [0, .06, .3, .7, 1], [.018, .040, .038, .058, .022])
 prof = vv ** .9; X_ = np.sign(qv) * (1 - vv) ** .62; P_ = BP[:, None] - BU[:, None] * .014 + BU[:, None] * (hgt[:, None] * (prof - .30 * vv ** 5 * bump[:, None]))[..., None] - BT[:, None] * ((hgt * bump)[:, None] * .95 * vv[None] ** 2.4)[..., None] + V(1, 0, 0) * (X_[None] * wid[:, None])[..., None]
 vw = P_.reshape(-1, 3); fw = grid_(len(BP), mc); fw = turned(vw, fw, np.repeat(BU, mc, 0)[fw[:, 0]] + (X_[None] * np.ones((len(BP), 1))).reshape(-1, 1)[fw[:, 0]] * V(1, 0, 0)); addw(vw, fw, np.repeat(u_, mc), np.tile((qv + 1) / 2, len(BP)), 'crest', ('near', np.repeat(BP - BU * .01, mc, 0)))
 K.pal('drop', ['#c9f3ea']); K.pals['drop']['fn'] = lambda t, u, P, N: (mix(AQUA, FOAM, smooth(-.3, .6, N[:, 1])), 0 * t, 0 * t + .15, mix(AQUA, LIGHT, smooth(-.4, .8, N[:, 1])) * .45)
@@ -83,7 +83,8 @@ exec(compile(take('def bend', 'kit.write_glb = bend', ("(('f', .72, 1.36), ('b',
 # ================= the coat of the grown one, measured on this body
 exec(use('WV = catmull', 'K.coat(', ('at(y=1.5)', 'at(.70)'), ('(P[:, 1] > 2.7)', '(P[:, 2] > 2.25)'), ('((P[:, 1] < 1.6) | (P[:, 2] < .15))', '(P[:, 2] < .75)'), ('* (P[:, 2] > .6) * (1 - .55 * hd)', '* 0.'), ('mk * .80', 'mk * .38'), ('.021, np.clip(CR[jj(p)] * .16, .024, .052)', '.020, np.clip(CR[jj(p)] * .17, .018, .036)'), ('V(.033, .000, .466)', 'V(.029, .000, .370)')))
 K.coat('#0a3a48', '#0f5a69', '#f4f0e2', 'slick', .05, relief=.5, tone=.08, bellyw=.5, mouthc='#46202c', rough=.52, marks=[coat])
-K.pose = dict(root=[-.02, 0, .04], perch=[.02, 0, -.04], spine=[0, .08, 0], chest=[0, .22, 0], hips=[0, -.24, 0], tail1=[-.05, -.43, 0], tail2=[-.10, -.51, .05], neck0=[0, .46, 0], neck1=[.03, .46, 0], neck2=[.06, .45, 0], neck3=[.09, .42, 0], neck4=[.11, .37, 0], neck5=[.13, .32, 0], neck6=[.14, .27, 0], neck7=[.14, .23, 0], neck8=[.14, .20, 0], head=[-.07, -.08, -.15], jaw=[.05, 0, 0], faR=[.20, .10, -.10], fbR=[0, 0, .10], fcR=[0, 0, .14], faL=[-.10, .10, .12], fbL=[0, 0, .10], baR=[.10, 0, .10], baL=[-.12, 0, -.08])
+# a closed ring: solved so that the head looks at its own tail fan (poses turn about the axes of the world, one after the other, so the order counts)
+K.pose = dict(root=[0, 0, .04], spine=[0, .08, 0], chest=[0, .20, 0], hips=[0, -.22, 0], tail1=[.039, -.457, .007], tail2=[.013, -.505, .016], neck0=[.024, .471, -.009], neck1=[.014, .448, -.026], neck2=[-.002, .425, -.040], neck3=[-.021, .399, -.047], neck4=[-.037, .367, -.046], neck5=[-.050, .335, -.037], neck6=[-.057, .313, -.023], neck7=[-.058, .297, -.006], neck8=[-.054, .281, .012], head=[.004, -.024, .13], jaw=[-.04, 0, 0], faR=[.20, .10, -.10], fbR=[0, 0, .10], fcR=[0, 0, .14], faL=[-.10, .10, .12], fbL=[0, 0, .10], baR=[.10, 0, .10], baL=[-.12, 0, -.08])
 from wonder import wonder
 wonder(K, trace='ripples', power=tuple(BP[pk[5]] + BU[pk[5]] * hgt[pk[5]] * .8), reach=.26)
 K.save(res=.0056, tris=40000)

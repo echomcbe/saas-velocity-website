@@ -10,7 +10,7 @@
     F.save(tris=...)                                   instead of K.save
 """
 from plans import *
-import hero as hero_, kit as kit_, struct, json
+import hero as hero_, kit as kit_, struct, json, os
 from eyes import alive
 X_ = hexc
 FIRE = ['#ffe89a', '#ffcf3e', '#ff9c16', '#ff6a08', '#ea4004', '#c21a06', '#8a1006']
@@ -48,9 +48,10 @@ class Fire:
         y, x = np.mgrid[0:S, 0:S] / S; ci = np.minimum((x * 4).astype(int), 3); x = (x * 4 - ci) * 2 - 1; ph = np.array([.3, 2.1, 4.0, 5.2])[ci]; fq = np.array([1.1, 1.4, 1.2, .9])[ci]; ns = lambda a, b_, o: noise3(np.stack([x * a + ci * 7.3, y * b_, 0 * x + o], -1).reshape(-1, 3), 2.4, 3).reshape(S, S) - .5
         n1, n2 = ns(1.4, 2.4, 0.), ns(4.5, 1.8, 3.); c0 = .22 * np.sin(y * 6.283 * fq + ph) * y + .18 * n1; w0 = .86 * np.clip(y / .12, 0, 1) ** .4 * np.clip(1 - y, 0, 1) ** .60 + .004; d = np.abs(x - c0) / w0; w2 = .42 * smooth(.35, .50, y) * np.clip((.90 - y) / .4, 0, 1) ** .7 + .003; d2 = np.abs(x - c0 - (.36 + .5 * (y - .4)) * np.where(ci % 2 == 0, 1, -1)) / w2; d = np.minimum(d, d2) + .75 * n2 * smooth(.05, .5, y)
         c = ramp(['#ffeeb0', '#ffd24a', '#ff9e1a', '#ff6c08', '#ec4204', '#c41c06', '#9a1206'], np.clip(y * 1.06 + .36 * np.clip(d, 0, 1) - .07, 0, 1).ravel()).reshape(S, S, 3); a = smooth(1.0, .30, d) * smooth(.02, .22, y) * smooth(1., .62, y) * smooth(1., .84, np.abs(x)) * lerp(.80, .92, y); q = lambda z_: (np.clip(z_, 0, 1) * 255 + .5).astype(np.uint8); v, f = np.vstack(V_), np.vstack(F_)
-        return dict(name='steam_fire', v=v, n=kit_.normals(v, f), uv=np.vstack(U_), f=f, w=np.vstack(W_), color=Image.fromarray(np.dstack([q(srgb(c * .55)), q(a)]), 'RGBA'), emit=Image.fromarray(q(srgb(c * .80))), rough=.9, double=True)
+        return dict(name='steam_fire', v=v, n=kit_.normals(v, f), uv=np.vstack(U_), f=f, w=np.vstack(W_), color=Image.fromarray(np.dstack([q(srgb(c * .24)), q(a)]), 'RGBA'), emit=Image.fromarray(q(srgb(c * .60))), rough=.9, double=True)
     def floor(s, c, r, paint, S=640, m=9):
         """paint(P, r) with P in metres on the floor and r = 0 in the middle, 1 at the edge -> colour, glow, alpha. The alpha must be 0 at the edge."""
+        if not os.environ.get('FLOOR'): return      # studio floors stay empty: only what the game shows belongs in the picture
         C = V(*c)
         def card(bn, bi, one):
             x, z = np.meshgrid(np.linspace(-1, 1, S), np.linspace(-1, 1, S)); P = np.stack([C[0] + x * r, 0 * x, C[2] + z * r], -1).reshape(-1, 3); col, e, a = paint(P, np.hypot(x, z).ravel()); g = np.linspace(-1, 1, m); gx, gz = np.meshgrid(g, g); v = np.stack([C[0] + gx * r, 0 * gx + .004, C[2] + gz * r], -1).reshape(-1, 3); f = np.array([t for i in range(m - 1) for j in range(m - 1) for o in [i * m + j] for t in ([o, o + m, o + 1], [o + 1, o + m, o + m + 1])]); uv = np.stack([(gx + 1) / 2, (gz + 1) / 2], -1).reshape(-1, 2); q = lambda z_: (np.clip(z_, 0, 1).reshape(S, S, -1) * 255 + .5).astype(np.uint8)

@@ -77,7 +77,7 @@ for i, u in enumerate(np.linspace(.18, .97, 9)):  # the tail: a brush that stand
     for k in range(9):
         a = PI * (k + .5 * (i % 2)) / 8.5 - PI / 2; d0 = unit(u0 * np.cos(a) + w0 * np.sin(a)); p, n = K.hit(o, d0, .3); k_ = np.sin(PI * np.clip(u * .80 + .16, 0, 1)); lk(p, n, T * .95 + d0 * .70, (.11 + .13 * k_) * RG.uniform(.82, 1.18), .034 * RG.uniform(.85, 1.15), 'snow' if u > .62 or (k in (0, 8) and i % 2) else 'ink', f'tail{j}', .34, T + d0 * .25, .10, thick=.42)
 for o, bn, L_ in ((f_[1] + V(0, .04, 0), 'faR', .060), (f_[1] + V(0, -.02, 0), 'fbR', .050)):
-    for x in (0., .6, -.5): p, n = K.hit(o, V(x, 0, -1), .3); lk(p, n, V(.03 + .1 * x, -.10, -.9), L_ * (1 - .2 * abs(x)), .018, 'ink', bn, .16, V(.03, .10, -.8), .2, thick=.34)
+    for x in (0., .6, -.5): p, n = K.hit(o, V(x, 0, -1), .3); p[0] > .05 and lk(p, n, V(.03 + .1 * x, -.10, -.9), L_ * (1 - .2 * abs(x)), .018, 'ink', bn, .16, V(.03, .10, -.8), .2, thick=.34)
 FN = np.random.default_rng(31)
 for t, L_, a0, m in ((.34, .085, 1.3, 7), (.24, .090, 1.2, 7), (.13, .085, 1.25, 7)):  # breast: a second coat of thin locks with fine points
     for a in np.linspace(a0, np.pi, m) + FN.uniform(-.04, .04, m):
@@ -85,7 +85,7 @@ for t, L_, a0, m in ((.34, .085, 1.3, 7), (.24, .090, 1.2, 7), (.13, .085, 1.25,
         a = min(a, np.pi); p, T, n = K.aim(BL, t, a, .5); s_ = np.sin(a); lk(p, n, V(.10 * s_, -.95, -.30 + .30 * smooth(1.5, 3., a)), L_ * FN.uniform(.8, 1.2), .0165 * FN.uniform(.85, 1.15), 'ink', bone_at(p[2]), .17, V(.10 * s_, -.95, .05), .40, thick=.40)
 for y_, L_, w_, m in ((.200, .062, .0135, 7), (.135, .052, .0120, 7)):  # front legs: sleeves of fur down to the wrist, longest behind the elbow
     u = np.interp(y_, [.036, .088, .180, .275], [3, 2, 1, 0]); j = int(min(u, 2)); o = lerp(f_[j], f_[j + 1], u - j); bn = 'faR' if y_ > .180 else 'fbR'
-    for k in range(m): a = TAU * (k + .5 * (y_ in (.135,))) / m + FN.uniform(-.15, .15); d0 = V(np.sin(a), 0, np.cos(a)); p, n = K.hit(o, d0, .3); bk_ = smooth(.2, -1., np.cos(a)); lk(p, n, V(.10 * d0[0], -1., .10 * d0[2] - .35 * bk_), L_ * (1 + .45 * bk_) * FN.uniform(.85, 1.15), w_, 'ink', bn, .10 + .10 * bk_, V(.20 * d0[0], -.9, .15 * d0[2] - .55 * bk_), .30, thick=.38)
+    for k in range(m): a = TAU * (k + .5 * (y_ in (.135,))) / m + FN.uniform(-.15, .15); d0 = V(np.sin(a), 0, np.cos(a)); p, n = K.hit(o, d0, .3); bk_ = smooth(.2, -1., np.cos(a)); p[0] > .05 and lk(p, n, V(.10 * d0[0], -1., .10 * d0[2] - .35 * bk_), L_ * (1 + .45 * bk_) * FN.uniform(.85, 1.15), w_, 'ink', bn, .10 + .10 * bk_, V(.20 * d0[0], -.9, .15 * d0[2] - .55 * bk_), .30, thick=.38)
 # cheeks: a fan of locks that frames the face
 for r, (z0, k) in enumerate(((-.150, 1.20), (-.085, .98), (-.020, .70))):
     for i in range(7 - r):

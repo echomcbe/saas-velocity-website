@@ -2,7 +2,7 @@
 Power: he is a coil. Lightning is born between his loops, climbs their axis from turn to turn and he drinks it with his open mouth; the lamps along his sides light up one after another towards the head.
 One idea: a piece of the night river stood up, nine metres high, and the lights of the village are still mirrored in it.
 Impossible body: his skin is dark water, not skin. Along his sides stand the lamps of the houses on the bank, and under every lamp its own trembling reflection.
-Invented outline: two loose loops with a hem of silk, a neck like an S above them, and two long ribbons that stream from his brows. A shoal of spark fish swims round him, each as long as a hand: so big is he.
+Invented outline: two loose loops with a hem of silk, a neck like an S above them, and two long ribbons that stream from his brows.
 The end of his tail holds a ball of light between its last two fin rays, the lamp he keeps burning for the village.
 Real animal behind it: Electrophorus, the electric eel of the brown Amazon floodplain, the strongest living battery. It has one long fin under the belly, and it rises out of the water to strike.
 Face: long and flat, small calm eyes under a ridge of scales, needle teeth of light, gill slits that glow.
@@ -56,7 +56,7 @@ e('head', (0, .018, -.070), (.150, .098, .250), .06); e('head', (0, .012, .150),
 e('jaw', jq((0, -.084, .070)), (.120, .048, .200), .06, JR); e('jaw', jq((0, -.080, .285)), (.076, .030, .185), .05, JR); e('jaw', jq((0, -.078, .415)), (.046, .030, .070), .035, JR); e('head', (0, -.018, .575), (.026, .024, .026), .020)
 BROW = catmull([V(.028, .041, .490), V(.048, .061, .365), V(.082, .086, .245), V(.108, .103, .130), V(.125, .112, .000), V(.136, .121, -.130)], 41)
 br_ = lambda t: .0046 + .0088 * np.sin(np.pi * min(1, .06 + t * 1.05)) ** .8
-for i in range(0, 40, 2): c('head', BROW[i] - UP * .004, BROW[i + 2] - UP * .004, br_(i / 40) * .70, br_((i + 2) / 40) * .70, .024)  # only the soft bed, the scaled ridge is one stroke on top
+for i in range(0, 40, 2): c('head', BROW[i] - UP * .004, BROW[i + 2] - UP * .004, br_(i / 40) * .56, br_((i + 2) / 40) * .56, .024)  # only the soft bed, the scaled ridge is one stroke on top
 q_, _ = _ray(b.arrays(), h(0, .010, .440), V(.30, .24, 1.) / 1.09, .5); b.cut('head', q_, V(.0062, .0046, .015) * H, .006 * H)
 b.cut('jaw', h(*(HG + GM * .235)), V(.230, .030, .200) * H, .012 * H, rot(GA / 2)); b.cut('head', h(*(HG + GM * .330 + GN * .052)), V(.056, .034, .235) * H, .016 * H, rot(GA / 2 - 7)); b.cut('jaw', h(*(HG + GM * .285 - GN * .056)), V(.048, .028, .190) * H, .018 * H, rot(GA / 2 + 8))  # the open mouth, vaulted above and below
 EY, ER = V(.0720, .0480, .1650), .0420; LK = ER / .043; LS = ER / .064; D0 = unit(V(.80, .16, .58)); U0 = unit(np.cross(UP, D0)); V0 = np.cross(D0, U0)
@@ -74,18 +74,16 @@ for z_ in np.linspace(-.12, .45, 15): q_, _ = _ray(A1, h(0, 0, z_), UP, .5); b.c
 A2 = b.arrays()
 def lipat(a, sg, off):  # the edge of the mouth at this angle, seen from its middle: sg +1 upper lip, -1 lower lip
     r_ = np.radians(a); v = V(np.sin(r_), 0, 0) + GM * np.cos(r_); up_ = GN * sg; z0 = HG + GM * .20
-    best = None
-    for hgt in np.linspace(.0, .16, 65):  # from the middle of the open mouth outwards: the first height at which the jaw is there
-        q, hit = _rin(A2, h(*(z0 + v * .62 + up_ * hgt)), -v, .60 * H)
-        if hit: best = (q - K.hc) / H; break
-    if best is None: best = z0 + v * .05
-    q, hit = _rin(A2, h(*(z0 + v * .62 + up_ * (hgt + off + .006))), -v, .60 * H); return ((q - K.hc) / H if hit else best), v
+    got = []
+    for hgt in np.linspace(.0, .24, 97):  # how far out the jaw reaches at every height above or below the middle of the open mouth
+        q, hit = _rin(A2, h(*(z0 + v * .66 + up_ * hgt)), -v, .64 * H); z = (q - K.hc) / H; got.append(((z - z0) @ v if hit else -1., z))
+    far_ = max(g[0] for g in got[:97]); i = next(i for i, g in enumerate(got) if g[0] > far_ - .010 - .02 * abs(np.sin(r_))); return got[min(96, i + int(round(off / .0025)))][1], v  # its rim is the first height at which it reaches (almost) furthest
 K.pal('lipt', ['#ffffff']); K.pal('feeler', ['#14606c', '#5b2c9c', '#e23a9b', '#ffd98a', '#fff6d8'], glow=(.0, .85), rough=.7); K.pal('browt', ['#ffffff']); AE = 118.
 for sg, bn_ in ((1, 'head'), (-1, 'jaw')):
     Q = np.array([(lambda z, v: z - v * .0045)(*lipat(a, sg, .0040)) for a in np.linspace(0, AE, 40)])
     for _ in range(8): Q[1:-1] = (Q[:-2] + 2 * Q[1:-1] + Q[2:]) / 4
     K.hard2([h(*q) for q in Q], np.interp(np.arange(40), [0, 8, 28, 39], [.0098, .0092, .0074, .0020]) * H, 'lipt', bn_, True, n=56, seg=8)
-K.hard2([h(*q) for q in BROW[::2]], np.array([max(.0010, br_(t) * 1.22 * float(smooth(0, .16, t + .008)) * float(smooth(1.02, .60, t))) for t in np.linspace(0, 1, 21)]) * H, 'browt', 'head', True, n=60, seg=12)
+K.hard2([h(*q) for q in BROW[::2]], np.array([max(.0010, br_(t) * 1.22 * float(smooth(0, .16, t + .008)) * float(smooth(.86, .48, t))) for t in np.linspace(0, 1, 21)]) * H, 'browt', 'head', True, n=60, seg=12)
 K.my = lambda P: K.hc[1] + MIDY((P[:, 2] - K.hc[2]) / H) * H; K.mz = (9., 9.1)
 K.dec.append(dict(o=h(*(EY + D0 * ER)), d=D0, z=.023 * H))
 from eyes import alive
@@ -104,12 +102,12 @@ def eyeballs(iris, one, S=384):
         I = mix(mix(hexc('#ffd24a'), hexc('#f0642f'), smooth(.18, .62, u_)), hexc('#8d2496'), smooth(.55, .95, u_)); I = mix(I, hexc('#ffe9a8'), el * .55); c_ = mix(np.broadcast_to(hexc('#0b1a34'), I.shape), I, ir); up = smooth(-.1, .45, y); pu = smooth(1.2, .8, np.hypot(x * 80. / PU, y * 80. / (RI * .78))); c_ = mix(c_, np.broadcast_to(hexc('#0a0714'), c_.shape), pu); em = I * (ir * (1 - pu) * (.95 + .2 * el - .30 * up))[..., None]
         c_, em = alive(c_, em, x * 1.078, y * 1.078, iris=(0, 0, RI / 80 * 1.078), pupil=(PU / RI, .80), calm=.25, fibre=1.1, glow=1., top=.27)
         cols.append(c_); ems.append(em)
-    im = lambda q: Image.fromarray((srgb(np.concatenate(q)).clip(0, 1) * 255 + .5).astype(np.uint8)); return dict(name='eye', v=np.vstack(VV), n=np.vstack(NN), uv=np.vstack(UU), f=np.vstack(FF), w=one(n, 'head'), color=im(cols).convert('RGBA'), emit=im(ems), rough=.18)
+    im = lambda q: Image.fromarray((srgb(np.concatenate(q)).clip(0, 1) * 255 + .5).astype(np.uint8)); return dict(name='eye', v=np.vstack(VV), n=np.vstack(NN), uv=np.vstack(UU), f=np.vstack(FF), w=one(n, 'head'), color=im(cols).convert('RGBA'), emit=im(ems), rough=.5)
 K._eyes = eyeballs; K.freeze(); LT = b.arrays()
 g_ = np.random.default_rng(12)
-for sg, As, bn_ in ((1, np.linspace(4, 100, 17), 'head'), (-1, np.linspace(7, 98, 15), 'jaw')):  # a fine row of needles of light in both jaws, two longer ones in front
+for sg, As, bn_ in ((1, np.linspace(5, 92, 11), 'head'), (-1, np.linspace(9, 84, 8), 'jaw')):  # a fine row of needles of light in both jaws, two longer ones in front
     for j, a in enumerate(As):
-        z, v = lipat(float(a), sg, .0030); l_ = (.070 if j == 1 else .040 - .0014 * j) * g_.uniform(.75, 1.15) * (1 if sg > 0 else .85); o = z - v * .0125; t = unit(GN * -sg + GM * .20 - v * .12 + g_.normal(size=3) * .07); K.hard2([h(*(o - t * .008)), h(*(o + t * l_ * .4 + v * .0030)), h(*(o + t * l_))], [(.0020 + .050 * l_) * H, (.0014 + .034 * l_) * H, .0006], 'tooth', bn_, True, n=5, seg=6)
+        z, v = lipat(float(a), sg, .0030); l_ = (.072 if j == 1 else .046 - .0024 * j) * g_.uniform(.75, 1.15) * (1 if sg > 0 else .85); o = z - v * .0125; t = unit(GN * -sg + GM * .20 - v * .12 + g_.normal(size=3) * .07); K.hard2([h(*(o - t * .008)), h(*(o + t * l_ * .4 + v * .0030)), h(*(o + t * l_))], [(.0020 + .050 * l_) * H, (.0014 + .034 * l_) * H, .0006], 'tooth', bn_, True, n=5, seg=6)
 K.pal('tongue', ['#a67cff', '#f3e8ff', '#fff6c8', '#ffd35a'], glow=(.55, .95), rough=.5); TQ = [HG + JR @ (V(0, y, z) - HG) for y, z in ((-.060, .060), (-.050, .140), (-.036, .220), (-.022, .290), (-.018, .350), (-.034, .405))]; K.hard2([h(*q) for q in TQ[:5]], np.array([.030, .028, .022, .015, .009]) * H, 'tongue', 'jaw', False, flat=.42, n=26, seg=10)
 for k in (1, -1): K.hard2([h(*(TQ[4] - GM * .012 + V(.003 * k, 0, 0))), h(*(TQ[4] + GM * .030 + V(.012 * k, .004, 0))), h(*(TQ[5] + V(.026 * k, .008, 0)))], np.array([.0075, .0050, .0006]) * H, 'tongue', 'jaw', False, flat=.6, n=10, seg=7)  # its tongue is a small flame of light with two tips
 K.hit = lambda o, d, far=.7: _ray(K.base, np.asarray(o, float), np.asarray(unit(d), float), float(far))
@@ -120,7 +118,7 @@ def ribbon(s0, s1, n, hf, amp, wl, pal, up=False):
         r = float(RR(s)); ht = float(hf(s)); ph = 2 * np.pi * s / wl; a = amp * min(1., ht / .10); y_ = 1 if up else -1; e_ = 1 + .16 * np.sin(ph * 1. + 1.) + .07 * np.sin(ph * 2.7)
         cv.append([V(0, Y0 + y_ * (r - .022), zr(s)), V(a * .35 * np.sin(ph), Y0 + y_ * (r + ht * .45 * e_), zr(s) - .02), V(a * np.sin(ph - .5), Y0 + y_ * (r + ht * e_), zr(s) - .05)]); bn.append(f's{bone_i(s)}')
     K.sheet(cv, bn, 0., 0., K.R(pal), 9, 1, (1, 0, 0), 1.); return len(K.sheets) - 1
-ONE = [ribbon(.95, L - .02, 380, HB, .110, .72, 'fin')]
+ONE = [ribbon(.95, L - .02, 380, HB, .088, .96, 'fin')]
 # two long ribbons: the brow line itself leaves the head and streams on, up and out, like silk in slow water
 VB = 6; vp = catmull([V(*q) for q in ((.068, .080, .285), (.100, .102, .160), (.126, .116, -.010), (.185, .170, -.190), (.330, .300, -.340), (.520, .400, -.500), (.700, .390, -.720), (.860, .520, -.930), (1.090, .690, -1.020), (1.330, .650, -1.200), (1.500, .800, -1.420), (1.760, .960, -1.500))], 61); vp = K.hc + vp * np.interp(np.arange(61) / 60, [0, .10, .35, 1], [H, H, 1.30, 1.10])[:, None]  # the root grows with the head, the silk keeps its length
 for i in range(VB): K.pair(f'veil{i}', 'head' if i == 0 else f'veil{i-1}', vp[i * 10])
@@ -237,13 +235,8 @@ arc(TIP + UP * -.01, LC + AX * .205, V(0, 0, 0), .10, .0055, 8, 0, 'orb0')
 g_ = np.random.default_rng(3); hw_ = lambda *q: HR @ h(*q) + HT
 for m in (1, -1):  # two feelers on each side, smooth and short: they sweep back past the cheek along the neck and end in light
     for q0, q1, q2, q3, w in (((.071, -.012, .425), (.150, -.030, .380), (.205, -.075, .180), (.215, -.060, -.120), .0062), ((.077, -.010, .370), (.135, -.055, .310), (.170, -.130, .130), (.180, -.170, -.080), .0048)): K.hard2([h(*(V(*q) * V(m, 1, 1))) for q in (q0, lerp(V(*q0), V(*q1), .55), q1, q2, q3)], np.array([w * .8, w, w * .92, w * .55, .0004]) * H, 'feeler', 'head', False, n=30, seg=7)
-for j in range(6): z, v = lipat((12, 34, 58, 20, 44, 66)[j], 1 if j < 3 else -1, .0); z = z * V(1 if j % 2 else -1, 1, 1); arc(MU, HR @ h(*z) + HT, V(0, 0, 0), .10, .0026, 60 + j, 0, 'head', (1., .1))  # it plays between his teeth
-# a shoal of spark fish swims round him: each is as long as a hand
+for j in range(3): z, v = lipat((16, 40, 52)[j], 1 if j < 2 else -1, .0); z = z * V(1 if j % 2 else -1, 1, 1); arc(MU, HR @ h(*z) + HT, V(0, 0, 0), .10, .0026, 60 + j, 0, 'head', (1., .1))  # it plays between his teeth
 b.bone('perch', 'root', V(0, 0, 0)); RT, TT_ = glob('root') if 'root' in AT else (np.eye(3), V(0, 0, 0)); K.lift = .10; gb = lambda v: (np.asarray(v) - TT_) @ RT
-for j, (x_, y_, z_, an, l) in enumerate(((-1.05, 1.28, .75, 18, .115), (-1.20, 1.12, .62, 30, .085), (-.86, 1.47, .80, 40, .080), (-1.22, 1.45, .40, 25, .070), (1.18, .95, .55, -160, .095), (1.30, 1.10, .35, -150, .075), (1.12, 1.22, .20, -140, .065))):
-    o = W_((x_, y_, z_)) - MID; a_ = np.radians(an); f_ = CR * np.cos(a_) + UP * np.sin(a_) + CF * .25; f_ = unit(f_); s_ = unit(np.cross(f_, CF)); bn = f'orb{j + 1}'; b.bone(bn, 'root', gb(o)); w = CF * l * .10
-    K.hard2([gb(o + f_ * l * .52), gb(o + f_ * l * .28 + w), gb(o - f_ * l * .02 + w), gb(o - f_ * l * .30 - w * .2), gb(o - f_ * l * .42 - w)], [.001, l * .105, l * .120, l * .040, l * .016], 'fishy', bn, False, n=12, seg=8)
-    for k in (1, -1): K.hard2([gb(o - f_ * l * .38 - w), gb(o - f_ * l * .56 + s_ * k * l * .10 - w * .5), gb(o - f_ * l * .74 + s_ * k * l * .20)], [l * .018, l * .036, .0006], 'fishy', bn, False, flat=.4, n=8, seg=6)
 for j in range(5): a = np.random.default_rng(90 + j).normal(size=3); arc(LC + unit(a) * .07, LC + unit(a) * .176, V(0, 0, 0), .11, .0036, 91 + j, 0, 'orb0', (1., .3))  # threads inside the ball
 LTR = cKDTree(np.vstack(LIT))
 _pal = K._pal

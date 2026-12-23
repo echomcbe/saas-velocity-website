@@ -152,11 +152,11 @@ def quill(path, nrm, w, pal_, bone, prof='quill', camber=.16, twist=0., mirror=T
     t = along(m); X = np.linspace(-1, 1, nx); C = catmull([V(*p) for p in path], 80); C = np.stack([np.interp(t, np.linspace(0, 1, 80), C[:, i]) for i in range(3)], 1); T = unit3(np.gradient(C, axis=0)); n = np.array([lerp(V(*nrm[0]), V(*nrm[1]), q) for q in t]) if np.ndim(nrm[0]) else np.tile(V(*nrm), (m, 1)); N = unit3(n - T * (T * n).sum(1, keepdims=True)); Q = np.cross(T, N); W = PROF[prof](t) * w
     sheet(np.stack([C + Q * (W * x)[:, None] + N * (camber * W * (.5 - x * x) + twist * W * x)[:, None] for x in X]), t, X, N.mean(0), pal_, bone, mirror, back)
 HUG = []
-def hug(p, d, L_, w, pal_, bone, prof='cov', off=.004, lift=.014, m=7, nx=5, mirror=True, side=0.):
+def hug(p, d, L_, w, pal_, bone, prof='cov', off=.004, lift=.014, m=7, nx=5, mirror=True, side=0., near=False):
     """A feather that lies on the body and lifts a little at its tip; all of them are laid down together in lay()."""
     n = grads(K.base, np.asarray(p, float)[None])[0]; d = V(*d)
-    if bone == 'head' and np.linalg.norm(np.asarray(p) + unit(d) * L_ * .55 - EO) < 1.52 * ez: return
-    if bone == 'head' and np.linalg.norm(np.asarray(p) + unit(d) * L_ - EO) < 1.30 * ez: L_ = L_ * .6
+    if bone == 'head' and not near and np.linalg.norm(np.asarray(p) + unit(d) * L_ * .55 - EO) < 1.62 * ez: return
+    if bone == 'head' and not near and np.linalg.norm(np.asarray(p) + unit(d) * L_ - EO) < 1.30 * ez: L_ = L_ * .6
     d = unit(d - n * (d @ n)); q = np.cross(d, n); t = along(m); X = np.linspace(-1, 1, nx); C = p + d * (t * L_)[:, None] + q * (side * L_ * t ** 2)[:, None]; W = PROF[prof](t) * w; HUG.append((np.stack([C + q * (W * x)[:, None] for x in X]), np.stack([off + lift * t ** 1.6 + .10 * W * (1 - x * x) - min(.014, .17 * L_) * (1 - smooth(0, .38, t)) for x in X]), t, X, pal_, bone, mirror))
 def lay():
     P = np.concatenate([g[0].reshape(-1, 3) for g in HUG]); O = np.concatenate([g[1].ravel() for g in HUG]); i = 0
@@ -191,7 +191,13 @@ NL = [h(0, .02, .16), h(0, .03, .02), h(0, .02, -.12), N1 + V(0, .02, -.04), N0 
 nbone = lambda p: 'head' if p[2] > .36 and p[1] > 1.30 else 'neck'
 rows(NL[:3], np.linspace(.04, .95, 10), 2.75, .27, lambda t, a: lerp(.050, .088, smooth(.0, .4, t)) * H, lambda t, a: lerp(.012, .0175, smooth(.0, .4, t)) * H, 'head', 'head', prof='lance', off=.002, lift=.004)
 rows(NL[2:], np.linspace(.0, .92, 8), 1.75, .26, lambda t, a: lerp(.115, .185, t), lambda t, a: lerp(.022, .032, t), 'head', 'neck', prof='lance', off=.003, lift=.016)
-for i, (t, L_, r_, w_) in enumerate(((.04, .062, .02, .0092), (.15, .078, .04, .0104), (.26, .092, .07, .0114), (.37, .104, .10, .0120), (.48, .113, .13, .0122), (.59, .119, .15, .0122), (.70, .120, .17, .0118), (.81, .114, .17, .0112), (.92, .100, .15, .0104))):
+for j_, (rr_, n_, l_, w_) in enumerate(((1.86, 23, .040, .0082), (1.60, 21, .034, .0070), (1.36, 19, .028, .0058))):   # small feathers lie round the eye like the rays of a sleepy sun and run into the big ones
+    for i in range(n_):
+        a = 2 * pi * (i + .5 * (j_ % 2)) / n_; e = eu * np.cos(a) + ev * np.sin(a) * .92; p = EO + e * rr_ * ez + ed * .03
+        for _ in range(8): p = p - grads(K.base, p[None])[0] * field(K.base, p[None])[0]
+        if K.hp(p[None])[0, 2] > .165 or np.linalg.norm(p - EO) > 2.6 * ez or p[0] < .012: continue
+        hug(p, e * .8 + V(0, -.12, -.62), l_ * H * 1.25, w_ * H * 1.25, 'head', 'head', 'lance', off=.0025, lift=.004, m=6, nx=3, near=True)
+for i, (t, L_, r_, w_) in enumerate(((.15, .078, .04, .0104), (.26, .092, .07, .0114), (.37, .104, .10, .0120), (.48, .113, .13, .0122), (.59, .119, .15, .0122), (.70, .120, .17, .0118), (.81, .114, .17, .0112), (.92, .100, .15, .0104))):
     C = sm(*BRW); p = C[int(t * 59)]; d = unit(C[min(59, int(t * 59) + 4)] - C[max(0, int(t * 59) - 4)]); q, n = K.hit(p, V(.45, 1, .3), .2); quill([q - n * .004, q + (d * .40 + V(.05, .10, -.05)) * L_ * H, q + (d * .80 + V(.08, .08 - r_ * .2, -.14)) * L_ * H, q + (d * 1.1 + V(.10, -.14 - r_ * .4, -.30)) * L_ * H * 1.05], (.5, .8, .4), w_ * H, 'brow', 'head', 'lance', m=10, nx=3)
 rg = np.random.default_rng(4)
 for r_, (y, z, n_, L_, amx) in enumerate(((-.150, -.130, 6, .270, 1.5), (-.142, -.095, 6, .290, 1.42), (-.133, -.055, 6, .285, 1.30), (-.120, -.010, 5, .260, 1.12), (-.105, .040, 5, .215, .95), (-.092, .085, 4, .165, .80), (-.090, .125, 3, .118, .60))):
@@ -221,11 +227,12 @@ for i in range(NP):
 # short dark feathers in four rows cover the whole arm from the shoulder to the tip; the pages grow out from under them
 up_e = lambda t: unit(pdir(t) - AT_[int(np.clip(t, 0, 1) * 159)] * (pdir(t) @ AT_[int(np.clip(t, 0, 1) * 159)]))   # across the arm, towards the pages
 for sd in (1, -1):
-    for r_, (ac, off, L_, w_, tl) in enumerate(((.030, .012, .290, .041, .08), (.000, .032, .235, .037, .15), (-.030, .044, .180, .033, .26), (-.056, .036, .130, .029, .50))):
+    for r_, (ac, off, L_, w_, tl) in enumerate(((.030, .012, .250, .036, .08), (.000, .026, .205, .033, .15), (-.030, .036, .160, .030, .26), (-.056, .030, .120, .027, .50))):
         n_ = 18 + r_ * 2
         for i in range(n_):
             t = lerp(-.02, 1., (i + .5 * (r_ % 2)) / (n_ - .5)); k = 1 - .34 * max(t, 0); p, e = arm(t), up_e(t); d = unit(e * (1. - .25 * max(t, 0)) + AT_[int(np.clip(t, 0, 1) * 159)] * (.42 + .35 * max(t, 0))); l = L_ * k * (1. if sd > 0 else 1.25); nn = unit(WN * sd - e * tl); base_ = p + e * ac * k + WN * (sd * off * k - .012)
-            quill([base_ - d * .018 - nn * .010, base_ + d * l * .35 + nn * .010, base_ + d * l * .72 + nn * .012, base_ + d * l + nn * .002], (nn, unit(nn + WN * sd * .6)), w_ * k, 'mco' if r_ % 2 == 0 else 'lco', wb_(t), 'lance', camber=.34, m=10, nx=3, back=False)
+            ride = lambda q: WN * ((.085 * np.sin(pi * np.clip((ac * k + l * q * (d @ e)) / .74, 0, 1) ** .8) + .012 * (1 - r_ / 4)) if sd > 0 else 0.)
+            quill([base_ - d * .018 - nn * .010, base_ + d * l * .35 + nn * .010 + ride(.35), base_ + d * l * .72 + nn * .012 + ride(.72), base_ + d * l + nn * .004 + ride(1.)], (nn, unit(nn + WN * sd * .6)), w_ * k, 'mco' if r_ % 2 == 0 else 'lco', wb_(t), 'lance', camber=.34, m=8, nx=3, back=False)
 # short cape of pointed feathers over neck and shoulders, where the cloak hangs from
 for r_, (v0, L_, w_, off) in enumerate(((.66, .300, .040, .010), (.44, .270, .038, .018), (.22, .235, .034, .026))):
     n_ = 9 - r_
@@ -379,4 +386,4 @@ def hard(k, P, sv, N, ed_):
 K._hard, K._skin = hard, skin; K.shade = (.42, .40, .66)
 from wonder import wonder
 wonder(K, sky='chart', window=['bsky'], colors=['#140b3a', '#6a3fd8', '#ffdf9a'], ends=[(f'gown{i}', .72) for i in range(4)], shed=[f'page{i}' for i in range(4)], into='paper', power=(.02, 2.10, .10), reach=.27, flow=[(f'gown{i}', .5) for i in range(4)], trace='light')
-if __name__ == '__main__': K.save(tris=26500)
+if __name__ == '__main__': K.save(tris=25000)

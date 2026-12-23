@@ -28,14 +28,14 @@ export class Scatter {
   constructor(g, rings) { this.g = g; this.R = rings; this.list = []; this.taken = {}; this.shown = new Map(); this.t = 0; this.met = {}; this.ask = null; }
   /** Works out all places when the game has started. It takes a few frames, nothing waits for it. */
   async begin() {
-    const g = this.g, w = g.world; if (!w?.land) return; this.F = new Finder(g); const nap = () => new Promise((r) => setTimeout(r, 0));
+    const g = this.g, w = g.world; if (g.scene) this.light = new Beacon(g.scene); /* the relics share it (relics.js) */ if (!w?.land) return; this.F = new Finder(g); const nap = () => new Promise((r) => setTimeout(r, 0));
     for (const [cls, text] of Object.entries(WHERE)) {
       const item = this.R.growth?.byCls?.[cls]?.id || 'g_' + cls; text.split('/').forEach((part, far) => part.split(',').forEach((q, i) => {
         const [at, style, d] = q.trim().split(/\s+/), id = `${cls}${far ? 'x' : ''}${i}`; let p = null; for (let k = 0; k < 5 && !p; k++) { const s = this.F.place({ at, style, d: d ? +d : undefined }, `${id}:${k}`); if (s && !this.list.some((o) => Math.hypot(o.x - s.x, o.z - s.z) < 24 && Math.abs(o.y - s.y) < 40)) p = s; }
         if (p) this.list.push({ id, cls, item, home: !far, at, ...p }); else (this.lost ||= []).push(id + ' ' + q.trim());
       })); await nap(); if (this.gone) return;
     }
-    if (g.scene) { this.light = new Beacon(g.scene); this.off = g.player?.addInteract?.({ r: 2.3, high: 2.8, human: false, pos: () => this.ask && V.set(this.ask.x, this.ask.y, this.ask.z), when: () => !!this.ask, text: () => `Pick up the ${this.g.data.items?.[this.ask?.item]?.name || 'glowing thing'}`, fn: () => this.take(this.ask) }); }
+    if (g.scene) { this.off = g.player?.addInteract?.({ r: 2.3, high: 2.8, human: false, pos: () => this.ask && V.set(this.ask.x, this.ask.y, this.ask.z), when: () => !!this.ask, text: () => `Pick up the ${this.g.data.items?.[this.ask?.item]?.name || 'glowing thing'}`, fn: () => this.take(this.ask) }); }
     this.here = true;
   }
   get now() { const w = this.g.world; return (w?.day || 1) + (w?.hour || 0) / 24; }
@@ -50,7 +50,7 @@ export class Scatter {
   /** 0 by day, 1 in the night, soft between. */
   static night(h) { return Math.max(smooth(17.2, 20, h), 1 - smooth(4.6, 7, h)); }
   update(dt) {
-    if (!this.here) return; const g = this.g, p = g.player?.pos, w = g.world; if (!p) return; const still = !!g.settings?.v?.reducedMotion, T = g.time || 0; this.light.update(T, Scatter.night(w.hour ?? 12), still);
+    const g = this.g, p = g.player?.pos, w = g.world; if (!p || !this.light) return; const still = !!g.settings?.v?.reducedMotion, T = g.time || 0; this.light.update(T, Scatter.night(w.hour ?? 12), still); if (!this.here) return;
     if ((this.t -= dt) <= 0) {
       this.t = 0.3; let ask = null, bd = 2.6; for (const f of this.list) { const d = Math.hypot(f.x - p.x, f.z - p.z), up = Math.abs(f.y - p.y), on = this.shown.has(f); if (d > HIDE || (up > 160 && !f.isle)) { if (on) this.hide(f); continue; } if (this.taken[f.id] !== undefined && this.back(f.id) > 0) { if (on) this.hide(f); continue; } if (!on && d < SHOW && this.shown.size < 24) this.show(f); if (this.shown.has(f) && d < bd && Math.abs(f.y - p.y) < 2.8) { bd = d; ask = f; } } this.ask = ask; this.sniff(p);
     }

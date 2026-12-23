@@ -260,7 +260,7 @@ def m_plate(A, N, q, P):  # a ginkgo leaf: fine veins fan out from the face, thr
 def m_face(A, N, q, P): a = hq(q); d = np.linalg.norm((a - V(0, -.060, .15)) / V(.225, .255, .24), axis=1); return smooth(1.08, .94, d) * (q[:, 2] > .0), mix(X('#5a3a9a'), X('#7e5cc4'), noise3(P, 18., 3)), 0.
 def m_lids(A, N, q, P): a = hq(q); d = np.linalg.norm((a - V(.098, .034, .17)) / V(.104, .078, .10), axis=1); return smooth(1.15, .75, d) * .25, '#b79cf0', 0.
 def m_muz(A, N, q, P): a = hq(q); d = np.linalg.norm((a - V(0, -.145, .20)) / V(.120, .086, .13), axis=1); return smooth(1.12, .80, d) * .9, mix(X('#a58ae0'), X('#d4bff8'), smooth(.3, .8, noise3(P, 24., 3))), 0.
-def lipline(A, N, q, P): a = np.abs(q[:, 0]); return smooth(.0080, .0022, np.abs(P[:, 1] - K.my(P)) / H / np.interp(a, [0, .06, .09, .108], [1., .95, .75, .25])) * smooth(.116, .102, a) * (q[:, 2] > .09), '#2c1650', 0.
+def lipline(A, N, q, P): a = np.abs(q[:, 0]); return smooth(.0080, .0022, np.abs(P[:, 1] - K.my(P)) / H / np.interp(a, [0, .04, .062, .078], [1., .95, .70, .20])) * smooth(.084, .070, a) * (q[:, 2] > .09), '#2c1650', 0.
 def nostril(A, N, q, P): return smooth(1.15, .75, np.linalg.norm((hq(q) - V(.024, -.0735, .262)) / V(.0125, .0088, .024), axis=1)), '#241040', 0.
 def wrinkle(A, N, q, P):  # fine lines under the eyes and beside the nose: a face that has smiled a lot
     a = hq(q); o = np.zeros(len(A))

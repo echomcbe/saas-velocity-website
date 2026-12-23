@@ -74,7 +74,7 @@ K.pal('nail', by(['#8a5a48', '#c99470', '#f0d2a4'], ['#5a2748', '#b5503c', '#f0a
 for bn, Q in (('fdR', FT), ('bdR', BT)):
     for q in Q: K.ball(q + V(0, -.002, -.004), by(.016, .021), 'nail', bn, sq=(1.05, .85, 1.0))
 # ================================================================ wool: where the mountains will be there are two tufts of snow / a crown and the first beard
-r_g = np.random.default_rng(4); NW = [0]; K.pal('wool', ['#b89ab4', '#e6d6ea', '#fbf8fd', '#ffffff'], rough=.72); _cut('def wool(', 'for a in np.linspace(0, 3.1416, 9)')
+r_g = np.random.default_rng(4); NW = [0]; K.pal('wool', ['#b89ab4', '#e6d6ea', '#fbf8fd', '#ffffff'], rough=.72); _cut('def wool(', 'from fairykit import pelt')
 cz = by(((.145, 'chest', 1.), (-.165, 'hips', .86)), ())
 for z0, bn, k in cz:      # each one stands up like a flame of snow and leans over at its tip
     for ring_, (rr, L_, nn) in enumerate(((.0, .150, 1), (.026, .140, 6), (.052, .112, 9), (.076, .078, 12))):

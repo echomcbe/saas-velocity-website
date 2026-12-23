@@ -14,14 +14,34 @@ export class Battle {
       <div class="lock"><svg viewBox="0 0 100 100" aria-hidden="true"><g class="l1">${[0, 1, 2].map((i) => `<path transform="rotate(${i * 120} 50 50)" d="M22.6 18.8A41 41 0 0 1 77.4 18.8"/>`).join('')}</g><g class="l2">${[0, 1, 2].map((i) => `<path transform="rotate(${60 + i * 120} 50 50)" d="M50 21L54.4 12.6L50 8L45.6 12.6Z"/>`).join('')}</g></svg></div>
       <svg class="threat" viewBox="-100 -100 200 200" aria-hidden="true">${[0, 1, 2, 3].map(() => '<path d="M-27 -82.7A87 87 0 0 1 27 -82.7A128 128 0 0 0 4.6 -90L0 -96L-4.6 -90A128 128 0 0 0 -27 -82.7Z"/>').join('')}</svg>
       <section class="boss" aria-label="Boss"><div class="b-face">${medal('none', '')}</div><div class="b-main"><p class="b-mem">A memory</p><div class="b-top"><h2></h2><span class="b-title"></span><span class="b-wheel" aria-hidden="true"></span><span class="b-rage">Enraged</span></div><div class="b-bar"><i class="lag"></i><i class="fill"></i><i class="glint"></i><div class="b-marks"></div></div><div class="b-shell"><i></i></div><p class="b-key">${icon('crown')}<span></span></p><div class="b-stag"><i></i><em>Open to attack</em></div></div></section>
-      <div class="rider" role="status"><span class="dr-c">${arc('hold', { w: 8, r: 43 })}<span class="key"></span></span><b></b></div><div class="card-in" aria-live="assertive"></div><div class="banner"></div><div class="won"></div></div>`); root.append(this.el);
-    const q = (s) => $(this.el, s); this.n = { ride: q('.rider'), rideA: q('.a-hold'), rideK: q('.rider .key'), rideB: q('.rider b'), heads: q('.heads'), lock: q('.lock'), boss: q('.boss'), face: q('.b-face .medal'), faceIn: q('.b-face .in'), name: q('.boss h2'), title: q('.b-title'), wheel: q('.b-wheel'), bar: q('.b-bar'), marks: q('.b-marks'), stag: q('.b-stag'), shell: q('.b-shell'), key: q('.b-key span'), card: q('.card-in'), banner: q('.banner'), won: q('.won') }; this.threatEls = [...this.el.querySelectorAll('.threat path')];
+      <div class="rider" role="status"><span class="dr-c">${arc('hold', { w: 8, r: 43 })}<span class="key"></span></span><b></b></div>
+      <div class="reach" role="status"><button class="rc-c" tabindex="-1" aria-label="Hold to call it back">${arc('gone', { w: 2.6, r: 48 })}${arc('hold', { w: 9, r: 40 })}<svg class="rc-b" viewBox="0 0 100 100" aria-hidden="true"><path d="M46 10A40 40 0 0 0 53 90L48 76L55 62L45 50L54 36L45 24Z"/><path d="M54 10A40 40 0 0 1 57 89.500L52 76L59 62L49 50L58 36L49 24Z"/></svg><span class="key"></span></button><b></b></div><div class="card-in" aria-live="assertive"></div><div class="banner"></div><div class="won"></div></div>`); root.append(this.el);
+    const q = (s) => $(this.el, s); this.n = { ride: q('.rider'), rideA: q('.a-hold'), rideK: q('.rider .key'), rideB: q('.rider b'), rc: q('.reach'), rcC: q('.rc-c'), rcK: q('.rc-c .a-hold'), rcL: q('.a-gone'), rcKey: q('.rc-c .key'), rcB: q('.reach b'), heads: q('.heads'), lock: q('.lock'), boss: q('.boss'), face: q('.b-face .medal'), faceIn: q('.b-face .in'), name: q('.boss h2'), title: q('.b-title'), wheel: q('.b-wheel'), bar: q('.b-bar'), marks: q('.b-marks'), stag: q('.b-stag'), shell: q('.b-shell'), key: q('.b-key span'), card: q('.card-in'), banner: q('.banner'), won: q('.won') }; this.threatEls = [...this.el.querySelectorAll('.threat path')];
     for (let i = 0; i < 8; i++) { const e = el(`<div class="head"><div class="h-top">${emblem('fire')}<b></b><span class="h-lv"></span><span class="h-eff"></span></div><p class="h-pal">Friendly match</p><div class="h-bar"><i class="lag"></i><i class="fill"></i></div><div class="h-stag"><i></i></div></div>`); this.n.heads.append(e); this.bars.push({ e, em: $(e, '.emblem'), name: $(e, 'b'), lv: $(e, '.h-lv'), eff: $(e, '.h-eff'), bar: $(e, '.h-bar'), stag: $(e, '.h-stag'), who: null }); }
+    this.hands();
+  }
+  /** A finger on the call holds it as long as it stays down. */
+  hands() {
+    const c = this.n.rcC; c.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!this.rcU || this.rcF != null) return; this.rcF = e.pointerId; try { c.setPointerCapture(e.pointerId); } catch (_) { /* the finger is gone already */ } c.classList.add('in'); this.g.input.setAction('interact', true); });
+    const up = (e) => { if (this.rcF === e.pointerId) this.letGo(); }; for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) c.addEventListener(t, up); this.g.bus.on('menu:open', () => this.letGo());
   }
   /** On the back of a giant: how long you can hold on, and when to jump. */
   rides(R) {
     const n = this.n, on = !!R && num(R.left, 1) > 0; cls(n.ride, 'on', on); if (!on) return; const len = Math.max(1, num(R.len, 3.4)); setArc(n.rideA, num(R.left, len) / len); cls(n.ride, 'now', !!R.warned); text(n.rideB, R.warned ? 'Jump now' : 'Hold on and strike'); const K = this.ui.keys, d = K.dev + (R.warned ? 1 : 0); if (this.rideD !== d) { this.rideD = d; html(n.rideK, K.cap(R.warned ? 'jump' : 'attack')); }
   }
+  /** The First Ring reaches for one of your rings: hold the button and the creature hears you. q = combat.call */
+  reach(q) {
+    const n = this.n, live = !!q && q.state !== 'kept' && q.state !== 'lost', id = live ? q.uid || 's' + q.slot : null, r = this.ui.root;
+    if (live) {
+      if (this.rcU !== id) { this.rcU = id; this.rcMax = 0; this.rcEnd = 0; n.rc.classList.remove('kept', 'lost'); const x = this.S.ring(q.uid) || this.S.slot(q.slot); this.rcN = q.name || (x ? this.S.ringName(x) : 'your creature'); n.rc.dataset.cls = x ? this.S.cls(x.id) : 'none'; text(n.rcB, `Hold: call ${this.rcN} back`); restart(n.rc, 'on'); r.toggleAttribute('data-reach', true); this.ui.sound('horn'); }
+      const left = num(q.left, 1), k = clamp(num(q.k)); this.rcMax = Math.max(this.rcMax, left, 0.01); setArc(n.rcK, k); setArc(n.rcL, left / this.rcMax); cls(n.rc, 'pull', !q.soon); cls(n.rc, 'held', k > 0.01 && k >= (this.rcWas || 0)); cls(n.rc, 'hurry', !q.soon && left < 1); this.rcWas = k; const K = this.ui.keys; if (this.rcD !== K.dev) { this.rcD = K.dev; html(n.rcKey, K.cap('interact')); }
+    } else if (this.rcU) { if (q) this.reached(q.state); else this.unreach(); }
+    if (this.rcEnd && this.ui.time > this.rcEnd) this.unreach();
+  }
+  /** How it ended: it stayed with you, or he has it for a while. */
+  reached(state) { if (!this.rcU || (state !== 'kept' && state !== 'lost')) return; const n = this.n, ok = state === 'kept'; this.rcU = null; this.letGo(); if (ok) setArc(n.rcK, 1); text(n.rcB, ok ? `${this.rcN} heard you` : `${this.rcN} is under his spell`); n.rc.classList.remove('pull', 'held', 'hurry'); restart(n.rc, state); this.rcEnd = this.ui.time + (ok ? 1 : 1.9); this.ui.sound(ok ? 'hint_ok' : 'denied'); }
+  unreach() { this.rcU = null; this.rcEnd = 0; this.letGo(); this.n.rc.classList.remove('on', 'pull', 'held', 'hurry'); this.ui.root.toggleAttribute('data-reach', false); }
+  letGo() { if (this.rcF == null) return; this.rcF = null; this.n.rcC.classList.remove('in'); this.g.input.setAction('interact', false); }
   touched(c) { if (c && c !== this.g.player && c.team !== 'player') this.recent.set(c, this.ui.time); }
   warn(a, time, hard) { if (!a?.pos) return; this.threats.push({ a, end: this.ui.time + (time || 1) + 0.2, hard }); if (this.threats.length > 6) this.threats.shift(); }
 
@@ -32,7 +52,7 @@ export class Battle {
     const { g, S, n } = this, p = g.player; if (!p?.pos) return; const me = S.body || p, boss = g.combat?.boss, now = this.ui.time, lock = p.lockTarget && p.lockTarget.alive !== false ? p.lockTarget : null, foe = g.combat?.foe, my = S.partner?.cls || null;
     g.camera.updateMatrixWorld(); g.camera.matrixWorldInverse.copy(g.camera.matrixWorld).invert();
     this.dt = dt; this.pn = 0; if ((this.zt = (this.zt || 0) - dt) <= 0) { this.zt = 0.3; this.zones(); }
-    this.rides(g.combat?.me?.fight?.ride || null);
+    this.rides(g.combat?.me?.fight?.ride || null); this.reach(g.combat?.call || null);
     // ---- bars over heads
     let k = 0, look = null, ld = 1e9; const o = this.o || (this.o = { x: 0, y: 0, z: 0 }), W2 = innerWidth, H2 = innerHeight;
     for (const c of g.creatures?.list || []) {

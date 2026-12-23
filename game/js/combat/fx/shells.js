@@ -22,7 +22,7 @@ void main(){ float r=length(vP); if(r>1.) discard; float code=floor(vM.x+.5),u=v
 export class Hoops {
   constructor(fx, parent, cap = 60) { this.fx = fx; this.pool = new Pool(parent, quad(), 7, cap, material(HVS, HFS), { order: 21, name: 'hoops' }); }
   /** o: tile a b alpha add inner reveal fade spin. n = direction the ring faces, or null to face the camera */
-  add(o, x, y, z, n, s0, s1, life, delay = 0, vel = null, spin = o.spin || 0) {
+  add(o, x, y, z, n, s0, s1, life, delay = 0, vel = null, spin = o.spin || 0) { const H = this.fx.frame?.() || 0, m = H && !(n && Math.abs(n.y) > 0.8 * Math.hypot(n.x, n.y, n.z)) ? 1.15 * H / Math.max(s0, s1, 1e-3) : 1; if (m < 1) { s0 *= m; s1 *= m; } // a ring that stands upright is no larger than those who fight
     if (life < 0.85) life *= this.fx.pace;
     const now = this.fx.time, i = this.pool.slot(now, now + delay + life), k = i * this.pool.F, D = this.pool.data; D[k] = x; D[k + 1] = y; D[k + 2] = z; D[k + 3] = now + delay; D[k + 4] = n ? n.x : 0; D[k + 5] = n ? n.y : 0; D[k + 6] = n ? n.z : 1; D[k + 7] = life; D[k + 8] = s0; D[k + 9] = s1; D[k + 10] = Math.random() * 6.28; D[k + 11] = spin;
     D[k + 12] = o.tile; D[k + 13] = o.add ?? 0.5; D[k + 14] = o.reveal || 0; D[k + 15] = o.inner ?? 0; D[k + 16] = o.a[0]; D[k + 17] = o.a[1]; D[k + 18] = o.a[2]; D[k + 19] = o.alpha ?? 1; D[k + 20] = o.b[0]; D[k + 21] = o.b[1]; D[k + 22] = o.b[2]; D[k + 23] = o.fade ?? 0.45; D[k + 24] = vel ? vel.x : 0; D[k + 25] = vel ? vel.y : 0; D[k + 26] = vel ? vel.z : 0; D[k + 27] = n ? 0 : 50 + Math.max(-20, Math.min(40, y - this.fx.floorAt(x, y, z))); return i;

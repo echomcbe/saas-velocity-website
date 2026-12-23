@@ -172,7 +172,17 @@ class Mesh:
     def done(self): return np.vstack(self.v), np.vstack(self.f), np.concatenate(self.m), np.concatenate(self.s), np.vstack(self.w)
 
 def normals(v, f):
-    n = np.zeros_like(v); c = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); [np.add.at(n, f[:, i], c) for i in range(3)]; return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
+    n = np.zeros_like(v); c = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); [np.add.at(n, f[:, i], c) for i in range(3)]; l = np.linalg.norm(n, axis=1); ca = np.linalg.norm(c, axis=1); bad = l <= 1e-6 * sum(np.bincount(f[:, i], ca, len(v)) for i in range(3)); n = n / (l[:, None] + 1e-12)
+    return _mend(n, f, c, ca, bad) if bad.any() else n
+
+def _mend(n, f, c, ca, bad):
+    """Thin blades, leaves and fur: where front and back share a point their directions cancel out, and a normal of length zero is a division by zero in the game (black and white blocks). Such a point takes the direction of its neighbours, else of its own largest face, else straight up."""
+    g = f[bad[f].any(1)]
+    for _ in range(3):
+        s = np.zeros_like(n); [np.add.at(s, g[m, i], n[g[m, j]]) for i in range(3) for j in range(3) if i != j for m in [bad[g[:, i]] & ~bad[g[:, j]]]]; k = np.linalg.norm(s, axis=1); ok = bad & (k > .1); n[ok] = s[ok] / k[ok][:, None]; bad = bad & ~ok
+        if not ok.any() or not bad.any(): break
+    if bad.any(): n[bad] = (0, 1, 0); o = np.argsort(ca); o = o[(ca[o] > 0) & bad[f[o]].any(1)]; [n.__setitem__(f[o, i][bad[f[o, i]]], (c[o] / ca[o][:, None])[bad[f[o, i]]]) for i in range(3)]
+    return n
 
 def quick_unwrap(v, f, size):
     """Draft only: every pair of triangles gets its own little square of the picture. Instant, no seams to look for."""

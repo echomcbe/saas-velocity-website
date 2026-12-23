@@ -21,6 +21,7 @@ import { Match, M, RATE } from '../js/arena/engine.js'; import { TeamBrain } fro
 import { barred } from '../js/arena/fair.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), FILE = path.join(ROOT, 'data/balance.json'), arg = (n, d) => { const a = process.argv.find((q) => q === '--' + n || q.startsWith(`--${n}=`)); return a === undefined ? d : a.includes('=') ? +a.split('=')[1] : true; };
 const dex = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/dex.json'))), byId = Object.fromEntries(dex.creatures.map((c) => [c.id, c])), data = { classes: dex.classes, byId }, ALL = dex.creatures.filter((c) => !barred(c)), NORMAL = ALL.filter((c) => !c.legendary), CLS = Object.keys(dex.classes), KEEP = 0.5;
+for (const k in dex.beyond || {}) Object.defineProperty(dex.classes, k, { value: dex.beyond[k] }); // the word for beings without a class: it can be looked up and is never counted
 const load = () => { try { return JSON.parse(fs.readFileSync(FILE)); } catch (e) { return {}; } }, LIST = arg('list', 8), SECONDS = arg('seconds', 55), pct = (x) => (x * 100).toFixed(1).padStart(5) + '%', t00 = Date.now(), over = (s) => Date.now() - t00 > s * 1000;
 const dice = new Dice(arg('seed', 1) * 7919), four = (d, r) => { const m = d.moves.filter((q) => q.cost > 0).map((q) => q.id); while (m.length > 4) m.splice(Math.floor(r.next() * m.length), 1); return m; };
 

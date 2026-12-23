@@ -32,12 +32,21 @@ borrow('# frames of the chambers', '# the next turn', ('.0070 * big', ag('.0095 
 if AGE == 2:   # the fourth room, begun before the third one is straight
     borrow("B('veil0'", 'NW = 8', ('np.radians(246.)', 'np.radians(112.)'), ('[.20, .33, .46, .56, .60]', '[.13, .21, .25, .27, .30]'), ('+ .035', '+ .026'), ('.0135', '.0100'), ('.0045', '.0036'), ('aa[:78]', 'aa[:60]'), ('np.linspace(0, 1, 78)', 'np.linspace(0, 1, 60)'))
     NW = 2; borrow('for i in range(NW + 1):', '# what settles', ('.0085', '.0068'), ("(1, 3, 6, 5, 0, 2, 4, 1)", "(5, 1, 6)"))
-K.ball(C0, .040 * R0 / .92, 'lamp', 'hips', False)
+if AGE == 2: K.ball(C0, .040 * R0 / .92, 'lamp', 'hips', False)
 # ------------------------------------------------------------------ head
 HM = R0 * (1 - .955 / 3) / 2
-borrow('AP = S(0., 0., 1, 1.)', '# hood: a leather', ('FW * .22 + V(0, .03, 0)', ag('FW * .175 + V(0, .020, 0)', 'FW * .190 + V(0, .025, 0)')), ('[.372, .326, .15]', '[WF * R0 * 1.03, HM * 1.06, .165 * R0]'), ('(.330, .015, .130), (.150, .185, .185)', ag('(.300, .000, .125), (.165, .215, .205)', '(.318, .008, .128), (.156, .198, .194)')))
-borrow('# hood: a leather', '# eyes: large', *ag((), (('h(0, .300, .10)', 'h(0, .345, .06)'), ('h(0, .255, .335)', 'h(0, .392, .275)'), ('V(0, 1, .22)', 'V(0, 1, -.16)'), ('(0, .345, .26)', '(0, .440, .22)'), ('(.215, .262, .330)', '(.215, .345, .285)'), ('(0, .262, .425)', '(0, .392, .345)'))))
-EA, EL, EZ, ET_ = ag((V(.402, -.012, .232), (.75, .06, .66), .148, 4.), (V(.422, -.008, .224), (.79, .05, .61), .114, 4.))
+borrow('AP = S(0., 0., 1, 1.)', "b.ell('chest', AP", ('FW * .22 + V(0, .03, 0)', ag('FW * .150 + V(0, .030, 0)', 'FW * .180 + V(0, .030, 0)')))
+b.ell('chest', AP - FW * .02, [WF * R0 * 1.03, HM * 1.06, .165 * R0], .05, Rm)
+if AGE == 1:   # a round head that is all forehead and eyes, bigger than the door it came out of
+    e_('head', (0, .045, .010), (.400, .365, .330), .10); e_('head', (0, -.085, .130), (.300, .215, .235), .09); e_('head', (.215, .020, .150), (.195, .215, .175), .07)
+    e_('head', (0, .285, -.070), (.330, .150, .300), .06); c_('head', (0, .392, .110), (.235, .318, .075), .044, .038, .05); c_('head', (.235, .318, .075), (.372, .130, -.060), .038, .034, .05)   # the cap, too small, pushed back
+    b.chain(['jaw', 'jaw'], [h(0, -.24, -.02), h(0, -.345, .150)], [.105 * H, .066 * H], .05); b.cut('jaw', h(0, -.352, .175), [.036 * H, .036 * H, .08 * H], .010, rot(23))
+else:          # the head has grown, the hood has not decided yet: its visor stands open like the cover of a book
+    e_('head', (0, .015, .0), (.385, .335, .330), .10); e_('head', (0, -.055, .185), (.285, .230, .205), .09); e_('head', (.275, .015, .145), (.170, .195, .180), .07)
+    b.slab('head', h(0, .270, -.34), h(0, .330, .06), .300 * H, .325 * H, unit(V(0, 1, -.10)), .30, .08 * H); b.slab('head', h(0, .335, .06), h(0, .440, .270), .315 * H, .200 * H, unit(V(0, 1, -.50)), .24, .06 * H)
+    c_('head', (.360, .060, -.150), (.372, .225, -.020), .044, .042, .06); c_('head', (.372, .225, -.020), (.250, .400, .215), .042, .036, .05); c_('head', (.250, .400, .215), (0, .482, .330), .036, .040, .05)
+    b.chain(['jaw', 'jaw', 'jaw'], [h(0, -.25, -.04), h(0, -.35, .10), h(0, -.41, .24)], [.130 * H, .096 * H, .076 * H], .05); b.cut('jaw', h(0, -.420, .27), [.042 * H, .042 * H, .10 * H], .012, rot(23))
+EA, EL, EZ, ET_ = ag((V(.232, .040, .300), (.52, .07, .85), .172, 5.), (V(.318, .010, .270), (.70, .06, .71), .132, 5.))
 borrow('ed = unit(V(*EL))', 'ALM = [')
 ALM = ag([(-1.06, -.06), (-.76, .42), (-.08, .66), (.58, .54), (1.06, .04), (.84, -.46), (.28, -.80), (-.32, -.80), (-.86, -.52)], [(-1.08, -.10), (-.77, .32), (-.09, .52), (.57, .42), (1.07, -.02), (.84, -.45), (.28, -.76), (-.32, -.76), (-.86, -.51)])
 borrow('BALL = lambda x, y', 'K.decal(tuple(EA)', ('[(-1.05, .40), (-.60, .70), (0, .82), (.60, .72), (1.10, .34)]', ag('[(-1.05, .52), (-.60, .90), (0, 1.04), (.60, .92), (1.10, .46)]', '[(-1.05, .46), (-.60, .82), (0, .95), (.60, .84), (1.10, .40)]')),
@@ -45,14 +54,24 @@ borrow('BALL = lambda x, y', 'K.decal(tuple(EA)', ('[(-1.05, .40), (-.60, .70), 
 borrow('K.decal(tuple(EA)', "K.dec[-1]['o'] = EO", ('iris=(-.02, -.15, .66)', ag('iris=(-.02, -.06, .80)', 'iris=(-.02, -.10, .73)'))); K.dec[-1]['o'] = EO
 borrow('import hero', '# arms: eight', ('(.46 * ir)', ag('(.43 * ir)', '(.45 * ir)')), ('(.23 * ir)', ag('(.37 * ir)', '(.29 * ir)')), ('smooth(.10, .44, y)', ag('smooth(.34, .72, y)', 'smooth(.22, .56, y)')))
 # ------------------------------------------------------------------ arms: short and thick, they only just curl
-borrow('ARM = []', 'SM = [((', ('L * H * 1.12', ag('L * H * .56', 'L * H * .92')), ('r0 * H', ag('r0 * H * 1.22', 'r0 * H * 1.10')), ('.0052 * H', ag('.0085 * H', '.0062 * H')), ('* .05, C[9]', ag('* .025, C[9]', '* .04, C[9]')))
-borrow('SM = [((', 'K.freeze()', ('n, L * H, tn', ag('n, L * H * .62, tn', 'n, L * H * .86, tn')), ('* H, .0030 * H', ag('* H * 1.15, .0048 * H', '* H * 1.05, .0036 * H')), ('* .04, C[7]', ag('* .02, C[7]', '* .03, C[7]')))
+if AGE == 2:
+    borrow('ARM = []', 'SM = [((', ('L * H * 1.12', 'L * H * .80'), ('r0 * H', 'r0 * H * 1.05'), ('.0052 * H', '.0062 * H'), ('* .05, C[9]', '* .04, C[9]'))
+    borrow('SM = [((', 'K.freeze()', ('n, L * H, tn', 'n, L * H * .72, tn'), ('* H, .0030 * H', '* H * 1.0, .0036 * H'), ('* .04, C[7]', '* .03, C[7]'))
+else:          # a beard of tiny arms under the eyes; every one of them tries to be a spiral
+    borrow('ARM = []', 'for sg, S_ in ((1, [')
+    for sg in (1, -1):
+        for i, (p, d, n, L, tn, r0) in enumerate((((.200, -.150, .330), (.60, -.46, .62), (.45, .85, .20), .44, 1.15, .036), ((.150, -.205, .320), (.42, -.78, .48), (.70, .50, .40), .50, 1.25, .038), ((.090, -.225, .330), (.16, -.90, .42), (.30, .25, .90), .52, 1.30, .038), ((.040, -.170, .365), (.10, -.55, .82), (.15, .80, .60), .40, 1.20, .034))):
+            mx = V(sg, 1, 1); L = L * (1 if sg > 0 else (1.10, .88, 1.08, .90)[i]); C, R = arm(h(*(V(*p) * mx)), V(*d) * mx, V(*n) * mx, L * H, tn, r0 * H, .0085 * H, .35, .42); nm = 'RL'[sg < 0]; ii = [0, 14, 32, 54, 78]
+            for j, q in enumerate(ii): B(f't{i}{"abcde"[j]}{nm}', f't{i}{"abcde"[j-1]}{nm}' if j else 'neck', C[q])
+            ARM.append((C, R, i, nm, 'arm')); b.cap('head', C[0] - unit(C[4] - C[0]) * .025, C[7], R[0] * 1.45, R[7] * 1.25, .016)
+    for k, (x, y, L) in enumerate(((-.165, -.115, .26), (-.080, -.120, .24), (0., -.105, .22), (.080, -.120, .25), (.160, -.115, .24), (-.045, -.235, .36), (.045, -.240, .32), (-.215, -.215, .30), (.215, -.215, .28))): d = V(x * 2.4, -.62 + 1.6 * (y + .12), .78); C, R = arm(h(x, y, .345), d, V(x * 2, .8, .45), L * H, 1.15, .0195 * H, .0050 * H, .40, .46, m=44, lean=.02); ARM.append((C, R, None, None, 'arm2')); b.cap('head', C[0] - unit(C[3] - C[0]) * .015, C[5], R[0] * 1.6, R[5] * 1.35, .010)
+    K.ball(C0, 1., 'shell', 'hips', False, sq=(.105, .098, .098), R=np.eye(3))   # the eye of the spiral: one round pearl
 borrow('K.freeze()', '# ------------------------------------------------------------------ pose', ('.017 if pal', ag('.0125 if pal', '.0145 if pal')), ('else .012)', ag('else .0090)', 'else .0105)')))
 if AGE == 2:   # its first scroll: a long strip of paper, once round the arms, the end hangs down and is still rolled up
-    P9 = catmull([h(-.86, .10, .30), h(-.80, -.12, .62), h(-.44, -.34, .96), h(.02, -.30, 1.10), h(.46, -.12, 1.00), h(.80, -.10, .66), h(.86, -.34, .40), h(.74, -.62, .46), h(.70, -.92, .60), h(.74, -1.18, .62)], 90)
+    P9 = catmull([h(-.66, .04, .34), h(-.58, -.10, .56), h(-.28, -.24, .72), h(.04, -.17, .80), h(.34, -.07, .72), h(.54, -.15, .52), h(.55, -.38, .44), h(.47, -.62, .50), h(.49, -.88, .55)], 90)
     s9 = np.linspace(0, 1, 90); T9 = unit3(np.gradient(P9, axis=0)); u9 = V(.05, 1, .10) * smooth(.80, .55, s9)[:, None] + V(.75, .25, -.62) * smooth(.55, .80, s9)[:, None]; D9 = unit3(u9 - T9 * (u9 * T9).sum(1, keepdims=True)); N9 = np.cross(T9, D9)
     q9 = np.linspace(0, 1, 46); a9 = q9 * 2.6 * 2 * pi; r9 = .050 * H * (1 - .72 * q9); O9 = P9[-1] + N9[-1] * .050 * H; R9 = O9 - N9[-1] * (r9 * np.cos(a9))[:, None] + T9[-1] * (r9 * np.sin(a9))[:, None]   # the roll
-    C9 = np.vstack([P9, R9[1:]]); E9 = np.vstack([D9, np.repeat(D9[-1:], 45, 0)]); w9 = .092 * H * np.interp(np.linspace(0, 1, len(C9)), [0, .02, 1], [.82, 1., 1.]); m9 = len(C9); n9 = 5; X9 = np.linspace(-1, 1, n9)
+    C9 = np.vstack([P9, R9[1:]]); E9 = np.vstack([D9, np.repeat(D9[-1:], 45, 0)]); w9 = .078 * H * np.interp(np.linspace(0, 1, len(C9)), [0, .02, 1], [.82, 1., 1.]); m9 = len(C9); n9 = 5; X9 = np.linspace(-1, 1, n9)
     v9 = (C9[:, None] + E9[:, None] * (w9[:, None] * X9)[..., None] + np.vstack([N9, np.repeat(N9[-1:], 45, 0)])[:, None] * (.010 * H * X9 ** 2 * np.r_[np.ones(90), np.zeros(45)][:, None])[..., None]).reshape(-1, 3); f9 = np.array([z for i in range(m9 - 1) for j in range(n9 - 1) for z in ([i * n9 + j, i * n9 + n9 + j, i * n9 + j + 1], [i * n9 + j + 1, i * n9 + n9 + j, i * n9 + n9 + j + 1])]); l9 = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C9, axis=0), axis=1))]; LS = l9[-1]
     hardpart(np.vstack([v9, v9]), np.vstack([f9, f9[:, ::-1] + len(v9)]), np.tile(np.repeat(l9 / LS, n9), 2), np.tile(np.tile(X9 * .5 + .5, m9), 2), 'scroll', 'neck')
 borrow('BN = lambda:', '# ------------------------------------------------------------------ colour', ("get('TI', 4)), RY, -4)", ag("get('TI', -5)), RY, 7)", "get('TI', 8)), RY, -8)")))
@@ -65,7 +84,7 @@ def hard(k, P, sv, N, ed_):
     if k != 8 or AGE == 1: return c, hm, r, e
     i = np.floor(sv / 2 + 1e-4).astype(int); z = i == K.pi['scroll']
     if z.any():   # warm paper, soft lines of writing, every hand's breadth one large sign that glows
-        s = np.clip(sv[z] - 2 * i[z], 0, 1) / .995 * LS / (.092 * H); x = np.clip(K.sidev[z], 0, 1) * 2 - 1; pap = mix(hexc('#f8ecd0'), hexc('#e2c690'), smooth(.70, 1., np.abs(x)) * .8 + .25 * (noise3(P[z], 24., 3) - .5)); row = np.floor((x + 1) * 3.5); wd = noise3(np.c_[s * .9, row * 7.3, 0 * s], 3.2, 1); ln = smooth(.30, .16, np.abs((x + 1) * 3.5 - row - .5)) * smooth(.40, .46, wd) * smooth(.90, .80, np.abs(x))
+        s = np.clip(sv[z] - 2 * i[z], 0, 1) / .995 * LS / (.078 * H); x = np.clip(K.sidev[z], 0, 1) * 2 - 1; pap = mix(hexc('#f8ecd0'), hexc('#e2c690'), smooth(.70, 1., np.abs(x)) * .8 + .25 * (noise3(P[z], 24., 3) - .5)); row = np.floor((x + 1) * 3.5); wd = noise3(np.c_[s * .9, row * 7.3, 0 * s], 3.2, 1); ln = smooth(.30, .16, np.abs((x + 1) * 3.5 - row - .5)) * smooth(.40, .46, wd) * smooth(.90, .80, np.abs(x))
         ce = np.floor(s / 3.6); u = (s / 3.6 - ce - .5) * 3.6; k9 = ce.astype(int) % 3; rr = np.hypot(u, x); an = np.arctan2(u, x); sd = np.choose(k9, [np.abs(rr - .44) - .075, np.maximum(rr - .54, .44 - np.hypot(u - .26, x)), (rr - np.interp(np.abs(((an / (pi / 4)) % 1) - .5) * 2, [0, 1], [.28, .62])) * .7]); sd = np.minimum(sd, np.where(k9 == 0, rr - .12, 9.)); near = smooth(1.0, .85, rr / .86); big = smooth(.03, -.03, sd)
         cc = mix(pap, hexc('#7a5aa8'), ln * (1 - near) * .55); halo = smooth(.45, .0, sd) * near; cc = mix(cc, hexc('#d9baff'), halo * .45); c[z] = mix(cc, hexc('#5a22c8'), big); e[z] = pap * .07 + hexc('#7a35ff') * (big * .55 + halo ** 2 * .10)[:, None]; r[z] = .86; hm[z] = 0.
     return c, hm, r, e

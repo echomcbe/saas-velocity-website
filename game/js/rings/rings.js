@@ -80,13 +80,14 @@ export class Rings {
   get recipes() { return this.smithy?.recipes || []; }
   forge(recipeId) { return this.smithy?.forge?.(recipeId) ?? null; }
   data(r) { return this.g.data.byId[r?.id ?? r] || { id: r?.id ?? r, cls: 'fire', name: 'Ring', colors: [], stages: [], moves: [] }; }
-  /** Which of the staged transformations it uses: its class, or 'first' for the Creator, who is all twelve. */
-  look(r) { const d = this.data(r); return d.id === 'aeonyx' || d.multiplayer === false ? 'first' : d.cls; }
+  /** Which of the staged transformations it uses: its class, or 'first' for the mythical beings, who belong to none of the twelve. */
+  look(r) { const d = this.data(r); return d.mythic || d.multiplayer === false ? 'first' : d.cls; }
   name(r) { const d = this.data(r); return (d.legendary ? r.risen && (d.risen?.name || d.stages?.[1]?.name) : d.stages?.[(r.stage || 1) - 1]?.name) || d.name; }
 
   /** Win a ring. The same creature again becomes a copy: two copies open stage 4, three open stage 5, more give experience. */
   add(id, o = {}) {
     const d = this.data(id), old = this.owned.find((r) => r.id === id), first = !old; let r = old;
+    if (d.mythic) { if (o.from === 'forge' || o.from === 'shop' || o.from === 'raid') return null; if (old) { this.bondUp(old, 5); return old; } } // there is only one of each, and no hammer and no money brings it
     if (old) { if (old.copies < 3) { old.copies++; this.g.ui?.toast?.(old.copies === 2 ? `${this.name(old)}: stage 4 is open` : `${this.name(old)}: stage 5 is open`, { icon: 'ring', kind: 'good' }); } else this.gainXp(old.uid, xpNeed(old.level)); this.bondUp(old, 5); } else {
       r = fresh(id, 'r' + this.next++); r.level = clamp(o.level || 1, 1, MAX_LEVEL); r.stage = d.legendary || d.bonus || d.multiplayer === false ? 3 : o.from === 'forge' && o.stage ? o.stage : newborn(r.level, o.stage); r.copies = o.copies || 1; r.skin = o.skin || null; this.owned.push(r); this.dex[id] = 1;
       const slot = this.equipped.indexOf(null); if (slot >= 0) this.equipped[slot] = r.uid; else if (this.carried > this.capacity) { r.stored = true; this.g.ui?.toast?.('Your bag is full. The ring waits in your ring chest.', { icon: 'bag' }); }

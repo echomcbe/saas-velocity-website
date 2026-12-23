@@ -110,19 +110,21 @@ b.ell('head', MP[-1] - V(0, -.004, .034) * H - MN[-1] * .012 * H, np.array([.024
 def eyepaint(x, y):
     """The minute before the sun comes up over the sea: gold on the horizon low in the eye, rose above it, then day, then the last of the night under the lid."""
     S = x.shape; dx, dy = x + .03, y + .01; r = np.hypot(dx, dy) / .93; an = np.arctan2(dy, dx); un = np.stack([np.cos(an), np.sin(an), r * .1], 2).reshape(-1, 3); st = (noise3(un, 9., 3) - .5).reshape(S) + .5 * (noise3(un + 5, 26., 2) - .5).reshape(S)
-    C = ramp(['#1f63d8', '#3f9cf0', '#ffe9a0', '#ffc24a', '#ff8a5a', '#e07ab0', '#6a78e8', '#2a3cb0', '#1a2480'], np.clip((dy.ravel() + .92) / 1.62 + .07 * st.ravel(), 0, 1)).reshape(*S, 3) * (1 + .5 * st * smooth(.36, .50, r))[..., None]
+    C = ramp(['#ff8f4a', '#ffbf5a', '#ffe9a0', '#ffc24a', '#ff8a5a', '#e07ab0', '#6a78e8', '#2a3cb0', '#1a2480'], np.clip((dy.ravel() + .92) / 1.62 + .07 * st.ravel(), 0, 1)).reshape(*S, 3) * (1 + .5 * st * smooth(.36, .50, r))[..., None]
     fr_ = np.maximum(0, np.cos(an - PI)) ** 5; rp_ = r / (1 + .62 * fr_); C = mix(C, hexc('#0a0c2c'), smooth(.255, .218, rp_));   # a fish's pupil, drawn to a point towards where it swims
     C = mix(C, hexc('#0b1040'), smooth(.88, 1.02, r)); E = C * ((.10 + .55 * smooth(.45, -.5, dy)) * smooth(.30, .46, r) * smooth(.98, .80, r))[..., None]
     return gleam(*alive(C, C * .04 + E, x, y, iris=(-.03, -.01, .93), pupil=(.240, .240), calm=.85, glow=.65, top=1.0, light=(-.28, .26), glint=0.), x, y, at=(-.25, .17), size=(.085, .115), k=.60)
-K.eyeball((.226, .046, .128), (.92, .08, .38), 0, .108, 1.20, [(np.cos(a), np.sin(a) * (.97 if a < PI else 1.)) for a in np.arange(12) / 12 * 2 * PI], sink=-.020, hollow=(1.16, 1.16, .70), lift=.30, rim=(.0150, .0165), paint=eyepaint)
+K.eyeball((.226, .046, .128), (.88, .10, .46), 0, .104, 1.50, [(np.cos(a), np.sin(a) * (.97 if a < PI else 1.)) for a in np.arange(12) / 12 * 2 * PI], sink=-.032, hollow=(1.03, 1.03, .36), lift=.15, rim=(.0135, .0155), paint=eyepaint)
+WP = K.drop(b.arrays(), h(.090, -.105, .330)[None], unit(V(.9, -.1, .2)))[0]; b.cap('head', WP - V(.012, 0, 0), WP + V(.009, -.008, -.010), .0100, .0045, .018)   # a small cone of skin for the whisker
 # ---- the gills: three soft folds of his own skin, a deep groove behind each. He breathes clouds, and in the grooves one sees the light they come from
 GILL = []
-for i, (z0, y0, hh, bulge, rr) in enumerate(((-.030, -.012, .170, .052, .0230), (-.118, -.012, .150, .046, .0205), (-.200, -.010, .122, .038, .0170))):
-    q_ = np.linspace(-1, 1, 15); A_ = b.arrays(); zz, yy = z0 - bulge * (1 - q_ ** 2) + .020 * q_, y0 + hh * q_; P_ = np.array([K.drop(A_, h(.215, y, z)[None], X_)[0] for y, z in zip(yy, zz)]); N_ = grads(A_, P_); N_ = N_ / np.linalg.norm(N_, axis=1, keepdims=True); T_ = unit3(np.gradient(P_, axis=0)); S_ = unit3(np.cross(T_, N_)); S_ = S_ * np.sign(-S_[:, 2:3]); w_ = np.clip(1 - q_ ** 2, 0, 1) ** .55
-    for a in range(14): b.cap('head', P_[a] - N_[a] * rr * H * .42, P_[a + 1] - N_[a + 1] * rr * H * .42, (.003 + rr * w_[a]) * H, (.003 + rr * w_[a + 1]) * H, .034 * H)
-    GP = P_ + S_ * (rr * 1.18 * H) - N_ * .004 * H
-    for a in range(1, 14): b.cut('head', GP[a], np.array([.030, .0135 * w_[a] + .001, .030 * w_[a] + .002]) * H, .010 * H, np.stack([T_[a], S_[a], N_[a]], 1))
-    GILL.append((GP, N_, S_, w_))
+for i, (z0, y0, hh, bulge, wd_) in enumerate(((-.082, -.012, .152, .050, .046), (-.160, -.012, .132, .044, .042), (-.232, -.010, .108, .036, .036))):
+    q_ = np.linspace(-1, 1, 15); A_ = b.arrays(); zz, yy = z0 - bulge * (1 - q_ ** 2) + .020 * q_, y0 + hh * q_; w_ = np.clip(1 - q_ ** 2, 0, 1) ** .55
+    on_ = lambda dz: np.array([K.drop(A_, h(.215, y, z)[None], X_)[0] for y, z in zip(yy, zz + dz)]); GP = on_(0 * w_); PC = on_(wd_ * w_)   # the groove, and the middle of the fold in front of it
+    N_ = grads(A_, GP); N_ = N_ / np.linalg.norm(N_, axis=1, keepdims=True); T_ = unit3(np.gradient(GP, axis=0)); S_ = unit3(np.cross(T_, N_)); S_ = S_ * np.sign(-S_[:, 2:3]); TI = N_ * np.cos(rad(15)) - S_ * np.sin(rad(15))
+    for a in range(14): b.slab('head', PC[a] - N_[a] * .004 * H, PC[a + 1] - N_[a + 1] * .004 * H, (.006 + wd_ * w_[a]) * H, (.006 + wd_ * w_[a + 1]) * H, unit(TI[a] + TI[a + 1]), .36, .012 * H)   # one soft lap of skin, its back edge lifts
+    for a in range(1, 14): b.cut('head', GP[a] + S_[a] * .006 * H - N_[a] * .004 * H, np.array([.030, .0125 * w_[a] + .001, .024 * w_[a] + .002]) * H, .008 * H, np.stack([T_[a], S_[a], N_[a]], 1))
+    GILL.append((GP + S_ * .006 * H, N_, S_, w_))
 GT_ = cKDTree(np.concatenate([catmull(list(g[0][1:-1]), 90) for g in GILL])); GW_ = np.concatenate([np.interp(np.linspace(1, 13, 90), np.arange(15), g[3]) for g in GILL])
 K.freeze()
 tq = np.linspace(0, 1, 40); MC = catmull(list(MP), 40); mn = unit3(MC - h(0, -.05, .24)); lw = np.clip(1 - tq ** 5, 0, 1) ** .6 * (.80 + .20 * np.cos(tq * 3))   # lips
@@ -152,15 +154,15 @@ def bodycol(P):
     return mix(c, ramp(['#6fb4ff', '#2f6ef2', '#1a3fc8'], np.clip((-.34 - z) / .30 + .06 * np.sin(np.arctan2(P[:, 1] - YC, P[:, 0]) * 5), 0, 1)), smooth(-.26, -.52, z + .03 * np.sin(np.arctan2(P[:, 1] - YC, P[:, 0]) * 6)))
 K.lay()
 # ---- wind whiskers
-p0, n = K.hit(h(.070, -.112, .390), unit(V(.9, -.1, .2)), .3); [B('veilw1' + q, 'head', p0 * V(m, 1, 1)) for q, m in (('L', -1), ('R', 1))]
-P_ = catmull([p0 - n * .034 + V(0, 0, .02), p0 + V(.024, -.020, -.04), p0 + V(.085, -.050, -.19), p0 + V(.150, -.040, -.46), p0 + V(.225, .025, -.80), p0 + V(.33, .035, -1.14)], 60)[:48]   # one clean line on each side: it begins as a fold of skin and is air before it ends
-K.hard2(list(P_[::3]), np.interp(np.linspace(0, 1, 16), [0, .10, .22, .6, 1], [.0030, .0052, .0056, .0036, .0010]), 'whisk', 'veilw1R', n=60, seg=7)
+p0, n = K.hit(h(.090, -.105, .330), unit(V(.9, -.1, .2)), .3); [B('veilw1' + q, 'head', p0 * V(m, 1, 1)) for q, m in (('L', -1), ('R', 1))]
+P_ = catmull([p0 - n * .012, p0 + n * .016 + V(0, -.010, -.012), p0 + V(.066, -.048, -.10), p0 + V(.130, -.050, -.28), p0 + V(.190, .010, -.52), p0 + V(.27, .030, -.80), p0 + V(.33, -.005, -1.02)], 60)[:54]   # one clean line on each side: it begins as a fold of skin and is air before it ends
+K.hard2(list(P_[::3]), np.interp(np.linspace(0, 1, 18), [0, .06, .25, .6, 1], [.0060, .0044, .0032, .0024, .0008]), 'whisk', 'veilw1R', n=60, seg=7)
 # ---- his breath: thin cloud runs out of every groove, back over the shoulder
 for i, (GP, N_, S_, w_) in enumerate(GILL):
-    BG = [AIR.bone(f'veilg{i + 1}{c_}', 'head', GP[7] * V(m, 1, 1)) for c_, m in (('R', 1), ('L', -1))][0]; sg = []
-    for a, k_, lf in ((9.6, 1., .10), (6.2, .82, -.02)): p = np.array([np.interp(a, np.arange(15), c) for c in GP.T]); n_ = N_[int(a)]; L_ = (.46, .38, .30)[i] * k_; bk = unit(V(.10, lf, -1.)); P_ = catmull([p - n_ * .012, p + n_ * .016 + bk * .030, p + n_ * .040 + bk * .30 * L_, p + n_ * .050 + bk * .66 * L_ + V(0, .030, 0), p + n_ * .035 + bk * L_ + V(0, .012, 0)], 40); AIR.band(P_, V(0, 1, .10), np.array([.55, .8, 1., .8, .3]) * .034 * k_, BG, e0=.18, e1=.42, edge=.05, streaks=1., ends=(.05, .62), nx=5, m=18, fold=0., arc=.35, mirror=True, pal='mistc')
-    for a in range(2, 13): sg.append((GP[a] + N_[a] * .010 + S_[a] * (.010 + .012 * (a % 2)), (.012 + .012 * w_[a]) * (1. - .16 * i)))
-    AIR.bank(sg, (.92, .1, -.2), BG, 'down', seed=31 + i, m=6, deep=.6, e0=.34, own=.22, dark=-.10, light=(.4, .7, .2))
+    BG = [AIR.bone(f'veilg{i + 1}{c_}', 'head', GP[7] * V(m, 1, 1)) for c_, m in (('R', 1), ('L', -1))][0]
+    for a, k_, lf in ((9.4, 1., .16), (6.0, .80, .02)):
+        p = np.array([np.interp(a, np.arange(15), c) for c in GP.T]); n_ = N_[int(a)]; L_ = (.44, .36, .28)[i] * k_; bk = unit(V(.12, lf, -1.)); P_ = catmull([p, p + n_ * .020 + bk * .030, p + n_ * .040 + bk * .30 * L_, p + n_ * .046 + bk * .66 * L_ + V(0, .030, 0), p + n_ * .030 + bk * L_ + V(0, .018, 0)], 60)
+        AIR.bank([(P_[int(59 * t ** 1.25)] + V(0, .010, 0) * (-1) ** g * t, (.012 + .034 * np.sin(PI * min(1., .10 + t * .75))) * k_) for g, t in enumerate(np.linspace(.04, 1., 9))], (.80, .35, .30), BG, 'down', seed=31 + 7 * i + int(a), m=7, deep=.55, e0=.24 + .06 * i, own=.24, dark=-.10, light=(.4, .7, .2))
 # ---- the throat: he has slept on clouds for so long that one has stayed
 rt = np.random.default_rng(21); sp = []; fr_ = []
 for i in range(56):
@@ -210,7 +212,7 @@ def stroke(pts, w0, w1, col, glow=0., fade=.85, soft=.15):
     return fn
 MASK = stroke(CH((.062, .400), (.072, .320), (.080, .200), (.086, .020), (.070, -.150), (.040, -.300)), .070, .006, '#101c74', soft=.45)
 FRECK = K.m_dots('#ffe9c8', CH((.010, .330), (-.008, .290), (.004, .250), (-.040, -.140), (-.075, -.175), (-.115, -.200)), np.array([.0060, .0090, .0070, .0075, .0100, .0080]), head=True, glow=.6)
-def breathlight(A, N, q, P): d, i = GT_.query(A, workers=-1); return smooth(.0215, .0085, d / H) * GW_[i], mix(hexc('#ffd2a0'), hexc('#fff6e0'), smooth(.016, .004, d / H)), 1.1   # the light that clouds have inside
+def breathlight(A, N, q, P): d, i = GT_.query(A, workers=-1); return smooth(.030, .010, d / H) * GW_[i], mix(hexc('#ffd2a0'), hexc('#fff6e0'), smooth(.018, .005, d / H)), 1.25   # the light that clouds have inside
 K.coat('#1a2f9e', '#2f55e0', '#ffffff', 'scales', .036, marks=[paint, dawn, MASK, K.m_lid('#0a0f3c', .0030, .0034, .95), breathlight], tone=.10, gap=.20, under=lambda A, N: np.zeros(len(A)))
 K.shade = (.76, .82, 1.)
 # ---- pose: out of the door, up into the air, banked, four sails open

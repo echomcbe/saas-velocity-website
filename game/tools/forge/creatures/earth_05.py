@@ -125,9 +125,9 @@ e_('head', (0, .015, -.05), (.158, .172, .220), .06); e_('head', (0, .100, .02),
 e_('head', (0, -.022, .580), (.068, .048, .060), .04); e_('head', (.030, -.074, .560), (.050, .054, .078), .045); e_('head', (.050, -.018, .565), (.032, .030, .056), .025)
 b.chain('jaw', [h(0, -.105, -.02), h(0, -.130, .28)], [.110 * H, .062 * H], .06 * H); c_('jaw', (0, -.128, .28), (0, -.146, .500), .058, .042, .008); e_('jaw', (0, -.158, .550), (.045, .030, .058), .020)
 K.my = lambda P: K.hc[1] + H * np.interp((P[:, 2] - K.hc[2]) / H, [.0, .30, .42, .54, .66], [-.080, -.088, -.106, -.122, -.126]); K.nz = .66;  K.freeze(); p, n = K.hit(h(0, -.020, .575), V(.80, .10, .60), .5); NOS = tuple((p - K.hc) / H); NR = np.stack([unit(np.cross(V(0, 1, .55), n)), unit(np.cross(n, np.cross(V(0, 1, .55), n))), n], 1); print('nostril', np.round(NOS, 3), n.round(2)); b.cut('head', p, V(.0075, .034, .016) * H, .008 * H, np.stack([unit(np.cross(V(0, 1, .55), n)), unit(np.cross(n, np.cross(V(0, 1, .55), n))), n], 1)); K.freeze()
-ED = unit(V(.86, .06, .50)); p, n = K.hit(h(0, .070, .165), ED, .5); EO = (p - K.hc) / H; print('eye', EO.round(3), n.round(2)); b.cut('head', h(*(EO + ED * .014)), V(.100, .026, .086) * H, .034 * H, align(ED)); b.ell('head', h(*(EO - ED * .040)), V(.102, .044, .088) * H, .014 * H, align(ED)); K.freeze()
+ED = unit(V(.86, .06, .50)); p, n = K.hit(h(0, .070, .165), ED, .5); EO = (p - K.hc) / H; print('eye', EO.round(3), n.round(2)); b.cut('head', h(*(EO + ED * .014)), V(.100, .026, .086) * H, .034 * H, align(ED)); b.ell('head', h(*(EO - ED * .043)), V(.102, .044, .088) * H, .009 * H, align(ED)); K.freeze()
 EYES['proud'] = [(-1.00, -.22), (-.64, .22), (-.06, .40), (.50, .36), (1.00, .06), (.78, -.34), (.30, -.66), (-.22, -.72), (-.74, -.54)]
-K.look('proud', at=tuple(EO - ED * .004), look=tuple(ED), size=.100, top='#1a0c06', low='#8a4f22', tilt=-3, lid=.024, slit=.56, tall=.60, iris=(.0, -.10, .80), glow=.12, lash='#2a1022', pupil='#070303'); D0 = K.dec[-1]; D0['paint'] = dict(lash='#2a1022', edge=.06)
+K.look('proud', at=tuple(EO - ED * .001), look=tuple(ED), size=.100, top='#1a0c06', low='#8a4f22', tilt=-3, lid=.024, slit=.56, tall=.60, iris=(.0, -.10, .80), glow=.12, lash='#2a1022', pupil='#070303'); D0 = K.dec[-1]; D0['paint'] = dict(lash='#2a1022', edge=.06)
 def lid(pts, k, r):
     c = catmull(np.c_[np.array(pts) * k, np.zeros(len(pts))], 12)[:, :2]; q = K.drop(b.arrays(), D0['o'] + (D0['u'] * c[:, :1] + D0['v'] * c[:, 1:]) * D0['z'], D0['d']); R_l = r * H * np.sin(np.linspace(.35, np.pi - .35, len(q))) ** .6
     for i in range(len(q) - 1): b.cap('head', q[i] - D0['d'] * R_l[i] * .45, q[i + 1] - D0['d'] * R_l[i + 1] * .45, R_l[i], R_l[i + 1], .010 * H)
@@ -150,10 +150,20 @@ def wool(p, n, d, L_, w, bone, lift=.012, side=0., mirror=True, out=0.):
     d = unit(V(*d)); n = unit(np.asarray(n, float)); d = unit(d - n * min(0, np.dot(d, n))); sd = np.cross(d, n); 
     for o_ in (-.62, .02, .60):      # three fine strands instead of one broad leaf, each with its own bend
         L2, w2, b_ = L_ * r_g.uniform(.80, 1.12), w * r_g.uniform(.30, .42), side + r_g.uniform(-1.1, 1.1); q0 = p + sd * o_ * w * 1.15; m_ = mirror; K.hard2([q0 - n * w2 * .4 - d * w * .5, q0 + d * L2 * .28 + n * lift - sd * b_ * L2 * .07, q0 + d * L2 * .66 + n * lift * r_g.uniform(.9, 1.5) + sd * b_ * L2 * .05, q0 + d * L2 + n * (lift * 1.4 + out * L2) + sd * b_ * L2 * .24], [w2 * .7, w2, w2 * .74, w2 * .03], 'wool', bone, m_, flat=.70, n=9, seg=4, up=sd); NW[0] += 64 * (1 + mirror)
-for a in np.linspace(0, 3.1416, 9):      # the crown: a mop that falls over the brow, the ears and the nape
-    for k_ in range(3): p, n = K.hit(h(0, .02, -.02), V(np.sin(a) * (.16 + .20 * k_), 1, np.cos(a) * (.14 + .22 * k_)), .5); m_ = .02 < a < 3.1; p = p if m_ else p * V(0, 1, 1); wool(p, n, V(np.sin(a), -.10 - .25 * k_, np.cos(a) * 1.0), (.175 - .018 * k_) * r_g.uniform(.85, 1.15), .030, 'head', .024, r_g.uniform(-1, 1) * m_, m_)
+from fairykit import pelt      # the crown and the shaggy edge of the beard: fine hair that lies over itself, no strand thicker than a straw
+for i, c_ in enumerate((['#b79ab2', '#d9c8dc', '#f3edf7'], ['#c9b2c6', '#ebe0ee', '#fdfbff'], ['#c8a48e', '#e8d2c4', '#f8eee6'])): K.pal(f'hr{i}', c_, glow=(.0, .06), rough=.92)
+_tn = lambda P, N: np.array(['hr0', 'hr1', 'hr2'])[np.clip(np.searchsorted([.44, .72], .5 + 1.3 * (noise3(P, 13., 2) - .5) + .8 * (noise3(P, 90., 1) - .5)), 0, 2)]; _bn = lambda P, N: ek.bone_at(K, P); U3 = lambda v: v / (np.linalg.norm(v, axis=1, keepdims=True) + 1e-9)
+def _eyefree(P):
+    A = abx(P); ok = np.ones(len(P), bool)
+    for e in K.dec: d = A - e['o']; ok &= ~((np.hypot(d @ e['u'], d @ e['v']) < e['z'] * 1.30) & (np.abs(d @ e['d']) < .12))
+    return ok
+def _top(P, N): q = hq(P); return (np.hypot(q[:, 0] * 1.15, (q[:, 2] + .06) * .80) < .185) & (N[:, 1] > .10) & (q[:, 1] > .05) & _eyefree(P)
+def _whirl(P, N): q = hq(P); x = np.sign(P[:, 0]) * q[:, 0]; z = q[:, 2] + .10; f = U3(np.c_[x * 1.1, np.full(len(P), -.02), z]); return f + V(.0, 0, .10) + np.c_[-z, 0 * z, x] * .45      # out of one whirl on the back of the head, over the brow and the nape
+pelt(K, h(0, -.05, -.40), h(.32, .36, .30), _top, _whirl, lambda P, N: lerp(.130, .080, smooth(-.05, .16, hq(P)[:, 2])), .0125, _bn, _tn, lift=.17, width=.085, sag=.30, m=5, sway=.30, n0=90000, name='crown')
+_wm = lambda P: woolm(abx(P))
+pelt(K, (0, .55, .25), (.34, 1.95, 1.60), lambda P, N: (_wm(P) > .10) & (_wm(P) < .97) | (_wm(P) > .10) & (P[:, 1] > 1.44) | (_wm(P) > .10) & (noise3(P, 31., 1) > .60), lambda P, N: np.c_[np.sign(P[:, 0]) * .05, -np.ones(len(P)), np.full(len(P), .02)], lambda P, N: lerp(.075, .150, smooth(.15, .95, _wm(P))), .0165, _bn, _tn, lift=.09, width=.085, sag=.10, m=4, sway=.16, n0=160000, name='beard edge')
 nb_ = lambda t: ['chest', 'chest', 'neck', 'neck1', 'neck2', 'neck3'][min(5, int(t * 6))]
-for r_, t in enumerate(np.linspace(.16, .95, 15)):      # the beard hangs from the throat down to the chest
+for r_, t in enumerate(np.linspace(.16, .92, 13)):      # the beard hangs from the throat down to the chest
     j = int(t * 24); d = unit(NC[min(24, j + 1)] - NC[max(0, j - 1)]); u = unit(np.cross(d, V(1, 0, 0))); u = u if u[2] - .5 * u[1] > 0 else -u; L_ = np.interp(t, [.16, .35, .55, .8, .95], [.20, .31, .33, .27, .17])
     for a in (np.arange(5) + .5 * (r_ % 2)) * .27: p, n = K.hit(NC[j], u * np.cos(a) + V(np.sin(a), 0, 0), .5); m_ = a > .01; p = p if m_ else p * V(0, 1, 1); wool(p, n, V(.06 * np.sin(a), -1, .02) - d * .22, L_ * (1 - .34 * a) * r_g.uniform(.86, 1.15), .034, nb_(t), .012, r_g.uniform(-1, 1) * m_, m_)
 for r_, t in enumerate((.46, .70)):
@@ -260,11 +270,11 @@ def table(c, R_, hh, bone, seed, tilt=(0, 0), snow=0.):
     K.hard2([S0 - od * .05 + V(0, .008, 0), S0 + od * .012 + V(0, -.004, 0), G0 * V(1, 0, 1) + V(0, lerp(S0[1], y1, .35), 0), G0 * V(1, 0, 1) + V(0, lerp(S0[1], y1, .7), 0), G0 * V(1, 0, 1) + V(0, y1, 0)], [w_ * .9, w_ * 1.3, w_ * .85, w_ * .70, w_ * (.9 if low else .30)], 'fall', bone, mirror=False, n=16, seg=6)
     if low: K.hard2([G0 * V(1, 0, 1) + V(0, y_, 0) for y_ in (-.012, .010, .032, .066)], [.125, .100, .052, .004], 'heap', 'perch', mirror=False, n=8, seg=9)      # a new little dune where it lands
     else: [grain(G0 * V(1, 0, 1) + V(rt_.uniform(-.008, .008), y1 - .030 - .042 * q - .010 * q * q, rt_.uniform(-.008, .008)), .013 - .0018 * q, bone) for q in range(5)]      # or it stops half way, with the hour
-for i, (x, y, z, Rt, hh, tl, sw) in enumerate(((-.92, 1.36, .16, .170, .220, (-6, 8), .22), (.94, 1.02, -.92, .165, .212, (-7, -8), .22), (-.98, .90, -.58, .110, .145, (9, -7), .0), (.74, 1.74, -.86, .090, .120, (-10, 6), .0))):
+for i, (x, y, z, Rt, hh, tl, sw) in enumerate(((-.92, 1.36, .16, .170, .220, (-6, 8), .22), (.42, 1.42, -1.16, .150, .195, (-7, -8), .20), (-.62, 1.02, -1.02, .100, .132, (9, -7), .0), (.12, 1.86, -.98, .080, .108, (-10, 6), .0))):
     bn = 'perch' if y < .5 else f'veil{i + 2}'; y < .5 or B(bn, 'root', V(x, y, z)); table((x, y, z), Rt, hh, bn, i + 3, tl, sw)
 # ================================================================ pose: pacing, both right legs swing forward together, the head stays level and high
 K.pose = dict(hips=[0, .02, .025], spine=[0, .02, -.01], chest=[0, .02, -.015], neck=[-.04, .08, 0], neck1=[-.02, .08, 0], neck2=[.02, .08, 0], neck3=[.02, .06, 0], head=[-.10, .06, .03], jaw=[.0, 0, .05], faR=[-.30, 0, 0], fbR=[-.02, 0, 0], fcR=[.18, 0, 0], fdR=[.10, 0, 0], baR=[-.26, 0, 0], bbR=[.02, 0, 0], bcR=[.06, 0, 0], bdR=[.16, 0, 0], faL=[.12, 0, 0], fbL=[.06, 0, 0], fcL=[-.02, 0, 0], fdL=[-.16, 0, 0], baL=[.12, 0, 0], bbL=[.02, 0, 0], bcL=[.04, 0, 0], bdL=[-.18, 0, 0], tail0=[.05, .10, 0], tail1=[.05, .10, 0], tail2=[-.10, 0, 0])
 from wonder import wonder
 wonder(K, flow=['fall', 'spring', lambda A, N, q, P: (smooth(.150, .095, np.hypot(P[:, 0], P[:, 1] - WY)) * smooth(.15, .10, np.abs(P[:, 2] - WZ)), 0)], shed=[lambda A, N, q, P: (smooth(BY + .30, BY + .52, P[:, 1]) * (P[:, 2] < -.20), 0)], into='sparks', trace='light', power=tuple(SPR + V(0, .14, -.02)), reach=.42)
 print('hard tris', sum(len(q[0][1]) * (1 + bool(q[3])) for q in K.parts), 'parts', len(K.parts))
-K.save(res=.0085, tris=36000)
+K.save(res=.0085, tris=33000)

@@ -165,9 +165,14 @@ for i, y in enumerate(np.linspace(-.17, .12, 6)):
         lk(p, n, V(np.sin(a) * .5, (-1. if q[1] < YZ(q[0]) else -.12) if y < 0 else .10, -1. + .2 * np.cos(a)), .090, .0205, ('disc2' if (i + j) % 3 else 'disc') if a < 1.6 else 'dusk', 'head' if q[1] > YZ(q[0]) else 'jaw', .05, V(0, -.7, -.8))
 for r_, y in enumerate((-.330, -.292, -.255, -.226)):  # the throat is never bare: the plumage of the breast runs up under the chin
     for j in range(9): a = (j + .5 * (r_ % 2)) * .36; p, n = K.hit(h(0, y, -.02), V(np.sin(a), 0, np.cos(a)), .4); lk(p, n, V(np.sin(a) * .15, -1, .12), .092 - .006 * r_, .0250 - .0015 * r_, 'ash' if (j + r_) % 3 else 'disc', 'neck', .07, V(0, -1, -.1), .6, .005)
-for r_, y in enumerate((-.205, -.180, -.155, -.132)):  # the chin: short bristly rows right under the lip
+for r_, y in enumerate((-.205, -.180, -.155, -.132, -.112)):  # the chin: short bristly rows right under the lip
     for j in range(8): a = (j + .5 * (r_ % 2)) * .27; p, n = K.hit(h(0, y, .0), V(np.sin(a), 0, np.cos(a)), .4); lk(p, n, V(np.sin(a) * .2, -1, .1), .066 - .005 * r_, .0205 - .0012 * r_, 'disc2' if (j + r_) % 3 else 'disc', 'jaw', .06, V(0, -1, -.3), .6, .005)
 for x, z, L_ in ((0, .235, .075), (.045, .215, .075), (.088, .215, .070), (.022, .175, .085), (.068, .165, .085), (.115, .165, .080), (0, .12, .09), (.045, .11, .09), (.092, .10, .09)): p, n = K.hit(h(x, 0, z * .6), V(x * 2.0, 1, z * 2.6), .4); lk(p, n, V(x * .8, .5, -1), L_, .018, 'face', 'head', .06, V(x, .7, -1))
+for i, y in enumerate((-.020, -.048, -.074, -.098, -.120)):   # beside the beak: two small fans that run down and out like the bristles of an owl
+    for x in ((.052, .092, .130) if i % 2 else (.036, .072, .112, .146)):
+        p, n = K.hit(h(x, y, .02), V(x * .9, -.05, 1), .4)
+        if np.linalg.norm(p - EC) < ER * 1.10: continue
+        lk(p, n, V(x * 3.2, -1, .05), .062, .0175, 'disc2' if (i + int(x * 25)) % 3 else 'disc', 'head', .05, V(x * 2.4, -1, -.2), .6, .005)
 for i, y in enumerate((.150, .115, .080, .045, .010, -.022)):
     for x in ((0, .042) if i % 2 else (.021, .062)): p, n = K.hit(h(x, y, .02), V(x * .5, .10, 1), .4); lk(p, n, V(x * 3, 1, -.4), .050, .0125, 'face' if (i + int(x > .03)) % 3 else 'ash', 'head', .05, V(x * 3, 1, -.8), .6, .005)
 # ---- the wreath of the eclipse: small feathers stand round each eye like a corona
@@ -184,7 +189,7 @@ def lid(h0, tilt, up=1):
     l, u = lk_, uk; n, m = 12, 28; v_ = unit(vk + u * tilt); u_ = unit(u - v_ * (u @ v_)); l_ = np.cross(u_, v_); l_ = l_ * np.sign(l_ @ l); lat = np.arcsin(h0) + (up * 1.5 - np.arcsin(h0)) * np.linspace(0, 1, n); lon = np.linspace(-1.7, 1.7, m); LO, LA = np.meshgrid(lon, lat); R_ = ER * (1.075 + (.075 if up > 0 else .010) + .040 * np.exp(-((np.arange(n) - 1.2) / 1.1) ** 2))[:, None]
     q = EC + ((np.cos(LA) * np.cos(LO))[..., None] * l_ + (np.cos(LA) * np.sin(LO))[..., None] * u_ + np.sin(LA)[..., None] * v_) * R_[..., None]; q0 = EC + v_ * ER * h0 + (q[0] - EC - v_ * ((q[0] - EC) @ v_)[:, None]) * .90; vv = np.concatenate([q0[None], q]).reshape(-1, 3); N_ = n + 1
     f = np.array([t for i in range(N_ - 1) for j in range(m - 1) for t in ([i * m + j, i * m + j + 1, (i + 1) * m + j], [i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j])]); a0 = vv[f[len(f) // 2]]; f = f if np.dot(np.cross(a0[1] - a0[0], a0[2] - a0[0]), a0.mean(0) - EC) > 0 else f[:, ::-1]; tt = np.r_[np.zeros(m), np.repeat(np.linspace(.03, 1, n), m)]; K.parts.append(((vv, f, np.c_[1 - tt * .999 + 2 * K.T('lid'), np.tile((lon + 1.7) / 3.4, N_)]), 8, 'head', True))
-lid(.50, -.26); lid(-.74, .06, -1)      # wide awake; the upper lid falls towards the beak like the ridge over it
+lid(.60, .04)      # wide awake; the upper lid falls towards the beak like the ridge over it
 # ---- planks: thick splinters of real wood with a ridge, long grain and one torn end
 def plank(C, N, W_, th, pal, bone, mirror, prof=None, torn=.25, m=10):
     C = catmull([V(*q) for q in C], m) if len(C) != m else np.array(C); t = np.linspace(0, 1, m); T = unit3(np.gradient(C, axis=0)); N = np.tile(unit(V(*N)), (m, 1)) if np.ndim(N) == 1 else np.array(N); N = unit3(N - T * (N * T).sum(1, keepdims=True)); B_ = np.cross(T, N); XR = np.array([-1, -.74, -.38, -.05, .30, .70, 1, .5, -.5]); ZR = np.array([0, .55, .80, 1.05, .72, .60, 0, -.5, -.5]) * np.r_[rg.uniform(.75, 1.25, 7), 1, 1]; XR = XR + np.r_[0, rg.uniform(-.08, .08, 5), 0, 0, 0]; E_ = 1 - torn * rg.uniform(0, 1, 9) * np.r_[1, .8, .3, .1, .5, .9, 1.2, .6, .6]; at_ = lambda A, q: np.stack([np.interp(q, t, A[:, a]) for a in range(3)], -1); w = prof or PchipInterpolator([0, .3, .75, 1], [.9, 1, .72, .34]); k = 9; V_ = []
@@ -192,7 +197,7 @@ def plank(C, N, W_, th, pal, bone, mirror, prof=None, torn=.25, m=10):
     v = np.concatenate(V_ + [(C[-1] * .4 + at_(C, np.array([E_.min() * .92]))[0] * .6)[None]]); f = [z for j in range(k) for i in range(m - 1) for z in ([j * m + i, (j + 1) % k * m + i, j * m + i + 1], [(j + 1) % k * m + i, (j + 1) % k * m + i + 1, j * m + i + 1])] + [[j * m + m - 1, (j + 1) % k * m + m - 1, k * m] for j in range(k)]; f = np.array(f); a0 = v[f[2 * (m - 1) * 3 + 6]]; f = f if np.dot(np.cross(a0[1] - a0[0], a0[2] - a0[0]), N[3]) > 0 else f[:, ::-1]
     K.parts.append(((v, f, np.c_[np.r_[np.tile(t * .999, k), .999] + 2 * K.T(pal), np.r_[np.repeat(np.clip((XR + 1) / 2, 0, 1), m), .5]]), 8, bone, mirror))
 # ---- the ridge of an owl: from the beak over the eye, then up and away as a pair of ears of torn bark
-plank([h(.022, .070, .280), h(.070, .150, .278), h(.140, .214, .235), h(.215, .268, .150), h(.290, .345, .050), h(.350, .440, -.040)], (.25, .55, .80), .050 * H, .017 * H, 'snag', 'head', True, PchipInterpolator([0, .15, .45, .75, 1], [.16, .62, 1., .86, .16]), .20, 14)
+plank([h(.026, .122, .262), h(.074, .184, .262), h(.142, .232, .226), h(.214, .276, .148), h(.284, .350, .050), h(.338, .448, -.040)], (.25, .55, .80), .050 * H, .017 * H, 'snag', 'head', True, PchipInterpolator([0, .15, .45, .75, 1], [.16, .62, 1., .86, .16]), .20, 14)
 plank([h(.110, .196, .225), h(.190, .240, .160), h(.265, .285, .070), h(.345, .350, -.030)], (.45, .55, .70), .042 * H, .013 * H, 'snagd', 'head', True, PchipInterpolator([0, .2, .55, 1], [.35, .9, 1., .20]), .24, 10)
 plank([h(.055, .170, .245), h(.120, .235, .200), h(.190, .300, .120), h(.245, .385, .040)], (.15, .45, .88), .034 * H, .012 * H, 'snagd', 'head', True, PchipInterpolator([0, .2, .55, 1], [.35, .9, 1., .20]), .24, 10)
 # ---- a small sharp hook over a very wide closed mouth

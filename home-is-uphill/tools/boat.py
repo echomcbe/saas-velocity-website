@@ -62,7 +62,9 @@ def wide(z, y): # how wide the boat is inside at this height
         if (za - z) * (zb - z) <= 0: k = (z - za) / (zb - za + 1e-12); best = max(best, lerp(np.interp(y, a[:, 1], a[:, 0]), np.interp(y, b[:, 1], b[:, 0]), k))
     return best
 flip = np.array([-1, 1, 1.])
-boat = Part(); NS = 46; ts = np.sin(np.linspace(-1, 1, NS) * np.pi / 2) * .55 + np.linspace(-1, 1, NS) * .45; TH = .017; LAP = .024; EARLY = np.minimum(1, (1 - np.abs(ts)) / .1)
+boat = Part(); parts = {'boat': boat}
+def piece(name): parts[name] = Part(); return parts[name]
+NS = 46; ts = np.sin(np.linspace(-1, 1, NS) * np.pi / 2) * .55 + np.linspace(-1, 1, NS) * .45; TH = .017; LAP = .024; EARLY = np.minimum(1, (1 - np.abs(ts)) / .1)
 for side in (1, -1):
     S_ = np.array([1, 1, 1.]) if side > 0 else flip
     for j in range(6):
@@ -100,21 +102,21 @@ for z in (-.45, .62):
         t = z / (3.35 if z > 0 else 3.23); q = hull(t, 6); c = np.array([s * q[0], q[1], z]); sweep(boat, [[c[0], c[1] + .022, z - .16], [c[0], c[1] + .03, z], [c[0], c[1] + .022, z + .16]], boxy(.05, .035, .01), np.array(PALE) * .9, wear=.8)
         for d in (-.05, .05): sweep(boat, [[c[0], c[1], z + d], [c[0], c[1] + .15, z + d * 1.1]], round_(.013, 7), np.array(PALE) * .85, up=(0, 0, 1), wear=1.)
         A = np.linspace(0, 6.6 * np.pi, 40); rope(boat, np.stack([c[0] + np.cos(A) * .035, c[1] + .06 + A * .0016, z + np.sin(A) * .05], -1), .006, 40, np.array(HEMP) * .85, False)
-# ---------- mast and rigging
-MZ, MT = 1.0, 4.75; mast = np.array([[0, y, MZ - .02 * (y / 4.7)] for y in np.linspace(-.3, MT, 16)]); sweep(boat, mast, round_(.05, 14), np.array(PALE) * .86, up=(0, 0, 1), size=np.interp(mast[:, 1], [-.3, .5, 3, MT], [1.05, 1, .85, .58])[:, None], wear=.75)
-for y, r, h in ((SEAT + .012, .064, .03), (4.35, .043, .05), (4.62, .036, .03)): lathe(boat, [(r, -h / 2, 1), (r, h / 2, 1), (.02, h / 2)], IRON, mat((0, y, MZ - .02 * y / 4.7)), 14, metal=.8, kind=MET, wear=.8)
-lathe(boat, [(.0, .045), (.03, .035), (.038, .01), (.03, -.012), (0, -.012)], np.array(OIL) * .8, mat((0, MT, MZ - .02)), 12)
+# ---------- mast and rigging, in a piece of its own: Marta's rowing boat is the same boat without it
+rig = piece('mast'); MZ, MT = 1.0, 4.75; mast = np.array([[0, y, MZ - .02 * (y / 4.7)] for y in np.linspace(-.3, MT, 16)]); sweep(rig, mast, round_(.05, 14), np.array(PALE) * .86, up=(0, 0, 1), size=np.interp(mast[:, 1], [-.3, .5, 3, MT], [1.05, 1, .85, .58])[:, None], wear=.75)
+for y, r, h in ((SEAT + .012, .064, .03), (4.35, .043, .05), (4.62, .036, .03)): lathe(rig, [(r, -h / 2, 1), (r, h / 2, 1), (.02, h / 2)], IRON, mat((0, y, MZ - .02 * y / 4.7)), 14, metal=.8, kind=MET, wear=.8)
+lathe(rig, [(.0, .045), (.03, .035), (.038, .01), (.03, -.012), (0, -.012)], np.array(OIL) * .8, mat((0, MT, MZ - .02)), 12)
 def block(part, p, y=0., x=0., s=1.): # a wooden pulley
     lathe(part, [(0, .026), (.03, .023), (.043, .012), (.046, 0), (.043, -.012), (.03, -.023), (0, -.026)], np.array(OIL) * .8, mat(p, y, x + np.pi / 2, 0, s) @ np.diag([1, 1, 1.25, 1]), 14, wear=.8); lathe(part, [(.05, .004), (.05, -.004)], IRON, mat(p, y, x + np.pi / 2, 0, s) @ np.diag([1, 1, 1.25, 1]), 14, metal=.7, kind=MET)
 for s in (1, -1):
     for z, top in ((.66, 4.32), (.22, 4.28)):
-        t = z / 3.35; q = hull(t, 6); a = np.array([s * (q[0] - .012), q[1] - .02, z]); b = np.array([s * .035, top, MZ - .03]); d = nrm(b - a); p1, p2 = a + d * .06, a + d * .36; rope(boat, [p2, lerp(p2, b, .5) + [0, -.012, 0], b], .0075, 8, TARRED)
-        for p in (p1, p2): lathe(boat, [(0, .017), (.026, .016), (.036, .006), (.036, -.006), (.026, -.016), (0, -.017)], np.array(OIL) * .55, mat(p, 0, 0, np.pi / 2), 12, wear=.6)
-        for e in (-.016, 0, .016): rope(boat, [p1 + [0, 0, e], p2 + [0, 0, e * 1.2]], .004, 2, HEMP, False, 5)
-rope(boat, [[0, 4.42, MZ + .02], [0, 2.95, 2.13], [0, 1.30, 3.44]], .0085, 9, TARRED); A = np.linspace(0, 4 * 2 * np.pi, 48); rope(boat, np.stack([np.cos(A) * .05, 1.21 + A * .0022, 3.43 + np.sin(A) * .075], -1), .0085, 48, TARRED, False)
-rope(boat, [[.05, 4.52, MZ - .07], [.062, 2.6, MZ - .07], [.058, .92, MZ - .07]], .0075, 8, HEMP); rope(boat, [[-.05, 4.52, MZ - .06], [-.066, 2.4, MZ - .08], [-.06, .78, MZ - .05]], .0075, 8, HEMP)
-for y in (.92, .78): sweep(boat, [[-.11, y, MZ - .075], [.11, y, MZ - .075]], round_(.013, 8), np.array(OIL) * .75, wear=.9)
-A = np.linspace(0, 7 * 2 * np.pi, 90); rope(boat, np.stack([.058 + np.sin(A) * .05 + R.normal(0, .003, 90), .80 + np.cos(A) * .15 - .02 * np.sin(A * .5), MZ - .105 - A * .0011], -1), .0075, 90, HEMP, False)
+        t = z / 3.35; q = hull(t, 6); a = np.array([s * (q[0] - .012), q[1] - .02, z]); b = np.array([s * .035, top, MZ - .03]); d = nrm(b - a); p1, p2 = a + d * .06, a + d * .36; rope(rig, [p2, lerp(p2, b, .5) + [0, -.012, 0], b], .0075, 8, TARRED)
+        for p in (p1, p2): lathe(rig, [(0, .017), (.026, .016), (.036, .006), (.036, -.006), (.026, -.016), (0, -.017)], np.array(OIL) * .55, mat(p, 0, 0, np.pi / 2), 12, wear=.6)
+        for e in (-.016, 0, .016): rope(rig, [p1 + [0, 0, e], p2 + [0, 0, e * 1.2]], .004, 2, HEMP, False, 5)
+rope(rig, [[0, 4.42, MZ + .02], [0, 2.95, 2.13], [0, 1.30, 3.44]], .0085, 9, TARRED); A = np.linspace(0, 4 * 2 * np.pi, 48); rope(rig, np.stack([np.cos(A) * .05, 1.21 + A * .0022, 3.43 + np.sin(A) * .075], -1), .0085, 48, TARRED, False)
+rope(rig, [[.05, 4.52, MZ - .07], [.062, 2.6, MZ - .07], [.058, .92, MZ - .07]], .0075, 8, HEMP); rope(rig, [[-.05, 4.52, MZ - .06], [-.066, 2.4, MZ - .08], [-.06, .78, MZ - .05]], .0075, 8, HEMP)
+for y in (.92, .78): sweep(rig, [[-.11, y, MZ - .075], [.11, y, MZ - .075]], round_(.013, 8), np.array(OIL) * .75, wear=.9)
+A = np.linspace(0, 7 * 2 * np.pi, 90); rope(rig, np.stack([.058 + np.sin(A) * .05 + R.normal(0, .003, 90), .80 + np.cos(A) * .15 - .02 * np.sin(A * .5), MZ - .105 - A * .0011], -1), .0075, 90, HEMP, False)
 # ---------- things lying about in the boat
 def crate(part, p, y, w=.52, h=.30, d=.38, tint=PALE):
     M = mat(p, y); q = lambda L: np.asarray(L, float) @ M[:3, :3].T + M[:3, 3]; up = M[:3, 1]
@@ -144,8 +146,6 @@ rope(boat, [[q0 + .02, .72, .49]] + [[m_[0, 3], m_[1, 3], m_[2, 3]] for m_ in fl
 def oar(part, M):
     q = lambda L: np.asarray(L, float) @ M[:3, :3].T + M[:3, 3]; z = np.linspace(-1.55, 1.55, 18); sweep(part, q(np.stack([0 * z, 0 * z, z], -1)), round_(.02, 9), np.array(PALE) * .95, size=np.interp(z, [-1.55, -1.42, -1.4, -.7, .8, 1.55], [.8, .8, 1.15, 1.2, .85, .6])[:, None], up=M[:3, 1], wear=1.); z = np.linspace(.72, 1.6, 9); sweep(part, q(np.stack([0 * z, 0 * z, z], -1)), boxy(1, .02, .006), np.array(PALE) * .97, up=M[:3, 1], size=np.stack([np.interp(z, [.72, .9, 1.3, 1.6], [.02, .085, .125, .12]), np.interp(z, [.72, 1.6], [1., .5])], 1), wear=1.); lathe(part, [(.026, -.09), (.027, 0), (.026, .09)], np.array(TARRED) * 1.2, M @ mat((0, 0, -.55), 0, np.pi / 2), 10, kind=WEAVE)
 # ---------- pieces that move by themselves
-parts = {'boat': boat}; pivots = {}
-def piece(name, pivot=(0, 0, 0)): parts[name] = Part(); pivots[name] = pivot; return parts[name]
 rud = piece('rudder'); O = np.array([[0, 1.14, -3.30], [0, .98, -3.33], [0, .55, -3.20], [0, .10, -3.00], [0, -.28, -2.62], [0, -.44, -2.50]]); L_ = curve(O, 18); wd = np.interp(L_[:, 1], [-.44, -.2, .15, .6, 1.14], [.46, .44, .30, .17, .13]); sweep(rud, L_ + np.stack([0 * wd, -wd * .12, -wd * .42], -1), boxy(.03, 1, .008), np.where((L_[:, 1] < .02)[:, None], np.array(TAR) * 1.25, np.array(BLUE)), up=(0, .25, -1.), size=np.stack([np.ones(18), wd], 1), paint=1., wear=1.)
 for y, z in ((.80, -3.235), (.18, -3.02)): sweep(rud, [[0, y, z + .02], [0, y - .02, z - .2]], boxy(.046, .03, .004), IRON, metal=.8, kind=MET, wear=.9)
 TL = curve([[0, 1.10, -3.44], [0, 1.135, -3.25], [0, 1.13, -2.95], [0, 1.04, -2.55], [0, .945, -2.18], [0, .925, -2.02]], 16); sweep(rud, TL, boxy(.034, .04, .012), np.array(OIL) * 1.05, size=np.interp(np.arange(16), [0, 3, 13, 15], [1.15, 1.15, .85, 1.])[:, None], wear=1.)
@@ -200,7 +200,7 @@ def shade(P, N, tree, reach=.75, rays=56):
             k += 1 if h is None else (h / reach) ** .7
         out[i] = seen[key] = k / rays
     return out
-G = {k: p.done() for k, p in parts.items()}; B = G['boat']; tree = BVHTree.FromPolygons([Vector(p) for p in B[0]], [tuple(int(j) for j in q) for q in B[5]], all_triangles=True); tot = 0; doc = {'asset': {'version': '2.0', 'generator': 'boat.py'}, 'scene': 0, 'scenes': [{'nodes': []}], 'nodes': [], 'meshes': [], 'accessors': [], 'bufferViews': [], 'buffers': []}; blob = b''
+G = {k: p.done() for k, p in parts.items()}; B, K_ = G['boat'], G['mast']; tree = BVHTree.FromPolygons([Vector(p) for p in np.vstack([B[0], K_[0]])], [tuple(int(j) for j in q) for q in np.vstack([B[5], K_[5] + len(B[0])])], all_triangles=True); tot = 0; doc = {'asset': {'version': '2.0', 'generator': 'boat.py'}, 'scene': 0, 'scenes': [{'nodes': []}], 'nodes': [], 'meshes': [], 'accessors': [], 'bufferViews': [], 'buffers': []}; blob = b''
 def put(a, typ, comp, tgt, norm=False, mm=False):
     global blob
     raw = a.tobytes(); blob += b'\0' * (-len(blob) % 4); doc['bufferViews'].append({'buffer': 0, 'byteOffset': len(blob), 'byteLength': len(raw), 'target': tgt}); blob += raw; q = {'bufferView': len(doc['bufferViews']) - 1, 'componentType': comp, 'count': len(a), 'type': typ}
@@ -208,7 +208,7 @@ def put(a, typ, comp, tgt, norm=False, mm=False):
     if mm: q['min'], q['max'] = a.min(0).tolist(), a.max(0).tolist()
     doc['accessors'].append(q); return len(doc['accessors']) - 1
 for k, (P, N, U_, C, M, I) in G.items():
-    own = tree if k == 'boat' else BVHTree.FromPolygons([Vector(p) for p in P], [tuple(int(j) for j in q) for q in I], all_triangles=True); ao = shade(P, N, own, .75 if k == 'boat' else .25) if k != 'panes' else np.ones(len(P)); c = np.concatenate([np.sqrt(np.clip(C, 0, 1)), ao[:, None]], 1); at = {'POSITION': put(P.astype(np.float32), 'VEC3', 5126, 34962, mm=True), 'NORMAL': put(N.astype(np.float32), 'VEC3', 5126, 34962), 'TEXCOORD_0': put(U_.astype(np.float32), 'VEC2', 5126, 34962), 'COLOR_0': put((c * 255 + .5).astype(np.uint8), 'VEC4', 5121, 34962, True), '_MAT': put((np.clip(M, 0, 1) * 255 + .5).astype(np.uint8), 'VEC4', 5121, 34962, True)}; doc['meshes'].append({'name': k, 'primitives': [{'attributes': at, 'indices': put(I.astype(np.uint32).ravel(), 'SCALAR', 5125, 34963)}]}); doc['nodes'].append({'name': k, 'mesh': len(doc['meshes']) - 1}); doc['scenes'][0]['nodes'].append(len(doc['nodes']) - 1); tot += len(I); print(k, len(P), 'points', len(I), 'triangles', 'shade %.2f' % ao.mean())
+    own = tree if k in ('boat', 'mast') else BVHTree.FromPolygons([Vector(p) for p in P], [tuple(int(j) for j in q) for q in I], all_triangles=True); ao = shade(P, N, own, .75 if k in ('boat', 'mast') else .25) if k != 'panes' else np.ones(len(P)); c = np.concatenate([np.sqrt(np.clip(C, 0, 1)), ao[:, None]], 1); at = {'POSITION': put(P.astype(np.float32), 'VEC3', 5126, 34962, mm=True), 'NORMAL': put(N.astype(np.float32), 'VEC3', 5126, 34962), 'TEXCOORD_0': put(U_.astype(np.float32), 'VEC2', 5126, 34962), 'COLOR_0': put((c * 255 + .5).astype(np.uint8), 'VEC4', 5121, 34962, True), '_MAT': put((np.clip(M, 0, 1) * 255 + .5).astype(np.uint8), 'VEC4', 5121, 34962, True)}; doc['meshes'].append({'name': k, 'primitives': [{'attributes': at, 'indices': put(I.astype(np.uint32).ravel(), 'SCALAR', 5125, 34963)}]}); doc['nodes'].append({'name': k, 'mesh': len(doc['meshes']) - 1}); doc['scenes'][0]['nodes'].append(len(doc['nodes']) - 1); tot += len(I); print(k, len(P), 'points', len(I), 'triangles', 'shade %.2f' % ao.mean())
 doc['buffers'] = [{'byteLength': len(blob)}]; js = json.dumps(doc).encode(); js += b' ' * (-len(js) % 4); blob += b'\0' * (-len(blob) % 4); open(OUT, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(js) + len(blob)) + struct.pack('<II', len(js), 0x4E4F534A) + js + struct.pack('<II', len(blob), 0x004E4942) + blob); print('all', tot, 'triangles', len(blob) // 1000, 'KB')
 # The outline of the hull for the water: how wide it is, for each length and height. Read by js/boat.js.
 zz, yy = np.linspace(-3.4, 3.6, 48), np.linspace(-.45, 1.15, 16); g = np.array([[wide(z, y) for z in zz] for y in yy]); open(sys.argv[2], 'w').write('// Half the width of the boat inside, in half centimetres: 48 steps from z -3.4 to 3.6, 16 steps from y -.45 to 1.15. Made by tools/boat.py.\nexport default ' + json.dumps([int(round(v * 200)) for v in g.ravel()], separators=(',', ':')) + ';\n')

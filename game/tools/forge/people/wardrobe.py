@@ -38,6 +38,8 @@ class Dress(Wear):
             c = p['v'][p['f']]; q = m(c.reshape(-1, 3)).reshape(-1, 3).max(1); k = q > -d
             if p['mat'] == 'skin' and not k.all(): k = k | (c[:, :, 1].max(1) > 1.36)
             p['f'] = p['f'][k]
+            if p['mat'] == 'cloth' and len(p['f']):  # what stays close under the edge is tucked in, so nothing pokes through when the body moves
+                u = np.unique(p['f']); q = m(p['v'][u]); w_ = np.clip(q + .010, 0, .010) * smooth(.006, -.002, q); p['v'][u] -= p['n'][u] * w_[:, None]
         s.parts = [p for p in s.parts if len(p['f'])]
     # -------------------------------------------------------------- border painter
     def border(s, base, mark, y0, h, motif=None, raise_=.0006, round_=.155, both=True):
@@ -122,7 +124,7 @@ class Dress(Wear):
         if pat is not None: T.insert(0, pat)
         X = b['hi'] + flare + .09; s.covered(m); s.garment(m, fabric(col, vary=.12, trims=T), (-X, y0 - .02, -.30 - flare * .3), (X, y1 + .02, .30 + flare * .3 + b['belly']), tris, w=s.cloak(m, .97, .86), res=.0046); s.sk = m; return m
     def belt(s, col, y=1.008, w=.0165, buckle='ring', tilt=-.006, edge=None, metal='#d9a441', t=.0036):
-        C, D = s.skinline(y, 26, tilt, .0045); C = sum(np.roll(C, k_, 0) for k_ in (-1, 0, 1)) / 3; s.band(C, D, w, t, s.follow(), leather(col, wear=.5, trims=((lambda P, N: line(np.abs(P[:, 1] - y - tilt * np.cos(np.arctan2(P[:, 0], P[:, 2]))) - w * .74, .0010), edge if edge is not None else light(col, .5), .0004),)), 26); s.beltC, s.beltD = C, D; p, n = s.front(.0, y + tilt, off=.006)
+        C, D = s.skinline(y, 26, tilt, .0042, wide=w * .85); C = sum(np.roll(C, k_, 0) for k_ in (-1, 0, 1)) / 3; s.band(C, D, w, t, s.follow(), leather(col, wear=.5, trims=((lambda P, N: line(np.abs(P[:, 1] - y - tilt * np.cos(np.arctan2(P[:, 0], P[:, 2]))) - w * .74, .0010), edge if edge is not None else light(col, .5), .0004),)), 26); s.beltC, s.beltD = C, D; p, n = s.front(.0, y + tilt, off=.006)
         if buckle == 'ring': s.ringclasp(p, n, w * 1.35, .0042, brass(metal), wt='hips'); s.strap([p + V(-.004, 0, 0), p + V(.028, -.001, -.002), p + V(.050, -.004, -.006)], w * .5, .0022, 'hips', leather(dark(col, .8)), 7, .0065)
         elif buckle == 'plate': q = Sdf(g='hips', mir=False, k=.004); q.slab(p - V(.010, 0, 0), p + V(.010, 0, 0), w * 1.05, w * 1.05, n, .28); s.garment(q, brass(metal), p - .05, p + .05, 160, .0028, 1.2)
         return C, D
@@ -302,7 +304,7 @@ class Dress(Wear):
     def necklace(s, beads, y=1.235, col='#d9a441', r=.0055, n=17, drop=None, paint=None, w=.072):
         """Things on a cord round the neck. beads: list of radii or one radius; drop: function(point, normal) that builds the pendant."""
         f = s.hull; t = np.linspace(-1, 1, n); pts = []
-        for q in t: x = np.sign(q) * abs(q) ** .8 * w; yy = y + (1.39 - y) * abs(q) ** 1.9; p, nn = s.front(x, min(yy, 1.40), f, r * .7); pts.append(p)
+        for q in t: x = np.sign(q) * abs(q) ** .8 * w; yy = y + (1.425 - y) * abs(q) ** 1.9; p, nn = s.front(x, yy, f, r * .7); pts.append(p)
         pts = np.array(pts)
         if beads is None: s.swept('cloth', sweep2(pts, circle(5), n + 8, (0, 0, 1), w=.0022, h=.0022), 'chest', paint or leather('#4a2f1f'), tex=.7)
         else:

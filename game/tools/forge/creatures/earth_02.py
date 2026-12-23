@@ -13,7 +13,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.ndimage import gaussian_filter1d
 from skimage.measure import marching_cubes
-GLOW = '#2fb0a5'; DR = bool(os.environ.get('DRAFT')); X = hexc
+GLOW = '#2fb0a5'; DR = bool(os.environ.get('DRAFT')); QK = float(os.environ.get('QK', 0)); X = hexc
 # ================================================================ stone tools
 def facet(P, f, seed):
     """Random heights joined by flat triangles: a chiselled surface. Continuous, -.5 .. .5"""
@@ -33,7 +33,7 @@ STONE = []
 class Fort(Beast):
     def slabon(s, reg, thick, bone, box, paint, tris=5000, mirror=False, round_=.022, sink=.012, ang=24.):
         """Stone grown on the skin. reg(P) < 0 inside its outline (metres), thick(P) its height above the skin. mirror=False: reaches over the middle line."""
-        r = .0115 if DR else .0070; A = s.base; lo, hi = V(*box[0]), V(*box[1]); lo[0] = lo[0] if mirror else 0.; n = np.ceil((hi - lo) / r).astype(int) + 1; m = 4; nc = n // m + 2; g = np.stack(np.meshgrid(*[lo[i] + (np.arange(nc[i]) + .4) * r * m for i in range(3)], indexing='ij'), -1).reshape(-1, 3); fc = field(A, g).reshape(nc)
+        r = QK or (.0115 if DR else .0070); A = s.base; lo, hi = V(*box[0]), V(*box[1]); lo[0] = lo[0] if mirror else 0.; n = np.ceil((hi - lo) / r).astype(int) + 1; m = 4; nc = n // m + 2; g = np.stack(np.meshgrid(*[lo[i] + (np.arange(nc[i]) + .4) * r * m for i in range(3)], indexing='ij'), -1).reshape(-1, 3); fc = field(A, g).reshape(nc)
         near = np.kron(np.abs(fc - .04) < .09 + r * m * 1.8, np.ones((m, m, m), bool))[:n[0], :n[1], :n[2]]; ix = np.argwhere(near); P = lo + ix * r; q = reg(P); k = q < r * 4; ix, P, q = ix[k], P[k], q[k]; d = np.full(n, .05, np.float32); fb = field(A, P); d[tuple(ix.T)] = smax(fb - thick(P), q, round_)
         full = d if mirror else np.concatenate([d[:0:-1], d], 0); v, f, _, _ = marching_cubes(full, 0.); v = v * r + V(lo[0] if mirror else -(n[0] - 1) * r, lo[1], lo[2]); f = f[(field(A, v)[f] > -sink).any(1)]; u, iv = np.unique(f, return_inverse=True); s.stone(v[u], iv.reshape(f.shape), bone, paint, tris, mirror, ang, s.base)
     def stone(s, v, f, bone, paint, tris=5000, mirror=False, ang=24., body=None, keep=False):
@@ -41,7 +41,7 @@ class Fort(Beast):
         v, f = harden(v, f, ang); STONE.append(paint); s.parts.append(((v, f, np.full(len(v), len(STONE) - 1.)), 7, bone, mirror))
     def solid(s, fn, lo, hi, bone, paint, tris, ang=26.):
         """Any distance function as a stone, over the middle line."""
-        r = .0105 if DR else .0062; lo, hi = V(*lo), V(*hi); lo[0] = 0; n = np.ceil((hi - lo) / r).astype(int) + 1; g = np.stack(np.meshgrid(*[lo[i] + np.arange(n[i]) * r for i in range(3)], indexing='ij'), -1).reshape(-1, 3); d = fn(g).reshape(n); v, f, _, _ = marching_cubes(np.concatenate([d[:0:-1], d], 0), 0.); v = v * r + V(-(n[0] - 1) * r, lo[1], lo[2])
+        r = QK or (.0105 if DR else .0062); lo, hi = V(*lo), V(*hi); lo[0] = 0; n = np.ceil((hi - lo) / r).astype(int) + 1; g = np.stack(np.meshgrid(*[lo[i] + np.arange(n[i]) * r for i in range(3)], indexing='ij'), -1).reshape(-1, 3); d = fn(g).reshape(n); v, f, _, _ = marching_cubes(np.concatenate([d[:0:-1], d], 0), 0.); v = v * r + V(-(n[0] - 1) * r, lo[1], lo[2])
         c = v[f].mean(1); e = 1e-3; g = np.stack([fn(abx(c + np.eye(3)[i] * e)) - fn(abx(c - np.eye(3)[i] * e)) for i in range(3)], 1); nn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f if (nn * g).sum() > 0 else f[:, ::-1]; s.stone(v, f, bone, paint, tris, ang=ang, keep=True)
     def _hard(s, k, P, sv, N, ed):
         if k != 7: return super()._hard(k, P, sv, N, ed)
@@ -66,8 +66,8 @@ for q, c in ((-1, 'L'), (1, 'R')):
     m = V(q, 1, 1)
     for i, z in enumerate('abc'): B('f' + z + c, 'chest' if i == 0 else 'f' + 'abc'[i - 1] + c, F_[i] * m)
     for i, z in enumerate('abc'): B('b' + z + c, 'hips' if i == 0 else 'b' + 'abc'[i - 1] + c, R_[i] * m)
-b.ell('spine', [0, .62, -.04], [.850, .375, .88], .14); b.ell('hips', [0, .67, -.58], [.790, .415, .66], .14); b.ell('chest', [0, .60, .52], [.735, .350, .58], .14); b.ell('chest', [0, .54, .86], [.47, .27, .32], .14)
-b.slab('neck', V(0, .60, .84), N[1], .455, .345, V(0, 1, 0), .74, .14); b.slab('neck', N[1], h(0, -.01, -.10), .345, .300, V(0, 1, 0), .74, .10)
+b.ell('spine', [0, .62, -.04], [.850, .375, .88], .14); b.ell('hips', [0, .67, -.58], [.790, .415, .66], .14); b.ell('chest', [0, .60, .52], [.735, .350, .58], .14); b.ell('chest', [0, .55, .84], [.50, .29, .36], .14)
+b.slab('neck', V(0, .59, 1.00), N[1], .410, .345, V(0, 1, 0), .74, .14); b.slab('neck', N[1], h(0, -.01, -.10), .345, .300, V(0, 1, 0), .74, .10)
 TR = [.400, .295, .215, .165, .140, .135]
 for i in range(5): b.slab(f'tail{i}', T[i], T[i + 1], TR[i], TR[i + 1], V(0, 1, 0), .80, .08)
 b.slab('hips', V(0, .66, -.80), T[0], .58, TR[0], V(0, 1, 0), .68, .16)
@@ -79,14 +79,14 @@ b.ell('baR', lerp(R_[0], R_[1], .70) + V(.01, -.01, .02), [.175, .195, .235], .0
 NAILS = []
 for bone, j, k, n_ in (('fcR', F_[3], 1.0, 5), ('bcR', R_[3], 1.0, 4)):
     c = V(j[0], .050, j[2] + .022); b.ell(bone, c, V(.170, .072, .172) * k, .04)
-    for a in np.linspace(-1.05, 1.05, n_): w = 1 - .16 * abs(a); d = V(np.sin(a), 0, np.cos(a)); q = c + d * V(.138, 0, .138) * k; b.ell(bone, q, V(.050 * w, .052, .058) * k, .010, rot(0, np.degrees(a))); NAILS.append((bone, q + d * .026 * k + V(0, -.004, 0), a, w * k))
+    for a in np.linspace(-1.05, 1.05, n_): w = 1 - .16 * abs(a); d = V(np.sin(a), 0, np.cos(a)); q = c + d * V(.138, 0, .138) * k; b.ell(bone, q, V(.050 * w, .050, .050) * k, .018, rot(0, np.degrees(a))); NAILS.append((bone, q + d * .034 * k + V(0, -.004, 0), a, w * k))
 # ================================================================ head: a broad flat triangle, wide cheeks, a cropping beak
 c_, e_ = K._c, K._e
-b.slab('head', h(0, .015, -.18), h(0, -.015, .36), .350 * H, .215 * H, V(0, 1, .05), .46, .08 * H); e_('head', (.255, .010, -.160), (.125, .100, .120), .06); e_('head', (.235, -.080, .010), (.105, .085, .170), .06); b.slab('head', h(0, -.018, .30), h(0, -.062, .545), .205 * H, .128 * H, V(0, 1, .14), .60, .06 * H); e_('head', (0, -.095, .560), (.112, .056, .058), .04); e_('head', (0, -.128, .600), (.050, .034, .028), .03)
-c_('head', (.120, .082, .330), (.300, .092, .070), .036, .054, .05); e_('head', (.070, .004, .480), (.050, .042, .070), .04)   # brow ridge, nostril swelling
+b.slab('head', h(0, .015, -.18), h(0, -.015, .36), .350 * H, .215 * H, V(0, 1, .05), .46, .08 * H); e_('head', (.255, .010, -.160), (.125, .100, .120), .06); e_('head', (.235, -.080, .010), (.105, .085, .170), .06); b.slab('head', h(0, -.018, .30), h(0, -.074, .525), .205 * H, .122 * H, V(0, 1, .22), .54, .06 * H); e_('head', (0, -.112, .555), (.104, .036, .052), .03); c_('head', (0, -.030, .400), (0, -.072, .555), .050, .030, .04)
+c_('head', (.120, .082, .330), (.300, .092, .070), .036, .054, .05); e_('head', (.074, -.012, .455), (.040, .034, .062), .035)   # brow ridge, nostril swelling
 b.slab('jaw', h(0, -.170, -.06), h(0, -.170, .43), .260 * H, .130 * H, V(0, 1, 0), .32, .05 * H); e_('jaw', (0, -.172, .490), (.094, .036, .070), .04); e_('jaw', (.185, -.150, .0), (.090, .065, .140), .05)
 b.cut('head', h(.300, .018, .205), V(.080, .062, .120) * H, .06 * H, rot(0, 66))   # the socket
-K.nz = .60; K.freeze(); NO, NN = K.hit(h(.066, .012, .44), V(.42, .30, 1), .4); b.cut('head', NO, V(.026, .018, .030) * H, .012 * H, align(NN)[:, [0, 2, 1]])
+K.nz = .60; K.freeze(); NO, NN = K.hit(h(.066, -.012, .42), V(.60, .22, 1), .4); b.cut('head', NO, V(.026, .018, .030) * H, .012 * H, align(NN)[:, [0, 2, 1]])
 K.mouth(-.128, .16, .66, .0060, .32, 2., .02)
 K.look('guard', at=(.262, .016, .190), look=(.82, .10, .56), size=.092, top='#0c6e72', low='#58e6d0', tilt=0, lid=.018, slit=.30, tall=.80, iris=(.02, -.10, .46), glow=.6, lash='#0f0b0a', pupil='#07100f')
 K.freeze()
@@ -122,7 +122,7 @@ def tileheight(P):
     A = abx(P); sd, x, y, i, j, r = tile(P); id_ = hash1(i, j, i * 0 + 3); k = np.clip(r / .13, .25, 1.15); keel = np.clip(1 - np.abs(x) * 1.15, 0, 1) ** 1.15 * (.35 + .65 * smooth(-1., .8, y)); return k * (.040 + .014 * (id_ - .5) + .012 * y + .034 * keel) + .016 * k * facet(A, 9., 31) - .007 * smooth(.012, .004, np.abs(sd + .30 * r)) * (r > .06) + .006
 BANDS = [('neck', 0, 2), ('chest', 2, 5), ('spine', 5, 7), ('hips', 7, 10), ('tail0', 10, 11), ('tail1', 11, 13), ('tail2', 13, 15), ('tail3', 15, 17), ('tail4', 17, 18)]; TB = dict(neck=5200, chest=12500, spine=9000, hips=12500, tail0=2600, tail1=2600, tail2=2200, tail3=1700, tail4=800)
 def band(i): return next(q for q, a, c in BANDS if a <= i < c)
-for bone, i0, i1 in BANDS:
+for bone, i0, i1 in BANDS[:2] if os.environ.get('HEAD') else BANDS:
     def reg(P, i0=i0, i1=i1): q = tile(P); return np.where((q[3] >= i0) & (q[3] < i1), q[0], .05)
     K.slabon(reg, tileheight, bone, ((0, .28, ROW[i1] - .26), (1.06, 1.24, ROW[i0] + .04)), tilepaint, TB[bone], round_=.026, ang=30.)
 # ---- turquoise, only where four tiles meet
@@ -165,19 +165,19 @@ K.slabon(roofreg, lambda P: .016 + .012 * roofcell(P)[1] + .014 * smooth(.1, .7,
 def lidreg(P): D = K.dec[0]; v = abx(P) - D['o']; x, y = (v @ D['u']) / D['z'], (v @ D['v']) / D['z']; return np.maximum(np.maximum(np.hypot((x - .02) / 1.50, (y - .30) / .62) - 1, .20 - .10 * x * x - y), np.abs(v @ D['d']) / .12 - 1) * D['z'] * .5
 def lidpaint(P, N): A = abx(P); c, h_ = stonecol(A, N, OCH, 7); return c * .86, h_, np.full(len(P), .72), c * 0
 K.slabon(lidreg, lambda P: .022 + .006 * facet(abx(P), 14., 37), 'head', (h(.10, -.04, .02), h(.40, .24, .40)), lidpaint, 1500, mirror=True, round_=.016, ang=30.)
-def bk(P): q = hq(P); return q[:, 2] - .500 + .55 * np.clip(q[:, 1] + .070, 0, 1) - .30 * np.clip(-.128 - q[:, 1], 0, 1)     # how far in front of the root of the sheath
-def beakpaint(P, N): A = abx(P); q = hq(P); t = smooth(-.005, .115, bk(P)); f = noise3(np.c_[np.arctan2(A[:, 0], .3) * 1.4, A[:, 1] * .25, A[:, 1] * 0], 22., 3) - .5; c = ramp(['#4d3526', '#86684a', '#b99c70', '#8a6c4c', '#3c281e'], np.clip(t + .30 * f, 0, 1)); g = .5 + .5 * np.sin(bk(P) * 190 + 5 * f); return c * (1 - .16 * g + .3 * f)[:, None], .0022 * f - .0012 * g, np.full(len(P), .50), c * 0
+def bk(P): q = hq(P); return q[:, 2] - .470 + 1.5 * np.clip(q[:, 1] + .088 - .040 * np.exp(-(q[:, 0] / .035) ** 2), 0, 1) + .12 * q[:, 0]     # how far in front of the root of the sheath; a tongue of horn runs up the middle
+def beakpaint(P, N): A = abx(P); q = hq(P); t = smooth(-.005, .115, bk(P)); f = noise3(np.c_[np.arctan2(A[:, 0], .3) * 1.4, A[:, 1] * .25, A[:, 1] * 0], 22., 3) - .5; c = ramp(['#6e5136', '#b4966a', '#d9c598', '#b0936a', '#5a3f2c'], np.clip(t + .30 * f, 0, 1)); g = .5 + .5 * np.sin(bk(P) * 190 + 5 * f); return c * (1 - .16 * g + .3 * f)[:, None], .0022 * f - .0012 * g, np.full(len(P), .50), c * 0
 K.slabon(lambda P: np.maximum(-bk(P), (K.my(P) - P[:, 1]) / H - .010) * H, lambda P: .006 + .010 * smooth(.0, .06, bk(P)), 'head', ((0, h(0, -.22, 0)[1], h(0, 0, .40)[2]), (.24, h(0, .08, 0)[1], h(0, 0, .72)[2])), beakpaint, 1600, round_=.008, ang=34.)
 K.slabon(lambda P: np.maximum(-bk(P) + .015, (P[:, 1] - K.my(P)) / H + .010) * H, lambda P: .004 + .008 * smooth(.0, .06, bk(P)), 'jaw', ((0, h(0, -.30, 0)[1], h(0, 0, .40)[2]), (.24, h(0, -.08, 0)[1], h(0, 0, .72)[2])), beakpaint, 1000, round_=.008, ang=34.)
 for o, d, L_, w in (((.10, .020, -.19), (.86, .26, -.50), .230, .088), ((.10, -.085, -.02), (.90, -.34, -.30), .165, .070)): p, n = K.hit(h(*o), V(*d) * V(1, .3, .6), .6); merlon(p, d, L_ * H, w * H, w * .72 * H, 'head', bend=.20)
-K.pal('nail', ['#2a1c14', '#5e4630', '#b39a6e'], rough=.55)
-for bone, q, a, w in NAILS: K.ball(q, .050 * w, 'nail', bone, sq=(1.0, .92, .80), R=rot(-20, np.degrees(a)))
+K.pal('nail', ['#3a281c', '#8a6e4a', '#cdb58a'], rough=.55)
+for bone, q, a, w in NAILS: K.ball(q, .050 * w, 'nail', bone, sq=(1.02, .92, .66), R=rot(-20, np.degrees(a)))
 # ================================================================ hide: warm sand-brown, pale underneath, dusty feet
 K.coat('#6b4a33', '#7a5639', '#c4a06c', 'plain', .050, 1., tone=.30, rough=.78, mouthc='#2c1618', marks=[K.m_below('#a07c50', .30, .16, .0), K.m_below('#6a4c32', .07, .05, .0), K.m_head('#4a3024', (.25, .03, .20), (.13, .12, .17), .5)])
 # ================================================================ pose: it has stopped, turned its head to look at you, and lifted the tail
 def step(J, dz, dy=0., toe=0.):
     R = lambda p, d: V(0, d[1] * np.cos(p) - d[2] * np.sin(p), d[1] * np.sin(p) + d[2] * np.cos(p)); D = [J[i + 1] - J[i] for i in range(3)]; goal = J[3] - J[0] + V(0, dy, dz); fn = lambda q: np.r_[(R(q[0], D[0]) + R(q[0] + q[1], D[1]) + R(toe, D[2]) - goal)[1:] * 20, q * .02]; a, c = least_squares(fn, [0., .05]).x; return [a, 0, 0], [c, 0, 0], [toe - a - c, 0, 0]
-P_ = dict(chest=[0, .04, 0], neck=[-.02, .16, 0], head=[.04, .22, .03], tail0=[.30, -.10, 0], tail1=[.30, -.18, 0], tail2=[.20, -.24, 0], tail3=[.05, -.26, 0], tail4=[-.10, -.16, .30])
+P_ = dict(chest=[0, .04, 0], neck=[-.02, .07, 0], head=[.03, .30, .03], tail0=[.30, -.10, 0], tail1=[.30, -.18, 0], tail2=[.20, -.24, 0], tail3=[.05, -.26, 0], tail4=[-.10, -.16, .30])
 for n, J, dz, dy, toe in (('fR', F_, .10, 0., 0.), ('fL', F_, -.08, 0., 0.), ('bR', R_, -.09, 0., 0.), ('bL', R_, .09, 0., 0.)):
     for q, r in zip('abc', step(J, dz, dy, toe)): P_[n[0] + q + n[1]] = r
 K.pose = P_

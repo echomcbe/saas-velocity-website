@@ -56,6 +56,38 @@ def _fld1(A, P):
         o[q] = d
     return o
 @njit(parallel=True, fastmath=True, cache=True)
+def _fldb(A, P, od, st):
+    """The same as _fld, little block by little block: shapes that cannot reach a block are left out."""
+    o = np.empty(P.shape[0]); m = A.shape[0]
+    for b in prange(len(st) - 1):
+        a, c = st[b], st[b + 1]; x = y = z = 0.
+        for j in range(a, c): q = od[j]; x += P[q, 0]; y += P[q, 1]; z += P[q, 2]
+        n = c - a; x /= n; y /= n; z /= n; r = 0.
+        for j in range(a, c): q = od[j]; r = max(r, (P[q, 0] - x) ** 2 + (P[q, 1] - y) ** 2 + (P[q, 2] - z) ** 2)
+        r = math.sqrt(r) * 2.8; es = np.empty(m); d = 1e3
+        for i in range(m):
+            e = _p1(A, i, x, y, z); es[i] = e
+            if A[i, 21] > 0: d = min(d, e)
+            else: d = max(d, -e)
+        ix = np.empty(m, np.int64); l = 0
+        for i in range(m):
+            if A[i, 21] <= 0 or es[i] <= d + A[i, 20] * 1.5 + r + 1e-4: ix[l] = i; l += 1
+        for j in range(a, c):
+            q = od[j]; d = 1e3
+            for u in range(l):
+                i = ix[u]; e = _p1(A, i, P[q, 0], P[q, 1], P[q, 2]); k = A[i, 20]
+                if A[i, 21] > 0:
+                    if e > d + k: continue
+                    h = max(k - abs(d - e), 0.) / k; d = min(d, e) - h * h * k * .25
+                else:
+                    e = -e
+                    if e < d - k: continue
+                    h = max(k - abs(d - e), 0.) / k; d = max(d, e) + h * h * k * .25
+            o[q] = d
+    return o
+def blocks(P, s=.026):
+    c = np.floor((P - P.min(0)) / s).astype(np.int64); n = c.max(0) + 1; k = (c[:, 0] * n[1] + c[:, 1]) * n[2] + c[:, 2]; o = np.argsort(k, kind='stable'); k = k[o]; return o, np.r_[0, np.nonzero(np.diff(k))[0] + 1, len(P)]
+@njit(parallel=True, fastmath=True, cache=True)
 def _grp(A, P, n):
     o = np.full((P.shape[0], n), 9.)
     for q in prange(P.shape[0]):
@@ -86,7 +118,10 @@ class Sdf:
     def arr(s):
         if s.a is None: s.a = np.array(s.p, np.float64)
         return s.a
-    def __call__(s, P): P = np.ascontiguousarray(P, np.float64); return (_fld if len(P) > 6000 else _fld1)(s.arr(), P)
+    def __call__(s, P):
+        P = np.ascontiguousarray(P, np.float64); A = s.arr()
+        if len(P) > 4000 and len(A) > 14: return _fldb(A, P, *blocks(P))
+        return (_fld if len(P) > 6000 else _fld1)(A, P)
     def groups(s, P): return _grp(s.arr(), np.ascontiguousarray(P, np.float64), len(s.gn))
 def smin(a, b, k): h = np.maximum(k - np.abs(a - b), 0) / k; return np.minimum(a, b) - h * h * k * .25
 def smax(a, b, k): return -smin(-a, -b, k)

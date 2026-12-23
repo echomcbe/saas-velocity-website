@@ -18,6 +18,8 @@ export class Set3 {
     this.light({});
   }
   ground(x, z) { return this.groundFn(x, z); }
+  /** Heavy work waits for its own frame while a picture is on the screen, one piece after the other, so the film never stumbles. Before the film starts there is no waiting. */
+  rest() { const f = this.film; if (!f.now || !f.on || f.peeking) return Promise.resolve(); return (f.queue = (f.queue || Promise.resolve()).then(() => new Promise((k) => { let q = 0; const go = () => { clearTimeout(q); setTimeout(k, 0); }; q = setTimeout(k, 90); if (globalThis.requestAnimationFrame) requestAnimationFrame(go); }))); }
   /** key: from [x,y,z], at, color, k, box (half size of the shadow area) */
   light({ key = {}, rim = {}, hemi = [], fog, back }) {
     const K = this.key, a = key.at || [0, 0, 0], f = key.from || [6, 12, 8]; K.target.position.set(...a); K.position.set(a[0] + f[0], a[1] + f[1], a[2] + f[2]); K.color.set(key.color || '#ffe2b8'); K.intensity = key.k ?? 3; const b = key.box || 14, c = K.shadow.camera, d = Math.hypot(...f); c.left = -b; c.right = b; c.top = b; c.bottom = -b; c.near = 0.5; c.far = d + b * 2.2; c.updateProjectionMatrix(); K.target.updateMatrixWorld(); K.updateMatrixWorld();

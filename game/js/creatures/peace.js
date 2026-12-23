@@ -18,7 +18,7 @@ export class Peace {
     if (this.on) return 0; const S = this.g.story; if (S?.unrestAt) return 0.5 + clamp(S.unrestAt(pos) ?? 0.5, 0, 1); const u = S?.unrest, F = this.g.story?.flags; let k = typeof u === 'number' ? 0.5 + clamp(u, 0, 1) : 1; if (!F) return k; let low = 0; const H = this.sys.spawner.homes; for (const n in H) { const h = H[n]; if (!F['gate:' + h.cls]) continue; const d = Math.hypot(pos.x - h.x, pos.z - h.z); if (d < 900) low = Math.max(low, 0.4 * clamp(1.15 - d / 900, 0, 1)); } return k * (1 - low);
   }
   /** A group that was attacked, or whose young were threatened, defends itself for a while. */
-  provoke(group, t = 35) { if (group) group.provoked = Math.max(group.provoked || 0, this.g.time + t); }
+  provoke(group, t = 35) { if (group && this.match?.c.group !== group) group.provoked = Math.max(group.provoked || 0, this.g.time + t); }
   angry(c) { return !!c && (c.group?.provoked || 0) > this.g.time; }
 
   // ---- what a calm group likes to do -------------------------------------------------------------------------
@@ -35,7 +35,7 @@ export class Peace {
   /** Asks a wild creature for a friendly match. It accepts when it is grown, awake, healthy and not shy. Nobody is hurt: it ends when one side is tired. Events: friendly:start {creature}, friendly:end {creature, won}. */
   invite(c) {
     const g = this.g; if (!c || !c.alive || !c.wild || c.boss || c.lair || c.young || this.match || this.sys.fighting(c) || !c.mind?.run || c.mind.name === 'sleep' || c.medium === 'water') return false; if (c.nature.temper === 'shy' || c.hp < c.maxHp * 0.6) { c.mind.run('watch', no(c, g.player), 2); g.ui?.toast?.(`${c.name} would rather not`, { kind: 'info' }); return false; }
-    this.match = { c, t: g.time, on: false }; c.friendly = true; this.provoke(c.group, 200); c.mind.run('accept', yes(c, g.player, this), 3); g.ui?.toast?.(`${c.name} accepts. A friendly match!`, { kind: 'good' }); g.bus.emit('friendly:start', { creature: c }); return true;
+    this.match = { c, t: g.time, on: false }; c.friendly = true; /* its family only watches */ for (const m of c.group?.members || []) if (m !== c && m.mind?.run && !m.brain && !m.young && m.state !== 'sleep') m.mind.run('watch', m.mind.freeze(g.player), 1); c.mind.run('accept', yes(c, g.player, this), 3); g.ui?.toast?.(`${c.name} accepts. A friendly match!`, { kind: 'good' }); g.bus.emit('friendly:start', { creature: c }); return true;
   }
   spot(c, p) { const d = flat(c.pos, p.pos) || 1, k = Math.min(1, (c.radius * 0.9) / d); return this.at.set(c.pos.x + (p.pos.x - c.pos.x) * k, Math.abs(c.pos.y - p.pos.y) < 9 ? p.pos.y : c.pos.y, c.pos.z + (p.pos.z - c.pos.z) * k); } // the near side of a big body
   finish(won, quiet) {

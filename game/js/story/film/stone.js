@@ -19,9 +19,9 @@ float fHeight(vec3 P, float px, float lum){
   h+=fF(P*3.)*.016; if(k1>0.) { float c=fN(vec3(dot(P,vec3(3.1,1.7,2.3)),dot(P,vec3(-2.6,19.,5.2)),dot(P,vec3(7.,3.,-4.)))); h+=c*.0075*k1; } if(k2>0.) h+=fN(P*46.)*.0022*k2;
   h*=uGrain; h+=lum*uCarve;
   #if PATTERN==1
-  { vec2 q=vST-uRing.xy; float r=length(q),a=atan(q.y,q.x); float w=uRing.z; float f=r/w+(fN(vec3(q*.35/w,1.))-.5)*.9; float id=floor(f); float g=abs(fract(f)-.5)*2.; float dash=fN(vec3(a*(9.+id*1.3)*.8,id*3.7,2.)); float d=smoothstep(.0,.55,g)*(.45+.75*smoothstep(.22,.5,dash)); h+=d*uRing.w*(1.-smoothstep(.3,.9,px/w)); }
+  { vec2 q=vST-uRing.xy; float r=length(q),a=atan(q.y,q.x); float w=uRing.z; float f=r/w+(fN(vec3(q*.35/w,1.))-.5)*.9; float id=floor(f); float g=1.-abs(fract(f)-.5)*2.; float dash=fN(vec3(a*(9.+id*1.3)*.8,id*3.7,2.)); float d=smoothstep(.0,.55,g)*(.45+.75*smoothstep(.22,.5,dash)); h+=d*uRing.w*(1.-smoothstep(.3,.9,px/w)); }
   #elif PATTERN==2
-  { float w=uRing.z; float f=vST.y/w+(fN(vec3(vST*.22/w,3.))-.5)*1.5; float g=abs(fract(f)-.5)*2.; float dash=fN(vec3(vST.x*1.3/w*.12,floor(f)*5.1,4.)); h+=smoothstep(.05,.6,g)*(.35+.8*smoothstep(.2,.55,dash))*uRing.w*(1.-smoothstep(.3,.9,px/w)); }
+  { float w=uRing.z; float f=vST.y/w+(fN(vec3(vST*.22/w,3.))-.5)*1.5; float g=1.-abs(fract(f)-.5)*2.; float dash=fN(vec3(vST.x*1.3/w*.12,floor(f)*5.1,4.)); h+=smoothstep(.05,.6,g)*(.35+.8*smoothstep(.2,.55,dash))*uRing.w*(1.-smoothstep(.3,.9,px/w)); }
   #elif PATTERN==3
   { vec2 s=uRing.xy; vec2 q=vST/s; float row=floor(q.y); q.x+=.5*mod(row,2.)+fH(vec3(row,2.,5.))*.3; vec2 c=floor(q); vec2 e=abs(fract(q)-.5); vec2 m=smoothstep(vec2(.5),vec2(.5)-uRing.z/s,e); h+=(m.x*m.y+(fH(vec3(c,3.))-.5)*.7)*uRing.w; }
   #endif

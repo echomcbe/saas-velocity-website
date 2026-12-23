@@ -13,7 +13,7 @@ export const stageWorld = (ground = () => 0) => ({ groundAt: (x, y, z) => ground
 
 export class Beast {
   /** o: at [x,y,z], yaw, size (whole length or height in metres, optional), stage, far, stone dials */
-  static async load(set, id, o = {}) { const m = await loadCreature(id, { stage: o.stage || 3, far: !!o.far }); return new Beast(set, id, m, o); }
+  static async load(set, id, o = {}) { await set.rest(); const m = await loadCreature(id, { stage: o.stage || 3, far: !!o.far }); await set.rest(); return new Beast(set, id, m, o); }
   constructor(set, id, m, o) {
     this.set = set; this.id = id; this.info = m.info; this.root = m.root; this.holder = new THREE.Group(); this.holder.add(m.root); this.pos = this.holder.position; const g = globalThis.game, rec = g?.data?.byId?.[id] || {}; this.cls = rec.cls || id.split('_')[0]; this.color = g?.data?.classes?.[this.cls]?.color || '#ffd27a';
     const big = Math.max(m.info.length, m.info.height), k = (this.k = o.size ? o.size / big : 1); this.holder.scale.setScalar(k); this.height = m.info.height * k; this.length = m.info.length * k;
@@ -49,6 +49,7 @@ function cloak(h, o) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); g.setIndex(ix); g.computeVertexNormals(); const m = new THREE.MeshStandardMaterial({ color: o.color || '#6a4a8a', side: THREE.DoubleSide, roughness: 0.9 }); return { g, m, sk };
 }
 export class Person {
+  static async load(set, look, o) { await set.rest(); return new Person(set, look, o); }
   constructor(set, look, o = {}) {
     const g = globalThis.game; this.set = set; const w = stageWorld((x, z) => set.ground(x, z)); this.h = new Humanoid({ world: o.world || w, settings: g.settings, quality: g.quality, time: 0 }, { look }); this.root = this.h.root; this.pos = this.root.position; this.k = (look.height || 1.75) / 1.75; set.scene.add(this.root); this.yaw = o.yaw ?? 0; if (o.at) this.pos.set(...o.at); this.root.rotation.y = this.yaw; set.actors.push(this); this.color = o.color || '#ffd27a';
     this.u = dials({ tone: 0.35, carve: 0.006, waveC: this.color, waveN: 0.3, bump: 0.8, dust: 0.35, scale: 2.2, line: 20, ...o }); this.mats = []; this.junk = [];
@@ -70,7 +71,9 @@ export class Person {
 // ---------------------------------------------------------------- rings
 /** A real ring of the game. size = outer radius in metres */
 export class Ring {
-  constructor(set, id, o = {}) { const rec = globalThis.game?.data?.byId?.[id] || id; this.set = set; this.model = buildRing(rec, { stage: o.stage || 3, shadow: !!o.shadow, detail: o.detail }); this.root = new THREE.Group(); this.root.add(this.model); this.root.scale.setScalar(o.size || 0.2); this.pos = this.root.position; if (o.at) this.pos.set(...o.at); if (o.turn) this.root.rotation.set(...o.turn); set.scene.add(this.root); set.actors.push(this); const c = globalThis.game?.data?.classes?.[rec.cls || String(id).split('_')[0]]; this.color = c?.color || '#ffd27a'; }
+  /** Making a ring is real work: load() gives every ring a frame of its own. */
+  static async load(set, id, o) { await set.rest(); return new Ring(set, id, o); }
+  constructor(set, id, o = {}) { const rec = globalThis.game?.data?.byId?.[id] || id; this.set = set; this.model = buildRing(rec, { stage: o.stage || 3, shadow: !!o.shadow, detail: o.detail || 0.75 }); this.root = new THREE.Group(); this.root.add(this.model); this.root.scale.setScalar(o.size || 0.2); this.pos = this.root.position; if (o.at) this.pos.set(...o.at); if (o.turn) this.root.rotation.set(...o.turn); set.scene.add(this.root); set.actors.push(this); const c = globalThis.game?.data?.classes?.[rec.cls || String(id).split('_')[0]]; this.color = c?.color || '#ffd27a'; }
   update() {} dispose() { releaseRing(this.model); this.root.removeFromParent(); }
 }
 export { dial };

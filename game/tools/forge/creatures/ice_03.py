@@ -11,9 +11,18 @@ SHAPE MOTIF: the long curved blade (flipper, cape feather, brow, bill), set agai
 FLOW: from the bill over the brow and down the neck, over the shoulders, down the cape to the floor. COLOUR: night black / snow white / ice, and a little gold, the only thing that glows."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
+import kit as kit_
 GLOW = '#ffc85a'
 X_ = hexc
 NIGHT, INK, SLATE, BLUE, SNOW, SHADOW, GOLD, LEMON, CORAL = [X_(q) for q in ('#141a28', '#0a0d15', '#2b3950', '#5d7a9e', '#fafcff', '#b9cbe2', '#f7a91e', '#ffe08a', '#e8784a')]
+def dense_unwrap(groups):
+    """Texture density by region. groups: (scale, test of the triangle centre), first hit counts. The library enlarges the head with one hard cut, which smears every triangle that crosses it; here each region is cut free and enlarged as a whole, so nothing is stretched. Lives in this file only."""
+    base = kit_.unwrap
+    def f_(v, f, n, size):
+        c = v[f].mean(1); g = np.full(len(f), len(groups)); sc = [k for k, _ in groups] + [1.]
+        for i, (_, t) in list(enumerate(groups))[::-1]: g[t(c)] = i
+        m = len(v); mi, f2, uv = base(np.concatenate([v * k for k in sc]), f + (g * m)[:, None], np.concatenate([n] * len(sc)), size); return mi % m, f2, uv
+    kit_.unwrap = f_
 class Knight(Beast):
     def _pal(s, p, t, x, P, N, wob=0.):
         k = p.get('kind'); n = len(t)
@@ -191,4 +200,5 @@ def paint(s, P, N):
 K.coat('#14181f', '#f6fafc', '#ffffff')
 # ================= pose: he stands. Chest out, weight on both feet, head turned to the one who comes; the flippers rest like swords
 K.pose = dict(chest=[-.03, .04, 0], tail0=[.05, 0, 0], neck=[.0, .14, 0], head=[.06, .26, .03], halo=[0, -.10, 0], waR=[-.05, 0, .13], waL=[.08, 0, -.12], tail1=[0, .03, 0], tail2=[0, .04, 0], tail3=[0, .05, 0], baR=[-.10, 0, 0], bbR=[.10, 0, 0])
-K.save(tris=52000)
+dense_unwrap([(2.4, lambda c: (c[:, 1] > 1.38) & (np.abs(c[:, 0]) < .15) & (c[:, 2] > -.10)), (1.6, lambda c: (c[:, 1] > 1.05) & (np.abs(c[:, 0]) < .24) & (c[:, 2] > -.02)), (1.15, lambda c: c[:, 2] > .05)])
+K.save(tris=52000, head_tex=1.)

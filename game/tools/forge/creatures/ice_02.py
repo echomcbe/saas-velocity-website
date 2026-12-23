@@ -22,6 +22,14 @@ def soft_normals(v, f, _n=kit_.normals):
     return n
 kit_.normals = soft_normals
 WOOL0, WOOL1, WOOL2, BROWN, FROST, SNOW, SNOWB, DEEP, MIDB, CLEAR = [X_(q) for q in ('#1d2236', '#333a54', '#4a5270', '#6d5340', '#c9dff0', '#fbfdff', '#c3d6ec', '#0d4f9e', '#3f9fdc', '#cdefff')]
+def dense_unwrap(groups):
+    """Texture density by region. groups: (scale, test of the triangle centre), first hit counts. The library enlarges the head with one hard cut, which smears every triangle that crosses it; here each region is cut free and enlarged as a whole, so nothing is stretched. Lives in this file only."""
+    base = kit_.unwrap
+    def f_(v, f, n, size):
+        c = v[f].mean(1); g = np.full(len(f), len(groups)); sc = [k for k, _ in groups] + [1.]
+        for i, (_, t) in list(enumerate(groups))[::-1]: g[t(c)] = i
+        m = len(v); mi, f2, uv = base(np.concatenate([v * k for k in sc]), f + (g * m)[:, None], np.concatenate([n] * len(sc)), size); return mi % m, f2, uv
+    kit_.unwrap = f_
 class Glacier(Beast):
     def _pal(s, p, t, x, P, N, wob=0.):
         k = p.get('kind'); n = len(t)
@@ -38,8 +46,8 @@ class Glacier(Beast):
         if k == 'snow':
             b = noise3(P, 9., 3); c = mix(SNOWB * np.ones((n, 3)), SNOW, smooth(-.35, .45, N[:, 1] + .5 * (b - .5))); m = moraine(P); c = mix(c, X_('#4b4a58'), m * .88); return c, .004 * (b - .5) + .003 * m * noise3(P, 90., 2), np.full(n, .8), 0 * c
         if k == 'tusk':
-            C = TK[0] if P[:, 0].mean() * 0 == 0 else TK[0]; up = N[:, 1]; ln = noise3(np.c_[x * 7, t * 2.2, P[:, 0] * 0], 1., 3); f = N @ unit(V(.45, .65, .60)); c = ramp(['#e6f1f8', '#8fc6ea', '#3f93d6', '#2a7fcb', '#4fb0e6', '#a8e2f8', '#eefbff'], t); c = c * (1 + .34 * f + .34 * (ln - .5))[:, None]
-            cr = np.abs(noise3(P, 7., 3) - .5); c = mix(c, X_('#e8f8ff'), smooth(.016, .003, cr) * .45 * smooth(.08, .2, t)); yr = .5 + .5 * np.cos(t * 6.283 * 30); c = c * (1 - .10 * yr * smooth(.9, .5, t))[:, None]; sn = .82 * smooth(.64, .90, up + .30 * (noise3(P, 12., 2) - .5)) * smooth(.10, .20, t) * smooth(.90, .76, t); c = mix(c, SNOW, sn); return c, .006 * sn - .0012 * yr, .20 + .6 * sn, c * (.10 * (1 - sn) * smooth(.05, .3, t))[:, None]
+            C = TK[0] if P[:, 0].mean() * 0 == 0 else TK[0]; up = N[:, 1]; ln = noise3(np.c_[x * 7, t * 2.2, P[:, 0] * 0], 1., 3); f = N @ unit(V(.45, .65, .60)); c = ramp(['#c3e0f1', '#74b6e4', '#3f93d6', '#2a7fcb', '#4fb0e6', '#a8e2f8', '#eefbff'], t); c = c * (1 + .34 * f + .34 * (ln - .5))[:, None]
+            cr = np.abs(noise3(P, 7., 3) - .5); c = mix(c, X_('#e8f8ff'), smooth(.022, .004, cr) * .62 * smooth(.08, .2, t)); yr = .5 + .5 * np.cos(t * 6.283 * 30); c = c * (1 - .17 * yr * smooth(.9, .5, t))[:, None]; sn = .82 * smooth(.64, .90, up + .30 * (noise3(P, 12., 2) - .5)) * smooth(.10, .20, t) * smooth(.90, .76, t); c = mix(c, SNOW, sn); return c, .006 * sn - .0022 * yr, .20 + .6 * sn, c * (.10 * (1 - sn) * smooth(.05, .3, t))[:, None]
         if k == 'rock': b = noise3(P, 40., 3); c = mix(X_('#2f3040'), X_('#6a6672'), smooth(.3, .7, b)) * (1 + .35 * N[:, 1])[:, None]; c = mix(c, SNOW, smooth(.72, .92, N[:, 1] + .3 * (b - .5)) * .8); return c, .002 * b, np.full(n, .85), 0 * c
         return super()._pal(p, t, x, P, N, wob)
     def _skin(s, P, N): return paint(s, P, N)
@@ -190,7 +198,7 @@ for r_, (y_, L_, w) in enumerate(((-.16, .27, .036), (-.03, .24, .034))):
 for i in range(6): p, n = K.hit(h(0, -.26, .16 - i * .045), V(.75, -.6, 0), .4); hank(p, V(.1, -1, -.05), n, .24 - .012 * i, .032, 'jaw', 'wool', .05, i, .05, .9, .36)
 BR = catmull([h(.062, .112, .236), h(.112, .128, .200), h(.166, .108, .146), h(.206, .062, .082)], 12)                                                          # shaggy brows with frost in them: he is very old
 for r_ in range(2):
-    for i in range(8): j = (i + .5 * r_) / 7.6; o = BR[int(min(1, j) * 11)]; d_ = unit(V(.40 + .7 * j, .10, 1 - .75 * j)); p, n = K.hit(o + V(0, .022 - .018 * r_, 0) - d_ * .08, d_, .3); hank(p + n * .012, V(.75 + .3 * j, .06 - .50 * j, .30 - .5 * j), n, (.105 + .050 * np.sin(np.pi * min(1, j * .7 + .2))) * K.r.uniform(.92, 1.1), .0165, 'head', 'brow', .06, i, .27, .50, .42, True, 6)
+    for i in range(8): j = (i + .5 * r_) / 7.6; o = BR[int(min(1, j) * 11)]; d_ = unit(V(.40 + .7 * j, .10, 1 - .75 * j)); p, n = K.hit(o + V(0, .022 - .018 * r_, 0) - d_ * .08, d_, .3); hank(p + n * .004, V(.75 + .3 * j, .02 - .62 * j, .30 - .5 * j) - n * .22 * j, n, (.105 + .050 * np.sin(np.pi * min(1, j * .7 + .2))) * K.r.uniform(.92, 1.1), .0165, 'head', 'brow', .06, i, .27, .50, .42, True, 6)
 q = K.dec[0]; pl = catmull([(*EYES['elder'][i], 0) for i in (1, 2, 3, 4)], 9)
 for i in range(2, 8): x_, y_ = pl[i][:2]; o = q['o'] + (q['u'] * x_ * 1.04 + q['v'] * (y_ + .06)) * q['z'] + q['d'] * .017; d = q['u'] * (.05 + .30 * x_) + q['v'] * -.95 + q['d'] * .55; K.hard2([o, o + unit(d) * .012, o + unit(d) * .023 + q['v'] * .004], [.0021, .0015, .0003], 'lash', 'head', n=6, seg=5)      # long lashes, lowered, frost at the tips
 # ================= paint
@@ -217,4 +225,5 @@ def step(J, n, dz, dy=0.):
     r = lambda v, a: V(0, v[1] * np.cos(a) - v[2] * np.sin(a), v[1] * np.sin(a) + v[2] * np.cos(a)); g = lambda q: (lambda w: [w[1] - dy, w[2] - dz])(r(J[1] - J[0], q[0]) + r(J[2] - J[1], q[0] + q[1]) - (J[2] - J[0])); a, c_ = fsolve(g, [0., 0.]); K.pose[n[0] + 'a' + n[1]] = [a, 0, 0]; K.pose[n[0] + 'b' + n[1]] = [c_, 0, 0]; K.pose[n[0] + 'c' + n[1]] = [-a - c_, 0, 0]
 K.pose = dict(neck=[.03, .10, 0], head=[.02, .16, .03], trunk1=[0, 0, -.03], trunk2=[0, 0, -.05], trunk3=[0, -.06, -.04], trunk4=[0, -.10, 0], trunk5=[0, -.10, 0], trunk6=[0, -.10, 0], tail1=[0, 0, .10])
 step(FR, 'fR', .12); step(FR, 'fL', -.10); step(BK, 'bR', -.10); step(BK, 'bL', .10)
-K.save(tris=40000)
+dense_unwrap([(2.1, lambda c: (c[:, 2] > .80) & (c[:, 1] > 1.02) & (np.linalg.norm(c - HC, axis=1) < .62)), (1.7, lambda c: TT.query(c)[0] < .20), (.62, lambda c: (c[:, 1] > .45) & (c[:, 1] < 1.25) & (np.abs(c[:, 0]) < .33) & (c[:, 2] < .7) & (c[:, 2] > -.8))])
+K.save(tris=40000, head_tex=1.)

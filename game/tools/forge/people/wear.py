@@ -92,17 +92,28 @@ class Wear(Hair):
         s.bootm = lambda P, L=tuple(s.layers[-2:]): np.minimum(L[0](P), L[1](P))
     def footxy(s, P): ax, ay, az = s.A; yaw = np.radians(8); q = np.c_[np.abs(P[:, 0]) - ax, P[:, 1], P[:, 2] - az]; return q[:, 0] * np.cos(yaw) - q[:, 2] * np.sin(yaw), q[:, 1], q[:, 0] * np.sin(yaw) + q[:, 2] * np.cos(yaw)
     # ---------------------------------------------------------------- bands laid on what is already worn
-    def skinline(s, y, n=40, tilt=0., off=.004, z0=-.006, f=None, ytab=None):
+    def skinline(s, y, n=40, tilt=0., off=.004, z0=-.006, f=None, ytab=None, wide=0.):
         """Points round the body at height y, on the outside of all layers so far."""
         a = np.arange(n) / n * 2 * np.pi; d = np.stack([np.sin(a), 0 * a, np.cos(a)], 1); f = f or s.hull; yy = (y + tilt * np.cos(a)) if ytab is None else ytab(a); o = np.c_[0 * a, yy, z0 + 0 * a]; t = np.full(n, .34)
-        for _ in range(26): t = np.maximum(t - np.maximum(f(o + d * t[:, None]), 0) * .8, .02)
+        if wide:  # a broad band rests on the fullest place it crosses
+            T_ = []
+            for dy in (-wide, 0, wide):
+                t = np.full(n, .34); q = o + V(0, dy, 0)
+                for _ in range(26): t = np.maximum(t - np.maximum(f(q + d * t[:, None]), 0) * .8, .02)
+                T_.append(t)
+            t = np.max(T_, 0)
+        else:
+            for _ in range(26): t = np.maximum(t - np.maximum(f(o + d * t[:, None]), 0) * .8, .02)
         return o + d * (t + off)[:, None], d
     def band(s, C, D, w, t, wt, paint, n=None, tex=1.2, node='body', r=.4, prof=None):
         """Belt, strap or hem along closed points C with outward directions D."""
         k = len(C); m = sweep2(C, prof if prof is not None else [(-1, -1), (1, -1), (.86, 1), (-.86, 1)], n or k, lambda t_, Q: D[cKDTree(C).query(Q)[1]], w=w, h=t, closed=True); return s.swept('cloth', m, wt, paint, tex=tex, node=node)
     def strap(s, pts, w, t, wt, paint, n=24, off=.004, tex=1.2, node='body', f=None, lay=True):
         """Strap through points that are pushed onto the clothes."""
-        f = f or s.hull; C = catmull(np.asarray(pts, float), n); C = onto(f, C, off) if lay else C; m = sweep2(C, [(-1, -1), (1, -1), (.86, 1), (-.86, 1)], n, lambda t_, Q: grad(f, Q), w=w, h=t); return s.swept('cloth', m, wt, paint, tex=tex, node=node)
+        f = f or s.hull; C = catmull(np.asarray(pts, float), n); C = onto(f, C, off) if lay else C; from scipy.ndimage import gaussian_filter1d as gf
+        if lay:  # leather lies calm: bridges hollows, never sinks in, never twists
+            for _ in range(3): e = C[[0, -1]].copy(); C = gf(C, 1.1, axis=0, mode='nearest'); C[[0, -1]] = e; C = C + grad(f, C) * np.maximum(off - f(C), 0)[:, None]
+        up_ = gf(grad(f, C), 1.6, axis=0, mode='nearest'); m = sweep2(C, [(-1, -1), (1, -1), (.86, 1), (-.86, 1)], n, lambda t_, Q: up_[cKDTree(C).query(Q)[1]], w=w, h=t); return s.swept('cloth', m, wt, paint, tex=tex, node=node)
     def follow(s, g='torso'): return lambda v: s.group(v, g)
     def near(s, v):
         """Bone weights copied from the closest point already made."""

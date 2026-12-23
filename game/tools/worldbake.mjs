@@ -26,10 +26,12 @@ function shore(x, z) { // metres, above 0 on land; before the exact distances ar
 const IDS = Y.REGION_LIST.map((r) => r.id), ID = Object.fromEntries(IDS.map((k, i) => [k, i])), LANDS = Y.REGION_LIST.filter((r) => r.kind === 'land' || r.kind === 'under');
 const bias = { halo: -40, cinderhorn: 330, frostmantle: 260, stormbreak: 230, empire: 60, elderwood: 130, duskmoor: 140, goldgrass: 190, cogspire: 130, bloomvale: 170, mirefen: 110, sunscar: 260, lanternport: 20, hollowdeep: 60, coral: 260, deep: 350, skyshards: 300 };
 const PXY = Object.fromEntries(Y.REGION_LIST.map((r) => [r.id, [r.x, r.z]]));
-const wt = new Float64Array(17);
+const wt = new Float64Array(17), OWN = Y.SITES.filter((q) => ['land'].includes(R[q.region].kind));
 function weights(x, z, sea) { // soft membership in every region, with wandering borders
   const wx = x + 190 * fbm(x * 0.0013 + 40, z * 0.0013, 4), wz = z + 190 * fbm(x * 0.0013, z * 0.0013 + 80, 4); let m = 1e9, best = 0;
   for (let i = 0; i < 17; i++) { const r = Y.REGION_LIST[i]; if ((r.kind === 'sea' || r.kind === 'sky') && !sea) { wt[i] = 1e9; continue; } wt[i] = hyp(wx - r.x, wz - r.z) - bias[r.id]; if (wt[i] < m) { m = wt[i]; best = i; } }
+  for (const q of OWN) { const d = hyp(x - q.x, z - q.z) - q.r; if (d > 105) continue; wt[ID[q.region]] = Math.min(wt[ID[q.region]], lerp(wt[ID[q.region]], m - 260, smooth(105, 25, d))); } // a village and its fields belong to one region
+  m = 1e9; for (let i = 0; i < 17; i++) if (wt[i] < m) { m = wt[i]; best = i; }
   let s = 0; for (let i = 0; i < 17; i++) { const v = Math.exp(-(wt[i] - m) / 85); wt[i] = v < 0.004 ? 0 : v; s += wt[i]; } for (let i = 0; i < 17; i++) wt[i] /= s; return best;
 }
 // ---- Shapes of the land ------------------------------------------------------------------
@@ -182,7 +184,7 @@ const flatten = (soft) => { for (const f of flats) { const M = f.r + f.b * 1.4; 
 flatten(true);
 // ---- Hollowdeep: roads that go under the range become tunnels -------------------------------
 const CV = Y.CAVE, CN = 360, cc = CV.half * 2 / CN, cx0 = CV.x - CV.half, cz0 = CV.z - CV.half, HOL = R.hollowdeep.site, under = (x, z) => hyp(x - R.hollowdeep.x, z - R.hollowdeep.z) < 700;
-const mouthOf = {}; for (const r of Y.ROADS) if (r.id.startsWith('hollow')) { const ends = r.pts.length; let from = ends; for (let i = 0; i < ends; i++) { const [x, z] = r.pts[i]; if (under(x, z) && get(x, z) > (r.id === 'hollowwest' ? 116 : 98)) { from = i; break; } } mouthOf[r.id] = from; }
+const mouthOf = {}; for (const r of Y.ROADS) if (r.id.startsWith('hollow')) { const ends = r.pts.length; let from = ends, i0 = 0; { const m = Y.CAVE_MOUTHS[r.id === 'hollowwest' ? 0 : 1]; let b = 1e9; r.pts.forEach(([x, z], i) => { const d = hyp(x - m.x, z - m.z); if (d < b) { b = d; i0 = Math.max(0, i - 2); } }); } for (let i = i0; i < ends; i++) { const [x, z] = r.pts[i]; if (under(x, z) && get(x, z) > (r.id === 'hollowwest' ? 116 : 98)) { from = i; break; } } mouthOf[r.id] = from; }
 // ---- Roads -------------------------------------------------------------------------------
 const RD = new Float32Array(NN).fill(1e4), RH = new Float32Array(NN), RX = new Uint8Array(NN); const roadH = {};
 for (const r of Y.ROADS) {

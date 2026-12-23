@@ -59,7 +59,7 @@ GLOW = '#e9c25c'; pi = np.pi
 K = Beast('magic_02'); b = K.b; B = b.bone; H = K.H = .74
 VE = lambda *c, **k: dict(c=list(c), **k)
 K.pal('horn', ['#38203f', '#5b3f7e', '#8a70ba', '#b9a6e2', '#e4d8f8', '#fff4d8'], rough=.34); K.pal('light', ['#ffc95e', '#ffe9ac', '#ffc95e'], glow=.80, rough=.5); K.pal('mote', ['#ffdf9a', '#fff3d2'], glow=.75, rough=.5); K.pal('hoof', ['#2c1a2c', '#1d1220', '#3b2a3c'], rough=.42)
-K.pal('v1', ['#3b1f3b', '#54375c', '#7c6192', '#a792c4'], rough=.72); K.pal('v2', ['#472a4c', '#735990', '#a48fc6', '#d3c5ea'], rough=.72); K.pal('v3', ['#5d4270', '#9880ba', '#cdbde8', '#f6f1ff'], rough=.72); K.pal('lash', ['#160c18'], rough=.6)
+K.pal('v1', ['#3b1f3b', '#54375c', '#7c6192', '#a792c4'], rough=.72); K.pal('v2', ['#3b1f3b', '#6b5084', '#a18bc3', '#d3c5ea'], rough=.72); K.pal('v3', ['#3b1f3b', '#8468a4', '#c2b0e0', '#eee6fb'], rough=.72); K.pal('lash', ['#160c18'], rough=.6)
 VEILS = ('v1', 'v2', 'v3')
 # ------------------------------------------------------------------ skeleton: a slim forest antelope, a little higher behind
 CHE, SPI, HIP = V(0, .96, .20), V(0, .97, -.12), V(0, .98, -.42)
@@ -75,7 +75,7 @@ K.fr, K.bk, K.S, K.L, K.nk, K.nb, K.tail = F, R_, 1.10, .42, NK, NK[0], TL
 # trunk: narrow and deep like a leaf on its edge
 b.ell('chest', [0, .880, .250], [.128, .215, .245], .08, rot(-8)); b.ell('chest', [0, .865, .415], [.088, .150, .110], .07, rot(-10)); b.ell('chest', [.046, .850, .440], [.052, .105, .066], .035, rot(-14, 10, 0)); b.ell('chest', [0, 1.050, .200], [.050, .070, .170], .07, rot(6))
 b.cap('spine', [0, .915, .12], [0, .955, -.34], .138, .112, .10); b.ell('spine', [0, .862, -.02], [.112, .125, .240], .08, rot(5)); b.ell('hips', [0, .985, -.450], [.112, .132, .185], .09); b.ell('hips', [.050, 1.045, -.400], [.040, .035, .070], .05)
-b.ell('chest', [.076, .945, .310], [.050, .190, .108], .05, rot(-22, 0, 7)); b.ell('chest', [.082, .890, .385], [.050, .092, .070], .06); b.cap('chest', [.040, .800, .390], [.080, .735, .300], .072, .052, .07)
+b.ell('chest', [.076, .945, .310], [.050, .190, .108], .05, rot(-22, 0, 7)); b.ell('chest', [.082, .890, .385], [.050, .092, .070], .06); b.cap('chest', [.034, .800, .400], [.076, .705, .300], .078, .056, .09); b.ell('chest', [0, .765, .350], [.080, .070, .110], .08)
 b.ell('hips', [.066, .900, -.470], [.074, .185, .150], .06, rot(-16, 0, 5))
 for i in range(2): b.slab('neck' if i == 0 else 'neck1', NK[i], NK[i + 1], (.130, .094)[i], (.094, .077)[i], V(1, 0, 0), .70, .09)
 b.slab('neck1', NK[2], h(0, -.02, -.10), .080, .090, V(1, 0, 0), .80, .08); b.cap('chest', V(0, .93, .33), NK[0] + V(0, .06, .05), .102, .082, .09)
@@ -153,7 +153,7 @@ def _soft(A, P, nb, side):
         for i in range(A.shape[0]):
             if A[i, 21] < 0 or (A[i, 0] > 1.5 and A[i, 14] > .5): continue  # petals borrow the weights of the skin they grow from
             r = side[int(A[i, 1]), 0 if P[q, 0] < 0 else 1]; e = kit_prim(A, i, abs(P[q, 0]), P[q, 1], P[q, 2]); m[r] = min(m[r], e)
-        mm = m.min(); t = 0.; wd = .032
+        mm = m.min(); t = 0.; wd = .044
         for k in range(nb): w = np.exp(-(m[k] - mm) / wd) if m[k] < 1e2 else 0.; W[q, k] = w; t += w
         for k in range(nb): W[q, k] /= t
     return W
@@ -209,16 +209,23 @@ def strip(C, N, w, pal, bone, cup=.22, mirror=True, th=.0028, clear=None, push=1
         for j in range(6): a, c = i * 7 + j, (i + 1) * 7 + j; f += [[a, a + 1, c], [a + 1, c + 1, c]]
     f = np.array(f); q = (G + Ng * k).reshape(-1, 3)[f[len(f) // 2]]; f = f if np.cross(q[1] - q[0], q[2] - q[0]) @ Ng[m // 2, 3] > 0 else f[:, ::-1]; f = np.vstack([f, f[:, ::-1] + m * 7]); Tt, X = np.repeat(t, 7), np.tile((XS + 1) / 2, m); K.parts.append(((v, f, np.c_[np.r_[Tt, Tt] * .995 + 2 * K.T(pal), np.r_[X, X]]), 8, bone, mirror))
 CR = catmull([K.hit(NK[2] + V(0, .07, .03), V(0, .55, -1), .4)[0], K.hit(lerp(NK[1], NK[2], .5), V(0, .35, -1), .4)[0], K.hit(NK[1], V(0, .55, -1), .4)[0], K.hit(NK[0], V(0, 1, -.75), .4)[0], K.hit(V(0, .95, .16), V(0, 1, 0), .4)[0], K.hit(V(0, .95, .02), V(0, 1, 0), .4)[0]], 200) * V(0, 1, 1)
-def mane(rows, L_, w, pal, x0, rise, ph, m=26, a=0., z=1.):
-    """Strips from the crest of the neck in one slow stream: they fall down the side of the neck, then the air takes them back over the shoulder."""
+def stream(u, L, m, x0, rise, ph, amp=.30):
+    """One line of the mane: from the crest it falls down the side of the neck, then the air takes it back over the shoulder."""
+    p = CR[int(np.clip(u, 0, 1) * 199)]; n = grads(K.base, p[None])[0]; q = p - n * .008 + V(x0 * .4, 0, 0); C, N = [q], [unit(n + V(.5, 0, 0))]; t = np.linspace(0, 1, m); up = x0 + .016 * (1 - u); w_ = smooth(.50, .85, u)
+    for s_ in t[1:]:
+        k = smooth(lerp(.10, .0, w_), lerp(.62, .34, w_), s_); f0 = lerp(V(.42, -1., lerp(.10, -.12, u)), V(.75, -.42, -.95), w_); f1 = V(.14, -.36 + rise * s_ + amp * np.sin(6.6 * s_ + ph + 1.2 * u), -1.); d = unit(lerp(V(1., .35, -.15), lerp(f0, f1, k), smooth(0, .20, s_))); q = q + d * L / (m - 1); hh = lerp(.0, up, smooth(0, .16, s_)) + .070 * smooth(.35, 1., s_)
+        for _ in range(3): g = grads(K.base, q[None])[0]; q = q + g * max(0., hh - field(K.base, q[None])[0])
+        C.append(q); N.append(unit(grads(K.base, q[None])[0] * (1 - .6 * s_) + V(.8, .5, 0) * s_))
+    return np.array(C), np.array(N), up
+LOCK = [(uc, stream(uc, Lc, 60, .016, rc, pc, .44)[0]) for uc, Lc, rc, pc in ((.10, 1.00, .34, .1), (.36, .96, .50, .5), (.62, .84, .42, -.1), (.90, .74, .62, .3))]  # the four long wisps all strips run together into
+def mane(rows, L_, w, pal, x0, rise, ph, m=26, a=0., z=1., reach=1.):
+    """Mist runs together as water does: every strip leaves the crest alone and ends in one of four long wisps."""
+    t = np.linspace(0, 1, m)
     for i in range(rows):
-        u = lerp(a, z, (i + .5) / rows); p = CR[int(u * 199)]; n = grads(K.base, p[None])[0]; q = p - n * .008 + V(x0 * .4, 0, 0); C, N = [q], [unit(n + V(.5, 0, 0))]; L = L_(u) * (1 + .09 * np.sin(i * 2.4 + ph * 5)); t = np.linspace(0, 1, m); up = x0 + .016 * (1 - u); w_ = smooth(.50, .85, u)
-        for s_ in t[1:]:
-            k = smooth(lerp(.20, .02, w_), lerp(.56, .34, w_), s_); f0 = lerp(V(.42, -1., lerp(.10, -.12, u)), V(.75, -.42, -.95), w_); f1 = V(.12, -.30 + rise * s_ + .62 * np.sin(8.2 * s_ + ph + 2.2 * u), -1.); d = unit(lerp(V(1., .35, -.15), lerp(f0, f1, k), smooth(0, .20, s_))); q = q + d * L / (m - 1); hh = lerp(.0, up, smooth(0, .16, s_)) + .070 * smooth(.35, 1., s_)
-            for _ in range(3): g = grads(K.base, q[None])[0]; q = q + g * max(0., hh - field(K.base, q[None])[0])
-            C.append(q); N.append(unit(grads(K.base, q[None])[0] * (1 - .6 * s_) + V(.8, .5, 0) * s_))
-        C = np.array(C); N = np.array(N); N[1:-1] = N[1:-1] * .5 + (N[:-2] + N[2:]) * .25; strip(C, N, w(u), pal, 'neck', clear=lerp(-.004, up, smooth(0, .16, t)))
-mane(13, lambda u: lerp(.74, .84, u), lambda u: lerp(.034, .046, u), 'v1', .006, .34, 0., m=30); mane(11, lambda u: lerp(.56, .68, u), lambda u: lerp(.028, .038, u), 'v2', .018, .50, .5, m=28, z=.97); mane(9, lambda u: lerp(.38, .50, u), lambda u: lerp(.021, .030, u), 'v3', .030, .66, 1.0, z=.92)
+        u = lerp(a, z, (i + .5) / rows); C, N, up = stream(u, L_(u) * (1 + .09 * np.sin(i * 2.4 + ph * 5)), m, x0, rise, ph); uc, G = min(LOCK, key=lambda q: abs(q[0] - u)); r = reach * (1 - .07 * (i % 3) + .02 * np.sin(i * 5.)); Gt = np.stack([np.interp(t * r, np.linspace(0, 1, 60), G[:, k]) for k in range(3)], 1); sp = V(x0 * .9, -(u - uc) * .16, 0); C = C + (Gt + sp - C) * (.90 * smooth(.12, .80, t))[:, None]
+        for _ in range(2): C[1:-1] = C[1:-1] * .5 + (C[:-2] + C[2:]) * .25; N[1:-1] = N[1:-1] * .5 + (N[:-2] + N[2:]) * .25
+        strip(C, N, w(u), pal, 'neck', clear=lerp(-.004, up, smooth(0, .16, t)))
+mane(12, lambda u: lerp(.80, .84, u), lambda u: lerp(.054, .060, u), 'v1', .006, .30, 0., m=32); mane(10, lambda u: lerp(.60, .66, u), lambda u: lerp(.044, .050, u), 'v2', .018, .36, .4, m=30, z=.98, reach=.86); mane(8, lambda u: lerp(.40, .46, u), lambda u: lerp(.030, .036, u), 'v3', .030, .36, .8, z=.95, reach=.70)
 def fall(C, rad, rows, L_, w, pal, bone, ph=0., m=26, back=V(0, .2, -1.)):
     """The tail: strips laid round one line like water round a stone, each ending at its own length."""
     C = catmull([V(*p) for p in C], 200); T = unit3(np.gradient(C, axis=0)); X = V(1, 0, 0); t = np.linspace(0, 1, m)

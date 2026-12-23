@@ -154,12 +154,13 @@
   "tram_stop": {"x":2974.3,"y":34,"z":489.5,"r":8},
   "caravan_bones": {"x":2191.4,"y":28,"z":2272.6,"r":22},
   "lanternport": {"x":347.7,"y":4.2,"z":2633.9,"r":120},
-  "patience": {"x":2674.7,"y":13,"z":3139.6,"r":34},
+  "patience": {"x":2690.8,"y":13,"z":3126.2,"r":34},
   "geysers": {"x":-1575.3,"y":295.1,"z":-2295.2,"r":24},
   "wall1": {"x":449.8,"y":64.9,"z":-1871.4,"r":5},
   "wall2": {"x":494.2,"y":64.9,"z":-1875.9,"r":5},
   "wall3": {"x":475.8,"y":64.9,"z":-1909.4,"r":5},
   "pic2": {"x":-1024.4,"y":46,"z":-1630.5,"r":4},
+  "hollow_rock": {"x":-1055.7,"y":46,"z":-1518,"r":12},
   "upper_tether": {"x":3072,"y":340,"z":-3338,"r":60},
   "post_mast": {"x":3142,"y":340,"z":-3304,"r":10},
   "under_isle": {"x":3113,"y":341.1,"z":-3123.2,"r":10},
@@ -167,8 +168,7 @@
   "echo_hall": {"x":-1149,"y":46,"z":-1607,"r":14},
   "old_wall": {"x":-1025,"y":46,"z":-1621,"r":14},
   "pic1": {"x":-1033,"y":46,"z":-1627,"r":4},
-  "pic3": {"x":-1017,"y":46,"z":-1627,"r":4},
-  "hollow_rock": {"x":-1055,"y":46,"z":-1519,"r":12}
+  "pic3": {"x":-1017,"y":46,"z":-1627,"r":4}
 },
 "villages": [
   {"id":"goldgrass","name":"Barleymow","cls":"light","region":"Goldgrass Plains","pos":[1434,46,-246],"r":125,"cook":[1414.7,46.1,-227.3],"shop":[1451.4,46,-253.3],"bed":[1459.8,46.3,-227.8],"ring":[1481,46.1,-280],"smith":[1457.3,46.2,-245.9],"shrine":[1388.9,46.6,-237.8],"memorial":[1445.3,46,-224],"keeper":[1440,46,-270],"offering":[1476.2,46,-302.7],"border":[[1332.2,46,-231.7],[1524.8,46,-209.7],[1456.1,46,-144.2],[1470.3,46,-334.3],[1493,46,-325.4],[1372,46,-290]],"guardian":{"creature":"light_L2","arena":"arena_light","pos":[1782,126.4,-729],"traces":[1795.4,126,-648.4]}},
@@ -189,7 +189,7 @@
   {"id":"empire","name":"Tumbledown","region":"empire","text":"Forty people live between the columns. They hang their washing on the emperors.","pos":[307,66,-1536],"r":185,"cook":[284.2,66.1,-1520.9],"shop":[328.6,66,-1522],"bed":[275.6,66.3,-1545.1],"ring":[369,66.1,-1470],"shrine":[334.2,66.6,-1548.7],"memorial":[318.5,66,-1560.9]},
   {"id":"hollowdeep","name":"Candlemine","region":"hollowdeep","text":"A town under the mountain. The light comes from the walls, and everybody whispers.","pos":[-1085,46,-1577],"r":92,"cook":[-1097.8,46.1,-1565],"shop":[-1070,46,-1584.1],"bed":[-1105.2,46.3,-1614.4],"ring":[-1039,46.1,-1521],"shrine":[-1100.5,46.6,-1556.7],"memorial":[-1079.8,46,-1559.2]},
   {"id":"deep","name":"Patience","region":"deep","text":"A ship that is a lighthouse, tied to an island that is hardly there.","pos":[2683,13,3133],"r":42,"cook":[2700.8,13.1,3138.7],"shop":[2701.1,13,3149],"bed":[2688.8,13.3,3157.4],"shrine":[2670.6,13.6,3152.3],"memorial":[2695.8,13,3126]},
-  {"id":"ringfoot","name":"Ringfoot","region":"halo","text":"A few tents and a kettle at the foot of the Halo. People come to look, and stay for years.","pos":[0,91,415],"r":52,"cook":[1,89.5,429.6],"shop":[6.3,90.8,421.4],"bed":[-15.6,94.1,436.3],"shrine":[-6.6,93.4,405.8]}
+  {"id":"ringfoot","name":"Ringfoot","region":"halo","text":"A few tents and a kettle at the foot of the Halo. People come to look, and stay for years.","pos":[0,91,415],"r":52,"cook":[1,89.6,429.6],"shop":[6.3,90.9,421.4],"bed":[-15.6,94.1,436.3],"shrine":[-6.6,93.5,405.8]}
 ],
 "arenas": [
   {"id":"arena_fire","cls":"fire","name":"Fire ground","pos":[-2150,338.4,-2007],"r":62,"start":[-2150,338.4,-1977.2],"lamp":[-2139.3,338.4,-2052.8],"gate":[-2150,339.3,-2053.1],"lair":[-2164,338.4,-2052],"offering":[-2135.6,338,-1954.9],"village":"cinderhorn","creature":"fire_L1","region":"cinderhorn"},
@@ -233,7 +233,7 @@
   {"id":"duskmoor","name":"Lastlight Shrine","region":"duskmoor","pos":[-2906.2,60.6,535.6],"yaw":3.1},
   {"id":"mirefen","name":"Stiltham Shrine","region":"mirefen","pos":[-1736.9,3,1549.2],"yaw":3.1},
   {"id":"cogspire","name":"Cogspire Shrine","region":"cogspire","pos":[2902.8,34.6,442.3],"yaw":3.1},
-  {"id":"ringfoot","name":"Ringfoot Shrine","region":"halo","pos":[-6.6,93.4,405.8],"yaw":3.1},
+  {"id":"ringfoot","name":"Ringfoot Shrine","region":"halo","pos":[-6.6,93.5,405.8],"yaw":3.1},
   {"id":"forge","name":"Forge Shrine","region":"cinderhorn","pos":[-1836.5,142.6,-1446.8],"yaw":3.1},
   {"id":"lanternport","name":"Harbour Shrine","region":"lanternport","pos":[358.4,4.8,2602.2],"yaw":3.1},
   {"id":"empire","name":"Tumbledown Shrine","region":"empire","pos":[334.2,66.6,-1548.7],"yaw":3.1},
@@ -345,9 +345,9 @@
   {"id":"p_count","region":"lanternport","place":"hill_garden","pos":[-57,74.7,2399]},
   {"id":"p_song","region":"empire","place":"aqueduct","pos":[-52,91.5,-1786]},
   {"id":"p_names","region":"cinderhorn","place":"glasspoint","pos":[-2730,257.1,-2515]},
-  {"id":"p_deep","region":"deep","place":"patience","pos":[2677.7,13,3134.6]},
+  {"id":"p_deep","region":"deep","place":"patience","pos":[2693.8,13,3121.2]},
   {"id":"p_cradle","region":"coral","place":"atoll_beach","pos":[-2378,2.2,3332]},
-  {"id":"p_old","region":"hollowdeep","place":"hollow_rock","pos":[-1059,46,-1516]},
+  {"id":"p_old","region":"hollowdeep","place":"hollow_rock","pos":[-1059.7,46,-1515]},
   {"id":"p_orders","region":"sunscar","place":"false_oasis","pos":[2854,48.5,1336]},
   {"id":"p_last","region":"halo","place":"paint_spot","pos":[-83.9,93.5,437.5]}
 ],
@@ -385,7 +385,7 @@
   {"id":"road_frost_9","name":"Road Ring","pos":[71.2,137.6,-2176.7],"r":22,"region":"empire"},
   {"id":"road_brass_10","name":"Road Ring","pos":[2294.6,32.9,1136.4],"r":21,"region":"sunscar"},
   {"id":"road_cliff_11","name":"Road Ring","pos":[1664.7,67.1,-948.2],"r":21,"region":"goldgrass"},
-  {"id":"road_ember_12","name":"Road Ring","pos":[-1600.8,80.5,-725.3],"r":20,"region":"elderwood"}
+  {"id":"road_ember_12","name":"Road Ring","pos":[-1600.8,80.6,-725.3],"r":20,"region":"elderwood"}
 ],
 "npcSpots": [
   {"id":"goldgrass_keeper0","place":"goldgrass","kind":"keeper","pos":[1440,46,-270],"yaw":0},
@@ -440,7 +440,7 @@
   {"id":"cogspire_npc2","place":"cogspire","kind":"npc","pos":[2902,34,454.5],"yaw":0},
   {"id":"cogspire_npc3","place":"cogspire","kind":"npc","pos":[2955.5,34,442.9],"yaw":0},
   {"id":"cogspire_npc4","place":"cogspire","kind":"npc","pos":[2936.9,34,478],"yaw":0},
-  {"id":"ringfoot_npc0","place":"ringfoot","kind":"npc","pos":[8.5,90.8,422.2],"yaw":0},
+  {"id":"ringfoot_npc0","place":"ringfoot","kind":"npc","pos":[8.5,90.9,422.2],"yaw":0},
   {"id":"lanternport_npc0","place":"lanternport","kind":"npc","pos":[391.4,4.2,2565.7],"yaw":0},
   {"id":"lanternport_soup1","place":"lanternport","kind":"soup","pos":[246.4,4.2,2591.4],"yaw":1.4},
   {"id":"lanternport_npc2","place":"lanternport","kind":"npc","pos":[252.4,4.2,2589.7],"yaw":1.4},

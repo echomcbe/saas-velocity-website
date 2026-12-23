@@ -43,6 +43,9 @@ export const Show = {
     if (mine) { const f = this.feel(o.from); this.hitstop((o.finisher ? 0.14 : o.crit ? 0.085 : o.heavy ? 0.072 : 0.042) * f.stop); if (o.heavy || o.crit || f.shake > 1.5) this.shake((o.finisher ? 0.7 : o.heavy ? 0.24 : 0.16) * f.shake, 0.2); } else if (hurts) { this.hitstop(o.heavy ? 0.08 : 0.05); this.shake(o.heavy ? 0.5 : 0.25, 0.25); }
   },
 
+  /** A blow slides off a shell: a pale spark, a dull ring, no number, and the one who struck is pushed back a little. */
+  bounce(to, o, from) { if (o.tick || o.dot) return; const p = this.point(to, o.kx, o.kz, W); this.g.fx?.burst?.(p, { cls: 'light', size: 0.55, power: 0.35, ground: false }); if (!(this._bounceT > this.time)) { this._bounceT = this.time + 0.35; this.sound('shell_hold', to, 0.5); } if (from?.fight?.r.mercy && Math.hypot(from.pos.x - to.pos.x, from.pos.z - to.pos.z) < 4 + (to.radius || 1)) { from.fight.push.x -= o.kx * 5; from.fight.push.z -= o.kz * 5; } },
+
   // ======== time: hit-stop and slow moments ========
   hitstop(t) { this.stopT = Math.max(this.stopT, Math.min(0.15, t)); },
   slow(k, t) { if (this.g.settings?.v.reducedMotion) t *= 0.5; if (this.slowT <= 0 || k <= this.slowK) { this.slowK = k; this.slowT = Math.max(this.slowT, t); } },

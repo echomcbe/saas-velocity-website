@@ -1,6 +1,6 @@
 // Plays the scenes written in data/quests.json: talk, choices, small camera work, people acting, gifts. One scene at a time.
 //   "who: words"   "- the storyteller"   "> command"   {ask:[{t, say, set, take, ring, track}]}   {if, then, else}
-// Commands: fade black|in s|out s · hour h · wait s · sound name [far] · music mood · cinema on|off · title [end|nights|act n] · play prologue|finale · place player anchor · anim who name
+// Commands: fade black|in s|out s · hour h · wait s · sound name [far] · music mood · cinema on|off · title [end|nights|act n] · play prologue|finale · piece recipe number · place player anchor · anim who name
 //   cam close|two|low|wide|pan|boss|over|hold target [target] [seconds] · give item [n] · take item [n] · ring id [level] · gate cls · fx cls target · fx quake · fx release · walk who anchor · face who target
 import * as THREE from 'three';
 import { check, fill } from './when.js';
@@ -53,6 +53,7 @@ export class Scenes {
       case 'give': S.give(a, num(b, 1)); break;
       case 'take': S.take(a, num(b, 1)); break;
       case 'ring': S.giveRing(a, num(b, 0)); break;
+      case 'piece': S.piece(a, num(b, 0)); break;
       case 'gate': S.light(a); break;
       case 'fx': this.fx(a, b); break;
       default: console.warn('unknown scene command: ' + k);

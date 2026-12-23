@@ -90,6 +90,16 @@ export class Placer {
     return c.seal(this);
   }
 
+  /** Where the things to pick grow in one 32 m square, or null. The grass asks too and stays short there, so that they are easy to see. */
+  patch(layer, cx, cz) {
+    const M = this.patches || (this.patches = new Map()), key = layer + cx + ',' + cz; let out = M.get(key); if (out !== undefined) return out; out = null; if (M.size > 3000) M.clear();
+    const r = rng(h32(cx, cz, layer === 'g' ? 21 : layer === 'c' ? 22 : 23)), st = this.site, x0 = cx * SMALL, z0 = cz * SMALL, go = r(), pick = r(), cnt = r(); if (go > 0.42) { M.set(key, null); return null; } const isle = layer === 'i' ? Y.ISLES.filter((I) => Math.abs(I.x - x0 - SMALL / 2) < SMALL / 2 + I.r && Math.abs(I.z - z0 - SMALL / 2) < SMALL / 2 + I.r) : null;
+    const look = (x, z, o) => { if (layer === 'g') { st.at(x, z, o); o.free = st.freeAt(x, z, true); return true; } if (layer === 'c') return st.under(x, z, o); for (const I of isle) if (st.isle(I, x, z, o)) return true; return false; }, tab = (s, q) => T[layer === 'c' ? 'hollow_floor' : q < s.mix ? s.reg2 : s.reg] || T.goldgrass;
+    for (let t = 0; t < 7; t++) { const x = x0 + (0.14 + 0.72 * r()) * SMALL, z = z0 + (0.14 + 0.72 * r()) * SMALL; if (!look(x, z, S) || S.heat > 0.5) continue; const E = tab(S, 0.5), fresh = S.water > 0.5 || (E.wade && S.depth > -1), wet = S.depth > 0.35; let L = fresh && S.depth > -0.95 ? COAST.fresh : wet || (S.y < 1.7 && layer === 'g' && !E.wade) ? COAST.gather : E.gather, k = L[Math.floor(pick * L.length)], K = KINDS[k]; if (L === COAST.fresh && (S.snow > 0.4 || E.hot)) continue;
+      if (K.under ? S.depth < 1 || S.depth > 9 : K.water === 'float' ? S.depth < 0.5 || S.depth > 2.4 : K.water ? Math.abs(S.depth + 0.25) > 0.75 : S.depth > -0.35) continue; if (S.free < 1.5 || S.road < 1.4 || S.st > 0.16 || (K.h > 2.4 && (S.forest > 0.6 || S.free < 4 || S.road < 3.5)) || (S.y < 2.2 && layer === 'g' && !K.water && !E.wade && k !== 'g_coconut')) continue; const n = K.h > 2.4 ? 1 + Math.floor(cnt * 2.4) : K.h > 0.95 ? 2 + Math.floor(cnt * 3) : 3 + Math.floor(cnt * 3), sp = K.h > 2.4 ? 4.6 : K.h > 0.95 ? 1.9 : 1.05; out = { k, x, z, n, sp, pick, R: K.water || K.h > 1.3 ? 0 : sp * Math.sqrt(n - 1) + 0.75 }; break; }
+    M.set(key, out); return out;
+  }
+
   /** Flowers, ferns, bushes, reeds, pebbles and things to pick, one 32 m square. */
   little(layer, cx, cz) {
     const c = new Cell(layer, cx, cz, SMALL), st = this.site, r = rng(h32(cx, cz, layer === 'g' ? 11 : layer === 'c' ? 12 : 13)), x0 = cx * SMALL, z0 = cz * SMALL, isle = layer === 'i' ? Y.ISLES.filter((I) => Math.abs(I.x - c.x) < SMALL / 2 + I.r && Math.abs(I.z - c.z) < SMALL / 2 + I.r) : null;
@@ -105,9 +115,8 @@ export class Placer {
       if (!k) continue; const K = KINDS[k]; if (K.h > 1.2 && K.type === 'plant' && !K.water && S.road < 1.6) continue; if (layer === 'c' && K.h > S.top - S.y - 0.3) continue; this.put(c, k, x, y, z, lerp(K.size[0], K.size[1], d) * scale, yaw, id, { tilt, sink: K.type === 'rock' ? 0.04 : S.st * (K.water ? 0.9 : 0.3) });
     }
     // one patch of something to pick in every second or third square
-    { const go = r(), pick = r(), cnt = r(); let done = false; for (let t = 0; t < 7; t++) { const x = x0 + (0.14 + 0.72 * r()) * SMALL, z = z0 + (0.14 + 0.72 * r()) * SMALL; if (done || go > 0.42 || !look(x, z, S) || S.heat > 0.5) continue; const E = tab(S, 0.5), fresh = S.water > 0.5 || (E.wade && S.depth > -1), wet = S.depth > 0.35; let L = fresh && S.depth > -0.95 ? COAST.fresh : wet || (S.y < 1.7 && layer === 'g' && !E.wade) ? COAST.gather : E.gather, k = L[Math.floor(pick * L.length)], K = KINDS[k]; if (L === COAST.fresh && (S.snow > 0.4 || E.hot)) continue;
-      if (K.under ? S.depth < 1 || S.depth > 9 : K.water === 'float' ? S.depth < 0.5 || S.depth > 2.4 : K.water ? Math.abs(S.depth + 0.25) > 0.75 : S.depth > -0.35) continue; if (S.free < 1.5 || S.road < 1.4 || S.st > 0.16 || (K.h > 2.4 && (S.forest > 0.6 || S.free < 4 || S.road < 3.5)) || (S.y < 2.2 && layer === 'g' && !K.water && !E.wade && k !== 'g_coconut')) continue; done = true; const n = K.h > 2.4 ? 1 + Math.floor(cnt * 2.4) : K.h > 0.95 ? 2 + Math.floor(cnt * 3) : 3 + Math.floor(cnt * 3), sp = K.h > 2.4 ? 4.6 : K.h > 0.95 ? 1.9 : 1.05;
-      for (let i = 0; i < n; i++) { const an = i * 2.4 + pick * 9, q = sp * Math.sqrt(i) * (0.9 + 0.25 * r()), px = x + Math.sin(an) * q, pz = z + Math.cos(an) * q, s = lerp(K.size[0], K.size[1], r()), yaw = r() * TAU; if (!look(px, pz, Q) || Q.st > 0.22 || Q.road < 1 || Q.free < 1 || (K.under ? Q.depth < 0.8 : K.water === 'float' ? Q.depth < 0.4 : K.water ? Q.depth > 0.5 : Q.depth > -0.25)) continue; const fl = K.water === 'float'; const R = span(K) * 0.8 * s; c.list = c.list.filter((w) => (w.x - px) ** 2 + (w.z - pz) ** 2 > R * R); this.put(c, k, px, fl ? Q.water : Q.y, pz, s, yaw, 1000 + i, { n: Q, tilt: fl ? 0 : K.h > 2 ? 0.15 : 0.7, sink: fl ? 0 : 0.03 + Q.st * 0.4 }); } } }
+    const W = this.patch(layer, cx, cz); if (W) { const { k, pick, sp, n } = W, K = KINDS[k];
+      for (let i = 0; i < n; i++) { const an = i * 2.4 + pick * 9, q = sp * Math.sqrt(i) * (0.9 + 0.25 * r()), px = W.x + Math.sin(an) * q, pz = W.z + Math.cos(an) * q, s = lerp(K.size[0], K.size[1], r()), yaw = r() * TAU; if (!look(px, pz, Q) || Q.st > 0.22 || Q.road < 1 || Q.free < 1 || (K.under ? Q.depth < 0.8 : K.water === 'float' ? Q.depth < 0.4 : K.water ? Q.depth > 0.5 : Q.depth > -0.25)) continue; const fl = K.water === 'float'; const R = span(K) * 0.8 * s; c.list = c.list.filter((w) => (w.x - px) ** 2 + (w.z - pz) ** 2 > R * R); this.put(c, k, px, fl ? Q.water : Q.y, pz, s, yaw, 1000 + i, { n: Q, tilt: fl ? 0 : K.h > 2 ? 0.15 : 0.7, sink: fl ? 0 : 0.03 + Q.st * 0.4 }); } }
     return c.seal(this);
   }
 }

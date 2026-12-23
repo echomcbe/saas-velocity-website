@@ -41,7 +41,7 @@ export class Ground {
   _joint(k, j, i, m) {
     const an = this.an, P = an.P, D = an.D; h.copy(k.dir[j]).applyQuaternion(D[i]).applyQuaternion(an.Gq); const l = h.length() || 1; h.addScaledVector(c.copy(k.out[j]).applyQuaternion(an.Gq), l); h.y = 0; if (h.lengthSq() < 1e-8) return; h.normalize();
     let th = this._need(i); if (k.face && j < m - 1 && m < 9) { let t = 0; for (const f of k.face) t = Math.max(t, this._need(f)); th = Math.max(th, t / (m - 1 - j)); } else { if (k.face && j === m - 1) for (const f of k.face) if (f !== i) th = Math.max(th, this._need(f)); if (m > 2 && j < m - 1) th = Math.max(th, this._need(k.J[j + 1])); }
-    if (th > 2e-3) this._turn(i, Math.min(th, 1.2));
+    if (th > 2e-3) this._turn(i, Math.min(th, k.face ? 0.7 : 1.2));
     if (j === 0 && k.fan && this.rad[i] > 0.25 * an.rig.H) { let lo = -0.03 * this.rad[i], side = 0; b.set(h.z, 0, -h.x); for (const e of this.ext[i]) { a.copy(e).applyQuaternion(D[i]).add(P[i]); an.gMul(a); const y = a.y - this.at(a.z); if (y < lo) { lo = y; side = (a.x - pv.x) * b.x + (a.z - pv.z) * b.z; } } if (side) { h.copy(b).multiplyScalar(Math.sign(side)); th = this._need(i); if (th > 2e-3) this._turn(i, Math.min(th, 1.4)); } } // a wide fan on its edge rolls flat
   }
   /** Turns joint i and all that hangs on it upwards along h. */

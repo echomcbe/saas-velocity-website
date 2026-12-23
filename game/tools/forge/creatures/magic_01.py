@@ -10,8 +10,47 @@ Colour: 60 midnight violet (dark back, warm mauve belly), 30 old gold (gilded sk
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
 import kit
-from forge import _prim as kit_prim
+from forge import _prim as kit_prim, _fieldn as forge_fieldn
 from numba import njit, prange
+import forge, math
+
+# Which muscles matter near a point, judged against the surface as it is at that step (after carving). forge._near compares with the uncarved
+# solid, so folds that sit inside a carved bowl vanish in some blocks and leave little square pits (dark specks in the ears).
+@njit(fastmath=True)
+def _keep(A, x, y, z, rho, out):
+    d = 1e9; x = abs(x); m = 0
+    for i in range(A.shape[0]):
+        e = kit_prim(A, i, x, y, z); k = A[i, 20]
+        if A[i, 21] > 0:
+            if e < d + k + 2.6 * rho: out[m] = i; m += 1
+            if e < d + k: h = max(k - abs(d - e), 0.) / k; d = min(d, e) - h * h * k * .25
+        else:
+            e = -e
+            if e > d - k - 2.6 * rho: out[m] = i; m += 1
+            if e > d - k: h = max(k - abs(d - e), 0.) / k; d = max(d, e) + h * h * k * .25
+    return m
+@njit(parallel=True, fastmath=True)
+def _cells(A, P, od, st):
+    o = np.empty(P.shape[0], np.float32)
+    for c in prange(len(st) - 1):
+        a0 = a1 = a2 = 1e9; b0 = b1 = b2 = -1e9; L = np.empty(A.shape[0], np.int64)
+        for q in range(st[c], st[c + 1]): p = P[od[q]]; x = abs(p[0]); a0 = min(a0, x); b0 = max(b0, x); a1 = min(a1, p[1]); b1 = max(b1, p[1]); a2 = min(a2, p[2]); b2 = max(b2, p[2])
+        m = _keep(A, (a0 + b0) / 2, (a1 + b1) / 2, (a2 + b2) / 2, .5 * math.sqrt((b0 - a0) ** 2 + (b1 - a1) ** 2 + (b2 - a2) ** 2) + 1e-4, L)
+        for q in range(st[c], st[c + 1]): i = od[q]; o[i] = forge_fieldn(A, L, m, P[i, 0], P[i, 1], P[i, 2])
+    return o
+@njit(parallel=True, fastmath=True)
+def _blocks(A, lo, n, s):
+    G = np.full((n[0], n[1], n[2]), 1., np.float32); B = 8; rho = B * s * .5 * 1.7321
+    for bi in prange((n[0] + B - 1) // B):
+        L = np.empty(A.shape[0], np.int64)
+        for bj in range((n[1] + B - 1) // B):
+            for bk in range((n[2] + B - 1) // B):
+                x, y, z = lo[0] + (bi * B + 3.5) * s, lo[1] + (bj * B + 3.5) * s, lo[2] + (bk * B + 3.5) * s; m = _keep(A, x, y, z, rho, L); d = forge_fieldn(A, L, m, x, y, z); far = abs(d) > B * s * 1.35
+                for i in range(bi * B, min(n[0], bi * B + B)):
+                    for j in range(bj * B, min(n[1], bj * B + B)):
+                        for k in range(bk * B, min(n[2], bk * B + B)): G[i, j, k] = d if far else forge_fieldn(A, L, m, lo[0] + i * s, lo[1] + j * s, lo[2] + k * s)
+    return G
+forge._field_cells, forge.grid = _cells, _blocks
 GLOW = '#7a5ad0'
 K = Beast('magic_01'); b = K.b; B = b.bone; H = K.H = 1.06
 GOLD = '#e3a23a'
@@ -166,7 +205,9 @@ def hug(p, d, L_, w, bone, pal, h0=.0025, h1=.0120, rib=.0016, lap=1., m=13):
         C.append(x); D.append(y); N.append(n)
     C, D, N = map(np.array, (C, D, N)); S = np.cross(D, N); W = PW(ts) * w; Q = (C[:, None] + S[:, None] * (W[:, None] * PX[None])[..., None]).reshape(-1, 3)
     for _ in range(4): Q = Q - grads(K.base, Q) * field(K.base, Q)[:, None]
-    G = grads(K.base, Q); T, X = np.repeat(ts, 9), np.tile(PX, m); ax_ = np.abs(X); lift = lerp(h0, h1, smooth(0, .9, T) ** lap); hh = lift * (1 - .22 * ax_ ** 2) + rib * np.exp(-(X / .16) ** 2) * smooth(1., .8, T); hh = np.where(ax_ > 1.01, -.004, hh); Q = Q + G * hh[:, None]; e = Q[-9:] + D[-1] * .003 - N[-1] * (h1 + .006); Q = np.vstack([Q, e]); T = np.r_[T, np.ones(9)]; ax_ = np.r_[ax_, np.ones(9)]; f = []
+    G = grads(K.base, Q); B_ = np.stack([PX * 0 + 1, PX, PX ** 2], 1); B_ = B_ @ np.linalg.pinv(B_)  # iron out creases of the skin below: every petal is one clean curve across
+    def iron(q): q = np.einsum('ab,tbk->tak', B_, q.reshape(m, 9, 3)); q[1:-1] = q[1:-1] * .5 + (q[:-2] + q[2:]) * .25; return q.reshape(-1, 3)
+    Q, G = iron(Q), unit3(iron(G)); T, X = np.repeat(ts, 9), np.tile(PX, m); ax_ = np.abs(X); lift = lerp(h0, h1, smooth(0, .9, T) ** lap); hh = lift * (1 - .22 * ax_ ** 2) + rib * np.exp(-(X / .16) ** 2) * smooth(1., .8, T); hh = np.where(ax_ > 1.01, -.004, hh); Q = Q + G * hh[:, None]; e = Q[-9:] + D[-1] * .003 - N[-1] * (h1 + .006); Q = np.vstack([Q, e]); T = np.r_[T, np.ones(9)]; ax_ = np.r_[ax_, np.ones(9)]; f = []
     for i in range(m):
         for j in range(8): a, c = i * 9 + j, (i + 1) * 9 + j; f += [[a, a + 1, c], [a + 1, c + 1, c]]
     f = np.array(f); q = Q[f[m * 4]]; f = f if np.dot(np.cross(q[1] - q[0], q[2] - q[0]), N[m // 2]) > 0 else f[:, ::-1]; K.parts.append(((Q, f, np.c_[np.clip(T, 0, 1) + 2 * K.T(pal), np.clip(ax_, 0, 1)]), 8, bone, not mid))
@@ -187,9 +228,10 @@ for s_, L_, fill, h1, pal, off in [(.000, .056, .54, .0150, 'seed', .5), (.036, 
         if np.sin(a) < .03: rd[0] = 0
         p, n = K.hit(C0, rd); p, d, n = walk(p, -ax + rd * .4, s_ * k); mid = walk(p, d, L_ * k * .4)[0]
         if np.sin(a) < .03: p[0] = d[0] = mid[0] = 0
+        elif g > .5: d = unit(d + V((.05 if off else .26) * smooth(.5, 1., g), 0, 0)); mid = walk(p, d, L_ * k * .4)[0]  # the breast petals fan out instead of leaning into each other
         row.append((p, d, k, mid))
     X = np.array([q[3] for q in row]); X = np.vstack([X[0] * V(-1, 1, 1) if off else X[1] * V(-1, 1, 1), X, X[-1] * V(-1, 1, 1) if off else X[-2] * V(-1, 1, 1)]); gap = np.linalg.norm(np.diff(X, axis=0), axis=1)
-    for i, (p, d, k, _) in enumerate(row): hug(p, d, L_ * k, (gap[i] + gap[i + 1]) / 2 * fill, 'chest', pal, .0025, h1)
+    for i, (p, d, k, _) in enumerate(row): hug(p, d, L_ * k, (gap[i] + gap[i + 1]) / 2 * fill, 'chest', pal, .0025 + .0022 * (i % 2), h1 + .0030 * (i % 2))
 # spine: a calm row of small petals from collar to tail
 SP = catmull([V(0, .98, .10), SPI, HIP + V(0, 0, -.06), TC[1]], 60)
 def posed(v): w = softw(v); return sum(w[:, i:i + 1] * ((v - AT[n]) @ world(n).T + where(n)) for i, n in enumerate(BN()[0]))
@@ -280,11 +322,11 @@ def belly(A, N):
     return np.clip(np.maximum.reduce([dn, inn, fr]), 0, 1) * smooth(.16, .44, y)
 def m_nose(A, N, q, P): y = q[:, 1]; w = .0262 * np.clip((y + .0510) / .030, 0, 1) ** .62; return smooth(.0016, -.0016, np.abs(q[:, 0]) - w) * smooth(-.0085, -.0125, y) * (q[:, 2] > .285), '#94506f', 0.  # a small flat triangle
 def m_socks(A, N, q, P): return smooth(.40, .15, A[:, 1]) * .92, '#1f1540', 0.
-MK = [m_socks, K.m_head('#8d6fae', (.040, -.078, .270), (.085, .062, .085), .5), K.m_head('#7a5c9c', (0, -.13, .22), (.09, .05, .10), .5), K.m_head('#20143f', (.105, .030, .215), (.105, .062, .10), .45),
+MK = [m_socks, K.m_head('#8d6fae', (.040, -.078, .270), (.085, .062, .085), .5), K.m_head('#7a5c9c', (0, -.13, .22), (.09, .05, .10), .5), K.m_head('#20143f', (.105, .030, .215), (.105, .062, .10), .32),
       m_earin, m_earveins, m_earrim, m_earback, m_wing, m_wingline, m_nemes, m_bands, m_nose,
       stroke(KOHL, S_([ec(1.12, .42), ec(1.42, .48), ec(1.75, .52), ec(2.10, .50)]), .0090, [1, .8, .4, .02]), stroke(KOHL, S_([ec(-1.02, -.34), ec(-1.14, -.62), ec(-1.10, -.92)]), .0060, [1, .7, .05]),
-      stroke(GOLD, S_([ec(-.42, 1.08), ec(.05, 1.22), ec(.60, 1.24), ec(1.15, 1.08), ec(1.60, .80)]), .0060, [.05, .9, 1, .6, .02]), stroke(GOLD, S_([(0, .070), (0, .045), (0, .018), (0, .002)]), .0050, [.9, .8, .5, .02]),
-      stroke(GOLD, S_([ec(.22, -.84), ec(.22, -1.16), ec(.28, -1.52)]), .0060, [.7, 1, .02]), stroke(GOLD, S_([ec(.24, -.86), ec(.72, -1.10), ec(1.25, -1.30), ec(1.80, -1.34), ec(2.24, -1.18), ec(2.40, -.92), ec(2.20, -.74), ec(1.98, -.84), ec(2.03, -1.00)]), .0055, [.6, 1, 1, .9, .8, .7, .6, .3])]
+      stroke(GOLD, S_([ec(.16, 1.24), ec(.55, 1.30), ec(1.00, 1.20), ec(1.45, .96), ec(1.75, .70)]), .0060, [.05, .9, 1, .6, .02]), stroke(GOLD, S_([(0, .070), (0, .045), (0, .018), (0, .002)]), .0050, [.9, .8, .5, .02]),
+      stroke(GOLD, S_([ec(.30, -1.06), ec(.80, -1.20), ec(1.30, -1.32), ec(1.80, -1.34), ec(2.24, -1.18), ec(2.40, -.92), ec(2.20, -.74), ec(1.98, -.84), ec(2.03, -1.00)]), .0060, [.02, .7, 1, 1, .95, .85, .75, .6, .3])]
 bl = lambda z0, z1: [K.hit(V(0, .92, lerp(z0, z1, t)), V(0, -1, .55 * smooth(.25, .5, lerp(z0, z1, t))), .5)[0] for t in np.linspace(0, 1, 5)]
 MK += [stroke(GOLD, bl(z0, z0 - l_), w_, [.03, .75, 1, .7, .03]) for z0, l_, w_ in ((.262, .125, .0165), (.118, .100, .0135), (.003, .080, .0110), (-.090, .064, .0088), (-.166, .050, .0070))]
 MK += [K.m_dots('#1c1138', [(.030 + .015 * i, -.052 - .012 * j - .002 * i, .312 - .010 * i) for j in range(3) for i in range(3)], .0032, head=True)]

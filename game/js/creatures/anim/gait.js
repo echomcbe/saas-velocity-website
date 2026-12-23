@@ -34,7 +34,7 @@ export class Feet {
     else if (S.hop) g = fr < 0.35 && S.hop < 1 ? 'walk' : 'hop';
     else if (R.sprawl) g = on(0.75, 0.9, g === 'trot') ? 'trot' : 'walk';
     else { const heavy = S.weight > 0.8; if (on(S.gallopAt * 0.88, S.gallopAt, g === 'gallop' || g === 'bound') && !S.noGallop) g = S.bound ? 'bound' : 'gallop'; else if (on(0.6, 0.72, g !== 'walk')) g = heavy || S.noGallop ? 'amble' : 'trot'; else g = 'walk'; }
-    if (an.force?.gait) g = an.force.gait; this.gait = g; const G = GAITS[g], long = { gallop: 1.25, bound: 1.3, hop: 1.3 }[g] || 1;
+    if (an.force?.gait) g = an.force.gait; this.gait = g; const G = GAITS[g], long = g === 'gallop' ? 1.25 : g === 'bound' || g === 'hop' ? 1.3 : 1;
     let stride = (R.plan === 'bug' ? 1.15 : 2.35) * L * Math.pow(Math.max(0.02, fr * fr), 0.3) * S.stride * long; stride = Math.max(stride, 0.55 * L); let f = v / stride; const fmax = S.maxStep / Math.sqrt(Math.max(0.12, Lw)) * (R.plan === 'bug' ? 1.5 : 1); if (f > fmax) f = fmax; this.f = damp(this.f, f, 12, dt); let duty = lerp(G.duty, G.duty * 0.88, smooth(0.5, 2, fr)); const sweep = (R.plan === 'bug' ? 0.75 : R.sprawl ? 0.95 : 1.02) * L; duty = Math.min(duty, sweep * Math.max(this.f, 0.2) / Math.max(v, 0.05)); this.duty = damp(this.duty, clamp(duty, 0.14, 0.8), 10, dt); this.fr = fr;
     if (this.moving) this.phase = this.phase + this.f * dt; for (const l of this.legs) { l.off += (frac(G.off(l.d) - l.off + 0.5) - 0.5) * (this.moving ? 1 - Math.exp(-7 * dt) : 1); }
   }
@@ -69,7 +69,7 @@ export class Feet {
     this.legs.forEach((l) => {
       const d = l.d; an.toModel(l.w, l.pos); const st = R.stand; let up = 0, pitch = 0;
       if (l.mode === 'swing') { const s = l.s, big = this.moving && !l.idle; up = (big ? liftK * (d.back ? 1 : 1.12) : 0.1 * S.lift + 0.05) * st * Math.pow(Math.sin(PI * Math.pow(s, 0.82)), 1.15); pitch = big ? (d.back ? 0.95 : 1.15) * (0.55 + 0.6 * run) * smooth(0, 0.22, s) * (1 - smooth(0.42, 0.9, s)) - 0.2 * run * smooth(0.6, 0.86, s) * (1 - smooth(0.88, 1, s)) : 0.35 * Math.sin(PI * Math.min(1, s * 1.4)) * (s < 0.72 ? 1 : 0); if (big) pitch += 0.32 * (0.5 + run) * (1 - smooth(0, 0.3, s)); } else if (l.mode === 'plant' && this.moving) { const u = frac(this.phase - l.off) / this.duty; pitch = u < 1.2 ? 0.32 * (0.5 + run) * smooth(0.62, 1, u) : 0; }
-      if (R.plan === 'bug' || d.b.length === 2) pitch *= 0.15; l.pitch = damp(l.pitch, pitch, 40, dt); l.pos.y += up;
+      if (R.plan === 'bug' || d.b.length === 2) pitch *= 0.15; if (l.mode === 'swing' && l.pos.y > 0) { const k = 1 - 0.85 * clamp(l.pos.y / (0.3 * st)); up *= k; pitch *= 0.35 + 0.65 * k; } /* downhill the foot already comes from above */ l.pitch = damp(l.pitch, pitch, 40, dt); l.pos.y += up;
     });
   }
   _land(l, i, power) { const an = this.an; if (an.onFoot && an.time > 0.1) { try { an.onFoot(i, l.w, power * an.style.weight * (0.4 + 0.6 * smooth(0.3, 2, this.fr)), this.gait); } catch (e) { /* listener's problem */ } } if (this.moving) an.jolt.kick(-0.5 * an.style.weight * an.style.weight * (l.d.row === 0 ? 1 : 0.6)); }
@@ -112,9 +112,11 @@ export class Feet {
   endP = V();
   /** The classic knee: two bones, one target, bending in the plane with normal n. */
   _two(l, A, T, n, l1, l2) {
-    const an = this.an, b = l.d.b, D = an.D, P = an.P, w = a5.subVectors(T, A); let d = Math.max(1e-4, w.length()); const m = l1 + l2, lo = Math.abs(l1 - l2) * 1.05 + 0.002; l.dist = d; l.max = m; w.multiplyScalar(1 / d); const s0 = m * 0.94, sr = m * 0.055; if (d > s0) d = s0 + sr * (1 - Math.exp(-(d - s0) / sr)); if (d < lo) d = lo;
+    const an = this.an, b = l.d.b, D = an.D, P = an.P, w = a5.subVectors(T, A), m = l1 + l2; if (l.mode === 'swing' && !(l.carry > 0.5) && !l.free) { // a swinging leg folds only so far
+      const near = 0.72 * m, q = w.length(); if (q < near) w.addScaledVector(K1.set(0, -1, 0).applyQuaternion(an.GqI), Math.min(near * 0.9 * (1 - smooth(0, near, q)), Math.max(0, (l.pos.y - an.floor.at(l.pos.z)) * 0.75))); } // never into the ground
+    let d = Math.max(1e-4, w.length()); const lo = Math.abs(l1 - l2) * 1.05 + 0.002; l.dist = d; l.max = m; w.multiplyScalar(1 / d); const s0 = m * 0.94, sr = m * 0.055; if (d > s0) d = s0 + sr * (1 - Math.exp(-(d - s0) / sr)); if (d < lo) d = lo;
     if (l.dir && d < 0.24 * m) { const k = smooth(0.02 * m, 0.24 * m, d); w.multiplyScalar(k).addScaledVector(l.dir, 1 - k); if (w.lengthSq() < 1e-6) w.copy(l.dir); w.normalize(); } // passing close to the hip the leg keeps its direction
-    if (l.dir && l.carry > 0.02 && an.time - l.seen < 0.1) toward(l.dir, w, 36 * this.dt); (l.dir ||= V()).copy(w); // a carried leg swings round, it never jumps
+    if (l.dir && (l.carry > 0.02 || (l.mode === 'swing' && Math.abs(an.floor.gk) > 0.04)) && an.time - l.seen < 0.1) toward(l.dir, w, 36 * this.dt); (l.dir ||= V()).copy(w); // a carried leg swings round, it never jumps
     n.addScaledVector(w, -n.dot(w)); if (n.lengthSq() < 1e-6) n.set(1, 0, 0).addScaledVector(w, -w.x); n.normalize(); if (l.nn && l.carry > 0.02 && an.time - l.seen < 0.1) { toward(l.nn, n, 30 * this.dt); n.addScaledVector(w, -n.dot(w)).normalize(); } (l.nn ||= V()).copy(n); l.seen = an.time; const ca = clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1), sa = Math.sqrt(1 - ca * ca), p = a6.crossVectors(n, w); const K = P[b[1]].copy(A).addScaledVector(w, l1 * ca).addScaledVector(p, l1 * sa);
     if (!an.lite && this.air < 0.25 && !an.floats) { // a knee never dips under the floor: the leg turns about the line hip to foot, outwards when in doubt
       const u = a7.set(0, 1, 0).applyQuaternion(an.GqI), y = K.dot(u) + an.Gt.y, r = 0.035 * an.rig.H, h = l1 * sa; let t = 0;

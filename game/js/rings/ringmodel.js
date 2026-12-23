@@ -29,9 +29,12 @@ function piece(key, make, detail = 1) { let e = cache.get(key); if (e) { cache.d
 /** What the smith leaves behind: a bright seam round the inside that grows with every step, a fine engraved lip, one gold nail for every step, a set stone at 3 and at 5. */
 const SEAM = ['#ffd9a0', '#ffd9a0', '#ffd27a', '#ffc85a', '#ffdc8a', '#fff0c0'];
 function smithMarks(j, n, col) {
-  const R = 0.795, z = 0.052 + n * 0.006; j.tube(arc(R - 0.004, 0, TAU), { closed: true, r: 0.007 + n * 0.0016, n: 120, k: 5, s: S.lamp, c: mix(col, SEAM[n], 0.55), g: 0.35 + n * 0.22 });
-  for (const s of [-1, 1]) { j.tube(arc(R + 0.004, 0, TAU, s * z), { closed: true, r: 0.0085, n: 110, k: 5, s: S.gold }); if (n > 1) j.tube((t) => { const a = t * TAU, q = a * (12 + n * 6); return [(R + 0.002) * Math.cos(a), (R + 0.002) * Math.sin(a), s * (z - 0.021 + 0.0075 * Math.sin(q))]; }, { closed: true, r: 0.0042, n: 60 * n + 130, k: 4, s: S.gold, c: '#ffe7ae' }); }
-  for (let i = 0; i < n; i++) { const a = -PI / 2 + (i - (n - 1) / 2) * 0.17, big = i === 2 || i === 4; j.in(at(a, R - 0.006, 0), () => j.in(M().rx(PI), () => { if (big) { j.in(M().rx(-PI / 2).t(0, 0, 0.004), () => j.set(0.026, { c: col, claws: 4, g: 0.35 })); } else j.lathe([[0.02, -0.004], [0.02, 0.006], [0.012, 0.016], [0, 0.019]], { s: S.gold, n: 9 }); })); }
+  const R = 0.795, z = 0.062 + n * 0.004, W = 0.142; j.tube(arc(R - 0.004, 0, TAU), { closed: true, r: 0.008 + n * 0.002, n: 120, k: 5, s: S.lamp, c: mix(col, SEAM[n], 0.5), g: 0.4 + n * 0.24 });
+  for (const s of [-1, 1]) { // a gold lining that opens a little at both ends, so that it can be seen from the front
+    j.sheet(96, 5, (u, v) => { const a = u * TAU, k = v * v; return [(R + 0.034 * k) * Math.cos(a), (R + 0.034 * k) * Math.sin(a), s * (z + (W - z) * v)]; }, { s: S.gold, wrapU: true, e: n > 1 ? 14 : 0 });
+    j.tube(arc(R + 0.034, 0, TAU, s * W), { closed: true, r: 0.0105 + n * 0.0008, n: 120, k: 6, s: S.gold }); if (n > 2) j.tube((t) => { const a = t * TAU; return [(R + 0.02) * Math.cos(a), (R + 0.02) * Math.sin(a), s * (W - 0.03 + 0.009 * Math.sin(a * (10 + n * 6)))]; }, { closed: true, r: 0.0045, n: 60 * n + 130, k: 4, s: S.gold, c: '#fff0c0' }); if (n > 3) j.tube(arc(R + 0.006, 0, TAU, s * (z + 0.012)), { closed: true, r: 0.006, n: 110, k: 5, s: S.lamp, c: mix(col, SEAM[n], 0.5), g: 0.5 + (n - 3) * 0.3 });
+  }
+  for (const s of [1, -1]) for (let i = 0; i < n; i++) { const a = -PI / 2 + (i - (n - 1) / 2) * 0.19 * s, big = i === 2 || i === 4; j.in(M().t(Math.cos(a) * (R + 0.03), Math.sin(a) * (R + 0.03), s * (W + 0.006)).ry(s > 0 ? 0 : PI), () => { if (big) j.set(0.034, { c: col, claws: 5, g: 0.4 }); else j.ball([0.025, 0.025, 0.018], { s: S.gold, c: '#ffd98a', n: 6, k: 10 }); }); }
 }
 /** Where trinkets hang on a ring: at the very bottom, then left and right of it. */
 const HOOKS = [-PI / 2, -PI / 2 - 0.5, -PI / 2 + 0.5], RANK = { common: 0, fine: 1, rare: 2, legendary: 3 };

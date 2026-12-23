@@ -101,7 +101,9 @@ export class FX {
   /** something of the class falls out of the sky and lands on pos after `time` seconds. The landing itself is burst + shockwave, or land:true */
   drop(pos, { cls = 'light', time = 0.6, radius = 1.6, land = false } = {}) { const k = this.kit(cls), y = this.floorAt(pos.x, pos.y, pos.z), p = { x: pos.x, y, z: pos.z }; this.decals.add(k.hoop.tile, p.x, y, p.z, radius * 1.05, radius * 0.55, time * 1.1, { ...k.hoop, alpha: 0.7, grow: 1, fadeIn: 0.15, fadeOut: 0.85, inner: 0.6 }); fall(this, k, p, Math.max(0.2, time), Math.min(2.2, 0.35 + radius * 0.5), 0, land); }
 
-  trail(object, { cls = 'light', width = 0.35, time = 0.45, second = false, paint = null } = {}) { const k = this.kit(cls), P = paint || (second ? k.line2 : k.line); return this.trails.add(object, P, width, time); }
+  trail(object, { cls = 'light', width = 0.35, time = 0.45, second = false, paint = null } = {}) { const k = this.kit(cls), P = paint || (second ? k.line2 : k.line); const A = object?.isObject3D ? this.actorOf(object) : null, up = A ? (A.height || 1.8) * 0.42 : 0; return this.trails.add(A ? (v) => { object.getWorldPosition(v); v.y += up; } : object, P, width, time); }
+  /** the body that owns this root: its trail then flies at chest height, not along the floor */
+  actorOf(root) { const g = this.g, P = g.player; if (P?.root === root) return P; if (P?.body?.root === root) return P.body; const L = g.creatures?.list; if (Array.isArray(L)) for (const c of L) if (c.root === root) return c; return null; }
 
   /** the element lives around an actor until stop() or for `time` seconds. shield: a dome of the class. buff: rising rings. rage: a boss boils over. status: 'burn' 'soak' ... on the body */
   aura(actor, { cls = actor.cls || actor.data?.cls || 'light', strength = 1, feet = true, shield = false, buff = false, rage = false, status: name = null, time = 0 } = {}) {
@@ -138,7 +140,7 @@ export class FX {
   shake(amount = 0.4, time = 0.35) { this.shaker.add(amount, time); }
   flash(color = '#ffffff', amount = 0.35, time = 0.2) { const c = Array.isArray(color) ? color : PAL[color] ? pal(color).hot : new THREE.Color(color).toArray(); const calm = this.g.settings?.v?.reducedMotion; this.screen.add(c, Math.min(calm ? 0.14 : 0.8, amount), calm ? Math.max(0.35, time) : time, 0.35); }
   slowmo(scale = 0.25, time = 0.3) { if (!this.slow.length) this.baseScale = this.g.timeScale || 1; const s = Math.max(0.02, scale); this.slow.push({ s, t: time }); this.g.timeScale = Math.min(this.g.timeScale, s); }
-  light(pos, color, power = 1, time = 0.4) { const c = Array.isArray(color) ? color : PAL[color] ? pal(color).main : new THREE.Color(color).toArray(); return this.lights.add(pos, c, Math.min(2.4, power > 3 ? power / 6 : power), time); }
+  light(pos, color, power = 1, time = 0.4) { const c = Array.isArray(color) ? color : PAL[color] ? this.kit(color).light : new THREE.Color(color).toArray(); return this.lights.add(pos, c, Math.min(2.4, power > 3 ? power / 6 : power), time); }
   /** frozen after-image of an actor (or any Object3D) in the colours of a class */
   ghost(actor, { cls = 'electric', time = 0.4, strength = 1 } = {}) { const k = this.kit(cls); this.ghosts.add(actor.root || actor, k.dome.a, k.dome.b, time, Math.max(0.25, k.add), strength); }
   scale(actor) { const h = actor?.height || 1.8; return Math.min(2.6, Math.max(0.65, h / 2.2)); }

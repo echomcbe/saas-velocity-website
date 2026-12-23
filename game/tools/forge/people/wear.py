@@ -69,7 +69,7 @@ class Wear(Hair):
         return f
     # ---------------------------------------------------------------- garments
     def garment(s, m, paint, lo, hi, tris, res=.0042, tex=1., node='body', w=None, keep=None, mat='cloth', wd=.014, name=None):
-        P_ = s.solid(mat, m, lo, hi, res, tris, w or (lambda P: s.weigh(P, m.groups(P), m.gn, wd)), paint, tex, node, keep=keep); s.layers.append(m); return P_
+        P_ = s.solid(mat, m, lo, hi, res, tris, w or (lambda P: s.weigh(P, m.groups(P), m.gn, wd)), paint, tex, node, keep=keep); s.layers.append(s.dense); return P_
     def trousers(s, paint, ease=.0, r=(.086, .064, .050), y1=1.02, y0=.10, tris=2200, folds=1., flare=0., low=None, keep=None, knee=0.):
         b = s.b; m = Mix(.03); L = b['limb'] ** .7; B = Sdf(g='leg', k=.022); r0, r1, r2 = [q * L + ease for q in r]; B.cap(s.Hj + V(.002, -.005, -.004), s.K, r0, r1, .02); end = s.K + (s.A - s.K) * ((s.K[1] - y0) / (s.K[1] - s.A[1])); B.cap(s.K, end, r1, r2 + flare, .018); B.ell(s.K + V(0, .004, .012), [r1 * .92, .055, r1 * .92], .02); B.ell(lerp(s.K, s.A, .30) + V(.004, 0, -.018), [r1 * .85, .10, r1 * .85], .02)
         m.add(B, 'leg'); m.add(s.torso(ease + .004, .90, y1), 'hips', .035); m.also(s.leg_folds(s.K[1], .0045 * folds)); m.also(s.leg_folds(s.Hj[1] - .075, .0040 * folds, .030, .05, 5., 0.)); low and m.also(s.leg_folds(low, .0060 * folds, .024, .045, 7., 0.)); s.legm = m; X = s.legw + .13
@@ -82,7 +82,7 @@ class Wear(Hair):
         O = Sdf(g='bc', k=.012); O.slab(g(0, sole * .5, -.040), g(.004, sole * .5, .040), .047, .049, V(0, 1, 0), .30, .01); O.slab(g(.004, sole * .5, .040), g(.007, sole * .5, .108), .049, .0545 * toe, V(0, 1, 0), .27, .01); s.solef = O; fl = lambda P: P[:, 1] - 0.
         m.add(B, 'leg'); m.add(F, 'bc'); m.cut(lambda P: P[:, 1] - sole * .55, .003); O2 = lambda P: smax(O(np.c_[np.abs(P[:, 0]), P[:, 1:]]) - .004, np.maximum(-P[:, 1], P[:, 1] - sole), .004); m.add(O2, 'bc', .002)
         if cuff: U = Sdf(g='leg', k=.008); a, b_ = t, lerp(t, s.A, cuffh / np.linalg.norm(t - s.A)); U.cap(a, b_, r * L + cuff * .5, r * L + cuff, .006); lim = lambda P: smax(U(np.c_[np.abs(P[:, 0]), P[:, 1:]]), np.abs(P[:, 1] - (top - cuffh * .5)) - cuffh * .5, .008); m.add(lim, 'leg', .003)
-        m.also(s.leg_folds(ay + .055, .0042 * slouch, .022, .035, 8., 0.)); m.cut(lambda P: np.linalg.norm(np.c_[np.abs(P[:, 0]) - t[0], (P[:, 1] - top - .012) * 1.5, P[:, 2] - t[2]], axis=1) - r * L * .86, .006); s.bootm = m; s.bt = dict(top=top, sole=sole, g=g, cuffh=cuffh, cuff=cuff)
+        m.also(s.leg_folds(ay + .055, .0042 * slouch, .022, .035, 8., 0.)); m.cut(lambda P: np.linalg.norm(np.c_[np.abs(P[:, 0]) - t[0], (P[:, 1] - top - .012) * 1.5, P[:, 2] - t[2]], axis=1) - r * L * .86, .006); s.bt = dict(top=top, sole=sole, g=g, cuffh=cuffh, cuff=cuff)
         lo, hi = V(ax - .095, -.004, az - .115), V(ax + .115, top + .03, az + .205)
         for sg in (1, -1): a, b_ = lo * V(sg, 1, 1), hi * V(sg, 1, 1); s.garment(m, paint, np.minimum(a, b_), np.maximum(a, b_), tris // 2, .0036, tex)
     def footxy(s, P): ax, ay, az = s.A; yaw = np.radians(8); q = np.c_[np.abs(P[:, 0]) - ax, P[:, 1], P[:, 2] - az]; return q[:, 0] * np.cos(yaw) - q[:, 2] * np.sin(yaw), q[:, 1], q[:, 0] * np.sin(yaw) + q[:, 2] * np.cos(yaw)

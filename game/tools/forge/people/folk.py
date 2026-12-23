@@ -101,7 +101,7 @@ class Folk(Person):
         def patch(mat, T, A, r, bone, paint, aux=None, **k):
             nv, nu = T.shape; v = s.eyept(T.ravel(), A.ravel(), np.ravel(r) if np.ndim(r) else np.full(T.size, r)); f = g(nu, nv); n = unitn(v - s.ec); c = np.cross(v[f[0, 1]] - v[f[0, 0]], v[f[0, 2]] - v[f[0, 0]]); f = f if c @ n[f[0, 0]] > 0 else f[:, ::-1]; a, b = (np.zeros(T.size), np.zeros(T.size)) if aux is None else aux; s.both(mat, (v, f, a, b), bone, paint, **k)
         t, a = np.meshgrid(np.linspace(-1.35, 1.35, 15), np.linspace(-1.05, 1.05, 13)); patch('eye', t, a, R, 'eye', s.sclera_paint, tex=1.)
-        t, k = np.meshgrid(np.linspace(-1.04, 1.04, 17), np.r_[-.012, 0, .10, .3, .6, 1.]); up = s.lids(t)[0] - WIDE; A = up + np.radians(108) * np.maximum(k, 0); r = np.where(k < 0, R * .995, R + .0062); patch('skin', t, A, r, 'lids', s.lid_paint, (k.ravel(), t.ravel()), tex=2.3); s.parts[-1]['noao'] = s.parts[-2]['noao'] = True
+        t, k = np.meshgrid(np.linspace(-1.04, 1.04, 15), np.r_[-.012, 0, .06, .15, .27, .41, .56, .74, 1.]); up = s.lids(t)[0] - WIDE; A = up + np.radians(108) * np.maximum(k, 0); r = np.where(k < 0, R * .995, R + .0062); patch('skin', t, A, r, 'lids', s.lid_paint, (k.ravel(), t.ravel()), tex=2.3); s.parts[-1]['noao'] = s.parts[-2]['noao'] = True
         # skin around the eye: clean rings from the lid edge out to the socket, laid on the face
         rows, tv, t, an, top, C0, O = s.socket(s.shell, (0, .05, .14, .28, .46, .70, 1.0, 1.03), 1)
         rows = [s.eyept(t, an, R + .0015), s.eyept(t, an, R + .0075)] + [q + unitn(q - s.ec) * (.0018 * H * np.exp(-((u - .05) / .07) ** 2)) + grad(s.shell, q) * (.0001 + .0004 * smooth(.3, .7, u) - .0016 * (u > 1)) for q, u in zip(rows, tv)]; tv = [-.2, -.1, *tv]

@@ -92,5 +92,7 @@ export function solid(ps, bones, { cell, tris, heavy, part = 0, soft = 0.02 }) {
     const near = bones[best], L = []; for (let k = 0; k < names.length; k++) { const q = names[k], b = bones[q]; if (!b || !near) throw new Error('no bone ' + q); if (q !== best && b.parent !== best && near.parent !== q) continue; L.push([b.i, Math.pow(1 / (Math.max(0, D[k] - bd) + soft), 3)]); } L.sort((a, b) => b[1] - a[1]); let t = 0; for (let k = 0; k < Math.min(4, L.length); k++) t += L[k][1]; for (let k = 0; k < Math.min(4, L.length); k++) { B[i * 4 + k] = L[k][0]; W[i * 4 + k] = L[k][1] / t; }
     Q[i * 4] = part;
   }
-  return { P: Float32Array.from(P), N, B, W, A, Q, F: m.F };
+  // Two paws that touch in the rest pose must not stay glued together when they walk: drop the few faces that bridge them.
+  const leg = {}; for (const q of names) { const r = /^([hf])[abc]([LR])$/.exec(q); if (r) leg[bones[q].i] = r[1] + r[2]; } let F = m.F; if (Object.keys(leg).length) { const keep = [], of = (v) => leg[B[v * 4]]; for (let f = 0; f < F.length; f += 3) { const a = of(F[f]), b = of(F[f + 1]), c = of(F[f + 2]); if ((a && b && a !== b) || (b && c && b !== c) || (a && c && a !== c)) continue; keep.push(F[f], F[f + 1], F[f + 2]); } if (keep.length < F.length) F = F.constructor.from(keep); }
+  return { P: Float32Array.from(P), N, B, W, A, Q, F };
 }

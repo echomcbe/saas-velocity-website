@@ -5,6 +5,7 @@
 //   Everything about the rings is in data/recipes.json. The pieces that lie in the world are handed to world/places/finds.js, which shows them and lets you pick them up.
 import * as THREE from 'three';
 import { forgeScene, running } from './forgescene.js';
+import { applyVariant } from './variant.js';
 import { SPOTS } from '../world/layout.js';
 
 const HALL = SPOTS.find((s) => s.id === 'forge') || null, RAD = Math.PI / 180;
@@ -65,6 +66,6 @@ export class Forge {
   best() { return (this.recipes.find((r) => this.canForge(r.id).ok) || this.recipes.find((r) => this.have(r.id) >= r.of && !this.forged[r.id]) || this.recipes.find((r) => this.have(r.id) > 0 && !this.forged[r.id]))?.id; }
 
   /** A forged creature borrows the body of a relative and wears its own colours. */
-  paint(c) { const v = c?.data?.variant, i = c?.view?.info; if (!v || !i?.setTint || this.painted.has(i)) return; this.painted.add(i); i.setTint(v.tint, v.amount); if (v.glow) i.setGlow?.(v.shine ?? 0.4, v.glow); }
+  paint(c) { const v = c?.data?.variant, i = c?.view?.info; if (!v || !i || i.variant || this.painted.has(i)) return; this.painted.add(i); applyVariant(i, v); }
 }
 export const forgePieces = (g) => g.data.places?.pieces || [];

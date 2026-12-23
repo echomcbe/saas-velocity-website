@@ -1,7 +1,7 @@
-"""WATER 1, class lead. PLESIORA the plesiosaur, the Last of the Old Sea: a long-necked hunter of the ancient seas who raises the sea itself on her back.
+"""WATER 1, class lead. PLESIORA the plesiosaur, the Last of the Old Sea: a long-necked hunter of the ancient seas who carries the sea itself on its back.
 
-ONE IDEA: she flies under water on four great sails and strikes like a heron from a wave she carries with her: her neck is one half of a ring, the
-breaking wave that grows out of her spine is the other half. Calm, royal, patient, and dangerous the moment you come close.
+ONE IDEA: it flies under water on four great sails and strikes like a heron from a wave it carries along: its neck is one half of a ring, the
+breaking wave that grows out of its spine is the other half. Calm, royal, patient, very old, and still a hunter when it has to be.
 REAL ANIMAL: neck longer than the body (made longer and prouder), small wedge head with interlocking fish-trap teeth, broad turtle-like trunk with
 belly-rib plates, four wing-like flippers with many-jointed fingers (the beads in the fin rays), short tail with a fan. Dark back and pearl belly:
 the colouring of an open-sea ambush hunter.
@@ -126,12 +126,7 @@ K.sail(KR, 'keel', 'chest', False, 2, 5, th=.012, rb=0., sc=0., taper=.6); K.pal
 # foam claws along the breaking edge, each one hooks down into the ring
 K.pal('foam', ['#c9f3ea', '#eef8f0', '#fffdf4'], glow=(.05, .10))
 for i in range(11):
-    f = (i + .5) / 11; a = lerp(97, 38, f); L_ = lerp(.12, .24, f) * (1. if i % 2 else .72); p = pol(a, RR + .022); d = V(0, -np.cos(np.radians(a)), np.sin(np.radians(a))); inn = -V(0, np.sin(np.radians(a)), np.cos(np.radians(a))); K.hard2([p - d * .10 - inn * .030, p - d * .01 - inn * .012, p + d * L_ * .42 + inn * L_ * .06, p + d * L_ * .72 + inn * L_ * .28, p + d * L_ * .80 + inn * L_ * .66], np.array([.002, .015, .020, .014, .0012]) * (.7 + .5 * f), 'foam', 'wave2', False, up=(1, 0, 0), n=11, seg=7)
-# the pearl that closes the ring: it lies where the breaking tip meets the nape, held by the last claws
-K.pal('pearl', ['#f4f0e2'], glow=(.1, .2)); PC, PR = pol(37, RR - .072), .060
-def pearlpaint(t, u, P, N): w_ = N @ unit(V(0, .8, -.5)); f_ = .5 + .5 * np.sin(w_ * 5.2 + noise3(P, 9., 2) * 3); c = ramp(['#8fd6d6', '#d9f3ec', '#fbf4e4', '#ffffff'], .5 + .5 * w_); c = mix(c, X('#f3c3bd'), f_ * .30 * smooth(1., .2, np.abs(w_))); return c, t * 0, np.full(len(t), .24), c * .16
-u_, v_ = np.meshgrid(np.linspace(0, TAU, 25), np.linspace(0, np.pi, 14)); pv_ = np.c_[(np.sin(v_) * np.cos(u_)).ravel(), np.cos(v_).ravel(), (np.sin(v_) * np.sin(u_)).ravel()]; q_a = (np.arange(13)[:, None] * 25 + np.arange(24)).ravel(); pf_ = np.concatenate([np.c_[q_a, q_a + 1, q_a + 25], np.c_[q_a + 1, q_a + 26, q_a + 25]])
-K.parts.append(((PC + pv_ * PR, pf_, np.c_[v_.ravel() / np.pi * .98 + .01 + 2 * K.T('pearl'), u_.ravel() / TAU]), 8, 'wave2', False)); K.pals['pearl']['fn'] = pearlpaint
+    f = (i + .5) / 11; a = lerp(97, 45, f); L_ = lerp(.12, .20, f) * (1. if i % 2 else .72); p = pol(a, RR + .022); d = V(0, -np.cos(np.radians(a)), np.sin(np.radians(a))); inn = -V(0, np.sin(np.radians(a)), np.cos(np.radians(a))); K.hard2([p - d * .10 - inn * .030, p - d * .01 - inn * .012, p + d * L_ * .42 + inn * L_ * .06, p + d * L_ * .72 + inn * L_ * .28, p + d * L_ * .80 + inn * L_ * .66], np.array([.002, .015, .020, .014, .0012]) * (.7 + .5 * f), 'foam', 'wave2', False, up=(1, 0, 0), n=11, seg=7)
 # ------------------------------------------------ fan tail
 fo = C[0]; F_ = []; NF = 11
 for i in range(NF):

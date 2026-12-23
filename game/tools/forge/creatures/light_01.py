@@ -79,7 +79,7 @@ for q_, cs_, in_ in (('dawn0', ['#ffc04a', '#f79a22', '#dd7412', '#ee9c30', '#ff
 pal('sun', ['#ff9a1c', '#ffb52e', '#ffcb52', '#ffe08a'], '#ffe9a8', (.70, .55), .35); K.pals['sun'].update(dim=0., str=.25); pal('torch', ['#d8650c', '#f79a1c', '#ffc648', '#ffe695'], '#fff2c0', (.10, .85), .5)
 def ray(C, w, n, pl, bone, mirror=True, W=((0, .10, .28, .56, .80, 1), (.50, .84, 1., .70, .33, .01)), th=.46, m=9, back=True):
     C = catmull([V(*p) for p in C], m); t = np.linspace(0, 1, m); R = PchipInterpolator(*W)(t) * w; T = unit3(np.gradient(C, axis=0)); n = np.asarray(n, float); n = n if n.ndim > 1 else np.tile(n, (m, 1)); n = unit3(n - T * (n * T).sum(1, keepdims=True)); q = np.cross(T, n); v, sv, xv, f = [], [], [], []; o = 0
-    for X, sg in ((np.array([-1, -.52, 0, .52, 1]), 1), (np.array([1, 0, -1.]), -1))[:1 + back]:
+    for X, sg in ((np.array([-1, -.52, 0, .52, 1]), 1), (np.array([1., -1.]), -1))[:1 + bool(back)]:
         for x in X: z = (1 - abs(x) ** 2.0) if sg > 0 else -.45 * (1 - x * x); v.append(C + q * (R * x)[:, None] + n * (R * th * z)[:, None]); sv.append(t); xv.append(np.full(m, (x + 1) / 2))
         for i in range(len(X) - 1):
             for j in range(m - 1): a, d = (o + i) * m + j, (o + i + 1) * m + j; f += [[a, a + 1, d], [d, a + 1, d + 1]]
@@ -99,31 +99,33 @@ def cone(a, r, z=0.):
     r = r * .94; return D0 + rad(a) * r + V(0, 0, z + .06 - kz(a) * max(0, r - .20) ** 1.15 + .05 * smooth(2., 3., a))
 def up_(a): return unit(rad(a) * kz(a) + V(0, 0, 1))
 rn = np.random.default_rng(3); J = lambda k: rn.uniform(1 - k, 1 + k)
-def hair(a, zr, L_, w, pl, fwd=.16, back=None, sway=.10, split=.24, ks=(.86, .80, .66)):
+def hair(a, zr, L_, w, pl, fwd=.16, back=None, sway=.10, split=.24, ks=(.86, .80, .66), m=8, back_=False):
     """One lock that starts in the skin at angle a round the face, arches forward, then sweeps out, back and (on the cheeks) down."""
     back = np.interp(a, [0, .9, 1.8, 3.15], [.62, .40, .16, .06]) if back is None else back; mid = a < .01 or a > 3.14; r = rad(a); tn = V(np.cos(a), -np.sin(a), 0) * (0 if mid else sway); g = V(0, -.20 * np.sin(a), 0); p, n = K.hit(h(0, -.030, zr), r, .6); d_ = np.linalg.norm(p - h(0, -.030, zr)); p = p if d_ < .30 else h(0, -.030, zr) + r * .22   # under the jaw a lock starts at the throat, never down on the breast
-    clump([p - r * .03, p + (r * .30 + V(0, 0, fwd) + tn * .3) * L_, p + (r * .66 + V(0, 0, fwd * .7 - back * .3) + tn + g * .4) * L_, p + (r + V(0, 0, -back) + tn * .6 + g) * L_], w, unit(r * .35 + V(0, 0, 1)), pl, 'head', not mid, split * 1.25, (.82, .82, .66, .66) if mid else ks, 9, back=False)
+    clump([p - r * .03, p + (r * .30 + V(0, 0, fwd) + tn * .3) * L_, p + (r * .66 + V(0, 0, fwd * .7 - back * .3) + tn + g * .4) * L_, p + (r + V(0, 0, -back) + tn * .6 + g) * L_], w, unit(r * .35 + V(0, 0, 1)), pl, 'head', not mid, split * 1.25, (.82, .82, .66, .66) if mid else ks, m, back=back_)
 line0 = lambda a: np.interp(a, [0, .5, 1.1, 1.7, 2.4, 3.15], [.075, .050, .005, .000, .050, .110])   # the hairline: brow, temple, cheek, jaw, chin
 for r, (dz, L_, n_, w, pl_) in enumerate(((0, .15, 16, .019, 'dawn0'), (-.045, .23, 15, .024, 'dawn1'), (-.10, .30, 14, .029, 'dawn2'), (-.16, .38, 14, .026, 'dawn3'), (-.20, .47, 13, .029, 'dawn3'))):
     for i in range(n_ + 1):
         a = (i + .5 * (r % 2)) * np.pi / n_
         if a > 3.15: continue
         if (r < 2 and abs(a - .80) < (.15, .25)[r]) or (r > 2 and a > 2.45): continue
-        ear = 1 - (.66, .60, .10, 0, 0)[r] * np.exp(-((a - .84) / .27) ** 2); hair(a, line0(a) + dz, L_ * ear * J(.09) * np.interp(a, [0, 2.4, 3.15], [1.06, 1., .86]), w, pl_, sway=.15 * (1 if r % 2 else -.5), ks=(.84, .76) if r < 3 else (.88, .80, .64), fwd=.16 - .20 * (r == 2) * np.exp(-((a - .80) / .26) ** 2))
+        ear = 1 - (.66, .60, .10, 0, 0)[r] * np.exp(-((a - .84) / .27) ** 2); hair(a, line0(a) + dz, L_ * ear * J(.09) * np.interp(a, [0, 2.4, 3.15], [1.06, 1., .86]), w, pl_, sway=.15 * (1 if r % 2 else -.5), ks=(.84, .76) if r < 3 else (.88, .80, .64), fwd=.16 - .20 * (r == 2) * np.exp(-((a - .80) / .26) ** 2), m=7 if r < 2 else 8, back_=r > 0)
 # the sun: a slim corona that shines between the layers of the mane, twelve great rays and twelve small ones
 R0, SC = .455, K.hc + V(0, .050, -.085); sun_ = lambda a, r, z=0.: SC + rad(a) * r + V(0, 0, z - .22 * max(0, r - R0) - .035 - .115 * np.cos(a) * (np.cos(a) > 0))
 for i in range(12):
     for o_, k_, w_ in ((0, .0, .0150), (.13, .014, .0105)): a = i * np.pi / 12 + o_; ray([sun_(a + u * .42, R0 + k_ * np.sin(u * 3.1) + .030 * u ** 3) for u in (0, .25, .5, .75, 1)], w_, V(0, 0, 1), 'sun', 'head', W=((0, .2, .55, 1), (.2, .85, 1., .01)), th=.7, m=8)
 for i in range(13):
-    a = i * np.pi / 12; big = i % 2 == 0; L_ = (.34 if big else .19) * np.interp(a, [0, 1.6, 3.15], [1., .92, .62]); ray([sun_(a, R0 - .012), sun_(a, R0 + L_ * .35), sun_(a, R0 + L_ * .7), sun_(a, R0 + L_)], .036 if big else .024, V(0, .1, 1), 'sun', 'head', 0 < i < 12, W=((0, .10, .30, .65, 1), (1., .74, .52, .26, .01)), th=.30, m=9)
+    a = i * np.pi / 12; big = i % 2 == 0; L_ = (.34 if big else .19) * np.interp(a, [0, 1.6, 3.15], [1., .92, .62]); ray([sun_(a, R0 - .012), sun_(a, R0 + L_ * .35), sun_(a, R0 + L_ * .7), sun_(a, R0 + L_)], .036 if big else .024, V(0, .1, 1), 'sun', 'head', 0 < i < 12, W=((0, .10, .30, .65, 1), (1., .74, .52, .26, .06)), th=.30, m=9)
 for r, (r0, r1, z0, z1, n_, w, L_) in enumerate(((.20, .56, -.10, -.40, 9, .056, 'deep'), (.21, .47, -.18, -.54, 9, .054, 'great'), (.16, .33, -.26, -.62, 8, .050, 'mane'))):   # behind: three swept rows close the sun against the neck
     for i in range(n_ + 1):
         a = (i + .5 * (r % 2)) * np.pi / n_
         if a > 2.1: continue
-        q = lambda t, z: D0 + rad(a) * lerp(r0, r1, t) + V(0, 0, lerp(z0, z1, t) + z); clump([q(0, 0), q(.4, .05), q(.75, .05), q(1, .02) + V(0, -.05, 0) * (a > .3)], w, unit(rad(a) * .8 + V(0, 0, .35)), L_, 'head', a > .01, m=8, back=False)
+        q = lambda t, z: D0 + rad(a) * lerp(r0, r1, t) + V(0, 0, lerp(z0, z1, t) + z); clump([q(0, 0), q(.4, .05), q(.75, .05), q(1, .02) + V(0, -.05, 0) * (a > .3)], w, unit(rad(a) * .8 + V(0, 0, .35)), L_, 'head', a > .01, m=7)
 for r, (r0, z0, r1, y1, z1, r2, y2, z2, n_, w, L_) in enumerate(((.17, -.12, .27, -.03, -.30, .29, -.27, -.60, 9, .046, 'deep'), (.13, -.17, .20, -.07, -.38, .23, -.38, -.72, 9, .046, 'mane'), (.07, -.20, .12, -.12, -.42, .13, -.48, -.80, 6, .044, 'mane'))):   # nape: the mane falls from the crown onto the neck
     for i in range(n_ + 1):
         a = (i + .5 * (r % 2)) * 2.2 / n_; o = lambda k, y, z: D0 + rad(a) * k + V(0, y, z); clump([o(r0, 0, z0), o(lerp(r0, r1, .6), y1 * .3, lerp(z0, z1, .5)), o(r1, y1, z1), o(r2, y2 * J(.08), z2)], w, unit(rad(a) + V(0, .1, -.25)), L_, 'head', a > .01, m=8, back=False)
+for i in range(8):
+    a = i * 1.55 / 7; r = rad(a); clump([D0 + r * .20 + V(0, 0, -.09), D0 + r * .30 + V(0, .01, -.22), D0 + r * .30 + V(0, -.05, -.40), D0 + r * .26 + V(0, -.16, -.58) * J(.06)], .046, unit(r + V(0, .15, -.45)), 'dawn2', 'head', a > .01, m=7)   # crown to nape
 for y, z, d, L_ in ((-.066, -.040, (.95, .10, .02), .26), (-.084, -.050, (.95, -.06, .05), .29), (-.100, -.046, (.90, -.24, .10), .25)): p, n = K.hit(h(.02, y, Z + z), V(1, 0, .1), .3); d = unit(V(*d)); K.hard2([p - n * .004, p + d * L_ * .4 + V(0, .004, 0), p + d * L_ * .75 + V(0, -.004, -.015), p + d * L_ + V(0, -.03, -.05)], [.0024, .0019, .0012, .0002], 'whisk', 'head', n=9, seg=4)
 for i, (x, z, L_, w) in enumerate(((0, -.062, .110, .020), (.026, -.072, .120, .019), (.046, -.095, .115, .018), (.013, -.090, .150, .020), (.034, -.115, .150, .019), (.0, -.120, .180, .021), (.050, -.150, .120, .017), (.018, -.150, .175, .020), (.036, -.180, .130, .018))): p, n = K.hit(h(x * .8, -.165, Z - .13), V(x, -.040, z + .135), .3); q = p - n * .012; t = q + V(-q[0] * .55, -.66 * L_, -.30 * L_); w = w * .72; ray([q, lerp(q, t, .33) + n * .010, lerp(q, t, .70) + n * .006, t], w, unit(n * V(1, .3, 1) + V(0, 0, .15)), 'beard', 'jaw', x > 0, W=((0, .15, .45, .75, 1), (.6, 1., .86, .48, .01)), m=8)   # the small beard of an old king
 # ---- the mantle: rows of locks from the nape over shoulders and breast
@@ -165,11 +167,11 @@ def face(A, N, q, P):
     br = s_([(-.01, .016), (.050, .012), (.050, .040), (.040, .078), (.046, .115), (.086, .180), (.120, .250), (.0, .300), (-.01, .30)], .016); c_ = mix(c_, mix(X('#d58f35'), AMB, smooth(.03, .20, y)), br * .85)
     c_ = mix(c_, X('#fdeccb'), bl((.056, -.094, Z - .06), (.104, .076, .135), 1.25, .70)); c_ = mix(c_, X('#fbe2b2'), bl((.140, -.022, .24), (.066, .026, .10))); c_ = mix(c_, X('#f7dda8'), .8 * bl((.120, .098, .25), (.060, .022, .09)))
     c_ = mix(c_, X('#f8dca6'), bl((0, -.185, Z - .10), (.095, .066, .12)))
-    for pts, w0, w1 in (([tip(0), tuple(np.array(tip(0)) + (-.006, -.014, .035)), (.092, -.030, .345), (.094, -.044, .385)], .0095, .001), ([tip(IO), (.222, .046, .13), (.250, .030, .04)], .012, .001)): m, _ = head_lines.setdefault(pts[0], line(pts, w0, w1))(X3); c_ = mix(c_, UMB, m)
+    for pts, w0, w1 in (([tip(0), tuple(np.array(tip(0)) + (.004, -.020, .020)), (.106, -.040, .315), (.108, -.056, .365)], .0080, .001), ([tip(IO), (.222, .046, .13), (.250, .030, .04)], .012, .001)): m, _ = head_lines.setdefault(pts[0], line(pts, w0, w1))(X3); c_ = mix(c_, UMB, m)
     for i, (y0, n_) in enumerate(((-.062, 4), (-.082, 4), (-.102, 3))):
         for j in range(n_): d = np.linalg.norm(np.c_[y - (y0 - .003 * j), (z - (Z - .030 - .026 * j - .010 * (i % 2)))], axis=1); c_ = mix(c_, X('#7a4524'), smooth(.0062, .0040, d) * (x > .070))
     nose = s_([(-.01, .020), (.042, .022), (.076, .006), (.064, -.018), (.032, -.036), (.012, -.050), (-.01, -.052)], .005) * smooth(Z - .060, Z - .040, z); c_ = mix(c_, mix(X('#4c2a20'), X('#8c5e4c'), smooth(-.01, .03, y)), nose); ns = smooth(1.2, .8, np.linalg.norm((X3 - V(.044, -.018, Z + .022)) / V(.020, .013, .030), axis=1)); c_ = mix(c_, INK, ns)
-    ph = smooth(.0060, .0025, x) * smooth(-.046, -.052, y) * (y > -.15) * smooth(Z - .10, Z - .06, z); c_ = mix(c_, UMB, ph * .8); lw = lerp(.0022, .0068, smooth(.13, .27, z)); lip = smooth(lw + .0022, lw - .0018, np.abs(P[:, 1] - K.my(P)) / K.H) * smooth(.125, .150, z) * (x < .19); c_ = mix(c_, X('#4a1a10'), lip)
+    ph = smooth(.0060, .0025, x) * smooth(-.046, -.052, y) * (P[:, 1] > K.my(P)) * smooth(Z - .10, Z - .06, z); c_ = mix(c_, UMB, ph * .8); lw = lerp(.0022, .0068, smooth(.13, .27, z)); lip = smooth(lw + .0022, lw - .0018, np.abs(P[:, 1] - K.my(P)) / K.H) * smooth(.125, .150, z) * (x < .19); c_ = mix(c_, X('#4a1a10'), lip)
     er = np.linalg.norm((X3 - V(.226, .196, .04)) / V(.062, .076, .07), axis=1); fr = N[:, 2] > .15; c_ = mix(c_, X('#d98a3c'), smooth(1.05, .7, er) * fr); bk_ = smooth(1.75, 1.6, np.linalg.norm((X3 - V(.214, .186, .0)) / V(.064, .078, .06), axis=1)) * smooth(.0, -.25, N[:, 2]) * (y > .17); c_ = mix(c_, UMB, bk_)
     return on, c_, 0.
 head_lines = {}
@@ -191,13 +193,13 @@ def grass(A, N, q, P):
     return np.maximum(smooth(.09, -.09, x - w) * (w > .01), smooth(.17, .12, y)) * (y < .62), mix(X('#a9601c'), X('#e5a544'), smooth(.0, .40, y)), 0.
 def tone(A, N, q, P):
     """Living coat: warmer behind the thigh, on elbow and hock, a deeper line down the spine, the tail darkens toward its torch."""
-    r = lambda c_, k: np.linalg.norm((A - V(*c_)) / V(*k), axis=1); w = .20 * (noise3(P, 7., 3) - .5); a = np.maximum.reduce([.75 * smooth(1.2, .5, r((.20, .86, -L - .24), (.16, .30, .12)) + w), .8 * smooth(1.2, .4, r(tuple(r_[2]), (.09, .10, .09)) + w), .7 * smooth(1.2, .5, r(tuple(f_[1] + V(0, -.02, -.07)), (.10, .13, .08)) + w), .8 * smooth(.075, .0, A[:, 0]) * smooth(.35, .8, N[:, 1]) * (A[:, 2] > -L - .30), .9 * smooth(-.95, -1.7, A[:, 2])]); return a, X('#cf8a30'), 0.
+    r = lambda c_, k: np.linalg.norm((A - V(*c_)) / V(*k), axis=1); w = .20 * (noise3(P, 7., 3) - .5); a = np.maximum.reduce([.8 * smooth(1.25, .5, r((.20, .85, L + .06), (.22, .19, .24)) + w), .75 * smooth(1.2, .5, r((.20, .86, -L - .24), (.16, .30, .12)) + w), .8 * smooth(1.2, .4, r(tuple(r_[2]), (.09, .10, .09)) + w), .7 * smooth(1.2, .5, r(tuple(f_[1] + V(0, -.02, -.07)), (.10, .13, .08)) + w), .8 * smooth(.075, .0, A[:, 0]) * smooth(.35, .8, N[:, 1]) * (A[:, 2] > -L - .30), .9 * smooth(-.95, -1.7, A[:, 2])]); return a, X('#cf8a30'), 0.
 NL = catmull(K.nk + [K.hc + V(0, 0, -.12)], 40)
 def under(A, N, q, P):
     r = lambda c_, k: np.linalg.norm((A - c_) / V(*k), axis=1); m = np.maximum.reduce([smooth(1.03, .97, r(D0 + V(0, .01, -.13), (.33, .32, .21))) * (q[:, 2] < .02), smooth(.02, -.02, cKDTree(NL).query(A, workers=-1)[0] - .33) * (q[:, 2] < .14) * (q[:, 1] < -.205 - .25 * np.maximum(0, q[:, 2] - .05) + .3 * np.maximum(0, .05 - q[:, 2])), smooth(1.05, .95, r(V(0, 1.24, .62), (.42, .42, .36)))]); return m, X('#a04a0e'), 0.
 def fsize(P): return np.where(np.linalg.norm(P - K.hc, axis=1) < .60 * K.H, .014, .036) * np.where(P[:, 1] < .45, .8, 1.)
 def flow(P, n): hd = np.linalg.norm(P - K.hc, axis=1) < .60 * K.H; o = np.where((P[:, 1] < .62)[:, None], V(0, -1., .1), V(0, -.42, -1.)); return unit3(np.where(hd[:, None], (P - K.h(0, -.02, Z + .05)) * V(1, .8, 1) + V(0, .02, 0), o))
-K.coat('#cd8226', '#f2c87c', '#fdeccb', 'fur', .036, 1.25, tone=.20, gap=.36, sizef=fsize, flow=flow, mouthc='#4a150e', marks=[tone, under, flank, grass, face])
+K.coat('#cd8226', '#f2c87c', '#f8d9a0', 'fur', .036, 1.25, tone=.20, gap=.36, sizef=fsize, flow=flow, mouthc='#4a150e', marks=[tone, under, flank, grass, face])
 
 # ---------------------------------------------------------------- a slow king's walk: feet are solved so they truly stand on the ground
 heads = {q[0]: q[2] for q in b.bones}; par = {q[0]: q[1] for q in b.bones}
@@ -214,4 +216,4 @@ def step(leg, c_, z, y=0., heel=0., x=0.):
         p = dict(K.pose); p[B[0]] = [a[0], 0, a[3]]; p[B[1]] = [a[1], 0, 0]; p[B[2]] = [a[2], 0, -a[3]]; G, o = fk(p)[B[2]]; fw = G @ V(0, 0, 1); return np.r_[(G @ sole + o - goal) * 10, (np.arcsin(-fw[1]) - heel) * 3, a * .02]
     a = least_squares(err, [c_[0], c_[1], 0, 0]).x; K.pose[B[0]] = [a[0], 0, a[3]]; K.pose[B[1]] = [a[1], 0, 0]; K.pose[B[2]] = [a[2], 0, -a[3]]
 step('fR', (-.3, 0), .20, .03); step('fL', (.3, -.2), -.20, .03, .45); step('bR', (.3, .1), -.17, .03, .30); step('bL', (-.3, .1), .20, .03)
-K.save(tris=42500)
+K.save(tris=39500)

@@ -34,9 +34,10 @@ EC = catmull([V(*p) for p in EP], NE * 3 + 1); et = np.linspace(0, 1, len(EC)); 
 W0 = V(1, 0, -.22); W0 = unit3(W0 - ET * (ET @ W0)[:, None]); E0 = np.cross(W0, ET); tw = .55 * smooth(.50, .95, et); EN = E0 * np.cos(tw)[:, None] + np.cross(ET, E0) * np.sin(tw)[:, None]; EF = np.interp(et, [0, .08, .3, .5, 1], [.62, .38, .23, .24, .27]); par = 'head'
 for i in range(NE): K.pair('ea' + al[i], par, EC[i * 3]); par = 'ea' + al[i]
 eb = lambda i: 'ea' + al[min(NE - 1, i // 3)] + 'R'
-for i in range(len(EC) - 1): b.slab(eb(i), EC[i], EC[i + 1], ER[i], ER[i + 1], EN[i], EF[i], .030 if i == 0 else .004)
+for i in range(len(EC) - 1): b.slab(eb(i), EC[i], EC[i + 1], ER[i], ER[i + 1], EN[i], EF[i], .030 if i == 0 else .012)
 cu = smooth(.03, .12, et) * smooth(.50, .32, et)
-for i in range(2, 20): b.slab(eb(i), EC[i] + EN[i] * ER[i] * EF[i] * 1.05, EC[i + 1] + EN[i + 1] * ER[i + 1] * EF[i + 1] * 1.05, ER[i] * .74 * cu[i] + .001, ER[i + 1] * .74 * cu[i + 1] + .001, EN[i], .25, .012, -1)
+for i in range(2, 20):
+    if cu[i + 1] > .12: b.slab(eb(i), EC[i] + EN[i] * ER[i] * EF[i] * (1.05 + .55 * (1 - cu[i])), EC[i + 1] + EN[i + 1] * ER[i + 1] * EF[i + 1] * (1.05 + .55 * (1 - cu[i + 1])), ER[i] * .74 * cu[i] + .001, ER[i + 1] * .74 * cu[i + 1] + .001, EN[i], .25, .012, -1)
 EYES['moon'] = [(-1.00, -.10), (-.76, .32), (-.22, .60), (.45, .64), (1.20, .48), (.98, .00), (.52, -.42), (-.10, -.56), (-.68, -.42)]
 import hero; ep0 = hero.eye_paint
 def eye_moon(x, y, shape, **k):
@@ -100,7 +101,6 @@ for y, xs, L, w in ((1.235, (-.070, 0, .070), .150, .050), (1.170, (-.104, -.036
 T0 = V(0, .800, -.375); b.ell('tail0', T0, [.100, .108, .092], .03); b.cap('tail0', V(0, .80, -.20), T0, .07, .08, .05)
 for k_, (el_, n_, r_) in enumerate(((-.85, 2, .046), (-.25, 3, .052), (.35, 4, .054), (.90, 3, .052), (1.45, 1, .056))):  # a lobed cotton puff, fuller and lifted at the top
     for j in range(n_): a = np.pi * (j + .5 * (k_ % 2)) / max(1, n_ - .5); d = V(np.sin(a) * np.cos(el_), np.sin(el_), -np.cos(a) * np.cos(el_)); b.ell('tail0', T0 + d * V(.082, .094, .080) + V(0, .010, -.008) * k_, V(r_, r_ * 1.15, r_), .034, rot(-25))
-for d_, L in (((.35, -.75, -.60), .15), ((.75, -.60, -.45), .14), ((.95, -.35, -.10), .13)): p, n = K.hit(V(.180, .50, -.02), V(*d_), .4); furleaf(p, n, (.10, -.75, -.75), L, .036, 'baR', .05, hug=.7)  # breeches behind the haunch
 for t, L in ((.02, .11), (.30, .10), (.56, .08)): o = lerp(V(*ARM[1]), V(*ARM[2]), t); p, n = K.hit(o, V(1, -.35, -.1), .3); furleaf(p, n, (.10, -.55, -1.), L, .030, 'fbR', .05, hug=.7)  # elbow feathering
 K.claw(.8)
 # ---------------------------------------------------------------- her ring, rooted in the grass behind her

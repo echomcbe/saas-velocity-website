@@ -45,7 +45,7 @@ class Fight {
     this.stag = 0; this.stagMax = 100; this.stagT = 0; this.stagLen = 0; this.stagRest = 0; this.poise = 0; this.poiseMax = 30; this.flinchT = 0; this.mercy = 0; this.reactT = 0;
     this.iT = 0; this.dodgeT = 9; this.dodgeLen = 0; this.dodgeDir = new THREE.Vector3(); this.dodgeSpeed = 0; this.dodgeCool = 0; this.wasPerfect = false; this.counterT = 0; this.passed = new Set();
     this.guard = false; this.guardT = 0; this.guardLeft = 1; this.shield = null; this.buffT = 0; this.buffAtk = 1; this.buffSpd = 1; this.buffStop = null; this.push = new THREE.Vector3(); this.air = 0; this.airV = 0; this.build = {}; this.resist = {}; this.held = null; this.hurtT = 99; this.dealtT = 99;
-    this.hands = null; this.brain = null; this.custom = null; this.steer = null; this.immune = false; this.safe = false; this.gone = false; this.charging = 0; this.rage = 1; this.stamina = 100; this.trick = null; this.tv = 0; this.echo = 0; this.pace = 0; this.vx = 0; this.vz = 0; this.rushing = false; this.px = a.pos.x; this.pz = a.pos.z; this.style = null; this.m = NO_MODS; this.recuts = null; this.wind2 = false; this.trapT = 0; this.counterG = 0; this.lastBy = null;
+    this.hands = null; this.brain = null; this.custom = null; this.steer = null; this.immune = false; this.dim = this.bare = 1; this.safe = false; this.gone = false; this.charging = 0; this.rage = 1; this.stamina = 100; this.trick = null; this.tv = 0; this.echo = 0; this.pace = 0; this.vx = 0; this.vz = 0; this.rushing = false; this.px = a.pos.x; this.pz = a.pos.z; this.style = null; this.m = NO_MODS; this.recuts = null; this.wind2 = false; this.trapT = 0; this.counterG = 0; this.lastBy = null;
   }
 }
 
@@ -71,7 +71,7 @@ export class Combat {
   clsOf(a) { if (a === this.g.player) { const r = this.g.rings?.current; return (r && this.g.data.byId[r.id]?.cls) || 'light'; } return a.cls || this.data(a)?.cls || 'light'; }
   /** Class against class, as the wheel says. With an actor as the second value its personal weakness (soft) and strength (tough) count too. */
   effect(a, b) { if (b && typeof b === 'object') return this.matchup(a, b); const c = this.g.data.classes?.[a]; if (!c || !b) return 1; return c.strong?.includes(b) ? TUNE.strong : c.weak?.includes(b) ? TUNE.weak : 1; }
-  matchup(cls, to) { if (!cls) return 1; const d = this.data(to); return this.effect(cls, this.clsOf(to)) * (d?.soft === cls ? TUNE.soft : d?.tough === cls ? TUNE.tough : 1); }
+  matchup(cls, to) { if (!cls) return 1; const d = this.data(to); let e = this.effect(cls, this.clsOf(to)); if (to.cls2) e = Math.max(e, this.effect(cls, to.cls2)); /* two classes at once: what beats either of them works */ return e * (d?.soft === cls ? TUNE.soft : d?.tough === cls ? TUNE.tough : 1); }
   stats(id, level, stage, role = 'own') { return statsFor(typeof id === 'string' ? this.g.data.byId[id] : id, level, stage, role); }
   loadout(a) { const d = this.data(a); if (!d) return []; return loadoutFor(d, Math.min(3, a.stage || 3), a.moveIds || (a.uid && this.g.rings?.get?.(a.uid)?.moves)).map((m) => recut(m, a.fight?.recuts)); }
   trick(a) { return a && a !== this.g.player ? trickOf(a) : null; }
@@ -195,9 +195,9 @@ export class Combat {
   /** What someone means to hit: the locked target, or the best foe near the middle of the view and in the direction of the stick. */
   pickTarget(a, r = 30, wide = 1.2) {
     const P = a.fight?.hands?.pad, k = P ? P.target : null; if (this.alive(k) && !this.same(k, a) && flat(k.pos, a.pos) < r + 25) return k; const aim = P ? P.aim : a.yaw, stick = P?.moving && a.fight.role !== 'human' ? Math.atan2(P.x, P.z) : null; let best = null, bs = 1e9;
-    for (const b of this.foes(a, r, (this._pick ||= []))) { const d = flat(b.pos, a.pos) - (b.radius || 0.5), T = b.fight, prey = T.r.flat, hot = !prey && (T.brain?.mode === 'fight' || T.r.vast || T.role === 'duel'), y = Math.atan2(b.pos.x - a.pos.x, b.pos.z - a.pos.z), off = Math.abs(angDiff(aim, y)); if (off > (hot ? wide * 1.6 : wide * 0.5) && d > (hot ? 4 : 1.5) && !(stick !== null && Math.abs(angDiff(stick, y)) < 0.7 && d < 9)) continue; let s = d * (hot ? 0.6 : 1.4) + off * 14 + (prey ? 14 : 0); if (stick !== null) s += Math.abs(angDiff(stick, y)) * 7; if (s < bs) { bs = s; best = b; } } return best;
+    for (const b of this.foes(a, r, (this._pick ||= []))) { const d = flat(b.pos, a.pos) - (b.radius || 0.5), T = b.fight, prey = T.r.flat, hot = !prey && (T.r.hot || T.brain?.mode === 'fight' || T.r.vast || T.role === 'duel'), y = Math.atan2(b.pos.x - a.pos.x, b.pos.z - a.pos.z), off = Math.abs(angDiff(aim, y)); if (off > (hot ? wide * 1.6 : wide * 0.5) && d > (hot ? 4 : 1.5) && !(stick !== null && Math.abs(angDiff(stick, y)) < 0.7 && d < 9)) continue; let s = d * (hot ? 0.6 : 1.4) + off * 14 + (prey ? 14 : 0); if (stick !== null) s += Math.abs(angDiff(stick, y)) * 7; if (s < bs) { bs = s; best = b; } } return best;
   }
-  nextLock(me, old) { let b = null, bd = 32; for (const c of this.foes(me, 32, [])) if (c !== old && (c.fight.brain?.mode === 'fight' || c.boss)) { const d = flat(c.pos, me.pos); if (d < bd) { bd = d; b = c; } } return b; }
+  nextLock(me, old) { let b = null, bd = 32; for (const c of this.foes(me, 32, [])) if (c !== old && (c.fight.brain?.mode === 'fight' || c.fight.r.hot || c.boss)) { const d = flat(c.pos, me.pos); if (d < bd) { bd = d; b = c; } } return b; }
 
   // ======== actions: wind-up, active, recovery ========
   finisherOf(a) { return a && a !== this.g.player && a.form >= 4 ? this.data(a)?.finisher || null : null; }
@@ -265,7 +265,7 @@ export class Combat {
   engage(c, target = this.me, o = {}) { this.state(c); c.fight.brain ||= new Brain(this, c); c.fight.brain.stay = !!o.stay; c.fight.brain.provoke(target, true); if (o.stay) c.fight.brain.target = target; }
   calm(c) { c.fight?.brain?.relax?.(); }
   mood(dt) {
-    let foe = this.boss?.creature || null, d = 1e9, hot = !!foe || !!this.match; const me = this.me; if (!foe) for (const c of this.fighters) { if (c.team === me.team || c.fight.r.fixed || (!this.match && c.fight.brain?.mode !== 'fight')) continue; hot = true; const q = flat(c.pos, me.pos) - (c === this.g.player.lockTarget ? 100 : 0); if (q < d) { d = q; foe = c; } } this.foe = foe;
+    let foe = this.bossRun?.focus || this.boss?.creature || null, d = 1e9, hot = !!foe || !!this.match; const me = this.me; if (!foe) for (const c of this.fighters) { if (c.team === me.team || c.fight.r.fixed || (!this.match && c.fight.brain?.mode !== 'fight')) continue; hot = true; const q = flat(c.pos, me.pos) - (c === this.g.player.lockTarget ? 100 : 0); if (q < d) { d = q; foe = c; } } this.foe = foe;
     this.calmT = hot ? 0 : this.calmT + dt; const now = hot || this.calmT < 2.5; if (now) this.fightTime += dt; if (now !== this.inFight) { this.inFight = now; if (now) { this.fightTime = 0; this.team.begin(); for (const a of this.fighters) this.freshFight(a); this.g.bus.emit('fight:start', { creature: foe }); if (!this.boss) this.g.audio?.music?.('battle'); } else { this.g.bus.emit('fight:end', { won: this.alive(me) }); this.g.audio?.music?.('explore'); this.danger.length = 0; } }
   }
   faint(a, by) {
@@ -275,7 +275,7 @@ export class Combat {
     if (a === p && !this.match && this.team.catchYou(by)) return;
     if (a === p) { a.alive = false; this.play(a, 'faint'); this.sound('player_down', a); this.slow(0.3, 1); g.bus.emit('faint', { actor: a, by }); g.bus.emit('player:down', { by }); this.bossRun?.lost?.(); for (const c of this.fighters) if (c.team !== 'player') this.calm(c); return; }
     if (a === this.boss?.creature) { this.bossRun.beaten(by); return; }
-    a.alive = false; if (T.r.own) { this.play(a, 'faint'); this.sound(T.r.fixed ? 'break' : 'animal_down', a); g.bus.emit('faint', { actor: a, by }); a.onFaint?.(by); this.extra.delete(a); return; }
+    a.alive = false; if (T.r.own) { this.play(a, 'faint'); this.sound(T.r.fall || (T.r.fixed ? 'break' : 'animal_down'), a); g.bus.emit('faint', { actor: a, by }); a.onFaint?.(by); this.extra.delete(a); return; }
     a.state = 'faint'; this.play(a, 'faint'); this.sound('faint', a); g.bus.emit('faint', { actor: a, by }); if (a.team === 'player') { if (this.bossRun && !a.standin && this.team.left === 0 && p.alive !== false) { g.bus.emit('team:down', { by }); this.bossRun.lost?.(); this.later(1.5, () => { if (p.alive !== false && this.bossRun?.state === 'lost') { this.team.falling = null; p.hp = 0; this.faint(p, by); } }); } return; } this.slow(0.3, 0.55); this.hitstop(0.12); this.shake(0.35, 0.3); this.prize(a);
   }
   /** The beaten creature turns back into its ring, which flies to the player's hand. */

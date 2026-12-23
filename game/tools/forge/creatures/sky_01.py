@@ -29,7 +29,9 @@ class Eagle(Beast):
         """The drawn eye, laid over the brow skin at its rim, so that its outline is never nibbled."""
         o = super()._eyes(iris, one, **k); A = s.b.arrays(); n = len(o['v']) // 2; d = s.dec[0]['d']; p = o['v'][:n].copy(); q = p.copy()
         for _ in range(8): q += d * np.clip(.0030 - field(A, q), 0, .01)[:, None]
-        m = ((q - p) @ d).reshape(37, 49); m = np.maximum(m, gaussian_filter(m, 1.2)); q = p + d * m.reshape(-1, 1); o['v'] = np.vstack([q, q * V(-1, 1, 1)]); return o
+        m = ((q - p) @ d).reshape(37, 49); m = np.maximum(m, gaussian_filter(m, 1.2)); q = p + d * m.reshape(-1, 1); X, Y = np.meshgrid(np.linspace(-1.5, 1.5, 49), np.linspace(-1.1, 1.1, 37)); w = smooth(-.22, -.02, poly(X.ravel(), Y.ravel(), s.dec[0]['shape'])); t = q.copy()
+        for _ in range(12): t -= d * np.clip(field(A, t) - .0022, 0, .004)[:, None]   # and its edge pressed onto the skin, so it never floats like a sticker
+        m = gaussian_filter((((t - q) @ d) * w).reshape(37, 49), 1.); q = q + d * m.reshape(-1, 1); o['v'] = np.vstack([q, q * V(-1, 1, 1)]); return o
     def _pal(s, p, t, x, P, N, wob=0.):
         c, h, r, e = super()._pal(p, t, x, P, N, wob)
         if p.get('vane'): k = np.floor((t - x * .26) * p['vane']); q = np.sin(k * 12.9898 + 4.1) * 43758.5453; c = c * (1 + .20 * (q - np.floor(q) - .5))[:, None]; hm = .0006 * (q - np.floor(q)); h = h + hm * (p['vane'] > 40)
@@ -135,7 +137,7 @@ K.loft([(-.044, .100), (-.049, .185), (-.050, .250), (-.055, .295), (-.072, .325
 # ---- storm marking: one dark sickle of a brow over the eye, its point streaming into the crest; under it the mark splits like a gust, one arm back, one hooked down the cheek
 STR = [(.062, .010, .178), (.094, .008, .150), (.124, .008, .100), (.148, .010, .030), (.156, .030, -.050), (.140, .055, -.120)]; on = lambda *yz: [tuple((K.hit(h(0, y, z), V(1, 0, 0), .4)[0] - hc) / H) for y, z in yz]   # points on the cheek, given height and depth
 HOOK = on((-.006, .112), (-.042, .108), (-.074, .080), (-.092, .030), (-.088, -.030))
-K.blade([h(.030, .078, .205), h(.084, .097, .142), h(.134, .111, .050), h(.172, .132, -.095), h(.206, .170, -.250)], np.array([.011, .026, .033, .021, .006]) * H, (-.32, 1, .25), .50, 'head', 'brow', n_=12)
+K.blade([h(.030, .078, .205), h(.084, .097, .142), h(.134, .111, .050), h(.172, .132, -.095), h(.206, .170, -.250)], np.array([.011, .026, .033, .021, .006]) * H, (-.32, 1, .25), .50, 'head', 'brow', n_=22)
 # ---- crown: hackles lie flat on the forehead, then rise into a swept-back crest on the nape, as on an eagle facing the wind
 for r_ in range(9):
     q = r_ / 8; z = lerp(.165, -.075, q)

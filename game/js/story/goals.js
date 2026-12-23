@@ -17,7 +17,7 @@ export class Goals {
     on('ring:throw', () => this.count('throw')); on('ring:wear', () => this.count('wear')); on('ring:transform', () => this.count('form'));
     on('care', (e) => this.count('care', (q) => !q.kind || q.kind === e.kind)); on('cook', (e) => this.count('cook', (q) => !q.id || [].concat(q.id).includes(e?.id))); on('eat', (e) => this.count('eat', (q) => !q.id || q.id === e?.id));
     on('catch', (e) => this.count('catch', (q) => !q.kind || q.kind === e?.kind)); on('hunt', (e) => this.count('hunt', (q) => !q.kind || q.kind === e?.kind)); on('gather', (e) => this.count('gather', (q) => !q.id || [].concat(q.id).some((k) => String(e?.id).includes(k)), e?.n || 1));
-    on('build:place', (e) => { const id = String(e?.part || e?.id || e?.piece || e?.kind || ''); this.count('build', (q) => !q.part || [].concat(q.part).some((k) => id.includes(k) || !this.knows(k))); }); on('job', () => this.count('job')); on('forge:done', (e) => this.count('forge', (q) => !q.id || q.id === e?.id)); on('piece', (e) => this.count('piece', (q) => !q.id || q.id === e?.id)); on('sleep', () => this.count('sleep'));
+    on('build:place', (e) => { const id = String(e?.part || e?.id || e?.piece || e?.kind || ''); this.count('build', (q) => !q.part || [].concat(q.part).some((k) => id.includes(k) || !this.knows(k))); }); on('job', () => this.count('job')); on('forge:done', (e) => this.count('forge', (q) => !q.id || q.id === e?.id)); on('piece', (e) => this.count('piece', (q) => !q.id || (q.id === e?.id && !this.g.rings?.smithy?.byId?.[q.id]))); on('sleep', () => this.count('sleep'));
     for (const n of ['swap', 'ring:select']) on(n, () => this.count('swap')); for (const n of ['temper', 'ring:temper', 'ring:recut']) on(n, () => this.count('temper')); on('ring:trinket', (e) => { if (e?.on !== false) this.count('trinket'); }); on('evolve', () => this.count('evolve'));
     on('win', (e) => { const c = e?.creature; if (!c) return; this.beaten(c); this.count('win', (q) => (!q.id || [].concat(q.id).includes(c.id)) && (!q.cls || q.cls === cls(c.id))); });
     on('friendly:end', (e) => { const c = e?.creature; if (c && e.won) this.count('win', (q) => (!q.id || [].concat(q.id).includes(c.id)) && (!q.cls || q.cls === cls(c.id))); }); // after the ending wild ones only fight as friends
@@ -42,6 +42,7 @@ export class Goals {
         case 'go': if (slow && !S.scenes.busy && P.near(q.at, me, q.r)) this.add(a); break;
         case 'own': if (slow) { const n = Math.min(q.n, g.rings?.owned?.length || 0); if (n !== (a.q.p[a.i] || 0)) { a.q.p[a.i] = n; S.touch(); } } break;
         case 'awake': if (slow) { if (this.missing('awake')) this.add(a); else { const n = Math.min(q.n, S.awake()); if (n !== (a.q.p[a.i] || 0)) { a.q.p[a.i] = n; S.touch(); } } } break;
+        case 'piece': case 'forge': if (slow) this.mend(a); break;
         case 'level': if (slow && S.level >= q.n) this.add(a); break;
         case 'time': if (slow) { const h = g.world.hour ?? 12; if (q.from <= q.to ? h >= q.from && h < q.to : h >= q.from || h < q.to) this.add(a); } break;
         case 'flag': if (slow && check(S, q.when)) this.add(a); break;
@@ -55,6 +56,12 @@ export class Goals {
     }
     if (slow) for (const [k, f] of this.foes) if (!foeKeys?.has(k) && !this.isFighting(f.c) && !f.down) { this.foes.delete(k); if (f.mine && f.c && !f.c.gone) f.c.dispose?.(); }
     if (this.raid?.mine && slow) { this.raid.members = this.raid.members.filter((c) => c.alive !== false && !c.gone); if (!this.raid.members.length) { const goal = this.raid.goal; this.raid = null; g.bus.emit('raid:end', { won: true, story: true, goal }); } }
+  }
+  /** Pieces and forged rings with a name are looked up, so it does not matter when you found them. */
+  mend(a) {
+    const q = a.goal, S = this.S, g = this.g, F = g.rings?.smithy; if (this.missing(q.do)) { a.q.skip = (a.q.skip || 0) + 0.25; if (a.q.skip > 0.6) { a.q.skip = 0; this.add(a, need(q)); } return; } if (!q.id || !F?.byId?.[q.id]) return; const r = F.byId[q.id];
+    if (F.forged[q.id] || (q.do === 'piece' && F.have(q.id) >= r.of)) { this.add(a, need(q)); return; } if (q.do !== 'piece' || !q.at || !S.places.near(q.at, g.player.pos, 12)) { a.q.near = 0; return; }
+    const L = g.world?.places?.finds?.list; if (!L?.some((f) => f.kind === 'piece' && f.q.ring === q.id && f.q.n === q.piece) && (a.q.near = (a.q.near || 0) + 0.25) > 2) S.piece(q.id, q.piece || 0); // no such piece lies in this world: it turns up by itself
   }
   isFighting(c) { return !!c && (this.g.combat?.boss?.creature === c || this.fight?.c === c); }
 

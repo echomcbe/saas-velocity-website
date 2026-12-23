@@ -48,7 +48,7 @@ export class Wildlife {
   // ---------- the world as animals see it
   ground(x, z, y) { const w = this.g.world; return y === undefined ? w.heightAt(x, z) : w.groundAt ? w.groundAt(x, y + 1.4, z) : w.heightAt(x, z); }
   /** Water at a place, or null: {level, depth, kind}. Reefs are the shallow warm part of the sea. */
-  wet(x, z, y) { const w = this.g.world, i = w.waterInfo?.(x, z, y); if (!i || !(i.depth > 0.05)) return null; if (i.kind === 'sea' && this.region(x, z, y) === 'coral') i.kind = 'reef'; if (y !== undefined && i.level > y + 30) return null; return i; }
+  wet(x, z, y) { const w = this.g.world, i = w.waterInfo?.(x, z, y); if (!i || !(i.depth > 0.05)) return null; if (i.kind === 'sea' && this.region(x, z, y) === 'coral') i.kind = 'reef'; if (y !== undefined && i.level > y + 30 && w.inCave?.(x, y + 1, z)) return null; return i; }
   region(x, z, y) { const r = this.g.world.regionAt?.(x, z, y); return this.here || r?.id || String(r?.name || r || 'goldgrass').toLowerCase().replace(/[^a-z]/g, ''); }
   sites(x, z) { const S = this.g.world.layout?.SITES; let k = 0; if (S) for (const s of S) { if (s.kind === 'cave' || s.kind === 'arena') continue; const d = Math.hypot(x - s.x, z - s.z); if (d < s.r) k = Math.max(k, clamp((s.r - d) / (s.r * 0.35))); } return k; }
   nearWater(p, r) { for (let i = 0; i < 12; i++) { const a = i * 2.4, d = 1.5 + (i / 12) * r, x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d, w = this.wet(x, z, p.y); if (w && w.depth > 0.2) return { x: x + Math.sin(a) * 1.5, z: z + Math.cos(a) * 1.5 }; } return null; }

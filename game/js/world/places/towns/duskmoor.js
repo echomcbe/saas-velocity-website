@@ -38,5 +38,5 @@ export default { id: 'duskmoor', seed: 101, finish: { cell: .85 }, build(B, env)
   for (const [x, z] of [[-11, -5], [12, 17], [-12, 17], [14.5, 6], [28, 25], [32, -8], [-30, 26], [-34, -4], [48, 38], [54, -20], [-56, 42], [6, 40], [-8, -26], [10, -27]]) P.lampPost(B, K, x, z, 3.7); P.garland(B, K, [-11, 3.7, -5], [12, 3.7, 17], { kind: 'ball', s: .6 }); P.garland(B, K, [-12, 3.7, 17], [14.5, 3.7, 6], { kind: 'ball', s: .6 }); for (const [x, z, a] of [[-6.4, 11, 2.3], [6.4, 11, -2.3]]) P.bench(B, K, x, z, a);
   const dead = { bark: S('bark', '#5c5262'), leaf: S('leaves', '#6a5f86', { kind: 'leaf', jit: .14 }), flower: S('leaves', '#8a7aa8', { kind: 'leaf', jit: .12 }) }; for (const [x, z, h] of [[24, -26, 8], [-20, -34, 9], [36, 14, 8], [-46, 14, 8.5], [18, 52, 8], [-24, 46, 8.5], [60, 16, 8], [44, -46, 9], [-50, -44, 9]]) N.tree(B, x, 0, z, { h, style: dead });
   // --- the ring smith, and the friendly border: posts with bells, and a lamp in every ring
-  W.smith(B, K, -21, 7, 1.62, 'dark', { glow: '#ffb860' }); W.border(B, K, 'dark', RD, { x: 0, z: 6, r: 86, n: 20, stone: K.trim });
+  W.smith(B, K, -21, 7, 1.62, 'dark', { glow: '#ffb860' }); W.memorial(B, K, 13, -9, -0.75, 'dark', { stone: K.trim }); W.border(B, K, 'dark', RD, { x: 0, z: 6, r: 86, n: 20, stone: K.trim });
 } };

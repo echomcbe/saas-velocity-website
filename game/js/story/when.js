@@ -1,6 +1,6 @@
 // Small questions the story asks about the world, written as text in the data files, and the names that are filled into lines.
 //   done:m05  quest:m05 (running)  gate:fire  flag:name  !anything  key=value  gates>=3  act:2 (or later)  ending:come  time:night|day|morning|evening
-//   weather:rain  with:light_08 (that creature is out beside you or worn)  withcls:fire  owns:dark_07  has:item_id  region:coral  nights>=2 (in a row in this village)  awake>=3 (legendary rings that can take their fourth stage)  hungry  hurt
+//   weather:rain  with:light_08 (that creature is out beside you or worn)  withcls:fire  owns:dark_07  has:item_id  region:coral  nights>=2 (in a row in this village)  awake>=3 (legendary rings that can take their fourth stage)  hungry  hurt  piece:r_dentelion.0 (you have that broken piece, or the whole ring)
 // Words with a space between them must all be true. An empty text is always true.
 const RAIN = /rain|storm|shower|thunder|drizzle/;
 export function check(S, cond) {
@@ -27,6 +27,7 @@ function one(S, w) {
     case 'owns': return S.has(v);
     case 'has': return S.count(v) > 0;
     case 'region': return S.regionId === v;
+    case 'piece': { const [id, n] = v.split('.'), F = g.rings?.smithy; return !!F && (!!F.forged?.[id] || [].concat(F.pieces?.[id] || []).includes(+n)); }
     case 'hungry': return (g.survival?.food ?? 100) < 30;
     case 'hurt': return g.player.hp < g.player.maxHp * 0.4;
     default: return !!S.flags[w];

@@ -25,6 +25,7 @@ export class Battle {
   update(dt) {
     const { g, S, n } = this, p = g.player; if (!p?.pos) return; const me = S.body || p, boss = g.combat?.boss, now = this.ui.time, lock = p.lockTarget && p.lockTarget.alive !== false ? p.lockTarget : null, foe = g.combat?.foe, my = S.partner?.cls || null;
     g.camera.updateMatrixWorld(); g.camera.matrixWorldInverse.copy(g.camera.matrixWorld).invert();
+    this.dt = dt; this.pn = 0; if ((this.zt = (this.zt || 0) - dt) <= 0) { this.zt = 0.3; this.zones(); }
     // ---- bars over heads
     let k = 0, look = null, ld = 1e9; const o = this.o || (this.o = { x: 0, y: 0, z: 0 }), W2 = innerWidth, H2 = innerHeight;
     for (const c of g.creatures?.list || []) {
@@ -32,16 +33,30 @@ export class Battle {
       if (!hot) { const off = Math.hypot(o.x - W2 / 2, o.y - H2 / 2); if (off < H2 * 0.34 && off < ld) { ld = off; look = c; } continue; } this.bar(this.bars[k++], c, o, d, c === lock, my, true);
     }
     if (look && k < 8 && this.spot(look, o, 'head', 0.55 + (look.height || 2) * 0.12)) { this.bar(this.bars[k++], look, o, look.pos.distanceTo(me.pos), false, my, false); this.ui.saw(look.id); }
-    for (; k < 8; k++) { cls(this.bars[k].e, 'on', false); this.bars[k].who = null; }
+    for (; k < 8; k++) { cls(this.bars[k].e, 'on', false); this.bars[k].who = null; if (this.bars[k].at) this.bars[k].at.c = null; }
     // ---- lock-on ring
     if (lock && this.spot(lock, o, 'chest')) { if (this.locked !== lock) { this.locked = lock; restart(n.lock, 'snap'); n.lock.dataset.cls = lock.cls || S.cls(lock.id); this.ui.sound('ui_lock'); } const z = clamp(((lock.height || 2) * 0.62 + 0.5) * H2 / (o.z * 1.1), 46, 210); n.lock.style.transform = `translate3d(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px,0) scale(${(z / 100).toFixed(3)})`; cls(n.lock, 'on', true); } else { cls(n.lock, 'on', false); this.locked = null; }
     this.threat(me, now); this.boss(boss, dt);
   }
   bar(b, c, o, d, locked, my, full) {
-    if (b.who !== c) { b.who = c; const cl = c.cls || this.S.cls(c.id); b.e.dataset.cls = cl; html(b.em, icon('c-' + cl)); text(b.name, this.S.bodyName(c)); b.bar.classList.add('still'); css(b.bar, '--v', tenth(this.S.life(c))); void b.bar.offsetWidth; b.bar.classList.remove('still'); }
+    if (b.who !== c) { b.who = c; const cl = c.cls || this.S.cls(c.id); b.e.dataset.cls = cl; b.em.dataset.cls = cl; html(b.em, icon('c-' + cl)); text(b.name, this.S.bodyName(c)); b.bar.classList.add('still'); css(b.bar, '--v', tenth(this.S.life(c))); void b.bar.offsetWidth; b.bar.classList.remove('still'); }
     text(b.lv, String(c.level || 1)); const e = my ? this.S.effect(my, c.cls || this.S.cls(c.id)) : 1, w = e > 1.2 ? 'up' : e < 0.8 ? 'down' : ''; if (b.eff._w !== w) { b.eff._w = w; html(b.eff, w ? icon(w) + `<em>${w === 'up' ? 'Strong' : 'Weak'}</em>` : ''); b.eff.className = 'h-eff ' + w; }
     css(b.bar, '--v', tenth(this.S.life(c))); const f = c.fight, s = f ? share(f.stag, f.stagMax) : 0; css(b.stag, '--v', tenth(s)); cls(b.stag, 'open', f?.stagT > 0); cls(b.e, 'full', full); cls(b.e, 'locked', locked); cls(b.e, 'on', true);
-    const k = clamp(1.15 - d / 70, 0.72, 1), y = Math.max(this.ui.rem * (this.g.combat?.boss ? 9 : 6), o.y); b.e.style.transform = `translate3d(${o.x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-100%) scale(${k.toFixed(2)})`;
+    const k = clamp(1.15 - d / 70, 0.72, 1), s1 = this.keep(b, o, k); b.e.style.transform = `translate3d(${s1.x.toFixed(1)}px,${s1.y.toFixed(1)}px,0) translate(-50%,-100%) scale(${k.toFixed(2)})`;
+  }
+  /** The parts of the screen that belong to the rest of the display. Looked up a few times a second. */
+  zones() {
+    const Z = this.Z || (this.Z = []), R = this.ui.root, H = this.zoneEls || (this.zoneEls = ['.vitals', '.kit', '.chain', '.tool', '.goal', '.compass', '.boss', '.tell', '.omen'].map((s) => $(R, s)).filter(Boolean)); let i = 0;
+    for (const e of H) { const c = getComputedStyle(e); if (+c.opacity < 0.2 || c.display === 'none' || e.classList.contains('off') || (e.classList.contains('tell') && !e.childElementCount)) continue; const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue; const z = Z[i] || (Z[i] = { l: 0, t: 0, r: 0, b: 0 }); i++; z.l = r.left; z.t = r.top; z.r = r.right; z.b = r.bottom; } this.zn = i;
+  }
+  /** Moves a name plate out of the way: inside the screen, clear of the display and of the plates that already stand. */
+  keep(b, o, k) {
+    const u = this.ui.rem, W2 = innerWidth, H2 = innerHeight, m = u * 0.7, w = u * 4.9 * k, h = u * 3.1 * k, P = this.plates || (this.plates = Array.from({ length: 8 }, () => ({ l: 0, t: 0, r: 0, b: 0 }))), n = this.pn; let x = clamp(o.x, m + w, W2 - m - w), y = clamp(o.y, m + h, H2 - m);
+    let way = 0; for (let pass = 0; pass < 5; pass++) for (let i = 0; i < this.zn + n; i++) {
+      const z = i < this.zn ? this.Z[i] : P[i - this.zn], g = i < this.zn ? u * 0.5 : u * 0.15; if (x + w <= z.l - g || x - w >= z.r + g || y <= z.t - g || y - h >= z.b + g) continue; let best = 1e9, bx = x, by = y; const up = z.t - g, down = z.b + g + h, left = z.l - g - w, right = z.r + g + w;
+      let go = 0; if (way <= 0 && up >= m + h && y - up < best) { best = y - up; bx = x; by = up; go = -1; } if (way >= 0 && down <= H2 - m && down - y < best) { best = down - y; bx = x; by = down; go = 1; } if (i < this.zn) { if (left >= m + w && x - left < best) { best = x - left; bx = left; by = y; go = 0; } if (right <= W2 - m - w && right - x < best) { bx = right; by = y; go = 0; } } x = bx; y = by; way ||= go;
+    }
+    const q = P[n]; if (q) { q.l = x - w; q.r = x + w; q.t = y - h; q.b = y; this.pn++; } const S1 = b.at || (b.at = { x: 0, y: 0, dx: 0, dy: 0, c: null }), dx = x - o.x, dy = y - o.y, f = S1.c === b.who ? Math.min(1, this.dt * 12) : 1; S1.c = b.who; S1.dx += (dx - S1.dx) * f; S1.dy += (dy - S1.dy) * f; S1.x = clamp(o.x + S1.dx, m + w, W2 - m - w); S1.y = clamp(o.y + S1.dy, m + h, H2 - m); return S1;
   }
   threat(me, now) { // an arc round the middle of the screen points at attackers you cannot see
     const L = this.threats, a = this.g.camera.matrixWorld.elements, yaw = Math.atan2(-a[8], -a[10]); let i = 0; for (let j = L.length - 1; j >= 0; j--) if (now > L[j].end || L[j].a.alive === false) L.splice(j, 1);

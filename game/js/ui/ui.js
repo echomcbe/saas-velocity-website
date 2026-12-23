@@ -34,7 +34,7 @@ export class UI {
   }
 
   // ---------- size, settings ----------
-  scale() { const w = innerWidth, h = innerHeight, v = this.g.settings.v, k = Math.min(w / 1280, h / 720), small = h < 520 || w < 760; this.compact = small; this.rem = clamp(16 * Math.pow(k, 0.82), small ? 11.6 : 14, 30) * clamp(num(v.textSize, 1), 0.85, 1.4); document.documentElement.style.fontSize = this.rem.toFixed(2) + 'px'; if (this.root) { this.root.toggleAttribute('data-small', small); this.root.toggleAttribute('data-tall', w < h); } }
+  scale() { const w = innerWidth, h = innerHeight, v = this.g.settings.v, k = Math.min(w / 1280, h / 720), small = h < 520 || w < 760; this.compact = small; this.rem = clamp(16 * Math.pow(k, 0.82), small ? 11.6 : 14, 30) * clamp(num(v.textSize, 1), 0.85, small ? 1.15 : 1.4); document.documentElement.style.fontSize = this.rem.toFixed(2) + 'px'; if (this.root) { this.root.toggleAttribute('data-small', small); this.root.toggleAttribute('data-tall', w < h); const wide = w / this.rem; this.root.toggleAttribute('data-narrow', !small && wide < 78); this.root.toggleAttribute('data-tight', !small && wide < 61); } }
   apply() { const v = this.g.settings.v, r = this.root; r.toggleAttribute('data-still', !!v.reducedMotion); r.toggleAttribute('data-assist', !!v.colorHelp); r.toggleAttribute('data-nohints', v.hints === false); this.g.input.sensitivity = num(v.sensitivity, 1); this.scale(); this.hud.size(); }
 
   // ---------- events ----------
@@ -58,7 +58,7 @@ export class UI {
   saw(id) { if (id && this.S.creature(id) && !this.seen[id]) { this.seen[id] = 1; this.hud.toast(`New in your book: ${cap(this.S.creature(id).name)}`, { id }); } }
   questName(id) { const L = this.S.quests(), t = id || this.S.tracked(); return L.find((q) => q.id === t)?.name || (id ? cap(String(id).replace(/_/g, ' ')) : ''); }
   region(r) { if (!r) return; const name = typeof r === 'string' ? r : r.name, id = r.id || name; if (!name || this.regionNow === name) return; this.regionNow = name; const d = (this.g.data.world?.regions || []).find((q) => q.name === name) || {}, first = !this.wmap?.found?.(name); this.wmap?.find?.(name); this.discover(name, first ? d.look : ''); void id; }
-  discover(name, line = '') { if (this.current === 'title' || this.g.combat?.boss) return; if (this.current) { this.later = [name, line]; return; } this.where.innerHTML = `<h1>${esc(name)}</h1><svg class="rule" viewBox="0 0 400 20" aria-hidden="true"><path d="M8 10H176M224 10H392" stroke="currentColor" stroke-width="1.4"/><circle cx="200" cy="10" r="7.4" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="184" cy="10" r="2" fill="currentColor"/><circle cx="216" cy="10" r="2" fill="currentColor"/></svg>${line ? `<p>${esc(line)}</p>` : ''}`; restart(this.where, 'on'); this.sound('region'); }
+  discover(name, line = '') { if (this.current === 'title' || this.g.combat?.boss) return; if (this.current) { this.later = [name, line]; return; } if (this.g.combat?.inFight) { this.after(3, () => this.discover(name, line)); return; } this.where.innerHTML = `<h1>${esc(name)}</h1><svg class="rule" viewBox="0 0 400 20" aria-hidden="true"><path d="M8 10H176M224 10H392" stroke="currentColor" stroke-width="1.4"/><circle cx="200" cy="10" r="7.4" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="184" cy="10" r="2" fill="currentColor"/><circle cx="216" cy="10" r="2" fill="currentColor"/></svg>${line ? `<p>${esc(line)}</p>` : ''}`; restart(this.where, 'on'); this.sound('region'); }
   pained(k) { css(this.pain, '--k', 1); this.painT = Math.min(1, 0.35 + k * 3); }
   danger(k) { this.lowK = k; }
 
@@ -114,7 +114,7 @@ export class UI {
     this.time += dt; const g = this.g, I = g.input; if (this.later?.length) for (let i = this.later.length - 1; i >= 0; i--) if (g.frame >= this.later[i][1]) { I.setAction(this.later[i][0], false); this.later.splice(i, 1); }
     for (let i = this.timers.length - 1; i >= 0; i--) if (this.time >= this.timers[i].end) { const t = this.timers.splice(i, 1)[0]; t.f(); }
     this.keys.pad(dt); this.hotkeys(I);
-    if (!g.paused && this.current !== 'title') { this.hud.update(dt); this.battle.update(dt); this.teach?.update(dt); this.touch?.update?.(dt); this.field?.update(dt); if (!this.g.building?.hud) this.builder?.update(dt); this.match?.update(dt); if (!this.current) this.played = (this.played || 0) + dt; } this.hud.age(); this.talk?.update?.(dt); this.pages?.update?.(dt); this.front?.update?.(dt); this.stage?.update?.(dt); this.wmap?.update?.(dt);
+    if (!g.paused && this.current !== 'title') { this.hud.update(dt); this.battle.update(dt); this.teach?.update(dt); this.touch?.update?.(dt); this.field?.update(dt); if (!this.g.building?.hud) this.builder?.update(dt); this.match?.update(dt); if (!this.current) this.played = (this.played || 0) + dt; } const hot = !!this.g.combat?.inFight || !!this.g.combat?.boss; if (hot !== this.hot) { this.hot = hot; this.root.toggleAttribute('data-fight', hot); } this.hud.age(); this.talk?.update?.(dt); this.pages?.update?.(dt); this.front?.update?.(dt); this.stage?.update?.(dt); this.wmap?.update?.(dt);
     this.painT = Math.max(0, (this.painT || 0) - dt * 1.7); css(this.pain, 'opacity', (Math.max(this.painT, (this.lowK || 0) * (0.5 + 0.18 * Math.sin(this.time * 4))) || 0).toFixed(2));
   }
   hotkeys(I) {

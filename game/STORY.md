@@ -131,7 +131,7 @@ the lip on a cut (opening, m02) · the chewed strap (m01) · "How old are you?" 
 ## The side stories
 Two or more for each region, each about one person and one animal doing what that animal really does: opossums play dead, hermit crabs queue up to swap shells, aye-ayes knock on wood to hear what is hollow, wildebeest follow the rain, albatrosses stay up for years. Most of them turn, quietly, on the same thing: somebody waiting for somebody, and somebody who could just go and knock. The people you help turn up in m23.
 
-111 quests: 25 main (ten of them gates), 14 about living in the world (bow, cooking, house, jobs, nights, the survey, after the ending), 38 side stories, 6 about looking after creatures, 4 for the forge, 12 hidden legendaries, 12 village champions. Every system is taught once, by somebody with a reason. Every champion, guardian and many of the side stories leave you a **trinket** with a story of its own (53 of them).
+111 quests: 25 main (ten of them gates), 14 about living in the world (bow, cooking, house, jobs, nights, the survey, after the ending), 38 side stories, 6 about looking after creatures, 4 for the forge (with 36 broken pieces that the people nearby have noticed), 12 hidden legendaries, 12 village champions. Every system is taught once, by somebody with a reason. Every champion, guardian and many of the side stories leave you a **trinket** with a story of its own (53 of them).
 
 **Villages.** Each class has one home: a Keeper, a guardian, a champion with a team of three on the green, a ring smith (all twelve were Oda's apprentices, sent home on the same day, and all twelve think that it was their fault), a hello, and a word about the nights. Two nights you are a guest. On the third the lonely ones have noticed that somebody here has company. Oda: "Two nights a guest. A third, a lighthouse."
 
@@ -158,7 +158,7 @@ Short. Nobody explains the plot to somebody who already knows it. Jokes come fro
 
 ## For the other builders
 **Flags** (`game.story.flags`, ask with `story.is('...')`): `gate:<class>` · `legend:<creature id>` may appear now · `beaten:<creature id>` · `champion:<class>` · `boss:aeonyx` · `page:<id>` · `act` 1 to 4 (4 = after the ending) · `ending` `come|stay|ask`.
-**Questions** (see `js/story/when.js`): `done:m05 gate:fire act:2 time:night weather:rain with:light_08 withcls:fire owns:dark_07 has:item region:coral hungry gates>=3 awake>=3 legends>=2 champions>=1 !anything`.
+**Questions** (see `js/story/when.js`): `done:m05 gate:fire act:2 time:night weather:rain with:light_08 withcls:fire owns:dark_07 piece:r_dentelion.0 has:item region:coral hungry gates>=3 awake>=3 legends>=2 champions>=1 !anything`.
 **Events we send**: `quest:start|step|progress|done {id}` · `gate:lit {cls,n}` · `halo:turn {n}` · `act {n}` · `ending {id}` · `story:flag {id,value}` · `item {id,n}` · `item:use {id}` · `trinket:get {id,n}` · `page {id,n,of,cls,creatures}` · `smith {npc,cls}` · `cine:start|end {id}`.
 **Unrest**: `story.unrest` 0..1 for the world, `story.unrestAt(regionId | position)` for a place, `story.calmed` true after the ending.
 **The book**: `story.pages.list` (every page with `found`, `where`, `tells`), `.byCls(cls)`, `.tells(creatureId)`, `.show(id)`.

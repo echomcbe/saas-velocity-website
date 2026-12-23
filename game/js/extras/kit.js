@@ -8,6 +8,7 @@ import { fxMaterials } from './fxs.js';
 
 const FILE = '../../extras/shapes', REACH = [170, 60, 30];
 /** One prop in the world. root is a normal Object3D: move, turn and scale it. */
+const AT = new THREE.Vector3();
 export class Thing {
   constructor(kit, name, env) { this.kit = kit; this.name = name; this.env = env; this.root = new THREE.Group(); this.root.name = 'x:' + name; this.parts = []; this.ready = false; this.off = []; this.solid = []; this.shown = true; this.grow = null; }
   fill(T) { this.T = T; T.uses++; for (const p of T.parts) { const m = new THREE.Mesh(p.geometry, p.material); m.castShadow = p.castShadow; m.receiveShadow = p.receiveShadow; m.renderOrder = p.renderOrder; if (p.customDepthMaterial) m.customDepthMaterial = p.customDepthMaterial; m.userData.lod = p.userData.lod; m.matrixAutoUpdate = false; this.root.add(m); this.parts.push(m); } this.ready = true; this.lit = this.env.solid !== false; if (this.placed && this.lit) this.firm(); this.onReady?.(this); }
@@ -23,7 +24,7 @@ export class Thing {
   pop(T = .6, out = false, axis = '') { this.show(true); const s = this.root.scale.x || 1; this.grow = { t: 0, T, out, s: this.size || (this.size = s > .01 ? s : 1), axis }; if (out) this.soft(); return new Promise((ok) => { this.grow.ok = ok; }); }
   update(dt, cam) {
     const G = this.grow; if (G) { G.t += dt; let k = Math.min(1, G.t / G.T); const done = k >= 1; if (G.out) k = 1 - k * k; else { const c = 1.9; k = 1 + (c + 1) * (k - 1) ** 3 + c * (k - 1) ** 2; } const s = Math.max(.001, k * G.s); if (G.axis === 'y') this.root.scale.set(G.s, s, G.s); else this.root.scale.setScalar(s); if (done) { this.grow = null; this.root.scale.setScalar(G.s); if (G.out) this.show(false); else if (this.lit) this.firm(); G.ok?.(); } }
-    if (cam && this.shown) { const d = this.root.position.distanceTo(cam), k = this.kit.far; for (const m of this.parts) { m.visible = d < REACH[m.userData.lod] * k * (this.reach || 1); m.castShadow = d < 45 && m.userData.lod < 2 && m.material !== this.kit.M.glow && m.material !== this.kit.M.water; } }
+    if (cam && this.shown) { const d = (this.carried ? this.root.getWorldPosition(AT) : this.root.position).distanceTo(cam), k = this.kit.far; for (const m of this.parts) { m.visible = d < REACH[m.userData.lod] * k * (this.reach || 1); m.castShadow = d < 45 && m.userData.lod < 2 && m.material !== this.kit.M.glow && m.material !== this.kit.M.water; } }
   }
   dispose() { this.dead = true; this.soft(); this.root.removeFromParent(); if (this.T) { this.T.uses--; this.T.at = this.kit.time; } this.parts.length = 0; }
 }

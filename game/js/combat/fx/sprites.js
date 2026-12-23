@@ -11,11 +11,11 @@ void main(){ float age=uT-i0.w,u=age/i1.w; if(age<0.||u>=1.){ gl_Position=GONE; 
   vec3 p=P(age); float sz=mix(i2.x,i2.y,1.-pow(1.-u,1.8)); if(i4.w>-9e3&&i3.x<0.) p.y=max(p.y,i4.w+sz*.3);
   vec4 mv=viewMatrix*vec4(p,1.); vec2 q=position.xy; float a=i2.z+i2.w*age; 
   if(i3.w!=0.){ vec3 v=(P(age+.02)-p)/.02; vec2 d=(mat3(viewMatrix)*v).xy; float l=length(d); vec2 up=l>.001?d/l:vec2(0.,1.); vec2 k=vec2(1.,1.+min(abs(i3.w)*l,7.)); if(i3.w<0.) up=-up; q*=k; q=vec2(q.x*up.y+q.y*up.x,-q.x*up.x+q.y*up.y); } else q=rot(-a)*q;
-  mv.xy+=q*sz; gl_Position=projectionMatrix*mv; vUv=position.xy*.5+.5; float fi=fract(i6.w); vA=vec4(i5.rgb,i5.a*smoothstep(0.,fi+.001,u)*(1.-smoothstep(.62,1.,u)*step(i4.z,.01))*smoothstep(.35,1.1,-mv.z)); vB=vec4(i6.rgb,floor(i6.w)*.1); vM=vec4(i4.xyz,u); vS=vec4(sd,(i4.w>-9e3)?p.y+q.y*sz-i4.w:9.,sz,0.); }`;
+  mv.xy+=q*sz; gl_Position=projectionMatrix*mv; vUv=position.xy*.5+.5; float fi=fract(i6.w); vA=vec4(i5.rgb,i5.a*smoothstep(0.,fi+.001,u)*(1.-smoothstep(i4.z>.01?.5:.62,1.,u))*smoothstep(.35,1.1,-mv.z)); vB=vec4(i6.rgb,floor(i6.w)*.1); vM=vec4(i4.xyz,u); vS=vec4(sd,(i4.w>-9e3)?p.y+q.y*sz-i4.w:9.,sz,0.); }`;
 const FS = /* glsl */`
 varying vec2 vUv; varying vec4 vA,vB,vM,vS;
 void main(){ vec2 uv=vUv; if(vB.w>0.){ vec2 n=nz(vUv*.3+vec2(vS.x,vS.x*3.7-uT*.42)).ra-.5; uv+=n*vB.w*(.15+.85*uv.y)*.5; uv=clamp(uv,.02,.98); }
-  float ti=floor(vM.x+.5); vec4 t=texture2D(uSpr,(vec2(mod(ti,8.),floor(ti/8.))+uv)/8.); float u=vM.w; float k=1.; if(vM.z>.01){ float th=smoothstep(.12,1.,u)*vM.z*1.25-.08; k=smoothstep(th,th+.16,t.b); }
+  float ti=floor(vM.x+.5); vec4 t=texture2D(uSpr,(vec2(mod(ti,8.),floor(ti/8.))+uv)/8.); float u=vM.w; float k=1.; if(vM.z>.01){ float th=smoothstep(.12,1.,u)*vM.z*1.25-.08; k=smoothstep(th,th+.3,t.b); }
   float a=t.r*k*vA.a*smoothstep(-.02,min(.3,vS.z*.55),vS.y); float glow=smoothstep(0.,.3,vM.y); vec3 c=mix(vA.rgb,vB.rgb,clamp(t.g*(1.15-u*.6),0.,1.)); c*=mix(t.a*1.2*lit(),vec3(1.),glow); put(c,a,vM.y); }`;
 
 const r = (a) => (typeof a === 'number' ? a : a[0] + Math.random() * (a[1] - a[0]));

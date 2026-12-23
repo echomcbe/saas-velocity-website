@@ -129,7 +129,7 @@ vec4 terrain(vec3 P,float dist){
   // roads
   float rd=nt.a*32.-4.; float pw=smoothstep(.9,-.7,rd+(b.a-.5)*2.4+(g.g-.5)*1.2)*(1.-rm*.7)*step(-.4,P.y); if(pw>.01){ vec4 s=gt(L.w,xz,f*.6); col=mix(col,uPathC[id]*(.40+1.2*s.r),pw*.94); T=mix(T,vec3(s.b*2.-1.,0.,s.a*2.-1.),pw); g=mix(g,s,pw); gRough=mix(gRough,.88,pw); }
   // heat of the volcano
-  if(c2.g>.02){ vec4 s=gt(9.,xz,f*.5); float h=smoothstep(.25,.85,c2.g+(b.r-.5)*.4)*(1.-rm*.5); col=mix(col,vec3(.055,.048,.048)*(.5+1.3*s.r),h); g=mix(g,s,h); float cr=smoothstep(.30,.12,s.g)*smoothstep(.62,.95,c2.g+(c.r-.5)*.5)*(1.-pw); gEmis=vec3(3.4,.62,.06)*cr*(.6+.4*sin(uTime*1.1+xz.x*.13+a.r*9.)); }
+  if(c2.g>.02){ vec4 s=gt(9.,xz,f*.5); float h=smoothstep(.25,.85,c2.g+(b.r-.5)*.4)*(1.-rm*.5); col=mix(col,vec3(.055,.048,.048)*(.5+1.3*s.r),h); g=mix(g,s,h); float cr=smoothstep(.30,.12,s.g)*smoothstep(.62,.95,c2.g+(c.r-.5)*.5)*(1.-pw); gEmis=vec3(3.4,.62,.06)*cr*(.6+.4*sin(uTime*1.1+xz.x*.13+a.r*9.)); gEmis+=col*vec3(2.6,.58,.10)*smoothstep(.30,.95,c2.g)*(.5+.5*nt.b); }
   // wet ground
   float wet=max(smoothstep(.35,.9,c1.b)*.75,smoothstep(1.2,.1,P.y)*step(-2.,P.y)); wet=max(wet,uWet*(.55+.45*smoothstep(.55,.35,g.g))*(1.-rm*.4)); 
   // snow

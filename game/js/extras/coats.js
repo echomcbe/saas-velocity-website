@@ -28,7 +28,7 @@ export class Coats {
   /** Everyday colours or first colours, for a ring that has both. Returns what it wears now. */
   toggle(uid) { if (!this.rings[uid]) return false; if (this.off[uid]) delete this.off[uid]; else this.off[uid] = 1; for (const c of [this.g.rings?.companion, this.g.player?.body]) if (c?.uid === uid) this.off[uid] ? this.bare(c) : this.dress(c); return !this.off[uid]; }
   born(c, o) {
-    if (c.uid || o.uid) { if (this.rings[c.uid || o.uid] && !this.off[c.uid || o.uid]) this.dress(c); return; } if (o.coat === false || o.team === 'player' || o.wild === false) return; const d = c.data; if (!o.coat && (c.boss || o.boss || c.rare || !d || d.legendary || d.bonus || !this.g.ready)) return; this.count++;
+    if (c.uid || o.uid) { if (this.rings[c.uid || o.uid] && !this.off[c.uid || o.uid]) this.dress(c); return; } if (o.coat === false || (!o.coat && (o.team === 'player' || o.wild === false))) return; const d = c.data; if (!o.coat && (c.boss || o.boss || c.rare || !d || d.legendary || d.bonus || !this.g.ready)) return; this.count++;
     if (!o.coat && !(Math.random() < 1 / ONE || this.count > 420)) return; this.count = 0; this.dress(c); }
   /** Puts the first colours on a creature. */
   dress(c) { const P = COAT[c.cls || c.data?.cls]; if (!P) return; c.coat = true; if (!this.live.has(c)) this.live.add(c); this.paint(c, P); }

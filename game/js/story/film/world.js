@@ -1,0 +1,32 @@
+// The real places of the game as a film stage. The world keeps its own light, weather and grass; the film brings the camera and the actors.
+import * as THREE from 'three';
+import { Flare } from './motes.js';
+import { ease, soft, span, mix } from './stage.js';
+
+const A = new THREE.Vector3(), B = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+export const alive = (g) => !!(g.world?.sky && g.world.teleport && g.story?.places?.at && !g.query?.get('flat'));
+
+/** Borrows the world for one shot and gives everything back. */
+export class Place {
+  constructor(S, film, name, o = {}) { this.S = S; this.film = film; this.g = film.g; this.name = name; this.o = o; const p = this.g.story.places.at(name); if (!p) throw new Error('no place ' + name); this.at = new THREE.Vector3(p.x, p.y, p.z); this.at.y = this.g.world.groundAt?.(p.x, p.y + 3, p.z) ?? p.y; this.out = o.yaw ?? 0; }
+  static keep(film) { const g = film.g, W = g.world, c = g.camera, p = g.player; return (film.home ||= { hour: W.hour, day: W.day, weather: W.weather, pinned: W.pinned, cam: c.position.clone(), quat: c.quaternion.clone(), fov: c.fov, pos: p?.pos?.clone(), yaw: p?.yaw, seen: p?.root?.visible, far: false }); }
+  static home(film) { const h = film.home, g = film.g; if (!h) return; film.home = null; const W = g.world, c = g.camera, p = g.player; W.hour = h.hour; W.day = h.day; W.setWeather?.(h.weather, h.pinned); if (!h.pinned) W.pinned = false; c.position.copy(h.cam); c.quaternion.copy(h.quat); c.fov = h.fov; c.updateProjectionMatrix(); c.updateMatrixWorld(); if (p && h.pos) { p.pos.copy(h.pos); p.root?.position.copy(h.pos); if (p.root) p.root.visible = h.seen !== false; p.human?.stop?.(); } if (h.far && h.pos) W.teleport(h.pos)?.catch?.(() => {}); W.snap = 2; }
+  /** Point near the place: right, up, towards the viewer (turned by the yaw of the place). */
+  pt(x, y, z, out = new THREE.Vector3()) { const s = Math.sin(this.out), c = Math.cos(this.out); return out.set(this.at.x + x * c + z * s, this.at.y + y, this.at.z - x * s + z * c); }
+  foot(x, z, out = new THREE.Vector3()) { this.pt(x, 0, z, out); out.y = this.g.world.groundAt?.(out.x, this.at.y + 4, out.z) ?? this.at.y; return out; }
+  enter() {
+    const g = this.g, W = g.world, o = this.o; Place.keep(this.film); if (o.hour !== undefined) W.hour = o.hour; if (o.weather) W.setWeather(o.weather, true); if (g.player?.root) g.player.root.visible = !!o.player; W.snap = 2; const S = this.S; S.world = true; S.own = (to) => { const r = g.renderer, set = r.setRenderTarget, p = this.film.was.post, tm = r.toneMapping; if (!p) { set.call(r, to); r.render(g.scene, g.camera); return; } r.setRenderTarget = (t, ...a) => set.call(r, t || to, ...a); try { p.render(g.scene, g.camera); } finally { r.setRenderTarget = set; r.toneMapping = tm; } }; S.update(0);
+  }
+  live(dt) { const g = this.g; if (dt > 0) { g.time += dt; g.world.update(dt); } }
+  shoot(from, look, lens, y0 = 0.5) { const c = this.g.camera, a = this.film.aspect || 1.78; this.pt(...from, A); this.pt(...look, B); const h = (this.g.world.heightAt?.(A.x, A.z) ?? -1e9) + y0; if (A.y < h && h - A.y < 14) A.y = h; c.position.copy(A); c.up.copy(UP); c.lookAt(B); const f = (Math.atan(Math.tan((lens * Math.PI) / 360) * Math.max(1, 1.62 / a)) * 360) / Math.PI; if (Math.abs(c.fov - f) > 0.01) { c.fov = f; c.updateProjectionMatrix(); } c.updateMatrixWorld(); }
+}
+
+/** The last picture of the opening: the real door of the mill, the real rain, and you. The game goes on from here. */
+export async function doorstep(S, film) {
+  const g = film.g; if (!alive(g)) return null; const P = new Place(S, film, 'mill_door', { hour: 5.1, weather: g.world.constructor && 'rain', player: true }), W = g.world, near = g.player?.pos?.distanceTo(P.at) ?? 1e9; if (near > 160) await W.teleport(P.at); const mill = g.story.places.at('mill_shelf'); void mill; const fake = { scene: g.scene, actors: S.actors }, gl = [0, 1].map((i) => { const f = new Flare(fake, { size: 1.1, color: i ? '#8fdcff' : '#ffc27a', k: 0 }); return f; });
+  // which way is out? away from the mill
+  const m = g.story.places.at('spot:windmill') || g.world.spot?.('windmill'); const dx = P.at.x - (m?.x ?? P.at.x), dz = P.at.z - (m?.z ?? P.at.z - 1); P.out = Math.atan2(dx, dz);
+  return { enter() { film.home || Place.keep(film); const p = g.player; if (p) { p.pos.copy(P.at); p.root?.position.copy(P.at); p.yaw = P.out; if (p.root) { p.root.visible = true; p.root.rotation.y = P.out; } p.human?.play?.('sleep', { loop: true, hold: true }); } P.enter(); },
+    run(t, dt) { P.live(dt); const p = g.player; if (p?.human) { p.root.position.copy(P.at); p.root.rotation.y = P.out; if (p.human.m) p.human.m.yaw = P.out; p.human.update?.(dt); } const k = soft(span(t, 0, 5.2)); P.shoot([mix(3.6, 1.15, k), mix(2.1, 1.0, k), mix(6.4, 2.5, k)], [mix(0, 0, k), mix(1.3, 0.55, k), 0], 40, 0.4); gl.forEach((f, i) => { P.pt(i ? 0.42 : -0.3, 0.16, -0.62, f.pos); const a = [3.7, 4.3][i]; f.k(0.9 * ease(span(t, a - 0.1, a)) * (1 - 0.5 * span(t, a + 0.1, a + 0.8))); }); },
+    leave() { gl.forEach((f) => f.dispose()); Place.home(film); } };
+}

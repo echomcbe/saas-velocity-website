@@ -13,7 +13,7 @@
 //   Events sent: page {id,n,of,cls,creatures} · cine:start|end {id} · quest:start|step|progress|done {id} · gate:lit {cls,n} · act {n} · ending {id} · story:flag {id,value} · item {id,n} · item:use {id}
 // Address options: ?story=1 plays the opening even with ?skip=1 · ?quest=m05 jumps there (tests)
 import * as stubs from '../core/stubs.js';
-import { check } from './when.js';
+import { check, fill } from './when.js';
 import { Places } from './places.js';
 import { Scenes } from './scene.js';
 import { Cast } from './cast.js';
@@ -99,7 +99,7 @@ export class Story {
 
   async openStep(id) {
     const q = this.quests[id], st = this.byId[id].steps[q.step]; this.snap = this.pack(); if (q.step === 0 && q.late) { q.late = false; this.tracked ||= id; } if (st.give && !q.gave) { q.gave = true; for (const [k, n] of Object.entries(st.give)) this.give(k, n); }
-    this.castUp(id, st); if (st.open) await this.scenes.run(st.open, { who: this.whoNear(st.open) }); q.open = true; q.gave = false; this.snap = null; this.calm = 1; this.touch(); this.g.bus.emit('quest:step', { id, step: q.step }); if (st.hint && id === this.tracked) this.g.ui.toast?.(st.hint, { icon: 'info', kind: 'lore' });
+    this.castUp(id, st); if (st.open) await this.scenes.run(st.open, { who: this.whoNear(st.open) }); q.open = true; q.gave = false; this.snap = null; this.calm = 1; this.touch(); this.g.bus.emit('quest:step', { id, step: q.step }); if (st.hint && id === this.tracked) this.g.ui.toast?.(fill(this, st.hint), { icon: 'info', kind: 'lore' });
   }
   whoNear(l) { const s = l.find((x) => typeof x === 'string' && /^\w+:/.test(x)), w = s?.split(':')[0], n = w && this.cast.get(w); return n && n.pos.distanceTo(this.g.player.pos) < 7 ? w : null; }
   async closeStep(id) {
@@ -119,14 +119,14 @@ export class Story {
   // ---------- where to go ----------
   goalPos(id, goal) { const q = goal; if (q.do === 'talk' || (q.do === 'match' && q.who)) { this.needPerson(q.who); return this.cast.where(q.who); } if (q.do === 'beat') { const f = this.goals.foes.get(id + ':' + goalsOf(this.byId[id].steps[this.quests[id].step]).indexOf(q)); if (f?.c && !f.c.gone) return f.c.pos; } if (q.do === 'run' && !(this.quests[id].race > 0)) return this.places.at(q.from); return q.at ? this.places.at(q.at) : null; }
   posOf(id) { const q = this.quests[id], st = this.byId[id]?.steps[q?.step]; if (!st) return null; const G = goalsOf(st); let b = null, bd = 1e9; const me = this.g.player.pos; for (let i = 0; i < G.length; i++) { if ((q.p[i] || 0) >= need(G[i])) continue; const p = this.goalPos(id, G[i]); if (p) { const d = p.distanceTo?.(me) ?? 0; if (d < bd) { b = p; bd = d; } } } if (b) return b; return st.at ? (this.g.data.npcs?.[st.at] ? this.cast.where(st.at) : this.places.at(st.at)) : null; }
-  textOf(id) { const q = this.quests[id], st = this.byId[id].steps[q.step]; if (!st) return ''; let t = st.text; const G = goalsOf(st), c = []; if (G.length > 3 && G.every((x) => need(x) === 1)) c.push(`${G.filter((x, i) => q.p[i]).length} of ${G.length}`); for (let i = 0; i < G.length; i++) { const n = need(G[i]); if (n > 1) c.push(`${G.length > 1 ? (WORD[G[i].do] || '') + ' ' : ''}${q.p[i] || 0} of ${n}`); } if (c.length) t += ` (${c.join(', ')})`; if (q.race > 0) t += ` ${Math.ceil(q.race)} s`; return t; }
-  objectiveOf(id) { const d = this.byId[id], q = this.quests[id]; if (!d || !q || q.state === 'done') return null; const st = d.steps[q.step]; return { id, name: d.name, text: this.textOf(id), hint: st?.hint || '', pos: this.posOf(id), kind: d.kind, cls: d.cls }; }
+  textOf(id) { const q = this.quests[id], st = this.byId[id].steps[q.step]; if (!st) return ''; let t = fill(this, st.text); const G = goalsOf(st), c = []; if (G.length > 3 && G.every((x) => need(x) === 1)) c.push(`${G.filter((x, i) => q.p[i]).length} of ${G.length}`); for (let i = 0; i < G.length; i++) { const n = need(G[i]); if (n > 1) c.push(`${G.length > 1 ? (WORD[G[i].do] || '') + ' ' : ''}${q.p[i] || 0} of ${n}`); } if (c.length) t += ` (${c.join(', ')})`; if (q.race > 0) t += ` ${Math.ceil(q.race)} s`; return t; }
+  objectiveOf(id) { const d = this.byId[id], q = this.quests[id]; if (!d || !q || q.state === 'done') return null; const st = d.steps[q.step]; return { id, name: d.name, text: this.textOf(id), hint: fill(this, st?.hint || ''), pos: this.posOf(id), kind: d.kind, cls: d.cls }; }
   objectives() { return [...this.running].map((id) => this.objectiveOf(id)).filter(Boolean); }
   offers() { const o = []; for (const n in this.gives) { const q = this.offerOf(n); if (q) { const p = this.cast.where(n); if (p) o.push({ id: q.id, npc: n, name: q.name, kind: q.kind, cls: q.cls, pos: p }); } } return o; }
   offerOf(npc) { for (const q of this.gives[npc] || []) if (!this.quests[q.id] && check(this, q.when)) return q; return null; }
   placeOf(id) { return this.cast.placeOf(id); }
   /** Everything for a quest list. */
-  log() { return this.list.filter((q) => this.quests[q.id]).map((q) => ({ id: q.id, name: q.name, kind: q.kind, region: q.region, text: q.text, done: this.done(q.id), step: this.quests[q.id].step || 0, steps: q.steps.map((s) => s.text) })); }
+  log() { return this.list.filter((q) => this.quests[q.id]).map((q) => ({ id: q.id, name: q.name, kind: q.kind, region: q.region, text: fill(this, q.text), done: this.done(q.id), step: this.quests[q.id].step || 0, steps: q.steps.map((s) => fill(this, s.text)) })); }
 
   /** creatures ask before a guardian or hidden legendary starts to fight. */
   boss(c, place) { const a = this.goals.active().find((x) => x.goal.do === 'beat' && x.goal.boss && [].concat(x.goal.id).includes(c.id)); if (!a) { if (this.scenes.busy) { return true; } return false; } const k = a.id + ':' + a.i; let f = this.goals.foes.get(k); if (f && f.c !== c) { if (f.mine && f.c) f.c.dispose?.(); f = null; } if (!f) { f = { goal: a.goal, key: k, a, c, mine: false }; this.goals.foes.set(k, f); } if (!this.goals.fight && !this.scenes.busy && !(this.fallen > this.g.time)) this.goals.begin(f, a); void place; return true; }
@@ -156,6 +156,8 @@ export class Story {
     this.talks[id] = t + 1; const line = this.lineFor(id, n, t), more = []; if (n.shop?.length && this.done('m04')) more.push(['What do you sell?', () => this.trade(id, n)]); if (n.smith && this.done('m05')) more.push(['Can you make a ring stronger?', () => this.smith(id, n)]); if (n.likes && this.count(n.likes[0]) > 0 && this.flags['gift:' + id] !== this.day) more.push([`Here. ${this.g.data.items[n.likes[0]].name}.`, () => this.gift(id, n)]);
     const r = this.rematch(id); if (this.g.ui instanceof stubs.UI) more.length = 0; else if (r) more.push(['One more match?', () => this.playMatch({ goal: r.goal, st: r.st, again: true }, id)]); if (!more.length) { await S.run(line, { who: id }); return; } let pick = null; await S.run([...line, { ask: [...more.map(([t2], i) => ({ t: t2, set: '_pick=' + i })), { t: 'Goodbye.', set: '_pick=9' }] }], { who: id }); pick = more[+this.flags._pick]; delete this.flags._pick; if (pick) await pick[1]();
   }
+  /** One broken piece of a forge ring, handed over by somebody. It no longer lies in the world then. */
+  piece(id, n) { const g = this.g, F = g.rings?.smithy, W = g.world?.places?.finds; if (!F?.addPiece) return; if (W?.got) W.got[`${id}_${n}`] = 1; if (F.addPiece(id, n)) { const r = F.byId?.[id]; g.ui.toast?.(`A piece of a broken ring (${F.have(id)} of ${r?.of || 3})`, { icon: 'ring', kind: 'good' }); g.audio?.play?.('pickup', { gain: 0.7 }); } this.touch(); }
   /** First meeting: the first matching line. Later: news before everything else (each once), then the first matching line and what fits the weather, your company and your deeds, in turn. */
   lineFor(id, n, t) { const L = n.lines || [], main = L.find((l) => check(this, l.when)), E = n.extra || [], H = (this.heard ||= {})[id] || []; if (t > 0 || this.calmed) for (let i = 0; i < E.length; i++) if (/(^|\s)(act:4|done:|gate:|flag:|ending:|!has:)/.test(E[i].when || '') && !H.includes(i) && check(this, E[i].when)) { (this.heard[id] ||= []).push(i); return E[i].say; } const X = E.filter((l) => check(this, l.when)), k = X.length + 1, i = t % k; return ((i === 0 ? main : X[i - 1]) || main || { say: [`${id}: Good day.`] }).say; }
   async gift(id, n) { this.take(n.likes[0], 1); this.flags['gift:' + id] = this.day; const f = 'friend:' + id; this.bump(f); await this.scenes.run([`${id}: ${n.likes[1]}`], { who: id }); this.give('washer', 12 + Math.min(4, this.flags[f]) * 6); }

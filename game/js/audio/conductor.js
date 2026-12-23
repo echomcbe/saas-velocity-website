@@ -62,7 +62,7 @@ export class Conductor {
     const lv = s.talk ? 0.62 : s.menu ? 0.8 : 1; if (lv !== this.lv) { this.lv = lv; S.mixer.hold('music', lv); } if ((this.look = (this.look || 0) - step) <= 0) { this.look = 2; this.nearby(); }
   }
   ahead() { // draws the likely next piece while there is time
-    const M = this.S.score, id = this.now; if (id.startsWith('final')) { M.load('final2', id === 'final1' ? 3 : 1); if (id !== 'final1') M.load('final3', 4); M.load('triumph', 1); return; } if (PIECES[id]?.battle) { M.load(id.startsWith('legend') ? 'triumph' : 'victory', 1); this.wildAt = 0; return; } if (id === 'title') { M.load('prologue', 1); return; } this.nextWild();
+    const M = this.S.score, id = this.now; if (id.startsWith('final')) { for (const k of this.keptK || []) this.S.bank.keep.delete(k); this.kept = null; this.keptK = []; M.load('final2', id === 'final1' ? 3 : 1); if (id !== 'final1') M.load('final3', 4); M.load('triumph', 1); return; } if (PIECES[id]?.battle) { M.load(id.startsWith('legend') ? 'triumph' : 'victory', 1); this.wildAt = 0; return; } if (id === 'title') { M.load('prologue', 1); return; } this.nextWild();
   }
   nextWild() { const M = this.S.score, id = WILD[this.turn % 3]; M.load(id, 1); const K = M.keys(id); if (K && this.kept !== id) { const keep = this.S.bank.keep; for (const k of this.keptK || []) keep.delete(k); this.kept = id; this.keptK = K.filter((k) => !keep.has(k)); for (const k of this.keptK) keep.add(k); } } // the next battle song always stays in memory
   nearby() { // a guardian close by: its song is made ready before it wakes

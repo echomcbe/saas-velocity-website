@@ -50,7 +50,7 @@ e('jaw', (0, -.146, .130), (.078, .050, .150), .06); c('jaw', (0, -.148, .20), (
 sl('head', (-.0, .002, Z - .008), (0, -.018, Z + .010), .043, .034, (0, .35, 1), .62, .010); e('head', (.024, -.014, Z + .006), (.019, .017, .022), .010)
 b.cut('head', K.h(.027, -.018, Z + .034), V(.0105, .0085, .020) * H, .005 * H, rot(0, 28, 30)); b.cut('head', K.h(.040, -.022, Z + .012), V(.012, .0038, .010) * H, .004 * H, rot(0, 0, 20)); b.cut('head', K.h(0, -.040, Z + .030), V(.0030, .026, .012) * H, .004 * H)
 b.cut('head', K.h(.122, .036, .280), V(.056, .034, .050) * H, .026 * H)
-b.cut('jaw', K.h(0, -.110, Z - .10), V(.20, .0060, .190) * H, .010 * H, rot(-15)); K.my = lambda P: K.hc[1] - .110 * H - np.tan(np.radians(-15)) * (P[:, 2] - K.hc[2] - (Z - .10) * H)
+b.cut('jaw', K.h(0, -.110, Z - .10), V(.20, .0044, .190) * H, .008 * H, rot(-15)); K.my = lambda P: K.hc[1] - .110 * H - np.tan(np.radians(-15)) * (P[:, 2] - K.hc[2] - (Z - .10) * H)
 EYES['wolf'] = [(-1.18, -.32), (-.64, .04), (.0, .25), (.62, .37), (1.20, .47), (.94, .09), (.42, -.19), (-.20, -.32), (-.76, -.37)]
 K.look('wolf', at=(.106, .034, .232), look=(.46, .04, .88), size=.082, top='#12a6cc', low='#b4fff8', tilt=6, slit=.46, tall=.48, iris=(.25, .06, .47), glow=.85, white='#0a4470', lid=.013, lash='#070816', pupil='#04060f')
 h = K.h; K.freeze()
@@ -172,18 +172,18 @@ def hard(k, P, sv, N, ed):
         else: c[z] = mix(X('#8f98cc'), SIL, smooth(.1, .7, T)); r[z] = .4
     return c, hm, r, em
 K._hard = hard
-# ---- moon phases: seven moons on one fine orbit line, painted true to the skin
+# ---- moon phases: six moons on one fine orbit line, projected half way between the skin's own direction and the three-quarter view so they read as circles from both
 MO = []; AR = catmull([V(0, .928, .005), V(0, .964, -.16), V(0, .982, -.33), V(0, .970, -.50), V(0, .930, -.66)], 200); al = np.r_[0, np.cumsum(np.linalg.norm(np.diff(AR, axis=0), axis=1))]
-for i, (cc, sg) in enumerate(((9., 1), (.55, 1), (.0, 1), (-1., 1), (.0, -1), (.55, -1))): o = AR[int(np.argmin(np.abs(al - (.010 + .104 * i))))]; p, n = K.hit(o, V(1, .0, 0), .4); n = unit(sum(K.hit(o + V(0, y_, z_), V(1, .0, 0), .4)[1] for y_ in (-.03, 0, .03) for z_ in (-.03, 0, .03))); MO.append((p, n,   .050 if i == 3 else .040, cc, sg))
+for i, (cc, sg) in enumerate(((9., 1), (.55, 1), (.0, 1), (-1., 1), (.0, -1), (.55, -1))): o = AR[int(np.argmin(np.abs(al - (.010 + .104 * i))))]; p, n = K.hit(o, V(1, .0, 0), .4); n = unit(sum(K.hit(o + V(0, y_, z_), V(1, .0, 0), .4)[1] for y_ in (-.03, 0, .03) for z_ in (-.03, 0, .03))); MO.append((p, n, unit(n + .9 * unit(V(.669, .12, .743))), .047 if i == 3 else .039, cc, sg))
 def moons(A, N, q, P):
     o = np.zeros(len(A))
-    for p, n, R, cc, sg in MO: u = unit(np.cross(V(0, 1, 0), n)); w = np.cross(n, u); d = A - p; a, b_ = d @ u * -sg, d @ w; r = np.linalg.norm(d, axis=1); k_ = r / np.maximum(np.hypot(a, b_), 1e-6); a, b_ = a * k_, b_ * k_; lit = 0. * r if cc > 5 else smooth(-.0018, .0018, a - cc * np.sqrt(np.maximum(R * R - b_ * b_, 0))) * smooth(.0010, -.0010, r - R); o = np.maximum(o, np.maximum(lit, smooth(.0052, .0022, np.abs(r - R)) * .9) * (np.abs(d @ n) < .075))
+    for p, n, v_, R, cc, sg in MO: u = unit(np.cross(V(0, 1, 0), v_)); w = np.cross(v_, u); d = A - p; a, b_ = d @ u * -sg, d @ w; r = np.hypot(a, b_); lit = 0. * r if cc > 5 else smooth(-.0018, .0018, a - cc * np.sqrt(np.maximum(R * R - b_ * b_, 0))) * smooth(.0010, -.0010, r - R); o = np.maximum(o, np.maximum(lit, smooth(.0052, .0022, np.abs(r - R)) * .9) * (np.abs(d @ n) < .075))
     return o, X('#c9f4ff'), .85
 fz = lambda q: smooth(.0, .05, q[:, 2])
 def poly_(pts, col, e=.006, zmin=.02, zmax=9., glow=0.):
     pts = catmull(np.c_[pts + pts[:1], np.zeros(len(pts) + 1)], 90)[:-1, :2]; return lambda A, N, q, P: (smooth(e, -e, poly(np.abs(q[:, 0]), q[:, 1], pts)) * (q[:, 2] > zmin) * (q[:, 2] < zmax) * (N[:, 2] > -.2), col, glow)
 muz = lambda A, N, q, P: (smooth(-.010, .010, (-.062 + .030 * smooth(.30, .56, q[:, 2]) - .05 * smooth(.20, .02, q[:, 2])) - q[:, 1]) * smooth(-.02, .06, q[:, 2]), '#c3cbf0', 0.)
-lips = lambda A, N, q, P: (smooth(.0085, .0035, np.abs(P[:, 1] - K.my(P) + .022 * H * smooth(.285, .225, q[:, 2])) / H) * smooth(.222, .262, q[:, 2]) * smooth(Z + .01, Z - .03, q[:, 2]) * .88, '#14173a', 0.)
+lips = lambda A, N, q, P: (smooth(.0075, .0030, np.abs(P[:, 1] - K.my(P) + .022 * H * smooth(.285, .225, q[:, 2])) / H) * smooth(.222, .262, q[:, 2]) * smooth(Z + .01, Z - .03, q[:, 2]) * .88, '#14173a', 0.)
 nose = lambda A, N, q, P: (smooth(.0465, .0435, np.linalg.norm((np.c_[q[:, 0], q[:, 1], q[:, 2]] - V(0, -.008, Z + .004)) * V(1, 1.5, 1.1), axis=1)), INK, 0.)
 bridge = lambda A, N, q, P: (smooth(.050, .012, np.abs(q[:, 0])) * smooth(.12, .24, q[:, 2]) * smooth(.0, .5, N[:, 1]) * .55, '#4450a8', 0.)
 fmoon = lambda A, N, q, P: (smooth(.0035, -.0035, np.maximum(np.hypot(q[:, 0], q[:, 1] - .160) - .034, .0295 - np.hypot(q[:, 0], q[:, 1] - .176))) * (q[:, 2] > .05) * (N[:, 2] > 0), '#dff3ff', .25)

@@ -1490,10 +1490,10 @@
     "reef"
    ],
    "regions":{
-    "coral":2,
-    "deep":3,
-    "stormbreak":1.5,
-    "lanternport":1.5
+    "coral":1.2,
+    "deep":1.5,
+    "stormbreak":0.6,
+    "lanternport":0.6
    },
    "cm":[
     25,
@@ -1501,7 +1501,7 @@
    ],
    "group":[
     3,
-    9
+    7
    ],
    "rare":1,
    "hours":null,
@@ -1515,18 +1515,18 @@
     "deep"
    ],
    "regions":{
-    "deep":4,
-    "coral":2,
-    "lanternport":1.5,
-    "stormbreak":1.5
+    "deep":1.4,
+    "coral":0.8,
+    "lanternport":0.5,
+    "stormbreak":0.5
    },
    "cm":[
     22,
     38
    ],
    "group":[
-    5,
-    11
+    4,
+    8
    ],
    "rare":1,
    "hours":[

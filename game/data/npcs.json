@@ -67,6 +67,7 @@
   {"say":["bertil: He is coming home today! I have aired his blanket. He hates that blanket."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_rhodoceros.2","say":["bertil: There is a bit of grass at the herders' camp that the goats will not eat. GOATS. I have seen a goat eat a ladder."]},
   {"when":"!act:4","say":["bertil: My wife had her name cut into his ring. It was the fashion. I never thought about it. He was not hers, you know. She was his."]},
   {"when":"act:4","say":["bertil: There are two wild ones out there with him now. All three of them spit. It is like living at a theatre."]},
   {"when":"weather:rain","say":["bertil: He hates the rain. He stands out in it so that he can hate it properly."]},
@@ -115,6 +116,7 @@
   {"say":["corwin: The herd follows the rain and I follow the herd. That is the job. Nobody told me the rain would go the long way round."]}
  ],
  "extra":[
+  {"when":"!done:f_first done:f_cold !piece:r_dentelion.0","say":["corwin: By the long stone there is a yellow flower that will not close at night. My cattle go and look at it. They have never been interested in anything before."]},
   {"when":"done:m06 !act:4","say":["corwin: They want the good grass, by the river. I would. We only put a fence there because we could."]},
   {"when":"act:4","say":["corwin: I counted four hundred last night. Then I counted again and there were five hundred. The new ones had just come to sit down."]},
   {"when":"weather:rain","say":["corwin: Listen to that. Four hundred of them, all breathing out."]},
@@ -222,6 +224,7 @@
   {"say":["jory: What rhymes with \"orchard\"? Nothing that helps.","jory: She said hello to me once. In April. It was to the tree, but I was near it."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_lapyrelle.0","say":["jory: The rabbits by the petal shrine have dug under the third stone, all of them, in turns. There is something down there that is warm. I put my hand in. I got a carrot."]},
   {"when":"act:4","say":["jory: One of them ate my poem. The whole poem. It is the first time that anybody has finished one."]},
   {"when":"weather:rain","say":["jory: Rain on the leaves. \"Leaves\", \"sleeves\", \"believes\"... quick, have you got a pencil?"]},
   {"when":"withcls:leaf","say":["jory: The trees like that one. They are standing up straighter."]},
@@ -235,6 +238,7 @@
   {"say":["marguerite: A bee that has found something good goes home and tells everybody. It is the going home I admire."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_rhodoceros.1","say":["marguerite: My girls have found something up on the bee hill. They have done the dance for it four times today. If you are not in a hurry, they will show you. If you are in a hurry, they will also show you something."]},
   {"when":"!act:4","say":["marguerite: My husband was called up by the House of Flowers. Flowers! You would think that they at least would have stayed at home."]},
   {"when":"done:m06 !act:4","say":["marguerite: My bees get cross when they have lost the queen. They do not know that they have lost her. They only know that something is not there."]},
   {"when":"act:4","say":["marguerite: The bees have stopped posting guards at the door. I did not know that they could do that."]},
@@ -264,6 +268,7 @@
   {"say":["benno: Flowers are by life. I ab allergic to theb. Life is like that.","benno: Roses, six washers. Tissues, free."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_dentelion.2","say":["benno: The orchard has one corner that nobody mows. I asked why. They said that the scythe goes round it. The scythe does, not them."]},
   {"when":"act:4","say":["benno: There is a wild swan od the biddle of the road, ad we are all walkig roud her. She sat dowd od by foot. I have dever beed so proud."]},
   {"when":"weather:rain","say":["benno: Oh, it washes the air. Listen. \"Mmmm.\" I can say it. \"Nnnnnn.\" Marvellous."]},
   {"when":"withcls:fairy","say":["benno: That is a flower with legs. Hahh... haaah... doe. Do. It has gone. CHOO!"]},
@@ -308,6 +313,7 @@
   {"say":["sorrel: Rule one: the path moves. Rule two: it is not doing it to annoy you.","sorrel: Look for claw marks at shoulder height. My shoulder, not yours."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_cervonde.0","say":["sorrel: There is a puddle near the gate of roots that has never dried up. The deer drink from it one at a time. As if they were taking turns with somebody."]},
   {"when":"done:m06 !act:4","say":["sorrel: A tree that has lost its neighbour leans into the gap. I do not think that they are attacking. I think that they are leaning."]},
   {"when":"act:4","say":["sorrel: I have not written a fine for eleven days. I do not know what to do with my face."]},
   {"when":"weather:rain","say":["sorrel: The paths go to look at the stream when it is wet. Follow the snails. Snails are never late."]},
@@ -337,6 +343,7 @@
   {"say":["finn: I am not lost. I am finding out where this is.","finn: You get lost four times. After that you just live here."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_dentelion.1","say":["finn: I got lost by the tree that fell over, and I sat there for HOURS. A squirrel buried something shiny, and dug it up, and buried it again. It was the best day."]},
   {"when":"act:4","say":["finn: I got lost, and a wild one walked in front of me the whole way home. It kept looking round. So that was not being lost, really. That was being FETCHED."]},
   {"when":"weather:rain","say":["finn: If you follow the water down, you always get somewhere. I have been somewhere four times."]},
   {"when":"with:leaf_03","say":["finn: I can see it! It is... no. I can not see it. That is so GOOD."]},
@@ -380,6 +387,7 @@
   {"say":["ferdy: Safest ferry in the fen. Never sunk. I do not know how, to be honest with you.","ferdy: Swim? Me? Ha. Why would a ferryman need to... mind the edge. Mind the EDGE."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_urelios.0","say":["ferdy: Go by the houses on stilts first thing in the morning. The sun comes in under them, all in one line, and lands on something. I always lift my hat to it. It is gold, whatever it is."]},
   {"when":"act:4","say":["ferdy: They SWIM next to the boat! They BUMP it, but they bump it in the right DIRECTION!"]},
   {"when":"weather:rain","say":["ferdy: Water on top, water underneath. We are practically a sandwich."]},
   {"when":"with:water_09","say":["ferdy: Is that... is that one of HER friends? Would you tell it that I am getting better?"]},
@@ -393,6 +401,7 @@
   {"say":["lotte: That is Monday. That one is the inside of a boat. This one is my teacher when he is disappointed."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_aconitrax.0","say":["lotte: By the sunken boat it smells of pepper, and pennies, and a little bit of being told off. The frogs sit round it in a circle. I have got it in a jar. The smell. Not the frogs."]},
   {"when":"done:m06 !act:4","say":["lotte: They smell sad. I know that you are not supposed to say that about a smell."]},
   {"when":"act:4","say":["lotte: Number six hundred: wild ones, not cross. It is a bit like bread. I have got it in the good jar."]},
   {"when":"weather:rain","say":["lotte: Number four hundred: rain on a plank. Number four hundred and one: rain on a dog. They are COMPLETELY different."]},
@@ -407,6 +416,7 @@
   {"say":["teodor: Do I know you? You have a kind face. I had a kind face somewhere. Lotte puts things away.","teodor: The frogs keep better time than I do. I play along."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_aconitrax.1","say":["teodor: There are orchids at the shrine. Everybody goes for the blue one. I played to it. Something hummed the second part, and it was not the blue one. It was UNDER the blue one."]},
   {"when":"!act:4","say":["teodor: I played for the masters, once. A dance. They were wonderful dancers. They only ever fought about the music."]},
   {"when":"act:4","say":["teodor: I have got it! The last line! It goes... it goes... No. But it was a NICE one."]},
   {"when":"weather:rain","say":["teodor: It is in three-four time. Listen. ONE, two, three. ONE, two, three."]},
@@ -438,6 +448,7 @@
   {"say":["nik: They gave me a medal and a switch on the wall. The switch does my job now.","nik: I still walk the round. Somebody ought to check that it is dark in the right places."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_elasmovolt.1","say":["nik: The birds sit on every pylon but one. I looked underneath. I did not touch it. I have lit lamps for fifty years, and I know when something is already on."]},
   {"when":"act:4","say":["nik: They come and sit under the lamps. Like people at a tram stop. I have started saying \"evening\" to every one of them. It takes me until two."]},
   {"when":"weather:rain","say":["nik: Wet streets are twice as good. You get every lamp two times."]},
   {"when":"time:night","say":["nik: Look at that. You can see where everybody is. That one is Mrs Oduya, she reads until two."]},
@@ -451,6 +462,7 @@
   {"say":["bo: Stand back. Further. Have you got any pets? Further.","bo: Our street has not had a lamp in two years. So I built one. It exploded. It was very bright, though."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_gravelucan.0","say":["bo: Everything in the scrapyard is rusty. I should know, half of it is mine. But there is one bit that is not. I have been avoiding it. It makes the rest look bad."]},
   {"when":"done:m06 !act:4","say":["bo: They come because of the NOISE. Everybody loves a noise. I love a noise."]},
   {"when":"act:4","say":["bo: A great big one has moved into the scrapyard. It brings me things! I think that some of it is from people's houses! I am taking it back! I am not taking ALL of it back!"]},
   {"when":"weather:rain","say":["bo: Do NOT turn that on. It is WET. ...All right, turn it on, but stand over there."]},
@@ -466,6 +478,7 @@
   {"say":["ines: Last tram leaves at eleven. It is empty. It leaves anyway.","ines: Seat by the window is taken. I know nobody is in it."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_elasmovolt.0","say":["ines: By the shrine on the east pier my hair stands up. Every night, at eleven forty. I have a hat for it now."]},
   {"when":"act:4","say":["ines: There is one that rides with me now. End of the line and back. It has got no ticket. Neither have I, come to think of it."]},
   {"when":"weather:rain","say":["ines: It sings when the rails are wet. Come and sit down. It is dry, and we go everywhere."]},
   {"when":"time:night","say":["ines: Mind the gap. ...I like to say it. It means that somebody is getting on."]},
@@ -525,6 +538,7 @@
   {"say":["yusuf: In the city they sell water by the bottle. Here I sell it by the hour you have left.","yusuf: Drink before you are thirsty. Talk before you are lonely. Same rule."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_gravelucan.2","say":["yusuf: A caravan stopped out there once, and never went on. I water the thorn bush for them. Something fell off the last cart, and even the sand will not cover it."]},
   {"when":"act:4","say":["yusuf: I put out the buckets. And they come, and they drink, and they do not hit the bucket. One of them looked at me over the edge, like an old friend in a café."]},
   {"when":"weather:rain","say":["yusuf: Look at them all. Standing there with their mouths open, like little birds. I will not sell a drop today. It is wonderful."]},
   {"when":"withcls:fire","say":["yusuf: That one makes people thirsty. You and I, my friend, could go into business."]},
@@ -539,6 +553,7 @@
   {"say":["kit: This stone is nine thousand years old! That stone is his brother! They do not get on!","kit: The camels here can count. Up to one."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_gravelucan.1","say":["kit: And THERE, under the red arch, lies the lost ring of the Mole King! ...All right. There is something there. At noon, when the shadow is this big. I am honest about that one."]},
   {"when":"done:m06 !act:4","say":["kit: It is a CURSE! ...It is not. I do not know what it is. I hate it when I do not know what it is."]},
   {"when":"act:4","say":["kit: I tell them now that it used to be dangerous here! Nobody believes me! It is the only TRUE one, and nobody BELIEVES me!"]},
   {"when":"weather:rain","say":["kit: And here you see RAIN, a thing that happens in SALTWELL, which is TRUE, look, it is HAPPENING."]},
@@ -553,6 +568,7 @@
   {"say":["rosalind: I have won two hundred races. I am losing this one, very slowly, to a tortoise."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_rhodoceros.0","say":["rosalind: There is one flower on the whole salt flat. I jump over it, every lap. It is standing on something, you know. It is on tiptoe."]},
   {"when":"done:m06 !act:4","say":["rosalind: We walked past a very cross one last year. It charged. By the time that it got to us, he had put his head in and gone to sleep. It stood there. And then it sat down. I have often thought about that."]},
   {"when":"act:4","say":["rosalind: They walk with us for a while. All of them slow down for him. It is good manners. I did not teach them that."]},
   {"when":"weather:rain","say":["rosalind: He has put his head in. So we wait. It has been twenty minutes. I have looked at a puddle. It was very interesting, about two-thirds of the way down."]},
@@ -599,6 +615,7 @@
   {"say":["lucia: The theatre is on fire, darling. Not really. It is a feeling I have. Every night at six."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_aconitrax.2","say":["lucia: In the garden on the hill there is a flower bed with a sign that says NO. No what? No WHOM? I have been trying to get it into a play for years. There is something in there, darling, and it glitters."]},
   {"when":"act:4","say":["lucia: We had a WOLF in the second row, darling. It cried at the end. I have told the whole city. Nobody from the whole city has ever cried at the end."]},
   {"when":"weather:rain","say":["lucia: Listen to that! They are CLAPPING!"]},
   {"when":"withcls:water","say":["lucia: Can it cry on command? Can it cry in PROFILE?"]},
@@ -628,6 +645,7 @@
   {"say":["mei: Thirty-one soups on the board. Every one is perfect. Not one of them is right."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_urelios.2","say":["mei: There is a coal behind the old kiln that never goes out and never burns anything. I tried to cook on it. The noodles came out TRUE. I do not know how else to put it."]},
   {"when":"!act:4","say":["mei: My teacher made his great soup for the peace. They had the bowls out. It was the last time that anybody made it. He did not write it down. He just stopped cooking."]},
   {"when":"act:4","say":["mei: One of them came to the counter, and put a turnip on it, and sat down. It wanted SOUP. It had brought its own TURNIP."]},
   {"when":"weather:rain","say":["mei: Soup weather. Somebody up there is on my side."]},
@@ -661,6 +679,7 @@
   {"say":["nerys: Seven ships went down here, and I have a card for every one. You may borrow a ship for two weeks."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_orcanum.1","say":["nerys: At low tide the big wreck hums. It is not the wind. I have catalogued the wind."]},
   {"when":"act:4","say":["nerys: I have had a wild octopus in every afternoon this week. Eight books at a time. All of them back on Friday. DRY. I could weep."]},
   {"when":"weather:rain","say":["nerys: Everything BELOW! Books below! Not you, you can hold this. It is a sail. It is the only cover that I have."]},
   {"when":"with:magic_05","say":["nerys: Do you know that they write it all down? On the inside. One room for each year. I am so jealous."]},
@@ -674,6 +693,7 @@
   {"say":["coco: That crab owes me three weeks' rent. I take shells, shiny things or a wave."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_cervonde.2","say":["coco: You know the turtle beach? They come up at night, a hundred of them, and they all walk round the same bit of sand. Round it! I have not got one guest with manners like that."]},
   {"when":"act:4","say":["coco: There is a queue! For houses! They are LINING UP, and they brought their own SHELLS!"]},
   {"when":"weather:rain","say":["coco: I have got forty tenants and forty roofs. Not one single leak. You will not find THAT in Lanternport."]},
   {"when":"with:water_04","say":["coco: Is he looking for something? I have got a nice one. One bedroom. Whelk."]},
@@ -761,6 +781,7 @@
   {"say":["yara: I can have a letter anywhere by tonight. I cannot promise which anywhere."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_cervonde.1","say":["yara: I land at the waterfall camp when it is too windy. There is one stone there that is always wet, even in August. It winked at me. I do not have time for that sort of thing."]},
   {"when":"act:4","say":["yara: They fly on the left now and I fly on the right. Nobody told them. Well. I shouted it once, about a year ago. They must have thought that I was busy."]},
   {"when":"weather:rain","say":["yara: You get nine kinds up here. This is number four: \"sideways, and cross about it\"."]},
   {"when":"withcls:sky","say":["yara: Want a race? You and it, and me and forty yards of string? To the point and back?"]},
@@ -775,6 +796,7 @@
   {"say":["ollo: Shh. Thirty-nine thousand, four hundred and... no. Gone. Hello."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_cirrupard.1","say":["ollo: Everybody at the lookout looks OUT. Forty-one birds, today. But behind you, there is something that all forty-one of them were looking at."]},
   {"when":"!act:4","say":["ollo: I counted that night as well. I thought that they were birds, coming down. Four thousand and eleven. I wrote \"birds\". I have never crossed it out."]},
   {"when":"act:4","say":["ollo: They come and stand in a row, on the ledge, so that I can count them. One of them pushes in twice. I put down both."]},
   {"when":"weather:rain","say":["ollo: They all sit down when it is wet. It is much easier. It feels like cheating."]},
@@ -789,6 +811,7 @@
   {"say":["tilda: Version nine has more feathers. Version eight had more roof."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_elasmovolt.2","say":["tilda: I was brave on the salt stairs! I went down nine steps! There is something sparkly on the TENTH one. That is where I stopped being brave."]},
   {"when":"done:m06 !act:4","say":["tilda: I think that they want to show us something. When I want to show Grandpa something, and he does not look, I get REALLY loud."]},
   {"when":"act:4","say":["tilda: One of them held on to the back of my jumper the WHOLE WAY DOWN! Version twelve is just the JUMPER!"]},
   {"when":"weather:rain","say":["tilda: Wet wings weigh NINE times as much. That is not a guess. I was on the roof."]},
@@ -834,6 +857,7 @@
   {"say":["hoshi: The water is hot. The mind is also hot. Wash one first.","hoshi: There is a monkey in my bath. He was here before me. He says so."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_lapyrelle.1","say":["hoshi: One of the vents up at the geysers whistles a little too high. I have asked it to stop. I do not think that it is the vent."]},
   {"when":"!act:4","say":["hoshi: The masters used to come here to bathe. Both sides, at the end. In the water you could not tell who was who. I often thought, if only it were a bigger bath."]},
   {"when":"act:4","say":["hoshi: The bath is full. There is a bear in it. Nobody has said anything. That is how you know that it is a good bath."]},
   {"when":"weather:rain","say":["hoshi: Cold on the head, hot on the feet. That is the whole of philosophy."]},
@@ -849,6 +873,7 @@
   {"say":["cole: I live on a volcano and nothing has ever caught fire near me. I think I am good at it."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_lapyrelle.2","say":["cole: We empty the stoves behind the ash camp. Something in that heap has been shining for years. I wrote it down as \"not a fire\", and closed the book."]},
   {"when":"act:4","say":["cole: Nothing has been on fire for two weeks, except on PURPOSE. I have been helping with the drying up."]},
   {"when":"weather:rain","say":["cole: It is doing my JOB!"]},
   {"when":"withcls:fire","say":["cole: Is that on purpose? Is ALL of that on purpose?"]},
@@ -879,6 +904,7 @@
   {"say":["bjorn: I cannot talk now. I am turning a heel. It is a very big heel."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_cirrupard.0","say":["bjorn: Up on the high pass the wind drops everything that it does not want. That is where I find my gloves. There is something else up there. It is not wool, so I left it."]},
   {"when":"!act:4","say":["bjorn: My father knitted for both Houses that winter. Same wool, two colours. He said that nobody would be able to fight in a jumper that comfortable. He was so nearly right."]},
   {"when":"act:4","say":["bjorn: They have started to queue for scarves. The ones with long necks are cleaning me out."]},
   {"when":"weather:rain","say":["bjorn: Wool gets heavier when it is wet. So do I. We sit it out together."]},
@@ -894,6 +920,7 @@
   {"say":["signe: I have letters here for people who moved. For people who moved on. I still go to the door. Somebody might have come back."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_borealoup.2","say":["signe: I had a letter once, addressed to \"The North Cape, on the ground, on the left\". I went. I put it down on the left. There was something there already, and it was humming."]},
   {"when":"!act:4","say":["signe: I had post for both sides, that last night. I got there in the morning. I have still got the bag. I do not open it. I just make sure that it stays dry."]},
   {"when":"act:4","say":["signe: The wolves run with the sled now. On the outside, where the wind is. I did not ask. You do not ask. You just say thank you when you get in."]},
   {"when":"weather:rain","say":["signe: Snow, I can walk on. Ice, I can slide on. This is just WET."]},
@@ -909,6 +936,7 @@
   {"say":["magnus: A walrus goes into a tea shop. No? Nothing? You are as bad as they are."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_borealoup.1","say":["magnus: In the ice camp there are eleven hooks for gloves, and one glint underneath. I said, that is the only thing in here that laughed at my walrus joke. Nobody has picked it up."]},
   {"when":"act:4","say":["magnus: I tried the one about the fish on a wild bear. It looked at me. It thought about it. Then it went and FETCHED ANOTHER BEAR."]},
   {"when":"weather:rain","say":["magnus: My flower is getting water in it for nothing. That is the first time that anything has gone right."]},
   {"when":"with:ice_09","say":["magnus: Quiet. That is him. That is the walrus. Do NOT mention the tea shop."]},
@@ -939,6 +967,7 @@
   {"say":["dorothea: You may approach. Wipe your feet. We have not had a roof since We were six, but We have standards."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_urelios.1","say":["dorothea: One of Us wore a ring on Our smallest finger, and it cracked. It is somewhere on the king's road. Everybody has walked over it. That is more than you can say for most of Us."]},
   {"when":"!act:4","say":["dorothea: My great-aunt was a master, or so We were told. Or she did their laundry. Both would explain the crown."]},
   {"when":"act:4","say":["dorothea: One has guests! They walk straight in! One of the good things about having no walls!"]},
   {"when":"weather:rain","say":["dorothea: The throne room is flooded. One must simply receive in boots."]},
@@ -954,6 +983,7 @@
   {"say":["rumi: No roof, so you have to read quickly when it rains.","rumi: The raven is in charge. I just live here."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_orcanum.0","say":["rumi: Something fell down behind the shelves in the old library, a very long time ago. I can hear it when I read aloud. It likes the sad ones."]},
   {"when":"done:m06 !act:4","say":["rumi: I have looked it up. Before the war there is not one report of a wild one attacking a village. Not one. Not in six hundred years. There is a report of one attending a wedding."]},
   {"when":"act:4","say":["rumi: They come in the evenings, when I read aloud. They like the ones with ships. I tried them on the tax records, and they left."]},
   {"when":"weather:rain","say":["rumi: EVERYBODY GRAB A SHELF!"]},
@@ -969,6 +999,7 @@
   {"say":["shen: They say a koi that climbs the waterfall becomes a dragon. I say, what is wrong with being a koi?"]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_cirrupard.2","say":["shen: I walk under the broken aqueduct when the koi are asleep. Something fell down there once from very high up. It still looks surprised."]},
   {"when":"act:4","say":["shen: The big heron comes and stands next to the pond. He does not take the fish. He only looks at them. And they look at him. It is very tense, and nothing happens. I could watch it all day."]},
   {"when":"weather:rain","say":["shen: They like it. They all come up. They think that somebody is knocking."]},
   {"when":"with:magic_09","say":["shen: Ah. Look at him, how he does not want to be anything else."]},
@@ -1087,6 +1118,7 @@
   {"say":["edda: \"Here lies Harold. He is not cross any more.\" That is a good one. That took me a week."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_borealoup.0","say":["edda: There is a spot between the old graves where the snow never stays. I thought somebody was restless. Then I thought, no. Somebody has dropped something."]},
   {"when":"!act:4","say":["edda: I did all of theirs, you know. From the war. All one size. The Houses sent people to say that theirs should be bigger. I said, \"Than whose?\""]},
   {"when":"act:4","say":["edda: They lie down between the stones, in the sun. People asked me if I minded. I said, ask THEM out there. They have not had so much company in years."]},
   {"when":"weather:rain","say":["edda: It washes the ones out there. They look their best on a wet Thursday."]},
@@ -1103,6 +1135,7 @@
   {"say":["milo: I do not go out in the sun. It is because of the bat thing. It is not because of anything else."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_umbraquila.1","say":["milo: Turn your lamp off at the lantern camp. No, right off. SEE? You people never look at a thing until you have shone something at it."]},
   {"when":"act:4","say":["milo: There were REAL bats. They let me hang up next to them. I fell on my head. It was worth it."]},
   {"when":"weather:rain","say":["milo: Bats do not like rain. I like it. I have not told anybody. Do not tell anybody."]},
   {"when":"with:dark_02","say":["milo: It is HIM! He looked at me! Fold your arms! Fold your ARMS!"]},
@@ -1118,6 +1151,7 @@
   {"say":["isadora: You need the dark to see how many of them there are. I tell that to everyone who is sad. It is also just astronomy."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_umbraquila.0","say":["isadora: The beam of the West Light goes round in nineteen seconds. There is one place that it always misses. I have done the sum. There is something there that does not want to be in it."]},
   {"when":"act:4","say":["isadora: Something large lies down next to the telescope every night, and it looks up. I moved the telescope down a bit for it. It looked at Saturn. It made a small noise. So did I, the first time."]},
   {"when":"weather:rain","say":["isadora: I use it to write up my notes. \"Tuesday: wet. Stars: presumably.\""]},
   {"when":"with:light_02","say":["isadora: I have just written that down as a comet. Would it mind keeping still?"]},
@@ -1219,6 +1253,7 @@
   {"say":["perrin: One lantern for every boat that is out. When you are home I take yours down.","perrin: You are not a boat, but I put one up for you."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_orcanum.2","say":["perrin: Under the last lamp on the long pier there is something that the sea keeps giving back. I throw it in. In the morning it is there again. I am quite fond of it now."]},
   {"when":"act:4","say":["perrin: I made one big lantern for them. It is hanging low, so that the small ones can see it. Something licked it. It is still the best one."]},
   {"when":"weather:rain","say":["perrin: They hiss a bit. I have got them little hats."]},
   {"when":"time:night","say":["perrin: Count them. Go on. Then look at the water, and there are two for everybody."]},
@@ -1234,6 +1269,7 @@
   {"say":["agnes: This is the Ring Forge. It is shut. I have swept the step every day so that it does not look shut on purpose."]}
  ],
  "extra":[
+  {"when":"done:f_first !piece:r_umbraquila.2","say":["agnes: I can see the black glass from this step. When the sun comes over the ridge, every single piece of it flashes. All but one. I say good morning to that one separately."]},
   {"when":"!act:4","say":["agnes: She shut that door the week after the war. She gave me the keys, and she had something under her coat. I thought that it was a cat. It sounded very cross, for a cat."]},
   {"when":"act:4","say":["agnes: They come and sit on the step. I sweep round them. I would not dream of asking them to move. It is a warm step."]},
   {"when":"weather:rain","say":["agnes: It does the step for me. Never in the corners, though."]},

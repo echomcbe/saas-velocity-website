@@ -220,3 +220,29 @@ def seat(K, start, gaze, r, sink=.45):
 def shell_limb(F, bone, caps, pal, tone, res=.012, tris=1500, k=.03):
     """A smooth piece of an added leg: caps ((a, b, ra, rb), ...). tone(points) -> 0 .. 1 along the palette, so that pieces on different bones run into each other."""
     F.K.shell(lambda Q: [Q.cap('x', V(*a), V(*b), ra, rb, k) for a, b, ra, rb in caps], bone, mat=8, res=res, gap=-9., tris=tris); v, f = F.K.parts.pop()[0][:2]; v, f = np.asarray(v, float), np.asarray(f); F.mesh(v, f, pal, tone(v), np.zeros(len(v)), bone, True)
+def softcloud(segs, W, Hh, pal=('#15143a', '#2c2a66', '#4f4a9a', '#8f88d0', '#dcd6ff'), seed=1, px=1400, puff=.17, sun=(-.42, .78, .46), foot=.35, rain=0., n=1., torn=0., inner=None):
+    """Cloud for Volt.glass that is soft all over: puffs of three sizes are heaped up along the capsules, the heap is lit as ONE body (light from above left, dark where puffs meet), its rim melts, and the lower it hangs the more it dissolves.
+    segs as in cumulus(). puff: size of the big ones in metres. foot: height (share of Hh) below which it thins out. inner(X, Y) -> colour light added inside."""
+    from scipy.ndimage import gaussian_filter as Gf, map_coordinates as mc
+    r_ = np.random.default_rng(seed); nx = px; ny = int(px * Hh / W); m = W / nx; X, Y = np.meshgrid((np.arange(nx) + .5) * m, (np.arange(ny) + .5) * m); q = lambda k, o, c: (noise3(np.stack([X.ravel() * k + o, Y.ravel() * k + seed * 3.1, 0 * X.ravel()], 1), 1., c) - .5).reshape(X.shape)
+    sd = lambda x, y: np.min([seg2(x, y, *s_) for s_ in segs], 0); D = sd(X.ravel() + .10 * q(3.2, 0., 3).ravel(), Y.ravel() + .10 * q(3.2, 9., 3).ravel()).reshape(X.shape); Z = np.zeros_like(X); area = float((D < 0).sum()) * m * m
+    for k, num, dep, lift in ((1., 1.6, .50, .0), (.55, 2.6, .55, .30), (.30, 3.6, .55, .42), (.17, 2.8, .55, .46)):   # big, middle, small: the small ones sit on and round the big ones
+        R0 = puff * k; band = np.argwhere((D < -R0 * dep * .5) & (D > -R0 * (dep + (3. if k > .5 else 1.9 if k > .2 else 3.4)))); band = band if len(band) else np.argwhere(D < 0); cnt = int(n * num * area / (R0 * R0 * 1.6))
+        for j, i in band[r_.integers(0, len(band), cnt)]:
+            loc = -D[j, i]; r = min(R0 * r_.uniform(.65, 1.2), loc * 1.6 + R0 * .25); a = int(r / m) + 2; j0, j1, i0, i1 = max(0, j - a), min(ny, j + a), max(0, i - a), min(nx, i + a); h = r * r - (X[j0:j1, i0:i1] - X[j, i]) ** 2 - (Y[j0:j1, i0:i1] - Y[j, i]) ** 2; h = np.where(h > 0, np.sqrt(np.maximum(h, 0)) + lift * puff * min(1, loc / puff) + r_.uniform(0, .25) * r, 0); Z[j0:j1, i0:i1] = np.maximum(Z[j0:j1, i0:i1], h)
+    I, J = np.meshgrid(np.arange(nx), np.arange(ny)); w = .030 / m; Z = mc(Z, [J + w * 2 * q(11., 3., 3), I + w * 2 * q(11., 17., 3)], order=1, mode='nearest'); g = lambda a, s_: Gf(a, s_ / m)
+    lit = 0
+    for s_, k in ((.005, .26), (.016, .34), (.060, .40)): h = g(Z, s_); gy, gx = np.gradient(h, m); L = np.array(sun) / np.linalg.norm(sun); lit = lit + k * ((-gx * L[0] - gy * L[1] + L[2]) / np.sqrt(1 + gx * gx + gy * gy))
+    ao = np.clip((Z - g(Z, .045)) / (puff * .55), -1, 1); lit = np.clip(.30 + .52 * lit + .34 * ao + .22 * (Y / Hh - .55) + .30 * q(6., 40., 4) + .16 * q(26., 70., 3), 0, 1); lit = g(lit, .0030)
+    M = (Z > 0) * 1.; low = np.clip((foot * Hh * 1.6 - Y) / (foot * Hh * 1.6), 0, 1); tn = q(9., 60., 5); al = lerp(smooth(.18, .88, g(M, .026) + .55 * tn), smooth(.25, .98, g(M, .065) + .7 * tn), np.clip(low * 1.6 + .5 * smooth(.02, .20, q(2.2, 80., 2)), 0, 1)); al = al * (1 - .45 * low ** 1.5)
+    if torn:   # the underside is torn into curtains that hang and thin out
+        sk_ = smooth(.40, .66, noise3(np.stack([X.ravel() * 15 + seed * 5., Y.ravel() * 1.1 + 2 * q(2., 3., 2).ravel(), 0 * X.ravel()], 1), 1., 3)).reshape(X.shape); a0, l0 = al.copy(), lit.copy(); ln = torn * (.55 + .9 * noise3(np.stack([X.ravel() * 9, 0 * X.ravel(), 0 * X.ravel() + seed], 1), 1., 2)).reshape(X.shape)
+        for k in range(1, 25): h_ = int(k / 24 * torn * 1.45 / m); a_ = np.zeros_like(al); a_[:ny - h_] = a0[h_:]; l_ = np.zeros_like(al); l_[:ny - h_] = l0[h_:]; f_ = np.clip(1 - k / 24 * torn * 1.45 / np.maximum(ln, 1e-3), 0, 1) ** .8 * sk_ * .8 * a_; up_ = f_ > al; al = np.where(up_, f_, al); lit = np.where(up_, l_ * .80, lit)
+        al, lit = g(al, .006), g(lit, .004)
+    if rain: st_ = smooth(.60, .80, q(1., 5., 1) * 0 + (noise3(np.stack([X.ravel() * 40 + seed, Y.ravel() * .4, 0 * X.ravel()], 1), 1., 2)).reshape(X.shape)); top = np.maximum.accumulate((al > .5)[::-1], 0)[::-1]; ra = st_ * np.minimum(top, g(top * 1., .05)) * rain * smooth(0, .30, Y / Hh) * (1 - al)
+    c = ramp(list(pal), lit.ravel()).reshape(ny, nx, 3); e = c * .10
+    if rain: c = mix(c.reshape(-1, 3), hexc('#a9c4ff'), (ra * (al < .5)).ravel()).reshape(c.shape); e = np.maximum(e, hexc('#7fa8ff')[None, None] * (ra * .35)[..., None]); al = np.maximum(al, ra)
+    if inner is not None: e = e + inner(X, Y) * smooth(.2, .8, al)[..., None]; c = np.clip(c + inner(X, Y) * .6, 0, 1)
+    al = al * smooth(0, .02, X / W) * smooth(1, .98, X / W) * smooth(0, .02, Y / Hh) * smooth(1, .98, Y / Hh)
+    def paint(u, v): p = [np.clip(v, 0, 1) * ny - .5, np.clip(u, 0, 1) * nx - .5]; at_ = lambda a: mc(a, p, order=1, mode='nearest'); return np.stack([at_(c[..., i]) for i in range(3)], 1), np.stack([at_(e[..., i]) for i in range(3)], 1), np.clip(at_(al), 0, 1)
+    return paint

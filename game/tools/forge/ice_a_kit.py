@@ -65,7 +65,7 @@ class Frost(Plume):
         kit_.write_glb = write
     joint = .022        # how wide the skin passes from one bone to the next, in metres; giants need more, or single triangles turn over at the shoulder
     def save(s, *a, **k):
-        import kit, sys; from leaf_a_kit import calm; skin0 = kit.skin
+        import kit; skin0 = kit.skin
         def skin(A, P, nb, side):
             W = skin0(A, P, nb, side)
             if s.joint <= .022: return W
@@ -73,7 +73,6 @@ class Frost(Plume):
         kit.skin = skin
         try: super().save(*a, **k)
         finally: kit.skin = skin0
-        calm(sys.argv[1])
     def _skin(s, P, N): return Beast._skin(s, P, N)
     def done(s, out, tex, skin, hard, sheet=None, res=.0066, tris=88000, head_tex=2.8):
         if os.environ.get('DRAFT'): res, tris = max(res, .0085), min(tris, 14000 if tris <= 20000 else 26000)      # small bodies have fewer triangles than the usual draft asks for

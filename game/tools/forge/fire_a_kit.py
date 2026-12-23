@@ -23,8 +23,6 @@ class FireA(Fire):
     def stuff(s, name, cols, glow=(.1, .1), dense=.85, streak=1., edge=None, rag=1., root=.10):
         """edge: a hot colour that lines the torn rim. rag: how torn the end is."""
         s.ST[name] = dict(cols=cols, glow=glow, dense=dense, streak=streak, edge=edge, rag=rag, root=root); s.VE[name] = []; s.extra.append(lambda bn, bi, one: s._veils(name, bn, bi)); return name
-    def save(s, *a, **k):      # thin feathers must not shiver apart in the game (see leaf_a_kit.calm)
-        import sys; r = super().save(*a, **k); from leaf_a_kit import calm; calm(sys.argv[1]); return r
     def lick(s, *a, core=None, **k):      # veils only: the packer chops the thin tips off solid cores, and then they stand in the fire as flat dark boards
         return super().lick(*a, core=False, **k)
     def veil(s, pts, wd, kind, bone, wide=(0, 1, 0), tip=None, ripple=.10, waves=1.6, twist=0., mirror=False, n=16, m=7, phase=None, bow=.0):

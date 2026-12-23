@@ -74,8 +74,8 @@ pelt(K, (0, 1.05, .50), (.46, 2.05, 1.50), lambda P, N: f_keep(P, N) & hd(P), la
 for i in range(46):      # round locks beside the face, from the cheek and the neck into the beard
     y = rg.uniform(1.42, 2.02); z = rg.uniform(.48, .74); p, n = K.rays(V(0, 1.62, z), V(1, (y - 1.62) * 2.2, .25), .8); p, n = p[0], n[0]; l = rg.uniform(.26, .46); K.rope(line([p - n * .02, p + n * .05 + V(0, -.03, .03), p + n * .07 + V(.01, -l * .55, .07), p + n * .03 + V(.0, -l, .06)], 10), [.012, .026, .021, .001], 'lock', f_bone(p[None], n[None])[0], seg=7, up=n, flat=.8, mirror=True)
 A0, A1 = V(*AR[0]), V(*AR[1]); ax = unit(A1 - A0); s1 = unit(np.cross(ax, V(0, 0, 1))); s2 = np.cross(ax, s1)
-for i in range(64):      # the root of the raised arm comes out of the shoulder: it wears the same coat, hanging down as the arm stands
-    a = TAU * i * .618; o = s1 * np.cos(a) + s2 * np.sin(a); p = A0 + ax * lerp(-.10, .34, i / 63.) + o * .275; d = unit(DN['faR'] + o * .30); l = rg.uniform(.22, .36); K.rope(line([p - o * .03, p + d * l * .3 + o * .05, p + d * l * .7 + o * .05, p + d * l], 8), [.014, .030, .022, .001], 'lock', 'faR', seg=5, up=o, flat=.6, mirror=False)
+for i in range(110):      # the root of the raised arm comes out of the shoulder: it wears the same coat, hanging down as the arm stands
+    a = TAU * i * .618; o = s1 * np.cos(a) + s2 * np.sin(a); p = A0 + ax * lerp(-.16, .48, i / 109.) + o * .335; d = unit(DN['faR'] + o * .30); l = rg.uniform(.22, .36); K.rope(line([p - o * .03, p + d * l * .3 + o * .05, p + d * l * .7 + o * .05, p + d * l], 8), [.014, .030, .022, .001], 'lock', 'faR', seg=5, up=o, flat=.6, mirror=False)
 for i in range(150):      # long hanging locks that run out into icicles: under the arms, along flanks and belly
     q = i / 150.; pick = i % 5; c_, a = ((V(.96, rg.uniform(.75, 1.60), .20), rg.uniform(-2.2, 2.2)), (V(1.08, rg.uniform(.60, 1.05), .42), rg.uniform(-3, 3)), (V(0, rg.uniform(1.0, 1.45), -.05), rg.uniform(.4, 2.6)), (V(0, rg.uniform(.85, 1.2), -.40), rg.uniform(.6, 3.0)), (V(.62, rg.uniform(1.45, 1.8), .06), rg.uniform(-.4, 2.8)))[pick]; p, n = K.rays(c_, V(np.sin(a), 0, np.cos(a)), .9); p, n = p[0], n[0]; l = rg.uniform(.34, .62) * (1.15 if pick in (2, 3) else 1); l = min(l, p[1] - .10)
     if l < .12: continue
@@ -88,11 +88,20 @@ for i, j, s in ((25, 60, .050), (26, 65, .042), (23, 34, .046)): p, n = G_[i, j]
 # ================================================================ the avalanche that never falls: over the raised right-hand side of the picture
 S.tex('ava', 1024, 512, torn(['#ffffff', '#f1f6ff', '#c9d9ff', '#93a4f2', '#6f66d8'], 9.4, .70, .08), blend=False); B('veil0', 'chest', V(1.25, 3.3, .1))
 tn('blk', ['#8fa2ea', '#d5e0ff', '#ffffff', '#ffffff'], rough=.85); AC = line([V(.35, 3.52, -.50), V(.90, 3.98, -.25), V(1.55, 4.02, .02), V(2.15, 3.50, .20)], 40)
-for i in range(58):      # broken blocks of the slope, held in the air in one arc
-    u = np.clip(rg.normal(.5, .27), 0, 1); p = AC[int(u * 39)] + V(*rg.normal(0, .085, 3)) * (1 + .6 * (i % 4 == 0)); d = unit(V(*rg.normal(0, 1, 3)) + V(.6, .2, 0)); l = rg.uniform(.10, .36) * (1.1 - .7 * abs(u - .5)); K.crystal(p - d * l * .5, d, l, l * rg.uniform(.20, .42), 'blk' if i % 15 else 'aqua', 'veil0', mirror=False, twist=i, sides=5 + i % 2)
+tn('wav', ['#1d5fae', '#3fb6e2', '#a8efff'], glow=(.10, .30), rough=.25)
+WP = [V(*q) for q in ((.42, 3.34, -.46), (.56, 3.66, -.38), (.92, 3.96, -.22), (1.42, 4.10, -.04), (1.90, 3.94, .12), (2.16, 3.62, .22), (2.08, 3.36, .26))]; WR = [.05, .21, .33, .37, .30, .18, .015]; WT = unit3(np.gradient(np.array(WP), axis=0)); RN = []      # one rising wave of ice that breaks over the fist: seven sections, few large faces
+for k in range(7): sd = unit(np.cross(WT[k], V(-.35, .15, 1.))); fw = np.cross(sd, WT[k]); RN.append([WP[k] + (sd * np.cos(a) * (.62 if np.cos(a) < 0 else 1.) + fw * np.sin(a) * .80) * WR[k] * (1 + .16 * np.sin(k * 2.7 + q * 4.1)) for q, a in enumerate(np.arange(5) / 5 * TAU + .30 * np.sin(k * 1.9))])
+TR = [t_ for k in range(6) for q in range(5) for t_ in ((RN[k][q], RN[k][(q + 1) % 5], RN[k + 1][q]), (RN[k][(q + 1) % 5], RN[k + 1][(q + 1) % 5], RN[k + 1][q]))]
+for nme in ('wav', 'blk'):
+    vv, tt = [], []
+    for k, t_ in enumerate(TR):
+        c_ = np.mean(t_, 0); n = unit(np.cross(t_[1] - t_[0], t_[2] - t_[0])); kk = int(np.argmin([np.linalg.norm(c_ - (WP[z] + WP[z + 1]) / 2) for z in range(6)])); t_ = t_ if n @ (c_ - (WP[kk] + WP[kk + 1]) / 2) > 0 else t_[::-1]; n = unit(np.cross(t_[1] - t_[0], t_[2] - t_[0]))
+        if (n[1] > .45) == (nme == 'blk'): vv += list(t_); tt += [float(np.clip((q[1] - 3.35) / .85, 0, .99)) for q in t_]
+    K.parts.append(((np.array(vv), np.arange(len(vv)).reshape(-1, 3), np.c_[np.array(tt) + 2 * K.T(nme), np.zeros(len(vv))]), 8, 'veil0', False))
+for i, (x_, y_, z_, l) in enumerate(((2.30, 3.40, .30, .17), (2.18, 3.18, .22, .11), (2.42, 3.60, .16, .09))): d = unit(V(.5, -.8, .2 * i - .1)); K.crystal(V(x_, y_, z_), d, l, l * .34, 'wav', 'veil0', mirror=False, twist=i, sides=5)      # and the last drops of its crest
 S.tex('pow', 768, 512, torn(['#ffffff', '#f1f6ff', '#d5e0ff', '#b4c4fa'], 9.4, .40, .07, 1.3), blend=False)
-for i in range(44):      # powder that streams off them to one side
-    u = i / 43.; p = AC[int(u * 39)] + V(*rg.normal(0, .06, 3)); l = rg.uniform(.45, .85); S.ribbon('pow', line([p, p + V(-.20 * l, .10, -.12), p + V(-.60 * l, .20 + .1 * np.sin(i), -.22), p + V(-1.05 * l, .16, -.30)], 12), unit(V(.2, 1, .5 * np.sin(i * 2.))), [.015, .055, .085, .06], 'veil0', n=5, cup=.35, wave=.14, ph=i)
+for i in range(20):      # powder that streams off them to one side
+    u = i / 19.; p = AC[int(u * 39)] + V(*rg.normal(0, .06, 3)); l = rg.uniform(.45, .85); S.ribbon('pow', line([p, p + V(-.20 * l, .10, -.12), p + V(-.60 * l, .20 + .1 * np.sin(i), -.22), p + V(-1.05 * l, .16, -.30)], 12), unit(V(.2, 1, .5 * np.sin(i * 2.))), [.015, .055, .085, .06], 'veil0', n=5, cup=.35, wave=.14, ph=i)
 def skin(A, N, q, P): q = hq(P); f = smooth(.12, .20, q[:, 2]) * hd(P); return f, mix(np.broadcast_to(hexc('#5a59ae'), (len(P), 3)), hexc('#a9b6f0'), smooth(.45, .75, noise3(P, 9., 3)) * smooth(-.10, .10, q[:, 1])), .0
 def oldsnow(A, N, q, P): q = hq(P); d = onsnow(q); n_ = noise3(P, 7., 4) - .5; lay = np.sin(q[:, 1] * 95 + 9 * n_); return smooth(.070, .058, d + .05 * n_), mix(mix(np.broadcast_to(hexc('#f3f7ff'), (len(P), 3)), hexc('#aebdf4'), smooth(.1, -.7, N[:, 1])), hexc('#c6d3fb'), .5 * smooth(.3, .9, lay)), .03
 def socket(A, N, q, P): q = hq(P); X = np.c_[np.abs(q[:, 0]), q[:, 1:]]; return smooth(.100, .072, np.linalg.norm((X - V(.128, .022, .170)) * V(1, 1.15, .8), axis=1)) * smooth(.052, .066, onsnow(q)), '#17164a', .0

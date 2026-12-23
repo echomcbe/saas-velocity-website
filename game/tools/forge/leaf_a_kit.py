@@ -51,7 +51,7 @@ class Leafy(Beast):
         if s.joint > .022: forge.field = exact
         try: super().save(*a, **k)
         finally: kit.skin = skin0; forge.field = field0
-        calm(sys.argv[1])
+        # calm(sys.argv[1]) is no longer needed: since 23 Dec wonder.js moves the leaves only across the wave
     def done(s, out, tex, skin, hard, sheet=None, res=.0066, tris=88000, head_tex=2.8):      # as in hero.py, but the draft of a giant keeps a grid that fits its size
         if not os.environ.get('DRAFT') or res <= .012: return super().done(out, tex, skin, hard, sheet, res=res, tris=tris, head_tex=head_tex)
         s.eyes = [1] if s.dec else []; s.finish(out, skin, hard, sheet, {}, tex, res=res * 1.25, tris=44000, head_tex=head_tex); json.dump(dict(H=float(s.H), hc=[float(q) for q in s.hc]), open(out + '.json', 'w'))

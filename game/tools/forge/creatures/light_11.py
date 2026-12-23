@@ -14,7 +14,7 @@ field = whole_field(); K = Lit('light_11'); G = Glow(K); G.rough = .42; b = K.b;
 H = K.H = 1.0; K.S, K.L = 1.2, .8; K.alive = .05; K.shade = (.90, .78, .74); HC = K.hc = V(0, 1.99, .98); K.lift = .16
 NK = [V(0, 1.46, .26), V(0, 1.68, .50), V(0, 1.87, .74)]; K.nk = NK; K.nb = NK[0]
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, 1.10, -.70]); B('spine', 'hips', [0, 1.18, -.30]); B('chest', 'spine', [0, 1.22, .12]); B('neck', 'chest', NK[0]); B('neck2', 'neck', NK[1]); B('head', 'neck2', h(0, -.04, -.13)); B('jaw', 'head', h(0, -.09, .04))
-b.ell('chest', [0, 1.175, .15], [.215, .345, .345], .10, rot(-18)); b.ell('chest', [0, 1.42, .08], [.105, .150, .280], .10, rot(-10)); IS = len(b.p); b.cap('spine', [0, 1.195, .00], [0, 1.230, -.52], .246, .236, .12); IH = len(b.p); b.ell('hips', [0, 1.235, -.76], [.200, .262, .300], .10, rot(10))
+b.ell('chest', [0, 1.175, .15], [.215, .345, .345], .10, rot(-18)); b.ell('chest', [0, 1.42, .08], [.105, .150, .280], .10, rot(-10)); IS = len(b.p); b.cap('spine', [0, 1.212, .00], [0, 1.236, -.52], .254, .240, .12); IH = len(b.p); b.ell('hips', [0, 1.235, -.76], [.200, .262, .300], .10, rot(10))
 b.ell('chest', [.080, 1.140, .425], [.090, .175, .110], .035, rot(-22, 14)); b.ell('chest', [.132, 1.290, .215], [.076, .262, .125], .040, rot(22, 0, 6)); b.ell('chest', [.152, 1.075, .150], [.074, .175, .130], .040, rot(-24))      # breast, shoulder blade, the long muscle above the elbow
 b.chain(['chest', 'neck', 'neck2', 'neck2'], [V(0, 1.33, .20), NK[0] + V(0, -.02, .03), NK[1] + V(0, -.012, .012), NK[2], h(0, -.02, -.05)], (.235, .200, .166, .138, .126), .09); b.ell('neck', [0, 1.52, .33], [.115, .310, .230], .09, rot(38)); b.cap('neck', [0, 1.28, .46], [0, 1.62, .64], .118, .092, .08); b.chain(['neck', 'neck', 'neck2'], [V(.115, 1.30, .44), V(.112, 1.50, .55), V(.098, 1.72, .70), h(.074, -.090, .000)], (.070, .058, .050, .042), .075)
 FR = [V(.130, 1.14, .30), V(.150, .74, .38), V(.140, .36, .38), V(.140, .17, .44)]; K.fr = FR; p_ = 'chest'
@@ -22,7 +22,7 @@ for q, j in zip('abc', FR): K.pair('f' + q, p_, j); p_ = 'f' + q
 al = lambda a, c: align(c - a)
 b.ell('faR', lerp(FR[0], FR[1], .30), [.090, .235, .125], .06, al(FR[0], FR[1])); b.cap('faR', lerp(FR[0], FR[1], .4), FR[1], .078, .050, .05); b.ell('fbR', FR[1] + V(0, .004, .010), [.050, .066, .056], .03); b.cap('fbR', FR[1], FR[2], .044, .034, .03); b.ell('fbR', lerp(FR[1], FR[2], .45) + V(0, 0, -.016), [.026, .130, .028], .02); b.ell('fcR', FR[2], [.040, .050, .050], .02); b.cap('fcR', FR[2], FR[3], .034, .036, .02)
 for x_ in (-.018, .018): b.ell('fcR', FR[3] + V(x_, -.046, .034), [.022, .040, .078], .008, rot(-30, 5 * np.sign(x_)))
-HOCK = [V(.120, 1.22, -.74), V(.158, .80, -.62), V(.145, .56, -.87), V(.145, .17, -.82)]; BK = HOCK; K.bk = BK; p_ = 'hips'
+HOCK = [V(.120, 1.22, -.74), V(.150, .855, -.645), V(.145, .55, -.87), V(.145, .17, -.82)]; BK = HOCK; K.bk = BK; p_ = 'hips'
 for q, j in zip(('ba', 'bb', 'bc'), BK): K.pair(q, p_, j); p_ = q
 TORSO = len(b.p)      # up to here: head end, breast and trunk. The hind legs are made of air only
 def hind(b):      # croup, broad thigh, clear hock, straight cannon: as strong as the shoulder in front
@@ -41,11 +41,11 @@ K.seat_eye(EA, EL, 1, .068, SHAPE); K.eyelid((0, 1, 2, 3, 4), .10, .0150, .0020,
 K.pair('ea', 'head', h(.135, .100, -.085))
 E0, E1 = h(.112, .098, -.078), h(.392, .222, -.185); ea_ = unit(E1 - E0); EL_ = np.linalg.norm(E1 - E0); en = V(.05, .20, 1.); en = unit(en - ea_ * (en @ ea_)); ER = np.stack([np.cross(ea_, en), ea_, en], 1)      # the ear: a rolled foot that grows out of the skull and opens into a thick cup
 b.cap('eaR', E0, E0 + ea_ * EL_ * .34, .052 * H, .040 * H, .035); b.ell('eaR', E0 + ea_ * EL_ * .60, [.066, .148, .036], .025, ER); b.cap('eaR', E0 + ea_ * EL_ * .80, E0 + ea_ * EL_ * 1.02, .026, .009, .02); b.ell('eaR', E0 + ea_ * EL_ * .60 + en * .026, [.046, .122, .030], .010, ER, -1)
-LZ = [V(0, .86, -.50), V(0, .68, -.92), V(0, .55, -1.32), V(0, .46, -1.72), V(0, .42, -2.12)]; p_ = 'hips'
+LZ = [V(0, 1.10, -.62), V(0, 1.06, -1.05), V(0, 1.03, -1.50), V(0, 1.02, -1.95), V(0, 1.02, -2.40)]; p_ = 'hips'
 for i, q in enumerate(LZ): p_ = B(f'tail{i}', p_, q)
 K.nline = catmull([V(0, 1.36, .10), *NK, h(0, .02, -.08)], 80); K.bline = catmull([NK[0], V(0, 1.32, -.3), V(0, 1.28, -.8), V(0, 1.12, -1.04)], 60); K.freeze()
 WHOLE = b.arrays().copy(); TP = [q for q in b.p[:TORSO] if q[-1] > 0]      # the animal before the air takes it
-b.cap('spine', [0, 1.195, .00], [0, 1.218, -.30], .246, .238, .12); b.cap('spine', [0, 1.225, -.30], [0, 1.32, -.72], .222, .060, .06); b.p[IH] = b.p.pop(); b.p[IS] = b.p.pop()      # the solid trunk narrows to nothing inside the picture of the coat: no cut edge anywhere
+b.cap('spine', [0, 1.212, .00], [0, 1.225, -.30], .254, .242, .12); b.cap('spine', [0, 1.225, -.30], [0, 1.32, -.72], .222, .060, .06); b.p[IH] = b.p.pop(); b.p[IS] = b.p.pop()      # the solid trunk narrows to nothing inside the picture of the coat: no cut edge anywhere
 # ================================================================ colour
 SUN = h(0, .880, -.300); BLUE = ['#ffffff', '#dff4ff', '#a6dcff', '#6cc0fb', '#4ba6f3', '#4798ea']
 def onface(p): o = h(0, .03 - .17 * p[2], p[2] - .02); q, _ = K.hit(o, h(*p) - o, .4); q = (q - HC) / H; return V(abs(q[0]), q[1], q[2])
@@ -125,7 +125,7 @@ def ghost(t, x):
     """Seen from the side: height and length. In front the whole coat; it thins out in level veils, and what stays of haunch and legs is a picture in warm air."""
     y = GY[1] + (GY[0] - GY[1]) * t; z = GZ[0] + (GZ[1] - GZ[0]) * (x + 1) / 2; sh = y.shape; d, i = GT.query(np.c_[y.ravel(), z.ravel()], 6); w = 1 / (d + .002) ** 2; w = (w / w.sum(1, keepdims=True))[..., None]; N = unit3((GN0[i] * w).sum(1)); P = np.c_[(GV0[i][..., 0] * w[..., 0]).sum(1), y.ravel(), z.ravel()]; P = P - N * field(GA, P)[:, None]; HR['skin'] = 0.; cc, ce = coat(P, N, (P - HC) / H, P); HR['skin'] = 1.; cc, ce = [gaussian_filter(k_.reshape(*sh, 3), (1.2, 1.2, 0)) for k_ in (cc, ce)]
     n1 = nz(t, x, 34., 1.6, 5, 3); n2 = nz(t, x, 80., 3.4, 9, 2); a_ = BD(y, z); st = .5 + .5 * np.sin(a_ + 2.2 * (n1 - .5)); s_ = np.clip(.5 + .75 * (n1 - .5) * 2 + .30 * (n2 - .5) * 2, 0, 1); zl = -.46 - np.clip(y - .80, -.3, .8) * .78; cov = smooth(-.15, .13, z - zl + .46 * (s_ - .5))      # the torn line slants from the croup down to the knee
-    lo_ = smooth(1.02, .74, y); im = smooth(-.25, .60, st + .9 * (n1 - .5)); im = lerp(im, 1., lo_ * .85); nx = np.abs(N[:, 0]).reshape(sh); rim = smooth(.62, .18, nx) * (1 - lo_ * .7)
+    lo_ = smooth(.96, .58, y); im = smooth(-.18, .66, st + .9 * (n1 - .5)); im = lerp(im, 1., np.maximum(lo_ * .8, smooth(.50, .36, y))); nx = np.abs(N[:, 0]).reshape(sh); rim = smooth(.62, .18, nx) * (1 - lo_ * .7)
     sk = ramp2(['#4f7fae', '#5e9fd6', '#86bfea', '#bfe0f4'], (y - .5) / .95 + .35 * (n2 - .5)); c = mix(sk, cc * (.80 + .22 * smooth(.2, .95, nx))[..., None], im); c = mix(c, hexc('#ffe3b0'), rim * .45)
     a = lerp(.62, .84, lo_) + .14 * im + .16 * rim; a = a * lerp(.86 + .28 * (s_ - .5), 1., lo_); a = np.clip(lerp(np.clip(a, 0, .95), .975, cov), 0, .975) * smooth(.27, -.20, z + .20 * (s_ - .5)) * np.maximum(smooth(.94, 1.04, y), smooth(.02, -.10, z)); c = mix(c, cc, cov) * lerp(1., 1.03, cov)[..., None]; return c, a, mix(c * .14, ce, cov)
 G.tex('ghost', 1024, 1024, ghost, group='air')
@@ -170,7 +170,7 @@ def window(C, wd, lean, palms, dense, seed):
 def wave(tx, C, wd, lean, k, amp, ph, mirror=False, m=54, n=9):
     """A long level sheet that stands in the air like a strip of far horizon and rolls slowly."""
     C = catmull([V(*q) for q in C], m); u_ = np.linspace(0, 1, m)[:, None]; x = np.linspace(-1, 1, n)[None]; W = PchipInterpolator(np.linspace(0, 1, len(wd)), wd)(u_); T = unit3(np.gradient(C, axis=0)); S = V(lean, 1., 0.); S = unit3(S - T * (T @ S)[:, None]); Q = np.cross(T, S); P_ = C[:, None] + S[:, None] * (W * x)[..., None] + Q[:, None] * (amp * smooth(.05, .4, u_) * np.sin(u_ * 13 + ph + 1.1 * x) + W * .30 * x ** 2)[..., None]; N_ = unit3(np.cross(np.gradient(P_, axis=0), np.gradient(P_, axis=1))); G.sheet(tx, P_, wts(P_[..., 2], k), N_ * (np.sign(N_[..., :1] + 1e-9) if mirror else 1), mirror=mirror)
-KC = [('hips', -.55), ('tail0', -.92), ('tail1', -1.32), ('tail2', -1.72), ('tail3', -2.12), ('tail4', -2.6)]; KS = KC      # all waves hang on the same five bones: one horizon
+KC = [('hips', -.62), ('tail0', -1.20), ('tail1', -1.65), ('tail2', -2.10), ('tail3', -2.55), ('tail4', -3.0)]; KS = KC      # all waves hang on the same five bones: one horizon
 WC, wc = [(0, 1.06, -.84), (0, 1.05, -1.20), (0, 1.03, -1.70), (0, 1.02, -2.25), (0, 1.02, -3.05)], [.20, .42, .50, .44, .14]; WS, ws = [(.15, .60, -1.00), (.20, .58, -1.35), (.28, .55, -1.80), (.33, .54, -2.25), (.30, .58, -2.85)], [.06, .12, .15, .13, .05]
 G.tex('far', 512, 2048, window(WC, wc, .15, True, .80, 3), group='air'); G.tex('near', 384, 2048, window(WS, ws, -.55, False, .30, 11), group='air')
 wave('far', WC, wc, .15, KC, .05, 0.); wave('near', WS, ws, -.55, KS, .045, 1.4, True)

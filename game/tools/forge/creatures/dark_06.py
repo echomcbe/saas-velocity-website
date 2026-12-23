@@ -181,7 +181,7 @@ for k, (u0, u1, a1, rc, w_, ri) in enumerate(SW):   # four long open sweeps that
         t = np.linspace(0, 1, 30); C2 = C + V(0, 1, 0) * (o_ * w_ * (1 + .9 * t ** 2))[:, None]; C2 = C2 if o_ == 0 else C2[int(R0.integers(3, 8)):]; m_ = len(C2)
         ink(C2, w2, bn, lst, ([0, .15, .45, .75, 1], [.10, .60, 1., .85, .40]) if nc > 2 else ([0, .2, .6, 1], [.3, 1., .7, .1]), c0, nrm=lambda t, C2=C2, m_=m_: unit((C2[int(t * (m_ - 1))] - c0) * V(1, 0, 1)) * (1 - .55 * t) + V(0, .8 * t, 0), nc=nc)
 # ============================================================ paint
-VW = unit(V(.57, .10, .82)); rimv = lambda A, N, q, P: (np.clip(smooth(.55, .08, np.abs(N @ VW)) * .30, 0, 1) * (q[:, 2] < .10), '#4f4596', .02)
+VW = unit(V(.57, .10, .82)); rimv = lambda A, N, q, P: (np.clip(smooth(.55, .08, np.abs(N @ VW)) * .45, 0, 1) * (q[:, 2] < .10), '#4f4596', .02)
 def gape(A, N, q, P):   # the inside of the mouth: dark wine, lighter to the front
     x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; d = np.linalg.norm(((np.c_[x, y, z] - V(0, -.118, .270)) @ rot(17)) / V(.112, .106, .238), axis=1); d2 = np.linalg.norm(((np.c_[x, y, z] - V(0, -.110, .100)) @ rot(17)) / V(.128, .078, .128), axis=1); return smooth(1.05, .98, np.minimum(d, d2)), '#5a1526', .02
 throat = lambda A, N, q, P: (gape(A, N, q, P)[0] * smooth(.09, -.05, q[:, 2]) * .8, '#b02a1e', .30)
@@ -193,12 +193,13 @@ def gum(A, N, q, P): d = np.linalg.norm(((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(0
 nose = lambda A, N, q, P: (smooth(1.10, .94, np.hypot(q[:, 0] / .046, (q[:, 1] - .072) / .034)) * (q[:, 2] > .37), '#15101f', .0)
 crescent = lambda A, N, q, P: (smooth(.008, -.012, moonw(P)) * (P[:, 2] > .02), '#f4f0ff', .35)
 muz = lambda A, N, q, P: (smooth(.10, .34, q[:, 2] - .3 * np.maximum(0, q[:, 1] - .12)) * .85, '#3d3560', .0)
-K.coat('#0c0b16', '#0a0912', '#07060d', 'fur', .024, .6, tone=.40, bellyw=.35, nose=None, mouthc='#2a0f1c', rough=.86, marks=[rimv, muz, fold, crescent, mcorner, gum, gape, throat, nose, paw, pads])
+K.coat('#141126', '#110e20', '#0d0b18', 'fur', .024, .6, tone=.40, bellyw=.35, nose=None, mouthc='#2a0f1c', rough=.86, marks=[rimv, muz, fold, crescent, mcorner, gum, gape, throat, nose, paw, pads])
 dk.ready()
 # ============================================================ leaning forward, one paw reaches, one is thrown up
 K.pose = dict(spine=[.10, .0, .03], chest=[.10, -.06, .05], neck=[-.02, .10, .0], head=[-.26, .34, .12], jaw=[.0, .0, -.07])
 limb_to(('faL', 'fbL', 'fcL'), V(-.580, 1.190, .150), (-.7, -.9, -.2)); limb_to(('faR', 'fbR', 'fcR'), V(.600, .800, .300), (.6, -.9, -.4)); K.pose['fcL'] = [-1.15, 0, .35]; K.pose['fcR'] = [-.12, .1, 0]
-extras([strokes(lst=THR, thread=True, main='#15122e', rim='#4a3ca8', hot='#a596f6', glow=.20, name='threads', seed=5., strong=.92), strokes(lst=STV, deep='#05050d', main='#100e26', rim='#2c2468', hot='#5a46c8', glow=.12, dry=.55, edge=.35, fade=.25, name='air', strong=.34, seed=7.), strokes(lst=STB, deep='#05050d', main='#110f2a', rim='#4a3cae', hot='#a596f6', glow=.20, dry=.30, edge=.55, fade=.20, name='storm', strong=.90, seed=2.), strokes(lst=HC_, thread=True, main='#e6e0fa', rim='#f6f2ff', hot='#ffffff', glow=.30, fade=.35, name='crescent', strong=1.), strokes(lst=HA, edge=.14, root=.8, deep='#07060f', main='#141226', rim='#3a3078', hot='#6a5fae', glow=.02, dry=.15, name='fur', strong=1., seed=9.), strokes(lst=HR, edge=.32, root=.8, deep='#07060f', main='#17142c', rim='#5444a8', hot='#8f80dc', glow=.05, dry=.15, name='furrim', strong=1., seed=12.), strokes(lst=HQ, edge=.60, root=.7, deep='#06050f', main='#15122a', rim='#5a4ab8', hot='#a596f0', glow=.10, dry=.40, name='crest', seed=4.)])
+extras([strokes(lst=THR, thread=True, main='#15122e', rim='#4a3ca8', hot='#a596f6', glow=.20, name='threads', seed=5., strong=.92), strokes(lst=STV, deep='#05050d', main='#100e26', rim='#2c2468', hot='#5a46c8', glow=.12, dry=.55, edge=.35, fade=.25, name='air', strong=.34, seed=7.), strokes(lst=STB, deep='#05050d', main='#110f2a', rim='#4a3cae', hot='#a596f6', glow=.20, dry=.30, edge=.55, fade=.20, name='storm', strong=.90, seed=2.), strokes(lst=HC_, thread=True, main='#e6e0fa', rim='#f6f2ff', hot='#ffffff', glow=.30, fade=.35, name='crescent', strong=1.), strokes(lst=HA, edge=.14, root=.8, deep='#0a0816', main='#1c1836', rim='#463a90', hot='#7a6cc4', glow=.03, dry=.15, name='fur', strong=1., seed=9.), strokes(lst=HR, edge=.32, root=.8, deep='#0a0816', main='#211c40', rim='#6a58c8', hot='#a394ee', glow=.07, dry=.15, name='furrim', strong=1., seed=12.), strokes(lst=HQ, edge=.60, root=.7, deep='#0a0816', main='#1d1840', rim='#6c5ad0', hot='#b0a2f6', glow=.12, dry=.40, name='crest', seed=4.)])
 from wonder import wonder
 wonder(K, trace='shadow', heart=(0, .80, .2), pulse=1.4, power='chest', reach=.35)
-if __name__ == '__main__': K.save(res=.0060, tris=42000)
+if __name__ == '__main__':
+    K.save(res=.0060, tris=42000); import json; p_ = sys.argv[1] + '.json'; J_ = json.load(open(p_)); J_['whole'] = ['storm']; json.dump(J_, open(p_, 'w'))   # the far model keeps the storm

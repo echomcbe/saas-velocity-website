@@ -2,7 +2,7 @@
 export const ITEMS = {
   glass: { name: 'Sea glass', one: 'piece of sea glass', many: 'pieces of sea glass' }, feather: { name: 'Feathers', one: 'feather', many: 'feathers' }, wood: { name: 'Firewood', one: 'piece of firewood', many: 'pieces of firewood' }, quartz: { name: 'Quartz', one: 'piece of quartz', many: 'pieces of quartz' },
   berry: { name: 'Cloudberries', one: 'cloudberry', many: 'cloudberries', food: 7 }, mush: { name: 'Mushrooms', one: 'mushroom', many: 'mushrooms' }, fish: { name: 'Fish', one: 'fish', many: 'fish' }, meat: { name: 'Game', one: 'piece of game', many: 'pieces of game' },
-  acorn: { name: 'Acorns', one: 'acorn', many: 'acorns' }, rowan: { name: 'Rowan berries', one: 'bunch of rowan', many: 'bunches of rowan' }, coin: { name: 'Wicks', one: 'wick', many: 'wicks' } };
+  peg: { name: 'Rope pegs', one: 'rope peg', many: 'rope pegs' }, acorn: { name: 'Acorns', one: 'acorn', many: 'acorns' }, rowan: { name: 'Rowan berries', one: 'bunch of rowan', many: 'bunches of rowan' }, coin: { name: 'Wicks', one: 'wick', many: 'wicks' } };
 export const GEAR = {
   rod: { name: 'Marta\u2019s fishing rod', text: 'Fish from the jetty and from the rocks by the sea.' }, bow: { name: 'Ash bow', text: 'For hunting. Go slowly and stay behind the trees.' }, lantern: { name: 'Hand lantern', text: 'Lights the trail around you after dark.' }, chalk: { name: 'Chalk bag', text: 'One more small hold between ledges.' }, flask: { name: 'Tea flask', text: 'Three warm drinks. It is filled again at every fire.' },
   ribbon: { name: 'Red ribbon', text: 'Tied to your pack. It lifts before a gust of wind arrives.' }, gloves: { name: 'Wool gloves', text: 'You lose warmth half as fast, and your hands stay warm for longer on ice.' }, spikes: { name: 'Boot spikes', text: 'Walk on snow as easily as on grass.' }, axe: { name: 'Jonas\u2019s ice axe', text: 'Hold on to ice with cold hands.' } };
@@ -12,7 +12,7 @@ export const MEALS = [
 // The island's own money, brass coins called wicks. What gear costs, and a third less once somebody knows you.
 export const PRICE = { bow: 14, lantern: 12, flask: 10, chalk: 14, ribbon: 12, gloves: 15, spikes: 15 };
 export const price = (k, friend) => PRICE[k] ? Math.round(PRICE[k] * (friend ? .68 : 1)) : 0;
-export const emptyBag = () => ({ glass: 0, feather: 0, wood: 0, quartz: 0, berry: 0, mush: 0, fish: 0, meat: 0, acorn: 0, rowan: 0, coin: 0 });
+export const emptyBag = () => ({ glass: 0, feather: 0, wood: 0, quartz: 0, berry: 0, mush: 0, fish: 0, meat: 0, acorn: 0, rowan: 0, coin: 0, peg: 2 });
 export const has = (bag, need) => Object.entries(need).every(([k, n]) => (bag[k] || 0) >= n);
 export const take = (bag, need) => { if (!has(bag, need)) return false; for (const [k, n] of Object.entries(need)) bag[k] -= n; return true; };
 export const give = (bag, what) => { for (const [k, n] of Object.entries(what)) bag[k] = Math.min(99, (bag[k] || 0) + n); };

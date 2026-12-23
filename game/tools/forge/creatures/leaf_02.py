@@ -50,10 +50,10 @@ for x, l, r in ((-.080, .20, .030), (.0, .235, .034), (.080, .20, .030)): a, c =
 h, c, e = K.h, K._c, K._e; K.nz = .27; K.nos = []
 e('head', (0, .050, -.040), (.215, .205, .220), .06); e('head', (0, -.015, .100), (.185, .155, .125), .06); e('head', (.112, -.072, .095), (.084, .088, .095), .05); c('head', (.020, .118, .196), (.158, .050, .140), .032, .034, .050); e('head', (0, .020, .205), (.034, .070, .045), .04)
 e('head', (0, -.074, .235), (.100, .066, .115), .05); e('head', (0, -.078, .325), (.072, .052, .060), .035); e('head', (0, -.050, .378), (.044, .031, .022), .014); e('head', (.026, -.056, .374), (.024, .022, .022), .010); b.cut('head', h(.025, -.058, .402), V(.0095, .0078, .014) * H, .006 * H, rot(0, 14, -24))
-e('jaw', (0, -.142, .175), (.090, .042, .105), .045); e('jaw', (0, -.136, .285), (.054, .026, .056), .024); MY0, MZ0, MZ1, PHT = -.106, .195, .370, -.066
+e('jaw', (0, -.142, .175), (.090, .042, .105), .045); e('jaw', (0, -.136, .285), (.054, .026, .056), .024); MY0, MZ0, MZ1, PHT = -.106, .225, .370, -.066
 def mouthy(P):   # an animal's mouth: split under the nose, down over the edge of the lip, then level along the muzzle
     a, z = np.abs(P[:, 0]) / H, (P[:, 2] - K.hc[2]) / H; return K.hc[1] + H * (MY0 - .013 * smooth(.0, .030, a) + .010 * smooth(MZ1 - .05, MZ0, z))
-K.my = mouthy
+K.my = lambda P: mouthy(P) - H * .026 * smooth(MZ1 - .05, MZ0 + .02, (P[:, 2] - K.hc[2]) / H)   # level, its ends fall a little
 b.cut('head', h(.108, .012, .262), V(.066, .052, .042) * H, .030 * H, rot(0, 26)); b.ell('head', h(.103, .010, .170), V(.068, .060, .050) * H, .012 * H)
 EY_ = [(-1.00, -.10), (-.68, .14), (-.10, .24), (.48, .17), (1.02, -.10), (.84, -.38), (.34, -.56), (-.24, -.58), (-.78, -.40)]
 K.decal((.105, .010, .224), (.52, -.02, .85), .060, EY_, -14, .015, dict(top='#e0568c', low='#ffc850', pupil='#0a2a30', lash='#123a3c', slit=.46, tall=.46, iris=(.0, -.17, .62), edge=.022, glow=.25))
@@ -96,7 +96,7 @@ def flats(items, pal, bone, mir=False, thick=.0022, one=False):
 def blades(items, pal, bone):
     """Grass as fine as it is on a hill of eight metres: one narrow triangle each, seen from both sides."""
     vv, ff, tt, xx = [], [], [], []
-    for k, (o, d, n, l, w) in enumerate(items): d = unit(d); n = unit(n - d * np.dot(n, d)); q = np.cross(d, n); vv.append(np.array([o - q * w, o + q * w, o + d * l])); ff.append(np.array([[0, 1, 2], [2, 1, 0]]) + 3 * k); tt.append([.05, .05, 1.]); xx.append([0., 1., .5])
+    for k, (o, d, n, l, w) in enumerate(items): d = unit(d); n = unit(n - d * np.dot(n, d)); q = np.cross(d, n); P3 = np.array([o - q * w, o + q * w, o + d * l]); vv.append(np.vstack([P3, P3 - n * .0006])); ff.append(np.array([[0, 1, 2], [5, 4, 3]]) + 6 * k); tt.append([.05, .05, 1.] * 2); xx.append([0., 1., .5] * 2)   # each side has its own points, or their normals cancel out
     mesh(np.vstack(vv), np.vstack(ff), np.concatenate(tt), np.concatenate(xx), pal, bone, False)
 def flower(p, face, R_, bone, pal='petal'):
     n = unit(V(*face)); u = np.cross(V(.1, 1, .2), n); u = unit(u); w = np.cross(n, u); a0 = p[0] * 40; flats([(p, u * np.sin(a) + w * np.cos(a) + n * .35, n, R_, R_ * .42) for a in a0 + np.arange(5) * 1.2566], pal, bone)

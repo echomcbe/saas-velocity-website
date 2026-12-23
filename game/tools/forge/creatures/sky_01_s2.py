@@ -9,7 +9,7 @@ from chicks import *
 GLOW = '#8cc4f7'
 G_ = globals(); K = Bird('sky_01_s2'); b, B, pal, AIR = start(K); X_, UP = V(1, 0, 0), V(0, 1, 0); rg = np.random.default_rng(9)
 NIGHT, ROYAL, DAY, SKY, PALE, WHITE, GOLD = '#0e2158', '#1c49a4', '#3a80da', '#8cc4f7', '#d3e9ff', '#ffffff', '#ffbe3a'
-pal('dn', ['#9db9e6', '#e4edff', WHITE], rough=.85, fluff=.10); pal('dn_g', ['#6d84b0', '#a9bbdc', '#d5e0f4'], rough=.85, fluff=.06)
+pal('dn', ['#9db9e6', '#e4edff', WHITE], rough=.85, fluff=.10); pal('dn_s', ['#0f1a4c', '#1f3f93', '#3568c4'], rough=.85, fluff=.06); pal('dn_g', ['#6d84b0', '#a9bbdc', '#d5e0f4'], rough=.85, fluff=.06)
 pal('wht', ['#a9c2ea', '#eef4ff', WHITE], barbs=.22, under=.25, rib=WHITE, rough=.65); pal('gry', ['#4f6694', '#8199c4', '#b4c6e6'], barbs=.25, under=.30, rib='#dbe6fa', rough=.65); pal('blu', [NIGHT, ROYAL, DAY], barbs=.25, under=.35, rim='#5a9ae8', rimw=.12, rough=.6)
 pal('w_b', [ROYAL, DAY, SKY, WHITE], rib='#eaf5ff', barbs=.35, vane=40, bars=(NIGHT, (.62,), .030), rough=.6); pal('w_g', ['#435a8c', '#7089b8', '#a9bcdf', '#e3ecfb'], rib='#eef4ff', barbs=.35, vane=40, bars=('#33466f', (.45, .66), .026), rough=.6); pal('w_w', ['#8ba9da', '#d8e6fb', WHITE, WHITE], rib=WHITE, barbs=.30, vane=40, rough=.6); pal('gilt', ['#ff9d2e', '#ffc23a', '#ffe9a0'], glow=(.15, .45), rough=.5)
 pal('brow', ['#0c1340', '#152566', '#234698', '#3a78d8'], rib='#2f5fb4', rough=.6); pal('beak', ['#ffd77a', '#f8b040', '#e8762e', '#a33c4e', '#46246c', '#33204a'], horn=1., rough=.66); pal('beaklo', ['#ffd77a', '#f6a83c', '#e07030', '#a33c4e'], horn=1., rough=.66); pal('claw', ['#ffb42e', '#ffd468', '#fff0c0'], rough=.5)
@@ -36,8 +36,8 @@ K.loft([(.046, .120), (.054, .170), (.044, .225), (.004, .268), (-.066, .275)], 
 for sg in (1, -1): K.hard2([h(sg * .0235, .028, .186), h(sg * .0260, .025, .197), h(sg * .0225, .020, .209)], [.0026, .0058, .0009], 'brow', 'head', mirror=False, n=10, seg=8)
 for r_, (o_, L_, w_) in enumerate(((-.003, .062, .0125), (.008, .062, .0115))):
     for i in range(12):
-        t = (i + .5 * (r_ % 2)) / 12.; p = bl(t) + V(0, o_, .004) * H; d = bl(min(1, t + .1)) - bl(max(0, t - .1)); p, n = K.hit(p + V(.002, .001, .006) * H, unit(V(.35 + .5 * t, .35 * (r_ - 1), 1 - .7 * t)), .3); K.hug(p, d, n, L_ * H * lerp(.75, 1., np.sin(np.pi * t)), w_ * H * (1 - .30 * t), 'brow', 'head', 'lance', .003 + .0015 * r_, .004, .14, m=6, nx=3)
-for i, (dy, L_) in enumerate(((.22, .085), (.04, .100), (-.14, .080))): p = bl(.96) + V(0, .006 - .008 * i, 0) * H; K.quill(p, (.18, dy, -1.), (.8, .7, .1), L_ * H, .0115 * H, 'brow', 'head', 'lance', bend=.12, camber=.35, m=9, nx=3)
+        t = (i + .5 * (r_ % 2)) / 12.; p = bl(t) + V(0, o_, .004) * H; d = bl(min(1, t + .1)) - bl(max(0, t - .1)); p, n = K.hit(p + V(.002, .001, .006) * H, unit(V(.35 + .5 * t, .35 * (r_ - 1), 1 - .7 * t)), .3); K.hug(p, d, n, L_ * H * lerp(.75, 1., np.sin(np.pi * t)), w_ * H * (1 - .30 * t), 'dn', 'head', 'lance', .003 + .0015 * r_, .004, .14, m=6, nx=3)
+for i, (dy, L_) in enumerate(((.22, .085), (.04, .100), (-.14, .080))): p, n = K.hit(h(.1, .008 - .014 * i, -.085), V(1, 0, -.6), .4); K.hug(p, (0, dy * .5 - .06, -1.), n, .8 * L_ * H, .0125 * H, 'brow', 'head', 'lance', .003, .005, .16, m=7, nx=3)   # they lie flat: standing off they would read as lashes
 # ---- the crown: one feather, straight up, very proud of itself; a few short ones where the others will come
 p, _ = K.hit(h(0, .05, -.010), V(0, 1, -.05), .5); K.quill(p - V(0, .02, 0), (.05, 1, -.22), (0, .22, 1), .315 * H, .0330 * H, 'crown', 'head', 'plume', bend=-.10, side=.03, camber=.35, twist=.10, mirror=False, m=16, nx=5)
 for x, z, L_, a in ((.024, -.040, .115, .24), (.050, -.075, .095, .45), (.0, -.080, .120, .0), (.028, -.115, .100, .2)): p, n = K.hit(h(x, .05, z), V(x * 4, 1, -.1), .5); K.quill(p - n * .01, (a, .50, -1.), (0, 1, .5), L_ * H, .0190 * H, 'crown' if x < .03 else 'dn', 'head', 'plume', bend=.14, camber=.35, mirror=x > 0, m=10, nx=3)
@@ -81,9 +81,13 @@ for A_, B_, bn, rows, k, L_ in ((J[0], J[1], 'baR', (.12, .34, .56, .78, .98), 9
 K.lay()
 # ---- the face in short soft feathers, and what is left of the baby down
 eb = K.ball; EO = eb['c'] + eb['d'] * eb['R']; T_ = cKDTree(BL); BK = h(0, .0, .185); hd = lambda P: np.linalg.norm((P - hc) / V(1, 1, 1.15), axis=1) < .185 * H
+# the stripe of an osprey: from the corner of the beak through the eye to the nape, blue in the skin and in every feather that grows there
+ML = catmull([h(.050, .018, .150), EO + V(0, .006, .010) * H, h(.140, .010, .020), h(.128, .000, -.050), h(.095, -.010, -.130)], 80); MT = cKDTree(ML)
+def stripe(P): d, j = MT.query(np.c_[np.abs(P[:, 0]), P[:, 1:]]); return d / (np.interp(j / 79., [0, .18, .42, .62, 1.], [.016, .040, .046, .040, .010]) * H)
+def mask(A, N, q, P): return smooth(1.10, .92, stripe(A)) * hd(A), '#1c3c8c', 0.
 near = lambda P: np.minimum(np.linalg.norm(P - EO, axis=1) - eb['z'], np.linalg.norm(P - BK, axis=1) - .062 * H)
 def kf(P, N): return hd(P) & (near(P) > .10 * eb['z']) & (T_.query(P)[0] > .023 * H) & (P[:, 1] > hc[1] - .150 * H)
-down(K, kf, lambda P, N: lerp(.026, .062, smooth(.0, .13, near(P))), lambda P, N: lerp(.0150, .0290, smooth(.0, .12, near(P))), lambda P, N: np.where(noise3(P, 7., 2) + .25 * smooth(.02, -.10, (P[:, 2] - hc[2])) > .66, 'dn_g', 'dn'), 'head', (0, 1.45, .05), (.30, 2.0, .70), flow=lambda P, N: unit3((P - h(0, .01, .18))) + V(0, -.12, -.60), lift=.18, width=.42)
+down(K, kf, lambda P, N: lerp(.026, .062, smooth(.0, .13, near(P))), lambda P, N: lerp(.0150, .0290, smooth(.0, .12, near(P))), lambda P, N: np.where(noise3(P, 7., 2) + .25 * smooth(.02, -.10, (P[:, 2] - hc[2])) > .66, 'dn_g', np.where(stripe(P) < 1., 'dn_s', 'dn')), 'head', (0, 1.45, .05), (.30, 2.0, .70), flow=lambda P, N: unit3((P - h(0, .01, .18))) + V(0, -.12, -.60), lift=.18, width=.42)
 def kd(P, N): v = noise3(P + 2.3, 4.6, 2); return ~hd(P) & (v > .60) & (P[:, 1] > .72) & (P[:, 1] < 1.52) & (P[:, 0] < .30)
 down(K, kd, .082, .030, lambda P, N: np.where(noise3(P, 9., 2) > .5, 'dn', 'dn_g'), lambda P, N: np.where(P[:, 1] > 1.36, 'neck', np.where((P - c) @ fw > .06, 'chest', np.where((P - c) @ fw > -.12, 'spine', 'hips'))), (0, .70, -.40), (.32, 1.55, .45), lift=.50, name='rest of the down', width=.40)
 # ---- the collar that slips: it hangs over the right shoulder and one cloud is already falling
@@ -94,9 +98,11 @@ strike(V(.390, 1.010, .375), (.30, -1, .10), .40, .0056, 'veil2', rb); strike(V(
 # ---- skin
 def feet(A, N, q, P): g = smooth(.03, .11, np.hypot(A[:, 0] - J[3][0], A[:, 2] - J[3][2])) * (A[:, 1] < .12); v = np.where(A[:, 1] < .10, np.hypot(A[:, 0] - J[3][0], A[:, 2] - J[3][2]), A[:, 1]) / .026; sc = smooth(.74, .97, np.abs((v % 1) - .5) * 2) * smooth(-.1, .5, np.maximum(N[:, 2], N[:, 1])) * .30; return smooth(.47, .43, A[:, 1]), mix(mix(ramp(['#7dbcf8', '#4a88e0', '#2348a0'], np.clip(A[:, 1] / .44, 0, 1)), hexc('#ffc23a'), g), hexc('#f2f8ff'), sc) * (1 - .30 * smooth(.3, -.7, N[:, 1]))[:, None], .08 * g
 def blueback(A, N, q, P): return smooth(1.0, .85, A[:, 1]) * .85, '#27509e', 0.
-K.coat('#8aa2cc', '#dbe6fa', '#eef4ff', 'feather', .045, marks=[blueback, feet, K.m_lid('#0b0f2a', .004, .013, .60)], tone=.10, gap=.25)
+K.coat('#8aa2cc', '#dbe6fa', '#eef4ff', 'feather', .045, marks=[blueback, feet, mask, K.m_lid('#0b0f2a', .0016, .0050, .60)], tone=.10, gap=.25)
 K.shade = (.74, .82, 1.); K.lift = .0
 K.pose = dict(spine=[-.03, .02, .02], chest=[.0, -.04, .05], neck=[.02, .06, -.03], head=[.06, .12, .08], waR=[.0, .10, .10], wbR=[0, .05, .10], waL=[.0, .05, .16], wbL=[.0, .20, -.10], baR=[-.10, 0, .06], bbR=[.20, 0, 0], bcR=[-.10, 0, 0], baL=[.12, 0, -.03], bbL=[-.10, 0, 0], bdL=[-.02, 0, .03]); K.alive = .05
 from wonder import wonder
 wonder(K, ends=[AIR.fade], into='mist', trace='mist', colors=['#1a1f66', '#7f8cf0', '#ffffff'], power=(.03, 1.34, .30), reach=.36)
+from solid import solid
+solid(K)
 K.save(tris=20000)

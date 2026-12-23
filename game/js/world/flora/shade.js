@@ -11,7 +11,7 @@ const RINGS = [[0.16, 6], [0.5, 8], [1, 10]], NV = 25, SPOT = newSpot(), IDX = [
   let a = 1; for (let i = 0; i < 6; i++) IDX.push(0, a + i, a + (i + 1) % 6); for (let q = 1; q < 3; q++) { const [, m] = RINGS[q - 1], [, n] = RINGS[q], b = a + m; let i = 0, j = 0; while (i < m || j < n) { if (j >= n || (i < m && (i + 1) / m <= (j + 1) / n)) { IDX.push(a + (i % m), b + (j % n), a + ((i + 1) % m)); i++; } else { IDX.push(a + (i % m), b + (j % n), b + ((j + 1) % n)); j++; } } a = b; }
 }
 /** How wide and how dark: [radius, soft shade 0..1, dark core 0..1] or null. */
-function patch(K, s) {
+export function patch(K, s) {
   if (K.type === 'tree') return [Math.min(13, (span(K) * 1.05 + K.h * 0.1) * s), 0.62, 0.55]; if (K.type === 'rock') { const R = span(K) * s; return R > 0.45 ? [R * 1.7, 0.55, 1.75] : null; } return K.h * s > 0.85 && !K.water ? [span(K) * s * 1.5, 0.5, 0.45] : null;
 }
 
@@ -19,8 +19,8 @@ export class Shade {
   constructor(f, q) {
     this.f = f; this.R = q.name === 'low' ? 95 : q.name === 'high' ? 210 : 150; this.all = new Map(); this.grid = new Map(); this.free = []; this.cap = 0; this.mesh = null; this.group = new THREE.Group(); this.group.name = 'plant shade'; f.group.add(this.group); const k = q.name === 'low' ? 1 : 0.8;
     this.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, uniforms: { uEye: U.uEye, uNight: U.uNight, uSunW: U.uSunW, uR: { value: this.R }, uK: { value: k }, uWide: { value: 1 } },
-      vertexShader: 'attribute vec4 aS; uniform vec3 uEye,uSunW; uniform float uR; varying vec4 v; varying float d; void main(){ vec3 p=position,t=uEye-p; d=length(t); p+=t/d*(.03+d*.006); v=aS; v.xy+=uSunW.xz/max(.35,uSunW.y)*.1; d=1.-smoothstep(uR*.6,uR,d); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }',
-      fragmentShader: 'uniform float uNight,uK,uWide; varying vec4 v; varying float d; void main(){ float r=length(v.xy),a=1.-smoothstep(.12,1.,r); a=a*a*(3.-2.*a)*v.z*uWide; float s=step(1.,v.w),c=exp(-r*r*mix(34.,3.4,s))*(v.w-s)*mix(.9,1.,uWide); a=1.-(1.-a)*(1.-c); gl_FragColor=vec4(mix(vec3(1.),vec3(.26,.33,.46),clamp(a*d*uK*(1.-.4*uNight),0.,1.)),1.); }' }); this.mat.name = 'plant shade';
+      vertexShader: 'attribute vec4 aS; uniform vec3 uEye,uSunW; uniform float uR; varying vec4 v; varying float d,nr; void main(){ vec3 p=position,t=uEye-p; d=length(t); nr=mix(.5,1.,smoothstep(34.,64.,d)); p+=t/d*(.03+d*.006); v=aS; v.xy+=uSunW.xz/max(.35,uSunW.y)*.1; d=1.-smoothstep(uR*.6,uR,d); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }',
+      fragmentShader: 'uniform float uNight,uK,uWide; varying vec4 v; varying float d,nr; void main(){ float r=length(v.xy),a=1.-smoothstep(.12,1.,r); a=a*a*(3.-2.*a)*v.z*uWide*nr; /* near the eye the true shadow is there too, so the soft patch takes a step back */ float s=step(1.,v.w),c=exp(-r*r*mix(34.,3.4,s))*(v.w-s)*mix(.9,1.,uWide); a=1.-(1.-a)*(1.-c); gl_FragColor=vec4(mix(vec3(1.),vec3(.34,.42,.56),clamp(a*d*uK*(1.-.4*uNight),0.,1.)),1.); }' }); this.mat.name = 'plant shade';
   }
   /** Once the light of the whole map (world.shade) is there, it draws the wide shade; only the dark core at the foot stays here. */
   get core() { return !!this.f.world?.shade; }

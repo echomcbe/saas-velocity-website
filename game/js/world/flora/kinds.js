@@ -12,9 +12,9 @@ export function buildData(id, lod = 0) { const bare = id.endsWith('~'), k = KIND
 export const foot = (k = 5, amt = 0.7, sharp = 9, ph = 0, ridge = 0.06) => (a, t) => 1 + amt * Math.exp(-t * sharp) * Math.pow(0.5 + 0.5 * Math.cos(a * k + ph), 1.4) + ridge * Math.sin(a * (k + 2) + t * 5 + ph);
 export const taper = (r0, r1, belly = 0, p = 1) => (t) => lerp(r0, r1, Math.pow(t, p)) * (1 + belly * Math.sin(Math.PI * t));
 /** Roots that begin high inside the trunk, swell out of it like folds of cloth, bend outwards and dive into the ground. */
-export function roots(b, n, r0, len, o = {}) {
+export function roots(b, n, r0, len, o = {}) { // the ends dive, so that they also stay in the ground on a slope
   const U = (o.up ?? 1.1) / 1.1, th = (o.thick ?? 0.42) / 0.42; for (let i = 0; i < n; i++) { const big = i % 2 ? 0.8 : 1.12, a = (o.ph ?? 0) + i / n * TAU + (b.r() - 0.5) * 0.6, l = len * (0.7 + 0.5 * b.r()) * big, d = polar(a), s = polar(a + 0.7 * (b.r() - 0.5)), at3 = (q, y) => [d[0] * r0 * q, y * r0, d[2] * r0 * q], out = (q, y) => [d[0] * r0 + s[0] * l * q, y * r0, d[2] * r0 + s[2] * l * q];
-    b.tube(spline([at3(0.12, 2.0 * U), at3(0.78, 1.3 * U), [d[0] * (r0 + l * 0.17), r0 * 0.55 * U, d[2] * (r0 + l * 0.17)], out(0.56, 0.12), out(1, -0.45)], b.lod ? 5 : 8), (t) => r0 * th * big * (0.1 + 0.44 * Math.pow(1 - t, 1.25)) * smooth(-0.12, 0.26, t), { ground: r0 * 0.9, sides: 7, ...o, sway: () => 0 }); }
+    b.tube(spline([at3(0.12, 2.0 * U), at3(0.78, 1.3 * U), [d[0] * (r0 + l * 0.17), r0 * 0.55 * U, d[2] * (r0 + l * 0.17)], out(0.56, 0.06), out(1, -0.45 - 0.4 * l / r0)], b.lod ? 5 : 8), (t) => r0 * th * big * (0.1 + 0.44 * Math.pow(1 - t, 1.25)) * smooth(-0.12, 0.26, t), { ground: r0 * 0.9, sides: 7, ...o, sway: () => 0 }); }
 }
 /** Palm or fern head: arching ribbons all round. */
 export function fronds(b, p, n, len, w, o = {}) {

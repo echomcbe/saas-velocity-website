@@ -38,10 +38,10 @@ def eye_paint(x, y, shape, **k):
     """the moonlit ice of the grown one, with a wide soft pupil and no hard light in it"""
     q, g = _ep0(x, y, shape, **{**k, 'spark': 0.}); return alive(q, g, x, y, iris=k['iris'], pupil=(k['slit'], k['tall']), glow=.40, fibre=.85, edge=.075, glint=.7, calm=.6, aspect=1.)
 hero.eye_paint = eye_paint
-EYES['cub'] = [(-1.02, -.20), (-.74, .28), (-.16, .60), (.48, .62), (1.02, .34), (.96, -.10), (.52, -.50), (-.10, -.62), (-.70, -.46)]; EYES['youth'] = [(-1.10, -.30), (-.64, .10), (.0, .36), (.62, .46), (1.14, .42), (.95, .04), (.44, -.28), (-.20, -.42), (-.76, -.40)]
+EYES['cub'] = [(-1.00, -.10), (-.80, .42), (-.24, .74), (.38, .72), (.90, .36), (.98, -.10), (.58, -.52), (-.04, -.66), (-.66, -.50)]; EYES['youth'] = [(-1.10, -.30), (-.64, .10), (.0, .36), (.62, .46), (1.14, .42), (.95, .04), (.44, -.28), (-.20, -.42), (-.76, -.40)]
 if AGE == 1: K.stage_ = None
 s_ = {}; import plans; plans.STAGE = 3   # the shapes above are already those of a child
-K.look(A_('cub', 'youth'), at=A_((.118, .010, .215), (.112, .028, .230)), look=A_((.46, .03, .88), (.46, .04, .88)), size=A_(.098, .088), top='#0f97c4', low='#a8f6fa', tilt=A_(5, 6), slit=A_(.56, .50), tall=A_(.60, .54), iris=A_((.06, -.02, .72), (.16, .04, .58)), glow=.8, white='#0a4470', lid=.012, lash='#070816', pupil='#04060f')
+K.look(A_('cub', 'youth'), at=A_((.118, .010, .215), (.112, .028, .230)), look=A_((.46, .03, .88), (.46, .04, .88)), size=A_(.098, .088), top='#0f97c4', low='#a8f6fa', tilt=A_(1, 6), slit=A_(.56, .50), tall=A_(.60, .54), iris=A_((.06, -.02, .72), (.16, .04, .58)), glow=.8, white='#0a4470', lid=.012, lash='#070816', pupil='#04060f')
 K.freeze()
 for q in ['m0', 'm1', 'm2', 'm3', 'ruff', 'silver', 'crest', 'back', 'side', 'belly', 'leg', 'tail', 'tip', 'horn', 'earin', 'earout', 'claw', 'earfur']: K.pal(q, ['#2a3270', '#8f86e0'])
 # ============================================================ two silver nubs, or horns like a thin new moon
@@ -90,8 +90,10 @@ grow(9); K.claw(A_(.60, .75))
 # ============================================================ paint
 NAVY, DEEP, VIO, SIL, CYAN, INK = X('#232b66'), X('#141736'), X('#6a3fc0'), X('#e6eafc'), X('#8af4ff'), X('#0a0c20')
 RAMP = dict(m0=['#1c2358', '#2a3380', '#3f42a4', '#5d52bc'], m1=['#1d255c', '#2d378a', '#4848b0', '#7462cc'], m2=['#1f2862', '#313d92', '#5450ba', '#8b78d8'], m3=['#212b68', '#38469c', '#6660c4', '#aa9ce6'], ruff=['#1c2456', '#34439c', '#7a72cc', '#cfc9fb'], silver=['#2b3478', '#6b76cc', '#c6cdf5', '#f4f6ff'], crest=['#262f6e', '#303c8c', '#4148aa', '#7a6cd0'], back=['#1b2252', '#26307a', '#383f9c', '#5a52b8'], side=['#262e6a', '#2b3478', '#343f8c', '#4650a4'], belly=['#343c80', '#4c55a4', '#7078c4', '#a5aae2'], leg=['#1f2760', '#262f72', '#333c8c', '#4a52a6'], tail=['#1d2559', '#2c3684', '#4648ac', '#7061c8'], tip=['#3a3fa0', '#7a6cd4', '#c4bdf6', '#ffffff'], earfur=['#4a3f9c', '#a99fe8', '#eef0ff'])
-facefur(h(0, -.012, Z - .03), lambda P, N, q: (q[:, 2] > -.02) & (q[:, 1] < .215) & (q[:, 1] > -.27) & (np.linalg.norm((q - V(0, -.014, Z + .002)) * V(1, 1.5, 1.1), axis=1) > .052),
-    lambda P, N, q: np.where((q[:, 1] < 0)[:, None], V(0, -.10, -.40), V(0, .12, -.45)), h(0, -.28, -.04), h(.36, .24, Z + .08), L=(.012, .036), gap=(.0070, A_(.0126, .0132)), width=.24, lift=.12, reach=(.03, .24))
+MY, MR_, MD = A_((.168, .056, .026), (.166, .044, .020))   # the crescent on the brow: the one light it was born with
+def crescent(q): x, y = q[:, 0], q[:, 1] - MY; return np.maximum(np.hypot(x, y) - MR_, (MR_ * .88) - np.hypot(x, y - MD))
+facefur(h(0, -.012, Z - .03), lambda P, N, q: ((crescent(q) > .010) | (q[:, 2] < .0)) & (q[:, 2] > -.02) & (q[:, 1] < .215) & (q[:, 1] > -.27) & (np.linalg.norm((q - V(0, -.014, Z + .002)) * V(1, 1.5, 1.1), axis=1) > .052),
+    lambda P, N, q: np.where((q[:, 1] < 0)[:, None], V(0, -.10, -.40), V(0, .12, -.45)), h(0, -.28, -.04), h(.36, .24, Z + .08), L=(.011, .028), gap=(.0052, A_(.0080, .0084)), width=.18, lift=.035, reach=(.03, .24))
 def hard(k, P, sv, N, ed):
     n = len(P); q0 = np.zeros((n, 3)); hm = np.zeros(n); r = np.full(n, .66); em = np.zeros((n, 3)); names = list(K.pi); i = np.clip(np.floor(sv / 2 + 1e-4), 0, len(names) - 1).astype(int); t = np.clip(sv - 2 * i, 0, 1); x = np.clip(K.sidev, 0, 1) * 2 - 1
     for j in np.unique(i):
@@ -120,8 +122,6 @@ muz = lambda A, N, q, P: (smooth(-.012, .012, (-.066 + .030 * smooth(.20, .40, q
 lips = lambda A, N, q, P: (smooth(.0052, .0018, np.abs(P[:, 1] - K.my(P)) / H) * smooth(A_(.170, .200), A_(.215, .245), q[:, 2]) * smooth(Z + .01, Z - .03, q[:, 2]) * .85, '#171a40', 0.)
 nose = lambda A, N, q, P: (smooth(.0465, .0435, np.linalg.norm((np.c_[q[:, 0], q[:, 1], q[:, 2]] - V(0, -.014, Z + .002)) * V(1, 1.5, 1.1), axis=1)), INK, 0.)
 bridge = lambda A, N, q, P: (smooth(.050, .012, np.abs(q[:, 0])) * smooth(.12, .24, q[:, 2]) * smooth(.0, .5, N[:, 1]) * .5, '#4a57b4', 0.)
-MY, MR_, MD = A_((.176, .050, .021), (.172, .040, .017))   # the crescent on the brow: the one light it was born with
-def crescent(q): x, y = q[:, 0], q[:, 1] - MY; return np.maximum(np.hypot(x, y) - MR_, (MR_ * .88) - np.hypot(x, y - MD))
 fmoon = lambda A, N, q, P: (smooth(.0030, -.0030, crescent(q)) * (q[:, 2] > .02) * (N[:, 2] > -.1), '#eafaff', A_(1.0, .7))
 fhalo = lambda A, N, q, P: (np.exp(-np.maximum(crescent(q), 0) / .020) * (q[:, 2] > .02) * .55, '#5f8fe8', A_(.45, .30))
 sock = lambda A, N, q, P: (smooth(A_(.105, .13), .020, P[:, 1]) * .60, '#8b97ea', 0.)

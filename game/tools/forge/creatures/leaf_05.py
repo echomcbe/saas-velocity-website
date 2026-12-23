@@ -55,10 +55,10 @@ def soft_eye(x, y, shape, base=hero.eye_paint, **k):
     from eyes import alive
     return alive(np.dstack([rgb, c[..., 3:]]), e * 0 + I * (ins * (1 - pu) * .25 * smooth(1.1, .8, r))[..., None], x, y, iris=(ix, iy, ir), pupil=(k['slit'], k['tall']), calm=.3, edge=k['edge'])
 hero.eye_paint = soft_eye; eyes0 = K._eyes
-def eyes(*a, **k):   # the eye lies on the skin in both corners too, only the middle of the upper lid may cover it
+def eyes(*a, **k):   # the eye lies on the skin all the way round, the brow never cuts into it
     from scipy.ndimage import gaussian_filter
     o = eyes0(*a, **k); e_ = K.dec[0]; v = np.array(o['v'], float); nx, ny = 49, 37; n = nx * ny; p = v[:n]; xy = np.c_[(p - e_['o']) @ e_['u'], (p - e_['o']) @ e_['v']] / e_['z']; dep = (K.drop(K.b.arrays(), p, e_['d']) - p) @ e_['d'] + .0030
-    top_ = np.interp(xy[:, 0], e_['shape'][:5, 0], e_['shape'][:5, 1]); w = np.maximum(smooth(.30, .60, np.abs(xy[:, 0] - .05)), smooth(.02, .14, top_ - xy[:, 1])) * (poly(xy[:, 0], xy[:, 1], e_['shape']) < .10); up = np.clip(dep, 0, .03) * w; up = np.maximum(up, gaussian_filter(up.reshape(ny, nx), 1.4).ravel())
+    top_ = np.interp(xy[:, 0], e_['shape'][:5, 0], e_['shape'][:5, 1]); w = 1. * (poly(xy[:, 0], xy[:, 1], e_['shape']) < .18); up = np.clip(dep, 0, .03) * w; up = np.maximum(up, gaussian_filter(up.reshape(ny, nx), 1.4).ravel())
     v[:n] += e_['d'] * up[:, None]; v[n:2 * n] += e_['d'] * V(-1, 1, 1) * up[:, None]; f = np.asarray(o['f']); far = np.tile(poly(xy[:, 0], xy[:, 1], e_['shape']), 2) > .16; return dict(o, v=v, f=f[~far[f].all(1)], rough=.85)   # nothing of the clear border is kept
 K._eyes = eyes
 # ------------------------------------------------------------------ builders
@@ -162,7 +162,7 @@ def saw(o, nrm, r, bone, spin=0., teeth=15):
     nrm = unit(V(*nrm)); u = unit(np.cross(nrm, V(.2, 1, .1))); w_ = np.cross(nrm, u); m = teeth * 2; a = np.arange(m + 1) / m * 2 * pi + spin; ro_ = np.where(np.arange(m + 1) % 2 == 0, 1.13, .90); O = np.cos(a)[:, None] * u + np.sin(a)[:, None] * w_; rows = [o + O * r * k + nrm * r * z for k, z in ((.04, .13), (.42, .11), (.78, .045))] + [o + O * r * (.92 * ro_)[:, None]]; g = np.vstack(rows); F = np.array([q for i in range(3) for j in range(m) for q in ([i * (m + 1) + j, i * (m + 1) + j + 1, (i + 1) * (m + 1) + j], [i * (m + 1) + j + 1, (i + 1) * (m + 1) + j + 1, (i + 1) * (m + 1) + j])]); z = g[F[m * 2]]; F = F if np.cross(z[1] - z[0], z[2] - z[0]) @ nrm > 0 else F[:, ::-1]; n_ = len(g); t = np.repeat([.04, .42, .78, 1.], m + 1); mesh(np.vstack([g, g - nrm * .006]), np.vstack([F, F[:, ::-1] + n_]), np.tile(t, 2), np.tile(np.arange(m + 1) / m, 8), 'disc', bone, False)
 OC = V(0, 1.42, -.20)
 for i, (y, r, nn) in enumerate(((2.02, .150, (.15, .75, .65)), (1.34, .185, (.55, .55, .62)), (1.02, .130, (.2, .9, .4)), (1.96, .165, (.35, .65, .60)), (1.50, .125, (-.3, .8, .5)), (1.18, .170, (-.25, .62, .72)))):
-    f = np.radians(4 - 60 * i + 60); o = V(np.sin(f) * 1.16, y, OC[2] + np.cos(f) * 1.16); B(f'orb{i}', 'chest', V(np.sin(f) * 1.16, OC[1], OC[2] + np.cos(f) * 1.16)); saw(o, nn, r, f'orb{i}', i * .7); back_ = V(np.cos(f), 0, -np.sin(f))
+    f = np.radians((80, -40, -84, -130, 176, 128)[i]); o = V(np.sin(f) * 1.16, y, OC[2] + np.cos(f) * 1.16); B(f'orb{i}', 'chest', V(np.sin(f) * 1.16, OC[1], OC[2] + np.cos(f) * 1.16)); saw(o, nn, r, f'orb{i}', i * .7); back_ = V(np.cos(f), 0, -np.sin(f))
     for k in range(4): q = o + back_ * r * (1.35 + .62 * k) + rr.normal(size=3) * r * .20; blade([(q, back_ + rr.normal(size=3) * .5, rr.normal(size=3) + V(0, .8, .5), r * np.interp(k, [0, 3], [.62, .30]), r * np.interp(k, [0, 3], [.19, .09]))], 'leafg', f'orb{i}', 6)
 # ------------------------------------------------------------------ fine golden bristles
 def bristle(p, n, d, l, bone, mir=True): dd = unit(unit(V(*d)) * .75 + n * .65); a = unit(np.cross(dd, n + 1e-3)); q = np.cross(dd, a); r = .0022; v = np.array([p - n * .002 + a * r, p - n * .002 - a * r * .5 + q * r * .87, p - n * .002 - a * r * .5 - q * r * .87, p + dd * l]); F = np.array([[0, 1, 3], [1, 2, 3], [2, 0, 3]]); z = v[F[0]]; F = F if np.cross(z[1] - z[0], z[2] - z[0]) @ (z.mean(0) - v[:3].mean(0)) > 0 else F[:, ::-1]; BR.setdefault((bone, mir), []).append((v, F))

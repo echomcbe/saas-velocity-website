@@ -94,12 +94,12 @@ e_('head', (0, .024, -.04), (.146, .126, .215), .06); e_('head', (0, .058, .120)
 sl('head', (0, -.030, .08), (0, -.036, .32), .120, .084, .056, .050, .06); sl('head', (0, -.036, .32), (0, -.046, .490), .080, .034, .048, .028, .04); e_('head', (0, -.046, .500), (.030, .027, .030), .03); e_('head', (0, -.068, .514), (.021, .022, .018), .02); e_('head', (.022, -.010, .444), (.013, .014, .050), .020)   # upper jaw, one clean taper, soft hooked tip
 sl('head', (0, -.080, .06), (0, -.086, .470), .114, .038, .040, .030, .03)                                                                                                       # lips meet
 K.b.cut('head', h(.0310, .000, .464), np.array([.0080, .010, .022]) * H, .008 * H, rot(20, -14, 0))      # nostril set back, as in the real animal
-BR = catmull([V(.022, .066, .322), V(.066, .088, .238), V(.110, .099, .132), V(.137, .092, .000), V(.140, .076, -.130)], 13); BW = np.interp(np.linspace(0, 1, 13), [0, .3, .6, .85, 1], [.009, .021, .026, .020, .008])
-for i in range(12): b.slab('head', h(*BR[i]), h(*BR[i + 1]), BW[i] * H, BW[i + 1] * H, unit(V(-.55, 1, .15)), .66, .030 * H)      # one brow blade that sinks into the skull
+BR = catmull([V(.024, .084, .290), V(.060, .098, .220), V(.096, .102, .132), V(.120, .092, .000), V(.128, .074, -.130)], 13); BW = np.interp(np.linspace(0, 1, 13), [0, .3, .6, .85, 1], [.006, .013, .017, .015, .007])
+for i in range(12): b.slab('head', h(*BR[i]), h(*BR[i + 1]), BW[i] * H, BW[i + 1] * H, unit(V(-.55, 1, .15)), .66, .030 * H)      # a low brow, level from the front, that leaves the eyes free
 c_('head', (.066, -.020, .300), (.142, -.018, .095), .012, .024, .035); c_('head', (.142, -.018, .095), (.142, -.022, -.070), .024, .022, .05); e_('head', (.100, -.060, -.050), (.052, .085, .115), .06)   # cheekbone and jaw muscle
 sl('jaw', (0, -.102, .00), (0, -.106, .28), .108, .078, .035, .029, .04); sl('jaw', (0, -.108, .28), (0, -.106, .465), .078, .035, .032, .023, .03); e_('jaw', (0, -.108, .470), (.029, .024, .030), .025); e_('jaw', (.088, -.100, .02), (.038, .036, .110), .05); e_('neck6', (0, -.082, -.11), (.100, .066, .125), .07)
 K.b.cut('head', h(.152, .034, .215), np.array([.040, .038, .080]) * H, .030 * H, rot(0, 24, 0)); K.b.cut('head', h(.128, -.056, .200), np.array([.030, .016, .085]) * H, .030 * H, rot(4, 20, 0)); K.nz = .53; K.nos = []; K.mouth(-.084, .110, .58, .0052, .22, 2.6); K.mz = (.128, K.mz[1])
-K.look('noble', at=(.108, .036, .215), look=(.70, .08, .72), size=.082, top='#0a7486', low='#a6fbee', slit=.17, tall=.88, tilt=11, lid=0, lash='#021219', pupil='#021016', glow=.70)
+K.look('noble', at=(.108, .036, .215), look=(.64, .08, .77), size=.086, top='#0a7486', low='#a6fbee', slit=.17, tall=.88, tilt=11, lid=0, lash='#021219', pupil='#021016', glow=.70)
 # the upper lid: a slim fold that starts at nothing in the inner corner, swells over the pupil and runs out behind the eye
 E_ = K.dec[-1]; sh_ = np.array(E_['shape'], float); ends_ = np.interp(sh_[:, 0], [sh_[:, 0].min(), sh_[:, 0].max()], [sh_[np.argmin(sh_[:, 0]), 1], sh_[np.argmax(sh_[:, 0]), 1]]); E_['shape'] = np.c_[sh_[:, 0], np.where(sh_[:, 1] > ends_, ends_ + (sh_[:, 1] - ends_) * .80, sh_[:, 1])]; tp = E_['shape'][:int(np.argmax(E_['shape'][:, 0])) + 1]; tc = catmull(np.c_[tp, tp[:, 0] * 0], 15)[:, :2] + V(0, .085); tq = K.drop(b.arrays(), E_['o'] + (E_['u'] * tc[:, :1] + E_['v'] * tc[:, 1:]) * E_['z'], E_['d']); tr = np.interp(np.linspace(0, 1, 15), [0, .25, .6, 1], [.0025, .0085, .0125, .005]) * H
 for i in range(1, 14): b.cap('head', tq[i] - E_['d'] * tr[i] * .3, tq[i + 1] - E_['d'] * tr[i + 1] * .3, tr[i], tr[i + 1], .012 * H)
@@ -206,7 +206,7 @@ WAT = []; WS = (768, 2048); BAND = dict(stream=(8, 440), ball=(448, 640), rip=(6
 def grid_(n, m): i, j = np.meshgrid(np.arange(n - 1), np.arange(m - 1), indexing='ij'); a = (i * m + j).ravel(); return np.concatenate([np.c_[a, a + m, a + 1], np.c_[a + m, a + m + 1, a + 1]])
 def turned(v, f, o): g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); return f if (g * o).sum() > 0 else f[:, ::-1]
 def addw(v, f, t, q, band, w): r0, r1 = BAND[band]; WAT.append((v, f, np.c_[.004 + .992 * t, (r0 + 2 + q * (r1 - r0 - 4)) / WS[0]], w))
-B('veilR', 'chest', V(.40, 1.45, .30)); B('veilL', 'chest', V(-.40, 1.40, -.40)); B('perch', 'root', V(0, 0, 0))
+B('veil1', 'chest', V(.40, 1.45, .30)); B('veil2', 'chest', V(-.40, 1.40, -.40)); B('perch', 'root', V(0, 0, 0))
 def climb(pts, w, bone, sg, n=84, m=13):
     """A stream that runs uphill: it begins as a wisp in the air, hugs the body without touching it and ends inside the root of the wave."""
     C_ = catmull([V(*q) for q in pts], n)
@@ -215,8 +215,8 @@ def climb(pts, w, bone, sg, n=84, m=13):
     T = unit3(np.gradient(C_, axis=0)); near = C[CT_.query(C_)[1]]; u_ = unit3(C_ - near); u_ = unit3(u_ - T * (u_ * T).sum(1, keepdims=True)); 
     for _ in range(12): u_[1:-1] = unit3(u_[:-2] + 2 * u_[1:-1] + u_[2:])
     u_ = unit3(u_ - T * (u_ * T).sum(1, keepdims=True)); x = np.cross(T, u_); s_ = np.linspace(0, 1, n); W_ = np.interp(s_, [0, .08, .20, .36, .70, 1], [.02, .22, .55, .92, 1.0, .75]) * w * (1 + .07 * np.sin(s_ * 40)); a = np.linspace(0, TAU, m); v = (C_[:, None] + x[:, None] * (np.cos(a)[None] * W_[:, None])[..., None] + u_[:, None] * (np.sin(a)[None] * W_[:, None] * (.34 + .05 * np.sin(s_ * 31 + 1))[:, None])[..., None]).reshape(-1, 3); f = grid_(n, m); f = turned(v, f, (v - np.repeat(C_, m, 0))[f[:, 0]]); addw(v, f, np.repeat(s_, m), np.tile(a / TAU, n), 'stream', (bone, np.repeat(smooth(.62, .95, s_), m))); return C_, u_, x
-SR = climb([(.34, .78, 1.62), (.66, .74, 1.46), (.92, .84, 1.20), (.96, 1.04, .98), (.80, 1.36, .82), (.58, 1.62, .52), (.44, 1.74, .10), (.30, 1.84, -.26), (.16, 2.06, -.40), (.05, 2.34, -.34)], .125, 'veilR', 1)
-SL = climb([(-.62, .92, -1.32), (-.86, .84, -1.02), (-.94, .92, -.66), (-.74, 1.22, -.36), (-.50, 1.56, -.28), (-.32, 1.80, -.40), (-.16, 2.10, -.44), (-.04, 2.40, -.34)], .110, 'veilL', -1)
+SR = climb([(.34, .78, 1.62), (.66, .74, 1.46), (.92, .84, 1.20), (.96, 1.04, .98), (.80, 1.36, .82), (.58, 1.62, .52), (.44, 1.74, .10), (.30, 1.84, -.26), (.16, 2.06, -.40), (.05, 2.34, -.34)], .125, 'veil1', 1)
+SL = climb([(-.62, .92, -1.32), (-.86, .84, -1.02), (-.94, .92, -.66), (-.74, 1.22, -.36), (-.50, 1.56, -.28), (-.32, 1.80, -.40), (-.16, 2.10, -.44), (-.04, 2.40, -.34)], .110, 'veil2', -1)
 # three spheres on one slanting ring round the neck; each pulls a short tail of water behind it
 NJ = at(y=2.12); NC = C[NJ] + V(0, 0, .015); NN = unit(CT[NJ] + V(.20, 0, .10)); N1 = unit(V(1, 0, 0) - NN * NN[0]); N2 = np.cross(NN, N1); OR = .460
 def orb(a, r=OR): return NC + (N1 * np.sin(a) + N2 * np.cos(a)) * r
@@ -229,7 +229,7 @@ for C_ in (SR[0], SL[0]):
     for r0, w in (): m = 48;      # ripples: drawn by the game
        # a = np.linspace(0, TAU, m); r = np.array([r0 - w, r0, r0 + w]); v = np.stack([g_0[0] + np.outer(np.sin(a), r), np.full((m, 3), .008), g_0[2] + np.outer(np.cos(a), r)], -1).reshape(-1, 3); f = turned(v, grid_(m, 3), V(0, 1, 0)); addw(toworld(v), f, np.repeat(a / TAU, 3), np.tile([0, .5, 1.], m), 'rip', ('perch', None))
 K.pal('drop', ['#c9f3ea']); K.pals['drop']['fn'] = lambda t, u, P, N: (mix(AQUA, FOAM, smooth(-.3, .6, N[:, 1])), 0 * t, 0 * t + .15, mix(AQUA, LIGHT, smooth(-.4, .8, N[:, 1])) * .45)
-for (C_, u_, x), bone, ks in ((SR, 'veilR', ((10, 1, .13, .017), (19, -1, .15, .012), (29, .7, .12, .022), (40, -.8, .13, .013), (52, .9, .11, .016))), (SL, 'veilL', ((9, -1, .13, .014), (20, .9, .14, .019), (33, -.7, .13, .012), (46, .8, .12, .016)))):
+for (C_, u_, x), bone, ks in ((SR, 'veil1', ((10, 1, .13, .017), (19, -1, .15, .012), (29, .7, .12, .022), (40, -.8, .13, .013), (52, .9, .11, .016))), (SL, 'veil2', ((9, -1, .13, .014), (20, .9, .14, .019), (33, -.7, .13, .012), (46, .8, .12, .016)))):
     for k, sd, o, r in ks: k = int(k * .76); K.ball(C_[k] + x[k] * sd * (o + .06) + u_[k] * .05, r, 'drop', bone, False, (1, 1.25, 1))
 def waterimage():
     H_, W_ = WS; C_, AL, EM = np.zeros((H_, W_, 3)), np.zeros((H_, W_)), np.zeros((H_, W_, 3)); im = lambda a: (a.clip(0, 1) * 255 + .5).astype(np.uint8)

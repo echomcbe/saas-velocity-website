@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { clamp } from '../util.js';
 import { tierFor } from './tiers.js';
+const hyp = (x, y = 0, z = 0) => Math.sqrt(x * x + y * y + z * z); // Math.hypot is slow and leaves garbage
 
 const NEAR = 70, REST = 120, RANK = { common: 0, fine: 1, rare: 2, legendary: 3 };
 
@@ -27,7 +28,7 @@ export class Memories {
 
   /** The quiet light on the ground, only where you are near. */
   update(dt) {
-    if ((this.t -= dt) > 0) return; this.t = 0.6; const p = this.g.player; let s = null; if (!this.C.boss && !this.C.match && !this.busy && p?.pos && p.alive !== false) for (const q of this.g.creatures?.spawner?.special?.values?.() || []) { if (q.c && !q.c.gone && q.c.alive) continue; if (Math.hypot(q.x - p.pos.x, q.z - p.pos.z) < NEAR && this.owned(q.id) && !this.living(q) && (this.quiet.get(q.id) || 0) <= this.C.time) { s = q; break; } }
+    if ((this.t -= dt) > 0) return; this.t = 0.6; const p = this.g.player; let s = null; if (!this.C.boss && !this.C.match && !this.busy && p?.pos && p.alive !== false) for (const q of this.g.creatures?.spawner?.special?.values?.() || []) { if (q.c && !q.c.gone && q.c.alive) continue; if (hyp(q.x - p.pos.x, q.z - p.pos.z) < NEAR && this.owned(q.id) && !this.living(q) && (this.quiet.get(q.id) || 0) <= this.C.time) { s = q; break; } }
     if (this.at?.s === s) { if (s && (this.at.again -= 0.6) <= 0) this.glow(this.at); return; } this.fade(); if (!s) return; const d = this.g.data.byId[s.id], y = this.g.world.groundAt(s.x, (s.y ?? p.pos.y) + 6, s.z), A = (this.at = { s, cls: d.cls, pos: new THREE.Vector3(s.x, y, s.z), again: 0, stop: null, off: null }); this.glow(A);
     A.off = p.addInteract?.({ pos: A.pos, r: 3.4, high: 5, human: false, beast: true, text: 'Call the memory of ' + this.name(d), when: () => !this.C.inFight, fn: () => this.ask(s.id) }) || null;
   }
@@ -41,8 +42,8 @@ export class Memories {
   async start(id) {
     const g = this.g, C = this.C, d = g.data.byId[id]; if (this.open(id)) return null; const s = this.place(id), w = this.weight(id, s), p = g.player.pos; this.busy = true; this.fade(); let c = null;
     try {
-      const y = g.world.groundAt(s.x, (s.y ?? p.y) + 6, s.z), pos = new THREE.Vector3(s.x, y, s.z), half = (d.risen?.size || d.size || 3) / 2, dx = p.x - pos.x, dz = p.z - pos.z, l = Math.hypot(dx, dz) || 1, back = half * 1.25 + 7; pos.x = p.x - (l > 0.5 ? dx / l : Math.sin(g.player.yaw)) * back; pos.z = p.z - (l > 0.5 ? dz / l : Math.cos(g.player.yaw)) * back; // it rises across from you, never on top of you
-      const away = Math.hypot(pos.x - s.x, pos.z - s.z), lim = Math.max(6, (s.r || 30) * 0.6); if (away > lim) { pos.x = s.x + (pos.x - s.x) * lim / away; pos.z = s.z + (pos.z - s.z) * lim / away; } pos.y = g.world.groundAt(pos.x, y + 6, pos.z);
+      const y = g.world.groundAt(s.x, (s.y ?? p.y) + 6, s.z), pos = new THREE.Vector3(s.x, y, s.z), half = (d.risen?.size || d.size || 3) / 2, dx = p.x - pos.x, dz = p.z - pos.z, l = hyp(dx, dz) || 1, back = half * 1.25 + 7; pos.x = p.x - (l > 0.5 ? dx / l : Math.sin(g.player.yaw)) * back; pos.z = p.z - (l > 0.5 ? dz / l : Math.cos(g.player.yaw)) * back; // it rises across from you, never on top of you
+      const away = hyp(pos.x - s.x, pos.z - s.z), lim = Math.max(6, (s.r || 30) * 0.6); if (away > lim) { pos.x = s.x + (pos.x - s.x) * lim / away; pos.z = s.z + (pos.z - s.z) * lim / away; } pos.y = g.world.groundAt(pos.x, y + 6, pos.z);
       c = await g.creatures.spawn(id, { stage: 3, risen: true, level: w.level, pos, boss: true, wild: true, legendary: true }); if (!c) return null; c.risen = true; c.memory = true; c.noPrize = true; c.hold = true; g.bus.emit('memory:start', { id, creature: c, ...w });
       const info = await C.startBoss(c, { tier: w.tier, memory: true, arena: { pos: new THREE.Vector3(s.x, y, s.z), radius: s.r, id: s.key, cls: d.cls } }); if (!info) { c.dispose?.(); return null; } return info;
     } catch (e) { console.error('memory: ' + (e?.stack || e)); c?.dispose?.(); return null; } finally { this.busy = false; }

@@ -82,7 +82,7 @@ K.pal('lipt', ['#ffffff']); K.pal('feeler', ['#14606c', '#5b2c9c', '#e23a9b', '#
 for sg, bn_ in ((1, 'head'), (-1, 'jaw')):
     Q = np.array([(lambda z, v: z - v * .0045)(*lipat(a, sg, .0040)) for a in np.linspace(0, AE, 40)])
     for _ in range(8): Q[1:-1] = (Q[:-2] + 2 * Q[1:-1] + Q[2:]) / 4
-    K.hard2([h(*q) for q in Q], np.interp(np.arange(40), [0, 8, 28, 39], [.0098, .0092, .0074, .0020]) * H, 'lipt', bn_, True, n=56, seg=8)
+    Q, RL = (Q[2:], np.interp(np.arange(2, 40), [2, 6, 10, 28, 39], [.0020, .0080, .0092, .0074, .0020])) if sg < 0 else (Q, np.interp(np.arange(40), [0, 8, 28, 39], [.0098, .0092, .0074, .0020])); K.hard2([h(*q) for q in Q], RL * H, 'lipt', bn_, True, n=56, seg=8)  # the lower lip starts beside the chin, not in it
 K.hard2([h(*q) for q in BROW[::2]], np.array([max(.0010, br_(t) * 1.22 * float(smooth(0, .16, t + .008)) * float(smooth(.86, .48, t))) for t in np.linspace(0, 1, 21)]) * H, 'browt', 'head', True, n=60, seg=12)
 K.my = lambda P: K.hc[1] + MIDY((P[:, 2] - K.hc[2]) / H) * H; K.mz = (9., 9.1)
 K.dec.append(dict(o=h(*(EY + D0 * ER)), d=D0, z=.023 * H))
@@ -132,7 +132,9 @@ K.sheet([list(q) for q in cv], bn, 0., 0., K.R('silk'), 9, 1, (1, 0, 0), 1.); VE
 NS = len(K.sheets)
 _sh = K._sheets
 def sheets(*a):  # the middle fins exist once, only the pectorals are mirrored
-    d = _sh(*a); n = len(d['v']) // 2; r = np.minimum((d['uv'][:, 1] * NS).astype(int), NS - 1); keep = ~((np.arange(2 * n) >= n) & np.isin(r, ONE)); f = d['f'][keep[d['f']].all(1)]; use = np.unique(f); m = np.zeros(2 * n, int); m[use] = np.arange(len(use)); rb = r == ONE[0]; d['w'] = np.array(d['w'], np.float32); d['w'][rb] = skinw(d['v'][rb], d['w'][rb], [q[0] for q in K.b.bones]); d.update(v=d['v'][use], n=d['n'][use], uv=d['uv'][use], w=d['w'][use], f=m[f]); return d
+    d = _sh(*a); n = len(d['v']) // 2; r = np.minimum((d['uv'][:, 1] * NS).astype(int), NS - 1); keep = ~((np.arange(2 * n) >= n) & np.isin(r, ONE)); f = d['f'][keep[d['f']].all(1)]; use = np.unique(f); m = np.zeros(2 * n, int); m[use] = np.arange(len(use)); rb = r == ONE[0]; d['w'] = np.array(d['w'], np.float32); d['w'][rb] = skinw(d['v'][rb], d['w'][rb], [q[0] for q in K.b.bones]); d.update(v=d['v'][use], n=d['n'][use], uv=d['uv'][use], w=d['w'][use], f=m[f])
+    f = d['f']; z = np.minimum((d['uv'][:, 1] * NS).astype(int), NS - 1) == VEIL; g = f[z[f].all(1)]; use = np.unique(g); m = np.zeros(len(z), int); m[use] = np.arange(len(use)) + len(z); nn = np.cross(d['v'][f[:, 1]] - d['v'][f[:, 0]], d['v'][f[:, 2]] - d['v'][f[:, 0]]); sg_ = np.sign((nn * d['n'][f].sum(1)).sum(1).mean()); o = d['n'][use] * .0022 * sg_; v2 = d['v'][use] - o; d['v'] = np.array(d['v']); d['v'][use] += o  # a ribbon has two sides, or its thin end turns grey from behind
+    d.update(v=np.concatenate([d['v'], v2]), n=np.concatenate([d['n'], -d['n'][use]]), uv=np.concatenate([d['uv'], d['uv'][use]]), w=np.concatenate([d['w'], d['w'][use]]), f=np.concatenate([f, m[g][:, ::-1]])); return d
 K._sheets = sheets; K.ONE = ONE
 def skinw(P, W, bn):  # long smooth bends: every point follows three neighbouring bones, body and fin alike
     s = (L - ZT) - P[:, 2]; u = np.interp(-s, -SB, np.arange(N_ + 1.)).clip(1e-6, N_ - 1e-6); i = u.astype(int); t = u - i; B = np.zeros_like(W); o = np.arange(len(P)); ix = np.array([bn.index(f's{j}') for j in range(N_)])
@@ -143,7 +145,7 @@ def finpaint(P, u, t, c_, e_, vl=False):
     """Silk under water: violet at the root, magenta, a hem of gold light. The ribbons are coloured along their length, so they end in light."""
     vl = np.full(len(P), vl); m1 = noise3(P * V(1, 1, 1), 5., 3) - .5; k = np.where(vl, np.clip(.46 + u * .62, 0, 1), np.clip(t, 0, 1)); c_ = ramp(['#17406a', '#5b2c9c', '#c22f97', '#ff6fb8', '#ffc37a'], np.clip(k * .92 + .20 * m1, 0, 1)); ed = np.where(vl, np.maximum(smooth(.90, .99, t), smooth(.10, .01, t)), smooth(.90, .985, t))
     ln = np.abs(((np.where(vl, u * 26, P[:, 2] * 15) + 1.1 * t + .5 * m1) % 1) - .5) * 2; ry = smooth(.80, .98, ln) * smooth(1.05, .3, t); c_ = mix(c_, hexc('#2a2470'), ry * np.where(vl, .0, .45)); sh = smooth(.35, .75, noise3(P * V(1, .6, 1.4), 9., 3)); c_ = mix(c_, hexc('#ff9fd2'), sh * .25 * k); c_ = mix(c_, hexc('#ffe39a'), ed * .9)
-    return c_, e_ + hexc('#ff4fae') * (.05 + .09 * k)[:, None] + hexc('#ffc93a') * (ed * .34)[:, None]
+    e_ = e_ + hexc('#ff4fae') * (.05 + .09 * k)[:, None] + hexc('#ffc93a') * (ed * .34)[:, None]; en = smooth(.50, .80, u) * vl; ec = ramp(['#f774c4', '#d45fd0', '#7d48cc', '#5a3ab0'], (u - .5) / .5); return mix(c_, ec, en), mix(e_, ec * (.10 * (1 - .7 * smooth(.7, 1., u)))[:, None], en)  # pink, violet, nothing; the bright hem goes with it
 K.sheetfn = {'fin': finpaint, 'fan': finpaint, 'silk': lambda *a: finpaint(*a, vl=True)}
 # ------------------------------------------------------------ the skin is the river at night: long slow ripples, and the lamps of the village with their reflections
 def around(P): s = np.clip((L - ZT) - P[:, 2], 0, L); r = RR(s); return s, r, np.arctan2(np.abs(P[:, 0]), P[:, 1] - Y0)
@@ -253,5 +255,8 @@ def palpaint(p, t, x, P, N, wob=0.):
     return _pal(p, t, x, P, N, wob)
 K._pal = palpaint
 from wonder import wonder
-wonder(K, flow=['fin', 'silk'], ends=[K.m_region(0, vp[-1], (.42, .42, .42), soft=.7), ('halo', -.10, 1.), ('lamp', -.5, 1.4)], into='light', trace='ripples', heart=tuple(back(LC)), power=tuple(float(q_) for q_ in h(*(HG + GM * .25))), reach=.55)
+VT_ = cKDTree(vp)
+def silkend(A, N, q, P): d_, i_ = VT_.query(A); return smooth(.64, 1., i_ / 60.) * .98 * (d_ < .30), 0, 0.
+wonder(K, flow=['fin', 'silk'], colors=['#12143f', '#7a3fb8', '#ff9ad2'], ends=[silkend, ('halo', -.10, 1.), ('lamp', -.5, 1.4)], into='light', trace='ripples', heart=tuple(back(LC)), power=tuple(float(q_) for q_ in h(*(HG + GM * .25))), reach=.55)
+from zapkit import firm; firm(K)
 K.save(tris=84000)

@@ -5,7 +5,7 @@ THE MARK that goes through all three stages: the low sun at the throat and the r
 WHAT IS STILL A CHILD: no neck, no knees, flippers like mittens, feet of a grown one, a black cap that slipped back when he looked up.
 SHAPE MOTIF: the egg. OUTLINE: two eggs on two black feet, one feather up."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from family import reader
+from family import reader, ball_socket
 use, cat = reader('ice_03'), reader('ice_01')
 exec(use('import sys', 'K = Night('))
 FURV = []; WHITE = X_('#fbfcff'); exec(cat('def soft_normals', 'class Snow'))
@@ -15,7 +15,7 @@ class Chick(Night):
             c, e = coatcol(P, grads(K.base, P)); st_ = .5 + .5 * np.sin(x * 9 + noise3(P, 26., 2) * 5); c = mix(c * .72, c, smooth(-.05, .5, t)) * (1.02 + .10 * smooth(.4, 1., t) - .06 * st_)[:, None]; return c, -.0005 * st_, np.full(len(t), .86), e * (1.25 - .75 * t)[:, None]
         return super()._pal(p, t, x, P, N, wob)
 K = Chick('ice_03_s1'); b = K.b; B = b.bone; K.alive = .30; K.shade = (.46, .50, .78)
-exec(use('def pal(', '# ================= body')); pal('down', 'down'); K.pals['down']['fur'] = 'coat'
+exec(use('def pal(', '# ================= body')); pal('down', 'down'); K.pals['down']['fur'] = 'coat'; K.pals['bill2']['kind'] = 'bill'          # both halves of the bill dark: the coral stripe comes with the first moult
 # ================= body: an egg of down, a smaller egg on top
 K.H = H = .92; HC = K.hc = V(0, .690, .035); K.S, K.L, K.G, K.leg = .5, .15, .2, .2; K.nk = [V(0, .50, .0), V(0, .56, .01)]; K.nb = K.nk[0]; h = K.h
 TP = catmull([V(0, .17, -.16), V(0, .135, -.235), V(0, .120, -.31)], 41); K.tail = [TP[0], TP[-1]]
@@ -34,15 +34,15 @@ for a0, a1 in ((-26, 4), (4, 34)): d0, d1 = (V(np.sin(np.radians(a)), 0, np.cos(
 c_, e_ = K._c, K._e; K.nz = .32
 e_('head', (0, .022, -.012), (.186, .176, .182), .05); e_('head', (.080, -.062, .060), (.096, .084, .100), .07); e_('head', (0, -.030, .110), (.080, .062, .070), .06); c_('jaw', (0, -.066, .080), (0, -.070, .150), .056, .030, .03)
 AT, LK = (.1000, .0060, .1500), unit(V(.46, .03, .89)); a_ = np.array(AT); yw = np.degrees(np.arctan2(LK[0], LK[2]))
-b.cut('head', h(*(a_ + LK * .036)), V(.080, .076, .040) * H, .030 * H, rot(0, yw, 0)); b.ell('head', h(*(a_ - LK * .050)), V(.072, .072, .062) * H, .012 * H, rot(0, yw, 0))
+ball_socket(K, AT, LK, .0660, 0)
 EYES['knight'] = [(-1.00, -.10), (-.72, .52), (-.06, .86), (.62, .72), (1.00, .16), (.86, -.42), (.40, -.80), (-.22, -.86), (-.80, -.56)]
 K.look('knight', at=AT, look=tuple(LK), size=.0660, top='#ffb53a', low='#fff0b8', tilt=2, lid=0, slit=.62, tall=.62, iris=(.00, .00, .94), glow=.34)
-exec(use('def lid', 'K.nline', ("lid((0, 1, 2, 3, 4), .16, .0105, .002, .014); lid((0, 8, 7, 6, 5, 4), -.08, .0060, -.004, .012)", "lid((0, 1, 2, 3, 4), .17, .0095, .002, .010); lid((0, 8, 7, 6, 5, 4), -.13, .0070, .000, .010)")))
+exec(use('def lid', 'K.nline', ('r * (1 - .35 * abs(i - 4) / 4), r * (1 - .35 * abs(i - 3) / 4)', 'r * (1 - .85 * abs(i - 4) / 4), r * (1 - .85 * abs(i - 3) / 4)'), ('p[:, :1] * 1.07', 'p[:, :1] * 1.0'), ("lid((0, 1, 2, 3, 4), .16, .0105, .002, .014); lid((0, 8, 7, 6, 5, 4), -.08, .0060, -.004, .012)", "lid((0, 1, 2, 3, 4), .16, .0062, .000, .010)")))
 K.nline = catmull([V(0, .30, .0), *K.nk, HC], 40); K.bline = catmull([K.nk[0], V(0, .35, .0), V(0, .18, -.02)], 40)
 K.freeze()
 from eyes import alive
 exec(use('def eye_paint', '# ================= tools', ('edge=.13', 'edge=.06'))); rj = lambda a: K.r.uniform(-a, a); exec(use('def add', '# ================= THE CAPE')); exec(use('def loft', 'an = np.arange(16)')); an = np.arange(16) / 16 * 6.283; exec(cat('def fuzz', 'for bone, c_, k_'))
-for top, bone, pl_, C_, W_, Hh in ((1, 'head', 'bill', [(0, -.014, .130), (0, -.012, .195), (0, -.017, .255), (0, -.032, .305), (0, -.056, .336)], (.046, .039, .029, .017, .002), (.040, .034, .026, .016, .002)), (0, 'jaw', 'bill2', [(0, -.030, .120), (0, -.027, .185), (0, -.032, .240), (0, -.043, .280), (0, -.056, .306)], (.043, .036, .026, .014, .002), (.020, .017, .013, .009, .002))):
+for top, bone, pl_, C_, W_, Hh in ((1, 'head', 'bill', [(0, -.014, .130), (0, -.012, .185), (0, -.016, .228), (0, -.028, .262), (0, -.048, .284)], (.044, .037, .028, .017, .002), (.038, .033, .026, .016, .002)), (0, 'jaw', 'bill2', [(0, -.032, .120), (0, -.032, .178), (0, -.036, .216), (0, -.044, .244), (0, -.053, .262)], (.043, .036, .026, .014, .002), (.020, .017, .013, .009, .002))):
     C = catmull([h(*q) for q in C_], 17); wd, hh = PI(np.linspace(0, 1, 5), W_)(np.linspace(0, 1, 17)) * H, PI(np.linspace(0, 1, 5), Hh)(np.linspace(0, 1, 17)) * H; T = unit3(np.gradient(C, axis=0)); up = np.stack([np.zeros(17), T[:, 2], -T[:, 1]], 1); cs, sn = np.cos(an), np.sin(an); prof_ = np.where(sn > 0, np.abs(sn) ** (.80 if top else 1.4), -np.abs(sn) ** (1.6 if top else .8) * .5); loft([C[i] + V(1, 0, 0) * (cs * wd[i])[:, None] + up[i] * (prof_ * hh[i])[:, None] for i in range(17)], pl_, bone, np.linspace(0, 1, 17))
 p, n = K.hit(h(0, .05, -.030), unit(V(0, 1, -.15)), .4); shield(p - n * .014, V(.10, 1, -.34), V(0, .3, 1), .190, .029, 'head', 'sh1', -.30, False, .30, .14, (.45, .72, .92, 1., .92, .66, .32, .0))          # the first feather of ice, not quite straight
 # ================= the sunbeam he has swallowed
@@ -82,7 +82,7 @@ def paint(s, P, N):
     leg = smooth(.105, .070, P[:, 1]); c = mix(c, X_('#10212e'), leg); c = mix(c, X_('#2c5468'), leg * smooth(.2, .9, N[:, 1]) * .6); hm = hh * (1 - leg); ro = lerp(ro, .5, leg); return c, hm, ro, em * (1 - leg)[:, None]
 K.coat('#c3d3e0', '#c3d3e0', '#ffffff')
 # ================= pose: belly out, flippers off the body, head back: what was that?
-K.pose = dict(spine=[-.04, 0, .03], chest=[-.05, .08, 0], neck=[-.04, .12, 0], head=[-.08, .20, .12], jaw=[.15, 0, 0], waR=[-.10, 0, .42], waL=[.10, 0, -.30], wbR=[0, 0, .14], wbL=[0, 0, -.12])
+K.pose = dict(spine=[-.04, 0, .03], chest=[-.05, .08, 0], neck=[-.04, .12, 0], head=[-.08, .20, .12], jaw=[.07, 0, 0], waR=[-.10, 0, .42], waL=[.10, 0, -.30], wbR=[0, 0, .14], wbL=[0, 0, -.12])
 front = lambda c: (field(K.base, np.c_[np.abs(c[:, 0]), c[:, 1:]]) < .004)
 dense_unwrap([(1.7, lambda c: front(c) & (c[:, 1] > .58) & (c[:, 2] > .02))])
 def sparks(A, N, q, P): d = np.linalg.norm(P - SP, axis=1); return (smooth(.13, .03, d) * .5,)

@@ -45,12 +45,12 @@ SRC_ = K.sail; K.sail = lambda R, pal, bone, **k: SRC_(R, pal, bone, **{**k, 'th
 FL, FS = flipper('f', 'chest', [(.145, .255, .300), (.300, .215, .400), (.450, .150, .400), (.575, .090, .300), (.640, .055, .160)], [(.170, .215, .060), (.310, .180, .030), (.440, .125, .010), (.560, .080, .010), (.640, .052, .090)], [.090, .085, .078, .070, .052, .034, .012], 6, 'sailF')
 RL, RS = flipper('b', 'hips', [(.120, .200, -.230), (.260, .165, -.200), (.390, .110, -.260), (.480, .065, -.380), (.520, .045, -.490)], [(.110, .175, -.420), (.230, .140, -.460), (.340, .095, -.520), (.430, .060, -.560), (.500, .042, -.550)], [.078, .074, .066, .058, .044, .028, .010], 5, 'sailB'); K.sail = SRC_
 K.pals['sailF']['fn'] = sailpaint(5, 1.); K.pals['sailB']['fn'] = sailpaint(4, 1.)
-# ================= head: round skull, chubby cheeks, a short soft nose, a smile that goes up at the ends
+# ================= head: round skull, chubby cheeks, a short soft snout, a short straight mouth like a seal pup's
 e_, c_ = K._e, K._c
 e_('head', (0, .035, -.020), (.232, .212, .232), .06); e_('head', (.128, -.062, .060), (.106, .098, .130), .09); e_('head', (0, -.040, .190), (.122, .086, .140), .09); e_('head', (0, -.034, .286), (.074, .054, .056), .05); e_('head', (.090, .118, .110), (.080, .040, .080), .07)
 e_('jaw', (0, -.120, .130), (.118, .050, .150), .06); e_('jaw', (0, -.108, .245), (.066, .034, .056), .04)
 for q in ((.029, -.012, .322),): K.b.cut('head', h(*q), np.array([.0085, .0065, .014]) * H, .010 * H, rot(20, -16, 0))
-K.nz = .33; K.nos = []; K.mouth(-.094, .058, .330, .0056, .16, 14.)
+K.nz = .33; K.nos = []; K.mouth(-.094, .165, .330, .0050, .13, 5.)
 AT, LK = V(.142, .040, .150), unit(V(.70, .10, .70)); b.ell('head', h(*(AT - LK * .078)), np.array([.110, .110, .110]) * H, .018 * H)      # the eyeball is a real ball under the skin
 EYES['pup'] = [(-1.00, -.12), (-.74, .44), (-.22, .74), (.38, .76), (.86, .42), (1.02, -.08), (.66, -.60), (.04, -.80), (-.62, -.62)]
 K.look('pup', at=tuple(AT), look=tuple(LK), size=.104, top='#0a7486', low='#a6fbee', slit=.5, tall=.6, tilt=4, lid=0, lash='#021219', pupil='#021016', glow=.55)
@@ -66,7 +66,7 @@ def bud(y0, y1, z1, L_): return [h(.150, y0, -.050), h(.205, lerp(y0, y1, .5), l
 K.pal('plume', ['#0f5a69']); K.sail([bud(.078, .165, -.235, 1), bud(.045, .080, -.285, 1), bud(.005, -.010, -.270, 1), bud(-.030, -.075, -.215, 1)], 'plume', 'head', True, 4, 12, th=.013, rb=.006, sc=.14); K.pals['plume']['fn'] = plumepaint(3)
 # ================= the drip: see-through water with a picture of its own
 WAT = []; WS = (512, 1024); BAND = dict(drip=(4, 300), crown=(308, 420), rip=(428, 504)); B('veilT', 'head', h(0, .245, .020)); B('orb0', 'head', h(0, .245, .020)); B('perch', 'root', V(0, 0, 0))
-exec(use('def grid_', 'B(\'veilR\'')); TOP = K.hit(h(0, .02, .030), V(0, 1, 0), .6)[0]; UPH = V(0, 1, 0)
+exec(use('def grid_', 'B(\'veil1\'')); TOP = K.hit(h(0, .02, .030), V(0, 1, 0), .6)[0]; UPH = V(0, 1, 0)
 def lathe(P, R, band, bone, m=33):
     """A round body of water along a path: P points, R radii."""
     n = len(P); T = unit3(np.gradient(P, axis=0)); X_ = np.tile(V(1, 0, 0), (n, 1)); Y_ = np.cross(T, X_); a = np.linspace(0, TAU, m); d = X_[:, None] * np.cos(a)[None, :, None] + Y_[:, None] * np.sin(a)[None, :, None]; v = (P[:, None] + d * R[:, None, None]).reshape(-1, 3); f = grid_(n, m)
@@ -91,13 +91,13 @@ SP = np.array([(.10, .52, .02, .021), (.155, .47, -.10, .016), (.04, .505, -.16,
 def coat(A, N, q, P):
     d, j = CT_.query(A, workers=-1); D = A - C[j]; a = np.arctan2(A[:, 0] / CW[j], (D * CU[j]).sum(1) / CH[j]); s = CS[j]; x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; hd = smooth(-.18, -.02, y + .35 * z) * smooth(.75, .85, A[:, 1]); arm = smooth(.215, .285, x * H) * (A[:, 1] < .5); n1 = noise3(P, 3.2, 3) - .5
     c = mix(DEEP, TEAL, smooth(.0, .8, a + n1 * .6)); c = mix(c, SEA, smooth(.6, 1.6, a + n1 * .5) * .75); ph = (s * 6.2) % 1; wv = (1 - np.sin(np.pi * ph)) ** .9; fd = smooth(.10, .30, s) * smooth(CS[-1], CS[-1] - .25, s); ed = 1.96 - .36 * wv * fd
-    yb = np.interp(z, [-.2, -.06, .02, .06, .33, .45], [-.090, -.066, -.056, -.059, -.128, -.150]); sd = lerp((ed - a) * .19, (y - yb) * H, smooth(.4, .6, hd)); pe = smooth(.005, -.005, sd) * (1 - arm); pc = mix(X('#fbf3e2'), X('#bfe6e0'), smooth(2.75, 1.95, a) * .6 * (1 - hd)); pc = mix(pc, X('#f6d9cb'), smooth(.35, .75, noise3(P, 2.2, 2)) * .35); c = mix(c, pc, pe)
+    yb = np.interp(z, [-.2, -.06, .04, .11, .33, .45], [-.104, -.092, -.083, -.083, -.105, -.116]); sd = lerp((ed - a) * .19, (y - yb) * H, smooth(.4, .6, hd)); pe = smooth(.005, -.005, sd) * (1 - arm); pc = mix(X('#fbf3e2'), X('#bfe6e0'), smooth(2.75, 1.95, a) * .6 * (1 - hd)); pc = mix(pc, X('#f6d9cb'), smooth(.35, .75, noise3(P, 2.2, 2)) * .35); c = mix(c, pc, pe)
     ln = smooth(.0078, .0038, np.abs(sd - .017)) * (1 - arm); c = mix(c, AQUA, ln * .85); ln2 = smooth(.0044, .0018, np.abs(sd - .034)) * (1 - arm) * (1 - hd); c = mix(c, AQUA, ln2 * .5); rel = .0016 * ln
     for p in SP: r = np.linalg.norm((A - p[:3]) * V(1, .8, .9), axis=1); g = smooth(p[3] * 1.12, p[3] * .86, r) * (1 - pe) * (1 - arm); c = mix(c, mix(SEA, AQUA, smooth(p[3], 0, r) * .5 + .3), g * .85); rel = rel + .0012 * g
     # the pond: rings that run out from the foot of the drip
     o = (TOP - K.hc) / H; r = np.linalg.norm((q - o) * V(1, 1.2, 1), axis=1); em = np.zeros((len(P), 3)); up = smooth(.05, .14, y)
     for r0, w0, k_ in ((.098, .0085, 1.), (.142, .0068, .8), (.190, .0052, .55), (.240, .0040, .32)): g = smooth(w0, w0 * .45, np.abs(r - r0 - .004 * np.sin(np.arctan2(q[:, 0], z - o[2]) * 3 + r0 * 40))) * k_ * up; c = mix(c, mix(AQUA, FOAM, .55), g); em += LIGHT * (g * .30)[:, None]; rel = rel + .0022 * g
-    pool = smooth(.105, .06, r) * up; c = mix(c, SEA, pool * .7); bl = np.exp(-(np.linalg.norm((q * V(1, 1, 1) - V(.168, -.062, .165)) / V(.05, .036, .06), axis=1)) ** 2); c = mix(c, X('#f2a79c'), bl * .42)      # cheeks
+    pool = smooth(.105, .06, r) * up; c = mix(c, SEA, pool * .7); bl = np.exp(-(np.linalg.norm((q * V(1, 1, 1) - V(.168, -.062, .165)) / V(.05, .036, .06), axis=1)) ** 2); rel = rel + .0008 * bl      # full cheeks, no colour on them
     ac = mix(DEEP, TEAL, .6) * (1 + .3 * n1)[:, None]; ac = mix(ac, PEARL, smooth(-.25, -.60, N[:, 1])); c = mix(c, ac, arm); K.hd, K.pe, K.rel, K.em_ = hd, pe, rel, em; return np.ones(len(P)), c, 0.
 K.coat('#0a3a48', '#0f5a69', '#f4f0e2', 'slick', .05, relief=.5, tone=.06, bellyw=.5, mouthc='#5a2a34', rough=.5, marks=[coat])
 K.pose = dict(neck0=[.02, -.05, .05], neck1=[-.04, -.08, .05], neck2=[-.05, -.06, .04], head=[-.06, .10, .13], faR=[.05, -.10, .42], fbR=[0, 0, .20], fcR=[0, 0, .16], faL=[.0, .12, .02], hips=[0, -.16, 0], tail1=[-.10, -.46, 0], tail2=[-.16, -.52, .12], jaw=[0, 0, 0])

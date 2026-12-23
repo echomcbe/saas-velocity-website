@@ -307,4 +307,5 @@ for s_, a_ in (('R', (-.030,)), ('L', (.225, .285, .70))):
 K.alive = .04; K.pose = P_
 from wonder import wonder   # the outer ends of the rays go out as stars, his steps leave light, and his power lives in the sun
 wonder(K, shed=[('hour', .6)], into='stars', flow=[('brow', .2), ('crown', .3)], trace='light', power='sun', reach=.45)
+from solid import solid; solid(K)   # the skin itself never dissolves
 K.save(res=.0062, tris=33000, head_tex=2.0)

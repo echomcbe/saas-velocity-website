@@ -40,8 +40,16 @@ function fetchYoung(file, line, stage, key, animal) {
   const id = `${file}@${stage}`; let e = cache.get(id); if (!e) { const from = fetchModel(file); from.users++; e = { file: id, users: 0, used: 0, tpl: null, from, rec: null }; e.ready = from.ready.then((tpl) => { const y = childOf(tpl, line, stage, rigs.get(key), animal); e.rec = y.rec; e.tpl = y.tpl; return e.tpl; }); e.ready.catch(() => { cache.delete(id); from.users--; }); cache.set(id, e); } e.used = ++clock; return e;
 }
 function tidy() { const idle = [...cache.values()].filter((e) => e.users <= 0 && e.tpl).sort((a, b) => a.used - b.used); while (idle.length > KEEP) { const e = idle.shift(); cache.delete(e.file); if (e.from) { for (const m of e.tpl.meshes) m.geometry.dispose(); e.from.users--; continue; } for (const m of e.tpl.meshes) { m.geometry.dispose(); const t = m.material; for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) if (t[k]) { t[k].dispose(); t[k].source?.data?.close?.(); } t.dispose(); } } }
+/** Thin blades whose front and back share their points can have a normal of length zero; the shader divides by it and draws black and white blocks. Such a point takes the normal of a neighbour. */
+function mendNormals(meshes) {
+  for (const m of meshes) {
+    const g = m.geometry, n = g.attributes.normal, ix = g.index; if (!n || !ix || g.userData.mended) continue; g.userData.mended = true; const bad = new Uint8Array(n.count); let left = 0; for (let i = 0; i < n.count; i++) { const l = n.getX(i) ** 2 + n.getY(i) ** 2 + n.getZ(i) ** 2; if (!(l > 0.01)) { bad[i] = 1; left++; } } if (!left) continue;
+    for (let round = 0; round < 3 && left; round++) for (let t = 0; t < ix.count; t += 3) for (let k = 0; k < 3; k++) { const i = ix.getX(t + k); if (!bad[i]) continue; for (let b = 1; b < 3; b++) { const j = ix.getX(t + (k + b) % 3); if (!bad[j]) { n.setXYZ(i, n.getX(j), n.getY(j), n.getZ(j)); bad[i] = 0; left--; break; } } }
+    if (left) for (let i = 0; i < n.count; i++) if (bad[i]) n.setXYZ(i, 0, 1, 0); n.needsUpdate = true;
+  }
+}
 function prepare(g) {
-  const scene = g.scene, meshes = []; scene.updateMatrixWorld(true); scene.traverse((o) => { if (o.isSkinnedMesh) meshes.push(o); }); stump(meshes); try { scene.userData.moved = reseat(meshes); } catch (e) { /* an unusual skeleton keeps its skin as it is */ } let lid = null;
+  const scene = g.scene, meshes = []; scene.updateMatrixWorld(true); scene.traverse((o) => { if (o.isSkinnedMesh) meshes.push(o); }); stump(meshes); mendNormals(meshes); try { scene.userData.moved = reseat(meshes); } catch (e) { /* an unusual skeleton keeps its skin as it is */ } let lid = null;
   for (const m of meshes) { const t = m.material; if (t.map) t.map.anisotropy = 4; if (/eye/.test(t.name)) { t.userData.eye = true; t.userData.rows = t.map?.image ? Math.max(1, Math.round(t.map.image.height / t.map.image.width)) : 1; } }
   const eye = meshes.find((m) => m.material.userData.eye), skin = meshes.find((m) => !m.material.userData.eye); if (eye && skin) lid = lidColor(eye, skin); return { scene, meshes, lid };
 }

@@ -89,13 +89,14 @@ for J0, J1, tt in ((FR[0], FR[1], (.55,)), (FR[1], FR[2], (.1, .7)), (BK[0], BK[
     for t in tt:
         for a in (-.7, .5, 1.6): p, n = K.hit(lerp(J0, J1, t), V(np.cos(a), .1, np.sin(a)), .4); SP.append((p, .019))
 SC, SR = np.array([q[0] for q in SP]), np.array([q[1] for q in SP]); ST = cKDTree(SC)
-exec(use('def fpt', 'def coatcol', ('([(.178, .058), (.203, .064), (.226, .046)], .0095)', '([(.214, .036), (.232, .036), (.246, .020)], .0060)'), ('([(.118, -.050), (.160, -.040), (.200, -.008)], .0080), ([(.122, -.086), (.166, -.080), (.208, -.050)], .0080)', '([(.176, -.082), (.202, -.070), (.224, -.044)], .0058), ([(.160, -.116), (.186, -.110), (.210, -.088)], .0052)'))); TT = cKDTree(TL)
+exec(use('def fpt', 'def coatcol', ('([(.178, .058), (.203, .064), (.226, .046)], .0095),', ''), ('([(.118, -.050), (.160, -.040), (.200, -.008)], .0080), ([(.122, -.086), (.166, -.080), (.208, -.050)], .0080)', '([(.176, -.082), (.202, -.070), (.224, -.044)], .0058), ([(.160, -.116), (.186, -.110), (.210, -.088)], .0052)'))); TT = cKDTree(TL)
 def tailat(P): d, j = TT.query(P); return np.where((P[:, 2] < -.42) & (d < .30), j / 120., 0.)
 def coatcol(P, N):
     A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; q = np.linalg.norm(K.hp(P), axis=1); w1 = (noise3(P, 4., 3) - .5) * .5; up = N[:, 1] + w1 * .5; c = mix(SIDE, BACK, smooth(-.05, .95, up) * .62); c = mix(c, SNOW, smooth(.10, -.40, up)); c = mix(c, SNOW, smooth(.24, .08, P[:, 1]) * .9)
     wob = np.stack([noise3(A + k * 3.1, 22., 3) - .5 for k in range(3)], 1) * .050; d, j = ST.query((A + wob) * V(1, 1, 1), workers=-1); s1 = smooth(1.45, .35, d / SR[j]); s2 = smooth(2.2, .8, d / SR[j]); body = smooth(.33, .40, q); ta = tailat(P); c = mix(c, SMUDGE, (.62 * s1 + .16 * s2) * body * (ta == 0))
     bd = smooth(.15, .85, .5 + .5 * np.cos(ta * 6.283 * 6.5 + (noise3(P, 14., 2) - .5) * 3.2)) * smooth(.04, .10, ta) * smooth(.90, .74, ta) * (.45 + .55 * smooth(-.4, .5, N[:, 1] - N[:, 2] * .4)); c = mix(c, SMUDGE, .82 * bd); return mix(c, ramp(['#dfe5ff', '#b3c6ff', '#b4ecff', '#ffffff'], (ta - .72) / .28), smooth(.70, .92, ta))
-exec(use('def furpaint', '# ================= pose', ('.0085 * (1.05 - .6 * smooth(.05, .118, x))', '.0050 * (1.05 - 1.04 * smooth(.050, .088, x))'), ('c = mix(c, INK, lip * .92)', "c = mix(c, X_('#4a4f9a'), lip * .70)"), ("c = mix(c, X_('#1f2470'), ins)", "c = mix(c, X_('#7f86cc'), ins * .8)"), ("X_('#5a5fc8'), so * .62", "X_('#8f94dc'), so * .40")))
+LIPS = fline([(-.016, -.117), (.004, -.1245), (.024, -.1335), (.044, -.1350), (.060, -.1285)], .0038)          # a kitten's closed mouth: one fine line on the fur
+exec(use('def furpaint', '# ================= pose', ('c = mix(c, INK, lip * .92)', "c = mix(c, X_('#4a4f9a'), LIPS(Q) * F * .85)"), ("c = mix(c, X_('#1f2470'), ins)", '0'), ("X_('#5a5fc8'), so * .62", "X_('#8f94dc'), so * .40")))
 K.coat('#a99cf0', '#dfe2ff', '#ffffff')
 # ================= pose: he has seen the snowflake above his nose and lifts one paw
 exec(use('def step', 'K.pose ='))

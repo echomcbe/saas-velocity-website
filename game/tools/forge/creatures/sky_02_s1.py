@@ -64,4 +64,6 @@ K.coat('#0a5a74', '#17a08e', '#7ce6c8', 'slick', .05, marks=[shanks, K.m_lid('#0
 K.shade = (.72, .84, 1.); K.lift = .10; K.pose = dict(hips=[-.10, .0, .20], head=[.0, .08, -.06], waR=[0, 0, .10], waL=[0, 0, .14], baR=[-.35, 0, .16], baL=[.30, 0, .10]); K.alive = .06
 from wonder import wonder
 wonder(K, ends=[AIR.fade], into='light', trace='light', colors=['#5a3fd0', '#dcebff', '#fffaf0'], power=(0, .62, -.02), reach=.34)
+from solid import solid
+solid(K)
 K.save(tris=16000)

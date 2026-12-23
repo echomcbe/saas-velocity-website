@@ -33,7 +33,7 @@ for n, J, r_ in (('f', FR, (.126, .098, .082)), ('b', BK, (.134, .098, .081))):
 # ================= head
 c, e = K._c, K._e; K.nz = .37
 e('head', (0, .015, -.025), (.215, .220, .232), .06); e('head', (0, .215, -.055), (.154, .185, .164), .09); e('head', (0, .100, .138), (.136, .105, .089), .06); e('head', (.134, -.100, .078), (.092, .128, .116), .06)
-c('head', (.040, .102, .218), (.112, .116, .184), .024, .025, .030); c('head', (.112, .116, .184), (.198, .062, .092), .025, .016, .028); c('head', (.080, -.090, .170), (.122, -.218, .245), .076, .062, .05); e('jaw', (0, -.250, .075), (.088, .076, .110), .05); e('jaw', (0, -.290, .168), (.052, .034, .070), .033)
+c('head', (.080, -.090, .170), (.122, -.218, .245), .076, .062, .05); e('jaw', (0, -.250, .075), (.088, .076, .110), .05); e('jaw', (0, -.290, .168), (.052, .034, .070), .033)
 TRK = [(0, .008, .190), (0, -.140, .300), (0, -.335, .360), (0, -.545, .385), (0, -.735, .430), (0, -.855, .540), (0, -.855, .690), (0, -.755, .775)]; TRR = np.array((.095, .100, .088, .076, .066, .057, .049, .043))
 TP = catmull([h(*q) for q in TRK], 43); TRAD = np.interp(np.linspace(0, 1, 43), np.linspace(0, 1, 8), TRR); NT = 7
 for i in range(NT): B(f'trunk{i}', 'head' if i == 0 else f'trunk{i-1}', TP[i * 6])
@@ -43,14 +43,14 @@ AT, LK = (.1500, .0020, .1760), unit(V(.58, .0, .82)); a_ = np.array(AT); yw = 3
 b.cut('head', h(*(a_ + LK * .028)), V(.076, .062, .036) * H, .030 * H, rot(0, yw, 4)); b.ell('head', h(*(a_ - LK * .043)), V(.063, .061, .050) * H, .011 * H, rot(0, yw, 0))
 EYES['elder'] = [(-1.06, -.26), (-.68, .24), (-.05, .46), (.58, .38), (1.06, -.02), (.86, -.40), (.34, -.68), (-.26, -.74), (-.74, -.56)]
 K.look('elder', at=AT, look=tuple(LK), size=.0650, top='#ffae3c', low='#fff0b4', tilt=-2, lid=0, slit=.47, tall=.47, iris=(-.03, -.07, .76), glow=.50)
-exec(use('def lid', 'lid((')); lid((0, 1, 2, 3, 4), .19, .0110, .006, .011); lid((0, 8, 7, 6, 5, 4), -.15, .0066, -.002, .010)
+exec(use('def lid', 'lid((', ('p[:, :1] * 1.10', 'p[:, :1] * 1.04'), ('r * (1 - .45 * abs(i - 4) / 4), r * (1 - .45 * abs(i - 3) / 4)', 'r * (1 - .80 * abs(i - 4) / 4), r * (1 - .80 * abs(i - 3) / 4)'))); lid((0, 1, 2, 3, 4), .18, .0100, .004, .012); lid((0, 8, 7, 6, 5, 4), -.15, .0056, -.003, .010)
 MO = [h(.058, -.270, .220), h(.105, -.274, .155), h(.138, -.254, .085)]
 K.nline = catmull([V(0, .83, .25), NK[0], NK[1], HC], 60); K.bline = catmull([NK[0], V(0, .78, .06), V(0, .68, -.34), TAIL[0]], 60)
 K.freeze()
 from eyes import alive
 exec(use('def eye_paint', '# ================= tools')); exec(use('def add', 'bone_at =')); exec(use('def tube', '# ================= HIS RING')); exec(use('def crystal', 'HULL =')); exec(use('def grow', '# THE SOURCE')); exec(use('def spike', 'def fir')); exec(kid('def snowball', 'snowball(BO'))
 # ================= one tusk is ahead of the other
-for pts, rr in (([(.112, -.205, .225), (.185, -.302, .305), (.292, -.398, .420), (.356, -.470, .585), (.322, -.492, .755), (.222, -.440, .885)], (.051, .053, .047, .037, .023, .002)), ([(-.112, -.205, .225), (-.170, -.284, .292), (-.226, -.336, .368), (-.258, -.346, .440)], (.049, .048, .032, .002))): v, f, t = sweep([h(*q) for q in pts], np.array(rr), n=36, seg=14, up=(0, 1, .2)); add(v, f, t, np.r_[np.tile(np.arange(14) / 14, 36), 0], 'tusk', 'head')
+for pts, rr in (([(.112, -.205, .225), (.185, -.302, .305), (.292, -.398, .420), (.356, -.470, .585), (.322, -.492, .755), (.222, -.440, .885)], (.051, .053, .047, .037, .023, .002)), ([(-.112, -.205, .225), (-.170, -.284, .292), (-.226, -.336, .368), (-.258, -.346, .440)], (.049, .048, .032, .002))): qs = [h(*q) for q in pts]; v, f, t = sweep([qs[0] - (qs[1] - qs[0]) * .6] + qs, np.array((rr[0] * .75,) + rr), n=36, seg=14, up=(0, 1, .2)); add(v, f, t, np.r_[np.tile(np.arange(14) / 14, 36), 0], 'tusk', 'head')
 for i in range(12): t = lerp(.22, .80, i / 11); C = catmull([h(*q) for q in ((.112, -.205, .225), (.185, -.302, .305), (.292, -.398, .420), (.356, -.470, .585), (.322, -.492, .755), (.222, -.440, .885))], 100); j = int(t * 99); spike(C[j] - V(0, np.interp(t, np.linspace(0, 1, 6), (.051, .053, .047, .037, .023, .002)) * .9, 0), V(rj(.06), -1, rj(.06)), K.r.uniform(.020, .060), .0068, 'ice', 'head', .25, 1., 4)
 # ================= THE HUMP: snow, pressed until it became ice, and the ice wants out
 for q, r_ in (((0, 1.045, .125), .205), ((.115, .985, .085), .140), ((-.120, .990, .150), .145), ((.045, 1.010, -.050), .150), ((-.075, .960, -.130), .115), ((.090, .945, -.150), .095), ((.095, 1.000, .235), .105), ((-.060, 1.010, .255), .110)): snowball(V(*q), r_, 'chest' if q[2] > -.03 else 'spine', 18, 26)
@@ -83,7 +83,7 @@ DO = h(0, .190, -.055)
 for r_, (el, L_, w, a0, m_) in enumerate(((82, .200, .0180, 22, 9), (60, .235, .0185, 26, 13), (36, .250, .0185, 36, 15), (12, .250, .0180, 56, 13), (-10, .230, .0175, 76, 10))):
     for i in range(m_): a = np.radians(lerp(a0, 180, (i + .5 * (r_ % 2)) / (m_ - .5))); e_ = np.radians(el); d = V(np.sin(a) * np.cos(e_), np.sin(e_), np.cos(a) * np.cos(e_)); p, n = K.hit(DO, d, .5); wool(p, V(d[0] * 1.2 + .25, -.28, d[2] * .7), n, L_ * K.r.uniform(.9, 1.1), w, 'head', 'hair', i, 9, out=.32, mirror=np.sin(a) > .05)
 for i in range(7): a = np.radians(lerp(-50, 50, i / 6)); p, n = K.hit(h(0, .26, -.03), V(np.sin(a) * .7, .68, np.cos(a) * .60), .4); wool(p, V(np.sin(a) * .9, .15, .8), n, (.110, .160, .125, .180, .140, .155, .105)[i], .0150, 'head', 'hair', i + 1, 0, out=.25, mirror=False)
-snowball(K.hit(h(0, .24, -.055), V(0, 1, 0), .4)[0] + V(0, .012, 0), .062, 'head', 12, 18)          # of the bobble only a cap is left
+snowball(K.hit(h(0, .24, -.055), V(0, 1, 0), .4)[0] + V(0, .012, 0), .058, 'head', 12, 18)          # of the bobble only a cap is left
 for i, t in enumerate((.25, .50, .75, .95)):
     o = catmull(TAIL, 40)[int(t * 39)]
     for a in np.linspace(0, np.pi, 4): d = V(np.sin(a), 0, -np.cos(a)); wool(o + d * .024, V(0, -1, 0) + d * .5, d, .20, .0185, f'tail{min(2, int(t * 3))}', 'fall', i, 6, mirror=np.sin(a) > .05)
@@ -91,7 +91,7 @@ for i, t in enumerate((.25, .50, .75, .95)):
 TT = cKDTree(TP)
 MP = np.vstack([catmull([h(0, .27, .06), h(0, .20, .15), h(0, .11, .225), h(0, .03, .265)], 24)[:-1], TP[3:]]); ML = np.r_[0, np.cumsum(np.linalg.norm(np.diff(MP, axis=0), axis=1))]; MT = cKDTree(MP); MG = unit3(np.gradient(MP, axis=0)); MF = np.cross(V(1, 0, 0), MG); MF = MF * np.sign(MF[30] @ V(0, 0, 1))
 exec(use('def along', 'def crack_line')); exec(use('def crack_line', 'def paint', ('L_ = 1.42', 'L_ = .62'), ('(.10, .16, .21, .28, .34, .43, .52, .63, .76, .92)', '(.10, .16, .22, .30, .39, .48)'), ('lerp(.0066, .0010, k ** .7)', 'lerp(.0058, .0008, k ** .7)')))
-exec(kid('def paint', 'K.coat', ('axis=1) < .34; tm = smooth(.035', 'axis=1) < .50; tm = smooth(.045'), ('P, 10, .030)', 'P, 10, .038)'), ('smooth(.30, .16, y)', 'smooth(.34, .20, y)'), ('smooth(.10, .20, P[:, 1])', 'smooth(.18, .32, P[:, 1])'), ('smooth(.205, .225, x)', 'smooth(.212, .232, x)'), ('smooth(.20, .03, P[:, 1])', 'smooth(.42, .04, P[:, 1])'), ('smooth(2.1, 1.2, r) * near * .50', 'smooth(2.4, 1.2, r) * near * .50')))
+exec(kid('def paint', 'K.coat', ('axis=1) < .34; tm = smooth(.035', 'axis=1) < .50; tm = smooth(.045'), ('P, 10, .030)', 'P, 10, .038)'), ('smooth(.30, .16, y)', 'smooth(.34, .20, y)'), ('smooth(.10, .20, P[:, 1])', 'smooth(.18, .32, P[:, 1])'), ('smooth(.205, .225, x)', 'smooth(.212, .232, x)'), ('smooth(.20, .03, P[:, 1])', 'smooth(.42, .04, P[:, 1])'), ('smooth(2.1, 1.1, r) * near * .30', 'smooth(2.4, 1.1, r) * near * .32')))
 skin1 = paint
 def paint(s, P, N):
     c, hm, ro, em = skin1(s, P, N); q = s.hp(P); hd = np.linalg.norm(P - HC, axis=1) < .50; on = hd * (q[:, 2] > 0) * 1. + (np.linalg.norm(P - HC, axis=1) >= .50) * (P[:, 2] > .85); on = np.minimum(on, 1.); st, ha_ = crack_line(P); st, ha_ = st * on, ha_ * on; c = mix(c, X_('#2f8ff0'), ha_ * .38); c = mix(c, X_('#0b1c66'), smooth(.45, .92, ha_) * (1 - st) * .60); c = mix(c, X_('#8ff5e2'), st); em = em * (1 - st)[:, None] + LAMP * (st * .75)[:, None] + X_('#3aa8ff') * (ha_ * (1 - st) * .10)[:, None]; return c, hm - .0045 * st, ro, em

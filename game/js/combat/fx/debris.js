@@ -20,7 +20,7 @@ void main(){ float age=uT-i0.w,life=i1.w,u=age/life; if(age<0.||u>=1.){ gl_Posit
 const FS = /* glsl */`
 uniform int uLook; varying vec3 vN,vP,vL; varying vec4 vA,vB; varying float vG,vU;
 void main(){ vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N; vec3 V=normalize(cameraPosition-vP),L=uSunD; float nl=dot(N,L),fr=pow(1.-clamp(dot(N,V),0.,1.),3.); vec3 H=normalize(L+V); float sp=pow(max(dot(N,H),0.),uLook==1?60.:36.); vec3 A=vA.rgb,B=vB.rgb,c; float E=vB.a; vec3 sky=uAmbC*(.72+.28*N.y);
-  if(uLook==0){ float n=nz(vL.xy*.7+vL.z*.31+vA.a).r; c=mix(A,B,vG*.35+n*.3)*(sky+uSunC*max(nl,0.)*.8); float cr=smoothstep(.09,.0,abs(nz(vL.xz*.45+vL.y*.3+vA.a).a-.5)); c+=B*E*cr*(1.-vU); }            // stone, glowing seams if E > 0
+  if(uLook==0){ float n=nz(vL.xy*.7+vL.z*.31+vA.a).r; c=mix(A,B,vG*.35+n*.3)*(sky+uSunC*max(nl,0.)*.8); float cr=smoothstep(.09,.0,abs(nz(vL.xz*.45+vL.y*.3+vA.a).a-.5)); float ms=step(9.,E); c+=B*(E-10.*ms)*cr*(1.-vU); float n2=nz(vL.xz*2.1+vL.y*1.3+vA.a*1.7).g,mo=ms*smoothstep(.52,.86,N.y*.8+1.1*(n-.5)+.5*(n2-.5)+.2*smoothstep(.72,1.,vL.y)*step(0.,N.y)); c=mix(c,mix(vec3(.018,.048,.010),vec3(.105,.165,.034),clamp(n*.5+n2*.6,0.,1.))*(sky+uSunC*(.35+.65*max(nl,0.))),mo); }            // stone, glowing seams if E > 0; E from 10 on: E - 10 and moss on what looks up
   else if(uLook==1){ vec3 a=mix(A,B,clamp(.18+vG*.5+fr*.7+nl*.22,0.,1.)); c=a*(sky*.9+uSunC*(.35+.5*max(nl,0.)))*(.55+.45*E+.25)+B*fr*.55+uSunC*sp*.7+A*E*.35; }                              // crystal
   else if(uLook==2){ vec3 a=mix(A,B,vG); c=a*(sky+uSunC*(.3+.6*abs(nl)))+A*.12*uSunC*max(-nl,0.)+B*E*.4*vG; }                                                                              // leaf, petal, feather: light shines through
   else if(uLook==3){ vec3 a=mix(A,B,clamp(fr*.9+vG*.25,0.,1.)); c=a*(sky+uSunC*(.25+.6*max(nl,0.)))+uSunC*sp*.9+B*fr*.35+A*E*.4; }                                                             // drops, caps: glossy
@@ -89,11 +89,11 @@ export class Debris {
   }
   /** something that rises out of the ground at a spot: height, width, lean direction (yaw) and amount */
   grow(P, x, z, y, height, width, yaw, lean, life, delay = 0, rise = 0.22, sink = 0.35, shift = 0) {
-    const fy = this.fx.floorAt(x, y, z); E.set(lean, yaw, 0, 'YXZ'); Q.setFromEuler(E); E.set(0, Math.random() * 6.28, 0); Q2.setFromEuler(E); Q.multiply(Q2); return this.one(P, x, fy - height * (0.06 + shift), z, 0, 0, 0, life, width, height, width * (P.flat || 1), Q, delay, -1e4, rise, sink, 0, 0, 1);
+    const H = this.fx.frame(); if (H) { const m = Math.min(1, 0.95 * H / height, 0.95 * H / width) * this.fx.clear(x, z, width); height *= m; width *= m; } const fy = this.fx.floorAt(x, y, z); E.set(lean, yaw, 0, 'YXZ'); Q.setFromEuler(E); E.set(0, Math.random() * 6.28, 0); Q2.setFromEuler(E); Q.multiply(Q2); return this.one(P, x, fy - height * (0.06 + shift), z, 0, 0, 0, life, width, height, width * (P.flat || 1), Q, delay, -1e4, rise, sink, 0, 0, 1);
   }
   /** a crown of them: n around a circle, leaning outwards */
   crown(P, x, y, z, R, n, height, width, lean, life, { delay = 0, wave = 0, yaw = 0, arc = 6.2832, jitter = 0.25, sink = 0.35, rise = 0.22 } = {}) {
-    n = Math.max(3, Math.round(n * Math.max(0.6, this.fx.density)));
+    n = Math.max(3, Math.round(n * Math.max(0.6, this.fx.density))); const H = this.fx.frame(), m = H ? Math.min(1, (P.geo === 'slab' ? 0.42 : 0.85) * H / Math.max(height, width)) : 1; height *= m; width *= m; // a ring of stones is no higher than the knees of those who fight
     for (let j = 0; j < n; j++) { const a = arc > 6 ? (j / n) * 6.2832 + yaw : yaw + ((j + 0.5) / n - 0.5) * arc, q = 1 + (Math.random() - 0.5) * jitter * 1.4, rr = R * (1 + (Math.random() - 0.5) * jitter), k = 0.7 + Math.random() * 0.55; this.grow(P, x + Math.sin(a) * rr, z + Math.cos(a) * rr, y, height * k, width * q, a, lean * (0.7 + Math.random() * 0.6), life * (0.85 + Math.random() * 0.3), delay + wave * Math.random(), rise, sink); }
   }
   flush(now) { for (const k in this.pools) this.pools[k].flush(now); }

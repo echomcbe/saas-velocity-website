@@ -32,3 +32,11 @@ def lay(K, names, joints, way, parents=()):
     for i, n in enumerate(names):
         L = np.linalg.norm(J[i + 1] - J[i]); far = np.nonzero(np.linalg.norm(W[k:] - o, axis=1) >= L)[0]; k = k + far[0] if len(far) else len(W) - 1; e = W[k] - o if len(far) else W[-1] - W[-20]; w = e / (np.linalg.norm(e) + 1e-9); u = M @ (J[i + 1] - J[i]); u = u / np.linalg.norm(u); x = np.cross(u, w); s, c = np.linalg.norm(x), u @ w; R = Ro.from_rotvec(x / (s + 1e-9) * np.arctan2(s, c)); K.pose[n] = [float(q) for q in R.as_euler('xyz')]; M = R.as_matrix() @ M; o = o + w * L
     print('lay', names[0], 'length %.3f, path used %.3f of %.3f' % (sum(np.linalg.norm(b - a) for a, b in zip(J[:-1], J[1:])), acc[k], acc[-1])); return acc[k]
+def ball_socket(K, at, look, size, tilt=0., ahead=.20):
+    """Call this instead of a hand-made socket, right before K.look with the same at, look, size (head units). First everything that stands in front of the eye goes away, then a round ball of flesh fills the hole and stands a little ahead of the face, so that the whole drawn eye lies on one convex surface. On a hollow surface the simplified skin cuts through the eye and shows as torn rims or a half covered eye. ahead: how far the ball stands out, in eye half-widths."""
+    import numpy as np; from plans import rot
+    L = np.asarray(look, float); L = L / np.linalg.norm(L); a, H = np.asarray(at, float), K.H; yw = np.degrees(np.arctan2(L[0], L[2])); s = size; R = rot(-np.degrees(np.arcsin(L[1])), yw, 0) @ rot(0, 0, tilt)
+    K.b.cut('head', K.h(*(a + L * s * .50)), np.array([1.60, 1.42, .60]) * s * H, .030 * H, R); K.b.ell('head', K.h(*(a + L * s * (ahead - .62))), np.array([1.50, 1.40, .62]) * s * H, .010 * H, R)
+    f = K._eyes
+    def lifted(*q, **k): o = f(*q, **k); o['v'] = o['v'] + o['n'] * .0014; return o
+    K._eyes = lifted

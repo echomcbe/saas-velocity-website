@@ -61,14 +61,14 @@ e('head', (0, .105, -.045), (.186, .205, .205), .06); e('head', (0, .030, .085),
 e('head', (0, -.020, .194), (.022, .054, .024), .025); e('head', (.027, -.068, .240), (.024, .019, .026), .012); e('head', (0, -.060, .248), (.020, .019, .026), .012)
 e('head', (0, -.136, .160), (.124, .080, .118), .045); e('head', (0, -.150, .226), (.094, .048, .070), .04); e('jaw', (0, -.216, .152), (.098, .044, .100), .045); e('jaw', (0, -.210, .222), (.066, .028, .046), .025); c('head', (.038, -.062, .206), (.104, -.136, .186), .012, .020, .022)
 b.cut('head', h(.024, -.078, .270), V(.0105, .0058, .018) * H, .006 * H, rot(20, 0, 26)); b.cut('head', h(.100, .036, .222), V(.074, .052, .042) * H, .028 * H, rot(0, 22)); b.ell('head', h(.096, .034, .136), V(.080, .066, .052) * H, .012 * H)
-K.mouth(-.184, .06, .32, .0015, .12, 0., -.030); b.p[-5:] = []; del K.mz
+K.mouth(-.184, .06, .32, .0015, .12, 0., -.030); b.p[-5:] = []; del K.mz; K.my = lambda P: K.hc[1] + H * (-.186 - .012 * smooth(.03, .11, np.abs(P[:, 0]) / H))
 PC = V(0, -.030, 0)   # the cheek plates: two ginkgo fans. A soft notch in the middle, the upper lobe swings up
 fan = lambda th: (1 - .20 * np.exp(-((th - .10) / .15) ** 2)) * (1 + .22 * np.sin(th)) * np.clip(np.cos((th - .10) * .98), .02, 1) ** .30
 for r0, k0, tw, zz, n_, sm in ((.262, .128, .060, .066, 13, .022), (.205, .080, .060, .092, 9, .010)):
     for th in np.radians(np.linspace(76, -62, n_)):
         ra = V(np.cos(th), np.sin(th), 0); nn = unit(V(-.42 * np.cos(th), -.15 * np.sin(th), 1)); ra = unit(ra - nn * np.dot(ra, nn)); Rm = np.stack([ra, np.cross(nn, ra), nn], 1); w = fan(th); b.ell('head', h(*(PC + V(np.cos(th) * r0 * (.55 + .45 * w), np.sin(th) * r0 * (.55 + .45 * w), zz - .05 * (1 - w)))), V(k0 * w * (1 + .035 * np.sin(th * 13)), tw, .024) * H, sm * H, Rm)
-EY_ = [(-1.00, -.14), (-.62, .15), (-.05, .26), (.52, .19), (1.04, -.08), (.78, -.34), (.30, -.49), (-.26, -.50), (-.76, -.36)]
-K.decal((.100, .032, .200), (.34, -.02, .94), .076, EY_, -8, .012, dict(top='#c8381e', low='#ffc83c', pupil='#160a24', lash='#24123c', slit=.44, tall=.48, iris=(-.04, -.12, .62), edge=.05, glow=.05))
+EY_ = [(-.98, -.08), (-.66, .26), (-.08, .42), (.50, .33), (1.00, -.02), (.82, -.36), (.34, -.57), (-.24, -.60), (-.76, -.40)]
+K.decal((.100, .032, .200), (.34, -.02, .94), .076, EY_, -8, .012, dict(top='#c8381e', low='#ffc83c', pupil='#160a24', lash='#24123c', slit=.48, tall=.52, iris=(-.02, -.09, .74), edge=.05, glow=.05))
 def soft_eye(x, y, shape, base=hero.eye_paint, **k):
     """The whole year in one eye: autumn at the upper lid, gold, and young green at the lower rim. An old kind lid over it."""
     c_, e_ = base(x, y, shape, **dict(k, spark=0., pupil=k['low'], slit=.01)); ins = smooth(.0, -.12, poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(x.shape)); ix, iy, ir = k['iris']; r = np.hypot(x - ix, y - iy) / ir; q = (y - iy) / ir + .06 * np.sin(np.arctan2(y - iy, x - ix) * 9)
@@ -76,10 +76,10 @@ def soft_eye(x, y, shape, base=hero.eye_paint, **k):
     from eyes import alive
     return alive(np.dstack([rgb, c_[..., 3:]]), e_ * 0 + I * (ins * (1 - pu) * .22 * smooth(1.1, .8, r))[..., None], x, y, iris=(ix, iy, ir), pupil=(k['slit'], k['tall']), calm=.35, edge=k['edge'])
 hero.eye_paint = soft_eye; eyes0 = K._eyes
-def eyes(*a, **k):   # the eye lies on the skin in both corners too, only the middle of the upper lid may cover it
+def eyes(*a, **k):   # the eye lies on the skin all the way round, the brow never cuts into it
     from scipy.ndimage import gaussian_filter
     o = eyes0(*a, **k); e_ = K.dec[0]; v = np.array(o['v'], float); nx, ny = 49, 37; n = nx * ny; p = v[:n]; xy = np.c_[(p - e_['o']) @ e_['u'], (p - e_['o']) @ e_['v']] / e_['z']; dep = (K.drop(K.b.arrays(), p, e_['d']) - p) @ e_['d'] + .0030
-    top_ = np.interp(xy[:, 0], e_['shape'][:5, 0], e_['shape'][:5, 1]); w = np.maximum(smooth(.30, .60, np.abs(xy[:, 0] - .05)), smooth(.02, .14, top_ - xy[:, 1])) * (poly(xy[:, 0], xy[:, 1], e_['shape']) < .10); up = np.clip(dep, 0, .03) * w; up = np.maximum(up, gaussian_filter(up.reshape(ny, nx), 1.4).ravel())
+    top_ = np.interp(xy[:, 0], e_['shape'][:5, 0], e_['shape'][:5, 1]); w = 1. * (poly(xy[:, 0], xy[:, 1], e_['shape']) < .18); up = np.clip(dep, 0, .03) * w; up = np.maximum(up, gaussian_filter(up.reshape(ny, nx), 1.4).ravel())
     v[:n] += e_['d'] * up[:, None]; v[n:2 * n] += e_['d'] * V(-1, 1, 1) * up[:, None]; f = np.asarray(o['f']); far = np.tile(poly(xy[:, 0], xy[:, 1], e_['shape']), 2) > .16; return dict(o, v=v, f=f[~far[f].all(1)], rough=.85)   # nothing of the clear border is kept
 K._eyes = eyes
 K.freeze()
@@ -190,7 +190,7 @@ for i, th in enumerate(np.radians(np.linspace(80, -58, 11))):   # a mane that co
     for k in range(2): t_ = th + .06 * k; p, n = K.hit(h(np.cos(t_) * .20, -.03 + np.sin(t_) * .20, -.05), V(np.cos(t_), np.sin(t_), -.35 - .5 * k), .6); lock(p, n, V(np.cos(t_) * 1.1 + .25, .55 * np.sin(t_) - .45, -.25), np.interp(i, [0, 4, 10], [.30, .42, .28]) * rr.uniform(.8, 1.2), .034 * rr.uniform(.8, 1.2), tone(), 'head', True, rr.uniform(-.8, .8), .55, .020)
 
 for i, (yq, zq, L_) in enumerate(((-.246, .040, .36), (-.244, .080, .38), (-.238, .120, .36), (-.232, .160, .32), (-.224, .196, .26))):   # the beard parts over the throat, so that the light can come out
-    for k in range(6): x = .030 + (k + .5 * (i % 2)) * .0185; p, n = K.hit(h(x * .9, yq + .05, zq - .02), V(x * 2.2, -1, .28 + .15 * i), .3); lock(p, n, V(.45 + x * 4.5, -1., .10), L_ * (.55 + 5. * x) * rr.uniform(.8, 1.15), .0165 * rr.uniform(.85, 1.2), 'beard', 'jaw', True, rr.uniform(-.7, .7), .10, .008 + .004 * i, 'hair', 7)
+    for k in range(6): x = .030 + (k + .5 * (i % 2)) * .0185; p, n = K.hit(h(x * .9, yq + .05, zq - .02), V(x * 2.2, -1, .28 + .15 * i), .3); lock(p - n * .010, unit(V(x * 4., .12, 1.)), V(.05 + x * 1.5, -1., .10), L_ * (.62 + 3.6 * x) * rr.uniform(.75, 1.2), .0260 * rr.uniform(.8, 1.2), 'beard', 'jaw', True, rr.uniform(-.45, .45), .10, .008 + .004 * i, 'hair', 7)   # every lock hangs straight down, none crosses another
 for i in range(6): yq = lerp(-.25, -.19, i / 5); p, n = K.hit(h(.10, yq, .02), V(1, -.35, -.1), .4); lock(p, n, V(.25, -1., -.05), .28 * rr.uniform(.8, 1.2), .022, 'beard', 'head', True, rr.uniform(-.6, .6), .15, .016, 'hair')
 lay()
 # ------------------------------------------------------------------ the ring: a collar of three branches, woven over and under, closed by one ripe fig
@@ -261,7 +261,7 @@ def m_face(A, N, q, P): a = hq(q); d = np.linalg.norm((a - V(0, -.060, .15)) / V
 def m_lids(A, N, q, P): a = hq(q); d = np.linalg.norm((a - V(.098, .034, .17)) / V(.104, .078, .10), axis=1); return smooth(1.15, .75, d) * .25, '#b79cf0', 0.
 def m_muz(A, N, q, P): a = hq(q); d = np.linalg.norm((a - V(0, -.145, .20)) / V(.120, .086, .13), axis=1); return smooth(1.12, .80, d) * .9, mix(X('#a58ae0'), X('#d4bff8'), smooth(.3, .8, noise3(P, 24., 3))), 0.
 def lipline(A, N, q, P): a = np.abs(q[:, 0]); return smooth(.0080, .0022, np.abs(P[:, 1] - K.my(P)) / H / np.interp(a, [0, .06, .09, .108], [1., .95, .75, .25])) * smooth(.116, .102, a) * (q[:, 2] > .09), '#2c1650', 0.
-def nostril(A, N, q, P): return smooth(1.15, .75, np.linalg.norm((hq(q) - V(.024, -.077, .262)) / V(.0115, .0074, .024), axis=1)), '#241040', 0.
+def nostril(A, N, q, P): return smooth(1.15, .75, np.linalg.norm((hq(q) - V(.024, -.0735, .262)) / V(.0125, .0088, .024), axis=1)), '#241040', 0.
 def wrinkle(A, N, q, P):  # fine lines under the eyes and beside the nose: a face that has smiled a lot
     a = hq(q); o = np.zeros(len(A))
     for y0, k, w in ((-.040, .50, .0022),): d = np.abs(a[:, 1] - (y0 + k * (a[:, 0] - .096) ** 2 * 6)); o = np.maximum(o, smooth(w, w * .35, d) * smooth(.050, .072, a[:, 0]) * smooth(.150, .128, a[:, 0]))

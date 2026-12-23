@@ -19,7 +19,7 @@ b.ell('hips', [0, .385, -.045], [.250, .215, .240], .08); b.ell('spine', [0, .45
 e, cc = K._e, K._c; K.nz = .43
 e('head', (0, .008, -.020), (.146, .138, .146), .05); e('head', (.054, -.042, .040), (.090, .080, .092), .05); e('head', (0, .040, .050), (.108, .082, .092), .05); cc('head', (0, -.006, .100), (0, -.014, .142), .050, .036, .035); e('jaw', (0, -.046, .096), (.044, .024, .048), .03)
 IRIS = iris(['#fff8d0', '#ffd95c', '#ffab3a', '#f26a3e', '#9a2456', '#4a1048'], rim='#3a0e30', dark='#1a0618', pupil=.40, top=.74)
-K.eyeball((.100, .006, .096), (.74, .02, .67), 6, .0700, 1.30, [(-1.00, -.16), (-.86, .28), (-.46, .62), (.08, .78), (.58, .70), (.96, .30), (.92, -.30), (.50, -.74), (-.10, -.86), (-.66, -.70), (-.94, -.40)], sink=.002, hollow=(1.24, 1.14, .54), lift=.40, rim=(.0044, .0060), paint=IRIS)
+K.eyeball((.100, .006, .096), (.74, .02, .67), 6, .0700, 1.30, [(-1.00, -.16), (-.86, .28), (-.46, .62), (.08, .78), (.58, .70), (.96, .30), (.92, -.30), (.50, -.74), (-.10, -.86), (-.66, -.70), (-.94, -.40)], sink=.002, hollow=(1.36, 1.26, .90), lift=.34, rim=(.0044, .0060), paint=IRIS)
 # ---- stub wings: a lobe and a thumb, thrown back
 SH = V(.200, .610, .020); HA = V(.365, .500, -.030); [B('wa' + s_, 'chest', SH * V(q, 1, 1)) for q, s_ in ((-1, 'L'), (1, 'R'))]
 b.cap('waR', SH - X_ * .04, lerp(SH, HA, .7), .080, .068, .06); b.ell('waR', HA, [.072, .108, .058], .05, rot(0, 0, 40)); b.ell('waR', HA + V(.030, .056, .046), [.030, .046, .030], .028, rot(20, 0, -30))
@@ -53,11 +53,13 @@ down(K, keep, lambda P, N: np.where(hd(P), lerp(.024, .062, smooth(.01, .16, nea
      lambda P, N: np.where(wing(P), 'waR', np.where(hd(P) & (P[:, 1] > .70), 'head', np.where(by(P) & (P[:, 2] < -.18), 'tail0', np.where(P[:, 1] > .55, 'chest', np.where(P[:, 1] > .40, 'spine', np.where((P[:, 1] < .30) & (P[:, 0] > .05), 'baR', 'hips')))))), (0, .12, -.42), (.52, 1.22, .42), flow=flow, width=.44, lift=lambda P, N: np.where(near(P) < .06, .16, np.where(by(P), .42, .28)))
 # ---- skin under the down: coral throat behind the beak, gold feet, light round the sun
 def feet(A, N, q, P): g = smooth(.02, .07, np.hypot(A[:, 0] - .134, A[:, 2] - .034)) * (A[:, 1] < .10); return smooth(.21, .17, A[:, 1]), mix(ramp(['#ff9a5a', '#ff7a5c', '#ee5a74'], np.clip(A[:, 1] / .20, 0, 1)), X('#ffc84e'), g) * (1 - .22 * smooth(.3, -.7, N[:, 1]))[:, None], .10 * g
+def lidline(A, N, q, P): D = A - eb['c']; u, v = D @ eb['u'] / eb['z'], D @ eb['v'] / eb['z']; return smooth(.150, .060, poly(u, v, eb['shape'])) * (D @ eb['d'] > 0) * lerp(.35, 1., smooth(-.5, .2, v)), X('#54263a'), 0.   # only the edge of the lid itself, no brow
 def gape(A, N, q, P): return smooth(1.15, .85, np.linalg.norm((q - V(0, -.026, .128)) / V(.040, .026, .040), axis=1)), X('#b8244e'), .06
 def lit(A, N, q, P): d_ = np.linalg.norm(A - SC, axis=1); return .9 * np.exp(-((d_ - SR) / .10) ** 2), X('#ffdc7a'), .55
-K.coat('#ffd76a', '#fff0b4', '#ffb45c', 'slick', .05, marks=[feet, gape, lit, K.m_lid('#7a4028', .0022, .0055, .35)], tone=.10, gap=.2)
+K.coat('#ffd76a', '#fff0b4', '#ffb45c', 'slick', .05, marks=[feet, gape, lit, lidline], tone=.10, gap=.2)
 # ---- it peeps: breast out, head back, beak wide open, stubs thrown back, one foot forgotten in the air
 K.shade = (1., .84, .74); K.lift = .0; K.pose = dict(spine=[-.10, .06, .0], chest=[-.10, .06, .0], neck=[-.02, .04, 0], head=[-.04, .06, .10], jaw=[.52, 0, 0], tail0=[.10, 0, 0], waR=[.10, -.25, .34], waL=[.10, .25, -.42], baL=[-.62, 0, 0], bbL=[.46, 0, 0], bcL=[-.20, 0, 0], bdL=[.52, 0, 0]); K.alive = .05
 from wonder import wonder
 wonder(K, shed=[('stub', .3)], into='light', trace='light', colors=['#6a48b8', '#ff9a5a', '#fff2b0'], power='sun', reach=.24)
+from solid import solid; solid(K)   # the skin itself never dissolves
 K.save(res=.0060, tris=20000, head_tex=1.8)

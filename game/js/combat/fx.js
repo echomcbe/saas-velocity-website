@@ -52,10 +52,16 @@ export class FX {
     if ((this.look -= dt) < 0) { this.look = 0.7; const W = this.g.world, p = this.g.player?.pos; if (p && W?.floorKind) this.paleTo = PALE[W.floorKind(p.x, p.z, p.y)] ?? 0; } this.pale += (this.paleTo - this.pale) * Math.min(1, dt * 3); U.uPaint.value.set(this.pale * this.day, 1 - (0.12 + 0.7 * this.pale) * this.day);
     for (let i = this.jobs.length - 1; i >= 0; i--) if (this.jobs[i].t <= this.time) { const j = this.jobs[i]; this.jobs[i] = this.jobs[this.jobs.length - 1]; this.jobs.pop(); if (!j.off) j.fn(); }
     for (let i = this.drivers.length - 1; i >= 0; i--) { const d = this.drivers[i]; if (d.off || this.time >= d.end) { this.drivers[i] = this.drivers[this.drivers.length - 1]; this.drivers.pop(); d.done?.(!!d.off); continue; } const age = this.time - d.t0; if (age >= 0 && d.fn(age / d.T, dt, age) === false) d.off = true; }
-    this.trails.update(dt); this.lights.update(); this.ghosts.update(); this.wonders.update(dt); this.tend?.update(dt); const real = this.g.dt || dt; this.screen.update(real); this.night.update(real); this.shaker.update(real);
+    this.sprites.face(this.frame() ? this.duel : null, this.g.camera); this.trails.update(dt); this.lights.update(); this.ghosts.update(); this.wonders.update(dt); this.tend?.update(dt); const real = this.g.dt || dt; this.screen.update(real); this.night.update(real); this.shaker.update(real);
     if (this.slow.length) { let m = 1; for (const q of this.slow) { q.t -= real; if (q.t > 0) m = Math.min(m, q.s); } this.slow = this.slow.filter((q) => q.t > 0); this.g.timeScale = this.slow.length ? m : this.baseScale; }
     this.flush();
   }
+  /** who fights right now and how big they are: stones and dust follow it, and nothing thick stands between them and the camera */
+  meet(a, b) { const big = (q) => (q?.pos ? Math.max(q.height || 1.8, 0.45 * (q.size || 0)) : 0), d = this.duel, H = Math.max(big(a), 0.8 * big(b)); if (H) this.duel = { a, b: b?.pos ? b : d?.a === a ? d.b : null, t: this.time, H: d && this.time - d.t < 1.5 ? Math.max(H, d.H) : H }; }
+  /** size of the bodies in metres, 0 when nobody fights */
+  frame() { const d = this.duel; return d && this.time - d.t < 4 ? d.H : 0; }
+  /** how high something of width w may stand at x, z: 1, or less when it would stand in front of a fighter */
+  clear(x, z, w) { const d = this.duel, C = this.g.camera?.position; if (!C || !this.frame()) return 1; for (let i = 0; i < 2; i++) { const q = i ? d.b : d.a; if (!q?.pos) continue; const cx = C.x - q.pos.x, cz = C.z - q.pos.z, L = Math.hypot(cx, cz) || 1, rx = x - q.pos.x, rz = z - q.pos.z, on = (rx * cx + rz * cz) / L; if (on > 0.2 && on < L && Math.abs(rx * cz - rz * cx) / L < (q.radius || 0.5) * 1.3 + w * 0.5 + 0.25) return 0.45; } return 1; }
   flush() { for (const p of this.pools) if (p.hi >= 0 || p.high) p.flush(this.time); this.wonders.bring.flush(this.time); }
 
   // ---------- small services
@@ -198,5 +204,5 @@ export class FX {
 
   /** complete show for a move. returns { hits:[seconds from now], end, pos, cancel(), trigger() }. extra options: range, radius, time, wind, power, onHit(pos,target), scale */
   cast(kind, cls, o = {}) { return this.paced(o.combat ? paceOf(this.scale(o.actor) * (o.scale || 1)) : 1, () => this.cast_(kind, cls, o)); }
-  cast_(kind, cls, o) { const f = KINDS[kind] || KINDS.burst, k = this.kit(cls, o.actor); if (o.actor && (o.finisher || kind === 'slam')) this.wonders.strike(o.actor, { time: o.finisher ? 1.4 : 0.95, big: o.finisher ? 1.6 : 1 }); if (o.finisher) { this.grand = this.time + 1.1; this.dim(cls, cls === 'dark' ? 0.66 : 0.3, 1); } const own = o.actor && OWN[o.actor.id + ':' + kind]; if (own) this.after(own.delay || 0, () => own(this, k, o)); return f(this, k, o); }
+  cast_(kind, cls, o) { if (o.actor) this.meet(o.actor, o.target); const f = KINDS[kind] || KINDS.burst, k = this.kit(cls, o.actor); if (o.actor && (o.finisher || kind === 'slam')) this.wonders.strike(o.actor, { time: o.finisher ? 1.4 : 0.95, big: o.finisher ? 1.6 : 1 }); if (o.finisher) { this.grand = this.time + 1.1; this.dim(cls, cls === 'dark' ? 0.66 : 0.3, 1); } const own = o.actor && OWN[o.actor.id + ':' + kind]; if (own) this.after(own.delay || 0, () => own(this, k, o)); return f(this, k, o); }
 }

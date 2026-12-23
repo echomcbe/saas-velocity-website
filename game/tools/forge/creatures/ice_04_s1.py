@@ -5,7 +5,7 @@ THE MARK that goes through all three stages: broken ice with the light of the se
 WHAT IS STILL A CHILD: round skull, button nose, ears like two halves of a ball, short thick legs, cream down that stands off everywhere.
 SHAPE MOTIF: the ball, and one broken slab under it. OUTLINE: a ball of wool that is sliding downhill."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from family import reader, stand, turned
+from family import reader, stand, turned, ball_socket
 use, cat = reader('ice_04'), reader('ice_01')
 exec(use('import sys', 'def soft_normals'))
 FURV = []; exec(cat('def soft_normals', 'class Snow')); exec(use('CREAM, WARM', 'K = Floe('))
@@ -44,12 +44,11 @@ c, e = K._c, K._e; K.nz = .28
 e('head', (0, .030, -.030), (.188, .168, .182), .05); e('head', (0, .088, .034), (.132, .088, .118), .06); e('head', (.098, -.052, .036), (.092, .088, .104), .06)
 c('head', (0, -.034, .110), (0, -.050, .196), .086, .066, .05); e('head', (0, -.018, .205), (.044, .034, .052), .03); e('jaw', (0, -.106, .076), (.084, .044, .104), .04); c('jaw', (0, -.100, .110), (0, -.098, .184), .052, .038, .03)
 AT, LK = (.0960, .0220, .1460), unit(V(.42, .05, .90)); a_ = np.array(AT)
-b.cut('head', h(*(a_ + LK * .026)), V(.086, .078, .038) * H, .032 * H, rot(0, 25, 3)); b.ell('head', h(*(a_ - LK * .044)), V(.076, .076, .056) * H, .012 * H, rot(0, 25, 0))
+ball_socket(K, AT, LK, .0740, 3)
 EYES['nanuq'] = [(-1.02, -.22), (-.68, .36), (-.06, .70), (.56, .70), (1.02, .32), (.98, -.24), (.52, -.66), (-.10, -.78), (-.70, -.62)]
 K.look('nanuq', at=AT, look=tuple(LK), size=.0740, top='#0e6f86', low='#aefcf2', tilt=3, lid=0, slit=.56, tall=.56, iris=(.00, .00, .90), glow=.40)
-exec(use('def lid', 'lid((')); lid((0, 1, 2, 3, 4), .17, .0100, .001, .014); lid((0, 8, 7, 6, 5, 4), -.13, .0070, -.001, .012)
+exec(use('def lid', 'lid((', ('* 1.08', '* 1.0'), ('1 - .40 * abs(i - 4) / 4), r * (1 - .40 * abs(i - 3) / 4)', '1 - .85 * abs(i - 4) / 4), r * (1 - .85 * abs(i - 3) / 4)'))); lid((0, 1, 2, 3, 4), .13, .0080, .000, .014)
 lipy = lambda x_: -.080 - .22 * np.minimum(np.abs(x_), .05)
-for x_ in np.linspace(.003, .046, 6): b.cut('jaw', h(x_, lipy(x_), .165), V(.0062, .0014, .090) * H, .005 * H, rot(3, 0, -12))
 K.my = lambda P: K.hc[1] + H * lipy(P[:, 0] / H); K.mz = (.06, .28)
 b.ell('head', h(0, -.004, .252), V(.0440, .0330, .0280) * H, .006 * H, rot(-10)); b.cut('head', h(.0200, -.010, .279), V(.0085, .0070, .0110) * H, .004 * H, rot(0, 24, -24)); b.cut('head', h(0, -.052, .262), V(.0020, .022, .014) * H, .005 * H)
 ER = rot(-6, 20, -34); b.ell('head', h(.146, .150, -.060), V(.068, .070, .038) * H, .018 * H, ER); b.cut('head', h(.157, .158, -.022), V(.044, .046, .027) * H, .010 * H, ER)
@@ -80,13 +79,12 @@ for J, J2, bn, ts in ((FR[0], FR[1], 'faR', (.55, .85)), (FR[1], FR[2], 'fbR', (
     for r_, t in enumerate(ts):
         for i in range(20): a = (i + .5 * (r_ % 2)) / 20 * 6.283; q = V(np.sin(a), 0, np.cos(a)); o = lerp(J, J2, t); p, n = K.hit(o, q, .3); (np.linalg.norm(p - o) < .125 and p[0] > .012) and fuzz(p, q * .34 + V(0, -1, -.05), n, .052, .0092, bn, 'white', .16, .12, rj(.8), mirror=True)
 for i, (x_, z_) in enumerate(((0, .10), (.024, .080), (.0, .060), (.030, .115), (.012, .045))): p, n = K.hit(h(x_, .10, z_), V(0, 1, 0), .5); fuzz(p, V(x_ * 9, .85, -.45), n, .066, .0092, 'head', 'coat', .22, .10, rj(.9))          # a cowlick
-for i in range(9): a = np.radians(lerp(-80, 80, i / 8)); o = h(.146, .150, -.044) + ER @ V(np.sin(a) * .066, np.cos(a) * .066, 0) * H; fuzz(o, ER @ V(np.sin(a), np.cos(a), .25), ER @ V(0, 0, 1), .034, .0085, 'head', 'white', .10, .06, rj(.5), mirror=True)          # round ears with a fringe
 # ================= paint
 def paint(s, P, N):
     n = len(P); q = s.hp(P); x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; Q = np.c_[x, y, z]; hd = np.linalg.norm(P - HC, axis=1) < .30; A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; c = furcol(P, N); fl = lambda p, n_: unit3(np.where((p[:, 2] > .40)[:, None], np.c_[p[:, 0] * 1.2, np.full(len(p), .25), np.full(len(p), -1.)], np.c_[0 * p[:, 0], np.full(len(p), -.7), np.full(len(p), -.7)])); hh, rr, sh = fur(s, P, N, lambda p: np.where(p[:, 2] > .30, .013, .022), fl, None, .050, 5, 3.2); c = c * (1 + .12 * (rr - .5))[:, None]; c = mix(c, c * X_('#b3b4cf'), sh * .5); ro, hm, em = np.full(n, .84), hh * 1., np.zeros((n, 3))
-    d = A - EY['o']; u, w = d @ EY['u'] / EY['z'], d @ EY['v'] / EY['z']; rr_ = np.hypot(u * .95, w); near = (np.linalg.norm(d, axis=1) < EY['z'] * 1.9) & hd; c = mix(c, X_('#5b6f86'), smooth(1.36, 1.06, rr_) * near * .60)
+    d = A - EY['o']; u, w = d @ EY['u'] / EY['z'], d @ EY['v'] / EY['z']; rr_ = np.hypot(u * .95, w); near = (np.linalg.norm(d, axis=1) < EY['z'] * 1.9) & hd; c = mix(c, X_('#5b6f86'), smooth(1.16, 1.02, rr_) * near * .40)
     no = smooth(1.12, 1.0, np.linalg.norm((Q - V(0, -.004, .252)) / V(.0475, .0365, .0330), axis=1)) * hd; c = mix(c, X_('#0b1622'), no); c = mix(c, X_('#5f86a4'), no * smooth(.45, .95, N[:, 1]) * .45); hm = hm * (1 - no) + no * .0010 * noise3(P, 180., 2); ro = lerp(ro, .40, no)
-    li = np.maximum(smooth(.0065, .0025, np.abs(y - lipy(x))) * smooth(.052, .034, x) * smooth(.120, .150, z), smooth(.0050, .0020, x) * smooth(-.082, -.078, y) * smooth(-.030, -.036, y) * smooth(.18, .20, z)) * hd; c = mix(c, X_('#4a5a70'), li * .75)
+    li = np.maximum(smooth(.0042, .0014, np.abs(y - lipy(x))) * smooth(.044, .020, x) * smooth(.120, .150, z), smooth(.0050, .0020, x) * smooth(-.082, -.078, y) * smooth(-.030, -.036, y) * smooth(.18, .20, z)) * hd; c = mix(c, X_('#4a5a70'), li * .85)
     ins = hd * smooth(1.10, .75, np.linalg.norm((Q - V(.156, .158, -.030)) / V(.046, .048, .030), axis=1)) * smooth(-.2, .3, N[:, 2]); c = mix(c, X_('#8fa9bd'), ins * .75); return c, hm, ro, em
 K.coat('#fff1d6', '#ecd6b6', '#ffffff')
 # ================= pose: the slipper is on its way, he is not

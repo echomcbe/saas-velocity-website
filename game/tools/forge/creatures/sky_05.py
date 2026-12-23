@@ -105,7 +105,7 @@ def pal(n, c, bars=None, under=0., tip=None, vane=20, edgec=None, lead=0., horn=
 pal('velvet', ['#09080d', INK, '#1d1926'], barbs=.5, under=.2, sheen=.50, vane=40); pal('head', ['#09080d', '#15121c', '#1f1a29'], barbs=.3, under=.2, sheen=.62, vane=30); pal('breast', ['#0f0c14', '#2a1a28', '#47283a'], barbs=.5, under=.2, edgec='#6a3a4c', vane=40)
 pal('crest', ['#15131c', '#1c3440', TEAL, '#8cf8e6'], vane=0, glow=(.0, .30), rough=.5)
 pal('prim', ['#0b0a10', '#17141f', '#221d2c', '#262032'], barbs=.45, under=.2, rib='#3c3352', edgec='#352c50', vane=44); pal('wcov', ['#0b0a10', '#1b1724', '#241f30'], barbs=.35, under=.3, edgec='#3a3056', vane=30); pal('tail', ['#0b0a10', '#17141f', '#241f30'], barbs=.45, rib='#4a3f63', edgec='#4a3d6e', vane=44)
-for i, C in enumerate((['#fff6cf', '#ffe09a', '#ffc070', '#ffa77c', '#ffc3a0'], ['#fff0b8', '#ffc56a', '#ff9458', '#fb6a78', '#d9609c'], ['#ffe6a0', '#ffa65a', '#f96a6a', '#c94a90', '#7c469e'])): pal(f'plume{i}', C, vane=0, rough=.8, glow=(.42, .22), beamrib='#fff6d8')
+for i, C in enumerate((['#fff6cf', '#ffe09a', '#ffc070', '#ffa77c', '#ffc3a0'], ['#fff0b8', '#ffc56a', '#ff9458', '#fb6a78', '#d9609c'], ['#ffe6a0', '#ffa65a', '#f96a6a', '#c94a90', '#7c469e'])): pal(f'plume{i}', C, vane=42, barbs=.30, rough=.8, glow=(.42, .22), beamrib='#fff6d8')
 pal('sequin', ['#f4fffb', '#b6fff0', '#5fe8dc', TEAL, '#0f7f8c', '#0a4a5a', '#7ff2e2'], vane=0, glow=(.55, .25), rough=.5); pal('mistd', ['#fff2dc', '#ffdcc0', '#ffc0b4', '#f7a8c0', '#d79ad0'], glow=(.35, .25), rough=.9); pal('beam', ['#fff6d4', '#ffd79a', '#ffb58c', '#f79aa6'], glow=(.60, .40), rough=.8); pal('hem', ['#120f1a', '#2a1732', '#6c2458', '#c93f72', '#fb6f66', '#ff9f62', '#ffcf92'], glow=(.02, .30), rough=.8)
 pal('dawnv', ['#0d0a12', '#1c1420', '#e0603a', '#ffb45c', '#ffe08a'], vane=0, glow=(0, .75), rough=.7); pal('dawn0', ['#ff7a5a', '#ffae5c', '#ffe6a0'], vane=0, glow=(.45, .65), rough=.6); pal('dawn1', ['#f0588a', '#ff8f6a', '#ffd48a'], vane=0, glow=(.40, .60), rough=.6); pal('skirt0', ['#0b0a10', INK, '#211c2b', '#2a2236'], barbs=.45, rib='#332b48', edgec='#352c50', vane=40); pal('skirt1', ['#0b0a10', INK, '#1d1722', '#4a1f30', '#c2503a'], barbs=.45, rib='#40365a', vane=44); pal('skirt2', ['#0b0a10', '#1a1520', '#6a2636', '#d85a38', '#ee8a40', '#f0ac54'], barbs=.45, rib='#5a3a4a', vane=44)
 for i, (a, m_, z) in enumerate((('#05363e', '#12a59c', '#6cf0dc'), ('#042f3c', '#0f8f94', '#4fdcd4'), ('#042a40', '#0f6f92', '#3fbbd6'), ('#08213f', '#17508c', '#4a9fe0'))): pal(f'gem{i}', [a, m_, z], barbs=.25, under=.30, vane=0, rim='#062a33', rimw=.02, lead=.55, glow=(.05, .42), rough=.5)
@@ -192,7 +192,10 @@ for r_ in range(NR):
 for r_, (q, n_, L0, L1, w) in enumerate(((.82, 13, .150, .270, .032), (.72, 12, .140, .235, .030), (.62, 11, .125, .200, .028), (.52, 10, .110, .165, .026))):   # the crescent: feathers grow longer and swing outward and up towards its two corners
     for j in range(n_):
         u = (j + (.5 if r_ % 2 else 0)) / (n_ - .5); a = 1.62 * u; mid = u < .01; p, n = K.hit(lerp(A0, A1, q), F_ * np.cos(a) + X_ * np.sin(a), .5); p[0] *= not mid; b_ = 2.05 * u ** 1.25; d = ax * np.cos(b_) + X_ * np.sin(b_) * .80 * (not mid) - F_ * .55 * u; d = unit(d); d = unit(d - n * (d @ n) * .85)
-        sd = 1. if np.cross(d, n)[1] > 0 else -1.; K.quill(p - n * .006 + n * .005 * (3 - r_), d, n, lerp(L0, L1, u ** 1.2), w, f'gem{min(3, int(3.1 * u + .5 * (3 - r_) / 3))}', 'chest', 'petal', bend=.03 + .05 * u, side=sd * .30 * u * (not mid), camber=.26, mirror=not mid, m=10, nx=5)
+        sd = 1. if np.cross(d, n)[1] > 0 else -1.; K.quill(p - n * .006 + n * .005 * (3 - r_), d, n, lerp(L0, L1, u ** 1.2), w, f'gem{min(3, int(3.1 * u + .5 * (3 - r_) / 3))}', 'chest', 'petal', bend=.03 + .05 * u, side=sd * .30 * u * (not mid), camber=.18, mirror=not mid, m=10, nx=5)
+for r_, (q, L_, w) in enumerate(((.47, .085, .0185), (.42, .070, .0160))):   # two rows of half size lead over from the breast to the long ones
+    for j in range(11):
+        u = lerp(.42, 1.02, (j + .5 * r_) / 11); a = 1.62 * u; p, n = K.hit(lerp(A0, A1, q), F_ * np.cos(a) + X_ * np.sin(a), .5); b_ = 1.75 * u ** 1.25; d = ax * np.cos(b_) + X_ * np.sin(b_) * .80 - F_ * .45 * u; d = unit(d); d = unit(d - n * (d @ n) * .9); K.quill(p - n * .004 + n * .005 * (4 + r_), d, n, L_, w, f'gem{min(3, int(3.1 * u + .5))}', 'chest', 'petal', bend=.04, camber=.16, m=8, nx=5)
 # ---- wings: short round velvet wings, opened like a dancer's arms
 for q, s_ in ((-1, 'L'), (1, 'R')): m_ = V(q, 1, 1); B('wa' + s_, 'chest', (c + fw * .20 + up * .06 + X_ * .125) * m_)
 def wing(bone, S, an, dz, k):
@@ -212,23 +215,25 @@ def skirt(R0, R1, k, drop, amp, bone, e0, e1, tone, seed, m=132, nr=13):
     E = lerp(e1, e0, crest ** 1.3) + .10 * Q_; E = E + (1.05 - E) * smooth(np.clip(.70 + .16 * nz + .10 * (crest - .5), .4, .92), 1.02, Q_); E = E + (.5 - E) * smooth(.10, .0, Q_) * 0; w = m + 1; f = np.array([t for i in range(nr - 1) for j in range(m) for t in ([i * w + j, (i + 1) * w + j, i * w + j + 1], [(i + 1) * w + j, (i + 1) * w + j + 1, i * w + j + 1])]); v = G.reshape(-1, 3); fl = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]).sum(0) @ sn; f = f if fl > 0 else f[:, ::-1]
     t = np.clip(tone + (1 - tone) * Q_ ** 1.35 + .12 * (crest - .5) * Q_, 0, 1).ravel(); AIR.bone(bone, 'hips', SC); AIR._add(np.vstack([v + sn * .0014, v - sn * .0014]), np.vstack([f, f[:, ::-1] + len(v)]), np.r_[t, t], np.zeros(2 * len(v)), np.clip(np.r_[E.ravel(), E.ravel()], .03, 1), bone, 'hem', False)
 rk = np.random.default_rng(15); [AIR.bone(b_, 'hips', SC) for b_ in ('ring1', 'ring2')]
-def petal_(a, sd): return lambda t, x, v: smooth(a, 1.02, t + .13 * x ** 2 + .14 * (noise3(np.c_[x * 1.5, t * 1.3, 0 * t] + sd, 3., 2) - .5) * smooth(.4, .8, t))
+def petal_(a, sd): return lambda t, x, v: smooth(a, 1.02, t + .30 * np.abs(x) ** 3 * smooth(.10, .40, t) + .14 * (noise3(np.c_[x * 1.5, t * 1.3, 0 * t] + sd, 3., 2) - .5) * smooth(.4, .8, t))
 for r, (cnt, r0, L_, w, dr, bd, ln, off, bn_) in enumerate(((15, .085, .80, .098, 26, -.10, .30, -.012, 'ring1'), (14, .085, .62, .088, 10, -.06, .34, .004, 'ring2'), (13, .080, .44, .074, -4, .00, .38, .018, 'ring2'))):
     for i in range(cnt):
         a = 2 * PI * (i + .33 * r) / cnt + rk.uniform(-.05, .05); ea = s1 * np.cos(a) + X_ * np.sin(a); ta = X_ * np.cos(a) - s1 * np.sin(a); k = rk.uniform(.90, 1.10); d = unit(ea * np.cos(rad(dr)) - sn * np.sin(rad(dr)) + ta * ln)
         n = unit(sn - d * (sn @ d) + ta * .28); K.quill(SC + ea * r0 + sn * (off + .004 * (-1) ** i), d, n, L_ * k, w * rk.uniform(.9, 1.1), 'hem', bn_, 'plume', bend=bd, side=.24, camber=.34, twist=.30, mirror=False, m=15, nx=5); AIR.part(petal_(rk.uniform(.50, .64), 7. * i + r))
 for r, (cnt, r0, L_, w, dr, bd, off) in enumerate(((22, .09, .255, .042, 14, .04, .020), (18, .09, .175, .038, 2, .02, .040))):   # a few short velvet feathers let the body pass over into it
     for i in range(cnt): a = 2 * PI * (i + .5 * (r % 2)) / cnt; ea = s1 * np.cos(a) + X_ * np.sin(a); k = 1 + .05 * (-1) ** i; K.quill(SC + ea * r0 + sn * (off + .005 * (-1) ** i), ea * np.cos(rad(dr)) - sn * np.sin(rad(dr)), sn, L_ * k, w, 'skirt0', 'hips', 'tail', bend=bd, side=.24, camber=.26, twist=.22, mirror=False, m=9, nx=3)
+for r, off in enumerate((.040, .078, .116)):   # and a belt of velvet above it: no bare skin between the shield and the skirt
+    for i in range(22): a = 2 * PI * (i + .5 * (r % 2)) / 22; ea = s1 * np.cos(a) + X_ * np.sin(a); p, n = K.hit(SC + sn * off, ea, .5); K.hug(p, ea * .25 - sn, n, .110, .0270, 'velvet', 'hips', 'petal', .004, .010, .26, mirror=False, m=7, nx=3)
 # ---- the sunrise: it comes up behind him. Broad soft beams furthest back, long plumes of light before them, all from one point low behind his back
 SWEEP = 24.; rp = np.random.default_rng(8); E2 = unit(V(0, 1, -.30)); SUNP = c - fw * .02 + up * .17; TIPS = {1: [], -1: []}; AIR.halo(SUNP + V(0, .22, -.20), V(0, .30, 1), .02, .78, 'spine', 'beam', beams=7, beam=.18, e0=.10, power=.80, m=90, nr=8)
 [AIR.bone('veilp' + q, 'spine', SUNP + X_ * .05 * m) for q, m in (('L', -1), ('R', 1))]
-def light_(a, sd): return lambda t, x, v: smooth(a, 1.03, t + .10 * x ** 2 + .16 * (noise3(np.c_[x * 1.6, t * 1.2, 0 * t] + sd, 3., 2) - .5) * smooth(.4, .8, t))
+def light_(a, sd): return lambda t, x, v: smooth(a, 1.03, t + .36 * np.abs(x) ** 3 * smooth(.05, .35, t) + .16 * (noise3(np.c_[x * 1.6, t * 1.2, 0 * t] + sd, 3., 2) - .5) * smooth(.4, .8, t))
 for r, (cnt, L0, L1, w, z, pn, u0, u1) in enumerate(((13, 1.72, 1.10, .054, -.05, 'plume2', .02, 1.), (11, 1.42, .92, .049, .0, 'plume1', .0, .95), (9, 1.05, .70, .043, .035, 'plume0', .03, .90))):
     for i in range(cnt):
         u = lerp(u0, u1, i / (cnt - 1)); a0 = lerp(1, 80, u ** .92) + rp.uniform(-1.5, 1.5); tr = lerp(58, 74, u) * rp.uniform(.9, 1.12); L_ = lerp(L0, L1, u ** 1.3) * rp.uniform(.94, 1.06); p = SUNP + V(0, 0, z) + X_ * (.012 + .070 * u) - up * .06 * u; ln = rp.uniform(-.04, .04)
         f_ = rp.uniform(.50, .64)
         for sd in (1, -1):   # the turn has just ended: on one side they fall further, on the other they are still being carried up
-            k1 = 1.10 if sd > 0 else .94; tr_ = sd * tr * (.86 if sd > 0 else .70) + SWEEP; bn = 'veilpR' if sd > 0 else 'veilpL'; K.curl(p * V(sd, 1, 1), sd * a0, tr_, L_ * k1, w * rp.uniform(.9, 1.1), pn, bn, X_, E2, lean=ln, pw=1.7, m=20, nx=5, camber=.35, mirror=False); AIR.part(light_(f_, 3. * i + r))
+            k1 = 1.10 if sd > 0 else .94; tr_ = sd * tr * (.86 if sd > 0 else .70) + SWEEP; bn = 'veilpR' if sd > 0 else 'veilpL'; K.curl(p * V(sd, 1, 1), sd * a0, tr_, L_ * k1, w * rp.uniform(.9, 1.1), pn, bn, X_, E2, lean=ln, pw=1.7, m=17, nx=5, camber=.35, mirror=False); AIR.part(light_(f_, 3. * i + r))
 # ---- tail: a short dark fan that holds the wires
 td = unit(-fw * .62 + V(0, -.10, -.75)); tn = unit(np.cross(X_, td)); tn = tn if tn[1] > 0 else -tn
 for i, a in enumerate((6, 17, 28, 39, 50)): a_ = rad(a); K.quill(T0 + fw * .05 + X_ * .010 * i - tn * .006 * i, td * np.cos(a_) + X_ * np.sin(a_), tn, (.46, .455, .44, .42, .39)[i], .052, 'tail', 'tail0', 'tail', bend=.06, side=.02 * i, camber=.20, twist=-.10, m=11)
@@ -252,4 +257,6 @@ def night(A, N, q, P):   # there is still night in him: back, flanks and belly a
     w = np.linalg.norm(((P - (c - fw * .03 - up * .01)) @ np.c_[X_, up, fw]) / V(.215, .230, .245), axis=1); return smooth(1.0, .62, w), 0, 0
 from wonder import wonder
 wonder(K, sky='night', window=[night], ends=[('prim', .86), ('tail', .80), AIR.fade], into='light', trace='shadow', flow=['plume0', 'plume1', 'plume2'], colors=['#0e0a24', '#17b8b0', '#ffcf8a'], power=tuple(lerp(A0, A1, .6) + F_ * .12), reach=.34)
+from solid import solid
+solid(K)
 K.save(tris=24000)

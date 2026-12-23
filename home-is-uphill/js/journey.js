@@ -25,6 +25,7 @@ import { Rapids } from './raft.js';
 import { Ford } from './ford.js';
 import { Keep } from './keep.js';
 import W from './words.js';
+import { Skies } from './skies.js';
 import X from './words-wild.js';
 const $ = id => document.getElementById(id), V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k;
 export const STEPS = [{ id: 'shore', name: 'The Shore Wall', trail: 0, wall: 0, open: 1 }, { id: 'tea', name: "Ona's tea house", trail: 1, open: 6 }, { id: 'middle', name: 'Above the Trees', trail: 2, wall: 1, open: 6 }, { id: 'hut', name: 'The last hut', trail: 3, open: 24 }, { id: 'crown', name: 'The Crown', trail: 4, wall: 2, open: 24 }];
@@ -44,6 +45,8 @@ export class Journey {
     this.ford = new Ford(this);
     // the ruined castle below the second trail
     this.castle = new Keep(this);
+    // fog, thunder, the earthquake and the whirlwind
+    this.skies = new Skies(this);
   }
   // Too busy for menus: running, falling asleep in the snow, in the cave, looking at something, or reaching for something.
   get busy() { return !!(this.danger || this.cave || this.gl || this.reach || this.trial.out); }

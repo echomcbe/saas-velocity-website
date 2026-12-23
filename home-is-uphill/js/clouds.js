@@ -1,0 +1,41 @@
+// Clouds you can see the shape of: thunderheads on the sky itself, and the sea of clouds you look down on when you come out above the fog.
+import * as T from '../vendor/three.module.js';
+import { AIR, airU } from './air.js';
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
+// uGloom comes from fogbank.js. x: how much storm covers the sky, y: lightning inside the cloud, z: from which side (an angle), w: how near the tower over the sea has come
+export const skyU = { uTow: { value: new T.Vector4(0, 0, 0, 0) }, uTowA: { value: -2.2 } };
+const SKY = `uniform vec4 uTow; uniform float uTowA;
+float cbm(vec2 p) { float o = 0., a = .54; for (int i = 0; i < 5; i++) { o += fgN(p) * a; p = mat2(1.62, 1.18, -1.18, 1.62) * p + 7.3; a *= .5; } return o; }
+float puff(vec2 p) { float o = 0., a = .56; for (int i = 0; i < 5; i++) { float n = fgN(p); o += (1. - abs(n * 2. - 1.)) * a; p = mat2(1.7, 1.05, -1.05, 1.7) * p + 3.1; a *= .48; } return o; }
+vec3 stormy(vec3 c, vec3 v) {
+ float grey = dot(c, vec3(.3, .45, .25)), up = max(v.y, 0.); vec3 day = skyAt(vec3(0., 1., 0.), 7.); float lum = max(dot(day, vec3(.33)), .0004);
+ // the thunderhead out over the sea: a tower with a flat top, white where the sun gets it, ink underneath
+ if (uTow.w > .01 && v.y > -.02) { float az = atan(v.x, v.z) - uTowA; az = atan(sin(az), cos(az)); float el = asin(clamp(v.y, -1., 1.)), H = .16 + .34 * uTow.w, W = .34 + .5 * uTow.w; vec2 q = vec2(az / W, el / H); float edge = puff(vec2(az * 5. + uTime * .0035, el * 5.5 - uTime * .006)) - .5, top = smoothstep(.62, 1., q.y), wide = .62 - q.y * .16 + top * (.95 - q.y * .12) + edge * .62; float m = smoothstep(wide, wide - .16 - top * .4, abs(q.x)) * smoothstep(1.1 + edge * .34, 1.02 + edge * .34 - .05 - top * .08, q.y);
+  if (m > .003) { float b = puff(vec2(az * 5. + uTime * .0035, el * 5.5 - uTime * .006) + .11 * vec2(sign(sin(uSunAz - uTowA)), 1.)) - .5 - edge, lit = clamp(.42 + b * 2.6 + q.y * .42, 0., 1.); lit *= smoothstep(-.05, .75, q.y); vec3 k = lum * mix(vec3(.2, .235, .3), vec3(1.25, 1.2, 1.18), lit) + uSunCol * lit * lit * .2; k += vec3(.75, .85, 1.2) * uTow.y * exp(-dot(q - vec2(0., .4), q - vec2(0., .4)) * 2.2) * (.4 + edge + .5); c = mix(c, k, m * min(1., uTow.w * 3.)); } }
+ if (uTow.x > .01) { vec2 p = v.xz / (up + .13), w = vec2(uTime * .012, uTime * .005); float a = cbm(p * .55 + w), b = cbm(p * 1.5 + w * 1.8 + a * 1.7), d = a * .62 + b * .38; float dark = mix(1.05, .13, smoothstep(.36, .6, d)); dark *= mix(.62, 1., smoothstep(.9, .15, up)); float strip = smoothstep(.2, .015, up) * (.45 + .55 * smoothstep(.35, .6, fgN(normalize(v.xz) * 2.6 + uTime * .004))); vec3 k = lum * mix(vec3(.8, .9, 1.06), vec3(1.05, 1., .92), strip) * mix(dark, 1.35, strip * .8); float shaft = smoothstep(.46, .75, fgN(normalize(v.xz) * 9. + v.y * 3.)) * smoothstep(.3, .05, up); k *= 1. - shaft * .4; vec3 hz = skyAt(normalize(vec3(v.x, .035, v.z)), 5.); k = mix(k, hz * mix(1., .62, shaft), smoothstep(.17, .0, up));
+  if (uTow.y > .003) { float az = atan(v.x, v.z) - uTow.z; az = atan(sin(az), cos(az)); k += vec3(.62, .74, 1.1) * uTow.y * (.12 + 1.1 * exp(-az * az * 1.6 - (up - .25) * (up - .25) * 5.)) * (.25 + 1.5 * smoothstep(.62, .3, d)); }
+  k = gloomy(k, .9) * mix(1., .82, uGloom * strip); c = mix(c, k, smoothstep(0., .8, uTow.x)); }
+ return c; }
+void main() { skyMain(); vec3 v = normalize(d); vec3 c = gl_FragColor.rgb; if (uTow.x + uTow.w > .01) c = stormy(c, v); if (uFog.x > 0.) { if (uEnv > .5) c = mix(c, fogCol(v), uFogB.w); else c = mix(fogCol(v), c, fogThrough(cameraPosition, cameraPosition + v * 9000.)); } gl_FragColor.rgb = c; }`;
+export function cloudSky(world) { const m = world.dome.material; Object.assign(m.uniforms, skyU); m.fragmentShader = m.fragmentShader.replace('void main() {', 'void skyMain() {') + '\n' + SKY; m.needsUpdate = true; }
+
+// The top of the fog seen from above: slow white hills that lie against the island, lit from the side.
+const HILLS = `float bil(vec2 p) { float n = abs(fgN(p) * 2. - 1.); return n * (2. - n); }
+const mat2 rA = mat2(.8, .6, -.6, .8), rB = mat2(.28, .96, -.96, .28), rC = mat2(-.5, .866, -.866, -.5);
+float swell(vec2 p, float r) { vec2 w = uFogB.xy * .5; float n = fgN(p * .0021 + w * .0021) * 26. - 13.; vec2 q = p + vec2(fgN(p * .009 + 3.), fgN(p * .009 + 31.)) * 60.; n += bil(rA * q * .0058 + w * .004) * 19.; n += bil(rB * q * .0163 + w * .011) * 11. * smoothstep(6500., 1500., r); return n; }
+float hills(vec2 p, float r) { vec2 w = uFogB.xy * .5; float n = swell(p, r); vec2 q = p + n * .8; n += bil(rC * q * .043 + w * .03) * 6.2 * smoothstep(2400., 500., r); n += bil(rA * q * .109 + w * .07) * 2.7 * smoothstep(900., 200., r); return (n - 31.) * mix(.42, 1., smoothstep(40., 620., r)) - 1.5; }`;
+export class CloudSea {
+  constructor(scene, world) {
+    const lv = world.q.level, grow = [1.125, 1.1, 1.075, 1.062][lv], A = [72, 96, 128, 160][lv], R = []; for (let r = 5; r < 11500; r = Math.max(r * grow, r + 2.4)) R.push(r); const p = [], I = []; for (const r of R) for (let j = 0; j <= A; j++) { const a = j / A * Math.PI * 2; p.push(Math.sin(a) * r, 0, Math.cos(a) * r); } const n = A + 1; for (let i = 0; i < R.length - 1; i++) for (let j = 0; j < A; j++) { const k = i * n + j; I.push(k, k + n, k + 1, k + 1, k + n, k + n + 1); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(I); const L = world.land; this.u = { uH: world.groundMat.uniforms.uH, uC: { value: V() }, uUp: { value: 0 }, uTop: { value: 90 } };
+    const land = `uniform highp sampler2D uH; float landY(vec2 q) { q = q / ${L.cell.toFixed(1)} + ${(L.n / 2).toFixed(1)}; if (q.x < 1. || q.y < 1. || q.x > ${(L.n - 2).toFixed(1)} || q.y > ${(L.n - 2).toFixed(1)}) return -40.; ivec2 i = ivec2(floor(q)); vec2 f = fract(q); return mix(mix(texelFetch(uH, i, 0).r, texelFetch(uH, i + ivec2(1, 0), 0).r, f.x), mix(texelFetch(uH, i + ivec2(0, 1), 0).r, texelFetch(uH, i + ivec2(1, 1), 0).r, f.x), f.y); }`;
+    this.m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, side: T.DoubleSide, uniforms: { ...airU(), ...this.u }, vertexShader: AIR + HILLS + 'uniform vec3 uC; uniform float uTop; varying vec3 vP; varying float vR; void main() { vec3 p = position + vec3(uC.x, 0., uC.z); vR = length(position.xz); p.y = uTop + hills(p.xz, vR) - vR * vR * .0000009; vP = p; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }',
+      fragmentShader: AIR + HILLS + land + `uniform float uUp, uTop; varying vec3 vP; varying float vR; void main() { float e = max(.7, vR * .0045), h = hills(vP.xz, vR), hx = hills(vP.xz + vec2(e, 0.), vR), hz = hills(vP.xz + vec2(0., e), vR); vec3 n = normalize(vec3(h - hx, e * 1.15, h - hz));
+ float soft = ${lv > 1 ? 'fgN((vP.xz + uFogB.xy) * .16) * .6 + fgN((vP.xz + uFogB.xy) * .41) * .4' : 'fgN((vP.xz + uFogB.xy) * .16)'}; vec2 s = normalize(uSun.xz); float sh = 1.; for (int i = 1; i < ${lv > 1 ? 4 : 3}; i++) { float l = float(i * i) * 13.; sh = min(sh, 1. - smoothstep(-6., 16., swell(vP.xz + s * l, vR) - 26. - h - l * max(uSun.y, .06) / max(length(uSun.xz), .2))); }
+ float gap = vP.y - landY(vP.xz), a = smoothstep(-3., 13., gap + soft * 9. - 4.); vec3 v = normalize(vP - cameraPosition); float d = distance(vP, cameraPosition); a *= smoothstep(3., 34., d) * uUp; a = mix(a, a * (.55 + .6 * soft), smoothstep(120., 20., d)); float rim = smoothstep(.02, .3, dot(n, -v)); a *= mix(1., .25 + .75 * rim, smoothstep(900., 200., d)); if (a < .01) discard;
+ float lit = clamp((dot(n, uSun) + .32) / 1.32, 0., 1.) * mix(.22, 1., sh), high = smoothstep(-16., 16., h), back = pow(max(dot(v, uSun), 0.), 7.); vec3 sky = skyAt(normalize(vec3(n.x, .6, n.z)), 7.); sky = mix(sky, vec3(dot(sky, vec3(.3, .45, .25))), .3);
+ vec3 c = uFogC * (lit * .4 + back * .22 * (.35 + .65 * high)) + sky * uAmb * (.3 + .36 * high) * mix(.7, 1.06, n.y * .5 + .5 + (soft - .5) * .5); gl_FragColor = vec4(clearHaze(c, cameraPosition, vP), a); }` })); this.m.frustumCulled = false; this.m.renderOrder = 6; this.m.visible = false; scene.add(this.m);
+  }
+  // up: 0 while we are still in it, 1 when we stand well above.
+  update(cam, top, up) { this.m.visible = up > .005; if (!this.m.visible) return; const u = this.u; u.uC.value.set(Math.round(cam.position.x / 4) * 4, 0, Math.round(cam.position.z / 4) * 4); u.uUp.value = up; u.uTop.value = top; }
+}

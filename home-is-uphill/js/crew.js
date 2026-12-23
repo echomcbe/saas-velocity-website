@@ -1,0 +1,22 @@
+// People in a small boat. Every pose is written in the boat's own space; the body then keeps itself upright, leans against the push of the sea, and eases from one pose into the next.
+import * as T from '../vendor/three.module.js';
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Q = () => new T.Quaternion(), Y = V(0, 1, 0), m4 = new T.Matrix4();
+const face = (u, f, o = Q()) => { const g = V().copy(f).addScaledVector(u, -f.dot(u)).normalize(), s = V().crossVectors(u, g); return o.setFromRotationMatrix(m4.makeBasis(s, u, g)); };
+// A pose is 54 numbers: hips 3, turn, lean forward, lean left, chest turn, look 3, then hands (place, fingers, palm, elbow, curl), then feet (place, toes, knee).
+export function pose(o) {
+  const a = []; a.push(...o.hip, o.yaw, o.lean || 0, o.side || 0, o.twist || 0, ...o.look); for (const h of [o.L, o.R]) a.push(...h.p, ...(h.d || [0, -.3, 1]), ...(h.palm || [0, -1, 0]), ...(h.pole || [0, -1, -.3]), h.curl === undefined ? .8 : h.curl); for (const f of [o.l, o.r]) a.push(...f.p, ...(f.toe || [Math.sin(o.yaw), 0, Math.cos(o.yaw)]), ...(f.pole || [Math.sin(o.yaw), .9, Math.cos(o.yaw)])); return a;
+}
+export class Crew {
+  constructor(hero, boat) { this.h = hero; this.b = boat; this.c = null; this.to = null; this.rate = 5; this.lastP = V(); this.v = V(); this.a = V(); this.s = V(); this.sv = V(); this.hand = [V(), V()]; this.head = V(); this.t = Math.random() * 9; this.grip = 1; this.up = .62; }
+  // The pose to go to. rate: how fast, per second. Nothing in between: snap.
+  go(a, rate = 5) { this.to = a; this.rate = rate; if (!this.c || rate > 90) this.c = a.slice(); }
+  snap() { this.c = null; this.fresh = true; }
+  update(dt) {
+    if (!this.to) return; if (!this.c) this.c = this.to.slice(); const c = this.c, to = this.to, k = 1 - Math.exp(-dt * this.rate), g = this.b.g, q = g.quaternion, M = g.matrixWorld; for (let i = 0; i < 54; i++) c[i] += (to[i] - c[i]) * k; this.t += dt; const t = this.t;
+    // the push of the boat, felt a moment late
+    const hip = V(c[0], c[1], c[2]).applyMatrix4(M), n = Math.max(dt, .001); if (this.fresh || this.lastP.distanceToSquared(hip) > 4) { this.lastP.copy(hip); this.v.set(0, 0, 0); this.s.set(0, 0, 0); this.sv.set(0, 0, 0); this.fresh = false; } if (dt > 0) { const v = V().copy(hip).sub(this.lastP).divideScalar(n), a = V().copy(v).sub(this.v).divideScalar(n).clampLength(0, 26); this.v.lerp(v, Math.min(1, dt * 14)); this.a.lerp(a, Math.min(1, dt * 9)); this.lastP.copy(hip); const m = Math.max(1, Math.ceil(dt / .02)), h = dt / m; for (let i = 0; i < m; i++) { this.sv.addScaledVector(this.a, -.055 * h * 9).addScaledVector(this.s, -38 * h).multiplyScalar(Math.exp(-6.5 * h)); this.s.addScaledVector(this.sv, h); } this.s.clampLength(0, .34); }
+    const bu = V(0, 1, 0).applyQuaternion(q), up = V().copy(bu).lerp(Y, this.up).normalize(), yaw = c[3], f = V(Math.sin(yaw), 0, Math.cos(yaw)).applyQuaternion(q), l = V(Math.cos(yaw), 0, -Math.sin(yaw)).applyQuaternion(q), br = Math.sin(t * 1.35) * .012; const hu = V().copy(bu).lerp(Y, this.up * .45).addScaledVector(f, c[4] * .35).addScaledVector(l, c[5] * .4).addScaledVector(this.s, .3).normalize(); const cu = V().copy(up).addScaledVector(f, Math.tan(Math.max(-1.1, Math.min(1.1, c[4] + br)))).addScaledVector(l, Math.tan(c[5]) + .02 * Math.sin(t * .6)).addScaledVector(this.s, 1).normalize(); const tw = c[6], cf = V().copy(f).applyAxisAngle(up, tw); hip.y += br * .2;
+    const hipQ = face(hu, f), chestQ = face(cu, cf), look = V(c[7], c[8], c[9]).applyMatrix4(M), hd = this.head; if (this.lookW) look.lerp(this.lookW, this.lookK === undefined ? 1 : this.lookK); if (!hd.lengthSq()) hd.copy(hip).addScaledVector(up, .75); look.sub(hd); const hands = [0, 1].map(i => { const o = 10 + i * 13; return { p: V(c[o], c[o + 1], c[o + 2]).applyMatrix4(M), dir: V(c[o + 3], c[o + 4], c[o + 5]).applyQuaternion(q).normalize(), palm: V(c[o + 6], c[o + 7], c[o + 8]).applyQuaternion(q).normalize(), pole: V(c[o + 9], c[o + 10], c[o + 11]).applyQuaternion(q), curl: c[o + 12], grip: .62 }; }), feet = [0, 1].map(i => { const o = 36 + i * 9; return { p: V(c[o], c[o + 1], c[o + 2]).applyMatrix4(M), toe: V(c[o + 3], c[o + 4], c[o + 5]).applyQuaternion(q).normalize(), up: bu, pole: V(c[o + 6], c[o + 7], c[o + 8]).applyQuaternion(q) }; });
+    this.h.pose({ hip, hipQ, chestQ, head: look, hands, feet }); const W = this.h.W; this.hand[0].copy(hands[0].p); this.hand[1].copy(hands[1].p); hd.copy(W.Head.p).addScaledVector(cu, .1); this.f = f; this.chest = cu;
+  }
+}

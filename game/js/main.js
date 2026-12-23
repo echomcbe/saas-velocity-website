@@ -8,7 +8,7 @@ const Q = new URLSearchParams(location.search);
 const SYSTEMS = [ // name on `game`, stand-in class, module, exported class
   ['world', 'World', './world/world.js'], ['fx', 'FX', './combat/fx.js'], ['audio', 'Sound', './audio/audio.js'], ['people', 'People', './people/people.js'],
   ['creatures', 'Creatures', './creatures/creatures.js'], ['player', 'Player', './people/player.js'], ['rings', 'Rings', './rings/rings.js'], ['combat', 'Combat', './combat/combat.js'],
-  ['wildlife', 'Wildlife', './wildlife/wildlife.js'], ['survival', 'Survival', './survival/survival.js'], ['building', 'Building', './building/building.js'], ['arena', 'Arena', './arena/arena.js'], ['story', 'Story', './story/story.js'], ['ui', 'UI', './ui/ui.js'],
+  ['wildlife', 'Wildlife', './wildlife/wildlife.js'], ['survival', 'Survival', './survival/survival.js'], ['building', 'Building', './building/building.js'], ['arena', 'Arena', './arena/arena.js'], ['extras', 'Extras', './extras/extras.js'], ['story', 'Story', './story/story.js'], ['ui', 'UI', './ui/ui.js'],
 ];
 
 async function boot() {
@@ -40,7 +40,7 @@ async function boot() {
 
 async function loadData(g) {
   const get = async (n, d) => { try { return await loadJSON(`data/${n}.json`); } catch (e) { console.warn('no data/' + n); return d; } };
-  const [world, dex, places, quests, npcs, items, motion, models, villages, recipes, wildlife, food, pieces] = await Promise.all(['world', 'dex', 'places', 'quests', 'npcs', 'items', 'motion', 'models', 'villages', 'recipes', 'wildlife', 'food', 'buildparts'].map((n) => get(n, {})));
-  Object.assign(g.data, { world, places, quests, npcs, items, motion, models, villages, recipes, wildlife, food, buildparts: pieces, classes: dex.classes || {}, creatures: dex.creatures || [], byId: {} }); for (const c of g.data.creatures) g.data.byId[c.id] = c;
+  const [world, dex, places, quests, npcs, items, motion, models, villages, recipes, wildlife, food, pieces, trinkets, balance] = await Promise.all(['world', 'dex', 'places', 'quests', 'npcs', 'items', 'motion', 'models', 'villages', 'recipes', 'wildlife', 'food', 'buildparts', 'trinkets', 'balance'].map((n) => get(n, {})));
+  Object.assign(g.data, { world, places, quests, npcs, items, motion, models, villages, recipes, wildlife, food, buildparts: pieces, trinkets, balance, classes: dex.classes || {}, creatures: dex.creatures || [], byId: {} }); for (const c of g.data.creatures) g.data.byId[c.id] = c;
 }
 boot().catch((e) => { report(e, 'boot'); const t = document.querySelector('.boot-text'); if (t) t.textContent = 'Something went wrong while starting. Please reload the page.'; });

@@ -55,3 +55,4 @@ export class Wildlife extends quiet(['spawn', 'nearest', 'remove']) { constructo
 export class Survival extends quiet(['eat', 'sleep', 'cook', 'camp', 'gather', 'setTool']) { constructor(g) { super(g); this.food = 100; this.rest = 100; this.tool = 'gauntlet'; } }
 export class Building extends quiet(['enter', 'leave', 'place', 'remove', 'raid', 'assign']) { constructor(g) { super(g); this.active = false; this.bases = []; } }
 export class Arena extends quiet(['startTeam', 'exportTeam', 'importTeam']) { constructor(g) { super(g); this.match = null; } }
+export const Extras = quiet(['photo', 'race', 'event', 'power']);

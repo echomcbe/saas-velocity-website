@@ -2,7 +2,7 @@
 export default {
   title: 'Keep the Stove Lit',
   intro: 'The people who made this also like supper. If you want to help with that, here\u2019s how.',
-  plain: 'This is real money, not wicks. Nothing here makes a climb easier, and the whole story is there without it.',
+  plain: 'This is real money, not wicks. Nothing here makes a climb easier or a night warmer, and the whole story is there without it.',
   test: 'Test shop. No money moves, and nobody is charged.',
   door: { closet: 'Three more outfits', camp: 'Keep the stove lit', campText: 'If you liked the walk and want to help us draw the next island.' },
   goods: {

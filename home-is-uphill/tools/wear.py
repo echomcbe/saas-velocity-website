@@ -123,6 +123,8 @@ for key, o, _, _, most in parts:
     for t, vs in W.items():
         vg = n.vertex_groups.new(name=t)
         for i, w in vs.items(): vg.add([i], min(1, w), 'REPLACE')
+    if key[:4] in ('top_', 'leg_'): # sew the panels together, or thinning the mesh pulls them apart
+        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0016); bm.to_mesh(me); bm.free()
     k = sum(len(p.vertices) - 2 for p in me.polygons)
     if k > most: d = n.modifiers.new('d', 'DECIMATE'); d.ratio = most / k; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); m2 = bpy.data.meshes.new_from_object(n.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg); n.modifiers.clear(); n.data = m2
     print('  ', key, o.name, 'tris', k, '->', sum(len(p.vertices) - 2 for p in n.data.polygons), 'z %.2f..%.2f' % (low, top)); outs[key] = n; base += [n] if key in at else []
@@ -143,7 +145,7 @@ for n in base:
 # the pack: canvas sack, flap, pockets, a bedroll on top, a coil of rope on the side, and straps that lie on whatever he wears
 def pack():
     bm = bmesh.new(); parts2 = []; pal = {'canvas': 0, 'flap': 1, 'leather': 2, 'roll': 3, 'rope': 4, 'brass': 5}; uvl = bm.loops.layers.uv.new('u'); rnd = np.random.default_rng(4)
-    tops = [BVHTree.FromPolygons([outs[k].matrix_world @ v.co for v in outs[k].data.vertices], [list(p.vertices) for p in outs[k].data.polygons]) for k in ('top_gansey', 'top_shirt', 'top_coat')]; S = J['Spine2']; N = J['Neck']; back = max((t.ray_cast(Vector((0, .6, S.z + .02)), Vector((0, -1, 0)))[0] or Vector((0, .1, 0))).y for t in tops) + .006
+    tops = [BVHTree.FromPolygons([outs[k].matrix_world @ v.co for v in outs[k].data.vertices], [list(p.vertices) for p in outs[k].data.polygons]) for k in ('top_gansey', 'top_shirt', 'top_coat', 'top_hood')]; S = J['Spine2']; N = J['Neck']; back = max((t.ray_cast(Vector((0, .6, S.z + .02)), Vector((0, -1, 0)))[0] or Vector((0, .1, 0))).y for t in tops) + .006
     def grab(m, faces0): # colour the new faces
         for f in list(bm.faces)[faces0:]:
             for l in f.loops: l[uvl].uv = ((m + .5) / 8, .5)

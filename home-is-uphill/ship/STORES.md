@@ -92,11 +92,11 @@ A Short Hike is the closest: one small island, one climb, a warm story. The dear
 **Phone: free to start.**
 
 - The whole first island is free.
-- The supporter pack (three outfits), about $3.99.
+- The supporter pack (three outfits), about $3.99. They are only looks: each piece is exactly as warm as the warmest one you have found yourself.
 - A tip, about $1.99.
 - **Later: one unlock for all the other islands, about $4.99.** It is not in the shop yet, because the islands don't exist yet. The shop says "being drawn" and sells nothing.
 
-Phone players rarely pay before playing. Letting them walk the first island is the honest advert.
+On a phone, people like to try a game before they pay. Letting them walk the first island is the honest advert.
 
 What is left from one sale, before tax: about $5.59 of $7.99 on Steam (at 30%), and about $3.39 of $3.99 on a phone (at 15%). Nobody can say how many people will buy it. It could be very few, so don't spend money you need.
 

@@ -33,7 +33,7 @@ export class Shop {
   // g: { save, keep, snd, show, wear (the wardrobe), closet }
   constructor(g, store) {
     this.g = g; this.have = readOwned(); if (!this.owns('supporter') && Object.keys(PACK).some(k => g.save.own.includes(k))) { this.have.push('supporter'); writeOwned(this.have); } // the save game and the shop agree
-    this.store = nothing; this.goods = {}; this.on = false; this.busy = false; this.tried = null; g.closet.g.shop = this; this.grant();
+    this.store = nothing; this.goods = {}; this.on = false; this.busy = false; this.tried = null; g.closet.g.shop = this; this.fair(); this.grant();
     this.ready = this.start(store);
   }
   style() { if (this.css) return; const l = this.css = el('link'); l.rel = 'stylesheet'; l.href = 'css/shop.css'; document.head.append(l); }
@@ -50,6 +50,8 @@ export class Shop {
   // What does the store say is already paid for? This only ever adds: a store that is slow or signed out never takes clothes away.
   async check() { if (!this.store.owned) return; try { this.add(await this.store.owned()); } catch (e) { /* asked again next time */ } }
   add(ids) { const fresh = ids.filter(k => KEEPS.includes(k) && !this.owns(k)); if (!fresh.length) return 0; this.have.push(...fresh); writeOwned(this.have); this.grant(); if (this.on && !this.paying) this.draw(); return fresh.length; }
+  // Bought clothes are looks and nothing else: each is exactly as warm as the warmest piece you have found for the same place. Never warmer, never a cold night for having paid.
+  fair() { const save = this.g.save; for (const k in PACK) Object.defineProperty(PACK[k], 'warm', { configurable: true, get: () => { let n = 0; for (const o of save.own) { const w = WARDROBE[o]; if (w && !w.pack && w.slot === PACK[k].slot && w.warm > n) n = w.warm; } return n; } }); }
   // Puts the pack in the bag.
   grant() { if (!this.owns('supporter')) return; showPack(true); const own = this.g.save.own; for (const k in PACK) if (!own.includes(k)) own.push(k); this.g.keep(); }
 

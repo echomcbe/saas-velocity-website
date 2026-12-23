@@ -30,7 +30,7 @@ def cliff(P, N, x):      # the peak: bent layers of rose and violet, moss on eve
     c, hm, r, e = base_(P, N, x); y = P[:, 1] - PY; w = noise3(P, 3., 3) - .5; g = noise3(P, 26., 2) - .5; m = smooth(.42, .66, N[:, 1] + .5 * w + .2 * g) * smooth(1.02, .55, y + .3 * w); g2 = noise3(P, 90., 2) - .5; c = mix(c, ramp(['#143f30', '#2f7038', '#6fa040', '#c0cc5a'], np.clip(.45 + 1.1 * g + .8 * g2 + .6 * w, 0, 1)), m); c = c * (1 - .45 * smooth(.45, .30, x) * smooth(.12, .3, x))[:, None]; s_ = smooth(.84, 1.02, y + .45 * w + .16 * g + .22 * (N[:, 1] - .3)); c = mix(c, mix(X('#c8d8f4'), X('#ffffff'), np.clip(.6 + N[:, 1] * .6, 0, 1)), s_); u = smooth(.1, .9, -N[:, 1]) * smooth(.25, -.10, y); return mix(c, c * .6 + X('#4fb89a') * .4, u * .6), hm * 1.5 + .004 * m, r, e + X('#4fd8a8') * (u * .16)[:, None]
 base_ = stone(['#33204a', '#7a3e5e', '#c4746e', '#f0bc9c'], 3.4, 1.0, .46, .55, rim='#ffe8d8', strata=((.10, 1, .16), .060, LAY, .60, 1.5), seed=6)
 base2 = stone(['#4a4458', '#7a7480', '#b0a49a', '#dccdb4'], 5., .7, .5, .5, seed=3)
-hill = stone(['#3a3a4a', '#77756f', '#b0a89a', '#ddd2be'], 4., .6, .5, .6, rim='#efe6d2', strata=((0, 1, 0), .05, ['#8a6a86', '#b89a92', '#6a6a7a', '#c8b4a2'], .4), moss=(['#173f2c', '#35702f', '#7ba03c', '#c4c65a'], .66), seed=2)
+hill = stone(['#3a3a4a', '#77756f', '#b0a89a', '#ddd2be'], 4., .9, .46, .6, rim='#d8ccb4', rough=.96, strata=((0, 1, 0), .05, ['#8a6a86', '#b89a92', '#6a6a7a', '#c8b4a2'], .4), moss=(['#173f2c', '#35702f', '#7ba03c', '#c4c65a'], .66), seed=2)
 # ================================================================ the shell: a hill of cut plates round a lake
 def vault(u, v): u, v = np.asarray(u, float), np.asarray(v, float); r = lerp(.40, 1.06, u); y = .66 + .30 * (1 - ((r - .40) / .70) ** 2.2) - .02; return np.stack([np.sin(v) * .82 * r, y + .03 * np.sin(v * 5) * u, np.cos(v) * 1.06 * r - .05], -1)
 KC = V(0, .35, -.05); P, N, r, _ = K.onsurf(vault, lambda u, v: .235 - .05 * (1 - u) + .04 * np.sin(v * 3), seed=6, out=KC, box=((0, 1), (-np.pi, np.pi))); print('plates', len(P)); TOPS = K.mosaic(P, N, r, hill, lambda p: 'chest' if p[2] > .35 else 'spine' if p[2] > -.45 else 'hips', thick=lambda P, N: .075 + .05 * smooth(.8, 1.0, P[:, 1]), gap=.018, bevel=.20, tilt=.14, sink=.05, mirror=False, proj=False, half=False, most=1.05, seed=4)
@@ -68,6 +68,13 @@ k = 0
 for c, n, q in TOPS:      # and on the shell's plates
     for j in range(3):
         if n[1] > .55 and rg.uniform() < .75 and k < 60 and np.linalg.norm(c * V(1, 0, 1) - V(.0, 0, 1.0)) > .25: p = c + (q[rg.integers(len(q))] - c) * rg.uniform(.1, .55) * V(1, .3, 1); fir(p - V(0, .012, 0), rg.uniform(.075, .125), 'chest' if c[2] > .35 else 'spine' if c[2] > -.45 else 'hips', 200 + k); k += 1
+# grass: matt blades along the edges of the plates and in loose clumps between
+rg = np.random.default_rng(31); G = {}
+for c, n, q in TOPS:
+    if n[1] < .30: continue
+    bn_ = 'chest' if c[2] > .35 else 'spine' if c[2] > -.45 else 'hips'
+    for _ in range(int(7 + 26 * np.linalg.norm(q - c, axis=1).mean() / .2)): j = rg.integers(len(q)); e = lerp(q[j], q[(j + 1) % len(q)], rg.uniform()); G.setdefault(bn_, []).append((c + (e - c) * (rg.uniform(.72, .90) if rg.uniform() < .65 else rg.uniform(.1, .7)), n))
+for bn_, l in G.items(): K.grass(np.array([z[0] for z in l]), np.array([z[1] for z in l]), bn_, .055, meadow, seed=len(bn_), n=4)
 # the house, on the shore of the lake at the front, where one can see the sea coming
 HP = min(TOPS, key=lambda t: np.linalg.norm(t[0] - V(.40, .93, .46)))[0] + V(0, .0, 0)
 wallp = lambda P, N, x: (np.tile(X('#fff0dc'), (len(P), 1)) * (1 + .2 * (noise3(P, 50., 2) - .5))[:, None], 0 * P[:, 0], np.full(len(P), .9), np.tile(X('#fff0dc') * .05, (len(P), 1))); roofp = lambda P, N, x: (np.tile(X('#c8405a'), (len(P), 1)) * (1 + .5 * (noise3(P, 70., 2) - .5))[:, None], 0 * P[:, 0], np.full(len(P), .9), np.zeros((len(P), 3))); lamp = lambda P, N, x: (np.tile(X('#ffd060'), (len(P), 1)), 0 * P[:, 0], np.full(len(P), .6), np.tile(X('#ffc040') * 2.2, (len(P), 1)))

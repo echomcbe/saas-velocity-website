@@ -23,7 +23,7 @@ K.bleg = [V(.62, .52, .02), V(.86, .56, .70), V(.74, .30, 1.18)]
 for q, p in zip(('ba', 'bb', 'bc'), K.bleg): K.pair(q, {'ba': 'hips', 'bb': 'ba', 'bc': 'bb'}[q], p)
 b.cap('baR', [.60, .48, .08], [.84, .46, .68], .43, .36, .16); b.cap('bbR', [.84, .44, .68], [.76, .30, 1.14], .34, .26, .10); b.ell('bcR', [.76, .36, 1.28], [.25, .31, .17], .08, rot(-18, 8, 0))
 for i, a in enumerate((-1.0, -.5, 0, .5, 1.0)): p = V(.76 + .20 * np.sin(a), .52 + .11 * np.cos(a), 1.34); b.ell('bcR', p, [.066, .085, .066], .03); K.claws.append(('bcR', p + V(0, .05, .05), V(a * .2, .7, .7), 1.))
-AR = [V(.70, 1.52, .10), V(1.08, 1.02, .42), V(.90, .92, .98)]; K.column('f', 'chest', AR, [.37, .29, .22]); b.ell('fbR', AR[2] + V(-.01, -.01, .08), [.20, .17, .20], .08)
+AR = [V(.70, 1.52, .10), V(1.08, 1.02, .42), V(.90, .92, .98)]; K.column('f', 'chest', AR, [.36, .25, .20], k=.35, swell=1.16); b.ell('faR', AR[0] + V(.06, .02, .02), [.34, .36, .36], .14); b.ell('fbR', AR[1] + V(.02, -.04, -.04), [.24, .24, .24], .06); b.ell('fbR', AR[2] + V(-.01, -.01, .08), [.20, .17, .20], .08)
 for i in range(4): p = AR[2] + V(.14 - .095 * i, -.02, .23); d = unit(V(-.05, -.55, .8)); b.cap('fbR', p, p + d * .10, .064, .056, .03); K.claws.append(('fbR', p + d * .17, unit(d + V(0, -.4, 0)), .8))
 # ---- head: broad bear skull, short muzzle, round ears
 b.ell('head', hc, [.50, .42, .45], .10); b.ell('head', M(.26, -.10, .08), [.26, .27, .29], .12); b.cap('head', M(0, -.04, .30), M(0, -.13, .50), .23, .165, .12); b.ell('head', M(0, -.055, .640), [.115, .075, .065], .02); b.ell('jaw', M(0, -.25, .34), [.17, .09, .22], .08); b.cap('head', M(.11, .13, .36), M(.27, .07, .28), .085, .075, .08)
@@ -52,19 +52,20 @@ for i, (a, L) in enumerate(((1.72, .20), (2.0, .24), (2.3, .25), (2.6, .22))): p
 K.claw(1.5)
 # ---- skin: cream like old paper; the dark parts are ink with a country in it
 def country(P):
-    """Hills one behind the other, each paler, mist between them, bamboo in front. Seen from the side and the front alike."""
-    u = P[:, 0] * .9 + P[:, 2] * .75; y = P[:, 1]; c = np.tile(hexc('#5f9a86'), (len(P), 1)); c = mix(c, hexc('#d8cf98'), .60 * smooth(1.25, 1.9, y)); g = np.zeros(len(P))
-    for k, (y0, am, fq, col) in enumerate(((1.42, .20, 2.1, '#3f7a66'), (1.12, .22, 2.8, '#255546'), (.80, .22, 3.5, '#163a32'), (.46, .18, 4.3, '#0c211e'))):
-        rg = y0 + am * (2 * np.abs(noise3(np.c_[u * fq * .55, 0 * u + k * 9.1, 0 * u], 1., 3) - .5) * -2.2 + .9) ; m = smooth(.012, -.012, y - rg); fog = smooth(0, -.34, y - rg); c = mix(c, mix(np.tile(hexc(col), (len(P), 1)), hexc('#8fb8a0'), .42 * fog * (k < 3)), m)
-    for fq, w_, top_, s_ in ((3.1, .030, 1.5, 0.), (4.7, .020, 1.25, .4)): f = (u * fq + s_) % 1; i_ = np.floor(u * fq + s_); h = top_ * (.62 + .38 * np.abs(np.sin(i_ * 7.3))); st_ = smooth(w_ * 1.3, w_ * .8, np.abs(f - .5 - .02 * np.sin(y * 3 + i_)) / 1.) * (y < h) * (1 - .8 * smooth(.012, .004, np.abs((y * 5 + i_ * .37) % 1 - .5) / 5)); c = mix(c, hexc('#0c1f1b'), st_ * .92)
+    """A scroll of hills in wet black ink: every crest is black and thins out downwards into mist, bamboo stands in front."""
+    u = P[:, 0] * .9 + P[:, 2] * .75; y = P[:, 1]; wash = noise3(P, 2.6, 4) - .5; c = mix(np.tile(hexc('#16211f'), (len(P), 1)), hexc('#8fa898'), .55 * smooth(1.30, 1.75, y + .5 * wash)[:, None][:, 0])
+    for k, (y0, am, fq) in enumerate(((1.44, .26, 2.3), (1.10, .26, 3.0), (.76, .24, 3.8), (.42, .20, 4.6))):
+        rg = y0 + am * (.9 - 2.4 * np.abs(noise3(np.c_[u * fq * .55, 0 * u + k * 9.1, 0 * u], 1., 3) * 2 - 1)) + .02 * (noise3(P, 14., 2) - .5); dn = np.clip((rg - y) / .36, 0, 1); m = smooth(.008, -.008, y - rg)
+        hill = mix(np.tile(hexc('#070d0c'), (len(P), 1)), hexc(('#c8d0b0', '#a8bca4', '#7f9a88', '#3f5a50')[k]), smooth(.12, 1., dn + .35 * wash) * .85); rid = smooth(.42, .56, noise3(np.c_[u * 9 + dn * 3, dn * 1.2, 0 * u + k], 1.6, 3)) * smooth(.0, .15, dn) * smooth(.75, .3, dn); c = mix(c, mix(hill, hexc('#070d0c'), .65 * rid), m)
+    for fq, w_, top_, s_ in ((3.1, .026, 1.25, 0.), (4.7, .018, 1.05, .4)): f = (u * fq + s_) % 1; i_ = np.floor(u * fq + s_); h = top_ * (.55 + .45 * np.abs(np.sin(i_ * 7.3))); st_ = smooth(w_ * 1.3, w_ * .8, np.abs(f - .5 - .02 * np.sin(y * 3 + i_))) * (y < h) * (1 - smooth(.012, .004, np.abs((y * 5 + i_ * .37) % 1 - .5) / 5)); c = mix(c, hexc('#050a09'), st_ * .95)
     return c
 def ink(A, N, q, P):
     w = (noise3(P, 3.2, 4) - .5) * .30; C_ = lambda pts: np.vstack([np.linspace(V(*p), V(*q_), 12) for p, q_ in zip(pts[:-1], pts[1:])]); arm = smooth(.03, -.05, cKDTree(C_([lerp(AR[0], AR[1], .1), AR[1], AR[2], AR[2] + V(-.05, -.12, .4)])).query(A)[0] - .50 + w * .4) * smooth(.30, .42, A[:, 0]); leg = smooth(.03, -.05, cKDTree(C_([(.72, .42, .40), (.86, .44, .72), (.76, .34, 1.14), (.76, .40, 1.45)])).query(A)[0] - .52 + w * .4)
-    band = smooth(.05, -.05, np.abs(A[:, 1] - 1.58) - .24 + w * .6) * smooth(.30, .55, A[:, 0] + .4 * (A[:, 2] < 0)); m = np.maximum(np.maximum(arm, leg), band); return m, country(P), .0
-def rim(A, N, q, P): m = ink(A, N, q, P)[0]; return smooth(.0, .25, m) * smooth(.8, .4, m) * .8, '#7a9a80', 0.
-def patch(A, N, q, P): D = q - V(.165, -.005, .27); d = np.hypot((D[:, 0] * .80 + D[:, 1] * .60) / .098, (-D[:, 0] * .60 + D[:, 1] * .80) / .072) + .25 * (noise3(P, 9., 2) - .5); return smooth(1.12, .88, d) * (q[:, 2] > .1), ramp(['#0e211d', '#1f4c3e', '#357058'], np.clip(d, 0, 1)), 0.
+    band = smooth(.05, -.05, np.abs(A[:, 1] - 1.58) - .24 + w * .6) * smooth(.30, .55, A[:, 0] + .4 * (A[:, 2] < 0)); m = np.maximum(np.maximum(arm, leg), band); an = np.arctan2(A[:, 0], A[:, 2] + .1); dry = noise3(np.c_[an * 1.2, A[:, 1] * 11, 0 * an], 1.6, 3); m = np.clip(smooth(.0, .22, m - .75 * (1 - m) * dry), 0, 1); return m, country(P), .0
+def rim(A, N, q, P): m = ink(A, N, q, P)[0]; return smooth(.0, .25, m) * smooth(.8, .4, m) * .8, '#9aa896', 0.
+def patch(A, N, q, P): D = q - V(.165, -.005, .27); d = np.hypot((D[:, 0] * .80 + D[:, 1] * .60) / .098, (-D[:, 0] * .60 + D[:, 1] * .80) / .072) + .25 * (noise3(P, 9., 2) - .5); return smooth(1.12, .88, d) * (q[:, 2] > .1), ramp(['#070d0c', '#16211f', '#33453f'], np.clip(d, 0, 1)), 0.
 def nosem(A, N, q, P): D = (q - V(0, -.045, .50)) / V(.105, .070, .080); return smooth(1.15, .95, np.linalg.norm(D, axis=1)), '#0e1a18', 0.
-def ears(A, N, q, P): return smooth(.245, .285, q[:, 1] + .35 * (np.abs(q[:, 0]) - .28) + .02) * (np.abs(q[:, 0]) > .17), ramp(['#122e28', '#2a5a48'], noise3(P, 6., 2)), 0.
+def ears(A, N, q, P): return smooth(.245, .285, q[:, 1] + .35 * (np.abs(q[:, 0]) - .28) + .02) * (np.abs(q[:, 0]) > .17), ramp(['#070d0c', '#2a3a34'], noise3(P, 6., 2)), 0.
 K.coat('#efe6cc', '#f7f0dc', '#fffaf0', 'fur', .11, marks=[rim, ink, patch, ears, nosem], nose='#12221e', mouthc='#3a2a24', tone=.12, gap=.34); K.shade = (.66, .70, .62)
 K.pose = dict(spine=[-.05, .03, .02], chest=[.02, .06, -.02], neck=[.04, .10, .0], head=[.05, .14, .08], faL=[-.10, 0, 0], fbL=[.15, 0, 0], root=[0, -.32, 0])
 from wonder import wonder

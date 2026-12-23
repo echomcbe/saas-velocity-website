@@ -23,17 +23,17 @@ def pane(P, N, t, x, c, e):
     c = mix(g, hexc('#0f3a3a'), np.maximum(bar, sh * .92)); rim = smooth(.80, .90, np.maximum(x, smooth(.80, 1.02, t) * 1.0)); c = mix(c, hexc('#d6378f'), rim); lit = (1 - np.maximum(bar, sh)) * (1 - rim); return c, .03 * bar, c * (.12 + .62 * core * lit)[:, None]
 K.paint('win', ['#ffffff'], pane, rough=.55); K.paint('thorn', ['#1a3a44', '#d6378f', '#ffd0e0'], rough=.45); K.paint('claw', ['#17323a', '#3a6a5a'], rough=.6); K.paint('moss', ['#24523c', '#5f9a3a', '#c8dc4a'], veined('#e8f0a0', 5, .1, amt=.3), rough=.7); K.paint('bloom', ['#ffe0a0', '#f07ab0', '#d6378f'], rough=.5); K.paint('heart', ['#ffd45a', '#fff0a0'], glow=.3)
 # ---- a long low hill of an animal
-H = 1.42; hc = V(0, 1.42, 4.05); K.H, K.hc, K.S, K.L = H, hc, 4., 11.; M = lambda x, y, z: hc + V(x, y, z); K.nk, K.nb = [V(0, 2.05, 2.55), hc], V(0, 2.05, 2.55)
+H = 1.80; hc = V(0, 1.55, 4.05); K.H, K.hc, K.S, K.L = H, hc, 4., 11.; M = lambda x, y, z: hc + V(x, y, z); K.nk, K.nb = [V(0, 2.05, 2.55), hc], V(0, 2.05, 2.55)
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, 3.20, -.95]); B('spine', 'hips', [0, 3.05, .05]); B('chest', 'spine', [0, 2.65, 1.15]); B('neck', 'chest', [0, 2.20, 2.20]); B('neck1', 'neck', [0, 1.80, 3.05]); B('head', 'neck1', M(0, .02, -.32)); B('jaw', 'head', M(0, -.12, .0))
 b.ell('hips', [0, 3.10, -.95], [1.12, 1.42, 1.60], .35, rot(8)); b.ell('spine', [0, 2.75, .25], [1.12, 1.25, 1.35], .35); b.ell('chest', [0, 2.35, 1.30], [.98, 1.05, 1.10], .35); b.cap('neck', [0, 2.20, 1.80], [0, 1.80, 3.0], .80, .54, .30); b.cap('neck1', [0, 1.80, 3.0], M(0, .0, -.18), .54, .44, .20)
 TL = catmull([V(0, 3.15, -1.8), V(0, 2.95, -2.9), V(0, 2.55, -4.0), V(0, 2.35, -5.0), V(0, 2.55, -5.9), V(0, 2.95, -6.6)], 13); TR = np.interp(np.linspace(0, 1, 13), [0, .3, .6, 1], [1.02, .66, .36, .13])
 for i in range(4): B(f'tail{i}', 'hips' if i == 0 else f'tail{i-1}', TL[i * 3])
 for i in range(12): b.cap(f'tail{i // 3}', TL[i], TL[i + 1], TR[i], TR[i + 1], .20 if i < 3 else .06)
 K.tail = [TL[0], TL[-1]]
-K.fleg = K.column('f', 'chest', [(.72, 1.95, 1.40), (1.00, 1.10, 1.28), (.98, .34, 1.50)], [.66, .46, .40], 1.0); K.bleg = K.column('b', 'hips', [(.70, 2.65, -.95), (1.08, 1.55, -.66), (1.02, .38, -1.05)], [1.02, .62, .44], 1.0)
+K.fleg = K.column('f', 'chest', [(.72, 1.95, 1.40), (1.00, 1.10, 1.28), (.98, .34, 1.50)], [.66, .44, .38], 1.15); b.ell('faR', [.80, 2.05, 1.35], [.46, .80, .62], .30, rot(-14)); b.ell('fbR', [1.03, 1.12, 1.38], [.44, .36, .42], .16); K.bleg = K.column('b', 'hips', [(.70, 2.65, -.95), (1.08, 1.55, -.66), (1.02, .38, -1.05)], [.98, .58, .42], 1.15); b.ell('bbR', [1.10, 1.58, -.50], [.54, .44, .52], .20)
 # ---- head: long, narrow, a beak of horn, cheeks; the bone runs out over the eye
-b.ell('head', hc, [.24, .235, .34], .08); b.cap('head', M(0, .02, .15), M(0, -.10, .62), .215, .130, .08); b.ell('head', M(.115, -.09, .10), [.13, .15, .26], .08); b.cap('head', M(.10, .15, .22), M(.19, .13, -.06), .055, .050, .05); b.ell('jaw', M(0, -.20, .30), [.13, .075, .30], .06); b.cut('head', M(.055, -.030, .660), [.028, .020, .05], .012)
-K.nz = .65; K.mouth(-.155, .20, .74, .006, .16, 4.); K.nos = [M(.055, -.03, .67)]
+b.ell('head', hc, [.24, .235, .34], .08); b.cap('head', M(0, .02, .15), M(0, -.10, .62), .215, .130, .08); b.ell('head', M(.115, -.09, .10), [.13, .15, .26], .08); b.cap('head', M(.10, .15, .22), M(.19, .13, -.06), .055, .050, .05); b.ell('jaw', M(0, -.20, .30), [.13, .075, .30], .06); b.cap('head', M(0, -.06, .56), M(0, -.20, .735), .125, .050, .04); b.cap('head', M(.13, .20, .30), M(.235, .17, -.10), .062, .060, .05); b.cap('head', M(.0, .13, .30), M(0, -.01, .60), .050, .045, .05); b.cut('head', M(.085, -.010, .560), [.034, .024, .045], .014)
+K.nz = .65; K.mouth(-.155, .20, .74, .006, .16, 4.); K.nos = [M(.085, -.010, .56)]
 from eyes import alive
 import hero
 from hero import eye_paint
@@ -59,7 +59,7 @@ K.claw(1.6)
 def light(A, N, q, P): top_ = smooth(.15, .95, N[:, 1]) * smooth(1.2, .2, A[:, 0]) * smooth(3.4, 2.2, A[:, 2]) * smooth(-5., -3.8, A[:, 2]); return top_ * .75, ramp(['#4f9a3a', '#b8dc4a'], noise3(P, 2.2, 2)), .16 * top_
 def dark(A, N, q, P): return smooth(1.5, .2, A[:, 1]) * .8, '#10262e', 0.
 def dapple(A, N, q, P): n = noise3(P, 1.15, 3); return smooth(.56, .62, n) * smooth(1.2, 2.4, A[:, 1]) * .55, '#2f8a72', 0.
-def muzz(A, N, q, P): return smooth(.42, .62, A[:, 2] - hc[2]) * .8, ramp(['#2a4a3a', '#c8b87a'], noise3(P, 12., 2)), 0.
+def muzz(A, N, q, P): return smooth(.92, 1.0, A[:, 2] - hc[2] + .05 * noise3(P, 8., 2)), ramp(['#2a4a3a', '#c8b87a'], noise3(P, 12., 2)), 0.
 K.coat('#1f5a5e', '#17424c', '#3f7a62', 'scales', .16, marks=[dark, dapple, light, muzz], nose='#2a3a3a', mouthc='#7a2050', tone=.20, gap=.45); K.shade = (.45, .60, .72)
 K.pose = dict(spine=[-.02, .03, 0], chest=[.0, .06, 0], neck=[.02, .16, 0], neck1=[-.06, .16, 0], head=[.02, .20, .06], tail0=[.0, .06, 0], tail1=[-.04, .10, 0], tail2=[-.06, .12, 0], faR=[-.20, 0, 0], faL=[.16, 0, 0], baR=[.12, 0, 0], baL=[-.14, 0, 0], root=[0, -.62, 0])
 from wonder import wonder

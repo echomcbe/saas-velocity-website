@@ -40,10 +40,10 @@ b.ell('head', M(.165, .150, -.085), [.040, .046, .024], .02); b.cut('head', M(.1
 K.nz = .42; K.mouth(-.170, .22, .42, .004, .16, 2.); K.nos = [M(.028, .022, .272)]
 def eyepaint(x, y):
     S = x.shape; ix, iy, ir = -.02, .0, .92; dx, dy = x - ix, y - iy; r = np.hypot(dx, dy) / ir; an = np.arctan2(dy, dx); st = (noise3(np.stack([np.cos(an) * 5, np.sin(an) * 5, r * 1.2], 2).reshape(-1, 3), 3., 3) - .5).reshape(S)
-    C = ramp(['#b8fff0', '#3ae0d8', '#148a9a', '#0c3a50', '#140a1e'], np.clip((r.ravel() - .40) / .58 + .14 * st.ravel(), 0, 1)).reshape(*S, 3); C = mix(C, hexc('#10081a'), smooth(.48, .44, r)); E = C * (.22 * smooth(.46, .56, r) * smooth(1., .8, r) * smooth(.4, -.6, y))[..., None]
-    return alive(C, E, x, y, iris=(ix, iy, ir), pupil=(.46, .46), calm=.35, glow=.6, top=.5, light=(-.28, .30))
-K.eyeball((.27, .085, .16), (.80, .05, .60), 8, .074, 1.40, [(-1.02, -.10), (-.72, .24), (-.15, .38), (.45, .38), (1.00, .16), (.95, -.30), (.42, -.62), (-.24, -.66), (-.80, -.44)], sink=.010, hollow=(1.5, 1.4, .8), lift=.38, rim=(.0080, .0130), paint=eyepaint)
-b.cap('head', M(.072, .098, .150), M(.176, .088, .070), .030, .026, .030)          # the bone over the eye
+    C = ramp(['#7a4a24', '#4a2a1a', '#2a1614', '#160c10', '#0c060a'], np.clip((r.ravel() - .40) / .58 + .14 * st.ravel(), 0, 1)).reshape(*S, 3); C = mix(C, hexc('#10081a'), smooth(.66, .60, r)); E = C * (.22 * smooth(.46, .56, r) * smooth(1., .8, r) * smooth(.4, -.6, y))[..., None]
+    return alive(C, E, x, y, iris=(ix, iy, ir), pupil=(.64, .64), calm=.35, glow=.6, top=.5, light=(-.28, .30))
+K.eyeball((.27, .085, .16), (.80, .05, .60), 0, .062, 1.40, [(-1.0, .0), (-.74, .58), (-.14, .84), (.50, .74), (.98, .16), (.86, -.46), (.38, -.82), (-.26, -.84), (-.80, -.50)], sink=.010, hollow=(1.5, 1.4, .8), lift=.38, rim=(.0080, .0130), paint=eyepaint)
+b.cap('head', M(.080, .124, .135), M(.182, .112, .060), .030, .026, .030)          # the bone over the eye
 # ---- the canal: one broad stair of water down the flank, in over the shoulder, out to the tail
 ZG, YL, HW, SK = [.005, -.175, -.355], [.885, .690, .495, .325], .120, .075          # where the gates stand, height of the locks, half width, how far the gates lie slanted
 ZA, ZE = .215, -.505; XC = lambda z: np.interp(z, [-.505, -.355, -.10, .10, .215], [.300, .335, .325, .300, .225])
@@ -92,20 +92,19 @@ for i, zg in enumerate(ZG):          # foam where it lands
 def fall(P, w, bone, wx=X_): K.tube(P, w, 'canal', bone, 18, 11, True, 0., flat=.30, up=wx)
 fall([canal(ZE + .03, 0, -.01), canal(ZE, 0, -.005) + V(-.02, -.03, -.05), V(.20, .262, -.640), V(.115, .300, -.720), tq(PI - .30, .88, .050)], [.110, .100, .075, .055, .042], 'tail0', V(0, 1, 0))
 MO = np.array([tq(a, .88, .044) for a in np.linspace(0, 2 * PI, 61)]); K.tube(MO, [.042, .042], 'canal', 'tail1', seg=10, raw=True)
-# ---- quays of split logs along both edges, three gates that meet in a point, a lamp on every outer post
+# ---- quays of split logs along both edges, three gates that meet in a point
 for w, h, rad_ in ((-1.13, .014, .020), (1.13, .012, .022)):
     for i in range(4):
         z0, z1 = ([ZA] + ZG)[i] + SK * w, (ZG + [ZE])[i] + SK * w; z0, z1 = min(z0, ZA + .02) - .004, max(z1, ZE - .01) + .004
         if z0 - z1 > .03: K.tube([V(XC(z) + w * HW * .84, YL[i] - w * HW * .55, z) + V(.55, .84, 0) * h for z in np.linspace(z0, z1, 5)], [rad_, rad_], 'plank', LB((z0 + z1) / 2 - SK * w), 7, 7, True, .06)
 for i, zg in enumerate(ZG):
     bn = LB(zg + .01); at_ = lambda w, h: V(XC(zg) + w * HW * .84, YL[i] - w * HW * .55, zg + SK * w + .012 + .040 * (1 - abs(w))) + V(.42, .91, 0) * h
-    for w in (-1.13, 1.13): K.tube([at_(w, -.07), at_(w, .095)], [.0225, .0205], 'beam', bn, 4, 8, True); K.orb(at_(w, .100), (.024, .010, .024), 'cut', bn, V(.42, .91, 0), 4, 9, True)
+    for w in (-1.13, 1.13): K.tube([at_(w, -.07), at_(w, .062)], [.0260, .0235], 'beam', bn, 4, 8, True); K.orb(at_(w, .064), (.026, .010, .026), 'cut', bn, V(.42, .91, 0), 4, 9, True)
     for w0, w1 in ((-1.05, -.06), (1.05, .06)):
-        for k in range(4): w = lerp(w0, w1, (k + .5) / 4); K.tube([at_(w, -.030), at_(w, .046 + .012 * (k % 2))], [.0150, .0150], 'plank', bn, 4, 5, True, flat=.6)
-        K.tube([at_(w0 * 1.25, .064), at_(w1, .058)], [.0145, .0105], 'beam', bn, 5, 7, True)
-    K.orb(at_(1.13, .128), (.020, .026, .020), 'lamp', bn, (0, 1, 0), 6, 8, True); K.orb(at_(1.13, .156), (.028, .013, .028), 'beam', bn, (0, 1, 0), 5, 8, True)
+        for k in range(3): w = lerp(w0, w1, (k + .5) / 3); K.tube([at_(w, -.030), at_(w, .040)], [.0195, .0195], 'plank', bn, 4, 5, True, flat=.6)
+        K.tube([at_(w0 * 1.02, .044), at_(w1, .044)], [.0145, .0105], 'beam', bn, 5, 7, True)
 def barge(o, L, bone, cargo, d=V(0, 0, 1)):
-    u_ = V(0, 1, 0); K.tube([o + d * L * .62 + u_ * .026, o + d * L * .42 + u_ * .005, o, o - d * L * .42 + u_ * .005, o - d * L * .58 + u_ * .024], [.007, .028, .035, .029, .011], 'hull', bone, 12, 9, True, flat=.7, up=(1, 0, 0)); K.tube([o + u_ * .02, o + u_ * .115], [.005, .003], 'beam', bone, 3, 5, True); K.blades([(o + u_ * .112, V(0, -.72, -.55), V(1, .1, 0), .085, .036, .2)], cargo, bone, 'broad', 7, 5, fold=.1, mirror=True)
+    u_ = V(0, 1, 0); K.tube([o + d * L * .62 + u_ * .026, o + d * L * .42 + u_ * .005, o, o - d * L * .42 + u_ * .005, o - d * L * .58 + u_ * .024], [.007, .028, .035, .029, .011], 'hull', bone, 12, 9, True, flat=.7, up=(1, 0, 0)); 
     for k in range(4): K.orb(o - d * L * (.06 + .10 * k) + V(.011 * (-1) ** k, .032, 0), .0145, 'fruit', bone, (0, 1, 0), 5, 7, True)
 barge(canal(.120, .0, .012), .095, 'chest', 'moss'); barge(canal(-.060, .25, .012), .085, 'spine', 'moss'); barge(canal(-.250, .10, .012), .085, 'hips', 'moss')
 def slab_face(): n, m = 12, 48; T = np.linspace(.01, 1, n); A = np.linspace(0, 2 * PI, m + 1); G = np.array([tq(a, .80 * t, .054 * np.sqrt(max(.0, 1 - (.80 * t) ** 2 * .55)) + .006) for t in T for a in A]); M_ = m + 1; F = np.array([q for i in range(n - 1) for j in range(m) for q in ([i * M_ + j, i * M_ + j + 1, (i + 1) * M_ + j], [(i + 1) * M_ + j, i * M_ + j + 1, (i + 1) * M_ + j + 1])]); q = np.cross(G[F[M_, 1]] - G[F[M_, 0]], G[F[M_, 2]] - G[F[M_, 0]]); F = F if q @ TN > 0 else F[:, ::-1]; K.mesh(G, F, np.repeat(T, M_), np.repeat(T, M_), 'cut', 'tail1', False)

@@ -27,7 +27,10 @@ K.freeze(); F = FireA(K); F.eyes(glow=.55, calm=.2)
 def page(p, t, x, P, N, dark=0.):
     fib = noise3(P * V(3, 3, 3), 30., 2) - .5; c = ramp(['#ffd9a0', '#fff1d4', '#ffe9c0', '#ffb25a', '#f2602a'], np.clip(t * .96 + .10 * x * t, 0, 1)) * (1 + .10 * fib)[:, None]; ln = np.abs(x - .34 - .22 * np.sin(t * 15)); w = .045 + .035 * np.sin(t * 15 + 1.2); li = smooth(w + .03, w, ln) * smooth(.08, .16, t) * smooth(.84, .74, t); c = mix(c, X_('#c8801c'), li * .95); rib = smooth(.05, .02, x) * smooth(.95, .6, t); c = mix(c, X_('#d8622c'), rib * .7)
     d = np.maximum(x * lerp(.86, 1.02, t), .72 + .30 * (t - .0) * smooth(.3, 1, t)) + .10 * (noise3(P, 40., 2) - .5) * smooth(.1, .4, t); d = np.where(t > .55, np.maximum(d, t * 1.0), d); ch = smooth(.90, .95, d); gl = smooth(.80, .89, d) * (1 - ch); c = mix(c, X_('#ff8a24'), gl); c = mix(c, X_('#4a1420'), ch * .85); return c, .001 * fib + .001 * rib, np.full(len(t), .85), X_('#ff7a1c') * (gl * .85)[:, None] + X_('#ffb84a') * (li * .35)[:, None] + X_('#c22a14') * (ch * .30)[:, None]
-F.fn('page', page); K.pal('cov', ['#ffe2b4', '#fff2da', '#ff9c4a'], rough=.85); F.fn('pageb', lambda p, t, x, P, N: (lambda r: (mix(r[0], X_('#e2401c'), .45 * smooth(.1, .7, t)), *r[1:]))(page(p, t, x, P, N)))
+F.fn('page', page); 
+def small(p, t, x, P, N):      # small body pages: cream at the root, saffron, a rim that is just catching fire
+    fib = noise3(P, 40., 2) - .5; d = np.maximum(x * lerp(.80, 1.02, t), t) + .10 * fib; c = ramp(['#fff0cc', '#ffd890', '#ffa83c', '#f2602a'], np.clip(t * 1.05 + .1 * fib, 0, 1)); rib = smooth(.08, .02, x) * smooth(.9, .4, t); c = mix(c, X_('#c8641c'), rib * .6); gl = smooth(.74, .88, d) * smooth(1.0, .93, d); ch = smooth(.93, .99, d); c = mix(mix(c, X_('#ff8a24'), gl), X_('#6a1a1c'), ch * .8); return c, .001 * rib, np.full(len(t), .85), X_('#ff7a1c') * (gl * .80)[:, None]
+F.fn('cov', small); F.fn('pageb', lambda p, t, x, P, N: (lambda r: (mix(r[0], X_('#e2401c'), .45 * smooth(.1, .7, t)), *r[1:]))(page(p, t, x, P, N)))
 # wings: swept back and a little open, like a cloak in the wind
 K.wing((.085, .800, .150), (.235, .900, -.010), (.330, .985, .060), (.440, 1.050, -.060), pals=('page', 'pageb', 'cov'), prim=7, sec=6, Lp=.50, Ls=.36, w=.052, back=(.12, .10, -1), out=(.45, .55, -.85), arm=.030, face=(.45, .85, .1), cov=2)
 # crest: five long pages laid back by the wind
@@ -35,10 +38,12 @@ B('crest', 'head', h(0, .13, -.06))
 for k, (x9, y9, L_, up) in enumerate(((0, .16, .40, .62), (.35, .15, .36, .40), (.75, .10, .30, .16))): p, n = K.hit(h(0, .05, -.05), V(x9, 1, -.15), .3); K.leaf(p - n * .014, V(x9 * .35, up, -1), V(.75 if x9 == 0 else .9, .5, .1), L_, .046, 'page', 'crest', 'leaf', bend=.10, side=.18, fold=.15, mirror=x9 > 0)
 RG = np.random.default_rng(12)
 # body pages: three ordered rows over the back, small ones down the neck
-for r, (t0, L_, w) in enumerate(((.10, .20, .046), (.34, .24, .054), (.60, .25, .052), (.82, .22, .044))):
-    for a in np.radians((0, 34, 68, 102) if r % 2 == 0 else (17, 51, 85)): p, T, n = K.aim(K.bline, t0, a); K.leaf(p - n * .008, T + n * .16, n, L_, w, 'cov' if r == 0 else 'page', 'chest' if r == 0 else 'spine' if r < 3 else 'hips', 'feather', bend=.10, fold=.14, mirror=a > .01, m=8)
-for r, t0 in enumerate(np.linspace(.12, .86, 6)):
+for r, (t0, L_, w) in enumerate(((.04, .15, .040), (.20, .19, .046), (.36, .22, .050), (.52, .24, .052), (.68, .25, .052), (.84, .24, .046))):
+    for a in np.radians((0, 34, 68, 102, 136) if r % 2 == 0 else (17, 51, 85, 119)): p, T, n = K.aim(K.bline, t0, a); K.leaf(p - n * .008, T + n * .16, n, L_, w, 'cov' if r < 2 else 'page', 'chest' if r < 2 else 'spine' if r < 4 else 'hips', 'feather', bend=.10, fold=.14, mirror=a > .01, m=8)
+for r, t0 in enumerate(np.linspace(.08, .92, 10)):
     for a in np.radians((0, 40, 80, 120) if r % 2 == 0 else (20, 60, 100, 140)): p, T, n = K.aim(NL, t0, a, .3); K.leaf(p - n * .006, -T + n * .14, n, .105 - .035 * t0, .028 - .008 * t0, 'cov', 'chest' if t0 < .27 else 'neck' if t0 < .6 else 'neck2', 'feather', bend=.08, fold=.14, mirror=a > .01, m=6)
+for i, z in enumerate(np.linspace(0., 1., 4)):      # trousers of pages on the thighs
+    for a in np.radians((20, 65, 110, 155, 200, 245) if i % 2 else (42, 87, 132, 177, 222)): o = lerp(V(.080, .690, -.040), V(.120, .540, .095), z); p, n = K.hit(o, V(np.cos(a), .1, np.sin(a)), .3); K.leaf(p - n * .006, V(0, -1, .15) + n * .22, n, .135, .032, 'cov', 'baR', 'feather', bend=.08, fold=.14, m=6)
 # ================= the tail: one stroke of the pen, drawn from the hip into the air
 TP = catmull([V(0, .690, -.24), V(.02, .690, -.48), V(.08, .660, -.80), V(.20, .720, -1.14), V(.30, .960, -1.40), V(.28, 1.300, -1.42), V(.14, 1.560, -1.18), V(.0, 1.640, -.84), V(-.10, 1.560, -.52)], 72); TT = unit3(np.gradient(TP, axis=0)); TW = np.interp(np.linspace(0, 1, 72), [0, .07, .20, .36, .50, .62, .78, .92, 1], [.020, .034, .085, .120, .070, .060, .110, .050, .003]); p_ = 'hips'; TN = 9
 for i in range(TN): p_ = B(f'tail{i}', p_, TP[int(i / TN * 71)])
@@ -58,7 +63,7 @@ K.pal('claw', ['#4a2420', '#2c1820'], rough=.5); K.claw(.9)
 # ================= paint
 def armour(A, N, q, P): return smooth(.42, .30, A[:, 1]), ramp(['#c89058', '#e8bd86'], smooth(-.4, .8, N[:, 2])), 0.
 def seams(A, N, q, P): l, i, ed = cracks(P * V(1, .7, 1), .045, 5, .5, .05); return smooth(.13, .04, ed) * smooth(.46, .36, A[:, 1]), ramp(['#ffb03c', '#ff5a18'], smooth(.05, .4, A[:, 1])), .7
-K.coat('#f29a48', '#ffe2b4', '#fff4de', tex='feather', size=.028, relief=.6, rough=.86, tone=.15, gap=.24, bellyw=.35, mouthc='#5a1a20', marks=[
+K.coat('#e8702c', '#ffb868', '#ffe2ae', tex='feather', size=.028, relief=.6, rough=.86, tone=.15, gap=.24, bellyw=.35, mouthc='#5a1a20', marks=[
     K.m_region('#ff8a3a', (0, .62, -.06), (.16, .10, .20), .5), armour, seams, K.m_head('#e2581f', (0, .15, -.02), (.10, .10, .22), .4), K.m_head('#fff6e4', (.08, -.09, .10), (.12, .06, .14), .4),
     K.m_line('#22b8b0', [(.080, .035, .19), (.150, .005, .08), (.165, -.005, -.05), (.140, -.030, -.20)], .030, .35, head=True), K.m_line('#a82a1c', [(.10, .085, .17), (.155, .075, .04), (.150, .050, -.12)], .016, head=True)])
 K.pose = dict(root=[.0, -.30, 0], hips=[.02, 0, .06], chest=[-.02, .06, 0], neck=[-.04, .08, 0], neck2=[0, .10, 0], head=[.02, .14, .06], baR=[-.95, 0, .02], bbR=[.35, 0, 0], bcR=[.10, 0, 0], baL=[.62, 0, 0], bbL=[.42, 0, 0], bcL=[.35, 0, 0], waR=[0, .05, .10], waL=[0, -.05, .05], crest=[-.05, 0, 0])

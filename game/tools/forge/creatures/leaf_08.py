@@ -37,9 +37,9 @@ b.ell('head', hc, [.50, .46, .52], .12); b.ell('head', M(.17, -.12, .38), [.25, 
 b.cap('head', M(.20, .23, .30), M(.40, .17, .10), .085, .075, .10); b.cut('head', M(.075, .10, .630), [.034, .026, .05], .015); K.nz = .55; K.mouth(-.225, .24, .52, .006, .17, 3.); K.nos = [M(.075, .10, .64)]
 def eyepaint(x, y):
     S = x.shape; ix, iy, ir = -.02, .0, .94; dx, dy = x - ix, y - iy; r = np.hypot(dx, dy) / ir; an = np.arctan2(dy, dx); st = (noise3(np.stack([np.cos(an) * 5, np.sin(an) * 5, r * 1.2], 2).reshape(-1, 3), 3., 3) - .5).reshape(S)
-    C = ramp(['#ffe9a0', '#e8b84a', '#8a9a3a', '#1f5a4a', '#0a201e'], np.clip((r.ravel() - .40) / .58 + .14 * st.ravel(), 0, 1)).reshape(*S, 3); C = mix(C, hexc('#081412'), smooth(.52, .47, r)); E = C * (.22 * smooth(.48, .58, r) * smooth(1., .8, r) * smooth(.4, -.6, y))[..., None]
-    return alive(C, E, x, y, iris=(ix, iy, ir), pupil=(.49, .49), calm=.35, glow=.6, top=.5, light=(-.28, .30))
-K.eyeball((.33, .085, .20), (.84, .10, .52), 6, .082, 1.40, [(-1.02, -.08), (-.72, .30), (-.15, .44), (.45, .42), (1.00, .16), (.95, -.28), (.42, -.60), (-.24, -.64), (-.80, -.42)], sink=-.002, hollow=(1.6, 1.5, .8), lift=.38, rim=(.0090, .0140), paint=eyepaint)
+    C = ramp(['#8a6a2a', '#5a4a22', '#24382a', '#0e2622', '#061412'], np.clip((r.ravel() - .40) / .58 + .14 * st.ravel(), 0, 1)).reshape(*S, 3); C = mix(C, hexc('#081412'), smooth(.64, .58, r)); E = C * (.22 * smooth(.48, .58, r) * smooth(1., .8, r) * smooth(.4, -.6, y))[..., None]
+    return alive(C, E, x, y, iris=(ix, iy, ir), pupil=(.62, .62), calm=.35, glow=.6, top=.5, light=(-.28, .30))
+K.eyeball((.33, .085, .20), (.84, .10, .52), 6, .070, 1.40, [(-1.0, .0), (-.72, .52), (-.12, .74), (.50, .64), (.98, .14), (.86, -.42), (.38, -.76), (-.26, -.78), (-.80, -.46)], sink=-.002, hollow=(1.6, 1.5, .8), lift=.38, rim=(.0090, .0140), paint=eyepaint)
 K.freeze()
 top = lambda x, z: K.hit(V(x * .3, Y0, z), V(x * .9, 1, 0), 1.6)
 # ---- lily pads: real discs with a notch, a turned-up rim and a red underside
@@ -71,8 +71,8 @@ for x, z, L in ((.70, .98, .36), (.98, -.05, .30), (.66, -1.02, .30)):          
 # ---- stems run down through the water along its flanks and hang out below as roots
 for i, (z, dz, dr) in enumerate(((1.02, -.30, .55), (.62, -.42, .85), (.22, -.38, 1.05), (-.16, -.40, .80), (-.52, -.36, .95), (-.90, -.30, .60), (-1.25, -.24, .42))):
     Q_ = []
-    for q in np.linspace(0, 1, 12): a = lerp(.85, 2.85, q); p, n = K.hit(V(0, Y0, z + dz * q ** 1.4 + .05 * np.sin(q * 8 + i)), V(np.sin(a), np.cos(a), 0), 1.6); Q_.append(p + n * .006)
-    E_ = Q_[-1]; Q_ += [E_ + V(.02, -dr * .35, -.10), E_ + V(-.02, -dr * .7, -.26), E_ + V(.03, -dr, -.46)]; K.tube(Q_, [.022, .020, .018, .016, .013, .010, .006, .002], 'root', bz(z), 34, 6, True)
+    for q in np.linspace(0, 1, 4): a = lerp(2.45, 2.85, q); p, n = K.hit(V(0, Y0, z + dz * q ** 1.4 + .05 * np.sin(q * 8 + i)), V(np.sin(a), np.cos(a), 0), 1.6); Q_.append(p + n * .006)
+    E_ = Q_[-1]; Q_ += [E_ + V(.02, -dr * .35, -.10), E_ + V(-.02, -dr * .7, -.26), E_ + V(.03, -dr, -.46)]; K.tube(Q_, [.010, .022, .020, .018, .016, .013, .010, .006, .002], 'root', bz(z), 34, 6, True)
     for s_, L in ((-1, .34), (1, .26)): K.tube([E_, E_ + V(.10 * s_, -dr * .25, -.05), E_ + V(.15 * s_, -dr * .5, -.20)], [.012, .008, .001], 'root', bz(z), 10, 5, True)
 for x, y, z, r_ in ((.35, .60, .75, .050), (.10, .46, -.30, .040), (.55, .72, -.85, .045), (1.18, .44, .50, .036), (.22, .30, .30, .028)): K.orb(V(x, y, z), (r_, r_ * 1.45, r_), 'drop', B(f'drop{len(K.parts)}', 'spine', V(x, y, z)), (0, 1, 0), 9, 12, True, prof=[.55, .95, 1., .62, .16])
 # ---- whiskers of reed

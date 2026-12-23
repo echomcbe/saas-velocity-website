@@ -22,6 +22,8 @@ for n, P, par in (('f', FL, 'chest'), ('b', BL, 'hips')):
 # head: a high double brow, deep temples, heavy cheeks; the trunk rolls in, up and round its ring
 K._e('head', (0, .10, -.06), (.27, .27, .28), .08); K._e('head', (.11, .27, -.02), (.14, .13, .17), .08); K._e('head', (0, .02, .18), (.17, .22, .17), .08); K._e('head', (.15, -.12, .10), (.11, .17, .15), .07); K._c('head', (.10, -.13, .20), (.14, -.21, .33), .085, .070, .05); K._e('jaw', (0, -.27, .13), (.095, .080, .16), .05); K.nz = .36; K.nos = []
 TR = [(0, .02, .26), (0, -.20, .43), (0, -.48, .50), (0, -.76, .52), (0, -.98, .62), (0, -1.05, .82), (0, -.92, .98), (0, -.74, .96), (0, -.68, .82)]; K.trunk(TR, (.150, .128, .108, .094, .082, .072, .062, .052, .044), nb=8)
+for i, q in enumerate(((0, .37, -.12), (0, .345, .02), (0, .27, .13), (0, .18, .20), (0, .07, .27))): b.cut('head', h(*q), V(.050, .045, .085) * H, .035 * H)
+for z in np.linspace(.86, -.05, 9): q_, n_ = K.hit(V(0, 1.42, z), V(0, 1, 0), 1.); b.cut('neck' if z > .80 else 'chest' if z > .25 else 'spine', q_ + V(0, .015, 0), V(.105, .055, .10), .04)
 K.mouth(-.225, .06, .30, .012, .16, -6.)
 K.freeze(); ED = unit(V(.86, .06, .50)); p, n = K.hit(h(0, .055, .155), ED, .6); EO = (p - hc) / H
 R_ = np.stack([unit(np.cross(V(0, 1, 0), ED)), np.cross(ED, unit(np.cross(V(0, 1, 0), ED))), ED], 1); b.cut('head', h(*(EO + ED * .010)), V(.056, .042, .020) * H, .020 * H, R_); b.ell('head', h(*(EO - ED * .028)), V(.054, .040, .033) * H, .010 * H); b.ell('head', h(*(EO + V(0, .052, -.005))), V(.060, .024, .080) * H, .03 * H, rot(4, 24, -10))
@@ -37,17 +39,36 @@ def wallst(P, N, x):
     i = np.floor(x / 2 + 1e-4); u = np.clip(x - 2 * i, 0, 1); c, hm, j = strata(P, N); g = noise3(P, 40., 2) - .5; ed = smooth(.30, .02, u + .3 * g); c = c * (1 + .22 * (h01(i, 3) - .5))[:, None]; c = mix(c, X('#ffd8a8'), ed * .4); m = smooth(.62, .85, N[:, 1] + .5 * g) * smooth(1.2, 1.5, P[:, 1]); c = mix(c, ramp(['#2f6a4a', '#7ab05a', '#d0dc80'], np.clip(.5 + g * 1.6, 0, 1)), m * .55); return c, hm * .5, np.full(len(P), .88), 0 * c
 raw = stone(['#a8586a', '#f0c0a0', '#fff0dc', '#ffffff'], 6., .5, .6, .7, rim='#ffffff', strata=((.2, 1, .1), .05, ['#e89a7a', '#fff0dc', '#c8708a', '#ffe0b8'], .45), seed=4)
 inarch = lambda P, m=1.0: (np.linalg.norm((P - AC) / (AS + V(0, .05, .05) * m) * V(0, 1, 1), axis=1) < 1.05 * m)
-P, N, r = K.seeds((0, .80, -1.10), (.62, 2.0, .98), lambda P: .155 + .05 * noise3(P, 2., 2), lambda P, N: (P[:, 1] > .92) & ~inarch(P) & (N[:, 0] + np.maximum(N[:, 1], 0) > .30) & (np.abs(P[:, 0]) > .10 * (P[:, 1] > 1.6)) & (P[:, 2] < .80), seed=5); print('blocks', len(P)); TOPS = K.mosaic(P, N, r, wallst, lambda p: 'chest' if p[2] > .30 else 'spine' if p[2] > -.42 else 'hips', thick=lambda P, N: .045 + .050 * h01(np.round(P[:, 1] / .15), 3), gap=.012, bevel=.12, tilt=.10, sink=.03, most=1.0, seed=3)
+P, N, r = K.seeds((0, .80, -1.10), (.62, 2.0, .98), lambda P: .155 + .05 * noise3(P, 2., 2), lambda P, N: (P[:, 1] > .92) & ~inarch(P) & (N[:, 0] + np.maximum(N[:, 1], 0) > .30) & (np.abs(P[:, 0]) > .10 * (P[:, 1] > 1.6)) & (P[:, 2] < .80), seed=5); print('blocks', len(P)); TOPS = K.mosaic(P, N, r, wallst, lambda p: 'chest' if p[2] > .30 else 'spine' if p[2] > -.42 else 'hips', thick=lambda P, N: .045 + .050 * h01(np.round(P[:, 1] / .15), 3), gap=.004, bevel=.07, tilt=.05, sink=.045, most=1.05, seed=3)
 MES = []
 for i, (x, z, ht, rad) in enumerate(((.25, .42, .34, .13), (.27, .10, .25, .12), (.24, -.22, .46, .15), (.23, -.55, .30, .13), (.17, -.80, .20, .10), (.36, .26, .14, .08), (.35, -.40, .17, .08))):
     for sx in (1, -1):
         hh = ht * (1. if sx > 0 else (.72 if i % 2 else 1.18)); q, n = K.hit(V(x * sx * .7, 1.30, z + .06 * (sx < 0)), V(sx * .25, 1, 0), 1.); bn_ = 'chest' if z > .30 else 'spine' if z > -.42 else 'hips'; MES.append((K.crag(q - V(0, .07, 0), [(0, rad * 1.45), (hh * .18, rad * 1.22), (hh * .26, rad * .98), (hh * .52, rad * .92), (hh * .58, rad * .78), (hh * .93, rad * .74), (hh, rad * .66)], 9, 60 + i * 2 + (sx > 0), wallst, bn_), bn_))
 for i, a in enumerate(np.linspace(.06, .94, 11)):      # voussoirs: the arch is framed with standing stones, inside and out
     q = np.pi * a; p0 = AC + V(0, np.sin(q) * (AS[1] + .035), -np.cos(q) * (AS[2] + .035)); o_, n_ = K.hit(p0 + V(.9, 0, 0), V(-1, 0, 0), 1.2) if False else (p0 + V(.40 + .02 * (i % 2), 0, 0), V(1, 0, 0)); K.poly_slab(np.array([(-.055, -.045), (.055, -.045), (.062, .050), (-.062, .050)]) * (1.05 if i % 2 else .92), -.10, .045 + .014 * (i % 3), wallst, 'spine', True, frame=np.stack([V(0, np.cos(q), np.sin(q)), V(1, 0, 0), V(0, np.sin(q), -np.cos(q))], 1), o=o_, bevel=.12, jag=.004, seed=i)
-# ================================================================ ears: two broken slabs of layered sandstone
+# ledges: the hard layers stand out from the soft ones as broken rims, on the legs, breast and haunches
+rg = np.random.default_rng(21)
+def ledge(c, ax, bone, n, out, th, a0=0., a1=360., seed=0, rough=.35, far=.9, mirror=True):
+    R = align(ax, (0, 0, 1)); g = np.random.default_rng(seed); st = np.radians(a1 - a0) / n
+    for i in range(n):
+        if g.uniform() < rough * .45: continue      # here the rim has fallen off
+        aa = np.radians(a0) + st * (i + np.linspace(.02, .98, 4)); P_ = []
+        for a in aa: d = R[:, 0] * np.cos(a) + R[:, 2] * np.sin(a); q, nn = K.hit(V(*c), d, far); P_.append((q, d))
+        o_ = out * g.uniform(.55, 1.25); t_ = th * g.uniform(.8, 1.2); inn = [q - d * .045 for q, d in P_]; ou = [q + d * o_ * (1 if 0 < k < 3 else .8) * g.uniform(.85, 1.1) for k, (q, d) in enumerate(P_)]; U = R[:, 1]; bv = min(.35 * t_, .012)
+        lo = inn + ou[::-1]; ctr = np.mean(lo, 0); rows = [np.array(lo) - U * t_ * .5, np.array(lo) + U * (t_ * .5 - bv), np.array([ctr + (z - ctr) * (1 - bv * 1.2 / max(.03, np.linalg.norm(z - ctr))) for z in lo]) + U * t_ * .5]; k = 8; v = np.vstack(rows + [ctr[None] - U * t_ * .5, ctr[None] + U * t_ * .5]); f = [t for l in (0, 1) for j in range(k) for t in ([l * k + j, l * k + (j + 1) % k, (l + 1) * k + j], [l * k + (j + 1) % k, (l + 1) * k + (j + 1) % k, (l + 1) * k + j])] + [[24, (j + 1) % k, j] for j in range(k)] + [[25, 16 + j, 16 + (j + 1) % k] for j in range(k)]
+        K.put(v, ek.outer(v, np.array(f), ctr), np.r_[np.full(8, .3), np.full(8, .05), np.full(8, .12), .9, .95], wallst, bone, mirror)
+for bn, P, ys in (('f', FL, (.24, .335, .455, .54, .70, .83, .92)), ('b', BL, (.25, .35, .43, .58, .68, .80, .93))):
+    for i, y in enumerate(ys): t = np.clip((P[0][1] - y) / (P[0][1] - P[2][1]), 0, 1); c = lerp(P[0], P[1], np.clip((P[0][1] - y) / (P[0][1] - P[1][1]), 0, 1)) if y > P[1][1] else lerp(P[1], P[2], (P[1][1] - y) / (P[1][1] - P[2][1])); ledge(c, (.05 * np.sin(i * 2), 1, .05 * np.cos(i * 3)), bn + ('aR' if y > P[1][1] + .02 else 'bR'), 7, (.018, .034, .022, .040)[i % 4], (.030, .044, .022, .052)[i % 4], seed=i * 7 + (bn == 'b') * 50, far=.42)
+# ================================================================ ears: thin sheets of weathered sandstone, layers running through, the rim broken
 EA = h(.215, .16, -.14); K.pair('ear', 'head', EA)
-EQ = np.array([(.0, .30), (.30, .44), (.62, .36), (.74, .06), (.66, -.30), (.44, -.62), (.22, -.70), (.10, -.36), (-.02, -.08)]) * H; eo_ = unit(V(.90, .0, -.42)); en = unit(V(.42, .05, .90)); EF = np.stack([eo_, en, np.cross(eo_, en)], 1); EF[:, 2] *= np.sign(EF[1, 2])
-for i, (k, y0, y1) in enumerate(((1., -.040, -.008), (.86, -.006, .022), (.66, .024, .046))): q = EQ * k + V(.02, .02) * i * H * .6; q = q + np.random.default_rng(i).uniform(-.02, .02, q.shape); K.poly_slab(q, y0, y1, wallst, 'earR', True, frame=EF, o=EA, bevel=.05, jag=.006, seed=i)
+eo_ = unit(V(.90, .0, -.42)); en = unit(V(.42, .05, .90)); EF = np.stack([eo_, en, np.cross(eo_, en)], 1); EF[:, 2] *= np.sign(EF[1, 2]); RIM = catmull([V(.0, .28, 0), V(.22, .42, 0), V(.52, .42, 0), (.74, .22, 0), V(.80, -.10, 0), V(.68, -.42, 0), V(.46, -.70, 0), V(.24, -.80, 0), V(.12, -.52, 0), V(.0, -.14, 0)], 58)[:, :2] * H; g = np.random.default_rng(5); no_ = noise3(np.c_[np.arange(58) * .23, np.zeros(58), np.zeros(58)], 1., 2) - .5; RIM = RIM - (RIM - V(.05, -.05) * H) * (np.maximum(no_, 0) * .55 + .05 * (np.arange(58) % 5 == 2) + .03 * g.uniform(size=58))[:, None]
+def earp(P, N, x):      # layers of the sheet: soft ones are worn back, hard ones stand
+    A = absx(P); q = (A - EA) @ EF; w = noise3(A, 3., 3) - .5; y = q[:, 2] + .06 * w + .10 * q[:, 0] + 2.; i = np.clip(np.searchsorted(LV, y * 1.6 % 3.6), 1, 78); g = noise3(A @ EF * V(2, 2, 14), 5., 3) - .5; c = BW[(h01(i, 2) * 997).astype(int) % len(BW)] * (1.05 + .7 * g)[:, None]; r_ = np.linalg.norm(q[:, [0, 2]], axis=1) / (.75 * H); c = mix(c, X('#ffd2a0'), smooth(.55, 1., x) * .55); c = mix(c, X('#6a2a50'), smooth(.45, .05, r_) * .5); th = smooth(.4, 1., r_); return c, .016 * (h01(i, 5) - .5) + .008 * g, np.full(len(P), .9), X('#ff8a4a') * (.10 * th)[:, None]
+nr = 9; vv, xs = [], []
+for sg in (1, -1):
+    for k in np.linspace(0, 1, nr): q = V(.05, -.05) * H + (RIM - V(.05, -.05) * H) * k; bend = .10 * H * np.sin(np.clip(q[:, 0] / (.8 * H), 0, 1) * 2.6) + .045 * H * np.sin(q[:, 1] / H * 7 + 1) * k ** 2; vv.append(EA + q[:, :1] * EF[:, 0] + q[:, 1:] * EF[:, 2] + EF[:, 1] * (bend + sg * lerp(.030, .009, k))[:, None]); xs.append(np.full(58, k))
+vv = np.vstack(vv); f = np.array([t for s_ in (0, 1) for i in range(nr - 1) for j in range(58) for t in ((lambda a, b_, c, d: ([a, b_, c], [b_, d, c]) if s_ else ([a, c, b_], [b_, c, d]))(*(s_ * nr * 58 + z for z in (i * 58 + j, i * 58 + (j + 1) % 58, (i + 1) * 58 + j, (i + 1) * 58 + (j + 1) % 58))))] + [t for j in range(58) for t in ((lambda a, b_, c, d: ([a, b_, c], [b_, d, c]))((nr - 1) * 58 + j, (nr - 1) * 58 + (j + 1) % 58, (2 * nr - 1) * 58 + j, (2 * nr - 1) * 58 + (j + 1) % 58))]); nn = np.cross(vv[f[60, 1]] - vv[f[60, 0]], vv[f[60, 2]] - vv[f[60, 0]]); f = f if nn @ EF[:, 1] > 0 else f[:, ::-1]; K.put(vv, f, np.concatenate(xs), earp, 'earR', True, hard=False)
+for i, (dx, dy, dz, w_) in enumerate(((-.01, .066, .012, .125), (.02, .100, -.02, .150))): q = EO + V(dx, dy, dz); K.poly_slab(irregular(7, w_ * H, 30 + i, .22, (1.25, .70)), -.03 * H, .022 * H, wallst, 'head', True, frame=align(unit(V(.10, 1, .12)), ED), o=h(*q) - ED * .035 * H, bevel=.2, jag=.004, seed=i)      # the ledge that shades the eye
 # ================================================================ tusks: raw stone, three pieces each
 TP = catmull([h(.135, -.20, .30), h(.185, -.36, .50), h(.200, -.38, .78), h(.150, -.22, 1.04)], 13)
 for i, (a, c, r_) in enumerate(((0, 5, .056), (4, 9, .048), (8, 12, .036))): d = TP[c] - TP[a]; K.shard(TP[a] - unit(d) * .03, d, np.linalg.norm(d) * 1.22, r_, raw, 'head', True, sides=6, seed=20 + i, point=.30 if i < 2 else .75, base=.9)
@@ -75,17 +96,20 @@ for i, (dz, w0, w1) in enumerate(((0, .10, .15), (.12, .035, .06), (-.13, .04, .
 # ================================================================ little trees on the shelves
 def leafp(P, N, x): g = noise3(P, 60., 2) - .5; return ramp(['#1f4a3a', '#3f8a52', '#a8cc6a'], np.clip(.45 + .4 * N[:, 1] + .8 * g, 0, 1)), .002 * g, np.full(len(P), .9), np.zeros((len(P), 3))
 for i, (t_, bn_) in enumerate(MES): K.wood(t_, 4, bn_, .085, .05, 30 + i, needles, lambda P, N: P[:, 1] > t_[..., 1].min() + .1 * np.ptp(t_[..., 1]))
+tp, td = h(*TR[-1]), unit(V(*TR[-1]) - V(*TR[-2])); t = np.linspace(0, 1, 20); PF = np.array([tp + td * (.05 + .10 * a) + V(0, .06 * a - .95 * a * a, .02 * a) for a in t])      # and off the tip it falls free, two strands that thin out
+for sx, w_ in ((.0, .030), (.018, .016)):
+    u = np.linspace(-1, 1, 7); WF = w_ * (.6 + .9 * t) * np.clip((1 - t) / .3, 0, 1) ** .6; v = np.array([p + V(1, 0, .2) * w * q + V(sx * a, 0, 0) + V(0, 0, .4) * w * (1 - q * q) for p, w, a in zip(PF, WF, t) for q in u]); f = np.array([z for r_ in range(19) for c_ in range(6) for z in ([r_ * 7 + c_, r_ * 7 + c_ + 1, (r_ + 1) * 7 + c_], [r_ * 7 + c_ + 1, (r_ + 1) * 7 + c_ + 1, (r_ + 1) * 7 + c_])]); K.glass(np.vstack([v, v - V(0, 0, .004)]), np.vstack([f, f[:, ::-1] + len(v)]), np.tile(1 - np.abs(u), 40), fall, 'trunk7', hard=False)
 # ================================================================ painting
 eo = V(*EO)
 def skin(A, N, q, P):
     c, hm, j = strata(A, N); ia = smooth(1.12, 1.0, np.linalg.norm((A - AC) / AS * V(0, 1, 1), axis=1)) * (np.abs(A[:, 0]) < .42); c = mix(c, c * .75 + X('#2fc8c0') * .22, ia); return np.ones(len(A)), c, .06 * ia
 K.pal('claw', ['#8a4a5a', '#f0c8a8', '#fff0dc'], rough=.7)
-K.coat('#d8785a', '#c8603e', '#8a4070', tex='rock', size=.06, relief=1.2, tone=.18, gap=.4, mouthc='#5a2038', rough=.88, marks=[skin, K.m_line('#5a2038', [eo + V(-.02, -.042, .01), eo + V(.012, -.055, -.05), eo + V(.02, -.03, -.10)], .009, head=True), K.m_line('#5a2038', [eo + V(-.02, .042, .01), eo + V(.015, .052, -.05), eo + V(.03, .02, -.11)], .009, head=True)])
+K.coat('#d8785a', '#c8603e', '#8a4070', tex='smooth', size=.06, relief=.6, tone=.05, gap=.0, mouthc='#5a2038', rough=.88, marks=[skin, K.m_head('#4a1c34', eo, (.085, .062, .09), .4)])
 for bn, P in (('fcR', FL), ('bcR', BL)):
     for a in np.linspace(-1., 1., 5): K.shard(P[2] + V(np.sin(a) * .222, -.118, .02 + np.cos(a) * .222), V(np.sin(a), -.2, np.cos(a)), .055, .038, raw, bn, True, sides=5, seed=int(a * 9 + 20), flat=.75)
 # ================================================================ pose: it walks, slowly, and has just turned its head
 D = np.radians
-K.pose = {'neck': [D(2), D(10), 0], 'head': [D(3), D(14), D(-3)], 'earR': [0, D(-8), D(4)], 'earL': [0, D(-14), D(-6)], 'faR': [D(-16), 0, 0], 'fbR': [D(14), 0, 0], 'fcR': [D(2), 0, 0], 'faL': [D(12), 0, 0], 'fbL': [D(-3), 0, 0], 'fcL': [D(-9), 0, 0], 'baR': [D(12), 0, 0], 'bbR': [D(2), 0, 0], 'bcR': [D(-14), 0, 0], 'baL': [D(-12), 0, 0], 'bbL': [D(10), 0, 0], 'bcL': [D(2), 0, 0], 'tail1': [0, D(-10), D(6)]}
+K.pose = {'hips': [0, 0, D(-3)], 'chest': [0, D(4), D(2)], 'neck': [D(2), D(10), 0], 'head': [D(3), D(12), D(-5)], 'earR': [0, D(-10), D(4)], 'earL': [0, D(-16), D(-6)], 'trunk1': [0, D(6), D(5)], 'trunk2': [0, D(6), D(7)], 'trunk3': [0, D(4), D(7)], 'faR': [D(6), 0, D(2)], 'fbR': [D(-2), 0, 0], 'fcR': [D(-4), 0, 0], 'faL': [D(-34), 0, D(3)], 'fbL': [D(52), 0, 0], 'fcL': [D(18), 0, 0], 'baR': [D(-12), 0, 0], 'bbR': [D(10), 0, 0], 'bcR': [D(2), 0, 0], 'baL': [D(14), 0, 0], 'bbL': [D(2), 0, 0], 'bcL': [D(-16), 0, 0], 'tail1': [0, D(-10), D(6)]}
 from wonder import wonder
 wonder(K, trace='ripples', power='spine', reach=.5)
 K.save(res=.0095, tris=40000)

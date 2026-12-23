@@ -11,7 +11,7 @@ import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 from ice_a_kit import *
 K = Frost('ice_08'); S = K.film; b = K.b; B = b.bone; rg = np.random.default_rng(8); tn = K.tint
 tn('cov', ['#7f8cf0', '#cfe0ff', '#ffffff'], barbs=.25, under=.30, edgec='#ffffff'); tn('cov2', ['#b9c6fa', '#ffffff', '#ffffff'], barbs=.2, under=.28); tn('arm', ['#dfe8ff', '#ffffff'])
-tn('ice', ['#6f8cf2', '#a9d4ff', '#eafaff', '#ffffff'], glow=(.06, .40), rough=.4); tn('ice2', ['#4a3fc4', '#8a86f4', '#cfe6ff'], glow=(.03, .25), rough=.4); tn('beak', ['#4f63e6', '#2f36c0', '#1c1a86'], rough=.45); tn('g0', ['#e9cd7e', '#f6e2a4', '#fdf3d2'], barbs=.2, under=.10, glow=(.12, .10)); tn('g1', ['#f3e4b8', '#fdf6de', '#ffffff'], barbs=.2, under=.08, glow=(.10, .08)); tn('v0', ['#e9dff0', '#fdf2cf', '#fffdf6'], barbs=.2, under=.08, glow=(.12, .06)); tn('v1', ['#dfe5ff', '#fbfcff', '#ffffff'], barbs=.2, under=.20, glow=(.04, .04)); tn('v2', ['#8f9cf0', '#dbe5ff', '#ffffff'], barbs=.25, under=.25); tn('v3', ['#5a55d8', '#9fb0fa', '#eef4ff'], barbs=.25, under=.25); tn('claw', ['#4a3a90', '#1c1440'], rough=.45); tn('lid', ['#cdb374', '#ecd9a2', '#f8ecc6', '#fcf5de'])
+tn('ice', ['#6f8cf2', '#a9d4ff', '#eafaff', '#ffffff'], glow=(.06, .40), rough=.4); tn('ice2', ['#4a3fc4', '#8a86f4', '#cfe6ff'], glow=(.03, .25), rough=.4); tn('beak', ['#4f63e6', '#2f36c0', '#1c1a86'], rough=.45); tn('g0', ['#e9cd7e', '#f6e2a4', '#fdf3d2'], barbs=.2, under=.10, glow=(.12, .10)); tn('g1', ['#f3e4b8', '#fdf6de', '#ffffff'], barbs=.2, under=.08, glow=(.10, .08)); tn('v0', ['#e9dff0', '#fdf2cf', '#fffdf6'], barbs=.2, under=.08, glow=(.12, .06)); tn('v1', ['#dfe5ff', '#fbfcff', '#ffffff'], barbs=.2, under=.20, glow=(.04, .04)); tn('v2', ['#8f9cf0', '#dbe5ff', '#ffffff'], barbs=.25, under=.25); tn('v3', ['#5a55d8', '#9fb0fa', '#eef4ff'], barbs=.25, under=.25); tn('claw', ['#4a3a90', '#1c1440'], rough=.45); tn('lid', ['#e2cd98', '#f4e6bd', '#fbf3da', '#fdf9ec'])
 YAW = -.60; AZ = rad(30); r_, f_ = V(np.cos(AZ), 0, -np.sin(AZ)), V(np.sin(AZ), 0, np.cos(AZ)); cy, sy = np.cos(-YAW), np.sin(-YAW)
 def I(x, y, z): w = r_ * x + Y_ * y + f_ * z; return V(cy * w[0] + sy * w[2], w[1], -sy * w[0] + cy * w[2])      # picture frame (right, up, near) -> model before the body is turned
 WD = unit(I(1, .10, -.10) - I(0, 0, 0))
@@ -69,7 +69,7 @@ def wing(sd, pts, dirs, lens, near):
         for i in range(n_):
             u = lerp(.03, .99, (i + rg.uniform(.2, .8)) / n_)
             if near and nme == 'deep' and u > .62: continue
-            d = unit(DV(u) + tg(u) * (da0 + rg.normal(0, .05))); sail(nme, at(u) + nrm(u) * off + d * back, d, LV(u) * kl * rg.uniform(.86, 1.14), w * rg.uniform(.85, 1.15), tg(u), wb(u), bend=(.12, .95), up=rg.uniform(-.10, .10))
+            d = unit(DV(u) + tg(u) * (da0 + rg.normal(0, .05))); sail(nme, at(u) + nrm(u) * off + d * back, d, LV(u) * kl * (rg.uniform(.95, 1.05) if near else rg.uniform(.86, 1.14)), w * rg.uniform(.85, 1.15), tg(u), wb(u), bend=(.12, .95), up=rg.uniform(-.10, .10))
     for k, (n_, L, w, pl, off) in enumerate(((9, .30, .052, 'cov', .066), (9, .20, .044, 'cov2', .078))):
         for sg in (1, -1):
             for i in range(n_): u = lerp(.0, .34, (i + .5 * (k % 2)) / (n_ - .5)); n = nrm(u) * sg; K.quill(at(u) + n * off * lerp(1., .5, u), unit(DV(u) + tg(u) * .12), n, L * rg.uniform(.9, 1.1) * lerp(1, .8, u), w, pl, wb(u), 'shard', bend=-.10, camber=.25, m=8, nx=3, mirror=False)
@@ -90,6 +90,13 @@ for i in range(7): a = TAU * i / 7; o = X_ * np.sin(a) + Y_ * np.cos(a); sail(('
 for i in range(6): p = I(lerp(.5, 1.5, i / 5.), lerp(.85, 2.1, (i * .618) % 1), lerp(.5, -.8, (i * .38) % 1)); S.ribbon('mist', wind(p, WD, 1.15, wob=.14), Y_, .16, f'veil{i % 2}', n=5, cup=.2, wave=.15, ph=i)
 K.lay()
 for i in range(16): p = I(lerp(-.24, .35, i / 15.), lerp(1.46, .96, (i * .618) % 1), .46 + .05 * (i % 3)); sail(('white2', 'ultra', 'white')[i % 3], p, I(.6, -.5, .3), rg.uniform(.75, 1.15), .085, Y_, 'chest', bend=(.0, .6), wob=.14)      # its own snow blows across its breast
+for ei in (0, 1):      # small feathers lie in rings round each eye, pointing away from it
+    for k in range(7):
+        rk = E_['z'] * (1.16 + .17 * k); nk = 22 + 5 * k
+        for i in range(nk):
+            a = TAU * (i + .5 * (k % 2)) / nk; ex = (E_['u'] * np.cos(a) + E_['v'] * np.sin(a)); q = E_['c'] + E_['d'] * E_['R'] + ex * rk; m_ = V(1, 1, 1) if ei == 0 else V(-1, 1, 1); q, d = q * m_, ex * m_
+            if abs(q[0]) < .030 * H or (q[0] > 0) != (ei == 0): continue
+            p, n = K.snug(q, 5); g_ = V(d[0], d[1]) @ V(-.35, -.6) + (p[0] - hc)[:2] @ V(-1.2, -3.0) + rg.normal(0, .12); K.hug(p[0], d, n[0], lerp(.048, .075, k / 6.) * rg.uniform(.85, 1.2), .0125, 'g0' if g_ > .15 else 'g1', 'head', 'shard', .005, .008, .14, mirror=False, m=5, nx=3)
 for i in range(150):      # the edge of the moon: fine frost grows outward from it, needle by needle
     a = TAU * i / 150.; th = rad(57 + 2.5 * (i % 3)); U = V(np.sin(th) * np.cos(a), np.sin(th) * np.sin(a), np.cos(th)); p, n = K.rays(h(0, 0, -.02), U, .9); d = unit(V(U[0], U[1], .12)); K.quill(p[0] + n[0] * .006, d + n[0] * .12, n[0], (.15 if i % 7 == 0 else .10 if i % 3 == 0 else .065) * rg.uniform(.85, 1.2), .0085, 'ice', 'head', 'shard', camber=.5, m=6, nx=3, mirror=False)
 for i in range(96):      # a last bed of plumes closes the crease between head and storm

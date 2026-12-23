@@ -96,7 +96,7 @@ def wart(A, N, q, P):
 def coals(A, N, q, P):
     Q = np.c_[np.abs(q[:, 0]), q[:, 1:]]; near = np.max([np.exp(-(np.linalg.norm(Q - V(*c9), axis=1) / (r + .035)) ** 2) for c9, r in WART + [((.150, .165, .24), .050), ((.150, .02, .29), .02), ((.120, -.160, .50), .04), ((.150, -.160, .36), .04)]], axis=0); l, i, ed = cracks(P, .042, 8, .55, .05); g = smooth(.085, .015, ed) * smooth(.30, .75, near); return g, '#ff7048', .75
 def warm(A, N, q, P): return smooth(.62, .25, P[:, 1]) * .55 * (q[:, 2] < .2), '#c0506a', .05
-K.pal('claw', ['#2a1a22']); K.coat('#d3c7da', '#a897b8', '#7a5f8a', tex='powder', size=.040, relief=2.2, rough=.95, tone=.22, gap=.12, bellyw=.35, mouthc='#5a1a22', marks=[dune, warm, embers,
+K.pal('claw', ['#2a1a22']); K.coat('#d3c7da', '#a897b8', '#7a5f8a', tex='fur', size=.024, relief=.9, rough=.95, tone=.16, gap=.30, bellyw=.35, mouthc='#5a1a22', marks=[dune, warm, embers,
     coals, wart, K.m_head('#6e5880', (0, -.12, .66), (.18, .15, .30), .6), K.m_head('#4a3558', (0, -.118, .80), (.115, .095, .060), .3), K.m_head('#e9deea', (0, .16, .20), (.060, .20, .26), .4),
     lambda A, N, q, P: (on_r(P), mix(X_('#7f6c90'), X_('#cbbccf'), smooth(-.3, .8, N[:, 1])), .03), K.m_dots('#3a1420', [(.030, Y + .168, Z + .066)], .0075)])
 _h = b.__class__.__name__

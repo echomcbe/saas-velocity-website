@@ -27,12 +27,18 @@ for k, (n_, y0, y1, off, r0, pl) in enumerate(((58, 1.12, .035, -.02, .062, 'l2'
         y1_ = y1 + .05 * np.sin(a * 7 + k); t = np.linspace(0, 1, 13); C = np.array([tent(a + .10 * np.sin(q * 5 + a * 3) * q * .35, lerp(y0, y1_, q ** .92), off + .05 * q ** 3) for q in t]); K.rope(C, [.030, r0, r0 * 1.05, r0 * .8, .004], pl, bone_(a), seg=7, up=V(np.sin(a), .1, np.cos(a)), flat=.55)
 def bell(p, s, bn):
     pts = [p + V(0, .9, 0) * s, p + V(0, .75, 0) * s, p + V(0, .35, 0) * s, p - V(0, .25, 0) * s, p - V(0, .75, 0) * s, p - V(0, .90, 0) * s]; K.hard2(pts, np.array([.10, .34, .46, .52, .72, .86]) * s, 'bell', bn, mirror=False, n=16, seg=14); K.ball(p - V(0, .95, 0) * s, .30 * s, 'clap', bn, mirror=False) if not isinstance(K.ball, dict) else Beast.ball(K, p - V(0, .98, 0) * s, .30 * s, 'clap', bn, mirror=False)
-for n_, y, s, off in ((19, .34, .072, .10), (17, .86, .058, .13), (13, 1.34, .046, .13)):
+for n_, y, s, off in ((13, .36, .076, .10), (11, .88, .060, .13), (7, 1.34, .048, .13)):
     for i in range(n_):
-        a = TAU * (i + .5) / n_; bell(tent(a, y, off) + V(0, .03 * np.sin(i * 2.4), 0), s, bone_(a)) if np.cos(a) < .86 or y < .6 else None
+        a = TAU * (i + .5 + .28 * np.sin(i * 5.3 + y * 9)) / n_; bell(tent(a, y + .13 * np.sin(i * 2.4 + y * 7), off), s * (1 + .28 * np.sin(i * 3.7 + y)), bone_(a)) if np.cos(a) < .86 or y < .6 else None
 for x, l, z in ((0, .16, .10), (.05, .20, .10), (.10, .24, .07), (.15, .34, .02), (.19, .44, -.04)):
-    p = h(x, .215, z - .05); C = line([p, p + V(x * .5 + .01, -.02, .10) * H, p + V(x * .9 + .02, -l * .55, .14 - x * .4) * H, p + V(x * 1.0 + .02, -l, .10 - x * .5) * H], 11); K.rope(C, [.030, .042, .034, .003], 'fr', 'head', seg=7, up=V(x * 3, .4, 1), mirror=x > 0, flat=.5)
-K.coat('#5a6aa8', '#7f95cc', '#a9c4e8', 'fur', .04, .5, tone=.10, gap=.25, nose='#3a3560', mouthc='#2a2350', marks=[K.m_head('#cfdcf4', (0, -.18, .38), (.15, .10, .10), .8)])
+    p = h(x, .215, z - .05); C = line([p, p + V(x * .5 + .01, -.02, .10) * H, p + V(x * .9 + .02, -l * .55, .14 - x * .4) * H, p + V(x * 1.0 + .02, -l, .10 - x * .5) * H], 11); [K.rope(C + V(.022 * j + .004, -.01 * j * j, .008 * (j % 2)) * (1 if x > 0 or j else 0), [.010, .015, .011, .001], 'fr', 'head', seg=5, up=V(x * 3, .4, 1), mirror=x > 0 or j != 0, flat=.5) for j in range(-1, 2)]
+EY = V(.130, .030, .130); hq = lambda P: (P - hc) / H
+def y_keep(P, N): q = hq(P); hd = q[:, 2] > -.22; return np.where(hd, (np.linalg.norm((q - EY) / V(.075, .07, .09), axis=1) > 1) & (q[:, 2] < .34) & (q[:, 1] > -.30), P[:, 1] > 1.15)
+def y_flow(P, N):
+    q = hq(P); hd = (q[:, 2] > -.22)[:, None]; face = V(0, -.75, -.65) * (q[:, 1:2] < .0) + V(.35, .15, -.9) * (q[:, 1:2] >= .0); back = np.c_[np.sign(P[:, 0]) * .9 + 0 * P[:, 0], np.full(len(P), -.9), np.full(len(P), -.25)]; return np.where(hd, face, back)
+y_len = lambda P, N: np.where(hq(P)[:, 2] > -.22, lerp(.034, .085, smooth(.22, -.15, hq(P)[:, 2])), .26)
+pelt(K, (0, .7, -1.3), (.75, 2.0, 1.75), y_keep, y_flow, y_len, lambda P, N: y_len(P, N) * np.where(hq(P)[:, 2] > -.22, .36, .19), lambda P, N: np.select([hq(P)[:, 2] > -.10, P[:, 2] > .55, P[:, 2] > .2, P[:, 2] > -.4], ['head', 'neck', 'chest', 'spine'], 'hips'), lambda P, N: np.where(noise3(P * V(2, 1, 1), 7., 2) > .56, 'fr', 'l0'), lift=.12, width=.15, sag=.06)
+K.coat('#8fa4d8', '#b4c6ec', '#cfe0f6', 'fur', .04, .5, tone=.10, gap=.25, nose='#3a3560', mouthc='#2a2350', marks=[K.m_head('#cfdcf4', (0, -.18, .38), (.15, .10, .10), .8)])
 K.pose = dict(head=[.04, .16, .05]); K.extra = dict(lid='#7f86bc')
 from wonder import wonder
 wonder(K, flow=[('l0', .2)], trace='frost', power='bell', reach=.4)

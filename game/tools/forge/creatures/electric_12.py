@@ -18,6 +18,7 @@ b.ell('head', h(0, .12, .02), V(.180, .11, .16) * H, .05 * H); b.cap('head', h(0
 b.cap('head', h(.085, -.075, .27), h(.150, -.030, .06), .022 * H, .034 * H, .03 * H)   # brow, cheekbone
 b.ell('jaw', h(0, -.185, .20), V(.050, .040, .11) * H, .04 * H)
 K.ear((.150, .015, -.06), (.385, -.085, -.12), .062, face=(.3, .3, 1.))
+b.ell('hips', V(.115, .94, -.36), V(.175, .215, .215), .08)   # full haunch: the root of the hind leg stays inside when he goes down
 # ------------------------------------------------------------ eyes: real ones, deep under the brow
 EG = unit(V(.60, -.02, .80)); EC = h(.112, .020, .128); ER = .058 * H; b.cap('head', h(.055, .075, .225), h(.172, .098, .070), .030 * H, .036 * H, .075 * H); socket(K, 'head', EC, EG, ER, (1.0, .56), roll=-6, lid=1.24, k=.014)
 b.cap('head', h(.105, -.070, .32), h(.140, -.060, .04), .022 * H, .050 * H, .08 * H); b.cap('neck', h(0, -.10, -.02), V(0, 1.02, .56), .115, .150, .10); K.freeze(); ball_eye(F, 'eye_', EC, EG, ER, ('#8a3c08', '#ee9a1c', '#ffe79a'), pupil=(.44, .17), size=.86, glow=.55)

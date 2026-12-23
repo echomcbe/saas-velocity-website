@@ -16,7 +16,7 @@ B('root', None, [0, 0, 0]); B('chest', 'root', [0, .285, .02]); B('neck', 'chest
 b.ell('chest', [0, .290, .030], [.180, .135, .165], .05); b.ell('chest', [0, .275, -.13], [.120, .085, .110], .06); b.cap('neck', [0, .30, .08], [0, .33, .22], .12, .11, .05)
 KNEE = [(.275, .365, .200), (.330, .375, .005), (.290, .365, -.190)]
 for i, (hip, kn, an, toe) in enumerate((((.110, .260, .110), KNEE[0], (.345, .105, .300), (.360, .020, .375)), ((.130, .255, .000), KNEE[1], (.415, .110, .010), (.470, .020, .030)), ((.110, .260, -.100), KNEE[2], (.355, .105, -.290), (.385, .020, -.365)))):      # insect legs: strong thigh up to a high knee, thin shin, a foot of small links
-    K.limb(f'l{i}', 'chest', [hip, kn, an, toe], [.026, .024, .0125, .0095], None, bulge=(1.35, 1.15, 0), k=.025); q, w = V(*an), V(*toe); b.ell(f'l{i}bR', V(*kn), [.029, .027, .029], .012)
+    K.limb(f'l{i}', 'chest', [hip, kn, an, toe], [.015, .015, .0105, .0080], None, bulge=(1.9, 1.45, 0), k=.012); q, w = V(*an), V(*toe); b.ell(f'l{i}bR', V(*kn), [.024, .022, .024], .003); b.ell(f'l{i}aR', lerp(V(*hip), V(*kn), .10), [.026, .024, .026], .004)
     for t in (.12, .50, .88): b.ell(f'l{i}cR', lerp(q, w, t), [.0150, .0135, .0150], .004)
     for sg in (-1, 1): d = unit(unit((w - q) * V(1, 0, 1)) + np.cross(V(0, 1, 0), unit(w - q)) * sg * .5); K.claws.append((f'l{i}cR', w + d * .006, d + V(0, -.2, 0), .62))
 # the neck shield behind the head
@@ -34,12 +34,13 @@ def coal_eye(x, y, shape, **k):      # dark as plum, the furnace light gathered 
 hero_.eye_paint = coal_eye; K.freeze(); F = FireA(K)
 # ================= feelers and jaws
 def horn(p, t, x, P, N): rg = .5 + .5 * np.cos(t * 44); c = ramp(['#3d2448', '#8a4048', '#d8743c', '#ffc060'], t); return c * (1 - .16 * rg)[:, None], -.0008 * rg, np.full(len(t), .7), c * (smooth(.75, 1., t) * .6)[:, None]
-F.fn('horn', horn); K.pair('fe', 'head', h(.09, .20, .12)); K.hard2([h(.085, .19, .11), h(.15, .32, .19), h(.27, .43, .22), h(.36, .42, .34), h(.45, .47, .40)], np.array([.030, .024, .021, .020, .034]) * H, 'horn', 'feR', True, n=22, seg=9); K.ball(h(.455, .475, .405), .036 * H, 'horn', 'feR')
+F.fn('horn', horn); F.fn('horn2', lambda p, t, x, P, N: horn(p, .25 + .5 * t, x, P, N)); K.pair('fe', 'head', h(.09, .20, .12)); FC = catmull([h(.085, .16, .11), h(.13, .33, .16), h(.24, .47, .22), h(.40, .52, .32), h(.55, .46, .43)], 12)      # eleven links, each a little thinner
+for i in range(11): r9 = lerp(.0175, .0095, i / 10) * H; q, w9 = FC[i], FC[i + 1]; K.hard2([q, lerp(q, w9, .25), lerp(q, w9, .75), lerp(q, w9, .97)], np.array([.45, .95, 1.15, .55]) * r9, 'horn' if i % 2 else 'horn2', 'feR', True, n=7, seg=7)
 K.hard2([h(.085, -.115, .19), h(.150, -.150, .29), h(.120, -.165, .385), h(.030, -.160, .415)], np.array([.042, .038, .024, .003]) * H, 'horn', 'jaw', True, n=16, seg=9)
 K.hard2([h(.070, -.150, .17), h(.090, -.215, .23), h(.075, -.240, .30), h(.085, -.265, .33)], np.array([.016, .012, .012, .007]) * H, 'horn', 'jaw', True, n=12, seg=7)
 K.pal('claw', ['#3a2040', '#ff9a5a'], rough=.6); K.claw(1.)
 # ================= the furnace: a ball of boiling light
-SC = V(0, .640, -.150); SR = .150; B('orbsun', 'chest', SC)
+SC = V(0, .705, -.150); SR = .150; B('orbsun', 'chest', SC)
 def sun(p, t, x, P, N): _, i, ed = cracks(P, .050, 4, .5, .04); n = noise3(P, 12., 3) - .5; f = smooth(.0, .30, ed); c = ramp(['#e8420c', '#ff8a1c', '#ffd050', '#fff4c8'], np.clip(.25 + .60 * f + .9 * n, 0, 1)); return c, .003 * f, np.full(len(t), .7), c * (.55 + .4 * f)[:, None]
 F.fn('sun', sun); K.ball(SC, SR, 'sun', 'orbsun', False)
 for k, (a, z) in enumerate(((0, .0), (58, .05), (-58, .05), (122, -.05), (-122, -.05))): a = np.radians(a); d = V(np.sin(a), np.cos(a), z * 4); F.lick(SC + d * SR * .80, d + V(0, .4, 0), .30 if k == 0 else .21, .052 if k == 0 else .040, 'orbsun', .08, .7, phase=k * 2.)
@@ -48,9 +49,9 @@ F.lick(V(0, .36, -.13), V(0, 1, 0), .20, .045, 'chest', .06, .5, more=2)
 def shell(p, t, x, P, N):
     o = P - SC; r = np.linalg.norm(o, axis=1); out = smooth(-.2, .3, (o / r[:, None] * N).sum(1)); n = noise3(P, 9., 3) - .5; g = .5 + .5 * np.cos(x * 15.7); c = ramp(['#2a1c40', '#4a3468', '#6a4a86'], np.clip(.45 + .5 * N[:, 1] + .5 * n, 0, 1)); c = c * (1 - .30 * smooth(.55, 1., g) * smooth(.05, .3, x))[:, None]; ed = np.maximum(smooth(.80, .93, x), np.maximum(smooth(.05, .02, t), smooth(.93, .97, t))); c = mix(c, X_('#ff8a5a'), ed * .95); inn = ramp(['#ffd060', '#ff8a24', '#c2401c'], np.clip(x + .4 * n, 0, 1)); sp = smooth(.16, .11, np.hypot(x * .55, (t - .62) * 1.0)); c = mix(c, X_('#ffb04a'), sp * .9); c = mix(inn, c, out); return c, -.002 * smooth(.6, 1., g) * out, np.full(len(t), .62), mix(inn * .55, X_('#ff7a3a') * (ed * .35 + sp * .5)[:, None], out)
 F.fn('shell', shell); RS = .285
-for k, (a, tw, push) in enumerate(((31, .0, .020), (92, .10, .045), (150, -.06, .030))):
+for k, (a, tw, push) in enumerate(((30, .0, .040), (90, .0, .040), (150, .0, .040))):
     for sg in (1, -1):
-        la = np.radians(np.linspace(-66, 60, 15)); xx = np.linspace(-1, 1, 11); hw = np.radians(27) * np.sqrt(np.clip(1 - np.abs(np.linspace(-1, 1, 15)) ** 2.6, 0, 1)) + .02; az = np.radians(a) + hw[:, None] * xx[None]; L9 = la[:, None] + 0 * az; R_ = RS * (1 - .02 * xx[None] ** 2); G = np.stack([np.sin(az) * np.cos(L9) ** .75 * R_, np.cos(az) * np.cos(L9) ** .75 * R_, np.sin(L9) * R_ * 1.12], -1); ctr = G.reshape(-1, 3).mean(0); G = (G - ctr) @ rot(tw * 57, 0, tw * 40).T + ctr * (1 + push / np.linalg.norm(ctr) * 1.6); G = G * V(sg, 1, 1) + SC; nm = f'orb{k * 2 + (sg < 0)}'; B(nm, 'chest', G.reshape(-1, 3).mean(0)); F.solid(G, .026, 'shell', nm)
+        la = np.radians(np.linspace(-66, 60, 15)); xx = np.linspace(-1, 1, 11); hw = np.radians(24) * np.sqrt(np.clip(1 - np.abs(np.linspace(-1, 1, 15)) ** 2.6, 0, 1)) + .02; az = np.radians(a) + hw[:, None] * xx[None]; L9 = la[:, None] + 0 * az; R_ = RS * (1 - .02 * xx[None] ** 2); G = np.stack([np.sin(az) * np.cos(L9) ** .75 * R_, np.cos(az) * np.cos(L9) ** .75 * R_, np.sin(L9) * R_ * 1.12], -1); ctr = G.reshape(-1, 3).mean(0); G = (G - ctr) @ rot(tw * 57, 0, tw * 40).T + ctr * (1 + push / np.linalg.norm(ctr) * 1.6); G = G * V(sg, 1, 1) + SC; nm = f'orb{k * 2 + (sg < 0)}'; B(nm, 'chest', G.reshape(-1, 3).mean(0)); F.solid(G, .026, 'shell', nm)
 # ================= the two barrels
 def barrel(p, t, x, P, N): rg = smooth(.45, .75, .5 + .5 * np.cos(t * 70)) * smooth(.60, .5, t); c = ramp(['#5a2c38', '#b05a2c', '#f0983c', '#ffd88a', '#ffb03c', '#ff7a1c', '#ffe9a8'], t); n = noise3(P * V(3, 3, .6), 18., 2) - .5; c = c * (1 - .28 * rg + .22 * n)[:, None]; hot = smooth(.62, .74, t); return c, -.002 * rg, np.full(len(t), .6), c * (hot * .85 + .06)[:, None]
 F.fn('barrel', barrel); K.pair('bar', 'chest', (.17, .34, -.14)); ax = unit(V(.26, .30, 1.)); P0 = V(.225, .375, -.245); F.lathe(P0, ax, [(0, .004), (.004, .036), (.030, .058), (.10, .066), (.20, .062), (.30, .068), (.345, .088), (.375, .096), (.392, .088), (.385, .070), (.34, .058), (.24, .050), (.235, .004)], 'barrel', 'barR', True, 22)

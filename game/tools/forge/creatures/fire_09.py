@@ -27,8 +27,11 @@ K.freeze(); F = FireA(K); F.eyes(glow=.8, calm=0., fibre=1.4, glint=.5, edge=.07
 # ================= colours of flame and feather
 ROSE = ['#ffe08a', '#ffa03c', '#ff4a4a', '#e01f52', '#b01038', '#ff8a2c']
 def plume(p, t, x, P, N): rb = np.exp(-(x / .10) ** 2) * smooth(1, .6, t); br = .5 + .5 * np.sin((t - .35 * x) * 110); c = ramp(ROSE, np.clip(t + .10 * x * t, 0, 1)); c = c * (1 - .16 * br * smooth(1, .7, t))[:, None]; c = mix(c, X_('#ffd9b0'), rb * .5); n = noise3(P * V(2.2, .9, 2.2), 6., 3) - .5; c = mix(c, X_('#fff0b8'), smooth(.55, .05, x + .9 * n + .55 * t) * .40); g = .30 + .35 * smooth(.6, 1., t) + .25 * smooth(.5, .0, x + t); return c, .0012 * rb - .0006 * br, np.full(len(t), .75), c * g[:, None]
-def inkfeather(p, t, x, P, N): c = ramp(['#ff6f94', '#ff3f6c', '#c01a44', '#3a1220', '#150e14'], np.clip(t * 1.05, 0, 1)); br = .5 + .5 * np.sin((t - .35 * x) * 110); ed = smooth(.80, .98, x) * smooth(.45, .8, t); c = c * (1 - .16 * br)[:, None]; c = mix(c, X_('#ff6a2c'), ed * .9); return c, -.0006 * br, np.full(len(t), .65), X_('#ff5a2c') * (ed * .55)[:, None]
-F.fn('plume', plume); F.fn('ink', inkfeather); K.pal('cov', ['#c8184a', '#f43a68', '#ff8a6a'], rough=.8)
+def inkfeather(p, t, x, P, N): c = ramp(['#ff6f94', '#ff3f6c', '#c01a44', '#3a1220', '#150e14'], np.clip(t * 1.05, 0, 1)); br = .5 + .5 * np.sin((t - .35 * x) * 110); ed = np.maximum(smooth(.80, .98, x) * smooth(.45, .8, t), smooth(.84, .97, t + .10 * (noise3(P, 30., 2) - .5))); c = c * (1 - .16 * br)[:, None]; c = mix(c, X_('#ff6a2c'), ed * .9); return c, -.0006 * br, np.full(len(t), .65), X_('#ff7a2c') * (ed * .85)[:, None]
+F.fn('plume', plume); F.fn('ink', inkfeather); 
+def hotcov(p, t, x, P, N):      # breast, neck and shoulder: every small feather is white-hot at its root and burns along its edge
+    n = noise3(P, 30., 2) - .5; d = np.maximum(x * lerp(.8, 1.02, t), t) + .14 * n; c = ramp(['#fff2b8', '#ffc04a', '#ff6a3a', '#ec2850', '#c01440'], np.clip(t * 1.05 + .2 * n, 0, 1)); gl = smooth(.70, .92, d); c = mix(c, X_('#ffa03c'), gl * .9); return c, 0 * t, np.full(len(t), .8), c * (.40 * smooth(.5, .0, t) + .75 * gl)[:, None]
+F.fn('cov', hotcov)
 # ================= wings: raised a little, like arms in a dance; the pens are dipped in ink
 K.wing((.110, 1.250, .080), (.300, 1.330, -.050), (.440, 1.480, -.060), (.560, 1.630, -.120), pals=('ink', 'plume', 'cov'), prim=8, sec=8, Lp=.62, Ls=.44, w=.058, back=(.25, -.45, -1), out=(.55, .55, -.75), arm=.036, face=(.7, .45, .55), cov=2)
 # ================= the dress: three tiers of flame feathers, long behind, they fall and swing up at the tips
@@ -57,7 +60,7 @@ def leg(A, N, q, P): return smooth(.98, .80, A[:, 1]) * (q[:, 2] > -9), ramp(['#
 def seams(A, N, q, P): l, i, ed = cracks(P * V(1, .45, 1), .050, 5, .5, .05); return smooth(.10, .02, ed) * smooth(.92, .75, A[:, 1]) * smooth(.06, .16, A[:, 1]), '#ff5a3a', .45
 def burn(A, N, q, P): n = noise3(P * V(2., 1., 1.), 7., 3) - .5; m = smooth(.16, -.10, P[:, 2] + .5 * n) * smooth(1.40, 1.25, P[:, 1]) * smooth(.95, 1.05, P[:, 1]); return m, ramp(['#fff0c0', '#ffb45a', '#f43a5a', '#c8163c'], np.clip(.5 + 1.6 * n, 0, 1)), .55
 def ringglow(A, N, q, P): return smooth(1.32, 1.62, P[:, 1]) * smooth(.0, .9, ((P - CEN) * N).sum(1) / (np.linalg.norm(P - CEN, axis=1) + 1e-6)) * (np.linalg.norm(q, axis=1) > .3) * .6, '#ff9a4a', .35
-K.coat('#ee2c66', '#ff5a80', '#ffa88a', tex='feather', size=.034, relief=1.5, rough=.85, tone=.24, gap=.50, bellyw=.35, mouthc='#5a1024', marks=[
+K.coat('#e82850', '#ff5a48', '#ffb45a', tex='feather', size=.034, relief=1.5, rough=.85, tone=.24, gap=.50, bellyw=.35, mouthc='#5a1024', marks=[
     K.m_region('#ffd0b8', (0, 1.20, .24), (.11, .16, .12), .5), K.m_region('#c81f50', (0, 1.08, -.12), (.2, .10, .32), .5), ringglow, leg, seams, K.m_head('#ffd6c4', (0, .0, .14), (.14, .10, .06), .4), burn])
 K.pose = dict(root=[0, -.45, 0], hips=[-.04, 0, .03], chest=[-.04, .06, 0], neck=[0, .06, 0], neck2=[0, .10, 0], neck4=[0, .16, 0], head=[-.10, .22, .06], baR=[-.10, 0, .06], bbR=[.55, 0, 0], bcR=[-2.55, 0, 0], baL=[.06, 0, -.05], bbL=[-.02, 0, .02], waR=[0, -.10, .12], waL=[0, .10, .30], wbL=[0, 0, -.10])
 from wonder import wonder

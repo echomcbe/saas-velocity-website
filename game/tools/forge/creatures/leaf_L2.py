@@ -32,8 +32,8 @@ for i in range(3): K.paint(f'sky{i}', ['#ffffff'], skyart(i), rough=.8)
 stripe = lambda P, N, t, x, c, e: (c * (.78 + .42 * noise3(P * V(1, .5, 1), 2.4, 3))[:, None], .02 * noise3(P, 5., 2), e)
 K.paint('vine', ['#3a6a1e', '#7ab02e', '#9ad23a'], stripe, rough=.6); K.paint('vined', ['#24421c', '#3f7a2a', '#6aa034'], stripe, rough=.65)
 for i, L in enumerate((['#5a1030', '#c2193f', '#f0507a', '#ffb0c8'], ['#7a1a2a', '#d8342f', '#ff7a5a', '#ffd08a'], ['#3a1048', '#8a1a5a', '#d8488a', '#f8a0d0'])): K.paint(f'pet{i}', L, veined('#ffe0e8', 9, .06, amt=.35), rough=.5)
-K.paint('tooth', ['#d8e87a', '#f8f0b8', '#fffbe8'], rough=.35); K.paint('thorn', ['#3f6a24', '#c2193f', '#ffc0d0'], rough=.4); K.paint('claw', ['#5a1a2a', '#c2193f'], rough=.45); K.paint('leaf', ['#7a1030', '#c2193f', '#ff6a8a'], veined('#ffd0d8', 8, .07, amt=.35), rough=.55)
-K.paint('eye', ['#ffd86a'], lambda P, N, t, x, c, e: (ramp(['#2a3a10', '#7a8a1e', '#f0c83a', '#fff0a0', '#14100a', '#14100a'], np.clip(t * 1.0, 0, 1)), 0 * t, e), rough=.15)
+K.paint('tooth', ['#7aa02e', '#d8e08a', '#f0a0a0', '#d83a5a'], rough=.35); K.paint('thorn', ['#3f6a24', '#c2193f', '#ffc0d0'], rough=.4); K.paint('claw', ['#5a1a2a', '#c2193f'], rough=.45); K.paint('leaf', ['#7a1030', '#c2193f', '#ff6a8a'], veined('#ffd0d8', 8, .07, amt=.35), rough=.55)
+K.paint('seed', ['#0c0610', '#1a0a18', '#5a2a4a'], rough=.12); K.paint('dew', ['#c2193f', '#ff8aa0', '#fff0e0'], glow=(.1, .2), rough=.1); K.paint('eye', ['#ffd86a'], lambda P, N, t, x, c, e: (ramp(['#2a3a10', '#7a8a1e', '#f0c83a', '#fff0a0', '#14100a', '#14100a'], np.clip(t * 1.0, 0, 1)), 0 * t, e), rough=.15)
 # ---- the body: low, long, on four thorn feet
 H = 2.2; hc = HD[0][0] - HD[0][1] * 1.75; K.H, K.hc, K.S, K.L = H, hc, 2.6, 4.; M = lambda x, y, z: hc + V(x, y, z); K.nk, K.nb = [V(0, 3.0, 1.0), hc], V(0, 3.0, 1.0)
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, 2.2, -1.5]); B('spine', 'hips', [0, 2.4, -.5]); B('chest', 'spine', [0, 2.7, .6]); B('neck', 'chest', [0, 3.3, .9]); B('neck1', 'neck', [0, 4.9, .4]); B('head', 'neck1', hc); B('jaw', 'head', hc + V(0, -.5, .3))
@@ -59,9 +59,11 @@ def bloom(i, bone):
     K.mesh(G - d * R * .05, F[:, ::-1], np.repeat(TT, m), np.zeros(n * m), 'vined', bone); K.orb(c - d * R * 1.04, (R * .74, R * .47, R * .74), 'vine', bone, d, 9, 20)          # the green cup behind
     AA = np.linspace(0, 2 * PI, 49); K.tube(np.array([c + rad_(a) * R * 1.0 + d * .02 for a in AA]), [R * .085] * 2, f'pet{i}', bone, seg=8, raw=True, t0=.30, t1=.45)          # the lip
     for ring, (k, L, w, lean, off) in enumerate(((7, .62, .36, .75, 0.), (7, .86, .42, .10, .45))): K.blades([(c + rad_(a) * R * .95 - d * R * (.03 + .10 * ring), rad_(a) + d * lean, d - rad_(a) * lean, R * L * (1 + .10 * np.sin(a) + .05 * np.sin(a * 5)), R * w, -.22) for a in np.arange(k) / k * 2 * PI + off + PI / 2], f'pet{i}', bone, 'broad', 11, 7, fold=.12, cup=.22, wave=.05, thick=.035)
-    for j in range(20):
-        a = j / 20 * 2 * PI + .15; up_ = abs(np.sin(a)); L = R * (.26 + .20 * up_) * (1.25 if j % 5 == 2 else 1.); o = c + rad_(a) * R * .97 + d * R * .03; K.tube([o, o - rad_(a) * L * .45 + d * L * .45, o - rad_(a) * L + d * L * .35], [R * .055, R * .040, .004], 'tooth', bone, 7, 7)
-    for s_ in (-1, 1): e_ = c + ux * s_ * R * .42 + uy * R * 1.10 - d * R * .02; K.orb(e_ - d * R * .06, (R * .20, R * .17, R * .20), 'vine', bone, d + uy * .3, 8, 13); K.orb(e_ + (d + uy * .2) * R * .02, R * .155, 'eye', bone, d + ux * s_ * .25 - uy * .05, 11, 14); K.blades([(e_ + uy * R * .06 - d * R * .18, d * 1. - uy * .28 - ux * s_ * .1, uy + d * .3, R * .46, R * .18, .1)], f'pet{i}', bone, 'broad', 8, 5, fold=.1, cup=.4, thick=.06)
+    g = np.random.default_rng(40 + i)
+    for j in range(26):
+        a = j / 26 * 2 * PI + g.normal(0, .06); L = R * g.uniform(.20, .56); o = c + rad_(a) * R * .97 + d * R * .03; sw = (ux * -np.sin(a) + uy * np.cos(a)) * g.normal(0, .22) * L; P3 = [o, o - rad_(a) * L * .30 + d * L * .50 + sw * .3, o - rad_(a) * L * .80 + d * L * .62 + sw, o - rad_(a) * L * 1.12 + d * L * .34 + sw * 1.6]; r0 = R * (.030 + .040 * L / R); K.tube(P3, [r0, r0 * .62, r0 * .36, r0 * .16], 'tooth', bone, 9, 6)
+        if L > R * .36: K.orb(P3[-1], r0 * .62, 'dew', bone, (0, 1, 0), 6, 8)
+    for s_ in (-1, 1): e_ = c + ux * s_ * R * .40 + uy * R * 1.03 + d * R * .02; K.orb(e_, (R * .070, R * .060, R * .090), 'seed', bone, d + uy * .3, 8, 11)
 for i, s_ in ((1, 'r'), (2, 'l')): c, d, R, _ = HD[i]; o = c - d * R * 1.05; q = V(np.sign(c[0]) * .55, 2.9, 1.0); B(f'n{s_}0', 'chest', q); B(f'n{s_}1', f'n{s_}0', lerp(q, o, .5)); B(f'h{s_}', f'n{s_}1', o)
 bk = lambda c, d, R: c - d * R * 1.42
 neck(0, [V(0, 2.7, .7), V(0, 4.1, .55), V(.15, 5.6, .10), V(0, 6.8, .35), bk(*HD[0][:3])], ['neck', 'neck1', 'neck1']); neck(1, [V(.45, 2.6, .8), V(1.6, 3.6, .75), V(2.35, 4.6, .55), bk(*HD[1][:3])], ['nr0', 'nr1']); neck(2, [V(-.45, 2.6, .8), V(-1.7, 3.1, .9), V(-2.5, 3.9, 1.0), bk(*HD[2][:3])], ['nl0', 'nl1'])

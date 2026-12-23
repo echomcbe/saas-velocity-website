@@ -29,7 +29,7 @@ for i in range(7): x = (i + .3) / 7 * .26; y_ = -.100 + (.35 * x * x - .012 * np
 K.my = lambda P: (lambda x: HC[1] + (-.100 + .35 * x * x - .012 * np.cos(x * 24)) * H)(np.clip(np.abs(P[:, 0]) / H, 0, .26)); K.mz = (-.02, .58); K.nos = []; b.cut('head', h(.060, .045, .505), V(.020, .015, .022) * H, .010 * H); b.cut('head', h(.200, .060, .190), V(.070, .052, .075) * H, .035 * H); c('head', (.075, .125, .255), (.235, .130, .060), .030, .044, .05)
 K.look('noble', at=(.176, .058, .185), look=(.76, .06, .62), size=.072, top='#d8481a', low='#ffd65a', pupil='#1c0a10', lash='#140c12', slit=.36, tall=.70, iris=(.05, .03, .64), tilt=2, lid=.018, glow=.9)
 # dewlap: one broad sail under the chin
-DW = V(0, .960, .980); b.slab('neck', V(0, 1.16, 1.00), V(0, .72, .86), .230, .200, V(1, 0, 0), .24, .06); b.ell('neck', [0, .92, 1.00], [.055, .280, .220], .04)
+DW = V(0, .960, .980); b.slab('neck', V(0, 1.16, 1.02), V(0, .60, .92), .260, .240, V(1, 0, 0), .20, .06); b.ell('neck', [0, .84, 1.06], [.052, .330, .260], .04)
 # crown of cones over the snout and brow, big scale on the jowl
 CO = [(0, .125, .330, .055), (.062, .120, .300, .045), (0, .165, .235, .075), (.080, .160, .200, .060), (.145, .165, .120, .055), (0, .195, .130, .095), (.080, .200, .080, .075)]
 K.pal('cone', ['#8a5a62', '#d8a49c', '#f6dccb', '#fff0dc'], rough=.8)
@@ -39,12 +39,12 @@ for z0, y0 in ((-.02, -.08), (.10, -.12), (-.10, .02)): p, n = K.hit(h(0, y0, z0
 K.pal('claw', ['#241c22', '#6a4a4a', '#e8b89c'], rough=.5); K.claw(1.6)
 # ================= the crest: black spears of glass, fire between them
 def spear(p, t, x, P, N): c = ramp(['#ff7a1c', '#5a1c22', '#201822', '#2c2230', '#8a5a5c'], t); ho = smooth(.24, .0, t); ed = smooth(.75, 1., x) * smooth(.9, .3, t); c = mix(c, X_('#ff7a24'), ed * .6); return c, 0 * t, np.full(len(t), .5), X_('#ff6a14') * (ho * .8 + ed * .4)[:, None]
-F.fn('spear', spear); RG = np.random.default_rng(6); hi = lambda s_: np.interp(s_, [0, .25, .7, 1.2, 1.9, 2.8, 4.2], [.50, .95, 1.20, .95, .62, .36, .08])
+F.fn('spear', spear); RG = np.random.default_rng(6); hi = lambda s_: np.interp(s_, [0, .25, .7, 1.2, 1.9, 2.8, 4.2], [.75, 1.35, 1.60, 1.25, .80, .46, .10])
 k = 0; s_ = .02
 while s_ < CS[-1] - .25:
     i = int(np.searchsorted(CS, s_)); i = min(i, 88); T = CT[i]; u = unit(V(0, 1, 0) - T * T[1]) if abs(T[1]) < .9 else V(0, 0, -1); u = u if u[1] > 0 or i < 8 else -u; p, n = K.hit(CL[i], u, .7); L_ = hi(s_) * RG.uniform(.85, 1.12); d = unit(u + T * .55); w = .11 * L_ + .012
     if k % 2 == 0: K.leaf(p - u * .03, d, V(1, 0, 0), L_ * .50, w, 'spear', bat(CL[i][2]), 'blade', bend=0., side=-.18, fold=0., mirror=False, thick=w * .28, m=7)
-    else: F.lick(p - u * .02, d, L_, .040 + .085 * L_, bat(CL[i][2]), .08, .5, phase=k * 1.7)
+    else: F.lick(p - u * .02, d, L_, .044 + .070 * L_, bat(CL[i][2]), .08, .5, phase=k * 1.7)
     s_ += .060 + .045 * hi(s_); k += 1
 p, n = K.hit(h(0, .06, -.10), V(0, 1, -.1), .4); K.leaf(p - n * .02, V(0, 1, -.5), V(1, 0, 0), .15, .040, 'spear', 'head', 'blade', side=-.18, fold=0., mirror=False, thick=.014, m=7); F.lick(p + V(0, -.02, -.06), V(0, 1, -.7), .19, .05, 'head', .1, .4)
 # ================= one small lizard of ember climbs to the crest
@@ -58,20 +58,20 @@ for z, a, r9 in ((.14, 24, .15),):
 TREE = cKDTree(CL)
 def along(P): d, j = TREE.query(P); f = ((P - CL[j]) * CT[j]).sum(1); return CS[j] + f, d / np.maximum(CR[j], 1e-3), j
 def ringmask(P, w=.11):
-    s_, dd, j = along(P); wob = .16 * (noise3(P, 4.5, 3) - .5) + .05 * (noise3(P, 17., 2) - .5); u = np.clip((s_ + wob + .02) / .34, 0, 99); f = np.abs((u % 1) - .5) * 2; return f, u, dd, s_
+    s_, dd, j = along(P); wob = .16 * (noise3(P, 4.5, 3) - .5) + .05 * (noise3(P, 17., 2) - .5); u = np.clip((s_ + wob + .02) / .215, 0, 99); f = np.abs((u % 1) - .5) * 2; return f, u, dd, s_
 def trunk(A, q): return smooth(1.75, 1.35, along(A * V(1, 1, 1))[1]) * smooth(.30, .42, np.linalg.norm(q * V(1, 1, .9), axis=1))
 def terrace(A, N, q, P): f, u, dd, s_ = ringmask(P); return smooth(.10, .70, f) * trunk(A, q) * .75, mix(X_('#2c2430'), X_('#0f0a12'), smooth(.6, .9, f)), 0.
 def heat(A, N, q, P):
-    f, u, dd, s_ = ringmask(P); br = .55 + .45 * np.cos(u * 6.283 / 4.); l, i, ed = cracks(P, .10, 12, .5, .05); m = smooth(.62, .74, f - .30 * (i - .35) - .10 * smooth(.25, .0, ed) + .06) * trunk(A, q) * smooth(.62, .80, np.linalg.norm(q * V(1, 1, .8), axis=1)); return m, ramp(['#ff5a14', '#ff9a2c', '#ffe08a'], smooth(.70, 1., f)), (.55 + .45 * br) * lerp(1.15, .40, np.clip(s_ / CS[-1], 0, 1))
+    f, u, dd, s_ = ringmask(P); br = .55 + .45 * np.cos(u * 6.283 / 4.); l, i, ed = cracks(P, .055, 12, .4, .05); m = smooth(.72, .84, f - .50 * (i - .30) - .22 * smooth(.22, .0, ed) + .04) * trunk(A, q) * smooth(.62, .80, np.linalg.norm(q * V(1, 1, .8), axis=1)); return m, ramp(['#ff5a14', '#ff9a2c', '#ffe08a'], smooth(.70, 1., f)), (.55 + .45 * br) * lerp(1.15, .40, np.clip(s_ / CS[-1], 0, 1))
 def crust(A, N, q, P): l, i, ed = cracks(P, .060, 7, .55, .05); return smooth(.07, .0, ed) * .85, '#120c14', 0.
 def finec(A, N, q, P): l, i, ed = cracks(P, .024, 7, .6, .05); return smooth(.10, .0, ed) * .40, '#1a131c', 0.
 def rose(A, N, q, P): return np.clip(smooth(-.1, .9, N[:, 1] + .9 * (noise3(P, 6., 4) - .5)) * .75, 0, 1), '#b4807e', 0.
 def hot(A, N, q, P): l, i, ed = cracks(P, .15, 9, .5, .05); return smooth(.075, .02, ed) * np.clip(smooth(.45, .08, P[:, 1]) + smooth(.25, .9, -N[:, 1]), 0, 1) * smooth(.45, .6, noise3(P, 3., 2)), '#ff6a1c', .8
 DT = V(0, 1.17, .88)
 def dewl(A, N, q, P):      # the sail of skin under the chin: heat shines through it, darker towards the throat
-    r = np.linalg.norm((P - DT)[:, 1:], axis=1); on = smooth(.11, .08, np.abs(P[:, 0])) * smooth(.86, .93, P[:, 2]) * (q[:, 1] < -.16); return on, ramp(['#4a1624', '#a02c1c', '#ff7a24', '#ffc458'], np.clip(r / .44 + .25 * (noise3(P, 9., 3) - .5), 0, 1)), .10 + .50 * smooth(.14, .34, r)
+    r = np.linalg.norm((P - DT)[:, 1:], axis=1); on = smooth(.11, .08, np.abs(P[:, 0])) * smooth(.86, .93, P[:, 2]) * (q[:, 1] < -.16); return on, ramp(['#4a1624', '#a02c1c', '#ff7a24', '#ffc458'], np.clip(r / .56 + .25 * (noise3(P, 9., 3) - .5), 0, 1)), .10 + .50 * smooth(.14, .34, r)
 def dring(A, N, q, P):      # its long bones fan out from the throat
-    d = P - DT; r = np.linalg.norm(d[:, 1:], axis=1); a = np.degrees(np.arctan2(d[:, 2], -d[:, 1])); f = np.abs(((a + 6 * np.sin(r * 9)) / 15.) % 1 - .5) * 2; on = smooth(.11, .08, np.abs(P[:, 0])) * smooth(.86, .93, P[:, 2]) * (q[:, 1] < -.16); return on * smooth(.72, .90, f) * smooth(.04, .10, r) * smooth(.46, .36, r) * .8, '#4a1624', 0.
+    d = P - DT; r = np.linalg.norm(d[:, 1:], axis=1); a = np.degrees(np.arctan2(d[:, 2], -d[:, 1])); f = np.abs(((a + 6 * np.sin(r * 9)) / 15.) % 1 - .5) * 2; on = smooth(.11, .08, np.abs(P[:, 0])) * smooth(.86, .93, P[:, 2]) * (q[:, 1] < -.16); return on * smooth(.72, .90, f) * smooth(.04, .10, r) * smooth(.66, .54, r) * .8, '#4a1624', 0.
 def face(A, N, q, P): return smooth(.52, .36, np.linalg.norm(q, axis=1)) * smooth(-.5, .6, N[:, 1] + .4) * .55, '#c08c88', 0.
 K.coat('#4a3a48', '#3a2e3c', '#2a2029', tex='rock', size=.035, relief=1., rough=.88, tone=.22, gap=.35, bellyw=.5, mouthc='#5a1420', mouthglow=.3, marks=[
     rose, face, crust, finec, terrace, hot, heat, dewl, dring, K.m_head('#2a1f2a', (.19, .055, .19), (.10, .065, .11), .4), K.m_line('#ff8a3c', [(.225, .0, .20), (.255, -.05, .12), (.262, -.10, .02)], .010, .7, head=True)])

@@ -1,6 +1,7 @@
 // The pieces every rugged screen is made of: pictures, prices, torn paper cards, bag slots, and bars that show how worn something is.
 import { pic } from './pics.js';
 import { ITEMS } from './bag.js';
+import { soft } from './fit.js';
 export { pic };
 export const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined && x !== '') e.textContent = x; return e; };
 // 3 feathers as a picture and a number. have: what is in the bag, so that what you lack turns red.
@@ -18,4 +19,4 @@ export const cards = list => { const g = el('div', 'cards'); g.append(...list); 
 export function slot(k, n, on, f, name) { const b = el('button', 'slot' + (on ? ' on' : '') + (n ? '' : ' empty')); if (k) b.append(pic(k)); if (n > 1) b.append(el('b', '', n)); b.setAttribute('aria-pressed', String(!!on)); b.setAttribute('aria-label', name + (n > 1 ? ', ' + n : '')); b.onclick = f; return b; }
 export function tabs(list, now, pickIt) { const t = el('div', 'tabs'); for (const [id, name, k] of list) { const b = el('button', id === now ? 'on' : ''); if (k) b.append(pic(k)); b.append(el('span', '', name)); b.setAttribute('aria-pressed', String(id === now)); b.onclick = () => pickIt(id); t.append(b); } return t; }
 // Everything you carry, in one row at the foot of the board.
-export function strip(bag, skip = ['coin', 'letter']) { const d = el('div', 'strip'); let n = 0; for (const k in ITEMS) if (bag[k] && !skip.includes(k)) { n++; d.append(lump(k, bag[k])); } if (!n) d.append(el('span', 'none', 'Your bag is empty. Look for a glint beside the trail.')); return d; }
+export function strip(bag, skip = ['coin', 'letter']) { const d = soft(el('div', 'strip')); let n = 0; for (const k in ITEMS) if (bag[k] && !skip.includes(k)) { n++; d.append(lump(k, bag[k])); } if (!n) d.append(el('span', 'none', 'Your bag is empty. Look for a glint beside the trail.')); return d; }

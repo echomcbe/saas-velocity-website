@@ -29,7 +29,7 @@ export class Care {
   // Wear on everything he has on. Says so before anything breaks.
   wear(metres, o) { const S = this.S, gear = S.trip.gear, on0 = JSON.stringify(S.on), news = wearDown(S, gear, metres, o); if (JSON.stringify(S.on) !== on0) this.g.wear.dress(); else if (this.g.wear.rag) this.g.wear.rag(S.worn); for (const n of news) this.tell(n); if (news.length) { this.J.keep(); this.icons(); } return news; }
   tell({ k, slot, stage }) {
-    const name = nameOf(k), need = words(patch(this.S, k)); if (stage === 1) this.note(k + 1, name + ': worn thin', 'Mend with ' + need + ' at a campfire.', k); if (stage === 2) this.note(k + 2, name + ': about to break!', 'Mend with ' + need + ' at a campfire before it is too late.', k, 1);
+    const name = nameOf(k), need = words(patch(this.S, k)); if (stage === 1) this.note(k + 1, name + ': worn thin', 'Mend with ' + need + ' at a campfire.', k); if (stage === 2) this.note(k + 2, name + ': about to break!', 'Mend with ' + need + ' at a campfire.', k, 1);
     if (stage === 3) { const own = this.S.own.includes(k); this.note(k + 3, name + ': broken!', (own ? 'It is in your bag. Mend with ' + need + ' at a campfire.' : 'Sew a new one from leather at a campfire.') + (slot === 'feet' ? ' Bare feet get cold and slow you down.' : slot === 'top' || slot === 'legs' ? ' Only wool underwear is left between you and the weather.' : ''), k, 1); this.g.snd.fx('snap'); }
   }
   // Something hurt him. n: how much of 100. floor: it never takes him lower than this.
@@ -41,7 +41,7 @@ export class Care {
   landed(v) { const n = fallHurt(v) * (this.S.trip.guard ? .55 : 1), w = this.J.w; if (!n) return 0; this.wear(30 + n * 3, { flat: 1, only: ['feet', 'legs'] }); if (n > 12) { w.trip = .9; w.v *= .35; } return this.hurt(n, 'fall') <= 0 ? 'fall' : 0; }
   // A small torn card with a picture. One at a time.
   note(id, title, text, k, loud) { if (this.told[id] && this.t - this.told[id] < 25) return; this.told[id] = this.t || .01; this.q.push({ title, text, k, loud }); if (this.q.length > 4) this.q.shift(); }
-  time(dt) { this.t += dt; const e = $('warnc'); if (this.show > 0) { this.show -= dt; if (this.show <= 0) { e.classList.remove('on'); this.gap = .5; } return; } if ((this.gap = (this.gap || 0) - dt) > 0 || !this.q.length || this.J.talking) return; const n = this.q.shift(); e.replaceChildren(...(n.k ? [pic(n.k)] : []), (() => { const d = el('div'); d.append(el('b', '', n.title), el('p', '', n.text)); return d; })()); e.classList.toggle('loud', !!n.loud); e.classList.add('on'); this.show = n.loud ? 7 : 5.5; this.g.snd.fx(n.loud ? 'snap' : 'stick'); }
+  time(dt) { this.t += dt; const e = $('warnc'), busy = $('tell').classList.contains('on'); if (this.show > 0) { this.show -= dt; if (this.show <= 0 || busy) { if (this.show > 3) this.q.unshift(this.n); this.show = 0; e.classList.remove('on'); this.gap = .5; } return; } if ((this.gap = (this.gap || 0) - dt) > 0 || !this.q.length || this.J.talking || busy) return; const n = this.n = this.q.shift(); e.replaceChildren(...(n.k ? [pic(n.k)] : []), (() => { const d = el('div'); d.append(el('b', '', n.title), el('p', '', n.text)); return d; })()); e.classList.toggle('loud', !!n.loud); e.classList.add('on'); this.show = n.loud ? 7 : 5.5; this.g.snd.fx(n.loud ? 'snap' : 'stick'); }
   // What to watch, always on the screen: arrows and cartridges, and clothes that are nearly gone.
   paint() { this.sig = ''; }
   icons() {

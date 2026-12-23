@@ -53,7 +53,7 @@ export class Places {
   push(pos, r, h) { for (const s of this.on.values()) if (s.solid) s.solid.push(pos, r, h); return pos; }
   block(o, d, max = 12) { let any = false; for (const s of this.on.values()) if (s.solid && Math.hypot(o.x - s.p.x, o.z - s.p.z) < s.solid.r + max) { any = true; break; } if (!any) return null; const st = .3; for (let t = st; t <= max; t += st) { const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t; for (const s of this.on.values()) if (s.solid?.inside(x, y, z)) return Math.max(0, t - st); } return null; }
   at(id) { return this.finds?.byId.get(id) || null; }
-  spots(kind, id) { const out = []; for (const s of this.on.values()) if (s.spots && (!id || s.p.id === id)) for (const q of s.spots) if (!kind || q.kind === kind) out.push({ ...q, x: q.x + s.p.x, y: q.y + s.p.y, z: q.z + s.p.z, place: s.p.id }); return out; }
+  spots(kind, id) { const out = []; for (const s of this.on.values()) if (s.spots && (!id || s.p.id === id)) for (const q of s.spots) if (!kind || q.kind === kind) out.push({ ...q, x: q.x + s.p.x, y: q.y + s.p.y, z: q.z + s.p.z, place: s.p.id }); for (const q of this.indoor?.home?.spots(kind) || []) if (!id || q.place === id) out.push(q); return out; }
   gate(cls, k = 1) { this.gateGoal[cls] = k; }
   update(dt) {
     const g = this.g, U = this.U, w = this.world; if (!U) return; const cam = g.camera.position, still = !!g.settings?.v?.reducedMotion; this.t += dt; U.uPT.value = this.t; if (U.uClear.value) { const p = g.player, scene = p?.cam?.scene || g.rings?.anim?.playing; U.uClear.value = scene && p?.pos ? clear(cam.distanceTo(p.pos) * 0.5) : 2.1; } this.light(dt);

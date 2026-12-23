@@ -13,7 +13,7 @@ const leg = (B, s, x, z, h, r = .035) => B.lathe(s, x, 0, z, [[r * .7, 0], [r * 
 const legs = (B, s, w, d, h, r) => { for (const a of [-1, 1]) for (const b of [-1, 1]) leg(B, s, a * w, b * d, h, r); };
 const QUAD = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 /** A little sheet that always looks at you: its corners travel in the normal, its size in the last material number. */
-const facing = (B, s, x, y, z, w, h) => { B.use(s); const m = max(1, min(255, Math.ceil(max(w, h) * 8))), a = w * 8 / m * 127, b = h * 8 / m * 127; B.ts = m; const q = B.k.n; for (const [i, j] of QUAD) B.v(x, y, z, 0, 0, 1, i * .5 + .5, j * .5 + .5); const n = B.k.N, u = B.k.U; QUAD.forEach(([i, j], k) => { n[(q + k) * 4] = i * a; n[(q + k) * 4 + 1] = j * b; n[(q + k) * 4 + 2] = 0; u[(q + k) * 2] = i * .5 + .5; u[(q + k) * 2 + 1] = j * .5 + .5; }); B.tri(q, q + 1, q + 2); B.tri(q, q + 2, q + 3); };
+export const facing = (B, s, x, y, z, w, h) => { B.use(s); const m = max(1, min(255, Math.ceil(max(w, h) * 8))), a = w * 8 / m * 127, b = h * 8 / m * 127; B.ts = m; const q = B.k.n; for (const [i, j] of QUAD) B.v(x, y, z, 0, 0, 1, i * .5 + .5, j * .5 + .5); const n = B.k.N, u = B.k.U; QUAD.forEach(([i, j], k) => { n[(q + k) * 4] = i * a; n[(q + k) * 4 + 1] = j * b; n[(q + k) * 4 + 2] = 0; u[(q + k) * 2] = i * .5 + .5; u[(q + k) * 2 + 1] = j * .5 + .5; }); B.tri(q, q + 1, q + 2); B.tri(q, q + 2, q + 3); };
 export const flame = (B, x, y, z, r = .1, c = '#ff9a3c') => facing(B, FX(4, c, 1), x, y + r, z, r, r * 1.3);
 /** A soft light round a lamp that is always lit. */
 const halo = (B, x, y, z, r, c) => facing(B, FX(10, c, 1), x, y, z, r, r);

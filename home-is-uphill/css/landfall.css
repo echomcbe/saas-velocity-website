@@ -6,3 +6,11 @@
 #landfall .sub { font-weight: 600; }
 body:has(#landfall) #tell, body:has(#landfall) #act, body:has(#landfall) #got { visibility: hidden; }
 @media (max-height: 460px) { #landfall { top: 12%; } }
+
+/* turning the lamp: only the light, the words and six small rocks */
+#teeth { display: none; position: absolute; left: 50%; top: max(18px, env(safe-area-inset-top)); transform: translateX(-50%); gap: 10px; }
+.beaming #teeth { display: flex; }
+#teeth i { width: 16px; height: 13px; background: rgba(214, 222, 230, .3); clip-path: polygon(0 100%, 12% 42%, 34% 22%, 52% 0, 72% 30%, 90% 52%, 100% 100%); transition: background .5s, transform .5s; }
+#teeth i.now { background: rgba(236, 240, 244, .85); transform: scale(1.18); }
+#teeth i.on { background: #ffcf7a; }
+.beaming #bars, .beaming #mark, .beaming #bagb, .beaming #mapb, .beaming #walk .foot, .beaming #wildt, .beaming #cross, .beaming #dodge, .beaming #hold { visibility: hidden !important; }

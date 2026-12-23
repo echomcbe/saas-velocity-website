@@ -20,6 +20,7 @@ export const STAGES = [
   { id: 'lens', s: 3, trail: 9, open: ALL, name: 'Quill East' },
   { id: 'cellar', s: 3, trail: 10, open: ALL, name: 'The sea cave' },
   { id: 'head', s: 4, trail: 4, open: 144, name: 'The Head', wall: 2 },
+  { id: 'light', s: 5, trail: 4, open: 255, name: 'The lamp' },
   { id: 'free', s: 5, trail: 2, open: 255, name: 'The lamp', roam: true }];
 export const AT = Object.fromEntries(STAGES.map((q, i) => [q.id, i]));
 export const freshTale = () => ({ n: 0, said: [], msgs: {}, got: [], pages: [] });
@@ -74,7 +75,7 @@ export class Tale {
     if (id === 'back' && this.near('westchair', 20)) this.once('chairBack', think(S.chairBack).slice(1, 2));
     if (id === 'lens' && this.near('corwin', 13)) this.act(() => this.heavy());
     if (id === 'cellar' && this.near('steps', 16)) this.once('cellarIn', think(S.cellarIn).slice(1, 2));
-    if (id === 'head') { this.once('storm', [...think(S.storm).slice(1, 3), ...think(S.boatSeen)]); } if (this.over) this.once('free', [W.after.aren[0]]);
+    if (id === 'head') { this.once('storm', [...think(S.storm).slice(1, 3), ...think(S.boatSeen)]); } if (id === 'light') this.act(() => this.lamp()); if (this.over) this.once('free', [W.after.aren[0]]);
     this.muse(); }
   // Things you notice on the way, picked by where you are.
   muse() { const J = this.J, w = J.w, A = J.g.air; if (this.q.length || J.talking || J.bow || w.v < .6) { this.mt = J.t; return; } if (J.t - (this.mt || 0) < 9 || J.t - (this.ms || -40) < 34) return; const x = w.x, z = w.z, area = A.rain > .5 ? 'rain' : A.mist > .55 ? 'fog' : J.g.day > 1.9 ? 'night' : J.g.day < .13 && J.trip.nights ? 'dawn' : A.wind > .62 ? 'wind' : z > 205 && x < -200 ? 'cove' : x < -330 && z > -20 || x < -430 ? 'cliffs' : x < -112 ? 'west' : x < 130 && w.y < 12 ? 'neck' : z < -60 && x > 300 ? 'head' : 'east', L = W.thoughts[area] || [], i = L.findIndex((_, i) => !this.has(area + i)); if (i < 0) { this.ms = J.t; return; } this.note(area + i); this.ms = J.t; this.think([L[i]]); }
@@ -100,7 +101,7 @@ export class Tale {
   down() { return this.act(async () => { const first = this.at('cellar'); await this.J.m.cellar.run(first); if (first) { this.note('page'); this.go('head'); } this.J.keep(); }); }
   // At the top of a climb. n: which wall.
   async topped(n, line) {
-    const st = this.st, g = this.g, me = st.token(), save = g.save; save.at = null; if (save.open <= n) { save.open = n + 1; save.points++; } g.keep(); await g.wait(1.3); if (me !== st.run) return; const c = st.climb, q = c.world(c.cl.S.v), wide = st.wide; st.mode = 'film'; if (n === 2) { await this.lamp(me); return; }
+    const st = this.st, g = this.g, me = st.token(), save = g.save; save.at = null; if (save.open <= n) { save.open = n + 1; save.points++; } g.keep(); await g.wait(1.3); if (me !== st.run) return; const c = st.climb, q = c.world(c.cl.S.v), wide = st.wide; st.mode = 'film'; if (n === 2) { this.go('light'); this.J.trip.x = null; g.save.trip.day = 1.92; await g.veil(true); if (me !== st.run) return; st.goWalk(); return; }
     g.snd.sting('win'); const t = think(S.top), far = V(300, 60, -9000); await st.play([
       { s: 5, p: [q.clone().add(V(wide(4), .7, wide(4.6))), q.clone().add(V(wide(9), 3.4, wide(9)))], t: [q.clone(), q.clone().add(V(-1, -.6, -2))], line: t[0], fov: 42 },
       { s: 7, day: Math.max(.34, g.day), do: () => st.drop(), p: [V(-250, 46, 196), V(-300, 74, 170)], t: [V(-330, 42, 60), V(-300, 44, 0)], line: t[1], fov: 48 },
@@ -108,9 +109,10 @@ export class Tale {
       { s: 7.5, p: [V(-120, 66, -40), V(-60, 74, -90)], t: [far, far], line: t[3] + ' ' + t[4], fov: 24 },
       { s: 6, p: [V(-250, 72, 60), V(-272, 64, 20)], t: [V(-326, 55, -54), V(-326, 55, -54)], line: t[5], fov: 30 }]); if (me !== st.run) return; this.go('west'); this.J.trip.x = null; g.save.trip.day = Math.max(g.save.trip.day, .3); st.goWalk();
   }
-  async lamp(me) { const st = this.st, J = this.J; await J.m.lamp.run(this, me); if (me !== st.run) return; await this.end(me); }
+  // At the tower: from the door in the storm to the boat on the beach.
+  async lamp() { const l = this.J.m.lamp; if (!await l.night()) return; const me = l.run; await l.morning(); if (me !== l.run) return; await this.end(); }
   // Morning, and who was in the boat.
-  async end(me) { const st = this.st, g = this.g; await this.J.m.lamp.morning(this, me); if (me !== st.run) return; g.save.done = Math.max(1, g.save.done); g.keep(); this.go('free'); this.J.trip.x = null; g.save.trip.nights++; g.save.trip.day = .08; await this.card(); if (me !== st.run) return; st.goWalk(); }
+  async end() { const st = this.st, g = this.g, me = st.token(); g.save.done = Math.max(1, g.save.done); g.keep(); this.go('free'); this.J.trip.x = null; g.save.trip.nights++; g.save.trip.day = .08; await this.card(); if (me !== st.run) return; st.goWalk(); }
   // The last card: the island is lit, and the next one is waiting. Shown once.
   card() { const g = this.g, [a, b, c] = S.endcard; if (!$('straycard')) { const s = el('section', 'screen'); s.id = 'straycard'; const h = el('h1', '', a.text), r = el('div', 'row'), go = el('button', 'big', b.text), no = el('button', 'ghost', c.text); go.id = 'cardgo'; no.id = 'cardno'; r.append(go, no); const low = el('div', 'low'); s.append(low); low.append(h, el('p', 'sub', 'The lamp turns every night from now on. Dad’s float washed up on Kettle Island, and from the top of its mountain you can see the way home.'), r); document.body.append(s); } return new Promise(ok => { $('cardgo').onclick = () => { g.snd.fx('tap'); this.J.sail('kettle'); }; $('cardno').onclick = () => { g.snd.fx('tap'); ok(); }; g.show('straycard'); g.veil(false); $('cardgo').focus({ preventScroll: true }); }); }
   // The very beginning: pebbles, a hat, and something chewing.

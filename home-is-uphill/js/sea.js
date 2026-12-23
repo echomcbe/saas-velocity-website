@@ -124,7 +124,7 @@ void main() { vec3 V = cameraPosition - vP; float d = length(V); V /= d; vec2 q 
  // how much of the bottom you see
  float path = bodyIn(vP, -V, max(th, 0.) / max(.35 + .65 * V.y, .35)), aB = 1. - exp(-path * mix(.30, .50, uSf.w)) * smoothstep(8.5, 3., path); aB = d > 260. ? smoothstep(-.2, 1.6, M.x) * max(aB, .8) : aB; vec3 col = refl * fr + gl + body * (1. - fr) * aB; float al = 1. - (1. - fr) * (1. - aB); float rim = smoothstep(-.02 - d * .0016, .05, th); col *= rim; al *= rim;
  vec3 fc = vec3(.80, .835, .83) * (amb * .92 + sun * (max(dot(n, uSun), 0.) * .62 + .16) * .42) * mix(.62, 1.04, smoothstep(.15, .8, f1.g * .45 + f2.g * .3 + lace * .3)) ; fc += body * .35; if (M.x < 1.5 && d < 260. && uSf.x > 0.) { float dr = smoothstep(.05 + d * .001, .018 + d * .0007, th); foam = mix(foam, W.y, dr); aB *= 1. - dr; col *= 1. - dr; al *= 1. - dr; } col = mix(col, fc, foam); al = mix(al, 1., foam);
- float hz = hazeAt(cameraPosition, vP); hz = max(hz, smoothstep(5200., 9800., d) * .96); vec3 hc = skyAt(normalize(vec3(-V.x, .03, -V.z)), 5.); float mx = max(hc.r, max(hc.g, hc.b)); hc /= 1. + max(0., mx - .9) * .42; gl_FragColor = vec4(mix(col, hc * al, hz), al); }`;
+ ${ISLE.bare ? '{ vec3 bm = beamAt(vP, vec3(0., 1., 0.)); float gl = pow(max(dot(reflect(uBeamD, n), V), 0.), 18.); col += bm * al * (vec3(.045, .08, .078) + foam * .5 + gl * .5 + .1 * smoothstep(.02, .5, 1. - n.y)); }' : ''} float hz = hazeAt(cameraPosition, vP); hz = max(hz, smoothstep(5200., 9800., d) * .96); vec3 hc = skyAt(normalize(vec3(-V.x, .03, -V.z)), 5.); float mx = max(hc.r, max(hc.g, hc.b)); hc /= 1. + max(0., mx - .9) * .42; gl_FragColor = vec4(mix(col, hc * al, hz), al); }`;
 
 export class Sea {
   // world: the island. lamps: places of lamps that shine on the water.

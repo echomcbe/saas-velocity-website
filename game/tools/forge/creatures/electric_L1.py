@@ -9,7 +9,7 @@ import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 from electric_a_kit import *
 from wonder import wonder
 K = Beast('electric_L1'); GLOW = '#f7c83a'; F = Volt(K, ('#5f86ff', '#e6eeff')); g = np.random.default_rng(1)
-H = .74; K.bird(ht=1.50, body=(.40, .44, .60), pitch=40, neck=[(0, 2.13, .50), (0, 2.36, .60), (0, 2.52, .74)], head=(0, 2.60, .84), H=H, legs=1.15, legr=1.75, foot=2.6, stance=1.05, nr=(.30, .21, .165), knee=.16)
+H = .74; K.bird(ht=1.50, body=(.40, .44, .60), pitch=40, neck=[(0, 2.13, .50), (0, 2.36, .60), (0, 2.52, .74)], head=(0, 2.60, .84), H=H, legs=1.15, legr=1.75, foot=2.6, stance=1.05, nr=(.34, .27, .20, .165), knee=.16)
 b, B = K.b, K.b.bone; h = K.h; bc, fw, up = K.bc, K.bf, K.bu
 K.pal('beak', ['#fff0b8', '#f7c83a', '#a86a12'], glow=(.03, .10), rough=.4)
 K.beak([(.060, .150), (.070, .270), (.040, .390), (-.050, .465), (-.165, .470)], r=(.165, .165, .200), width=.070)
@@ -18,12 +18,11 @@ for s_, y in ((.13, .0),): b.cap('hips', bc - fw * .18 + V(.21, -.18, 0), V(.235
 # the open breast
 CV = V(0, 1.70, .52); b.cut('chest', CV + V(0, 0, .06), V(.215, .300, .30), .06); K.freeze()
 i0 = len(b.p); free = lambda P: (np.linalg.norm((P - CV) / V(.31, .40, .60), axis=1) > 1.) & (np.linalg.norm((P - K.hc) / V(1, 1, 1.2), axis=1) > .26)
-for gap, r0, k_, seed in ((.21, .140, .080, 2), (.115, .066, .036, 5), (.058, .030, .014, 8)):
-    P, N = scatter_skin(K, 20000, (0, .85, -.9), (.8, 2.6, 1.1), gap, lambda P, N: free(P) & (P[:, 1] + .5 * (P[:, 2] < 0) > .98), seed)
-    for p, n in zip(P, N): r = r0 * g.uniform(.72, 1.25) * (1 - .35 * smooth(2.0, 2.45, p[1])); p = p * V(p[0] > .05, 1, 1); b.ell('neck' if p[1] > 2.08 and p[2] > .2 else 'chest' if p @ fw > bc @ fw else 'hips', p + n * r * .12 + V(0, .05, 0) * r, V(1, .95, 1) * r, k_)
-    K.freeze()
-CLOUD = np.array([[*q[2:5], max(q[5:8])] for q in b.p[i0:]]); CT = cKDTree(CLOUD[:, :3])
-K.look('noble', at=(.115, .042, .165), look=(.58, .0, .80), size=.098, top='#ffc22a', low='#fffbe0', tilt=10, lid=.014, pupil='#1c1430', lash='#101233', slit=.32, tall=.32, iris=(.05, .0, .84), glow=1.); F.eyes(pupil=(.32, .32), glow=1.1); K.freeze()
+EG = unit(V(.70, -.04, .71)); ER = .048 * H; EC = seat(K, h(.03, .040, .08), EG, ER); socket(K, 'head', EC, EG, ER, (1.0, .62), lid=1.24, k=.015); K.freeze(); ball_eye(F, 'eye_', EC, EG, ER, ('#a8640c', '#ffc22a', '#fffbe0'), pupil=(.34, .34), size=.92, glow=.9)
+Fl = Fleece(F, {'top': ('#34407e', '#5f5fae', '#9a94d8', '#d2ccf8', '#ffffff'), 'mid': ('#1c2656', '#383f86', '#625fae', '#968fd2', '#d4ccf6'), 'low': ('#111840', '#212c62', '#3c4286', '#6462ac', '#9a94d2')})
+P, N = scatter_skin(K, 20000, (0, .95, -.9), (.8, 2.62, 1.1), .150, lambda P, N: free(P), 4)
+for p, n in zip(P, N): y = p[1] + .14 * n[1] + g.uniform(-.1, .1); m_ = p[0] < .05; p = p * V(not m_, 1, 1); sz = g.uniform(.50, .68) * (1 - .45 * smooth(2.0, 2.5, p[1])); Fl.tuft(p, n * V(not m_, 1, 1), (0, 1, -.2), sz, 'top' if y > 2.05 else 'mid' if y > 1.5 else 'low', 'neck' if p[1] > 2.08 and p[2] > .2 else 'chest' if p @ fw > bc @ fw else 'hips', mirror=not m_, dome=.22, stand=.70)
+print('fleece', len(P))
 CP = ('#0f1638', '#212c62', '#4a4a98', '#968fd2', '#ece8ff')
 # ------------------------------------------------------------ ribs of lightning and the bell
 for i in range(4):
@@ -63,14 +62,14 @@ for i in range(4):
     F.tube([p - tn * .035, p, p + tn * .035], [.002, .009, .002], 'gull', f'orb{i+1}', seg=6, m=6)
 # ------------------------------------------------------------ plumage and mask
 def cloudskin(P, N):
-    A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d, j = CT.query(A, k=6, workers=2); on = smooth(.035, .008, (d - CLOUD[j, 3]).min(1)) * free(P * V(1, 1, 1)); n1, n2 = noise3(P, 4., 4) - .5, noise3(P, 18., 3) - .5; li, re = boil(P, N, .17); c = ramp(list(CP), np.clip(.34 + .16 * N[:, 1] + .28 * (P[:, 1] - 1.6) + .20 * n1 + .62 * li, 0, 1)); dl = np.linalg.norm((P - CV - V(0, 0, .2)) / V(1, 1.1, 1), axis=1); w = np.exp(-(np.maximum(dl - .30, 0) / .14) ** 2) * .5; c = mix(c, hexc('#ffb85a'), w * .6); return on, c, .026 * re, c * .05 + hexc('#ff9a3a') * (w * .20)[:, None]
+    li, re = boil(P, N, .30); on = smooth(1.0, 1.25, P[:, 1]) * smooth(2.62, 2.45, P[:, 1]) * free(P); return on, ramp(list(CP), np.clip(.26 + .14 * N[:, 1] + .26 * (P[:, 1] - 1.6) + .55 * li, 0, 1)), .02 * re, 0 * P
 sk0 = K._skin
 def skin(P, N): c, hm, ro, em = sk0(P, N); on, c2, h2, e2 = cloudskin(P, N); w = on[:, None]; return c * (1 - w) + c2 * w, hm * (1 - on) + h2 * on, np.maximum(ro, on * .95), em * (1 - w) + e2 * w
 K._skin = skin
 mask = lambda A, N, q, P: (smooth(.06, .085, q[:, 2] + .35 * np.abs(q[:, 0]) - .5 * np.maximum(-q[:, 1] - .03, 0)) * smooth(-.19, -.15, q[:, 1]) * smooth(.185, .165, q[:, 1]), hexc('#f4f3fb'), .10)
 tear = lambda A, N, q, P: (smooth(.018, .010, np.abs(np.abs(q[:, 0]) - (.105 - .10 * (q[:, 1] + .0) * 0) - .10 * (-q[:, 1]) * .3)) * smooth(-.17, -.12, q[:, 1]) * (q[:, 1] < .02) * (q[:, 2] > .05), hexc('#f7c83a'), .35)
 cav = lambda A, N, q, P: (smooth(1.12, .92, np.linalg.norm((P - CV - V(0, 0, .06)) / V(.215, .30, .30), axis=1)), hexc('#1a0f30'), 0.); cavg = lambda A, N, q, P: (smooth(1.12, .92, np.linalg.norm((P - CV - V(0, 0, .06)) / V(.215, .30, .30), axis=1)) * smooth(.75, .45, P[:, 2]) * .75, hexc('#ff9a3a'), .35)
-K.coat('#26316e', '#18204e', '#121739', 'feather', .045, .55, marks=[mask, K.m_head('#101433', (.115, .045, .150), (.095, .070, .10), .4), tear, K.m_region('#4a4fa0', (.23, .95, .05), (.12, .30, .16), .5), cav, cavg], legs='#c08a24', tone=.22, gap=.35, mouthc='#1a1030')
+K.coat('#26316e', '#18204e', '#121739', 'feather', .045, .55, marks=[mask, tear, K.m_region('#4a4fa0', (.23, .95, .05), (.12, .30, .16), .5), cav, cavg], legs='#c08a24', tone=.22, gap=.35, mouthc='#1a1030')
 K.pose = {'hips': [.02, 0, 0], 'chest': [0, .06, 0], 'neck': [.06, .14, 0], 'head': [.20, .22, .05], 'waR': [0, .30, -.12], 'wbR': [0, .22, -.10], 'waL': [0, .22, .05], 'wbL': [0, .12, .08], 'baR': [-.38, 0, 0], 'bbR': [.36, 0, 0], 'baL': [.16, 0, 0]}
 wonder(K, trace='sparks', power=tuple(BO - V(0, .13, 0)), reach=.55)
 F.save(res=.0125, tris=70000)

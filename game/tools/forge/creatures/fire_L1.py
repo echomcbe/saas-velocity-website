@@ -35,7 +35,7 @@ def flamewing(nm, A_, E_, W_, T_, back, out, face, Ls, ages, arm=.050, n=(17, 14
             t = (i + .35 + .3 * r) / m; t = min(t, 1.); p = bez([A_, E_, W_, T_], t); d = unit(bk * (1 - t ** 1.25) + ot * t ** 1.25); L_ = Ls * (1., .60, .32)[r] * (.50 + .62 * np.sin(PI * np.clip(.12 + .66 * t, 0, 1)) ** 1.2) * RG.uniform(.95, 1.05); q = p + fc * (.012 + .020 * r); K.leaf(q - d * .03, d, fc, L_, w * (1.18, 1.05, .85)[r] * (.85 + .35 * t), ages[min(len(ages) - 1, (2 - r) + (1 if t > .72 and r < 2 else 0))], bn(t), 'leaf', bend=-.10 - .06 * r, side=side * (1 - .3 * t), fold=.16, thick=.004, m=(13, 10, 8)[r])
             if r < 2: K.leaf(q - fc * (.034 + .02 * r) - d * .03, d, -fc, L_ * .82, w * 1.0, ages[min(len(ages) - 1, 2 - r)], bn(t), 'leaf', bend=.10, side=-side, fold=.10, thick=.003, m=8) if i % 2 == 0 else None
             if r == 0 and t > .30 and i % 2: tp = q + d * L_ * .90 - fc * .10 * L_ * .8 + np.cross(d, fc) * side * L_ * .8; F.lick(tp, d + V(0, .25, 0), L_ * .26, w * .55, cc + 'R' if t > tW else bn(t), .08, .3, mirror=True, more=1, core=False)
-flamewing('w', BC + FW * .25 + UP * .03 + V(.09, 0, 0), (.50, 2.38, -.08), (1.02, 2.92, -.02), (1.52, 3.36, -.12), (.62, -.42, -.35), (.74, .66, -.16), (.05, .25, 1.), 1.12, ['age0', 'age1', 'age1', 'age2'], arm=.058)
+flamewing('w', BC + FW * .25 + UP * .03 + V(.09, 0, 0), (.50, 2.26, -.08), (1.08, 2.58, -.02), (1.72, 2.74, -.14), (.30, -.72, -.38), (.90, .10, -.22), (.05, .25, 1.), 1.12, ['age0', 'age1', 'age1', 'age2'], arm=.058)
 flamewing('v', BC - FW * .02 + UP * .04 + V(.09, 0, 0), (.46, 1.92, -.20), (.92, 1.86, -.20), (1.34, 1.66, -.30), (.10, -1., -.30), (.86, -.52, -.24), (.05, .20, 1.), .92, ['age1', 'age2', 'age3', 'age4'], arm=.046, n=(14, 11, 8), w=.074, side=-.16)
 # ================= the heart: a white star behind an open shutter of feathers
 B('orbheart', 'chest', HEART)
@@ -64,7 +64,7 @@ for i, a in enumerate(np.radians([0, 28, 56])): K.leaf(TA + V(np.sin(a) * .03, 0
 def ages(A, N, q, P): t = ((BC + FW * .3 - P) @ FW) / .8; c = ramp(['#fff6dc', '#ffdc8a', '#ff9a3a', '#dc3a6a', '#a890b0'], np.clip(t, 0, 1)); return np.ones(len(P)), c, .22
 def heartlight(A, N, q, P): d = np.linalg.norm(P - HEART, axis=1); return smooth(.30, .06, d), '#fffaf0', .8
 K.coat('#ffd070', '#ffe0a0', '#fff6e0', tex='feather', size=.026, relief=.5, rough=.85, tone=.12, gap=.18, mouthc='#6a1c3a', marks=[ages, heartlight, K.m_head('#d42a6e', (.110, .05, .10), (.085, .060, .13), .45), K.m_line('#d42a6e', [(.12, .04, .02), (.14, .05, -.10), (.11, .07, -.22)], .026, head=True)])
-K.pose = dict(root=[0, -.05, 0], chest=[0, .06, 0], neck=[0, .04, 0], neck2=[0, .10, 0], head=[.10, .22, .06], waR=[0, -.05, .04], waL=[0, .12, .10], vaR=[0, 0, -.05], vaL=[0, .10, .06])
+K.pose = dict(root=[0, -.05, 0], hips=[0, 0, .40], chest=[0, .06, .04], neck=[0, .06, -.14], neck2=[0, .10, -.14], head=[.10, .22, -.08], waR=[0, -.05, .08], waL=[0, .10, -.02], wbR=[0, 0, .10], vaR=[0, 0, -.05], vaL=[0, .10, .10])
 from wonder import wonder
 wonder(K, flow=[('age1', .35), ('age2', .35), ('age3', .35), ('fire', .3)], ends=[('age4', .45)], into='embers', trace='light', power=tuple(HEART), reach=.34)
 F.save(tris=52000)

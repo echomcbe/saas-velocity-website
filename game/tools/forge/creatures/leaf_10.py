@@ -20,7 +20,7 @@ scalep = lambda c_: veined(c_, 4, .14, rim=c_, rimw=.16, amt=.35)
 K.paint('scale', ['#5a1f22', '#a8402a', '#e07a3a'], scalep('#ffc27a'), rough=.7); K.paint('cup', ['#3a1a20', '#7a4426', '#c98a4a'], scalep('#f4d9a6'), rough=.75)
 K.paint('bark', ['#3a1a26', '#6a3426', '#8a5a2e'], lambda P, N, t, x, c, e: (c * (1 - .30 * smooth(.45, .62, noise3(P * V(1, .5, 1), 46., 2)))[:, None], -.001 * noise3(P, 46., 2), e), rough=.85)
 CR = [('#5a1a2a', ['#a8321e', '#e8622a', '#ffb04a']), ('#6a2a1a', ['#c8501e', '#f0922a', '#ffd86a']), ('#3a4a1a', ['#8a9a2a', '#d0c83a', '#fff08a']), ('#1a4a2a', ['#3a8a34', '#86c83c', '#e6f28a']), ('#164a3a', ['#2a8a4a', '#66c05a', '#d7f29a'])]
-for i, (d_, l_) in enumerate(CR): K.paint(f'cr{i}', [d_, l_[0]], rough=.9); K.paint(f'lf{i}', l_, veined('#fff6c0', 5, .13, amt=.35), rough=.62)
+for i, (d_, l_) in enumerate(CR): K.paint(f'cr{i}', [d_, d_, l_[0]], lambda P, N, t, x, c, e: (c * (.55 + .75 * noise3(P, 40., 2))[:, None], 0 * t, e), rough=.9); K.paint(f'lf{i}', l_, veined('#fff6c0', 5, .13, amt=.35), rough=.62)
 K.paint('fern', ['#2a7a3a', '#6ab83a', '#d7e86a'], glow=(0., .1), rough=.6); K.paint('marble', ['#f0b8b4', '#ffd8d0', '#e88a98'], lambda P, N, t, x, c, e: (mix(c, hexc('#b8607a'), smooth(.030, .008, np.abs(noise3(P, 9., 3) - .5)) * .7), 0 * t, e), rough=.4)
 K.paint('cream', ['#d88a5a', '#fbe0b0', '#fff6de'], veined('#fffaf0', 5, .12, amt=.35), rough=.75); K.paint('ruffl', ['#6a1f34', '#c84a28', '#ffb05a'], veined('#ffe0a0', 5, .12, amt=.35), rough=.7); K.paint('gold', ['#c8742a', '#ffc85a', '#fff0b0'], glow=(0., .12), rough=.35); K.paint('nut', ['#8a2a14', '#d8641a', '#ff9a24', '#ffd860'], glow=(.05, .28), rough=.38); K.paint('lamp', ['#ffd45a', '#fff6c8', '#ffe07a'], glow=.95, rough=.5)
 K.paint('claw', ['#4a1a2a', '#2a1020'], rough=.5); K.pal('ruff', ['#8a2a2a', '#d8622e', '#ffb86a']); K.pal('white', ['#f0b070', '#fbe0b0', '#fff4dc']); K.pal('eart', ['#6a1f34', '#c8462a', '#ffa04a']); K.paint('sap', ['#2a8a3a', '#9ad84a', '#f0ff9a'], veined('#fffbd0', 5, .14, amt=.6, glow=.4), glow=(.1, .35), rough=.55); K.paint('stem', ['#8a5a2e', '#8ac83a', '#e6ff8a'], glow=(.1, .4))
@@ -41,11 +41,11 @@ import hero
 from hero import eye_paint
 from eyes import alive
 EY = [(-1.02, .02), (-.80, .46), (-.24, .70), (.42, .76), (.96, .50), (1.00, -.12), (.60, -.62), (-.04, -.78), (-.70, -.54)]
-K.decal((.118, .050, .165), (.78, .06, .62), .092, EY, 6, .013, dict(iris=(-.02, -.03, .84), edge=.12))
+K.decal((.118, .050, .165), (.78, .06, .62), .092, EY, 6, .008, dict(iris=(-.02, -.02, .90), edge=.045))
 def eyefn(x, y, shape, **k):
     """The year rings of a young oak round a dark heart."""
     c, e = eye_paint(x, y, shape, top='#ffb52e', low='#ffb52e', slit=.01, tall=.01, iris=k['iris'], edge=k['edge'], glow=.0, spark=0., lash='#2a0a18'); ix, iy, ir = k['iris']; r = np.hypot(x - ix, y - iy) / ir; an = np.arctan2(y - iy, x - ix)
-    st = (noise3(np.stack([np.cos(an) * 5, np.sin(an) * 5, r], 2).reshape(-1, 3), 3., 3) - .5).reshape(x.shape); rings = .5 + .5 * np.cos(r * 34 + 5 * st); I = ramp(['#f6e07a', '#c7d84a', '#7a9a2e', '#8a4a1e', '#4a1420'], np.clip((r.ravel() - .46) / .55 + .15 * st.ravel(), 0, 1)).reshape(*x.shape, 3) * (1 - .22 * rings)[..., None]
+    st = (noise3(np.stack([np.cos(an) * 5, np.sin(an) * 5, r], 2).reshape(-1, 3), 3., 3) - .5).reshape(x.shape); rings = .5 + .5 * np.cos(r * 34 + 5 * st); I = ramp(['#f6e07a', '#c7d84a', '#6a8a26', '#4a4a1a', '#1c0a14'], np.clip((r.ravel() - .46) / .50 + .15 * st.ravel(), 0, 1)).reshape(*x.shape, 3) * (1 - .22 * rings)[..., None]
     I = mix(I, hexc('#1a0a14'), smooth(.52, .47, r)); I = mix(I, hexc('#2a0a18'), smooth(.96, 1.04, r)); m = smooth(.0, -.10, poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(x.shape)); c[..., :3] = mix(c[..., :3], I, m); e = I * (m * .22 * smooth(.5, .6, r) * smooth(1., .8, r) * smooth(.3, -.6, y))[..., None]
     return alive(c, e, x, y, iris=k['iris'], pupil=(.49, .49), calm=.35, edge=k['edge'], glow=.6)
 hero.eye_paint = eyefn
@@ -68,7 +68,7 @@ for i in range(46):
 for r_ in range(6):          # a bib of cream leaves, small at the throat
     for i in range(4):
         a = (i + .5 * (r_ % 2)) * .34; o = lerp(V(0, .640, .13), V(0, .39, .03), r_ / 5); p, n = K.hit(o, V(np.sin(a), -.08, np.cos(a)), .4); mid = a < .01; p[0] *= not mid
-        if p[0] > .088: continue
+        if p[0] > .062: continue
         K.hug(p, V(n[0] * .5 + rr.normal(0, .12) * (not mid), -1, .1), n, rr.uniform(.066, .088), .021, 'cream', 'chest' if r_ < 4 else 'spine', 'drop', .004, rr.uniform(.012, .026), .24, mirror=not mid, m=7, nx=3)
 K.lay()
 # ---- the wood
@@ -77,7 +77,7 @@ def tree(ph, ax, h, r, c, sd):
     k1 = p + d * h * .45 + s1 * h * (not mid) + TT[j] * h * .05 * (-1) ** sd; top = p + d * h
     K.tube([p - d * .02, p + d * h * .10, k1, top], [w * 2.1, w * 1.15, w * .85, w * .6], 'bark', bn, 11, 7, not mid, .14)
     for sg in (-1, 1): K.tube([k1, k1 + (TT[j] * sg + d * .9) * h * .20, k1 + (TT[j] * sg * 1.1 + d * 1.6) * h * .34], [w * .6, w * .42, w * .25], 'bark', bn, 5, 5, not mid)
-    K.crown(top + d * r * .35, (r, r * .74, r), f'cr{c}', f'lf{c}', bn, d, 38, r * .50, seed=sd, ball=(7, 10), mirror=not mid, prof='broad', w=.40, low=-.30, bump=.30)
+    K.crown(top + d * r * .35, (r, r * .74, r), f'cr{c}', f'lf{c}', bn, d, 48, r * .56, seed=sd, ball=(7, 10), mirror=not mid, prof='broad', w=.40, low=-.55, bump=.34)
 st_ = [(a_, b_, c_ * 1.13) for a_, b_, c_ in [(-138, .16, .080), (-159, .25, .105), (-181, .32, .122), (-202, .36, .134), (-224, .37, .140), (-246, .37, .140), (-268, .34, .134), (-291, .30, .122), (-315, .23, .100), (-340, .16, .074)]]
 for i, (ph, h, r) in enumerate(st_):
     c = min(4, int(i / 9 * 4.99)); tree(ph, .62, h, r, c, 2 * i)
@@ -142,4 +142,4 @@ K._skin = lambda P, N: Beast._skin(K, P, N); K.shade = (.72, .50, .62)
 K.pose = dict(spine=[.10, .06, 0], chest=[.04, .10, 0], neck=[.0, .20, .0], head=[-.10, .28, .12], tail0=[-.04, .05, 0], tail2=[0, .04, .03], tail4=[0, .05, .0], faL=[-.10, 0, 0], baL=[0, .10, 0], root=[0, -.62, 0])
 from wonder import wonder
 wonder(K, flow=[(f'lf{i}', .3) for i in range(5)] + ['fern', ('sap', .3)], trace='leaves', power='orb0', reach=.20, colors=['#2a4a1a', '#e8a03a', '#fff4c0'])
-K.save(res=.0048, tris=46000)
+K.save(res=.0048, tris=32000)

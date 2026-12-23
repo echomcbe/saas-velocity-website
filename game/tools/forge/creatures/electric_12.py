@@ -12,25 +12,28 @@ K = Beast('electric_12'); GLOW = '#58b8ff'; F = Volt(K); g = np.random.default_r
 S, L, H = 1.04, .40, .70
 K.quad(S=S, L=L, H=H, neck=[(0, .97, .42), (0, 1.16, .58), (0, 1.30, .69)], head=(0, 1.35, .80), tail=[(0, .96, -.54), (0, .97, -.62), (0, .93, -.69), (0, .86, -.73), (0, .79, -.74), (0, .72, -.72)], tr=(.055, .05, .045, .04, .03, .010), nr=(.19, .15, .125), limb=1.02, wide=1.06, deep=1.06, paw=.98, hoof=True, waist=.92)
 b, B = K.b, K.b.bone; h = K.h
+mo_ = K.mouth; K.mouth = lambda y, z0, z1, o=.0065, w=.2, up=0.: mo_(y - .004, z0 + .05, z1, o, w, -5.)   # an earnest mouth, no smile
 K.long(ml=.66, mw=1.22, brow=1.0, nose=1.10, cheek=1.0)
 b.ell('head', h(0, .12, .02), V(.180, .11, .16) * H, .05 * H); b.cap('head', h(0, .10, .18), h(0, .015, .46), .062 * H, .050 * H, .05 * H)      # skull cap, strong roman nose
 b.cap('head', h(.050, .090, .245), h(.200, .125, .105), .032 * H, .034 * H, .025 * H); b.cap('head', h(.085, -.075, .27), h(.150, -.030, .06), .022 * H, .034 * H, .03 * H)   # brow, cheekbone
 b.ell('jaw', h(0, -.185, .20), V(.050, .040, .11) * H, .04 * H)
 K.ear((.150, .015, -.06), (.385, -.085, -.12), .062, face=(.3, .3, 1.))
-# ------------------------------------------------------------ the storm he wears: round heads on round heads
-MB = [((0, .84, .44), (.205, .235, .185)), ((0, 1.04, .40), (.215, .185, .20)), ((0, 1.16, .52), (.180, .150, .165)), ((.10, .98, .26), (.135, .200, .170)), ((0, 1.13, .20), (.120, .085, .20)), ((0, .66, .48), (.120, .120, .110))]
-i0 = len(b.p)
-for c, r in MB: b.ell('neck' if c[1] > 1.1 and c[2] > .4 else 'chest', V(*c), V(*r), .05)
+# ------------------------------------------------------------ eyes: real ones, deep under the brow
+EG = unit(V(.60, -.02, .80)); EC = h(.112, .020, .128); ER = .058 * H; b.cap('head', h(.060, .105, .230), h(.215, .120, .060), .034 * H, .040 * H, .03 * H); socket(K, 'head', EC, EG, ER, (1.0, .52), roll=-6, lid=1.24, k=.014)
+b.cap('head', h(.105, -.070, .32), h(.140, -.060, .04), .022 * H, .050 * H, .08 * H); b.cap('neck', h(0, -.10, -.02), V(0, 1.02, .56), .115, .150, .10); K.freeze(); ball_eye(F, 'eye_', EC, EG, ER, ('#8a3c08', '#ee9a1c', '#ffe79a'), pupil=(.44, .17), size=.86, glow=.55)
+# ------------------------------------------------------------ the storm he wears: one dark mass, and tufts of real cloud that wrap it and break off
+MB = [((0, .84, .44), (.200, .235, .180)), ((0, 1.04, .38), (.205, .180, .20)), ((0, 1.14, .52), (.165, .150, .165)), ((0, 1.24, .60), (.135, .120, .130)), ((.10, .98, .24), (.135, .200, .180)), ((0, 1.10, .16), (.110, .085, .22)), ((0, .68, .48), (.120, .110, .100))]
+i0 = len(b.p); bnm = lambda p: 'neck' if p[1] > 1.06 and p[2] > .40 else 'chest'
+for c, r in MB: b.ell(bnm(c), V(*c), V(*r), .08)
 K.freeze(); cl_ = lambda P: np.min([np.linalg.norm((np.c_[np.abs(P[:, 0]), P[:, 1:]] - V(*c)) / V(*r), axis=1) for c, r in MB], 0)
-head_free = lambda P: np.linalg.norm((P - K.h(0, 0, .12)) / V(1, 1, 1.25), axis=1) > .30
-bnm = lambda p: 'neck' if p[1] > 1.06 and p[2] > .40 else 'chest'
-for gap, r0, k_, seed in ((.150, .110, .070, 2), (.090, .054, .036, 5), (.046, .024, .014, 8)):
-    P, N = scatter_skin(K, 16000, (0, .45, -.10), (.45, 1.45, .80), gap, lambda P, N: (cl_(P) < 1.22) & head_free(P) & (N[:, 2] < .985), seed)
-    for p, n in zip(P, N): r = r0 * g.uniform(.78, 1.22) * (1. + .25 * n[1]); p = p * V(p[0] > .035, 1, 1); b.ell(bnm(p), p + n * r * .12, V(1, .92, 1) * r, k_)
-    K.freeze()
-CLOUD = np.array([[*q[2:5], max(q[5:8])] for q in b.p[i0:]]); CT = cKDTree(CLOUD[:, :3])
-K.look('noble', at=(.128, .022, .240), look=(.44, .04, .90), size=.112, top='#f08a10', low='#ffe38a', tilt=3, lid=.016, pupil='#1a0a06', lash='#0c0814', slit=.40, tall=.15, iris=(.04, .0, .92), glow=.8)
-F.eyes(pupil=(.40, .15), glow=1.); K.freeze()
+CLOUD = np.array([[*q[2:5], *q[5:8]] for q in b.p[i0:]])
+Fl = Fleece(F, {'top': ('#5a2f58', '#a85a62', '#e09a78', '#f8cfae', '#fff2e2'), 'mid': ('#2c1f58', '#5a3a7c', '#94588c', '#cc8590', '#f2c0ac'), 'low': ('#161238', '#2a2260', '#4c3a86', '#7e5ea6', '#b892c6'), 'lit': ('#241f5c', '#443a94', '#6e66c8', '#9c98ec', '#dcdcff')})
+face_free = lambda P: np.linalg.norm((P - K.h(0, -.02, .22)) / V(1, 1, 1.35), axis=1) > .235
+P, N = scatter_skin(K, 16000, (0, .45, -.16), (.45, 1.50, .80), .088, lambda P, N: (cl_(P) < 1.16) & face_free(P), 4)
+for p, n in zip(P, N):
+    y = p[1] + .10 * n[1] + g.uniform(-.06, .06); q = g.random(); pal = 'lit' if q < .16 and .70 < y < 1.12 else 'top' if y > 1.10 else 'mid' if y > .92 else 'low'; m_ = p[0] < .03; p = p * V(not m_, 1, 1); edge = (p[1] < .74) or (p[2] < .16); Fl.tuft(p, n * V(not m_, 1, 1), (0, .75, -.65), g.uniform(.32, .44), pal, bnm(p), mirror=not m_, dome=.26, stand=1.0 if edge else .72)
+for i, z in enumerate(np.linspace(.02, -.60, 9)): p, n = K.hit(V(0, .92, z), V(0, 1, 0), .5); Fl.tuft(p, n, (0, .4, -1), lerp(.25, .15, i / 8), 'top' if i % 3 else 'mid', 'chest' if z > -.05 else 'hips', mirror=False, dome=.10, stand=.80, wide=1.0)   # the mane runs out along his back
+print('fleece', len(P))
 # ------------------------------------------------------------ the horns: thunder, stacked and rolled up
 TURN, SH = 2.10, .50; n_ax = unit(V(.60, .06, .80)); Cc = K.hc + V(.565, .335, -.10); e1 = unit(V(1, 0, 0) - n_ax * n_ax[0]); e2 = np.cross(n_ax, e1); e2 = e2 if e2[1] > 0 else -e2; R0 = .535; A0 = np.radians(206)
 def spiral(u): a = A0 - u * TURN * 2 * np.pi; r = R0 * SH ** (u * TURN); O = e1 * np.cos(a)[:, None] + e2 * np.sin(a)[:, None]; return Cc + O * r[:, None] + n_ax * ((1 - SH ** (u * TURN)) * .26)[:, None], r, O
@@ -53,13 +56,8 @@ for n_, J in (('f', K.fr), ('b', K.bk)):
         for t in ts: i = min(2, int(t)); j = [3, 2, 1, 0]; p = lerp(J[j[i]], J[j[i + 1]], t - i); a += gg.uniform(-.55, .55); Q.append(p + V(np.cos(a), 0, np.sin(a)) * .10)
         Q = K.proj(np.array(Q)); VN.append(np.c_[even(Q, 220), np.linspace(.0052, .0010, 220)])
 VN = np.vstack(VN); VT = cKDTree(VN[:, :3]); veins = lambda A, N, q, P: (lambda d, j: (smooth(1.15, .85, d / VN[j, 3]), hexc('#bfe8ff'), smooth(.0008, .0035, VN[j, 3])))(*VT.query(A, workers=2)); veinh = lambda A, N, q, P: (lambda d, j: (smooth(5.5, 1., d / VN[j, 3]) * .55, hexc('#2f7cff'), .6))(*VT.query(A, workers=2))
-# lightning inside the cloud: threads that run a hand deep, seen as light through it
-LN = []
-for i, (a_, c_) in enumerate((((.12, 1.20, .16), (.17, .74, .50)), ((.05, .98, .62), (.20, .84, .22)))): z = F.zig(a_, c_, .20, 60 + i, 5); z = K.proj(even(z * V(1, 1, 1) + (z - V(0, .95, .30)) * 1.2, 160)); z = np.stack([gaussian_filter(z[:, i], 2.) for i in range(3)], 1); LN.append(np.c_[z, .3 + .7 * np.sin(np.pi * np.linspace(0, 1, 160))])
-LN = np.vstack(LN); LT = cKDTree(LN[:, :3])
 def cloudskin(P, N):
-    A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d, j = CT.query(A, k=6, workers=2); on = smooth(.022, .004, (d - CLOUD[j, 3]).min(1)) * (cl_(P) < 1.9); n1, n2 = noise3(P, 7., 4) - .5, noise3(P, 30., 3) - .5; li, re = boil(P, N, .115); up = np.clip(.36 + .16 * N[:, 1] + .95 * (P[:, 1] - .98) + .20 * n1 + .62 * li, 0, 1); c = ramp(['#0e0c2a', '#241c52', '#4c2f6c', '#a4566a', '#eea882', '#ffe2bc'], up * 1.02)
-    s_ = np.sort(d - CLOUD[j, 3], 1); crease = smooth(.010, .0, s_[:, 1] - s_[:, 0]); c = c * (1 - .12 * crease)[:, None]; dl, jl = near(LN, A, N * np.where(P[:, :1] < 0, V(-1, 1, 1), 1.), .06); gl = LN[jl, 3]; core = smooth(1.2, .7, dl / (.0062 * gl)); wide = np.exp(-(dl / .050) ** 2) * gl; c = mix(c, hexc('#7f8cff'), wide * .55); c = mix(c, hexc('#eefaff'), core * .95); e = hexc('#5a8cff') * (wide * .30)[:, None] + hexc('#e6f6ff') * core[:, None]; return on, c, .016 * re, e
+    A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d = np.min([np.linalg.norm((A - q[:3]) / q[3:], axis=1) for q in CLOUD], 0); on = smooth(1.22, 1.0, d) * face_free(P); li, re = boil(P, N, .20); up = np.clip(.30 + .14 * N[:, 1] + .90 * (P[:, 1] - 1.0) + .55 * li, 0, 1); return on, ramp(['#0e0c2a', '#241c52', '#4c2f6c', '#a4566a', '#eea882'], up), .012 * re, 0 * P
 sk0 = K._skin
 def skin(P, N): c, hm, ro, em = sk0(P, N); on, c2, h2, e2 = cloudskin(P, N); w = on[:, None]; return c * (1 - w) + c2 * w, hm * (1 - on) + h2 * on, np.maximum(ro, on * .95), em * (1 - w) + e2 * w
 K._skin = skin
@@ -69,12 +67,11 @@ def hard(k, P, sv, N, ed):
     return _h0(k, P, sv, N, ed)
 K._hard = hard
 blaze = lambda A, N, q, P: (smooth(.010, -.010, np.abs(q[:, 0]) - np.interp(q[:, 2], [.05, .22, .40, .52], [.020, .034, .050, .040])) * (q[:, 1] > -.05) * (q[:, 2] > .03), hexc('#c8784e'), 0.)
-K.coat('#3a2f62', '#1c1a44', '#120f2c', 'fur', .024, .55, marks=[K.m_region('#7a4260', (0, 1.02, -.42), (.14, .10, .40), .6), K.m_region('#5a3a6a', (.16, .90, -.42), (.06, .16, .16), .6), blaze, K.m_head('#8a4c58', (.125, -.045, .16), (.05, .040, .16), .5), K.m_head('#0c0a20', (.118, .030, .215), (.115, .085, .10), .45), K.m_head('#b8683a', (0, -.09, .50), (.085, .05, .06), .5), veinh, veins], legs='#0f0d28', nose='#1a1024', mouthc='#1a0a18', tone=.20, gap=.35)
+K.coat('#3a2f62', '#1c1a44', '#120f2c', 'fur', .024, .55, marks=[K.m_region('#7a4260', (0, 1.02, -.42), (.14, .10, .40), .6), K.m_region('#5a3a6a', (.16, .90, -.42), (.06, .16, .16), .6), blaze, K.m_head('#8a4c58', (.125, -.045, .16), (.05, .040, .16), .5), K.m_head('#0c0a20', (.135, .030, .20), (.095, .070, .10), .5), K.m_head('#b8683a', (0, -.09, .50), (.085, .05, .06), .5), veinh, veins], legs='#0f0d28', nose='#1a1024', mouthc='#1a0a18', tone=.20, gap=.35)
 # ------------------------------------------------------------ the pose: hooves together, chest high, the head goes down to strike
 Y0 = .085; K.pose = {'hips': [-.13, 0, 0], 'spine': [-.03, .03, 0], 'chest': [.02, .06, 0], 'neck': [.16, .20, 0], 'head': [.30, .46, .06]}
 R = Rig(K)
 for sd, q in (('R', 1), ('L', -1)):
     fj, bj = K.fr[3], K.bk[3]; R.leg(['fa' + sd, 'fb' + sd, 'fc' + sd], V(q * fj[0], 0, fj[2] + .03), (q * .075, Y0, .40 + .05 * q), [0, 0, 0]); R.leg(['ba' + sd, 'bb' + sd, 'bc' + sd], V(q * bj[0], 0, bj[2] + .03), (q * .095, Y0, -.20 - .07 * q), [0, 0, 0], guess=(-.4, 0, 0, .3))
-R.leg
 wonder(K, trace='sparks', power=tuple(heart * V(0, 1, 1) + V(0, .10, 0)), reach=.50)
 F.save()

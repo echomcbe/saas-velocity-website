@@ -14,8 +14,8 @@ lg = lambda a, k, r1, r2, up: [(.10 * np.sin(np.radians(a)) + .05, .90, .30 + .1
 K.bug(head=((0, .955, .520), (.165, .140, .135), 0), thorax=((0, .930, .300), (.150, .115, .175), 0), abdomen=[((0, 1.000, .10), (.055, .055, .10), 30)], legs=[lg(32, 0, .62, 1.02, 1.50), lg(68, 0, .66, 1.12, 1.66), lg(108, 0, .68, 1.18, 1.62), lg(146, 0, .74, 1.28, 1.40)], legr=(.026, .0185, .0125, .0050), H=H, neck=.10, k=.015)
 b, B = K.b, K.b.bone; h = K.h; K.hc = V(0, .955, .500)
 b.ell('head', h(0, .10, .02), V(.200, .150, .190) * H, .06 * H); b.ell('head', h(.120, -.075, .10), V(.115, .100, .120) * H, .05 * H); b.ell('head', h(.048, -.150, .175), V(.052, .070, .055) * H, .02 * H)   # round brow, cheeks, two soft jaws
-K.look('big', at=(.108, .010, .205), look=(.40, .04, .92), size=.118, top='#123a9a', low='#5ff0e6', tilt=8, lid=.013, pupil='#070a1c', lash='#0b1030', slit=.54, tall=.62, iris=(.02, .0, .78), glow=.35)
-F.eyes(pupil=(.50, .56), glow=.4); K.freeze()
+EG = unit(V(.30, .06, .95)); ER = .104 * H; K.freeze(); EC = seat(K, h(.100, .010, .02), EG, ER, .30); b.ell('head', EC - EG * ER * .30, V(1, 1, 1) * ER * 1.10, .02); K.freeze()
+ball_eye(F, 'eye_', EC, EG, ER, ('#0b2a6e', '#1f8fc0', '#a8fff0'), rim='#060a20', white='#0c1238', pupil=(.62, .62), size=1.02, glow=.35)
 # six small eyes, a diadem of drops
 def p_gem(p, t, x, P, N): c = ramp(['#0a1238', '#1d56c8', '#59e6e0', '#f0ffff'], np.clip(.55 - .55 * N[:, 1] + .25 * N[:, 2], 0, 1)); s_ = smooth(.86, .95, N @ unit(V(-.25, .75, .75))); return mix(c, hexc('#ffffff'), s_), 0 * t, 0 * t + .5, c * .25
 F.fn('gem', p_gem)
@@ -53,7 +53,7 @@ JT = []
 for i in range(4): JT += [q[0] and K.b.bones[K.b.names[f'l{i}{c}R']][2] for q, c in (((1,), 'b'), ((1,), 'c'))]
 JT = np.array(JT); legm = lambda A: smooth(.26, .34, np.linalg.norm(A - V(0, .92, .36), axis=1))
 bandm = lambda A, N, q, P: (legm(A) * smooth(.35, .55, .5 + .5 * np.cos(A[:, 1] * 2 * np.pi * 7)) * smooth(1.35, .5, A[:, 1]), hexc('#2fb8d0'), .18)
-K.coat('#26388c', '#1a2668', '#141c52', 'fur', .024, .5, marks=[lambda A, N, q, P: (legm(A), ramp(['#fff0a0', '#3fd0d8', '#2446a8', '#1b2668'], np.clip(A[:, 1] / 1.1, 0, 1)), 0.), bandm, lambda A, N, q, P: (legm(A) * smooth(.16, .02, A[:, 1]), hexc('#ffe45a'), .8), K.m_dots('#ffe45a', JT, .034, .75), K.m_head('#e2508e', (.185, -.075, .16), (.055, .040, .10), .5), K.m_head('#8fd8f0', (0, .02, .22), (.030, .10, .08), .5), K.m_head('#5a78d8', (.048, -.17, .20), (.05, .05, .08), .5)], tone=.2, gap=.35, mouthc='#0a0c24')
-K.pose = {'chest': [-.06, .06, 0], 'head': [.04, .30, .08], 'l0aR': [-.30, .10, .20], 'l0bR': [-.35, 0, .1]}
+K.coat('#26388c', '#1a2668', '#141c52', 'fur', .024, .5, marks=[lambda A, N, q, P: (legm(A), ramp(['#fff0a0', '#3fd0d8', '#2446a8', '#1b2668'], np.clip(A[:, 1] / 1.1, 0, 1)), 0.), bandm, lambda A, N, q, P: (legm(A) * smooth(.16, .02, A[:, 1]), hexc('#ffe45a'), .8), K.m_dots('#ffe45a', JT, .034, .75), K.m_head('#8fd8f0', (0, .02, .22), (.030, .10, .08), .5), K.m_head('#5a78d8', (.048, -.17, .20), (.05, .05, .08), .5)], tone=.2, gap=.35, mouthc='#0a0c24')
+K.pose = {'chest': [-.06, .06, 0], 'head': [.04, .30, .08], 'l0aR': [-.10, .30, .12], 'l0bR': [-.10, 0, .05]}
 wonder(K, trace='sparks', power=tuple(C[85]), reach=.32, flow=['s_lemon'])
 F.save(res=.0060, tris=52000)

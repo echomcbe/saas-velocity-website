@@ -46,7 +46,7 @@ class Volt(Fire):
     def mesh(s, v, f, pal, t, x, bone, mirror=False): s.K.parts.append(((np.asarray(v, float), np.asarray(f), np.c_[np.clip(t, 0, 1) * .999 + 2 * s.K.T(pal), x]), 8, bone, mirror))
     def tube(s, C, rad, pal, bone, seg=12, m=None, mirror=False, up=None, flat=1., t=(0, 1), cap=True, raw=False):
         """rad: numbers along the way or one per point (raw). x runs once round the tube, with an open seam, so pictures can go round it."""
-        C = np.asarray(C, float); C = C if raw else even(catmull(C, 200), m or 32); m = len(C); rad = np.asarray(rad, float); rad = rad if len(rad) == m else np.interp(np.linspace(0, 1, m), np.linspace(0, 1, len(rad)), rad); T, B, n = frames(C, up); a = np.linspace(0, 2 * np.pi, seg + 1)
+        C = np.asarray(C, float); C = C if raw else even(catmull(C, 200), m or 32); m = len(C); rad = np.atleast_1d(np.asarray(rad, float)); rad = rad if len(rad) == m else np.interp(np.linspace(0, 1, m), np.linspace(0, 1, len(rad)), rad); T, B, n = frames(C, up); a = np.linspace(0, 2 * np.pi, seg + 1)
         v = (C[:, None] + (B[:, None] * np.cos(a)[None, :, None] + n[:, None] * np.sin(a)[None, :, None] * flat) * rad[:, None, None]).reshape(-1, 3); f = gridf(m, seg + 1); tt = np.repeat(np.linspace(t[0], t[1], m), seg + 1); xx = np.tile(np.linspace(0, 1, seg + 1), m)
         if cap:
             k = len(v); v = np.vstack([v, C[0], C[-1]]); j = np.arange(seg); f = np.vstack([f, np.stack([j * 0 + k, j + 1, j], 1), np.stack([j * 0 + k + 1, (m - 1) * (seg + 1) + j, (m - 1) * (seg + 1) + j + 1], 1)]); tt = np.r_[tt, t]; xx = np.r_[xx, .5, .5]
@@ -121,7 +121,7 @@ def scatter_skin(K, n, lo, hi, gap, keep=None, seed=5):
 # ------------------------------------------------------------ painted storm: a cloud picture for a curved sheet
 def seg2(X, Y, a, b, r0, r1):
     dx, dy = b[0] - a[0], b[1] - a[1]; t = np.clip(((X - a[0]) * dx + (Y - a[1]) * dy) / (dx * dx + dy * dy + 1e-9), 0, 1); return np.hypot(X - a[0] - t * dx, Y - a[1] - t * dy) - (r0 + t * (r1 - r0))
-def cumulus(segs, W, Hh, pal=('#15143a', '#2c2a66', '#4f4a9a', '#8f88d0', '#dcd6ff'), seed=1, n=7, warp=.09, soft=(.045, .055), bolts=(), hot='#5aa0ff', core=.0085, full=.95, sun=(-.25, .9), rain=0., lean=.0, gone=None, tone=.42):
+def cumulus(segs, W, Hh, pal=('#15143a', '#2c2a66', '#4f4a9a', '#8f88d0', '#dcd6ff'), seed=1, n=7, warp=.09, soft=(.045, .055), bolts=(), hot='#5aa0ff', core=.0085, full=.95, sun=(-.25, .9), line=1., heads=(.55, .24, .50), grain=1., rain=0., lean=.0, gone=None, tone=.42):
     """Boiling cloud as a painter sees it, for Volt.glass. The sheet is W wide and Hh high (metres), u runs along W, v upwards.
     segs: ((x, y), (x, y), r0, r1) capsules that make the outline; its rim boils and goes over into air. bolts: polylines (n, 2) of light inside the cloud. rain: how strong it rains out of the foot, lean: how far the wind blows it.
     gone(x, y) -> 0..1: takes away more of it. n: heads per capsule."""
@@ -130,24 +130,24 @@ def cumulus(segs, W, Hh, pal=('#15143a', '#2c2a66', '#4f4a9a', '#8f88d0', '#dcd6
         for t in rr.uniform(0, 1, n): r = lerp(r0, r1, t); an = rr.uniform(0, 2 * np.pi); CC.append((lerp(a[0], b[0], t) + np.cos(an) * r * .65, lerp(a[1], b[1], t) + np.sin(an) * r * .65, max(.12 * r0, r * rr.uniform(.42, .85))))
     def paint(u, v):
         X, Y = u * W, v * Hh; f = lambda k, o, c: noise3(np.stack([X + sd, Y + o, 0 * X], 1), k, c) - .5; w1, w2, w3, w4 = f(4.5, 0., 3), f(14., 7., 3), f(4.5, 19., 3), f(14., 23., 3); x, y = X + warp * (1.1 * w1 + .40 * w2), Y + warp * (1.1 * w3 + .40 * w4); d = np.min([seg2(x, y, *q) for q in segs], 0); z = 0. * X; nx, ny = 0 * z, 0 * z
-        k_ = .30 * np.median([q[2] for q in CC]); W_ = 1e-6 + 0 * z; mz = 0 * z
+        k_ = heads[0] * np.median([q[2] for q in CC]); W_ = 1e-6 + 0 * z; mz = 0 * z
         for cx, cy, r in CC: dx, dy = x - cx, y - cy; q = r * r - dx * dx - dy * dy; zz = np.sqrt(np.maximum(q, 0)) + r * .3; w_ = np.where(q > 0, np.exp(np.minimum(zz / k_, 40)), 0); W_ += w_; nx += w_ * dx / r; ny += w_ * dy / r
-        nx, ny = nx / W_, ny / W_; m_ = np.mean([q[2] for q in CC]); bl = lambda k, o, c: 1 - np.abs(f(k / m_, o, c)) * 5.   # billows: round heads, dark creases
-        b1, b2, b3 = bl(.55, 31., 2), bl(1.25, 47., 2), bl(2.8, 61., 2); u1, u2 = (bl(.55, 31. - .22 * m_, 2) - b1), (bl(1.25, 47. - .10 * m_, 2) - b2); top = -np.abs(u1) * 0 + (u1 * .55 + u2 * .45) * sun[1]
-        lit = np.clip(tone + .10 * smooth(-.05, -.0, d) * np.maximum(ny, 0) + .46 * (nx * sun[0] + ny * sun[1]) + .26 * (v - .5) + .30 * w1 + .36 * top - .10 * (1 - b2) * .5 - .06 * (1 - b3) * .5, 0, 1); c = ramp(list(pal), lit); al = smooth(soft[0], -soft[1], d + .035 * m_ / .1 * (b3 - .5) * -.5) * full; e = c * .08
-        if T is not None: db, j = T.query(np.c_[X, Y], workers=2); g_ = Q[j, 2] if Q.shape[1] > 2 else 1.; wide = np.exp(-(db / (core * 14)) ** 2) * g_; co = smooth(1.15, .55, db / (core * np.maximum(g_, .05))); c = mix(mix(c, hexc(hot), wide * .62), hexc('#f4fbff'), co); e = e + hexc(hot) * (wide * .42)[:, None] + hexc('#e8f6ff') * co[:, None]
+        nx, ny = nx / W_, ny / W_; m_ = np.mean([q[2] for q in CC]); bl = lambda k, o, c: 1 - np.abs(f(k / m_ / grain, o, c)) * 5.   # billows: round heads, dark creases
+        b1, b2, b3 = bl(.55, 31., 2), bl(1.25, 47., 2), bl(2.8, 61., 2); u1, u2 = (bl(.55, 31. - .22 * m_ * grain, 2) - b1), (bl(1.25, 47. - .10 * m_ * grain, 2) - b2); top = -np.abs(u1) * 0 + (u1 * .55 + u2 * .45) * sun[1]
+        lit = np.clip(tone + .10 * smooth(-.05, -.0, d) * np.maximum(ny, 0) + heads[1] * (nx * sun[0] + ny * sun[1]) + .26 * (v - .5) + .30 * w1 + heads[2] * top - .10 * (1 - b2) * .5 - .06 * (1 - b3) * .5, 0, 1); c = ramp(list(pal), lit); al = smooth(soft[0], -soft[1], d + .035 * m_ / .1 * (b3 - .5) * -.5) * full; e = c * .08
+        if T is not None: db, j = T.query(np.c_[X, Y], workers=2); g_ = Q[j, 2] if Q.shape[1] > 2 else 1.; wide = np.exp(-(db / (core * 14)) ** 2) * g_; co = smooth(1.15, .55, db / (core * np.maximum(g_, .05))); co = co * line; c = mix(mix(c, hexc(hot), wide * .62), hexc('#f4fbff'), co); e = e + hexc(hot) * (wide * .42)[:, None] + hexc('#e8f6ff') * co[:, None]
         if rain: st_ = smooth(.60, .78, noise3(np.stack([(X + lean * (Hh - Y)) * 42 + sd, Y * 1.5, 0 * X], 1), 1., 2)); un_ = np.max([smooth(max(q[0][0], q[1][0]) + q[2], max(q[0][0], q[1][0]) + q[2] * .3, X) * smooth(min(q[0][0], q[1][0]) - q[2], min(q[0][0], q[1][0]) - q[2] * .3, X) * (max(q[0][1], q[1][1]) > Y) for q in segs], 0); ra = st_ * smooth(.0, .12, d) * rain * un_ * smooth(0, .30, v); c = mix(c, hexc('#a9c4ff'), ra * (al < .5)); al = np.maximum(al, ra); e = np.maximum(e, hexc('#7fa8ff') * (ra * .35)[:, None])
         if gone is not None: al = al * (1 - np.clip(gone(X, Y), 0, 1))
         ed = smooth(0, .02, u) * smooth(1, .98, u) * smooth(0, .02, v) * smooth(1, .98, v); return c, e, np.clip(al, 0, 1) * ed
     return paint
-def flash(a, b, amp=.2, seed=1, m=100, bow=0.):
+def flash(a, b, amp=.2, seed=1, m=260, bow=0.):
     """One bolt for cumulus(): thick in the middle, thin at both ends."""
     r = np.random.default_rng(seed); d = V(b[0] - a[0], b[1] - a[1]); L_ = np.hypot(*d); q = V(-d[1], d[0]) / L_; t = np.linspace(0, 1, 7); o = r.uniform(-1, 1, 7) * amp * np.array([0, .7, 1, 1, 1, .7, 0]) + bow * np.sin(np.pi * t); t2 = np.sort(np.r_[t, (t[1:] + t[:-1]) / 2 + r.uniform(-.03, .03, 6)]); o2 = np.interp(t2, t, o); o2[1:-1] += r.uniform(-.28, .28, 11) * amp; s_ = np.linspace(0, 1, m); os_ = np.interp(s_, t2, o2)
     return np.stack([a[0] + d[0] * s_ + q[0] * os_ * L_, a[1] + d[1] * s_ + q[1] * os_ * L_, .20 + .80 * np.sin(np.pi * np.clip(s_, .03, .97)) ** .7], 1)
 def flashes(a, b, amp=.2, seed=1, forks=2):
     """A bolt with thinner forks, for cumulus(bolts=)."""
     r = np.random.default_rng(seed + 90); Q = flash(a, b, amp, seed); out = [Q]; L_ = np.hypot(b[0] - a[0], b[1] - a[1]); d = V(b[0] - a[0], b[1] - a[1]) / L_
-    for i in range(forks): p = Q[int(r.uniform(.25, .7) * 99)]; an = np.radians(r.uniform(28, 55)) * (1 if i % 2 else -1); e = V(d[0] * np.cos(an) - d[1] * np.sin(an), d[0] * np.sin(an) + d[1] * np.cos(an)) * L_ * r.uniform(.28, .45); f = flash(p[:2], p[:2] + e, amp, seed + 7 * i + 3); f[:, 2] = np.linspace(.50, .08, 100); out.append(f)
+    for i in range(forks): p = Q[int(r.uniform(.25, .7) * (len(Q) - 1))]; an = np.radians(r.uniform(28, 55)) * (1 if i % 2 else -1); e = V(d[0] * np.cos(an) - d[1] * np.sin(an), d[0] * np.sin(an) + d[1] * np.cos(an)) * L_ * r.uniform(.28, .45); f = flash(p[:2], p[:2] + e, amp, seed + 7 * i + 3); f[:, 2] = np.linspace(.50, .08, len(f)); out.append(f)
     return np.vstack(out)
 def sail(C, U, h, bow=0., nv=9, N=None):
     """Grid for a cloud sheet: root line C (m, 3), direction U each point grows in, height h (m,), bow: how far it bulges along N."""
@@ -158,3 +158,33 @@ def boil(P, N, size=.10, sun=(.25, .9, .35)):
 def near(LN, A, N, deep=.07):
     """Distance to a line, measured along the skin only, so that a bolt runs unbroken over a bumpy cloud. LN: (n, 3 or 4)."""
     T = cKDTree(LN[:, :3]); d, j = T.query(A, workers=2); q = A - LN[j, :3]; q = q - N * (q * N).sum(1, keepdims=True); return np.where(d < deep, np.linalg.norm(q, axis=1), 9.), j
+
+class Fleece:
+    """A coat of cloud for a solid body: each tuft is a painted cumulus on a small dome that wraps the skin, with a second sheet standing up in it, so that the outline breaks into air too.
+    Fl = Fleece(F, {'top': palette, 'low': palette, 'lit': palette}); Fl.tuft(p, n, up, size, 'top', bone); the picture names get two seeds each. 'lit' ones carry light inside."""
+    def __init__(s, F, pals, size=.34, hot='#7fa8ff', warp=.10, S=512, grain=2.3):
+        s.F = F; s.g = np.random.default_rng(3); s.n = []
+        for i, (k, pal) in enumerate(pals.items()):
+            for j in (0, 1):
+                r = np.random.default_rng(10 * i + j + 1); segs = [((.34, .44), (.66, .46), .17, .17)] + [((.5 + .22 * np.cos(a), .47 + .16 * np.sin(a)), (.5 + .33 * np.cos(a + .3), .48 + .30 * np.sin(a + .3)), .12 * r.uniform(.8, 1.2), .06 * r.uniform(.5, 1.2)) for a in np.linspace(0, 2 * np.pi, 8)[:-1] + r.uniform(0, 1)]
+                F.glass(f'fl_{k}{j}', cumulus(segs, 1., 1., pal, 31 + 10 * i + j, 4, .11, soft=(.03, .20), grain=grain, heads=(.8, .40, .50), bolts=[flash((.30, .62), (.68, .36), .2, 3 + j)] if k == 'lit' else (), hot=hot, core=.013, line=0., tone=.47), S)
+    def tuft(s, p, n, up, size, pal, bone, mirror=True, dome=.30, stand=.75, wide=1.25, lift=0.):
+        n = unit(n); u = unit(V(*up) - n * (V(*up) @ n)); sd = np.cross(u, n); a = s.g.uniform(-.35, .35); u, sd = u * np.cos(a) + sd * np.sin(a), sd * np.cos(a) - u * np.sin(a); j = int(s.g.integers(2)); flip = s.g.random() < .5; X, Y = np.meshgrid(np.linspace(-1, 1, 7), np.linspace(-1, 1, 7), indexing='ij'); h = size / 2; nm = f'fl_{pal}{j}'; U = np.stack([(-X if flip else X) * .5 + .5, Y * .5 + .5], -1)
+        if dome: s.F.pane(nm, p + n * lift + sd * (X * h * wide)[..., None] + u * (Y * h)[..., None] + n * (size * dome * (1 - .8 * X ** 2 - .8 * Y ** 2) - size * .04)[..., None], U, bone, mirror)
+        if stand:
+            e = unit(n + u * .45); f = s.g.random() < .5; b_ = sd if f else unit(np.cross(sd, e)); Q, R = np.meshgrid(np.linspace(-1, 1, 5), np.linspace(0, 1, 5), indexing='ij'); s.F.pane(nm, p + b_ * (Q * h * wide)[..., None] + e * (size * stand * R - size * .22)[..., None] + n * lift, np.stack([Q * .5 + .5, .30 + .70 * R], -1), bone, mirror)
+def socket(K, bone, c, gaze, r, almond=(1.02, .60), up=(0, 1, 0), roll=0., lid=1.20, k=.012, brow=.0):
+    """Real lids for a round eye, before K.freeze(): a swelling round the ball that opens in an almond towards gaze. Then ball_eye() with the same numbers."""
+    z = unit(V(*gaze)); x = unit(np.cross(V(*up), z)); y = np.cross(z, x); R = np.stack([x, y, z], 1) @ rot(0, 0, roll); K.b.ell(bone, V(*c), V(1, 1, 1) * r * lid, k); K.b.cut(bone, V(*c) + z * r * .95, V(almond[0], almond[1], .85) * r, r * .10, R); return R
+def ball_eye(F, name, c, gaze, r, iris=('#7a3a06', '#f0a020', '#ffe9a0'), rim='#1a0c06', white='#241a2c', pupil=(.34, .15), size=.62, glow=.4, bone='head', mirror=True, up=(0, 1, 0)):
+    """A real wet eyeball with a deep iris. pupil: half width and half height in parts of the iris (wide and low: goat and horse), size: iris angle in radians."""
+    z = unit(V(*gaze)); x = unit(np.cross(V(*up), z)); y = np.cross(z, x); c = V(*c)
+    def f(p, t, X, P, N):
+        A = P.copy(); A[:, 0] = np.where((P @ x) * 0 + P[:, 0] * np.sign(c[0]) < 0, -P[:, 0], P[:, 0]) if mirror else P[:, 0]; d = unit3(A - c); a = np.arccos(np.clip(d @ z, -1, 1)) / size; th = np.arctan2(d @ y, d @ x); u_, v_ = a * np.cos(th), a * np.sin(th); fib = .5 + .5 * np.sin(th * 34 + 3 * np.sin(th * 5)); q = np.clip(.95 - .75 * a + .18 * fib - .30 * v_, 0, 1); col = ramp(list(iris), q); col = mix(col, hexc(rim), smooth(.80, 1.0, a)); pu = smooth(1.12, .90, np.hypot(u_ / pupil[0], v_ / pupil[1])); col = mix(col, hexc('#07060c'), pu); out = smooth(.98, 1.06, a); col = mix(col, hexc(white), out); gl = smooth(.17, .11, np.hypot(u_ + .36, v_ - .42)); col = mix(col, hexc('#ffffff'), gl); return col, 0 * a, np.full(len(a), .16), col * (glow * (1 - out) * (1 - pu) * (.5 + .5 * q) + gl * .8)[:, None]
+    F.fn(name, f); th, ph = np.linspace(0, np.pi, 18), np.linspace(0, 2 * np.pi, 27); v = c + r * (np.sin(th)[:, None, None] * (np.cos(ph)[None, :, None] * x + np.sin(ph)[None, :, None] * y) + np.cos(th)[:, None, None] * z); f_ = gridf(18, 27); w = v.reshape(-1, 3); m = 27 * 5; f_ = f_ if np.cross(w[f_[m, 1]] - w[f_[m, 0]], w[f_[m, 2]] - w[f_[m, 0]]) @ (w[f_[m, 0]] - c) > 0 else f_[:, ::-1]; F.mesh(w, f_, name, np.repeat(np.linspace(0, 1, 18), 27), np.tile(np.linspace(0, 1, 27), 18), bone, mirror)
+def seat(K, start, gaze, r, sink=.45):
+    """Centre for a round eye: looks from start (inside the head) along gaze for the skin. Call K.freeze() before."""
+    return K.hit(V(*start), unit(V(*gaze)), .6)[0] - unit(V(*gaze)) * r * sink
+def shell_limb(F, bone, caps, pal, tone, res=.012, tris=1500, k=.03):
+    """A smooth piece of an added leg: caps ((a, b, ra, rb), ...). tone(points) -> 0 .. 1 along the palette, so that pieces on different bones run into each other."""
+    F.K.shell(lambda Q: [Q.cap('x', V(*a), V(*b), ra, rb, k) for a, b, ra, rb in caps], bone, mat=8, res=res, gap=-9., tris=tris); v, f = F.K.parts.pop()[0][:2]; v, f = np.asarray(v, float), np.asarray(f); F.mesh(v, f, pal, tone(v), np.zeros(len(v)), bone, True)

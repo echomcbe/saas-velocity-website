@@ -3,7 +3,7 @@ ONE IDEA: a volcano rim that got up and counts: ring after ring of light runs th
 Impossible body: a cooled crust, broken into rings like the terraces of a crater, over a body of living heat. Out of the spine stands a crest of black spears with fire between them.
 Animal family: marine iguana: blunt face with a crown of cones, heavy jowls, dewlap, propped up on both arms, endless tail.
 FACE: broad, blunt, still; small eyes that count you too.
-HIS RING: rings of heat, one inside the other, on the dewlap; the same rings go round the body. MOTIF: the ring. Big: body rings. Medium: dewlap. Small: iris.
+HIS RING: the rings of heat that run round his whole body, one behind the other. The dewlap is a lit sail on long bones. MOTIF: the ring. Big: body rings. Medium: dewlap and crest. Small: iris.
 COLOUR: basalt violet, old rose crust, orange heat, gold.
 DIFFERS from the class: 9 m, the heaviest; chest up on two pillars like a throne; light in bands; small lizards of ember climb him (measure).
 Power: the dewlap; rings of heat run out from it, Loosened Spines / The King Comes Down."""
@@ -46,7 +46,7 @@ while s_ < CS[-1] - .25:
     if k % 2 == 0: K.leaf(p - u * .03, d, V(1, 0, 0), L_, w, 'spear', bat(CL[i][2]), 'blade', bend=0., side=-.18, fold=0., mirror=False, thick=w * .28, m=7)
     else: F.lick(p - u * .02, d, L_ * 1.10, .040 + .10 * L_, bat(CL[i][2]), .10, .45, phase=k * 1.7)
     s_ += .055 + .10 * hi(s_); k += 1
-p, n = K.hit(h(0, .06, -.10), V(0, 1, -.1), .4); K.leaf(p - n * .02, V(0, 1, -.5), V(1, 0, 0), .26, .05, 'spear', 'head', 'blade', side=-.18, fold=0., mirror=False, thick=.014, m=7); F.lick(p + V(0, -.02, -.06), V(0, 1, -.5), .32, .06, 'head', .1, .4)
+p, n = K.hit(h(0, .06, -.10), V(0, 1, -.1), .4); K.leaf(p - n * .02, V(0, 1, -.5), V(1, 0, 0), .15, .040, 'spear', 'head', 'blade', side=-.18, fold=0., mirror=False, thick=.014, m=7); F.lick(p + V(0, -.02, -.06), V(0, 1, -.7), .19, .05, 'head', .1, .4)
 # ================= five small lizards of ember climb to the crest, one after the other
 def emb(p, t, x, P, N): c = ramp(['#ffe9a0', '#ffb63a', '#ff7a1c', '#e2420c'], t); return c, 0 * t, np.full(len(t), .7), c * .75
 F.fn('emb', emb)
@@ -62,15 +62,16 @@ def ringmask(P, w=.11):
 def trunk(A, q): return smooth(1.75, 1.35, along(A * V(1, 1, 1))[1]) * smooth(.30, .42, np.linalg.norm(q * V(1, 1, .9), axis=1))
 def terrace(A, N, q, P): f, u, dd, s_ = ringmask(P); return smooth(.10, .86, f) * trunk(A, q) * .75, mix(X_('#2c2430'), X_('#0f0a12'), smooth(.6, .9, f)), 0.
 def heat(A, N, q, P):
-    f, u, dd, s_ = ringmask(P); br = .55 + .45 * np.cos(u * 6.283 / 4.); m = smooth(.86, .95, f) * trunk(A, q); return m, ramp(['#ff5a14', '#ff9a2c', '#ffe08a'], smooth(.88, 1., f)), .55 + .45 * br
+    f, u, dd, s_ = ringmask(P); br = .55 + .45 * np.cos(u * 6.283 / 4.); m = smooth(.80, .92, f) * trunk(A, q); return m, ramp(['#ff5a14', '#ff9a2c', '#ffe08a'], smooth(.84, 1., f)), .55 + .45 * br
 def crust(A, N, q, P): l, i, ed = cracks(P, .105, 7, .55, .05); return smooth(.07, .0, ed) * .85, '#120c14', 0.
 def finec(A, N, q, P): l, i, ed = cracks(P, .042, 7, .6, .05); return smooth(.10, .0, ed) * .40, '#1a131c', 0.
 def rose(A, N, q, P): return np.clip(smooth(-.1, .9, N[:, 1] + .9 * (noise3(P, 6., 4) - .5)) * .75, 0, 1), '#b4807e', 0.
 def hot(A, N, q, P): l, i, ed = cracks(P, .15, 9, .5, .05); return smooth(.075, .02, ed) * np.clip(smooth(.45, .08, P[:, 1]) + smooth(.25, .9, -N[:, 1]), 0, 1) * smooth(.45, .6, noise3(P, 3., 2)), '#ff6a1c', .8
-def dewl(A, N, q, P):
-    r = np.linalg.norm((P - DW)[:, 1:] * V(1, 1.12), axis=1); on = (np.abs(P[:, 0]) < .075) * (P[:, 2] > .74) * (q[:, 1] < -.18); return on * smooth(.27, .20, r), ramp(['#ffb23a', '#c2401c', '#5a1a2a', '#3a1428'], np.clip(r / .25, 0, 1)), .10
-def dring(A, N, q, P):
-    r = np.linalg.norm((P - DW)[:, 1:] * V(1, 1.12), axis=1); on = (np.abs(P[:, 0]) < .075) * (P[:, 2] > .72) * (q[:, 1] < -.18); m = sum(smooth(.016, .009, np.abs(r - R_)) for R_ in (.065, .125, .185)) + smooth(.030, .020, r); return np.clip(m, 0, 1) * on, '#ffd060', .95
+DT = V(0, 1.17, .80)
+def dewl(A, N, q, P):      # the sail of skin under the chin: heat shines through it, darker towards the throat
+    r = np.linalg.norm((P - DT)[:, 1:], axis=1); on = smooth(.085, .06, np.abs(P[:, 0])) * smooth(.70, .78, P[:, 2]) * (q[:, 1] < -.16); return on, ramp(['#4a1624', '#a02c1c', '#ff7a24', '#ffc458'], np.clip(r / .36 + .25 * (noise3(P, 9., 3) - .5), 0, 1)), .10 + .50 * smooth(.14, .34, r)
+def dring(A, N, q, P):      # its long bones fan out from the throat
+    d = P - DT; r = np.linalg.norm(d[:, 1:], axis=1); a = np.degrees(np.arctan2(d[:, 2], -d[:, 1])); f = np.abs(((a + 6 * np.sin(r * 9)) / 15.) % 1 - .5) * 2; on = smooth(.085, .06, np.abs(P[:, 0])) * smooth(.70, .78, P[:, 2]) * (q[:, 1] < -.16); return on * smooth(.72, .90, f) * smooth(.04, .10, r) * smooth(.36, .28, r) * .8, '#4a1624', 0.
 def face(A, N, q, P): return smooth(.52, .36, np.linalg.norm(q, axis=1)) * smooth(-.5, .6, N[:, 1] + .4) * .55, '#c08c88', 0.
 K.coat('#4a3a48', '#3a2e3c', '#2a2029', tex='rock', size=.035, relief=1., rough=.88, tone=.22, gap=.35, bellyw=.5, mouthc='#5a1420', mouthglow=.3, marks=[
     rose, face, crust, finec, terrace, hot, heat, dewl, dring, K.m_head('#2a1f2a', (.19, .055, .19), (.10, .065, .11), .4), K.m_line('#ff8a3c', [(.225, .0, .20), (.255, -.05, .12), (.262, -.10, .02)], .010, .7, head=True)])

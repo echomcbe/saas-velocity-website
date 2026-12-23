@@ -22,9 +22,12 @@ for i in range(9): p_ = B(f'tail{i}', p_, [0, Y + .02, -1.0 - .36 * i])
 for n, par, x, y in (('wa', 'body0', .22, .0), ('wb', 'wa', .66, .04), ('wc', 'wb', 1.10, .09), ('wd', 'wc', 1.52, .10)): K.pair(n, par, V(x, Y + y, -.08 - .12 * x))
 # ------------------------------------------------ the wing: front edge, hem, height and thickness from the middle to the tip
 SX = [0, .22, .50, .85, 1.20, 1.50, 1.75, 1.95, 2.12, 2.34]
-LE = PI(SX, [.62, .66, .72, .68, .44, .08, -.34, -.78, -1.22, -1.80]); TE = PI(SX, [-1.12, -1.14, -1.12, -1.05, -1.00, -1.02, -1.12, -1.28, -1.50, -1.86]); WY = PI(SX, [.02, .04, .08, .13, .155, .13, .07, -.01, -.09, -.18]); TH = PI(SX, [.230, .215, .165, .108, .068, .042, .026, .017, .012, .007])
+LE = PI(SX, [.46, .50, .60, .62, .42, .08, -.34, -.78, -1.22, -1.80]); TE = PI(SX, [-1.12, -1.14, -1.12, -1.05, -1.00, -1.02, -1.12, -1.28, -1.50, -1.86]); WY = PI(SX, [.02, .02, .07, .18, .26, .27, .29, .37, .52, .84]); TH = PI(SX, [.230, .215, .165, .108, .068, .042, .026, .017, .012, .007])
 for x in np.r_[np.linspace(.02, 1.5, 48), np.linspace(1.53, 2.32, 40)]:      # thin lenses side by side, so front edge and hem follow the drawn curves exactly
     bn = 'body0' if x < .24 else 'waR' if x < .68 else 'wbR' if x < 1.10 else 'wcR' if x < 1.52 else 'wdR'; sl = float(WY(x + .01) - WY(x - .01)) / .02; b.ell(bn, V(x, Y + WY(x), (LE(x) + TE(x)) / 2), V(.115 if x < 1.5 else .085 if x < 2 else .05, float(TH(x)), float(LE(x) - TE(x)) / 2), .020, rot(0, 0, np.degrees(np.arctan(sl))))
+# the leading edge: thick flesh at the shoulder that thins out to nothing at the tip
+LX = np.r_[np.linspace(.10, 1.5, 24), np.linspace(1.6, 2.30, 12)]; LR = np.interp(LX, [.1, .5, 1.0, 1.5, 2.0, 2.3], [.125, .120, .085, .045, .018, .007]); LP = np.stack([LX, Y + WY(LX) + LR * .10, LE(LX) - LR * 1.5 - .02], 1)
+for i in range(len(LX) - 1): x = LX[i]; b.cap('body0' if x < .24 else 'waR' if x < .68 else 'wbR' if x < 1.10 else 'wcR' if x < 1.52 else 'wdR', LP[i], LP[i + 1], LR[i], LR[i + 1], .10 if x < 1.5 else .03)
 # trunk: a low keel that runs from the brow to the tail, shoulders that carry the wing
 b.ell('body0', (0, Y + .06, .06), (.27, .185, .62), .16); b.ell('back', (0, Y + .04, -.48), (.17, .13, .46), .14); b.ell('body0', (.30, Y + .07, .08), (.20, .10, .40), .14)
 TP = polyline([(0, Y + .03, -.80), (0, Y + .03, -1.10), (0, Y + .02, -1.40), (0, Y + .02, -1.75)], 12)
@@ -33,18 +36,18 @@ for i in range(11): b.cap(f'tail{min(8, int(i * .34))}' if i else 'back', TP[i],
 for i in range(1): b.slab('back', V(.10, Y + .01, -.90), V(.24, Y - .01, -1.22), .11, .02, V(.1, 1, 0), .20, .05)
 # ------------------------------------------------ the head: a broad brow, cheeks that carry the eyes, a long quiet mouth
 e_, c_ = K._e, K._c
-e_('head', (0, .030, -.04), (.30, .120, .20), .10); e_('head', (0, .015, .095), (.255, .062, .080), .06)
-e_('head', (.262, .062, -.010), (.088, .078, .120), .06); c_('head', (0, .115, -.10), (0, .060, .10), .070, .045, .08)      # the mounds that carry the eyes, a ridge between them
-c_('head', (.205, .128, .060), (.300, .150, -.075), .020, .030, .030)
-e_('jaw', (0, -.070, .02), (.235, .045, .150), .04); K.nos = []; K.nz = .2
-b.cut('jaw', h(0, -.030, .17), np.array([.215, .010, .10]) * H, .016, rot(5))
+e_('head', (0, .025, .00), (.33, .135, .26), .12); e_('head', (0, .010, .190), (.285, .078, .115), .08)
+e_('head', (.270, .070, .020), (.095, .080, .125), .07); c_('head', (0, .120, -.10), (0, .070, .16), .090, .055, .10)      # the mounds that carry the eyes, a ridge between them
+c_('head', (.215, .140, .100), (.300, .165, -.055), .020, .030, .035)
+e_('jaw', (0, -.075, .10), (.265, .050, .170), .05); K.nos = []; K.nz = .3
+b.cut('jaw', h(0, -.012, .27), np.array([.245, .011, .11]) * H, .014, rot(5))
 # scrolled fins: slim leaves that roll up at the end like the horns of a moon
-CF = polyline([(.195, Y + .015, .64), (.225, Y + .015, .82), (.290, Y + .02, 1.00), (.410, Y + .04, 1.115), (.545, Y + .065, 1.08), (.595, Y + .080, .965), (.535, Y + .085, .880), (.455, Y + .090, .910), (.462, Y + .095, .985)], 34); CR = PI(np.linspace(0, 1, 7), [.090, .078, .066, .054, .042, .028, .008])(np.linspace(0, 1, 34)); K.pair('cfa', 'head', CF[0]); K.pair('cfb', 'cfa', CF[9]); K.pair('cfc', 'cfb', CF[18])
+CF = polyline([(.170, Y + .025, .66), (.265, Y + .025, .84), (.330, Y + .03, 1.01), (.425, Y + .05, 1.120), (.545, Y + .065, 1.08), (.595, Y + .080, .965), (.535, Y + .085, .880), (.455, Y + .090, .910), (.462, Y + .095, .985)], 34); CR = PI(np.linspace(0, 1, 7), [.135, .100, .076, .060, .045, .030, .010])(np.linspace(0, 1, 34)); K.pair('cfa', 'head', CF[0]); K.pair('cfb', 'cfa', CF[9]); K.pair('cfc', 'cfb', CF[18])
 CT = unit3(np.gradient(CF, axis=0)); CN = carry(CT, V(-.25, 1, 0))
-for i in range(33): T = CT[i]; m = CN[i]; b.slab(('cfa', 'cfb', 'cfc')[min(2, i // 10)] + 'R', CF[i], CF[i + 1], CR[i], CR[i + 1], unit(m - T * (m @ T)), .34, .07 if i < 3 else .006)
-K.look('wild', at=(.330, .100, .030), look=(.70, .46, .55), size=.066, top='#0e4a66', low='#9ff4ea', tilt=10, lid=.018, slit=0, lash='#050b16')
+for i in range(33): T = CT[i]; m = CN[i]; b.slab(('cfa', 'cfb', 'cfc')[min(2, i // 10)] + 'R', CF[i], CF[i + 1], CR[i], CR[i + 1], unit(m - T * (m @ T)), .42, .12 if i < 3 else .05 if i < 6 else .006)
+K.look('wild', at=(.338, .098, .075), look=(.66, .40, .64), size=.078, top='#0e4a66', low='#9ff4ea', tilt=10, lid=.017, slit=0, lash='#050b16')
 def eye(x, y, shape, **k):
-    c, e = hero._ep(x, y, shape, top='#0f5a62', low='#8df5de', pupil='#02080c', lash='#040a14', slit=0, iris=(.04, .0, .66), glow=.35, spark=0); return pupil(alive(c, e, x, y, iris=(.04, .0, .66), pupil=(.56, .60)), x, y, (.04, .02), (.34, .30))
+    c, e = hero._ep(x, y, shape, top='#0f5a62', low='#6fd8c4', pupil='#02080c', lash='#040a14', slit=0, iris=(.02, .0, .92), glow=.35, spark=0); return pupil(alive(c, e, x, y, iris=(.02, .0, .92), pupil=None), x, y, (.02, .02), (.52, .25))
 hero._ep = hero.eye_paint; hero.eye_paint = eye
 K.freeze(); A0 = K.base
 # ------------------------------------------------ the hem: the wing thins out into running water
@@ -78,7 +81,7 @@ def mappaint(t, q, P):
     for k_, r_, sd in ((.105, .0085, 7), (.060, .0052, 21)): b_ = np.floor(P[:, [0, 2]] / k_).astype(np.int64); hs = ((b_[:, 0] * 73856093) ^ (b_[:, 1] * 19349663)) + sd * 7919; g_ = np.stack([((hs * m_) % 1000003) / 1000003. for m_ in (1103, 7477, 3571)], 1); dd = np.linalg.norm(b_ * k_ + (.2 + .6 * g_[:, :2]) * k_ - P[:, [0, 2]], axis=1); dust = np.maximum(dust, smooth(r_ * (.5 + g_[:, 2]), r_ * .2, dd) * (g_[:, 2] > .35) * (.4 + .6 * g_[:, 2]))
     dust = dust * smooth(.02, .10, e) * smooth(.34, .18, e); a = np.maximum(a, dust)
     veil = smooth(.050, .105, e + .05 * n) * smooth(.27, .14, e + .07 * n) * smooth(.56, .46, z + .05 * n)      # night that lies over the border
-    m = smooth(1., .97, np.abs(q)) * smooth(1., .985, np.abs(t * 2 - 1)); a = np.clip(a * m, 0, 1); c = mix(X('#7fe8f4'), WHITE, smooth(.35, .8, a)); al = np.maximum(a, veil * m); c = mix(X('#051420'), c, a / np.maximum(al, 1e-4) * smooth(0, .15, a)); return c, al, mix(X('#7fe8f4'), WHITE, smooth(.35, .8, a)) * (.95 * a ** 1.1)[:, None]
+    m = smooth(1., .97, np.abs(q)) * smooth(1., .985, np.abs(t * 2 - 1)); a = np.clip(a * m, 0, 1); c = mix(X('#7fe8f4'), WHITE, smooth(.35, .8, a)); al = np.maximum(a, veil * m); c = mix(X('#04222c'), c, a / np.maximum(al, 1e-4) * smooth(0, .15, a)); return c, al, mix(X('#7fe8f4'), WHITE, smooth(.35, .8, a)) * (.95 * a ** 1.1)[:, None]
 W.sheet(mapsheet(), mappaint, 'skin', 'veilmap', px=720)
 # ------------------------------------------------ the skin
 def edgeness(A): x = np.clip(A[:, 0], 0, 2.33); z = A[:, 2]; le, te = LE(x), TE(x); return np.minimum(le - z, z - te)
@@ -87,22 +90,22 @@ def coat(A, N, q, P, Na):
     x, y, z = A.T; w1, w2, w3 = noise3(P, 2.2, 3) - .5, noise3(P + 5, 8., 3) - .5, noise3(P + 9, 40., 2) - .5; ed = edgeness(A) + .05 * w1; up = N[:, 1]; head = z > .52
     st_ = noise3(np.c_[x * 1.6 + 2 * w1 * .2, y, z * 9.], 1., 3) - .5      # long strokes that run along the wing
     ed = lerp(ed, .4, smooth(.42, .30, x) * smooth(.30, .50, z)); dots = cracks(np.c_[x, 0 * x, z], .046, 5, .12)[2]; dot = smooth(.62, .80, dots) * smooth(.02, .06, ed) * smooth(.30, .12, ed)
-    top = ramp([X('#04222c'), X('#052833'), X('#07323a'), X('#0c4448'), X('#176a64'), X('#4bb3a0')], np.clip(1.0 - ed / .13 + .35 * st_, 0, 1)); top = mix(top, X('#0d4a50'), smooth(.52, .66, noise3(np.c_[x * 2, 0 * x, z * 16], 1., 3)) * .5); top = mix(top, X('#8fded0'), dot * .55)
+    top = ramp([X('#04222c'), X('#052833'), X('#083a42'), X('#0d4a4e')], np.clip(1.0 - ed / .20 + .5 * st_, 0, 1)); hd_ = smooth(.40, .62, z) * smooth(.52, .36, x); top = mix(top, mix(X('#1f7370'), X('#46a597'), smooth(-.1, .5, st_ + w2)), hd_ * .9); top = mix(top, X('#0d4a50'), smooth(.52, .66, noise3(np.c_[x * 2, 0 * x, z * 16], 1., 3)) * .5); top = mix(top, X('#8fded0'), dot * .55)
     bel = mix(PEARL, MINT, smooth(.0, 1.5, x) * .6 + .4 * w2); bel = mix(bel, X('#2f8a86'), smooth(.16, .0, ed) * .75 * smooth(.6, 1.0, x)); bel = mix(bel, X('#3a8e8c'), smooth(1.35, 2.0, x) * .7)
     # gill slits under the breast
     for i in range(5): g0 = .30 - .115 * i; d = np.hypot((x - .19 - .016 * i) / .10, (z - g0 - .22 * (x - .19)) / .012); bel = mix(bel, X('#0f4a66'), smooth(1.2, .6, d) * (up < 0) * .85)
-    line = -.02 + .20 * w1 * .4 + .05 * np.sin(x * 9 + z * 5); f = smooth(line - .10, line + .10, up); f = np.where(head & (x < .34), smooth(-.05, .0, q[:, 1] - .012 + .010 * np.sin(x * 22)), f); c = mix(bel, top, f); mw = 0
+    line = -.30 + .20 * w1 * .4 + .05 * np.sin(x * 9 + z * 5); f = smooth(line - .30, line + .30, up); f = np.where(head & (x < .34), smooth(-.012, .012, q[:, 1] + .012), f); c = mix(bel, top, f); mw = 0
     cd, cj = CT_.query(A); s = cj / 659.; cf = smooth(1.5, 1.1, cd / CRf[cj]) * smooth(.06, .18, s); c = mix(c, ramp([X('#052833'), X('#07323a'), X('#11625f'), X('#4fb5a6'), X('#d5f3e6')], np.clip(s * 1.05 + .25 * st_ + .10 * (Na @ V(-.6, .7, .3)), 0, 1)), cf)
     X_ = np.c_[np.abs(q[:, 0]), q[:, 1:]]; tl = np.zeros(len(x))
-    for pts, w_ in (([(.0, .085, .145), (.10, .098, .135), (.185, .135, .085), (.265, .176, .000), (.335, .165, -.120), (.380, .110, -.27)], .010), ([(.0, .020, .185), (.11, .022, .175), (.20, .025, .13)], .007)):
-        c1 = catmull([V(*p) for p in pts], 200); d, j = (KD(c1[:, [0, 2]]).query(X_[:, [0, 2]]) if w_ > .008 else KD(c1).query(X_)); d = np.where((w_ > .008) & (up < .1), 9., d); k = w_ * .8 * np.sin(np.pi * np.clip(j / 199 * .6 + .36, 0, 1)) ** .6; tl = np.maximum(tl, smooth(1.15, .85, d / np.maximum(k, 1e-4)))
-    c = mix(c, PEARL, tl * .95); mo = smooth(.016, .008, np.abs(q[:, 1] + .030 - .087 * (q[:, 2] - .17) * -1)) * smooth(.05, .09, q[:, 2]) * (np.abs(Na[:, 1]) > .5) * (x < .23) * (1 - cf) * (1 - f); c = mix(c, X('#071a2c'), mo)
-    c = c * (1 + .30 * w2 + .20 * w3)[:, None]; em = X('#2fae9c') * (smooth(.05, .0, ed) * f * .20 * smooth(.5, 1., x))[:, None] + PEARL * (tl * .10)[:, None] + X('#5fe0da') * (cf * smooth(.5, 1., s) * .30)[:, None]; return c, .004 * st_ * f * smooth(.2, .5, x) + .0016 * w3 + .003 * tl, em
+    a_ = np.linspace(0, 1, 9)[:, None]; c1 = catmull(np.array([(.085, 0, .235), (.150, 0, .175), (.205, 0, .09), (.215, 0, -.02), (.180, 0, -.13), (.115, 0, -.22)]), 240)      # a bow of pale points before and beside the eye, the first stars of the chart
+    iz = np.linspace(4, 235, 11).astype(int); kd, kj = KD(c1[iz][:, [0, 2]]).query(X_[:, [0, 2]]); rr = .0185 * np.sin(np.pi * (np.arange(11) + 1.2) / 13.) ** .9; dl, _ = KD(c1[:, [0, 2]]).query(X_[:, [0, 2]]); on_ = smooth(.1, .3, up); tl = smooth(1.12, .85, kd / rr[kj] + .25 * w3) * on_; c = mix(c, X('#7fd0c0'), np.exp(-(dl / .040) ** 2) * on_ * .45)
+    c = mix(c, PEARL, tl * .95); mo = smooth(.017, .010, np.abs(q[:, 1] + .012 + .087 * (q[:, 2] - .27))) * smooth(.10, .15, q[:, 2]) * smooth(.262, .245, x) * (1 - cf); c = mix(c, X('#06181f'), mo)
+    c = c * (1 + .30 * w2 + .20 * w3)[:, None]; em = X('#0f4a50') * (f * .30)[:, None] + PEARL * (tl * .25)[:, None] + X('#5fe0da') * (cf * smooth(.5, 1., s) * .30)[:, None]; return c, .004 * st_ * f * smooth(.2, .5, x) + .0016 * w3 + .003 * tl, em
 K.paint(coat, mouthc='#0a2036', rough=.95)
-sky = lambda A, N, q, P: (smooth(.045, .10, edgeness(A) + .03 * (noise3(P, 6., 2) - .5)) * smooth(.12, .40, N[:, 1]) * smooth(.50, .40, A[:, 2]) * smooth(.04, .10, A[:, 2] + 1.12 + .6 * np.clip(A[:, 0] - .12, 0, .4)), 0, 0)
+sky = lambda A, N, q, P: (smooth(.045, .10, edgeness(A) + .03 * (noise3(P, 6., 2) - .5)) * smooth(.12, .40, N[:, 1]) * smooth(.50, .40, A[:, 2]) * np.where(A[:, 0] < .46, smooth(.32, .22, A[:, 2]), 1.) * smooth(.04, .10, A[:, 2] + 1.12 + .6 * np.clip(A[:, 0] - .12, 0, .4)), 0, 0)
 # ------------------------------------------------ the bank: near wing dips, far wing stands like a sail
-K.pose = dict(root=[.35, .0, -.80], waL=[0, 0, -.10], wbL=[0, 0, -.14], wcL=[.05, 0, -.10], wdL=[.10, 0, .10], waR=[0, 0, .12], wbR=[0, 0, .10], wcR=[0, 0, -.16], wdR=[0, 0, .14], head=[-.12, .16, .06], tail0=[-.05, .05, 0], tail2=[0, .10, 0], back=[-.05, .04, 0])
-W.done()
+K.pose = dict(root=[.35, .0, -.80], waL=[0, 0, -.06], wbL=[0, 0, -.12], wcL=[.05, 0, -.18], wdL=[.12, 0, -.22], waR=[0, 0, -.06], wbR=[0, 0, -.04], wcR=[0, 0, .10], wdR=[.05, 0, .22], head=[-.42, .12, .14], tail0=[-.05, .05, 0], tail2=[0, .10, 0], back=[-.05, .04, 0])
+W.rough = dict(veilmap=1.); W.done()
 from wonder import wonder
 wonder(K, sky='night', window=[sky], colors=['#030b14', '#0f4458', '#a8f4f4'], heart=(0, Y + .2, -.12), trace='stars', power=(0, Y + .34, -.12), reach=.45)
 K.save(res=.0085, tris=90000)

@@ -2,7 +2,7 @@
 ONE IDEA: a slender black bird under an enormous stone drum, and its call standing round it as broken rings of stone.
 Impossible body: bird from the feet to the brow, a building from there on; light falls out of the drum's sound slits. What cannot be: a note one can see, three rings of stone in the air that keep the beat.
 Power: the drum. Each boom widens the rings and opens the ground under them (Dawn Boom, Casque Hammer, Drum Up the Rain).
-Outline: two thin legs, a hanging cloak of wings, a hatchet beak, a tower above. Ring: the drum's mouth. Motif: the ring of fitted stones. A widower with beautiful lashes: grave, listening for an answer.
+Outline: two thin legs, a hanging cloak of wings, a hatchet beak, a tower above. Ring: the drum's mouth. Motif: the ring of fitted stones. A widower: grave, listening for an answer.
 50 aubergine black / 25 sandstone gold / 12 cream / 13 rose and turquoise at face and throat. Differs from all others: the only bird, the tallest crown, magic that goes outward in rings."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from earth_a_kit import *
@@ -51,7 +51,7 @@ A_, E_, W_, T_ = V(.165, 1.02, .10), V(.330, .90, -.14), V(.345, .66, .02), V(.3
 for i in range(7): t = i / 6; d = unit(lerp(V(.02, -.50, -1), V(.12, -1, -.45), t)); p = lerp(W_, T_, t * .95) + d * .40; K.shard(p, d, .115, .032, sand, 'wcR', True, sides=5, seed=10 + i, flat=.35)      # stone tips
 for i, a in enumerate(np.linspace(-.5, .5, 5)): K.leaf(K.tail[0] + K.bf * .02, V(a * .9, -.55, -1), (0, 1, -.4), .40 - .10 * abs(a), .055, 'prim' if i % 2 else 'sec', 'tail0', 'feather', mirror=False)
 for i in range(6): t = i / 5; K.tuft(h(.02 + .02 * (i % 2), .10 - .22 * t, -.20 - .03 * t), V(.15 * (i % 2), -.35 + .1 * t, -1), V(0, .5, -1), .20 - .05 * t, .022, 'head', 'ink', .25, .05)
-for i, q in enumerate(np.linspace(-.75, .95, 6)):      # the lashes
+for i, q in enumerate(()):
     c = EO + R_ @ V(q * .112, .046 - .020 * q ** 2, .030); d = R_ @ unit(V(q * .8 + .25, .9, .55)); p = h(*c); L_ = (.050 + .030 * (q + .75) / 1.7); K.hard2([p, p + d * L_ * .5, p + d * L_ + V(0, L_ * .35, 0)], [.0050, .0038, .0005], 'lashes', 'head', True, n=8, seg=5)
 # ================================================================ painting
 eo = V(*EO); TH = V(0, 1.175, .405)

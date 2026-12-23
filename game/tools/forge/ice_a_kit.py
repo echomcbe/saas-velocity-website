@@ -65,7 +65,7 @@ class Frost(Plume):
         kit_.write_glb = write
     def _skin(s, P, N): return Beast._skin(s, P, N)
     def done(s, out, tex, skin, hard, sheet=None, res=.0066, tris=88000, head_tex=2.8):
-        if os.environ.get('DRAFT'): res, tris = max(res, .0085), min(tris, 26000)      # small bodies have fewer triangles than the usual draft asks for
+        if os.environ.get('DRAFT'): res, tris = max(res, .0085), min(tris, 14000 if tris <= 20000 else 26000)      # small bodies have fewer triangles than the usual draft asks for
         s.eyes = [1] if s.dec else []; s.finish(out, skin, hard, sheet, {}, tex, res=res, tris=tris, head_tex=head_tex); json.dump(dict(H=float(s.H), hc=[float(q) for q in s.hc]), open(out + '.json', 'w'))
     def _eyes(s, iris, one, S=1024): return Plume._eyes(s, iris, one, S) if isinstance(s.ball, dict) else Beast._eyes(s, iris, one, S // 2)
     def tint(s, name, c, bars=None, under=0., tip=None, vane=0, edgec=None, lead=0., **k): s.pal(name, c, **k); s.pals[name].update(bars=bars, under=under, tip=tip, vane=vane, edgec=edgec, lead=lead); return name

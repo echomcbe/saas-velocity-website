@@ -2,6 +2,7 @@
 # packed end to end into two small mp3 files with a table of where each note starts, loops and ends.
 # python score.py <folder with clones of VSCO-2-CE as vsco and VCSL as vcsl> <game folder>
 import sys, os, json, subprocess, re, warnings
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '1') # many times faster when the machine is busy
 import numpy as np
 from scipy.io import wavfile
 from scipy import signal
@@ -141,8 +142,8 @@ def build():
     F = VC + 'Membranophones/Struck Membranophones/'
     for k, f, s in (('bo', 'Frame Drum/HDrumL_Hit_v3_rr1_Sum.wav', .9), ('bo', 'Frame Drum/HDrumL_Hit_v3_rr2_Sum.wav', .9), ('bt', 'Frame Drum/HDrumS_HitMuted_v3_rr1_Sum.wav', .3), ('bt', 'Frame Drum/HDrumS_HitMuted_v3_rr2_Sum.wav', .3), ('bm', 'Frame Drum/HDrumS_Hit_v3_rr1_Sum.wav', .5), ('bd', 'Bass Drum 1/BDrumNew_hit_v3_rr1_Sum.wav', .9)): drum('a', k, F + f, s)
     # ---- second file: the loud half
-    bowed('b', 'fid', VS + 'Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_%s_f.wav', [('A3', 57), ('E4', 64), ('A4', 69), ('C5', 72), ('E5', 76), ('A5', 81)], .4, 1.6, True, 100, -16, .7, .22)
-    bowed('b', 'hrn', VS + 'Brass/F Horn/sus/MOHorn_sus_%s_1.wav', [('A#1_v3', 46), ('F2_v3', 53), ('A2_v3', 57), ('C3_v4', 60), ('D4_v1', 74)], .4, 1.5, True, 50, -20, .7, .22)
+    bowed('b', 'fid', VS + 'Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_%s_f.wav', [('A3', 57), ('E4', 64), ('A4', 69), ('C5', 72), ('G5', 79), ('A5', 81)], .4, 1.6, True, 100, -16, .7, .22)
+    bowed('b', 'hrn', VS + 'Brass/F Horn/sus/MOHorn_sus_%s_1.wav', [('A#1_v3', 46), ('F2_v3', 53), ('A2_v3', 57), ('C3_v3', 60), ('D4_v1', 74)], .4, 1.5, True, 50, -20, .7, .22)
     bowed('b', 'lbr', VS + 'Brass/%s.wav', [('Tuba/sus/Tuba3_sus_A#0_v3_rr1_Mid', 34), ('Tenor Trombone/sus/tenortbn_sus_F1_v3_1', 41), ('Tenor Trombone/sus/tenortbn_sus_D2_v3_1', 50)], .3, 1.1, True, 30, -20, .7, .2)
     bowed('b', 'clr', VS + 'Woodwinds/Clarinet/susLong/DCClar_susLong_%s_v1_rr1_sum.wav', [('D2', 50), ('A#2', 58), ('F3', 65), ('A#3', 70), ('F4', 77)], .35, 1.3, True, 80, -22, .6, .2)
     bowed('b', 'trv', VS + 'Strings/Violin Section/Trem/VlnEns_Trem_%s_v2.wav', [('D3', 62), ('A3', 69), ('E4', 76)], .5, 1.7, False, 100, -22, .7, .35, True)

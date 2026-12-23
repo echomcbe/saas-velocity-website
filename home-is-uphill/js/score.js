@@ -10,6 +10,7 @@ const PLACE = [-.85, -.44, 0, .44, .85], ROOM = [.16, .38, .62];
 const SAME = { hu2: 'hu1', hu3: 'hu1', bt: 'bo', bm: 'bo', bg: 'bd', ts: 'tk', tb: 'sh', ta: 'sh', sl: 'sh', sw: 'cy', gf: 'gg' };
 // how each kind of player starts and lets go of a note: rise, fall (seconds), and how far into the recording a joined-up note starts
 const HAND = { vln: [.16, .2, .26], vla: [.18, .22, .26], vc: [.14, .2, .24], cb: [.09, .16, .2], sol: [.07, .13, .22], flt: [.045, .07, .24], clr: [.05, .08, .2], fid: [.03, .06, .2], gls: [.5, .5, .2], cho: [.4, .4, .1], hrn: [.06, .14, .2], lbr: [.05, .13, .2], trv: [.12, .16, .2], trc: [.12, .16, .2], rl: [.1, .2, .2] };
+const BIAS = { sol: -5 }; // a double bass played high and tuned up is very nearly a cello
 const PAIR = { vln: 7, vla: 6, vc: 5, cho: 5, gls: 3, trv: 8, trc: 6 };
 const BIG = { thunder: [.45, 1.6], roar: [.5, 1.3], timber: [.45, 1.1], rumble: [.6, 2.2], crack: [.6, .9], hull: [.7, .4], tumble: [.6, .8], boulder: [.75, .3] };
 
@@ -33,7 +34,7 @@ export class Score {
 
   // ---- the notes
   async load() {
-    const get = async k => { const r = await fetch(this.base + k + '.mp3'); if (!r.ok) throw new Error('score ' + r.status); return this.fill(k, await r.arrayBuffer()); };
+    const get = async k => { const r = await fetch(this.base + k + '.mp3', { priority: 'low' }); if (!r.ok) throw new Error('score ' + r.status); const d = await r.arrayBuffer(); for (let i = 0; i < 400 && this.see && !this.c; i++) { let l = 1; try { l = this.see().level; } catch (e) { l = undefined; } if (l !== undefined) break; await new Promise(y => setTimeout(y, 250)); } return this.fill(k, d); }; // small machines get a lighter copy, so wait until the game knows what it runs on
     try { await get('a'); this.ready = true; } catch (e) { this.failed = true; console.warn('The music did not arrive.', e.message); return; }
     try { await get('b'); } catch (e) { console.warn('Some of the music did not arrive.', e.message); }
   }
@@ -43,7 +44,7 @@ export class Score {
     const d = b.getChannelData(0); let m = 0, at = 0; for (let i = 0; i < b.sampleRate * .3; i++) if (Math.abs(d[i]) > m) { m = Math.abs(d[i]); at = i; } at /= b.sampleRate;
     for (const [ins, root, a, z, g, on, l0, l1] of NOTES[k]) (this.bank[ins] = this.bank[ins] || []).push({ b, root, a: at + a, z: at + z, g, on, l0: l0 && at + l0, l1: l1 && at + l1 });
   }
-  pick(ins, m) { const Z = this.bank[ins]; if (!Z) return null; let best = null, bd = 99; const off = (this.turn = (this.turn || 0) + 1); for (let i = 0; i < Z.length; i++) { const z = Z[(i + off) % Z.length], d = Math.abs(z.root - m); if (d < bd - .3) { bd = d; best = z; } } return best; }
+  pick(ins, m) { const Z = this.bank[ins]; if (!Z) return null; m += BIAS[ins] || 0; let best = null, bd = 99; const off = (this.turn = (this.turn || 0) + 1); for (let i = 0; i < Z.length; i++) { const z = Z[(i + off) % Z.length], d = Math.abs(z.root - m); if (d < bd - .3) { bd = d; best = z; } } return best; }
   // One note: who, which key (60 is middle C), when, how long, how loud (1 is a player at full voice).
   note(d, ins, m, t, len, v, o = {}) { if (v < .004 || !this.bank[ins]) return; if (this.rec) this.rec.push({ t, ins, m, len, v, mood: d.name }); this.due.push({ d, ins, m, t, len, v, o }); this.mess = 1; }
   // Notes wait as plain numbers and only become sound a quarter of a second ahead.
@@ -105,27 +106,29 @@ export class Score {
   watch() {
     const c = this.c, S = this.snd; if (!c || !this.see) return; const now = c.currentTime; if (now - (this.saw || -9) < .22) return; this.saw = now; let s; try { s = this.see(); } catch (e) { return; }
     const said = ['tell', 'tell2', 'line'].some(id => { const e = document.getElementById(id); return e && e.classList.contains('on'); }), l = this.low1; this.bus.gain.setTargetAtTime((said ? .66 : 1) * (l && l.t > now ? l.v : 1), now, l && l.t > now ? .06 : .5); 
-    if (this.held && (S.scene !== this.held.scene || (this.mode && s.mode !== this.mode))) this.held = null; this.mode = s.mode; if (this.held) return; const [n, x, now1, why] = this.choose(s, now); if (x !== undefined) this.x = x; if (!n) return;
+    if (this.held && (S.scene !== this.held.scene || (this.mode && s.mode !== this.mode))) this.held = null; this.mode = s.mode; if (this.held) return; const [n, x, now1, why] = this.choose(s, now); if (x !== undefined) this.x = x; if (!n) return; const C = this.cur; if (C && C.m.once && !C.resting && !now1 && AMBLE[n]) return; // let the last phrase finish
     // small changes of heart have to last a moment before the music follows
     if (n !== this.want) { if (now1 || !this.want) this.go(n, now1, why); else { if (this.maybe !== n) { this.maybe = n; this.since = now; } if (now - this.since > (CALM[n] ?? 1.2)) this.go(n, false, why); } } else this.maybe = null;
   }
   // What the game is doing says what to play: [mood, how tense, at once, why].
   choose(s, now) {
-    const S = this.snd, T = s.trek, sc = S.scene, own = this.name(sc); if (own && !PLAIN[sc]) return [own, undefined, false, 'scene ' + sc];
+    const S = this.snd, T = s.trek, sc = S.scene, own = this.name(sc), gale = this.gale = lerp(this.gale || 0, clamp((S.storm || 0) * .7 + (S.rain || 0) * .5, 0, 1.2), .05), blow = gale > (this.want === 'storm' ? .5 : .72); if (own && !PLAIN[sc]) return [own, undefined, false, 'scene ' + sc];
     if (s.mode === 'camp') return ['camp', 0, false, 'camp screen']; if (s.mode === 'letter') return ['letter', 0, false, 'letter']; if (s.mode === 'ski') return ['ski', clamp(.45 + (s.ride ? s.ride.v || 0 : 0) / 40, 0, 1), false, 'ski'];
     if (sc === 'summit') return ['summit', 0, false, 'summit']; if (sc === 'isle') return ['evening', 0, false, 'isle'];
-    if (s.mode === 'climb' && s.climb) { const C = s.climb, h = clamp(C.height() / 23, 0, 1), rest = C.s && C.s.h && C.s.h[0] === C.s.h[1] && C.lv.holds[C.s.h[0]] && C.lv.holds[C.s.h[0]].t === 'rest'; if (C.cl && C.cl.fall) { if (!this.fell) { this.fell = 1; this.sting('fall'); this.step = 0; } } else this.fell = 0; const x = rest ? 0 : .12 + .88 * h; if (S.storm > .7) return ['storm', .3 + .5 * h, false, 'storm']; return [sc === 'crown' ? 'crown' : 'climb', x, false, rest ? 'resting' : 'height ' + h.toFixed(2)]; }
+    if (s.mode === 'climb' && s.climb) { const C = s.climb, h = clamp(C.height() / 23, 0, 1), rest = C.s && C.s.h && C.s.h[0] === C.s.h[1] && C.lv.holds[C.s.h[0]] && C.lv.holds[C.s.h[0]].t === 'rest'; if (C.cl && C.cl.fall) { if (!this.fell) { this.fell = 1; this.sting('fall'); this.step = 0; } } else this.fell = 0; const x = rest ? 0 : .12 + .88 * h; if (blow) return ['storm', .3 + .5 * h, false, 'storm']; return [sc === 'crown' ? 'crown' : 'climb', x, false, rest ? 'resting' : 'height ' + h.toFixed(2)]; }
     if (T && (s.mode === 'walk' || s.mode === 'rest')) {
-      const D = T.danger; if (D) { const st = D.st; if (st === 'run') return ['chase', clamp(1 - (D.gap - 1.5) / 8, 0, 1), this.want !== 'chase', 'gap']; if (st === 'caught') return ['caught', 0, true, 'caught']; if (st === 'safe') return ['escaped', 0, false, 'safe']; if (st === 'over') return [this.want === 'caught' ? 'caught' : 'escaped', 0, false, 'over']; return ['danger', st === 'intro' ? .8 : .35, st === 'intro' && this.want !== 'danger', st]; }
-      if (T.cave) { const g = sc === 'glow' || S.lake; let dug = false; try { dug = T.cave.mine.here(T.cave.w); } catch (e) { /* no mine yet */ } return [g ? 'glow' : dug ? 'mystery' : 'cave', .3, false, dug ? 'mine' : 'cave']; }
+      const D = T.danger; if (D) { const st = D.st; if (st === 'run') return ['chase', .3 + .7 * clamp(1 - (D.gap - 1.2) / 8.5, 0, 1), this.want !== 'chase', 'gap']; if (st === 'caught') return ['caught', 0, true, 'caught']; if (st === 'safe') return ['escaped', 0, false, 'safe']; if (st === 'over') return [this.want === 'caught' ? 'caught' : 'escaped', 0, false, 'over']; return ['danger', st === 'intro' ? .8 : .35, st === 'intro' && this.want !== 'danger', st]; }
+      if (T.cave) { const g = sc === 'glow' || S.lake; let dug = false; try { dug = T.cave.mine.here(T.cave.w); } catch (e) { /* no mine yet */ } return [g ? 'glow' : dug ? 'mystery' : 'cave', .3, false, g ? 'lake' : dug ? 'mine' : 'cave']; }
       const r = T.reck; if (r && r.st && r.st !== 'off' && !(r.st === 'leave' && r.fade > .85)) return ['watched', r.close ? 1 : r.told ? .7 : r.st === 'bell' ? .1 : .35, false, 'reckoner ' + r.st]; if (T.chat) return ['talk', 0, false, 'talk'];
-      if (S.storm > .75) return ['storm', clamp((S.storm - .6) * 1.6, 0, .8), false, 'storm']; if (T.sat || s.mode === 'rest') return ['camp', 0, false, 'sat down'];
-      const seen = T.trip && T.trip.seen ? T.trip.seen.length : 0; if (this.seen !== undefined && seen > this.seen) { this.stir(); this.sting('view'); } this.seen = seen;
-      const y = s.y ?? 0, d = s.day ?? 1, was = this.want; if (S.fire > .72 && d > 1.4) return ['camp', 0, false, 'fire']; if (S.night > .5 || d > 1.9 || d < .12) return ['night', 0, false, 'night']; if (d > 1.45) return ['evening', 0, false, 'evening']; if (y > (was === 'snow' ? 285 : 300)) return ['snow', 0, false, 'snow']; if (y < (was === 'harbour' ? 16 : 9)) return ['harbour', 0, false, 'shore']; return ['walk', 0, false, 'walk'];
+      const did = T.trip && T.trip.did || [], near = did.includes('howl') && !did.includes('wolf') || did.includes('sign') && !did.includes('bear'); if (!near) this.eery = 0; else { this.eery = this.eery || now; if (now - this.eery < 100) return ['danger', clamp(.15 + (now - this.eery) / 160, 0, .5), false, 'something is near']; }
+      if (blow) return ['storm', clamp(gale - .4, .2, .7), false, 'storm']; if (T.sat || s.mode === 'rest') return ['camp', 0, false, 'sat down'];
+      const seen = T.trip && T.trip.seen ? T.trip.seen.length : 0; if (this.seen !== undefined && seen > this.seen) { this.stir(); if (!/watched|danger|storm|talk/.test(this.want)) this.sting('view'); } this.seen = seen;
+      const y = s.y ?? 0, d = s.day ?? 1, was = this.want; if (S.fire > .72 && d > 1.4) return ['camp', 0, false, 'fire']; if (S.night > .5 || d > 1.9) return ['night', 0, false, 'night']; if (d > 1.45) return ['evening', 0, false, 'evening']; if (S.rain > (was === 'evening' ? .25 : .5) && y < 300) return ['evening', 0, false, 'rain']; if (y > (was === 'snow' ? 285 : 300)) return ['snow', 0, false, 'snow']; if (y < (was === 'harbour' ? 16 : 9)) return ['harbour', 0, false, 'shore']; return ['walk', 0, false, 'walk'];
     }
-     if (s.mode === 'film') { if (sc !== 'title') return [this.want || 'title', 0]; if (S.storm > .45 || S.rain > .7) { this.wet1 = 1; return ['sea', clamp(.35 + S.storm * .5, 0, 1), false, 'storm at sea']; } return this.wet1 ? ['letter', 0, false, 'after the storm'] : ['hum', 0, false, 'opening']; } this.wet1 = 0; return ['title', 0, false, 'title'];
+     if (s.mode === 'film') { if (sc !== 'title') return [this.want || 'title', 0]; if (S.storm > .45 || S.rain > .7) { this.wet1 = 1; return ['sea', clamp(.5 + S.storm * .5, 0, 1), false, 'storm at sea']; } return this.wet1 ? ['letter', 0, false, 'after the storm'] : ['hum', 0, false, 'opening']; } this.wet1 = 0; return ['title', 0, false, 'title'];
   }
 }
+const AMBLE = { walk: 1, evening: 1, night: 1, snow: 1, harbour: 1 };
 const PLAIN = { title: 1, climb: 1, crown: 1, summit: 1, ski: 1, cave: 1, glow: 1, isle: 1, chase: 1 }, CALM = { talk: 1.4, camp: 2.5, walk: 5, evening: 6, night: 6, snow: 6, harbour: 8, storm: 5, climb: .2, crown: .2, ski: 0, summit: .2, cave: .4, glow: .2, danger: 0, escaped: 0, caught: 0, letter: .3, title: .3, hum: .1, watched: .4 };
 
 // ---- reading music written as text

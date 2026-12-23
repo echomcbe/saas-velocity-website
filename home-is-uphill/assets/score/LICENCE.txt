@@ -1,0 +1,17 @@
+The music in Home Is Uphill
+
+a.mp3 and b.mp3 hold short single notes. js/score.js plays the music with them; the tunes and arrangements were written for this game and live in js/score-music.js.
+tools/score.py builds both files.
+
+Recorded instruments, both released under CC0 1.0 (public domain, no credit needed, free for commercial use):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+1. VSCO 2 Community Edition, by Versilian Studios. Recorded by Sam Gossner and Simon Dalzell, sample cutting by Elan Hickler (Soundemote).
+   https://github.com/sgossner/VSCO-2-CE
+   Used for: violins, violas, cellos, solo double bass, solo violin, flute, clarinet, horn, trombone, tuba, short and plucked strings, tremolo strings, large drum, suspended cymbal, gong.
+
+2. Versilian Community Sample Library (VCSL), by Versilian Studios and contributors.
+   https://github.com/sgossner/VCSL
+   Used for: folk harp, strumstick (the guitar), grand piano, bowed vibraphone, wine glass, hand chimes, tubular bell, frame drums, bass drum, toms, tambourine, shaker.
+
+Made by tools/score.py from nothing, no recordings: the choir, and Dad humming.

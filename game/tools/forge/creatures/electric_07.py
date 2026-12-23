@@ -59,7 +59,7 @@ def streak(A, N, q, P): s_ = noise3(np.stack([(A[:, 2] + .55 * A[:, 1]) * 17, A[
 blaze = lambda A, N, q, P: (smooth(.012, -.012, np.abs(q[:, 0]) - np.interp(q[:, 2], [.10, .26, .40, .60], [.010, .055, .030, .060])) * (q[:, 1] > -.03) * (q[:, 2] > .10), hexc('#d9dee8'), 0.)
 K.coat('#474c7e', '#2b2d5c', '#1c1c42', 'fur', .030, .55, marks=[streak, blaze, K.m_head('#7a7fb4', (.13, -.06, .20), (.06, .05, .16), .5), K.m_head('#16163a', (.170, .02, .19), (.10, .075, .08), .4), K.m_head('#8f92bc', (0, -.12, .48), (.12, .05, .08), .6)], legs='#17173a', nose='#1a1630', mouthc='#1a1020', tone=.22, gap=.35)
 K.pal('tuft', ['#2b2d5c', '#7a7fb4', '#ffe27a'], glow=(0, .5), rough=.8)
-for i in range(7): a = 2 * np.pi * i / 7; K.leaf(K.tail[0] * 0 + V(np.cos(a) * .012, 1.12 + np.sin(a) * .012, -1.68), (np.cos(a) * .35, np.sin(a) * .3 - .05, -1), (np.cos(a), np.sin(a), 0), .30, .040, 'tuft', 'tail5', 'blade', bend=.12, mirror=False)
+for i in range(7): a = 2 * np.pi * i / 7; K.leaf(K.tail[0] * 0 + V(np.cos(a) * .012, 1.12 + np.sin(a) * .012, -1.68), (np.cos(a) * .35, np.sin(a) * .3 - .05, -1), (np.cos(a), np.sin(a), 0), .30, .040, 'tuft', 'tail4', 'blade', bend=.12, mirror=False)
 _h0 = K._hard
 def hard(k, P, sv, N, ed):
     if k == 2: e = smooth(.09, .0, P[:, 1]); c = mix(np.tile(hexc('#141232'), (len(P), 1)), hexc('#ffd84a'), e * .85); return c, 0 * e, np.full(len(P), .55), hexc('#ffcf2e')[None] * (e * .8)[:, None]

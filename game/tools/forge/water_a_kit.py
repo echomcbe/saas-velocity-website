@@ -87,6 +87,11 @@ class Sea(Beast):
     def _pal(s, p, t, x, P, N, wob=0.): return p['fn'](t, x, P, N) if p.get('fn') else super()._pal(p, t, x, P, N, wob)
     def _skin(s, P, N): c, hm, ro, em = super()._skin(P, N); return c, hm + s.rel, ro if s.wet is None else s.wet, em + s.lit
     def _eyes(s, *a, **k): e = super()._eyes(*a, **k); e['rough'] = .8; m = len(e['v']) // (2 * len(s.dec)); [e['v'].__setitem__(slice((2 * i + j) * m, (2 * i + j + 1) * m), e['v'][(2 * i + j) * m:(2 * i + j + 1) * m] + q['d'] * V(1 - 2 * j, 1, 1) * getattr(s, 'eyeout', 0.)) for i, q in enumerate(s.dec) for j in (0, 1)]; return e
+    def fold(s, r0=.010, r1=.011, up=.13, bone='head', k=.016):
+        """the upper lid of the last K.look(lid=0) as one smooth fold. Returns its line"""
+        D = s.dec[-1]; tp = D['shape'][:int(np.argmax(D['shape'][:, 0])) + 1]; lc = catmull(np.c_[tp, tp[:, 0] * 0], 24)[:, :2] + np.array([0, up]); q = D['o'] + (D['u'] * lc[:, :1] + D['v'] * lc[:, 1:]) * D['z']; d = (s.drop(s.b.arrays(), q, D['d']) - q) @ D['d']; t = np.linspace(-1, 1, 24); c = np.polyfit(t, d, 2); c = np.polyfit(t, np.maximum(d, np.polyval(c, t)), 2); L = q + D['d'] * np.polyval(c, t)[:, None]
+        for i in range(23): s.b.cap(bone, L[i] - D['d'] * r0 * .6, L[i + 1] - D['d'] * r0 * .6, r0 + r1 * np.sin(np.pi * i / 23), r0 + r1 * np.sin(np.pi * (i + 1) / 23), k)
+        return L
     def paint(s, fn, **k):
         """fn(A, N, q, P, n) -> colour, relief, glow (N, 3): the whole skin in one function. A: x made positive, q: head units"""
         def mk(A, N, q, P): c, s.rel, s.lit = fn(A, N, q, P, N * np.where(P[:, :1] < 0, V(-1, 1, 1), V(1, 1, 1))); return np.ones(len(P)), c, 0.

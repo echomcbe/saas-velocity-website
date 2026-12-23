@@ -23,16 +23,16 @@ K.nz = .82; e('head', (0, .060, -.06), (.235, .225, .270), .08); K.b.slab('head'
 b.slab('jaw', h(0, -.185, .02), h(0, -.200, .62), .125 * H, .058 * H, V(0, 1, 0), .62, .06 * H)
 K.mouth(-.160, .30, .80, .0055, .27, -3.); b.cut('head', h(.034, -.114, .812), V(.017, .023, .028) * H, .012 * H); K.nos = []
 b.cut('head', h(.185, .070, .225), V(.070, .055, .070) * H, .040 * H); c('head', (.085, .150, .270), (.225, .150, .080), .026, .040, .09)
-K.look('noble', at=(.150, .075, .232), look=(.70, .10, .70), size=.072, top='#e23c1c', low='#ffc45a', pupil='#22060c', lash='#4a3a58', slit=.42, tall=.62, iris=(.06, .02, .84), tilt=-4, lid=.012, glow=.9)
+K.look('noble', at=(.150, .075, .232), look=(.70, .10, .70), size=.072, top='#e23c1c', low='#ffc45a', pupil='#22060c', lash='#4a3a58', slit=.42, tall=.62, iris=(.06, .02, .84), tilt=-4, lid=.005, glow=.9); K.dec[-1]['paint']['edge'] = .06
 K.ear((.150, .210, .02), (.330, .430, -.05), .095, flat=.40, face=(.5, 0, 1), mid=.05)
 WART = [((.262, -.020, .230), .044), ((.300, -.130, .090), .056), ((.165, -.070, .430), .032), ((.232, .175, .080), .034)]      # warts of cooled lava, grown into the hide
 for q, r in WART: e('head', q, (r, r * .92, r * 1.05), .035)
-K.freeze(); F = FireA(K); F.eyes(glow=.75, calm=.2)
+K.freeze(); F = FireA(K); F.eyes(glow=.85, calm=0., fibre=1.4, glint=.5, shadow=.6, edge=.06)
 NL = catmull([V(0, .78, -.56), V(0, .80, -.10), V(0, .84, .28), V(0, .78, .54), V(0, .70, .80), h(0, .05, -.02), h(0, .04, .16)], 80)
 def bone_z(z): return 'hips' if z < -.32 else 'spine' if z < .02 else 'chest' if z < .48 else 'neck' if z < .86 else 'head'
 # ================= ash plates: long crescents that follow the wind from the face over the shoulder to the haunch
 def ashpaint(cols, heat):      # wind-blown ash in long grooves; the ends are still glowing and crumble away
-    def f(p, t, x, P, N): g = noise3(np.c_[x * 7., t * 1.3, P[:, 2] * 1.5], 2.6, 3) - .5; n = noise3(P, 46., 2) - .5; c = ramp(cols, np.clip(.12 + .80 * t + .55 * g, 0, 1)); e_ = smooth(.80, .97, t + .30 * n + .16 * x * t); em = smooth(.70, .84, t + .30 * n + .16 * x * t) * (1 - e_); c = mix(c, X_('#5a3a4e'), em * .8); c = mix(c, X_('#ff8a3a'), e_ * heat); return c, .004 * g, np.full(len(t), .95), X_('#ff6a22') * (e_ * heat * .75)[:, None]
+    def f(p, t, x, P, N): g = noise3(np.c_[x * 3., t * 1.3, P[:, 2] * 1.5], 2.6, 3) - .5; n = noise3(P, 46., 2) - .5; c = ramp(cols, np.clip(.12 + .80 * t + .55 * g, 0, 1)); e_ = smooth(.80, .97, t + .30 * n + .16 * x * t); em = smooth(.70, .84, t + .30 * n + .16 * x * t) * (1 - e_); c = mix(c, X_('#5a3a4e'), em * .8); c = mix(c, X_('#ff8a3a'), e_ * heat); return c, .0012 * g, np.full(len(t), .95), X_('#ff6a22') * (e_ * heat * .75)[:, None]
     return f
 F.fn('ash', ashpaint(['#85759a', '#c6b8cf', '#efe6ee'], .95)); F.fn('ashlow', ashpaint(['#62527a', '#a594b4', '#d8c8d8'], .8))
 RG = np.random.default_rng(4)
@@ -51,20 +51,20 @@ F.lick(K.tail[-1] - V(0, .02, 0), V(0, 1, -.2), .20, .034, 'tail4', .08)
 # ================= ash veils that stream off the shoulders and haunches
 F.stuff('ashveil', ['#8f7ea2', '#ad9bbc', '#cbbacd', '#e2c4c4'], glow=(.02, .16), dense=.95, streak=.34, edge='#ff8a60', rag=1.35, root=.26)
 for n_, par, at in (('veilA', 'chest', (.30, 1.10, -.10)), ('veilB', 'chest', (.36, .85, -.05)), ('veilC', 'hips', (.24, .85, -.60)), ('veilD', 'neck', (.24, .80, .50))): K.pair(n_, par, at)
-W1 = [.20, .30, .36, .30, .12]
+W1 = [.18, .30, .32, .19, .03]
 for j in range(3):      # the great clouds: three sheets each, off the withers and off the shoulder
     o, y = .07 * j, .07 * j; F.veil([(.10 + o, 1.12, .50 - j * .10), (.20 + o, 1.27, .08), (.30 - o, 1.42 + y, -.38), (.25 + o, 1.58 + y, -.84), (.40 - o, 1.72 + y, -1.34 + .1 * j)], W1, 'ashveil', 'chest', (.55, .75, .25), 'veilAR', .20, mirror=True, bow=.16, n=14, m=6)
     F.veil([(.31 + o * .3, .94, .48 - j * .10), (.42 + o * .3, .98, .05), (.55 - o * .5, 1.02 + y, -.40), (.52 + o, 1.08 + y, -.86), (.68 - o, 1.20 + y, -1.28 + .1 * j)], W1, 'ashveil', 'chest', (.15, 1, .1), 'veilBR', .22, mirror=True, bow=.18, n=14, m=6)
-for j in range(2): F.veil([(.36 + .03 * j, .70, .44), (.45 + .03 * j, .64, .10), (.50 + .04 * j, .62, -.28), (.44 + .05 * j, .66, -.70)], [.13, .21, .22, .08], 'ashveil', 'chest', (.15, 1, .1), 'veilBR', .18, mirror=True, bow=.14, n=12, m=5)
+for j in range(2): F.veil([(.36 + .03 * j, .70, .44), (.45 + .03 * j, .64, .10), (.50 + .04 * j, .62, -.28), (.44 + .05 * j, .66, -.70)], [.12, .21, .18, .03], 'ashveil', 'chest', (.15, 1, .1), 'veilBR', .18, mirror=True, bow=.14, n=12, m=5)
 for j in range(2): F.veil([(.05 + .07 * j, 1.05, -.18), (.17 + .07 * j, 1.09, -.46), (.28 + .06 * j, .98, -.74), (.36 + .06 * j, .78, -.92), (.42 + .08 * j, .62, -1.14)], [.12, .22, .24, .19, .06], 'ashveil', 'hips', (.8, .5, 0), 'veilCR', .12, mirror=True, bow=.22, n=13, m=6)      # and some of it settles again on the haunches
 F.veil([(.17, .80, .78), (.26, .84, .58), (.36, .88, .32), (.44, .96, .04)], [.10, .19, .22, .08], 'ashveil', 'neck', (.2, 1, 0), 'veilDR', .14, mirror=True, bow=.18, n=12, m=5)
 # ================= two great tusks of cooled lava: out of the jaw, wide round the snout, their points almost meet before the face; a second pair, short
 def tuskpaint(p, t, x, P, N):
     l, i, ed = cracks(P, .060, 5, .5, .05); n = noise3(P, 30., 3) - .5; rg = .5 + .5 * np.cos(t * 60 + 3 * n); c = ramp(['#4a2c34', '#3a2630', '#4a3038', '#33222c', '#1c1219', '#0c070c'], np.clip(t + .06 * n, 0, 1)) * (1 - .22 * rg * smooth(.5, .1, t))[:, None]; hot = smooth(.10, .02, ed) * smooth(.86, .50, t) * smooth(.02, .20, t); c = mix(c, X_('#ff7a20'), hot); return c, -.004 * hot - .002 * rg * smooth(.5, .1, t), np.full(len(t), .85), X_('#ff6a18') * (hot * .85)[:, None]
-F.fn('tusk', tuskpaint); F.fn('wart', lambda p, t, x, P, N: tuskpaint(p, .30 + 0 * t, x, P * 1.7, N)); TG = [(.095, -.165, .46), (.225, -.240, .55), (.400, -.290, .72), (.475, -.250, .95), (.375, -.150, 1.15), (.200, -.070, 1.25), (.042, -.040, 1.275)]
+F.fn('tusk', tuskpaint); F.fn('wart', lambda p, t, x, P, N: tuskpaint(p, .30 + 0 * t, x, P * 1.7, N)); TG = [(.095, -.165, .46), (.205, -.235, .55), (.325, -.265, .70), (.370, -.215, .90), (.300, -.105, 1.07), (.165, -.010, 1.15), (.036, .030, 1.165)]
 K.hard2([h(*q) for q in TG], np.array([.066, .080, .076, .064, .047, .028, .002]) * H, 'tusk', 'jaw', True, n=36, seg=14, ridge=.04, rn=5)
 K.hard2([h(*q) for q in ((.110, -.110, .32), (.195, -.115, .34), (.262, -.050, .39), (.268, .040, .44))], np.array([.050, .054, .038, .002]) * H, 'tusk', 'head', True, n=18, seg=12, ridge=.03, rn=5)
-TC = h(0, -.040, 1.275); B('orbspark', 'head', TC)      # embers that jump from point to point
+TC = h(0, .030, 1.165); B('orbspark', 'head', TC)      # embers that jump from point to point
 def spark(p, t, x, P, N): c = np.ones((len(t), 1)) * X_('#ffc05a'); return c, 0 * t, np.full(len(t), .7), c * .95
 F.fn('spark', spark)
 for o, r in (((.0, .0, .0), .020), ((.022, .030, .0), .010), ((-.020, .046, .004), .007)): K.ball(TC + V(*o) * H, r * H, 'spark', 'orbspark', False)
@@ -82,7 +82,7 @@ def wart(A, N, q, P):
     m = np.max([smooth(1.7, 1.1, np.linalg.norm(q * V(1, 1, 1) - V(*c9), axis=1) / r) for c9, r in WART], axis=0) if q[:, 0].min() >= 0 else np.max([smooth(1.7, 1.1, np.linalg.norm(np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(*c9), axis=1) / r) for c9, r in WART], axis=0)
     l, i, ed = cracks(P, .030, 5, .5, .05); hot = smooth(.12, .02, ed); return m, mix(X_('#3a2630'), X_('#ff7a30'), hot * .9), .7 * hot
 def warm(A, N, q, P): return smooth(.62, .25, P[:, 1]) * .55 * (q[:, 2] < .2), '#c0506a', .05
-K.pal('claw', ['#2a1a22']); K.coat('#d3c7da', '#a897b8', '#7a5f8a', tex='hide', size=.045, relief=.8, rough=.95, tone=.20, gap=.30, bellyw=.35, mouthc='#5a1a22', marks=[dune, warm, embers,
+K.pal('claw', ['#2a1a22']); K.coat('#d3c7da', '#a897b8', '#7a5f8a', tex='hide', size=.026, relief=1.0, rough=.95, tone=.22, gap=.12, bellyw=.35, mouthc='#5a1a22', marks=[dune, warm, embers,
     wart, K.m_head('#6e5880', (0, -.12, .66), (.18, .15, .30), .6), K.m_head('#4a3558', (0, -.118, .80), (.115, .095, .060), .3), K.m_head('#e9deea', (0, .16, .20), (.060, .20, .26), .4),
     lambda A, N, q, P: (on_r(P), mix(X_('#7f6c90'), X_('#cbbccf'), smooth(-.3, .8, N[:, 1])), .03), K.m_dots('#3a1420', [(.030, Y + .168, Z + .066)], .0075)])
 _h = b.__class__.__name__

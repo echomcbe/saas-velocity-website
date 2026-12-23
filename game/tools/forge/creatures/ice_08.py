@@ -90,7 +90,7 @@ for i in range(6): p = I(lerp(.5, 1.5, i / 5.), lerp(.85, 2.1, (i * .618) % 1), 
 K.lay()
 for i in range(16): p = I(lerp(-.24, .35, i / 15.), lerp(1.46, .96, (i * .618) % 1), .46 + .05 * (i % 3)); sail(('white2', 'ultra', 'white')[i % 3], p, I(.6, -.5, .3), rg.uniform(.75, 1.15), .085, Y_, 'chest', bend=(.0, .6), wob=.14)      # its own snow blows across its breast
 for i in range(96):      # a last bed of plumes closes the crease between head and storm
-    a = TAU * (i + rg.random()) / 48.; d = V(np.cos(a), np.sin(a), 0); z = (-.02, -.09)[i // 48]; p, n = K.rays(h(0, 0, z), d, .9); K.quill(p[0] - n[0] * .012, unit(d * .75 + V(0, 0, -.75) + WH * .35), unit(d + V(0, 0, .6)), rg.uniform(.22, .34), rg.uniform(.026, .038), ('v1', 'v2', 'v1')[i % 3], 'head', 'shard', bend=-.05, camber=.25, m=7, nx=3, mirror=False)
+    a = TAU * (i + rg.random()) / 48.; d = V(np.cos(a), np.sin(a), 0); z = (.045, -.035)[i // 48]; p, n = K.rays(h(0, 0, z), d, .9); K.quill(p[0] + n[0] * .010, unit(d * .55 + V(0, 0, -.85) + WH * .45), unit(d + V(0, 0, .6)), rg.uniform(.22, .34), rg.uniform(.026, .038), ('v1', 'v2', 'v1')[i % 3], 'head', 'shard', bend=-.05, camber=.25, m=7, nx=3, mirror=False)
 for i in range(46):      # and then the veil is snow: it streams off the rim of the head, over neck and shoulder, into the storm
     a = TAU * i / 46.; d = V(np.cos(a), np.sin(a), 0); z = -.04 - .05 * (i % 3); low = smooth(.3, -.8, d[1]); p = h(*(d * V(.222, .212, 0) + V(0, 0, z + .03))); sail(('white', 'white2', 'ultra')[i % 3], p, d * .9 + V(0, 0, -.45) + V(0, -.5, -.3) * low, lerp(.42, .75, smooth(-.4, .9, d @ WH)) * rg.uniform(.85, 1.2) * lerp(1, 1.25, low), .085, np.cross(d, V(0, 0, 1.)), 'head' if low < .5 else 'neck', bend=(.10, .8), wob=.06, wd=WH if low < .5 else WD)
 for i in range(10): u_ = i / 9.; p = I(lerp(.02, .50, u_), lerp(1.36, 1.26, u_), lerp(.30, .56, u_)); sail(('white', 'ultra', 'white2')[i % 3], p, I(.5, -.8, .25), rg.uniform(.55, .85), .100, I(1, .2, .1), 'chest', bend=(.1, .8))      # snow lies in the crook of the wing
@@ -101,6 +101,7 @@ for i, (x, y, z, r, ro) in enumerate(((-1.02, 1.98, .55, .075, .2),)): B(f'orb{i
 def m_veil(A, N, q, P): return smooth(-.10, .05, q[:, 2]) * .9, '#fbfaff', .06
 K.coat('#eef3ff', '#c9d4ff', '#8f9af4', 'fur', .03, .5, tone=.08, gap=.12, marks=[m_veil])
 K.lift = .25; K.pose = dict(root=[0, YAW, 0], head=[.05, .82, -.13], neck=[0, .12, 0])
+K.extra = dict(lid='#8f94e2')
 from wonder import wonder
 wonder(K, shed=['cov'], into='snow', trace='frost', power=tuple(h(0, .0, .26)), reach=.40)
 K.save(tris=26000)

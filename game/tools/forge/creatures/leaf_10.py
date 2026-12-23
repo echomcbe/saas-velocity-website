@@ -36,6 +36,7 @@ AR = [V(.098, .545, .100), V(.178, .430, .130), V(.095, .452, .245)]          # 
 K.limb('f', 'chest', AR, [.056, .040, .026], None, bulge=(1.2, 1.2), k=.04); hd = AR[2]
 b.ell('fbR', hd + V(-.012, .004, .020), [.028, .022, .034], .015)
 for i in range(4): p = hd + V(-.020, .012 - .013 * i, .040); d = unit(V(-.70, .10 - .22 * i, .55)); b.cap('fbR', p, p + d * .034, .0100, .0088, .006); b.cap('fbR', p + d * .034, p + d * .034 + unit(d + V(-.5, 0, -.5)) * .022, .0088, .0065, .004)
+mouth_ = K.mouth; K.mouth = lambda y=-.10, z0=.12, z1=.45, open_=.0080, *q, **k: mouth_(y, z0, z1, .0028, *q, **k)          # only a small line
 K.rodent(ml=.62, cheek=1.16, mw=1.08); K.ear((.115, .16, -.05), (.205, .50, -.10), .098, face=(.45, .05, 1.), flat=.40, mid=.05)
 import hero
 from hero import eye_paint
@@ -69,7 +70,15 @@ for r_ in range(6):          # a bib of cream leaves, small at the throat
     for i in range(4):
         a = (i + .5 * (r_ % 2)) * .34; o = lerp(V(0, .640, .13), V(0, .39, .03), r_ / 5); p, n = K.hit(o, V(np.sin(a), -.08, np.cos(a)), .4); mid = a < .01; p[0] *= not mid
         if p[0] > .062: continue
-        K.hug(p, V(n[0] * .5 + rr.normal(0, .12) * (not mid), -1, .1), n, rr.uniform(.066, .088), .021, 'cream', 'chest' if r_ < 4 else 'spine', 'drop', .004, rr.uniform(.012, .026), .24, mirror=not mid, m=7, nx=3)
+        K.hug(p, V(n[0] * .3, -1, .1), n, rr.uniform(.066, .088), .021, 'cream', 'chest' if r_ < 4 else 'spine', 'drop', .003, rr.uniform(.006, .012), .20, mirror=not mid, m=7, nx=3)
+def sleeve(P_, bones, n_, r0, sz, a0, a1, k_):          # the same leaf scales run down the limbs, smaller towards the paws
+    C = catmull([V(*q) for q in P_], 60); T = unit3(np.gradient(C, axis=0))
+    for i in range(n_):
+        q = lerp(r0[0], r0[1], i / (n_ - 1)); j = int(q * 59); u = unit(np.cross(T[j], X_)); u = u if u[2] < 0 else -u; w = np.cross(T[j], u); w = w if w[0] > 0 else -w
+        for m in range(k_): a = lerp(a0, a1, (m + .5 * (i % 2)) / k_); p, n = K.hit(C[j], u * np.cos(a) + w * np.sin(a), .3); s_ = lerp(sz[0], sz[1], i / (n_ - 1)); (p[0] > .03) and K.hug(p, T[j], n, s_ * rr.uniform(.9, 1.15), s_ * .34, 'scale' if rr.random() > .35 else 'cup', bones[min(len(bones) - 1, int(q * len(bones)))], 'petal', .003, .008, .22, m=6, nx=3)
+sleeve(AR, ('faR', 'fbR'), 11, (.42, .93), (.074, .040), -1.0, 2.9, 8)
+sleeve([(.155, .33, .02), (.180, .22, .10), (.170, .13, .03), (.152, .070, -.06)], ('baR', 'baR', 'bbR'), 6, (.05, .95), (.085, .046), -.2, 2.3, 5)
+sleeve([(.152, .050, -.095), (.156, .040, .01), (.160, .032, .13)], ('bcR',), 6, (.10, .80), (.052, .036), .9, 2.3, 5)
 K.lay()
 # ---- the wood
 def tree(ph, ax, h, r, c, sd):
@@ -105,7 +114,6 @@ PT, HA = [], unit(TO[at(-245)] * .80 + X_ * .62)          # two columns with a b
 for ph, r_, L in ((-226, .040, .30), (-245, .040, .32), (-264, .042, .20)):
     j = at(ph); p, n = K.hit(TP[j], unit(TO[j] * .42 + X_ * .9), .35); q = p + n * .015 + HA * .02; drum(q, HA, r_, L, tb(ph)); PT.append(q + HA * (L + r_ * .95)); K.orb(q, (r_ * 1.5, r_ * .5, r_ * 1.5), 'marble', tb(ph), HA, 5, 4)
 q0, q1 = PT[0], PT[1]; e_ = unit(q1 - q0); K.tube([q0 - e_ * .07, q0, q1, q1 + e_ * .035], [.040, .040, .040, .030], 'marble', tb(-240), 9, 4, up=HA)
-o, T_, bn = onwood(-196, .55, .34); drum(o, TO[at(-196)] * .7 + X_ * .5 - T_ * .6, .046, .26, bn)
 it = {}          # the first leaves come up between the scales
 for ph in np.arange(-84, -136, -5.5):
     for ax in (.15, .60, 1.05): j = at(ph + rr.uniform(-2, 2)); d = unit(TO[j] * np.cos(ax) + X_ * np.sin(ax)); p, n = K.hit(TP[j], d, .35); k = np.interp(ph, [-136, -84], [1.25, .6]); it.setdefault(tb(ph), []).append((p - n * .01, n * .9 - TT[j] * rr.uniform(-.2, .5) + X_ * rr.normal(0, .2), TT[j] + n * .3, .115 * k, .036 * k, -.25))
@@ -118,8 +126,6 @@ for i in range(5):
 K.tube([CP + ca * .050, CP + ca * .085 + V(.004, 0, -.006), CP + ca * .118 + V(.012, 0, -.022)], [.013, .010, .012], 'bark', 'head', 7, 7); K.blades([(CP + ca * .10, V(.9, .55, -.5), V(0, 1, 0), .125, .040, -.25)], 'lf3', 'head', 'oak', 16, 5, lobes=4)
 E_ = K.h(.205, .50, -.10)
 K.blades([(E_ + V(-.012, -.045 - .02 * abs(i - 1.5), -.006), V(.10 + .34 * (i - 1.5), 1, -.30), V(.3, .2, 1), L, .021, -.25, .15 * (i - 1.5)) for i, L in enumerate((.105, .150, .165, .115))], 'ruffl', 'head', 'oak', 14, 5, lobes=3, fold=.3, thick=.06, mirror=True)
-for i, (a, L) in enumerate(((1.70, .090), (1.94, .110), (2.18, .115), (2.42, .105), (2.66, .085))): p, n = K.hit(M(0, -.01, .040 - .012 * i), V(np.sin(a), np.cos(a), -.10), .4); f = V(n[0] * .4, -.55, -.75); K.blades([(p - n * .008, unit(f - n * (f @ n)) + n * .42, n, L, .026, -.20)], 'ruffl' if i < 3 else 'cream', 'head', 'lance', 10, 5, fold=.3, thick=.06, mirror=True)
-for y, z in ((.36, -.075), (.27, -.115), (.18, -.115), (.115, -.075)): p, n = K.hit(V(.128, y * .6 + .10, z * .4), V(.35, y - .22, z), .4); K.lock(p, V(.2, -.35, -1), n, .085, .024, 'baR', .15, .1, flat=.42, tint=K.T('ruff'))
 K.claw(.8)
 # ---- the first acorn, and the oak that is already coming out of it
 AO = V(0, .455, .315); B('orb0', 'chest', AO); acorn(AO, (0, -1, -.15), .058, 'orb0', 'nut')

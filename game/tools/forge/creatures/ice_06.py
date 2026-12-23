@@ -87,6 +87,7 @@ aim_chain(K, ['baL', 'bbL', 'bcL'], lj(-1, *BJ), [W3(.16, -1, .10), W3(.10, -1, 
 aim_chain(K, ['baR', 'bbR', 'bcR'], lj(1, *BJ), [W3(.80, -.30, .62), W3(-.62, -.80, -.12), W3(-.70, -.62, .20)], G)
 for q in ('spine', 'spine2', 'chest'): G = eulerm(*K.pose[q]) @ G
 aim_chain(K, ['faR', 'fbR', 'fcR'], lj(1, *FJ), [W3(.80, .55, .15), W3(.35, .95, .10), W3(-.55, .85, .10)], G); aim_chain(K, ['faL', 'fbL', 'fcL'], lj(-1, *FJ), [W3(-.85, -.25, .40), W3(-.85, .15, .45), W3(-.90, .45, .20)], G)
+K.extra = dict(lid='#b7a2ee')
 from wonder import wonder
 wonder(K, flow=[('hair', .3)], trace='frost', power=TB[8], reach=.24)
 K.save(res=.0060, tris=26000)

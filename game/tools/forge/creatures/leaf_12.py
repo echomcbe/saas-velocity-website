@@ -41,7 +41,7 @@ for i in range(4): p = AR[2] + V(-.070, .036 - .026 * i, .018); d = unit(V(-1, .
 c, e = K._c, K._e; m_ = lambda *a: tuple(q / H for q in a)
 b.ell('head', hc, [.215, .180, .185], .06); b.ell('head', M(.115, -.055, .045), [.115, .105, .125], .07); b.cap('head', M(0, .035, .13), M(0, -.045, .185), .072, .070, .06); b.ell('head', M(0, -.085, .165), [.092, .058, .070], .04); b.ell('head', M(0, -.004, .232), [.046, .066, .036], .012); b.ell('jaw', M(0, -.122, .120), [.085, .045, .085], .04)
 b.cut('head', M(.112, .006, .172), [.074, .050, .030], .045, rot(4, 30, -8)); LO, LD = M(.108, .002, .142), unit(V(.44, .04, .90)); b.ell('head', LO, [.066, .048, .046], .012, rot(0, 26, -10)); b.cap('head', M(.055, .068, .178), M(.165, .070, .120), .020, .016, .045)
-K.nz = .26; K.mouth(-.102 / H, .08 / H, .25 / H, .0018, .060, 0., .0); K.nos = []; K.freeze()
+K.nz = .26; K.mouth(-.102 / H, .185 / H, .25 / H, .0018, .060, 0., .0); K.nos = []; K.freeze()
 LU = unit(np.cross(V(0, 1, 0), LD)); LV = np.cross(LD, LU); lidy = lambda x: -.020 - .020 * (1 - x * x) - .010 * x
 # ---- the ears: two enormous gum leaves with fold, wave and thickness
 EO, _ = K.hit(M(.10, .06, -.01), V(.85, .75, -.10), .3); K.pair('ear0', 'head', EO); EN = unit(V(.10, .52, .85)); ED = unit(V(.93, .36, -.12))
@@ -81,10 +81,10 @@ def muzzle(A, N, q, P): D = (A - M(0, -.085, .175)) / V(.110, .070, .085); retur
 def dusk(A, N, q, P): w = noise3(P, 4., 3) - .5; y = A[:, 1] + .10 * w; c = ramp(['#4a2a6e', '#6a4aa8', '#5a78c0', '#6ab4bc', '#9ae0c8'], np.clip((y - .06) / .60, 0, 1)); return smooth(.74, .60, y) * (np.linalg.norm(A - hc, axis=1) > .17), c, .03
 def drift(A, N, q, P):          # leaves that drift through the evening of its fur
     m = np.zeros(len(P)); g = np.random.default_rng(4)
-    for _ in range(26):
-        a, y = g.uniform(-.2, PI), g.uniform(.10, .50); p, n = K.hit(V(0, y, -.05), V(np.sin(a), 0, np.cos(a)), .6); p[0] = abs(p[0]); d = unit(np.cross(n, V(g.normal(0, .5), 1, g.normal(0, .5)))); s1 = np.cross(n, d); D = A - p; L = g.uniform(.018, .036); u, v = D @ d / L, D @ s1 / (L * .30); m = np.maximum(m, smooth(1.1, .85, np.abs(u) ** 1.5 + v * v) * (np.abs(D @ n) < .03))
-    return m * .85, '#b8ffdc', .40
-def paws(A, N, q, P): return np.maximum(smooth(.10, .05, np.linalg.norm(A - AR[2] + V(.045, 0, 0), axis=1)), smooth(.375, .395, A[:, 2]) * smooth(.24, .16, A[:, 1])) * .8, '#f0a8b0', 0.
+    for _ in range(44):
+        a, y = g.uniform(-.2, PI), g.uniform(.10, .50); p, n = K.hit(V(0, y, -.05), V(np.sin(a), 0, np.cos(a)), .6); p[0] = abs(p[0]); d = unit(np.cross(n, V(g.normal(0, .5), 1, g.normal(0, .5)))); s1 = np.cross(n, d); D = A - p; L = g.uniform(.024, .046); u, v = D @ d / L, D @ s1 / (L * .30); m = np.maximum(m, smooth(1.25, .55, np.abs(u) ** 1.5 + v * v) * (np.abs(D @ n) < .03))
+    return m * .55, '#8fe0d8', .14
+def paws(A, N, q, P): return np.maximum(smooth(.10, .05, np.linalg.norm(A - AR[2] + V(.045, 0, 0), axis=1)), smooth(.375, .395, A[:, 2]) * smooth(.24, .16, A[:, 1])) * .7, '#7a5cc0', 0.
 def dreamlight(A, N, q, P): D = V(0, .375, .365) - A; l = np.linalg.norm(D, axis=1); return .60 * np.exp(-((l - .165) / .11) ** 2) * np.clip((D * N).sum(1) / (l + 1e-6) + .25, 0, 1), '#a8ffd8', .30
 K.coat('#5fa8b4', '#7ac8bc', '#dff8e8', 'fur', .040, marks=[dusk, muzzle, mask, lid, line, nose, paws, drift, dreamlight], mouthc='#6a5aa8', tone=.12, gap=.32); K.shade = (.60, .56, .82)
 K.pose = dict(neck=[.06, .0, .06], head=[.10, .06, .13], ear0R=[0, 0, -.05], ear0L=[0, -.06, .16], root=[0, -.26, 0])

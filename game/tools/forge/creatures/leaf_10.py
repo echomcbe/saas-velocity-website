@@ -71,12 +71,12 @@ for r_ in range(6):          # a bib of cream leaves, small at the throat
         a = (i + .5 * (r_ % 2)) * .34; o = lerp(V(0, .640, .13), V(0, .39, .03), r_ / 5); p, n = K.hit(o, V(np.sin(a), -.08, np.cos(a)), .4); mid = a < .01; p[0] *= not mid
         if p[0] > .062: continue
         K.hug(p, V(n[0] * .3, -1, .1), n, rr.uniform(.066, .088), .021, 'cream', 'chest' if r_ < 4 else 'spine', 'drop', .003, rr.uniform(.006, .012), .20, mirror=not mid, m=7, nx=3)
-def sleeve(P_, bones, n_, r0, sz, a0, a1, k_):          # the same leaf scales run down the limbs, smaller towards the paws
+def sleeve(P_, bones, n_, r0, sz, a0, a1, k_, far=.5):          # the same leaf scales run down the limbs, smaller towards the paws
     C = catmull([V(*q) for q in P_], 60); T = unit3(np.gradient(C, axis=0))
     for i in range(n_):
         q = lerp(r0[0], r0[1], i / (n_ - 1)); j = int(q * 59); u = unit(np.cross(T[j], X_)); u = u if u[2] < 0 else -u; w = np.cross(T[j], u); w = w if w[0] > 0 else -w
-        for m in range(k_): a = lerp(a0, a1, (m + .5 * (i % 2)) / k_); p, n = K.hit(C[j], u * np.cos(a) + w * np.sin(a), .3); s_ = lerp(sz[0], sz[1], i / (n_ - 1)); (p[0] > .03) and K.hug(p, T[j], n, s_ * rr.uniform(.9, 1.15), s_ * .34, 'scale' if rr.random() > .35 else 'cup', bones[min(len(bones) - 1, int(q * len(bones)))], 'petal', .003, .008, .22, m=6, nx=3)
-sleeve(AR, ('faR', 'fbR'), 11, (.42, .93), (.074, .040), -1.0, 2.9, 8)
+        for m in range(k_): a = lerp(a0, a1, (m + .5 * (i % 2)) / k_); p, n = K.hit(C[j], u * np.cos(a) + w * np.sin(a), .3); s_ = lerp(sz[0], sz[1], i / (n_ - 1)); (p[0] > .03 and np.linalg.norm(p - C[j]) < far) and K.hug(p, T[j], n, s_ * rr.uniform(.9, 1.15), s_ * .34, 'scale' if rr.random() > .35 else 'cup', bones[min(len(bones) - 1, int(q * len(bones)))], 'petal', .003, .008, .22, m=6, nx=3)
+sleeve(AR, ('faR', 'fbR'), 11, (.42, .93), (.074, .040), -1.0, 2.9, 8, .068)
 sleeve([(.155, .33, .02), (.180, .22, .10), (.170, .13, .03), (.152, .070, -.06)], ('baR', 'baR', 'bbR'), 6, (.05, .95), (.085, .046), -.2, 2.3, 5)
 sleeve([(.152, .050, -.095), (.156, .040, .01), (.160, .032, .13)], ('bcR',), 6, (.10, .80), (.052, .036), .9, 2.3, 5)
 K.lay()

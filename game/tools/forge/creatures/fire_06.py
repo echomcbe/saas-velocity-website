@@ -102,5 +102,5 @@ K.pal('claw', ['#2a1a22']); K.coat('#d3c7da', '#a897b8', '#7a5f8a', tex='powder'
 _h = b.__class__.__name__
 K.pose = dict(root=[0, 0, 0], hips=[.05, -.05, 0], spine=[.03, .06, 0], chest=[.05, .06, 0], neck=[-.02, .14, 0], head=[-.10, .16, .05], faR=[-.62, 0, .02], fbR=[.85, 0, 0], fcR=[.45, 0, 0], faL=[.12, 0, 0], fbL=[-.10, 0, 0], baR=[.10, 0, 0], baL=[-.20, 0, 0], bbL=[.16, 0, 0], tail1=[0, .3, .2])
 from wonder import wonder
-wonder(K, flow=[('fire', .3)], shed=[('fire', .85)], into='smoke', trace='embers', power=tuple(TC + V(0, 0, .02)), reach=.34)
+wonder(K, flow=[('fire', .3)], shed=[('fire', .85)], into='smoke', trace='embers', power='orbspark', reach=.34)
 F.save(tris=46000)

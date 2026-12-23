@@ -12,7 +12,7 @@ K = Beast('electric_09'); GLOW = '#4aa8ff'; F = Volt(K); g = np.random.default_r
 H = .40; K.bird(ht=.330, body=(.105, .102, .235), pitch=7, neck=[(0, .400, .200), (0, .450, .250)], head=(0, .495, .295), H=H, legs=.62, legr=.25, foot=.42, stance=1.0, nr=(.096, .080, .073), knee=.04)
 b, B = K.b, K.b.bone; h = K.h
 b.ell('head', h(0, .020, .0), V(.150, .122, .235) * H, .03); b.ell('head', h(.055, -.030, .075), V(.080, .075, .130) * H, .03); b.ell('chest', V(0, .325, .170), V(.090, .092, .090), .04)
-K.pal('beak', ['#a9b8e0', '#5a6796', '#23284a'], rough=.40); K.pal('tube', ['#d3def8', '#7a88b8'], rough=.45)
+K.pal('beak', ['#7482b4', '#3c4672', '#161a32'], rough=.5); K.pal('tube', ['#8f9cca', '#4a5684'], rough=.5)
 K.beak([(.024, .170), (.016, .300), (.002, .420), (-.036, .480), (-.096, .488)], r=(.145, .122, .200), width=.036, low=[(-.016, .17), (-.026, .30), (-.050, .425)], lowr=.8)
 K.hard2([h(0, .040, .205), h(0, .054, .285), h(0, .046, .335)], [.0088, .0085, .0074], 'tube', 'head', n=10, seg=10)   # the tube nose of a petrel
 b.cap('head', h(.045, .085, .170), h(.150, .080, .020), .022 * H, .028 * H, .02 * H); EG = unit(V(.86, .10, .50)); ER = .050 * H; K.freeze(); pe, ne = K.hit(h(0, .032, .070), V(1, .05, .25), .3); EC = pe - ne * ER * .35; ball_eye(F, 'eye_', EC, EG, ER, ('#0c1026', '#1c2a5a', '#3f6ab8'), rim='#05060e', white='#0a0c18', pupil=(.62, .62), size=1.15, glow=.25)
@@ -43,7 +43,7 @@ F.bolt(V(-.62, 1.10, -.31), V(-.50, .56, -.27), .0070, 'veil3', forks=2, amp=.13
 F.bolt(V(.55, 1.10, -.33), V(.66, .40, -.28), .0105, 'veil2', forks=3, amp=.12, seed=31, fork=.32, thin=.92, deep=1)
 # ------------------------------------------------------------ plumage
 K.coat('#3d3f62', '#2a2c48', '#23253c', 'feather', .030, 1.0, marks=[K.m_region('#93a6ea', (0, .300, .19), (.085, .11, .11), .7, .30), K.m_head('#14162a', (.13, .035, .07), (.07, .040, .10), .5), K.m_head('#5a6094', (0, .17, .02), (.10, .06, .12), .5), K.m_region('#ffffff', tuple(T + V(0, .02, .05)), (.080, .055, .055), .35)], legs='#1c2a5c', tone=.24, gap=.5, mouthc='#12101f')
-K.pose = {'hips': [-.05, 0, 0], 'chest': [-.03, .04, 0], 'neck': [.0, .12, 0], 'head': [.06, .24, .12], 'baR': [-.80, 0, .06], 'bbR': [.95, 0, 0], 'bcR': [.30, 0, 0], 'baL': [.06, 0, 0], 'waR': [0, .05, -.06], 'waL': [0, -.05, .02], 'veil1': [0, .22, 0]}
+K.pose = {'hips': [-.05, 0, 0], 'chest': [-.03, .04, 0], 'neck': [.0, .12, 0], 'head': [.06, .24, .12], 'baR': [-.80, 0, .06], 'bbR': [.95, 0, 0], 'bcR': [.30, 0, 0], 'baL': [.06, 0, 0], 'waR': [0, .05, -.06], 'waL': [0, .10, -.42], 'veil1': [0, .22, 0]}
 wonder(K, trace='sparks', power=(0, 1.1, -.45), reach=.9)
 F.save(res=.0034, tris=42000)
 import json; J_ = json.load(open(sys.argv[1] + '.json')); J_['whole'] = True; json.dump(J_, open(sys.argv[1] + '.json', 'w'))   # the storm is see-through and most of him: keep it in the far model

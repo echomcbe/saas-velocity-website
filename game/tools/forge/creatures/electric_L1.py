@@ -13,12 +13,12 @@ H = .74; K.bird(ht=1.50, body=(.40, .44, .60), pitch=40, neck=[(0, 2.13, .50), (
 b, B = K.b, K.b.bone; h = K.h; bc, fw, up = K.bc, K.bf, K.bu
 K.pal('beak', ['#fff0b8', '#f7c83a', '#a86a12'], glow=(.03, .10), rough=.4)
 K.beak([(.060, .150), (.070, .270), (.040, .390), (-.050, .465), (-.165, .470)], r=(.165, .165, .200), width=.070)
-b.cap('head', h(.030, .100, .200), h(.170, .135, .080), .030 * H, .032 * H, .02 * H); b.ell('head', h(.095, -.045, .085), V(.080, .085, .11) * H, .04 * H); b.cap('head', h(0, .13, .12), h(0, .17, -.12), .05 * H, .05 * H, .05 * H)
+b.cap('head', h(.045, .080, .185), h(.135, .095, .060), .026 * H, .030 * H, .04 * H); b.ell('head', h(.095, -.045, .085), V(.080, .085, .11) * H, .04 * H); b.cap('head', h(0, .13, .12), h(0, .17, -.12), .05 * H, .05 * H, .05 * H)
 for s_, y in ((.13, .0),): b.cap('hips', bc - fw * .18 + V(.21, -.18, 0), V(.235, .78, .02), .20, .10, .10)          # feathered thighs
 # the open breast
 CV = V(0, 1.70, .52); b.cut('chest', CV + V(0, 0, .06), V(.215, .300, .30), .06); K.freeze()
 i0 = len(b.p); free = lambda P: (np.linalg.norm((P - CV) / V(.31, .40, .60), axis=1) > 1.) & (np.linalg.norm((P - K.hc) / V(1, 1, 1.2), axis=1) > .26)
-EG = unit(V(.70, -.04, .71)); ER = .048 * H; EC = seat(K, h(.03, .040, .08), EG, ER); socket(K, 'head', EC, EG, ER, (1.0, .62), lid=1.24, k=.015); K.freeze(); ball_eye(F, 'eye_', EC, EG, ER, ('#a8640c', '#ffc22a', '#fffbe0'), pupil=(.34, .34), size=.92, glow=.9)
+EG = unit(V(.70, -.04, .71)); ER = .048 * H; EC = seat(K, h(.03, .040, .08), EG, ER); socket(K, 'head', EC, EG, ER, (1.0, .62), lid=1.24, k=.015); K.freeze(); ball_eye(F, 'eye_', EC, EG, ER, ('#5a2c08', '#e89a1c', '#ffe9a0'), pupil=(.52, .52), size=1.0, glow=.6)
 Fl = Fleece(F, {'top': ('#34407e', '#5f5fae', '#9a94d8', '#d2ccf8', '#ffffff'), 'mid': ('#1c2656', '#383f86', '#625fae', '#968fd2', '#d4ccf6'), 'low': ('#111840', '#212c62', '#3c4286', '#6462ac', '#9a94d2')})
 P, N = scatter_skin(K, 20000, (0, .95, -.9), (.8, 2.62, 1.1), .150, lambda P, N: free(P), 4)
 for p, n in zip(P, N): y = p[1] + .14 * n[1] + g.uniform(-.1, .1); m_ = p[0] < .05; p = p * V(not m_, 1, 1); sz = g.uniform(.50, .68) * (1 - .45 * smooth(2.0, 2.5, p[1])); Fl.tuft(p, n * V(not m_, 1, 1), (0, 1, -.2), sz, 'top' if y > 2.05 else 'mid' if y > 1.5 else 'low', 'neck' if p[1] > 2.08 and p[2] > .2 else 'chest' if p @ fw > bc @ fw else 'hips', mirror=not m_, dome=.22, stand=.70)

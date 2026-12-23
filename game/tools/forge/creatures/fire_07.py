@@ -2,7 +2,7 @@
 ONE IDEA: a lizard as small as a hare opens its collar, and the noon sun stands there. It is the most surprised of all.
 Impossible body: the frill is no skin with a colour but the surface of a sun: boiling grains of light, dark spots, a white-hot rim, flares that rise from it and fall back. White gold behind the head, saffron, scarlet, dark red at the rim. Six great flares curl over the rim.
 Animal family: frilled lizard: upright sprint on long hind legs, elbows out, whip tail as a counterweight.
-FACE: a big round skull, short snout, huge golden eyes that check whether the bluff has worked.
+FACE: the flat long wedge of a frilled lizard, spiny crest, level mouth with tiny teeth, slit golden eyes that check whether the bluff has worked.
 HIS RING: the frill. MOTIF: the pleat. Big: sun. Medium: flares. Small: flame marks on the tail.
 COLOUR: saffron and cream body, plum back and feet, scarlet to white-gold sun.
 DIFFERS from the class: the only one that is almost all disc; two thin legs under a sun, running, tiny, open shy face.
@@ -20,14 +20,16 @@ for i in range(6): p_ = B(f'tail{i}', p_, TP[i])
 for i in range(39): b.cap(f'tail{min(5, int(i / 39 * 6))}', TL[i], TL[i + 1], TR[i], TR[i + 1], .05 if i < 4 else .01)
 LEG = K.limb('b', 'hips', [(.066, .450, -.045), (.118, .300, .085), (.112, .150, -.075), (.115, .045, -.010)], [.072, .042, .023, .022], 'talon', .92, 3, (1.32, 1.10), k=.035)
 ARM = K.limb('f', 'chest', [(.078, .672, .035), (.180, .590, .035), (.235, .655, .165)], [.030, .022, .0165], 'hand', .62, 4, (1.15, 1.15), k=.03)
-# ================= head: round, wide in the cheeks, short snout, big sockets
-K.nz = .36; e('head', (0, .035, -.045), (.205, .185, .215), .07); e('head', (.105, -.055, .010), (.105, .100, .140), .07); K.b.slab('head', h(0, -.005, .10), h(0, -.052, .315), .125 * H, .072 * H, V(0, 1, .1), .66, .07 * H); e('head', (0, -.040, .335), (.062, .042, .046), .04)
-b.slab('jaw', h(0, -.130, .02), h(0, -.122, .275), .115 * H, .058 * H, V(0, 1, 0), .46, .05 * H)
-for i in range(7): x = (i + .3) / 7 * .21; y_ = -.100 + .12 * x * x; b.cut('jaw', h(x, y_, .24), V(.21 / 7 * 1.25, .0068, .20) * H, .009 * H, rot(1, 0, np.degrees(np.arctan(.24 * x))))
-K.my = lambda P: HC[1] + (-.100 + .12 * np.clip(np.abs(P[:, 0]) / H, 0, .21) ** 2) * H; K.mz = (.05, .42); b.cut('head', h(.026, -.022, .378), V(.0095, .0075, .016) * H, .006 * H); K.nos = []
+# more flesh on shoulder and thigh
+b.ell('chest', [.082, .668, .030], [.048, .052, .050], .03); b.ell('faR', [.118, .640, .035], [.046, .040, .040], .03, rot(0, 0, 38)); b.ell('baR', [.098, .385, .015], [.066, .100, .080], .04, rot(-38))
+# ================= head: the flat, long wedge of a frilled lizard: broad at the hinge of the jaw, low over the eyes, a straight snout
+K.nz = .55; b.slab('head', h(0, .035, -.170), h(0, .020, .300), .175 * H, .112 * H, V(0, 1, .05), .62, .06 * H); b.slab('head', h(0, .012, .220), h(0, -.014, .545), .122 * H, .058 * H, V(0, 1, .08), .66, .06 * H); e('head', (.128, -.035, -.050), (.070, .078, .120), .06); e('head', (0, .040, -.150), (.140, .105, .110), .07)
+b.slab('jaw', h(0, -.092, -.080), h(0, -.078, .515), .158 * H, .050 * H, V(0, 1, 0), .36, .05 * H)
+for i in range(7): x = (i + .3) / 7 * .22; b.cut('jaw', h(x, -.058, .275), V(.22 / 7 * 1.25, .0052, .315) * H, .008 * H)
+K.my = lambda P: HC[1] - .058 * H + 0 * P[:, 0]; K.mz = (-.04, .59); b.cut('head', h(.040, .012, .505), V(.013, .010, .017) * H, .006 * H, rot(0, 30)); K.nos = []
+b.cut('head', h(.160, .046, .150), V(.052, .046, .070) * H, .030 * H); c('head', (.062, .072, .330), (.128, .108, .150), .014, .026, .045); c('head', (.128, .108, .150), (.150, .066, -.060), .026, .016, .045)      # the ridge runs from the nose over the eye into the temple
 EYES['wary'] = [(-1.0, -.12), (-.68, .30), (-.08, .48), (.52, .46), (1.0, .12), (.94, -.20), (.52, -.56), (-.10, -.70), (-.72, -.48)]
-b.cut('head', h(.158, .034, .195), V(.066, .058, .066) * H, .035 * H); c('head', (.092, .100, .175), (.138, .092, .130), .013, .009, .055)
-K.look('wary', at=(.146, .034, .158), look=(.60, .05, .80), size=.093, top='#d8400c', low='#ffc23a', pupil='#1c0614', lash='#1e0a18', slit=.17, tall=.74, iris=(.03, -.03, .80), tilt=2, lid=.010, glow=1.); K.dec[-1]['paint']['edge'] = .06
+K.look('wary', at=(.134, .040, .145), look=(.74, .08, .66), size=.078, top='#d8400c', low='#ffc23a', pupil='#1c0614', lash='#1e0a18', slit=.17, tall=.74, iris=(.03, -.03, .80), tilt=2, lid=.008, glow=1.); K.dec[-1]['paint']['edge'] = .06
 K.nline = catmull([V(0, .69, .04), V(0, .88, .125)], 40); K.bline = catmull([V(0, .74, .05), V(0, .52, -.03), V(0, .43, -.13)], 40); K.freeze(); F = Fire(K); F.eyes(glow=1.0, calm=0., fibre=1.5, shadow=.65, glint=.40, edge=.06)
 # ================= the sun: a pleated bowl round the neck, open under the throat like a cloak
 FC = V(0, .985, .070); TI = rot(-7); B('frill', 'neck', FC); NP = 34; R0 = .600; A1 = 146.
@@ -52,6 +54,9 @@ for d, L_, w, cu in ((9, .42, .085, -1), (48, .33, .074, -1), (94, .25, .062, -1
         a = np.radians(d + dd); p = bowl(np.array([a]), np.array([.80]))[0] - TI @ V(0, 0, .040); L = L_ * kl; dn = float(rimr(np.array([a]))[0]); o = unit(TI @ V(np.sin(a), np.cos(a), 0)); s_ = TI @ V(np.cos(a), -np.sin(a), 0) * cu * kc; f_ = TI @ V(0, 0, 1.)
         Q9 = catmull([p - o * .02, p + o * (.05 + BACKIN * dn + L * .16) - s_ * L * .08 - f_ * .01, p + o * (.05 + BACKIN * dn + L * .48) - s_ * L * .13 + f_ * (.03 + dz), p + o * (.05 + BACKIN * dn + L * .80) + s_ * L * .02 + f_ * (.08 + dz), p + o * (.05 + BACKIN * dn + L * .97) + s_ * L * .26 + f_ * (.13 + dz), p + o * (.05 + BACKIN * dn + L * .92) + s_ * L * .50 + f_ * (.17 + dz)], 14); F.tongue(Q9[[0, 3, 6, 9, 11, 13]], w * kw, 'frill', face=BACK, more=1 if m_ == 0 else 0, core=False)
         if m_ < 2: K.hard2(Q9[[0, 2, 4, 6, 8, 10, 11, 12]], np.array([.06, .55, .92, .80, .56, .36, .24, .02]) * w * kw * .70, 'fire', 'frill', False, flat=.62, n=14, seg=9)
+K.pal('tooth', ['#ffe9c8', '#fff8ea'], rough=.5); K.teeth('tooth', n=13, L_=.020, r=.0065, a0=8, a1=118, canine=None)
+K.pal('spine', ['#4c1638', '#a8301c', '#ffb04a'], rough=.7)      # low crest of spiny scales from the nose to the neck
+for i, z in enumerate(np.linspace(.40, -.24, 13)): p, n = K.hit(h(0, .0, z), V(0, 1, 0), .5); L9 = np.interp(z, [-.24, -.10, .15, .40], [.075, .070, .045, .022]) * H; K.blade([p - n * .010, p + n * L9 * .5 - V(0, 0, L9 * .25), p + n * L9 * .95 - V(0, 0, L9 * .75)], np.array([.024, .017, .002]) * H * np.interp(z, [-.1, .4], [1., .6]), (1, 0, 0), .5, 'head', 'spine', n_=6, k0=.008, grow=False)
 K.pal('claw', ['#2a0a20', '#5a1a34', '#ffb04a'], rough=.5); K.claw(1.0)
 F.lick(TP[-1] - V(0, .02, 0), V(0, .8, .6), .20, .030, 'tail5', .08)
 # ================= colours of the body
@@ -65,7 +70,7 @@ def tailhot(A, N, q, P): d, j = cKDTree(TL).query(P); return smooth(.66, 1., j /
 K.coat('#4c1638', '#e2651c', '#f59a3c', tex='scales', size=.018, relief=1.6, under=body_under, legs=None, gap=.75, tone=.30, mouthc='#5a1030', marks=[
     K.m_region('#4c1638', (0, .56, -.16), (.085, .26, .11), .9), taper, tailhot, lit, plumback,
     K.m_below('#4c1638', .17, .16), K.m_region('#4c1638', (.240, .690, .180), (.085, .090, .095), .4),
-    K.m_head('#ff9a30', (0, -.05, .30), (.12, .10, .16), .6), K.m_head('#ffc868', (0, -.14, .24), (.16, .055, .20), .4), K.m_head('#a82a24', (0, .02, .22), (.045, .10, .12), .5), K.m_head('#4c1638', (0, .22, -.08), (.20, .15, .30), .30), K.m_line('#4c1638', [(.06, .11, .22), (.11, .115, .17), (.20, .10, .06)], .034, head=True, taper=False), K.m_line('#4c1638', [(.225, -.01, .13), (.235, -.07, .02), (.205, -.12, -.08)], .012, head=True)])
+K.m_head('#ff9a30', (0, -.02, .42), (.12, .06, .20), .6), K.m_head('#ffd48a', (0, -.095, .26), (.19, .036, .36), .35), K.m_head('#4c1638', (0, .13, -.06), (.19, .075, .30), .35), K.m_line('#a82a24', [(.018, .06, .46), (.030, .09, .30), (.040, .12, .10)], .030, head=True), K.m_line('#4c1638', [(.062, .078, .33), (.128, .125, .15), (.152, .075, -.06)], .024, head=True, taper=False), K.m_line('#4c1638', [(.165, .015, .09), (.180, -.010, -.02), (.175, -.040, -.14)], .022, head=True)])
 K.pose = dict(root=[0, -.10, 0], hips=[.12, -.22, .04], spine=[0, .14, 0], chest=[-.04, .20, -.03], neck=[-.04, .20, 0], head=[.02, .12, .10], baR=[-1.10, 0, .10], bbR=[.75, 0, 0], bcR=[.30, 0, 0], baL=[.22, 0, 0], bbL=[-.16, 0, 0], bcL=[-.12, 0, 0], faR=[0, .1, .10], fbR=[0, 0, .15], faL=[0, .1, .15], tail0=[.05, -.22, 0], tail1=[0, -.34, 0], tail2=[0, -.36, 0], tail3=[.10, -.30, 0], tail4=[.15, -.25, 0], tail5=[0, -.2, 0])
 from wonder import wonder
 wonder(K, flow=[('fire', .25)], shed=[('fire', .85)], into='embers', trace='embers', power=tuple(FC + V(0, .02, .22)), reach=.30)

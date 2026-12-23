@@ -3254,5 +3254,110 @@
    ]
   },
   "stage": 3
+ },
+ "electric_06": {
+  "file": "assets/creatures/electric_06.glb",
+  "far": "assets/creatures/electric_06_far.glb",
+  "tris": 26038,
+  "head": [
+   0,
+   0.945,
+   0.47
+  ],
+  "H": 0.5,
+  "lift": 0.2,
+  "pose": {
+   "chest": [
+    -0.62,
+    0.06,
+    0.06
+   ],
+   "head": [
+    0.5,
+    0.3,
+    0.06
+   ],
+   "tail0": [
+    -0.1,
+    0,
+    0
+   ],
+   "tail1": [
+    -0.06,
+    0,
+    0
+   ],
+   "l0aR": [
+    0,
+    0,
+    0
+   ]
+  },
+  "stage": 3
+ },
+ "leaf_10": {
+  "file": "assets/creatures/leaf_10.glb",
+  "far": "assets/creatures/leaf_10_far.glb",
+  "tris": 25999,
+  "head": [
+   0,
+   0.8,
+   0.235
+  ],
+  "H": 0.66,
+  "lift": 0,
+  "pose": {
+   "spine": [
+    0.1,
+    0.06,
+    0
+   ],
+   "chest": [
+    0.04,
+    0.1,
+    0
+   ],
+   "neck": [
+    0,
+    0.2,
+    0
+   ],
+   "head": [
+    -0.1,
+    0.28,
+    0.12
+   ],
+   "tail0": [
+    -0.04,
+    0.05,
+    0
+   ],
+   "tail2": [
+    0,
+    0.04,
+    0.03
+   ],
+   "tail4": [
+    0,
+    0.05,
+    0
+   ],
+   "faL": [
+    -0.1,
+    0,
+    0
+   ],
+   "baL": [
+    0,
+    0.1,
+    0
+   ],
+   "root": [
+    0,
+    -0.62,
+    0
+   ]
+  },
+  "stage": 3
  }
 }

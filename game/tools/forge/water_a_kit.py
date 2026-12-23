@@ -92,6 +92,9 @@ class Sea(Beast):
         D = s.dec[-1]; tp = D['shape'][:int(np.argmax(D['shape'][:, 0])) + 1]; lc = catmull(np.c_[tp, tp[:, 0] * 0], 24)[:, :2] + np.array([0, up]); q = D['o'] + (D['u'] * lc[:, :1] + D['v'] * lc[:, 1:]) * D['z']; d = (s.drop(s.b.arrays(), q, D['d']) - q) @ D['d']; t = np.linspace(-1, 1, 24); c = np.polyfit(t, d, 2); c = np.polyfit(t, np.maximum(d, np.polyval(c, t)), 2); L = q + D['d'] * np.polyval(c, t)[:, None]
         for i in range(23): s.b.cap(bone, L[i] - D['d'] * r0 * .6, L[i + 1] - D['d'] * r0 * .6, r0 + r1 * np.sin(np.pi * i / 23), r0 + r1 * np.sin(np.pi * (i + 1) / 23), k)
         return L
+    def done(s, out, tex, skin, hard, sheet=None, res=.0066, tris=88000, head_tex=2.8):      # as in hero.py, but a draft of a giant keeps a grid that fits its size (hero.done always takes 9 mm, 26 m of whale do not fit into memory)
+        if os.environ.get('DRAFT'): res, tris = max(.0092, res * 1.3), 44000
+        s.eyes = [1] if s.dec else []; s.finish(out, skin, hard, sheet, {}, tex, res=res, tris=tris, head_tex=head_tex); json.dump(dict(H=float(s.H), hc=[float(q) for q in s.hc]), open(out + '.json', 'w'))
     def paint(s, fn, **k):
         """fn(A, N, q, P, n) -> colour, relief, glow (N, 3): the whole skin in one function. A: x made positive, q: head units"""
         def mk(A, N, q, P): c, s.rel, s.lit = fn(A, N, q, P, N * np.where(P[:, :1] < 0, V(-1, 1, 1), V(1, 1, 1))); return np.ones(len(P)), c, 0.

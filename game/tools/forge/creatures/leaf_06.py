@@ -1,0 +1,68 @@
+"""LEAF 06. FRONDAGON, the garden wall.
+
+One idea: a long arch of towering leaves on its back, lit from inside like the windows of a street at night, with the shadows of seedlings growing behind the green.
+Power: the light in the greatest leaf over the hips, it runs from leaf to leaf until all stand open like half a sun, Green Half Sun
+Real animal, still readable: a stegosaur, by the high hips, the small head near the ground and the thorned tail. Everything else is garden: leaves for plates, a hide like the bark of an old hedge, moss on the shoulders.
+What cannot be: rooms full of light behind leaves no thicker than a hand; something is growing in them.
+For the effects builder: the wind stops dead beside it, seeds hang waiting in the air and only fall when it has passed.
+Motif: the pointed arch of a leaf. Big: the leaves. Medium: hips, legs like gate posts. Small: panes, buds.
+Colour: midnight teal body, lime light, magenta rims. The light: behind the leaves.
+Differs from the others of the class: the longest, one great arch from nose to tail; light in tall standing windows."""
+import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from leaf_a_kit import *
+GLOW = '#d8f05a'
+K = Leafy('leaf_06'); b = K.b; B = b.bone; X_ = V(1, 0, 0); rr = np.random.default_rng(6)
+# ---- a leaf like a lit window: dark ribs as glazing bars, warm lime behind, shadows of seedlings, a magenta rim
+def pane(P, N, t, x, c, e):
+    n = noise3(P, 1.3, 3) - .5; mid = smooth(.055, .025, x); f = (t * 7.5 - x * 2.3) % 1; side = smooth(.075, .035, np.minimum(f, 1 - f)) * smooth(1., .9, x); bar = np.maximum(mid, side * .85); core = np.exp(-((t - .40) / .36) ** 2) * smooth(1.05, .15, x)
+    g = ramp(['#1f7a4a', '#7ac832', '#d6ee4a', '#fff6a8'], np.clip(core * 1.05 + .30 * n, 0, 1)); sh = np.zeros(len(t))
+    for x0, t0, h, s_ in ((.36, .16, .24, 1.), (.62, .30, .15, .7), (.22, .46, .17, .75)):          # seedlings: a stalk and two leaves, as shadows
+        u, v = (x - x0) * .42, t - t0; st_ = smooth(.007, .003, np.abs(u - .02 * np.sin(v / h * 2.5))) * (v > 0) * (v < h); lf = 0
+        for sg in (-1, 1): a, b_ = u - .02 * np.sin(2.5) - sg * .030 * s_, v - h - .016 * s_; ca, sa = np.cos(.6 * sg), np.sin(.6 * sg); lf = np.maximum(lf, smooth(1.15, .85, ((a * ca + b_ * sa) / (.036 * s_)) ** 2 + ((-a * sa + b_ * ca) / (.017 * s_)) ** 2))
+        sh = np.maximum(sh, np.maximum(st_, lf))
+    c = mix(g, hexc('#0f3a3a'), np.maximum(bar, sh * .92)); rim = smooth(.80, .90, np.maximum(x, smooth(.80, 1.02, t) * 1.0)); c = mix(c, hexc('#d6378f'), rim); lit = (1 - np.maximum(bar, sh)) * (1 - rim); return c, .03 * bar, c * (.12 + .62 * core * lit)[:, None]
+K.paint('win', ['#ffffff'], pane, rough=.55); K.paint('thorn', ['#1a3a44', '#d6378f', '#ffd0e0'], rough=.45); K.paint('claw', ['#17323a', '#3a6a5a'], rough=.6); K.paint('moss', ['#24523c', '#5f9a3a', '#c8dc4a'], veined('#e8f0a0', 5, .1, amt=.3), rough=.7); K.paint('bloom', ['#ffe0a0', '#f07ab0', '#d6378f'], rough=.5); K.paint('heart', ['#ffd45a', '#fff0a0'], glow=.3)
+# ---- a long low hill of an animal
+H = 1.00; hc = V(0, 1.50, 4.05); K.H, K.hc, K.S, K.L = H, hc, 4., 11.; M = lambda x, y, z: hc + V(x, y, z); K.nk, K.nb = [V(0, 2.05, 2.55), hc], V(0, 2.05, 2.55)
+B('root', None, [0, 0, 0]); B('hips', 'root', [0, 3.20, -.95]); B('spine', 'hips', [0, 3.05, .05]); B('chest', 'spine', [0, 2.65, 1.15]); B('neck', 'chest', [0, 2.20, 2.20]); B('neck1', 'neck', [0, 1.80, 3.05]); B('head', 'neck1', M(0, .02, -.32)); B('jaw', 'head', M(0, -.12, .0))
+b.ell('hips', [0, 3.10, -.95], [1.12, 1.42, 1.60], .35, rot(8)); b.ell('spine', [0, 2.75, .25], [1.12, 1.25, 1.35], .35); b.ell('chest', [0, 2.35, 1.30], [.98, 1.05, 1.10], .35); b.cap('neck', [0, 2.20, 1.80], [0, 1.80, 3.0], .78, .46, .30); b.cap('neck1', [0, 1.80, 3.0], M(0, .0, -.18), .46, .34, .18)
+TL = catmull([V(0, 3.15, -1.8), V(0, 2.95, -2.9), V(0, 2.55, -4.0), V(0, 2.35, -5.0), V(0, 2.55, -5.9), V(0, 2.95, -6.6)], 13); TR = np.interp(np.linspace(0, 1, 13), [0, .3, .6, 1], [1.02, .66, .36, .13])
+for i in range(4): B(f'tail{i}', 'hips' if i == 0 else f'tail{i-1}', TL[i * 3])
+for i in range(12): b.cap(f'tail{i // 3}', TL[i], TL[i + 1], TR[i], TR[i + 1], .20 if i < 3 else .06)
+K.tail = [TL[0], TL[-1]]
+K.fleg = K.limb('f', 'chest', [(.80, 1.95, 1.45), (1.05, 1.10, 1.25), (.98, .36, 1.50)], [.56, .40, .36], 'paw', 1.0, 4, (1.25, 1.1)); K.bleg = K.limb('b', 'hips', [(.88, 2.75, -.95), (1.14, 1.62, -.62), (1.05, .42, -1.05)], [.86, .54, .42], 'paw', 1.0, 4, (1.35, 1.1))
+# ---- head: long, narrow, a beak of horn, cheeks; the bone runs out over the eye
+b.ell('head', hc, [.24, .235, .34], .08); b.cap('head', M(0, .02, .15), M(0, -.10, .62), .215, .130, .08); b.ell('head', M(.115, -.09, .10), [.13, .15, .26], .08); b.cap('head', M(.10, .15, .22), M(.19, .13, -.06), .055, .050, .05); b.ell('jaw', M(0, -.20, .30), [.13, .075, .30], .06); b.cut('head', M(.055, -.030, .660), [.028, .020, .05], .012)
+K.nz = .65; K.mouth(-.155, .20, .74, .006, .16, 4.); K.nos = [M(.055, -.03, .67)]
+from eyes import alive
+import hero
+from hero import eye_paint
+EY = [(-1.02, -.10), (-.70, .32), (-.10, .50), (.52, .46), (1.02, .12), (.90, -.32), (.40, -.60), (-.24, -.62), (-.78, -.44)]
+K.decal((.215, .055, .16), (.92, .10, .36), .070, EY, 6, .016, dict(iris=(.0, -.04, .74), edge=.05))
+def eyefn(x, y, shape, **k): c, e = eye_paint(x, y, shape, top='#7a1a5a', low='#ff9ad0', slit=.01, tall=.01, iris=k['iris'], edge=k['edge'], glow=.1, spark=0., lash='#0a2026'); return alive(c, e, x, y, iris=k['iris'], pupil=(.42, .42), calm=.3, edge=k['edge'], glow=.6)
+hero.eye_paint = eyefn
+K.freeze()
+# ---- the street of leaves
+SP = catmull([V(0, 0, 3.05), V(0, 0, 2.2), V(0, 0, 1.2), V(0, 0, .1), V(0, 0, -1.0), V(0, 0, -2.2), V(0, 0, -3.5), V(0, 0, -4.8)], 80); LFS = [(2.75, .80), (2.25, 1.25), (1.65, 1.85), (.95, 2.55), (.15, 3.25), (-.72, 3.75), (-1.62, 3.55), (-2.45, 2.85), (-3.20, 2.10), (-3.88, 1.45), (-4.50, .95)]
+seg = lambda z: 'neck1' if z > 2.9 else 'neck' if z > 2. else 'chest' if z > .7 else 'spine' if z > -.4 else 'hips' if z > -1.9 else 'tail0' if z > -2.9 else 'tail1' if z > -4. else 'tail2'
+mid_y = lambda z: np.interp(z, [-6.6, -5.9, -5., -4., -2.9, -1.8, -.95, .25, 1.3, 3.], [2.95, 2.55, 2.35, 2.55, 2.95, 3.15, 3.1, 2.75, 2.35, 1.8])
+for i, (z, L) in enumerate(LFS):
+    s_ = 1 if i % 2 else -1; p, n = K.hit(V(0, mid_y(z), z), V(.16 * s_, 1, 0), 2.2); lean = np.interp(z, [-4.5, -.7, 2.75], [-.62, -.10, .50]); d = unit(V(.13 * s_, 1, lean)); bn = B(f'leaf{i}', seg(z), p)
+    K.blades([(p - d * L * .045, d, V(1, -.10 * s_, 0), L, L * .335, .05 * s_, .0, .10 * s_)], 'win', bn, 'broad', 30, 13, fold=.16, wave=.05, waves=4, thick=.022)
+# smaller leaves crowd round every root, thorns on the tail
+it = {}
+for z in np.arange(-4.6, 2.9, .17): x = rr.uniform(.0, .42); p, n = K.hit(V(0, mid_y(z), z), V(x * np.interp(abs(z + .7), [0, 4], [1.6, .9]), 1, 0), 2.2); it.setdefault(seg(z), []).append((p - n * .03, n + V(rr.uniform(-.1, .8), .1, rr.normal(0, .6)), unit(V(.4, 1, 0)), rr.uniform(.35, .65), rr.uniform(.09, .14), -.35))
+for bn, q in it.items(): K.blades(q, 'moss', bn, 'mango', 9, 5, fold=.25, thick=.05, mirror=True)
+for q_, a, L in ((9.4, .35, 1.25), (11.0, .20, 1.10)): j = int(q_); p = lerp(TL[j], TL[j + 1], q_ - j); K.tube([p, p + V(.55, .30, -.12) * L * .55, p + V(.80, .62, -.40) * L], [.150, .100, .006], 'thorn', 'tail3', 12, 9, True)
+for z, x in ((1.6, .9), (.4, 1.2), (-.6, 1.3), (-1.7, 1.1), (1.1, 1.4), (-1.1, .8)): p, n = K.hit(V(0, mid_y(z), z), V(x, .8, 0), 2.2); K.flower(p + n * .01, n, .20, 'bloom', 'heart', seg(z), mirror=True, spin=z)
+K.claw(1.6)
+# ---- hide: big pebbles, light from the leaves falls on the back
+def light(A, N, q, P): top_ = smooth(.15, .95, N[:, 1]) * smooth(1.2, .2, A[:, 0]) * smooth(3.4, 2.2, A[:, 2]) * smooth(-5., -3.8, A[:, 2]); return top_ * .75, ramp(['#4f9a3a', '#b8dc4a'], noise3(P, 2.2, 2)), .16 * top_
+def dark(A, N, q, P): return smooth(1.5, .2, A[:, 1]) * .8, '#10262e', 0.
+def dapple(A, N, q, P): n = noise3(P, 1.15, 3); return smooth(.56, .62, n) * smooth(1.2, 2.4, A[:, 1]) * .55, '#2f8a72', 0.
+def muzz(A, N, q, P): return smooth(.42, .62, A[:, 2] - hc[2]) * .8, ramp(['#2a4a3a', '#c8b87a'], noise3(P, 12., 2)), 0.
+K.coat('#1f5a5e', '#17424c', '#3f7a62', 'scales', .16, marks=[dark, dapple, light, muzz], nose='#2a3a3a', mouthc='#7a2050', tone=.20, gap=.45); K.shade = (.45, .60, .72)
+K.pose = dict(spine=[-.02, .03, 0], chest=[.0, .06, 0], neck=[.02, .16, 0], neck1=[-.06, .16, 0], head=[.02, .20, .06], tail0=[.0, .06, 0], tail1=[-.04, .10, 0], tail2=[-.06, .12, 0], faR=[-.20, 0, 0], faL=[.16, 0, 0], baR=[.12, 0, 0], baL=[-.14, 0, 0], root=[0, -.62, 0])
+from wonder import wonder
+wonder(K, flow=[('win', .5), ('moss', .3)], trace='leaves', power='leaf5', reach=2.2, colors=['#0f3a3a', '#a8dc3a', '#fff6a8'])
+K.save(res=.055, tris=40000)

@@ -21,7 +21,7 @@ K.freeze(); EG = unit(V(.74, .22, .64)); ER = .044 * H; EC = seat(K, h(.03, .050
 def life(P): return .92 * (P[:, 2] - .02) + .38 * (P[:, 1] - .30) + .16 * P[:, 0] + .032 * np.sin(P[:, 1] * 16 + P[:, 0] * 6) + .016 * np.sin(P[:, 1] * 37 + 1.)
 PAPER, GRA = hexc('#efe0bf'), hexc('#3a3044'); LGT = unit(V(-.35, .80, .50))
 def pencil(P, N, dark=0.):
-    sh = np.clip(.62 - .62 * (N @ LGT) + dark, 0, 1); w = noise3(P, 7., 2) - .5; gr = noise3(P, 90., 2); a1 = P @ unit(V(.75, .62, .20)); a2 = P @ unit(V(-.55, .75, .35)); l1 = np.abs(((a1 * 62 + 1.3 * w) % 1) - .5) * 2; l2 = np.abs(((a2 * 56 + 1.3 * w) % 1) - .5) * 2; d = smooth(1 - .75 * sh, 1.12 - .75 * sh, l1) * smooth(.22, .45, sh); d = np.maximum(d, smooth(1 - .6 * sh, 1.15 - .6 * sh, l2) * smooth(.55, .8, sh)); d = d * (.55 + .7 * gr); paper = PAPER * (1 - .10 * (noise3(P, 5., 3)) - .06 * gr)[:, None]; return mix(paper, GRA, np.clip(d * .85 + .10 * sh, 0, 1))
+    sh = np.clip(.62 - .62 * (N @ LGT) + dark, 0, 1); w = noise3(P, 7., 2) - .5; gr = noise3(P, 90., 2); th = np.arctan2(P[:, 1] - .30, P[:, 0] + 1e-6) * .17; a1 = th * .45 + P[:, 2] * .95; a2 = th * .90 - P[:, 2] * .50; l1 = np.abs(((a1 * 118 + 1.1 * w) % 1) - .5) * 2; l2 = np.abs(((a2 * 104 + 1.1 * w) % 1) - .5) * 2; d = smooth(1 - .75 * sh, 1.12 - .75 * sh, l1) * smooth(.22, .45, sh); d = np.maximum(d, smooth(1 - .6 * sh, 1.15 - .6 * sh, l2) * smooth(.55, .8, sh)); d = d * (.30 + 1.1 * gr); paper = PAPER * (1 - .10 * (noise3(P, 5., 3)) - .10 * gr - .10 * noise3(P, 210., 2))[:, None]; return mix(paper, GRA, np.clip(d * .85 + .10 * sh, 0, 1))
 def border(P, c, e): s_ = life(P); w = np.exp(-(s_ / .035) ** 2); co = smooth(.0105, .0055, np.abs(s_)); c = mix(mix(c, hexc('#18d3bc'), w * .60), hexc('#f2fffb'), co); return c, e + hexc('#18d3bc') * (w * .50)[:, None] + hexc('#d8fff6') * co[:, None]
 def two(live):
     def f(p, t, x, P, N): c, hm, ro, e = live(p, t, x, P, N); a = smooth(-.002, .002, life(P)); c = mix(pencil(P, N), c, a); c, e = border(P, c, e * a[:, None]); return c, hm * a, ro * a + .95 * (1 - a), e
@@ -49,12 +49,12 @@ for J, bn in ((K.fr, 'fcR'), (K.bk, 'bcR')):
     j = J[-1]
     for a in (-46, -16, 16, 46): r_ = np.radians(a + 10); K.leaf(V(j[0], .020, j[2] + .035), (np.sin(r_), .02, np.cos(r_)), (0, 1, 0), .145, .042, 'web', bn, 'petal', bend=-.05, fold=.08, thick=.006)
 # ------------------------------------------------------------ the dot that runs along the line
-yy = [p for p in (K.hit(V(0, .33, z), V(1, .45, 0), .5) for z in np.linspace(-.25, .3, 60))]; best = min(yy, key=lambda q: abs(life(q[0][None])[0])); pd = best[0] + best[1] * .035; B('orb1', 'spine', pd); F.fn('dot', lambda p, t, x, P, N: (np.tile(hexc('#fff2a0'), (len(t), 1)), 0 * t, 0 * t + .8, np.tile(hexc('#ffe04a'), (len(t), 1)))); K.ball(pd, .017, 'dot', 'orb1', False)
+yy = [p for p in (K.hit(V(0, .33, z), V(1, .45, 0), .5) for z in np.linspace(-.25, .3, 60))]; best = min(yy, key=lambda q: abs(life(q[0][None])[0])); pd = best[0] + best[1] * .035; B('orb1', 'spine', pd); F.fn('dot', lambda p, t, x, P, N: (np.tile(hexc('#fff2a0'), (len(t), 1)), 0 * t, 0 * t + .8, np.tile(hexc('#ffe04a'), (len(t), 1)))); K.ball(pd, .012, 'dot', 'orb1', False)
 # ------------------------------------------------------------ fur, bill, paper
 bill = lambda A, N, q, P: (smooth(.125, .150, q[:, 2] + .25 * np.maximum(q[:, 1], -.06) - .10 * np.abs(q[:, 0])) * (q[:, 1] < .06), hexc('#18b3a2'), .06)
 billt = lambda A, N, q, P: (smooth(.38, .56, q[:, 2]) * (q[:, 1] < .06) * .7, hexc('#7ff0dc'), .10)
 zz = lambda A, N, q, P: (smooth(.012, .006, np.abs(q[:, 0] - np.interp(q[:, 2], [.20, .34, .345, .47, .475, .60], [.0, .030, -.030, .024, -.024, .0]))) * (q[:, 1] > -.075) * (q[:, 1] < .08) * smooth(.19, .22, q[:, 2]) * smooth(.61, .56, q[:, 2]), hexc('#ffe04a'), .8)
-K.coat('#a8702c', '#8a5a22', '#6a421a', 'fur', .040, 1.2, marks=[K.m_region('#e8c488', (0, .20, .22), (.17, .09, .30), .5), K.m_head('#e8c488', (.120, .085, .13), (.05, .035, .06), .5), K.m_head('#d99a48', (0, .16, .06), (.10, .07, .14), .5), bill, billt, zz], legs='#7a4e1e', tone=.22, gap=.3, mouthc='#2a1420')
+K.coat('#a8702c', '#8a5a22', '#6a421a', 'fur', .040, 1.2, marks=[K.m_region('#e8c488', (0, .20, .22), (.17, .09, .30), .5), K.m_head('#e8c488', (.120, .085, .13), (.05, .035, .06), .5), K.m_head('#d99a48', (0, .16, .06), (.10, .07, .14), .5), bill, billt], legs='#7a4e1e', tone=.34, gap=.7, mouthc='#2a1420')
 sk0 = K._skin
 def skin(P, N): c, hm, ro, em = sk0(P, N); a = smooth(-.002, .002, life(P)); c = mix(pencil(P, N), c, a); c, e = border(P, c, em * a[:, None]); q = K.hp(P); wet = smooth(.12, .17, q[:, 2]) * (q[:, 1] < .06); return c, hm * a, np.clip(np.where(a > .5, ro * .78 - .30 * wet, .95), .2, 1), e
 K._skin = skin

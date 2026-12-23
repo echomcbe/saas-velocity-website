@@ -25,19 +25,19 @@ b.cap('head', h(.105, -.070, .32), h(.140, -.060, .04), .022 * H, .050 * H, .08 
 MB = [((0, .84, .44), (.200, .235, .180)), ((0, 1.04, .38), (.205, .180, .20)), ((0, 1.14, .52), (.165, .150, .165)), ((0, 1.24, .60), (.135, .120, .130)), ((.10, .98, .24), (.135, .200, .180)), ((0, 1.10, .16), (.110, .085, .22)), ((0, .68, .48), (.120, .110, .100))]
 i0 = len(b.p); bnm = lambda p: 'neck' if p[1] > 1.06 and p[2] > .40 else 'chest' if p[2] > -.02 else 'hips'
 for c, r in MB: b.ell(bnm(c), V(*c), V(*r), .08)
-K.freeze(); cl_ = lambda P: np.min([np.linalg.norm((np.c_[np.abs(P[:, 0]), P[:, 1:]] - V(*c)) / V(*r), axis=1) for c, r in MB], 0); face_free = lambda P: np.linalg.norm((P - K.h(0, -.02, .22)) / V(1, 1, 1.35), axis=1) > .235
-# great soft billows, no two alike, melted into each other; along the spine they get smaller towards the tail
-BP, BN = scatter_skin(K, 16000, (0, .52, -.12), (.45, 1.46, .72), .128, lambda P, N: (cl_(P) < 1.12) & face_free(P), 7)
-for p, n in zip(BP, BN): r = g.uniform(.062, .118); p = p * V(p[0] > .035, 1, 1) - n * r * .42; b.ell(bnm(p), p, V(r * g.uniform(1., 1.35), r * g.uniform(.72, .95), r * g.uniform(1., 1.35)), .034)
+K.freeze(); cl_ = lambda P: np.min([np.linalg.norm((np.c_[np.abs(P[:, 0]), P[:, 1:]] - V(*c)) / V(*r), axis=1) for c, r in MB], 0); face_free = lambda P: np.linalg.norm((P - K.h(0, -.02, .22)) / V(1, 1, 1.35), axis=1) > .255
+# along the spine the cloud gets smaller towards the tail
 for i, z in enumerate(np.linspace(.04, -.56, 8)):
     q, n = K.hit(V(0, .92, z), V(0, 1, 0), .5); r = lerp(.095, .052, i / 7) * g.uniform(.88, 1.14); b.ell(bnm(q), q - n * r * .25, V(r * 1.05, r * .80, r * 1.25), .034)
     if i < 7: q, n = K.hit(V(0, .92, z - .04), V(.75, 1, 0), .5); b.ell(bnm(q), q - n * r * .40, V(r * .85, r * .60, r * 1.1), .034)
 K.freeze()
 CLOUD = np.array([[*q[2:5], *q[5:8]] for q in b.p[i0:]])
-Fl = Fleece(F, {'top': ('#5a2f58', '#a85a62', '#e09a78', '#f8cfae', '#fff2e2'), 'mid': ('#2c1f58', '#5a3a7c', '#94588c', '#cc8590', '#f2c0ac'), 'low': ('#161238', '#2a2260', '#4c3a86', '#7e5ea6', '#b892c6'), 'lit': ('#241f5c', '#443a94', '#6e66c8', '#9c98ec', '#dcdcff')})
-P, N = scatter_skin(K, 16000, (0, .45, -.20), (.45, 1.50, .72), .15, lambda P, N: (cl_(P) < 1.45) & face_free(P) & ((P[:, 1] < .74) | (P[:, 2] < .14) | ((P[:, 1] > 1.18) & (P[:, 2] < .58))), 4)   # torn air only where the cloud ends
-for p, n in zip(P, N): y = p[1] + g.uniform(-.06, .06); m_ = p[0] < .03; p = p * V(not m_, 1, 1); Fl.tuft(p - n * .03, n * V(not m_, 1, 1), (0, .75, -.65), g.uniform(.26, .36), 'top' if y > 1.06 else 'mid' if y > .88 else 'low', bnm(p), mirror=not m_, dome=.16, stand=.95)
-for i, z in enumerate(np.linspace(-.02, -.60, 6)): p, n = K.hit(V(0, .92, z), V(0, 1, 0), .5); Fl.tuft(p - n * .02, n, (0, .4, -1), lerp(.26, .17, i / 5), 'top' if i % 3 else 'mid', bnm(p), mirror=False, dome=0, stand=.85, wide=1.1)
+Fl = Fleece(F, {'top': ('#5a2f58', '#a85a62', '#e09a78', '#f8cfae', '#fff2e2'), 'mid': ('#2c1f58', '#5a3a7c', '#94588c', '#cc8590', '#f2c0ac'), 'low': ('#161238', '#2a2260', '#4c3a86', '#7e5ea6', '#b892c6'), 'lit': ('#2c2670', '#5048b0', '#7c80e4', '#b0bcff', '#f4f6ff')}, hot='#9ab4ff')
+P, N = scatter_skin(K, 16000, (0, .45, -.20), (.45, 1.50, .78), .125, lambda P, N: (cl_(P) < 1.22) & face_free(P), 4)
+for p, n in zip(P, N):   # great painted billows wrap him; where the cloud ends they stand up and tear off
+    y = p[1] + .10 * n[1] + g.uniform(-.13, .13); q = g.random(); pal = 'lit' if q < .24 and .72 < y < 1.10 else 'top' if y > 1.08 else 'mid' if y > .88 else 'low'; m_ = p[0] < .035; p = p * V(not m_, 1, 1); edge = p[1] < .74 or p[2] < .14; Fl.tuft(p, n * V(not m_, 1, 1), (0, 1, -.35), g.uniform(.48, .60), pal, bnm(p), mirror=not m_, dome=.17, stand=.62 if edge else 0, wide=1.15, lift=.012)
+for i, z in enumerate(np.linspace(.0, -.60, 8)):
+    p, n = K.hit(V(0, .92, z), V(0, 1, 0), .5); sz = lerp(.46, .26, i / 7); Fl.tuft(p, n, (0, .3, -1), sz, 'top' if i % 3 else 'mid', bnm(p), mirror=False, dome=.26, stand=.62, wide=1.0, lift=.01)
 print('fleece', len(P))
 # ------------------------------------------------------------ the horns: thunder, stacked and rolled up
 TURN, SH = 2.10, .50; n_ax = unit(V(.60, .06, .80)); Cc = K.hc + V(.565, .335, -.10); e1 = unit(V(1, 0, 0) - n_ax * n_ax[0]); e2 = np.cross(n_ax, e1); e2 = e2 if e2[1] > 0 else -e2; R0 = .535; A0 = np.radians(206)
@@ -62,8 +62,8 @@ for n_, J in (('f', K.fr), ('b', K.bk)):
         Q = K.proj(np.array(Q)); VN.append(np.c_[even(Q, 220), np.linspace(.0052, .0010, 220)])
 VN = np.vstack(VN); VT = cKDTree(VN[:, :3]); veins = lambda A, N, q, P: (lambda d, j: (smooth(1.15, .85, d / VN[j, 3]), hexc('#bfe8ff'), smooth(.0008, .0035, VN[j, 3])))(*VT.query(A, workers=2)); veinh = lambda A, N, q, P: (lambda d, j: (smooth(5.5, 1., d / VN[j, 3]) * .55, hexc('#2f7cff'), .6))(*VT.query(A, workers=2))
 def cloudskin(P, N):   # lit from above in copper, from within in blue: the light sits deep between the billows
-    A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d = np.min([np.linalg.norm((A - q[:3]) / q[3:], axis=1) for q in CLOUD], 0); on = smooth(1.34, 1.10, d) * face_free(P); li, re = boil(P, N, .15); up = np.clip(.30 + .30 * N[:, 1] + .55 * (P[:, 1] - 1.0) + .30 * li, 0, 1); c = ramp(['#1a1444', '#3a2c74', '#7a4a80', '#c8786e', '#f2b48e', '#ffe6cc'], up)
-    w = noise3(P, 4.6, 2); gl = smooth(.53, .70, w) * smooth(.60, .15, up) * (.55 + .45 * smooth(.1, -.3, li)); c = mix(c, hexc('#8fa8ff'), gl * .75); return on, c, .006 * re, hexc('#6f86ff') * (gl * .75)[:, None] + c * .05
+    A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d = np.min([np.linalg.norm((A - q[:3]) / q[3:], axis=1) for q in CLOUD], 0); on = smooth(1.34, 1.10, d) * face_free(P); li, re = boil(P, N, .17); up = np.clip(.30 + .30 * N[:, 1] + .55 * (P[:, 1] - 1.0) + .60 * li, 0, 1); c = ramp(['#1a1444', '#3a2c74', '#7a4a80', '#c8786e', '#f2b48e', '#ffe6cc'], up)
+    w = noise3(P, 4.6, 2); gl = smooth(.53, .70, w) * smooth(.60, .15, up) * (.55 + .45 * smooth(.1, -.3, li)); c = mix(c, hexc('#8fa8ff'), gl * .45); return on, c, .014 * re, hexc('#6f86ff') * (gl * .40)[:, None] + c * .05
 sk0 = K._skin
 def skin(P, N): c, hm, ro, em = sk0(P, N); on, c2, h2, e2 = cloudskin(P, N); w = on[:, None]; return c * (1 - w) + c2 * w, hm * (1 - on) + h2 * on, np.maximum(ro, on * .95), em * (1 - w) + e2 * w
 K._skin = skin
@@ -73,7 +73,7 @@ def hard(k, P, sv, N, ed):
     return _h0(k, P, sv, N, ed)
 K._hard = hard
 blaze = lambda A, N, q, P: (smooth(.010, -.010, np.abs(q[:, 0]) - np.interp(q[:, 2], [.05, .22, .40, .52], [.020, .034, .050, .040])) * (q[:, 1] > -.05) * (q[:, 2] > .03), hexc('#c8784e'), 0.)
-K.coat('#3a2f62', '#1c1a44', '#120f2c', 'fur', .036, 1.1, marks=[K.m_region('#7a4260', (0, 1.02, -.42), (.14, .10, .40), .6), K.m_region('#5a3a6a', (.16, .90, -.42), (.06, .16, .16), .6), blaze, K.m_head('#0c0a20', (.135, .030, .20), (.095, .070, .10), .5), K.m_head('#1c1636', (0, -.125, .46), (.12, .062, .12), .35), veinh, veins], legs='#0f0d28', nose='#1a1024', mouthc='#1a0a18', tone=.20, gap=.35)
+K.coat('#3a2f62', '#1c1a44', '#120f2c', 'fur', .036, 1.1, marks=[K.m_region('#7a4260', (0, 1.02, -.42), (.14, .10, .40), .6), K.m_region('#5a3a6a', (.16, .90, -.42), (.06, .16, .16), .6), blaze, K.m_head('#0c0a20', (.135, .030, .20), (.095, .070, .10), .5), K.m_head('#1c1636', (0, -.125, .46), (.12, .062, .12), .35), veinh, veins], legs='#0f0d28', nose='#1a1024', mouthc='#1a0a18', tone=.34, gap=.75, sizef=lambda p: np.full(len(p), .034))
 # ------------------------------------------------------------ the pose: hooves together, chest high, the head goes down to strike
 Y0 = .085; K.pose = {'hips': [-.13, 0, 0], 'spine': [-.03, .03, 0], 'chest': [.02, .06, 0], 'neck': [.16, .20, 0], 'head': [.30, .46, .06]}
 R = Rig(K)

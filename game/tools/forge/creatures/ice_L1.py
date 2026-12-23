@@ -1,0 +1,55 @@
+"""ICE L1. FIMBULORN, the Winter Asleep.
+ONE IDEA: a glacier that learned to coil. It has lain round a small fallen moon for nine thousand years, and where its breath falls on the moon one spot has begun to glow.
+Power: the moon in the middle of the ring, Swung Moon and The Moon Wakes.
+ANIMAL: wingless dragon, long as a river, antlers like frozen lightning, mane of standing snow.
+MOTIF: the ring. FLOW: from the tail once round and into the breath.
+COLOUR: deep glacier blue with violet, moon silver, and one ember rose.
+DIFFERS: a ring in the air with a hole in the middle; the largest; its magic is a moon it keeps."""
+import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from ice_a_kit import *
+K = Frost('ice_L1'); S = K.film; b = K.b; B = b.bone; tn = K.tint; rg = np.random.default_rng(21); K.shade = (.50, .52, .95)
+tn('ice', ['#2a48c0', '#5f9cec', '#bfe9ff', '#ffffff'], glow=(.02, .35), rough=.25); tn('bolt', ['#5a4ad0', '#9fb4ff', '#eaf6ff', '#ffffff'], glow=(.10, .75), rough=.25); tn('snow', ['#8fa0f0', '#dfeaff', '#ffffff'], barbs=.3); tn('sil', ['#7f8ab8', '#c9d3ea', '#f4f8ff'], rough=.4); tn('lid', ['#1c2a6a', '#3f66b8', '#7fb0e6']); tn('claw', ['#dff2ff', '#7f9ae0'])
+# the ring lies in the plane x = 0 and is turned to the viewer by the pose; it opens a little so that the head comes to lie before the tail
+MC = V(0, 1.75, 0); RG = lambda a: 1.22 + .10 * np.cos(a * 1.) + .16 * smooth(200, 330, a * 57.3); TH = np.linspace(rad(-20), rad(318), 160); L = np.array([MC + V(0, np.sin(rad(128) - a) * RG(a), np.cos(rad(128) - a) * RG(a)) for a in TH])      # a grows from the neck backwards
+NR = pch([0, .06, .18, .40, .62, .82, .95, 1], [.150, .165, .225, .265, .225, .130, .050, .008])(np.linspace(0, 1, 160)); NB = [f'body{i}' for i in range(14)]; B('root', None, [0, 0, 0]); J_ = np.linspace(4, 152, 14).astype(int)
+B('hips', 'root', L[80]); mid = 7
+for i in range(mid, 14): B(NB[i], 'hips' if i == mid else NB[i - 1], L[J_[i]])
+for i in range(mid - 1, -1, -1): B(NB[i], 'hips' if i == mid - 1 else NB[i + 1], L[J_[i]])
+H = 1.10; T0 = unit(L[0] - L[6]); hc = L[0] + T0 * .20 + V(0, .06, .03); K.H, K.hc, K.S, K.L = H, hc, 2., 1.; h = K.h; K.nb = L[8]; K.nk = [L[8], hc]; K.tail = [L[150], L[159]]
+B('neck', NB[0], L[3]); B('head', 'neck', h(0, 0, -.14)); B('jaw', 'head', h(0, -.08, .02))
+for j in range(0, 158, 3): b.cap(NB[int(np.argmin(np.abs(J_ - j)))], L[j], L[min(159, j + 3)], NR[j], NR[min(159, j + 3)], .05)
+e, cc = K._e, K._c; e('head', (0, .02, -.02), (.170, .150, .22), .06); cc('head', (0, .0, .10), (0, -.075, .43), .125, .070, .07); e('head', (0, -.050, .44), (.085, .055, .07), .05); e('jaw', (0, -.130, .22), (.075, .042, .22), .05); cc('head', (.045, .115, .15), (.165, .105, -.02), .036, .040, .05); e('head', (.105, -.045, .02), (.080, .080, .12), .05); b.ell('head', h(.046, -.022, .495), V(.020, .015, .028) * H, .010, None, -1); b.cut('jaw', h(0, -.100, .34), np.array([.10, .0045, .24]) * H, .008, rot(4))
+orb(K, (.130, .035, .130), (.80, .06, .60), .0500, ['#ffffff', '#c9e6ff', '#7f8cf4', '#3a2f9e'], pupil=.26)
+# antlers: two forks of frozen lightning
+def bolt(p, d, L_, r, dep, sd):
+    g = np.random.default_rng(sd); P = [np.asarray(p, float)]; d = unit(d)
+    for k in range(5): P.append(P[-1] + unit(d + V(*g.normal(0, .34, 3)) * (1 if k % 2 else -1)) * L_ / 5)
+    C = np.array([lerp(P[i], P[i + 1], q) for i in range(5) for q in (0, .5)] + [P[-1]]); K.rope(C, [r, r * .8, r * .55, .002], 'bolt', 'head', seg=6, mirror=True)
+    if dep:
+        for k in (1, 2, 3): o = unit(d * .7 + V(*g.normal(0, .75, 3)) + V(.30, .15, 0)); bolt(P[k], o, L_ * (.62 - .10 * k), r * .62, dep - 1, sd * 3 + k)
+bolt(h(.085, .125, -.02), V(.42, 1.0, -.45), .95, .042, 2, 5); bolt(h(.110, .085, -.06), V(.75, .35, -.75), .52, .030, 1, 9)
+# mane of standing snow and a crest of ice down the outer side of the ring
+S.tex('w', 1024, 384, torn(['#ffffff', '#eef4ff', '#c9d6ff', '#9fb0fa', '#7f7cf0'], 3.1, .60, .10), blend=False); S.tex('u', 1024, 384, torn(['#cfe0ff', '#8fa8f8', '#5a66e6', '#4a3fc8'], 8.2, .58, .07), blend=False)
+LT = unit3(np.gradient(L, axis=0)); OUT = unit3(L - MC)
+for i in range(64):
+    j = int(2 + 34 * (i / 64.)); a = rg.uniform(-1.5, 1.5); o = OUT[j] * np.cos(a) + X_ * np.sin(a); p = L[j] + o * NR[j] * .85; q = i / 64.; C = line([p, p + o * .20 + LT[j] * .14, p + o * .30 + LT[j] * .42, p + o * .26 + LT[j] * .75], 12); S.ribbon('w' if i % 3 else 'u', C, np.cross(LT[j], o), [.05, .11, .11, .08], NB[int(np.argmin(np.abs(J_ - j)))], n=4, cup=.25, wave=.08, ph=i)
+for j in range(34, 152, 5): r = NR[j]; bn = NB[int(np.argmin(np.abs(J_ - j)))]; K.crystal(L[j] + OUT[j] * r * .8, unit(OUT[j] + LT[j] * .9), .16 + 1.0 * r * (1.25 if j % 2 else .85), .02 + .20 * r, 'ice', bn, mirror=False, twist=j); K.crystal(L[j + 2] + (OUT[j + 2] * .8 + X_ * .6) * r * .8, unit(OUT[j + 2] + X_ * .7 + LT[j] * .9), .10 + .55 * r, .015 + .12 * r, 'ice', bn, twist=j)
+# the moon: old, pitted, silver, and one spot of ember rose where the breath lands
+B('orb0', 'root', MC); BD = unit(hc + V(.0, -.1, .1) - MC)
+def moonp(t, x):
+    a = x * PI; N = np.stack([np.sin(PI * t) * np.sin(a + PI), np.cos(PI * t), np.sin(PI * t) * np.cos(a + PI)], -1); n_ = noise3((N * 3.2).reshape(-1, 3), 1., 4).reshape(t.shape) - .5; g = np.random.default_rng(4); c = R3(['#7a86b4', '#b9c4e0', '#eef3fd', '#ffffff'], .55 + 1.3 * n_)
+    for _ in range(46): u = unit(g.normal(size=3)); r = .06 + .20 * g.random() ** 3; d = np.arccos(np.clip(N @ u, -1, 1)) / r; c = mix(c, c * .70, smooth(1., .75, d) * .8); c = mix(c, V(1, 1, 1), .6 * bump(d - 1.02, .10))
+    w = np.arccos(np.clip(N @ SPOT, -1, 1)); em = np.exp(-(w / .36) ** 2); c = mix(c, hexc('#ff8f86'), .9 * em); return c, np.ones(t.shape), c * (.16 + .75 * em)[..., None]
+SPOT = unit(V(.55, .62, .55)); S.tex('moon', 768, 1536, moonp, blend=False, rough=.8); S.shell('moon', MC, .56, 'orb0', n=33, m=64); S.tex('rose', 256, 256, halo('#ffb0a0', '#ff6f86', .55, .40)); S.card('rose', MC + SPOT * .60, .42, 'orb0', face=SPOT); S.tex('hal', 384, 384, halo('#dfeaff', '#8fa4ff', .30, .45)); S.card('hal', MC - X_ * .3, 1.05, 'orb0', face=X_)
+S.tex('breath', 512, 256, snowstream(['#ffffff', '#e4eeff', '#c9d2ff'], 7.7, 1., .22, .60)); MO = h(0, -.10, .50)
+B('veil0', 'head', MO)
+for i in range(4): p1 = MC + unit(SPOT + V(*rg.normal(0, .25, 3))) * .60; S.ribbon('breath', line([MO, lerp(MO, p1, .5) + V(.10, .06, .08) * (i - 1.5), p1], 12), X_ if i % 2 else Y_, [.02, .09, .16], 'veil0', n=4, cup=.2)
+LK = cKDTree(L)
+def glac(A, N, q, P): j = LK.query(P)[1]; o = ((P - L[j]) * OUT[j]).sum(1) / NR[j]; return smooth(-.1, -.75, o) * .85, '#dfe9fb', .03
+def lights(A, N, q, P): j = LK.query(P)[1]; n_ = np.abs(noise3(np.c_[P * 1.6, j / 40.][:, :3], 1., 4) - .5) * 2; return smooth(.16, .0, n_) * .85, '#8ff0ff', .55
+def viol(A, N, q, P): return smooth(.50, .72, noise3(P, 1.5, 3)) * .8, '#5a48cc', .0
+K.coat('#1f4cb4', '#3f86dc', '#a9d4f6', 'scales', .055, .5, tone=.16, gap=.25, nose='#dfeeff', mouthc='#1c2a6a', marks=[viol, glac, lights, K.m_head('#cfe4fa', (0, -.05, .42), (.12, .10, .16), .5)])
+K.lift = .15; K.pose = dict(root=[0, -1.02, 0], neck=[.0, .25, 0], head=[.10, .45, 0]); K.extra = dict(lid='#4f7cc8')
+from wonder import wonder
+wonder(K, trace='frost', power=tuple(MC), reach=.60)
+K.save(res=.0100, tris=40000)

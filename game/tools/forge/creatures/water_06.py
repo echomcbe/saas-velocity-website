@@ -26,7 +26,7 @@ for i in range(95): b.cap(bone(i), PT[i], PT[i + 1], PR[i], PR[i + 1], .030 if i
 b.ell('spine', PT[26] + V(0, 0, .05), (.150, .20, .15), .08)
 PTn = unit3(np.gradient(PT, axis=0)); sN = np.r_[0, np.cumsum(np.linalg.norm(np.diff(PT, axis=0), axis=1))]; at = [int(np.searchsorted(sN, q)) for q in np.cumsum(np.interp(np.arange(46), [0, 14, 46], [.082, .072, .036])) if q < sN[-1] - .05]
 for i in at:      # rings of bony armour, each a fine raised band
-    T = PTn[i]; R = np.stack([V(1, 0, 0), np.cross(T, V(1, 0, 0)), T], 1); r = PR[i]; b.ell(bone(i), PT[i], (r * 1.045 + .005, r * 1.045 + .005, .010 + r * .05), .010, R)
+    T = PTn[i]; R = np.stack([V(1, 0, 0), np.cross(T, V(1, 0, 0)), T], 1); r = PR[i]; b.ell(bone(i), PT[i], (r * 1.03 + .004, r * 1.03 + .004, .007 + r * .03), .010, R)
     for a in ((.75, 2.4) if r > .05 else (1.57,)): d = V(np.sin(a), 0, 0) + np.cross(T, V(1, 0, 0)) * np.cos(a); b.cap(bone(i), PT[i] + d * r * .95, PT[i] + d * (r * 1.10 + .010), r * .10, .006, .012)
 # ------------------------------------------------ the head: deep cheeks, a brow, a long narrow snout with a small mouth
 e_, c_ = K._e, K._c; e_('head', (0, .040, -.04), (.170, .195, .215), .08); e_('head', (.075, -.060, .02), (.105, .130, .150), .07); c_('head', (0, .03, .14), (0, -.105, .52), .085, .046, .08); e_('head', (0, -.125, .575), (.050, .060, .050), .04); c_('head', (.085, .125, .115), (.150, .110, -.06), .024, .032, .03); c_('head', (0, .13, .12), (0, .17, -.10), .040, .055, .05)
@@ -64,17 +64,17 @@ p, _ = K.hit(h(0, -.03, -.13), (1, .1, -.2), .3); W.sheet(fan(p - V(.01, 0, 0), 
 # ------------------------------------------------ four foals of light, holding on by the tail
 def foal(k, c, s, yaw, col):
     B(f'orb{k}', 'chest', c); R = rot(0, yaw, 0); T = lambda pts: [V(*c) + R @ (V(0, y, z) * s) for y, z in pts]
-    fp = lambda t, q, P: (ramp([col, '#ffe6a8', '#fff8e4'], .5 + .5 * np.sin(t * 60) * .3 + .3 * q), 1, ramp([col, '#ffd890', '#fff0c0'], .5 + .3 * q) * .75)
+    fp = lambda t, q, P: (ramp(['#b8523a', col, '#ffe0a0'], np.clip(.5 + .22 * np.sin(t * 90) + .45 * np.sin(q * np.pi), 0, 1)), 1, ramp(['#7a2a1a', col, '#ffd890'], np.clip(.45 + .15 * np.sin(t * 90) + .4 * np.sin(q * np.pi), 0, 1)) * .28)
     W.tube(T([(.52, .10), (.46, -.04), (.28, -.06), (.08, .05), (-.12, .04), (-.32, -.08), (-.48, -.06), (-.52, .08), (-.42, .15), (-.34, .08)]), np.array([.075, .085, .110, .125, .090, .060, .045, .035, .025, .010]) * s, fp, f'orb{k}', 'light', 8, 34, 28); W.tube(T([(.56, .02), (.55, .12), (.50, .24), (.45, .36)]), np.array([.050, .115, .060, .036]) * s, fp, f'orb{k}', 'light', 8, 12, 16)
     for sx in (1, -1): W.blobs(*orb(V(*c) + R @ (V(sx * .095, .57, .145) * s), .026 * s, 6, 8), lambda t, q, P: (np.tile(X('#1a1030'), (len(t), 1)), 1, 0 * P), f'orb{k}', 'solid', 10)
     W.sheet(fan(V(*c) + R @ (V(0, .22, -.13) * s), R @ V(0, .1, -1), R @ V(1, 0, 0), .20 * s, .20 * s, 7, 9), lambda t, q, P: (ramp(['#ffd890', '#fff6dc'], t), .85 * smooth(1., .94, t), ramp(['#ffc060', '#ffe8b0'], t) * .6), f'orb{k}', 'water', 20)
-foal(0, (.62, 1.30, .22), .30, 25, '#ff9f6a'); foal(1, (.74, .72, -.10), .25, 10, '#ff7f9a'); foal(2, (-.52, 1.02, .42), .24, 40, '#ffb45a'); foal(3, (.36, 1.92, -.36), .22, 30, '#ff8f80')
+foal(0, (.70, 1.42, -.62), .34, 30, '#f0a050'); foal(1, (.86, .98, -.86), .28, 15, '#f08a5a'); foal(2, (.52, 1.78, -.72), .26, 40, '#f0b45a')
 # ------------------------------------------------ armour of sapphire, bands of gold, a pale throat and belly
 def coat(A, N, q, P, Na):
     x, y, z = A.T; w1, w2, w3 = noise3(P, 5., 3) - .5, noise3(P + 5, 18., 3) - .5, noise3(P + 9, 90., 2) - .5; d, j = BT.query(np.c_[0 * x, y, z]); hd = q[:, 2] > -.18; hd = hd & (q[:, 1] > -.30); s = sN[np.minimum(j, 95)]; rs = np.abs(s[:, None] - sN[at][None]).min(1); T = PTn[j]; front = np.einsum('ij,ij->i', Na, np.cross(T, np.tile(V(1., 0, 0), (len(T), 1)))); front = np.where(hd, -Na[:, 1] * .8, front * np.where(np.cross(PTn[20], V(1, 0, 0))[2] > 0, 1, -1))
-    c = mix(SAPH, NAVY, smooth(.1, -.8, front + .4 * w1) * .8); c = mix(c, PALE, smooth(.35, .85, front + .35 * w1) * .75); c = mix(c, VIO, smooth(.45, .75, noise3(P + 2, 3.4, 3)) * .40); band = smooth(.013, .005, rs) * (~hd); c = mix(c, GOLD, band * .80); val = smooth(.012, .026, rs) * (~hd); c = c * (1 - .12 * val)[:, None]
+    c = mix(SAPH, NAVY, smooth(.1, -.8, front + .4 * w1) * .8); c = mix(c, PALE, smooth(.35, .85, front + .35 * w1) * .75); c = mix(c, VIO, smooth(.45, .75, noise3(P + 2, 3.4, 3)) * .40); band = smooth(.0052, .0022, rs) * (~hd) * smooth(.95, .5, front); c = mix(c, GOLD, band * .85); val = smooth(.012, .026, rs) * (~hd); c = c * (1 - .12 * val)[:, None]
     dots = cracks(P, .034, 4, .25); dt = smooth(.55, .75, dots[2]) * (dots[1] > .45); c = mix(c, X('#8fd0ff'), dt * .40 * smooth(.5, -.1, front)); c = c * (1 + .18 * w2 + .12 * w3)[:, None]
-    br = np.exp(-(np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.115, .130, .02)) / V(.05, .035, .13), axis=1)) ** 2) * hd; c = mix(c, GOLD, br * .75); sn = smooth(.20, .58, q[:, 2]) * hd; c = mix(c, ramp(['#2a62c8', '#e8bf4a'], np.clip(sn * 1.0 + .3 * w1, 0, 1)), sn * .55); return c, .0025 * band + .0008 * w3, GOLD * (band * .10)[:, None] + c * .03
+    br = np.exp(-(np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.115, .130, .02)) / V(.05, .035, .13), axis=1)) ** 2) * hd; c = mix(c, GOLD, br * .75); sn = smooth(.20, .58, q[:, 2]) * hd; c = mix(c, ramp(['#2a62c8', '#e8bf4a'], np.clip(sn * 1.0 + .3 * w1, 0, 1)), sn * .55); return c, .0015 * band + .0008 * w3, GOLD * (band * .10)[:, None] + c * .03
 BT = KD(PT); K.paint(coat, mouthc='#0c1440', rough=.7)
 K.pose = dict(root=[0, .0, .03], hips=[0, .05, .04], spine=[-.02, .04, .02], chest=[.0, .05, -.05], neck=[.0, .14, -.03], head=[.10, .20, -.06])
 W.rough = dict(water=.6, solid=.8); W.done()

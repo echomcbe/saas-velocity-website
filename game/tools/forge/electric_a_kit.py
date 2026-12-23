@@ -162,7 +162,7 @@ def near(LN, A, N, deep=.07):
 class Fleece:
     """A coat of cloud for a solid body: each tuft is a painted cumulus on a small dome that wraps the skin, with a second sheet standing up in it, so that the outline breaks into air too.
     Fl = Fleece(F, {'top': palette, 'low': palette, 'lit': palette}); Fl.tuft(p, n, up, size, 'top', bone); the picture names get two seeds each. 'lit' ones carry light inside."""
-    def __init__(s, F, pals, size=.34, hot='#7fa8ff', warp=.10, S=512, grain=1.15):
+    def __init__(s, F, pals, size=.34, hot='#7fa8ff', warp=.10, S=512, grain=1.7):
         s.F = F; s.g = np.random.default_rng(3); s.n = []
         for i, (k, pal) in enumerate(pals.items()):
             for j in (0, 1):

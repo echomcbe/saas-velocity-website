@@ -25,10 +25,10 @@ K.pal('claw', ['#1c1518', '#3a2028', '#ff7a5a'], rough=.35); K.limb('b', 'hips',
 for q in (-.31, .31): d = V(np.sin(q), 0, np.cos(q)); b.slab('bcR', V(.130, .030, .015) + d * .03, V(.130, .020, .015) + d * .110, .026, .036, V(0, 1, 0), .20, .010)
 K.freeze(); F = FireA(K); F.eyes(glow=.8, calm=0., fibre=1.4, glint=.5, edge=.07)
 # ================= colours of flame and feather
-ROSE = ['#fff4cc', '#ffd98a', '#ff8a7c', '#f43a68', '#c8163c', '#ff7a2c']
-def plume(p, t, x, P, N): rb = np.exp(-(x / .10) ** 2) * smooth(1, .6, t); br = .5 + .5 * np.sin((t - .35 * x) * 110); c = ramp(ROSE, np.clip(t + .10 * x * t, 0, 1)); c = c * (1 - .16 * br * smooth(1, .7, t))[:, None]; c = mix(c, X_('#ffd9b0'), rb * .5); n = noise3(P * V(2.2, .9, 2.2), 6., 3) - .5; c = mix(c, X_('#fff0b8'), smooth(.55, .05, x + .9 * n + .55 * t) * .75); g = .50 + .30 * smooth(.6, 1., t) + .25 * smooth(.5, .0, x + t); return c, .0012 * rb - .0006 * br, np.full(len(t), .75), c * g[:, None]
+ROSE = ['#ffe08a', '#ffa03c', '#ff4a4a', '#e01f52', '#b01038', '#ff8a2c']
+def plume(p, t, x, P, N): rb = np.exp(-(x / .10) ** 2) * smooth(1, .6, t); br = .5 + .5 * np.sin((t - .35 * x) * 110); c = ramp(ROSE, np.clip(t + .10 * x * t, 0, 1)); c = c * (1 - .16 * br * smooth(1, .7, t))[:, None]; c = mix(c, X_('#ffd9b0'), rb * .5); n = noise3(P * V(2.2, .9, 2.2), 6., 3) - .5; c = mix(c, X_('#fff0b8'), smooth(.55, .05, x + .9 * n + .55 * t) * .40); g = .30 + .35 * smooth(.6, 1., t) + .25 * smooth(.5, .0, x + t); return c, .0012 * rb - .0006 * br, np.full(len(t), .75), c * g[:, None]
 def inkfeather(p, t, x, P, N): c = ramp(['#ff6f94', '#ff3f6c', '#c01a44', '#3a1220', '#150e14'], np.clip(t * 1.05, 0, 1)); br = .5 + .5 * np.sin((t - .35 * x) * 110); ed = smooth(.80, .98, x) * smooth(.45, .8, t); c = c * (1 - .16 * br)[:, None]; c = mix(c, X_('#ff6a2c'), ed * .9); return c, -.0006 * br, np.full(len(t), .65), X_('#ff5a2c') * (ed * .55)[:, None]
-F.fn('plume', plume); F.fn('ink', inkfeather); K.pal('cov', ['#ff5f8f', '#ff86a2', '#ffc0ae'], rough=.8)
+F.fn('plume', plume); F.fn('ink', inkfeather); K.pal('cov', ['#c8184a', '#f43a68', '#ff8a6a'], rough=.8)
 # ================= wings: raised a little, like arms in a dance; the pens are dipped in ink
 K.wing((.110, 1.250, .080), (.300, 1.330, -.050), (.440, 1.480, -.060), (.560, 1.630, -.120), pals=('ink', 'plume', 'cov'), prim=8, sec=8, Lp=.62, Ls=.44, w=.058, back=(.25, -.45, -1), out=(.55, .55, -.75), arm=.036, face=(.7, .45, .55), cov=2)
 # ================= the dress: three tiers of flame feathers, long behind, they fall and swing up at the tips
@@ -38,13 +38,13 @@ for r, (y0, n_, L0, out, w) in enumerate(((1.070, 9, .66, .42, .066), (1.115, 9,
     for i in range(n_):
         a = np.radians(lerp(14, 176, (i + (.5 if r % 2 else .0)) / (n_ - .5))); d = V(np.sin(a), 0, np.cos(a)); p, n = K.hit(V(0, y0, -.05), d, .5); bk = smooth(.2, -1, d[2]); L_ = L0 * lerp(.46, 1.62, bk ** .8) * RG.uniform(.94, 1.06); f = unit(d * out + V(0, -1. + .45 * bk, -.55 * bk)); bn = 'veilFR' if a < 1.0 else 'veilSR' if a < 2.2 else 'veilTR'
         K.leaf(p - n * .02, f, d + V(0, .35, 0), L_, w * lerp(.95, 1.25, bk), 'plume', bn, 'leaf', bend=.30 + .22 * bk, side=.10 * (-1) ** i, fold=.22, m=12)
-F.stuff('firesilk', ['#fff2c4', '#ffc864', '#ff6a5a', '#e8265a', '#b8123a'], glow=(.85, .75), dense=.86, streak=1.15, edge='#ffd070', rag=1.7)
+F.stuff('firesilk', ['#ffc84a', '#ff8a2a', '#f8483a', '#dc1e48', '#a80f38'], glow=(.60, .55), dense=.88, streak=1.15, edge='#ffd070', rag=1.7)
 for a, L_, w, bn, sw in ((.35, .34, .13, 'veilFR', .1), (1.05, .52, .17, 'veilFR', .15), (1.75, .86, .20, 'veilSR', .22), (2.35, 1.02, .20, 'veilSR', .30), (2.90, 1.22, .18, 'veilTR', .34)):
     d = V(np.sin(a), 0, np.cos(a)); s_ = V(np.cos(a), 0, -np.sin(a)); p = V(0, 1.08, -.06) + d * .11; F.veil([p, p + (d * .28 + V(0, -.26, 0)) * L_, p + (d * .46 + V(0, -.56, 0) + s_ * .06) * L_, p + (d * .74 + V(0, -.74, 0)) * L_, p + (d * 1.10 + V(0, -.70 + sw * .5, 0)) * L_], [.08, w * .85, w * 1.15, w, .04], 'firesilk', bn, s_, bn, .16, mirror=True, bow=.25)
 # the dress burns: open flames sweep back from the breast over the flank to the train, and lick at the hem
-for i, (a, y9, L_, w) in enumerate(((.55, 1.20, .26, .044), (1.05, 1.17, .32, .050), (1.55, 1.21, .38, .056), (1.95, 1.12, .42, .056), (2.35, 1.20, .46, .058), (2.80, 1.14, .52, .058))):
-    d = V(np.sin(a), 0, np.cos(a)); p, n = K.hit(V(0, y9, -.05), d, .5); F.lick(p - n * .02, d * .55 + V(0, .05, -1.), L_, w, 'veilFR' if a < 1.0 else 'veilSR' if a < 2.2 else 'veilTR', .10, .35, phase=i * 1.7, mirror=True, more=1, core=i % 2 == 0)
-for i, a in enumerate(np.linspace(.5, 2.9, 7)): d = V(np.sin(a), 0, np.cos(a)); bk = smooth(.2, -1, d[2]); q = V(0, 1.08, -.06) + d * lerp(.26, .52, bk) + V(0, lerp(-.34, -.50, bk), 0); F.lick(q, d * .9 + V(0, -.35, -.5 * bk), lerp(.20, .40, bk), lerp(.036, .052, bk), 'veilFR' if a < 1.0 else 'veilSR' if a < 2.2 else 'veilTR', .12, .8, phase=i * 2.3, mirror=True, more=1, core=False)
+for i in range(13):
+    a = lerp(.45, 2.95, i / 12); y9 = 1.12 + .10 * (i % 3) / 2; L_ = lerp(.24, .50, i / 12); w = lerp(.036, .052, i / 12); d = V(np.sin(a), 0, np.cos(a)); p, n = K.hit(V(0, y9, -.05), d, .5); F.lick(p - n * .02, d * .75 + V(0, .02, -1.), L_, w, 'veilFR' if a < 1.0 else 'veilSR' if a < 2.2 else 'veilTR', .10, .25, phase=i * 1.7, mirror=True, more=0, core=False)
+for i, a in enumerate(np.linspace(.3, 3.0, 12)): d = V(np.sin(a), 0, np.cos(a)); bk = smooth(.2, -1, d[2]); q = V(0, 1.08, -.06) + d * lerp(.20, .46, bk) + V(0, lerp(-.26, -.44, bk), 0); F.lick(q, d * .8 + V(0, -.60, -.6 * bk), lerp(.20, .42, bk), lerp(.030, .044, bk), 'veilFR' if a < 1.0 else 'veilSR' if a < 2.2 else 'veilTR', .12, .55, phase=i * 2.3, mirror=True, more=0, core=False)
 # ================= the burning ring: low flames on the outside of the neck, highest at the crown of the curve, and a lash on the head
 CEN = V(0, 1.66, .34); M = len(NL)
 for r, t in enumerate(np.linspace(.03, .50, 9)):      # breast and lower neck in small ordered feathers, thinning out upwards
@@ -57,7 +57,7 @@ def leg(A, N, q, P): return smooth(.98, .80, A[:, 1]) * (q[:, 2] > -9), ramp(['#
 def seams(A, N, q, P): l, i, ed = cracks(P * V(1, .45, 1), .050, 5, .5, .05); return smooth(.10, .02, ed) * smooth(.92, .75, A[:, 1]) * smooth(.06, .16, A[:, 1]), '#ff5a3a', .45
 def burn(A, N, q, P): n = noise3(P * V(2., 1., 1.), 7., 3) - .5; m = smooth(.16, -.10, P[:, 2] + .5 * n) * smooth(1.40, 1.25, P[:, 1]) * smooth(.95, 1.05, P[:, 1]); return m, ramp(['#fff0c0', '#ffb45a', '#f43a5a', '#c8163c'], np.clip(.5 + 1.6 * n, 0, 1)), .55
 def ringglow(A, N, q, P): return smooth(1.32, 1.62, P[:, 1]) * smooth(.0, .9, ((P - CEN) * N).sum(1) / (np.linalg.norm(P - CEN, axis=1) + 1e-6)) * (np.linalg.norm(q, axis=1) > .3) * .6, '#ff9a4a', .35
-K.coat('#ff4a80', '#ff7a9a', '#ffc4b0', tex='feather', size=.034, relief=1.5, rough=.85, tone=.24, gap=.50, bellyw=.35, mouthc='#5a1024', marks=[
+K.coat('#ee2c66', '#ff5a80', '#ffa88a', tex='feather', size=.034, relief=1.5, rough=.85, tone=.24, gap=.50, bellyw=.35, mouthc='#5a1024', marks=[
     K.m_region('#ffd0b8', (0, 1.20, .24), (.11, .16, .12), .5), K.m_region('#c81f50', (0, 1.08, -.12), (.2, .10, .32), .5), ringglow, leg, seams, K.m_head('#ffd6c4', (0, .0, .14), (.14, .10, .06), .4), burn])
 K.pose = dict(root=[0, -.45, 0], hips=[-.04, 0, .03], chest=[-.04, .06, 0], neck=[0, .06, 0], neck2=[0, .10, 0], neck4=[0, .16, 0], head=[-.10, .22, .06], baR=[-.10, 0, .06], bbR=[.55, 0, 0], bcR=[-2.55, 0, 0], baL=[.06, 0, -.05], bbL=[-.02, 0, .02], waR=[0, -.10, .12], waL=[0, .10, .30], wbL=[0, 0, -.10])
 from wonder import wonder

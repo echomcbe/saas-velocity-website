@@ -15,7 +15,7 @@ b, B = K.b, K.b.bone; h = K.h
 K.long(ml=.54, mw=1.42, deep=1.12, brow=1.2, nose=1.12, cheek=1.05); b.ell('head', h(0, .10, .03), V(.205, .115, .17) * H, .06 * H); b.cap('head', h(.060, .095, .235), h(.215, .115, .10), .036 * H, .040 * H, .03 * H)
 b.ell('chest', V(0, 1.42, .30), V(.23, .30, .36), .12); b.ell('chest', V(0, .98, .56), V(.21, .26, .20), .10); b.ell('neck', V(0, 1.05, .84), V(.10, .16, .20), .08)
 K.ear((.205, .035, -.05), (.46, -.055, -.08), .070, face=(.2, .4, 1.)); K.freeze()
-EG = unit(V(.66, -.02, .75)); ER = .050 * H; EC = seat(K, h(.06, .020, .10), EG, ER); b.cap('head', h(.090, .085, .240), h(.225, .105, .080), .034 * H, .042 * H, .03 * H); socket(K, 'head', EC, EG, ER, (1.0, .60), lid=1.24, k=.02); K.freeze(); ball_eye(F, 'eye_', EC, EG, ER, ('#8a4a08', '#f0a81c', '#fff0a8'), pupil=(.50, .30), size=.88, glow=.5)
+EG = unit(V(.66, -.02, .75)); ER = .050 * H; EC = seat(K, h(.06, .020, .10), EG, ER); b.cap('head', h(.090, .085, .240), h(.225, .105, .080), .034 * H, .042 * H, .03 * H); socket(K, 'head', EC, EG, ER, (1.0, .60), lid=1.24, k=.02); K.freeze(); ball_eye(F, 'eye_', EC, EG, ER, ('#3c1c06', '#c87a14', '#ffe08a'), pupil=(.62, .36), size=1.02, glow=.4)
 MB = [((0, 1.58, .30), (.26, .28, .42)), ((0, 1.44, .74), (.22, .20, .28)), ((.20, 1.24, .46), (.15, .30, .32)), ((0, .92, .66), (.17, .22, .19))]; i0 = len(b.p); bnm = lambda p: 'neck' if p[2] > .66 else 'chest'
 for c, r in MB: b.ell(bnm(c), V(*c), V(*r), .10)
 K.freeze(); cl_ = lambda P: np.min([np.linalg.norm((np.c_[np.abs(P[:, 0]), P[:, 1:]] - V(*c)) / V(*r), axis=1) for c, r in MB], 0); CLOUD = np.array([[*q[2:5], *q[5:8]] for q in b.p[i0:]]); face_free = lambda P: np.linalg.norm((P - K.h(0, -.02, .20)) / V(1, 1, 1.35), axis=1) > .30
@@ -24,9 +24,9 @@ P, N = scatter_skin(K, 16000, (0, .55, -.30), (.6, 2.1, 1.3), .125, lambda P, N:
 for p, n in zip(P, N): y = p[1] + .12 * n[1] + g.uniform(-.08, .08); q = g.random(); pal = 'lit' if q < .12 and 1. < y < 1.6 else 'top' if y > 1.56 else 'mid' if y > 1.20 else 'low'; m_ = p[0] < .04; p = p * V(not m_, 1, 1); Fl.tuft(p, n * V(not m_, 1, 1), (0, .6, -.8), g.uniform(.46, .62), pal, bnm(p), mirror=not m_, dome=.24, stand=.85)
 print('fleece', len(P))
 # ------------------------------------------------------------ horns: a bolt that was bent and kept its corners
-K.pal('horn', ['#2b2c52', '#6a5a7a', '#ffcf2e', '#fff3a8', '#ffffff'], glow=(0., 1.3), rough=.5)
-HP = np.array([h(.150, .135, .06), h(.360, .150, .06), h(.470, .270, .13), h(.590, .300, .12), h(.590, .500, .24), h(.500, .560, .24), h(.440, .760, .38), h(.200, .860, .46)]); HC = even(HP, 90); HC = np.stack([gaussian_filter(HC[:, i], 1.4, mode='nearest') for i in range(3)], 1); HC[0], HC[-1] = HP[0], HP[-1]
-F.tube(HC, PchipInterpolator([0, .2, .5, .8, 1], [.074, .064, .046, .026, .003])(np.linspace(0, 1, 90)), 'horn', 'head', seg=14, mirror=True, up=(0, 0, 1), flat=.8, raw=True); F.ribbon('halo', HC[35:], .085, 'head', cross=2, mirror=True)
+K.pal('horn', ['#1c1c3c', '#3a3560', '#c8862a', '#ffd84a', '#fffbe0'], glow=(0., 1.3), rough=.5)
+HP = np.array([h(.150, .135, .06), h(.360, .150, .06), h(.470, .270, .13), h(.590, .300, .12), h(.590, .500, .24), h(.500, .560, .24), h(.440, .760, .38), h(.200, .860, .46)]); HC = even(HP, 90); HC = np.stack([gaussian_filter(HC[:, i], .7, mode='nearest') for i in range(3)], 1); HC[0], HC[-1] = HP[0], HP[-1]; tq = np.linspace(0, 1, 90)   # ridged like a real horn at the root, sharp at every corner
+F.tube(HC, PchipInterpolator([0, .2, .5, .8, 1], [.088, .070, .046, .024, .002])(tq) * (1 + .055 * np.cos(tq * 2 * np.pi * 22) * smooth(.55, .15, tq)), 'horn', 'head', seg=14, mirror=True, up=(0, 0, 1), flat=.8, raw=True); F.ribbon('halo', HC[35:], .085, 'head', cross=2, mirror=True)
 F.bolt(HC[-1] * V(-1, 1, 1), HC[-1], .0085, 'head', forks=2, amp=.16, seed=4, fork=.3, thin=.9, deep=0)
 # ------------------------------------------------------------ the thunderhead: three sails of cloud that the run lays back
 PC = even(catmull([V(0, 1.42, 1.02), V(0, 1.68, .72), V(0, 1.82, .34), V(0, 1.70, -.06), V(0, 1.50, -.44), V(0, 1.42, -.80)], 100), 34); W0 = np.linalg.norm(np.diff(PC, axis=0), axis=1).sum(); HH = 1.05; tw = lambda x, y0, y1, r0, r1, l=.25: ((x, y0), (x + l * (y1 - y0), y1), r0, r1)
@@ -57,7 +57,7 @@ def skin(P, N): c, hm, ro, em = sk0(P, N); on, c2, h2, e2 = cloudskin(P, N); w =
 K._skin = skin
 def streak(A, N, q, P): s_ = noise3(np.stack([(A[:, 2] + .55 * A[:, 1]) * 17, A[:, 1] * 2.2, 0 * A[:, 0]], 1), 1., 2); return smooth(.58, .72, s_) * smooth(.2, -.1, A[:, 2]) * smooth(.55, .85, A[:, 1]) * (np.abs(N[:, 0]) > .3) * .85, hexc('#aeb6e8'), .06
 blaze = lambda A, N, q, P: (smooth(.012, -.012, np.abs(q[:, 0]) - np.interp(q[:, 2], [.10, .26, .40, .60], [.010, .055, .030, .060])) * (q[:, 1] > -.03) * (q[:, 2] > .10), hexc('#d9dee8'), 0.)
-K.coat('#474c7e', '#2b2d5c', '#1c1c42', 'fur', .030, .55, marks=[streak, blaze, K.m_head('#7a7fb4', (.13, -.06, .20), (.06, .05, .16), .5), K.m_head('#16163a', (.170, .02, .19), (.10, .075, .08), .4), K.m_head('#8f92bc', (0, -.12, .48), (.12, .05, .08), .6)], legs='#17173a', nose='#1a1630', mouthc='#1a1020', tone=.22, gap=.35)
+K.coat('#474c7e', '#2b2d5c', '#1c1c42', 'fur', .042, 1.1, marks=[streak, blaze, K.m_head('#7a7fb4', (.13, -.06, .20), (.06, .05, .16), .5), K.m_head('#8f92bc', (0, -.12, .48), (.12, .05, .08), .6)], legs='#17173a', nose='#1a1630', mouthc='#1a1020', tone=.36, gap=.75, sizef=lambda p: np.full(len(p), .042))
 K.pal('tuft', ['#2b2d5c', '#7a7fb4', '#ffe27a'], glow=(0, .5), rough=.8)
 for i in range(7): a = 2 * np.pi * i / 7; K.leaf(K.tail[0] * 0 + V(np.cos(a) * .012, 1.12 + np.sin(a) * .012, -1.68), (np.cos(a) * .35, np.sin(a) * .3 - .05, -1), (np.cos(a), np.sin(a), 0), .30, .040, 'tuft', 'tail4', 'blade', bend=.12, mirror=False)
 _h0 = K._hard

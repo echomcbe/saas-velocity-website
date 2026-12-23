@@ -110,8 +110,8 @@ for i in range(13):   # one coat from the neck over the shoulder to the elbow
         if limb_of(q)[0] == 'b' or np.linalg.norm(q - SH[j]) > .125: continue
         hair(q, n, T + n * .10, .110 * J(.2), .026, 'chest' if i < 4 else 'faR' if i < 11 else 'fbR', T + n * .06, to=HR2 if i > 3 else HA)
 CJ = lerp(AR[1], LG[1], .5)
-for i in range(70):   # elbow and knee, where the two coats meet
-    z_ = 1 - 2 * (i + .5) / 70; a = i * 2.39996; n0 = V(np.sqrt(1 - z_ * z_) * np.cos(a), np.sqrt(1 - z_ * z_) * np.sin(a), z_)
+for i in range(95):   # elbow and knee, where the two coats meet
+    z_ = 1 - 2 * (i + .5) / 95; a = i * 2.39996; n0 = V(np.sqrt(1 - z_ * z_) * np.cos(a), np.sqrt(1 - z_ * z_) * np.sin(a), z_)
     if n0[0] < -.25: continue
     q, n = K.hit(CJ, n0, .17); k = limb_of(q)
     if np.linalg.norm(q - CJ) < .165: fl = V(.05, -1, -.25 if k[0] == 'b' else .1); fl = fl - n * (fl @ n); fl = unit(fl + V(n[0], 0, n[2] + .3) * max(0, .5 - np.linalg.norm(fl))); hair(q, n, fl + n * .10, .100 * J(.2), .025, k, fl * .6 + V(0, -.6, 0), to=HR2)
@@ -195,4 +195,4 @@ lips = lambda A, N, q, P: (smooth(.0060, .0026, np.abs(P[:, 1] - K.my(P)) / H) *
 K.coat('#0f0e1c', '#100f1e', '#1c1a30', 'fur', .020, .55, tone=.32, gap=.28, legs=None, nose=None, mouthc='#2a0f1c', rough=.72, marks=[mask, ring_, bridge, nose, lips])
 from wonder import wonder
 wonder(K, trace='shadow', heart=(0, .5, 0), pulse=1.2, power='ring0', reach=.22)
-if __name__ == '__main__': K.save(res=.0048, tris=49000)
+if __name__ == '__main__': K.save(res=.0048, tris=42500)

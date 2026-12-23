@@ -1,5 +1,6 @@
 // Home Is Uphill. This file runs the story: title, climb, summit, the book, skiing down, camp.
 import { Boat } from './voyage.js';
+import { Opening } from './opening.js';
 import W0 from './words.js';
 import { Weather } from './weather.js';
 import * as T from '../vendor/three.module.js';
@@ -173,4 +174,13 @@ async function boot() {
 }
 // Lets a test play the game without waiting for real time.
 function testing() { let hold = []; window.game = { get stones() { return stones; }, step(n, dt = 1 / 30, d) { for (let i = 0; i < n; i++) if (!paused) update(dt); if (d !== false) draw(dt); }, draw: () => draw(.016), get s() { return { mode, paused, film: !!film, day, snow: U.uSnow.value, text: $('tell').textContent, line: $('line').textContent, eye: eye.p.toArray().map(v => +v.toFixed(1)), fall: climb && !!climb.cl.fall }; }, get climb() { return climb; }, get wear() { return wear; }, become, get trek() { return trek; }, village, flora, held, people: PEOPLE, get air() { return air; }, U, setDay(v) { day = dayTo = v; }, get paused() { return paused; }, ride, save, eye, r, world, cam, get ski() { return ski; }, go: { goWalk, toFoot, toWall, summit, letter, goSki, camp, home, intro, goDaily, skiDone, sail }, jump(o) { if (o.day !== undefined) day = dayTo = o.day; if (o.snow !== undefined) snowTo = U.uSnow.value = o.snow; } }; const t = () => { if (mode === 'load') requestAnimationFrame(t); }; t(); }
+// The playable opening: js/opening.js. It has its own scene and camera; while it runs it draws and reads the gamepad itself.
+let opening = null; const draw0 = draw, pads0 = pads, intro0 = intro;
+draw = dt => { if (!(opening && opening.on && opening.draw(dt))) draw0(dt); };
+pads = () => { if (opening && opening.on && !paused) opening.pad(gp = gamepad()); else pads0(); };
+intro = async () => {
+  const me = ++run; await veil(true); if (me !== run) return; save.seen = true; keep(); hideAll(); winter(false); mode = 'film'; show();
+  const o = opening = new Opening({ r, scene, cam, post, world, village, air, hero, wear, save, snd, held, eye, touch, crewman, veil, level: Q.level, size: () => [W, H], paused: () => paused, day: v => { day = dayTo = v; }, force: v => { force = v; }, trees: v => { floraOn = v; flora.show(v); } });
+  if (TEST) window.OP = o; pose = dt => o.update(dt); veil(false); const ok = await o.play(); opening = null; if (me !== run) return; pose = null; if (ok) goWalk(); else intro0();
+};
 boot();

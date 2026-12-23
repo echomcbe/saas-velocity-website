@@ -7,6 +7,10 @@ src, out, size, spp, views = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys
 READY = dict(hero=(28, 4, 'full'), face=(24, 3, 'face'), front=(0, 2, 'face'), prof=(90, 2, 'face'), side=(90, 4, 'full'), back=(200, 8, 'full'), quarter=(-32, 4, 'full'), bust=(24, 4, 'bust'), nape=(205, 10, 'face'), hand=(60, 5, 'fcR:.17'), handb=(-20, 5, 'fcR:.17'), full=(0, 3, 'full'), arm=(50, 10, 'fbR:.26'), low=(24, -10, 'face'), top=(30, 38, 'face'), behind=(180, 12, 'full'))
 STUDIO = dict(fire='#a98f86 #2f262c', water='#5aa0b4 #0d2238', ice='#93b4cc #263a5c', earth='#b98d5e #38241f', magic='#8562ab #1b1036', sky='#93b9e0 #274579', fairy='#dba6c0 #553462', poison='#86a35f #1f172d', electric='#7780c0 #14153a', light='#dcbd8c #554050', leaf='#93b27d #1b382e', dark='#736fb2 #13132c')[arena]
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=src); sc = bpy.context.scene; arm = next(o for o in sc.objects if o.type == 'ARMATURE')
+for m_ in {q for o in sc.objects if o.type == 'MESH' and o.data.color_attributes for q in o.data.materials}:  # shade painted on the points (hair)
+    nt = m_.node_tree; bs = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); ln = bs.inputs['Base Color'].links; at = nt.nodes.new('ShaderNodeVertexColor')
+    if ln: mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1; src_ = ln[0].from_socket; nt.links.new(src_, mx.inputs[6]); nt.links.new(at.outputs[0], mx.inputs[7]); nt.links.new(mx.outputs[2], bs.inputs['Base Color'])
+
 for o in list(sc.objects):
     if o.type == 'MESH' and o.name.startswith('Icosphere'): bpy.data.objects.remove(o)
 for n, (x, y, z) in pose.items():

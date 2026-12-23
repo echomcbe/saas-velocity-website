@@ -1,3 +1,0 @@
-// All ring designs by creature id.
-import { fire } from "./fire.js";
-export const DESIGNS = { ...fire };

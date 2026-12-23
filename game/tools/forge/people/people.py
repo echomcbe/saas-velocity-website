@@ -129,7 +129,7 @@ def sweep2(pts, prof, n=16, up=(0, 1, 0), w=1., h=1., closed=False, smooth_=True
     if cap and not closed:
         for e, o in ((0, 1), (r - 1, 0)): c = len(v); v = np.vstack([v, C[e]]); s = np.r_[s, t[e]]; u = np.r_[u, 0.]; f += [[c, e * m + (j + 1) % m, e * m + j] if o else [c, e * m + j, e * m + (j + 1) % m] for j in range(m)]
     return v, np.array(f), s, u
-def circle(m=10, r=1.): a = np.arange(m) / m * 2 * np.pi; return np.stack([np.cos(a), np.sin(a)], 1) * r
+def circle(m=10, r=1., a0=0.): a = np.arange(m) / m * 2 * np.pi + a0; return np.stack([np.cos(a), np.sin(a)], 1) * r
 def flatp(w, t, r=.3): return np.array([(-w, -t), (w, -t), (w + 0, t * (1 - r * 0)), (w * (1 - r), t), (-w * (1 - r), t), (-w, t * (1 - r * 0))])[[0, 1, 2, 5]] if r == 0 else np.array([(-w, -t), (w, -t), (w, t * .4), (w * .86, t), (-w * .86, t), (-w, t * .4)])
 def torus(c, axis, R, r, n=32, m=10, flat=1., x=None): y = unit(axis); x = unit(np.cross(y, x if x is not None else (V(0, 0, 1) if abs(y[2]) < .9 else V(1, 0, 0)))); z = np.cross(x, y); a = np.arange(n) / n * 2 * np.pi; P = np.asarray(c, float) + (x * np.cos(a)[:, None] + z * np.sin(a)[:, None]) * R; return sweep2(P, circle(m) * [r, r * flat], n, y, closed=True)
 def lathe(c, axis, prof, n=24, x=None):
@@ -171,7 +171,7 @@ class Person:
         side = lambda f, k=1e-4: (lambda t: f('R') * t[:, None] + f('L') * (1 - t)[:, None])(smooth(-k, k, P[:, 0]))
         if g == 'arm': return side(lambda c: s.chainw(P, ['chest', 'fa' + c, 'fb' + c, 'fc' + c], [0, .050, .042, .022]))
         if g == 'leg': return side(lambda c: s.chainw(P, ['hips', 'ba' + c, 'bb' + c, 'bc' + c], [0, .085, .055, .035]), .022)
-        if g == 'skirt': a = s.group(P, 'leg'); h = s.one(n, 'hips'); t = smooth(.95, .72, P[:, 1])[:, None] * .62; return h * (1 - t) + a * t
+        if g == 'skirt': a = s.group(P, 'leg'); h = s.one(n, 'hips'); t = smooth(.95, .72, P[:, 1])[:, None] * .88; return h * (1 - t) + a * t
         raise KeyError(g)
     # -------------------------------------------------------- parts
     def add(s, mat, v, f, w, paint, a=None, tex=1., node='body', n=None, uv=None):
@@ -182,11 +182,30 @@ class Person:
         """A swept part and its mirror image. bone: 'fb' style name without the side."""
         v, f, a, b = m; s.add(mat, v, f, bone + 'R' if isinstance(bone, str) and bone + 'R' in s.bi else bone, paint, np.c_[a, b], **k); s.add(mat, v * V(-1, 1, 1), f[:, ::-1], bone + 'L' if isinstance(bone, str) and bone + 'L' in s.bi else bone, paint, np.c_[a, b], **k)
     def swept(s, mat, m, w, paint, **k): v, f, a, b = m; return s.add(mat, v, f, w(v) if callable(w) else w, paint, np.c_[a, b], **k)
-    def solid(s, mat, f, lo, hi, res, tris, w, paint, tex=1., node='body', ao=True, agg=2, keep=None):
+    def solid(s, mat, f, lo, hi, res, tris, w, paint, tex=1., node='body', ao=True, agg=2, keep=None, focus=None):
         """Mesh a soft shape. f: Sdf or any function(P). w: bone name, or function(P) -> weights, or None to use the groups of the Sdf. keep(P): drop triangles where it is negative (hidden under other clothes)."""
-        res = res * (1.35 if DRAFT else 1.); v, t = polygonise2(f, lo, hi, res); n0 = len(t)
+        res = res * (1.35 if DRAFT and focus is None else 1.); v, t = polygonise2(f, lo, hi, res); n0 = len(t)
         if keep is not None: k = keep(v[t].mean(1)) > 0; t = t[k]; u, j = np.unique(t, return_inverse=True); v, t = v[u], j.reshape(-1, 3)
-        v, t = fs.simplify(v.astype(np.float32), t.astype(np.int32), target_count=min(tris, len(t) - 2), agg=agg); v = v.astype(float); n = grad(f, v); fn = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
+        if focus is None:
+            for ag in (agg, 4, 6, 8):  # gentle first, firmer until the budget is met
+                v, t = fs.simplify(v.astype(np.float32), t.astype(np.int32), target_count=min(tris, len(t) - 2), agg=ag); v = v.astype(float)
+                if len(t) < tris * 1.12: break
+        else:
+            o_ = focus(v); u = o_
+            for ag in (agg, 4, 6):
+                u, t = fs.simplify(u.astype(np.float32), t.astype(np.int32), target_count=min(tris, len(t) - 2), agg=ag)
+                if len(t) < tris * 1.12: break
+            D, J = cKDTree(o_).query(u, k=4); wq = 1 / (D + 1e-5) ** 2; v = (v[J] * wq[..., None]).sum(1) / wq.sum(1)[:, None]  # enlarge what matters before simplifying, so it keeps more triangles
+        v0 = v.copy(); fnm = lambda q: np.cross(q[t[:, 1]] - q[t[:, 0]], q[t[:, 2]] - q[t[:, 0]]); sg = np.sign((fnm(v) * grad(f, v)[t].mean(1)).sum())
+        for _ in range(2): e_ = f(v); v = v - grad(f, v) * np.clip(e_, -.6 * res, .6 * res)[:, None]
+        for i_ in range(14):  # undo any nudge that folded a triangle over; relax what is still folded
+            bad = (unitn(fnm(v)) * grad(f, v)[t].mean(1)).sum(1) * sg < .05
+            if not bad.any(): break
+            if i_ == 13: s.say('folded', bad.sum())
+            j_ = np.unique(t[bad])
+            if i_ == 0: v[j_] = v0[j_]
+            else: ac = np.zeros_like(v); cn = np.zeros(len(v)); [(np.add.at(ac, t[:, a_], v[t[:, b_]]), np.add.at(cn, t[:, a_], 1)) for a_, b_ in ((0, 1), (1, 2), (2, 0), (1, 0), (2, 1), (0, 2))]; v[j_] = lerp(v[j_], ac[j_] / cn[j_, None], .6)
+        n = grad(f, v); fn = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
         if (fn * n[t].mean(1)).sum() < 0: t = t[:, ::-1]
         if w is None: sd = f if isinstance(f, Sdf) else f.sdf; w = s.weigh(v, sd.groups(v), sd.gn)
         elif callable(w): w = w(v)
@@ -209,27 +228,32 @@ class Person:
         import xatlas
         at = xatlas.Atlas(); at.add_mesh(cen.astype(np.float32), f.astype(np.uint32), n.astype(np.float32)); co = xatlas.ChartOptions(); co.max_iterations = 1 if DRAFT else 2; co.normal_deviation_weight = 1.6; co.max_cost = 6. if not DRAFT else 4.; po = xatlas.PackOptions(); po.resolution = S; po.padding = 3; po.bruteForce = False; po.create_image = False; at.generate(co, po); mi, f, uv = at[0]; f = f.astype(np.int64)
         s.say(mat, 'atlas', at.width, at.height, 'fill', round(at.utilization, 2), 'charts', at.chart_count); uv = uv * V(at.width, at.height) / max(at.width, at.height); v, n, a, w, pid = v[mi], n[mi], a[mi], w[mi], pid[mi]
-        O, MK = raster(uv, f, np.concatenate([v, n, a, pid[:, None]], 1).astype(np.float32), S); m = MK.astype(bool); P = O[m][:, :3].astype(float); N = unitn(O[m][:, 3:6].astype(float)); A = O[m][:, 6:8]; I = np.round(O[m][:, 8]).astype(int)
+        At = np.concatenate([v, n, a, pid[:, None]], 1).astype(np.float32); O, MK = raster(uv, f, At, S)
+        for b_ in ((1 / 3, 1 / 3, 1 / 3), (.8, .1, .1), (.1, .8, .1), (.1, .1, .8)):  # tiny triangles that no texel centre falls into still get their own texel
+            c_ = sum(b_[i] * uv[f[:, i]] for i in range(3)) * S; x_, y_ = np.clip(c_.astype(int), 0, S - 1).T; e_ = MK[y_, x_] == 0; O[y_[e_], x_[e_]] = sum(b_[i] * At[f[e_, i]] for i in range(3)); MK[y_[e_], x_[e_]] = 1
+        m = MK.astype(bool); P = O[m][:, :3].astype(float); N = unitn(O[m][:, 3:6].astype(float)); A = O[m][:, 6:8]; I = np.round(O[m][:, 8]).astype(int)
         rgb, hm, ro, em, me = np.zeros((len(P), 3)), np.zeros(len(P)), np.full(len(P), .75), np.zeros((len(P), 3)), np.zeros(len(P))
         for i, p in enumerate(parts):
             q = I == i
             if q.any(): z = p['paint'](P[q], N[q], A[q]); rgb[q] = z[0]; hm[q] = z[1]; ro[q] = z[2]; em[q] = z[3] if len(z) > 3 and z[3] is not None else 0; me[q] = z[4] if len(z) > 4 else 0
         # soft shadow where parts meet, looked up on every other point and spread
-        yy, xx = np.nonzero(m); st = 3 if DRAFT else 2; pick = (yy % st == 0) & (xx % st == 0); ao = np.zeros((S, S)); wt = np.zeros((S, S)); av = s.occl(P[pick], N[pick]); ao[yy[pick], xx[pick]] = av; wt[yy[pick], xx[pick]] = 1; g = lambda q: gaussian_filter(q, st * .62); ao = (g(ao) / np.maximum(g(wt), 1e-3))[m]; ao = np.where(np.isfinite(ao), ao, 1.); H_ = np.zeros((S, S)); H_[m] = hm; bl = gaussian_filter(H_, S / 300.) / np.maximum(gaussian_filter(m.astype(float), S / 300.), .05); cv = np.clip((hm - bl[m]) * 170 * relief, -1, 1)
-        rgb = rgb * (1 + .25 * cv)[:, None]; sh = np.array([p.get('shade', shade) for p in parts])[I]; rgb = rgb * (1 - (1 - sh) * smooth(.98, .10, ao)[:, None])
+        yy, xx = np.nonzero(m); st = 3 if DRAFT else 2; pick = (yy % st == 0) & (xx % st == 0); ao = np.zeros((S, S)); wt = np.zeros((S, S)); av = s.occl(P[pick], N[pick]); ao[yy[pick], xx[pick]] = av; wt[yy[pick], xx[pick]] = 1; full = bleed(ao, wt); g = lambda q: gaussian_filter(q, st * .55); ao = (g(full * m) / np.maximum(g(m.astype(float)), 1e-3))[m]; H_ = np.zeros((S, S)); H_[m] = hm; bl = gaussian_filter(H_, S / 300.) / np.maximum(gaussian_filter(m.astype(float), S / 300.), .05); cv = np.clip((hm - bl[m]) * 170 * relief, -1, 1)
+        ao = np.where(np.array([p.get('noao', False) for p in parts])[I], 1., ao); rgb = rgb * (1 + .25 * cv)[:, None]; sh = np.array([p.get('shade', shade) for p in parts])[I]; rgb = rgb * (1 - (1 - sh) * smooth(.98, .10, ao)[:, None])
         def img(q, lin=False): z = np.zeros((S, S, 3)); z[m] = q; z = bleed(z, MK); return Image.fromarray(((z if lin else srgb(z)).clip(0, 1) * 255 + .5).astype(np.uint8))
         d = dict(color=img(rgb), orm=img(np.stack([smooth(-.1, .9, ao), ro.clip(.05, 1), me], 1), True))
         if nmap: d['normal'] = Image.fromarray(((bleed(height_normal(H_ * relief, O[..., :3], O[..., 3:6], MK), MK) * .5 + .5) * 255 + .5).astype(np.uint8))
         if em.max() > .02: d['emit'] = img(em)
         s.say(mat, 'painted'); node = np.array([p['node'] for p in parts])[pid]; return v, n, uv, f, w, node, d
+    def census(s, n=14): L = sorted(((len(p['f']), p['mat'], p['node'], getattr(p['paint'], '__qualname__', '')) for p in s.parts), reverse=True); s.say('biggest', [(a, b, c) for a, b, c, d in L[:n]], 'rest', sum(a for a, *_ in L[n:]), 'in', len(L) - n)
     def build(s, only=None):
         """Bakes every bucket. Returns primitives: one per bucket and node."""
-        out = []
+        out = []; nb = len(s.bones)
+        for p in s.parts: p['w'] = p['w'] if p['w'].shape[1] == nb else np.pad(p['w'], ((0, 0), (0, nb - p['w'].shape[1])))  # bones added later
         for mat in dict.fromkeys(p['mat'] for p in s.parts):
             ps = [p for p in s.parts if p['mat'] == mat]; M = dict(size=1024); M.update(s.mats.get(mat, {}))
             if 'pic' in M:  # parts that already carry picture coordinates
                 for nd in dict.fromkeys(p['node'] for p in ps):
-                    q = [p for p in ps if p['node'] == nd]; o = np.cumsum([0] + [len(p['v']) for p in q]); out.append(dict(mat=mat, node=nd, v=np.vstack([p['v'] for p in q]), n=np.vstack([p['n'] for p in q]), uv=np.vstack([p['uv'] for p in q]), f=np.vstack([p['f'] + o[i] for i, p in enumerate(q)]), w=np.vstack([p['w'] for p in q])))
+                    q = [p for p in ps if p['node'] == nd]; o = np.cumsum([0] + [len(p['v']) for p in q]); out.append(dict(mat=mat, node=nd, v=np.vstack([p['v'] for p in q]), n=np.vstack([p['n'] for p in q]), uv=np.vstack([p['uv'] for p in q]), f=np.vstack([p['f'] + o[i] for i, p in enumerate(q)]), w=np.vstack([p['w'] for p in q]), col=np.vstack([p.get('col') if p.get('col') is not None else np.ones((len(p['v']), 3)) for p in q]) if any(p.get('col') is not None for p in q) else None))
                 M.update(M.pop('pic'))
             else:
                 v, n, uv, f, w, node, d = s.bake(mat, ps, max(512, int(M['size'] * (.5 if DRAFT else 1))), **M.get('bake', {})); M.update(d); fn = node[f[:, 0]]
@@ -238,8 +262,9 @@ class Person:
         s.prims = out; return out
     def write(s, path, nodes=None):
         """nodes: which nodes to keep (default all)."""
-        P = [p for p in s.prims if nodes is None or p['node'] in nodes]; write_people(path, s.bones, P, s.mats); s.say('saved', os.path.basename(path), os.path.getsize(path) // 1024, 'KB', sum(len(p['f']) for p in P), 'tris', {f"{p['node']}:{p['mat']}": len(p['f']) for p in P})
+        P = [dict(p, v=p['v'] * SCALE) for p in s.prims if nodes is None or p['node'] in nodes]; write_people(path, [(n, q, np.asarray(b) * SCALE) for n, q, b in s.bones], P, s.mats); s.say('saved', os.path.basename(path), os.path.getsize(path) // 1024, 'KB', sum(len(p['f']) for p in P), 'tris', {f"{p['node']}:{p['mat']}": len(p['f']) for p in P})
 
+SCALE = 1.75 / 1.695  # the game wears every body at 1.75 m and scales it to the person's height
 def write_people(path, bones, prims, mats, quality=92):
     buf, views, acc, imgs, texs, ml, seen, mi = bytearray(), [], [], [], [], [], {}, {}
     def view(b, target=None):
@@ -259,7 +284,7 @@ def write_people(path, bones, prims, mats, quality=92):
         mi[k] = len(ml); ml.append(m)
     meshes = {}
     for p in prims:
-        o = np.argsort(-p['w'], 1)[:, :4]; w = np.take_along_axis(p['w'], o, 1); w = w / w.sum(1, keepdims=True); meshes.setdefault(p['node'], []).append({'attributes': {'POSITION': accessor(p['v'].astype(np.float32), 5126, 'VEC3', 34962, True), 'NORMAL': accessor(p['n'].astype(np.float32), 5126, 'VEC3', 34962), 'TEXCOORD_0': accessor(p['uv'].astype(np.float32), 5126, 'VEC2', 34962), 'JOINTS_0': accessor(np.where(w > 0, o, 0).astype(np.uint8), 5121, 'VEC4', 34962), 'WEIGHTS_0': accessor(w.astype(np.float32), 5126, 'VEC4', 34962)}, 'indices': accessor(p['f'].astype(np.uint32).ravel(), 5125, 'SCALAR', 34963), 'material': mi[p['mat']]})
+        o = np.argsort(-p['w'], 1)[:, :4]; w = np.take_along_axis(p['w'], o, 1); w = w / w.sum(1, keepdims=True); meshes.setdefault(p['node'], []).append({'attributes': {'POSITION': accessor(p['v'].astype(np.float32), 5126, 'VEC3', 34962, True), 'NORMAL': accessor(p['n'].astype(np.float32), 5126, 'VEC3', 34962), 'TEXCOORD_0': accessor(p['uv'].astype(np.float32), 5126, 'VEC2', 34962), 'JOINTS_0': accessor(np.where(w > 0, o, 0).astype(np.uint8), 5121, 'VEC4', 34962), 'WEIGHTS_0': accessor(w.astype(np.float32), 5126, 'VEC4', 34962), **({'COLOR_0': accessor(np.c_[p['col'], np.ones(len(p['col']))].astype(np.float32), 5126, 'VEC4', 34962)} if p.get('col') is not None else {})}, 'indices': accessor(p['f'].astype(np.uint32).ravel(), 5125, 'SCALAR', 34963), 'material': mi[p['mat']]})
     names = [b[0] for b in bones]; at = {b[0]: b[2] for b in bones}; nodes = [{'name': n, 'translation': (p - (at[q] if q else 0)).tolist()} for n, q, p in bones]
     for i, (n, q, p) in enumerate(bones):
         if q: nodes[names.index(q)].setdefault('children', []).append(i)

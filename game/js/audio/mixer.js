@@ -1,31 +1,27 @@
 // The mixing desk: five groups (music, sfx, voice, amb, ui), two echo rooms, ducking, and a safety chain so that nothing clips however much happens at once.
-import { reverbIR, clamp } from './dsp.js';
-export const ROOMS = { // echo of the place you stand in
-  open: { low: 1.1, mid: 0.9, high: 0.5, pre: 0.02, early: 0.25, tone: 0.8, len: 1.2, seed: 11 }, forest: { low: 1.3, mid: 1.1, high: 0.35, pre: 0.025, early: 0.6, tone: 0.6, len: 1.3, seed: 12 }, cave: { low: 4.2, mid: 3.4, high: 1.1, pre: 0.03, early: 0.7, tone: 0.8, len: 3.8, seed: 13 },
-  valley: { low: 2.8, mid: 2.2, high: 0.8, pre: 0.07, early: 0.3, tone: 0.7, len: 2.8, seed: 14 }, city: { low: 1.2, mid: 1.1, high: 0.7, pre: 0.012, early: 0.8, tone: 1, len: 1.2, seed: 15 }, under: { low: 2.6, mid: 1.4, high: 0.2, pre: 0.005, early: 0.4, tone: 0.2, len: 2, seed: 16 } };
-const HALL = { low: 2.7, mid: 2.3, high: 1.05, pre: 0.024, rise: 0.03, early: 0.35, tone: 0.85, len: 2.8, seed: 5 };
+import { clamp } from './dsp.js';
+import { ROOMS, roomEcho } from './rooms.js';
+export { ROOMS };
 const LEVEL = { music: 0.92, sfx: 0.95, voice: 0.95, amb: 0.6, ui: 0.6 };
 
 export class Mixer {
-  constructor(ctx, { rooms = true } = {}) {
-    this.ctx = ctx; const G = (g, to) => { const n = ctx.createGain(); n.gain.value = g; if (to) n.connect(to); return n; };
+  constructor(ctx, { rooms = true, bank = null } = {}) {
+    this.ctx = ctx; this.bank = bank; const G = (g, to) => { const n = ctx.createGain(); n.gain.value = g; if (to) n.connect(to); return n; };
     const clip = ctx.createWaveShaper(), N = 2049, c = new Float32Array(N); for (let i = 0; i < N; i++) { const x = (i / (N - 1)) * 2 - 1, a = Math.abs(x); c[i] = a < 0.8 ? x : Math.sign(x) * (0.8 + 0.17 * Math.tanh((a - 0.8) / 0.17)); } clip.curve = c; clip.connect(ctx.destination);
     const comp = (th, ratio, at, re, knee) => { const n = ctx.createDynamicsCompressor(); n.threshold.value = th; n.ratio.value = ratio; n.attack.value = at; n.release.value = re; n.knee.value = knee; const makeup = Math.pow(10, 0.6 * (th - th / ratio) / 20); return [n, makeup]; }; // the browser adds its own make-up gain; take it back out
     const [lim, lm] = comp(-7, 20, 0.002, 0.12, 2), [glue, gm] = comp(-17, 2.2, 0.012, 0.22, 12); this.limiter = lim; this.glue = glue;
     const afterLim = G(lm * 1.28, clip); lim.connect(afterLim); const afterGlue = G(gm * 1.12, lim); glue.connect(afterGlue); this.tone = ctx.createBiquadFilter(); this.tone.type = 'lowpass'; this.tone.frequency.value = 20000; this.tone.Q.value = 0.5; this.tone.connect(glue); this.master = G(1, this.tone);
     this.bus = {}; this.duckG = {}; this.vol = {}; for (const k of Object.keys(LEVEL)) { this.vol[k] = G(LEVEL[k], k === 'ui' ? glue : this.master); this.duckG[k] = G(1, this.vol[k]); this.bus[k] = this.duckG[k]; }
     this.musicTone = ctx.createBiquadFilter(); this.musicTone.type = 'lowpass'; this.musicTone.frequency.value = 20000; this.musicTone.Q.value = 0.4; this.musicTone.connect(this.duckG.music); this.bus.music = this.musicTone;
-    const verb = (ir, g, to) => { const n = ctx.createConvolver(); n.normalize = false; n.buffer = this.toBuffer(ir); const o = G(g, to); n.connect(o); n.out = o; return n; };
-    this.hall = verb(reverbIR(Math.min(32000, ctx.sampleRate), HALL), 0.55, this.musicTone); this.rooms = {}; this.room = null; if (rooms) { this.roomIn = G(1); this.setRoom('open', 0); }
+    const H = ctx.createConvolver(); H.normalize = false; H.out = G(0.55, this.musicTone); H.connect(H.out); this.hall = H; this.echo('hall', (b) => { H.buffer = b; }); this.rooms = {}; this.room = null; if (rooms) { this.roomIn = G(1); this.setRoom('open', 0); }
     this.set = { volume: 1, music: 1, sfx: 1, voice: 1, amb: 1 }; this.scale = { music: 1, sfx: 1, voice: 1, amb: 1, ui: 1 };
   }
-  toBuffer(s) { // convolvers want the context's own rate
-    const R = this.ctx.sampleRate; if (s.sr !== R) { const k = s.sr / R, n = Math.floor(s.ch[0].length / k) - 1; s = { sr: R, ch: s.ch.map((c) => { const o = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i * k, j = x | 0, f = x - j; o[i] = c[j] * (1 - f) + c[j + 1] * f; } return o; }) }; const g = Math.sqrt(k); s.ch.forEach((c) => { for (let i = 0; i < c.length; i++) c[i] *= g; }); }
-    const b = this.ctx.createBuffer(s.ch.length, s.ch[0].length, R); s.ch.forEach((c, i) => b.copyToChannel(c, i)); return b;
+  echo(name, put) { // the echo of a room is long to work out: the helper thread does it, and it fades in when it is there
+    const key = `r:${name}:${this.ctx.sampleRate}`, fill = (s) => { const b = this.ctx.createBuffer(s.ch.length, s.ch[0].length, s.sr); s.ch.forEach((c, i) => b.copyToChannel(c, i)); put(b); }; if (!this.bank || this.bank.sync) { fill(roomEcho(name, this.ctx.sampleRate)); return; } this.bank.when([key], 9, 20000).then((ok) => { const e = ok && this.bank.get(key); if (e) put(e.buffer); });
   }
   setRoom(name, fade = 1.2) {
     if (!ROOMS[name] || this.room === name || !this.roomIn) return; const t = this.ctx.currentTime, old = this.rooms[this.room]; this.room = name;
-    if (!this.rooms[name]) { const n = this.ctx.createConvolver(); n.normalize = false; n.buffer = this.toBuffer(reverbIR(Math.min(32000, this.ctx.sampleRate), ROOMS[name])); const o = this.ctx.createGain(); o.gain.value = 0; n.connect(o); o.connect(this.master); n.out = o; this.rooms[name] = n; }
+    if (!this.rooms[name]) { const n = this.ctx.createConvolver(); n.normalize = false; this.echo(name, (b) => { n.buffer = b; }); const o = this.ctx.createGain(); o.gain.value = 0; n.connect(o); o.connect(this.master); n.out = o; this.rooms[name] = n; }
     const R = this.rooms[name]; this.roomIn.connect(R); R.out.gain.cancelScheduledValues(t); R.out.gain.setTargetAtTime(0.5, t, fade / 3 + 0.001); if (old) { old.out.gain.cancelScheduledValues(t); old.out.gain.setTargetAtTime(0, t, fade / 3 + 0.001); setTimeout(() => { if (this.rooms[this.room] !== old) { try { this.roomIn.disconnect(old); } catch (e) { /* already apart */ } } }, fade * 2500 + 200); }
   }
   // Turns a group down for a moment: duck('music', 0.4, hold seconds, back in seconds)

@@ -1,10 +1,12 @@
 // What you see while playing: life and stamina, the attacks, the three rings, the compass, the goal, prompts and small messages.
 import { icon, has, iconImage } from './icons.js';
 import { arc, setArc, medal, emblem } from './art.js';
+import { thing } from './things.js';
 import { $, $$, el, esc, text, html, css, cls, data, clamp, restart, meters, share, num, cap } from './dom.js';
 
 const TAU = Math.PI * 2, wrap = (a) => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; };
 const STATUS = { burn: ['c-fire', 'Burning', 'fire'], soak: ['c-water', 'Soaked', 'water'], chill: ['c-ice', 'Chilled', 'ice'], freeze: ['c-ice', 'Frozen', 'ice'], crush: ['c-earth', 'Crushed', 'earth'], root: ['c-leaf', 'Rooted', 'leaf'], hex: ['c-magic', 'Hexed', 'magic'], lift: ['c-sky', 'Lifted', 'sky'], shock: ['c-electric', 'Shocked', 'electric'], charm: ['c-fairy', 'Charmed', 'fairy'], venom: ['c-poison', 'Poisoned', 'poison'], shade: ['c-dark', 'Shaded', 'dark'], dazzle: ['c-light', 'Dazzled', 'light'], shield: ['shield', 'Shielded', 'none'], buff: ['buff', 'Stronger', 'light'] };
+const TOOL = { gauntlet: ['gauntlet', 'Gauntlet'], bow: ['bow', 'Bow'], rod: ['rod', 'Fishing rod'], axe: ['axe', 'Axe'], pick: ['pick', 'Pickaxe'], hammer: ['hammer', 'Hammer'] };
 const LETTERS = [['N', 0], ['E', 90], ['S', 180], ['W', 270]];
 
 export class Hud {
@@ -18,16 +20,19 @@ export class Hud {
         <div class="face">${medal('none', icon('person'), 'big')}${arc('charge', { from: 215, span: 290, w: 4.6 })}<b class="lv"></b></div>
         <div class="gauges"><div class="who"><span class="name"></span><span class="states"></span></div>
           <div class="bar hp"><i class="lag"></i><i class="fill"></i><b class="n"></b></div><div class="bar st"><i class="fill"></i></div><div class="bar en"><i class="fill"></i></div></div>
+        <div class="needs"><span class="nd nd-food">${arc('n', { w: 11, r: 42 })}${icon('hunger')}<em></em></span><span class="nd nd-rest">${arc('n', { w: 11, r: 42 })}${icon('rest')}<em></em></span></div>
       </section>
+      <button class="tool hit" tabindex="-1" aria-label="Tool">${medal('none', '')}<b class="ammo"></b><span class="key" data-key="tool">${K.cap('tool')}</span><em class="t-word"></em></button>
+      <button class="tool pow off hit" tabindex="-1" aria-label="What this creature can do out here">${medal('none', '')}${arc('left', { w: 5 })}<span class="key" data-key="power">${K.cap('power') || '<kbd>Z</kbd>'}</span><em class="t-word"></em></button>
       <section class="kit" aria-label="Attacks">${[0, 1, 4, 2, 3].map((i) => `<button class="move hit m${i}${i === 4 ? ' fin' : ''}" data-i="${i}" tabindex="-1"><span class="plate">${medal('none', '')}<span class="cd"></span><b class="sec"></b>${arc('ready', { w: 4 })}</span><span class="cost"></span><span class="key" data-key="${i === 4 ? 'transform' : 'ability' + (i + 1)}">${K.cap(i === 4 ? 'transform' : 'ability' + (i + 1))}</span></button>`).join('')}<div class="said"></div></section>
-      <section class="chain" aria-label="Your rings">${[0, 1, 2].map((i) => `<button class="slot hit" data-i="${i}" tabindex="-1">${medal('none', '')}${arc('life', { w: 5 })}${arc('fuel', { w: 3.4, r: 41 })}<span class="need"></span></button>`).join('<i class="link"></i>')}<div class="does"><span data-do="throw"><span class="key" data-key="throw">${K.cap('throw')}</span><em>Call</em></span><span data-do="wear"><span class="key" data-key="wear">${K.cap('wear')}</span><em>Wear</em></span><span data-do="nextRing"><span class="key" data-key="nextRing">${K.cap('nextRing')}</span><em>Next</em></span></div></section>
+      <section class="chain" aria-label="Your rings">${[0, 1, 2].map((i) => `<button class="slot hit" data-i="${i}" tabindex="-1">${medal('none', '')}${arc('life', { w: 5 })}${arc('fuel', { w: 3.4, r: 41 })}${arc('turn', { w: 6, r: 38 })}<span class="need"></span><span class="rx"></span><span class="key sk" data-key="swap${i + 1}">${K.cap('swap' + (i + 1))}</span></button>`).join('<i class="link"></i>')}<div class="does"><span data-do="throw"><span class="key" data-key="throw">${K.cap('throw')}</span><em>Call</em></span><span data-do="wear"><span class="key" data-key="wear">${K.cap('wear')}</span><em>Wear</em></span><span data-do="nextRing"><span class="key" data-key="nextRing">${K.cap('nextRing')}</span><em>Next</em></span></div></section>
       <div class="compass"><canvas></canvas></div>
       <section class="goal" aria-label="Goal"><span class="gi">${icon('mark')}</span><div><b></b><p></p><span class="far"></span></div></section>
       <div class="ask" role="status"></div><div class="tell" aria-live="polite"></div><div class="lore"></div>
     </div>`);
-    root.append(this.el); const q = (s) => $(this.el, s); this.n = { vit: q('.vitals'), face: q('.face .medal'), faceIn: q('.face .in'), charge: q('.a-charge'), lv: q('.lv'), name: q('.who .name'), states: q('.states'), hp: q('.bar.hp'), hpN: q('.bar.hp .n'), st: q('.bar.st'), en: q('.bar.en'), kit: q('.kit'), said: q('.said'), chain: q('.chain'), goal: q('.goal'), goalB: q('.goal b'), goalP: q('.goal p'), goalF: q('.goal .far'), ask: q('.ask'), tell: q('.tell'), lore: q('.lore'), comp: q('.compass'), does: q('.does') };
+    root.append(this.el); const q = (s) => $(this.el, s); this.n = { vit: q('.vitals'), face: q('.face .medal'), faceIn: q('.face .in'), charge: q('.a-charge'), lv: q('.lv'), name: q('.who .name'), states: q('.states'), hp: q('.bar.hp'), hpN: q('.bar.hp .n'), st: q('.bar.st'), en: q('.bar.en'), kit: q('.kit'), said: q('.said'), chain: q('.chain'), goal: q('.goal'), goalB: q('.goal b'), goalP: q('.goal p'), goalF: q('.goal .far'), ask: q('.ask'), tell: q('.tell'), lore: q('.lore'), comp: q('.compass'), does: q('.does'), food: q('.nd-food'), rest: q('.nd-rest'), tool: q('.tool:not(.pow)'), toolIn: q('.tool:not(.pow) .in'), ammo: q('.ammo'), toolW: q('.tool:not(.pow) .t-word'), pow: q('.pow'), powM: q('.pow .medal'), powIn: q('.pow .in'), powA: q('.pow .a-left'), powW: q('.pow .t-word') }; this.n.pow.addEventListener('pointerdown', (e) => { e.preventDefault(); this.g.extras?.power?.(); }); this.n.tool.addEventListener('pointerdown', (e) => { e.preventDefault(); this.ui.tap('tool'); });
     this.moves = [0, 1, 2, 3, 4].map((i) => { const m = q('.m' + i); return { m, med: $(m, '.medal'), in: $(m, '.in'), cd: $(m, '.cd'), sec: $(m, '.sec'), ready: $(m, '.a-ready'), cost: $(m, '.cost') }; });
-    this.slots = $$(this.el, '.slot').map((m) => ({ m, med: $(m, '.medal'), in: $(m, '.in'), life: $(m, '.a-life'), fuel: $(m, '.a-fuel'), need: $(m, '.need') }));
+    this.slots = $$(this.el, '.slot').map((m) => ({ m, med: $(m, '.medal'), in: $(m, '.in'), life: $(m, '.a-life'), fuel: $(m, '.a-fuel'), turn: $(m, '.a-turn'), need: $(m, '.need'), rx: $(m, '.rx') }));
     this.cv = q('.compass canvas'); this.x = this.cv.getContext('2d');
     this.off = this.moves.map((o, i) => o.m.addEventListener('pointerdown', (e) => { e.preventDefault(); this.ui.tap(i === 4 ? 'transform' : 'ability' + (i + 1)); })); this.slots.forEach((o, i) => o.m.addEventListener('pointerdown', (e) => { e.preventDefault(); this.g.rings?.select?.(i); }));
     this.size();
@@ -42,13 +47,23 @@ export class Hud {
     text(n.name, b ? S.bodyName(b) : p.name || 'Ringbearer'); text(n.lv, String(b ? b.level || ring?.level || 1 : p.level || 1)); const f = S.form(); cls(n.vit, 'form', f.stage > 0); setArc(n.charge, f.stage ? f.left / f.time : f.charge); cls(n.vit, 'charged', !f.stage && f.charge >= 1 && (R.bestForm?.() || 0) > 0);
     const hp = S.life(act), low = hp < 0.3; css(n.hp, '--v', tenth(hp)); text(n.hpN, `${Math.ceil(num(act.hp, 100))}`); cls(n.vit, 'low', low && hp > 0); this.ui.danger(hp > 0 ? clamp((0.32 - hp) / 0.32) : 0);
     const st = S.stamina; css(n.st, '--v', tenth(st)); cls(n.st, 'full', st > 0.995); cls(n.st, 'out', st < 0.12); cls(n.en, 'none', !b && !S.partner); css(n.en, '--v', tenth(S.energy(S.partner || p)));
-    this.states(act);
+    this.states(act); this.needs(dt, b); this.power(dt);
     this.kit(S.partner); this.chain(dt);
     if ((this.tc = (this.tc || 0) + dt) > 0.033) { this.tc = 0; this.compass(); this.goal(); }
   }
   states(a) {
     let k = ''; const s = a.status || {}; for (const i in s) if (s[i] && STATUS[i]) k += i + ','; if (k === this.sk) return; this.sk = k; html(this.n.states, k.split(',').filter(Boolean).slice(0, 4).map((i) => `<span class="state" data-cls="${STATUS[i][2]}">${icon(STATUS[i][0])}<em>${STATUS[i][1]}</em></span>`).join(''));
   }
+
+  /** Food and rest: two quiet rings that only speak up when they are low. */
+  needs(dt, b) {
+    const V = this.g.survival || {}, n = this.n, one = (o, v, w1, w2) => { v = clamp(num(v, 100) / 100); setArc(o.firstElementChild, v); const l = v < 0.15 ? 2 : v < 0.35 ? 1 : 0; cls(o, 'low', l > 0); cls(o, 'bad', l > 1); text(o.lastElementChild, l > 1 ? w2 : l ? w1 : ''); }; one(n.food, V.food, 'Hungry', 'Very hungry'); one(n.rest, V.rest, 'Tired', 'Very tired');
+    const T = b ? 'gauntlet' : V.tool || 'gauntlet', W = TOOL[T] || TOOL.gauntlet; if (T !== this.toolNow) { const first = this.toolNow === undefined; this.toolNow = T; html(n.toolIn, icon(W[0])); text(n.toolW, W[1]); this.toolT = first ? 0 : 3.2; if (!first) restart(n.tool, 'pop'); } this.toolT = Math.max(0, (this.toolT || 0) - dt); cls(n.tool, 'off', !!b || (T === 'gauntlet' && this.toolT <= 0)); cls(n.tool, 'said', this.toolT > 0);
+    let a = ''; if (T === 'bow') a = V.arrow ? this.S.count(V.arrow) : V.arrows ?? V.ammo ?? this.sum(/arrow/); else if (T === 'rod') a = V.bait && typeof V.bait === 'string' ? this.S.count(V.bait) : typeof V.bait === 'number' ? V.bait : this.sum(/bait|worm|grub|lure/) || ''; if (a && typeof a === 'object') a = num(a.n ?? a.count); text(n.ammo, a === '' ? '' : String(a)); cls(n.tool, 'empty', a === 0);
+  }
+  /** What the class of your creature can do in the open world. */
+  power(dt) { const { g, n } = this, w = g.combat?.inFight || g.arena?.match ? null : g.extras?.powers?.now; cls(n.pow, 'off', !w); if (!w) { this.pw = null; return; } if (this.pw !== w.id) { this.pw = w.id; this.pwT = 4; n.powM.dataset.cls = w.cls; html(n.powIn, icon(has(w.icon) ? w.icon : 'c-' + w.cls)); text(n.powW, w.name); } this.pwT = Math.max(0, this.pwT - dt); cls(n.pow, 'said', this.pwT > 0); cls(n.pow, 'side', !n.tool._c?.off); const on = num(w.on), k = on > 0 ? on : num(w.ready, 1); cls(n.pow, 'busy', on <= 0 && k < 1); cls(n.pow, 'on', on > 0); setArc(n.powA, on > 0 || k < 1 ? k : 0); }
+  sum(q) { const I = this.S.items; let n = 0; for (const k in I) if (q.test(k)) n += this.S.count(k); return n; }
 
   // ---------- attacks ----------
   kit(a) {
@@ -72,6 +87,8 @@ export class Hud {
       cls(o.m, 'none', !r); cls(o.m, 'active', (R.active | 0) === i); if (!r) { setArc(o.life, 0); setArc(o.fuel, 0); html(o.need, ''); continue; } const a = S.ringOut() === r ? S.partner : null, hp = a ? S.life(a) : num(r.hp, 1); setArc(o.life, hp); setArc(o.fuel, a ? S.energy(a) : 1); cls(o.m, 'out', !!a); cls(o.m, 'tired', hp <= 0.02); cls(o.life, 'low', hp < 0.3);
       const m = S.mood(r), s = hp <= 0.02 ? 'rest' : num(r.hunger) > 60 ? 'hunger' : num(r.rest, 100) < 25 ? 'rest' : m === 'joyful' ? 'heart' : ''; if (o.need._m !== s) { o.need._m = s; html(o.need, s ? icon(s) : ''); data(o.need, 'm', s || null); }
     }
+    const H = g.combat?.hud, T = H?.team, fight = !!g.combat?.inFight && !!any; cls(n.chain, 'fight', fight); const wait = num(H?.swapWait ?? g.combat?.team?.cool), whole = this.sw = wait > (this.sw || 0) ? wait : wait <= 0 ? 0 : this.sw;
+    for (let i = 0; i < 3; i++) { const o = this.slots[i], q = fight ? T?.[i] : null, own = q && q.uid; cls(o.m, 'down', !!own && !!q.down); cls(o.m, 'later', fight && !!own && !q.out && !q.down && wait > 0.05); setArc(o.turn, fight && own && !q.out && whole > 0 ? wait / whole : 0); if (own) { setArc(o.life, q.hp); setArc(o.fuel, num(q.energy) / 100); } const hint = own && !q.out && q.can && q.hint ? q.hint : ''; cls(o.m, 'hint', !!hint); if (hint) text(o.rx, hint); }
     const cur = S.slot(R.active | 0), worn = R.worn && R.worn === cur, out = R.companion && R.companionRing === cur, busy = !cur; const d = n.does.children; text(d[0].lastChild, out ? 'Call back' : 'Call'); text(d[1].lastChild, worn ? 'Take off' : 'Wear'); cls(d[0], 'dim', busy || !!worn); cls(d[1], 'dim', busy); cls(d[2], 'dim', !(S.slot(0) && (S.slot(1) || S.slot(2))) && !(S.slot(1) && S.slot(2)));
   }
 
@@ -95,11 +112,13 @@ export class Hud {
   }
 
   // ---------- prompts and messages ----------
-  prompt(t, key = 'interact') { const n = this.n.ask; if (!t) { if (this.asked) { this.asked = null; n.classList.remove('on'); } return; } const k = t + key; if (this.asked === k) return; this.asked = k; n.innerHTML = `<span class="key big" data-key="${esc(key)}">${this.ui.keys.cap(key)}</span><span>${esc(t)}</span>`; restart(n, 'on'); }
+  prompt(t, key = 'interact') { const n = this.n.ask; if (!t) { if (this.asked) { this.asked = null; n.classList.remove('on'); } return; } const k = t + key; if (this.asked === k) return; this.asked = k; this.askKey = key; n.innerHTML = `<span class="key big" data-key="${esc(key)}">${this.ui.keys.cap(key)}</span><span>${esc(t)}</span>`; restart(n, 'on'); }
+  /** Something went into the bag. */
+  got(id, n, it) { if (it.kind === 'money') { this.toast(n === 1 ? '1 washer' : `${n} washers`, { pic: thing(id, it) }); return; } const k = 'got:' + id, same = this.toasts.find((q) => q.k === k); if (same) { same.have += n; same.end = this.ui.time + 3; html($(same.el, '.x'), `× ${same.have}`); restart(same.el, 'again'); return; } this.toast(it.name, { pic: thing(id, it), k, have: n }); if (n > 1) html($(this.toasts[this.toasts.length - 1].el, '.x'), `× ${n}`); }
   toast(t, o = {}) {
     if (!t) return; t = String(t); const box = this.n.tell, same = this.toasts.find((q) => q.t === t); if (same) { same.end = this.ui.time + 3.6; same.n++; html($(same.el, '.x'), same.n > 1 ? `× ${same.n}` : ''); restart(same.el, 'again'); return; }
     const c = o.cls || (o.id && this.S.cls(o.id)) || 'none', pic = o.id ? medal(c, this.ui.face(o.id)) : medal(c, o.icon && has(o.icon) ? icon(o.icon) : typeof o.icon === 'string' && o.icon.startsWith('data:') ? `<img alt="" src="${o.icon}">` : icon({ good: 'check', great: 'crown', warn: 'info', lore: 'story' }[o.kind] || 'spark'));
-    const e = el(`<div class="toast k-${o.kind || 'info'}">${pic}<p>${esc(t)}<span class="x"></span></p></div>`); box.append(e); const q = { t, el: e, n: 1, end: this.ui.time + (o.time || Math.min(6.5, 2.8 + t.length * 0.035)) }; this.toasts.push(q); while (this.toasts.length > 4) this.drop(this.toasts[0]); requestAnimationFrame(() => e.classList.add('on'));
+    const e = el(`<div class="toast k-${o.kind || 'info'}">${o.pic ? `<span class="t-pic">${o.pic}</span>` : pic}<p>${esc(t)}<span class="x"></span></p></div>`); box.append(e); const q = { t, el: e, n: 1, k: o.k, have: o.have || 1, end: this.ui.time + (o.time || Math.min(6.5, 2.8 + t.length * 0.035)) }; this.toasts.push(q); while (this.toasts.length > 4) this.drop(this.toasts[0]); requestAnimationFrame(() => e.classList.add('on'));
   }
   drop(q) { const i = this.toasts.indexOf(q); if (i < 0) return; this.toasts.splice(i, 1); q.el.classList.add('gone'); setTimeout(() => q.el.remove(), 420); }
   age() { const t = this.ui.time; for (let i = this.toasts.length - 1; i >= 0; i--) if (t > this.toasts[i].end) this.drop(this.toasts[i]); if (this.loreEnd && t > this.loreEnd) { this.loreEnd = 0; this.n.lore.classList.remove('on'); } }

@@ -47,7 +47,7 @@ export function drop(j, r, o = {}) { j.lathe([[0.0001, -r], [r * 0.5, -r * 0.86]
 /** thin wire ring, any size, lying in the XY plane */
 export const hoop = (j, R, r, o = {}) => j.tube(arc(R, 0, TAU), { closed: true, r, n: Math.max(16, Math.round(R * 48)), k: 8, ...o });
 /** strands wound round each other along a path */
-export function rope(j, f, o = {}) { const m = o.strands || 3, tw = o.turns || 8, R = o.R || 0.05, d = 1e-3; for (let k = 0; k < m; k++) j.tube((t) => { const p = f(t), a = f((t + 1 - d) % 1), b = f((t + d) % 1), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, ph = t * tw * TAU + (k / m) * TAU, c = cos(ph) * R, s = sin(ph) * R * (o.flat ?? 1); return [p[0] + (dy / l) * c, p[1] - (dx / l) * c, p[2] + s]; }, { r: o.r || 0.04, n: o.n || tw * 9, k: o.k || 7, closed: o.closed, s: o.s, c: Array.isArray(o.cs) ? o.cs[k % o.cs.length] : o.c, ...(o.ss ? { s: o.ss[k % o.ss.length] } : null), ...o.x }); }
+export function rope(j, f, o = {}) { const m = o.strands || 3, tw = o.turns || 8, R = o.R || 0.05, d = 1e-3; for (let k = 0; k < m; k++) j.tube((t) => { const p = f(t), a = f(o.closed ? (t + 1 - d) % 1 : Math.max(0, t - d)), b = f(o.closed ? (t + d) % 1 : Math.min(1, t + d)), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, ph = t * tw * TAU + (k / m) * TAU, c = cos(ph) * R, s = sin(ph) * R * (o.flat ?? 1); return [p[0] + (dy / l) * c, p[1] - (dx / l) * c, p[2] + s]; }, { r: o.r || 0.04, n: o.n || tw * 9, k: o.k || 7, closed: o.closed, f: 0, s: o.s, c: Array.isArray(o.cs) ? o.cs[k % o.cs.length] : o.c, ...(o.ss ? { s: o.ss[k % o.ss.length] } : null), ...o.x }); }
 
 // ---------- heads ----------
 /** two eyes at (±x, y, z). look = turn outwards */
@@ -64,3 +64,11 @@ export function coat(j, o = {}) {
 }
 /** scale the crest about the point where it meets the band */
 export const crest = (j, k, fn) => j.in(M().t(0, 1, 0).s(k).t(0, -1, 0), fn);
+/** whale tail: two blades leaning apart, root at the origin */
+export function flukes(j, L, W, o = {}) { j.mirror(() => j.in(M().rz(-(o.out ?? 0.55)), () => j.blade({ L, W, T: o.T ?? 0.035, prof: o.prof || 'spear', sweep: o.sweep ?? 0.9, bend: o.bend ?? 0.15, shift: (u) => 0.35 * u * (1 - u), s: o.s || S.enamel, c: o.c, v: 0, n: 12, k: 10 }))); }
+/** little white bubbles of foam round a spot */
+export function foam(j, n, spread, r, o = {}) { for (let i = 0; i < n; i++) j.bead([j.rnd(-1, 1) * spread[0], j.rnd(-1, 1) * spread[1], j.rnd(-1, 1) * (spread[2] || 0.06)], r * j.rnd(0.45, 1.1), { s: i % 3 ? S.cloud : S.glass, n: 5, k: 7, ...o }); }
+/** branching coral or roots */
+export function coral(j, L, r, o = {}) { const grow = (m, l, rr, d) => { j.in(m, () => { const b = j.rnd(-0.25, 0.25) * l; const f = curve([[0, 0, 0], [b * 0.4, l * 0.5, j.rnd(-0.05, 0.05)], [b, l, j.rnd(-0.06, 0.06)]]); j.tube(f, { r: (t) => rr * lerp(1, 0.72, t), n: 6, k: 7, s: S.enamel, v: 0, rough: 0.4, ...o, c: o.c || ['#ff6f6a', '#ffb9ae'] }); if (d > 0) { const e = f(1), m2 = f(0.6); grow(M().t(...e).rz(j.rnd(0.25, 0.6)), l * 0.68, rr * 0.7, d - 1); grow(M().t(...e).rz(-j.rnd(0.25, 0.6)), l * 0.68, rr * 0.7, d - 1); if (d > 1) grow(M().t(...m2).rz(j.r() < 0.5 ? 0.9 : -0.9).rx(j.rnd(-0.4, 0.4)), l * 0.55, rr * 0.6, d - 2); } }); }; grow(M(), L * 0.45, r, o.depth ?? 2); }
+/** whorls of a band made of separate blocks. fn(i,a) is called at each place */
+export function blocks(j, n, o = {}) { const R = o.R || 0.89, w = o.w || 0.13, t = o.t || 0.105, a0 = o.a0 ?? TOP, a1 = o.a1 ?? TOP + TAU, st = (a1 - a0) / n, gap = o.gap ?? 0.012; for (let i = 0; i < n; i++) { const a = a0 + st * (i + 0.5), h = st / 2 - gap, k = o.jit ? 1 + j.rnd(-o.jit, o.jit) : 1; j.band({ a0: a - h, a1: a + h, n: o.seg || 7, w: w * k, t: t * (o.jit ? 1 + j.rnd(-o.jit, o.jit) : 1), R: R + (o.jit ? j.rnd(-o.jit, o.jit) * 0.1 : 0), sq: o.sq || 6, dome: o.dome ?? 0.12, tip: o.tip ?? 0.12, k: 14, s: o.s || S.stone, ...o.x, c: typeof o.c === 'function' ? o.c(i, (i + 0.5) / n) : o.c }); } }

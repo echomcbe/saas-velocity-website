@@ -1,8 +1,8 @@
 // Graphics tiers. rt = steps in the ray-traced water reflections, rays = steps in the volumetric light.
 export const TIERS = {
-  low: { name: 'low', height: 1024, clip: 64, clipS: 1.1, seaClip: 48, seaS: 1.6, seaLevels: 6, sky: 768, clouds: 10, shadow: 1024, shadowExt: 46, trace: 384, rt: 0, ao: 0, rays: 0, msaa: 0, sharp: 0, grass: 9000, grassR: 26, trees: 0.5, treeDist: 380, dpr: 1.0, minDpr: 0.55, parts: 1200 },
-  medium: { name: 'medium', height: 1024, clip: 96, clipS: 0.8, seaClip: 64, seaS: 1.2, seaLevels: 7, sky: 1152, clouds: 16, shadow: 2048, shadowExt: 60, trace: 512, rt: 22, ao: 5, rays: 8, msaa: 2, sharp: 1, grass: 34000, grassR: 42, trees: 0.8, treeDist: 620, dpr: 1.25, minDpr: 0.6, parts: 2400 },
-  high: { name: 'high', height: 2048, clip: 128, clipS: 0.62, seaClip: 96, seaS: 0.9, seaLevels: 7, sky: 1536, clouds: 26, shadow: 4096, shadowExt: 78, trace: 1024, rt: 48, ao: 9, rays: 18, msaa: 4, sharp: 1, grass: 90000, grassR: 62, trees: 1, treeDist: 950, dpr: 1.5, minDpr: 0.7, parts: 4000 },
+  low: { name: 'low', patch: 24, lodK: 1.7, tex: 256, envSize: 0, seaClip: 48, seaS: 1.6, seaLevels: 10, sky: 768, clouds: 10, shadow: 1024, shadowExt: 46, trace: 512, rt: 0, ao: 0, rays: 0, msaa: 0, sharp: 0, grass: 9000, grassR: 26, trees: 0.5, treeDist: 420, dpr: 1.0, minDpr: 0.55, parts: 700 },
+  medium: { name: 'medium', patch: 32, lodK: 2.2, tex: 512, envSize: 64, seaClip: 64, seaS: 1.2, seaLevels: 10, sky: 1152, clouds: 16, shadow: 2048, shadowExt: 60, trace: 1024, rt: 20, ao: 5, rays: 8, msaa: 2, sharp: 1, grass: 34000, grassR: 42, trees: 0.8, treeDist: 700, dpr: 1.25, minDpr: 0.6, parts: 1500 },
+  high: { name: 'high', patch: 48, lodK: 2.3, tex: 512, envSize: 128, seaClip: 96, seaS: 0.9, seaLevels: 10, sky: 1536, clouds: 26, shadow: 4096, shadowExt: 78, trace: 1536, rt: 40, ao: 9, rays: 16, msaa: 4, sharp: 1, grass: 90000, grassR: 62, trees: 1, treeDist: 1000, dpr: 1.5, minDpr: 0.7, parts: 2800 },
 };
 export function detect() {
   let s = null; try { s = localStorage.getItem('rw-quality'); } catch (e) { /* storage blocked */ }

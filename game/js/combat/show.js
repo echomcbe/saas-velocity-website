@@ -1,0 +1,54 @@
+// What a fight looks and sounds like, and its clock: every call into fx and audio, hit-stop, slow moments and short camera moves. Mixed into class Combat. Nothing here changes who wins.
+import * as THREE from 'three';
+import { clamp, smooth } from '../util.js';
+import { FEEL } from './moves.js';
+
+const V = new THREE.Vector3(), W = new THREE.Vector3(), U = new THREE.Vector3(), Q = new THREE.Quaternion(), M4 = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0), PLAIN = { stop: 1, shake: 1, walk: 0.4 };
+const stopper = (s) => (typeof s === 'function' ? s : typeof s?.stop === 'function' ? () => s.stop() : null);
+
+export const Show = {
+  /** Attacks of the other side are drawn on the ground; those of your own side are not. */
+  shows(a) { return a.team !== 'player' && !!a.fight?.r.tell; },
+  warn(A) {
+    const t = A.K.tele?.(A); if (!t) return; const left = Math.max(0.12, (A.w - A.t) / A.rate / A.f.rage), yaw = Math.atan2(A.dir.x, A.dir.z), fwd = t.fwd || 0, p = new THREE.Vector3(A.actor.pos.x + A.dir.x * fwd, A.actor.pos.y, A.actor.pos.z + A.dir.z * fwd);
+    A.zone = this.zone(A.actor.team, { shape: t.shape, x: p.x, z: p.z, y: p.y, yaw, radius: t.radius, length: t.length || 0, angle: t.angle || 0, left: left + (A.K.moving || A.move.kind === 'beam' ? A.act : 0.08), by: A.actor, hard: A.K.hard }); if (!this.shows(A.actor)) return;
+    A.warnStop = stopper(this.g.fx?.telegraph?.(t.shape, { pos: p, yaw, radius: t.radius, length: t.length, width: t.shape === 'line' ? t.radius * 2 : 0, angle: t.angle, time: left, cls: A.cls, soft: A.K.soft, hard: A.K.hard, actor: A.actor })); this.g.bus.emit('warn', { actor: A.actor, move: A.move, hard: !!A.K.hard, time: left }); if (A.K.hard) this.sound('warn_hard', A.actor);
+  },
+  windLook(A) { if (A.basic || A.K.quiet) return; A.windStop = stopper(this.g.fx?.windup?.(A.actor, { cls: A.cls, kind: A.move.kind, time: A.w / A.rate, power: A.move.power, finisher: A.finisher })); },
+  /** The charge is complete: a clear flash and sound, the best moment to let go. */
+  full(a) { this.sound('charge_full', a); this.g.fx?.burst?.(this.chest(a, W), { cls: this.clsOf(a), size: 0.9, power: 0.5, ground: false }); this.g.fx?.shockwave?.(a.pos, { cls: this.clsOf(a), radius: 2 + (a.radius || 0.5), wall: false }); },
+  castLook(A) { const s = A.step; if (A.K.quiet) return; if (s) { this.look(s.ring ? 'slam' : s.gust ? 'wave' : s.shot ? 'bolt' : s.anim === 'bite' ? 'bite' : 'slash', A, { side: s.side, small: true, radius: s.ring || s.len + A.radius }); return; } this.sound('cast_' + A.move.kind, A.actor); this.sound('cast_' + A.cls, A.actor, 0.7); this.look(A.move.kind, A, {}); },
+  look(kind, A, x) { const K = A.K, a = A.actor; this.g.fx?.cast?.(kind, A.cls, { actor: a, target: A.target, dir: A.dir, power: A.move.power, range: A.move.range, radius: K.R?.(A) || (kind === 'wave' ? clamp(A.move.range || 14, 8, 20) : 0), length: K.len?.(A), angle: (K.half || 0.9) * 2, time: A.act, speed: kind === 'wave' ? (A.wild ? 13 : 19) : 0, finisher: A.finisher, scale: A.big && !A.finisher ? 1.3 : 1, combat: true, ...x }); },
+  flyLook(P, o) { return this.driven(this.g.fx?.projectile?.({ from: P.pos, dir: P.dir, speed: P.speed, cls: P.cls, size: o.size || 1, look: o.look, driven: true, body: P })); },
+  orbLook(A, X) { X.pos.copy(A.actor.pos); return this.driven(this.g.fx?.projectile?.({ from: X.pos, dir: A.dir, speed: 0, cls: A.cls, size: 0.6, look: 'orb', driven: true, body: X })); },
+  /** A flying light that combat moves itself. */
+  driven(v) { if (!v || typeof v !== 'object') return null; if (v.set && v.stop) return v; return { set: (p, d) => { v.pos?.copy(p); if (d) v.dir?.copy(d); }, stop: (hit) => (hit ? v.hit?.() : v.kill?.()) }; },
+  dropLook(A, p, o) { this.g.fx?.drop?.(p, { cls: A.cls, time: o.delay, radius: o.r }); },
+  landLook(A, p, o) { this.g.fx?.burst?.(W.set(p.x, p.y + 0.4, p.z), { cls: A.cls, size: o.r * 0.8, power: 0.9 }); this.g.fx?.shockwave?.(p, { cls: A.cls, radius: o.r }); this.sound('impact_' + A.cls, { pos: p }, 0.6); },
+  crack(A, p, r) { this.g.fx?.shockwave?.(p, { cls: A.cls, radius: r }); this.g.fx?.decal?.(p, { cls: A.cls, radius: r * 0.8, time: 4 }); this.shake(0.3, 0.25); this.sound('slam', A.actor); },
+  trapLook(A, p, o) { return stopper(this.g.fx?.decal?.(p, { cls: A.cls, radius: o.r, time: o.life, kind: 'trap' })); },
+  poolLook(A, p, o) { return stopper(this.g.fx?.decal?.(p, { cls: A.cls, radius: o.r, time: o.life, kind: 'pool' })); },
+  trail(a, cls, width, time) { return a.root ? stopper(this.g.fx?.trail?.(a.root, { cls, width: width * 0.42, time })) : null; },
+  reactLook(re, from, to) { const f = this.g.fx, a = MARK[re.on], b = re.by === 'heavy' ? this.clsOf(from) : re.by; if (f?.reaction) f.reaction(a, b, to, { name: re.name }); else { f?.burst?.(this.chest(to, W), { cls: b, size: 2.2, power: 1.3 }); f?.shockwave?.(to.pos, { cls: a, radius: 3.5 }); } this.sound('reaction', to); this.sound('reaction_' + re.id, to, 0.8); if (from?.team === 'player' || to.team === 'player') { this.hitstop(0.11); this.slow(0.5, 0.22); this.shake(0.35, 0.3); } },
+  point(to, kx = 0, kz = 0, out) { this.chest(to, out); const r = (to.radius || 0.5) * 0.7; out.x -= kx * r; out.z -= kz * r; return out; },
+  number(a, text, kind) { if (!this.g.fx?.number) return; this.chest(a, W); W.y += (a.height || 1.6) * 0.45 + (typeof text === 'string' && !(+text >= 0) ? 0.55 : 0); /* words float above the figures */ this.g.fx.number(W, text, { kind, actor: a }); },
+  sound(name, a, gain = 1) { this.g.audio?.play?.(name, a?.pos ? { pos: a.pos, gain } : { gain }); },
+  play(a, name, o) { try { return a.play?.(name, o) || 0; } catch (e) { return 0; } },
+  shake(n, t) { this.g.fx?.shake?.(n, t); },
+  feel(a) { return FEEL[a?.fight?.style] || PLAIN; },
+  showHit(to, o, n, mine, hurts) {
+    const p = this.point(to, o.kx, o.kz, W), k = o.finisher ? 2.2 : o.heavy || o.crit ? 1.35 : 0.85; if (!o.dot) this.g.fx?.burst?.(p, { cls: o.cls || 'light', size: k * (o.tick ? 0.5 : 1), power: o.tick ? 0.4 : o.heavy ? 1.2 : 0.8 });
+    if (n > 0) this.number(to, n, hurts ? 'hurt' : o.crit ? 'crit' : o.eff > 1.2 ? 'strong' : o.eff < 0.8 ? 'weak' : o.dot ? 'dot' : 'hit'); if (o.word && !o.react) this.number(to, o.word, o.word === 'Counter' ? 'perfect' : 'react');
+    if (o.dot) return; this.sound(o.tick ? 'hit_tick' : o.heavy || o.crit ? 'hit_heavy' : 'hit', to, hurts || mine ? 1 : 0.5); if (o.cls && !o.tick) this.sound('impact_' + o.cls, to, 0.5); if (o.tick) return;
+    if (mine) { const f = this.feel(o.from); this.hitstop((o.finisher ? 0.14 : o.crit ? 0.085 : o.heavy ? 0.072 : 0.042) * f.stop); if (o.heavy || o.crit || f.shake > 1.5) this.shake((o.finisher ? 0.7 : o.heavy ? 0.24 : 0.16) * f.shake, 0.2); } else if (hurts) { this.hitstop(o.heavy ? 0.08 : 0.05); this.shake(o.heavy ? 0.5 : 0.25, 0.25); }
+  },
+
+  // ======== time: hit-stop and slow moments ========
+  hitstop(t) { this.stopT = Math.max(this.stopT, Math.min(0.15, t)); },
+  slow(k, t) { if (this.g.settings?.v.reducedMotion) t *= 0.5; if (this.slowT <= 0 || k <= this.slowK) { this.slowK = k; this.slowT = Math.max(this.slowT, t); } },
+  clock() { const g = this.g, raw = Math.min(0.05, g.dt || 0); if (this.stopT > 0) this.stopT -= raw; else if (this.slowT > 0) this.slowT -= raw; const want = this.stopT > 0 ? 0.03 : this.slowT > 0 ? this.slowK + (1 - this.slowK) * smooth(0.14, 0, this.slowT) : 1; if (want < 1) { g.timeScale = want; this.mine = true; } else if (this.mine) { g.timeScale = 1; this.mine = false; } },
+  /** A short camera moment over the normal camera. fn(k 0..1, posOut, lookOut); blends in and out. o.lock keeps the player from acting. */
+  camera(time, fn, o = {}) { if (this.g.settings?.v.reducedMotion && !o.always) { this.cine = { t: 0, time, fn: null, lock: o.lock, in: 0.01, out: 0.01 }; return; } this.cine = { t: 0, time, fn, lock: o.lock, in: o.in ?? 0.35, out: o.out ?? 0.55 }; },
+  cinema() { const c = this.cine; if (!c) return; c.t += Math.min(0.05, this.g.dt); if (c.t >= c.time) { this.cine = null; return; } if (!c.fn) return; const cam = this.g.camera; c.fn(clamp(c.t / c.time), V, U); const w = smooth(0, c.in, c.t) * smooth(0, c.out, c.time - c.t); V.y = Math.max(V.y, this.g.world.heightAt(V.x, V.z) + 0.6); M4.lookAt(V, U, UP); Q.setFromRotationMatrix(M4); cam.position.lerp(V, w); cam.quaternion.slerp(Q, w); },
+};
+const MARK = { burn: 'fire', soak: 'water', chill: 'ice', freeze: 'ice', crush: 'earth', root: 'leaf', hex: 'magic', lift: 'sky', shock: 'electric', charm: 'fairy', venom: 'poison', shade: 'dark', dazzle: 'light' };

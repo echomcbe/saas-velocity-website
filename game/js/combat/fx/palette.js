@@ -3,7 +3,7 @@ import * as THREE from 'three';
 export const CLASSES = ['fire', 'water', 'ice', 'earth', 'leaf', 'magic', 'sky', 'electric', 'fairy', 'dark', 'light', 'poison'];
 export const IDX = Object.fromEntries(CLASSES.map((c, i) => [c, i]));
 const RAW = {
-  fire: { main: '#ff5410', hot: '#ffc85a', deep: '#a3160a', ink: '#33120e', acc: '#ff8a1e' },
+  fire: { main: '#ff4a0c', hot: '#ffb03a', deep: '#a3160a', ink: '#33120e', acc: '#ff8a1e' },
   water: { main: '#1d8fd6', hot: '#c4f4ff', deep: '#0a4690', ink: '#9fd3e8', acc: '#3fdbe4' },
   ice: { main: '#7ccbf7', hot: '#f0fbff', deep: '#3b7fd0', ink: '#cfe8f7', acc: '#b7acff' },
   earth: { main: '#b0733a', hot: '#ffd592', deep: '#5d4028', ink: '#a98c68', acc: '#e2a45a' },
@@ -12,7 +12,7 @@ const RAW = {
   sky: { main: '#78b6ff', hot: '#f7fbff', deep: '#3d78cf', ink: '#dfeaf6', acc: '#ffeeb0' },
   electric: { main: '#ffbf12', hot: '#fff3b4', deep: '#3a6cff', ink: '#5a6cb0', acc: '#7fd8ff' },
   fairy: { main: '#ff78b8', hot: '#fff0c4', deep: '#c43c8e', ink: '#ffc4e0', acc: '#c8a2ff' },
-  dark: { main: '#4b43bf', hot: '#cdd8ff', deep: '#0c0922', ink: '#151033', acc: '#8f7aff' },
+  dark: { main: '#4433a6', hot: '#d3dcff', deep: '#0b0820', ink: '#151033', acc: '#957cff' },
   light: { main: '#ffb52e', hot: '#fff3cf', deep: '#e07f14', ink: '#fff0c8', acc: '#ffe39a' },
   poison: { main: '#8fcf16', hot: '#e8ff8c', deep: '#521a94', ink: '#7a4fa8', acc: '#b25aff' },
 };

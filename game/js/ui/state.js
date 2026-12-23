@@ -1,7 +1,7 @@
 // Reads the game for the interface. Every other system may be missing, half built or a stand-in: nothing here may throw.
 import { clamp, num, share, cap } from './dom.js';
 
-const EMPTY = [];
+const EMPTY = [], NONE = {};
 export class State {
   constructor(g) { this.g = g; }
   cls(id) { return this.g.data.byId?.[id]?.cls || 'none'; }
@@ -40,11 +40,46 @@ export class State {
   awake(r) { return clamp(num(r.rest, 100) / 100); }
   mood(r) { return typeof r.mood === 'string' ? r.mood : num(r.mood, 80) > 60 ? 'happy' : num(r.mood) > 30 ? 'restless' : 'sad'; }
   stats(d, level, stage) { const s = d?.stats || { hp: 100, atk: 25, def: 14, spd: 7 }, k = 1.035 ** ((level || 1) - 1), q = [0.7, 0.74, 0.87, 1][clamp(stage || 3, 1, 3)]; return { hp: Math.round(s.hp * k * q), atk: Math.round(s.atk * k * q), def: Math.round(s.def * k * q), spd: Math.round(s.spd * 10) / 10 }; }
-  effect(a, b) { const v = this.g.combat?.effect?.(a, b); if (typeof v === 'number') return v; const c = this.classOf(a); return c.strong?.includes(b) ? 1.6 : c.weak?.includes(b) ? 0.5 : 1; }
+  effect(a, b) { const v = this.g.combat?.effect?.(a, b); if (typeof v === 'number') return v; const c = this.classOf(a); return c.strong?.includes(b) ? 1.6 : c.weak?.includes(b) ? 0.6 : 1; }
 
   // ---------- the bag of things ----------
-  get items() { const g = this.g, b = g.story?.items || g.story?.bag || g.people?.bag || g.rings?.items || {}; return Array.isArray(b) ? Object.fromEntries(b.map((i) => [i.id, i.n ?? i.count ?? 1])) : b; }
-  item(id) { return this.g.data.items?.[id] || null; }
+  get items() {
+    const g = this.g; let b = g.story?.bag || g.story?.items || g.people?.bag || g.rings?.items; if (!b) return NONE; b = b.items || b.things || b.all || b; if (typeof b === 'function') b = b.call(g.story.bag); if (b instanceof Map) return Object.fromEntries(b); if (Array.isArray(b)) return Object.fromEntries(b.map((i) => [i.id, i.n ?? i.count ?? 1])); return b;
+  }
+  count(id) { const B = this.g.story?.bag; const v = B?.count?.(id) ?? this.items[id]; return num(typeof v === 'object' ? v?.n : v); }
+  /** Everything in the bag as a list, without money. */
+  carried() { const out = []; for (const id of Object.keys(this.items)) { const n = this.count(id); if (n > 0) { const it = this.item(id); if (it && it.kind !== 'money') out.push({ id, n, it }); } } return out; }
+  item(id) {
+    const M = (this.im ||= new Map()); let it = M.get(id); if (it) return it; const D = this.g.data, F = D.food || EMPTY, B = D.buildparts || EMPTY, W = D.wildlife || EMPTY, a = D.items?.[id], dish = F.dishes?.[id], fish = F.fish?.[id] || F.giants?.[id], b = F.goods?.[id] || F.items?.[id] || dish || fish || B.materials?.[id] || W.items?.[id] || W.loot?.[id]; if (!a && !(b?.name)) return this.g.survival?.item?.(id) || null;
+    it = { ...a, ...b }; if (!it.kind || dish || fish) it.kind = dish ? 'meal' : fish ? 'fish' : it.kind || 'thing'; M.set(id, it); return it;
+  }
+  itemName(id) { return this.item(id)?.name || cap(String(id).replace(/_/g, ' ')); }
+  eatable(it) { return !!it && (it.kind === 'food' || it.kind === 'meal' || it.kind === 'drink' || num(it.food) > 0); }
+  /** Words for how something tastes. */
+  tastes(it) { const T = this.g.data.food?.tastes || EMPTY; return [].concat(it?.taste || []).map((c) => ({ cls: c, word: Array.isArray(T[c]) ? T[c][0] : T[c]?.name || '' })).filter((q) => q.word); }
+  buff(b) { if (!b) return null; const id = typeof b === 'string' ? b : b.id, d = this.g.data.food?.buffs?.[id]; return d ? { id, name: d.name, text: d.text, mins: num(b.mins), power: num(b.power, 1) } : null; }
+  /** What the bag has for one line of a recipe: an item, or anything that belongs to a group such as fish. */
+  forNeed(q) { const it = this.item(q); if (it && !this.g.data.food?.groups?.[q]) return this.count(q) > 0 ? [q] : []; const out = []; for (const id of Object.keys(this.items)) if (this.count(id) > 0) { const k = this.item(id), is = k?.is || (k?.kind === 'fish' ? ['fish'] : []); if (is.includes(q)) out.push(id); } return out.sort((a, b) => num(this.item(a).price) - num(this.item(b).price)); }
+  needName(q) { return this.g.data.food?.groups?.[q] || this.itemName(q); }
+  pairs(o) { return Array.isArray(o) ? o.map((q) => (typeof q === 'string' ? [q, 1] : Array.isArray(q) ? q : [q.id || q.item, num(q.n ?? q.count, 1)])) : Object.entries(o || {}).map(([k, v]) => [k, num(typeof v === 'object' ? v?.n : v, 1)]); }
+
+  // ---------- cooking, wildlife, building ----------
+  recipes() {
+    const F = this.g.data.food || EMPTY, V = this.g.survival || EMPTY, src = V.dishes || F.dishes || V.recipes || F.recipes || EMPTY, L = Array.isArray(src) ? src : Object.entries(src).map(([id, r]) => ({ id, ...r })), K = V.known || V.knows || V.book || null, count = {};
+    return L.filter((r) => r && (r.name || r.makes)).map((r) => { const kn = typeof K === 'function' ? K.call(V, r.id) : K instanceof Set || K instanceof Map ? K.has(r.id) : Array.isArray(K) ? K.includes(r.id) : K ? K[r.id] : r.known ?? !!this.ui?.cooked?.[r.id], needs = {}; for (const q of [].concat(r.need || r.needs || r.ingredients || [])) if (typeof q === 'string') needs[q] = (needs[q] || 0) + 1; const list = Object.keys(needs).length ? Object.entries(needs) : this.pairs(r.needs || r.ingredients), W = F.ways?.[r.way] || EMPTY; void count;
+      return { id: r.id, name: r.name, made: r.makes || r.id, it: { ...(this.item(r.makes || r.id) || r) }, needs: list, text: r.text || '', region: r.region || '', known: !!kn, food: num(r.food), rest: num(r.rest), heal: num(r.heal), buff: this.buff(r.buff), way: r.way || 'pot', verb: W.verb || 'Stir', beats: num(W.beats, 3), at: W.name || '', wants: W.needs || '', drink: !!r.drink, raw: r }; });
+  }
+  /** Which of these can be made with what is in the bag, and with what: null or a list of item ids. */
+  canCook(r) { const used = {}, out = []; for (const [q, n] of r.needs) for (let i = 0; i < n; i++) { const id = this.forNeed(q).find((k) => this.count(k) - (used[k] || 0) > 0); if (!id) return null; used[id] = (used[id] || 0) + 1; out.push(id); } return out; }
+  wild() {
+    if (this.wl && this.wg === this.g.data.wildlife) return this.wl; const F = this.g.data.food || EMPTY, W = (this.wg = this.g.data.wildlife) || {}, L = (this.wl = []); for (const [id, k] of Object.entries(F.fish || EMPTY)) L.push({ id, name: k.name, fish: true, text: k.text, where: k.regions, waters: k.swims, hours: k.hours, weather: k.weather, size: k.cm, unit: 'cm', bait: k.bait, look: k.look, rare: num(k.rare, 1), raw: k });
+    for (const [id, k] of Object.entries(F.giants || EMPTY)) L.push({ id, name: k.name, fish: true, giant: true, text: k.text, hint: k.hint, where: [].concat(k.region || []), hours: k.hours, size: k.cm, unit: 'cm', bait: [].concat(k.bait || []), look: F.fish?.[k.of]?.look, raw: k });
+    const src = W.kinds || W.animals || W.game || W, list = Array.isArray(src) ? src : Object.entries(src).map(([id, k]) => (k && typeof k === 'object' ? { id, ...k } : null)); for (const k of list) if (k?.name && k.id) L.push({ id: k.id, name: k.name, fish: false, text: k.text || k.story || k.about || '', where: Array.isArray(k.regions || k.where) ? k.regions || k.where : Object.keys(k.regions || k.where || {}), hours: k.hours, size: k.kg || k.size || k.weight, unit: k.kg || k.weight ? 'kg' : 'cm', tint: k.color || k.colors?.[0] || k.tint, loot: k.loot, tip: k.hint || k.tip || k.how || '', hint: '', raw: k }); return L;
+  }
+  caught(id) { const V = this.g.survival || {}, R = V.records?.[id] || this.g.wildlife?.records?.[id] || this.ui?.caught?.[id]; return R ? { n: num(R.n ?? R.count, 1), best: num(R.best ?? R.size ?? R.max) } : null; }
+  parts() {
+    const B = this.g.data.buildparts || {}, src = B.parts || this.g.building?.parts || B, L = Array.isArray(src) ? src : Object.entries(src).map(([id, p]) => ({ id, ...p })); return L.filter((p) => p && p.name && (p.cost || p.needs || p.cat || p.group)).map((p) => ({ id: p.id, name: p.name, cat: p.cat || p.category || p.group || p.kind || 'other', cost: this.pairs(p.cost || p.needs), text: p.text || '', icon: p.icon, locked: p.locked || (this.g.building?.canUse ? !this.g.building.canUse(p.id) : false), raw: p }));
+  }
 
   // ---------- quests ----------
   quests() {

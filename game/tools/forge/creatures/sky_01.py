@@ -1,4 +1,4 @@
-"""SKY 1. AQUILOR, the storm eagle: a king touching down from the high wind, and he wears the whole sky.
+"""SKY 1. STRATALON, the storm eagle: a king touching down from the high wind, and he wears the whole sky.
 
 One idea: a sea-eagle-sized king who nests on the highest cliffs, rides the wind that rises along them, and has just landed, wings still high, weight coming onto his feet.
 Real animal: white head and tail, flat fierce brow, deep hooked beak, plank-broad wings with splayed finger feathers, feathered trousers over huge yellow feet. Exaggerated: the wings and their fingers.
@@ -25,6 +25,11 @@ def along(m): return np.r_[np.linspace(0, .84, m - 3), .92, .97, 1.]   # finer s
 class Eagle(Beast):
     """Feathers as fine sheets: free ones for wing and tail, hugging ones that lie on the body."""
     hugs = []
+    def _eyes(s, iris, one, **k):
+        """The drawn eye, laid over the brow skin at its rim, so that its outline is never nibbled."""
+        o = super()._eyes(iris, one, **k); A = s.b.arrays(); n = len(o['v']) // 2; d = s.dec[0]['d']; p = o['v'][:n].copy(); q = p.copy()
+        for _ in range(8): q += d * np.clip(.0030 - field(A, q), 0, .01)[:, None]
+        m = ((q - p) @ d).reshape(37, 49); m = np.maximum(m, gaussian_filter(m, 1.2)); q = p + d * m.reshape(-1, 1); o['v'] = np.vstack([q, q * V(-1, 1, 1)]); return o
     def _pal(s, p, t, x, P, N, wob=0.):
         c, h, r, e = super()._pal(p, t, x, P, N, wob)
         if p.get('vane'): k = np.floor((t - x * .26) * p['vane']); q = np.sin(k * 12.9898 + 4.1) * 43758.5453; c = c * (1 + .20 * (q - np.floor(q) - .5))[:, None]; hm = .0006 * (q - np.floor(q)); h = h + hm * (p['vane'] > 40)
@@ -35,7 +40,7 @@ class Eagle(Beast):
         if p.get('under'): c = c * (1 - p['under'] * smooth(.45, .05, t))[:, None]
         if p.get('tip'): c = mix(c, hexc(p['tip'][0]), smooth(p['tip'][1], p['tip'][1] + .05, t + (p['tip'][2] if len(p['tip']) > 2 else .05) * x * x))
         if p.get('horn'):  # beak: soft yellow cere, a darker hook, a dark nostril slit
-            q = s.hp(P); ax = np.abs(q[:, 0]); y, z = q[:, 1], q[:, 2]; up_ = y > -.050 - .10 * np.maximum(z - .24, 0); cz = z - .262 + .16 * (y - .02); ce = smooth(.004, -.004, cz) * up_; tp = np.clip((z - .262) / .145 + np.maximum(.03 - y, 0) * 3.2 * (z > .335), 0, 1.6)
+            q = s.hp(P); ax = np.abs(q[:, 0]); y, z = q[:, 1], q[:, 2]; up_ = y > -.050 - .10 * np.maximum(z - .24, 0); cz = z - .262 + .16 * (y - .02); ce = smooth(.004, -.004, cz) * up_; tp = np.clip((z - .262) / .145 + np.maximum(.03 - y, 0) * 3.2 * smooth(.300, .365, z), 0, 1.6)
             c = ramp(['#ffc53c', '#f7a823', '#c9721b', '#5b3318', '#24160f'], tp / 1.25) * (1 + .10 * np.sin(z * 230 + y * 90) * smooth(.2, .5, tp))[:, None]; c = mix(c, hexc('#ffd24e'), ce); c = c * (1 - .45 * np.exp(-(cz / .0045) ** 2) * up_)[:, None]; h = h - .0012 * np.exp(-(cz / .004) ** 2) + .0010 * ce
             n_ = np.hypot((z - .236 - .45 * (y - .038)) / .0085, (y - .038) / .020); c = mix(c, hexc('#2c1406'), smooth(1.15, .80, n_) * (ax > .008)); c = c * (1 - .5 * smooth(-.048, -.060, y) * (z < .335) * up_)[:, None]
         return c, h, r, e
@@ -121,29 +126,28 @@ def foot(j, k=1.):
 foot(LEG[3], 1.12)
 # ---- head: flat crown, shelf of a brow, deep eye, cheeks that run into the neck
 e, cc = K._e, K._c
-e('head', (0, .006, -.030), (.150, .124, .195), .05); e('head', (0, .040, .070), (.108, .092, .120), .06); e('head', (.070, -.055, .010), (.085, .085, .120), .06); cc('head', (.034, .084, .180), (.118, .110, .065), .024, .033, .035); cc('head', (.118, .110, .065), (.138, .106, -.060), .033, .020, .035); cc('head', (0, .012, .10), (0, .004, .160), .086, .066, .05); e('jaw', (0, -.072, .090), (.068, .038, .120), .04); cc('head', (.034, -.040, .175), (.100, -.052, .030), .036, .046, .05); b.cut('head', K.h(.174, .014, .172), np.array([.072, .050, .105]) * H, .018 * H)
+e('head', (0, .006, -.030), (.150, .124, .195), .05); e('head', (0, .040, .070), (.108, .092, .120), .06); e('head', (.070, -.055, .010), (.085, .085, .120), .06); cc('head', (.034, .076, .180), (.112, .092, .065), .022, .027, .035); cc('head', (.112, .092, .065), (.132, .094, -.060), .027, .018, .035); cc('head', (0, .012, .10), (0, .004, .160), .086, .066, .05); e('jaw', (0, -.072, .090), (.068, .038, .120), .04); cc('head', (.034, -.040, .175), (.100, -.052, .030), .036, .046, .05); b.cut('head', K.h(.174, .014, .172), np.array([.072, .050, .105]) * H, .018 * H)
 EYES['eagle'] = [(-1.08, -.36), (-.55, -.06), (.05, .14), (.62, .27), (1.08, .34), (1.00, .02), (.54, -.34), (-.12, -.52), (-.74, -.50)]
 K.look('eagle', at=(.108, .024, .128), look=(.74, .0, .68), size=.082, top='#ff8400', low='#ffe45c', slit=.66, tall=.70, tilt=9, lid=0, iris=(.12, -.10, .54)); h = K.h; K.nz = .4; K.freeze()
 # ---- beak: long straight cere, then the hook
 K.loft([(.074, .110), (.086, .190), (.088, .255), (.071, .318), (.028, .372), (-.042, .400), (-.126, .387)], [(-.048, .110), (-.054, .190), (-.055, .258), (-.057, .304), (-.074, .337), (-.098, .359), (-.130, .382)], [.050, .064, .055, .046, .035, .020, .003], 'beak', 'head', ridge=.30, seg=24)
-K.loft([(-.050, .100), (-.056, .185), (-.058, .250), (-.062, .295), (-.074, .325)], [(-.080, .100), (-.088, .185), (-.089, .250), (-.084, .295), (-.078, .327)], [.030, .050, .042, .026, .003], 'beak', 'jaw', n=18, seg=16, ridge=-.30)
-# ---- storm marking: a dark brow of layered feathers over the eye; below it the mark splits like a gust, one arm back to the crest, one hooked down the cheek
-STR = [(.062, .010, .178), (.094, .008, .150), (.124, .008, .100), (.148, .010, .030), (.156, .030, -.050), (.140, .055, -.120)]; HOOK = [(.100, -.020, .135), (.116, -.046, .112), (.130, -.074, .070), (.136, -.092, .015), (.134, -.098, -.035)]
-for i, z in enumerate(np.linspace(.188, -.010, 6)):
-    for a, w in ((.30, .024), (.92, .027)):
-        q = i / 5; p, n = K.hit(h(.040 + .030 * q, .030, z), V(np.sin(a), np.cos(a), 0), .3); K.hug(p, (.42 - .20 * q, .04, -1), n, lerp(.105, .185, q) * H, w * H, 'brow', 'head', 'lance', .004, lerp(.010, .034, q), .30, m=9)
+K.loft([(-.044, .100), (-.049, .185), (-.050, .250), (-.055, .295), (-.072, .325)], [(-.080, .100), (-.088, .185), (-.089, .250), (-.084, .295), (-.078, .327)], [.030, .050, .042, .026, .003], 'beak', 'jaw', n=18, seg=16, ridge=-.30)
+# ---- storm marking: one dark sickle of a brow over the eye, its point streaming into the crest; under it the mark splits like a gust, one arm back, one hooked down the cheek
+STR = [(.062, .010, .178), (.094, .008, .150), (.124, .008, .100), (.148, .010, .030), (.156, .030, -.050), (.140, .055, -.120)]; on = lambda *yz: [tuple((K.hit(h(0, y, z), V(1, 0, 0), .4)[0] - hc) / H) for y, z in yz]   # points on the cheek, given height and depth
+HOOK = on((-.006, .112), (-.042, .108), (-.074, .080), (-.092, .030), (-.088, -.030))
+K.blade([h(.030, .078, .205), h(.084, .097, .142), h(.134, .111, .050), h(.172, .132, -.095), h(.206, .170, -.250)], np.array([.011, .026, .033, .021, .006]) * H, (-.32, 1, .25), .50, 'head', 'brow', n_=12)
 # ---- crown: hackles lie flat on the forehead, then rise into a swept-back crest on the nape, as on an eagle facing the wind
 for r_ in range(9):
     q = r_ / 8; z = lerp(.165, -.075, q)
     for j in range(5):
         a = .27 * (j + .5 * (r_ % 2))
-        if a > (.42 if z > .10 else .60 if z > .02 else 1.3): continue
+        if a > (.42 if z > .10 else .60 if z > .02 else .75): continue
         p, n = K.hit(h(0, 0, z), V(np.sin(a), np.cos(a), 0), .3); mid = a < .03; p[0] *= not mid; K.hug(p, (n[0] * .4, 0, -1), n, lerp(.085, .125, q) * H, lerp(.020, .030, q) * H, 'crown', 'head', 'lance', .003, .006 + .014 * q, .24, mirror=not mid, m=7, nx=3)
-for r_, (z, L_, dy, bd) in enumerate(((-.040, .32, .16, .26), (-.080, .38, .06, .24), (-.115, .41, -.10, .18), (-.145, .38, -.26, .10), (-.168, .32, -.52, .04))):
+for r_, (z, L_, dy, bd) in enumerate(((-.040, .32, .10, .18), (-.080, .38, .02, .18), (-.115, .41, -.12, .16), (-.145, .38, -.26, .10), (-.168, .32, -.52, .04))):
     for j in range(5):
         a = .27 * (j + .5 * (r_ % 2))
         if a > 1.25: continue
-        p, n = K.hit(h(0, 0, z), V(np.sin(a), np.cos(a), -.10 * r_), .3); mid = a < .03; p[0] *= not mid; n = n if not mid else unit(n * V(0, 1, 1)); K.quill(p - n * .012, (n[0] * .42, dy - .10 * a, -1.), n + V(0, .4, 0), L_ * H * (1.06, .88)[(j + r_) % 2] * (1 - .20 * a), .031 * H, 'crest', 'head', 'hackle', bend=bd, side=.05 * (not mid), camber=.45, mirror=not mid, m=10, nx=3)
+        p, n = K.hit(h(0, 0, z), V(np.sin(a), np.cos(a), -.10 * r_), .3); mid = a < .03; p[0] *= not mid; n = n if not mid else unit(n * V(0, 1, 1)); K.quill(p - n * (.012 + .020 * a), (n[0] * .42, dy - .10 * a, -1.), n + V(0, .4, 0), L_ * H * (1.06, .88)[(j + r_) % 2] * (1 - .20 * a), .036 * H, 'crest', 'head', 'hackle', bend=bd, side=.05 * (not mid), camber=.45, mirror=not mid, m=10, nx=3)
 # ---- neck hackles, then the whirl of wind
 nl = catmull([N0 - fw * .02, N1, hc + V(0, .0, -.02)], 60); K.nline = nl
 for i, t in enumerate(np.linspace(.93, .28, 10)):
@@ -175,14 +179,15 @@ def out(G, n, want):
     """Near the shoulder the muscle is thicker than the wing map: lift the feathers until they lie on it."""
     for _ in range(3): G = G + n * np.clip(want[None] - field(FULL, G.reshape(-1, 3)).reshape(G.shape[:2]), 0, .12)[..., None]
     return G
+RISE = pch([0, .48, .66, 1.], [0, 0, .010, .012])   # the rows lift clear of each other over the wrist
 def cover(count, s0, l, w, layer, name, lift=.008, u0=.0, u1=.985, m=8, shift=0., prof='cov'):
     for i in range(count):
         u = lerp(u0, u1, (i + shift) / (count - 1 + shift)); d, n = wdir(u), wn(u); t = along(m); X = np.linspace(-1, 1, 5 if layer < 3 else 3); q = np.cross(d, n); L_ = float(l(u)); a0 = float(s0(u)); W = PROF[prof](t) * w
-        for sg in (1, -1): s_ = a0 + L_ * t; C = root(u) + d * s_[:, None]; o = air(s_, u) + .009 * layer * smooth(-1.05, -.2, s_ / float(RAD(u))) + lift * t ** 1.5 - .014 * (1 - smooth(0, .3, t)) * (layer < 5); G = np.stack([C + q * (W * x)[:, None] + n * (sg * (o + .10 * W * (1 - x * x)))[:, None] for x in X]); G = out(G, n * sg, o - air(s_, u)) if u < .4 else G; K.grid(G, t, X, n * sg, name, wb(u), True, False, 0.)
+        for sg in (1, -1): s_ = a0 + L_ * t; C = root(u) + d * s_[:, None]; o = air(s_, u) + .009 * layer * smooth(-1.05, -.2, s_ / float(RAD(u))) + lift * t ** 1.5 - .014 * (1 - smooth(0, .3, t)) * (layer < 5) + float(RISE(u)) * (layer > 2); G = np.stack([C + q * (W * x)[:, None] + n * (sg * (o + .10 * W * (1 - x * x)))[:, None] for x in X]); G = out(G, n * sg, o - air(s_, u)) if u < .4 else G; K.grid(G, t, X, n * sg, name, wb(u), True, False, 0.)
 NP, NS = 10, 13
 for i in range(NP): t = i / (NP - 1); u = .600 + .395 * t; K.quill(root(u) - wn(u) * .002 * i, wdir(u), wn(u), float(LEN(u)), .088 - .010 * t, 'prim', 'wcR', 'prim', bend=-.10, side=-.06, camber=.16, twist=.16, lead=.80, trail=1.12, m=14)
 for i in range(NS): t = i / NS; u = .02 + .575 * t; K.quill(root(u), wdir(u), wn(u), float(LEN(u)), .092, 'sec', wb(u), 'sec', bend=-.07, side=-.03, camber=.16, twist=.16, m=10)
-cover(23, lambda u: .02, lambda u: .47 * LEN(u), .074, 1, 'gcov'); cover(24, lambda u: -.01, lambda u: .30 * LEN(u), .068, 2, 'mcov', shift=.5); END = lambda u: -.45 * RAD(u) + .175 * LEN(u) + .02; GILT = pch([0, .08, .55, 1.], [.004, .034, .036, .020])
+cover(23, lambda u: .02, lambda u: .47 * LEN(u), .074, 1, 'gcov'); cover(24, lambda u: -.01, lambda u: .30 * LEN(u), .068, 2, 'mcov', shift=.5); END = lambda u: -.45 * RAD(u) + .175 * LEN(u) + .02; GILT = pch([0, .55, 1.], [.032, .037, .024])
 cover(42, lambda u: END(u) + GILT(u) - .11, lambda u: .11, .040, 3, 'gilt', prof='sec', u1=.97); cover(26, lambda u: -.45 * RAD(u), lambda u: .175 * LEN(u) + .02, .060, 4, 'lcov'); cover(28, lambda u: -1. * RAD(u), lambda u: .10 * LEN(u) + .65 * RAD(u), .052, 5, 'marg', shift=.5, lift=.004)
 # ---- tail: a wide braking fan and two wind streamers
 td = unit(V(0, -.70, -.71)); tn = unit(V(0, .71, -.70)); tx = V(1, 0, 0)
@@ -190,7 +195,7 @@ for i, a in enumerate((0, 12, 24, 36, 48, 59)): a_ = np.radians(a); K.quill(T0 +
 for r, (L_, w) in enumerate(((.36, .075), (.24, .066))):
     for sg in (1, -1):
         for i in range(5): a = (i + .5 * (r % 2)) * 13; a_ = np.radians(a); mid = a == 0; K.quill(T0 - td * .05 + tx * .010 * i + tn * sg * (.018 + .012 * r), td * np.cos(a_) + tx * np.sin(a_), tn * sg, L_, w, 'gcov' if r == 0 else 'body', 'tail0', 'cov', bend=-.03, mirror=not mid, m=7, back=False)
-K.quill(None, None, ((.0, .75, -.65), (-.2, .60, .80)), 1., .066, 'stream', 'tail0', 'ribbon', camber=.35, m=34, path=[T0 + V(.03, .03, -.02), V(.17, .42, -.90), V(.44, .15, -1.30), V(.86, .10, -1.52), V(1.28, .24, -1.54), V(1.62, .50, -1.40)])
+K.quill(None, None, ((.0, .75, -.65), (-.2, .60, .80)), 1., .066, 'stream', 'tail0', 'ribbon', camber=.35, m=34, path=[T0 + V(.04, -.05, .02), V(.34, .46, -.78), V(.68, .20, -1.10), V(1.02, .13, -1.30), V(1.36, .24, -1.36), V(1.68, .48, -1.26)])
 # ---- shoulder: small feathers run from the chest over the joint onto the arm, front and back, so the wing grows out of the body
 for sg in (1, -1):
     for i, s_ in enumerate((-.45, -.15, .15, .45, .75)):
@@ -205,9 +210,12 @@ def scutes(A, N, q, P):  # horny plates across the front of the shank and along 
     j = LEG[3]; low = A[:, 1] < .115; v = np.where(low, np.hypot(A[:, 0] - j[0], A[:, 2] - j[2]), A[:, 1]) / .0235; g = np.abs((v % 1) - .5) * 2; f_ = np.where(low, smooth(.15, .6, N[:, 1]) * (np.hypot(A[:, 0] - j[0], A[:, 2] - j[2]) > .05), smooth(-.1, .5, N[:, 2])); return smooth(.74, .97, g) * f_ * (A[:, 1] < .42) * .75, '#a8620c', 0.
 def warm(A, N, q, P): return smooth(.40, -.55, N[:, 1]) * (A[:, 1] < .42) * .55, '#c9780f', 0.
 def white(A, N, q, P): t = (P - N0) @ ax; return smooth(.10, .20, t) * (np.linalg.norm(P - N0 - t[:, None] * ax, axis=1) < .28), WHITE, 0.
-MASK = K.m_line('#0f2050', STR, .036, head=True); HK = K.m_line('#0f2050', HOOK, .018, head=True); BR = K.m_line('#0f2050', [(.040, .072, .205), (.092, .082, .145), (.130, .088, .060), (.146, .086, -.040)], .032, head=True); GAPE = K.m_line('#f2ac2c', [(.050, -.046, .215), (.074, -.047, .175), (.098, -.045, .125), (.116, -.038, .075)], .011, head=True); FROWN = K.m_line('#3a1c10', [(.050, -.056, .215), (.074, -.057, .175), (.098, -.055, .130)], .0040, head=True)
-K.coat(ROYAL, '#1a4094', '#2c66c8', 'feather', .055, marks=[white, K.m_below('#f5a81f', .43, .015), scutes, warm, MASK, HK, BR, GAPE, FROWN], sizef=lambda p: np.where(p[:, 1] < .46, .030, np.where(np.linalg.norm(p - hc, axis=1) < .30, .026, .050)), tone=.12, gap=.35)
+MASK = K.m_line('#0f2050', STR, .036, head=True); HK = K.m_line('#0f2050', HOOK, .021, head=True); BR = K.m_line('#0f2050', [(.040, .078, .200), (.090, .094, .140), (.130, .104, .055), (.148, .104, -.050)], .036, head=True)
+K.coat(ROYAL, '#1a4094', '#2c66c8', 'feather', .055, marks=[white, K.m_below('#f5a81f', .43, .015), scutes, warm, MASK, HK, BR], sizef=lambda p: np.where(p[:, 1] < .46, .030, np.where(np.linalg.norm(p - hc, axis=1) < .30, .026, .050)), tone=.12, gap=.35)
 # ---- pose: just landed. Left foot half a step ahead, both flat on the ground, weight forward, head already on you
-def step(sw, kn, an): return [sw, 0, 0], [kn, 0, 0], [an, 0, 0], [-(sw + kn + an), 0, 0]
-K.pose = dict(spine=[.04, .0, 0], neck=[.02, .08, 0], head=[.05, .12, .03], **dict(zip(('baR', 'bbR', 'bcR', 'bdR'), step(.12, .02, -.04))), **dict(zip(('baL', 'bbL', 'bcL', 'bdL'), step(-.30, .04, .04))))
+def step(sw):
+    """Swing the thigh, then bend knee and heel until the sole is flat on the ground again."""
+    def y(k): a = np.cumsum([sw, k, -.6 * k]); p = LEG[0]; return (p + sum(rot(np.degrees(q)) @ (LEG[i + 1] - LEG[i]) for i, q in enumerate(a)))[1] - LEG[3][1]
+    k = min(np.linspace(-.7, .7, 1401), key=lambda k: abs(y(k)) + .002 * abs(k)); return [sw, 0, 0], [k, 0, 0], [-.6 * k, 0, 0], [-(sw + .4 * k), 0, 0]
+K.pose = dict(spine=[.04, .0, 0], neck=[.02, .08, 0], head=[.05, .12, .03], **dict(zip(('baR', 'bbR', 'bcR', 'bdR'), step(.12))), **dict(zip(('baL', 'bbL', 'bcL', 'bdL'), step(-.30))))
 K.alive = .05; K.save(tris=54000)

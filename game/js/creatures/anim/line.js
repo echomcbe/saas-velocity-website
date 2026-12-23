@@ -1,8 +1,8 @@
 // Animals that are one long line: snakes that follow their own track, and arms without bones (octopus arms, trunks).
 import { Quaternion, Vector3 } from 'three';
-import { TAU, clamp, lerp, smooth, damp, between, frame } from './math.js';
+import { TAU, clamp, lerp, smooth, damp, between, frame, wrap } from './math.js';
 
-const V = () => new Vector3(), a = V(), b = V(), c = V(), d = V(), u = V(), q = new Quaternion(), up = new Vector3(0, 1, 0), F = V();
+const V = () => new Vector3(), a = V(), b = V(), c = V(), d = V(), u = V(), q = new Quaternion(), q2 = new Quaternion(), up = new Vector3(0, 1, 0), F = V();
 /** Keeps the path the front of the body has taken and lays the rest of the body along it. */
 export class Snake {
   constructor(an) {
@@ -10,8 +10,18 @@ export class Snake {
     // the first bone, counted from the tail, that rises off the ground for good
     this.floor = an.rig.lift > 0.3 * this.total / 10 ? null : 0; let k = n - 1; const y0 = Math.min(...S.map((i) => R.rP[i].y)), near = Math.max(0.12, 0.1 * R.top); this.y0 = y0; for (k = n - 1; k > 0; k--) if (R.rP[S[k]].y < y0 + near * 1.6) break; this.anchor = R.lift > 0.25 ? n - 2 : clamp(k, 2, n - 2); this.ground = R.lift <= 0.25; this.neckN = n - 1 - this.anchor;
     this.trail = []; this.gap = this.total / 60; this.run = 0; this.w = 0; this.D = S.map(() => new Quaternion()); this.pt = V(); this.pq = V(); this.at = R.rP[S[this.anchor]].clone(); this.wave = this.total * 0.3; this.F0 = this.u0.map((x) => frame(new Quaternion(), x, up).invert()); this.neutral = S.map((i) => R.rD[i].clone());
+    this.rel = S.map((i, j) => (j < n - 1 ? R.rD[S[j + 1]].clone().invert().multiply(R.rD[i]) : new Quaternion())); this.slope = S.map((i, j) => Math.asin(clamp(this.u0[j].clone().applyQuaternion(R.rD[i]).y, -1, 1))); this.going = 0; let m = 0; this.col = S.map((i, j) => (j <= this.anchor ? 0 : (m = Math.max(m, smooth(0.25, 0.8, Math.sin(this.slope[j])))))); // how much each piece belongs to the raised neck
+    // for lying down: where every raised piece faces (belly side), counted on from the coil without jumps, and how tightly the coil winds
+    this.face = S.map((i) => { a.set(1, 0, 0).applyQuaternion(R.rD[i]); return Math.atan2(-a.z, a.x); }); for (let j = 1; j < n; j++) this.face[j] = this.face[j - 1] + wrap(this.face[j] - this.face[j - 1]); const f0 = this.face[this.anchor], back = Math.max(0, this.anchor - 6); let l6 = 0, l = 0; for (let j = back; j < this.anchor; j++) l6 += this.len[j]; this.arc = S.map((i, j) => { if (j <= this.anchor) return 0; l += this.len[j - 1]; return l; });
+    const kap = l6 > 0 ? (f0 - this.face[back]) / l6 : 0, neckL = Math.max(1e-3, l); this.spin = (Math.sign(kap) || 1) * Math.min(Math.abs(kap) * 1.1, 5.2 / neckL); this.sink = Math.asin(clamp((R.rP[S[this.anchor]].y - 0.4 * this.y0) / (neckL * 0.6), 0, 0.6));
     // raised neck when moving: lifted part leans forward, smoothly from the ground to the head
     const e = new Vector3(0, 0, 1); for (let j = 0; j < n; j++) { const t = clamp((j - this.anchor) / Math.max(1, this.neckN)); const pitch = this.ground ? lerp(0.12, 1.15, smooth(0, 0.45, t)) - 0.75 * smooth(0.6, 1, t) : 0; e.set(0, Math.sin(pitch), Math.cos(pitch)); this.neutral[j] = frame(new Quaternion(), e, up).multiply(this.F0[j]); }
+  }
+  /** Heading of the neck when it lies down: ahead of the body, or on round the coil (curl 0..1). */
+  heading(j, t, C) { const K = this.anchor, f0 = this.face[K], end = this.face[this.b.length - 1], curl = smooth(0.35, 0.65, Math.abs(C.ny)); return lerp(lerp(f0, end, smooth(0, 0.5, t)) + C.ny * smooth(0, 0.85, t), f0 + this.spin * this.arc[j], curl); }
+  /** Lays neck piece j down by C.nd: first turned to its heading, then tipped, so the belly always stays below. */
+  lay(j, t, o, C) {
+    const h = this.heading(j, t, C), f = this.face[j], turn = (h - f) * C.nd, y = f + turn, curl = smooth(0.35, 0.65, Math.abs(C.ny)); o.premultiply(q.setFromAxisAngle(up, turn)); u.copy(this.u0[j]).applyQuaternion(o); const sx = Math.sin(y), cz = Math.cos(y), el = Math.atan2(u.y, u.x * sx + u.z * cz), want = lerp(-this.sink * Math.sin(Math.PI * clamp(t / 0.9)), 0.1 * (1 - t), curl); b.set(cz, 0, -sx); o.premultiply(q.setFromAxisAngle(b, (el - want) * C.nd));
   }
   /** World point s metres behind the front, on the track. */
   back(s, out) { const T = this.trail, n = T.length; let left = s; for (let i = n - 1; i > 0; i--) { const g = T[i].distanceTo(T[i - 1]); if (left <= g || i === 1) return out.lerpVectors(T[i], T[i - 1], g > 1e-6 ? left / g : 0); left -= g; } return out.copy(T[0] || this.pt); }
@@ -20,14 +30,19 @@ export class Snake {
     const T = this.trail; if (an.tread) for (const p of T) { b.set(an.vm.x, 0, an.vm.z).applyQuaternion(an.wq).multiplyScalar(-k * dt); p.add(b); }
     if (!T.length || T[T.length - 1].distanceTo(front) > this.total * k * 0.8) { T.length = 0; for (let i = 70; i >= 0; i--) { b.set(0, 0, -i * this.gap).applyQuaternion(an.wq).multiplyScalar(k); T.push(front.clone().add(b)); } }
     const last = T[T.length - 1], pre = T[T.length - 2], moved = last.distanceTo(front); this.run += (pre ? front.distanceTo(this._f || front) : 0) / k; (this._f ||= V()).copy(front); if (pre && pre.distanceTo(front) < this.gap * k) last.copy(front); else { if (T.length > 90) { const o = T.shift(); o.copy(front); T.push(o); } else T.push(front.clone()); }
-    const goal = an.move > 0.3 || !this.ground ? 1 : 0; this.w = damp(this.w, goal, goal ? 3.2 : 1.1, dt); const w = this.w, amp = (this.ground ? 0.115 : 0.1) * this.wave * an.style.sway * (this.ground ? smooth(0.05, 1, sp) * 0.5 + 0.5 : 1), kn = TAU / this.wave, idle = this.ground ? 0 : an.time * an.style.tempo * 1.5;
+    const goal = !this.ground || sp > (this.going ? 0.12 : 0.3) ? 1 : 0; this.going = goal; /* acting on the spot it stays coiled */ this.w = damp(this.w, goal, goal ? 3.2 : 1.1, dt); const w = this.w, amp = (this.ground ? 0.115 : 0.1) * this.wave * an.style.sway * (this.ground ? smooth(0.05, 1, sp) * 0.5 + 0.5 : 1), kn = TAU / this.wave, idle = this.ground ? 0 : an.time * an.style.tempo * 1.5;
     // from the front backwards: every bone reaches for its place on the waving track
     const pos = c.copy(front), lat = V2, D = this.D; let s = 0; if (w > 0.001) {
       for (let j = K; j >= 0; j--) { s += this.len[j] * 0.97; this.back(s * k, b); this.back(Math.max(0, s - this.gap) * k, d); lat.subVectors(d, b); lat.y = 0; if (lat.lengthSq() < 1e-8) lat.set(0, 0, 1).applyQuaternion(an.wq); lat.normalize(); const near = smooth(0, this.total * 0.22, s), wv = Math.sin((this.run - s) * kn + idle) * amp * near * k * (1 + 0.35 * smooth(0.5, 1, s / this.total)); b.x += lat.z * wv; b.z -= lat.x * wv; if (!this.ground) b.y += Math.sin((this.run - s) * kn * 0.7 + idle * 0.8 + 1) * amp * near * k * 0.7; else b.y = lerp(b.y, an.feet.ground(b.x, b.z, b.y), 0.6);
         u.subVectors(pos, b); if (u.lengthSq() < 1e-8) u.copy(lat); u.normalize(); pos.addScaledVector(u, -this.len[j] * k); q.copy(an.Wq).invert(); u.applyQuaternion(q); frame(D[j], u, up).multiply(this.F0[j]); }
     }
     const DD = an.D, C = an.C, i0 = S[0], breath = Math.sin(an.time * an.style.breath * TAU);
-    for (let j = 0; j < n; j++) { const i = S[j]; if (j <= K) { DD[i].copy(R.rD[i]); if (w > 0.001) DD[i].slerp(D[j], w); if (j > K - 9 && C.dn < 0.5 && this.ground && w < 0.5) { /* coil breathes */ } } else { DD[i].copy(R.rD[i]).slerp(this.neutral[j], Math.max(w, 0)); } if (j > K) an.lineAdd(i, (j - K) / this.neckN, j, breath); }
+    // Coil to crawl and back is blended joint by joint from the front, so the coil really unrolls; the slope of every piece is kept, so it stays on the ground.
+    if (w <= 0.001) for (let j = 0; j <= K; j++) DD[S[j]].copy(R.rD[S[j]]); else if (w >= 0.999) for (let j = 0; j <= K; j++) DD[S[j]].copy(D[j]); else for (let j = K; j >= 0; j--) {
+      const o = DD[S[j]]; if (j === K) o.copy(R.rD[S[j]]).slerp(D[j], w); else { q.copy(D[j + 1]).invert().multiply(D[j]); q2.copy(this.rel[j]).slerp(q, w); o.copy(DD[S[j + 1]]).multiply(q2).normalize(); }
+      u.copy(this.u0[j]).applyQuaternion(D[j]); const e1 = Math.asin(clamp(u.y, -1, 1)); u.copy(this.u0[j]).applyQuaternion(o); const e = Math.asin(clamp(u.y, -1, 1)), want = lerp(this.slope[j], e1, w); b.set(-u.z, 0, u.x); if (b.lengthSq() > 1e-6) o.premultiply(q.setFromAxisAngle(b.normalize(), want - e));
+    }
+    for (let j = K + 1; j < n; j++) { const i = S[j]; DD[i].copy(R.rD[i]).slerp(this.neutral[j], w); an.lineAdd(i, (j - K) / this.neckN, j, breath); }
     // hold the front of the coil where it belongs
     const P = an.P; P[0].copy(R.off[0]); DD[0].identity(); P[i0].copy(R.off[i0]).add(P[0]); for (let j = 1; j < n; j++) { const i = S[j], p = S[j - 1]; P[i].copy(R.off[i]).applyQuaternion(DD[p]).add(P[p]); }
     const y = lerp(R.rP[S[K]].y, this.ground ? this.y0 : this.at.y, w); an.toModel(front, a); a.y = this.ground ? lerp(y, y + a.y, w) : y + C.y * 0.3; an.gInv(a); b.copy(a).sub(P[S[K]]); P[0].add(b); for (let j = 0; j < n; j++) P[S[j]].add(b);

@@ -32,12 +32,12 @@ export class RigDef {
   lowest(D, P, only) {
     let lo = 1e9; const v = V(), a = V(); for (let i = 0; i < this.np; i++) { if (only && !only.has(this.pj[i * 4])) continue; a.set(0, 0, 0); let s = 0; for (let k = 0; k < 4; k++) { const w = this.pw[i * 4 + k]; if (w < 0.02) continue; const j = this.pj[i * 4 + k]; v.set(this.pts[i * 3], this.pts[i * 3 + 1], this.pts[i * 3 + 2]).sub(this.p[j]).applyQuaternion(D[j]).add(P[j]); a.addScaledVector(v, w); s += w; } if (a.y / s < lo) lo = a.y / s; } return lo;
   }
-  fk(L, G = V()) { const D = [], P = []; for (let i = 0; i < this.n; i++) { const q = this.parent[i]; if (q < 0) { D.push(L[i].clone()); P.push(this.off[i].clone().add(G)); } else { D.push(D[q].clone().multiply(L[i])); P.push(this.off[i].clone().applyQuaternion(D[q]).add(P[q])); } } return { D, P }; }
+  fk(L, G = V()) { const D = [], P = []; for (let i = 0; i < this.n; i++) { const q = this.parent[i]; if (q < 0) { D.push(L[i].clone()); P.push(this.off[i].clone().add(G)); } else { D.push(D[q].clone().multiply(L[i]).normalize()); P.push(this.off[i].clone().applyQuaternion(D[q]).add(P[q])); } } return { D, P }; }
 
   // ---------------------------------------------------------------- the approved pose, applied exactly as the picture tool does it
   _rest(pose) {
     const D = this.p.map(() => new Quaternion()), L = this.p.map(() => new Quaternion()), R = new Quaternion(); this.serp = this.names.filter((q) => /^s\d+$/.test(q)).length > 6;
-    for (const [name, r] of Object.entries(pose)) { const i = this.index[name]; if (i === undefined) continue; const pr = name === 'root' && !this.serp ? [r[0], 0, r[2]] : r; const D0 = this.fk(L).D, par = this.parent[i]; R.copy(euler(R, ...pr)); L[i].copy(par < 0 ? ID : D0[par]).invert().multiply(R).multiply(D0[i]); }
+    for (const [name, r] of Object.entries(pose)) { const i = this.index[name]; if (i === undefined) continue; const pr = name === 'root' && !this.serp ? [r[0], 0, r[2]] : r; const D0 = this.fk(L).D, par = this.parent[i]; R.copy(euler(R, ...pr)); L[i].copy(par < 0 ? ID : D0[par]).invert().multiply(R).multiply(D0[i]).normalize(); } // long chains blow up without this
     this.rest = L; const f = this.fk(L); this.rD = f.D; this.rP = f.P; this.restY = -this.lowest(f.D, f.P) + this.lift; for (const p of f.P) p.y += this.restY;
   }
 

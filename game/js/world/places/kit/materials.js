@@ -2,19 +2,16 @@
 import * as THREE from 'three';
 import { LAYERS, NLAYERS } from './layers.js';
 import { loadLayers } from './textures.js';
+import { PAL } from './palette.js';
 
 const arr = (i) => { const a = new Array(NLAYERS).fill(0); for (const L of Object.values(LAYERS)) a[L[0]] = L[i]; return a.map((x) => Number(x).toFixed(3)).join(','); };
-// Colours of glowing seams: the twelve classes in order, then lava, white, cyan, gold
-export const CLASSES = ['fire', 'water', 'ice', 'earth', 'leaf', 'magic', 'sky', 'electric', 'fairy', 'poison', 'dark', 'light'];
-export const PAL = ['#ff6a2b', '#2fb6d8', '#8fdcff', '#e0a35c', '#7fdc4f', '#9a5cff', '#6fb4ff', '#ffd21f', '#ff8fc6', '#9bd61f', '#7d78f0', '#ffd98a', '#ff5a18', '#ffffff', '#58f0ff', '#ffc65a'];
-
 export async function makeMaterials(renderer, quality) {
   const res = quality.name === 'high' ? 512 : quality.name === 'medium' ? 384 : 256, tex = await loadLayers(renderer, res);
   const U = { tPA: { value: tex.A }, tPN: { value: tex.N }, uPT: { value: 0 }, uPNight: { value: 0 }, uPSun: { value: new THREE.Vector3(.4, .8, .3) }, uPSunC: { value: new THREE.Color(3, 2.8, 2.4) }, uPZen: { value: new THREE.Color(.12, .3, .7) }, uPHor: { value: new THREE.Color(.6, .75, .9) }, uPGnd: { value: new THREE.Color(.16, .14, .1) }, uPWet: { value: 0 }, uPSnow: { value: 0 }, uPal: { value: PAL.map((c) => new THREE.Color(c)) }, uGate: { value: new Float32Array(16).fill(1) }, uPWind: { value: 1 } };
-  const VH = /* glsl */`attribute vec4 aCol; attribute vec4 aMat; attribute vec4 aLamp; attribute vec2 aUv; uniform float uPT,uPWind; varying vec4 vTint; varying vec2 vUvp; flat varying vec4 vMt; varying vec3 vLm; varying vec3 vWP;
+  const VH = /* glsl */`attribute vec4 aCol; attribute vec4 aMat; attribute vec4 aLamp; attribute vec2 aUv; uniform float uPT,uPWind; varying vec4 vTint; varying vec2 vUvp; flat varying vec4 vMt; varying vec3 vLm; varying float vLd; varying vec3 vWP;
     vec3 swayAt(vec3 p,float k){ float t=uPT*1.3; return vec3(sin(t+p.x*.31+p.z*.23)+.45*sin(t*2.7+p.y*1.1+p.x*.9),.25*sin(t*1.9+p.x*.7+p.z*.5),cos(t*.83+p.z*.35+p.y*.2)+.4*sin(t*3.1+p.z*1.3))*k*uPWind; }`;
-  const VB = /* glsl */`vTint=aCol; vUvp=aUv; vMt=aMat; vLm=aLamp.rgb*aLamp.rgb; if(aMat.y<.5&&aMat.w>.5) transformed+=swayAt((modelMatrix*vec4(transformed,1.)).xyz,aMat.w/255.*.35); vWP=(modelMatrix*vec4(transformed,1.)).xyz;`;
-  const FH = /* glsl */`precision highp sampler2DArray; uniform sampler2DArray tPA,tPN; uniform float uPT,uPNight,uPWet,uPSnow; uniform vec3 uPSun,uPSunC,uPZen,uPHor,uPGnd; uniform vec3 uPal[16]; uniform float uGate[16]; varying vec4 vTint; varying vec2 vUvp; flat varying vec4 vMt; varying vec3 vLm; varying vec3 vWP;
+  const VB = /* glsl */`vTint=aCol; vUvp=aUv; vMt=aMat; vLm=aLamp.rgb*aLamp.rgb; vLd=aLamp.a; if(aMat.y<.5&&aMat.w>.5) transformed+=swayAt((modelMatrix*vec4(transformed,1.)).xyz,aMat.w/255.*.35); vWP=(modelMatrix*vec4(transformed,1.)).xyz;`;
+  const FH = /* glsl */`precision highp sampler2DArray; uniform sampler2DArray tPA,tPN; uniform float uPT,uPNight,uPWet,uPSnow; uniform vec3 uPSun,uPSunC,uPZen,uPHor,uPGnd; uniform vec3 uPal[16]; uniform float uGate[16]; varying vec4 vTint; varying vec2 vUvp; flat varying vec4 vMt; varying vec3 vLm; varying float vLd; varying vec3 vWP;
     const float LR[${NLAYERS}]=float[${NLAYERS}](${arr(2)}); const float LM[${NLAYERS}]=float[${NLAYERS}](${arr(3)}); const float LF[${NLAYERS}]=float[${NLAYERS}](${arr(4)});
     float hp(float n){ return fract(sin(n*12.9898)*43758.5453); }
     vec3 pSky(vec3 r){ float y=r.y; return y>0.?mix(uPHor,uPZen,1.-exp(-y*3.)):mix(uPHor,uPGnd,1.-exp(y*7.)); }`;
@@ -30,13 +27,13 @@ export async function makeMaterials(renderer, quality) {
         float up=0.; diffuseColor.rgb=pc;`);
       f = f.replace('#include <roughnessmap_fragment>', /* glsl */`float roughnessFactor=clamp(${leaf ? 'LR[lay]' : 'tA.a*mix(1.,LR[lay]*1.15,.6)'},.06,1.); roughnessFactor=mix(roughnessFactor,.18,uPWet*.75);`);
       f = f.replace('#include <metalnessmap_fragment>', 'float metalnessFactor=LM[lay]*(1.-tN.a*.8)*step(1.,float(lay==9||lay==10||lay==23));');
-      f = f.replace('#include <normal_fragment_maps>', /* glsl */`{ ${leaf ? 'if(lay>=24&&lay<=27) normal=normalize(vNormal);' : ''} vec2 nn=(tN.xy*2.-1.); vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition); vec2 s0=dFdx(vUvp),s1=dFdy(vUvp); vec3 N0=normal,q1p=cross(q1,N0),q0p=cross(N0,q0),T_=q1p*s0.x+q0p*s1.x,B_=q1p*s0.y+q0p*s1.y; float dt=max(dot(T_,T_),dot(B_,B_)); float sc=dt==0.?0.:inversesqrt(dt)*faceDirection; vec3 nw=T_*(nn.x*sc)+B_*(nn.y*sc)+N0*sqrt(max(.04,1.-dot(nn,nn))); normal=normalize(nw); }
-        vec3 wN=inverseTransformDirection(normal,viewMatrix); pAO*=mix(1.,tN.b,.65); if(uPSnow>.01&&kd<.5){ float sn=smoothstep(.45,.75,wN.y+(tA.r-.5)*.4)*uPSnow; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.88,.95),sn); roughnessFactor=mix(roughnessFactor,.85,sn); } diffuseColor.rgb*=1.-.35*uPWet*(1.-float(lay==19));`);
+      f = f.replace('#include <normal_fragment_maps>', /* glsl */`{ ${leaf ? 'normal=normalize(vNormal);' : ''} vec2 nn=(tN.xy*2.-1.); vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition); vec2 s0=dFdx(vUvp),s1=dFdy(vUvp); vec3 N0=normal,q1p=cross(q1,N0),q0p=cross(N0,q0),T_=q1p*s0.x+q0p*s1.x,B_=q1p*s0.y+q0p*s1.y; float dt=max(dot(T_,T_),dot(B_,B_)); float sc=dt==0.?0.:inversesqrt(dt)*faceDirection; vec3 nw=T_*(nn.x*sc)+B_*(nn.y*sc)+N0*sqrt(max(.04,1.-dot(nn,nn))); normal=normalize(nw); }
+        vec3 wN=inverseTransformDirection(normal,viewMatrix); pAO*=mix(1.,tN.b,.42); if(uPSnow>.01&&kd<.5){ float sn=smoothstep(.45,.75,wN.y+(tA.r-.5)*.4)*uPSnow; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.88,.95),sn); roughnessFactor=mix(roughnessFactor,.85,sn); } diffuseColor.rgb*=1.-.35*uPWet*(1.-float(lay==19));`);
       f = f.replace('#include <emissivemap_fragment>', /* glsl */`{ vec3 V_=normalize(cameraPosition-vWP),R_=reflect(-V_,wN); float fr=pow(1.-clamp(dot(wN,V_),0.,1.),4.); float rf=LF[lay]; rf=max(rf,uPWet*.35*step(.3,wN.y)); if(rf>.001){ vec3 sk=pSky(R_); totalEmissiveRadiance+=sk*rf*mix(vec3(.25+.75*fr),diffuseColor.rgb*1.6+fr*.5,LM[lay])*(1.-roughnessFactor*.75)*pAO; }
-        totalEmissiveRadiance+=diffuseColor.rgb*vLm*(uPNight*3.4);
+        totalEmissiveRadiance+=diffuseColor.rgb*vLm*mix(uPNight*3.4,3.,vLd);
         if(kd>.5){ float st=vMt.w/32.,ph=vMt.z; vec3 full=vTint.rgb*vTint.rgb;
-          if(kd<1.5){ float h=hp(ph); float on=smoothstep(h*.55,h*.55+.18,uPNight)*step(hp(ph+3.),.8); float fl=1.+.05*sin(uPT*(1.+h*2.)+ph); vec3 wm=mix(vec3(1.,.55,.18),vec3(1.,.78,.42),hp(ph+9.)); totalEmissiveRadiance+=wm*full*tN.a*on*st*1.9*fl; diffuseColor.rgb*=.34; }
-          else if(kd<2.5){ totalEmissiveRadiance+=full*st*(.35+uPNight*2.6)*(1.+.06*sin(uPT*7.+ph)); }
+          if(kd<1.5){ float h=hp(ph); float on=smoothstep(h*.55,h*.55+.18,uPNight)*step(hp(ph+3.),.8); float fl=1.+.05*sin(uPT*(1.+h*2.)+ph); vec3 wm=mix(vec3(1.,.42,.10),vec3(1.,.62,.24),hp(ph+9.)); totalEmissiveRadiance+=wm*(full*.5+.5)*tN.a*on*st*1.15*fl; diffuseColor.rgb*=.34; }
+          else if(kd<2.5){ totalEmissiveRadiance+=full*st*(.35+uPNight*1.75)*(1.+.06*sin(uPT*7.+ph)); }
           else if(kd<3.5){ float fk=1.-.75*step(.985,hp(floor(uPT*11.)+ph))*step(200.,ph); totalEmissiveRadiance+=full*st*(.8+uPNight*1.7)*fk; }
           else if(kd<4.5){ vec3 g=uPal[int(ph+.5)&15]; totalEmissiveRadiance+=g*g*tN.a*st*(1.5+uPNight*1.2)*(.8+.2*sin(uPT*.9+vWP.x*.3+vWP.y*.4+vWP.z*.2)); }
           else if(kd<5.5){ int gi=int(ph+.5)&15; vec3 g=uPal[gi]; totalEmissiveRadiance+=g*g*max(tN.a,step(30.5,vMt.x))*st*uGate[gi]*(1.6+uPNight*1.4)*(.85+.15*sin(uPT*1.3+vWP.y*.6)); }
@@ -51,7 +48,7 @@ export async function makeMaterials(renderer, quality) {
   // ---- additive light: halos (billboards), shafts, flames, veils
   const glow = new THREE.ShaderMaterial({ ...base, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: /* glsl */`#include <common>
     #include <fog_pars_vertex>
-    ${VH.replace('attribute vec4 aLamp;', '').replace('varying vec3 vLm;', '')}
+    ${VH.replace('attribute vec4 aLamp;', '').replace('varying vec3 vLm; varying float vLd;', '')}
     void main(){ vec3 transformed=position; vTint=aCol; vUvp=aUv; vMt=aMat; if(aMat.x<.5||aMat.x>3.5&&aMat.x<4.5){ /* billboard: the normal carries the corner */ vec4 c=modelMatrix*vec4(position,1.); vec3 rt=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),up=aMat.x>3.?vec3(0.,1.,0.):vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]); vec2 k=normal.xy*(aMat.w/8.); c.xyz+=rt*k.x+up*k.y; vWP=c.xyz; } else vWP=(modelMatrix*vec4(position,1.)).xyz; vec4 mvPosition=viewMatrix*vec4(vWP,1.); gl_Position=projectionMatrix*mvPosition;
       #include <fog_vertex>
     }`, fragmentShader: /* glsl */`#include <common>
@@ -59,12 +56,13 @@ export async function makeMaterials(renderer, quality) {
     precision highp sampler2DArray; uniform sampler2DArray tPA; uniform float uPT,uPNight; uniform float uGate[16]; varying vec4 vTint; varying vec2 vUvp; flat varying vec4 vMt; varying vec3 vWP;
     float nz(vec2 p){ return texture(tPA,vec3(p,0.)).r; }
     void main(){ vec3 c=vTint.rgb*vTint.rgb; float a=vTint.a; vec2 q=vUvp*2.-1.; int md=int(vMt.x+.5); 
-      if(md==0){ float r=length(q); a*=pow(max(0.,1.-r),2.6)*(.10+uPNight*.75)*(1.+.05*sin(uPT*6.+vMt.z)); }        // lamp halo
+      if(md==0){ float r=length(q); a*=pow(max(0.,1.-r),2.8)*(.05+uPNight*.5)*(1.+.05*sin(uPT*6.+vMt.z))*smoothstep(1.,11.,distance(vWP,cameraPosition)); }        // lamp halo
       else if(md==1){ a*=(.55+.45*sin(vUvp.x*9.+uPT*.4+vMt.z)*sin(vUvp.x*3.7-uPT*.23))*(vMt.w/32.); }                       // light shaft, fades by vertex alpha
       else if(md==2){ float n=nz(vUvp*vec2(.6,.22)-vec2(0.,uPT*.09)); a*=smoothstep(.35,.75,n)*(vMt.w/32.); }                // drifting veil
       else if(md==3){ a*=vMt.w/32.*(.75+.25*sin(uPT*2.+vMt.z)); }                                                           // steady sheet
       else if(md==4){ float n=nz(vec2(q.x*.12+vMt.z*.13,q.y*.10-uPT*.42))+.5*nz(vec2(q.x*.3+vMt.z*.31,q.y*.22-uPT*.8)); float y=vUvp.y; float w=(1.-y)*.62*smoothstep(0.,.22,y+.05); float d=abs(q.x+(n-.78)*.9*y)/max(w,.02); float f=smoothstep(1.,.25,d)*smoothstep(1.05,.4,y+(n-.7)*.8); a*=f; c=mix(c,vec3(1.,.86,.5),smoothstep(.65,1.,f)*.7)*1.9; } // flame
-      else if(md==5){ float r=length(q),an=atan(q.y,q.x); float n=nz(vec2(an*.32+r*.5,r*.35-uPT*.10)); a*=smoothstep(1.,.8,r)*(.25+smoothstep(.4,.9,n+r*.35))*(vMt.w/32.); }                                                          // portal
+      else if(md==5){ float r=length(q),an=atan(q.y,q.x); float n=nz(vec2(an*.32+r*.5,r*.35-uPT*.10)); a*=smoothstep(1.,.8,r)*(.25+smoothstep(.4,.9,n+r*.35))*(vMt.w/32.)*(.34+.66*uPNight); if(abs(vMt.y-77.)<.5) a*=.12+.88*uGate[int(vMt.z+.5)&15]; }                                                          // portal
+      else if(md==6){ int gi=int(vMt.z+.5)&15; float n=nz(vec2(vUvp.x*.35+vMt.z*.1,vUvp.y*3.-uPT*.05)); a*=uGate[gi]*pow(max(0.,1.-abs(q.x)),2.2)*(.6+.6*n)*(vMt.w/32.)*(.35+uPNight*.9); }                       // beam from a lit gate to the Halo, vMt.z = class
       if(a<.002) discard; vec4 col=vec4(c*a,1.);
       #ifdef USE_FOG
         #ifdef FOG_EXP2
@@ -82,14 +80,14 @@ export async function makeMaterials(renderer, quality) {
   const water = new THREE.ShaderMaterial({ ...base, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {}]), transparent: true, depthWrite: true, side: THREE.DoubleSide, vertexShader: /* glsl */`#include <common>
     #include <fog_pars_vertex>
     ${VH}
-    void main(){ vTint=aCol; vUvp=aUv; vMt=aMat; vLm=aLamp.rgb*aLamp.rgb; vec3 p=position; vWP=(modelMatrix*vec4(p,1.)).xyz; if(aMat.x<.5) vWP.y+=.03*sin(uPT*1.2+vWP.x*.5+vWP.z*.4); vNw=normalize(mat3(modelMatrix)*normal); vec4 mvPosition=viewMatrix*vec4(vWP,1.); gl_Position=projectionMatrix*mvPosition;
+    void main(){ vTint=aCol; vUvp=aUv; vMt=aMat; vLm=aLamp.rgb*aLamp.rgb; vLd=aLamp.a; vec3 p=position; vWP=(modelMatrix*vec4(p,1.)).xyz; if(aMat.x<.5) vWP.y+=.03*sin(uPT*1.2+vWP.x*.5+vWP.z*.4); vNw=normalize(mat3(modelMatrix)*normal); vec4 mvPosition=viewMatrix*vec4(vWP,1.); gl_Position=projectionMatrix*mvPosition;
       #include <fog_vertex>
     }`.replace('varying vec3 vWP;', 'varying vec3 vWP; varying vec3 vNw;'), fragmentShader: /* glsl */`#include <common>
     #include <fog_pars_fragment>
     ${FH} varying vec3 vNw;
     float nz(vec2 p){ return texture(tPA,vec3(p,0.)).r; } vec2 nn(vec2 p){ float e=.012; float a=nz(p); return vec2(nz(p+vec2(e,0.))-a,nz(p+vec2(0.,e))-a)/e; }
     void main(){ int md=int(vMt.x+.5); vec3 c=vTint.rgb*vTint.rgb; vec3 V_=normalize(cameraPosition-vWP); vec3 N=normalize(vNw); if(dot(N,V_)<0.) N=-N; float a=vTint.a; vec3 col; float t=uPT;
-      if(md<=1||md==5){ vec2 q=md==1?vUvp:vWP.xz; vec2 fl=md==1?vec2(0.,-t*.10):vec2(t*.012,t*.009); vec2 g=nn(q*.10+fl)*.5+nn(q*.27-fl*1.4+.3)*.5; float amp=md==5?.010:.035; N=normalize(N+vec3(g.x,0.,g.y)*amp*6.); vec3 R=reflect(-V_,N); R.y=abs(R.y); float fr=.04+.96*pow(1.-max(dot(N,V_),0.),5.); fr=md==5?max(fr,.42):fr; vec3 sk=pSky(R); float sp=pow(max(dot(R,uPSun),0.),420.)*18.; float tk=max(dot(N,V_),.12); vec3 body=c*(.25*uPSunC*max(uPSun.y,0.)*.35+uPHor*.45+.02)+c*vLm*uPNight*2.6; float foam=smoothstep(.62,.9,nz(q*.4+fl*3.)+(1.-a)*.9)*step(.001,1.-a)*(md==5?0.:1.); col=mix(body,sk,fr)+uPSunC*sp*(1.-uPNight); col+=vLm*uPNight*pow(max(0.,1.-length(g)*.5),2.)*.35; col=mix(col,(uPHor*.7+uPSunC*.2),foam*.75); a=mix(.80,.97,fr); a=max(a,foam); float edge=vTint.a; a*=smoothstep(0.,.25,edge+.2); }
+      if(md<=1||md==5){ vec2 q=md==1?vUvp:vWP.xz; vec2 fl=md==1?vec2(0.,-t*.10):vec2(t*.012,t*.009); vec2 g=nn(q*.10+fl)*.5+nn(q*.27-fl*1.4+.3)*.5; float amp=md==5?.010:.035; N=normalize(N+vec3(g.x,0.,g.y)*amp*6.); vec3 R=reflect(-V_,N); R.y=abs(R.y); float fr=.04+.96*pow(1.-max(dot(N,V_),0.),5.); fr=md==5?max(fr,.24):fr; vec3 sk=pSky(R); float sp=pow(max(dot(R,uPSun),0.),420.)*18.; float tk=max(dot(N,V_),.12); vec3 body=c*(.25*uPSunC*max(uPSun.y,0.)*.35+uPHor*.45+.02)+c*vLm*mix(uPNight,.9,vLd)*2.6; float foam=smoothstep(.62,.9,nz(q*.4+fl*3.)+(1.-a)*.9)*step(.001,1.-a)*(md==5?0.:1.); col=mix(body,sk,fr)+uPSunC*sp*(1.-uPNight); col+=vLm*mix(uPNight,.9,vLd)*pow(max(0.,1.-length(g)*.5),2.)*.35; col=mix(col,(uPHor*.7+uPSunC*.2),foam*.75); a=mix(.80,.97,fr); a=max(a,foam); float edge=vTint.a; a*=smoothstep(0.,.25,edge+.2); }
       else if(md==2){ float s1=nz(vec2(vUvp.x*.55,vUvp.y*.05+t*.32)),s2=nz(vec2(vUvp.x*1.4+.4,vUvp.y*.12+t*.55)); float f=smoothstep(.30,.72,s1*.6+s2*.5); col=mix(c*(uPHor*.6+uPSunC*.12+.02),uPHor*.62+uPSunC*.24+.01,f*.85); a=vTint.a*mix(.55,.96,f)*(vMt.w>0.?1.:1.); }
       else if(md==3){ vec2 q=vUvp; vec2 w=vec2(nz(q*.05+t*.004),nz(q*.05+.5-t*.003)); float n1=nz(q*.09+w*.35-vec2(0.,t*.013)),n2=nz(q*.23-w*.3-vec2(0.,t*.022)); float cr=smoothstep(.42,.60,n1*.65+n2*.4); float ht=smoothstep(.62,.80,n1*.6+n2*.5); vec3 hot=mix(vec3(1.,.13,.02),vec3(1.,.62,.12),ht); col=mix(hot*2.6,vec3(.035,.018,.016)+hot*.10,cr*(1.-ht)); a=1.; }
       else { vec2 q=vUvp; float n1=nz(q*.08+vec2(t*.010,-t*.006)),n2=nz(q*.21-t*.012+n1*.4); float bb=smoothstep(.62,.72,nz(q*.55+t*.02)); vec3 R=reflect(-V_,normalize(N+vec3(n1-.5,0.,n2-.5)*.6)); float fr=.05+.95*pow(1.-max(dot(N,V_),0.),5.); col=c*(.35+1.5*smoothstep(.35,.7,n1*.6+n2*.45))*(.45+uPNight*.9)+c*bb*.5; col=mix(col,pSky(vec3(R.x,abs(R.y),R.z)),fr*.6); a=.94*smoothstep(0.,.25,vTint.a+.2); }

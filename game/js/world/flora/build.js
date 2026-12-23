@@ -1,8 +1,7 @@
 // Builds plant and rock shapes out of a few hand tools: tubes, crowns, ribbons, blobs, turned shapes, chiselled rocks and crystals.
 // Every shape goes into one mesh with one material. Colours are painted per vertex; see material.js for what each attribute means.
-import * as THREE from 'three';
 import { rng, clamp, lerp, smooth, noise, TAU } from '../../util.js';
-import { cellUV, SURF } from './paint.js';
+import { cellUV, SURF } from './cells.js';
 
 const HEX = new Map();
 export const C = (h) => { if (typeof h !== 'string') return h; let v = HEX.get(h); if (!v) { const n = parseInt(h.slice(1), 16); HEX.set(h, (v = [(n >> 16) & 255, (n >> 8) & 255, n & 255])); } return v; };
@@ -132,13 +131,11 @@ export class Builder {
     for (let i = 0; i < S; i++) { const h = len * sh * (0.92 + 0.12 * K[i]), h1 = len * sh * (0.92 + 0.12 * K[(i + 1) % S]), s = R(); face([ring(-len * 0.08, r0, i), ring(-len * 0.08, r0, i + 1), ring(h1, r1, i + 1), ring(h, r1, i)], [0, 0, sh, sh], s); face([ring(h, r1, i), ring(h1, r1, i + 1), tip], [sh, sh, 1], R()); }
   }
 
-  geometry() {
-    const g = new THREE.BufferGeometry(), n = this.n, set = (k, a, s, nrm) => g.setAttribute(k, new THREE.BufferAttribute(a, s, nrm)), N = new Int8Array(n * 4), u8 = (a) => { const o = new Uint8Array(a.length); for (let i = 0; i < o.length; i++) o[i] = a[i] < 0 ? 0 : a[i] > 255 ? 255 : Math.round(a[i]); return o; };
-    for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) N[i * 4 + k] = Math.round(clamp(this.N[i * 3 + k], -1, 1) * 127);
-    set('position', new Float32Array(this.P), 3); set('normal', N, 4, true); set('uv', new Float32Array(this.T), 2); set('aA', u8(this.A), 4, true); set('aB', u8(this.B), 4, true); set('aK', u8(this.K), 4, false); set('aX', new Float32Array(this.X), 3);
-    g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(this.I) : new Uint16Array(this.I), 1));
-    const b = new THREE.Box3(), v = new THREE.Vector3(); let rad = 0; for (let i = 0; i < n; i++) { const e = this.K[i * 4] > 32.5 ? Math.hypot(this.X[i * 3], this.X[i * 3 + 1]) : 0; v.set(this.P[i * 3], this.P[i * 3 + 1], this.P[i * 3 + 2]); b.expandByPoint(v); if (e) { v.y += e; b.expandByPoint(v); v.y -= 2 * e; b.expandByPoint(v); } rad = Math.max(rad, Math.hypot(this.P[i * 3], this.P[i * 3 + 2]) + e); }
-    g.boundingBox = b; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, (b.min.y + b.max.y) / 2, 0), Math.hypot(rad, (b.max.y - b.min.y) / 2)); g.userData = { rad, tris: this.I.length / 3, y0: b.min.y, y1: b.max.y }; return g;
+  /** The finished mesh as plain lists, so that it can be made outside the main thread. geo.js turns it into a geometry. */
+  data() {
+    const n = this.n, N = new Int8Array(n * 4), u8 = (a) => { const o = new Uint8Array(a.length); for (let i = 0; i < o.length; i++) o[i] = a[i] < 0 ? 0 : a[i] > 255 ? 255 : Math.round(a[i]); return o; }; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) N[i * 4 + k] = Math.round(clamp(this.N[i * 3 + k], -1, 1) * 127);
+    let rad = 0, y0 = 1e9, y1 = -1e9; for (let i = 0; i < n; i++) { const e = this.K[i * 4] > 32.5 ? Math.hypot(this.X[i * 3], this.X[i * 3 + 1]) : 0, y = this.P[i * 3 + 1]; if (y - e < y0) y0 = y - e; if (y + e > y1) y1 = y + e; const r = Math.hypot(this.P[i * 3], this.P[i * 3 + 2]) + e; if (r > rad) rad = r; }
+    return { position: new Float32Array(this.P), normal: N, uv: new Float32Array(this.T), aA: u8(this.A), aB: u8(this.B), aK: u8(this.K), aX: new Float32Array(this.X), index: n > 65535 ? new Uint32Array(this.I) : new Uint16Array(this.I), info: { rad, tris: this.I.length / 3, y0, y1, cols: this.cols } };
   }
 }
 export { clamp, lerp, smooth, noise, TAU, n3 };

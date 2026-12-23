@@ -35,7 +35,7 @@ def posed(K, pose, P, N, W):
         if m.any(): p[m] += w[m, None] * ((P[m] - o) @ R[n].T + at[n]); n_[m] += w[m, None] * (N[m] @ R[n].T)
     return p, un(n_)
 def quick(K, path, views='hero face', size=520, pose=None, nodes=None, bg=('#93b9e0', '#274579'), ss=1.6, ground=True, tint=None):
-    S = int(size * ss); pose = K.pose if pose is None else pose; hexl = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]); pr = [p for p in K.prims if nodes is None or p['node'] in nodes]; V_, N_, F_, U_, I_, o = [], [], [], [], [], 0; A = lambda im: np.asarray(im.convert('RGB'), np.float32) / 255
+    S = int(size * ss); pose = K.pose if pose is None else pose; hexl = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]); pr = [p for p in K.prims if nodes is None or p['node'] in nodes]; V_, N_, F_, U_, I_, o = [], [], [], [], [], 0; Co = np.vstack([p['col'] if p.get('col') is not None else np.ones((len(p['v']), 3)) for p in pr]); A = lambda im: np.asarray(im.convert('RGB'), np.float32) / 255
     if not hasattr(K, '_tx'): K._tx = {}
     for i, p in enumerate(pr):
         W = p['w'] / p['w'].sum(1, keepdims=True); v, n = posed(K, pose, p['v'], p['n'], W); V_.append(v); N_.append(n); F_.append(p['f'] + o); U_.append(p['uv']); I_.append(np.full(len(p['f']), i)); o += len(v); M = K.mats[p['mat']]
@@ -50,11 +50,11 @@ def quick(K, path, views='hero face', size=520, pose=None, nodes=None, bg=('#93b
         else: n_, r_ = what.split(':'); tg = at[n_] + ([0, -.07, 0] if 'fc' in n_ else [0, 0, 0]); Q = tg + np.array([[i, j, k] for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)]) * float(r_) * .6; fl = 4.8
         D = 3.
         for _ in range(12): q = Q - (tg + fw * D); z = -(q @ fw); x, y = q @ rt / z, q @ upv / z; mx, my = (x.max() + x.min()) / 2, (y.max() + y.min()) / 2; tg = tg + (rt * mx + upv * my) * D * .8; D *= max(x.max() - x.min(), y.max() - y.min()) / (2 / fl * .90) * .6 + .4
-        cam = tg + fw * D; q = V - cam; z = -(q @ fw); X, Y = (q @ rt / z * fl * .5 + .5) * S, (.5 - q @ upv / z * fl * .5) * S; T, B, C = np.full((S, S), -1, np.int32), np.zeros((S, S)), np.zeros((S, S, 2)); _ras(X, Y, z, F.astype(np.int64), S, S, T, B, C); m = T >= 0; t = T[m]; c = C[m]; b = np.c_[1 - c.sum(1), c]; ip = lambda Z: (Z[F[t]] * b[..., None]).sum(1); P, n, uv = ip(V), un(ip(N)), ip(U); vd = un(cam - P); alb, orm, em = np.ones((len(t), 3)), np.ones((len(t), 3)), np.zeros((len(t), 3)); orm[:, 2] = 0
+        cam = tg + fw * D; q = V - cam; z = -(q @ fw); X, Y = (q @ rt / z * fl * .5 + .5) * S, (.5 - q @ upv / z * fl * .5) * S; T, B, C = np.full((S, S), -1, np.int32), np.zeros((S, S)), np.zeros((S, S, 2)); _ras(X, Y, z, F.astype(np.int64), S, S, T, B, C); m = T >= 0; t = T[m]; c = C[m]; b = np.c_[1 - c.sum(1), c]; ip = lambda Z: (Z[F[t]] * b[..., None]).sum(1); P, n, uv = ip(V), un(ip(N)), ip(U); vd = un(cam - P); alb, orm, em = np.ones((len(t), 3)), np.ones((len(t), 3)), np.zeros((len(t), 3)); orm[:, 2] = 0; vc = ip(Co)
         for i, p in enumerate(pr):
             k = I[t] == i
             if not k.any(): continue
-            M = K.mats[p['mat']]; co, nm, om, ee = K._tx[p['mat']]; tn = np.asarray((tint or {}).get(p['mat'], M.get('tint', (1, 1, 1)))); alb[k] = (samp(co, uv[k]) if co is not None else 1.) * tn; orm[k] = samp(om, uv[k]) if om is not None else [1, M.get('rough', 1), M.get('metal', 0)]
+            M = K.mats[p['mat']]; co, nm, om, ee = K._tx[p['mat']]; tn = np.asarray((tint or {}).get(p['mat'], M.get('tint', (1, 1, 1)))); alb[k] = (samp(co, uv[k]) if co is not None else 1.) * tn * vc[k]; orm[k] = samp(om, uv[k]) if om is not None else [1, M.get('rough', 1), M.get('metal', 0)]
             if ee is not None: em[k] = samp(ee, uv[k])
             if nm is not None: s_ = samp(nm, uv[k]); T_, B_ = un(TT[t[k]]), un(BT[t[k]]); n[k] = un(T_ * s_[:, :1] + B_ * s_[:, 1:2] + n[k] * np.maximum(s_[:, 2:], .05))
         fl_ = (n * vd).sum(1) < -.15; n[fl_] *= -1

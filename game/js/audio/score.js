@@ -15,13 +15,19 @@ export function line(P, text) { // -> [{t, d, s (semitones above tonic), g}], ch
     if (m[3] !== '-') { let o = 0; for (const c of m[4]) o += c === "'" ? 1 : -1; out.push({ t, d, s: step(P, +m[3]) + acc(m[2]) + 12 * o, g: !!m[1] }); } t += d;
   } bar++; if (Math.abs(t - bar * P.meter) > 1e-6) problem ||= `last bar ends at ${t}, wanted ${bar * P.meter}`; out.bars = bar; out.problem = problem; return out;
 }
+const wrap = (x) => ((x % 12) + 12) % 12;
+/** A chord written as a plain number is built from the piece's own scale, so the same music can be played in any mode. A narrow (diminished) one gets the third below as its root and becomes a seventh chord that wants to move on. */
+function triad(P, n) { let v = [step(P, n), step(P, n + 2), step(P, n + 4)]; if (v[2] - v[0] === 6) v = [step(P, n - 2), ...v]; return { pcs: v.map(wrap), root: wrap(v[0]), bass: wrap(v[0]), name: String(n) }; }
 export function chords(P, text) { // -> [{t, d, pcs:[semitones], root, bass, name}]
-  const out = []; text.split('|').forEach((b, i) => { const L = b.trim().split(/\s+/); let t = i * P.meter; for (const tok of L) { const [sym, dur] = tok.split(':'), d = dur ? +dur : P.meter / L.length, m = /^([b#]?)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(M7|7|6|9|sus2|sus4|o|\+|5)?(?:\/([b#]?)([1-7]))?$/.exec(sym); if (!m) throw new Error(`${P.id}: cannot read chord ${tok}`);
+  const out = []; text.split('|').forEach((b, i) => { const L = b.trim().split(/\s+/); let t = i * P.meter; for (const tok of L) { const num = /^([1-7])(?::([\d.]+))?$/.exec(tok); if (num) { const e = triad(P, +num[1]); e.t = t; e.d = num[2] ? +num[2] : P.meter / L.length; out.push(e); t += e.d; continue; } const [sym, dur] = tok.split(':'), d = dur ? +dur : P.meter / L.length, m = /^([b#]?)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(M7|7|6|9|sus2|sus4|o|\+|5)?(?:\/([b#]?)([1-7]))?$/.exec(sym); if (!m) throw new Error(`${P.id}: cannot read chord ${tok}`);
     const big = m[2] === m[2].toUpperCase(), root = step(P, ROM[m[2].toUpperCase()]) + acc(m[1]), q = m[3] || ''; let iv = big ? [0, 4, 7] : [0, 3, 7]; if (q === 'o') iv = [0, 3, 6]; if (q === '+') iv = [0, 4, 8]; if (q === 'sus2') iv = [0, 2, 7]; if (q === 'sus4') iv = [0, 5, 7]; if (q === '5') iv = [0, 7]; if (q === '7') iv = [...iv, 10]; if (q === 'M7') iv = [...iv, 11]; if (q === '6') iv = [...iv, 9]; if (q === '9') iv = [...iv, 14];
     out.push({ t, d, pcs: iv.map((x) => ((root + x) % 12 + 12) % 12), root: ((root % 12) + 12) % 12, bass: m[5] ? ((step(P, +m[5]) + acc(m[4])) % 12 + 12) % 12 : ((root % 12) + 12) % 12, name: sym }); t += d; } if (Math.abs(t - (i + 1) * P.meter) > 1e-6) out.problem ||= `chord bar ${i + 1} is ${t - i * P.meter} beats`; }); out.bars = text.split('|').length; return out;
 }
 // Picks the set of notes nearest to the last one, so inner voices move by small steps and never leap together.
-export function voicing(pcs, tonic, lo, hi, n, prev, top) {
+const KNOWN = new Map(); // chord settings already worked out; the helper thread sends them ahead (plan.js), so the game never has to search
+export const known = { list: () => [...KNOWN], add(L) { if (KNOWN.size > 9000) KNOWN.clear(); for (const [k, v] of L) KNOWN.set(k, v); } };
+export function voicing(pcs, tonic, lo, hi, n, prev) { const k = `${pcs}|${tonic}|${lo}|${hi}|${n}|${prev || ''}`; let v = KNOWN.get(k); if (!v) KNOWN.set(k, (v = search(pcs, tonic, lo, hi, n, prev))); return v; }
+function search(pcs, tonic, lo, hi, n, prev, top) {
   const all = []; for (let m = lo; m <= hi; m++) if (pcs.includes((((m - tonic) % 12) + 12) % 12)) all.push(m); if (all.length <= n) return all; let best = null, cost = 1e9; const pick = [];
   const need = new Set(pcs.length > 3 ? pcs.filter((_, i) => i !== 2) : pcs), mid = (lo + hi) / 2;
   const go = (i) => {
@@ -56,15 +62,26 @@ function part(P, S, p, ctx) {
   return ev;
 }
 
-export function prepare(P) { // reads the text once and checks it
-  if (P.ready) return P; P.meter ||= 4; P.tonic = P.tonic ?? 60 + KEY[P.key] - (KEY[P.key] > 7 ? 12 : 0) + (P.oct || 0) * 12; P.problems = [];
-  for (const [k, S] of Object.entries(P.sections)) { S.C = chords(P, S.ch); S.bars = S.C.bars; if (S.C.problem) P.problems.push(`${k}: ${S.C.problem}`); for (const [a, b] of [['m', 'M'], ['c', 'K']]) if (S[a]) { S[b] = line(P, S[a]); if (S[b].problem) P.problems.push(`${k}.${a}: ${S[b].problem}`); if (S[b].bars !== S.bars) P.problems.push(`${k}.${a}: ${S[b].bars} bars of tune over ${S.bars} bars of chords`); } }
-  P.parts.forEach((p, i) => { p.k = i; }); P.ready = true; return P;
+const tonicOf = (key, oct = 0) => 60 + KEY[key] - (KEY[key] > 7 ? 12 : 0) + oct * 12;
+export function prepare(P) { // reads the text once and checks it. A section may have its own key and mode.
+  if (P.ready) return P; P.meter ||= 4; P.tonic = P.tonic ?? tonicOf(P.key, P.oct); P.problems = [];
+  for (const [k, S] of Object.entries(P.sections)) { const Q = S.key || S.mode ? { ...P, tonic: S.key ? tonicOf(S.key, S.oct ?? P.oct) : P.tonic, mode: S.mode || P.mode } : P; S.P = Q; S.C = chords(Q, S.ch); S.bars = S.C.bars; if (S.C.problem) P.problems.push(`${k}: ${S.C.problem}`); for (const [a, b] of [['m', 'M'], ['c', 'K']]) if (S[a]) { S[b] = line(Q, S[a]); if (S[b].problem) P.problems.push(`${k}.${a}: ${S[b].problem}`); if (S[b].bars !== S.bars) P.problems.push(`${k}.${a}: ${S[b].bars} bars of tune over ${S.bars} bars of chords`); } }
+  P.parts.forEach((p, i) => { p.k = i; }); if (P.song) whole(P); P.ready = true; return P;
+}
+/** Makes a complete song of the written sections: an opening that calls the first steps of the tune and then lets the players settle, verses, and an ending that brings the first bars back, slows down and closes. About two and a half minutes. */
+function whole(P) {
+  const S = P.sections, A = S.A, M = P.meter; if (!S.I) { const n = Math.min(4, A.bars / 2); const h = M > 3 ? M : 2 * M, one = A.M.filter((e) => e.t < h - 1e-6), next = A.M.find((e) => e.t >= h - 1e-6); S.I = { P, like: 'A', C: A.C.filter((c) => c.t < n * M - 1e-6), bars: n, M: next && A.C.findLast((c) => c.t <= next.t + 1e-6).pcs.includes(wrap(next.s)) ? [...one, { ...next, d: Math.max(next.d, M / 2) }] : one }; }
+  if (!S.Z) { const end = 2 * M, clip = (L) => L.filter((e) => e.t < end - 1e-6).map((e) => ({ ...e, d: Math.min(e.d, end - e.t) })), T = clip(A.M), low = /phryg/.test(P.mode), lo = Math.min(...A.M.map((e) => e.s)), hi = Math.max(...A.M.map((e) => e.s)); let near = T[T.length - 1].s; const at = (d, t, len) => { let b = null, c = 99; for (let o = -2; o < 4; o++) { const s = step(P, d) + 12 * o, w = Math.abs(s - near) + 2 * Math.max(0, lo - s, s - hi); if (w < c) { c = w; b = s; } } near = b; return { t, d: len, s: b, g: false }; }; const h = Math.ceil(M / 2); S.Z = { P, like: 'A', bars: 4, end: true, rit: 0.2, C: [...clip(A.C), { ...triad(P, low ? 7 : 5), t: end, d: M }, { ...triad(P, 1), t: 3 * M, d: M }], M: [...T, at(low ? 4 : 5, end, h), at(2, end + h, M - h), at(1, 3 * M, M)] }; }
+  const sec = (f) => S[f.replace(/[*+]/, '')].bars * M * 60 / P.bpm, len = (F) => F.reduce((s, f) => s + sec(f), 0), F = [['I', 'A', 'B', 'A+', 'Z+'], ['I', 'A', 'B', 'A+', 'B+', 'Z+'], ['I', 'A', 'B', 'A', 'B+', 'A+', 'Z+'], ['I', 'A', 'B', 'A+', 'I', 'A', 'B+', 'A+', 'Z+'], ['I', 'A', 'A+', 'B', 'A+', 'I', 'A', 'B+', 'A+', 'B+', 'A+', 'Z+'], ['I', 'A', 'A+', 'B', 'A+', 'B+', 'I', 'A', 'B', 'A+', 'I', 'B+', 'A+', 'B+', 'A+', 'Z+']]; P.form = P.songForm || F.reduce((a, b) => (Math.abs(len(b) - 150) < Math.abs(len(a) - 150) ? b : a)); P.seconds = len(P.form);
 }
 // One pass of a section. `mark` is the sign after the letter in the form: * tune rests, + everyone plays.
 export function render(P, name, pass = 0, last = null) {
-  prepare(P); const [, id, mark] = /^([A-Za-z]+)([*+]?)$/.exec(name), S = P.sections[id], ctx = { r: rng(hash(P.id + name + pass)), vo: {}, last }; const out = P.parts.map((p) => { if (p.s && !p.s.includes(id)) return []; if (mark === '*' && /^(lead|under|double|counter)/.test(p.p) && !p.always) return []; if (mark !== '+' && p.plus) return []; if (p.bare && mark !== '*') return []; return part(P, S, p, ctx); });
+  prepare(P); const [, id, mark] = /^([A-Za-z]+)([*+]?)$/.exec(name), S = P.sections[id], ctx = { r: rng(hash(P.id + name + pass)), vo: {}, last }; const out = P.parts.map((p) => { if (p.s && !p.s.includes(id) && !(S.like && p.s.includes(S.like))) return []; if (mark === '*' && /^(lead|under|double|counter)/.test(p.p) && !p.always) return []; if (mark !== '+' && p.plus) return []; if (p.bare && mark !== '*') return []; const ev = part(S.P || P, S, p, ctx); if (!S.end || /^(lead|counter|hold|drone|double|under)/.test(p.p)) return ev; const Q = (S.bars - 1) * P.meter; return ev.filter((e) => e.t <= Q + 0.01).map((e) => (e.t > Q - 0.01 && !p.drum ? { ...e, d: P.meter } : e)); }); // at the very end everyone lands on the last bar and stays
   const lastV = {}; for (const [k, v] of Object.entries(ctx.vo)) lastV[k] = v[v.length - 1]; return { bars: S.bars, beats: S.bars * P.meter, parts: out, last: lastV, S };
 }
-// Every drawn note a piece will ever need: [[instrument, midi]..]
-export function needs(P) { prepare(P); const set = new Map(), ups = [0, ...(P.phases || []).map((q) => q.up || 0), ...(P.turn ? [0, 1, 2, 3].map((k) => k * P.turn) : [])]; for (const s of new Set([...P.form, ...(P.phases || []).flatMap((q) => q.form || [])])) { const R = render(P, s); R.parts.forEach((L, i) => { const p = P.parts[i]; for (const e of L) for (const u of p.drum ? [0] : ups) for (const I of [p.i, ...(p.alt || [])]) set.set(I + ':' + (e.m + u), [I, e.m + u]); }); } return [...set.values()]; }
+// Every drawn note a piece will ever need: [[instrument, midi]..]. It is read through in the order it is played, twice, so that all chord settings are known afterwards.
+export function needs(P, alt = -1) {
+  prepare(P); const set = new Map(), take = (R, ups) => R.parts.forEach((L, i) => { const p = P.parts[i]; if (p.calm) return; const I = p.alt && alt >= 0 ? p.alt[alt % p.alt.length] : p.i; for (const e of L) for (const u of p.drum ? [0] : ups) set.set(I + ':' + (e.m + u), [I, e.m + u]); });
+  const turns = P.climb || [0]; let last = null, n = 0, first = 0; for (let pass = 0; pass < 2; pass++) for (const s of pass && P.loop ? P.loop : P.form) { const R = render(P, s, pass, last); last = R.last; take(R, [...new Set(turns)]); if (++n === 2) first = set.size; }
+  let base = null; const marks = P.scenes ? [] : null; for (const [k, q] of [...Object.entries(P.phases || []), ...Object.entries(P.scenes || {})]) { for (let pass = 0; pass < 2; pass++) for (const s of q.form) { const R = render(P, s, pass, base); base = R.last; take(R, [q.up || 0]); } marks?.push([k, set.size]); } const out = [...set.values()]; out.marks = marks; out.first = first || out.length; return out; // the notes of the first two sections stand first
+}

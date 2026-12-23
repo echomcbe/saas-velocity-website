@@ -1,11 +1,13 @@
 // Which device is in the hand, how its buttons look, and moving the highlight around menus with keys, a gamepad or a finger.
-import { KEYS } from '../core/core.js';
+import { KEYS as BASE } from '../core/core.js';
 import { icon } from './icons.js';
 import { $$, clamp, esc } from './dom.js';
 
-const PAD = { jump: 'A', dodge: 'B', attack: 'X', interact: 'Y', throw: 'LB', guard: 'RB', nextRing: 'LT', ability1: 'RT', map: 'View', menu: 'Menu', sprint: 'L3', lock: 'R3', ability2: '↑', transform: '↓', ability3: '←', ability4: '→', forward: 'L', ok: 'A', cancel: 'B', tabs: 'LB RB', look: 'R' };
+// two buttons that only the interface uses
+const KEYS = { ...BASE, pack: ['KeyP'], orders: ['KeyV'] };
+const PAD = { jump: 'A', dodge: 'B', attack: 'X', interact: 'Y', throw: 'LB', guard: 'RB', nextRing: 'LT', ability1: 'RT', map: 'View', menu: 'Menu', sprint: 'L3', lock: 'R3', ability2: '↑', transform: '↓', ability3: '←', ability4: '→', orders: 'View', forward: 'L', move: 'L', ok: 'A', cancel: 'B', tabs: 'LB RB', look: 'R' };
 const NAMES = { Space: 'Space', ShiftLeft: 'Shift', ShiftRight: 'Shift', ControlLeft: 'Ctrl', ControlRight: 'Ctrl', AltLeft: 'Alt', AltRight: 'Alt', Escape: 'Esc', Tab: 'Tab', Enter: 'Enter', Backspace: 'Back', CapsLock: 'Caps', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Comma: ',', Period: '.', Slash: '/', Semicolon: ';', Quote: "'", Minus: '-', Equal: '=', Backquote: '`', BracketLeft: '[', BracketRight: ']', Backslash: '\\' };
-export const ACTIONS = [['Moving', [['forward', 'Walk forward'], ['back', 'Walk back'], ['left', 'Walk left'], ['right', 'Walk right'], ['jump', 'Jump, climb, fly up'], ['sprint', 'Run'], ['dodge', 'Dodge']]], ['Fighting', [['attack', 'Attack'], ['guard', 'Guard'], ['lock', 'Lock on'], ['ability1', 'Attack 1'], ['ability2', 'Attack 2'], ['ability3', 'Attack 3'], ['ability4', 'Attack 4']]], ['Rings', [['throw', 'Call or call back'], ['wear', 'Wear or take off'], ['nextRing', 'Next ring'], ['transform', 'Transform, then finisher']]], ['Everything else', [['interact', 'Talk, open, pick up'], ['map', 'Map'], ['bag', 'Rings'], ['quests', 'Quests'], ['dex', 'Creature book'], ['care', 'Care'], ['menu', 'Pause']]]];
+export const ACTIONS = [['Moving', [['forward', 'Walk forward'], ['back', 'Walk back'], ['left', 'Walk left'], ['right', 'Walk right'], ['jump', 'Jump, climb, fly up'], ['sprint', 'Run'], ['dodge', 'Dodge']]], ['Fighting', [['attack', 'Attack'], ['guard', 'Guard'], ['lock', 'Lock on'], ['ability1', 'Attack 1'], ['ability2', 'Attack 2'], ['ability3', 'Attack 3'], ['ability4', 'Attack 4']]], ['Rings', [['throw', 'Call or call back'], ['wear', 'Wear or take off'], ['nextRing', 'Next ring'], ['transform', 'Transform, then finisher']]], ['Everything else', [['interact', 'Talk, open, pick up'], ['map', 'Map'], ['bag', 'Rings'], ['quests', 'Quests'], ['dex', 'Creature book'], ['care', 'Care'], ['pack', 'Bag'], ['menu', 'Pause']]], ['Living in the world', [['tool', 'Next tool'], ['build', 'Build'], ['camp', 'Make a camp'], ['power', 'What your creature can do here'], ['photo', 'Take pictures'], ['orders', 'Give an order (hold)'], ['swap1', 'Swap to ring 1'], ['swap2', 'Swap to ring 2'], ['swap3', 'Swap to ring 3']]]];
 export const codeName = (c) => (!c ? 'None' : NAMES[c] || (c.startsWith('Key') ? c.slice(3) : c.startsWith('Digit') ? c.slice(5) : c.startsWith('Numpad') ? 'Num ' + c.slice(6) : c.startsWith('Mouse') ? 'Mouse ' + (+c.slice(5) + 1) : c));
 
 export class Keys {
@@ -26,7 +28,7 @@ export class Keys {
   redraw() { if (this.ui.root) for (const n of $$(this.ui.root, '[data-key]')) n.innerHTML = this.cap(n.dataset.key); }
   /** The picture of the button for an action. */
   cap(a) {
-    if (this.dev === 'pad') { const v = PAD[a] || PAD[{ close: 'cancel', back2: 'cancel' }[a]] || ''; return `<kbd class="p p-${/^[ABXY]$/.test(v) ? v : 'o'}">${esc(v)}</kbd>`; } if (this.dev === 'touch') return `<kbd class="t">${icon({ interact: 'hand', attack: 'attack', guard: 'guard', dodge: 'dodge', jump: 'jump', throw: 'throw', wear: 'wear', nextRing: 'swap', transform: 'transform', lock: 'aim' }[a] || 'hand')}</kbd>`;
+    if (this.dev === 'pad') { const v = PAD[a] || PAD[{ close: 'cancel', back2: 'cancel' }[a]] || ''; return `<kbd class="p p-${/^[ABXY]$/.test(v) ? v : 'o'}">${esc(v)}</kbd>`; } if (this.dev === 'touch') return `<kbd class="t">${icon({ interact: 'hand', attack: 'attack', guard: 'guard', dodge: 'dodge', jump: 'jump', throw: 'throw', wear: 'wear', nextRing: 'swap', transform: 'transform', lock: 'aim', tool: 'swap', build: 'build', camp: 'fire', orders: 'follow', pack: 'pack', map: 'map', care: 'care' }[a] || 'hand')}</kbd>`;
     if (a === 'move') return ['forward', 'left', 'back', 'right'].map((k) => `<kbd>${esc(codeName(this.map[k][0]))}</kbd>`).join(''); if (a === 'look') return `<kbd class="m">${icon('mouse')}</kbd>`; const c = { ok: 'Enter', cancel: 'Escape', tabs: 'Tab' }[a] || this.map[a]?.[0]; const m = { Mouse0: 'mouse0', Mouse1: 'mouse1', Mouse2: 'mouse2' }[c]; return m ? `<kbd class="m">${icon(m)}</kbd>` : `<kbd>${esc(codeName(c))}</kbd>`;
   }
 

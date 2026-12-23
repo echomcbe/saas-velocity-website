@@ -4,8 +4,8 @@
 import { Builder, C, mixC, mulC, add, sub, dot, cross, norm, polar, mix3, grow, spline, at, dirAt, clamp, lerp, smooth, noise, TAU, n3 } from './build.js';
 export const KINDS = {};
 export const def = (id, o) => { KINDS[id] = { id, type: 'tree', size: [0.8, 1.2], seed: 11 + Object.keys(KINDS).length * 37, ...o }; };
-/** Builds the mesh of one kind. lod 0 = near, 1 = simpler. */
-export function buildKind(id, lod = 0) { const k = KINDS[id], b = new Builder(k.seed, lod); b.H = k.h; b.swayAmp = k.sway ?? (k.type === 'tree' ? 0.02 * k.h + 0.1 : k.type === 'rock' ? 0 : 0.12 * k.h); if (k.type === 'rock') b.swayAmp = 0; k.build(b); const g = b.geometry(); g.userData.cols = b.cols; return g; }
+/** Builds the mesh of one kind as plain lists. lod 0 = near, 1 = simpler. 'name~' is the picked state of a plant. */
+export function buildData(id, lod = 0) { const bare = id.endsWith('~'), k = KINDS[id] || KINDS[bare ? id.slice(0, -1) : id], b = new Builder(k.seed, lod); b.bare = bare; b.H = k.h; b.swayAmp = k.sway ?? (k.type === 'tree' ? 0.02 * k.h + 0.1 : k.type === 'rock' ? 0 : 0.12 * k.h); if (k.type === 'rock') b.swayAmp = 0; k.build(b); return b.data(); }
 
 // ---- shared shapes ---------------------------------------------------------------------------------------------------
 /** Cross-section of a trunk with root ridges at the foot. */

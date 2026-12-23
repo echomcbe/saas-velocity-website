@@ -1,0 +1,71 @@
+// Paints the sixteen tileable ground textures (grass, rock, sand, snow, ..) stroke by stroke, so nothing has to be downloaded.
+// Each texel: tone, height, normal x, normal y.
+import * as THREE from 'three';
+import { rng, clamp, smooth, nextFrame, tileNoise } from '../util.js';
+
+export async function paintGround(S, progress) {
+  const NL = 16, k = S / 512, data = new Uint8Array(S * S * 4 * NL), H = new Float32Array(S * S), T = new Float32Array(S * S);
+  let r; const wrap = (v) => ((v % S) + S) % S;
+  const nz = new Map(), noiseMap = (per, o, oct = 4, g = 0.5) => { const key = per + '|' + o + '|' + oct + '|' + g; if (nz.has(key)) return nz.get(key); const a = new Float32Array(S * S), q = 64; // built coarse to fine from small lattices
+    let amp = 1, sum = 0, p = per; for (let c = 0; c < oct; c++) { const L = new Float32Array(p * p); for (let i = 0; i < p * p; i++) L[i] = tileNoise((i % p) + o * 13.1 + 0.5, ((i / p) | 0) + c * 7.7 + 0.5, 251); const st = p / S; for (let j = 0; j < S; j++) { const y = j * st, y0 = y | 0, fy = y - y0, v = fy * fy * (3 - 2 * fy), a0 = (y0 % p) * p, a1 = ((y0 + 1) % p) * p; for (let i = 0; i < S; i++) { const x = i * st, x0 = x | 0, fx = x - x0, u = fx * fx * (3 - 2 * fx), x1 = (x0 + 1) % p; a[j * S + i] += amp * ((L[a0 + x0] * (1 - u) + L[a0 + x1] * u) * (1 - v) + (L[a1 + x0] * (1 - u) + L[a1 + x1] * u) * v); } } sum += amp; amp *= g; p = Math.min(p * 2, S / 2); }
+    for (let i = 0; i < S * S; i++) a[i] /= sum; void q; nz.set(key, a); return a; };
+  const base = (h, t) => { H.fill(h); T.fill(t); };
+  const add = (per, o, oct, ah, at, g) => { const n = noiseMap(per, o, oct, g); for (let i = 0; i < S * S; i++) { H[i] += (n[i] - 0.5) * ah; T[i] += (n[i] - 0.5) * at; } };
+  const blade = (x, y, a, len, w, bend, h, t) => { len *= k; w = Math.max(0.7, w * k); const n = Math.ceil(len); for (let s = 0; s < n; s++) { const u = s / n, an = a + bend * u, ww = w * (1 - u * u * 0.85); x += Math.cos(an); y += Math.sin(an); const R = Math.ceil(ww); for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const d = Math.abs(-Math.sin(an) * i + Math.cos(an) * j); if (d > ww || Math.hypot(i, j) > ww + 0.5) continue; const q = wrap((y + j) | 0) * S + wrap((x + i) | 0), hh = h * (0.35 + 0.65 * u) + (1 - d / ww) * 0.12; if (hh > H[q]) { H[q] = hh; T[q] = t * (0.72 + 0.42 * u) + (1 - d / ww) * 0.05; } } } };
+  const pebble = (x, y, rx, ry, a, h, t, flat = 1) => { rx *= k; ry *= k; const R = Math.ceil(Math.max(rx, ry)), c = Math.cos(a), s = Math.sin(a); for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const u = (i * c + j * s) / rx, v = (-i * s + j * c) / ry, d = u * u + v * v; if (d >= 1) continue; const q = wrap((y + j) | 0) * S + wrap((x + i) | 0), hh = h * Math.pow(1 - d, 0.5 / flat); if (hh > H[q]) { H[q] = hh; T[q] = t * (0.8 + 0.25 * Math.sqrt(1 - d)); } } };
+  const cells = (n, seed, jit = 0.9) => { const q = rng(seed), p = []; for (let i = 0; i < n * n; i++) p.push([0.5 + (q() - 0.5) * jit, 0.5 + (q() - 0.5) * jit, q(), q() * 2 - 1, q() * 2 - 1]); return (i, j, o) => { const x = i / S * n, y = j / S * n, cx = x | 0, cy = y | 0; let f1 = 9, f2 = 9; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const c = p[((cy + b + n) % n) * n + ((cx + a + n) % n)], dx = cx + a + c[0] - x, dy = cy + b + c[1] - y, d = dx * dx + dy * dy; if (d < f1) { f2 = f1; f1 = d; o.c = c; o.dx = dx; o.dy = dy; } else if (d < f2) f2 = d; } o.f1 = Math.sqrt(f1); o.f2 = Math.sqrt(f2); o.e = o.f2 - o.f1; return o; }; };
+  const each = (f) => { for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) f(j * S + i, i, j); }, o = {}, warp = (per, sd, amp) => { const a = noiseMap(per, sd, 3), b = noiseMap(per, sd + 5, 3); return (q, i, j) => [i + (a[q] - 0.5) * amp * S, j + (b[q] - 0.5) * amp * S]; };
+  const R = (a, b) => a + (b - a) * r();
+  const P = [
+    // 0 grass
+    [1.5, () => { base(0.1, 0.3); add(6, 1, 4, 0.1, 0.2); for (let i = 0; i < 5200; i++) blade(r() * S, r() * S, r() * 6.283, R(16, 40), R(1.1, 2.3), R(-0.9, 0.9), R(0.3, 0.8), R(0.36, 0.8)); }],
+    // 1 straw
+    [1.3, () => { base(0.1, 0.34); add(6, 2, 4, 0.1, 0.16); for (let i = 0; i < 4600; i++) blade(r() * S, r() * S, R(-0.7, 0.7) + (r() < 0.5 ? 3.14 : 0), R(24, 64), R(0.9, 1.7), R(-0.5, 0.5), R(0.3, 0.78), R(0.4, 0.82)); }],
+    // 2 fallen leaves and twigs
+    [1.4, () => { base(0.12, 0.26); add(8, 3, 4, 0.12, 0.2); for (let i = 0; i < 1500; i++) { const x = r() * S, y = r() * S, a = r() * 6.283, l = R(8, 17); pebble(x, y, l, l * R(0.36, 0.55), a, R(0.25, 0.6), R(0.3, 0.86), 3); blade(x - Math.cos(a) * l * 0.8 * k, y - Math.sin(a) * l * 0.8 * k, a, l * 1.7, 0.8, 0, 0.66, 0.42); } for (let i = 0; i < 120; i++) blade(r() * S, r() * S, r() * 6.283, R(30, 80), R(1.6, 2.8), R(-0.5, 0.5), 0.72, R(0.3, 0.5)); }],
+    // 3 soil
+    [1.3, () => { base(0.34, 0.5); add(5, 4, 6, 0.5, 0.34, 0.6); for (let i = 0; i < 800; i++) { const q = R(1.4, 5); pebble(r() * S, r() * S, q, q * R(0.6, 1), r() * 3, R(0.4, 0.62), R(0.4, 0.8)); } }],
+    // 4 gravel
+    [1.6, () => { base(0.1, 0.32); add(16, 5, 3, 0.1, 0.12); for (let i = 0; i < 2600; i++) { const q = 3 + 11 * r() ** 2.6; pebble(r() * S, r() * S, q, q * R(0.6, 1), r() * 3.14, R(0.2, 0.4) + q * 0.03, R(0.38, 0.86), 1.6); } }],
+    // 5 weathered rock: tilted broken faces, long cracks, fine grain
+    [2.0, () => { const c1 = cells(5, 11), c2 = cells(11, 12), w = warp(4, 6, 0.26), w2 = warp(9, 26, 0.10), n = noiseMap(6, 7, 7, 0.58), m = noiseMap(4, 27, 5, 0.55), o2 = {}; each((q, i, j) => { let [x, y] = w(q, i, j); c1(wrap(x), wrap(y), o); const p1 = 0.62 * (o.dx * o.c[3] + o.dy * o.c[4]) + 0.20 * (o.c[2] - 0.5), t1 = o.c[2], e1 = smooth(0, 0.05, o.e); [x, y] = w2(q, x, y); c2(wrap(x), wrap(y), o2); const p2 = 0.24 * (o2.dx * o2.c[3] + o2.dy * o2.c[4]) + 0.08 * (o2.c[2] - 0.5), rg = 1 - Math.abs(m[q] - 0.5) * 2, cr = smooth(0.965, 0.995, rg); H[q] = 0.52 + p1 * 0.9 + p2 * 0.8 + (n[q] - 0.5) * 0.62 - cr * 0.12 - (1 - e1) * 0.03; T[q] = 0.5 + (t1 - 0.5) * 0.10 + (o2.c[2] - 0.5) * 0.08 + (n[q] - 0.5) * 0.72 + p1 * 0.22 - cr * 0.16; }); }],
+    // 6 layered rock, y is up
+    [1.6, () => { const n = noiseMap(3, 8, 5), m = noiseMap(16, 9, 5, 0.6), c = cells(9, 13), rows = 13, q0 = rng(5), tone = [...Array(rows)].map(() => [q0(), q0(), q0()]); each((q, i, j) => { const y = j / S; let v = (y + 0.045 * Math.sin(y * 12.566 + 1) + 0.022 * Math.sin(y * 31.416 + 2)) * rows + (n[q] - 0.5) * 1.8; const b = Math.floor(v), f = v - b, t = tone[((b % rows) + rows) % rows]; c(wrap(i * 1), wrap(j + t[1] * S), o); const lip = smooth(0, 0.16 + t[2] * 0.2, f) * smooth(1.02, 0.86, f), e = smooth(0, 0.05, o.e); H[q] = (0.34 + t[0] * 0.5) * (0.5 + 0.5 * lip) * (0.86 + 0.14 * e) + (m[q] - 0.5) * 0.3; T[q] = 0.36 + t[1] * 0.3 + (m[q] - 0.5) * 0.4 - (1 - lip) * 0.2 - (1 - e) * 0.05; }); }],
+    // 7 sand with ripples
+    [0.8, () => { const n = noiseMap(3, 10, 4), m = noiseMap(128, 11, 2); each((q, i, j) => { const a = (j / S * 15 + i / S * 2 + (n[q] - 0.5) * 3.4) * 6.283, s = Math.sin(a) * 0.5 + 0.5; H[q] = 0.3 + 0.36 * Math.pow(s, 1.5) * (0.4 + n[q]) + (m[q] - 0.5) * 0.05; T[q] = 0.5 + 0.1 * (s - 0.5) + (n[q] - 0.5) * 0.16 + (m[q] - 0.5) * 0.24; }); }],
+    // 8 snow
+    [0.55, () => { base(0.5, 0.52); add(4, 12, 5, 0.6, 0.07, 0.5); const m = noiseMap(256, 13, 1); each((q) => { H[q] += (m[q] - 0.5) * 0.06; T[q] += (m[q] > 0.93 ? 0.4 : 0); }); }],
+    // 9 cooled lava
+    [2.2, () => { const c = cells(5, 14), n = noiseMap(6, 14, 5, 0.55), w = warp(4, 15, 0.14); each((q, i, j) => { const [x, y] = w(q, i, j); c(wrap(x), wrap(y), o); const e = smooth(0, 0.16, o.e), rope = Math.sin((o.dx * o.c[3] + o.dy * o.c[4]) * 34 + n[q] * 7) * 0.5 + 0.5; H[q] = e * (0.5 + 0.12 * rope + 0.14 * o.c[2]) + (n[q] - 0.5) * 0.4; T[q] = 0.44 + (n[q] - 0.5) * 0.5 + 0.12 * rope * e - (1 - e) * 0.3; }); }],
+    // 10 dry cracked ground
+    [1.3, () => { const c = cells(8, 16, 0.8), n = noiseMap(12, 16, 5), w = warp(8, 17, 0.03); each((q, i, j) => { const [x, y] = w(q, i, j); c(wrap(x), wrap(y), o); const e = smooth(0.015, 0.09, o.e), rim = smooth(0.3, 0.1, o.e); H[q] = e * (0.5 + 0.16 * rim) + (n[q] - 0.5) * 0.14; T[q] = 0.52 + (o.c[2] - 0.5) * 0.14 + (n[q] - 0.5) * 0.24 - (1 - e) * 0.32 + rim * e * 0.06; }); }],
+    // 11 cobbles
+    [1.8, () => { base(0.12, 0.3); add(16, 18, 4, 0.12, 0.2); const n = 14, q0 = rng(9); for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) { const s = S / n / k; pebble((a + (b % 2) * 0.5 + 0.5 + (q0() - 0.5) * 0.14) * S / n, (b + 0.5 + (q0() - 0.5) * 0.14) * S / n, s * (0.43 + q0() * 0.09), s * (0.4 + q0() * 0.08), (q0() - 0.5) * 0.4, 0.6 + q0() * 0.16, 0.42 + q0() * 0.32, 3.2); } add(64, 19, 3, 0.07, 0.14); }],
+    // 12 ash and cinders
+    [1.2, () => { base(0.4, 0.46); add(5, 20, 6, 0.4, 0.26, 0.6); for (let i = 0; i < 900; i++) { const q = 1.5 + 6 * r() ** 3; pebble(r() * S, r() * S, q, q * R(0.6, 1), r() * 3, R(0.42, 0.6), R(0.24, 0.62), 1.3); } }],
+    // 13 moss and heather
+    [1.6, () => { base(0.12, 0.3); add(6, 21, 4, 0.2, 0.2); for (let i = 0; i < 1500; i++) { const q = R(5, 15); pebble(r() * S, r() * S, q, q * R(0.7, 1), r() * 3, R(0.3, 0.6), R(0.36, 0.66)); } for (let i = 0; i < 3600; i++) blade(r() * S, r() * S, r() * 6.283, R(6, 14), R(0.9, 1.6), R(-1, 1), R(0.45, 0.85), R(0.42, 0.86)); }],
+    // 14 big flat stones
+    [1.3, () => { const c = cells(6, 22, 0.95), n = noiseMap(8, 23, 6, 0.55), w = warp(5, 24, 0.13); each((q, i, j) => { const [x, y] = w(q, i, j); c(wrap(x), wrap(y), o); const e = smooth(0.02, 0.11, o.e); H[q] = e * (0.52 + 0.16 * (o.c[2] - 0.5) + 0.1 * (o.dx * o.c[3] + o.dy * o.c[4])) + (n[q] - 0.5) * 0.2; T[q] = 0.52 + (o.c[2] - 0.5) * 0.2 + (n[q] - 0.5) * 0.34 - (1 - e) * 0.28; }); }],
+    // 15 mud
+    [0.9, () => { base(0.4, 0.48); add(4, 25, 5, 0.6, 0.26, 0.5); each((q) => { if (H[q] < 0.34) { H[q] = 0.34 - (0.34 - H[q]) * 0.1; T[q] -= 0.08; } }); for (let i = 0; i < 260; i++) { const q = R(2, 7); pebble(r() * S, r() * S, q, q * 0.7, r() * 3, R(0.4, 0.5), R(0.36, 0.6)); } }],
+  ];
+  for (let l = 0; l < NL; l++) {
+    r = rng(100 + l * 7); const [str, f] = P[l]; f(); let m = 0; for (let i = 0; i < S * S; i++) m += T[i]; m = 0.5 - m / (S * S); const of = l * S * S * 4;
+    for (let j = 0; j < S; j++) { const u = ((j + S - 1) % S) * S, d = ((j + 1) % S) * S; for (let i = 0; i < S; i++) { const q = j * S + i, w = j * S + ((i + S - 1) % S), e = j * S + ((i + 1) % S), h = H[q], dx = (H[w] - H[e]) * str * 9 * k, dy = (H[u + i] - H[d + i]) * str * 9 * k, n = 1 / Math.sqrt(dx * dx + dy * dy + 1), cav = clamp(1 - Math.max(0, (H[w] + H[e] + H[u + i] + H[d + i]) / 4 - h) * 5, 0.4, 1), p = of + q * 4; data[p] = clamp((T[q] + m) * cav) * 255; data[p + 1] = clamp(h) * 255; data[p + 2] = (dx * n * 0.5 + 0.5) * 255; data[p + 3] = (dy * n * 0.5 + 0.5) * 255; } }
+    if (nz.size > 12) nz.clear(); if (l % 3 === 2) { progress?.(l / NL); await nextFrame(); }
+  }
+  const t = new THREE.DataArrayTexture(data, S, S, NL); Object.assign(t, { format: THREE.RGBAFormat, type: THREE.UnsignedByteType, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, needsUpdate: true }); t.onUpdate = () => { t.source.data.data = null; t.onUpdate = null; };
+  return t;
+}
+/** The all-purpose tiling noise: r soft clouds, g finer clouds, b cells, a fine grain. */
+export function paintNoise(T = 256) {
+  const nd = new Uint8Array(T * T * 4), tf = (x, y, per, o, oct) => { let s = 0, a = 0.5, m = 0; for (let q = 0; q < oct; q++) { s += a * tileNoise(x * per + o, y * per + o, per); m += a; a *= 0.55; per *= 2; } return s / m; };
+  const cells = 12, wp = []; for (let q = 0; q < cells * cells; q++) wp.push([tileNoise(q * 3.7 + 0.5, 1.5, 251), tileNoise(q * 5.3 + 0.5, 7.5, 251)]);
+  for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) {
+    const x = i / T, y = j / T, k = (j * T + i) * 4, cx = Math.floor(x * cells), cy = Math.floor(y * cells); let w = 9;
+    for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const q = wp[((cy + b + cells) % cells) * cells + ((cx + a + cells) % cells)], d = Math.hypot(cx + a + q[0] - x * cells, cy + b + q[1] - y * cells); if (d < w) w = d; }
+    nd[k] = tf(x, y, 4, 0, 5) * 255; nd[k + 1] = tf(x, y, 8, 40, 5) * 255; nd[k + 2] = clamp(w) * 255; nd[k + 3] = tf(x, y, 32, 90, 3) * 255;
+  }
+  const t = new THREE.DataTexture(nd, T, T); Object.assign(t, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true }); return t;
+}

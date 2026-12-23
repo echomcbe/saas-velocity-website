@@ -210,3 +210,5 @@ export function bodyPowers(rec, stage = 3) {
     glide: n.flies || rec.id === 'sky_08' || leaf ? 2.2 : 0, climb: !!(P.slope >= 1.3), slope: Math.max(1, P.slope || 0.8), dash: leaf ? { kind: 'leaf', length: 9, cost: 14, cool: 1.1 } : { kind: 'step', length: 4.5, cost: 10, cool: 0.7 }, radius: Math.max(0.45, s * 0.24), height: Math.max(0.9, s * 0.66), camera: 4 + s * 1.15, heavy: s > 3.4 };
   return w;
 }
+/** 0 in daylight, 1 in the dark. */
+export const dark = (h) => Math.max(0, Math.min(1, h > 12 ? (h - 18.6) / 2 : (6.4 - h) / 1.6));

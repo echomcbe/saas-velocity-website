@@ -1,0 +1,3 @@
+// One finished shape as plain arrays that can travel between threads.
+import { forge } from './kinds.js';
+export function build(id, lod, size) { const s = forge(id, lod, size), tex = new Uint8Array(s.tex.buffer.slice(0)), m = { id, lod, pos: s.pos, nor: s.nor, uv: s.uv, bone: s.bone, weight: s.weight, index: s.index, tex, size: s.size, bones: s.bones.map((b) => ({ name: b.name, parent: b.parent, at: [...b.at] })), toes: s.toes || null, box: s.box, move: s.move, unit: s.unit, mean: s.mean || null }; return [m, [m.pos.buffer, m.nor.buffer, m.uv.buffer, m.bone.buffer, m.weight.buffer, m.index.buffer, tex.buffer]]; }

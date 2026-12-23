@@ -1,4 +1,4 @@
-"""EARTH 1. Rhino: the hill that walks. An old bull wallowed on the dry plain for so long that the mud baked into stone on his back. Calm and
+"""EARTH 1. GRANICEROS, the Standing Stone. Rhino: the hill that walks. An old bull wallowed on the dry plain for so long that the mud baked into stone on his back. Calm and
 patient, until he lowers his head.
 Every part serves that: the stone lies exactly where a rhino has its folded armour (neck, shoulder, ribs, rump), moss grows only in the joints that
 hold rain, the wallow has dried on belly and legs, the hide carries the rows of knobs a real one-horned rhino has, and the only hair he owns (ears,
@@ -55,6 +55,7 @@ class Rhino(Beast):
         nz = 0  # rings of skin above the lip
         for j in range(4): nz = nz + smooth(.0065, .0015, np.abs(q[:, 2] - .735 + .042 * j + .10 * (q[:, 1] + .1) + .006 * np.sin(q[:, 1] * 50 + j))) * smooth(.02, -.03, q[:, 1]) * smooth(-.19, -.16, q[:, 1])
         k = np.clip(k * z_ * face + (mk * .8 + nz * .5 + wn * .9) * (q[:, 0] > .03) * face, 0, 1) * on; c = c * (1 - .50 * k)[:, None]; h = h - .0055 * k
+        d, j = FT.query(A); c = mix(c, X('#94796a'), smooth(1.05, .25, d / FD[j, 3]) * .42 * on)   # light, worn skin on the folds round the eye
         d, j = KNOB[0].query(A); R = KNOB[1][j]; k = smooth(1.02, .55, d / R) * on; h = h + .55 * R * np.sqrt(np.clip(1 - (d / R) ** 2, 0, 1)) * on; ring = np.exp(-((d / R - 1.15) / .16) ** 2) * on; c = mix(c * (1 - .42 * ring)[:, None], X('#86705f'), k * .70)
         return c, h, r, e
 K = Rhino('earth_01'); b = K.b; B = b.bone; K.shade = (.64, .52, .47)
@@ -91,6 +92,13 @@ c_('head', (.108, .170, -.175), (.150, .255, -.190), .050, .044, .05)
 K.nz = 1.0; K.freeze(); NO, NN = K.hit(h(0, -.062, .860), V(1, .06, 1.25), .4); b.ell('head', NO - NN * .022 * H + V(0, .018, .0) * H, np.array([.044, .026, .034]) * H, .04 * H, align(NN)[:, [0, 2, 1]] @ rot(0, 0, -28)); [b.cut('head', NO + V(x, y, z) * H, np.array(r) * H, .010 * H, align(NN)[:, [0, 2, 1]] @ rot(0, 0, a)) for x, y, z, r, a in ((0, -.004, 0, (.036, .017, .034), -30), (.012, .012, -.022, (.022, .012, .022), -58))]
 K.mouth(-.200, .60, 1.06, .0060, .2, -5.)
 K.look('wise', at=(.184, .010, .300), look=(.70, .02, .71), size=.092, top='#b84a06', low='#ffbe45', tilt=8, lid=.030, slit=.62, tall=.70, iris=(.02, -.03, .50), glow=.55, lash='#0d0a10', pupil='#140a08')
+K.freeze(); FD = []   # the old bull's eye: a heavy lid that hangs over the outer corner, two bags below, and a cheekbone running back to the ear
+def eyefold(pts, rad):
+    D = K.dec[0]; q = catmull(np.c_[np.array(pts, float), np.zeros(len(pts))], 14)[:, :2]; r = np.interp(np.linspace(0, 1, len(q)), np.linspace(0, 1, len(rad)), rad) * H; w = K.drop(b.arrays(), D['o'] + (q[:, :1] * D['u'] + q[:, 1:] * D['v']) * D['z'], D['d'])
+    [b.cap('head', w[i] - D['d'] * r[i] * .40, w[i + 1] - D['d'] * r[i + 1] * .40, r[i], r[i + 1], .010 * H) for i in range(len(q) - 1)]; FD.extend((*w[i], r[i]) for i in range(len(q)))
+eyefold([(.25, 1.00), (.80, .86), (1.14, .58), (1.32, .24)], [.006, .012, .011, .003]); eyefold([(-.75, -.74), (-.15, -.98), (.50, -.92), (1.05, -.56)], [.004, .0095, .0105, .004]); eyefold([(-.30, -1.34), (.35, -1.46), (1.05, -1.20), (1.60, -.78)], [.003, .0075, .0085, .003])
+ck = [K.hit(h(0, y, z), V(1, 0, 0), .5)[0] for y, z in ((-.100, .20), (-.085, .11), (-.055, .02), (-.010, -.06))]; [b.cap('head', ck[i] - V(r0 * .80, 0, 0) * H, ck[i + 1] - V(r1 * .80, 0, 0) * H, r0 * H, r1 * H, .060 * H) for i, (r0, r1) in enumerate(((.030, .052), (.052, .056), (.056, .036)))]
+FD = np.array(FD); FT = cKDTree(FD[:, :3])
 
 K.freeze()
 # ================================================================ folds: a roll of skin with a crease on either side
@@ -129,20 +137,28 @@ def rise(A, d): return lerp(np.interp(d, *SOFT), np.interp(d, *STEP), strata(A))
 def fissure(A, seed): l, _, e = cracks(A, .32, seed, .22, .036); return l * smooth(.50, .60, noise3(A + seed, 2.7, 2)), smooth(.12, .0, e)
 def bed(A, reg): return -reg + .040 * (noise3(A, 4., 3) - .5)
 def slabthick(reg, hi, seed, amp=.085, extra=None):
-    def f(P): A = abx(P); d = bed(A, reg(P)); return np.maximum(hi * rise(A, d) + amp * (facet(A, 2.7, seed) + .42 * facet(A, 7., seed + 1)) * smooth(.0, .12, d) + .008 * (noise3(A, 14., 3) - .5) - .012 * fissure(A, seed)[0] + (extra(A) if extra else 0), .010)
+    def f(P): A = abx(P); d = bed(A, reg(P)); return np.maximum(hi * rise(A, d) + amp * (facet(A, 2.7, seed) + .42 * facet(A, 7., seed + 1)) * smooth(.0, .12, d) + .008 * (noise3(A, 14., 3) - .5) - .012 * fissure(A, seed)[0] + .013 * (bedding(A, False) - .5) + (extra(A) if extra else 0), .010)
     return f
-BAND = [(.70, '#8f5634'), (.775, '#c18c4c'), (.86, '#e3c791'), (.89, '#a35c36'), (1.02, '#c7964f'), (1.05, '#ead2a0'), (1.15, '#b87b43'), (1.19, '#98502f'), (1.31, '#d0a25c'), (1.375, '#e8cf9c'), (1.41, '#a35c36'), (1.54, '#c18c4c'), (1.575, '#ead2a0'), (1.63, '#a35c36'), (9., '#c99850')]
-def bedding(A):
-    """One block of canyon rock, laid down in layers before the plates broke apart: the bands ignore the plate borders."""
-    u = A[:, 1] + .045 * np.sin(A[:, 2] * 2.6 + .6) + .055 * (noise3(A, 1.7, 2) - .5) + .012 * (noise3(A, 9., 2) - .5); c = np.tile(X(BAND[0][1]), (len(A), 1)); k = np.zeros(len(A))
-    for (e, _), (_, q) in zip(BAND, BAND[1:]): a = smooth(-.006, .006, u - e); c = mix(c, X(q), a); k = k + np.exp(-((u - e) / .006) ** 2)
-    return c, k
+OC, TA, RU, CR_, UM = '#a87a49', '#bd9562', '#8a4c31', '#dcc498', '#6b4634'   # ochre, tan, rust, cream, umber
+BAND = [(.70, UM), (.755, RU), (.768, CR_), (.86, OC), (.90, RU), (.985, TA), (.998, UM), (1.05, OC), (1.068, CR_), (1.128, RU), (1.25, TA), (1.262, CR_), (1.285, OC), (1.345, RU), (1.358, UM), (1.44, OC), (1.462, CR_), (1.475, RU), (1.55, TA), (1.60, RU), (1.615, CR_), (9., OC)]
+HB = dict(zip((OC, TA, RU, CR_, UM), (.45, .75, .30, 1., .0)))   # hard beds stand out as small ledges, soft ones are washed out
+def bedding(A, col=True):
+    """One block of canyon rock, laid down in layers and arched before the plates broke apart: the beds ignore the plate borders."""
+    y, z = A[:, 1], A[:, 2]; u = y - .060 * np.exp(-((z - .55) / .55) ** 2) - .050 * (z - .2) + .070 * (noise3(A, 1.5, 2) - .5) + .016 * (noise3(A, 7., 2) - .5); k = np.zeros(len(A)); hb = np.full(len(A), HB[BAND[0][1]]); w = .004 + .010 * noise3(A + 7, 5., 2)
+    c = np.tile(X(BAND[0][1]), (len(A), 1)) if col else None
+    if col: fade = .30 + .62 * smooth(.34, .60, noise3(A + 17, 2.6, 3))
+    for (e, _), (_, q) in zip(BAND, BAND[1:]):
+        a = smooth(-w, w, u - e); hb = hb + (HB[q] - hb) * a
+        if col: c = mix(c, X(q), a * (fade if q == CR_ else 1)); k = k + np.exp(-((u - e) / .0045) ** 2) * (HB[q] < .5)
+    if not col: return hb
+    lam = noise3(np.c_[A[:, 0] * .5, u * 16, z * .5], 5., 3) - .5; wash = noise3(A * V(1, .35, 1) + 5, 6., 3) - .5   # fine laminae, and rain that washed the colours down
+    return c * (1 + .75 * lam + .30 * wash)[:, None], k * smooth(.30, .60, noise3(A + 11, 4., 2)), hb
 def granite(A, N, reg, seed, dark=1.):
     f1 = facet(A, 2.7, seed); f2 = facet(A, 7., seed + 1); w = noise3(A, 3.0, 4) - .5; sp = noise3(A, 70., 2); g2 = noise3(A * V(1, 2.8, 1), 20., 3) - .5; d = bed(A, reg) if reg is not None else np.full(len(A), .3); v = .42 + .46 * f1 + .30 * f2 + .40 * w + .16 * N[:, 1] + .30 * g2; c = mix(GR[0], GR[1], smooth(.0, .46, v)); c = mix(c, GR[2], smooth(.42, .95, v)); c = mix(c, GR[3], smooth(.85, 1.15, v) * .6)
-    ln = 0 * v
-    if reg is not None: bc, ln = bedding(A); c = mix(c, bc * lerp(.50, 1.18, smooth(.0, .95, v))[:, None], .84) * (1 - .22 * ln)[:, None]
-    z = strata(A) if reg is not None else 0 * d; top = sum(np.exp(-((d - x) / .007) ** 2) for x in (.042, .092)); low = sum(np.exp(-((d - x) / .0055) ** 2) for x in (.029, .077)); c = mix(c, GR[3], (top * z * .30 + smooth(.045, .012, d) * .22) * smooth(.0, .012, d)); c = c * (1 - .38 * low * z)[:, None]; c = mix(c, X('#4b3c38'), smooth(.012, -.004, d) * .75); fs_ = fissure(A, seed)[0] if reg is not None else 0 * d; c = c * (1 - .50 * fs_)[:, None]
-    pit = smooth(.70, .78, noise3(A + 3, 34., 2)); c = c * (1 + .44 * (sp - .5) - .30 * pit)[:, None] * dark; return c, .0030 * (sp - .5) + .007 * g2 - .004 * pit - .004 * fs_ - .0025 * ln
+    ln = 0 * v; hb = .5
+    if reg is not None: bc, ln, hb = bedding(A); c = mix(c, bc * lerp(.52, 1.16, smooth(.0, .95, v))[:, None], .60 + .28 * smooth(.35, .60, noise3(A + 21, 3.2, 3))) * (1 - .40 * ln)[:, None]
+    z = strata(A) if reg is not None else 0 * d; top = sum(np.exp(-((d - x) / .007) ** 2) for x in (.042, .092)); low = sum(np.exp(-((d - x) / .0055) ** 2) for x in (.029, .077)); c = mix(c, GR[3], (top * z * (.30 if reg is None else .07) + smooth(.045, .012, d) * (.22 if reg is None else .08)) * smooth(.0, .012, d)); c = c * (1 - (.38 if reg is None else .26) * low * z)[:, None]; c = mix(c, X('#4b3c38'), smooth(.012, -.004, d) * .75); fs_ = fissure(A, seed)[0] if reg is not None else 0 * d; c = c * (1 - .50 * fs_)[:, None]
+    pit = smooth(.70, .78, noise3(A + 3, 34., 2)); c = c * (1 + .44 * (sp - .5) - .30 * pit)[:, None] * dark; return c, .0030 * (sp - .5) + .007 * g2 - .004 * pit - .004 * fs_ - .0030 * ln + .0035 * (hb - .5)
 def moss(A):
     q = noise3(A, 30., 3); _, i, e = cracks(A, .034, 5, .3); v = .16 + .66 * np.clip(e, 0, 1) + .4 * (q - .5); c = mix(MOSS[0], MOSS[1], smooth(.0, .45, v)); c = mix(c, MOSS[2], smooth(.40, .85, v)); return mix(c, MOSS[3], smooth(.85, 1.1, v)), .010 * smooth(0, .6, e) + .005 * (q - .5)
 def slabpaint(reg, seed):
@@ -181,7 +197,7 @@ def face_reg(P): q = hq(P); return (poly(q[:, 2], q[:, 1], FO) + .008 * facet(ab
 def face_th(P): q = hq(P); d = bed(abx(P), face_reg(P)); return .034 * rise(abx(P), d) + .030 * facet(abx(P), 6., 23) * smooth(.01, .06, d) + .030 * np.exp(-((q[:, 2] - .28) / .12) ** 2 - ((q[:, 0] - .14) / .07) ** 2)
 K.slabon(face_reg, face_th, 'head', ((0, h(0, -.04, 0)[1], h(0, 0, -.32)[2]), (.26, h(0, .42, 0)[1], h(0, 0, .92)[2])), slabpaint(face_reg, 23), 5000, round_=.010, ang=20.)
 # ================================================================ the horn: dark fibrous rock at the root, clear amber at the tip, and the second horn behind it
-K.pal('amber', ['#3a1404', '#9c3e08', '#e67a12', '#ffbc50'], glow=(.10, .26), rough=.45, edge=.30); K.pal('nail', ['#17110f', '#33261f', '#6e5644'], rough=.55); K.pal('grass', ['#33261a', '#7a5c30', '#cfae66'], rough=.8); K.pal('ear', ['#54443f', '#5f4c44', '#7a6151'], rim='#94765c', rough=.75); K.pal('earin', ['#1d1417', '#5a3430', '#a06a56'], rough=.8)
+K.pal('amber', ['#6a2604', '#c2580a', '#f28c14', '#ffc04e'], glow=(.16, .28), rough=.62, edge=.30); K.pal('nail', ['#17110f', '#33261f', '#6e5644'], rough=.55); K.pal('grass', ['#33261a', '#7a5c30', '#cfae66'], rough=.8); K.pal('ear', ['#54443f', '#5f4c44', '#7a6151'], rim='#94765c', rough=.75); K.pal('earin', ['#1d1417', '#5a3430', '#a06a56'], rough=.8)
 class Horn:
     def __init__(o, pts, tr, L_, split, ov, seed): o.C = catmull([h(*q) for q in pts], 240); o.T = unit3(np.gradient(o.C, axis=0)); o.F = np.cross(o.T, V(1, 0, 0)); o.F *= np.sign(o.F[:, 2:]); o.tr = cKDTree(o.C); o.rad = lambda t: np.interp(t, *tr) * H; o.L = np.linalg.norm(np.diff(o.C, axis=0), axis=1).sum(); o.split, o.ov, o.sd = split, ov, seed
     def polar(o, P): _, j = o.tr.query(P); q = P - o.C[j]; s_ = (q * o.T[j]).sum(1); v = (q * o.F[j]).sum(1); return np.clip(j / 239. + s_ / o.L, 0, 1), np.hypot(P[:, 0], v / o.ov), np.arctan2(np.abs(P[:, 0]), v)

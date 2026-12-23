@@ -11,6 +11,7 @@ export class Springs {
   /** Adjusts D[i] (body space). */
   apply(i, dt) {
     const s = this.by[i], an = this.an, D = an.D[i], k = an.wScale; a.copy(s.r).applyQuaternion(D).add(an.P[i]); an.bodyToWorld(a); // where the far end wants to be
+    if (this.shift && !this.reset) { s.p.add(this.shift); s.last.add(this.shift); }
     if (this.reset || a.distanceToSquared(s.p) > (s.len * k * 4 + 1) ** 2) { s.p.copy(a); s.v.set(0, 0, 0); s.last.copy(a); return; }
     const h0 = Math.min(dt, 0.05), n = Math.ceil(h0 / 0.0125), h = h0 / n, ix = ((a.x - s.last.x) / dt) * (1 - s.drag), iy = ((a.y - s.last.y) / dt) * (1 - s.drag), iz = ((a.z - s.last.z) / dt) * (1 - s.drag);
     for (let j = 1; j <= n; j++) { const f = j / n; c.lerpVectors(s.last, a, f); s.v.x += (s.k * (c.x - s.p.x) - s.c * (s.v.x - ix)) * h; s.v.y += (s.k * (c.y - s.p.y) - s.c * (s.v.y - iy) - s.fall * 9.8) * h; s.v.z += (s.k * (c.z - s.p.z) - s.c * (s.v.z - iz)) * h; s.p.addScaledVector(s.v, h); }

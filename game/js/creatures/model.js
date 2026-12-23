@@ -1,0 +1,101 @@
+// Creature models: loads each GLB once, hands out cheap copies, near and far versions, and the look controls every copy has.
+//   const { root, info } = await loadCreature('fire_01', { stage: 3, far: false })
+// root is a Group in metres as built (feet at y 0, looking along +z). info: id, stage, far, placeholder, box, height, length, radius, headHeight, lift, plan, rig, bones, motion,
+//   setTint(color, amount), setGlow(amount, color), flash(color, seconds), setLight(0..1, color) body turns to light, setDissolve(0..1, color), setBlink(0..1), update(dt) only for flash, dispose().
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { RigDef } from './anim/rig.js';
+
+const ROOT = new URL('../../', import.meta.url), KEEP = 10, cache = new Map(); let loader = null, tables = null, clock = 0;
+const getLoader = () => loader || ((loader = new GLTFLoader()), loader.setMeshoptDecoder(MeshoptDecoder), loader);
+const json = async (p, fallback) => { try { const r = await fetch(new URL(p, ROOT)); return r.ok ? await r.json() : fallback; } catch (e) { return fallback; } };
+/** Model list, creature facts and motion data, read once. */
+export function creatureTables() {
+  return (tables ||= (async () => { const d = globalThis.game?.data; const [models, motion] = await Promise.all([json('data/models.json', {}), json('data/motion.json', { creatures: {} })]); let byId = d?.byId, classes = d?.classes; if (!byId) { const x = await json('data/dex.json', { creatures: [], classes: {} }); byId = Object.fromEntries((x.creatures || []).map((c) => [c.id, c])); classes = x.classes; } return { models, motion: motion.creatures || motion, byId, classes: classes || {} }; })());
+}
+/** True when the artists have finished this creature. */
+export async function hasModel(id) { return !!(await creatureTables()).models[id]; }
+
+// ---------------------------------------------------------------- which finished body can stand in for an unfinished one
+const KIN = [
+  [/snake|cobra|eel|serpent|wyrm|centipede|ouroboros|celestial|hydra|snail|slug/, ['poison_01', 'dark_01']], [/whale|orca|dolphin|narwhal|shark|fish|koi|marlin|manatee|axolotl|seahorse|ray|angler/, ['water_02']], [/plesiosaur|octopus|squid|jelly|nautilus|sea angel|man o|starfish|walrus|seal|cuttle|seraph/, ['water_01', 'water_02']],
+  [/beetle|ant\b|crab|scorpion|spider|hornet|bee|mosquito|dragonfly|moth|butterfly|firefly|ladybug/, ['electric_03']], [/eagle|hawk|phoenix|flamingo|roadrunner|pelican|penguin|owl|puffin|hornbill|toucan|raven|ibis|hummingbird|crane|bird|albatross|macaw|swallow|petrel|wren|swan|rooster|vulture|potoo|bat|glider|pterosaur/, ['sky_01']],
+  [/gorilla|monkey|orangutan|yeti|sloth|panda|colossus|titan|treant|koala|loris|tarsier|aye/, ['electric_01', 'fairy_01']], [/rabbit|kangaroo|quokka|squirrel|otter|meerkat|dormouse|ermine|frog|toad|rat|pangolin/, ['fairy_01', 'dark_01']],
+  [/dragon|wyvern|griffin|chimera|lizard|iguana|gecko|salamander|crocodile|komodo|chameleon|draco|dinosaur|brachio/, ['fire_01', 'earth_01']], [/stag|deer|ibex|saola|oryx|ram|wildebeest|unicorn|horse|qilin|alpaca|camel|sheep|yak/, ['leaf_01', 'light_01']], [/rhino|hippo|elephant|mammoth|anky|stego|pachy|tortoise|beaver|tapir|warthog/, ['earth_01', 'light_01']], [/fox|hyena|badger|devil|raccoon|skunk|opossum/, ['dark_01', 'ice_01']], [/cat|leopard|panther|lion/, ['ice_01', 'light_01', 'magic_01']],
+];
+function standIn(rec, models) { const an = String(rec?.animal || '').toLowerCase(); for (const [re, ids] of KIN) if (re.test(an)) for (const id of ids) if (models[id]) return id; for (const id of ['dark_01', 'light_01', 'fire_01', ...Object.keys(models)]) if (models[id] && !/_s\d$/.test(id)) return id; return null; }
+
+// ---------------------------------------------------------------- loading once, keeping a few
+function fetchModel(file) {
+  let e = cache.get(file); if (!e) { e = { file, users: 0, used: 0, tpl: null }; e.ready = getLoader().loadAsync(new URL(file, ROOT).href).then((g) => { e.tpl = prepare(g); return e.tpl; }); e.ready.catch(() => cache.delete(file)); cache.set(file, e); } e.used = ++clock; return e;
+}
+function tidy() { const idle = [...cache.values()].filter((e) => e.users <= 0 && e.tpl).sort((a, b) => a.used - b.used); while (idle.length > KEEP) { const e = idle.shift(); cache.delete(e.file); for (const m of e.tpl.meshes) { m.geometry.dispose(); const t = m.material; for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) if (t[k]) { t[k].dispose(); t[k].source?.data?.close?.(); } t.dispose(); } } }
+function prepare(g) {
+  const scene = g.scene, meshes = []; scene.updateMatrixWorld(true); scene.traverse((o) => { if (o.isSkinnedMesh) meshes.push(o); }); let lid = null;
+  for (const m of meshes) { const t = m.material; if (t.map) t.map.anisotropy = 4; if (/eye/.test(t.name)) { t.userData.eye = true; t.userData.rows = t.map?.image ? Math.max(1, Math.round(t.map.image.height / t.map.image.width)) : 1; } }
+  const eye = meshes.find((m) => m.material.userData.eye), skin = meshes.find((m) => !m.material.userData.eye); if (eye && skin) lid = lidColor(eye, skin); return { scene, meshes, lid };
+}
+/** Colour of the skin right above the eye: that is what the eyelid is made of. */
+function lidColor(eye, skin) {
+  const col = new THREE.Color('#2a2024'); try {
+    const e = eye.geometry.attributes, s = skin.geometry.attributes, img = skin.material.map?.image, v = new THREE.Vector3(), w = new THREE.Vector3(), B = new THREE.Box3(); const world = (m, i, out) => out.fromBufferAttribute(m.geometry.attributes.position, i).applyMatrix4(m.skeleton.boneInverses[m.geometry.attributes.skinIndex.getX(i)]); if (!img || !s.uv) return col;
+    let side = 0; for (let i = 0; i < e.position.count; i++) { world(eye, i, v); if (!side) side = Math.sign(v.x) || 1; if (Math.sign(v.x) === side) B.expandByPoint(v); } const size = B.getSize(new THREE.Vector3()), c = B.getCenter(new THREE.Vector3()); c.y = B.max.y + size.y * 0.35; const head = eye.geometry.attributes.skinIndex.getX(0), hits = [];
+    for (let i = 0; i < s.position.count; i++) { if (s.skinIndex.getX(i) !== head) continue; world(skin, i, w); const d = w.distanceToSquared(c); if (hits.length < 24 || d < hits[hits.length - 1][0]) { hits.push([d, i]); hits.sort((a, b) => a[0] - b[0]); if (hits.length > 24) hits.pop(); } } if (!hits.length) return col;
+    const cv = document.createElement('canvas'); cv.width = 24; cv.height = 1; const x = cv.getContext('2d', { willReadFrequently: true }); const f = (t) => t - Math.floor(t), T = skin.material.map; hits.forEach(([, i], j) => { let u = s.uv.getX(i), vv = s.uv.getY(i); if (T.matrixAutoUpdate) T.updateMatrix(); const q = new THREE.Vector2(u, vv).applyMatrix3(T.matrix); u = f(q.x); vv = f(q.y); x.drawImage(img, Math.min(img.width - 2, u * img.width), Math.min(img.height - 2, vv * img.height), 2, 2, j, 0, 1, 1); });
+    const d = x.getImageData(0, 0, 24, 1).data, px = []; for (let j = 0; j < hits.length; j++) px.push([d[j * 4], d[j * 4 + 1], d[j * 4 + 2]]); px.sort((a, b) => a[0] + a[1] + a[2] - b[0] - b[1] - b[2]); const mid = px.slice(Math.floor(px.length * 0.3), Math.ceil(px.length * 0.75)), m = [0, 1, 2].map((k) => mid.reduce((q, p) => q + p[k], 0) / mid.length / 255); col.setRGB(m[0], m[1], m[2], THREE.SRGBColorSpace);
+  } catch (e) { /* a plain dark lid will do */ } return col;
+}
+
+// ---------------------------------------------------------------- the look of one copy
+const HEAD = `uniform vec4 uTint; uniform vec4 uGlow; uniform vec4 uFlash; uniform vec4 uLit; uniform vec4 uGone; uniform vec3 uFade; varying vec3 vCr;
+float crH(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float crN(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(crH(i),crH(i+vec3(1,0,0)),f.x),mix(crH(i+vec3(0,1,0)),crH(i+vec3(1,1,0)),f.x),f.y),mix(mix(crH(i+vec3(0,0,1)),crH(i+vec3(1,0,1)),f.x),mix(crH(i+vec3(0,1,1)),crH(i+vec3(1,1,1)),f.x),f.y),f.z); }`;
+const EYE = `uniform float uLid; uniform vec3 uLidC; uniform float uRows;`;
+function dress(src, u, eye) {
+  const m = src.clone(); m.userData = { ...src.userData }; if (m.isMeshStandardMaterial) { m.envMapIntensity = eye ? 1 : 0.9; }
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCr;').replace('#include <skinning_vertex>', '#include <skinning_vertex>\nvCr=transformed;');
+    let f = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + (eye ? EYE : '')); let gone = `float crE=0.; if(uGone.a>.001){ float crQ=crN(vCr*uFade.x)*.65+crN(vCr*uFade.x*2.7)*.35; float crD=crQ-uGone.a*1.12+.06; if(crD<0.) discard; crE=1.-smoothstep(0.,.10,crD); }`;
+    let blink = ''; if (eye) blink = `
+      { float crY=(.5-fract(vMapUv.y*uRows))*2.2, crX=(vMapUv.x-.5)*3.; float line=mix(1.35,-1.02,uLid)+.10*crX*crX*(1.-uLid*.6); float lid=smoothstep(line-.05,line+.05,crY)*step(.004,uLid); float shade=mix(.62,1.,smoothstep(line,line+.75,crY)); float rim=1.-smoothstep(.0,.16,abs(crY-line)); if(lid>.0){ diffuseColor.a=max(diffuseColor.a,0.); } crLid=lid; diffuseColor.rgb=mix(diffuseColor.rgb,uLidC*shade*(1.-.55*rim),lid); }`;
+    f = f.replace('#include <map_fragment>', '#include <map_fragment>\n' + (eye ? 'float crLid=0.;' + blink : '')).replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb, uTint.rgb*(.25+1.5*dot(diffuseColor.rgb,vec3(.3,.59,.11))), uTint.a);\n' + gone);
+    f = f.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${eye ? 'totalEmissiveRadiance*=1.-crLid;' : ''} { float crF=pow(1.-saturate(abs(dot(normalize(vViewPosition),normal))),2.2); totalEmissiveRadiance*=1.+uGlow.a*1.6; totalEmissiveRadiance+=uGlow.rgb*uGlow.a*(.05+.75*crF); totalEmissiveRadiance+=uGone.rgb*crE*3.2; }`);
+    f = f.replace('#include <opaque_fragment>', `{ float crF=pow(1.-saturate(abs(dot(normalize(vViewPosition),normal))),1.6); float crS=.5+.5*sin(vCr.y*uFade.y*9.-uFade.z*7.+crN(vCr*uFade.x*.8+uFade.z)*5.); vec3 crL=mix(uLit.rgb,vec3(1.),.45+.4*crF)*(1.15+1.1*crF+.35*crS); outgoingLight=mix(outgoingLight,crL,uLit.a); outgoingLight=mix(outgoingLight,uFlash.rgb*1.25,uFlash.a*(.55+.45*crF)); }\n#include <opaque_fragment>`); s.fragmentShader = f;
+  };
+  m.customProgramCacheKey = () => 'creature' + (eye ? 'E' : 'S'); return m;
+}
+
+function copy(tpl) { // own bones, shared geometry and textures; all meshes hang on one skeleton
+  const root = new THREE.Group(), map = new Map(), twin = (o) => { const n = new o.constructor(); if (o.isBone) { n.name = o.name; n.position.copy(o.position); n.quaternion.copy(o.quaternion); n.scale.copy(o.scale); } map.set(o, n); for (const k of o.children) if (k.isBone) n.add(twin(k)); return n; };
+  const tops = []; tpl.scene.traverse((o) => { if (o.isBone && !o.parent?.isBone) tops.push(o); }); for (const t of tops) root.add(twin(t)); const meshes = [], sks = [];
+  for (const m of tpl.meshes) { const k = new THREE.SkinnedMesh(m.geometry, m.material); k.name = m.name || m.material.name; k.userData.eye = !!m.material.userData.eye; let sk = sks.find((x) => x.src.bones.length === m.skeleton.bones.length && x.src.bones.every((b, i) => b === m.skeleton.bones[i] && x.src.boneInverses[i].equals(m.skeleton.boneInverses[i]))); if (!sk) { sk = { src: m.skeleton, sk: new THREE.Skeleton(m.skeleton.bones.map((b) => map.get(b)), m.skeleton.boneInverses) }; sks.push(sk); } k.bindMode = m.bindMode; k.bind(sk.sk, m.bindMatrix); meshes.push(k); root.add(k); } return { root, meshes, skeletons: sks.map((x) => x.sk) };
+}
+
+const rigs = new Map();
+/** Loads one creature. Never throws for a missing model: a relative stands in, tinted in the class colour (info.placeholder). Returns null root only when there is no model at all. */
+export async function loadCreature(id, { stage = 3, far = false } = {}) {
+  const T = await creatureTables(), rec = T.byId[id] || { id }; let key = id, headScale = 1, grown = true; if (stage < 3) { if (T.models[`${id}_s${stage}`]) key = `${id}_s${stage}`; else { grown = false; headScale = stage === 1 ? 1.34 : 1.14; } }
+  let line = T.models[key], placeholder = false; if (!line) { const alt = standIn(rec, T.models); if (!alt) return { root: null, info: { id, placeholder: true } }; key = alt; line = T.models[alt]; placeholder = true; }
+  const e = fetchModel(far && line.far ? line.far : line.file); e.users++; let tpl; try { tpl = await e.ready; } catch (err) { e.users--; throw err; }
+  let rig = rigs.get(key); if (!rig || (rig.rough && !far)) { rig = new RigDef(tpl.scene, line); rig.rough = far; rigs.set(key, rig); }
+  const { root, meshes, skeletons } = copy(tpl); root.name = 'creature-' + id; const cls = T.classes[rec.cls || id.split('_')[0]] || {}, base = new THREE.Color(cls.color || '#ffffff'), size = Math.max(rig.H, rig.length);
+  const u = { uTint: { value: new THREE.Vector4(1, 1, 1, 0) }, uGlow: { value: new THREE.Vector4(base.r, base.g, base.b, 0) }, uFlash: { value: new THREE.Vector4(1, 1, 1, 0) }, uLit: { value: new THREE.Vector4(1, 1, 1, 0) }, uGone: { value: new THREE.Vector4(1, 1, 1, 0) }, uFade: { value: new THREE.Vector3(9 / size, 1 / size, 0) } }, ue = { ...u, uLid: { value: 0 }, uLidC: { value: tpl.lid || new THREE.Color('#2a2024') }, uRows: { value: 1 } };
+  const mats = [], own = new Map(); const reach = size * 1.1, ball = new THREE.Sphere(new THREE.Vector3(0, rig.H * 0.5, 0), reach);
+  for (const m of meshes) { const s = m.material; if (!own.has(s)) { if (s.userData.eye) ue.uRows.value = s.userData.rows || 1; const n = dress(s, s.userData.eye ? ue : u, s.userData.eye); own.set(s, n); mats.push(n); } m.material = own.get(s); m.boundingSphere = ball; m.boundingBox = new THREE.Box3(new THREE.Vector3(-reach, -reach, -reach), new THREE.Vector3(reach, reach + rig.H, reach)); m.castShadow = !m.userData.eye; m.receiveShadow = !m.userData.eye; m.frustumCulled = false; }
+  const box = new THREE.Box3(new THREE.Vector3(rig.lo.x, 0, rig.lo.z), new THREE.Vector3(rig.hi.x, Math.max(rig.top + rig.restY * 0, rig.hi.y + rig.neutY), rig.hi.z)), col = new THREE.Color(), set = (v, c, a) => { if (c !== undefined && c !== null) { col.set(c); v.x = col.r; v.y = col.g; v.z = col.b; } v.w = a; }; let gone = false, flashT = 0, flashD = 1, glow = 0, act = 0; const bright = () => (u.uGlow.value.w = Math.max(0, glow + Math.max(0, act) * 0.8));
+  const info = {
+    id, stage, far, placeholder, key, grown, rig, rec: line, motion: T.motion[placeholder ? key : id] || {}, headScale, box, height: box.max.y, length: rig.length, width: rig.width, radius: Math.max(rig.half, 0.22 * rig.length), headHeight: rig.head >= 0 ? rig.nP[rig.head].y : rig.H * 0.7, lift: rig.lift, plan: rig.plan, bones: rig.names, meshes, materials: mats, tris: line.tris,
+    /** Colours the skin; amount 0 brings the painted skin back. */ setTint(c, a = 0.5) { set(u.uTint.value, c, a); },
+    /** Lights the glowing parts and the outline. */ setGlow(a, c) { if (c !== undefined) set(u.uGlow.value, c, 0); glow = a; bright(); }, setAct(a) { act = a; bright(); },
+    /** Short blink of colour when hit. */ flash(c = '#ffffff', t = 0.12) { set(u.uFlash.value, c, 0.85); flashT = flashD = t; clearTimeout(info._f); const step = () => { if (gone) return; flashT -= 0.016; u.uFlash.value.w = Math.max(0, flashT / flashD) * 0.85; if (flashT > 0) info._f = setTimeout(step, 16); }; info._f = setTimeout(step, 16); },
+    /** 0 = body, 1 = a body made of light. */ setLight(k, c) { set(u.uLit.value, c, THREE.MathUtils.clamp(k, 0, 1)); u.uFade.value.z = performance.now() * 0.001; },
+    /** 0 = whole, 1 = gone; the edge burns in colour c. */ setDissolve(k, c) { set(u.uGone.value, c, THREE.MathUtils.clamp(k, 0, 1)); },
+    setBlink(k) { ue.uLid.value = k; },
+    dispose() { if (gone) return; gone = true; clearTimeout(info._f); root.removeFromParent(); for (const m of mats) m.dispose(); for (const s of skeletons) s.dispose(); e.users--; e.used = ++clock; tidy(); },
+  };
+  if (placeholder) info.setTint(cls.color, 0.62); return { root, info, dispose: info.dispose };
+}
+/** Reads a model into memory ahead of time (transformations, bosses). */
+export async function preload(id, stage = 3) { const T = await creatureTables(), l = T.models[`${id}_s${stage}`] || T.models[id]; if (l) await fetchModel(l.file).ready.catch(() => null); }
+export function modelStats() { return { files: cache.size, inUse: [...cache.values()].reduce((s, e) => s + e.users, 0) }; }

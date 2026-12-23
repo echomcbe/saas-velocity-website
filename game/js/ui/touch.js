@@ -1,0 +1,20 @@
+// Fingers: a stick wherever the left thumb lands, looking around with the right, and a small fan of buttons.
+import { icon } from './icons.js';
+import { $, $$, el, cls, clamp } from './dom.js';
+
+export class Touch {
+  constructor(ui) { this.ui = ui; this.g = ui.g; this.look = null; this.stick = null; }
+  build(root) {
+    const b = (a, ic, t, c = '') => `<button class="tb hit tb-${a} ${c}" data-a="${a}" tabindex="-1" aria-label="${t}">${icon(ic)}</button>`;
+    this.el = el(`<div class="touch"><div class="t-zone hit"></div><div class="t-stick"><i></i></div><div class="t-fan">${b('attack', 'attack', 'Attack', 'main')}${b('dodge', 'dodge', 'Dodge')}${b('jump', 'jump', 'Jump')}${b('guard', 'guard', 'Guard')}${b('lock', 'aim', 'Lock on', 'less')}</div><div class="t-ring">${b('throw', 'throw', 'Call your creature')}${b('wear', 'wear', 'Wear the ring')}</div><div class="t-top">${b('orders', 'follow', 'Orders', 'less')}${b('tool', 'gauntlet', 'Change tool', 'less')}${b('map', 'map', 'Map', 'less')}${b('menu', 'pause', 'Pause', 'less')}</div></div>`); root.append(this.el);
+    if (this.g.query?.get('touch')) { this.g.input.touch = true; this.ui.keys.dev = 'touch'; root.dataset.dev = 'touch'; }
+    const I = this.g.input, z = $(this.el, '.t-zone'), S = (this.s = $(this.el, '.t-stick')), k = $(S, 'i'), R = () => this.ui.rem * 3.6;
+    z.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && !this.g.query?.get('touch')) return; z.setPointerCapture?.(e.pointerId); if (e.clientX < innerWidth * 0.44 && !this.stick) { this.stick = { id: e.pointerId, x: e.clientX, y: e.clientY }; S.style.left = e.clientX + 'px'; S.style.top = e.clientY + 'px'; S.classList.add('on'); } else if (!this.look) this.look = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+    z.addEventListener('pointermove', (e) => { const s = this.stick, l = this.look; if (s?.id === e.pointerId) { let x = (e.clientX - s.x) / R(), y = (e.clientY - s.y) / R(); const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; } I.stick.x = x; I.stick.y = -y; I.setAction('sprint', d > 1.35); cls(S, 'far', d > 1.35); k.style.transform = `translate(${x * R()}px,${y * R()}px)`; } else if (l?.id === e.pointerId) { I.look.x += (e.clientX - l.x) * 2.1; I.look.y += (e.clientY - l.y) * 1.8; l.x = e.clientX; l.y = e.clientY; } });
+    const up = (e) => { if (this.stick?.id === e.pointerId) this.free(); if (this.look?.id === e.pointerId) this.look = null; }; z.addEventListener('pointerup', up); z.addEventListener('pointercancel', up);
+    for (const n of $$(this.el, '.tb')) { const a = n.dataset.a, on = (e) => { e.preventDefault(); n.classList.add('in'); if (a === 'menu') { this.ui.open('pause'); n.classList.remove('in'); } else if (a === 'map') { this.ui.open('map'); n.classList.remove('in'); } else I.setAction(a, true); }, off = () => { n.classList.remove('in'); if (a !== 'menu' && a !== 'map') I.setAction(a, false); }; n.addEventListener('pointerdown', on); n.addEventListener('pointerup', off); n.addEventListener('pointercancel', off); n.addEventListener('pointerleave', off); }
+    this.g.bus.on('menu:open', () => this.free()); this.ask = $(root, '.ask'); this.ask?.classList.add('hit'); this.ask?.addEventListener('pointerdown', (e) => { e.preventDefault(); if (this.ui.hud.asked) this.ui.tap(this.ui.hud.askKey || 'interact'); });
+  }
+  free() { this.stick = null; const I = this.g.input; I.stick.x = I.stick.y = 0; I.setAction('sprint', false); this.s.classList.remove('on', 'far'); $(this.s, 'i').style.transform = ''; for (const n of $$(this.el, '.tb.in')) n.classList.remove('in'); }
+  update() { if (this.ui.keys.dev !== 'touch') return; const g = this.g, R = g.rings || {}, r = this.ui.S.slot(R.active | 0); cls($(this.el, '.tb-throw'), 'dim', !r || !!R.worn); cls($(this.el, '.tb-wear'), 'dim', !r); cls($(this.el, '.tb-orders'), 'gone', !R.companion); const t = g.survival?.tool || 'gauntlet'; if (t !== this.t) { this.t = t; $(this.el, '.tb-tool').innerHTML = icon(t); } cls($(this.el, '.tb-lock'), 'lit', !!g.player.lockTarget); void clamp; }
+}

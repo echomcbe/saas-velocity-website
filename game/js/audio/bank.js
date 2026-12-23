@@ -1,10 +1,15 @@
 // Keeps drawn sounds. Ask with get(key): you have it now or it is being drawn and will be there soon. The least used are thrown away when memory runs over.
+import { known } from './score.js';
 export class Bank {
   constructor(ctx, { limit = 120e6, sync = null, workers = 1 } = {}) { this.ctx = ctx; this.limit = limit; this.sync = sync; this.have = new Map(); this.queue = new Map(); this.flying = 0; this.bytes = 0; this.clock = 0; this.waits = []; this.failed = new Map(); this.pool = []; this.drawn = 0; if (!sync) { for (let i = 0; i < workers; i++) this.spawn(); } }
   spawn() {
     let w; try { w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); } catch (e) { this.local(); return; } w.load = 0;
-    w.onmessage = (e) => { w.load--; this.flying--; this.store(e.data.key, e.data); this.pump(); }; w.onerror = () => { this.pool = this.pool.filter((q) => q !== w); w.terminate(); this.flying = this.pool.reduce((s, q) => s + q.load, 0); for (const k of w.keys || []) if (!this.have.has(k)) this.queue.set(k, 9); if (!this.pool.length) this.local(); }; this.pool.push(w);
+    w.onmessage = (e) => { if (e.data.plan) { this.planned(e.data); return; } w.load--; this.flying--; this.store(e.data.key, e.data); this.pump(); }; w.onerror = () => { this.pool = this.pool.filter((q) => q !== w); w.terminate(); this.flying = this.pool.reduce((s, q) => s + q.load, 0); for (const k of w.keys || []) if (!this.have.has(k)) this.queue.set(k, 9); if (!this.pool.length) this.local(); }; this.pool.push(w);
   }
+  tell(sizes) { this.told = { ...this.told, ...sizes }; for (const w of this.pool) w.postMessage({ sizes: this.told }); if (this.sync || !this.pool.length) import('./voice.js').then((m) => m.setSizes(this.told)); } // the true sizes of the creatures, for their throats
+  /** Has a piece of music read ahead: gives its notes now if known, else null, and calls onPlan when they are there. */
+  plan(id, alt) { const k = id + ':' + alt, P = (this.plans ||= new Map()); if (P.has(k)) return P.get(k); if (this.sync || !this.pool.length) { P.set(k, null); import('./plan.js').then((m) => this.planned({ plan: id, alt, r: m.plan(id, alt) })); return null; } P.set(k, null); this.pool.reduce((a, b) => (a.load <= b.load ? a : b)).postMessage({ plan: id, alt }); return null; }
+  planned({ plan, alt, r }) { if (!r || r.err) { console.warn('music', plan, r?.err); r = { notes: [], chords: [] }; } known.add(r.chords); r.notes.first = r.first; r.notes.marks = r.marks; this.plans.set(plan + ':' + alt, r.notes); this.onPlan?.(plan, alt); }
   local() { if (this.localMake) return; this.localMake = true; import('./make.js').then((m) => { this.sync1 = m.make; }); } // no worker allowed: draw one small thing per frame here
   store(key, s) {
     if (!s || !s.ch?.length) { this.failed.set(key, s?.err || 'nothing drawn'); if (s?.err) console.warn('sound', key, s.err.slice(0, 200)); this.waits = this.waits.filter((w) => !w()); return null; }

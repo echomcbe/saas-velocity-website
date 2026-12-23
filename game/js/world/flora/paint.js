@@ -1,21 +1,9 @@
-// Painted textures, made with brush strokes on canvases at start-up.
+// Painted textures, made with brush strokes on canvases at start-up (by worker.js beside the game, or here when that is not possible).
 // Leaf atlas: 8 x 8 cells. Red = light and dark of the paint (0.5 is neutral), green = how much of colour B, blue = how much light shines through.
 // Surfaces: tileable 256 px layers for bark, stone, skin and so on, with the same red and green, blue = height.
-import * as THREE from 'three';
 import { rng, clamp, lerp, TAU } from '../../util.js';
-
-export const GRID = 8;
-// name: [column, row, columns wide, rows high]
-export const CELL = {
-  round: [0, 0, 1, 1], round2: [1, 0, 1, 1], lance: [2, 0, 1, 1], lance2: [3, 0, 1, 1], lobed: [4, 0, 1, 1], tiny: [5, 0, 1, 1], tiny2: [6, 0, 1, 1], spray: [7, 0, 1, 1],
-  needle: [0, 1, 1, 1], bough: [1, 1, 1, 1], scaly: [2, 1, 1, 1], snowy: [3, 1, 1, 1], blossom: [4, 1, 1, 1], blossom2: [5, 1, 1, 1], cup: [6, 1, 1, 1], fan: [7, 1, 1, 1],
-  strand: [0, 2, 1, 2], moss: [1, 2, 1, 2], frond: [2, 2, 1, 2], fern: [3, 2, 1, 2], feather: [4, 2, 1, 2], broad: [5, 2, 1, 2], kelp: [6, 2, 1, 2], ivy: [7, 2, 1, 2],
-  tuft: [0, 4, 1, 1], plume: [1, 4, 1, 1], heather: [2, 4, 1, 1], spike: [3, 4, 1, 1], daisy: [4, 4, 1, 1], poppy: [5, 4, 1, 1], bells: [6, 4, 1, 1], orchid: [7, 4, 1, 1],
-  star: [0, 5, 1, 1], lily: [1, 5, 1, 1], pad: [2, 5, 1, 1], coal: [3, 5, 1, 1], shard: [4, 5, 1, 1], seafan: [5, 5, 1, 1], polyp: [6, 5, 1, 1], twig: [7, 5, 1, 1],
-  bamboo: [0, 6, 1, 1], ginkgo: [1, 6, 1, 1], puff: [2, 6, 1, 1], clover: [3, 6, 1, 1], cloud: [4, 6, 1, 1], wing: [5, 6, 1, 1], leaf1: [6, 6, 1, 1], dot: [7, 6, 1, 1],
-  petal: [0, 7, 1, 1], fish: [1, 7, 1, 1], shadow: [2, 7, 1, 1], thistle: [3, 7, 1, 1], cattail: [4, 7, 1, 1], bush: [5, 7, 1, 1], snowbough: [6, 7, 1, 1], raceme: [7, 7, 1, 1],
-};
-export const cellUV = (name) => { const c = CELL[name] || CELL.round, e = 0.012; return [(c[0] + e) / GRID, 1 - (c[1] + c[3] - e) / GRID, (c[0] + c[2] - e) / GRID, 1 - (c[1] + e) / GRID]; };
+import { GRID, CELL, cellUV, SURF } from './cells.js';
+export { GRID, CELL, cellUV, SURF };
 
 const col = (r, g = 0, b = 0.5, a = 1) => `rgba(${Math.round(clamp(r) * 255)},${Math.round(clamp(g) * 255)},${Math.round(clamp(b) * 255)},${a})`;
 
@@ -88,14 +76,14 @@ const PAINT = {
   lily: (c) => { for (let k = 0; k < 3; k++) flower(c, 128, 150 - k * 6, 118 - k * 28, 8 + (k === 0 ? 2 : 0), 0.42 + k * 0.08, { kind: 'round', w: 0.26, sq: 0.62, a: k * 0.3, h: k === 2 ? 0.26 : 0, hv: 0.8, hg: 0 }); },
   pad: (c, r) => { c.beginPath(); c.moveTo(128, 128); c.arc(128, 128, 120, 0.22, TAU - 0.12); c.closePath(); const g = c.createRadialGradient(128, 128, 8, 128, 128, 120); g.addColorStop(0, col(0.52, 0, 0.7)); g.addColorStop(0.8, col(0.42, 0, 0.7)); g.addColorStop(0.94, col(0.5, 0.35, 0.7)); g.addColorStop(1, col(0.36, 0.8, 0.7)); c.fillStyle = g; c.fill(); c.save(); c.clip(); for (let i = 0; i < 16; i++) { const a = 0.3 + i / 16 * 5.9; line(c, [[128, 128], [128 + Math.cos(a) * 60, 128 + Math.sin(a) * 60], [128 + Math.cos(a) * 118, 128 + Math.sin(a) * 118]], 2.4, col(0.62, 0.05, 0.7, 0.8)); } c.restore(); },
   coal: (c, r) => { for (let i = 0; i < 70; i++) { const k = i / 70, a = r() * TAU, d = Math.sqrt(lerp(1, 0, k)) * 80 * (0.7 + 0.3 * r()), hot = r() < 0.55; leaf(c, 128 + Math.cos(a) * d, 128 + Math.sin(a) * d, 40, 13, a + (r() - 0.5), hot ? 0.5 + 0.25 * k : 0.3 + 0.1 * k, { kind: 'lance', g: hot ? 1 : 0, t: 0.5 }); } },
-  shard: (c, r) => { for (let i = 0; i < 34; i++) { const k = i / 34, a = r() * TAU, d = Math.sqrt(lerp(1, 0, k)) * 62, L = 62, W = 13; c.save(); c.translate(128 + Math.cos(a) * d, 128 + Math.sin(a) * d); c.rotate(a + (r() - 0.5) * 0.9); c.fillStyle = col(0.4 + 0.2 * k, 0.2, 0.9); c.beginPath(); c.moveTo(0, 0); c.lineTo(L * 0.4, -W); c.lineTo(L, 0); c.lineTo(L * 0.4, W); c.fill(); c.fillStyle = col(0.62 + 0.2 * k, 0.7, 0.9); c.beginPath(); c.moveTo(0, 0); c.lineTo(L * 0.4, -W); c.lineTo(L, 0); c.fill(); c.restore(); } },
+  shard: (c, r) => { for (let i = 0; i < 40; i++) { const k = i / 40, a = r() * TAU, d = Math.sqrt(lerp(1, 0, k)) * 66, L = 50 + r() * 26, W = 9 + r() * 7; c.save(); c.translate(128 + Math.cos(a) * d, 128 + Math.sin(a) * d); c.rotate(a + (r() - 0.5) * 0.9); c.fillStyle = col(0.36 + 0.14 * k, 0, 0.8); c.beginPath(); c.moveTo(0, 0); c.lineTo(L * 0.4, -W); c.lineTo(L, 0); c.lineTo(L * 0.4, W); c.fill(); c.fillStyle = col(0.58 + 0.16 * k, 0.12, 0.9); c.beginPath(); c.moveTo(0, 0); c.lineTo(L * 0.4, -W); c.lineTo(L, 0); c.fill(); c.strokeStyle = col(0.7, 1, 0.9); c.lineWidth = 2.6; c.beginPath(); c.moveTo(L * 0.4, -W); c.lineTo(L, 0); c.lineTo(L * 0.4, W); c.stroke(); c.restore(); } },
   seafan: (c, r) => { const go = (x, y, a, l, w, n) => { const ex = x + Math.cos(a) * l, ey = y + Math.sin(a) * l; line(c, [[x, y], [(x + ex) / 2 + (r() - 0.5) * 5, (y + ey) / 2], [ex, ey]], w, col(0.36 + 0.05 * (7 - n), (7 - n) / 8, 0.8)); if (n > 0) { go(ex, ey, a + 0.2 + r() * 0.32, l * 0.88, w * 0.76, n - 1); go(ex, ey, a - 0.2 - r() * 0.32, l * 0.88, w * 0.76, n - 1); if (r() < 0.25) go(ex, ey, a + (r() - 0.5) * 0.3, l * 0.7, w * 0.6, n - 2); } }; go(128, 252, -Math.PI / 2, 46, 13, 7); },
   polyp: (c, r) => { for (let i = 0; i < 64; i++) { const a = -Math.PI / 2 + (r() - 0.5) * 2.7, L = 100 + r() * 100, ex = 128 + Math.cos(a) * L * 0.62, ey = 236 + Math.sin(a) * L; line(c, [[128 + Math.cos(a) * 24, 246], [128 + Math.cos(a) * L * 0.3, 236 + Math.sin(a) * L * 0.6], [ex, ey]], 8, col(0.3 + 0.2 * i / 64, 0.1, 0.8)); c.fillStyle = col(0.6 + 0.12 * r(), 1, 0.9); c.beginPath(); c.arc(ex, ey, 7.5, 0, TAU); c.fill(); } },
   twig: (c, r) => { const go = (x, y, a, l, w, n) => { const ex = x + Math.cos(a) * l, ey = y + Math.sin(a) * l; line(c, [[x, y], [(x + ex) / 2 + (r() - 0.5) * 9, (y + ey) / 2 + (r() - 0.5) * 9], [ex, ey]], w, col(0.4 + 0.03 * (6 - n) + r() * 0.05, 0, 0.1)); if (n > 0) for (let i = 0; i < 2 + (r() < 0.4 ? 1 : 0); i++) go(ex, ey, a + (r() - 0.5) * 1.5, l * (0.62 + 0.25 * r()), Math.max(1.6, w * 0.62), n - 1); }; go(128, 254, -Math.PI / 2, 62, 11, 5); },
   bamboo: (c, r) => { for (let i = 0; i < 46; i++) { const a = Math.PI / 2 + (r() - 0.5) * 2.5, d = r() * 60; leaf(c, 128 + (r() - 0.5) * 130, 60 + d, 88, 10, a, 0.32 + 0.3 * i / 46, { kind: 'lance' }); } },
   puff: (c, r) => { for (let i = 0; i < 170; i++) { const a = r() * TAU, d = 40 + r() * 76, x = 128 + Math.cos(a) * d, y = 128 + Math.sin(a) * d; line(c, [[128, 128], [x, y]], 1.4, col(0.55, 1, 1, 0.8)); c.fillStyle = col(0.62, 1, 1); c.beginPath(); c.arc(x, y, 3.6, 0, TAU); c.fill(); } c.fillStyle = col(0.32, 0.5, 0.5); c.beginPath(); c.arc(128, 128, 14, 0, TAU); c.fill(); },
   clover: (c, r) => { for (let i = 0; i < 34; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 96, x = 128 + Math.cos(a) * d, y = 128 + Math.sin(a) * d, q = r() * TAU, v = 0.36 + 0.24 * i / 34; for (let k = 0; k < 3; k++) leaf(c, x, y, 24, 14, q + k * TAU / 3, v, { kind: 'heart' }); if (r() < 0.28) flower(c, x, y - 6, 12, 8, 0.55, { w: 0.3, plain: true }); } },
-  cloud: (c, r) => { c.filter = 'blur(5px)'; for (let i = 0; i < 46; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 72, k = i / 46; c.fillStyle = col(0.42 + 0.1 * k - Math.sin(a) * d / 700, clamp(-Math.sin(a) * d / 90), 0.9, 0.9); c.beginPath(); c.arc(128 + Math.cos(a) * d, 128 + Math.sin(a) * d * 0.9, 20 + r() * 18, 0, TAU); c.fill(); } c.filter = 'none'; },
+  cloud: (c, r) => { c.filter = 'blur(3px)'; for (let i = 0; i < 60; i++) { const a = r() * TAU, k = i / 60, d = Math.sqrt(r()) * 74 * (1 - k * 0.3), y = Math.sin(a) * d * 0.86; c.fillStyle = col(0.45 - y / 640 + 0.05 * k, 0, 0.9, 0.85); c.beginPath(); c.arc(128 + Math.cos(a) * d, 128 + y, 20 + r() * 20, 0, TAU); c.fill(); } c.filter = 'none'; },
   wing: (c) => { c.save(); c.translate(6, 128); leaf(c, 0, 0, 238, 116, -0.42, 0.52, { g: 1, t: 1, kind: 'heart' }); leaf(c, 0, 8, 178, 92, 0.56, 0.46, { g: 1, t: 1, kind: 'heart' }); c.fillStyle = col(0.12, 0.2, 0.3, 0.85); for (const [x, y, q] of [[196, -88, 17], [168, -112, 12], [212, -58, 13], [132, 78, 15]]) { c.beginPath(); c.arc(x, y, q, 0, TAU); c.fill(); } c.fillStyle = col(0.85, 0.2, 1); for (const [x, y, q] of [[104, -50, 15], [92, 50, 12]]) { c.beginPath(); c.arc(x, y, q, 0, TAU); c.fill(); } c.restore(); },
   leaf1: (c) => leaf(c, 128, 248, 240, 92, -Math.PI / 2, 0.5, {}), petal: (c, r) => { leaf(c, 128, 252, 246, 128, -Math.PI / 2, 0.54, { kind: 'round', g: 1, t: 1, plain: true }); for (let i = -4; i <= 4; i++) line(c, [[128 + i * 5, 246], [128 + i * 22, 140], [128 + i * 12, 30]], 5, col(i % 2 ? 0.6 : 0.5, 0.9, 1, 0.35)); },
   dot: (c) => { const g = c.createRadialGradient(128, 128, 0, 128, 128, 120); g.addColorStop(0, col(1, 1, 1, 1)); g.addColorStop(0.25, col(0.7, 1, 1, 0.6)); g.addColorStop(1, col(0.5, 1, 1, 0)); c.fillStyle = g; c.fillRect(0, 0, 256, 256); },
@@ -107,19 +95,19 @@ const PAINT = {
   raceme: (c, r) => { for (let k = 0; k < 4; k++) { const x0 = 52 + k * 50 + (r() - 0.5) * 16, L = 180 + r() * 62; line(c, [[x0, 2], [x0 + 4, L * 0.5], [x0, L]], 3, col(0.34)); for (let i = 0; i < 46; i++) { const q = i / 46, w = 25 * (1 - q * 0.86); leaf(c, x0 + (r() - 0.5) * w * 1.5, 6 + q * L, 19 * (1 - q * 0.45), 10 * (1 - q * 0.4), Math.PI / 2 + (r() - 0.5) * 1.6, 0.58 - 0.2 * q + r() * 0.1, { kind: 'heart', g: 1, t: 1, plain: true }); } } },
 };
 
-export function leafAtlas(px = 2048) {
-  const cv = document.createElement('canvas'); cv.width = cv.height = px; const c = cv.getContext('2d', { willReadFrequently: true }), S = px / GRID / 256; let k = 0;
+const board = (n) => { if (typeof document === 'undefined') return new OffscreenCanvas(n, n); const c = document.createElement('canvas'); c.width = c.height = n; return c; };
+export function paintLeaves(px = 2048) {
+  const cv = board(px); const c = cv.getContext('2d', { willReadFrequently: true }), S = px / GRID / 256; let k = 0;
   for (const [name, [x, y, w, h]] of Object.entries(CELL)) { c.save(); c.setTransform(S, 0, 0, S, x * 256 * S, y * 256 * S); c.beginPath(); c.rect(2, 2, w * 256 - 4, h * 256 - 4); c.clip(); PAINT[name]?.(c, rng(311 + 97 * k++)); c.restore(); }
   const im = c.getImageData(0, 0, px, px).data, out = new Uint8Array(px * px * 4), cp = px / GRID;
   for (let cy = 0; cy < GRID; cy++) for (let cx = 0; cx < GRID; cx++) { // see-through pixels take the average colour of their cell, so edges never get a halo
     let r = 0, g = 0, b = 0, n = 0; for (let j = 0; j < cp; j += 3) for (let i = 0; i < cp; i += 3) { const p = ((cy * cp + j) * px + cx * cp + i) * 4; if (im[p + 3] > 200) { r += im[p]; g += im[p + 1]; b += im[p + 2]; n++; } } r /= n || 1; g /= n || 1; b /= n || 1;
     for (let j = 0; j < cp; j++) for (let i = 0; i < cp; i++) { const p = ((cy * cp + j) * px + cx * cp + i) * 4, o = ((px - 1 - cy * cp - j) * px + cx * cp + i) * 4, a = im[p + 3], t = a > 90 ? 1 : a / 90; out[o] = r + (im[p] - r) * t; out[o + 1] = g + (im[p + 1] - g) * t; out[o + 2] = b + (im[p + 2] - b) * t; out[o + 3] = a; }
   }
-  const t = new THREE.DataTexture(out, px, px, THREE.RGBAFormat, THREE.UnsignedByteType); Object.assign(t, { magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true }); return t;
+  return out;
 }
 
 // ---- surfaces -------------------------------------------------------------------------------------------------
-export const SURF = { bark: 0, birch: 1, stone: 2, skin: 3, palm: 4, slate: 5, grain: 6, glass: 7 };
 const T = 256, wrap = (c, x, y, m, f) => { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const px = x + a * T, py = y + b * T; if (px > -m && px < T + m && py > -m && py < T + m) { c.save(); c.translate(px, py); f(c); c.restore(); } } };
 const SURFACE = [
   (c, r) => { c.fillStyle = col(0.22, 0.1, 0.1); c.fillRect(0, 0, T, T); for (let i = 0; i < 250; i++) { const h = 34 + r() * 90, w = 7 + r() * 13, v = 0.36 + 0.26 * r(), g = r() < 0.16 ? 0.7 : r() * 0.2; wrap(c, r() * T, r() * T, 130, (q) => { q.rotate((r() - 0.5) * 0.05); q.fillStyle = col(v * 0.72, g, v * 0.5); q.beginPath(); q.ellipse(1.6, 1, w / 2 + 1.4, h / 2 + 1.4, 0, 0, TAU); q.fill(); q.fillStyle = col(v, g, v * 1.2); q.beginPath(); q.ellipse(0, 0, w / 2, h / 2, 0, 0, TAU); q.fill(); q.fillStyle = col(v * 1.28, g, v * 1.4, 0.6); q.beginPath(); q.ellipse(-w * 0.16, -2, w * 0.15, h * 0.38, 0, 0, TAU); q.fill(); }); } },
@@ -131,8 +119,8 @@ const SURFACE = [
   (c, r) => { c.fillStyle = col(0.42, 0, 0.4); c.fillRect(0, 0, T, T); for (let i = 0; i < 230; i++) { const h = 70 + r() * 150, v = 0.3 + 0.34 * r(), w = 1.4 + r() * 5; wrap(c, r() * T, r() * T, 230, (q) => { line(q, [[0, -h / 2], [(r() - 0.5) * 12, 0], [0, h / 2]], w, col(v, r() * 0.3, v, 0.6)); }); } for (let i = 0; i < 3; i++) wrap(c, r() * T, r() * T, 40, (q) => { for (let k = 5; k > 0; k--) { q.fillStyle = col(k % 2 ? 0.5 : 0.28, 0.2, k % 2 ? 0.5 : 0.2); q.beginPath(); q.ellipse(0, 0, k * 2.6, k * 4.4, 0, 0, TAU); q.fill(); } }); },
   (c, r) => { c.fillStyle = col(0.5, 0.2, 0.5); c.fillRect(0, 0, T, T); c.filter = 'blur(2px)'; for (let i = 0; i < 80; i++) { const h = 40 + r() * 160, w = 3 + r() * 16, v = 0.36 + 0.34 * r(); wrap(c, r() * T, r() * T, 170, (q) => { q.rotate(0.3); q.fillStyle = col(v, r() * 0.7, 0.5, 0.45); q.fillRect(-w / 2, -h / 2, w, h); }); } c.filter = 'none'; for (let i = 0; i < 26; i++) { const h = 20 + r() * 70; wrap(c, r() * T, r() * T, 80, (q) => { q.rotate(0.3); q.fillStyle = col(0.82, 0.9, 0.7, 0.5); q.fillRect(0, -h / 2, 1.4, h); }); } },
 ];
-export function surfaces() {
-  const N = SURFACE.length, out = new Uint8Array(T * T * 4 * N), cv = document.createElement('canvas'); cv.width = cv.height = T; const c = cv.getContext('2d', { willReadFrequently: true });
+export function paintSurfaces() {
+  const N = SURFACE.length, out = new Uint8Array(T * T * 4 * N), cv = board(T); const c = cv.getContext('2d', { willReadFrequently: true });
   SURFACE.forEach((f, i) => { c.clearRect(0, 0, T, T); f(c, rng(77 + i * 13)); out.set(c.getImageData(0, 0, T, T).data, i * T * T * 4); });
-  const t = new THREE.DataArrayTexture(out, T, T, N); Object.assign(t, { format: THREE.RGBAFormat, type: THREE.UnsignedByteType, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true }); return t;
+  return out;
 }

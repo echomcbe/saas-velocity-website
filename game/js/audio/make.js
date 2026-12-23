@@ -4,6 +4,7 @@ import { INST } from './instruments.js';
 import { effect } from './sfx.js';
 import { cry } from './voice.js';
 import { scenery } from './ambience.js';
+import { roomEcho } from './rooms.js';
 export function make(key) {
-  const [k, a, b] = key.split(':'); if (k === 'i') return INST[a].make(+b); if (k === 's') return effect(key.slice(2)); if (k === 'v') return cry(a, b); if (k === 'a') return scenery(key.slice(2)); return null;
+  const [k, a, b] = key.split(':'); if (k === 'i') return INST[a].make(+b); if (k === 's') return effect(key.slice(2)); if (k === 'v') return cry(a, b); if (k === 'a') return scenery(key.slice(2)); if (k === 'r') return roomEcho(a, +b); return null;
 }

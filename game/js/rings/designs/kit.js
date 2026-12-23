@@ -2,8 +2,8 @@
 // Axes: the ring lies in the XY plane, hole along z, seen from +z. The crest stands at the top (+y). The band's outer edge is radius 1.
 import * as THREE from 'three';
 import { rng, clamp, lerp, smooth, TAU } from '../../util.js';
-import { S, P, V, ROW, U, materials } from './substance.js';
-export { S, P, V, ROW, clamp, lerp, smooth, TAU };
+import { S, P, V, ROW, U, materials, smithMaterials } from './substance.js';
+export { S, P, V, ROW, smithMaterials, clamp, lerp, smooth, TAU };
 export const PI = Math.PI, sin = Math.sin, cos = Math.cos, D2R = PI / 180;
 
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _ax = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };

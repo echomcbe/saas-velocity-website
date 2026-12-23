@@ -23,26 +23,26 @@ const GAITS = {
 export class Feet {
   constructor(an) {
     this.an = an; const R = an.rig; this.phase = Math.random(); this.f = 0; this.duty = 0.6; this.gait = 'walk'; this.sag = 0; this.air = 0; this.moving = false; this.impact = 0; this.slip = 0;
-    this.legs = R.legs.map((d) => { const n = d.b.length, s = { d, mode: 'plant', w: V(), yaw: 0, from: V(), fromYaw: 0, s: 0, s0: 0, dur: 0.3, off: 0, home: V(), pos: V(), foot: Q(), pitch: 0, bendy: Math.min(n, 4), over: 0, side: d.side, press: 0, ready: false }; const e = d.pt.concat([d.F]); s.Fi = []; for (let i = 0; i < n; i++) s.Fi.push(frame(Q(), a1.subVectors(e[i + 1], e[i]).normalize(), d.nrm).invert()); return s; });
+    this.legs = R.legs.map((d) => { const n = d.b.length, s = { d, mode: 'plant', w: V(), yaw: 0, from: V(), fromYaw: 0, s: 0, s0: 0, dur: 0.3, off: 0, home: V(), pos: V(), foot: Q(), pitch: 0, bendy: Math.min(n, 4), over: 0, side: d.side, press: 0, ready: false }; const e = d.pt.concat([d.F]); s.lie = 0; s.shank = 0; s.flatP = 0; if (n >= 4) { a1.subVectors(R.p[d.b[n - 1]], R.p[d.b[2]]); s.shank = a1.length(); s.flatP = -(Math.atan2(-a1.y, a1.z) - 0.12); } s.Fi = []; for (let i = 0; i < n; i++) s.Fi.push(frame(Q(), a1.subVectors(e[i + 1], e[i]).normalize(), d.nrm).invert()); return s; });
     this.h = new Float32Array(this.legs.length); this.reset = true;
   }
   /** Chooses gait, stride rate and how long feet stay down. v: speed in the creature's own size units. */
   choose(dt, v) {
-    const an = this.an, R = an.rig, S = an.style, L = R.stand, fr = v / Math.sqrt(9.8 * L); let g = this.gait; const on = (a, b, cur) => fr > (cur ? a : b);
+    const an = this.an, R = an.rig, S = an.style, L = R.stand, Lw = L * an.wScale, fr = v * an.wScale / Math.sqrt(9.8 * Lw); let g = this.gait; const on = (a, b, cur) => fr > (cur ? a : b);
     if (R.plan === 'bug') g = this.legs.length > 8 ? 'wave' : 'tripod';
     else if (this.legs.length <= 2) g = S.hop ? 'hop' : on(0.62, 0.72, g === 'run2') ? 'run2' : 'two';
     else if (S.hop) g = fr < 0.35 && S.hop < 1 ? 'walk' : 'hop';
     else if (R.sprawl) g = on(0.75, 0.9, g === 'trot') ? 'trot' : 'walk';
     else { const heavy = S.weight > 0.8; if (on(S.gallopAt * 0.88, S.gallopAt, g === 'gallop' || g === 'bound') && !S.noGallop) g = S.bound ? 'bound' : 'gallop'; else if (on(0.6, 0.72, g !== 'walk')) g = heavy || S.noGallop ? 'amble' : 'trot'; else g = 'walk'; }
     if (an.force?.gait) g = an.force.gait; this.gait = g; const G = GAITS[g], long = { gallop: 1.25, bound: 1.3, hop: 1.3 }[g] || 1;
-    let stride = (R.plan === 'bug' ? 1.15 : 2.35) * L * Math.pow(Math.max(0.02, fr * fr), 0.3) * S.stride * long; stride = Math.max(stride, 0.55 * L); let f = v / stride; const fmax = S.maxStep / Math.sqrt(Math.max(0.12, L)) * (R.plan === 'bug' ? 1.5 : 1); if (f > fmax) f = fmax; this.f = damp(this.f, f, 12, dt); let duty = lerp(G.duty, G.duty * 0.88, smooth(0.5, 2, fr)); const sweep = (R.plan === 'bug' ? 0.75 : R.sprawl ? 0.95 : 1.02) * L; duty = Math.min(duty, sweep * Math.max(this.f, 0.2) / Math.max(v, 0.05)); this.duty = damp(this.duty, clamp(duty, 0.14, 0.8), 10, dt); this.fr = fr;
+    let stride = (R.plan === 'bug' ? 1.15 : 2.35) * L * Math.pow(Math.max(0.02, fr * fr), 0.3) * S.stride * long; stride = Math.max(stride, 0.55 * L); let f = v / stride; const fmax = S.maxStep / Math.sqrt(Math.max(0.12, Lw)) * (R.plan === 'bug' ? 1.5 : 1); if (f > fmax) f = fmax; this.f = damp(this.f, f, 12, dt); let duty = lerp(G.duty, G.duty * 0.88, smooth(0.5, 2, fr)); const sweep = (R.plan === 'bug' ? 0.75 : R.sprawl ? 0.95 : 1.02) * L; duty = Math.min(duty, sweep * Math.max(this.f, 0.2) / Math.max(v, 0.05)); this.duty = damp(this.duty, clamp(duty, 0.14, 0.8), 10, dt); this.fr = fr;
     if (this.moving) this.phase = this.phase + this.f * dt; for (const l of this.legs) { l.off += (frac(G.off(l.d) - l.off + 0.5) - 0.5) * (this.moving ? 1 - Math.exp(-7 * dt) : 1); }
   }
   ground(x, z, y) { const an = this.an; if (!an.ground) return an.wp.y; const h = an.ground(x, y, z); return Number.isFinite(h) ? h : an.wp.y; }
 
   /** Decides where each foot goes this frame. */
   step(dt) {
-    const an = this.an, R = an.rig, S = an.style, v = an.vm, sp = Math.hypot(v.x, v.z), k = an.wScale, inAir = this.air > 0.5; const mw = an.move; this.moving = !inAir && sp > 0.12 * Math.sqrt(R.stand); this.choose(dt, sp); let busy = 0; this.slip = 0; for (const l of this.legs) if (l.mode === 'swing') busy++;
+    const an = this.an, R = an.rig, S = an.style, v = an.vm, sp = Math.hypot(v.x, v.z), k = an.wScale, inAir = this.air > 0.5; const mw = an.move; this.moving = !inAir && sp * k > 0.14 * Math.sqrt(R.stand * k); this.choose(dt, sp); let busy = 0; this.slip = 0; for (const l of this.legs) if (l.mode === 'swing') busy++;
     const T = 1 / Math.max(0.2, this.f), Ts = T * this.duty, Tw = T - Ts, liftK = S.lift * lerp(0.13, 0.27, smooth(0.3, 1.8, this.fr)), narrow = lerp(1, 0.72, smooth(0.6, 2, this.fr)) * (R.sprawl || R.plan === 'bug' ? 1.38 : 1);
     this.legs.forEach((l, i) => {
       const d = l.d; l.home.lerpVectors(d.rF, d.nF, mw); if (this.moving) l.home.x *= lerp(1, Math.min(1, narrow), mw); l.home.x += an.bx * 0.0; const free = d.raised && mw < 0.5; l.free = damp(l.free ?? (d.raised ? 1 : 0), d.raised ? 1 - smooth(0.05, 0.5, mw) : 0, 14, dt);
@@ -76,6 +76,7 @@ export class Feet {
 
   /** Bends one leg. D, P are body space; hipIndex already done. Called while walking down the skeleton. */
   solve(l, dt) {
+    this.dt = dt;
     const an = this.an, R = an.rig, d = l.d, D = an.D, P = an.P, b = d.b, n = b.length, par = R.parent[b[0]], C = an.C, sd = l.side, st = R.stand, front = d.row === 0 && d.rows > 1, mw = an.move;
     const A = P[b[0]].copy(R.off[b[0]]).applyQuaternion(D[par]).add(P[par]), end = b[n - 1];
     // where the sole should be (body space) and how the foot is turned
@@ -84,18 +85,23 @@ export class Feet {
     let yaw = clamp(wrap(l.yaw - an.wYaw), -0.7, 0.7); q1.setFromAxisAngle(UP, yaw); const pitch = l.pitch; euler(q2, pitch, 0, 0); q1.multiply(q2).multiply(q3); an.gInv(T); q2.copy(an.Gq).invert(); q1.premultiply(q2); // planted, in body space
     if (l.free > 0.001) { const w = l.free * (1 - hold); if (w > 0) { a5.copy(d.rF); a5.y -= an.baseY; T.lerp(a5, w); q1.slerp(d.rFoot, w); } }
     if (hold > 0.001) { // carried by the body: jumping, flying, rearing, lying
-      a5.copy(d.nF); a5.y -= R.neutY; const hip = R.p[b[0]]; tuck = clamp(Math.max(tuck, this.air * an.tuck), -0.3, 1); a5.y = lerp(a5.y, hip.y, tuck * 0.5); a5.z = lerp(a5.z, hip.z, tuck * 0.2) + (front ? C.zf : C.zb) * st + this.air * an.trail * st * (d.back ? 1 : 0.45); a5.x = lerp(a5.x, hip.x * 1.1, tuck * 0.3) + sd * (front ? C.xf : C.xb) * st; a5.sub(R.p[par]).applyQuaternion(an.acc[par]).add(P[par]); T.lerp(a5, hold); euler(q2, 0.75 * tuck + 0.3 * loose * this.air + (d.back ? 0.35 : 0.1) * this.air, 0, 0); q2.premultiply(an.acc[par]); q1.slerp(q2, hold); }
-    // a paw doing something of its own
+      a5.copy(d.nF); a5.y -= R.neutY; const hip = R.p[b[0]]; tuck = clamp(Math.max(tuck, this.air * an.tuck), -0.3, 1); a5.y = lerp(a5.y, hip.y, tuck * 0.5) + (l.pady || 0) * st; a5.z = lerp(a5.z, hip.z, tuck * 0.2) + ((front ? C.zf : C.zb) + (l.padz || 0)) * st + this.air * an.trail * st * (d.back ? 1 : 0.45); a5.x = lerp(a5.x, hip.x * 1.1, tuck * 0.3) + sd * (front ? C.xf : C.xb) * st; a5.sub(R.p[par]).applyQuaternion(an.acc[par]).add(P[par]); T.lerp(a5, hold); euler(q2, 0.75 * tuck + 0.3 * loose * this.air + (d.back ? 0.35 : 0.1) * this.air, 0, 0); q2.premultiply(an.acc[par]); q1.slerp(q2, hold);
+      const lie = R.plan === 'quad' ? an.lying * hold : 0; l.lie = R.plan === 'bird' ? 0.9 * an.lying : lie; if (lie > 0.001) { // at rest: hind paws flat beside the belly with the hock under the hip, front paws out ahead with the elbows down
+        a5.set(hip.x * 1.2 + sd * (front ? C.xf : C.xb) * st * 0.6, hip.y, hip.z + (front ? 0.75 * d.seg[1] + 0.9 * l.shank + (C.zf - 0.45) * 0.45 * st : 0.95 * l.shank + (C.zb - 0.42) * 0.45 * st)).sub(R.p[par]).applyQuaternion(an.acc[par]).add(P[par]); an.gMul(a5); a5.y = 0; an.gInv(a5); T.lerp(a5, lie); q1.slerp(q2.setFromAxisAngle(UP, C.Y).premultiply(an.GqI), lie); }
+      else if (this.air < 0.5 && !an.flying && l.d.rows > 1) { an.gMul(T); if (T.y < 0) T.y = 0; an.gInv(T); } } else l.lie = R.plan === 'bird' ? 0.9 * an.lying : 0; // never through the ground something of its own
     if (front || (d.rows === 1 && C.kick)) { const r = sd > 0, w = clamp(r ? C.rw : C.lw); if (w > 0.001) { a5.copy(d.nF); a5.y -= R.neutY; a5.x += (r ? C.rx : -C.lx) * st; a5.y += (r ? C.ry : C.ly) * st; a5.z += (r ? C.rz : C.lz) * st; a5.sub(R.p[par]).applyQuaternion(an.acc[par]).add(P[par]); T.lerp(a5, w); euler(q2, r ? C.rp : C.lp, 0, 0); q2.premultiply(an.acc[par]); q1.slerp(q2, w); if (w > 0.3 && !this.moving) { an.toWorld(a6.copy(l.home).setY(0), a5); a5.y = this.ground(a5.x, a5.z, an.wp.y); l.w.lerp(a5, 1 - Math.exp(-9 * dt)); } } }
     if (d.back && d.rows > 1 && C.kw > 0.001) { const w = clamp(C.kw); a5.copy(d.nF); a5.y -= R.neutY; a5.y += C.ky * st; a5.z += C.kz * st; a5.sub(R.p[par]).applyQuaternion(an.acc[par]).add(P[par]); T.lerp(a5, w); euler(q2, 0.9, 0, 0); q2.premultiply(an.acc[par]); q1.slerp(q2, w); }
+    const up = this.air > 0.25 || an.lite ? 0 : Math.max(clamp(at), l.free * (1 - hold), front || (d.rows === 1 && C.kick) ? clamp(sd > 0 ? C.rw : C.lw) : 0, d.back && d.rows > 1 ? clamp(C.kw) : 0); l.carry = this.air > 0.25 ? 1 : up; if (up > 0.01) an.floor.paw(T, q1, d, up);
     n1.copy(d.rNrm).lerp(d.nrm, mw).applyQuaternion(an.acc[par]);
+    if (front && R.plan === 'quad' && !R.sprawl) { const w = Math.max(clamp(sd > 0 ? C.rw : C.lw), hold); if (w > 0.01) { // a raised arm: elbow back, and down when the paw comes up to the shoulder
+      a6.copy(T).sub(A).normalize(); const u = a7.set(0, 1, 0).applyQuaternion(an.acc[par]), s = smooth(-0.75, 0.15, a6.dot(u)); a5.copy(d.p0 ||= new Vector3().subVectors(d.F, R.p[b[0]]).normalize().cross(d.nrm).negate().normalize()).applyQuaternion(an.acc[par]).addScaledVector(u, -0.7 * s); a5.addScaledVector(a6, -a5.dot(a6)); if (a5.lengthSq() > 0.02) n1.lerp(a7.crossVectors(a6, a5).normalize(), smooth(0, 0.6, w)); } }
     const foot = q1; if (R.plan === 'bug') { a5.copy(d.F).sub(R.p[b[0]]).normalize().applyQuaternion(an.acc[par]); a6.copy(T).sub(A).normalize(); between(q2, a5, a6); q3.identity().slerp(q2, 0.7).multiply(an.acc[par]); foot.copy(q3); }
     let j = n - 1, C1 = a3; // C1: the joint the two upper bones must reach
     if (n === 2) { C1.copy(T); this._two(l, A, C1, n1, d.seg[0], d.seg[1]); }
     else {
       const piv = l.pitch > 0 && l.mode !== 'air' ? d.toe : 0; a5.copy(d.F); a5.z += piv; if (piv && hold < 0.5) { a6.set(0, 0, piv).applyAxisAngle(UP, yaw); a6.applyQuaternion(q2.copy(an.Gq).invert()); T.addScaledVector(a6, 1 - hold); } else a5.z -= piv; C1.copy(T).sub(a5.sub(R.p[end]).applyQuaternion(foot));
       if (n >= 4) { // the long foot bones above the paw fold as the leg is pressed together
-        const hock = b[2], full = R.p[b[0]], c0 = a5.subVectors(R.p[end], full).length(), dd = a6.subVectors(C1, A).length(), sq = clamp(1 - dd / c0, -0.2, 0.7); euler(q2, (d.back ? -1.25 : 0.9) * sq + l.pitch * 0.55, 0, 0); q3.copy(foot).slerp(an.acc[par], 0.4); q2.premultiply(q3); a7.subVectors(R.p[end], R.p[hock]).applyQuaternion(q2); C1.sub(a7); this._two(l, A, C1, n1, d.seg[0], d.seg[1]);
+        const hock = b[2], full = R.p[b[0]], c0 = a5.subVectors(R.p[end], full).length(), dd = a6.subVectors(C1, A).length(), sq = clamp(1 - dd / c0, -0.2, 0.7); euler(q2, lerp((d.back ? -1.25 : 0.9) * sq + l.pitch * 0.55, l.flatP, l.lie), 0, 0); q3.copy(foot).slerp(an.acc[par], 0.4); q2.premultiply(q3); a7.subVectors(R.p[end], R.p[hock]).applyQuaternion(q2); C1.sub(a7); this._two(l, A, C1, n1, d.seg[0], d.seg[1]);
         for (let i = 2; i < n - 1; i++) { D[b[i]].copy(q2); P[b[i]].subVectors(R.p[b[i]], R.p[hock]).applyQuaternion(q2).add(this.endP); } P[end].copy(this.endP).add(a7); D[end].copy(foot); return this._over(l);
       }
       this._two(l, A, C1, n1, d.seg[0], d.seg[1]); P[end].copy(this.endP); D[end].copy(foot);
@@ -107,10 +113,20 @@ export class Feet {
   /** The classic knee: two bones, one target, bending in the plane with normal n. */
   _two(l, A, T, n, l1, l2) {
     const an = this.an, b = l.d.b, D = an.D, P = an.P, w = a5.subVectors(T, A); let d = Math.max(1e-4, w.length()); const m = l1 + l2, lo = Math.abs(l1 - l2) * 1.05 + 0.002; l.dist = d; l.max = m; w.multiplyScalar(1 / d); const s0 = m * 0.94, sr = m * 0.055; if (d > s0) d = s0 + sr * (1 - Math.exp(-(d - s0) / sr)); if (d < lo) d = lo;
-    n.addScaledVector(w, -n.dot(w)); if (n.lengthSq() < 1e-6) n.set(1, 0, 0).addScaledVector(w, -w.x); n.normalize(); const ca = clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1), sa = Math.sqrt(1 - ca * ca), p = a6.crossVectors(n, w); const K = P[b[1]].copy(A).addScaledVector(w, l1 * ca).addScaledVector(p, l1 * sa); this.endP.copy(A).addScaledVector(w, d);
+    if (l.dir && d < 0.24 * m) { const k = smooth(0.02 * m, 0.24 * m, d); w.multiplyScalar(k).addScaledVector(l.dir, 1 - k); if (w.lengthSq() < 1e-6) w.copy(l.dir); w.normalize(); } // passing close to the hip the leg keeps its direction
+    if (l.dir && l.carry > 0.02 && an.time - l.seen < 0.1) toward(l.dir, w, 36 * this.dt); (l.dir ||= V()).copy(w); // a carried leg swings round, it never jumps
+    n.addScaledVector(w, -n.dot(w)); if (n.lengthSq() < 1e-6) n.set(1, 0, 0).addScaledVector(w, -w.x); n.normalize(); if (l.nn && l.carry > 0.02 && an.time - l.seen < 0.1) { toward(l.nn, n, 30 * this.dt); n.addScaledVector(w, -n.dot(w)).normalize(); } (l.nn ||= V()).copy(n); l.seen = an.time; const ca = clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1), sa = Math.sqrt(1 - ca * ca), p = a6.crossVectors(n, w); const K = P[b[1]].copy(A).addScaledVector(w, l1 * ca).addScaledVector(p, l1 * sa);
+    if (!an.lite && this.air < 0.25 && !an.floats) { // a knee never dips under the floor: the leg turns about the line hip to foot, outwards when in doubt
+      const u = a7.set(0, 1, 0).applyQuaternion(an.GqI), y = K.dot(u) + an.Gt.y, r = 0.035 * an.rig.H, h = l1 * sa; let t = 0;
+      if (y < r && h > 1e-5) { const ax = h * p.dot(u), ay = h * n.dot(u), R = Math.max(1e-5, Math.hypot(ax, ay)), top = Math.atan2(ay, ax), o = Math.acos(clamp((r - (y - ax)) / R, -1, 1)), f = wrap(top - o), g = wrap(top + o); l.ks ||= Math.abs(Math.abs(f) - Math.abs(g)) < 0.5 ? (l.side * n.dot(K1.set(1, 0, 0).applyQuaternion(an.acc[an.rig.parent[b[0]]])) >= 0 ? 1 : -1) : Math.abs(f) < Math.abs(g) ? 1 : -1; t = l.ks > 0 ? f : g; } else l.ks = 0;
+      const most = 11 * this.dt; l.kt = (l.kt || 0) + clamp(wrap(t - (l.kt || 0)), -most, most); if (Math.abs(l.kt) > 1e-3) { const ct = Math.cos(l.kt), si = Math.sin(l.kt); a7.copy(p); p.multiplyScalar(ct).addScaledVector(n, si); n.multiplyScalar(ct).addScaledVector(a7, -si); K.copy(A).addScaledVector(w, l1 * ca).addScaledVector(p, h); }
+    }
+     this.endP.copy(A).addScaledVector(w, d);
     frame(D[b[0]], a6.subVectors(K, A), n).multiply(l.Fi[0]); frame(D[b[1]], a6.subVectors(this.endP, K), n).multiply(l.Fi[1]);
   }
   /** Lets the body sink a little when a planted foot would be out of reach. */
   settle(dt) { let m = -1; for (const l of this.legs) if (l.mode === 'plant' && this.air < 0.3 && !(l.free > 0.5)) m = Math.max(m, l.over); const an = this.an; if (m <= -1) { this.sag = damp(this.sag, 0, 8, dt); return; } this.sag = clamp(damp(this.sag, Math.max(0, this.sag + m * 1.1), m > 0 ? 24 : 7, dt), 0, 0.3 * an.rig.stand); }
 }
-const ID = new Quaternion();
+const ID = new Quaternion(), K1 = new Vector3(), K2 = new Vector3();
+/** Turns unit vector v so that it lies at most max radians away from unit vector from. */
+function toward(from, v, max) { const c = clamp(from.dot(v), -1, 1), an = Math.acos(c); if (an <= max) return v; K1.copy(v).addScaledVector(from, -c); if (K1.lengthSq() < 1e-8) K1.set(from.y, -from.x, 0).lengthSq() < 1e-8 ? K1.set(1, 0, 0) : 0; K1.normalize(); K2.copy(from); return v.copy(K2).multiplyScalar(Math.cos(max)).addScaledVector(K1, Math.sin(max)); }

@@ -18,11 +18,11 @@ vec4 nz(vec2 p){ return texture2D(uNoise,p); }
 `;
 export const VERT = COMMON + /* glsl */`
 uniform highp sampler2D uGround;
-// height of the ground at xz, from the small tile sampled when the effect began. pt = centre x, centre z, half size, tile number
-float gh(vec2 xz,vec4 pt){ vec2 g=clamp((xz-pt.xy)/pt.z*.5+.5,0.,1.)*16.; vec2 i=min(floor(g),15.),f=g-i; int n=int(pt.w+.5); ivec2 o=ivec2(n%${PATCHES},n/${PATCHES})*${PN}+ivec2(i);
+// height of the ground at xz, from the small tile sampled when the effect began (half size < 0: flat ground at height pt.x). pt = centre x, centre z, half size, tile number
+float gh(vec2 xz,vec4 pt){ if(pt.z<0.) return pt.x; vec2 g=clamp((xz-pt.xy)/pt.z*.5+.5,0.,1.)*16.; vec2 i=min(floor(g),15.),f=g-i; int n=int(pt.w+.5); ivec2 o=ivec2(n%${PATCHES},n/${PATCHES})*${PN}+ivec2(i);
   float a=texelFetch(uGround,o,0).r,b=texelFetch(uGround,o+ivec2(1,0),0).r,c=texelFetch(uGround,o+ivec2(0,1),0).r,d=texelFetch(uGround,o+ivec2(1,1),0).r; return mix(mix(a,b,f.x),mix(c,d,f.x),f.y); }
 const vec4 GONE=vec4(2.,2.,2.,1.);
-float back(float x){ x=clamp(x,0.,1.); float c=1.9; return 1.+(c+1.)*pow(x-1.,3.)+c*pow(x-1.,2.); }
+float back(float x){ float y=clamp(x,0.,1.)-1.; return 1.+y*y*(2.9*y+1.9); }
 float outc(float x){ x=1.-clamp(x,0.,1.); return 1.-x*x*x; }
 `;
 export const FRAG = COMMON + /* glsl */`
@@ -51,10 +51,10 @@ export function material(vs, fs, o = {}) {
 export class Pool {
   constructor(parent, base, vecs, cap, mat, { order = 20, ring = false, name = 'fx' } = {}) {
     this.F = vecs * 4; this.cap = cap; this.ring = ring; this.end = new Float32Array(cap).fill(-1); this.gen = new Uint32Array(cap); this.high = 0; this.cur = 0; this.last = -1; this.lo = 1e9; this.hi = -1;
-    this.data = new Float32Array(this.F * cap); this.ib = new THREE.InstancedInterleavedBuffer(this.data, this.F, 1); this.ib.setUsage(THREE.DynamicDrawUsage);
+    this.data = new Float32Array(this.F * cap); this.ib = new THREE.InstancedInterleavedBuffer(this.data, this.F, 1); this.ib.setUsage(THREE.DynamicDrawUsage); this.plo = 1e9; this.phi = -1; this.ib.onUpload(() => { this.plo = 1e9; this.phi = -1; }); this.warm = 0;
     const g = (this.geo = new THREE.InstancedBufferGeometry()); g.index = base.index; for (const k of Object.keys(base.attributes)) g.setAttribute(k, base.attributes[k]);
     for (let i = 0; i < vecs; i++) g.setAttribute('i' + i, new THREE.InterleavedBufferAttribute(this.ib, 4, i * 4)); g.instanceCount = 0;
-    this.mat = mat; this.mesh = new THREE.Mesh(g, mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = order; this.mesh.name = 'fx-' + name; this.mesh.matrixAutoUpdate = false; this.mesh.castShadow = this.mesh.receiveShadow = false; parent.add(this.mesh);
+    this.mat = mat; this.mesh = new THREE.Mesh(g, mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = order; this.mesh.name = 'fx-' + name; this.mesh.matrixAutoUpdate = false; this.mesh.castShadow = this.mesh.receiveShadow = false; this.mesh.onAfterRender = () => { this.warm++; }; parent.add(this.mesh);
   }
   /** returns the index of a slot that is free until `end`; write to this.data from index*F and call mark(index) */
   slot(now, end) {
@@ -67,9 +67,9 @@ export class Pool {
   kill(i, gen) { if (gen !== undefined && this.gen[i] !== gen) return; this.end[i] = -1; this.data[i * this.F + 3] = -1e6; this.mark(i); }
   alive(i, gen, now) { return this.gen[i] === gen && this.end[i] >= now; }
   flush(now) {
-    if (this.hi >= 0) { this.ib.addUpdateRange(this.lo * this.F, (this.hi - this.lo + 1) * this.F); if (this.ib.updateRanges.length > 24) { this.ib.clearUpdateRanges(); } this.ib.needsUpdate = true; this.lo = 1e9; this.hi = -1; }
+    if (this.hi >= 0) { if (this.lo < this.plo) this.plo = this.lo; if (this.hi > this.phi) this.phi = this.hi; this.ib.clearUpdateRanges(); this.ib.addUpdateRange(this.plo * this.F, (this.phi - this.plo + 1) * this.F); this.ib.needsUpdate = true; this.lo = 1e9; this.hi = -1; } // one range that grows until the graphics card has really taken it
     if (this.last < now) this.high = 0; else if (!this.ring) while (this.high > 0 && this.end[this.high - 1] < now) this.high--;
-    this.geo.instanceCount = this.high;
+    this.geo.instanceCount = this.high; if (this.warm > 20) this.mesh.visible = this.high > 0; // drawn empty a few times first, so that no shader is built in the middle of a fight
   }
   count(now) { let n = 0; for (let i = 0; i < this.high; i++) if (this.end[i] >= now) n++; return n; }
   dispose() { this.mesh.removeFromParent(); this.geo.dispose(); this.mat.dispose(); }

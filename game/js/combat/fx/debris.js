@@ -11,11 +11,11 @@ void main(){ float age=uT-i0.w,life=i1.w,u=age/life; if(age<0.||u>=1.){ gl_Posit
   vec3 p=i0.xyz,l=position*i2.xyz,n=normalize(normal/max(i2.xyz,vec3(.001))); float mode=i2.w; vec4 q=i3; vec3 sp=i4.xyz; float tt=age;
   if(mode>.5&&mode<1.5){ // grow from the ground: i7 = grow time, sink time, delay between, tilt wobble
     float g=back(age/i7.x),s=smoothstep(life-i7.y,life,age); l.y*=g; l.xz*=mix(.35,1.,min(g,1.))*(1.-s*.35); l=qr(q,l); n=qr(q,n); p.y-=s*i2.y*1.15; p+=l; }
-  else { l.y-=mode>2.5?0.:.5*i2.y; float g=i4.w,fl=i5.w; vec3 v=i1.xyz;
-    if(g<0.&&fl>-9e3){ float lift=mode>2.5?0.:min(i2.x,i2.y)*.35; float y0=p.y-fl-lift; float th=(-v.y-sqrt(max(v.y*v.y-2.*g*y0,0.)))/g; if(age<th||y0<0.){ p+=v*age; p.y+=.5*g*age*age; } else if(mode>2.5){ p+=v*th; p.y=fl; tt=0.; } else { float b=age-th,vy=-(v.y+g*th)*.34; float t2=-2.*vy/g; float bb=min(b,t2); p+=v*th; p.xz+=v.xz*.45*bb; p.y=fl+lift+vy*bb+.5*g*bb*bb; tt=th+bb*.7; } }
+  else { l.y-=(mode>2.5&&mode<3.5)?0.:.5*i2.y; float g=i4.w,fl=i5.w; vec3 v=i1.xyz;
+    if(g<0.&&fl>-9e3){ float lift=(mode>2.5&&mode<3.5)?0.:min(i2.x,i2.y)*.35; float y0=p.y-fl-lift; float th=(-v.y-sqrt(max(v.y*v.y-2.*g*y0,0.)))/g; if(age<th||y0<0.){ p+=v*age; p.y+=.5*g*age*age; } else if(mode>2.5&&mode<3.5){ p+=v*th; p.y=fl; tt=0.; } else { float b=age-th,vy=-(v.y+g*th)*.34; float t2=-2.*vy/g; float bb=min(b,t2); p+=v*th; p.xz+=v.xz*.45*bb; p.y=fl+lift+vy*bb+.5*g*bb*bb; tt=th+bb*.7; } }
     else { p+=v*age; p.y+=.5*g*age*age; if(i7.z!=0.||i7.w!=0.){ vec2 c=p.xz-i7.xy; p.xz=i7.xy+rot(i7.z*age)*c*exp(-i7.w*age); } }
     float sl=length(sp); if(sl>.001){ vec3 ax=sp/sl; float a=sl*tt*.5; vec4 r=vec4(ax*sin(a),cos(a)); l=qr(r,l); n=qr(r,n); } l=qr(q,l); n=qr(q,n);
-    float s=smoothstep(0.,.06,u)*(1.-smoothstep(.72,1.,u)); if(mode>1.5&&mode<2.5) s=smoothstep(0.,.12,u)*(1.-smoothstep(.8,1.,u)); p+=l*s; }
+    float s=smoothstep(0.,.06,u)*(1.-smoothstep(.72,1.,u)); if(mode>1.5&&mode<2.5) s=smoothstep(0.,.12,u)*(1.-smoothstep(.8,1.,u)); if(mode>3.5) s=back(age*7.); p+=l*s; }
   vN=n; vP=p; vL=position; vA=vec4(i5.rgb,fract(i0.w*3.1+i0.x)); vB=i6; vG=aG; vU=u; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;
 const FS = /* glsl */`
 uniform int uLook; varying vec3 vN,vP,vL; varying vec4 vA,vB; varying float vG,vU;

@@ -15,16 +15,17 @@ class Wolf(Beast):
         for a in (-1, -.34, .34, 1): p = c + V(a * .030, .008, .032 - .012 * a * a) * k; q = c + V(a * .042, -.022, .080 - .024 * abs(a) ** 1.5) * k; s.b.cap(bone, p, lerp(p, q, .5) + V(0, .006, 0) * k, .0200 * k, .0205 * k, .007); s.b.cap(bone, lerp(p, q, .5) + V(0, .006, 0) * k, q, .0205 * k, .0175 * k, .004); s.claws.append((bone, q + V(a * .002, .002, .013) * k, V(a * .22, -.16, 1.), k))
 import kit
 def clean_unwrap(v, f, n, size, _lib=kit.unwrap):
-    """The library atlas sometimes lets two charts overlap, which leaves dark specks. Check it and cut the charts differently until none do."""
-    if os.environ.get('DRAFT'): return _lib(v, f, n, size)
-    import xatlas; best = None
-    for w, cost, pad in ((1.2, 9., 3), (2., 4., 4), (3., 2., 4)):
-        at = xatlas.Atlas(); at.add_mesh(v.astype(np.float32), f.astype(np.uint32), n.astype(np.float32)); co = xatlas.ChartOptions(); co.max_iterations = 2; co.normal_deviation_weight = w; co.max_cost = cost; po = xatlas.PackOptions(); po.resolution = size; po.padding = pad; po.create_image = False; at.generate(co, po); m, i, uv = at[0]
-        k = len(i); O, _ = kit.raster(uv[i].reshape(-1, 2), np.arange(k * 3).reshape(-1, 3), np.repeat(np.arange(k), 3)[:, None].astype(np.float32), size); c = np.clip((uv[i].mean(1) * size).astype(int), 0, size - 1); got = np.minimum(np.abs(O[c[:, 1], c[:, 0], 0] - np.arange(k)), np.abs(O[size - 1 - c[:, 1], c[:, 0], 0] - np.arange(k)))
-        ar = np.linalg.norm(np.cross(v[m[i[:, 1]]] - v[m[i[:, 0]]], v[m[i[:, 2]]] - v[m[i[:, 0]]]), axis=1); nb = got > .5; bad = float(ar[nb].sum() / ar.sum()); print('overlap', nb.sum(), round(bad * 100, 3), '%', at.chart_count, at.width)
-        if best is None or bad < best[0]: best = (bad, m, i, uv)
-        if bad < 2e-5: break
-    return best[1:]
+    """The library atlas, plus an honest overlap check by position: a triangle whose own middle texel was painted from more than 2 cm away gets its own clean spot."""
+    m, i, uv = _lib(v, f, n, size)
+    if os.environ.get('DRAFT'): return m, i, uv
+    P = v[m]; O, _ = kit.raster(uv[i].reshape(-1, 2), np.arange(len(i) * 3).reshape(-1, 3), P[i].reshape(-1, 3).astype(np.float32), size)
+    c = np.clip((uv[i].mean(1) * size).astype(int), 0, size - 1); far = np.linalg.norm(O[c[:, 1], c[:, 0]] - P[i].mean(1), axis=1); ar = np.linalg.norm(np.cross(P[i[:, 1]] - P[i[:, 0]], P[i[:, 2]] - P[i[:, 0]]), axis=1) / 2; bad = (far > .02) & (ar > 1e-7)
+    k = int(bad.sum()); print('overlap', k, 'tris', round(ar[bad].sum() / ar.sum() * 100, 4), '%, moved to clean texels'); CE, ST = 11, 77  # cell and strip in texels
+    if not k or k > (ST // CE) * (size // CE): return m, i, uv
+    uv = uv * (1 - ST / size); T = P[i[bad]]; X = unit3(T[:, 1] - T[:, 0]); Y = unit3(np.cross(np.cross(X, T[:, 2] - T[:, 0]), X)); q = np.stack([np.stack([((T[:, j] - T[:, 0]) * A).sum(1) for A in (X, Y)], 1) for j in range(3)], 1)
+    q -= q.min(1, keepdims=True); den = np.sqrt((np.abs((uv[i[:, 1]] - uv[i[:, 0]]) @ V(1, 0) * ((uv[i[:, 2]] - uv[i[:, 0]]) @ V(0, 1)) - (uv[i[:, 2]] - uv[i[:, 0]]) @ V(1, 0) * ((uv[i[:, 1]] - uv[i[:, 0]]) @ V(0, 1))).sum() / 2) / ar.sum()) * size; q *= np.minimum(den, (CE - 5) / np.maximum(q.max((1, 2)), 1e-9))[:, None, None]
+    o = np.stack([np.arange(k) % (size // CE) * CE + 2.5, size - ST + np.arange(k) // (size // CE) * CE + 2.5], 1); nu = ((q + o[:, None]) / size).reshape(-1, 2).astype(uv.dtype)
+    i = i.copy(); mb = m[i[bad]].reshape(-1); i[bad] = (len(m) + np.arange(k * 3)).reshape(-1, 3).astype(i.dtype); return np.r_[m, mb], i, np.r_[uv, nu]
 kit.unwrap = clean_unwrap
 K = Wolf('dark_01'); b = K.b; K.alive = .08; K.shade = (.46, .46, .70)
 S, L, H = 1.12, .50, .86
@@ -49,7 +50,7 @@ e('jaw', (0, -.146, .130), (.078, .050, .150), .06); c('jaw', (0, -.148, .20), (
 sl('head', (-.0, .002, Z - .008), (0, -.018, Z + .010), .043, .034, (0, .35, 1), .62, .010); e('head', (.024, -.014, Z + .006), (.019, .017, .022), .010)
 b.cut('head', K.h(.027, -.018, Z + .034), V(.0105, .0085, .020) * H, .005 * H, rot(0, 28, 30)); b.cut('head', K.h(.040, -.022, Z + .012), V(.012, .0038, .010) * H, .004 * H, rot(0, 0, 20)); b.cut('head', K.h(0, -.040, Z + .030), V(.0030, .026, .012) * H, .004 * H)
 b.cut('head', K.h(.122, .036, .280), V(.056, .034, .050) * H, .026 * H)
-b.cut('jaw', K.h(0, -.104, Z - .10), V(.20, .0060, .190) * H, .010 * H, rot(-8)); K.my = lambda P: K.hc[1] - .104 * H - np.tan(np.radians(-8)) * (P[:, 2] - K.hc[2] - (Z - .10) * H)
+b.cut('jaw', K.h(0, -.110, Z - .10), V(.20, .0060, .190) * H, .010 * H, rot(-15)); K.my = lambda P: K.hc[1] - .110 * H - np.tan(np.radians(-15)) * (P[:, 2] - K.hc[2] - (Z - .10) * H)
 EYES['wolf'] = [(-1.18, -.32), (-.64, .04), (.0, .25), (.62, .37), (1.20, .47), (.94, .09), (.42, -.19), (-.20, -.32), (-.76, -.37)]
 K.look('wolf', at=(.106, .034, .232), look=(.46, .04, .88), size=.082, top='#12a6cc', low='#b4fff8', tilt=6, slit=.46, tall=.48, iris=(.25, .06, .47), glow=.85, white='#0a4470', lid=.013, lash='#070816', pupil='#04060f')
 h = K.h; K.freeze()
@@ -173,21 +174,22 @@ def hard(k, P, sv, N, ed):
 K._hard = hard
 # ---- moon phases: seven moons on one fine orbit line, painted true to the skin
 MO = []; AR = catmull([V(0, .928, .005), V(0, .964, -.16), V(0, .982, -.33), V(0, .970, -.50), V(0, .930, -.66)], 200); al = np.r_[0, np.cumsum(np.linalg.norm(np.diff(AR, axis=0), axis=1))]
-for i, (cc, sg) in enumerate(((9., 1), (.55, 1), (.0, 1), (-1., 1), (.0, -1), (.55, -1))): o = AR[int(np.argmin(np.abs(al - (.010 + .104 * i))))]; p, n = K.hit(o, V(1, .0, 0), .4); MO.append((p, n,   .050 if i == 3 else .040, cc, sg))
+for i, (cc, sg) in enumerate(((9., 1), (.55, 1), (.0, 1), (-1., 1), (.0, -1), (.55, -1))): o = AR[int(np.argmin(np.abs(al - (.010 + .104 * i))))]; p, n = K.hit(o, V(1, .0, 0), .4); n = unit(sum(K.hit(o + V(0, y_, z_), V(1, .0, 0), .4)[1] for y_ in (-.03, 0, .03) for z_ in (-.03, 0, .03))); MO.append((p, n,   .050 if i == 3 else .040, cc, sg))
 def moons(A, N, q, P):
     o = np.zeros(len(A))
-    for p, n, R, cc, sg in MO: u = unit(np.cross(V(0, 1, 0), n)); w = np.cross(n, u); d = A - p; a, b_ = d @ u * -sg, d @ w; r = np.hypot(a, b_); lit = 0. * r if cc > 5 else smooth(-.0010, .0010, a - cc * np.sqrt(np.maximum(R * R - b_ * b_, 0))) * smooth(.0010, -.0010, r - R); o = np.maximum(o, np.maximum(lit, smooth(.0036, .0024, np.abs(r - R)) * .85) * (np.abs(d @ n) < .075))
+    for p, n, R, cc, sg in MO: u = unit(np.cross(V(0, 1, 0), n)); w = np.cross(n, u); d = A - p; a, b_ = d @ u * -sg, d @ w; r = np.linalg.norm(d, axis=1); k_ = r / np.maximum(np.hypot(a, b_), 1e-6); a, b_ = a * k_, b_ * k_; lit = 0. * r if cc > 5 else smooth(-.0018, .0018, a - cc * np.sqrt(np.maximum(R * R - b_ * b_, 0))) * smooth(.0010, -.0010, r - R); o = np.maximum(o, np.maximum(lit, smooth(.0052, .0022, np.abs(r - R)) * .9) * (np.abs(d @ n) < .075))
     return o, X('#c9f4ff'), .85
 fz = lambda q: smooth(.0, .05, q[:, 2])
 def poly_(pts, col, e=.006, zmin=.02, zmax=9., glow=0.):
     pts = catmull(np.c_[pts + pts[:1], np.zeros(len(pts) + 1)], 90)[:-1, :2]; return lambda A, N, q, P: (smooth(e, -e, poly(np.abs(q[:, 0]), q[:, 1], pts)) * (q[:, 2] > zmin) * (q[:, 2] < zmax) * (N[:, 2] > -.2), col, glow)
 muz = lambda A, N, q, P: (smooth(-.010, .010, (-.062 + .030 * smooth(.30, .56, q[:, 2]) - .05 * smooth(.20, .02, q[:, 2])) - q[:, 1]) * smooth(-.02, .06, q[:, 2]), '#c3cbf0', 0.)
+lips = lambda A, N, q, P: (smooth(.0085, .0035, np.abs(P[:, 1] - K.my(P) + .022 * H * smooth(.285, .225, q[:, 2])) / H) * smooth(.222, .262, q[:, 2]) * smooth(Z + .01, Z - .03, q[:, 2]) * .88, '#14173a', 0.)
 nose = lambda A, N, q, P: (smooth(.0465, .0435, np.linalg.norm((np.c_[q[:, 0], q[:, 1], q[:, 2]] - V(0, -.008, Z + .004)) * V(1, 1.5, 1.1), axis=1)), INK, 0.)
 bridge = lambda A, N, q, P: (smooth(.050, .012, np.abs(q[:, 0])) * smooth(.12, .24, q[:, 2]) * smooth(.0, .5, N[:, 1]) * .55, '#4450a8', 0.)
 fmoon = lambda A, N, q, P: (smooth(.0035, -.0035, np.maximum(np.hypot(q[:, 0], q[:, 1] - .160) - .034, .0295 - np.hypot(q[:, 0], q[:, 1] - .176))) * (q[:, 2] > .05) * (N[:, 2] > 0), '#dff3ff', .25)
 K.coat('#1b2152', '#262e6a', '#3b3f86', 'fur', .052, .95, tone=.16, gap=.30, legs='#12153a', nose=None, mouthc='#0b0c20', rough=.70, marks=[
     lambda A, N, q, P: (smooth(.105, .020, P[:, 1]) * .62, '#7f8ce0', 0.), bridge, muz, poly_([(.064, -.030), (.100, -.040), (.150, -.018), (.205, .070), (.182, -.030), (.140, -.078), (.096, -.078)], '#dfe5fb'), poly_([(.050, .098), (.084, .120), (.120, .138), (.170, .152), (.128, .154), (.084, .140)], '#dfe5fb'),
-    K.m_line('#0a0c20', [(.052, .000, .300), (.040, -.016, .36), (.034, -.030, .42)], .010, head=True), fmoon, nose, moons], sizef=lambda q: np.where(np.linalg.norm((q - K.hc) / H - V(0, 0, .14), axis=1) < .46, .016, np.interp(q[:, 1], [.10, .40, .80], [.022, .032, .046])))
+    K.m_line('#0a0c20', [(.052, .000, .300), (.040, -.016, .36), (.034, -.030, .42)], .010, head=True), fmoon, lips, nose, moons], sizef=lambda q: np.where(np.linalg.norm((q - K.hc) / H - V(0, 0, .14), axis=1) < .46, .016, np.interp(q[:, 1], [.10, .40, .80], [.022, .032, .046])))
 skin0 = K._skin
 def skin1(P, N): c, hm, ro, em = skin0(P, N); q = K.hp(P); a = nose(None, None, q, P)[0]; hm = hm * (1 - a); ro = lerp(ro, .30, a); return c, hm, ro, em
 K._skin = skin1

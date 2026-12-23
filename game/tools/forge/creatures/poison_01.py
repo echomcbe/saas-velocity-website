@@ -1,4 +1,4 @@
-"""POISON 1. NAGORIA, the king cobra. One idea: the deadliest flower in the forest is a snake.
+"""POISON 1. NAJASMINE, the king cobra. One idea: the deadliest flower in the forest is a snake.
 She lives like the real one: the longest venomous snake there is, resting on her own coils, the front third raised, hood spread. In this animal the spread neck ribs grow on
 as petal ribs, so the hood IS an open flower (her ring); her head is its heart, the stamens round it carry venom instead of pollen and lure whoever comes to sniff.
 Vain, patient, polite before she bites.
@@ -45,7 +45,7 @@ for i in range(17): sl_('head', h(*brow[i]), h(*brow[i + 1]), br[i] * H, br[i + 
 sl_('jaw', h(0, -.118, -.06), h(0, -.112, .298), .126 * H, .052 * H, V(0, 1, 0), .46, .04 * H); e('jaw', (0, -.115, .302), (.048, .031, .050), .02)
 K.nz = .386; K.mouth(-.081, .0, .40, .0060, .27, 3.5); K.b.cut('head', h(.050, -.004, .346), V(.009, .0055, .014) * H, .008 * H); K.nos = []
 EYES['vain'] = [(-1.15, -.34), (-.62, -.06), (0, .10), (.62, .20), (1.34, .40), (1.0, .0), (.45, -.30), (-.15, -.43), (-.74, -.44)]
-K.look('vain', at=(.132, .010, .172), look=(.78, .04, .62), size=.076, top='#4f9a00', low='#f0f24a', glow=.45, slit=.24, tall=.86, tilt=3, lid=0, iris=(.06, -.13, .60), pupil='#12021c', lash='#14041f')
+K.look('vain', at=(.132, .010, .172), look=(.78, .04, .62), size=.076, top="#74c400", low="#fbff5c", glow=.80, slit=.24, tall=.86, tilt=3, lid=0, iris=(.06, -.13, .60), pupil='#12021c', lash='#14041f')
 def lid(k_=30):  # a smooth heavy upper lid, laid over the eye like the brow scale of a real cobra
     e_ = K.dec[-1]; p = e_['shape']; tp = p[:int(np.argmax(p[:, 0])) + 1]; q = catmull(np.c_[tp, tp[:, 0] * 0], k_)[:, :2] + V(0, .11); q = e_['o'] + (e_['u'] * q[:, :1] + e_['v'] * q[:, 1:]) * e_['z']; q = K.drop(K.b.arrays(), q, e_['d']); r = np.interp(np.linspace(0, 1, k_), [0, .3, .75, 1], [.006, .0115, .0105, .004]) * H
     for i in range(k_ - 1): K.b.cap('head', q[i] - e_['d'] * .003 * H, q[i + 1] - e_['d'] * .003 * H, r[i], r[i + 1], .007 * H)
@@ -64,8 +64,8 @@ def petal(p, d, n, L_, w, pal, bone, lift=.16, rec=.30, cup=.32, wave=.05, ph_=0
 K.pal('petal', ['#560f70', '#821380', '#b81e8a', '#dc48a4', '#ef92cb'], rim='#c9ec62'); K.pal('petal2', ['#22083e', '#3f0f66', '#6a1888', '#8e2a9e'], rim='#8fbf3a')
 K.pal('fang', ['#fffaf0', '#fffdf6', '#f1ffd0']); K.pal('tongue', ['#4a0a3a', '#b01a6a', '#ff5fa8']); K.pal('dew', ['#8fdc1e', '#d6ff4a', '#f4ffb0'], glow=.45)
 def grow(s_, f_, a, L_, w, pal, i, bk=False):
-    x = sp(s_, f_); sg = -1 if bk else 1; p, n = K.hit(hc(s_, x), at(s_, BN) * sg, .3); a = rad(a); d = X_ * np.sin(a) + at(s_, T0) * np.cos(a); dt = unit(d - n * np.dot(d, n)); b_ = at(s_, BN); d = unit(dt * .45 + d * .55) if not bk else unit(d - b_ * .06); sd = np.cross(d, b_); n2 = unit(b_ + (n * .35 + sd * .14 if not bk else 0.))
-    return petal(p - n * .016, d, n2, L_, w, pal, bone_s(s_), *((.20 if i else .10, .15, .34, .045) if not bk else (.06, .12, .24, .045)), i * 1.7, .04 * np.cos(a), mirror=f_ > 0)
+    x = sp(s_, f_); sg = -1 if bk else 1; p, n = K.hit(hc(s_, x), at(s_, BN) * sg, .3); a = rad(a); d = X_ * np.sin(a) + at(s_, T0) * np.cos(a); dt = unit(d - n * np.dot(d, n)); b_ = at(s_, BN); d = unit(dt * .45 + d * .55) if not bk else unit(d - b_ * .06); sd = np.cross(d, b_); n2 = unit(b_ + (n * .35 + sd * .32 if not bk else 0.))
+    return petal(p - n * .016, d, n2, L_, w, pal, bone_s(s_), *((.20 if i else .10, .15, .22, .045) if not bk else (.06, .12, .24, .045)), i * 1.7, .04 * np.cos(a), mirror=f_ > 0)
 tips = [grow(*q, 'petal', i) for i, q in enumerate(FRONT)]; [grow(*q, 'petal2', i, True) for i, q in enumerate(BACK)]
 # venom dew: a drop gathers at the lowest tips and hangs there by its own weight
 for i, r in ((2, .018), (3, .020), (4, .017), (5, .013)): p = tips[i][-1]; q_ = tips[i][-3]; K.hard2([p + (q_ - p) * .35, p + V(0, -r * .2, 0), p + V(0, -r * 1.0, 0), p + V(0, -r * 1.9, 0), p + V(0, -r * 2.6, 0), p + V(0, -r * 2.95, 0)], [.002, .0055, r * .58, r, r * .74, r * .06], 'dew', bone_s(FRONT[i][0]), n=22, seg=14)
@@ -105,7 +105,7 @@ def _skin(P, N):
     # big head shields, lip scales, eye liner
     hh = np.zeros(n)
     for z_ in SHIELD: d, _ = z_.query(A, workers=-1); gz = smooth(.0052, .0012, d); c = c * (1 - .60 * gz * hd)[:, None]; hh -= .0020 * gz
-    up_ = my > 0; lip = np.where(up_, smooth(.052, .020, my + .10 * smooth(.02, -.2, q[:, 2])), smooth(-.100, -.080, my + .0 * q[:, 2]) * 0 + 1.) * smooth(-.20, -.06, q[:, 2]) * hd; lip = np.maximum(lip, hd * smooth(-.085, -.105, q[:, 1])); lc2 = mix(hexc('#a86fb4'), pale, np.where(up_, smooth(.045, .008, my), smooth(-.004, -.06, my) * .35 + .65)); lb = ((q[:, 2] + .012) / np.where(up_, .050, .046)) % 1; lg = smooth(.10, .02, np.minimum(lb, 1 - lb)) * (np.abs(my) < .060); c = mix(c, lc2, .88 * lip); c = c * (1 - .45 * lg * lip)[:, None]; hh -= .0018 * lg * lip
+    up_ = my > 0; lip = np.where(up_, smooth(.052, .020, my + .10 * smooth(.02, -.2, q[:, 2])), smooth(-.100, -.080, my + .0 * q[:, 2]) * 0 + 1.) * smooth(-.20, -.06, q[:, 2]) * hd; lip = np.maximum(lip, hd * smooth(-.085, -.105, q[:, 1])); lc2 = mix(hexc('#a86fb4'), pale, np.where(up_, smooth(.045, .008, my), 1.)); lb = ((q[:, 2] + .012) / np.where(up_, .050, .046)) % 1; lg = smooth(.10, .02, np.minimum(lb, 1 - lb)) * (np.abs(my) < .060) * smooth(.335, .315, q[:, 2]); c = mix(c, lc2, .88 * lip); c = c * (1 - .45 * lg * lip)[:, None]; hh -= .0018 * lg * lip
     for tr_, w_, col, gl in LINER: d, jj = tr_.query(A, workers=-1); t = jj / 399.; kk = w_ * np.sin(np.pi * np.clip(t * .93 + .04, 0, 1)) ** .7; a = smooth(kk * 1.15, kk * .85, d) * hd; c = c * (1 - .5 * smooth(kk * 2.4, kk, d) * hd * (1 - a))[:, None]; c = mix(c, col, a); em = em * (1 - a)[:, None] + col * (a * gl)[:, None]
     hm = hm + hh * hd
     for e_ in K.dec: so = np.exp(-(np.linalg.norm(np.c_[np.abs(P[:, 0]), P[:, 1:]] - e_['o'], axis=1) / (e_['z'] * 1.12)) ** 4); c = c * (1 - .60 * so)[:, None]
@@ -117,7 +117,7 @@ def _petal(name, t, x, P, N):
     """Petal picture: throat as dark as the hood skin, colour that wakes up towards the tip, side veins that leave the rib in even steps, a thin lime hem."""
     p = K.pals[name]; bk = x > 1.5; x = np.clip(np.where(bk, x - 2, x), 0, 1); c = ramp(p['c'], np.clip(t * 1.0 - .10 * x ** 2 * (1 - t), 0, 1)); hm = np.zeros(len(t)); inner = name == 'petal'; vc = hexc(p['rim']); silk = np.sin(x * 34 + 5 * noise3(P, 6., 2)) * .5 + .5; c = c * (1 - .10 * silk * smooth(1, .5, t))[:, None]
     vt = t * 8.0 - x ** .8 * 2.2; vf = np.abs((vt % 1) - .5) * 2; vein = smooth(.87, .98, vf) * smooth(.94, .45, x) * smooth(.05, .22, t) * smooth(1., .75, t); c = mix(c, c * .42, vein * .65); hm -= .0020 * vein
-    rw = x / (.060 * (1.22 - t)); rb = np.exp(-rw ** 2) * smooth(1., .80, t) * smooth(.02, .30, t); c = c * (1 - .35 * np.exp(-(rw / 2.6) ** 2) * (1 - rb) * smooth(1, .7, t))[:, None]; c = mix(c, vc, rb * (.85 - .40 * t)); hm += .0026 * rb; rm = smooth(.945, .975, x) * smooth(.12, .34, t); rm = np.maximum(rm, smooth(.978, .992, t)); c = mix(c, vc, rm * .85)
+    rw = x / (.060 * (1.22 - t)); rb = smooth(1.35, .65, rw) * smooth(1., .80, t) * smooth(.10, .34, t); c = c * (1 - .35 * np.exp(-(rw / 2.6) ** 2) * (1 - rb) * smooth(1, .7, t))[:, None]; c = mix(c, vc, rb * (.85 - .40 * t)); hm += .0026 * rb; rm = smooth(.945, .975, x) * smooth(.12, .34, t); rm = np.maximum(rm, smooth(.978, .992, t)); c = mix(c, vc, rm * .85)
     c = mix(foot(P), c, smooth(.06, .34, t + .06 * (1 - x)))
     if inner: sp = smooth(.55, .75, np.sin(t * 62) * np.sin(x * 21 + 1.2)) * smooth(.38, .20, t) * smooth(.12, .22, x) * smooth(.9, .75, x); c = c * (1 - .60 * sp)[:, None]
     c = np.where(bk[:, None], mix(c, hexc('#4c1274'), .50) * .8, c); return c, hm, np.full(len(t), .46), vc * (.06 * np.maximum(rm, rb * .5) * ~bk)[:, None] + c * (.04 * (inner & ~bk))[:, None]
@@ -146,5 +146,5 @@ def unwrap2(v, f, n, size):
             o += len(pv)
     return _un(w, f, n, size)
 kit.unwrap = unwrap2; kit.skin = skin2; K.alive = .10; K.shade = (.46, .40, .66)
-K.pose.update(head=[.12, .27, -.06], jaw=[.075, 0, 0])
+K.pose.update(head=[.12, .27, -.06], jaw=[.048, 0, 0])
 K.save(res=.0072, tris=86000, head_tex=1.0)

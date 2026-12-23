@@ -5,16 +5,20 @@ import { Spawner, stageFor } from './spawn.js';
 import { Companion } from './companion.js';
 import { natureOf, bodyPowers, sizeAt } from './nature.js';
 import { Mind, awake } from './life.js';
-import { viewReady, modelTools } from './view.js';
+import { viewReady } from './view.js';
+import { Settler } from './settler.js';
+import { raidParty, raidTick } from './raid.js';
+import { Night, dark } from './night.js';
+import { Peace } from './peace.js';
 
-export { Creature, natureOf, bodyPowers, sizeAt, stageFor, awake };
+export { Creature, Settler, natureOf, bodyPowers, sizeAt, stageFor, awake };
 const FAR = { low: [26, 60, 190], medium: [42, 90, 280], high: [62, 130, 380] }, STEP = [0, 1 / 32, 1 / 14, 1 / 5, 1 / 2.5], THINK = [0.12, 0.2, 0.34, 0.6, 1.1], v = new THREE.Vector3(), w = new THREE.Vector3();
 
 export class Creatures {
-  constructor(g) { this.g = g; this.list = []; this.groups = new Set(); this.frustum = new THREE.Frustum(); this.ball = new THREE.Sphere(); this.pm = new THREE.Matrix4(); this.spawner = new Spawner(this); this.tick = 0; this.slow = 0; this.stats = { shown: 0, near: 0, moved: 0 }; this.auras = new Map(); }
+  constructor(g) { this.g = g; this.list = []; this.groups = new Set(); this.frustum = new THREE.Frustum(); this.ball = new THREE.Sphere(); this.pm = new THREE.Matrix4(); this.spawner = new Spawner(this); this.night = new Night(this); this.peace = new Peace(this); this.tick = 0; this.slow = 0; this.stats = { shown: 0, near: 0, moved: 0 }; this.auras = new Map(); }
   async init() {
     await viewReady(); await this.spawner.init(); const g = this.g, on = (n, f) => g.bus.on(n, f); if (g.query?.get('wild') === '0') this.spawner.enabled = false;
-    on('hit', (e) => { const t = e.target; if (t?.sys !== this) return; this.lift(t); if (t.mind && !t.brain && t.wild && !t.boss && e.from) t.mind.hurt(e.from); }); on('faint', (e) => this.fainted(e.actor, e.by)); on('ring:recall', () => {}); on('player:respawn', () => { for (const c of this.list) if (c.wild && !c.boss) c.mind?.stop?.(); });
+    on('hit', (e) => { const t = e.target; if (t?.sys !== this) return; this.lift(t); if (t.mind && !t.brain && t.wild && !t.boss && e.from) t.mind.hurt(e.from); else if (t.lair && e.from) this.challenge(t); }); on('faint', (e) => this.fainted(e.actor, e.by)); on('ring:recall', () => {}); on('player:respawn', () => { for (const c of this.list) if (c.wild && !c.boss) c.mind?.stop?.(); });
     on('boss:end', (e) => { if (e.won && e.creature?.lair) (this.spawner.beaten ||= new Set()).add(e.creature.id); }); g.save?.slice?.('creatures', () => ({ beaten: [...(this.spawner.beaten || [])] }), (s) => { this.spawner.beaten = new Set(s.beaten || []); });
   }
 
@@ -33,41 +37,64 @@ export class Creatures {
   levelAt(x, z) { return this.spawner.levelAt(x, z); }
   get companion() { const c = this.g.rings?.companion; return c && !c.gone && c.mind?.pet ? c : null; }
   pet() { const c = this.companion; return !!c && c.pos.distanceTo(this.g.player.pos) < 4 + c.radius * 2 && c.mind.pet(); }
-  remove(c) { const i = this.list.indexOf(c); if (i >= 0) { this.list[i] = this.list[this.list.length - 1]; this.list.pop(); } this.auras.get(c)?.(); this.auras.delete(c); }
+  /** Gives the creature that walks with you a task: 'stay | follow | fetch | gather | guard | hunt | scout', target = a place, thing or animal (found by itself when missing). False when it cannot. Events: companion:order, companion:pick {target, got}, companion:done {order, ok, found}. */
+  command(c, order, target) { c ||= this.companion; if (!c || c.gone || !c.alive || c.hold || c.worn) return false; if (!(c.mind instanceof Companion)) c.mind = new Companion(c); return c.mind.command(order, target); }
+  /** Life at a player's base. settle(creature, {home, radius, nest, food, base}) lets it live there: it rests, plays, eats and sleeps by itself. */
+  settle(c, o = {}) { if (!c || c.gone) return null; c.follow = null; c.hold = false; if (c.mind instanceof Settler) c.mind.place(o); else { c.stop(); c.calm(); c.mind = new Settler(c, o); c.settler = true; } return c.mind; }
+  /** Walks to the work place and works. o: {pos, job, seconds, yaw | face, play, near, start(c), tick(c, part)}. Resolves true when finished, false when interrupted. Knows farm, dig, mine, chop, gather, water, cook, fire, forge, craft, build, power, cool, light, heal, brew, wind, fish, guard, carry, study. */
+  workAt(c, o) { if (!c || c.gone || !c.alive) return Promise.resolve(false); if (!(c.mind instanceof Settler)) this.settle(c, { home: o.home || o.pos }); return c.mind.work(o); }
+  /** How hostile a creature is at a place, 0..1: temper, hour, weather, region, noise, light and food all count; 0 inside villages (until the third night in a row). Without a creature: the boldest kinds that live there. See night.js. */
+  hostility(pos, c) { return this.night.of(pos, c); }
+  /** Tells the animals about a camp or base: {kind:'camp|base', pos, radius, light, food, guard, id}, values 0..1 or functions. Returns a function that ends it. Bases of game.building count by themselves. */
+  care(place) { return this.night.care(place); }
+  /** The village around a point, or null. */
+  villageAt(pos) { return this.night.village(pos); }
+  /** Real groups near a place that may come, boldest first: [{group, leader, hostility, distance}]. */
+  around(pos, r) { return this.night.around(pos, r); }
+  /** Lets one of these groups go for the place now (a night that is slept through). Returns the visit {kind, members, leader, state, nerve, scare(k), retreat(), done} or null. */
+  draw(group, place) { return this.night.draw(group, place); }
+  /** After the ending: asks a wild creature for a friendly match; false when it does not want to. Events friendly:start {creature}, friendly:end {creature, won}. See peace.js. */
+  invite(c) { return this.peace.invite(c); }
+  /** Test helper: strangers out of nowhere; see raid.js. */
+  raidParty(o) { return raidParty(this, o); }
+  remove(c) { if (c.mind instanceof Settler) c.mind.end(); const i = this.list.indexOf(c); if (i >= 0) { this.list[i] = this.list[this.list.length - 1]; this.list.pop(); } this.auras.get(c)?.(); this.auras.delete(c); }
 
   // ---- help for minds ----------------------------------------------------------------------------------------
   /** Something a hunter may chase for show. */
-  prey(c) { let b = null, bd = 48; const sea = c.nature.P.sea; for (const o of this.list) { if (o === c || !o.wild || !o.alive || o.boss || o.brain || o.id === c.id || !o.group || o.size > c.size * 0.95 || o.nature.temper === 'fierce' || sea !== o.nature.P.sea || (o.medium === 'air' && c.medium !== 'air') || o.nature.legendary) continue; const d = o.pos.distanceTo(c.pos); if (d < bd) { b = o; bd = d; } } return b; }
+  prey(c) { let b = null, bd = 48; const sea = c.nature.P.sea; const W = this.g.wildlife?.list; if (W && c.nature.hunter !== false) for (const o of W) { if (!o.alive || !o.pos || (o.size || 1) > c.size || (sea ? o.medium !== 'water' : o.medium === 'water' && !c.nature.swims)) continue; const d = o.pos.distanceTo(c.pos); if (d < bd) { b = o; bd = d; } } if (b) return b; for (const o of this.list) { if (o === c || !o.wild || !o.alive || o.boss || o.brain || o.id === c.id || !o.group || o.size > c.size * 0.95 || o.nature.temper === 'fierce' || sea !== o.nature.P.sea || (o.medium === 'air' && c.medium !== 'air') || o.nature.legendary) continue; const d = o.pos.distanceTo(c.pos); if (d < bd) { b = o; bd = d; } } return b; }
   /** Asks the fight system to take this creature over. False when there is none (it then bluffs). */
   engage(c, target) { if (this.fighting(c)) return true; const k = this.g.combat; if (!k?.engage) return false; try { k.engage(c, target?.body || target); } catch (e) { console.error('engage: ' + (e?.stack || e)); } return this.fighting(c); }
   fighting(c) { return !!c.brain || c.fight?.brain?.mode === 'fight'; }
   splash(c, k = 1, spout = false) { if (c.tier > 2 || !c.seen) return; v.set(c.pos.x, Number.isFinite(c.water) && c.water > -1e6 ? c.water : c.pos.y, c.pos.z); const f = this.g.fx; if (spout) v.y += 0.6; f?.splash ? f.splash(v, k * Math.min(3, c.size * 0.5)) : f?.burst?.(v, { cls: 'water', size: k * Math.min(2.5, c.size * 0.4), power: 0.6 * k, splash: true }); this.g.audio?.play?.('splash', { pos: v, gain: Math.min(1, 0.35 * k), rate: Math.max(0.6, Math.min(1.5, 2 / c.size)) }); }
   lift(c) { if (c.view.loop === 'sleep' || c.view.loop === 'eat') c.calm(); }
   shine(c) { const stop = this.g.fx?.aura?.(c, { cls: 'light', strength: 0.6 }); if (typeof stop === 'function') this.auras.set(c, stop); this.g.bus.emit('creature:rare', { creature: c }); }
-  fainted(c, by) { if (!c || c.sys !== this || c.faintAt) return; c.alive = false; c.faintAt = this.g.time; c.brain = null; c.stop(); if (c.view.loop !== 'faint' && c.anim !== 'faint') c.play('faint'); if (c.wild) this.spawner.lost(c); c.group?.scare?.(by?.pos || c.pos, 1.2); }
+  fainted(c, by) { if (!c || c.sys !== this || c.faintAt) return; c.alive = false; c.faintAt = this.g.time; c.brain = null; c.stop(); if (c.view.loop !== 'faint' && c.anim !== 'faint') c.play('faint'); if (c.friendly) return; if (c.wild) this.spawner.lost(c); c.group?.scare?.(by?.pos || c.pos, 1.2); }
 
   // ---- every frame -------------------------------------------------------------------------------------------
   update(dt) {
-    const g = this.g, cam = g.camera, D = FAR[this.q], p = g.player?.pos; if (!p) return; this.tick++; cam.updateMatrixWorld(); this.pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this.frustum.setFromProjectionMatrix(this.pm); const st = this.stats; st.shown = st.near = st.moved = 0;
+    const g = this.g, cam = g.camera, D = FAR[this.q], p = g.player?.pos; if (!p) return; this.tick++; cam.updateMatrixWorld(); this.pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this.frustum.setFromProjectionMatrix(this.pm); const st = this.stats; st.shown = st.near = st.moved = 0; this.gloom = 0.12 + 0.88 * dark(g.world.hour ?? 12);
     for (let i = this.list.length - 1; i >= 0; i--) {
       const c = this.list[i]; if (!c) continue; if (c.worn) { c.body.visible = true; c.view.shadows(true); if (c.view.level) c.view.want(0); c.ride(dt); st.shown++; continue; }
-      if (c.faintAt && !c.keep && g.time - c.faintAt > 7 && c.wild) { c.dispose(); continue; }
-      const war = this.fighting(c), own = c.team === 'player' || c.boss || war, d = c.pos.distanceTo(cam.position); this.ball.center.set(c.pos.x, c.pos.y + c.size * 0.45, c.pos.z); this.ball.radius = c.size * 1.35; const seen = (c.seen = d < D[2] + c.size * 30 && this.frustum.intersectsSphere(this.ball)); c.body.visible = seen; const k = Math.max(1, c.size / 2.4), near = d < D[0] * k, tier = own ? 0 : near ? (seen ? 0 : 2) : d < D[1] * k ? (seen ? 1 : 3) : seen ? 2 : 4; c.tier = tier; if (seen) st.shown++; if (tier === 0) st.near++;
+      if (c.leaving && g.time > c.leaving) { g.fx?.burst?.(c.bonePos('chest', v), { cls: c.cls, size: c.size, power: 0.7 }); c.dispose(); continue; } if (c.faintAt && !c.keep && !c.friendly && g.time - c.faintAt > 7 && c.wild) { c.dispose(); continue; }
+      const war = this.fighting(c), n = c.mind?.name, mad = c.worn || c.team === 'player' ? 0 : c.raider ? (c.raider.state === 'flee' ? 0 : c.raider.state === 'come' ? 0.7 : 1) : war || n === 'prowl' || n === 'attack' || n === 'warning' ? 1 : 0; if (c.anger !== mad) c.anger = Math.abs((c.anger || 0) - mad) < 0.02 ? mad : (c.anger || 0) + (mad - (c.anger || 0)) * Math.min(1, dt * 3); const own = (c.team === 'player' && !c.settler) || c.boss || war, d = c.pos.distanceTo(cam.position); this.ball.center.set(c.pos.x, c.pos.y + c.size * 0.45, c.pos.z); this.ball.radius = c.size * 1.35; const seen = (c.seen = d < D[2] + c.size * 30 && this.frustum.intersectsSphere(this.ball)); c.body.visible = seen; const k = Math.max(1, c.size / 2.4), near = d < D[0] * k, tier = own ? 0 : near ? (seen ? 0 : 2) : d < D[1] * k ? (seen ? 1 : 3) : seen ? 2 : 4; c.tier = tier; if (seen) st.shown++; if (tier === 0) st.near++;
       if (c.view.level === 1 ? d < D[0] * k * 0.92 && (seen || d < 22) : !own && d > D[0] * k * 1.25) c.view.want(c.view.level === 1 ? 0 : 1); if (c.view.shadow !== (seen && d < 34 * k)) c.view.shadows(seen && d < 34 * k);
       c.acc += dt; const every = STEP[tier]; if (c.acc < every) continue; const s = Math.min(c.acc, 0.5); c.acc = 0; st.moved++; c.tacc = (c.tacc || 0) + s;
-      if (c.tacc >= THINK[tier]) { const t = c.tacc; c.tacc = 0; if (!war && !c.hold) { if (c.team === 'player' && c.follow) { if (!(c.mind instanceof Companion)) c.mind = new Companion(c); c.mind.tick(t); } else if (c.group && c.mind) { if (c.fought) { c.fought = false; c.mind.stop(); c.alt = 0; c.group.mood = 'rest'; c.group.until = g.time + 8; } c.mind.tick(t); } } else if (war) { c.fought = true; if (c.mind?.script) { c.mind.script = null; c.calm(); c.face = null; c.arriveSoft = true; c.brave = false; c.depth = c.size * 0.3; if (c.nature.flies && c.medium === 'air') c.alt = 1.2 + c.size * 0.35; } } c.think(t); }
+      if (c.tacc >= THINK[tier]) { const t = c.tacc; c.tacc = 0; if (!war && !c.hold) { if (c.mind instanceof Settler) c.mind.tick(t); else if (c.team === 'player' && c.follow) { if (!(c.mind instanceof Companion)) c.mind = new Companion(c); c.mind.tick(t); } else if (c.group && c.mind) { if (c.fought) { c.fought = false; c.mind.stop(); c.alt = 0; if (!c.raider) { c.group.mood = 'rest'; c.group.until = g.time + 8; } } c.mind.tick(t); } } else if (war) { c.fought = true; if (c.mind?.script) { c.mind.script = null; c.calm(); c.face = null; c.arriveSoft = true; c.brave = false; c.depth = c.size * 0.3; if (c.nature.flies && c.medium === 'air') c.alt = 1.2 + c.size * 0.35; } } if (c.gone) continue; c.think(t); }
       if (tier === 4 && c.view.loop === 'sleep') continue; if (s > 0.12) { c.move(s / 2); c.move(s / 2); } else c.move(s); if (seen) c.show(s); else c.sync = true;
     }
-    this.apart(dt); this.slow -= dt; if (this.slow <= 0) { this.slow = 0.7; for (const G2 of this.groups) { if (!G2.members.length) { this.groups.delete(G2); continue; } G2.think(0.7); } this.bosses(p); } this.spawner.update(dt);
+    this.apart(dt); this.slow -= dt; if (this.slow <= 0) { this.slow = 0.7; for (const G2 of this.groups) { if (!G2.members.length) { this.groups.delete(G2); continue; } G2.think(0.7); } if (this.raids) for (const q of this.raids) raidTick(q, this); this.night.tick(0.7); this.peace.tick(); this.bosses(p); } this.spawner.update(dt);
   }
   apart(dt) { // bodies do not stand inside each other
     const L = this.list, odd = this.tick & 1; for (let i = odd; i < L.length; i += 2) { const c = L[i]; if (c.tier > 1 || c.worn || !c.alive || c.hold) continue; for (let j = 0; j < L.length; j++) { const o = L[j]; if (o === c || !o.alive || o.hold) continue; const dx = c.pos.x - o.pos.x, dz = c.pos.z - o.pos.z, m = (c.radius + o.radius) * 0.95, d2 = dx * dx + dz * dz; if (d2 > m * m || d2 < 1e-6 || Math.abs(c.pos.y - o.pos.y) > (c.height + o.height) * 0.5) continue; const d = Math.sqrt(d2), f = Math.min(0.12, (m - d) * Math.min(1, 9 * dt)) * (o.worn || o.boss ? 1 : o.radius / (c.radius + o.radius)); c.pos.x += (dx / d) * f; c.pos.z += (dz / d) * f; } if (this.g.player.mode !== 'creature') { const q = this.g.player.pos, dx = c.pos.x - q.x, dz = c.pos.z - q.z, m = c.radius * 0.8 + 0.35, d = Math.hypot(dx, dz); if (d < m && d > 0.01 && Math.abs(q.y - c.pos.y) < c.height && c.size < 3) { const f = Math.min(0.1, (m - d) * 0.3); c.pos.x += (dx / d) * f; c.pos.z += (dz / d) * f; } } }
   }
-  bosses(p) { // the arena creature wakes when you step inside its ring
-    const k = this.g.combat; if (!k?.startBoss || k.boss || !this.g.player.alive || this.g.player.controlled === false) return; for (const s of this.spawner.special.values()) { const c = s.c; if (!c || !c.alive || c.hold || c.brain || s.kind !== 'arena' || s.quiet > this.g.time) continue; if (Math.hypot(p.x - s.x, p.z - s.z) < s.r * 0.62 && Math.abs(p.y - c.pos.y) < 25) { s.quiet = this.g.time + 20; if (this.g.story?.boss?.(c, s) === true) continue; k.startBoss(c, { arena: { pos: new THREE.Vector3(s.x, c.pos.y, s.z), radius: s.r, id: s.key, cls: s.cls } }); } }
+  bosses(p) { // the guardian wakes when you step inside its ring, the hidden legendary when you come close
+    const k = this.g.combat; if (!k?.startBoss || k.boss || !this.g.player.alive || this.g.player.controlled === false) return;
+    for (const s of this.spawner.special.values()) { const c = s.c; if (!c || !c.alive || c.hold || c.brain || s.quiet > this.g.time || Math.abs(p.y - c.pos.y) > 25 || this.peace.gentle(s)) continue; const near = s.kind === 'arena' ? Math.hypot(p.x - s.x, p.z - s.z) < s.r * 0.62 : Math.hypot(p.x - c.pos.x, p.z - c.pos.z) < 11 + c.size * 1.2; if (near) this.challenge(c); }
   }
-  clear() { this.spawner.reset(); for (const c of [...this.list]) if (c.wild) c.dispose(); this.groups.clear(); }
+  /** Starts the boss fight of a legendary. The story may take over by returning true from story.boss(creature, place). */
+  challenge(c) { const s = c.lair, k = this.g.combat; if (!s || !k?.startBoss || k.boss) return false; s.quiet = this.g.time + 20; if (this.g.story?.boss?.(c, s) === true) return true; const tier = this.spawner.tier(s), level = this.spawner.bossLevel(s); if (level !== c.level) c.setLevel(level); k.startBoss(c, { tier, arena: { pos: new THREE.Vector3(s.kind === 'lair' ? c.pos.x : s.x, c.pos.y, s.kind === 'lair' ? c.pos.z : s.z), radius: s.r, id: s.key, cls: s.cls } }); return true; }
+  clear() { if (this.raids) for (const q of [...this.raids]) q.dispose(); this.spawner.reset(); for (const c of [...this.list]) if (c.wild) c.dispose(); this.groups.clear(); }
   /** One line about cost, for tests. */
   report() { const t = { list: this.list.length, groups: this.groups.size, ...this.stats, states: {} }; for (const c of this.list) t.states[c.state] = (t.states[c.state] || 0) + 1; return t; }
 }
-export { Mind, w };
+export { Mind, w, dark };

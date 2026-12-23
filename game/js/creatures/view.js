@@ -8,6 +8,7 @@ export const modelTools = () => modelJs;
 
 const LENGTH = { idle: 2, bite: 0.7, slash: 0.7, slam: 1, charge: 0.9, cast: 0.9, roar: 1.6, tail: 0.9, hit: 0.4, stagger: 1.1, dodge: 0.5, faint: 1.6, wake: 1.2, eat: 1.6, happy: 1.4, sad: 1.4, evolve: 2.4, wear: 1, special: 1.6, jump: 0.6, land: 0.5, sleep: 3, guard: 1 };
 export const LOOPS = new Set(['idle', 'walk', 'run', 'fall', 'swim', 'fly', 'glide', 'guard', 'sleep', 'eat']);
+const KEEP = ['flying', 'flyW', 'floatW', 'swim', 'move', 'tuck', 'trail', 'gliding', 'gp', 'alert', 'bank'];
 const box = new THREE.Box3(), vec = new THREE.Vector3();
 
 export class View {
@@ -20,21 +21,43 @@ export class View {
     if (!m?.root) m = stand(c); this.set(m); this.pending = false;
   }
   set(m) {
-    this.drop(); const c = this.c, r = m.root; this.model = m; this.root = r; this.info = m.info || {}; r.position.set(0, 0, 0); r.rotation.set(0, 0, 0); r.scale.setScalar(1); r.updateMatrixWorld(true);
+    const was = this.anim, keep = was && KEEP.map((k) => was[k]); this.drop(); const c = this.c, r = m.root; this.model = m; this.root = r; this.info = m.info || {}; r.position.set(0, 0, 0); r.rotation.set(0, 0, 0); r.scale.setScalar(1); r.updateMatrixWorld(true);
     const bx = this.info.box?.isBox3 ? this.info.box : box.setFromObject(r), hy = bx.max.y - Math.min(0, bx.min.y), lz = bx.max.z - bx.min.z; this.native = Math.max(0.2, hy, lz); this.half.set((bx.max.x - bx.min.x) / 2, hy / 2, lz / 2).divideScalar(this.native);
-    c.fit(hy / this.native, lz / this.native, (bx.max.x - bx.min.x) / this.native); this.base = 1 / this.native; r.scale.setScalar(this.base); r.position.y = -Math.min(0, bx.min.y) * this.base * (c.nature.P.sea ? 0 : 1) + 0; c.body.add(r); this.shadow = null; this.meshes = []; r.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.castShadow = false; o.frustumCulled = false; this.meshes.push(o); } });
-    this.anim = m.anim || null; if (!this.anim && animJs?.Animator) { try { this.anim = new animJs.Animator(r, c.data, this.info); } catch (e) { console.error('animator ' + c.id + ': ' + (e?.stack || e)); } }
+    c.fit?.(hy / this.native, lz / this.native, (bx.max.x - bx.min.x) / this.native); this.base = 1 / this.native; r.scale.setScalar(this.base); r.position.y = -Math.min(0, bx.min.y) * this.base * (c.nature.P.sea ? 0 : 1) + 0; (c.body || c.root).add(r); this.shadow = null; this.meshes = []; r.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.castShadow = false; o.frustumCulled = false; this.meshes.push(o); } });
+    this.anim = m.anim || null; this.leans = !m.anim; if (!this.anim && animJs?.Animator) { try { this.anim = new animJs.Animator(r, c.data, this.info); } catch (e) { console.error('animator ' + c.id + ': ' + (e?.stack || e)); } }
+    if (this.shine) { const k = this.shine; this.shine = 0; this.pending = false; this.eyes(k); }
+    if (this.last && this.anim) { this.move(this.last); if (keep) KEEP.forEach((k, i) => { if (keep[i] !== undefined && k in this.anim) this.anim[k] = keep[i]; }); } // the new model goes on in the middle of the same wing beat
     if (this.loop) this.play(this.loop, { loop: true, fade: 0 });
   }
   play(name, o) { this.loop = o?.loop || LOOPS.has(name) ? (name === 'idle' ? null : name) : null; let s; try { s = this.anim?.play?.(name, o); } catch (e) { this.oops(e); } return typeof s === 'number' && s > 0 && isFinite(s) ? s : LENGTH[name] || 0.8; }
-  move(o) { try { this.anim?.setLocomotion?.(o); } catch (e) { this.oops(e); } }
+  /** Back in sight after moving unseen: the feet start fresh where the body is now. */
+  sync() { if (this.anim && 'first' in this.anim) this.anim.first = true; }
+  move(o) { this.last = o; try { this.anim?.setLocomotion?.(o); } catch (e) { this.oops(e); } }
   lookAt(v) { try { this.anim?.lookAt?.(v); } catch (e) { this.oops(e); } }
   update(dt) { try { this.anim?.update?.(dt); } catch (e) { this.oops(e); } }
   bone(name) { try { return this.anim?.bone?.(name) || null; } catch (e) { return null; } }
+  /** Hostile eyes: a cold shine that you see from far in the dark. k 0..1. */
+  eyes(k) {
+    if (Math.abs(k - (this.shine || 0)) < 0.015 && (k || !this.shine)) return; this.shine = k; if (!k && !this.glint) return; if (!this.glint && !this.pending && this.root) this.glint = glint(this); const q = this.glint; if (!q) return;
+    if (q.dots) { q.dots.visible = k > 0.01; const c = q.dots.geometry.attributes.color, f = k * k; for (let i = 0; i < c.count; i++) c.setXYZ(i, q.color.r * f, q.color.g * f, q.color.b * f); c.needsUpdate = true; } for (const m of q.mats) { m[0].emissive.copy(m[1]); m[0].emissive.r += q.color.r * k * 0.5; m[0].emissive.g += q.color.g * k * 0.5; m[0].emissive.b += q.color.b * k * 0.5; }
+  }
   shadows(on) { if (this.shadow === on || !this.meshes) return; this.shadow = on; for (const m of this.meshes) m.castShadow = on; }
   oops(e) { if ((this.fails = (this.fails || 0) + 1) < 2) console.error('animation ' + this.c.id + ': ' + (e?.stack || e)); }
-  drop() { if (!this.root) return; this.root.removeFromParent(); this.anim?.dispose?.(); release(this.model); this.root = this.anim = this.model = null; }
+  drop() { if (this.glint) { this.glint.dots?.geometry.dispose(); this.glint = null; } if (!this.root) return; this.root.removeFromParent(); this.anim?.dispose?.(); release(this.model); this.root = this.anim = this.model = null; }
   dispose() { this.dead = true; this.ticket++; this.drop(); }
+}
+
+// ---- eyes in the dark: two soft points in front of the eyes, on the head bone ----
+const EYES = new Map(); let dotMat = null;
+function eyeSpots(info, root) { // where the eyes are, measured once per model on the posed body, in the space of the head bone
+  let q = EYES.get(info.key); if (q) return q; const m = info.meshes?.find((o) => o.userData.eye); if (!m?.isSkinnedMesh) return null; root.updateWorldMatrix(true, true); const n = m.geometry.attributes.position.count, bone = m.skeleton.bones[m.geometry.attributes.skinIndex.getX(0)]; if (!bone) return null; const L = [], step = Math.max(1, Math.floor(n / 160)), mid = new THREE.Vector3(), up = new THREE.Vector3(), side = new THREE.Vector3(1, 0, 0).transformDirection(root.matrixWorld), fwd = new THREE.Vector3(0, 0, 1).transformDirection(root.matrixWorld);
+  for (let i = 0; i < n; i += step) { const p = m.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(m.matrixWorld); L.push(p); mid.add(p); } mid.divideScalar(L.length); const at = [new THREE.Vector3(), new THREE.Vector3()], k = [0, 0]; for (const p of L) { const s = up.subVectors(p, mid).dot(side) < 0 ? 0 : 1; at[s].add(p); k[s]++; }
+  let r = 0; for (const s of [0, 1]) if (k[s]) at[s].divideScalar(k[s]); for (const p of L) { const s = up.subVectors(p, mid).dot(side) < 0 ? 0 : 1; r += p.distanceTo(at[s]); } r /= L.length; q = { name: bone.name, at: [] }; for (const s of [0, 1]) if (k[s]) { const c = at[s]; c.addScaledVector(side, (s ? 1 : -1) * r * 0.9).addScaledVector(fwd, r * 0.7); q.at.push(bone.worldToLocal(c)); } EYES.set(info.key, q); return q;
+}
+function glint(v) {
+  const info = v.info, cl = v.c.game.data.classes[v.c.cls] || {}, color = new THREE.Color(cl.color2 || '#ffe9a0').lerp(new THREE.Color(cl.color || '#ffcc66'), 0.45), mats = [], q = info.bones && info.key ? eyeSpots(info, v.root) : null; for (const m of new Set((info.meshes || []).filter((o) => o.userData.eye).map((o) => o.material))) if (m.emissive) mats.push([m, m.emissive.clone()]); let dots = null, bone = null; if (q) v.root.traverse((o) => { if (o.isBone && o.name === q.name) bone ||= o; });
+  if (bone) { if (!dotMat) { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.22, 'rgba(255,255,255,.75)'); g.addColorStop(0.5, 'rgba(255,255,255,.16)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); dotMat = new THREE.PointsMaterial({ map: new THREE.CanvasTexture(c), size: 0.2, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true, fog: false }); dotMat.onBeforeCompile = (h) => { h.vertexShader = h.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n gl_Position = projectionMatrix * (mvPosition + vec4(0., 0., min(.16, -mvPosition.z * .1), 0.));'); }; } // a little towards you, so that fur and lids do not swallow it
+    const g = new THREE.BufferGeometry().setFromPoints(q.at); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(q.at.length * 3), 3)); dots = new THREE.Points(g, dotMat); dots.frustumCulled = false; dots.renderOrder = 3; bone.add(dots); } return { dots, mats, color };
 }
 function release(m) { if (m.dispose) return m.dispose(); if (m.info?.dispose) return m.info.dispose(); m.root?.traverse((o) => { if (o.isSkinnedMesh) o.skeleton?.dispose(); }); }
 

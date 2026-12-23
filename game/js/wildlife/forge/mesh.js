@@ -1,0 +1,83 @@
+// Puts the pieces of an animal together: soft bodies from solid.js, tubes, thin sheets (fins, ears, feathers) and eyes. Then unwraps everything and paints one picture for it.
+import { solid } from './solid.js';
+// What a surface is; the painter reads it from q[0]. q[1], q[2] run along and across the piece, q[3] is free.
+export const PART = { skin: 0, eye: 1, fin: 2, wingTop: 3, wingLow: 4, beak: 5, leg: 6, shell: 7, ear: 8, tail: 9, fold: 10, extra: 11, mouth: 12 };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], unit = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+
+export class Body {
+  constructor(bones, lod = 0) { this.lod = lod; this.bones = {}; bones.forEach(([name, parent, at], i) => (this.bones[name] = { i, name, parent, at })); this.list = bones.map(([name, parent, at]) => ({ name, parent: parent ? this.bones[parent].i : -1, at })); this.pieces = []; }
+  /** Segment count for this level of detail. */
+  n(near, far = Math.max(3, Math.round(near * 0.55)), tiny = Math.max(3, Math.round(near * 0.34))) { return [near, far, tiny][this.lod]; }
+  soft(shapes, o = {}) { const T = [o.tris || 1800, o.far || (o.tris || 1800) * 0.28, o.tiny || (o.tris || 1800) * 0.09][this.lod]; const p = solid(shapes, this.bones, { ...o, tris: Math.round(T), cell: o.cell * [1, 1.35, 1.9][this.lod] }); p.dens = o.dens; this.pieces.push(p); return p; }
+  _w(w, B, W) { const L = typeof w === 'string' ? [[w, 1]] : w; let t = 0; for (const q of L) t += q[1]; for (let k = 0; k < 4; k++) { const q = L[k]; if (q && !this.bones[q[0]]) throw new Error('no bone ' + q[0]); B.push(q ? this.bones[q[0]].i : 0); W.push(q ? q[1] / t : 0); } }
+  /** Round bar through rings {p, r or [rx, ry], w (bone or [[bone, weight]..])}. Ends are closed. */
+  tube(rings, o = {}) {
+    const seg = o.seg || 8, P = [], N = [], B = [], W = [], A = [], Q = [], F = [], UV = []; let len = 0; const up0 = o.up || [0, 0, 1];
+    rings.forEach((g, i) => {
+      const t = unit(sub(rings[Math.min(i + 1, rings.length - 1)].p, rings[Math.max(i - 1, 0)].p)); let a = unit(cross(up0, t)); if (!Number.isFinite(a[0]) || Math.hypot(...cross(up0, t)) < 0.05) a = unit(cross([1, 0, 0], t)); const b = cross(t, a), [rx, ry] = Array.isArray(g.r) ? g.r : [g.r, g.r]; if (i) len += Math.hypot(...sub(g.p, rings[i - 1].p));
+      const pr = rings[Math.max(0, i - 1)], nx = rings[Math.min(rings.length - 1, i + 1)], dl = Math.hypot(...sub(nx.p, pr.p)) || 1, tilt = -((Array.isArray(nx.r) ? nx.r[0] : nx.r) - (Array.isArray(pr.r) ? pr.r[0] : pr.r)) / dl;
+      for (let j = 0; j <= seg; j++) { const an = j / seg * Math.PI * 2, c = Math.cos(an), s = Math.sin(an); P.push(g.p[0] + a[0] * c * rx + b[0] * s * ry, g.p[1] + a[1] * c * rx + b[1] * s * ry, g.p[2] + a[2] * c * rx + b[2] * s * ry); const n = unit([a[0] * c / rx + b[0] * s / ry, a[1] * c / rx + b[1] * s / ry, a[2] * c / rx + b[2] * s / ry]), m = unit([n[0] + t[0] * tilt, n[1] + t[1] * tilt, n[2] + t[2] * tilt]); N.push(...m); this._w(g.w || o.w, B, W); A.push(g.ao ?? 1); Q.push(o.part || 0, i / (rings.length - 1), j / seg, g.q ?? o.q ?? 0); UV.push(an * Math.max(rx, ry, 0.0005) * 0.9, len); }
+    });
+    const R = seg + 1; for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < seg; j++) { const a = i * R + j, b = a + 1, c = a + R, d = c + 1; F.push(a, b, c, b, d, c); }
+    this.pieces.push({ P: Float32Array.from(P), N: Float32Array.from(N), B: Uint8Array.from(B), W: Float32Array.from(W), A: Float32Array.from(A), Q: Float32Array.from(Q), F, UV, dens: o.dens }); this._face(this.pieces.at(-1)); return this;
+  }
+  _face(p) { let s = 0; for (let f = 0; f < p.F.length; f += 3) { const [a, b, c] = [p.F[f], p.F[f + 1], p.F[f + 2]].map((i) => [p.P[i * 3], p.P[i * 3 + 1], p.P[i * 3 + 2]]), n = cross(sub(b, a), sub(c, a)); s += n[0] * p.N[p.F[f] * 3] + n[1] * p.N[p.F[f] * 3 + 1] + n[2] * p.N[p.F[f] * 3 + 2]; } if (s < 0) for (let f = 0; f < p.F.length; f += 3) { const t = p.F[f]; p.F[f] = p.F[f + 1]; p.F[f + 1] = t; } }
+  /** Thin two-sided sheet: at(u, v) gives a point, u and v 0..1. thick = half thickness in the middle. o.w = bone or (u, v) => weights, part2 = part of the back side. */
+  sheet(at, nu, nv, o = {}) {
+    const g = [], n = [], th = o.thick ?? 0.002, e = 0.004; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = i / nu, v = j / nv; g.push(at(u, v)); const a = sub(at(Math.min(1, u + e), v), at(Math.max(0, u - e), v)), b = sub(at(u, Math.min(1, v + e)), at(u, Math.max(0, v - e))); let c = cross(a, b); if (Math.hypot(...c) < 1e-12) { const u2 = u * 0.96 + 0.02, v2 = v * 0.96 + 0.02; c = cross(sub(at(u2 + e, v2), at(u2 - e, v2)), sub(at(u2, v2 + e), at(u2, v2 - e))); } n.push(unit(c)); }
+    for (const side of [1, -1]) {
+      const P = [], N = [], B = [], W = [], A = [], Q = [], F = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const k = j * (nu + 1) + i, u = i / nu, v = j / nv, edge = o.open ? Math.min(1, 4 * v * (1 - v) + 0.05) : Math.min(1, 16 * u * (1 - u) * v * (1 - v)) ** 0.5 * 1; const t = typeof th === 'function' ? th(u, v) : th * edge; P.push(g[k][0] + n[k][0] * t * side, g[k][1] + n[k][1] * t * side, g[k][2] + n[k][2] * t * side); N.push(n[k][0] * side, n[k][1] * side, n[k][2] * side); this._w(typeof o.w === 'function' ? o.w(u, v) : o.w, B, W); A.push(o.ao ? o.ao(u, v) : 1); Q.push(side < 0 ? o.part2 ?? o.part ?? 0 : o.part ?? 0, u, v, o.q ?? 0); }
+      for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; if (side > 0) F.push(a, b, c, b, d, c); else F.push(a, c, b, b, c, d); }
+      this.pieces.push({ P: Float32Array.from(P), N: Float32Array.from(N), B: Uint8Array.from(B), W: Float32Array.from(W), A: Float32Array.from(A), Q: Float32Array.from(Q), F, dens: o.dens, flat: true });
+    }
+    return this;
+  }
+  /** Closed skin over rings: at(i, j) for ring i of n and spoke j of seg. First and last ring should be tiny. o.w(i, j), o.q(i, j) -> [s, v, q], o.ao(i, j). */
+  loft(n, seg, at, o = {}) {
+    const P = [], B = [], W = [], A = [], Q = [], F = []; for (let i = 0; i < n; i++) for (let j = 0; j < seg; j++) { P.push(...at(i, j)); this._w(typeof o.w === 'function' ? o.w(i, j) : o.w, B, W); A.push(o.ao ? o.ao(i, j) : 1); Q.push(o.part || 0, ...(o.q ? o.q(i, j) : [i / (n - 1), j / seg, 0])); }
+    for (let i = 0; i < n - 1; i++) for (let j = 0; j < seg; j++) { const k = (j + 1) % seg, a = i * seg + j, b = i * seg + k, c = a + seg, d = b + seg; F.push(a, b, c, b, d, c); } for (let j = 1; j < seg - 1; j++) { F.push(0, j + 1, j); const e = (n - 1) * seg; F.push(e, e + j, e + j + 1); }
+    const N = new Float32Array(P.length); for (let f = 0; f < F.length; f += 3) { const [a, b, c] = [F[f] * 3, F[f + 1] * 3, F[f + 2] * 3], m = cross([P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], [P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]]); for (const v of [a, b, c]) for (let k = 0; k < 3; k++) N[v + k] += m[k]; } let s = 0; const mid = [0, 0, 0]; for (let i = 0; i < P.length; i++) mid[i % 3] += P[i] / (P.length / 3); for (let i = 0; i < N.length; i += 3) { const m = unit([N[i], N[i + 1], N[i + 2]]); N[i] = m[0]; N[i + 1] = m[1]; N[i + 2] = m[2]; s += m[0] * (P[i] - mid[0]) + m[1] * (P[i + 1] - mid[1]) + m[2] * (P[i + 2] - mid[2]) * 0.2; } if (s < 0) for (let i = 0; i < N.length; i++) N[i] = -N[i];
+    const p = { P: Float32Array.from(P), N, B: Uint8Array.from(B), W: Float32Array.from(W), A: Float32Array.from(A), Q: Float32Array.from(Q), F, dens: o.dens }; this._face(p); this.pieces.push(p); return this;
+  }
+  /** Small dome that looks along dir; q = (right, up) on the eye for painting pupil and glint. */
+  eye(bone, at, r, dir, o = {}) {
+    const d = unit(dir), side = unit(cross([0, 1, 0], d)), up = cross(d, side), nu = this.n(o.seg || 10, 7, 5), nv = this.n(4, 2, 2), P = [], N = [], B = [], W = [], A = [], Q = [], F = [], UV = [], ky = o.tall || 1, out = o.out ?? 0.75;
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const th = j / nv * 1.75, a = i / nu * Math.PI * 2, s = Math.sin(th), c = Math.cos(th), x = Math.cos(a) * s, y = Math.sin(a) * s; for (let k = 0; k < 3; k++) { P.push(at[k] + r * (side[k] * x + up[k] * y * ky + d[k] * (c - 0.35) * out)); N.push(side[k] * x + up[k] * y + d[k] * c); } this._w(bone, B, W); A.push(1); Q.push(PART.eye, x, y, o.q ?? 0); UV.push(x * r * th / Math.max(s, 0.3), y * r * th / Math.max(s, 0.3)); }
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, e = c + 1; F.push(a, c, b, b, c, e); } this.pieces.push({ P: Float32Array.from(P), N: Float32Array.from(N), B: Uint8Array.from(B), W: Float32Array.from(W), A: Float32Array.from(A), Q: Float32Array.from(Q), F, UV, dens: o.dens || 2.4 }); this._face(this.pieces.at(-1)); return this;
+  }
+  eyes(at, r, dir, o) { this.eye(this.bones.eyes ? 'eyes' : 'head', at, r, dir, o); return this.eye(this.bones.eyes ? 'eyes' : 'head', [-at[0], at[1], at[2]], r, [-dir[0], dir[1], dir[2]], { ...o, q: 1 }); }
+  mirror(fn) { fn(1, 'L'); fn(-1, 'R'); return this; }
+
+  /** Unwrap, paint, pack into plain arrays. size = side of the picture; paint(o) reads o.x.. and writes o.r o.g o.b (0..1 screen colour) and o.a (gloss). */
+  finish(size, paint) {
+    const charts = []; let nv = 0; for (const p of this.pieces) nv += p.P.length / 3;
+    const P = [], N = [], B = [], W = [], F = [], UV = [], A = [], Q = [];
+    for (const p of this.pieces) {
+      const nf = p.F.length / 3, lab = new Int8Array(nf); if (p.UV) { charts.push({ p, faces: [...Array(nf).keys()], u: (i) => p.UV[i * 2], v: (i) => p.UV[i * 2 + 1], d: p.dens || 1 }); continue; }
+      const nb = new Int32Array(nf * 3).fill(-1), E = new Map(); for (let f = 0; f < nf; f++) for (let k = 0; k < 3; k++) { const a = p.F[f * 3 + k], b = p.F[f * 3 + (k + 1) % 3], e = a < b ? a * 65536 + b : b * 65536 + a; if (E.has(e)) { const o = E.get(e); nb[f * 3 + k] = Math.floor(o / 3); nb[o] = f; } else E.set(e, f * 3 + k); }
+      const fn = new Float32Array(nf * 3); for (let f = 0; f < nf; f++) { const a = [0, 1, 2].map((k) => { const i = p.F[f * 3 + k]; return [p.P[i * 3], p.P[i * 3 + 1], p.P[i * 3 + 2]]; }), n = unit(cross(sub(a[1], a[0]), sub(a[2], a[0]))); fn.set(n, f * 3); const s = [n[0] * 1.12, -n[0] * 1.12, n[1], -n[1], n[2] * 0.92, -n[2] * 0.92]; let b = 0; for (let k = 1; k < 6; k++) if (s[k] > s[b]) b = k; lab[f] = b; }
+      const ok = (f, l) => (l & 1 ? -1 : 1) * fn[f * 3 + (l >> 1)] > 0.3; for (let r = 0; r < 4; r++) for (let f = 0; f < nf; f++) { const c = [0, 0, 0, 0, 0, 0]; for (let k = 0; k < 3; k++) if (nb[f * 3 + k] >= 0) c[lab[nb[f * 3 + k]]]++; for (let l = 0; l < 6; l++) if (c[l] >= 2 && l !== lab[f] && ok(f, l)) lab[f] = l; }
+      const seen = new Uint8Array(nf), grow = (f0) => { const l = lab[f0], S = [f0], out = []; seen[f0] = 1; while (S.length) { const f = S.pop(); out.push(f); for (let k = 0; k < 3; k++) { const g = nb[f * 3 + k]; if (g >= 0 && !seen[g] && lab[g] === l) { seen[g] = 1; S.push(g); } } } return out; };
+      for (let pass = 0; pass < 3; pass++) { seen.fill(0); for (let f = 0; f < nf; f++) if (!seen[f]) { const c = grow(f); if (c.length > 6) continue; const n = {}; for (const g of c) for (let k = 0; k < 3; k++) { const h = nb[g * 3 + k]; if (h >= 0 && lab[h] !== lab[g]) n[lab[h]] = (n[lab[h]] || 0) + 1; } const L = Object.keys(n).sort((a, b) => n[b] - n[a]).map(Number).find((l) => c.every((g) => (l & 1 ? -1 : 1) * fn[g * 3 + (l >> 1)] > 0.02)); if (L !== undefined) for (const g of c) lab[g] = L; } }
+      seen.fill(0); for (let f = 0; f < nf; f++) if (!seen[f]) { const l = lab[f], faces = grow(f), ax = [[2, 1], [0, 2], [0, 1]][l >> 1]; charts.push({ p, faces, u: (i) => p.P[i * 3 + ax[0]], v: (i) => p.P[i * 3 + ax[1]], d: p.dens || 1 }); }
+    }
+    for (const c of charts) { c.ids = new Map(); c.lo = [1e9, 1e9]; const hi = [-1e9, -1e9]; for (const f of c.faces) for (let k = 0; k < 3; k++) { const i = c.p.F[f * 3 + k], u = c.u(i), v = c.v(i); c.lo[0] = Math.min(c.lo[0], u); c.lo[1] = Math.min(c.lo[1], v); hi[0] = Math.max(hi[0], u); hi[1] = Math.max(hi[1], v); } let z = 0; if (typeof c.d === 'function') { for (const f of c.faces) { const i = c.p.F[f * 3]; z += c.d(c.p.P[i * 3], c.p.P[i * 3 + 1], c.p.P[i * 3 + 2]); } c.d = z / c.faces.length; } c.w = (hi[0] - c.lo[0]) * c.d; c.h = (hi[1] - c.lo[1]) * c.d; c.turn = c.h > c.w; if (c.turn) [c.w, c.h] = [c.h, c.w]; }
+    charts.sort((a, b) => b.h - a.h || b.w - a.w); const pad = size > 200 ? 3 : 2;
+    const pack = (s) => { let x = 0, y = 0, h = 0; for (const c of charts) { const w = Math.ceil(c.w * s) + pad * 2, k = Math.ceil(c.h * s) + pad * 2; if (w > size) return false; if (x + w > size) { x = 0; y += h; h = 0; } if (y + k > size) return false; c.x = x + pad; c.y = y + pad; x += w; h = Math.max(h, k); } return true; };
+    let a = 1, b = size * 40; for (let i = 0; i < 30; i++) { const m = Math.sqrt(a * b); if (pack(m)) a = m; else b = m; } pack(a); const px = a;
+    const tex = new Uint8ClampedArray(size * size * 4), has = new Uint8Array(size * size), o = { r: 0, g: 0, b: 0, a: 0, size: 1 / px };
+    for (const c of charts) for (const f of c.faces) {
+      const t = [0, 1, 2].map((k) => c.p.F[f * 3 + k]), q = []; for (const i of t) { let j = c.ids.get(i); let u = (c.u(i) - c.lo[0]) * c.d * px, v = (c.v(i) - c.lo[1]) * c.d * px; if (c.turn) [u, v] = [v, u]; u += c.x; v += c.y; q.push(u, v); if (j === undefined) { j = P.length / 3; c.ids.set(i, j); for (let k = 0; k < 3; k++) { P.push(c.p.P[i * 3 + k]); N.push(c.p.N[i * 3 + k]); } for (let k = 0; k < 4; k++) { B.push(c.p.B[i * 4 + k]); W.push(c.p.W[i * 4 + k]); } A.push(c.p.A[i]); UV.push(u / size, v / size); } F.push(j); }
+      const [ax, ay, bx, by, cx, cy] = q, det = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay); if (Math.abs(det) < 1e-9) continue; const x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx) - 1)), x1 = Math.min(size - 1, Math.ceil(Math.max(ax, bx, cx) + 1)), y0 = Math.max(0, Math.floor(Math.min(ay, by, cy) - 1)), y1 = Math.min(size - 1, Math.ceil(Math.max(ay, by, cy) + 1)), sl = 0.75 * (Math.abs(bx - ax) + Math.abs(cx - ax) + Math.abs(by - ay) + Math.abs(cy - ay)) / 2 / Math.abs(det) + 0.001, G = c.p;
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const X = x + 0.5 - ax, Y = y + 0.5 - ay; let v = (X * (cy - ay) - (cx - ax) * Y) / det, w = ((bx - ax) * Y - X * (by - ay)) / det, u = 1 - v - w; const inside = u >= 0 && v >= 0 && w >= 0; if (!inside && (has[y * size + x] || u < -sl || v < -sl || w < -sl)) continue; if (!inside) { u = Math.max(0, u); v = Math.max(0, v); w = Math.max(0, w); const s = u + v + w; u /= s; v /= s; w /= s; }
+        const [i, j, k] = t, at = (R, n, m) => R[i * n + m] * u + R[j * n + m] * v + R[k * n + m] * w; o.x = at(G.P, 3, 0); o.y = at(G.P, 3, 1); o.z = at(G.P, 3, 2); o.nx = at(G.N, 3, 0); o.ny = at(G.N, 3, 1); o.nz = at(G.N, 3, 2); o.part = G.Q[i * 4]; o.s = at(G.Q, 4, 1); o.v = at(G.Q, 4, 2); o.q = at(G.Q, 4, 3); o.ao = at(G.A, 1, 0); o.a = 0; paint(o);
+        const e = (y * size + x) * 4; tex[e] = o.r * 255; tex[e + 1] = o.g * 255; tex[e + 2] = o.b * 255; tex[e + 3] = o.a * 255; has[y * size + x] = inside ? 1 : 2;
+      }
+    }
+    for (let r = 0; r < 4; r++) { const add = []; for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const i = y * size + x; if (has[i]) continue; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= size || Y >= size) continue; const j = Y * size + X; if (has[j]) { add.push(i, j); break; } } } for (let k = 0; k < add.length; k += 2) { const i = add[k] * 4, j = add[k + 1] * 4; tex[i] = tex[j]; tex[i + 1] = tex[j + 1]; tex[i + 2] = tex[j + 2]; tex[i + 3] = tex[j + 3]; has[add[k]] = 1; } }
+    // empty places get the average colour so that small copies of the picture stay clean
+    let r = 0, g = 0, l = 0, n = 0; for (let i = 0; i < size * size; i++) if (has[i]) { r += tex[i * 4]; g += tex[i * 4 + 1]; l += tex[i * 4 + 2]; n++; } for (let i = 0; i < size * size; i++) if (!has[i]) { tex[i * 4] = r / n; tex[i * 4 + 1] = g / n; tex[i * 4 + 2] = l / n; tex[i * 4 + 3] = 0; }
+    return { pos: Float32Array.from(P), nor: Float32Array.from(N), uv: Float32Array.from(UV), bone: Uint8Array.from(B), weight: Uint8Array.from(W, (w) => Math.round(w * 255)), index: Uint16Array.from(F), tex: new Uint8Array(tex.buffer), size, bones: this.list, mean: [r / n / 255, g / n / 255, l / n / 255] };
+  }
+}

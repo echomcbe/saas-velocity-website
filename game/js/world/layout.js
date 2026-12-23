@@ -8,7 +8,7 @@
 //   SPOTS[]       small flat places for camps, shrines, ruins      {id, region, x, z, r, h, kind}
 //   ROADS[]       {id, w, kind, pts:[[x, z], ..]} smooth points about 12 m apart, ready to walk along
 //   RIVERS[]      {id, kind:'water|lava', pts:[[x, z], ..], widths:[m, ..], levels:[y, ..]}   levels is the height of the surface at each point
-//   LAKES[]       {id, x, z, rx, rz, level, kind:'water|ice|lava'}
+//   LAKES[]       {id, x, z, rx, rz, level, kind:'water|hot|salt|ice|lava'}   POOLS[] cloud pools on the floating islands
 //   BRIDGES[]     where a road crosses a river: {id, x, z, yaw, len, w, h}   yaw = direction of the road, h = height of the deck
 //   ISLES[]       floating islands: {id, x, z, r, y}   y = height of the grass on top
 //   DAM, HALO, CRATER, SKYLIGHT, CAVE_MOUTHS   anchors for the big landmarks
@@ -77,11 +77,11 @@ export const SPOTS = [
   spot('library', 'empire', 'ruin', 44.6, 21.6, 46), spot('aqueduct', 'empire', 'ruin', 39.2, 22.4, 24), spot('kingsroad', 'empire', 'camp', 41.2, 29.4, 22),
   spot('mosscamp', 'elderwood', 'camp', 27.4, 34.4, 20), spot('rootgate', 'elderwood', 'shrine', 21.4, 40.4, 18), spot('fallengiant', 'elderwood', 'ruin', 27.6, 41, 22),
   spot('barrows', 'duskmoor', 'ruin', 13.8, 41.6, 26), spot('lantern', 'duskmoor', 'camp', 15, 47.8, 20), spot('westlight', 'duskmoor', 'shrine', 5.2, 43.6, 18),
-  spot('windmill', 'goldgrass', 'camp', 51.4, 34.2, 24), spot('herders', 'goldgrass', 'camp', 57.2, 42.4, 22), spot('longstone', 'goldgrass', 'shrine', 49.8, 41.6, 18),
+  spot('windmill', 'goldgrass', 'camp', 53.4, 34.4, 24), spot('herders', 'goldgrass', 'camp', 57.2, 42.4, 22), spot('longstone', 'goldgrass', 'shrine', 49.8, 41.6, 18),
   spot('scrapyard', 'cogspire', 'ruin', 73.6, 45.6, 30), spot('pylons', 'cogspire', 'camp', 64, 39.6, 22), spot('eastpier', 'cogspire', 'shrine', 75.6, 41.4, 18),
   spot('orchard', 'bloomvale', 'camp', 42.6, 49.6, 28), spot('petalshrine', 'bloomvale', 'shrine', 36.2, 50.2, 18), spot('beehill', 'bloomvale', 'ruin', 42.4, 57, 22),
   spot('stilts', 'mirefen', 'camp', 24.8, 58.6, 20), spot('orchids', 'mirefen', 'shrine', 18.6, 53.4, 18), spot('sunkboat', 'mirefen', 'dock', 23.2, 61.6, 18),
-  spot('saltflat', 'sunscar', 'camp', 55.2, 58.4, 26), spot('redarch', 'sunscar', 'shrine', 67.8, 53, 18), spot('caravan', 'sunscar', 'ruin', 61.4, 62.2, 26),
+  spot('saltflat', 'sunscar', 'camp', 56.2, 57, 26), spot('redarch', 'sunscar', 'shrine', 67.8, 53, 18), spot('caravan', 'sunscar', 'ruin', 61.4, 62.2, 26),
   spot('hillgarden', 'lanternport', 'shrine', 39.4, 63.4, 20), spot('longpier', 'lanternport', 'dock', 44.2, 70.4, 20), spot('kiln', 'lanternport', 'camp', 46.2, 61.6, 22),
   spot('turtlebeach', 'coral', 'camp', 25.2, 73.4, 18), spot('wreck', 'coral', 'shrine', 13.6, 68.4, 16),
 ];
@@ -114,13 +114,13 @@ export const ROADS = [
   road('wire', 7, 'paved', 'goldgrass', [57.6, 39], [61.4, 40.6], [64.8, 42.6], 'cogspire'),
   road('cliff', 5, 'dirt', 'goldgrass', [55.2, 34], [56.4, 30.4], [58.2, 27.2], 'stormbreak'),
   road('caravans', 6, 'sand', 'goldgrass', [55, 42], [56, 46.4], [57.4, 51], 'sunscar'),
-  road('brass', 6, 'dirt', 'cogspire', [67, 48.6], [64.6, 51.2], [62, 53.2], 'sunscar'),
-  road('bay', 5, 'dirt', 'sunscar', [56, 58.2], [52.6, 59.6], [48.8, 60.6], [46.2, 62.4], 'lanternport'),
+  road('brass', 6, 'dirt', 'cogspire', [67, 48.6], [64.8, 50.4], [62.4, 51.1], [60.2, 51.6], [59.2, 52.9], 'sunscar'),
+  road('bay', 5, 'dirt', 'sunscar', [57.2, 56.4], [54.8, 56.8], [52, 59], [48.8, 60.6], [46.2, 62.4], 'lanternport'),
   road('hedge', 5, 'dirt', 'bloomvale', [35.8, 54], [32, 54.8], [27.6, 55.4], 'mirefen'),
   road('causeway', 4, 'board', 'mirefen', [19.8, 52.4], [17, 49.8], [14.4, 47], 'duskmoor'),
   road('dusk', 4, 'dirt', 'elderwood', [20.6, 39.2], [17.4, 41.8], [14.6, 44], 'duskmoor'),
   road('ember', 5, 'dirt', 'elderwood', [24.4, 33.2], [23.6, 30.4], 'cinderhorn'),
-  road('forge', 5, 'ash', 'cinderhorn', 'forge', [23, 24.4], [22.4, 23], [21.2, 24.2], [20.2, 24.6], [19.9, 23.2], [19.5, 21.8], 'fire'),
+  road('forge', 5, 'ash', 'cinderhorn', 'forge', [20.2, 26.3], [18.7, 25.8], [20.4, 24.9], [18.9, 24.1], [20, 23.3], [19.4, 22.5], [19.1, 21.6], 'fire'),
   road('hollowwest', 4, 'dirt', 'cinderhorn', [26.2, 26.9], [27.2, 26.2], [28, 25.6], 'hollowdeep'),
   road('holloweast', 4, 'dirt', 'empire', [39.6, 26.2], [36.4, 26.6], [33.8, 26], [31.8, 25.2], 'hollowdeep'),
   road('frost', 5, 'snow', 'empire', [42, 21.4], [40.6, 18.6], [38.6, 16.4], 'frostmantle'),
@@ -146,7 +146,7 @@ const river = (id, kind, ...p) => {
 export const RIVERS = [
   river('silverrun', 'water', [36.6, 14.8, 7, 226], [36.8, 17.8, 10, 160], [36.4, 21, 12, 104], [35.4, 24.8, 14, 70], [34.8, 28.2, 16, 62], [34.8, 30, 16, 62], [33.6, 32.6, 18, 55], [32, 35.8, 20, 49], [32.6, 39.8, 22, 43], [31, 44.4, 24, 35], [30.6, 48, 26, 27], [28.4, 53, 28, 12], [27.4, 57.4, 32, 3], [27.6, 60.4, 40, 0], [27.6, 62.6, 54, 0]),
   river('longwater', 'water', [42.6, 13.8, 7, 236], [44.2, 17.6, 10, 134], [46, 21.6, 13, 80], [47.6, 26.4, 16, 60], [46.8, 31.4, 18, 52], [47.6, 36.6, 20, 44], [47, 42, 22, 37], [47.8, 47, 24, 31], [45.6, 52.6, 26, 22], [47, 57.4, 30, 11], [47.4, 61.6, 38, 2], [48.8, 64.4, 50, 0], [49.6, 67, 64, 0]),
-  river('thunder', 'water', [63.6, 22.2, 8, 206], [65.2, 25, 12, 158], [66.4, 28.4, 14, 118], [67.6, 32, 18, 96], [68.6, 34.4, 22, 92], [69.2, 36, 22, 92]),
+  river('thunder', 'water', [64.2, 23.2, 8, 198], [65.2, 25.4, 12, 158], [66.4, 28.4, 14, 118], [67.6, 32, 18, 96], [68.6, 34.4, 22, 92], [69.2, 36, 22, 92]),
   river('tailrace', 'water', [70.2, 39.4, 20, 26], [72, 41.4, 22, 15], [74.4, 42.8, 26, 4], [76.4, 43.4, 34, 0], [78.4, 43.6, 44, 0]),
   river('northfall', 'water', [62.6, 20, 6, 168], [61.8, 17.4, 9, 146], [62, 15.4, 11, 138], [62.1, 14.4, 12, 126], [62.2, 13.9, 14, 0], [62.2, 12.9, 18, 0]),
   river('eastfall', 'water', [66.4, 22, 6, 186], [68.6, 23, 9, 150], [71, 23.2, 11, 128], [72.4, 23.4, 12, 112], [72.9, 23.5, 14, 0], [73.8, 23.6, 18, 0]),
@@ -157,11 +157,16 @@ export const RIVERS = [
   river('firewest', 'lava', [14.4, 19.8, 7, 236], [13.4, 19.2, 12, 176], [11.4, 18.8, 15, 92], [9.2, 18.4, 22, 20], [7.6, 18.2, 34, 0]),
 ];
 const lake = (id, px, py, rx, rz, level, kind = 'water') => ({ id, ...at(px, py, {}), rx, rz, level, kind });
-export const LAKES = [
-  lake('mirrormere', 34.8, 29.2, 170, 210, 62), lake('reservoir', 69.2, 36, 270, 200, 92), lake('blacktarn', 8.4, 46.6, 190, 165, 41), lake('moorpool', 13.2, 49.2, 90, 60, 30), lake('sleepwater', 9.8, 41.4, 100, 70, 47),
-  lake('frostpool', 36.6, 14.4, 100, 80, 230), lake('mirrorice', 42, 9.2, 150, 130, 330.6, 'ice'), lake('glasstarn', 45, 12.4, 90, 70, 300, 'ice'), lake('oasis', 60.8, 53.8, 70, 52, 26.5), lake('smalloasis', 57.2, 60.4, 46, 36, 15), lake('lilypond', 42.8, 52.4, 90, 64, 36), lake('swanpond', 36.8, 57.6, 70, 90, 34),
-  lake('elderpool', 25.2, 39.6, 60, 48, 70), lake('kingspool', 40.4, 24, 80, 56, 62), lake('crater', 19, 20.4, 246, 246, 330, 'lava'), lake('skylight', 29.8, 22.4, 48, 40, 41),
+export const LAKES = [ // kind: water, hot (steaming springs), salt, ice (frozen hard, you walk on it), lava
+  lake('mirrormere', 34.8, 29.2, 170, 210, 62), lake('reservoir', 69.2, 36, 270, 200, 92), lake('blacktarn', 8.4, 46.6, 190, 165, 41), lake('moorpool', 13.2, 49.2, 96, 66, 30), lake('sleepwater', 9.8, 41.4, 110, 78, 47),
+  lake('frostpool', 36.6, 14.4, 100, 80, 230, 'hot'), lake('mirrorice', 42, 9.2, 150, 130, 330.6, 'ice'), lake('glasstarn', 45, 12.4, 110, 84, 300), lake('stormtarn', 64.2, 23.2, 92, 70, 198),
+  lake('kilnwater', 22.2, 29, 100, 66, 92, 'hot'), lake('geyserpool', 25.6, 19.2, 92, 74, 120, 'hot'), lake('glasspool', 14.4, 13.6, 84, 66, 110, 'hot'),
+  lake('oasis', 60.9, 53.5, 118, 84, 26.5), lake('smalloasis', 57.2, 60.6, 52, 40, 15), lake('rosewater', 54.6, 59.3, 150, 96, 13.4, 'salt'), lake('sunmere', 51.4, 36, 128, 92, 43),
+  lake('lilypond', 42.8, 52.4, 122, 86, 36), lake('swanpond', 36.8, 57.6, 80, 100, 34), lake('elderpool', 25.4, 39.4, 104, 80, 68), lake('kingspool', 40.4, 24, 92, 62, 62),
+  lake('crater', 19, 20.4, 246, 246, 330, 'lava'), lake('skylight', 29.8, 22.4, 48, 40, 40.2),
 ];
+/** Pools of soft cloud water on the floating islands: a bowl `depth` deep in the grass, the surface is at `level`. World draws the water, the island needs the bowl. */
+export const POOLS = [['heartpool', 71.2, 6.2, 74, 339.2, 7, 'heartisle'], ['starpool', 76.1, 12.3, 40, 401.2, 5, 'starisle'], ['mosspool', 63.7, 9.1, 46, 299.2, 6, 'mossisle'], ['northpool', 74.8, 3.3, 34, 371.2, 5, 'northisle']].map(([id, px, py, r, level, depth, isle]) => ({ id, ...at(px, py, {}), rx: r, rz: r, level, depth, isle, kind: 'cloud' }));
 /** Canals of Lanternport: sea water (level 0) cut 3 m deep through the flat city ground (4.2 m). Build quays and bridges over them. */
 export const CANALS = [
   { id: 'grand', w: 18, pts: [[-190, 40], [-60, 22], [60, 34], [330, 30]].map(([x, z]) => [348 + x, 2642 + z]) },

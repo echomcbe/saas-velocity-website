@@ -64,6 +64,12 @@ def smoothchain(K, names, joints, soft, along):
         W = old(A, P, nb, side); i = [K.b.names[n] for n in names]; m = W[:, i].sum(1); W[:, i] = (hats(names, joints, soft, along(P)) * m[:, None]).astype(W.dtype); return W
     kit_.skin = skin
 
+def rod(ax, a):
+    ax = unit(V(*ax)); X = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]]); return np.eye(3) + np.sin(a) * X + (1 - np.cos(a)) * X @ X
+def solid(draw, res=.01, tris=3000):
+    """A soft shape of its own, not part of the body: draw(b) puts caps, slabs and balls into a fresh Body with one bone 'x' (shapes stand at x > 0). Returns points, triangles and the field f(P)."""
+    b = forge_.Body(); b.bone('x', None, (0, 0, 0)); draw(b); A = b.arrays(); lo = np.min([np.minimum(q[2:5], q[5:8]) - .16 if q[0] != 1 else np.array(q[2:5]) - np.array(q[5:8]) - .06 for q in b.p], 0); hi = np.max([np.maximum(q[2:5], q[5:8]) + .16 if q[0] != 1 else np.array(q[2:5]) + np.array(q[5:8]) + .06 for q in b.p], 0); v, f = forge_.polygonise(A, lo, hi, res); v, f = kit_.fs.simplify(v.astype(np.float32), f.astype(np.int32), target_count=min(tris, len(f) - 1), agg=3); v = v.astype(float); n = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f[:, ::-1] if (n * (v[f].mean(1) - v.mean(0))).sum() < 0 else f; return v, f, lambda P: field(A, np.asarray(P, float))
+
 # ------------------------------------------------------------ sheets
 def ribbon(C, W, nrm, m=40, nx=9, cup=0., ruf=0., waves=4., twist=0., seed=0., roll=None, spread=None):
     """A long sheet along C. W: half widths along it (number, list or array of m). nrm: way its face looks (one or one per point of C). ruf: depth of the ruffles at the edges, twist: turns of the face along the way (radians), roll: list of angles instead. Returns P, t, x."""
@@ -112,6 +118,12 @@ class Cloth:
         if name in getattr(s, 'at', {}): name, box = s.at[name]
         P = np.asarray(P, float); m, n = P.shape[:2]; t, x = np.broadcast_to(t, (m, n)), np.broadcast_to(x, (m, n)); i, j = [q.ravel() for q in np.meshgrid(np.arange(m - 1), np.arange(n - 1), indexing='ij')]; a = i * n + j; f = np.concatenate([np.c_[a, a + 1, a + n], np.c_[a + 1, a + n + 1, a + n]]); f = f[:, ::-1] if flip else f; v = P.reshape(-1, 3)
         w = w(v) if callable(w) else [(w, 1.)] if isinstance(w, str) else w; w = [(b, np.broadcast_to(np.asarray(q, float).ravel() if np.size(q) > 1 else q, (len(v),)).copy()) for b, q in w]; w_, h_ = s.pics[name]['size']; px, pt = 1. / w_, 1. / h_; uv = np.c_[lerp(box[0] + px, box[2] - px, x.ravel()), lerp(box[1] + pt, box[3] - pt, t.ravel())]; s.q.append((name, v, f, uv, w, posed))
+        if mirror: s.q.append((name, v * V(-1, 1, 1), f[:, ::-1], uv, [(b[:-1] + 'L' if b[-1] == 'R' and b[:-1] + 'L' in s.K.b.names else b, q) for b, q in w], posed))
+    def mesh(s, name, v, f, t, x, w, posed=False, mirror=False):
+        """Any triangles. t, x: place in the picture for every point."""
+        box = (0, 0, 1, 1)
+        if name in getattr(s, 'at', {}): name, box = s.at[name]
+        v = np.asarray(v, float); uv = np.c_[lerp(box[0], box[2], np.clip(x, .003, .997)), lerp(box[1], box[3], np.clip(t, .003, .997))]; w = [(w, 1.)] if isinstance(w, str) else w; w = [(b, np.broadcast_to(np.asarray(q, float), (len(v),)).copy()) for b, q in w]; s.q.append((name, v, f, uv, w, posed))
         if mirror: s.q.append((name, v * V(-1, 1, 1), f[:, ::-1], uv, [(b[:-1] + 'L' if b[-1] == 'R' and b[:-1] + 'L' in s.K.b.names else b, q) for b, q in w], posed))
     def build(s, bn):
         bi = {b: i for i, b in enumerate(bn)}; M = posed(s.K); MM = np.stack([M[b] for b in bn]); out = []

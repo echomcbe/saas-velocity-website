@@ -32,7 +32,7 @@ def threadart(P, t, x, c, e):
 def bodyart(P, t, x, c, e):      # towards the tail the body takes the colour of its two threads
     z = P[:, 2]; a = smooth(.02, -.27, z + .05 * (t - .5)); k = mix(two(P, '#2c3a96', np.full(len(t), .34)), two(P, '#2c3a96', np.full(len(t), .72)), smooth(.3, 1., t)); return mix(mix(c, ramp(['#8d86cc', '#4a55b4', '#2c3a96'], a), a), k, .92 * smooth(-.28, -.52, z)), e * (1 - a)[:, None]
 K.colour('back', ['#131a4e', '#26358a', '#4a5fc8'], under=.3, edgec='#7f7cf0', art=bodyart); K.colour('belly', ['#e6c7b4', '#fbeedd', '#fffaf0'], under=.18, barbs=.12, glow=(.0, .06), art=bodyart); K.colour('flank', ['#7a6aa8', '#c7b4d4', '#f6e6dc'], under=.25, art=bodyart)
-K.colour('cap', ['#131a4e', '#223086', '#4256c4'], under=.3, edgec='#8a86ff'); K.colour('fcap', ['#10174a', '#22308a', '#3a50b8'], under=.35); K.colour('ffront', ['#8e2338', '#c9423a', '#f07048'], under=.3); K.colour('front', ['#8e2338', '#d1493c', '#ff8a5c'], under=.25); K.colour('cheek', ['#f0d8c8', '#fff4e6', '#ffffff'], under=.12)
+K.colour('cap', ['#131a4e', '#223086', '#4256c4'], under=.3, edgec='#8a86ff'); K.colour('fcap', ['#0e1442', '#1c2876', '#3348a8'], under=.35); K.colour('ffront', ['#8e2338', '#c9423a', '#f07048'], under=.3); K.colour('front', ['#8e2338', '#d1493c', '#ff8a5c'], under=.25); K.colour('cheek', ['#f0d8c8', '#fff4e6', '#ffffff'], under=.12)
 K.colour('prim', ['#1c2768'], art=wingart, rough=.6); K.colour('wcov', ['#131a4e', '#22308a', '#3c50c4'], under=.3, art=covart); K.colour('ucov', ['#1c2768'], art=ucovart, rough=.65); K.colour('seal', ['#c9503a'], art=seal, rough=.65); K.colour('tail', ['#1c2768'], art=tailart, rough=.6)
 K.colour('beak', ['#2a1c44', '#3a2858', '#6a4a78'], rough=.5); K.colour('crest', ['#1c2768', '#3448b8', '#8a86ff', '#cfe0ff'], under=.2, glow=(0, .25))
 def redart(*a): SIDE['n'] = 1.; return threadart(*a)
@@ -42,7 +42,7 @@ K.colour('red', ['#ff5a48'], art=redart, rough=.8); K.colour('blue', ['#3aa0ff']
 c = V(0, 1.5, 0); H = .98; hc = V(0, 1.560, .440); T0 = V(0, 1.50, -.60); N0 = V(0, 1.53, .26); K.H, K.hc, K.S, K.L = H, hc, 1.5, .4; K.nk, K.nb, K.tail = [N0, hc], N0, [T0, T0 - Z_ * .3]; h = K.h; SH = V(.125, 1.555, .145)
 B('root', None, [0, 0, 0]); B('hips', 'root', V(0, 1.5, -.12)); B('spine', 'hips', c); B('chest', 'spine', V(0, 1.5, .12)); B('neck', 'chest', N0); B('head', 'neck', hc + V(0, -.05, -.10) * H); B('jaw', 'head', hc + V(0, -.05, .08) * H); B('tail0', 'hips', V(0, 1.5, -.42))
 b.ell('spine', c - Z_ * .04, [.112, .106, .300], .08); b.ell('chest', c + V(0, -.014, .125), [.138, .134, .215], .09); b.cap('hips', c - Z_ * .18, V(0, 1.505, -.44), .080, .036, .10); b.cap('tail0', V(0, 1.505, -.44), T0, .038, .015, .05); b.cap('neck', N0, hc + V(0, -.02, -.04), .126, .118, .10)
-e_, cc = K._e, K._c; e_('head', (0, .014, -.030), (.136, .108, .165), .05); e_('head', (.050, -.022, .026), (.080, .062, .100), .05); cc('head', (0, .004, .090), (0, -.020, .140), .066, .030, .04); e_('head', (0, .050, .030), (.098, .080, .110), .05); K.nz = .3
+e_, cc = K._e, K._c; e_('head', (0, .014, -.030), (.136, .108, .165), .05); e_('head', (.046, -.036, .022), (.076, .062, .096), .05); cc('head', (0, .004, .090), (0, -.020, .140), .066, .030, .04); e_('head', (0, .050, .030), (.098, .080, .110), .05); K.nz = .3
 def eyepaint(x, y):
     """A dark wet bird eye: night blue, a little lighter where the light gathers below, one small round spark."""
     S = x.shape; dx, dy = x + .02, y + .13; r = np.hypot(dx, dy) / 1.10; an = np.arctan2(dy, dx); st = noise3(np.stack([np.cos(an) * 3, np.sin(an) * 3, r * .4], 2).reshape(-1, 3), 5., 3).reshape(S) - .5
@@ -50,7 +50,7 @@ def eyepaint(x, y):
     o, g = alive(C, C * .03 + E, x, y, iris=(-.02, -.13, 1.10), pupil=(.335, .335), calm=.3, glow=.4, top=.36, light=(-.24, .06), shadow=1.1, glint=0.)
     for px, py, pr, a in ((-.22, .03, .095, 1.),): k = a * smooth(pr * 1.25, pr * .55, np.hypot(x - px, y - py)); o[..., :3] = mix(o[..., :3], hexc('#f2f8ff'), k); g[..., :3] = g[..., :3] + k[..., None] * .55
     return o, g
-K.eyerim = .0; K.eyeball((.118, .008, .078), (.86, .02, .50), 8, .094, 1.40, [(-1.10, -.22), (-.80, .10), (-.28, .31), (.28, .37), (.82, .27), (1.14, .02), (.84, -.40), (.34, -.66), (-.24, -.68), (-.80, -.50)], sink=.004, hollow=(1.6, 1.35, .75), lift=.40, rim=(.0085, .0140), paint=eyepaint)
+K.eyerim = -.085; K.eyeball((.118, .008, .078), (.86, .02, .50), 8, .094, 1.40, [(-1.10, -.22), (-.80, .10), (-.28, .31), (.28, .37), (.82, .27), (1.14, .02), (.84, -.40), (.34, -.66), (-.24, -.68), (-.80, -.50)], sink=-.006, hollow=(1.5, 1.35, .85), lift=.34, rim=(.0100, .0140), paint=eyepaint)
 b.cap('head', h(.044, .062, .140), h(.140, .066, .030), .017 * H, .013 * H, .06 * H); K.freeze()
 # ---- bill: short, wide, a little hooked
 Bird.loft(K, [(.008, .108), (.002, .160), (-.012, .206), (-.036, .240)], [(-.026, .108), (-.028, .160), (-.032, .206), (-.039, .240)], [.056, .042, .021, .002], 'beak', 'head'); Bird.loft(K, [(-.028, .104), (-.030, .155), (-.034, .198), (-.040, .228)], [(-.044, .104), (-.045, .155), (-.044, .198), (-.042, .228)], [.052, .038, .018, .002], 'beak', 'jaw', ridge=-.30)
@@ -75,7 +75,7 @@ Q = Q[np.abs(field(K.base, Q)) < .002]; QN = grads(K.base, Q); QT = cKDTree(Q); 
 E_ = lambda q: ((q - eye['c']) @ eye['u'] / eye['z'], (q - eye['c']) @ eye['v'] / eye['z']); at = lambda x, y: float(poly(np.array([x]), np.array([y]), eye['shape'])[0])
 for i in range(len(Q)):      # the face: hundreds of tiny flat feathers lying back from the bill; round the eye they follow the lid
     if dead[i]: continue
-    p, n = Q[i], unit(QN[i]); dead[QT.query_ball_point(p, .0125 * H)] = True; u = (p - hc) / H; e0 = 9.
+    p, n = Q[i], unit(QN[i]); dead[QT.query_ball_point(p, .0135 * H)] = True; u = (p - hc) / H; e0 = 9.
     if u[0] < .002: continue
     f = unit(V(n[0] * .15, -.12, -1.) - n * (V(n[0] * .15, -.12, -1.) @ n))
     if (p - eye['c']) @ eye['d'] > 0:
@@ -84,7 +84,7 @@ for i in range(len(Q)):      # the face: hundreds of tiny flat feathers lying ba
         gr = V(at(x + .02, y) - e0, at(x, y + .02) - e0, 0); gr = gr / (np.hypot(*gr[:2]) + 1e-9); r_ = eye['u'] * gr[0] + eye['v'] * gr[1]; tg = eye['v'] * gr[0] - eye['u'] * gr[1]; tg = tg * (np.sign(tg @ f) or 1.); w_ = tg + r_ * .30; w_ = unit(w_ - n * (w_ @ n)); f = unit(lerp(f, w_, float(smooth(.75, .25, e0))))
     L_ = .046 * g_.uniform(.85, 1.15) * float(lerp(.70, 1.2, smooth(.15, .0, u[2]))) * H * (.75 if e0 < .3 else 1.)
     if min(np.linalg.norm(GA - (p + f * L_ * q), axis=1).min() for q in (0, .35, .7, 1.)) < .0075 * H: continue
-    low = u[1] < lerp(-.018, -.080, smooth(.0, .09, u[0])) and e0 > .20; K.hug(p, f, n, L_, .0088 * H, 'ffront' if low or (u[0] < .050 and u[1] > -.02 and u[2] > .085 and e0 > .3) else 'fcap', 'head', 'cov', .0014, .0022, .05, m=5, nx=3); seen += 1
+    low = u[1] < lerp(-.018, -.080, smooth(.0, .09, u[0])) and (e0 > .30 or u[2] > .10); K.hug(p, f, n, L_, .0092 * H, 'ffront' if low or (u[0] < .046 and u[1] > -.02 and u[2] > .075 and e0 > .3) else 'fcap', 'head', 'cov', .0014, .0022, .05, m=6, nx=3); G_, O__, t_, *R_ = K.hugs[-1]; K.hugs[-1] = (G_, np.stack([.0008 + .0042 * t_ + .0009 * (1 - x_ * x_) - .0022 * (1 - smooth(0, .25, t_)) for x_ in R_[0]]), t_, *R_); seen += 1      # hug() sinks a root 14 mm deep, far too much for feathers this small
 print('face feathers', seen)
 for i, (a, L_, w) in enumerate(((0, .42, .034), (.42, .36, .031), (.84, .28, .027))):      # crest: three pairs of small sickles laid back by the speed
     p, n = K.hit(h(0, .0, -.085 - .012 * i), V(np.sin(a), np.cos(a), -.1), .4); mid = a < .02; p[0] *= not mid; K.quill(p - n * .018, V(n[0] * .30, .20, -1), V(n[0], 1, .2), L_ * H, w * H, 'crest', 'head', 'sickle', bend=.16, camber=.4, mirror=not mid, m=12)
@@ -108,11 +108,12 @@ TIPS = [(1.90, 1.430, -1.22), (1.70, 1.46, -1.02), (1.52, 1.485, -.83), (1.35, 1
 def feather(i, a0, a1, off, w, pal, prof='sickle', back=True, sg=1, **k):
     """One flight feather along its own curve between the front edge and its tip. a0, a1: which part of the curve."""
     s = i / (N - 1); r0 = lead(lerp(.36, .015, s ** .75)) - V(0, 0, .012); tp = V(*TIPS[int(i)]) if float(i).is_integer() else lerp(V(*TIPS[int(i)]), V(*TIPS[min(N - 1, int(i) + 1)]), i % 1); L = np.linalg.norm(tp - r0); u = unit(tp - r0); fw_ = unit(V(u[2], 0, -u[0]) * -1); fw_ = fw_ if fw_ @ V(1, 0, 1) > 0 else -fw_; g = np.linspace(0, 1, 9)[:, None]; bow = lerp(.185, .03, s ** .6)
-    C = r0 + (tp - r0) * g + fw_ * L * bow * 4 * g * (1 - g) + Y_ * (.05 * L * 4 * g * (1 - g)) * (1 - s); C = paths(C, np.linspace(a0, a1, 9)); K.vane(C, Y_ * sg, w, pal, 'wbR' if s < .62 else 'waR', prof, off=off, back=back, **k)
-for i in range(N): s = i / (N - 1); feather(i, 0, 1, -.0045 * i, lerp(.054, .058, s), 'prim', 'sickle' if i < 8 else 'cov', m=16, twist=-.10, lead=.75, trail=1.15)
+    C = r0 + (tp - r0) * g + fw_ * L * bow * 4 * g * (1 - g) + Y_ * (.022 * L * 4 * g * (1 - g)); C = paths(C, np.linspace(a0, a1, 9)); K.vane(C, Y_ * sg, w, pal, 'wbR' if s < .62 else 'waR', prof, off=off, back=back, **k)
+stk = lambda i: .0055 * (i if i <= 6 else 12 - i); twi = lambda i: .10 if i <= 6 else -.10      # the hand is laid upwards from tip to wrist, the arm downwards from there, as tips and roots lie: so no feather cuts through the next
+for i in range(N): s = i / (N - 1); feather(i, 0, 1, stk(i), lerp(.054, .058, s), 'prim', 'sickle' if i < 8 else 'cov', m=22, twist=twi(i), lead=.75, trail=1.15)
 for sg in (1, -1):      # each covert lies on the outside of the flight feather under it, above and below
     for r, (f, w, cnt) in enumerate(((.46, .042, 19), (.29, .036, 20), (.16, .031, 21))):
-        for j in range(cnt): i = j / (cnt - 1) * (N - 1); s = i / (N - 1); feather(i, .0, lerp(f * .86, f * 1.12, s), .013 + .007 * r - sg * .0045 * i, w * lerp(.85, 1.05, s), 'wcov' if sg > 0 else 'ucov', 'cov', back=False, sg=sg, m=12, twist=-.10)
+        for j in range(cnt): i = j / (cnt - 1) * (N - 1); s = i / (N - 1); feather(i, .0, lerp(f * .86, f * 1.12, s), .013 + .007 * r + sg * stk(i) + (sg < 0) * .045 * float(smooth(.5, 1., s)), w * lerp(.85, 1.05, s), 'wcov' if sg > 0 else 'ucov', 'cov', back=False, sg=sg, m=12, twist=twi(i))
     for j in range(9): K.vane([lead(j / 9 * .42) + V(0, sg * .010, .006), lead(j / 9 * .42 + .05) + V(0, sg * .016, .004), lead(j / 9 * .42 + .11) + V(0, sg * .008, -.012)], Y_ * sg, .030 - .0016 * j, 'wcov', 'waR' if j < 5 else 'wbR', 'petal', back=False, m=7)
 # ---- pose: hard over in a turn, the breast with the spool towards you, the head held level
 CAM, RT = unit(V(.5, .16, .87)), V(.87, 0, -.5); W = Pose(K); fwd = unit(-.80 * RT + .50 * CAM + .20 * Y_); xh = unit(np.cross(Y_, fwd)); BA = rad(60); upb = Y_ * np.cos(BA) - xh * np.sin(BA)
@@ -135,8 +136,8 @@ for n, m in (('red', 'blue'), ('red', 'red'), ('blue', 'blue')):
 for q, pal in ((1, 'red'), (-1, 'blue')): K.yarn(CP[pal], lambda t: .0078 * pch([0, .06, .5, .85, 1.], [1.25, 1.05, .92, .55, .05])(t), pal, B('veil' + ('1' if q > 0 else '2'), 'tail0', TP * V(q, 1, 1)), plies=1, m=260, seg=8)
 K.lay()
 # ---- skin under the feathers
-K.ball = K.ball_; LID = lid_line(K, '#0d1240')
-K.coat('#26358a', '#26358a', '#f6e2d0', 'feather', .036, under=lambda A, N: smooth(.05, .35, -N[:, 1]) * smooth(.30, .16, A[:, 2]), marks=[K.m_region('#1c2768', (.55, 1.62, .2), (.45, .2, .4)), K.m_head('#c23f34', (0, -.12, .05), (.16, .085, .20)), K.m_head('#c9503a', (0, .050, .150), (.052, .055, .060), .3), K.m_head('#111744', (.105, .010, .085), (.070, .058, .10)), LID], tone=.08, gap=.25); K.headr = .20; K.shade = (.70, .74, 1.); K.alive = .05; K.lift = .25
+K.ball = K.ball_; LID = lid_line(K, '#0d1240', .005, .012, .8)
+K.coat('#26358a', '#26358a', '#f6e2d0', 'feather', .036, under=lambda A, N: smooth(.05, .35, -N[:, 1]) * smooth(.30, .16, A[:, 2]), marks=[K.m_region('#1c2768', (.55, 1.62, .2), (.45, .2, .4)), K.m_region('#1c2768', (.23, 1.58, .16), (.13, .09, .15)), K.m_head('#c23f34', (0, -.12, .05), (.16, .085, .20)), K.m_head('#c9503a', (0, .050, .150), (.052, .055, .060), .3), K.m_head('#111744', (.105, -.008, .080), (.080, .078, .11)), LID], tone=.08, gap=.25); K.headr = .20; K.shade = (.70, .74, 1.); K.alive = .05; K.lift = .25
 from wonder import wonder
 wonder(K, ends=[('red', .86), ('blue', .86)], into='light', flow=['red', 'blue'], trace='light', colors=['#26358a', '#ffd9cc', '#ffffff'], power=tuple(float(q) for q in SC + F * .04), reach=.26)
 K.save(tris=46000)

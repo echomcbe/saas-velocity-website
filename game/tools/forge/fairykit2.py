@@ -31,8 +31,8 @@ PROFILE = {k: pch(*v) for k, v in dict(
     veil=([0, .14, .42, .70, .87, .955, 1], [.26, .50, .86, 1., .80, .46, .0]),
     even=([0, .5, 1], [1., 1., 1.]), blade=([0, .2, .6, 1], [.6, 1., .7, .0])).items()}
 class Paper:
-    def __init__(s, K, rects, sizes, blend=(), rough={}, facing=()):
-        s.K, s.rects, s.sizes, s.blend, s.rough, s.facing = K, rects, sizes, blend, rough, facing; s.q, s.paint = [], {}
+    def __init__(s, K, rects, sizes, blend=(), rough={}, facing=(), mask=()):
+        s.mask = mask; s.K, s.rects, s.sizes, s.blend, s.rough, s.facing = K, rects, sizes, blend, rough, facing; s.q, s.paint = [], {}
     # ------------------------------------------------------------ geometry
     def sheet(s, name, P, N, t, x, wt, mirror=False):
         """P, N: (m, n, 3) points and normals; t: 0..1 down the picture, x: -1..1 across; wt: bone or [(bone, weights)]."""
@@ -72,7 +72,7 @@ class Paper:
             for name, (m_, x0, y0, x1, y1) in s.rects.items():
                 if m_ != mat: continue
                 a, b, c, d = [int(round(q * S)) for q in (x0, y0, x1, y1)]; t, x = np.mgrid[0:d - b, 0:c - a]; t, x = (t + .5) / (d - b), (x + .5) / (c - a) * 2 - 1; col, al, em = s.paint[name](t, x); C[b:d, a:c], A[b:d, a:c], E[b:d, a:c] = col, al, em
-            u8 = lambda q: (srgb(np.clip(q, 0, 1)) * 255 + .5).astype(np.uint8); o[mat] = (Image.fromarray(np.dstack([u8(C), (np.clip(A, 0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA') if mat in s.blend else Image.fromarray(u8(C)), Image.fromarray(u8(E)))
+            u8 = lambda q: (srgb(np.clip(q, 0, 1)) * 255 + .5).astype(np.uint8); o[mat] = (Image.fromarray(np.dstack([u8(C), (np.clip(A, 0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA') if mat in s.blend or mat in s.mask else Image.fromarray(u8(C)), Image.fromarray(u8(E)))
         return o
     def install(s):
         wg = kit_.write_glb

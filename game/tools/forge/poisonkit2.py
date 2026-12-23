@@ -98,6 +98,7 @@ class Plumes(Cock):
         s.VN[name] = (len(s.VN), dict(cols=cols, rim=rim, rimw=rimw, shaft=shaft, glow=glow, rimglow=rimglow, barb=barb, tip=tip, dark=dark)); return name
     def grid(s, G, S, Xs, n, pal, bone, mirror=True, back=True, th=.003):
         if pal not in s.VN: return super().grid(G, S, Xs, n, pal, bone, mirror, back, th)
+        if G.shape[1] >= 9 and getattr(s, 'thin', 1.) < 1: q = np.unique(np.round(np.linspace(0, G.shape[1] - 1, max(6, int(G.shape[1] * s.thin)))).astype(int)); G, S = G[:, q], np.asarray(S)[q]      # K.thin = .7: fewer rows along each feather
         a, m = G.shape[:2]; k = s.VN[pal][0] * 2 + int(s.r.integers(2)); u = np.repeat((np.asarray(Xs) + 1) / 2, m) * .94 + .03; v = np.tile(np.asarray(S), a) * .98 + .01; s.ex.mesh('plume', G.reshape(-1, 3), gridf(a, m), np.c_[k + u, 1 - v], bone, None, mirror, np.asarray(n, float))
     def vanes(s, w=192, h=768, rough=.88):
         N = len(s.VN) * 2; C, E = np.zeros((h, w * N, 3)), np.zeros((h, w * N, 3)); y, x = np.mgrid[0:h, 0:w]; t = 1 - y / (h - 1.); X0 = (x / (w - 1.) - .5) / .47

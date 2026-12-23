@@ -29,11 +29,11 @@ for bn, j in (('fcR', FR[3]), ('bcR', BK[3])):   # snowshoe feet of fur: a soft 
 # ================================================================ the head: wide and round behind, a small sharp muzzle, eyes for the dark
 c_, e_ = K._c, K._e; K.nz = .33
 e_('head', (0, .040, -.030), (.170, .150, .165), .06); e_('head', (0, .070, .065), (.120, .086, .112), .07); c_('head', (0, .012, .115), (0, -.046, .262), .078, .034, .06); e_('head', (.094, -.050, .040), (.088, .080, .098), .06)
-e_('head', (.017, -.064, .250), (.024, .022, .036), .018); e_('head', (0, -.036, .302), (.0190, .0150, .0150), .008); e_('jaw', (0, -.100, .125), (.044, .028, .095), .045); e_('jaw', (0, -.094, .215), (.019, .015, .042), .022)
+e_('head', (.017, -.064, .250), (.024, .022, .036), .018); e_('head', (0, -.036, .302), (.0190, .0150, .0150), .008); e_('jaw', (0, -.100, .125), (.044, .028, .095), .045); e_('jaw', (0, -.092, .215), (.021, .017, .046), .045)
 EA, EL = (.102, .012, .125), (.66, .06, .75); SHAPE = [(-1.06, -.34), (-.70, .22), (-.12, .56), (.46, .62), (1.04, .40), (.92, -.12), (.42, -.52), (-.22, -.62), (-.78, -.54)]
 ep, eu, ev, ed = K.seat_eye(EA, EL, 8, .084, SHAPE)
 K.eyelid((0, 1, 2, 3, 4), .13, .0065, -.0010, .012)
-K.my = lambda P: K.hc[1] + (-.088 + .010 * np.clip((K.hc[2] + .24 * K.H - P[:, 2]) / (.09 * K.H), 0, 2) ** 2) * K.H; b.cut('head', h(.0125, -.038, .312), np.array([.0050, .0032, .007]) * H, .003 * H, rot(0, 24, -30))
+K.my = lambda P: K.hc[1] + (-.085 - .16 * np.clip(K.hc[2] / K.H + .31 - P[:, 2] / K.H, 0, .10)) * K.H; b.cut('head', h(.0125, -.038, .312), np.array([.0050, .0032, .007]) * H, .003 * H, rot(0, 24, -30))
 # ---------------------------------------------------------------- the ears: where they stand, before the skin is closed
 EP = catmull([h(*p) for p in ((.088, .090, -.020), (.142, .205, -.030), (.258, .375, -.050), (.402, .565, -.085), (.540, .735, -.135), (.655, .870, -.190), (.740, .965, -.240))], 49); EM = 49; et = np.linspace(0, 1, EM); LE = np.linalg.norm(np.diff(EP, axis=0), axis=1).sum()
 EW = PchipInterpolator([0, .06, .16, .30, .46, .62, .78, .90, .97, 1], [.050, .072, .132, .204, .246, .238, .182, .104, .040, .003])(et) * H; ET = unit3(np.gradient(EP, axis=0)); EN = V(.20, .06, 1.); EN = unit3(EN - ET * (ET @ EN)[:, None]); ES = np.cross(ET, EN); ES = ES * np.sign(ES[24, 0])
@@ -51,7 +51,7 @@ def ripple(r, r0, gap, w=.16):
     """Rings that run outward: a bright crest, a soft wake behind it."""
     f = ((r - r0) / gap) % 1; return np.exp(-((f - .72) / w) ** 2) + .32 * smooth(.0, .72, f) * (f < .72)
 def coat(A, N, q, P):
-    n = len(A); w = noise3(P, 5., 3) - .5; up = np.clip(N[:, 1] * .75 + .35 * w + .15 + .9 * (A[:, 1] - .50), -1, 1); c = ramp(['#fff6ea', '#ffe6cc', '#ffcf98', '#f9ae5c', '#ee8f44'], up * .62 + .46); bib = smooth(.215, .10, np.linalg.norm((A - V(0, .575, .275)) * V(1.25, .75, 1), axis=1)); c = mix(c, hexc('#fff4e4'), bib * .85); e = np.zeros((n, 3))
+    n = len(A); w = noise3(P, 5., 3) - .5; up = np.clip(N[:, 1] * .75 + .35 * w + .15 + .9 * (A[:, 1] - .50), -1, 1); c = ramp(['#fff6ea', '#ffe6cc', '#ffcf98', '#f9ae5c', '#ee8f44'], up * .62 + .46); bib = smooth(.215, .10, np.linalg.norm((A - V(0, .575, .275)) * V(1.25, .75, 1), axis=1)); under = np.maximum(bib, smooth(-.05, .55, -N[:, 1]) * smooth(.30, .40, A[:, 1])); c = mix(c, hexc('#fff0da'), np.maximum(bib * .95, under * .75)); e = hexc('#ffdcae') * (.20 * under)[:, None]
     hd = smooth(.40, .22, np.linalg.norm((q - V(0, .02, .05)) * V(1, 1.05, .85), axis=1)) * smooth(-.25, -.12, q[:, 1]); low = smooth(.40, .10, A[:, 1]) * (A[:, 2] > -.36)      # legs: dawn pink into lilac, and light in the feet
     lc = ramp(['#fff3c4', '#ffd9a0', '#f7a9a4', '#d79ac8', '#f3b4b0', '#ffd9a8'], (A[:, 1] - .01) / .40); c = mix(c, lc, low * (1 - hd)); e += hexc('#ffc46a') * (.75 * smooth(.095, .010, A[:, 1]) * low)[:, None]
     be = smooth(.15, .75, -N[:, 1]) * smooth(.60, .45, A[:, 1]) * (1 - low); c = mix(c, hexc('#f8c0c0'), be * .55)
@@ -81,8 +81,9 @@ def flow(P, N):
     f = face(P)[:, None]; a_ = unit3(P - NOSE) + V(.10, -.18, -.35); leg = smooth(.42, .34, P[:, 1])[:, None]; bd = V(0, -.55, -1.) * (1 - leg) + V(0, -1, -.15) * leg; ch = smooth(.24, .12, np.linalg.norm(P - V(0, .60, .29), axis=1))[:, None]; bd = bd * (1 - ch) + V(.0, -1., .05) * ch; return a_ * f + bd * (1 - f)
 def flen(P, N):
     q = (P - HC) / H; f = face(P); dn = np.linalg.norm(P - NOSE, axis=1) / H; fl = np.interp(dn, [.04, .14, .24, .34, .44], [.007, .013, .021, .040, .066]) * lerp(1., .62, smooth(.02, .12, q[:, 1])); ch = smooth(.30, .16, np.linalg.norm((P - V(0, .57, .27)) * V(1, .8, 1), axis=1)); bd = np.where(P[:, 1] < .32, lerp(.014, .028, smooth(.05, .16, P[:, 1])), lerp(.028, .060, smooth(.34, .47, P[:, 1]))) + .034 * ch; return fl * f + bd * (1 - f)
-def fgap(P, N): L = flen(P, N); return .0052 + .125 * L
-K.pelt([0, .05, -.40], [.26, 1.12, .70], keep, flow, flen, fgap, lambda P, N: bone_of(P), lambda P, N: np.full(len(P), 'fur'), lift=lambda P, N: .10 + .10 * face(P) * smooth(.02, -.10, (P[:, 1] - HC[1]) / H), width=.185, sag=.12, n0=170000, m=3, sway=.13)
+def soft_(P, N): return np.maximum(smooth(.30, .17, np.linalg.norm((P - V(0, .57, .27)) * V(1, .75, 1), axis=1)), smooth(.0, .5, -N[:, 1]) * (P[:, 1] > .36)) * (1 - face(P))
+def fgap(P, N): L = flen(P, N); return (.0052 + .125 * L) * (1 - .22 * soft_(P, N))
+K.pelt([0, .05, -.40], [.26, 1.12, .70], keep, flow, flen, fgap, lambda P, N: bone_of(P), lambda P, N: np.full(len(P), 'fur'), lift=lambda P, N: .10 - .07 * soft_(P, N) + .10 * face(P) * smooth(.02, -.10, (P[:, 1] - HC[1]) / H), width=.185, sag=.12, n0=170000, m=3, sway=.13)
 # ================================================================ the ears: bowls of morning light
 FX = 15; Xe = np.linspace(-1, 1, FX); Te = np.tile(et[:, None], (1, FX)); XX = np.tile(Xe[None], (EM, 1)); FT = .17      # FT: where along the ear the light springs
 cup = PchipInterpolator([0, .10, .25, .45, .70, .90, 1], [1.25, 1.10, .92, .70, .44, .22, .05])(et)[:, None]
@@ -104,7 +105,7 @@ G.tex('earin', 1024, 1536, earin, True); G.tex('earout', 512, 1024, earout, True
 rg = np.random.default_rng(8); K.pal('rim', ['#ffdfb4', '#ffecd0', '#fff8ea'], glow=(.05, .22)); K.pal('ray', ['#f9b35c', '#ffcf7a', '#ffe7a4', '#fffbe6'], glow=(.10, .85)); K.pal('ray2', ['#f3a062', '#ffb86a', '#ffd98c', '#fff3c4'], glow=(.05, .7))
 eb = lambda t: ('eaaR', 'eabR', 'eacR', 'eadR')[int(np.clip(t * 4, 0, 3.99))]
 for s in (-1, 1):   # the soft hem of the ear
-    for i in range(90): t = .05 + .93 * i / 89; j = int(t * (EM - 1)); p = PE[j, 0 if s < 0 else -1]; o = ES[j] * s; L = (.088 - .040 * t) * rg.uniform(.7, 1.3); eg = PE[min(j + 1, EM - 1), 0 if s < 0 else -1] - PE[max(j - 1, 0), 0 if s < 0 else -1]; d = unit(o * .26 * (1 - t ** 4) + unit(eg) + EN[j] * rg.uniform(-.25, .30)); G.petal([p - o * .010 - d * L * .2, p + d * L * .5, p + d * L - o * L * .06], EN[j], L * .085, 'rim', eb(t), 'lock', m=4, q=3, mirror=True)
+    for i in range(330): t = .045 + .94 * i / 329 + rg.uniform(-.003, .003); j = int(t * (EM - 1)); p = PE[j, 0 if s < 0 else -1]; o = ES[j] * s; L = (.062 - .026 * t) * rg.choice([.55, .75, 1., 1.25, 1.6], p=[.2, .25, .3, .17, .08]) * rg.uniform(.9, 1.1); eg = PE[min(j + 1, EM - 1), 0 if s < 0 else -1] - PE[max(j - 1, 0), 0 if s < 0 else -1]; d = unit(o * rg.uniform(.02, .42) * (1 - .7 * t ** 4) + unit(eg) + EN[j] * rg.uniform(-.35, .40)); G.petal([p - o * .010 - d * L * .2, p + d * L * .5, p + d * L + o * L * rg.uniform(-.12, .05)], EN[j], .0013 + L * .010, 'rim', eb(t), 'lock', m=3, q=2, th=.0008, mirror=True)
 for s in (-1, 1):   # long hairs of light that guard the bowl
     for i in range(16): t = .03 + .17 * i / 15 + rg.uniform(-.008, .008); j = int(t * (EM - 1)); p = PE[j, 1 if s < 0 else -2]; L = lerp(.21, .11, i / 15) * rg.uniform(.6, 1.25); d = unit(ES[j] * -s * rg.uniform(.10, .55) + ET[j] + EN[j] * rg.uniform(.15, .5)); G.petal([p, p + d * L * .5 + EN[j] * L * .10, p + d * L + ET[j] * L * .30], EN[j], L * .026, 'ray', eb(t), 'lock', m=7, q=3, mirror=True)
 # light stands in the bowls and lifts out of them
@@ -125,14 +126,16 @@ def star(t, x): g = rays(x, 2 * t - 1, .95); c = ramp2(['#ffd070', '#fff6d0'], g
 G.tex('star', 192, 192, star)
 # ================================================================ the tail: fur, then sunbeam
 TT_ = unit3(np.gradient(TL, axis=0)); TU = unit3(np.cross(TT_, X_)); TU = TU * np.sign(TU[:, 1:2] + 1e-6)
-for r_ in range(15):
-    t = .06 + .60 * r_ / 14; j = int(t * 72); T = TT_[j]; rad = np.interp(t, np.linspace(0, 1, 73), TR); m_ = 11
+for r_ in range(27):
+    t = .05 + .63 * r_ / 26; j = int(t * 72); T = TT_[j]; rad = np.interp(t, np.linspace(0, 1, 73), TR); m_ = 17
     for i in range(m_):
-        a_ = (i + .5 * (r_ % 2)) / m_ * TAU; o = X_ * np.sin(a_) + TU[j] * np.cos(a_); L = np.interp(t, [0, .15, .4, .7], [.11, .21, .34, .42]) * rg.uniform(.85, 1.2); p = TL[j] + o * rad * .75; T2 = TT_[min(72, j + 14)]; bend = np.interp(t, [0, .4, .7], [.36, .30, .20]); G.petal([p, p + (T + o * bend) * L * .35, p + (lerp(T, T2, .6) + o * bend * .9) * L * .7, p + (T2 + o * bend * .55) * L], o, L * .135, 'ray2' if r_ < 5 else 'ray', f'tail{min(5, j // 12)}', 'lock', m=8, q=3, cup=.35)
+        a_ = (i + .5 * (r_ % 2)) / m_ * TAU; o = X_ * np.sin(a_) + TU[j] * np.cos(a_); L = np.interp(t, [0, .15, .4, .7], [.080, .135, .21, .30]) * rg.uniform(.75, 1.25); p = TL[j] + o * rad * .75; T2 = TT_[min(72, j + 14)]; bend = np.interp(t, [0, .4, .7], [.36, .30, .20]); G.petal([p, p + (T + o * bend) * L * .35, p + (lerp(T, T2, .6) + o * bend * .9) * L * .7, p + (T2 + o * bend * .55) * L], o, L * .098, 'ray2' if r_ < 9 else 'ray', f'tail{min(5, j // 12)}', 'lock', m=5, q=3, cup=.30)
 def beam(t, x): ax = np.abs(x); s = nz(t, x, .9, 5, 21, 3); core = np.exp(-(x / .38) ** 2); al_ = 1.25 * (.60 * core + .40 * smooth(.42, .68, s)) * smooth(1, .45, ax) * smooth(0, .10, t) * smooth(1., .18, t) ** 1.15; return ramp2(['#ffd070', '#ffe7a4', '#fff6d0', '#ffe6d8', '#ffd0d8'], t), al_, ramp2(['#ffb844', '#ffd978', '#fff0b8', '#ffd8b8', '#ffb8b8'], t) * .95
 G.tex('beam', 256, 768, beam); DB = unit(V(0, .62, -.60))
 for i in range(22):
     a_ = (i + .5) / 22 * TAU * 3.0; k = np.sqrt((i + .5) / 22); o = X_ * np.sin(a_) + unit(np.cross(DB, X_)) * np.cos(a_); j = 40 + (i * 3) % 18; p = TL[j] + o * .045 * k; d = unit(DB + o * .46 * k); L = lerp(1.05, .72, k) * rg.uniform(.9, 1.1); q = unit(np.cross(d, V(.5, .2, .85))); G.band('beam', [p - d * .04, p + d * L * .5, p + d * L], [.040, .085, .140], q, f'tail{min(5, j // 12)}', m=8, n=5)
+for i in range(20):      # the light starts inside the fur, so fur becomes light without an edge
+    a_ = i * 2.4; j = 28 + (i * 7) % 20; o = X_ * np.sin(a_) + TU[j] * np.cos(a_); p = TL[j] + o * np.interp(j / 72., np.linspace(0, 1, 73), TR) * .85; L = rg.uniform(.42, .60); d = unit(TT_[min(72, j + 10)] + o * .20); G.band('beam', [p, p + d * L * .5, p + d * L], [.030, .055, .075], unit(np.cross(d, V(.5, .2, .85))), f'tail{min(5, j // 12)}', m=7, n=5)
 for i in range(7): k = rg.uniform(.1, .7); a_ = rg.uniform(0, TAU); p = TL[58] + DB * k * .62 + (X_ * np.sin(a_) + V(0, np.cos(a_), np.cos(a_) * .5)) * (.05 + .16 * k); G.sprite('star', p, rg.choice([.018, .026, .036]), 'tail5')
 # ================================================================ the eye: a still dark pool with the same ripples in it
 def eye(x, y, shape, **k):

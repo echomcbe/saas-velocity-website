@@ -24,7 +24,7 @@ class Cloud(Plume):
             c = ramp(['#6f56b4', '#9a6cc8', '#cb80c8', '#f18fbb', '#ffa9b9', '#ffc4b6', '#ffdcc4', '#fff3e4'], lit); back = smooth(-.3, -1.3, P[:, 2]); c = mix(c, c * V(.88, .86, 1.10), back * .6); e = c * (.03 + .05 * lit)[:, None]
             warm = np.exp(-(np.linalg.norm((P - V(.1, 1.15, -.1)) / V(1.1, .62, .95), axis=1)) ** 2) * smooth(.42, .85, x) * smooth(-.75, .1, N[:, 1]); return c, .004 * f, np.full(len(t), .96), e + hexc('#ff9c6c') * (.34 * warm)[:, None]
         if p.get('horn'):    # mother of pearl: cream, and a soft rainbow that turns with the surface; fine rings of growth
-            A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; j = s.hT.query(A)[1]; u = j / 1999.; w = noise3(P, 3.2, 3) - .5; q = u * 34 + .9 * w + 3. * np.sin(u * 9) * .2; r = np.abs((q % 1) - .5) * 2; fine = .5 + .5 * np.sin(q * TAU * 4.); ir = (.55 * N[:, 1] + .35 * N[:, 0] + 1.7 * u + .55 * w) % 1; rb = ramp(['#ffd0dc', '#f3c8f0', '#cfcdfb', '#bfe6f6', '#c9f3df', '#fff2cf', '#ffd0dc'], ir); c = mix(np.tile(hexc('#f8ebe6'), (len(P), 1)), rb, np.clip(.62 + .3 * w, 0, 1)); c = c * (1 - .20 * smooth(.70, 1., r) - .05 * fine)[:, None]; c = mix(c, hexc('#b08ac0'), smooth(.93, 1., u) * .45 + smooth(.06, .0, u) * .5); c = c * lerp(V(.80, .70, .90), V(1, 1, 1), smooth(-.8, .4, N[:, 1])[:, None]); return c, .006 * (1 - r ** 4) + .0012 * fine, np.full(len(t), .72), c * .07
+            A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; j = s.hT.query(A)[1]; u = j / 1999.; w = noise3(P, 3.2, 3) - .5; q = u * 34 + .9 * w + 3. * np.sin(u * 9) * .2; r = np.abs((q % 1) - .5) * 2; fine = .5 + .5 * np.sin(q * TAU * 4.); ir = (.55 * N[:, 1] + .35 * N[:, 0] + 1.7 * u + .55 * w) % 1; rb = ramp(['#ffd0dc', '#f3c8f0', '#cfcdfb', '#bfe6f6', '#c9f3df', '#fff2cf', '#ffd0dc'], ir); c = mix(np.tile(hexc('#f8ebe6'), (len(P), 1)), rb, np.clip(.62 + .3 * w, 0, 1)); c = c * (1 - .11 * smooth(.62, 1., r) - .04 * fine)[:, None]; c = mix(c, hexc('#b08ac0'), smooth(.93, 1., u) * .45 + smooth(.06, .0, u) * .5); c = c * lerp(V(.80, .70, .90), V(1, 1, 1), smooth(-.8, .4, N[:, 1])[:, None]); return c, .006 * (1 - r ** 4) + .0012 * fine, np.full(len(t), .72), c * .07
         return Beast._pal(s, p, t, x, P, N, wob)
 K = Cloud('fairy_06'); b = K.b; B = b.bone; H = .67; K.alive = .05; K.shade = (.78, .58, .86)
 K.pal('cloud', ['#ffd0c0']); K.pals['cloud']['cloud'] = 1; K.pal('horn', ['#f8ebe6']); K.pals['horn']['horn'] = 1; K.pal('wool', ['#3a2256', '#64428a', '#9a78b8'], rough=.95); K.pal('woolp', ['#6a4290', '#b07ac0', '#f0b0cc'], rough=.95); K.pal('hoof', ['#3a2352', '#241536'], rough=.6)
@@ -40,17 +40,17 @@ for n, J, par in (('f', FR, 'chest'), ('b', BK, 'hips')):
     for sx in (-1, 1): c = J[3] * V(1, 0, 1) + V(sx * .043, 0, .035); b.ell(n + 'cR', c + V(0, .062, -.012), [.040, .064, .072], .006, rot(-16, sx * 7)); b.ell(n + 'cR', c + V(sx * .003, .026, .018), [.041, .032, .086], .005, rot(0, sx * 7))
 b.cut('root', [0, -.10, 0], [3., .10, 3.], .004)
 # the face: small and wide awake only on the inside
-K.mouth = lambda y, z0, z1, *a, **k: Beast.mouth(K, y, z0 + .10, z1, .0042, .2, 2.); K.long(ml=.52, mw=1.02, deep=.72, brow=.35, nose=.50, cheek=1.05); h = K.h; e_ = K._e; e_('head', (0, .052, .12), (.082, .078, .14), .06)
+K.mouth = lambda y, z0, z1, *a, **k: Beast.mouth(K, y, z0 + .10, z1, .0042, .2, -5.); K.long(ml=.52, mw=1.02, deep=.72, brow=.35, nose=.50, cheek=1.05); h = K.h; e_ = K._e; e_('head', (0, .052, .12), (.082, .078, .14), .06)
 def eyepaint(x, y):
     """The evening star behind half-closed lids."""
     S_ = x.shape; dx, dy = x - .02, y + .27; r = np.hypot(dx, dy) / .78; C = ramp(['#ffc9b4', '#d88fc4', '#7e5cb4', '#3d2c74', '#1f1748'], np.clip((dy.ravel() + .62) / .95, 0, 1)).reshape(*S_, 3); C = mix(C, hexc('#130b2a'), smooth(.56, .44, r)); C = mix(C, hexc('#1a1034'), smooth(.88, 1.0, r)); E = C * (.22 * smooth(-.1, -.55, dy) * smooth(.54, .66, r) * smooth(1., .86, r))[..., None]; g_ = np.zeros(S_)
-    for a, b_, z in ((-.20, -.52, .15), (.30, -.36, .11), (.10, -.70, .10), (-.42, -.30, .09), (.44, -.58, .08), (.02, -.24, .07)): g_ = np.maximum(g_, np.exp(-(np.hypot(x - a, y - b_) / (z * .30)) ** 2) + .8 * star(x - a, y - b_, z * 1.6))
-    g_ = np.clip(g_, 0, 1)[..., None]; C = mix(C, hexc('#fff4d8'), g_[..., 0]); return alive(C, C * .05 + E + g_ * hexc('#fff0cc') * .7, x, y, iris=(.02, -.27, .78), pupil=(.50, .50), calm=.9, glow=.5, top=.0, light=(-.26, .00))
-K.eyeball((.112, .036, .130), (.84, .0, .54), -12, .088, 1.36, [(-1.02, -.26), (-.62, .00), (.0, .10), (.60, .00), (1.12, -.28), (.76, -.56), (.10, -.72), (-.50, -.64), (-.86, -.46)], sink=-.004, hollow=(1.28, .95, .60), lift=.42, rim=(.0018, .0085), paint=eyepaint)
+    for a, b_, z in ((-.20, -.52, .15), (.30, -.36, .11), (.10, -.70, .10), (-.42, -.30, .09), (.44, -.58, .08), (.02, -.24, .07)): g_ = np.maximum(g_, np.exp(-(np.hypot(x - a, y - b_) / (z * .30)) ** 2) + .8 * 0.)
+    g_ = np.clip(g_, 0, 1)[..., None]; C = mix(C, hexc('#fff4d8'), g_[..., 0]); return alive(C, C * .05 + E + g_ * hexc('#fff0cc') * .7, x, y, iris=(.02, -.27, .78), pupil=(.50, .50), calm=.9, glow=.5, top=.0, light=(-.26, -.10))
+K.eyeball((.112, .036, .130), (.84, .0, .54), -14, .102, 1.36, [(-1.02, -.26), (-.62, .00), (.0, .08), (.60, -.04), (1.12, -.28), (.76, -.56), (.10, -.72), (-.50, -.64), (-.86, -.46)], sink=-.004, hollow=(1.28, .95, .60), lift=.42, rim=(.0018, .0085), paint=eyepaint)
 K.ear((.130, .060, -.045), (.390, -.060, .035), .098, flat=.34, face=(.10, -.35, 1), k=.04, mid=.10, inner=.66)
 K.freeze(); JP = {q[0]: np.array(q[2], float) for q in b.bones}
 # ================================================================ the cloud
-def cloud(balls, bone, res, tris, sizes=((.155, .255), (.060, .118)), gaps=(.215, .092), k=.10, seed=3, floor=None, blur=2.6):
+def cloud(balls, bone, res, tris, sizes=((.175, .290), (.075, .140)), gaps=(.250, .125), k=.10, seed=3, floor=None, blur=2.6, sm=.018):
     """A real cumulus: round masses, round billows on them, small round billows on those. Every billow stands on the skin of the size before it."""
     from skimage.measure import marching_cubes; from scipy.ndimage import map_coordinates, gaussian_filter; import fast_simplification as fs
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
@@ -59,7 +59,7 @@ def cloud(balls, bone, res, tris, sizes=((.155, .255), (.060, .118)), gaps=(.215
         d = np.full(len(P), 9.)
         for a, q in zip(c, r): e = (np.linalg.norm((P - a) / q, axis=1) - 1) * q.min() * 1.07; hh = np.maximum(k - np.abs(d - e), 0) / k; d = np.minimum(d, e) - hh * hh * k * .25
         return d
-    def full(P, sm=.018):
+    def full(P, sm=sm):
         d = mass(P)
         for C, Q in zip(C_, R_):
             z, i = cKDTree(C).query(P, k=6, workers=-1); e = z - Q[i]; m = e.min(1); e = m - sm * np.log(np.exp(-(e - m[:, None]) / sm).sum(1)); m = np.minimum(d, e); d = m - sm * np.log(np.exp(-(d - m) / sm) + np.exp(-(e - m) / sm))
@@ -78,7 +78,7 @@ def cloud(balls, bone, res, tris, sizes=((.155, .255), (.060, .118)), gaps=(.215
     if np.einsum('ij,ij->i', v[f[:, 0]], np.cross(v[f[:, 1]], v[f[:, 2]])).sum() < 0: f = f[:, ::-1]
     m = coo_matrix((np.ones(len(f) * 2), (np.r_[f[:, 0], f[:, 1]], np.r_[f[:, 1], f[:, 2]])), (len(v), len(v))); _, lb = connected_components(m, False); big = np.bincount(lb).argmax(); f = f[lb[f[:, 0]] == big]; print('cloud', bone, len(f), 'billows', [len(q) for q in R_], 'fold', np.percentile(x, [5, 50, 95]).round(2)); K.parts.append(((v, f, np.c_[np.full(len(v), .5) + 2 * K.T('cloud'), x]), 8, bone, False)); return v, f
 CV, CF = cloud([((0, 1.02, .10), (.66, .46, .74)), ((.06, 1.12, .58), (.50, .42, .36)), ((0, 1.18, -.52), (.72, .58, .62)), ((-.06, 1.72, -.58), (.50, .46, .46)), ((.18, 1.60, -.88), (.46, .42, .42)), ((.0, 2.14, -.80), (.40, .36, .38)), ((.12, 2.38, -1.14), (.27, .20, .30)), ((.06, 1.34, -1.16), (.36, .30, .36)), ((.0, 1.76, -1.26), (.26, .20, .30)), ((.28, 1.46, .16), (.40, .32, .38)), ((-.32, 1.46, .10), (.38, .34, .36))], 'spine', .0215, 44000, floor=.56)
-cloud([((0, HC[1] + .140, HC[2] - .07), (.105, .060, .105)), ((.02, HC[1] + .185, HC[2] - .12), (.075, .055, .075))], 'head', .0085, 3000, sizes=((.036, .058), (.016, .026)), gaps=(.052, .025), k=.05, seed=11, blur=1.8)
+cloud([((0, HC[1] + .140, HC[2] - .07), (.105, .060, .105)), ((.02, HC[1] + .185, HC[2] - .12), (.075, .055, .075))], 'head', .0085, 3000, sizes=((.036, .058), (.016, .026)), gaps=(.052, .025), k=.05, seed=11, blur=1.8, sm=.005)
 # ================================================================ the horns: two whole circles of pearl
 RH, HN = .405, unit(V(.30, .06, .95)); HE = unit(np.cross(V(0, 1, 0), HN)); HU = np.cross(HN, HE); CC = V(.600, 1.43, 1.12)
 ht = np.linspace(0, 1, 110); ang = np.radians(np.interp(ht, [0, 1], [196, -186])); rr = RH * np.interp(ht, [0, .35, 1], [1.0, 1.0, .82]); HP = CC + HE * (np.cos(ang) * rr)[:, None] + HU * (np.sin(ang) * rr)[:, None] + HN * (lerp(-.10, .17, ht))[:, None]
@@ -91,15 +91,15 @@ horn_(HP, HR, 'horn', 'head')
 # ================================================================ wool where the cloud ends: short on the upper legs and on the cheeks
 from fairykit import pelt
 eO = K.ball['c'] + K.ball['d'] * K.ball['R']; _hd = lambda P: P[:, 2] > .90
-def _keep(P, N): q = (P - HC) / H; return np.where(_hd(P), (q[:, 2] < .085) & (q[:, 2] > -.20) & (np.abs(q[:, 0]) > .05) & (q[:, 1] < .10) & (np.linalg.norm(P - eO, axis=1) > .070), (P[:, 1] > .30 + .10 * noise3(P, 9., 2)) & (P[:, 1] < .74))
+def _keep(P, N): q = (P - HC) / H; return np.where(_hd(P), (q[:, 2] < .10) & (q[:, 2] > -.20) & (np.abs(q[:, 0]) > .05) & (np.abs(q[:, 0]) < .185) & (q[:, 1] < .06) & (np.linalg.norm(P - eO, axis=1) > .070), (P[:, 1] > .30 + .10 * noise3(P, 9., 2)) & (P[:, 1] < .74))
 def _bone(P, N): return [('head' if z > .90 else ('f' if z > 0 else 'b') + ('aR' if y > .47 else 'bR')) for y, z in P[:, 1:]]
-pelt(K, (0, .28, -1.05), (.60, 1.28, 1.45), _keep, lambda P, N: np.where(_hd(P)[:, None], V(.2, -.45, -1.), V(0, -1., -.15)), lambda P, N: np.where(_hd(P), .036, lerp(.050, .095, smooth(.36, .70, P[:, 1]))), lambda P, N: np.where(_hd(P), .0135, lerp(.0200, .0330, smooth(.36, .70, P[:, 1]))), _bone, lambda P, N: np.where(~_hd(P) & (P[:, 1] + .10 * noise3(P, 12., 2) > .62), 'woolp', 'wool'), lift=.20, width=.30, sag=.04, m=3, sway=.35, n0=90000)
+pelt(K, (0, .28, -1.05), (.60, 1.28, 1.45), _keep, lambda P, N: np.where(_hd(P)[:, None], V(.2, -.45, -1.), V(0, -1., -.15)), lambda P, N: np.where(_hd(P), .028, lerp(.050, .095, smooth(.36, .70, P[:, 1]))), lambda P, N: np.where(_hd(P), .0105, lerp(.0200, .0330, smooth(.36, .70, P[:, 1]))), _bone, lambda P, N: np.where(~_hd(P) & (P[:, 1] + .10 * noise3(P, 12., 2) > .62), 'woolp', 'wool'), lift=.13, width=.24, sag=.04, m=3, sway=.35, n0=90000)
 # ================================================================ thin things: lambs of mist, the breath they leave, the evening wind in the fleece, tiny blossoms
 S = Paper(K, {**{f'l{i}': ('mist', i / 4, 0, (i + 1) / 4, .4) for i in range(4)}, 'trail': ('mist', 0, .4, .4, 1), 'wisp': ('mist', .4, .4, .8, 1), 'glow': ('mist', .8, .4, 1, .6), 'mote': ('mist', .8, .6, .9, .7), **{f'f{i}': ('fray', i / 4, 0, (i + 1) / 4, 1) for i in range(4)}}, dict(mist=1536, fray=1024), blend=('mist', 'fray'))
 def lamb_(al):
-    def f(t, x): s_ = nz(t, x, 7, 4, 5); c = rampt(['#fffaf0', '#fffaf0', '#e4fbee', '#bdf0dd'], t + .16 * (s_ - .5)); c = c if al != .34 else np.ones((*t.shape, 3)) * hexc('#7cc7b2'); return c, np.clip((al * lerp(1., .55, t) if al != .34 else .78 * smooth(1., .55, t)) * (.86 + .4 * (s_ - .4)), 0, 1), c * (.30 + .12 * (1 - t))[..., None]
+    def f(t, x): s_ = nz(t, x, 7, 4, 5); c = rampt(['#fffaf0', '#fffaf0', '#e4fbee', '#bdf0dd'], t + .16 * (s_ - .5)); c = c if al != .34 else np.ones((*t.shape, 3)) * hexc('#5fb39e'); return c, np.clip((al * lerp(1., .55, t) if al != .34 else .78 * smooth(1., .55, t)) * (.86 + .4 * (s_ - .4)), 0, 1), c * (.30 + .12 * (1 - t))[..., None]
     return f
-for i, al in enumerate((.80, .70, .50, .34)): S.paint[f'l{i}'] = lamb_(al)
+for i, al in enumerate((.86, .78, .58, .34)): S.paint[f'l{i}'] = lamb_(al)
 def trail_(t, x): ax = np.abs(x); s_ = nz(t, x, 9, 5, 15, 4); c = rampt(['#ffe9dc', '#fff6ee', '#e4ffef', '#c4f7e2', '#ffe4ee'], t); al = smooth(1., .15, ax) * smooth(.34, .66, s_ + .10) * smooth(0, .12, t) * smooth(1., .80, t) * .72; return c, np.clip(al, 0, 1), c * .55
 def wisp_(t, x): ax = np.abs(x); s_, w = nz(t, x, 3.2, 6, 25, 4), nz(t, x, 14, 9, 26, 3); c = rampt(['#ffc3b4', '#ffb0c0', '#f7a6cc', '#dba4e0', '#c7b0f0'], t + .12 * (w - .5)); al = smooth(1., .20, ax) * smooth(.30, .62, s_ + .12) * smooth(1., .45, ax + .5 * t) * (.7 + .5 * (w - .3)) * smooth(0, .10, t) * smooth(1., .30, t); return c, np.clip(al * .42, 0, 1), c * .20
 S.paint['trail'], S.paint['wisp'] = trail_, wisp_
@@ -122,7 +122,7 @@ def lamb(c, fw, up, L, name, bone, stretch, seed):
         S.tube('l3', [at(q * .13, -.14, .22), at(q * .13, -.26, .36 + .06 * stretch), at(q * .13, -.38 + .10 * stretch, .33 + .16 * stretch), at(q * .13, -.42 + .12 * stretch, .35 + .20 * stretch)], np.array([.062, .046, .036, .030]) * L, bone, up=fw, seg=7); S.tube('l3', [at(q * .13, -.12, -.24), at(q * .13, -.26, -.34 - .05 * stretch), at(q * .13, -.34, -.46 - .10 * stretch), at(q * .13, -.42, -.56 - .14 * stretch)], np.array([.075, .050, .036, .030]) * L, bone, up=fw, seg=7)
 AP = even(catmull([V(1.22, 1.52, .40), V(1.14, 1.94, .66), V(.84, 2.28, .88), V(.42, 2.46, 1.02), V(-.04, 2.48, 1.08), V(-.52, 2.36, 1.10), V(-.96, 2.08, 1.04), V(-1.28, 1.70, .95), V(-1.42, 1.30, .85)], 300), 90); AT = unit3(np.gradient(AP, axis=0))
 for i, (u, name, L) in enumerate(((.09, 'l2', .27), (.27, 'l1', .34), (.48, 'l0', .40), (.70, 'l1', .34), (.89, 'l2', .27))):
-    c = AP[int(u * 89)]; fw = unit(AT[int(u * 89)] * V(1, .75, 1)); B(f'orb{i}', 'chest', c); lamb(c, fw, (0, 1, 0), L, name, f'orb{i}', .3 + .7 * np.sin(PI * u), 30 + i * 3); S.card('glow', c - unit(V(.6, .1, .8)) * .05, L * 1.15, f'orb{i}', dirs=((.6, .1, .8),)); [S.card('f3', c + V(0, -.16, 0) * L - fw * L * q_ + V(0, z_, 0) * L, L * r_, f'orb{i}', dirs=((.6, .1, .8),)) for q_, z_, r_ in ((.45, .0, .50), (.0, -.10, .46), (.80, -.06, .40), (-.25, .24, .34))]
+    c = AP[int(u * 89)]; fw = unit(AT[int(u * 89)] * V(1, .75, 1)); B(f'orb{i}', 'chest', c); lamb(c, fw, (0, 1, 0), L, name, f'orb{i}', .3 + .7 * np.sin(PI * u), 30 + i * 3); S.card('glow', c - unit(V(.6, .1, .8)) * .05, L * 1.15, f'orb{i}', dirs=((.6, .1, .8),)); [S.card('f3', c + V(0, -.16, 0) * L - fw * L * q_ + V(0, z_, 0) * L, L * r_, f'orb{i}', dirs=((.6, .1, .8),)) for q_, z_, r_ in ((.60, .0, .46), (.10, -.14, .36), (.95, -.06, .40))]
 B('veil0', 'chest', AP[45]); S.ribbon('trail', AP - V(0, .12, .02), unit3(np.tile(V(.5, .35, .8), (90, 1))), pch([0, .2, .5, .8, 1], [.05, .11, .13, .11, .05])(np.linspace(0, 1, 90)), 'veil0', cup=.2, wave=.5, freq=22, k=7)
 # wind in the wool: long soft strands leave the crests on the lee side and the flat base
 ctr = V(0, 1.2, -.25); tree = cKDTree(CV); rg = np.random.default_rng(6)
@@ -139,7 +139,7 @@ for i in rg.permutation(len(CV)):
 print('fray', len(kp))
 for i in kp:
     p, n_ = CV[i], FN[i]; lit = .5 + .4 * n_[1] + .3 * (p[1] - 1.4) + rg.normal(0, .10); pic = 'f0' if lit > .72 else 'f1' if lit > .42 else 'f2'; r = rg.uniform(.10, .20); a = unit(np.cross(n_, V(*rg.normal(size=3)))); o = p + n_ * r * .12; y, x = np.mgrid[0:2, 0:2] / 1.
-    for t_ in (a, np.cross(n_, a)): S.sheet(pic, o + (t_ * (x[..., None] * 2 - 1) * 1.25 + n_ * (1 - 2 * y[..., None])) * r, np.tile(n_, (2, 2, 1)), y, x * 2 - 1, 'spine')
+    b_ = np.cross(n_, a); S.sheet(pic, p + n_ * .035 + (a * (x[..., None] * 2 - 1) * 1.3 + b_ * (1 - 2 * y[..., None])) * r, np.tile(n_, (2, 2, 1)), y, x * 2 - 1, 'spine'); S.sheet(pic, p + n_ * r * .10 + (a * (x[..., None] * 2 - 1) * 1.2 + unit(n_ + b_ * .5) * (1 - 2 * y[..., None])) * r * .9, np.tile(n_, (2, 2, 1)), y, x * 2 - 1, 'spine')
 # ================================================================ coat of the solid parts
 def m_leg(A, N, q, P): return smooth(.82, .75, A[:, 1]) * (np.abs(A[:, 2]) < .9), ramp(['#24143a', '#3a2156', '#5d3a80', '#9a62b4', '#e08fc0'], (A[:, 1] - .05) / .62), .02
 def m_hoof(A, N, q, P): return smooth(.098, .086, A[:, 1] - .12 * np.clip(-(A[:, 2] - np.where(A[:, 2] > 0, .50, -.76)), -.1, .1)) * (A[:, 1] < .2), '#1b1030', 0.

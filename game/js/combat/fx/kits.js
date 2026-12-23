@@ -91,7 +91,7 @@ const MAKE = {
     k.mote = { tile: [T.zig, T.spark, T.zig + 1], life: [0.12, 0.3], size: [0.09, 0.22], speed: [0.2, 1.2], add: 0.95, a: c('main', 2), b: c('hot', 1.9), fade: 0.02 };
     k.chunk = { geo: 'bolt', shape: 'sphere', lift: 1, size: [0.18, 0.34], speed: [4, 8], g: -7, life: [0.35, 0.7], spin: [6, 16], a: c('main', 1.3), b: c('hot', 1.4), emit: 0.8, face: false };
     k.grow = null; k.wall = { st: 7, a: c('main', 1.5), b: c('hot', 1.5), add: 0.55, curl: 0, lean: 0.05, height: 1.1 }; k.dome = { st: 7, a: c('main', 1.5), b: c('hot', 1.5), add: 0.55 };
-    k.ghost = [c('deep', 0.9), c('main', 1.5)]; k.line = { st: 7, w: 0.2, a: c('main', 1.5), b: c('hot', 2), add: 0.35, amp: 0.34, taper: 0, grow: 0.12, tail: 1 }; k.line2 = { st: 7, w: 0.1, a: c('acc', 1.6), b: c('hot', 1.8), add: 0.9, amp: 0.5, taper: 0, grow: 0.12, tail: 1 };
+    k.ghost = [c('deep', 0.9), c('main', 1.5)]; k.line = { st: 7, w: 0.27, a: c('main', 1.15), b: c('hot', 1.6), add: 0.35, amp: 0.34, taper: 0, grow: 0.12, tail: 1 }; k.line2 = { st: 7, w: 0.1, a: c('acc', 1.6), b: c('hot', 1.8), add: 0.9, amp: 0.5, taper: 0, grow: 0.12, tail: 1 };
     k.hoop = { tile: S.electric, a: c('main', 1.3), b: c('hot', 1.6), add: 0.3, spin: 5 }; k.mark = { code: S.scorch, a: [0.02, 0.016, 0.03], b: c('main', 2), alpha: 0.7, add: 0.9 }; k.body = 0.7;
   },
   fairy(k) { const c = k.c;

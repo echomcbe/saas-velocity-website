@@ -4,7 +4,7 @@ import json
 K = None; LINES, SPOTS = [], []
 def init(seed): 
     global K
-    K = Kit(sum(map(ord, seed))); K.eye_rough = .32; LINES.clear(); SPOTS.clear(); return K
+    K = Kit(sum(map(ord, seed))); K.eye_rough = .85; LINES.clear(); SPOTS.clear(); return K
 # ================= building blocks
 def fin(pts, wid, bone, mat=7, flat=.16, up=(0, 0, 1), mirror=True, n=26, seg=12): K.parts.append((flatten(sweep(pts, np.array(wid, float), n=n, seg=seg, up=up), flat), mat, bone, mirror))
 def lick(p, d, L_, w, bone, nrm, mirror=True, b=1., mat=3, flat=.30, n=20): d = unit(d); s_ = unit(np.cross(nrm, d)) * b * L_; fin([p - d * w * .5, p + d * L_ * .28 + s_ * .09, p + d * L_ * .64 - s_ * .06, p + d * L_ + s_ * .10], [w * .55, w, w * .66, .003], bone, mat, flat, tuple(nrm), mirror, n)

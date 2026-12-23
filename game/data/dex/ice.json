@@ -133,11 +133,11 @@
   ],
   "time": "day",
   "temper": "calm",
-  "story": "Glaciers pick up stones and carry them for thousands of years without caring where they end up. The one on Morainoth's back is fussier. It gathers whatever has been left out in the cold of Frostmantle: a cart wheel, a sledge, once a whole sleeping dog. Every spring the mammoth walks down to the edge of the plains to give these things back, and stands swaying while people pretend not to cry. There is one small red boot that nobody has claimed, and it will keep coming until somebody does.",
+  "story": "Glaciers pick up stones and carry them for thousands of years without caring where they end up. The one on Morainoth's back is fussier. It gathers whatever has been left out in the cold of Frostmantle: a cart wheel, a sledge, once a whole sleeping dog. Every spring the ice breaks open, and the mammoth walks down to the edge of the plains to give these things back, and stands swaying while people pretend not to cry. There is one small light deep in the ice that nobody has claimed, and it will keep coming until somebody does.",
   "personality": "It touches everything with the tip of its trunk before it trusts it, and says goodbye the same way. It is never in a hurry, but it is also never late.",
   "motion": "It walks with a slow roll, swinging its curtain of fur, and tests the snow with one foot before giving it weight. Idle, it sweeps snow aside with its tusks to look for grass; to attack it lowers its head, scoops with the ring of its tusks and heaves.",
   "ring": {
-   "look": "Two tusks of blue ice curved round until they cross, with a strip of dark wool and a tiny red boot frozen inside.",
+   "look": "Two tusks of blue ice curved round until they cross, with a small steady light frozen inside.",
    "motif": "two tusks forming one great ring"
   },
   "colors": [
@@ -244,7 +244,7 @@
    },
    {
     "name": "Morainoth",
-    "look": "A dark blue-brown mammoth with a glacier along its back, a curtain of icicle fur, and two tusks of blue ice that meet in one great ring."
+    "look": "A deep blue mammoth whose back breaks open into a glacier with a lit heart, a curtain of violet wool frozen to icicles, and two tusks of blue ice that meet in one great ring."
    }
   ]
  },

@@ -155,8 +155,7 @@ for j, (a, R_o, hi, q_, r) in enumerate(((20, .86, .62, .86, .070), (80, .80, .7
 for i in range(NST - 1):
     (c0, r0), (c1, r1) = STEP[i], STEP[i + 1]; m_ = (c0 + c1) / 2 + ay * (.10 + .5 * np.linalg.norm(c1 - c0)); w = lerp(.019, .008, i / (NST - 2)); K.hard2([c0 + ay * r0 * .02, c0 * .72 + m_ * .28 + ay * .035, m_, c1 * .72 + m_ * .28 + ay * .035, c1 + ay * r1 * .05], np.array([1.3, .9, .7, .9, 1.5]) * w, 'stream', f'orb{i}', False, n=16, seg=7)
 B('perch', 'root', [0, 0, 0])
-def ground(c, r0, r1, rows=9, m=64): rr, a = np.meshgrid(np.linspace(0, 1, rows) ** .85, np.arange(m) / m * 2 * PI, indexing='ij'); e_ = 1 + .30 * (noise3(np.c_[np.cos(a[0]), np.sin(a[0]), 0 * a[0] + 2], 2.8, 3) - .5) * 2; v = np.stack([c[0] + rr * r0 * e_ * np.cos(a), .0065 - .010 * rr ** 6, c[2] + rr * r1 * e_ * np.sin(a)], -1).reshape(-1, 3); f = np.array([x for i in range(rows - 1) for j in range(m) for k in [(j + 1) % m] for x in ([i * m + j, i * m + k, (i + 1) * m + j], [i * m + k, (i + 1) * m + k, (i + 1) * m + j])]); g = np.cross(v[f[5, 1]] - v[f[5, 0]], v[f[5, 2]] - v[f[5, 0]]); f = f if g[1] > 0 else f[:, ::-1]; K.parts.append(((v, f, np.c_[rr.ravel() * .9995 + 2 * K.T('scorch'), a.ravel() / (2 * PI)]), 8, 'perch', False))
-ground(V(0, 0, -.04), .74, 1.46)
+GC, GR = V(0, 0, -.04), (.98, 1.72)
 # the small anchor on the last stair
 AC_, ar = STEP[-1][0] + ay * .008, .105; fx = unit(V(1, 0, -.55)); PT = lambda x, y: AC_ + (fx * x + ay * y) * ar
 K.hard2([PT(-.02, .10), PT(.0, .7), PT(.02, 1.30)], [.0088, .0078, .0070], 'gold', f'orb{NST - 1}', False, n=10, seg=8); K.hard2([PT(-.62, .62), PT(-.46, .30), PT(-.02, .06), PT(.44, .30), PT(.60, .62)], [.0020, .0080, .0105, .0080, .0020], 'gold', f'orb{NST - 1}', False, n=22, seg=8)
@@ -205,6 +204,17 @@ def paint(P, N):
 K.coat('#3a2022', '#3a2022', '#3a2022')
 K.pose = dict(chest=[0, .05, 0], neck=[-.03, .12, 0], head=[.05, .16, .03], staR=[.05, .02, -.05], stbR=[.0, .0, -.02], staL=[-.05, .0, .09], stbL=[.02, .04, .04], tail0=[0, -.12, 0], tail1=[0, -.22, 0], palpR=[.0, .1, 0], palpL=[.12, .0, 0])
 K.h, K.hp = (lambda x, y, z: HC + V(x, y, z) * H), (lambda P: (P - HC) / H); K.hc, K.H = HC + V(0, .17, .03), .74      # the portrait takes in the eyes on their stalks
+def ground_card(bn, bi, one, S=640, m=9):
+    """The ground answers: a flat card with a soft edge, so it lies in the floor instead of on it. Picture only: the game hides the bone perch."""
+    x, z = np.meshgrid(np.linspace(-1, 1, S), np.linspace(-1, 1, S)); P = np.stack([GC[0] + x * GR[0], 0 * x, GC[2] + z * GR[1]], -1).reshape(-1, 3); r = np.hypot(x, z).ravel(); n = noise3(P, 3.0, 4) - .5; c, _, _, e = p_scorch(None, np.clip(r * 1.05, 0, 1), 0 * r, P, P); a = smooth(.96, .42, r + .55 * n) * .94; g = np.linspace(-1, 1, m); gx, gz = np.meshgrid(g, g); v = np.stack([GC[0] + gx * GR[0], 0 * gx + .004, GC[2] + gz * GR[1]], -1).reshape(-1, 3)
+    f = np.array([t for i in range(m - 1) for j in range(m - 1) for o in [i * m + j] for t in ([o, o + m, o + 1], [o + 1, o + m, o + m + 1])]); uv = np.stack([(gx + 1) / 2, (gz + 1) / 2], -1).reshape(-1, 2); q = lambda z_: (np.clip(z_, 0, 1).reshape(S, S, -1) * 255 + .5).astype(np.uint8); return dict(name='steam_ground', v=v, n=np.tile(V(0, 1, 0), (len(v), 1)), uv=uv, f=f, w=one(len(v), 'perch'), color=Image.fromarray(q(np.c_[srgb(c), a]), 'RGBA'), emit=Image.fromarray(q(srgb(e * a[:, None]))), rough=.9, double=False)
+import kit as kit_, struct, json; K.extra = [ground_card]; _wg = kit_.write_glb
+def write_glb(path, bones, parts, *a, **k):
+    bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + [g(bn, bi, one) for g in K.extra], *a, **k); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
+    for m in j['materials']:
+        if m['name'][:5] == 'steam': m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
+    j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
+kit_.write_glb = write_glb
 from wonder import wonder
 wonder(K, shed=[lambda A, N, q, P: (smooth(.16, .08, np.linalg.norm(P - TOPC, axis=1)), 0, 0)], into='smoke', trace='light', power=tuple(TOPC + V(0, .08, 0)), reach=.32)      # smoke stands above the crater, he leaves a shining trail like every snail
 K.alive = .10; K.save(tris=33000)

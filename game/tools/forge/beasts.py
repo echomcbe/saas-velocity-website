@@ -2,7 +2,7 @@
 beasts.py name out.glb [tex]   fire water ice earth leaf magic sky electric fairy"""
 from kit import *
 name, out, tex = sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 1024
-K = Kit(sum(map(ord, name))); K.eye_rough = .32; X = hexc; LINES, SPOTS = [], []; FUR = name in ('fire', 'ice', 'leaf', 'fairy')
+K = Kit(sum(map(ord, name))); K.eye_rough = .85; X = hexc; LINES, SPOTS = [], []; FUR = name in ('fire', 'ice', 'leaf', 'fairy')
 # body, back, front and muzzle, feet, hard parts, their tips, glow, energy ramp root to tip
 PAL = dict(
     fire=('#2c1b22', '#110b10', '#7c2418', '#0d090c', '#e8b45a', '#fff0b8', '#ff4a00', ('#ffc21a', '#ff7a00', '#e62a00', '#7a0608')),

@@ -119,7 +119,7 @@ class Hero(Kit):
             for m in (1, -1): VV.append(p * V(m, 1, 1)); NN.append(nn * V(m, 1, 1)); UU.append(uv); FF.append((g if m > 0 else g[:, ::-1]) + n); n += len(p)
             y, x = np.mgrid[0:S, 0:S] / (S - 1); c_, m_ = eye_paint((x - .5) * 3, (.5 - y) * 2.2, e['shape'], **(e['paint'] or {})); cols.append(c_); ems.append(m_)
         C, E = np.concatenate(cols), np.concatenate(ems); col = Image.fromarray((np.dstack([srgb(C[..., :3]), C[..., 3:]]).clip(0, 1) * 255 + .5).astype(np.uint8), 'RGBA'); em = Image.fromarray((srgb(E) * 255 + .5).astype(np.uint8))
-        return dict(name='eye', v=np.vstack(VV), n=np.vstack(NN), uv=np.vstack(UU), f=np.vstack(FF), w=one(n, 'head'), color=col, emit=em, rough=.35)
+        return dict(name='eye', v=np.vstack(VV), n=np.vstack(NN), uv=np.vstack(UU), f=np.vstack(FF), w=one(n, 'head'), color=col, emit=em, rough=.85)
     def done(s, out, tex, skin, hard, sheet=None, res=.0066, tris=88000, head_tex=2.8):
         if os.environ.get('DRAFT'): res, tris = .0092, 44000
         s.eyes = [1] if s.dec else []; s.finish(out, skin, hard, sheet, {}, tex, res=res, tris=tris, head_tex=head_tex); json.dump(dict(H=float(s.H), hc=[float(q) for q in s.hc]), open(out + '.json', 'w'))

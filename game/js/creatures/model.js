@@ -67,7 +67,7 @@ const DEEP = `vec2 eyO=vec2(0.); { vec2 e0=dFdx(vMapUv),e1=dFdy(vMapUv); vec3 q0
  vec2 eC=vec2((vMapUv.x-.5)*3.,(.5-fract(vMapUv.y*uRows))*2.2); float eM=1.-smoothstep(.45,1.,length(eC/vec2(1.25,.72))); float hand=dot(cross(eT,eB),eN)<0.?1.:-1.;
  eyO=-vec2(dot(eT,eV),dot(eB,eV)*1.364/uRows)/eF*.045; eyO-=vec2(uGaze.x*hand,-uGaze.y*1.364/uRows)*.022; eyO*=eM; }`;
 function dress(src, u, eye) {
-  const m = src.clone(); m.userData = { ...src.userData }; if (m.isMeshStandardMaterial) { m.envMapIntensity = eye ? 1 : 0.9; }
+  const m = src.clone(); m.userData = { ...src.userData }; if (m.isMeshStandardMaterial) { m.envMapIntensity = eye ? 0.45 : 0.9; if (eye) m.roughness = Math.max(m.roughness, 0.85); } // the light in the eye is painted; a glossy surface on top looks like plastic
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCr;').replace('#include <skinning_vertex>', '#include <skinning_vertex>\nvCr=transformed;');
     let f = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + (eye ? EYE : '')); let gone = `float crE=0.; if(uGone.a>.001){ float crQ=crN(vCr*uFade.x)*.65+crN(vCr*uFade.x*2.7)*.35; float crD=crQ-uGone.a*1.12+.06; if(crD<0.) discard; crE=1.-smoothstep(0.,.10,crD); }`;

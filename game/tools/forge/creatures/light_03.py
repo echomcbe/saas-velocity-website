@@ -70,7 +70,7 @@ class Cock(Beast):
         W = PROF[prof](t) * w; G = np.stack([C + Q * (W * x)[:, None] for x in Xs]); O = np.stack([off + lift * t ** 1.6 + camber * W * (1 - x * x) - .014 * (1 - smooth(0, .30, t)) for x in Xs]); s.hugs.append((G, O, t, Xs, pal, bone, mirror, s.base))
     def puff(s, p, d, n, L_, w, pal, bone, off=.004, lift=.02, camber=.30, mirror=True, m=6, lobes=1.5):
         """A little cloud that lies on the body: three round lobes at its end, swollen, so light can come out from under it."""
-        t = np.linspace(0, 1, m) ** .85; Xs = np.array([-1, -.92, -.80, -.64, -.48, -.38, -.333, -.27, -.14, 0, .14, .27, .333, .38, .48, .64, .80, .92, 1]); n = unit(n); d = unit(V(*d) - n * np.dot(V(*d), n)); q = np.cross(d, n); lb = np.abs(np.cos(lobes * PI * Xs)); G = []; O = []
+        t = np.linspace(0, 1, m) ** .85; Xs = np.array([-1, -.86, -.62, -.42, -.333, -.22, 0, .22, .333, .42, .62, .86, 1]); n = unit(n); d = unit(V(*d) - n * np.dot(V(*d), n)); q = np.cross(d, n); lb = np.abs(np.cos(lobes * PI * Xs)); G = []; O = []
         for x, l_ in zip(Xs, lb): e_ = .52 + .30 * (1 - abs(x) ** 3.2) + .17 * l_ ** .50 * (1 - .25 * abs(x)); G.append(np.asarray(p, float) + d * (t * L_ * e_)[:, None] + q * (w * x * (.62 + .38 * smooth(0, .5, t)))[:, None]); O.append(off + lift * t ** 1.5 + camber * w * (1 - x * x) ** .8 * np.sin(PI * np.clip(t * .80 + .12, 0, 1)) + .22 * w * l_ * smooth(.30, .75, t) * smooth(1.05, .8, t) - .014 * (1 - smooth(0, .30, t)))
         s.hugs.append((np.stack(G), np.stack(O), t, Xs, pal, bone, mirror, s.base))
     def lay(s):
@@ -98,7 +98,7 @@ pal('cl1', ['#c25aa4', '#ee94b8', '#ffc6c0', '#ffe4cc'], lit=('#ffd68a', .20, .3
 pal('clg', ['#ff8a2c', '#ffab4c', '#ffcf94', '#ffc0b4', '#ee94b4'], glow=(.60, .05)); pal('hz', ['#ffc476', '#ff9a78', '#ee6c9c', '#a452c0', '#5a44b8'], lit=('#ffe2a0', .26, .55), glow=(.25, 0.))
 pal('cap0', ['#ffb26c', '#ffd392', '#fff0c8'], shaft=('#ffffff', .15), glow=(0., .14)); pal('cap1', ['#ff935c', '#ffbd84', '#ffe6bc'], under=.12, shaft=('#fff2d0', .15), glow=(0., .12)); pal('cap2', ['#ec5a78', '#ff8a72', '#ffbe8a'], under=.18, shaft=('#ffdca8', .15), glow=(0., .08)); pal('cap3', ['#9a48b4', '#dc5e9c', '#ff9688'], under=.20, shaft=('#ffc09a', .15), glow=(0., .06)); pal('cap4', ['#3c2c9c', '#6a42bc', '#b454b4', '#f87e92'], under=.20, shaft=('#ffa694', .15), lit=('#ffc08a', .22, .20))
 pal('prim', ['#ffd6a0', '#ff9c76', '#ea5e98', '#9a4cc4', '#4a38b0'], under=.12, rib='#fff0d0', lit=('#fff0b0', .22, .95)); pal('sec', ['#ffe0b8', '#ffb688', '#f27a98', '#b85ac0'], under=.15, rib='#fff0d0', lit=('#ffe49a', .20, .75)); pal('gcov', ['#e8649c', '#ff968a', '#ffc894', '#ffe8c0'], glow=(.10, .16), lit=('#fff2c0', .22, .55)); pal('mcov', ['#c268cc', '#f090bc', '#ffc4b8', '#ffe6d0'], glow=(.10, .14), lit=('#ffe0a0', .22, .45))
-pal('hour', ['#fff8da', '#ffe684', '#ffc052', '#ff8f5a', '#ee5e8c', '#a450c2', '#5038b4', '#201c70', '#141350'], rib='#fff2c0', glow=(.72, .0), stars=(.60, .72, .085)); pal('hour2', ['#fffbe2', '#ffe68a', '#ffc258', '#ff9460', '#f0689a', '#b85cc8'], rib='#fff6d0', glow=(.75, .10)); pal('cor', ['#fff8d8', '#ffeea0', '#ffd660', '#ffb046'], glow=(.62, .40)); pal('sun', ['#ffffff', '#fffce6', '#fff0a6', '#ffd652', '#ffae30', '#ff8a34', '#f8683c'], glow=(.95, .30))
+pal('hour', ['#fff8da', '#ffe684', '#ffc052', '#ff8f5a', '#ee5e8c', '#a450c2', '#5038b4', '#201c70', '#141350'], rib='#fff2c0', glow=(.72, .0), stars=(.60, .72, .085)); pal('hour2', ['#fffbe2', '#ffe68a', '#ffc258', '#ff9460', '#f0689a', '#b85cc8'], rib='#fff6d0', glow=(.75, .10)); pal('cor', ['#fff8d8', '#ffeea0', '#ffd660', '#ffb046'], glow=(.62, .40)); pal('sun', ['#ffffff', '#fffce6', '#fff0a6', '#ffde6a', '#ffc648', '#ffb040', '#ff9c4a'], glow=(1., .42))
 pal('crown', ['#ff9a1e', '#ffb32c', '#ffcf4e', '#ffe88e', '#fffbe0'], glow=(.42, .85)); pal('brow', ['#ff8a5a', '#ffae62', '#ffd684', '#fff2c8'], shaft=('#ffffff', .2), glow=(.05, .40), lit=('#fff8dc', .22, .30)); pal('bt', ['#6a48c0', '#b468c8', '#f59ab0', '#ffd6b0'], under=.12, lit=('#ffd890', .22, .30))
 pal('beak', ['#ffb45e', '#ffdf9c', '#fff6dc', '#ffcb7a'], rough=.42); pal('claw', ['#ffb83c', '#ffe08a', '#fffbe0'], rough=.40, glow=(.12, .40)); pal('moon', ['#dfe4ff', '#f6f8ff', '#dfe4ff'], rough=.6, glow=(.50, .50))
 
@@ -158,7 +158,7 @@ for i, (L_, dy, dx, w) in enumerate(((1., 0., 0., .0230), (.80, .058, -.016, .02
 # ------------------------------------------------------------------ the tail is the sunrise: half a sun, three rings of rays, the last stars at the outer ends
 SC, SR = V(0, 1.180, -.500), .300; Ud = unit(V(0, 1., -.30)); UD = Ud; Bk = unit(np.cross(X_, Ud)); Bk = Bk * -np.sign(Bk[2])
 def ball(c_, r, pl, bone, n=26, m=40):
-    la, lo = np.linspace(0, PI, n), np.linspace(0, 2 * PI, m); D = (np.cos(la)[:, None] * np.ones(m))[..., None] * V(0, 1, 0) + np.outer(np.sin(la), np.sin(lo))[..., None] * X_ + np.outer(np.sin(la), np.cos(lo))[..., None] * V(0, 0, 1); v = (c_ + D * r).reshape(-1, 3); f = np.array([t for i in range(n - 1) for j in range(m - 1) for t in ([i * m + j, (i + 1) * m + j, i * m + j + 1], [(i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1])]); q = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f if (q * (v[f[:, 0]] - c_)).sum() > 0 else f[:, ::-1]; K.parts.append(((v, f, np.c_[np.clip(np.hypot(np.clip(np.abs(np.arctan2(D[..., 0], D[..., 2])) - rad(28), 0, 9) / rad(72), (np.arcsin(np.clip(D[..., 1], -1, 1)) - rad(18)) / rad(62)).ravel(), 0, 1) * .9995 + 2 * K.T(pl), np.full(len(v), .5)]), 8, bone, False))
+    la, lo = np.linspace(0, PI, n), np.linspace(0, 2 * PI, m); D = (np.cos(la)[:, None] * np.ones(m))[..., None] * V(0, 1, 0) + np.outer(np.sin(la), np.sin(lo))[..., None] * X_ + np.outer(np.sin(la), np.cos(lo))[..., None] * V(0, 0, 1); v = (c_ + D * r).reshape(-1, 3); f = np.array([t for i in range(n - 1) for j in range(m - 1) for t in ([i * m + j, (i + 1) * m + j, i * m + j + 1], [(i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1])]); q = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f if (q * (v[f[:, 0]] - c_)).sum() > 0 else f[:, ::-1]; K.parts.append(((v, f, np.c_[np.clip(np.hypot(np.clip(np.abs(np.arctan2(D[..., 0], D[..., 2])) - rad(28), 0, 9) / rad(72), (np.arcsin(np.clip(D[..., 1], -1, 1)) - rad(40)) / rad(62)).ravel(), 0, 1) * .9995 + 2 * K.T(pl), np.full(len(v), .5)]), 8, bone, False))
 ball(SC, SR, 'sun', 'tail1', 22, 40)
 def beam(phi, r0, L_, droop, back_, off=0.):
     """Path of one ray: straight out of the sun, only at the end it gives a little under its own weight."""
@@ -198,11 +198,11 @@ for i, (dz, L_) in enumerate(((-.02, .32), (.05, .28), (.11, .24))):   # under t
 # ------------------------------------------------------------------ legs: clouds on the thigh, then lances down to the toes, and a flared boot
 AX = catmull([LEG[0] + V(.01, .02, 0), LEG[1], LEG[2] + V(0, .010, 0), lerp(LEG[2], LEG[3], .80)], 60); AT = unit3(np.gradient(AX, axis=0))
 for i in range(14):
-    t = .07 + .91 * i / 13; o = AX[int(t * 59)]; T = AT[int(t * 59)]; s0 = unit(V(1, 0, 0) - T * T[0]); s1 = np.cross(T, s0); r = float(np.interp(t, [0, .33, .55, .68, 1], [.13, .098, .060, .046, .038])); k = max(7, int(2 * PI * r / lerp(.092, .044, smooth(.3, .6, t))))
+    t = .07 + .91 * i / 13; o = AX[int(t * 59)]; T = AT[int(t * 59)]; s0 = unit(V(1, 0, 0) - T * T[0]); s1 = np.cross(T, s0); r = float(np.interp(t, [0, .33, .55, .68, 1], [.13, .098, .060, .046, .038])); k = max(7, int(2 * PI * r / lerp(.074, .044, smooth(.3, .6, t))))
     for j in range(k):
         a = 2 * PI * (j + .5 * (i % 2)) / k; p, n = K.hit(o, s0 * np.cos(a) + s1 * np.sin(a), .25); bo = 'baR' if t < .33 else 'bbR' if t < .67 else 'bcR'
         if field(TRUNK, p[None])[0] < .012 or np.linalg.norm(p - o) > r * 1.9 or p[0] < .012: continue
-        if t < .42: K.hug(p, T + V(0, -.3, 0), n, .155, .060, 'cl2' if n[2] > -.2 else 'cl3', bo, 'cloud', .004, .020, .34, m=7, nx=5)
+        if t < .42: K.hug(p, T + V(0, -.3, 0), n, .130, .047, 'cl1' if t < .16 else 'cl2' if n[2] > -.2 else 'cl3', bo, 'cloud', .004 + .003 * (j % 2), .024, .36, m=7, nx=5)
         else: K.hug(p, T + V(0, -.2, -.15), n, lerp(.130, .110, t), lerp(.030, .022, t), 'cl3' if t < .55 else 'bt', bo, 'lance', .004, .026, .30, m=7, nx=5)
 for i in range(11): a = 2 * PI * i / 11; d = V(np.sin(a), 0, np.cos(a)); K.quill(LEG[3] + V(0, .125, -.004) + d * .026, d * (.55 + .25 * max(0, -np.cos(a))) + V(0, -.80, 0), d + V(0, .4, 0), .135 + .05 * max(0, -np.cos(a)), .027, 'bt', 'bcR', 'lance', bend=.10, camber=.35, m=9, nx=5)
 for i in range(3): K.quill(LEG[2] + V(.010 * (i - 1), .02 - .02 * i, -.030), V(.16 * (i - 1), -.55 - .2 * i, -.75), V(0, .7, -.7), .230 - .03 * i, .028, 'bt', 'bcR', 'lance', bend=-.06, camber=.35, m=10, nx=5)   # hock
@@ -260,9 +260,9 @@ def clearpart(name, G, u, w_, out, bone, pic, mirror, rough, one):
     C, al, E = pic(); return dict(name=name, v=v, n=nn, uv=uv, f=f, w=W, color=Image.fromarray((np.dstack([srgb(C.clip(0, 1)), al]) * 255 + .5).astype(np.uint8), 'RGBA'), emit=Image.fromarray((srgb(E.clip(0, 1)) * 255 + .5).astype(np.uint8)), rough=rough, double=True)
 # ------------------------------------------------------------------ the world answers: where his claw touches the ground a small fan of light opens
 FX, FZ, FR = LEG[3][0], LEG[3][2] - .06, .80
-B('perch', 'root', [0, 0, 0]); pal('fan', ['#ffffff', '#fff3b8', '#ffd766', '#ffab58', '#f47c8c', '#c86cc4'], glow=(1., .30))
+B('perch', 'root', [0, 0, 0]); pal('fan', ['#ffffff', '#fff6cc', '#ffe68c', '#ffd36a', '#ffc27a'], glow=(1., .55))
 for j in range(-7, 8):   # fine tapering rays that lie on the ground: they end in points, so nothing has to be cut off
-    a = j * rad(13.5); L_ = (.60 if j % 2 == 0 else .38) * (1 - .035 * abs(j)); d_ = V(np.sin(a), 0, np.cos(a)); q_ = V(np.cos(a), 0, -np.sin(a)); t_ = np.linspace(0, 1, 9)[:, None]
+    a = j * rad(13.5); L_ = (.50 if j % 2 == 0 else .32) * (1 - .035 * abs(j)); d_ = V(np.sin(a), 0, np.cos(a)); q_ = V(np.cos(a), 0, -np.sin(a)); t_ = np.linspace(0, 1, 9)[:, None]
     flame(V(FX, .006, FZ) + d_ * (.05 + L_ * t_) + q_ * (.018 * np.sign(j) * t_ ** 2), .0150 if j % 2 == 0 else .0095, .0030, 'fan', 'perch', side=V(0, 1, 0), m=9, seg=6)
 def trim(q, lim=.03):
     """Leave out the faces where the picture is empty, so an invisible sheet cannot lie on the floor."""
@@ -303,6 +303,6 @@ P_ = dict(chest=[-.02, .04, 0], neck=[-.02, .10, 0], neck1=[.0, .10, 0], head=[.
 for s_, a_ in (('R', (-.030,)), ('L', (.225, .285, .70))):
     for n_, v_ in zip(('ba', 'bb', 'bc', 'bd'), step(*a_)): P_[n_ + s_] = [v_, 0, 0]
 K.alive = .04; K.pose = P_
-from wonder import wonder   # morning clouds drift through his flanks and thighs, the outer ends of the rays go out as stars, his steps leave light, and his power lives in the sun
-wonder(K, sky='clouds', window=['cl2', 'cl3'], colors=['#3a2f96', '#e07ab8', '#ffd9b0'], shed=[('hour', .6)], into='stars', flow=[('brow', .2), ('crown', .3)], trace='light', power='sun', reach=.45)
+from wonder import wonder   # the outer ends of the rays go out as stars, his steps leave light, and his power lives in the sun
+wonder(K, shed=[('hour', .6)], into='stars', flow=[('brow', .2), ('crown', .3)], trace='light', power='sun', reach=.45)
 K.save(res=.0062, tris=33000, head_tex=2.0)

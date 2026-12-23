@@ -175,7 +175,7 @@ def clears(bi, one):
         d = unit(V(*d)); t = np.linspace(0, 1, 10); P = MC + V(0, .02, 0) + d * (GR * .70 + t * L_)[:, None]; q = unit(V(0, 1, 0) - d * d[1])
         for q_ in (q,): Xs = np.linspace(-1, 1, 5); G = np.stack([P + q_ * (lerp(.040, w1, t) * x_)[:, None] for x_ in Xs]); bs.append(clearpart('beam', G, (1 - Xs) / 2, t, np.cross(q_, d), 'orb0', beampic if not bs else (lambda: (np.zeros((2, 2, 3)), np.zeros((2, 2)), np.zeros((2, 2, 3)))), False, .9, one))
     k = np.cumsum([0] + [len(q['v']) for q in bs]); bm = dict(bs[0]); bm.update({n: np.vstack([q[n] for q in bs]) for n in ('v', 'n', 'uv', 'w')}); bm['f'] = np.vstack([q['f'] + k[i] for i, q in enumerate(bs)]); gx = np.linspace(-1, 1, 41); G = np.stack([np.stack([np.full(41, x_ * .92), np.full(41, GY), gx * .92], 1) for x_ in gx])
-    return [trim(clearpart('ground', G, (gx + 1) / 2, (gx + 1) / 2, V(0, 1, 0), 'perch', groundpic, False, .9, one)), bm, clearpart('glass', GC + D * GR, la / PI, lo / (2 * PI), D, 'orb0', glasspic, False, .10, one)] + [clearpart(nm, G_, (1 - x_) / 2, t_, n_, bn, wingpic, True, .5, one) for nm, bn, G_, t_, x_, n_ in WINGS]
+    return [bm, clearpart('glass', GC + D * GR, la / PI, lo / (2 * PI), D, 'orb0', glasspic, False, .10, one)] + [clearpart(nm, G_, (1 - x_) / 2, t_, n_, bn, wingpic, True, .5, one) for nm, bn, G_, t_, x_, n_ in WINGS]
 B('perch', 'root', [0, 0, 0]); K.clears = clears; _wg = kit.write_glb
 def write_glb(path, bones, parts, quality=90):
     bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + clears(bi, one), quality); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
@@ -196,9 +196,9 @@ def _skin(P, N):
     for L_ in LEG.values():
         L_ = [V(*w) for w in L_]; t1, d1 = kit.seg_d(A, L_[1], L_[2]); t2, d2 = kit.seg_d(A, L_[2], L_[3]); t0, d0 = kit.seg_d(A, L_[0], L_[1]); on = smooth(.034, .026, np.minimum(np.minimum(d0 + .004, d1), d2)) * smooth(.3, .6, np.where(d0 < np.minimum(d1, d2), t0, 1.)); u = np.where(d2 < d1, .55 + .45 * t2, .55 * t1); c_ = mix(c_, ramp(['#1a5670', '#4a8a84', '#eab85a', '#ffe9a0'], u), on); onm = np.maximum(onm, on)
         for j, wd in ((1, .0290), (2, .0205)): c_ = mix(c_, X('#ffe28a'), .9 * smooth(1.12, .95, np.linalg.norm(A - L_[j], axis=1) / wd))
-    # its question also runs through the body: lines of light from the breast to the lamp, short, short, long, and the belly is lit from inside
-    bd = (1 - hd) * (1 - onm); r_ = np.hypot(A[:, 0], A[:, 1] - 1.765); k_ = np.arctan2(A[:, 0], 1.765 - A[:, 1]) / .46; dl = np.abs(k_ - np.round(k_)) * .46 * r_; ph = (-P[:, 2] / .215 + .37 * np.round(k_)) % 1; das = np.maximum.reduce([smooth(l_ / 2 + .025, l_ / 2 - .015, np.abs(ph - m_)) for m_, l_ in ((.09, .10), (.28, .10), (.62, .36))]); gl = smooth(.0078, .0040, dl) * das * bd; hl = np.exp(-(dl / .020) ** 2) * das * bd * (1 - gl); be = smooth(.10, .95, -N[:, 1]) * bd
-    c_ = mix(c_, X('#f0b04a'), .62 * be); em = em + X('#ffab34') * (.34 * be)[:, None]; c_ = mix(c_, X('#ffcf62'), .40 * hl); em = em + X('#ffc24a') * (.22 * hl)[:, None]; c_ = mix(c_, X('#fff2b4'), gl); em = em + X('#ffe48a') * (.90 * gl)[:, None]
+    # the light also runs through the body: three fine lines on each side that swell and fade away, and the belly is lit from inside
+    bd = (1 - hd) * (1 - np.clip(onm * 1.4, 0, 1)); r_ = np.hypot(A[:, 0], A[:, 1] - 1.765); k_ = np.arctan2(A[:, 0], 1.765 - A[:, 1]) / .46; kn = np.round(k_); dl = np.abs(k_ - kn) * .46 * r_; zc = (-P[:, 2] + .10 - .03 * kn) / (.22 - .02 * kn); sw = np.clip(1 - zc ** 2, 0, 1) * (kn >= 1) * (kn <= 4); gl = smooth(1.25, .75, dl / (.0062 * sw + 1e-5)) * bd * (sw > .02); hl = np.exp(-(dl / .022) ** 2) * sw * bd * (1 - gl); be = smooth(.10, .95, -N[:, 1]) * bd
+    c_ = mix(c_, X('#f0b04a'), .62 * be); em = em + X('#ffab34') * (.34 * be)[:, None]; c_ = mix(c_, X('#ffcf62'), .40 * hl); em = em + X('#ffc24a') * (.22 * hl)[:, None]; c_ = mix(c_, X('#fff2b4'), gl); em = em + X('#ffe48a') * (.80 * gl)[:, None]
     return c_, hm, ro, em + X('#e8e86a') * (lit(P, N) * .40)[:, None] * (.25 + c_)
 BODY = lambda u: ramp(['#0d2846', '#154560', '#24707a', '#7f9a62', '#eab04a', '#ffcf5a', '#ffe9a0'], np.clip(u, 0, 1))
 def _hard(k, P, sv, N, ed):

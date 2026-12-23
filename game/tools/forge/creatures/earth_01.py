@@ -70,7 +70,7 @@ class Hill(Beast):
         c, h, r, e = super()._skin(P, N); A = abx(P); q = hq(P); hd = smooth(-.36, -.18, q[:, 2] + .25 * (noise3(A, 6., 2) - .5)); w = swirl(P, 2.6); w2 = swirl(P + 5, 6.5); v = np.clip(.72 * w + .28 * w2 + .10 * N[:, 1], 0, 1); cs = ramp(['#4d1a2c', '#b8430f', '#ff9417', '#ffc84a', '#fff3bf'], v); rim = np.exp(-((v - .40) / .035) ** 2); cs = mix(cs, X('#ffe9a0'), rim * .6); es = cs * (.16 + .85 * smooth(.30, .85, v) + .4 * rim)[:, None]
         g, gh = granite(P, N, 3); f1 = facet(A, 9., 21); f2 = facet(A, 22., 23); g = g * (1 + .30 * f1 + .16 * f2)[:, None]; l, i, _ = cracks(A, .150, 9, .5, .030); l = l * smooth(-.02, -.14, q[:, 2]); g = mix(g, X('#ffb640'), l); c0 = mix(g, c, np.clip(s.keep(A, N, q, P), 0, 1)); c = mix(cs, c0, hd); e = es * (1 - hd)[:, None] + X('#ff9a24') * (l * hd * 1.1)[:, None] + e * hd[:, None]
         no = np.linalg.norm((q - NO_) / V(.036, .024, .036), axis=1); gn = smooth(1.05, .80, no); c = mix(c, X('#0b0920'), gn); gi = smooth(.62, .15, no); c = mix(c, X('#ff9a24'), gi); e = e + X('#ff8a1c') * (gi * .8)[:, None]; dy = (P[:, 1] - s.my(P)) / s.H; on = smooth(MZ[0], MZ[0] + .04, q[:, 2]) * hd; ln = np.exp(-(dy / .0075) ** 2) * on; c = mix(c, X('#0c0a20'), ln * .8)
-        h = h * hd * .3 + (.010 * f1 + .004 * f2 + gh - .004 * l) * hd + .010 * (v - .5) * (1 - hd) - .006 * ln; return c, h, lerp(.45, .74, hd), e
+        h = h * hd * .3 + (.010 * f1 + .004 * f2 + gh - .004 * l) * hd + .010 * (v - .5) * (1 - hd) - .006 * ln; r = lerp(.45, .80, hd); c, h, r = ek.eyeskin(c, h, r, A, N, q, EO, ED, hd, .030, ('#141637', '#2c3270'), ('#3d468c', '#7480c0'), '#0b0a22', size=(.150, .115, .150), folds=(1.10, 1.36), reach=(1.45, 1.05)); return c, h, r, e
 GRN = ['#15173a', '#2b3068', '#4f5a9c', '#8f9cd2']; MOS = ['#33561a', '#6f9e24', '#b4d83e', '#ecff96']
 def granite(P, N, seed, tone=0.):
     A = abx(P); f1 = facet(A, 4.2, seed); w = noise3(P, 3.5, 3) - .5; sp = noise3(P, 62., 2) - .5; mc = smooth(.80, .86, noise3(P + 9, 46., 2)); v = np.clip(.47 + .42 * f1 + .50 * w + .16 * N[:, 1] + tone, 0, 1); c = ramp(GRN, v); return mix(c * (1 + .34 * sp)[:, None], X('#c3cdf2'), mc * .30), .0026 * sp
@@ -172,7 +172,7 @@ ek.pebbles(add, 26, R=(.62, 1.25), y=(.04, .75), size=(.016, .052), seed=12, col
 # ================================================================ colour that stays on the head, pose
 MK = [K.m_head('#7f8cc8', (0, -.10, .505), (.16, .12, .14), .5), K.m_head('#0f1030', tuple(EO), (.140, .105, .140), .8)]
 class _: pass
-K.keep = lambda A, N, q, P: smooth(1.1, .8, np.linalg.norm((q - V(*EO)) / V(.140, .100, .140), axis=1)) * .8 + smooth(1.12, .88, np.linalg.norm((q - V(0, -.11, .515)) / V(.16, .11, .12), axis=1)) * .40
+K.keep = lambda A, N, q, P: smooth(1.1, .8, np.linalg.norm((q - V(*EO)) / V(.140, .100, .140), axis=1)) * .35 + smooth(1.12, .88, np.linalg.norm((q - V(0, -.11, .515)) / V(.16, .11, .12), axis=1)) * .40
 K.coat('#262a5c', '#2f356e', '#4a5494', 'plain', .050, 1., tone=.14, rough=.7, mouthc='#5a1c10', marks=MK)
 def step(J, dz, dy=0., toe=0.):
     R = lambda p, d: V(0, d[1] * np.cos(p) - d[2] * np.sin(p), d[1] * np.sin(p) + d[2] * np.cos(p)); D = [J[i + 1] - J[i] for i in range(3)]; goal = J[3] - J[0] + V(0, dy, dz); fn = lambda q: np.r_[(R(q[0], D[0]) + R(q[0] + q[1], D[1]) + R(toe, D[2]) - goal)[1:] * 20, q * .02]; a, c = least_squares(fn, [0., .05]).x; return [a, 0, 0], [c, 0, 0], [toe - a - c, 0, 0]

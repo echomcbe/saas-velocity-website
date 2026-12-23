@@ -62,8 +62,8 @@ SH = dict(great=([0, .06, .25, .58, .80, .92, .975, 1], [.20, .42, .82, 1., .80,
 SH['flame'] = ([0, .14, .34, .58, .80, .93, 1], [.42, .88, 1., .70, .32, .12, .005]); SH['petal'] = ([0, .12, .36, .64, .84, .94, .985, 1], [.16, .42, .84, 1., .82, .56, .28, .02]); SH['leaf2'] = ([0, .10, .30, .52, .76, .92, 1], [.08, .50, .96, .96, .56, .18, .005]); SH['ray'] = ([0, .08, .5, 1], [.55, 1., .62, .01]); SH['wind'] = ([0, .12, .40, .75, 1], [.02, .55, 1., .60, .01]); K.SHAPES = dict(K.SHAPES, **SH)
 gl = lambda a, c, d: ph(a, c, d); P_ = K.pal
 P_('hoof', ['#10163a', '#3a4680', '#b9a98c', '#fff0cc'], rough=.45, glow=(0., .25)); P_('horn', ['#7d7690', '#d9c7a4', '#f4e9d0', '#ffffff'], rings=13, rough=.5)
-P_('mane', ['#f1e4d2', '#98a5dc', '#3c4a96', '#161e52'], rib='#c9d4f4', barbs=.25, rim='#7f8fd4', rimw=.07, rough=.7); P_('mane2', ['#5a68b0', '#27336c', '#121a48', '#0b1030'], rib='#7f8fd0', barbs=.25, rim='#5a6bb8', rimw=.07, rough=.7); P_('manel', ['#4a3a5c', '#b9a08a', '#f3e2bd', '#fffaf0'], rib='#fff6de', barbs=.2, rough=.7, glow=(0., gl(.0, .10, .35)))
-P_('ruff', ['#5a6aa4', '#bccae6', '#f5f1e8'], rib='#d8c598', barbs=.22, rough=.66); P_('ruff3', ['#1a245a', '#5a6cb0', '#c6d2ee', '#f6efe0'], rib='#d8c598', barbs=.22, rough=.66); P_('ruff2', ['#10163a', '#28336a', '#5b6cae', '#b8c5e4'], rib='#8fa0d0', barbs=.25, rough=.66); P_('beard', ['#aab6d8', '#eee6d6', '#ffffff'], rough=.7); P_('plume', ['#c9b48e', '#f5ead0', '#ffffff'], rough=.7)
+P_('mane', ['#f1e4d2', '#98a5dc', '#3c4a96', '#161e52'], rib='#c9d4f4', barbs=.25, rim='#7f8fd4', rimw=.07, rough=.7); P_('mane3', ['#0b1030', '#24306c', '#6f80c4', '#e6e4ea'], rib='#aebbe0', barbs=.25, rough=.7); P_('mane2', ['#5a68b0', '#27336c', '#121a48', '#0b1030'], rib='#7f8fd0', barbs=.25, rim='#5a6bb8', rimw=.07, rough=.7); P_('manel', ['#4a3a5c', '#b9a08a', '#f3e2bd', '#fffaf0'], rib='#fff6de', barbs=.2, rough=.7, glow=(0., gl(.0, .10, .35)))
+P_('ruff', ['#5a6aa4', '#bccae6', '#f5f1e8'], rib='#d8c598', barbs=.22, rough=.66); P_('ruff3', ['#1a245a', '#5a6cb0', '#c6d2ee', '#f6efe0'], rib='#d8c598', barbs=.22, rough=.66); P_('ruff2', ['#10163a', '#28336a', '#5b6cae', '#b8c5e4'], rib='#8fa0d0', barbs=.25, rough=.66); P_('beard', ['#3a4a90', '#9dabd8', '#f4efe6'], rough=.7); P_('plume', ['#c9b48e', '#f5ead0', '#ffffff'], rough=.7)
 P_('lip', ['#fff0c0', '#ffc46a', '#c08a78', '#e9e2ee'], rough=.7, glow=(gl(.35, .75, 1.), gl(.0, .04, .12))); P_('lip2', ['#d8925a', '#7a5a7c', '#7f8fc8', '#efe9dc'], rib='#e6dcc8', barbs=.2, rough=.7, glow=(gl(.1, .25, .4), 0.)); P_('deep', ['#05071c'], rough=.9); P_('vein', MOON); P_('throat', ['#4f5fa0', '#aebbe0', '#f4efe4'], rib='#e2d2a8', barbs=.2, rim='#ffffff', rimw=.08, rough=.66); P_('back', ['#0b1030', '#161f4e', '#2f3d80', '#6f80c0'], rib='#4a5ba6', rough=.6)
 for nm_ in ('night', 'nsec'): P_(nm_, ['#0a0e2a'], rough=.62)
 P_('cov', ['#0d1334', '#1c2658', '#46559a'], barbs=.3, rib='#7d8dc8', rim='#8c9dcc', rimw=.08, rough=.62); P_('cov2', ['#1c2658', '#4e5fa0', '#aebcdf'], barbs=.3, rib='#dfe4f2', rim='#e4e9f5', rimw=.08, rough=.62); P_('bone', ['#1c2658', '#33407a', '#1c2658'], rough=.65)
@@ -87,31 +87,33 @@ P_('comet', ['#161f4e', '#3a4a9a', '#9fb2ee', '#ffffff'], rib='#aebbe0', rough=.
 foot('fcR', LG[3], 1.55)
 # ------------------------------------------------------------------ the face: dragon, stag and eagle, and none of them. A long keel, a brow like a wing, a jaw that has kept silent for ages
 h, c, e = K.h, K._c, K._e; K.nz = .660; sl = lambda a, z, ra, rb, n, fl, k, bn='head': b.slab(bn, h(*a), h(*z), ra * H, rb * H, V(*n), fl, k * H)
-e('head', (0, .022, -.070), (.128, .138, .200), .06); e('head', (0, .072, .060), (.092, .058, .150), .07)                                     # skull, forehead
-c('head', (0, .030, .100), (0, -.040, .530), .076, .024, .08)                                                                               # the muzzle, a long wedge
-sl((0, .100, .110), (0, .040, .360), .030, .022, (0, 1, .25), .60, .040); sl((0, .040, .360), (0, -.028, .580), .022, .015, (0, .9, .45), .60, .030)   # the keel from the brow to the tip, softly arched like an eagle's
-sl((0, -.024, .566), (0, -.074, .600), .016, .0105, (0, .3, 1), .8, .026)                                                                      # and at its end one small blunt hook over the lip
-c('head', (.034, -.054, .260), (.011, -.066, .562), .037, .0165, .045)                                                                        # upper lip
-c('head', (.021, -.010, .440), (.015, -.026, .552), .015, .012, .025)                                                                        # the nostril's soft ridge
-e('head', (.090, .004, .165), (.052, .056, .080), .045)                                                                                      # the orbit
-sl((.038, .060, .310), (.092, .090, .222), .018, .023, (-.2, 1, .3), .50, .018); sl((.092, .090, .222), (.146, .118, .085), .023, .017, (-.3, 1, .2), .50, .020); sl((.146, .118, .085), (.150, .136, -.080), .017, .006, (-.3, 1, .2), .6, .022)   # the brow: it starts low on the keel, roofs the eye and runs out behind like a wing
-sl((.052, -.022, .345), (.112, -.040, .215), .010, .021, (.6, .5, .3), .6, .025); sl((.112, -.040, .215), (.140, -.026, .040), .021, .015, (.8, .4, 0), .6, .028); sl((.140, -.026, .040), (.140, -.012, -.070), .015, .007, (.8, .4, 0), .6, .03)   # the cheekbone, one clean stroke from the lip to behind the eye
-b.cut('head', h(.118, -.098, .215), V(.030, .030, .095) * H, .034 * H, rot(-8, 14, 0))                                                         # the hollow under it
-c('jaw', (.062, -.118, .000), (.018, -.112, .470), .044, .020, .035); c('jaw', (0, -.112, .02), (0, -.112, .500), .056, .021, .05); e('jaw', (0, -.114, .520), (.022, .020, .034), .02)   # a real jaw
-sl((.092, -.106, .010), (.056, -.140, .150), .028, .016, (.8, -.4, 0), .6, .03, 'jaw'); sl((0, -.128, .420), (0, -.158, .505), .014, .005, (1, 0, 0), .8, .02, 'jaw')     # its corner, and a small keel under the chin
-b.cut('head', h(.0235, -.017, .528), V(.0045, .0060, .034) * H, .005 * H, rot(28, 14, 26)); K.mouth(-.0935, .13, .66, .0050, .2, 1.5); K.nos = []                      # slit nostrils, a clear mouth line
+e('head', (0, .022, -.070), (.128, .140, .200), .06); e('head', (0, .070, .070), (.094, .056, .150), .07)                                     # skull, forehead
+c('head', (0, .022, .100), (0, -.026, .490), .092, .040, .08)                                                                               # the muzzle, a deep wedge
+sl((0, .100, .110), (0, .058, .330), .032, .026, (0, 1, .25), .60, .045); sl((0, .058, .330), (0, .004, .505), .026, .020, (0, .9, .45), .62, .035); sl((0, .004, .505), (0, -.052, .562), .021, .013, (0, .5, .8), .8, .030)   # the keel from the brow to the tip, arched like an eagle's
+c('head', (.040, -.050, .240), (.018, -.062, .508), .044, .024, .045)                                                                        # upper lip
+c('head', (.036, .004, .400), (.028, -.012, .500), .015, .017, .022)                                                                        # the nostril's proud ridge
+EO, ED = V(.122, .004, .200), unit(V(.64, .02, .77)); EU = unit(np.cross(V(0, 1, 0), ED)); EV = np.cross(ED, EU)
+b.ell('head', h(*(EO - ED * .044)), V(.146, .092, .058) * H, .020 * H, np.stack([EU, EV, ED], 1))                                              # the eyeball under its skin, wide and set deep
+BROW = [(.030, .052, .350), (.070, .056, .288), (.130, .074, .215), (.186, .094, .110), (.216, .118, -.020), (.226, .150, -.170)]; BR_ = [.014, .024, .029, .024, .015, .0025]
+CHEEK = [(.050, -.036, .360), (.092, -.056, .285), (.146, -.068, .180), (.178, -.052, .050), (.186, -.020, -.090)]; CK_ = [.009, .019, .023, .016, .003]
+for P_c, R_c, n_, bl_ in ((BROW, BR_, (-.25, 1, .35), (.018, .016, .016, .016, .012)), (CHEEK, CK_, (.8, .4, .1), (.022, .022, .022, .018))):   # the brow: it starts low on the keel, roofs the eye and runs out behind like a wing. The cheekbone, one clean stroke
+    for i in range(len(P_c) - 1): sl(P_c[i], P_c[i + 1], R_c[i], R_c[i + 1], n_, .52, bl_[i])
+b.cut('head', h(.128, -.120, .200), V(.030, .030, .100) * H, .034 * H, rot(-8, 14, 0))                                                         # the hollow under it
+c('jaw', (.066, -.124, .000), (.024, -.118, .420), .050, .028, .035); c('jaw', (0, -.118, .02), (0, -.118, .445), .062, .030, .05); e('jaw', (0, -.122, .462), (.031, .028, .040), .025)   # a real jaw, a firm chin
+sl((.100, -.112, .010), (.062, -.152, .150), .032, .020, (.8, -.4, 0), .6, .03, 'jaw'); sl((0, -.140, .360), (0, -.168, .470), .017, .006, (1, 0, 0), .8, .02, 'jaw')     # its corner, and a small keel under the chin
+b.cut('head', h(.0375, .000, .485), V(.0050, .0075, .032) * H, .005 * H, rot(32, 16, 26)); K.mouth(-.0915, .13, .62, .0055, .2, 1.5); K.nos = []                      # slit nostrils, a clear mouth line
 K.ear((.128, .040, -.120), (.350, .060, -.420), .056, face=(.45, .15, 1), flat=.32, inner=.64)
-EYE = [(-1.20, -.46), (-.86, -.04), (-.30, .24), (.36, .38), (1.14, .34), (.98, -.04), (.50, -.38), (-.12, -.54), (-.80, -.56)]
+EYE = [(-1.10, -.50), (-.74, -.10), (-.20, .14), (.42, .26), (1.16, .34), (1.02, -.04), (.56, -.40), (-.06, -.58), (-.72, -.62)]
 if PHASE == 1: EYE = [(x, y if y < -.1 or abs(x) > 1 else y * .30 - .20) for x, y in EYE]  # heavy with sleep
-K.decal((.114, .004, .222), (.64, .02, .77), .118, EYE, 6, .014, dict(lash='#070b20', edge=.10))
+K.decal(EO, ED, .106, EYE, 6, .013, dict(lash='#070b20', edge=.10))
 import hero, colorsys
 from eyes import alive
 def ring_eye(x, y, shape, base=hero.eye_paint, lash='#070b20', edge=.10, **k):
     """A dark disc, round it one thin ring of all twelve colours, and round that the first gold there ever was."""
-    ix, iy, R0 = .05, -.05, .50; c, e = base(x, y, shape, top=lash, low=lash, pupil=lash, lash=lash, slit=0, iris=(ix, iy, R0), edge=edge, glow=0., spark=0.); ins = smooth(.012, -.012, poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(x.shape) + .02); r = np.hypot(x - ix, y - iy); an = np.arctan2(y - iy, x - ix)
-    lidv = ph(.45, 1., 1.25); ry = .5 + .25 * np.sin(an * 13 + .6) + .25 * np.sin(an * 29 + 2.); q = np.clip((r - .265) / (R0 - .265), 0, 1); C = mix(X('#0c1236'), X('#33479a'), smooth(.25, -.55, y)); G = ramp(['#fff3c8', '#f7c65a', '#b8741f', '#3a2350', '#121642'], np.clip(q ** (.8 + .7 * ry), 0, 1).ravel()).reshape(*x.shape, 3); iris = smooth(R0 + .012, R0 - .012, r); C = mix(C, G, iris)
-    t = (np.pi / 2 - an) / (2 * np.pi) % 1 * 12; i = np.floor(t).astype(int) % 12; f = t - np.floor(t); P12 = np.array([mix(X(MAIN[z]), X(HOT[z]), .35) for z in CLS]); P12[11] = X('#8a7cff'); col = P12[i] * (1 - smooth(.75, 1., f))[..., None] + P12[(i + 1) % 12] * smooth(.75, 1., f)[..., None]; band = smooth(.030, .018, np.abs(r - .238)); C = mix(C, X('#04050f'), smooth(.262, .250, r)); C = mix(C, col, band)
-    E = G * (iris * (1 - q) ** 1.5 * (r > .265) * .40 * lidv)[..., None] + col * (band * .85 * lidv)[..., None]; c, e = np.dstack([mix(c[..., :3], C, ins), c[..., 3:]]), E * ins[..., None]; return alive(c, e, x, y, iris=(ix, iy, R0), pupil=(.40, .40), calm=.8, edge=edge, glow=ph(.45, .75, .95))
+    ix, iy, R0 = .06, -.10, .46; c, e = base(x, y, shape, top=lash, low=lash, pupil=lash, lash=lash, slit=0, iris=(ix, iy, R0), edge=edge, glow=0., spark=0.); ins = smooth(.012, -.012, poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(x.shape) + .02); r = np.hypot(x - ix, y - iy); an = np.arctan2(y - iy, x - ix)
+    lidv = ph(.45, 1., 1.25); ry = .5 + .25 * np.sin(an * 13 + .6) + .25 * np.sin(an * 29 + 2.); q = np.clip((r - .255) / (R0 - .255), 0, 1); C = mix(X('#0c1236'), X('#33479a'), smooth(.25, -.55, y)); G = ramp(['#fff3c8', '#f7c65a', '#b8741f', '#3a2350', '#121642'], np.clip(q ** (.8 + .7 * ry), 0, 1).ravel()).reshape(*x.shape, 3); iris = smooth(R0 + .012, R0 - .012, r); C = mix(C, G, iris)
+    t = (np.pi / 2 - an) / (2 * np.pi) % 1 * 12; i = np.floor(t).astype(int) % 12; f = t - np.floor(t); P12 = np.array([mix(X(MAIN[z]), X(HOT[z]), .35) for z in CLS]); P12[11] = X('#8a7cff'); col = P12[i] * (1 - smooth(.75, 1., f))[..., None] + P12[(i + 1) % 12] * smooth(.75, 1., f)[..., None]; band = smooth(.042, .030, np.abs(r - .212)); C = mix(C, X('#04050f'), smooth(.262, .250, r)); C = mix(C, col, band)
+    E = G * (iris * (1 - q) ** 1.5 * (r > .255) * .40 * lidv)[..., None] + col * (band * .95 * lidv)[..., None]; c, e = np.dstack([mix(c[..., :3], C, ins), c[..., 3:]]), E * ins[..., None]; return alive(c, e, x, y, iris=(ix, iy, R0), pupil=(.36, .36), calm=.9, edge=edge, glow=ph(.45, .75, .95))
 hero.eye_paint = ring_eye
 K.freeze(); K.nline = catmull([rg(90, .40)] + NK[1:] + [K.hc], 60)
 # ------------------------------------------------------------------ one feather, laid along the skin
@@ -144,12 +146,12 @@ for i in range(6):
 for i in range(12):  # the mane: long soft locks from the crown down the neck; at the shoulders it parts and streams to both sides, never over the hole
     t = lerp(.94, .12, i / 11); j = int(t * 59); T = unit(K.nline[min(59, j + 1)] - K.nline[max(0, j - 1)]); u_ = unit(np.cross(T, X_)); u_ = u_ if u_[2] < 0 or u_[1] > .5 else -u_; pt = smooth(.50, .20, t)
     for a in ((0., .50, 1.02, 1.55) if i % 2 == 0 else (.25, .76, 1.28, 1.82)):
-        L_ = (.52 + .040 * i) * (1 - .13 * a); L_ = L_ if a > .4 else min(L_, max(.14, (K.nline[j][1] - 2.44) * 1.10)); lay(K.nline[j], u_ * np.cos(a) + X_ * np.sin(a), -T * (1 - .55 * pt * (a > .4)) + V((.16 + .42 * pt) * min(a, 1.1), .05, -.26), L_, .070 + .002 * i, 'mane2' if a < .6 else 'mane' if (i + int(a * 4)) % 3 else 'manel', 'chest' if t < .19 else 'neck' if t < .40 else 'neck1' if t < .66 else 'neck2', lerp(.10, .24, smooth(.15, .5, t)), bend=-.16, side=(-.10, .12, .0)[i % 3], shape='lockf', two=a > .9, m=8, wave=.045 * (1 if i % 2 else -1))
+        L_ = (.52 + .040 * i) * (1 - .13 * a); L_ = L_ if a > .4 else min(L_, max(.14, (K.nline[j][1] - 2.44) * 1.10)); lay(K.nline[j], u_ * np.cos(a) + X_ * np.sin(a), -T * (1 - .55 * pt * (a > .4)) + V((.16 + .42 * pt) * min(a, 1.1), .05, -.26), L_, .070 + .002 * i, 'mane2' if a < .6 else 'mane3', 'chest' if t < .19 else 'neck' if t < .40 else 'neck1' if t < .66 else 'neck2', lerp(.10, .24, smooth(.15, .5, t)), bend=-.16, side=(-.10, .12, .0)[i % 3], shape='lockf', two=a > .9, m=8, wave=.045 * (1 if i % 2 else -1))
 for row, (dz, kL, kw, pal, k0) in enumerate(((-.150, 1.55, 1.45, 'ruff2', 1.), (-.075, 1.22, 1.30, 'ruff3', 1.), (.0, .86, 1.05, 'ruff', 1.))):  # the ruff that frames the face, three rows, dark behind, moonlit in front
     for i, (y, z, L_, w) in enumerate(((.100, -.040, .30, .040), (.052, -.026, .36, .042), (.000, -.016, .40, .044), (-.050, .004, .40, .044), (-.095, .048, .37, .042), (-.126, .100, .28, .036), (-.136, .160, .17, .028))):
         dy = (.74, .38, .04, -.26, -.56, -.80, -.92)[i]; lay(h(0, y, z + dz * (1 if i < 5 else .5)), (1, 0, -.05), (.74, dy, -.92 + .16 * row), L_ * H * kL * .80, w * H * kw * .80, pal, 'head', .34 + .10 * row, bend=-.12, two=row < 2, shape='lockf', side=.08, m=7)
 for x, z, L_ in ((0., .100, .130), (.030, .092, .095), (.058, .070, .115), (.086, .035, .095), (.108, -.015, .115), (.120, -.070, .100)): lay(h(x * .5, .02, z), (x * 4.2, 1, .10), (x * 5.5, .85, -.85), L_ * H, .024 * H, 'ruff', 'head', .55, bend=-.12, two=True, m=6)   # the small collar from which the horns grow
-for x, z, L_, w in ((0, .40, .40, .030), (.016, .34, .33, .026), (0, .27, .27, .026), (.020, .21, .21, .024)): lay(h(x, -.10, z), (x * 3, -1, 0), (x * 6, -1, -.55), L_ * H, w * H, 'beard', 'jaw', .75, shape='lockf', bend=.16, two=True, m=9)
+for x, z, L_, w in ((0, .440, .30, .018), (.018, .40, .25, .015), (0, .36, .30, .018), (.024, .31, .24, .015), (0, .27, .26, .018), (.032, .22, .20, .015)): lay(h(x, -.12, z), (x * 3, -1, 0), (x * 5, -1, -.42), L_ * H * .8, w * H, 'beard', 'jaw', .75, shape='lockf', bend=.14, two=True, m=8, wave=.03)
 # ------------------------------------------------------------------ the breast mane: it parts at the top of the ring and streams away from it on both sides, like hair in a wind that comes out of the hole
 for d0, m, L_, w, pal, turn, r0, off, fr in ((-.13, 12, 1.02, .088, 'mane2', 66, .600, .5, .30), (-.02, 14, .88, .076, 'mane', 60, .640, 0., .60), (.080, 14, .60, .056, 'mane', 56, .640, .5, 1.), (-.17, 11, .80, .096, 'mane2', 60, .60, 0., -1.)):
     for i in range(m):
@@ -412,21 +414,23 @@ def under(A_, N): return smooth(.35, .75, -N[:, 1]) * (A_[:, 2] < -.2)
 marks = [m_night, m_leg, m_bands, m_dish, m_rim]
 def on_face(pts): o = [K.hit(h(0, y * .5, z), V(x, y * .5, 0), .5)[0] for x, y, z in pts]; return [tuple((q - K.hc) / H) for q in o]
 def m_brow(A_, N, q, P):  # one open ring on the forehead: the mark it later gave to every circle keeper
-    x, z = q[:, 0], (q[:, 2] - .128) * 1.06; r = np.hypot(x, z); g_ = np.abs(np.degrees(np.arctan2(x, -z))); a = smooth(.0050, .0034, np.abs(r - .034)) * (q[:, 1] > .05) * smooth(20, 26, g_); return a, X('#d8902e'), ph(.10, .55, .9)
+    x, z = q[:, 0], (q[:, 2] - .170) * .90; r = np.hypot(x, z); g_ = np.abs(np.degrees(np.arctan2(x, -z))); a = smooth(.0050, .0034, np.abs(r - .034)) * (q[:, 1] > .03) * smooth(20, 26, g_); return a, X('#d8902e'), ph(.10, .55, .9)
 def m_thread(A_, N, q, P):  # a gold thread from the ring down the bridge
-    x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; a = smooth(.0040, .0024, x * (1 + 1.2 * smooth(.20, .50, z))) * smooth(.166, .176, z) * smooth(.52, .40, z) * (y > -.02); return a, X('#d8902e'), ph(.05, .35, .7)
+    x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; a = smooth(.0040, .0024, x * (1 + 1.2 * smooth(.20, .50, z))) * smooth(.218, .230, z) * smooth(.50, .38, z) * (y > -.02); return a, X('#d8902e'), ph(.05, .35, .7)
 def m_hollow(A_, N, q, P):  # the hollow round the eye and the end of the nose are night, softly
-    e_ = np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.126, -.004, .205)) / V(.104, .066, .135), axis=1); return smooth(1.12, .62, e_) * .94, X('#1c2760'), 0.
-def m_shade(A_, N, q, P):  # cheeks and muzzle sink towards evening, so that the mask stands out
-    ax = np.abs(q[:, 0]); ck = np.linalg.norm((np.c_[ax, q[:, 1:]] - V(.125, -.085, .06)) / V(.10, .12, .17), axis=1); mz = smooth(.030, .075, ax) * smooth(.18, .26, q[:, 2]) * smooth(.02, -.05, q[:, 1]) * .5; lip = np.exp(-((q[:, 1] + .0935) / .013) ** 2) * smooth(.12, .20, q[:, 2]) * .85; nos = np.exp(-(np.linalg.norm((np.c_[ax, q[:, 1:]] - V(.0235, -.017, .528)) / V(.014, .011, .040), axis=1)) ** 2) * .9; jw = smooth(-.100, -.135, q[:, 1]) * smooth(.05, .15, q[:, 2]) * .55; return np.maximum.reduce([smooth(1.2, .5, ck) * .75, mz * .8, lip, nos, jw]), mix(np.tile(X('#5a69ae'), (len(P), 1)), X('#1a2154'), np.maximum(lip, nos)), 0.
-def m_tear(pts, w): f = K.m_line('#1c2760', pts, w, head=True); return f
-def m_fleck(A_, N, q, P):  # rows of small lights where whiskers once grew
+    e_ = np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.128, -.002, .200)) / V(.112, .066, .125), axis=1); return smooth(1.12, .62, e_) * .94, X('#0a0f30'), 0.
+def near(q, pts, rad, soft=.35): C = catmull([V(*p) for p in pts], 120); R_ = np.interp(np.linspace(0, 1, 120), np.linspace(0, 1, len(rad)), rad); d, j = cKDTree(C).query(np.c_[np.abs(q[:, 0]), q[:, 1:]], workers=2); return smooth(1 + soft, 1., d / R_[j])
+def m_face(A_, N, q, P):  # the face itself is evening: deep at the eye and the lip, paler towards nose and cheek, with the first stars on it
+    hd = np.linalg.norm(q - V(0, -.01, .22), axis=1); ax = np.abs(q[:, 0]); on = smooth(-.14, -.02, q[:, 2]) * (hd < .62); lum = np.clip(.42 + .30 * N[:, 1] + .55 * smooth(.30, .55, q[:, 2]) - .35 * smooth(.05, -.02, q[:, 1] + .085) + .30 * (noise3(P, 6., 3) - .5), 0, 1); c = ramp(['#141b4c', '#2a3880', '#5a6dbc', '#a4b2e4'], lum); nos = np.exp(-(np.linalg.norm((np.c_[ax, q[:, 1:]] - V(.0375, .0, .485)) / V(.016, .014, .038), axis=1)) ** 2); lip = np.exp(-((q[:, 1] + .0915) / .010) ** 2) * smooth(.12, .20, q[:, 2]); return on, mix(c, X('#0c1138'), np.maximum(nos, lip) * .9), 0.
+def m_moon(A_, N, q, P):  # and over it lies a mask of moonstone: the keel, the two brows, the cheekbones, the chin
+    x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; w = np.interp(z, [-.10, .02, .12, .22, .32, .44, .53, .60], [.11, .105, .080, .040, .026, .023, .032, .050]); keel = smooth(.008, -.006, x - w) * smooth(-.075, -.045, y - .10 * smooth(.40, .55, z) * -.0) * (z > -.12); chin = smooth(-.128, -.142, y + .02 * smooth(.30, .10, z)) * smooth(.05, .16, z); a = np.maximum.reduce([keel, near(q, BROW, [.020, .030, .034, .029, .021, .012]), near(q, CHEEK, [.010, .020, .025, .019, .010]), chin * .9]); c = mix(np.tile(X('#f6eedd'), (len(P), 1)), X('#c5cfee'), np.clip(.55 - .7 * N[:, 1] + .9 * (noise3(P, 7., 3) - .5), 0, 1)); return a, c, ph(.0, .05, .16)
+def m_tear(pts, w): f = K.m_line('#9fb6ff', pts, w, glow=ph(.05, .30, .6), head=True); return f
+def m_fleck(A_, N, q, P):  # rows of small stars where whiskers once grew
     x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; o = np.zeros(len(q))
     for j in range(3):
-        for i in range(4 - j % 2): cz, cy = .470 - i * .030 - .012 * (j % 2), -.030 - .017 * j - .004 * i; o = np.maximum(o, smooth(.0052, .0030, np.hypot(z - cz, y - cy)))
-    return o * (x > .02) * .8, X('#2f3d7e'), 0.
-def m_mask(A_, N, q, P): x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; w = np.interp(z, [-.02, .06, .14, .24, .34, .48, .66], [.05, .13, .175, .150, .105, .080, .070]); a = smooth(.012, -.012, x - w - .10 * np.clip(-.02 - y, 0, .1) * -1) * (z > -.03) * (y > -.132) * smooth(-.04, .03, z); return a, X('#f3e8cf'), 0.
-marks += [K.m_head(PEARL, (0, -.02, .22), (.22, .24, .50), .3), m_mask, m_shade, m_hollow, m_fleck, m_thread, m_tear(on_face([(.092, -.040, .275), (.076, -.052, .325), (.062, -.062, .380), (.050, -.070, .430)]), .0080), m_brow]
+        for i in range(5 - j % 2): cz, cy = .430 - i * .032 - .014 * (j % 2), -.018 - .019 * j - .003 * i; o = np.maximum(o, smooth(.0056, .0030, np.hypot(z - cz, y - cy)) * (1 - .14 * i))
+    return o * (x > .02), X('#e4ecff'), ph(.1, .5, .9)
+marks += [m_face, m_hollow, m_moon, m_fleck, m_thread, m_tear(on_face([(.110, -.050, .265), (.090, -.058, .315), (.070, -.066, .372), (.054, -.072, .430)]), .0070), m_brow]
 K.coat(PEARL, MOON, IVORY, tex='slick', size=.050, relief=.6, under=under, marks=marks, tone=.10, gap=.22, mouthc='#4a3f66', rough=.6)
 base_skin, base_map = K._skin, K.furmap
 def keep_map(P): K.lastmap = base_map(P); return K.lastmap
@@ -452,7 +456,7 @@ def aura(bn, bi, one, S):
 K.extra = [aura]
 # ------------------------------------------------------------------ pose
 K.pose = ph({'neck': [.12, .02, -.04], 'neck1': [.32, .06, 0], 'neck2': [.28, .06, .04], 'head': [.10, .06, .06], 'faR': [-.06, 0, .02], 'fbR': [.04, 0, 0], 'faL': [.02, 0, -.02], 'waR': [0, -.55, .10], 'waL': [0, .55, -.10], 'wbR': [0, -.55, .10], 'wbL': [0, .55, -.10], 'wcR': [0, -.35, .14], 'wcL': [0, .35, -.14], 'hips': [0, .05, 0]},
-    {'chest': [-.10, 0, .02], 'neck': [-.12, .02, -.05], 'neck1': [.02, .12, -.04], 'neck2': [.20, .14, .05], 'head': [.30, .14, .07], 'faR': [-1.02, 0, .05], 'fbR': [1.30, 0, 0], 'fcR': [.50, 0, 0], 'faL': [.10, 0, -.02], 'waR': [0, .02, .12], 'waL': [0, .16, -.02], 'wbR': [0, -.06, .06], 'wbL': [0, .16, .14], 'wcL': [0, .05, .08], 'hips': [0, .05, 0]},
+    {'chest': [-.10, 0, .02], 'neck': [-.12, .02, -.05], 'neck1': [.02, .12, -.04], 'neck2': [.20, .14, .05], 'head': [.30, .14, .07], 'faR': [-1.35, 0, .05], 'fbR': [1.15, 0, 0], 'fcR': [.70, 0, 0], 'faL': [.10, 0, -.02], 'waR': [0, .02, .12], 'waL': [0, .16, -.02], 'wbR': [0, -.06, .06], 'wbL': [0, .16, .14], 'wcL': [0, .05, .08], 'hips': [0, .05, 0]},
     {'neck': [-.16, .02, .05], 'neck1': [-.02, .08, .03], 'neck2': [.14, .10, -.03], 'head': [.28, .10, -.04], 'faR': [.08, 0, .02], 'fbR': [-.04, 0, 0], 'faL': [-.18, 0, -.02], 'fbL': [.10, 0, 0], 'waR': [0, .06, -.12], 'waL': [0, -.06, .12], 'wbR': [0, 0, -.08], 'wbL': [0, 0, .08], 'hips': [0, .05, 0]})
 K.pose['jaw'] = [-.045, 0, 0]
 for i in range(NT): K.pose[f'tail{i}'] = [0, -np.interp(i, [0, 1, 3, 9, 13], ph([.18, .36, .38, .334, .114], [.12, .28, .34, .34, .20], [.12, .28, .335, .33, .16])), 0]

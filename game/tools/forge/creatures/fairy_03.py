@@ -21,7 +21,7 @@ HIND = dict(L=WH, lead=PchipInterpolator([0, .15, .40, .65, .85, .95, 1], [0, -.
 FORE['veins'] = [[(0, .05), (.3, .06), (.56, .05)], [(.56, .05), (.66, .20), (.80, .24), (.90, .08)], [(0, .45), (.2, .45), (.38, .42), (.50, .42), (.66, .44), (.80, .46), (.89, .45)], [(.38, .42), (.42, .22), (.56, .05)], [(.555, .42), (.575, .28), (.60, .12)], [(.68, .44), (.695, .33), (.70, .22)], [(0, .74), (.2, .77), (.40, .77), (.56, .77), (.72, .72), (.83, .74)], [(.30, .77), (.32, .60), (.34, .43)], [(.55, .77), (.585, .60), (.59, .43)], [(.72, .72), (.745, .60), (.75, .45)]]
 HIND['veins'] = [[(0, .06), (.35, .08), (.62, .06)], [(0, .45), (.25, .42), (.50, .40), (.72, .44), (.88, .46)], [(.36, .41), (.42, .24), (.50, .07)], [(0, .75), (.25, .76), (.50, .72), (.72, .76)], [(.36, .74), (.40, .58), (.42, .41)]]
 def flat2(W, t, x): return np.stack([t * W['L'], W['lead'](t) + (W['trail'](t) - W['lead'](t)) * x], -1)
-for W in (FORE, HIND): W['tree'] = cKDTree(np.vstack([flat2(W, *catmull([(*q, 0) for q in l], 60)[:, :2].T) for l in W['veins']]))
+for W in (FORE, HIND): W['tree'] = cKDTree(np.vstack([flat2(W, *catmull([(*q, 0) for q in l], 500)[:, :2].T) for l in W['veins']]))
 class Knight(Beast):
     def _pal(s, p, t, x, P, N, wob=0.):
         c, hm, ro, em = super()._pal(p, t, x, P, N, wob)
@@ -128,7 +128,7 @@ WR = V(.165, 1.150, -.010); K.pair('wa', 'chest', WR); K.pair('wb', 'chest', WR 
 wing(FORE, 'fore', WR, V(.72, .50, -.52), V(.10, -.55, -.80), 'waR', .10); wing(HIND, 'hind', WR + V(.010, -.045, -.100), V(.80, .10, -.62), V(.0, -.75, -.55), 'wbR', .10)
 # ================================================================ the field: rows of clover leaves, rows of blossom, dew between them
 def leaf(p, n, d, r, bone, mir, k=0, lift=.30, m=5):
-    d = unit(d - n * (d @ n)); s = np.cross(n, d); t, x = np.mgrid[0:m, 0:m] / (m - 1.); a, c = (t * 2 - .75) * r, (x * 2 - 1) * r; z = .010 + lift * (a + .75 * r) - .55 * np.hypot(a, c) ** 2 / r * .35 + .10 * np.abs(c) * (np.abs(c) / r); P = p + d * a[..., None] + s * c[..., None] + n * z[..., None]; N = unit3(np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1))); N = N * np.sign((N @ n).mean() + 1e-9); sheet(('leafa', 'leafb', 'leafc')[k % 3], P, N, t, x, [(bone, np.ones_like(t))], mir)
+    d = unit(d - n * (d @ n)); s = np.cross(n, d); t, x = np.mgrid[0:m, 0:m] / (m - 1.); a, c = (t * 1.94 - .92) * r, (x * 2 - 1) * 1.08 * r; z = .010 + lift * (a + .92 * r) - .55 * np.hypot(a, c) ** 2 / r * .35 + .10 * np.abs(c) * (np.abs(c) / r); P = p + d * a[..., None] + s * c[..., None] + n * z[..., None]; N = unit3(np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1))); N = N * np.sign((N @ n).mean() + 1e-9); sheet(('leafa', 'leafb', 'leafc')[k % 3], P, N, t, x, [(bone, np.ones_like(t))], mir)
 def bloom(c, d, r, bone, mir, name='floret', rows=((16, 5), (44, 9), (74, 12), (102, 9))):
     # a clover head: rows of slender florets, each one a small lit tongue
     d = unit(d); Q_ = align(d)
@@ -220,7 +220,7 @@ def clover(X, Y, cs, seed):
 def paint():
     M = {m: (np.zeros((z, z, 4)), np.zeros((z, z, 3))) for m, z in SZ.items()}
     for name, cs, sd in (('leafa', ['#24401a', '#4a7a28', '#7fae3a'], 3), ('leafb', ['#2e4a1a', '#648c30', '#a4c650'], 9), ('leafc', ['#1e3a1e', '#3c6c30', '#6c9e44'], 17)):
-        t, x = axes(name); Y = t * 2 - .75; X = x; c, a, e = clover(X * 1.0, Y * .82, cs, sd); put(M, name, c, a, e)
+        t, x = axes(name); c, a, e = clover(x * 1.08, t * 1.94 - .92, cs, sd); put(M, name, c, a, e)
     for name, cs in (('floret', ['#b9701c', '#f2ad2e', '#ffd45e', '#fff0b4']), ('floretc', ['#d9a24a', '#ffe0a0', '#fff4d8', '#fffdf2'])):
         t, x = axes(name); w = PchipInterpolator([0, .3, .65, .88, 1], [.40, .62, .95, .78, .10])(t); d = w - np.abs(x); c = R3(cs, t) * (1 - .22 * smooth(.35, .0, d))[..., None]; c = mix(c, hexc(cs[-1]), .5 * smooth(.18, .04, np.abs(x)) * t); put(M, name, c, smooth(-.02, .06, d), c * (.10 + .34 * t ** 1.5)[..., None])
     t, x = axes('plume'); ax = np.abs(x); br = np.abs(((t * 30 - ax * 5.5) % 1) - .5) * 2; al = np.maximum(smooth(.06, .03, ax), smooth(1., .92, ax) * smooth(.98, .86, br * smooth(.12, .5, ax) + .0) * 1.); al = np.where((br > .80) & (ax > .45 + .25 * nz(t, x, 20, 2, 5)), 0, al); c = R3(['#7a5a1c', '#c9922a', '#f7c84a', '#ffeeb0'], .15 + .55 * ax + .35 * t); put(M, 'plume', c, al, c * (.10 + .20 * ax)[..., None])
@@ -234,9 +234,9 @@ def paint():
     t, x = axes('dew'); y = 1 - t * 2; r = np.hypot(x, y); c = R3(['#6fae5a', '#bfe89a', '#f4fff0'], .5 - .5 * y); hl = smooth(.24, .10, np.hypot(x + .30, y - .34)); c = mix(c, V(1, 1, 1), hl); a = smooth(.92, .80, r) * np.clip(.45 + .45 * smooth(.4, .9, r) + hl, 0, 1); put(M, 'dew', c, a, c * (.15 + .6 * hl)[..., None])
     # the field below him: clover seen from above, brightest at his feet, gone at the edge
     t, x = axes('field'); y = 1 - t * 2; r = np.hypot(x, y); c = R3(['#2a4a1a', '#4c7a2a', '#86b040'], nz(t, x * .5, 7, 7, 3) * 1.2 - .1); g = np.zeros(r.shape); RN = np.random.default_rng(4)
-    for i in range(150):
-        px, py = RN.uniform(-.95, .95, 2); s_ = RN.uniform(.07, .115); m_ = (np.abs(x - px) < s_) & (np.abs(y - py) < s_); a_ = RN.uniform(0, TAU); dx, dy = (x[m_] - px) / s_, (y[m_] - py) / s_; X, Y = dx * np.cos(a_) + dy * np.sin(a_), -dx * np.sin(a_) + dy * np.cos(a_)
-        if len(X): cc, aa_, ee = clover(X[None], Y[None], (['#24401a', '#4a7a28', '#7fae3a'], ['#2e4a1a', '#648c30', '#a4c650'], ['#1e3a1e', '#3c6c30', '#6c9e44'])[i % 3], i); c[m_] = mix(c[m_], cc[0], aa_[0])
+    for i in range(120):
+        px, py = RN.uniform(-.95, .95, 2); s_ = RN.uniform(.115, .175); m_ = (np.abs(x - px) < s_) & (np.abs(y - py) < s_); a_ = RN.uniform(0, TAU); dx, dy = (x[m_] - px) / s_, (y[m_] - py) / s_; X, Y = dx * np.cos(a_) + dy * np.sin(a_), -dx * np.sin(a_) + dy * np.cos(a_)
+        if len(X): cc, aa_, ee = clover(X[None] * 1.05, Y[None] * 1.05, (['#24401a', '#4a7a28', '#7fae3a'], ['#2e4a1a', '#648c30', '#a4c650'], ['#1e3a1e', '#3c6c30', '#6c9e44'])[i % 3], i); c[m_] = mix(c[m_], cc[0] * RN.uniform(.75, 1.1), aa_[0])
     c = mix(c, hexc('#ffd45e'), .42 * np.exp(-(r / .55) ** 2)); ha = smooth(1., .52, r + .16 * (nz(t, x * .5, 5, 5, 21) - .5)); put(M, 'field', c, ha * .92, c * (.10 + .55 * np.exp(-(r / .50) ** 2))[..., None])
     U8 = lambda a: (srgb(np.clip(a, 0, 1)) * 255 + .5).astype(np.uint8); return {m: (Image.fromarray(np.dstack([U8(q[0][..., :3]), (np.clip(q[0][..., 3], 0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA'), Image.fromarray(U8(q[1]))) for m, q in M.items()}
 def extra(bn, bi, one, S=512):

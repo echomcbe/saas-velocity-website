@@ -54,7 +54,9 @@ class Wall(Beast):
         c, h, r, e = super()._skin(P, N); A = abx(P); q = hq(P); hd = smooth(-.34, -.20, q[:, 2]) * (A[:, 1] > .3); l, i, d_ = cracks(A * V(1, 1.25, 1), .150, 5, .28, .055); lg = 1 - hd
         c = c * (1 + .16 * (i - .5) * lg - .40 * l * lg)[:, None]; h = h + (.006 * smooth(0, .4, d_) - .004 * l) * lg; k = core(A) * lg; gl = X('#7ff5e6'); li = l * lg * smooth(.16, .50, A[:, 1]) * (1 - k); c = mix(c, X('#39d0c2'), li * .85); e = e + X('#2fd0c0') * (li * .55)[:, None]
         w = noise3(A, 7., 3) - .5; cc = mix(X('#1fae ab'.replace(' ', '')), gl, smooth(.35, .75, .5 + w)); c = mix(c, cc, k); e = e * (1 - k)[:, None] + cc * (k * (.85 + .5 * w))[:, None]; dn = np.linalg.norm((q - NO_) / V(.022, .016, .026), axis=1); c = c * lerp(.25, 1., smooth(.7, 1.3, dn))[:, None]
-        return c, h, r * 0 + .60, e
+        r = r * 0 + .78; l2, i2, d2 = cracks(A * V(1., 1.2, .85), .030, 23, .22, .12); dm = smooth(.02, .5, d2); ck = hd * smooth(.56, .36, q[:, 2]); c = c * (1 + ck * (.20 * (i2 - .5) + .12 * dm - .07))[:, None]; c = mix(c, c * V(.50, .34, .52), l2 * ck * .75); h = h + ck * .0036 * dm      # an old hide: small matt plates, laid like the stones of a wall
+        c, h, r = ek.eyeskin(c, h, r, A, N, q, EO, ED, hd, .023, ('#43214f', '#6c3672'), ('#94507c', '#cc7c88'), '#2a1234', size=(.165, .150, .165))
+        return c, h, r, e
 def ramp3(y): return mix(mix(X('#6a4378'), X('#c8627a'), smooth(.02, .58, y)), mix(X('#ea9276'), X('#ffc98e'), smooth(1.0, 1.4, y)), smooth(.55, 1.05, y))
 def stonepaint(P, N, c, R, h, id, tone=0., hue=None, lit=1., y0=None, ax=2):
     """Colour runs up the wall like an evening. Faces that look inwards catch the light of the core."""

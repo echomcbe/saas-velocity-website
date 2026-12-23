@@ -92,7 +92,7 @@ def model(path, out=None, show=None, rows=None, **k):
         if not old and not out: [open(keep(i), 'wb').write(raw[i]) for i in raw]
         put(src[0], np.dstack([srgb(co[..., :3]), co[..., 3:]]) if has else srgb(co), 'RGBA' if has else 'RGB')
         if src[1] is not None: put(src[1], srgb(eo), 'RGB')
-        pb['roughnessFactor'] = .85 if has else .6;      # the light on the eye is painted; a glossy skin on top would grey the pupil
+        pb['roughnessFactor'] = .85;      # the light on the eye is painted; a glossy skin on top would grey the pupil
         m.setdefault('extras', {})['alive'] = 1; done += 1
     if not done: sys.exit('no eye material found')
     wonder.store(out or path, g, V); print('eyes alive:', out or path)

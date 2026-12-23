@@ -172,7 +172,7 @@ def glasspud(bn, bi, one, S):  # flat shining puddles: a soft edge that runs out
 def puddlex(c0, R_, sd, w='perch'):  # a flat mirror of venom with a few drops that jump where one has landed
     PUDS.append((np.asarray(c0, float), R_, sd))
     for k in range(5 if R_ > .06 else 3): a_ = sd + k * PI2 / 5; dropx(c0 + V(np.sin(a_), 0, np.cos(a_)) * R_ * (.20 + .10 * (k % 2)) + V(0, .024 + .022 * ((k * 3) % 5), 0), .0056 + .0016 * (k % 3), w, 1.25, n=6, m=7)
-def wispx(C, wd, w, sd, twist=1.2, n=44, m=7):  # a breath: two thin veils that cross and turn round each other
+def wispx(C, wd, w, sd, twist=1.2, n=34, m=6):  # a breath: two thin veils that cross and turn round each other
     C = catmull(C, n); t = np.linspace(0, 1, n); T = unit3(np.gradient(C, axis=0)); U = unit3(np.cross(T, V(.2, .1, .97))); Q = np.cross(T, U); W_ = np.interp(t, np.linspace(0, 1, len(wd)), wd); x = np.linspace(-1, 1, m)
     for k in range(2): a = twist * PI2 * t * .5 + k * PI2 / 4 + sd; S_ = U * np.cos(a)[:, None] + Q * np.sin(a)[:, None]; N_ = np.cross(T, S_); v = (C[:, None] + S_[:, None] * (x[None] * W_[:, None])[..., None] + N_[:, None] * (.30 * W_[:, None] * np.cos(x * 2.4 + 6 * t[:, None] + sd))[..., None]).reshape(-1, 3); putx(MIS, v, gridx(n, m), np.c_[np.repeat(t, m) * .98 + .01, (np.tile(x * .5 + .5, n) + (int(sd * 7 + k) % 2)) / 2], w)
 def _pack(M, one): return dict(v=np.vstack(M[0]), n=kit.normals(np.vstack(M[0]), np.vstack(M[1])), uv=np.vstack(M[2]), f=np.vstack(M[1]), w=np.vstack([one(n, w) for w, n in M[3]]))
@@ -216,4 +216,4 @@ for x, z_, L_, sg, fc in ((.98, .72, .40, 1, .5), (-.72, .98, .34, -1, .2), (-.5
 puddlex(toperch(V(.42, 0, 1.16)), .125, 3.); puddlex(toperch(V(.72, 0, 1.12)), .052, 6.); puddlex(toperch(V(-1.05, 0, .62)), .070, 9.)
 from wonder import wonder
 wonder(K, power='head', trace='mist', colors=['#5a1888', '#ff8ad8', '#c9ec62'])
-K.save(res=.0072, tris=86000, head_tex=1.0)
+K.save(res=.0072, tris=70000, head_tex=1.0)

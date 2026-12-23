@@ -175,7 +175,7 @@ class Kit:
         rgb, hm, ro, em = np.zeros((len(P), 3)), np.zeros(len(P)), np.full(len(P), .6), np.zeros((len(P), 3)); sk = mt == 0; s.mesh = (v, f2[(mat[f2] == 0).all(1)], n); rgb[sk], hm[sk], ro[sk], em[sk] = skin_paint(P[sk], N[sk])
         ed = np.full(len(P), 9.); q6 = mt == 6
         if q6.any(): ed[q6] = cKDTree(np.vstack(s.fil)).query(P[q6], workers=-1)[0]
-        for k in range(1, 10):
+        for k in [int(k_) for k_ in np.unique(mt) if k_ > 0]:  # every kind that is there, also above 9
             q = mt == k
             s.sidev = O[m][q, 8] if q.any() else None
             if q.any(): rgb[q], hm[q], ro[q], em[q] = hard_paint(k, P[q], sv[q], N[q], ed[q])
@@ -208,7 +208,7 @@ class Kit:
         th = np.linspace(0, np.pi, seg // 2 + 1); ph = np.linspace(0, 2 * np.pi, seg + 1); a, q = np.meshgrid(th, ph, indexing='ij'); d = np.stack([np.sin(a) * np.cos(q), np.sin(a) * np.sin(q), np.cos(a)], 2).reshape(-1, 3); g = np.array([t for i in range(seg // 2) for j in range(seg) for t in ([i * (seg + 1) + j, (i + 1) * (seg + 1) + j, i * (seg + 1) + j + 1], [i * (seg + 1) + j + 1, (i + 1) * (seg + 1) + j, (i + 1) * (seg + 1) + j + 1])]); v, n, u, f = [], [], [], []
         for c, R, look, sq in s.eyes:
             for sg in (1, -1): l = look * V(sg, 1, 1); X = unit(np.cross(V(0, 1, 0), l)); Rm = np.stack([X, np.cross(l, X), l], 1); r = d @ Rm.T; f.append(g + len(d) * len(v)); v.append(r * R + c * V(sg, 1, 1)); n.append(r); z = np.clip(d[:, 2:], -.2, 1); k = np.where(d[:, 2:] > 0, 1, 2 - np.linalg.norm(d[:, :2], axis=1, keepdims=True)); u.append(np.c_[.5 + d[:, 0] * k[:, 0] * .245, .5 - d[:, 1] * k[:, 0] * .245])
-        col, em = (paint_eye2 if 'shape' in iris else paint_eye)(**iris); return dict(name='eye', v=np.vstack(v), n=np.vstack(n), uv=np.vstack(u), f=np.vstack(f), w=one(sum(map(len, v)), 'head'), color=col, emit=em, rough=getattr(s, 'eye_rough', .05))
+        col, em = (paint_eye2 if 'shape' in iris else paint_eye)(**iris); return dict(name='eye', v=np.vstack(v), n=np.vstack(n), uv=np.vstack(u), f=np.vstack(f), w=one(sum(map(len, v)), 'head'), color=col, emit=em, rough=getattr(s, 'eye_rough', .85))
 
 def flatten(q, k):
     v, f, s = q; n = len(v) - 1; rings = v[:n].reshape(-1, round(n / max(1, len(np.unique(s[:n])))), 3); c = rings.mean(1, keepdims=True); ax = rings[:, rings.shape[1] // 4] - c[:, 0]; ax = ax / (np.linalg.norm(ax, axis=1, keepdims=True) + 1e-9); d = rings - c; rings = c + d - ax[:, None] * (d * ax[:, None]).sum(2, keepdims=True) * (1 - k); return np.vstack([rings.reshape(-1, 3), v[-1:]]), f, s

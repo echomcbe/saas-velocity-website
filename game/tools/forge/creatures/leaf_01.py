@@ -290,4 +290,4 @@ if os.environ.get('COUNT'):
 from wonder import wonder
 def light_(A, N, q, P): O = V(0, 1.235, .315); d = np.linalg.norm((A - O) / V(.205, .335, .180), axis=1); return hollow(A, N, q, P)[0] * smooth(.80, .90, d) * smooth(TC[2] + .13, TC[2] + .08, A[:, 2]), 0, 0.
 wonder(K, sky='amber', window=[light_], colors=['#7a2c0a', '#f29a26', '#ffe28c'], heart=tuple(HC + V(0, -.12, -.2)), ends=[('tailh', .60)], into='petals', shed=['petal'], flow=[('mane', .4), ('cape', .4), ('tailh', .1)], trace='blossoms', power=tuple(CC), reach=.34)
-K.save(res=.0060, tris=33000, head_tex=2.2)
+K.save(res=.0060, tris=25000, head_tex=2.2)

@@ -51,7 +51,7 @@ const SHAPES = {
   feather: () => sheet((y) => (y < 0.16 ? 0.014 : 0.15 * Math.pow(Math.sin(Math.PI * Math.pow((y - 0.14) / 0.87, 0.65)), 0.8) + 0.004) * (1 + 0.16 * Math.sin(y * 40)), (y) => 0.3 * (y - 0.3) * (y - 0.3), 0.25, (v) => 1 - Math.min(1, Math.abs(v.x) * 9) * 0.8, 2, 14),
   drop: () => lathe([[0, 0], [0.17, 0.05], [0.28, 0.17], [0.3, 0.32], [0.24, 0.5], [0.12, 0.74], [0, 1]], 9, (v) => v.y),
   cap: () => lathe([[0.1, 0], [0.075, 0.35], [0.09, 0.56], [0.42, 0.5], [0.46, 0.6], [0.36, 0.82], [0.18, 0.96], [0, 1]], 11, (v) => (v.y < 0.55 && Math.hypot(v.x, v.z) < 0.2 ? 1 : 0.15 + 0.5 * v.y * v.y)),
-  thorn() { const g = lathe([[0.24, 0], [0.21, 0.22], [0.15, 0.5], [0.07, 0.8], [0, 1]], 6, (v) => v.y), P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setX(i, P.getX(i) + 0.30 * P.getY(i) * P.getY(i) - 0.07); g.computeVertexNormals(); return g; },
+  thorn() { const g = lathe([[0, -0.10], [0.15, -0.05], [0.23, 0.07], [0.21, 0.24], [0.15, 0.5], [0.07, 0.8], [0, 1]], 7, (v) => v.y), P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setX(i, P.getX(i) + 0.30 * P.getY(i) * P.getY(i) - 0.07); g.computeVertexNormals(); return g; },
   fork: () => extrude([[0.22, 0], [0.05, 0.44], [0.24, 0.4], [-0.12, 1], [-0.03, 0.54], [-0.24, 0.58], [0.02, 0]], 0.06, (v) => (v.z ? 1 : 0.2)),
   prism: () => lathe([[0, 0], [0.34, 0.42], [0, 1]], 4, (v) => Math.abs(v.y - 0.42) * 1.4, false),
   star() { const p = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.23 : 0.5, a = (i / 10) * 6.28318 + Math.PI / 2; p.push([Math.cos(a) * r, Math.sin(a) * r + 0.5]); } return extrude(p, 0.13, (v) => (v.z ? 1 : 0.15)); },
@@ -98,4 +98,5 @@ export class Debris {
   dispose() { for (const k in this.pools) { this.pools[k].dispose(); this.base[k].dispose(); } }
 }
 Debris.prototype.move = function (geo, i, gen, x, y, z, q) { const p = this.pools[geo]; if (p.gen[i] !== gen) return false; const o = i * p.F, D = p.data; D[o] = x; D[o + 1] = y; D[o + 2] = z; if (q) { D[o + 12] = q.x; D[o + 13] = q.y; D[o + 14] = q.z; D[o + 15] = q.w; } p.mark(i); return true; };
+Debris.prototype.size = function (geo, i, gen, w, h) { const p = this.pools[geo]; if (p.gen[i] !== gen) return; const o = i * p.F, D = p.data; D[o + 8] = w; D[o + 9] = h; D[o + 10] = w; p.mark(i); };
 Debris.prototype.kill = function (geo, i, gen) { this.pools[geo].kill(i, gen); };

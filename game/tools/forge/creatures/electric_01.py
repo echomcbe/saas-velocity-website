@@ -334,4 +334,8 @@ def belly(A, N, q, P):  # one big calm window: chest and belly are the inside of
 def mist(A, N, q, P):  # the three peaks and the rim of the feet thin out into mist
     pk = np.maximum(smooth(2.52, 2.80, A[:, 1]), smooth(2.36, 2.54, A[:, 1]) * (A[:, 0] > .38)); ft = smooth(.12, .27, np.hypot(A[:, 0] - FT[0], A[:, 2] - FT[2])) * (A[:, 1] < .13) * (A[:, 2] < .10); return np.maximum(pk * (A[:, 2] < -.2), ft) * .92 * (SLC.query(P, workers=-1)[0] > .48), 0, 0.
 wonder(K, sky='storm', window=[belly], colors=['#12123f', '#5f55d0', '#ffe45a'], heart=(0, 1.02, .30), ends=[mist], into='mist', trace='sparks', power=tuple(float(q_) for q_ in KM + V(0, 0, .08)), reach=.45)
+_dn = K.done
+def done_(out, *a, **k):  # the power belongs to the fist, but the nearest bone in the rest pose is a knee: hang it on the forearm
+    import wonder as W_n; r = _dn(out, *a, **k); g, V_b = W_n.load(out); w = next(q for q in g['nodes'] if 'mesh' in q)['extras']['wonder']; w['power'] = ['fbR', *[round(float(q), 4) for q in KM + V(0, 0, .08) - E_], w['power'][4]]; W_n.store(out, g, V_b); return r
+K.done = done_
 K.save(tris=75000)

@@ -106,7 +106,7 @@ for i in range(11):                                              # and along the
     for sg in (0, 1): a = .30 * sg; n_ = u * np.cos(a) + V(np.sin(a), 0, 0); q, sn = K.hit(sp[j], n_, .5); q[0] = q[0] if sg else 0.; K.flame(q - n_ * .02, n_ * .8 - T * -.15 + V(0, .25, -.75), (.34 - .012 * i) * (.70 if sg else 1.) * (1 if i % 2 else .8), .034 - .0012 * i, bn, curl=(0, .5, 0), mirror=bool(sg))
 ER_ = np.random.default_rng(17)
 for i in range(34): q = V(*[(1.0, .9, .5), (-.9, 1.1, .3), (.7, 1.5, -1.1), (-1.0, .8, -1.2)][i % 4]) + ER_.uniform(-1, 1, 3) * V(.55, .75, .55) * (1, .7)[i % 2]; blob(q, ER_.uniform(.008, .019), (1, 2.0, 1), 4, f'orb{i % 4}', n=3, m=4)
-GC, GR = V(0, 0, -.40), 1.30
+GC, GR = V(0, 0, -.40), 1.12
 # ---- paint
 X = hexc; COAL, EMB, WINE, CRIM, GOLD, AMB, ORG, YEL, RED, IVO, INK = X('#3a222b'), X('#1c1118'), X('#7a1b22'), X('#b3262a'), X('#f6b04a'), X('#b9551c'), X('#ff6408'), X('#ffd042'), X('#c21a08'), X('#f3e7cf'), X('#0d0609')
 def unit3(a): return a / (np.linalg.norm(a, axis=1, keepdims=True) + 1e-9)

@@ -30,9 +30,9 @@ for i in at:      # rings of bony armour, each a fine raised band
     for a in ((.75, 2.4) if r > .05 else (1.57,)): d = V(np.sin(a), 0, 0) + np.cross(T, V(1, 0, 0)) * np.cos(a); b.cap(bone(i), PT[i] + d * r * .95, PT[i] + d * (r * 1.10 + .010), r * .10, .006, .012)
 # ------------------------------------------------ the head: deep cheeks, a brow, a long narrow snout with a small mouth
 e_, c_ = K._e, K._c; e_('head', (0, .040, -.04), (.170, .195, .215), .08); e_('head', (.075, -.060, .02), (.105, .130, .150), .07); c_('head', (0, .020, .13), (0, -.070, .33), .094, .046, .07); c_('head', (0, -.070, .33), (0, -.120, .60), .044, .030, .03); c_('head', (0, -.120, .60), (0, -.126, .640), .030, .034, .02); c_('head', (.085, .125, .115), (.150, .110, -.06), .024, .032, .03); c_('head', (0, .13, .12), (0, .17, -.10), .040, .055, .05)
-e_('jaw', (0, -.158, .60), (.030, .018, .055), .03); b.cut('jaw', h(0, -.138, .705), np.array([.026, .010, .040]) * H, .006, rot(12)); K.nos = []; K.nz = .67
+e_('jaw', (0, -.146, .590), (.017, .010, .050), .02); b.cut('jaw', h(0, -.138, .705), np.array([.026, .010, .040]) * H, .006, rot(12)); K.nos = []; K.nz = .67
 import plans; plans.EYES['round'] = [(float(-np.cos(a) * .92), float(np.sin(a) * .84)) for a in np.arange(12) / 12 * TAU]
-K.look('round', at=(.158, .045, .070), look=(.90, .06, .43), size=.074, top='#7a4a10', low='#ffe28a', tilt=-2, lid=0, slit=0, lash='#0c1a48')
+K.look('round', at=(.158, .045, .070), look=(.90, .06, .43), size=.057, top='#7a4a10', low='#ffe28a', tilt=-2, lid=0, slit=0, lash='#0c1a48')
 def eye(x, y, shape, **k):
     c, e = hero._ep(x, y, shape, top='#a86a1c', low='#ffe79a', pupil='#0a0e22', lash='#142a68', slit=0, iris=(.0, -.04, .60), glow=.35, spark=0); return pupil(alive(c, e, x, y, iris=(.0, -.04, .60), pupil=None), x, y, (.0, -.03), (.30, .22))
 hero._ep = hero.eye_paint; hero.eye_paint = eye
@@ -69,10 +69,10 @@ def coat(A, N, q, P, Na):
     x, y, z = A.T; w1, w2, w3 = noise3(P, 5., 3) - .5, noise3(P + 5, 18., 3) - .5, noise3(P + 9, 90., 2) - .5; d, j = BT.query(np.c_[0 * x, y, z]); hd = q[:, 2] > -.18; hd = hd & (q[:, 1] > -.30); s = sNf[j]; j = np.minimum(np.round(j * 95 / 1899.).astype(int), 95); rs = np.abs(s[:, None] - sN[at][None]).min(1); T = PTn[j]; front = np.einsum('ij,ij->i', Na, np.cross(T, np.tile(V(1., 0, 0), (len(T), 1)))); front = np.where(hd, -Na[:, 1] * .8, front * np.where(np.cross(PTn[20], V(1, 0, 0))[2] > 0, 1, -1))
     c = mix(SAPH, NAVY, smooth(.1, -.8, front + .4 * w1) * .8); c = mix(c, PALE, smooth(.35, .85, front + .35 * w1) * .75); c = mix(c, VIO, np.clip(.62 * smooth(.40, .70, noise3(P + 2, 3.4, 3)) + .70 * smooth(1.1, .35, y) * (~hd), 0, .85)); band = smooth(.0046, .0026, rs) * (~hd) * smooth(.95, .5, front); c = mix(c, GOLD, band * .85); val = smooth(.012, .026, rs) * (~hd); c = c * (1 - .12 * val)[:, None]
     dots = cracks(P, .034, 4, .25); dt = smooth(.55, .75, dots[2]) * (dots[1] > .45); c = mix(c, X('#8fd0ff'), dt * .40 * smooth(.5, -.1, front)); c = c * (1 + .18 * w2 + .12 * w3)[:, None]
-    br = np.exp(-(np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.115, .130, .02)) / V(.05, .035, .13), axis=1)) ** 2) * hd; c = mix(c, NAVY, br * .25); sn = smooth(.18, .46, q[:, 2]) * hd; c = mix(c, NAVY, sn * .55); tip = smooth(.44, .49, q[:, 2]) * hd; c = mix(c, X('#0c1540'), tip * .7); return c, .0015 * band + .0008 * w3, GOLD * (band * .10)[:, None] + c * .03
+    br = np.exp(-(np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.115, .130, .02)) / V(.05, .035, .13), axis=1)) ** 2) * hd; c = mix(c, NAVY, br * .25); sn = smooth(.18, .46, q[:, 2]) * hd; c = mix(c, NAVY, sn * .35); tip = smooth(.44, .49, q[:, 2]) * hd; c = mix(c, X('#0c1540'), tip * .35); return c, .0015 * band + .0008 * w3, GOLD * (band * .10)[:, None] + c * .03
 PTf = np.stack([np.interp(np.linspace(0, 95, 1900), np.arange(96), PT[:, i]) for i in range(3)], 1); sNf = np.interp(np.linspace(0, 95, 1900), np.arange(96), sN); BT = KD(PTf); K.paint(coat, mouthc='#0c1440', rough=.7)
 K.pose = dict(root=[0, .0, .03], hips=[0, .05, .04], spine=[-.02, .04, .02], chest=[.0, .05, -.05], neck=[.0, .14, -.03], head=[.10, .20, -.06])
-W.rough = dict(water=.6, solid=.8); W.done()
+K.whole = True; W.rough = dict(water=.6, solid=.8); W.done()
 from wonder import wonder
 wonder(K, trace='light', power=(0, 1.58, -.05), reach=.30)
 from solid import solid; solid(K)

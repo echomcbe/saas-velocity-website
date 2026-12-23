@@ -5110,7 +5110,7 @@
  "electric_09": {
   "file": "assets/creatures/electric_09.glb",
   "far": "assets/creatures/electric_09_far.glb",
-  "tris": 26565,
+  "tris": 26568,
   "head": [
    0,
    0.448,

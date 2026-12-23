@@ -9,7 +9,7 @@ import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 from electric_a_kit import *
 from wonder import wonder
 K = Beast('electric_09'); GLOW = '#4aa8ff'; F = Volt(K); g = np.random.default_rng(9)
-H = .37; K.bird(ht=.330, body=(.080, .078, .245), pitch=5, neck=[(0, .378, .215), (0, .415, .270)], head=(0, .448, .325), H=H, legs=.62, legr=.20, foot=.16, stance=1.15, nr=(.074, .062, .058), knee=.03)
+H = .37; K.bird(ht=.330, body=(.080, .078, .245), pitch=5, neck=[(0, .378, .215), (0, .415, .270)], head=(0, .448, .325), H=H, legs=.62, legr=.20, foot=.16, stance=1.55, nr=(.074, .062, .058), knee=.03)
 b, B = K.b, K.b.bone; h = K.h
 b.ell('head', h(0, .020, .0), V(.140, .118, .225) * H, .03); b.ell('head', h(.055, -.030, .075), V(.080, .075, .130) * H, .03); b.ell('chest', V(0, .325, .165), V(.070, .072, .105), .04)
 K.pal('beak', ['#7482b4', '#3c4672', '#161a32'], rough=.5); K.pal('tube', ['#8f9cca', '#4a5684'], rough=.5)
@@ -27,6 +27,12 @@ K.pal('fork', ['#23263e', '#2a3a72', '#3f8cff', '#e8f6ff'], rim='#eaf6ff', rimw=
 T = K.tail[0]; tf = unit(V(0, .22, -1))
 for x, l in ((.055, .36), (.030, .20)): K.leaf(T + V(x * .5, .005, .03), unit(tf + V(x * 7.5, 0, 0)), (0, 1, .2), l, .034, 'fork', 'tail0', 'bolt' if l > .3 else 'feather', bend=.10, fold=.1, zig=.55 if l > .3 else 0)
 for i in range(7): a = np.radians(-75 + 25 * i); K.leaf(T + V(np.sin(a) * .040, np.cos(a) * .030, .045), unit(tf + V(np.sin(a) * .35, np.cos(a) * .2, 0)), V(np.sin(a), np.cos(a), 0), .085, .024, 'white', 'tail0', 'feather', bend=-.1, mirror=False)
+# the mantle: five ordered rows of real feathers over back and flanks, light runs along the shaft of a few
+K.pal('mant', ['#23264a', '#333868', '#4a5290', '#7f8fd0'], rim='#a9bdf0', rimw=.08, rough=.8)
+for i, z in enumerate((-.165, -.110, -.055, .0, .055, .105)):
+    for j, a in enumerate(np.radians([0, 26, 52, 78] if i % 2 else [13, 39, 65, 90])):
+        p, n = K.hit(V(0, .332, z), V(np.sin(a), np.cos(a), 0), .3); d = unit(V(.10 * np.sin(a), -.05, -1)); d = unit(d - n * (d @ n)); l = lerp(.098, .066, i / 5); K.leaf(p - n * .0015, unit(d + n * .10), n, l, .0215, 'mant', 'spine' if z > -.08 else 'hips', 'feather', bend=-.05, fold=.10, thick=.002, mirror=a > .01)
+        if (i * 3 + j) % 5 == 1: q = np.linspace(.12, .92, 12); dd = unit(d + n * .10); F.tube(p + dd * (q * l)[:, None] + n * (.0042 - .05 * l * q ** 2)[:, None], np.linspace(.0017, .0006, 12), 'vcore', 'spine' if z > -.08 else 'hips', seg=4, mirror=a > .01, raw=True, t=(.2, 1))
 # webbed feet that light up
 K.pal('web', ['#1c2c66', '#2f7cff', '#c8f0ff'], rim='#ffffff', rimw=.12, glow=(.25, 1.1), rough=.6); FJ = K.b.bones[K.b.names['bcR']][2] if 'bcR' in K.b.names else None; print('foot bone', FJ, [n for n in K.b.names if n.startswith('b')])
 x_, z_ = K.bleg[-1][0], K.bleg[-1][2]; fb = [n for n in K.b.names if n.startswith('b') and n.endswith('R')][-1]
@@ -48,8 +54,8 @@ F.pane('storm', G, UV, 'veil1')      # one sheet, one bone: no seam
 F.bolt(V(-.62, 1.10, -.31), V(-.50, .56, -.27), .0070, 'veil1', forks=2, amp=.13, seed=12, fork=.32, thin=.92, deep=0)
 F.bolt(V(.55, 1.10, -.33), V(.66, .40, -.28), .0105, 'veil1', forks=3, amp=.12, seed=31, fork=.32, thin=.92, deep=1)
 # ------------------------------------------------------------ plumage
-K.coat('#3d3f62', '#2a2c48', '#23253c', 'feather', .030, 1.0, marks=[K.m_region('#93a6ea', (0, .300, .19), (.085, .11, .11), .7, .30), K.m_head('#14162a', (.13, .035, .07), (.07, .040, .10), .5), K.m_head('#5a6094', (0, .17, .02), (.10, .06, .12), .5), K.m_region('#ffffff', tuple(T + V(0, .02, .05)), (.080, .055, .055), .35)], legs='#1c2a5c', tone=.24, gap=.5, mouthc='#12101f')
-K.pose = {'hips': [-.05, 0, 0], 'chest': [-.03, .04, 0], 'neck': [.0, .12, 0], 'head': [.06, .24, .12], 'baR': [-.45, 0, 0], 'bbR': [.40, 0, 0], 'bcR': [.05, 0, 0], 'baL': [.10, 0, 0], 'waR': [0, .05, -.06], 'waL': [0, .10, -.42], 'veil1': [0, .22, 0]}
+K.coat('#3d3f62', '#2a2c48', '#23253c', 'feather', .030, 1.0, marks=[K.m_region('#93a6ea', (0, .300, .19), (.085, .11, .11), .7, .30), K.m_head('#14162a', (.13, .035, .07), (.07, .040, .10), .5), K.m_head('#5a6094', (0, .17, .02), (.10, .06, .12), .5), K.m_region('#ffffff', tuple(T + V(0, .02, .05)), (.080, .055, .055), .35)], legs='#1c2a5c', tone=.40, gap=.8, mouthc='#12101f')
+K.pose = {'hips': [-.05, 0, 0], 'chest': [-.03, .04, 0], 'neck': [.0, .12, 0], 'head': [.06, .24, .12], 'baR': [-.80, .10, 0], 'bbR': [.42, 0, 0], 'bcR': [.22, 0, 0], 'baL': [.44, 0, 0], 'bbL': [-.12, 0, 0], 'bcL': [-.22, 0, 0], 'waR': [0, .05, -.06], 'waL': [0, .10, -.42], 'veil1': [0, .22, 0]}
 wonder(K, trace='sparks', power=(0, 1.1, -.45), reach=.9)
 F.save(res=.0034, tris=42000)
 import json; J_ = json.load(open(sys.argv[1] + '.json')); J_['whole'] = True; json.dump(J_, open(sys.argv[1] + '.json', 'w'))   # the storm is see-through and most of him: keep it in the far model

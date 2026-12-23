@@ -62,7 +62,7 @@ def neck(i, P_, bones):
 def bloom(i, bone):
     c, d, R, kind = HD[i]; ux, uy = frame(d); rad_ = lambda a: ux * np.cos(a) + uy * np.sin(a)
     n, m = 14, 41; TT = np.linspace(0, 1, n); A = np.linspace(0, 2 * PI, m); G = np.array([c + rad_(a) * R * t - d * R * .55 * (1 - t ** 2.2) for t in TT for a in A]); F = np.array([q for p in range(n - 1) for j in range(m - 1) for q in ([p * m + j, (p + 1) * m + j, p * m + j + 1], [p * m + j + 1, (p + 1) * m + j, (p + 1) * m + j + 1])]); q = np.cross(G[F[:, 1]] - G[F[:, 0]], G[F[:, 2]] - G[F[:, 0]]).sum(0); F = F if q @ d > 0 else F[:, ::-1]; K.mesh(G, F, np.repeat(TT, m), np.zeros(n * m), f'sky{i}', bone)
-    K.mesh(G - d * R * .05, F[:, ::-1], np.repeat(TT, m), np.zeros(n * m), 'vined', bone); K.orb(c - d * R * 1.04, (R * .74, R * .47, R * .74), 'vine', bone, d, 9, 20)          # the green cup behind
+    K.mesh(G - d * R * (.03 + .16 * (1 - np.repeat(TT, m)))[:, None], F[:, ::-1], np.repeat(TT, m), np.zeros(n * m), 'vined', bone); K.orb(c - d * R * 1.19, (R * .74, R * .47, R * .74), 'vine', bone, d, 9, 20)          # the green cup behind
     AA = np.linspace(0, 2 * PI, 49); K.tube(np.array([c + rad_(a) * R * 1.0 + d * .02 for a in AA]), [R * .085] * 2, f'pet{i}', bone, seg=8, raw=True, t0=.30, t1=.45)          # the lip
     for ring, (k, L, w, lean, off) in enumerate(((7, .62, .36, .75, 0.), (7, .86, .42, .10, .45))): K.blades([(c + rad_(a) * R * .95 - d * R * (.03 + .10 * ring), rad_(a) + d * lean, d - rad_(a) * lean, R * L * (1 + .10 * np.sin(a) + .05 * np.sin(a * 5)), R * w, -.22) for a in np.arange(k) / k * 2 * PI + off + PI / 2], f'pet{i}', bone, 'broad', 11, 7, fold=.12, cup=.22, wave=.05, thick=.035)
     g = np.random.default_rng(40 + i)

@@ -22,10 +22,10 @@ for i, (hip, kn, an, toe) in enumerate((((.110, .260, .110), KNEE[0], (.345, .10
 # the neck shield behind the head
 b.ell('chest', [0, .372, .105], [.175, .120, .095], .035, rot(14)); b.cap('chest', [0, .468, .170], [.120, .430, .165], .018, .016, .02); b.cap('chest', [.120, .430, .165], [.182, .345, .140], .016, .014, .02)
 # ================= head: a beetle's own: low, broad, a plate of horn over strong jaws, great eyes of many cells at the sides
-K.nz = .30; e('head', (0, .0, .0), (.225, .170, .200), .07); b.slab('head', h(0, .045, .080), h(0, -.070, .265), .135 * H, .098 * H, V(0, 1, .7), .46, .05 * H); e('head', (0, -.105, .250), (.072, .030, .030), .015); e('head', (.195, .045, .085), (.105, .118, .115), .035); c('head', (.050, .115, .165), (.150, .160, .130), .018, .020, .05); e('jaw', (0, -.120, .100), (.110, .050, .100), .04)
+K.nz = .30; e('head', (0, .0, .0), (.225, .170, .200), .07); b.slab('head', h(0, .060, .110), h(0, -.105, .200), .088 * H, .060 * H, V(0, .45, 1), .40, .025 * H); b.cut('head', h(0, -.020, .232), V(.090, .0050, .030) * H, .004 * H, rot(18)); e('head', (0, -.135, .195), (.046, .022, .030), .010); e('head', (.198, .040, .085), (.118, .140, .125), .025); c('head', (.050, .115, .165), (.150, .160, .130), .018, .020, .05); e('jaw', (0, -.120, .100), (.110, .050, .100), .04)
 K.my = lambda P: HC[1] - .60 * H + 0 * P[:, 0]; K.mz = (.06, .36); K.nos = []
 EYES['cells'] = [(np.cos(a) * 1., np.sin(a) * .98) for a in np.radians(np.arange(180, -180, -36))]
-EL = unit(V(.72, .10, .68)); K.look('cells', at=V(.195, .045, .085) + EL * .095, look=EL, size=.098, top='#4a1410', low='#ffb43c', pupil='#14060c', lash='#1c1026', tilt=-6, lid=0, iris=(.0, .0, 1.02))
+EL = unit(V(.72, .10, .68)); K.look('cells', at=V(.198, .040, .085) + EL * .105, look=EL, size=.116, top='#4a1410', low='#ffb43c', pupil='#14060c', lash='#1c1026', tilt=-6, lid=0, iris=(.0, .0, 1.02))
 def cells(x, y, s):      # honeycomb, after creatures/fairy_03.py
     r3 = 3 ** .5; X, Y = x / s, y / s; a = np.stack([X % 1 - .5, Y % r3 - r3 / 2]); b_ = np.stack([(X - .5) % 1 - .5, (Y - r3 / 2) % r3 - r3 / 2]); z = (a ** 2).sum(0) < (b_ ** 2).sum(0); g = np.where(z[None], a, b_); q = np.abs(g); f = np.modf(np.abs(np.sin(np.round((X - g[0]) * 2) * 12.9898 + np.round((Y - g[1]) * 2 / r3) * 78.233) * 43758.5453))[0]; return 1 - 2 * np.maximum(q[0] * .5 + q[1] * r3 / 2, q[0]), f
 def coal_eye(x, y, shape, **k):      # dark as plum, the furnace light gathered at its foot
@@ -38,6 +38,8 @@ F.fn('horn', horn); F.fn('horn2', lambda p, t, x, P, N: horn(p, .25 + .5 * t, x,
 for i in range(11): r9 = lerp(.0175, .0095, i / 10) * H; q, w9 = FC[i], FC[i + 1]; K.hard2([q, lerp(q, w9, .25), lerp(q, w9, .75), lerp(q, w9, .97)], np.array([.45, .95, 1.15, .55]) * r9, 'horn' if i % 2 else 'horn2', 'feR', True, n=7, seg=7)
 K.hard2([h(.085, -.115, .19), h(.150, -.150, .29), h(.120, -.165, .385), h(.030, -.160, .415)], np.array([.042, .038, .024, .003]) * H, 'horn', 'jaw', True, n=16, seg=9)
 K.hard2([h(.070, -.150, .17), h(.090, -.215, .23), h(.075, -.240, .30), h(.085, -.265, .33)], np.array([.016, .012, .012, .007]) * H, 'horn', 'jaw', True, n=12, seg=7)
+F.fn('bris', strand(['#2a1838', '#6a4a86', '#d8784a'], lines=2)); CE = h(.198, .040, .085)
+pelt(K, h(0, -.22, -.22), h(.34, .24, .22), lambda P, N: (np.linalg.norm((P - CE) / (V(.150, .165, .150) * H), axis=1) > 1) & ~((K.hp(P)[:, 0] < .10) & (K.hp(P)[:, 2] > .10)), lambda P, N: N * .5 + V(0, -.5, .2), .034, .030, 'head' if False else (lambda P, N: np.full(len(P), 'head')), lambda P, N: np.full(len(P), 'bris'), lift=.45, width=.06, sag=.10, m=3, sway=.3, name='bristles')      # sparse stiff hairs of a beetle
 K.pal('claw', ['#3a2040', '#ff9a5a'], rough=.6); K.claw(1.)
 # ================= the furnace: a ball of boiling light
 SC = V(0, .705, -.150); SR = .150; B('orbsun', 'chest', SC)
@@ -59,7 +61,7 @@ K.hard2([V(.10, .30, -.10), V(.18, .33, -.17), P0 + ax * .06], np.array([.050, .
 # ================= paint
 def lit(A, N, q, P): d = np.linalg.norm(P - SC, axis=1); return smooth(.50, .17, d) * smooth(-.2, .7, ((SC - P) * N).sum(1) / d) * .8, '#ff8a3c', .30
 K.coat('#5a4278', '#4a3466', '#d8784a', tex='hide', size=.016, relief=1.2, gap=.35, rough=.78, bellyw=.62, tone=.14, mouthc='#4a1424', marks=[
-    K.m_head('#7a5c98', (0, .20, .10), (.20, .12, .22), .5), K.m_head('#c8604a', (0, -.03, .22), (.13, .12, .09), .4), K.m_line('#ff8a5a', [(0, .262, .02), (.045, .235, .12), (.03, .175, .205), (0, .14, .235)], .012, .35, head=True),
+    K.m_head('#7a5c98', (0, .20, .10), (.20, .12, .22), .5), K.m_line('#ff8a5a', [(.088, .070, .13), (.082, -.02, .20), (.056, -.115, .21)], .008, .25, head=True), K.m_line('#2a1838', [(.105, .070, .11), (.098, -.02, .18), (.070, -.120, .20)], .016, head=True), K.m_line('#ff8a5a', [(0, .262, .02), (.045, .235, .12), (.03, .175, .205), (0, .14, .235)], .012, .35, head=True),
     K.m_dots('#ff9a5a', KNEE, .034, .25), K.m_below('#2a1a3a', .075, .03), K.m_region('#ffa24a', (0, .20, .02), (.16, .05, .16), .4, .25), lit])
 K.pose = dict(root=[0, 0, 0], chest=[-.05, .06, 0], neck=[0, .08, 0], head=[.05, .10, .10], l0aR=[0, -.10, 0], l1aR=[0, .15, 0], feL=[0, .1, -.25])
 from wonder import wonder

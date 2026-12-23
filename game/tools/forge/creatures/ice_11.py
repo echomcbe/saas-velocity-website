@@ -27,8 +27,8 @@ for k in range(25):
     z = lerp(.36, -.16, k / 24.); c_ = h(0, lerp(-.10, .02, k / 24.), z); n_ = int(lerp(11, 21, k / 24.))
     for i in range(n_):
         a = lerp(.05, 2.45, (i + .5 * (k % 2)) / n_); p, n = K.rays(c_, V(np.sin(a), np.cos(a), 0), .6); p, n = p[0], n[0]; q = (p - hc) / H
-        if np.linalg.norm(q - V(.180, .020, .110)) < .068 or np.linalg.norm(q - V(.088, -.050, .400)) < .045 or np.linalg.norm(q - V(.120, .150, .05)) < .055 or (q[1] < -.13 and q[2] > .18): continue
-        K.hug(p, V(.10, .02, -1), n, lerp(.042, .082, k / 24.) * rg.uniform(.85, 1.2), lerp(.0135, .0230, k / 24.), 'pebf' if q[1] + .10 * rg.normal(0, .4) > .115 else 'peb', 'head', 'cov', .004, .009, .26, m=5, nx=5)
+        if np.linalg.norm(q - V(.180, .020, .110)) < .086 or np.linalg.norm(q - V(.088, -.050, .400)) < .045 or np.linalg.norm(q - V(.120, .150, .05)) < .055 or (q[1] < -.13 and q[2] > .18): continue
+        K.hug(p, V(.10, .02, -1), n, lerp(.030, .054, k / 24.) * rg.uniform(.85, 1.2), lerp(.0145, .0235, k / 24.), 'pebf' if q[1] + .10 * rg.normal(0, .4) > .115 else 'peb', 'head', 'cov', .003, .005, .20, m=5, nx=5)
 K.lay()
 for i in range(6): t_ = i / 5.; p, n = K.rays(h(0, lerp(-.12, -.05, t_), lerp(.20, -.08, t_)), V(1, -.25 + .1 * t_, 0), .6); K.hard2([p[0] - n[0] * .02, p[0] + n[0] * .035 + V(0, -.01, -.02), p[0] + n[0] * lerp(.05, .12, t_) + V(0, -.03, -.05)], [.022, .019, .003], 'knob', 'head', n=8, seg=7)
 for i in range(120):

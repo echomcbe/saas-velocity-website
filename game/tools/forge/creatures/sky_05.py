@@ -144,6 +144,9 @@ for p, d, l in CL: K.hard2([p - d * .012, p + d * .022 + V(0, .006, 0), p + d * 
 K.loft([(.034, .140), (.031, .225), (.020, .320), (-.004, .415), (-.042, .492)], [(-.010, .140), (-.010, .225), (-.015, .320), (-.029, .412), (-.046, .490)], [.044, .034, .023, .013, .0015], 'beak', 'head', ridge=.22, seg=18)
 K.loft([(-.004, .100), (-.006, .200), (-.012, .310), (-.026, .402), (-.0445, .474)], [(-.034, .100), (-.036, .200), (-.036, .310), (-.0405, .400), (-.0475, .474)], [.044, .034, .022, .012, .0012], 'beak', 'jaw', n=22, seg=14, ridge=-.22)
 K.hard2([h(.0285, .0165, .205), h(.0275, .0150, .222), h(.0255, .0125, .245)], [.0035, .0062, .0010], 'claw', 'head', n=12, seg=8)
+# a thin line of first light runs from the eye down the side of the neck: there the edges of the velvet itself are lit
+LN = catmull([K.hit(h(0, y, z), X_, .5)[0] for y, z in ((-.030, .012), (-.062, -.020), (-.100, -.050))] + [K.hit(lerp(N0, hc, q) + V(0, 0, z), X_, .5)[0] for q, z in ((.66, .010), (.44, .030), (.22, .060), (.04, .090))], 60)
+LT = cKDTree(LN); vel = lambda p, a='velvet': a
 # ---- small velvet feathers in even rows over head, body and thighs
 for r_ in range(15):
     q = r_ / 14; z = lerp(.205, -.150, q); sz = lerp(.42, 1.10, smooth(0, .75, q)); da = lerp(.40, .235, smooth(0, .4, q))
@@ -153,9 +156,6 @@ for r_ in range(15):
         p, n = K.hit(h(0, -.005 - .012 * (z > .1), z), V(np.sin(a), np.cos(a), 0), .4); mid = a < .02; p[0] *= not mid; D_ = p - K.ball['c'] - K.ball['d'] * K.ball['R']; e_ = np.linalg.norm(D_) / H
         if e_ < (.098 if p[2] > K.ball['c'][2] + .02 else .076): continue
         k = sz * lerp(.62, 1., float(smooth(.085, .17, e_))); K.hug(p, (n[0] * .30, -.25 * q, -1), n, .074 * k ** .8 * H, .0225 * k ** .7 * H, vel(p, 'head'), 'head', 'petal', .0015, .0040, .13, mirror=not mid, m=7, nx=3)
-# a thin line of first light runs from the eye down the side of the neck: there the edges of the velvet itself are lit
-LN = catmull([K.hit(h(0, y, z), X_, .5)[0] for y, z in ((-.030, .012), (-.062, -.020), (-.100, -.050))] + [K.hit(lerp(N0, hc, q) + V(0, 0, z), X_, .5)[0] for q, z in ((.66, .010), (.44, .030), (.22, .060), (.04, .090))], 60)
-LT = cKDTree(LN); vel = lambda p, a='velvet': 'dawnv' if LT.query(p * V(np.sign(p[0]) or 1, 1, 1))[0] < .017 else a
 P0, P1 = c + fw * .66, c - fw * .36; jit = np.random.default_rng(5)
 for i in range(21):
     q = i / 20; o = lerp(P0, P1, q); m_ = 15 if q > .12 else 12
@@ -168,11 +168,11 @@ for i in range(21):
 for i in range(9):
     t = i / 8; o = lerp(LEG[0], LEG[1], t * 1.6) if t < .625 else lerp(LEG[1], LEG[2], (t - .625) * 1.35); bn = 'baR' if t < .56 else 'bbR'; ld = unit(LEG[1] - LEG[0]) if t < .6 else unit(LEG[2] - LEG[1])
     for j in range(9): a = 2 * PI * (j + .5 * (i % 2)) / 9; d = V(np.sin(a), 0, np.cos(a)); p, n = K.hit(o, d, .3); K.hug(p, ld, n, lerp(.120, .080, t), lerp(.034, .020, t), 'velvet', bn, 'cov', .002, .005, .16, m=6, nx=3)
-for i, (y, z, L_, bn) in enumerate(((-.070, -.012, .110, 'head'), (-.088, -.022, .120, 'head'), (-.108, -.034, .125, 'neck'), (-.130, -.046, .125, 'neck'))):   # the head feathers lap over the neck, no seam
+for i, (y, z, L_, bn) in enumerate(((-.066, -.010, .105, 'head'), (-.084, -.020, .115, 'head'), (-.104, -.031, .120, 'neck'), (-.126, -.043, .125, 'neck'), (-.150, -.054, .125, 'neck'), (-.176, -.064, .120, 'neck'))):   # the head feathers lap over the neck, no seam
     for j in range(15):
         a = PI * (j + .5 * (i % 2)) / 14; mid = np.sin(a) < .03
         if a > PI + .01: continue
-        p, n = K.hit(h(0, y, z), V(np.sin(a), -.15, np.cos(a)), .4); p[0] *= not mid; K.hug(p, unit(lerp(N0, hc, .3) - hc) + V(0, 0, -.10), n, L_, .0290, vel(p), bn, 'cov', .005 + .002 * (3 - i), .008, .20, mirror=not mid, m=7, nx=3)
+        p, n = K.hit(h(0, y, z), V(np.sin(a), -.15, np.cos(a)), .4); p[0] *= not mid; K.hug(p, unit(lerp(N0, hc, .3) - hc) + V(0, 0, -.10), n, L_, .0300, vel(p), bn, 'cov', .0070 + .0034 * (5 - i), .012, .07, mirror=not mid, m=8, nx=3)
 # ---- head wires: three on each side, fine as a hair, each with a drop of teal light that trembles
 [B('veilc' + q, 'head', h(.05 * m, .10, -.05)) for q, m in (('L', -1), ('R', 1))]
 for i, (z, x, L_, a0, sp_) in enumerate(((.010, .046, .40, .30, .30), (-.028, .054, .44, .62, .46), (-.062, .056, .42, .98, .66))):
@@ -222,16 +222,12 @@ for r, (cnt, r0, L_, w, dr, bd, off) in enumerate(((22, .09, .255, .042, 14, .04
 SWEEP = 24.; rp = np.random.default_rng(8); E2 = unit(V(0, 1, -.30)); SUNP = c - fw * .02 + up * .17; TIPS = {1: [], -1: []}; AIR.halo(SUNP + V(0, .22, -.20), V(0, .30, 1), .02, .78, 'spine', 'beam', beams=7, beam=.18, e0=.10, power=.80, m=90, nr=8)
 [AIR.bone('veilp' + q, 'spine', SUNP + X_ * .05 * m) for q, m in (('L', -1), ('R', 1))]
 def light_(a, sd): return lambda t, x, v: smooth(a, 1.03, t + .10 * x ** 2 + .16 * (noise3(np.c_[x * 1.6, t * 1.2, 0 * t] + sd, 3., 2) - .5) * smooth(.4, .8, t))
-for r, (cnt, L0, L1, w, z, pn, u0, u1) in enumerate(((11, 1.72, 1.10, .052, -.03, 'plume2', .03, 1.), (10, 1.42, .92, .046, .0, 'plume1', .0, .95), (8, 1.05, .70, .040, .03, 'plume0', .04, .90))):
+for r, (cnt, L0, L1, w, z, pn, u0, u1) in enumerate(((13, 1.72, 1.10, .054, -.05, 'plume2', .02, 1.), (11, 1.42, .92, .049, .0, 'plume1', .0, .95), (9, 1.05, .70, .043, .035, 'plume0', .03, .90))):
     for i in range(cnt):
         u = lerp(u0, u1, i / (cnt - 1)); a0 = lerp(1, 80, u ** .92) + rp.uniform(-1.5, 1.5); tr = lerp(58, 74, u) * rp.uniform(.9, 1.12); L_ = lerp(L0, L1, u ** 1.3) * rp.uniform(.94, 1.06); p = SUNP + V(0, 0, z) + X_ * (.012 + .070 * u) - up * .06 * u; ln = rp.uniform(-.04, .04)
         f_ = rp.uniform(.50, .64)
         for sd in (1, -1):   # the turn has just ended: on one side they fall further, on the other they are still being carried up
             k1 = 1.10 if sd > 0 else .94; tr_ = sd * tr * (.86 if sd > 0 else .70) + SWEEP; bn = 'veilpR' if sd > 0 else 'veilpL'; K.curl(p * V(sd, 1, 1), sd * a0, tr_, L_ * k1, w * rp.uniform(.9, 1.1), pn, bn, X_, E2, lean=ln, pw=1.7, m=20, nx=5, camber=.35, mirror=False); AIR.part(light_(f_, 3. * i + r))
-            for sg, k in ((1, .90), (-1, 1.06)): K.curl(p * V(sd, 1, 1), sd * a0 + sg * 2.4, tr_ + sg * 7, L_ * k * k1, w * .20, pn, bn, X_, E2, lean=ln + .02 * sg, pw=1.7, camber=0., m=16, nx=2, mirror=False); AIR.part(light_(.52, 40. + i))
-            q_ = np.linspace(0, 1, 121); an = rad(sd * a0 + tr_ * q_ ** 1.7); P_ = p * V(sd, 1, 1) + np.cumsum(X_ * np.sin(an)[:, None] + E2 * np.cos(an)[:, None], 0) * L_ * k1 / 120
-            if (i + r) % 2 == 0: TIPS[sd] += [(P_[int(z_)] + rp.normal(0, .020, 3), rp.uniform(.045, .085) * k2) for z_, k2 in ((88, .8), (100, 1.), (110, 1.15), (119, 1.05))]
-for sd, q in ((1, 'R'), (-1, 'L')): AIR.bank(TIPS[sd], (0, .05, 1), 'veilp' + q, 'mistd', seed=12 + sd, m=9, mirror=False, deep=.30, e0=.40, own=.10, dark=-.10)
 # ---- tail: a short dark fan that holds the wires
 td = unit(-fw * .62 + V(0, -.10, -.75)); tn = unit(np.cross(X_, td)); tn = tn if tn[1] > 0 else -tn
 for i, a in enumerate((6, 17, 28, 39, 50)): a_ = rad(a); K.quill(T0 + fw * .05 + X_ * .010 * i - tn * .006 * i, td * np.cos(a_) + X_ * np.sin(a_), tn, (.46, .455, .44, .42, .39)[i], .052, 'tail', 'tail0', 'tail', bend=.06, side=.02 * i, camber=.20, twist=-.10, m=11)
@@ -247,7 +243,7 @@ for sg in (1, -1):
 K.lay()
 # ---- skin under the feathers
 def legs(A, N, q, P): return smooth(.47, .42, A[:, 1]) * (np.abs(A[:, 0]) < .40) * (A[:, 2] > -.30), mix(hexc('#15131c'), hexc('#235662'), smooth(-.1, .9, N[:, 2])), 0.
-def eyering(A, N, q, P): e_ = K.ball; D = A - e_['c']; x, y = D @ e_['u'] / e_['z'], D @ e_['v'] / e_['z']; d = np.hypot(x * .92, y * 1.06); w_ = smooth(1.34, 1.24, d) * smooth(1.06, 1.12, d) * smooth(-.25, -.62, y - .35 * np.maximum(x, 0)) * (D @ e_['d'] > 0); return w_ * .95, mix(hexc('#0f8f94'), hexc('#6cf0dc'), smooth(-.2, .9, x)), .45 * w_
+def eyering(A, N, q, P): e_ = K.ball; D = A - e_['c']; x, y = D @ e_['u'] / e_['z'], D @ e_['v'] / e_['z']; d = np.hypot(x * .92, y * 1.06); ba = np.abs((np.arctan2(y, x) / (2 * PI) * 30) % 1 - .5) * 2; w_ = smooth(1.27, 1.20, d) * smooth(1.07, 1.12, d) * (.35 + .65 * smooth(.95, .60, ba)) * (D @ e_['d'] > 0); return w_ * .95, mix(hexc('#0f8f94'), hexc('#6cf0dc'), smooth(-.2, .9, x)), .45 * w_
 def rings(A, N, q, P): y = A[:, 1]; return .55 * smooth(.35, .0, np.abs((y / .028) % 1 - .5)) * smooth(-.1, .5, N[:, 2]) * (y < .42) * (y > .05), '#1c222b', 0.
 K.coat(INK, '#1c1826', '#2a1c2a', 'feather', .045, marks=[eyering, K.m_lid('#050408', .004, .012, .8), legs, rings], sizef=lambda p: np.where(p[:, 1] < .45, .020, np.where(np.linalg.norm(p - hc, axis=1) < .24, .018, .036)), tone=.10, gap=.25)
 K.lift = 0.; K.pose = dict(spine=[0, -.05, .03], chest=[-.02, -.06, .04], neck=[.04, .04, .02], head=[.04, .10, .10], baR=[-0.002, 0, 0.230], bbR=[-0.213, 0, 0], bcR=[0.181, 0, 0], bdR=[0.146, 0.305, 0.031], baL=[.02, 0, .09], bdL=[0, 0, -.09]); K.alive = .05

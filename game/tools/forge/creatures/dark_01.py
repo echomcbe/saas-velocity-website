@@ -64,7 +64,7 @@ EYES['wolf'] = [(-1.18, -.32), (-.64, .04), (.0, .25), (.62, .37), (1.20, .47), 
 K.look('wolf', at=(.106, .034, .232), look=(.46, .04, .88), size=.082, top='#12a6cc', low='#b4fff8', tilt=6, slit=.46, tall=.48, iris=(.25, .06, .47), glow=.85, white='#0a4470', lid=.013, lash='#070816', pupil='#04060f')
 h = K.h; K.freeze()
 # ============================================================ colours of the added parts (painted in `hard` below)
-for q in [f'm{i}' for i in range(8)] + [f't{i}' for i in range(12)] + ['ruff', 'silver', 'crest', 'cape', 'rump', 'back', 'side', 'belly', 'leg', 'horn', 'earin', 'earout', 'claw', 'earfur']: K.pal(q, ['#2a3270', '#8f86e0'])
+for q in [f'm{i}' for i in range(8)] + [f't{i}' for i in range(12)] + ['ruff', 'silver', 'crest', 'cape', 'rump', 'back', 'side', 'belly', 'leg', 'horn', 'earin', 'earout', 'claw', 'earfur', 'pelt']: K.pal(q, ['#2a3270', '#8f86e0'])
 # ============================================================ the eclipse: two crescent horns
 CR, RR = V(0, .60, -.17), .565; TH = np.radians(np.linspace(-112, 84.5, 60)); q_ = np.linspace(0, 1, 60)
 E1 = np.c_[RR * np.cos(TH), CR[1] + RR * np.sin(TH), CR[2] - .16 * (np.sin(TH) + 1) * RR + .05 * np.sin(q_ * np.pi)]; base = V(.085, .100, -.110); k_ = smooth(.16, .0, q_)[:, None]; E1 = E1 * (1 - k_) + (base + (E1 - E1[0]) * V(.8, .35, 1)) * k_; E1 = K.hc + E1 * H
@@ -158,9 +158,23 @@ RAMP = dict(rump=['#1b2358', '#222b70', '#2f3490', '#4438a2'], cape=['#1d2559', 
 SKY = ['#141a42', '#1c2562', '#2a3587', '#4338a0', '#6a45c0', '#9068dc', '#b79cf2']; COMET = ['#161c48', '#232e78', '#3a3a9e', '#5f48bd', '#8f78dc', '#cbc6f8', '#ffffff']; hx = lambda c: '#' + ''.join(f'{int(round(q * 255)):02x}' for q in srgb(c))
 for i in range(8): u = i / 7; RAMP[f'm{i}'] = [hx(ramp(SKY, np.array([q]))[0]) for q in (.02, .14 + .10 * u, .24 + .26 * u, .36 + .52 * u)]
 for i in range(12): u = i / 11; RAMP[f't{i}'] = [hx(ramp(COMET, np.array([q]))[0]) for q in (.0 + .80 * u ** 1.6, .10 + .82 * u ** 1.3, min(1, .24 + .86 * u ** 1.2), min(1, .40 + .84 * u))]
+from fairykit import pelt
+NOSE_ = K.h(0, -.010, .46)
+def _face(P, N):
+    q = K.hp(P); ok = (q[:, 2] > .015) & (q[:, 1] < .205) & (q[:, 1] > -.26); ok &= np.abs(P[:, 1] - K.my(P) + .022 * H * smooth(.285, .225, q[:, 2])) > .0075 * smooth(.20, .26, q[:, 2])
+    ok &= np.linalg.norm((q - V(0, -.008, Z + .004)) * V(1, 1.5, 1.1), axis=1) > .052
+    for e in K.dec: d = P - e['o']; ok &= ~((poly(d @ e['u'] / e['z'], d @ e['v'] / e['z'], e['shape']) < .16) & (np.abs(d @ e['d']) < .09))
+    return ok
+_far = lambda P: smooth(.03, .26, np.linalg.norm(P - NOSE_, axis=1)); _n0 = len(K.parts)
+pelt(K, K.h(0, -.27, .0), K.h(.34, .22, .56), _face, lambda P, N: unit3(P - NOSE_ + V(0, .03, .03)) + V(0, -.10, -.35) * (P[:, 1] < K.hc[1])[:, None] + V(0, .12, -.45) * (P[:, 1] >= K.hc[1])[:, None], lambda P, N: lerp(.013, .040, _far(P)), lambda P, N: lerp(.0072, .0136, _far(P)), lambda P, N: np.where((P[:, 1] < K.my(P)) & (P[:, 2] > K.h(0, 0, .10)[2]), 'jaw', 'head'), lambda P, N: np.full(len(P), 'pelt'), lift=.10, width=.26, sag=.02, m=3, sway=.10, name='face pelt')
+BV, BR = [], []       # every texel of a blade takes the colour of the skin at the root of that blade, so that the marks end in fur and not in a line
+for (v_, f_, _s), _k, _b, _m in K.parts[_n0:]: q_ = v_.reshape(-1, 3, 3, 3); g_ = np.concatenate([lerp(q_[:, a], q_[:, a + 1], k) for a in (0, 1) for k in (.0, .35, .7)] + [q_[:, 2]], 1); BV.append(g_.reshape(-1, 3)); BR.append(np.repeat(q_[:, 0].mean(1), g_.shape[1], 0))
+BV, BR = cKDTree(np.vstack(BV)), np.vstack(BR)
 SR = np.random.default_rng(11); SP = []; SZ = []  # star dust on the ridge of the back only: dense on the middle line, gone a hand's width away
 for i in range(64):
     C = NL if i % 2 else BL; t = SR.uniform(.15, .75) if i % 2 else SR.uniform(.05, .97); p, T, n = K.aim(C, t, min(abs(SR.normal(0, .42)), 1.1), .6); SP.append(p + n * .03); SZ.append(SR.uniform(.0035, .0080))
+for i in range(46):   # and a little of it has run down over shoulder and thigh
+    J_ = (K.fr, K.bk)[i % 2]; u = SR.uniform(.0, .75) ** 1.3; o_ = lerp(J_[0], J_[1], u) + V(0, .05, SR.uniform(-.09, .09)); p, n = K.hit(o_ * V(.6, 1, 1), V(1, .15, 0), .5); SP.append(p); SZ.append(SR.uniform(.0026, .0052))
 SP, SZ = np.array(SP), np.array(SZ)
 def star(P):  # four-pointed stars that lie on the outer side of the mantle
     A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; o = np.zeros(len(P))
@@ -173,7 +187,11 @@ def hard(k, P, sv, N, ed):
         if nm in RAMP:
             st_ = .5 + .30 * np.cos(x1 * 15.7) + .20 * np.cos(x1 * 27. + T * 3.); q = ramp(RAMP[nm], np.clip(T + .06 * (st_ - .5) + .05 * (ax_ - .4), 0, 1)); q = q * (1. if nm in ('crest', 'cape', 'rump', 'side', 'belly', 'leg') else .52 + .48 * smooth(.02, .40, T)[:, None]) * (1 - .20 * (1 - st_) * smooth(1., .6, T))[:, None]; q = mix(q, ramp(RAMP[nm], np.clip(T + .30, 0, 1)), smooth(.84, .98, ax_) * .30 * smooth(.2, .5, T)); c[z] = q; hm[z] = .0020 * st_
             if nm in ('side', 'back', 'leg', 'belly'): Pz = P[z]; ma, mc, mg = moons(np.c_[np.abs(Pz[:, 0]), Pz[:, 1:]], None, None, Pz); c[z] = mix(c[z], mc, ma); em[z] = mc[None] * (ma * mg)[:, None]; hm[z] *= 1 - .6 * ma
-            if nm[0] == 'm' or nm == 'back': so = star(P[z]); c[z] = mix(c[z], V(.86, .95, 1.), so); em[z] += V(.7, .9, 1.) * (so * .8)[:, None]
+            if nm in ('back', 'crest', 'cape', 'rump', 'side'):   # the shimmer of the night along the edge of the back
+                rd = smooth(.35, .85, N[z][:, 1]) * smooth(.30, .95, T); wv = .55 + .45 * np.sin(P[z][:, 2] * 21 + 3 * P[z][:, 0]); c[z] = mix(c[z], X('#8f7ef6'), np.clip(rd * wv * .55, 0, 1)); em[z] += X('#6f5cff') * (rd * wv * .34)[:, None] + X('#9fe4ff') * (rd * smooth(.80, 1., ax_) * smooth(.6, 1., T) * .16)[:, None]
+            if nm[0] == 'm' or nm in ('back', 'side', 'leg'): so = star(P[z]); c[z] = mix(c[z], V(.86, .95, 1.), so); em[z] += V(.7, .9, 1.) * (so * .8)[:, None]
+        elif nm == 'pelt':
+            Pz = P[z]; Rt = BR[BV.query(np.c_[np.abs(Pz[:, 0]), Pz[:, 1:]])[1]] * np.c_[np.where(Pz[:, 0] < 0, -1., 1.), np.ones((len(Pz), 2))]; Nr = grads(K.base, Rt); cs, _, _, es = K._skin(Rt, Nr); id_ = (np.sin(np.round(np.abs(Rt), 5) @ V(1291., 783., 377.)) * 43758.5453) % 1; st_ = .5 + .5 * np.cos(x1 * 11. + id_ * 6); near_ = smooth(.24, .03, np.linalg.norm(Rt - NOSE_, axis=1)); c[z] = cs * ((.62 + .50 * smooth(.0, .85, T)) * (.86 + .26 * id_) * (1 - .14 * (1 - st_)) * (1 - .30 * near_))[:, None]; em[z] = es; hm[z] = .0012 * st_; r[z] = .82
         elif nm == 'horn':
             q = mix(X('#c4cdf0'), SIL, smooth(-.5, .5, x1)); q = mix(q, X('#aab4e4'), smooth(.55, 1., x1) * .5); q = mix(q, VIO, smooth(-.38, -.52, x1) * .85); gl = smooth(-.62, -.76, x1) * smooth(.10, .26, T); q = mix(q, CYAN, gl); rt = smooth(.27, .07, T); q = mix(q, NAVY, rt); c[z] = q; em[z] = CYAN * (gl * .85)[:, None]; r[z] = .42; hm[z] = -.0010 * smooth(.6, .95, np.cos(T * 150)) * smooth(.42, .10, T)
         elif nm == 'earin': q = mix(X('#4a2f96'), X('#171a46'), smooth(.55, .05, 1 - ax_)); q = mix(q, X('#20164e'), smooth(.45, .0, T)); c[z] = mix(q, X('#8f7be6'), smooth(.80, .92, ax_) * .7)
@@ -200,7 +218,9 @@ K.coat('#1b2152', '#262e6a', '#3b3f86', 'fur', .052, .95, tone=.16, gap=.30, leg
     lambda A, N, q, P: (smooth(.105, .020, P[:, 1]) * .62, '#7f8ce0', 0.), bridge, muz, poly_([(.064, -.030), (.100, -.040), (.150, -.018), (.205, .070), (.182, -.030), (.140, -.078), (.096, -.078)], '#dfe5fb'), poly_([(.050, .098), (.084, .120), (.120, .138), (.170, .152), (.128, .154), (.084, .140)], '#dfe5fb'),
     K.m_line('#0a0c20', [(.052, .000, .300), (.040, -.016, .36), (.034, -.030, .42)], .010, head=True), fmoon, lips, nose, moons], sizef=lambda q: np.where(np.linalg.norm((q - K.hc) / H - V(0, 0, .14), axis=1) < .46, .016, np.interp(q[:, 1], [.10, .40, .80], [.022, .032, .046])))
 skin0 = K._skin
-def skin1(P, N): c, hm, ro, em = skin0(P, N); q = K.hp(P); a = nose(None, None, q, P)[0]; hm = hm * (1 - a); ro = lerp(ro, .30, a); return c, hm, ro, em
+def skin1(P, N):
+    c, hm, ro, em = skin0(P, N); q = K.hp(P); a = nose(None, None, q, P)[0]; gr_ = noise3(P, 260., 2) - .5; gr2 = noise3(P + 7, 90., 2) - .5; hm = hm * (1 - a) + a * (.0016 * gr_ + .0012 * gr2); ro = lerp(ro, .74, a); c = c * (1 + a * (.9 * gr_ + .5 * gr2))[:, None]
+    near_ = smooth(.24, .03, np.linalg.norm(P - NOSE_, axis=1)) * (1 - a); c = c * (1 - .30 * near_)[:, None]; hd_ = smooth(.60, .45, np.linalg.norm(q, axis=1)); ne = noise3(P * V(1, 1.4, 1) + 5, 5.5, 4) - .5; ne = np.clip(2.6 * ne, 0, 1) * (1 - hd_) * smooth(.10, .30, P[:, 1]); c = mix(c, X('#4a3fc0'), ne * .42); em = em + X('#4a3ce0') * (ne * .05)[:, None]; so = star(P) * (1 - hd_); c = mix(c, V(.86, .95, 1.), so); em = em + V(.7, .9, 1.) * (so * .8)[:, None]; return c, hm, ro, em
 K._skin = skin1
 # ============================================================ the power: the black moon, its eclipse, the smoke, the pack
 img_ = lambda q: Image.fromarray((srgb(q.clip(0, 1)) * 255 + .5).astype(np.uint8)); rgba_ = lambda c, a: Image.fromarray(np.dstack([np.asarray(img_(c)), (a.clip(0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA')
@@ -269,7 +289,7 @@ def shadewolf(bn, bi, one, S):
     K.pose = keep; return out[::-1]
 b.bone('perch', 'root', V(0, 0, 0))
 import struct, json
-K.extra = [shadewolf, blackmoon, corona, night]; _wg = kit.write_glb
+K.extra = [lambda *a: [d for d in shadewolf(*a) if d['name'] != 'shadewisps'], blackmoon, corona, night]; _wg = kit.write_glb
 def write_glb(path, bones, parts, quality=90):
     bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); K.BODY = list(parts); ex = sum([q if isinstance(q, list) else [q] for q in (g(bn, bi, one, 512) for g in K.extra)], []); _wg(path, bones, parts + ex, quality); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
     for m in j['materials']:
@@ -301,4 +321,4 @@ def nw_(a, b_, k=1.):
     def f(A_, N, q, P): d, i = _sm.query(A_); return k * (d < .003) * smooth(a, b_, _st[i]), '#000000', 0.
     return f
 wonder(K, shed=[nw_(.4, .8)], into='smoke', flow=[nw_(.1, .9, .8)], trace='shadow', heart=(0, .96, .30), pulse=1.4, power='orb', reach=.42)
-if __name__ == '__main__': K.save(tris=46000)
+if __name__ == '__main__': K.save(tris=33000)

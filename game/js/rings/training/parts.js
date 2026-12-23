@@ -32,7 +32,7 @@ export class Mark {
   /** o {x, z (inside the yard), r, h, up (stands from the start), root (mesh), hurt(o, from, mark), sink (metres it goes into the ground)} */
   constructor(D, o) {
     this.D = D; this.o = o; this.name = 'mark'; this.id = 'mark'; this.pos = new THREE.Vector3(); this.yaw = o.yaw ?? D.yard.yaw; this.radius = o.r || 0.45; this.height = o.h || 1.5; this.hp = this.maxHp = 1e7; this.team = 'yard'; this.alive = true; this.status = {}; this.cls = D.kit.cls; this.root = o.root || null; this.k = o.up ? 1 : 0; this.up = !!o.up; this.hold = !this.up; this.jolt = 0; this.jx = this.jz = 0; this.lx = 0; this.lz = 0; this.ly = 0; this.put(o.x || 0, o.z || 0);
-    const T = D.C.addFighter(this, { team: 'yard', role: 'mark' }), me = this; T.brain = { mode: 'yard', update() {}, relax() {}, provoke() {}, flinched() {}, rise() {}, hurt(from, n, q) { me.hp = me.maxHp; if (from !== D.body || D.phase !== 'go') return; me.jolt = 1; me.jx = q.kx; me.jz = q.kz; o.hurt?.(q, from, me); } }; D.marks.push(this);
+    const T = D.C.addFighter(this, { team: 'yard', role: 'mark' }), me = this; T.brain = { mode: 'yard', update() {}, relax() {}, provoke() {}, flinched() {}, rise() {}, hurt(from, n, q) { me.hp = me.maxHp; if (!D.C.inFight) D.C.calmT = 99; /* a blow against a post is no fight: no battle music, no fresh meters */ if (from !== D.body || D.phase !== 'go') return; me.jolt = 1; me.jx = q.kx; me.jz = q.kz; o.hurt?.(q, from, me); } }; D.marks.push(this);
   }
   put(x, z, y = 0) { this.lx = x; this.lz = z; this.ly = y; this.D.at(x, z, this.pos); this.pos.y += y; }
   rise() { this.up = true; this.hold = false; } fall() { this.up = false; this.hold = true; }

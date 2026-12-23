@@ -10,6 +10,7 @@ const V = new THREE.Vector3(), HIGH = new Set(['quad', 'hoof', 'cat', 'brute', '
 export const GIANT = 7; // from this length on a creature fights like a giant
 const two = (c) => c.nature?.P?.legs === 2 || c.nature?.plan === 'biped';
 
+const BULK = [[0.6, 1], [1.5, 1], [2.2, 1.04], [4.5, 1.18], [6, 1.03], [8, 0.88], [27, 0.88]].map(([s, k]) => [Math.log(s), k]);
 export const Bodies = {
   hullOf(c) {
     const h = c.hull; if (h && h.length) return h; let q = c._hull; const s = c.size > 0 && c.nature ? c.size : 0, k = s || c.radius || 0.5; if (q && q.k === k) return q; q = c._hull = []; q.k = k; if (!s) { q.push({ f: 0, r: k }); return q; }
@@ -28,11 +29,17 @@ export const Bodies = {
   /** The place on the skin of `to` that is nearest to `from`, at a height `from` can reach: where a blow lands on somebody much bigger. */
   contact(from, to, out) {
     const h = this.hullOf(to), s = Math.sin(to.yaw || 0), k = Math.cos(to.yaw || 0); let b = 1e9, x = to.pos.x, z = to.pos.z, r = 0.5; for (let i = 0; i < h.length; i++) { const cx = to.pos.x + s * h[i].f, cz = to.pos.z + k * h[i].f, d = Math.hypot(from.pos.x - cx, from.pos.z - cz) - h[i].r; if (d < b) { b = d; x = cx; z = cz; r = h[i].r; } }
-    const dx = from.pos.x - x, dz = from.pos.z - z, d = Math.hypot(dx, dz) || 1, q = Math.min(r * 0.85, d) / d, H = to.height || 1.6; return out.set(x + dx * q, clamp(from.pos.y + (from.height || 1.6) * 0.6, to.pos.y + H * 0.08, to.pos.y + H * 0.85), z + dz * q);
+    const dx = from.pos.x - x, dz = from.pos.z - z, d = Math.hypot(dx, dz) || 1, q = Math.min(r * 0.85, d) / d, H = this.tall(to), y0 = this.foot(to); return out.set(x + dx * q, clamp(this.foot(from) + this.tall(from) * 0.6, to.low ? to.pos.y - to.low * 0.8 : y0 + H * 0.08, y0 + H * 0.85), z + dz * q);
   },
 
   reachOf(c) { const s = c.size || 0; return s > 3 ? Math.pow(s / 3, 0.35) : 1; },
   tempoOf(c) { const s = c.size || 2; return s > 4 ? Math.max(0.7, 1 - 0.26 * Math.log(s / 4) / 1.872) : s < 1.6 ? 1 + 0.1 * clamp((1.6 - s) / 0.8) : 1; },
+
+  /** The floor under a body and how far it rises above it. Whales and other sea animals carry their place in the middle of the trunk and float over dry land; everybody else stands on their place. */
+  foot(c) { return c.low ? c.pos.y - (c.medium === 'water' ? c.low : Math.max(c.low, c.float || 0)) : c.pos.y; },
+  tall(c) { return c.low ? c.pos.y - this.foot(c) + (c.size || 1) * (c.highK ?? (c.tall || 0.4) * 0.5) : c.height || 1.6; },
+  /** Measured, not guessed: bosses of 3 to 6 m are the easiest to hit and have no heavy ground blows yet, the giants above them have many. Their blows are evened out here, so that a boss is as hard as its tier says and not as its size. */
+  bulk(d) { const s = Math.log(clamp(d?.size || 2, 0.7, 26)); for (let i = 1; i < BULK.length; i++) if (s <= BULK[i][0]) { const a = BULK[i - 1], b = BULK[i]; return a[1] + (b[1] - a[1]) * (s - a[0]) / (b[0] - a[0]); } return BULK[BULK.length - 1][1]; },
 
   // ---- between the legs
   under(c) { return (c.size || 0) >= 5 && HIGH.has(c.nature?.plan) ? (c.height || 1.6) * 0.36 : 0; },

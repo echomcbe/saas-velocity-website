@@ -30,7 +30,7 @@ const MAKE = {
     k.puff = { tile: [T.dust, T.puff], life: [0.7, 1.3], size: [0.5, 0.9], grow: [1.7, 2.3], speed: [0.4, 1.8], up: [0.2, 0.8], drag: 1.6, erode: 0.7, a: [0.35, 0.62, 0.72], b: [0.8, 0.95, 1], alpha: 0.3, spin: [0.1, 0.4], fade: 0.25 };
     k.mote = { tile: [T.bubble, T.drop], life: [0.9, 1.7], size: [0.04, 0.11], grow: 1.2, speed: [0.1, 0.4], up: [0.4, 1.2], turb: 0.3, add: 0.3, a: c('acc', 1), b: c('hot', 1.1) };
     k.chunk = { geo: 'drop', shape: 'up', spread: 0.7, size: [0.1, 0.24], long: [1, 1.5], speed: [3.6, 7.5], g: -16, life: [0.7, 1.2], spin: 2, a: c('main', 0.9), b: c('hot', 1), emit: 0.25 };
-    k.grow = null; k.wall = { st: 1, a: c('main', 0.85), b: c('hot', 0.98), add: 0.25, curl: 1.5, lean: 0.1, height: 1.1, rise: 0.22 }; k.dome = { st: 1, a: c('main', 1), b: c('hot', 1.1), add: 0.4 };
+    k.surf = { a: c('main', 0.95), b: c('hot', 1.05), glow: 0.7 }; k.grow = null; k.wall = { st: 1, a: c('main', 0.85), b: c('hot', 0.98), add: 0.25, curl: 1.5, lean: 0.1, height: 1.1, rise: 0.22 }; k.dome = { st: 1, a: c('main', 1), b: c('hot', 1.1), add: 0.4 };
     k.line = { st: 1, w: 0.26, a: c('main', 0.95), b: c('hot', 1.05), add: 0.3, amp: 0.12 }; k.line2 = { st: 1, w: 0.12, a: c('acc', 1), b: c('hot', 1.1), add: 0.35, amp: 0.2 };
     k.hoop = { tile: S.water, a: c('main', 1), b: c('hot', 1.05), add: 0.25, spin: 0.9 }; k.mark = { code: S.water, a: c('main', 0.7), b: c('hot', 0.95), alpha: 0.75, add: 0.1, inner: 1, spin: 0.35 }; k.body = 0.8;
   },
@@ -50,7 +50,7 @@ const MAKE = {
     k.puff = { tile: [T.dust, 5, 6], life: [0.9, 1.8], size: [0.6, 1], grow: [1.8, 2.6], speed: [0.5, 2.2], up: [0.2, 0.8], drag: 1.8, erode: 0.4, a: c('ink', 0.85), b: c('hot', 0.8), alpha: 0.5, spin: [0.1, 0.4], fade: 0.2 };
     k.mote = { tile: T.grain, life: [0.9, 1.6], size: [0.15, 0.35], grow: 1.2, speed: [0.1, 0.5], up: [0.3, 0.9], turb: 0.3, a: c('main', 0.9), b: c('hot', 0.9), spin: [0.3, 1], fade: 0.25, alpha: 0.9 };
     k.chunk = { geo: 'rock', shape: 'up', spread: 0.75, size: [0.12, 0.36], speed: [3.6, 8], g: -18, life: [1, 1.8], spin: [3, 10], a: c('deep', 1.2), b: c('acc', 0.8), vary: 0.35 };
-    k.grow = { geo: 'slab', a: c('deep', 1.15), b: c('acc', 0.8), flat: 1, vary: 0.3 }; k.wall = { st: 3, a: c('main', 0.85), b: c('hot', 0.8), add: 0, curl: 0, lean: 0.35, height: 0.95, rise: 0.12 }; k.dome = { st: 3, a: c('main', 0.95), b: c('hot', 0.95), add: 0 };
+    k.grow = { geo: 'slab', a: c('deep', 1.15), b: c('acc', 0.8), flat: 1, vary: 0.3 }; k.plate = { geo: 'plate', a: c('deep', 1.0), b: c('hot', 0.85), flat: 1, vary: 0.35 }; k.wall = { st: 3, a: c('main', 0.85), b: c('hot', 0.8), add: 0, curl: 0, lean: 0.35, height: 0.95, rise: 0.12 }; k.dome = { st: 3, a: c('main', 0.95), b: c('hot', 0.95), add: 0 };
     k.line = { st: 3, w: 0.34, a: c('main', 0.82), b: c('hot', 0.84), add: 0 }; k.line2 = { st: 3, w: 0.18, a: c('acc', 0.9), b: c('hot', 0.95), add: 0 };
     k.hoop = { tile: S.earth, a: c('main', 0.75), b: c('hot', 1.05), add: 0, spin: 0.5 }; k.mark = { code: S.crack, a: c('deep', 0.5), b: [0.016, 0.009, 0.005], alpha: 0.95, add: 0 }; k.body = 1;
   },
@@ -66,9 +66,9 @@ const MAKE = {
   },
   magic(k) { const c = k.c;
     k.add = 0.5; k.spark = { tile: T.star4, life: [0.35, 0.85], size: [0.06, 0.15], grow: 0.4, speed: [2.5, 6.5], drag: 2.4, spin: [1, 5], add: 0.85, a: c('main', 1.6), b: c('hot', 1.6) };
-    k.bits = { tile: [T.star4, T.rune + 1, T.star4, T.tri], life: [0.5, 1.05], size: [0.13, 0.26], grow: 1, speed: [0.8, 2.6], up: [0.2, 0.8], drag: 2.2, add: 0.8, a: c('main', 1.5), b: c('hot', 1.4), rot: 0, rotv: 0.6, erode: 0.8 };
+    k.bits = { tile: [T.star4, T.star5, T.star4, T.tri], life: [0.5, 1.05], size: [0.13, 0.26], grow: 1, speed: [0.8, 2.6], up: [0.2, 0.8], drag: 2.2, add: 0.8, a: c('main', 1.5), b: c('hot', 1.4), rot: 0, rotv: 0.6, erode: 0.8 };
     k.puff = { tile: [T.dust, T.puff], life: [0.6, 1.2], size: [0.5, 0.9], grow: [1.5, 2], speed: [0.4, 1.4], up: [0.1, 0.6], drag: 1.6, erode: 0.8, a: c('deep', 0.8), b: c('acc', 0.9), alpha: 0.4, add: 0.35, spin: [0.2, 0.6], fade: 0.2 };
-    k.mote = { tile: [T.star4, T.rune + 1, T.star4], life: [0.9, 1.8], size: [0.05, 0.12], speed: [0.05, 0.3], up: [0.3, 0.9], turb: 0.2, add: 0.85, a: c('main', 1.7), b: c('hot', 1.6), fade: 0.25 };
+    k.mote = { tile: [T.star4, T.star5, T.star4], life: [0.9, 1.8], size: [0.05, 0.12], speed: [0.05, 0.3], up: [0.3, 0.9], turb: 0.2, add: 0.85, a: c('main', 1.7), b: c('hot', 1.6), fade: 0.25 };
     k.chunk = { geo: 'prism', shape: 'sphere', lift: 1, size: [0.12, 0.26], long: [1.2, 1.7], speed: [2.4, 5], g: 0, life: [0.6, 1.1], spin: [3, 9], a: c('main', 1), b: c('hot', 1.1), emit: 0.9 };
     k.grow = { geo: 'prism', a: c('main', 0.95), b: c('acc', 1.1), emit: 0.8, vary: 0.2 }; k.wall = { st: 5, a: c('main', 1.25), b: c('hot', 1.2), add: 0.4, curl: 0, lean: 0, height: 0.95 }; k.dome = { st: 5, a: c('main', 1.2), b: c('hot', 1.2), add: 0.35 };
     k.line = { st: 5, w: 0.24, a: c('main', 1.4), b: c('hot', 1.35), add: 0.4 }; k.line2 = { st: 10, w: 0.09, a: c('main', 1.4), b: c('acc', 1.6), add: 0.55 };

@@ -2,7 +2,7 @@
 // Everything moves on the graphics card from its birth values; the processor only starts things and moves what follows an actor.
 import * as THREE from 'three';
 import { CLASSES, IDX, PAL, pal, tint } from './fx/palette.js';
-import { makeAtlases } from './fx/atlas.js';
+import { makeAtlases, T } from './fx/atlas.js';
 import { U, Ground, paceOf } from './fx/gpu.js';
 import { Sprites } from './fx/sprites.js';
 import { Debris } from './fx/debris.js';
@@ -15,13 +15,17 @@ import { extras } from './fx/extras.js';
 import { Shades } from './fx/shades.js';
 import { ownPal } from './fx/palette.js';
 import { stampDust, weakspot } from './fx/giant.js';
-import { KINDS } from './fx/cast.js';
+import { KINDS, jaws } from './fx/cast.js';
+import { OWN } from './fx/own.js';
 import { fall } from './fx/extras.js';
 import { Wonders } from './fx/wonder.js';
 import { fly, shed } from './fx/flight.js';
+import { Ascend } from './fx/ascend.js';
+import { Surf } from './fx/surf.js';
+import { Tend } from './fx/tend.js';
 import { windup, tagIn, reaction, REACTIONS, SIMPLE, fishline, status } from './fx/moments.js';
 
-const UP = new THREE.Vector3(0, 1, 0), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), q1 = new THREE.Quaternion();
+const UP = new THREE.Vector3(0, 1, 0), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), v4 = new THREE.Vector3(), q1 = new THREE.Quaternion();
 const num = (a, b) => (Number.isFinite(a) ? a : b);
 
 /** how white the floor is in daylight, by kind */
@@ -32,26 +36,26 @@ export class FX {
 
   async init() {
     const g = this.g, parts = g.quality?.parts || 2400, calm = g.settings?.v?.reducedMotion; this.density = Math.min(1.35, Math.max(0.5, parts / 2400)) * (calm ? 0.6 : 1); const k = this.tier === 'low' ? 0.7 : 1;
-    this.tex = makeAtlases(g.renderer, this.tier); U.uNoise.value = this.tex.noise.texture; U.uSpr.value = this.tex.sprites.texture; U.uSig.value = this.tex.sigils.texture;
+    this.tex = g.fxTex || makeAtlases(g.renderer, this.tier); U.uNoise.value = this.tex.noise.texture; U.uSpr.value = this.tex.sprites.texture; U.uSig.value = this.tex.sigils.texture;
     this.root = new THREE.Group(); this.root.name = 'fx'; this.root.matrixAutoUpdate = false; g.scene.add(this.root); const R = this.root;
     this.ground = new Ground(g); this.kits = extras(buildKits());
     this.decals = new Decals(this, R, Math.round(44 * k)); this.warn = new Telegraphs(this, R, 22); this.walls = new Walls(this, R, 34); this.domes = new Domes(this, R, 72); this.hoops = new Hoops(this, R, 150); this.strands = new Strands(this, R, Math.round(210 * k)); this.trails = new Trails(this, R, 22);
-    this.sprites = new Sprites(this, R, parts); this.debris = new Debris(this, R, k); this.numbers = new Numbers(this, R); this.lights = new Lights(this, R, this.tier === 'low' ? 1 : this.tier === 'high' ? 4 : 3); this.screen = new Flash(R); this.night = new Dim(R); this.shades = new Shades(this, R, this.tier === 'low' ? 26 : 40); this.tone = {}; this.owns = {}; this.ghosts = new Ghosts(this, R, this.tier === 'low' ? 3 : 7); this.shaker = new Shake(g); this.wonders = new Wonders(this, R, this.tier === 'low');
-    this.pools = [this.decals, this.warn, this.walls, this.domes, this.hoops, this.strands, this.sprites, this.numbers, this.wonders, this.wonders.powers, this.shades].map((q) => q.pool).concat(this.warn.lines, Object.values(this.debris.pools));
+    this.sprites = new Sprites(this, R, parts); this.debris = new Debris(this, R, k); this.numbers = new Numbers(this, R); this.lights = new Lights(this, R, this.tier === 'low' ? 1 : this.tier === 'high' ? 4 : 3); this.screen = new Flash(R); this.night = new Dim(R); this.shades = new Shades(this, R, this.tier === 'low' ? 26 : 40); this.tone = {}; this.owns = {}; this.ghosts = new Ghosts(this, R, this.tier === 'low' ? 3 : 7); this.shaker = new Shake(g); this.wonders = new Wonders(this, R, this.tier === 'low'); this.tend = g.fxTex ? null : new Tend(this);
+    this.surf = new Surf(this, R); this.pools = [this.surf, this.decals, this.warn, this.walls, this.domes, this.hoops, this.strands, this.sprites, this.numbers, this.wonders, this.wonders.powers, this.shades].map((q) => q.pool).concat(this.warn.lines, Object.values(this.debris.pools));
     const wrap = () => { const draw = g.draw; if (!draw || draw.fx) return; g.draw = () => { this.flush(); const s = this.shaker.apply(g.camera); try { draw(); } finally { if (s) this.shaker.undo(g.camera); } }; g.draw.fx = true; }; this.off = g.bus?.on('ready', () => setTimeout(() => { wrap(); this.numbers.letters(); }, 0)); if (g.ready) wrap();
   }
-  dispose() { this.off?.(); for (const o of [this.decals, this.warn, this.walls, this.domes, this.hoops, this.strands, this.trails, this.sprites.pool, this.debris, this.numbers, this.lights, this.screen, this.night, this.shades, this.ghosts, this.ground, this.wonders]) o.dispose(); for (const t of Object.values(this.tex)) t.dispose(); this.root.removeFromParent(); this.jobs.length = this.drivers.length = 0; }
+  dispose() { this.off?.(); this.tend?.dispose(); for (const o of [this.decals, this.warn, this.walls, this.domes, this.hoops, this.strands, this.trails, this.sprites.pool, this.debris, this.numbers, this.lights, this.screen, this.night, this.shades, this.ghosts, this.ground, this.surf, this.wonders]) o.dispose(); if (!this.g.fxTex) for (const t of Object.values(this.tex)) t.dispose(); this.root.removeFromParent(); this.jobs.length = this.drivers.length = 0; }
 
   update(dt) {
     this.time += dt; U.uT.value = this.time; const s = this.g.world?.sun; if (s?.isLight) { v1.copy(s.position).sub(s.target.position); if (v1.lengthSq() > 0) U.uSunD.value.copy(v1.normalize()); const i = Math.min(1.25, s.intensity / 3); U.uSunC.value.copy(s.color).multiplyScalar(0.85 * i); const a = 0.3 + 0.24 * i; U.uAmbC.value.setRGB(a * 0.96, a, a * 1.06); this.day = Math.min(1, Math.max(0, i * 1.3 - 0.25)); }
     if ((this.look -= dt) < 0) { this.look = 0.7; const W = this.g.world, p = this.g.player?.pos; if (p && W?.floorKind) this.paleTo = PALE[W.floorKind(p.x, p.z, p.y)] ?? 0; } this.pale += (this.paleTo - this.pale) * Math.min(1, dt * 3); U.uPaint.value.set(this.pale * this.day, 1 - (0.12 + 0.7 * this.pale) * this.day);
     for (let i = this.jobs.length - 1; i >= 0; i--) if (this.jobs[i].t <= this.time) { const j = this.jobs[i]; this.jobs[i] = this.jobs[this.jobs.length - 1]; this.jobs.pop(); if (!j.off) j.fn(); }
     for (let i = this.drivers.length - 1; i >= 0; i--) { const d = this.drivers[i]; if (d.off || this.time >= d.end) { this.drivers[i] = this.drivers[this.drivers.length - 1]; this.drivers.pop(); d.done?.(!!d.off); continue; } const age = this.time - d.t0; if (age >= 0 && d.fn(age / d.T, dt, age) === false) d.off = true; }
-    this.trails.update(dt); this.lights.update(); this.ghosts.update(); this.wonders.update(dt); const real = this.g.dt || dt; this.screen.update(real); this.night.update(real); this.shaker.update(real);
+    this.trails.update(dt); this.lights.update(); this.ghosts.update(); this.wonders.update(dt); this.tend?.update(dt); const real = this.g.dt || dt; this.screen.update(real); this.night.update(real); this.shaker.update(real);
     if (this.slow.length) { let m = 1; for (const q of this.slow) { q.t -= real; if (q.t > 0) m = Math.min(m, q.s); } this.slow = this.slow.filter((q) => q.t > 0); this.g.timeScale = this.slow.length ? m : this.baseScale; }
     this.flush();
   }
-  flush() { for (const p of this.pools) if (p.hi >= 0 || p.high) p.flush(this.time); }
+  flush() { for (const p of this.pools) if (p.hi >= 0 || p.high) p.flush(this.time); this.wonders.bring.flush(this.time); }
 
   // ---------- small services
   /** what a class is made of. actor: a creature with a light of its own (palette.js OWN) gets it, and the hits that follow its move keep it for a few seconds */
@@ -64,8 +68,11 @@ export class FX {
   drive(T, fn, done) { const d = { t0: this.time, T, end: this.time + T, fn, done, off: false }; this.drivers.push(d); return d; }
 
   // ---------- public effects
+  /** a hit stays visible far away: at least `share` of the height of the picture, but never more than `most` times its own size */
+  seen(pos, size, share = 0.06, most = 3) { const c = this.g.camera; if (!c?.fov) return size; const d = v4.setFromMatrixPosition(c.matrixWorld).distanceTo(pos), need = d * 2 * Math.tan((c.fov * Math.PI) / 360) * share / 1.9; return need > size ? Math.min(need, size * most) : size; }
+  jaws(cls, p, dir, s, T = 0.14, n = 4, near = 0.4) { v3.set(dir.z, 0, -dir.x).normalize(); jaws(this, this.kit(cls), p, dir, v3.clone(), s, T, n, near); }
   /** the hit of a class: sparks, its ring, its pieces */
-  burst(pos, o = {}) { return this.paced(paceOf(o.size || 1), () => this.burst_(pos, o)); }
+  burst(pos, o = {}) { const s0 = o.size ?? 1, s = s0 < 0.4 || o.blink ? s0 : this.seen(pos, s0); return this.paced(paceOf(s0), () => { if (s0 >= 0.4 && !o.blink) this.sprites.spray({ tile: T.glow, life: [0.13, 0.13], size: [1.25, 1.25], grow: 1.25, a: this.kit(o.cls || 'light').c('hot', 0.9), b: [1.5, 1.5, 1.5], add: 1, alpha: 0.85, fade: 0.01, over: 0 }, pos.x, pos.y, pos.z, 1, s); return this.burst_(pos, s === s0 ? o : { ...o, size: s }); }); }
   burst_(pos, { cls = 'light', size = 1, power = 1, dir = null, ground = true, blink = false } = {}) { const k = this.kit(cls), s = size, x = pos.x, y = pos.y, z = pos.z, p = 0.6 + 0.4 * power;
     if (blink) { this.hoops.add({ ...k.hoopLit, fade: 0.7 }, x, y, z, null, 1.5 * s, 0.15 * s, 0.28); this.sprites.spray(k.gather, x, y, z, 14, 1, null, 1.3 * s); this.sprites.spray(k.bits, x, y, z, 6, s * 0.8); this.sprites.spray(k.puffSoft, x, y, z, 4, s); this.strands.helix(k.line, v1.set(x, y - s, z), v2.set(x, y + s, z), 0.2 * s, 0.9 * s, 1.3, 0.32, 0, 1, 6, 0.24 * s); this.lights.add(pos, k.light, 0.5 * s, 0.25); return; }
     this.hoops.add(k.hoop, x, y, z, null, 0.22 * s, 1.15 * s, 0.42); if (!k.sign.hit) this.domes.add(k.dome, x, y, z, 0.12 * s, 0.62 * s, 0.3); else k.sign.hit(this, k, x, y, z, s, power); this.sprites.spray(k.spark, x, y, z, 14 * p, s * 0.9); this.sprites.spray(k.bits, x, y, z, 6 * p, s * 0.85); this.sprites.spray(k.puff, x, y, z, 3 * p, s * 0.7, null, 0, 0.05); this.debris.spray(k.chunk, x, y, z, 5 * p, s * 0.8);
@@ -92,9 +99,9 @@ export class FX {
   /** o.onUpdate(p, dt) may move or steer it; return true to make it hit now. p = {pos, dir, speed, size, cls, age, alive, hit(target), kill()} . target: homing, gravity: falls, range: metres */
   projectile({ from, dir, speed = 22, cls = 'light', size = 1, look = null, target = null, turn = 3, gravity = 0, range = 45, onUpdate = null, onHit = null, burst = true, delay = 0, driven = false, body = null, light = false }) {
     if (driven) return this.follower({ from, dir, cls, size, look, body });
-    look = look || (light ? 'shard' : null); const k = this.kit(cls), fx = this, s = size, p = { pos: from.clone(), dir: dir.clone().normalize(), speed, size, cls, age: 0, dist: 0, alive: true, target, vy: 0 }; const parts = []; const q = new THREE.Quaternion(), stops = [];
+    look = look || (light ? 'shard' : null); size = this.seen(from, size, 0.045, 2.2); const k = this.kit(cls), fx = this, s = size, p = { pos: from.clone(), dir: dir.clone().normalize(), speed, size, cls, age: 0, dist: 0, alive: true, target, vy: 0 }; const parts = []; const q = new THREE.Quaternion(), stops = [];
     const start = () => { if (!p.alive) return; fly(fx, k, p, s, look, parts, stops); fx.hoops.add(k.hoop, p.pos.x, p.pos.y, p.pos.z, p.dir, 0.2 * s, 0.95 * s, 0.38); fx.sprites.spray(k.sparkCone, p.pos.x, p.pos.y, p.pos.z, 7, 0.7 * s, p.dir); };
-    const end = (t, hit) => { if (!p.alive) return; p.alive = false; for (const a of parts) a.kill(); for (const f of stops) f(); if (hit) { if (burst) fx.burst(p.pos, { cls, size: 1.05 * s, dir: p.dir }); onHit?.(p.pos, t, p); } else { fx.sprites.spray(k.bits, p.pos.x, p.pos.y, p.pos.z, 5, 0.6 * s); } };
+    const end = (t, hit) => { if (!p.alive) return; p.alive = false; for (const a of parts) a.kill(); for (const f of stops) f(); if (hit) { k.sign.strike?.(fx, k, p, s); if (burst) fx.burst(p.pos, { cls, size: 1.05 * s, dir: p.dir }); onHit?.(p.pos, t, p); } else { fx.sprites.spray(k.bits, p.pos.x, p.pos.y, p.pos.z, 5, 0.6 * s); } };
     p.hit = (t = null) => end(t, true); p.kill = () => end(null, false);
     const run = (u, dt) => { if (!p.alive) return false; p.age += dt; if (p.target && p.target.alive !== false) { const T = p.target; if (T.bonePos) T.bonePos('chest', v1); else v1.copy(T.pos || T); v1.sub(p.pos); const l = v1.length(); v1.multiplyScalar(1 / (l || 1)); p.dir.lerp(v1, Math.min(1, turn * dt * (1 + p.age * 1.5))).normalize(); if (l < (T.radius || 0.4) + p.speed * dt + 0.1) { p.pos.addScaledVector(p.dir, Math.max(0, l - (T.radius || 0.4) * 0.8)); p.hit(T); return false; } }
       if (gravity) { v1.copy(p.dir).multiplyScalar(p.speed); v1.y -= gravity * dt; p.speed = v1.length(); p.dir.copy(v1).multiplyScalar(1 / p.speed); } p.pos.addScaledVector(p.dir, p.speed * dt); p.dist += p.speed * dt; q.setFromUnitVectors(UP, p.dir); for (const a of parts) a.move(p.pos, p.dir, q, p.age); shed(fx, k, p, s, dt, p.speed * dt);
@@ -104,10 +111,11 @@ export class FX {
 
   /** a body somebody else moves (combat). body = {pos, dir}: read live; set(pos, dir) also works. stop(hit) */
   follower({ from, dir, cls = 'light', size = 1, look = null, body = null }) {
+    size = this.seen(body?.pos || from, size, 0.045, 2.2);
     const k = this.kit(cls), p = { pos: body?.pos || from.clone(), dir: new THREE.Vector3(0, 0, 1), age: 0 }, parts = [], stops = [], q = new THREE.Quaternion(), last = p.pos.clone(); let on = true; const aim = (d) => { if (d && d.lengthSq() > 1e-6) p.dir.copy(d).normalize(); }; aim(dir); fly(this, k, p, size, look, parts, stops);
     const move = () => { q.setFromUnitVectors(UP, p.dir); for (const a of parts) a.move(p.pos, p.dir, q, p.age); }; move();
     const d = this.drive(30, (u, dt) => { p.age += dt; if (body?.dir) aim(body.dir); move(); shed(this, k, p, size, dt, last.distanceTo(p.pos)); last.copy(p.pos); }, () => out.stop());
-    const out = { pos: p.pos, set(v, w) { if (v && v !== p.pos) p.pos.copy(v); aim(w); move(); }, stop: (hit) => { if (!on) return; on = false; d.off = true; for (const a of parts) a.kill(); for (const f of stops) f(); const x = p.pos.x, y = p.pos.y, z = p.pos.z; if (p.ground) { this.sprites.spray(k.puffSoft, x, y + 0.3, z, 3, size * 0.5, null, size * 0.4); this.sprites.spray(k.bitsUp, x, y + 0.3, z, 4, size * 0.5, null, size * 0.3); } else if (hit) this.sprites.spray(k.spark, x, y, z, 5, 0.6 * size); else { this.sprites.spray(k.bits, x, y, z, 4, 0.55 * size); this.sprites.spray(k.puffSoft, x, y, z, 2, 0.55 * size); } } }; return out;
+    const out = { pos: p.pos, set(v, w) { if (v && v !== p.pos) p.pos.copy(v); aim(w); move(); }, stop: (hit) => { if (!on) return; on = false; d.off = true; for (const a of parts) a.kill(); for (const f of stops) f(); const x = p.pos.x, y = p.pos.y, z = p.pos.z; if (p.ground) { this.sprites.spray(k.puffSoft, x, y + 0.3, z, 3, size * 0.5, null, size * 0.4); this.sprites.spray(k.bitsUp, x, y + 0.3, z, 4, size * 0.5, null, size * 0.3); } else if (hit) { k.sign.strike?.(this, k, p, size); this.sprites.spray(k.spark, x, y, z, 5, 0.6 * size); } else { this.sprites.spray(k.bits, x, y, z, 4, 0.55 * size); this.sprites.spray(k.puffSoft, x, y, z, 2, 0.55 * size); } } }; return out;
   }
   /** something of the class falls out of the sky and lands on pos after `time` seconds. The landing itself is burst + shockwave, or land:true */
   drop(pos, { cls = 'light', time = 0.6, radius = 1.6, land = false } = {}) { const k = this.kit(cls), y = this.floorAt(pos.x, pos.y, pos.z), p = { x: pos.x, y, z: pos.z }; this.decals.add(k.hoop.tile, p.x, y, p.z, radius * 1.05, radius * 0.55, time * 1.1, { ...k.hoop, alpha: 0.7, grow: 1, fadeIn: 0.15, fadeOut: 0.85, inner: 0.6 }); fall(this, k, p, Math.max(0.2, time), (radius < 3.7 ? 0.35 + radius * 0.5 : 2.2 * Math.pow(radius / 3.7, 0.75)), 0, land); }
@@ -171,6 +179,8 @@ export class FX {
   paced(pace, fn, a, b, c) { const q = this.pace; this.pace = pace; try { return fn(a, b, c); } finally { this.pace = q; } }
 
   /** world place of the creature's power source this frame (mark `power` of its model), or null when it has none */
+  /** everything that burns, flows and breaks when a legendary rises (fx/ascend.js) */
+  ascend(o) { return new Ascend(this, o); }
   source(actor, out) { return this.wonders?.source(actor, out) || null; }
   /** the element is drawn in before a move and the power of the creature swells. o: cls, kind, time (until the strike leaves), lock (until the direction is fixed), power, finisher, tell (a foe: must be seen from far). returns stop() */
   windup(actor, o = {}) { return windup(this, actor, o); }
@@ -185,5 +195,5 @@ export class FX {
 
   /** complete show for a move. returns { hits:[seconds from now], end, pos, cancel(), trigger() }. extra options: range, radius, time, wind, power, onHit(pos,target), scale */
   cast(kind, cls, o = {}) { return this.paced(o.combat ? paceOf(this.scale(o.actor) * (o.scale || 1)) : 1, () => this.cast_(kind, cls, o)); }
-  cast_(kind, cls, o) { const f = KINDS[kind] || KINDS.burst, k = this.kit(cls, o.actor); if (o.actor && (o.finisher || kind === 'slam')) this.wonders.strike(o.actor, { time: o.finisher ? 1.4 : 0.95, big: o.finisher ? 1.6 : 1 }); if (o.finisher) { this.grand = this.time + 1.1; this.dim(cls, cls === 'dark' ? 0.66 : 0.3, 1); } return f(this, k, o); }
+  cast_(kind, cls, o) { const f = KINDS[kind] || KINDS.burst, k = this.kit(cls, o.actor); if (o.actor && (o.finisher || kind === 'slam')) this.wonders.strike(o.actor, { time: o.finisher ? 1.4 : 0.95, big: o.finisher ? 1.6 : 1 }); if (o.finisher) { this.grand = this.time + 1.1; this.dim(cls, cls === 'dark' ? 0.66 : 0.3, 1); } const own = o.actor && OWN[o.actor.id + ':' + kind]; if (own) this.after(own.delay || 0, () => own(this, k, o)); return f(this, k, o); }
 }

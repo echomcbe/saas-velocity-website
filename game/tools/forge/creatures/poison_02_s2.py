@@ -17,8 +17,8 @@ for z0, z1, bn in ((.42, .20, 'chest'), (.20, 0., 'chest'), (0., -.20, 'spine'),
 e, c = K._e, K._c
 e('head', (0, -.03, .02), (.40, .17, .30), .06); e('head', (.17, -.030, .20), (.205, .128, .135), .06); e('head', (0, -.025, .250), (.080, .100, .105), .05); e('head', (.225, .055, .10), (.135, .078, .145), .05); e('head', (.30, -.10, .13), (.13, .10, .14), .05)
 c('jaw', (.085, -.115, .26), (.078, -.150, .385), .088, .070, .02); e('jaw', (.078, -.158, .395), (.064, .060, .060), .02)
-EYES['glass'] = [(-1.06, -.22), (-.64, .18), (-.02, .40), (.62, .44), (1.16, .36), (1.00, -.06), (.50, -.42), (-.12, -.56), (-.72, -.48)]
-K.look('glass', at=(.205, .006, .33), look=(.46, .06, .88), size=.146, top='#4a9008', low='#e0fa48', glow=.60, slit=.21, tall=.84, tilt=7, lid=0, iris=(.02, -.07, .72), pupil='#120a1c', lash='#0e0818')
+EYES['glass'] = [(-1.00, .10), (-.68, .50), (-.08, .66), (.56, .52), (1.04, .12), (.94, -.28), (.46, -.60), (-.16, -.68), (-.76, -.44)]
+K.look('glass', at=(.205, .006, .33), look=(.46, .06, .88), size=.146, top='#4a9008', low='#e0fa48', glow=.60, slit=.33, tall=.80, tilt=-8, lid=0, iris=(.02, .05, .80), pupil='#120a1c', lash='#0e0818')
 # ------------------------------------------------------------------ eight legs: four pairs, one gesture, opened like a fan
 LEGS = [[(.155, .385, .28), (.350, .600, .390), (.545, .735, .500), (.690, .270, .650), (.720, .004, .690)], [(.175, .390, .16), (.395, .625, .205), (.620, .775, .262), (.790, .280, .335), (.820, .004, .350)],
         [(.175, .390, .04), (.395, .625, -.045), (.625, .775, -.130), (.800, .280, -.255), (.832, .004, -.285)], [(.160, .385, -.08), (.370, .610, -.250), (.565, .750, -.460), (.715, .275, -.700), (.745, .004, -.765)]]
@@ -56,10 +56,10 @@ for i in range(8):
 # the carapace: vault over the head, two brow lobes with the notch between them, front edge bent down like the peak of a cap
 def carap(a, t):
     aa = np.abs(a); zf = .700 - .060 * np.exp(-(a / .10) ** 2) - .120 * aa ** 2.6; z = zf + (.215 - zf) * t - .035 * np.exp(-((aa - .90) / .09) ** 2) * t ** 4; fr = smooth(.36, 0., t); p = arch(a * (1 - .34 * smooth(.80, .02, t)), np.minimum(z, .56), -.004 + .022 * t ** 2); p[..., 2] = z; k_ = smooth(1.0, .30, t)[..., None]
-    lobe = np.exp(-((aa - .43) / .22) ** 2); p[..., 1] += fr * (.038 * lobe - .040 * np.exp(-(a / .13) ** 2) - .012) - .050 * smooth(.16, 0., t) ** 1.6; return lerp(p, K.hc + (p - HC0) * HS, k_)
+    lobe = np.exp(-((aa - .24) / .20) ** 2); p[..., 1] += fr * (.066 * lobe - .040 * np.exp(-(a / .13) ** 2) - .012) - .050 * smooth(.16, 0., t) ** 1.6; return lerp(p, K.hc + (p - HC0) * HS, k_)
 shellplate(carap, .011, 'carap', 'head', na=41, nt=18)
 # the brow: three worn plates on each side that lie over each other like roof tiles, the inner one on top
-for k, (a0, a1, t1, up_) in enumerate(((.560, .900, .36, .004), (.300, .660, .44, .012), (.075, .400, .36, .020))):
+for k, (a0, a1, t1, up_) in enumerate(((.600, .900, .28, .004), (.330, .690, .32, .012))):
     for sd in (1, -1):
         def T3(a, t, a0=a0, a1=a1, t1=t1, up_=up_, sd=sd, k=k): m_ = (a0 + a1) / 2 - .10 * (a1 - a0) * t; w_ = (a1 - a0) / 2 * (1 - .62 * t ** 2.4) * (1 - .10 * (1 - t) ** 6); A_ = m_ + a * w_; q = carap(sd * A_, np.clip(t * t1 * (1 + 1.6 * jag(a * 1.3, k + 3)), 0, 1)); o = q - (K.hc + (V(sd * .16, .325 + DY, .43) - HC0) * HS); return q + unit3(o.reshape(-1, 3)).reshape(o.shape) * ((up_ + .006 + .007 * t * (1 - np.abs(a) ** 3)) * HS)[..., None]
         shellplate(T3, .0062, 'browp', 'head', na=15, nt=12)
@@ -264,13 +264,21 @@ kit.write_glb = write_glb
 import hero; from eyes import alive; _ep = hero.eye_paint
 def eye_paint(x, y, shape, **k):  # the pupil is a drop too: round below, drawn out to a point above
     pu = hexc(k.get('pupil', '#120a1c')); sl, tl = k.get('slit', .2), k.get('tall', .8); c, e = _ep(x, y, shape, **{**k, 'slit': 0, 'spark': 0.}); ix, iy, ir = k['iris']; Y = (y - iy + .10 * ir) / (tl * ir); m = smooth(1.10, .92, drop(x - ix - .02 * Y, Y, sl * ir * 1.35)) * (c[..., 3] > 0); ins = smooth(.012, -.012, hero.poly(x.ravel(), y.ravel(), hero.catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2] if len(shape) > 5 else shape).reshape(x.shape) + .02); m = m * ins
-    q = mix(c[..., :3], pu, m); e = e * (1 - m)[..., None]; return alive(np.dstack([q, c[..., 3]]), e, x, y, iris=(.02, -.03, .60), pupil=(.24, .92), light=(-.34, .20), fibre=1.2, shadow=1.05, glow=.55)
+    q = mix(c[..., :3], pu, m); e = e * (1 - m)[..., None]; return alive(np.dstack([q, c[..., 3]]), e, x, y, iris=(.02, .05, .80), pupil=(.37, .84), light=(-.34, .20), fibre=1.2, shadow=1.05, glow=.55)
 hero.eye_paint = eye_paint; _ey = K._eyes
 def _eyes(iris, one, S=512):  # the eye always lies on top of the face, never cut by it
     p = _ey(iris, one, S); A = K.b.arrays(); v = p['v']
     for _ in range(3): f_ = field(A, v); v = v + p['n'] * np.clip(.0035 - f_, 0, .02)[:, None]
     p['v'] = v; p['rough'] = .85; return p
-K._eyes = _eyes
+K._eyes = _eyes; _sk, _hd = K._skin, K._hard
+def moult(P, N, c, e, h_):  # half of the soft grey coat of last year still hangs on: pale rags with a white, torn edge
+    s_ = noise3(P * V(1, .8, .8) + 60., 5.2, 3) + .05 * (noise3(P + 7., 34., 2) - .5) - .10 * smooth(.22, .40, P[:, 2]) * (np.abs(P[:, 0]) < .36) + .03 * smooth(-.2, -.7, P[:, 2]); k = smooth(.553, .566, s_) * (1 - np.clip(e.max(1) * 5, 0, 1)); ed = np.exp(-((s_ - .556) / .006) ** 2) * (1 - np.clip(e.max(1) * 5, 0, 1)); g = noise3(P, 90., 2) - .5; pale = ramp(['#6f6592', '#a89dc6', '#d9d2ea'], np.clip(.42 + .42 * N[:, 1] + .5 * g, 0, 1)); return mix(mix(c, pale, .90 * k), hexc('#f3eefb'), .75 * ed), h_ + .0022 * k
+def _skin2(P, N): c, h_, r, e = _sk(P, N); c, h_ = moult(P, N, c, e, h_); return c, h_, r, e
+def _hard2(k, P, sv, N, ed):
+    c, h_, r, e = _hd(k, P, sv, N, ed); nm = list(K.pi); i = np.clip(np.floor(sv / 2 + 1e-4), 0, len(nm) - 1).astype(int); z = np.isin(i, [nm.index(q) for q in ('plate', 'carap', 'cuff', 'lame', 'rib')])
+    if z.any(): c[z], h_[z] = moult(P[z], N[z], c[z], e[z], h_[z])
+    return c, h_, r, e
+K._skin, K._hard = _skin2, _hard2
 K.pose = dict(chest=[-.05, .05, .03], head=[-.06, .14, -.10], tail0=[0, -.20, 0], tail1=[0, -.16, 0], tail2=[0, -.10, 0], tail3=[0, -.06, 0], faR=[-.04, .16, 0], faL=[.02, -.06, 0], fcL=OPEN, l0aR=[0, -.10, 0], l1aL=[0, .08, 0], l2aR=[0, -.06, 0])
 # ============================================================ the power at work: venom that glows, runs and hisses, and the breath that rises from it
 import struct

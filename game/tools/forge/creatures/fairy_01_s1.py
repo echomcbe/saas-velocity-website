@@ -14,7 +14,7 @@ TAU = 2 * np.pi; D = np.radians; G_ = globals()
 borrow(G_, 'fairy_01', 'Moon', 'hx', 'rgb_')
 K = Moon('fairy_01_s1'); b = K.b; B = b.bone
 K.pal('fur', ['#fbf6fb', '#fdfafd', '#ffffff']); K.pal('claw', ['#e8b4c8', '#f6dce6']); K.pal('whisk', ['#ffffff', '#efe2f0']); K.pal('stem', ['#efdcec', '#fff8ee'], glow=(.10, .35)); K.pal('cap', ['#ffd27a', '#ffe2a0', '#fff6e8', '#f6b9d2', '#e58ab8', '#c56aae'], glow=(1.0, .34)); K.pal('wart', ['#fffaf2'], glow=.35)
-[K.pal(q_, c_p, glow=(.05, .12)) for q_, c_p in (('pw', ['#fbeef3', '#fffafc', '#ffffff']), ('pr', ['#f8d6e4', '#fdeaf2', '#fffafc']), ('pl', ['#e2b8e0', '#f3d6ee', '#fdf2f9']))]; K.pal('bud', ['#f29abf', '#ffc9d4', '#ffe9b8', '#fffbe8'], glow=(.25, .60)); K.pal('petal1', ['#e88ab8', '#f9bcd6', '#fff0f6'], rib='#e87fb0', rimw=.08, rim='#ffffff', glow=(.22, .30)); K.pal('blade', ['#8d5cba', '#c98ad0', '#f6b9d2'], glow=(.0, .3))
+[K.pal(q_, c_p, glow=(.11, .17)) for q_, c_p in (('pw', ['#fbeef3', '#fffafc', '#ffffff']), ('pr', ['#f8d6e4', '#fdeaf2', '#fffafc']), ('pl', ['#e2b8e0', '#f3d6ee', '#fdf2f9']))]; K.pal('bud', ['#ffb3c0', '#ffd9a8', '#fff0c4', '#fffdf0'], glow=(.55, .95)); K.pal('petal1', ['#e88ab8', '#f9bcd6', '#fff0f6'], rib='#e87fb0', rimw=.08, rim='#ffffff', glow=(.22, .30)); K.pal('blade', ['#8d5cba', '#c98ad0', '#f6b9d2'], glow=(.0, .3))
 # ================================================================ the body: a round loaf on four short paws, hind feet far too long
 K.S, K.L, K.H = .24, .14, 1.0; H = K.H; h = K.h; K.alive = .05; K.shade = (.95, .88, .97); HC = K.hc = V(0, .385, .160)
 NB = V(0, .265, .075); K.nb = NB; K.nk = [NB]; PH = V(0, .195, -.115)
@@ -35,7 +35,7 @@ c_, e_ = K._c, K._e; K.nz = .25
 e_('head', (0, .046, -.028), (.158, .152, .162), .06); e_('head', (0, .072, .060), (.120, .096, .104), .07); c_('head', (0, .004, .100), (0, -.036, .176), .078, .048, .06); e_('head', (.084, -.044, .044), (.086, .080, .092), .06)
 e_('head', (.0205, -.060, .184), (.030, .028, .033), .022); e_('head', (0, -.032, .2135), (.0165, .0120, .0120), .009); e_('jaw', (0, -.094, .098), (.044, .030, .076), .045); e_('jaw', (0, -.088, .158), (.023, .019, .034), .024)
 EA, EL, ET_ = (.098, .012, .114), (.70, .03, .71), 2; ed = unit(V(*EL)); eu = unit(np.cross(V(0, 1, 0), ed)); ev = np.cross(ed, eu); eu, ev = eu * np.cos(D(ET_)) + ev * np.sin(D(ET_)), ev * np.cos(D(ET_)) - eu * np.sin(D(ET_)); ER_ = np.stack([eu, ev, ed], 1)
-ep = K.drop(b.arrays(), [h(*EA)], ed)[0]; b.ell('head', ep + (ed * .036 + ev * .004) * H, V(.106, .098, .030) * H, .046 * H, ER_, -1); b.ell('head', ep - ed * .0800 * H, V(.101, .094, .0800) * H, .008 * H, ER_)
+ep = K.drop(b.arrays(), [h(*EA)], ed)[0]; b.ell('head', ep + (ed * .036 + ev * .004) * H, V(.118, .108, .030) * H, .044 * H, ER_, -1); b.ell('head', ep - ed * .0800 * H, V(.121, .112, .0800) * H, .008 * H, ER_)
 b.cut('head', h(0, -.060, .222), np.array([.0018, .013, .012]) * H, .007 * H); b.cut('head', h(.0120, -.034, .222), np.array([.0046, .0020, .006]) * H, .003 * H, rot(0, 24, -34)); K.my = lambda P: K.hc[1] + (-.086 + .006 * np.clip((K.hc[2] + .19 * K.H - P[:, 2]) / (.07 * K.H), 0, 2) ** 2) * K.H
 EYES['lune'] = [(-1.00, -.20), (-.76, .42), (-.18, .78), (.44, .80), (1.02, .42), (.96, -.24), (.46, -.72), (-.22, -.82), (-.78, -.62)]
 K.look('lune', at=EA, look=EL, size=.0715, top='#1b0d4a', low='#e48ad0', tilt=ET_, lid=0, iris=(.02, -.01, .60), lash='#4a2a68')
@@ -43,9 +43,14 @@ borrow(G_, 'fairy_01', 'moon_eye', 'lid', change={'moon_eye': [("    for hx_, hy
 hero_.eye_paint = lambda x, y, shape, **k: (lambda q: alive(q[0], q[1], x, y, iris=(.03, .0, .66), pupil=(.84, .86), calm=1))(moon_eye(x, y, shape, **k))
 lid((0, 1, 2, 3, 4), .10, .0056, -.0010, .012)
 # ================================================================ the ears: up, over, and all the way down to the grass
-EP = [(.066, .132, -.075), (.098, .206, -.105), (.152, .232, -.140), (.208, .182, -.172), (.234, .070, -.188), (.240, -.050, -.186), (.244, -.150, -.166), (.262, -.222, -.120), (.298, -.262, -.060)]; EC = catmull([h(*p) for p in EP], 41); et = np.linspace(0, 1, 41); EW = PchipInterpolator([0, .07, .20, .38, .54, .68, .80, .90, .96, .99, 1], [.020, .026, .038, .052, .063, .068, .063, .048, .030, .013, .003])
-EN = V(.10, .55, 1.); ET = unit3(np.gradient(EC, axis=0)); EN = unit3(EN - ET * (ET @ EN)[:, None]); ES = np.cross(ET, EN); ES = ES * np.sign(ES[20, 0]); par = 'head'
-for i in range(4): K.pair('ea' + 'abcd'[i], par, EC[i * 10]); par = 'ea' + 'abcd'[i]
+EPS = dict(R=[(.066, .132, -.075), (.096, .206, -.105), (.134, .300, -.138), (.176, .392, -.160), (.224, .472, -.166), (.280, .528, -.154), (.340, .546, -.128)], L=[(-.066, .132, -.075), (-.096, .206, -.098), (-.160, .232, -.066), (-.220, .176, -.006), (-.246, .062, .046), (-.240, -.056, .094), (-.222, -.164, .142), (-.206, -.246, .196), (-.200, -.300, .270)])
+ECS = {q: catmull([h(*p) for p in P], 41) for q, P in EPS.items()}; et = np.linspace(0, 1, 41); EW = PchipInterpolator([0, .07, .20, .38, .54, .68, .80, .90, .96, .99, 1], [.020, .026, .040, .056, .068, .073, .066, .049, .030, .013, .003])
+ENS, ESS = {}, {}
+for q, n0_ in (('R', V(.55, .10, .83)), ('L', V(.25, .35, 1.))): T_ = unit3(np.gradient(ECS[q], axis=0)); N_ = unit3(n0_ - T_ * (T_ @ n0_)[:, None]); S_ = np.cross(T_, N_); ENS[q], ESS[q] = N_, S_ * np.sign(S_[20, 0])
+EC, EN = ECS['R'], ENS['R']
+for q in 'RL':
+    par = 'head'
+    for i in range(4): B('ea' + 'abcd'[i] + q, par, ECS[q][i * 10]); par = 'ea' + 'abcd'[i] + q
 for i in range(3): b.cap('eaaR', EC[i] - EN[i] * .014, EC[i + 1] - EN[i + 1] * .014, .029 - .006 * i, .023 - .006 * i, .030 if i == 0 else .010)
 K.freeze()
 borrow(G_, 'fairy_01', 'grid', 'PW', 'petal', 'lathe', 'mushroom')
@@ -53,31 +58,32 @@ SHEETS = []; BL = ('glow',); CAM = V(.74, .10, .67)
 RECT = dict(earin=('night', 0, 0, 512, 1024), earout=('night', 512, 0, 1024, 1024), light=('glow', 0, 0, 512, 512), ground=('glow', 512, 0, 1024, 512), down=('glow', 0, 512, 128, 896), downb=('glow', 128, 512, 256, 896), spark=('glow', 256, 512, 512, 768))
 borrow(G_, 'fairy_01', 'sheet', 'hats', 'disc', 'sprite', 'down', change={'down': [("lift_, mirror, m=13, n=5)", "lift_, mirror, m=13, n=5, name='down')"), ("sheet('down', P", "sheet(name, P")]})
 m, n = 41, 13; T_ = np.tile(et[:, None], (1, n)); X_ = np.tile(np.linspace(-1, 1, n)[None], (m, 1)); cu = np.interp(et, [0, .10, .22, .45, .75, 1], [.80, .72, .50, .30, .20, .10])[:, None]; hem = 1 + .05 * np.sin(T_ * 26) * smooth(.30, .5, T_) * smooth(.95, .85, T_); wv = EW(et)[:, None] * H
-PE = EC[:, None] + ES[:, None] * (wv * X_ * hem)[..., None] + EN[:, None] * (wv * cu * np.abs(X_) ** 1.8 - .006 + .012 * np.sin(T_ * 19 + X_ * 1.8) * smooth(.3, .6, T_) * np.abs(X_))[..., None]; PE[..., 1] = np.maximum(PE[..., 1], .016 + .010 * np.abs(X_)); NE_ = unit3(np.cross(np.gradient(PE, axis=0), np.gradient(PE, axis=1))); NE_ = NE_ * np.sign((NE_[20] @ EN[20]).mean()); th = (.0060 * (1 - np.abs(X_) ** 4))[..., None]; we = hats(['eaaR', 'eabR', 'eacR', 'eadR'], T_, [0, .25, .50, .75])
-sheet('earin', PE + NE_ * th, NE_, T_, X_ * .5 + .5, we, True); sheet('earout', PE - NE_ * th, -NE_, T_, X_ * .5 + .5, we, True)
+for q in 'RL':
+    EC, EN, ES = ECS[q], ENS[q], ESS[q]; PE = EC[:, None] + ES[:, None] * (wv * X_ * hem)[..., None] + EN[:, None] * (wv * cu * np.abs(X_) ** 1.8 - .006 + .010 * np.sin(T_ * 15 + X_ * 1.8) * smooth(.3, .6, T_) * np.abs(X_))[..., None]; NE_ = unit3(np.cross(np.gradient(PE, axis=0), np.gradient(PE, axis=1))); NE_ = NE_ * np.sign((NE_[20] @ EN[20]).mean()); th = (.0060 * (1 - np.abs(X_) ** 4))[..., None]; we = hats([f'ea{k}{q}' for k in 'abcd'], T_, [0, .25, .50, .75])
+    sheet('earin', PE + NE_ * th, NE_, T_, X_ * .5 + .5, we); sheet('earout', PE - NE_ * th, -NE_, T_, X_ * .5 + .5, we)
 # ---- a closed bud of light sits in the fur of his chest, one petal has stuck to it
 p, n_ = K.hit(V(0, .215, .06), V(.50, .02, 1.), .4); pd = unit(V(.10, 1., .0) - n_ * (V(.10, 1., .0) @ n_)); ps = np.cross(pd, n_); p = p + n_ * .006
-K.hard2([p - pd * .034, p - pd * .020 + n_ * .002, p + n_ * .004, p + pd * .022 + n_ * .002, p + pd * .044], [.0050, .0150, .0175, .0100, .0010], 'bud', 'chest', mirror=False, n=16, seg=12)
-petal([p - pd * .036 + ps * .004 - n_ * .002, p - pd * .012 + ps * .016 + n_ * .014, p + pd * .016 + ps * .014 + n_ * .018, p + pd * .044 + ps * .020 + n_ * .016], n_ + ps * .8, .021, 'petal1', 'chest', 'round', cup=.45, m=12, q=7, th=.0016); sprite(p + n_ * .024, .060, 'chest', 'light')
+p = p + n_ * .006; K.hard2([p - pd * .036, p - pd * .022 + n_ * .003, p + n_ * .006, p + pd * .026 + n_ * .004, p + pd * .054], [.0050, .0170, .0205, .0110, .0008], 'bud', 'chest', mirror=False, n=18, seg=14)
+petal([p - pd * .040 - ps * .006 + n_ * .004, p - pd * .020 - ps * .020 + n_ * .018, p + pd * .004 - ps * .030 + n_ * .018, p + pd * .026 - ps * .040 + n_ * .012], n_ - ps * .7, .019, 'petal1', 'chest', 'round', cup=.40, m=12, q=7, th=.0016); sprite(p + n_ * .030, .105, 'chest', 'light')
 borrow(G_, 'fairy_01', 'eq', 'onskin')
 # ---- the mushroom that follows him about: his light
-MP = V(.330, .020, -.300); B('orb0', 'root', MP); mushroom(MP, V(-.16, 1, .14), .082, 'orb0', 1); sprite(MP + V(0, .100, 0), .185, 'orb0', 'light')
-for j, (x, y, z, r) in enumerate(((.39, .19, -.28, .022), (.28, .23, -.30, .016), (.35, .27, -.33, .012))): sprite(V(x, y, z), r, 'orb0')
+MP = V(.290, .020, -.262); B('orb0', 'root', MP); mushroom(MP, V(-.16, 1, .14), .082, 'orb0', 1); sprite(MP + V(0, .100, 0), .185, 'orb0', 'light')
+for j, (x, y, z, r) in enumerate(((.35, .19, -.24, .022), (.24, .23, -.26, .016), (.31, .27, -.29, .012))): sprite(V(x, y, z), r, 'orb0')
 KQ = K.dec[0]
 def fur():
-    HT = h(0, -.044, .190); hd_ = lambda P: np.linalg.norm((P - K.hc) / H - V(0, .02, 0), axis=1) < .215; tp = lambda P: np.linalg.norm(P - HT, axis=1) / H; ex = lambda P: ((P - ep) @ KQ['u'] / KQ['z'], (P - ep) @ KQ['v'] / KQ['z'])
+    HT = h(0, -.044, .190); hd_ = lambda P: np.linalg.norm(((P - K.hc) / H - V(0, .02, .03)) * V(1, 1, .80), axis=1) < .212; tp = lambda P: np.linalg.norm(P - HT, axis=1) / H; ex = lambda P: ((P - ep) @ KQ['u'] / KQ['z'], (P - ep) @ KQ['v'] / KQ['z'])
     fk_ = [h(*onskin(a, c)) for a, c in ((-.26, -1.14), (.14, -1.18), (.52, -1.10))]
     def keep(P, N):
-        x, y = ex(P); q = (P - K.hc) / H; hh = hd_(P); moon = (np.hypot(q[:, 0], q[:, 1] - .128) < .034) & (q[:, 2] > .05); mouth = (np.abs(P[:, 1] - K.my(P)) < .007) & (q[:, 2] > .10); fr = np.min([np.linalg.norm(P - f, axis=1) for f in fk_], 0) < .009
+        x, y = ex(P); q = (P - K.hc) / H; hh = hd_(P); moon = (np.hypot(q[:, 0], q[:, 1] - .120) < .042) & (q[:, 2] > .05); mouth = (np.abs(P[:, 1] - K.my(P)) < .007) & (q[:, 2] > .10); fr = np.min([np.linalg.norm(P - f, axis=1) for f in fk_], 0) < .009
         return ~(hh & (((np.hypot(x / 1.12, y / .96) < 1.) & (q[:, 2] > -.02)) | moon | mouth | fr | (np.linalg.norm(q - V(0, -.034, .216), axis=1) < .030))) & (P[:, 1] > .060) & ~((P[:, 1] < .085) & (P[:, 2] > -.02))
     def flow(P, N):
-        q = (P - K.hc) / H; f = q - V(0, -.03, .20); f = f / (np.linalg.norm(f, axis=1, keepdims=True) + 1e-9) + V(0, -.20, 0) * smooth(.02, -.10, q[:, 1])[:, None] + V(0, .10, -.3) * smooth(.04, .12, q[:, 1])[:, None]; return np.where(hd_(P)[:, None], f, V(0, -.55, -1.) * np.ones((len(P), 1)))
+        q = (P - K.hc) / H; f = q - V(0, -.03, .20); f = f / (np.linalg.norm(f, axis=1, keepdims=True) + 1e-9) + V(0, -.20, 0) * smooth(.02, -.10, q[:, 1])[:, None] + V(0, .10, -.3) * smooth(.04, .12, q[:, 1])[:, None] + V(0, -.25, -.60) * smooth(.05, .11, np.abs(q[:, 0]))[:, None]; return np.where(hd_(P)[:, None], f, V(0, -.55, -1.) * np.ones((len(P), 1)))
     def bone(P, N):
         J = [('faR', FR[0], FR[1]), ('fbR', FR[1], FR[2]), ('baR', BK[0], BK[1]), ('bbR', BK[1], BK[2])]; dd = np.array([np.linalg.norm(P - (lambda t: a + (c - a) * t[:, None])(np.clip((P - a) @ (c - a) / ((c - a) @ (c - a)), 0, 1)), axis=1) for _, a, c in J]); w = dd.argmin(0); near = dd.min(0) < np.array([.036, .034, .075, .036])[w]
         return ['head' if hh else 'tail0' if tl else J[i][0] if n_ else 'chest' if z > -.01 else 'hips' for hh, tl, i, n_, z in zip(hd_(P), np.linalg.norm(P - V(0, .246, -.258), axis=1) < .050, w, near, P[:, 2])]
     def pal(P, N):
         q = (P - K.hc) / H; hh = hd_(P); s_ = np.where(hh, 6. * np.clip(-.01 - q[:, 2], 0, 1) * smooth(.12, .02, q[:, 1]) + .8 * np.exp(-(np.linalg.norm(np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.104, -.070, .110), axis=1) / .045) ** 2), .45 * smooth(-.04, -.22, P[:, 2]) + .55 * smooth(.14, .06, P[:, 1])) + .25 * (noise3(P, 14., 2) - .5); return np.array(['pw', 'pr', 'pl'])[np.searchsorted([.26, .60], s_)]
-    pelt(K, (0, .02, -.32), (.24, .60, .40), keep, flow, lambda P, N: np.where(hd_(P), lerp(.010, .036, smooth(.03, .20, tp(P))), .036), lambda P, N: np.where(hd_(P), lerp(.0058, .0115, smooth(.03, .18, tp(P))), .0130), bone, pal, lift=.13, width=.125, sway=.10, n0=120000)
+    pelt(K, (0, .02, -.32), (.24, .60, .40), keep, flow, lambda P, N: np.where(hd_(P), lerp(.009, .026, smooth(.03, .20, tp(P))), .030), lambda P, N: np.where(hd_(P), lerp(.0052, .0094, smooth(.03, .18, tp(P))), .0112), bone, pal, lift=.09, width=.125, sway=.09, n0=150000)
 # ---- fluff: breast, cheeks, crown and rump. Every lock follows the skin
 def coatof(c, d, T, L, w, bone, li, name='down'): q, _ = K.hit(c, unit(V(*d)), .5); down(q, V(*T), L, w, bone, li, abs(q[0]) > .012, m=9, name=name)
 for y, As, L, li in ((.262, (0, 34, 66), .074, .34), (.232, (18, 50), .070, .32), (.196, (0, 34, 64), .062, .28)):
@@ -113,16 +119,16 @@ def moonmark(A, N, q, P): d1, d2 = np.hypot(q[:, 0], q[:, 1] - .126), np.hypot(q
 LIP = [tuple((K.hit(h(0, np.interp(a, [0, 25, 55, 80, 100], [-.078, -.086, -.086, -.077, -.062]), .13), V(np.sin(D(a)), 0, np.cos(D(a))), .4)[0] - K.hc) / H) for a in range(1, 98, 8)]; LT = cKDTree(catmull(LIP, 300))
 borrow(G_, 'fairy_01', 'm_lip'); fur()
 K.coat('#fdf6f9', '#fffbfc', '#fffefe', 'fur', .026, .46, tone=.035, gap=.07, nose=None, mouthc='#f6dfe8', marks=[
-    m_soft, K.m_head('#fcd6e4', (.112, .092, .100), (.070, .034, .060), .9), K.m_head('#ffbcd2', (.104, -.066, .110), (.046, .028, .060), .9), m_glowside, moonmark,
+    m_soft, m_glowside, moonmark,
     K.m_dots('#ffcf6e', [onskin(-.26, -1.14), onskin(.14, -1.18), onskin(.52, -1.10)], [.0036, .0046, .0036], .6, head=True),
-    K.m_head('#f59abb', (0, -.030, .2235), (.0165, .0110, .017), .12), K.m_line('#d397b4', [(0, -.044, .2260), (0, -.058, .2250), (0, -.070, .2220)], .0026, head=True, taper=False), m_lip])
+    K.m_head('#f59abb', (0, -.030, .2235), (.0165, .0110, .017), .12), K.m_line('#d397b4', [(0, -.044, .2260), (0, -.058, .2250), (0, -.070, .2220)], .0026, head=True, taper=False)])
 # ================================================================ the pose: he looks up, very pleased, and does not see that his paw is already on his own ear
 borrow(G_, 'fairy_01', 'euler', 'euler_m', 'turn', 'aim', 'plant')
-K.pose = dict(neck=[D(4), .10, 0], head=[D(-4), .26, D(9)], tail0=[D(-10), 0, 0], eaaR=[D(-6), 0, D(16)], eabR=[0, 0, D(74)], eacR=[0, 0, D(44)], eadR=[0, 0, D(14)], eaaL=[0, D(58), 0], orb0=[0, 0, D(6)])
-aim('f', FR, [(-.42, -.66, .62), (-.34, -.50, .80), (-.20, -.34, .92)], -1); plant('f', FR, -.014, 1); plant('b', BK, .010, 1); plant('b', BK, -.022, -1)
+K.pose = dict(neck=[D(4), .10, 0], head=[D(-4), .26, D(9)], tail0=[D(-10), 0, 0], eacR=[0, 0, D(-6)], eadR=[0, 0, D(-10)], orb0=[0, 0, D(6)])
+aim('f', FR, [(-.62, -.60, .52), (-.52, -.46, .72), (-.40, -.36, .84)], -1); plant('f', FR, -.014, 1); plant('b', BK, .010, 1); plant('b', BK, -.022, -1)
 def lay(s_, y0=.016):
     """Turns the second joint of an ear until its lowest place just lies on the ground."""
-    ch = ['neck', 'head'] + [f'ea{q}{s_}' for q in 'abcd']; hd = {q[0]: np.array(q[2], float) for q in b.bones}; W_ = hats([f'ea{q}{s_}' for q in 'abcd'], et, [0, .25, .50, .75]); C0 = EC * (V(1, 1, 1) if s_ == 'R' else V(-1, 1, 1)); best = None
+    ch = ['neck', 'head'] + [f'ea{q}{s_}' for q in 'abcd']; hd = {q[0]: np.array(q[2], float) for q in b.bones}; W_ = hats([f'ea{q}{s_}' for q in 'abcd'], et, [0, .25, .50, .75]); C0 = ECS[s_]; best = None
     for r in np.linspace(-70, 70, 141):
         K.pose[f'eab{s_}'] = [0, 0, D(r)]; M = np.eye(4); P = np.zeros((41, 3)); w = dict(W_)
         for q in ch:

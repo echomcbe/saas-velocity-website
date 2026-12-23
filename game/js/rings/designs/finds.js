@@ -3,10 +3,10 @@
 import { S, M, PI, TAU, sin, cos, lerp, clamp, arc, curve, spiral, mix } from './kit.js';
 import { star, drop, hoop, line } from './parts.js';
 
-const lamp = (c, g = 0.9) => ({ s: S.lamp, c, g }), G0 = -0.2;
+const lamp = (c, g = 0.9) => ({ s: S.lamp, c, g: g * 0.5 }), G0 = -0.2;
 /** n things in a circle round the upright axis, each leaning outwards by `tilt` */
 const round = (j, n, r, tilt, fn, ph = 0) => { for (let i = 0; i < n; i++) j.in(M().ry((i + ph) / n * TAU).t(0, 0, r).rx(tilt), () => fn(i)); };
-const glow = (j, c, size, y = 0, z = 0) => { j.flare([0, y, z], size, { c }); };
+const glow = (j, c, size, y = 0, z = 0) => { j.flare([0, y, z], size, { c, g: 0.2 }); };
 
 export const FINDS = {
   // Coal petals that opened because the stone was warm. The fire sits in the heart and runs along every edge.
@@ -24,17 +24,17 @@ export const FINDS = {
     j.lathe([[0.0001, G0], [0.2, G0], [0.215, G0 + 0.012], [0.13, G0 + 0.03], [0.05, G0 + 0.034], [0.0001, G0 + 0.034]], { s: S.water, c: '#1f9cc0', n: 26 });
     for (let i = 0; i < 22; i++) { const t = 0.72 + (i / 21) * 0.28, p = f(t); j.bead([p[0] + j.rnd(-0.014, 0.014), p[1] + j.rnd(-0.012, 0.016), j.rnd(-0.065, 0.065)], j.rnd(0.008, 0.02), { s: i % 3 ? S.porcelain : S.glass, c: '#f4feff', n: 5, k: 7 }); }
     for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; j.bead([0.2 * cos(a), G0 + 0.012, 0.2 * sin(a)], j.rnd(0.008, 0.018), { s: S.porcelain, c: '#f0fdff', n: 4, k: 6 }); }
-    j.in(M().t(0.02, -0.045, 0.0), () => { drop(j, 0.034, { s: S.pearl, c: '#c8f6ff', g: 0.7, crease: 0, n: 14 }); }); glow(j, '#7fe6ff', 0.26, -0.02);
+    j.in(M().t(0.02, -0.045, 0.0), () => { drop(j, 0.034, { s: S.pearl, c: '#8fe4f6', g: 0.3, crease: 0, n: 14 }); }); glow(j, '#7fe6ff', 0.26, -0.02);
   },
   // Six branches of frost on a stem as thin as breath.
   g_ice: (j) => {
     j.tube(curve([[0.0, G0, 0], [-0.03, -0.12, 0.0], [0.0, 0.03, 0]]), { r: (t) => 0.011 - 0.004 * t, n: 10, k: 6, s: S.ice, c: '#c8f0ff' }); for (const [y, s, a] of [[-0.15, 1, 0.9], [-0.1, -1, 0.75]]) j.in(M().t(-0.015, y, 0).rz(-s * a).ry(0.4), () => { j.blade({ L: 0.13, W: 0.028, T: 0.008, prof: 'leaf', bend: 0.3, sweep: s * 0.4, s: S.frost, c: ['#ffffff', '#9fdcff'], n: 7, k: 6 }); });
     for (let i = 0; i < 5; i++) { const a = i * 1.35; j.in(M().t(0.05 * cos(a), G0, 0.05 * sin(a)).rz(-cos(a) * 0.5).rx(sin(a) * 0.5), () => j.shard(0.05 + 0.02 * (i % 2), 0.014, { s: S.ice, c: '#d8f6ff' })); }
-    j.in(M().t(0, 0.055, 0.0).rx(-0.12), () => { const twig = (L, k) => { j.blade({ L, W: 0.014 * k + 0.004, T: 0.013 * k, prof: 'spear', ridge: 1.2, s: S.ice, c: ['#eafaff', '#9fdcff'], n: 5, k: 6 }); };
+    j.in(M().t(0, 0.055, 0.0).rx(-0.12), () => { const twig = (L, k) => { j.blade({ L, W: 0.014 * k + 0.004, T: 0.013 * k, prof: 'spear', ridge: 1.2, s: S.ice, c: ['#b4e2ff', '#5aaeea'], n: 5, k: 6 }); };
       for (let i = 0; i < 6; i++) j.in(M().rz(i / 6 * TAU), () => { twig(0.175, 1); for (const [y, l] of [[0.055, 0.055], [0.09, 0.06], [0.125, 0.036]]) for (const s of [-1, 1]) j.in(M().t(0, y, 0).rz(-s * 1.0), () => twig(l, 0.62)); });
-      for (let i = 0; i < 6; i++) j.in(M().rz((i + 0.5) / 6 * TAU), () => j.blade({ L: 0.085, W: 0.03, T: 0.008, prof: 'petal', bend: 0.5, s: S.frost, c: ['#ffffff', '#b8e8ff'], n: 6, k: 6 }));
-      j.in(M().t(0, 0, 0.018), () => j.gem(0.024, { cut: 'hex', c: '#e8fbff', g: 0.6 })); });
-    glow(j, '#bfeeff', 0.25, 0.06, 0.03);
+      for (let i = 0; i < 6; i++) j.in(M().rz((i + 0.5) / 6 * TAU), () => j.blade({ L: 0.085, W: 0.03, T: 0.008, prof: 'petal', bend: 0.5, s: S.frost, c: ['#d4efff', '#6fbcf2'], n: 6, k: 6 }));
+      j.in(M().t(0, 0, 0.018), () => j.gem(0.024, { cut: 'hex', c: '#9fdcff', g: 0.3 })); });
+    j.flare([0, 0.06, -0.03], 0.24, { c: '#5fb4f4', g: 0.14 });
   },
   // An ordinary pebble, cracked open. Inside it is warm.
   g_earth: (j) => {
@@ -56,7 +56,7 @@ export const FINDS = {
   },
   // A star with a thought in its head, and the thought going round it.
   g_magic: (j) => {
-    j.in(M().t(0, -0.02, 0).rz(0.16).rx(-0.1), () => { const P = []; for (let i = 0; i < 60; i++) { const a = PI / 2 + i / 60 * TAU, k = 0.5 + 0.5 * cos((a - PI / 2) * 5), r = lerp(0.082, 0.168, Math.pow(k, 1.25)); P.push([r * cos(a), r * sin(a)]); } j.plate(P, { depth: 0.07, bevel: 0.032, s: S.gem, c: '#a86bff', g: 0.35 }); j.in(M().t(0, 0, 0.026), () => star(j, 0.125, { n: 5, h: 0.42, inner: 0.52, s: S.pearl, c: '#e0c8ff', g: 0.35 }));
+    j.in(M().t(0, -0.02, 0).rz(0.16).rx(-0.1), () => { const P = []; for (let i = 0; i < 60; i++) { const a = PI / 2 + i / 60 * TAU, k = 0.5 + 0.5 * cos((a - PI / 2) * 5), r = lerp(0.082, 0.168, Math.pow(k, 1.25)); P.push([r * cos(a), r * sin(a)]); } j.plate(P, { depth: 0.07, bevel: 0.032, s: S.gem, c: '#9450f0', g: 0.2 }); j.in(M().t(0, 0, 0.026), () => star(j, 0.125, { n: 5, h: 0.42, inner: 0.52, s: S.pearl, c: '#c79bff', g: 0.12 }));
       j.mirror(() => j.tube((t) => [0.04 + lerp(-0.02, 0.02, t), -0.004 - 0.012 * sin(t * PI), 0.082], { r: 0.0048, n: 8, k: 5, s: S.ink, c: '#3a1f6a' })); });
     j.spin([0.25, 1, 0.1], 0.5, [0, -0.02, 0], () => { j.in(M().t(0, -0.02, 0).rx(PI / 2 - 0.32).ry(0.12), () => { hoop(j, 0.205, 0.0045, { s: S.gold, n: 46, k: 5 }); j.halo(0.205, 0.022, { c: '#b88aff' }); for (const [a, r, c] of [[0.3, 0.021, '#ffd98a'], [2.6, 0.015, '#8fe0ff'], [4.4, 0.018, '#ff9ad0']]) j.in(M().t(0.205 * cos(a), 0.205 * sin(a), 0), () => j.ball(r, { s: S.gem, c, g: 0.4, n: 6, k: 9 })); }); });
     for (const [x, y, r] of [[0.105, 0.155, 0.012], [0.14, 0.195, 0.018], [0.19, 0.245, 0.027]]) j.bead([x, y, 0.02], r, { s: S.glass, c: '#f0e4ff', g: 0.3, n: 7, k: 10 });
@@ -74,7 +74,7 @@ export const FINDS = {
   g_electric: (j) => {
     j.lathe([[0.0001, G0], [0.16, G0], [0.12, G0 + 0.018], [0.06, G0 + 0.045], [0.0001, G0 + 0.05]], { s: S.stone, c: (u) => mix('#d9b67a', '#6a4a2a', u), n: 18 });
     for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + 0.3, c = cos(a), s = sin(a), b = 0.02 * sin(i * 5); j.tube(curve([[0.05 * c, G0 + 0.02, 0.05 * s], [0.13 * c + b, -0.12, 0.13 * s - b], [0.145 * c - b, -0.03, 0.145 * s + b], [0.105 * c, 0.055, 0.105 * s], [0.08 * c + b, 0.075 + 0.02 * (i % 2), 0.08 * s]]), { r: (t) => 0.019 * (1 - 0.62 * t) * (1 + 0.16 * sin(t * 37 + i)), n: 26, k: 7, s: S.granite, c: ['#8a6a3c', '#d8b878'] }); j.in(M().t(0.142 * c, -0.05, 0.142 * s).ry(-a).rz(-0.9), () => j.tube(line([0, 0, 0], [0.004, 0.055, 0]), { r: (t) => 0.01 * (1 - t) + 0.001, n: 4, k: 5, s: S.granite, c: '#c8a868' })); }
-    j.in(M().t(0, -0.03, 0), () => { j.ball(0.102, { s: S.glass, c: '#ffe88a', g: 0.18, n: 16, k: 24 }); j.ball(0.03, { ...lamp('#fff6c0', 1), n: 7, k: 10 }); for (let i = 0; i < 9; i++) { const y = 1 - (i + 0.5) / 9 * 2, q = Math.sqrt(1 - y * y), a = i * 2.4, d = [q * cos(a), y, q * sin(a)]; j.bolt(line([d[0] * 0.02, d[1] * 0.02, d[2] * 0.02], [d[0] * 0.097, d[1] * 0.097, d[2] * 0.097]), { n: 5, amp: 0.016, r: 0.0042, c: '#fff0a0' }); } });
+    j.in(M().t(0, -0.03, 0), () => { j.ball(0.102, { s: S.glass, c: '#ffd85a', g: 0.06, n: 16, k: 24 }); j.ball(0.03, { ...lamp('#fff6c0', 1), n: 7, k: 10 }); for (let i = 0; i < 9; i++) { const y = 1 - (i + 0.5) / 9 * 2, q = Math.sqrt(1 - y * y), a = i * 2.4, d = [q * cos(a), y, q * sin(a)]; j.bolt(line([d[0] * 0.02, d[1] * 0.02, d[2] * 0.02], [d[0] * 0.097, d[1] * 0.097, d[2] * 0.097]), { n: 5, amp: 0.016, r: 0.0042, c: '#fff0a0' }); } });
     glow(j, '#ffe04a', 0.32, -0.03, 0.06);
   },
   // Three bells of dew on one bent stem. The clappers are drops.
@@ -94,15 +94,15 @@ export const FINDS = {
   },
   // The first light of a good day, caught in the moment when it lands.
   g_light: (j) => {
-    j.lathe([[0.0001, G0], [0.2, G0], [0.205, G0 + 0.012], [0.15, G0 + 0.02], [0.13, G0 + 0.034], [0.1, G0 + 0.03], [0.0001, G0 + 0.03]], { s: S.gem, c: '#ffb52e', g: 0.35, n: 28 });
-    for (let i = 0; i < 9; i++) j.in(M().ry(i / 9 * TAU).t(0, G0 + 0.02, 0.105).rx(0.42), () => { j.blade({ L: 0.095 + 0.03 * (i % 2), W: 0.036, T: 0.02, prof: (u) => Math.pow(1 - u, 0.8) * (0.7 + 0.3 * u), bend: -0.2, s: S.gem, c: ['#ffb52e', '#ffe9a0'], g: 0.35, n: 7, k: 8 }); j.bead([0, 0.115 + 0.034 * (i % 2), 0.0], 0.0105 + 0.004 * (i % 2), { s: S.gem, c: '#fff0b0', g: 0.6, n: 6, k: 8 }); });
-    j.in(M().t(0, 0.015, 0), () => { drop(j, 0.084, { s: S.gem, c: '#ffc23a', g: 0.5, crease: 0, n: 22 }); j.ball(0.04, { ...lamp('#fff6d0', 1), n: 8, k: 12 }); j.spin([0, 0, 1], 0.12, [0, 0, 0], () => { for (let i = 0; i < 10; i++) j.in(M().rz(i / 10 * TAU).t(0, 0.09, -0.01), () => j.ray(i % 2 ? 0.12 : 0.18, 0.02, { c: '#ffe08a' })); }); });
+    j.lathe([[0.0001, G0], [0.2, G0], [0.205, G0 + 0.012], [0.15, G0 + 0.02], [0.13, G0 + 0.034], [0.1, G0 + 0.03], [0.0001, G0 + 0.03]], { s: S.gem, c: '#f59a1a', g: 0.2, n: 28 });
+    for (let i = 0; i < 9; i++) j.in(M().ry(i / 9 * TAU).t(0, G0 + 0.02, 0.105).rx(0.42), () => { j.blade({ L: 0.095 + 0.03 * (i % 2), W: 0.036, T: 0.02, prof: (u) => Math.pow(1 - u, 0.8) * (0.7 + 0.3 * u), bend: -0.2, s: S.gem, c: ['#f59a1a', '#ffd97a'], g: 0.2, n: 7, k: 8 }); j.bead([0, 0.115 + 0.034 * (i % 2), 0.0], 0.0105 + 0.004 * (i % 2), { s: S.gem, c: '#fff0b0', g: 0.6, n: 6, k: 8 }); });
+    j.in(M().t(0, 0.015, 0), () => { drop(j, 0.084, { s: S.gem, c: '#ffb020', g: 0.26, crease: 0, n: 22 }); j.ball(0.04, { ...lamp('#fff6d0', 1), n: 8, k: 12 }); j.spin([0, 0, 1], 0.12, [0, 0, 0], () => { for (let i = 0; i < 10; i++) j.in(M().rz(i / 10 * TAU).t(0, 0.09, -0.01), () => j.ray(i % 2 ? 0.12 : 0.18, 0.02, { c: '#ffd060', g: 0.45 })); }); });
     glow(j, '#ffd86a', 0.36, 0.02, 0.05);
   },
   // Green, bright and humming, and nobody will say what it ate.
   g_poison: (j) => {
     j.lathe([[0.0001, G0], [0.19, G0], [0.2, G0 + 0.014], [0.15, G0 + 0.03], [0.06, G0 + 0.05], [0.0001, G0 + 0.05]], { s: S.jelly, c: '#4a2f78', n: 24 }); for (const [x, z, r] of [[0.13, 0.08, 0.026], [-0.14, 0.05, 0.02], [0.02, 0.15, 0.031], [-0.09, -0.11, 0.024], [0.16, -0.05, 0.015]]) j.bead([x, G0 + 0.03, z], [r, r * 0.8, r], { s: S.jelly, c: '#8a4fd0', g: 0.15, n: 7, k: 10 });
-    const cr = (x, z, h, r, lx, lz) => j.in(M().t(x, G0 + 0.03, z).rz(lx).rx(lz), () => j.shard(h, r, { sides: 6, s: S.gem, c: '#9af02a', g: 0.38, tip: 0.36 })); cr(0, 0, 0.33, 0.06, 0.06, 0.02); cr(0.07, 0.03, 0.22, 0.042, -0.42, 0.1); cr(-0.075, 0.02, 0.2, 0.04, 0.46, 0.12); cr(0.01, 0.075, 0.14, 0.034, 0.02, 0.5); cr(-0.02, -0.07, 0.19, 0.036, 0.1, -0.45);
+    const cr = (x, z, h, r, lx, lz) => j.in(M().t(x, G0 + 0.03, z).rz(lx).rx(lz), () => j.shard(h, r, { sides: 6, s: S.gem, c: '#7fdc1a', g: 0.2, tip: 0.36 })); cr(0, 0, 0.33, 0.06, 0.06, 0.02); cr(0.07, 0.03, 0.22, 0.042, -0.42, 0.1); cr(-0.075, 0.02, 0.2, 0.04, 0.46, 0.12); cr(0.01, 0.075, 0.14, 0.034, 0.02, 0.5); cr(-0.02, -0.07, 0.19, 0.036, 0.1, -0.45);
     j.tube(curve([[0.06, G0 + 0.03, 0.09], [0.11, -0.1, 0.12], [0.05, -0.02, 0.09], [-0.04, 0.02, 0.055], [-0.05, 0.08, 0.02]]), { r: (t) => 0.0075 * (1 - 0.65 * t), n: 24, k: 6, s: S.leaf, c: '#6a3f9a' }); for (const [t, a] of [[0.35, 0.8], [0.6, -0.7]]) { const p = [lerp(0.1, 0.0, t), lerp(-0.12, 0.03, t), 0.1 - 0.05 * t]; j.in(M().t(...p).rz(a), () => j.blade({ L: 0.045, W: 0.018, T: 0.006, prof: 'heart', bend: 0.6, s: S.leaf, c: '#9a5fd8', n: 5, k: 6 })); }
     for (const [x, y, z, r] of [[0.06, 0.16, 0.05, 0.013], [-0.07, 0.11, 0.06, 0.009], [0.1, 0.05, 0.07, 0.01], [-0.02, 0.23, 0.02, 0.008]]) j.bead([x, y, z], r, { s: S.glass, c: '#d8ff8a', g: 0.4, n: 6, k: 8 });
     glow(j, '#a6ff3a', 0.3, -0.03, 0.05);

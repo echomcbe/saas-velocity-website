@@ -129,8 +129,8 @@ def column(p, d, n, L_, w, bone, pal_, grav=.95, out=.0, mirror=True, m=12, seg=
         i = int(m * K.r.uniform(.22, .50)); sg = 1 if (q + int(ph * 7)) % 2 else -1; nn = unit(n - T[i] * (n @ T[i])); e = np.cross(T[i], nn); column(C[i] + e * sg * w * .55 + nn * w * .25, T[i] + e * sg * K.r.uniform(.25, .55) + nn * .12, n, L_ * (1 - t[i]) * K.r.uniform(.70, 1.22), w * K.r.uniform(.36, .50), bone, pal_, grav * .8, out, mirror, 6, 4, .85, ph + q, 0, .05, None, FUR, t[i] * .85)
 def wool(p, d, n, L_, w, bone, pal_, i, icy=4, **k):
     """A lock of wool of uneven length; every `icy`th one has frozen right through and hangs as an icicle."""
-    k = dict(dict(m=9, seg=5, flat=.62), **k); z = K.r.uniform()
-    if icy and (i * 7 + int(L_ * 100)) % icy == 0: k.update(m=8, seg=5, flat=.9); return column(p, d, n, L_ * lerp(.80, 1.18, z), w * .62, bone, 'icicle', ph=i * 1.9, prof=ICE_, amp=.14, **k)
+    k = dict(dict(m=8, seg=5, flat=.62), **k); z = K.r.uniform()
+    if icy and (i * 7 + int(L_ * 100)) % icy == 0: k.update(m=7, seg=5, flat=.9); return column(p, d, n, L_ * lerp(.80, 1.18, z), w * .62, bone, 'icicle', ph=i * 1.9, prof=ICE_, amp=.14, **k)
     column(p, d, n, L_ * lerp(.62, 1.16, z), w * lerp(.80, 1.10, K.r.uniform()), bone, pal_, ph=i * 1.9, prof=FUR, kids=1 + (i % 2), **k)
 def facet(V_, tt, xx, pal_, bone, mid):
     """Loose triangles with sharp edges, turned outward from `mid`."""
@@ -313,6 +313,7 @@ def step(J, n, dz, dy=0.):
 K.pose = dict(neck=[.03, .14, 0], head=[.0, .24, .03], trunk1=[0, 0, -.03], trunk2=[0, 0, -.05], trunk3=[0, -.06, -.04], trunk4=[0, -.10, 0], trunk5=[0, -.10, 0], trunk6=[0, -.10, 0], tail1=[0, 0, .10])
 step(FR, 'fR', .12); step(FR, 'fL', -.10); step(BK, 'bR', -.10); step(BK, 'bL', .10)
 dense_unwrap([(2.1, lambda c: (c[:, 2] > .80) & (c[:, 1] > 1.02) & (np.linalg.norm(c - HC, axis=1) < .62)), (1.7, lambda c: TT.query(c)[0] < .20), (.62, lambda c: (c[:, 1] > .45) & (c[:, 1] < 1.25) & (np.abs(c[:, 0]) < .33) & (c[:, 2] < .7) & (c[:, 2] > -.8))])
+K.parts = [q for q in K.parts if q[2] != 'perch']          # picture floors stay empty: the ice that answers on the ground is drawn by the game (js/combat/fx/bring.js)
 from wonder import wonder
 wonder(K, trace='frost', power=(0, 2.10, -.05), reach=.80)
-K.save(tris=30000, head_tex=1.)
+K.save(tris=22000, head_tex=1.)

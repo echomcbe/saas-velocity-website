@@ -160,12 +160,6 @@ OC = V(0, 1.42, -.20)
 for i, (y, r, nn) in enumerate(((2.02, .150, (.15, .75, .65)), (1.34, .185, (.55, .55, .62)), (1.02, .130, (.2, .9, .4)), (1.96, .165, (.35, .65, .60)), (1.50, .125, (-.3, .8, .5)), (1.18, .170, (-.25, .62, .72)))):
     f = np.radians(4 - 60 * i + 60); o = V(np.sin(f) * 1.16, y, OC[2] + np.cos(f) * 1.16); B(f'orb{i}', 'chest', V(np.sin(f) * 1.16, OC[1], OC[2] + np.cos(f) * 1.16)); saw(o, nn, r, f'orb{i}', i * .7); back_ = V(np.cos(f), 0, -np.sin(f))
     for k in range(4): q = o + back_ * r * (1.35 + .62 * k) + rr.normal(size=3) * r * .20; blade([(q, back_ + rr.normal(size=3) * .5, rr.normal(size=3) + V(0, .8, .5), r * np.interp(k, [0, 3], [.62, .30]), r * np.interp(k, [0, 3], [.19, .09]))], 'leafg', f'orb{i}', 6)
-# ------------------------------------------------------------------ the ground answers: his garden comes up where he stands (only in the picture)
-B('perch0', 'root', V(0, 0, 0))
-def shroom(x, z, s_, f): t_ = V(x + np.sin(f) * .03 * s_, .15 * s_, z + np.cos(f) * .03 * s_); tube([V(x, -.02, z), V(x, .08 * s_, z), t_], [.022 * s_, .014 * s_, .013 * s_], 'fung', 'perch0', 6, 7, False); egg(t_, V(.062, .044, .062) * s_, 'cap', 'perch0', False, V(np.sin(f) * .25, 1, np.cos(f) * .25), 8, 12, [.55, .98, 1., .93, .74, .45])
-for j, (x, z) in enumerate(((.60, .83), (.87, .12), (.81, -.82), (-.87, .12), (-.81, -.82), (-.30, .62))):
-    for k in range(4): f = j * 1.3 + k * 1.75; r = .10 + .035 * k; shroom(x + np.sin(f) * r, z + np.cos(f) * r, (1.05, .75, .55, .42)[k] * (1.1 if j == 0 else .95), f)
-    for k in range(5): f = j * 2.1 + k * 1.26 + .6; r = .075 + .02 * (k % 3); d_ = V(np.sin(f), 0, np.cos(f)); blade([(V(x, -.005, z) + d_ * r, d_ * .6 + V(0, 1, 0), d_ * -.8 + V(0, .5, 0), rr.uniform(.09, .15), .020)], 'leafg', 'perch0', 6, .3, -.2)
 # ------------------------------------------------------------------ fine golden bristles
 def bristle(p, n, d, l, bone, mir=True): dd = unit(unit(V(*d)) * .75 + n * .65); a = unit(np.cross(dd, n + 1e-3)); q = np.cross(dd, a); r = .0022; v = np.array([p - n * .002 + a * r, p - n * .002 - a * r * .5 + q * r * .87, p - n * .002 - a * r * .5 - q * r * .87, p + dd * l]); F = np.array([[0, 1, 3], [1, 2, 3], [2, 0, 3]]); z = v[F[0]]; F = F if np.cross(z[1] - z[0], z[2] - z[0]) @ (z.mean(0) - v[:3].mean(0)) > 0 else F[:, ::-1]; BR.setdefault((bone, mir), []).append((v, F))
 BR = {}

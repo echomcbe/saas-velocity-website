@@ -2,7 +2,7 @@
 down the flank and into the body. The body is open in the middle. Between chest and hips there is only a glass neck, and through it the sand falls backwards.
 Behind it the second summit grows, grain by grain, a dune with an edge like a knife. At noon the stream stops in the air, and everybody has time to drink.
 Power: the first summit, a spring of gold sand that never runs dry. While it pours, everything heavy forgets to fall: whole tables of layered rock rise out of the
-desert and stand still in the air, the sand running off their edges. When it kneels, time starts again and they all come down (attack: Twin Summits).
+desert and stand still in the air round it, the sand running off their edges; the wind carries the sand over to the other summit. When it kneels, time starts again and they all come down (attack: Twin Summits).
 Outline: a proud bend of neck, two sharp peaks, daylight through the waist. Eye: half closed, the pupil is an hourglass.
 Ring: two sandstone bands hold the glass, with the little snowy mountains cut into them. Motif: the triangle (peaks, bands, pupil, hourglass).
 55 terracotta and rose / 25 plum / 12 gold, only where the sand is / 8 snow: summit, crown, beard."""
@@ -70,12 +70,12 @@ class Camel(Beast):
         # the dunes run on over the face, and out of the eye a thread of gold sand runs down the cheek and the neck: its own time
         w3 = np.sin((q[:, 1] * 1.0 + q[:, 2] * .42) * 6.283 / .052 + 8. * noise3(A, 3.4, 3)); fa = hd * smooth(.50, .30, q[:, 2]) * smooth(.95, 1.5, np.linalg.norm((q - V(*EO)) / V(.12, .098, .12), axis=1)); c = mix(c, X('#ffd2a0'), smooth(.45, 1., w3) * fa * .42); c = mix(c, X('#a8443f'), smooth(-.45, -1., w3) * fa * .38); h = h + .0014 * w3 * fa
         TP = catmull(np.array([(0, -.030, .250), (0, -.105, .222), (0, -.150, .130), (0, -.215, .060), (0, -.330, .010), (0, -.520, -.045), (0, -.760, -.050)]), 60); dt_, it_ = cKDTree(TP[:, 1:]).query(q[:, 1:]); wt = .0135 * (1 - .55 * it_ / 59) + .005 * (noise3(A, 24., 2) - .5); th_ = smooth(1.15, .75, dt_ / wt) * (A[:, 0] > .03) * (np.abs(N[:, 0]) > .25); gc2, ge2 = sand(A, N); c = mix(c, gc2, th_); e = mix(e, ge2 * 1.3, th_); h = h - .003 * th_; c = mix(c, X('#5a2648'), smooth(1.9, 1.3, dt_ / wt) * (1 - th_) * (A[:, 0] > .03) * (np.abs(N[:, 0]) > .25) * .35)
-        # face: short hair, bare lips, closed slits for nostrils, one lip line
-        dy = (P[:, 1] - s.my(P)) / s.H; on = smooth(MZ[0], MZ[0] + .05, q[:, 2]) * smooth(MZ[1] + .02, MZ[1] - .01, q[:, 2]); ln = np.exp(-(dy / .0075) ** 2) * on; lp = np.exp(-((dy + .024) / .014) ** 2) * on; up = np.exp(-((dy - .022) / .012) ** 2) * on; c = mix(c, X('#a04860'), .6 * np.maximum(lp, up * .7)); c = mix(c, X('#3a1230'), ln * .92); h = h - .0034 * ln + .0016 * lp + .0010 * up
-        ph = np.exp(-(q[:, 0] / .0075) ** 2) * smooth(.60, .64, q[:, 2]) * smooth(-.045, -.070, q[:, 1]) * (dy > 0); c = mix(c, X('#5a2340'), ph * .85); h = h - .003 * ph      # the split upper lip
+        # muzzle: short sandy velvet with whisker pits, closed slits for nostrils, one dark crease where the mouth is
+        dy = (P[:, 1] - s.my(P)) / s.H; on = smooth(MZ[0], MZ[0] + .05, q[:, 2]) * smooth(MZ[1] + .02, MZ[1] - .01, q[:, 2]); ln = np.exp(-(dy / .0075) ** 2) * on; lp = np.exp(-((dy + .024) / .014) ** 2) * on; up = np.exp(-((dy - .022) / .012) ** 2) * on; mz = smooth(.40, .52, q[:, 2]) * smooth(.09, .02, q[:, 1]) * (A[:, 1] > 1.3); nv = noise3(A * V(1., 1.6, .6), 120., 2) - .5; c = c * (1 + mz * (.34 * nv + .22 * (noise3(A, 26., 3) - .5)))[:, None]; h = h + .0010 * nv * mz; pg = np.stack([q[:, 2] * 46, (q[:, 1] + .10 * q[:, 2]) * 52], 1); pg[:, 0] += .5 * (np.floor(pg[:, 1]) % 2); pd = np.hypot(*((pg % 1) - .5).T); pt = smooth(.20, .10, pd) * mz * smooth(.014, .030, dy) * smooth(.095, .070, dy); c = mix(c, X('#5a2f22'), pt * .75); h = h - .0014 * pt; c = mix(c, X('#3a1a1c'), ln * .85); c = c * (1 - .16 * np.maximum(lp, up))[:, None]; h = h - .0034 * ln + .0012 * lp + .0008 * up
+        ph = np.exp(-(q[:, 0] / .0075) ** 2) * smooth(.60, .64, q[:, 2]) * smooth(-.045, -.070, q[:, 1]) * (dy > 0); c = mix(c, X('#4a2420'), ph * .80); h = h - .003 * ph      # the split upper lip
         nq = (q - V(*NOS)) @ NR; w_ = np.abs(nq[:, 0] + .10 * nq[:, 1] ** 2 / .03) ; nl = smooth(1.15, .75, np.linalg.norm(nq / V(.0105, .036, .05), axis=1)); c = mix(c, X('#2e0e26'), nl * .95); h = h * 1.
         wr = smooth(.72, .98, np.abs(np.sin((q[:, 2] - .35 * q[:, 1]) * 46 + 2 * noise3(A, 7., 2)))) * smooth(.36, .46, q[:, 2]) * (A[:, 1] > 1.3) * smooth(.02, -.04, q[:, 1]); c = c * (1 - .16 * wr)[:, None]; h = h - .0012 * wr
-        c, h, r = ek.eyeskin(c, h, r, A, N, q, EO, ED, smooth(-.02, .06, q[:, 2]) * (A[:, 1] > 1.3), .017, ('#5a2648', '#8f3c58'), ('#c2684e', '#eea67a'), '#3a1430', size=(.120, .098, .120), folds=(1.10, 1.36, 1.62), deep=.0034, reach=(1.50, 1.05), rough=.90, u0=(.104, .085))      # lids like clay that the sun has cracked
+        c, h, r = ek.eyeskin(c, h, r, A, N, q, EO, ED, smooth(-.02, .06, q[:, 2]) * (A[:, 1] > 1.3), .017, ('#7a3a2a', '#b05c3a'), ('#c4744a', '#f0b284'), '#3a1a18', size=(.120, .098, .120), folds=(1.10, 1.36, 1.62), deep=.0034, reach=(1.50, 1.05), rough=.90, u0=(.104, .085))      # lids like clay that the sun has cracked
         return c, h, np.maximum(r, .78), e
 K = Camel('earth_05'); b = K.b; B = b.bone; K.shade = (.52, .40, .40)
 def stonecol(A, N, pal, seed, d=None):
@@ -164,10 +164,10 @@ for r_, t in enumerate((3.55, 3.85, 4.2, 4.6, 4.9)):
     q = lerp(T[int(t)], T[int(t) + 1], t % 1)
     for a in np.linspace(0, 3.1416, 5): d_ = V(np.sin(a), 0, np.cos(a)); m_ = .02 < a < 3.1; wool(q + d_ * .016, d_, V(d_[0] * .10, -1, d_[2] * .10), .22 * r_g.uniform(.85, 1.15), .024, 'tail4', .010, r_g.uniform(-1, 1) * m_, m_)
 print('wool tris', NW[0])
-# ================================================================ lashes, two rows, the upper one long enough to keep out a sandstorm
-K.pal('lash', ['#2a1022', '#4a1f3c', '#7a3a58'], rough=.6); up2 = catmull(np.c_[np.array([(-1.02, -.10), (-.64, .32), (-.06, .50), (.50, .46), (1.06, .12)]), np.zeros(5)], 60)[:, :2]; A_ = b.arrays()
-for row, (n_, L_, o_) in enumerate(((10, .066, .0), (8, .046, .16))):
-    for t in np.linspace(.10, .97, n_): c = up2[int(t * 59)] + V(0, o_, 0)[:2]; q = K.drop(A_, (D0['o'] + (D0['u'] * c[0] + D0['v'] * c[1]) * D0['z'])[None], D0['d'])[0]; k_ = (t - .45) * 1.3; d = unit(D0['d'] * .9 + D0['u'] * k_ + D0['v'] * (.10 + .25 * row)); l = L_ * H * (.35 + .5 * t); K.hard2([q - d * .004, q + d * l * .5 - D0['v'] * l * .10, q + d * l + D0['v'] * l * .12], [.0036, .0028, .0003], 'lash', 'head', n=7, seg=5)
+# ================================================================ whiskers, stiff and few, as every camel has them
+K.pal('whisk', ['#6a3a2a', '#c99a70', '#f6e2c4'], rough=.7); A_ = b.arrays(); wk = np.random.default_rng(12)
+for i in range(11):
+    p, n = K.hit(h(0, -.050 - .012 * (i % 3), .470 + .013 * i), V(1, -.05, .12 * (i % 2)), .5); l = wk.uniform(.045, .085) * H; d = unit(n + V(0, -.35, .25)); K.hard2([p - n * .004, p + d * l * .5, p + d * l + V(0, -l * .22, 0)], [.0024, .0018, .0003], 'whisk', 'head', n=6, seg=4)
 # ================================================================ the peaks: one of rock that empties, one of sand that grows out of a broken rim
 SUB = [[(0, 0, 1., 1.30), (0, .46, .46, 1.0), (.44, .30, .44, 1.0), (.42, -.44, .40, 1.0), (0, -.48, .34, 1.2), (.20, .24, .62, 1.40)], [(.52, .30, .30, .9), (.50, -.36, .34, .9), (0, .74, .26, .9), (0, -.74, .36, .9), (.30, .62, .30, 1.), (.30, -.66, .28, 1.)]]      # side, along, height, steepness of every summit
 def peak(P, k):
@@ -229,15 +229,16 @@ for i in range(9): f = i / 8; grain(tp + V(.030 * np.sin(i * 2.4) * (.4 + f), .0
 # ================================================================ coat
 K.keep = lambda q: smooth(-.24, -.02, q[:, 2]) * smooth(-.46, -.30, q[:, 1])
 K.coat('#d9744a', '#f2a878', '#a8443f', 'plain', .040, .8, tone=.12, rough=.70, marks=[
-    K.m_head('#ffdcbc', (0, -.06, .54), (.15, .14, .22), .85), K.m_head('#e58a58', (0, .125, .22), (.06, .10, .32), .7), K.m_head('#7d3152', tuple(EO), (.120, .100, .120), .85), K.m_head('#5a2648', (.185, .215, -.095), (.030, .055, .040), .6), K.m_head('#c0566a', (0, -.125, .610), (.10, .050, .10), .7), K.m_head('#f7a05a', (.10, -.055, .200), (.07, .05, .10), .55),
+    K.m_head('#ffdcbc', (0, -.06, .54), (.15, .14, .22), .85), K.m_head('#e58a58', (0, .125, .22), (.06, .10, .32), .7), K.m_head('#a8553a', tuple(EO), (.120, .100, .120), .6), K.m_head('#5a2648', (.185, .215, -.095), (.030, .055, .040), .6), K.m_head('#d9a070', (0, -.125, .610), (.10, .050, .10), .6), K.m_head('#f7a05a', (.10, -.055, .200), (.07, .05, .10), .55),
     (lambda A, N, q, P: (woolm(A) * .92, '#7d3f62', 0.))])
 # ================================================================ Twin Summits: the spring on the first summit, and the desert that hangs in the air
 q_ = np.array([(0, y, PEAK[0][0] + z) for y in np.linspace(BY + .40, BY + .86, 93) for z in np.linspace(-.06, .06, 13)]); q_ = q_[peaksdf(0)(q_) < 0]; SPR = q_[q_[:, 1].argmax()] * V(0, 1, 1); print('spring', SPR.round(3)); K.pal('fall', ['#f59f2c', '#ffcb58', '#fff0b4', '#ffcb58', '#e07a28'], glow=(.26, .48), rough=.7); K.pal('heap', ['#a8481e', '#e08a2a', '#ffc24e', '#ffe9a0'], glow=(.06, .22), rough=.75); K.pal('spring', ['#ffb03a', '#ffe28a', '#fffbe0'], glow=(1.0, 1.3), rough=.6); B('veil1', 'chest', SPR)
 K.ball(SPR + V(0, -.004, 0), .026, 'spring', 'chest', mirror=False, sq=(1, 1.3, 1))
-for i in range(7):      # the sand does not fall out of it, it turns upwards: threads of it wind round nothing and open like a cup
-    t = np.linspace(0, 1, 26); a = i / 7 * 6.283 + t ** .75 * 6.283 * (1.15 + .10 * (i % 3)); r_ = .010 + (.150 + .035 * (i % 2)) * t ** 1.35; hh_ = .36 + .07 * np.sin(i * 2.2); K.hard2([SPR + V(np.sin(q) * k_, -.02 + hh_ * u, np.cos(q) * k_) + V(0, 0, -.12 * u * u) for q, k_, u in zip(a, r_, t)], list((.0135 - .0025 * (i % 3)) * np.interp(t, [0, .2, .6, 1], [.8, 1., .85, .05])), 'spring' if i % 3 == 0 else 'fall', 'veil1', mirror=False, flat=1.7, n=34, seg=6)
-for i in range(12): f = i / 11; a = i * 2.4; grain(SPR + V(np.sin(a) * (.10 + .10 * f), .16 + .34 * f, np.cos(a) * (.10 + .10 * f) - .10 * f - .10 * f * f), .013 - .005 * f, 'veil1')
-B('perch', 'root', [0, 0, 0]); add = ek.adder(K, STONE); rt_ = np.random.default_rng(31)
+tp2 = V(0, BY + PEAK[1][1] + .16, PEAK[1][0]); gp = np.random.default_rng(23); arc = lambda t: SPR * ((1 - t) ** 2)[:, None] + (lerp(SPR, tp2, .34) + V(0, .40, 0)) * (2 * t * (1 - t))[:, None] + tp2 * (t ** 2)[:, None]      # the sand does not run down only: the wind carries it over to the other summit
+for i in range(8):
+    t1 = (.86, .52, .70, .40, .62, .78, .46, .58)[i]; t = np.linspace(0, t1, 26); f = t / t1; sx = (i - 3.5) / 3.5; q = arc(t) + np.c_[sx * (.012 + .085 * t ** .8) + .010 * np.sin(t * 9 + i), .030 * np.cos(i * 2.4) * t ** .6 + .014 * np.sin(t * 11 + i * 1.7), 0 * t]; K.hard2(list(q), list((.017 - .0035 * (i % 3)) * np.interp(f, [0, .12, .55, 1], [.75, 1., .70, .04])), 'spring' if i % 3 == 0 else 'fall', 'veil1', mirror=False, flat=1.5, n=30, seg=6)
+for i in range(34): t = np.array([gp.uniform(.30, 1.) ** .8]); grain(arc(t)[0] + V(gp.normal(0, .045), gp.normal(0, .030), gp.normal(0, .020)), gp.uniform(.005, .012) * (1.2 - .4 * t[0]), 'veil1')
+add = ek.adder(K, STONE); rt_ = np.random.default_rng(31)
 def hash3(M): i = np.round(M * 6).astype(int); return ((i[:, 0] * 7349 + i[:, 1] * 1931 + i[:, 2] * 8317) % 97) / 97.
 def table(c, R_, hh, bone, seed, tilt=(0, 0), snow=0.):
     """A piece of desert torn out of the ground: flat top, layered sides, a broken point below. Snow > 0 gives it a small summit of its own."""
@@ -256,10 +257,8 @@ def table(c, R_, hh, bone, seed, tilt=(0, 0), snow=0.):
     K.hard2([S0 - od * .05 + V(0, .008, 0), S0 + od * .012 + V(0, -.004, 0), G0 * V(1, 0, 1) + V(0, lerp(S0[1], y1, .35), 0), G0 * V(1, 0, 1) + V(0, lerp(S0[1], y1, .7), 0), G0 * V(1, 0, 1) + V(0, y1, 0)], [w_ * .9, w_ * 1.3, w_ * .85, w_ * .70, w_ * (.9 if low else .30)], 'fall', bone, mirror=False, n=16, seg=6)
     if low: K.hard2([G0 * V(1, 0, 1) + V(0, y_, 0) for y_ in (-.012, .010, .032, .066)], [.125, .100, .052, .004], 'heap', 'perch', mirror=False, n=8, seg=9)      # a new little dune where it lands
     else: [grain(G0 * V(1, 0, 1) + V(rt_.uniform(-.008, .008), y1 - .030 - .042 * q - .010 * q * q, rt_.uniform(-.008, .008)), .013 - .0018 * q, bone) for q in range(5)]      # or it stops half way, with the hour
-for i, (x, y, z, Rt, hh, tl, sw) in enumerate(((.34, .30, 1.26, .175, .210, (6, -5), .0), (-.84, .62, .34, .185, .240, (-6, 8), .22), (.90, .74, -.46, .175, .225, (-7, -8), .22), (-.76, .30, -.62, .160, .200, (8, 6), .0), (.70, .28, -.98, .140, .170, (-6, 9), .0), (-.98, 1.16, -.36, .115, .150, (9, -7), .0), (-.66, .24, 1.02, .115, .140, (5, 9), .0), (.98, 1.26, .10, .095, .125, (-10, 6), .0))):
+for i, (x, y, z, Rt, hh, tl, sw) in enumerate(((-.84, .62, .34, .185, .240, (-6, 8), .22), (.90, .74, -.46, .175, .225, (-7, -8), .22), (-.98, 1.16, -.36, .115, .150, (9, -7), .0), (.98, 1.26, .10, .095, .125, (-10, 6), .0))):
     bn = 'perch' if y < .5 else f'veil{i + 2}'; y < .5 or B(bn, 'root', V(x, y, z)); table((x, y, z), Rt, hh, bn, i + 3, tl, sw)
-SAN = ['#6a2a48', '#b04e3e', '#dc8850', '#f8c486']; ek.ground(add, [(F_[4] * V(q, 0, 0) + V(0, 0, F_[4][2] + z_))[[0, 2]] for q, z_ in ((1, .16), (-1, -.02))] + [(R_[4] * V(q, 0, 0) + V(0, 0, R_[4][2] + z_))[[0, 2]] for q, z_ in ((1, -.12), (-1, .06))], R=.98, centre=(0, -.02), n=92, lift=.080, ring=.74, cols=SAN, green=0., seed=27, foot=.15, width=.034, colors=('#5a1c2c', '#d0641e', '#ffb63c', '#fff0b8'))
-ek.pebbles(add, 20, R=(.45, .95), y=(.04, .80), size=(.012, .034), seed=19, cols=SAN, green=0.)
 # ================================================================ pose: pacing, both right legs swing forward together, the head stays level and high
 K.pose = dict(hips=[0, .02, .025], spine=[0, .02, -.01], chest=[0, .02, -.015], neck=[-.04, .08, 0], neck1=[-.02, .08, 0], neck2=[.02, .08, 0], neck3=[.02, .06, 0], head=[-.10, .06, .03], jaw=[.0, 0, .05], faR=[-.30, 0, 0], fbR=[-.02, 0, 0], fcR=[.18, 0, 0], fdR=[.10, 0, 0], baR=[-.26, 0, 0], bbR=[.02, 0, 0], bcR=[.06, 0, 0], bdR=[.16, 0, 0], faL=[.12, 0, 0], fbL=[.06, 0, 0], fcL=[-.02, 0, 0], fdL=[-.16, 0, 0], baL=[.12, 0, 0], bbL=[.02, 0, 0], bcL=[.04, 0, 0], bdL=[-.18, 0, 0], tail0=[.05, .10, 0], tail1=[.05, .10, 0], tail2=[-.10, 0, 0])
 from wonder import wonder

@@ -298,8 +298,6 @@ for i in range(7):                                                              
     pts_ = np.array(pts_); w_ = np.interp(np.linspace(0, 1, 7), [0, .3, 1.], [.024, .017, .0005]) * r.uniform(.7, 1.3, 7); e_ = unit3(np.cross(np.gradient(pts_, axis=0), V(0, 1, 0))); A_, B_ = pts_ + e_ * w_[:, None], pts_ - e_ * w_[:, None]; tr_ = [q_ for k in range(6) for q_ in (A_[k], A_[k + 1], B_[k], B_[k], A_[k + 1], B_[k + 1])]; facet(tr_, [.35] * 36, [0.] * 36, 'join', 'perch', np.array(tr_).mean(0) - V(0, 1, 0))
 # ================= the light of the sea, far down in the lead
 K.pair('orb60', 'spine', LC + V(-.050, .020, -.070)); LP = LC + V(-.050, .020, -.070); K.ball(LP, .030, 'lamp', 'orb60R', True, V(.8, 1.7, 1.), np.eye(3)); [K.ball(LP + V(.05 + .02 * np.sin(i * 2.), .095 * np.cos(i * 2.4) * (1 + .25 * (i % 3)), .095 * np.sin(i * 2.4) * (1 + .25 * (i % 3))), (.012, .008, .015)[i % 3], 'lamp', 'orb60R', True, V(1, 1.5, 1), np.eye(3)) for i in range(9)]          # sparks of the sea round it
-for a in (0, 2.09, 4.19): d = V(np.sin(a), 0, np.cos(a)); K.hard2([LP + d * .034 + V(0, .05, 0), LP + d * .042, LP + d * .034 - V(0, .05, 0)], [.0032, .0032, .0032], 'iron', 'orb60R', n=4, seg=4)
-K.hard2([LP + V(0, .06, 0), LP + V(0, .10, .004), LP + V(0, .20, .0)], [.0028, .0022, .0018], 'iron', 'orb60R', n=5, seg=4)
 # ================= HIS RING: the rim of the breathing hole
 CC, CF = V(0, .955, .600), unit(V(0, -.18, 1.)); CU = unit(np.cross(CF, V(1, 0, 0))); CU = CU if CU[1] > 0 else -CU; GAP = 128.                                   # the join is low on his right-hand side, below the scar
 def rim(a): d = V(1, 0, 0) * np.sin(np.radians(a)) + CU * np.cos(np.radians(a)); p, _ = K.hit(CC, d, .8); return np.linalg.norm(p - CC), d
@@ -375,6 +373,7 @@ dense_unwrap([(2.2, lambda c: (c[:, 2] > 1.02) & (np.linalg.norm(c - HC, axis=1)
 def water(A, N, q, P):
     """Where the coat is open you look down into the living sea; the hole with the light stays as it is painted."""
     return ((np.abs(field(K.base, A)) < .0032) * smooth(.004, .016, OPEN(P)) * (np.linalg.norm(P - HC, axis=1) > .50) * (P[:, 1] > .30) * smooth(1.0, 1.25, np.linalg.norm((A - LC) / LR, axis=1)),)
+K.parts = [q for q in K.parts if q[2] != 'perch']          # picture floors stay empty: the ice that answers on the ground is drawn by the game (js/combat/fx/bring.js)
 from wonder import wonder
 wonder(K, sky='sea', window=[water], colors=['#02141e', '#0b5566', '#6ff0e4'], trace='ripples', power=(0, .98, -.10), reach=.85)
 K.save(tris=24000, head_tex=1.)

@@ -1,0 +1,16 @@
+/* The ride down the gorge: a grip bar, how far to go, and one big button. */
+#raft { position: absolute; inset: 0; display: none; pointer-events: none; } body.raft #raft { display: block; }
+#raftpad { position: absolute; inset: 0; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#rafttop { position: absolute; left: max(18px, env(safe-area-inset-left)); top: calc(max(18px, env(safe-area-inset-top)) + 62px); width: 176px; display: grid; gap: 6px; font-weight: 600; text-shadow: 0 1px 8px rgba(0, 0, 0, .85); font-variant-numeric: tabular-nums; }
+#raftgrip { grid-template-columns: 42px 1fr; } #raftgrip b { font-size: 15px; } #raftgrip span { height: 10px; border-radius: 5px; } #raftgrip i { border-radius: 5px; background: var(--lamp); } #raftgrip.low i { background: #e5533a; }
+#raftgo { font-size: 15px; } #raftgot { font-size: 15px; color: var(--lamp); min-height: 1.4em; } #raftgot.pop { animation: raftpop .5s ease-out; } @keyframes raftpop { 30% { transform: scale(1.22); } }
+#rafthold small:empty { display: none; } #rafthold small { font-size: 13px; font-weight: 500; opacity: .8; } #rafthold { position: absolute; right: max(26px, env(safe-area-inset-right)); bottom: max(26px, calc(env(safe-area-inset-bottom) + 20px)); display: grid; place-content: center; gap: 2px; min-width: 132px; min-height: 60px; font-size: 18px; background: rgba(24, 30, 38, .66); border: 2px solid rgba(255, 255, 255, .24); opacity: 0; visibility: hidden; pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: opacity .3s, visibility .3s, background .12s, transform .12s, color .12s; }
+#rafthold.on { opacity: 1; visibility: visible; pointer-events: auto; } #rafthold.now { background: var(--lamp); color: #1b1408; border-color: #fff; transform: scale(1.1); } #rafthold.held { background: var(--snow); color: var(--ink); border-color: var(--lamp); }
+body.raft #bars, body.raft .tools2, body.raft #stick, body.raft #mark, body.raft #bagb, body.raft #mapb, body.raft #wildt { display: none !important; }
+body.raft #acts { position: absolute; right: max(18px, env(safe-area-inset-right)); top: max(18px, env(safe-area-inset-top)); } body.raft #act { min-height: 48px; background: rgba(24, 30, 38, .72); color: var(--snow); font-size: 15px; }
+body.held #rafthold { visibility: hidden; } body.held #raftpad { pointer-events: none; }
+body.raft #tell { top: max(96px, calc(env(safe-area-inset-top) + 86px)); }
+@media (pointer: coarse) { #rafthold { right: max(20px, env(safe-area-inset-right)); width: 112px; min-width: 0; height: 112px; padding: 0 8px; border-radius: 50%; bottom: max(40px, calc(env(safe-area-inset-bottom) + 34px)); } }
+@media (max-width: 700px) { body.raft #tell { top: calc(max(18px, env(safe-area-inset-top)) + 172px); } }
+@media (max-height: 460px) { #rafttop { top: calc(max(14px, env(safe-area-inset-top)) + 54px); } }
+@media (prefers-reduced-motion: reduce) { #raftgot.pop { animation: none; } #rafthold.now { transform: none; } }

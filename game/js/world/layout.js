@@ -213,7 +213,7 @@ export const STAGES = [
   stage('cogspire', 1, 'canyon', 2980, 868, 84, 1.4), stage('cogspire', 2, 'bowl', 2284, -116, 86, 'halo'), stage('cogspire', 3, 'terrace', 3460, -44, 84, 1.5),
   stage('mirefen', 1, 'bay', -2636, 1372, 80, -1.6), stage('mirefen', 2, 'bay', -2612, 2068, 80, -1.4), stage('mirefen', 3, 'bowl', -1172, 820, 80, 'halo'),
   stage('sunscar', 1, 'canyon', 1540, 1516, 88, 'halo'), stage('sunscar', 2, 'bowl', 2236, 1948, 86, 0.4), stage('sunscar', 3, 'canyon', 2236, 964, 84, 'halo'),
-  stage('lanternport', 1, 'bowl', 364, 2116, 84, 0), stage('lanternport', 2, 'bay', 892, 2692, 80, 0.4), stage('lanternport', 3, 'terrace', -44, 2788, 84, 0),
+  stage('lanternport', 1, 'bowl', 364, 2116, 84, 0), stage('lanternport', 2, 'bay', 862, 2692, 80, 0.4), stage('lanternport', 3, 'terrace', -44, 2788, 84, 0),
   stage('coral', 1, 'bay', -2852, 3868, 80, 0), stage('coral', 2, 'bay', -860, 2548, 80, 'coral'), stage('coral', 3, 'bay', -3212, 2860, 80, 'coral'),
   stage('hollowdeep', 1, 'canyon', -1340, -1628, 80, 'crater'), stage('hollowdeep', 2, 'bowl', -764, -1652, 84, 'halo'),
   stage('halo', 1, 'bowl', -692, 244, 84, 'halo'), stage('halo', 2, 'bowl', -332, -788, 84, 'halo'), stage('deep', 1, 'bay', 3532, 2620, 88, 0.6), stage('skyshards', 1, 'bay', 3628, -2204, 80, 'sky'),

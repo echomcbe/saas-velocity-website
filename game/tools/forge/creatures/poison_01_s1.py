@@ -78,7 +78,7 @@ sig, sigb, sigc = [np.cumsum(ds / (RL * k_)) for k_ in (.235, .50, 2.30)]  # sca
 SF = K.b.arrays(); stretch = lambda p_: V(p_[0], p_[1], p_[2] * (.80 if p_[2] > 0 else 1)); onface = lambda pts, d, n=400: (lambda C: cKDTree((K.drop(SF, K.hc + C * H, unit(d)) - K.hc) / H))(catmull([stretch(p) for p in pts], n))
 SHIELD = [onface(p_, d) for p_, d in (([(0, .2, .095), (.050, .2, .050), (.062, .2, -.030), (0, .2, -.125)], (0, 1, 0)), ([(.050, .2, .050), (.112, .2, .010), (.128, .18, -.080), (.040, .2, -.080)], (.1, 1, 0)), ([(0, .2, .095), (.030, .16, .150)], (0, 1, .2)))]  # the crown is drawn like a bud
 LINER = []
-kb = np.floor(np.interp(.24, S2, sigb)); BANDS = [-99]
+kb = np.floor(np.interp(.24, S2, sigb)); BANDS = [-99]; BEAD = None
 def _skin(P, N):
     n = len(P); q = K.hp(P); A = np.c_[np.abs(q[:, 0]), q[:, 1:]]; s, x, v, j = line(P); r = RL[j]; hw = np.maximum(HW(np.clip(s, -.1, 1.34)), r); hood = smooth(1.02, 1.6, hw / r); em = np.zeros((n, 3)); hm = np.zeros(n)
     hd = smooth(-.045, .035, (P - at(0)) @ T0[0]); front = np.where(hood * (1 - hd) > .30, (N * BL[j]).sum(1) > 0, v > 0)  # the half shields curl forward, so there the skin normal tells front from back
@@ -218,8 +218,9 @@ for i, C_p in enumerate(tips[:6]):  # it runs along the edges of the petals too,
 hb = bone_s(.55); c0 = at(.55); fw, up = at(.55, BN), at(.55, T0)
 m0 = h(.0, -.090, .300)  # the hiss of a very small kettle
 wispx([m0, m0 + V(.09, .00, .09), m0 + V(.19, .05, .14), m0 + V(.21, .15, .16), m0 + V(.27, .25, .15)], [.007, .018, .031, .036, .014], 'head', .4, 1.5)
-for x, z_, L_, sg, fc in ((.62, .42, .20, 1, .5), (-.60, .52, .13, -1, .2)): sproutx(x, z_, L_, sg, fc)
-puddlex(toperch(V(.20, 0, .74)), .040, 6.)
+q_ = h(.028, -.112, .232); mp = posed('head', q_)  # it dribbles a little: one drop falls, one small puddle, nothing else on the floor
+for k, y in enumerate((.0, .16, .36)): dropx(q_ - V(0, y, 0), .0125 - .0018 * k, 'head', 1.6, 0., .7)
+puddlex(toperch(V(mp[0], 0, mp[2])), .046, 6.)
 from wonder import wonder
 wonder(K, power='head', trace='mist', colors=['#5a1888', '#ff8ad8', '#c9ec62'])
 K.save(res=.0064, tris=30000, head_tex=1.2)

@@ -9,6 +9,7 @@
 //   arena.importTeam(code)         {ok:true, name, rings, style, rules} (give it to startTeam as foe) or {ok:false, why:'plain sentence'}. Never throws.
 //   arena.match                    null, or {engine (js/arena/engine.js Match, read only), me:0, view, title}. While it is there nothing else should take the keys or start a fight.
 //   arena.giveUp()
+//   Legendaries that have risen may show it (rings: [{id, risen: true}]): stronger, with their seventh attack, but both sides are brought to the same total (engine.js, liftOf).
 //   Aeonyx, the First Ring, never takes part (js/arena/fair.js). Three rings, one legendary, 8 points of trinkets, tempering evened out.
 //   Events: 'match:start {me, title, foe}', 'match:swap {side, id}', 'match:say {text, cls}', 'match:end {won, result:{foe, tally, reward, draw, why, time}}', 'champion {cls, npc, first}', 'league {step, of, name}', and the normal 'reaction'
 // Inside: engine.js decides, brain.js plays, net.js connects (hands, computer, recording, friend over a line), stage.js and round.js show it, hud.js adds moves and choices, code.js + fair.js check, league.js knows people.
@@ -111,7 +112,7 @@ export class Arena {
   }
   /** The numbers of the screen, always the same objects. */
   makeView(E, o) {
-    const side = (s, name, title, say) => ({ name, title, say, rings: s.team.map((f) => ({ id: f.id, name: f.name, cls: f.cls, stage: f.stage, level: f.level, slot: f.slot, hp: 1, gray: 0, energy: 1, alive: true, hint: '' })), active: 0, meter: 0, wait: 0, whole: 8 }), v = { phase: 'intro', clock: E.clock, note: o.note, title: o.title, sides: [side(E.sides[0], 'You', '', ''), side(E.sides[1], o.name, o.foe.title || '', typeof o.foe.say === 'string' ? o.foe.say : '')], moves: [], great: null, choose: null }; v.pool = { great: { cls: '', name: '', k: 0 }, moves: [0, 1, 2, 3].map(() => ({ id: '', name: '', kind: '', cls: '', cost: 0, wait: 0, whole: 1, poor: false, hot: false })), choose: { left: 1, cards: [] } }; return v;
+    const side = (s, name, title, say) => ({ name, title, say, rings: s.team.map((f) => ({ id: f.id, name: f.name, cls: f.cls, stage: f.risen ? 'r' : f.stage, level: f.level, slot: f.slot, hp: 1, gray: 0, energy: 1, alive: true, hint: '' })), active: 0, meter: 0, wait: 0, whole: 8 }), v = { phase: 'intro', clock: E.clock, note: o.note, title: o.title, sides: [side(E.sides[0], 'You', '', ''), side(E.sides[1], o.name, o.foe.title || '', typeof o.foe.say === 'string' ? o.foe.say : '')], moves: [], great: null, choose: null }; v.pool = { great: { cls: '', name: '', k: 0 }, moves: [0, 1, 2, 3].map(() => ({ id: '', name: '', kind: '', cls: '', cost: 0, wait: 0, whole: 1, poor: false, hot: false })), choose: { left: 1, cards: [] } }; return v;
   }
   fill(v, E) {
     v.phase = E.phase; v.clock = E.clock; for (let i = 0; i < 2; i++) { const s = E.sides[i], q = v.sides[i], o = E.sides[1 - i].active; q.active = s.slot; q.meter = s.meter / 100; q.wait = Math.max(0, s.cool); if (q.wait > q.whole || q.wait <= 0) q.whole = Math.max(q.wait, 1); for (let k = 0; k < s.team.length; k++) { const f = s.team[k], r = q.rings[k]; r.hp = f.hp / f.maxHp; r.gray = f.gray / f.maxHp; r.energy = f.energy / 100; r.alive = f.alive; if (i === 0) r.hint = o.alive && f.alive ? reactionOn(o, f.cls, false)?.name || '' : ''; } }

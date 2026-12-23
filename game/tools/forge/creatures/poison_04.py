@@ -176,9 +176,9 @@ def skin1(P, N):
     k = kit.fur(None, P, N, .03, None) if False else 0.; gr = noise3(P * V(1, 1, .35), 70., 2) - .5; c = c * (1 + .22 * gr * smooth(.1, .5, t))[:, None]; hm += .0010 * gr; ls = noise3(P * V(62, 9, 62), 1., 3) - .5; lk_ = (1 - hd) * smooth(.46, .36, P[:, 1]) * smooth(.035, .08, P[:, 1]); c = c * (1 + .75 * ls * lk_)[:, None]; hm += .0034 * ls * lk_  # short fur on the legs
     o = staff(P); ln = smooth(-.0012, .0012, o) * (P[:, 1] > .40) * (1 - hd); c = mix(c, X('#fbfff6'), ln); em = mix(em, X('#e8ffd8') * .30, ln); hm += .0030 * smooth(-.002, .004, o) * ln
     sm = .45 * smooth(.02, -.14, P[:, 2] + .10 * w1); c = mix(c, ramp(['#2c3f8a', '#231f62', '#1c1a44'], np.clip((P[:, 1] - .1) / .6, 0, 1)), sm); 
-    # face: pearl blaze that opens into the hair, violet lids, a light muzzle, three arcs of sound on each cheek
+    # face: pearl blaze that opens into the hair, lids of the same dark fur, a light muzzle, three arcs of sound on each cheek
     w = np.interp(q[:, 2], [-.30, -.12, .06, .20, .30, .37], [.118, .110, .070, .034, .018, .0]); bz = smooth(.006, -.006, Q[:, 0] - w) * (q[:, 1] > .0) * hd; c = mix(c, X('#f6fff8'), bz); em += X('#fff4ff') * (.06 * bz)[:, None]
-    ld, _ = LT.query(A, workers=-1); lm = smooth(.030, .016, ld) * hd * (1 - bz); c = mix(c, mix(X('#7a3ce0'), X('#ff5fae'), smooth(.11, .21, Q[:, 0])), lm); mz = smooth(.02, -.05, q[:, 1]) * smooth(.20, .34, q[:, 2]) * hd; c = mix(c, X('#8a78d8'), .60 * mz)
+    ld, _ = LT.query(A, workers=-1); lm = smooth(.030, .016, ld) * hd * (1 - bz); c = mix(c, mix(X('#3a2c74'), X('#574796'), smooth(.11, .21, Q[:, 0])), lm); mz = smooth(.02, -.05, q[:, 1]) * smooth(.20, .34, q[:, 2]) * hd; c = mix(c, X('#8a78d8'), .60 * mz)
     d_ = Q - V(.128, -.112, .200); rr = np.linalg.norm(d_ * V(1, 1, .85), axis=1); an = np.degrees(np.arctan2(d_[:, 1], -d_[:, 2])); arc = np.zeros(n)
     for R_, ww in ((.060, .0105), (.098, .0120), (.140, .0135)): arc = np.maximum(arc, smooth(1.15, .85, np.abs(rr - R_) / (ww * np.sqrt(np.clip(1 - ((an - 34) / 40) ** 2, 1e-4, 1)))) * (np.abs(an - 34) < 40))
     arc = arc * hd * (Q[:, 0] > .1); c = mix(c, X('#c8ff4a'), arc); em += X('#a4ea2b') * (.55 * arc)[:, None]; hm += .001 * arc
@@ -372,7 +372,7 @@ def _eyes(iris, one, S=512):  # one drawing for each eye, because the eyes of a 
     for k in ('color', 'emit'): a, b_ = np.asarray(p[k]), np.asarray(o[k]); p[k] = Image.fromarray(np.vstack([a, b_]))
     u = np.array(p['uv'], float); u[:, 1] = u[:, 1] / 2 + .5 * L; p['uv'] = u; return p
 K._eyes = _eyes
-K.extra = [strings, pipes, gas, haze, sound, wave]; _wg = kit.write_glb
+K.extra = [strings, pipes, gas, haze, sound]; _wg = kit.write_glb
 def write_glb(path, bones, parts, quality=90):
     bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + [g(bn, bi, one, 512) for g in K.extra], quality); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
     for m in j['materials']:

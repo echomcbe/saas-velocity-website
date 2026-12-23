@@ -11,7 +11,7 @@ const ROLL = { rock: (r, a, b) => [[ball(r, 1), a, 0, 0, 0, 0.3, 0.2, 0], [ball(
 
 export class Slip extends Drill {
   constructor(...a) {
-    super(...a); this.name = 'Slip'; this.secs = 38; const K = this.kit, L = LOOK[K.cls] || LOOK.earth; this.flying = []; this.next = 0.6; this.count = 0; this.R = clamp(this.tall * 0.42, 0.62, 1.5); this.mach = this.mark({ r: 0.4, h: 1, x: 0, z: this.D2 + 2 }); this.mach.fall();
+    super(...a); this.name = 'Slip'; this.secs = 38; const K = this.kit, L = LOOK[K.cls] || LOOK.earth; this.flying = []; this.from = new THREE.Vector3(); this.lastDodge = 9; this.next = 0.6; this.count = 0; this.R = clamp(this.tall * 0.42, 0.62, 1.5); this.mach = this.mark({ r: 0.4, h: 1, x: 0, z: this.D2 + 2 }); this.mach.fall();
     const pot = K.geo('pot', () => build([[cyl(0.5, 0.66, 0.5, 10), '#6b5138', 0, 0.25], [cyl(0.24, 0.4, 0.95, 10), L[1], 0, 0.95, 0.24, 0.95], [hoop(0.27, 0.07, 14, 5), L[2], 0, 1.22, 0.62, 0.95 - Math.PI / 2], [box(0.12, 0.7, 0.12), '#4a3828', 0.42, 0.72, 0], [box(0.12, 0.7, 0.12), '#4a3828', -0.42, 0.72, 0]])); this.pots = [[-1, -0.35], [-1, 0.8], [1, 0.8], [1, -0.35]].map(([x, z]) => { const m = K.mesh(pot, K.solid), q = { m, x: x * (this.W2 - 0.4), z: z * (this.D2 - 0.6), kick: 0, up: 0 }; this.at(q.x, q.z, m.position); return q; });
     this.gRoll = K.geo('roll', () => build(ROLL[L[0]](this.R, L[1], L[2]))); this.gShot = K.geo('shot', () => build([[ball(0.3, 1), L[2]], [cone(0.2, 0.9, 7), L[1], 0, 0, -0.5, -Math.PI / 2]])); const w = this.yard.w - 1, h = clamp(this.tall * 0.55, 0.7, 1.6); this.barH = h; this.gBar = K.geo('bar', () => build([[cyl(0.17, 0.17, w, 9), L[1], 0, h, 0, 0, 0, Math.PI / 2], ...[-1, -0.5, 0, 0.5, 1].map((q) => [hoop(0.32, 0.09, 12, 5), L[2], q * (w / 2 - 0.4), h, 0, 0, Math.PI / 2]), [box(0.5, h, 0.3), '#5d4630', -w / 2, h / 2], [box(0.5, h, 0.3), '#5d4630', w / 2, h / 2]])); this.pool = { roll: [], shot: [], bar: [] };
   }
@@ -27,12 +27,13 @@ export class Slip extends Drill {
     q.beat = { at: this.t + q.land, act: 'dodge', got: 0 }; if (this.beats.length < 60) this.beats.push(q.beat); this.flying.push(q);
   }
   place(q) { const m = q.m, bar = q.kind === 'bar'; this.at(q.x, q.z, m.position); m.position.y += q.y0; if (bar) { m.rotation.set(0, this.yard.yaw, 0); m.position.y -= (1 - clamp(q.t / (q.wait * 0.8))) * (this.barH + 0.4); } else if (q.kind === 'roll') { m.rotation.set(0, 0, 0); m.rotation.order = 'YXZ'; m.rotation.y = q.yaw; m.rotation.x = q.go ? q.go / q.r : 0; m.position.y -= (1 - clamp(q.t / (q.wait * 0.7))) * q.r * 2.2; } else { m.rotation.order = 'YXZ'; m.rotation.set(0, q.yaw, 0); m.rotation.z = this.t * 9; } }
-  /** Does it touch the body now? */
-  touches(q) {
-    const C = this.C, b = this.body; if (this.my > (q.kind === 'bar' ? this.barH + 0.3 : q.kind === 'roll' ? q.r * 2 : 2.4)) return 9; if (q.kind !== 'bar') { this.at(q.x, q.z, V); return C.edge(b, V.x, V.z) - q.r; } const h = C.hullOf(b), k = Math.cos(b.yaw - this.yard.yaw); let m = 1e9; for (let i = 0; i < h.length; i++) { const d = Math.abs(this.mz + k * h[i].f - q.z) - h[i].r - q.r; if (d < m) m = d; } return m;
+  /** Does it touch the body now? While you dodge, the place you have just left counts as well: whoever steps aside in the last moment has dodged it, not only who rolls through it. */
+  touches(q) { const m = this.gap(q, 0, 0); if (m < 0 || !(this.body.fight.iT > 0)) return m; const b = this.body.pos; return Math.min(m, this.gap(q, b.x - this.from.x, b.z - this.from.z)); }
+  gap(q, sx, sz) {
+    const C = this.C, b = this.body; if (this.my > (q.kind === 'bar' ? this.barH + 0.3 : q.kind === 'roll' ? q.r * 2 : 2.4)) return 9; if (q.kind !== 'bar') { this.at(q.x, q.z, V); return C.edge(b, V.x + sx, V.z + sz) - q.r; } const h = C.hullOf(b), k = Math.cos(b.yaw - this.yard.yaw); let m = 1e9; for (let i = 0; i < h.length; i++) { const d = Math.abs(this.mz - (sx * this.sin + sz * this.cos) + k * h[i].f - q.z) - h[i].r - q.r; if (d < m) m = d; } return m;
   }
   tick(dt) {
-    const T = this.body.fight; /* nothing is aimed at a body in the middle of a dodge: it would fly past */ if ((this.next -= dt) <= 0 && this.t < this.secs - 2.4 && (T.dodgeT > T.dodgeLen + 0.06 || this.next < -0.5)) { this.send(); this.next = this.mix(1.75, 1.12) * (0.85 + this.C.rng() * 0.3) + (this.count % 5 === 4 ? 0.35 : 0); if (this.hard > 0.55 && this.count % 4 === 3) this.next *= 0.45; }
+    const T = this.body.fight; if (T.dodgeT < this.lastDodge) this.from.copy(this.body.pos); this.lastDodge = T.dodgeT; /* nothing is aimed at a body in the middle of a dodge: it would fly past */ if ((this.next -= dt) <= 0 && this.t < this.secs - 2.4 && (T.dodgeT > T.dodgeLen + 0.06 || this.next < -0.5)) { this.send(); this.next = this.mix(1.75, 1.12) * (0.85 + this.C.rng() * 0.3) + (this.count % 5 === 4 ? 0.35 : 0); if (this.hard > 0.55 && this.count % 4 === 3) this.next *= 0.45; }
     for (let i = this.flying.length - 1; i >= 0; i--) {
       const q = this.flying[i]; q.t += dt; if (q.t < q.wait) { this.place(q); continue; } if (!q.go) { q.go = 0.001; q.m.visible = true; this.sound(q.kind === 'shot' ? 'throw' : 'swing_heavy', q.m.position, 0.6); if (q.pot) this.burst(this.at(q.pot.x, q.pot.z, V).setY(V.y + 1.3), 0.7); }
       const n = Math.ceil(q.v * dt / 0.4); for (let k = 0; k < n; k++) { const l = q.v * dt / n; q.x += q.dx * l; q.z += q.dz * l; q.go += l; const d = this.touches(q); if (d < q.near) q.near = d; if (d < 0 && !q.done) { this.meet(q); if (q.gone) break; } } this.place(q); if (q.gone || q.go >= q.len) this.finish(q, i);
@@ -48,5 +49,5 @@ export class Slip extends Drill {
   }
   stopAll() { for (const q of this.flying) { this.drop(q.stop); q.m.visible = false; } this.flying.length = 0; }
   show(dt) { const on = this.phase !== 'done'; for (const p of this.pots) { p.up += ((on ? 1 : 0) - p.up) * Math.min(1, dt * 7); p.kick = Math.max(0, p.kick - dt * 1.6); this.at(p.x, p.z, p.m.position); p.m.position.y -= (1 - p.up) * 1.6; const l = this.mx - p.x, z = this.mz - p.z; p.m.rotation.y = this.yard.yaw + Math.atan2(l, z); p.m.scale.set(1 + p.kick * 0.1, 1 - p.kick * 0.14, 1 + p.kick * 0.1); } }
-  rating() { let n = 0, s = 0; for (const b of this.beats) if (b.got) { n++; s += Math.max(0, b.got); } return n ? s / (2 * n) * 1.18 : 0; }
+  rating() { let n = 0, s = 0; for (const b of this.beats) if (b.got) { n++; s += b.got > 1 ? 1 : b.got > 0 ? 0.42 : 0; } return n ? s / n * clamp(this.t / this.secs) : 0; /* grows while you play */ }
 }

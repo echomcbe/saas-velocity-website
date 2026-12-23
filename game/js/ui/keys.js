@@ -43,7 +43,7 @@ export class Keys {
   go(dx, dy) {
     const L = this.list(), a = document.activeElement; if (!L.length) return; if (!L.includes(a)) return this.focus(this.ui.first() || L[0]); if (a.tagName === 'INPUT' && a.type === 'range' && dx) { a.value = +a.value + dx * (+a.step || 1) * (a.dataset.jump || 1); a.dispatchEvent(new Event('input', { bubbles: true })); return; } if (dx && a.dataset.turn !== undefined) { a.dispatchEvent(new CustomEvent('turn', { detail: dx })); return; }
     const r = a.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let best = null, bs = 1e9; for (const n of L) { if (n === a) continue; const q = n.getBoundingClientRect(), x = q.left + q.width / 2 - cx, y = q.top + q.height / 2 - cy, along = dx ? x * dx : y * dy, side = dx ? Math.max(0, Math.abs(y) - (q.height + r.height) * 0.25) : Math.max(0, Math.abs(x) - (q.width + r.width) * 0.25); if (along < (dx ? r.width : r.height) * 0.28) continue; const s = along + side * 2.6 + (dx ? Math.abs(y) : Math.abs(x)) * 0.12; if (s < bs) { bs = s; best = n; } }
-    if (best) this.focus(best);
+    if (best) { const box = best.closest('.tray,.pick,.yd-r,.list'), on = box && !box.contains(a) && $$(box, '.sel,[aria-pressed=true],[aria-current=true]').find((n) => L.includes(n)); this.focus(on || best); } // coming back to a group means coming back to what is chosen there
   }
   /** Things the controller has no button of its own for. Y wears the ring when nothing on the screen asks for it, held it uses what the creature can do out here; LT changes the creature in a fight; the cross takes a tool, makes a camp or builds while no creature is out. */
   play(dt, tap, held, next, cross) {

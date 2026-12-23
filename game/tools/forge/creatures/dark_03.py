@@ -325,7 +325,7 @@ def fitted(fn, n=52, thr=.07):
             out.append({**d, 'v': v[use], 'uv': uv[use], 'n': np.tile(d['n'][:1], (len(use), 1)), 'w': np.tile(d['w'][:1], (len(use), 1)), 'f': f, 'groups': [(0, len(f))]})
         return out if isinstance(res, list) else out[0]
     return g
-K.extra = [fitted(treeshade), moon, shadow]; _wg = kit.write_glb
+K.extra = [moon, shadow]; _wg = kit.write_glb
 def write_glb(path, bones, parts, quality=90):
     bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + [g(bn, bi, one, 512) for g in K.extra], quality); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
     for m in j['materials']:

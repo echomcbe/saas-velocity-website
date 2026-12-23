@@ -318,9 +318,9 @@ def m_lip(A, N, q, P): d, j = LT.query(np.c_[np.abs(q[:, 0]), q[:, 1:]], workers
 eq = lambda x, y: tuple((ep + (K.dec[0]['u'] * x + K.dec[0]['v'] * y) * K.dec[0]['z'] - K.hc) / H)
 def onskin(x, y): p = V(*eq(x, y)); q, _ = K.hit(h(*p) - ed * .09 * H, ed, .3); return tuple((q - K.hc) / H)
 K.coat('#fdf4f8', '#fffafc', '#fffdfd', 'fur', .030, .34, tone=.04, gap=.08, nose=None, mouthc='#f3e2ec', marks=[
-    m_dusk, K.m_head('#f9d3e6', (.100, .078, .115), (.080, .040, .070), .9), K.m_head('#ffc6da', (.088, -.052, .155), (.050, .030, .070), .9), m_chin, m_night, m_mist, m_moonlit, moonmark,
-    K.m_line('#8f61b2', [onskin(1.05, .40), onskin(1.42, .60), onskin(1.80, .92)], .0075, head=True), K.m_dots('#ffcf6e', [onskin(-.30, -.98), onskin(.12, -1.04), onskin(.52, -.96)], [.0042, .0056, .0042], .8, head=True),
-    K.m_head('#f08fb4', (0, -.022, .296), (.0205, .0130, .020), .12), K.m_line('#c98ab0', [(0, -.040, .300), (0, -.056, .299), (0, -.069, .296)], .0030, head=True, taper=False), m_lip])
+    m_dusk, m_chin, m_night, m_mist, m_moonlit, moonmark,
+    K.m_dots('#ffcf6e', [onskin(-.30, -.98), onskin(.12, -1.04), onskin(.52, -.96)], [.0042, .0056, .0042], .8, head=True),
+    K.m_head('#f08fb4', (0, -.022, .296), (.0205, .0130, .020), .12), K.m_line('#c98ab0', [(0, -.040, .300), (0, -.056, .299), (0, -.069, .296)], .0030, head=True, taper=False)])
 # ================================================================ the pose: she has just stepped out. One paw stays in the air, held one beat too long, chin high
 def euler(R): return [float(np.arctan2(R[2, 1], R[2, 2])), float(-np.arcsin(np.clip(R[2, 0], -1, 1))), float(np.arctan2(R[1, 0], R[0, 0]))]
 def euler_m(r): cx, sx, cy, sy, cz, sz = np.cos(r[0]), np.sin(r[0]), np.cos(r[1]), np.sin(r[1]), np.cos(r[2]), np.sin(r[2]); return np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @ np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])

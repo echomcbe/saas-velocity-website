@@ -4,7 +4,7 @@
 //   growth.add(uid, kind, points, {why, from, cls, pos})  -> {added, left, full}      kind: train | battle | task | find
 //   growth.room(uid, kind)       points of this kind that still count in this circle (0 = this side is full)
 //   growth.feed(uid, itemId)     one class find (data/growth.json: g_fire ...) from the bag into the ring -> points added, 0 when it was refused
-//   growth.finds / growth.of(itemId)   the twelve finds {id, cls, name, text}
+//   growth.finds / growth.of(itemId)   the twelve finds {id, cls, name, text};  growth.local(pos | regionId)  the one that belongs to a land. They lie in the world by scatter.js.
 // Events: grow {uid, id, kind, add, was, have, need} once per gain · grow:ready {uid, id} when the circle is full and the ring is old enough. Then the player chooses the moment: rings.evolve(uid).
 // Points live in the ring entry: grow {train, battle, task, find}, whole numbers, back to 0 after each change.
 import { loadJSON } from '../core/core.js';
@@ -23,8 +23,14 @@ export class Growth {
     const on = (n, f) => this.off.push(g.bus.on(n, f)), hand = () => this.R.out || this.R.current;
     on('quest:step', (e) => { if (e?.step > 0) this.add(hand()?.uid, 'task', STEP, { why: 'quest' }); }); on('quest:done', () => this.add(hand()?.uid, 'task', STEP, { why: 'quest' }));
     on('faint', (e) => this.fought(e)); on('level', (e) => this.look(this.R.get(e?.uid)));
+    // now and then one lies in a backpack or in a keepbox (powers.js digs one up, merchant.js sells them)
+    on('backpack', () => { if (Math.random() < 0.5) this.gift(g.player?.pos); }); on('secret:done', (e) => { if (Math.random() < 0.4) this.gift(e?.region); });
   }
-  dispose() { for (const f of this.off) f?.(); this.off.length = 0; }
+  dispose() { for (const f of this.off) f?.(); this.off.length = 0; this.song?.(); this.song = null; }
+  /** The find that belongs to the land at a place: the class of its village, or any one where no class is at home. */
+  local(p) { const id = typeof p === 'string' ? p : p && this.g.world?.regionId?.(p.x, p.z), L = Object.values(this.g.data.villages || {}), v = L.find((q) => q.id === id); return (v && this.byCls[v.cls]) || this.finds[Math.floor(Math.random() * this.finds.length)] || null; }
+
+  gift(where) { const f = this.local(where); if (f) this.g.story?.give?.(f.id, 1); return f; }
 
   // ---- questions ---------------------------------------------------------------------------------------------
   of(itemId) { return this.byItem[itemId] || null; }
@@ -57,6 +63,10 @@ export class Growth {
   }
   /** Tells everybody once when a ring may change. */
   look(r) { if (!r || r.told || !this.ready(r)) return; r.told = true; this.R.dress(r); this.g.bus.emit('grow:ready', { uid: r.uid, id: r.id }); this.g.audio?.play?.('ring_full'); }
+  /** A full ring in your hand hums, very softly, until you let it grow. */
+  hum(dt) {
+    if ((this.ht = (this.ht || 0) - dt) > 0) return; this.ht = 0.5; const g = this.g, r = this.R.current, on = !!r && g.player?.mode === 'human' && !g.combat?.inFight && !this.R.companion && !g.paused && this.ready(r); if (on === !!this.song) return; if (on) this.song = g.audio?.loop?.('crystal', { gain: 0.16, rate: 1.12 }) || null; else { this.song?.(); this.song = null; }
+  }
   /** After a change: a new circle, empty. */
   clear(r) { r.grow = { train: 0, battle: 0, task: 0, find: 0 }; r.told = false; }
   /** Rings from saves that are older than the circle get half of it, so nobody starts from nothing. */

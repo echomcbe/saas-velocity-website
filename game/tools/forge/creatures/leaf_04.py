@@ -245,12 +245,7 @@ while sj < 494:
     j = int(sj); T_ = WT[j]; o1 = unit(np.cross(T_, V(0, 1, .01))); o2 = np.cross(o1, T_); L_ = .185 * np.interp(sj, [0, 60, 250, 420, 494], [.75, .95, 1.25, .95, .60]) * rr.choice([.60, .85, 1.05, 1.3], p=[.22, .28, .3, .2]); seen = np.sqrt(max(0, 1 - (T_ @ CAM) ** 2)); sj += L_ * rr.uniform(.50, .68) / max(.45, seen) / (wl[-1] / 500); P_ = WAY[j] + o1 * rr.uniform(-1, 1) * .055 + o2 * rr.uniform(-1, 1) * .075; d = unit(T_ + o1 * rr.uniform(-.5, .5) + o2 * rr.uniform(-.55, .55)); an = rr.uniform(0, 2 * pi); nf_ += 1
     blade([(P_ - d * L_ * .5, d, o1 * np.cos(an) + o2 * np.sin(an), L_, L_ * rr.uniform(.20, .27))], 'fly', f'orb{nf_ % 3}', None, 8, .30, rr.uniform(-.15, .30))
 # the ground answers: autumn lies at his left hand, spring comes up round the staff
-B('perch0', 'root', V(0, 0, 0)); SG = V(SX[0] * np.cos(.10) + SX[2] * np.sin(.10), 0, SX[2] * np.cos(.10) - SX[0] * np.sin(.10))
-for i in range(15): f = i * 2.4; r = .10 + .036 * i ** .8; blade([(V(-.66 + np.sin(f) * r, .012 + .010 * (i % 3), .44 + np.cos(f) * r), V(np.sin(f * 1.7), .10, np.cos(f * 1.7)), V(.2 * np.sin(f), 1, .2 * np.cos(f)), .13 * rr.uniform(.7, 1.2), .030)], 'fly', 'perch0', None, 6, .3, .1)
-for i in range(16):
-    f = i * 2.4; r = .07 + .05 * np.sqrt(i); g0 = SG + V(np.sin(f) * r, 0, np.cos(f) * r); hh = rr.uniform(.10, .20) * np.interp(i, [0, 15], [1.25, .7]); q = V(np.sin(f), 0, np.cos(f)); tp_ = g0 + V(0, hh, 0) + q * hh * .35; tube([g0 - V(0, .02, 0), g0 + V(0, hh * .55, 0) + q * hh * .08, tp_], [.007, .0055, .004], 'vine', 'perch0', 6, 5)
-    if i % 3 == 0: bloom(tp_, q * .6 + V(0, .8, .3), .060 * rr.uniform(.8, 1.2), 'perch0', None, f)
-    else: blade([(g0 + V(0, hh * .35, 0), q + V(0, .8, 0), V(0, 1, 0) - q * .3, hh * .75, hh * .17), (tp_ - V(0, .01, 0), -q * .5 + V(0, .9, 0), V(0, .3, 0) + q, hh * .7, hh * .16)], 'leafg', 'perch0', None, 5)
+SG = V(SX[0] * np.cos(.10) + SX[2] * np.sin(.10), 0, SX[2] * np.cos(.10) - SX[0] * np.sin(.10))
 # ------------------------------------------------------------------ paint
 hq = lambda q: np.c_[np.abs(q[:, 0]), q[:, 1:]]
 def plate(q): a = hq(q) - PC; return np.hypot(a[:, 0], a[:, 1] * .98), a[:, 0], a[:, 1]

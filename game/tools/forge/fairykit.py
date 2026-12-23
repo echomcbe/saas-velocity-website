@@ -32,9 +32,16 @@ def pelt(K, lo, hi, keep, flow, length, gap, bone, pal, lift=.18, width=.20, sag
     t = np.linspace(0, 1, m); W = np.interp(t, [0, .3, .7, 1], [.75, 1., .62, 0.]); X3 = np.array([-1, 0, 1.]); Bn = np.cross(d, N); vv = np.zeros((len(P), m, 3, 3))
     for k in range(m):
         c = P - N * .004 + d * (L * t[k])[:, None] + N * (.004 + L * lf * t[k] ** 1.8)[:, None] - np.array([0, 1., 0]) * (L * sag * t[k] ** 2)[:, None]; fl = field(K.base, c); c = c - grads(K.base, c) * np.minimum(fl - (.002 + L * .05 * t[k]), 0)[:, None]
-        for x in range(3): vv[:, k, x] = c + Bn * (w * W[k] * X3[x])[:, None] + N * (w * W[k] * (.5 if x == 1 else 0.))[:, None]
+        for x in range(3): vv[:, k, x] = c + Bn * (w * W[k] * X3[x])[:, None] + N * (w * W[k] * (.14 if x == 1 else 0.))[:, None]
     F = np.array([z for k in range(m - 1) for x in range(2) for z in ([k * 3 + x, k * 3 + x + 1, k * 3 + x + 3], [k * 3 + x + 1, k * 3 + x + 4, k * 3 + x + 3])]); a0 = vv[0].reshape(-1, 3)[F[0]]; F = F if np.cross(a0[1] - a0[0], a0[2] - a0[0]) @ N[0] > 0 else F[:, ::-1]
     bn, pl = np.asarray(bone(P, N)), np.asarray(pal(P, N)); print(name, len(P), 'blades', len(P) * len(F) * 2, 'tris')
     for q in np.unique(bn):
         for c in np.unique(pl[bn == q]): z = (bn == q) & (pl == c); k = z.sum(); K.parts.append(((vv[z].reshape(-1, 3), (F[None] + np.arange(k)[:, None, None] * m * 3).reshape(-1, 3), np.c_[np.tile(np.repeat(t, 3), k) * .999 + 2 * K.T(str(c)), np.tile(np.abs(X3), k * m)]), 8, str(q), True))
     return P
+
+
+def stretch(g, file, a, b, change=()):
+    """Runs everything between two pieces of text of a grown creature file (a included, b not), with a few words changed."""
+    s = open(os.path.join(HERE, file + '.py')).read(); assert s.count(a) >= 1, a; i = s.index(a); j = s.index(b, i); c = s[i:j]
+    for p, q in change: assert c.count(p) >= 1, f'stretch: not found: {p}'; c = c.replace(p, q)
+    exec(compile('\n' * s[:i].count('\n') + c, f'{file}:{a[:20]}', 'exec'), g)

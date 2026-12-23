@@ -6,7 +6,7 @@ import { check } from './when.js';
 
 const NEEDS = { cook: ['survival', 'Survival'], eat: ['survival', 'Survival'], sleep: ['survival', 'Survival'], gather: ['survival', 'Survival'], catch: ['wildlife', 'Wildlife'], hunt: ['wildlife', 'Wildlife'], build: ['building', 'Building'], job: ['building', 'Building'] };
 // These belong to the ring system. When it cannot do them yet, the goal counts by itself.
-const RINGS = { temper: 'temper', trinket: 'attach', piece: 'forge', forge: 'forge', swap: 'nextRing', evolve: 'gainXp', awake: 'bestForm' };
+const RINGS = { temper: 'temper', trinket: 'attach', piece: 'forge', forge: 'forge', swap: 'nextRing', evolve: 'gainXp', awake: 'canRise', relic: 'canRise', relicset: 'canRise' };
 export const need = (g) => (g.do === 'time' || g.do === 'talk' || g.do === 'use' || g.do === 'go' || g.do === 'run' || g.do === 'stay' || g.do === 'beat' || g.do === 'match' || g.do === 'raid' || g.do === 'level' || g.do === 'nights' || g.do === 'flag' ? 1 : g.n || 1);
 export const goalsOf = (st) => st?.goals || (st?.goal ? [st.goal] : []);
 
@@ -41,7 +41,7 @@ export class Goals {
       const q = a.goal; switch (q.do) {
         case 'go': if (slow && !S.scenes.busy && P.near(q.at, me, q.r)) this.add(a); break;
         case 'own': if (slow) { const n = Math.min(q.n, g.rings?.owned?.length || 0); if (n !== (a.q.p[a.i] || 0)) { a.q.p[a.i] = n; S.touch(); } } break;
-        case 'awake': if (slow) { if (this.missing('awake')) this.add(a); else { const n = Math.min(q.n, S.awake()); if (n !== (a.q.p[a.i] || 0)) { a.q.p[a.i] = n; S.touch(); } } } break;
+        case 'relic': case 'relicset': case 'awake': if (slow) { if (this.missing(q.do)) this.add(a); else { const n = Math.min(q.n, q.do === 'awake' ? S.awake() : S.relics(q.do === 'relicset')); if (n !== (a.q.p[a.i] || 0)) { a.q.p[a.i] = n; S.touch(); } } } break;
         case 'piece': case 'forge': if (slow) this.mend(a); break;
         case 'level': if (slow && S.level >= q.n) this.add(a); break;
         case 'time': if (slow) { const h = g.world.hour ?? 12; if (q.from <= q.to ? h >= q.from && h < q.to : h >= q.from || h < q.to) this.add(a); } break;

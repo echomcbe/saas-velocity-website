@@ -99,8 +99,23 @@ K.save()
 | `pulse` | how strongly the glowing lines beat. 0 = still | `1` |
 | `power` | **every creature needs it.** The source from the power test: the element of the class lives here in the game, swells just before an attack, and the attack starts from exactly this place | a place `(0, 1.8, .62)` in metres, the name of a bone `'tail6'`, or the name of a colour made with `K.pal` (its middle) |
 | `reach` | how far the element reaches round the source, in metres. Left out: 13 % of the length or height of the creature | `.2` to `.6` for most |
+| `bring` | how the ground answers the creature: what comes up out of it, or lies on it, where it stands still. Closes and sinks when it leaves. Never in a fight | see below |
 
 All 15 skies in one picture: `/tmp/claude-0/s/398885315569/scratchpad/work/vfx/wonder/skies.png` (each in the colours of one class; yours come from `colors`).
+
+**What the ground does** (`bring`; code: js/combat/fx/bring.js). One setting or a list of up to three:
+
+```python
+bring=dict(thing='lily', where='shadow', color='#f4f0ff', tip='#ffffff', heart='#ffd25a', stem='#4a7a52', size=.15, pace=3, most=16)
+bring=[dict(thing='mushroom', where='ring'), dict(mark='rings', color='#c9fff4', size=.7, alpha=.35)]
+```
+- `thing` (solid, opens and closes): `lily` `blossom` `mushroom` `frost` `ember` `fern` `puff` (dandelion) `anemone` `slab` (broken ground). Or `mark` (flat on the ground): `rings` `lava` `puddle` `swirl` `night` `cracks` `circle` (sign of the class) `window` (light through a round window). Or `zap=True`: small lightning from the feet. Or `cry='rays'`: rays of light over the ground when it roars.
+- `where`: `shadow` (inside its shadow) `ring` (a circle round it) `feet` (close round every foot) `front` `middle` `steps` (one at every footstep, stays `life` seconds).
+- `color` `tip` `heart` `stem`: root of the petals, tip, middle, stalk. `size`: height as a share of the creature's length (marks: radius), or `metres` for a mark. `pace`: things in a second. `most`: how many at once. `glow` 0 to 1. `stay`: a mark goes after so many seconds.
+- Keep it to one idea that tells the story of the creature; small and few beats many. Do not build such floors into the model: picture floors stay empty.
+- Every water creature has soft rings and every light creature rays when it roars, without a mark.
+
+**Floors and extras of single moves** (standing stones, gems, toadstools where venom lands) are drawn in js/combat/fx/own.js: write to `effects` which move, what comes up, colours and how long.
 
 **You get these for free, no marks needed:** everything you paint with `glow` pulses and light runs along it from the heart outwards (calm slow, angry fast, hurt flickers, asleep dim); a soft rim in the class colour at dusk and night. Three or more bones named `orb*` with the same parent circle round their middle, one or two only hover; bones named `ring*` turn and bones named `veil*` sway.
 

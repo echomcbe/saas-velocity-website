@@ -99,7 +99,7 @@ export class Brain {
   }
 
   // ---- choices -----------------------------------------------------------------------------------------------
-  tooHigh(t) { return t.pos.y - this.c.pos.y > (this.c.height || 1.6) + 2.2; }
+  tooHigh(t) { return this.C.foot(t) - this.C.foot(this.c) > this.C.tall(this.c) + 2.2; }
   comfort() { let far = 0, n = 0; for (const m of this.kit()) { const r = kindOf(m).role; if (r === 'far') far++; if (r !== 'self') n++; } return (3.6 + 4.6 * (n ? far / n : 0.4)) * this.p.ring * (this.up && this.c.flying ? 1.3 : 1) * Math.sqrt(this.s); }
   myTurn(t) { if (this.c.boss || this.duel) return true; let n = 0; for (const o of this.C.fighters) if (o !== this.c && o.team === this.c.team && o.fight.act && o.fight.act.target === t) n++; return n === 0 || this.R() < 0.01; }
   pick(t, d, now) {

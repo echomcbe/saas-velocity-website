@@ -12,6 +12,8 @@
 //   node tools/balance.mjs --trinkets      how much a single trinket changes a duel between equals (--real: in the open world's battle system)
 //   node tools/balance.mjs --real          random duels in the open world's battle system, with and without the corrections (--with=none|world|creatures|moves|all); --real --learn=FILE and --real --fit=FILE find the corrections for it
 //   node tools/balance.mjs --check         proves that a match is repeatable: twin runs, replays, two sides over a bad line, team codes
+//   node tools/balance_rise.mjs 40         a team with a risen legendary against the same team without, 40 seconds each;  tune 7: evens out the 24 seventh attacks
+//   node tools/balance_training.mjs        the drills of the training yards, for new, average and good players
 //   --rounds=n more fights, --seconds=n stop after n seconds, --seed=n, --list=20 longer tables
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { Match, M, RATE } from '../js/arena/engine.js'; import { TeamBrain } from '../js/arena/brain.js'; import { Dice } from '../js/arena/fixed.js';

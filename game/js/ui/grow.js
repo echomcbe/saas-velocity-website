@@ -36,7 +36,7 @@ export class GrowView {
   constructor(page) { this.page = page; this.ui = page.ui; this.g = page.g; }
   html(r, c) {
     const S = this.ui.S, G = (this.G = growth(this.g, r)), d = S.creature(r.id), nx = clamp(num(r.stage, 1) + 1, 2, 3); this.uid = r.uid; this.pick = null; if (!G) return '';
-    return `<div class="r-card gw" data-cls="${c}"><header><h2>${esc(S.ringName(r))}</h2><p>Stage ${r.stage}. When this circle is full it can grow to stage ${nx}.</p></header>
+    return `<div class="r-card gw" data-cls="${c}"><header><div><h2>${esc(S.ringName(r))}</h2><p>Stage ${r.stage}. When this circle is full it can grow to stage ${nx}.</p></div><button class="btn small" data-act="ring">${icon('back')}Back</button></header>
       <div class="gw-m"><div class="gw-c" role="img" aria-label="${Math.round(G.have)} of ${G.need} points">${circle()}<div class="gw-in"><i class="halo"></i>${this.ui.figure(d.id, nx, 'shade')}</div><p class="gw-n"><b>${Math.round(G.have)}</b> of ${G.need}</p></div>
       <div class="gw-rows" role="group" aria-label="Four ways to grow">${G.parts.map((p) => { const q = SIDES[p.kind]; return `<button data-side="${p.kind}" style="--k:${q.color}">${icon(q.icon)}<span><b>${q.name}</b><small></small></span><i class="gw-l"></i></button>`; }).join('')}</div></div>
       <p class="gw-t" role="status"></p><div class="gw-f"></div><div class="row gw-a"></div></div>`;
@@ -44,10 +44,10 @@ export class GrowView {
   mount(box) { this.box = box; if (this.G) this.draw(); }
   draw() {
     const S = this.ui.S, r = S.ring(this.uid), G = (this.G = growth(this.g, r)), box = this.box; if (!r || !G) return; const B = best(this.ui, r, G), full = G.have >= G.need, pick = full ? null : this.pick || B.kind, svg = $(box, '.gc'); setCircle(svg, G, pick); cls(svg, 'aim', !!pick); const k = clamp(G.have / G.need); css($(box, '.gw-in'), '--k', k.toFixed(3)); $(box, '.gw').classList.toggle('full', full); $(box, '.gw').classList.toggle('ready', !!G.ready); $(box, '.gw-n b').textContent = Math.round(G.have);
-    for (const p of G.parts) { const n = $(box, `[data-side="${p.kind}"]`), top = p.have >= p.cap; $(n, 'small').textContent = top ? 'Full. Try the others' : `${Math.round(p.have)} of ${p.cap}`; css($(n, '.gw-l'), '--f', (clamp(p.have / p.cap) * 100).toFixed(1) + '%'); n.classList.toggle('top', top); n.classList.toggle('sel', pick === p.kind); }
+    for (const p of G.parts) { const n = $(box, `[data-side="${p.kind}"]`), top = p.have >= p.cap; $(n, 'small').textContent = top ? 'Full' : `${Math.round(p.have)} of ${p.cap}`; css($(n, '.gw-l'), '--f', (clamp(p.have / p.cap) * 100).toFixed(1) + '%'); n.classList.toggle('top', top); n.classList.toggle('sel', pick === p.kind); }
     const own = G.parts.find((p) => p.kind === this.pick); $(box, '.gw-t').textContent = G.ready ? 'The circle is full. You choose the moment.' : full ? G.why || 'The circle is full.' : own && this.pick !== B.kind ? own.tip : B.text;
-    const room = G.parts.find((p) => p.kind === 'find'), F = full || !room || room.have >= room.cap ? [] : finds(this.ui, r).slice(0, 4); $(box, '.gw-f').innerHTML = F.map((f) => `<button data-find="${esc(f.id)}" class="${f.own ? 'own' : ''} ${f.n ? '' : 'none'}" aria-disabled="${!f.n}">${thing(f.id, { ...S.item(f.id), name: f.name })}<span><b>${esc(f.name)}</b><small>${f.n ? `${f.own ? 'Its own class, 12 points' : '5 points'}. You have ${f.n}` : 'None in your bag'}</small></span></button>`).join('');
-    $(box, '.gw-a').innerHTML = `${G.ready ? `<button class="btn gold big" data-act="evolve">${icon('stages')}Let it grow</button>` : ''}<button class="btn" data-act="ring">Back to the ring</button>`;
+    const room = G.parts.find((p) => p.kind === 'find'), F = full || !room || room.have >= room.cap ? [] : finds(this.ui, r).slice(0, 4); $(box, '.gw-f').innerHTML = F.map((f) => `<button data-find="${esc(f.id)}" class="${f.own ? 'mine' : ''} ${f.n ? '' : 'none'}" aria-disabled="${!f.n}">${thing(f.id, { ...S.item(f.id), name: f.name })}<span><b>${esc(f.name)}</b><small>${f.n ? `${f.own ? 'Its own class, 12 points' : '5 points'}. You have ${f.n}` : 'None in your bag'}</small></span></button>`).join('');
+    $(box, '.gw-a').innerHTML = `${G.ready ? `<button class="btn gold big" data-act="evolve">${icon('stages')}Let it grow</button>` : ''}`;
   }
   side(k) { if (this.pick === k) return; this.pick = k; this.draw(); }
   feed(id) { const f = this.g.rings?.growth; if (this.ui.S.count(id) < 1) { this.ui.sound('denied'); this.pick = 'find'; this.draw(); return; } const n = num(f?.feed?.(this.uid, id)); if (n > 0) { this.pick = 'find'; restart($(this.box, '.gw-c'), 'fed'); } this.draw(); this.ui.keys.focus($(this.box, `[data-find="${id}"]`) || $(this.box, '[data-act]'), true); }
@@ -57,7 +57,7 @@ export class GrowView {
 /** [{id, name, region, hint, have}] whatever the ring system knows so far. */
 export function relics(ui, d, r) { const q = r ? rises(ui.g, r) : null, L = q?.relics?.length ? q.relics : d?.risen?.relics || [], K = ui.g.rings; return L.map((x) => ({ ...x, have: x.have ?? !!(K?.relics?.has?.(x.id) ?? (ui.S.count(x.id) > 0 || r?.risen)) })); }
 export const rises = (g, r) => { try { return g.rings?.canRise?.(r.uid) || null; } catch (e) { return null; } };
-export const relicRows = (L) => `<ul class="rel">${L.map((x) => `<li class="${x.have ? 'got' : ''}"><span class="set">${thing(x.id, { name: x.name, relic: true })}</span><div><b>${esc(x.name)}</b><p>${x.have ? 'Found.' : `${x.region ? `<em>${esc(x.region)}.</em> ` : ''}${esc(x.hint || '')}`}</p></div></li>`).join('')}</ul>`;
+export const relicRows = (L) => `<ul class="rel">${L.map((x) => `<li class="${x.have ? 'got' : ''}"><span class="seat">${thing(x.id, { name: x.name, relic: true })}</span><div><b>${esc(x.name)}</b><p>${x.have ? 'Found.' : `${x.region ? `<em>${esc(x.region)}.</em> ` : ''}${esc(x.hint || '')}`}</p></div></li>`).join('')}</ul>`;
 
 /** While you play: a thin arc fills beside the medallion for two seconds. A full circle glows quietly until you let the ring grow. */
 export class Grown {
@@ -69,7 +69,7 @@ export class Grown {
     b.on('grow:ready', (e) => { if (e?.uid && !this.done.includes(e.uid)) this.done.push(e.uid); }); for (const n of ['evolve', 'rise']) b.on(n, (e) => { const r = this.ui.S.ring(e?.uid); if (r) this.ui.form(r.id, r); this.t = 0; });
     b.on('relic', (e) => this.ui.toast(`${e?.name || 'A relic'}. ${num(e?.n, 1)} of ${num(e?.of, 3)} for ${this.ui.S.stageName(this.ui.S.creature(e?.creature), 3) || 'a legendary'}`, { pic: thing(e?.id, { name: e?.name, relic: true }), kind: 'great', time: 6 }));
   }
-  get busy() { const g = this.g; return !!(g.combat?.inFight || g.combat?.boss || g.training?.now || g.rings?.busy || g.arena?.match || this.ui.current || this.ui.root.hasAttribute('data-cine')); }
+  get busy() { const g = this.g; return !!(g.combat?.inFight || g.combat?.boss || g.training?.now || g.rings?.busy || g.arena?.match || this.ui.battle?.n?.won?.classList.contains('on') || this.ui.yard?.card?.classList.contains('on') || this.ui.current || this.ui.root.hasAttribute('data-cine')); }
   show(o, q) { const k = SIDES[q.kind] || SIDES.battle, u = this.ui, set = (v) => { o.f.style.strokeDasharray = `${(clamp(v / q.need) * LEN).toFixed(1)} ${LEN * 2}`; }; o.e.style.setProperty('--k', k.color); o.n.innerHTML = `${icon(k.icon)}+${q.add}`; o.f.style.transition = 'none'; set(q.was); void o.e.offsetWidth; o.f.style.transition = ''; set(q.have); o.e.classList.add('on'); o.end = u.time + 2.3; }
   update(dt) {
     const u = this.ui, S = u.S, R = this.g.rings; if (!this.at || !R) return; for (const o of this.at) if (o.end && u.time > o.end) { o.end = 0; o.e.classList.remove('on'); } if (this.side.end && u.time > this.side.end) { this.side.end = 0; this.side.e.classList.remove('on'); this.chip.classList.remove('on'); }

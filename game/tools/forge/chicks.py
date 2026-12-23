@@ -114,8 +114,8 @@ def iris(cols, rim='#120a14', dark='#08060e', pupil=.44, ring=None, radial=False
         return alive(C, C * .04 + E, x, y, iris=(-.05, -.03, size), pupil=(pupil, pupil), calm=calm, glow=glow, top=top, light=light)
     return paint
 
-def legs(K, J, R, toes, par='hips', claw='claw', foot=.030, thigh=None):
-    """J: hip, knee, heel, ankle on the right side (x > 0); R: radii at these four. toes: (angle, length, radius). Bones ba, bb, bc, bd as every bird has them. Claws come after K.freeze() by calling the function that is returned."""
+def legs(K, J, R, toes, par='hips', claw='claw', foot=.030, thigh=None, base=0., hang=0.):
+    """base: height of the sole (a hovering one: just under the ankle), hang: how far the toes droop, 0 flat to 1 straight down. J: hip, knee, heel, ankle on the right side (x > 0); R: radii at these four. toes: (angle, length, radius). Bones ba, bb, bc, bd as every bird has them. Claws come after K.freeze() by calling the function that is returned."""
     b, B = K.b, K.b.bone; J = [np.asarray(p, float) for p in J]
     for q, s_ in ((-1, 'L'), (1, 'R')):
         p_ = par
@@ -124,7 +124,7 @@ def legs(K, J, R, toes, par='hips', claw='claw', foot=.030, thigh=None):
     for bn, i in (('baR', 0), ('bbR', 1), ('bcR', 2)): b.cap(bn, J[i], J[i + 1], R[i], R[i + 1], R[i + 1] * .7)
     b.ell('bcR', J[2], [R[2] * 1.22] * 3, R[2] * .6); b.ell('bdR', J[3] + V(0, -.004, .004), [foot, foot * .86, foot * 1.1], foot * .5); CL = []
     for a, l, r in toes:
-        d = V(np.sin(rad(a)), 0, np.cos(rad(a))); g = lambda t, y: V(J[3][0], y, J[3][2]) + d * l * t; G = [g(.06, r * 2.0), g(.42, r * 1.75), g(.76, r * 1.2), g(1., r * 1.0)]
+        d = unit(V(np.sin(rad(a)) * (1 - hang), -hang, np.cos(rad(a)) * (1 - hang))); g = lambda t, y: V(J[3][0], y + base, J[3][2]) + d * l * t; G = [g(.06, r * 2.0), g(.42, r * 1.75), g(.76, r * 1.2), g(1., r * 1.0)]
         for i in range(3): b.cap('bdR', G[i], G[i + 1], r * (1.10 - .10 * i), r * (1.02 - .12 * i), r * .6)
         CL.append((G[3], d, r))
     def claws(k=1.): [K.hard2([p - d * r * .7, p + d * r * 1.1 * k + V(0, r * .30, 0), p + d * r * 2.1 * k - V(0, r * .10, 0), p + d * r * 2.7 * k - V(0, r * .85, 0)], [r * .74, r * .64, r * .40, r * .05], claw, 'bdR', n=12, seg=8, up=(0, 1, 0)) for p, d, r in CL]

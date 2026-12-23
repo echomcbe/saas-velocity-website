@@ -25,6 +25,7 @@ export class View {
     const bx = this.info.box?.isBox3 ? this.info.box : box.setFromObject(r), hy = bx.max.y - Math.min(0, bx.min.y), lz = bx.max.z - bx.min.z; this.native = Math.max(0.2, hy, lz); this.half.set((bx.max.x - bx.min.x) / 2, hy / 2, lz / 2).divideScalar(this.native);
     c.fit?.(hy / this.native, lz / this.native, trunk(this.info, bx) / this.native); this.base = 1 / this.native; r.scale.setScalar(this.base); r.position.y = -Math.min(0, bx.min.y) * this.base * (c.nature.P.sea ? 0 : 1) + 0; (c.body || c.root).add(r); this.shadow = null; this.meshes = []; r.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.castShadow = false; o.frustumCulled = false; this.meshes.push(o); } });
     this.info.metres = c.grown || c.size || 0; this.info.was = (c.nature.was || 0) * ([0, 0.45, 0.7][c.stage] || 1); this.anim = m.anim || null; this.leans = !m.anim; if (!this.anim && animJs?.Animator) { try { this.anim = new animJs.Animator(r, c.data, this.info); } catch (e) { console.error('animator ' + c.id + ': ' + (e?.stack || e)); } }
+    if (c.nature.P.sea) { const q = swimFit(this.info, r, this.anim, bx); r.position.y = -q.core * this.base; c.fitSwim?.(q.low * this.base, q.high * this.base); } // the place of a sea body is the middle of its trunk
     if (this.anim?.feet) this.anim.onFoot = (i, at, power) => c.sys?.foot?.(c, at, power);
     if (this.shine) { const k = this.shine; this.shine = 0; this.pending = false; this.eyes(k); }
     if (this.last && this.anim) { this.move(this.last); if (keep) KEEP.forEach((k, i) => { if (keep[i] !== undefined && k in this.anim) this.anim[k] = keep[i]; }); } // the new model goes on in the middle of the same wing beat
@@ -46,6 +47,18 @@ export class View {
   oops(e) { if ((this.fails = (this.fails || 0) + 1) < 2) console.error('animation ' + this.c.id + ': ' + (e?.stack || e)); }
   drop() { if (this.glint) { this.glint.dots?.geometry.dispose(); this.glint = null; } if (!this.root) return; this.root.removeFromParent(); this.anim?.dispose?.(); release(this.model); this.root = this.anim = this.model = null; }
   dispose() { this.dead = true; this.ticket++; this.drop(); }
+}
+
+/** A swimmer in its swimming posture: how high its trunk lies above its own zero, and how far skin hangs below and stands above the trunk (in units of the model). Measured once for each model. */
+const SWIM = new Map(), sp = new THREE.Vector3();
+function swimFit(info, root, anim, bx) {
+  const key = info.key || '', R = anim?.rig; if (!R || !info.meshes || !anim.bones) return { core: 0, low: Math.max(0, -bx.min.y), high: bx.max.y }; if (SWIM.has(key)) return SWIM.get(key); let lo = 1e9, hi = -1e9, core = 0;
+  try {
+    anim.setLocomotion({ speed: 0, turn: 0, mode: 'water', climb: 0, air: false }); anim.first = true; anim.update(1 / 30); const b = anim.floats ? anim.bones[R.core] : null; let n = 0; for (let i = 0; i < 48; i++) { anim.nextHabit = anim.time + 9; anim.update(1 / 20); if (i < 24 || i % 3) continue; root.updateWorldMatrix(true, false); root.updateMatrixWorld(true); /* skins need the second one */ if (b) core += root.worldToLocal(b.getWorldPosition(sp)).y; n++; } core /= n; /* the middle of its slow bobbing */
+    for (const m of info.meshes) { if (m.userData.eye || m.material.transparent || !m.isSkinnedMesh) continue; const P = m.geometry.attributes.position, step = Math.max(1, Math.floor(P.count / 900)); for (let i = 0; i < P.count; i += step) { m.applyBoneTransform(i, sp.fromBufferAttribute(P, i)); const y = root.worldToLocal(sp.applyMatrix4(m.matrixWorld)).y; if (y < lo) lo = y; if (y > hi) hi = y; } }
+    anim.first = true;
+  } catch (e) { console.warn('swim fit ' + key + ': ' + (e?.message || e)); }
+  const q = lo < hi && Number.isFinite(core + lo + hi) ? { core, low: Math.max(0, core - lo), high: Math.max(0, hi - core) } : { core: 0, low: 0, high: bx.max.y }; SWIM.set(key, q); return q;
 }
 
 /** How wide the body is without its wings, fins and manes: the trunk, or the feet where they stand wider (crabs, spiders). */

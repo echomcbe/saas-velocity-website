@@ -1,4 +1,4 @@
-// A living shadow: a second body out of night that belongs to a creature. It stands behind and beside it, larger, moves a third of a second late, and steps forward to strike with it.
+// A living shadow: a second body out of night that belongs to a creature. It stands behind and beside it, larger, moves a third of a second late (a cub's shadow more), and steps forward to strike with it.
 //   data: models.json line `shadow` = {file, size: 1.8, late: .33} or just the file name. Without a file of its own the far model of the creature is used.
 //   file: one light mesh with the bone names of the creature. COLOR_0 (may be missing): r = light and shade inside, g = how much the edge flows away (0 firm .. 1 burns like a flame), b = eye
 // How it works: the bone matrices of the creature are kept for half a second; the shadow uses old ones, moved and enlarged as a whole. No second animation, no second rig.
@@ -8,9 +8,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { material, FRAG } from './gpu.js';
 
-const ROOT = new URL('../../../', import.meta.url), HAVE = { dark_01: { size: 1.8, late: 0.33, rim: '#5b35e8', eye: '#dff1ff' } }, STEP = 1 / 40, KEEP = 22, files = new Map(); let loader = null, table = null;
+const ROOT = new URL('../../../', import.meta.url), HAVE = { dark_01: { size: 1.8, late: 0.33, rim: '#5b35e8', eye: '#dff1ff' } }, STEP = 1 / 36, KEEP = 30, files = new Map(); let loader = null, table = null;
 const lines = () => (table ||= fetch(new URL('data/models.json', ROOT)).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
 const biggest = (g) => { let m = null; g.scene.updateMatrixWorld(true); g.scene.traverse((o) => { if (o.isSkinnedMesh && (!m || (o.geometry.index?.count || 0) > (m.geometry.index?.count || 0))) m = o; }); if (!m) throw new Error('no skinned mesh'); return { geo: m.geometry, bones: m.skeleton.bones.map((b) => b.name), inv: m.skeleton.boneInverses, world: m.skeleton.bones.map((b) => b.matrixWorld.clone()) }; };
+/** the far model stands in when there is no file of its own: without the things that float round the creature (moons, crowns), and its painted light is no light and shade for a shadow */
+function plain(b) { const g = b.geo, I = g.index, J = g.attributes.skinIndex, W8 = g.attributes.skinWeight, cut = b.bones.map((n) => /^(orb|perch|ring|halo)/i.test(n)), ix = []; const out = (i) => { let k = 0; for (let c = 1; c < 4; c++) if (W8.getComponent(i, c) > W8.getComponent(i, k)) k = c; return cut[J.getComponent(i, k)]; }; for (let i = 0; i < I.count; i += 3) { const a = I.getX(i), c = I.getX(i + 1), d = I.getX(i + 2); if (!(out(a) || out(c) || out(d))) ix.push(a, c, d); } const n = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) if (k !== 'color') n.setAttribute(k, a); n.setIndex(ix); return { ...b, geo: n }; }
 const fetchBody = (file) => { let e = files.get(file); if (!e) { loader ||= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); e = loader.loadAsync(new URL(file, ROOT).href).then(biggest); e.catch(() => files.delete(file)); files.set(file, e); } return e; };
 
 const VS = /* glsl */`
@@ -39,28 +41,28 @@ void main(){
   #endif
   vN3=n; vV3=cameraPosition-w.xyz;
   #ifdef SHELL
-  { float h=aS,t=uBody.w,g=.35+.65*vS.y; float s1=sin(vR.z*9.+t*2.1),s2=sin(vR.z*17.+vR.y*11.-t*3.1); vec3 o=n*(.016+.030*h)+vec3(0.,.115*h*(.6+.4*max(n.y,0.)),0.)+uWind*h*h; o.xz+=vec2(s2,s1)*.010*h; w.xyz+=o*uBody.x*g; vS.z=aS; }
+  { float h=aS,t=uBody.w,g=.35+.65*vS.y; float s1=sin(vR.z*9.+t*2.1),s2=sin(vR.z*17.+vR.y*11.-t*3.1); vec3 o=n*(.016+.030*h)+vec3(0.,.115*h*(.6+.4*max(n.y,0.)),0.)+uWind*h*h; o.xz+=vec2(s2,s1)*.010*h; w.xyz+=o*uBody.x*g*(.45+.75*smoothstep(-.3,.5,n.y)); vS.z=aS; }
   #endif
   vW3=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
 const FS = /* glsl */`
 uniform vec4 uBody,uE0,uE1; uniform vec3 uA_,uB_; uniform vec2 uK2; varying vec3 vR,vN3,vV3,vW3,vRN,vS;
 float flow(vec3 r,float t){ float x=r.z*.62+r.x*.41; return nz(vec2(x*.62,r.y*.20-t*.055)).r*.62+nz(vec2(x*1.45+.3,r.y*.44-t*.120)).b*.38; }
 void main(){ vec3 n=normalize(vN3),v=normalize(vV3); float f=1.-abs(dot(n,v)),t=uBody.w,h=(vW3.y-uBody.y)/uBody.x; float dist=length(vV3);
-  float feet=smoothstep(.015,.17,h+.06*(nz(vec2(vR.z*.5+vR.x*.6,t*.03)).r-.5)),near=smoothstep(.06,.30,dist/uBody.x); float n0=flow(vR,t);
+  float feet=smoothstep(.03,.34,h+.13*(nz(vec2(vR.z*.5+vR.x*.6,t*.03)).r-.5)),near=smoothstep(.06,.30,dist/uBody.x); float n0=flow(vR,t);
   #ifdef SHELL
-  float s=vS.z; float cut=n0-(.40+.30*s)+.10*f; float a=smoothstep(.0,.05,cut)*smoothstep(.30,.75,f)*feet; vec3 c=mix(night(uA_)*1.6,uA_*1.25,smoothstep(.10,.0,cut)*.55+.45*s); put(c,a*(1.-.55*s)*near*uK2.x*.9,.10+.25*s);
+  float s=vS.z; float cut=n0-(.40+.30*s)+.10*f; float a=smoothstep(.0,.05,cut)*smoothstep(.30,.75,f)*feet; vec3 c=mix(night(uA_)*1.4,uA_*.62,smoothstep(.09,.0,cut)*.35+.55*s); put(c,a*(1.-.62*s)*near*uK2.x*.85,.04+.12*s);
   #else
-  float tear=smoothstep(.70,.93,f)*(.55+.45*vS.y); if(n0<tear*.62) discard; if(feet<.5) discard;
+  float tear=smoothstep(.70,.93,f)*(.55+.45*vS.y); if(n0<tear*.62) discard; if(feet<.10) discard;
   #ifdef DEEP
   gl_FragColor=vec4(0.);
   #else
   vec2 q=abs(vRN.x)>.55?vR.zy:abs(vRN.y)>.7?vR.xz:vR.xy; float st=dots(q*17.+vec2(3.1,7.7))*(.55+.45*sin(t*1.7+q.x*40.));
-  float up=.5+.5*n.y; vec3 deep=night(uA_); vec3 c=mix(deep,uA_*.62,clamp(.10+.34*up*vS.x*2.*n0+.55*pow(f,2.2),0.,1.)); float rim=smoothstep(.55,.95,f); c=mix(c,uA_*1.45,rim*.8); c+=uB_*st*1.6*(1.-rim);
+  float up=.5+.5*n.y; vec3 deep=night(uA_); vec3 c=mix(deep,uA_*.40,clamp(.04+.42*up*up*vS.x*2.*n0+.45*pow(f,2.6),0.,1.)); float rim=smoothstep(.62,.98,f); c=mix(c,uA_*.85,rim*.62); c+=uB_*st*1.6*(1.-rim);
   float ey=0.,ha=0.; for(int i=0;i<2;i++){ vec4 E=i==0?uE0:uE1; vec3 d=(vR-E.xyz)/max(E.w,1e-4); d.y=d.y*2.1-.35*abs(d.z); float l=length(d); ey=max(ey,smoothstep(1.,.72,l)); ha=max(ha,exp(-l*l*.32)); }
   #ifdef HASC
   ey=max(ey,smoothstep(.5,.8,vS.z));
   #endif
-  c=mix(c+uA_*ha*1.1,uB_*1.9,ey); float a=(.93+.07*ey)*near; put(c,a*mix(uK2.x,1.,ey*.6*step(.05,uK2.x)),.05+.25*rim+.6*ey);
+  c=mix(c+uA_*ha*1.1,uB_*1.9,ey); float a=(.94+.06*ey)*near*mix(smoothstep(.0,.75,feet),1.,ey); put(c,a*mix(uK2.x,1.,ey*.6*step(.05,uK2.x)),.03+.10*rim+.6*ey);
   #endif
   #endif
 }`;
@@ -94,12 +96,12 @@ class Twin {
   }
   strike(o) { this.act = { t0: this.D.fx.time, T: o.time || 0.9, far: o.far || 1, big: o.big || 1 }; }
   update(dt, o, far) {
-    const S = this.S, F = this.D.fx, t = F.time, c = S.charge, L = S.size * S.root.matrixWorld.getMaxScaleOnAxis(), st = Math.max(S.info.stage || 3, o?.form || 0), A = this.act; this.keep(t); let x = 0; if (A) { const u = (t - A.t0) / A.T; if (u >= 1) this.act = null; else x = Math.min(1, u * 5) * (1 - soft(u, 0.55, 1)); }
+    const S = this.S, F = this.D.fx, t = F.time, c = S.charge, L = S.size * S.root.matrixWorld.getMaxScaleOnAxis(), st = o?.form || 0, A = this.act; this.keep(t); let x = 0; if (A) { const u = (t - A.t0) / A.T; if (u >= 1) this.act = null; else x = Math.min(1, u * 5) * (1 - soft(u, 0.55, 1)); }
     const want = S.mood === 'faint' || S.gone > 0.25 || S.lit > 0.25 ? 0 : S.mood === 'sleep' ? 0.12 : Math.min(1, Math.max(0.30 + 0.55 * (1 - F.day), S.mood === 'angry' ? 0.72 : 0, c ? 0.95 : 0, x > 0 ? 1 : 0, st > 4 ? 0.9 : st > 3 ? 0.7 : 0)) * (1 - soft(far, 32, 40));
     this.k += (want - this.k) * Math.min(1, dt * (want > this.k && (c || x) ? 7 : 1.6)); const on = this.k > 0.02 && this.at[this.head] > 0; for (const m of this.meshes) m.visible = on; if (!on) return;
-    // it stands on the far side as seen from the camera: behind the creature when that looks at us, beside it when we stand behind it
-    const P = this.past(t - this.o.late * (1 - 0.6 * x)), cam = F.wonders.cam; w.setFromMatrixColumn(S.root.matrixWorld, 2).setY(0).normalize(); const fx = w.x, fz = w.z; v.set(P.x - cam.x, 0, P.z - cam.z); const cd = v.length() || 1; v.divideScalar(cd); const along = v.x * fx + v.z * fz, across = v.x * fz - v.z * fx; if (Math.abs(across) > 0.25) this.side = Math.sign(across);
-    const back = clamp(along, -1, 0.1) * 0.62, si = this.side * (0.50 + 0.16 * Math.max(0, along)), go = back + x * (0.62 * (A?.far || 1) + 0.4 * Math.max(0, -back)), at = si * (1 - 0.45 * x); const ox = (fx * go + fz * at) * L, oz = (fz * go - fx * at) * L;
+    // it looms over its creature on the far side as seen from the camera, a little towards the tail (or to one side when that points at us), like a shadow thrown on mist
+    const P = this.past(t - this.o.late * (1 - 0.6 * x)), cam = F.wonders.cam; w.setFromMatrixColumn(S.root.matrixWorld, 2).setY(0).normalize(); const fx = w.x, fz = w.z; v.set(P.x - cam.x, 0, P.z - cam.z); const cd = v.length() || 1; v.divideScalar(cd); const rx = -v.z, rz = v.x, tail = clamp(-(fx * rx + fz * rz), -1, 1); if (Math.abs(tail) > 0.2) this.side = Math.sign(tail);
+    const deep = 0.34 * (1 - 0.7 * x), wide = tail * 0.36 + this.side * 0.34 * (1 - Math.abs(tail)), go = x * 0.78 * (A?.far || 1); const ox = (v.x * deep + rx * wide * (1 - 0.6 * x) + fx * go) * L, oz = (v.z * deep + rz * wide * (1 - 0.6 * x) + fz * go) * L;
     const f = this.set ? Math.min(1, dt * (x > 0 ? 12 : 2.2)) : 1; this.set = true; this.off.x += (ox - this.off.x) * f; this.off.z += (oz - this.off.z) * f; this.grow += (this.o.size * (1 + (c ? 0.10 : 0) + 0.18 * x * (A?.big || 1)) - this.grow) * Math.min(1, dt * 5);
     const X = P.x + this.off.x, Z = P.z + this.off.z, fl = F.floorAt(X, P.y + 0.5, Z), Y = o?.medium === 'air' || Math.abs(fl - P.y) > L ? P.y : fl, g = this.grow; this.y = this.y === undefined ? Y : this.y + (Y - this.y) * Math.min(1, dt * 6); m1.makeTranslation(X, this.y, Z).multiply(m2.makeScale(g, g, g)).multiply(m2.makeTranslation(-P.x, -P.y, -P.z)); for (const m of this.meshes) m.matrixWorld.copy(m1);
     // between us and the creature it becomes thin: it never hides who it belongs to
@@ -111,10 +113,10 @@ class Twin {
 
 /** All living shadows. The nearest ones are drawn (1 on low, 2 on medium, 4 on high). */
 export class Doubles {
-  constructor(fx, parent) { this.fx = fx; this.parent = parent; this.low = fx.tier === 'low'; this.max = this.low ? 1 : fx.tier === 'high' ? 4 : 2; this.list = new Map(); this.bad = new Set(); }
-  has(S) { return !!HAVE[S.info.id] && !this.bad.has(S.info.id) && (S.info.stage || 3) >= 3 && !S.info.placeholder; }
+  constructor(fx, parent) { this.fx = fx; this.parent = parent; this.low = fx.tier === 'low'; this.max = this.low ? 1 : fx.tier === 'high' ? 4 : 2; this.list = new Map(); this.bad = new Set(); this.table = {}; lines().then((t) => { this.table = t || {}; }); }
+  has(S) { const k = S.info.key; return !!(HAVE[k] || this.table[k]?.shadow) && !this.bad.has(k) && !S.info.placeholder; }
   async build(S) {
-    const id = S.info.id; try { const L = (await lines())[id] || {}, own = typeof L.shadow === 'string' ? { file: L.shadow } : L.shadow || {}, body = await fetchBody(own.file || L.far || L.file); if (this.list.has(S)) this.list.set(S, new Twin(this, S, body, { ...HAVE[id], ...own })); } catch (e) { this.bad.add(id); this.list.delete(S); console.warn('living shadow of ' + id + ': ' + (e?.message || e)); }
+    const id = S.info.key; try { const L = (await lines())[id] || {}, own = typeof L.shadow === 'string' ? { file: L.shadow } : L.shadow || {}, body = own.file ? await fetchBody(own.file) : plain(await fetchBody(L.far || L.file)); if (this.list.has(S)) this.list.set(S, new Twin(this, S, body, { size: 1.8, late: 0.33, ...HAVE[id], ...own })); } catch (e) { this.bad.add(id); this.list.delete(S); console.warn('living shadow of ' + id + ': ' + (e?.message || e)); }
   }
   /** called every frame for a near creature that has a living shadow */
   hold(S, dt, o, far) { const T = this.list.get(S); if (T === undefined) { if (this.list.size < this.max + 2) { this.list.set(S, null); this.build(S); } return; } if (!T) return; T.seen = this.fx.time; T.rank = far; T.update(dt, o, far); }

@@ -52,7 +52,7 @@ export class Rings {
     try { this.smith = await import('./forge.js'); } catch (e) { if (!missing(e)) report(e, 'forge'); }
     try { this.fetchBody = (await import('../creatures/model.js')).preload; } catch (e) { if (!missing(e)) report(e, 'creature models'); }
     try { const M = await import('../combat/moves.js'); this.loadout = M.loadoutFor; this.kitOf = M.movesOf; } catch (e) { if (!missing(e)) report(e, 'moves'); }
-    for (const [key, file, cls] of [['growth', './growth.js', 'Growth'], ['scatter', './scatter.js', 'Scatter'], ['charms', './trinkets.js', 'Trinkets'], ['anvil', './temper.js', 'Temper']]) try { const m = await import(file); this[key] = m[cls] ? new m[cls](g, this) : m; await this[key].init?.(g, this); } catch (e) { if (!missing(e)) report(e, file); }
+    for (const [key, file, cls] of [['growth', './growth.js', 'Growth'], ['scatter', './scatter.js', 'Scatter'], ['relics', './relics.js', 'Relics'], ['riser', './rise.js', 'Rise'], ['charms', './trinkets.js', 'Trinkets'], ['anvil', './temper.js', 'Temper']]) try { const m = await import(file); this[key] = m[cls] ? new m[cls](g, this) : m; await this[key].init?.(g, this); } catch (e) { if (!missing(e)) report(e, file); }
     const F = this.smith?.Forge; if (F) { this.smithy = new F(g, this); await this.smithy.init?.(); }
     g.save.slice('rings', () => this.pack(), (s) => this.unpack(s));
     const on = (n, f) => this.off.push(g.bus.on(n, f));
@@ -191,6 +191,10 @@ export class Rings {
     if (r.level >= MAX_LEVEL) r.xp = 0;
   }
   xpNeed(level) { return xpNeed(level); }
+  /** Can this legendary have its second stage? Always an answer: {ok, why, relics, needs, bond, near} (rise.js). */
+  canRise(uid) { return this.riser?.can(uid) || { ok: false, why: 'The great fire is not lit yet.', relics: [], needs: [], bond: { have: 0, need: 60 }, near: false }; }
+  /** The great ceremony at the Ring Forge: true = risen, false = not at the forge, null = the player left or something is missing. */
+  rise(uid) { return this.riser ? this.riser.go(uid) : Promise.resolve(null); }
   canEvolve(r) { r = typeof r === 'object' ? r : this.get(r); return !!r && !!this.growth?.ready(r); }
 
   /** The permanent change from stage 1 to 2 or 2 to 3, with its own scene. Only the player starts it. */
@@ -320,7 +324,7 @@ export class Rings {
       if (I.hit('nextRing')) this.nextRing(); else if (I.hit('throw')) { if (this.companion && this.companionRing === this.current) this.recall(); else this.throwRing(); } else if (I.hit('wear')) { if (this.worn && this.worn === this.current) this.unwear(); else this.wear(); } else if (I.hit('transform') && !(this.form && this.bestForm() <= this.form)) this.transform(); // once transformed, the same key is the finisher (combat)
     }
     if (this.form) { this.formLeft -= dt; this.anim.formTick(clamp(this.formLeft / this.formTime)); if (this.formLeft <= 0 && !this.busy) this.endForm(); } else if (this.formRest > 0) this.formRest -= dt;
-    if (!this.begun) { this.begun = true; this.scatter?.begin?.(); this.relics?.begin?.(); } this.scatter?.update?.(dt); this.relics?.update?.(dt); this.anim.update(dt); this.tick(dt); if ((this.soon = (this.soon ?? 0.5) - dt) <= 0) { this.soon = 0.4; this.foresee(); }
+    if (!this.begun) { this.begun = true; this.scatter?.begin?.(); this.relics?.begin?.(); } this.scatter?.update?.(dt); this.relics?.update?.(dt); this.growth?.hum?.(dt); this.anim.update(dt); this.tick(dt); if ((this.soon = (this.soon ?? 0.5) - dt) <= 0) { this.soon = 0.4; this.foresee(); }
   }
   /** Slow needs: about 45 minutes of play from full to hungry, faster when out. Life comes back inside the ring. */
   tick(dt) {

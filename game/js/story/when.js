@@ -1,6 +1,6 @@
 // Small questions the story asks about the world, written as text in the data files, and the names that are filled into lines.
 //   done:m05  quest:m05 (running)  gate:fire  flag:name  !anything  key=value  gates>=3  act:2 (or later)  ending:come  time:night|day|morning|evening
-//   weather:rain  with:light_08 (that creature is out beside you or worn)  withcls:fire  owns:dark_07  has:item_id  region:coral  nights>=2 (in a row in this village)  awake>=3 (legendary rings that can take their fourth stage)  hungry  hurt  piece:r_dentelion.0 (you have that broken piece, or the whole ring)
+//   weather:rain  with:light_08 (that creature is out beside you or worn)  withcls:fire  owns:dark_07  has:item_id  region:coral  nights>=2 (in a row in this village)  awake>=3 (legendary rings that have risen to their second stage)  legends>=1 (legendary rings you own)  relics>=1 (relics found)  hungry  hurt  piece:r_dentelion.0 (you have that broken piece, or the whole ring)
 // Words with a space between them must all be true. An empty text is always true.
 const RAIN = /rain|storm|shower|thunder|drizzle/;
 export function check(S, cond) {
@@ -34,7 +34,7 @@ function one(S, w) {
   }
 }
 function near(S) { const g = S.g, o = []; if (g.player?.body?.id) o.push(g.player.body); const c = g.creatures?.companion || g.rings?.companion; if (c?.id && !o.includes(c)) o.push(c); for (const q of g.creatures?.list || []) if (q.team === 'player' && !q.settler && q.alive && !o.includes(q)) o.push(q); return o; }
-function number(S, k) { if (k === 'gates') return S.gates; if (k === 'act') return +S.flags.act || 1; if (k === 'nights') return S.nightsHere?.() || 0; if (k === 'day') return S.day || 1; if (k === 'owned') return S.g.rings?.owned?.length || 0; if (k === 'level') return S.level; if (k === 'champions') return S.champions; if (k === 'awake') return S.awake(); if (k === 'legends') return S.awake(true); return +S.flags[k] || 0; }
+function number(S, k) { if (k === 'gates') return S.gates; if (k === 'act') return +S.flags.act || 1; if (k === 'nights') return S.nightsHere?.() || 0; if (k === 'day') return S.day || 1; if (k === 'owned') return S.g.rings?.owned?.length || 0; if (k === 'level') return S.level; if (k === 'champions') return S.champions; if (k === 'awake') return S.awake(); if (k === 'legends') return S.awake(true); if (k === 'relics') return S.relics(); return +S.flags[k] || 0; }
 
 /** {c:id} a creature's name, {s1:id} its young name, {a:id} the animal, {n:person}, {i:item}, {me} your own name, {ring} the name of your first ring. */
 export function fill(S, text) {

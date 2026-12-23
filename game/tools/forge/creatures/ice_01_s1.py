@@ -41,16 +41,16 @@ TR = np.interp(np.linspace(0, 1, 121), [0, .10, .30, .55, .75, .92, 1], [.070, .
 for i in range(0, 120, 4): b.cap(f'tail{min(NT - 1, i // 15)}', TL[i], TL[min(120, i + 4)], TR[i], TR[min(120, i + 4)], .04)
 b.cap('hips', [0, .41, -.28], TAIL[0], .100, .074, .06)
 # ================= head: his father's, but rounder, with a short nose and big eyes
-exec(use('c, e = K._c', 'AT, LK =', ("c('head', (0, .060, .185), (0, -.008, .312), .064, .050, .06)", "c('head', (0, .050, .175), (0, -.012, .300), .062, .048, .07); e('head', (0, .085, -.010), (.222, .185, .222), .06); e('head', (.128, -.070, .110), (.092, .088, .108), .07)"), ("e('jaw', (0, -.150, .280), (.044, .033, .052), .03)", "e('jaw', (0, -.139, .262), (.045, .031, .050), .04)"), ("(.045, -.086, .302), (.057, .051, .068)", "(.044, -.084, .288), (.058, .050, .066)")))
+exec(use('c, e = K._c', 'AT, LK =', ("c('head', (0, .060, .185), (0, -.008, .312), .064, .050, .06)", "c('head', (0, .050, .175), (0, -.012, .300), .062, .048, .07); e('head', (0, .085, -.010), (.222, .185, .222), .06); e('head', (.128, -.070, .110), (.092, .088, .108), .07)"), ("e('jaw', (0, -.150, .280), (.044, .033, .052), .03)", "e('jaw', (0, -.131, .264), (.046, .033, .050), .04)"), ("(.045, -.086, .302), (.057, .051, .068)", "(.044, -.088, .288), (.058, .052, .066)")))
 AT, LK = (.110, -.004, .226), unit(V(.40, .05, .90)); a_ = np.array(AT)
 b.cut('head', h(*(a_ + LK * .030)), V(.110, .092, .044) * H, .040 * H, rot(0, 24, 4)); b.ell('head', h(*(a_ - LK * .058)), V(.098, .096, .066) * H, .012 * H, rot(0, 24, 0))
 EYES['leopard'] = [(-1.02, -.20), (-.66, .40), (-.08, .74), (.52, .74), (1.02, .36), (1.00, -.22), (.56, -.66), (-.10, -.82), (-.70, -.66)]
 K.look('leopard', at=AT, look=tuple(LK), size=.092, top='#2f45d8', low='#8ff6ff', tilt=3, lid=0, slit=.46, tall=.46, iris=(.00, .00, .92), glow=.42)
-exec(use('def lid', 'K.nline', ("lid(.34, .012, -.002, 0, 8, .030)", "lid(.25, .0085, -.001, 0, 8, .026)"), ("ER = rot(-10, 26, -34); b.ell('head', h(.182, .192, -.020), V(.092, .112, .042) * H, .035, ER); b.cut('head', h(.194, .202, .026), V(.060, .080, .026) * H, .012, ER)", "ER = rot(-8, 24, -36); b.ell('head', h(.182, .192, -.020), V(.100, .118, .044) * H, .035, ER); b.cut('head', h(.194, .202, .026), V(.066, .084, .026) * H, .012, ER)")))
+exec(use('def lid', 'K.nline', ("lid(.34, .012, -.002, 0, 8, .030)", "lid(.25, .0085, -.001, 0, 8, .026)"), ('V(.0062, .0030, .110) * H, .006 * H', 'V(.0062, .0010, .046) * H, .004 * H'), ("ER = rot(-10, 26, -34); b.ell('head', h(.182, .192, -.020), V(.092, .112, .042) * H, .035, ER); b.cut('head', h(.194, .202, .026), V(.060, .080, .026) * H, .012, ER)", "ER = rot(-8, 24, -36); b.ell('head', h(.182, .192, -.020), V(.100, .118, .044) * H, .035, ER); b.cut('head', h(.194, .202, .026), V(.066, .084, .026) * H, .012, ER)")))
 K.nline = catmull([V(0, .40, .16), NK[0], NK[1], HC], 60); K.bline = catmull([NK[0] + V(0, 0, -.02), V(0, .43, .12), V(0, .41, .0), V(0, .41, -.14), V(0, .43, -.27), TAIL[0]], 60)
 K.freeze()
 from eyes import alive
-exec(use('def eye_paint', '# ================= ice tools')); exec(use('def emit', '# ================= HIS RING'))
+exec(use('def eye_paint', '# ================= ice tools', ('edge=.13', 'edge=.07'), ("X_('#1a1f6a'), n + (3,)), X_('#6a7cf0')", "X_('#3343b0'), n + (3,)), X_('#98acff')"))); exec(use('def emit', '# ================= HIS RING'))
 # ================= HIS RING, not yet: two bumps of ice, and the first snowflake between them
 icehorn([(.074, .140, .056), (.100, .222, .058), (.130, .300, .040), (.150, .362, .000)], [.056, .064, .050, .004], 2, 'horn')
 exec(use('def tris', 'FC = '))
@@ -77,9 +77,6 @@ for i in range(5): a = np.radians(lerp(-58, 58, i / 4)); o = h(.190, .198, -.004
 exec(use('def rootfur', "for t, L_, w, off"))
 HA = unit(V(.35, 1., .0)); HQ = align(HA); HO = h(.074, .145, .050)
 for i in range(24): a = i / 24 * 6.283; d = HQ[:, 0] * np.cos(a) + HQ[:, 2] * np.sin(a); p, n = K.hit(HO + d * .058 * H - HA * .06, HA, .3); fuzz(p - HA * .006, HA + d * .55, d, .030, .0080, 'head', 'white', .08, .0, rj(.6), mirror=True)
-B('perch', 'root', V(0, 0, 0)); gv, gm = [], []          # two frost flowers where he has just stood (only for the picture)
-for i, (x_, z_, q_) in enumerate(((-.16, .52, .085), (.36, .16, .060), (-.36, .30, .045), (.10, .66, .040))): v_, m_ = snowflake(V(x_, .005, z_), frame((.02, 1, .02)) @ rot(0, 0, i * 23), q_, .085); gv += v_; gm += m_
-tris(gv, [.2] * len(gv), [0.] * len(gv), 'flake', 'perch', np.array(gm))
 # ================= paint: grey smudges where the rosettes will be one day
 BACK, SIDE, SNOW, SLATE, INK, SHADE = X_('#a7a8d8'), X_('#e2e5fb'), WHITE, X_('#565fae'), X_('#191d6a'), X_('#b9b9ec'); SMUDGE = X_('#626a9c')
 SP = []
@@ -98,7 +95,7 @@ def coatcol(P, N):
     A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; q = np.linalg.norm(K.hp(P), axis=1); w1 = (noise3(P, 4., 3) - .5) * .5; up = N[:, 1] + w1 * .5; c = mix(SIDE, BACK, smooth(-.05, .95, up) * .62); c = mix(c, SNOW, smooth(.10, -.40, up)); c = mix(c, SNOW, smooth(.24, .08, P[:, 1]) * .9)
     wob = np.stack([noise3(A + k * 3.1, 22., 3) - .5 for k in range(3)], 1) * .050; d, j = ST.query((A + wob) * V(1, 1, 1), workers=-1); s1 = smooth(1.45, .35, d / SR[j]); s2 = smooth(2.2, .8, d / SR[j]); body = smooth(.33, .40, q); ta = tailat(P); c = mix(c, SMUDGE, (.62 * s1 + .16 * s2) * body * (ta == 0))
     bd = smooth(.15, .85, .5 + .5 * np.cos(ta * 6.283 * 6.5 + (noise3(P, 14., 2) - .5) * 3.2)) * smooth(.04, .10, ta) * smooth(.90, .74, ta) * (.45 + .55 * smooth(-.4, .5, N[:, 1] - N[:, 2] * .4)); c = mix(c, SMUDGE, .82 * bd); return mix(c, ramp(['#dfe5ff', '#b3c6ff', '#b4ecff', '#ffffff'], (ta - .72) / .28), smooth(.70, .92, ta))
-exec(use('def furpaint', '# ================= pose', ('.0085 * (1.05', '.0055 * (1.05')))
+exec(use('def furpaint', '# ================= pose', ('.0085 * (1.05 - .6 * smooth(.05, .118, x))', '.0050 * (1.05 - 1.04 * smooth(.050, .088, x))'), ('c = mix(c, INK, lip * .92)', "c = mix(c, X_('#4a4f9a'), lip * .70)"), ("c = mix(c, X_('#1f2470'), ins)", "c = mix(c, X_('#7f86cc'), ins * .8)"), ("X_('#5a5fc8'), so * .62", "X_('#8f94dc'), so * .40")))
 K.coat('#a99cf0', '#dfe2ff', '#ffffff')
 # ================= pose: he has seen the snowflake above his nose and lifts one paw
 exec(use('def step', 'K.pose ='))

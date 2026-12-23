@@ -42,10 +42,10 @@ export class Giant {
   get fallen() { return this.c.fight.stagT > 0; }
   /** Where a weak place is right now. */
   spot(p) {
-    const C = this.C, c = this.c; if (p.t === C.time) return p.at; p.t = C.time; const H = c.height || 5, g = C.girth(c), s = Math.sin(c.yaw || 0), k = Math.cos(c.yaw || 0), y = c.pos.y; p.r = clamp((c.size || 7) * 0.06, 0.5, 1.5);
+    const C = this.C, c = this.c; if (p.t === C.time) return p.at; p.t = C.time; const H = C.tall(c), g = C.girth(c), s = Math.sin(c.yaw || 0), k = Math.cos(c.yaw || 0), y = C.foot(c), low = c.low ? c.pos.y - c.low * 0.75 - y : 0; /* what hangs over the ground is struck at its lowest skin */ p.r = clamp((c.size || 7) * 0.06, 0.5, 1.5);
     if (p.kind === 'leg') { const F = C.feetOf(c), q = F[p.i % F.n]; return p.at.set(q.x, y + Math.max(0.6, H * 0.13, q.y), q.z); }
-    if (p.kind === 'side') { const w = p.i ? -g : g; return p.at.set(c.pos.x + k * w, y + Math.min(H * 0.35, 1.8 + H * 0.08), c.pos.z - s * w); }
-    if (p.kind === 'tail') { const h = C.hullOf(c)[0]; return p.at.set(c.pos.x + s * h.f, y + Math.min(H * 0.25, 1.6 + H * 0.05), c.pos.z + k * h.f); }
+    if (p.kind === 'side') { const w = p.i ? -g : g; return p.at.set(c.pos.x + k * w, y + Math.max(low, Math.min(H * 0.35, 1.8 + H * 0.08)), c.pos.z - s * w); }
+    if (p.kind === 'tail') { const h = C.hullOf(c)[0]; return p.at.set(c.pos.x + s * h.f, y + Math.max(low, Math.min(H * 0.25, 1.6 + H * 0.05)), c.pos.z + k * h.f); }
     if (p.kind === 'belly') { const f = C.front(c) * 0.12; return p.at.set(c.pos.x + s * f, y + C.under(c) * (1 - 0.3 * this.k), c.pos.z + k * f); } return this.top(p.at);
   }
   /** The place on the back where a rider holds on. */
@@ -54,7 +54,7 @@ export class Giant {
   /** Which weak place does this blow reach? null = none. A shot counts where it flies, a blow as far as the arm reaches, up as well as sideways. */
   struck(from, o) {
     if (!from || o.kind === 'reaction' || o.kind === 'thorns' || o.kind === 'echo' || o.mod || !this.live) return null; const C = this.C, ride = from.fight?.ride?.on === this.c; let best = null, bs = 1e9;
-    const at = o.spot || (o.at && !o.proj && (o.kind === 'rain' || o.kind === 'trap' || o.kind === 'pool') ? o.at : null), top = o.spot ? o.spot.y + 1.6 : at ? at.y + 2 : from.pos.y + (from.height || 1.6) * 1.2 + 0.8, far = at ? 1.8 + C.girth(this.c) * 0.35 : C.front(from) + 2.4 * C.reachOf(from);
+    const at = o.spot || (o.at && !o.proj && (o.kind === 'rain' || o.kind === 'trap' || o.kind === 'pool') ? o.at : null), top = o.spot ? o.spot.y + 1.6 : at ? at.y + 2 : C.foot(from) + C.tall(from) * 1.2 + 0.8, far = at ? 1.8 + C.girth(this.c) * 0.35 : C.front(from) + 2.4 * C.reachOf(from);
     for (const p of this.places) { if (p.down > 0) continue; if (ride) { if (p.kind === 'back') return p; continue; } const q = this.spot(p); if (!this.fallen && q.y - p.r > top) continue; if (p.kind === 'belly' && !this.fallen && !at && !(C.fitsUnder(from, this.c) && C.edge(this.c, from.pos.x, from.pos.z) < 0.4)) continue; const d = Math.hypot((at || from.pos).x - q.x, (at || from.pos).z - q.z) - p.r; if (d < far && d < bs) { bs = d; best = p; } }
     return best;
   }
@@ -84,7 +84,7 @@ export class Giant {
   }
   /** Only the marks that help you right now: the nearest place you can reach, and one more; everything when it lies on the ground. */
   choose(on) {
-    const C = this.C, me = C.me, ride = me?.fight?.ride?.on === this.c, up = me ? me.pos.y + (me.height || 1.6) * 1.2 + 3 : 0; for (const p of this.places) p.was = p.show; for (const p of this.places) p.show = false; if (!on || !me) return; let left = this.fallen ? 3 : 2;
+    const C = this.C, me = C.me, ride = me?.fight?.ride?.on === this.c, up = me ? C.foot(me) + C.tall(me) * 1.2 + 3 : 0; for (const p of this.places) p.was = p.show; for (const p of this.places) p.show = false; if (!on || !me) return; let left = this.fallen ? 3 : 2;
     while (left-- > 0) { let b = null, m = 1e9; for (const p of this.places) { if (p.show || p.down > 0) continue; if (ride ? p.kind !== 'back' : false) continue; const q = this.spot(p); if (!ride && !this.fallen) { if (p.kind === 'back') { if (!canRide(C, me, this.c) || C.room(me, this.c) > 6) continue; } else if (p.kind === 'belly') { if (!C.fitsUnder(me, this.c) || C.edge(this.c, me.pos.x, me.pos.z) > 1.5) continue; } else if (q.y - p.r > up || (p.kind === 'leg' && this.places.some((o) => o !== p && o.kind === 'leg' && o.show))) continue; } const d = Math.hypot(me.pos.x - q.x, me.pos.z - q.z) - (p.was ? 1.2 : 0); if (d < m) { m = d; b = p; } } if (!b) return; b.show = true; }
   }
   /** Three short words of advice in the first fights against something huge, one after the other. */
@@ -95,7 +95,7 @@ export class Giant {
 }
 
 /** The highest place of the back between shoulders and hips. */
-function backOf(C, c, out) { const b = (c.tier || 0) < 2 ? c.view?.bone?.('spine') : null, H = c.height || 5, f = -0.06 * (c.size || 5); if (b) { b.getWorldPosition(out); if (Number.isFinite(out.x) && flat(out, c.pos) < (c.size || 5)) { out.y = Math.min(out.y + C.girth(c) * 0.62, c.pos.y + H); return out; } } return out.set(c.pos.x + Math.sin(c.yaw || 0) * f, c.pos.y + H * 0.66, c.pos.z + Math.cos(c.yaw || 0) * f); }
+function backOf(C, c, out) { const b = (c.tier || 0) < 2 ? c.view?.bone?.('spine') : null, H = C.tall(c), y0 = C.foot(c), f = -0.06 * (c.size || 5); if (b) { b.getWorldPosition(out); if (Number.isFinite(out.x) && flat(out, c.pos) < (c.size || 5)) { out.y = Math.min(out.y + C.girth(c) * 0.62, y0 + H); return out; } } return out.set(c.pos.x + Math.sin(c.yaw || 0) * f, c.low ? c.pos.y + C.girth(c) * 0.8 : y0 + H * 0.66, c.pos.z + Math.cos(c.yaw || 0) * f); }
 const canRide = (C, a, c, soon) => !!c && !!a && a !== C.g.player && isGiant(c) && (a.size || 9) < c.size * 0.4 && !a.fight?.ride && C.alive(c) && !c.fight?.r.flat && (soon || (!(c.fight.rideRest > C.time) && !c.fight.ridden));
 
 /** Riding, mixed into class Combat. */

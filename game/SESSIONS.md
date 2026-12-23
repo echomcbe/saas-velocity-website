@@ -42,3 +42,5 @@ Four cloud sessions build this game at the same time, each on its own machine an
 - "More detail, more gradient, better shading and lighting, more 3D looking"; houses fleshed out with interiors one can walk into; every village its own character and colour from its region. MAP.md has the idea of each place; `js/world/places/kit/` has the tools (`deco_a.js`, `deco_b.js`, rooms through the `room` option of the wall makers).
 - Names and places of spots that quests use stay. The land under your places will change soon: read heights when building, never write them down.
 - No theming after any real country.
+
+**No human features (23 Dec, 19:15):** no lips, eye shadow, lashes, rosy cheeks, human brows, smiles or doll faces, also where `data/dex.json` asks for a smile. An animal's own mouth; warmth comes from eyes and pose. No wheels with three or four bent arms and no crossed zigzags anywhere.

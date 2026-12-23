@@ -221,6 +221,7 @@ K.pose['perch'] = [float(q) for q in Rotation.from_matrix(rot(*np.degrees(K.pose
 if os.environ.get('STUDIO'): K.lift = 0.                                                                                                     # in the picture the ring of frost already is the floor
 RT = cKDTree(np.vstack([q['G'].reshape(-1, 3) for q in RIB])); RU = np.concatenate([np.repeat(q['u'], NX) for q in RIB])
 def loose(a, b_): return lambda A, N, q, P: (lambda d, j: (smooth(a, b_, RU[j]) * (d < .02) * (P[:, 2] < .3),))(*RT.query(P))
+K.parts = [q for q in K.parts if q[2] != 'perch']          # picture floors stay empty: the ice that answers on the ground is drawn by the game (js/combat/fx/bring.js)
 from wonder import wonder
 wonder(K, shed=[loose(.62, .98)], into='light', flow=[loose(.25, .9)], trace='light', power=tuple(axis(1.)), reach=.45)
 dense_unwrap([(1.9, lambda c: (c[:, 2] > .72) & (field(K.base, np.c_[np.abs(c[:, 0]), c[:, 1:]]) < .01)), (1.25, lambda c: c[:, 2] > 1.10)])

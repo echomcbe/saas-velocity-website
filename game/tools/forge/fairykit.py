@@ -38,3 +38,10 @@ def pelt(K, lo, hi, keep, flow, length, gap, bone, pal, lift=.18, width=.20, sag
     for q in np.unique(bn):
         for c in np.unique(pl[bn == q]): z = (bn == q) & (pl == c); k = z.sum(); K.parts.append(((vv[z].reshape(-1, 3), (F[None] + np.arange(k)[:, None, None] * m * 3).reshape(-1, 3), np.c_[np.tile(np.repeat(t, 3), k) * .999 + 2 * K.T(str(c)), np.tile(np.abs(X3), k * m)]), 8, str(q), True))
     return P
+
+
+def stretch(g, file, a, b, change=()):
+    """Runs everything between two pieces of text of a grown creature file (a included, b not), with a few words changed."""
+    s = open(os.path.join(HERE, file + '.py')).read(); assert s.count(a) >= 1, a; i = s.index(a); j = s.index(b, i); c = s[i:j]
+    for p, q in change: assert c.count(p) >= 1, f'stretch: not found: {p}'; c = c.replace(p, q)
+    exec(compile('\n' * s[:i].count('\n') + c, f'{file}:{a[:20]}', 'exec'), g)

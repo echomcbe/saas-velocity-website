@@ -226,7 +226,8 @@ for i, (u, L_, w, dy) in enumerate(((.02, .95, .150, .55), (.12, .88, .140, .40)
 # ================= the ground answers: a burned strip, the grass stands in flames along its edge and is already green again in the middle
 B('perch', 'root', V(HM[0], .0, HM[2])); pal('scorch', ['#1c1315']); K.pals['scorch']['scorch'] = 1
 GC = HM * V(1, 0, 1); GR = (.92, .88); PB = lambda t_: [('perch', 1.)]
-for i in range(15): a = np.radians(-150 + 300 * i / 14 + 6 * np.sin(i * 2.3)) + .2; r = .54 + .06 * np.sin(i * 1.7); p0 = GC + V(np.sin(a) * r, 0, np.cos(a) * r * .95); L_ = CR.uniform(.13, .30) * (.75 + .45 * (i % 3 == 0)) * (.55 if np.cos(a) > .1 else 1.); card(flow(p0, (.10 * np.sin(i * 3), 1, -.12), L_, (.05, 0, .04), (0, 0, -.12), 8, .9, i), L_ * .24, V(np.sin(a), .1, np.cos(a) + .5), 9 + i % 7, PB, mirror=False, camber=.3)
+FLOOR = bool(__import__('os').environ.get('FLOOR'))      # floor of the picture only: the game does not show it, so it stays out (rule of the board)
+for i in range(15 if FLOOR else 0): a = np.radians(-150 + 300 * i / 14 + 6 * np.sin(i * 2.3)) + .2; r = .54 + .06 * np.sin(i * 1.7); p0 = GC + V(np.sin(a) * r, 0, np.cos(a) * r * .95); L_ = CR.uniform(.13, .30) * (.75 + .45 * (i % 3 == 0)) * (.55 if np.cos(a) > .1 else 1.); card(flow(p0, (.10 * np.sin(i * 3), 1, -.12), L_, (.05, 0, .04), (0, 0, -.12), 8, .9, i), L_ * .24, V(np.sin(a), .1, np.cos(a) + .5), 9 + i % 7, PB, mirror=False, camber=.3)
 # ================= colours of the added parts
 def firepaint(t, x, P):
     """Fire: a hot yellow heart low in the tongue, orange body, deep red skin that thins out to the tip."""
@@ -274,7 +275,7 @@ def ground_card(bn, bi, one, S=640, m=9):
     """The ground answers: a flat card with a soft edge, so it lies in the floor instead of on it. Picture only: the game hides the bone perch."""
     x, z = np.meshgrid(np.linspace(-1, 1, S), np.linspace(-1, 1, S)); P = np.stack([GC[0] + x * GR[0], 0 * x, GC[2] + z * GR[1]], -1).reshape(-1, 3); r = np.hypot(x, z).ravel(); n = noise3(P, 3.0, 4) - .5; c, _, _, e = scorchpaint(np.clip(r * 1.05, 0, 1), P); a = smooth(.96, .42, r + .55 * n) * .94; g = np.linspace(-1, 1, m); gx, gz = np.meshgrid(g, g); v = np.stack([GC[0] + gx * GR[0], 0 * gx + .004, GC[2] + gz * GR[1]], -1).reshape(-1, 3)
     f = np.array([t for i in range(m - 1) for j in range(m - 1) for o in [i * m + j] for t in ([o, o + m, o + 1], [o + 1, o + m, o + m + 1])]); uv = np.stack([(gx + 1) / 2, (gz + 1) / 2], -1).reshape(-1, 2); q = lambda z_: (np.clip(z_, 0, 1).reshape(S, S, -1) * 255 + .5).astype(np.uint8); return dict(name='steam_ground', v=v, n=np.tile(V(0, 1, 0), (len(v), 1)), uv=uv, f=f, w=one(len(v), 'perch'), color=Image.fromarray(q(np.c_[srgb(c), a]), 'RGBA'), emit=Image.fromarray(q(srgb(e * a[:, None]))), rough=.9, double=False)
-import kit as kit_, struct, json; K.extra = [ground_card, cards, nape]; _wg = kit_.write_glb
+import kit as kit_, struct, json; K.extra = [ground_card] * FLOOR + [cards, nape]; _wg = kit_.write_glb
 def write_glb(path, bones, parts, *a, **k):
     bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + [g(bn, bi, one) for g in K.extra], *a, **k); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
     for m in j['materials']:

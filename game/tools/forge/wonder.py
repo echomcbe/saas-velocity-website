@@ -16,7 +16,7 @@ CLS = dict(fire=('#3a0a12', '#d8431a', '#ffc24a'), water=('#06303f', '#1f94b0', 
 smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 hexc = lambda h: (lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4))(np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255)
 
-def wonder(K, sky=None, window=(), colors=None, heart=None, zoom=1., ends=(), into=None, shed=(), flow=(), trace=None, pulse=1., power=None, reach=None):
+def wonder(K, sky=None, window=(), colors=None, heart=None, zoom=1., ends=(), into=None, shed=(), flow=(), trace=None, pulse=1., power=None, reach=None, bring=None):
     """window, ends, shed, flow: lists of marks (K.m_region ... only the shape counts) and names of colours made with K.pal ('mane', or ('mane', .3) = from 30 % of its length to the tip)."""
     say = lambda c, m: None if c else sys.exit('wonder: ' + m)
     window, ends, shed, flow = [[q] if isinstance(q, str) or callable(q) else list(q) for q in (window, ends, shed, flow)]
@@ -24,7 +24,7 @@ def wonder(K, sky=None, window=(), colors=None, heart=None, zoom=1., ends=(), in
     pals = getattr(K, 'pals', {}); say(power is None or isinstance(power, str) or len(power) == 3, 'power must be the name of a bone, the name of a colour, or a place (x, y, z) in metres'); say(reach is None or .02 < reach < 3, 'reach is in metres')
     for q in window + ends + shed + flow:
         n = q if isinstance(q, str) else q[0] if isinstance(q, tuple) else None; say(n is None or n in pals, f'there is no colour called {n!r}; known: {", ".join(pals)}')
-    cls = getattr(K, 'name', 'magic_01').split('_')[0]; w = dict(sky=sky, window=window, colors=list(colors or CLS.get(cls, CLS['magic'])), heart=heart, zoom=zoom, ends=ends, into=into, shed=shed, flow=flow, trace=trace, pulse=pulse, power=power, reach=reach)
+    cls = getattr(K, 'name', 'magic_01').split('_')[0]; w = dict(sky=sky, window=window, colors=list(colors or CLS.get(cls, CLS['magic'])), heart=heart, zoom=zoom, ends=ends, into=into, shed=shed, flow=flow, trace=trace, pulse=pulse, power=power, reach=reach, bring=bring)
     rec = []; done = K.done; names = list(getattr(K, 'pi', {})); keep = lambda n, t_, P: rec.append((n, np.asarray(t_, float)[::(s := max(1, len(P) // 250000))], np.asarray(P, float)[::s].copy())) if len(P) else None
     def split(sv, P):  # added parts carry 2 * number of the colour + place from root to tip
         i = np.clip(np.floor(sv / 2 + 1e-4), 0, max(0, len(names) - 1)).astype(int)
@@ -109,7 +109,7 @@ def mark(path, w, K=None, rec=()):
             spots.append(at(v[k], top[k])); d = np.minimum(d, np.linalg.norm(v[hot] - v[k], axis=1)); j = int(d.argmax()); k = hot[j]
             if d[j] < size * .05: break
     src = source(w, names, bone, size, Q, ti, ids) if rec else source(w, names, bone, size)
-    words = dict(v=1, sky=w['sky'] if w['window'] else None, colors=w['colors'], heart=at(c, hb), span=round(span / w['zoom'], 4), size=round(size, 3), into=w['into'], ends=bool(w['ends']), flow=bool(w['flow']), trace=w['trace'], pulse=w['pulse'], spots=spots, **({'power': src} if src else {})); node = next(q for q in g['nodes'] if 'mesh' in q); node['extras'] = {**node.get('extras', {}), 'wonder': words}; store(path, g, V)
+    words = dict(v=1, sky=w['sky'] if w['window'] else None, colors=w['colors'], heart=at(c, hb), span=round(span / w['zoom'], 4), size=round(size, 3), into=w['into'], ends=bool(w['ends']), flow=bool(w['flow']), trace=w['trace'], pulse=w['pulse'], spots=spots, **({'power': src} if src else {}), **({'bring': w['bring']} if w.get('bring') else {})); node = next(q for q in g['nodes'] if 'mesh' in q); node['extras'] = {**node.get('extras', {}), 'wonder': words}; store(path, g, V)
     print('wonder:', *[f'{k} {found[k] * 100:.1f}%' for k in found if w[k]], f'spots {len(spots)}' if spots else '', f'power at {src[0]}' if src else '(no power= yet)', flush=True)
     for k in found:
         if w[k] and found[k] <= 0: print(f'wonder: WARNING nothing was marked for {k}, look at the place and size of your marks', flush=True)

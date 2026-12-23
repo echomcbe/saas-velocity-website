@@ -14,6 +14,7 @@ import { Ride, SkiView } from './ski.js';
 import { Bits, Snow, Rope, Tracks } from './bits.js';
 import { stand, sit, Props } from './scenes.js';
 import { Sound } from './sound.js';
+import { addScore } from './score.js';
 import { Wear, WARDROBE, skin } from './wear.js';
 import { Closet } from './closet.js';
 import MORE from './words-more.js';
@@ -30,6 +31,7 @@ import { daily, today, yesterday, long } from './daily.js';
 const $ = id => document.getElementById(id), V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k, soft = t => t * t * (3 - 2 * t), args = new URLSearchParams(location.search), TEST = args.has('test');
 const touch = matchMedia('(pointer: coarse)').matches, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const save = load(), keep = () => { if (!TEST || args.has('keep')) store(save); }, snd = new Sound(); snd.music = save.music; snd.sound = save.sound;
+addScore(snd, () => ({ mode, day, y: trek && trek.w ? trek.w.y : 0, film, trek, climb, ride, ski, level: Q ? Q.level : 1 }));
 // How much this device can probably draw. It corrects itself while playing.
 function guess(gpu) { const small = Math.min(screen.width, screen.height) < 600; if (touch || small) return /apple/i.test(gpu) && !small ? 2 : /apple|adreno.{0,8}[78]\d\d|immortalis|xclipse/i.test(gpu) ? 1 : 0; if (/swiftshader|llvmpipe|basic render|mali|adreno/i.test(gpu)) return 1; if (/intel/i.test(gpu)) return /arc/i.test(gpu) ? 3 : /iris|xe/i.test(gpu) ? 2 : 1; return /nvidia|geforce|rtx|gtx|quadro|radeon (rx|pro)|apple/i.test(gpu) ? 3 : 2; }
 const LEVELS = [{ level: 0, aniso: 2, shadow: 1024, tiles: 1, treeStep: 9, nearTrees: 22, msaa: 2, bloom: 4, tex: 1024, px: 1.3, grass: .16 }, { level: 1, aniso: 4, shadow: 1024, tiles: 1.25, treeStep: 7.5, nearTrees: 36, msaa: 2, bloom: 5, tex: 2048, px: 1.25, grass: .3 }, { level: 2, aniso: 8, shadow: 2048, tiles: 1.5, treeStep: 6.5, nearTrees: 60, msaa: 4, bloom: 6, tex: 4096, px: 1.5, grass: .6, shade: 2048 }, { level: 3, aniso: 16, shadow: 4096, tiles: 2, treeStep: 6, nearTrees: 110, msaa: 4, bloom: 6, tex: 4096, px: 1.5, grass: 1.5, shade: 4096 }];

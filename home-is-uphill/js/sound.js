@@ -1,5 +1,6 @@
 // Wind, sea, birds and slow music, all made in code.
-const hz = n => 220 * 2 ** (n / 12);
+const hz = n => 220 * 2 ** ((tune.key ? tune.key(n) : n) / 12);
+export const tune = {}; // tune.key moves the notes in this file into the key of the music that is playing
 export class Sound {
   constructor() { this.music = true; this.sound = true; this.scene = 'title'; this.next = 0; this.bar = 0; this.held = false; }
   wake() { if (!this.c) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { this.build(new A()); } catch (e) { this.c = null; return; } } if (this.c.state !== 'running') this.c.resume().catch(() => {}); }

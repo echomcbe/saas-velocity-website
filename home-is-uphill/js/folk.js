@@ -9,6 +9,7 @@ import { MORE, kit, rounds } from './meet.js';
 import { WAY, wander, homeward, carry } from './wayfolk.js';
 import { garb } from './garb.js';
 import { TAM, tamKit } from './bandit.js';
+import { ISLE } from './isle.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), ease = (a, b, k) => a + (b - a) * k;
 // story: read one part at a time. wares: gear for things you found, cheaper once you know them. swaps: can be done again and again.
 export const PEOPLE = {
@@ -20,7 +21,7 @@ export const PEOPLE = {
   jonas: { camp: 'hut', buys: [[{ meat: 1 }, 8], [{ acorn: 5 }, 4]], sells: [[{ peg: 1 }, 5], [{ quartz: 1 }, 4]], ammo: [[{ shot: 2 }, 6, { meat: 1 }], [{ arrow: 3 }, 4, { wood: 3 }]], tall: 1.77, gave: 'axe', wares: [['gloves', { feather: 4, quartz: 2 }, { feather: 2, quartz: 1 }]], swaps: [[{ wood: 3 }, { quartz: 2 }], [{ mush: 2 }, { berry: 4 }]] },
 };
 for (const k in PEOPLE) Object.assign(PEOPLE[k], W.PEOPLE[k]);
-Object.assign(PEOPLE, MORE, WAY, { tam: TAM });
+Object.assign(PEOPLE, MORE, WAY, { tam: TAM }); if (ISLE.folk) { for (const k in PEOPLE) delete PEOPLE[k]; Object.assign(PEOPLE, ISLE.folk); }
 const ways = (id, land, trip) => WAY[id] ? wander(id, land, trip) : rounds(id, land, trip);
 export const CREDITS = 'People made with MakeHuman and MPFB. Clothes and hair in the public domain (CC0) by Margaret Toigo, Cortu Johnstone, Rehman Polanski, culturalibre, spamrakuen and the MakeHuman team. Used under Creative Commons Attribution (CC BY), with colours and fit changed: jumpers and knitted hats by Mindfront (4.0), hair, hats, shirt and hooded jacket by Elvaerwyn (4.0), coat and tall boots by punkduck (3.0 and 4.0). Deer, hare and fish by \u010cestm\u00edr Dammer (CC0). Rocks, trees, plants, skies and tools from Poly Haven (CC0).';
 const mI = new T.Matrix4(), up = V(0, 1, 0), q = new T.Quaternion();

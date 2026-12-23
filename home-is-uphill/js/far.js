@@ -1,6 +1,7 @@
 // The other mountains, waiting on the horizon. Three shapes cut by simulated rain, turned and stretched so no two look alike.
 import * as T from '../vendor/three.module.js';
 import { AIR, LAND, airU, texture } from './air.js';
+import { ISLE } from './isle.js';
 const A = new URL('../assets/', import.meta.url).href, W = 3072, M = 256, LO = -64;
 const VERT = 'varying vec3 vP, vL; uniform sampler2D tH; void main() { vL = position; vP = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }';
 const FRAG = AIR + LAND + `uniform sampler2D tMap, tH, tRock, tCrag; uniform vec3 uTurn; uniform float uSnow, uFine; varying vec3 vP, vL;
@@ -23,7 +24,7 @@ export async function farAway(world, tell) {
     const st = fine ? 1 : 2, n = M / st, c = W / n, pos = new Float32Array(n * n * 3), id = []; let top = 0, at = null; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const y = h[j * st * M + i * st], o = (j * n + i) * 3; pos[o] = (i - n / 2) * c; pos[o + 1] = y; pos[o + 2] = (j - n / 2) * c; if (y > top) { top = y; at = [pos[o], y, pos[o + 2]]; } if (i < n - 1 && j < n - 1) { const a = j * n + i, m = Math.max(y, h[(j + 1) * st * M + i * st], h[j * st * M + (i + 1) * st], h[(j + 1) * st * M + (i + 1) * st]); if (m > -8) id.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); } }
     const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setIndex(id); geo.computeBoundingSphere(); return { map, tH, geo, at }; }));
   // where they stand: x, z, size, how tall, turn, which shape
-  const spots = [[-5200, 2600, 1.35, 1.2, 1.2, 1], [-6900, -1300, 1.9, 1.15, 2.7, 0], [-4300, -5200, 1.55, 1.25, 5.1, 2], [900, -7600, 2, 1.2, .3, 1], [6400, -4200, 1.7, 1.2, .4, 0], [-1500, 7600, 1.5, 1.2, 4.4, 2], [-3400, -10300, 1.7, 1.35, .9, 0], [-9800, 4200, 2.1, 1, .2, 2], [-10900, -5200, 2.4, .95, 3.4, 1], [5200, 8300, 1.9, 1.1, 2.2, 1], [9900, 1600, 2.3, 1, 1.5, 2]];
+  const spots = ISLE.far || [[-5200, 2600, 1.35, 1.2, 1.2, 1], [-6900, -1300, 1.9, 1.15, 2.7, 0], [-4300, -5200, 1.55, 1.25, 5.1, 2], [900, -7600, 2, 1.2, .3, 1], [6400, -4200, 1.7, 1.2, .4, 0], [-1500, 7600, 1.5, 1.2, 4.4, 2], [-3400, -10300, 1.7, 1.35, .9, 0], [-9800, 4200, 2.1, 1, .2, 2], [-10900, -5200, 2.4, .95, 3.4, 1], [5200, 8300, 1.9, 1.1, 2.2, 1], [9900, 1600, 2.3, 1, 1.5, 2]];
   const isles = spots.map(([x, z, s, t, r, k]) => { const K = kinds[k], m = new T.ShaderMaterial({ uniforms: { ...airU(), tMap: { value: K.map }, tH: { value: K.tH }, tRock: world.tex.tRock, tCrag: world.tex.tCrag, uTurn: { value: new T.Vector3(Math.cos(r), Math.sin(r), 1 / t) }, uFine: { value: q.level ? 1 : 0 } }, vertexShader: VERT, fragmentShader: FRAG.replace('STEPS', q.level > 1 ? '14' : q.level ? '9' : '5') }); const o = new T.Mesh(K.geo, m); o.position.set(x, -5, z); o.scale.set(s, s * t, s); o.rotation.y = r; o.updateMatrixWorld(true); world.group.add(o); return o; });
-  const h = isles[6]; return { isles, home: new T.Vector3(...kinds[0].at).setY(kinds[0].at[1] + 14).applyMatrix4(h.matrixWorld) };
+  const h = isles[ISLE.home || 6]; return { isles, home: new T.Vector3(...kinds[0].at).setY(kinds[0].at[1] + 14).applyMatrix4(h.matrixWorld) };
 }

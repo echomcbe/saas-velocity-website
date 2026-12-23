@@ -6,6 +6,7 @@ import { ways } from './embers.js';
 import { round } from './keep.js';
 import { round as ring } from './hollow.js';
 import { grounds } from './meet.js';
+import { ISLE } from './isle.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k, turnTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 export const PACE = { walk: 1.9, run: 5.2, steep: 1.12, sea: .32 };
 export class Walker {
@@ -82,4 +83,4 @@ export class Follow {
     let ok = this.room(this.yaw, D, w, land); if (ok < D * .5 && this.free < .9) { const a = this.way(D, w, land); if (a) { this.yaw += clamp(a, -1, 1) * Math.min(1, dt * 2.6); ok = this.room(this.yaw, D, w, land); } } const dir = this.p; this.now = this.now ? (ok < this.now ? Math.max(ok, this.now - dt * 30) : this.now + (ok - this.now) * Math.min(1, dt * 2.2)) : ok; eye.p.copy(this.t).addScaledVector(dir, this.now); eye.p.y = Math.max(eye.p.y, land(eye.p.x, eye.p.z) + .4); const f = clamp(w.v / 7, 0, 1); eye.t.copy(this.t).addScaledVector(dir, -2).add(V(0, .12, 0)); eye.fov = (tall ? 64 : 52) + (calm ? 0 : f * 4);
   }
 }
-export const clearings = land => { const P = n => land.places.find(p => p.name === n), o = [[-398, 850, 62, 0], [-398, 890, 40, 0], [-455, 846, 20, 0], [-470, 846, 14, 0]]; for (const [n, r, ks] of [['tea', 27, [1, 2]], ['hut', 19, [3, 4]], ['shorecamp', 14, [0]], ['ferncamp', 14, [2]], ['highcamp', 14, [3]]]) { const p = P(n); if (p) for (const k of ks) o.push([p.x, p.z, r, k]); } return o.concat(ways(land), grounds(land), round(land), ring(land), BEDS.map(b => [b.x, b.z, 8.5, b.k])); };
+export const clearings = land => { if (!ISLE.main) return [...ISLE.clear(land), ...ways(land)]; const P = n => land.places.find(p => p.name === n), o = [[-398, 850, 62, 0], [-398, 890, 40, 0], [-455, 846, 20, 0], [-470, 846, 14, 0]]; for (const [n, r, ks] of [['tea', 27, [1, 2]], ['hut', 19, [3, 4]], ['shorecamp', 14, [0]], ['ferncamp', 14, [2]], ['highcamp', 14, [3]]]) { const p = P(n); if (p) for (const k of ks) o.push([p.x, p.z, r, k]); } return o.concat(ways(land), grounds(land), round(land), ring(land), BEDS.map(b => [b.x, b.z, 8.5, b.k])); };

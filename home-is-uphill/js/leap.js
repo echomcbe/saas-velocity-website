@@ -1,9 +1,10 @@
 // How everybody else gets over the mountain. Looks a few steps ahead: jumps what is low, walks round what is big, bounds up steep steps and drops off ledges.
+import { ISLE } from './isle.js';
 const G = 11.6, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 // How springy they are. Below 1 they put a hand on it and swing their legs over.
 const SPRY = { frida: 1.25, kaja: 1.2, tam: 1.15, ivar: 1.05, runa: 1, signe: 1, gro: .9, odd: .8, halvard: .7, eskil: .7 };
 // Low stones that lie in somebody's way: [trail, point, side of the path, size].
-export const STEPS = [[0, 29, .8, .3], [0, 86, -.8, .27], [0, 113, .8, .33], [1, 11, .8, .29], [1, 133, -.8, .31], [2, 53, .8, .3], [2, 64, -.8, .26], [2, 162, .8, .34], [2, 224, .8, .3], [3, 26, .8, .33], [3, 49, -.8, .29], [3, 70, .8, .3], [3, 91, .8, .27], [3, 137, -.8, .32], [4, 24, .8, .3], [4, 46, -.8, .31], [4, 80, .8, .29]];
+export const STEPS = ISLE.stones || [[0, 29, .8, .3], [0, 86, -.8, .27], [0, 113, .8, .33], [1, 11, .8, .29], [1, 133, -.8, .31], [2, 53, .8, .3], [2, 64, -.8, .26], [2, 162, .8, .34], [2, 224, .8, .3], [3, 26, .8, .33], [3, 49, -.8, .29], [3, 70, .8, .3], [3, 91, .8, .27], [3, 137, -.8, .32], [4, 24, .8, .3], [4, 46, -.8, .31], [4, 80, .8, .29]];
 export const stepAt = (L, [k, i, o]) => { const T = L.trail[k], a = T[i - 1], b = T[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [T[i][0] - (b[1] - a[1]) / l * o, T[i][1] + (b[0] - a[0]) / l * o]; };
 
 export class Leap {

@@ -5,9 +5,10 @@ import { WINDS } from './wind.js';
 import W from './words-camps.js';
 import { dig } from './sea.js';
 import { ROPE } from './meet.js';
+import { ISLE } from './isle.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // k: which trail. i: which point of it you leave from.
-export const HIDDEN = [
+const KETTLE = [
   { id: 'cove', name: 'The boat fire', line: 'Somebody turned a boat over here and slept beside it.', x: -391.2, z: 932, k: 0, i: 42, flag: [.40, .052, .036] },
   { id: 'forest', name: 'Big Root', line: 'Cold ashes, and a dry place under the root.', x: -138.2, z: 1030.4, k: 1, i: 43, flag: [.52, .30, .045] },
   { id: 'rock', name: 'The leaning rock', line: 'A roof made of one stone. Somebody has used it lately.', x: 9, z: 653.6, k: 2, i: 25, flag: [.055, .14, .24] },
@@ -18,11 +19,12 @@ export const HIDDEN = [
   { id: 'kettle', name: 'The left-behind kettle', line: 'A kettle on a stone, and nobody to say whose.', x: 32.4, z: 344.8, k: 2, i: 171, flag: [.055, .14, .24] },
   { id: 'chair', name: 'The stone chair', line: 'A rock with a back to it, turned to the last of the sun.', x: -89.2, z: 128.5, k: 3, i: 30, flag: [.40, .052, .036] },
   { id: 'door', name: 'The hut that blew away', line: 'Four posts, a ring of stones, and a door lying flat in the snow.', x: -114.7, z: -60.5, k: 4, i: 28, flag: [.52, .30, .045] } ];
+export const HIDDEN = ISLE.main ? KETTLE : ISLE.fires;
 export const NOTES = Object.fromEntries(W.notes.map(n => [n.id, n]));
 // A level place to sit, dug into the hillside. Called once, right after the heights are read.
 export function level(L) {
-  dig(L); // the two bays of sand beside the pier
-  const n = L.n, c = L.cell, R = 11, r = 4.6; for (const q of [...HIDDEN, { id: 'ropecamp', x: ROPE.x, z: ROPE.z, k: 4, i: 122 }]) { const y = L.at(q.x, q.z), at = []; for (let j = Math.floor((q.z - R) / c + n / 2); j <= Math.ceil((q.z + R) / c + n / 2); j++) for (let i = Math.floor((q.x - R) / c + n / 2); i <= Math.ceil((q.x + R) / c + n / 2); i++) { const u = clamp((R - Math.hypot((i - n / 2) * c - q.x, (j - n / 2) * c - q.z)) / (R - r), 0, 1), k = u * u * (3 - 2 * u); at.push([j * n + i, k]); } for (const [i, k] of at) L.h[i] = L.h[i] * (1 - k) + y * k; const t = L.trail[q.k][q.i]; L.places.push({ name: q.id, x: q.x, z: q.z, hidden: 1, tx: t[0], tz: t[1] }); }
+  if (ISLE.main) dig(L); // the two bays of sand beside the pier
+  const n = L.n, c = L.cell, R = 11, r = 4.6; for (const q of [...HIDDEN, ...(ISLE.main ? [{ id: 'ropecamp', x: ROPE.x, z: ROPE.z, k: 4, i: 122 }] : [])]) { const y = L.at(q.x, q.z), at = []; for (let j = Math.floor((q.z - R) / c + n / 2); j <= Math.ceil((q.z + R) / c + n / 2); j++) for (let i = Math.floor((q.x - R) / c + n / 2); i <= Math.ceil((q.x + R) / c + n / 2); i++) { const u = clamp((R - Math.hypot((i - n / 2) * c - q.x, (j - n / 2) * c - q.z)) / (R - r), 0, 1), k = u * u * (3 - 2 * u); at.push([j * n + i, k]); } for (const [i, k] of at) L.h[i] = L.h[i] * (1 - k) + y * k; const t = L.trail[q.k][q.i]; L.places.push({ name: q.id, x: q.x, z: q.z, hidden: 1, tx: t[0], tz: t[1] }); }
 }
 // Where you may walk: from the trail to the fire, and around it.
 export const ways = L => HIDDEN.flatMap(q => { const [a, b] = L.trail[q.k][q.i], d = Math.hypot(q.x - a, q.z - b), o = [[q.x, q.z, 11, q.k]]; for (let s = 0; s < d; s += 4) o.push([a + (q.x - a) * s / d, b + (q.z - b) * s / d, 6.5, q.k]); return o; });

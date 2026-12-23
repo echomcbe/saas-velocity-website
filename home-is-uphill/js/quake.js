@@ -18,7 +18,7 @@ const h3 = (x, y, z) => { let a = x * .1031 % 1, b = y * .1031 % 1, c = z * .103
 export class Quake {
   constructor(S) {
     this.S = S; this.J = S.J; this.g = S.g; const L = this.L = S.J.land, t = L.trail[K], a = t[AT - 2], b = t[AT + 2], l = Math.hypot(b[0] - a[0], b[1] - a[1]); this.o = t[AT]; this.f = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; this.r = [-this.f[1], this.f[0]]; this.yaw = Math.atan2(...this.f); this.on = 0; this.t = 0; this.k = 0; this.open = 0; this.st = 'none'; this.miss = 0; this.held = 0; this.inp = { x: 0, y: 0 }; this.rocks = []; this.said = {};
-    this.u = { uCrack: { value: new T.Vector4(this.o[0], this.o[1], ...this.f) }, uCrackO: { value: 0 } }; const m = S.g.world.groundMat; Object.assign(m.uniforms, this.u); m.fragmentShader = m.fragmentShader.replace('void main() { for', CUT + 'void main() { if (inCrack(vP.xz)) discard; for'); if (!m.fragmentShader.includes('inCrack(vP')) console.warn('quake: no place for the crack');
+    this.u = { uCrack: { value: new T.Vector4(this.o[0], this.o[1], ...this.f) }, uCrackO: { value: 0 } }; const m = S.g.world.groundMat; Object.assign(m.uniforms, this.u); m.fragmentShader = m.fragmentShader.replace('void main() {', CUT + 'void main() { if (inCrack(vP.xz)) discard;'); if (!m.fragmentShader.includes('inCrack(vP')) console.warn('quake: no place for the crack');
     this.group = new T.Group(); this.g.scene.add(this.group); this.walls(); this.stones(); this.snag(); this.pebbles(); this.birds(); this.hooks(); this.set(0);
   }
   get told() { return this.g.save.told.includes('ev-quake'); }

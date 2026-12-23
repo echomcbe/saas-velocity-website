@@ -94,3 +94,9 @@ body:has(#closet.on) #tell, body:has(#stove.on) #tell { visibility: hidden; }
 #closet .sheet > * { flex: none; } #closet .sheet > #rack { flex: 0 1 auto; } @media (max-aspect-ratio: 9/10) and (max-height: 700px) { #closet .sheet { max-height: 60%; } }
 .sheet, .sheet *, .paper { scrollbar-width: thin; scrollbar-color: #5b6b7b transparent; }
 #dry { background: rgba(120, 178, 214, .32); } #dry.hot { background: #ffcf7d; color: #1d232b; }
+
+/* swinging on the vine */
+body.vining #walk .tools2, body.vining #wildt, body.vining #mark { opacity: 0 !important; } body.vining #walk .tools2, body.vining #walk .tools2 * { pointer-events: none !important; }
+#vinebar { position: fixed; z-index: 4; right: max(22px, env(safe-area-inset-right)); bottom: max(28px, env(safe-area-inset-bottom)); display: none; flex-direction: column; align-items: flex-end; gap: 14px; touch-action: none; user-select: none; -webkit-user-select: none; } #vinebar.on { display: flex; } body.held #vinebar { visibility: hidden; }
+#vinebar .lab { display: flex; align-items: center; gap: 12px; padding: 9px 16px; border-radius: 10px; background: rgba(18, 24, 32, .72); color: #fff; font-size: 15px; } #vinebar i { position: relative; display: block; width: min(40vw, 200px); height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .22); overflow: hidden; } #vinebar u { display: block; height: 100%; background: #ffd27a; transform-origin: left; } #vinebar s { position: absolute; left: 50%; top: 0; width: 2px; height: 100%; background: #fff; }
+#vinebar button { min-width: 148px; min-height: 64px; border: 2px solid rgba(255, 255, 255, .55); border-radius: 32px; background: rgba(18, 24, 32, .72); color: #fff; font: inherit; font-size: 18px; touch-action: none; transition: background .12s, color .12s; } #vinebar button.now { background: #ffd27a; color: #1a1408; border-color: #ffd27a; }

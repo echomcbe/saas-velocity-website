@@ -26,6 +26,8 @@ export default {
  ],
   "shorecamp": ["Driftwood Camp", "A tent is snoring. A small person is watching me very closely."
  ],
+  "pine": ["The sunken ring", "One pine, as old as the hill, and something brassy winking right at the top."
+ ],
   "tea": ["Ona's tea house", "Smoke, a kettle, and boots by the door. I could smell the bread from the bend."
  ],
   "ferncamp": ["Fern Camp", "Someone is painting. She has the face of a goat keeper counting."

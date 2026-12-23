@@ -98,6 +98,20 @@ export default {
     "The whole island sways under me. No, that's the tree. That's just the tree."
    ]
   },
+  "wood": {
+   "name": "The old pine",
+   "say": "Climb the old pine",
+   "over": "Above the firs now. From here the forest is a sea, and I've had enough of seas.",
+   "none": "The bell's gone, but the view isn't. I had a second helping.",
+   "got": "It hangs on my pack now. Every step I take, there's a goat in it.",
+   "map": "I can see half the island. I mark every wisp of old smoke on the map.",
+   "teach": {
+    "first": ["Climb with both hands. W A S D reaches with your left, the arrow keys with your right. Let go of the keys to grab.", "Climb with both hands. Push a hand towards a branch and let go to grab it. You can also tap a branch."],
+    "small": "Thin branches cost one stamina. Thick ones give it all back.",
+    "loose": "Grey and dead. It will hold you once, and snap when you let go.",
+    "ledge": "Two thick branches. Put both hands on them to rest and save your place."
+   }
+  },
   "vine": {
    "see": "A vine as thick as my arm hangs over the gorge. The stream's a long way down.",
    "swing": [

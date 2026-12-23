@@ -8,7 +8,7 @@ export const RAFT = {
   wreck: ['In I go. Cold! Cold cold cold.', 'The raft carries on without me. Rude.', 'I come up hat first.', 'I\'ve drunk a good bit of that one.', 'Swim, grab, heave. Back on, like a wet sack.'],
   end: ['Gravel. The raft stops, and my stomach catches up a moment later.', 'I drag it up high and chalk the slate: RAFT FINE. PASSENGER DAMP.', 'I\'ve lost a lot of height. The mountain\'s still there, looking smug. All right. Up.'],
   // on the buttons and signs
-  take: 'Take the raft', again: 'Ride the raft again', holdOn: 'Hold on', space: 'Space', skip: 'Skip the rest', grip: 'Grip', far: 'm to go',
+  name: 'The raft', take: 'Take the raft', again: 'Ride the raft again', holdOn: 'Hold on', space: 'Space', skip: 'Skip the rest', grip: 'Grip', far: 'm to go',
   skipTip: { touch: 'Had enough of this? Tap Skip the rest and you are out at the bottom.', keys: 'Had enough of this? Press E to skip the rest and get out at the bottom.', pad: 'Had enough of this? Press X to skip the rest and get out at the bottom.' },
   pad: { steer: 'Steer with the left stick.', duck: 'Press B to duck.', hold: 'Hold A to grip the rope.' },
   dark: 'It is too dark for the river. Sleep here, and go when it gets light.',

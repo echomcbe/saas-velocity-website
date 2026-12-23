@@ -36,6 +36,8 @@ for x, z, r, t in TEETH:
 h = erode(h.copy(), S, 120000, 26, 5, .45); h = np.where(inl > 60, h * .8 + blur(h, 2.2) * .2, h)
 # --- the cove: a beach of stones under the cliffs
 bx, bz = -345, 268; d = np.hypot((X - bx) * .72, Z - bz - 4); lay = 5.6 - np.clip(Z - 234 + 13 * np.clip(np.abs(X - bx) / 70, 0, 1.6) ** 2 * -1 + 5 * r1, -30, 200) * .105 - np.clip(np.abs(X - bx) - 60, 0, 99) * .02; w = (1 - smooth(54, 78, d)); low = lay; h = h * (1 - w) + low * w; sand = w * smooth(212, 224, Z)
+# the causeway: a tongue of black pillars going down into the sea at the west end of the beach (js/stray/strand.js stands the pillars on it)
+ca = -418 - X; cb = Z - 258 - .3 * ca; cw = 3.45 - .118 * ca - .0034 * cb ** 2 + .22 * r1; h = np.where((ca > -5) & (ca < 60), np.maximum(h, np.where(ca < 0, cw + ca * .5, cw)), h)
 # --- the bar between the halves; the hump in the middle stays dry
 mid = 46 + 9 * np.sin(X * .021 + .6); d = np.abs(Z - mid); bar = .55 - .22 * np.clip(d - 4, 0, 60) + .35 * smooth(60, 98, np.abs(X)) + .1 * r1; hump = 3.9 - (np.hypot((X + 2) * .8, Z - 50) / 15) ** 2 * 3.2; bar = join(bar, hump, 1.2); bar = np.where(np.abs(X) < 150, bar, -99); w = smooth(-9, -4, bar) * smooth(134, 104, np.abs(X)); h = np.where(h < bar, h * (1 - w) + bar * w, h); nk = smooth(9, 4, d) * (np.abs(X) < 96); sand = np.maximum(sand, smooth(26, 8, np.hypot(X * .8, Z - 50)) * .8)
 at = lambda x, z: float(W.read(h, x, z, S))

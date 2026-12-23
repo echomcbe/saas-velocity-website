@@ -5,6 +5,8 @@ import { Meadow } from './meadow.js';
 const A = new URL('../assets/', import.meta.url).href, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), hash = (i, j, k) => { let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(k, 1274126177); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 const WIND = { vHead: 'uniform float uTime, uWind;', vert: 'float hy = max(transformed.y, 0.); vec2 ph = instanceMatrix[3].xz; float gust = sin(uTime * 1.4 + ph.x * .23 + ph.y * .17) * .6 + sin(uTime * 3.3 + ph.x * 1.7 + ph.y) * .25 + .35; transformed.xz += vec2(.9, .35) * gust * hy * hy * uBend * (.4 + uWind);' };
 export class Flora {
+  // Too slow: draw fewer blades.
+  cut = 1; less() { this.cut *= .7; this.meadow.trim(this.cut); }
   constructor(scene, land, q, trees) { if (q.grass) this.meadow = new Meadow(scene, land, q.grass, trees); this.scene = scene; this.land = land; this.q = q; this.R = q.level > 1 ? 34 : q.level ? 26 : 18; this.cell = q.level > 1 ? .62 : q.level ? .78 : 1; this.kinds = {}; this.last = new T.Vector3(1e9, 0, 0); this.flat = []; }
   async load(loader) {
     const g = await loader.loadAsync(A + 'flora.glb'); g.scene.updateMatrixWorld(true); const K = /^(fern|shrub1|shrub2|dandelion|celandine|blue|grassA|grassB)(_\d+)*$/, set = {}; g.scene.traverse(o => { if (!o.isMesh) return; let q = o; while (q && !K.test(q.name || '')) q = q.parent; if (q) (set[q.name.match(K)[1]] || (set[q.name.match(K)[1]] = [])).push(o); });

@@ -7,7 +7,7 @@ Outline: a high back over an open arch, two square ears, the trunk rolled round 
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from earth_a_kit import *
 GLOW = '#4ff0e0'; H = .78
-K = Rock('earth_08'); K.joint = 0.1; K.shade = (.56, .42, .58); b = K.b; B = b.bone
+K = Rock('earth_08'); K.joint = .16; K.shade = (.56, .42, .58); b = K.b; B = b.bone
 eyes_with(iris=(.0, -.04, .70), pupil=(.50, .60), edge=.08)
 # ================================================================ body: a high wall on four towers, open in the middle
 K.S, K.L, K.H = 1.5, .8, H; K.hc = V(0, 1.62, 1.36); hc = K.hc; h = K.h; N_ = [V(0, 1.52, .78), V(0, 1.60, 1.06)]; K.nk = N_; K.nb = N_[0]
@@ -30,7 +30,7 @@ for i in range(0, len(RV) - 1, 2): d_ = unit(RV[min(i + 1, len(RV) - 1)] - RV[ma
 for i in range(1, len(RV) - 3, 2): q_ = 1 - .6 * i / len(RV); wb = .062 * q_ * (1 + .16 * np.sin(i * 2.1)); b.cap('head' if i < 4 else f'trunk{min(7, int(tt[min(59, i + 2)] * 8))}', RV[i] + V(wb, 0, 0), RV[i + 2] + V(.062 * (q_ - 1.2 / len(RV)) * (1 + .16 * np.sin((i + 2) * 2.1)), 0, 0), .014 * q_ * (1 + .3 * np.sin(i * 1.3)), .013 * q_, .012)      # and its raised banks
 RT = cKDTree(catmull(RV, 300)); b.cut('jaw', h(0, -.225, .08), V(.16, .010, .12) * H, .008 * H, rot(-6)); K.my = lambda P: hc[1] - .225 * H + np.tan(np.radians(6)) * (P[:, 2] - hc[2] - .08 * H); K.mz = (.0, .16)      # the mouth lies behind the trunk and never cuts it
 K.freeze(); ED = unit(V(.86, .06, .50)); p, n = K.hit(h(0, .055, .155), ED, .6); EO = (p - hc) / H
-R_ = np.stack([unit(np.cross(V(0, 1, 0), ED)), np.cross(ED, unit(np.cross(V(0, 1, 0), ED))), ED], 1); b.cut('head', h(*(EO + ED * .010)), V(.056, .042, .020) * H, .020 * H, R_); b.ell('head', h(*(EO - ED * .028)), V(.054, .040, .033) * H, .010 * H)
+R_ = np.stack([unit(np.cross(V(0, 1, 0), ED)), np.cross(ED, unit(np.cross(V(0, 1, 0), ED))), ED], 1); b.ell('head', h(*(EO - ED * .026)), V(.080, .066, .036) * H, .024 * H, R_); b.cut('head', h(*(EO + ED * .012)), V(.052, .044, .032) * H, .008 * H, R_); b.ell('head', h(*(EO - ED * .040)), V(.050, .044, .036) * H, .005 * H)      # a low soft rim all round
 EYES['elder'] = [(-1.04, -.10), (-.62, .30), (.0, .46), (.60, .44), (1.08, .20), (.80, -.26), (.28, -.52), (-.26, -.54), (-.76, -.40)]
 K.look('elder', at=tuple(EO - ED * .002), look=tuple(ED), size=.056, top='#6a2a18', low='#ffc860', tilt=0, lid=.014, glow=.5, lash='#2a141c', pupil='#0a0608')
 K.freeze()
@@ -98,7 +98,7 @@ def fall2(P, N, x): c, hm, al, e = fall(P, N, x); k = smooth(PF[-1, 1] - .10, PF
 t = np.linspace(0, 1, 28); PF = np.array([tp + td * .03 + V(0, .10 * a - (tp[1] + .16) * a * a, .30 * a) for a in t])      # and off the tip it falls free, two strands that thin out
 for sx, w_ in ((.0, .040), (.030, .022), (-.028, .020)):
     u = np.linspace(-1, 1, 7); WF = w_ * (.55 + 1.1 * t) * np.clip((1 - t) / .22, 0, 1) ** .5; v = np.array([p + V(1, 0, .2) * w * q + V(sx * a, 0, 0) + V(0, 0, .4) * w * (1 - q * q) for p, w, a in zip(PF, WF, t) for q in u]); f = np.array([z for r_ in range(27) for c_ in range(6) for z in ([r_ * 7 + c_, r_ * 7 + c_ + 1, (r_ + 1) * 7 + c_], [r_ * 7 + c_ + 1, (r_ + 1) * 7 + c_ + 1, (r_ + 1) * 7 + c_])]); K.glass(np.vstack([v, v - V(0, 0, .004)]), np.vstack([f, f[:, ::-1] + len(v)]), np.tile(1 - np.abs(u), 56), fall2, 'trunk7', hard=False)
-gf = np.random.default_rng(6)
+print('RV', [((q - hc) / H).round(3).tolist() for q in RV[:6]]); gf = np.random.default_rng(6)
 def foam(P, N, x): g = noise3(P, 50., 2) - .5; c = ramp(['#8fd8e0', '#e8ffff', '#ffffff'], np.clip(.55 + .4 * N[:, 1] + g, 0, 1)); return c, .004 * g, np.full(len(P), .5), c * .10
 for i in range(24): a = i * 2.4; q_ = .10 * np.sqrt((i + .5) / 24); v_, f_ = ek.blob(np.random.default_rng(300 + i), 1); K.put(v_ / np.linalg.norm(v_, axis=1).mean() * gf.uniform(.012, .030) * V(1.3, .55, 1.3) + PF[-1] + V(np.cos(a) * q_ * 1.2, .03 + .05 * (1 - q_ / .1), np.sin(a) * q_), f_, .5, foam, 'trunk7', hard=False)      # foam where it lands
 for i in range(9):      # the spring: a small basin of rocks, open where the water leaves

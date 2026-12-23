@@ -46,6 +46,13 @@ def _locks(_c=[]):
     return _c[0]
 class Rock(Beast):
     def __init__(s, name): super().__init__(name); s.STONE, s.GL = [], []; s.nid = 0
+    _jw = .022
+    @property
+    def joint(s): return s._jw
+    @joint.setter
+    def joint(s, w):
+        # A giant: the skin passes softly from bone to bone, and slopes are read from the exact distance (the fast one works in cells, gives single wrong directions there, and belly colour lands on the hip).
+        s._jw = w; forge.field = lambda A, P, cell=.045: forge._field_all(A, np.ascontiguousarray(P, np.float64))
     # ------------------------------------------------------------ painting
     def _hard(s, k, P, sv, N, ed):
         if k != 7: return super()._hard(k, P, sv, N, ed)
@@ -199,7 +206,7 @@ class Rock(Beast):
             def write(path, bones, parts, **q):
                 W0(path, bones, parts + [s._glass(bones)], **q); d = open(path, 'rb').read(); n = struct.unpack('<I', d[12:16])[0]; J = json.loads(d[20:20 + n]); [(m.update(alphaMode='BLEND'), m.pop('alphaCutoff', None)) for m in J['materials'] if m['name'] == 'water']; j = json.dumps(J, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); d = d[:8] + struct.pack('<I', 12 + 8 + len(j) + len(d) - 20 - n) + struct.pack('<I', len(j)) + b'JSON' + j + d[20 + n:]; open(path, 'wb').write(d)
             kit.write_glb = write
-        skin0 = kit.skin; jw = getattr(s, 'joint', .022)      # jw: how wide the skin passes from bone to bone, in metres (giants need more; as in leaf_a_kit)
+        skin0 = kit.skin; jw = s.joint      # jw: how wide the skin passes from bone to bone, in metres (giants need more; as in leaf_a_kit)
         def skin(A, P, nb, side):
             W = skin0(A, P, nb, side)
             if jw <= .022: return W

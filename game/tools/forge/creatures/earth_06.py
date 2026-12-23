@@ -7,7 +7,7 @@ Outline: a wide flat stone below, a tall narrow blade of rock above, a line of l
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from earth_a_kit import *
 GLOW = '#8fffd0'; H = .67
-K = Rock('earth_06'); K.joint = 0.09; K.shade = (.50, .50, .62); b = K.b; B = b.bone
+K = Rock('earth_06'); K.joint = .16; K.shade = (.50, .50, .62); b = K.b; B = b.bone
 eyes_with(iris=(.0, .0, .74), pupil=(.36, .44), edge=.05)
 # ================================================================ body: a wide low vault on four towers of legs, the neck stretched out like a pointing hand
 S_ = .62; K.S, K.L, K.H = S_, .78, H; K.hc = V(0, .64, 1.74); hc = K.hc; h = K.h; N_ = [V(0, .56, .84), V(0, .52, 1.10), V(0, .56, 1.36)]; K.nk = N_; K.nb = N_[0]

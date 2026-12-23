@@ -51,7 +51,11 @@ void main() { float hd = hullD(vP); if (hd < 0.) discard; vec3 V = cameraPositio
 #endif
  float st = uSt.x, wet = uSt.y; vec2 wd = uWd, wp = vec2(-wd.y, wd.x); vec2 lq = vec2(dot(q, wd), dot(q, wp));
  // small wind waves
- float gu = texture2D(uSea, q / 210. + uTime * .004).b; vec2 s = rip(q, vec2(.80, -.60), 2.7, .72) * .085 * exp(-d * .045) + rip(q, vec2(.94, .34), 7.3, 1.2) * .078 * exp(-d * .014) + rip(q, vec2(.87, -.49), 23., 2.2) * .066 * exp(-d * .0045) + rip(q, vec2(.97, .24), 83., 4.2) * .044 * exp(-d * .0011); s *= mix(.85, 1.35, st) * (.45 + gu); 
+ float gu = texture2D(uSea, q / 210. + uTime * .004).b; vec2 s = rip(q, vec2(.80, -.60), 2.7, .72) * .085 * exp(-d * .045) + rip(q, vec2(.94, .34), 7.3, 1.2) * .078 * exp(-d * .014) + rip(q, vec2(.87, -.49), 23., 2.2) * .066 * exp(-d * .0045) + rip(q, vec2(.97, .24), 83., 4.2) * .044 * exp(-d * .0011); 
+#ifndef SOFT
+ if (d < 14.) s += rip(q, vec2(.91, .42), .83, .42) * .07 * smoothstep(14., 1., d);
+#endif
+ s *= mix(.85, 1.35, st) * (.45 + gu); 
 #ifndef SOFT
  if (wet > .05 && d < 16.) s += (ring(q * 2.3) + ring(q * 3.7 + 5.)) * .55 * wet * smoothstep(16., 4., d);
 #endif
@@ -62,7 +66,7 @@ void main() { float hd = hullD(vP); if (hd < 0.) discard; vec3 V = cameraPositio
  cov = clamp(cov, 0., 1.25); float lace = f1.r * .62 + f2.r * .38; float foam = smoothstep(1.02 - cov, 1.28 - cov, lace + .12 * f2.g) * (.55 + .45 * smoothstep(.3, 1., cov)); foam = mix(foam, cov * .42, smoothstep(26., 190., d)); foam = clamp(foam * smoothstep(.1, .34, cov), 0., 1.);
  // light
  vec3 r = reflect(-V, n); r.y = abs(r.y) + .015; float fr = .02 + .98 * pow(1. - nv, 5.) * .82; fr = mix(fr, max(fr, .34), smoothstep(14., 90., d)); vec3 refl = low(normalize(r)); vec3 amb = low(vec3(0., 1., 0.)) * .6 + low(vec3(n.x, .25, n.z)) * .4; vec3 body = vec3(.018, .062, .068) * amb * 1.5;
- vec3 L = uSun; float bl = max(dot(V, -normalize(vec3(L.x, L.y * .3, L.z))), 0.), hgt = clamp((vP.y - uSt.z) / uSt.w, 0., 1.6); float thin = clamp(hgt * hgt * .55 * (1. - .7 * step(3., uRg.w)) + pow(lip, 3.) * step(3., uRg.w) * 1.7, 0., 1.9); float side = pow(max(dot(n, V), 0.), .8); body += (uSunCol * (.12 + bl * bl * bl * 1.6) * vec3(.022, .235, .17) + low(vec3(-V.x, .2, -V.z)) * vec3(.025, .15, .12)) * thin * side * .27 * (.75 + .5 * gu);
+ vec3 L = uSun; float bl = max(dot(V, -normalize(vec3(L.x, L.y * .3, L.z))), 0.), hgt = clamp((vP.y - uSt.z) / uSt.w, 0., 1.6); float thin = clamp(hgt * hgt * .55 * (1. - .7 * step(3., uRg.w)) + pow(lip, 3.) * step(3., uRg.w) * 1.7, 0., 1.9); float side = pow(max(dot(n, V), 0.), .8); body += (uSunCol * (.12 + bl * bl * bl * 1.1) * vec3(.026, .165, .135) + low(vec3(-V.x, .2, -V.z)) * vec3(.025, .15, .12)) * thin * side * .27 * (.75 + .5 * gu);
  vec3 H = normalize(V + L); float rg = mix(.16, .3, clamp(d * .004, 0., 1.)), a2 = rg * rg, nh = max(dot(n, H), 0.), dn = nh * nh * (a2 - 1.) + 1.; vec3 gl = uSunCol * min(a2 / (3.14159 * dn * dn) * (.02 + .98 * pow(1. - clamp(dot(V, H), 0., 1.), 5.)) * .5, 7. - 5.4 * st) * smoothstep(-.02, .06, L.y);
  vec3 lv = uLamp - vP; float l2 = dot(lv, lv); lv /= sqrt(l2 + 1e-4); vec3 lh = normalize(lv + V); float ln = max(dot(n, lh), 0.); vec3 lc = uLampC / (l2 + .6), lcg = uLampG / (l2 + .6); float ls2 = pow(ln, 90.) * 7. * (.04 + .96 * pow(1. - clamp(dot(V, lh), 0., 1.), 5.)); 
  vec3 col = mix(body, refl, fr) + gl + (lc + lcg) * (ls2 + max(dot(n, lv), 0.) * vec3(.012, .03, .028)); vec3 fc = vec3(.74, .78, .78) * (amb * 1.05 + uSunCol * max(dot(n, L) * .7 + .3, 0.) * .42 + lc * (max(dot(n, lv), 0.) * .7 + .1) * .32 + lcg * .12); fc = fc * (.72 + .28 * f2.g) + body * .55 * step(3., uRg.w); col = mix(col, fc, foam);

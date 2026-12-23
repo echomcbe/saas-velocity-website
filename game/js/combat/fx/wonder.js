@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { SKYLIB, SKIES } from './wonder_sky.js';
 import { Pool, material, U } from './gpu.js';
 import { T } from './atlas.js';
-import { pal, CLASSES } from './palette.js';
+import { ownPal, pal, CLASSES } from './palette.js';
 import { Powers } from './power.js';
 
 const LIVE = new Set(), DUSK = { value: 0 }, SOFT = { mist: 1, smoke: 1, light: 1 };
@@ -47,7 +47,7 @@ function orbits(tpl) {
   for (const [p, l] of by) { const P = l.map((o) => o.position.clone()), mid = new THREE.Vector3(); for (const a of P) mid.add(a); mid.divideScalar(P.length); let ax = null; if (P.length > 2) { ax = new THREE.Vector3(); for (let i = 0; i < P.length; i++) ax.add(v.subVectors(P[i], mid).cross(w.subVectors(P[(i + 1) % P.length], mid)).clone()); if (ax.length() < 1e-6) ax.set(0, 1, 0); ax.normalize(); } out.push({ parent: p.name, names: l.map((o) => o.name), mid, ax }); } return (tpl.userData.orbits = out);
 }
 export function attachWonder(info, root, tpl, cls = 'light') {
-  if (!root || !info?.materials || info.far) return null; let W = null; tpl.traverse((o) => { W ||= o.userData?.wonder; }); const P = pal(cls), size = W?.size || Math.max(info.height, info.length), own = W?.colors && !info.placeholder, V = info.rec?.variant || info.variant;
+  if (!root || !info?.materials || info.far) return null; let W = null; tpl.traverse((o) => { W ||= o.userData?.wonder; }); const P = ownPal(info.id) || pal(cls), size = W?.size || Math.max(info.height, info.length), own = W?.colors && !info.placeholder, V = info.rec?.variant || info.variant;
   const col = (i, d) => { c.set(own && !V ? W.colors[i] : '#000'); return own && !V ? new THREE.Vector3(c.r, c.g, c.b) : new THREE.Vector3(...d); }, A = col(0, P.deep), B = col(1, P.main), C = col(2, P.hot); if (V?.tones) [A, B, C].forEach((q, i) => { c.set(V.tones[i]); q.set(c.r, c.g, c.b); }); if (V?.glow) { c.set(V.glow); C.set(c.r, c.g, c.b).lerp(w.set(1, 1, 1), 0.25); }
   const bones = info.meshes[0].skeleton.bones, bone = (n) => bones.find((b) => b.name === n), h = W?.heart, H = (h && bone(h[0])) || bone('chest') || bone('spine') || bones[0], off = h && H.name === h[0] ? new THREE.Vector3(h[1], h[2], h[3]) : new THREE.Vector3(), seed = hash(info.id) * 40; root.updateWorldMatrix(true, true);
   const rest = v.copy(off).applyMatrix4(H.matrixWorld).applyMatrix4(m4.copy(root.matrixWorld).invert()).clone();
@@ -69,13 +69,13 @@ export function attachWonder(info, root, tpl, cls = 'light') {
 const KINDS = ['blossoms', 'leaves', 'frost', 'embers', 'ripples', 'light', 'stars', 'dust', 'bubbles', 'sparks', 'shadow', 'mist', 'cracks', 'swirl', 'puddle'];
 const TVS = /* glsl */`
 attribute vec4 i0,i1,i2,i3; // centre birth | slope x z radius life | colour kind | colour2 seed
-varying vec2 vP; varying vec4 vA,vB; varying vec2 vT;
-void main(){ float age=uT-i0.w,u=age/i1.w; if(age<0.||u>=1.){ gl_Position=GONE; return; } vP=position.xy; vec2 d=position.xy*i1.z; vec4 mv=viewMatrix*vec4(i0.x+d.x,i0.y+dot(d,i1.xy)+.035,i0.z+d.y,1.); mv.xyz*=1.-.010/max(1.,1.+length(mv.xyz)*.05); gl_Position=projectionMatrix*mv; vA=i2; vB=i3; vT=vec2(u,age); }`;
+varying vec2 vP,vLow; varying vec4 vA,vB; varying vec2 vT;
+void main(){ float age=uT-i0.w,u=age/i1.w; if(age<0.||u>=1.){ gl_Position=GONE; return; } vP=position.xy; vec2 d=position.xy*i1.z; vec4 mv=viewMatrix*vec4(i0.x+d.x,i0.y+dot(d,i1.xy)+.035,i0.z+d.y,1.); mv.xyz*=1.-.010/max(1.,1.+length(mv.xyz)*.05); gl_Position=projectionMatrix*mv; vA=i2; vB=i3; vT=vec2(u,age); vLow=gl_Position.yw; }`;
 const TFS = /* glsl */`
 float back(float x){ float y=clamp(x,0.,1.)-1.; return 1.+y*y*(2.9*y+1.9); }
 float outc(float x){ x=1.-clamp(x,0.,1.); return 1.-x*x*x; }
-varying vec2 vP; varying vec4 vA,vB; varying vec2 vT;
-void main(){ float r=length(vP); if(r>1.) discard; int k=int(vA.w+.5); float u=vT.x,t=vT.y,sd=vB.w; float out_=smoothstep(1.,.45,u); vec3 A=vA.rgb,B=vB.rgb,c=A; float a=0.,add=0.; vec2 p=rot(sd*6.283)*vP;
+varying vec2 vP,vLow; varying vec4 vA,vB; varying vec2 vT;
+void main(){ float r=length(vP); if(r>1.) discard; int k=int(vA.w+.5); float u=vT.x,t=vT.y,sd=vB.w; float out_=smoothstep(1.,.45,u)*mix(.22,1.,smoothstep(-.98,-.52,vLow.x/max(vLow.y,.001))); vec3 A=vA.rgb,B=vB.rgb,c=A; float a=0.,add=0.; vec2 p=rot(sd*6.283)*vP;
   if(k<=1||k==6){ for(int i=0;i<5;i++){ float f=float(i),h=h1(f*3.1+sd*17.),g=h1(f*7.7+sd*5.); if(i==4&&h<.5) break; float an=f*2.4+h; vec2 o=vec2(cos(an),sin(an))*(.18+.52*g); float open=back(clamp((t-f*.07)*3.2,0.,1.)); vec2 q=rot(h*6.28)*(p-o); float R=(.17+.09*h)*open; if(R<.01) continue; float l=length(q)/R;
       if(k==0){ float an5=atan(q.y,q.x); float pe=.62+.38*abs(cos(an5*2.5)); float s=smoothstep(pe,pe-.12,l); c=mix(c,mix(A,B,.25+.75*l),s); c=mix(c,vec3(1.,.72,.28),smoothstep(.30,.20,l)); a=max(a,s); }
       else if(k==1){ q/=R; float w_=.42*(1.-q.x*q.x); float s=smoothstep(.0,.08,w_-abs(q.y)); c=mix(c,mix(A,B,.3+.6*step(0.,q.y))*(.75+.4*smoothstep(.05,.0,abs(q.y))),s); a=max(a,s); }
@@ -152,17 +152,28 @@ export class Wonders {
     const st = Math.max(S.info.stage || 3, o?.form || 0), aw = st > 4 ? 1 : st > 3 ? 0.6 : 0, mood = S.mood; if (aw && o && !c && (S.over = (S.over || 0) - dt) < 0) { S.over = 1.7 - aw + Math.random() * 0.3; if (mood !== 'sleep' && mood !== 'faint') this.answer(S, o, 0.4, true, 2); } // awakened: the ground answers all the time
     const still = mood === 'faint' ? 0 : mood === 'sleep' ? 0.35 : mood === 'hurt' ? 0.55 + 0.25 * Math.sin(t * 19) * Math.sin(t * 5.3) : 0.8, up = S.leave ? 0 : Math.max(still, Math.min(1, sw * 1.6)) * Math.max(0, 1 - 2 * Math.max(S.gone, S.lit)); S.show += (up - S.show) * Math.min(1, dt * (sw > 0.1 ? 14 : 3)); S.lift += ((mood === 'angry' ? 0.22 + 0.08 * Math.sin(t * 4) : 0) + aw * 0.4 - S.lift) * Math.min(1, dt * 3);
     if (S.leave && S.show < 0.02) { this.powers.free(S.slot); S.slot = -1; S.leave = false; return; }
-    const R = Math.min(1.5, (S.src ? S.src.r * sc : Math.max(0.18 * S.size, Math.min(0.34 * S.size, S.info.radius * 1.4)) * sc * (c && !S.src ? 1 - 0.5 * go : 1)) * (GROWN[st] || 1)), B = S.u.uWB.value, C = S.u.uWC.value; TA[0] = B.x * 1.1; TA[1] = B.y * 1.1; TA[2] = B.z * 1.1; TB[0] = C.x * 1.15; TB[1] = C.y * 1.15; TB[2] = C.z * 1.15;
+    const R = Math.min(1.5, (S.src ? S.src.r * sc : Math.max(0.18 * S.size, Math.min(0.34 * S.size, S.info.radius * 1.4)) * sc * (c && !S.src ? 1 - 0.5 * go : 1)) * (GROWN[st] || 1)), B = S.u.uWB.value, C = S.u.uWC.value; TA[0] = B.x * 1.1; TA[1] = B.y * 1.1; TA[2] = B.z * 1.1; TB[0] = C.x * 1.15; TB[1] = C.y * 1.15; TB[2] = C.z * 1.15; if (S.tone === undefined) S.tone = ownPal(S.info.id); if (S.tone) for (let i = 0; i < 3; i++) { TA[i] = S.tone.acc[i] * 1.1; TB[i] = S.tone.hot[i] * 1.2; }
     this.powers.set(S.slot, p1, R, S.vel, Math.max(0, CLASSES.indexOf(S.cls)), S.show, Math.max(sw, S.lift), S.seed % 7, o && o.medium !== 'air' ? o.pos.y - 0.02 : -1e4, TA, TB, aw, fl);
+  }
+  /** dark creatures: living shadow runs off paws, mane, tail and wing tips like ink in water. Calm a little, much more before a strike, always when awakened */
+  shadow(S, o, dt, far, sc) {
+    if (S.mood === 'faint' || S.gone > 0.4 || S.lit > 0.4) return; const f = this.fx, c = S.charge, st = Math.max(S.info.stage || 3, o?.form || 0), aw = st > 4 ? 1 : st > 3 ? 0.5 : 0, k = (S.kit ||= f.kitOf(S.info.id, S.cls) || f.kits[S.cls]), go = c ? Math.min(1, (f.time - c.t0) / c.T) : 0;
+    if (!S.tips) { const B = S.info.meshes[0].skeleton.bones.filter((b) => b.isBone); S.tips = B.filter((b) => !b.children.some((q) => q.isBone) && !/jaw|head|eye|lid|tongue|perch/i.test(b.name)); S.mane = B.filter((b) => /^(neck|chest|spine|tail0)/.test(b.name)); if (!S.tips.length) S.tips = B.slice(-3); }
+    const rate = (S.mood === 'sleep' ? 1.2 : c ? 14 + 26 * go : 4.6 + 9 * aw + (S.mood === 'angry' ? 3 : 0)) * (far > 14 ? 0.5 : 1) * (this.low ? 0.6 : 1); S.ink = Math.min(3, (S.ink || 0) + dt * rate); const big = 1 + 0.55 * go + 0.4 * aw, R = S.info.radius * sc, H = S.size * sc;
+    while (S.ink >= 1 && (c || this.ink >= 1)) { S.ink--; this.ink--; const up = Math.random() < (c || aw ? 0.45 : 0.25) && S.mane.length, L = up ? S.mane : S.tips, b = L[(Math.random() * L.length) | 0]; p1.setFromMatrixPosition(b.matrixWorld); if (!Number.isFinite(p1.x)) return; w.setFromMatrixColumn(S.root.matrixWorld, 2).normalize(); const l = H * (0.20 + 0.15 * Math.random()) * big, sp = Math.min(1, S.vel.length() * 0.2);
+      if (up) p1.y += H * 0.10; else p1.addScaledVector(w, -H * 0.02); const a = Math.random() * 6.28, sx = Math.cos(a) * 0.45, sz = Math.sin(a) * 0.45; p2.copy(p1); p2.x += (sx - w.x * (0.5 + sp)) * l; p2.y += l * (up ? 0.9 : 0.55 + 0.5 * go); p2.z += (sz - w.z * (0.5 + sp)) * l; v.copy(p1).lerp(p2, 0.33); v.x += sz * l * 0.85; v.z -= sx * l * 0.85; p3.copy(p1).lerp(p2, 0.7); p3.x -= sz * l * 0.8; p3.z += sx * l * 0.8;
+      f.strands.curve({ ...k.line, taper: 1, grow: 0.45, tail: 0.45, amp: 0, alpha: 0.92 }, p1, v, p3, p2, 0.95 + 0.4 * Math.random(), 0, 1, H * (0.022 + 0.012 * Math.random()) * big); }
+    if ((c && !c.pool) || (aw > 0.6 && (S.pool = (S.pool || 0) - dt) < 0)) { if (c) c.pool = true; S.pool = 0.9; w.setFromMatrixPosition(S.root.matrixWorld); if (o?.medium !== 'air' && far < 26) f.decals.add(28, w.x, w.y, w.z, R * 0.8, R * (c ? 2.6 : 2.1) + 0.3, c ? c.T + 0.5 : 1.7, { a: k.c('main', 0.8), b: k.c('hot', 0.9), alpha: c ? 0.8 : 0.42, grow: 0.3, fadeIn: 0.3, fadeOut: 0.6 }); }
   }
   glint(S, sc) { const C = S.u.uWC.value; this.fx.sprites.spray({ tile: T.glint, life: [0.2, 0.2], size: [1, 1], grow: 0.3, a: [C.x * 2.2 + 0.4, C.y * 2.2 + 0.4, C.z * 2.2 + 0.4], b: [2.4, 2.4, 2.4], add: 1, fade: 0.02, over: 0 }, S.at.x, S.at.y, S.at.z, 1, Math.min(3, Math.max(0.9, S.size * sc * 0.42))); }
   update(dt) {
     const g = this.fx.g, h = g.world?.hour ?? 12, day = Math.min(1, Math.max(0, (h - 5.6) / 1.6)) * Math.min(1, Math.max(0, (19.6 - h) / 1.8)); DUSK.value = (1 - day) * 0.85 + 0.10; if (g.camera) this.cam.setFromMatrixPosition(g.camera.matrixWorld);
-    if (--this.tick < 0) { this.tick = 12; this.who.clear(); for (const o of g.creatures?.list || []) if (o.view?.info) this.who.set(o.view.info, o); } const most = this.low ? 14 : 30; this.steps = Math.min(4, this.steps + dt * (this.low ? 5 : 10)); this.puffs = Math.min(6, this.puffs + dt * most * this.fx.density); const now = performance.now() / 1000; if (this.tick === 12 || this.tick === 6) this.choose();
+    if (--this.tick < 0) { this.tick = 12; this.who.clear(); for (const o of g.creatures?.list || []) if (o.view?.info) this.who.set(o.view.info, o); } const most = this.low ? 14 : 30; this.steps = Math.min(4, this.steps + dt * (this.low ? 5 : 10)); this.puffs = Math.min(6, this.puffs + dt * most * this.fx.density); this.ink = Math.min(6, (this.ink || 0) + dt * (this.low ? 14 : 30)); const now = performance.now() / 1000; if (this.tick === 12 || this.tick === 6) this.choose();
     for (const S of this.powers.who) if (S) { if (!LIVE.has(S) || !S.root.parent) { this.powers.free(S.slot); S.slot = -1; } else this.power(S, dt, this.who.get(S.info)); }
     for (const S of LIVE) {
       if (S.charge && S.slot < 0 && this.fx.time - S.charge.t0 > S.charge.T + 0.3) S.charge = null; if (now - S.seen > 0.5) { S.foot = null; continue; } const o = this.who.get(S.info); S.rim = o ? DUSK.value : 0.1; if (!S.hold && o) S.mood = o.alive === false || o.hp <= 0 ? 'faint' : o.view.loop === 'sleep' ? 'sleep' : o.hp < o.maxHp * 0.3 ? 'hurt' : o.brain || o.anger > 0.5 || o.view.shine > 0.4 ? 'angry' : 'calm';
       w.setFromMatrixPosition(S.root.matrixWorld); const far = w.distanceTo(this.cam), sc = S.root.matrixWorld.getMaxScaleOnAxis(); if (far > 45 || !S.root.parent) continue;
+      if (S.cls === 'dark' && far < 26) this.shadow(S, o, dt, far, sc);
       if (S.W?.into && S.spots.length && far < 28 && (S.next -= dt) < 0) { const hot = S.mood === 'angry' ? 2.2 : S.mood === 'sleep' ? 0.35 : 1; S.next = (0.32 + Math.random() * 0.34) / hot * (far > 14 ? 1.7 : 1); if (this.puffs >= 1 && S.mood !== 'faint') { this.puffs -= 1; const s = S.spots[(Math.random() * S.spots.length) | 0]; v.copy(s[1]).applyMatrix4(s[0].matrixWorld); this.fx.sprites.spray(this.preset(S), v.x, v.y, v.z, 1, sc, null, S.size * sc * 0.02); } }
       if (!o || o.worn && !o.pos) continue; const kind = S.W?.trace || LEAVE[S.cls]; if (kind === 'none' || far > 32) continue; const step = Math.max(0.7, S.size * sc * 0.42); if (!S.foot) { S.foot = w.clone(); continue; }
       if (S.foot.distanceToSquared(w) < step * step) continue; const side = (S.side = -(S.side || 1)), dx = w.x - S.foot.x, dz = w.z - S.foot.z, L = Math.hypot(dx, dz) || 1; S.foot.copy(w); if (L > step * 4 || this.steps < 1 || o.medium === 'air') continue; const x = w.x - dz / L * side * S.info.radius * sc * 0.45, z = w.z + dx / L * side * S.info.radius * sc * 0.45, y = this.fx.floorAt(x, w.y, z); if (Math.abs(y - w.y) > 0.7) continue; this.steps -= 1; const wet = (g.world.waterAt?.(x, z) ?? -1e9) >= y - 0.02, r = Math.min(1.5, Math.max(0.28, S.size * sc * 0.17)), n = wet ? 'ripples' : kind, B = S.u.uWB.value, C = S.u.uWC.value; this.traces.add(KINDS.indexOf(n), x, y, z, n === 'ripples' ? r * 1.5 : r, LAST[n] * (this.low ? 0.7 : 1), B, C);
@@ -170,5 +181,5 @@ export class Wonders {
   }
   dispose() { this.traces.dispose(); this.powers.dispose(); for (const S of LIVE) S.slot = -1; }
 }
-const p1 = new THREE.Vector3(), p2 = new THREE.Vector3(), TA = [0, 0, 0], TB = [0, 0, 0];
+const p1 = new THREE.Vector3(), p2 = new THREE.Vector3(), p3 = new THREE.Vector3(), TA = [0, 0, 0], TB = [0, 0, 0];
 export const living = () => LIVE;

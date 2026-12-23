@@ -6,7 +6,9 @@ Real animal: the hairless sphynx: lean muscle, ribs, shoulder blades and folded 
 through them). From life: the tall statue sit with folded haunches, the neck folds (gilded, like the striped cloth of a sphinx), the slit night eyes.
 Ring: twelve hours. Eleven float in a halo round head and shoulders, biggest at midnight; the gap below is hers, she is the twelfth.
 Shape motif: the lotus petal / almond. Big: ears. Medium: hours, collar petals, painted wing. Small: eyes, spine row, gem setting, claws.
-Colour: 60 midnight violet (dark back, warm mauve belly), 30 old gold (gilded skin and horn, never chrome), 10 cyan moonlight, the only glow."""
+Colour: 60 midnight violet (dark back, warm mauve belly), 30 old gold (gilded skin and horn, never chrome), 10 cyan moonlight, the only glow.
+Power: the third eye on her forehead; it opens, the lotus of the twelve hours lights up on the ground under her, and gold dust and small temple things forget their
+weight (Third Eye: the gem opens like an eye and draws a thin cyan line)."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
 import kit
@@ -55,7 +57,7 @@ GLOW = '#7a5ad0'
 K = Beast('magic_01'); b = K.b; B = b.bone; H = K.H = 1.06
 GOLD = '#e3a23a'
 K.pal('petal', ['#8f5419', '#d08f2e', '#efbd55'], rim='#ffe09a', rib='#8a5015', rough=.60); K.pal('lapis', ['#1d1450', '#2b1f6e', '#43339a'], rim='#e6ae48', rimw=.24, rough=.60)
-K.pal('seed', ['#9a5c1e', '#dfa038', '#f6cf74'], rough=.60); K.pal('bud', ['#4a3580', '#b57a2a', '#e8ae48', '#ffdc8e'], rough=.58); K.pal('hour', ['#a8661f', '#e2a43a', '#ffdc86', '#e2a43a', '#a8661f'], rough=.50); K.pal('hoop', ['#a8661f', '#ecb046', '#fbd880', '#ecb046', '#a8661f'], rough=.50); K.pal('gem', ['#0b7fa8', '#26d3e8', '#bffcff'], glow=(.35, .9), rough=.3); K.pal('star', ['#1897c4', '#4fdcee', '#c4fbff'], glow=(.30, .62), rough=.4); K.pal('claw', ['#8f5419', '#e8ab42', '#ffeab8']); K.pal('whisk', ['#cdb6e6', '#efe4fa'], rough=.6)
+K.pal('seed', ['#9a5c1e', '#dfa038', '#f6cf74'], rough=.60); K.pal('bud', ['#4a3580', '#b57a2a', '#e8ae48', '#ffdc8e'], rough=.58); K.pal('hour', ['#a8661f', '#e2a43a', '#ffdc86', '#e2a43a', '#a8661f'], rough=.50); K.pal('hoop', ['#a8661f', '#ecb046', '#fbd880', '#ecb046', '#a8661f'], rough=.50); K.pal('gem', ['#12a0cc', '#3fe4f4', '#e2ffff'], glow=(.75, 1.), rough=.3); K.pal('lumen', ['#38d8f0', '#a8f8ff'], glow=.95, rough=.4); K.pal('glim', ['#f0b040', '#ffe6a0'], glow=.75, rough=.45); K.pal('star', ['#1897c4', '#4fdcee', '#c4fbff'], glow=(.30, .62), rough=.4); K.pal('claw', ['#8f5419', '#e8ab42', '#ffeab8']); K.pal('whisk', ['#cdb6e6', '#efe4fa'], rough=.6)
 
 # ------------------------------------------------------------------ skeleton (standing) and lean muscles
 HIP, SPI, CHE = V(0, 1.02, -.46), V(0, 1.04, -.10), V(0, 1.00, .22)
@@ -124,7 +126,7 @@ on_eye = lambda x, y: h(*EA) + (np.multiply.outer(x, eu) + np.multiply.outer(y, 
 for pts, off, rad in ((ALM[:5], .085, [.0020, .0065, .0105, .0110, .0095, .0060, .0020]), ([ALM[4], *ALM[5:], ALM[0]], .115, [.0018, .0040, .0055, .0058, .0050, .0035, .0018])):  # lids: thin at the corners, full in the middle
     C = catmull(np.c_[np.array(pts), np.zeros(len(pts))], 17)[:, :2]; T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); C = C + np.c_[-T[:, 1], T[:, 0]] * off; Lp = on_eye(C[:, 0], C[:, 1]); rr = np.interp(np.linspace(0, 1, 17), np.linspace(0, 1, 7), rad) * H
     for i in range(16): b.cap('head', Lp[i] - ed * rr[i] * .25, Lp[i + 1] - ed * rr[i + 1] * .25, rr[i], rr[i + 1], .007 * H)
-K.decal(tuple(EA), EL, EZ, ALM, tilt=ET, lid=0, paint=dict(top='#0a6f9e', low='#74fbef', pupil='#0a0620', lash='#0b0620', slit=.17, tall=.58, iris=(.06, .00, .62), edge=.13, glow=.62))
+K.decal(tuple(EA), EL, EZ, ALM, tilt=ET, lid=0, paint=dict(top='#0a6f9e', low='#74fbef', pupil='#0a0620', lash='#0b0620', slit=.17, tall=.58, iris=(.06, .00, .62), edge=.13, glow=.88))
 def ec(x, y): q = EA + (eu * x + ev * y) * EZ; return float(np.degrees(np.arctan2(q[0], q[2] - .05))), float(q[1])  # eye coordinates to head angle and height
 def seat_eyes(iris, one, S=512, base=K._eyes):
     """Lay the eye picture on the bare eyeball, so its outline and pupil stay true; the sculpted lids overlap it."""
@@ -266,6 +268,26 @@ for i in range(6):
 put('hours', rot(0, np.degrees(aim_), 0)); q_ = np.linspace(0, 2.62, 80); RP = np.vstack([HC + hu * np.cos(x) * (RH + .02) + V(np.sin(x) * sg, 0, 0) * (RH + .02) for x in q_ for sg in (1, -1)]).reshape(-1, 3); RW = where('hours') + (RP - HC) @ world('hours').T
 for n in ('head', 'chest'): d_ = field(K.base, AT[n] + (RW - where(n)) @ world(n)) - .035; d_ = d_ if n == 'chest' else d_[RW[:, 1] > where('head')[1] + .05]; print('halo clears', n, round(float(d_.min()), 3))
 for i, (j, r0, r1) in enumerate(((27, .086, .0120), (32, .073, .0106), (37, .061, .0093))): T = unit(TC[j + 1] - TC[j - 1]); B(f'ring{i}', f'tail{j // 4}', TC[j]); K.ringof(TC[j], r0, r1, 'hoop', f'ring{i}', axis=T, a0=-90, a1=270, thick=[.30, 1., .30], n=48)
+# ------------------------------------------------------------------ her power: the lotus of the hours lies as light under her; dust and small temple things float
+LC = V(0, .006, -.10); B('ring3', 'root', LC); B('veil0', 'root', V(0, .3, -.05)); on_g = lambda a, r_: LC + V(np.sin(a), 0, np.cos(a)) * r_
+def strip(P, th, pal, bone, closed=False, seg_=5):
+    """A thin line of light, thinner towards its ends."""
+    P = np.asarray(P, float); m = len(P); T = unit3(np.roll(P, -1, 0) - np.roll(P, 1, 0)) if closed else unit3(np.gradient(P, axis=0)); U = np.tile(V(0, 1, 0), (m, 1)); W_ = np.cross(T, U); q = np.arange(seg_) / seg_ * 2 * np.pi; k = np.ones(m) if closed else 1 - .75 * np.abs(np.linspace(-1, 1, m)) ** 4
+    v = (P[:, None] + (U[:, None] * np.cos(q)[None, :, None] * .6 + W_[:, None] * np.sin(q)[None, :, None]) * (th * k)[:, None, None]).reshape(-1, 3); f = np.array([z for i in range(m if closed else m - 1) for j in range(seg_) for z in ([i * seg_ + j, (i + 1) % m * seg_ + j, i * seg_ + (j + 1) % seg_], [i * seg_ + (j + 1) % seg_, (i + 1) % m * seg_ + j, (i + 1) % m * seg_ + (j + 1) % seg_])]); e = v[f[2]]; f = f if np.cross(e[1] - e[0], e[2] - e[0]) @ (e.mean(0) - P[:2].mean(0)) > 0 else f[:, ::-1]; K.parts.append(((v, f, np.c_[np.full(len(v), .5) + 2 * K.T(pal), np.full(len(v), .5)]), 8, bone, False))
+def grain(c, r_, pal, bone): n, m = 5, 6; a, q = np.linspace(-np.pi / 2, np.pi / 2, n), np.arange(m) / m * 2 * np.pi; v = np.stack([np.outer(np.cos(a), np.cos(q)), np.outer(np.sin(a), np.ones(m)), np.outer(np.cos(a), np.sin(q))], 2).reshape(-1, 3) * r_ + V(*c); f = [z for i in range(n - 1) for j in range(m) for z in ([i * m + j, (i + 1) * m + j, i * m + (j + 1) % m], [i * m + (j + 1) % m, (i + 1) * m + j, (i + 1) * m + (j + 1) % m])]; K.parts.append(((v, np.array(f), np.c_[np.full(len(v), .7) + 2 * K.T(pal), np.full(len(v), .5)]), 8, bone, False))
+for r_, th, pal, n in ((.690, .0070, 'glim', 84), (.664, .0030, 'lumen', 84), (.405, .0045, 'glim', 60)): strip([on_g(a, r_) for a in np.linspace(0, 2 * np.pi, n, endpoint=False)], th, pal, 'ring3', True)
+for i in range(12):
+    a0 = 2 * np.pi * i / 12
+    for sg in (1, -1): strip([on_g(a0 + sg * da, r_) for da, r_ in zip(np.interp(np.linspace(0, 1, 12), [0, .25, .5, .8, 1], [.05, .175, .20, .085, 0.]), np.linspace(.415, .652, 12))], .0052, 'lumen', 'ring3')
+    strip([on_g(a0, r_) for r_ in np.linspace(.45, .585, 5)], .0040, 'glim', 'ring3'); grain(on_g(a0 + np.pi / 12, .628), .0100, 'lumen', 'ring3'); grain(on_g(a0, .375), .0065, 'glim', 'ring3')
+rl = np.random.default_rng(12)
+for i in range(34): a, k = rl.uniform(0, 2 * np.pi), rl.uniform(0, 1); grain(V(0, .04 + .95 * k ** 1.4, -.08) + V(np.sin(a), 0, np.cos(a)) * rl.uniform(.36, .66) * (1 - .25 * k), rl.uniform(.0038, .0085) * (1 - .35 * k), 'glim' if i % 4 else 'lumen', 'veil0')
+O1, O2, O3 = V(-.56, .56, .26), V(-.42, .22, .56), V(.50, .36, .46)
+B('orb0', 'root', O1); K.ringof(O1, .058, .0085, 'hoop', 'orb0', axis=unit(V(.45, .75, .5)), a0=-90, a1=270, thick=[.5, 1., .5], n=40); K.ball(O1 + V(.003, .004, .0), .0125, 'star', 'orb0', False)
+B('orb1', 'root', O2); du = unit(V(.30, 1., .10)); e1 = unit(np.cross(du, V(0, 0, 1))); e2 = np.cross(du, e1); K.ball(O2 + du * .050, .020, 'star', 'orb1', False)   # a lotus bud that opens in the air
+for n_, L_, sp, w_ in ((6, .100, .034, .0150), (6, .078, .052, .0130)):
+    for i in range(n_): a = 2 * np.pi * (i + (.5 if L_ < .09 else 0)) / n_; o = e1 * np.cos(a) + e2 * np.sin(a); K.hard2([O2 + o * .006, O2 + du * L_ * .35 + o * sp * .85, O2 + du * L_ * .75 + o * sp, O2 + du * L_ + o * sp * 1.12], [w_ * .5, w_, w_ * .75, .0012], 'petal' if L_ > .09 else 'bud', 'orb1', n=9, seg=6, up=o, flat=.28)
+B('orb2', 'root', O3); da = unit(V(-.25, 1., .15)); K.ball(O3, 1., 'gem', 'orb2', False, sq=(.026, .046, .026), R=np.stack([unit(np.cross(da, V(0, 0, 1))), da, np.cross(unit(np.cross(da, V(0, 0, 1))), da)], 1)); K.ringof(O3, .0275, .0045, 'hoop', 'orb2', axis=da, a0=-90, a1=270, thick=[1., 1., 1.], n=26)
 
 # ------------------------------------------------------------------ skin art
 def edge(d, w, s=.0018): return smooth(w + s, w - s, d)
@@ -346,6 +368,9 @@ def skin(P, N):
     K.wc = None; c, hm, ro, em = base_skin(P, N); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; q = K.hp(P); free = 1 - K.fm['on'] if K.locks else np.ones(len(P)); g = np.zeros(len(P))
     for T_, pr, w, dp, dark in CR: d, j = T_.query(A, workers=-1, distance_upper_bound=w * 4); m = np.isfinite(d); x = np.exp(-(d[m] / w) ** 2) * pr[np.minimum(j[m], 299)]; hm[m] -= dp * x * free[m]; g[m] = np.maximum(g[m], dark * x)
     i, d, a, ok = folds(A, q); x = np.exp(-((.022 - d) / .0055) ** 2) * ok * smooth(2.9, 1.8, a); hm -= .0034 * x * free; g = np.maximum(g, .30 * x); s = (TC[0][2] - P[:, 2]) / .030; x = np.exp(-(((s % 1) - .5) / .16) ** 2) * (P[:, 2] < -.68) * (P[:, 2] > -1.05) * smooth(-1.05, -.85, P[:, 2]); hm -= .0022 * x * free; g = np.maximum(g, .2 * x)
+    dg = np.linalg.norm(P - gp, axis=1); de = np.linalg.norm(A - h(*EA), axis=1); li = .55 * np.exp(-np.clip(dg - .030, 0, None) / .045) * (N @ gn > -.2) + .22 * np.exp(-np.clip(de - .075, 0, None) / .040) * (P[:, 2] > hc[2]); em = np.clip(np.asarray(em) + hexc('#35c6e6') * (li * free)[:, None], 0, 1)  # the light of the gem and of the eyes on her skin
     return c * (1 - g * free)[:, None], hm, ro, em
 K.furmap, K._skin = furmap, skin
-K.save(tris=76000)
+from wonder import wonder
+wonder(K, colors=['#1c0f45', '#e2a43a', '#7df0ff'], trace='light', power=tuple(float(q) for q in gp + gn * .055), reach=.13)
+K.save(tris=74000)

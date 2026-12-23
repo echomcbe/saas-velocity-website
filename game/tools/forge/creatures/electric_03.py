@@ -277,5 +277,5 @@ for k_, (c, m, off, fan, l0, l1, rad) in enumerate((('R', 1, (.10, .16), (-20, 1
 from wonder import wonder
 def cloudcase(A, N, q, P):  # the back of each wing case is a thundercloud in a frame of bark
     v = A - E0; t, w = (v @ Ed) / EL, v @ Eq; nn = np.c_[np.where(P[:, 0] < 0, -N[:, 0], N[:, 0]), N[:, 1:]]; return (LAB[owner(BASE, P)[:, 0].astype(int)] == 5) * smooth(-.05, -.30, nn @ En) * smooth(1.12, .94, np.hypot((t - .42) / .36, (w - .02) / .150)), 0, 0.
-wonder(K, sky='storm', window=[cloudcase], colors=['#1a1038', '#6a4bb0', '#7df0ff'], shed=['oak'], into='leaves', trace='sparks', heart=tuple(HO))
+wonder(K, sky='storm', window=[cloudcase], colors=['#1a1038', '#6a4bb0', '#7df0ff'], shed=['oak'], into='leaves', trace='sparks', heart=tuple(HO), power='orb1', reach=.34)
 K.save(tris=69500)

@@ -45,3 +45,7 @@ export const SCENES = {
   hollow_floor: [[['hollow_crystal', 0, 0, 1.25], ['hollow_crystal', 4.6, 1, 0.7], ['mush_glow', 3.6, 0, 1.4, 9]], [['hollow_shroom', 0, 0, 1.2], ['hollow_shroom', 5, 2.2, 0.75], ['mush_glow', 3, 0, 1.3, 10]]],
   skyshards: [[['sky_ring', 0, 0, 1.2], ['chime_flower', 3.2, 0, 1.1, 10], ['cloudgrass', 4.8, 0.2, 1.2, 9]], [['sky_cloud', 0, 0, 1.2], ['rock_sky', 4.2, 1, 0.8], ['chime_flower', 3.4, 3, 1, 5]]],
 };
+/** Where the great landmark plants stand: x, z, turn. Chosen by calculation: level ground, near a road, seen from as many roads as possible. */
+export const GIANT_AT = {
+  goldgrass: [1520, 461, 0.6], bloomvale: [-422, 1548, 0], cinderhorn: [-1893, -1391, 0], frostmantle: [-111, -2277, 0], stormbreak: [1963, -1320, 0.4], empire: [1019, -1297, 0], elderwood: [-1857, -134, 0], duskmoor: [-2594, 695, 0.5], mirefen: [-1744, 2142, 0], sunscar: [1766, 1182, 0], cogspire: [2614, 272, 0], coral: [-2109, 2477, 0], deep: [2545, 3047, 0, 'sea'], hollowdeep: [-1036, -1845, 0], skyshards: [2809, -3410, 0], lanternport: [119, 2276, 0], halo: [77, -619, 0],
+};

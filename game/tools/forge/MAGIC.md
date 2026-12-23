@@ -41,7 +41,7 @@ The 14 creatures of a class must not show the same thing: each takes another for
 The user saw Rubistrelle: "THE BAT IS GOOD ... BUT I DONT LIKE THE CANDLELIT DOSIGN OR THE SHADOWS THAT MUCH BUT THE BODY IS GOOD". So:
 - No picture of rooms, tables, furniture or still life across a creature's wings or body as its main idea. What shines through a body is its own element: light, night sky, water, storm, fire, crystal, living wood.
 - Wings, sails and tails must first be great as anatomy (bone, membrane, feather, long swept outline); magic comes after that and follows their lines.
-- No thick dark smoke bands round a creature. Shadow is thin, soft and close to the body, or it has a clear shape.
+- Dark creatures: dark shadows are WANTED. The user, later the same day: "THEY CAN HAVE DARK SHADOWS THOSE LOOK COOL". Rich black and violet shadow may pour from mane, wings, tail and feet, rise behind the body and take shapes (a wolf, wings, claws). It should flow like living ink or cold flame, with depth and a violet rim, and never hide face or body. Never demonic, never like dirty smoke or hoses.
 - The body is what the user praises: when an idea hides the body, cut the idea.
 
 ## What makes it magical: use at least five of these seven, and number 1 always
@@ -52,6 +52,16 @@ The user saw Rubistrelle: "THE BAT IS GOOD ... BUT I DONT LIKE THE CANDLELIT DOS
 5. **Unreal colour.** No natural coat colours or patterns as the main look. Its own palette with rich gradients along the body, two or three hues and one bright accent.
 6. **Light from inside.** Glowing lines, cracks, cells or stars that can pulse in the game. Dark or rich base, light gathered in one or two places, never neon all over.
 7. **Its story in its body.** Read its story in data/dex.json. The most beautiful picture in that story must be visible in the creature.
+
+## Living eyes (23 December, the user: "Make sure the eyes don't look super plasticy")
+Plastic comes from flat two-tone colour, a hard outline, one hard white dot, and glow over the whole eye. `eyes.py` takes all that out: threads and depth in the iris, a soft pupil, the shadow of the upper lid, a wet lower rim, a soft window of light. EVERY creature uses it, also those already passed.
+- While building: paint your eye as before but WITHOUT white dots, then `from eyes import alive` and `return alive(c, e, x, y, iris=(x, y, radius), pupil=(half width, half height as parts of the radius))`. Your own drawing (flower, sun, crescent, flame) stays: add `calm=1`.
+- Finished model, no new build: `bl/bin/python tools/forge/eyes.py ID.glb show=eye.png iris=.10,.0,.62 pupil=.3,.5` shows old and new side by side; when it is right, the same line without `show=` writes it into the model. Then pack. Run it only once per model (start from the untouched GLB).
+- Round eyeballs behind real lids (no drawn lash line): add `top=` (height of the upper lid in the middle, same units as y); the lid shadow starts there. `edge=` is the width of your drawn lash line (.13 normal, .07 fine).
+- Do not add gloss on top (the tool sets the surface matt) and keep `glow` low: only the pool of light in the lower iris may shine. An eye that glows evenly looks like a lamp or a sticker. Awakened stages may glow more.
+- The eyeball sits IN the head: a lid with thickness above, a soft fold below, the socket a little darker than the cheek, skin or fur touching the eye. Upper lid covers a little of the iris; never the whole iris free all round (that looks startled), unless fear is the point.
+- In the game the iris lies below the wet surface and moves in small darts by itself; nothing to do for you.
+- Test: look at the face picture at full size and cover everything but one eye. Does it look back at you? If it could be a button or a sticker, it fails.
 
 ## What stays
 - The fire dragon Pyraxis, the moon wolf Nocthael, the sphinx cat Nefelyx, the cobra Najasmine, the sea serpent Plesiora, the potion scorpion Scorvial and the octopus oracle Octoracle have the right kind of beauty: look at their pictures in work/final before you start. They get a power touch too (see the power test), without losing their look.

@@ -16,9 +16,16 @@ const RAW = {
   light: { main: '#ffb52e', hot: '#fff3cf', deep: '#e07f14', ink: '#fff0c8', acc: '#ffe39a' },
   poison: { main: '#8fcf16', hot: '#e8ff8c', deep: '#521a94', ink: '#7a4fa8', acc: '#b25aff' },
 };
+/** creatures whose power has its own light inside the class: the wolf cool moonlight, the bat ruby */
+const OWN = {
+  dark_01: { main: '#3a39a0', hot: '#d2f3ff', deep: '#080a22', acc: '#7f86ff' },
+  dark_02: { main: '#8c1238', hot: '#ff8d86', deep: '#19040f', acc: '#ff2e55' },
+};
 const c = new THREE.Color();
 export const PAL = {};
 for (const k of CLASSES) { PAL[k] = {}; for (const [n, h] of Object.entries(RAW[k])) { c.set(h); PAL[k][n] = [c.r, c.g, c.b]; } }
+for (const k in OWN) for (const n in OWN[k]) { c.set(OWN[k][n]); OWN[k][n] = [c.r, c.g, c.b]; }
+export const ownPal = (id) => OWN[id] || null;
 export const pal = (cls) => PAL[cls] || PAL.light;
 /** colour by name times a brightness, as a fresh array: used when presets are built, never per frame */
 export const tint = (cls, name, m = 1) => { const p = pal(cls)[name] || pal(cls).main; return [p[0] * m, p[1] * m, p[2] * m]; };

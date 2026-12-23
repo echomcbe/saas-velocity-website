@@ -2,13 +2,15 @@
 import { rng, clamp, lerp, smooth, noise, TAU } from '../../util.js';
 import { KINDS } from './kinds.js';
 import { newSpot, Y } from './site.js';
-import { T, COAST, SCENES } from './tables.js';
+import { T, COAST, SCENES, GIANT_AT } from './tables.js';
+import { WONDERS, SUNK } from './wonders.js';
+import { OPEN } from './giants.js';
 
 export const BIG = 128, SMALL = 32;
 const h32 = (a, b, c) => { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x7f4a7c15, 0xc2b2ae35) ^ Math.imul(c + 0x165667b1, 0x27d4eb2f); h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); return (h ^ (h >>> 13)) >>> 0; };
 const S = newSpot(), Q = newSpot();
 /** Rough crown or body radius of a kind. */
-const span = (k) => k.span ?? (k.type === 'tree' ? Math.min(6, 0.2 * k.h + 0.8) : k.type === 'rock' ? 0.45 * k.h + 0.4 : 0.4 * k.h + 0.2);
+export const span = (k) => k.span ?? (k.type === 'tree' ? Math.min(6, 0.2 * k.h + 0.8) : k.type === 'rock' ? 0.45 * k.h + 0.4 : 0.4 * k.h + 0.2);
 
 /** One square of land with everything that stands on it. */
 export class Cell {
@@ -32,7 +34,8 @@ export class Placer {
   /** Distances where the near mesh, the simple mesh and the picture end. */
   reach(m, s, L, i) {
     const k = m.k, h = k.h * s, far = k.far ?? (k.type === 'tree' || (k.type === 'rock' && k.h > 3)), q = this.qn, D = this.q.treeDist || 620;
-    if (far) { L[i] = clamp(7 + h * 2.3, 14, 70) * q; L[i + 1] = clamp(h * 7.5, 45, 230) * q; L[i + 2] = Math.max(L[i + 1] * 1.3, D * clamp(0.5 + h / 26, 0.6, 1.7)); }
+    if (k.wonder) { L[i] = clamp(16 + h * 7, 24, 48) * q; L[i + 1] = L[i + 2] = 165 * Math.min(1, q); } // seen from far, because they are few
+    else if (far) { L[i] = clamp(7 + h * 2.3, 14, 70) * q; L[i + 1] = clamp(h * 7.5, 45, 230) * q; L[i + 2] = Math.max(L[i + 1] * 1.3, D * clamp(0.5 + h / 26, 0.6, 1.7)); }
     else { L[i] = clamp(5 + h * 7, 9, 34) * q; L[i + 1] = L[i + 2] = k.near ? 30 * q : k.type === 'rock' ? clamp(h * 70, 60, 260) * q : Math.min(this.plantR, clamp(26 + h * 34, 30, 150) * q); }
   }
   /** The only way into a square. Keeps everything off what people have built and off the roads; `kept` counts what was turned away. */
@@ -44,6 +47,17 @@ export class Placer {
     for (const r of Y.ROADS) { let d = 0, next = 14; const end = r.cave > 0 ? r.cave : r.pts.length - 1; for (let i = 0; i < end; i++) { const [ax, az] = r.pts[i], [bx, bz] = r.pts[i + 1], l = Math.hypot(bx - ax, bz - az) || 1, tx = (bx - ax) / l, tz = (bz - az) / l;
       while (next < d + l) { const f = (next - d) / l, x = ax + (bx - ax) * f, z = az + (bz - az) * f; const id = this.site.land.regionId(x, z), A = T[id]?.avenue; if (!A) { next += 20; continue; } if (noise(next / 150, r.id.length * 3.7) > -0.12) for (const s of [-1, 1]) { const off = r.w / 2 + A[2] - 1.5, px = x + tz * s * off, pz = z - tx * s * off; if (this.site.freeAt(px, pz) > 9) { const k = Math.floor(px / BIG) * 4096 + Math.floor(pz / BIG); let q = g.get(k); if (!q) g.set(k, (q = [])); q.push([A[0], px, pz, Math.atan2(tx, tz) + (s > 0 ? 0 : Math.PI), 60000 + n++]); } } next += A[1]; } d += l; } }
     void o; return g;
+  }
+  /** The groups of plants with power that touch this square. They like open, level ground beside a road, and keep well apart. */
+  wonders(layer, x0, z0) {
+    const G = layer === 'g' ? 300 : layer === 'i' ? 120 : 110, M = this.wo || (this.wo = new Map()), out = []; if (M.size > 900) M.clear(); for (let j = Math.floor((z0 - 12) / G); j <= Math.floor((z0 + BIG + 12) / G); j++) for (let i = Math.floor((x0 - 12) / G); i <= Math.floor((x0 + BIG + 12) / G); i++) { const k = layer + i + ',' + j; let w = M.get(k); if (w === undefined) M.set(k, (w = this.wonder(layer, i, j, G))); if (w && w.x > x0 - 12 && w.x < x0 + BIG + 12 && w.z > z0 - 12 && w.z < z0 + BIG + 12) out.push(w); } return out;
+  }
+  wonder(layer, i, j, G) {
+    const r = rng(h32(i, j, layer === 'g' ? 91 : layer === 'c' ? 92 : 93)), st = this.site, o = this.wq || (this.wq = newSpot()), n = layer === 'g' ? 0 : layer === 'i' ? 1 : 2; let b = null, bv = 0; const isle = layer === 'i' ? Y.ISLES.filter((I) => Math.abs(I.x - (i + 0.5) * G) < G / 2 + I.r && Math.abs(I.z - (j + 0.5) * G) < G / 2 + I.r) : null; if (isle && !isle.length) return null;
+    for (let t = 0; t < 26; t++) { const x = (i + 0.08 + 0.84 * r()) * G, z = (j + 0.08 + 0.84 * r()) * G, e = r(); if (layer === 'g') { st.at(x, z, o); o.free = st.freeAt(x, z); } else if (layer === 'c') { if (!st.under(x, z, o)) continue; } else { let ok = false; for (const I of isle) if (st.isle(I, x, z, o)) { ok = true; break; } if (!ok) continue; }
+      const sunk = o.depth > 3.5 && o.depth < 22 && SUNK[o.reg]; if (o.st > 0.09 || o.heat > 0.75 || o.free < 9 || o.road < 7 || (!sunk && (o.depth > -0.5 || (layer === 'g' && o.y < 1.8))) || (layer === 'c' && o.top - o.y < 6)) continue; const L = sunk || WONDERS[layer === 'c' ? 'hollow_floor' : o.reg]; if (!L) continue; if (st.hits(n, x, z, 7, 9)) continue; let by = false; for (const [a, c] of Object.values(GIANT_AT)) if (Math.hypot(a - x, c - z) < 45) by = true; if (by) continue;
+      const v = 0.25 + e * 0.5 + 1.1 * smooth(27.5, 15, o.road) + 0.7 * smooth(0.08, 0.01, o.st) + 0.5 * smooth(0.7, 0.3, o.forest) - (sunk ? 0.8 : 0) - 0.4 * o.bare; if (v > bv) { bv = v; b = { x, z, R: 8, L, sunk: !!sunk, n: (i + 512) * 1024 + j + 512 }; } }
+    if (!b) return null; b.set = b.L[Math.floor(r() * b.L.length)]; b.yaw = r() * TAU; b.R = 3 + Math.max(...b.set.map((q) => q[1])); return b;
   }
   /** Which of the kinds in a list fits this place best. */
   choose(list, s, r, x, z) {
@@ -57,6 +71,9 @@ export class Placer {
     const c = new Cell(layer, cx, cz, BIG), st = this.site, r = rng(h32(cx, cz, layer === 'g' ? 1 : layer === 'c' ? 2 : 3)), x0 = cx * BIG, z0 = cz * BIG, taken = [], isle = layer === 'i' ? Y.ISLES.filter((I) => Math.abs(I.x - c.x) < BIG / 2 + I.r && Math.abs(I.z - c.z) < BIG / 2 + I.r) : null;
     const look = (x, z, o) => { if (layer === 'g') { st.at(x, z, o); o.free = st.freeAt(x, z); return true; } if (layer === 'c') return st.under(x, z, o); for (const I of isle) if (st.isle(I, x, z, o)) return true; return false; };
     const tab = (s, q) => T[layer === 'c' ? 'hollow_floor' : q < s.mix ? s.reg2 : s.reg] || T.goldgrass, clash = (x, z, R) => { for (const t of taken) { const m = (R + t[2]) * 0.6, dx = x - t[0], dz = z - t[1]; if (dx * dx + dz * dz < m * m) return true; } return false; };
+    for (const [x, z] of Object.values(GIANT_AT)) if (Math.abs(x - c.x) < 100 && Math.abs(z - c.z) < 100) taken.push([x, z, OPEN / 0.6]);
+    // plants with power: one group on every wide square of its own, at the best of many places
+    for (const w of this.wonders(layer, x0, z0)) { taken.push([w.x, w.z, w.R]); if (w.x < x0 || w.x >= x0 + BIG || w.z < z0 || w.z >= z0 + BIG) continue; let id = 56000; w.set.forEach(([k, d, an, s, n], e) => { for (let i = 0; i < n; i++, id++) { const q = rng(h32(id, w.n, 5)), v = w.yaw + an + (n > 1 ? i / n * TAU + (q() - 0.5) * 0.4 : 0), D = d * (n > 1 ? 0.85 + 0.35 * q() : 1), K = KINDS[k], S0 = s * lerp(K.size[0], K.size[1], q()); let px = w.x + Math.sin(v) * D, pz = w.z + Math.cos(v) * D, y0 = 0; if (!look(px, pz, Q) || Q.st > 0.2 || (w.sunk ? Q.depth < 1.2 : Q.depth > -0.2) || (layer !== 'c' && Q.road < 0.6 + 0.3 * K.h * 0.3)) continue; y0 = Q.y; const sz = w.sunk ? Math.min(S0, (Q.depth - 0.2) / K.h) : layer === 'c' ? Math.min(S0, (Q.top - Q.y) * 0.8 / K.h) : S0; if (sz < 0.45) continue; this.put(c, k, px, y0, pz, sz, e ? Math.atan2(w.x - px, w.z - pz) + Math.PI + (q() - 0.5) * 1.6 : w.yaw, id, { n: Q, tilt: 0.55, sink: 0.03 + Q.st * 0.5 }); } }); }
     // avenue trees first, everything else keeps away from them
     if (layer === 'g') for (const [k, x, z, yaw, id] of this.rows.get(cx * 4096 + cz) || []) { look(x, z, S); if (S.st > 0.16 || S.depth > -0.3 || S.snow > 0.8 && k !== 'frost_pine') continue; const s = 0.88 + 0.24 * r(); this.put(c, k, x, S.y, z, s, yaw, id, { sink: S.st * 0.8 + 0.05 }); taken.push([x, z, span(KINDS[k])]); }
     // giants stand on their own wide grid

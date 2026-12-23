@@ -12,16 +12,18 @@ const facing = (A, v) => v.set(Math.sin(A.yaw || 0), 0, Math.cos(A.yaw || 0));
 // ---------- winding up: the element is drawn in to the place the move will come from. returns stop()
 const FOCUS = { bolt: 'mouth', volley: 'mouth', beam: 'mouth', wave: 'mouth', trap: 'mouth', pool: 'mouth', rain: 'sky', slam: 'ground', burst: 'all', summon: 'all', grab: 'ground', charge: 'body', dash: 'body', bite: 'claw', slash: 'claw', shield: 'body', heal: 'body', buff: 'body' };
 export function windup(f, A, { cls, kind = 'bolt', time = 0.4, lock = 0, finisher = false, tell = false } = {}) {
-  const k = f.kit(cls || A.cls), s = f.scale(A) * (finisher ? 1.3 : 1), T0 = Math.max(0.12, time), F = FOCUS[kind] || 'body', p = V(), d = facing(A, V()), kills = [], r = A.radius || 0.5, h = A.height || 1.8, big = F === 'all' || finisher;
+  const k = f.kit(cls || A.cls, A), s = f.scale(A) * (finisher ? 1.3 : 1), T0 = Math.max(0.12, time), F = FOCUS[kind] || 'body', p = V(), d = facing(A, V()), kills = [], r = A.radius || 0.5, h = A.height || 1.8, big = F === 'all' || finisher;
   const calm = f.wonders?.charge(A, { T: T0, lock, tell, finisher, F }) || null; // the power of the creature itself swells
   const where = () => { facing(A, d); if (f.source(A, p)) return p; if (F === 'mouth') return head(A, p).addScaledVector(d, r * 0.9 + 0.3); if (F === 'sky') { p.copy(A.pos); p.y += h + 0.9 * s; return p; } if (F === 'claw') return chest(A, p).addScaledVector(d, r + 0.25); return chest(A, p); };
   const ring = (n, s0, s1, delay, spin) => { const H = f.hoops, i = H.add({ ...k.hoopLit, fade: 0.88, reveal: 0.3 }, p.x, p.y, p.z, n || d, s0, s1, T0 - delay, delay, null, spin), g = H.pool.gen[i]; kills.push(() => H.finish(i, g, 0.12)); return (v) => H.move(i, g, v.x, v.y, v.z, n || d); };
   where(); const moves = [];
-  if (F === 'mouth') { moves.push(ring(null, 1.75 * s, 0.5 * s, 0, 4)); const D = f.domes, i = D.add({ ...k.dome, alpha: 1 }, p.x, p.y, p.z, 0.04, 0.42 * s, T0, { mode: 2 }), g = D.pool.gen[i], o = i * D.pool.F; kills.push(() => D.finish(i, g, 0.08)); moves.push((v, u) => { if (D.pool.gen[i] === g) { D.pool.data[o + 5] = (0.14 + 0.36 * u) * s; D.move(i, g, v.x, v.y, v.z); } }); }
+  if (F === 'mouth') { moves.push(ring(null, 1.75 * s, 0.5 * s, 0, 4)); const D = f.domes, i = D.add({ ...(k.core || k.dome), alpha: 1 }, p.x, p.y, p.z, 0.04, 0.42 * s, T0, { mode: 2 }), g = D.pool.gen[i], o = i * D.pool.F; kills.push(() => D.finish(i, g, 0.08)); moves.push((v, u) => { if (D.pool.gen[i] === g) { D.pool.data[o + 5] = (0.14 + 0.36 * u) * s; D.move(i, g, v.x, v.y, v.z); } }); }
   else if (F === 'sky') { const n = facingCam(f, V(), p.x, p.z).multiplyScalar(0.55); n.y = 1; n.normalize(); moves.push(ring(n, 1.9 * s, 0.8 * s, 0, 3)); moves.push(ring(n, 0.4 * s, 1.2 * s, T0 * 0.25, -4)); }
   else if (F === 'claw') moves.push(ring(null, 1.25 * s, 0.38 * s, 0, 5));
   else for (let i = 0; i < (F === 'all' ? 3 : 1); i++) moves.push(ring(F === 'all' ? V().set(Math.sin(i * 2.1), 0.7, Math.cos(i * 2.1)).normalize() : UP, (F === 'all' ? 2.1 : 1.5) * s, 0.5 * s, T0 * 0.18 * i, 3 - i * 2));
   { const q = A.pos, R0 = (big ? 2.7 : F === 'ground' || F === 'body' ? 1.8 : 1.45) * s + r * 0.4, i = f.decals.add(k.hoop.tile, q.x, q.y, q.z, R0, R0 * 0.45, T0 * 1.12, { ...k.hoop, alpha: 0.9, grow: 1, fadeIn: 0.12, fadeOut: 0.86, inner: 1 }), g = f.decals.pool.gen[i]; kills.push(() => f.decals.finish(i, g, 0.15)); }
+  if (kind === 'slam' && k.sign.hang) kills.push(k.sign.hang(f, k, (v) => { facing(A, d); return v.copy(A.pos).addScaledVector(d, r * 0.6 + 1.4).setY(A.pos.y + 3.4 * s); }, T0, s)); if (finisher) f.dim(k.cls, k.cls === 'dark' ? 0.5 : 0.22, T0 + 0.4);
+  if (finisher) k.sign.gather?.(f, k, A, s, T0);
   const L = f.lights.add(p, k.light, big ? 0.6 : 0.3, T0 * 1.1, true); let em = 0.8; const GP = { ...k.gather, life: G, over: 0 };
   const J = f.drive(T0, (u, dt) => { if (A.alive === false) return false; where(); for (const m of moves) m(p, u); em += dt * (big ? 90 : 46) * f.density * (0.5 + u); while (em > 1) { em--; f.sprites.spray(GP, p.x, p.y, p.z, 1, 1, null, (big ? 2.4 : 1.25) * s); if (Math.random() < 0.18) f.sprites.spray(k.moteCol, A.pos.x, A.pos.y, A.pos.z, 1, 0.9, null, r * 1.5); } });
   let on = true; return () => { calm?.(); if (!on) return; on = false; J.off = true; L(); for (const q of kills) q(); };
@@ -30,7 +32,7 @@ const G = [0.2, 0.34];
 
 // ---------- a ring creature is called into the fight: its ring opens, turns upright around it, and the element throws it out
 export function tagIn(f, A, cls = A.cls || 'light') {
-  const k = f.kit(cls), s = f.scale(A), p = A.pos, x = p.x, y = f.floorAt(p.x, p.y, p.z), z = p.z, h = A.height || 1.8, r = Math.max(1.1, (A.radius || 0.5) * 1.7 + 0.45 * s), d = facing(A, V());
+  const k = f.kit(cls, A), s = f.scale(A), p = A.pos, x = p.x, y = f.floorAt(p.x, p.y, p.z), z = p.z, h = A.height || 1.8, r = Math.max(1.1, (A.radius || 0.5) * 1.7 + 0.45 * s), d = facing(A, V());
   f.decals.add(k.hoop.tile, x, y, z, r * 1.5, r * 1.6, 1.5, { ...k.hoop, reveal: 0.13, inner: 1, fadeIn: 0.01, fadeOut: 0.6 }); f.sprites.spray({ ...k.gather, life: [0.14, 0.24], over: 0.08 }, x, y + h * 0.5, z, 22, 1, null, 2.4 * s);
   f.hoops.add({ ...k.hoopLit, fade: 0.55, reveal: 0.2 }, x, y + h * 0.52, z, d, r * 0.4, r * 1.45, 0.75, 0.05); f.hoops.add({ ...k.hoop, fade: 0.5 }, x, y + h * 0.52, z, d, r * 0.2, r * 1.05, 0.6, 0.1, null, -(k.hoop.spin || 1) * 2);
   f.after(0.17, () => { for (let i = 0; i < 3; i++) f.hoops.add({ ...k.hoop, fade: 0.5 }, x, y + 0.15, z, UP, r * 1.1, r * (0.95 - i * 0.18), 0.5, i * 0.07, V().set(0, h * 1.35 / 0.5, 0)); f.walls.add({ ...k.wall, curl: 0, lean: 0.05 }, x, y, z, r * 0.7, r * 1.05, h * 1.15, 0.62); for (let i = 0; i < 2; i++) climb(f, k.line, x, y + 0.05, z, h * 1.25, r * 1.05, r * 0.55, i ? -1.2 : 1.3, 0.6, 0.26 * s, i * 0.05, i ? -2 : 2);

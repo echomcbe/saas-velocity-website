@@ -41,7 +41,7 @@ export class View {
     if (Math.abs(k - (this.shine || 0)) < 0.015 && (k || !this.shine)) return; this.shine = k; if (!k && !this.glint) return; if (!this.glint && !this.pending && this.root) this.glint = glint(this); const q = this.glint; if (!q) return;
     if (q.dots) { q.dots.visible = k > 0.01; const c = q.dots.geometry.attributes.color, f = k * k; for (let i = 0; i < c.count; i++) c.setXYZ(i, q.color.r * f, q.color.g * f, q.color.b * f); c.needsUpdate = true; } for (const m of q.mats) { m[0].emissive.copy(m[1]); m[0].emissive.r += q.color.r * k * 0.5; m[0].emissive.g += q.color.g * k * 0.5; m[0].emissive.b += q.color.b * k * 0.5; }
   }
-  shadows(on) { if (this.shadow === on || !this.meshes) return; this.shadow = on; for (const m of this.meshes) m.castShadow = on; }
+  shadows(on) { if (this.shadow === on || !this.meshes) return; this.shadow = on; for (const m of this.meshes) m.castShadow = on && !m.material.transparent; } // ribbons of light and veils throw no hard shadow
   oops(e) { if ((this.fails = (this.fails || 0) + 1) < 2) console.error('animation ' + this.c.id + ': ' + (e?.stack || e)); }
   drop() { if (this.glint) { this.glint.dots?.geometry.dispose(); this.glint = null; } if (!this.root) return; this.root.removeFromParent(); this.anim?.dispose?.(); release(this.model); this.root = this.anim = this.model = null; }
   dispose() { this.dead = true; this.ticket++; this.drop(); }

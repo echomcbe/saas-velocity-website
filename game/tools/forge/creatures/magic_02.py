@@ -433,5 +433,5 @@ base_skin = K._skin
 def skin(P, N): N = N * np.c_[np.where(P[:, 0] < 0, -1., 1.), np.ones((len(P), 2))]; c, hm, r, e = base_skin(P, N); d = G0 - P; l_ = np.linalg.norm(d, axis=1); up = np.clip((N * d).sum(1) / l_ * .8 + .25, 0, 1) * np.exp(-np.clip(l_ - .22, 0, None) / .20); dn = np.clip(-N[:, 1] * .8 + .15, 0, 1) * smooth(1.0, .35, P[:, 1]); return c, hm, r, np.clip(e + hexc('#ff9d86') * (up * .26)[:, None] + hexc('#ffa860') * (dn * .16)[:, None], 0, 1)
 K._skin = skin; K.shade = (.50, .40, .70)
 from wonder import wonder
-wonder(K, sky='land', window=['sky'], colors=['#33207a', '#f07ab0', '#ffe2a0'], heart=tuple(float(q) for q in G0), ends=[('fog', .40, 1.08), ('mane', .52, 1.05), ('beam', -.12, 1.12)], into='mist', flow=[('fog', .30), 'mane', ('beam', .10)], trace='light')
+wonder(K, sky='land', window=['sky'], colors=['#33207a', '#f07ab0', '#ffe2a0'], heart=tuple(float(q) for q in G0), ends=[('fog', .40, 1.08), ('mane', .52, 1.05), ('beam', -.12, 1.12)], into='mist', power=tuple(float(q) for q in gate(0., .40, .05)), reach=.24, flow=[('fog', .30), 'mane', ('beam', .10)], trace='light')
 if __name__ == '__main__': K.save(tris=38000)

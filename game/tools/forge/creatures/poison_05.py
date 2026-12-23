@@ -7,7 +7,8 @@ Ring: a circle of standing needles. Motif: the wheel (needles, iris, rays, sand)
 Power: the 24 needles, full of glowing venom that hangs in a drop from each point and runs on in the lines of the wheel; on the ground a circle draws itself, and one after the other its lines stand up as needles, Masterpiece (and Loose Needles)."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
-import kit, hero, struct
+import kit, hero, struct, json
+from PIL import Image
 X = hexc; TAU = 6.283185; PI = np.pi; rad = np.radians; GLOW = '#ff8f6a'
 K = Beast('poison_05'); b = K.b; B = b.bone; K.alive = .05; K.shade = (.80, .50, .42)
 YC = 1.24; C0 = V(0, YC, 0); K.S, K.L, K.H = 1.0, .6, .80; H = K.H; K.hc = V(0, YC + .02, .18); K.nk = [V(0, YC, .1)]; K.nb = V(0, YC, 0); K.tail = [V(0, YC, -.7)] * 2; h = K.h
@@ -199,10 +200,18 @@ for _ in range(170):  # loose grains along both rims
     a = RV.uniform(0, AG - .1); o = GP(np.array(RV.choice([G0 - .004, G1 + .004]) + RV.normal() * .016), np.array(a), np.array(.006)); g_, _ = np.linalg.qr(RV.normal(size=(3, 3))); g_ = g_ * np.sign(np.linalg.det(g_)); putv(o + (OCT * RV.uniform(.006, .0125)) @ g_.T, OF, np.tile([.52 + .46 * RV.uniform(.0, .8), .5], (6, 1)), 'perch')
 for _ in range(150):  # grains that rise from the end of the line: it is being drawn
     q = RV.uniform(0, 1) ** 1.6; a = AG + RV.normal() * .10 + .18 * q; o = GP(np.array(.735 + RV.normal() * (.10 - .06 * q)), np.array(a), np.array(.01 + .50 * q)); g_ = RV.normal(size=(3, 3)); g_, _ = np.linalg.qr(g_); g_ = g_ * np.sign(np.linalg.det(g_)); putv(o + (OCT * RV.uniform(.0075, .0150) * RV.uniform(.75, 1.2, 3)) @ g_.T, OF, np.tile([.52 + .46 * RV.uniform(.1, .9), .5], (6, 1)), 'perch')
+PUDS = []
+def glasspud(bn, bi, one, S):  # flat shining puddles: a soft edge that runs out into nothing, and rings that spread where a drop has landed
+    v, f, u, o_ = [], [], [], 0; m, g = 44, 15; tau = 2 * np.pi; a = np.arange(m + 1) / m * tau; r = np.linspace(0, 1., g); i, j = np.meshgrid(np.arange(g - 1), np.arange(m), indexing='ij'); q0 = (i * (m + 1) + j).ravel(); F0 = np.vstack([np.c_[q0, q0 + m + 1, q0 + 1], np.c_[q0 + 1, q0 + m + 1, q0 + m + 2]])
+    for c0, R_, sd in PUDS:
+        ed = 1 + .10 * np.cos(2 * a + sd) + .07 * np.cos(3 * a + 2 * sd) + .03 * np.cos(5 * a - sd); y = .0018 + .0030 * np.exp(-((r - .36) / .06) ** 2) + .0018 * np.exp(-((r - .64) / .07) ** 2); q = np.stack([c0[0] + (r[:, None] * R_ * 1.25 * ed[None]) * np.sin(a)[None], c0[1] + y[:, None] * np.ones(m + 1)[None], c0[2] + (r[:, None] * R_ * 1.25 * ed[None]) * np.cos(a)[None] * .92], -1).reshape(-1, 3)
+        z = q[F0[300]]; F = F0 if np.cross(z[1] - z[0], z[2] - z[0])[1] > 0 else F0[:, ::-1]; v.append(q); f.append(F + o_); o_ += len(q); u.append(np.c_[(.5 + .495 * r[:, None] * np.sin(a)[None]).ravel(), (.5 - .495 * r[:, None] * np.cos(a)[None]).ravel()])
+    v, f, u = np.vstack(v), np.vstack(f), np.vstack(u); T_ = 512; y, x = np.mgrid[0:T_, 0:T_] / (T_ - 1.) * 2 - 1; r = np.hypot(x, y); n1 = noise3(np.c_[x.ravel() * 3, y.ravel() * 3, 0 * x.ravel()], 1., 3).reshape(T_, T_); sw = .55 + .45 * np.cos(np.arctan2(-y, x) - 2.1); rg = .62 * np.exp(-((r - .34) / .020) ** 2) * sw + .34 * np.exp(-((r - .60) / .022) ** 2) * sw[::-1] + .55 * np.exp(-(r / .07) ** 2); hl = np.exp(-((r - .52) / .07) ** 2) * smooth(.75, .2, np.abs(np.angle(np.exp(1j * (np.arctan2(-y, x) - 2.3)))))
+    c = ramp(['#ffd0fb', '#ff7af0', '#c83cff', '#6a24e4'], np.clip(r * .95 + .35 * (n1 - .5), 0, 1).ravel()).reshape(T_, T_, 3); c = mix(c, hexc('#fff0ff'), np.clip(.70 * rg + .85 * hl, 0, .92)); al = np.clip(.68 * smooth(.93, .70, r + .16 * (n1 - .5)) + .30 * rg * smooth(1., .7, r) + .4 * hl, 0, .92); im = lambda q: (srgb(np.clip(q, 0, 1)) * 255 + .5).astype(np.uint8)
+    return dict(name='glasspud', v=v, n=kit.normals(v, f), uv=u, f=f, w=one(len(v), 'perch'), color=Image.fromarray(np.dstack([im(c), (al * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=Image.fromarray(im(c * (.08 + .16 * np.clip(rg, 0, 1))[..., None])), rough=.05, blend=True)
 for x, z_, R_, sd in ((.36, .60, .100, 1), (-.30, .72, .075, 4), (-.52, .22, .062, 7), (.62, .16, .050, 9)):  # where drops fall it hisses
-    m, g_ = 30, 8; a = np.arange(m + 1) / m * TAU; r = np.array([.02, .40, .70, .86, .94, 1.0, 1.03, 1.04]); hy = np.array([.60, .55, .55, .85, 1., .72, .30, .0]) * .013; ed = 1 + .10 * np.cos(3 * a + sd) + .07 * np.cos(5 * a + 2 * sd); v = np.stack([x + (r[:, None] * R_ * ed[None]) * np.sin(a)[None], hy[:, None] * np.ones(m + 1)[None] + .001 + float(ground(np.array(np.hypot(x, z_ - .06)), np.array(1.))) * .8, z_ + (r[:, None] * R_ * ed[None]) * np.cos(a)[None] * .92], -1).reshape(-1, 3); f = grid_f(g_, m + 1); t_ = v[f[60]]; f = f if np.cross(t_[1] - t_[0], t_[2] - t_[0])[1] > 0 else f[:, ::-1]; putv(v, f, np.c_[np.full(len(v), .15), np.repeat([.52, .60, .66, .30, .16, .50, .85, .95], m + 1)], 'perch')
-    for k in range(4): a_ = sd * 1.7 + k * 2.4; vdrop(V(x, .014, z_) + V(np.sin(a_), 0, np.cos(a_)) * R_ * (.22 + .15 * k), R_ * (.17 - .02 * k), 'perch', 1., .1, .7, 6, 8)
-    for k in range(6): a_ = sd + k * TAU / 6; vdrop(V(x, .035 + .020 * ((k * 3) % 4), z_) + V(np.sin(a_), 0, np.cos(a_)) * R_ * (.40 + .12 * (k % 2)), .0055 + .0016 * (k % 3), 'perch', 1.5, n=5, m=6)
+    y0_ = float(ground(np.array(np.hypot(x, z_ - .06)), np.array(1.))) * .8; PUDS.append((V(x, y0_, z_), R_, sd))
+    for k in range(5 if R_ > .06 else 3): a_ = sd + k * TAU / 5; vdrop(V(x, y0_ + .026 + .020 * ((k * 3) % 5), z_) + V(np.sin(a_), 0, np.cos(a_)) * R_ * (.20 + .10 * (k % 2)), .0054 + .0016 * (k % 3), 'perch', 1.25, n=6, m=7)
 def venom(bn, bi, one, S):
     v, f, u = np.vstack(QV), np.vstack(QF), np.vstack(QU); S = 1024; y, x = np.mgrid[0:S, 0:S] / (S - 1.); R = lambda cs, q: ramp(cs, np.clip(q, 0, 1).ravel()).reshape(*q.shape, 3); hl = np.exp(-((x - .10) / .022) ** 2 - ((y - .62) / .10) ** 2); g = R(['#ffd0fb', '#ff7af0', '#d83cff', '#7a24f4', '#4a18c0', '#2c0c78'], y); g = mix(g, V(1, 1, 1), .85 * hl); c, e = g * .85, g * (.46 - .28 * y)[..., None]
     L = (x >= .31) & (x < .5); g = R(['#4a18c0', '#3a12b0', '#6a2cf4', '#c04aff', '#ff9af4'], y); c[L] = g[L]; e[L] = (g * (.12 + .55 * smooth(.35, 1., y))[..., None])[L]
@@ -214,8 +223,12 @@ def part(i):
         if not _pt: _pt.extend(sand(*q))
         return _pt[i]
     return g
-K.extra = [part(0), part(1), venom]; _wg = kit.write_glb
-def write_glb(path, bones, parts, quality=90): bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + [g_(bn, bi, one, 512) for g_ in K.extra], quality)
+K.extra = [part(0), part(1), venom, glasspud]; _wg = kit.write_glb
+def write_glb(path, bones, parts, quality=90):
+    bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + [g_(bn, bi, one, 512) for g_ in K.extra], quality); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l]); r = d[20 + l:]
+    for m in j['materials']:
+        if m['name'] == 'glasspud': m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
+    j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
 kit.write_glb = write_glb
 # ============================================================ pose: it hangs in the air and looks up at you: do you like it?
 K.pose = dict(body1=[-.02, .10, -.05], body0=[.0, .04, 0], head=[.02, .06, 0], body2=[0, 0, 0], jaw=[-.04, 0, 0], pfR=[0, -.15, .16], pfL=[0, .35, -.10])

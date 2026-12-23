@@ -6,8 +6,8 @@ import { T, S } from './atlas.js';
 const V = () => new THREE.Vector3(), A1 = V(), A2 = V(), A3 = V(), A4 = V(), UP = new THREE.Vector3(0, 1, 0);
 const TAU = 6.28318, rnd = (a, b) => a + Math.random() * (b - a);
 
-function base(cls, i) {
-  const c = (n, m = 1) => tint(cls, n, m); // class colour with brightness
+function base(cls, i, own = null) {
+  const c = (n, m = 1) => (own?.[n] ? own[n].map((q) => q * m) : tint(cls, n, m)); // class colour with brightness
   return { cls, i, c, light: c(cls === 'dark' || cls === 'fire' ? 'acc' : cls === 'electric' ? 'hot' : 'main'), hit: null };
 }
 const mix = (o, x) => Object.assign({}, o, x);
@@ -104,15 +104,16 @@ const MAKE = {
     k.line = { st: 8, w: 0.2, a: c('main', 1.05), b: c('hot', 1.1), add: 0.2, amp: 0.12 }; k.line2 = { st: 8, w: 0.11, a: c('acc', 1.05), b: c('hot', 1.1), add: 0.2, amp: 0.2 };
     k.hoop = { tile: S.fairy, a: c('main', 1.05), b: c('hot', 1.15), add: 0.2, spin: 0.7 }; k.mark = { code: S.fairy, a: c('main', 0.85), b: c('hot', 0.95), alpha: 0.85, add: 0.05, inner: 1, spin: 0.3 }; k.body = 0.8;
   },
-  dark(k) { const c = k.c;
-    k.add = 0; k.spark = { tile: [T.glint, T.moon, T.star4], life: [0.4, 0.95], size: [0.07, 0.17], grow: 0.4, speed: [2, 5.4], drag: 2.2, spin: [0.5, 3], add: 0.6, a: c('acc', 1.2), b: c('hot', 1.4) };
-    k.bits = { tile: [T.feather, T.moon, T.feather], life: [0.6, 1.2], size: [0.16, 0.32], speed: [1.2, 3.4], up: [0.3, 1.4], g: -1.2, drag: 2, turb: 0.3, spin: [0.6, 2.6], a: c('main', 0.7), b: c('hot', 1), fade: 0.14, vary: 0.15 }; // feathers and moons, no thick smoke
-    k.puff = { tile: [5, 6], life: [0.8, 1.5], size: [0.3, 0.55], grow: [1.4, 1.8], speed: [0.4, 1.5], up: [0.1, 0.6], drag: 1.7, erode: 0.95, a: c('main', 0.35), b: c('acc', 0.7), alpha: 0.24, spin: [0.15, 0.6], fade: 0.22 };
-    k.mote = { tile: [T.glint, T.wisp, T.moon], life: [0.9, 1.8], size: [0.07, 0.15], speed: [0.05, 0.3], up: [0.2, 0.8], turb: 0.35, add: 0.35, a: c('acc', 0.9), b: c('hot', 1.3), fade: 0.25 };
-    k.chunk = { geo: 'moon', shape: 'sphere', lift: 1, size: [0.2, 0.42], speed: [2.4, 5.4], g: -2, life: [0.7, 1.3], spin: [3, 9], a: c('main', 0.8), b: c('hot', 1.1), emit: 0.4 };
-    k.grow = { geo: 'feather', a: c('main', 0.5), b: c('hot', 0.95), emit: 0.4 }; k.wall = { st: 9, a: c('main', 0.9), b: c('hot', 1.05), add: 0, curl: 0.4, lean: 0.12, height: 1.15 }; k.dome = { st: 9, a: c('main', 0.95), b: c('hot', 1.1), add: 0 };
-    k.line = { st: 9, w: 0.2, a: c('main', 0.95), b: c('hot', 1.05), add: 0, amp: 0.12 }; k.line2 = { st: 10, w: 0.07, a: c('acc', 1.1), b: c('hot', 1.3), add: 0.6 };
-    k.hoop = { tile: S.dark, a: c('main', 0.55), b: c('hot', 1.25), add: 0.12, spin: 0.9 }; k.mark = { code: S.dark, a: c('deep', 0.8), b: c('hot', 1), alpha: 0.95, add: 0.05, inner: 1, spin: 0.4 }; k.body = 1;
+  dark(k) { const c = k.c; // living shadow with a bright rim, black moons, crescents, feathers. Shadow is ink and cold flame, never dirty smoke
+    k.add = 0; k.spark = { tile: [T.glint, T.moon, T.star4], life: [0.4, 0.95], size: [0.08, 0.19], grow: 0.4, speed: [2, 5.4], drag: 2.2, spin: [0.5, 3], add: 0.6, a: c('acc', 1.3), b: c('hot', 1.4) };
+    k.bits = { tile: [T.feather, T.moon, T.feather], life: [0.6, 1.2], size: [0.18, 0.36], speed: [1.2, 3.4], up: [0.3, 1.4], g: -1.2, drag: 2, turb: 0.3, spin: [0.6, 2.6], a: c('deep', 1.6), b: c('acc', 0.8), fade: 0.14, vary: 0.15 };
+    k.puff = { tile: [T.wisp, T.blot, 5], life: [0.5, 1], size: [0.35, 0.65], grow: [1.2, 1.6], speed: [0.5, 1.8], up: [0.2, 0.9], drag: 1.8, erode: 1, distort: 0.4, a: [0.012, 0.009, 0.03], b: c('acc', 0.8), alpha: 0.8, spin: [0.15, 0.6], fade: 0.14 };
+    k.mote = { tile: [T.glint, T.feather, T.moon], life: [0.9, 1.8], size: [0.07, 0.16], speed: [0.05, 0.3], up: [0.2, 0.8], turb: 0.35, add: 0.35, a: c('acc', 0.9), b: c('hot', 1.3), fade: 0.25 };
+    k.chunk = { geo: 'moon', shape: 'sphere', lift: 1, size: [0.24, 0.46], speed: [2.4, 5.4], g: -2, life: [0.7, 1.3], spin: [3, 9], a: c('deep', 1.2), b: c('hot', 1.25), emit: 0.4 };
+    k.grow = { geo: 'feather', a: c('deep', 1.4), b: c('acc', 0.95), emit: 0.5 }; k.wall = { st: 9, a: c('main', 1), b: c('hot', 1.1), add: 0, curl: 0.95, lean: 0.2, height: 1.35, rise: 0.16 }; k.dome = { st: 9, a: c('main', 0.95), b: c('hot', 1.1), add: 0 };
+    k.core = { st: 12, a: c('acc', 0.75), b: c('hot', 1.2), add: 0 }; k.blade = { st: 12, a: c('acc', 0.75), b: c('hot', 1.2), add: 0 }; k.ray = { st: 13, a: c('acc', 0.75), b: c('hot', 1.2), add: 0 }; k.shade = { st: 0, a: c('acc', 0.75), b: c('hot', 1.15), add: 0 };
+    k.line = { st: 9, w: 0.3, a: c('main', 1.1), b: c('hot', 1.1), add: 0, amp: 0.12 }; k.line2 = { st: 10, w: 0.07, a: c('acc', 1.1), b: c('hot', 1.3), add: 0.6 };
+    k.hoop = { tile: S.dark, a: c('acc', 0.4), b: c('hot', 1.25), add: 0.12, spin: 0.9 }; k.mark = { code: S.dark, a: c('deep', 0.8), b: c('hot', 1), alpha: 0.95, add: 0.05, inner: 1, spin: 0.4 }; k.body = 1;
   },
   light(k) { const c = k.c;
     k.add = 0.8; k.spark = { tile: T.glint, life: [0.35, 0.9], size: [0.1, 0.26], grow: 0.3, speed: [2.5, 6.5], drag: 2.6, add: 0.95, a: c('main', 1.5), b: c('hot', 1.5) };
@@ -135,4 +136,5 @@ const MAKE = {
     k.hoop = { tile: S.poison, a: c('main', 0.95), b: c('hot', 1.05), add: 0.06, spin: 0.7 }; k.mark = { code: S.splat, a: c('main', 0.55), b: c('hot', 0.8), alpha: 0.85, add: 0, inner: 0 }; k.body = 0.85;
   },
 };
-export function buildKits() { const K = {}; CLASSES.forEach((cls, i) => { const k = (K[cls] = base(cls, i)); MAKE[cls](k); k.puff.soft = true; k.sparkUp = mix(k.spark, { shape: 'up', spread: 0.6 }); k.sparkCone = mix(k.spark, { shape: 'cone', spread: 0.3 }); k.sparkRing = mix(k.spark, { shape: 'disc', up2: 0.4 }); k.puffRing = mix(k.puff, { shape: 'disc', speed: [2, 4.5], drag: 2.4, soft: true }); k.puffUp = mix(k.puff, { shape: 'up', spread: 0.5, soft: true }); k.gather = mix(k.spark, { shape: 'gather', g: 0, drag: 0, turb: 0, up: 0, life: [0.25, 0.45], size: [0.05, 0.11], grow: 0.5, stretch: Math.sign(k.spark.stretch || 1) * 0.1, over: 0.18, omega: 3 }); k.bitsRing = mix(k.bits, { shape: 'disc', speed: [2, 4.4], drag: 2 }); k.bitsUp = mix(k.bits, { shape: 'up', spread: 0.6 }); k.moteCol = mix(k.mote, { shape: 'column', speed: [0.4, 1.2], over: 0.6 }); k.chunkRing = mix(k.chunk, { shape: 'ring', lift: 1.1, speed: [2.4, 5] }); k.chunkCone = mix(k.chunk, { shape: 'cone', spread: 0.4 }); k.wake = mix(k.bits, { life: [0.25, 0.5], speed: [0.1, 0.6], up: Array.isArray(k.bits.up) ? [k.bits.up[0] * 0.3, k.bits.up[1] * 0.3] : 0 }); k.hoopLit = mix(k.hoop, { inner: 1 }); }); return K; }
+/** own: colours of one creature instead of those of its class, { main, hot, deep, acc } */
+export function buildKits(only = null, own = null) { const K = {}; CLASSES.forEach((cls, i) => { if (only && cls !== only) return; const k = (K[cls] = base(cls, i, own)); MAKE[cls](k); k.puff.soft = true; k.sparkUp = mix(k.spark, { shape: 'up', spread: 0.6 }); k.sparkCone = mix(k.spark, { shape: 'cone', spread: 0.3 }); k.sparkRing = mix(k.spark, { shape: 'disc', up2: 0.4 }); k.puffRing = mix(k.puff, { shape: 'disc', speed: [2, 4.5], drag: 2.4, soft: true }); k.puffUp = mix(k.puff, { shape: 'up', spread: 0.5, soft: true }); k.gather = mix(k.spark, { shape: 'gather', g: 0, drag: 0, turb: 0, up: 0, life: [0.25, 0.45], size: [0.05, 0.11], grow: 0.5, stretch: Math.sign(k.spark.stretch || 1) * 0.1, over: 0.18, omega: 3 }); k.bitsRing = mix(k.bits, { shape: 'disc', speed: [2, 4.4], drag: 2 }); k.bitsUp = mix(k.bits, { shape: 'up', spread: 0.6 }); k.moteCol = mix(k.mote, { shape: 'column', speed: [0.4, 1.2], over: 0.6 }); k.chunkRing = mix(k.chunk, { shape: 'ring', lift: 1.1, speed: [2.4, 5] }); k.chunkCone = mix(k.chunk, { shape: 'cone', spread: 0.4 }); k.wake = mix(k.bits, { life: [0.25, 0.5], speed: [0.1, 0.6], up: Array.isArray(k.bits.up) ? [k.bits.up[0] * 0.3, k.bits.up[1] * 0.3] : 0 }); k.hoopLit = mix(k.hoop, { inner: 1 }); }); return K; }

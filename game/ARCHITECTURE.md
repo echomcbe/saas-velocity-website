@@ -90,3 +90,5 @@ Events: `food {value}`, `rest {value}`, `eat {id}`, `sleep {hours}`, `cook {id}`
 7. **Foreshadowing, quiet.** Nobody knows the way out, but people wonder: an old song, a scholar's theory, a child's question, a guardian that turns gentle once its gate is lit. Different people hold different theories about what would calm the creatures, some of them wrong; the right one is there early and is never announced.
 World rule: `creatures.hostility` takes a story value `story.unrest` (0..1): it rises slowly through acts 1 to 3, falls a little around every village whose gate is lit, and is 0 after the ending (`act` 4), when only provoked creatures fight.
 The opening is a real cinematic of about 90 to 120 seconds (skippable), and the ending has its own.
+
+**Stopping programs.** This machine is shared by many builders. Write down the id when you start a program (`cmd & echo $!`) and stop it only with `tools/stop.sh ID`. Never `pkill`, `killall`, or `kill` with a list from a search (`pgrep`, `ps`, `pstree`): on 23 December an empty search result turned into a list of everything and stopped the whole machine.

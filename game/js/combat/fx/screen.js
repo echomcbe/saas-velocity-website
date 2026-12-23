@@ -47,6 +47,14 @@ export class Flash {
   dispose() { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
 }
 
+// ---------- the light goes for a moment. Drawn behind the effects and in front of the world, so what glows stays bright
+export class Dim {
+  constructor(parent) { this.u = { uC: { value: new THREE.Color() }, uA: { value: 0 } }; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); const m = material('', '', { uniforms: this.u, depthTest: false }); m.vertexShader = VERT + 'varying vec2 vP; void main(){ vP=position.xy; gl_Position=vec4(position.xy,0.,1.); }'; m.fragmentShader = FRAG + 'uniform vec3 uC; uniform float uA; varying vec2 vP; void main(){ float r=length(vP)*.72; put(uC,uA*mix(.72,1.,smoothstep(.1,1.,r)),0.); }'; this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 8; this.mesh.name = 'fx-dim'; this.mesh.visible = false; this.mesh.matrixAutoUpdate = false; parent.add(this.mesh); this.t = this.T = this.a = this.now = 0; }
+  add(col, amount, time) { this.u.uC.value.setRGB(col[0], col[1], col[2]); this.a = Math.max(this.now, amount); this.t = 0; this.T = Math.max(0.3, time); }
+  update(dt) { if (!this.T) { this.mesh.visible = false; return; } this.t += dt; const u = this.t / this.T, to = u >= 1 ? 0 : this.a * (u < 0.45 ? 1 : 1 - (u - 0.45) / 0.55); this.now += (to - this.now) * Math.min(1, dt * 16); this.u.uA.value = this.now; if (u >= 1 && this.now < 0.004) this.T = this.now = 0; this.mesh.visible = this.now > 0.003; }
+  dispose() { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
+}
+
 // ---------- after-images: the creature's own shape, frozen in its element, fading behind it
 const GVS = /* glsl */`
 #include <common>

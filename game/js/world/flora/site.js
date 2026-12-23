@@ -39,7 +39,7 @@ export class Site {
   /** May this plant stand here? Never on floors, paving, roads, bridges, in walls and doorways; crowns do not grow into roofs. R = crown or body radius, h = height. */
   fits(l, type, x, z, R, h) {
     const tree = type === 'tree', body = tree ? clamp(0.25 * R + 0.5, 0.8, 3.2) : type === 'rock' ? 0.9 * R + 0.3 : Math.min(1.6, 0.8 * R) + 0.1; if (this.hits(l, x, z, body, h)) return false; if (tree && this.hits(l, x, z, 0.8 * R, h * 0.95, h * 0.32)) return false;
-    return l === 1 || this.line(l, x, z) > (tree ? 0.12 * R + 0.8 : type === 'rock' ? 0.8 * R + 0.3 : h > 0.7 ? Math.min(1.4, R) : 0);
+    return l === 1 || this.line(l, x, z) > (tree ? 0.12 * R + 0.8 : type === 'rock' ? 0.8 * R + 0.3 : h > 0.7 ? Math.min(1.4, R) : 0.12);
   }
   height(x, z) { return this.land ? this.land.height(x, z) : this.w.heightAt(x, z); }
   slope(x, z, o, e = 1.6) { const a = this.height(x - e, z), b = this.height(x + e, z), c = this.height(x, z - e), d = this.height(x, z + e), nx = (a - b) / (2 * e), nz = (c - d) / (2 * e), l = 1 / Math.sqrt(nx * nx + nz * nz + 1); o.nx = nx * l; o.ny = l; o.nz = nz * l; o.st = 1 - l; }

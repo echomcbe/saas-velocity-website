@@ -211,7 +211,8 @@ export class Rings {
   unlock() { const n = this.scene; this.scene = null; this.hold = null; this.float = false; this.g.player.controlled = true; this.g.bus.emit('ring:scene', { name: n, on: false }); }
   spot(d, a = 0) { const p = this.g.player, y = Math.atan2(p.aim.x, p.aim.z) + a, v = new THREE.Vector3(p.pos.x + Math.sin(y) * d, p.pos.y, p.pos.z + Math.cos(y) * d); this.g.world.collide?.(v, 1.2); v.y = this.g.world.groundAt(v.x, p.pos.y + 2, v.z); if (Math.abs(v.y - p.pos.y) > 4) { v.copy(p.pos); } return v; }
   async spawn(r, pos) {
-    const c = await this.g.creatures.spawn(r.id, { stage: Math.min(3, r.stage), level: r.level, pos: pos.clone ? pos.clone() : pos, team: 'player', wild: false, uid: r.uid, skin: r.skin }); if (!c) return null;
+    const L = this.g.creatures.list, n = L.length, coming = this.g.creatures.spawn(r.id, { stage: Math.min(3, r.stage), level: r.level, pos: pos.clone ? pos.clone() : pos, team: 'player', wild: false, uid: r.uid, skin: r.skin });
+    const fresh = L.length > n ? L[L.length - 1] : null; hide(fresh, false); const c = await coming; hide(fresh, true); if (!c) return null; // out of sight while it loads, the scenes decide when it is seen
     c.uid = r.uid; c.owner = 'player'; c.maxHp ||= 100; c.hp = Math.max(1, c.maxHp * clamp(r.hp ?? 1, 0.02, 1)); this.tend(r, c); c.trinkets = r.trinkets; c.energy = clamp(r.energy ?? 60, 0, 100); return c;
   }
   blocked() { const p = this.g.player; if (this.busy || this.loading) return ' '; if (!p.alive) return ' '; if (this.g.ui?.current) return ' '; return ''; }
@@ -222,7 +223,7 @@ export class Rings {
     if (this.blocked()) return null; const r = this.ready(slot); if (!r) return null; if (this.worn) { this.g.ui?.toast?.('You are wearing a ring. Take it off first.'); return null; } if (this.companion) { const same = this.companionRing === r; await this.recall(); if (same) return null; }
     const g = this.g, p = g.player, foe = p.lockTarget; this.active = slot; this.loading = true; this.cool = 0.4;
     try {
-      let at = this.spot(5); if (foe?.pos && foe.pos.distanceTo(p.pos) < 26) { V.subVectors(foe.pos, p.pos).setY(0); const l = V.length(), k = Math.max(3, l - (foe.radius || 1) - 4); at = new THREE.Vector3().copy(p.pos).addScaledVector(V.normalize(), k); at.y = g.world.groundAt(at.x, p.pos.y + 2, at.z); }
+      let at = this.spot(5, -0.36); /* a little to the right, so you do not stand in front of your own creature */ if (foe?.pos && foe.pos.distanceTo(p.pos) < 26) { V.subVectors(foe.pos, p.pos).setY(0); const l = V.length(), k = Math.max(3, l - (foe.radius || 1) - 4); at = new THREE.Vector3().copy(p.pos).addScaledVector(V.normalize(), k); at.y = g.world.groundAt(at.x, p.pos.y + 2, at.z); }
       p.play?.('throw'); g.bus.emit('ring:throw', { id: r.id, uid: r.uid, pos: at }); g.audio?.play?.('ring_throw', { pos: p.pos }); const coming = this.spawn(r, at).then((c) => { if (c) { hide(c, false); c.yaw = Math.atan2(at.x - p.pos.x, at.z - p.pos.z); c.hold = true; } return c; });
       const c = await this.anim.run('throw', { from: p, at, coming, cls: this.look(r), ring: this.model(r, { stage: r.stage }), size: this.handSize }); if (!c) return null;
       c.hold = false; c.follow = p; this.companion = c; this.companionRing = r; r.rest = clamp(r.rest - 1, 0, 100); return c;

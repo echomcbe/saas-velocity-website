@@ -134,7 +134,7 @@ def disc(name, c, nrm, r, wt, k=3, seg=28):
 disc('halo', MC - V(.45, 0, .89) * .03, V(.45, 0, .89), .330, [('orb0', np.ones(1))])
 # ---- the door: an opening in the meadow air, set a little behind her
 PHI, RR = D(27), .755; E3 = V(np.sin(PHI), .02, np.cos(PHI)); E3 = unit(E3); E1 = unit(np.cross(V(0, 1, 0), E3)); E2 = np.cross(E3, E1); DC = V(-.10, .840, -.800); ring = lambda a, r=RR, d=0.: DC + E1 * (r * np.cos(D(a)))[..., None] + E2 * (r * np.sin(D(a)))[..., None] + E3 * np.asarray(d * np.ones_like(np.asarray(a, float)))[..., None]
-B('ring0', 'hips', DC); q, a = np.meshgrid(np.linspace(0, 1, 9), np.linspace(0, 360, 61), indexing='ij'); P = ring(a, q * RR, 0.) - E3 * (.26 * (1 - q ** 2.2))[..., None]; sheet('door', P, np.tile(E3, (*a.shape, 1)), .5 - .5 * q * np.sin(D(a)), .5 + .5 * q * np.cos(D(a)), [('ring0', np.ones_like(a))])
+B('door0', 'hips', DC); q, a = np.meshgrid(np.linspace(0, 1, 9), np.linspace(0, 360, 61), indexing='ij'); P = ring(a, q * RR, 0.) - E3 * (.26 * (1 - q ** 2.2))[..., None]; sheet('door', P, np.tile(E3, (*a.shape, 1)), .5 - .5 * q * np.sin(D(a)), .5 + .5 * q * np.cos(D(a)), [('door0', np.ones_like(a))])
 # ---- the veils: the night runs out of her and streams back into its sky
 RP = V(0, .850, -.520); PO = lambda r, a, d: DC + E1 * r * np.cos(D(a)) + E2 * r * np.sin(D(a)) + E3 * d
 VE = [([(.36, 108, .22), (.60, 92, .17), (.84, 72, .14), (1.02, 48, .12), (1.18, 26, .16), (1.36, 14, .22)], .135, .3), ([(.34, 50, .26), (.62, 38, .24), (.88, 20, .22), (1.12, 6, .20), (1.34, 2, .22), (1.52, 12, .20)], .120, 1.9), ([(.32, -14, .28), (.60, -30, .30), (.88, -38, .28), (1.12, -34, .28), (1.34, -22, .30), (1.50, -8, .28)], .130, 3.4), ([(.40, -62, .30), (.66, -74, .32), (.86, -64, .36), (1.08, -46, .38), (1.32, -36, .40), (1.54, -30, .42)], .110, 4.6)]
@@ -179,7 +179,7 @@ for row, (k, L, w, n_, lift_) in enumerate(((.10, .150, .040, 9, .16), (.52, .16
         a = np.pi * (i + (.5 if row % 2 else 0.)) / (n_ - (0 if row % 2 else 1)) * .98; u = V(0, -T[2], T[1]) * np.cos(a) + V(1, 0, 0) * np.sin(a); q, n0 = K.hit(c, u, .4); fr = .5 + .5 * np.cos(a); down(q, -T + V(.16 * np.sin(i * 2.3 + row), 0, 0), L * (.62 + .52 * fr), w * (.80 + .30 * fr), 'neck' if k > .5 else 'chest', lift_, bool(np.sin(a) > .06))
 # ================================================================ her power. The moon pours: one wide stream of moonlight and fairy dust sweeps round her and home through the door
 W1 = [V(0, 2.03, .40), V(-.13, 1.96, .54), V(-.30, 1.74, .78), V(-.36, 1.40, .98), V(-.10, 1.02, 1.10), V(.36, .70, .90), V(.66, .52, .36), V(.70, .54, -.20), V(.50, .74, -.58), V(.24, .98, -.74), V(.02, 1.06, -.86)]
-MB = [('head', None), ('veil4a', 'neck'), ('veil5a', 'chest'), ('veil6a', 'hips'), ('ring0', None)]; WC = catmull(W1, 90); wu = np.linspace(0, 1, 90); WT = unit3(np.gradient(WC, axis=0))
+MB = [('head', None), ('veil4a', 'neck'), ('veil5a', 'chest'), ('veil6a', 'hips'), ('door0', None)]; WC = catmull(W1, 90); wu = np.linspace(0, 1, 90); WT = unit3(np.gradient(WC, axis=0))
 for (q, pr), k in zip(MB, (0, .22, .50, .74, 1)):
     if pr: B(q, pr, WC[int(k * 89)])
 wh = lambda t: hats([q for q, _ in MB], t, [0, .11, .36, .64, .88])
@@ -271,18 +271,18 @@ kit_.write_glb = write_glb
 
 # ================================================================ the frame of the door: a fairy ring. Petals crowd one side like the lit part of a moon, blossoms and glowing toadstools take turns on the rest
 def stream(a0, L, o0, o1, w, pal, dep=0., rise=0., wave=.12, ph=0., m=14, q=7, way=1):
-    u = np.linspace(0, 1, m); a = a0 + way * np.degrees(u * L / RR); C = ring(a, RR + o0 + (o1 - o0) * u ** 1.5, dep + rise * u ** 1.4); C[:, 1] = np.maximum(C[:, 1], .03); petal(C, E3 + (ring(np.array(a0 + 20. * way)) - DC) * .25, w, pal, 'ring0', 'veil', cup=.20, wave=wave, ph=ph, m=m, q=q)
+    u = np.linspace(0, 1, m); a = a0 + way * np.degrees(u * L / RR); C = ring(a, RR + o0 + (o1 - o0) * u ** 1.5, dep + rise * u ** 1.4); C[:, 1] = np.maximum(C[:, 1], .03); petal(C, E3 + (ring(np.array(a0 + 20. * way)) - DC) * .25, w, pal, 'door0', 'veil', cup=.20, wave=wave, ph=ph, m=m, q=q)
 for lay, (n, dep, k) in enumerate(((13, -.045, 1.), (12, .004, .74), (10, .045, .50))):
     for i in range(n): u = i / (n - 1); a = lerp(-128, 58, u); big = np.sin(np.pi * np.clip(.10 + .84 * u, 0, 1)) ** .9; stream(a, lerp(.18, .52, big) * (.72 + .28 * k), .030 + .010 * (i % 2), (.30 * k * big + .035) * (1 if i % 2 else .82), lerp(.034, .088, big) * (.76 + .24 * k), f'v{int(np.clip(round(8 * (.62 * (1 - lay / 2) + .38 * (1 - big))), 0, 8))}', dep, .05 * (1 - lay), .18, i * 1.7 + lay)
 aa = np.linspace(0, 360, 145)
-for ph in (0, np.pi): tube(ring(aa, RR + .013 * np.cos(D(aa) * 17 + ph), .013 * np.sin(D(aa) * 17 + ph)), np.interp(np.cos(D(aa + 33)), [-1, 1], [.0085, .0125]), aa / 360, 'twig', ['ring0'] * 145, E3, 6)
+for ph in (0, np.pi): tube(ring(aa, RR + .013 * np.cos(D(aa) * 17 + ph), .013 * np.sin(D(aa) * 17 + ph)), np.interp(np.cos(D(aa + 33)), [-1, 1], [.0085, .0125]), aa / 360, 'twig', ['door0'] * 145, E3, 6)
 rad = lambda a: E1 * np.cos(D(a)) + E2 * np.sin(D(a))
 for i, (a, s) in enumerate(((78, .74), (98, .90), (118, 1.0), (139, .92), (160, .84), (181, .76), (203, .84), (224, .78))):
     p = ring(np.array(float(a)), RR)
-    if i % 2 == 0: blossom(p + E3 * .022, E3 + rad(a) * .35, .088 * s, 'ring0', i)
-    else: mushroom(p + rad(a) * .006, rad(a) * .85 + V(0, .45, 0) + E3 * .15, .088 * s, 'ring0', i)
+    if i % 2 == 0: blossom(p + E3 * .022, E3 + rad(a) * .35, .088 * s, 'door0', i)
+    else: mushroom(p + rad(a) * .006, rad(a) * .85 + V(0, .45, 0) + E3 * .15, .088 * s, 'door0', i)
     for da, sg in ((7, 1), (13, -1)): L = .13 * s; stream(a + da, L, .004, sg * .055, L * .20, f'm{6 + i % 3}', .008, .02, .05, i, m=8, q=5)
-for a, s in ((-20, .70), (22, .62), (-66, .66)): p = ring(np.array(float(a)), RR - .015); blossom(p + E3 * .055, E3 + rad(a) * .2, .080 * s, 'ring0', a)
+for a, s in ((-20, .70), (22, .62), (-66, .66)): p = ring(np.array(float(a)), RR - .015); blossom(p + E3 * .055, E3 + rad(a) * .2, .080 * s, 'door0', a)
 p, n = K.hit(h(.02, .06, -.02), V(.66, .72, .36), .4); blossom(p + n * .004, n * .7 + V(.45, .1, .55), .052, 'head', .3)
 for y, z, L, dy in ((-.052, .245, .25, .10), (-.066, .238, .22, -.16)): p, n = K.hit(h(0, y, z), V(1, 0, .25), .2); d = unit(V(1, dy, .10)); L *= H; K.hard2([p - d * .006, p + d * L * .4 + V(0, .016, 0), p + d * L * .8 + V(0, .006, -.03), p + d * L + V(0, .022, -.07)], [.0017, .0014, .0010, .0004], 'whisk', 'head', n=14, seg=5)
 

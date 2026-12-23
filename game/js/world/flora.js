@@ -6,13 +6,15 @@ import { clamp, lerp, smooth, damp } from '../util.js';
 import { U, plantMaterial, plantDepth } from './flora/material.js';
 import { KINDS } from './flora/kinds.js';
 import { buildKind, Smith, paintAll } from './flora/geo.js';
-import './flora/trees_wood.js'; import './flora/trees_wild.js'; import './flora/trees_strange.js'; import './flora/plants.js'; import './flora/plants_food.js'; import './flora/rocks.js';
+import './flora/trees_wood.js'; import './flora/trees_wild.js'; import './flora/trees_strange.js'; import './flora/plants.js'; import './flora/plants_food.js'; import './flora/rocks.js'; import './flora/wonders.js'; import './flora/giants.js';
 import { Site, LOOK, Y } from './flora/site.js';
 import { Placer, BIG, SMALL } from './flora/place.js';
 import { Grass } from './flora/grass.js';
 import { Far } from './flora/far.js';
 import { Harvest } from './flora/harvest.js';
 import { Life } from './flora/life.js';
+import { Magic, REACT } from './flora/magic.js';
+import { Giants } from './flora/giants_show.js';
 
 /** Every copy of one kind at one level of detail. */
 class Batch {
@@ -24,8 +26,8 @@ class Batch {
   grow(cap) {
     const g = new THREE.BufferGeometry(), s = this.geo, old = this.mesh; g.setIndex(s.index); for (const k in s.attributes) if (k !== 'iVar' && k !== 'iLod') g.setAttribute(k, s.attributes[k]); g.boundingSphere = s.boundingSphere; g.userData = s.userData;
     const V = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4), L = new THREE.InstancedBufferAttribute(new Float32Array(cap * 2), 2); V.setUsage(THREE.DynamicDrawUsage); L.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iVar', V); g.setAttribute('iLod', L);
-    const m = new THREE.InstancedMesh(g, this.f.mat, cap), k = this.m.k; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (old) { m.instanceMatrix.array.set(old.instanceMatrix.array); V.array.set(old.geometry.attributes.iVar.array); L.array.set(old.geometry.attributes.iLod.array); this.f.group.remove(old); old.dispose(); old.geometry.dispose(); }
-    m.customDepthMaterial = this.f.depth; m.castShadow = k.type !== 'plant' || k.h > 0.9; m.receiveShadow = true; m.frustumCulled = false; m.matrixAutoUpdate = false; m.count = 0; m.visible = false; m.name = this.m.id + (this.lod ? ' far' : ''); this.f.group.add(m); this.cap = cap; this.mesh = m; this.V = V; this.L = L; this.g2 = g;
+    const m = new THREE.InstancedMesh(g, this.m.k.wonder ? this.f.matW : this.f.mat, cap), k = this.m.k; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (old) { m.instanceMatrix.array.set(old.instanceMatrix.array); V.array.set(old.geometry.attributes.iVar.array); L.array.set(old.geometry.attributes.iLod.array); this.f.group.remove(old); old.dispose(); old.geometry.dispose(); }
+    m.customDepthMaterial = k.wonder ? this.f.depthW : this.f.depth; m.castShadow = k.type !== 'plant' || k.h > 0.9; m.receiveShadow = true; m.frustumCulled = false; m.matrixAutoUpdate = false; m.count = 0; m.visible = false; m.name = this.m.id + (this.lod ? ' far' : ''); this.f.group.add(m); this.cap = cap; this.mesh = m; this.V = V; this.L = L; this.g2 = g;
   }
   add(M, o, V, vo, a, b) { let n = this.n; if (n >= this.cap) this.grow(this.cap * 2); this.n = n + 1; const D = this.mesh.instanceMatrix.array, q = n * 16; for (let i = 0; i < 16; i++) D[q + i] = M[o + i]; const v = this.V.array; n *= 4; v[n] = V[vo]; v[n + 1] = V[vo + 1]; v[n + 2] = V[vo + 2]; v[n + 3] = V[vo + 3]; const l = this.L.array; l[n / 2] = a; l[n / 2 + 1] = b; }
   flush() { const m = this.mesh, n = this.n; m.count = n; m.visible = n > 0; if (n) for (const [a, s] of [[m.instanceMatrix, 16], [this.V, 4], [this.L, 2]]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * s); a.needsUpdate = true; } }
@@ -36,10 +38,12 @@ export class Flora {
   constructor(game, world) { this.g = game; this.world = world; this.cells = new Map(); this.batches = new Map(); this.jobs = []; this.frame = 0; this.dirty = this.farDirty = true; this.farEye = new THREE.Vector3(1e9, 0, 0); this.eye = new THREE.Vector3(); this.look = new THREE.Vector3(); this.lastEye = new THREE.Vector3(1e9, 0, 0); this.lastLook = new THREE.Vector3(); this.cols = new Map(); this.stats = { ms: 0, trees: 0, plants: 0, rocks: 0, far: 0, grass: 0, draws: 0, tris: 0 }; this.wind = 0.6; this.ok = false; this.push = []; }
   async init() {
     const g = this.g, q = g.quality, px = q.name === 'low' ? 1024 : 2048, t0 = performance.now(), boot = (this.stats.boot = []), mark = () => boot.push(Math.round(performance.now() - t0)); U.uAtlasN.value = px; const paint = paintAll(px);
-    this.site = new Site(g, this.world); this.place = new Placer(this.site, q); this.mat = plantMaterial(); this.depth = plantDepth(); this.group = new THREE.Group(); this.group.name = 'flora'; g.scene.add(this.group); this.far = new Far(g.renderer, q); this.group.add(this.far.mesh); this.grass = new Grass(g, this.site, q); this.grass.place = this.place; this.group.add(this.grass.group);
+    this.site = new Site(g, this.world); this.place = new Placer(this.site, q); this.mat = plantMaterial(); this.depth = plantDepth(); this.matW = plantMaterial(true); this.depthW = plantDepth(true); this.group = new THREE.Group(); this.group.name = 'flora'; g.scene.add(this.group); this.magic = new Magic(this); this.far = new Far(g.renderer, q); this.group.add(this.far.mesh); this.grass = new Grass(g, this.site, q); this.grass.place = this.place; this.group.add(this.grass.group);
     mark(); this.smith = new Smith(); this.harvest = new Harvest(this); this.life = new Life(this); this.gfx = null; try { this.gfx = (await import('./gfx.js')).G; } catch (e) { /* stand-in world */ }
-    mark(); [U.uAtlas.value, U.uSurf.value] = await paint; mark(); this.ok = true; if (this.world.start) await this.loadAround(this.world.start, 7000); mark();
+    mark(); const built = this.site.land && this.readBuilt(); [U.uAtlas.value, U.uSurf.value] = await paint; await built; this.giants = new Giants(this); mark(); this.ok = true; if (this.world.start) await this.loadAround(this.world.start, 7000); mark();
   }
+  /** Where people have built, so that nothing grows through floors and paving (made by flora/bake_built.mjs). The game also runs without it. */
+  async readBuilt() { try { const a = await fetch(new URL('./flora/built.bin', import.meta.url)); if (!a.ok) return; this.site.setBuilt(new Uint8Array(await new Response(a.body.pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())); } catch (e) { /* then only the circles around the places keep plants away */ } }
   // ---- for the other systems ----
   nodes(pos, r = 6) { return this.ok ? this.harvest.nodes(pos, r) : []; }
   take(node, o) { return this.ok ? this.harvest.take(node, o) : { item: null, n: 0 }; }
@@ -78,29 +82,30 @@ async loadAround(pos, max = 5000) { if (!this.ok) return; const t = performance.
   }
   /** Sorts what is near and in view into the lists for the full and the simple meshes. */
   lists() {
-    const t0 = performance.now(), e = this.eye, f = this.look, cam = this.g.camera, MT = this.place.metas, st = this.stats, slack = 3.2, SH = this.g.quality.shadowExt || 60; if (this.farDirty || e.distanceToSquared(this.farEye) > 64) this.farList(); for (const b of this.batches.values()) b.n = 0; st.trees = st.plants = st.rocks = 0;
+    this.magic.begin(); const t0 = performance.now(), e = this.eye, f = this.look, cam = this.g.camera, MT = this.place.metas, st = this.stats, slack = 3.2, SH = this.g.quality.shadowExt || 60; if (this.farDirty || e.distanceToSquared(this.farEye) > 64) this.farList(); for (const b of this.batches.values()) b.n = 0; st.trees = st.plants = st.rocks = 0;
     const fl = Math.hypot(f.x, f.z), all = Math.abs(f.y) > 0.72 || fl < 0.01, fx = f.x / fl, fz = f.z / fl, half = Math.atan(Math.tan(cam.fov * 0.00872665) * cam.aspect) / Math.max(0.5, fl) * 1.02 + 0.3, hidden = this.layer === 'c';
     for (const c of this.cells.values()) {
       if (!c.n || (hidden && c.layer !== 'c')) continue; const dx = c.x - e.x, dz = c.z - e.z, d = Math.hypot(dx, dz); if (d > c.rad + c.near + slack) continue; const near = d < c.rad + SH + 8; if (!near && !all && d > c.rad) { const a = Math.acos(clamp((dx * fx + dz * fz) / d, -1, 1)); if (a - Math.asin(Math.min(1, c.rad / d)) > half) continue; }
       const M = c.M, V = c.V, L = c.L, big = c.size === BIG; for (let i = 0; i < c.n; i++) {
-        if (c.hide[i]) continue; const o = i * 16, x = M[o + 12] - e.x, y = M[o + 13] - e.y, z = M[o + 14] - e.z, r = Math.sqrt(x * x + y * y + z * z), l = i * 3, l1 = L[l + 1]; if (r > l1 + slack) continue; if (big && r > SH + 10 && !all && x * fx + z * fz < -12) continue; let m = MT[c.K[i]]; if (c.bare[i]) m = m.bare || (m.bare = this.harvest.bareOf(m)); const l0 = L[l], ty = m.k.type; if (ty === 'tree') st.trees++; else if (ty === 'plant') st.plants++; else st.rocks++;
+        if (c.hide[i]) continue; const o = i * 16, x = M[o + 12] - e.x, y = M[o + 13] - e.y, z = M[o + 14] - e.z, r = Math.sqrt(x * x + y * y + z * z), l = i * 3, l1 = L[l + 1]; if (r > l1 + slack) continue; if (MT[c.K[i]].k.wonder) this.magic.see(MT[c.K[i]], M, o, V, i * 4, c.S[i], r); if (big && r > SH + 10 && !all && x * fx + z * fz < -12) continue; let m = MT[c.K[i]]; if (c.bare[i]) m = m.bare || (m.bare = this.harvest.bareOf(m)); const l0 = L[l], ty = m.k.type; if (ty === 'tree') st.trees++; else if (ty === 'plant') st.plants++; else st.rocks++;
         if (r < l0 + slack) { const b = this.batch(m, 0); if (b.mesh) b.add(M, o, V, i * 4, 0, l0); else { const q = this.batch(m, 1); if (q.mesh) q.add(M, o, V, i * 4, 0, l0); } }
         if (r > l0 * 0.9 - slack) { const b = this.batch(m, 1); if (b.mesh) b.add(M, o, V, i * 4, l0, L[l + 2] > l1 && m.slot >= 0 ? l1 : -l1); }
       }
     }
-    let dr = 0, tr = 0; for (const b of this.batches.values()) if (b.mesh) { b.flush(); if (b.n) { dr++; tr += b.n * b.geo.userData.tris; } } st.draws = dr + 1; st.tris = tr + this.far.n * 2; st.lists = performance.now() - t0; this.lastEye.copy(e); this.lastLook.copy(f); this.dirty = false;
+    this.giants?.list(e, fx, fz, half, all); this.magic.end(); let dr = 0, tr = 0; for (const b of this.batches.values()) if (b.mesh) { b.flush(); if (b.n) { dr++; tr += b.n * b.geo.userData.tris; } } st.draws = dr + 1; st.tris = tr + this.far.n * 2; st.lists = performance.now() - t0; this.lastEye.copy(e); this.lastLook.copy(f); this.dirty = false;
   }
 
   /** Trunks and stones become solid only near the player. */
   solids(p) {
     const C = this.cols, W = this.world, seen = this.seen || (this.seen = new Set()); seen.clear(); if (!W.addCollider) return;
-    for (const c of this.cells.values()) { if (!c.n || Math.hypot(c.x - p.x, c.z - p.z) > c.size * 0.71 + 34) continue; for (let i = 0; i < c.n; i++) { if (c.hide[i]) continue; const o = i * 16, M = c.M; if (Math.abs(M[o + 12] - p.x) > 30 || Math.abs(M[o + 14] - p.z) > 30) continue; let m = this.place.metas[c.K[i]]; if (m.k.type === 'plant' && !m.k.gather) continue; if (c.bare[i]) m = m.bare || m; if (!m.cols || !m.cols.length) { if (m.cols === undefined) this.batch(m, 0); continue; } const k = c.key(i) + (c.bare[i] ? '~' : ''); seen.add(k); if (C.has(k)) continue; const s = c.S[i]; C.set(k, m.cols.map((q) => W.addCollider({ x: M[o + 12] + (M[o] * q.x + M[o + 8] * q.z), y: M[o + 13] - 1, z: M[o + 14] + (M[o + 2] * q.x + M[o + 10] * q.z), r: q.r * s, h: q.h * s + 1, kind: m.k.type }))); } }
+    for (const c of this.cells.values()) { if (!c.n || Math.hypot(c.x - p.x, c.z - p.z) > c.size * 0.71 + 34) continue; for (let i = 0; i < c.n; i++) { if (c.hide[i]) continue; const o = i * 16, M = c.M; if (Math.abs(M[o + 12] - p.x) > 30 || Math.abs(M[o + 14] - p.z) > 30) continue; let m = this.place.metas[c.K[i]]; if (m.k.type === 'plant' && !m.k.gather && !m.k.wonder) continue; if (c.bare[i]) m = m.bare || m; if (!m.cols || !m.cols.length) { if (m.cols === undefined) this.batch(m, 0); continue; } const k = c.key(i) + (c.bare[i] ? '~' : ''); seen.add(k); if (C.has(k)) continue; const s = c.S[i]; C.set(k, m.cols.map((q) => W.addCollider({ x: M[o + 12] + (M[o] * q.x + M[o + 8] * q.z), y: M[o + 13] - 1, z: M[o + 14] + (M[o + 2] * q.x + M[o + 10] * q.z), r: q.r * s, h: q.h * s + 1, kind: m.k.type }))); } }
     for (const [k, l] of C) if (!seen.has(k)) { for (const off of l) off?.(); C.delete(k); }
   }
 
   sky(dt) { // wind, night, sun and who is walking through the grass
     const g = this.g, w = this.world, G = this.gfx, calm = g.settings?.v?.reducedMotion ? 0.35 : 1, sun = w.sun; const p = g.player?.pos; const live = G && G.uTime.value > 0; let target = 0.7; if (live && G.uWind.value) { const v = G.uWind.value; const l = Math.hypot(v.x, v.z ?? v.y); target = clamp(v.y !== undefined && v.z !== undefined ? v.y * 1.5 : 0.7, 0.25, 2.6); if (l > 0.01) { U.uWind.value.x = v.x / l; U.uWind.value.y = v.z / l; } } else { const k = { storm: 2.2, blizzard: 2.4, sandstorm: 2.4, rain: 1.2, mist: 0.4, cloudy: 0.95 }[w.weather]; target = k ?? 0.7; }
     this.wind = damp(this.wind, target, 0.6, dt); U.uWind.value.z = this.wind * calm; U.uT.value += dt * (0.65 + 0.35 * this.wind) * (calm < 1 ? 0.6 : 1); const h = w.hour ?? 12; U.uNight.value = live ? G.uNight.value : 1 - smooth(5, 7, h) * (1 - smooth(18.6, 20.4, h)); if (this.layer === 'c') U.uNight.value = Math.max(U.uNight.value, 0.85); if (sun?.position) { const t = sun.target?.position; U.uSunW.value.set(sun.position.x - (t?.x || 0), sun.position.y - (t?.y || 0), sun.position.z - (t?.z || 0)).normalize(); }
+    if (p) U.uMe.value.set(p.x, p.y + 1.2, p.z, REACT); const S = U.uSunAt.value; if (live && G.uTrueSun) S.copy(G.uTrueSun.value); else S.copy(U.uSunW.value); U.uMoonAt.value.set(-S.x * 0.7, 0.62, -0.35).normalize(); if (S.y < 0.05) S.setY(0.05); S.normalize();
     const P = U.uPush.value; let n = 0; if (p) { P[n++].set(p.x, p.y, p.z, Math.max(0.95, (g.player.radius || 0.4) * 1.5 + 0.4)); } const L = g.creatures?.list; if (L && p) for (let i = 0; i < L.length && n < 4; i++) { const c = L[i]; if (c.pos && c !== g.player.body && Math.abs(c.pos.x - p.x) < 24 && Math.abs(c.pos.z - p.z) < 24) P[n++].set(c.pos.x, c.pos.y, c.pos.z, (c.radius || 0.7) * 1.5 + 0.4); } for (; n < 4; n++) P[n].set(0, -9999, 0, 0.01);
   }
 
@@ -108,10 +113,10 @@ async loadAround(pos, max = 5000) { if (!this.ok) return; const t = performance.
     if (!this.ok) return; const t0 = performance.now(), g = this.g, cam = g.camera; this.frame++; this.eye.setFromMatrixPosition(cam.matrixWorld); cam.getWorldDirection(this.look); U.uEye.value.copy(this.eye);
     const jump = this.lastSeen ? this.eye.distanceTo(this.lastSeen) : 1e9; (this.lastSeen || (this.lastSeen = new THREE.Vector3())).copy(this.eye); const first = jump > 120, ms = first ? 260 : this.need?.length > 40 ? 5 : 2.2; if (this.site.xtra && !this.xtra) { this.xtra = true; this.cells.clear(); this.need = null; this.place.patches?.clear(); this.grass.clear(); } this.sky(dt); this.watchGround(dt); this.stream(ms, first); if (first) this.lists(); if (this.jobs.length) { const t = performance.now(); while (this.work() && performance.now() - t < (first ? 60 : 1.5)); }
     this.grass.update(this.eye, this.layer, first ? 200 : 1.6); this.harvest.update(dt); if (this.dirty || this.eye.distanceToSquared(this.lastEye) > 5 || this.look.dot(this.lastLook) < 0.9945) this.lists();
-    this.colT = (this.colT || 0) - dt; const p = g.player?.pos; if (p && this.colT <= 0) { this.colT = 0.25; this.solids(p); } this.life.update(dt); this.stats.grass = this.grass.count; const t = performance.now() - t0; this.stats.ms = lerp(this.stats.ms, t, 0.05); this.stats.peak = Math.max((this.stats.peak || 0) * 0.995, first ? 0 : t);
+    this.colT = (this.colT || 0) - dt; const p = g.player?.pos; if (p && this.colT <= 0) { this.colT = 0.25; this.solids(p); } this.life.update(dt); this.magic.update(dt, p); this.giants.update(dt); this.stats.grass = this.grass.count; const t = performance.now() - t0; this.stats.ms = lerp(this.stats.ms, t, 0.05); this.stats.peak = Math.max((this.stats.peak || 0) * 0.995, first ? 0 : t);
   }
   /** Notices when the ground was levelled for a building and plants around it again. */
   watchGround(dt) { const P = this.site.land?.patches; if (!P || (this.gt = (this.gt || 0) - dt) > 0) return; this.gt = 0.4; const old = this.patches || (this.patches = new Map()); const sig = (p) => p.x + p.z * 3.1 + p.r * 7.7 + p.y * 13.3; for (const [k, p] of P) { const o = old.get(k); if (o && o[3] === sig(p)) continue; old.set(k, [p.x, p.z, p.r + (p.blend ?? Math.max(8, p.r * 0.6)), sig(p)]); this.refresh(p.x, p.z, old.get(k)[2]); } for (const [k, o] of old) if (!P.has(k)) { old.delete(k); this.refresh(o[0], o[1], o[2]); } }
-  dispose() { for (const l of this.cols.values()) for (const off of l) off?.(); this.cols.clear(); for (const b of this.batches.values()) b.dispose(); this.smith.dispose(); this.far.dispose(); this.grass.dispose(); this.life.dispose(); this.harvest.dispose(); this.mat.dispose(); this.depth.dispose(); U.uAtlas.value?.dispose(); U.uSurf.value?.dispose(); this.g.scene.remove(this.group); this.ok = false; }
+  dispose() { for (const l of this.cols.values()) for (const off of l) off?.(); this.cols.clear(); for (const b of this.batches.values()) b.dispose(); this.smith.dispose(); this.far.dispose(); this.grass.dispose(); this.life.dispose(); this.harvest.dispose(); this.magic.dispose(); this.giants?.dispose(); for (const m of [this.mat, this.depth, this.matW, this.depthW]) m.dispose(); U.uAtlas.value?.dispose(); U.uSurf.value?.dispose(); this.g.scene.remove(this.group); this.ok = false; }
 }
 export { KINDS, LOOK };

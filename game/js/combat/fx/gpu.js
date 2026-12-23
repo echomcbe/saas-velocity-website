@@ -26,6 +26,10 @@ float back(float x){ float y=clamp(x,0.,1.)-1.; return 1.+y*y*(2.9*y+1.9); }
 float outc(float x){ x=1.-clamp(x,0.,1.); return 1.-x*x*x; }
 `;
 export const FRAG = COMMON + /* glsl */`
+// what is inside a shadow: nearly black by day, deep colour at night, so that the shape stays readable on dark ground too
+vec3 night(vec3 A){ return mix(vec3(.010,.007,.026),A*.20+vec3(.004,.004,.012),clamp(1.-uSunC.g*1.5,0.,1.)); }
+// small round stars, one at most in every square of p
+float dots(vec2 p){ vec2 i=floor(p),f=fract(p)-.5; float r=h1(i.x*17.3+i.y*5.13),q=h1(r*91.7+1.); vec2 o=(vec2(h1(r*47.+3.),q)-.5)*.55; float s=.045+.10*q*q; return smoothstep(s,s*.45,length(f-o))*step(.60,r); }
 // c = light or paint colour, a = cover, add = 0 paint .. 1 pure light. Blending is ONE, ONE_MINUS_SRC_ALPHA, so paint and light share one draw call.
 // uPaint: x = how pale the sunlit floor is (snow, sand, white stone): colours get deeper and cover more, so that light on white still reads. y = how much light may shine through
 void put(vec3 c,float a,float add){ a=clamp(a,0.,1.); if(a<.004) discard; add*=uPaint.y;

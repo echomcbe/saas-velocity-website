@@ -221,6 +221,15 @@ for r, (o, L_, w, pl) in enumerate(((.012, .235, .038, ('ash', 'dusk')), (.028, 
     for i in range(11): u = (i + .5 * r) / 10.5; p = lerp(A + V(.03, .02, 0), E, u / .55) if u < .55 else lerp(E, W + V(.03, 0, 0), (u - .55) / .45); bn = 'waR' if u < .55 else 'wbR'; quill(p + V(0, -.004 + .010 * r, .020 + o * .6), V(.12 + .35 * u, -1, .10), V(-.1, .25, 1), L_ * rg.uniform(.85, 1.15), w, pl[i % 2], bn, -.08, .04, fold=.16, m=7)
 for i in range(10): u = i / 9.5; p = lerp(A + V(.03, .02, 0), E, u / .55) if u < .55 else lerp(E, W + V(.03, 0, 0), (u - .55) / .45); quill(p + V(0, -.002, -.030), V(.12 + .35 * u, -1, -.10), V(-.1, .25, -1), .20 * rg.uniform(.85, 1.15), .036, ('dusk', 'night')[i % 2], 'waR' if u < .55 else 'wbR', -.08, .04, fold=.16, m=7)
 grow()
+# ============================================================ the night that the moon calls: broad feathers of shadow behind the wing tips and round the roots
+SM = []; NC = 4
+def flame(p, d, n, L_, w, bone, turn=.6, seed=0., mirror=True, tilt=0., m=18):
+    """one tongue of living shadow, like ink or a cold flame: dark in the middle, violet along the edge, thin at the end. Two sheets cross in it, so that it has a body"""
+    d = unit(V(*d)); n = unit(V(*n) - d * (V(*n) @ d)); s_ = np.cross(n, d); t = np.linspace(0, 1, m); an = turn * t ** 1.6 + .30 * np.sin(t * 5.2 + seed) * t; T = d * np.cos(an)[:, None] + s_ * np.sin(an)[:, None]; C = V(*p) + np.r_[np.zeros((1, 3)), np.cumsum(T[:-1], 0)] * L_ / (m - 1) + n * (.07 * L_ * np.sin(4. * t + seed * 1.7) * t)[:, None]; w_ = w * np.interp(t, [0, .22, .55, .82, 1], [.62, 1., .84, .46, .10])
+    for q, k in ((tilt, 1.), (tilt + 1.25, .62)):
+        S_ = np.cross(n, T) * np.cos(q) + n * np.sin(q); M_ = np.cross(T, S_); W_ = w_ * k; v = np.stack([C - S_ * W_[:, None], C + M_ * (W_ * .22)[:, None], C + S_ * W_[:, None]], 1).reshape(-1, 3); nn = unit3(np.stack([M_ - S_ * .5, M_, M_ + S_ * .5], 1).reshape(-1, 3)); j = len(SM) % NC; uv = np.stack([np.tile((j + np.array([.02, .5, .98])) / NC, m), np.repeat(t * .996 + .002, 3)], 1); f = np.array([z for r in range(m - 1) for i in range(2) for a in [r * 3 + i] for z in ([a, a + 1, a + 3], [a + 1, a + 4, a + 3])]); SM.append((v, nn, uv, f, bone, mirror))
+for i, (a_, L_, w_) in enumerate(((60, .46, .085), (41, .54, .100), (22, .58, .108), (3, .58, .108), (-16, .54, .104), (-35, .50, .098), (-54, .44, .090))): a_ = np.radians(a_); d = V(np.cos(a_), np.sin(a_), -.10); flame(W + d * .36 + V(0, 0, -.050 - .006 * (i % 2)), d, FN, L_, w_, 'wcR', (.35, .22, .10, -.08, -.20, -.30, -.38)[i], i * 1.7, True, .12 * (-1) ** i)
+for i, (x, z, a_, L_) in enumerate(((.44, .30, 52, .46), (.52, .06, 80, .50), (.48, -.18, 104, .50), (.34, -.42, 138, .48), (.20, .42, 22, .34))): a_ = np.radians(a_); flame(V(x, .045, z), V(np.sin(a_), .16, np.cos(a_)), V(0, 1, .15), L_, .105, 'root', (.45, -.35)[i % 2], i * 2.1, True, .35 * (-1) ** i)
 # ============================================================ the moths, round the moon and on the last branch
 def moth(p, u, n, s_, bone, op=.35):
     """s_: length of a fore wing. Broad triangular fore wings, round hind wings, a furry body, two combs."""
@@ -276,6 +285,13 @@ def moon(bn, bi, one, S):
     y, x = np.mgrid[0:256, 0:512]; la_, lo_ = (.5 - (y + .5) / 256) * np.pi, (x + .5) / 512 * 2 * np.pi; D_ = np.stack([np.cos(la_) * np.sin(lo_), np.sin(la_), np.cos(la_) * np.cos(lo_)], -1).reshape(-1, 3); mar = smooth(.48, .60, noise3(D_ + 5.3, 1.5, 3)); fine = noise3(D_ + 9, 7., 3) - .5; c = mix(np.tile(PALE, (len(D_), 1)), X('#cda55e'), mar * .85)
     for (a, b_, z), r_ in (((.45, .35, .82), .20), ((-.35, -.45, .82), .16), ((.75, -.25, .60), .15), ((-.62, .42, .66), .13), ((.10, -.80, .58), .12), ((.92, .30, .1), .17), ((-.9, -.1, .3), .14), ((.05, .12, .98), .09), ((.2, .7, -.6), .2), ((-.5, -.2, -.8), .22)): q = np.linalg.norm(D_ - unit(V(a, b_, z)), axis=1) / r_; c = mix(c, X('#cfa964'), smooth(.95, .70, q) * .5); c = mix(c, X('#fffdf4'), smooth(.16, .0, np.abs(q - 1.02)) * .6)
     c = (c * (1 + .25 * fine)[:, None]).reshape(256, 512, 3); im = lambda a: Image.fromarray((srgb(a.clip(0, 1)) * 255 + .5).astype(np.uint8)); return dict(name='moon', v=d * MR + OC, n=d, uv=uv, f=f, w=one(len(d), 'orb'), color=im(c), emit=im(c * .40), rough=.9)
+def shadow(bn, bi, one, S):
+    pr = lambda q: q[:-1] + 'L' if q[-1] == 'R' and q[:-1] + 'L' in bi else q; v, n, uv, f, w, gr, o = [], [], [], [], [], [], 0
+    for a, b_, c_, d, q, m in SM:
+        for k in range(2 if m else 1): e_ = V(-1, 1, 1) if k else 1.; gr.append((sum(map(len, f)), sum(map(len, f)) + len(d))); v.append(a * e_); n.append(b_ * e_); uv.append(c_); f.append((d[:, ::-1] if k else d) + o); w.append(one(len(a), pr(q) if k else q)); o += len(a)
+    cw = S // 4; Wd = cw * NC; y, x = np.mgrid[0:S, 0:Wd]; j = x // cw; u = (x % cw + .5) / cw * 2 - 1; t = (y + .5) / S; N3 = lambda a, b_, h_, o_=3: noise3(np.stack([a, b_, h_], -1).reshape(-1, 3), 1., o_).reshape(S, Wd) - .5; n1 = N3(u * 1.2 + j * 7.1, t * 2.6, j * 3.3 + 0 * t); n2 = N3(u * 4.2 + j * 5.3 + 1.2 * n1, t * 1.7, j * 1.7 + 0 * t); q = np.abs(u + .55 * n1 * smooth(.05, .6, t)); lick = q + 1.4 * n2 * smooth(.12, .8, t); a = smooth(1.0, .78, lick) * smooth(.0, .12, t) * smooth(1.0, .64, t + .30 * n2) * (np.abs(u) < .97) * .92; rim = smooth(.38, .84, lick) * smooth(.04, .30, t)
+    c = mix(ramp(['#03030c', '#070818', '#10123c', '#2c2a86'], np.clip(t * .8 + .7 * n2, 0, 1).ravel()).reshape(S, Wd, 3), X('#5a48d8'), rim * .72); c = mix(c, X('#b4a8ff'), smooth(.72, .95, lick) * .45 * smooth(.1, .4, t)); em = c * (.05 + .55 * rim)[..., None]
+    im = lambda q: Image.fromarray((srgb(q.clip(0, 1)) * 255 + .5).astype(np.uint8)); return dict(name='shadow', v=np.vstack(v), n=np.vstack(n), uv=np.vstack(uv), f=np.vstack(f), w=np.vstack(w), color=Image.fromarray(np.dstack([np.asarray(im(c)), (a.clip(0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=im(em), rough=.95, double=True, blend=True, groups=gr)
 def treeshade(bn, bi, one, S):
     """its shadow on the ground, for the picture (bone perch): a whole old tree, and the moon hangs in its branches"""
     r = np.random.default_rng(5); seg = []
@@ -298,16 +314,20 @@ def treeshade(bn, bi, one, S):
     f = np.array([z for i in range(ny - 1) for k in range(nx - 1) for z in ([i * nx + k, (i + 1) * nx + k, i * nx + k + 1], [i * nx + k + 1, (i + 1) * nx + k, (i + 1) * nx + k + 1])]); v = np.array(v); f = f if np.cross(v[f[0, 1]] - v[f[0, 0]], v[f[0, 2]] - v[f[0, 0]])[1] > 0 else f[:, ::-1]
     im = lambda q: Image.fromarray((srgb(q.clip(0, 1)) * 255 + .5).astype(np.uint8)); return dict(name='treeshade', v=v, n=np.tile(V(0, 1., 0), (len(v), 1)), uv=np.array(uv), f=f, w=one(len(v), 'perch'), color=Image.fromarray(np.dstack([np.asarray(im(c)), (al.clip(0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=im(em), rough=1., double=True, blend=True, groups=[(0, len(f))])
 B('perch', 'root', (0, 0, -.02))
-K.extra = [treeshade, moon]; _wg = kit.write_glb
+K.extra = [treeshade, moon, shadow]; _wg = kit.write_glb
 def write_glb(path, bones, parts, quality=90):
     bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + [g(bn, bi, one, 512) for g in K.extra], quality); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
     for m in j['materials']:
-        if m['name'] in ('treeshade',): m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
+        if m['name'] in ('shadow', 'treeshade'): m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
     j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
 kit.write_glb = write_glb
 # ============================================================ pose: an old tree in the wind. The trunk leans and turns, the head tilts back the other way: who is there?
 K.pose = dict(hips=[-.01, .02, -.02], spine=[.01, .10, -.09], chest=[.02, .13, .02], neck=[0, .06, .07], head=[.04, .10, .12], waR=[0, -.12, .16], wbR=[0, -.08, .05], wcR=[0, -.05, .04], waL=[0, .16, .02], wbL=[0, .10, -.04], wcL=[0, .06, -.04], skb0L=[0, .12, 0], skc0R=[0, -.10, 0], tail1=[0, .30, 0], tail0=[0, .10, 0])
 # ============================================================ magic for the game: the long feathers ripple a little; its steps leave moonlight
 from wonder import wonder
-wonder(K, flow=['prim'], trace='light', power='orb', reach=.30)
+_sm = cKDTree(np.abs(np.vstack([q[0] for q in SM])) * V(1, 0, 0) + np.vstack([q[0] for q in SM]) * V(0, 1, 1)); _st = np.concatenate([q[2][:, 1] for q in SM])
+def smk_(a, b_, k=1.):
+    def f(A_, N, q, P): d, i = _sm.query(A_); return k * (d < .004) * smooth(a, b_, _st[i]), '#000000', 0.
+    return f
+wonder(K, shed=[smk_(.5, .85)], into='smoke', flow=[smk_(.1, .9, .8), ('prim', .4)], trace='shadow', power='orb', reach=.30)
 if __name__ == '__main__': K.save(tris=46000)

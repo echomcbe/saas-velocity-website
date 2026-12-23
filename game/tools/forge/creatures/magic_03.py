@@ -284,8 +284,8 @@ def at_sign(x, y, a):
 def nrm_(a): return SG[a][1] if a in SG else frame(a)[1]
 def scl(a): return (SG[a][4] if a in SG else BW * .78) / .050
 def star(x, y, r, a):
-    """A small five-pointed star, pillow-shaped."""
-    n_ = nrm_(a); P = [(x + r * (1. if k % 2 == 0 else .46) * np.sin(k * pi / 5), y + r * (1. if k % 2 == 0 else .46) * np.cos(k * pi / 5)) for k in range(10)]; v = [at_sign(*p, a) for p in P] + [at_sign(x, y, a) + n_ * .012 * scl(a), at_sign(x, y, a) - n_ * .012 * scl(a)]; f = [q for k in range(10) for q in ([k, (k + 1) % 10, 10], [(k + 1) % 10, k, 11])]; v = np.array(v); f = np.array(f); e = v[f[0]]; f = f if np.cross(e[1] - e[0], e[2] - e[0]) @ n_ > 0 else f[:, ::-1]; K.parts.append(((v, f, np.c_[np.full(12, .5) + 2 * K.T('rune'), np.zeros(12)]), 8, BONE(a), False))
+    """A small star with eight straight rays, pillow-shaped."""
+    n_ = nrm_(a); P = [(x + r * (1.06 if k % 2 == 0 else .52) * np.sin(k * pi / 8), y + r * (1.06 if k % 2 == 0 else .52) * np.cos(k * pi / 8)) for k in range(16)]; v = [at_sign(*p, a) for p in P] + [at_sign(x, y, a) + n_ * .012 * scl(a), at_sign(x, y, a) - n_ * .012 * scl(a)]; f = [q for k in range(16) for q in ([k, (k + 1) % 16, 16], [(k + 1) % 16, k, 17])]; v = np.array(v); f = np.array(f); e = v[f[0]]; f = f if np.cross(e[1] - e[0], e[2] - e[0]) @ n_ > 0 else f[:, ::-1]; K.parts.append(((v, f, np.c_[np.full(18, .5) + 2 * K.T('rune'), np.zeros(18)]), 8, BONE(a), False))
 BONE = lambda a: SGB.get(a, 'ring0'); SGB = {}
 def moon(x0, y0, r, turn_, a): n = 13; q = np.linspace(-1, 1, n); th = np.radians(turn_ + 118 * q); tube([at_sign(x0 + r * np.cos(t), y0 + r * np.sin(t), a) for t in th], (.0012 + .0120 * r / .8 * (1 - q ** 2) ** .8) * scl(a), nrm_(a), 'rune', BONE(a), seg=6)
 def line(P, a, r=.0062, closed=False): m = len(P); tube([at_sign(x, y, a) for x, y in P], (r if closed else r * (1 - .72 * np.abs(np.linspace(-1, 1, m)) ** 3)) * scl(a), nrm_(a), 'rune', BONE(a), seg=5, closed=closed)
@@ -299,7 +299,7 @@ for i, (t, q, up_, sg, kd, sz) in enumerate(((.30, .30, .10, 1, 1, .056), (.52, 
     p = arm(t) + pdir(t) * .8 * q + WN * (.07 + up_); c = p * V(sg, 1, 1); bn_ = f'orb{i}'; B(bn_, f'{wb_(t)[:-1]}{"R" if sg > 0 else "L"}', c); n_ = unit(WN * V(sg, 1, 1) + V(.35, 0, .4)); u_ = unit(V(.1 * sg, 1, 0) - n_ * (V(.1 * sg, 1, 0) @ n_)); a = 100. + i; SG[a] = (c, n_, u_, np.cross(u_, n_), sz, lambda z: z); SGB[a] = bn_; SIGNS[kd](a)
 
 # the star he has just picked out of the air, held out to you between his claws
-a = 200.; c = F_ - oR * .172 + nF * .004; SG[a] = (c, -oR, nF, np.cross(nF, -oR), .074, foot_); SGB[a] = 'bdR'; star(0, 0, 1.05, a)
+a = 200.; c = F_ - oR * .204 + nF * .010; SG[a] = (c, -oR, nF, np.cross(nF, -oR), .074, foot_); SGB[a] = 'bdR'; star(0, 0, 1.05, a)
 # books that follow him and open by themselves; the big one over his head opens on another sky
 def solid(P, tri, pal_, bone, t=.5):
     """Flat sides: every triangle gets its own corners and looks outwards."""
@@ -344,7 +344,7 @@ base_hard, base_skin = K._hard, K._skin
 def skin(P, N): c, hm, r, e_ = base_skin(P, N); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; on = smooth(.475, .435, A[:, 1]) * (A[:, 0] < .40); return c, hm - .0022 * on * smooth(.80, 1., scutes(A)), r, e_
 def signsdf(u, v, kind):
     """His own signs: moon, star, ring with a dot, three dots, drop, ring of six dots, cup moon with a dot. Below zero is ink; the size is one."""
-    rr = np.hypot(u, v); an = np.arctan2(u, v); st = np.abs(((an / (2 * pi / 5)) % 1) - .5) * 2; Rs = 1 / lerp(1 / .52, 1 / 1.12, st); Dr = .66 * (1 + .62 * np.clip(np.cos(an), 0, 1) ** 7); q = ((an / (pi / 3)) % 1 - .5) * pi / 3
+    rr = np.hypot(u, v); an = np.arctan2(u, v); st = np.abs(((an / (pi / 4)) % 1) - .5) * 2; Rs = 1 / lerp(1 / .56, 1 / 1.16, st); Dr = .66 * (1 + .62 * np.clip(np.cos(an), 0, 1) ** 7); q = ((an / (pi / 3)) % 1 - .5) * pi / 3
     return np.choose(kind, [np.maximum(rr - 1., .82 - np.hypot(u - .46, v)), (rr - Rs) * .7, np.minimum(np.abs(rr - .78) - .15, rr - .24), np.minimum(np.minimum(rr, np.hypot(u, v - .82)), np.hypot(u, v + .82)) - .27, np.abs(rr - Dr) - .14, np.hypot(rr * np.cos(q) - .80, rr * np.sin(q)) - .24, np.minimum(np.maximum(np.hypot(u, v + .1) - 1., .84 - np.hypot(u, v - .38)), np.hypot(u, v - .52) - .25)])
 def script(X, s_, L_, W_, no):
     """A written page: lines of small signs across it, and one large gold sign where the story begins."""
@@ -374,11 +374,11 @@ def hard(k, P, sv, N, ed_):
         if n in ('beard', 'brow'): continue
         if not q['text']: g = smooth(.10, .03, ax_) * smooth(.95, .75, s_); c[z] = mix(c[z], hexc('#3f3770'), g * .7); continue
         # his night script: one sign to a cell, strung on the shaft; u across, v along the feather, in sign sizes
-        fam, no = n[:-1], int(n[-1]);  L_, W_ = (.50, .052) if fam != 'gco' else (.26, .048); CE, RS = .064, .0135; y = s_ * L_; cell = np.floor(y / CE); kind = ((cell * 3 + no * 5 + K.pi[n] // 4) * 7 % 11 % 7).astype(int); u, v = X * W_ / RS, (y - (cell + .5) * CE) / RS; rr = np.hypot(u, v); an = np.arctan2(u, v); st = np.abs(((an / (2 * pi / 5)) % 1) - .5) * 2; Rs = 1 / lerp(1 / .52, 1 / 1.12, st)
+        fam, no = n[:-1], int(n[-1]);  L_, W_ = (.50, .052) if fam != 'gco' else (.26, .048); CE, RS = .064, .0135; y = s_ * L_; cell = np.floor(y / CE); kind = ((cell * 3 + no * 5 + K.pi[n] // 4) * 7 % 11 % 7).astype(int); u, v = X * W_ / RS, (y - (cell + .5) * CE) / RS; rr = np.hypot(u, v); an = np.arctan2(u, v); st = np.abs(((an / (pi / 4)) % 1) - .5) * 2; Rs = 1 / lerp(1 / .56, 1 / 1.16, st)
         Dr = .66 * (1 + .62 * np.clip(np.cos(an), 0, 1) ** 7); sd_ = np.choose(kind, [np.maximum(rr - 1., .82 - np.hypot(u - .46, v)), (rr - Rs) * .7, np.minimum(np.abs(rr - .78) - .15, rr - .24), np.minimum(np.minimum(np.hypot(u, v), np.hypot(u, v - .82)), np.hypot(u, v + .82)) - .27, np.abs(rr - Dr) - .14, np.hypot(rr * np.cos(((an / (pi / 3)) % 1 - .5) * pi / 3) - .80, rr * np.sin(((an / (pi / 3)) % 1 - .5) * pi / 3)) - .24, np.minimum(np.maximum(np.hypot(u, v + .1) - 1., .84 - np.hypot(u, v - .38)), np.hypot(u, v - .52) - .25)])
         sign = smooth(.07, -.05, sd_); stem = smooth(.0022, .0011, ax_ * W_) * smooth(1.42, 1.58, np.abs(v)); on = np.maximum(sign, stem) * smooth(.12, .20, s_) * smooth(.95, .88, s_); c[z] = mix(c[z], hexc(GOLD), on); e_[z] = hexc(GOLD) * (on * .32)[:, None]; hm[z] = hm[z] * (1 - on) - .0012 * on
     return c, hm, r, e_
 K._hard, K._skin = hard, skin; K.shade = (.42, .40, .66)
 from wonder import wonder
-wonder(K, sky='chart', window=['bsky'], colors=['#140b3a', '#6a3fd8', '#ffdf9a'], ends=[(f'gown{i}', .72) for i in range(4)], shed=[f'page{i}' for i in range(4)] + ['leaf'], into='paper', flow=[('ribbon', .2), *[(f'gown{i}', .5) for i in range(4)]], trace='light')
+wonder(K, sky='chart', window=['bsky'], colors=['#140b3a', '#6a3fd8', '#ffdf9a'], ends=[(f'gown{i}', .72) for i in range(4)], shed=[f'page{i}' for i in range(4)] + ['leaf'], into='paper', power=(.02, 2.10, .10), reach=.27, flow=[('ribbon', .2), *[(f'gown{i}', .5) for i in range(4)]], trace='light')
 if __name__ == '__main__': K.save(tris=24000)

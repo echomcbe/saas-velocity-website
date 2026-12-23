@@ -15,6 +15,7 @@ MOTIF      The flame of the corona: broad root, one long curve, one clean tip. B
 COLOUR     Night blue and violet, rose and coral, gold. The gold is the only thing that glows."""
 import sys, os, struct; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
+from PIL import ImageFilter
 import kit
 from scipy.optimize import least_squares
 from scipy.ndimage import gaussian_filter1d
@@ -65,8 +66,8 @@ e('jaw', (0, -.160, .110), (.112, .056, .140), .06); cc('jaw', (0, -.168, .12), 
 def eyepaint(x, y):
     """A small sun: gold iris with a crown of fine straight rays round the pupil, in a dark violet sky."""
     S_ = x.shape; dx, dy = x - .02, y - .03; r = np.hypot(dx, dy); an = np.arctan2(dy, dx); f = lambda a: a.reshape(*S_, 3); R = .66; C = f(ramp(['#5a2470', '#38145a', '#1c0a3a'], np.clip((r.ravel() - R) / .45, 0, 1)))
-    I = f(ramp(['#ffe27a', '#ffc638', '#ff9a22', '#f2641e', '#a82a3a'], np.clip((r.ravel() - .24) / (R - .24), 0, 1))); wv = np.abs(((an / (2 * PI) * 16) % 1) - .5) * 2; tipr = .30 + .27 * wv ** 2.2; ray_ = smooth(.012, -.012, r - tipr); I = mix(I, X('#fff0a4'), .80 * ray_); fine = .5 + .5 * np.cos(an * 64); I = I * (1 - .16 * fine * smooth(.34, .56, r))[..., None]; I = mix(I, X('#ffe8a0'), .45 * np.exp(-((dx / .34) ** 2 + ((dy + .40) / .17) ** 2)))
-    ir = smooth(R + .015, R - .015, r); C = mix(C, I, ir); C = mix(C, X('#3a0f3e'), .85 * np.exp(-((r - R) / .035) ** 2)); pu = smooth(.255, .232, r); C = mix(C, X('#1a0830'), pu); C = C * (1 - .55 * smooth(.16, .62, y))[..., None]; hi = smooth(1.15, .65, np.hypot((x + .20) / .125, (y - .24) / .135)); C = mix(C, X('#ffffff'), hi)
+    I = f(ramp(['#ffe27a', '#ffc638', '#ff9a22', '#f2641e', '#a82a3a'], np.clip((r.ravel() - .20) / (R - .24), 0, 1))); wv = np.abs(((an / (2 * PI) * 16) % 1) - .5) * 2; tipr = .34 + .22 * wv ** 2.2; ray_ = smooth(.012, -.012, r - tipr); I = mix(I, X('#ffe488'), .62 * ray_); fine = .5 + .5 * np.cos(an * 64); I = I * (1 - .16 * fine * smooth(.34, .56, r))[..., None]; I = mix(I, X('#ffe8a0'), .45 * np.exp(-((dx / .34) ** 2 + ((dy + .40) / .17) ** 2)))
+    ir = smooth(R + .015, R - .015, r); C = mix(C, I, ir); C = mix(C, X('#3a0f3e'), .85 * np.exp(-((r - R) / .035) ** 2)); pu = smooth(.300, .275, r); C = mix(C, X('#1a0830'), pu); C = C * (1 - .72 * smooth(.02, .56, y))[..., None]; hi = smooth(1.15, .65, np.hypot((x + .20) / .125, (y - .24) / .135)); C = mix(C, X('#ffffff'), hi)
     return C, C * (.03 + .30 * ir * (1 - pu) * smooth(.60, .1, y) + .4 * hi)[..., None]
 K.eyeball((.128, .022, .195), (.50, .03, .86), 9, .087, 1.34, [(-1.14, -.44), (-.80, .10), (-.26, .46), (.34, .62), (.88, .54), (1.18, .24), (1.00, -.20), (.54, -.54), (-.10, -.68), (-.76, -.62)], sink=-.004, hollow=(1.42, 1.05, .70), lift=.40, rim=(.0060, .0125), paint=eyepaint)
 for q0, q1, r0, r1 in (((.040, .058, .262), (.104, .102, .212), .016, .027), ((.104, .102, .212), (.180, .116, .108), .027, .012)): b.cap('head', h(*q0), h(*q1), r0 * H, r1 * H, .035 * H)   # brow: one clean line that rises to the temple
@@ -90,9 +91,9 @@ pal('f0', ['#d9601e', '#ff9a2a', '#ffbe42', '#ffd878', '#fff0bc'], rim='#ffe6a0'
 pal('nape', ['#fb7a48', '#e64c62', '#b83a8a', '#6e2e9c', '#3c2588'], rim='#ff8f86', core='#ff9a62', glow=(.05, .01), in_=.05, edge=.35); pal('brst', ['#ff9a2c', '#ff7230', '#f0504c', '#e0608a', '#f0a0c8'], rim='#ff9e6a', core='#ffa040', glow=(.07, .02), in_=.05, dim=.45); pal('beard', ['#ffcb86', '#ffb050', '#ff8038', '#e84e58'], glow=(.06, .03), in_=.05, dim=.05)
 pal('dusk', ['#1a1a5c', '#3a2788', '#74309c', '#c4458e'], rim='#d968a8', core='#5a34a8', glow=(.0, .06), in_=.0, edge=.4); pal('torch', ['#3c2588', '#8e329c', '#d9467e', '#fb7a48', '#ffb63c', '#ffe08a'], core='#ff9a5c', glow=(.02, .34), in_=.06); pal('arc', ['#f0507a', '#ff7a38', '#ffb236', '#ffdc78', '#ffb236', '#ff7a38', '#f0507a'], rim='#ff8a34', core='#ffe9a0', glow=(.22, .22), edge=.6, in_=.16, dim=0.); K.pal('claw', ['#ffcf7a', '#fff3cf'], glow=(.05, .25)); K.pal('cub', ['#ffe08a', '#ffc845', '#ff9c2e', '#ff6c38'], glow=(.50, .24)); pal('cubf', ['#ffd45a', '#ffae34', '#ff7a36'], glow=(.34, .20), in_=.10, dim=0.); K.pal('cube', ['#5a2350'])
 K.pal('sunc', ['#fff8d8', '#fff0b4', '#ffdc74', '#ffb03e', '#ff7444', '#d8407c'], glow=(.62, .34))
-pal('heart', ['#fff4c4', '#ffe08a', '#ffbe48', '#ff8a4a', '#ee5a6e', '#b8409a'], rim='#fff0c0', core='#fffbe0', glow=(.55, .05), in_=.22, dim=0., edge=.35); pal('loop', ['#f0607a', '#ff9a4e', '#ffcf66', '#fff0b4', '#ffcf66', '#ff9a4e', '#f0607a'], rim='#ffc0a0', core='#fffbe4', glow=(.55, .55), edge=.4, in_=.2, dim=0.)
+pal('heart', ['#ffe08a', '#ffc64e', '#ff9f38', '#fb7a40', '#f0605c'], rim='#fff0c0', core='#fffbe0', glow=(.55, .05), in_=.22, dim=0., edge=.35); pal('loop', ['#f0607a', '#ff9a4e', '#ffcf66', '#fff0b4', '#ffcf66', '#ff9a4e', '#f0607a'], rim='#ffc0a0', core='#fffbe4', glow=(.55, .55), edge=.4, in_=.2, dim=0.)
 FIB.update(K.pi[n_] for n_ in ('f0', 'f1', 'f1b', 'f2', 'great', 'nape', 'brst', 'heart'))
-W_ = dict(flame=((0, .08, .24, .50, .78, .93, 1), (.42, .74, 1., .86, .42, .14, .008)), broad=((0, .10, .34, .62, .85, 1), (.50, .82, 1., .74, .30, .008)), band=((0, .20, .5, .80, 1), (1.6, 1.15, .62, 1.15, 1.6)), lick=((0, .10, .30, .55, .80, 1), (.10, .55, 1., .80, .36, .008)), slim=((0, .12, .30, .52, .76, 1), (.42, .84, 1., .60, .19, .003)), great=((0, .10, .28, .48, .68, .86, 1), (.86, 1., 1., .84, .52, .20, .005)))
+W_ = dict(flame=((0, .08, .24, .50, .78, .93, 1), (.42, .74, 1., .86, .42, .14, .008)), broad=((0, .10, .34, .62, .85, 1), (.50, .82, 1., .74, .30, .008)), band=((0, .20, .5, .80, 1), (1.6, 1.15, .62, 1.15, 1.6)), lick=((0, .10, .30, .55, .80, 1), (.10, .55, 1., .80, .36, .008)), slim=((0, .10, .26, .48, .74, 1), (.46, .86, 1., .56, .15, .002)), great=((0, .10, .28, .48, .68, .86, 1), (.86, 1., 1., .84, .52, .20, .005)))
 def ray(C, w, n, pl, bone, mirror=True, W='flame', th=.36, m=12, nx=5, back=True, ts=(0., 1.)):
     C = catmull([V(*p) for p in C], m) if len(C) < m else np.asarray(C, float); m = len(C); t = np.linspace(0, 1, m); R = PchipInterpolator(*W_[W])(t) * w; T = unit3(np.gradient(C, axis=0)); n = np.asarray(n, float); n = n if n.ndim > 1 else np.tile(n, (m, 1)); n = unit3(n - T * (n * T).sum(1, keepdims=True)); q = np.cross(T, n); v, sv, xv, f = [], [], [], []; o = 0
     for Xs, sg in ((np.linspace(-1, 1, nx), 1), (np.array([1., 0, -1.]), -1))[:1 + bool(back)]:
@@ -127,7 +128,7 @@ def crown(n_, dz, Ls, w, pl, off=0., amax=3.2, W='flame', prof=(1., 1., .92, .80
         a = (i + off) * PI / n_
         if abs(a) > min(amax, PI - .01) or (off and i == n_): continue
         L_ = Ls[i % len(Ls)] * np.interp(abs(a), [0, 1.0, 2.0, 2.6, PI], prof) * J(.05); C, r = tongue(a, line0(abs(a)) + dz, L_, ph=ph0 + abs(i + off) * phs, m=m, **k); flare(C, w * (.86 + .28 * (L_ / max(Ls)) ** 1.), unit(r + V(0, 0, .60)), pl, 'head', licks if i % 2 else (), nx=nx, W=W, back=bk, th=th)
-crown(40, .006, (.25, .37, .30, .34), .0135, 'f0', 0., fwd=.15, back=-.10, lick=.42, lp=1.3, wob=.065, dig=.040, m=11, nx=3, W='slim', th=.30, phs=.42); crown(31, -.018, (.46, .58, .42, .53), .0205, 'f0', .5, fwd=.17, back=.05, lick=.56, lp=1.5, wob=.090, dig=.045, m=14, nx=3, W='slim', th=.30, phs=.50, ph0=1.4); crown(25, -.055, (.66, .82, .58, .74), .0290, 'f1', 0., fwd=.13, back=.24, lick=.60, lp=1.6, wob=.100, flick=.08, m=15, nx=3, W='slim', th=.28, phs=.62, ph0=2.8)
+crown(54, .006, (.26, .40, .31, .36), .0102, 'f0', 0., fwd=.15, back=-.10, lick=.42, lp=1.3, wob=.065, dig=.040, m=11, nx=3, W='slim', th=.30, phs=.42); crown(41, -.018, (.48, .64, .43, .56), .0152, 'f0', .5, fwd=.17, back=.05, lick=.56, lp=1.5, wob=.090, dig=.045, m=14, nx=3, W='slim', th=.30, phs=.50, ph0=1.4); crown(29, -.055, (.68, .86, .59, .76), .0245, 'f1', 0., fwd=.13, back=.24, lick=.60, lp=1.6, wob=.100, flick=.08, m=15, nx=3, W='slim', th=.28, phs=.62, ph0=2.8)
 crown(19, -.105, (.92, .74, .84), .0420, 'f1b', .5, fwd=.06, back=.42, lick=.60, lp=1.8, wob=.100, flick=.12, m=16, nx=3, licks=((.38, .46, 1),), phs=.80, ph0=4.2, th=.28); crown(13, -.172, (.84, 1.08), .0600, 'f2', 0., amax=2.7, back=.55, lick=.60, lp=1.9, wob=.110, flick=.16, m=16, nx=5, licks=((.34, .46, 1), (.52, .36, -1)), phs=1.1, ph0=5.6)
 for i in range(12):   # the twelve great flames of his story
     a = (i - 5.5) * PI / 6 * .80; k = np.interp(abs(a), [0, .8, 1.6, 2.4], [1.26, 1.22, 1.06, .84]) * (1., .88, 1.06)[i % 3]; C, r = tongue(a, -.235, k, out=.98, back=.72, lick=.62, wob=.150, lp=1.6, flick=.26, ph=1.2 + i * 2.6, m=24); flare(C, .150, unit(r + V(0, .10, .50)), 'great', 'head', ((.24, .46, 1 if a > 0 else -1), (.42, .42, -1 if a > 0 else 1), (.60, .30, 1 if a > 0 else -1)), nx=7, th=.28, open_=.34, W='great')
@@ -157,7 +158,7 @@ def out_of_sun(n_, rr, Ls, w, pl, off, low, m=11, nx=3):
         if a > PI + .01: continue
         e_ = V(np.sin(a), np.cos(a), 0); mid = a < .01 or a > PI - .01; p, n = K.hit(V(e_[0] * rr, SY + e_[1] * rr, L * .80), V(0, 0, 1), .8); L_ = Ls[i % len(Ls)] * np.interp(a, [0, .8, 1.6, PI], [.55, .85, 1., 1.15]) * (1 if mid else J(.10))
         lie(p, n, e_ + V(e_[0] * .3, low, -.25), L_, w, 'chest' if p[1] < 1.52 else 'neck', 'f1' if pl == 'brst' and a < 1.25 else pl, .12, .14, mid, .07 * (-1) ** i, m, nx)
-out_of_sun(13, .215, (.52, .66, .46), .044, 'brst', .5, -.80, 12); out_of_sun(14, .180, (.44, .58, .36, .50), .036, 'brst', 0., -.50, 12); out_of_sun(18, .144, (.28, .42, .22, .34), .022, 'heart', .5, -.22, 11); out_of_sun(20, .127, (.13, .20, .10), .013, 'heart', 0., -.05, 8)
+out_of_sun(13, .215, (.52, .66, .46), .044, 'brst', .5, -.80, 12); out_of_sun(14, .180, (.44, .58, .36, .50), .036, 'brst', 0., -.50, 12); out_of_sun(26, .146, (.30, .46, .23, .37), .0140, 'heart', .5, -.22, 11); out_of_sun(30, .134, (.14, .23, .11, .18), .0078, 'heart', 0., -.05, 9)
 for i, (x, z, L_, w) in enumerate(((0, -.070, .085, .013), (.022, -.080, .090, .012), (.044, -.100, .100, .012), (.010, -.100, .120, .013), (.032, -.120, .130, .013), (.058, -.135, .125, .012), (0, -.130, .160, .014), (.022, -.155, .170, .014), (.046, -.165, .165, .013), (.072, -.175, .155, .012), (.010, -.185, .200, .015), (.036, -.200, .200, .014))):   # chin: short locks that lie back and run into the breast
     p, n = K.hit(h(x * .9, -.165, Z + z), V(x * .8, -.6, .10), .3); q = p - n * .012; t = q + V(x * .35, -.62 * L_, -.72 * L_); ray([q, lerp(q, t, .34) + n * .016, lerp(q, t, .70) + n * .012, t + V(0, -.010, .012)], w * 1.25, unit(n + V(0, 0, .35)), 'f0', 'jaw', x > 0, 'slim', m=8, nx=3)
 # ------------------------------------------------------------------ solar arches, and the cub of light that runs over the highest one
@@ -292,9 +293,12 @@ def ground(S=1024):
     seg(V(0, 1.05, .5), V(0, 1.05, -.5), .25, .22); seg(V(0, 1.05, .5), V(0, 1.75, .70), .24, .28); [seg(V(*K.tail[u]), V(*K.tail[u + 1]), .06, .05) for u in range(4)]
     for u in range(12): a_ = (u - 5.5) * PI / 6; c0 = V(0, 1.75, .55); seg(c0, c0 + V(np.sin(a_) * .55, np.cos(a_) * .42, -.10), .20, .03)
     m = smooth(1.12, .55, sh) * smooth(GZ0 + .10, -1.0, z) * smooth(.75, .30, z); C = mix(C, X('#231560'), m); al = np.maximum(al * (1 - m), .62 * m); em = em * (1 - m)[..., None] + X('#2a1a7a') * (.10 * m)[..., None]; rim = smooth(GX, GX * .82, np.abs(x)) * smooth(GZ1, GZ1 - .3, z) * smooth(GZ0, GZ0 + .3, z); return C, al * rim, em * rim[..., None]
+def trim(q, lim=.03):
+    """Leave out the faces where the picture is empty, so an invisible sheet cannot lie on the floor."""
+    al = np.asarray(q['color'])[..., 3] / 255.; S = al.shape[0]; al = np.asarray(Image.fromarray((al * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(2 * int(S / 90) + 1))) / 255.; u = np.clip((q['uv'][q['f']].mean(1) * S).astype(int), 0, S - 1); f = q['f'][al[u[:, 1], u[:, 0]] > lim]; k, f = np.unique(f, return_inverse=True); q = dict(q); q.update({n: q[n][k] for n in ('v', 'n', 'uv', 'w')}); q['f'] = f.reshape(-1, 3); return q
 def clears(bi, one):
     q0 = [clearpart('beam', G, (1 - Xs) / 2, t, o_, 'head', beampic if i == 0 else (lambda: (np.zeros((2, 2, 3)), np.zeros((2, 2)), np.zeros((2, 2, 3)))), .9, one) for i, (G, t, Xs, o_) in enumerate(wall())]; k = np.cumsum([0] + [len(q['v']) for q in q0]); bm = dict(q0[0]); bm.update({n: np.vstack([q[n] for q in q0]) for n in ('v', 'n', 'uv', 'w')}); bm['f'] = np.vstack([q['f'] + k[i] for i, q in enumerate(q0)])
-    gx, gz = np.linspace(-GX, GX, 9), np.linspace(GZ0, GZ1, 9); G = np.stack([np.stack([np.full(9, x_), np.full(9, .004), gz], 1) for x_ in gx]); return [bm, clearpart('ground', G, np.linspace(0, 1, 9), np.linspace(0, 1, 9), V(0, 1, 0), 'perch', ground, .95, one)]
+    NG = 41; gx, gz = np.linspace(-GX, GX, NG), np.linspace(GZ0, GZ1, NG); G = np.stack([np.stack([np.full(NG, x_), np.full(NG, .004), gz], 1) for x_ in gx]); return [bm, trim(clearpart('ground', G, np.linspace(0, 1, NG), np.linspace(0, 1, NG), V(0, 1, 0), 'perch', ground, .95, one))]
 B('perch', 'root', [0, 0, 0]); K.clears = clears; _wg = kit.write_glb
 def write_glb(path, bones, parts, quality=90):
     bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + clears(bi, one), quality); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
@@ -319,5 +323,5 @@ def step(leg, c_, z, y=0., heel=0., x=0.):
 step('fR', (-.3, 0), .20, .03); step('fL', (.3, -.2), -.20, .03, .45); step('bR', (.3, .1), -.17, .03, .30); step('bL', (-.3, .1), .20, .03)
 K.alive = .04
 from wonder import wonder   # the great flames come apart into light, his steps leave light
-wonder(K, ends=[('great', .66), ('torch', .62)], into='light', flow=['f1', 'f2', 'great', 'nape', 'brst', 'torch'], trace='light', power='sunc', reach=.34)
-K.save(res=.0068, tris=38000, head_tex=2.0)
+wonder(K, shed=['great', 'torch'], into='light', flow=['f1', 'f2', 'great', 'nape', 'brst', 'torch'], trace='light', power='sunc', reach=.34)
+K.save(res=.0068, tris=33000, head_tex=2.0)

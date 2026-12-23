@@ -9,9 +9,11 @@ import { Debris } from './fx/debris.js';
 import { Strands, Trails } from './fx/strands.js';
 import { Decals, Telegraphs, Walls } from './fx/ground.js';
 import { Hoops, Domes } from './fx/shells.js';
-import { Numbers, Lights, Flash, Ghosts, Shake } from './fx/screen.js';
+import { Numbers, Lights, Flash, Dim, Ghosts, Shake } from './fx/screen.js';
 import { buildKits } from './fx/kits.js';
 import { extras } from './fx/extras.js';
+import { Shades } from './fx/shades.js';
+import { ownPal } from './fx/palette.js';
 import { KINDS } from './fx/cast.js';
 import { fall } from './fx/extras.js';
 import { Wonders } from './fx/wonder.js';
@@ -33,25 +35,27 @@ export class FX {
     this.root = new THREE.Group(); this.root.name = 'fx'; this.root.matrixAutoUpdate = false; g.scene.add(this.root); const R = this.root;
     this.ground = new Ground(g); this.kits = extras(buildKits());
     this.decals = new Decals(this, R, Math.round(44 * k)); this.warn = new Telegraphs(this, R, 22); this.walls = new Walls(this, R, 34); this.domes = new Domes(this, R, 72); this.hoops = new Hoops(this, R, 150); this.strands = new Strands(this, R, Math.round(210 * k)); this.trails = new Trails(this, R, 22);
-    this.sprites = new Sprites(this, R, parts); this.debris = new Debris(this, R, k); this.numbers = new Numbers(this, R); this.lights = new Lights(this, R, this.tier === 'low' ? 1 : this.tier === 'high' ? 4 : 3); this.screen = new Flash(R); this.ghosts = new Ghosts(this, R, this.tier === 'low' ? 3 : 7); this.shaker = new Shake(g); this.wonders = new Wonders(this, R, this.tier === 'low');
-    this.pools = [this.decals, this.warn, this.walls, this.domes, this.hoops, this.strands, this.sprites, this.numbers, this.wonders, this.wonders.powers].map((q) => q.pool).concat(this.warn.lines, Object.values(this.debris.pools));
+    this.sprites = new Sprites(this, R, parts); this.debris = new Debris(this, R, k); this.numbers = new Numbers(this, R); this.lights = new Lights(this, R, this.tier === 'low' ? 1 : this.tier === 'high' ? 4 : 3); this.screen = new Flash(R); this.night = new Dim(R); this.shades = new Shades(this, R, this.tier === 'low' ? 26 : 40); this.tone = {}; this.owns = {}; this.ghosts = new Ghosts(this, R, this.tier === 'low' ? 3 : 7); this.shaker = new Shake(g); this.wonders = new Wonders(this, R, this.tier === 'low');
+    this.pools = [this.decals, this.warn, this.walls, this.domes, this.hoops, this.strands, this.sprites, this.numbers, this.wonders, this.wonders.powers, this.shades].map((q) => q.pool).concat(this.warn.lines, Object.values(this.debris.pools));
     const wrap = () => { const draw = g.draw; if (!draw || draw.fx) return; g.draw = () => { this.flush(); const s = this.shaker.apply(g.camera); try { draw(); } finally { if (s) this.shaker.undo(g.camera); } }; g.draw.fx = true; }; this.off = g.bus?.on('ready', () => setTimeout(() => { wrap(); this.numbers.letters(); }, 0)); if (g.ready) wrap();
   }
-  dispose() { this.off?.(); for (const o of [this.decals, this.warn, this.walls, this.domes, this.hoops, this.strands, this.trails, this.sprites.pool, this.debris, this.numbers, this.lights, this.screen, this.ghosts, this.ground, this.wonders]) o.dispose(); for (const t of Object.values(this.tex)) t.dispose(); this.root.removeFromParent(); this.jobs.length = this.drivers.length = 0; }
+  dispose() { this.off?.(); for (const o of [this.decals, this.warn, this.walls, this.domes, this.hoops, this.strands, this.trails, this.sprites.pool, this.debris, this.numbers, this.lights, this.screen, this.night, this.shades, this.ghosts, this.ground, this.wonders]) o.dispose(); for (const t of Object.values(this.tex)) t.dispose(); this.root.removeFromParent(); this.jobs.length = this.drivers.length = 0; }
 
   update(dt) {
     this.time += dt; U.uT.value = this.time; const s = this.g.world?.sun; if (s?.isLight) { v1.copy(s.position).sub(s.target.position); if (v1.lengthSq() > 0) U.uSunD.value.copy(v1.normalize()); const i = Math.min(1.25, s.intensity / 3); U.uSunC.value.copy(s.color).multiplyScalar(0.85 * i); const a = 0.3 + 0.24 * i; U.uAmbC.value.setRGB(a * 0.96, a, a * 1.06); this.day = Math.min(1, Math.max(0, i * 1.3 - 0.25)); }
     if ((this.look -= dt) < 0) { this.look = 0.7; const W = this.g.world, p = this.g.player?.pos; if (p && W?.floorKind) this.paleTo = PALE[W.floorKind(p.x, p.z, p.y)] ?? 0; } this.pale += (this.paleTo - this.pale) * Math.min(1, dt * 3); U.uPaint.value.set(this.pale * this.day, 1 - (0.12 + 0.7 * this.pale) * this.day);
     for (let i = this.jobs.length - 1; i >= 0; i--) if (this.jobs[i].t <= this.time) { const j = this.jobs[i]; this.jobs[i] = this.jobs[this.jobs.length - 1]; this.jobs.pop(); if (!j.off) j.fn(); }
     for (let i = this.drivers.length - 1; i >= 0; i--) { const d = this.drivers[i]; if (d.off || this.time >= d.end) { this.drivers[i] = this.drivers[this.drivers.length - 1]; this.drivers.pop(); d.done?.(!!d.off); continue; } const age = this.time - d.t0; if (age >= 0 && d.fn(age / d.T, dt, age) === false) d.off = true; }
-    this.trails.update(dt); this.lights.update(); this.ghosts.update(); this.wonders.update(dt); const real = this.g.dt || dt; this.screen.update(real); this.shaker.update(real);
+    this.trails.update(dt); this.lights.update(); this.ghosts.update(); this.wonders.update(dt); const real = this.g.dt || dt; this.screen.update(real); this.night.update(real); this.shaker.update(real);
     if (this.slow.length) { let m = 1; for (const q of this.slow) { q.t -= real; if (q.t > 0) m = Math.min(m, q.s); } this.slow = this.slow.filter((q) => q.t > 0); this.g.timeScale = this.slow.length ? m : this.baseScale; }
     this.flush();
   }
   flush() { for (const p of this.pools) if (p.hi >= 0 || p.high) p.flush(this.time); }
 
   // ---------- small services
-  kit(cls) { return this.kits[cls] || this.kits.light; }
+  /** what a class is made of. actor: a creature with a light of its own (palette.js OWN) gets it, and the hits that follow its move keep it for a few seconds */
+  kit(cls, actor = null) { if (actor) { const id = actor.view?.info?.id || actor.data?.id || actor.id, K = this.kitOf(id, cls); if (K) this.tone[cls] = { k: K, end: this.time + 6 }; else if (typeof id === 'string' && id.startsWith(cls + '_')) this.tone[cls] = null; } const t = this.tone[cls]; return (t && this.time < t.end && t.k) || this.kits[cls] || this.kits.light; }
+  kitOf(id, cls) { const P = ownPal(id); return P && id.startsWith(cls + '_') ? (this.owns[id] ||= extras(buildKits(cls, P))[cls]) : null; }
   color(cls, name = 'main', m = 1) { return tint(cls, name, m); }
   floorAt(x, y, z) { const h = this.ground.at(x, num(y, 0) + 0.4, z), w = this.g.world.waterAt?.(x, z); return w > h && w < h + 60 ? w : h; }
   after(t, fn) { if (t <= 0) { fn(); return { off: true }; } const j = { t: this.time + t, fn, off: false }; this.jobs.push(j); return j; }
@@ -62,7 +66,7 @@ export class FX {
   /** the hit of a class: sparks, its ring, its pieces */
   burst(pos, { cls = 'light', size = 1, power = 1, dir = null, ground = true, blink = false } = {}) { const k = this.kit(cls), s = size, x = pos.x, y = pos.y, z = pos.z, p = 0.6 + 0.4 * power;
     if (blink) { this.hoops.add({ ...k.hoopLit, fade: 0.7 }, x, y, z, null, 1.5 * s, 0.15 * s, 0.28); this.sprites.spray(k.gather, x, y, z, 14, 1, null, 1.3 * s); this.sprites.spray(k.bits, x, y, z, 6, s * 0.8); this.sprites.spray(k.puffSoft, x, y, z, 4, s); this.strands.helix(k.line, v1.set(x, y - s, z), v2.set(x, y + s, z), 0.2 * s, 0.9 * s, 1.3, 0.32, 0, 1, 6, 0.24 * s); this.lights.add(pos, k.light, 0.5 * s, 0.25); return; }
-    this.hoops.add(k.hoop, x, y, z, null, 0.22 * s, 1.15 * s, 0.42); this.domes.add(k.dome, x, y, z, 0.12 * s, 0.62 * s, 0.3); this.sprites.spray(k.spark, x, y, z, 14 * p, s * 0.9); this.sprites.spray(k.bits, x, y, z, 6 * p, s * 0.85); this.sprites.spray(k.puff, x, y, z, 3 * p, s * 0.7, null, 0, 0.05); this.debris.spray(k.chunk, x, y, z, 5 * p, s * 0.8);
+    this.hoops.add(k.hoop, x, y, z, null, 0.22 * s, 1.15 * s, 0.42); if (!k.sign.hit) this.domes.add(k.dome, x, y, z, 0.12 * s, 0.62 * s, 0.3); else k.sign.hit(this, k, x, y, z, s, power); this.sprites.spray(k.spark, x, y, z, 14 * p, s * 0.9); this.sprites.spray(k.bits, x, y, z, 6 * p, s * 0.85); this.sprites.spray(k.puff, x, y, z, 3 * p, s * 0.7, null, 0, 0.05); this.debris.spray(k.chunk, x, y, z, 5 * p, s * 0.8);
     k.burst?.(this, x, y, z, s, p, dir); this.lights.add(pos, k.light, 0.55 * s, 0.32); if (ground && k.mark && y - this.floorAt(x, y, z) < 1.1 * s) this.mark(k, x, y, z, 0.9 * s, 2.2); }
   mark(k, x, y, z, r, life, delay = 0, o = k.mark) { return this.decals.add(o.code, x, y, z, r * 0.7, r, life, { ...o, grow: 0.08, fadeIn: 0.02, fadeOut: 0.55, inner: o.inner ?? 1 }, delay); }
 
@@ -113,7 +117,7 @@ export class FX {
   /** the element lives around an actor until stop() or for `time` seconds. shield: a dome of the class. buff: rising rings. rage: a boss boils over. status: 'burn' 'soak' ... on the body */
   aura(actor, { cls = actor.cls || actor.data?.cls || 'light', strength = 1, feet = true, shield = false, buff = false, rage = false, status: name = null, time = 0 } = {}) {
     if (name) return status(this, actor, cls, name, time); if (shield) return this.shield(actor, cls, time);
-    const k = this.kit(cls), s = this.scale(actor), c1 = new THREE.Vector3(), c2 = new THREE.Vector3(), foot = { ...k.hoop, alpha: 0.5 * Math.min(1, strength + (rage ? 0.4 : 0)), fadeIn: 0.35, fadeOut: 0.5, inner: 0.7, spin: (k.hoop.spin || 0) * 0.4 }, up = { ...k.hoop, alpha: 0.6, fade: 0.4 }, wind = { ...k.line2, alpha: 0.75 }, vel = new THREE.Vector3(); let em = 0, rg = 1, sw = 0.4, bf = 0.3; const rate = 13 * strength * (rage ? 2.2 : 1);
+    const k = this.kit(cls, actor), s = this.scale(actor), c1 = new THREE.Vector3(), c2 = new THREE.Vector3(), foot = { ...k.hoop, alpha: 0.5 * Math.min(1, strength + (rage ? 0.4 : 0)), fadeIn: 0.35, fadeOut: 0.5, inner: 0.7, spin: (k.hoop.spin || 0) * 0.4 }, up = { ...k.hoop, alpha: 0.6, fade: 0.4 }, wind = { ...k.line2, alpha: 0.75 }, vel = new THREE.Vector3(); let em = 0, rg = 1, sw = 0.4, bf = 0.3; const rate = 13 * strength * (rage ? 2.2 : 1);
     const d = this.drive(time || 1e9, (u, dt) => { if (actor.alive === false) return false; const p = actor.pos, h = actor.height || 1.8, r = actor.radius || 0.5; em += dt * rate * this.density; rg += dt; sw += dt; bf += dt; while (em > 1) { em--; this.sprites.spray(k.moteCol, p.x, p.y + 0.1, p.z, 1, 0.7 + s * 0.35, null, r * 1.35); if (Math.random() < 0.25 * strength + (rage ? 0.35 : 0)) this.sprites.spray(rage ? k.bits : k.wake, p.x, p.y + h * Math.random() * 0.8, p.z, 1, (rage ? 0.5 : 0.45) + 0.2 * s, null, r); }
       if (feet && rg > 1.05) { rg = 0; this.decals.add(k.hoop.tile, p.x, p.y, p.z, r * 1.5, r * (rage ? 3 : 2.1), 1.5, foot); } if (sw > 1.1 / strength) { sw = Math.random() * 0.4; this.strands.helix(rage ? k.line : wind, c1.set(p.x, p.y + 0.1, p.z), c2.set(p.x, p.y + h * 1.05, p.z), r * 1.5, r * 0.9, 1.1, 0.95, 0, 0.8 + s * 0.2, 2.2); }
       if ((buff || rage) && bf > (rage ? 0.8 : 1.3)) { bf = 0; this.hoops.add(up, p.x, p.y + 0.1, p.z, UP, r * 2, r * 1.5, 0.75, 0, vel.set(0, h * 1.1 / 0.75, 0)); } }); return () => { d.off = true; };
@@ -143,11 +147,13 @@ export class FX {
   /** kinds: hit crit hurt heal miss weak strong block xp text */
   number(pos, text, o = {}) { this.numbers.add(pos, text, typeof o === 'string' ? { kind: o } : o); }
   shake(amount = 0.4, time = 0.35) { this.shaker.add(amount, time); }
+  /** the daylight goes for a moment: a soft veil behind all effects. amount 0..1, time in seconds */
+  dim(cls = 'dark', amount = 0.5, time = 0.8) { const calm = this.g.settings?.v?.reducedMotion, c = this.kit(cls).c('deep', 0.4); this.night.add(c, Math.min(0.72, amount) * (calm ? 0.5 : 1) * (0.45 + 0.55 * this.day), time); }
   flash(color = '#ffffff', amount = 0.35, time = 0.2) { const c = Array.isArray(color) ? color : PAL[color] ? pal(color).hot : new THREE.Color(color).toArray(); const calm = this.g.settings?.v?.reducedMotion; this.screen.add(c, Math.min(calm ? 0.14 : 0.8, amount), calm ? Math.max(0.35, time) : time, 0.35); }
   slowmo(scale = 0.25, time = 0.3) { if (!this.slow.length) this.baseScale = this.g.timeScale || 1; const s = Math.max(0.02, scale); this.slow.push({ s, t: time }); this.g.timeScale = Math.min(this.g.timeScale, s); }
   light(pos, color, power = 1, time = 0.4) { const c = Array.isArray(color) ? color : PAL[color] ? this.kit(color).light : new THREE.Color(color).toArray(); return this.lights.add(pos, c, Math.min(2.4, power > 3 ? power / 6 : power), time); }
   /** frozen after-image of an actor (or any Object3D) in the colours of a class */
-  ghost(actor, { cls = 'electric', time = 0.4, strength = 1 } = {}) { const k = this.kit(cls); const G = k.ghost || [k.dome.a, k.dome.b]; this.ghosts.add(actor.root || actor, G[0], G[1], time, Math.min(0.6, Math.max(0.2, k.add * 0.7)), strength); }
+  ghost(actor, { cls = 'electric', time = 0.4, strength = 1 } = {}) { const k = this.kit(cls, actor); const G = k.ghost || [k.dome.a, k.dome.b]; this.ghosts.add(actor.root || actor, G[0], G[1], time, Math.min(0.6, Math.max(0.2, k.add * 0.7)), strength); }
   scale(actor) { const h = actor?.height || 1.8; return Math.min(2.6, Math.max(0.65, h / 2.2)); }
 
   /** world place of the creature's power source this frame (mark `power` of its model), or null when it has none */
@@ -164,5 +170,5 @@ export class FX {
   fishline(from, to, o) { return fishline(this, from, to, o); }
 
   /** complete show for a move. returns { hits:[seconds from now], end, pos, cancel(), trigger() }. extra options: range, radius, time, wind, power, onHit(pos,target), scale */
-  cast(kind, cls, o = {}) { const f = KINDS[kind] || KINDS.burst; return f(this, this.kit(cls), o); }
+  cast(kind, cls, o = {}) { const f = KINDS[kind] || KINDS.burst, k = this.kit(cls, o.actor); if (o.finisher) this.dim(cls, cls === 'dark' ? 0.66 : 0.3, 1); return f(this, k, o); }
 }

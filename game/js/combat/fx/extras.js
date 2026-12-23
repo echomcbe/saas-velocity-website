@@ -1,6 +1,7 @@
 // The character of each class, beyond colours: how it bursts out of the ground, how it breaks on a target, how its beam and its projectiles are built, how it falls from the sky.
 import * as THREE from 'three';
 import { T, S } from './atlas.js';
+import { SIGNS } from './signs.js';
 
 const V = () => new THREE.Vector3(), a = V(), b = V(), c = V(), d = V(), e = V(), UP = new THREE.Vector3(0, 1, 0), qd = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI), TAU = 6.28318;
 const R = (x, y) => x + Math.random() * (y - x);
@@ -98,12 +99,12 @@ const X = {
     fallBody: { geo: 'star', w: 0.95, h: 0.95 },
   },
   dark: {
-    burst(f, x, y, z, s, p) { const q = R(0, TAU); a.set(Math.cos(q), 0.5, Math.sin(q)).normalize(); b.crossVectors(a, UP).normalize(); c.set(x, y, z); f.strands.arc({ ...this.line, taper: 4, grow: 0.3, tail: 0.45 }, c, a, b, 1.05 * s, 0.5 * s, 0, 3.4, 0.38, 0, null, 3); f.debris.spray(this.chunk, x, y, z, 2, s); },
-    shock(f, x, y, z, r, t, m) { f.debris.crown(this.grow, x, y, z, r * 0.66, 10 + r, 0.7 + r * 0.12, 0.42, 0.7, 1.2, { delay: t * 0.18, wave: 0.12 }); f.sprites.spray(this.bitsRing, x, y + 0.3, z, 9, 1.2, null, r * 0.4, 0.05); f.decals.add(S.scorch, x, y, z, r * 0.6, r * 0.95, 2.4, { a: this.mark.a, b: this.mark.a, alpha: 0.75, add: 0, grow: 0.15 }); },
-    erupt(f, x, y, z, h, w, life, dl) { f.debris.grow(this.grow, x, z, y, h, w * 0.9, R(0, TAU), 0.08, life * 1.3, dl, 0.13, 0.3); f.debris.crown(this.grow, x, y, z, w * 0.45, 7, h * 0.6, w * 0.55, 0.6, life * 1.25, { delay: dl + 0.03, wave: 0.12 }); for (let i = 0; i < 3; i++) { const q = i * 2.1 + R(0, 1); tongue(f, this.line, x, y, z, h * R(0.8, 1.2), w * 0.3, q, 0.5, life * 0.9, dl + i * 0.04, 0.4); } f.sprites.spray(this.puffUp, x, y + 0.3, z, 4, 0.8 + w * 0.2, null, w * 0.4, dl); f.sprites.spray(this.sparkUp, x, y + h * 0.4, z, 5, 0.8, null, w * 0.3, dl + 0.1); },
-    body_(f, p, s, parts, stops, lite) { orb(f, parts, { ...this.dome, alpha: 1 }, p, 0.27 * s, 0.8); solid(f, parts, { ...this.chunk, emit: 0.6 }, p, 1.05 * s, 1.05 * s, 12, [0, 0, 1]); wake(f, stops, this.line, p, 0.34 * s, 0.42); if (!lite) ring(f, parts, this, p, 0.62 * s, -0.25 * s); },
-    beam(f, add, hx, w, L) { add(this.line, 1.25, { amp: 0 }); hx(this.line, w * 0.85, L * 0.15, -4, 0.42); hx(this.line2, w * 1.05, L * 0.15, -4, 0.12); hx(this.line2, w * 1.2, L * 0.11, 3, 0.09); },
-    fallBody: { geo: 'moon', w: 1.6, h: 1.6, stick: true },
+    burst: null, // signs.js hit()
+    shock(f, x, y, z, r, t, m) { f.decals.add(28, x, y, z, r * 0.4, r * 1.15, 0.9 + r * 0.04, { a: this.line.a, b: this.line.b, alpha: 0.85, grow: 0.25, fadeIn: 0.04, fadeOut: 0.35 }); const n = 6; for (let i = 0; i < n; i++) { const q = i / n * TAU + R(-0.2, 0.2), d = r * 0.6, gx = x + Math.sin(q) * d, gz = z + Math.cos(q) * d; tongue(f, { ...this.line, taper: 1 }, gx, f.floorAt(gx, y + 0.8, gz), gz, 0.6 + r * R(0.14, 0.24), 0.22 + r * 0.04, q, 1, 0.6, t * 0.25 + R(0, 0.05), 0.3); } f.debris.spray({ ...this.grow, shape: 'ring', lift: 1.1, size: [0.3, 0.55], speed: [2.4, 5], g: -3, life: [0.9, 1.5], spin: [2, 7] }, x, y + 0.3, z, 5, m * 0.8, null, r * 0.3); },
+    erupt(f, x, y, z, h, w, life, dl) { for (let i = 0; i < 5; i++) { const q = i * 1.57 + R(-0.3, 0.3), d = w * (i ? 0.3 : 0); tongue(f, { ...this.line, taper: 1, grow: 0.4, tail: 0.5 }, x + Math.sin(q) * d, y, z + Math.cos(q) * d, h * (i ? R(0.75, 1.1) : 1.4), w * (i ? 0.42 : 0.7), q, i ? 0.6 : 0.08, life * (i ? 1 : 1.15), dl + i * 0.02, 0.35); } f.debris.spray({ ...this.grow, shape: 'ring', lift: 1.4, size: [0.28, 0.5], speed: [2.4, 5], g: -3, life: [0.9, 1.5], spin: [2, 7] }, x, y + 0.3, z, 3, 0.8, null, w * 0.4, dl); f.sprites.spray(this.sparkUp, x, y + h * 0.4, z, 6, 0.9, null, w * 0.3, dl + 0.1); },
+    body_(f, p, s, parts, stops, lite) { orb(f, parts, this.core, p, (lite ? 0.33 : 0.44) * s, 0.12); wake(f, stops, this.line, p, (lite ? 0.42 : 0.66) * s, 0.4); if (!lite) { ring(f, parts, this, p, 0.78 * s, -0.2 * s); spiral(f, stops, this.line2, p, 0.1 * s, 0.4, 0.5 * s, 13, 0); } },
+    beam(f, add, hx, w, L) { add(this.ray, 1.35, { amp: 0 }); hx(this.line, w * 1.5, L * 0.12, -4, 0.42); hx(this.line2, w * 1.6, L * 0.12, 4, 0.1); },
+    fallBody: null,
   },
   light: {
     burst(f, x, y, z, s, p) { f.hoops.add({ ...this.hoop, tile: S.light }, x, y, z, null, 0.4 * s, 1.7 * s, 0.55, 0.04); f.sprites.spray({ ...this.bits, shape: 'sphere', speed: [0.6, 1.2] }, x, y, z, 6, s * 0.9); },
@@ -126,7 +127,8 @@ const X = {
 /** One thing of the class drops from the sky onto a spot and lands after T seconds. */
 export function fall(f, k, p, T, size, delay = 0, impact = true) {
   const x = p.x, y = p.y, z = p.z, h = 11, ang = R(0, TAU), lean = k.cls === 'light' || k.cls === 'electric' ? 0 : 2.6, sx = x + Math.sin(ang) * lean, sz = z + Math.cos(ang) * lean, B = k.fallBody;
-  if (B) { const t = T, vx = (x - sx) / t, vz = (z - sz) / t, vy = -(h) / t; c.set(vx, vy, vz).normalize(); const q = new THREE.Quaternion().setFromUnitVectors(UP, c); if (B.stick) { /* geometry base sits behind the tip: shift so that the tip meets the ground */ }
+  if (k.sign?.fall) k.sign.fall(f, k, x, y, z, sx, sz, h, T, size, delay);
+  else if (B) { const t = T, vx = (x - sx) / t, vz = (z - sz) / t, vy = -(h) / t; c.set(vx, vy, vz).normalize(); const q = new THREE.Quaternion().setFromUnitVectors(UP, c); if (B.stick) { /* geometry base sits behind the tip: shift so that the tip meets the ground */ }
     const P = { ...(k.grow && B.geo === k.grow.geo ? k.grow : k.chunk), geo: B.geo, g: -0.05, vary: 0.1, spin: B.stick ? 0 : 6, axis: undefined }; if (B.a) P.a = k.c(B.a, 0.9); if (B.geo === 'star') { P.a = k.chunk.b; P.b = k.hoop.b; P.emit = 0.3; }
     const L = B.stick ? B.h * size * 0.82 : 0; f.debris.one(P, sx - c.x * L, y + h - c.y * L, sz - c.z * L, vx, vy, vz, B.stick ? T + 0.9 : T, B.w * size, B.h * size, B.w * size, q, delay, B.stick ? y - c.y * L : -1e4, 0, 0, 0, 0, B.stick ? 3 : 4);
     a.set(sx, y + h, sz); b.set(x, y + 0.2, z); f.strands.line({ ...k.line, taper: 1, grow: 1, tail: 0.16, amp: 0 }, a, b, T * 1.0, delay + 0.02, 1, (B.trail || 0.34) * size); if (B.trail) f.strands.helix({ ...k.line, taper: 1, grow: 1, tail: 0.2 }, a, b, 0.5 * size, 0.42 * size, 1.6, T, delay + 0.03, 1, 6, 0.3 * size); }
@@ -139,4 +141,4 @@ export function land(f, k, x, y, z, s) { a.set(x, y + 0.35 * s, z); f.hoops.add(
 /** something small that shoots up where a wave has passed: grown pieces, or a jet of the element */
 function sprout(f, x, y, z, s, life = 0.95) { f.debris.crown(this.grow, x, y, z, 0.35 * s, 3, 0.8 * s, 0.5 * s, 0.5, life, { jitter: 0.6 }); }
 function jet(f, x, y, z, s, life = 0.95) { for (let i = 0; i < 2; i++) tongue(f, this.line, x + R(-0.3, 0.3) * s, y, z + R(-0.3, 0.3) * s, s * R(0.7, 1.3), s * R(0.2, 0.34), R(0, TAU), 0.35, life * 0.6, i * 0.05, 0.25); f.sprites.spray(this.bitsUp, x, y + 0.15, z, 1, 0.8 * s); }
-export function extras(kits) { for (const k of Object.values(kits)) { Object.assign(k, X[k.cls]); if (!k.sprout) k.sprout = k.grow ? sprout : jet; k.puffSoft = { ...k.puff, alpha: (k.puff.alpha ?? 1) * 0.6, life: [0.35, 0.7], over: 0 }; k.fang = k.grow && ['spike', 'shard'].includes(k.grow.geo) ? { ...k.grow, vary: 0.08 } : { geo: 'spike', a: k.c('main', 0.95), b: k.c('hot', 1), emit: k.add > 0.3 ? 0.6 : 0.2 }; const w = k.c(k.cls === 'dark' ? 'acc' : 'main', 1), m = Math.max(...w); k.warn = w.map((v) => 0.12 + (v / m) * 0.95); } return kits; }
+export function extras(kits) { for (const k of Object.values(kits)) { Object.assign(k, X[k.cls]); k.sign = SIGNS[k.cls] || {}; if (!k.sprout) k.sprout = k.grow ? sprout : jet; k.puffSoft = { ...k.puff, alpha: (k.puff.alpha ?? 1) * 0.6, life: [0.35, 0.7], over: 0 }; k.fang = k.grow && ['spike', 'shard'].includes(k.grow.geo) ? { ...k.grow, vary: 0.08 } : { geo: 'spike', a: k.c('main', 0.95), b: k.c('hot', 1), emit: k.add > 0.3 ? 0.6 : 0.2 }; const w = k.c(k.cls === 'dark' ? 'acc' : 'main', 1), m = Math.max(...w); k.warn = w.map((v) => 0.12 + (v / m) * 0.95); } return kits; }

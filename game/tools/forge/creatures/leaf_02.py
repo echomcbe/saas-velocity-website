@@ -1,18 +1,18 @@
 """LEAF 2. TARROWMOSS, the hill that woke up.
 
-One idea: a hill where people had picnics for two hundred years sat up one evening, yawned, and turned out to be somebody. The evening stayed up there with him.
-Power: the late sun stored in the hill, it runs down his arms as honey light into the root claws; roots shoot up before them, wind round boulders and lift them out of the ground, Branch Hook and Tripod Drop
+One idea: a hill sat up one evening, yawned, and turned out to be somebody. The evening stayed up there with him.
+Power: the late sun, stored in the pond on his shoulder, it runs down his arms as honey light into the root claws; roots shoot up before them, wind round boulders and lift them out of the ground, Branch Hook and Tripod Drop
 
 What is magic about it (the magic is a landscape)
-  the hill       no back but a real hill: meadow, orchids, stepping stones, and one old oak bent by a wind that blows only up there.
+  the hill       no back but a real hill: living meadow, orchids, and one old oak bent by a wind that blows only up there.
   the evening    up there it is always late afternoon: low honey light from one side and long shadows, whatever the time is down here.
   the pond       lies tilted on his shoulder and does not run out. It mirrors a sunset that nobody else can see. One thin thread falls over his side and turns into moths before it reaches the ground.
-  the picnic     lanterns still hang in the oak, some have let go of their strings and float. The cloth and the cake of the contest are still there (his story).
+  the oak        bears the evening as fruit: pods full of honey light, the seed of the next hill (his story).
   root claws     his hooks are old roots. Where he sets them down the ground wakes: roots climb and carry stones as if they weighed nothing.
   the face       heartwood and river clay under a hood of moss, brows of fern that reach past his head, the evening in his eyes.
 What is still a giant sloth: the huge arched back on heavy haunches, long arms with three hooks, dark sweeps through the eyes, the slow smile, moths in the fur.
 The ring: the forgotten wreath of fern and orchid on his brow.
-Colour: lime moss, teal shade, orchid pink, honey light. Light: the pond and the lanterns; the claws answer it."""
+Colour: lime moss, teal shade, orchid pink, honey light. Light: the pond and the fruit; the claws answer it."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
 from scipy.spatial.transform import Rotation
@@ -193,20 +193,15 @@ for o, r in PF:
     c_ = tp + o; egg(c_, V(1, .72, 1) * r * .90, 'inner', 'spine', False, (0, 1, 0), 7, 11, .12); m = int(1250 * r * r + 22)
     for i in range(m): y = 1 - 1.80 * (i + .5) / m; a = i * 2.39996; n = V(np.sqrt(1 - y * y) * np.cos(a), y, np.sqrt(1 - y * y) * np.sin(a)); p = c_ + n * V(1, .76, 1) * r * rr.uniform(.86, .98); its.append((p, VR * .9 + V(n[0], -.35 + .3 * (y < 0), n[2]) * .45 + n * .25 + rr.normal(size=3) * .22, n + V(0, .3, 0), rr.uniform(.075, .110), rr.uniform(.024, .032)))
 flats(its, 'crown', 'spine')
-# a branch over the pond with the picnic lanterns
+# a branch over the pond; the oak bears pods full of evening light
 BR_ = [TT_[15], tp + V(.10, .40, .14), tp + V(.24, .46, .32), tp + V(.40, .42, .46)]; BC_, _, _ = tube(BR_, [.036, .028, .020, .008], 'trunk', 'spine', 22, 7, False)
-def lantern(p, s_, bone, line=None, tilt=(0, 1, 0)):
-    egg(p, V(1, .92, 1) * s_, 'lamp', bone, False, tilt, 9, 14); t_ = unit(V(*tilt))
-    for sg in (-1, 1): tube([p + t_ * sg * s_ * .82, p + t_ * sg * s_ * 1.02], [s_ * .42, s_ * .36], 'string', bone, 3, 9)
-    if line is not None: tube([line, lerp(line, p, .5), p + t_ * s_], [.0035, .0035, .0035], 'string', bone, 4, 4)
-    for q in (-1, 0, 1): tube([p - t_ * s_ + V(q * s_ * .18, 0, 0), p - t_ * s_ * 1.7 + V(q * s_ * .3, 0, 0)], [.0028, .0010], 'petal', bone, 3, 4)
-for j, l, s_ in ((9, .10, .050), (15, .13, .058), (21, .09, .046)): lantern(BC_[j] - V(0, l + s_, 0), s_, 'spine', BC_[j])
-for o, l, s_ in ((VR * .66 + V(0, .50, .06), .12, .046), (VR * .44 + V(0, .50, .16), .14, .052), (VR * -.18 + V(0, .54, .10), .12, .046)): lantern(tp + o - V(0, l, 0), s_, 'spine', tp + o + V(0, .03, 0))
-# stepping stones from the pond to the tree, and what is left of the cake contest
-for i, (x, z) in enumerate(((.24, .10), (.16, -.02), (.12, -.14), (.04, -.24))): p, n = ground(x, z); egg(p + n * .012, V(.050, .018, .042), 'stone', 'spine', False, n, 5, 9, .15, i + 40)
-q, n = ground(-.10, .10); u = unit(np.cross(V(0, 0, 1), n)); w = np.cross(n, u); u, w = u * .8 + w * .6, w * .8 - u * .6; leafg([q + n * .062 - u * .12, q + n * .066, q + n * .062 + u * .12], n, .12, 'cloth', 'spine', False, .0, .0, .06, 2, 12, 12, ([0, 1], [1, 1]), .004)
-for r, y in ((.052, .085), (.036, .112)): egg(q + n * y, V(r, .017, r), 'petal', 'spine', False, n, 6, 12)
-egg(q + n * .136, V(1, 1, 1) * .012, 'lip', 'spine', False, n, 5, 7)
+def pod(p, s_, bone, line):
+    """A ripe pod: heart shaped, five ribs, a fine tip, light inside. p: its middle."""
+    pr = np.array([(0, 1.), (.42, .98), (.80, .78), (1., .40), (.96, .0), (.74, -.42), (.42, -.80), (.16, -1.10), (0, -1.42)]); m = 15; t = np.arange(m) / m * 2 * pi; v = np.stack([np.outer(pr[:, 0] * .86, np.cos(t) * (1 + .09 * np.cos(5 * t))), np.outer(pr[:, 1], np.ones(m)), np.outer(pr[:, 0] * .86, np.sin(t) * (1 + .09 * np.cos(5 * t)))], 2).reshape(-1, 3) * s_ + p; n_ = len(pr); F = np.array([q for i in range(n_ - 1) for j in range(m) for q in ([i * m + j, i * m + (j + 1) % m, (i + 1) * m + j], [i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j])]); mesh(v, F, np.repeat(np.linspace(0, 1, n_), m), np.tile(np.arange(m) / m, n_), 'lamp', bone, False)
+    top = p + V(0, s_, 0); tube([line, lerp(line, top, .5) + V(.008, 0, .004), top], [.0055, .0045, .0060], 'sproutl', bone, 5, 4)
+    for k in range(3): a = k * 2.1 + p[0] * 9; o = V(np.cos(a), 0, np.sin(a)); leafg([top, top + o * s_ * .62 + V(0, .10 * s_, 0), top + o * s_ * 1.15 - V(0, .42 * s_, 0)], V(0, 1, 0) + o * .5, s_ * .34, 'sproutl', bone, False, .1, .1, .0, 2, 5, 5, ([0, .3, .7, 1], [.3, 1., .7, .0]), .002)
+for j, l, s_ in ((9, .10, .050), (15, .13, .058), (21, .09, .046)): pod(BC_[j] - V(0, l + s_, 0), s_, 'spine', BC_[j])
+for o, l, s_ in ((VR * .66 + V(0, .50, .06), .12, .046), (VR * .44 + V(0, .50, .16), .14, .052), (VR * -.18 + V(0, .54, .10), .12, .046)): pod(tp + o - V(0, l, 0), s_, 'spine', tp + o + V(0, .03, 0))
 # ------------------------------------------------------------------ the claws call: stones rise, roots carry them. The stones circle him in the game, the roots are for the picture
 def stone(c_, r, bone, sd):
     egg(c_, V(1, .82, .95) * r, 'stone', bone, False, unit(V(.2 * np.sin(sd), 1, .2 * np.cos(sd))), 10, 14, .30, sd); its = []
@@ -237,7 +232,6 @@ def moth(p, s_, bone, hd_, op=.6):
 end = WC[-1]
 for i, (o, s_) in enumerate(((V(.03, -.04, .05), .070), (V(.12, .10, .12), .085), (V(-.02, -.16, .16), .060), (V(.20, .26, .02), .095), (V(.10, -.10, -.06), .055))): moth(end + o, s_, 'spine', V(.5, .6, .4) + rr.normal(size=3) * .5, .5 + .3 * (i % 3))
 for i, (p, s_) in enumerate(((V(.62, 2.34, .30), .085), (V(-.36, 2.42, .30), .075), (V(.05, 2.20, .55), .065), (V(.95, 2.05, .25), .075), (V(-.62, 2.10, .30), .065), (V(.92, 2.60, -.50), .070))): moth(p, s_, f'orb{i}', V(-.3, .3, .9) + rr.normal(size=3) * .6, .4 + .25 * (i % 3))
-for i, (p, s_) in enumerate(((V(.80, 2.10, .05), .044), (V(-.30, 2.62, -.10), .040))): lantern(p, s_, 'spine', None, V(.2, 1, .1))   # these have let go of their strings
 # ------------------------------------------------------------------ paint
 hq = lambda q: np.c_[np.abs(q[:, 0]), q[:, 1:]]
 sun = lambda P, N: smooth(-.05, .85, N @ SUN) * smooth(1.05, 1.75, P[:, 1])   # low light that only falls up there
@@ -285,7 +279,7 @@ def pal(p, t, x, P, N, wob=0.):
     elif nm == 'water': rp = .010 * np.sin(np.hypot(x - .5, t - .5) * 90); c_ = sky(x + rp, t * .92 + .04 + rp); em = c_ * .55; ro = one * .08; ed = smooth(.42, .5, np.hypot(x - .5, t - .5)); c_ = mix(c_, X('#fff2c8'), ed * .6)
     elif nm == 'fall': g = noise3(np.c_[x * 9, t * 5 - 1, 0 * t], 1., 3); c_ = mix(ramp(['#ffd98a', '#ffb0a0', '#c8a8e8', '#a8f0d0'], t), X('#fffbe8'), smooth(.42, .72, g) * .75); em = c_ * .50; ro = one * .12
     elif nm == 'cloth': k = ((np.floor(x * 6) + np.floor(t * 6)) % 2); c_ = mix(X('#fff4e0'), X('#e8628e'), k * .9)
-    elif nm == 'lamp': rb = np.abs(((np.arctan2(N[:, 0], N[:, 2]) / (2 * pi) * 10) % 1) - .5) * 2; k = np.sin(pi * t); c_ = ramp(['#f0563a', '#ff9a3c', '#ffd76a', '#fff2b8'], np.clip(k * 1.05 - .35 * smooth(.7, 1., rb), 0, 1)); em = c_ * (.45 + .75 * k ** 2)[:, None]
+    elif nm == 'lamp': q = x * 5; rb = smooth(.10, .02, np.abs((q + .5) % 1 - .5)); nt = smooth(.075, .02, np.abs(noise3(P, 34., 2) - .5)); k = smooth(.0, .30, t) * smooth(1., .62, t); c_ = ramp(['#ff7a2e', '#ffa63c', '#ffd766', '#fff3b4'], np.clip(.12 + k * .95 - .12 * noise3(P, 9., 2), 0, 1)); c_ = mix(c_, X('#e2541e'), np.maximum(rb, nt * .5) * .65); em = c_ * (.35 + .60 * k ** 2)[:, None]
     elif nm == 'moth': k = np.hypot((x - .5) * 2.2, (t - .62) * 2.6); c_ = ramp(['#d4ffd0', '#8fe8b0', '#3fb898'], np.clip(t * .8 + .3 * s_, 0, 1)); c_ = mix(c_, X('#fff6c0'), smooth(.42, .30, k)); c_ = mix(c_, X('#f07aa8'), smooth(.22, .12, k)); em = c_ * .55
     return c_, hm, ro, em
 K._skin, K._pal = skin, pal; K.shade = (.50, .58, .62); K.alive = .08
@@ -305,5 +299,5 @@ if os.environ.get('COUNT'):
     print(C_, sum(C_.values()), len(b.p))
 # ------------------------------------------------------------------ alive in the game: the pond is a window into his evening; leaves of light where he sets his hands
 from wonder import wonder
-wonder(K, sky='land', window=['water', 'fall'], colors=['#8a4a86', '#ff9a6a', '#ffe9a0'], heart=tuple(PC), flow=['moss', 'beard', 'grass', 'crown'], trace='blossoms')
+wonder(K, sky='land', window=['water', 'fall'], colors=['#8a4a86', '#ff9a6a', '#ffe9a0'], heart=tuple(PC), flow=['moss', 'beard', 'grass', 'crown'], trace='blossoms', power='fcL', reach=.42)
 K.save(res=.0085, tris=33000, head_tex=2.2)

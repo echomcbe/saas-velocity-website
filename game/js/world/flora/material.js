@@ -38,6 +38,9 @@ vec3 act(vec3 p,mat4 M){
   else if(ty<8.5){ float k=floor(uT*aW.z+ph*7.),h=fract(sin(k*12.99+ph*78.2)*43758.5),on=step(1.-aW.y*(1.+nr),h); d+=(fract(sin(vec3(position.x+k,position.y+k*1.7,position.z-k)*vec3(91.7,37.3,57.1))*4375.5)-.5)*.16*length(d); gK*=on; p=c+d*on; g=1.5; }
   else if(ty<9.5){ d.xy=rot(d.xy,T); p=c+d; }
   else { float q=fract(T+ph); p=c+d*(.15+q*aW.y)*vec3(1.,1.-.3*q,1.); g=(1.-q)*smoothstep(0.,.1,q); }
+  #ifdef SHADE
+  if((ty>2.5&&ty<4.5)||(ty>7.5&&ty<8.5)||ty>9.5) gK=0.; // sparks, drops and light throw no shadow
+  #endif
   float w=aD.w; vGl=g*(w<.5?1.:w<1.5?.7+.45*sin(uT*1.5+ph*6.283+position.y*.8):w<2.5?.35+2.2*nr:w<3.5?.12+2.1*pow(gust(org.xz+position.xz*3.),3.):w<4.5?.65+.6*fract(sin(floor(uT*11.+ph*30.)*17.3)*437.5):.25+1.8*pow(.5+.5*sin(uT*1.7-length(position)*1.35+ph*6.283),6.)); return p;
 }
 #else
@@ -73,7 +76,13 @@ vec4 paintIt(){
   vec3 c; float a=1.;
   if(vM.x>31.5){ vec4 t=texture2D(uAtlas,vU); a=cut(t.a,vU,uAtlasN); if(a<.3) discard; a=clamp((a-.5)/max(fwidth(a),.0001)+.5,0.,1.); float v=t.r*2.; c=mix(vA.rgb,vB.rgb,t.g)*v*mix(1.,v,.75)*vA.a; gWrap=.5; gTr=t.b*vA.a; gEm=vB.rgb*(vB.a*4.*t.g*v); }
   else { vec4 t=texture(uSurf,vec3(vU,floor(vM.x+.5))); float v=t.r*2.; vec3 A=vA.rgb*v*mix(1.,v,.75); float up=normalize(vN2).y,m=vM.y>0.?smoothstep(1.-vM.y*1.15,1.25-vM.y*1.15,up+(t.r-.5)*.6):0.; c=mix(A,vB.rgb*mix(1.,v,.7),max(t.g*.55*step(-.5,vM.y),m))*vA.a; gH=t.b; gBump=(1.-m*.7); gWrap=.12+m*.25; gGl=vM.z*(1.-m);
-    gEm=vM.y<-.5?vB.rgb*vB.a*16.*smoothstep(.40,.26,t.r):mix(vA.rgb,vB.rgb,.35)*v*vB.a*3.; gTr=vM.z>.6?.35:0.; }
+    
+#ifdef WONDER
+    vec3 ec=mix(vA.rgb,vB.rgb,.6); ec*=ec/max(.02,max(ec.r,max(ec.g,ec.b))); gEm=vM.y<-.5?ec*vB.a*16.*smoothstep(.40,.26,t.r):ec*vB.a*3.2;
+#else
+    gEm=vM.y<-.5?vB.rgb*vB.a*16.*smoothstep(.40,.26,t.r):mix(vA.rgb,vB.rgb,.35)*v*vB.a*3.;
+#endif
+     gTr=vM.z>.6?.35:0.; }
   return vec4(c,a);
 }`;
 // Soft wrapped light, light shining through leaves, a small highlight on glossy things
@@ -114,14 +123,14 @@ export function plantMaterial(wonder) {
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n#ifdef WONDER\n objectNormal=actN(objectNormal,instanceMatrix);\n#endif')
       .replace('#include <begin_vertex>', `fade(distance(uEye,instanceMatrix[3].xyz)); vec3 transformed=bend(position,instanceMatrix,false); ${VARY} ${TINT} vN2=normalize(mat3(instanceMatrix)*objectNormal); if(aK.x<31.5&&uUnder_(vN2)) {}`.replace(' if(aK.x<31.5&&uUnder_(vN2)) {}', ''))
       .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>\n#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHTS > 0\n if(aK.x>31.5) worldPosition.xyz+=uSunW*.55*min(1.6,length(instanceMatrix[0].xyz)+.2);\n#endif`).replace('#include <shadowmap_pars_vertex>', '#include <shadowmap_pars_vertex>\nuniform vec3 uSunW;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n#ifdef WONDER\nvarying float vGl;\n#endif\n${PLANT_F}`).replace('#include <map_fragment>', `diffuseColor=paintIt();\n#ifdef WONDER\n totalEmissiveRadiance+=gEm*vGl*(.42+.95*uNight);\n#else\n totalEmissiveRadiance+=gEm*(.16+1.0*uNight);\n#endif\n`).replace('#include <color_fragment>', '')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n#ifdef WONDER\nvarying float vGl;\n#endif\n${PLANT_F}`).replace('#include <map_fragment>', `diffuseColor=paintIt();\n#ifdef WONDER\n totalEmissiveRadiance+=gEm*min(vGl,2.4)*(.3+.6*uNight);\n#else\n totalEmissiveRadiance+=gEm*(.16+1.0*uNight);\n#endif\n`).replace('#include <color_fragment>', '')
       .replace('#include <normal_fragment_begin>', BUMP_F).replace('#include <lights_lambert_pars_fragment>', LIGHT_F).replace('#include <opaque_fragment>', `${SKY_F}\n#include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => (wonder ? 'flora-wonder' : 'flora'); return m;
 }
 U.uSunW = { value: new THREE.Vector3(0.4, 0.8, 0.3) };
 export function plantDepth(wonder) {
-  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); if (wonder) m.defines = { ...m.defines, WONDER: 1 };
+  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); if (wonder) m.defines = { ...m.defines, WONDER: 1, SHADE: 1 };
   m.onBeforeCompile = (s) => { wire(s);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${HEAD_V}\n${PLANT_V}`).replace('#include <begin_vertex>', `fade(distance(uEye,instanceMatrix[3].xyz)); vec3 transformed=bend(position,instanceMatrix,false); ${VARY} ${TINT} vN2=normal;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uAtlas; varying vec4 vM; varying vec2 vU;`).replace('#include <map_fragment>', 'if(vM.x>31.5&&texture2D(uAtlas,vU).a<.42) discard;');

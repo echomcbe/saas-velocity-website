@@ -6,7 +6,7 @@ import { U } from './material.js';
 const FORM = { orb: 0, pool: 1, beam: 2, sign: 3 }, WAY = { steady: 0, near: 1, pulse: 2, flicker: 3, gust: 4, wave: 5 };
 // what flies up: shape (0 dot, 1 petal, 2 star, 3 streak, 4 ring), how many, speed, how much of it goes up, pull (up +, down -), seconds, size
 const FLY = { ray: [3, 16, 2.6, 0.9, 0.3, 1.5, 0.13], petal: [1, 18, 1.7, 0.8, -0.35, 2.6, 0.12], star: [2, 16, 1.6, 0.9, 0.35, 2.4, 0.13], spark: [0, 20, 3.0, 1, -1.2, 1.4, 0.06], snow: [2, 18, 1.5, 0.6, -0.4, 2.8, 0.09], feather: [1, 14, 1.8, 0.8, 0.5, 3, 0.13], leaf: [1, 18, 2, 0.9, -0.4, 2.8, 0.14], wisp: [0, 14, 0.9, 0.9, 0.6, 3, 0.16], bubble: [4, 14, 0.9, 1, 0.55, 2.8, 0.12], spore: [0, 24, 1.1, 0.7, 0.2, 3.2, 0.06], dust: [0, 18, 1.4, 0.7, -0.5, 2.0, 0.09], drop: [0, 18, 2.6, 1.1, -3.4, 1.4, 0.07] };
-const SOUND = { light: 'texture:light', chime: 'crystal', fire: 'fire_light', wind: 'gust', stone: 'texture:earth', leaves: 'texture:leaf', dark: 'texture:dark', bubble: 'texture:poison', zap: 'texture:electric', water: 'texture:water', horn: 'texture:deep', magic: 'texture:magic' };
+const SOUND = { light: 'light', chime: 'fairy', stone: 'earth', leaves: 'leaf', dark: 'dark', bubble: 'poison', zap: 'electric', water: 'water', horn: 'water', magic: 'magic' }; // class of the soft chord; fire and wind have sounds of their own
 const COMMON = /* glsl */`
 float gust(vec2 p){ float a=dot(p,uWind.xy); return clamp(.5+.32*sin(a*.055-uT*1.15)+.24*sin(a*.021+p.x*.013-uT*.62)+.12*sin(a*.13+p.y*.09-uT*2.1),0.,1.3); }
 float h1(float n){ return fract(sin(n*127.1)*43758.5453); }
@@ -20,9 +20,9 @@ export class Magic {
     const quad = (n, at) => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const a = {}; for (const [k, s] of Object.entries(at)) { a[k] = new THREE.InstancedBufferAttribute(new Float32Array(n * s), s); a[k].setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a[k]); } g.instanceCount = 0; return [g, a]; };
     const base = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }, un = { uT: U.uT, uWind: U.uWind, uNight: U.uNight, uMe: U.uMe }; [this.g, this.a] = quad(CAP, { iP: 4, iC: 4, iM: 4, iN: 3 });
     this.m = new THREE.ShaderMaterial({ ...base, uniforms: un, vertexShader: /* glsl */`uniform float uT,uNight; uniform vec4 uWind,uMe; attribute vec4 iP,iC,iM; attribute vec3 iN; varying vec2 q; varying vec3 vC; varying float vF,vR;${COMMON}
-      void main(){ q=position.xy; vF=iM.x; float ph=iM.z,r=iP.w,d=distance(cameraPosition,iP.xyz),nr=1.-smoothstep(uMe.w*.35,uMe.w*1.2,distance(iP.xyz,uMe.xyz)),w=iM.y; vR=ph*6.283+uT*.12;
+      void main(){ q=position.xy; vF=iM.x; float ph=iM.z,r=iP.w,d=distance(cameraPosition,iP.xyz),nr=1.-smoothstep(uMe.w*.35,uMe.w*1.2,distance(iP.xyz,uMe.xyz)),far=step(9.5,iM.y),w=iM.y-10.*far; vR=ph*6.283+uT*.12;
         float g=w<.5?1.:w<1.5?.5+1.25*nr:w<2.5?.72+.4*sin(uT*1.5+ph*6.283):w<3.5?.75+.5*h1(floor(uT*9.+ph*30.)):w<4.5?.2+1.5*pow(gust(iP.xz),2.):.45+.8*pow(.5+.5*sin(uT*1.7+ph*6.283),4.);
-        g*=(1.-smoothstep(105.,150.,d))*(.22+.78*uNight); if(iM.x<.5) g*=smoothstep(.5*r,1.9*r,d); vC=iC.rgb*iC.a*g; vec3 p=iP.xyz; vec4 v;
+        g*=(far>.5?1.-smoothstep(1500.,3000.,d):1.-smoothstep(105.,150.,d))*(.22+.78*uNight); if(iM.x<.5) g*=smoothstep(.5*r,1.9*r,d); vC=iC.rgb*iC.a*g; vec3 p=iP.xyz; vec4 v;
         if(iM.x<.5){ v=viewMatrix*vec4(p,1.); v.xy+=q*r*(1.+.08*nr); }
         else if(iM.x<1.5||iM.x>2.5){ vec3 n=normalize(iN),t=normalize(cross(n,vec3(.31,.02,.95))),b=cross(n,t); p+=n*.07+(t*q.x+b*q.y)*r*(iM.x>2.5?.82+.18*nr:1.); v=viewMatrix*vec4(p,1.); }
         else { vec3 t=normalize(cross(cameraPosition-p,vec3(0.,1.,0.))); p+=t*q.x*r*(1.+.35*nr)+vec3(0.,(q.y*.5+.5)*iM.w*(.7+.5*nr),0.); v=viewMatrix*vec4(p,1.); }
@@ -45,9 +45,9 @@ export class Magic {
   tint(h) { let c = this.col.get(h); if (!c) { c = new THREE.Color(...hexRgb(h)).convertSRGBToLinear(); this.col.set(h, c); } return c; }
   begin() { this.n = 0; this.near.length = 0; }
   /** Called for every plant with power that is near and in view. */
-  see(m, M, o, V, i, s, r) {
-    const K = m.k, ph = V[i + 2], x = M[o + 12], y = M[o + 13], z = M[o + 14]; if (r < 40 && K.near) { const q = this.near; q.push(m, x, y, z, s, ph); } if (r > 150 || !K.glow) return; const A = this.a;
-    for (let j = 0; j < K.glow.length; j++) { const n = this.n; if (n >= CAP) return; if (r > 80 && j > 1) return; const [form, gx, gy, gz, R, h, st, way, hi] = K.glow[j], c = this.tint(h), a = n * 4, up = n * 3; A.iP.array[a] = x + M[o] * gx + M[o + 4] * gy + M[o + 8] * gz; A.iP.array[a + 1] = y + M[o + 1] * gx + M[o + 5] * gy + M[o + 9] * gz; A.iP.array[a + 2] = z + M[o + 2] * gx + M[o + 6] * gy + M[o + 10] * gz; A.iP.array[a + 3] = R * s; A.iC.array[a] = c.r; A.iC.array[a + 1] = c.g; A.iC.array[a + 2] = c.b; A.iC.array[a + 3] = st; A.iM.array[a] = FORM[form] ?? 0; A.iM.array[a + 1] = WAY[way] ?? 0; A.iM.array[a + 2] = ph; A.iM.array[a + 3] = (hi ?? 1) * s; A.iN.array[up] = M[o + 4]; A.iN.array[up + 1] = M[o + 5]; A.iN.array[up + 2] = M[o + 6]; this.n = n + 1; }
+  see(m, M, o, V, i, s, r, far) {
+    const K = m.k, ph = V[i + 2], x = M[o + 12], y = M[o + 13], z = M[o + 14]; if (!far && r < 40 && K.near) { const q = this.near; q.push(m, x, y, z, s, ph); } if ((r > 150 && !far) || !K.glow) return; const A = this.a;
+    for (let j = 0; j < K.glow.length; j++) { const n = this.n; if (n >= CAP) return; if (r > (far ? 400 : 80) && j > (far ? 0 : 1)) return; const [form, gx, gy, gz, R, h, st, way, hi] = K.glow[j], c = this.tint(h), a = n * 4, up = n * 3; A.iP.array[a] = x + M[o] * gx + M[o + 4] * gy + M[o + 8] * gz; A.iP.array[a + 1] = y + M[o + 1] * gx + M[o + 5] * gy + M[o + 9] * gz; A.iP.array[a + 2] = z + M[o + 2] * gx + M[o + 6] * gy + M[o + 10] * gz; A.iP.array[a + 3] = R * s; A.iC.array[a] = c.r; A.iC.array[a + 1] = c.g; A.iC.array[a + 2] = c.b; A.iC.array[a + 3] = st; A.iM.array[a] = FORM[form] ?? 0; A.iM.array[a + 1] = (WAY[way] ?? 0) + (far ? 10 : 0); A.iM.array[a + 2] = ph; A.iM.array[a + 3] = (hi ?? 1) * s; A.iN.array[up] = M[o + 4]; A.iN.array[up + 1] = M[o + 5]; A.iN.array[up + 2] = M[o + 6]; this.n = n + 1; }
   }
   end() { const n = this.n, A = this.a; this.g.instanceCount = n; this.mesh.visible = n > 0; if (n) for (const k in A) { const b = A[k]; b.clearUpdateRanges(); b.addUpdateRange(0, n * b.itemSize); b.needsUpdate = true; } }
   /** Throws a handful of seeds, sparks or petals into the air. */
@@ -59,7 +59,7 @@ export class Magic {
   update(dt, p) {
     const t = (this.now.value += dt); if (this.mesh2.visible && t > this.until) { this.mesh2.visible = false; for (const k in this.b) this.b[k].clearUpdateRanges(); } this.calm -= dt; if ((this.tick -= dt) > 0 || !p) return; this.tick = 0.12; const N = this.near;
     for (let i = 0; i < N.length; i += 6) { const m = N[i], x = N[i + 1], y = N[i + 2], z = N[i + 3], s = N[i + 4], R = 3.2 + m.k.h * s * 0.35, d = Math.hypot(p.x - x, p.z - z), id = Math.round(x * 8) * 65536 + Math.round(z * 8), on = this.rest.get(id); if (d > R * 1.8 || Math.abs(p.y - y) > 5) { if (on !== undefined && t - on > 5) this.rest.delete(id); continue; } if (d > R || on !== undefined || this.calm > 0) continue; // it answers once, and again when you have been away
-      this.rest.set(id, t); if (this.rest.size > 200) this.rest.clear(); this.calm = 0.22; const w = m.k.near, h = Math.min(m.k.h * s * 0.62, 3); this.burst(w[0], [w[1], w[2]], x, y + h, z, 0.35 + m.k.h * s * 0.16); this.f.g.audio?.play?.(SOUND[w[3]] || w[3], { pos: S.set(x, y + h, z), gain: 0.32, rate: 0.92 + 0.2 * clamp(N[i + 5]) }); this.f.g.bus?.emit?.('flora:wonder', { kind: m.id, pos: { x, y, z } }); }
+      this.rest.set(id, t); if (this.rest.size > 200) this.rest.clear(); this.calm = 0.22; const w = m.k.near, h = Math.min(m.k.h * s * 0.62, 3); this.burst(w[0], [w[1], w[2]], x, y + h, z, 0.35 + m.k.h * s * 0.16); const o = { pos: S.set(x, y + h, z), gain: 0.3, rate: 0.92 + 0.2 * clamp(N[i + 5]), cls: SOUND[w[3]] }; this.f.g.audio?.play?.(w[3] === 'fire' ? 'fire_light' : w[3] === 'wind' ? 'gust' : 'ring_open', o); this.f.g.bus?.emit?.('flora:wonder', { kind: m.id, pos: { x, y, z } }); }
   }
   dispose() { for (const m of [this.mesh, this.mesh2]) this.f.group.remove(m); this.g.dispose(); this.g2.dispose(); this.m.dispose(); this.m2.dispose(); }
 }

@@ -1,5 +1,5 @@
 """ELECTRIC 2. RIBBOLT, the lamp in the brown water.
-Power: Straight Up. The charge runs round the coil, leaps across it from turn to turn and gathers under the chin, which is what the foe will feel.
+Power: the chin. The charge runs round the coil, leaps across it from turn to turn and gathers under the chin, and Straight Up presses it to the foe.
 One idea: a piece of the night river got up and swam away through the air, and the lights of the village are still mirrored in it.
 Impossible body: his skin is dark water, not skin. Along his sides stand the lamps of the houses on the bank, and under every lamp its own trembling reflection. He shines with lights that are not there.
 Something that cannot be: the end of his tail is not joined to him any more. It came loose in three turns that hang in the air round a ball of light, the lamp he keeps burning for the village. A spark crosses the gap.
@@ -207,7 +207,7 @@ b.bone('perch', 'root', V(0, 0, 0)); RT, TT_ = glob('root') if 'root' in AT else
 def groundring(R_, w, pal, seed):
     t = np.linspace(0, 2 * np.pi, 73); wv = 1 + .018 * np.sin(5 * t + seed) + .012 * np.sin(9 * t + 2 * seed); P_ = [G0 + np.stack([np.cos(t) * (R_ + o_) * wv * 1.18, np.full(73, .004), np.sin(t) * (R_ + o_) * wv], 1) for o_ in (-w, 0, w)]; v = np.vstack(P_); f = np.array([q for k in (0, 1) for i in range(72) for q in ([k * 73 + i, (k + 1) * 73 + i, k * 73 + i + 1], [k * 73 + i + 1, (k + 1) * 73 + i, (k + 1) * 73 + i + 1])]); w_ = v[f[0]]; f = f if np.cross(w_[1] - w_[0], w_[2] - w_[0])[1] > 0 else f[:, ::-1]; K.parts.append(((gb(v), f, np.c_[2 * K.T(pal) + np.repeat([.9, .1, .9], 73), np.zeros(len(v))]), 8, 'perch', False))
 for R_, w, sd in ((.50, .015, 0), (.74, .009, 2)): groundring(R_, w, 'ripple', sd)
-for j in range(7): an = np.radians(j * 51.4 + g_.uniform(-14, 14)); d = V(np.cos(an) * 1.15, 0, np.sin(an)); a = G0 + d * .05 + V(0, .012, 0); q = strike(a, a + d * g_.uniform(.24, .42), (0, 0, 0), .085, .0085, 300 + j, 3, 0, (1., .1)); lightning([(np.c_[w[:, 0], np.full(len(w), YG + .012), w[:, 2]], r_) for w, r_ in q], 'perch', gb, True, 2.2)
+for j in range(7): an = np.radians(j * 51.4 + g_.uniform(-14, 14)); d = V(np.cos(an) * 1.15, 0, np.sin(an)); a = G0 + d * g_.uniform(.06, .48) + V(0, .012, 0); d = rot(0, g_.uniform(-70, 70)) @ d; q = strike(a, a + d * g_.uniform(.20, .46), (0, 0, 0), .085, .0085, 300 + j, 3, 0, (1., .1)); lightning([(np.c_[w[:, 0], np.full(len(w), YG + .012), w[:, 2]], r_) for w, r_ in q], 'perch', gb, True, 2.2)
 LTR = cKDTree(np.vstack(LIT))
 _pal = K._pal
 def palpaint(p, t, x, P, N, wob=0.):
@@ -218,5 +218,5 @@ def palpaint(p, t, x, P, N, wob=0.):
     return _pal(p, t, x, P, N, wob)
 K._pal = palpaint
 from wonder import wonder
-wonder(K, flow=['fin', 'silk', 'fan'], ends=[K.m_region(0, vp[-1], (.42, .42, .42), soft=.7)], into='light', trace='ripples', heart=tuple(back(LC)))
+wonder(K, flow=['fin', 'silk', 'fan'], ends=[K.m_region(0, vp[-1], (.42, .42, .42), soft=.7)], into='light', trace='ripples', heart=tuple(back(LC)), power=tuple(float(q_) for q_ in h(0, -.186, .290)), reach=.40)
 K.save(tris=88000)

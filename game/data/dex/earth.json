@@ -1611,18 +1611,51 @@
   },
   "stages": [
    {
-    "name": "Cairnlet",
-    "look": "Five round stones stacked up with a sprout on top, two dots of gold light for eyes, and a wobble when it walks."
-   },
-   {
-    "name": "Cairnoth",
-    "look": "More stones have joined without agreeing on places, so its arms are at different heights; a sapling leans on one shoulder and one wish-light flickers."
-   },
-   {
     "name": "Cairnathor",
     "look": "A giant of floating boulders with wishes glowing gold inside them, moss in its joints, a full-grown tree on one shoulder and a ring of stones turning where a heart would be."
+   },
+   {
+    "name": "Cairnathorax",
+    "look": "The wish-stones have drawn apart into a slow galaxy round a heart as bright as noon, thousands of them, each with its own small light; roots of the shoulder tree run through the whole giant like veins, and its crooked arm carries a piece of the old road with a lit caravan on it."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Cairnathorax",
+   "size": 26.4,
+   "move": {
+    "id": "earth_L1_m7",
+    "name": "Every Name at Once",
+    "kind": "volley",
+    "power": 62,
+    "cost": 40,
+    "cool": 14,
+    "range": 30,
+    "text": "Each stone says the name of the one who left it, and flies.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "earth_L1_r1",
+     "name": "Wheel of the Lost Caravan",
+     "region": "Hollowdeep",
+     "hint": "Still turning, a little, at the bottom of the long fall."
+    },
+    {
+     "id": "earth_L1_r2",
+     "name": "The First Stone",
+     "region": "The Old Empire",
+     "hint": "It lies alone at the old mountain road, and it is quite small."
+    },
+    {
+     "id": "earth_L1_r3",
+     "name": "A Stone of Your Own",
+     "region": "any",
+     "hint": "Pick up one that you like the shape of, and carry it for three days."
+    }
+   ],
+   "line": "It puts your stone in the middle, next to the heart. It had left room."
+  }
  },
  {
   "id": "earth_L2",
@@ -1736,17 +1769,50 @@
   },
   "stages": [
    {
-    "name": "Brachip",
-    "look": "A calf like a small green hill on four legs, with a neck that bends like a question mark and one puff of cloud it keeps losing."
-   },
-   {
-    "name": "Brachill",
-    "look": "Foothills roll along its back and slip when it sneezes, and its neck has grown past the point where it can hear its own feet."
-   },
-   {
     "name": "Brachierra",
     "look": "A long-necked giant with a snow-capped mountain range from shoulders to tail, forests on its flanks and a ring of cloud round its neck."
+   },
+   {
+    "name": "Brachieron",
+    "look": "The peaks on its back have risen into true mountains with forests, snow and a river that runs from the shoulder to the tail and starts again; the cloud collar has become a turning weather of sun, rain and rainbow, and leaves of gold grow along its neck up to a crown of living branches."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Brachieron",
+   "size": 28.8,
+   "move": {
+    "id": "earth_L2_m7",
+    "name": "Four Seasons",
+    "kind": "rain",
+    "power": 62,
+    "cost": 40,
+    "cool": 14,
+    "range": 30,
+    "text": "Spring, summer, autumn and winter pass across its back, and each one falls on the foe.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "earth_L2_r1",
+     "name": "Highest Leaf in Elderwood",
+     "region": "Elderwood",
+     "hint": "You will have to go where the birds get dizzy."
+    },
+    {
+     "id": "earth_L2_r2",
+     "name": "Farmer's Shouting Horn",
+     "region": "Goldgrass Plains",
+     "hint": "It hangs by a barn door. Blow it, and wait an hour or so."
+    },
+    {
+     "id": "earth_L2_r3",
+     "name": "Snow That Never Fell",
+     "region": "The Skyshards",
+     "hint": "There is a cloud up there with somebody's name on it."
+    }
+   ],
+   "line": "It lifts its head higher than ever, looks over the edge of the world and tells you what is there."
+  }
  }
 ]

@@ -1,0 +1,65 @@
+{
+ "about": "Growth. finds: the class find that is scattered through its homeland and helps a ring of that class to grow. Rules: ARCHITECTURE.md, part Stages and growth.",
+ "finds": {
+  "fire": {
+   "id": "g_fire",
+   "name": "Coal Blossom",
+   "text": "A flower of glowing coal that opens on warm stone. Fire rings eat the light and leave the ash."
+  },
+  "water": {
+   "id": "g_water",
+   "name": "Tide Pearl",
+   "text": "A drop of sea that forgot to run off. It is always as cool as morning."
+  },
+  "ice": {
+   "id": "g_ice",
+   "name": "Frost Flower",
+   "text": "It grew on a window without a window. Hold it by the stem or it is gone."
+  },
+  "earth": {
+   "id": "g_earth",
+   "name": "Heart Pebble",
+   "text": "Crack it, and there is a warm red middle. Better not crack it."
+  },
+  "leaf": {
+   "id": "g_leaf",
+   "name": "Green Spark",
+   "text": "A bud that cannot wait for spring and glows with impatience."
+  },
+  "magic": {
+   "id": "g_magic",
+   "name": "Thinking Star",
+   "text": "It fell because it was thinking about something else. It still is."
+  },
+  "sky": {
+   "id": "g_sky",
+   "name": "Wind Knot",
+   "text": "Somebody has tied a breeze into a bow. It tugs a little at your sleeve."
+  },
+  "electric": {
+   "id": "g_electric",
+   "name": "Storm Bead",
+   "text": "What lightning leaves in the sand. Your hair knows before you do."
+  },
+  "fairy": {
+   "id": "g_fairy",
+   "name": "Dew Bell",
+   "text": "It rings when nobody is listening, so you will never hear it."
+  },
+  "dark": {
+   "id": "g_dark",
+   "name": "Night Drop",
+   "text": "A bit of evening that did not go home. It is soft, and it likes pockets."
+  },
+  "light": {
+   "id": "g_light",
+   "name": "Dawn Drop",
+   "text": "The first light of a very good day, set hard like honey."
+  },
+  "poison": {
+   "id": "g_poison",
+   "name": "Bog Jewel",
+   "text": "Beautiful, green, and it hums. Wash your hands, then feed it to your ring."
+  }
+ }
+}

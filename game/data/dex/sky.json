@@ -1611,18 +1611,51 @@
   },
   "stages": [
    {
-    "name": "Gryphlet",
-    "look": "A plump cub with a beak, one pair of fluffy wings and paws that do not match."
-   },
-   {
-    "name": "Gryphault",
-    "look": "A strong, uneven youngster with a second pair of wings just breaking through and a roar that ends in a squeak."
-   },
-   {
     "name": "Gryphelion",
     "look": "A mighty griffin, eagle in front and lion behind, in gold and storm-blue feather armour with four wings and a crown of wind."
+   },
+   {
+    "name": "Gryphelionar",
+    "look": "Feather armour of white and storm gold covers it like a cathedral, six wings stand open with the first light of morning between them, a mane of real wind burns round eagle and lion alike, and behind its head hangs the sun of the pass, shaped like an open gate."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Gryphelionar",
+   "size": 9.6,
+   "move": {
+    "id": "sky_L1_m7",
+    "name": "Both Armies",
+    "kind": "charge",
+    "power": 64,
+    "cost": 40,
+    "cool": 14,
+    "range": 22,
+    "text": "Eagles on the left, lions on the right, all made of dawn, and for once they run on the same side.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "sky_L1_r1",
+     "name": "Eagle Banner",
+     "region": "Stormbreak Cliffs",
+     "hint": "On a ledge where no lion could have put it."
+    },
+    {
+     "id": "sky_L1_r2",
+     "name": "Lion Banner",
+     "region": "Goldgrass Plains",
+     "hint": "Down in the valley, under a stone that no eagle could lift."
+    },
+    {
+     "id": "sky_L1_r3",
+     "name": "Something You Love",
+     "region": "any",
+     "hint": "The gatekeeper asks everyone. Tell it the truth."
+    }
+   ],
+   "line": "It has opened the gate for everybody. Now you open it for the gatekeeper."
+  }
  },
  {
   "id": "sky_L2",
@@ -1737,17 +1770,50 @@
   },
   "stages": [
    {
-    "name": "Quetzip",
-    "look": "A little green snake with three borrowed feathers, all different, and a very serious face."
-   },
-   {
-    "name": "Quetzephyr",
-    "look": "A bright, tangled youngster with feathers down to the middle, a crest like a half-risen sun and a habit of sneezing up breezes."
-   },
-   {
     "name": "Quetzirocco",
     "look": "A sky river of a hundred coloured feathers with a calm mask-like face and a golden sun crest."
+   },
+   {
+    "name": "Quetzirocoatl",
+    "look": "A thousand feathers instead of a hundred, in every colour a bird has ever had, stream off its body into a second serpent made only of wind and rain light; the mask has opened into a sun with a calm face, and a rainbow runs through the whole length of it like a spine."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Quetzirocoatl",
+   "size": 26.4,
+   "move": {
+    "id": "sky_L2_m7",
+    "name": "Every Bird in the World",
+    "kind": "volley",
+    "power": 62,
+    "cost": 40,
+    "cool": 14,
+    "range": 30,
+    "text": "It gives the feathers back, all of them, very fast.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "sky_L2_r1",
+     "name": "Feather of the Smallest Bird",
+     "region": "Bloomvale",
+     "hint": "She will only lend it if you ask nicely, and quietly."
+    },
+    {
+     "id": "sky_L2_r2",
+     "name": "Drum That Called No Rain",
+     "region": "The Old Empire",
+     "hint": "On the top stair. The skin is still dry."
+    },
+    {
+     "id": "sky_L2_r3",
+     "name": "First Raindrop",
+     "region": "The Skyshards",
+     "hint": "It never reached the ground, because somebody caught it."
+    }
+   ],
+   "line": "The birds have come to a decision: it may keep them."
+  }
  }
 ]

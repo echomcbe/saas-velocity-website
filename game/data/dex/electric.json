@@ -1612,18 +1612,51 @@
   },
   "stages": [
    {
-    "name": "Brontuft",
-    "look": "A round, damp chick with a tiny white mask and a private raincloud that follows it about."
-   },
-   {
-    "name": "Brontalon",
-    "look": "A big-footed youngster with one wing of feathers and one mostly of fog, surprised by its own hiccups of thunder."
-   },
-   {
     "name": "Brontavis",
     "look": "A vast thunderbird with wings of storm cloud and lightning feathers, a mask face and a tail of falling rain."
+   },
+   {
+    "name": "Brontavarion",
+    "look": "The mask has split and shows a face of pure white lightning behind it; its wings are two whole thunderstorms with towers of cloud and slow blue suns inside, the rain tail has turned into a curtain of northern light, and the harbour bell hangs under its breast and rings by itself."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Brontavarion",
+   "size": 21.6,
+   "move": {
+    "id": "electric_L1_m7",
+    "name": "The Bell From the Deep",
+    "kind": "burst",
+    "power": 66,
+    "cost": 40,
+    "cool": 14,
+    "range": 24,
+    "text": "It rings the bell once. Everything loose in three counties lies down.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "electric_L1_r1",
+     "name": "Clapper of the Harbour Bell",
+     "region": "The Deep",
+     "hint": "The bell came back without it."
+    },
+    {
+     "id": "electric_L1_r2",
+     "name": "Splinter of the Mask",
+     "region": "Stormbreak Cliffs",
+     "hint": "On the top stack, when the storm turns over in its sleep."
+    },
+    {
+     "id": "electric_L1_r3",
+     "name": "Day Without Thunder",
+     "region": "Cogspire",
+     "hint": "An inventor has one in a jar and is very proud of it."
+    }
+   ],
+   "line": "Nobody dared to ask about the look on its mask. You asked."
+  }
  },
  {
   "id": "electric_L2",
@@ -1737,17 +1770,50 @@
   },
   "stages": [
    {
-    "name": "Octofoal",
-    "look": "A night-blue foal in a hopeless tangle of eight legs, with a curl of cloud between its ears."
-   },
-   {
-    "name": "Octotrot",
-    "look": "A tall colt that has learned to use six of its legs and lets the last two float, with a mane that rains on it."
-   },
-   {
     "name": "Octempest",
     "look": "A mighty storm stallion with eight legs of lightning, a mane of thunderhead and eyes like headlights."
+   },
+   {
+    "name": "Octemperion",
+    "look": "Eight legs of lightning have grown sixteen shadows, so that it seems to run in two storms at once; the mane is a thunderhead with towers and rain, armour of blue-black cloud with gold stitches lies on its chest, and a burning halter without any reins shows that nobody will ever tie it again."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Octemperion",
+   "size": 7.2,
+   "move": {
+    "id": "electric_L2_m7",
+    "name": "It Never Came Back",
+    "kind": "dash",
+    "power": 60,
+    "cost": 40,
+    "cool": 9,
+    "range": 18,
+    "text": "It leaves, a hundred years pass between two heartbeats, and it arrives with all of them behind it.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "electric_L2_r1",
+     "name": "The Knot",
+     "region": "Goldgrass Plains",
+     "hint": "The post is still outside the inn. So is half of the rope."
+    },
+    {
+     "id": "electric_L2_r2",
+     "name": "Eighth Horseshoe",
+     "region": "Stormbreak Cliffs",
+     "hint": "Struck so deep into the rock that the rock has kept it warm."
+    },
+    {
+     "id": "electric_L2_r3",
+     "name": "The Storm God's Unpaid Bill",
+     "region": "Lanternport",
+     "hint": "The innkeeper's family has moved, but they have not forgotten."
+    }
+   ],
+   "line": "You held the halter open, and it looked at you for a long time before it put its head through."
+  }
  }
 ]

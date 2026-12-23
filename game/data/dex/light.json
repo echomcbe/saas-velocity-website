@@ -1621,18 +1621,51 @@
   },
   "stages": [
    {
-    "name": "Elysel",
-    "look": "A soft white glow with two tiny wings and four little bumps, wearing a mask that is much too big and has slipped."
-   },
-   {
-    "name": "Elysera",
-    "look": "Four of the wings work and two are still tucked in, its rings of light wobble like plates, and it apologises to clouds."
-   },
-   {
     "name": "Elyseraph",
     "look": "Six white-gold wings around a calm masked face with no body, wheels of light turning behind it, and gentle eyes along the feathers."
+   },
+   {
+    "name": "Elyseraphim",
+    "look": "The mask is off. Behind it there is no face but a quiet open sunrise; the six wings have become twelve in three great wheels that turn inside each other, eyes of soft light open and close along the feathers, and six small green islands circle it with trees and houses on them."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Elyseraphim",
+   "size": 15.6,
+   "move": {
+    "id": "light_L1_m7",
+    "name": "Its Own Face",
+    "kind": "beam",
+    "power": 66,
+    "cost": 40,
+    "cool": 14,
+    "range": 34,
+    "text": "It looks at the foe, just once, without the mask.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "light_L1_r1",
+     "name": "Mirror From Before the Fall",
+     "region": "The Skyshards",
+     "hint": "Whoever looks into it sees who they were as a child."
+    },
+    {
+     "id": "light_L1_r2",
+     "name": "Name of the Sixth Island",
+     "region": "Sunscar Desert",
+     "hint": "Carved where it would have hit the ground, if nobody had caught it."
+    },
+    {
+     "id": "light_L1_r3",
+     "name": "Drawing by the Last Child",
+     "region": "The Halo",
+     "hint": "It hangs in the museum under the title: Not Finished."
+    }
+   ],
+   "line": "The child who was carried across last had drawn its face. It fits."
+  }
  },
  {
   "id": "light_L2",
@@ -1747,17 +1780,50 @@
   },
   "stages": [
    {
-    "name": "Qilip",
-    "look": "A gold-freckled fawn with one jade bud on its brow, standing on four small clouds that keep sliding apart."
-   },
-   {
-    "name": "Qilinelle",
-    "look": "Half its coat is scales and half is down, the horn has its first branch, and it tries to stop fights between chickens."
-   },
-   {
     "name": "Qilindor",
     "look": "A deer-dragon with a single branching horn, scale armour the colour of dawn, cloud hooves, and a rainbow ring round the horn."
+   },
+   {
+    "name": "Qilindawn",
+    "look": "The jade horn has grown into a great antler tree with small suns for blossoms, scales of dawn gold open like pages and show rainbow light beneath, its mane and tail are the first clouds of the day, and it walks a hand above the ground on a road of light that stays behind for others."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Qilindawn",
+   "size": 7.2,
+   "move": {
+    "id": "light_L2_m7",
+    "name": "Breakfast on the Bridge",
+    "kind": "heal",
+    "power": 80,
+    "cost": 40,
+    "cool": 18,
+    "range": 14,
+    "text": "A long table of light appears across the arena. Everyone on your side sits down and gets up whole.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "light_L2_r1",
+     "name": "The Empty Chair's Cup",
+     "region": "Goldgrass Plains",
+     "hint": "They set it out every morning and wash it every night."
+    },
+    {
+     "id": "light_L2_r2",
+     "name": "Axe That Was Put Down",
+     "region": "Bloomvale",
+     "hint": "It has been a flower pot for a hundred years."
+    },
+    {
+     "id": "light_L2_r3",
+     "name": "Beetle's Thank-You",
+     "region": "Bloomvale",
+     "hint": "He is very small, very old and has been waiting for you."
+    }
+   ],
+   "line": "It has always had to go on. This morning it stays for breakfast."
+  }
  }
 ]

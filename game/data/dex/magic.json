@@ -1617,18 +1617,51 @@
   },
   "stages": [
    {
-    "name": "Asterling",
-    "look": "A ribbon-thin blue hatchling with two silver whiskers, seven bright dots on its side and a dewdrop for a pearl."
-   },
-   {
-    "name": "Asterwend",
-    "look": "A long, looping youngster that gets knots in itself, with a wispy mane and half-drawn constellations."
-   },
-   {
     "name": "Asterloong",
     "look": "An immense eastern dragon of deep blue with constellation scales, a cloud mane and a glowing pearl held in its claws."
+   },
+   {
+    "name": "Asterloongar",
+    "look": "It no longer looks like the night, it is one: a body of deep clear dark with whole galaxies turning in it, constellations that step out of the scales and run beside it as lights, a mane of nebula, and in the pearl a little boat with its lamp lit, very near the shore."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Asterloongar",
+   "size": 28.8,
+   "move": {
+    "id": "magic_L1_m7",
+    "name": "The Boat Arrives",
+    "kind": "beam",
+    "power": 64,
+    "cost": 40,
+    "cool": 14,
+    "range": 34,
+    "text": "The pearl opens, and all the light that boat has crossed comes ashore.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "magic_L1_r1",
+     "name": "Boatman's Lamp",
+     "region": "The Skyshards",
+     "hint": "It has been left on for somebody."
+    },
+    {
+     "id": "magic_L1_r2",
+     "name": "The Extra Star",
+     "region": "The Skyshards",
+     "hint": "Count them on the high island at night. Then count again."
+    },
+    {
+     "id": "magic_L1_r3",
+     "name": "Oar of the Long Night",
+     "region": "Stormbreak Cliffs",
+     "hint": "It washed up from the sky, not from the sea."
+    }
+   ],
+   "line": "Somewhere inside the pearl a very small voice says: land."
+  }
  },
  {
   "id": "magic_L2",
@@ -1743,17 +1776,50 @@
   },
   "stages": [
    {
-    "name": "Orrebit",
-    "look": "A small dark hood with one bright marble turning above it and two shy mitten hands."
-   },
-   {
-    "name": "Orrelune",
-    "look": "A thin robed figure with three wobbly planets that sometimes bump, and four hands that disagree about who goes first."
-   },
-   {
     "name": "Orreliath",
     "look": "A faceless robed giant whose head is a slow dance of small living planets, with six great floating hands."
+   },
+   {
+    "name": "Orreliathon",
+    "look": "The robe has opened like a theatre curtain, and there is no body behind it, only a full turning sky: sun, moons, ringed planets on gold orbits as wide as a house, twelve hands instead of six, and at the very centre a small dark place where the last hour is kept."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Orreliathon",
+   "size": 18.0,
+   "move": {
+    "id": "magic_L2_m7",
+    "name": "The Free Evening",
+    "kind": "pool",
+    "power": 62,
+    "cost": 40,
+    "cool": 14,
+    "range": 22,
+    "text": "It stops the clock. Nothing on the ground is allowed to move except you.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "magic_L2_r1",
+     "name": "Hour Hand of the Empire",
+     "region": "The Old Empire",
+     "hint": "It points at the minute when it all ended. Take it before it moves."
+    },
+    {
+     "id": "magic_L2_r2",
+     "name": "Oil for the Tides",
+     "region": "Cogspire",
+     "hint": "A clockmaker keeps one bottle and does not know what it is for."
+    },
+    {
+     "id": "magic_L2_r3",
+     "name": "Smallest Planet",
+     "region": "The Skyshards",
+     "hint": "It rolled under something."
+    }
+   ],
+   "line": "For one evening the sky runs without help. It did not know what to do with its hands, so it holds yours."
+  }
  }
 ]

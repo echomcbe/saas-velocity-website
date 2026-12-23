@@ -1620,18 +1620,51 @@
   },
   "stages": [
    {
-    "name": "Thresprig",
-    "look": "A knee-high sapling with two leaves, round knothole eyes and a hole in its trunk just big enough for a mouse."
-   },
-   {
-    "name": "Threstave",
-    "look": "A tall, creaky young tree with stilt roots it does not trust yet, one nest in its hair and an arch opening in its trunk."
-   },
-   {
     "name": "Thresholm",
     "look": "A walking thousand-year oak with an owl-old face, a crown the size of a village, root feet and a glowing doorway grown through its trunk."
+   },
+   {
+    "name": "Threshaolm",
+    "look": "All its doors are open. Hundreds of small arched doorways glow in the trunk and along the branches, each showing another place in another light; the crown has flowered in every colour, lamps burn in the village, and an owl of green light sits where the face used to look tired."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Threshaolm",
+   "size": 25.2,
+   "move": {
+    "id": "leaf_L1_m7",
+    "name": "The Door Opens Both Ways",
+    "kind": "summon",
+    "power": 62,
+    "cost": 40,
+    "cool": 16,
+    "range": 24,
+    "text": "Every door in the tree opens, and everybody who ever came home through one comes out to help.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "leaf_L1_r1",
+     "name": "Key Without a Lock",
+     "region": "Elderwood",
+     "hint": "Owls collect them. One owl has only one."
+    },
+    {
+     "id": "leaf_L1_r2",
+     "name": "Doorstep of the First House",
+     "region": "The Halo",
+     "hint": "Everyone in the oldest street steps over it."
+    },
+    {
+     "id": "leaf_L1_r3",
+     "name": "Acorn With a Hinge",
+     "region": "Mirefen",
+     "hint": "It floated away a long time ago and has been knocking ever since."
+    }
+   ],
+   "line": "The door in its trunk is open, and you can see your own home in it."
+  }
  },
  {
   "id": "leaf_L2",
@@ -1745,17 +1778,50 @@
   },
   "stages": [
    {
-    "name": "Trillibud",
-    "look": "A little potted-looking sprout on four thorn paws with a single pink mouth and one very hungry smile."
-   },
-   {
-    "name": "Trillisnap",
-    "look": "A leggy vine beast with two grown heads that quarrel and a third still shut in its bud."
-   },
-   {
     "name": "Trillimaw",
     "look": "A sleek plant dragon of green vines and thorn feet, with three crimson flower-trap heads on long swaying necks."
+   },
+   {
+    "name": "Trillimawreath",
+    "look": "The three polite heads have become three royal blossoms with glowing throats, set in a high collar of rose-red leaves; honey light drips from their teeth, the vine body has braided itself into a proper dragon with thorn wings, and small lantern flies keep their distance in perfect circles."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Trillimawreath",
+   "size": 10.8,
+   "move": {
+    "id": "leaf_L2_m7",
+    "name": "Dinner Is Served",
+    "kind": "grab",
+    "power": 64,
+    "cost": 40,
+    "cool": 14,
+    "range": 8,
+    "text": "Left counts to three, Middle decides, and Right does not say sorry this time.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "leaf_L2_r1",
+     "name": "The Prince's Boots",
+     "region": "Mirefen",
+     "hint": "They were sent home. They walked back."
+    },
+    {
+     "id": "leaf_L2_r2",
+     "name": "Chair for the Evening",
+     "region": "Lanternport",
+     "hint": "A carpenter made it to order, and nobody has ever collected it."
+    },
+    {
+     "id": "leaf_L2_r3",
+     "name": "Drop of Slow Honey",
+     "region": "Bloomvale",
+     "hint": "Oldest hive in the valley. It has been falling since last spring."
+    }
+   ],
+   "line": "You sat with it the whole evening and touched nothing. It has decided to show you."
+  }
  }
 ]

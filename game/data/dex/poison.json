@@ -1621,18 +1621,51 @@
   },
   "stages": [
    {
-    "name": "Lernip",
-    "look": "A green pudding of a creature with five sleepy buds on short stalks, all of them hungry at different times."
-   },
-   {
-    "name": "Lernalily",
-    "look": "Three flowers are open and two are still sulking, the necks get tangled, and one head is usually apologising for another."
-   },
-   {
     "name": "Lernantha",
     "look": "One broad swamp body with five long necks, and on each a head framed by a different poisonous flower: foxglove, monkshood, oleander, nightshade and thornapple."
+   },
+   {
+    "name": "Lernanthessa",
+    "look": "Seven heads instead of five, each a queen among flowers: foxglove, nightshade, lily, orchid, thorn apple, poppy and one white bloom that no book knows. The body rises from its bog as a throne of roots and dark water, green light pulses up all the necks, and medicine drips from every petal."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Lernanthessa",
+   "size": 21.6,
+   "move": {
+    "id": "poison_L1_m7",
+    "name": "Every Cure Is a Poison",
+    "kind": "rain",
+    "power": 62,
+    "cost": 40,
+    "cool": 14,
+    "range": 30,
+    "text": "The heads mix it themselves this time. Friends drink. The foe gets the rest.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "poison_L1_r1",
+     "name": "The Healer's Bag",
+     "region": "Mirefen",
+     "hint": "It hangs on a hook in the boat that came home."
+    },
+    {
+     "id": "poison_L1_r2",
+     "name": "Petal of the Fifth Head",
+     "region": "The Halo",
+     "hint": "Pressed in a medical book, at the page about hope."
+    },
+    {
+     "id": "poison_L1_r3",
+     "name": "The Third Head's Dream",
+     "region": "Duskmoor",
+     "hint": "It sleeps, so its dream walks. Follow it at night, not too close."
+    }
+   ],
+   "line": "All the heads vote. It is the first time that nobody is against."
+  }
  },
  {
   "id": "poison_L2",
@@ -1746,17 +1779,50 @@
   },
   "stages": [
    {
-    "name": "Virikin",
-    "look": "A leggy black-green chick of a wyvern in a bone mask it has to hold up with one wing, sneezing small glowing puffs."
-   },
-   {
-    "name": "Viriscythe",
-    "look": "Its wings have come in full of holes that shine, the tail blade is heavy and drags, and it practises holding its breath."
-   },
-   {
     "name": "Virivern",
     "look": "A two-legged wyvern with a long mask-like skull, moth-eaten wings lit green from within, a scythe tail, and a slow ring of fog round its body."
+   },
+   {
+    "name": "Viriverath",
+    "look": "The torn wings have healed into stained glass of emerald and gold, the plague mask has opened into a crowned face with kind green eyes, a robe of clean wind flows round its body, and the nine sickness winds it once swallowed follow it as nine tame lanterns on its scythe tail."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Viriverath",
+   "size": 15.6,
+   "move": {
+    "id": "poison_L2_m7",
+    "name": "The Bell-Ringer's Page",
+    "kind": "wave",
+    "power": 64,
+    "cost": 40,
+    "cool": 14,
+    "range": 26,
+    "text": "All nine winds go out again, and this time they only take what is ill.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "poison_L2_r1",
+     "name": "The Right Way Round",
+     "region": "The Old Empire",
+     "hint": "The bell-ringer's book, second shelf, upside down on purpose."
+    },
+    {
+     "id": "poison_L2_r2",
+     "name": "Rope of the Plague Bell",
+     "region": "The Old Empire",
+     "hint": "Everyone was afraid to pull it. It is quite soft."
+    },
+    {
+     "id": "poison_L2_r3",
+     "name": "Clean Breath",
+     "region": "Stormbreak Cliffs",
+     "hint": "On the far side of the sea wind, where it carried the ninth one."
+    }
+   ],
+   "line": "Somebody has read the page out loud, in the market square, to everyone."
+  }
  }
 ]

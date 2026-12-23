@@ -1623,18 +1623,51 @@
   },
   "stages": [
    {
-    "name": "Vesperling",
-    "look": "A thin black ribbon with a sleepy head at each end, which keeps getting tied in a bow."
-   },
-   {
-    "name": "Vespercoil",
-    "look": "Long enough to make a circle but not to keep one, it rolls like a dropped hoop, with a grey smudge of eclipse in the middle."
-   },
-   {
     "name": "Vesperoboros",
     "look": "A great two-headed serpent in black scales that turns in a perfect ring, violet along the spine, with a white-rimmed eclipse burning in the centre."
+   },
+   {
+    "name": "Vesperoboran",
+    "look": "Dusk and Dawn have met. The two bodies wind round each other in a slow double ring, one of violet dark with stars, one of rose and pale gold, both with calm crowned heads now turned face to face; the eclipse between them has become a perfect wedding ring of light."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Vesperoboran",
+   "size": 28.8,
+   "move": {
+    "id": "dark_L1_m7",
+    "name": "Something First",
+    "kind": "burst",
+    "power": 66,
+    "cost": 40,
+    "cool": 14,
+    "range": 24,
+    "text": "Dusk says it. Dawn laughs. The sky goes dark and bright at the same time.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "dark_L1_r1",
+     "name": "Minute Between Night and Day",
+     "region": "The Skyshards",
+     "hint": "It lasts exactly one minute, and it is only there then."
+    },
+    {
+     "id": "dark_L1_r2",
+     "name": "Dusk's Unfinished Sentence",
+     "region": "Duskmoor",
+     "hint": "Scratched on a stone, again and again, with many words crossed out."
+    },
+    {
+     "id": "dark_L1_r3",
+     "name": "Dawn's Answer",
+     "region": "Goldgrass Plains",
+     "hint": "Written in dew on the first field that the sun touches."
+    }
+   ],
+   "line": "What Dusk said is between the two of them. But the night was long and very kind."
+  }
  },
  {
   "id": "dark_L2",
@@ -1748,17 +1781,50 @@
   },
   "stages": [
    {
-    "name": "Noxlin",
-    "look": "A knee-high shape cut out of the evening sky, with no face, a paper-thin crescent on its head and a blanket for a cloak."
-   },
-   {
-    "name": "Noxwarden",
-    "look": "It is as tall as a house and not used to it, steps over sheep with great care, and drops stars when it is startled."
-   },
-   {
     "name": "Atlanox",
     "look": "A gentle faceless giant made of night sky, with a crescent crown, a moon ring behind its head, a cloak that covers hills, and stars falling from its hands."
+   },
+   {
+    "name": "Atlanoctis",
+    "look": "It has stood up to its full height. The cloak is the whole night sky with rivers of stars and a slow violet aurora along the hem, three moons in different phases turn behind the crescent crown, and in its open hands a sleeping robin of light has built a nest out of falling stars."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Atlanoctis",
+   "size": 24.0,
+   "move": {
+    "id": "dark_L2_m7",
+    "name": "Three Bright Days",
+    "kind": "slam",
+    "power": 64,
+    "cost": 40,
+    "cool": 14,
+    "range": 12,
+    "text": "It lifts the night off the ground, the light pours in, and then it lets go.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "dark_L2_r1",
+     "name": "Robin's Egg of Night Blue",
+     "region": "Duskmoor",
+     "hint": "In a nest on a hill that was a hand not long ago."
+    },
+    {
+     "id": "dark_L2_r2",
+     "name": "Shepherd's Smallest Lamp",
+     "region": "Goldgrass Plains",
+     "hint": "It is so small that it has to be looked for in the dark."
+    },
+    {
+     "id": "dark_L2_r3",
+     "name": "Star You Caught Yourself",
+     "region": "any",
+     "hint": "On a clear night, stand still and hold out your hands."
+    }
+   ],
+   "line": "It has carried the night alone for a long time. You take one corner."
+  }
  }
 ]

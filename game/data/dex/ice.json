@@ -1609,18 +1609,51 @@
   },
   "stages": [
    {
-    "name": "Fimblet",
-    "look": "A noodle of a white wyrm with two frosty twigs for antlers, asleep in a circle round a snowball that it will not share."
-   },
-   {
-    "name": "Fimbulin",
-    "look": "Longer and paler, with branching antlers that spark, blue glass scales down its back and a moon the size of a melon tucked under its chin."
-   },
-   {
     "name": "Fimbulorn",
     "look": "A wingless dragon of white and blue glass with antlers like frozen lightning, coiled in a ring round a frozen moon."
+   },
+   {
+    "name": "Fimbulmane",
+    "look": "It is awake. The glacier has cracked off its body and shows glass-clear ice with northern lights running inside like blood, a mane of standing snow, antlers that branch as wide as a tree; and the small moon it warmed for nine thousand years shines at last, full and white, in the ring of its body."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Fimbulmane",
+   "size": 24.0,
+   "move": {
+    "id": "ice_L1_m7",
+    "name": "Warm Breath",
+    "kind": "beam",
+    "power": 64,
+    "cost": 40,
+    "cool": 14,
+    "range": 34,
+    "text": "Nine thousand years of trying come out in one breath, and this time it is warm enough to break mountains.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "ice_L1_r1",
+     "name": "Chip of the Cold Moon",
+     "region": "Hollowdeep",
+     "hint": "It rolls uphill in the dark if you are quiet."
+    },
+    {
+     "id": "ice_L1_r2",
+     "name": "Nine-Thousand-Ring Icicle",
+     "region": "Frostmantle",
+     "hint": "Count the rings in the glacier gate. One of them is missing."
+    },
+    {
+     "id": "ice_L1_r3",
+     "name": "Ember From a Kind Kitchen",
+     "region": "Bloomvale",
+     "hint": "Ask a cook for fire, and say honestly what it is for."
+    }
+   ],
+   "line": "The little moon opens one eye. It was only ever asleep."
+  }
  },
  {
   "id": "ice_L2",
@@ -1733,17 +1766,50 @@
   },
   "stages": [
    {
-    "name": "Yettikin",
-    "look": "A snowman-shaped youngster with indigo cheeks and enormous mittens for hands, which waves and then hides behind the waving hand."
-   },
-   {
-    "name": "Yetharin",
-    "look": "Arms to its ankles, a silver beard that has only come in on one side, and three icicles on its head that keep falling off."
-   },
-   {
     "name": "Yetharon",
     "look": "A snow-white giant with indigo skin, a crown of icicles, fists of blue glacier, a long silver beard and an ice ring as big as a gate in its grip."
+   },
+   {
+    "name": "Yetharuun",
+    "look": "The icicle crown has grown into a mountain range that floats behind its shoulders like a throne, its beard is a frozen waterfall with lights inside, and its two glacier fists have opened into four: two to fight and two that still hold up the snow."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Yetharuun",
+   "size": 14.4,
+   "move": {
+    "id": "ice_L2_m7",
+    "name": "Come In From the Cold",
+    "kind": "slam",
+    "power": 64,
+    "cost": 40,
+    "cool": 14,
+    "range": 12,
+    "text": "Four hands come together above the foe, and the whole avalanche it once stopped is finally let go.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "ice_L2_r1",
+     "name": "First Icicle of the Crown",
+     "region": "Frostmantle",
+     "hint": "On the pine where the villagers hung their apology."
+    },
+    {
+     "id": "ice_L2_r2",
+     "name": "Rope Somebody Dropped",
+     "region": "Frostmantle",
+     "hint": "Follow footprints as long as a sledge. All of them."
+    },
+    {
+     "id": "ice_L2_r3",
+     "name": "Child's Left Mitten",
+     "region": "The Halo",
+     "hint": "Its owner moved to the city, grew up and still looks for the other one."
+    }
+   ],
+   "line": "Somebody has knocked on its door. Nobody has ever knocked before."
+  }
  }
 ]

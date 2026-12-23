@@ -1607,18 +1607,51 @@
   },
   "stages": [
    {
-    "name": "Ashlet",
-    "look": "A damp-looking chick in a nest of warm ash, with four stubby wings, seven short sparks for a tail and very old eyes."
-   },
-   {
-    "name": "Ashenel",
-    "look": "Gold feathers push through the grey in patches; it uses its four wings two at a time and loses a tail spark whenever it lands badly."
-   },
-   {
     "name": "Ashenara",
     "look": "A vast bird on four burning wings with a white-hot heart showing through its breast, trailing a tail of seven comets."
+   },
+   {
+    "name": "Solashenara",
+    "look": "Every feather has burned through to white gold and lets the light out at its edges. The four wings have become six, the seven comets circle it like planets, and where the heart showed there is now a small open sun; ash falls upward around it and turns into sparks."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Solashenara",
+   "size": 14.4,
+   "move": {
+    "id": "fire_L1_m7",
+    "name": "Eighth Comet",
+    "kind": "rain",
+    "power": 62,
+    "cost": 40,
+    "cool": 14,
+    "range": 30,
+    "text": "All seven comets fall, and out of the smoke rises an eighth that nobody has counted.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "fire_L1_r1",
+     "name": "Cup of First Ash",
+     "region": "Sunscar Desert",
+     "hint": "On the tall red rock, in the innermost of the rings of ash."
+    },
+    {
+     "id": "fire_L1_r2",
+     "name": "Feather That Did Not Burn",
+     "region": "Cinderhorn",
+     "hint": "Hanging in the warm wind above the crater, always one step too high."
+    },
+    {
+     "id": "fire_L1_r3",
+     "name": "The Lost Child's Blanket",
+     "region": "Goldgrass Plains",
+     "hint": "An old person in a farmhouse has kept it folded for seventy years."
+    }
+   ],
+   "line": "It burns down to one spark in your hand. Then it remembers everything at once."
+  }
  },
  {
   "id": "fire_L2",
@@ -1733,17 +1766,50 @@
   },
   "stages": [
    {
-    "name": "Trimew",
-    "look": "A big-pawed cub with two bumps on its head and a sleepy little snake for a tail, and all three of them want to be carried."
-   },
-   {
-    "name": "Trimarok",
-    "look": "The goat horns are in and the snake is awake, so it walks in three directions; smoke leaks from its scruffy mane."
-   },
-   {
     "name": "Trimaera",
     "look": "A bronze lion front with swept goat horns, a proud serpent tail, a furnace chest venting through the mane, and three collars fused into one ring of fire."
+   },
+   {
+    "name": "Trimaeroth",
+    "look": "Lion, goat and serpent have stopped arguing: the mane is one standing crown of fire, the goat's horns have grown into a great burning arch with a bell of molten bronze under it, and the serpent has opened a hood of black glass. The three collars turn round its chest like wheels."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Trimaeroth",
+   "size": 8.4,
+   "move": {
+    "id": "fire_L2_m7",
+    "name": "One Voice",
+    "kind": "beam",
+    "power": 64,
+    "cost": 40,
+    "cool": 14,
+    "range": 34,
+    "text": "All three heads breathe in together, and the furnace answers in a single line of white fire.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "fire_L2_r1",
+     "name": "Bronze Collar Clasp",
+     "region": "The Old Empire",
+     "hint": "The soldiers who came to put out the hill dropped it on the way home."
+    },
+    {
+     "id": "fire_L2_r2",
+     "name": "Goat Bell",
+     "region": "Cinderhorn",
+     "hint": "Up where only a goat would want to be."
+    },
+    {
+     "id": "fire_L2_r3",
+     "name": "Shed Skin of Black Glass",
+     "region": "Hollowdeep",
+     "hint": "In a warm crack that is exactly as wide as a snake."
+    }
+   ],
+   "line": "For the first time since the burning hill, all three of them want the same thing."
+  }
  }
 ]

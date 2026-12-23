@@ -1623,18 +1623,51 @@
   },
   "stages": [
    {
-    "name": "Sylphkin",
-    "look": "A pearl-white dragon no longer than a scarf, with two flower buds for horns and wings like sweet-pea petals."
-   },
-   {
-    "name": "Sylphanne",
-    "look": "The first blossoms open on its horns, its wings are patched half petal and half butterfly, and it holds its neck very stiffly because someone has moved in."
-   },
-   {
     "name": "Sylphanthea",
     "look": "A slim pearl dragon with wide petal-and-butterfly wings, branching flower horns that hold a glowing crown, and long ribbon whiskers."
+   },
+   {
+    "name": "Sylphanthora",
+    "look": "The hidden city in its crown has flowered into a palace of blossoms with streets, bridges and hundreds of lit windows; the petal wings have doubled into four great cathedral windows of living glass, its pearl skin shimmers in rose and dawn green, and small folk ride on its whiskers with lanterns."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Sylphanthora",
+   "size": 10.8,
+   "move": {
+    "id": "fairy_L1_m7",
+    "name": "The Whole City Sings",
+    "kind": "beam",
+    "power": 62,
+    "cost": 40,
+    "cool": 14,
+    "range": 34,
+    "text": "Every window opens, everybody leans out, and the song comes down as light.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "fairy_L1_r1",
+     "name": "Street Sign of the Moving City",
+     "region": "Bloomvale",
+     "hint": "It fell off on the night of the move, under the new road."
+    },
+    {
+     "id": "fairy_L1_r2",
+     "name": "Thimble Well",
+     "region": "Elderwood",
+     "hint": "Mushrooms stand round it in a circle and look away politely."
+    },
+    {
+     "id": "fairy_L1_r3",
+     "name": "A Quiet Valley",
+     "region": "any",
+     "hint": "Clear one of its homes of wild rings by day, and let it hear the silence."
+    }
+   ],
+   "line": "It lies down, for the first time in three hundred years, and the whole city holds on."
+  }
  },
  {
   "id": "fairy_L2",
@@ -1748,17 +1781,50 @@
   },
   "stages": [
    {
-    "name": "Amarinny",
-    "look": "A long-legged pearl foal with a horn no bigger than an acorn, and one daisy that grows wherever it sneezes."
-   },
-   {
-    "name": "Amaranelle",
-    "look": "The horn has its first turn of colour, the mane is half hair and half stream, and ivy has started to make a harness that slips under its belly."
-   },
-   {
     "name": "Amaranthorn",
     "look": "An opal spiral horn ringed with blossoms, a mane that falls like a waterfall, feathered hooves, and a harness of living flowers and vine."
+   },
+   {
+    "name": "Amaranthora",
+    "look": "The forest is waking through it: its horn has grown into a slender tree of opal with leaves of light, the waterfall mane flows upward and turns into blossom, deer, birds and foxes of green gold light run in its steps, and wherever a hoof stands there is a clearing in full spring."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Amaranthora",
+   "size": 4.6,
+   "move": {
+    "id": "fairy_L2_m7",
+    "name": "The Forest Opens Its Eyes",
+    "kind": "wave",
+    "power": 62,
+    "cost": 40,
+    "cool": 14,
+    "range": 26,
+    "text": "For one breath the whole forest is awake, and it is on your side.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "fairy_L2_r1",
+     "name": "The Ranger's Last Map",
+     "region": "Elderwood",
+     "hint": "All paths on it bend towards one empty place."
+    },
+    {
+     "id": "fairy_L2_r2",
+     "name": "Leaf Made of Ink",
+     "region": "The Halo",
+     "hint": "It grew in the archive, in a drawer marked Errors."
+    },
+    {
+     "id": "fairy_L2_r3",
+     "name": "One More Spring",
+     "region": "Frostmantle",
+     "hint": "Under the snow there is a single flower that has not been told."
+    }
+   ],
+   "line": "It got one more spring. It would like you to have this one."
+  }
  }
 ]

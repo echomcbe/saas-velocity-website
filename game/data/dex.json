@@ -1947,19 +1947,52 @@
    },
    "stages": [
     {
-     "name": "Ashlet",
-     "look": "A damp-looking chick in a nest of warm ash, with four stubby wings, seven short sparks for a tail and very old eyes."
-    },
-    {
-     "name": "Ashenel",
-     "look": "Gold feathers push through the grey in patches; it uses its four wings two at a time and loses a tail spark whenever it lands badly."
-    },
-    {
      "name": "Ashenara",
      "look": "A vast bird on four burning wings with a white-hot heart showing through its breast, trailing a tail of seven comets."
+    },
+    {
+     "name": "Solashenara",
+     "look": "Every feather has burned through to white gold and lets the light out at its edges. The four wings have become six, the seven comets circle it like planets, and where the heart showed there is now a small open sun; ash falls upward around it and turns into sparks."
     }
    ],
    "motion": "It flies with its front wings pulling and its back wings answering half a beat later, tail comets weaving behind, and it lands without bending the grass. Idle, one feather falls, turns to ash and grows back; to attack it closes all four wings round its heart, then opens them at once.",
+   "risen": {
+    "name": "Solashenara",
+    "size": 14.4,
+    "move": {
+     "id": "fire_L1_m7",
+     "name": "Eighth Comet",
+     "kind": "rain",
+     "power": 62,
+     "cost": 40,
+     "cool": 14,
+     "range": 30,
+     "text": "All seven comets fall, and out of the smoke rises an eighth that nobody has counted.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "fire_L1_r1",
+      "name": "Cup of First Ash",
+      "region": "Sunscar Desert",
+      "hint": "On the tall red rock, in the innermost of the rings of ash."
+     },
+     {
+      "id": "fire_L1_r2",
+      "name": "Feather That Did Not Burn",
+      "region": "Cinderhorn",
+      "hint": "Hanging in the warm wind above the crater, always one step too high."
+     },
+     {
+      "id": "fire_L1_r3",
+      "name": "The Lost Child's Blanket",
+      "region": "Goldgrass Plains",
+      "hint": "An old person in a farmhouse has kept it folded for seventy years."
+     }
+    ],
+    "line": "It burns down to one spark in your hand. Then it remembers everything at once."
+   },
    "home": "Cinderhorn",
    "soft": "poison",
    "tough": "sky"
@@ -2083,19 +2116,52 @@
    },
    "stages": [
     {
-     "name": "Trimew",
-     "look": "A big-pawed cub with two bumps on its head and a sleepy little snake for a tail, and all three of them want to be carried."
-    },
-    {
-     "name": "Trimarok",
-     "look": "The goat horns are in and the snake is awake, so it walks in three directions; smoke leaks from its scruffy mane."
-    },
-    {
      "name": "Trimaera",
      "look": "A bronze lion front with swept goat horns, a proud serpent tail, a furnace chest venting through the mane, and three collars fused into one ring of fire."
+    },
+    {
+     "name": "Trimaeroth",
+     "look": "Lion, goat and serpent have stopped arguing: the mane is one standing crown of fire, the goat's horns have grown into a great burning arch with a bell of molten bronze under it, and the serpent has opened a hood of black glass. The three collars turn round its chest like wheels."
     }
    ],
    "motion": "It prowls like a lion with its shoulders rolling while the snake tail rides upright, looking backwards. Idle, the tail leans round to hiss in the lion's ear and gets a cuff for it; to attack it butts first with the horns, follows with the paws and lets the tail have the last word.",
+   "risen": {
+    "name": "Trimaeroth",
+    "size": 8.4,
+    "move": {
+     "id": "fire_L2_m7",
+     "name": "One Voice",
+     "kind": "beam",
+     "power": 64,
+     "cost": 40,
+     "cool": 14,
+     "range": 34,
+     "text": "All three heads breathe in together, and the furnace answers in a single line of white fire.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "fire_L2_r1",
+      "name": "Bronze Collar Clasp",
+      "region": "The Old Empire",
+      "hint": "The soldiers who came to put out the hill dropped it on the way home."
+     },
+     {
+      "id": "fire_L2_r2",
+      "name": "Goat Bell",
+      "region": "Cinderhorn",
+      "hint": "Up where only a goat would want to be."
+     },
+     {
+      "id": "fire_L2_r3",
+      "name": "Shed Skin of Black Glass",
+      "region": "Hollowdeep",
+      "hint": "In a warm crack that is exactly as wide as a snake."
+     }
+    ],
+    "line": "For the first time since the burning hill, all three of them want the same thing."
+   },
    "home": "Cinderhorn",
    "soft": "electric",
    "tough": "magic"
@@ -3846,19 +3912,52 @@
    },
    "stages": [
     {
-     "name": "Balenip",
-     "look": "A blue calf as big as a boat, with a white grooved chin, a single tuft of seaweed on its back and one crab who has moved in."
-    },
-    {
-     "name": "Balenel",
-     "look": "Small corals and the mast of a dinghy ride on its back, and it cannot see them, so it swims in circles trying to look."
-    },
-    {
      "name": "Balenora",
      "look": "A blue whale with a living reef, old wrecks and a waterfall along its back, stars in the white grooves of its throat and a ring of rain clouds above."
+    },
+    {
+     "name": "Balenorea",
+     "look": "The reef on its back has grown into a glowing garden city with towers of coral, the waterfall has become a ring of falling water around its whole body, and the stars from its throat now shine all over its belly. A full storm sky travels above it, with a moon of its own."
     }
    ],
    "motion": "It moves with one slow stroke of the tail and a long glide, and the clouds over its back drift to keep up. Idle, it breathes out a tall spout that falls as a rainbow; to attack it lifts its whole tail out of the sea, lets it hang, and brings it down.",
+   "risen": {
+    "name": "Balenorea",
+    "size": 31.2,
+    "move": {
+     "id": "water_L1_m7",
+     "name": "The Bottom of the Sea",
+     "kind": "wave",
+     "power": 64,
+     "cost": 40,
+     "cool": 14,
+     "range": 26,
+     "text": "It sings one low note, and for a moment the whole ocean floor stands up around you.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "water_L1_r1",
+      "name": "Mast of the Little Dinghy",
+      "region": "The Deep",
+      "hint": "Stuck in the sand beside the wreck that sings back."
+     },
+     {
+      "id": "water_L1_r2",
+      "name": "Captain's Dry Matches",
+      "region": "Lanternport",
+      "hint": "Someone in the harbour won them in a bet and has never dared to strike one."
+     },
+     {
+      "id": "water_L1_r3",
+      "name": "Song in a Shell",
+      "region": "Coral Shallows",
+      "hint": "Hold every shell to your ear. One of them holds its breath."
+     }
+    ],
+    "line": "The children on its back are asleep. It goes down to the bottom at last, and brings the bottom back up."
+   },
    "home": "Coral Shallows",
    "soft": "light",
    "tough": "fairy"
@@ -3981,19 +4080,52 @@
    },
    "stages": [
     {
-     "name": "Serpip",
-     "look": "A jade ribbon with a gold tuft for a crest, which ties itself round your wrist and pretends to be jewellery."
-    },
-    {
-     "name": "Serpondel",
-     "look": "It has more coils than it can count and is forever losing the end of itself; gold fins are coming through along its back."
-    },
-    {
      "name": "Serpontis",
      "look": "An endless jade serpent with a tall golden crest and gold fins, whose foaming coils stand out of the sea one behind another like the arches of a bridge."
+    },
+    {
+     "name": "Serpontarch",
+     "look": "Its coils have become true arches of green jade and gold with lanterns of sea fire hanging in every one, foam flows along them upward, and a sail-high crest of living water stands on its head like a wave that has decided not to break."
     }
    ],
    "motion": "It swims in upright arches, each coil following exactly through the hole the last one left. Idle, it rests its chin on its own third coil and breathes out fog; to attack it circles the foe, tightens and lifts its head high over the ring to strike down.",
+   "risen": {
+    "name": "Serpontarch",
+    "size": 26.4,
+    "move": {
+     "id": "water_L2_m7",
+     "name": "The Seventh Coil",
+     "kind": "grab",
+     "power": 62,
+     "cost": 40,
+     "cool": 14,
+     "range": 8,
+     "text": "The coil on which they once danced closes round the foe, and the tide goes out from under it.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "water_L2_r1",
+      "name": "Wedding Lantern",
+      "region": "Stormbreak Cliffs",
+      "hint": "It still hangs where the dance began."
+     },
+     {
+      "id": "water_L2_r2",
+      "name": "Toll Coin of Two Towns",
+      "region": "Lanternport",
+      "hint": "One face says east, the other says west. A ferryman uses it to decide things."
+     },
+     {
+      "id": "water_L2_r3",
+      "name": "Jade Scale",
+      "region": "The Deep",
+      "hint": "It lies flat on the sea floor and looks exactly like a stepping stone."
+     }
+    ],
+    "line": "Two towns lit every lamp they had. Now it carries the lamps itself."
+   },
    "home": "Coral Shallows",
    "soft": "dark",
    "tough": "magic"
@@ -5733,19 +5865,52 @@
    },
    "stages": [
     {
-     "name": "Fimblet",
-     "look": "A noodle of a white wyrm with two frosty twigs for antlers, asleep in a circle round a snowball that it will not share."
-    },
-    {
-     "name": "Fimbulin",
-     "look": "Longer and paler, with branching antlers that spark, blue glass scales down its back and a moon the size of a melon tucked under its chin."
-    },
-    {
      "name": "Fimbulorn",
      "look": "A wingless dragon of white and blue glass with antlers like frozen lightning, coiled in a ring round a frozen moon."
+    },
+    {
+     "name": "Fimbulmane",
+     "look": "It is awake. The glacier has cracked off its body and shows glass-clear ice with northern lights running inside like blood, a mane of standing snow, antlers that branch as wide as a tree; and the small moon it warmed for nine thousand years shines at last, full and white, in the ring of its body."
     }
    ],
    "motion": "It swims through the air in long slow curves without wings, always keeping its body between you and the moon. Idle, it tightens its coil, breathes on the moon and tilts its head to see whether it has changed; to attack its antlers crackle, its coil springs open and the moon swings out like a flail.",
+   "risen": {
+    "name": "Fimbulmane",
+    "size": 24,
+    "move": {
+     "id": "ice_L1_m7",
+     "name": "Warm Breath",
+     "kind": "beam",
+     "power": 64,
+     "cost": 40,
+     "cool": 14,
+     "range": 34,
+     "text": "Nine thousand years of trying come out in one breath, and this time it is warm enough to break mountains.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "ice_L1_r1",
+      "name": "Chip of the Cold Moon",
+      "region": "Hollowdeep",
+      "hint": "It rolls uphill in the dark if you are quiet."
+     },
+     {
+      "id": "ice_L1_r2",
+      "name": "Nine-Thousand-Ring Icicle",
+      "region": "Frostmantle",
+      "hint": "Count the rings in the glacier gate. One of them is missing."
+     },
+     {
+      "id": "ice_L1_r3",
+      "name": "Ember From a Kind Kitchen",
+      "region": "Bloomvale",
+      "hint": "Ask a cook for fire, and say honestly what it is for."
+     }
+    ],
+    "line": "The little moon opens one eye. It was only ever asleep."
+   },
    "home": "Frostmantle",
    "soft": "poison",
    "tough": "electric"
@@ -5867,19 +6032,52 @@
    },
    "stages": [
     {
-     "name": "Yettikin",
-     "look": "A snowman-shaped youngster with indigo cheeks and enormous mittens for hands, which waves and then hides behind the waving hand."
-    },
-    {
-     "name": "Yetharin",
-     "look": "Arms to its ankles, a silver beard that has only come in on one side, and three icicles on its head that keep falling off."
-    },
-    {
      "name": "Yetharon",
      "look": "A snow-white giant with indigo skin, a crown of icicles, fists of blue glacier, a long silver beard and an ice ring as big as a gate in its grip."
+    },
+    {
+     "name": "Yetharuun",
+     "look": "The icicle crown has grown into a mountain range that floats behind its shoulders like a throne, its beard is a frozen waterfall with lights inside, and its two glacier fists have opened into four: two to fight and two that still hold up the snow."
     }
    ],
    "motion": "It walks upright in slow, swinging strides and lifts its feet high out of the snow, setting them down gently for something so large. Idle, it combs ice out of its beard and glances over its shoulder; to attack it digs both fists into the snow, heaves up a piece of the mountain and brings it down.",
+   "risen": {
+    "name": "Yetharuun",
+    "size": 14.4,
+    "move": {
+     "id": "ice_L2_m7",
+     "name": "Come In From the Cold",
+     "kind": "slam",
+     "power": 64,
+     "cost": 40,
+     "cool": 14,
+     "range": 12,
+     "text": "Four hands come together above the foe, and the whole avalanche it once stopped is finally let go.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "ice_L2_r1",
+      "name": "First Icicle of the Crown",
+      "region": "Frostmantle",
+      "hint": "On the pine where the villagers hung their apology."
+     },
+     {
+      "id": "ice_L2_r2",
+      "name": "Rope Somebody Dropped",
+      "region": "Frostmantle",
+      "hint": "Follow footprints as long as a sledge. All of them."
+     },
+     {
+      "id": "ice_L2_r3",
+      "name": "Child's Left Mitten",
+      "region": "The Halo",
+      "hint": "Its owner moved to the city, grew up and still looks for the other one."
+     }
+    ],
+    "line": "Somebody has knocked on its door. Nobody has ever knocked before."
+   },
    "home": "Frostmantle",
    "soft": "earth",
    "tough": "fairy"
@@ -7626,19 +7824,52 @@
    },
    "stages": [
     {
-     "name": "Cairnlet",
-     "look": "Five round stones stacked up with a sprout on top, two dots of gold light for eyes, and a wobble when it walks."
-    },
-    {
-     "name": "Cairnoth",
-     "look": "More stones have joined without agreeing on places, so its arms are at different heights; a sapling leans on one shoulder and one wish-light flickers."
-    },
-    {
      "name": "Cairnathor",
      "look": "A giant of floating boulders with wishes glowing gold inside them, moss in its joints, a full-grown tree on one shoulder and a ring of stones turning where a heart would be."
+    },
+    {
+     "name": "Cairnathorax",
+     "look": "The wish-stones have drawn apart into a slow galaxy round a heart as bright as noon, thousands of them, each with its own small light; roots of the shoulder tree run through the whole giant like veins, and its crooked arm carries a piece of the old road with a lit caravan on it."
     }
    ],
    "motion": "It walks as if every step were a decision, boulders drifting apart as a leg lifts and knocking together as it lands. Idle, a stone falls off, stops, and floats back up into place while the ring in its chest keeps turning; to attack it draws back its crooked arm and lets the stones run down it into one huge fist.",
+   "risen": {
+    "name": "Cairnathorax",
+    "size": 26.4,
+    "move": {
+     "id": "earth_L1_m7",
+     "name": "Every Name at Once",
+     "kind": "volley",
+     "power": 62,
+     "cost": 40,
+     "cool": 14,
+     "range": 30,
+     "text": "Each stone says the name of the one who left it, and flies.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "earth_L1_r1",
+      "name": "Wheel of the Lost Caravan",
+      "region": "Hollowdeep",
+      "hint": "Still turning, a little, at the bottom of the long fall."
+     },
+     {
+      "id": "earth_L1_r2",
+      "name": "The First Stone",
+      "region": "The Old Empire",
+      "hint": "It lies alone at the old mountain road, and it is quite small."
+     },
+     {
+      "id": "earth_L1_r3",
+      "name": "A Stone of Your Own",
+      "region": "any",
+      "hint": "Pick up one that you like the shape of, and carry it for three days."
+     }
+    ],
+    "line": "It puts your stone in the middle, next to the heart. It had left room."
+   },
    "home": "Sunscar Desert",
    "soft": "magic",
    "tough": "ice"
@@ -7761,19 +7992,52 @@
    },
    "stages": [
     {
-     "name": "Brachip",
-     "look": "A calf like a small green hill on four legs, with a neck that bends like a question mark and one puff of cloud it keeps losing."
-    },
-    {
-     "name": "Brachill",
-     "look": "Foothills roll along its back and slip when it sneezes, and its neck has grown past the point where it can hear its own feet."
-    },
-    {
      "name": "Brachierra",
      "look": "A long-necked giant with a snow-capped mountain range from shoulders to tail, forests on its flanks and a ring of cloud round its neck."
+    },
+    {
+     "name": "Brachieron",
+     "look": "The peaks on its back have risen into true mountains with forests, snow and a river that runs from the shoulder to the tail and starts again; the cloud collar has become a turning weather of sun, rain and rainbow, and leaves of gold grow along its neck up to a crown of living branches."
     }
    ],
    "motion": "It walks so slowly that birds nest between steps, each foot landing like a far-off door, tail held high like a ridge. Idle, it pulls its head through its collar of cloud and comes out with a little snow on its nose; to attack it rocks back, lifts its front feet off the ground and lets the whole range fall.",
+   "risen": {
+    "name": "Brachieron",
+    "size": 28.8,
+    "move": {
+     "id": "earth_L2_m7",
+     "name": "Four Seasons",
+     "kind": "rain",
+     "power": 62,
+     "cost": 40,
+     "cool": 14,
+     "range": 30,
+     "text": "Spring, summer, autumn and winter pass across its back, and each one falls on the foe.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "earth_L2_r1",
+      "name": "Highest Leaf in Elderwood",
+      "region": "Elderwood",
+      "hint": "You will have to go where the birds get dizzy."
+     },
+     {
+      "id": "earth_L2_r2",
+      "name": "Farmer's Shouting Horn",
+      "region": "Goldgrass Plains",
+      "hint": "It hangs by a barn door. Blow it, and wait an hour or so."
+     },
+     {
+      "id": "earth_L2_r3",
+      "name": "Snow That Never Fell",
+      "region": "The Skyshards",
+      "hint": "There is a cloud up there with somebody's name on it."
+     }
+    ],
+    "line": "It lifts its head higher than ever, looks over the edge of the world and tells you what is there."
+   },
    "home": "Sunscar Desert",
    "soft": "light",
    "tough": "ice"
@@ -9526,19 +9790,52 @@
    },
    "stages": [
     {
-     "name": "Thresprig",
-     "look": "A knee-high sapling with two leaves, round knothole eyes and a hole in its trunk just big enough for a mouse."
-    },
-    {
-     "name": "Threstave",
-     "look": "A tall, creaky young tree with stilt roots it does not trust yet, one nest in its hair and an arch opening in its trunk."
-    },
-    {
      "name": "Thresholm",
      "look": "A walking thousand-year oak with an owl-old face, a crown the size of a village, root feet and a glowing doorway grown through its trunk."
+    },
+    {
+     "name": "Threshaolm",
+     "look": "All its doors are open. Hundreds of small arched doorways glow in the trunk and along the branches, each showing another place in another light; the crown has flowered in every colour, lamps burn in the village, and an owl of green light sits where the face used to look tired."
     }
    ],
    "motion": "Each step is a slow uprooting: roots pull free, swing forward dripping earth, and take hold again. Idle its crown breathes in and out and lights go on in the windows among its branches, and it strikes by leaning, so that the whole top of the forest comes down behind one long arm.",
+   "risen": {
+    "name": "Threshaolm",
+    "size": 25.2,
+    "move": {
+     "id": "leaf_L1_m7",
+     "name": "The Door Opens Both Ways",
+     "kind": "summon",
+     "power": 62,
+     "cost": 40,
+     "cool": 16,
+     "range": 24,
+     "text": "Every door in the tree opens, and everybody who ever came home through one comes out to help.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "leaf_L1_r1",
+      "name": "Key Without a Lock",
+      "region": "Elderwood",
+      "hint": "Owls collect them. One owl has only one."
+     },
+     {
+      "id": "leaf_L1_r2",
+      "name": "Doorstep of the First House",
+      "region": "The Halo",
+      "hint": "Everyone in the oldest street steps over it."
+     },
+     {
+      "id": "leaf_L1_r3",
+      "name": "Acorn With a Hinge",
+      "region": "Mirefen",
+      "hint": "It floated away a long time ago and has been knocking ever since."
+     }
+    ],
+    "line": "The door in its trunk is open, and you can see your own home in it."
+   },
    "home": "Elderwood",
    "soft": "fairy",
    "tough": "electric"
@@ -9661,19 +9958,52 @@
    },
    "stages": [
     {
-     "name": "Trillibud",
-     "look": "A little potted-looking sprout on four thorn paws with a single pink mouth and one very hungry smile."
-    },
-    {
-     "name": "Trillisnap",
-     "look": "A leggy vine beast with two grown heads that quarrel and a third still shut in its bud."
-    },
-    {
      "name": "Trillimaw",
      "look": "A sleek plant dragon of green vines and thorn feet, with three crimson flower-trap heads on long swaying necks."
+    },
+    {
+     "name": "Trillimawreath",
+     "look": "The three polite heads have become three royal blossoms with glowing throats, set in a high collar of rose-red leaves; honey light drips from their teeth, the vine body has braided itself into a proper dragon with thorn wings, and small lantern flies keep their distance in perfect circles."
     }
    ],
    "motion": "It pads low and quick on thorn feet with the three necks swaying in slow circles like snakes to a flute. Idle the open mouths breathe out sweet mist and the long lashes count each fly that lands, and then a head that was perfectly still is shut, with nothing in between.",
+   "risen": {
+    "name": "Trillimawreath",
+    "size": 10.8,
+    "move": {
+     "id": "leaf_L2_m7",
+     "name": "Dinner Is Served",
+     "kind": "grab",
+     "power": 64,
+     "cost": 40,
+     "cool": 14,
+     "range": 8,
+     "text": "Left counts to three, Middle decides, and Right does not say sorry this time.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "leaf_L2_r1",
+      "name": "The Prince's Boots",
+      "region": "Mirefen",
+      "hint": "They were sent home. They walked back."
+     },
+     {
+      "id": "leaf_L2_r2",
+      "name": "Chair for the Evening",
+      "region": "Lanternport",
+      "hint": "A carpenter made it to order, and nobody has ever collected it."
+     },
+     {
+      "id": "leaf_L2_r3",
+      "name": "Drop of Slow Honey",
+      "region": "Bloomvale",
+      "hint": "Oldest hive in the valley. It has been falling since last spring."
+     }
+    ],
+    "line": "You sat with it the whole evening and touched nothing. It has decided to show you."
+   },
    "home": "Elderwood",
    "soft": "sky",
    "tough": "magic"
@@ -11430,19 +11760,52 @@
    },
    "stages": [
     {
-     "name": "Asterling",
-     "look": "A ribbon-thin blue hatchling with two silver whiskers, seven bright dots on its side and a dewdrop for a pearl."
-    },
-    {
-     "name": "Asterwend",
-     "look": "A long, looping youngster that gets knots in itself, with a wispy mane and half-drawn constellations."
-    },
-    {
      "name": "Asterloong",
      "look": "An immense eastern dragon of deep blue with constellation scales, a cloud mane and a glowing pearl held in its claws."
+    },
+    {
+     "name": "Asterloongar",
+     "look": "It no longer looks like the night, it is one: a body of deep clear dark with whole galaxies turning in it, constellations that step out of the scales and run beside it as lights, a mane of nebula, and in the pearl a little boat with its lamp lit, very near the shore."
     }
    ],
    "motion": "It walks on nothing, swimming through the air in long waves that start at the head and take a while to reach the tail. Idle it coils round its pearl and turns it over with one careful claw while its cloud mane drifts, and it strikes by letting the whole river of its body pass through the place where you were.",
+   "risen": {
+    "name": "Asterloongar",
+    "size": 28.8,
+    "move": {
+     "id": "magic_L1_m7",
+     "name": "The Boat Arrives",
+     "kind": "beam",
+     "power": 64,
+     "cost": 40,
+     "cool": 14,
+     "range": 34,
+     "text": "The pearl opens, and all the light that boat has crossed comes ashore.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "magic_L1_r1",
+      "name": "Boatman's Lamp",
+      "region": "The Skyshards",
+      "hint": "It has been left on for somebody."
+     },
+     {
+      "id": "magic_L1_r2",
+      "name": "The Extra Star",
+      "region": "The Skyshards",
+      "hint": "Count them on the high island at night. Then count again."
+     },
+     {
+      "id": "magic_L1_r3",
+      "name": "Oar of the Long Night",
+      "region": "Stormbreak Cliffs",
+      "hint": "It washed up from the sky, not from the sea."
+     }
+    ],
+    "line": "Somewhere inside the pearl a very small voice says: land."
+   },
    "home": "The Skyshards",
    "soft": "water",
    "tough": "leaf"
@@ -11566,19 +11929,52 @@
    },
    "stages": [
     {
-     "name": "Orrebit",
-     "look": "A small dark hood with one bright marble turning above it and two shy mitten hands."
-    },
-    {
-     "name": "Orrelune",
-     "look": "A thin robed figure with three wobbly planets that sometimes bump, and four hands that disagree about who goes first."
-    },
-    {
      "name": "Orreliath",
      "look": "A faceless robed giant whose head is a slow dance of small living planets, with six great floating hands."
+    },
+    {
+     "name": "Orreliathon",
+     "look": "The robe has opened like a theatre curtain, and there is no body behind it, only a full turning sky: sun, moons, ringed planets on gold orbits as wide as a house, twelve hands instead of six, and at the very centre a small dark place where the last hour is kept."
     }
    ],
    "motion": "It does not walk, it advances, upright and silent, with the robe hanging still and the planets ticking on overhead. Idle its six floating hands wind, polish and measure invisible wheels, and before it strikes everything stops for one tick, which is your warning.",
+   "risen": {
+    "name": "Orreliathon",
+    "size": 18,
+    "move": {
+     "id": "magic_L2_m7",
+     "name": "The Free Evening",
+     "kind": "pool",
+     "power": 62,
+     "cost": 40,
+     "cool": 14,
+     "range": 22,
+     "text": "It stops the clock. Nothing on the ground is allowed to move except you.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "magic_L2_r1",
+      "name": "Hour Hand of the Empire",
+      "region": "The Old Empire",
+      "hint": "It points at the minute when it all ended. Take it before it moves."
+     },
+     {
+      "id": "magic_L2_r2",
+      "name": "Oil for the Tides",
+      "region": "Cogspire",
+      "hint": "A clockmaker keeps one bottle and does not know what it is for."
+     },
+     {
+      "id": "magic_L2_r3",
+      "name": "Smallest Planet",
+      "region": "The Skyshards",
+      "hint": "It rolled under something."
+     }
+    ],
+    "line": "For one evening the sky runs without help. It did not know what to do with its hands, so it holds yours."
+   },
    "home": "The Skyshards",
    "soft": "leaf",
    "tough": "fire"
@@ -13331,19 +13727,52 @@
    },
    "stages": [
     {
-     "name": "Gryphlet",
-     "look": "A plump cub with a beak, one pair of fluffy wings and paws that do not match."
-    },
-    {
-     "name": "Gryphault",
-     "look": "A strong, uneven youngster with a second pair of wings just breaking through and a roar that ends in a squeak."
-    },
-    {
      "name": "Gryphelion",
      "look": "A mighty griffin, eagle in front and lion behind, in gold and storm-blue feather armour with four wings and a crown of wind."
+    },
+    {
+     "name": "Gryphelionar",
+     "look": "Feather armour of white and storm gold covers it like a cathedral, six wings stand open with the first light of morning between them, a mane of real wind burns round eagle and lion alike, and behind its head hangs the sun of the pass, shaped like an open gate."
     }
    ],
    "motion": "It walks like a lion, shoulders rolling, but its front feet are talons and click on the rock. Idle it shakes out its four wings in pairs and settles them again like a cloak, and it fights in two halves: the eagle strikes from above and the lion stays on.",
+   "risen": {
+    "name": "Gryphelionar",
+    "size": 9.6,
+    "move": {
+     "id": "sky_L1_m7",
+     "name": "Both Armies",
+     "kind": "charge",
+     "power": 64,
+     "cost": 40,
+     "cool": 14,
+     "range": 22,
+     "text": "Eagles on the left, lions on the right, all made of dawn, and for once they run on the same side.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "sky_L1_r1",
+      "name": "Eagle Banner",
+      "region": "Stormbreak Cliffs",
+      "hint": "On a ledge where no lion could have put it."
+     },
+     {
+      "id": "sky_L1_r2",
+      "name": "Lion Banner",
+      "region": "Goldgrass Plains",
+      "hint": "Down in the valley, under a stone that no eagle could lift."
+     },
+     {
+      "id": "sky_L1_r3",
+      "name": "Something You Love",
+      "region": "any",
+      "hint": "The gatekeeper asks everyone. Tell it the truth."
+     }
+    ],
+    "line": "It has opened the gate for everybody. Now you open it for the gatekeeper."
+   },
    "home": "Stormbreak Cliffs",
    "soft": "light",
    "tough": "water"
@@ -13467,19 +13896,52 @@
    },
    "stages": [
     {
-     "name": "Quetzip",
-     "look": "A little green snake with three borrowed feathers, all different, and a very serious face."
-    },
-    {
-     "name": "Quetzephyr",
-     "look": "A bright, tangled youngster with feathers down to the middle, a crest like a half-risen sun and a habit of sneezing up breezes."
-    },
-    {
      "name": "Quetzirocco",
      "look": "A sky river of a hundred coloured feathers with a calm mask-like face and a golden sun crest."
+    },
+    {
+     "name": "Quetzirocoatl",
+     "look": "A thousand feathers instead of a hundred, in every colour a bird has ever had, stream off its body into a second serpent made only of wind and rain light; the mask has opened into a sun with a calm face, and a rainbow runs through the whole length of it like a spine."
     }
    ],
    "motion": "It pours itself through the air like a river round stones, and each bend travels all the way to the end of its tail. Idle it rests with its chin on its own coils while its feathers lift and settle in turn, and it strikes like a real snake, with a loose S that is suddenly a straight line.",
+   "risen": {
+    "name": "Quetzirocoatl",
+    "size": 26.4,
+    "move": {
+     "id": "sky_L2_m7",
+     "name": "Every Bird in the World",
+     "kind": "volley",
+     "power": 62,
+     "cost": 40,
+     "cool": 14,
+     "range": 30,
+     "text": "It gives the feathers back, all of them, very fast.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "sky_L2_r1",
+      "name": "Feather of the Smallest Bird",
+      "region": "Bloomvale",
+      "hint": "She will only lend it if you ask nicely, and quietly."
+     },
+     {
+      "id": "sky_L2_r2",
+      "name": "Drum That Called No Rain",
+      "region": "The Old Empire",
+      "hint": "On the top stair. The skin is still dry."
+     },
+     {
+      "id": "sky_L2_r3",
+      "name": "First Raindrop",
+      "region": "The Skyshards",
+      "hint": "It never reached the ground, because somebody caught it."
+     }
+    ],
+    "line": "The birds have come to a decision: it may keep them."
+   },
    "home": "Stormbreak Cliffs",
    "soft": "poison",
    "tough": "water"
@@ -15230,19 +15692,52 @@
    },
    "stages": [
     {
-     "name": "Brontuft",
-     "look": "A round, damp chick with a tiny white mask and a private raincloud that follows it about."
-    },
-    {
-     "name": "Brontalon",
-     "look": "A big-footed youngster with one wing of feathers and one mostly of fog, surprised by its own hiccups of thunder."
-    },
-    {
      "name": "Brontavis",
      "look": "A vast thunderbird with wings of storm cloud and lightning feathers, a mask face and a tail of falling rain."
+    },
+    {
+     "name": "Brontavarion",
+     "look": "The mask has split and shows a face of pure white lightning behind it; its wings are two whole thunderstorms with towers of cloud and slow blue suns inside, the rain tail has turned into a curtain of northern light, and the harbour bell hangs under its breast and rings by itself."
     }
    ],
    "motion": "It walks heavily, wings half spread, leaving wet prints that steam, and it takes off with a single beat that arrives in your chest before you hear it. Idle rain runs off its tail feathers without stopping while the cloud under its wings turns slowly, and it attacks as an eagle would if an eagle were a storm front.",
+   "risen": {
+    "name": "Brontavarion",
+    "size": 21.6,
+    "move": {
+     "id": "electric_L1_m7",
+     "name": "The Bell From the Deep",
+     "kind": "burst",
+     "power": 66,
+     "cost": 40,
+     "cool": 14,
+     "range": 24,
+     "text": "It rings the bell once. Everything loose in three counties lies down.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "electric_L1_r1",
+      "name": "Clapper of the Harbour Bell",
+      "region": "The Deep",
+      "hint": "The bell came back without it."
+     },
+     {
+      "id": "electric_L1_r2",
+      "name": "Splinter of the Mask",
+      "region": "Stormbreak Cliffs",
+      "hint": "On the top stack, when the storm turns over in its sleep."
+     },
+     {
+      "id": "electric_L1_r3",
+      "name": "Day Without Thunder",
+      "region": "Cogspire",
+      "hint": "An inventor has one in a jar and is very proud of it."
+     }
+    ],
+    "line": "Nobody dared to ask about the look on its mask. You asked."
+   },
    "home": "Cogspire",
    "soft": "ice",
    "tough": "fire"
@@ -15365,19 +15860,52 @@
    },
    "stages": [
     {
-     "name": "Octofoal",
-     "look": "A night-blue foal in a hopeless tangle of eight legs, with a curl of cloud between its ears."
-    },
-    {
-     "name": "Octotrot",
-     "look": "A tall colt that has learned to use six of its legs and lets the last two float, with a mane that rains on it."
-    },
-    {
      "name": "Octempest",
      "look": "A mighty storm stallion with eight legs of lightning, a mane of thunderhead and eyes like headlights."
+    },
+    {
+     "name": "Octemperion",
+     "look": "Eight legs of lightning have grown sixteen shadows, so that it seems to run in two storms at once; the mane is a thunderhead with towers and rain, armour of blue-black cloud with gold stitches lies on its chest, and a burning halter without any reins shows that nobody will ever tie it again."
     }
    ],
    "motion": "Its gallop is a rolling wave of eight legs, front to back, so that some part of it is always in the air and some part always landing. Idle its mane rumbles and piles up like a thunderhead while the headlight eyes sweep the dark, and it attacks by not stopping: once through, a long skidding turn, and through again.",
+   "risen": {
+    "name": "Octemperion",
+    "size": 7.2,
+    "move": {
+     "id": "electric_L2_m7",
+     "name": "It Never Came Back",
+     "kind": "dash",
+     "power": 60,
+     "cost": 40,
+     "cool": 9,
+     "range": 18,
+     "text": "It leaves, a hundred years pass between two heartbeats, and it arrives with all of them behind it.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "electric_L2_r1",
+      "name": "The Knot",
+      "region": "Goldgrass Plains",
+      "hint": "The post is still outside the inn. So is half of the rope."
+     },
+     {
+      "id": "electric_L2_r2",
+      "name": "Eighth Horseshoe",
+      "region": "Stormbreak Cliffs",
+      "hint": "Struck so deep into the rock that the rock has kept it warm."
+     },
+     {
+      "id": "electric_L2_r3",
+      "name": "The Storm God's Unpaid Bill",
+      "region": "Lanternport",
+      "hint": "The innkeeper's family has moved, but they have not forgotten."
+     }
+    ],
+    "line": "You held the halter open, and it looked at you for a long time before it put its head through."
+   },
    "home": "Cogspire",
    "soft": "fire",
    "tough": "ice"
@@ -17134,19 +17662,52 @@
    },
    "stages": [
     {
-     "name": "Sylphkin",
-     "look": "A pearl-white dragon no longer than a scarf, with two flower buds for horns and wings like sweet-pea petals."
-    },
-    {
-     "name": "Sylphanne",
-     "look": "The first blossoms open on its horns, its wings are patched half petal and half butterfly, and it holds its neck very stiffly because someone has moved in."
-    },
-    {
      "name": "Sylphanthea",
      "look": "A slim pearl dragon with wide petal-and-butterfly wings, branching flower horns that hold a glowing crown, and long ribbon whiskers."
+    },
+    {
+     "name": "Sylphanthora",
+     "look": "The hidden city in its crown has flowered into a palace of blossoms with streets, bridges and hundreds of lit windows; the petal wings have doubled into four great cathedral windows of living glass, its pearl skin shimmers in rose and dawn green, and small folk ride on its whiskers with lanterns."
     }
    ],
    "motion": "It swims through the air in slow loops like a ribbon, wings hardly beating, landing only on the tips of its toes. At rest its ribbon whiskers feel the wind and it lowers one ear to the crown to listen; to attack it folds into a tight spiral and opens all at once like a flower.",
+   "risen": {
+    "name": "Sylphanthora",
+    "size": 10.8,
+    "move": {
+     "id": "fairy_L1_m7",
+     "name": "The Whole City Sings",
+     "kind": "beam",
+     "power": 62,
+     "cost": 40,
+     "cool": 14,
+     "range": 34,
+     "text": "Every window opens, everybody leans out, and the song comes down as light.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "fairy_L1_r1",
+      "name": "Street Sign of the Moving City",
+      "region": "Bloomvale",
+      "hint": "It fell off on the night of the move, under the new road."
+     },
+     {
+      "id": "fairy_L1_r2",
+      "name": "Thimble Well",
+      "region": "Elderwood",
+      "hint": "Mushrooms stand round it in a circle and look away politely."
+     },
+     {
+      "id": "fairy_L1_r3",
+      "name": "A Quiet Valley",
+      "region": "any",
+      "hint": "Clear one of its homes of wild rings by day, and let it hear the silence."
+     }
+    ],
+    "line": "It lies down, for the first time in three hundred years, and the whole city holds on."
+   },
    "home": "Bloomvale",
    "soft": "ice",
    "tough": "earth"
@@ -17269,19 +17830,52 @@
    },
    "stages": [
     {
-     "name": "Amarinny",
-     "look": "A long-legged pearl foal with a horn no bigger than an acorn, and one daisy that grows wherever it sneezes."
-    },
-    {
-     "name": "Amaranelle",
-     "look": "The horn has its first turn of colour, the mane is half hair and half stream, and ivy has started to make a harness that slips under its belly."
-    },
-    {
      "name": "Amaranthorn",
      "look": "An opal spiral horn ringed with blossoms, a mane that falls like a waterfall, feathered hooves, and a harness of living flowers and vine."
+    },
+    {
+     "name": "Amaranthora",
+     "look": "The forest is waking through it: its horn has grown into a slender tree of opal with leaves of light, the waterfall mane flows upward and turns into blossom, deer, birds and foxes of green gold light run in its steps, and wherever a hoof stands there is a clearing in full spring."
     }
    ],
    "motion": "It walks without bending the grass, and small flowers stand up where each feathered hoof has been. At rest the waterfall mane keeps pouring after the head has stopped, and it scrapes the ground once and listens; to attack it rears, the horn turns with rainbow light, and it strikes down like a key into a lock.",
+   "risen": {
+    "name": "Amaranthora",
+    "size": 4.6,
+    "move": {
+     "id": "fairy_L2_m7",
+     "name": "The Forest Opens Its Eyes",
+     "kind": "wave",
+     "power": 62,
+     "cost": 40,
+     "cool": 14,
+     "range": 26,
+     "text": "For one breath the whole forest is awake, and it is on your side.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "fairy_L2_r1",
+      "name": "The Ranger's Last Map",
+      "region": "Elderwood",
+      "hint": "All paths on it bend towards one empty place."
+     },
+     {
+      "id": "fairy_L2_r2",
+      "name": "Leaf Made of Ink",
+      "region": "The Halo",
+      "hint": "It grew in the archive, in a drawer marked Errors."
+     },
+     {
+      "id": "fairy_L2_r3",
+      "name": "One More Spring",
+      "region": "Frostmantle",
+      "hint": "Under the snow there is a single flower that has not been told."
+     }
+    ],
+    "line": "It got one more spring. It would like you to have this one."
+   },
    "home": "Bloomvale",
    "soft": "water",
    "tough": "ice"
@@ -19044,19 +19638,52 @@
    },
    "stages": [
     {
-     "name": "Vesperling",
-     "look": "A thin black ribbon with a sleepy head at each end, which keeps getting tied in a bow."
-    },
-    {
-     "name": "Vespercoil",
-     "look": "Long enough to make a circle but not to keep one, it rolls like a dropped hoop, with a grey smudge of eclipse in the middle."
-    },
-    {
      "name": "Vesperoboros",
      "look": "A great two-headed serpent in black scales that turns in a perfect ring, violet along the spine, with a white-rimmed eclipse burning in the centre."
+    },
+    {
+     "name": "Vesperoboran",
+     "look": "Dusk and Dawn have met. The two bodies wind round each other in a slow double ring, one of violet dark with stars, one of rose and pale gold, both with calm crowned heads now turned face to face; the eclipse between them has become a perfect wedding ring of light."
     }
    ],
    "motion": "It flies in one endless circle, scales sliding like dark water, the two heads always half a turn apart. At rest the eclipse in the middle opens and shuts like a slow eye; to attack one head draws you into the ring and the other is waiting on the far side.",
+   "risen": {
+    "name": "Vesperoboran",
+    "size": 28.8,
+    "move": {
+     "id": "dark_L1_m7",
+     "name": "Something First",
+     "kind": "burst",
+     "power": 66,
+     "cost": 40,
+     "cool": 14,
+     "range": 24,
+     "text": "Dusk says it. Dawn laughs. The sky goes dark and bright at the same time.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "dark_L1_r1",
+      "name": "Minute Between Night and Day",
+      "region": "The Skyshards",
+      "hint": "It lasts exactly one minute, and it is only there then."
+     },
+     {
+      "id": "dark_L1_r2",
+      "name": "Dusk's Unfinished Sentence",
+      "region": "Duskmoor",
+      "hint": "Scratched on a stone, again and again, with many words crossed out."
+     },
+     {
+      "id": "dark_L1_r3",
+      "name": "Dawn's Answer",
+      "region": "Goldgrass Plains",
+      "hint": "Written in dew on the first field that the sun touches."
+     }
+    ],
+    "line": "What Dusk said is between the two of them. But the night was long and very kind."
+   },
    "home": "Duskmoor",
    "soft": "ice",
    "tough": "earth"
@@ -19179,19 +19806,52 @@
    },
    "stages": [
     {
-     "name": "Noxlin",
-     "look": "A knee-high shape cut out of the evening sky, with no face, a paper-thin crescent on its head and a blanket for a cloak."
-    },
-    {
-     "name": "Noxwarden",
-     "look": "It is as tall as a house and not used to it, steps over sheep with great care, and drops stars when it is startled."
-    },
-    {
      "name": "Atlanox",
      "look": "A gentle faceless giant made of night sky, with a crescent crown, a moon ring behind its head, a cloak that covers hills, and stars falling from its hands."
+    },
+    {
+     "name": "Atlanoctis",
+     "look": "It has stood up to its full height. The cloak is the whole night sky with rivers of stars and a slow violet aurora along the hem, three moons in different phases turn behind the crescent crown, and in its open hands a sleeping robin of light has built a nest out of falling stars."
     }
    ],
    "motion": "It walks in slow strides, and the hem of its cloak brings evening along the ground behind it. At rest it opens one hand, lets a few stars run through its fingers and closes it again; to attack it lifts the whole night like a blanket and brings it down.",
+   "risen": {
+    "name": "Atlanoctis",
+    "size": 24,
+    "move": {
+     "id": "dark_L2_m7",
+     "name": "Three Bright Days",
+     "kind": "slam",
+     "power": 64,
+     "cost": 40,
+     "cool": 14,
+     "range": 12,
+     "text": "It lifts the night off the ground, the light pours in, and then it lets go.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "dark_L2_r1",
+      "name": "Robin's Egg of Night Blue",
+      "region": "Duskmoor",
+      "hint": "In a nest on a hill that was a hand not long ago."
+     },
+     {
+      "id": "dark_L2_r2",
+      "name": "Shepherd's Smallest Lamp",
+      "region": "Goldgrass Plains",
+      "hint": "It is so small that it has to be looked for in the dark."
+     },
+     {
+      "id": "dark_L2_r3",
+      "name": "Star You Caught Yourself",
+      "region": "any",
+      "hint": "On a clear night, stand still and hold out your hands."
+     }
+    ],
+    "line": "It has carried the night alone for a long time. You take one corner."
+   },
    "home": "Duskmoor",
    "soft": "leaf",
    "tough": "poison"
@@ -20951,19 +21611,52 @@
    },
    "stages": [
     {
-     "name": "Elysel",
-     "look": "A soft white glow with two tiny wings and four little bumps, wearing a mask that is much too big and has slipped."
-    },
-    {
-     "name": "Elysera",
-     "look": "Four of the wings work and two are still tucked in, its rings of light wobble like plates, and it apologises to clouds."
-    },
-    {
      "name": "Elyseraph",
      "look": "Six white-gold wings around a calm masked face with no body, wheels of light turning behind it, and gentle eyes along the feathers."
+    },
+    {
+     "name": "Elyseraphim",
+     "look": "The mask is off. Behind it there is no face but a quiet open sunrise; the six wings have become twelve in three great wheels that turn inside each other, eyes of soft light open and close along the feathers, and six small green islands circle it with trees and houses on them."
     }
    ],
    "motion": "It hangs upright in the air while the six wings beat in turn, two and two and two, so that it never rises or falls. At rest one pair folds in front of the mask, and the rings of light turn slowly behind it; to attack all six wings open, every eye on them looks at you, and the light follows the look.",
+   "risen": {
+    "name": "Elyseraphim",
+    "size": 15.6,
+    "move": {
+     "id": "light_L1_m7",
+     "name": "Its Own Face",
+     "kind": "beam",
+     "power": 66,
+     "cost": 40,
+     "cool": 14,
+     "range": 34,
+     "text": "It looks at the foe, just once, without the mask.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "light_L1_r1",
+      "name": "Mirror From Before the Fall",
+      "region": "The Skyshards",
+      "hint": "Whoever looks into it sees who they were as a child."
+     },
+     {
+      "id": "light_L1_r2",
+      "name": "Name of the Sixth Island",
+      "region": "Sunscar Desert",
+      "hint": "Carved where it would have hit the ground, if nobody had caught it."
+     },
+     {
+      "id": "light_L1_r3",
+      "name": "Drawing by the Last Child",
+      "region": "The Halo",
+      "hint": "It hangs in the museum under the title: Not Finished."
+     }
+    ],
+    "line": "The child who was carried across last had drawn its face. It fits."
+   },
    "home": "Goldgrass Plains",
    "soft": "poison",
    "tough": "magic"
@@ -21087,19 +21780,52 @@
    },
    "stages": [
     {
-     "name": "Qilip",
-     "look": "A gold-freckled fawn with one jade bud on its brow, standing on four small clouds that keep sliding apart."
-    },
-    {
-     "name": "Qilinelle",
-     "look": "Half its coat is scales and half is down, the horn has its first branch, and it tries to stop fights between chickens."
-    },
-    {
      "name": "Qilindor",
      "look": "A deer-dragon with a single branching horn, scale armour the colour of dawn, cloud hooves, and a rainbow ring round the horn."
+    },
+    {
+     "name": "Qilindawn",
+     "look": "The jade horn has grown into a great antler tree with small suns for blossoms, scales of dawn gold open like pages and show rainbow light beneath, its mane and tail are the first clouds of the day, and it walks a hand above the ground on a road of light that stays behind for others."
     }
    ],
    "motion": "It steps on small clouds and does not bend the grass beneath them, lifting each hoof high like a deer in snow. At rest the rainbow round its horn turns slowly, and its scales rise and settle like a breath; to attack it bows first, then springs, and the clouds under its hooves turn to thunderheads of gold.",
+   "risen": {
+    "name": "Qilindawn",
+    "size": 7.2,
+    "move": {
+     "id": "light_L2_m7",
+     "name": "Breakfast on the Bridge",
+     "kind": "heal",
+     "power": 80,
+     "cost": 40,
+     "cool": 18,
+     "range": 14,
+     "text": "A long table of light appears across the arena. Everyone on your side sits down and gets up whole.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "light_L2_r1",
+      "name": "The Empty Chair's Cup",
+      "region": "Goldgrass Plains",
+      "hint": "They set it out every morning and wash it every night."
+     },
+     {
+      "id": "light_L2_r2",
+      "name": "Axe That Was Put Down",
+      "region": "Bloomvale",
+      "hint": "It has been a flower pot for a hundred years."
+     },
+     {
+      "id": "light_L2_r3",
+      "name": "Beetle's Thank-You",
+      "region": "Bloomvale",
+      "hint": "He is very small, very old and has been waiting for you."
+     }
+    ],
+    "line": "It has always had to go on. This morning it stays for breakfast."
+   },
    "home": "Goldgrass Plains",
    "soft": "fire",
    "tough": "sky"
@@ -22858,19 +23584,52 @@
    },
    "stages": [
     {
-     "name": "Lernip",
-     "look": "A green pudding of a creature with five sleepy buds on short stalks, all of them hungry at different times."
-    },
-    {
-     "name": "Lernalily",
-     "look": "Three flowers are open and two are still sulking, the necks get tangled, and one head is usually apologising for another."
-    },
-    {
      "name": "Lernantha",
      "look": "One broad swamp body with five long necks, and on each a head framed by a different poisonous flower: foxglove, monkshood, oleander, nightshade and thornapple."
+    },
+    {
+     "name": "Lernanthessa",
+     "look": "Seven heads instead of five, each a queen among flowers: foxglove, nightshade, lily, orchid, thorn apple, poppy and one white bloom that no book knows. The body rises from its bog as a throne of roots and dark water, green light pulses up all the necks, and medicine drips from every petal."
     }
    ],
    "motion": "It drags its great body on in slow heaves while the five necks weave in and out without ever knotting. At rest two heads doze, two argue in whispers, and one keeps watch; to attack the necks draw back together like fingers and strike one after another.",
+   "risen": {
+    "name": "Lernanthessa",
+    "size": 21.6,
+    "move": {
+     "id": "poison_L1_m7",
+     "name": "Every Cure Is a Poison",
+     "kind": "rain",
+     "power": 62,
+     "cost": 40,
+     "cool": 14,
+     "range": 30,
+     "text": "The heads mix it themselves this time. Friends drink. The foe gets the rest.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "poison_L1_r1",
+      "name": "The Healer's Bag",
+      "region": "Mirefen",
+      "hint": "It hangs on a hook in the boat that came home."
+     },
+     {
+      "id": "poison_L1_r2",
+      "name": "Petal of the Fifth Head",
+      "region": "The Halo",
+      "hint": "Pressed in a medical book, at the page about hope."
+     },
+     {
+      "id": "poison_L1_r3",
+      "name": "The Third Head's Dream",
+      "region": "Duskmoor",
+      "hint": "It sleeps, so its dream walks. Follow it at night, not too close."
+     }
+    ],
+    "line": "All the heads vote. It is the first time that nobody is against."
+   },
    "home": "Mirefen",
    "soft": "ice",
    "tough": "light"
@@ -22993,19 +23752,52 @@
    },
    "stages": [
     {
-     "name": "Virikin",
-     "look": "A leggy black-green chick of a wyvern in a bone mask it has to hold up with one wing, sneezing small glowing puffs."
-    },
-    {
-     "name": "Viriscythe",
-     "look": "Its wings have come in full of holes that shine, the tail blade is heavy and drags, and it practises holding its breath."
-    },
-    {
      "name": "Virivern",
      "look": "A two-legged wyvern with a long mask-like skull, moth-eaten wings lit green from within, a scythe tail, and a slow ring of fog round its body."
+    },
+    {
+     "name": "Viriverath",
+     "look": "The torn wings have healed into stained glass of emerald and gold, the plague mask has opened into a crowned face with kind green eyes, a robe of clean wind flows round its body, and the nine sickness winds it once swallowed follow it as nine tame lanterns on its scythe tail."
     }
    ],
    "motion": "It walks on its wing knuckles like a bat, hunched and careful, and flies in long silent glides close to the ground. At rest its lit wings breathe in and out, and green fog slides backwards into the mask; to attack it draws one huge breath, sweeps the tail in a half circle, and lets the wind go.",
+   "risen": {
+    "name": "Viriverath",
+    "size": 15.6,
+    "move": {
+     "id": "poison_L2_m7",
+     "name": "The Bell-Ringer's Page",
+     "kind": "wave",
+     "power": 64,
+     "cost": 40,
+     "cool": 14,
+     "range": 26,
+     "text": "All nine winds go out again, and this time they only take what is ill.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "poison_L2_r1",
+      "name": "The Right Way Round",
+      "region": "The Old Empire",
+      "hint": "The bell-ringer's book, second shelf, upside down on purpose."
+     },
+     {
+      "id": "poison_L2_r2",
+      "name": "Rope of the Plague Bell",
+      "region": "The Old Empire",
+      "hint": "Everyone was afraid to pull it. It is quite soft."
+     },
+     {
+      "id": "poison_L2_r3",
+      "name": "Clean Breath",
+      "region": "Stormbreak Cliffs",
+      "hint": "On the far side of the sea wind, where it carried the ninth one."
+     }
+    ],
+    "line": "Somebody has read the page out loud, in the market square, to everyone."
+   },
    "home": "Mirefen",
    "soft": "dark",
    "tough": "light"

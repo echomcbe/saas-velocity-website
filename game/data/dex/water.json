@@ -1612,18 +1612,51 @@
   },
   "stages": [
    {
-    "name": "Balenip",
-    "look": "A blue calf as big as a boat, with a white grooved chin, a single tuft of seaweed on its back and one crab who has moved in."
-   },
-   {
-    "name": "Balenel",
-    "look": "Small corals and the mast of a dinghy ride on its back, and it cannot see them, so it swims in circles trying to look."
-   },
-   {
     "name": "Balenora",
     "look": "A blue whale with a living reef, old wrecks and a waterfall along its back, stars in the white grooves of its throat and a ring of rain clouds above."
+   },
+   {
+    "name": "Balenorea",
+    "look": "The reef on its back has grown into a glowing garden city with towers of coral, the waterfall has become a ring of falling water around its whole body, and the stars from its throat now shine all over its belly. A full storm sky travels above it, with a moon of its own."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Balenorea",
+   "size": 31.2,
+   "move": {
+    "id": "water_L1_m7",
+    "name": "The Bottom of the Sea",
+    "kind": "wave",
+    "power": 64,
+    "cost": 40,
+    "cool": 14,
+    "range": 26,
+    "text": "It sings one low note, and for a moment the whole ocean floor stands up around you.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "water_L1_r1",
+     "name": "Mast of the Little Dinghy",
+     "region": "The Deep",
+     "hint": "Stuck in the sand beside the wreck that sings back."
+    },
+    {
+     "id": "water_L1_r2",
+     "name": "Captain's Dry Matches",
+     "region": "Lanternport",
+     "hint": "Someone in the harbour won them in a bet and has never dared to strike one."
+    },
+    {
+     "id": "water_L1_r3",
+     "name": "Song in a Shell",
+     "region": "Coral Shallows",
+     "hint": "Hold every shell to your ear. One of them holds its breath."
+    }
+   ],
+   "line": "The children on its back are asleep. It goes down to the bottom at last, and brings the bottom back up."
+  }
  },
  {
   "id": "water_L2",
@@ -1737,17 +1770,50 @@
   },
   "stages": [
    {
-    "name": "Serpip",
-    "look": "A jade ribbon with a gold tuft for a crest, which ties itself round your wrist and pretends to be jewellery."
-   },
-   {
-    "name": "Serpondel",
-    "look": "It has more coils than it can count and is forever losing the end of itself; gold fins are coming through along its back."
-   },
-   {
     "name": "Serpontis",
     "look": "An endless jade serpent with a tall golden crest and gold fins, whose foaming coils stand out of the sea one behind another like the arches of a bridge."
+   },
+   {
+    "name": "Serpontarch",
+    "look": "Its coils have become true arches of green jade and gold with lanterns of sea fire hanging in every one, foam flows along them upward, and a sail-high crest of living water stands on its head like a wave that has decided not to break."
    }
-  ]
+  ],
+  "risen": {
+   "name": "Serpontarch",
+   "size": 26.4,
+   "move": {
+    "id": "water_L2_m7",
+    "name": "The Seventh Coil",
+    "kind": "grab",
+    "power": 62,
+    "cost": 40,
+    "cool": 14,
+    "range": 8,
+    "text": "The coil on which they once danced closes round the foe, and the tide goes out from under it.",
+    "stage": 3,
+    "risen": true
+   },
+   "relics": [
+    {
+     "id": "water_L2_r1",
+     "name": "Wedding Lantern",
+     "region": "Stormbreak Cliffs",
+     "hint": "It still hangs where the dance began."
+    },
+    {
+     "id": "water_L2_r2",
+     "name": "Toll Coin of Two Towns",
+     "region": "Lanternport",
+     "hint": "One face says east, the other says west. A ferryman uses it to decide things."
+    },
+    {
+     "id": "water_L2_r3",
+     "name": "Jade Scale",
+     "region": "The Deep",
+     "hint": "It lies flat on the sea floor and looks exactly like a stepping stone."
+    }
+   ],
+   "line": "Two towns lit every lamp they had. Now it carries the lamps itself."
+  }
  }
 ]

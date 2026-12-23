@@ -104,6 +104,23 @@ User, 23 December: creatures must not all be the same size, some super huge, oth
 - **Models**: giants are seen from close by, so they need finer skin. `tools/pack.mjs` gives 7 m and more 34,000 triangles and 1536 pictures, 12 m and more 42,000 and 2048.
 - **Design** should tell the size without a comparison: giants have small eyes for their body, heavy feet, many small things on them (moss, trees, birds, barnacles, whole houses), fine detail; tiny ones have big eyes, few and simple shapes.
 
+## Stages and growth
+
+User, 23 December: every normal creature is raised from stage 1 to 2 to 3 by a **mix** of training it, battling other rings, letting it do tasks, and finding things that are scattered through the world. **Legendaries have two stages**: the first looks like a stage 3 creature, the second is the upgraded, even stronger version, and it needs certain things found and forged.
+
+**Normal creatures: the growth circle.** Each ring keeps `grow: {train, battle, task, find}` in points. Stage 2 needs 100, stage 3 needs 260 (the circle starts again at 0 after each change). No single way counts for more than 40 % of a circle, so it always takes at least three of the four. Level 10 (stage 2) and 24 (stage 3) are only a floor; level alone changes nothing any more.
+- *Training*: the yard in every class village has three short drills of 30 to 45 seconds that use the real fighting (strike in rhythm, slip past sweeps, the power of the class). 8 to 14 points by how well you did. It makes the ring tired: three drills, then it needs rest. The class village of the ring gives a quarter more.
+- *Battle*: a won fight against a wild or a rival ring 6, more against stronger ones, less against much weaker ones, a boss 20. The ring you fought with gets all of it, the two others in your hand 40 %.
+- *Tasks*: a finished job at your base 5, a finished quest step with this ring in hand 10, helping people with its power 4.
+- *Finds*: the class finds in `data/growth.json` (Coal Blossom, Tide Pearl and so on), scattered through the homeland of the class, a few hidden well; they come back after three days. Own class 12, another class 5, fed to the ring by hand.
+- When the circle is full, the ring glows and hums, and **you** choose the moment: the change scene plays. Never automatic, never lost.
+
+**Legendaries: awakening by forging.** Internally a legendary keeps `stage: 3` and gets `risen: true` for its second stage; everything the player reads says stage 1 and stage 2. `dex.json`: `stages` has two entries (as it is, and risen), and `risen: {name, size, move, relics[3], line}`. To rise it: find its three relics (each has a region and a hint from its own story; `any` = you do something), bring class material and crystal, have its trust at 60, and hold the great ceremony at the Ring Forge. The ring itself is cut anew and looks different. Risen: life, attack and defence up by a quarter, 1.2 times the size, the seventh attack `risen.move`, a stronger finisher. **Only a risen legendary cracks the shell of Aeonyx.**
+
+**Battle stages 4 and 5** stay as they are for all: short transformations in a fight, opened by copies of the ring (legendaries: by trust).
+
+**Models.** `<id>_s1.glb`, `<id>_s2.glb`, `<id>.glb`, for legendaries `<id>.glb` and `<id>_r.glb`. The three stages are three different bodies of one creature, not one body in three sizes. Stage 1: a real child, big head and eyes, short legs, round, the power only a hint (one spark, one petal, one drop), clumsy and very dear. Stage 2: the restless one, too long legs, half-grown horns and wings, the power breaks out here and there. Stage 3: all of it. One clear mark goes through all three. Until a young model is there, the game uses the grown one with child proportions. The risen legendary must make you stop walking: more light, more wings, heads, moons or gates, the power now lives all around it.
+
 ## The shared board
 
 `tools/board.sh` is where everybody building this game tells the others what is happening: `new NAME` at the start of every step, `say NAME "..."` when you start, finish or change something others use, `who` for names and direct addresses. News, not orders.

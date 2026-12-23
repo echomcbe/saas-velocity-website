@@ -107,7 +107,7 @@ void main() { vec3 V = cameraPosition - vP; float d = length(V); V /= d; vec2 q 
  vec2 s = rip(q, vec2(.80, -.60), 2.3, 610.) * am.x * vis.x + rip(q, vec2(.94, .34), 6.1, 372.) * am.y * vis.y + rip(q, vec2(.87, -.49), 17.3, 214.) * am.z * 1.2 * vis.z + rip(q, vec2(.97, .24), 71., 104.) * am.w * 1.1 * vis.w;
 #else
  vec2 s = rip(q, vec2(.94, .34), 6.1, 372.) * am.y * vis.y + rip(q, vec2(.87, -.49), 17.3, 214.) * am.z * vis.z + rip(q, vec2(.97, .24), 53., 121.) * am.w * vis.w + rip(q, vec2(.90, -.43), 171., 66.) * am5 * vis5;
- if (vis.x > .03) s += rip(q, vec2(.80, -.60), 2.3, 610.) * am.x * vis.x; s += rip(q, vec2(.42, .91), 9.7, 262.) * am.y * .6 * seen1(fine, 9.7);
+ if (vis.x > .03) s += rip(q, vec2(.80, -.60), 2.3, 610.) * am.x * vis.x; s += rip(q, vec2(.64, .77), 9.7, 262.) * am.y * .42 * seen1(fine, 9.7);
 #endif
  if (uRainy > .03 && d < 22.) s += (ring(q * 2.1) + ring(q * 3.7 + 5.)) * .5 * uRainy * smoothstep(22., 5., d);
  if (d < 45.) for (int i = 0; i < 8; i++) { vec4 R = uRip[i]; if (R.w < .01) continue; vec2 e = vP.xz - R.xy; float r = length(e), fr = r - R.z * (.55 + .1 * R.w); if (abs(fr) > 1.6 || r > 5.) continue; s += e / (r + .02) * sin(fr * 17.) * exp(-abs(fr) * 3.2) * R.w * .55 / (1. + r * .55) * smoothstep(3.4, .4, R.z) * smoothstep(45., 25., d); }

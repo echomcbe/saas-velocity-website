@@ -27,7 +27,7 @@ for k in range(27):      # scales of clear ice over the whole head, small at the
         a = lerp(.05, 2.5, (i + .5 * (k % 2)) / n_); p, n = K.rays(c_, V(np.sin(a), np.cos(a), 0), .6); p, n = p[0], n[0]
         if np.linalg.norm((p - hc) / H - V(.128, .042, .16)) < .060 or np.linalg.norm((p - hc) / H - V(.040, -.038, .488)) < .034: continue
         K.hug(p, V(.10, .02, -1), n, lerp(.045, .100, k / 26.) * rg.uniform(.9, 1.15), lerp(.0125, .0240, k / 26.), 'scal' if (i + k) % 4 else 'ice', 'head', 'cov', .004, .008, .22, m=6, nx=5)
-for q, (cnt, up_, l_) in enumerate(((9, .0, .062), (10, .022, .074))):      # two rows of scales over the ridge of the eye, down to the lid
+for q, (cnt, up_, l_) in enumerate(((9, .034, .050), (10, .054, .066))):      # two rows of scales over the ridge of the eye, down to the lid
     for i in range(cnt):
         t_ = (i + .5 * q) / (cnt - .5); c_ = V(*lerp(V(.066, .118, .240), V(.186, .108, .040), t_)) + V(0, up_ + .018 * np.sin(PI * t_), -.01 * q); p, n = K.snug(hc + (c_ + V(.01, .035, .01)) * H, 6)
         K.hug(p[0], V(.45, -.10, -1), n[0], l_ * rg.uniform(.9, 1.1), .0185, 'scal', 'head', 'cov', .004, .008, .22, m=6, nx=5)
@@ -44,9 +44,9 @@ bolt(h(.085, .125, -.02), V(.45, 1.0, -.30), 1.25, .056, 2, 5); bolt(h(.110, .08
 S.tex('w', 1024, 384, torn(['#ffffff', '#eef4ff', '#c9d6ff', '#9fb0fa', '#7f7cf0'], 3.1, .60, .10), blend=False); S.tex('u', 1024, 384, torn(['#cfe0ff', '#8fa8f8', '#5a66e6', '#4a3fc8'], 8.2, .58, .07), blend=False)
 LT = unit3(np.gradient(L, axis=0)); OUT = unit3(L - MC)
 for i in range(64):
-    j = int(2 + 34 * (i / 64.)); a = rg.uniform(-1.5, 1.5); o = OUT[j] * np.cos(a) + X_ * np.sin(a); p = L[j] + o * NR[j] * .62; q = i / 64.; C = line([p, p + o * .20 + LT[j] * .14, p + o * .30 + LT[j] * .42, p + o * .26 + LT[j] * .75], 12); S.ribbon('w' if i % 3 else 'u', C, np.cross(LT[j], o), [.006, .075, .105, .10, .07], NB[int(np.argmin(np.abs(J_ - j)))], n=4, cup=.25, wave=.08, ph=i)
-for i in range(90):      # near the head the mane is single locks that run out to points
-    j = int(1 + 16 * rg.random()); a = rg.uniform(-1.35, 1.35); o = OUT[j] * np.cos(a) + X_ * np.sin(a); p = L[j] + o * NR[j] * .80; l = rg.uniform(.30, .55); K.rope(line([p, p + o * .10 + LT[j] * l * .25, p + o * .15 + LT[j] * l * .65, p + o * .09 + LT[j] * l], 9), [.010, .024, .020, .001], 'lock', NB[int(np.argmin(np.abs(J_ - j)))], seg=5, up=o, flat=.5, mirror=False)
+    j = int(2 + 34 * (i / 64.)); a = rg.uniform(-1.5, 1.5); o = OUT[j] * np.cos(a) + X_ * np.sin(a); p = L[j] + o * NR[j] * .62; q = i / 64.; C = line([p, p + o * .20 + LT[j] * .14, p + o * .30 + LT[j] * .42, p + o * .26 + LT[j] * .75], 12); S.ribbon('w' if i % 3 else 'u', C, np.cross(LT[j], o), np.array([.004, .045, .105, .10, .07]) * lerp(.30, 1, min(1, i / 22.)), NB[int(np.argmin(np.abs(J_ - j)))], n=4, cup=.25, wave=.08, ph=i)
+for i in range(170):      # near the head the mane is single locks that run out to points
+    j = int(1 + 19 * rg.random()); a = rg.uniform(-1.35, 1.35); o = OUT[j] * np.cos(a) + X_ * np.sin(a); p = L[j] + o * NR[j] * .80; l = rg.uniform(.34, .66); K.rope(line([p, p + o * .10 + LT[j] * l * .25, p + o * .15 + LT[j] * l * .65, p + o * .09 + LT[j] * l], 9), [.010, .024, .020, .001], 'lock', NB[int(np.argmin(np.abs(J_ - j)))], seg=5, up=o, flat=.5, mirror=False)
 for j in range(34, 152, 5): r = NR[j]; bn = NB[int(np.argmin(np.abs(J_ - j)))]; K.crystal(L[j] + OUT[j] * r * .8, unit(OUT[j] + LT[j] * .9), .16 + 1.0 * r * (1.25 if j % 2 else .85), .02 + .20 * r, 'ice', bn, mirror=False, twist=j); K.crystal(L[j + 2] + (OUT[j + 2] * .8 + X_ * .6) * r * .8, unit(OUT[j + 2] + X_ * .7 + LT[j] * .9), .10 + .55 * r, .015 + .12 * r, 'ice', bn, twist=j)
 # the moon: old, pitted, silver, and one spot of ember rose where the breath lands
 B('orb0', 'root', MC); BD = unit(hc + V(.0, -.1, .1) - MC)

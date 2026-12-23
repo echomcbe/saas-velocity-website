@@ -13,7 +13,7 @@ COLOUR: 55 jade, 20 gold, 15 foam white, 10 fog violet.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from water_a_kit import *
 GLOW = '#e0b23f'
-K = Sea('water_L2'); W = K.W; b = K.b; B = b.bone; K.shade = (.44, .60, .60); K.alive = .08
+K = Sea('water_L2'); W = K.W; b = K.b; B = b.bone; K.whole = True; K.shade = (.44, .60, .60); K.alive = .08
 JADE, DEEP, GOLD, WHITE, FOG = [X(q) for q in ('#1f8f6e', '#0f4a4a', '#e0b23f', '#eafaf5', '#8f86b8')]
 K.H = H = 6.2; K.hc = V(0, 8.75, 5.5); K.S, K.L = 5., 6.; K.nk = [V(0, 7., 3.2)]; K.nb = V(0, 6., 3.); K.tail = [V(0, 3., -8.)] * 2; h = K.h
 B('root', None, [0, 0, 0]); B('body0', 'root', (0, 0, -1.4))      # body0 swings the neck round the first gate
@@ -32,13 +32,18 @@ for g, (cx, cz, w, hh, r) in enumerate(GATE):
 # the tail: it comes out of the last gate and ends in a gold fan
 TL = catmull(np.array([(0, .1, -14.6), (0, 1.5, -15.1), (0, 2.6, -15.8), (0, 2.9, -16.7), (0, 2.4, -17.6)]), 24); TR = np.linspace(.50, .10, 24); B('tail0', 'coil2', TL[0]); B('tail1', 'tail0', TL[10]); tube(TL, TR, ['tail0', 'tail1'])
 # ------------------------------------------------ the skull: long wedge, hollow cheek, heavy jaw corner, brow that grows back into the crest
+mouth_ = K.mouth; K.mouth = lambda y, z0, z1, o_, *a, **k: mouth_(y + .004, z0, z1, .0035, .22, -4.)      # shut, and its corner sinks: a straight stern line, no grin
 K.dragon(ml=1.35, mw=1.45, brow=1.5); e_, c_ = K._e, K._c; c_('head', (0, .12, .10), (0, .20, -.22), .07, .09, .08); e_('head', (.13, -.09, -.05), (.085, .13, .16), .07); c_('head', (.055, .055, .42), (.050, .015, .66), .030, .018, .04)
 K.look('wild', at=(.122, .058, .190), look=(.70, .06, .72), size=.082, top='#8a4a08', low='#ffe27a', tilt=8, lid=0, slit=0, lash='#0c2a28')
 def eye(x, y, shape, **k):
     c, e = hero._ep(x, y, shape, top='#a8640c', low='#ffe88a', pupil='#0a120e', lash='#0f3a38', slit=0, iris=(.10, .02, .62), glow=.45, spark=0); return pupil(alive(c, e, x, y, iris=(.10, .02, .62), pupil=None), x, y, (.10, .02), (.10, .46), '#0a120e')
 hero._ep = hero.eye_paint; hero.eye_paint = eye
 K.fold(.035, .035, .10, k=.06); K.freeze(); A0 = K.base; K.eyeout = .012
-K.pal('tooth', ['#b8a878', '#fff6de'], rough=.5); K.teeth('tooth', 10, .024, .010, True, 8, 100, 2, 1.5)
+K.pal('tooth', ['#b8a878', '#fff6de'], rough=.5); zc_ = K.hc[2] + H * lerp(K.mz[0], K.mz[1], .42)
+for i, a in enumerate(np.radians(np.linspace(14, 104, 9))):      # teeth that lie outside over the shut lower jaw, as on a crocodile: the root sits deep in the upper lip
+    d = V(np.sin(a), 0, np.cos(a)); y = K.my(V(0, 0, zc_)[None])[0]
+    for _ in range(3): p, nn = K.hit(V(0, y + .030 * H, zc_), d, .9 * H + .2); y = K.my(p[None])[0]
+    pl, _n = K.hit(V(0, y - .022 * H, zc_), d, .9 * H + .2); nn = unit(nn * V(1, 0, 1)); out = max(0., float((pl - p) @ nn)); l = H * (.040, .030, .044, .028, .036, .025, .031, .022, .018)[i]; r = l * .27; root = p - nn * r * 1.5; root[1] = y + .036 * H; lip = p + nn * r * .25; lip[1] = y + .008 * H; low = p + nn * (out * .7 + r * .35); low[1] = y - l * .55; tip = p + nn * (out * .8 - r * .1); tip[1] = y - l; K.hard2([root, lip, low, tip], [r * 1.05, r, r * .62, r * .05], 'tooth', 'head', n=12, seg=9)
 # ------------------------------------------------ gold: the crest, the whiskers, the fins that stand along the outside of every coil
 def goldp(sd=0.):
     def fn(t, q, P): ry = smooth(.60, .95, np.abs(((q * .5 + .5) * 22 + .5 * t) % 1 - .5) * 2); c = ramp(['#0f5a4c', '#7a8a3a', '#e0b23f', '#fff0b0'], np.clip(t * 1.05 + .10 * ry, 0, 1)); ed = (1 - t) * .5 - .16 * noise3(np.c_[q * 24 + sd, 0 * t, 0 * t], 1., 2) * 1.0 + .03; return c * (1 - .28 * ry * (1 - t))[:, None], smooth(-.01, .02, ed) * lerp(1., .82, t), ramp(['#000000', '#5a3a08', '#e0a040'], t) * .30
@@ -50,8 +55,12 @@ def scales(L, step=.62, sg=1):      # one line of gold scales, each laid over th
     def fn(t, q, P): u = (q * .5 + .5) * N; f = u % 1; f = f if sg > 0 else 1 - f; pr = np.where(f < .72, (f / .72) ** .62, ((1 - f) / .28) ** .5) * .93 + .05; mid = np.abs(f - .30 - .42 * t); c = ramp(['#6a5a1c', '#c8942c', '#f0cc62', '#fff0b8'], np.clip(t / np.maximum(pr, .1) * .9 + .18 * (.5 - mid), 0, 1)) * (1 - .45 * smooth(.10, .0, f) - .25 * smooth(.05, .0, mid) * (t < pr * .8))[:, None]; return c, smooth(-.02, .02, pr - t), c * .10
     return fn
 ln = lambda C: float(np.linalg.norm(np.diff(C, axis=0), axis=1).sum())
-def line(C, O, R, hgt, bones, sg=1): ridge(C + O * R[:, None] * .93, O, hgt, bones, scales(ln(C), sg=sg), lean=.0, wave=0., n=110, m=7, px=64)
-for g, (C, R) in enumerate(ARCH): O = unit3(np.stack([C[:, 0] / GATE[g][2], C[:, 1] / GATE[g][3], 0 * C[:, 0]], 1)); s_ = slice(4, 40); line(C[s_], O[s_], R[s_], np.array([.3, .7, .85, .85, .7, .3]) * R[0] * .75, f'coil{g}', -1)
+def spinep(N):
+    def fn(t, q, P): f = (q * .5 + .5) * N % 1; c = ramp(['#4a5a24', '#a8842a', '#e0b23f', '#fff0b8'], np.clip(t * 1.05 + .10 * noise3(np.c_[q * N * 3, t * 2, 0 * t], 1., 2), 0, 1)); return c * (1 - .38 * smooth(.16, .0, np.minimum(f, 1 - f)) * (1 - t))[:, None], 1., c * .10
+    return fn
+def line(C, O, R, hgt, bones, sg=1, step=.80):      # a row of pointed gold spines with skin between them: real edges, not a picture with holes
+    N = max(3, round(ln(C) / step)); u = np.concatenate([(k + np.array([0., .30, .62, .80])) / N for k in range(N)] + [[1.]]); pr = np.r_[np.tile([.34, .62, 1.12, .55], N), .34]; i = u * (len(C) - 1); I = lambda A: np.stack([np.interp(i, np.arange(len(C)), A[:, k]) for k in range(3)], 1); T = I(unit3(np.gradient(C, axis=0))); hv = np.interp(u, np.linspace(0, 1, len(hgt)), hgt) * pr; s = np.array([0., .45, 1.])[:, None, None]; b0 = I(C + O * R[:, None] * .93); W.sheet(b0[None] + I(O)[None] * s * hv[None, :, None] + T[None] * sg * -.30 * s ** 1.6 * hv[None, :, None], spinep(N), bones, 'spine', 40)
+for g, (C, R) in enumerate(ARCH): O = unit3(np.stack([C[:, 0] / GATE[g][2], C[:, 1] / GATE[g][3], 0 * C[:, 0]], 1)); s_ = slice(7, 37); line(C[s_], O[s_], R[s_], np.array([.05, .6, .9, .95, .9, .6, .05]) * R[0] * .85, f'coil{g}', -1)
 T = unit3(np.gradient(NK, axis=0)); O = np.stack([0 * T[:, 0], T[:, 2], -T[:, 1]], 1)
 for i in range(6): lo, hi = (i * 9 if i else 5), min(len(NK), i * 9 + 10); line(NK[lo:hi], O[lo:hi], NR[lo:hi], [.62, .62], nb[i], -1)
 # the crest: one gold sail that grows out of the brow and is swept far back
@@ -97,7 +106,7 @@ def coat(A, N, q, P, Na):
     un = smooth(-.05, -.14, q[:, 1]) * hd; c = mix(c, X('#cfe0b0'), un * .7); br = np.exp(-(np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.11, .125, .16)) / V(.05, .035, .16), axis=1)) ** 2); c = mix(c, GOLD, br * .8); wet = smooth(1.6, .2, A[:, 1]) * (1 - hd); c = mix(c, WHITE, wet * smooth(.52, .66, noise3(P * V(1, .4, 1), 4., 3)) * .7); return c, -.030 * li * (1 - bel) * lerp(1., .4, hd) - .035 * smooth(.55, 1., rib) * bel + .006 * w3, c * .03
 K.paint(coat, mouthc='#8a2f3a', rough=.88)
 K.pose = dict(body0=[0, -.72, 0], neck1=[0, .10, .02], neck2=[0, .20, .04], neck3=[0, .22, .02], neck4=[0, .22, 0], neck5=[.04, .18, 0], head=[.10, .20, -.05], jaw=[-.02, 0, 0], body2=[0, -1.02, 0], coil1=[0, .80, 0], body3=[0, -.86, 0], coil2=[0, .74, 0], tail0=[0, -.5, 0])
-W.rough = dict(gate=1., fin=.75); W.done()
+W.rough = dict(gate=1., fin=.75, spine=.7); W.done()
 from wonder import wonder
 wonder(K, trace='ripples', power=(0, 3.4, 3.4), reach=1.4)
 from solid import solid; solid(K)

@@ -26,14 +26,14 @@ class Cloud(Plume):
             if not hasattr(s, 'sT'): s.sT = cKDTree(np.vstack([q[0] for q in SMOOTH])); s.sN = np.vstack([q[1] for q in SMOOTH])
             d_, i_ = s.sT.query(P, k=5, workers=-1); w_ = 1 / (d_ + .004) ** 2; N = unit3((s.sN[i_] * w_[..., None]).sum(1))
         if p.get('cloud'):   # x: how deep in a fold, 0 crest .. 1 crease. Large and middle billows are shape, the small ones are painted here
-            w = noise3(P, 1.3, 3) - .5; f = noise3(P, 6., 3) - .5; top = smooth(-.15, .55, N[:, 1] + .5 * w) * smooth(.80, .45, x); d1 = domes(P + .02 * f[:, None], .100, 5, box=BOX); d2 = domes(P, .052, 8, box=BOX); hgt = np.clip((P[:, 1] - .62) / 1.9, 0, 1)
-            sun = N @ unit(V(.93, .30, .22)) + .75 * P[:, 0] + .5 * w; k = smooth(-.60, .70, sun); lit = .40 + .26 * N[:, 1] + .20 * sun + .20 * (hgt - .5) + .22 * w + top * (.20 * (d1 - .5) + .08 * (d2 - .5)); lit = np.clip(lit - .24 * smooth(.40, .82, x) - .34 * smooth(.78, 1.02, x) + .08 * smooth(.45, .05, x), 0, 1)
-            c = mix(ramp(['#4c449c', '#6656b4', '#8369c4', '#9f7fce', '#ba97d8', '#d8b2de'], lit), ramp(['#6f48a4', '#b85e9e', '#e57889', '#f8946f', '#ffb27c', '#ffd2a0'], lit), k)
-            warm = np.exp(-(np.linalg.norm((P - V(.25, 1.25, -.2)) / V(.8, .8, 1.0), axis=1)) ** 2) * smooth(.40, .85, x) * smooth(-.75, .1, N[:, 1]) * k; return c, top * (.0130 * d1 + .0055 * d2) + .0025 * f, np.full(n, 1.), c * (.03 + .04 * lit)[:, None] + hexc('#ff8a5c') * (.12 * warm)[:, None]
+            w = noise3(P, 1.3, 3) - .5; f = noise3(P, 6., 3) - .5; top = smooth(-.45, .30, N[:, 1] + .5 * w) * smooth(.80, .45, x); d1 = domes(P + .02 * f[:, None], .100, 5, box=BOX); d2 = domes(P, .052, 8, box=BOX); hgt = np.clip((P[:, 1] - .62) / 1.9, 0, 1)
+            sun = N @ unit(V(.93, .30, .22)) + .75 * P[:, 0] + .5 * w; k = smooth(-.60, .70, sun); lit = .40 + .26 * N[:, 1] + .20 * sun + .20 * (hgt - .5) + .22 * w + top * (.16 * (d1 - .55) + .08 * (d2 - .55)); lit = np.clip(lit - .24 * smooth(.40, .82, x) - .34 * smooth(.78, 1.02, x) + .08 * smooth(.45, .05, x), 0, 1)
+            c = mix(ramp(['#5a4fa8', '#7564bc', '#9279ca', '#ac8dd4', '#c6a4dc', '#e0bde2'], lit), ramp(['#6f48a4', '#b85e9e', '#e57889', '#f8946f', '#ffb27c', '#ffd2a0'], lit), k)
+            warm = np.exp(-(np.linalg.norm((P - V(.25, 1.25, -.2)) / V(.8, .8, 1.0), axis=1)) ** 2) * smooth(.40, .85, x) * smooth(-.75, .1, N[:, 1]) * k; return c, top * (.0110 * d1 + .0060 * d2) + .0020 * f, np.full(n, 1.), c * (.03 + .04 * lit)[:, None] + hexc('#ff8a5c') * (.12 * warm)[:, None]
         if p.get('lamb'):    # x: 0 wool .. 1 face and feet
             d1 = domes(P, .050, 9); lit = np.clip(.62 + .30 * N[:, 1] + .30 * (d1 - .5), 0, 1); c = ramp(['#9cc9c4', '#c4dfd4', '#e8d8ca', '#f6e6d4'], lit); c = mix(c, ramp(['#7a5aa2', '#9b78b8', '#c09acb'], lit), smooth(.3, .8, x)); return c, .0030 * d1 * (1 - smooth(.2, .6, x)), np.full(n, 1.), c * .05
         if p.get('horn'):    # mother of pearl: cream, and a soft rainbow that turns with the surface; only a breath of growth rings
-            A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; j = s.hT.query(A)[1]; u = j / 1999.; w = noise3(P, 3.2, 3) - .5; q = u * 52 + .8 * w + 1.2 * np.sin(u * 9); r = np.abs((q % 1) - .5) * 2; ir = (.55 * N[:, 1] + .45 * N[:, 0] + 1.9 * u + .8 * w) % 1; rb = ramp(['#f29ab8', '#cf93e0', '#8f96ea', '#7fc0e6', '#90dcc0', '#f2d98e', '#f29ab8'], ir); c = mix(np.tile(hexc('#f3dcd8'), (n, 1)), rb, np.clip(.58 + .4 * w, 0, 1)); c = c * (1 - .20 * smooth(.66, 1., r))[:, None]; c = mix(c, hexc('#54387c'), smooth(.24, .02, u + .05 * w) * .85); c = mix(c, hexc('#a878c0'), smooth(.88, 1., u) * .5); c = c * lerp(V(.78, .70, .92), V(1, 1, 1), smooth(-.8, .4, N[:, 1])[:, None]); return c, .0018 * (1 - r ** 4), np.full(n, .40), c * .08
+            A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; j = s.hT.query(A)[1]; u = j / 1999.; w = noise3(P, 3.2, 3) - .5; q = u * 52 + .8 * w + 1.2 * np.sin(u * 9); r = np.abs((q % 1) - .5) * 2; ir = (.55 * N[:, 1] + .45 * N[:, 0] + 1.9 * u + .8 * w) % 1; rb = ramp(['#ee86ac', '#c07ddc', '#7f86e4', '#68b2e0', '#78d0b0', '#eccd74', '#ee86ac'], ir); c = mix(np.tile(hexc('#f3dcd8'), (n, 1)), rb, np.clip(.62 + .4 * w, 0, 1)); c = c * (1 - .20 * smooth(.66, 1., r))[:, None]; c = mix(c, hexc('#54387c'), smooth(.24, .02, u + .05 * w) * .85); c = mix(c, hexc('#a878c0'), smooth(.88, 1., u) * .5); c = c * lerp(V(.78, .70, .92), V(1, 1, 1), smooth(-.8, .4, N[:, 1])[:, None]); return c, .0018 * (1 - r ** 4), np.full(n, .55), c * .10
         return Beast._pal(s, p, t, x, P, N, wob)
 K = Cloud('fairy_06'); b = K.b; B = b.bone; H = .88; K.alive = .05; K.shade = (.82, .66, .90)
 for q, c in (('cloud', '#ffd0c0'), ('horn', '#f8ebe6'), ('lamb', '#fff6ec')): K.pal(q, [c]); K.pals[q][q] = 1
@@ -55,23 +55,24 @@ K.long(ml=.52, mw=1.06, deep=.86, brow=.10, nose=.62, cheek=1.05); h = K.h; del 
 def eyepaint(x, y):
     """Full of night: no white, no iris, only dark sky and stars. The pupil lies across, as in every sheep, and it is the last light on the horizon."""
     S_ = x.shape; dx, dy = x - .02, y + .24; r = np.hypot(dx, dy) / .86; n_ = nz(y, x, 2.2, 2.2, 3, 4) - .5; C = ramp(['#4a3490', '#33297c', '#221d62', '#151246', '#0b0a2c'], np.clip((dy.ravel() + .50) / .95 + .5 * n_.ravel(), 0, 1)).reshape(*S_, 3); C = C * (1 - .7 * smooth(.72, 1.02, r))[..., None]; E = C * .55
-    C, E = alive(C, E, x, y, iris=(.02, -.24, .86), calm=1., glow=1., glint=0., top=.16, light=(-.22, .02)); q = np.abs(dx) / .21; bar = smooth(1.15, .80, np.sqrt(q ** 4 + ((dy - .07) / .036) ** 2)); halo = np.exp(-((dx / .26) ** 4 + ((dy - .07) / .085) ** 2)); g_ = np.zeros(S_)
+    C, E = alive(C, E, x, y, iris=(.02, -.24, .86), calm=1., glow=1., glint=0., top=.16, light=(-.22, .02)); q = np.abs(dx) / .21; bar = smooth(1.15, .80, np.sqrt(q ** 4 + ((dy - .13) / .036) ** 2)); halo = np.exp(-((dx / .26) ** 4 + ((dy - .13) / .085) ** 2)); g_ = np.zeros(S_)
     C = mix(C, hexc('#d86f9c'), halo * .55); E = E + hexc('#e0708c') * (halo * .35)[..., None]; C = mix(C, hexc('#ffdca0'), bar); E = mix(E, hexc('#ffd79a') * .95, bar)
     for a, b_, z in ((-.42, -.12, .034), (.34, -.02, .042), (.52, -.26, .026), (-.58, -.30, .022), (.26, -.40, .028), (-.24, -.42, .026), (.03, -.50, .020)): g_ = np.maximum(g_, star(x - a, y - b_, z * 3.4))
     g_ = np.clip(np.maximum(g_, .9 * smooth(1.2, .8, np.hypot((x + .20) / .050, (y + .02) / .042))), 0, 1); return mix(C, hexc('#fff6e6'), g_), mix(E, hexc('#fff0dc') * .8, g_)
-K.eyeball((.112, .040, .128), (.84, .02, .54), -13, .142, 1.22, [(-1.00, -.24), (-.68, .10), (-.10, .22), (.50, .04), (1.04, -.36), (.74, -.62), (.10, -.78), (-.50, -.70), (-.86, -.50)], sink=.012, hollow=(1.20, .98, .60), lift=.40, rim=(.0036, .0165), paint=eyepaint)
+K.eyeball((.112, .040, .128), (.84, .02, .54), -13, .142, 1.22, [(-1.00, -.24), (-.68, .10), (-.10, .22), (.50, .04), (1.04, -.36), (.74, -.62), (.10, -.78), (-.50, -.70), (-.86, -.50)], sink=.015, hollow=(1.20, .98, .60), lift=.40, rim=(.0036, .0165), paint=eyepaint)
 K.ear((.130, .060, -.045), (.390, -.060, .035), .098, flat=.34, face=(.10, -.35, 1), k=.04, mid=.10, inner=.66)
 K.freeze(); JP = {q[0]: np.array(q[2], float) for q in b.bones}
 # ================================================================ the cloud
-def cloud(M, lo, hi, bone, res, tris, sizes, gaps, pal='cloud', seed=3, blur=2.6, sm=.016, mirror=False, sway=None, on=None, tag=None, wob=.03, flat=1.):
+def cloud(M, lo, hi, bone, res, tris, sizes, gaps, pal='cloud', seed=3, blur=2.6, sm0=.016, mirror=False, sway=None, on=None, tag=None, wob=.03, flat=1.):
     """One closed skin over the masses M (a forge.Body): billows of the given sizes stand on it, each size on the skin of the size before."""
     from skimage.measure import marching_cubes; from scipy.ndimage import map_coordinates, gaussian_filter; import fast_simplification as fs; from forge import field
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
     g = np.random.default_rng(seed); A = M.arrays(); C_, R_ = [], []; lo, hi = V(*lo), V(*hi); mass = lambda P: field(A, P if sway is None else P - sway(P))
     def full(P):
         d = mass(P)
-        for C, Q in zip(C_, R_):
-            z, i = cKDTree(C).query(P, k=8, workers=-1); q_ = P[:, None] - C[i]; q_[..., 1] *= np.where(q_[..., 1] < 0, flat, 1.); e = np.linalg.norm(q_, axis=2) - Q[i]; m = e.min(1); e = m - sm * np.log(np.exp(-(e - m[:, None]) / sm).sum(1)); m = np.minimum(d, e); d = m - sm * np.log(np.exp(-(d - m) / sm) + np.exp(-(e - m) / sm))
+        for l_, (C, Q) in enumerate(zip(C_, R_)):
+            sm = sm0 if tag is not None or len(sizes) < 3 else (.030, .012, .006)[l_]   # soft between the heaps, crisp between the small heads
+            z, i = cKDTree(C).query(P, k=8, workers=-1); q_ = P[:, None] - C[i]; q_[..., 1] *= np.where(q_[..., 1] < 0, flat if l_ == 0 else 1., 1.); e = np.linalg.norm(q_, axis=2) - Q[i]; m = e.min(1); e = m - sm * np.log(np.exp(-(e - m[:, None]) / sm).sum(1)); m = np.minimum(d, e); d = m - sm * np.log(np.exp(-(d - m) / sm) + np.exp(-(e - m) / sm))
         return d
     grad = lambda P, o=.004: np.stack([full(P + q) - full(P - q) for q in np.eye(3) * o], 1) / (2 * o)
     for (r0, r1), gap in zip(sizes, gaps):
@@ -80,7 +81,7 @@ def cloud(M, lo, hi, bone, res, tris, sizes, gaps, pal='cloud', seed=3, blur=2.6
         P = P[np.abs(full(P)) < .01]; P = P if on is None else P[on(P, unit3(grad(P)), len(R_))]; f = lerp(.72, 1.35, np.clip((noise3(P + 7.7, 1.9, 2) - .3) / .4, 0, 1)) * g.uniform(.85, 1.2, len(P)); T = cKDTree(P); dead = np.zeros(len(P), bool); kp = []
         for i in range(len(P)):
             if not dead[i]: kp.append(i); dead[T.query_ball_point(P[i], gap * f[i])] = True
-        q, f = P[kp], f[kp]; rr_ = np.clip((r0 + r1) * .5 * f, r0, r1 * 1.15); C_.append(q - unit3(grad(q)) * (rr_ * .30)[:, None]); R_.append(rr_)
+        q, f = P[kp], f[kp]; rr_ = np.clip((r0 + r1) * .5 * f, r0, r1 * 1.15); C_.append(q - unit3(grad(q)) * (rr_ * (.30 if len(sizes) < 3 else (.34, .22, .16)[len(R_)]))[:, None]); R_.append(rr_)
     n = np.ceil((hi - lo) / res).astype(int) + 1; P = np.stack(np.meshgrid(*[lo[i] + np.arange(n[i]) * res for i in range(3)], indexing='ij'), -1).reshape(-1, 3); d = mass(P); near = np.abs(d) < .30; F = d.copy(); w = np.stack([noise3(P[near] + o, 5., 2) for o in (0, 5.3, 9.1)], 1) - .5; F[near] = full(P[near] + w * wob)
     G = np.clip(F, -.2, .2).reshape(n); G = gaussian_filter(G, .8); G[[0, -1]] = G[:, [0, -1]] = G[:, :, [0, -1]] = .2; v, f, _, _ = marching_cubes(G.astype(np.float32), 0.); v, f = fs.simplify(v.astype(np.float32), f.astype(np.int32), target_count=min(tris, len(f) - 2), agg=4); v = v.astype(float); x = np.clip(.5 - map_coordinates(gaussian_filter(G, blur), v.T, order=1) / res * .75 + .12, 0, 1)
     if np.einsum('ij,ij->i', v[f[:, 0]], np.cross(v[f[:, 1]], v[f[:, 2]])).sum() < 0: f = f[:, ::-1]
@@ -96,10 +97,10 @@ E((0, 1.00, .02), (.38, .36, .56)); E((0, 1.02, .46), (.31, .36, .30)); E((0, .9
 # and behind her the evening cloud, towering and leaning into the wind
 M.cap('root', (0, 1.26, -.40), (0, 1.74, -.58), .40, .36, .12); E((0, 1.30, -.80), (.34, .34, .26), .10); E((0, 2.00, -.62), (.44, .26, .40), .09); E((.05, 2.27, -.70), (.33, .23, .32), .08); E((0, 2.48, -.84), (.18, .14, .20), .08); E((0, 1.66, -.96), (.32, .24, .28), .10); E((0, 1.45, -.02), (.28, .20, .28), .10); E((.05, 1.76, -.22), (.28, .22, .24), .08); E((.33, 1.68, -.54), (.22, .22, .28), .08); E((.20, 2.08, -.90), (.24, .18, .20), .07)
 SW = lambda P: np.stack([.10 * np.sin((P[:, 1] - 1.3) * 3.0) * smooth(1.3, 1.8, P[:, 1]), 0 * P[:, 0], 0 * P[:, 0]], 1)
-CV, CF, CX, CN = cloud(M, (-.95, .45, -1.75), (.95, 2.90, 1.35), 'spine', .0200, 34000, ((.200, .330), (.095, .160), (.046, .070)), (.330, .165, .078), sway=SW, flat=1.75, on=lambda P, N, k: ((P[:, 2] < (.50, .80, .92)[k]) | (P[:, 1] < 1.18)) & (N[:, 1] > (-.55, -.10, .25)[k]) & (noise3(P + 3.3, 2.1, 2) > (0, .40, .50)[k]))
+CV, CF, CX, CN = cloud(M, (-.95, .45, -1.75), (.95, 2.90, 1.35), 'spine', .0200, 38000, ((.190, .310), (.095, .155), (.052, .074)), (.320, .150, .088), sway=SW, wob=.010, flat=1.45, on=lambda P, N, k: ((P[:, 2] < (.50, .86, .98)[k]) | (P[:, 1] < 1.18)) & (N[:, 1] > (-.55, -.40, .05)[k]) & (noise3(P + 3.3, 2.1, 2) > (0, .26, .47)[k]))
 for n, J, par, sc in (('f', FR, 'chest', 1.), ('b', BK, 'hips', 1.12)):
-    M = Body(); M.ell('root', J[0] + V(.012, -.03, 0), V(.135, .20, .165) * sc, .06); M.cap('root', J[0] + V(.008, -.10, 0), lerp(J[0], J[1], .74), .115 * sc, .070, .06); cloud(M, J[0] + V(-.225, -.50, -.30), J[0] + V(.28, .26, .30), n + 'aR', .0125, 2600, ((.045, .075),), (.080,), seed=20 + ord(n), mirror=True, sm=.012, blur=2.)
-M = Body(); M.ell('root', HC + V(0, .200, -.045) * H, V(.105, .062, .110) * H, .03); M.ell('root', HC + V(0, .165, .055) * H, V(.060, .042, .060) * H, .03); cloud(M, HC + V(-.25, .0, -.25), HC + V(.25, .42, .22), 'head', .0090, 2400, ((.032, .055),), (.055,), seed=11, blur=1.6, sm=.008, wob=.012)
+    M = Body(); M.ell('root', J[0] + V(.012, -.03, 0), V(.135, .20, .165) * sc, .06); M.cap('root', J[0] + V(.008, -.10, 0), lerp(J[0], J[1], .74), .115 * sc, .070, .06); cloud(M, J[0] + V(-.225, -.50, -.30), J[0] + V(.28, .26, .30), n + 'aR', .0125, 2600, ((.045, .075),), (.080,), seed=20 + ord(n), mirror=True, sm0=.012, blur=2.)
+M = Body(); M.ell('root', HC + V(0, .200, -.045) * H, V(.105, .062, .110) * H, .03); M.ell('root', HC + V(0, .165, .055) * H, V(.060, .042, .060) * H, .03); cloud(M, HC + V(-.25, .0, -.25), HC + V(.25, .42, .22), 'head', .0090, 2400, ((.032, .055),), (.055,), seed=11, blur=1.6, sm0=.008, wob=.012)
 # ================================================================ the horns: one slim round curl of pearl on each side, behind the face
 RH, HN = .300, unit(V(.82, .04, .57)); HE = unit(np.cross(V(0, 1, 0), HN)); HU = np.cross(HN, HE); HB = h(.090, .150, -.110); A0 = np.radians(142); CC = HB - HE * np.cos(A0) * RH - HU * np.sin(A0) * RH + HN * .09
 ht = np.linspace(0, 1, 110); ang = np.radians(lerp(142, -178, ht)); rr = RH * np.interp(ht, [0, .4, 1], [1., 1., .80]); HP = CC + HE * (np.cos(ang) * rr)[:, None] + HU * (np.sin(ang) * rr)[:, None] + HN * (.20 * ht ** 1.2)[:, None]
@@ -115,7 +116,7 @@ def wisp_(t, x): ax = np.abs(x); s_, w = nz(t, x, 3.0, 6, 25, 4), nz(t, x, 5, 22
 def down_(t, x):   # a tuft of the finest wool: hairs that part towards the tips
     o = np.zeros(t.shape); g = np.random.default_rng(4)
     for k in range(26): x0, b_, l = g.uniform(-.55, .55), g.uniform(-.30, .30), g.uniform(.55, .98); xx = x0 + (x0 * .55 + b_) * t ** 1.4; o = np.maximum(o, smooth(1., .3, np.abs(x - xx) / (.075 * (1.05 - t / l).clip(.05, 1))) * (t < l) * smooth(l, l * .5, t))
-    return rampt(['#e59aa8', '#efaeb4', '#d8a0cc'], t), np.clip(o * smooth(0, .10, t), 0, 1), np.zeros((*t.shape, 3))
+    return rampt(['#ffb996', '#ffc6a8', '#f2b2c4'], t), np.clip(o * smooth(0, .10, t), 0, 1), rampt(['#ffb996', '#ffc6a8', '#f2b2c4'], t) * .10
 S.paint['trail'], S.paint['wisp'], S.paint['down'] = trail_, wisp_, down_
 S.paint['glow'] = lambda t, x: (lambda r: (rampt(['#fffbe8', '#d6ffe9', '#ffd6e4'], r), .22 * np.exp(-(r / .38) ** 2) * smooth(1., .8, r), rampt(['#fffbe8', '#d6ffe9', '#ffd6e4'], r) * .4))(np.hypot(x, 2 * t - 1))
 def fray_(cs, sd):
@@ -128,16 +129,16 @@ for i, cs in enumerate((['#fff3e4', '#ffdcc4', '#ffb9b8'], ['#ffe2d2', '#ffc6c8'
 # the counted lambs: small round clouds, all of one piece with their arc, which hangs on one bone over the back
 def lamb(ph):
     """ph 0 just being born: head, breast and forelegs, the rest is still cloud. 1 push off, 2 highest point, 3 reaching, 4 landing."""
-    M = Body(); el = lambda c, r, k=.07: M.ell('root', c, r, k); el((0, 0, 0), (.25, .24, .35)); nod = (.02, .05, .0, -.05, -.09)[ph]; el((0, .19 + nod, .40), (.125, .12, .13), .06); M.cap('root', (0, .17 + nod, .46), (0, .10 + nod * 1.5, .60), .088, .062, .04); M.cap('root', (.09, .23 + nod, .40), (.24, .16 + nod, .36), .045, .038, .02)
+    M = Body(); el = lambda c, r, k=.07: M.ell('root', c, r, k); el((0, 0, 0), (.25, .24, .35)); nod = (.02, .05, .0, -.05, -.09)[ph]; el((0, .19 + nod, .40), (.125, .12, .13), .06); M.cap('root', (0, .17 + nod, .46), (0, .10 + nod * 1.5, .60), .088, .062, .04); M.cap('root', (.09, .23 + nod, .40), (.205, .13 + nod, .37), .036, .028, .015)
     F, B_ = (((-.24, .34), (-.16, .46)), ((-.24, .36), (-.34, .24)), ((-.22, .38), (-.25, .56)), ((-.20, .42), (-.30, .62)), ((-.32, .30), (-.50, .36)))[ph], (None, ((-.28, -.42), (-.44, -.62)), ((-.20, -.46), (-.20, -.68)), ((-.24, -.40), (-.18, -.58)), ((-.30, -.20), (-.26, -.42)))[ph]
     M.chain('root', [V(.12, -.14, .20)] + [V(.12, *q) for q in F], [.085, .060, .050], .04)
     if B_: el((0, .06, -.36), (.09, .09, .09), .05); M.chain('root', [V(.12, -.12, -.24)] + [V(.12, *q) for q in B_], [.095, .064, .050], .04)
     else: el((0, .02, -.34), (.30, .27, .30), .10); el((.06, -.10, -.66), (.30, .24, .30), .10); el((-.05, -.02, -.95), (.20, .15, .22), .10)
     return M
-ltag = lambda v: np.where(v[:, 2] < -.30, 0., 1.) * smooth(.33, .40, v[:, 2] - .25 * (v[:, 1] - .15)) * smooth(.0, .06, v[:, 1]) + np.maximum(smooth(.13, .17, np.abs(v[:, 0])) * (v[:, 1] > .08) * (v[:, 2] > .30), smooth(-.21, -.27, v[:, 1]))
+ltag = lambda v: np.where(v[:, 2] < -.30, 0., 1.) * smooth(.40, .47, v[:, 2] - .25 * (v[:, 1] - .15)) * smooth(.0, .06, v[:, 1]) * smooth(.17, .12, np.abs(v[:, 0])) + np.maximum(.45 * smooth(.13, .17, np.abs(v[:, 0])) * (v[:, 1] > .02) * (v[:, 2] > .30), smooth(-.21, -.27, v[:, 1]))
 AP = even(catmull([V(-.20, 2.20, -.80), V(-.16, 2.64, -.60), V(-.08, 2.93, -.22), V(.02, 3.00, .22), V(.12, 2.84, .72), V(.22, 2.48, 1.14), V(.30, 2.02, 1.44)], 300), 90); AT = unit3(np.gradient(AP, axis=0)); B('dream0', 'spine', [0, 1.45, -.10])
 for i, (u, L_) in enumerate(((.12, .40), (.32, .40), (.52, .47), (.74, .40), (.93, .28))):
-    LV, LF, LX, LN = cloud(lamb(i), (-.50, -.62, -1.30 if i == 0 else -.85), (.50, .58, .85), None, .024, 1300, ((.075, .125),), (.130,), pal='lamb', seed=5 + i, sm=.016, blur=2., wob=.0, on=lambda P, N, k: ((np.abs(P[:, 2]) < .36) | (P[:, 2] < -.36) & (i == 0)) & (P[:, 1] > -.12), tag=(lambda v: ltag(v) * (v[:, 2] > -.2)) if i == 0 else ltag)
+    LV, LF, LX, LN = cloud(lamb(i), (-.50, -.62, -1.30 if i == 0 else -.85), (.50, .58, .85), None, .024, 1300, ((.075, .125),), (.130,), pal='lamb', seed=5 + i, sm0=.016, blur=2., wob=.0, on=lambda P, N, k: ((np.abs(P[:, 2]) < .36) | (P[:, 2] < -.36) & (i == 0)) & (P[:, 1] > -.12), tag=(lambda v: ltag(v) * (v[:, 2] > -.2)) if i == 0 else ltag)
     c = AP[int(u * 89)]; fw = unit(AT[int(u * 89)] * V(1, .62, 1)); sd = unit(np.cross(V(0, 1, 0), fw)); R_ = np.stack([sd, np.cross(fw, sd), fw], 1); v = c + (LV @ R_.T) * L_; K.parts.append(((v, LF, np.c_[np.full(len(v), .5) + 2 * K.T('lamb'), LX]), 8, 'dream0', False)); SMOOTH.append((v, LN @ R_.T))
     S.card('glow', c - unit(V(.6, .1, .8)) * .05, L_ * 1.05, 'dream0', dirs=((.7, .1, .7),)); [S.card('f3', c + V(0, z_, 0) * L_ - fw * L_ * q_, L_ * r_, 'dream0', dirs=((.7, .1, .7),)) for q_, z_, r_ in ((.62, -.06, .46), (.98, -.10, .38))]
 S.ribbon('trail', AP - V(0, .10, .02), unit3(np.tile(V(.85, .30, .4), (90, 1))), pch([0, .2, .5, .8, 1], [.05, .10, .12, .10, .05])(np.linspace(0, 1, 90)), 'dream0', cup=.2, wave=.5, freq=22, k=5)
@@ -162,7 +163,7 @@ for i in kp:
     p, n_ = CV[i], FN[i]; pic = 'f2'; r = rg.uniform(.13, .24); a = unit(np.cross(n_, V(*rg.normal(size=3)))); b_ = np.cross(n_, a); y, x = np.mgrid[0:2, 0:2] / 1.; S.sheet(pic, p + n_ * r * .25 + (a * (x[..., None] * 2 - 1) * 1.2 + unit(n_ + b_ * .4) * (1 - 2 * y[..., None])) * r * .7, np.tile(n_, (2, 2, 1)), y, x * 2 - 1, 'hips' if p[2] < -.4 else 'spine')
 # down where the face and the legs come out of the wool
 from forge import field, grads
-WV = np.vstack([q[0] for q in WOOL]); wT = cKDTree(WV); fd = field(K.base, WV); N0 = grads(K.base, WV); rim = np.nonzero((np.abs(fd) < .016) & ((WV[:, 2] > .95) & (WV[:, 1] > 1.2) & (N0[:, 1] > -.45) | (WV[:, 1] < .72)))[0]; dead = np.zeros(len(WV), bool); kp = []
+WV = np.vstack([q[0] for q in WOOL]); wT = cKDTree(WV); fd = field(K.base, WV); N0 = grads(K.base, WV); rim = np.nonzero((np.abs(fd) < .016) & ((WV[:, 2] > .80) & (WV[:, 1] > 1.15) & (N0[:, 1] > -.75) | (WV[:, 1] < .72)))[0]; dead = np.zeros(len(WV), bool); kp = []
 for i in rg.permutation(rim):
     if not dead[i]: kp.append(i); dead[wT.query_ball_point(WV[i], .026 if WV[i][1] > 1. else .036)] = True
 print('down', len(kp))
@@ -185,7 +186,7 @@ def m_hoof(A, N, q, P): return smooth(.098, .086, A[:, 1] - .12 * np.clip(-(A[:,
 def m_warm(A, N, q, P): return np.clip(N[:, 1], 0, 1) * .45 * (A[:, 1] > 1.), '#9a78c0', .02
 def m_star(A, N, q, P): d, i = sT_.query(P, k=2); return .9 * smooth(1.25, .75, d / sR[i]).max(1), '#f3e2ff', .45
 def m_down(A, N, q, P): d = wT.query(P)[0]; k = noise3(P * V(1, .5, 1), 60., 2) - .5; hd = P[:, 1] > 1.; return .85 * smooth(np.where(hd, .050, .085), .004, d + .03 * k), mix(np.tile(hexc('#b06fae'), (len(P), 1)), hexc('#e59aa8'), smooth(.03, .0, d)), .02
-K.coat('#70549c', '#8064ac', '#5e4488', 'fur', .020, .30, tone=.05, gap=.12, nose='#8f74ae', mouthc='#5e4480', marks=[m_warm, m_leg, m_hoof, K.m_head('#9679bc', (0, .02, .22), (.060, .12, .24), .8), K.m_head('#c4aad0', (0, -.095, .44), (.105, .085, .15), .75), K.m_head('#e8b0cc', (.30, .0, .03), (.14, .06, .06), .4, .02), m_down, m_star, lid_line(K, '#22123c', .0026, .0060)])
+K.coat('#70549c', '#8064ac', '#5e4488', 'fur', .020, .30, tone=.05, gap=.12, nose='#8f74ae', mouthc='#5e4480', marks=[m_warm, m_leg, m_hoof, K.m_head('#9679bc', (0, .02, .22), (.060, .12, .24), .8), K.m_head('#c4aad0', (0, -.095, .44), (.105, .085, .15), .75), K.m_head('#e8b0cc', (.30, .0, .03), (.14, .06, .06), .4, .02), K.m_head('#3a2456', (.036, -.066, .466), (.013, .016, .030), .7), m_down, m_star, lid_line(K, '#22123c', .0026, .0060)])
 K.pose = dict(neck=[0, .14, 0], head=[.16, .18, .06], faR=[-.10, 0, 0], fbR=[.12, 0, 0], faL=[.08, 0, 0], baL=[-.10, 0, 0], bbL=[.08, 0, 0])
 from wonder import wonder, load, store, arr
 S.install(); wonder(K, power=tuple(HC + V(0, .30, -.10)), reach=.40)

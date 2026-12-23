@@ -45,7 +45,7 @@ e('jaw', (0, -.064, .095), (.060, .024, .172), .022); e('jaw', (.030, -.070, -.0
 for p_, q_, r0, r1 in (((.058, .052, .150), (.084, .060, .070), .010, .018), ((.084, .060, .070), (.098, .046, -.005), .018, .013), ((.098, .046, -.005), (.100, .012, -.085), .013, .005)): cc('head', p_, q_, r0, r1, .022)
 def eyepaint(x, y):
     """old sulphur, a tall soft pupil: it has all day"""
-    S = x.shape; dx, dy = x - .02, y + .04; r = np.hypot(dx, dy) / .80; C = ramp2(['#fff4a0', '#f2dc4a', '#c9ac2a', '#7c7a24', '#36401c', '#141a10'], (r - .26) / .76); C = C * (1 - .22 * smooth(-.05, .45, y))[..., None]; pu = smooth(1.06, .92, np.hypot(dx / .13, dy / .58)); C = mix(C, X('#140c18'), pu)
+    S = x.shape; dx, dy = x - .02, y + .04; r = np.hypot(dx, dy) / .80; C = ramp2(['#f2c040', '#d89a28', '#a86c20', '#6a4020', '#301a14', '#140c10'], (r - .26) / .76); C = C * (1 - .22 * smooth(-.05, .45, y))[..., None]; pu = smooth(1.06, .92, np.hypot(dx / .13, dy / .58)); C = mix(C, X('#140c18'), pu)
     return alive(C, C * (.05 + .22 * smooth(.98, .5, r) * (1 - pu))[..., None], x, y, iris=(.02, -.04, .80), pupil=(.15, .60), top=.20)
 K.eyeball((.0890, .028, .084), (.70, .17, .69), -4, .046, 1.26, [(-1.12, -.12), (-.76, .22), (-.25, .38), (.30, .36), (.80, .14), (1.14, -.18), (.78, -.50), (.15, -.64), (-.50, -.54)], sink=.000, hollow=(1.30, 1.10, .50), lift=.36, rim=(.0042, .0088), paint=lambda x, y: eyepaint(x, y))
 b.cut('head', h(.042, .032, .300), [.013, .010, .017], .006, rot(-20, 30))
@@ -70,16 +70,16 @@ for z, a, s_ in SPOT:      # the hide itself lifts into plates: broken, flat-top
     p, n = skin_at(z, a); n = unit(n + V(0, .12, 0)); f = unit(V(0, 0, 1) - n * n[2]); sd = np.cross(n, f); ht = .040 + .16 * s_; g_ = np.random.default_rng(int(abs(z) * 1000 + 50 * a + 99)); BL = []
     for j in range(5 if s_ > .1 else 3):
         q = TAU * j / (5 if s_ > .1 else 3) + g_.uniform(-.4, .4); o = (sd * np.cos(q) + f * np.sin(q)) * s_ * .40; p2, n2_ = skin_at(z + o[2], np.arctan2((p + o)[0], (p + o)[1] - yc(z + o[2]))); nn_ = unit(n2_ * .75 + n * .25 + sd * g_.normal() * .10 + f * g_.normal() * .10); c_ = p2 + nn_ * ht * .28; r0 = s_ * g_.uniform(.46, .60); R_ = np.stack([unit(np.cross(nn_, f)), nn_, unit(np.cross(unit(np.cross(nn_, f)), nn_))], 1); R_ = R_ @ rot(0, g_.uniform(0, 180), 0)
-        BL.append((p2, nn_, r0)); b.ell(bone_(z), c_, [r0, ht * .72, r0 * g_.uniform(.72, .95)], .008, R_)
+        BL.append((p2, nn_, r0)); b.ell(bone_(z), c_, [r0 * .92, ht * .90, r0 * g_.uniform(.72, .95)], .008, R_)
     PL.append(dict(p=p, n=n, f=f, sd=sd, s=s_, h=ht, z=z, bone=bone_(z), g=g_, blobs=BL))
 K.freeze(); FULL = K.base
 for p, d, l, bn in CLAW: K.hard2([p - d * .012 + V(0, .003, 0), p + d * .024 + V(0, .012, 0), p + d * .056 + V(0, .000, 0), p + d * .074 - V(0, .022, 0)], [.0165, .0155, .0095, .0012], 'claw', bn, n=9, seg=8)
 # the tongue: out to the left, tasting the air
-T0 = h(0, -.048, .250); TC = catmull([T0, T0 + V(.004, -.004, .06), T0 + V(.014, -.022, .115), T0 + V(.028, -.052, .160)], 16); TW = np.linspace(.0085, .0058, 16)
+T0 = h(0, -.048, .250); TC = catmull([T0, T0 + V(.004, -.004, .045), T0 + V(.012, -.018, .085), T0 + V(.022, -.040, .115)], 16); TW = np.linspace(.0044, .0030, 16)
 for q in (-1, 1):      # thin, dark and flat; it splits along its own middle, so both tips are one piece with it
-    e0 = TC[-1]; dr = unit(TC[-1] - TC[-3]); tip = catmull([e0, e0 + dr * .035 + V(.012 * q, 0, 0), e0 + dr * .062 + V(.036 * q, .000, 0), e0 + dr * .078 + V(.066 * q, .016, 0)], 14)[1:]; t = np.linspace(0, 1, 13)
-    IN = np.vstack([TC, tip]); OUT = np.vstack([TC + V(1, 0, 0) * (q * TW)[:, None], tip + (V(q * .8, .1, -.6) * .0058) * ((1 - t) ** .8)[:, None]]); MID = (IN + OUT) / 2 + V(0, .0014, 0); ex.sheet('tongue', np.stack([IN, MID, OUT]), 'jaw', n=V(0, 1, .2), soft=.3)
-yy, xx = np.mgrid[0:128, 0:32] / V(127., 31.)[:, None, None]; c = ramp2(['#4a2468', '#34184e', '#22102f', '#180a24'], 1 - yy) * (1 + .5 * np.exp(-((xx - .5) / .2) ** 2))[..., None]; ex.picture('tongue', c.clip(0, 1), c * .04, rough=.30)
+    e0 = TC[-1]; dr = unit(TC[-1] - TC[-3]); tip = catmull([e0, e0 + dr * .026 + V(.009 * q, 0, 0), e0 + dr * .046 + V(.026 * q, .000, 0), e0 + dr * .058 + V(.046 * q, .016, 0)], 14)[1:]; t = np.linspace(0, 1, 13)
+    IN = np.vstack([TC, tip]); OUT = np.vstack([TC + V(1, 0, 0) * (q * TW)[:, None], tip + (V(q * .8, .1, -.6) * .0030) * ((1 - t) ** .8)[:, None]]); MID = (IN + OUT) / 2 + V(0, .0014, 0); ex.sheet('tongue', np.stack([IN, MID, OUT][::q]), 'jaw', n=V(0, 1, .2), soft=.3)
+yy, xx = np.mgrid[0:128, 0:32] / V(127., 31.)[:, None, None]; c = ramp2(['#6a3a94', '#54287a', '#3e1a5c', '#2a1040'], 1 - yy) * (1 + .5 * np.exp(-((xx - .5) / .2) ** 2))[..., None]; ex.picture('tongue', c.clip(0, 1), c * .04, rough=.30)
 # ------------------------------------------------------------------ on the plates: moss that joins them, two crooked trees, reeds
 Y_ = V(0, 1, 0)
 def top(p0, d=V(0, 1, 0), far=.35):
@@ -88,8 +88,8 @@ def top(p0, d=V(0, 1, 0), far=.35):
 LAMP = V(.05, 1.02, .86)
 def lamp_(P): return np.exp(-(np.linalg.norm((P - LAMP) * V(1, .75, .9), axis=1) / .42) ** 2)
 hgt = lambda P: field(TRUNK, P)      # how far a point stands above the old skin: 0 = water between the plates
-down(K, 'moss', (-.45, .20, -2.05), (.45, 1.0, 1.10), lambda P, N: (hgt(P) > .020) & (N[:, 1] > .25) & (noise3(P, 9., 2) > .40), lambda P, N: N * .1 - Y_ * .55 + (P - V(0, .5, 0)) * V(1, 0, 0) * 1.6 + V(0, 0, -.35), lambda P, N: .046 + .03 * noise3(P, 6., 2), lambda P, N: .030 + .012 * (P[:, 2] < -.8), lambda P, N: np.array([bone_(z) for z in P[:, 2]]), lambda P, N: np.clip(.4 + 1.6 * noise3(P, 7., 2) + 2.6 * lamp_(P), 0, 3), lift=.24, width=.46, m=3, sway=.9, half=False)
-downpic(K, 'moss', (('#38501c', '#6f8a2e'), ('#4a6420', '#8ea83a'), ('#5c7626', '#b2c84a'), ('#8a8c28', '#ecdf6a')), hairs=20)
+down(K, 'moss', (-.45, .20, -2.05), (.45, 1.0, 1.10), lambda P, N: (hgt(P) > .020) & (N[:, 1] > .25) & (noise3(P, 9., 2) > .50), lambda P, N: N * .1 - Y_ * .55 + (P - V(0, .5, 0)) * V(1, 0, 0) * 1.6 + V(0, 0, -.35), lambda P, N: .046 + .03 * noise3(P, 6., 2), lambda P, N: .030 + .012 * (P[:, 2] < -.8), lambda P, N: np.array([bone_(z) for z in P[:, 2]]), lambda P, N: np.clip(.4 + 1.6 * noise3(P, 7., 2) + 2.6 * lamp_(P), 0, 3), lift=.24, width=.40, m=3, sway=.9, half=False)
+downpic(K, 'moss', (('#2e3c1a', '#5a6e2c'), ('#3c4e1e', '#70843a'), ('#4c5e24', '#8c9c48'), ('#6e6e26', '#c8bc5a')), hairs=20)
 S = 1024; yy, xx = np.mgrid[0:S, 0:S] / (S - 1.); vv = 1 - yy
 def strokes(L, C0, A0):
     """L: (points in the picture, half width at the root and the tip, colour)"""
@@ -145,9 +145,9 @@ for k_, (r_, al) in enumerate(((.26, .55),)): ex.sheet('halo', np.stack([np.stac
 # ------------------------------------------------------------------ the tide of mist: low violet falls of fog out of the gaps, torn below, flowing on along the ground behind it
 S = 768; v_ = 1 - np.mgrid[0:S, 0:S][0] / (S - 1.); u_ = np.mgrid[0:S, 0:S][1] / (S - 1.)
 for i in range(3):
-    w0 = n2(u_ * 1.4, v_ * 2.0, 1., 3, 80 + i * 5) - .5; w1 = n2(u_ * 3.4, v_ * 5., 1., 3, 60 + i * 5) - .5; x = (u_ - .5) * 2 + (.80 * w0 + .34 * w1) * smooth(0, .35, v_); st = n2(x * 3.0 + 1.2 * w1, v_ * 2.2, 1., 4, 90 + i * 3); bl = n2(u_ * 3 + w0, v_ * 6. + w1, 1., 4, 20 + i)
-    a = np.exp(-(np.abs(x) / (.40 + .24 * v_)) ** 2.2) * smooth(1.0, .45, v_ + .70 * (bl - .5) + .3 * (st - .5)) * lerp(.95, .15 + 1.6 * st, smooth(.0, .35, v_)) * smooth(0, .14, v_) * .86; a = a * smooth(0, .16, u_) * smooth(1, .84, u_) * smooth(1., .90, v_)
-    c = ramp2(['#4a2e86', '#6a48b0', '#8c68cc', '#a98ae0', '#c2aaee', '#cdbcf2'], .05 + v_ * .75 + .9 * (st - .5) + .3 * (bl - .5)); ex.picture(f'tide{i}', c, c * (.16 + .16 * st)[..., None], np.clip(a, 0, .74), rough=1.)
+    w0 = n2(u_ * 1.4, v_ * 2.0, 1., 3, 80 + i * 5) - .5; w1 = n2(u_ * 3.4, v_ * 5., 1., 3, 60 + i * 5) - .5; x = (u_ - .5) * 2 + (.80 * w0 + .34 * w1) * smooth(0, .35, v_); st = n2(x * 1.7 + 1.5 * w1, v_ * 3.0 + w0, 1., 4, 90 + i * 3); bl = n2(u_ * 3 + w0, v_ * 6. + w1, 1., 4, 20 + i)
+    a = np.exp(-(np.abs(x) / (.34 + .34 * v_)) ** 2.) * smooth(1.0, .45, v_ + .70 * (bl - .5) + .3 * (st - .5)) * lerp(.85, -.10 + 1.7 * st, smooth(.0, .30, v_)).clip(0) * smooth(0, .14, v_) * .86; a = a * smooth(0, .16, u_) * smooth(1, .84, u_) * smooth(1., .90, v_)
+    c = ramp2(['#6c569c', '#8672b0', '#a392c8', '#beb0da', '#d4cae8', '#e0daee'], .05 + v_ * .75 + .9 * (st - .5) + .3 * (bl - .5)); ex.picture(f'tide{i}', c, c * (.10 + .12 * st)[..., None], np.clip(a * .86, 0, .62), rough=1.)
 def fall(z, sg, w, a0, run, name, off=.030, out=.16, ph=0.):
     """from the water between two plates over the flank, off the belly, down to the ground and away behind"""
     n_, m_ = 7, 24; G = np.zeros((n_, m_, 3)); W = []
@@ -168,18 +168,18 @@ def _skin(P, N):
     for k, sz in enumerate((.0125, .0185, .0250, .0360)):
         on = siz == k
         if on.any(): a_, b_ = pebbles(P * (V(1, 1, .8) if k == 2 else V(1, 1, 1)), sz, 3 + k, on); pt[on], po[on] = a_[on], b_[on]
-    up = np.clip(.50 + .46 * N[:, 1] + .22 * big + .14 * mid + .30 * (po - .5), 0, 1); c = ramp(['#f0dc92', '#e2c25e', '#c8963e', '#a2683a', '#80503a', '#6a4640'], up)
-    row = np.abs(((P[:, 2] * 5.0 + .35 * big) % 1) - .5) * 2; bd = smooth(.55, .85, row + .5 * (po - .5)) * smooth(-.35, .1, N[:, 1] + .3) * (1 - hd); c = mix(c, X('#5a3a72'), .55 * bd)      # violet dusk in bands across it
-    ph_ = (P[:, 2] * 15.0 + .5) % 1 - .5; an_ = np.arctan2(A[:, 0], P[:, 1] - .45); qh = ((an_ * 3.4 + .5 * (np.floor(P[:, 2] * 15. + .5) % 2)) % 1) - .5; oc = smooth(.34, .22, np.hypot(ph_, qh * 1.1) + .22 * (po - .5)) * (1 - bd) * (1 - hd) * smooth(-.5, 0., N[:, 1] + .25); c = mix(c, X('#f6d84e'), .72 * oc)      # rows of sulphur beads, as real monitors wear them
-    c = c * (.40 + .62 * pt + .34 * (po - .5))[:, None]; c = mix(c, X('#3a2450'), .42 * (1 - pt) * smooth(.2, .8, up)); hm = .0060 * smooth(0, 1, pt) * np.array([.55, .8, 1., 1.25])[siz] + .0008 * fine; wet = smooth(.30, .12, P[:, 1] + .10 * mid) + smooth(-.2, -.7, N[:, 1]); ro = np.clip(.80 - .46 * np.clip(wet, 0, 1), .30, 1); em = np.zeros((n, 3))
+    up = np.clip(.50 + .46 * N[:, 1] + .22 * big + .14 * mid + .30 * (po - .5), 0, 1); c = ramp(['#ead9a0', '#d4b468', '#b08a4a', '#8c6440', '#74503c', '#604438'], up)
+    row = np.abs(((P[:, 2] * 5.0 + .35 * big) % 1) - .5) * 2; bd = smooth(.55, .85, row + .5 * (po - .5)) * smooth(-.35, .1, N[:, 1] + .3) * (1 - hd); c = mix(c, X('#54385e'), .45 * bd)      # violet dusk in bands across it
+    ph_ = (P[:, 2] * 15.0 + .5) % 1 - .5; an_ = np.arctan2(A[:, 0], P[:, 1] - .45); qh = ((an_ * 3.4 + .5 * (np.floor(P[:, 2] * 15. + .5) % 2)) % 1) - .5; oc = smooth(.34, .22, np.hypot(ph_, qh * 1.1) + .22 * (po - .5)) * (1 - bd) * (1 - hd) * smooth(-.5, 0., N[:, 1] + .25); c = mix(c, X('#e0bc58'), .55 * oc * (1 - .8 * smooth(.28, .36, A[:, 0]) * (P[:, 1] < .55)))      # rows of sulphur beads, as real monitors wear them
+    c = c * (.40 + .62 * pt + .34 * (po - .5))[:, None]; c = mix(c, X('#2e2036'), .42 * (1 - pt) * smooth(.2, .8, up)); hm = .0060 * smooth(0, 1, pt) * np.array([.55, .8, 1., 1.25])[siz] + .0008 * fine; wet = smooth(.30, .12, P[:, 1] + .10 * mid) + smooth(-.2, -.7, N[:, 1]); ro = np.clip(.80 - .34 * np.clip(wet, 0, 1), .30, 1); em = np.zeros((n, 3))
     zone = smooth(1.14, 1.04, P[:, 2]) * smooth(-2.02, -1.90, P[:, 2]); D = np.min([np.linalg.norm(P - I['p'], axis=1) / I['s'] for I in PL], axis=0); lt = lamp_(P)
     pl = smooth(.008, .020, hg) * zone * (~leg) * smooth(1.6, 1.25, D); edge = smooth(.003, .012, hg) * smooth(.034, .020, hg) * zone * (~leg) * smooth(1.6, 1.25, D); ck = np.abs(noise3(P * V(1, .5, 1), 26., 3) - .5) * 2; ck = smooth(.09, .0, ck)      # plates: old horn with broken, wet dark edges
-    pc = ramp(['#4a3438', '#7a5440', '#a5743e', '#c89a4a'], np.clip(.25 + 9 * (hg - .01) + .5 * mid + .3 * (po - .5), 0, 1)) * (.62 + .42 * pt)[:, None]; pc = mix(pc, X('#24162e'), .8 * ck); c = mix(c, pc, .85 * pl); hm = hm - .006 * ck * pl; ms = smooth(.36, .52, noise3(P, 9., 2) + .35 * (N[:, 1] - .5) + .12 * fine + 1.2 * np.clip(hg - .02, 0, .1)) * pl * smooth(.0, .4, N[:, 1]); mc = ramp(['#364c1c', '#5a7426', '#8ea43a', '#dcd45a'], np.clip(.35 + 1.1 * mid + .5 * fine + .9 * lt, 0, 1)); c = mix(c, mc, .92 * ms); hm = hm * (1 - .6 * ms) + .003 * fine * ms; ro = lerp(ro, .95, ms)
+    pc = ramp(['#4a3438', '#7a5440', '#a5743e', '#c89a4a'], np.clip(.25 + 9 * (hg - .01) + .5 * mid + .3 * (po - .5), 0, 1)) * (.62 + .42 * pt)[:, None]; pc = mix(pc, X('#24162e'), .8 * ck); c = mix(c, pc, .85 * pl); hm = hm - .006 * ck * pl; ms = smooth(.48, .60, noise3(P, 9., 2) + .35 * (N[:, 1] - .5) + .12 * fine + 1.2 * np.clip(hg - .02, 0, .1)) * pl * smooth(.0, .4, N[:, 1]); mc = ramp(['#2c3a1a', '#4a5c26', '#728238', '#b4ac4c'], np.clip(.35 + 1.1 * mid + .5 * fine + .9 * lt, 0, 1)); c = mix(c, mc, .92 * ms); hm = hm * (1 - .6 * ms) + .003 * fine * ms; ro = lerp(ro, .95, ms)
     cr = smooth(.30, .75, N[:, 1] * .5 + .5) * smooth(1.45, 1.05, D + .5 * mid + .5 * (noise3(P * V(1, .3, 1), 20., 2) - .5)) * smooth(.05, .25, N[:, 1] + .2) * (1 - pl) * (~leg)      # moss creeping down from the plates
     bk = smooth(.012, .004, hg) * smooth(.10, .42, N[:, 1] + .25 * mid) * smooth(1.50, 1.22, D) * zone * (~leg)      # the water that lies between them, dark violet, with the evening sky in it
-    c = mix(c, mc, .75 * cr * (1 - bk)); ro = lerp(ro, .95, .7 * cr * (1 - bk)); rp = noise3(P * V(1, 1, .35), 16., 3); sk = smooth(.50, .66, rp); w = mix(np.tile(X('#24124a'), (n, 1)), X('#5a3a9a'), smooth(.36, .54, rp)); w = mix(w, X('#c6b4f6'), .72 * sk); w = mix(w, X('#ffe25a'), np.clip(1.3 * lt * smooth(.42, .58, rp), 0, .95)); c = mix(c, w, bk); hm = hm * (1 - bk) + .0009 * rp * bk; ro = lerp(ro, .16, bk)
-    em = em + w * (bk * (.10 + .18 * sk))[:, None] + X('#e8cc3a') * (.42 * lt * (.35 * ms + .25 * pl + .5 * bk * sk + .10))[:, None]
-    fc = ramp(['#f0dc96', '#dcb85a', '#b98a42', '#94643c', '#7a5242'], np.clip(.42 + .34 * N[:, 1] + 1.2 * (y + .02) + .24 * big + .12 * mid + .25 * (po - .5), 0, 1)); fc = mix(fc, X('#f2d24e'), .60 * smooth(.78, .90, po)); fc = mix(fc, X('#5a3a72'), .50 * smooth(.62, .85, np.abs(((z * 5.5 + .5 * big) % 1) - .5) * 2) * smooth(-.02, .05, y)); fc = fc * (.46 + .56 * pt + .30 * (po - .5))[:, None]; fc = mix(fc, X('#3a2450'), .35 * (1 - pt)); c = mix(c, fc, hd); st = np.exp(-((y - .018 + .42 * (.05 - z)) / .011) ** 2) * smooth(.06, .0, z) * smooth(-.17, -.12, z) * (x > .05); c = mix(c, X('#2c2a1c'), .7 * st * hd)
+    c = mix(c, mc, .75 * cr * (1 - bk)); ro = lerp(ro, .95, .7 * cr * (1 - bk)); rp = noise3(P * V(1, 1, .35), 16., 3); sk = smooth(.60, .72, rp); w = mix(np.tile(X('#24124a'), (n, 1)), X('#5a3a9a'), smooth(.36, .54, rp)); w = mix(w, X('#b4a4ee'), .70 * sk); w = mix(w, X('#ffe25a'), np.clip(1.1 * lt * smooth(.55, .68, rp), 0, .8)); c = mix(c, w, bk); hm = hm * (1 - bk) + .0009 * rp * bk; ro = lerp(ro, .16, bk)
+    em = em + w * (bk * (.10 + .18 * sk))[:, None] + X('#e8cc3a') * (.20 * lt * (.35 * ms + .25 * pl + .5 * bk * sk + .10))[:, None]
+    fc = ramp(['#f0dc96', '#dcb85a', '#b98a42', '#94643c', '#7a5242'], np.clip(.42 + .34 * N[:, 1] + 1.2 * (y + .02) + .24 * big + .12 * mid + .25 * (po - .5), 0, 1)); fc = mix(fc, X('#e2c060'), .45 * smooth(.78, .90, po)); fc = mix(fc, X('#5a3a72'), .50 * smooth(.62, .85, np.abs(((z * 5.5 + .5 * big) % 1) - .5) * 2) * smooth(-.02, .05, y)); fc = fc * (.46 + .56 * pt + .30 * (po - .5))[:, None]; fc = mix(fc, X('#3a2450'), .35 * (1 - pt)); c = mix(c, fc, hd); st = np.exp(-((y - .018 + .42 * (.05 - z)) / .011) ** 2) * smooth(.06, .0, z) * smooth(-.17, -.12, z) * (x > .05); c = mix(c, X('#2c2a1c'), .7 * st * hd)
     my = -.0460 + np.tan(rad(8)) * (z - .165); mo = np.exp(-((y - my) / .0050) ** 2) * smooth(-.075, -.05, z) * hd; c = c * (1 - .72 * mo)[:, None]; hm = hm - .003 * mo; lb = smooth(.026, .018, np.abs(y - my)) * smooth(-.06, -.03, z) * hd; sc = np.abs(((z * 1.0 + .3 * x) / .021) % 1 - .5) * 2; c = c * (1 - .28 * lb * smooth(.80, .98, sc))[:, None]; hm = hm - .0012 * lb * smooth(.80, .98, sc)
     nd = np.linalg.norm((q - V(.046, .034, .310)) / V(.016, .013, .019), axis=1); c = c * (1 - .80 * smooth(1.15, .75, nd))[:, None]
     ey = K.ball_; r2 = np.linalg.norm(A - ey['c'], axis=1) / ey['z']; c = mix(c, c * V(.62, .56, .60), smooth(2.2, 1.2, r2) * .55); fo_ = np.exp(-(((r2 - 1.95 + .1 * np.sin(np.arctan2(y - .02, z - .06) * 5)) / .09) ** 2)) + np.exp(-(((r2 - 2.35) / .08) ** 2)); hm = hm - .0014 * fo_ * hd; c = c * (1 - .28 * np.clip(fo_, 0, 1) * hd)[:, None]
@@ -188,7 +188,7 @@ def _skin(P, N):
     return c, hm, ro, em
 K._skin = _skin
 # ------------------------------------------------------------------ on its way: the body bends as it walks, the head turned to you
-K.pose = dict(root=[0, .10, 0], spine=[0, .08, 0], chest=[0, .10, 0], neck=[-.06, .12, 0], neck1=[-.02, .14, 0], head=[.10, .16, -.05], jaw=[.0, 0, 0], faR=[0, .26, 0], faL=[0, .22, 0], baR=[0, -.20, 0], baL=[0, -.16, 0], tail0=[0, -.30, 0], tail1=[0, -.48, 0], tail2=[0, -.54, 0], tail3=[0, -.46, 0], tail4=[0, -.10, 0], tail5=[0, .50, 0])
+K.pose = dict(root=[0, .10, 0], spine=[0, .05, 0], chest=[0, -.02, 0], neck=[-.06, -.02, 0], neck1=[-.02, .0, 0], head=[.10, .06, -.05], jaw=[.0, 0, 0], faR=[0, .26, 0], faL=[0, .22, 0], baR=[0, -.20, 0], baL=[0, -.16, 0], tail0=[0, -.22, 0], tail1=[0, -.36, 0], tail2=[0, -.44, 0], tail3=[0, -.46, 0], tail4=[0, -.40, 0], tail5=[0, -.30, 0])
 K.vanes(); ex.done()
 from wonder import wonder
 wonder(K, shed=[K.m_region(0, (.30, .35, .0), (.40, .40, .80))], into='mist', trace='none', power=tuple(LP), reach=.35, colors=['#7a4bb0', '#e0d23a', '#c9e85a'])

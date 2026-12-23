@@ -48,7 +48,7 @@ HT = [h(.0, .475, -.10), h(.03, .640, -.13), h(.10, .815, -.20), h(.22, .940, -.
 K.freeze(); ARR = b.arrays(); B('orbhat', 'head', HT[0])
 C = Cloth(K); AMB, MAG = X_('#ffb52e'), X_('#d84a9c'); FL = K.r
 # ============================================================ fur: a dense soft coat of see-through brushes
-BR_ = dict(coat=('#4a2c20', '#6e4934', '#9c6e4c'), flank=('#4a2a2e', '#6c4440', '#99655c'), crown=('#4a2c30', '#5f3c3e', '#80564e'), face=('#8a6244', '#a67c58', '#c09468'), cream=('#c8a27c', '#d4b088', '#e6cba4'), tail=('#3a1c34', '#6d2f6b', '#d88aa0'))
+BR_ = dict(coat=('#4a2c20', '#6e4934', '#9c6e4c'), flank=('#4a2a2e', '#6c4440', '#99655c'), crown=('#4a2c26', '#664238', '#8c6050'), face=('#7a5238', '#966c4c', '#b48a62'), cream=('#c8a27c', '#d4b088', '#e6cba4'), tail=('#3a1c34', '#6d2f6b', '#d88aa0'))
 cells = {}; tone_ = lambda h_, k: '#%02x%02x%02x' % tuple(int(np.clip(int(h_[i:i + 2], 16) * k_, 0, 255)) for i, k_ in zip((1, 3, 5), k))
 for i, (k_, q_) in enumerate(BR_.items()):
     for j in range(2): cells[f'{k_}{j}'] = (i / 6, j / 2, (i + 1) / 6, (j + 1) / 2, p_locks(*[tone_(h_, ((1., 1., 1.), (.86, .82, .80))[j]) for h_ in q_], seed=3 + i * 5 + j, n=15 if k_ != 'face' else 19, var=.22, broad=1.15, cut=.62 if k_ == 'tail' else .28))
@@ -65,14 +65,14 @@ def rule(P, n):
     hn = np.min([seg_d(P, AJ[2], q_)[1] for q_ in TIPS[:5]], 0); L = np.where(hn < .034, 0, L)
     tt, dt = seg_d(P, LJ[0], LJ[1]); ts, ds = seg_d(P, LJ[1], LJ[2]); tf, df = seg_d(P, LJ[2], LJ[3] + V(0, 0, .10)); shin = (ds < .060) & (ds < dt) & (y < .27); d = np.where(shin[:, None], unit(LJ[2] - LJ[1]) + V(0, 0, -.2), d); L = np.where(shin, .055 * (1.05 - .5 * ts), L); w = np.where(shin, .021, w); key = np.where(shin, 'flank', key); L = np.where((y < .075) | (np.linalg.norm(P - (LJ[3] + V(0, 0, .06)), axis=1) < .11), 0, L)
     # head: short round the eyes, longer to the back, a ruff at the cheeks
-    rad = np.c_[np.abs(q[:, 0]) - .06, q[:, 1] + .02, np.zeros(N_)]; dh = unit3(rad) * smooth(.35, .05, np.abs(q[:, 2] - .15))[:, None] * .7 + V(0, -.12, -1.); eye = np.c_[np.abs(q[:, 0]), q[:, 1:]] - EC; ne = smooth(1.75, 1.15, r); dh = dh * (1 - ne)[:, None] + (unit3(eye) + V(0, 0, -.55)) * ne[:, None]; muz = np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(0, -.165, .24)) / V(.13, .085, .13), axis=1); dh = np.where((muz < 1.5)[:, None], np.c_[q[:, 0] * 2.4, -.35 + q[:, 1] * 0, np.full(N_, -1.)], dh); LH = np.interp(r, [1.08, 1.25, 1.7, 2.4, 3.2], [.030, .040, .060, .090, .100]); cheek = smooth(.12, -.12, q[:, 1]) * smooth(.12, -.06, q[:, 2]) * smooth(.16, .26, np.abs(q[:, 0])); LH = LH * (1 + .45 * cheek); LH = np.where(muz < 1.45, .020, LH); LH = np.where((r < 1.09) & (((np.c_[np.abs(q[:, 0]), q[:, 1:]] - EC) @ EL) / ER > .15), 0, np.maximum(LH, .030)); LH = np.where((r < 1.42) & (q[:, 1] < -.03) & (q[:, 2] > .08) & (np.abs(q[:, 0]) < .20), 0, LH); LH = np.where((muz < 1.02) & (q[:, 2] > .20), 0, LH); LH = np.where((q[:, 1] > .24) & (np.hypot(q[:, 0], q[:, 2] + .10) < .16), LH * 1.1, LH)
-    kh = np.where(q[:, 1] > .23 + .13 * vs, 'crown', np.where((q[:, 2] > -.02 + .06 * vs) & (r < 1.55 + .85 * vs), 'face', np.where(cheek > .35, 'cream', 'coat'))); kh = np.where((r < 1.55) & (kh == 'cream'), 'face', kh); kh = np.where(muz < 1.15, 'cream', kh)
+    rad = np.c_[np.abs(q[:, 0]) - .06, q[:, 1] + .02, np.zeros(N_)]; dh = unit3(rad) * smooth(.35, .05, np.abs(q[:, 2] - .15))[:, None] * .7 + V(0, -.12, -1.); eye = np.c_[np.abs(q[:, 0]), q[:, 1:]] - EC; ne = smooth(1.75, 1.15, r); dh = dh * (1 - ne)[:, None] + (unit3(eye) + V(0, 0, -.55)) * ne[:, None]; muz = np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(0, -.165, .24)) / V(.13, .085, .13), axis=1); dh = np.where((muz < 1.5)[:, None], np.c_[q[:, 0] * 2.4, -.35 + q[:, 1] * 0, np.full(N_, -1.)], dh); LH = np.interp(r, [1.08, 1.25, 1.7, 2.4, 3.2], [.030, .040, .060, .090, .100]); cheek = smooth(.12, -.12, q[:, 1]) * smooth(.12, -.06, q[:, 2]) * smooth(.16, .26, np.abs(q[:, 0])); LH = LH * (1 + .45 * cheek); LH = np.where(muz < 1.45, .020, LH); LH = np.where((r < 1.09) & (((np.c_[np.abs(q[:, 0]), q[:, 1:]] - EC) @ EL) / ER > .50), 0, np.maximum(LH, .030)); LH = np.where((r < 1.42) & (q[:, 1] < -.03) & (q[:, 2] > .08) & (np.abs(q[:, 0]) < .20), 0, LH); LH = np.where((muz < 1.02) & (q[:, 2] > .20), 0, LH); LH = np.where((q[:, 1] > .24) & (np.hypot(q[:, 0], q[:, 2] + .10) < .16), LH * 1.1, LH)
+    kh = np.where(q[:, 1] > .31 + .08 * vs, 'crown', np.where((q[:, 2] > -.02 + .06 * vs) & (r < 1.85 + .40 * vs), 'face', np.where(cheek > .35 + .3 * vs, 'face', 'coat'))); kh = np.where((r < 1.55) & (kh == 'cream'), 'face', kh); kh = np.where(muz < 1.15, 'cream', kh)
     L = np.where(hd, LH, L); d = np.where(hd[:, None], dh, d); key = np.where(hd, kh, key); w = np.where(hd, np.clip(LH * .42, .0170, .032), w); lift = np.where(hd, .05 + .16 * cheek + .05 * smooth(1.4, 2.2, r), lift)
     j_ = np.where(hd & (muz > 1.2), 1., 0.); L = L * (1 + j_ * FL.uniform(-.30, .32, N_)); d = d + FL.normal(0, .20, (N_, 3)) * j_[:, None]; w = w * (1 + j_ * FL.uniform(-.25, .20, N_)); lift = lift + j_ * FL.uniform(0, .07, N_)
     # the tail is bare up to its brush
     ti, dti = cKDTree(TV).query(P)[::-1]; onT = (dti < .050) & (y < .16) & ((P[:, 2] < -.20) | (y < -.02)); TT_ = unit3(np.gradient(TV, axis=0)); L = np.where(onT, np.interp(ti, [0, 3, 12, 15, 24], [.05, .022, .022, .080, .115]), L); w = np.where(onT, np.interp(ti, [0, 13, 18], [.017, .014, .024]), w); d = np.where(onT[:, None], TT_[ti], d); key = np.where(onT, 'tail', key); lift = np.where(onT, np.interp(ti, [0, 13, 18], [.08, .08, .40]), lift)
     return dict(L=L, w=w, d=d, lift=lift, key=np.array([k_.strip() + str(int(z_ > .5)) for k_, z_ in zip(key, FL.random(N_))]))
-FP = coatof(K, C, ARR, fsize, rule, order=lambda P: np.where(ishead(P), 10 + P[:, 2], P[:, 1]))
+FP = coatof(K, C, ARR, fsize, rule, base=.0085, order=lambda P: np.where(ishead(P), 10 + P[:, 2], P[:, 1]))
 # ears: thin skin with light behind it, a fold at the root, down on the back
 def p_ear(t, x):
     u = 2 * x - 1; n1 = nz(t, x, 5, 5, 71); c = R3(['#5a2238', '#a84a58', '#e08a68', '#ffc08a'], 1.15 * np.exp(-((u / .75) ** 2 + ((t - .55) / .42) ** 2)) + .18 * (n1 - .5)); ve = np.zeros(t.shape)
@@ -115,7 +115,8 @@ def great(bb):
     bb.slab('x', WR - V(.005, .05, 0), PALM - UP * .05, .036, .074, NRM, .52, .03); bb.slab('x', PALM - UP * .06, PALM + UP * .045, .082, .092, NRM, .44, .03)
     for a, l, r in FA:
         f = -XH * np.sin(D2R(a)) * -1 + UP * np.cos(D2R(a)); f = unit(f); o = PALM + f * .060 + (UP * -.055 if a < -50 else 0); m = o + f * l * .50 + NRM * .030; t = o + f * l + NRM * .055 * (1 if a > -50 else .6); bb.cap('x', o, m, r * .92, r * .74, .022); bb.cap('x', m, t, r * .74, r * .64, .012); bb.slab('x', t - f * .020, t + f * .008, r * .86, r * .80, NRM, .72, .034); FT.append(t)
-gv, gf, gF = solid(great, .012, 2600); HB = PALM + UP * .13; HZ = .43
+gv, gf, gF = solid(great, .012, 5600); gf = gf[gv[gf].mean(1)[:, 0] > 0]; u_ix, gf = np.unique(gf, return_inverse=True); gv, gf = gv[u_ix], gf.reshape(-1, 3);   # one hand only, the mirror adds the other
+HB = PALM + UP * .13; HZ = .43
 def p_hand(t, x):  # seen flat, as the hand is looked at; how deep inside the hand we are is measured on the shape itself
     u, v = (2 * x - 1) * HZ, (1 - 2 * t) * HZ; P = HB + XH * u.reshape(-1, 1) + UP * v.reshape(-1, 1); dp = np.full(len(P), 9.)
     for z in np.linspace(-.05, .09, 9): dp = np.minimum(dp, gF(P + NRM * z))
@@ -123,12 +124,12 @@ def p_hand(t, x):  # seen flat, as the hand is looked at; how deep inside the ha
     for q in FT: tip = np.maximum(tip, np.exp(-((u - (q - HB) @ XH) ** 2 + (v - (q - HB) @ UP) ** 2) / .042 ** 2))
     th = np.zeros(u.shape)   # threads of light that run from the wrist into every finger
     for (a, l, r), q in zip(FA, FT):
-        A0 = np.array([(WR - HB) @ XH, (WR - HB) @ UP]); C1 = np.array([(PALM - HB) @ XH, (PALM - HB) @ UP]); E1 = np.array([(q - HB) @ XH, (q - HB) @ UP]); cv = catmull(np.array([[*A0, 0], [*lerp(A0, C1, .8), 0], [*lerp(C1, E1, .3), 0], [*E1, 0]]), 60)[:, :2]; D, _ = cKDTree(cv).query(np.c_[u.ravel(), v.ravel()]); th = np.maximum(th, np.exp(-(D.reshape(u.shape) / .0036) ** 2))
+        A0 = np.array([(WR - HB) @ XH, (WR - HB) @ UP]); C1 = np.array([(PALM - HB) @ XH, (PALM - HB) @ UP]); E1 = np.array([(q - HB) @ XH, (q - HB) @ UP]); cv = catmull(np.array([[*A0, 0], [*lerp(A0, C1, .8), 0], [*lerp(C1, E1, .3), 0], [*E1, 0]]), 500)[:, :2]; D, _ = cKDTree(cv).query(np.c_[u.ravel(), v.ravel()]); th = np.maximum(th, np.exp(-(D.reshape(u.shape) / .0036) ** 2))
     pc = np.array([(PALM - HB) @ XH, (PALM - HB) @ UP]); pu, pv = u - pc[0], v - pc[1]; pl = np.zeros(u.shape)   # fine lines of light in the palm
     for (c0, c1, rr, a0, a1) in ((.075, -.075, .085, 1.65, 3.35), (.02, .130, .125, 3.75, 5.45), (-.01, .100, .125, 3.95, 5.60)): rr_ = np.hypot(pu - c0, pv - c1); an = np.arctan2(pv - c1, pu - c0) % TAU; pl = np.maximum(pl, np.exp(-((rr_ - rr) / .0034) ** 2) * smooth(a0, a0 + .35, an) * smooth(a1, a1 - .35, an))
     # light streams out of the bough through the wrist up to the tips: amber, rose, violet; dense at the edges, clear in the palm
-    wu, wv = (WR - HB) @ XH, (WR - HB) @ UP; rr0 = np.hypot(u - wu, v - wv); an0 = np.arctan2(u - wu, v - wv); go_ = np.clip(rr0 / .66, 0, 1); st1, st2 = nz(rr0 * 1.6 + .1, an0 * .45 + .5, 3, 22, 9), nz(rr0 * 1.6 + .1, an0 * .45 + .5, 5, 60, 10); stm = smooth(.42, .72, .6 * st1 + .4 * st2)
-    clear = np.exp(-((pu / .085) ** 2 + (pv / .080) ** 2) ** 1.5); ed = smooth(.020, .001, d); ol = smooth(.0075, .0035, d); cc = R3(['#ffc878', '#ff9a7a', '#f4509c', '#c23cc6', '#8644dc', '#a860f0'], go_ + .16 * (stm - .5)); cc = mix(cc, X_('#ffc0e4'), np.clip(.85 * ol + .7 * th + .35 * stm * (1 - clear), 0, 1)); cc = mix(cc, X_('#ffe6b0'), np.clip(.95 * tip + .85 * pl + .6 * np.exp(-(rr0 / .12) ** 2), 0, 1)); cc = cc * .74
+    wu, wv = (WR - HB) @ XH, (WR - HB) @ UP; rr0 = np.hypot(u - wu, v - wv); an0 = np.arctan2(u - wu, v - wv); go_ = np.clip(rr0 / .66, 0, 1); st1, st2 = nz(rr0 * 1.6 + .1, an0 * .45 + .5, 3, 22, 9), nz(rr0 * 1.6 + .1, an0 * .45 + .5, 5, 60, 10); stm = lerp(.5, smooth(.42, .72, .6 * st1 + .4 * st2), smooth(.05, .20, rr0))
+    clear = np.exp(-((pu / .085) ** 2 + (pv / .080) ** 2) ** 1.5); ed = smooth(.020, .001, d); ol = smooth(.0100, .0050, d); cc = R3(['#ffc878', '#ff9a7a', '#f4509c', '#c23cc6', '#8644dc', '#a860f0'], go_ + .16 * (stm - .5)); cc = mix(cc, X_('#ff86ca'), np.clip(.85 * ol + .7 * th + .35 * stm * (1 - clear), 0, 1)); cc = mix(cc, X_('#ffd27c'), np.clip(.95 * tip + .85 * pl + .6 * np.exp(-(rr0 / .12) ** 2), 0, 1)); cc = cc * .66
     al = (.09 + .26 * stm) * (1 - .75 * clear) + .30 * ed + .55 * ol + .62 * tip + .50 * th + .75 * pl + .35 * np.exp(-(rr0 / .16) ** 2); al = np.clip(al, 0, .97) * smooth(-HZ + .02, -HZ + .14, v); return cc, al, cc * (.22 + .16 * stm + .52 * ol + .62 * tip + .45 * th + .60 * pl)[..., None]
 C.pic('hand', 768, 768, p_hand, double=False, rough=.6)
 rel = gv - HB; C.mesh('hand', gv, gf, .5 - rel @ UP / HZ / 2, .5 + rel @ XH / HZ / 2, 'orbhandR', mirror=True)
@@ -147,7 +148,7 @@ K.pose = dict(tail1=[0, .75, 0], tail3=[0, .45, 0], chest=[.05, .06, .03], head=
 edge = edge_of_eye(K, _d, ECW, ERW); TT = cKDTree(np.array(TIPS)); MM = [np.array(q) for q in ()]
 def m_eyes(A, N, q, P):  # dark well, then the pale rim of the spectacles
     r = np.linalg.norm(np.c_[np.abs(q[:, 0]), q[:, 1:]] - EC, axis=1) / ER; f = smooth(-.12, .02, q[:, 2]); return smooth(2.2, 1.6, r) * smooth(1.05, 1.14, r) * f * .9, '#b88a62', 0.
-def m_well(A, N, q, P): r = np.linalg.norm(np.c_[np.abs(q[:, 0]), q[:, 1:]] - EC, axis=1) / ER; return smooth(1.10, 1.03, r) * smooth(.12, .30, ((np.c_[np.abs(q[:, 0]), q[:, 1:]] - EC) @ EL) / ER), '#3a1c30', 0.
+def m_well(A, N, q, P): r = np.linalg.norm(np.c_[np.abs(q[:, 0]), q[:, 1:]] - EC, axis=1) / ER; return smooth(1.10, 1.03, r) * smooth(.030, .012, edge(A)[0]) * smooth(.12, .30, ((np.c_[np.abs(q[:, 0]), q[:, 1:]] - EC) @ EL) / ER), '#3a1c30', 0.
 def m_lid(A, N, q, P): d, u = edge(A); w = lerp(.0035, .0080, smooth(-.5, 0, u)) * H; return smooth(1.15, .75, d / w) * lerp(.5, 1., smooth(-.5, 0, u)), '#1c0c1c', 0.
 def m_mouth(A, N, q, P): ml = q[:, 1] + .182 + .30 * np.abs(q[:, 0]); f = smooth(.20, .24, q[:, 2]); a = np.maximum(smooth(.0060, .0025, np.abs(ml)) * smooth(.036, .026, np.abs(q[:, 0])), smooth(.0050, .002, np.abs(q[:, 0])) * smooth(-.19, -.18, q[:, 1]) * smooth(-.13, -.14, q[:, 1])) * f; return a, '#3a1826', 0.
 def m_nose(A, N, q, P): return smooth(1.15, .85, np.linalg.norm((np.c_[np.abs(q[:, 0]) * .8, q[:, 1:]] - NOS) / V(.036, .024, .05), axis=1)), '#a8506a', 0.
@@ -156,7 +157,7 @@ def m_tips(A, N, q, P): d, _ = TT.query(A); return smooth(.060, .012, d), X_('#d
 def m_pads(A, N, q, P): d, _ = TT.query(A); return smooth(.022, .014, d), X_('#f0a868'), .16
 _fk = {}
 def m_fur(A, N, q, P):  # the skin wears the mean colour of the fur that grows on it, so that a missing brush leaves no hole
-    if not _fk: k_ = rule(FP, forge_.grads(ARR, FP))['key']; _fk['c'] = np.array([mix(X_(BR_[z[:-1]][1]), X_(BR_[z[:-1]][2]), .30) * .90 for z in k_]); _fk['t'] = cKDTree(FP)
+    if not _fk: k_ = rule(FP, forge_.grads(ARR, FP))['key']; _fk['c'] = np.array([mix(X_(BR_[z[:-1]][1]), X_(BR_[z[:-1]][2]), .30) * .62 for z in k_]); _fk['t'] = cKDTree(FP)
     D, I = _fk['t'].query(A, k=10); w = np.exp(-(D / .016) ** 2) + 1e-9; c = (_fk['c'][I] * w[..., None]).sum(1) / w.sum(1)[:, None]; return smooth(.040, .024, D[:, 0]), c, 0.
 def m_muzz(A, N, q, P): return smooth(1.2, .7, np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(0, -.17, .24)) / V(.12, .075, .12), axis=1)), '#f6dcb4', 0.
 def m_crown(A, N, q, P): r = np.linalg.norm(np.c_[np.abs(q[:, 0]), q[:, 1:]] - EC, axis=1) / ER; return smooth(.29, .36, q[:, 1]) * .92, '#5f3c3e', 0.

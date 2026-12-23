@@ -72,11 +72,19 @@ for i, s_ in enumerate(gs):
 ex.sheet('glass', G, 'chest', look=V(0, 0, 1))
 S = 512; yy, xx = np.mgrid[0:S, 0:S] / (S - 1.); gx, gy = xx * 2 - 1, 1 - 2 * yy; rr = np.hypot(gx, gy); hl = np.exp(-(((gx + .46 + .22 * gy ** 2) / .055) ** 2)) * smooth(.75, .1, np.abs(gy - .22)) + .5 * np.exp(-(((gx - .52) / .05) ** 2 + ((gy + .35) / .20) ** 2))
 C_ = mix(ramp2(['#2a1a44', '#1a1030'], rr), X('#efe6ff'), np.clip(hl, 0, 1)); ex.picture('glass', C_, C_ * (.35 * hl)[..., None], np.clip(.05 + .50 * smooth(.55, 1.05, rr) + .34 * hl, 0, 1), rough=.35)
-def sinkpic(seed):
-    c, a, e_ = fumepic(['#ffb52e', '#ffd34a', '#e6ee4e', '#a6ea3e', '#7ad838', '#58b43a'], seed=seed, rise=6, tear=0., sx=3., glow=1., side=.32); v = 1 - yy; a = np.clip(a * 1.5, 0, 1) * smooth(0, .06, v) * smooth(1, .90, v); return c, e_ * 1.0, a
-for i in range(3): ex.picture(f'sink{i}', *sinkpic(3. + 11 * i), rough=1.)
-for i, (a0, r0, tw, z_, w) in enumerate(((.3, .090, .85, .205, .070), (2.4, .100, .95, .185, .075), (4.4, .085, .80, .225, .066), (1.4, .060, 1.1, .240, .050), (3.5, .055, 1.0, .255, .045), (5.5, .095, .7, .170, .070))):
-    t = np.linspace(0, 1, 16); y = lerp(.980, 1.395, t); r = r0 * (.18 + 1.0 * np.sin(PI * np.clip(t * .82 + .06, 0, 1)) ** .9); an = a0 + tw * TAU * t; C = np.stack([r * np.cos(an) * 1.15, y, z_ + r * np.sin(an) * .60], 1); ex.ribbon(f'sink{i % 3}', C, np.array([.16, .55, .95, 1., .9, .7]) * w, 'chest', side=V(1, .15, .1), nx=5, m=30, curl=.3, n=V(0, .2, 1), soft=1.)
+# one closed, soft flame: two quiet sheets one behind the other that follow the hollow and nowhere cut the wall, the gold or each other; every edge fades out
+S = 768; yy, xx = np.mgrid[0:S, 0:S] / (S - 1.); gx, vv = xx * 2 - 1, 1 - yy
+from scipy.ndimage import gaussian_filter
+def wall(x, y): z = np.linspace(.36, -.12, 385); f = field(K.base, np.c_[np.full(385, x), np.full(385, y), z]); i = np.nonzero(f < 0)[0]; return z[i[0]] if len(i) else 0.
+for q, (sd, w_, y0, y1, dz) in enumerate(((3., .150, .955, 1.440, .010), (14., .120, .965, 1.400, .028))):
+    G = np.zeros((13, 19, 3)); Zz = np.array([[wall(w_ * a, y) for y in np.linspace(y0, y1, 19)] for a in np.linspace(-1, 1, 13)]); mid = np.median(Zz[4:9, 3:16]); Zz = gaussian_filter(np.minimum(Zz, mid + .05), 1.5)
+    for i, a in enumerate(np.linspace(-1, 1, 13)):
+        for j, y in enumerate(np.linspace(y0, y1, 19)): G[i, j] = (w_ * a, y, Zz[i, j] + dz)
+    ex.sheet(f'sink{q}', G, 'chest', look=V(0, 0, 1), n=V(0, .1, 1), soft=1.)
+    w0 = n2(xx * 2.2, vv * 2.2, 1., 3, sd) - .5; tw = gx + .42 * np.sin(vv * 6.2 + sd) * smooth(.05, .6, vv) + .35 * w0; st = n2(tw * 3.2, vv * 1.7 + w0, 1., 3, sd + 9); fi = n2(tw * 9., vv * 2.6, 1., 3, sd + 4); bd = .62 * st + .38 * fi
+    wd = pch([0, .10, .30, .55, .80, 1.], [.30, .52, .74, .70, .46, .14])(vv); a = smooth(1., .35, np.abs(gx + .10 * np.sin(vv * 5 + sd) * vv) / wd) * smooth(0, .12, vv) * smooth(.98, .62, vv + .10 * w0); a = a * (1. if q == 0 else smooth(.38, .62, bd)); a = a * smooth(1., .86, np.abs(gx))
+    c = ramp2(['#ffb52e', '#ffd34a', '#e6ee4e', '#a6ea3e', '#7ad838', '#58b43a'], vv * .92 + .55 * (bd - .5)); c = c * (.76 + .50 * smooth(.32, .70, bd))[..., None]; ex.picture(f'sink{q}', c.clip(0, 1), (c * (.45 + .55 * smooth(.3, .75, bd))[..., None]).clip(0, 1), np.clip(a, 0, .95), rough=1.)
+S = 512; yy, xx = np.mgrid[0:S, 0:S] / (S - 1.); gx, gy = xx * 2 - 1, 1 - 2 * yy; rr = np.hypot(gx, gy)
 def orb(c, r, name, bone, m=20): a, q = np.linspace(-PI / 2, PI / 2, 14), np.linspace(0, TAU, m + 1); d = np.stack([np.outer(np.cos(a), np.sin(q)), np.outer(np.sin(a), np.ones(m + 1)), np.outer(np.cos(a), np.cos(q))], 2).reshape(-1, 3); ex.mesh(name, V(*c) + d * r * V(1.25, .85, 1), gridf(14, m + 1), np.c_[np.tile(np.linspace(0, 1, m + 1), 14), 1 - np.repeat(np.linspace(0, 1, 14), m + 1)], bone, d, look=d)
 orb(HRT, .058, 'gold', 'chest'); c = ramp2(['#ff9a1e', '#ffc23a', '#ffe88a', '#fffbe0'], (1 - yy) * .9 + .25 * (n2(xx * 5, yy * 4) - .5)); ex.picture('gold', c, c * .95, rough=1., double=False)
 q = np.linspace(-1, 1, 5); ex.sheet('halo', np.stack([np.stack([HRT + V(x * .19, y * .16, .045) for y in q]) for x in q]), 'chest', look=V(0, 0, 1), n=V(0, 0, 1), soft=1.); c = ramp2(['#fff3b4', '#ffd04a', '#ffa42a'], rr); ex.picture('halo', c, c * .9, .80 * np.clip(1 - rr, 0, 1) ** 1.8, rough=1.)

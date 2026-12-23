@@ -3,6 +3,7 @@
 import * as T from '../vendor/three.module.js';
 import { AIR, LAND, airU, U, texture } from './air.js';
 import { DIR } from './wind.js';
+import { Mirror, mirrored } from './mirror.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, k) => a + (b - a) * k, sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, TAU = Math.PI * 2, G = 9.81;
 // length in metres, height in a light breeze, height in a gale, how far off the wind, start
 const SET = [[88, .30, .90, .10, .4], [57, .24, .66, -.34, 1.9], [38, .17, .47, .42, 4.1], [25, .11, .32, -.62, .7], [16.5, .075, .21, .22, 2.6], [10.6, .05, .13, -.2, 5.2], [6.9, .033, .075, .75, 3.3]], N = SET.length;
@@ -68,7 +69,7 @@ ${SURF}
 ${WAVE}
 ${SWASH}
 ${GROUND}
-uniform sampler2D uSea, tFoam; uniform vec4 uLook, uLp[4], uPier; uniform vec3 uLpC; uniform vec2 uWd; uniform float uRainy; uniform vec4 uRip[8]; varying vec2 vQ; varying vec3 vP;
+uniform sampler2D uSea, tFoam; uniform vec4 uLook, uLp[4], uPier; uniform vec3 uLpC; uniform vec2 uWd; uniform float uRainy; uniform vec4 uRip[8]; uniform sampler2D tMir; uniform mat4 uMir; uniform float uMirK; varying vec2 vQ; varying vec3 vP;
 #ifdef SOFT
 varying vec3 vN; varying float vJ;
 #endif
@@ -109,6 +110,7 @@ void main() { vec3 V = cameraPosition - vP; float d = length(V); V /= d; vec2 q 
  // light
  float lit = max(abs(q.x), abs(q.y)) < 1530. ? sunOn(faceAt(q).b) : 1.; vec3 sun = uSunCol * lit * smoothstep(-1.2, 1., uSunEl), up = low(vec3(0., 1., 0.)); vec3 amb = up * .62 + low(vec3(n.x, .3, n.z)) * .38;
  float sg = sqrt(rg * rg + .0006), fr = .02 + .98 * pow(1. - nv, 5. * exp(-2.69 * sg)) / (1. + 22.7 * pow(sg, 1.5)); vec3 r = reflect(-V, n); r.y = sqrt(r.y * r.y + .009 + sg * sg * .5) + sg * .35 * (1. - V.y); r = normalize(r); vec3 refl = skyAt(r, 1.4 + min(rg, .3) * 13.) + glowAt(r) * .7;
+ if (uMirK > .01) { vec3 a = vec3(vP.x, vP.y * .25, vP.z), rm = reflect(-V, normalize(vec3(n.x, n.y * 1.6, n.z))); rm.y = abs(rm.y); vec4 mp = uMir * vec4(a + rm * min(d * .7 + 3., 60.) - reflect(-V, vec3(0., 1., 0.)) * min(d * .7 + 3., 60.), 1.); vec2 mu = mp.xy / mp.w; float bl2 = .004 + rg * .05; vec4 mc = texture2D(tMir, mu) * .34 + (texture2D(tMir, mu + vec2(0., bl2)) + texture2D(tMir, mu - vec2(0., bl2 * .6))) * .22 + (texture2D(tMir, mu + vec2(bl2 * .5, bl2 * 1.9)) + texture2D(tMir, mu - vec2(bl2 * .5, -bl2 * 2.6))) * .11; float e = smoothstep(0., .03, mu.x) * smoothstep(1., .97, mu.x) * smoothstep(1., .95, mu.y); refl = refl * (1. - mc.a * e * uMirK) + min(mc.rgb, vec3(6.)) * e * uMirK; }
  vec3 deep = mix(vec3(.0068, .034, .043), vec3(.0045, .026, .037), smoothstep(6., 28., dep)), shal = vec3(.016, .098, .082); vec3 body = mix(deep, shal, exp(-dep * .34)) * (up * 1.05 + sun * (.16 + .5 * max(uSun.y, 0.)));
  // light through the thin top of a wave, seen against the sun
  float top = clamp((vP.y - uLook.z) / uLook.w, 0., 1.4), bl = max(dot(V, -normalize(vec3(uSun.x, uSun.y * .3, uSun.z))), 0.), thin = clamp(top * top * .5 + lip * 1.35 + S.y * smoothstep(-2.5, -.2, S.x) * .5, 0., 1.7), side = pow(1. - abs(n.y), .5); body += (sun * (.10 + bl * bl * 1.1) * vec3(.03, .20, .135) + low(vec3(-V.x, .2, -V.z)) * vec3(.03, .17, .125)) * thin * side * .62;
@@ -116,7 +118,7 @@ void main() { vec3 V = cameraPosition - vP; float d = length(V); V /= d; vec2 q 
  for (int i = 0; i < 4; i++) { vec3 l = uLp[i].xyz - vP; float l2 = dot(l, l); if (l2 > 3600. || uLp[i].w < .01) continue; l /= sqrt(l2); vec3 lh = normalize(l + V); float q2 = max(dot(n, lh), 0.), tt = (1. - q2 * q2) / max(q2 * q2, 1e-3), aa = a2 + .004; gl += uLpC * uLp[i].w / (l2 + 2.) * (exp(-tt / aa) / (3.14 * aa) * (.03 + .97 * pow(1. - max(dot(V, lh), 0.), 5.)) * 1.2 + max(dot(n, l), 0.) * vec3(.01, .03, .026)); }
  vec3 pr = vec3(0.); { vec2 e = abs(vP.xz - uPier.xy) - uPier.zw; float o = smoothstep(1.4, -.6, max(e.x, e.y)); refl *= 1. - o * .75; gl *= 1. - o; sun *= 1. - o * .8; }
  // how much of the bottom you see
- float path = max(th, 0.) / max(.35 + .65 * V.y, .35), aB = 1. - exp(-path * mix(.30, .50, uSf.w)); aB = d > 260. ? smoothstep(-.2, 1.6, M.x) * max(aB, .8) : aB; vec3 col = refl * fr + gl + body * (1. - fr) * aB; float al = 1. - (1. - fr) * (1. - aB); float rim = smoothstep(.0, .07, th); col *= rim; al *= rim;
+ float path = max(th, 0.) / max(.35 + .65 * V.y, .35), aB = 1. - exp(-path * mix(.30, .50, uSf.w)); aB = d > 260. ? smoothstep(-.2, 1.6, M.x) * max(aB, .8) : aB; vec3 col = refl * fr + gl + body * (1. - fr) * aB; float al = 1. - (1. - fr) * (1. - aB); float rim = smoothstep(-.02 - d * .0016, .05, th); col *= rim; al *= rim;
  vec3 fc = vec3(.80, .835, .83) * (amb * .92 + sun * (max(dot(n, uSun), 0.) * .62 + .16) * .42) * mix(.62, 1.04, smoothstep(.15, .8, f1.g * .45 + f2.g * .3 + lace * .3)) ; fc += body * .35; if (M.x < 1.5 && d < 260. && uSf.x > 0.) { float dr = smoothstep(.05 + d * .001, .018 + d * .0007, th); foam = mix(foam, W.y, dr); aB *= 1. - dr; col *= 1. - dr; al *= 1. - dr; } col = mix(col, fc, foam); al = mix(al, 1., foam);
  float hz = hazeAt(cameraPosition, vP); hz = max(hz, smoothstep(5200., 9800., d) * .96); vec3 hc = skyAt(normalize(vec3(-V.x, .03, -V.z)), 5.); float mx = max(hc.r, max(hc.g, hc.b)); hc /= 1. + max(0., mx - .9) * .42; gl_FragColor = vec4(mix(col, hc * al, hz), al); }`;
 
@@ -124,13 +126,14 @@ export class Sea {
   // world: the island. lamps: places of lamps that shine on the water.
   constructor(world, lamps = []) {
     this.w = world; const L = this.L = world.land, lv = this.lv = world.q.level; this.t = 40; this.k = 0; this.lamps = lamps; this.field(); this.phase = SET.map(s => s[4]);
-    const u = this.u = { ...airU(), uMap: { value: this.tex }, uSf: { value: new T.Vector4(40, .7, .5, 0) }, uW: { value: SET.map(() => new T.Vector4()) }, uWp: { value: SET.map(() => new T.Vector2(0, .8)) }, uPx: { value: .001 }, uEye: { value: V() }, uYaw: { value: 0 }, uRing: { value: V(10, 6, 200) }, uSea: { value: world.tex.uSea ? world.tex.uSea.value : null }, tFoam: { value: null }, uH: { value: world.groundMat.uniforms.uH.value }, uLook: { value: new T.Vector4(0, 0, -1, 2) }, uLp: { value: [0, 1, 2, 3].map(() => new T.Vector4(0, -99, 0, 0)) }, uLpC: { value: V(5.2, 2.9, 1.1) }, uWd: { value: new T.Vector2(...DIR).normalize() }, uRainy: { value: 0 }, uRip: { value: Array.from({ length: 8 }, () => new T.Vector4()) }, uPier: { value: new T.Vector4(0, 1e5, 1, 1) } };
+    const u = this.u = { ...airU(), uMap: { value: this.tex }, uSf: { value: new T.Vector4(40, .7, .5, 0) }, uW: { value: SET.map(() => new T.Vector4()) }, uWp: { value: SET.map(() => new T.Vector2(0, .8)) }, uPx: { value: .001 }, uEye: { value: V() }, uYaw: { value: 0 }, uRing: { value: V(10, 6, 200) }, uSea: { value: world.tex.uSea ? world.tex.uSea.value : null }, tFoam: { value: null }, uH: { value: world.groundMat.uniforms.uH.value }, uLook: { value: new T.Vector4(0, 0, -1, 2) }, uLp: { value: [0, 1, 2, 3].map(() => new T.Vector4(0, -99, 0, 0)) }, uLpC: { value: V(5.2, 2.9, 1.1) }, uWd: { value: new T.Vector2(...DIR).normalize() }, uRainy: { value: 0 }, tMir: { value: null }, uMir: { value: new T.Matrix4() }, uMirK: { value: 0 }, uRip: { value: Array.from({ length: 8 }, () => new T.Vector4()) }, uPier: { value: new T.Vector4(0, 1e5, 1, 1) } };
     const R = this.R = [110, 150, 210, 270][lv], A = [110, 150, 220, 290][lv], P = new Float32Array(R * (A + 1) * 2), I = new Uint32Array((R - 1) * A * 6); let o = 0; for (let i = 0; i < R; i++) for (let j = 0; j <= A; j++) { const f = j / A * 2 - 1, n = i * (A + 1) + j; P[n * 2] = i / (R - 1); P[n * 2 + 1] = Math.PI * (f * .42 + .58 * f * f * f); if (i < R - 1 && j < A) { I[o++] = n; I[o++] = n + A + 1; I[o++] = n + 1; I[o++] = n + 1; I[o++] = n + A + 1; I[o++] = n + A + 2; } }
     const g = new T.BufferGeometry(); g.setAttribute('polar', new T.BufferAttribute(P, 2)); g.setAttribute('position', new T.BufferAttribute(new Float32Array(R * (A + 1) * 3), 3)); g.setIndex(new T.BufferAttribute(I, 1));
     const m = this.mat = new T.ShaderMaterial({ transparent: true, side: T.DoubleSide, uniforms: u, vertexShader: VERT, fragmentShader: FRAG, defines: lv < 1 ? { SOFT: 1 } : {}, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor });
     this.mesh = new T.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; this.mesh.visible = false; world.scene.add(this.mesh); this.old = world.sea; this.fw = V(); this.wind(); this.step(0); this.patch();
     texture('assets/sea/foam.webp', { aniso: [1, 2, 4, 8][lv] }).then(t => { u.tFoam.value = t; this.old.visible = false; this.mesh.visible = true; this.old.geometry.dispose(); this.old.material.dispose(); world.scene.remove(this.old); world.sea = this.mesh; }).catch(e => console.warn('sea', e));
-    this.mesh.onBeforeRender = (r, s, cam) => this.look(r, cam);
+    this.mesh.onBeforeRender = (r, s, cam) => { if (this.mir && this.mir.busy) return; this.look(r, cam); this.shine(r, s, cam); };
+    if (lv > 1) { this.mir = new Mirror(lv > 2 ? 768 : 384); u.tMir.value = this.mir.rt.texture; u.uMir.value = this.mir.m; mirrored([world.ground, world.sun]); if (lv > 2) mirrored(world.woods); }
   }
   // For every place in the water: how deep, how long a wave still needs to the beach, and which way it runs.
   field() {
@@ -168,6 +171,8 @@ export class Sea {
   at(x, z, o) { const m = this.map(x, z, this._m || (this._m = [0, 0, 0, 0])), W = this.u.uW.value, P = this.u.uWp.value; const le = this.lee(x, z); let X = x, Y = 0, Z = z, j = 0; for (let i = 0; i < N; i++) { const w = W[i], K = w.z, A = le * w.w * (.82 + .34 * Math.sin(x * K * .21 + z * K * .13 + i * 1.7) * Math.sin(z * K * .17 - x * K * .08 + i * 2.3)) * sm(0, .15, m[0] * K / TAU); if (A < 1e-4) continue; const t = K * (w.x * x + w.y * z) + P[i].x, c = Math.cos(t), s = Math.sin(t); X -= P[i].y * A * w.x * s; Z -= P[i].y * A * w.y * s; Y += A * c; j += A * K * c; } const S = this.surf(x, z, m, this._s || (this._s = [0, 0, 0, 0, 0, 0])), E = Math.hypot(m[2], m[3]) || 1; o[0] = X + m[2] / E * S[1]; o[1] = Y + S[0] + (m[0] < 1.5 ? this.level(x, z, m) * sm(1.5, .05, m[0]) : 0); o[2] = Z + m[3] / E * S[1]; o[3] = j; return o; }
   // How high the water stands above or below its rest at a place.
   height(x, z) { const o = this._o || (this._o = [0, 0, 0, 0]); let a = x, b = z; for (let i = 0; i < 3; i++) { this.at(a, b, o); a += (x - o[0]) * .8; b += (z - o[2]) * .8; } this.at(a, b, o); return o[1]; }
+  // Islands, cliffs and the pier in the water. From high up only the sky counts.
+  shine(r, s, cam) { const m = this.mir; if (!m) return; if (!m.got && this.w.isles) { m.got = true; mirrored(this.w.isles); } const y = cam.position.y, k = sm(140, 60, y) * (this.w.isles ? 1 : 0); this.u.uMirK.value = k * (1 - this.k * .35); if (k > .01) m.draw(r, s, cam, 0, this.lv > 2 ? 1 : 2); }
   // Before drawing: turn the rings to the eye, and pick the lamps that count.
   look(r, cam) {
     const u = this.u, f = cam.getWorldDirection(this.fw), p = cam.position, H = Math.max(1.5, p.y); u.uEye.value.copy(p); u.uYaw.value = Math.atan2(f.x, f.z); const size = r.getDrawingBufferSize(this._z || (this._z = new T.Vector2())); u.uPx.value = 2 * Math.tan(cam.fov * Math.PI / 360) / Math.max(200, size.y);

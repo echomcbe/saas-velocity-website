@@ -19,6 +19,7 @@ import { report } from '../../core/core.js';
 import { G as WG } from '../gfx.js';
 
 const TIER = { low: { k: .7, reach: [700, 110, 45], lights: 0, feed: 2, puffs: 8 }, medium: { k: 1, reach: [900, 170, 75], lights: 2, feed: 3, puffs: 20 }, high: { k: 1.25, reach: [1200, 260, 120], lights: 3, feed: 4, puffs: 32 } };
+const clear = (d) => Math.min(4, Math.max(2.1, d)); // metres in front of the camera that are kept free
 export class Places {
   constructor(game, world) { this.g = game; this.world = world; this.tier = TIER[game.quality?.name] || TIER.medium; this.on = new Map(); this.far = new Map(); this.jobs = new Map(); this.n = 0; this.t = 0; this.gates = {}; this.gateGoal = {}; this.all = PLACES.map((p) => ({ ...p })); this.root = new THREE.Group(); this.root.name = 'places'; this.lamps = []; this.night = 0; this.pick = 0; }
   async init() {
@@ -52,7 +53,7 @@ export class Places {
   spots(kind, id) { const out = []; for (const s of this.on.values()) if (s.spots && (!id || s.p.id === id)) for (const q of s.spots) if (!kind || q.kind === kind) out.push({ ...q, x: q.x + s.p.x, y: q.y + s.p.y, z: q.z + s.p.z, place: s.p.id }); return out; }
   gate(cls, k = 1) { this.gateGoal[cls] = k; }
   update(dt) {
-    const g = this.g, U = this.U, w = this.world; if (!U) return; const cam = g.camera.position, still = !!g.settings?.v?.reducedMotion; this.t += dt; U.uPT.value = this.t; this.light(dt);
+    const g = this.g, U = this.U, w = this.world; if (!U) return; const cam = g.camera.position, still = !!g.settings?.v?.reducedMotion; this.t += dt; U.uPT.value = this.t; if (U.uClear.value) { const p = g.player, scene = p?.cam?.scene || g.rings?.anim?.playing; U.uClear.value = scene && p?.pos ? clear(cam.distanceTo(p.pos) * 0.5) : 2.1; } this.light(dt);
     if ((this.pick -= dt) <= 0) { this.pick = .3; this.stream(g.player?.pos || cam); }
     let k = this.tier.feed; for (const s of this.on.values()) { if (s.state === 'feeding' && k > 0) { if (s.view.feed(k)) s.state = 'on'; k = 0; } if (s.view) s.view.update(dt, cam, this.night, still); }
     for (const [id, v] of this.far) { const s = this.on.get(id), full = s && s.state === 'on'; v.root.visible = !full; if (!full) v.update(dt, cam, this.night, still); }

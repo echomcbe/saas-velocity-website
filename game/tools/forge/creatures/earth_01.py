@@ -8,6 +8,7 @@ Ring: the horn stands in a hoop of fitted stones, amber in the joints. Motif: th
 60 indigo granite / 25 lime moss / 15 honey amber, the only light."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import hero, earthkit as ek
+from eyes import alive
 from plans import *
 from scipy.optimize import least_squares
 from scipy.sparse import coo_matrix
@@ -18,11 +19,11 @@ def abx(P): return np.c_[np.abs(P[:, 0]), P[:, 1:]]
 def storm_eye(x, y, shape, lash='#0d0c20', edge=.07, **_):
     """Honey light, a circle of small stones, and one tall stone in the middle of it."""
     n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(n); ix, iy, R_ = .04, -.06, .70; u, v = (x - ix) / R_, (y - iy) / R_; r = np.hypot(u, v); a = np.arctan2(u, v)
-    I = mix(mix(X('#b23a06'), X('#ff9d1c'), smooth(.8, -.1, v)), X('#ffee9e'), smooth(.1, -.9, v)); I = I * (1 - .55 * smooth(.80, 1.04, r))[..., None]; st = smooth(.115, .070, np.maximum(np.abs(((a / 6.283 * 9 + .5) % 1) - .5) * 6.283 / 9 * r * 1.35, np.abs(r - .70) * .72)); I = I * (1 - .72 * st)[..., None]; c = mix(X('#e9dcc8'), I, smooth(1.03, .97, r)); g = smooth(1.05, .9, r) * (1 - .8 * st)
+    I = mix(mix(X('#b23a06'), X('#ff9d1c'), smooth(.8, -.1, v)), X('#ffee9e'), smooth(.1, -.9, v)); I = I * (1 - .55 * smooth(.80, 1.04, r))[..., None]; st = smooth(.140, .050, np.maximum(np.abs(((a / 6.283 * 9 + .5) % 1) - .5) * 6.283 / 9 * r * 1.35, np.abs(r - .70) * .72)); I = I * (1 - .40 * st * (.5 + .5 * np.sin(a * 4.3 + 1.)) )[..., None]; c = mix(X('#e9dcc8'), I, smooth(1.03, .97, r)); g = smooth(1.05, .9, r) * (1 - .8 * st)
     w = np.interp(v, [-.62, -.5, .1, .46, .62], [.02, .20, .19, .13, .01]) + .02 * np.sin(v * 9); pu = smooth(.02, -.02, np.abs(u + .05 * v) - w) * (np.abs(v) < .62); c = mix(c, X('#120c24'), pu); g = g * (1 - pu); e = c * (g * .62)[..., None]
-    sh = smooth(-.34, .0, d) * smooth(-.15, .30, y); c = c * (1 - .50 * sh)[..., None]; e = e * (1 - .7 * sh)[..., None]; hl = smooth(1.05, .85, np.hypot((x - ix + .30) / .12, (y - iy - .24) / .10)); c = mix(c, V(1, 1, 1), hl); e = mix(e, V(1, 1, 1), hl)
+    sh = smooth(-.34, .0, d) * smooth(-.15, .30, y); c = c * (1 - .12 * sh)[..., None]; e = e * (1 - .7 * sh)[..., None];
     inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X(lash), c.shape), c, inn); e = e * inn[..., None]; up = edge * (.55 + .95 * smooth(-.25, .25, y)); return np.dstack([c, smooth(.012, -.012, d - up)]), e
-hero.eye_paint = storm_eye
+hero.eye_paint = lambda x, y, shape, **k: alive(*storm_eye(x, y, shape, **k), x, y, iris=(0.04, -0.06, 0.7), pupil=(0.22, 0.62), calm=0.45, edge=0.07)
 # ================================================================ stone tools
 def facet(P, f, seed):
     """Random heights joined by flat triangles: a chiselled surface. Continuous, -.5 .. .5"""

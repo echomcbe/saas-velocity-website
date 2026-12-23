@@ -6,19 +6,20 @@ Animal family: monkey: heart-shaped bare face, round ears, long arms, hands with
 FACE: calm and wise, big half-shut eyes; every iris is a ring of ripples on the spring.
 HIS RING: the coals, a full circle floating round him. MOTIF: the scroll (ripple, curl, circle). COLOUR: pearl steam with an ember glow at its roots, warm black stone, ember skin; the one bright accent is the turquoise of the spring.
 FLOW: everything rises from the water: light, steam, eyes.
-Power: the boiling pool in his lap and his glowing palms, scalding water stands up out of it in two breaking waves with fire at their roots while the coals burn on their way round him, Scalding Splash."""
+Power: the boiling pool in his lap, two jets of scalding water shoot up out of his palms and burst into drops and steam while his mane stands in flames and the coals race round him, Scalding Splash."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
+from eyes import alive
 import kit as kit_, hero as hero_
 GLOW = '#ff9a5a'; PI = np.pi; X_ = hexc; PAINT = {}
 class Monk(Beast):
     def _pal(s, p, t, x, P, N, wob=0.): f = PAINT.get(p.get('fn')); return f(p, t, x, P, N) if f else super()._pal(p, t, x, P, N, wob)
     def _skin(s, P, N): return paint(P, N)
 K = Monk('fire_02'); b = K.b; B = b.bone; K.shade = (.60, .42, .46); R_ = np.random.default_rng(11)
-for n in ('steam', 'wisp', 'coal', 'column', 'water', 'fall', 'trail', 'pud', 'foam', 'surge', 'flame', 'scorch'): K.pal(n, ['#ffffff']); K.pals[n]['fn'] = n
+for n in ('steam', 'wisp', 'coal', 'column', 'water', 'fall', 'trail', 'pud', 'foam', 'flame'): K.pal(n, ['#ffffff']); K.pals[n]['fn'] = n
 K.pal('nail', ['#ffb25a', '#ffe0a0', '#fff2cf'], rough=.35, glow=.35)
 # ================= body of stone: broad shoulders, long heavy arms, small folded legs
-H = K.H = 1.34; K.S, K.L = 1.2, .4; HC = K.hc = V(0, 1.235, .175); h = K.h
+H = K.H = 1.54; K.S, K.L = 1.2, .4; HC = K.hc = V(0, 1.262, .190); h = K.h
 B('root', None, [0, 0, 0]); B('perch', 'root', [0, .30, .32]); B('hips', 'root', [0, .28, -.22]); B('spine', 'hips', [0, .52, -.20]); B('chest', 'spine', [0, .76, -.16]); B('neck', 'chest', [0, 1.00, -.06]); B('head', 'neck', HC + V(0, -.12, -.14) * H); B('jaw', 'head', HC + V(0, -.10, .02) * H)
 for n, p, q in (('veilA', 'head', (0, 1.62, -.12)), ('veilB', 'veilA', (-.06, 1.98, -.22)), ('veilR', 'head', (.34, 1.34, -.02)), ('veilL', 'head', (-.34, 1.34, -.02)), ('veilC', 'jaw', (0, .92, .30)), ('veilD', 'chest', (0, 1.16, -.42))): B(n, p, q)
 K.nk = [V(0, 1.0, -.06), HC]; K.nb = K.nk[0]; K.tail = [V(0, .2, -.5), V(0, .2, -.6)]
@@ -61,19 +62,19 @@ LX, LY = [0, .014, .032, .050, .064, .080, .14], [-.1140, -.1165, -.1160, -.1095
 for x_ in np.linspace(.0, .062, 15): b.cut('jaw', h(x_, lipy(x_), .235 - x_ * .3), V(.0100, .0028 * (1 - .6 * (x_ / .062) ** 3), .100) * H, .005 * H, rot(0, 0, np.degrees(np.arctan2(lipy(x_ + .004) - lipy(max(0, x_ - .004)), .008))))
 K.my = lambda P: HC[1] + H * lipy(P[:, 0] / H); K.mz = (.10, .36)
 ER = rot(0, 26, -16); EO = h(.236, .044, .010); b.ell('head', EO, V(.066, .086, .030) * H, .016 * H, ER); b.cut('head', EO + ER @ V(.004, .002, .030) * H, V(.043, .060, .022) * H, .012 * H, ER)
-EYES['monk'] = [(-1.02, -.24), (-.62, .00), (.0, .09), (.62, .01), (1.12, -.26), (.78, -.47), (.26, -.56), (-.26, -.55), (-.76, -.44)]
-RIP = V(.02, -.20, .54)
+EYES['monk'] = [(-1.04, -.30), (-.62, -.15), (.0, -.09), (.62, -.14), (1.12, -.34), (.80, -.58), (.26, -.70), (-.26, -.69), (-.76, -.54)]
+RIP = V(.02, -.33, .52)
 def ripple_eye(x, y, shape, **k):
     """The iris is the pool seen from above: rings running out from the middle."""
-    n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(n); ix, iy, ir = RIP; r = np.hypot(x - ix, y - iy) / ir; w = .5 + .5 * np.cos((r - .06) * 6.283 * 3.1); I = ramp(['#ffe9a8', '#46e0cf', '#12a9ac', '#0a6c78', '#063f4b'], np.clip(r, 0, 1).ravel()).reshape(*n, 3); I = mix(I, X_('#d9fff4'), smooth(.55, 1., w) * smooth(1., .3, r) * .75); I = I * (1 - .45 * smooth(.45, .0, w))[..., None]; pu = smooth(.225, .185, r); I = mix(I, X_('#041a20'), pu); e = I * (.55 * (1 - pu) * smooth(1., .75, r))[..., None]
+    n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(n); ix, iy, ir = RIP; r = np.hypot(x - ix, y - iy) / ir; w = .5 + .5 * np.cos((r - .10) * 6.283 * 3.3); I = ramp(['#9af0c8', '#38cfc0', '#128f98', '#0a5f6c', '#063f4b'], np.clip(r, 0, 1).ravel()).reshape(*n, 3); I = mix(I, X_('#a8f6e4'), smooth(.60, 1., w) * smooth(1., .3, r) * .34); I = I * (1 - .34 * smooth(.45, .0, w))[..., None]; I = mix(I, X_('#ffb45a'), smooth(.42, .26, r) * .45); pu = smooth(.275, .235, r); I = mix(I, X_('#041a20'), pu); e = I * (.55 * (1 - pu) * smooth(1., .75, r))[..., None]
     W = mix(np.broadcast_to(X_('#4a1016'), I.shape), I, smooth(1.03, .97, r)); c = mix(W, X_('#02161a'), smooth(.90, .98, r) * smooth(1.08, 1.0, r) * .9); e = e * smooth(1., .92, r)[..., None]; sh = smooth(-.34, .02, d) * smooth(-.15, .25, y); c = c * (1 - .55 * sh)[..., None]; e = e * (1 - .6 * sh)[..., None]
-    hl = np.maximum(smooth(1.05, .9, np.hypot((x - ix + .26) / .125, (y - iy - .17) / .105)), .8 * smooth(1.05, .85, np.hypot((x - ix - .22) / .055, (y - iy + .24) / .050))); c = mix(c, V(1, 1, 1), hl); e = mix(e, V(1, 1, 1), hl); inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X_('#24070b'), c.shape), c, inn); e = e * inn[..., None]; up = .15 * (.45 + .85 * smooth(-.30, .15, y)); return np.dstack([c, smooth(.012, -.012, d - up)]), e
+    inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X_('#24070b'), c.shape), c, inn); e = e * inn[..., None]; up = .15 * (.45 + .85 * smooth(-.30, .15, y)); return alive(np.dstack([c, smooth(.012, -.012, d - up)]), e, x, y, iris=(ix, iy, ir), pupil=(.26, .26), calm=.7, glow=.60)
 hero_.eye_paint = ripple_eye
 K.look('monk', at=(.077, .012, .208), look=(.24, -.04, .97), size=.0790, tilt=-1, lid=.0)
 def lid(off, r, d_, k, up=True):
     q = K.dec[0]; pts = EYES['monk'][:5] if up else [EYES['monk'][i] for i in (0, 8, 7, 6, 5, 4)]; p = catmull([(x_, y_, 0) for x_, y_ in pts], 9)[:, :2]; o = q['o'] + (q['u'] * (p[:, :1] * 1.05) + q['v'] * (p[:, 1:] + off)) * q['z'] + q['d'] * d_ * H
     for i in range(8): b.cap('head', o[i], o[i + 1], r * H * (1 - .30 * abs(i - 4) / 4), r * H * (1 - .30 * abs(i - 3) / 4), k * H)
-lid(.25, .0140, .003, .010); lid(.50, .0130, .000, .018); lid(.76, .0110, -.006, .022); lid(-.20, .0050, -.005, .012, up=False)
+lid(.17, .0150, .010, .008); lid(.44, .0160, .006, .016); lid(.76, .0130, -.003, .022); lid(-.20, .0050, -.005, .012, up=False)
 K.nline = catmull([V(0, .9, -.12), K.nk[0], HC], 40); K.bline = catmull([V(0, 1.0, -.1), V(0, .6, -.2), V(0, .25, -.3)], 40); K.freeze()
 part = lambda *q: K.base[np.isin(K.base[:, 1], [b.names[z] for z in q])]; TORSO, SKULL = part('hips', 'spine', 'chest', 'neck'), part('head', 'jaw'); ARM = part('faR', 'fbR')
 def hits(O, D, far=.9, A=None, n=180):
@@ -83,7 +84,8 @@ LOCKS = []                                                       # centre line, 
 def lock(p, d0, go, L_, w, side, roll=1.1, cr=None, bones=('head', 'veilA'), bend=1.2, flat=.40, n=12, seg=12, tk=1., tip=.10, pal=None):
     """p root, d0 first direction, go: vector or function(P, u) where the steam wants to go, side: towards which it rolls up, roll: turns (0: a pointed wisp), cr: radius of the scroll."""
     p, d0, side = V(*p), unit(V(*d0)), unit(V(*side)); g_ = go if callable(go) else (lambda P, u, q=unit(V(*go)): q); cr = w * 1.05 if cr is None else cr; C = [p - d0 * w * .35, p]
-    for i in range(n): u = (i + .5) / n; d = unit(d0 * (1 - u) ** bend + unit(g_(C[-1], u)) * min(1, u * 1.5) ** .9); C.append(C[-1] + d * L_ / n)
+    ph = R_.uniform(0, 6.28); wv = 0 if roll else .62
+    for i in range(n): u = (i + .5) / n; d = unit(d0 * (1 - u) ** bend + unit(g_(C[-1], u)) * min(1, u * 1.5) ** .9 + side * wv * np.sin(u * 6.2 + ph) * smooth(.05, .5, u)); C.append(C[-1] + d * L_ / n)
     T = unit(C[-1] - C[-3]); S = unit(side - T * np.dot(side, T)); nb = len(C)
     if roll:
         c0 = C[-1] + S * cr
@@ -95,7 +97,10 @@ def lock(p, d0, go, L_, w, side, roll=1.1, cr=None, bones=('head', 'veilA'), ben
     K.parts.append(((v, f, np.c_[np.r_[np.repeat(q, g), 1.] * .9995 * tk + 2 * K.T(pal or ('steam' if roll else 'wisp')), np.r_[np.tile(np.abs(1 - an / PI), N_), .5]]), 8, bones[0], False)); LOCKS.append((P, q, bones, W))
 def tuft(p, d0, go, L_, w, side, roll=1.1, spread=.55, **k):
     """A big lock that rolls up, one behind it that is longer or shorter, and a thin wisp: together one tongue of steam."""
-    d0 = unit(V(*d0)); side = unit(V(*side)); s_ = unit(side - d0 * np.dot(side, d0)); m = R_.uniform(.9, 1.1); lock(p, d0, go, L_ * m, w, side, roll, **k); lock(p + s_ * w * .55 - V(0, 0, .02), d0 + s_ * .22, go, L_ * R_.uniform(.62, .76), w * .80, side, roll * .92, **k); lock(p - s_ * w * .65 - V(0, 0, .035), d0 - s_ * .10, go, L_ * R_.uniform(1.02, 1.2), w * .55, side, 0, **k)
+    d0 = unit(V(*d0)); side = unit(V(*side)); s_ = unit(side - d0 * np.dot(side, d0)); m = R_.uniform(.82, 1.18); c9 = R_.random(); big = R_.uniform(.86, 1.16)
+    if c9 < .46: lock(p, d0, go, L_ * m * .92, w * big * .86, side, roll * R_.uniform(.85, 1.2), **k); lock(p + s_ * w * .60 - V(0, 0, .02), d0 + s_ * .30, go, L_ * R_.uniform(.85, 1.1), w * .80, side, 0, pal='steam', **k)
+    else: lock(p, d0, go, L_ * m * 1.22, w * big, side, 0, pal='steam', **k); lock(p + s_ * w * .75 - V(0, 0, .02), d0 + s_ * .34, go, L_ * R_.uniform(.50, .80), w * R_.uniform(.42, .70), side, roll * .92 if c9 > .80 else 0, **{**k, **({} if c9 > .80 else dict(pal='steam'))})
+    lock(p - s_ * w * .65 - V(0, 0, .035), d0 - s_ * .16, go, L_ * R_.uniform(1.10, 1.45), w * .55, side, 0, **k); lock(p - s_ * w * .30 + V(0, 0, .03), d0 - s_ * .30 + V(0, 0, .15), go, L_ * R_.uniform(.34, .52), w * .42, side, 0, pal='steam', **k)
 def onhead(x, y, z, o=(0, .02, -.03)): O = HC + V(*o) * H; P, N = hits(O, V(x, y, z), .8, SKULL); return P[0], N[0]
 AX = lambda y: V(.02 + .34 * np.sin((y - 1.52) * 2.45), y, -.14 - .26 * (y - 1.4))                         # the axis of the great plume: a slow S
 def crown(k, off): return lambda P, u: (AX(P[1] + .12) - AX(P[1])) / .12 + (AX(P[1]) + V(*off) * (1 + .45 * u) - P) * k
@@ -109,18 +114,18 @@ for sg in (1, -1):
 # the hairline: pointed wisps, combed back over the roots of the big locks
 def front(x, y): O = HC + V(x, y, .8) * H; t_ = np.linspace(0, 1.3, 420) * H; f_ = field(SKULL, O + V(0, 0, -1.) * t_[:, None]); i_ = np.nonzero(f_ < 0)[0]; return O - V(0, 0, 1.) * (t_[i_[0]] if len(i_) else .84 * H)
 for a, L_, w, rl, sg_ in ((0, .40, .070, 1.05, -1), (17, .30, .066, 1.05, 1), (-17, .33, .066, 1.05, -1), (33, .42, .068, 1.1, 1), (-33, .44, .068, 1.1, -1), (50, .30, .064, 1.05, 1), (-50, .31, .064, 1.05, -1), (66, .38, .062, 1.1, 1), (-66, .39, .062, 1.1, -1)):
-    a_ = np.radians(a); p = front(np.sin(a_) * .150, np.cos(a_) * .126 - .002); lock(p + V(0, -.006, -.030), V(np.sin(a_) * .9, np.cos(a_) * .9 + .1, .55), lambda P, u, a_=a_: V(np.sin(a_) * 1.05 + .12 * np.sin(u * 5), np.cos(a_) * 1.0 + .40 + .4 * u, -.62), L_, w, (sg_, .2, .1), rl, bones=('head', 'veilA' if abs(a) < 40 else 'veilR' if a > 0 else 'veilL'), bend=1.0, tk=.92, flat=.42)
+    a_ = np.radians(a); p = front(np.sin(a_) * .150, np.cos(a_) * .126 - .002); lock(p + V(0, -.006, -.030), V(np.sin(a_) * .9, np.cos(a_) * .9 + .1, .55), lambda P, u, a_=a_: V(np.sin(a_) * 1.05 + .12 * np.sin(u * 5), np.cos(a_) * 1.0 + .40 + .4 * u, -.62), L_ * R_.uniform(.62, 1.15), w * R_.uniform(.70, 1.05), (sg_, .2, .1), rl if abs(a) in (33, 66) else 0, pal='steam', bones=('head', 'veilA' if abs(a) < 40 else 'veilR' if a > 0 else 'veilL'), bend=1.0, tk=.92, flat=.42)
 for sg in (1, -1):
-    for a, L_ in ((112, .20), (128, .19)): a_ = np.radians(a); p = front(np.sin(a_) * .160 * sg, np.cos(a_) * .150); lock(p + V(0, 0, -.03), V(np.sin(a_) * sg * .8, np.cos(a_) + .1, .30), V(sg * 1.0, .1, -.6), L_, .046, (sg, .4, 0), .8, tk=.9, bones=('head', 'veilR' if sg > 0 else 'veilL'), bend=1.0, seg=8)
+    for a, L_ in ((112, .20), (128, .19)): a_ = np.radians(a); p = front(np.sin(a_) * .160 * sg, np.cos(a_) * .150); lock(p + V(0, 0, -.03), V(np.sin(a_) * sg * .8, np.cos(a_) + .1, .30), V(sg * 1.0, .1, -.6), L_, .046, (sg, .4, 0), 0, pal='steam', tk=.9, bones=('head', 'veilR' if sg > 0 else 'veilL'), bend=1.0, seg=8)
 # the profile: locks from the temples and the nape that roll backwards
 for sg in (1, -1):
     for y, z, L_, w, up, rl in ((.36, .42, .34, .090, .95, 1.05), (.72, .46, .42, .096, 1.3, 1.1), (.62, .12, .46, .108, 1.25, 1.1), (.90, -.10, .56, .112, 1.5, 1.1), (.10, -.42, .46, .108, .55, 1.05), (.42, -.34, .56, .116, .85, 1.1), (-.32, -.40, .36, .096, .30, 1.0), (.70, -.52, .72, .120, 1.2, 1.15)):
-        p, n = onhead(sg, y, z); lock(p - n * .01, n * .7 + V(0, .25, -.45), lambda P, u, up=up, sg=sg: V(sg * (.42 - .30 * u), up * (.35 + 1.1 * u), -.95 + .35 * u), L_ * R_.uniform(.93, 1.07), w, (0, .35, -1), rl, bones=('head', 'veilR' if sg > 0 else 'veilL')); lock(p - V(0, .03, .02), n * .6 + V(0, .1, -.5), lambda P, u, up=up, sg=sg: V(sg * .3, up * (.2 + .9 * u), -1), L_ * .95, w * .55, (0, .35, -1), 0, bones=('head', 'veilR' if sg > 0 else 'veilL'))
+        p, n = onhead(sg, y, z); lock(p - n * .01, n * .7 + V(0, .25, -.45), lambda P, u, up=up, sg=sg: V(sg * (.42 - .30 * u), up * (.35 + 1.1 * u), -.95 + .35 * u), L_ * R_.uniform(.80, 1.25), w * R_.uniform(.75, 1.1), (0, .35, -1), rl if L_ in (.56, .36, .72) else 0, pal='steam', bones=('head', 'veilR' if sg > 0 else 'veilL')); lock(p - V(0, .03, .02), n * .6 + V(0, .1, -.5), lambda P, u, up=up, sg=sg: V(sg * .3, up * (.2 + .9 * u), -1), L_ * .95, w * .55, (0, .35, -1), 0, bones=('head', 'veilR' if sg > 0 else 'veilL'))
     p, n = hits(V(0, .96, -.12), V(sg * .95, .35, -.85), .7, TORSO); lock(p[0], n[0] + V(0, .5, -.2), V(sg * .45, 1, -.65), .50, .115, (sg * .5, .2, -1), 1.1, bones=('chest', 'veilD'))
 p, n = onhead(0, .1, -1); lock(p, n + V(0, .2, 0), V(.12, 1, -.62), .62, .120, (1, 0, -.5), 1.1, bones=('head', 'veilA'))
 # down the back: rows of rolling locks, like the wave behind a wave
 for y, xs, L_, w in ((.40, (-.20, .0, .20), .36, .112), (.60, (-.25, -.08, .09, .26), .42, .118), (.80, (-.24, -.08, .09, .24), .50, .122), (.96, (-.20, -.06, .08, .21), .60, .126)):
-    for x in xs: p, n = hits(V(x * .5, y, -.12), V(x * 1.2, .05, -1), .7, TORSO); p, n = p[0], n[0]; sd = np.sign(x + .01); lock(p, n + V(0, .5, 0), V(x * 1.3 - .06, 1, -.30), L_ * R_.uniform(.9, 1.12), w, (sd, 0, -.4), 1.1, bones=('chest', 'veilD')); lock(p + V(sd * w * .7, .02, .01), n + V(sd * .2, .7, 0), V(x * 1.5, 1, -.22), L_ * 1.05, w * .6, (sd, 0, -.4), 0, bones=('chest', 'veilD'))
+    for x in xs: p, n = hits(V(x * .5, y, -.12), V(x * 1.2, .05, -1), .7, TORSO); p, n = p[0], n[0]; sd = np.sign(x + .01); lock(p, n + V(0, .5, 0), V(x * 1.3 - .06, 1, -.30), L_ * R_.uniform(.80, 1.30), w * R_.uniform(.75, 1.1), (sd, 0, -.4), 1.1 if R_.random() < .4 else 0, pal='steam', bones=('chest', 'veilD')); lock(p + V(sd * w * .7, .02, .01), n + V(sd * .2, .7, 0), V(x * 1.5, 1, -.22), L_ * 1.05, w * .6, (sd, 0, -.4), 0, bones=('chest', 'veilD'))
 # the beard: here the steam has cooled to water again. It runs down in waves to the pool
 for x, y, L_, w, sd, tr, dx in ((0, -.152, .60, .092, -1, 1.1, .02), (.050, -.148, .50, .084, 1, 1.1, .16), (-.050, -.148, .51, .084, -1, 1.1, -.17), (.100, -.128, .36, .076, 1, 1.1, .42), (-.100, -.128, .37, .076, -1, 1.1, -.44)):
     O = HC + V(x, y, .05) * H; p, n = hits(O, V(x * 2, -.75, .55), .4, SKULL); p, n = p[0], n[0]; go = lambda P, u, dx=dx: V(dx + .24 * np.sin(u * 6.5) * (1 if dx >= 0 else -1), -1, .22 - .15 * u)
@@ -151,20 +156,17 @@ def fall(pts, w0, w1, bone, n=22, m=11, bow=.022):
 fall([(0, .452, .50), (0, .452, .585), (0, .39, .650), (0, .22, .690), (0, .035, .715)], .085, .150, 'perch')
 disc(V(0, .012, .78), .30, .20, 'perch', 11, 44, 'pud')
 for a in np.linspace(-1.5, 1.5, 9): r_ = R_.uniform(.022, .040); ball(V(np.sin(a) * .17, r_ * .6, .725 + .06 * np.cos(a)), r_, 'foam', 'perch', False, (1.1, .8, 1), n=8, m=12)
-# ================= his power: the pool stands up. Two waves of boiling water leap over his palms, fire at the root, and break outwards above his shoulders
-B('veilP', 'perch', V(.42, .72, .46)); B('veilQ', 'perch', V(-.40, .66, .46))
-def surge(sg, r0, top, out, L_, w, roll, dz=0., cr=None):
-    """sg side, r0 root on the pool, top: height where it breaks, out: how far it leans out."""
-    G = lambda P, u: V(sg * (1.6 - 1.62 * smooth(.16, .50, u) + .95 * smooth(.66, 1., u)) * out, .42 + 1.5 * smooth(.12, .42, u) - .95 * smooth(.72, 1., u), .10 * (1 - 3. * u) + dz); lock(r0, V(sg * .80, .62, .18), G, L_, w, V(sg, -.35, .10), roll, bones=('perch', 'veilP' if sg > 0 else 'veilQ'), pal='surge', flat=.34, n=14, seg=12, cr=cr)
-for sg, k in ((1, 1.), (-1, .80)):
-    for x, z, L_, w, ro, dz in ((.10, .38, 1.36, .110, 1.15, .0), (.14, .31, 1.16, .085, 1.05, -.12), (.08, .45, 1.00, .072, 1.0, .12), (.17, .42, .74, .055, .95, .04)): surge(sg, V(x * sg, .435, z), 0, 1., L_ * k, w * (.6 + .4 * k), ro, dz)
-DR = np.random.default_rng(9)
-for i in range(16):                                              # drops that hang in the air off the crests, and embers between them
-    sg = 1 if i % 5 < 3 else -1; q = V(sg * DR.uniform(.62, 1.10), DR.uniform(.78, 1.30) * (1 if sg > 0 else .86), .50 + DR.uniform(-.16, .20)); ball(q, DR.uniform(.010, .021), 'foam' if i % 3 else 'flame', 'veilP' if sg > 0 else 'veilQ', False, (1, 1.25, 1), n=6, m=8)
+# ================= his power: two jets of boiling water shoot out of his palms and burst. Clear water, so that arms and stone stay visible
+B('veilP', 'perch', V(.42, .72, .46)); B('veilQ', 'perch', V(-.40, .66, .46)); JET = []; DR = np.random.default_rng(9)
+for sg, k in ((1, 1.), (-1, .82)):
+    bn = 'veilP' if sg > 0 else 'veilQ'; root = V(.335 * sg, .475, .440); top = root + V(.13 * sg, .56, .04) * k; bp = (bn,)
+    for q9, r9, ph in ((0, .030, 0.), (1, .019, 2.1), (2, .017, 4.2)):      # one strong strand and two thin ones that wind round it
+        o9 = lambda u: V(np.cos(ph + u * 5.5), 0, np.sin(ph + u * 5.5)) * (0 if q9 == 0 else .024 + .030 * u); pts = [lerp(root, top, u) + V(.05 * sg * u * u, 0, 0) + o9(u) for u in np.linspace(0, 1, 8)] + [top + V(.05 * sg, 0, 0) + V((.045 + .03 * q9) * sg, .030 - .022 * q9, .02 * (q9 - 1)) + o9(1), top + V(.05 * sg, 0, 0) + V((.095 + .035 * q9) * sg, .002 - .05 * q9, .035 * (q9 - 1)) + o9(1)]
+        JET.append((pts, np.array([1.25, 1.0, .92, .88, .86, .90, .98, 1.02, .70, .04]) * r9 * (.7 + .3 * k), bn))
+    for i in range(15): a9 = DR.uniform(0, 6.28); u = DR.uniform(.15, 1) ** .6; q = top + V(.07 * sg, .03, 0) + V(np.cos(a9) * .20 * u + .05 * sg, .15 * u - .26 * u * u + DR.uniform(-.03, .07), np.sin(a9) * .16 * u); r_ = DR.uniform(.006, .017); ball(q, r_, 'foam', bn, False, (1, 1.35, 1), n=6, m=8)
+for i in range(16): a9 = DR.uniform(0, 6.28); u = DR.uniform(0, .86) ** .6; r_ = DR.uniform(.010, .030); ball(PC + V(np.cos(a9) * .235 * u, .122 + r_ * .25, np.sin(a9) * .21 * u), r_, 'foam', 'perch', False, (1, .8, 1), n=7, m=10)      # it boils
 # ================= the ground answers: scorched plates with fire between them
-def scorch(c, r0, r1, rows=9, m=60):
-    rr, a = np.meshgrid(np.linspace(0, 1, rows) ** .85, np.arange(m) / m * 2 * PI, indexing='ij'); e_ = 1 + .34 * (noise3(np.c_[np.cos(a[0]), np.sin(a[0]), 0 * a[0]], 2.6, 3) - .5) * 2; v = np.stack([c[0] + rr * r0 * e_ * np.cos(a), .0065 - .010 * rr ** 6, c[2] + rr * r1 * e_ * np.sin(a)], -1).reshape(-1, 3); f = np.array([x for i in range(rows - 1) for j in range(m) for k in [(j + 1) % m] for x in ([i * m + j, i * m + k, (i + 1) * m + j], [i * m + k, (i + 1) * m + k, (i + 1) * m + j])]); g = np.cross(v[f[5, 1]] - v[f[5, 0]], v[f[5, 2]] - v[f[5, 0]]); f = f if g[1] > 0 else f[:, ::-1]; K.parts.append(((v, f, np.c_[rr.ravel() * .9995 + 2 * K.T('scorch'), a.ravel() / (2 * PI)]), 8, 'perch', False))
-scorch(V(0, 0, .24), .90, .88)
+GC, GR = V(0, 0, .26), 1.12
 # ================= the coals: a slow circle, every one on a bone of its own
 RC, RN, RR = V(-.02, .800, .06), unit(V(.20, 1, .52)), 1.04; B('ring', 'chest', RC); ru = unit(np.cross(RN, V(0, 0, 1))); rw = np.cross(ru, RN); NB = 11; BC, BR, LEV = [], [], []
 azs = lambda o: np.degrees(np.arctan2(*[(ru * np.cos((np.arange(NB) + o) / NB * 2 * PI)[:, None] + rw * np.sin((np.arange(NB) + o) / NB * 2 * PI)[:, None])[:, q] for q in (0, 2)])); OFF = min(np.linspace(0, 1, 80), key=lambda o: np.abs(azs(o) - 35).min())
@@ -175,13 +177,14 @@ for i, (c_, r_) in enumerate(zip(BC, BR)):
     ball(c_, r_, 'coal', f'orb{i}', False, n=12, m=18); (v, f, t), *q = K.parts.pop(); u = unit3(v - c_); pl = unit3(CR_.normal(size=(16, 3))); pd = CR_.uniform(.80, 1.0, 16); rr_ = np.min(np.where(u @ pl.T > .05, pd / np.maximum(u @ pl.T, .05), 9), 1); K.parts.append(((c_ + u * (np.minimum(rr_, 1.06) * r_)[:, None], f, t), *q))
 for i, (c_, r_) in enumerate(zip(BC, BR)):                       # each coal burns on its way: tongues of flame blown back along the circle
     tg = unit(np.cross(RN, c_ - RC)); bk = unit(-tg + V(0, .55, 0)); o_ = unit(c_ - RC)
-    for j, (dv, L_, w) in enumerate(((0 * o_, 4.6, .74), (o_ * .42 + V(0, .30, 0), 3.4, .50), (-o_ * .42 + V(0, -.12, 0), 3.0, .46), (V(0, .65, 0), 2.6, .40))): d_ = unit(bk + dv); lock(c_ + d_ * r_ * .30, d_, lambda P, u, d_=d_, j=j: d_ + V(0, .9 * u, 0) + o_ * .55 * np.sin(u * 5 + j * 2 + i), L_ * r_ * (.65 + .5 * LEV[i]), w * r_, o_, 0, bones=(f'orb{i}',), pal='flame', flat=.55, n=9, seg=6); LOCKS.pop()
+    for j, (dv, L_, w, st9) in enumerate(((0 * o_, 6.4, .60, .25), (o_ * .30 + V(0, .14, 0), 4.6, .46, .5), (-o_ * .28 + V(0, .02, 0), 4.2, .46, .5), (V(0, .42, 0) + o_ * .1, 3.4, .42, .55), (V(0, -.22, 0), 3.0, .38, .5), (V(0, .75, 0) - o_ * .25, 2.3, .34, .6))): d_ = unit(bk + dv); lock(c_ + d_ * r_ * st9, d_, lambda P, u, d_=d_: unit(-tg * (1 - .3 * u) + V(0, .35 + .55 * u, 0) + dv * .5), L_ * r_ * (.62 + .50 * LEV[i]), w * r_, o_ if j % 2 else V(0, 1, 0), 0, bones=(f'orb{i}',), pal='flame', flat=.72, n=10, seg=7); LOCKS.pop()
 # ================= colours
 def p_steam(p, t, x, P, N):
-    """Lit from below by the fire in him: ember at the root, rose, pearl, and where it cools a breath of the spring's own colour. Carved lines follow the flow into the scroll."""
-    n1 = noise3(P, 3., 3) - .5; tt = np.clip(t * 1.0 + .10 * n1, 0, 1); bd = (P[:, 1] < HC[1] - .10 * H) * (P[:, 2] > .12); c = ramp(['#6d0f0c', '#c4260c', '#f04a14', '#ff6f2c', '#ff9468', '#f0a8bc', '#cbb8ee', '#bcd6f8', '#e4fbfa'], tt); cb = ramp(['#ff9f78', '#f7cfc4', '#e6eef2', '#a9ece8', '#5fdcd6', '#35c9c8', '#9af3e8'], tt); c = np.where(bd[:, None], cb, c)
-    q = x * 2.6 + .26 * np.sin(t * 6 + 1.) * smooth(0, .2, t) + .10 * n1; li = smooth(.30, .46, np.abs((q % 1) - .5)); fine = smooth(.30, .48, np.abs(((q * 3 + .3) % 1) - .5)); dk = np.where(bd[:, None], ramp(['#e8743e', '#3fa9b4', '#0f8f9a'], t), ramp(['#6d120f', '#c9401f', '#c2648c', '#8d78cc', '#7f9bdc'], t)); c = mix(c, dk, li * .50 * smooth(1., .8, t)); c = mix(c, dk, fine * .10 * smooth(.8, .3, t)); up = smooth(.1, .9, N[:, 1]); c = mix(c, V(1, 1, 1), up * .30 * smooth(.2, .6, t)); und = smooth(.15, -.85, N[:, 1]) * smooth(1., .35, t) * ~bd; c = mix(c, X_('#ff8a58'), und * .55)
-    em = X_('#ff4a18') * (smooth(.60, .0, t) * .80 * ~bd)[:, None] + X_('#ff7a42') * (und * .20)[:, None] + V(.045, .042, .052) + X_('#1fc8c0') * (bd * smooth(.3, .9, t) * .16)[:, None]; return c, -.0065 * li - .0015 * fine, np.where(bd, .35, .74), em
+    """Fire that ends as steam: dark ember at the root, orange and gold flame, and only the outermost curls cool to white. The beard is water. Carved lines follow the flow."""
+    n1 = noise3(P, 3., 3) - .5; n4 = noise3(P * V(1.6, .6, 1.6), 7., 3) - .5; tt = np.clip(t * 1.0 + .16 * n1 + .16 * n4, 0, 1); bd = (P[:, 1] < HC[1] - .10 * H) * (P[:, 2] > .12); far = np.linalg.norm((P - V(.02, 1.42, -.06)) / V(.92, 1.0, .95), axis=1); cold = smooth(.70, 1.02, far + .30 * n1) * smooth(.42, .85, t) * ~bd
+    c = ramp(['#240302', '#6a0b03', '#b82204', '#f24604', '#ff7008', '#ff9a16', '#ffbe34', '#ffdc72'], np.clip(tt * 1.10, 0, 1)); c = mix(c, ramp(['#ffb06a', '#f3dcc8', '#e6eef2', '#f4fbff'], np.clip(t * 1.3 - .3, 0, 1)), cold * .92); cb = ramp(['#e07a3c', '#f0cdb4', '#e6eef2', '#a9ece8', '#5fdcd6', '#35c9c8', '#9af3e8'], np.clip(t + .10 * n1, 0, 1)); c = np.where(bd[:, None], cb, c)
+    q = x * 2.6 + .26 * np.sin(t * 6 + 1.) * smooth(0, .2, t) + .10 * n1; li = smooth(.30, .46, np.abs((q % 1) - .5)); fine = smooth(.30, .48, np.abs(((q * 3 + .3) % 1) - .5)); dk = np.where(bd[:, None], ramp(['#c8602e', '#3fa9b4', '#0f8f9a'], t), mix(ramp(['#160101', '#5a0a02', '#a82a04', '#d85a08', '#e88a1c'], t), X_('#a9b2cc'), cold)); c = mix(c, dk, li * .62 * smooth(1.05, .8, t)); c = mix(c, dk, fine * .16 * smooth(.9, .3, t))
+    hot = (1 - cold) * ~bd; core = smooth(.40, .12, np.abs(x - .5)) * smooth(.12, .40, t) * smooth(1.0, .55, t); c = mix(c, X_('#ffc23a'), core * hot * .40 * (1 - li)); em = X_('#ff3206') * (smooth(.45, .05, t) * hot * .42)[:, None] + c * (hot * (.30 + .30 * smooth(.15, .6, t)))[:, None] + c * (cold * .10)[:, None] + (V(.030, .034, .040) + X_('#1fc8c0') * (smooth(.3, .9, t) * .16)[:, None]) * bd[:, None]; return c, -.0065 * li - .0015 * fine, np.where(bd, .35, .74), em
 def p_coal(p, t, x, P, N):
     d, j = cKDTree(BC).query(P); u = (P - BC[j]) / BR[j][:, None]; lv = LEV[j]; Q = u + BC[j] * 37; _, i, e = cracks(Q, 1.35, 3, .7); w_ = lerp(.05, .13, lv); v = smooth(w_ * 1.5, w_ * .2, e); ha = smooth(w_ * 4.5, w_ * .6, e); c = mix(X_('#1b1416'), X_('#3d3031'), smooth(.2, .9, i)) * (1 + .7 * (noise3(Q, 8., 3) - .5))[:, None]; H_ = ramp(['#a82a0a', '#ff5a14', '#ffa040', '#ffe6a0'], v * lerp(.55, 1., lv)); c = mix(c, X_('#8a200a'), ha * lerp(.25, .9, lv)); c = mix(c, H_, smooth(.05, .5, v)); return c, -.005 * v, np.full(len(P), .7), X_('#ff4a0e') * (ha * lerp(.03, .55, lv))[:, None] + H_ * (smooth(.1, .6, v) * lerp(.35, 1.3, lv))[:, None]
 STONE = ['#1d1619', '#2b2126', '#3b2e33', '#54434a']
@@ -195,12 +198,10 @@ def p_fall(p, t, x, P, N):
     s = noise3(np.c_[x * 9, t * 1.3, 0 * x], 1.3, 3); st_ = noise3(np.c_[x * 26, t * 2.2 + 4, 0 * x], 1.2, 2); c = ramp(['#0fa3a8', '#28d6cb', '#8ff5e6', '#eafffb'], np.clip(.38 + 1.1 * (s - .5) + .9 * (st_ - .5) + .55 * smooth(.62, 1., t) + .35 * smooth(.12, .0, t) + .35 * smooth(.40, .5, np.abs(x - .5)), 0, 1)); return c, .003 * st_, np.full(len(t), .16), c * .42
 def p_trail(p, t, x, P, N): c = ramp(['#fff0b8', '#ff9a34', '#c2380c', '#3a120a'], t ** .7); return c, 0 * t, np.full(len(t), .6), c * lerp(1.1, .15, t ** .6)[:, None]
 def p_pud(p, t, x, P, N): th = x * 2 * PI; w = .5 + .5 * np.cos((t + .03 * np.sin(th * 3)) * 6.283 * 4.); c = ramp(['#dcfff6', '#4fe4d6', '#17b0b2', '#0d7f8c', '#0b5a68'], t); c = mix(c, X_('#c9fff2'), smooth(.80, .98, w) * smooth(1., .6, t) * .7); return c, .003 * w, np.full(len(t), .08), c * lerp(.40, .05, t)[:, None]
-def p_surge(p, t, x, P, N):
-    n1 = noise3(P, 6., 3) - .5; q = x * 3.4 + .34 * np.sin(t * 8 + 1.) + .25 * n1; li = smooth(.26, .46, np.abs((q % 1) - .5)); fn = smooth(.30, .48, np.abs(((q * 3.3 + .3) % 1) - .5)); tt = np.clip(t + .16 * n1, 0, 1); c = ramp(['#ffb23c', '#ff6a12', '#d83e14', '#c8643a', '#2fa9a8', '#12a9ae', '#28cfc6', '#7ff0e2', '#e8fffb'], tt); c = mix(c, ramp(['#ff6a14', '#c23a12', '#0b7a86', '#0a8d98', '#3fd4cc'], t), li * .60 * smooth(1., .8, t)); fo = np.clip(smooth(.44, .5, np.abs(x - .5)) * smooth(.30, .55, t) + smooth(.80, .97, tt) + fn * .30 * smooth(.35, .8, t), 0, 1); c = mix(c, X_('#f2fffc'), fo * .85); em = X_('#ff4a0a') * (smooth(.42, .05, tt) * .80)[:, None] + X_('#16c8c2') * (smooth(.30, .6, t) * (.22 + .18 * fo))[:, None]; return c, -.006 * li - .002 * fn, np.full(len(t), .16), em
-def p_flame(p, t, x, P, N): tt = np.clip(t + .20 * (noise3(P, 24., 2) - .5), 0, 1); c = ramp(['#fff3c0', '#ffd25a', '#ff9a24', '#ff5a10', '#c9240a', '#6a0f0c'], tt); return c, 0 * t, np.full(len(t), .7), c * lerp(1.05, .55, tt)[:, None]
+def p_flame(p, t, x, P, N): tt = np.clip(t + .20 * (noise3(P, 24., 2) - .5), 0, 1); c = ramp(['#ffd860', '#ffb02c', '#ff7a14', '#f4430a', '#b81c06', '#5a0c06'], tt); return c, 0 * t, np.full(len(t), .7), c * lerp(.85, .50, tt)[:, None]
 def p_scorch(p, t, x, P, N):
     l, i, e = cracks(P * V(1, 0, 1), .27, 4, .6, .05); _, i2, e2 = cracks(P * V(1, 0, 1), .13, 9, .55, .05); n1, n2 = noise3(P, 7., 3) - .5, noise3(P, 40., 3) - .5; c = ramp(['#0e090b', '#1c1315', '#2e2023', '#463236'], np.clip(.40 + .55 * (i - .5) + .5 * n1 + .5 * n2, 0, 1)); h_ = smooth(1.0, .25, t + .35 * n1); w_ = lerp(.008, .042, h_); hot = smooth(w_, w_ * .3, e); ha = smooth(w_ * 4.5, w_, e) * h_; s2 = smooth(.03, .010, e2) * h_ * .45; c = mix(c, X_('#7a1c08'), ha * .8); hc_ = ramp(['#8a1a06', '#ff5410', '#ffb040'], h_); g_ = np.maximum(hot * smooth(.02, .20, h_), s2 * .6); c = mix(c, hc_, g_); return c, -.010 * smooth(.10, .0, e) + .004 * n2, np.full(len(t), .78), X_('#ff4a10') * (ha * .35)[:, None] + hc_ * (g_ * .95)[:, None]
-PAINT.update(surge=p_surge, flame=p_flame, scorch=p_scorch, wisp=p_steam, pud=p_pud, foam=lambda p, t, x, P, N: (ramp(['#7fe9de', '#e9fffb', '#ffffff'], t), 0 * t, np.full(len(t), .6), np.tile(V(.10, .16, .16), (len(t), 1))), steam=p_steam, coal=p_coal, column=p_column, water=p_water, fall=p_fall, trail=p_trail)
+PAINT.update(flame=p_flame, wisp=p_steam, pud=p_pud, foam=lambda p, t, x, P, N: (ramp(['#7fe9de', '#e9fffb', '#ffffff'], t), 0 * t, np.full(len(t), .6), np.tile(V(.10, .16, .16), (len(t), 1))), steam=p_steam, coal=p_coal, column=p_column, water=p_water, fall=p_fall, trail=p_trail)
 def curve(pts, w0): C = catmull([V(*p) for p in pts], 400); W = w0 * np.sin(PI * np.clip(np.linspace(.04, .97, 400), 0, 1)) ** .6; T = cKDTree(C[:, :2]); return lambda q: (lambda d, j: d / W[j])(*T.query(q[:, :2], workers=-1))
 def scroll(c0, r0, turns, start, sg=1): a = np.linspace(0, turns * 2 * PI, 26); return [(c0[0] + sg * np.cos(start + q) * r0 * (1 - .80 * q / (turns * 2 * PI)), c0[1] + np.sin(start + q) * r0 * (1 - .80 * q / (turns * 2 * PI)), 0) for q in a]
 MK = [curve([(.030, -.012, 0), (.034, -.040, 0), (.050, -.068, 0), (.078, -.086, 0)] + scroll((.092, -.060), .0265, 1.15, -PI / 2 - .2), .0066), curve([(.028, .070, 0), (.020, .092, 0), (.028, .118, 0), (.050, .132, 0)], .0050)]
@@ -250,14 +251,23 @@ for sg in (1, -1):
     for x, y, z, L_, w, dx in ((.42, 1.60, .02, .62, .15, .35), (.56, 1.48, -.10, .58, .16, .55), (.50, 1.72, -.30, .75, .19, .30), (.46, 1.25, .06, .50, .12, .6)): ribbon((x * sg, y, z), V(dx * sg - .1, 1, -.12), L_, w * .7, w, ('veilR' if sg > 0 else 'veilL',) * 2)
     ribbon((.385 * sg, 1.24, -.05), V(.25 * sg, 1, .05), .42, .05, .10, ('chest', 'chest')); ribbon((.30 * sg, .70, -.42), V(.4 * sg, 1, -.4), .8, .16, .22, ('chest', 'veilD'))
 for x, z, L_, w, dx in ((-.13, .38, .52, .10, -.35), (.14, .42, .46, .10, .30), (.02, .50, .40, .09, .05)): ribbon((x, .47, z), V(dx, 1, .10), L_, w, w * 1.3, ('perch', 'perch'), face=(.5, 0, 1))
-for q, d_, L_, r in ((V(.92, 1.08, .34), (.30, 1, -.1), .62, .13), (V(.80, .85, .45), (.15, 1, .1), .60, .11), (V(-.80, .92, .36), (-.35, 1, -.1), .52, .11)): ribbon(q, V(*d_), L_, r * .7, r, ('veilP' if q[0] > 0 else 'veilQ',) * 2, face=(.5, 0, 1))
+for q, d_, L_, r in ((V(.52, 1.00, .46), (.40, 1, -.1), .60, .12), (V(.60, .92, .50), (.75, 1, .1), .46, .09), (V(-.48, .90, .46), (-.45, 1, -.1), .52, .11)): ribbon(q, V(*d_), L_, r * .7, r, ('veilP' if q[0] > 0 else 'veilQ',) * 2, face=(.5, 0, 1))
 for q, r in ((V(.06, 2.15, -.30), .26), (V(-.30, 2.05, -.25), .22)): ribbon(q, V(-.1, 1, -.1), .5, r * .7, r, ('veilB', 'veilB'))
 def steam(bn, bi, one):
     V_, F_, U_, W_ = [], [], [], []; m = 0
     for v, f, uv, t, bs in RIB:
         w = np.zeros((len(v), len(bn)), np.float32); k = smooth(0, .7, t); w[:, bi[bs[0]]] += 1 - k; w[:, bi[bs[-1]]] += k; V_.append(v); F_.append(f + m); U_.append(uv); W_.append(w); m += len(v)
     v, f = np.vstack(V_), np.vstack(F_); c, e = steamtex(); return dict(name='steam', v=v, n=kit_.normals(v, f), uv=np.vstack(U_), f=f, w=np.vstack(W_), color=c, emit=e, rough=.95, double=True)
-K.extra = [steam]
+def ground_card(bn, bi, one, S=640, m=9):
+    """The ground under him has cracked and glows. A flat card with a soft edge, so it lies in the floor instead of on it."""
+    x, z = np.meshgrid(np.linspace(-1, 1, S), np.linspace(-1, 1, S)); P = np.stack([GC[0] + x * GR, 0 * x, GC[2] + z * GR], -1).reshape(-1, 3); r = np.hypot(x, z).ravel(); n = noise3(P, 3.2, 4) - .5; c, _, _, e = p_scorch(None, np.clip(r * 1.05, 0, 1), 0 * r, P, P); a = smooth(.96, .42, r + .55 * n) * .94; g = np.linspace(-1, 1, m); gx, gz = np.meshgrid(g, g); v = np.stack([GC[0] + gx * GR, 0 * gx + .004, GC[2] + gz * GR], -1).reshape(-1, 3); f = np.array([t for i in range(m - 1) for j in range(m - 1) for o in [i * m + j] for t in ([o, o + m, o + 1], [o + 1, o + m, o + m + 1])]); uv = np.stack([(gx + 1) / 2, (gz + 1) / 2], -1).reshape(-1, 2); q = lambda z_: (np.clip(z_, 0, 1).reshape(S, S, -1) * 255 + .5).astype(np.uint8)
+    return dict(name='steam_ground', v=v, n=np.tile(V(0, 1, 0), (len(v), 1)), uv=uv, f=f, w=one(len(v), 'perch'), color=Image.fromarray(q(np.c_[srgb(c), a]), 'RGBA'), emit=Image.fromarray(q(srgb(e))), rough=.9, double=False)
+def water_card(bn, bi, one, S=256):
+    """Clear water with bright threads: you see his arms through it."""
+    y, x = np.mgrid[0:2 * S, 0:S] / S; an = x * 2 * PI; Q = np.stack([np.cos(an) * 1.3, np.sin(an) * 1.3, y * 1.1], -1).reshape(-1, 3); s1, s2 = noise3(Q * V(1, 1, .45), 3.2, 3).reshape(x.shape), noise3(Q * V(1, 1, .3) + 4, 8., 2).reshape(x.shape); v = y / 2; th = smooth(.52, .72, .6 * s1 + .4 * s2 + .22 * smooth(.6, 1, v)); c = mix(ramp(['#0f9aa4', '#33d3c9', '#a5f6ea'], np.clip(s1.ravel() * 1.2 - .1, 0, 1)).reshape(*x.shape, 3), V(.95, 1, 1), th * .9); a = np.clip(.40 + .50 * th, 0, .92) * smooth(0, .05, v); q = lambda z_: (np.clip(z_, 0, 1) * 255 + .5).astype(np.uint8); V_, F_, U_, W_ = [], [], [], []; k = 0
+    for pts, rad, bone in JET: n, sg = 24, 9; v3, f, t = kit_.sweep(pts, rad, n=n, seg=sg, up=(0, 0, 1)); uv = np.c_[np.r_[np.tile(np.abs(np.arange(sg) / sg * 2 - 1), n), .5] * .96 + .02, np.clip(t, .002, .998)]; V_.append(v3); F_.append(np.asarray(f) + k); U_.append(uv); W_.append(one(len(v3), bone)); k += len(v3)
+    v3, f = np.vstack(V_), np.vstack(F_); return dict(name='steam_water', v=v3, n=kit_.normals(v3, f), uv=np.vstack(U_), f=f, w=np.vstack(W_), color=Image.fromarray(np.dstack([q(srgb(c)), q(a)]), 'RGBA'), emit=Image.fromarray(q(srgb(c * .22))), rough=.12, double=True)
+K.extra = [ground_card, steam, water_card]
 import struct, json
 _wg = kit_.write_glb
 def write_glb(path, bones, parts, *a, **k):

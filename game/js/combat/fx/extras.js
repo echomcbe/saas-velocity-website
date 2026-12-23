@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { T, S } from './atlas.js';
 import { SIGNS } from './signs.js';
+import { IDX } from './palette.js';
 
 const V = () => new THREE.Vector3(), a = V(), b = V(), c = V(), d = V(), e = V(), UP = new THREE.Vector3(0, 1, 0), qd = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI), TAU = 6.28318;
 const R = (x, y) => x + Math.random() * (y - x);
@@ -141,4 +142,4 @@ export function land(f, k, x, y, z, s) { a.set(x, y + 0.35 * s, z); f.hoops.add(
 /** something small that shoots up where a wave has passed: grown pieces, or a jet of the element */
 function sprout(f, x, y, z, s, life = 0.95) { f.debris.crown(this.grow, x, y, z, 0.35 * s, 3, 0.8 * s, 0.5 * s, 0.5, life, { jitter: 0.6 }); }
 function jet(f, x, y, z, s, life = 0.95) { for (let i = 0; i < 2; i++) tongue(f, this.line, x + R(-0.3, 0.3) * s, y, z + R(-0.3, 0.3) * s, s * R(0.7, 1.3), s * R(0.2, 0.34), R(0, TAU), 0.35, life * 0.6, i * 0.05, 0.25); f.sprites.spray(this.bitsUp, x, y + 0.15, z, 1, 0.8 * s); }
-export function extras(kits) { for (const k of Object.values(kits)) { Object.assign(k, X[k.cls]); k.sign = SIGNS[k.cls] || {}; if (!k.sprout) k.sprout = k.grow ? sprout : jet; k.puffSoft = { ...k.puff, alpha: (k.puff.alpha ?? 1) * 0.6, life: [0.35, 0.7], over: 0 }; k.fang = k.grow && ['spike', 'shard'].includes(k.grow.geo) ? { ...k.grow, vary: 0.08 } : { geo: 'spike', a: k.c('main', 0.95), b: k.c('hot', 1), emit: k.add > 0.3 ? 0.6 : 0.2 }; const w = k.c(k.cls === 'dark' ? 'acc' : 'main', 1), m = Math.max(...w); k.warn = w.map((v) => 0.12 + (v / m) * 0.95); } return kits; }
+export function extras(kits) { for (const k of Object.values(kits)) { Object.assign(k, X[k.cls]); k.sign = SIGNS[k.cls] || {}; k.shade ||= { st: 10 + IDX[k.cls], a: k.c('main', 1), b: k.c('hot', 1.1), add: 0.3 }; if (k.sign.head) { const own = k.body_; k.body_ = function (f, p, s, parts, stops, lite) { own.call(this, f, p, s, parts, stops, lite); this.sign.head(f, this, parts, p, s, lite); }; } if (!k.sprout) k.sprout = k.grow ? sprout : jet; k.puffSoft = { ...k.puff, alpha: (k.puff.alpha ?? 1) * 0.6, life: [0.35, 0.7], over: 0 }; k.fang = k.grow && ['spike', 'shard'].includes(k.grow.geo) ? { ...k.grow, vary: 0.08 } : { geo: 'spike', a: k.c('main', 0.95), b: k.c('hot', 1), emit: k.add > 0.3 ? 0.6 : 0.2 }; const w = k.c(k.cls === 'dark' ? 'acc' : 'main', 1), m = Math.max(...w); k.warn = w.map((v) => 0.12 + (v / m) * 0.95); } return kits; }

@@ -132,14 +132,14 @@ K.decal(tuple(EA), EL, EZ, ALM, tilt=ET_, lid=0, paint=dict(top='#2a1250', low='
 K.dec[-1]['o'] = EO
 import hero
 HILL = lambda x, a, k: a + .075 * np.sin(x * 5.3 + k * 2.) + .035 * np.sin(x * 11.1 + k * 5.)
+from eyes import alive
 def dawn_eye(x, y, shape, base=hero.eye_paint, **k):
     """The country behind the gate, small and round: dawn sky, a low sun, a dark range of hills that is also the level pupil, and its lake."""
     c, e = base(x, y, shape, **dict(k, spark=0., pupil=k['low'], slit=.01)); ins = smooth(.0, -.07, poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(x.shape)); ix, iy, ir = k['iris']; X, Y = (x - ix) / ir, (y - iy) / ir; r = np.hypot(X, Y)
     I = ramp(['#ffe9ae', '#ffbf90', '#f58cb0', '#b45cc8', '#5a34a8', '#2c1a6a'], np.clip((Y + .42) / 1.05, 0, 1).ravel()).reshape(x.shape + (3,)); an = np.arctan2(Y, X); I = I * (1 + .07 * np.sin(an * 34) * smooth(.45, .8, r))[..., None]
     pm = smooth(1.10, .90, np.hypot(X / .33, (Y + .02) / .43)); I = mix(I, hexc('#160830'), pm); far_ = HILL(X * .8, -.40, 4.) * 1.; near_ = HILL(X * .8, -.58, 1.) * 1.; I = mix(I, hexc('#8f4aa8'), smooth(.014, -.014, Y - far_) * .92); I = mix(I, hexc('#2a1050'), smooth(.014, -.014, Y - near_))
-    I = mix(I, V(1, .985, .93), smooth(.165, .135, np.hypot(X + .25, Y - .22))); I = mix(I, hexc('#ffe6b4'), .50 * smooth(.36, .15, np.hypot(X + .25, Y - .22)) * (np.hypot(X + .25, Y - .22) > .15))
-    I = mix(I, hexc('#2a1250'), smooth(.93, 1.04, r)); I = I * (1 - .45 * smooth(.30, .50, y))[..., None]; rgb = mix(c[..., :3], I, ins); g2 = smooth(1.4, .5, np.hypot((x - .34) / .07, (y + .20) / .055)) * .6 * ins; rgb = mix(rgb, V(1, .95, .9), g2 * .6)
-    return np.dstack([rgb, c[..., 3:]]), mix(e * 0, I * .62, ins) + g2[..., None] * .4
+    I = mix(I, hexc('#2a1250'), smooth(.93, 1.04, r)); rgb = mix(c[..., :3], I, ins)
+    return alive(np.dstack([rgb, c[..., 3:]]), mix(e * 0, I * .50, ins), x, y, iris=(ix, iy, ir), light=(-.30, .30), calm=1, edge=.10)
 hero.eye_paint = dawn_eye
 def seat_eyes(iris, one, S=512, base=K._eyes):
     d = base(iris, one, S); n = len(d['v']) // 2; X, Y = np.meshgrid(np.linspace(-1.5, 1.5, 49), np.linspace(-1.1, 1.1, 37)); v = on_eye(X.ravel(), Y.ravel()) + ed * .0022; N = np.cross(np.gradient(v.reshape(37, 49, 3), axis=1), np.gradient(v.reshape(37, 49, 3), axis=0)).reshape(-1, 3); N = unit3(N); N = N if N[n // 2] @ ed > 0 else -N

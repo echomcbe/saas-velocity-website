@@ -202,15 +202,15 @@ def write_glb(path, bones, parts, quality=90):
         if m['name'] == 'glass': m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
     j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
 kit.write_glb = write_glb
-import hero; _ep = hero.eye_paint
+import hero; from eyes import alive; _ep = hero.eye_paint
 def eye_paint(x, y, shape, **k):  # the pupil is a drop too: round below, drawn out to a point above
-    pu = hexc(k.get('pupil', '#120a1c')); sl, tl = k.get('slit', .2), k.get('tall', .8); c, e = _ep(x, y, shape, **{**k, 'slit': 0, 'spark': 0.}); ix, iy, ir = k['iris']; Y = (y - iy + .10 * ir) / (tl * ir); m = smooth(1.10, .92, drop(x - ix - .02 * Y, Y, sl * ir * 1.35)) * (c[..., 3] > 0); ins = smooth(.0, .25, e.max(-1)); m = m * ins
-    h = smooth(1.05, .88, np.hypot((x - ix + .30 * ir) / (.15 * ir), (y - iy - .22 * ir) / (.13 * ir))) * ins; q = mix(c[..., :3], pu, m); q = mix(q, V(1, 1, 1), h); e = mix(e * (1 - m)[..., None], V(1, 1, 1), h); return np.dstack([q, c[..., 3]]), e
+    pu = hexc(k.get('pupil', '#120a1c')); sl, tl = k.get('slit', .2), k.get('tall', .8); c, e = _ep(x, y, shape, **{**k, 'slit': 0, 'spark': 0.}); ix, iy, ir = k['iris']; Y = (y - iy + .10 * ir) / (tl * ir); m = smooth(1.10, .92, drop(x - ix - .02 * Y, Y, sl * ir * 1.35)) * (c[..., 3] > 0); ins = smooth(.012, -.012, hero.poly(x.ravel(), y.ravel(), hero.catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2] if len(shape) > 5 else shape).reshape(x.shape) + .02); m = m * ins
+    q = mix(c[..., :3], pu, m); e = e * (1 - m)[..., None]; return alive(np.dstack([q, c[..., 3]]), e, x, y, iris=(.02, -.03, .60), pupil=(.24, .92), light=(-.34, .20))
 hero.eye_paint = eye_paint; _ey = K._eyes
 def _eyes(iris, one, S=512):  # the eye always lies on top of the face, never cut by it
     p = _ey(iris, one, S); A = K.b.arrays(); v = p['v']
     for _ in range(3): f_ = field(A, v); v = v + p['n'] * np.clip(.0035 - f_, 0, .02)[:, None]
-    p['v'] = v; return p
+    p['v'] = v; p['rough'] = .85; return p
 K._eyes = _eyes
 K.pose = dict(chest=[-.04, .05, 0], head=[.03, .10, 0], tail0=[0, -.32, 0], tail1=[0, -.24, 0], tail2=[0, -.16, 0], tail3=[0, -.10, 0], faR=[-.04, .16, 0], faL=[.02, -.06, 0], fcL=OPEN, l0aR=[0, -.10, 0], l1aL=[0, .08, 0], l2aR=[0, -.06, 0])
 # ============================================================ the power at work: venom that glows, runs and hisses, and the breath that rises from it

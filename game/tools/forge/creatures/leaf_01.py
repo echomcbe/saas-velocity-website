@@ -91,11 +91,11 @@ def ring_eye(x, y, shape, base=hero.eye_paint, **k):
     """A golden eye that keeps year rings like a tree; warm and awake."""
     c_, e_ = base(x, y, shape, **dict(k, spark=0., slit=.01)); ins = smooth(.0, -.10, poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(x.shape)); ix, iy, ir = k['iris']; dx, dy = (x - ix) / ir, (y - iy) / ir; r = np.hypot(dx, dy); an = np.arctan2(dy, dx); w = r + .018 * np.sin(an * 3 + 1) + .012 * np.sin(an * 7)
     I = np.stack([np.interp(w, [.3, .55, .80, 1.02, 1.2], [X(q)[i] for q in ('#ffe48a', '#ffbe38', '#d97a1c', '#5f5a24', '#1a2420')]) for i in range(3)], -1); rg = smooth(.30, .5, np.abs(((w * 8.5) % 1) - .5)); I = I * (1 - .26 * rg * smooth(.50, .62, w) * smooth(1.08, .95, w))[..., None]
-    pu = smooth(1.12, .88, np.hypot(dx / k['slit'], dy / k['tall'])); I = mix(I, X(k['pupil']), pu); I = I * (1 - .62 * smooth(-.16, .20, y))[..., None]; rgb = mix(c_[..., :3], I, ins); g = np.maximum(smooth(1.4, .5, np.hypot((x - ix - .13) / .095, (y - iy - .14) / .075)) * .9, .7 * smooth(1.3, .6, np.hypot((x - ix + .16) / .05, (y - iy + .20) / .045))) * ins; rgb = mix(rgb, V(1, .98, .92), g)
-    return np.dstack([rgb, c_[..., 3:]]), mix(e_ * 0 + I * (ins * (1 - pu) * .16 * smooth(1.2, .8, w))[..., None], V(.9, .88, .8), g * .8)
+    pu = smooth(1.12, .88, np.hypot(dx / k['slit'], dy / k['tall'])); I = mix(I, X(k['pupil']), pu); rgb = mix(c_[..., :3], I, ins); from eyes import alive
+    return alive(np.dstack([rgb, c_[..., 3:]]), e_ * 0 + I * (ins * (1 - pu) * .22 * smooth(1.2, .8, w))[..., None], x, y, iris=(ix, iy, ir), pupil=(k['slit'], k['tall']), calm=.7, edge=k['edge'])
 hero.eye_paint = ring_eye; eyes0 = K._eyes
 def eyes(*a, **k):
-    q = eyes0(*a, **k); return dict(q, rough=.35)
+    q = eyes0(*a, **k); return dict(q, rough=.85)
 K._eyes = eyes
 K.freeze()
 # ------------------------------------------------------------------ builders

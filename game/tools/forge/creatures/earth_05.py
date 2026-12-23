@@ -8,6 +8,7 @@ Ring: two sandstone bands hold the glass, with the little snowy mountains cut in
 55 terracotta and rose / 25 plum / 12 gold, only where the sand is / 8 snow: summit, crown, beard."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import hero, earthkit as ek
+from eyes import alive
 from plans import *
 from scipy.optimize import least_squares
 from scipy.sparse import coo_matrix
@@ -35,10 +36,10 @@ def hour_eye(x, y, shape, lash='#2a1022', edge=.055, **_):
     """The iris is a desert at dusk with the sand lying in its lower half, the pupil an hourglass with one gold thread running through."""
     n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(n); ix, iy, R_ = .05, -.10, .72; u, v = (x - ix) / R_, (y - iy) / R_; r = np.hypot(u, v); dune = -.05 + .16 * np.sin(u * 3.0 + .8) - .10 * np.abs(u)
     c = mix(X('#6a2258'), X('#e06a80'), smooth(.75, -.05, v)); c = mix(c, mix(X('#ffc24a'), X('#c8571e'), smooth(-.05, -.95, v)), smooth(-.02, .02, dune - v)); c = mix(c, X('#fff0b4'), np.exp(-((v - dune) / .030) ** 2) * .9); rp = np.sin((v - dune) * 46 + 3 * np.sin(u * 4)) * smooth(0, -.10, v - dune); c = c * (1 + .10 * rp)[..., None]; c = c * (1 - .55 * smooth(.84, 1.0, r))[..., None]; e = c * (.40 * smooth(.06, -.10, v - dune) * smooth(1., .85, r))[..., None]
-    hw = .070 + .46 * np.clip(np.abs(v) / .66, 0, 1) ** 1.25; pu = np.maximum(np.abs(u) - hw, (np.abs(v) - .60) * 1.0); p = smooth(.020, -.020, pu); c = mix(c, X('#160613'), p); e = e * (1 - p)[..., None]; th = np.exp(-(u / .030) ** 2) * smooth(-.56, -.46, v) * smooth(.40, .30, v); hp = smooth(.02, -.02, v + .42 + .55 * np.abs(u)) * p * smooth(-.58, -.54, v); g = np.maximum(th * p, hp); c = mix(c, X('#ffcf62'), g); e = np.maximum(e, X('#ffb83c') * (g * .9)[..., None])
-    c = mix(X('#f2d2c4'), c, smooth(1.03, .97, r)); e = e * smooth(1.03, .97, r)[..., None]; sh = smooth(-.30, .0, d) * smooth(-.10, .25, y); c = c * (1 - .50 * sh)[..., None]; hl = smooth(1.06, .86, np.hypot((x - ix + .30) / .13, (y - iy - .34) / .10)); c = mix(c, V(1, 1, 1), hl); e = mix(e, V(1, 1, 1), hl)
+    hw = .070 + .46 * np.clip(np.abs(v) / .66, 0, 1) ** 1.25; pu = np.maximum(np.abs(u) - hw, r - .66); p = smooth(.030, -.030, pu); c = mix(c, X('#160613'), p); e = e * (1 - p)[..., None]; th = np.exp(-(u / .020) ** 2) * smooth(-.56, -.46, v) * smooth(.34, .10, v); hp = smooth(.05, -.05, v + .46 + .9 * u * u + .20 * np.abs(u)) * p; g = np.maximum(th * p, hp); c = mix(c, mix(X('#ffd878'), X('#e07a24'), smooth(-.36, -.62, v)), g); e = np.maximum(e, X('#ffb83c') * (g * .9)[..., None])
+    c = mix(X('#f2d2c4'), c, smooth(1.03, .97, r)); e = e * smooth(1.03, .97, r)[..., None]; sh = smooth(-.30, .0, d) * smooth(-.10, .25, y); c = c * (1 - .12 * sh)[..., None];
     inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X(lash), c.shape), c, inn); e = e * inn[..., None]; up = edge * (.6 + .9 * smooth(-.2, .2, y)); return np.dstack([c, smooth(.012, -.012, d - up)]), e
-hero.eye_paint = hour_eye
+hero.eye_paint = lambda x, y, shape, **k: alive(*hour_eye(x, y, shape, **k), x, y, iris=(0.05, -0.1, 0.72), pupil=None, calm=0.8, edge=0.06)
 class Camel(Beast):
     def drop(s, A, q, d):
         """Same as the library one, but all rays in one go."""

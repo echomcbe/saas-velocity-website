@@ -2,11 +2,11 @@
 Power: the pressure ridge on his shoulders, its slabs tear loose and hang in the air round him before they fly, Coat of Shards; where his paw comes down the ground breaks and tips up, Floe Breaker.
 ONE IDEA: he is not a bear on the pack ice, he IS the pack ice. Under his coat there is no skin, there is black winter sea; his white fur drifts on it in floes, and when he strikes they slam shut.
 WHAT CANNOT BE:
-  * the leads between the floes are deeper than he is thick. Down there, behind the ribs, hangs the fishing lamp of the one man he ever carried home.
+  * the leads between the floes are deeper than he is thick. Down there, behind the ribs, the sea itself is lit, and the light comes up through every crack when he is about to strike.
   * the water stays on him. It stands in the shape of a bear and does not run off; at the rump the last floes have already drifted loose.
 HIS RING: a heavy collar of cracked blue ice, broken in one place and frozen together again, with a tuft of his fur in the join. The scar over his eye is the same: a crack through the floe of his brow, healed with brighter ice.
 SHAPE MOTIF: the broken slab, straight edges and one missing corner. OUTLINE: a pressure ridge with legs. The slabs of the shoulders tower, the head hangs low in front of them, the back falls away.
-FLOW: low nose, through the ring, up the slabs, then smaller and smaller pieces down to the drift behind him. COLOUR: moon white on petrol black, aqua where the ice goes under, and one warm lamp.
+FLOW: low nose, through the ring, up the slabs, then smaller and smaller pieces down to the drift behind him. COLOUR: moon white on petrol black, aqua where the ice goes under, and one ember far down in each eye.
 WHY ICE: polar bears live on the frozen Arctic sea and nowhere else; without the floes there is no bear."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
@@ -41,7 +41,7 @@ class Floe(Beast):
             c = furcol(P, N); hh, rr, sh = fur(s, P, N, FSF, FFL, None, .055, 5, 5.0); c = c * (1 + .12 * (rr - .5))[:, None]; c = mix(c, c * X_('#a9c3da'), sh * .45); w = noise3(P, 40., 2) - .5; e = smooth(.55, .0, t + w * .5); c = mix(c, X_('#d5fbf6'), e * .55); return c, hh * (1 - .7 * e), .78 - .30 * e, X_(GLOW) * (.05 * e)[:, None]
         if k == 'edge':      # broken side of a floe, t: 0 under water, 1 at the top: glassy aqua, one thin line for every winter
             la = noise3(P, 9., 3) - .5; c = ramp(['#0c6f80', '#1fb3b5', '#6fe9de', '#d3fbf5', '#f6ffff'], np.clip(t * .95 + .30 * la, 0, 1)); ln = smooth(.80, .96, .5 + .5 * np.cos(t * 19 + 6 * la)); c = mix(c, X_('#e8fffb'), ln * .3); return c, .002 * la, np.full(n, .26), X_(GLOW) * (.26 * smooth(.9, .1, t))[:, None]
-        if k == 'lamp': c = ramp(['#ff8a2a', '#ffc766', '#fff3cf'], t); return c, 0 * t, np.full(n, .4), c * (1.9 * (.5 + .5 * t))[:, None]
+        if k == 'lamp': c = ramp(['#22cfc6', '#8ffcee', '#ffffff'], t); return c, 0 * t, np.full(n, .4), c * (1.9 * (.5 + .5 * t))[:, None]
         if k == 'hair':      # x: 0..1 across the lock, t: root to tip
             u = x * 2 - 1; st_ = (.5 + .5 * np.cos(u * 9.4 + 1.2 * np.sin(t * 5.))) ** .8; fine = noise3(np.c_[P[:, 0] * 60 + P[:, 2] * 60, P[:, 1] * 5, P[:, 2] * 60], 1., 2); g = grads(K.base, P); c = furcol(P, g); c = mix(c * X_('#b4cbdc'), c, smooth(-.10, .42, t)); c = mix(c, CREAM, .55 * smooth(.4, 1., t)); c = c * (.86 + .15 * st_ + .30 * (fine - .5) - .10 * smooth(.55, 1., np.abs(u)))[:, None]
             a, b = p['ice']; i_ = smooth(a, b, t + .10 * (st_ - .5) + .10 * (fine - .5)); ic = mix(X_('#7fb9e2'), X_('#d9f2ff'), smooth(b - .1, 1., t)); c = mix(c, ic, i_ * .85); fr = p.get('frost', 0.); c = mix(c, SNOW, fr * smooth(.2, .8, t)); return c, .0012 * st_ + .0012 * (fine - .5), .80 - .45 * i_, 0 * c
@@ -109,13 +109,14 @@ b.ell('head', h(0, .002, .352), V(.0480, .0330, .0240) * H, .008 * H, rot(-14));
 ER = rot(-8, 24, -26); b.ell('head', h(.136, .138, -.092), V(.054, .060, .034) * H, .018 * H, ER); b.cut('head', h(.147, .147, -.058), V(.034, .038, .026) * H, .010 * H, ER)                          # small round ears
 K.nline = catmull([V(0, .97, .34), NK[0], NK[1], HC], 60); K.bline = catmull([NK[0], V(0, .95, .10), V(0, .92, -.45), TAIL[0]], 60)
 K.freeze()
+from eyes import alive
 def eye_paint(x, y, shape, top='', low='', pupil='', lash='', white=None, slit=.4, tall=.4, iris=(0, 0, .6), edge=.13, glow=.6, spark=1.):
-    """The eye is a breathing hole: a rim of cracked pale ice, black water in it, and far down one warm lamp."""
+    """The eye is a breathing hole: a rim of cracked pale ice, black water in it, and far down one ember that has not gone out in eleven hours of waiting."""
     n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(n); ix, iy, ir = iris; r = np.hypot(x - ix, y - iy) / ir; a = np.arctan2(y - iy, x - ix); W = mix(np.broadcast_to(X_('#04222e'), n + (3,)), X_('#0f6474'), smooth(.4, -.6, y)); nz = noise3(np.c_[np.cos(a).ravel() * 3, np.sin(a).ravel() * 3, r.ravel() * 1.2], 1., 2).reshape(n) - .5
-    ck = np.abs((a / 6.283 * 11 + 1.3 * nz + .5 * np.sin(a * 3)) % 1 - .5) * 2; ck = smooth(.86, .97, ck) * smooth(.40, .60, r); g = mix(mix(np.broadcast_to(X_('#5ef0e2'), n + (3,)), X_('#e6fffb'), smooth(.44, .66, r)), X_('#2aa9b8'), smooth(.76, .98, r)); g = mix(g, X_('#0a5868'), ck * .75); g = g * (1 - .40 * smooth(-.05, .55, y - iy))[..., None]; im = smooth(1.04, .96, r + .05 * nz); c = mix(W, g, im); e = g * (im * glow)[..., None]
-    pr = r / slit * (1 + .12 * nz); pm = smooth(1.08, .92, pr); c = mix(c, X_('#021018'), pm); e = e * (1 - pm)[..., None]; lx = np.hypot((x - ix - .02) / (.10 * ir), (y - iy + .13 * ir) / (.12 * ir)); lm = np.exp(-lx ** 2) * pm; hl = np.exp(-(lx / 2.4) ** 2) * pm; c = mix(c, X_('#ff9a3a'), hl * .55); c = mix(c, X_('#ffe9b8'), lm); e = e + X_('#ff9a3a') * (hl * .45)[..., None] + X_('#ffe0a0') * lm[..., None]
-    sh = smooth(-.36, .02, d) * smooth(-.05, .30, y); c = c * (1 - .50 * sh)[..., None]; e = e * (1 - .5 * sh)[..., None]; hl = np.clip(smooth(1.05, .9, np.hypot((x - ix + .34 * ir) / (.17 * ir), (y - iy - .34 * ir) / (.16 * ir))), 0, 1); c = mix(c, V(1, 1, 1), hl); e = mix(e, V(1, 1, 1), hl)
-    inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X_('#04141d'), c.shape), c, inn); e = e * inn[..., None]; up = edge * (.50 + .70 * smooth(-.25, .25, y)); return np.dstack([c, smooth(.012, -.012, d - up)]), e
+    ck = np.abs((a / 6.283 * 11 + 1.3 * nz + .5 * np.sin(a * 3)) % 1 - .5) * 2; ck = smooth(.86, .97, ck) * smooth(.40, .60, r); g = mix(mix(np.broadcast_to(X_('#5ef0e2'), n + (3,)), X_('#b4f6f0'), smooth(.44, .66, r)), X_('#2aa9b8'), smooth(.76, .98, r)); g = mix(g, X_('#0a5868'), ck * .75); g = g * (1 - .40 * smooth(-.05, .55, y - iy))[..., None]; im = smooth(1.04, .96, r + .05 * nz); c = mix(W, g, im); e = g * (im * glow)[..., None]
+    pr = r / slit * (1 + .12 * nz); pm = smooth(1.08, .92, pr); c = mix(c, X_('#021018'), pm); e = e * (1 - pm)[..., None]; lx = np.hypot((x - ix - .02) / (.075 * ir), (y - iy + .17 * ir) / (.080 * ir)); lm = np.exp(-lx ** 2) * pm; hl = np.exp(-(lx / 1.6) ** 2) * pm; c = mix(c, X_('#ff9a3a'), hl * .55); c = mix(c, X_('#ffe9b8'), lm); e = e + X_('#ff9a3a') * (hl * .45)[..., None] + X_('#ffe0a0') * lm[..., None]
+    sh = smooth(-.36, .02, d) * smooth(-.05, .30, y); c = c * (1 - .50 * sh)[..., None]; e = e * (1 - .5 * sh)[..., None]
+    inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X_('#04141d'), c.shape), c, inn); e = e * inn[..., None]; up = edge * (.50 + .70 * smooth(-.25, .25, y)); return alive(np.dstack([c, smooth(.012, -.012, d - up)]), e, x, y, iris=iris, pupil=(slit, slit), calm=0.7, edge=edge)          # eyes.py: depth, soft pupil, shadow of the lid, wet rim
 hero_.eye_paint = eye_paint
 # ================= tools
 def add(v, f, tt, xx, pal_, bone, mirror=False): K.parts.append(((np.asarray(v, float), np.asarray(f), np.c_[np.asarray(tt, float) + 2 * K.T(pal_), np.asarray(xx, float)]), 8, bone, mirror))
@@ -293,8 +294,8 @@ for i in range(7):                                                              
     a = i / 7 * 6.283 + .3; q = PC + V(np.sin(a), 0, np.cos(a)) * .24; pts_ = [q + V(0, .002, 0)]
     for k in range(6): a += r.choice([-1, 1]) * r.uniform(.25, .75) * (1 if k % 2 else -1); q = q + V(np.sin(a), 0, np.cos(a)) * r.uniform(.07, .13); pts_.append(q + V(0, .002, 0))
     pts_ = np.array(pts_); w_ = np.interp(np.linspace(0, 1, 7), [0, .3, 1.], [.024, .017, .0005]) * r.uniform(.7, 1.3, 7); e_ = unit3(np.cross(np.gradient(pts_, axis=0), V(0, 1, 0))); A_, B_ = pts_ + e_ * w_[:, None], pts_ - e_ * w_[:, None]; tr_ = [q_ for k in range(6) for q_ in (A_[k], A_[k + 1], B_[k], B_[k], A_[k + 1], B_[k + 1])]; facet(tr_, [.35] * 36, [0.] * 36, 'join', 'perch', np.array(tr_).mean(0) - V(0, 1, 0))
-# ================= the lamp, far down in the lead
-K.pair('orb60', 'spine', LC - V(.075, .02, 0)); LP = LC - V(.075, .02, 0); K.ball(LP, .036, 'lamp', 'orb60R', True, V(1, 1.30, 1), np.eye(3)); K.ball(LP + V(0, .050, 0), .022, 'iron', 'orb60R', True, V(1.3, .55, 1.3), np.eye(3)); K.ball(LP - V(0, .050, 0), .025, 'iron', 'orb60R', True, V(1.2, .40, 1.2), np.eye(3))
+# ================= the light of the sea, far down in the lead
+K.pair('orb60', 'spine', LC - V(.075, .02, 0)); LP = LC - V(.075, .02, 0); K.ball(LP, .034, 'lamp', 'orb60R', True, V(.9, 1.7, .9), np.eye(3))
 for a in (0, 2.09, 4.19): d = V(np.sin(a), 0, np.cos(a)); K.hard2([LP + d * .034 + V(0, .05, 0), LP + d * .042, LP + d * .034 - V(0, .05, 0)], [.0032, .0032, .0032], 'iron', 'orb60R', n=4, seg=4)
 K.hard2([LP + V(0, .06, 0), LP + V(0, .10, .004), LP + V(0, .20, .0)], [.0028, .0022, .0018], 'iron', 'orb60R', n=5, seg=4)
 # ================= HIS RING: the rim of the breathing hole
@@ -355,7 +356,7 @@ def paint(s, P, N):
     w = OPEN(P, hd)
     ho = smooth(1.15, .85, np.linalg.norm((A - LC) / LR, axis=1)); dp = np.clip((.300 - np.abs(P[:, 0])) / .20, 0, 1) * ho; k_ = np.where(hd, .45, 1.); c = ramp(['#86f2e6', '#22a5a8', '#0a5568', '#05303f', '#031f2c', '#02141e'], np.clip(w / (.040 * k_) + .10, 0, 1)); sw = noise3(P * V(1, 1.6, 1), 7., 3); c = c * (.80 + .45 * sw)[:, None]
     ca = 1 - np.abs(noise3(P, 11., 2) - .5) * 9; c = mix(c, X_('#3fb9c0'), np.clip(ca, 0, 1) * .22 * smooth(.01, .05, w)); em = X_(GLOW) * (.10 * smooth(.012, .0, np.abs(w)))[:, None]
-    c = mix(c, X_('#010b12'), dp * .85); g = np.linalg.norm(A - LP, axis=1); lg = ho * np.exp(-(g / .085) ** 2); l2 = ho * np.exp(-(g / .16) ** 2); c = mix(c, X_('#5a2f12'), lg * .30); em = em * (1 - ho)[:, None] + X_('#ff8a2a') * (.60 * lg + .06 * l2)[:, None]; rp = .5 + .5 * np.cos(g * 260 + 3 * sw); em += X_('#ffb860') * (rp ** 6 * l2 * .16)[:, None]
+    c = mix(c, X_('#010b12'), dp * .85); g = np.linalg.norm(A - LP, axis=1); lg = ho * np.exp(-(g / .085) ** 2); l2 = ho * np.exp(-(g / .16) ** 2); c = mix(c, X_('#0c7f88'), lg * .45); em = em * (1 - ho)[:, None] + X_('#2fe0d4') * (.75 * lg + .14 * l2)[:, None]; rp = .5 + .5 * np.cos(g * 260 + 3 * sw); em += X_('#b8fff4') * (rp ** 6 * l2 * .22)[:, None]
     ro, hm = np.full(n, .20), .003 * (sw - .5)
     d_ = A - EY['o']; u, v_ = d_ @ EY['u'] / EY['z'], d_ @ EY['v'] / EY['z']; near = (np.linalg.norm(d_, axis=1) < EY['z'] * 2.6) & hd; so = smooth(1.45, 1.05, np.hypot(u / 1.15, v_ + .05)) * near; c = mix(c, X_('#052430'), so); em = em * (1 - so)[:, None]; lp = smooth(.30, .10, np.abs(np.hypot(u / 1.20, (v_ + .05 - .1 * u) / .72) - 1.02)) * near; c = mix(c, X_('#1b7d8c'), lp * .55); ro = lerp(ro, .55, so)
     no = smooth(1.10, 1.0, np.linalg.norm((np.c_[x, y, z] - V(0, .000, .356)) / V(.0530, .0375, .0360), axis=1)) * hd; c = mix(c, X_('#0a1c28'), no); c = mix(c, X_('#5fb9c4'), no * smooth(.35, .95, N[:, 1]) * .55); hm = hm * (1 - no) + no * .0012 * noise3(P, 160., 2); ro = lerp(ro, .36, no); em = em * (1 - no)[:, None]
@@ -369,7 +370,7 @@ K.pose = dict(neck=[.20, .12, 0], head=[-.16, .20, .05])
 step(FR, 'fR', .17); step(FR, 'fL', -.13); step(BK, 'bR', -.12); step(BK, 'bL', .13)
 dense_unwrap([(2.2, lambda c: (c[:, 2] > 1.02) & (np.linalg.norm(c - HC, axis=1) < .50)), (1.15, lambda c: (c[:, 2] > .52)), (1.05, lambda c: c[:, 1] < .22)])
 def water(A, N, q, P):
-    """Where the coat is open you look down into the living sea; the hole with the lamp stays as it is painted."""
+    """Where the coat is open you look down into the living sea; the hole with the light stays as it is painted."""
     return ((np.abs(field(K.base, A)) < .0032) * smooth(.004, .016, OPEN(P)) * (np.linalg.norm(P - HC, axis=1) > .50) * (P[:, 1] > .30) * smooth(1.0, 1.25, np.linalg.norm((A - LC) / LR, axis=1)),)
 from wonder import wonder
 wonder(K, sky='sea', window=[water], colors=['#02141e', '#0b5566', '#6ff0e4'], trace='ripples', power=(0, 1.38, .22), reach=.70)

@@ -118,6 +118,9 @@ def eye_paint(x, y, shape, **k):
     def moon(u, v, e_): return smooth(.42 + e_, .42 - e_, np.hypot(u + .02, v - .02)) * smooth(.36 - e_, .36 + e_, np.hypot(u - .17, v - .10))
     m = .45 * moon(cx, cy, .12) + .55 * moon(x, y, .13); halo = np.exp(-(np.hypot(x + .08, y) / .62) ** 2); low = smooth(.2, -.9, y); c = ramp(['#120a24', '#22123e', '#4a2a72'], np.clip(.30 * halo + .75 * low + .22 * (jit - .5), 0, 1).ravel()).reshape(n + (3,)); line = smooth(.80, .98, ed); c = c * (1 + .5 * (1 - ed) - .45 * line)[..., None]; mc = ramp(['#8a62c0', '#e8b8c0', '#ffe6c0'], m.ravel()).reshape(n + (3,)) * (1 - .30 * line)[..., None]; c = mix(c, mc, smooth(.02, .7, m)); e = mc * (.42 * m)[..., None] + X('#5a2f8a') * (.16 * halo + .30 * low)[..., None] * (1 - .6 * line)[..., None]
     inn = smooth(.012, -.012, d + .02); up = .13 * (.55 + .75 * smooth(-.25, .25, y)); return np.dstack([mix(np.broadcast_to(X('#100818'), c.shape), c, inn), smooth(.012, -.012, d - up)]), e * inn[..., None]
+from eyes import alive
+_ep4 = eye_paint
+def eye_paint(x, y, shape, **k): c, e = _ep4(x, y, shape, **k); return alive(c, e, x, y, iris=k['iris'], calm=1., glow=.8, glint=.75, light=(-.50, .52))
 import hero; hero.eye_paint = eye_paint
 K = Moth('dark_04'); b = K.b; K.alive = .10; K.shade = (.58, .42, .60); K.lift = 0.
 # ============================================================ body: a stout velvet spindle; head low before a high round back

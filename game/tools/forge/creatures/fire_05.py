@@ -9,6 +9,7 @@ COLOUR: midnight blue, honey amber, lava orange, lemon.
 Power: the sun in the ring of its tail; from there the lemon spots light up one by one and fly in an arch over the back, each one bigger than the last, while the river on its back stands up in flames, Spot by Spot."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
+from eyes import alive
 from PIL import Image
 GLOW = '#ffb03c'; PI = np.pi; X_ = hexc
 class Newt(Beast):
@@ -20,8 +21,8 @@ class Newt(Beast):
         y, x = np.mgrid[0:S, 0:S] / (S - 1) * 2 - 1; x, y = x / .49, -y / .49; q = np.hypot(x, y); an = np.arctan2(y, x); fib = noise3(np.stack([np.cos(an) * 9, np.sin(an) * 9, q * 1.4], -1).reshape(-1, 3), 1.6, 3).reshape(S, S)
         low = smooth(.35, -.75, y); v_ = np.clip(.30 + .55 * low + .75 * (fib - .5) + .20 * smooth(.75, .45, q), 0, 1); I = ramp(['#7a1c08', '#e2520c', '#ff9a22', '#ffd23c', '#fff2a8'], v_.ravel()).reshape(S, S, 3); I = I * (1 - .55 * smooth(.0, .8, y))[..., None]; I = mix(I, X_('#120a1c'), smooth(.78, .90, q)); pr = .43; pu = smooth(pr + .02, pr - .015, q); ring_ = smooth(.05, .015, np.abs(q - pr - .035)); I = mix(I, X_('#ffe27a'), ring_ * .7)
         c = mix(I, X_('#07060f'), pu); fl = pu * smooth(.10, -.36, y + .10 * np.abs(x) - .10 * np.cos(x * 16) * smooth(.4, .1, np.abs(x))) * smooth(.40, .30, q); c = mix(c, X_('#ff8a22'), fl * .75); c = mix(c, X_('#08070d'), smooth(.89, .94, q)); e_ = I * (.60 * (1 - pu) * smooth(.88, .72, q) * (.25 + .75 * low))[..., None] + X_('#ff7a18') * (fl * .55)[..., None]
-        wn_ = np.maximum(smooth(.165, .14, np.hypot((x + .27) / 1.12, y - .29)), .6 * smooth(.075, .05, np.hypot(x - .27, y + .24))); c = mix(c, V(1, 1, 1), wn_); e_ = mix(e_, V(.95, .95, .92), wn_); f8 = lambda z: Image.fromarray((srgb(z.clip(0, 1)) * 255 + .5).astype(np.uint8)); n = len(r); M_ = V(-1, 1, 1); bn = [z[0] for z in s.b.bones]; w = np.zeros((2 * n, len(bn)), np.float32); w[:, bn.index('head')] = 1
-        return dict(name='eye', v=np.vstack([r * ER_ + EC, (r * ER_ + EC) * M_]), n=np.vstack([r, r * M_]), uv=np.vstack([uv, uv]), f=np.vstack([g, g[:, ::-1] + n]), w=w, color=Image.merge('RGBA', (*f8(c).split(), Image.new('L', (S, S), 255))), emit=f8(e_), rough=.05)
+        c, e_ = alive(c, e_, x, y, iris=(0, 0, .89), pupil=(.49, .49), top=.80, calm=.6, glow=.60); f8 = lambda z: Image.fromarray((srgb(z.clip(0, 1)) * 255 + .5).astype(np.uint8)); n = len(r); M_ = V(-1, 1, 1); bn = [z[0] for z in s.b.bones]; w = np.zeros((2 * n, len(bn)), np.float32); w[:, bn.index('head')] = 1
+        return dict(name='eye', v=np.vstack([r * ER_ + EC, (r * ER_ + EC) * M_]), n=np.vstack([r, r * M_]), uv=np.vstack([uv, uv]), f=np.vstack([g, g[:, ::-1] + n]), w=w, color=Image.merge('RGBA', (*f8(c).split(), Image.new('L', (S, S), 255))), emit=f8(e_), rough=.55)
 K = Newt('fire_05'); b = K.b; B = b.bone; PAINT = {}; K.shade = (.46, .50, .74)
 for n in ('flame', 'gill', 'sun', 'ray', 'core', 'scorch'): K.pal(n, ['#2a2627']); K.pals[n]['fn'] = n
 # ================= body: low and long, chest and head lifted, the tail stands up behind it in one great ring

@@ -80,13 +80,13 @@ K.pair('fla', 'body5', V(.045, 1.252, -1.30)); B('veil0', 'flaR', V(.55, 1.29, -
 MZ = MZ
 K.nline = catmull([V(0, 1.2, .5), V(0, 1.21, .78), HC], 40); K.bline = catmull([V(0, 1.2, .6), V(0, 1.2, 0), V(0, 1.23, -.8), V(0, 1.25, -1.3)], 60)
 K.freeze()
+from eyes import alive
 def eye_paint(x, y, shape, top='', low='', pupil='', lash='', white=None, slit=.4, tall=.4, iris=(0, 0, .7), edge=.13, glow=.6, spark=1.):
     """The iris is wound: a thread of light laid round the pupil again and again, emerald inside, violet and magenta outside."""
     n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(n); ix, iy, ir = iris; r = np.hypot(x - ix, y - iy) / ir; a = np.arctan2(y - iy, x - ix); wd = np.abs(((r - .30) / .118 - a / 6.283 + 50) % 1 - .5) * 2; ln = smooth(.42, .80, wd); W = mix(np.broadcast_to(X_('#1a0e4e'), n + (3,)), X_('#5a3fd0'), smooth(.4, -.6, y))
     g = mix(mix(np.broadcast_to(X_('#a6ffd8'), n + (3,)), GREEN, smooth(.36, .58, r)), X_('#ff62d0'), smooth(.74, .96, r)); g = mix(X_('#130a3c') * np.ones(3), g, (.16 + .84 * ln)); g = g * (1 - .35 * smooth(0, .55, y - iy))[..., None]; im = smooth(1.03, .97, r); c = mix(W, g, im); e = g * (im * glow)[..., None]
     pm = smooth(1.08, .92, r / slit); c = mix(c, X_('#070318'), pm); e = e * (1 - pm)[..., None]; sh = smooth(-.36, .02, d) * smooth(-.05, .30, y); c = c * (1 - .50 * sh)[..., None]; e = e * (1 - .5 * sh)[..., None]
-    hl = smooth(1.05, .9, np.hypot((x - ix + .28 * ir) / (.19 * ir), (y - iy - .32 * ir) / (.17 * ir))) + .7 * smooth(1.05, .9, np.hypot((x - ix - .30 * ir) / (.09 * ir), (y - iy + .34 * ir) / (.09 * ir))); hl = np.clip(hl, 0, 1); c = mix(c, V(1, 1, 1), hl); e = mix(e, V(1, 1, 1), hl)
-    inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X_('#0a0522'), c.shape), c, inn); e = e * inn[..., None]; up = edge * (.50 + .70 * smooth(-.25, .25, y)); return np.dstack([c, smooth(.012, -.012, d - up)]), e
+    inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X_('#0a0522'), c.shape), c, inn); e = e * inn[..., None]; up = edge * (.50 + .70 * smooth(-.25, .25, y)); return alive(np.dstack([c, smooth(.012, -.012, d - up)]), e, x, y, iris=iris, pupil=(slit, slit), calm=0.9, edge=edge)          # eyes.py: depth, soft pupil, shadow of the lid, wet rim
 hero_.eye_paint = eye_paint
 # ================= tools
 def add(v, f, tt, xx, pal_, bone, mirror=False): K.parts.append(((np.asarray(v, float), np.asarray(f), np.c_[np.asarray(tt, float) + 2 * K.T(pal_), np.asarray(xx, float)]), 8, bone, mirror))

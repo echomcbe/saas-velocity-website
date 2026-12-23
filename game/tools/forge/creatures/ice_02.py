@@ -101,12 +101,13 @@ K.nline = catmull([V(0, 1.14, .36), NK[0], NK[1], HC], 60); K.bline = catmull([N
 AX = lambda z: V(0, np.interp(z, [-.90, -.5, 0, .3, .55], [.86, .86, .96, 1.08, 1.16]), z); AM = lambda z: np.interp(z, [-.92, -.75, -.3, .25, .50, .62], [30, 58, 72, 76, 62, 30])
 for p0, p1 in (((.070, .100, .200), (.116, .112, .186)), ((.116, .112, .186), (.164, .094, .138)), ((.164, .094, .138), (.200, .052, .078))): b.cap('head', h(*p0), h(*p1), .022, .022, .030)      # bone of the brow
 K.freeze()
+from eyes import alive
 def eye_paint(x, y, shape, top='', low='', pupil='', lash='', white=None, slit=.4, tall=.4, iris=(0, 0, .6), edge=.13, glow=.6, spark=1.):
     """Mint ice with a violet rim, and in the lower corner one red spark: he is still looking for the owner of the boot."""
     n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(n); ix, iy, ir = iris; r = np.hypot(x - ix, y - iy) / ir; a = np.arctan2(y - iy, x - ix); fib = noise3(np.c_[np.cos(a).ravel() * 5, np.sin(a).ravel() * 5, r.ravel() * .8], 1., 2).reshape(n)
     W = mix(np.broadcast_to(X_('#0b1040'), n + (3,)), X_('#4a3aa0'), smooth(.4, -.7, y)); g = mix(mix(np.broadcast_to(X_('#f4fffa'), n + (3,)), X_('#8dffd8'), smooth(.44, .62, r + .25 * (fib - .5))), X_('#25b9b4'), smooth(.62, .84, r + .25 * (fib - .5))); g = mix(g, X_('#5a3fc0'), smooth(.86, .95, r)); im = smooth(1.03, .97, r); c = mix(W, g, im); e = g * (im * glow)[..., None]; pm = smooth(1.10, .90, r / slit); c = mix(c, X_('#0a0a14'), pm); e = e * (1 - pm)[..., None]; sh = smooth(-.40, .02, d) * smooth(-.10, .25, y); c = c * (1 - .55 * sh)[..., None]; e = e * (1 - .55 * sh)[..., None]
-    hl = smooth(1.05, .9, np.hypot((x - ix + .26 * ir) / (.20 * ir), (y - iy - .30 * ir) / (.18 * ir))) ; hl = np.clip(hl, 0, 1); c = mix(c, V(1, 1, 1), hl); e = mix(e, V(1, 1, 1), hl); rs = smooth(1.08, .85, np.hypot((x - ix - .40 * ir) / (.10 * ir), (y - iy + .46 * ir) / (.10 * ir))); c = mix(c, X_('#ff3040'), rs); e = mix(e, X_('#ff3040'), rs * .8)
-    inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X_('#050d16'), c.shape), c, inn); e = e * inn[..., None]; up = edge * (.55 + .75 * smooth(-.25, .25, y)); return np.dstack([c, smooth(.012, -.012, d - up)]), e
+    rs = np.exp(-(((x - ix - .40 * ir) / (.20 * ir)) ** 2 + ((y - iy + .50 * ir) / (.15 * ir)) ** 2)) * (r < .92); c = mix(c, c * X_('#ff7a86') + X_('#ff3040') * .12, rs * .75); e = e * (1 - .5 * rs)[..., None]          # a breath of red, no dot: the boot reflected in the ice
+    inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X_('#050d16'), c.shape), c, inn); e = e * inn[..., None]; up = edge * (.55 + .75 * smooth(-.25, .25, y)); return alive(np.dstack([c, smooth(.012, -.012, d - up)]), e, x, y, iris=iris, pupil=(slit, slit), calm=0.5, edge=edge)          # eyes.py: depth, soft pupil, shadow of the lid, wet rim
 hero_.eye_paint = eye_paint
 # ================= tools
 def add(v, f, tt, xx, pal_, bone, mirror=False): K.parts.append(((np.asarray(v, float), np.asarray(f), np.c_[np.asarray(tt, float) + 2 * K.T(pal_), np.asarray(xx, float)]), 8, bone, mirror))
@@ -236,6 +237,7 @@ def write_glb_(path, bones, parts, **k):
     names = [q[0] for q in bones]; M = cloths({q: i for i, q in enumerate(names)}, len(names)); [m.pop('blend') for m in M]; write_(path, bones, parts + M, **k)
     d = open(path, 'rb').read(); n = struct.unpack('<I', d[12:16])[0]; J = json.loads(d[20:20 + n])          # the writer only knows cut-out edges; clear ice needs real transparency
     for m in J['materials']:
+        if m['name'].startswith('eye'): m['pbrMetallicRoughness']['roughnessFactor'] = .85; m['extras'] = {'alive': 1}          # matt: the light on the eye is painted, gloss on top looks like plastic
         if m['name'] in ('veil', 'ice'): m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
     j = json.dumps(J, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); d = d[:8] + struct.pack('<I', 12 + 8 + len(j) + len(d) - 20 - n) + struct.pack('<I', len(j)) + b'JSON' + j + d[20 + n:]; open(path, 'wb').write(d)
 kit_.write_glb = write_glb_

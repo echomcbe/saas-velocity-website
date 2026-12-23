@@ -9,6 +9,7 @@ Eyes: two lanterns, the pupil is a dark room with one small flame in it. Earth: 
 Motif: the upturned tile in three sizes (roofs, steps, loose tiles). 60 deep green stone / 25 amber light / 15 soil, moss and pale celadon face."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import hero, earthkit as ek
+from eyes import alive
 from plans import *
 GLOW = '#ffb23e'; DR = bool(os.environ.get('DRAFT')); QK = float(os.environ.get('QK', 0)); X = hexc
 STONE = []
@@ -19,9 +20,9 @@ def lamp_eye(x, y, shape, lash='#06201c', edge=.07, **_):
     I = mix(mix(X('#b8400a'), X('#ff9a22'), smooth(.85, .05, u)), X('#ffe28a'), smooth(.15, -.85, u)); rb = np.abs(((u * 4.6 + .5) % 1) - .5) * 2; I = I * (1 - .30 * smooth(.80, 1., rb) * smooth(.4, .55, r))[..., None]; I = I * (1 - .55 * smooth(.78, 1.04, r))[..., None]
     c = mix(X('#0c2f2a'), I, smooth(1.06, .98, r)); g = smooth(1.05, .9, r); pu = smooth(1.05, .93, np.hypot((x - ix) / (.43 * R_), (y - iy) / (.52 * R_))); c = mix(c, X('#160a08'), pu); g = g * (1 - pu)
     fx, fy = (x - ix) / R_, (y - iy) / R_ + .17; w = .125 * np.sin(np.pi * np.clip((fy + .16) / .46, 0, 1) ** .62) + 1e-3; fl = smooth(1.15, .75, np.abs(fx - .03 * np.sin(fy * 9)) / w) * (fy > -.16) * (fy < .30); ha = np.exp(-(fx / .20) ** 2 - ((fy - .02) / .24) ** 2) * pu; c = mix(c, X('#d9560e'), ha * .75); c = mix(c, X('#fff2b0'), fl); e = c * (g * .62 + fl * 1.2 + ha * .35)[..., None]
-    sh = smooth(-.34, .0, d) * smooth(-.05, .35, y); c = c * (1 - .42 * sh)[..., None]; e = e * (1 - .6 * sh)[..., None]; hl = smooth(1.05, .88, np.hypot((x - ix + .34) / .13, (y - iy - .36) / .12)); c = mix(c, V(1, 1, 1), hl); e = mix(e, V(1, 1, 1), hl)
+    sh = smooth(-.34, .0, d) * smooth(-.05, .35, y); c = c * (1 - .12 * sh)[..., None]; e = e * (1 - .6 * sh)[..., None];
     inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X(lash), c.shape), c, inn); e = e * inn[..., None]; up = edge * (.55 + .85 * smooth(-.25, .25, y)); return np.dstack([c, smooth(.012, -.012, d - up)]), e
-hero.eye_paint = lamp_eye
+hero.eye_paint = lambda x, y, shape, **k: alive(*lamp_eye(x, y, shape, **k), x, y, iris=(0.02, -0.03, 0.72), pupil=(0.46, 0.55), calm=1, edge=0.07)
 class Roof(Beast):
     def drop(s, A, q, d):
         """Same as the library one, but all rays in one go."""
@@ -77,7 +78,7 @@ for i, (r0, r1) in enumerate(((.128, .092), (.092, .064), (.064, .043))): c_('he
 e_('head', (0, -.128, .480), (.041, .034, .032), .014); b.chain('jaw', [h(0, -.105, .04), h(0, -.118, .22)], [.066 * H, .044 * H], .05 * H); c_('jaw', (0, -.118, .22), (0, -.156, .410), .041, .022, .005)
 MZ = (.265, .430); K.my = lambda P: K.hc[1] + H * np.interp((P[:, 2] - K.hc[2]) / H, [.10, .265, .33, .43, .50], [-.075, -.083, -.100, -.135, -.155]); K.nz = .46; NOS = (.021, -.121, .505); K.freeze()
 ED = unit(V(.74, .10, .66)); p, n = K.hit(h(0, .030, .150), ED, .5); EO = (p - K.hc) / H; print('eye', EO.round(3), n.round(2)); b.cut('head', h(*(EO + ED * .016)), V(.115, .030, .110) * H, .036 * H, align(ED)); b.ell('head', h(*(EO - ED * .050)), V(.118, .054, .112) * H, .014 * H, align(ED)); K.freeze()
-EYES['lamp'] = [(-1.00, -.06), (-.72, .34), (-.12, .56), (.50, .48), (.96, .04), (.82, -.40), (.34, -.76), (-.24, -.80), (-.76, -.52)]
+EYES['lamp'] = [(-1.02, .02), (-.70, .30), (-.10, .40), (.52, .34), (1.00, .02), (.82, -.40), (.34, -.76), (-.24, -.80), (-.76, -.52)]
 K.look('lamp', at=tuple(EO - ED * .004), look=tuple(ED), size=.100, tilt=-9, lid=.022, lash='#06201c'); D0 = K.dec[-1]; D0['paint'] = dict(lash='#06201c', edge=.06)
 b.cut('head', h(*NOS), V(.009, .008, .014) * H, .005 * H, rot(0, 24, 20)); K.freeze()
 # ================================================================ limbs: short, soft, hands folded

@@ -8,18 +8,19 @@ Outline: low oval rampart with four towers, a tail that swings a whole gate towe
 Motif: the battlement tooth (brow, wall, towers, tail, ghosts). Colour runs like an evening up the wall: dusk violet, terracotta pink, saffron. One light: turquoise."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import hero, earthkit as ek
+from eyes import alive
 from plans import *
 from scipy.optimize import least_squares
 GLOW = '#3fe0cf'; DR = bool(os.environ.get('DRAFT')); QK = float(os.environ.get('QK', 0)); X = hexc
 def abx(P): return np.c_[np.abs(P[:, 0]), P[:, 1:]]
 def gate_eye(x, y, shape, lash='#2a1730', edge=.07, **_):
-    """The eye of a guard: turquoise, a ring of small battlements round the pupil, and the pupil is an open door with a light standing in it."""
+    """The eye of a guard: turquoise, darker towards the middle like the way in under a gate, and the pupil is an open door with a light standing in it."""
     n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(n); ix, iy, R_ = .02, -.04, .80; u, v = (x - ix) / R_, (y - iy) / R_; r = np.hypot(u, v); a = np.arctan2(u, v)
-    I = mix(mix(X('#0a6b78'), X('#25c3b8'), smooth(.75, -.1, v)), X('#b4fff0'), smooth(.1, -.9, v)); tooth = smooth(-.25, .25, np.cos(a * 12)); lim = .60 + .09 * tooth; ring = smooth(lim + .02, lim - .02, r); I = mix(I, X('#0b5a68'), ring * .55); I = I * (1 - .55 * smooth(.80, 1.04, r))[..., None]; c = mix(X('#f1e2d6'), I, smooth(1.03, .97, r)); g = smooth(1.05, .9, r) * (1 - .6 * ring)
-    w, top, bot = .27, .08, -.42; dw = np.where(v > top, np.hypot(u, v - top) - w, np.maximum(np.abs(u) - w, bot - v)); pu = smooth(.02, -.02, dw); c = mix(c, X('#f2b35a'), smooth(.085, .055, dw) * .85 * (1 - pu)); c = mix(c, X('#1c0f2b'), pu); g = g * (1 - pu); fl = np.exp(-(u / .085) ** 2 - ((v + .16) / .20) ** 2) * pu; ha = np.exp(-(u / .20) ** 2 - ((v + .16) / .34) ** 2) * pu; c = mix(c, X('#2fb7ad'), ha * .55); c = mix(c, X('#eafff6'), smooth(.45, .8, fl)); e = c * (g * .42 + smooth(.4, .8, fl) * 1.1 + ha * .25)[..., None]
-    sh = smooth(-.34, .0, d) * smooth(-.15, .30, y); c = c * (1 - .48 * sh)[..., None]; e = e * (1 - .7 * sh)[..., None]; hl = smooth(1.05, .88, np.hypot((x - ix + .36) / .13, (y - iy - .26) / .11)); c = mix(c, V(1, 1, 1), hl); e = mix(e, V(1, 1, 1), hl)
+    I = mix(mix(X('#0a6b78'), X('#25c3b8'), smooth(.75, -.1, v)), X('#b4fff0'), smooth(.1, -.9, v)); ring = smooth(.78, .40, r); I = mix(I, X('#0b5a68'), ring * .60); I = I * (1 - .55 * smooth(.80, 1.04, r))[..., None]; c = mix(X('#f1e2d6'), I, smooth(1.03, .97, r)); g = smooth(1.05, .9, r) * (1 - .6 * ring)
+    w, top, bot = .27, .08, -.42; dw = np.where(v > top, np.hypot(u, v - top) - w, np.maximum(np.abs(u) - w, bot - v)); pu = smooth(.02, -.02, dw); c = mix(c, X('#f2b35a'), smooth(.085, .030, dw) * .55 * smooth(-.52, -.10, v) * (1 - pu)); c = mix(c, X('#1c0f2b'), pu); g = g * (1 - pu); fl = np.exp(-(u / .085) ** 2 - ((v + .16) / .20) ** 2) * pu; ha = np.exp(-(u / .20) ** 2 - ((v + .16) / .34) ** 2) * pu; c = mix(c, X('#2fb7ad'), ha * .55); c = mix(c, X('#b8fff0'), smooth(.45, .8, fl)); e = c * (g * .42 + smooth(.4, .8, fl) * 1.1 + ha * .25)[..., None]
+    sh = smooth(-.34, .0, d) * smooth(-.15, .30, y); c = c * (1 - .12 * sh)[..., None]; e = e * (1 - .7 * sh)[..., None];
     inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X(lash), c.shape), c, inn); e = e * inn[..., None]; up = edge * (.55 + .85 * smooth(-.25, .25, y)); return np.dstack([c, smooth(.012, -.012, d - up)]), e
-hero.eye_paint = gate_eye
+hero.eye_paint = lambda x, y, shape, **k: alive(*gate_eye(x, y, shape, **k), x, y, iris=(0.02, -0.04, 0.8), pupil=(0.33, 0.44), calm=0.6, edge=0.06)
 # ================================================================ one hewn block: soft bevels, slightly pillowed, never quite square
 SG = np.array([(a, c, e) for a in (-1, 1) for c in (-1, 1) for e in (-1, 1)], float); BI = lambda i, a: i * 3 + a; BF = []
 for a in range(3):

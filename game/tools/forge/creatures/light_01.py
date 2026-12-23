@@ -37,7 +37,7 @@ class Morning(Beast):
         ok = poly(Xx, Y, e['shape']) < .10; g = np.array([t for j in range(ny - 1) for i in range(nx - 1) for t in ([j * nx + i, j * nx + i + 1, (j + 1) * nx + i], [j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i])]); g = g[ok[g].any(1)]; ix, g = np.unique(g, return_inverse=True); g = g.reshape(-1, 3); p, n = p[ix], n[ix]; uv = np.c_[Xx[ix] / 3 + .5, .5 - Y[ix] / 2.2]
         q = np.cross(p[g[:, 1]] - p[g[:, 0]], p[g[:, 2]] - p[g[:, 0]]).sum(0); g = g if q @ e['d'] > 0 else g[:, ::-1]; m = V(-1, 1, 1); y, x = np.mgrid[0:S, 0:S] / (S - 1); C, E = s.eyepaint((x - .5) * 3, (.5 - y) * 2.2)
         col = Image.fromarray((np.dstack([srgb(C.clip(0, 1)), np.ones((S, S))]) * 255 + .5).astype(np.uint8), 'RGBA'); em = Image.fromarray((srgb(E.clip(0, 1)) * 255 + .5).astype(np.uint8))
-        return dict(name='eye', v=np.vstack([p, p * m]), n=np.vstack([n, n * m]), uv=np.vstack([uv, uv]), f=np.vstack([g, g[:, ::-1] + len(p)]), w=one(2 * len(p), 'head'), color=col, emit=em, rough=.28)
+        return dict(name='eye', v=np.vstack([p, p * m]), n=np.vstack([n, n * m]), uv=np.vstack([uv, uv]), f=np.vstack([g, g[:, ::-1] + len(p)]), w=one(2 * len(p), 'head'), color=col, emit=em, rough=.6)
 K = Morning('light_01'); b = K.b; B = b.bone
 S, L, H = 1.36, .56, .93; Y_ = S / 1.24
 # ------------------------------------------------------------------ body: long legs, deep breast carried high, dry waist
@@ -63,12 +63,13 @@ e('head', (0, -.088, .250), (.100, .062, .125), .06); e('head', (.136, -.058, .1
 e('head', (.043, -.098, Z - .070), (.054, .044, .074), .022); e('head', (0, -.092, Z - .058), (.032, .034, .050), .018); e('head', (.080, -.096, .265), (.040, .040, .080), .035); e('head', (.106, -.102, .176), (.054, .046, .088), .050)
 e('head', (0, -.038, Z - .008), (.044, .026, .030), .016)                                                            # nose
 e('jaw', (0, -.160, .110), (.112, .056, .140), .06); cc('jaw', (0, -.168, .12), (0, -.172, Z - .125), .072, .054, .05); e('jaw', (0, -.180, Z - .105), (.056, .044, .062), .03)
+from eyes import alive
 def eyepaint(x, y):
     """A small sun: gold iris with a crown of fine straight rays round the pupil, in a dark violet sky."""
     S_ = x.shape; dx, dy = x - .02, y - .03; r = np.hypot(dx, dy); an = np.arctan2(dy, dx); f = lambda a: a.reshape(*S_, 3); R = .66; C = f(ramp(['#5a2470', '#38145a', '#1c0a3a'], np.clip((r.ravel() - R) / .45, 0, 1)))
-    I = f(ramp(['#ffe27a', '#ffc638', '#ff9a22', '#f2641e', '#a82a3a'], np.clip((r.ravel() - .20) / (R - .24), 0, 1))); wv = np.abs(((an / (2 * PI) * 16) % 1) - .5) * 2; tipr = .34 + .22 * wv ** 2.2; ray_ = smooth(.012, -.012, r - tipr); I = mix(I, X('#ffe488'), .62 * ray_); fine = .5 + .5 * np.cos(an * 64); I = I * (1 - .16 * fine * smooth(.34, .56, r))[..., None]; I = mix(I, X('#ffe8a0'), .45 * np.exp(-((dx / .34) ** 2 + ((dy + .40) / .17) ** 2)))
-    ir = smooth(R + .015, R - .015, r); C = mix(C, I, ir); C = mix(C, X('#3a0f3e'), .85 * np.exp(-((r - R) / .035) ** 2)); pu = smooth(.300, .275, r); C = mix(C, X('#1a0830'), pu); C = C * (1 - .72 * smooth(.02, .56, y))[..., None]; hi = smooth(1.15, .65, np.hypot((x + .20) / .125, (y - .24) / .135)); C = mix(C, X('#ffffff'), hi)
-    return C, C * (.03 + .30 * ir * (1 - pu) * smooth(.60, .1, y) + .4 * hi)[..., None]
+    I = f(ramp(['#ffe27a', '#ffc638', '#ff9a22', '#f2641e', '#a82a3a'], np.clip((r.ravel() - .20) / (R - .24), 0, 1))); wv = np.abs(((an / (2 * PI) * 16) % 1) - .5) * 2; tipr = .34 + .22 * wv ** 2.2; ray_ = smooth(.028, -.022, r - tipr); I = mix(I, X('#ffe488'), .62 * ray_); fine = .5 + .5 * np.cos(an * 64); I = I * (1 - .16 * fine * smooth(.34, .56, r))[..., None]; I = mix(I, X('#ffe8a0'), .45 * np.exp(-((dx / .34) ** 2 + ((dy + .40) / .17) ** 2)))
+    ir = smooth(R + .015, R - .015, r); C = mix(C, I, ir); C = mix(C, X('#3a0f3e'), .85 * np.exp(-((r - R) / .035) ** 2)); pu = smooth(.280, .250, r); C = mix(C, X('#1a0830'), pu); C = C * (1 - .30 * smooth(.10, .60, y))[..., None]
+    return alive(C, C * (.03 + .22 * ir * (1 - pu) * smooth(.60, .1, y))[..., None], x, y, iris=(.02, .03, .66), pupil=(.40, .40), top=.58, calm=1)
 K.eyeball((.128, .022, .195), (.50, .03, .86), 9, .087, 1.34, [(-1.14, -.44), (-.80, .10), (-.26, .46), (.34, .62), (.88, .54), (1.18, .24), (1.00, -.20), (.54, -.54), (-.10, -.68), (-.76, -.62)], sink=-.004, hollow=(1.42, 1.05, .70), lift=.40, rim=(.0060, .0125), paint=eyepaint)
 for q0, q1, r0, r1 in (((.040, .058, .262), (.104, .102, .212), .016, .027), ((.104, .102, .212), (.180, .116, .108), .027, .012)): b.cap('head', h(*q0), h(*q1), r0 * H, r1 * H, .035 * H)   # brow: one clean line that rises to the temple
 MX, MY = [0, .022, .046, .072, .098, .122, .16], [-.126, -.134, -.140, -.143, -.146, -.151, -.160]; lipy = lambda x_: np.interp(np.abs(x_), np.linspace(0, .16, 60), catmull(np.c_[MX, MY, np.zeros(7)], 60)[:, 1])

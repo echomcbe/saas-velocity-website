@@ -151,6 +151,9 @@ K.pose.update(head=[.12, .27, -.06], jaw=[.008, 0, 0])
 # ============================================================ the power at work: venom that glows, runs and hisses, and the breath that rises from it
 import struct
 from PIL import Image
+import hero; from eyes import alive; _ep = hero.eye_paint
+hero.eye_paint = lambda x, y, shape, **k: alive(*_ep(x, y, shape, **{**k, 'spark': 0.}), x, y, iris=(.03, .0, .62), pupil=(.20, .86), light=(-.30, .20))  # a living eye: threads, depth, the shadow of the lid
+_ye = K._eyes; K._eyes = lambda *a, **k: {**_ye(*a, **k), 'rough': .85}
 PI2 = 6.283185; SOL, MIS = [[], [], [], [], 0], [[], [], [], [], 0]; K.b.bone('perch', 'root', [0, 0, 0]); RX = np.random.default_rng(17)
 def putx(M, v, f, u, w): M[0].append(np.asarray(v, float)); M[1].append(np.asarray(f, int) + M[4]); M[2].append(u); M[3].append((w, len(v))); M[4] += len(v)
 def gridx(n, m): return np.array([k for i in range(n - 1) for j in range(m - 1) for k in ([i * m + j, (i + 1) * m + j, i * m + j + 1], [i * m + j + 1, (i + 1) * m + j, (i + 1) * m + j + 1])])

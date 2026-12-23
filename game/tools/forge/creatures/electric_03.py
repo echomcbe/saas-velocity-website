@@ -100,6 +100,7 @@ for t, w, l, r_ in ((.80, -.105, .20, .034), (.84, -.040, .27, .042), (.84, .035
     a_, c_ = ec(t, w, -.025), ec(t + l, w * 1.05, .005); b.cap('ecR', a_, lerp(a_, c_, .5), r_, r_ * .72, .03); b.cap('ecR', lerp(a_, c_, .5), c_, r_ * .72, .004, .004)
 b.cut('ecR', ec(.46, .02, .085), V(.425, .168, .115), .012, EF); mark('cloud', i0)
 K.dec.append(dict(o=h(*(EY + D0 * ER)), d=D0, z=.066 * H))
+from eyes import alive
 def eyeballs(iris, one, S=384):
     """Round eyes behind sculpted lids: a bolt that struck in the middle and ran out in all directions."""
     from PIL import Image; VV, NN, UU, FF, cols, ems, n = [], [], [], [], [], [], 0; na, nr, TM = 48, 14, np.radians(80)
@@ -112,9 +113,9 @@ def eyeballs(iris, one, S=384):
         y, x = np.mgrid[0:S, 0:S] / (S - 1); x, y = (x - .5) / .49, (.5 - y) / .49; ro = np.hypot(x, y) * 80.
         an = np.arctan2(y, x); wob = noise3(np.c_[(np.cos(an) * 1.5).ravel(), (np.sin(an) * 1.5).ravel(), (ro * .16).ravel()], 1., 3).reshape(S, S) - .5; w2 = noise3(np.c_[(np.cos(an) * 3).ravel(), (np.sin(an) * 3).ravel(), (ro * .22 + 9).ravel()], 1., 3).reshape(S, S) - .5
         ln = lambda k, ph, wd: smooth(wd, wd * .3, np.abs(((an / 6.2832 * k + ph + 1.1 * wob + .5 * w2) % 1) - .5) / k * ro * 6.2832 / 10.); cell = np.clip(np.maximum(ln(7, 0., .26), .7 * ln(13, .3, .16)), 0, 1)
-        RI, PU = 44., 15.; ir = smooth(RI + 1.2, RI - 1.2, ro); pu = smooth(PU + 1.2, PU - 1.2, ro); u_ = np.clip((ro - PU) / (RI - PU), 0, 1); I = mix(mix(hexc('#2a8fd0'), hexc('#3a2f9a'), smooth(.1, .95, u_)), hexc('#d8fdff'), cell * (1 - .35 * u_)); I = I * (1 - .75 * smooth(.74, 1., u_))[..., None]; up = smooth(.0, .42, y)
-        c_ = mix(np.broadcast_to(hexc('#1a1030'), I.shape) * 1., I, ir); c_ = mix(c_, np.broadcast_to(hexc('#05040c'), c_.shape), pu); em = I * ((ir * (1 - pu)) * (.85 - .45 * up))[..., None]; c_ = c_ * (1 - .55 * up)[..., None]
-        sp = smooth(1.15, .80, np.hypot((x + .15) / .080, (y - .10) / .070)) + .30 * smooth(1.2, .5, np.hypot((x - .16) / .06, (y + .17) / .04)); c_ = mix(c_, np.ones_like(c_), sp); em = mix(em, np.ones_like(em) * .8, sp); cols.append(c_); ems.append(em)
+        RI, PU = 44., 15.; ir = smooth(RI + 1.2, RI - 1.2, ro); pu = smooth(PU + 1.2, PU - 1.2, ro); u_ = np.clip((ro - PU) / (RI - PU), 0, 1); I = mix(mix(hexc('#2f9ad6'), hexc('#2c2484'), smooth(.05, .95, u_)), hexc('#a6ecff'), cell * (.62 - .34 * u_)); I = I * (1 - .75 * smooth(.74, 1., u_))[..., None]; up = smooth(.0, .42, y)
+        c_ = mix(np.broadcast_to(hexc('#1a1030'), I.shape) * 1., I, ir); c_ = mix(c_, np.broadcast_to(hexc('#05040c'), c_.shape), pu); em = I * ((ir * (1 - pu)) * (.70 - .40 * up))[..., None]; c_ = c_ * (1 - .55 * up)[..., None]
+        c_, em = alive(c_, em, x * 1.078, y * 1.078, iris=(0, 0, RI / 80 * 1.078), pupil=(PU / RI, PU / RI), calm=1, fibre=1., glow=.55, top=.44); cols.append(c_); ems.append(em)
     im = lambda q: Image.fromarray((srgb(np.concatenate(q)).clip(0, 1) * 255 + .5).astype(np.uint8)); return dict(name='eye', v=np.vstack(VV), n=np.vstack(NN), uv=np.vstack(UU), f=np.vstack(FF), w=one(n, 'head'), color=im(cols).convert('RGBA'), emit=im(ems), rough=.16)
 K._eyes = eyeballs; NP0 = len(b.p); K.freeze(); K.hit = lambda o, d, far=.7: _ray(K.base, np.asarray(o, float), np.asarray(unit(d), float), float(far))
 # ------------------------------------------------------------ hard parts: arc, tongue, feelers, spurs, hooks
@@ -232,7 +233,7 @@ def skin(P, N):
     near = np.exp(-(np.linalg.norm(A_ - HO - HN * .05, axis=1) / .17) ** 2); gl = near * (1 - inn) * smooth(-.4, .5, N[:, 2]) * (lb != 3); c_ = mix(c_, hexc('#58c8f0'), gl * .05); em = em + CY * (gl * .035)[:, None]
     # helmet: grain that runs from the muzzle to the ridge, warm edge on the ridge
     z = lb == 2; gr = noise3(np.c_[q[:, 0] * 26, q[:, 1] * 5, q[:, 2] * 5], 1., 3) - .5; c_ = c_ * (1 + z * .35 * gr)[:, None]; hm = hm + z * .0016 * gr; rg = z * smooth(-.075, -.125, q[:, 2]) * smooth(.10, .20, q[:, 1]) * smooth(.0, .5, N[:, 1] + .4); c_ = mix(c_, hexc('#a87a3c'), rg * .70); mz = z * smooth(-.02, -.12, q[:, 1]) * smooth(.24, .34, q[:, 2]) * smooth(.20, .12, q[:, 0]); c_ = mix(c_, hexc('#b07c3e'), mz * .60)
-    ey = z * np.exp(-(np.linalg.norm(q - (EY + D0 * ER), axis=1) / .115) ** 4); c_ = c_ * (1 - .45 * ey)[:, None]
+    ey = z * np.exp(-(np.linalg.norm(q - (EY + D0 * ER), axis=1) / .115) ** 4); c_ = c_ * (1 - .45 * ey)[:, None]; ct = z * np.exp(-np.clip(np.linalg.norm(q - EY, axis=1) - ER, 0, None) / .014); c_ = c_ * (1 - .62 * ct)[:, None]  # lids and cheek meet the ball with a soft shadow
     # pincers: bark at the root, polished horn to the tip, burnt ferns
     z = lb == 3; d, j = PTr.query(A_, workers=-1); s = j / 3999.; T = PTan[j]; v = A_ - PM[j]; X = unit3(np.cross(T, V(0, .2, 1.))); Y = np.cross(T, X); a = np.arctan2((v * Y).sum(1), (v * X).sum(1)); s2 = s + .55 * np.clip(d - .055, 0, .2); fib = noise3(np.c_[np.cos(a) * 5, np.sin(a) * 5, s * 9], 1., 4) - .5; ba = np.abs(noise3(np.c_[np.cos(a) * 3.6, np.sin(a) * 3.6, s * 12 + 5], 1., 3) - .5) * 2
     hn = ramp(['#2a1a1c', '#5a3820', '#9a6a2c', '#c99a48', '#f2d894'], np.clip(s2 * 1.02 + .10 * fib, 0, 1)) * (1 + .75 * fib)[:, None]; k = smooth(.34, .06, s + .25 * n1); hn = mix(hn, mix(hexc('#241a1a'), hexc('#7d6040'), smooth(.04, .55, ba)), k); h_ = .0060 * k * smooth(0, .35, ba) + .0022 * fib * (1 - .6 * s)

@@ -6,14 +6,15 @@ ONE IDEA   The whole being is the question. From the side its body bends into a 
 STORY      "Short, short, long. It has been waiting eleven years for somebody to send back long, long, short." The bells of its body are short, short, long,
            and again short, short, long. The blink it has just made still hangs in the air in front of it: two drops of light and one long stroke.
 IMPOSSIBLE Inside the lantern is not a flame but the night it waits in: the black channels of Mirefen, reeds, a star that has sunk half into the water,
-           a boat that uses the light to find the landing, and eleven small lights, one for each year.
+           and eleven small lights, one for each year.
 FIREFLY    What stays: the shield over the head like a hood, very large eyes, raised wing cases over thin hind wings, six light legs, the lamp behind.
 EYES       It listens with its eyes: rings run outwards in them, as they do on still water when something has touched it.
-RING       The lantern's handle, a round ring that waits for a hand. The point of the tail stops just above it.
+RING       The lantern's handle, a round ring that waits for a hand. The tail runs out into a stalk of light that goes through it.
 MOTIF      The bell of pointed petals. Big: hood and wings. Medium: the bells of the body, the husk of the lantern. Small: the leaves of the antennae.
 COLOUR     Night blue that ripens to honey and to clear gold towards the tail and towards every edge, like lantern paper with a light behind it; moon cream on the face."""
 import sys, os, struct; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
+from PIL import ImageFilter
 import kit
 from scipy.ndimage import gaussian_filter1d
 GLOW = '#d8f26a'
@@ -33,7 +34,7 @@ class Lamp(Beast):
         ok = poly(X, Y, e['shape']) < .065; g = np.array([t for j in range(ny - 1) for i in range(nx - 1) for t in ([j * nx + i, j * nx + i + 1, (j + 1) * nx + i], [j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i])]); g = g[ok[g].all(1)]; ix, g = np.unique(g, return_inverse=True); g = g.reshape(-1, 3); p, n = p[ix], n[ix]; uv = np.c_[X[ix] / 3 + .5, .5 - Y[ix] / 2.2]
         q = np.cross(p[g[:, 1]] - p[g[:, 0]], p[g[:, 2]] - p[g[:, 0]]).sum(0); g = g if q @ e['d'] > 0 else g[:, ::-1]; m = V(-1, 1, 1); y, x = np.mgrid[0:S, 0:S] / (S - 1); C, E = s.eyepaint((x - .5) * 3, (.5 - y) * 2.2)
         col = Image.fromarray((np.dstack([srgb(C.clip(0, 1)), np.ones((S, S))]) * 255 + .5).astype(np.uint8), 'RGBA'); em = Image.fromarray((srgb(E.clip(0, 1)) * 255 + .5).astype(np.uint8))
-        return dict(name='eye', v=np.vstack([p, p * m]), n=np.vstack([n, n * m]), uv=np.vstack([uv, uv]), f=np.vstack([g, g[:, ::-1] + len(p)]), w=one(2 * len(p), 'head'), color=col, emit=em, rough=.28)
+        return dict(name='eye', v=np.vstack([p, p * m]), n=np.vstack([n, n * m]), uv=np.vstack([uv, uv]), f=np.vstack([g, g[:, ::-1] + len(p)]), w=one(2 * len(p), 'head'), color=col, emit=em, rough=.6)
     def put(s, v, f, sv, x, pal, bone, mirror, out):
         """One closed or open surface. out: a direction or point function that tells which side is outside."""
         q = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f if (q * out[f[:, 0]]).sum() > 0 else f[:, ::-1]; s.parts.append(((v, f, np.c_[np.clip(sv, 0, 1) * .9995 + 2 * s.T(pal), np.clip(np.broadcast_to(x, len(v)), 0, 1)]), 8, bone, mirror))
@@ -60,19 +61,20 @@ q_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(LP, axis=0), axis=1))]; PLEN = q_
 SB = [0, .130, .235, .340, .555, .640, .722, .870, 1.]   # the bells: collar, then short, short, long, short, short, long, and the point
 GC, GR = V(0, .310, .000), .310
 K.nk, K.nb, K.tail = [hc], c, [at(.3), at(1.)]
-B('root', None, [0, 0, 0]); B('chest', 'root', c); B('head', 'chest', V(0, 1.77, .13)); B('jaw', 'head', h(0, -.13, .12)); [B(f'tail{i}', f'tail{i - 1}' if i else 'chest', at(SB[i] + .01)) for i in range(8)]; B('orb0', 'root', GC)
+B('root', None, [0, 0, 0]); B('chest', 'root', c); B('head', 'chest', V(0, 1.77, .13)); B('jaw', 'head', h(0, -.13, .12)); [B(f'tail{i}', f'tail{i - 1}' if i else 'chest', at(SB[i] + .01)) for i in range(8)]; B('orb0', 'tail7', GC)
 # ------------------------------------------------------------------ body: small and round where legs, wings and tail join
 b.ell('chest', c, [.150, .135, .195], .06, rot(8)); b.ell('chest', V(0, 1.665, -.165), [.140, .130, .135], .06); b.cap('tail0', V(0, 1.78, -.10), at(.10), .120, .110, .05); b.cap('chest', c + V(0, .02, .10), hc + V(0, -.01, -.06), .110, .110, .05)
 for x_, y_, z_ in ((.070, 1.635, .100), (.098, 1.615, -.02), (.094, 1.590, -.140)): b.ell('chest', V(x_, y_, z_), [.040, .036, .044], .03)   # hips
 # ------------------------------------------------------------------ head: heart-shaped, eyes that take half of it, a small closed mouth
 e, cc = K._e, K._c; K.nz = .25
 e('head', (0, .030, -.030), (.235, .190, .210), .05); e('head', (0, -.020, .055), (.180, .130, .110), .06); e('head', (0, -.095, .078), (.100, .064, .070), .06); e('head', (0, -.150, .086), (.050, .036, .042), .040); e('head', (.108, .124, .090), (.112, .030, .076), .045)
+from eyes import alive
 def eyepaint(x, y):
     """Rings run out from the pupil as on still water, gold and firefly green on deep marsh teal. The light they reflect is its own question: short, short, long."""
     S = x.shape; dx, dy = x - .07, y + .02; r = np.hypot(dx, dy) / .82; an = np.arctan2(dy, dx); rw = r + .010 * np.sin(an * 5 + r * 9); C = ramp(['#fff2a8', '#ffd24a', '#ffb636', '#8fc26a', '#1d7f88', '#0a3350'], np.clip((r.ravel() - .46) / .50, 0, 1)).reshape(*S, 3)
-    wv = .5 + .5 * np.cos((rw - .535) / .135 * 2 * PI); C = C * (.52 + .62 * wv)[..., None]; C = mix(C, X('#fff6c4'), .55 * smooth(.80, 1., wv) * smooth(.95, .5, r)); C = C * (1 - .55 * smooth(.14, .60, y))[..., None]
-    pu = smooth(.485, .445, r); C = mix(C, X('#071424'), pu); C = mix(C, X('#1a5f86'), .8 * np.exp(-((dx / .24) ** 2 + ((dy + .22) / .10) ** 2)) * pu); hi = smooth(1.15, .72, np.hypot((x + .15) / .135, (y - .19) / .150)); C = mix(C, X('#ffffff'), hi); dm = np.maximum.reduce([smooth(1.2, .75, np.hypot((dx - o_ - np.clip(dx - o_, 0, ln)) / .036, (y + .285 + .5 * dx ** 2 * -1) / .036)) for o_, ln in ((-.20, 0), (-.07, 0), (.06, .13))]); C = mix(C, X('#fff3b0'), dm * .95)
-    E = C * (.08 + .34 * smooth(.95, .45, r) * (1 - pu))[..., None]; E = mix(E, X('#ffffff') * .7, np.maximum(hi, .8 * dm)); o = smooth(1.12, 1.20, np.abs(x)); return mix(C, X('#04161d'), o), E * (1 - o)[..., None]
+    wv = .5 + .5 * np.cos((rw - .535) / .135 * 2 * PI); C = C * (.52 + .62 * wv)[..., None]; C = mix(C, X('#fff6c4'), .55 * smooth(.80, 1., wv) * smooth(.95, .5, r)); C = C * (1 - .25 * smooth(.14, .60, y))[..., None]
+    pu = smooth(.485, .445, r); C = mix(C, X('#071424'), pu); C = mix(C, X('#1a5f86'), .8 * np.exp(-((dx / .24) ** 2 + ((dy + .22) / .10) ** 2)) * pu); dm = np.maximum.reduce([smooth(1.2, .75, np.hypot((dx - o_ - np.clip(dx - o_, 0, ln)) / .036, (y + .285 + .5 * dx ** 2 * -1) / .036)) for o_, ln in ((-.20, 0), (-.07, 0), (.06, .13))]); C = mix(C, X('#fff3b0'), dm * .95)
+    E = C * (.06 + .24 * smooth(.95, .45, r) * (1 - pu))[..., None]; E = mix(E, X('#fff3b0') * .55, .8 * dm); o = smooth(1.12, 1.20, np.abs(x)); return alive(mix(C, X('#04161d'), o), E * (1 - o)[..., None], x, y, iris=(.07, -.02, .79), pupil=(.47, .47), top=.60, calm=1)
 K.eyeball((.158, .006, .100), (.66, .03, .75), 5, .138, 1.18, [(-1.04, -.24), (-.76, .26), (-.22, .58), (.36, .62), (.88, .50), (1.13, .20), (.94, -.28), (.44, -.62), (-.18, -.72), (-.74, -.56)], sink=-.006, hollow=(1.32, 1.08, .70), lift=.40, rim=(.0092, .0130), paint=eyepaint)
 # ------------------------------------------------------------------ legs: slender, tucked, the front pair half raised under the light it has just let go
 LEG = dict(l0=[(.070, 1.635, .110), (.190, 1.640, .215), (.165, 1.500, .350), (.120, 1.520, .455)], l1=[(.100, 1.615, -.02), (.270, 1.580, .070), (.315, 1.405, -.010), (.275, 1.300, -.085)], l2=[(.096, 1.590, -.140), (.235, 1.500, -.090), (.270, 1.290, -.210), (.225, 1.200, -.300)])
@@ -112,6 +114,8 @@ def bell(c_, n_, prof, ph, pal, palin, bone, a=73, up=1., tip=.10, rimr=.0045):
 bell(GC, 6, [(.016, GR + .046), (.070, GR + .022), (.140, GR * .925), (.200, GR * .815), (.262, GR * .735)], .5, 'husk', 'platein', 'orb0', tip=.085); bell(GC, 6, [(.014, GR + .062), (.040, GR + .048), (.084, GR + .022), (.128, GR * .985)], .0, 'husk', 'platein', 'orb0', tip=.045, rimr=.0040)
 bell(GC, 6, [(.012, GR + .026), (.050, GR + .010), (.105, GR * .945), (.150, GR * .880)], .5, 'husk', 'platein', 'orb0', up=-1., tip=.050, rimr=.0040); K.tube(GC - V(0, 1, 0) * np.linspace(GR + .012, GR + .090, 10)[:, None] + V(1e-5, 0, 0), [.018, .016, .009, .001], 'rim', 'orb0', False, 10)
 a = np.linspace(0, 2 * PI, 49); K.tube(GC + V(0, GR + .126, 0) + np.stack([.070 * np.sin(a), -.070 * np.cos(a), 0 * a], 1), .0125, 'ring_', 'orb0', False, 12)   # the handle
+ST = catmull([at(.95), at(1.), V(.004, .816, -.034), V(.008, .778, -.026), V(.004, .748, .010), V(-.030, .727, .036), V(-.056, .706, .000), V(-.012, .694, -.052), V(.052, .680, -.020), V(.044, .662, .044), V(-.020, .650, .066), V(-.060, .640, .040)], 60); K.tube(ST, [.004, .0150, .0125, .0110, .0100, .0095, .0090, .0085, .0080, .0070, .0055, .0010], 'rays', 'orb0', False, 8)
+for j, sd, L_ in ((17, 1, .060), (33, -1, .070), (46, 1, .055)): q = ST[j]; o = unit(q - V(0, q[1], 0) + V(.01, .02, .01)); K.tube([q, q + o * L_ * .5 + V(0, .012, 0), q + o * L_ + V(.02 * sd, .034, 0), q + o * L_ * .9 + V(.03 * sd, .052, 0)], [.0055, .0040, .0028, .0006], 'rays', 'orb0', False, 6)
 WL = -.095   # water level inside
 K.globe(GC, GR * .972, 'sky', 'orb0', n=22, m=37, y0=0, y1=np.arccos(WL / GR), out=-1); rr_ = np.sqrt(GR ** 2 - WL ** 2) * .970; ra = np.linspace(0, 1, 16); lo = np.linspace(0, 2 * PI, 49)
 K.sheet2(GC + np.stack([np.outer(ra, np.sin(lo)) * rr_, np.full((16, 49), WL), np.outer(ra, np.cos(lo)) * rr_], -1), ra[:, None], (lo / (2 * PI))[None, :] * np.ones((16, 1)), V(0, 1, 0), 'water', 'orb0'); K.globe(GC, GR * .974, 'water', 'orb0', n=12, m=37, y0=np.arccos(WL / GR), y1=PI, out=1, S=1.)
@@ -124,14 +128,11 @@ for k in range(5):   # reeds in five loose groups, so the moon is seen between t
     for i in range(5):
         a = 2 * PI * (k + .30 * rg.uniform(-1, 1) + .10) / 5; r = rr_ * rg.uniform(.74, .93); p = GC + V(r * np.sin(a + .06 * i), WL - .002, r * np.cos(a + .06 * i)); hgt = min(rg.uniform(.10, .23), np.sqrt(max(GR ** 2 * .9 - r ** 2, 0)) - WL - .01); d = V(rg.uniform(-.3, .3), 1, rg.uniform(-.3, .3)); K.tube([p, p + d * V(.2, 1, .2) * hgt * .5, p + d * V(.9, 1, .9) * hgt], [.0046, .0036, .0006], 'reed', 'orb0', False, 5)
         if i == 1: q = p + d * V(.6, 1, .6) * hgt * .74; K.tube([q, q + d * .012, q + d * .026], [.0024, .0088, .0024], 'reed', 'orb0', False, 6)
-for a0 in (.62,):   # the boat, with its own small lamp
-    c_ = GC + V(.205 * np.sin(a0), WL + .006, .205 * np.cos(a0)); d = V(np.cos(a0), 0, -np.sin(a0)); sd = V(np.sin(a0), 0, np.cos(a0)); t = np.linspace(-1, 1, 15); w_ = .021 * (1 - np.abs(t) ** 2.4); G = np.stack([c_ + d * (t * .064)[:, None] + sd * (w_ * x_)[:, None] + V(0, 1, 0) * (.022 * abs(x_) ** 1.5 + .018 * np.abs(t) ** 3 - .005)[:, None] for x_ in np.linspace(-1, 1, 7)]); K.sheet2(G, .2, .5, G - (c_ + V(0, .03, 0)), 'boat', 'orb0'); K.sheet2(G + V(0, .002, 0), .8, .5, (c_ + V(0, .03, 0)) - G, 'boat', 'orb0')
-    K.tube([c_ + d * .046, c_ + d * .050 + V(0, .046, 0), c_ + d * .038 + V(0, .072, 0)], [.0030, .0024, .0018], 'boat', 'orb0', False, 5); K.globe(c_ + d * .034 + V(0, .064, 0), .0105, 'spark', 'orb0', n=8, m=10)
 for i in range(11): a = 2 * PI * i / 11 + rg.uniform(-.2, .2); r = rg.uniform(.170, .225); K.globe(GC + V(r * np.sin(a), rg.uniform(.010, .150), r * np.cos(a)), .0068, 'spark', 'orb0', n=6, m=8)
 # ------------------------------------------------------------------ the question, still in the air: short, short, long
 def stroke(P, r, bone, m=30): P = catmull([V(*p) for p in P], m); t = np.linspace(0, 1, m); K.tube(P, pch([0, .18, .5, .82, 1], [.0008, .72 * r, r, .72 * r, .0008])(t), 'ask', bone, False, 12)
 ASK = [[(.150, 2.330, .930), (.120, 2.300, 1.010), (.085, 2.255, 1.075)], [(.045, 2.170, 1.145), (.005, 2.110, 1.180), (-.035, 2.040, 1.205)], [(-.080, 1.930, 1.225), (-.140, 1.790, 1.230), (-.195, 1.620, 1.200), (-.220, 1.440, 1.140), (-.205, 1.280, 1.060)]]
-for i, (P, r) in enumerate(zip(ASK, (.033, .033, .037))): B(f'orb{i + 1}', 'root', V(*P[len(P) // 2])); stroke(P, r, f'orb{i + 1}', 20 if i < 2 else 44)
+for i, (P, r) in enumerate(zip(ASK, (.033, .033, .037))): B(f'veil{i + 1}', 'root', V(*P[len(P) // 2])); stroke(P, r, f'veil{i + 1}', 20 if i < 2 else 44)
 # ------------------------------------------------------------------ wing cases and wings
 for s_ in 'LR': g = -1 if s_ == 'L' else 1; B('wa' + s_, 'chest', V(.085 * g, 1.85, -.13)); B('wb' + s_, 'chest', V(.095 * g, 1.795, -.17)); B('wc' + s_, 'chest', V(.095 * g, 1.750, -.19))
 def sheet(p, d, n, L_, W, prof, m, a, bend=0., side=0., camber=.12, lead=1., trail=1., wave=0.):
@@ -145,14 +146,14 @@ PRISM = lambda u: ramp(['#ff6078', '#ff9a3c', '#ffdc50', '#6fe08c', '#46c2ee', '
 def beampic(S=512):
     """White-gold where it leaves the glass; the further it goes, the more it opens into its colours."""
     y, x = np.mgrid[0:S, 0:S] / (S - 1.); q = np.abs(1 - 2 * y); C = mix(np.broadcast_to(X('#fff4c4'), (S, S, 3)), PRISM(y * 1.04 - .02), smooth(.02, .34, x)); C = mix(C, X('#fffbe6'), .70 * np.exp(-(q / .16) ** 2) * (1 - x) ** 1.2); st = .93 + .07 * np.cos(y * 44 + np.sin(x * 3) * 2)
-    al = .74 * (1 - smooth(.70, 1., q)) * st * smooth(0., .05, x) * smooth(1., .30, x); return C, al, C * (.30 + .40 * (1 - x))[..., None]
+    al = .82 * (1 - smooth(.35, 1., q)) * st * smooth(0., .05, x) * smooth(.90, .06, x) ** 1.15; return C, al, C * (.30 + .40 * (1 - x))[..., None]
 BEAMS = [((-.02, .50, 1.), .62, .150), ((-.20, .17, 1.), .74, .165), ((-.36, -.110, 1.), 1.40, .270), ((1., .42, .30), .50, .130), ((1., .05, -.10), .60, .140), ((.62, -.02, -.90), 1.05, .230), ((-1., .30, -.20), .62, .150), ((-.55, .02, -1.), .90, .200)]   # each time short, short, long
 GY = -.395
 def groundpic(S=1024):
     """Rings of light run outwards below the lamp as on still water: thin, thin, broad. Every ring has the colours of the prism at its edge."""
-    y, x = np.mgrid[0:S, 0:S] / (S - 1.) * 2 - 1; r = np.hypot(x, y); th = np.arctan2(x, y); wb = 1 + .006 * np.sin(th * 5) + .004 * np.sin(th * 9 + 1); nt = .74 * smooth(1., .45, r); r1 = r * wb; C = mix(X('#12486a'), X('#0b1f48'), smooth(.1, .9, r)); gl = np.zeros((S, S)); al = nt.copy() 
-    for r0, w0, k0 in ((.250, .010, .85), (.325, .012, .80), (.445, .038, .75), (.600, .008, .60), (.675, .010, .55), (.800, .036, .45)):
-        d = (r1 - r0) / w0; m = np.exp(-np.abs(d) ** 3) * k0; C = mix(C, mix(X('#ffd964'), PRISM(np.clip(.5 + d * .40, 0, 1)), smooth(.25, .8, np.abs(d))), np.clip(m * 1.15, 0, 1)); gl = np.maximum(gl, m); al = np.maximum(al, m)
+    y, x = np.mgrid[0:S, 0:S] / (S - 1.) * 2 - 1; r = np.hypot(x, y); th = np.arctan2(x, y); wb = 1 + .006 * np.sin(th * 5) + .004 * np.sin(th * 9 + 1); nt = .20 * smooth(.85, .10, r); r1 = r * wb; C = mix(X('#ffe9a4'), X('#ffb870'), smooth(.1, .9, r)); gl = np.zeros((S, S)); al = nt.copy() 
+    for r0, w0, k0 in ((.270, .014, .80), (.375, .014, .66), (.540, .060, .52)):
+        d = (r1 - r0) / w0; m = np.exp(-np.abs(d) ** 2.2) * k0; C = mix(C, mix(X('#ffd964'), PRISM(np.clip(.5 + d * .40, 0, 1)), smooth(.25, .8, np.abs(d))), np.clip(m * 1.15, 0, 1)); gl = np.maximum(gl, m); al = np.maximum(al, m)
     pt = smooth(.30, .75, .5 + .5 * np.cos(th * 6)); al = al * smooth(1., .80, r); co = np.exp(-(r / (.120 + .05 * pt)) ** 2); C = mix(C, X('#ffe894'), .92 * co); gl = np.maximum(gl * (.70 + .30 * pt), co); al = np.maximum(al, .9 * co); return C, al.clip(0, .95), C * (gl * .75 * smooth(1., .8, r))[..., None]
 def wingpic(S=1024):
     y, x = np.mgrid[0:S, 0:S] / (S - 1.); t = x; X2 = 1 - 2 * y; v1 = veins(t, X2); ax = np.abs(X2); rim = smooth(.92, .97, ax); C = ramp(['#1f5f80', '#6f9a82', '#ffae30', '#ffc648', '#ffe48c'], np.clip(.04 + .80 * t + .22 * ax ** 2, 0, 1).ravel()).reshape(S, S, 3); C = mix(C, PRISM(np.clip(.05 + .95 * ((t * 1.35 + .22 * X2) % 1), 0, 1)), .46 * smooth(.22, .62, t)); C = mix(C, X('#fff6cc'), np.maximum(v1 * .9, rim * .9)); cloud = noise3(np.c_[t.ravel() * 7, X2.ravel() * 2.2, 0 * t.ravel()], 1., 3).reshape(S, S)
@@ -165,13 +166,16 @@ def clearpart(name, G, u, w_, out, bone, pic, mirror, rough, one):
     a, m = G.shape[:2]; f = np.array([t for i in range(a - 1) for j in range(m - 1) for t in ([i * m + j, (i + 1) * m + j, i * m + j + 1], [(i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1])]); v = G.reshape(-1, 3); out = np.broadcast_to(out, G.shape).reshape(-1, 3); nn = unit3(np.cross(np.gradient(G, axis=0), np.gradient(G, axis=1)) + 1e-12).reshape(-1, 3); nn = nn * np.sign((nn * out).sum()); q = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f if (q * out[f[:, 0]]).sum() > 0 else f[:, ::-1]; uv = np.c_[np.tile(w_, a), np.repeat(u, m)] * .998 + .001; W = one(len(v), bone + ('R' if mirror else ''))
     if mirror: k = len(v); v, nn, uv, f, W = np.vstack([v, v * V(-1, 1, 1)]), np.vstack([nn, nn * V(-1, 1, 1)]), np.vstack([uv, uv]), np.vstack([f, f[:, ::-1] + k]), np.vstack([W, one(k, bone + 'L')])
     C, al, E = pic(); return dict(name=name, v=v, n=nn, uv=uv, f=f, w=W, color=Image.fromarray((np.dstack([srgb(C.clip(0, 1)), al]) * 255 + .5).astype(np.uint8), 'RGBA'), emit=Image.fromarray((srgb(E.clip(0, 1)) * 255 + .5).astype(np.uint8)), rough=rough, double=True)
+def trim(q, lim=.03):
+    """Leave out the faces where the picture is empty, so an invisible sheet cannot lie on the floor."""
+    al = np.asarray(q['color'])[..., 3] / 255.; S = al.shape[0]; al = np.asarray(Image.fromarray((al * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(2 * int(S / 90) + 1))) / 255.; u = np.clip((q['uv'][q['f']].mean(1) * S).astype(int), 0, S - 1); f = q['f'][al[u[:, 1], u[:, 0]] > lim]; k, f = np.unique(f, return_inverse=True); q = dict(q); q.update({n: q[n][k] for n in ('v', 'n', 'uv', 'w')}); q['f'] = f.reshape(-1, 3); return q
 def clears(bi, one):
     la, lo = np.linspace(.02, PI - .02, 24), np.linspace(0, 2 * PI, 41); D = np.stack([np.outer(np.sin(la), np.sin(lo)), np.outer(np.cos(la), np.ones(41)), np.outer(np.sin(la), np.cos(lo))], 2); bs = []
     for i, (d, L_, w1) in enumerate(BEAMS):
         d = unit(V(*d)); t = np.linspace(0, 1, 10); P = MC + V(0, .02, 0) + d * (GR * .70 + t * L_)[:, None]; q = unit(V(0, 1, 0) - d * d[1])
         for q_ in (q,): Xs = np.linspace(-1, 1, 5); G = np.stack([P + q_ * (lerp(.040, w1, t) * x_)[:, None] for x_ in Xs]); bs.append(clearpart('beam', G, (1 - Xs) / 2, t, np.cross(q_, d), 'orb0', beampic if not bs else (lambda: (np.zeros((2, 2, 3)), np.zeros((2, 2)), np.zeros((2, 2, 3)))), False, .9, one))
-    k = np.cumsum([0] + [len(q['v']) for q in bs]); bm = dict(bs[0]); bm.update({n: np.vstack([q[n] for q in bs]) for n in ('v', 'n', 'uv', 'w')}); bm['f'] = np.vstack([q['f'] + k[i] for i, q in enumerate(bs)]); gx = np.linspace(-1, 1, 7); G = np.stack([np.stack([np.full(7, x_ * .92), np.full(7, GY), gx * .92], 1) for x_ in gx])
-    return [clearpart('ground', G, (gx + 1) / 2, (gx + 1) / 2, V(0, 1, 0), 'perch', groundpic, False, .9, one), bm, clearpart('glass', GC + D * GR, la / PI, lo / (2 * PI), D, 'orb0', glasspic, False, .10, one)] + [clearpart(nm, G_, (1 - x_) / 2, t_, n_, bn, wingpic, True, .5, one) for nm, bn, G_, t_, x_, n_ in WINGS]
+    k = np.cumsum([0] + [len(q['v']) for q in bs]); bm = dict(bs[0]); bm.update({n: np.vstack([q[n] for q in bs]) for n in ('v', 'n', 'uv', 'w')}); bm['f'] = np.vstack([q['f'] + k[i] for i, q in enumerate(bs)]); gx = np.linspace(-1, 1, 41); G = np.stack([np.stack([np.full(41, x_ * .92), np.full(41, GY), gx * .92], 1) for x_ in gx])
+    return [trim(clearpart('ground', G, (gx + 1) / 2, (gx + 1) / 2, V(0, 1, 0), 'perch', groundpic, False, .9, one)), bm, clearpart('glass', GC + D * GR, la / PI, lo / (2 * PI), D, 'orb0', glasspic, False, .10, one)] + [clearpart(nm, G_, (1 - x_) / 2, t_, n_, bn, wingpic, True, .5, one) for nm, bn, G_, t_, x_, n_ in WINGS]
 B('perch', 'root', [0, 0, 0]); K.clears = clears; _wg = kit.write_glb
 def write_glb(path, bones, parts, quality=90):
     bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + clears(bi, one), quality); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
@@ -233,5 +237,5 @@ K._skin, K._hard = _skin, _hard
 K.alive = .05; K.lift = 0.
 K.pose = dict(root=[.0, 0, 0], chest=[.02, .04, 0], head=[.02, .26, .12], tail0=[.0, .02, 0], tail3=[0, .03, 0], orb0=[0, 0, .10], l0aR=[-.10, .05, .05], l0aL=[.12, .04, 0], l1aL=[.10, .06, 0], waR=[0, .04, .04], waL=[0, -.02, -.02])
 from wonder import wonder   # the night in the lantern is a living one: its stars drift behind the moon. Rings of light spread on the ground below him as on still water
-wonder(K, sky='night', window=['sky'], colors=['#061a3a', '#1f6f86', '#ffe9a0'], shed=['bead'], into='sparks', trace='ripples')
+wonder(K, sky='night', window=['sky'], colors=['#061a3a', '#1f6f86', '#ffe9a0'], shed=['bead'], into='sparks', trace='ripples', power='moon', reach=.42)
 K.save(res=.0060, tris=42000, head_tex=1.8)

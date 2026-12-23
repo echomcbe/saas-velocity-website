@@ -9,6 +9,7 @@ COLOUR: petrol-dark iron with green patina, brass edges, lava.
 Power: the crater, it throws glowing stones with tails of fire over a wide circle while lava leaps up from stair to stair and the ground under his foot cracks open, Crater Cough."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
+from eyes import alive
 from PIL import Image
 from skimage.measure import marching_cubes
 from scipy.sparse import coo_matrix
@@ -24,8 +25,8 @@ class Snail(Beast):
         a, b_ = np.meshgrid(np.linspace(0, 2.0, na), np.linspace(0, 2 * PI, nb + 1), indexing='ij'); d = np.stack([np.sin(a) * np.cos(b_), np.sin(a) * np.sin(b_), np.cos(a)], -1).reshape(-1, 3); g = np.array([t for i in range(na - 1) for j in range(nb) for t in ([i * (nb + 1) + j, (i + 1) * (nb + 1) + j, i * (nb + 1) + j + 1], [i * (nb + 1) + j + 1, (i + 1) * (nb + 1) + j, (i + 1) * (nb + 1) + j + 1])]); x_ = unit(np.cross(V(0, 1, 0), GAZE)); r = d @ np.stack([x_, np.cross(GAZE, x_), GAZE], 1).T; k = np.where(d[:, 2] > 0, 1, 2 - np.hypot(d[:, 0], d[:, 1])); uv = np.c_[.5 + d[:, 0] * k * .245, .5 - d[:, 1] * k * .245]
         y, x = np.mgrid[0:S, 0:S] / (S - 1) * 2 - 1; x, y = x / .49, -y / .49; q = np.hypot(x, y); an = np.arctan2(y, x); fib = noise3(np.stack([np.cos(an) * 5, np.sin(an) * 5, q * 3], -1).reshape(-1, 3), 1.4, 3).reshape(S, S)
         sp = .5 + .5 * np.cos(an - 6.283 * 2.1 * q ** .8 + 1.2); I = ramp(['#7d1405', '#d9400c', '#ff8a1e', '#ffc64a', '#fff0b0'], np.clip(sp * .95 + .25 * (fib - .5), 0, 1).ravel()).reshape(S, S, 3); I = mix(I, X_('#0d3a40'), smooth(.42, .12, sp) * .85); I = I * (1 - .50 * smooth(.05, .8, y))[..., None]; I = mix(I, X_('#071a1e'), smooth(.80, .90, q)); pu = smooth(.270, .245, np.hypot(x, y * .92)); c = mix(I, X_('#040808'), pu); c = mix(c, X_('#08080a'), smooth(.89, .94, q)); e_ = I * (.55 * (1 - pu) * smooth(.90, .74, q) * (.25 + .75 * sp))[..., None]
-        wn_ = np.maximum(smooth(.150, .125, np.hypot((x + .26) / 1.2, y - .20)), .5 * smooth(.070, .05, np.hypot(x - .26, y + .28))); c = mix(c, V(1, 1, 1), wn_); e_ = mix(e_, V(.95, .95, .92), wn_); f8 = lambda z: Image.fromarray((srgb(z.clip(0, 1)) * 255 + .5).astype(np.uint8)); n = len(r); M_ = V(-1, 1, 1); bn = [z[0] for z in s.b.bones]; w = np.zeros((2 * n, len(bn)), np.float32); w[:n, bn.index('stbR')] = 1; w[n:, bn.index('stbL')] = 1
-        return dict(name='eye', v=np.vstack([r * ER_ + EC, (r * ER_ + EC) * M_]), n=np.vstack([r, r * M_]), uv=np.vstack([uv, uv]), f=np.vstack([g, g[:, ::-1] + n]), w=w, color=Image.merge('RGBA', (*f8(c).split(), Image.new('L', (S, S), 255))), emit=f8(e_), rough=.05)
+        c, e_ = alive(c, e_, x, y, iris=(0, 0, .88), pupil=(.29, .31), top=.42, calm=1, glow=.55); f8 = lambda z: Image.fromarray((srgb(z.clip(0, 1)) * 255 + .5).astype(np.uint8)); n = len(r); M_ = V(-1, 1, 1); bn = [z[0] for z in s.b.bones]; w = np.zeros((2 * n, len(bn)), np.float32); w[:n, bn.index('stbR')] = 1; w[n:, bn.index('stbL')] = 1
+        return dict(name='eye', v=np.vstack([r * ER_ + EC, (r * ER_ + EC) * M_]), n=np.vstack([r, r * M_]), uv=np.vstack([uv, uv]), f=np.vstack([g, g[:, ::-1] + n]), w=w, color=Image.merge('RGBA', (*f8(c).split(), Image.new('L', (S, S), 255))), emit=f8(e_), rough=.55)
 K = Snail('fire_04'); b = K.b; B = b.bone; PAINT = {}; K.pal('gold', ['#c98a2a', '#ffd873', '#fff0b8'], rough=.3, glow=.35); K.shade = (.62, .44, .44)
 for n in ('stream', 'bomb', 'scorch', 'shield', 'scale', 'plate', 'shell', 'lava', 'pool', 'step', 'drop'): K.pal(n, ['#2a2627']); K.pals[n]['fn'] = n
 # ================= body: a long broad foot on the ground, a neck that rises out of it, a soft heavy head

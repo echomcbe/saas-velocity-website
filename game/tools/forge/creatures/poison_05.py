@@ -99,14 +99,14 @@ def finpaint(P, u, t, c, e):  # two brushes: coral hairs dipped in ultraviolet
     ray = np.abs((u * 8) % 1 - .5) * 2; g = ramp(['#ffd21e', '#ff9a4a', '#ff6f52', '#ff5f8a'], np.clip(t * 1.25, 0, 1)); g = g * (1 - .16 * smooth(.6, .15, ray) * smooth(.05, .3, t))[:, None] * (1 - .10 * (.5 + .5 * np.cos(u * TAU * 32)) * smooth(.35, .7, t))[:, None]; v = smooth(.66, .82, t + .05 * (1 - ray)); g = mix(g, X('#6a2cf4'), v); g = mix(g, X('#d8c0ff'), smooth(.945, .985, t)); return g, g * (.08 + .22 * v)[:, None]
 K.sheetfn = {'pecf': finpaint}
 # the eye: a small wheel with violet spokes round a level pupil
-_ep = hero.eye_paint
+from eyes import alive; _ep = hero.eye_paint
 def eye_paint(x, y, shape, **k):
-    c, e = _ep(x, y, shape, **{**k, 'slit': 0, 'spark': 0.}); ix, iy, ir = k['iris']; X_, Y_ = (x - ix) / ir, (y - iy) / ir; r = np.hypot(X_, Y_); a = np.arctan2(Y_, X_); al = c[..., 3]; ins = smooth(.0, .02, e.max(-1)); sp = .5 + .5 * np.cos(a * 24); sp2 = .5 + .5 * np.cos(a * 24 + np.pi)
+    c, e = _ep(x, y, shape, **{**k, 'slit': 0, 'spark': 0.}); ix, iy, ir = k['iris']; X_, Y_ = (x - ix) / ir, (y - iy) / ir; r = np.hypot(X_, Y_); a = np.arctan2(Y_, X_); al = c[..., 3]; ins = smooth(.012, -.012, hero.poly(x.ravel(), y.ravel(), hero.catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2] if len(shape) > 5 else shape).reshape(x.shape) + .02); sp = .5 + .5 * np.cos(a * 24); sp2 = .5 + .5 * np.cos(a * 24 + np.pi)
     g = ramp(['#ffe08a', '#c99bff', '#8c4be0', '#4a1f9c', '#1c0c40'], np.clip((r.ravel() - .40) / .62, 0, 1)).reshape(*x.shape, 3); g = g * (1 - .34 * sp * smooth(.46, .56, r) * smooth(1., .8, r))[..., None]; g = mix(g, X('#e8d2ff'), smooth(.8, 1., sp2) * smooth(.52, .60, r) * smooth(.88, .74, r) * .6); g = mix(g, X('#ffd65a'), smooth(.035, .015, np.abs(r - .475)) * .9)
-    pu = smooth(1.04, .96, np.hypot(X_ / .44, Y_ / .40)); g = mix(g, X('#0c0618'), pu); g = g * (1 - .45 * smooth(.05, .75, Y_))[..., None]; hl = np.maximum(smooth(1.06, .92, np.hypot((X_ + .24) / .165, (Y_ - .26) / .145)), .75 * smooth(1.1, .9, np.hypot((X_ - .26) / .075, (Y_ + .30) / .065))); g = mix(g, V(1, 1, 1), hl); q = mix(c[..., :3], g, ins); return np.dstack([q, al]), mix(g * .16, V(1, 1, 1) * .9, hl) * ins[..., None]
+    pu = smooth(1.04, .96, np.hypot(X_ / .44, Y_ / .40)); g = mix(g, X('#0c0618'), pu); q = mix(c[..., :3], g, ins); return alive(np.dstack([q, al]), g * .16 * ins[..., None], x, y, iris=(ix, iy, ir), pupil=(.44, .40), light=(-.30, .30), calm=.6)
 hero.eye_paint = eye_paint; _ey = K._eyes
 def _eyes(iris, one, S=512):
-    p = _ey(iris, one, S); A = K.b.arrays(); A = A[[tuple(np.round(q[5:8], 4)) == (ER, ER, ER) for q in A]]; v = p['v']; c = EY * np.where(v[:, :1] < 0, [[-1, 1, 1]], [[1, 1, 1]]); d = v - c; p['n'] = unit3(d); p['v'] = c + unit3(d) * (ER + .0025); p['rough'] = .12; return p
+    p = _ey(iris, one, S); A = K.b.arrays(); A = A[[tuple(np.round(q[5:8], 4)) == (ER, ER, ER) for q in A]]; v = p['v']; c = EY * np.where(v[:, :1] < 0, [[-1, 1, 1]], [[1, 1, 1]]); d = v - c; p['n'] = unit3(d); p['v'] = c + unit3(d) * (ER + .0025); p['rough'] = .85; return p
 K._eyes = _eyes
 # ============================================================ the wheel: sand that hangs in the air. It has 24 spokes, each one the way of a needle, and one place where it is not finished yet
 WB = rad(7); E1, E2, E3 = V(1, 0, 0), V(0, np.cos(WB), -np.sin(WB)), V(0, np.sin(WB), np.cos(WB)); DC = C0 + V(0, 0, -.06); R0, R1 = .45, 1.02; RNG = np.random.default_rng(12); OFF = .5

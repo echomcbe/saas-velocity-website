@@ -114,12 +114,13 @@ b.ell('spine', c - fw * .02, [.178, .178, .310], .08, R_); b.ell('chest', c + fw
 # ---- head: a clear round shape, drawn out forward into the needle
 e, cc = K._e, K._c; h = K.h
 e('head', (0, .010, -.025), (.140, .126, .160), .05); e('head', (.046, -.038, .032), (.084, .080, .108), .05); K.nz = .4
+from eyes import alive
 def eyepaint(x, y):
     """A flower that opens while you look: petals of gold round the dark, coral, then violet, and a ring of light."""
     S = x.shape; dx, dy = x + .05, y + .02; r = np.hypot(dx, dy) / .95; an = np.arctan2(dy, dx); un = np.stack([np.cos(an), np.sin(an), r * .1], 2).reshape(-1, 3); st = (noise3(un, 12., 3) - .5).reshape(S)
     pet = .70 + .200 * np.abs(np.cos(an * 4.)) ** .6; q = np.clip((r - .45) / (pet - .45), 0, 1.6); C = ramp(['#ffe9a0', '#ffc244', '#ff7a48', '#ea3a8a', '#8a35cc', '#3f2aa4', '#241a70'], np.clip(q.ravel() / 1.5 + .06 * st.ravel(), 0, 1)).reshape(*S, 3) * (1 + .5 * st)[..., None]; C = mix(C, hexc('#ffe9b0'), .55 * smooth(.05, .0, np.abs(r - pet)) * smooth(.9, .3, y))
-    C = mix(C, hexc('#0b0a26'), smooth(.475, .435, r + .008 * st)); C = mix(C, hexc('#120d34'), smooth(.94, 1.0, r)); E = C * (.34 * smooth(.40, .48, r) * smooth(.98, .8, r) * smooth(.5, -.5, y))[..., None]; C = C * (1 - .55 * smooth(-.05, .75, y))[..., None]
-    g = np.hypot((x + .27) / .165, (y - .27) / .185); C = mix(C, hexc('#ffffff'), .96 * smooth(1.25, .6, g)); g = np.hypot((x - .20) / .065, (y + .27) / .065); C = mix(C, hexc('#ffe6d0'), .75 * smooth(1.3, .5, g)); return C, C * .06 + E
+    C = mix(C, hexc('#0b0a26'), smooth(.475, .435, r + .008 * st)); C = mix(C, hexc('#120d34'), smooth(.94, 1.0, r)); E = C * (.34 * smooth(.40, .48, r) * smooth(.98, .8, r) * smooth(.5, -.5, y))[..., None]; C = C * (1 - .15 * smooth(-.05, .75, y))[..., None]
+    return alive(C, C * .04 + E, x, y, iris=(-.05, -.02, .95), pupil=(.455, .455), calm=.6, glow=.6, top=.62, light=(-.28, .33))
 K.eyeball((.118, .006, .066), (.90, .04, .43), 6, .076, 1.42, [(-1.02, -.10), (-.80, .34), (-.32, .60), (.24, .63), (.76, .42), (1.05, .02), (.84, -.48), (.36, -.78), (-.22, -.80), (-.76, -.54)], sink=-.004, hollow=(1.6, 1.45, .75), lift=.40, rim=(.0060, .0105), paint=eyepaint)
 b.cap('head', h(.048, .074, .125), h(.128, .084, .030), .010 * H, .009 * H, .065 * H); cc('head', (0, .006, .080), (0, -.010, .200), .078, .030, .05); cc('head', (0, -.010, .200), (0, -.013, .300), .030, .0165, .03); K.freeze()
 # ---- the needle: a long soft curve, night at the face and first light at the tip

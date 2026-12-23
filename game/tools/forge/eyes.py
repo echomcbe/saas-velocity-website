@@ -8,10 +8,11 @@ On a finished model (no new build):
     bl/bin/python tools/forge/eyes.py model.glb show=pic.png iris=...      # only a picture, old eye left, new eye right
 iris: middle x, y and radius. pupil: half width and half height as parts of the iris radius (leave out: no pupil). calm=1 keeps a drawn iris (flower, sun, ripples) as it is and adds only light, shadow and wetness.
 """
-import sys, io
+import sys, io, os
 import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter, label, distance_transform_edt, binary_dilation
+mix1 = lambda a, b, t: a + (b - a) * t
 smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
 srgb = lambda c: (lambda c: np.where(c <= .0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - .055))(np.clip(c, 0, 1))
@@ -22,7 +23,7 @@ def fibres(a, r, seed=3):
     """fine threads from pupil to rim, in two sizes, never even"""
     g = np.random.default_rng(seed); f = np.zeros(a.shape); w = 0
     for n, k in ((23, 1.), (47, .8), (90, .5)):
-        t = (a / (2 * np.pi) % 1) * n + .55 * np.sin(r * 5 + n); i = np.floor(t).astype(int); q = t - i; v = g.random(n + 1); L = g.uniform(.45, 1.1, n + 1); q = q * q * (3 - 2 * q); f += k * ((v[i % n] * (1 - q) + v[(i + 1) % n] * q) * smooth(1.25, .55, r / L[i % n])); w += k
+        t = (a / (2 * np.pi) % 1) * n + .55 * np.sin(r * 5 + n); i = np.floor(t).astype(int); q = t - i; v = g.random(n + 1); L = g.uniform(.45, 1.1, n + 1); q = q * q * (3 - 2 * q); f += k * ((v[i % n] * (1 - q) + v[(i + 1) % n] * q) * smooth(1.25, .55, r / (L[i % n] * (1 - q) + L[(i + 1) % n] * q))); w += k
     return f / w
 
 def unspot(c, e):
@@ -44,7 +45,8 @@ def alive(c, e, x, y, iris=(.12, .05, .62), pupil=None, light=(-.32, .36), fibre
     # the opening between the lids and how far inside it we are
     if al is not None and al.min() < .5:
         A = al[..., 0] > .5; f_ = distance_transform_edt(np.pad(A, 1))[1:-1, 1:-1] * px; d = gaussian_filter(f_ - edge * (.55 + .75 * smooth(-.25, .25, y)) - .012, S * .004); O = d > 0; lash = np.median(c[A & (f_ < .035)], axis=0)      # the drawn lash line is `edge` wide
-        yy = np.where(O, y, np.nan); up = np.nanmax(np.where(O.any(0), yy, -9), axis=0) if O.any() else np.zeros(S); lo = np.nanmin(np.where(O.any(0), yy, 9), axis=0); up, lo = np.nan_to_num(up, nan=0.), np.nan_to_num(lo, nan=0.); tall = max(.2, float(np.percentile((up - lo)[O.any(0)], 80))) if O.any() else 1.; dt, db = up[None] - y, y - lo[None]; inside = smooth(-.02, .035, d)
+        yy = np.where(O, y, np.nan); up = np.nanmax(np.where(O.any(0), yy, -9), axis=0) if O.any() else np.zeros(S); lo = np.nanmin(np.where(O.any(0), yy, 9), axis=0); up, lo = np.nan_to_num(up, nan=0.), np.nan_to_num(lo, nan=0.); tall = max(.2, float(np.percentile((up - lo)[O.any(0)], 80))) if O.any() else 1.; on = np.nonzero(O.any(0))[0]; k_ = np.arange(S); far = smooth(.02, .11, np.minimum(k_ - on[0], on[-1] - k_) / S) if len(on) else 0.; keep = lambda h: np.interp(k_, on, h[on]); fill = lambda h: mix1(gaussian_filter(keep(h), S * .003), gaussian_filter(keep(h), S * .010), far) if len(on) else h      # the lid lines without steps
+        dt, db = fill(up)[None] - y, y - fill(lo)[None]; inside = smooth(-.02, .035, d)
     else:
         tall = 1.15; t_ = top if top is not None else iy + ir * .80; dt = t_ - .22 * (x - ix) ** 2 - y; db = np.full(y.shape, 9.); d = np.full(y.shape, 9.); inside = np.ones(y.shape)
     ring = smooth(1.06, .94, r) * (1 - pm); o = c.copy(); g = e * glow
@@ -78,13 +80,16 @@ def model(path, out=None, show=None, rows=None, **k):
     for m in g['materials']:
         if not m['name'].startswith('eye'): continue
         pb = m['pbrMetallicRoughness']; tex = [pb.get('baseColorTexture'), m.get('emissiveTexture')]; src = [None if t is None else (lambda q: q.get('source', q.get('extensions', {}).get('EXT_texture_webp', {}).get('source')))(g['textures'][t['index']]) for t in tex]
-        read = lambda i: Image.open(io.BytesIO(bytes(V[g['images'][i]['bufferView']]))); C0 = read(src[0]); has = 'A' in C0.getbands(); S = C0.size; n = rows or max(1, round(S[1] / S[0] / 1.0)); c = lin(np.asarray(C0.convert('RGBA' if has else 'RGB'), float) / 255); 
+        keep = lambda i: f'{path}.eye{i}'; old = bool(m.get('extras', {}).get('alive'))      # the untouched eyes are kept beside the model, so a second run starts from them again
+        if old and not all(os.path.exists(keep(i)) for i in src if i is not None): print('STOP: the eyes of', path, 'are alive already and the untouched ones are not here. Build the model again, or use an untouched copy.'); return
+        raw = {i: open(keep(i), 'rb').read() if old else bytes(V[g['images'][i]['bufferView']]) for i in src if i is not None}; read = lambda i: Image.open(io.BytesIO(raw[i])); C0 = read(src[0]); has = 'A' in C0.getbands(); S = C0.size; n = rows or max(1, round(S[1] / S[0] / 1.0)); c = lin(np.asarray(C0.convert('RGBA' if has else 'RGB'), float) / 255); 
         if has: c[..., 3] = np.asarray(C0.getchannel('A'), float) / 255
         e = lin(np.asarray(read(src[1]).convert('RGB').resize(S, Image.LANCZOS), float) / 255) if src[1] is not None else np.zeros((S[1], S[0], 3)); h = S[1] // n; co, eo = c.copy(), e.copy()
         for i in range(n): yy, xx = np.mgrid[0:h, 0:S[0]].astype(float); co[i * h:(i + 1) * h], eo[i * h:(i + 1) * h] = alive(c[i * h:(i + 1) * h], e[i * h:(i + 1) * h], (xx / (S[0] - 1) - .5) * 3, (.5 - yy / (h - 1)) * 2.2, **k)
         pic = lambda c, e: Image.fromarray((srgb(np.clip(c[..., :3] * .8 + e * .55, 0, 1) * (c[..., 3:] if has else 1) + (np.array([.18, .18, .20]) * (1 - c[..., 3:]) if has else 0)) * 255 + .5).astype(np.uint8)).crop((0, 0, S[0], h)).resize((900, 660), Image.LANCZOS)
         if show: s = Image.new('RGB', (1800, 660)); s.paste(pic(c, e), (0, 0)); s.paste(pic(co, eo), (900, 0)); s.save(show); print(show, 'size', S, 'rows', n); return
         def put(i, a, mode): b = io.BytesIO(); q = Image.fromarray((a * 255 + .5).clip(0, 255).astype(np.uint8), mode); q.save(b, 'PNG'); g['images'][i]['mimeType'] = 'image/png'; V[g['images'][i]['bufferView']] = b.getvalue()
+        if not old and not out: [open(keep(i), 'wb').write(raw[i]) for i in raw]
         put(src[0], np.dstack([srgb(co[..., :3]), co[..., 3:]]) if has else srgb(co), 'RGBA' if has else 'RGB')
         if src[1] is not None: put(src[1], srgb(eo), 'RGB')
         pb['roughnessFactor'] = .85 if has else .6;      # the light on the eye is painted; a glossy skin on top would grey the pupil

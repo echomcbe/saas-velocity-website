@@ -52,6 +52,12 @@ sl('head', (-.0, .002, Z - .008), (0, -.018, Z + .010), .043, .034, (0, .35, 1),
 b.cut('head', K.h(.027, -.018, Z + .034), V(.0105, .0085, .020) * H, .005 * H, rot(0, 28, 30)); b.cut('head', K.h(.040, -.022, Z + .012), V(.012, .0038, .010) * H, .004 * H, rot(0, 0, 20)); b.cut('head', K.h(0, -.040, Z + .030), V(.0030, .026, .012) * H, .004 * H)
 b.cut('head', K.h(.122, .036, .280), V(.056, .034, .050) * H, .026 * H)
 b.cut('jaw', K.h(0, -.110, Z - .10), V(.20, .0044, .190) * H, .008 * H, rot(-15)); K.my = lambda P: K.hc[1] - .110 * H - np.tan(np.radians(-15)) * (P[:, 2] - K.hc[2] - (Z - .10) * H)
+from eyes import alive
+_ep0 = hero.eye_paint
+def eye_paint(x, y, shape, **k):
+    """moonlit ice: the light lies deep in the lower half, threads run to the rim, the pupil is a tall soft hole"""
+    c, e = _ep0(x, y, shape, **{**k, 'spark': 0.}); return alive(c, e, x, y, iris=k['iris'], pupil=(k['slit'], k['tall']), glow=.42, fibre=.85, edge=k.get('edge', .13), aspect=1.)
+hero.eye_paint = eye_paint
 EYES['wolf'] = [(-1.18, -.32), (-.64, .04), (.0, .25), (.62, .37), (1.20, .47), (.94, .09), (.42, -.19), (-.20, -.32), (-.76, -.37)]
 K.look('wolf', at=(.106, .034, .232), look=(.46, .04, .88), size=.082, top='#12a6cc', low='#b4fff8', tilt=6, slit=.46, tall=.48, iris=(.25, .06, .47), glow=.85, white='#0a4470', lid=.013, lash='#070816', pupil='#04060f')
 h = K.h; K.freeze()
@@ -225,7 +231,7 @@ def night(bn, bi, one, S):
     pr = lambda q: q[:-1] + 'L' if q[-1] == 'R' and q[:-1] + 'L' in bi else q; v, n, uv, f, w, gr, o = [], [], [], [], [], [], 0
     for a, b_, c_, d, q, m in SM:
         for k in range(2 if m else 1): e_ = V(-1, 1, 1) if k else 1.; gr.append((sum(len(z) for z in f), sum(len(z) for z in f) + len(d))); v.append(a * e_); n.append(b_ * e_); uv.append(c_); f.append((d[:, ::-1] if k else d) + o); w.append(one(len(a), pr(q) if k else q) if isinstance(q, str) else (lambda g: one(len(a), q[0]) * (1 - g) + one(len(a), q[1]) * g)(smooth(q[2], q[3], c_[:, 1])[:, None].astype(np.float32))); o += len(a)
-    cw = S // 4; Wd = cw * NC; y, x = np.mgrid[0:S, 0:Wd]; j = x // cw; u = (x % cw + .5) / cw * 2 - 1; t = (y + .5) / S; N3 = lambda a, b_, h_, o_=3: noise3(np.stack([a, b_, h_], -1).reshape(-1, 3), 1., o_).reshape(S, Wd) - .5; n1 = N3(u * 1.2 + j * 7.1, t * 2.6, j * 3.3 + 0 * t); n2 = N3(u * 4.2 + j * 5.3 + 1.2 * n1, t * 1.7, j * 1.7 + 0 * t); q = np.abs(u + .55 * n1 * smooth(.05, .6, t)); lick = q + 1.1 * n2 * smooth(.15, .9, t); a = smooth(1.0, .78, lick) * smooth(.0, .18, t) * smooth(1.0, .60, t + .30 * n2) * (np.abs(u) < .97) * .92; rim = smooth(.38, .84, lick) * smooth(.04, .30, t)
+    cw = S // 4; Wd = cw * NC; y, x = np.mgrid[0:S, 0:Wd]; j = x // cw; u = (x % cw + .5) / cw * 2 - 1; t = (y + .5) / S; N3 = lambda a, b_, h_, o_=3: noise3(np.stack([a, b_, h_], -1).reshape(-1, 3), 1., o_).reshape(S, Wd) - .5; n1 = N3(u * 1.2 + j * 7.1, t * 2.6, j * 3.3 + 0 * t); n2 = N3(u * 4.2 + j * 5.3 + 1.2 * n1, t * 1.7, j * 1.7 + 0 * t); q = np.abs(u + .55 * n1 * smooth(.05, .6, t)); lick = q + 1.4 * n2 * smooth(.12, .8, t); a = smooth(1.0, .78, lick) * smooth(.0, .12, t) * smooth(1.0, .64, t + .30 * n2) * (np.abs(u) < .97) * .92; rim = smooth(.38, .84, lick) * smooth(.04, .30, t)
     c = mix(ramp(['#03030c', '#070818', '#10123c', '#2c2a86'], np.clip(t * .8 + .7 * n2, 0, 1).ravel()).reshape(S, Wd, 3), X('#5a48d8'), rim * .72); c = mix(c, X('#b4a8ff'), smooth(.72, .95, lick) * .45 * smooth(.1, .4, t)); em = c * (.05 + .55 * rim)[..., None]
     im = lambda q: Image.fromarray((srgb(q.clip(0, 1)) * 255 + .5).astype(np.uint8)); return dict(name='night', v=np.vstack(v), n=np.vstack(n), uv=np.vstack(uv), f=np.vstack(f), w=np.vstack(w), color=Image.fromarray(np.dstack([np.asarray(im(c)), (a * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=im(em), rough=.95, double=True, blend=True, groups=gr)
 HAZ = np.radians(42.)  # the picture's side: the pack is painted from the wolf himself, seen from there

@@ -254,7 +254,7 @@ def islands():
     rg = np.random.default_rng(6); P = rg.uniform((0, .08, -.62), (.42, .92, .44), (52000, 3)); P = P[np.abs(field(ARR, P)) < .09]
     for _ in range(9): P = P - grads(ARR, P) * field(ARR, P)[:, None]
     ok = np.abs(field(ARR, P)) < .002; P = P[ok]; g = unit3(grads(ARR, P)); q = K.hp(P); hd = (q[:, 2] > -.34) & (q[:, 1] > -.30); r = np.where(hd, np.interp(q[:, 2], [-.30, .02, .22, .36], [.030, .023, .0135, .0088]), np.where(P[:, 0] > .15, np.interp(P[:, 1], [.10, .22, .34], [.013, .021, .025]), .031)) * rg.choice([.52, .80, 1.05, 1.34], len(P), p=[.22, .28, .30, .20]) * rg.uniform(.92, 1.08, len(P))
-    ok = (g[:, 1] > np.where(hd, -.35, -.45)) & (P[:, 1] > .105) & ((P[:, 0] > r * 1.12)); ok &= ~hd | ((np.linalg.norm(q - EC, axis=1) > .262 + .55 * r / H) & ((P[:, 1] - K.my(P)) / H > .082 + 1.1 * r / H)); ok &= cKDTree(NOSE).query(P)[0] > r + .011; ok &= cKDTree(TEAR).query(P)[0] > r + .017; ok &= np.linalg.norm((q - NOS) * H, axis=1) > r + .015; ok &= ~(hd & (q[:, 0] < NOS[0] * 1.5) & (q[:, 1] < NOS[1] + .07) & (q[:, 2] > .1)); P, r, out = P[ok], r[ok], []
+    ok = (g[:, 1] > np.where(hd, -.35, -.45)) & (P[:, 1] > .105) & ((P[:, 0] > r * 1.12)); lidp = hd & (q[:, 1] > EC[1] + .10) & (np.linalg.norm(q - EC, axis=1) < .36); r = np.where(lidp, r * .42, r); ok &= ~hd | ((lidp | (np.linalg.norm(q - EC, axis=1) > .262 + .55 * r / H)) & ((P[:, 1] - K.my(P)) / H > .082 + 1.1 * r / H)); ok &= cKDTree(NOSE).query(P)[0] > r + .011; ok &= cKDTree(TEAR).query(P)[0] > r + .017; ok &= np.linalg.norm((q - NOS) * H, axis=1) > r + .015; ok &= ~(hd & (q[:, 0] < NOS[0] * 1.5) & (q[:, 1] < NOS[1] + .07) & (q[:, 2] > .1)); P, r, out = P[ok], r[ok], []
     for i in range(len(P)):
         if not out or (np.linalg.norm(P[out] - P[i], axis=1) > 1.15 * (r[out] + r[i]) + .0025).all(): out.append(i)
         if len(out) > 420: break
@@ -274,6 +274,9 @@ def _skin(P, N):
     li = np.exp(-(np.linalg.norm((P - V(0, .34, .20)) / V(.30, .20, .24), axis=1)) ** 2) * smooth(.0, .5, -N[:, 2] * .2 + .3 + .5 * np.abs(N[:, 0])); em += X('#ff7ae0') * (.13 * li)[:, None]; em += X('#b8ff5a') * (.10 * smooth(.16, .02, P[:, 1]) * smooth(.2, -.5, N[:, 1]))[:, None]
     # the coat of a poison frog: dark violet islands with a light shore, a little raised and wetter than the rest
     fc_ = smooth(-.10, .22, q[:, 2]) * hd; amp = lerp(.0165, .0062, fc_)[:, None]; f_ = lerp(24., 46., fc_ > .5); Aw = A + amp * 2 * np.c_[[noise3(P * f_[:, None] + o_, 1., 2) - .5 for o_ in (3., 17., 31.)]].T; d, j = ISL[0].query(Aw, k=6, workers=-1); m_ = -.16 * np.log(np.exp(-d / ISL[1][j] / .16).sum(1)); il = smooth(1.03, .93, m_); sh = np.exp(-((m_ - 1.10) / .075) ** 2); c = mix(c, mix(X('#1c0a5e'), X('#35129a'), smooth(.0, .95, m_)), .92 * il); em = em * (1 - .8 * il)[:, None]; c = mix(c, mix(X('#7fe0ff'), X('#b79cff'), smooth(.25, .60, P[:, 1])), .72 * sh); hm += .0012 * smooth(1.05, .80, m_); ro = lerp(ro, .24, il)
+    # lids are skin: fine grain, a wetness that is never even, two soft folds under the eye
+    er_ = np.linalg.norm(np.c_[np.abs(q[:, 0]), q[:, 1:]] - EC, axis=1); br_ = smooth(.40, .27, er_) * hd; g1, g2 = noise3(P, 105., 2) - .5, noise3(P, 34., 3) - .5; hm += .0011 * g1 * (.35 + .65 * br_) * hd; c = c * (1 + (.34 * g1 + .30 * g2) * br_)[:, None]; ro = lerp(ro, np.clip(.46 + .75 * g2 + .3 * g1, .24, .72), br_ * .85)
+    fo_ = sum(k_ * np.exp(-((er_ - r_ - .020 * g2) / .0050) ** 2) for r_, k_ in ((.240, 1.), (.268, .7), (.292, .4))) * hd * smooth(.04, -.10, q[:, 1] - EC[1]); hm -= .0017 * fo_; c = c * (1 - .34 * fo_)[:, None]
     # goldwork of light: honey guides on the face, nectar veins down the limbs
     gd = np.zeros(n)
     for T_, w in GUIDE: d, j = T_.query(A, workers=-1); t = j / (T_.n - 1.); gd = np.maximum(gd, smooth(1.12, .88, d / (w * (np.sin(PI * np.clip(t * .80 + .20, 0, 1)) ** .5 * lerp(1., .45, t) + .02))))
@@ -288,15 +291,15 @@ def _skin(P, N):
 NOS = (push([h(.060, .062, .95)], [(0, .1, 1)], ARR)[0][0] - K.hc) / H
 K._skin = _skin; K._hard = lambda k, P, sv, N, ed: (np.ones((len(P), 3)), np.zeros(len(P)), np.full(len(P), .4), np.zeros((len(P), 3)))
 # ============================================================ the eye: a sunrise iris with an orchid for a pupil
-_ep = hero.eye_paint
+from eyes import alive; _ep = hero.eye_paint
 def eye_paint(x, y, shape, **k):
-    ix, iy, ir = k['iris']; c, e_ = _ep(x, y, shape, **{**k, 'slit': 0, 'spark': 0., 'edge': .085}); a_ = c[..., 3]; ins = smooth(.0, .12, e_.max(-1)); X_, Y_ = (x - ix) / ir, (y - iy) / ir; r = np.hypot(X_, Y_); an = np.arctan2(X_, Y_); R = lambda cs, q: ramp(cs, np.clip(q, 0, 1).ravel()).reshape(*q.shape, 3)
+    ix, iy, ir = k['iris']; c, e_ = _ep(x, y, shape, **{**k, 'slit': 0, 'spark': 0., 'edge': .085}); a_ = c[..., 3]; ins = smooth(.012, -.012, hero.poly(x.ravel(), y.ravel(), hero.catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2] if len(shape) > 5 else shape).reshape(x.shape) + .02); X_, Y_ = (x - ix) / ir, (y - iy) / ir; r = np.hypot(X_, Y_); an = np.arctan2(X_, Y_); R = lambda cs, q: ramp(cs, np.clip(q, 0, 1).ravel()).reshape(*q.shape, 3)
     g = R(['#fff0fc', '#ffc4f0', '#ff84d8', '#e04cd8', '#8a2ae0', '#2a1288'], (r - .36) / .66); ray = .5 + .5 * np.cos(an * 34 + 2 * np.sin(an * 5)); g = g * (1 - .16 * ray * smooth(.45, .62, r))[..., None]
-    pet = .335 + .185 * np.abs(np.cos(an * 2.5)) ** .85 * (1 + .10 * np.cos(2 * an + PI)); pu = r / pet; g = mix(g, X('#ffffff'), .8 * smooth(1.20, 1.08, pu)); g = mix(g, X(k['pupil']), smooth(1.05, .97, pu)); g = mix(g, X('#4a24a8'), .75 * smooth(.92, .30, pu) * smooth(-.5, .5, -Y_)); g = g * (1 - .42 * smooth(.15, .85, Y_))[..., None]
-    soft = .30 * smooth(1.25, .55, np.abs(r - .70) / .13) * smooth(.75, .2, np.abs(np.arctan2(Y_, X_) + 2.15)); g = mix(g, X('#ffe8fb'), soft); hi = smooth(1.08, .88, np.hypot((X_ + .26) / .075, (Y_ - .15) / .068)); em = g * .22; g = mix(g, V(1, 1, 1), hi); em = mix(em, V(1, 1, 1) * .8, hi); q = mix(c[..., :3], g, ins); return np.dstack([q, a_]), em * ins[..., None]
+    pet = .335 + .185 * np.abs(np.cos(an * 2.5)) ** .85 * (1 + .10 * np.cos(2 * an + PI)); pu = r / pet; g = mix(g, X('#ffe9f8'), .62 * smooth(1.26, 1.06, pu)); g = mix(g, X(k['pupil']), smooth(1.05, .97, pu)); g = mix(g, X('#3a1a86'), .60 * smooth(.95, .35, pu) * smooth(-.45, .55, -Y_))
+    soft = .30 * smooth(1.25, .55, np.abs(r - .70) / .13) * smooth(.75, .2, np.abs(np.arctan2(Y_, X_) + 2.15)); em = g * .22; q = mix(c[..., :3], g, ins); return alive(np.dstack([q, a_]), em * ins[..., None], x, y, iris=(ix, iy, ir), calm=1, light=(-.30, .16), edge=.085, glint=.9)
 hero.eye_paint = eye_paint; _ey = K._eyes
 def _eyes(iris, one, S=512):  # the drawn eye lies exactly on the ball of the eye, so that lids cut it with a clean line
-    p = _ey(iris, one, S); v = p['v']; c_ = ECW * np.where(v[:, :1] < 0, [[-1, 1, 1]], [[1, 1, 1]]); d = unit3(v - c_); p['n'] = d; p['v'] = c_ + d * (ERW + .0022); p['rough'] = .30; return p
+    p = _ey(iris, one, S); v = p['v']; c_ = ECW * np.where(v[:, :1] < 0, [[-1, 1, 1]], [[1, 1, 1]]); d = unit3(v - c_); p['n'] = d; p['v'] = c_ + d * (ERW + .0022); p['rough'] = .85; return p
 K._eyes = _eyes
 K.pose = dict(chest=[-.03, .08, 0], head=[-.08, .20, .07], jaw=[-.028, 0, 0])
 from wonder import wonder

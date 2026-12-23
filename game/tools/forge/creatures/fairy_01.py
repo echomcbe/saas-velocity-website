@@ -68,7 +68,9 @@ def moon_eye(x, y, shape, **k):
     sh = smooth(-.26, .0, d) * smooth(-.05, .28, y); c = c * (1 - .34 * sh)[..., None]; e = e * (1 - .42 * sh)[..., None]
     for hx_, hy_, a_, b_ in ((-.105, .195, .105, .090), (.20, -.105, .042, .036)): q = smooth(1.08, .80, np.hypot((dx - hx_) / a_, (dy - hy_) / b_)); c = mix(c, V(1, 1, 1), q); e = mix(e, V(1, 1, 1) * .9, q)
     inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(hexc('#32184f'), c.shape), c, inn); e = e * inn[..., None]; up = .030 + .070 * smooth(-.10, .34, y) + .040 * smooth(.35, 1.05, x) * smooth(-.1, .3, y); return np.dstack([c, smooth(.012, -.012, d - up)]), e
-hero_.eye_paint = moon_eye
+from eyes import alive
+def living_eye(x, y, shape, **k): c, e = moon_eye(x, y, shape, **k); return alive(c, e, x, y, iris=(.03, .0, .50), pupil=(.80, .82), calm=1)
+hero_.eye_paint = living_eye
 def lid(ks, off, r, d_, k):
     q = K.dec[0]; p = catmull([(*EYES['lune'][i], 0) for i in ks], 12)[:, :2]; o = ep + (q['u'] * (p[:, :1] * 1.03) + q['v'] * (p[:, 1:] + off)) * q['z']; o = K.drop(b.arrays(), o, ed) + ed * d_ * H; w = np.sin(np.pi * np.linspace(.10, .93, 12)) ** .9
     for i in range(11): b.cap('head', o[i], o[i + 1], r * H * w[i], r * H * w[i + 1], k * H)

@@ -9,6 +9,7 @@ Ring: the star is a ring of twenty-two rays. Motif: the ray (feelers, claws, gem
 60 wine and aubergine / 25 ruby and rose / 15 amber, the light in gems and tips."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import hero, earthkit as ek
+from eyes import alive
 from plans import *
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
@@ -18,9 +19,8 @@ def well_eye(x, y, shape, lash='#12040f', edge=.07, **_):
     """Almost blind: a small round garnet deep in the fur. Straight facets round a dark table, a ruby fire low in the stone, three round lights."""
     n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(n); u, v = x / 1.02, y / 1.02; r = np.hypot(u, v); a = np.degrees(np.arctan2(u, v)); k = np.abs(((a / 36.) % 1) - .5) * 2      # ten mirrored facets
     c = mix(X('#14040f'), X('#4a0a26'), smooth(.42, .70, r)); fc = np.where(r + .10 * k > .74, .55 + .45 * k, .95 - .55 * k); low = smooth(.55, -.85, v); c = mix(c, X('#b01c3c'), smooth(.46, .52, r) * fc * (.30 + .60 * low)); c = mix(c, X('#ff6a4a'), smooth(.52, .80, r) * smooth(.35, .95, low) * fc * .85); ln = np.exp(-((r + .10 * k - .74) / .022) ** 2) + np.exp(-((r - .50) / .020) ** 2); c = mix(c, X('#ff9a80'), np.clip(ln, 0, 1) * (.10 + .35 * low)); c = c * (1 - .7 * smooth(.88, 1.02, r))[..., None]; e = c * (.35 * low * smooth(.5, .8, r))[..., None]
-    for a_, b_, q, w in ((-.30, .34, .150, 1.), (.26, -.30, .055, .75), (.40, -.12, .034, .55)): hl = smooth(1.08, .84, np.hypot(u - a_, v - b_) / q) * w; c = mix(c, V(1, .96, .93), hl); e = mix(e, V(1, .94, .90), hl)
     sh = smooth(-.40, .0, d) * smooth(-.05, .5, y); c = c * (1 - .5 * sh)[..., None]; inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X(lash), c.shape), c, inn); e = e * inn[..., None]; return np.dstack([c, smooth(.012, -.012, d - edge)]), e
-hero.eye_paint = well_eye
+hero.eye_paint = lambda x, y, shape, **k: alive(*well_eye(x, y, shape, **k), x, y, iris=(0.0, 0.0, 0.98), pupil=(0.5, 0.5), calm=1, edge=0.07)
 def harden(v, f, ang=24.):
     """Splits the mesh along sharp edges, so flat faces stay flat and edges stay crisp."""
     n = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12; F = len(f); e = np.concatenate([np.c_[f[:, i], f[:, (i + 1) % 3]] for i in range(3)]); c0 = np.concatenate([np.arange(F) * 3 + i for i in range(3)]); c1 = np.concatenate([np.arange(F) * 3 + (i + 1) % 3 for i in range(3)]); fl = e[:, 0] > e[:, 1]; a, b = np.where(fl, e[:, 1], e[:, 0]), np.where(fl, e[:, 0], e[:, 1]); ca, cb = np.where(fl, c1, c0), np.where(fl, c0, c1)
@@ -87,7 +87,7 @@ c_, e_ = K._c, K._e
 e_('head', (0, .030, -.05), (.320, .275, .285), .08); e_('head', (.150, -.075, .090), (.140, .125, .165), .08); c_('head', (0, .000, .10), (0, -.030, .33), .205, .140, .10); c_('head', (0, -.030, .32), (0, -.032, .500), .132, .140, .05)
 b.chain('jaw', [h(0, -.145, .02), h(0, -.165, .20)], [.120 * H, .078 * H], .06 * H); c_('jaw', (0, -.165, .20), (0, -.172, .370), .078, .046, .008); K.my = lambda P: K.hc[1] + H * np.interp((P[:, 2] - K.hc[2]) / H, [.0, .18, .30, .45], [-.110, -.122, -.138, -.140]); K.nz = .52; K.freeze()
 ED = unit(V(.70, .22, .68)); p, n = K.hit(h(0, .080, .150), ED, .5); EO = (p - K.hc) / H; print('eye', EO.round(3), n.round(2)); b.cut('head', h(*(EO + ED * .012)), V(.084, .022, .084) * H, .030 * H, align(ED)); b.ell('head', h(*(EO - ED * .048)), V(.080, .048, .080) * H, .012 * H, align(ED)); K.freeze()
-EYES['well'] = [(np.sin(t), np.cos(t) * .97) for t in np.linspace(0, 6.283, 13)[:-1]]
+EYES['well'] = [(np.sin(t), np.cos(t) * (.97 if np.cos(t) < 0 else .60)) for t in np.linspace(0, 6.283, 13)[:-1]]
 K.look('well', at=tuple(EO - ED * .002), look=tuple(ED), size=.074, tilt=0, lid=.012, lash='#12040f'); D0 = K.dec[-1]; D0['paint'] = dict(lash='#12040f', edge=.07)
 # ================================================================ limbs: short strong arms, hands like shovels
 b.ell('chest', [.245, .475, .22], [.180, .190, .200], .08); b.cap('faR', F_[0], F_[1], .145, .120, .07); b.cap('fbR', F_[1], F_[2], .120, .088, .05)

@@ -1,12 +1,14 @@
 # How to make one creature
 
+**Read MAGIC.md first. The person found the creatures too close to real animals; magic comes first now, and MAGIC.md wins wherever this guide disagrees.**
+
 You are the artist of ONE creature for a cinematic creature game. The person this is for wants it to look like a work of art: polished, purposeful, unique. They loved the fire dragon (`creatures/fire.py`, picture `/tmp/claude-0/s/398885315569/scratchpad/work/fire_new/hero.png`): strong pose, huge clear silhouette, a face full of character, layered detail that all belongs to one idea. That is the bar. They hated: robots and metal, dog-like sameness, round doll eyes, toy faces, basic smooth bodies, messy detail that hides the face.
 
 Your creature is one line in `game/data/roster.txt` (class|n|lives|animal|look|its ring|colours|why it belongs to its class). You build **stage 3**, the full-grown end-game form.
 
 ## 1. Think like an artist first (write this as the docstring of your file)
 1. **One idea.** One sentence: the animal + how it really lives + its element + its personality. Every single part must serve that sentence. If you can't say why a part is there, it goes.
-2. **Real animal first.** Someone must name the animal from its black silhouette alone: get its true proportions and its most famous feature right, then exaggerate that ONE feature by about 1.5 to 2 times. At least two design elements must come from its real habitat or behaviour.
+2. **Magic first, animal second.** It is a magical being that chose an animal's shape. People must recognise the animal FAMILY (from the face, one famous feature and the way it moves), but nobody may mistake it for the real animal: new proportions, new outline, unreal colours, and a body that partly IS its element or its story. See the three tests in MAGIC.md.
 3. **Its ring.** Every creature carries its own ring in its body (see the roster line). It must look grown, not stuck on.
 4. **One shape motif** (curve, blade, circle, petal ...) repeated in big, medium and small.
 5. **Flow.** Plates, locks, feathers and markings follow lines that run from the face along the body to the tail. Ordered rows that grow and shrink gradually. Nothing scattered at random.
@@ -15,7 +17,7 @@ Your creature is one line in `game/data/roster.txt` (class|n|lives|animal|look|i
 8. **Pose = personality.** Head turned, weight shifted, tail or neck in an S-curve, never standing stiff like a toy. A bit fierce or proud, still loveable.
 9. Familiar in spirit to what people love in Pokemon and Palworld, but never a copy of an existing one.
 
-10. **Natural, like meeting it in the game.** The picture shows the living animal the way a player would find it: a believable pose this animal really takes (standing and watching, walking, resting its weight, perched, gliding, swimming), feet or belly truly on the ground, balanced, joints bent the way they really bend, neutral daylight. Proud and full of life, but never a stiff toy pose and never an extreme circus pose. Added parts sit on it as if they grew there.
+10. **Alive, like meeting it in the game.** The picture shows the living being the way a player would find it: a pose it could really hold (watching, walking, gliding, hovering, resting), balanced, joints bent cleanly, neutral daylight, plain background. Natural means a natural POSE, not a natural animal.
 
 ## 2. Build
 Copy the header of an example, save as `creatures/<class>_<nn>.py` (`ice_07.py`, `fire_L1.py`). Read `plans.py` fully (it is the toolbox, ~300 lines) plus the example closest to your body plan:
@@ -32,7 +34,7 @@ The person said some designs look goofy and "not fully there". These are the cau
 - **Props instead of anatomy.** Discs, hoops and sticks that look clipped on. Let it grow: thicker root, a collar of fur, scale or bark round the root, the same material and colours as the body near it.
 - **Every part the same size.** Vary boldly: one huge feature, a few medium, many small.
 - **Unfinished zones.** Belly, inner legs, neck underside, rump, feet: each needs its texture, its transition and at least one designed line.
-- **Toy colours.** Flat, even colour everywhere. Real animals are darker on the back, lighter below, warmer at thin skin (ears, nose, lips), darker at feet and tail tip, with soft changes between.
+- **Toy colours.** Flat, even colour everywhere. Use rich gradients along the body, depth in the shadows, thin parts lit from behind, light gathered where the magic is.
 - **Balance.** The weight must hang over the feet. If it would fall over, change the pose.
 Final test: put your hero picture next to the dragon's. If yours looks like it comes from a cheaper game, you are not done.
 
@@ -48,7 +50,7 @@ Rounds: (1) silhouette, proportions, pose. (2) the face, until it is great. (3) 
 - Legs, hands and feet have real anatomy and stand on the ground; claws and hooves sit on the toes.
 - Side and back are designed too, not empty.
 - No bare plain areas that look unfinished, no noise that looks dirty. Colours rich, not grey, not neon all over.
-- Someone seeing it for one second says "that's a <animal>, and it's cool".
+- Someone seeing it for one second says "what IS that? I want it", and then knows its animal family and its class.
 
 Then `./final.sh ID AZIMUTH` (full quality, 2 to 5 minutes, 10 minute timeout), Read both pictures in `work/final/`, and fix anything that shows up only there. Under 130,000 triangles.
 

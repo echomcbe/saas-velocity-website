@@ -1,12 +1,14 @@
 # Making a ring creature
 
+**Read MAGIC.md first: magic comes before realism, and it wins wherever this file disagrees.**
+
 The bar: someone sees one still image and says "whoa". Mythical, awe-inspiring, believable animal. Stylised realism, like premium creature concept art. Never a toy, a mascot, a muppet, a plastic horse or a plain red dragon.
 
 ## What the best creature art does (checked against about 60 popular pieces)
 1. **Gesture first.** One sweeping S-curve from nose to tail tip. Stalking, coiling, rearing, landing, turning. Never four straight parallel legs with a level back and a llama neck.
 2. **Black silhouette test.** Filled solid black, it is recognisable and exciting. One giant signature piece, everything else supports it.
 3. **Dark body, one glowing core.** Around 80% deep, rich darks. Light concentrates at one place (chest, throat, eyes, spine) and fades out along the limbs. Two or three hues at most, one accent.
-4. **Real anatomy.** Scapula, deltoid, triceps, ribs, waist tuck, hamstring, Achilles tendon, knuckles. An impossible animal is believed when its muscles are real.
+4. **Believable anatomy under an impossible body.** Scapula, deltoid, triceps, ribs, waist tuck, hamstring, Achilles tendon, knuckles. An impossible animal is believed when its muscles are real.
 5. **Detail hierarchy.** Dense detail on head, neck, spine and paws. Calm areas on flank and thigh so the eye can rest.
 6. **Rhythm.** Spines, scales, feathers and plates repeat along a curve and change size: big, medium, small. Never evenly spaced or equal.
 7. **Taper everything.** Horns, tails, streamers and claws end in fine points, with S-bends.

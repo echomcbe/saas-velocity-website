@@ -4,6 +4,8 @@ A cinematic 3D open-world creature game in the browser (three.js 0.180, ES modul
 
 Read before you start: this file, `DESIGN.md` (rules of the world), `data/roster.txt` (168 creatures), `data/world.json` (17 regions, final boss). No New Zealand theming (delete leftovers you own). Everything original: no names, designs or music from existing games.
 
+> **Creature art direction (user, 23 Dec): the creatures were too close to real animals; they must be magical. `tools/forge/MAGIC.md` is the rule for every creature, stage and picture and wins over older notes.**
+
 ## Team rules
 - You own only the files in your brief. Never edit other people's files; if you need something from them, use the `game.*` functions below, check they exist (`game.x?.y?.()`), and list what you need in your report. Small fixes in `js/main.js`, `js/core/*`: ask in your report.
 - No git commands. No downloads of models, pictures or sounds, no paid tools: everything is made by code. Keep tools and scratch files in `/tmp/claude-0/s/398885315569/scratchpad/work/<your area>/`.

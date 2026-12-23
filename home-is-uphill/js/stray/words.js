@@ -90,7 +90,7 @@ export default {
         ] },
         { q: "Say you have to get home", a: [
           "Home. Which?",
-          "The seventh. That’s a long way to go in one boot and a wet hat.",
+          "The third. That’s a long way to go in one boot and a wet hat.",
           "You’ve got boots. Both. Good. Better than I said.",
           "No boat calls here. Not since the turnips. Get warm first."
         ] },
@@ -419,8 +419,8 @@ export default {
   story: {
     cove: [
       { think: [
-        "I shouted for a while. Then I looked for a while.",
-        "Rocks, weed, me. A goat.",
+        "I shouted “Dad” until it stopped being a word.",
+        "Rocks, weed, me. A goat. Not him.",
         "My satchel. A hatch cover. It’s ours. Red paint he said was brown.",
         "I can’t feel my fingers. That comes first. Everything else can get in line.",
         "Driftwood. There’s a dry place under the arch."
@@ -433,7 +433,8 @@ export default {
         "Hands first. Then the rest of me can queue.",
         "The goat’s lying on my feet. I didn’t ask. I’m not moving them.",
         "One night he lit a fire with a page of the tide table. We needed that page.",
-        "Right. Up. If there’s anybody here, they’re up."
+        "If he’s ashore, he’ll go where there’s smoke. He can smell soup through a hill.",
+        "Up, then. That’s where I’d look for him."
       ] }
     ],
     organ: [
@@ -448,10 +449,10 @@ export default {
       { think: [
         "Oh.",
         "Green all the way. Birds, thousands of birds, all talking.",
-        "A lighthouse on the far rock. No smoke near it. No glass shining.",
-        "North. Seven blue shapes.",
-        "I count them twice. The last one’s the smallest from here.",
-        "Down there, a chimney. Smoking."
+        "A lighthouse on the far rock. No smoke near it. No light in it.",
+        "North. Three mountains, one behind the other.",
+        "The last one’s ours. It looks about as big as my thumb.",
+        "Down there, a chimney. Smoking. If he got ashore, he’s sitting beside it."
       ] }
     ],
     west: [
@@ -461,10 +462,14 @@ export default {
       { who: "hesper", text: "You’d say that. All right, what are you? Cold. Come in." },
       { who: "aren", text: "Is there anyone else? From a boat?" },
       { who: "hesper", text: "There’s me, there’s him, there’s Pell. There’s you. I count, you know." },
+      { who: "aren", text: "My dad was in it. Blue boat. He’d be singing." },
+      { who: "hesper", text: "Nobody singing. I’d have heard. I’d have complained." },
       { think: [
         "She counts everything. She’d have said.",
-        "I eat the soup."
-      ] }
+        "I eat the soup. It takes a while to go down."
+      ] },
+      { who: "aren", text: "Then I need a boat. I have to look for him. I have to get home." },
+      { who: "hesper", text: "There’s no boats. Nine years. No light, so they go the long way round us." }
     ],
     lens: [
       { who: "aren", text: "What’s that in the corner? It’s bending your socks." },
@@ -473,8 +478,12 @@ export default {
       { who: "hesper", text: "My half of it. He’s got the other half, which is oil, which is no use to anyone." },
       { who: "aren", text: "So there’s no light." },
       { who: "hesper", text: "There’s no light. There’s very dry socks." },
-      { who: "aren", text: "Would you take it across? I could help carry." },
-      { who: "hesper", text: "I don’t carry things over the Neck. I don’t carry me over the Neck." }
+      { who: "aren", text: "If there was one, would a boat come?" },
+      { who: "hesper", text: "One would come to see what was wrong with it." },
+      { who: "aren", text: "And if he’s out there, he could steer by it." },
+      { think: [ "She stops stirring." ] },
+      { who: "hesper", text: "You’d need oil. You’d need a wick. You’d need to go and ask him. I’m not asking him." },
+      { think: [ "Two halves of a lamp. Then a light. Then a boat. Then Dad, then home. All right." ] }
     ],
     neckWait: [
       { think: [
@@ -638,7 +647,7 @@ export default {
       { think: [
         "A light on the water. Small. Going up and down.",
         "It’s going straight for the Teeth.",
-        "I don’t know who. I don’t care who. Somebody’s holding it.",
+        "It could be him. It could be anybody. Somebody’s holding it.",
         "The tower stairs are gone above the second turn.",
         "Outside, then."
       ] }
@@ -754,7 +763,13 @@ export default {
       { who: "marta", text: "I’m Marta. You’re burning up. Can you stand?" },
       { who: "aren", text: "Did you find anyone else?" },
       { think: [ "She looks at the sea before she answers." ] },
-      { who: "marta", text: "Just you." },
+      { who: "marta", text: "Just you. But this came in on my beach, the morning after." },
+      { think: [
+        "A cork float. An A burned into it, a bit crooked.",
+        "He does them after supper, with a hot nail. He sings while he does them."
+      ] },
+      { who: "aren", text: "That’s Dad’s." },
+      { who: "marta", text: "Then his boat went by Kettle Island, or some of it did. That’s where I live." },
       { who: "hesper", text: "Your hat. It’s dry. Don’t thank me, it was in the way." },
       { who: "corwin", text: "THROAT." },
       { who: "hesper", text: "Well, don’t shout, then." },
@@ -767,11 +782,15 @@ export default {
         "She isn’t coming."
       ] },
       { who: "marta", text: "Where’s home?" },
-      { who: "aren", text: "North." },
+      { who: "aren", text: "North. On top of the third mountain." },
+      { who: "marta", text: "I can’t take you there. It’s all teeth, north of me. You can’t see them from a boat." },
+      { who: "aren", text: "Where can you see them from?" },
+      { who: "marta", text: "The top of mine." },
       { think: [
-        "The beam goes round once more, over the sea, and stops a moment on seven mountains."
+        "The beam goes round once more, over the sea, and stops a moment on three mountains.",
+        "Kettle Island. Ask about the float. Climb up, draw the rocks, go home."
       ] },
-      { who: "marta", text: "Home’s the last one." }
+      { who: "marta", text: "After you’ve slept." }
     ],
     endcard: [
       { who: "none", text: "The Stray is lit." },
@@ -1050,7 +1069,7 @@ export default {
     ],
     dawn: [
       "The sea’s pink for about a minute. Then it remembers itself.",
-      "Seven of them again. Still seven.",
+      "Three of them again. Still three.",
       "Every bird on the island wakes up at once and starts on about something.",
       "Time to milk. Nothing here wants milking. The goat says don’t."
     ]

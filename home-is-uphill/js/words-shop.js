@@ -7,7 +7,7 @@ export default {
   door: { closet: 'Three more outfits', camp: 'Keep the stove lit', campText: 'If you liked the walk and want to help us draw the next island.' },
   goods: {
     supporter: { name: 'Supporter pack', text: 'Three outfits: yellow oilskins, a market-day waistcoat, a jumper knitted wrong.' },
-    isle: { name: 'The next island', text: 'Hagg Island. Bog, fog, one black peak and a postmistress with no boat.', soon: 'Being drawn. Not for sale until you can walk on it.' },
+    isle: { name: 'The next island', text: 'Cinder Island. Apple orchards in autumn, black lava, steam, and northern lights at the top. Mum and Mina are on it somewhere.', soon: 'Being drawn. Not for sale until you can walk on it.' },
     stones: { name: 'Five warm stones', text: 'Fall or freeze, and one of them gets you up again right where you are. It keeps the worst of the cold off until the next fire.' },
     sack: { name: 'A sack of warm stones', text: 'Twenty of them. Your coat will hang a bit low.' },
     parcel: { name: 'A parcel from the harbour', text: 'Leather for a coat, three pieces of meat, ten cloudberries, ten arrows, six cartridges and firewood for two fires. It goes straight into your bag.' },

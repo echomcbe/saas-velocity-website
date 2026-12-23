@@ -1,4 +1,5 @@
 // The small animals beside the trail. Foxes that trot ahead and show you where something is buried, and squirrels that run up the nearest tree.
+import { ISLE } from './isle.js';
 import { Beast, fetchBeast } from './beasts.js';
 import { rng } from './world.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), hyp = Math.hypot;
@@ -6,7 +7,7 @@ export const trunk = (o, h) => { const q = h / o.s, r = q < 2.6 ? .115 - q / 2.6
 // Who is where today. Only depends on the trail, the trees and the day.
 export function lives(land, grid, nights) {
   const out = []; const tree = (x, z, r) => { let b = null, bd = r; const c = Math.floor(x / 32), d = Math.floor(z / 32); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) for (const o of (grid && grid.get((c + i) + ',' + (d + j))) || []) { const q = hyp(o.x - x, o.z - z); if (o.s > .9 && q < bd) { bd = q; b = o; } } return b; };
-  land.trail.forEach((t, k) => { const r = rng(4100 + nights * 53 + k * 11), n = t.length; if (k > 3) return; const away = (x, z, m) => land.places.every(p => hyp(p.x - x, p.z - z) > m); { const i = Math.round(n * (.2 + r() * .45)), s = r() < .5 ? 1 : -1; if (away(t[i][0], t[i][1], 26)) out.push({ kind: 'fox', trail: k, i, s, id: 'fox' + k }); } if (k > 2) return; let d = 20 + r() * 20; for (let i = 3; i < n - 3; i++) { d -= hyp(t[i][0] - t[i - 1][0], t[i][1] - t[i - 1][1]); if (d > 0) continue; const o = tree(t[i][0], t[i][1], 9); if (!o || !away(o.x, o.z, 16)) { d = 6; continue; } d = 46 + r() * 50; const a = r() * 6.28, q = 1.1 + r() * 1.4; let x = o.x + Math.sin(a) * q, z = o.z + Math.cos(a) * q; out.push({ kind: 'squirrel', trail: k, i, x, z, tree: o, id: 'sq' + k + '-' + i, nut: r() < .55 }); } }); return out;
+  land.trail.forEach((t, k) => { const r = rng(4100 + nights * 53 + k * 11), n = t.length; if (k > 3 || ISLE.bare) return; const away = (x, z, m) => land.places.every(p => hyp(p.x - x, p.z - z) > m); { const i = Math.round(n * (.2 + r() * .45)), s = r() < .5 ? 1 : -1; if (away(t[i][0], t[i][1], 26)) out.push({ kind: 'fox', trail: k, i, s, id: 'fox' + k }); } if (k > 2) return; let d = 20 + r() * 20; for (let i = 3; i < n - 3; i++) { d -= hyp(t[i][0] - t[i - 1][0], t[i][1] - t[i - 1][1]); if (d > 0) continue; const o = tree(t[i][0], t[i][1], 9); if (!o || !away(o.x, o.z, 16)) { d = 6; continue; } d = 46 + r() * 50; const a = r() * 6.28, q = 1.1 + r() * 1.4; let x = o.x + Math.sin(a) * q, z = o.z + Math.cos(a) * q; out.push({ kind: 'squirrel', trail: k, i, x, z, tree: o, id: 'sq' + k + '-' + i, nut: r() < .55 }); } }); return out;
 }
 export class Life {
   constructor(scene, land, grid, finds) { this.scene = scene; this.land = land; this.grid = grid; this.finds = finds; this.live = new Map(); this.free = { fox: [], squirrel: [] }; this.L = {}; this.list = []; this.gone = new Set(); this.say = null; this.told = 0; this.ground = (x, z) => land.at(x, z); }

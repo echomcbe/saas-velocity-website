@@ -3,8 +3,6 @@ import * as T from '../../vendor/three.module.js';
 const RAW = [1.25, 1.2, 1.15], WHITE = [3.4, 3.35, 3.2], GREEN = [1, 1.7, 1.1], BLUE = [.8, 1.5, 2.2], MUST = [3.1, 2.1, .7], V = T.Vector3;
 export function build(v) {
   const L = v.land, at = n => L.places.find(p => p.name === n), H = -Math.PI / 2; v.pier = { x0: 9000, x1: 9001, z: 9000, w: 1, y: 0 };
-  // the first fire, under the arch
-  { const p = at('arch'); v.open('arch', p.x, p.z, 160); v.fire(p.x, p.z, .9); }
   // Hesper's cottage: low, whitewashed, everything numbered
   { const p = at('hesper'); v.open('hesper', p.x, p.z, 420); const h = v.house({ x: p.x - 9, z: p.z - 3, yaw: Math.PI / 2 - .25, w: 7.4, d: 5, h: 2.3, rise: 2.3, stoneGable: true, tint: WHITE, door: .7, doorTint: MUST, shutter: MUST, trim: [1.5, 1.35, 1.2], over: .42, wins: [[0, -1.6, .8, .75, .8], [1, 0, .8, .7, .8], [3, 0, .8, .7, .8]], chim: -.36, roofTint: [.7, .72, .62] }); v.spots.hesper = h.at(1, 0, 5); v.lampAt(h.at(1.75, 1.5, 2.72)); v.fire(p.x, p.z + 1); v.sitAt('hesper', 'trunk', p.x - 2.1, p.z + .4, p.x, p.z + 1, .74, .02); v.put('bench', p.x + .6, p.z + 3.4, Math.PI, 1.25); v.put('barrel', p.x - 5.6, p.z + 2.2, 0, .95); v.put('basket', p.x - 3.6, p.z - 2.8, 1, 1.2); v.put('bucket', p.x - 5.2, p.z + 3.1, 0, 1); v.post(p.x + 5.5, p.z - 4.5); }
   // the museum: Pell's boat, keel up

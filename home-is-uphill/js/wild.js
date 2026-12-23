@@ -1,4 +1,5 @@
 // Animals beside the trail, hunting them quietly with a bow, and fishing from the shore.
+import { ISLE } from './isle.js';
 import * as T from '../vendor/three.module.js';
 import { clone } from '../vendor/SkeletonUtils.js';
 import { real } from './air.js';
@@ -16,8 +17,8 @@ export const KIND = {
 export function herd(land, trees, nights) {
   const out = [], r = rng(400 + nights * 57), clear = (x, z, m) => { const c = Math.floor(x / 32), d = Math.floor(z / 32); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) for (const o of (trees && trees.get((c + i) + ',' + (d + j))) || []) if (Math.hypot(o.x - x, o.z - z) < m) return false; return true; };
   const spot = (k, lo, hi, m, gap) => { const t = land.trail[k]; for (let a = 0; a < 60; a++) { const i = 8 + Math.floor(r() * (t.length - 16)), dx = t[i + 1][0] - t[i][0], dz = t[i + 1][1] - t[i][1], l = Math.hypot(dx, dz) || 1, s = r() < .5 ? 1 : -1, off = lo + r() * (hi - lo), x = t[i][0] - dz / l * off * s, z = t[i][1] + dx / l * off * s, y = land.at(x, z); if (y < 3 || y > 335 || land.path(x, z) < lo * .7) continue; if (Math.abs(land.at(x + 3, z) - y) > 1.7 || Math.abs(land.at(x, z + 3) - y) > 1.7) continue; if (land.places.some(p => Math.hypot(p.x - x, p.z - z) < (p.hidden ? 22 : 34)) || out.some(o => Math.hypot(o.x - x, o.z - z) < gap) || !clear(x, z, m)) continue; return [x, z]; } return null; };
-  const add = (kind, k, x, z) => out.push({ kind, trail: k, x, z, yaw: r() * 6.28, seed: r() * 100 }); for (const [k, n] of [[0, 4], [1, 3], [2, 4], [3, 3]]) for (let i = 0; i < n; i++) { const s = spot(k, 9, 21, 1.2, 40); if (s) add('hare', k, ...s); }
-  for (const [k, n] of [[1, 2], [2, 3], [3, 1]]) for (let i = 0; i < n; i++) { const s = spot(k, 17, 30, 2.4, 70); if (!s) continue; add('doe', k, ...s); if (r() < .75) { const x = s[0] + 4 + r() * 3, z = s[1] + (r() - .5) * 6; if (clear(x, z, 1.8) && Math.abs(land.at(x, z) - land.at(...s)) < 2.5) add(r() < .45 ? 'stag' : 'doe', k, x, z); } } return out;
+  const add = (kind, k, x, z) => out.push({ kind, trail: k, x, z, yaw: r() * 6.28, seed: r() * 100 }); for (const [k, n] of ISLE.hares || [[0, 4], [1, 3], [2, 4], [3, 3]]) for (let i = 0; i < n; i++) { const s = spot(k, 9, 21, 1.2, 40); if (s) add('hare', k, ...s); }
+  for (const [k, n] of ISLE.bare ? [] : [[1, 2], [2, 3], [3, 1]]) for (let i = 0; i < n; i++) { const s = spot(k, 17, 30, 2.4, 70); if (!s) continue; add('doe', k, ...s); if (r() < .75) { const x = s[0] + 4 + r() * 3, z = s[1] + (r() - .5) * 6; if (clear(x, z, 1.8) && Math.abs(land.at(x, z) - land.at(...s)) < 2.5) add(r() < .45 ? 'stag' : 'doe', k, x, z); } } return out;
 }
 // How worried an animal gets each second: how fast you move and how close you are.
 export function worry(kind, d, v, hush = 1) { const R = KIND[kind].hear * hush, reach = v < .2 ? R * .2 : v < 1.8 ? R * .24 : v < 4.6 ? R * .58 : R; return d > reach ? 0 : (1 - d / reach) * (v > 4.6 ? 2.6 : v > 1.8 ? 1.3 : .7) + .12; }

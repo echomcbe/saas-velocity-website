@@ -1,0 +1,16 @@
+/* The Stray: words under a scene, choices, and what is written on slate */
+#tale { justify-content: flex-end; align-items: center; padding: 0 max(16px, env(safe-area-inset-left)) max(26px, calc(env(safe-area-inset-bottom) + 18px)); background: linear-gradient(to top, rgba(9, 13, 19, .74), rgba(9, 13, 19, 0) 48%); }
+#talego { all: unset; box-sizing: border-box; pointer-events: auto; cursor: pointer; display: grid; justify-items: center; gap: 6px; width: min(44rem, 100%); min-height: 112px; align-content: end; text-align: center; -webkit-tap-highlight-color: transparent; }
+#talego:focus-visible { outline: 2px solid var(--lamp); outline-offset: 8px; border-radius: 8px; }
+#talewho { font: 600 16px/1.3 Figtree, sans-serif; color: var(--lamp); min-height: 1.3em; }
+#talesay { font: 400 clamp(19px, 2.9vw, 27px)/1.38 'Young Serif', Georgia, serif; color: var(--snow); text-shadow: 0 2px 5px rgba(0, 0, 0, .6), 0 2px 26px rgba(0, 0, 0, .65); text-wrap: balance; transition: opacity .28s; }
+#talesay.off { opacity: 0; } #talesay.think { font-style: normal; color: #e7e2d6; }
+#talepick { display: grid; gap: 10px; width: min(30rem, 100%); pointer-events: auto; } #talepick:empty { display: none; } #talepick button { width: 100%; min-height: 50px; }
+#tale.pick #talego { pointer-events: none; min-height: 0; }
+#taleskip { position: absolute; right: max(16px, env(safe-area-inset-right)); top: max(16px, env(safe-area-inset-top)); }
+/* a school slate in a wooden frame, written on in chalk */
+.slate { display: inline-block; box-sizing: border-box; max-width: 100%; padding: 13px 20px 14px; border: 7px solid #7a5a3a; border-image: linear-gradient(170deg, #96714a, #5d4129 55%, #7f5d3c) 1; background: radial-gradient(120% 90% at 30% 20%, #3b4145, #25292c 70%); box-shadow: 0 8px 26px rgba(0, 0, 0, .45), inset 0 0 22px rgba(0, 0, 0, .45); font: 400 clamp(21px, 3vw, 29px)/1.22 Hand, cursive; letter-spacing: .02em; color: #eef0ea; text-shadow: 0 0 1px rgba(238, 240, 234, .65), .5px .5px 0 rgba(238, 240, 234, .28); text-align: center; text-wrap: balance; }
+.act { display: block; margin-top: 9px; font: 400 16px/1.4 Figtree, sans-serif; color: #d6dade; text-shadow: 0 1px 4px rgba(0, 0, 0, .7); }
+#talktext .slate { font-size: 23px; } #talktext .act { font-size: 16px; }
+@media (max-height: 460px) { #talego { min-height: 76px; } #talesay { font-size: 18px; } .slate { padding: 7px 14px; border-width: 5px; font-size: 19px; } .act { margin-top: 4px; font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { #talesay { transition: none; } }

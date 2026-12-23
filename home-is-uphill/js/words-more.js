@@ -309,7 +309,7 @@ export default {
    "Marta holds her lamp highest and says nothing at all. Then she blows her nose."
   ],
   "gift": "It's a neckerchief of old sail, hemmed by Ona, with the rocks I drew inked on it by Bram. Marta cut it, Ilse painted one green dot at the top, and Pip stitched on the lanterns.",
-  "next": "Hagg Island's black peak is sticking out of the fog. All right, Mum. I'm coming."
+  "next": "Cinder Island is on the skyline, red at the bottom, black at the top, smoking. All right, Mum. I'm coming."
  },
  "bits": [
   {

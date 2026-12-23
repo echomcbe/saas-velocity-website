@@ -15,12 +15,12 @@ export default {
   },
   lit: (n, all) => n + ' of ' + all + ' lanterns', skip: 'Skip', again: 'Ski from here',
   bottom: { feet: "The bottom. My legs are two wet ropes and I can't stop grinning.", back: 'I look back up. A string of lights, all the way to where I stood.', bell: "Somebody's ringing the harbour bell. I think that's for me." },
-  end: { all: 'All forty-three. Pip will be impossible to live with.', some: 'lanterns lit, all the way down.', look: "If Mum looks back tonight, she'll see them.", next: 'The next mountain is north. So is whoever lit our lamp.' },
+  end: { all: 'All forty-three. Pip will be impossible to live with.', some: 'lanterns lit, all the way down.', look: "If Mum looks back tonight, she'll see them.", next: 'Cinder Island is next. So are Mum and Mina.' },
   album: {
     title: 'How I got here', wake: 'I woke up at the bottom of the wrong island.', climb0: 'The Shore wall. My first one.', camp: 'Somebody always had a fire going.', climb1: 'The Middle wall. I looked down once.', climb2: 'The Crown wall. I did not look down.', top: 'The top. Far to the north, our lamp was lit.', book: 'I wrote my name in the book, under hers.', lip: 'Then I put on the skis.', fly: 'This is me, being very sensible.', deer: 'They were faster.', drop: 'The harbour, from above.', friends: 'Everybody.', home: 'Not home. But a good place to stop for the night.'
   },
   book: { mum: ['Bess Tolle and Mina Tolle,', 'goat keepers, with one goat', 'who was not invited.'], me: ['Aren Tolle. Goat keeper.', "I got up. I'm all right.", "I'm on my way home."] },
-  record: 'Your best one yet.', save: 'Save the album', saved: 'Saved', nosave: 'Could not save it here', on: 'Carry on', sub: 'The first of seven mountains', evening: 'See the evening again',
+  record: 'Your best one yet.', save: 'Save the album', saved: 'Saved', nosave: 'Could not save it here', on: 'Carry on', sub: 'The first of three mountains', evening: 'See the evening again',
   keep: { title: 'Yours to keep', jumper: ['The harbour jumper', 'They all knitted a bit. One mountain, forty-three lanterns, thirty-one goats. Tobba counted twice.'], lantern: ['A lantern for the pack', 'It stays lit. Runa says it would not dare go out.'], stamp: ['A stamp on the map', 'Eskil carved it from a cork. It says I got up and I got down.'], best: 'Your best run', walk: 'Walk round the harbour', ski: 'Ski it again', down: 'Ski down', where: 'Where from?' },
   starts: { top: 'The top', hut: 'The last hut', high: 'The high camp', wall: 'The middle wall', fern: 'The fern camp', tea: 'The tea house meadow' },
   thanks: 'Thanks to'

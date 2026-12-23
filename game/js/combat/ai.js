@@ -22,7 +22,7 @@ export class Brain {
   get role() { return this.c.fight.role; }
   get duel() { return this.c.fight.role === 'duel'; }
   get speed() { const c = this.c; return clamp((c.top || 4 + (c.data?.stats?.spd || 7) * 0.7) * 0.7, 3.4, 9.5) * (c.fight.rage || 1); }
-  kit() { const c = this.c; return this.moves || (this.moves = c.boss ? (c.data?.moves || []) : this.duel ? [...new Set([c.data?.moves?.[0], ...this.C.loadout(c)])].filter(Boolean) : (c.data?.moves || []).filter((m) => (m.stage || 1) <= Math.max(1, Math.min(3, c.stage || 3)))); }
+  kit() { const c = this.c, L = this.moves; if (L) return L; const l = c.boss ? (c.data?.moves || []) : this.duel ? [...new Set([c.data?.moves?.[0], ...this.C.loadout(c)])].filter(Boolean) : (c.data?.moves || []).filter((m) => (m.stage || 1) <= Math.max(1, Math.min(3, c.stage || 3))); return (this.moves = [...new Set(l.map((m) => this.C.fit(m)))]); }
 
   // ---- when to fight -----------------------------------------------------------------------------------------
   provoke(target, sure) {

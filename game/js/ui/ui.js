@@ -97,8 +97,8 @@ export class UI {
   bossBar() {} lesson(id) { this.teach?.again?.(id); }
   title() { this.front ? this.front.show() : this.begin(false); }
   /** Throws the saved game away and starts again from the first morning. */
-  restart() { const g = this.g; g.save.wipe(); g.save.write = () => false; const q = new URLSearchParams(location.search); q.set('new', '1'); q.set('skip', '1'); location.search = q.toString(); }
-  begin(fresh) { const q = new URLSearchParams(location.search); if (q.get('new') && !q.get('flat') && !q.get('keep')) { fresh = true; q.delete('new'); q.delete('skip'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '')); } this.setOpen(null); this.g.bus.emit('game:start', { fresh }); this.teach?.start?.(fresh); const r = this.g.world?.regionAt?.(this.g.player.pos.x, this.g.player.pos.z); if (r) this.after(1.4, () => this.region(r)); }
+  restart() { const g = this.g; g.save.wipe(); g.save.write = () => false; const q = new URLSearchParams(location.search); q.set('new', '1'); q.set('skip', '1'); q.set('story', '1'); location.search = q.toString(); }
+  begin(fresh) { const q = new URLSearchParams(location.search); if (q.get('new') && (q.get('story') || !q.get('flat')) && !q.get('keep')) { fresh = true; for (const k of ['new', 'skip', 'story']) q.delete(k); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '')); } this.setOpen(null); this.g.bus.emit('game:start', { fresh }); this.teach?.start?.(fresh); const r = this.g.world?.regionAt?.(this.g.player.pos.x, this.g.player.pos.z); if (r) this.after(1.4, () => this.region(r)); }
   fade(on, s = 0.5) { this.veil.style.transitionDuration = s + 's'; this.veil.classList.toggle('on', !!on); }
 
   /** Closes the eyes, sleeps, opens them again. */

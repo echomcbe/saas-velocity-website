@@ -30,9 +30,9 @@ class Potoo(Beast):
         n, m = 22, 40; a = np.linspace(0, 1.75, n); q = np.linspace(0, 2 * np.pi, m + 1); A_, Q_ = np.meshgrid(a, q, indexing='ij'); d = np.stack([np.sin(A_) * np.cos(Q_), np.sin(A_) * np.sin(Q_), np.cos(A_)], 2).reshape(-1, 3); r = np.minimum(A_ / 1.75, 1).ravel(); uv0 = np.c_[.5 + .495 * r * np.cos(Q_.ravel()), .5 - .495 * r * np.sin(Q_.ravel())]; f = np.array([t for i in range(n - 1) for j in range(m) for t in ([i * (m + 1) + j, (i + 1) * (m + 1) + j, i * (m + 1) + j + 1], [i * (m + 1) + j + 1, (i + 1) * (m + 1) + j, (i + 1) * (m + 1) + j + 1])]); v, nn, uv, F = [], [], [], []
         for k, sg in enumerate((1, -1)): l = unit(GAZE * V(sg, 1, 1)); x = unit(np.cross(V(0, 1, 0), l)); R = np.stack([x, np.cross(l, x), l], 1); p = d @ R.T; v.append(p * ER + EC * V(sg, 1, 1)); nn.append(p); uv.append(uv0); F.append(f + k * len(d))
         y, x = np.mgrid[0:S, 0:S] / (S - 1) * 2 - 1; r = np.hypot(x, y) * 1.75 / 1.0; th = np.arctan2(y, x); st_ = noise3(np.stack([np.cos(th) * 9, np.sin(th) * 9, r * .7], -1).reshape(-1, 3), 1.6, 3).reshape(S, S); st2 = noise3(np.stack([np.cos(th) * 26, np.sin(th) * 26, r * .5], -1).reshape(-1, 3), 1.6, 2).reshape(S, S)
-        gold = mix(X('#fbe9b8'), X('#dcb457'), smooth(.34, .74, r)); gold = mix(gold, X('#6f4a18'), smooth(.70, .97, r)); gold = gold * (.80 + .22 * st_ + .20 * st2)[..., None]; c = mix(np.broadcast_to(X('#090708'), gold.shape), gold, smooth(.335, .350, r + .010 * (st2 - .5))); g = smooth(.335, .36, r) * (.62 - .50 * smooth(.36, .70, r)); c = mix(c, X('#0c090a'), smooth(.965, .985, r)); g = g * (1 - smooth(.965, .985, r)); ring = smooth(1.05, 1.065, r) * smooth(1.12, 1.105, r); c = mix(c, X('#f0d483'), ring); g = np.maximum(g, ring * .55); em = c * g[..., None]
-        top = smooth(.1, -.9, y) * (r < 1.); c = c * (1 - .35 * top)[..., None]; h = smooth(.046, .034, np.hypot(x + .085, y + .105)); c = mix(c, V(1, 1, 1), h); em = mix(em, V(1, 1, 1), h * .9); f_ = lambda z: Image.fromarray((srgb(z.clip(0, 1)) * 255 + .5).astype(np.uint8))
-        return dict(name='eye', v=np.vstack(v), n=np.vstack(nn), uv=np.vstack(uv), f=np.vstack(F), w=one(2 * len(d), 'head'), color=f_(c), emit=f_(em), rough=.34)
+        gold = mix(X('#f6eac2'), X('#d9bf78'), smooth(.46, .70, r)); gold = mix(gold, X('#2b2010'), smooth(.64, .93, r)); gold = gold * (.80 + .22 * st_ + .20 * st2)[..., None]; c = mix(np.broadcast_to(X('#090708'), gold.shape), gold, smooth(.455, .475, r + .010 * (st2 - .5))); g = smooth(.455, .50, r) * (.22 - .18 * smooth(.50, .78, r)); c = mix(c, X('#0c090a'), smooth(.965, .985, r)); g = g * (1 - smooth(.965, .985, r)); em = c * g[..., None]
+        top = smooth(.10, -.20, y) * .72 + (1 - smooth(.10, -.20, y)) * smooth(.20, .42, y) * .5; c = c * (1 - top)[..., None]; em = em * (1 - top)[..., None]; h = .85 * smooth(.044, .012, np.hypot(x + .100, y + .022)); c = mix(c, V(1, 1, 1), h); em = mix(em, V(1, 1, 1), h * .25); f_ = lambda z: Image.fromarray((srgb(z.clip(0, 1)) * 255 + .5).astype(np.uint8))
+        return dict(name='eye', v=np.vstack(v), n=np.vstack(nn), uv=np.vstack(uv), f=np.vstack(F), w=one(2 * len(d), 'head'), color=f_(c), emit=f_(em), rough=.62)
 K = Potoo('dark_03'); b = K.b; K.alive = .10; K.shade = (.50, .46, .50); rg = np.random.default_rng(5)
 # ============================================================ the body: one stretched column, no waist, no neck: a trunk
 H = .66; K.H = H; K.S = 1.3; K.L = .2; hc = V(0, 1.255, .045); K.hc = hc; B = b.bone; ST = .195  # height of the stump
@@ -46,11 +46,11 @@ for n_, q, j in (('ba', 'hips', 0), ('bb', 'ba', 1), ('bc', 'bb', 2)): K.pair(n_
 b.cap('baR', P_[0], P_[1], .070, .048, .05); b.cap('bbR', P_[1], P_[2], .040, .026, .03); b.cap('bcR', P_[2], P_[3], .022, .024, .02)
 for a, L_ in ((-.42, .105), (.02, .125), (.46, .105), (2.9, .075)): d = V(np.sin(a), 0, np.cos(a)); p = P_[3] - V(0, .006, 0); q = p + d * L_ * .55 + V(0, .010, 0); z = p + d * L_ + V(0, -.012, 0); b.cap('bcR', p, q, .017, .0145, .012); b.cap('bcR', q, z, .0145, .0105, .008); K.claws.append(('bcR', z, unit(d + V(0, -.75, 0)), .85))
 # ============================================================ head: flat, wide, almost all eyes and mouth
-c, e = K._c, K._e; h = K.h; LOOK = V(.50, .02, .86); GAZE = V(.30, -.02, .95)
+c, e = K._c, K._e; h = K.h; LOOK = V(.46, .0, .89); GAZE = V(.25, -.02, .965)
 e('head', (0, .030, -.030), (.275, .195, .240), .07); e('head', (.135, -.045, .060), (.125, .110, .150), .06); e('head', (0, -.010, .175), (.105, .080, .080), .06); e('jaw', (0, -.150, .035), (.272, .088, .222), .06); e('head', (0, .110, .10), (.15, .085, .12), .06)
 EC = h(.158, .042, .128); ER = .128 * H; b.cut('head', EC + unit(LOOK) * .022, V(1, 1, 1) * ER * 1.03, .012); b.ell('head', EC - unit(LOOK) * ER * .55, V(1, 1, 1) * ER * 1.12, .05)
-YZ = lambda x: np.interp(np.abs(x), [0, .045, .10, .155, .205, .26, .32], [-.078, -.092, -.084, -.100, -.092, -.112, -.120])
-for i in range(8): x0, x1 = i * .035, (i + 1) * .035; b.cut('jaw', h((x0 + x1) / 2, (YZ(x0) + YZ(x1)) / 2, .175), V(.0195, .0060, .200) * H, .007 * H, rot(0, 0, np.degrees(np.arctan2(YZ(x1) - YZ(x0), .035))))
+YZ = lambda x: np.interp(np.abs(x), [0, .045, .10, .155, .205, .26, .32], [-.100, -.105, -.101, -.107, -.103, -.107, -.106])
+for i in range(8): x0, x1 = i * .035, (i + 1) * .035; b.cut('jaw', h((x0 + x1) / 2, (YZ(x0) + YZ(x1)) / 2, .175), V(.0195, .0034, .200) * H, .005 * H, rot(0, 0, np.degrees(np.arctan2(YZ(x1) - YZ(x0), .035))))
 K.my = lambda P: hc[1] + YZ(P[:, 0] / H) * H
 K.dec = [dict(o=EC, z=ER * .9)]; K.freeze()
 # ============================================================ colours
@@ -59,7 +59,7 @@ K.pal('claw', ['#1c181a', '#4a4442', '#8c857c'], rough=.4); K.pal('beak', ['#3a3
 K.pal('ash', ['#4b4541', '#7d766e', '#a39b90'], **bark); K.pal('pale', ['#5d5650', '#a0978b', '#cfc7b8'], **bark); K.pal('dusk', ['#2a2527', '#544d49', '#857d74'], **bark); K.pal('night', ['#151214', '#2c2729', '#57504c'], **bark)
 K.pal('prim', ['#3a3434', '#6a625b', '#8f877c'], **bark); K.pal('face', ['#4a4340', '#8c857c', '#c9c1b2'], **bark); K.pal('halo', ['#1a1618', '#57504c', '#c9c1b2'], **bark); K.pal('halo2', ['#0f0c0e', '#1a1618', '#2c2628'], **bark); K.pal('lid', ['#a59c90', '#8a8178', '#5d5550'], **bark)
 K.pal('lidf', ['#3a3432', '#8c857c', '#bdb4a6'], **bark); K.pal('wood', ['#8a7a66', '#b8a88e', '#d9ccb4'], **bark); K.pal('heart', ['#1a1416', '#3a2e2a', '#7a6856'], **bark); K.pal('bark', ['#3b3533', '#6d655d', '#8f877c'], **bark); K.pal('cut', ['#3b3430', '#857a6c', '#a89c8a'], **bark)
-K.pal('lich', ['#56604f', '#848c78', '#a9b098'], **bark); K.pal('moth', ['#4a3f31', '#8f7f60', '#cdbd98'], **bark); K.pal('mbody', ['#a08e6a', '#d8c9a6'], **bark)
+K.pal('snag', ['#3a3432', '#6d655d', '#9a9186'], **bark); K.pal('snagd', ['#231f20', '#4a4340', '#7d756c'], **bark); K.pal('heartw', ['#1a1416', '#4a3a32', '#8d7862'], **bark); K.pal('lich', ['#56604f', '#848c78', '#a9b098'], **bark); K.pal('moth', ['#4a3f31', '#8f7f60', '#cdbd98'], **bark); K.pal('mbody', ['#a08e6a', '#d8c9a6'], **bark)
 WOODY = {K.pi[q] for q in ('ash', 'pale', 'dusk', 'night', 'prim', 'face', 'halo', 'lidf', 'wood', 'heart', 'bark')}
 # ============================================================ splinter feathers: flat blades whose vanes end at different lengths, like torn wood
 XF = np.array([-1, -.62, -.25, .25, .62, 1.]); PROF = PchipInterpolator([0, .15, .45, .80, 1], [.55, .88, 1., .92, .62]); LK = []
@@ -109,31 +109,32 @@ for i, y in enumerate((.150, .115, .080, .045, .010, -.022)):
     for x in ((0, .042) if i % 2 else (.021, .062)): p, n = K.hit(h(x, y, .02), V(x * .5, .10, 1), .4); lk(p, n, V(x * 3, 1, -.4), .050, .0125, 'face' if (i + int(x > .03)) % 3 else 'ash', 'head', .05, V(x * 3, 1, -.8), .6, .005)
 # ---- the wreath of the eclipse: small feathers stand round each eye like a corona
 lk_, uk = unit(LOOK), unit(np.cross(V(0, 1, 0), LOOK)); vk = np.cross(lk_, uk)
-for r, (pal, R0, L_, w, n_, tl) in enumerate((('halo', 1.05, .048, .0125, 30, .12), ('halo2', .98, .026, .0110, 26, .45))):
+for r, (pal, R0, L_, w, n_, tl) in enumerate((('ash', 1.06, .046, .0135, 26, -.15), ('halo2', .99, .024, .0110, 26, .30))):
     for i in range(n_):
         a = 6.283 * (i + .5 * r) / n_; d = uk * np.cos(a) + vk * np.sin(a); p = EC + lk_ * ER * (.10 + .10 * r) + d * ER * R0; k_ = 1 + .30 * max(0, np.cos(a)) + .15 * np.sin(a)
-        if p[0] < (.036, .058)[r]: continue
+        if p[0] < (.040, .058)[r] or np.sin(a) > .30: continue
         quill(p, unit(d + lk_ * tl), lk_, L_ * k_ * rg.uniform(.9, 1.12), w, pal, 'head', -.18, 0, m=5, fold=.2)
-# ---- lids of tiny feathers: the right eye watches, the left one pretends to sleep
-def lid(sg, b0, tilt, b1=2.2, low=False):
-    l = unit(LOOK * V(sg, 1, 1)); u = unit(np.cross(V(0, 1, 0), l)); v_ = np.cross(l, u); C = EC * V(sg, 1, 1); n, m = 16, 26; g_ = np.linspace(-1.45, 1.45, m); s_ = np.linspace(0, 1, n); G, S_ = np.meshgrid(g_, s_); bb = (b0 + tilt * np.sin(G) * sg) + (b1 - b0) * S_; R_ = ER * (1.035 + .030 * np.exp(-(S_ / .07) ** 2) - .02 * S_); q = C + (np.cos(G) * np.cos(bb))[..., None] * l * R_[..., None] + (np.cos(G) * np.sin(bb))[..., None] * v_ * R_[..., None] + np.sin(G)[..., None] * u * R_[..., None]; q2 = C + (q[0] - C) * .955; vv = np.concatenate([q2[None], q]).reshape(-1, 3); N_ = n + 1
-    f = np.array([t for i in range(N_ - 1) for j in range(m - 1) for t in ([i * m + j, i * m + j + 1, (i + 1) * m + j], [i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j])]); a0 = vv[f[len(f) // 2]]; f = f if np.dot(np.cross(a0[1] - a0[0], a0[2] - a0[0]), a0.mean(0) - C) > 0 else f[:, ::-1]; tt = np.r_[np.zeros(m), np.repeat(s_, m)]; K.parts.append(((vv, f, np.c_[1 - tt * .999 + 2 * K.T('lid'), np.tile(np.abs(g_) / 1.45, N_)]), 8, 'head', False))
-    if low: return
-    P3 = lambda a, bb: C + ER * 1.05 * (np.cos(a) * np.cos(bb) * l + np.cos(a) * np.sin(bb) * v_ + np.sin(a) * u)
-    for i, db in enumerate((.98, .72, .46, .22)):
-        for a in np.linspace(-1.15, 1.15, 9) + .13 * (i % 2): bb = b0 + tilt * np.sin(a) * sg + db; q0, q1 = P3(a, bb), P3(a, bb - .1); quill(q0, q1 - q0, unit(q0 - C), .036, .0105, 'lidf', 'head', -.20, 0, False, 5, .12)
-lid(1, .62, -.10); lid(-1, .10, -.12); lid(1, -.95, .08, -2.2, True); lid(-1, -.62, .08, -2.2, True)
-# ---- a very small hooked bill over a very large mouth, and a few bristles
-K.hard2([h(0, -.030, .225), h(0, -.040, .275), h(0, -.066, .300), h(0, -.096, .296)], np.array([.030, .026, .016, .001]) * H, 'beak', 'head', mirror=False, up=(1, 0, 0), n=18, seg=12)
-for x, y, dx in ((.045, -.050, .35), (.070, -.055, .6), (.095, -.060, .9)): p, n = K.hit(h(0, y, .05), V(x * 5, 0, 1), .4); K.hard2([p - n * .004, p + unit(V(dx, -.15, 1)) * .040, p + unit(V(dx, -.55, .9)) * .080], [.0016, .0012, .0002], 'hair', 'head', n=8, seg=5)
+# ---- heavy bark lids: both eyes level and half shut, cut off in one straight line, so the look comes from deep inside the trunk
+def lid(h0, tilt, up=1):
+    l, u = lk_, uk; n, m = 12, 28; v_ = unit(vk + u * tilt); u_ = unit(u - v_ * (u @ v_)); l_ = np.cross(u_, v_); l_ = l_ * np.sign(l_ @ l); lat = np.arcsin(h0) + (up * 1.5 - np.arcsin(h0)) * np.linspace(0, 1, n); lon = np.linspace(-1.7, 1.7, m); LO, LA = np.meshgrid(lon, lat); R_ = ER * (1.075 + .030 * np.exp(-((np.arange(n) - 1.2) / 1.1) ** 2))[:, None]
+    q = EC + ((np.cos(LA) * np.cos(LO))[..., None] * l_ + (np.cos(LA) * np.sin(LO))[..., None] * u_ + np.sin(LA)[..., None] * v_) * R_[..., None]; q0 = EC + v_ * ER * h0 + (q[0] - EC - v_ * ((q[0] - EC) @ v_)[:, None]) * .90; vv = np.concatenate([q0[None], q]).reshape(-1, 3); N_ = n + 1
+    f = np.array([t for i in range(N_ - 1) for j in range(m - 1) for t in ([i * m + j, i * m + j + 1, (i + 1) * m + j], [i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j])]); a0 = vv[f[len(f) // 2]]; f = f if np.dot(np.cross(a0[1] - a0[0], a0[2] - a0[0]), a0.mean(0) - EC) > 0 else f[:, ::-1]; tt = np.r_[np.zeros(m), np.repeat(np.linspace(.03, 1, n), m)]; K.parts.append(((vv, f, np.c_[1 - tt * .999 + 2 * K.T('lid'), np.tile((lon + 1.7) / 3.4, N_)]), 8, 'head', True))
+lid(.16, .07); lid(-.60, .0, -1)
+# ---- planks: thick splinters of real wood with a ridge, long grain and one torn end
+def plank(C, N, W_, th, pal, bone, mirror, prof=None, torn=.25, m=10):
+    C = catmull([V(*q) for q in C], m) if len(C) != m else np.array(C); t = np.linspace(0, 1, m); T = unit3(np.gradient(C, axis=0)); N = np.tile(unit(V(*N)), (m, 1)) if np.ndim(N) == 1 else np.array(N); N = unit3(N - T * (N * T).sum(1, keepdims=True)); B_ = np.cross(T, N); XR = np.array([-1, -.74, -.38, -.05, .30, .70, 1, .5, -.5]); ZR = np.array([0, .55, .80, 1.05, .72, .60, 0, -.5, -.5]) * np.r_[rg.uniform(.75, 1.25, 7), 1, 1]; XR = XR + np.r_[0, rg.uniform(-.08, .08, 5), 0, 0, 0]; E_ = 1 - torn * rg.uniform(0, 1, 9) * np.r_[1, .8, .3, .1, .5, .9, 1.2, .6, .6]; at_ = lambda A, q: np.stack([np.interp(q, t, A[:, a]) for a in range(3)], -1); w = prof or PchipInterpolator([0, .3, .75, 1], [.9, 1, .72, .34]); k = 9; V_ = []
+    for j in range(k): q = t * E_[j]; V_.append(at_(C, q) + at_(B_, q) * (w(q) * W_ * XR[j])[:, None] + at_(N, q) * (th * ZR[j] * np.minimum(1, w(q) + .15))[:, None])
+    v = np.concatenate(V_ + [(C[-1] * .4 + at_(C, np.array([E_.min() * .92]))[0] * .6)[None]]); f = [z for j in range(k) for i in range(m - 1) for z in ([j * m + i, (j + 1) % k * m + i, j * m + i + 1], [(j + 1) % k * m + i, (j + 1) % k * m + i + 1, j * m + i + 1])] + [[j * m + m - 1, (j + 1) % k * m + m - 1, k * m] for j in range(k)]; f = np.array(f); a0 = v[f[2 * (m - 1) * 3 + 6]]; f = f if np.dot(np.cross(a0[1] - a0[0], a0[2] - a0[0]), N[3]) > 0 else f[:, ::-1]
+    K.parts.append(((v, f, np.c_[np.r_[np.tile(t * .999, k), .999] + 2 * K.T(pal), np.r_[np.repeat(np.clip((XR + 1) / 2, 0, 1), m), .5]]), 8, bone, mirror))
+# ---- the brow: two broad splinters lean over the eyes and meet over the beak
+plank([h(.004, .046, .270), h(.070, .084, .293), h(.155, .122, .289), h(.240, .146, .227), h(.318, .162, .122)], (.18, .62, .78), .052 * H, .020 * H, 'snag', 'head', True, PchipInterpolator([0, .10, .30, .65, 1], [.10, .52, .95, 1., .70]), .20, 12)
+plank([h(.085, .150, .262), h(.170, .180, .225), h(.255, .198, .135), h(.310, .196, .030)], (.35, .75, .58), .040 * H, .014 * H, 'snagd', 'head', True, PchipInterpolator([0, .2, .6, 1], [.4, .9, 1., .5]), .35, 9)
+# ---- a small sharp hook over a very wide closed mouth
+K.hard2([h(0, -.038, .215), h(0, -.046, .285), h(0, -.072, .318), h(0, -.108, .320), h(0, -.138, .304)], np.array([.030, .027, .019, .010, .0008]) * H, 'beak', 'head', mirror=False, up=(1, 0, 0), n=18, seg=12)
 K.claw(1.0)
-# ============================================================ the snapped crown: splinters round a dark hollow, high at the back left, broken low at the front right
-for r, (pal, n_, R0, k) in enumerate((('heart', 17, 1.05, .74), ('dusk', 23, 1.70, 1.0), ('ash', 23, 2.40, .84), ('pale', 21, 3.30, .52))):
-    for i in range(n_):
-        a = 6.283 * (i + .5 * (r % 2)) / n_ + rg.uniform(-.08, .08); hh = .085 + .29 * max(0, .5 + .5 * np.cos(a - np.radians(248))) ** 1.6; hh *= k * rg.uniform(.72, 1.30); d = V(np.sin(a), 0, np.cos(a)); p, n = K.hit(h(0, .02, -.05), V(d[0] * .62 * R0, 1, d[2] * .52 * R0), .5)
-        if d[2] > .2: hh *= .62
-        if np.linalg.norm(np.abs(p * V(1, 0, 0)) + p * V(0, 1, 1) - EC) < ER * 1.35: continue
-        quill(p - V(0, .020, 0), V(d[0] * .16, 1, d[2] * .16 - .05), d, max(.05, hh), .0255 * rg.uniform(.8, 1.25), pal, 'head', rg.uniform(-.02, .07), rg.uniform(-.06, .06), False, 7, .30)
+# ============================================================ the snapped crown: a few thick splinters round a dark hollow; three long ones stand at the left, the rest broke off low
+for a, R0, L_, w, pal, lean in ((236, .150, .42, .046, 'snag', .10), (268, .165, .27, .034, 'snagd', .16), (205, .150, .31, .030, 'heartw', .04), (180, .170, .165, .042, 'snag', .10), (302, .150, .135, .036, 'snag', .20), (150, .165, .105, .040, 'snagd', .14), (120, .165, .150, .026, 'snag', .20), (88, .160, .080, .042, 'snag', .22), (52, .125, .060, .036, 'snagd', .10), (336, .115, .085, .034, 'snagd', .08), (12, .105, .050, .038, 'snag', .02), (220, .060, .19, .030, 'heartw', .02), (100, .060, .075, .034, 'heartw', .0), (320, .050, .10, .030, 'heartw', .0)):
+    a = np.radians(a); d = V(np.sin(a), 0, np.cos(a)); p = h(d[0] * R0 * 1.12, .115 if R0 > .1 else .13, d[2] * R0 - .050); q = p + V(d[0] * lean, 1, d[2] * lean - .06) * L_; plank([p - V(0, .045, 0), lerp(p, q, .35) + d * .004, lerp(p, q, .7) + d * .003, q], d, w, .013, pal, 'head', False, None, .42 if L_ < .2 else .30, 8)
 # ============================================================ folded wings: bark plates that end in long splinters
 A, E, W, T_ = V(.165, 1.045, -.010), V(.215, .760, -.105), V(.232, .985, .055), V(.236, .780, .040); K.pair('wa', 'chest', A); K.pair('wb', 'wa', E); K.pair('wc', 'wb', W)
 b.cap('waR', A, E, .050, .034, .06); b.cap('wbR', E, W, .030, .030, .05); b.cap('wcR', W, T_, .030, .018, .05); K.freeze()
@@ -174,10 +175,13 @@ def hard(k, P, sv, N, ed):
     c, hm, r, e_ = Beast._hard(K, k, P, sv, N, ed); i = np.floor(sv / 2 + 1e-4).astype(int); t = sv - 2 * i; x = K.sidev; z = np.isin(i, list(WOODY))
     if z.any():
         P_, t_, x_ = P[z], t[z], x[z]; a, a2, bl = barkmap(P_); q = c[z] * (.80 + .45 * bl)[:, None]; shaft = np.exp(-(x_ / .16) ** 2) * smooth(.95, .55, t_) * smooth(.0, .2, t_) * (noise3(P_, 24., 2) > .42); barb = np.sin(t_ * 66 - x_ * 26 + 2.2 * bl) * smooth(.05, .25, x_) * smooth(.0, .15, t_); q = q * (1 + .11 * barb)[:, None]; bars = smooth(.62, .72, noise3(np.c_[t_ * 14, x_ * 2.2, i[z] + P_[:, 0] * 3], 1., 2)) * smooth(.1, .4, x_)
-        q = mix(q, X('#171315'), a * .80); q = mix(q, X('#241f20'), a2 * .45); q = mix(q, X('#1a1618'), shaft * .75); q = mix(q, X('#3a3432'), bars * .40); q = mix(q, X('#d6cebe'), smooth(.88, 1., t_) * .35); lc = LICH(P_); q = mix(q, X('#98a58a'), lc * .55); c[z] = q; hm[z] = hm[z] + .0008 * barb - .0030 * a - .0014 * a2 - .001 * shaft
+        q = mix(q, X('#171315'), a * .80); q = mix(q, X('#241f20'), a2 * .45); q = mix(q, X('#1a1618'), shaft * .75); q = mix(q, X('#3a3432'), bars * .40); q = q * (.34 + .74 * smooth(.22, .72, t_))[:, None]; q = mix(q, X('#d3dcea'), np.maximum(smooth(.90, .99, t_), .75 * smooth(.86, .98, x_) * smooth(.45, .8, t_)) * np.where(i[z] == K.pi['face'], .28, .52)); lc = LICH(P_); q = mix(q, X('#98a58a'), lc * .55); c[z] = q; hm[z] = hm[z] + .0008 * barb - .0030 * a - .0014 * a2 - .001 * shaft
     z = i == K.pi['moth']
     if z.any():
         rr = np.min([np.linalg.norm(P[z] - m_, axis=1) for m_ in MW], 0); q = c[z]; q = mix(q, X('#4a3a2c'), smooth(.0105, .0092, rr)); q = mix(q, X('#f3e2a8'), smooth(.0074, .0062, rr)); q = mix(q, X('#141013'), smooth(.0043, .0032, rr)); q = mix(q, X('#6a5844'), smooth(.80, .86, t[z]) * smooth(.95, .90, t[z]) * .8); c[z] = q
+    z = np.isin(i, [K.pi[q] for q in ('snag', 'snagd', 'heartw')])
+    if z.any():  # grain runs along the splinter; torn end pale, edges catch the moon
+        P_, t_, x_ = P[z], t[z], x[z]; k_ = P_[:, 0] * 5 + P_[:, 2] * 5; q = c[z]; g1 = np.abs(noise3(np.c_[x_ * 5, t_ * 1.3, k_], 1.3, 2) - .5) * 2; g2 = np.abs(noise3(np.c_[x_ * 15, t_ * 2.2, k_ * 2], 1.3, 2) - .5) * 2; pl = noise3(np.c_[x_ * 7, t_ * 6, k_], 1.2, 2); q = q * (.72 + .62 * pl)[:, None]; q = mix(q, X('#141012'), smooth(.20, .04, g1) * .88); q = mix(q, X('#2a2322'), smooth(.18, .04, g2) * .55); e2 = np.maximum(smooth(.93, 1., x_), smooth(.07, .0, x_)); q = mix(q, X('#cbd5e2'), e2 * .45); q = mix(q, X('#b9a88e'), smooth(.90, .99, t_) * .55); c[z] = q; hm[z] = -.0035 * smooth(.22, .04, g1) - .0014 * smooth(.2, .04, g2)
     z = i == K.pi['bark']
     if z.any():  # fissures run with the wood, from the rim out along every root
         P_ = P[z]; an = np.arctan2(P_[:, 0], P_[:, 2]); rr = np.hypot(P_[:, 0], P_[:, 2]); X_ = np.c_[np.sin(an), np.cos(an)]; w1 = noise3(np.c_[X_ * 2.5, P_[:, 1] * 9], 1.3, 2) * .35; g1 = np.abs(noise3(np.c_[X_ * 7.5, w1 * 2 + P_[:, 1] * 1.6], 1.5, 2) - .5) * 2; g2 = np.abs(noise3(np.c_[X_ * 19, w1 * 5 + P_[:, 1] * 5], 1.5, 2) - .5) * 2; pl = noise3(np.c_[X_ * 9, P_[:, 1] * 22], 1.2, 2)
@@ -185,14 +189,14 @@ def hard(k, P, sv, N, ed):
     z = i == K.pi['cut']
     if z.any(): R_ = np.hypot(P[z][:, 0], P[z][:, 2]) + .008 * noise3(P[z], 12., 2); c[z] = c[z] * (.62 + .38 * (.5 + .5 * np.cos(R_ * 300)))[:, None]
     z = i == K.pi['lid']
-    if z.any(): L2 = .5 + .5 * np.sin(t[z] * 60 + 3 * np.sin(x[z] * 22)); c[z] = c[z] * (.72 + .36 * L2)[:, None]; c[z] = mix(c[z], X('#3a3432'), smooth(.955, .985, t[z])); hm[z] += .0010 * L2
+    if z.any(): a, a2, bl = barkmap(P[z]); L2 = .5 + .5 * np.sin(t[z] * 46 + 2.5 * bl + 2 * np.sin(x[z] * 9)); q = mix(X('#3a3431'), X('#6d655d'), bl) * (.74 + .34 * L2)[:, None]; q = mix(q, X('#171315'), a * .8); q = mix(q, X('#241f20'), a2 * .4); q = mix(q, X('#0c090a'), smooth(.80, .97, t[z]) * .9); c[z] = q; hm[z] += .0010 * L2 - .0025 * a
     return c, hm, r, e_
 K._hard = hard
-lipline = lambda A_, N, q, P: (smooth(.0115, .0060, np.abs(P[:, 1] - K.my(P) - .010 * H * np.sin(P[:, 0] * 31 + .8) * smooth(.10, .30, np.abs(q[:, 0]))) / H) * smooth(-.10, -.04, q[:, 2]) * smooth(-.4, .0, N[:, 2] + .5 * np.abs(N[:, 0])), '#0c090a', 0.)
+lipline = lambda A_, N, q, P: (smooth(.0100, .0055, np.abs(P[:, 1] - K.my(P) - .003 * H * np.sin(P[:, 0] * 31 + .8) * smooth(.10, .30, np.abs(q[:, 0]))) / H) * smooth(-.10, -.04, q[:, 2]) * smooth(-.4, .0, N[:, 2] + .5 * np.abs(N[:, 0])), '#0c090a', 0.)
 def coatbark(A_, N, q, P): a, a2, bl = barkmap(P); return np.maximum(a * .8, a2 * .4), '#171315', 0.
-socket = lambda A_, N, q, P: (smooth(ER * 1.22, ER * 1.02, np.linalg.norm(A_ - EC, axis=1)) * .9, '#171315', 0.)
+socket = lambda A_, N, q, P: (smooth(ER * 1.42, ER * 1.05, np.linalg.norm(A_ - EC, axis=1)) * .9, '#171315', 0.)
 legsk = lambda A_, N, q, P: (smooth(.32, .28, P[:, 1]) * smooth(.3, .2, A_[:, 0]), '#6a625b', 0.)
 K.coat('#57504c', '#7d766e', '#9a9186', 'fur', .030, .8, tone=.25, gap=.45, mouthc='#1a1214', rough=.8, marks=[coatbark, legsk, socket, lipline], sizef=lambda q: np.where(np.linalg.norm((q - K.hc) / H, axis=1) < .40, .012, .028))
 # ============================================================ pose: stretched, very still, head a little turned
-K.pose = dict(hips=[-.02, 0, .03], spine=[0, .02, .03], chest=[-.02, .05, -.03], neck=[0, .10, -.03], head=[-.03, .26, -.07], tail0=[0, 0, -.03])
-if __name__ == '__main__': K.save(tris=33000)
+K.pose = dict(hips=[-.02, 0, .03], spine=[0, .02, .03], chest=[-.02, .05, -.03], neck=[0, .10, -.02], head=[.04, .26, -.01], tail0=[0, 0, -.03])
+if __name__ == '__main__': K.save(tris=42000)

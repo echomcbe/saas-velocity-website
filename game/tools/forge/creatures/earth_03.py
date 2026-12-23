@@ -125,4 +125,4 @@ P_ = dict(spine=[.02, .03, 0], chest=[.04, .03, 0], neck=[.10, -.04, 0], head=[.
 G_ = np.eye(3)
 for i in range(NT): Gi = ry(YW[:i + 1].sum()) @ rz(RO[i]); P_[f'tail{i}'] = eul(Gi @ G_.T); G_ = Gi
 K.pose = P_; print('tile tris', NTILE[0])
-K.save(tris=48000)
+K.save(tris=44000)

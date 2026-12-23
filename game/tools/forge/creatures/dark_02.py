@@ -53,7 +53,7 @@ class Bat(Beast):
         S = S * 2 if S > 600 else S; VV, NN, UU, FF, WW, AT, base = [], [], [], [], [], [], 0
         for q in s.silks:
             for side in (1, -1):
-                v = q['v'] + q['n'] * q['d'] * side; f = q['f']; a0 = v[f[0]]; fl = np.dot(np.cross(a0[1] - a0[0], a0[2] - a0[0]), q['n'][f[0, 0]] * side) < 0; f = f[:, ::-1] if fl else f; w = np.zeros((len(v), len(bn)), np.float32)
+                v = q['v'] + q['n'] * q['d'] * side; f = q['f']; fl = (np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]) * q['n'][f].mean(1)).sum() * side < 0; f = f[:, ::-1] if fl else f; w = np.zeros((len(v), len(bn)), np.float32)
                 for c, (b0, b1, k) in enumerate(q['w']): z = slice(c * q['rows'], (c + 1) * q['rows']); tz = q['t'][z]; [w.__setitem__((z, bi[n_]), w[z, bi[n_]] + kk * PchipInterpolator(*np.array(prof_, float).T)(tz)) for b_, kk in ((b0, 1 - k), (b1, k)) for n_, prof_ in (b_ if isinstance(b_, list) else [(b_, ((0, 1), (1, 1)))])]
                 uv = np.stack([.005 + q['u'] / q['K'] * .99, (0 if side > 0 else .5) + .01 + q['h'] * .48], 1); AT.append(np.c_[v, q['u'], q['t'], q['h'], np.full(len(v), side)]); VV.append(v); NN.append(q['n'] * side); UU.append(uv); FF.append(f + base); WW.append(w); base += len(v)
         v, n, uv, f, w, a = np.vstack(VV), np.vstack(NN), np.vstack(UU), np.vstack(FF), np.vstack(WW), np.vstack(AT); O, MK = kit.raster(uv, f.astype(np.int64), a.astype(np.float32), S); m = MK.astype(bool); q = O[m].astype(float); col, hm, ro, em = silk_paint(q[:, :3], q[:, 3], q[:, 4], q[:, 5], q[:, 6]); H_ = np.zeros((S, S)); H_[m] = hm
@@ -89,7 +89,7 @@ e('head', (0, .038, -.045), (.178, .178, .195), .06); e('head', (0, .110, .062),
 e('head', (.092, .124, .118), (.060, .024, .046), .06, rot(0, 0, 10)); e('jaw', (0, -.112, .060), (.088, .050, .110), .05); e('jaw', (0, -.112, .190), (.040, .030, .058), .035)
 b.cut('head', h(.112, .034, .215), V(.058, .052, .040) * H, .024 * H); b.cut('head', h(.0165, -.024, .290), V(.0085, .0115, .020) * H, .004 * H, rot(0, 20, 24)); b.cut('head', h(0, -.062, .285), V(.0030, .030, .030) * H, .006 * H)
 b.cut('jaw', h(0, -.094, .190), V(.060, .0036, .100) * H, .006 * H, rot(-12)); K.my = lambda P: K.hc[1] - .094 * H - np.tan(np.radians(-12)) * (P[:, 2] - K.hc[2] - .190 * H)
-EYES['doe'] = [(-1.04, -.16), (-.72, .32), (-.12, .58), (.52, .56), (1.36, .62), (1.02, .08), (.54, -.34), (-.10, -.52), (-.72, -.44)]
+EYES['doe'] = [(-1.04, -.16), (-.72, .32), (-.12, .58), (.52, .54), (1.14, .50), (.98, .06), (.54, -.34), (-.10, -.52), (-.72, -.44)]
 K.look('doe', at=(.103, .034, .165), look=(.50, .05, .86), size=.094, top='#8a0f2e', low='#ff4a68', tilt=5, slit=.72, tall=.76, iris=(.08, .0, .57), glow=.75, white='#1c0c16', lid=.009, lash='#08040a', pupil='#0b0408')
 h = K.h; K.freeze()
 # ============================================================ colours of the added parts

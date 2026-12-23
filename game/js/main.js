@@ -26,6 +26,7 @@ async function boot() {
   }
   for (const [key, cls] of SYSTEMS) { say({ world: 'Shaping the land', creatures: 'Calling the creatures', rings: 'Cutting the rings', ui: 'Opening your eyes' }[key] || 'Waking the world'); try { await g[key].init(); } catch (e) { report(e, 'init ' + key); g[key] = new stubs[cls](g); await g[key].init?.(); } }
   const size = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); g.camera.aspect = w / h; g.camera.updateProjectionMatrix(); g.post?.size(renderer.domElement.width, renderer.domElement.height); g.bus.emit('resize', { w, h }); }; addEventListener('resize', size); size();
+  if (!flat && g.world.start && Math.hypot(g.player.pos.x, g.player.pos.z) < 2) { g.player.pos.copy(g.world.start); g.player.setSpawn?.(g.world.start.clone(), 0); } // no saved place: begin where the story begins
   g.ready = true; g.bus.emit('ready'); document.getElementById('boot').classList.add('done');
   let last = performance.now(); const failed = {};
   g.step = (dt) => { // one frame of game time; the test robot calls this directly to fast-forward

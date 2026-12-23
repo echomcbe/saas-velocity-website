@@ -22,7 +22,9 @@ export const TIERS = [
   { tier: 14, level: 56, life: 1.16, harm: 1.20, speed: 1.12, read: 0.92, gap: 0.86, chain: 5, strings: 5, dangers: 3, every: 10.5, phases: 5, meter: 1.3, rage: 360 },
   { tier: 15, level: 60, life: 3.60, harm: 5.50, speed: 1.16, read: 0.88, gap: 0.8, chain: 5, strings: 6, dangers: 3, every: 10, phases: 3, meter: 1.7, rage: 620 }, // Aeonyx, the Creator: a step of its own above the curve. Three awakened rings, six to nine minutes. His fight is written in aeonyx.js
 ];
-export const tierRow = (t) => TIERS[Math.max(1, Math.min(15, Math.round(t) || 1))];
+const rows = {};
+/** The row of a tier. life and harm come from data/balance.json (boss) when the balance bench has measured them; the numbers above are the fallback. */
+export function tierRow(t, book) { t = Math.max(1, Math.min(15, Math.round(t) || 1)); const R = TIERS[t], k = book?.[t]; if (!k) return R; const o = (rows[t] ||= Object.create(R)); o.life = k.life ?? R.life; o.harm = k.harm ?? R.harm; return o; }
 /** The tier whose level is closest. The Creator is never chosen this way. */
 export function tierFor(level) { let b = 1; for (let i = 2; i < 15; i++) if (Math.abs(TIERS[i].level - level) < Math.abs(TIERS[b].level - level)) b = i; return b; }
 /** Life marks where phases begin, evenly spread. */

@@ -1,0 +1,221 @@
+{
+ "_": "Sculpted people (tools/forge/people). Models are 1.75 m high in assets/people/<model>.glb and use the bones of js/people/rig.js; a person is scaled by look.height / 1.75. Bones that end in R are at x > 0, which is the LEFT hand of the person: the gauntlet is on fbL, the right hand is fcL, as in the code-built figures.",
+ "bones": {
+  "face": [
+   "jaw",
+   "lids",
+   "eyeL",
+   "eyeR",
+   "browL",
+   "browR"
+  ],
+  "fingers": {
+   "gripA": "fcL",
+   "gripB": "fcR"
+  },
+  "swing": "names that begin with scarf, hair, cape, cloth, coat, strap, ribbon, braid or skirt",
+  "lids": "rotation.x: rest -0.12, closed 1.05",
+  "jaw": "rotation.x: 0 closed, 0.25 open",
+  "brow": "rotation.z"
+ },
+ "materials": {
+  "skin": "colour = skin tone",
+  "hair": "colour = hair colour",
+  "brow": "hero only: hair colour x 0.62",
+  "eye_iris": "colour = iris",
+  "ring0": "colour = the class of the ring worn on hoop 0",
+  "ring1": "hoop 1",
+  "ring2": "hoop 2",
+  "cloth": "clothes, colours are in the picture",
+  "gear": "packs and hair ties"
+ },
+ "hero": {
+  "presets": {
+   "masc": {
+    "model": "hero",
+    "kit": "hero_kit",
+    "hair": "tousled"
+   },
+   "fem": {
+    "model": "hero_fem",
+    "kit": "hero_fem_kit",
+    "hair": "bob"
+   }
+  },
+  "hair": [
+   "tousled",
+   "short",
+   "bob",
+   "ponytail",
+   "braid",
+   "bun",
+   "long",
+   "curly"
+  ],
+  "pack": [
+   "pack_0",
+   "pack_1",
+   "pack_2"
+  ],
+  "kit": "The kit files hold the nodes hair_<style> and pack_0..2 on the same bones. Hide hair_* of the body and show another one; pack_1 and pack_2 are added to pack_0 as the bag grows.",
+  "skin": [
+   "#f6d3b8",
+   "#efc3a0",
+   "#e6b48c",
+   "#d59a6c",
+   "#bd7f52",
+   "#99603a",
+   "#74452a",
+   "#53301f"
+  ],
+  "hairColour": [
+   "#1f1a1c",
+   "#3a2620",
+   "#4a2f20",
+   "#6b3f26",
+   "#a05a2a",
+   "#c98a3c",
+   "#e3c27a",
+   "#8b8a90",
+   "#e8e2da",
+   "#7a2f3c",
+   "#2f5a6a"
+  ],
+  "eyes": [
+   "#3c86a4",
+   "#3f7a52",
+   "#6b4a2a",
+   "#8a6a2a",
+   "#6a7480",
+   "#6a4a8a"
+  ]
+ },
+ "npcs": {
+  "oda": "oda",
+  "tamsin": "tamsin",
+  "bertil": "bertil",
+  "clementine": "clementine",
+  "sabine": "sabine",
+  "philippa": "philippa",
+  "perpetua": "perpetua",
+  "kit": "kit",
+  "amara": "amara",
+  "beck": "beck",
+  "yara": "yara",
+  "gusto": "gusto",
+  "signe": "signe",
+  "dorothea": "dorothea",
+  "garnet": "garnet",
+  "silas": "silas",
+  "suli": "suli"
+ },
+ "tools": {
+  "bow": {
+   "file": "tools/bow.glb",
+   "hand": "left",
+   "tips": [
+    [
+     0,
+     0.64,
+     0.036
+    ],
+    [
+     0,
+     -0.64,
+     0.036
+    ]
+   ],
+   "note": "No string in the model: draw it between the tips. Limbs bend towards -z."
+  },
+  "arrow": {
+   "file": "tools/arrow.glb",
+   "note": "Point at the origin, shaft along -z, nock at z -0.75."
+  },
+  "quiver": {
+   "file": "tools/quiver.glb",
+   "worn": "chest",
+   "note": "Middle at the origin, wearer at -z; two rings for the strap."
+  },
+  "rod": {
+   "file": "tools/rod.glb",
+   "hand": "right",
+   "tip": [
+    0,
+    2.1,
+    0
+   ],
+   "reel": [
+    0,
+    0.205,
+    0.042
+   ]
+  },
+  "float": {
+   "file": "tools/float.glb",
+   "note": "Middle at the origin, line ring below."
+  },
+  "axe": {
+   "file": "tools/axe.glb",
+   "hand": "both",
+   "head": [
+    0,
+    0.4,
+    0.16
+   ]
+  },
+  "pick": {
+   "file": "tools/pick.glb",
+   "hand": "both",
+   "head": [
+    0,
+    0.36,
+    0.25
+   ]
+  },
+  "hammer": {
+   "file": "tools/hammer.glb",
+   "hand": "right",
+   "head": [
+    0,
+    0.275,
+    0.069
+   ]
+  },
+  "knife": {
+   "file": "tools/knife.glb",
+   "hand": "right",
+   "note": "Edge towards +z."
+  },
+  "pot": {
+   "file": "tools/pot.glb",
+   "hang": true
+  },
+  "lantern": {
+   "file": "tools/lantern.glb",
+   "hang": true,
+   "light": [
+    0,
+    -0.185,
+    0
+   ]
+  },
+  "watering_can": {
+   "file": "tools/watering_can.glb",
+   "hang": true,
+   "spout": [
+    0,
+    -0.125,
+    0.22
+   ]
+  },
+  "bedroll": {
+   "file": "tools/bedroll.glb",
+   "note": "Rolled, lies on the ground."
+  },
+  "bedroll_open": {
+   "file": "tools/bedroll_open.glb",
+   "note": "Laid out, head at +z."
+  },
+  "_": "Metres. Grip at the origin, shaft along +y, working side +z. hang: hangs straight down from the origin."
+ }
+}

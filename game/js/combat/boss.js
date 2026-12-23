@@ -26,7 +26,7 @@ const hash = (t) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h =
 
 export class BossFight {
   constructor(C, creature, opts = {}) {
-    this.C = C; this.g = C.g; this.c = creature; this.opts = opts; const d = creature.data || {}, a = opts.arena || {}, r = clamp(a.radius || a.r || 26, 16, 60), pos = new THREE.Vector3().copy(a.pos || creature.pos); this.arena = { pos, radius: r }; this.cls = creature.cls || d.cls || 'light'; this.tier = tierRow(opts.tier || tierFor(creature.level || 10));
+    this.C = C; this.g = C.g; this.c = creature; this.opts = opts; const d = creature.data || {}, a = opts.arena || {}, r = clamp(a.radius || a.r || 26, 16, 60), pos = new THREE.Vector3().copy(a.pos || creature.pos); this.arena = { pos, radius: r }; this.cls = creature.cls || d.cls || 'light'; this.tier = tierRow(opts.tier || tierFor(creature.level || 10), C.g.data.balance?.boss);
     this.phases = this.makePhases(); this.time = 0; this.t = 0; this.state = 'intro'; this.changed = true; this.hazT = 9; this.finT = 6; this.props = []; this.rage = false; this.next = -1; this.told = new Set(); this.dangerN = 0; this.off = false; this.strings = stringsFor(d, this.tier.strings, this.tier.chain, seeded(hash(creature.id || 'boss'))); // the same creature always knows the same strings
    
     this.info = { creature, name: d.name || 'Unknown', title: d.title || '', cls: this.cls, legendary: !!d.legendary, tier: this.tier.tier, phases: this.phases.map((p) => ({ name: p.name, at: p.at })), phase: 0, hp: creature.hp, max: creature.maxHp, stagger: 0, staggered: false, state: 'intro', arena: this.arena, time: 0, enraged: false, shell: null };

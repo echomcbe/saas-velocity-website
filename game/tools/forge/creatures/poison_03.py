@@ -23,7 +23,7 @@ K.look('frog', at=(.330, .160, .165), look=(.76, .10, .64), size=.158, top='#b87
 # ------------------------------------------------------------------ arms: slim, four fingers with round pads
 def digit(q, a, d, l, r, pad, arc=.016, up=V(0, 1, 0)):
     """One finger: thin, a little arched, a soft joint and a big round disc at the end."""
-    d = unit(V(*d)); m = a + d * l * .52 + up * arc; b_ = a + d * l; b_ = V(b_[0], pad * .40, b_[2]); K.b.cap(q, a, m, r * 1.10, r * .88, .014); K.b.cap(q, m, b_, r * .88, r * .74, .006); f = V(b_[0], pad * .42, b_[2]) + d * pad * .35; K.b.ell(q, f, (pad, pad * .44, pad), .006); return f
+    d = unit(V(*d)); m = a + d * l * .52 + up * arc; b_ = a + d * l; b_ = V(b_[0], pad * .38, b_[2]); K.b.cap(q, a, m, r * 1.10, r * .88, .014); K.b.cap(q, m, b_, r * .88, r * .74, .006); f = V(b_[0], pad * .36, b_[2]) + d * pad * .35; K.b.ell(q, f, (pad, pad * .36, pad), .012); return f, d
 PADS = []
 A_ = [V(.118, .285, .100), V(.275, .190, .055), V(.268, .042, .165)]; K.pair('fa', 'chest', A_[0]); K.pair('fb', 'fa', A_[1]); K.pair('fc', 'fb', A_[2])
 K.b.cap('faR', A_[0], A_[1], .066, .044, .05); K.b.cap('fbR', A_[1], lerp(A_[1], A_[2], .42) + V(.010, 0, -.006), .042, .053, .014); K.b.cap('fbR', lerp(A_[1], A_[2], .42) + V(.010, 0, -.006), A_[2], .053, .027, .02); K.b.ell('fcR', A_[2] + V(0, -.010, .012), (.036, .024, .036), .02)
@@ -90,7 +90,7 @@ root([(.02, .46, -.09), (.06, .45, -.01), (.09, .43, .06), (.145, .39, .10), (.1
 # nostrils
 for sx in (1, -1): p, n = onskin(h(.070, .06, .50) * V(1, 1, 1) + V(0, .02, .03), (0, .35, 1)); pearl(p * V(sx, 1, 1) - n * V(sx, 1, 1) * .0030, .0068, 'nos', 'head', 5, 8)
 # ------------------------------------------------------------------ paint
-cob, deep, sky, yel, amb, ink = [hexc(q) for q in ('#1c4be8', '#10278f', '#4f9bff', '#ffd21a', '#f59a0c', '#0f0d1c')]
+cob, deep, sky, yel, amb, ink = [hexc(q) for q in ('#1c4be8', '#10278f', '#4f9bff', '#ffc60a', '#f08c06', '#0f0d1c')]
 smin = lambda a, b, k: (lambda g: lerp(b, a, g) - k * g * (1 - g))(np.clip(.5 + .5 * (b - a) / k, 0, 1))
 AX_ = catmull([(0, .08, -.50), (0, .150, -.33), (0, .245, -.14), (0, .302, .04), (0, .390, .18), (0, .416, .34), (0, .411, .60)], 700); AXS = np.r_[0, np.cumsum(np.linalg.norm(np.diff(AX_, axis=0), axis=1))]; AT = unit3(np.gradient(AX_, axis=0)); AK = cKDTree(AX_)
 def flat(P):
@@ -119,7 +119,7 @@ for a, b_, r0, r1, T2, m in ((L_[0], L_[1], .010, .015, (.30, .62, .88), 3), (L_
     for i, t in enumerate(T2):
         for j in range(m): an = (j - (m - 1) / 2) * 1.05 + (.5 if i % 2 else 0) * .9; q = u * np.cos(an) + w * np.sin(an); DOT.append((*(lerp(a, b_, t) + q * .13), *q, lerp(r0, r1, t) * (1.15 if (i + j) % 2 else .80)))
 for q in ((.170, .165, .135, .013), (.185, .205, .000, .009), (.150, .150, .020, .010), (.165, .150, -.12, .012), (.150, .185, -.13, .010), (.0, .425, .055, .0095), (.0, .385, .020, .0075), (.0, .372, .085, .0070), (.170, .185, .085, .010), (.165, .150, -.02, .013), (.150, .135, -.085, .009)): DOT.append((.36, q[1], q[2], 1, 0, 0, q[3]))
-DOT = np.array(DOT); DOT = np.c_[onskins(DOT[:, :3], DOT[:, 3:6])[0], DOT[:, 6]]; PDS = np.array([q[1] for q in PADS])
+DOT = np.array(DOT); DOT = np.c_[onskins(DOT[:, :3], DOT[:, 3:6])[0], DOT[:, 6]]; PDS = np.array([q[1][0] for q in PADS]); PDD = np.array([q[1][1] for q in PADS])
 onface = lambda x, z: onskins(K.hc + H * np.c_[x, 0 * x + .62, z + .20], np.tile(V(0, 1, .62), (len(x), 1)))[0]
 RUNF = [(cKDTree(onface(np.linspace(x0, x1, 20), np.linspace(z0, z1, 20))), r_) for x0, z0, x1, z1, r_ in ((.120, .16, .158, .500, .0165), (.000, .20, -.002, .430, .0140), (-.120, .16, -.156, .430, .0130))]; DRF = onface(np.array([.166]), np.array([.600]))[0]
 def _skin(P, N):
@@ -128,7 +128,7 @@ def _skin(P, N):
     th_ = smooth(-.10, -.20, q[:, 1]) * smooth(-.35, .0, q[:, 2]); bel = np.clip(smooth(.25, -.45, N[:, 1] + .3 * big) * smooth(.160, .100, A[:, 0]) + th_, 0, 1); c = mix(c, mix(hexc('#2f8cf0'), hexc('#58c6ff'), smooth(-.1, .45, q[:, 2])), bel * .80)
     fbl = smooth(.006, .050, field(ARB, A)) * smooth(-.02, -.16, q[:, 1]); low = smooth(.20, .03, P[:, 1]) * fbl; c = mix(c, mix(hexc('#1a48dc'), hexc('#1b1c86'), low), .70 * fbl)
     kn = np.maximum.reduce([smooth(.075, .02, np.linalg.norm(A - p_, axis=1)) for p_ in (A_[1], A_[2], L_[1], L_[2], L_[3])]); c = mix(c, hexc('#4a34c8'), .38 * kn * (1 - low * .5)); mz_ = smooth(.34, .50, q[:, 2]) * smooth(-.09, .02, q[:, 1]); c = mix(c, hexc('#3f7dff'), .45 * mz_)
-    gr = noise3(P, 190., 2); c = mix(c, hexc('#6fb4ff'), .20 * smooth(.52, .74, gr) * smooth(.75, .1, N[:, 1])); c = c * (1 + .10 * (gr - .5))[:, None]; hm += .0004 * gr  # the fine grain of wet skin
+    gr = noise3(P, 190., 2); c = mix(c, hexc('#6fb4ff'), .14 * smooth(.45, .78, gr) * smooth(.75, .1, N[:, 1])); c = c * (1 + .10 * (gr - .5))[:, None]; hm += .0004 * gr  # the fine grain of wet skin
     # ink dots
     D, j = cKDTree(DOT[:, :3]).query(A, workers=-1); r = DOT[j, 3]; m = smooth(r + .0016, r - .0016, D * (1 + .10 * np.sin(np.arctan2(A[:, 1] - DOT[j, 1], A[:, 2] - DOT[j, 2]) * 3 + j))); c = mix(c, hexc('#4a86ff'), .5 * smooth(r + .008, r + .002, D)); c = mix(c, ink, m); hm -= .0008 * m
     # the paint: thick, with a round edge, a dark line where it lies on the blue, a deeper gold near the edge
@@ -143,7 +143,7 @@ def _skin(P, N):
         u = np.minimum(u, t)
     eye = np.linalg.norm(Q - V(.298, .165, .120), axis=1); d = np.maximum(d, (.180 - eye) * .8 * H); lipz = (P[:, 1] - K.my(P)) / H; d = np.maximum(d, (.045 - lipz) * H * smooth(-.05, .05, q[:, 2]) - .5 * smooth(.04, -.10, q[:, 2]))
     D, j = cKDTree(PDS).query(A, workers=-1); u = np.minimum(u, D - .0365 + .003 * np.sin(np.arctan2(A[:, 0] - PDS[j, 0], A[:, 2] - PDS[j, 2]) * 3 + j * 2)); d = np.minimum(d, u)
-    c = mix(c, ink, smooth(.0062, .0040, d)); pm = smooth(.0010, -.0010, d); yc = mix(amb, yel, smooth(-.001, -.017, d)); yc = mix(yc, hexc('#ffe766'), smooth(.45, .95, N[:, 1]) * .55); yc = yc * (1 - .22 * smooth(.1, -.7, N[:, 1]))[:, None]; c = mix(c, yc, pm); hm = hm * (1 - pm) + .0042 * np.sqrt(np.clip(-d / .012, 0, 1)); ro = lerp(ro, .20, pm)
+    c = mix(c, ink, smooth(.0062, .0040, d)); pm = smooth(.0010, -.0010, d); yc = mix(amb, yel, smooth(-.001, -.017, d)); yc = yc * (1 - .26 * smooth(.1, -.7, N[:, 1]))[:, None]; D, j = cKDTree(PDS).query(A, workers=-1); o_ = A - PDS[j]; fw = (o_ * PDD[j]).sum(1); sd = np.linalg.norm(o_ * V(1, 0, 1) - fw[:, None] * PDD[j] * V(1, 0, 1), axis=1); on_ = smooth(.050, .044, D) * smooth(.1, .5, N[:, 1]); yc = mix(yc, amb, .75 * smooth(-.012, -.030, fw) * smooth(.05, .045, D)); yc = mix(yc, hexc('#a85a06'), .60 * on_ * smooth(.0026, .0010, sd) * smooth(-.030, -.016, fw) * smooth(.022, .010, fw)); c = mix(c, yc, pm); em = em + (yc * (.07 * pm)[:, None]); hm = hm * (1 - pm) + .0042 * np.sqrt(np.clip(-d / .012, 0, 1)); ro = lerp(ro, .30, pm)
     # round the eye: a dark, wet rim; the mouth line; the drum of the ear
     er = smooth(.222, .200, eye) * smooth(.150, .185, eye); c = mix(c, ink, .55 * er)
     ins = np.maximum(smooth(.016, .009, np.abs(lipz)) * smooth(.35, .7, np.abs(N[:, 1])), smooth(.0095, .0068, np.abs(lipz))) * smooth(.01, .05, q[:, 2]) * (q[:, 2] < K.mz[1]); c = mix(c, hexc('#1a0a1c'), ins); lip = smooth(.011, .004, np.abs(lipz)) * (q[:, 2] > .0) * (q[:, 2] < K.mz[1]) * (1 - ins); c = c * (1 - .65 * lip)[:, None]; c = mix(c, hexc('#7cb8ff'), .75 * smooth(.010, .004, np.abs(lipz - .024)) * smooth(.02, .10, q[:, 2]) * (N[:, 1] < .8))
@@ -189,5 +189,5 @@ def write_glb(path, bones, parts, quality=90):
         if m['name'] == 'glass': m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
     j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
 kit.write_glb = write_glb
-K.pose = dict(chest=[-.02, .10, 0], head=[.03, .16, .05], faR=[-.28, -.10, 0], fbR=[.10, 0, 0], faL=[.10, .05, 0], baL=[0, .10, 0])
+K.pose = dict(chest=[-.02, .10, 0], head=[.03, .16, .05], faR=[-.667, -.10, 0], fbR=[.556, 0, 0], fcR=[.129, 0, .061], faL=[.409, .02, 0], fbL=[-.192, 0, 0], fcL=[-.197, 0, .006], baL=[-.031, .10, 0], bdL=[.031, 0, -.003])  # every pad flat on the ground, one hand forward
 K.save(res=.0056, tris=88000, head_tex=1.5)

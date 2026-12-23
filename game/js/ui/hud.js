@@ -43,7 +43,7 @@ export class Hud {
   update(dt) {
     this.t += dt; const { g, S, n } = this, p = g.player; if (!p) return; const b = S.body, act = b || p, ring = S.ringOut(), R = g.rings || {};
     // ---- who you are
-    const c = b ? b.cls || S.cls(b.id) : 'none', key = b ? b.id + '/' + b.stage : 'me'; if (key !== this.shown) { this.shown = key; n.face.dataset.cls = c; n.vit.dataset.cls = c; html(n.faceIn, b ? this.ui.face(b.id) : icon('person')); restart(n.vit, 'swap'); }
+    const c = b ? b.cls || S.cls(b.id) : 'none', key = b ? b.id + '/' + b.stage : 'me'; if (key !== this.shown) { this.shown = key; n.face.dataset.cls = c; n.vit.dataset.cls = c; html(n.faceIn, b ? this.ui.face(b.id) : this.ui.person('you')); restart(n.vit, 'swap'); }
     text(n.name, b ? S.bodyName(b) : p.name || 'Ringbearer'); text(n.lv, String(b ? b.level || ring?.level || 1 : p.level || 1)); const f = S.form(); cls(n.vit, 'form', f.stage > 0); setArc(n.charge, f.stage ? f.left / f.time : f.charge); cls(n.vit, 'charged', !f.stage && f.charge >= 1 && (R.bestForm?.() || 0) > 0);
     const hp = S.life(act), low = hp < 0.3; css(n.hp, '--v', tenth(hp)); text(n.hpN, `${Math.ceil(num(act.hp, 100))}`); cls(n.vit, 'low', low && hp > 0); this.ui.danger(hp > 0 ? clamp((0.32 - hp) / 0.32) : 0);
     const st = S.stamina; css(n.st, '--v', tenth(st)); cls(n.st, 'full', st > 0.995); cls(n.st, 'out', st < 0.12); cls(n.en, 'none', !b && !S.partner); css(n.en, '--v', tenth(S.energy(S.partner || p)));

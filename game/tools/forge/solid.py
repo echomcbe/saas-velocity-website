@@ -3,12 +3,15 @@ wonder.py asks for every corner of a model which coloured part lies nearest. Whe
 single corners of the skin got the answer of that part, and the game and the studio then dissolved small holes into the skin (first seen on Finimbus, cheek and breast).
 In a creature file, after wonder(K, ...):   from solid import solid; solid(K)
 For a finished model, no new build needed:  python tools/forge/solid.py model.glb
+Only count, write nothing:                  python tools/forge/solid.py --count model.glb
+Packed files of the game (assets/creatures): node tools/solid.mjs [--mend] file.glb
+Since 23 Dec, 22:00 wonder.py does this by itself in every new build (wonder(..., solid=False) switches it off); this file is for models built before.
 Do not use it for a creature whose own skin shall dissolve or whose fur is painted on the skin and has ends (K.locks)."""
 import sys
 import numpy as np
 from wonder import load, store, arr
 
-def mend(path):
+def mend(path, write=True):
     import scipy.sparse as sp
     from scipy.sparse.csgraph import connected_components
     g, V = load(path); best = None
@@ -21,6 +24,7 @@ def mend(path):
         if best is None or size > best[0]: best = (size, p, body)
     if best is None: print('solid: nothing here dissolves'); return 0
     _, p, body = best; a = arr(g, V, p['attributes']['_WONDER']).astype(np.float32).copy(); hit = int((body & (a > .002).any(1)).sum()); a[body] = 0.
+    if not write: print(f'solid: {hit} corners of the body can dissolve'); return hit
     i = g['accessors'][p['attributes']['_WONDER']]; V[i['bufferView']] = a.tobytes(); i.pop('byteOffset', None); store(path, g, V); print(f'solid: {hit} corners of the body closed again', flush=True); return hit
 
 def solid(K):
@@ -29,4 +33,4 @@ def solid(K):
     def finished(out, *a, **k): r = done(out, *a, **k); mend(out); return r
     K.done = finished
 
-if __name__ == '__main__': mend(sys.argv[1]) if len(sys.argv) == 2 else sys.exit(__doc__)
+if __name__ == '__main__': mend(sys.argv[-1], '--count' not in sys.argv) if len(sys.argv) > 1 else sys.exit(__doc__)

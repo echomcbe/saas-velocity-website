@@ -23,7 +23,9 @@ to_(S[S.index("ARM = dict(ta=Arm([(.085"):S.index("\nfor n, a in ARM.items():\n 
 ARM = {n: Arm(stub(az, k), [.078, .075, .066, .052, .037, .024, .012], (0, -1, 0)) for n, az, k in (('ta', 25, 1.), ('tb', 70, 1.02), ('tc', 114, 1.), ('td', 156, .96))}""")
 to_("(i, .064 - .0022 * i, .080)", "(i, .046 - .0014 * i, .050)"); to_("(i, max(.036, .064 - .0024 * i), .085)", "(i, max(.024, .046 - .0015 * i), .055)")
 to_(S[S.index("((0, 1.285, .310)"):S.index("], 25); BD =")], "((0, .56, .235), (.090, .55, .222), (.170, .53, .170), (.225, .49, .080), (.236, .42, -.020), (.210, .35, -.090), (.160, .28, -.130))"); to_("unit3(BR - V(0, 1.08, -.02))", "unit3(BR - V(0, .42, -.02))"); to_("[.036 * np.interp(q / 24", "[.003 * np.interp(q / 24")
-# giant eyes, no crown yet
+# giant eyes, no crown yet, no flags of skin above the eyes either: they stay under the skin until the next stage
+to_("(E_['o'] + (E_['u'] * e_[0] + E_['v'] * e_[1]) * E_['z'])[None], E_['d'])[0];", "(E_['o'] + (E_['u'] * e_[0] + E_['v'] * e_[1]) * E_['z'])[None], E_['d'])[0] - E_['d'] * .070;")
+to_("K.pal('foam', ['#e8fffb', '#ffffff', '#ffffff'], glow=(.16, .22))", "K.pal('foam', ['#5fd8d2', '#a8f2ea', '#e8fffb'], glow=(.16, .22))")
 to_("K.decal((.262, .028, .262), (.52, .03, .85), .108,", "K.decal((.180, .004, .215), (.50, .04, .86), .124,"); to_("ix, iy, ir = -.02, -.05, .70", "ix, iy, ir = -.02, -.04, .76"); to_(".098, .0165), ((-.52, .92), .052, .0115), ((.70, .84), .064, .0125)", ".034, .0095), ((-.52, .92), .020, .0070), ((.70, .84), .024, .0075)")
 to_(S[S.index("for f, L_, r in ((0, .180, .026)"):S.index("\nCOR = np.array(COR)")], "COR.append((0., -9., 0., .01, 0.))")
 # one ring on the forehead and a sleepy one on every arm

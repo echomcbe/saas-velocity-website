@@ -63,7 +63,9 @@ G = hem(); W.sheet(G, hempaint, 'root', px=300, mirror=True)
 # ------------------------------------------------ the ribbon tail
 TL = [(0, Y + .02, -1.35), (.0, Y + .02, -1.80), (.18, Y + .04, -2.30), (.36, Y + .20, -2.85), (.20, Y + .42, -3.40), (-.22, Y + .52, -3.86), (-.72, Y + .56, -3.98), (-1.10, Y + .66, -3.66), (-1.30, Y + .82, -3.16), (-1.06, Y + .98, -2.74), (-.66, Y + 1.06, -2.66)]
 tb = [f'tail{i}' for i in range(1, 9)]
-W.sheet(ribbon(TL, [.012, .10, .18, .235, .25, .21, .14, .02], (1, 0, 0), 96, 11, .22, .10, .16, 3.), water(('#062430', '#0f6468', '#74cfc0'), (.92, .60), .040, .017, 2., .24, .15, 3.4, streak=.6), tb, px=170)
+tw_ = water(('#062430', '#0f6468', '#74cfc0'), (.92, .70), .012, .012, 2., .24, .15, 3.4, streak=.45)
+def tailp(t, q, P): c, a, e = tw_(t * .8, q, P); s_ = smooth(0, .60, 1 - np.abs(q)) * smooth(.98, .30, t); return mix(c, X('#5fc4b8'), .35 * t), a * s_, e * .7      # no torn rim: the veil thins out to both sides and to its end
+W.sheet(ribbon(TL, [.012, .10, .18, .235, .25, .21, .14, .02], (1, 0, 0), 96, 11, .22, .10, .16, 3.), tailp, tb, px=170)
 W.tube([(p[0], p[1], p[2]) for p in TL], [.034, .026, .019, .014, .010, .007, .004, .001], lambda t, q, P: (ramp(['#0a1c38', '#125a78', '#8deee4', '#f4fffc'], t), 1, ramp(['#000000', '#0a3a50', '#5fd0d0', '#c0fff4'], t) * .5), tb, px=24, n=90)
 # ------------------------------------------------ the map: stars, the ring and the finger line, floating a hand above the back
 SKYX, SKYZ = 1.90, (-1.02, .50)
@@ -106,9 +108,9 @@ def coat(A, N, q, P, Na):
     a_ = np.linspace(0, 1, 9)[:, None]; c1 = catmull(np.array([(.085, 0, .235), (.150, 0, .175), (.205, 0, .09), (.215, 0, -.02), (.180, 0, -.13), (.115, 0, -.22)]), 240)      # a bow of pale points before and beside the eye, the first stars of the chart
     iz = np.linspace(4, 235, 11).astype(int); kd, kj = KD(c1[iz][:, [0, 2]]).query(X_[:, [0, 2]]); rr = .0185 * np.sin(np.pi * (np.arange(11) + 1.2) / 13.) ** .9; dl, _ = KD(c1[:, [0, 2]]).query(X_[:, [0, 2]]); on_ = smooth(.1, .3, up); tl = smooth(1.12, .85, kd / rr[kj] + .25 * w3) * on_; c = mix(c, X('#7fd0c0'), np.exp(-(dl / .040) ** 2) * on_ * .45)
     c = mix(c, PEARL, tl * .95); mo = smooth(.017, .010, np.abs(q[:, 1] + .012 + .087 * (q[:, 2] - .27))) * smooth(.10, .15, q[:, 2]) * smooth(.262, .245, x) * (1 - cf); c = mix(c, X('#06181f'), mo)
-    ld_ = smooth(.030, .016, LT.query(A)[0]); c = mix(c, X('#0b4a50'), ld_ * .85); gr = noise3(P + 2, 110., 2) - .5; hg = smooth(.30, .55, z) * smooth(.62, .45, x) * f; pr = smooth(.16, .04, cracks(P, .021, 9, .3)[2]); c = c * (1 + hg * (.34 * gr - .22 * pr))[:, None]
-    c = c * (1 + .30 * w2 + .20 * w3)[:, None]; em = X('#0f4a50') * (f * .30)[:, None] + PEARL * (tl * .25)[:, None] + X('#5fe0da') * (cf * smooth(.5, 1., s) * .30)[:, None]; return c, .0008 * hg * gr - .0008 * hg * pr + .004 * st_ * f * smooth(.2, .5, x) + .0016 * w3 + .003 * tl, em
-K.paint(coat, mouthc='#0a2036', rough=.95)
+    ld_ = smooth(.030, .016, LT.query(A)[0]); c = mix(c, X('#0b4a50'), ld_ * .85); gr = noise3(P + 2, 110., 2) - .5; hg = smooth(.30, .55, z) * smooth(.62, .45, x) * f; c = c * (1 + hg * .10 * gr)[:, None]      # smooth skin on the head
+    c = c * (1 + .30 * w2 + .20 * w3)[:, None]; em = X('#0f4a50') * (f * .30)[:, None] + PEARL * (tl * .25)[:, None] + X('#5fe0da') * (cf * smooth(.5, 1., s) * .30)[:, None]; return c, .004 * st_ * f * smooth(.2, .5, x) + .0010 * w3 * (1 - hg) + .003 * tl, em
+K.paint(coat, mouthc='#0a2036', rough=.66)
 sky = lambda A, N, q, P: (smooth(.045, .10, edgeness(A) + .03 * (noise3(P, 6., 2) - .5)) * np.maximum(smooth(.12, .40, N[:, 1]), smooth(.0, .03, A[:, 1] - Y - WY(np.clip(A[:, 0], 0, 2.3))) * smooth(.10, .16, edgeness(A))) * smooth(.012, -.012, A[:, 2] - ZB(A[:, 0])) * smooth(.04, .10, A[:, 2] + 1.12 + .6 * np.clip(A[:, 0] - .12, 0, .4)), 0, 0)
 # ------------------------------------------------ the bank: near wing dips, far wing stands like a sail
 K.pose = dict(root=[.35, .0, -.80], pfaL=[0, 0, -.25], pfbL=[.13, 0, -.33], pfaR=[0, 0, -.06], pfbR=[.05, 0, .28], head=[-.42, .12, .14], tail0=[-.05, .05, 0], tail2=[0, .10, 0], back=[-.05, .04, 0])

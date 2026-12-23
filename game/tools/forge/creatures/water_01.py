@@ -206,7 +206,7 @@ WAT = []; WS = (768, 2048); BAND = dict(stream=(8, 440), ball=(448, 640), rip=(6
 def grid_(n, m): i, j = np.meshgrid(np.arange(n - 1), np.arange(m - 1), indexing='ij'); a = (i * m + j).ravel(); return np.concatenate([np.c_[a, a + m, a + 1], np.c_[a + m, a + m + 1, a + 1]])
 def turned(v, f, o): g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); return f if (g * o).sum() > 0 else f[:, ::-1]
 def addw(v, f, t, q, band, w): r0, r1 = BAND[band]; WAT.append((v, f, np.c_[.004 + .992 * t, (r0 + 2 + q * (r1 - r0 - 4)) / WS[0]], w))
-B('veilR', 'chest', V(.40, 1.45, .30)); B('veilL', 'chest', V(-.40, 1.40, -.40)); B('perch', 'root', V(0, 0, 0))
+B('veil1', 'chest', V(.40, 1.45, .30)); B('veil2', 'chest', V(-.40, 1.40, -.40)); B('perch', 'root', V(0, 0, 0))
 def climb(pts, w, bone, sg, n=84, m=13):
     """A stream that runs uphill: it begins as a wisp in the air, hugs the body without touching it and ends inside the root of the wave."""
     C_ = catmull([V(*q) for q in pts], n)
@@ -215,8 +215,8 @@ def climb(pts, w, bone, sg, n=84, m=13):
     T = unit3(np.gradient(C_, axis=0)); near = C[CT_.query(C_)[1]]; u_ = unit3(C_ - near); u_ = unit3(u_ - T * (u_ * T).sum(1, keepdims=True)); 
     for _ in range(12): u_[1:-1] = unit3(u_[:-2] + 2 * u_[1:-1] + u_[2:])
     u_ = unit3(u_ - T * (u_ * T).sum(1, keepdims=True)); x = np.cross(T, u_); s_ = np.linspace(0, 1, n); W_ = np.interp(s_, [0, .08, .20, .36, .70, 1], [.02, .22, .55, .92, 1.0, .75]) * w * (1 + .07 * np.sin(s_ * 40)); a = np.linspace(0, TAU, m); v = (C_[:, None] + x[:, None] * (np.cos(a)[None] * W_[:, None])[..., None] + u_[:, None] * (np.sin(a)[None] * W_[:, None] * (.34 + .05 * np.sin(s_ * 31 + 1))[:, None])[..., None]).reshape(-1, 3); f = grid_(n, m); f = turned(v, f, (v - np.repeat(C_, m, 0))[f[:, 0]]); addw(v, f, np.repeat(s_, m), np.tile(a / TAU, n), 'stream', (bone, np.repeat(smooth(.62, .95, s_), m))); return C_, u_, x
-SR = climb([(.34, .78, 1.62), (.66, .74, 1.46), (.92, .84, 1.20), (.96, 1.04, .98), (.80, 1.36, .82), (.58, 1.62, .52), (.44, 1.74, .10), (.30, 1.84, -.26), (.16, 2.06, -.40), (.05, 2.34, -.34)], .125, 'veilR', 1)
-SL = climb([(-.62, .92, -1.32), (-.86, .84, -1.02), (-.94, .92, -.66), (-.74, 1.22, -.36), (-.50, 1.56, -.28), (-.32, 1.80, -.40), (-.16, 2.10, -.44), (-.04, 2.40, -.34)], .110, 'veilL', -1)
+SR = climb([(.34, .78, 1.62), (.66, .74, 1.46), (.92, .84, 1.20), (.96, 1.04, .98), (.80, 1.36, .82), (.58, 1.62, .52), (.44, 1.74, .10), (.30, 1.84, -.26), (.16, 2.06, -.40), (.05, 2.34, -.34)], .125, 'veil1', 1)
+SL = climb([(-.62, .92, -1.32), (-.86, .84, -1.02), (-.94, .92, -.66), (-.74, 1.22, -.36), (-.50, 1.56, -.28), (-.32, 1.80, -.40), (-.16, 2.10, -.44), (-.04, 2.40, -.34)], .110, 'veil2', -1)
 # three spheres on one slanting ring round the neck; each pulls a short tail of water behind it
 NJ = at(y=2.12); NC = C[NJ] + V(0, 0, .015); NN = unit(CT[NJ] + V(.20, 0, .10)); N1 = unit(V(1, 0, 0) - NN * NN[0]); N2 = np.cross(NN, N1); OR = .460
 def orb(a, r=OR): return NC + (N1 * np.sin(a) + N2 * np.cos(a)) * r
@@ -229,7 +229,7 @@ for C_ in (SR[0], SL[0]):
     for r0, w in (): m = 48;      # ripples: drawn by the game
        # a = np.linspace(0, TAU, m); r = np.array([r0 - w, r0, r0 + w]); v = np.stack([g_0[0] + np.outer(np.sin(a), r), np.full((m, 3), .008), g_0[2] + np.outer(np.cos(a), r)], -1).reshape(-1, 3); f = turned(v, grid_(m, 3), V(0, 1, 0)); addw(toworld(v), f, np.repeat(a / TAU, 3), np.tile([0, .5, 1.], m), 'rip', ('perch', None))
 K.pal('drop', ['#c9f3ea']); K.pals['drop']['fn'] = lambda t, u, P, N: (mix(AQUA, FOAM, smooth(-.3, .6, N[:, 1])), 0 * t, 0 * t + .15, mix(AQUA, LIGHT, smooth(-.4, .8, N[:, 1])) * .45)
-for (C_, u_, x), bone, ks in ((SR, 'veilR', ((10, 1, .13, .017), (19, -1, .15, .012), (29, .7, .12, .022), (40, -.8, .13, .013), (52, .9, .11, .016))), (SL, 'veilL', ((9, -1, .13, .014), (20, .9, .14, .019), (33, -.7, .13, .012), (46, .8, .12, .016)))):
+for (C_, u_, x), bone, ks in ((SR, 'veil1', ((10, 1, .13, .017), (19, -1, .15, .012), (29, .7, .12, .022), (40, -.8, .13, .013), (52, .9, .11, .016))), (SL, 'veil2', ((9, -1, .13, .014), (20, .9, .14, .019), (33, -.7, .13, .012), (46, .8, .12, .016)))):
     for k, sd, o, r in ks: k = int(k * .76); K.ball(C_[k] + x[k] * sd * (o + .06) + u_[k] * .05, r, 'drop', bone, False, (1, 1.25, 1))
 def waterimage():
     H_, W_ = WS; C_, AL, EM = np.zeros((H_, W_, 3)), np.zeros((H_, W_)), np.zeros((H_, W_, 3)); im = lambda a: (a.clip(0, 1) * 255 + .5).astype(np.uint8)

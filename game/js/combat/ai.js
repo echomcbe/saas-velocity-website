@@ -112,7 +112,7 @@ export class Brain {
   }
   /** Sees an attack coming: steps aside or raises its guard. Once per attack, and not every time. */
   answer(t, d) {
-    const c = this.c, C = this.C, T = c.fight; if (this.duel && this.sidestep(this.skill ?? 0.5)) return true; const a = t.fight?.act; if (!a || a === this.seen || a.phase === 'rec' || c.boss) return false; this.seen = a; if (d > (a.K.role === 'far' || a.role === 'human' ? 16 : 6 * (a.s || 1))) return false; const r = this.R(), k = this.bold * (this.st === 'rest' ? 0.25 : 1) * (a.basic && !a.last ? 0.35 : 1);
+    const c = this.c, C = this.C, T = c.fight; if (this.duel && this.sidestep(this.skill ?? 0.5)) return true; const a = t.fight?.act; if (!a || a === this.seen || a.phase === 'rec' || c.boss) return false; this.seen = a; if (d > (a.K.role === 'far' || a.role === 'human' ? 16 : 6 * (a.s || 1))) return false; const r = this.R(), k = this.bold * (this.st === 'rest' ? 0.25 : 1) * (a.basic && !a.last ? 0.35 : 1) * (1 + 0.35 * Math.min(4, Math.max(0, (t.fight.same || 0) - 6))); /* it has learned these strikes */
     if (r < this.p.dodge * k && T.dodgeCool <= 0) { const y = Math.atan2(c.pos.x - t.pos.x, c.pos.z - t.pos.z) + this.side * (d < 3 ? 0.9 : 1.4); V.set(Math.sin(y), 0, Math.cos(y)); C.dodge(c, V, { len: 4 + C.girth(c), safe: 0.26 }); this.gap = Math.min(this.gap, 0.35); this.go('size'); return true; }
     if (r > 1 - this.p.guard * k && d < 6 && T.guardLeft > 0.4 && this.st !== 'rest') { this.raise(C.rnd(0.7, 1.2)); return true; } return false;
   }

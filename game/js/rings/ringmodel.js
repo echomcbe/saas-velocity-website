@@ -7,7 +7,7 @@ import { firstRing, blankRing } from './designs/first.js';
 import { hang } from './designs/charms.js';
 import { secondCut, readyGlow } from './designs/risen.js';
 import { FINDS } from './designs/finds.js';
-import { RELICS } from './designs/relics.js';
+import { RELICS, soft } from './designs/relics.js';
 import { PROPS } from './designs/props.js';
 
 const SPECIAL = { first: firstRing, aeonyx: firstRing, blank: blankRing, blank_ring: blankRing };
@@ -56,7 +56,7 @@ const single = (key, make, detail, o) => { const e = piece(key, make, detail), r
 /** The class find that lies about in the homeland of a class (fire, water ...). About 0.4 wide, the ground is at y -0.2. */
 export const buildFind = (cls, o = {}) => (FINDS['g_' + cls] || FINDS[cls] ? single('find|' + cls, FINDS['g_' + cls] || FINDS[cls], 0.9, o) : null);
 /** One relic of a legendary (fire_L1_r2), the same size. */
-export const buildRelic = (id, o = {}) => (RELICS[id] ? single('relic|' + id, RELICS[id], 0.9, o) : null);
+export const buildRelic = (id, o = {}) => (RELICS[id] ? single('relic|' + id, (j) => RELICS[id](soft(j)), 0.9, o) : null);
 /** What stands round a relic, in metres. userData.prop = {at, rot, spin, bob}: where the relic goes. */
 export const buildProp = (name, o = {}) => { const p = PROPS[name]; if (!p) return null; const g = name === 'none' ? Object.assign(new THREE.Group(), { userData: { release() { g0(this); } } }) : single('prop|' + name, p.make, 0.85, o); g.userData.prop = p; g.userData.root = g; return g; };
 const g0 = (u) => u.root?.removeFromParent();

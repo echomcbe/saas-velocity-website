@@ -76,10 +76,10 @@ def soft_eye(x, y, shape, base=hero.eye_paint, **k):
     from eyes import alive
     return alive(np.dstack([rgb, c_[..., 3:]]), e_ * 0 + I * (ins * (1 - pu) * .22 * smooth(1.1, .8, r))[..., None], x, y, iris=(ix, iy, ir), pupil=(k['slit'], k['tall']), calm=.35, edge=k['edge'])
 hero.eye_paint = soft_eye; eyes0 = K._eyes
-def eyes(*a, **k):   # the eye lies on the skin in both corners too, only the middle of the upper lid may cover it
+def eyes(*a, **k):   # the eye lies on the skin all the way round, the brow never cuts into it
     from scipy.ndimage import gaussian_filter
     o = eyes0(*a, **k); e_ = K.dec[0]; v = np.array(o['v'], float); nx, ny = 49, 37; n = nx * ny; p = v[:n]; xy = np.c_[(p - e_['o']) @ e_['u'], (p - e_['o']) @ e_['v']] / e_['z']; dep = (K.drop(K.b.arrays(), p, e_['d']) - p) @ e_['d'] + .0030
-    top_ = np.interp(xy[:, 0], e_['shape'][:5, 0], e_['shape'][:5, 1]); w = np.maximum(smooth(.30, .60, np.abs(xy[:, 0] - .05)), smooth(.02, .14, top_ - xy[:, 1])) * (poly(xy[:, 0], xy[:, 1], e_['shape']) < .10); up = np.clip(dep, 0, .03) * w; up = np.maximum(up, gaussian_filter(up.reshape(ny, nx), 1.4).ravel())
+    top_ = np.interp(xy[:, 0], e_['shape'][:5, 0], e_['shape'][:5, 1]); w = 1. * (poly(xy[:, 0], xy[:, 1], e_['shape']) < .10); up = np.clip(dep, 0, .03) * w; up = np.maximum(up, gaussian_filter(up.reshape(ny, nx), 1.4).ravel())
     v[:n] += e_['d'] * up[:, None]; v[n:2 * n] += e_['d'] * V(-1, 1, 1) * up[:, None]; f = np.asarray(o['f']); far = np.tile(poly(xy[:, 0], xy[:, 1], e_['shape']), 2) > .16; return dict(o, v=v, f=f[~far[f].all(1)], rough=.85)   # nothing of the clear border is kept
 K._eyes = eyes
 K.freeze()
@@ -261,7 +261,7 @@ def m_face(A, N, q, P): a = hq(q); d = np.linalg.norm((a - V(0, -.060, .15)) / V
 def m_lids(A, N, q, P): a = hq(q); d = np.linalg.norm((a - V(.098, .034, .17)) / V(.104, .078, .10), axis=1); return smooth(1.15, .75, d) * .25, '#b79cf0', 0.
 def m_muz(A, N, q, P): a = hq(q); d = np.linalg.norm((a - V(0, -.145, .20)) / V(.120, .086, .13), axis=1); return smooth(1.12, .80, d) * .9, mix(X('#a58ae0'), X('#d4bff8'), smooth(.3, .8, noise3(P, 24., 3))), 0.
 def lipline(A, N, q, P): a = np.abs(q[:, 0]); return smooth(.0080, .0022, np.abs(P[:, 1] - K.my(P)) / H / np.interp(a, [0, .06, .09, .108], [1., .95, .75, .25])) * smooth(.116, .102, a) * (q[:, 2] > .09), '#2c1650', 0.
-def nostril(A, N, q, P): return smooth(1.15, .75, np.linalg.norm((hq(q) - V(.024, -.077, .262)) / V(.0115, .0074, .024), axis=1)), '#241040', 0.
+def nostril(A, N, q, P): return smooth(1.15, .75, np.linalg.norm((hq(q) - V(.024, -.0735, .262)) / V(.0125, .0088, .024), axis=1)), '#241040', 0.
 def wrinkle(A, N, q, P):  # fine lines under the eyes and beside the nose: a face that has smiled a lot
     a = hq(q); o = np.zeros(len(A))
     for y0, k, w in ((-.040, .50, .0022),): d = np.abs(a[:, 1] - (y0 + k * (a[:, 0] - .096) ** 2 * 6)); o = np.maximum(o, smooth(w, w * .35, d) * smooth(.050, .072, a[:, 0]) * smooth(.150, .128, a[:, 0]))

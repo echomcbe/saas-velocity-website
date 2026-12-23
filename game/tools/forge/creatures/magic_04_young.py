@@ -55,19 +55,15 @@ if AGE == 2:   # behind the ring that is not there yet: a young cloud, few heads
     BIGC = [((0, .825, -.370), (.236, .226, .270)), ((0, 1.000, -.350), (.165, .165, .185)), ((.135, .900, -.420), (.150, .160, .180)), ((0, .930, -.575), (.155, .155, .150))]
     for c, q in BIGC: puff('hips', c, q, .06)
     for i, a in enumerate((8, 38, 70, 100, 134, 168)): s9, c9 = np.sin(np.radians(a)), np.cos(np.radians(a)); puff('spine', (.186 * s9, .785 + .200 * c9, -.170 - .050 * (i % 2)), (.080, .058, .074, .056, .076, .060)[i], .040)
-    HEADS = []
-    for _ in range(700):
-        c, q = BIGC[int(rc_.integers(len(BIGC)))]; d = unit(rc_.normal(size=3) * V(1, .8, 1) + V(0, .7, -.15)); p = V(*c) + d * V(*q) * .93; p[0] = abs(p[0]); rr = rc_.choice([.105, .080, .058, .042], p=[.15, .25, .35, .25])
-        if p[0] < rr * .75: p[0] = 0.
-        if p[2] > -.23 or p[1] < .84 or any(np.sqrt((((p - V(*c2)) / V(*q2)) ** 2).sum()) < .80 for c2, q2 in BIGC) or any(np.linalg.norm(p - h_) < .66 * (rr + r2) for h_, r2 in HEADS): continue
-        HEADS.append((p, rr)); puff('hips' if p[2] < -.30 else 'spine', p, (rr * 1.05, rr * .90, rr * 1.05), .026)
-        if len(HEADS) >= 24: break
+    borrow('def cumulus(lo, hi', 'TLC = catmull([')
     TLC = catmull([V(0, .930, -.660), V(0, .965, -.780), V(0, 1.050, -.860), V(0, 1.150, -.865), V(0, 1.195, -.800), V(0, 1.170, -.745)], 22); tr9 = np.interp(np.linspace(0, 1, 22), [0, .3, .6, .85, 1], [.092, .068, .042, .024, .012])
     for i in range(21): b.cap('tail0' if i < 10 else 'tail1', TLC[i], TLC[i + 1], tr9[i], tr9[i + 1], .026)
-    for i in range(2, 20, 4): puff('tail0' if i < 10 else 'tail1', TLC[i] + V(abs(np.sin(i * 2.1)) * .5, .4, .1) * tr9[i], tr9[i] * .70, .016)
+    borrow('def curl(bone, p, s', 'LGC = catmull([')
     LGC = catmull([R_[0] + V(.04, -.07, 0), R_[1], lerp(R_[1], R_[2], .55), R_[2], lerp(R_[2], R_[3], .6), R_[3]], 20); lr9 = np.interp(np.linspace(0, 1, 20), [0, .3, .55, .8, 1], [.122, .090, .064, .052, .055]); lb = lambda i: 'baR' if i < 5 else 'bbR' if i < 12 else 'bcR'
     for i in range(19): b.cap(lb(i), LGC[i], LGC[i + 1], lr9[i], lr9[i + 1], .024)
-    for i in (2, 6, 11): puff(lb(i), LGC[i] + V(np.sin(i * 1.9), .25, np.cos(i * 1.9)) * lr9[i] * .42, lr9[i] * .68, .028)
+    _leg = lambda c: lb(int(np.argmin(np.linalg.norm(LGC - c, axis=1)))) if c[1] < .70 and np.linalg.norm(LGC - c, axis=1).min() < .17 else 'tail0' if c[2] < -.74 else 'hips' if c[2] < -.30 else 'spine'
+    print('heads of cloud', cumulus((0, .12, -.98), (.42, 1.35, -.190), (.110, .086, .064, .047, .034), lambda P: np.where(P[:, 2] < -.72, .050, np.interp(P[:, 1], [.12, .36, .56, .76, .90], [.036, .042, .060, .080, .110]) * np.interp(P[:, 2], [-.32, -.20], [1., .50])), _leg, lambda P: np.interp(P[:, 1], [.15, .36, .60], [.62, .50, .10]), k=.012))
+    curl('hips', (0, 1.13, -.48), .60, 0.)
     x, y, z = R_[3]
     for dx, dz, q in ((0, .006, (.074, .058, .080)), (-.045, .062, .043), (.008, .076, .045), (.050, .050, .042), (.036, -.030, .044)): puff('bdR', (x + dx, .052 if np.ndim(q) else .042, z + dz), q, .018)
 else:
@@ -150,10 +146,6 @@ def gap_(P, N): tr, hd_, lg, j = parts_(P); d, k = dT.query(P); return np.where(
 borrow('def tone_(P, N)', 'bn_ = lambda'); bn_ = lambda P, N: np.where(P[:, 2] > ag(.42, .68), 'head', 'chest'); hi_ = V(.34, hc[1] + .30, TP[:, 2].max() + .08)
 pelt(K, (0, .075, ag(-.42, -.30)), hi_, keep, flow, long_, gap_, bn_, tone_, lift=ag(.17, .10), width=ag(.125, .145), sag=.04, sway=ag(.20, .14), n0=ag(300000, 380000), m=3)
 if AGE == 1: pelt(K, (0, .50, -.58), (.16, .74, -.36), lambda P, N: incloud(P) > .30, lambda P, N: N * .3 + V(0, .5, -.6), lambda P, N: .034 + 0 * P[:, 0], .0105, lambda P, N: np.full(len(P), 'tail0'), lambda P, N: np.full(len(P), 'fluf'), lift=.55, width=.24, sag=0., sway=.6, n0=60000, m=3, name='fluf')
-else:
-    wind_ = lambda P: smooth(-.27, -.17, P[:, 2])[:, None]
-    def ftone(P, N): d, k = dT.query(P); return np.where((d < DR[k] * 1.6) & (P[:, 2] < ZC), 'flufs', np.where((P[:, 2] < -.62) & (P[:, 1] > .85), 'flufe', 'fluf'))
-    pelt(K, (0, .08, -1.0), (.42, 1.40, -.08), lambda P, N: incloud(P) > .30, lambda P, N: (V(0, .10, -1.) + N * .4) * (1 - wind_(P)) + V(0, .05, 1.) * wind_(P), lambda P, N: lerp(.036, .072, smooth(.30, .95, P[:, 1])), lambda P, N: lerp(.0165, .0225, smooth(.30, .85, P[:, 1])), lambda P, N: np.where(P[:, 2] > -.3, 'spine', 'hips'), ftone, lift=.40, width=.24, sag=-.03, sway=.45, n0=220000, m=3, name='fluf')
 NODASH = [1.]
 borrow('def m_dusk(A, N, q, P)', 'K.coat(', ('smooth(.42, -.16, A[:, 2]', ag('0 * smooth(.42, -.16, A[:, 2]', 'smooth(.28, -.10, A[:, 2]')), ('smooth(.12, -.14, A[:, 2])', 'smooth(.06, -.14, A[:, 2])'))
 K.coat(*ag(('#1d1760', '#30268c', '#4a3aa6'), ('#19144f', '#271f7a', '#3e2e98')), 'fur', .010, .30, bellyw=.40, marks=MK, nose=None, mouthc='#100e38', tone=.12, gap=.20, rough=.86)
@@ -167,7 +159,11 @@ def hard(k, P, sv, N, ed_):
     if z.any(): c[z] = mix(hexc('#6a3cc0'), hexc('#b78cf0'), t[z]); e[z] = c[z] * .25; r[z] = .95
     return c, hm, r, e
 K._hard = hard
-borrow('base_skin = K._skin', 'from wonder import wonder', ('smooth(.35, 1.55, P[on][:, 1])', ag('smooth(.52, .68, P[on][:, 1])', 'smooth(.20, 1.12, P[on][:, 1])')), ('np.abs(A[on][:, 2] + .12)', 'np.abs(A[on][:, 2] + .16)'), ('((A[:, 2] + .05) / .13)', '((A[:, 2] + .15) / .10)'), ('(ringl * .20)', ag('(ringl * 0.)', '(ringl * .10)')), ('np.clip(l_ - .10, 0, None) / .22', ag('np.clip(l_ - .04, 0, None) / .10', 'np.clip(l_ - .07, 0, None) / .16')))
+borrow('base_skin = K._skin', 'from wonder import wonder', ('BR = (.062, .027)', ag('BR = (.030, .014)', 'BR = (.044, .020)')), ('(120000, 260000)', ag('(20000, 40000)', '(120000, 260000)')), ('smooth(.35, 1.55, P[on][:, 1])', ag('smooth(.52, .68, P[on][:, 1])', 'smooth(.20, 1.12, P[on][:, 1])')), ('np.abs(A[on][:, 2] + .12)', 'np.abs(A[on][:, 2] + .16)'), ('((A[:, 2] + .05) / .13)', '((A[:, 2] + .15) / .10)'), ('(ringl * .20)', ag('(ringl * 0.)', '(ringl * .10)')), ('np.clip(l_ - .10, 0, None) / .22', ag('np.clip(l_ - .04, 0, None) / .10', 'np.clip(l_ - .07, 0, None) / .16')))
+if AGE == 2:   # the last baby stripes, violet on the cream half
+    skin0 = K._skin
+    def skin(P, N): c, hm, ro, e = skin0(P, N); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d, j = dT.query(A, workers=-1); m = smooth(1.12, .82, d / DR[j]) * incloud(A) * .85; return mix(c, hexc('#7a4fd0'), m), hm, ro, mix(e, hexc('#7a4fd0') * .35, m)
+    K._skin = skin
 from wonder import wonder
 POW = C1 if AGE == 1 else THR0
-wonder(K, colors=['#241f74', '#ff9fc4', '#fff0c4'], trace='stars', power=tuple(float(q) for q in POW), reach=ag(.085, .13), flow=['dream'], **ag({}, dict(ends=[('flufe', .25, 1.10)], into='bubbles')))
+wonder(K, colors=['#241f74', '#ff9fc4', '#fff0c4'], trace='stars', power=tuple(float(q) for q in POW), reach=ag(.085, .13), flow=['dream'], **ag({}, dict(ends=[lambda A, N, q, P: (smooth(-.62, -.86, A[:, 2]) * smooth(.8, .95, A[:, 1]), '#ffffff', 0.)], into='bubbles')))

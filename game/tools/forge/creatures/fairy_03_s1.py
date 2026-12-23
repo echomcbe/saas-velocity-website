@@ -69,7 +69,7 @@ C = catmull([SHP - SHU * .010 - SHN * .006, SHP - SHU * .060 - SHN * .012, V(-.1
 # ================================================================ three grains that will be lances one day
 for k, (p, r) in enumerate(((V(.350, .520, .140), .0190), (V(-.040, .850, -.040), .0165), (V(-.340, .560, .060), .0180))): B(f'orb{k}', 'root', p); K.ball(p, r, 'lance', f'orb{k}', mirror=False, sq=(1, 1.18, 1)); sprite(p, r * 3.6, f'orb{k}', 'light')
 # ================================================================ the mouth
-K.pal('tong', ['#2c1a10', '#5a3a1a', '#8a5a22']); K.hard2([h(.013, -.068, .172), h(.021, -.079, .182), h(.017, -.091, .187), h(.004, -.097, .186)], [.0062, .0064, .0048, .0010], 'tong', 'jaw', n=12, seg=8)
+K.pal('tong', ['#2c1a10', '#5a3a1a', '#8a5a22']); K.hard2([h(.0195, -.060, .170), h(.0240, -.077, .184), h(.0215, -.095, .190), h(.0145, -.110, .188)], [.0058, .0056, .0040, .0008], 'tong', 'jaw', n=12, seg=8)
 # ================================================================ painting
 stretch(G_, 'fairy_03', 'def put(M, name', 'def m_bands(', change=[("z = mix(z, hexc('#eefab8'), np.clip(ch, 0, 1) * .88)", "z = mix(z, hexc('#c4da92'), np.clip(ch, 0, 1) * (.40 + .45 * nz(X * .5 + .5, Y, 16, 16, seed + 5, 3)))"), ('np.clip(ch, 0, 1) * .26 + .05', 'np.clip(ch, 0, 1) * .02 + .05'), ("rough=.25 if mat == 'wingm' else .7", "rough=.25 if mat == 'wingm' else .95")])
 def m_bands(A, N, q, P): z = bands(P); ks = ('fd', 'fg', 'fa', 'fb', 'fc'); c = np.array([hexc(BC[k]) for k in ks]); return np.ones(len(A)), c[np.array([ks.index(k) for k in z])], .04

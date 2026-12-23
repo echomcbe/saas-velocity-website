@@ -79,18 +79,18 @@ if not one:      # one hand has turned into a drill overnight. The other has not
     K.pal('cuff', ['#5c2a2c', '#96503a', '#cf8a5a', '#96503a'], rough=.9); K.ringof(HC - fw * .046 + V(0, .012, 0), .108, .024, 'cuff', 'fcR', axis=tuple(fw), n=26, wave=.05, waves=5)
 # ================================================================ fur
 from fairykit import pelt
-for i, c_ in enumerate(by((['#43142f', '#7a2a50', '#a04066'], ['#5a1c3c', '#9a3a60', '#cc6480'], ['#6e2648', '#b85074', '#f08c98'], ['#8a3458', '#dc7488', '#ffc0b4']), (['#22091f', '#4c1633', '#742042'], ['#340f2a', '#741e40', '#a03050'], ['#48132f', '#962c4c', '#cc5464'], ['#5c1a36', '#ba4456', '#f29488']))): K.pal(f'v{i}', c_, glow=(.0, .10), rough=.95)
+for i, c_ in enumerate(by((['#5e2244', '#7c2e52', '#a04468'], ['#7a2e50', '#9c4064', '#cc6682'], ['#94405e', '#ba5476', '#f08e9a'], ['#b05870', '#dc788a', '#ffc2b6']), (['#38112c', '#521938', '#762244'], ['#521836', '#782244', '#a23252'], ['#6e2442', '#983050', '#cc5666'], ['#883248', '#ba4858', '#f2968a']))): K.pal(f'v{i}', c_, glow=(.0, .10), rough=.95)
 _far = lambda P: np.linalg.norm(abx(P) - SC, axis=1) / H; U3 = lambda v: v / (np.linalg.norm(v, axis=1, keepdims=True) + 1e-9); eo = h(*EO); ZF = by(.075, .13); ZB = by(-.075, -.17)
 _arm = lambda P: (np.abs(P[:, 0]) > by(.21, .30)) & (P[:, 2] > ZF); _leg = lambda P: (P[:, 1] < by(.13, .26)) & (P[:, 2] < ZB) & (np.abs(P[:, 0]) > .11)
 def _coat(P, N):
-    A, q = abx(P), hq(P); ok = (hem(A, q) < -.003) & (BARE(A, q) < .30) & (_far(P) > by(.095, .185)) & (P[:, 1] > .035) & (np.linalg.norm((A - eo) * V(1, 1.1, 1), axis=1) > EZ * 1.42 * H) & (np.linalg.norm(A - HC, axis=1) > by(.095, .135)); w_ = P[:, 2] < T[0][2] - .06
+    A, q = abx(P), hq(P); ok = (hem(A, q) < -.003) & (BARE(A, q) < .30) & (_far(P) > by(.095, .185)) & (P[:, 1] > .035) & (np.linalg.norm((A - eo) * V(1, 1.1, 1), axis=1) > EZ * 1.50 * H) & (np.linalg.norm(A - HC, axis=1) > by(.095, .135)); w_ = P[:, 2] < T[0][2] - .06
     for e in K.dec: dd = A - e['o']; ok &= ~((poly(dd @ e['u'] / e['z'], dd @ e['v'] / e['z'], e['shape']) < .10) & (np.abs(dd @ e['d']) < .09))
     return ok & ~w_
 def _lie(P, N): A = abx(P); f = U3(A - SC); t = smooth(.25, .80, _far(P))[:, None]; d = f * (1 - t) + U3(np.c_[np.full(len(P), .12), -.55 * smooth(by(.42, .60), by(.22, .32), A[:, 1]), np.full(len(P), -1.)]) * t; d = np.where(_arm(P)[:, None], unit(F_[2] - F_[1]), d); return np.where(_leg(P)[:, None], unit(R_[2] - R_[1]) + V(0, -.2, 0), d)
 def _len(P, N): cu = np.where(_arm(P), np.abs((abx(P) - F_[2]) @ unit(F_[1] - F_[2])), 9.); return lerp(by(.013, .014), by(.036, .042), smooth(by(.10, .18), .55, _far(P))) + by(0., .030) * smooth(-.045, -.008, hem(abx(P), hq(P))) + by(.010, .018) * smooth(.08, .02, cu)
 def _gap(P, N): return lerp(by(.0066, .0074), by(.0118, .0148), smooth(.14, .60, _far(P)))
 def _tone(P, N): v = by(.46, .40) + 1.4 * (noise3(P, 7., 3) - .5) + .9 * (noise3(P, 80., 1) - .5) + .34 * N[:, 1] + .22 * smooth(.50, .15, _far(P)); return np.array(['v0', 'v1', 'v2', 'v3'])[np.clip(np.searchsorted([.26, .56, .90], v), 0, 3)]
-def _bone(P, N): z, q = P[:, 2], hq(P); ar = _arm(P); lo = (abx(P) - F_[1]) @ unit(F_[2] - F_[1]) > 0; return np.select([ar & lo, ar, _leg(P), q[:, 2] > -.12, q[:, 2] > -.26, z > by(.0, .02), z > by(-.12, -.22)], ['fbR', 'faR', 'baR', 'head', 'neck', 'chest', 'spine'], 'hips')
+_bone = lambda P, N: ek.bone_at(K, P)
 pelt(K, (0, .0, T[0][2] - .08), (by(.42, .60), by(.75, .95), SC[2] + .02), _coat, _lie, _len, _gap, _bone, _tone, lift=lambda P, N: by(.15, .07) + by(0., .20) * smooth(-.045, -.008, hem(abx(P), hq(P))), width=.14, sag=.04, m=3, sway=by(.20, .14), n0=200000)
 rf = np.random.default_rng(6); ex = unit(np.cross(V(0, 1, 0), ED)); ey = np.cross(ED, ex)
 if one:      # a cowlick that never lies down

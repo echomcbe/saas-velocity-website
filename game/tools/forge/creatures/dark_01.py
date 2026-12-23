@@ -166,7 +166,7 @@ def _face(P, N):
     for e in K.dec: d = P - e['o']; ok &= ~((poly(d @ e['u'] / e['z'], d @ e['v'] / e['z'], e['shape']) < .16) & (np.abs(d @ e['d']) < .09))
     return ok
 _far = lambda P: smooth(.03, .26, np.linalg.norm(P - NOSE_, axis=1)); _n0 = len(K.parts)
-pelt(K, K.h(0, -.27, .0), K.h(.34, .22, .56), _face, lambda P, N: unit3(P - NOSE_ + V(0, .03, .03)) + V(0, -.10, -.35) * (P[:, 1] < K.hc[1])[:, None] + V(0, .12, -.45) * (P[:, 1] >= K.hc[1])[:, None], lambda P, N: lerp(.016, .046, _far(P)), lambda P, N: lerp(.0064, .0106, _far(P)), lambda P, N: np.where((P[:, 1] < K.my(P)) & (P[:, 2] > K.h(0, 0, .10)[2]), 'jaw', 'head'), lambda P, N: np.full(len(P), 'pelt'), lift=.045, width=.115, sag=.01, m=2, sway=.09, name='face pelt')
+pelt(K, K.h(0, -.27, .0), K.h(.34, .22, .56), _face, lambda P, N: unit3(P - NOSE_ + V(0, .03, .03)) + V(0, -.10, -.35) * (P[:, 1] < K.hc[1])[:, None] + V(0, .10, -.75) * (P[:, 1] >= K.hc[1])[:, None], lambda P, N: lerp(.011, .027, _far(P)), lambda P, N: lerp(.0050, .0078, _far(P)), lambda P, N: np.where((P[:, 1] < K.my(P)) & (P[:, 2] > K.h(0, 0, .10)[2]), 'jaw', 'head'), lambda P, N: np.full(len(P), 'pelt'), lift=.03, width=.17, sag=.01, m=2, sway=.09, n0=130000, name='face pelt')
 BV, BR = [], []       # every texel of a blade takes the colour of the skin at the root of that blade, so that the marks end in fur and not in a line
 for (v_, f_, _s), _k, _b, _m in K.parts[_n0:]: q_ = v_.reshape(-1, 2, 3, 3); g_ = np.concatenate([lerp(q_[:, 0], q_[:, 1], k) for k in (.0, .2, .4, .6, .8)] + [q_[:, 1]], 1); BV.append(g_.reshape(-1, 3)); BR.append(np.repeat(q_[:, 0].mean(1), g_.shape[1], 0))
 BV, BR = cKDTree(np.vstack(BV)), np.vstack(BR)
@@ -215,7 +215,7 @@ nose = lambda A, N, q, P: (smooth(.0465, .0435, np.linalg.norm((np.c_[q[:, 0], q
 bridge = lambda A, N, q, P: (smooth(.050, .012, np.abs(q[:, 0])) * smooth(.12, .24, q[:, 2]) * smooth(.0, .5, N[:, 1]) * .55, '#4450a8', 0.)
 fmoon = lambda A, N, q, P: (smooth(.0035, -.0035, np.maximum(np.hypot(q[:, 0], q[:, 1] - .160) - .034, .0295 - np.hypot(q[:, 0], q[:, 1] - .176))) * (q[:, 2] > .05) * (N[:, 2] > 0), '#dff3ff', .25)
 K.coat('#1b2152', '#262e6a', '#3b3f86', 'fur', .052, .95, tone=.16, gap=.30, legs='#12153a', nose=None, mouthc='#0b0c20', rough=.70, marks=[
-    lambda A, N, q, P: (smooth(.105, .020, P[:, 1]) * .62, '#7f8ce0', 0.), bridge, muz, poly_([(.064, -.030), (.100, -.040), (.150, -.018), (.205, .070), (.182, -.030), (.140, -.078), (.096, -.078)], '#dfe5fb'), poly_([(.050, .098), (.084, .120), (.120, .138), (.170, .152), (.128, .154), (.084, .140)], '#dfe5fb'),
+    lambda A, N, q, P: (smooth(.105, .020, P[:, 1]) * .62, '#7f8ce0', 0.), bridge, muz, poly_([(.064, -.030), (.100, -.040), (.150, -.018), (.205, .070), (.182, -.030), (.140, -.078), (.096, -.078)], '#dfe5fb'),
     K.m_line('#0a0c20', [(.052, .000, .300), (.040, -.016, .36), (.034, -.030, .42)], .010, head=True), fmoon, lips, nose, moons], sizef=lambda q: np.where(np.linalg.norm((q - K.hc) / H - V(0, 0, .14), axis=1) < .46, .016, np.interp(q[:, 1], [.10, .40, .80], [.022, .032, .046])))
 skin0 = K._skin
 def skin1(P, N):

@@ -300,3 +300,29 @@ const STAND = {
 };
 /** Market stall. o: a, b cloths, item(B, i) puts one thing on the board (origin on the wood), c light. Kinds: tent cart steps casks vault parasol hut boat */
 export function stand(B, K, kind, x, z, yaw = 0, o = {}) { B.at(x, o.y || 0, z, yaw, () => { if (kind === 'hut') { STAND.hut(B, K, o.a || K.cloth, o.b || K.cloth2, o.item); B.detail(1, () => { for (let i = 0; i < 5; i++) B.at(-1 + i * .5, 1.08, .98, i, () => o.item(B, i)); }); B.block(0, 0, 2.6, 2, 2.4); } else { const it = (b, i) => B.detail(1, () => o.item(b, i)); STAND[kind](B, K, o.a || K.cloth, o.b || K.cloth2, it); } B.lamp(0, 2, .9, o.c || K.light, 7, 1, .12); }); }
+
+// ---- what lies between the houses --------------------------------------------------------------------------------------
+/** All front doors at ground height that exist so far: { x, z, nx, nz } with n = the way out. */
+export function doors(B, top = .5) { const L = []; for (const l of B.loops || []) { if (l.room === false) continue; const d = l.bays.find((b) => b.c === 'd' && b.hole); if (!d || d.y > top || d.y < -1.2) continue; const a = d.a, b = d.b, yaw = atan2(-(b[1] - a[1]), b[0] - a[0]); L.push({ x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, nx: sin(yaw), nz: cos(yaw) }); } return L; }
+/** The nearest point of a line: [distance, x, z]. */
+export function nearest(p, x, z) { let m = [1e9, 0, 0]; for (let i = 0; i < p.length - 1; i++) { const [ax, az] = p[i], dx = p[i + 1][0] - ax, dz = p[i + 1][1] - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)), X = ax + dx * t, Z = az + dz * t, d = hypot(x - X, z - Z); if (d < m[0]) m = [d, X, Z]; } return m; }
+/** A trodden path from every front door to the nearest lane. Returns the paths, so that nothing is put on them. o: w width, max longest, y, s2 loose stones, skip(door). */
+export function doorPaths(B, s, G, lanes, o = {}) {
+  const out = []; for (const d of doors(B)) { if (o.skip?.(d)) continue; const X = d.x + d.nx * 2.6, Z = d.z + d.nz * 2.6; let m = [1e9]; for (const p of lanes) { const q = nearest(p, X, Z); if (q[0] < m[0]) m = q; } if (m[0] < 1.2 || m[0] > (o.max || 17)) continue;
+    const a = [d.x + d.nx * .4, d.z + d.nz * .4], k = min(4, 1.5 + m[0] * .35), c = [d.x + d.nx * k, d.z + d.nz * k], n = max(5, round((m[0] + 3) / 1.1)), Q = Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t; return [u * u * a[0] + 2 * u * t * c[0] + t * t * m[1], u * u * a[1] + 2 * u * t * c[1] + t * t * m[2]]; });
+    if (Q.some((p, i) => i > 1 && !open(B, p[0], p[1], .35))) continue; road(B, s, G, Q, o.w || 2, o.y || .052, { edge: .6, s2: o.s2, st: 1.3 }); out.push(Q); }
+  return out;
+}
+/** Fills open ground with small scenes, each no wider than o.gap to every side, their front (z) turned to the nearest lane. list: functions (k, x, z). o: n tries, r0 r1 x z the ring to fill, lanes [[pts, half width]], sep metres between two, max how many, keep(x, z). */
+export function fill(B, list, o) {
+  const put = [], g = o.gap || 2.4, D = doors(B); let k = 0; for (let i = 0; i < (o.n || 300) && k < (o.max || 40); i++) { const a = i * 2.39996 + (o.seed || 0), r = sqrt(lerp(o.r0 * o.r0, o.r1 * o.r1, (i + .5) / (o.n || 300))), x = (o.x || 0) + sin(a) * r, z = (o.z || 0) + cos(a) * r; if (o.keep && !o.keep(x, z)) continue;
+    let m = [1e9], bad = 0; for (const [p, w] of o.lanes) { const q = nearest(p, x, z); if (q[0] < w + g) { bad = 1; break; } if (q[0] - w < m[0]) m = [q[0] - w, q[1], q[2]]; } if (bad || !open(B, x, z, g) || put.some((p) => hypot(p[0] - x, p[1] - z) < (o.sep || 6)) || D.some((d) => hypot(d.x + d.nx * 2 - x, d.z + d.nz * 2 - z) < g + 1.6)) continue;
+    put.push([x, z]); const j = k++; B.at(x, o.y || 0, z, atan2(m[1] - x, m[2] - z) + B.rr(-.25, .25), () => list[j % list.length](j, x, z)); }
+  return put;
+}
+/** Broken pots, tiles, shells pressed into a lane. cols: surfaces. */
+export function sherds(B, pts, w, cols, st = .4, y = .075) { B.detail(2, () => along(pts, st, (x, z, yaw, i) => { const q = B.rr(-1, 1) * abs(B.rr(-1, 1)) ** .5 * w / 2, r = B.rr(.07, .2), a = B.rr(0, 6), n = 3 + (i % 3), X = x + cos(yaw) * q, Z = z - sin(yaw) * q; B.use(cols[(i * 7 + round(q * 3 + 9)) % cols.length]); const b = B.k.n; for (let j = 0; j < n; j++) { const t = a + j / n * TAU, e = r * (1 + .35 * sin(j * 2.3 + i)); B.v(X + sin(t) * e, y + .006 * (i % 3), Z + cos(t) * e, 0, 1, 0, sin(t) * e, cos(t) * e); } for (let j = 1; j < n - 1; j++) B.tri(b, b + j, b + j + 1); })); }
+/** Loose stones, clods, bits of wood on open ground: n of them at at(i) -> [x, z] or null. Each lies in the colour of the ground there (G) mixed with its own. */
+export function crumbs(B, s, G, n, at, o = {}) { B.detail(2, () => { for (let i = 0; i < n; i++) { const p = at(i); if (!p || !open(B, p[0], p[1], .15)) continue; paint(B, (c) => { mix3(c, G(p[0], p[1]), o.mix ?? .5); }, () => { for (let k = 0; k < 1 + (i % 3); k++) { const r = B.rr(.04, .13) * (o.s || 1) * (k ? .6 : 1), m = 5, a0 = B.rr(0, 6), x = p[0] + (k ? B.rr(-.4, .4) : 0), z = p[1] + (k ? B.rr(-.4, .4) : 0), h = r * B.rr(.5, .9); B.use(s); const b = B.k.n; for (let j = 0; j < m; j++) { const a = a0 + j / m * TAU, e = r * B.rr(.75, 1.25), X = sin(a), Z = cos(a); B.v(x + X * e, .02, z + Z * e, X * .8, .6, Z * .8, X * r, Z * r); } B.v(x, h + .03, z, 0, 1, 0, 0, 0); for (let j = 0; j < m; j++) B.tri(b + j, b + (j + 1) % m, b + m); } }); } }); }
+/** Two tracks that carts have pressed into a lane. */
+export function ruts(B, s, G, pts, y = .056, gap = .62) { for (const q of [-1, 1]) road(B, s, G, beside(pts, gap * q), .34, y, { s2: 0, edge: .8 }); }

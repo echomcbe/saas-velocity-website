@@ -29,7 +29,7 @@ export class Places {
     for (let i = 0; i < this.tier.lights; i++) { const l = new THREE.PointLight(0xffb060, 0, 18, 1.6); l.castShadow = false; this.root.add(l); this.lamps.push({ l, goal: null, k: 0 }); }
     for (const p of this.all) { if (p.y == null) p.y = this.world.heightAt(p.x, p.z); p.reach = (p.reach || p.r + 520) * this.tier.k; /* lod: how far small things of this place reach, 1 = as usual */ }
     this.hook(); if (this.world.addSolid) for (const q of isleGround) this.world.addSolid(q); this.finds = new Finds(this); await this.finds.init();
-    g.bus.on('gate:lit', (e) => { if (e?.cls) this.gateGoal[e.cls] = 1; }); for (const p of this.all) for (const q of p.dig || []) this.world.land?.setPatch?.(p.id + ':dig', { x: p.x + q[0], z: p.z + q[1], r: q[2], y: p.y - q[3], blend: q[4] });
+    g.bus.on('gate:lit', (e) => { if (e?.cls) this.gateGoal[e.cls] = 1; }); for (const p of this.all) for (const [i, q] of (p.dig || []).entries()) this.world.land?.setPatch?.(p.id + ':dig' + (i || ''), { x: p.x + q[0], z: p.z + q[1], r: q[2], y: p.y - q[3], blend: q[4] });
     for (const p of this.all) if (p.far) this.ask(p, true).then((r) => { if (r) { const v = new View(r, new THREE.Vector3(p.x, p.y, p.z), this.M, [1e5, 1e5, 1e5]); v.far = true; while (!v.feed(50)); v.root.traverse((o) => { o.castShadow = false; }); this.root.add(v.root); this.far.set(p.id, v); } });
   }
   /** The worker did not start: finish its work here. */

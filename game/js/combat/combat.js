@@ -22,7 +22,7 @@
 //   'fight:start {creature}', 'fight:end {won}', 'win {creature,uid,boss}', 'ability:no {move,why}', 'warn {actor,move,hard,time}', 'notice', 'order', 'shield', 'grab', 'trap'
 import * as THREE from 'three';
 import { clamp, angDiff, damp } from '../util.js';
-import { HUMAN, GREAT_RING, TUNE, ROLE, RISEN, reach, statsFor, humanStats, comboFor, styleOf, loadoutFor, kindOf, seeded, FEEL } from './moves.js';
+import { HUMAN, GREAT_RING, TUNE, ROLE, RISEN, reach, statsFor, wildness, humanStats, comboFor, styleOf, loadoutFor, kindOf, seeded, FEEL } from './moves.js';
 import { tierRow, tierFor } from './tiers.js';
 import { trickOf, trickTick, DROP } from './tricks.js';
 import { Mods, NO_MODS, TEMPER, recut } from './mods.js';
@@ -46,7 +46,7 @@ const HOLD_KIND = { claws: 'bite', hooves: 'charge', mass: 'slam', wings: 'dash'
 /** Fighting state, kept on every actor as actor.fight */
 class Fight {
   constructor(a) {
-    this.a = a; this.role = 'wild'; this.r = ROLE.wild; this.key = ''; this.atk = 1; this.def = 1; this.spd = 7; this.harm = 1; this.clock = 1; this.tier = null; this.act = null; this.cds = {}; this.cdMax = {}; this.combo = 0; this.comboT = 0;
+    this.a = a; this.role = 'wild'; this.r = ROLE.wild; this.key = ''; this.atk = 1; this.def = 1; this.spd = 7; this.harm = 1; this.clock = 1; this.tier = null; this.act = null; this.cds = {}; this.cdMax = {}; this.combo = 0; this.comboT = 0; this.same = 0; /* plain strikes in a row, see TUNE.dull */ this.freshT = 0; this.freshK = 0; /* a rested ring that has just come in */
     this.stag = 0; this.stagMax = 100; this.stagT = 0; this.stagLen = 0; this.stagRest = 0; this.poise = 0; this.poiseMax = 30; this.flinchT = 0; this.mercy = 0; this.reactT = 0;
     this.iT = 0; this.dodgeT = 9; this.dodgeLen = 0; this.dodgeDir = new THREE.Vector3(); this.dodgeSpeed = 0; this.dodgeCool = 0; this.wasPerfect = false; this.counterT = 0; this.passed = new Set();
     this.guard = false; this.guardT = 0; this.guardLeft = 1; this.shield = null; this.buffT = 0; this.buffAtk = 1; this.buffSpd = 1; this.buffStop = null; this.push = new THREE.Vector3(); this.air = 0; this.airV = 0; this.build = {}; this.resist = {}; this.held = null; this.hurtT = 99; this.dealtT = 99;
@@ -82,7 +82,7 @@ export class Combat {
   /** Small corrections found by the balance bench (data/balance.json, world): life and attack per creature, power per kind of move. What is not listed counts as 1. */
   even(d) { return (d && this.g.data.balance?.world?.creatures?.[d.id]) || ONE; }
   fit(m) { const k = m && !m.fit && m.power > 0 ? this.g.data.balance?.world?.kinds?.[m.kind]?.power || 1 : 1; if (k === 1) return m; let c = this.fits.get(m); if (!c) this.fits.set(m, (c = { ...m, power: m.power * k, fit: true })); return c; }
-  stats(id, level, stage, role = 'own', risen = false) { const d = typeof id === 'string' ? this.g.data.byId[id] : id, s = statsFor(d, level, stage, role), q = this.even(d); s.maxHp = Math.round(s.maxHp * (q.hp || 1)); s.atk *= q.atk || 1; if (risen) { s.maxHp = Math.round(s.maxHp * RISEN.life); s.atk *= RISEN.atk; s.def *= RISEN.def; } return s; }
+  stats(id, level, stage, role = 'own', risen = false) { const d = typeof id === 'string' ? this.g.data.byId[id] : id, s = statsFor(d, level, stage, role), q = this.even(d); s.maxHp = Math.round(s.maxHp * (q.hp || 1)); s.atk *= q.atk || 1; if (role === 'wild') { const w = wildness(level); s.maxHp = Math.round(s.maxHp * w.life); s.atk *= w.atk; } if (risen) { s.maxHp = Math.round(s.maxHp * RISEN.life); s.atk *= RISEN.atk; s.def *= RISEN.def; } return s; }
   loadout(a) { const d = this.data(a); if (!d) return []; return loadoutFor(d, Math.min(3, a.stage || 3), a.moveIds || (a.uid && this.g.rings?.get?.(a.uid)?.moves), this.risen(a)).map((m) => this.fit(recut(m, a.fight?.recuts))); }
   trick(a) { return a && a !== this.g.player ? trickOf(a) : null; }
   humanLevel() { const p = this.g.player, R = this.g.rings; let best = p.level || 1; for (const u of R?.equipped || []) { const r = u && R.get?.(u); if (r) best = Math.max(best, r.level - 1); } return best; }
@@ -172,7 +172,7 @@ export class Combat {
   /** Everything that runs by itself on one actor: its controller, timers, energy, pushes, statuses and its current action. */
   tick(a, dt) {
     const T = a.fight, r = T.r; if (!r) return; if (T.hands) T.hands.update(dt); else if (T.custom) T.custom.update?.(dt, a, this); const id = 1 / Math.max(dt, 1e-3), vx = clamp((a.pos.x - T.px) * id, -16, 16), vz = clamp((a.pos.z - T.pz) * id, -16, 16), mv = hyp(vx, vz); T.vx = damp(T.vx, vx, 7, dt); T.vz = damp(T.vz, vz, 7, dt); T.px = a.pos.x; T.pz = a.pos.z; T.pace = damp(T.pace, Math.min(mv, 30), 9, dt); if (T.trick) trickTick(T, a, dt);
-    T.hurtT += dt; T.dealtT += dt; T.dodgeT += dt; if (T.iT > 0) T.iT -= dt; if (T.mercy > 0) T.mercy -= dt; if (T.reactT > 0) T.reactT -= dt; if (T.echo > 0) T.echo -= dt; if (T.dodgeCool > 0) T.dodgeCool -= dt; if (T.counterT > 0) T.counterT -= dt; if (T.comboT > 0 && (T.comboT -= dt) <= 0) T.combo = 0; if (T.flinchT > 0) T.flinchT -= dt; for (const k in T.cds) if (T.cds[k] > 0) T.cds[k] -= dt;
+    T.hurtT += dt; T.dealtT += dt; T.dodgeT += dt; if (T.iT > 0) T.iT -= dt; if (T.freshT > 0) T.freshT -= dt; if (T.mercy > 0) T.mercy -= dt; if (T.reactT > 0) T.reactT -= dt; if (T.echo > 0) T.echo -= dt; if (T.dodgeCool > 0) T.dodgeCool -= dt; if (T.counterT > 0) T.counterT -= dt; if (T.comboT > 0 && (T.comboT -= dt) <= 0) T.combo = 0; if (T.flinchT > 0) T.flinchT -= dt; for (const k in T.cds) if (T.cds[k] > 0) T.cds[k] -= dt;
     const rest = !this.inFight, ours = !this.match && (T.hands === this.local || r.polite); a.energy = Math.min(a.maxEnergy, a.energy + dt * (rest ? 14 : r.breath)); if (T.role === 'human' && a.stamina !== undefined && !a.ownsStamina) a.stamina = Math.min(a.maxStamina || 100, a.stamina + dt * 26); T.stamina = Math.min(100, T.stamina + dt * 26); if (rest && ours && a.hp < a.maxHp && T.hurtT > 6) a.hp = Math.min(a.maxHp, a.hp + a.maxHp * 0.03 * (this.g.survival?.healing ?? 1) * dt);
     if (T.poise > 0) T.poise = Math.max(0, T.poise - dt * 9); else if (T.poise < 0) T.poise = Math.min(0, T.poise + dt * 6);
     if (T.stagT > 0) { T.stagT -= dt; T.stag = T.stagMax * clamp(T.stagT / T.stagLen); if (T.stagT <= 0) { T.stag = 0; T.stagRest = 2.5; this.g.bus.emit('stagger', { actor: a, on: false }); T.brain?.rise?.(); } } else if (T.stagRest > 0) T.stagRest -= dt; else if (T.stag > 0 && T.hurtT > 3) T.stag = Math.max(0, T.stag - dt * T.stagMax * 0.05);
@@ -255,7 +255,7 @@ export class Combat {
   }
   begin(a, o) {
     const T = a.fight, r = T.r, H = T.hands, P = H?.pad, A = { actor: a, f: T, role: T.role, cls: this.clsOf(a), wild: !!r.wild, boss: !!r.vast, radius: T.girth = this.girth(a), nose: this.nose(a), s: this.reachOf(a), phase: 'wind', t: 0, at: 0, rt: 0, k: 1, rate: 1, charge: 0, far: 1, hits: new Set(), locked: false, ...o }; { const h = this.hullOf(a), q = h[h.length - 1]; A.of = q.f; A.fr = q.r; } if (T.tempo !== 1) { A.rate *= T.tempo; A.k *= T.heavy; } A.dir = new THREE.Vector3(Math.sin(a.yaw), 0, Math.cos(a.yaw)); T.act = A; T.guard = false; if (o.dir) { A.dir.copy(o.dir).setY(0).normalize(); A.fixed = true; } const W2 = T.m.power; if (o.finisher && T.risen) A.k *= RISEN.finisher; if (W2) A.k *= 1 + (W2.all || 0) + (W2[o.basic ? 'basic' : o.finisher ? 'finisher' : o.move.id === 'held' ? 'held' : o.move.kind] || 0) + (!o.basic && W2[o.K.role] || 0);
-    const y0 = a.yaw, air = this.bodyFree(a) < 2; if (H) { if (A.move.kind === 'dash' && P.moving && (!(A.move.power > 0) || !A.target)) { A.dir.set(P.x, 0, P.z).normalize(); A.fixed = true; face(a, Math.atan2(P.x, P.z)); } else if (A.target) this.faceTarget(A); else { face(a, P.moving && T.role !== 'human' && A.basic ? Math.atan2(P.x, P.z) : P.aim); A.dir.set(Math.sin(a.yaw), 0, Math.cos(a.yaw)); } } else a.stop?.();
+    if (!A.basic) T.same = 0; else if (H && T.role === 'worn') T.same = T.dealtT > 4 ? 1 : T.same + 1; const y0 = a.yaw, air = this.bodyFree(a) < 2; if (H) { if (A.move.kind === 'dash' && P.moving && (!(A.move.power > 0) || !A.target)) { A.dir.set(P.x, 0, P.z).normalize(); A.fixed = true; face(a, Math.atan2(P.x, P.z)); } else if (A.target) this.faceTarget(A); else { face(a, P.moving && T.role !== 'human' && A.basic ? Math.atan2(P.x, P.z) : P.aim); A.dir.set(Math.sin(a.yaw), 0, Math.cos(a.yaw)); } } else a.stop?.();
     if (air) { face(a, y0); A.fixed = true; } // under the glider the blade is aimed, the body keeps flying where it flies
     A.lockAt = A.w * (A.wild ? Math.min(A.K.lock ?? 0.5, 0.36) : A.K.lock ?? 0.8); this.play(a, o.step?.anim || A.K.anim, { time: (A.w + A.act + A.rec) / A.rate, wind: A.w / A.rate, move: A.move, step: T.combo }); if (r.wild) this.sound('windup', a, 0.6); else if (A.basic) this.sound('swing', a, 0.7); A.K.begin?.(this, A); this.windLook(A); return A;
   }

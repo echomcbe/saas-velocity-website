@@ -1,7 +1,7 @@
 """WATER 3, STAGE 2. OCTALLY, half grown. Rings, suckers, whirl and paint come from water_03.py, the body is its own.
 
 Power: a whirlpool no larger than a cup spins on the tip of one arm. It can already read in it, but only what will happen in the next three seconds.
-ONE IDEA: eight arms, eight opinions. While one of them balances the future, another one has tied itself into a knot and is waiting for help.
+ONE IDEA: eight arms, eight opinions. While one of them balances the future, another one has tied itself into a loop and is waiting for help.
 THE MARK that goes through all three stages: the whirl. At stage 1 a thimble, here a cup, at stage 3 a bowl between two arms.
 WHAT IS STILL A CHILD: arms too long and too thin, a dome that has only begun to rise and to turn plum, buds of coral on the brow where the crown will stand.
 RING: the rim of the cup of water. SHAPE MOTIF: the curl. OUTLINE: a small round head on far too much arm, one loop in it.
@@ -25,18 +25,18 @@ to_("WC = V(0, .745, .800)", "WC, WSC = V(.64, 1.02, .36), .60"); to_("(i, .064 
 to_(S[S.index("((0, 1.285, .310)"):S.index("], 25); BD =")], "((0, .968, .262), (.098, .958, .244), (.186, .920, .184), (.250, .860, .086), (.264, .770, -.020), (.236, .680, -.095), (.172, .610, -.142))"); to_("unit3(BR - V(0, 1.08, -.02))", "unit3(BR - V(0, .81, -.02))"); to_("[.036 * np.interp(q / 24", "[.022 * np.interp(q / 24")
 # the eyes a little larger, the crown only buds
 to_("K.decal((.262, .028, .262), (.52, .03, .85), .108,", "K.decal((.222, .028, .226), (.52, .03, .85), .106,"); to_(".098, .0165), ((-.52, .92), .052, .0115), ((.70, .84), .064, .0125)", ".074, .0135), ((-.52, .92), .036, .0095), ((.70, .84), .046, .0100)")
-to_("((0, .180, .026), (.140, .150, .024), (.270, .120, .021), (.385, .086, .018), (.485, .054, .0145))", "((0, .056, .0165), (.150, .040, .0155), (.270, .052, .0150), (.385, .034, .0130), (.485, .026, .0110))"); to_("* rg.uniform(.92, 1.10), r, 0, sd", "* rg.uniform(.92, 1.10), r, 1, sd")
+to_("((0, .180, .026), (.140, .150, .024), (.270, .120, .021), (.385, .086, .018), (.485, .054, .0145))", "((0, .088, .0135), (.150, .070, .0125), (.270, .062, .0115), (.385, .044, .0105), (.485, .030, .0095))"); to_("* rg.uniform(.92, 1.10), r, 0, sd", "* rg.uniform(.92, 1.10), r, 1, sd")
 # the rings
 to_("V(0, .1, 1))[0], .036)]" if "V(0, .1, 1))[0], .036)]" in S else "np.array([[0, 1.175, .33]]), V(0, .1, 1))[0], .036)]", "V(0, .1, 1))[0], .029)]"); to_("np.array([[0, 1.175, .33]])", "np.array([[0, .888, .33]])")
 to_(S[S.index("((1.62, 54, .066)"):S.index("): j = int(np.argmin(np.abs(MP")], "((1.15, 58, .046), (1.00, 92, .030), (1.13, 122, .030), (1.26, 78, .018), (.99, 148, .026), (1.24, 140, .018)"); to_("(((.330, .925, .30), .0125), ((.365, .955, .25), .0100), ((.385, .990, .20), .0080))", "(((.272, .700, .25), .0095), ((.300, .725, .21), .0075))")
 # paint measured on this body
 to_("(hy - .62) / 1.25", "(hy - .52) / 1.02"); to_("((x / .36) ** 4 + ((y - .985) / .20) ** 4)", "((x / .30) ** 4 + ((y - .745) / .165) ** 4)"); to_("((x / .16) ** 2 + ((y - .97) / .20) ** 2)", "((x / .14) ** 2 + ((y - .73) / .17) ** 2)"); to_("D = A - SW; a_, b_", "D = (A - SW) * 1.55; a_, b_"); to_("smooth(1.18, 1.30, y) * body", "smooth(.90, .98, y) * body"); to_("body * smooth(1.2, 1.5, y); K.cut", "body * smooth(.9, 1.1, y); K.cut")
 to_("WG = rot(0, 24, 0) @ rot(40, 0, 0)", "WG = rot(0, 24, 0) @ rot(27, 0, 0)"); to_("bot.reshape(-1, 3)]) @ G.T + WC", "bot.reshape(-1, 3)]) @ G.T * WSC + WC"); to_("K.ball(WC + WG @ V(np.cos(a) * r, .075 + .030 * np.sin(i * 1.7) + .012 * i, np.sin(a) * r), .0055 + .0045 * abs(np.sin(i * 2.3))", "K.ball(WC + WG @ V(np.cos(a) * r, .075 + .030 * np.sin(i * 1.7) + .012 * i, np.sin(a) * r) * .75, .0045 + .0040 * abs(np.sin(i * 2.3))")
-# gestures: one arm balances the cup, one has tied itself into a real overhand knot
+# gestures: one arm balances the cup, one has tied itself into a loop
 to_(S[S.index("K.pose = dict(head=[.05, .10, -.09]"):S.index("\n# ------------------------------------------------ arms that bend like water")], """K.pose = dict(head=[-.02, .14, .12], mant1=[.05, -.06, .07], mant2=[-.04, -.30, .14])
 gesture('tb', 1, [(.150, .510, .065), (.360, .400, .160), (.600, .360, .220), (.810, .420, .260), (.910, .580, .290), (.850, .720, .310), (.735, .765, .330), (.665, .835, .345), (.640, .900, .345)], (-.3, .9, .2))
-NQ = np.stack([V(.94, 0, -.34), UP, V(.34, 0, .94)]); kt = np.pi / 3 + np.linspace(.42, TAU - .42, 17); KNOT = np.stack([np.sin(kt) + 2 * np.sin(2 * kt), np.cos(kt) - 2 * np.cos(2 * kt), -np.sin(3 * kt)], 1) * .037 @ NQ + V(-.330, .330, .640)      # a trefoil, opened on the side of the body
-gesture('ta', -1, [(-.070, .500, .150), (-.150, .430, .320), (-.190, .410, .470)] + [tuple(q) for q in KNOT] + [tuple(KNOT[-1] + (KNOT[-1] - KNOT[-2]) * 1.6 + V(0, .03, 0))])
+kt = np.radians(np.linspace(-58, -425, 17)); KNOT = np.outer(np.cos(kt), V(.88, 0, -.47)) * .150 + np.outer(np.sin(kt), UP) * .150 + np.outer(np.linspace(-.045, .075, 17), V(.47, 0, .88)) + V(-.470, .520, .440)      # one round loop beside the body, the tip lies over its own arm
+gesture('ta', -1, [(-.070, .500, .150), (-.200, .410, .270)] + [tuple(q) for q in KNOT] + [tuple(KNOT[-1] + (KNOT[-1] - KNOT[-2]) * 1.6 + V(0, .02, .02))])
 gesture('tc', 1, [(.150, .500, -.065), (.340, .270, .010), (.530, .104, .140), (.700, .057, .330), (.710, .046, .550), (.590, .038, .720), (.440, .052, .770), (.350, .125, .775), (.355, .215, .765), (.435, .235, .755)])
 gesture('tc', -1, [(-.150, .500, -.065), (-.380, .300, -.080), (-.610, .110, -.100), (-.870, .058, -.030), (-1.110, .047, .060), (-1.320, .038, .170), (-1.400, .032, .340), (-1.310, .026, .480), (-1.180, .022, .450)])""")
 to_("NB = 9; WC", "UP = V(0, 1, 0); NB = 9; WC")

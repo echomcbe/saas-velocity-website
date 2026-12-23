@@ -66,7 +66,7 @@ def bud(y0, y1, z1, L_): return [h(.150, y0, -.050), h(.205, lerp(y0, y1, .5), l
 K.pal('plume', ['#0f5a69']); K.sail([bud(.078, .165, -.235, 1), bud(.045, .080, -.285, 1), bud(.005, -.010, -.270, 1), bud(-.030, -.075, -.215, 1)], 'plume', 'head', True, 4, 12, th=.013, rb=.006, sc=.14); K.pals['plume']['fn'] = plumepaint(3)
 # ================= the drip: see-through water with a picture of its own
 WAT = []; WS = (512, 1024); BAND = dict(drip=(4, 300), crown=(308, 420), rip=(428, 504)); B('veilT', 'head', h(0, .245, .020)); B('orb0', 'head', h(0, .245, .020)); B('perch', 'root', V(0, 0, 0))
-exec(use('def grid_', 'B(\'veilR\'')); TOP = K.hit(h(0, .02, .030), V(0, 1, 0), .6)[0]; UPH = V(0, 1, 0)
+exec(use('def grid_', 'B(\'veil1\'')); TOP = K.hit(h(0, .02, .030), V(0, 1, 0), .6)[0]; UPH = V(0, 1, 0)
 def lathe(P, R, band, bone, m=33):
     """A round body of water along a path: P points, R radii."""
     n = len(P); T = unit3(np.gradient(P, axis=0)); X_ = np.tile(V(1, 0, 0), (n, 1)); Y_ = np.cross(T, X_); a = np.linspace(0, TAU, m); d = X_[:, None] * np.cos(a)[None, :, None] + Y_[:, None] * np.sin(a)[None, :, None]; v = (P[:, None] + d * R[:, None, None]).reshape(-1, 3); f = grid_(n, m)

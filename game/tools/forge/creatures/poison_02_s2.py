@@ -17,9 +17,9 @@ for z0, z1, bn in ((.42, .20, 'chest'), (.20, 0., 'chest'), (0., -.20, 'spine'),
 e, c = K._e, K._c
 e('head', (0, -.03, .02), (.40, .17, .30), .06); e('head', (.17, -.030, .20), (.205, .128, .135), .06); e('head', (0, -.025, .250), (.080, .100, .105), .05); e('head', (.225, .055, .10), (.135, .078, .145), .05); e('head', (.30, -.10, .13), (.13, .10, .14), .05)
 c('jaw', (.085, -.115, .26), (.078, -.150, .385), .088, .070, .02); e('jaw', (.078, -.158, .395), (.064, .060, .060), .02)
-EC = V(.138, .000, .200); ECW, ERW = h(*EC), .148 * H; e('head', tuple(EC), (.148, .148, .148), .012); e('head', (.232, .050, .150), (.078, .055, .080), .05)
+EC = V(.150, .000, .206); ECW, ERW = h(*EC), .148 * H; e('head', (.232, .050, .150), (.078, .055, .080), .05); K.b.cut('head', h(.222, .004, .356), V(.140, .102, .095) * H, .012 * H, rot(0, 22, 0)); e('head', tuple(EC), (.148, .148, .148), .004)  # first a socket, then the ball that lies in it
 EYES['glass'] = [(-1.0, .04), (-.74, .44), (-.18, .62), (.44, .54), (.90, .22), (1.0, -.16), (.72, -.50), (.16, -.68), (-.42, -.62), (-.84, -.34)]
-K.look('glass', at=(.205, .006, .33), look=(.46, .06, .88), size=.124, top='#4a9008', low='#e0fa48', glow=.60, slit=.33, tall=.80, tilt=-6, lid=0, iris=(.02, -.02, .84), pupil='#120a1c', lash='#1c1236')
+K.look('glass', at=(.205, .006, .338), look=(.37, .06, .93), size=.118, top='#4a9008', low='#e0fa48', glow=.60, slit=.33, tall=.80, tilt=-6, lid=0, iris=(.02, -.02, .84), pupil='#120a1c', lash='#1c1236')
 _d = K.dec[-1]; _D = K.b.arrays(); _S = _d['shape']; _i = int(np.argmax(_S[:, 0])) + 1; LIDP = []
 def lidrow(pts, up, r_, out, n=21, k=.010):  # the rim of the eye: the same chitin as the head, laid round the ball
     c_ = catmull(np.c_[pts, pts[:, 0] * 0], n)[:, :2] + V(0, up); q_ = K.drop(_D, _d['o'] + (_d['u'] * c_[:, :1] + _d['v'] * c_[:, 1:]) * _d['z'], _d['d']) + _d['d'] * out * H; R_ = r_ * H * (.55 + .45 * np.sin(np.pi * np.clip(np.linspace(0, 1, n) * .9 + .06, 0, 1)) ** .6); LIDP.append(q_)
@@ -351,9 +351,9 @@ dnw = unit(V(.86, -.10, .50)); sm = lerp(J[5], J[6], .62) + dnw * (RB[5] + .046)
 for k in range(6): dropx(sm + V(0, -.030 * k - .004 * k * k, .004 * np.sin(k * 2.)), .0165 - .0014 * k, 'tail5', 1.25 + .10 * k, n=7, m=8)
 q_ = e_[-1] - V(0, r_ * 2.95, 0); y0 = posed('tail5', q_)[1]; y = .075
 CLR = [(q_ - V(0, y, 0), .0170 - .0016 * k, 2.0, 'tail5') for k, y in enumerate((.075, .160))] + [(p_ * V(sx, 1, 1), r2, 1.9, 'jaw') for p_, r2 in FANGD for sx in (1, -1)]
-for p_, r2, st, bn in CLR: dropx(p_ - V(0, r2 * .16, 0), r2 * .52, bn, 1.5, n=9, m=10)  # the light inside
+for p_, r2, st, bn in CLR: dropx(p_ - V(0, r2 * .20, 0), r2 * .46, bn, 1.0, n=14, m=18)  # the light inside
 def glassdrop(bn, bi, one, S):  # clear venom: thin above, heavy below
-    n, m = 22, 24; a, q = np.linspace(-PI / 2, PI / 2, n), np.arange(m + 1) / m * PI2; k = np.sin(a); wd = np.cos(a) * np.where(k > 0, 1 - .80 * np.clip(k, 0, 1) ** 1.15, 1); f0 = gridx(n, m + 1); v, f, u = [], [], []
+    n, m = 26, 26; a, q = np.linspace(-PI / 2, PI / 2, n), np.arange(m + 1) / m * PI2; k = np.sin(a); wd = np.cos(a) * np.where(k > 0, 1 - .93 * np.clip(k, 0, 1) ** .92, 1); f0 = gridx(n, m + 1); v, f, u = [], [], []
     for i, (p_, r2, st, _) in enumerate(CLR): X_ = np.stack([np.outer(wd, np.cos(q)), np.outer(np.where(k > 0, k * st, k), np.ones(m + 1)), np.outer(wd, np.sin(q))], 2).reshape(-1, 3); g = f0; z = X_[g[m]]; g = g if np.cross(z[1] - z[0], z[2] - z[0]) @ z.mean(0) > 0 else g[:, ::-1]; v.append(X_ * r2 + p_); f.append(g + i * len(X_)); u.append(np.c_[np.tile(np.arange(m + 1) / m, n) * .98 + .01, np.repeat(np.linspace(.99, .01, n), m + 1)])
     v, f = np.vstack(v), np.vstack(f); y, x = np.mgrid[0:256, 0:256] / 255.; dx = lambda c0: np.abs((x - c0 + .5) % 1 - .5); hi = np.maximum(smooth(1.1, .5, np.hypot(dx(.17) / .055, (y - .50) / .13)), .6 * smooth(1.1, .4, np.hypot(dx(.62) / .05, (y - .72) / .05))); c = ramp(['#f4ffc0', '#c8f84a', '#86dc1c', '#3c9a1a', '#1c6a3a'], y.ravel()).reshape(256, 256, 3); c = mix(c, V(1, 1, 1), .85 * hi); al = np.clip(np.interp(y, [0, .3, .6, .9, 1], [.70, .42, .40, .66, .80]) + .6 * hi, 0, 1)
     nn = kit.normals(v, f).reshape(len(CLR), n, m + 1, 3); nn[:, :, 0] = nn[:, :, -1] = unit3((nn[:, :, 0] + nn[:, :, -1]).reshape(-1, 3)).reshape(len(CLR), n, 3); im = lambda q: (srgb(q.clip(0, 1)).clip(0, 1) * 255 + .5).astype(np.uint8); return dict(name='glassdrop', v=v, n=nn.reshape(-1, 3), uv=np.vstack(u), f=f, w=np.vstack([one(n * (m + 1), q_[3]) for q_ in CLR]), color=Image.fromarray(np.dstack([im(c), (al * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=Image.fromarray(im(c * (.16 + .5 * hi)[..., None])), rough=.12, blend=True)

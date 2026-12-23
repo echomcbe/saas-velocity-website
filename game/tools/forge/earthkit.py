@@ -149,3 +149,7 @@ def top_of(K, x, z, bones=None):
             a, b, c = v[f[:, 0]] * (sx, 1, 1), v[f[:, 1]] * (sx, 1, 1), v[f[:, 2]] * (sx, 1, 1); D = (b[:, 0] - a[:, 0]) * (c[:, 2] - a[:, 2]) - (b[:, 2] - a[:, 2]) * (c[:, 0] - a[:, 0]); D = np.where(np.abs(D) < 1e-12, 1e9, D); s = ((x - a[:, 0]) * (c[:, 2] - a[:, 2]) - (z - a[:, 2]) * (c[:, 0] - a[:, 0])) / D; t = ((b[:, 0] - a[:, 0]) * (z - a[:, 2]) - (b[:, 2] - a[:, 2]) * (x - a[:, 0])) / D; k = (s >= 0) & (t >= 0) & (s + t <= 1)
             if k.any(): y = (a[:, 1] + s * (b[:, 1] - a[:, 1]) + t * (c[:, 1] - a[:, 1]))[k].max(); best = max(best, (y, bone + ('' if not mir else '')), key=lambda q: q[0])
     return V(x, best[0], z), best[1]
+def bone_at(K, P):
+    """The bone the skin hangs on at each point (right-hand names), from the body itself: for hair, moss and scales laid over a frozen body."""
+    from forge import skin
+    bn = [q[0] for q in K.b.bones]; bi = {q: i for i, q in enumerate(bn)}; pair = lambda q, c: bi[q[:-1] + c] if q[-1] in 'LR' and q[:-1] + 'R' in bi else bi[q]; side = np.array([[pair(q, 'L'), pair(q, 'R')] for q in bn]); return np.array(bn)[skin(K.base, np.ascontiguousarray(P, np.float64), len(bn), side).argmax(1)]

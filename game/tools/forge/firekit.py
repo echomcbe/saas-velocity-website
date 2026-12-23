@@ -84,6 +84,6 @@ class Fire:
         def write_glb(path, bones, parts, *a, **kw):
             bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); ex = [g(bn, bi, one) for g in s.K.extra]; [print(q['name'], len(q['f']), 'tris') for q in ex]; wg(path, bones, parts + ex, *a, **kw); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
             for m in j['materials']:
-                if m['name'][:5] == 'steam': m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
+                if m['name'][:5] in ('steam', 'film_', 'fall_'): m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
             j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
         kit_.write_glb = write_glb; s.K.save(**k)

@@ -1,6 +1,7 @@
 // Everything a fighter can do, as data plus a few small functions: numbers and level scaling, class effects, basic combos per body, and the 18 move kinds.
 // An action runs wind-up (readable, tracks the target, then locks) -> active (hits) -> recovery (open to punishment). combat.js drives the clock and the hit rules.
 import { clamp, angDiff } from '../util.js';
+const hyp = (x, y = 0, z = 0) => Math.sqrt(x * x + y * y + z * z); // Math.hypot is slow and leaves garbage
 
 // ---------- numbers ----------
 /** The body an attack has struck (the target first). In the arena `hits` only knows has/add/clear, in the world it is a Set. */
@@ -127,8 +128,8 @@ export const kindOf = (m) => m?.K || KINDS[m?.kind] || KINDS.bolt; // the blows 
 
 // Is a flat point inside a warned shape? Used by helpers, by enemies and by the test player to step out of the way.
 export function inside(d, x, z, pad = 0) {
-  if (d.wave || d.ripple) return false; if (d.safe) for (const s of d.safe) if (Math.hypot(x - s.x, z - s.z) < s.r - pad * 0.5) return false;
-  const dx = x - d.x, dz = z - d.z, r = Math.hypot(dx, dz); if (d.shape === 'circle') return r < d.radius + pad;
+  if (d.wave || d.ripple) return false; if (d.safe) for (const s of d.safe) if (hyp(x - s.x, z - s.z) < s.r - pad * 0.5) return false;
+  const dx = x - d.x, dz = z - d.z, r = hyp(dx, dz); if (d.shape === 'circle') return r < d.radius + pad;
   if (d.shape === 'cone') return r < d.radius + pad && r > (d.inner || 0) - pad && (Math.abs(angDiff(d.yaw, Math.atan2(dx, dz))) < d.angle / 2 + pad / Math.max(1, r));
   const s = Math.sin(d.yaw), c = Math.cos(d.yaw), f = dx * s + dz * c, q = Math.abs(dx * c - dz * s); return f > -pad && f < d.length + pad && q < d.radius + pad;
 }

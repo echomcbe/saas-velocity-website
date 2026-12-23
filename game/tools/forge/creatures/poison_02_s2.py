@@ -17,14 +17,14 @@ for z0, z1, bn in ((.42, .20, 'chest'), (.20, 0., 'chest'), (0., -.20, 'spine'),
 e, c = K._e, K._c
 e('head', (0, -.03, .02), (.40, .17, .30), .06); e('head', (.17, -.030, .20), (.205, .128, .135), .06); e('head', (0, -.025, .250), (.080, .100, .105), .05); e('head', (.225, .055, .10), (.135, .078, .145), .05); e('head', (.30, -.10, .13), (.13, .10, .14), .05)
 c('jaw', (.085, -.115, .26), (.078, -.150, .385), .088, .070, .02); e('jaw', (.078, -.158, .395), (.064, .060, .060), .02)
-EC = V(.138, .000, .200); ECW, ERW = h(*EC), .148 * H; e('head', tuple(EC), (.148, .148, .148), .012); e('head', (.225, .040, .215), (.090, .062, .100), .05)
+EC = V(.138, .000, .200); ECW, ERW = h(*EC), .148 * H; e('head', tuple(EC), (.148, .148, .148), .012); e('head', (.232, .050, .150), (.078, .055, .080), .05)
 EYES['glass'] = [(-1.0, .04), (-.74, .44), (-.18, .62), (.44, .54), (.90, .22), (1.0, -.16), (.72, -.50), (.16, -.68), (-.42, -.62), (-.84, -.34)]
 K.look('glass', at=(.205, .006, .33), look=(.46, .06, .88), size=.124, top='#4a9008', low='#e0fa48', glow=.60, slit=.33, tall=.80, tilt=-6, lid=0, iris=(.02, -.02, .84), pupil='#120a1c', lash='#1c1236')
 _d = K.dec[-1]; _D = K.b.arrays(); _S = _d['shape']; _i = int(np.argmax(_S[:, 0])) + 1; LIDP = []
 def lidrow(pts, up, r_, out, n=21, k=.010):  # the rim of the eye: the same chitin as the head, laid round the ball
     c_ = catmull(np.c_[pts, pts[:, 0] * 0], n)[:, :2] + V(0, up); q_ = K.drop(_D, _d['o'] + (_d['u'] * c_[:, :1] + _d['v'] * c_[:, 1:]) * _d['z'], _d['d']) + _d['d'] * out * H; R_ = r_ * H * (.55 + .45 * np.sin(np.pi * np.clip(np.linspace(0, 1, n) * .9 + .06, 0, 1)) ** .6); LIDP.append(q_)
     for i in range(n - 1): K.b.cap('head', q_[i], q_[i + 1], R_[i], R_[i + 1], k * H)
-lidrow(_S[:_i], .07, .020, .004); lidrow(_S[:_i], .24, .024, .000, k=.016); lidrow(np.vstack([_S[_i - 1:], _S[:1]]), -.07, .016, .003); lidrow(np.vstack([_S[_i - 1:], _S[:1]]), -.24, .018, -.004, k=.02)
+lidrow(_S[:_i], .20, .019, .003); lidrow(_S[:_i], .36, .022, -.004, k=.016); lidrow(np.vstack([_S[_i - 1:], _S[:1]]), -.17, .015, .001); lidrow(np.vstack([_S[_i - 1:], _S[:1]]), -.34, .017, -.006, k=.02)
 # ------------------------------------------------------------------ eight legs: four pairs, one gesture, opened like a fan
 LEGS = [[(.155, .385, .28), (.350, .600, .390), (.545, .735, .500), (.690, .270, .650), (.720, .004, .690)], [(.175, .390, .16), (.395, .625, .205), (.620, .775, .262), (.790, .280, .335), (.820, .004, .350)],
         [(.175, .390, .04), (.395, .625, -.045), (.625, .775, -.130), (.800, .280, -.255), (.832, .004, -.285)], [(.160, .385, -.08), (.370, .610, -.250), (.565, .750, -.460), (.715, .275, -.700), (.745, .004, -.765)]]
@@ -63,7 +63,7 @@ for i in range(8):
 # the carapace: vault over the head, two brow lobes with the notch between them, front edge bent down like the peak of a cap
 def carap(a, t):
     aa = np.abs(a); zf = .700 - .060 * np.exp(-(a / .10) ** 2) - .120 * aa ** 2.6; z = zf + (.215 - zf) * t - .035 * np.exp(-((aa - .90) / .09) ** 2) * t ** 4; fr = smooth(.36, 0., t); p = arch(a * (1 - .34 * smooth(.80, .02, t)), np.minimum(z, .56), -.004 + .022 * t ** 2); p[..., 2] = z; k_ = smooth(1.0, .30, t)[..., None]
-    lobe = np.exp(-((aa - .24) / .20) ** 2); p[..., 1] += fr * (.066 * lobe - .040 * np.exp(-(a / .13) ** 2) - .012) - .050 * smooth(.16, 0., t) ** 1.6 - .024 * smooth(.34, 0., t) * smooth(.06, .22, aa) * smooth(.92, .62, aa); return lerp(p, K.hc + (p - HC0) * HS, k_)
+    lobe = np.exp(-((aa - .24) / .20) ** 2); p[..., 1] += fr * (.030 * lobe - .040 * np.exp(-(a / .13) ** 2) - .012) - .050 * smooth(.16, 0., t) ** 1.6 - .032 * smooth(.34, 0., t) * smooth(.05, .16, aa) * smooth(.95, .24, aa); return lerp(p, K.hc + (p - HC0) * HS, k_)
 shellplate(carap, .012, 'carap', 'head', na=41, nt=22, lip=1)
 # the brow: three worn plates on each side that lie over each other like roof tiles, the inner one on top
 for k, (a0, a1, t1, up_) in enumerate(((.600, .900, .28, .004), (.330, .690, .32, .012))):
@@ -210,7 +210,7 @@ def _plate(t, x, P, N, car):
         zc = lambda z: np.interp(z, [-.60, -.42, -.20, .02, .20], [.030, .070, .128, .150, .120]); wd = np.interp(z, [-.60, -.30, .05, .20], [.020, .034, .042, .038]); y = (t - .58) / .25; W_ = [(drop(ax - zc(z) + .010 * y, -y, wd), -y)]; hol = smooth(.52, .10, t); wear = np.maximum(smooth(.905, .955, t), smooth(.950, .975, x)); wear = np.maximum(wear, .8 * smooth(.0075, .004, ax) * smooth(.2, .35, t)); br = np.interp(z, [-.60, .20], [.45, .85]); dv = ax - zc(z) - .008 * np.sin(z * 26); bv = br * (.35 + .65 * smooth(.15, .45, t))
         cr = np.sin(ax * 330 + 4 * n0) * smooth(.78, .84, t) * smooth(.955, .92, t); hm += .0022 * cr; c = c * (1 + .24 * cr)[:, None]  # small ridges along the rear edge
     else:
-        y = (t - .60) / .27; y2 = (t - .66) / .24; W_ = [(drop(x - .44 + .08 * y, -y, .085), -y), (drop(x, -y2, .036), -y2)]; g = smooth(.030, .010, np.abs(x - .72 - .05 * np.sin(t * 5))) * smooth(.12, .2, t) * smooth(.95, .85, t); hm -= .005 * g; hol = np.maximum.reduce([g, smooth(.20, .04, x) * smooth(.55, .30, t), .8 * smooth(.30, .44, t) * smooth(.62, .48, t) * smooth(.55, .9, x)]); wear = np.maximum.reduce([smooth(.945, .975, t), smooth(.955, .975, x), smooth(.050, .030, t)]); cr = np.sin(ax * 330 + 4 * n0) * smooth(.86, .90, t) * smooth(.975, .95, t); hm += .0020 * cr; c = c * (1 + .22 * cr)[:, None]
+        y = (t - .60) / .27; y2 = (t - .66) / .24; W_ = [(drop(x - .44 + .08 * y, -y, .085), -y), (drop(x, -y2, .036), -y2)]; g = smooth(.030, .010, np.abs(x - .72 - .05 * np.sin(t * 5))) * smooth(.12, .2, t) * smooth(.95, .85, t); hm -= .005 * g; hol = np.maximum.reduce([g, smooth(.20, .04, x) * smooth(.55, .30, t), .8 * smooth(.30, .44, t) * smooth(.62, .48, t) * smooth(.55, .9, x)]); wear = np.maximum.reduce([smooth(.945, .975, t), smooth(.955, .975, x)]); cr = np.sin(ax * 330 + 4 * n0) * smooth(.86, .90, t) * smooth(.975, .95, t); hm += .0020 * cr; c = c * (1 + .22 * cr)[:, None]
         way = catmull([V(.42, 1.0, 0) * V(.30, .48, 0), V(.44, .60, 0) * V(.30, .48, 0), V(.56, .36, 0) * V(.30, .48, 0), V(.80, .24, 0) * V(.30, .48, 0), V(1.0, .20, 0) * V(.30, .48, 0)], 90); dv, _ = cKDTree(way).query(np.c_[x * .30, t * .48, 0 * x], workers=-1); br = np.full(n, .9); bv = br * 1.
     c, hm, ro = shell(P, N, c, hm, ro, np.ones(n), hol, wear); mw = np.minimum.reduce([q[0] for q in W_]); c2, e2, hm = vein(P, c, em, hm, np.where(mw < .9, 9., dv), bv); c, em = c2, e2
     for i, (m, y_) in enumerate(W_): c, hm, ro, em = window(P, c, hm, ro, em, m, y_, br, 3. * i)

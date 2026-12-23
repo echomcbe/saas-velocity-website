@@ -13,7 +13,7 @@ import kit as kit_, hero as hero_
 from PIL import Image
 from scipy.ndimage import gaussian_filter
 from eyes import alive
-from fairykit import pelt
+from fairykit import pelt, gleam
 TAU = 2 * np.pi; D = np.radians
 def bump(d, w): return np.exp(-(d / w) ** 2)
 WL, WH = 1.30, .86
@@ -68,7 +68,7 @@ def clover_eye(x, y, shape, **k):
     n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(n); r = np.hypot(x / .84, y / .92); cw, cf = cells(x * (1 + .10 * r * r), y * (1 + .10 * r * r), .118)
     low = np.clip(.50 - .62 * y + .10 * x, 0, 1); c = ramp(['#0c140a', '#18240e', '#33401a', '#7a6a1e', '#d09a2c', '#ffdc7a'], low.ravel()).reshape(*n, 3); sh = np.exp(-(np.hypot(x + .30, y - .40) / .42) ** 2); c = mix(c, hexc('#8fae3e'), .55 * sh * (.45 + .8 * cf)); c = c * (.72 + .60 * cf)[..., None]; c = c * (1 - .62 * smooth(.17, .03, cw))[..., None]; c = mix(c, hexc('#ffe9a0'), .30 * smooth(.55, .95, cw) * low ** 1.5)
     e = c * (.05 + .30 * low ** 2)[..., None]; p = smooth(1.25, .70, np.hypot(x / .36, (y - .02) / .46)); c = mix(c, hexc('#070b05'), .86 * p); e = e * (1 - .9 * p)[..., None]
-    inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(hexc('#141c0a'), c.shape), c, inn); e = e * inn[..., None]; c, e = alive(c, e, x, y, iris=(.0, .0, .98), pupil=(.36, .46), calm=1, edge=.05); return np.dstack([c, smooth(.012, -.012, d - .035)]), e
+    inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(hexc('#141c0a'), c.shape), c, inn); e = e * inn[..., None]; c, e = gleam(*alive(c, e, x, y, iris=(.0, .0, .98), pupil=(.36, .46), calm=1, edge=.05, glint=0), x, y); return np.dstack([c, smooth(.012, -.012, d - .035)]), e
 hero_.eye_paint = clover_eye
 K.freeze()
 # ================================================================ helpers

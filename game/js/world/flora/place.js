@@ -28,7 +28,7 @@ export class Cell {
     const n = (this.n = this.list.length); this.M = new Float32Array(n * 16); this.V = new Float32Array(n * 4); this.L = new Float32Array(n * 3); this.K = new Uint16Array(n); this.ID = new Int32Array(n); this.S = new Float32Array(n); this.hide = new Uint8Array(n); this.bare = new Uint8Array(n);
     this.list.forEach((q, i) => { const k = P.meta(q.k), M = this.M, o = i * 16, s = q.s, t = q.tilt, ux = q.nx * t, uz = q.nz * t, uy = lerp(1, q.ny, t), ul = 1 / Math.hypot(ux, uy, uz), a = ux * ul, b = uy * ul, c = uz * ul, fx = Math.sin(q.yaw), fz = Math.cos(q.yaw); let xx = b * fz, xy = c * fx - a * fz, xz = -b * fx; const l = 1 / Math.hypot(xx, xy, xz); xx *= l; xy *= l; xz *= l; const zx = xy * c - xz * b, zy = xz * a - xx * c, zz = xx * b - xy * a;
       M[o] = xx * s; M[o + 1] = xy * s; M[o + 2] = xz * s; M[o + 4] = a * s; M[o + 5] = b * s; M[o + 6] = c * s; M[o + 8] = zx * s; M[o + 9] = zy * s; M[o + 10] = zz * s; M[o + 12] = q.x; M[o + 13] = q.y; M[o + 14] = q.z; M[o + 15] = 1;
-      this.V[i * 4] = q.warm; this.V[i * 4 + 1] = q.bright; this.V[i * 4 + 2] = (q.x * 0.137 + q.z * 0.211) % 1; this.V[i * 4 + 3] = k.k.bend ?? 0; P.reach(k, s, this.L, i * 3); this.K[i] = k.n; this.ID[i] = q.id; this.S[i] = s; if (q.y < this.lo) this.lo = q.y; if (q.y + k.k.h * s > this.hi) this.hi = q.y + k.k.h * s; });
+      this.V[i * 4] = q.warm; this.V[i * 4 + 1] = q.bright; this.V[i * 4 + 2] = (q.x * 0.137 + q.z * 0.211) % 1; this.V[i * 4 + 3] = k.k.gather ? Math.min(0.95, k.k.bend ?? 0) : k.k.bend ?? 0; /* 1 = a low plant that sinks in a clearing, less = something to gather: it stays */ P.reach(k, s, this.L, i * 3); this.K[i] = k.n; this.ID[i] = q.id; this.S[i] = s; if (q.y < this.lo) this.lo = q.y; if (q.y + k.k.h * s > this.hi) this.hi = q.y + k.k.h * s; });
     if (!n) this.lo = this.hi = 0; this.y = (this.lo + this.hi) / 2; let far = this.size * 0.72; for (const q of this.list) far = Math.max(far, Math.hypot(q.x - this.x, q.z - this.z) + 0.5); this.rad = Math.hypot(far, (this.hi - this.lo) / 2); this.near = 0; for (let i = 0; i < n; i++) if (this.L[i * 3 + 1] > this.near) this.near = this.L[i * 3 + 1]; this.list = null; return this;
   }
   key(i) { return `${this.layer}${this.size === BIG ? 'b' : 's'}${this.cx}.${this.cz}.${this.ID[i]}`; }
@@ -36,16 +36,16 @@ export class Cell {
 
 export class Placer {
   constructor(site, quality) {
-    this.site = site; this.q = quality; this.metas = []; this.byId = new Map(); this.keep = quality.trees ?? 0.8; this.small = quality.name === 'low' ? 0.5 : quality.name === 'high' ? 1 : 0.8; this.qn = quality.name === 'low' ? 0.68 : quality.name === 'high' ? 1.25 : 1;
-    this.plantR = quality.name === 'low' ? 58 : quality.name === 'high' ? 140 : 95; this.rows = this.avenues();
+    this.site = site; this.q = quality; this.metas = []; this.byId = new Map(); this.keep = quality.trees ?? 0.8; this.small = quality.name === 'low' ? 0.5 : quality.name === 'high' ? 1 : 0.8; this.qn = quality.name === 'low' ? 0.68 : quality.name === 'high' ? 1.25 : 1; this.qf = Math.max(0.92, this.qn); /* small plants and whole tree shapes stay visible nearly as far on low */
+    this.plantR = quality.name === 'low' ? 80 : quality.name === 'high' ? 140 : 95; this.rows = this.avenues();
   }
   meta(id) { let m = this.byId.get(id); if (!m) { const k = KINDS[id]; if (!k) throw new Error('unknown plant ' + id); m = { id, k, n: this.metas.length, slot: -1, used: 0, want: 0, R: span(k) }; this.metas.push(m); this.byId.set(id, m); } return m; }
   /** Distances where the near mesh, the simple mesh and the picture end. */
   reach(m, s, L, i) {
     const k = m.k, h = k.h * s, far = k.far ?? (k.type === 'tree' || (k.type === 'rock' && k.h > 3)), q = this.qn, D = this.q.treeDist || 620;
     if (k.wonder) { L[i] = clamp(16 + h * 7, 24, 48) * q; L[i + 1] = L[i + 2] = 165 * Math.min(1, q); } // seen from far, because they are few
-    else if (far) { L[i] = clamp(7 + h * 2.3, 14, 70) * q; L[i + 1] = clamp(h * 7.5, 45, 230) * q; L[i + 2] = Math.max(L[i + 1] * 1.3, D * clamp(0.5 + h / 26, 0.6, 1.7)); }
-    else { L[i] = clamp(5 + h * 7, 9, 34) * q; L[i + 1] = L[i + 2] = k.near ? 30 * q : k.type === 'rock' ? clamp(h * 70, 60, 260) * q : Math.min(this.plantR, clamp(26 + h * 34, 30, 150) * q); }
+    else if (far) { L[i] = clamp(7 + h * 2.3, 14, 70) * q; L[i + 1] = clamp(h * 7.5, 45, 230) * this.qf; L[i + 2] = Math.max(L[i + 1] * 1.3, D * clamp(0.5 + h / 26, 0.6, 1.7)); }
+    else { L[i] = clamp(5 + h * 7, 9, 34) * q; L[i + 1] = L[i + 2] = k.near ? 30 * q : k.type === 'rock' ? clamp(h * 70, 60, 260) * q : Math.min(this.plantR, clamp(26 + h * 34, 30, 150) * this.qf); }
   }
   /** The only way into a square. Keeps everything off what people have built and off the roads; `kept` counts what was turned away. */
   put(c, k, x, y, z, s, yaw, id, o = {}) { const K = KINDS[k], n = o.n || S; if (!this.site.fits(c.layer === 'g' ? 0 : c.layer === 'i' ? 1 : 2, K.type, x, z, span(K) * s, K.h * s)) { this.kept?.(c, K, x, z, s); return false; } c.list.push({ k, x, y: y - (o.sink ?? 0), z, s, yaw: K.yaw !== undefined ? K.yaw + Math.sin(x * 7.1 + z * 3.3) * 0.16 : yaw, id, nx: n.nx, ny: n.ny, nz: n.nz, tilt: o.tilt ?? 0, warm: tint(K, k, n.reg, x, z), bright: 0.86 + 0.26 * (((x * 3.1 + z * 0.7) % 1 + 1) % 1) }); return true; }

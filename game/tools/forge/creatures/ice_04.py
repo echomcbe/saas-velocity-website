@@ -4,7 +4,7 @@ ONE IDEA: he is not a bear on the pack ice, he IS the pack ice. Under his coat t
 WHAT CANNOT BE:
   * the leads between the floes are deeper than he is thick. Down there, behind the ribs, the sea itself is lit, and the light comes up through every crack when he is about to strike.
   * the water stays on him. It stands in the shape of a bear and does not run off; at the rump the last floes have already drifted loose.
-HIS RING: a heavy collar of cracked blue ice, broken in one place and frozen together again, with a tuft of his fur in the join. The scar over his eye is the same: a crack through the floe of his brow, healed with brighter ice.
+HIS RING: a heavy collar of cracked blue ice, broken in one place and frozen together again, with a tuft of his fur in the join. The scar above his eye is the same: a crack through the floe of his brow, healed with brighter ice.
 SHAPE MOTIF: the broken slab, straight edges and one missing corner. OUTLINE: a pressure ridge with legs. The slabs of the shoulders tower, the head hangs low in front of them, the back falls away.
 FLOW: low nose, through the ring, up the slabs, then smaller and smaller pieces down to the drift behind him. COLOUR: moon white on petrol black, aqua where the ice goes under, and one ember far down in each eye.
 WHY ICE: polar bears live on the frozen Arctic sea and nowhere else; without the floes there is no bear."""
@@ -93,7 +93,7 @@ LC, LR = V(.300, .800, -.165), V(.215, .200, .190); b.cut('spine', LC, LR, .035)
 c, e = K._c, K._e; h = K.h; K.nz = .37
 e('head', (0, .022, -.050), (.142, .122, .168), .05); e('head', (0, .070, .040), (.098, .056, .120), .06); e('head', (.092, -.030, .000), (.074, .092, .112), .06)                                       # skull, flat forehead, cheek muscle
 c('head', (0, .008, .090), (0, -.026, .262), .108, .078, .05); c('head', (0, .058, .090), (0, .012, .290), .050, .042, .04); e('head', (.044, -.046, .258), (.048, .042, .078), .025); e('head', (0, -.018, .312), (.058, .048, .044), .022)   # muzzle, nose bridge, lips
-e('jaw', (0, -.108, .080), (.078, .048, .130), .05); c('jaw', (0, -.106, .140), (0, -.102, .258), .056, .042, .03)
+e('jaw', (0, -.108, .080), (.078, .048, .130), .05); c('jaw', (0, -.108, .130), (0, -.106, .232), .052, .034, .03)
 c('head', (.050, .066, .140), (.112, .070, .058), .020, .022, .030); c('head', (.062, .000, .150), (.112, -.006, .075), .016, .020, .030)                                                               # bone of the brow, cheekbone: the eye lies between them
 AT, LK = (.0900, .0400, .1120), unit(V(.56, .04, .82)); a_ = np.array(AT); yw = 34
 b.cut('head', h(*(a_ + LK * .024)), V(.082, .064, .036) * H, .028 * H, rot(0, yw, 4)); b.ell('head', h(*(a_ - LK * .034)), V(.068, .064, .058) * H, .010 * H, rot(0, yw, 0))
@@ -104,11 +104,11 @@ def lid(rng, off, r, d_, k):
     q = K.dec[0]; p = catmull([(*EYES['nanuq'][i], 0) for i in rng], 9)[:, :2]; o = q['o'] + (q['u'] * p[:, :1] * 1.08 + q['v'] * (p[:, 1:] + off)) * q['z'] + q['d'] * d_
     for i in range(8): b.cap('head', o[i], o[i + 1], r * (1 - .40 * abs(i - 4) / 4), r * (1 - .40 * abs(i - 3) / 4), k)
 lid((0, 1, 2, 3, 4), .30, .0140, .002, .014); lid((0, 7, 6, 5, 4), -.26, .0075, -.003, .010)
-MX, MY = [0, .018, .040, .066, .095, .130], [-.068, -.077, -.088, -.098, -.107, -.116]; lipy = lambda x_: np.interp(np.abs(x_), MX, MY)
+MX, MY = [0, .018, .040, .066, .095, .130], [-.068, -.080, -.094, -.110, -.126, -.142]; lipy = lambda x_: np.interp(np.abs(x_), MX, MY)
 for x_ in np.linspace(.004, .080, 9): b.cut('jaw', h(x_, lipy(x_), .215), V(.0066, .0032, .140) * H, .006 * H, rot(3, 0, np.degrees(np.arctan2(lipy(x_ + .004) - lipy(max(x_ - .004, 0)), .008))))
 K.my = lambda P: K.hc[1] + H * lipy(P[:, 0] / H); K.mz = (.10, .36)
 b.ell('head', h(0, .002, .352), V(.0480, .0330, .0240) * H, .008 * H, rot(-14)); b.cut('head', h(.0205, -.002, .377), V(.0100, .0080, .0140) * H, .005 * H, rot(0, 26, -26)); b.cut('head', h(0, -.040, .368), V(.0022, .024, .016) * H, .006 * H)      # broad black nose, nostrils, the split of the lip
-ER = rot(-8, 24, -26); b.ell('head', h(.136, .138, -.092), V(.054, .060, .034) * H, .018 * H, ER); b.cut('head', h(.147, .147, -.058), V(.034, .038, .026) * H, .010 * H, ER)                          # small round ears
+ER = rot(-8, 24, -26); b.ell('head', h(.140, .160, -.086), V(.062, .070, .034) * H, .018 * H, ER); b.cut('head', h(.151, .171, -.050), V(.040, .046, .026) * H, .010 * H, ER)                          # small round ears
 K.nline = catmull([V(0, .97, .34), NK[0], NK[1], HC], 60); K.bline = catmull([NK[0], V(0, .95, .10), V(0, .92, -.45), TAIL[0]], 60)
 K.freeze()
 from eyes import alive
@@ -178,7 +178,7 @@ def floe(p, n, w, l_, th, lift, roll, bone, k, turn=0.):
     q_ = np.array([p + s_ * sg * x_ * w * (.80 if two else .97) + al * y_ * l_ * (.66 if two else .98) for x_, y_ in clip(S2, K.r.uniform(.56, .80), rj(.7))]); pillow(q_ + up * (.86 if two else .44) * th, up, .020 * (w / .3) ** .5, bone)
     return p, up, al, s_
 AX = lambda z: V(0, np.interp(z, [-.7, -.3, .1, .5], [.92, .92, .93, .95]), z)
-EY = K.dec[0]; SCAR = catmull([h(*q) for q in ((.030, .165, .040), (.052, .112, .098), (.084, .046, .135), (.112, -.018, .108), (.134, -.066, .070), (.146, -.105, .020))], 60); SK_ = cKDTree(SCAR)
+EY = K.dec[0]; SCAR = catmull([h(*q) for q in ((.022, .176, .000), (.038, .148, .050), (.060, .112, .092), (.080, .080, .112))], 60); SK_ = cKDTree(SCAR)
 # ================= THE COAT: the skin of a bear, broken into floes
 def surf(s_, lo, hi):
     v, f = polygonise(K.base, lo, hi, s_); v, f = v.astype(float), f.astype(np.int64); n = grads(K.base, v); g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f[:, ::-1] if (g * n[f].mean(1)).sum() < 0 else f; return v, f, n
@@ -187,7 +187,7 @@ def size_(p):
     """Big floes on the back and the shoulders, small ones where he moves."""
     leg = p[1] < .62; z = p[2]; s_ = np.interp(z, [-1., -.6, -.1, .3, .62, .8], [.105, .150, .190, .230, .150, .110]); return np.interp(p[1], [0, .12, .30, .62, .75], [.060, .070, .100, .135, 1.]) if p[1] < .62 else s_ * np.interp(p[1], [.62, .9], [.85, 1.])
 SEED, SB, SFINE = [], [], []
-for q in ((0, .115, -.040), (.062, .100, .070), (-.062, .100, .070), (.085, .110, -.125), (-.085, .110, -.125), (0, .060, .205), (.060, -.030, .255), (-.060, -.030, .255), (.120, -.045, .055), (-.120, -.045, .055), (.150, .040, -.030), (-.150, .040, -.030), (0, -.150, .215), (.070, -.150, .080), (-.070, -.150, .080), (0, -.160, -.02)): SEED.append(h(*q)); SB.append('jaw' if q[1] < -.12 else 'head'); SFINE.append(True)
+for q in ((0, .115, -.040), (.085, .110, -.125), (-.085, .110, -.125), (0, .010, .250), (.120, -.040, .030), (-.120, -.040, .030), (0, -.150, .200), (0, -.165, .0)): SEED.append(h(*q)); SB.append('jaw' if q[1] < -.12 else 'head'); SFINE.append(True)
 SEED = [HD[0][np.argmin(np.linalg.norm(HD[0] - q, axis=1))] for q in SEED]; NHEAD = len(SEED); RS = [.05] * NHEAD
 for J, k_, tn, lg in ((FR[3], 1.24, -13, 1.), (BK[3], 1.08, -10, 1.22)):                                                                          # one small floe for every toe, one for the back of the foot
     c_ = V(J[0], .064 * k_, J[2] + .045 * lg); R_t = rot(0, tn)
@@ -207,7 +207,7 @@ for lo_, hi_, tries in ((1.45, 1.75, 400), (.85, 1.15, 3000)):                  
 SEED = np.array(SEED); RS = np.array(RS); WP = .30; BN = [q[0] for q in b.bones]; SIDE_ = np.array([[({q: i for i, q in enumerate(BN)})[(q[:-1] + c) if q[-1] in 'LR' and q[:-1] + 'R' in BN else q] for c in 'LR'] for q in BN]); SW = skin(K.base, SEED, len(BN), SIDE_); SB += [BN[int(np.argmax(w))] for w in SW[NHEAD:]]; ST_ = cKDTree(SEED)
 def lead(P):
     """Half width of the water between two floes: tight joints in front, wide open leads behind and round the big hole."""
-    w = noise3(P, 2.4, 2); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; big = smooth(1.55, .80, np.linalg.norm((A - LC) / (LR * V(1, .95, .85)), axis=1)); z = P[:, 2]; hd = np.linalg.norm(P - HC, axis=1); tr_ = smooth(.55, .75, P[:, 1]); base = .0070 + (.012 + .026 * tr_) * smooth(.42, .68, w) + .016 * tr_ * smooth(.0, -.8, z); base = lerp(base, .0052, smooth(.42, .28, hd)); return base + .15 * big ** 1.5 * (hd > .5)
+    w = noise3(P, 2.4, 2); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; big = smooth(1.55, .80, np.linalg.norm((A - LC) / (LR * V(1, .95, .85)), axis=1)); z = P[:, 2]; hd = np.linalg.norm(P - HC, axis=1); tr_ = smooth(.55, .75, P[:, 1]); base = .0070 + (.012 + .026 * tr_) * smooth(.42, .68, w) + .016 * tr_ * smooth(.0, -.8, z); base = lerp(base, .0040, smooth(.42, .28, hd)); return base + .15 * big ** 1.5 * (hd > .5)
 def cellf(P, i, nn=14):
     """Signed distance to the border of floe i, straight like broken ice."""
     d, j = ST_.query(SEED[i], k=nn + 12); q = np.full(len(P), 9.)
@@ -216,7 +216,7 @@ def cellf(P, i, nn=14):
     return q
 def holes(P):
     """Openings that belong to the face: eyes, nose, mouth, the healed crack."""
-    A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d = A - EY['o']; u, v = d @ EY['u'] / EY['z'], d @ EY['v'] / EY['z']; q = (np.hypot(u / 1.14, (v + .09 - .06 * u) / .78) - 1) * EY['z'] * .85; q = np.where(np.abs(d @ EY['d']) > .09, 9., q); m = K.hp(P); x, y, z = np.abs(m[:, 0]), m[:, 1], m[:, 2]; no = (np.linalg.norm((np.c_[x, y, z] - V(0, .002, .360)) / V(.058, .042, .046), axis=1) - 1) * .045; mo = np.where(z > .085, np.abs(y - lipy(x)) - .0085, 9.); s_, _ = SK_.query(P); return np.minimum(np.minimum(q, no), np.minimum(mo, np.where(P[:, 0] > 0, s_ - .0125, 9.)))
+    A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d = A - EY['o']; u, v = d @ EY['u'] / EY['z'], d @ EY['v'] / EY['z']; q = (np.hypot(u / 1.14, (v + .09 - .06 * u) / .78) - 1) * EY['z'] * .85; q = np.where(np.abs(d @ EY['d']) > .09, 9., q); m = K.hp(P); x, y, z = np.abs(m[:, 0]), m[:, 1], m[:, 2]; no = (np.linalg.norm((np.c_[x, y, z] - V(0, .002, .360)) / V(.058, .042, .046), axis=1) - 1) * .045; mo = np.where(z > .085, np.abs(y - lipy(x)) - .0050, 9.); s_, _ = SK_.query(P); q = np.minimum(q, (np.linalg.norm((np.c_[x, y, z] - V(.140, .180, -.086)) / V(.072, .066, .052), axis=1) - 1) * .05); return np.minimum(np.minimum(q, no), np.minimum(mo, np.where(P[:, 0] > 0, s_ - .0125, 9.)))
 def FSF(p): return np.where(np.linalg.norm(p - HC, axis=1) < .36, .017, np.where(p[:, 1] < .60, .027, .036))
 def FFL(p, n_):
     nk = smooth(.45, .75, p[:, 2])[:, None]; leg = smooth(.62, .45, p[:, 1])[:, None]; f_ = np.c_[p[:, 0] * .3, np.full(len(p), -.25), np.full(len(p), -1.)] * (1 - leg) + np.c_[p[:, 0] * 0, np.full(len(p), -1.), np.full(len(p), -.15)] * leg; r_ = (p - h(0, -.03, .42)) * V(1.2, .8, 1.); return unit3(f_ * (1 - nk) + r_ / (np.linalg.norm(r_, axis=1, keepdims=True) + 1e-6) * nk)
@@ -227,7 +227,7 @@ def one_floe(i):
     if not len(T_): return
     us, inv = np.unique(T_, return_inverse=True); T_ = inv.reshape(-1, 3); P, N = V_[us], N_[us]; q = cellf(P, i) - lead(P)
     if fine: q = np.minimum(q, holes(P))
-    q = np.where((N @ N[np.argmin(np.linalg.norm(P - c0, axis=1))] < (-.25 if not fine else -.6)), -.02, q); q[np.abs(q) < 1e-5] = 1e-5; ins = q > 0
+    q = np.where((N @ N[np.argmin(np.linalg.norm(P - c0, axis=1))] < (-.6 if fine or c0[1] < .17 else -.25)), -.02, q); q[np.abs(q) < 1e-5] = 1e-5; ins = q > 0
     if ins.sum() < 3: return
     pts, nor, qv, em, tr, seg = list(P), list(N), list(q), {}, [], []
     def ed(a, c_):
@@ -254,12 +254,12 @@ print('floes', len(FL_INFO), 'free', NORB[0], 'triangles', sum(len(np.concatenat
 TF = {}
 def tuft(p, d, n, L_, w, bn, up=.05):
     """A small three-sided lock of fur."""
-    d = unit(np.asarray(d, float)); n = unit(n - d * (n @ d)); q = np.cross(d, n); c1 = p + d * L_ * .50 + n * L_ * up; tp = p + d * L_ - V(0, .16 * L_, 0) * (n[1] < .8) + n * L_ * up * .6; v = [p - q * w, p + n * w * .55, p + q * w, c1 - q * w * .72, c1 + n * w * .42, c1 + q * w * .72, tp]; a = TF.setdefault(bn, [[], [], 0]); a[0] += v; a[1] += [[x_ + a[2] for x_ in t] for t in ((0, 3, 1), (1, 3, 4), (1, 4, 2), (2, 4, 5), (3, 6, 4), (4, 6, 5), (0, 5, 3), (0, 2, 5), (3, 5, 6))]; a[2] += 7
+    d = unit(np.asarray(d, float)); n = unit(n - d * (n @ d)); q = np.cross(d, n); c1 = p + d * L_ * .50 + n * L_ * up; tp = p + d * L_ - V(0, .16 * L_, 0) * (n[1] < .8) + n * L_ * up * .6; v = [p - q * w, p + n * w * .24, p + q * w, c1 - q * w * .72, c1 + n * w * .20, c1 + q * w * .72, tp]; a = TF.setdefault(bn, [[], [], 0]); a[0] += v; a[1] += [[x_ + a[2] for x_ in t] for t in ((0, 3, 1), (1, 3, 4), (1, 4, 2), (2, 4, 5), (3, 6, 4), (4, 6, 5), (0, 5, 3), (0, 2, 5), (3, 5, 6))]; a[2] += 7; SOFTV.append(np.c_[np.array(v), np.full(7, .97)])
 for bn, o_, m, R_, hi, E_, fine in FL_INFO:                                                                                                    # his fur hangs over the back edge of the floes, into the water
     if fine or R_ < .045: continue
     fd = FFL(o_[None], m[None])[0]; s_ = (E_ - o_) @ fd; pass
     lee = np.flatnonzero((s_ > .15 * R_) & (E_[:, 1] > .13))
-    for j in lee[np.linspace(0, len(lee) - 1, min(len(lee), int(8 + R_ * 130))).astype(int)] if len(lee) else (): d_ = unit(fd + unit(E_[j] - o_) * .35 + rj(.16) * np.cross(m, fd)); g_, n_ = K.hit(E_[j] - m * .08, m, .3) if True else (0, 0); n_ = n_ if n_ @ m > .2 else m; tuft(E_[j] - d_ * .034 - m * .003, d_, unit(n_ + m), (.040 + .20 * R_) * r.uniform(.75, 1.25), .013 + .040 * R_, bn, .02)
+    for j in lee[np.linspace(0, len(lee) - 1, min(len(lee), int(8 + R_ * 130))).astype(int)] if len(lee) else (): d_ = unit(fd + unit(E_[j] - o_) * .35 + rj(.16) * np.cross(m, fd)); g_, n_ = K.hit(E_[j] - m * .08, m, .3) if True else (0, 0); n_ = n_ if n_ @ m > .2 else m; tuft(E_[j] - d_ * .034 - m * .003, d_, unit(n_ + m), (.055 + .24 * R_) * r.uniform(.70, 1.30), .019 + .060 * R_, bn, .03)
 for bn, (v, f, _) in TF.items():
     v, f = np.array(v), np.array(f); g = np.cross(v[f[0, 1]] - v[f[0, 0]], v[f[0, 2]] - v[f[0, 0]]); f = f if g @ (v[1] - (v[0] + v[2]) / 2) > 0 else f[:, ::-1]; add(v, f, np.tile([.05, .0, .05, .55, .5, .55, .99], len(v) // 7), np.tile([.1, .5, .9, .1, .5, .9, .5], len(v) // 7), 'hair', bn)
 print('tufts', sum(q[2] for q in TF.values()) // 7)
@@ -276,8 +276,8 @@ for j in r.permutation(len(BD[0])):                                             
 print('crumbs', nc)
 # ================= the pressure ridge: the biggest slabs stand up on the shoulders, loose, each on its own water
 def ridge(i, p, n, w, l_, th, lift, roll, k, turn, par): nb_ = f'orb{20 + i}'; B(nb_, par, V(*p)); floe(V(*p), n, w, l_, th, lift, roll, nb_, k, turn)
-for i, (p, n, w, l_, th, lift, roll, k, turn, par) in enumerate((((.310, 1.190, .360), (.66, .75, .10), .50, .74, .100, 30, -8, 3, 10, 'chest'), ((-.290, 1.200, .380), (-.62, .78, .10), .46, .60, .095, 36, 10, 2, -14, 'chest'), ((-.030, 1.400, .330), (-.1, 1, .10), .46, .78, .095, 40, 5, 0, -6, 'chest'), ((.455, .980, .350), (1, .20, .05), .36, .46, .080, 22, 8, 1, 0, 'chest'), ((-.450, 1.000, .350), (-1, .25, .05), .38, .52, .080, 24, -6, 0, 0, 'chest'),
-    ((.190, 1.330, .020), (.45, .90, .0), .30, .36, .065, 26, 9, 2, 16, 'spine'), ((-.200, 1.330, -.060), (-.45, .90, .0), .26, .30, .055, 28, -9, 1, -12, 'spine'), ((.060, 1.280, -.330), (.1, 1, .0), .20, .22, .045, 18, 6, 3, 0, 'spine'))): ridge(i, p, n, w, l_, th, lift, roll, k, turn, par)
+for i, (p, n, w, l_, th, lift, roll, k, turn, par) in enumerate((((.300, 1.200, .330), (.60, .80, .10), .42, .66, .150, 50, -8, 3, 10, 'chest'), ((-.290, 1.200, .350), (-.60, .80, .10), .40, .56, .140, 54, 10, 2, -14, 'chest'), ((-.030, 1.400, .330), (-.1, 1, .10), .44, .78, .145, 46, 5, 0, -6, 'chest'),
+    ((.190, 1.330, .020), (.45, .90, .0), .28, .36, .100, 40, 9, 2, 16, 'spine'), ((-.200, 1.330, -.060), (-.45, .90, .0), .25, .30, .085, 42, -9, 1, -12, 'spine'), ((.060, 1.280, -.330), (.1, 1, .0), .20, .22, .070, 30, 6, 3, 0, 'spine'))): ridge(i, p, n, w, l_, th, lift, roll, k, turn, par)
 for i, (p, s_) in enumerate((((.16, 1.33, -.62), .125), ((-.17, 1.38, -.80), .100), ((.05, 1.47, -.98), .082), ((.27, 1.22, -1.02), .070), ((-.10, 1.30, -1.20), .060), ((.12, 1.55, -1.30), .046), ((.02, 1.42, -1.50), .034))):                                   # the last ones have drifted loose
     nb_ = f'orb{40 + i}'; B(nb_, 'hips', V(*p)); up = unit(V(rj(.35), 1, rj(.35))); X_1 = unit(np.cross(up, V(0, 0, 1))); Z_1 = np.cross(X_1, up); m = 6; a = np.arange(m) / m * 6.283 + r.uniform(0, 1); rr = s_ * r.uniform(.75, 1.15, m); O_ = np.array([V(*p) + (X_1 * np.cos(a[j]) * .85 + Z_1 * np.sin(a[j]) * 1.15) * rr[j] for j in range(m)]); slab_(O_, up, -.30 * s_, .22 * s_, nb_, lambda q: .5); pillow(O_ * .92 + V(*p) * .08 + up * .23 * s_, up, .022 * (s_ / .1), nb_)
 # ================= HIS POWER: the plates of his coat are already in the air, an arc of shards that opens from the shoulders
@@ -331,18 +331,20 @@ def crystal(p, d, L_, w, pal_, bone, seg=5):
 jo = rimring(GAP)[0]; jc = jo.mean(0); jd = unit(V(1, 0, 0) * np.sin(np.radians(GAP)) + CU * np.cos(np.radians(GAP))); jt = np.cross(CF, jd)
 for i in range(22):                                                                                                                  # the join: new clear ice that has grown across the break
     a = i * 2.4; r = .074 + rj(.014); q = jc + (jd * np.cos(a) + CF * np.sin(a)) * r + jt * rj(.040); crystal(q - (q - jc) * .5, unit(q - jc) + jt * rj(.8), K.r.uniform(.050, .080), K.r.uniform(.014, .022), 'join', 'chest')
-for i in range(9): a = lerp(-1.1, 1.1, i / 8); q = jc + (jd * np.cos(a) + CF * np.sin(a)) * .070 + jt * rj(.014); d = jd * np.cos(a) + CF * np.sin(a); hank(q, d + V(0, -.55, 0) + jt * rj(.3), unit(jt * rj(1.) + d * .2 + V(0, .3, .5)), K.r.uniform(.13, .19), .019, 'chest', 'hair', .12, i * 2., .04, .75, .55, False, 7, soft=0.)      # and the tuft of fur caught in it
+for i in range(9): a = lerp(-1.1, 1.1, i / 8); q = jc + (jd * np.cos(a) + CF * np.sin(a)) * .070 + jt * rj(.014); d = jd * np.cos(a) + CF * np.sin(a); hank(q, d + V(0, -.55, 0) + jt * rj(.3), unit(jt * rj(1.) + d * .2 + V(0, .3, .5)), K.r.uniform(.11, .16), .027, 'chest', 'hair', .12, i * 2., .06, .75, .30, False, 7, soft=.8)      # and the tuft of fur caught in it
 for i in range(3, 57):                                                                                                                         # the scar: the crack in the floe of his brow, healed with the same bright ice as the join
-    o = SCAR[i]; dn = unit(V(.62, .10 if i < 24 else -.05, .72))
+    o = SCAR[i]; dn = unit(V(.40, .72, .56))
     if np.hypot((o - EY['o']) @ EY['u'] / EY['z'] / 1.15, (o - EY['o']) @ EY['v'] / EY['z'] / .72) < 1.: continue
     p, n = K.hit(o - dn * .09, dn, .25); w = .0125 * np.sin(np.pi * np.clip(i / 60, .1, .9)) ** .5
     for q in (0, 1): crystal(p - n * .004 + V(rj(.004), rj(.004), 0), n + V(rj(.6), rj(.6), 0), K.r.uniform(.012, .024), w * K.r.uniform(.7, 1.2), 'join', 'head', 4)
 # ================= long hair, only at the throat and behind the forelegs
-for r_, (t, L_, w) in enumerate(((.50, .21, .030), (.64, .19, .027))):                                                                # only the throat; cheeks and neck stay smooth
+for r_, (t, L_, w) in enumerate(((.50, .21, .030), (.64, .19, .027))):                                                                # the throat
     for i in range(9):
         a = lerp(2.05, np.pi, (i + .5 * (r_ % 2)) / 8.5)
         if a > np.pi: continue
         p, T, n = K.aim(K.nline, t, a, .8); mir = np.sin(a) > .05; hank(p, -T + V(0, -.55, 0) + n * .10, n, L_ * np.interp(a, [2.0, 3.14], [.75, 1.15]) * K.r.uniform(.90, 1.10), w, 'neck', 'hair', .05, a * 5 + r_, .06, .55, .26, mir, 6)
+for r_, (t, L_) in enumerate(((.90, .17), (.76, .20))):                                                                                    # and a ruff behind the cheeks: he is a bear, not a turtle
+    for i in range(6): a = lerp(.95, 2.05, (i + .5 * r_) / 6); p, T, n = K.aim(K.nline, t, a, .8); hank(p + n * .012, -T + V(0, -.35, 0) + n * .22, n, L_ * K.r.uniform(.85, 1.15), .031, 'neck', 'hair', .05, i * 2. + r_, .07, .45, .22, True, 6)
 for i in range(7): z = lerp(.245, .020, i / 6); p, n = K.hit(h(0, -.10, z), V(.42, -1, 0), .4); hank(p, V(.10, -.8, -.55), n, .060 + .008 * i, .017, 'jaw', 'breath' if i < 4 else 'hair', .05, i, .06, .6, .36, True, 6)       # his breath has frozen in the beard
 for r_, (a0, a1, t, L_, arc_) in enumerate(((0, 1, .80, .19, 1.0), (1, 2, .02, .19, 1.2), (1, 2, .30, .18, 1.3), (1, 2, .58, .16, 1.5), (1, 2, .86, .12, 1.8))):          # behind the forelegs: long, and still frozen from the swim
     for i in range(9): a = np.pi + lerp(-arc_, arc_, (i + .5 * (r_ % 2)) / 8.5) + rj(.05); p, n = K.hit(lerp(FR[a0], FR[a1], t) + V(0, rj(.014), 0), V(np.sin(a), 0, np.cos(a)), .4); hank(p, V(np.sin(a) * .25, -1, np.cos(a) * .45), n, min(L_ * K.r.uniform(.82, 1.15) * np.interp(abs(a - np.pi), [0, arc_], [1.1, .7]), p[1] - .02), .030 - .002 * r_, 'faR' if a0 == 0 else 'fbR', 'hair' if r_ < 3 else 'wet', .05, i * 1.4 + r_, .04, .8, .24, True, 6)
@@ -361,7 +363,7 @@ def paint(s, P, N):
     ro, hm = np.full(n, .20), .003 * (sw - .5)
     d_ = A - EY['o']; u, v_ = d_ @ EY['u'] / EY['z'], d_ @ EY['v'] / EY['z']; near = (np.linalg.norm(d_, axis=1) < EY['z'] * 2.6) & hd; so = smooth(1.36, .96, np.hypot(u / 1.08, v_ + .08)) * near; c = mix(c, X_('#0b4052'), so); em = em * (1 - so)[:, None]; lp = smooth(.30, .10, np.abs(np.hypot(u / 1.20, (v_ + .05 - .1 * u) / .72) - 1.02)) * near; c = mix(c, X_('#1b7d8c'), lp * .55); ro = lerp(ro, .55, so)
     no = smooth(1.10, 1.0, np.linalg.norm((np.c_[x, y, z] - V(0, .000, .356)) / V(.0530, .0375, .0360), axis=1)) * hd; c = mix(c, X_('#0a1c28'), no); c = mix(c, X_('#5fb9c4'), no * smooth(.35, .95, N[:, 1]) * .55); hm = hm * (1 - no) + no * .0012 * noise3(P, 160., 2); ro = lerp(ro, .36, no); em = em * (1 - no)[:, None]
-    er = hd * smooth(1.05, .75, np.linalg.norm((np.c_[x, y, z] - V(.145, .144, -.068)) / V(.034, .038, .026), axis=1)) * smooth(-.2, .2, N[:, 2]); ea = hd * smooth(1.25, 1.10, np.linalg.norm((np.c_[x, y, z] - V(.136, .150, -.092)) / V(.062, .062, .050), axis=1)); c = mix(c, furcol(P, N), ea); em = em * (1 - ea)[:, None]; ro = lerp(ro, .75, ea); c = mix(c, X_('#0b4a5c'), er); em = em * (1 - er)[:, None]; return c, hm, ro, em
+    er = hd * smooth(1.05, .75, np.linalg.norm((np.c_[x, y, z] - V(.150, .168, -.060)) / V(.040, .046, .027), axis=1)) * smooth(-.2, .2, N[:, 2]); ea = hd * smooth(1.25, 1.10, np.linalg.norm((np.c_[x, y, z] - V(.140, .174, -.086)) / V(.074, .070, .050), axis=1)); c = mix(c, furcol(P, N), ea); em = em * (1 - ea)[:, None]; ro = lerp(ro, .75, ea); c = mix(c, X_('#0b4a5c'), er); em = em * (1 - er)[:, None]; return c, hm, ro, em
 K.coat('#f6f9ff', '#f6f9ff', '#6fa3bd')
 # ================= pose: head low, one heavy forepaw put down in front of him, eyes on you
 def step(J, n, dz, dy=0.):
@@ -376,4 +378,4 @@ def water(A, N, q, P):
 K.parts = [q for q in K.parts if q[2] != 'perch']          # picture floors stay empty: the ice that answers on the ground is drawn by the game (js/combat/fx/bring.js)
 from wonder import wonder
 wonder(K, sky='sea', window=[water], colors=['#02141e', '#0b5566', '#6ff0e4'], trace='ripples', power=(0, .98, -.10), reach=.85)
-K.save(tris=24000, head_tex=1.)
+K.save(tris=17000, head_tex=1.)

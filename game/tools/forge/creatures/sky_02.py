@@ -224,4 +224,6 @@ K.shade = (.70, .78, 1.)
 K.lift = .10; K.pose = dict(spine=[.02, 0, 0], neck=[0, .08, .03], head=[.06, .12, .08], tail0=[0, 0, 0]); K.alive = .05; 
 from wonder import wonder
 wonder(K, ends=[(f'hour{i}', .80 - .14 * i) for i in range(5)] + [(f'hour{i}', .34, -.04) for i in range(5)] + [('even', .84), air.fade], into='light', flow=['even'], trace='light', colors=['#5a3fd0', '#dcebff', '#fffaf0'], power='ring3', reach=.36)
+from solid import solid
+solid(K)
 K.save(tris=46000)

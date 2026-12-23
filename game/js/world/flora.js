@@ -1,5 +1,6 @@
 // All plants, trees, rocks and small life of the world. Called by world.js: `new Flora(game, world)`, `init()`, `update(dt)`.
 // For other systems: nodes(pos, r) = things to pick, fell or break nearby; take(node) = one go at it, returns { item, n, left };
+// clearing(pos, r) = grass and low plants sink around a fight, clearing(null) = they rise again;
 // garden(id, items) = plants for a village or a camp, planting(kinds, x, z, R) = one round bed for it; press(pos, r, k) = a heavy foot;
 // clear(x, z, r) = empty ground for building; restore(x, z, r) = let it grow back; prewarm(pos) = plant everything around a place at once.
 import * as THREE from 'three';
@@ -120,8 +121,13 @@ async loadAround(pos, max = 5000) { if (!this.ok) return; const t = performance.
     if (!this.ok) return; const F = this.feet || (this.feet = Array.from({ length: 8 }, () => ({ x: 0, y: 0, z: 0, r: 0, k: 0, t: 99 }))); let f = null; for (const q of F) if (q.t < 8 && Math.hypot(q.x - pos.x, q.z - pos.z) < radius * 0.6) f = q; if (!f) for (const q of F) if (!f || q.t > f.t) f = q; f.x = pos.x; f.y = pos.y; f.z = pos.z; f.r = radius; f.k = Math.min(1, k); f.t = 0;
     if (radius > 0.75) { const s = U.uShake.value, v = Math.min(1, (radius - 0.5) * 0.7) * k * (this.g.settings?.v?.reducedMotion ? 0.3 : 1); if (v >= U.uShakeK.value * 0.7) { s.set(pos.x, pos.y, pos.z, 6 + radius * 9); U.uShakeK.value = Math.max(v, U.uShakeK.value); } }
   }
-  prints(dt) { const F = this.feet; U.uShakeK.value *= Math.exp(-2.6 * dt); if (!F) return; const A = U.uFeet.value, K = U.uFeetK.value; let n = 0; for (let i = 0; i < 8; i++) { const f = F[i]; f.t += dt; const hold = 1.2 + 2 * f.k, k = f.t < hold + 5 ? f.k * smooth(0, 0.12, f.t) * (1 - smooth(hold, hold + 5, f.t)) : 0; if (k <= 0.01 && f.t > 0.2) continue; A[n].set(f.x, f.y, f.z, f.r); K[n++] = k; } U.uFeetN.value = n; }
+  /** A fight: inside this circle grass and low plants sink to the ankle, softly; trees and things to gather stay. Call it every frame with the place of the fight, and with null at the end. */
+  clearing(pos, radius = 6) { const m = this.mow || (this.mow = { x: 0, y: -999, z: 0, r: 6, k: 0, t: 9 }); if (!pos) { m.t = 9; return; } if (m.k < 0.02) m.r = radius; m.x = pos.x; m.y = pos.y; m.z = pos.z; m.want = clamp(radius, 1, 24); m.t = 0; }
+  mowing(dt) { const m = this.mow; if (!m) return; m.t += dt; const on = m.t < 0.6; m.k = clamp(m.k + (on ? dt / 0.4 : -dt / 2)); if (on) m.r = damp(m.r, m.want, 3, dt); U.uMowK.value = m.k * m.k * (3 - 2 * m.k); U.uMow.value.set(m.x, m.y, m.z, m.r); }
+  prints(dt) { this.mowing(dt); const F = this.feet; U.uShakeK.value *= Math.exp(-2.6 * dt); if (!F) return; const A = U.uFeet.value, K = U.uFeetK.value; let n = 0; for (let i = 0; i < 8; i++) { const f = F[i]; f.t += dt; const hold = 1.2 + 2 * f.k, k = f.t < hold + 5 ? f.k * smooth(0, 0.12, f.t) * (1 - smooth(hold, hold + 5, f.t)) : 0; if (k <= 0.01 && f.t > 0.2) continue; A[n].set(f.x, f.y, f.z, f.r); K[n++] = k; } U.uFeetN.value = n; }
 
+  /** The middle of the meadow: the eye, but the player when the camera stands far away from them (riding a giant, group pictures). */
+  meadow() { const m = this.mid || (this.mid = new THREE.Vector3()), p = this.g.player?.pos; m.copy(this.eye); if (p) { const d = Math.hypot(p.x - m.x, p.z - m.z); if (d > 9 && d < 110 && Math.abs(p.y - m.y) < 80) m.lerp(p, smooth(9, 24, d)); } return m; }
   sky(dt) { // wind, night, sun and who is walking through the grass
     this.prints(dt);
     const g = this.g, w = this.world, G = this.gfx, calm = g.settings?.v?.reducedMotion ? 0.35 : 1, sun = w.sun; const p = g.player?.pos; const live = G && G.uTime.value > 0; let target = 0.7; if (live && G.uWind.value) { const v = G.uWind.value; const l = Math.hypot(v.x, v.z ?? v.y); target = clamp(v.y !== undefined && v.z !== undefined ? v.y * 1.5 : 0.7, 0.25, 2.6); if (l > 0.01) { U.uWind.value.x = v.x / l; U.uWind.value.y = v.z / l; } } else { const k = { storm: 2.2, blizzard: 2.4, sandstorm: 2.4, rain: 1.2, mist: 0.4, cloudy: 0.95 }[w.weather]; target = k ?? 0.7; }
@@ -134,7 +140,7 @@ async loadAround(pos, max = 5000) { if (!this.ok) return; const t = performance.
     if (!this.ok) return; const t0 = performance.now(), g = this.g, cam = g.camera; this.frame++; this.eye.setFromMatrixPosition(cam.matrixWorld); cam.getWorldDirection(this.look); U.uEye.value.copy(this.eye);
     const jump = this.lastSeen ? this.eye.distanceTo(this.lastSeen) : 1e9; (this.lastSeen || (this.lastSeen = new THREE.Vector3())).copy(this.eye); const first = jump > 120, ms = first ? 260 : this.need?.length > 40 ? 5 : 2.2; if (this.site.xtra && !this.xtra) { this.xtra = true; this.cells.clear(); this.need = null; this.place.patches?.clear(); this.place.bedM?.clear(); this.grass.clear(); } this.sky(dt); this.watchGround(dt); this.stream(ms, first); if (first) this.lists(); if (this.jobs.length) { const t = performance.now(); while (this.work() && performance.now() - t < (first ? 60 : 1.5)); }
     if (this.shadeT > 0 && (this.shadeT -= dt) <= 0 && this.shade.update(this.eye, this.layer)) this.shadeT = 0.05; // one square after the other
-    this.grass.update(this.eye, this.layer, first ? 200 : 1.6); this.harvest.update(dt); if (this.dirty || this.eye.distanceToSquared(this.lastEye) > 5 || this.look.dot(this.lastLook) < 0.9945) this.lists();
+    this.grass.update(this.meadow(), this.layer, first ? 200 : 1.6); this.harvest.update(dt); if (this.dirty || this.eye.distanceToSquared(this.lastEye) > 5 || this.look.dot(this.lastLook) < 0.9945) this.lists();
     this.colT = (this.colT || 0) - dt; const p = g.player?.pos; if (p && this.colT <= 0) { this.colT = 0.25; this.solids(p); } this.life.update(dt); this.magic.update(dt, p); this.giants.update(dt); this.stats.grass = this.grass.count; const t = performance.now() - t0; this.stats.ms = lerp(this.stats.ms, t, 0.05); this.stats.peak = Math.max((this.stats.peak || 0) * 0.995, first ? 0 : t);
   }
   /** Notices when the ground was levelled for a building and plants around it again. */

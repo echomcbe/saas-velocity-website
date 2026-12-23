@@ -1,7 +1,7 @@
 """WATER 2, STAGE 1. ORCALF, the calf that will be Orcasabre. Tools come from water_02.py and water_01.py, the body is its own.
 
 Power: its back fin is a tongue of clear water, still too soft to stand, and one small calf of light sleeps in it.
-ONE IDEA: it roars with its whole body and what comes out is a squeak; the fin has flopped over from the effort.
+ONE IDEA: it roars with its whole body and what comes out is one bubble; the fin has flopped over from the effort.
 THE MARK that goes through all three stages: clear water with calves of light in it. Here one, at stage 2 seven, at stage 3 thirty in the great wave.
 WHAT IS STILL A CHILD: a ball of a body, the head is half of it, big round eyes, two mitten paddles, apricot where the grown one is white (newborn orcas are).
 RING: the pale girdle of foam behind the paddles, not closed yet. SHAPE MOTIF: the breaking edge, here only a soft curl. OUTLINE: a bean that shouts.
@@ -32,14 +32,14 @@ b.ell('head', V(0, .900, .400), (.235, .160, .230), .12); b.ell('head', V(.170, 
 b.ell('body1', V(0, 1.105, -.03), (.055, .060, .150), .10)      # the seat of the fin
 exec(use('water_02', 'def paddle', "K.pair('pfa'")); K.pair('pfa', 'body0', V(.270, .640, .200)); K.pair('pfb', 'pfa', V(.440, .545, .150)); K.pair('fla', 'body4', V(.020, .748, -.960))
 paddle('pf', 'body0', [(.225, .665, .215), (.370, .585, .200), (.500, .520, .140), (.610, .470, .030)], [.085, .112, .100, .030], (.42, .80, .10), .34, ['pfa', 'pfb'])
-K.nz = .4; K.nos = []; K.mouth(-.150, .100, .47, .0062, .215, 5.); b.cap('jaw', V(0, .610, .47), V(0, .600, .28), .150, .160, .10)
+K.nz = .4; K.nos = []; K.mouth(-.150, .100, .47, .0045, .42, 6.); b.cap('jaw', V(0, .610, .47), V(0, .600, .28), .150, .160, .10)
 LK = unit(V(.74, .04, .67)); AT = K.drop(b.arrays(), V(.290, .800, .535)[None], LK)[0]; b.ell('head', AT - LK * .086, np.array([.118, .118, .118]), .020)
 EYES['pup'] = [(-1.00, -.12), (-.74, .44), (-.22, .74), (.38, .76), (.86, .42), (1.02, -.08), (.66, -.60), (.04, -.80), (-.62, -.62)]
-K.look('pup', at=tuple((AT - K.hc) / H), look=tuple(LK), size=.146, top='#1a78a8', low='#c8ffff', slit=.5, tall=.6, tilt=5, lid=0)
-E_ = K.dec[-1]; tp = E_['shape'][:int(np.argmax(E_['shape'][:, 0])) + 1]; tc = catmull(np.c_[tp, tp[:, 0] * 0], 17)[:, :2] + V(0, .10); tq = K.drop(b.arrays(), E_['o'] + (E_['u'] * tc[:, :1] + E_['v'] * tc[:, 1:]) * E_['z'], E_['d']); tr = np.interp(np.linspace(0, 1, 17), [0, .25, .6, 1], [.003, .0085, .0110, .004])
-for i in range(1, 16): b.cap('head', tq[i] - E_['d'] * tr[i] * .3, tq[i + 1] - E_['d'] * tr[i + 1] * .3, tr[i], tr[i + 1], .012)
+K.look('pup', at=tuple((AT - K.hc) / H), look=tuple(LK), size=.132, top='#1a78a8', low='#c8ffff', slit=.5, tall=.6, tilt=5, lid=0)
+E_ = K.dec[-1]; tp = E_['shape'][:int(np.argmax(E_['shape'][:, 0])) + 1]; tc = catmull(np.c_[tp, tp[:, 0] * 0], 17)[:, :2] + V(0, .10); tq = K.drop(b.arrays(), E_['o'] + (E_['u'] * tc[:, :1] + E_['v'] * tc[:, 1:]) * E_['z'], E_['d']); tr = np.interp(np.linspace(0, 1, 17), [0, .25, .6, 1], [.006, .0120, .0140, .006])
+for i in range(1, 16): b.cap('head', tq[i] - E_['d'] * tr[i] * .65, tq[i + 1] - E_['d'] * tr[i + 1] * .65, tr[i], tr[i + 1], .018)
 K.freeze()
-K.pal('tongue', ['#e98a86']); K.ball(V(0, .672, .575), .066, 'tongue', 'jaw', False, (1, .30, 1.3)); K.pal('maw', ['#5a1f30']); K.pals['maw']['fn'] = lambda t, u, P, N: (mix(X('#3a1020'), X('#8a3a48'), smooth(.02, .09, np.abs(P[:, 0]))), 0 * t, 0 * t + .5, 0 * P); K.ball(V(0, .690, .500), .100, 'maw', 'head', False, (1.75, .62, 1.0))      # tongue and a smooth throat
+K.pal('tongue', ['#e98a86'])
 # ================= clear water: the fin that flops, two little flukes
 WAT = []; WS = (512, 1024); BAND = dict(fin=(4, 250), fluke=(262, 508)); exec(use('water_01', 'def grid_', "B('veilR'"))
 def leaf(P, W, th, band, bones, n=30, m=25, mirror=False, side=V(0, 0, 1)):
@@ -54,6 +54,7 @@ exec(use('water_02', 'def calfmesh', "K.pal('calf'")); exec(use('water_02', "K.p
 k = 14; c_, d = FP[0][k], unit(FP[1][k] * .55 + V(0, .15, .8)); u_ = FP[3][k] if FP[3][k][1] > 0 else -FP[3][k]; x_ = unit(np.cross(u_, d)); M3 = np.stack([x_, np.cross(d, x_), d], 1); K.parts.append(((cv @ M3.T * .190 + c_, cf, np.c_[ct * .998 + 2 * K.T('calf'), cu]), 8, 'orb0', False)); PW = c_
 K.pal('drop', ['#d6d0ff']); K.pals['drop']['fn'] = lambda t, u, P, N: (mix(CYAN, WHITE, smooth(-.3, .5, N[:, 1])), 0 * t, 0 * t + .2, mix(CYAN, WHITE, smooth(-.4, .8, N[:, 1])) * .62)
 for o, r in ((V(.352, 1.255, -.186), .017), (V(.362, 1.190, -.190), .010)): K.ball(o, r, 'drop', 'finb', False, (1, 1.3, 1))
+for o, r in ((V(.004, .706, .796), .042), (V(.050, .772, .846), .019), (V(.012, .832, .872), .012)): K.ball(o, r, 'drop', 'jaw', False)      # the roar
 def waterimage():
     H_, W_ = WS; C_, AL, EM = np.zeros((H_, W_, 3)), np.zeros((H_, W_)), np.zeros((H_, W_, 3)); im = lambda a: (a.clip(0, 1) * 255 + .5).astype(np.uint8)
     for b_ in BAND:
@@ -88,7 +89,7 @@ def coat(A, N, q, P):
     tt = smooth(.34, .60, x); lc = mix(NAVY, ULTRA, smooth(.3, 1., tt)) * (1 + .3 * s1)[:, None]; lc = mix(lc, mix(ap, cream, .5), smooth(-.25, -.7, N[:, 1]) * .8); c = mix(c, lc, limb); em *= (1 - limb)[:, None]; bh = np.exp(-(((z - .330 - 3. * x * x) / .008) ** 2)) * smooth(.040, .026, x) * (y > .95); rel -= .005 * bh; c = mix(c, INK * .6, bh * .8)
     lb = smooth(.0125, .0085, np.abs(y - K.my(A) + .001)) * smooth(.42, .46, z); c = mix(c, INK, lb * .85); em *= (1 - lb)[:, None]; K.rel = rel; K.limb = limb; K.wetf = smooth(.3, .45, z) * smooth(.6, .3, v); K.cut = np.ones(n); K.em_ = em; return np.ones(n), c, 0.
 K.coat('#040a16', '#081a33', '#fff1da', 'slick', .05, relief=.06, tone=.0, bellyw=.5, mouthc='#a34a4e', rough=.42, marks=[coat])
-K.pose = dict(root=[-.34, 0, .05], body0=[-.06, .10, 0], head=[-.10, .12, .08], jaw=[.24, 0, 0], body2=[.14, -.12, 0], body3=[.26, -.20, 0], body4=[.30, -.22, .05], flaR=[0, 0, .10], flaL=[0, 0, -.06], pfaR=[-.05, -.15, .42], pfbR=[0, 0, .12], pfaL=[.0, .15, -.20], fin=[-.05, 0, -.04])
+K.pose = dict(root=[-.20, 0, .05], body0=[-.06, .10, 0], head=[-.08, .12, .08], body2=[.14, -.12, 0], body3=[.26, -.20, 0], body4=[.30, -.22, .05], flaR=[0, 0, .10], flaL=[0, 0, -.06], pfaR=[-.02, -.08, .22], pfbR=[0, 0, .12], pfaL=[.0, .15, -.20], fin=[-.05, 0, -.04])
 from wonder import wonder
 wonder(K, trace='ripples', power=tuple(PW), reach=.24)
 K.save(res=.0050, tris=26000)

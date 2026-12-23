@@ -109,8 +109,9 @@ for j, (dx, dy, l) in enumerate(((-.95, .10, .15), (-.75, -.60, .12), (.10, -1.0
 CT_ = G.at_('head', h(0, .424, .092))
 for j, an in enumerate((-60, 0, 60)): d = unit(V(np.sin(np.radians(an)), np.cos(np.radians(an)) * .55 + .1, .75)); lightning(strike(CT_ + d * .02, CT_ + d * .085, (0, 0, 0), .13, .0022, 61 + j, 0, 0, (1., .05)), 'head', back('head'))
 from wonder import wonder
-wonder(K, ends=[air.fade, ('halo', -.10, 1.)], into='mist', trace='sparks', colors=['#1d1b5e', '#8272d8', '#ffbe6a'], heart=(0, .40, .0), power='chest', reach=.22)
+wonder(K, ends=[air.fade, ('halo', .1, 2.6)], shed=[('halo', -.10, 1.)], into='mist', trace='sparks', colors=['#1d1b5e', '#8272d8', '#ffbe6a'], heart=(0, .40, .0), power='chest', reach=.22)
 borrow(G_, GP, 'relax'); _dn = K.done
 def done_(out, *a, **k): import wonder as W_n; r = _dn(out, *a, **k); g, V_b = W_n.load(out); relax(g, V_b, 5); W_n.store(out, g, V_b); return r
 K.done = done_
+from zapkit import firm; firm(K)
 K.save(res=.0045, tris=44000)

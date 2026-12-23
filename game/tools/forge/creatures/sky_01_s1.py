@@ -70,4 +70,6 @@ K.coat('#d6e4fb', '#eef4ff', '#c4d5f3', 'slick', .05, marks=[feet, mask, K.m_lid
 K.shade = (.76, .84, 1.); K.lift = .0; K.pose = dict(spine=[-.05, .0, .0], chest=[-.05, .05, .0], head=[-.02, .14, .05], waR=[.0, .0, .22], waL=[.0, .0, -.10]); K.alive = .05
 from wonder import wonder
 wonder(K, ends=[AIR.fade], into='mist', trace='mist', colors=['#1a1f66', '#7f8cf0', '#ffffff'], power=(0, .69, .22), reach=.30)
+from solid import solid
+solid(K)
 K.save(tris=20000)

@@ -29,15 +29,15 @@ GR['body'] = list(range(len(b.p))); H = K.H; h = K.h; c, e = K._c, K._e; K.nz = 
 i0 = len(b.p); e('head', (0, .020, .010), (.385, .350, .350), .05); e('head', (.200, -.110, .130), (.190, .180, .180), .07); e('head', (0, -.130, .270), (.170, .115, .130), .06); e('head', (.150, -.200, .270), (.075, .065, .080), .03); e('jaw', (0, -.225, .235), (.110, .055, .110), .03); mark('head', i0)
 i0 = len(b.p); CU, CN = V(0, .200, -.110), unit(V(0, 1., -.45)); RC = align(CN); e('head', tuple(CU + CN * .030), (.350, .215, .350), .014, rot(-24)); mark('cup', i0); i0 = len(b.p)
 EY, ER = V(.205, -.005, .235), .1300; LK = ER / .092; D0 = unit(V(.44, .0, .90)); U0 = unit(np.cross(UP, D0)); V0 = np.cross(D0, U0); borrow(G_, GP, 'onball')
-def shell(cx, cy, rx, ry, out=1.10, tilt=0.):
+def shell(cx, cy, rx, ry, out=1.20, tilt=0.):
     """Lids: a shell round the ball with one opening cut into it. cx, cy: middle of the opening, rx, ry: its half width and height, all in eye radii. tilt: degrees the outer corner stands higher."""
     a_ = np.radians(tilt); Q = np.stack([U0, V0, D0], 1); Q2 = np.stack([U0 * np.cos(a_) + V0 * np.sin(a_), V0 * np.cos(a_) - U0 * np.sin(a_), D0], 1); b.cut('head', h(*(EY + D0 * ER * .95)), V(1.0, .95, .70) * ER * H, .030 * H, Q); b.ell('head', h(*EY), V(1, 1, 1) * ER * out * H, .030 * H); b.cut('head', h(*(EY + (D0 * 1.05 + U0 * cx + V0 * cy) * ER)), V(rx, ry, .80) * ER * H, .012 * H, Q2); b.ell('head', h(*EY), V(1, 1, 1) * ER * H, .004 * H)
-shell(0., -.28, .85, .56); mark('head', i0)
+shell(0., -.26, .88, .56, 1.20, -15.); mark('head', i0)
 K.my = lambda P: np.full(len(P), K.hc[1] - .205 * H); K.mz = (.20, .50); K.dec.append(dict(o=h(*(EY + D0 * ER)), d=D0, z=.075 * H))
 borrow(G_, GP, 'eyeballs', change={'eyeballs': [("RI, PU = 44., 15.", "RI, PU = 74., 36."), ("rough=.16", "rough=.5"), ("g = unit(V(.30 * m, -.05, .94))", "g = unit(V(.36 * m, -.20, .94))")]})
 K._eyes = eyeballs; NP0 = len(b.p); K.freeze(); K.hit = lambda o, d, far=.7: _ray(K.base, np.asarray(o, float), np.asarray(unit(d), float), float(far)); BASE = b.arrays()[:NP0]; LAB = np.zeros(NP0, int); LAB[GR['head']] = 1; LAB[GR['cup']] = 2
 # ------------------------------------------------------------ pincers, stub legs, thin gold bristles, the stalk with its one leaf
-K.pair('pin', 'head', h(.130, -.200, .300)); K.hard2([h(.120, -.190, .270), h(.205, -.215, .400), h(.215, -.225, .520), h(.140, -.225, .630), h(.050, -.222, .665)], np.array([.058, .062, .050, .034, .004]) * H, 'horn', 'pinR', True, n=20, seg=10); K.hard2([h(.205, -.222, .500), h(.150, -.225, .520), h(.110, -.226, .545)], np.array([.030, .022, .003]) * H, 'horn', 'pinR', True, n=8, seg=8)
+K.pair('pin', 'head', h(.130, -.200, .300)); K.hard2([h(.110, -.195, .270), h(.158, -.212, .360), h(.166, -.218, .440), h(.118, -.218, .515), h(.052, -.214, .540)], np.array([.046, .047, .038, .025, .003]) * H, 'horn', 'pinR', True, n=22, seg=12)
 BEL = lambda u: unit(np.cross(V(1, 0, 0), tn(u)))
 BEL_s = 1. if (at(.5) + BEL(.5) * .1)[2] > at(.5)[2] else -1.
 for i, (u, bn) in enumerate(((.045, 'chest'), (.135, 'tail0'), (.225, 'tail1'))):  # six short legs with one hook each, folded on its chest
@@ -57,7 +57,7 @@ def skin(P, N):
     # wax skin: cream on top, lilac in the folds, thin enough for the light behind it
     li = np.clip(.06 + .24 * N[:, 1] + .56 * ao + .40 * n1 + .05 * n2, 0, 1); c_ = ramp(['#3a2a6e', '#7058a6', '#a988bb', '#d9b0a8', '#f2cf9c'], li); hm = .0010 * n2 + .0006 * n3 - .0012 * smooth(.10, .02, np.abs(n1 + .3 * n2)) * smooth(.8, .3, ao); ro = np.full(len(P), .62)
     d_ = P - RC0; x_, y_, z_ = d_ @ RX, d_ @ RY, d_ @ RT; an = np.arctan2(x_, y_); back = (TH0 - an) % (2 * np.pi); tl = np.clip(1 - back / 4.6, 0, 1) * (back < 4.6); wv = z_ + .020 * np.sin(back * 2.3) * (1 - tl) + .012 * n2; bd = lb == 0
-    w = .0050 + .024 * tl ** 2; tr = bd * smooth(1.2, .4, np.abs(wv) / w) * smooth(.0, .22, tl) * smooth(.02, .10, back); gl = bd * np.exp(-(np.abs(wv) / (.030 + .065 * tl)) ** 1.5) * tl ** 1.2; SPK = RC0 + (RX * np.sin(TH0) + RY * np.cos(TH0)) * RD(UC); ds = np.linalg.norm(P - SPK - 0 * RT, axis=1); sp = bd * smooth(.040, .018, ds); hs = bd * np.exp(-(ds / .085) ** 1.4); wide = bd * np.exp(-(np.linalg.norm(P - lerp(RC0, SPK, .55), axis=1) / .30) ** 3)
+    w = .0030 + .0125 * tl ** 2; tr = bd * smooth(1.2, .4, np.abs(wv) / w) * smooth(.0, .22, tl) * smooth(.02, .10, back); gl = bd * np.exp(-(np.abs(wv) / (.026 + .050 * tl)) ** 1.5) * tl ** 1.2 * smooth(0., .42, back); SPK = RC0 + (RX * np.sin(TH0) + RY * np.cos(TH0)) * RD(UC); ds = np.linalg.norm(P - SPK - 0 * RT, axis=1); sp = bd * smooth(.040, .018, ds); hs = bd * np.exp(-(ds / .092) ** 1.4); wide = bd * np.exp(-(np.linalg.norm(P - lerp(RC0, SPK, .55), axis=1) / .30) ** 3)
     fold = bd * smooth(.75, .25, ao); c_ = mix(c_, hexc('#7f9cf0'), wide * .28); c_ = mix(c_, hexc('#58c8ff'), np.clip(gl * .62 + hs * .80, 0, .92)); c_ = mix(c_, ICE, np.clip(tr * .85 + sp, 0, 1)); em = em + hexc('#4a7cff') * (wide * (.10 + .22 * fold))[:, None] + hexc('#2fb4ff') * (gl * .40 + hs * .55)[:, None] + ICE * (np.clip(tr * .45 + sp * .9, 0, 1))[:, None]
     # breathing holes: one small amber lamp on every roll
     for i in range(1, NS - 1): a_ = 1.32; pd = at(SG[i]) + (V(1, 0, 0) * np.sin(a_) - BEL(SG[i]) * BEL_s * np.cos(a_)) * RD(SG[i]); dd = np.linalg.norm(A - pd, axis=1); m = bd * smooth(.0165, .0120, dd); rg = bd * np.exp(-((dd - .019) / .0055) ** 2); c_ = mix(c_, hexc('#7a4a3a'), rg * .75); c_ = mix(c_, hexc('#ffc060'), m); em = mix(em, hexc('#ffa030') * .55, m) + hexc('#ff9a3a') * (bd * np.exp(-(dd / .034) ** 2) * .10)[:, None]; hm = hm + .0035 * rg
@@ -74,5 +74,6 @@ K._pal = palpaint
 # ------------------------------------------------------------ pose: about to nod off, the head sinks to one side
 K.pose = dict(chest=[.06, .10, .05], head=[.16, .14, .13], jaw=[0, 0, 0], tail0=[-.02, -.03, -.02], tail1=[-.02, -.03, -.02], tail6=[-.05, .10, 0], tail7=[-.08, .12, 0], tail8=[-.10, .14, 0], veil0=[.0, .1, -.08])
 from wonder import wonder
-wonder(K, colors=['#1a1038', '#6a4bb0', '#7df0ff'], ends=[('halo', -.10, 1.)], into='sparks', trace='sparks', heart=tuple(map(float, lerp(RC0, SPK if 'SPK' in G_ else RC0 + RY * .15, .5))), power=tuple(map(float, RC0 + (RX * np.sin(TH0) + RY * np.cos(TH0)) * RD(UC))), reach=.20)
-K.save(res=.0045, tris=40000)
+wonder(K, colors=['#1a1038', '#6a4bb0', '#7df0ff'], ends=[('halo', .1, 2.6)], shed=[('halo', -.10, 1.)], into='sparks', trace='sparks', heart=tuple(map(float, lerp(RC0, SPK if 'SPK' in G_ else RC0 + RY * .15, .5))), power=tuple(map(float, RC0 + (RX * np.sin(TH0) + RY * np.cos(TH0)) * RD(UC))), reach=.20)
+from zapkit import firm; firm(K)
+K.save(res=.0034, tris=40000)

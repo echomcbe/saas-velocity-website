@@ -103,7 +103,7 @@ def lid(rng, off, r, d_, k, q0=0, q1=4):
     """Rolls of skin that follow the outline of the eye: the heavy upper lid, the crease above it, the bag below."""
     q = K.dec[0]; p = catmull([(*EYES['elder'][i], 0) for i in rng], 9)[:, :2]; o = q['o'] + (q['u'] * p[:, :1] * 1.10 + q['v'] * (p[:, 1:] + off)) * q['z'] + q['d'] * d_
     for i in range(8): b.cap('head', o[i], o[i + 1], r * (1 - .45 * abs(i - 4) / 4), r * (1 - .45 * abs(i - 3) / 4), k)
-lid((0, 1, 2, 3, 4), .22, .0120, .0120, .012); lid((0, 1, 2, 3, 4), .78, .0085, -.002, .014); lid((0, 7, 6, 5, 4), -.18, .0070, -.003, .010)
+lid((0, 1, 2, 3, 4), .24, .0115, .0070, .020); lid((0, 7, 6, 5, 4), -.18, .0070, -.003, .010)
 K.nline = catmull([V(0, 1.14, .36), NK[0], NK[1], HC], 60); K.bline = catmull([NK[0], V(0, 1.06, .10), V(0, .92, -.45), TAIL[0]], 60)
 AX = lambda z: V(0, np.interp(z, [-.90, -.5, 0, .3, .55], [.86, .86, .96, 1.08, 1.16]), z); AM = lambda z: np.interp(z, [-.92, -.75, -.3, .25, .50, .62], [30, 58, 72, 76, 62, 30])
 K.freeze()

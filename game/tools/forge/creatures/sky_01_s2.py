@@ -103,4 +103,6 @@ K.shade = (.74, .82, 1.); K.lift = .0
 K.pose = dict(spine=[-.03, .02, .02], chest=[.0, -.04, .05], neck=[.02, .06, -.03], head=[.06, .12, .08], waR=[.0, .10, .10], wbR=[0, .05, .10], waL=[.0, .05, .16], wbL=[.0, .20, -.10], baR=[-.10, 0, .06], bbR=[.20, 0, 0], bcR=[-.10, 0, 0], baL=[.12, 0, -.03], bbL=[-.10, 0, 0], bdL=[-.02, 0, .03]); K.alive = .05
 from wonder import wonder
 wonder(K, ends=[AIR.fade], into='mist', trace='mist', colors=['#1a1f66', '#7f8cf0', '#ffffff'], power=(.03, 1.34, .30), reach=.36)
+from solid import solid
+solid(K)
 K.save(tris=20000)

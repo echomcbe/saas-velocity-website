@@ -45,3 +45,11 @@ def stretch(g, file, a, b, change=()):
     s = open(os.path.join(HERE, file + '.py')).read(); assert s.count(a) >= 1, a; i = s.index(a); j = s.index(b, i); c = s[i:j]
     for p, q in change: assert c.count(p) >= 1, f'stretch: not found: {p}'; c = c.replace(p, q)
     exec(compile('\n' * s[:i].count('\n') + c, f'{file}:{a[:20]}', 'exec'), g)
+
+
+def gleam(c, e, x, y, at=(-.31, .35), size=(.088, .116), k=.62):
+    """A small soft window of light for big eyes of insects and birds: call alive(..., glint=0) first, then this. It fades to all sides, so nothing in the eye looks like plastic."""
+    sm = lambda a, b, q: (lambda t: t * t * (3 - 2 * t))(np.clip((q - a) / (b - a), 0, 1)); mx = lambda a, b, w: a + (np.array(b) - a) * w[..., None]
+    t = np.radians(-14); p, q = (x - at[0]) * np.cos(t) + (y - at[1]) * np.sin(t), -(x - at[0]) * np.sin(t) + (y - at[1]) * np.cos(t); q = q + .9 * p * p; w, h = size
+    box = ((np.abs(p) / w) ** 2.6 + (np.abs(q) / h) ** 2.6) ** (1 / 2.6); win = sm(1.55, .35, box) * (.55 + .45 * sm(-.9, .8, q / h)) * k; halo = np.exp(-(np.hypot(p, q) / .30) ** 2) * .07; echo = np.exp(-((x + at[0] * .95) / .13) ** 2 - ((y + at[1] * 1.15) / .060) ** 2) * .22
+    c = mx(mx(mx(c, (.80, .90, 1.), halo), (.93, .97, 1.), win), np.clip(c * 1.6 + .22, 0, 1), echo); return np.clip(c, 0, 1), np.clip(mx(e, (.62, .66, .70), win * .45), 0, 1)

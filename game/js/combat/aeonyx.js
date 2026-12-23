@@ -11,8 +11,9 @@ import * as THREE from 'three';
 import { clamp, angDiff, smooth, damp } from '../util.js';
 import { BossFight } from './boss.js';
 import { Rig, ORDER, FLOOR, PLACE } from './aeonyx_look.js';
+const hyp = (x, y = 0, z = 0) => Math.sqrt(x * x + y * y + z * z); // Math.hypot is slow and leaves garbage
 
-const V = new THREE.Vector3(), W = new THREE.Vector3(), TAU = Math.PI * 2, flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const V = new THREE.Vector3(), W = new THREE.Vector3(), TAU = Math.PI * 2, flat = (a, b) => hyp(a.x - b.x, a.z - b.z);
 const WAVES = [['fire', 'ice', 'fairy'], ['water', 'electric', 'leaf'], ['earth', 'magic', 'poison'], ['sky', 'light', 'dark']]; // together they never ask for two things at once
 const SIGN = { // each part: the name of its one attack, and what to do about it
   fire: ['Closing Fire', 'Fire closes round you. Leave by the gap!'], water: ['The Stopped Wave', 'The wave stops, then it runs. Find the gap!'], ice: ['Snowflake', 'Stand between the arms. Then they turn!'], earth: ['Three Steps', 'Near, middle, far. Step in behind the blow!'], leaf: ['Sprouts', 'Step on the sprouts before they grow!'], magic: ['Constellation', 'The lines light up one by one. The middle is safe!'],
@@ -35,7 +36,7 @@ export class Boss extends BossFight {
   border() {} // the floor of the Halo is a clock already; the rig draws one thin line where the arena ends
   /** Huge and calm: it never walks over anybody, and it stays near the middle of its clock. */
   stay() {
-    const c = this.c, o = this.old, m = this.aim, L = this.arena, dx = c.pos.x - o.x, dz = c.pos.z - o.z, tx = m.pos.x - o.x, tz = m.pos.z - o.z, d = Math.hypot(tx, tz) || 1, f = (dx * tx + dz * tz) / d, near = this.C.room(c, m) - 1.4;
+    const c = this.c, o = this.old, m = this.aim, L = this.arena, dx = c.pos.x - o.x, dz = c.pos.z - o.z, tx = m.pos.x - o.x, tz = m.pos.z - o.z, d = hyp(tx, tz) || 1, f = (dx * tx + dz * tz) / d, near = this.C.room(c, m) - 1.4;
     if (f > 0 && near < 0) { const cut = Math.min(f, -near); c.pos.x -= tx / d * cut; c.pos.z -= tz / d * cut; } const r = flat(c.pos, L.pos), top = Math.max(9, flat(o, L.pos)); if (r > top) { c.pos.x = L.pos.x + (c.pos.x - L.pos.x) * top / r; c.pos.z = L.pos.z + (c.pos.z - L.pos.z) * top / r; } o.copy(c.pos);
   }
   name(cls) { return this.g.data.classes[cls]?.name || cls; }
@@ -163,8 +164,8 @@ export class Boss extends BossFight {
   s_sky(p) {
     const C = this.C, L = this.arena, m = this.aim, eye = { x: m.pos.x, z: m.pos.z, r: 4.6 }, life = 7, z = C.zone('wild', { shape: 'circle', x: L.pos.x, z: L.pos.z, y: L.pos.y, radius: L.radius + 2, left: life, safe: [eye] }), mark = this.rig.eye(eye.r), A = this.hand('sky'); let t = 0, next = 0, gust = 0, dir = Math.atan2(L.pos.x - eye.x, L.pos.z - eye.z) + C.rnd(-0.9, 0.9); const bend = C.rng() < 0.5 ? -1 : 1; C.sound('wave_far', p);
     this.props.push({ stop: () => { z.dead = true; mark.stop(); }, update: (dt) => {
-      if (!this.on) return false; t += dt; if (t > 1.5 && t < life - 0.6) { dir += bend * 0.3 * dt; if (Math.hypot(eye.x + Math.sin(dir) * 4 - L.pos.x, eye.z + Math.cos(dir) * 4 - L.pos.z) > L.radius - 5) dir += bend * 2.6 * dt; eye.x += Math.sin(dir) * 3.1 * dt; eye.z += Math.cos(dir) * 3.1 * dt; } mark.set(eye.x, eye.z, smooth(0, 0.5, t) * smooth(life, life - 0.5, t), dir); if ((gust -= dt) <= 0 && !this.still) { gust = 0.16; const a = Math.random() * TAU, r = 6 + Math.random() * 12; this.g.fx?.burst?.(V.set(eye.x + Math.sin(a) * r, this.arena.pos.y + 1, eye.z + Math.cos(a) * r), { cls: 'sky', size: 0.9, power: 0.4, ground: false }); }
-      if (t < 1.5) return true; next -= dt; const hit = next <= 0; if (hit) { next = 0.62; A.hits.clear(); } for (const b of C.foes(this.c, 300, (this.near ||= []))) { const d = Math.hypot(b.pos.x - eye.x, b.pos.z - eye.z); if (d < eye.r + 0.2) continue; const a = Math.atan2(b.pos.x - eye.x, b.pos.z - eye.z) + bend * 1.3; b.fight.push.x += Math.sin(a) * 9 * dt; b.fight.push.z += Math.cos(a) * 9 * dt; if (hit) C.strike(A, b, { power: 7, kb: 1, tick: true }); } return t < life;
+      if (!this.on) return false; t += dt; if (t > 1.5 && t < life - 0.6) { dir += bend * 0.3 * dt; if (hyp(eye.x + Math.sin(dir) * 4 - L.pos.x, eye.z + Math.cos(dir) * 4 - L.pos.z) > L.radius - 5) dir += bend * 2.6 * dt; eye.x += Math.sin(dir) * 3.1 * dt; eye.z += Math.cos(dir) * 3.1 * dt; } mark.set(eye.x, eye.z, smooth(0, 0.5, t) * smooth(life, life - 0.5, t), dir); if ((gust -= dt) <= 0 && !this.still) { gust = 0.16; const a = Math.random() * TAU, r = 6 + Math.random() * 12; this.g.fx?.burst?.(V.set(eye.x + Math.sin(a) * r, this.arena.pos.y + 1, eye.z + Math.cos(a) * r), { cls: 'sky', size: 0.9, power: 0.4, ground: false }); }
+      if (t < 1.5) return true; next -= dt; const hit = next <= 0; if (hit) { next = 0.62; A.hits.clear(); } for (const b of C.foes(this.c, 300, (this.near ||= []))) { const d = hyp(b.pos.x - eye.x, b.pos.z - eye.z); if (d < eye.r + 0.2) continue; const a = Math.atan2(b.pos.x - eye.x, b.pos.z - eye.z) + bend * 1.3; b.fight.push.x += Math.sin(a) * 9 * dt; b.fight.push.z += Math.cos(a) * 9 * dt; if (hit) C.strike(A, b, { power: 7, kb: 1, tick: true }); } return t < life;
     } }); return life;
   }
   s_electric(p) { const go = (i) => { if (!this.on || !p.ready) return; const q = this.lead(0.35), a = Math.atan2(q.x - p.pos.x, q.z - p.pos.z), len = Math.min(22, flat(q, p.pos) + 5), f = this.ground(p.pos.clone()), e = this.ground(new THREE.Vector3(f.x + Math.sin(a) * len, 0, f.z + Math.cos(a) * len)), L = this.arena, d = flat(e, L.pos); if (d > L.radius - 1) { e.x = L.pos.x + (e.x - L.pos.x) * (L.radius - 1) / d; e.z = L.pos.z + (e.z - L.pos.z) * (L.radius - 1) / d; } this.wall(f, Math.atan2(e.x - f.x, e.z - f.z), flat(e, f), 1, 0.85, 20, 'electric'); this.C.later(0.85, () => { if (!this.on || !p.ready) return; p.zip(e); if (i < 3) go(i + 1); }); }; go(0); return 3.8; }

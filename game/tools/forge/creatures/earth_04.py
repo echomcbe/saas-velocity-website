@@ -163,21 +163,27 @@ for i, (p, d, r) in enumerate(FG):
     if i == 2: drill(p - d * .040 + V(0, .004, 0), unit(d + V(0, -.03, 0)), .400, .062, 'fcR')
     else: L_ = (.150, .205, 0, .205, .150)[i] * 1.18; K.hard2([p - d * .030, p + d * L_ * .28 + V(0, .014, 0), p + d * L_ * .70 + V(0, .006, 0), p + d * L_ - V(0, .020, 0)], [r * .86, r * .96, r * .64, r * .06], 'claw', 'fcR', flat=.62, n=16, seg=12, up=(0, 1, 0))
 for q, d in FT: K.hard2([q - d * .010, q + d * .020 + V(0, .004, 0), q + d * .052 - V(0, .014, 0)], [.0190, .0185, .001], 'claw', 'bcR', n=9, seg=8)
-# ================================================================ fur: short pointed clumps where the coat ends
-K.pal('fu', ['#5a1636', '#8f2546', '#c24a5c', '#f08a7e']); K.pal('fd', ['#3a0f2c', '#5e1a3c', '#8f2c4a', '#c85a64']); rf = np.random.default_rng(6)
-def clump(p, n, d, L_, w, bone, pal, lift=.22): j_ = rf.uniform(-.20, .20, 3); d = unit(V(*d) + j_); d = unit(d - n * np.dot(d, n)); K.lock(p - d * L_ * .10, d, n, L_ * rf.uniform(1.25, 1.75), w * rf.uniform(.52, .66), bone, lift * .62, .13, 0., rf.uniform(-.45, .45), .50, K.T(pal))
-eo = h(*EO); ex = unit(np.cross(V(0, 1, 0), ED)); ey = np.cross(ED, ex)
-for r_, (rr, L_, w, m) in enumerate(((.100, .050, .017, 6), (.150, .062, .021, 7))):      # two rows of brow fur hang over it like a fringe, so it looks out from under
-    for a in np.linspace(-1.05, 1.15, m): o_ = eo + (ex * np.sin(a) + ey * np.cos(a)) * rr * H; p, n = K.hit(h(0, .02, .02), o_ - h(0, .02, .02), .6); clump(p, n, V(.25, -.35, -.55) * .6 + unit(eo - o_) * .35 * (r_ == 0) - ex * .5 * np.sign(EO[0]) * 0, L_, w, 'head', 'fu', .30)
-for r_, (z_, L_, w, m) in enumerate(((-.06, .10, .030, 19), (-.10, .11, .032, 20))):      # the hood: fur of the face runs out over the sky
-    for a in np.linspace(.05, 2.45, m) + .08 * r_: p, n = K.hit(h(0, .02, z_), V(np.sin(a), np.cos(a), -.06 * r_), .7); clump(p, n, V(.25 * np.sin(a), .10, -1), L_, w, 'head' if r_ == 0 else 'neck', 'fu', .20)
-for i, z_ in enumerate(np.linspace(.20, -.66, 38)):      # along the flank, under the edge of the sky
-    y_ = float(HEMY(z_)) - .030; p, n = K.hit(V(0, y_, z_), V(1, 0, 0), .7); clump(p, n, V(0, -.75, -.75), .085 + .015 * (i % 2), .026, 'chest' if z_ > .04 else 'spine' if z_ > -.26 else 'hips', 'fd', .16)
-for L_, P0, P1, bn, rr in ((F_, F_[1], F_[2], 'fbR', .115), (R_, R_[1], R_[2], 'baR', .10)):      # cuffs over the bare wrists and heels
-    ax = unit(P1 - P0); q0 = lerp(P0, P1, .52); s1 = unit(np.cross(ax, V(0, 0, 1))); s2 = np.cross(ax, s1)
-    for a in np.arange(14) / 14 * 6.283: d = s1 * np.cos(a) + s2 * np.sin(a); p, n = K.hit(q0, d, .3); np.linalg.norm(p - q0) < rr * 1.5 and clump(p, n, ax * 1.2 + V(0, -.2, 0), .075, .024, bn, 'fd', .18)
-for t in np.linspace(.1, .95, 7):      # a bib under the chin
-    for a in (.0, .30, .60, .90): p, n = K.hit(lerp(h(0, -.10, -.02), V(0, .40, .30), t), V(np.sin(a), -np.cos(a) * .7, .6), .7); m_ = a > 0; clump(p if m_ else p * V(0, 1, 1), n if m_ else unit(n * V(0, 1, 1)), V(.12 * np.sin(a), -1, -.35), .095, .028, 'head' if t < .25 else 'neck' if t < .6 else 'chest', 'fd' if t > .3 else 'fu', .16)
+# ================================================================ velvet: thousands of short blades that lie close, longer where the coat ends over the sky, over the wrists and on the throat
+from fairykit import pelt
+for i, c_ in enumerate((['#1c0820', '#43122f', '#6a1b3c'], ['#2c0c28', '#6a1a3a', '#93294a'], ['#3e0f2c', '#8c2646', '#c04a5c'], ['#521632', '#b03c50', '#ee8a80'])): K.pal(f'v{i}', c_, glow=(.0, .10), rough=.95)
+_far = lambda P: np.linalg.norm(abx(P) - SC, axis=1) / H; U3 = lambda v: v / (np.linalg.norm(v, axis=1, keepdims=True) + 1e-9); eo = h(*EO); SW, SH = F_[1], F_[2]; HW, HH = R_[1], R_[2]
+_edge = lambda P: hem(abx(P), hq(P))      # 0 on the edge of the window, negative outside in metres
+_cuf = lambda P: np.minimum((abx(P) - SH) @ unit(SW - SH), np.where(P[:, 2] < -.12, (abx(P) - HH) @ unit(HW - HH), 9.)) * (P[:, 1] < .60)
+def _velvet(P, N):
+    A, q = abx(P), hq(P); d = A - eo; ok = (_edge(P) < -.004) & (BARE(A, q) < .30) & (_far(P) > .175) & (P[:, 1] > .06) & (np.linalg.norm(d * V(1, 1.1, 1), axis=1) > .066 * H)
+    for e in K.dec: dd = A - e['o']; ok &= ~((poly(dd @ e['u'] / e['z'], dd @ e['v'] / e['z'], e['shape']) < .10) & (np.abs(dd @ e['d']) < .09))
+    return ok & ~((np.abs(P[:, 0]) > .30) & (P[:, 1] < .30) & (P[:, 2] > .30) & (_cuf(P) < .0))
+def _lie(P, N):      # away from the star, over the head to the back, down the flanks, along the arms
+    A = abx(P); f = U3(A - SC); t = smooth(.25, .75, _far(P))[:, None]; body = np.c_[np.full(len(P), .10), np.full(len(P), -.55) * smooth(.80, .45, A[:, 1]), np.full(len(P), -1.)]; d = f * (1 - t) + U3(body) * t; arm = ((A[:, 0] > .28) & (A[:, 2] > .10))[:, None]; d = np.where(arm, unit(SH - SW), d); leg = ((A[:, 1] < .30) & (A[:, 2] < -.12))[:, None]; return np.where(leg, unit(HH - HW) + V(0, -.2, 0), d)
+def _len(P, N): e = _edge(P); th = smooth(-.05, -.22, hq(P)[:, 1]) * smooth(.10, .35, _far(P)) * smooth(.62, .35, P[:, 2] * 0 + np.abs(P[:, 0]) / .5); return lerp(.018, .044, smooth(.16, .52, _far(P))) + .040 * smooth(-.060, -.012, e) + .026 * th + .030 * smooth(.10, .02, np.abs(_cuf(P)))
+def _gap(P, N): return lerp(.0088, .0180, smooth(.16, .60, _far(P))) - .0035 * smooth(-.060, -.012, _edge(P))
+def _tone(P, N): v = .40 + 1.5 * (noise3(P, 5.5, 3) - .5) + .9 * (noise3(P, 60., 1) - .5) + .34 * N[:, 1] + .24 * smooth(.50, .20, _far(P)); return np.array(['v0', 'v1', 'v2', 'v3'])[np.clip(np.searchsorted([.26, .56, .90], v), 0, 3)]
+def _bone(P, N): A = abx(P); q = hq(P); z = P[:, 2]; return np.select([(A[:, 0] > .28) & (z > .10) & (_cuf(P) < .13), (A[:, 0] > .28) & (z > .10), (A[:, 1] < .34) & (z < -.12) & (A[:, 0] > .14), q[:, 2] > -.10, q[:, 2] > -.28, z > .04, z > -.26], ['fbR', 'faR', 'baR', 'head', 'neck', 'chest', 'spine'], 'hips')
+pelt(K, (0, .0, -1.0), (.85, 1.25, 1.25), _velvet, _lie, _len, _gap, _bone, _tone, lift=lambda P, N: .05 + .16 * smooth(-.050, -.012, _edge(P)), width=.135, sag=.05, m=3, sway=.13, n0=260000)
+# the brow: one fringe of longer hair, it looks out from under it
+for r_, (rr, L_, m) in enumerate(((.086, .046, 9), (.108, .056, 11))):
+    ex = unit(np.cross(V(0, 1, 0), ED)); ey = np.cross(ED, ex); rf = np.random.default_rng(6 + r_)
+    for a in np.linspace(-1.05, 1.10, m): o_ = eo + (ex * np.sin(a) + ey * np.cos(a)) * rr * H; p, n = K.hit(h(0, .02, .02), o_ - h(0, .02, .02), .6); d = unit(unit(eo - o_) * .45 + ex * np.sin(a) * .9 + V(0, .10, -.35)); d = unit(d - n * np.dot(d, n)); l = L_ * rf.uniform(.8, 1.25); K.hard2([p - n * .004, p + d * l * .5 + n * .012, p + d * l + n * .008], [.0052, .0042, .0004], ('v1', 'v2', 'v3')[rf.integers(3)], 'head', n=6, seg=4, flat=.45, up=tuple(n))
 # ================================================================ colour that is skin, and the pose: it has just come up and feels the air towards you
 K.keep = lambda q: np.clip(smooth(1.05, .80, np.linalg.norm((q - V(*EO)) / V(.112, .104, .112), axis=1)) * .95 + smooth(.42, .49, q[:, 2]) + smooth(1.2, .8, np.linalg.norm((q - V(0, -.17, .24)) / V(.12, .07, .20), axis=1)) * .6, 0, 1)
 K.coat('#7a1a3a', '#8f2442', '#c65a5a', 'plain', .040, 1., tone=.10, rough=.6, marks=[K.m_head('#3a0826', tuple(EO), (.150, .130, .150), .95), K.m_head('#e8566a', (0, -.03, .50), (.21, .20, .17), .9), K.m_head('#c23a58', (.10, .03, .36), (.13, .16, .15), .55), (lambda A, N, q, P: (BARE(A, q), '#a8264a', 0.)), (lambda A, N, q, P: (BARE(A, q) * smooth(-.04, .17, (A - F_[3]) @ fw) * (A[:, 0] > .4), '#ff7a66', 0.)), (lambda A, N, q, P: (BARE(A, q) * smooth(.12, .22, (A - F_[3]) @ fw) * (A[:, 0] > .4), '#ffb38c', 0.))])

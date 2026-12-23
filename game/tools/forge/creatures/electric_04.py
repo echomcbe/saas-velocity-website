@@ -85,7 +85,7 @@ def eyeballs(iris, one, S=384):
         for t in th:
             for a in np.arange(na) / na * 2 * np.pi: P.append(g * np.cos(t) + (u * np.cos(a) + v * np.sin(a)) * np.sin(t)); T_.append((.5 + .49 * t / TM * np.cos(a), .5 - .49 * t / TM * np.sin(a)))
         P = np.array(P); o = h(*(EY * V(m, 1, 1))); f = np.array([t for i in range(nr - 1) for j in range(na) for t in ([i * na + j, (i + 1) * na + j, i * na + (j + 1) % na], [i * na + (j + 1) % na, (i + 1) * na + j, (i + 1) * na + (j + 1) % na])])
-        w = f[na * 4]; f = f if np.cross(P[w[1]] - P[w[0]], P[w[2]] - P[w[0]]) @ P[w[0]] > 0 else f[:, ::-1]; VV.append(o + P * (ER * H + .0022)); NN.append(P); UU.append(np.array(T_) * V(1, .5) + V(0, .5 * k)); FF.append(f + n); n += len(P)
+        f = f[np.linalg.norm(np.cross(P[f[:, 1]] - P[f[:, 0]], P[f[:, 2]] - P[f[:, 0]]), axis=1) > 1e-7]; w = f[na * 4]; f = f if np.cross(P[w[1]] - P[w[0]], P[w[2]] - P[w[0]]) @ P[w[0]] > 0 else f[:, ::-1]; VV.append(o + P * (ER * H + .0022)); NN.append(P); UU.append(np.array(T_) * V(1, .5) + V(0, .5 * k)); FF.append(f + n); n += len(P)
         y, x = np.mgrid[0:S, 0:S] / (S - 1); x, y = (x - .5) / .49, (.5 - y) / .49; ro = np.hypot(x, y) * 80.; an = np.arctan2(y, x)
         RI, PU = 77., 40.; ir = smooth(RI + 6., RI - 6., ro); pu = smooth(PU + 1.5, PU - 1.5, ro); u_ = np.clip((ro - PU) / (RI - PU), 0, 1); fl = .5 + .5 * np.sin(an * 3 + 2.2 * np.sin(an * 2 + k)); I = ramp(['#f59a3a', '#cf6420', '#973a1a', '#5a1f1e', '#2c0f22'], np.clip(u_ + .12 * (fl - .5), 0, 1).ravel()).reshape(S, S, 3)
         c_ = mix(np.broadcast_to(hexc('#2a0f28'), I.shape), I, ir); c_ = mix(c_, np.broadcast_to(hexc('#0a0512'), c_.shape), pu); em = I * (ir * (1 - pu) * (.55 * np.exp(-(u_ / .30) ** 2) + .05))[..., None]
@@ -225,7 +225,7 @@ def back(n): R, t = G.g(n); return lambda v: (np.asarray(v) - t) @ R
 HR, HT = G.g('head'); TP = HR @ h(*BK[-1]) + HT + V(0, -.012, .010)
 for j, (dx, dz, l) in enumerate(((.05, .10, .20), (-.45, .35, .13), (.55, .30, .12))): q_ = strike(TP, TP + unit(V(dx, -1, dz)) * l, (0, 0, 0), .10, .0046 if j == 0 else .0026, 150 + j, 2 if j == 0 else 1, 0, (1., .08)); lightning(q_, 'head', back('head'), hw=5.)
 from wonder import wonder
-def amber(A, N, q, P):  # the back is one window into amber, only the lit pits stay free
-    return dome(A) * (LAB[owner(BASE, P)[:, 0].astype(int)] == 0) * smooth(.040, .056, SOCK.query(A, workers=-1)[0]), 0, 0.
-wonder(K, sky='amber', window=[amber], colors=['#5a1430', '#f0761e', '#ffe08a'], heart=(0, .62, -.10), ends=[('halo', -.10, 1.)], into='light', trace='sparks', power='ring0', reach=.42)
+# the amber back stays painted: as a window its mark also fell on the rods and the lightning above it, and they turned into flat yellow sheets
+wonder(K, colors=['#5a1430', '#f0761e', '#8ff4f0'], heart=(0, .62, -.10), ends=[('halo', .1, 2.6)], shed=[('halo', -.10, 1.)], into='light', trace='sparks', power='ring0', reach=.42)
+from zapkit import firm; firm(K)
 K.save(tris=66000)

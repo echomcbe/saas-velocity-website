@@ -53,8 +53,15 @@ export class Night {
   }
   /** This group goes for this place now. Returns the visit (see raid.js) or null when nobody in it is bold enough. */
   draw(group, place) { const q = { kind: 'camp', radius: 5, ...place }; return drawPack(this.sys, group, q, (c) => this.of(q.pos, c)); }
+  /** Who is out in the dark without a fire is noticed from far. Now and then the boldest one around leaves its place and follows you; it always warns before it strikes (life.js prowl). One at a time, with long quiet spells between, never in a village and hardly ever on the first meadow. */
+  lure(dt, hour) {
+    const g = this.g, p = g.player, sys = this.sys; if (dark(hour) < 0.45 || sys.peace.on || sys.spawner.peace || !p?.pos || p.alive === false || p.cutsceneOn || p.controlled === false || g.rings?.busy || g.combat?.boss || g.combat?.match) return; if (g.combat?.inFight) { this.lureAt = Math.max(this.lureAt || 0, g.time + 75); return; }
+    if (g.time < (this.lureAt || 0) || this.village(p.pos)) return; for (const q of this.list) if (flat(q.pos, p.pos) < q.radius + 12) return; /* a camp or a base has its own visitors, see tick */ let L = null, top = 0.33;
+    for (const G2 of sys.groups) { if (G2.raid || G2.sated > g.time || G2.n.legendary || !G2.members.length || G2.n.lives === 'water' || !/fierce|proud/.test(G2.n.temper)) continue; const c = G2.leader; if (!c?.alive || !c.wild || c.young || c.boss || c.brain || !c.mind) continue; if (c.mind.name === 'prowl' || c.mind.name === 'attack') return; if (c.mind.name === 'sleep' || c.mind.rank > 1) continue; const d = flat(c.pos, p.pos); if (d > 110 || Math.abs(c.pos.y - p.pos.y) > 40) continue; const h = this.of(p.pos, c) * (1 - d / 330); if (h > top) { top = h; L = c; } }
+    if (!L || R() > dt * 0.024 * clamp((top - 0.26) / 0.3, 0.2, 1.3)) return; this.lureAt = g.time + 70 + R() * 70; L.mind.stalk = 60 + R() * 50; L.mind.run('prowl', L.mind.prowl(p, true), 2);
+  }
   tick(dt) { // about once a second
-    this.t -= dt; if (this.t <= 0) { this.t = 3; this.find(); } if (!this.list.length || this.sys.spawner.peace) return; const g = this.g, hour = g.world.hour ?? 12; if (dark(hour) < 0.25 || this.sys.peace.on || g.player.cutsceneOn || g.combat?.boss || g.combat?.match) return;
+    this.lure(dt, this.g.world.hour ?? 12); this.t -= dt; if (this.t <= 0) { this.t = 3; this.find(); } if (!this.list.length || this.sys.spawner.peace) return; const g = this.g, hour = g.world.hour ?? 12; if (dark(hour) < 0.25 || this.sys.peace.on || g.player.cutsceneOn || g.combat?.boss || g.combat?.match) return;
     for (const q of this.list) {
       let here = 0; if (this.sys.raids) for (const r of this.sys.raids) if (flat(r.place.pos, q.pos) < 8) here++; if (here >= (q.kind === 'camp' ? 1 : 2)) { this.pause.set(q.pos, g.time + 50); continue; } if (this.pause.get(q.pos) > g.time) continue;
       const guard = this.num(q, 'guard'); for (const G2 of this.sys.groups) {

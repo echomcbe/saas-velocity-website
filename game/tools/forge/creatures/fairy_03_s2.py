@@ -10,7 +10,7 @@ import kit as kit_, hero as hero_
 from PIL import Image
 from scipy.ndimage import gaussian_filter
 from eyes import alive
-from fairykit import borrow, stretch, pelt
+from fairykit import borrow, stretch, pelt, gleam
 G_ = globals(); stretch(G_, 'fairy_03', 'TAU = 2 * np.pi', "K = Knight('fairy_03')")
 K = Knight('fairy_03_s2'); b = K.b; B = b.bone
 stretch(G_, 'fairy_03', "K.pal('leaf',", '# ====')

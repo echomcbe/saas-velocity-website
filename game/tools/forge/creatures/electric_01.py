@@ -158,11 +158,11 @@ air = Air(K); WF = unit(V(.42, .10, 1.))
 def wisp(o, d, bn, L_, w, wind=(.35, .45, -.75), far=.9, n=3):  # a scrap of cloud that comes loose: three soft puffs, smaller and smaller, gone at their rims
     p, nn = K.hit(V(*o), V(*d), far); t = unit(unit(V(*wind)) * .7 + nn * .75); s_ = unit(np.cross(t, WF)) * WG.uniform(-.25, .25)
     sp = [(p - nn * w * .55, w * 2.3), (p + t * L_ * .34 + s_ * L_ * .25, w * 1.7), (p + (t + UP * .15) * L_ * .74 + s_ * L_ * .8, w * 1.05)][:n]; air.bank([(V(max(c[0], .02), c[1], c[2]), q * WG.uniform(.9, 1.15)) for c, q in sp], WF, bn, seed=int(WG.integers(1, 999)), m=10, e0=.20, own=.12)
-for a, z, l, w in ((8, -.02, .20, .034), (30, -.05, .24, .036), (52, -.06, .22, .034), (74, -.05, .25, .036), (97, -.03, .21, .032), (122, .0, .19, .030)): f = np.radians(a); wisp(h(0, .02, z), (np.sin(f), np.cos(f), -.05), 'head', l, w)
+# (scraps here looked like flakes round the face and arms) for a, z, l, w in ((8, -.02, .20, .034), (30, -.05, .24, .036), (52, -.06, .22, .034), (74, -.05, .25, .036), (97, -.03, .21, .032), (122, .0, .19, .030)): f = np.radians(a); wisp(h(0, .02, z), (np.sin(f), np.cos(f), -.05), 'head', l, w)
 for o, d, bn, l, w in (((.60, 1.80, -.12), (.9, .45, .1), 'chest', .30, .046), ((.60, 1.80, -.12), (.35, .9, .2), 'chest', .28, .042), ((.72, 1.97, -.18), (.7, .7, .1), 'chest', .24, .034), ((.50, 2.27, -.40), (.9, .3, .1), 'chest', .24, .034), ((.30, 2.02, -.36), (.8, .5, .3), 'chest', .28, .042), ((0, 2.30, -.48), (.7, .6, .2), 'chest', .24, .036), (S_ + V(.05, 0, -.02), (1, .1, .1), 'faR', .30, .046), (lerp(S_, E_, .5), (1, -.1, -.2), 'faR', .27, .042), (lerp(S_, E_, .85), (1, -.2, -.1), 'faR', .22, .036), ((.26, 1.08, -.55), (.9, .2, -.3), 'hips', .26, .042), ((0, 1.08, -.93), (.4, .6, -.7), 'tail0', .24, .036)): wisp(o, d, bn, l, w)
-for t_, a_ in ((.24, 10), (.34, 62), (.22, 118), (.36, 175), (.26, 236), (.34, 300)): f = np.radians(a_); d_ = unit(W_ - E_); e1_ = unit(V(1, 0, 0) - d_ * d_[0]); wisp(lerp(E_, W_, t_), e1_ * np.cos(f) + np.cross(d_, e1_) * np.sin(f), 'fbR', .17, .040, wind=tuple(d_ * 1.3), far=.5, n=2)  # where the cloud ends at the forearm it frays
-for d, l, w in (((.9, -.1, .3), .16, .024), ((.75, -.6, .35), .18, .026), ((.35, -.9, .3), .17, .024)): wisp(h(0, -.38, .21), d, 'jaw', l, w, wind=(.22, -.80, -.25), far=.5)
-for y_, z_, l_, w_ in ((.075, .02, .10, .026), (.010, .04, .11, .028), (-.060, .05, .11, .028), (-.125, .05, .10, .026)): wisp(h(.09, y_, z_), (.95, .05, .55), 'head', l_, w_, wind=(.55, .30, .30), n=2)  # thin cloud over the rim of the face
+# (scraps here looked like flakes round the face and arms) for t_, a_ in ((.24, 10), (.34, 62), (.22, 118), (.36, 175), (.26, 236), (.34, 300)): f = np.radians(a_); d_ = unit(W_ - E_); e1_ = unit(V(1, 0, 0) - d_ * d_[0]); wisp(lerp(E_, W_, t_), e1_ * np.cos(f) + np.cross(d_, e1_) * np.sin(f), 'fbR', .17, .040, wind=tuple(d_ * 1.3), far=.5, n=2)  # where the cloud ends at the forearm it frays
+# (scraps here looked like flakes round the face and arms) for d, l, w in (((.9, -.1, .3), .16, .024), ((.75, -.6, .35), .18, .026), ((.35, -.9, .3), .17, .024)): wisp(h(0, -.38, .21), d, 'jaw', l, w, wind=(.22, -.80, -.25), far=.5)
+# (scraps here looked like flakes round the face and arms) for y_, z_, l_, w_ in ((.075, .02, .10, .026), (.010, .04, .11, .028), (-.060, .05, .11, .028), (-.125, .05, .10, .026)): wisp(h(.09, y_, z_), (.95, .05, .55), 'head', l_, w_, wind=(.55, .30, .30), n=2)  # thin cloud over the rim of the face
 # ------------------------------------------------------------ six drums made of thunderheads: big ones behind the shoulders, small ones at the ends of the ring, open above his peaks
 SLOT = []; LIT, LARM = [], {'R': [], 'L': []}
 for f, r_ in ((-122, .175), (-72, .290), (-27, .245), (27, .245), (72, .290), (122, .175)): f = np.radians(f); SLOT.append((V(1.54 * np.sin(f), 1.66 + 1.40 * np.cos(f * .86), -.30 - .62 * np.cos(f)), unit(V(.42 * np.sin(f), .10 + .10 * np.cos(f), 1.)), r_))
@@ -366,7 +366,7 @@ def belly(A, N, q, P):  # one big calm window: chest and belly are the inside of
     return smooth(.018, .040, owner(REST, P)[:, 1] - owner(CR_, P)[:, 1]) * smooth(1.10, .96, np.linalg.norm((A - V(0, 1.02, .10)) / V(.44, .44, .44), axis=1)), 0, 0.
 def mist(A, N, q, P):  # the three peaks and the rim of the feet thin out into mist
     pk = np.maximum(smooth(2.52, 2.80, A[:, 1]), smooth(2.36, 2.54, A[:, 1]) * (A[:, 0] > .38)); ft = smooth(.12, .27, np.hypot(A[:, 0] - FT[0], A[:, 2] - FT[2])) * (A[:, 1] < .13) * (A[:, 2] < .10); return np.maximum(pk * (A[:, 2] < -.2), ft) * .92 * (SLC.query(P, workers=-1)[0] > .48), 0, 0.
-wonder(K, sky='storm', window=[belly], colors=['#12123f', '#5f55d0', '#ffe45a'], heart=(0, 1.02, .30), ends=[mist, air.fade, ('halo', -.10, 1.)], into='mist', trace='sparks', power=tuple(float(q_) for q_ in KM + V(0, 0, .08)), reach=.45)
+wonder(K, colors=['#12123f', '#5f55d0', '#cdbcff'], heart=(0, 1.02, .30), ends=[air.fade, ('halo', .1, 2.6)], shed=[('halo', -.10, 1.)], into='mist', trace='sparks', power=tuple(float(q_) for q_ in KM + V(0, 0, .08)), reach=.45)
 def relax(g, V, rounds=10, keep=('head', 'jaw')):
     """Soft changes from bone to bone, so the big shoulder rolls and does not fold. Face and loose parts stay as they are."""
     import wonder as W; from scipy.sparse import coo_matrix, diags; from scipy.sparse.csgraph import connected_components
@@ -386,4 +386,5 @@ _dn = K.done
 def done_(out, *a, **k):  # the power belongs to the fist, but the nearest bone in the rest pose is a knee: hang it on the forearm
     import wonder as W_n; r = _dn(out, *a, **k); g, V_b = W_n.load(out); w = next(q for q in g['nodes'] if 'mesh' in q)['extras']['wonder']; w['power'] = ['fbR', *[round(float(q), 4) for q in KM + V(0, 0, .08) - E_], w['power'][4]]; relax(g, V_b); W_n.store(out, g, V_b); return r
 K.done = done_
+from zapkit import firm; firm(K)
 K.save(tris=70000)

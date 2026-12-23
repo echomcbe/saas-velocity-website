@@ -5,6 +5,7 @@
 //   reach    how much further the blow of a big body goes (1 up to 3 m, 2.1 at 26 m)       tempo   how fast it moves its weight (1.1 for the smallest, 1 up to 4 m, 0.74 at 26 m). What a slow body loses in blows it gains in weight (heavy)
 import * as THREE from 'three';
 import { clamp } from '../util.js';
+const hyp = (x, y = 0, z = 0) => Math.sqrt(x * x + y * y + z * z); // Math.hypot is slow and leaves garbage
 
 const V = new THREE.Vector3(), HIGH = new Set(['quad', 'hoof', 'cat', 'brute', 'knuckle', 'wader', 'winged', 'raptor', 'biped', 'hopper', 'bird', 'crab']), FOOT = ['fcL', 'fcR', 'bcL', 'bcR'], TWO = new Set(['biped', 'winged', 'raptor', 'bird', 'wader']);
 export const GIANT = 7; // from this length on a creature fights like a giant
@@ -19,17 +20,17 @@ export const Bodies = {
   /** Half the width at the widest place. */
   girth(c) { const h = this.hullOf(c); let r = 0; for (let i = 0; i < h.length; i++) if (h[i].r > r) r = h[i].r; return r; },
   front(c) { const h = this.hullOf(c), q = h[h.length - 1]; return q.f + q.r; },
-  edge(c, x, z) { const h = this.hullOf(c), px = x - c.pos.x, pz = z - c.pos.z; if (h.length === 1) return Math.hypot(px, pz) - h[0].r; const s = Math.sin(c.yaw || 0), k = Math.cos(c.yaw || 0); let b = 1e9; for (let i = 0; i < h.length; i++) { const f = h[i].f, d = Math.hypot(px - s * f, pz - k * f) - h[i].r; if (d < b) b = d; } return b; },
+  edge(c, x, z) { const h = this.hullOf(c), px = x - c.pos.x, pz = z - c.pos.z; if (h.length === 1) return hyp(px, pz) - h[0].r; const s = Math.sin(c.yaw || 0), k = Math.cos(c.yaw || 0); let b = 1e9; for (let i = 0; i < h.length; i++) { const f = h[i].f, d = hyp(px - s * f, pz - k * f) - h[i].r; if (d < b) b = d; } return b; },
   /** The free space between two bodies. Below zero they stand inside each other. */
   room(a, b) { const h = this.hullOf(a); if (h.length === 1) return this.edge(b, a.pos.x, a.pos.z) - h[0].r; const s = Math.sin(a.yaw || 0), k = Math.cos(a.yaw || 0); let m = 1e9; for (let i = 0; i < h.length; i++) { const d = this.edge(b, a.pos.x + s * h[i].f, a.pos.z + k * h[i].f) - h[i].r; if (d < m) m = d; } return m; },
   /** From the middle of a body to its skin in a direction: long to the front, narrow to the side. */
-  ext(c, x, z) { const h = this.hullOf(c); if (h.length === 1) return h[0].r; const l = Math.hypot(x, z) || 1, yaw = c.yaw || 0, co = (Math.sin(yaw) * x + Math.cos(yaw) * z) / l, si2 = Math.max(0, 1 - co * co); let e = 0; for (let i = 0; i < h.length; i++) { const f = h[i].f, q = h[i].r * h[i].r - f * f * si2; if (q > 0) { const t = f * co + Math.sqrt(q); if (t > e) e = t; } } return e; },
+  ext(c, x, z) { const h = this.hullOf(c); if (h.length === 1) return h[0].r; const l = hyp(x, z) || 1, yaw = c.yaw || 0, co = (Math.sin(yaw) * x + Math.cos(yaw) * z) / l, si2 = Math.max(0, 1 - co * co); let e = 0; for (let i = 0; i < h.length; i++) { const f = h[i].f, q = h[i].r * h[i].r - f * f * si2; if (q > 0) { const t = f * co + Math.sqrt(q); if (t > e) e = t; } } return e; },
   /** The space two fighters leave between them while nobody strikes. */
   rest(a, b) { return 0.4 + 0.22 * (this.girth(a) + this.girth(b)); },
   /** The place on the skin of `to` that is nearest to `from`, at a height `from` can reach: where a blow lands on somebody much bigger. */
   contact(from, to, out) {
-    const h = this.hullOf(to), s = Math.sin(to.yaw || 0), k = Math.cos(to.yaw || 0); let b = 1e9, x = to.pos.x, z = to.pos.z, r = 0.5; for (let i = 0; i < h.length; i++) { const cx = to.pos.x + s * h[i].f, cz = to.pos.z + k * h[i].f, d = Math.hypot(from.pos.x - cx, from.pos.z - cz) - h[i].r; if (d < b) { b = d; x = cx; z = cz; r = h[i].r; } }
-    const dx = from.pos.x - x, dz = from.pos.z - z, d = Math.hypot(dx, dz) || 1, q = Math.min(r * 0.85, d) / d, H = this.tall(to), y0 = this.foot(to); return out.set(x + dx * q, clamp(this.foot(from) + this.tall(from) * 0.6, to.low ? to.pos.y - to.low * 0.8 : y0 + H * 0.08, y0 + H * 0.85), z + dz * q);
+    const h = this.hullOf(to), s = Math.sin(to.yaw || 0), k = Math.cos(to.yaw || 0); let b = 1e9, x = to.pos.x, z = to.pos.z, r = 0.5; for (let i = 0; i < h.length; i++) { const cx = to.pos.x + s * h[i].f, cz = to.pos.z + k * h[i].f, d = hyp(from.pos.x - cx, from.pos.z - cz) - h[i].r; if (d < b) { b = d; x = cx; z = cz; r = h[i].r; } }
+    const dx = from.pos.x - x, dz = from.pos.z - z, d = hyp(dx, dz) || 1, q = Math.min(r * 0.85, d) / d, H = this.tall(to), y0 = this.foot(to); return out.set(x + dx * q, clamp(this.foot(from) + this.tall(from) * 0.6, to.low ? to.pos.y - to.low * 0.8 : y0 + H * 0.08, y0 + H * 0.85), z + dz * q);
   },
 
   reachOf(c) { const s = c.size || 0; return s > 3 ? Math.pow(s / 3, 0.35) : 1; },
@@ -46,15 +47,15 @@ export const Bodies = {
   /** Four (or two) places where a giant stands, {x, z, r}. From the bones of its feet; without a skeleton from its proportions. The same array every time. */
   feetOf(c) {
     const F = (c._feet ||= [0, 1, 2, 3].map(() => ({ x: 0, z: 0, y: 0, r: 0.5 }))); if (F.t === this.time) return F; F.t = this.time; const g = this.girth(c), L = this.front(c), pair = TWO.has(c.nature?.plan), s = Math.sin(c.yaw || 0), k = Math.cos(c.yaw || 0), v = c.view, bones = v?.bone && (c.tier || 0) < 2; F.n = pair ? 2 : 4;
-    for (let i = 0; i < F.n; i++) { const q = F[i], b = bones ? v.bone(FOOT[pair ? i + 2 : i]) : null; q.r = g * (pair ? 0.42 : 0.34); if (b) { b.getWorldPosition(V); if (Math.hypot(V.x - c.pos.x, V.z - c.pos.z) < L * 1.6) { q.x = V.x; q.z = V.z; q.y = V.y - c.pos.y; continue; } } const f = pair ? 0 : (i < 2 ? 0.5 : -0.5) * L, w = (i % 2 ? -1 : 1) * g * 0.62; q.y = 0; q.x = c.pos.x + s * f + k * w; q.z = c.pos.z + k * f - s * w; } return F;
+    for (let i = 0; i < F.n; i++) { const q = F[i], b = bones ? v.bone(FOOT[pair ? i + 2 : i]) : null; q.r = g * (pair ? 0.42 : 0.34); if (b) { b.getWorldPosition(V); if (hyp(V.x - c.pos.x, V.z - c.pos.z) < L * 1.6) { q.x = V.x; q.z = V.z; q.y = V.y - c.pos.y; continue; } } const f = pair ? 0 : (i < 2 ? 0.5 : -0.5) * L, w = (i % 2 ? -1 : 1) * g * 0.62; q.y = 0; q.x = c.pos.x + s * f + k * w; q.z = c.pos.z + k * f - s * w; } return F;
   },
   /** Does the small one fit below the big one? */
   fitsUnder(a, b) { const u = this.under(b); return u > 0 && (a.height || 1.6) * 0.85 < u && !(b.fight?.stagT > 0);  },
   /** Room for walking. */
-  step(a, b) { if (this.fitsUnder(b, a)) return this.step(b, a); if (!this.fitsUnder(a, b)) return this.room(a, b); const F = this.feetOf(b), r = this.girth(a); let m = 1e9; for (let i = 0; i < F.n; i++) { const d = Math.hypot(a.pos.x - F[i].x, a.pos.z - F[i].z) - F[i].r - r; if (d < m) { m = d; F.near = i; } } return m; },
+  step(a, b) { if (this.fitsUnder(b, a)) return this.step(b, a); if (!this.fitsUnder(a, b)) return this.room(a, b); const F = this.feetOf(b), r = this.girth(a); let m = 1e9; for (let i = 0; i < F.n; i++) { const d = hyp(a.pos.x - F[i].x, a.pos.z - F[i].z) - F[i].r - r; if (d < m) { m = d; F.near = i; } } return m; },
   /** The way out of another body, written into out.x / out.z (length 1): away from the nearest circle of its hull, or from the nearest foot. */
   wayOut(a, b, out) {
-    let x, z; if (this.fitsUnder(a, b)) { this.step(a, b); const q = this.feetOf(b)[b._feet.near || 0]; x = a.pos.x - q.x; z = a.pos.z - q.z; } else { const h = this.hullOf(b), s = Math.sin(b.yaw || 0), k = Math.cos(b.yaw || 0); let m = 1e9; for (let i = 0; i < h.length; i++) { const dx = a.pos.x - b.pos.x - s * h[i].f, dz = a.pos.z - b.pos.z - k * h[i].f, d = Math.hypot(dx, dz) - h[i].r; if (d < m) { m = d; x = dx; z = dz; } } }
-    const l = Math.hypot(x, z); if (l < 0.02) { out.set(Math.cos(b.yaw || 0), 0, -Math.sin(b.yaw || 0)); return out; } return out.set(x / l, 0, z / l);
+    let x, z; if (this.fitsUnder(a, b)) { this.step(a, b); const q = this.feetOf(b)[b._feet.near || 0]; x = a.pos.x - q.x; z = a.pos.z - q.z; } else { const h = this.hullOf(b), s = Math.sin(b.yaw || 0), k = Math.cos(b.yaw || 0); let m = 1e9; for (let i = 0; i < h.length; i++) { const dx = a.pos.x - b.pos.x - s * h[i].f, dz = a.pos.z - b.pos.z - k * h[i].f, d = hyp(dx, dz) - h[i].r; if (d < m) { m = d; x = dx; z = dz; } } }
+    const l = hyp(x, z); if (l < 0.02) { out.set(Math.cos(b.yaw || 0), 0, -Math.sin(b.yaw || 0)); return out; } return out.set(x / l, 0, z / l);
   },
 };

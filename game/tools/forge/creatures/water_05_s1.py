@@ -9,7 +9,7 @@ RING: the rim of the pillow, a scallop of water. SHAPE MOTIF: the scallop fan. B
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from family import reader
 G5, G1 = reader('water_05'), reader('water_01'); exec(G5('import sys', 'class Otter')); exec(G5('class Otter', "K = Otter('"))
-exec(G5('def iris', 'hero.eye_paint', ('ix, iy, ir = -.03, .02, .70', 'ix, iy, ir = .02, .00, .84'), ('r / .42', 'r / .52'), ('pupil=(.42, .42)', 'pupil=(.52, .52)'), ("X('#1c0814'), c.shape), c, inn)", "X('#7a3034'), c.shape), c, inn)"))); hero.eye_paint = iris
+exec(G5('def iris', 'hero.eye_paint', ('ix, iy, ir = -.03, .02, .80', 'ix, iy, ir = .02, .00, .84'), ('r / .42', 'r / .52'), ('pupil=(.42, .42)', 'pupil=(.52, .52)'), ("X('#1c0814'), c.shape), c, inn)", "X('#7a3034'), c.shape), c, inn)"))); hero.eye_paint = iris
 K = Otter('water_05_s1'); K.lift = .05; K.alive = .5; K.shade = (.86, .52, .60); b = K.b; B = b.bone
 K.H = H = .80; K.hc = V(0, .585, -.325); K.S, K.L = .5, .7; h = K.h
 # ================= the body, a bean on its back: y, z, half width, half height, from the rump to the neck
@@ -112,7 +112,7 @@ def coat(A, N, q, P):
     K.wet = np.clip(ns * .9 + tail * smooth(.35, .55, TS[tj]) * .7, 0, 1); K.em_ = em; K.rel = .0006 * w3 - .002 * nl * hd - .0012 * gr; return np.ones(n), c, 0.
 def flow(p, n_):
     d, j = CK.query(np.c_[np.abs(p[:, 0]), p[:, 1:]]); f = -CT[j] + np.c_[np.sign(p[:, 0]) * .35, 0 * d, 0 * d]; hd = (p[:, 1] > .43)[:, None]; td, tj = TK.query(p); t = (td < .085)[:, None] & (p[:, 2:] > .30); return unit3(np.where(t, TT[tj], np.where(hd, np.c_[p[:, 0] * 2.5, -.25 + 0 * d, -1. + 0 * d], f)))
-K.coat('#a5463f', '#a5463f', '#fff1de', 'fur', .0125, relief=.34, tone=.10, gap=.30, bellyw=.5, mouthc='#5a1c30', rough=.56, marks=[coat], flow=flow)
+K.coat('#a5463f', '#a5463f', '#fff1de', 'fur', .0125, relief=.34, tone=.10, gap=.30, bellyw=.5, mouthc='#240a14', rough=.56, marks=[coat], flow=flow)
 K.pose = dict(neck=[.02, .05, .02], head=[.02, .16, .12], baL=[-.16, .04, .06], bcL=[.04, 0, .16], bcR=[0, 0, -.06], tail0=[.02, -.42, 0], tail1=[0, -.62, 0], tail2=[0, -.46, .06], tail3=[0, -.30, .06])
 from wonder import wonder
 wonder(K, trace='ripples', power=tuple(TQ[205]), reach=.20)

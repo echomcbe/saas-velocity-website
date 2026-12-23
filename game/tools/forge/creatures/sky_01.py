@@ -201,7 +201,7 @@ def lids(A, N, q, P):
     D = A - EC; g = np.linalg.norm(D, axis=1) - ER; up = smooth(-.75, .30, D @ EV / EZ); w = (.0030 + .0050 * up) * H * lerp(.45, 1., smooth(-1.15, -.35, D @ EU / EZ)); near = smooth(1.75, 1.35, np.hypot(D @ EU, D @ EV) / EZ) * (D @ ED > 0); return smooth(1.12, .82, g / w) * near * (.25 + .75 * up), '#0b0f2a', 0.
 def ridge(A, N, q, P): R_ = catmull(BROW, 200); d, j = cKDTree(R_).query(A, workers=-1); t = j / 199.; lo_ = smooth(.010, -.004, (A - R_[j])[:, 1] / H); return smooth(1.12, .88, d / (lerp(.05, 1., lo_) * (.016 + .010 * np.sin(PI * np.clip(t * .8 + .1, 0, 1))) * H)) * smooth(1.0, .80, t), '#1b3f8f', 0.
 ML = catmull([h(.060, .016, .185), h(.092, .024, .150), EC + ED * ER + V(0, .004, .0) * H, h(.140, .006, .060), h(.140, -.002, .0)], 120); MT = cKDTree(ML)
-def mask(A, N, q, P): d, j = MT.query(np.c_[np.abs(A[:, 0]), A[:, 1:]], workers=-1); return smooth(1.08, .92, d / (np.interp(j / 119., [0, .25, .5, .8, 1.], [.014, .034, .052, .036, .024]) * H)), '#1b3f8f', 0.   # the stripe of an osprey: from the corner of the beak through the eye to the nape
+def mask(A, N, q, P): d, j = MT.query(np.c_[np.abs(A[:, 0]), A[:, 1:]], workers=-1); return smooth(1.08, .92, d / (np.interp(j / 119., [0, .25, .5, .8, 1.], [.024, .036, .052, .038, .026]) * H)), '#1b3f8f', 0.   # the stripe of an osprey: from the corner of the beak through the eye to the nape
 def cap_(A, N, q, P): g = np.array([(p - hc) / H for p in BROW]); bx = np.interp(q[:, 2], g[::-1, 2], g[::-1, 0]); return smooth(.006, -.006, np.abs(q[:, 0]) - bx) * smooth(.060, .072, q[:, 1]) * smooth(-.22, -.16, q[:, 2]) * smooth(.26, .22, q[:, 2]), '#eef4fc', 0.
 # brow feathers, laid like roof tiles along the ridge; the last ones stream off into the crest
 bl = lambda t: catmull(BROW, 60)[int(round(np.clip(t, 0, 1) * 59))]
@@ -350,4 +350,6 @@ K.alive = .05;
 from wonder import wonder
 wonder(K, ends=[('stream', .74), ('tail', .80), AIR.fade], into='mist', trace='mist', flow=['stream'], colors=['#1a1f66', '#7f8cf0', '#ffffff'], power=(0, 2.25, .10), reach=.48)
 K.lift = .05
+from solid import solid
+solid(K)
 K.save(tris=22500)

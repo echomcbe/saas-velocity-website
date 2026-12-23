@@ -91,7 +91,7 @@ export class Household {
     if (this.room === q) for (const f of L.list) if (f.npc) this.greet(q, f);
   }
   away(id) { const C = this.g.story?.cast; return !!(C?.live?.has?.(id) || C?.placeOf?.(id)); }
-  set(f) { const n = f.npc; n.pos.copy(f.at); n.home.copy(f.at); n.yaw = n.want = n.homeYaw = f.yaw; n.goal = null; n.hello = 1e9; n.fearT = 1e9; n.do(f.clip); n.settle = 0; if (n.human?.carry) n.human.carry.first = true; }
+  set(f) { const n = f.npc; n.pos.copy(f.at); n.home.copy(f.at); n.yaw = n.want = n.homeYaw = f.yaw; n.goal = null; n.hello = 1e9; n.fearT = 1e9; n.do(f.clip); n.settle = 0; if (n.human?.carry) n.human.carry.first = true; /* already lying or sitting when somebody comes in, not standing on the bed for the first seconds */ if (n.doing) { n.quiet(); n.choose(); const a = n.human?.acts?.[n.human.acts.length - 1]; if (a?.c?.hold) { a.t = a.c.dur; a.w = 1; } } }
   gone(f) { f.spot = null; f.off?.(); f.off = null; if (f.npc) { f.npc.box?.removeFromParent(); this.g.people.remove(f.npc); f.npc = null; } }
   greet(q, f) { const p = this.g.player; if (f.off || f.named || !p?.addInteract) return; f.off = p.addInteract({ pos: () => f.npc?.pos, r: 1.9, high: 2, first: .15, text: 'Talk to ' + f.data.name, when: () => !!f.npc && f.clip !== 'sleep' && this.room === q, fn: () => this.talk(q, f) }); }
   async talk(q, f) {

@@ -9,9 +9,12 @@ import X from './words-wild.js';
 import HILL from './words-hill.js';
 import C from './words-camps.js';
 import LIVES from './words-lives.js';
+import { tag } from './mates.js';
 import { face } from './pics.js';
 import { SEW, warmth, limit, deg } from './survive.js';
 const $ = id => document.getElementById(id);
+// How somebody feels about you, for the three who keep a score.
+const how = (t, k) => { const q = tag(t, k); return !q ? [] : [el('span', 'tag ' + q.m, q.text), ...(q.more ? [el('p', 'price', q.more)] : [])]; };
 export class Talk {
   constructor(g, end) { this.g = g; this.end = end; this.id = null; this.n = 0; $('shopx').onclick = () => { g.snd.fx('back'); this.back(); }; }
   get trip() { return this.g.save.trip; }
@@ -24,9 +27,9 @@ export class Talk {
   say(text) { if (this.g.save.me === 'w') text = text.replace('drowned man', 'drowned woman').replace(/^Goat man\b/, 'Goat woman'); const e = $('talktext'); e.textContent = text; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); this.saying = Math.min(5, 1 + text.length * .045); this.g.snd.fx(this.id ? 'talk' : 'page', this.id === 'pip' ? 2 : this.id === 'bram' || this.id === 'jonas' ? 0 : 1); }
   got(k, then) { this.g.snd.fx('photo'); this.g.snd.sting('find'); this.say('You have ' + GEAR[k].name.replace(/^([A-Z])(?=[a-z]+ )/, (m, a) => /^Marta|^Jonas/.test(GEAR[k].name) ? a : a.toLowerCase()) + ' now. ' + GEAR[k].text); this.saying = 0; this.buttons([['Continue', then, true]]); }
   menu(quiet) {
-    const P = PEOPLE[this.id], t = this.trip, done = this.g.save.done > 0 && !t.told.includes('home-' + this.id); if (!quiet) { if (done && P.done) { t.told.push('home-' + this.id); this.g.keep(); this.lines(P.done, () => this.menu(true)); return; } else this.say(P.again[(t.nights + this.n++) % P.again.length]); }
+    const P = PEOPLE[this.id], t = this.trip, done = this.g.save.done > 0 && !t.told.includes('home-' + this.id); if (!quiet) { if (done && P.done) { t.told.push('home-' + this.id); this.g.keep(); this.lines(P.done, () => this.menu(true)); return; } else this.say(this.hum && this.hum(this.id) || P.again[(t.nights + this.n++) % P.again.length]); }
     const all = this.topics(P), fresh = all.filter(q => q.fresh), top = fresh.find(q => q.first) || fresh[0], quest = this.quest(P), rest = all.filter(q => q !== top);
-    this.buttons([...(top ? [[top.ask, top.act, true]] : []), ...quest.map(q => [q[0], q[1], !top]), ...(rest.length ? [['Ask about something else', () => this.more_(), false]] : []), ['Trade', () => this.trade(), !top && !quest.length], ...(P.with && this.g.mate ? [['Walk together for a while', () => { const id = this.id; this.close(); this.g.mate(id); }]] : []), ['Say goodbye', () => this.close()]]);
+    this.buttons([...(top ? [[top.ask, top.act, true]] : []), ...quest.map(q => [q[0], q[1], !top]), ...(rest.length ? [['Ask about something else', () => this.more_(), false]] : []), ['Trade', () => this.trade(), !top && !quest.length], ...(P.with && this.g.mate && !(this.sits && this.sits(this.id)) ? [['Walk together for a while', () => { const id = this.id; this.close(); this.g.mate(id); }]] : []), ['Say goodbye', () => this.close()]]);
   }
   // Everything you can ask this person about. fresh: not heard yet. first: news, so it goes on top.
   topics(P) {
@@ -47,7 +50,7 @@ export class Talk {
   // The people you have met, and how they are getting on.
   known() {
     const t = this.trip, ids = Object.keys(PEOPLE).filter(k => t.met.includes(k)), left = Object.keys(PEOPLE).length - ids.length, out = [el('h3', '', 'People you know')];
-    out.push(cards(ids.map(k => { const P = PEOPLE[k], L = LIVES[k], q = L && this.life(k); return card({ pics: [face(k)], name: P.name, text: !L ? P.job.replace(/^./, c => c.toUpperCase()) + '.' : !q ? P.job.replace(/^./, c => c.toUpperCase()) + '. You have not asked how things are.' : q.l.s > 1 ? L.over : L.aim + ' ' + L.did[q.l.p], extra: q && q.news ? [el('span', 'tag', 'Has news for you')] : [] }); })));
+    out.push(cards(ids.map(k => { const P = PEOPLE[k], L = LIVES[k], q = L && this.life(k); return card({ pics: [face(k)], name: P.name, text: !L ? P.job.replace(/^./, c => c.toUpperCase()) + '.' : !q ? P.job.replace(/^./, c => c.toUpperCase()) + '. You have not asked how things are.' : q.l.s > 1 ? L.over : L.aim + ' ' + L.did[q.l.p], extra: [...(q && q.news ? [el('span', 'tag', 'Has news for you')] : []), ...how(t, k)] }); })));
     out.push(el('p', 'tip', !ids.length ? 'You have not met anybody yet.' : left > 1 ? 'There are ' + left + ' more people on this island.' : left ? 'There is one more person on this island.' : 'You have met everybody on this island.')); return out;
   }
   // The small thing somebody needs, and what they give you for it.

@@ -3,6 +3,7 @@
 @font-face { font-family: Hand; src: url(../fonts/hand.woff2) format('woff2'); font-display: swap; }
 :root { --ink: #22262e; --snow: #f6f3ec; --rope: #c2542b; --lamp: #ffcf7d; --paper: #efe5d0; --pine: #24382f; }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
 html, body { height: 100%; overflow: hidden; background: #1d2430; color: var(--snow); font: 500 16px/1.45 Figtree, system-ui, sans-serif; overscroll-behavior: none; user-select: none; -webkit-user-select: none; }
 #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
 #veil { position: fixed; inset: 0; background: #0d1117; opacity: 1; pointer-events: none; transition: opacity .9s ease; }
@@ -118,3 +119,5 @@ body.hunt #mark { opacity: 0 !important; }
   #tell { max-width: min(30em, calc(100% - 470px)) !important; }
   #wildt { max-width: calc(100% - 480px); font-size: 15px; } body.hunt #wildt { bottom: auto; left: 50%; right: auto; translate: -50% 0; top: max(20px, env(safe-area-inset-top)); max-width: calc(100% - 480px); }
 }
+/* How somebody feels about you, on their card. */
+.tag { justify-self: start; padding: 3px 9px; border-radius: 6px; font-size: 13px; font-weight: 700; line-height: 1.35; background: rgba(255, 240, 214, .14); color: #f3e3c4; border: 1px solid rgba(255, 240, 214, .28); } .tag.friend { background: #dfe9b8; color: #27330d; border-color: #b9c77f; } .tag.sore { background: #f3d18c; color: #3d2805; border-color: #d3a951; } .tag.rival { background: #f0b3a2; color: #451206; border-color: #cf7f69; }

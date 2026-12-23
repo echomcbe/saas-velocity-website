@@ -1,5 +1,6 @@
 // The skis you carry. Not a marked run: the whole white side of the mountain, any way you like.
 // The weight, the edges, the flips and the falls are the same as on the last run home (ski-ride.js), only the way is free.
+import { kept } from './bond.js';
 import * as T from '../vendor/three.module.js';
 import { U } from './air.js';
 import { Ride } from './ski-ride.js';
@@ -35,7 +36,7 @@ class Free extends Ride {
     if (held) turn = 0; this.yaw = wrap(this.yaw + turn * dt); const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw), rx = -fz, rz = fx, gf = this.grade(x, z, fx, fz), gr = this.grade(x, z, rx, rz), gx = gf * fx + gr * rx, gz = gf * fz + gr * rz, gg = 1 + gx * gx + gz * gz; this.gx = gx; this.gz = gz; let vf = this.vx * fx + this.vz * fz, vr = this.vx * rx + this.vz * rz; this.slope = -gf; const v = hyp(vf, vr);
     // He stands still until he pushes off.
     const push = I.push && !held && !this.up && this.brake < .3; if (push) this.rest = false; else if (v < .7 && (this.brake > .4 || steep < .09 || gf > .02)) this.rest = true;
-    const skid = clamp(this.brake + (held ? .8 : 0) + this.wall * .7, 0, 1.4), grip = lerp(11 + Math.abs(this.edge) * 5, 3.2, Math.min(1, skid)), k = lerp(.0026, .0017, this.tuck) + Math.max(0, v - 15) * .00092; let a = this.rest ? 0 : -G * gf / gg; a -= (v > .05 ? .14 : 0) + k * v * v + skid * (2.2 + v * .42) + (held ? 2.5 + v * .8 : 0) + (this.wobble > 0 ? 1.1 : 0) + this.bare * (3 + v * .7);
+    const skid = clamp(this.brake + (held ? .8 : 0) + this.wall * .7, 0, 1.4), grip = lerp(11 + Math.abs(this.edge) * 5, 3.2, Math.min(1, skid)), k = lerp(.0026, .0017, this.tuck) + Math.max(0, v - 15) * .00092; let a = this.rest ? 0 : -G * gf / gg; a -= (v > .05 ? .14 : 0) * (this.wax || 1) + k * (this.wax || 1) * v * v + skid * (2.2 + v * .42) + (held ? 2.5 + v * .8 : 0) + (this.wobble > 0 ? 1.1 : 0) + this.bare * (3 + v * .7);
     // Pushing with the poles: quick on the flat, slow uphill, never backwards.
     if (push && this.wall < .5) { const want = gf > .01 ? Math.max(1.1, 4.8 - gf * 7.5) : 5.2 + Math.min(4, -gf * 20); if (vf < want && gf < .82) { a = Math.max(a, (want - vf) * 1.9); if (this.pole <= 0) { this.pole = 1; this.say('push'); } } }
     vf = Math.max(0, vf + a * dt); vr += (this.rest ? 0 : -G * gr / gg * dt * lerp(.3, 1, Math.min(1, skid))); vr *= Math.exp(-(this.rest ? 9 : grip) * dt); if (this.rest) vf *= Math.exp(-dt * 7); this.slip = vr; this.vx = fx * vf + rx * vr; this.vz = fz * vf + rz * vr;
@@ -61,7 +62,7 @@ export class Glide {
   }
   toggle() { if (this.on) this.off(); else this.start(); }
   start() {
-    const J = this.J, g = this.g, w = J.w; if (this.on || J.cave || J.danger || J.sat || J.chat || g.mode() !== 'walk') return false; if (!this.can()) { g.tell(this.has ? 'There is not enough snow here for skis.' : '', { s: 4 }); return false; } if (J.bow) J.bowOut(false); this.build(); w.auto = null; const r = this.ride; r.easy = g.calm || g.touch ? 1 : 0; r.place(w.x, w.z, w.yaw); r.events.length = 0; for (const k in this.I) this.I[k] = 0; this.on = true; this.t = 0; this.burst = 0; this.word(''); this.look.g.visible = this.marks.m.visible = this.spray.m.visible = true; this.look.cam = g.eye ? g.eye.p : null; this.look.reset(); this.cam.snap(); this.free = 0; this.yaw0 = J.cam.yaw = r.yaw + Math.PI; if (this.lastEye) this.cam.from(this.lastEye, .9); document.body.classList.add('gliding'); g.snd.fx('snap'); g.snd.fx('clank'); J.near = J.near2 = undefined; J.hud(true);
+    const J = this.J, g = this.g, w = J.w; if (this.on || J.cave || J.danger || J.sat || J.chat || g.mode() !== 'walk') return false; if (!this.can()) { g.tell(this.has ? 'There is not enough snow here for skis.' : '', { s: 4 }); return false; } if (J.bow) J.bowOut(false); this.build(); w.auto = null; const r = this.ride; r.wax = kept(J.trip, 'kaja', 'wax') ? .84 : 1; r.easy = g.calm || g.touch ? 1 : 0; r.place(w.x, w.z, w.yaw); r.events.length = 0; for (const k in this.I) this.I[k] = 0; this.on = true; this.t = 0; this.burst = 0; this.word(''); this.look.g.visible = this.marks.m.visible = this.spray.m.visible = true; this.look.cam = g.eye ? g.eye.p : null; this.look.reset(); this.cam.snap(); this.free = 0; this.yaw0 = J.cam.yaw = r.yaw + Math.PI; if (this.lastEye) this.cam.from(this.lastEye, .9); document.body.classList.add('gliding'); g.snd.fx('snap'); g.snd.fx('clank'); J.near = J.near2 = undefined; J.hud(true);
     if (!g.save.told.includes('skis')) { g.save.told.push('skis'); g.tell(g.touch ? 'Push the stick up to push off, sideways to turn, and down to brake.' : g.gp ? 'Push the stick up to push off, sideways to turn, and down to brake.' : 'W to push off, A and D to turn, S to brake. Space jumps. In the air the same keys make you spin and flip.', { s: 9 }); this.more = g.touch ? 6 : 0; } return true;
   }
   // Off again. He carries on walking from where he stands.

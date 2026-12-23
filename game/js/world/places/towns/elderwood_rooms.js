@@ -7,6 +7,7 @@ import { edges, ceilAt } from '../kit/rooms.js';
 import { OWNERS } from '../kit/owners.js';
 import * as W from '../kit/village.js';
 import { bigLeaf } from './elderwood_parts.js';
+import { warm, cold, feast } from './elderwood_fires.js';
 
 const mixc = (a, b, t) => '#' + [1, 3, 5].map((i) => round(lerp(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), t)).toString(16).padStart(2, '0')).join('');
 const pl = (c, s = .5) => S('plaster', c, { scale: s, jit: .05 }), wd = (c, s = 1) => S('wood', c, { scale: s }), cl = (c, s = .5) => S('cloth', c, { scale: s, jit: .04 }), bk = (c, s = .6) => S('wood', mixc(c, '#b08a5c', .16), { scale: s * 2.6 }), moss = (c) => S('moss', c, { scale: .6 }), th = (c, s = .4) => S('thatch', c, { scale: s }), glow = (c, p = .5) => W.G(c, p), leafC = (c) => S('plaster', c, { jit: .08, scale: .5 });
@@ -135,8 +136,8 @@ const own = {
 };
 
 export const inside = {
-  dress(K, R) { const [fl, wa, ws, ce, be, fr, c, li] = LOOK[formOf(R)](); K.floor = fl; K.lining = K.reveal2 = wa; K.wainscot = ws; K.ceiling = ce; K.beam2 = K.post = be; K.trim2 = K.frame2 = K.rail2 = K.skirt = fr; K.sill2 = fr; K.c1 = cl(c[0], .3); K.c2 = cl(c[1], .3); K.c3 = cl(c[2], .3); K.light2 = li; K.flame = W.LAMP(li, 2.6); return K; },
+  dress(K, R) { warm(K, R); if (R.o.traits?.includes('birthday')) { R.o.traits = R.o.traits.filter((t) => t !== 'birthday'); R.o.feast = 1; } const [fl, wa, ws, ce, be, fr, c, li] = LOOK[formOf(R)](); K.floor = fl; K.lining = K.reveal2 = wa; K.wainscot = ws; K.ceiling = ce; K.beam2 = K.post = be; K.trim2 = K.frame2 = K.rail2 = K.skirt = fr; K.sill2 = fr; K.c1 = cl(c[0], .3); K.c2 = cl(c[1], .3); K.c3 = cl(c[2], .3); K.light2 = li; K.flame = W.LAMP(li, 2.6); return K; },
   // not everybody sleeps in the same bed: walnut, leaf, nest and wall-box go round the village, the stump bed stays with the rest
-  recipe(R) { const o = R.o.owner; if (own[o]) return own[o]; const O = OWNERS[o]; if (!O || O.bed !== undefined || R.i % 5 === 4) return null; const b = BEDS[R.i % 5], [w, d, h] = SIZE[R.i % 5]; return { ...O, bed: 0, fn(L, K, B, r, k) { const put = L.put, mine = (q = {}) => L.free(w, d, h, b, { near: q.near || 'far', must: 1, front: .45 }) || L.free(w * .85, d * .9, h, (B2, K2, z) => B2.at(0, 0, 0, 0, () => b(B2, K2, z, w, d, h), .85), { near: 'far', must: 1, front: 0 }) || put.call(L, 'bed', q); if (mine()) L.owed = 1; L.put = function (n, q) { return n === 'bed' ? 1 : put.call(L, n, q); }; O.fn(L, K, B, r, k); L.put = put; } }; },
-  after(L, K, B, R) { const f = FORM[formOf(R)], t = kitOf(B, R); t.seam(K.ceiling); if (f) f(B, t, K, R); },
+  recipe(R) { const o = R.o.owner; if (own[o]) return own[o]; const O = cold(R) ? { ...OWNERS[o], fire: 0 } : OWNERS[o]; if (!O || O.bed !== undefined || R.i % 5 === 4) return cold(R) ? O : null; const b = BEDS[R.i % 5], [w, d, h] = SIZE[R.i % 5]; return { ...O, bed: 0, fn(L, K, B, r, k) { const put = L.put, mine = (q = {}) => L.free(w, d, h, b, { near: q.near || 'far', must: 1, front: .45 }) || L.free(w * .85, d * .9, h, (B2, K2, z) => B2.at(0, 0, 0, 0, () => b(B2, K2, z, w, d, h), .85), { near: 'far', must: 1, front: 0 }) || put.call(L, 'bed', q); if (mine()) L.owed = 1; L.put = function (n, q) { return n === 'bed' ? 1 : put.call(L, n, q); }; O.fn(L, K, B, r, k); L.put = put; } }; },
+  after(L, K, B, R) { const f = FORM[formOf(R)], t = kitOf(B, R); if (f) f(B, t, K, R); if (R.o.feast) feast(B, K, R, L); },
 };

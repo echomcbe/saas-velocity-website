@@ -6,7 +6,7 @@ import * as N from '../kit/nature.js';
 import * as H from '../kit/shapes.js';
 import * as W from '../kit/village.js';
 import * as D from '../kit/deco_a.js';
-import { roomOf, K, Q, DOORS, GL, AMBER, TUFT, FERN, bark, wd, big, bole, root, boughs, crown, bigLeaf, leafRoof, cap2, snail, husk, fern, cushion, toads, vines, weep, twigRail, ramp, collar, mossy } from './elderwood_parts.js';
+import { behind, roomOf, K, Q, DOORS, GL, AMBER, TUFT, FERN, bark, wd, big, bole, root, boughs, crown, bigLeaf, leafRoof, cap2, snail, husk, fern, cushion, toads, vines, weep, twigRail, ramp, collar, mossy } from './elderwood_parts.js';
 
 const earthS = S('dirt', '#6b5434'), pl = (c, o) => S('plaster', c, { jit: .05, ...o });
 /** The bays without an opening are missing in what the walls tell the room builder: put them back, or a round house is a crooked triangle inside. */
@@ -15,7 +15,7 @@ function ring(B, sh, str) { const L = B.loops[B.loops.length - 1], n = str.lengt
 function shell(B, o) {
   const sh = o.sh || H.circle(o.r), h = o.h || 2.8, Kq = { ...K, wall: o.wall || K.wall, inner: o.inner || K.inner, reveal: K.beam };
   if (!o.up) { H.solidOf(B, sh, h + (o.over ?? 2)); D.footing(B, sh, { s: earthS, dark: .42, w: 1.9, weeds: TUFT, flowers: o.fl, doors: [0], stones: S('rock', '#7d8468') }); }
-  D.aged(B, { h, foot: [o.foot || '#4d5a2c', .62, 1.2], top: [o.top || '#e8d8a0', .16], blot: .18, side: [2.6, '#6f8a3c', .3], streak: .12 }, () => D.roundWalls(B, Kq, sh, h, o.bays, { prof: o.prof, sheer: o.sheer, win: { ww: .95, wh: 1.05, sill: 1.05, rise: .5, ...o.win }, door: { dw: 1.4, dh: 1.85, rise: .6, lamp: false, leaf: DOORS[o.door || 'leaf'], ...o.dr }, room: o.room && roomOf(o.room), band: o.band, doorGap: 1.1, post: o.post })); ring(B, sh, o.bays);
+  D.aged(B, { h, foot: [o.foot || '#4d5a2c', .62, 1.2], top: [o.top || '#e8d8a0', .16], blot: .18, side: [2.6, '#6f8a3c', .3], streak: .12 }, () => D.roundWalls(B, Kq, sh, h, o.bays, { prof: o.prof, sheer: o.sheer, win: { ww: .95, wh: 1.05, sill: 1.05, rise: .5, ...o.win }, door: { dw: 1.4, dh: 1.85, rise: .6, lamp: false, leaf: DOORS[o.door || 'leaf'], ...o.dr }, room: o.room && roomOf(o.room), band: o.band, doorGap: 1.1, post: o.post, winAt: () => ({ deco: (b, w) => behind(b, w, { ww: .95, wh: 1.05, sill: 1.05, rise: .5, ...o.win }) }) })); ring(B, sh, o.bays);
   if (o.frame !== 0) { const d0 = sh.at(0); B.at(d0[0], 0, d0[1], 0, () => collar(B, o.frame || K.beam, 1.74, 0, 1.92, .74, .17)); }
   if (!o.up) { const d0 = sh.at(0); for (const [z, x, r] of [[1.05, .1, .62], [2, -.25, .48], [2.8, .2, .4]]) B.lathe(wd('#a8885c', .5), d0[0] + x, .02, d0[1] + z, [[r, 0], [r * .94, .07], [0, .08]], 11, { flute: (a) => 1 + .07 * sin(a * 3 + z) }); if (o.light !== 0) { const c = o.light ?? 1; B.tube(K.beam, [[1.2, 1.9, d0[1] - .1], [1.3, 2.45, d0[1] + .35], [1.35, 2.4, d0[1] + .62]], .035, 5); husk(B, 1.35, 2.42, d0[1] + .62, .8, GL[c]); B.lamp(1.35, 2, d0[1] + .8, ['#d2ea80', AMBER, '#e8a0ec', '#ffb060'][c], 7, .9); } }
 }

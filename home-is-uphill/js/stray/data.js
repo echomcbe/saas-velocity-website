@@ -13,7 +13,7 @@ const folk = {
   pell: { camp: 'pell', tall: 1.74, voice: 1, wares: [], buys: [[{ glass: 1 }, 2], [{ feather: 1 }, 2]], sells: [[{ glass: 2 }, 3], [{ peg: 1 }, 4]], ammo: [[{ arrow: 3 }, 3, { glass: 2 }]], swaps: [[{ glass: 1 }, { feather: 2 }], [{ coin: 0 }, { glass: 0 }]].slice(0, 1) } };
 for (const k in folk) Object.assign(folk[k], W.people[k], { id: k });
 export const STRAY = {
-  id: 'stray', main: false, dir: 'isles/stray/', fires, bare: true, flowers: ['pink', 'pink', 'star', 'cotton'],
+  id: 'stray', main: false, dir: 'isles/stray/', fires, bare: true, size: 2048, lee: [-352, 292, 60, 26], sand: [[-352, 276, 26, -440, -262]], flowers: ['pink', 'pink', 'star', 'cotton'],
   folk, camps: { arch: 0, hesper: 1, pell: 2, corwin: 3 },
   // Room to move around the houses and the fires: x, z, how far, which trail.
   clear: L => { const P = n => L.places.find(p => p.name === n), o = []; for (const [n, r, ks] of [['cove', 44, [0]], ['arch', 14, [0]], ['hesper', 34, [1, 2]], ['westchair', 14, [1, 2]], ['pell', 26, [2]], ['hole', 17, [2]], ['lip', 16, [3]], ['corwin', 36, [3, 4]], ['eastchair', 16, [3, 4]], ['tower', 22, [4]]]) { const p = P(n); if (p) for (const k of ks) o.push([p.x, p.z, r, k]); } return o; },

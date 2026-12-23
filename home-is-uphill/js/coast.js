@@ -15,6 +15,6 @@ export class Coast {
     if (ISLE.main) this.rod = new Angling(this);
   }
   // Is it sand here?
-  sandy(x, z) { return SAND.some(([a, b, r]) => Math.abs(z - b) < r + 14) && x < -438 && x > -490; }
+  sandy(x, z) { return SAND.some(([a, b, r, w0, w1]) => Math.abs(z - b) < r + 14 && x < w1 && x > w0); }
   update(dt) { const on = !(this.g.trek.cave && !this.g.trek.cave.outside); this.sea.update(dt); this.shore.update(dt, this.g.cam); if (this.tarn) this.tarn.update(dt, this.g.cam); this.sound.update(dt, this.g.cam, on); }
 }

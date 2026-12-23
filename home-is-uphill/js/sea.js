@@ -3,6 +3,7 @@
 import * as T from '../vendor/three.module.js';
 import { AIR, LAND, airU, U, texture } from './air.js';
 import { DIR } from './wind.js';
+import { ISLE } from './isle.js';
 import { Mirror, mirrored } from './mirror.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, k) => a + (b - a) * k, sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, TAU = Math.PI * 2, G = 9.81;
 // length in metres, height in a light breeze, height in a gale, how far off the wind, start
@@ -12,17 +13,17 @@ const TT = PERIOD, FAR = 10500;
 // ---------- the beach beside the pier: two shallow bays of sand, with the deep channel for boats left between them
 const BAY = [[0, 2.1], [5, 1.5], [11, .92], [18, .34], [22.5, 0], [30, -.5], [41, -1.1], [54, -1.85], [66, -3], [80, -6.6], [96, -12]];
 const bay = s => { for (let i = 0; i < BAY.length - 1; i++) if (s < BAY[i + 1][0]) return lerp(BAY[i][1], BAY[i + 1][1], (s - BAY[i][0]) / (BAY[i + 1][0] - BAY[i][0])); return -12; };
-export const SAND = [[-448, 803, 24], [-450, 884, 20]]; // where the sand is: middle and half length
+const LEE = ISLE.lee; export const SAND = ISLE.sand; // where the sand is: middle and half length
 export function dig(L) { const n = L.n, c = L.cell, bell = (z, a, b) => z <= a || z >= b ? 0 : Math.pow(Math.sin((z - a) / (b - a) * Math.PI), .8); for (let j = Math.floor(752 / c + n / 2); j <= 930 / c + n / 2; j++) for (let i = Math.floor(-560 / c + n / 2); i <= -436 / c + n / 2; i++) { const x = (i - n / 2) * c, z = (j - n / 2) * c + Math.sin(x * .09) * 2.2, w = Math.max(bell(z, 762, 838), bell(z, 852, 924)), s = -441 - x + Math.sin(z * .11) * 1.1 + Math.sin(z * .043 + 1) * 1.6; if (w <= 0 || s <= 0) continue; const k = j * n + i, q = s / (.5 + .5 * w), y = bay(q) + Math.sin(z * .52 + x * .1) * .05 * sm(0, 8, s) + Math.sin(x * .13 + z * .07) * Math.sin(z * .12 - x * .05) * .35 * sm(24, 50, q); L.h[k] = lerp(L.h[k], y, sm(0, .42, w) * sm(0, 7, s) * sm(100, 70, q)); } }
 
 // ---------- the same smooth noise in both languages
 const n2 = (x, y) => .5 + .25 * (Math.sin(x + 1.3 * Math.sin(y * .73 + 1)) + Math.sin(y * 1.17 + 1.1 * Math.sin(x * .61 + 2)));
 export const SURF = `
 uniform sampler2D uMap; uniform vec4 uSf; // uSf: time, height of the waves on the beach, how far they run up, storm
-float lee(vec2 p) { vec2 e = (p - vec2(-455., 846.)) / vec2(27., 15.); return 1. - .66 * exp(-dot(e, e)) * (.45 + .55 * uSf.w); } // the pier lies in calmer water
+float lee(vec2 p) { vec2 e = (p - vec2(${LEE[0].toFixed(1)}, ${LEE[1].toFixed(1)})) / vec2(${LEE[2].toFixed(1)}, ${LEE[3].toFixed(1)}); return 1. - .66 * exp(-dot(e, e)) * (.45 + .55 * uSf.w); } // the pier lies in calmer water
 float n2(vec2 p) { return .5 + .25 * (sin(p.x + 1.3 * sin(p.y * .73 + 1.)) + sin(p.y * 1.17 + 1.1 * sin(p.x * .61 + 2.))); }
 // x: how deep the still water is, y: seconds a wave needs from here to the beach, zw: the way to the beach, longer where the sea is open
-vec4 mapAt(vec2 p) { vec2 u = p / ${(3072).toFixed(1)} + .50048828; return max(abs(u.x - .5), abs(u.y - .5)) > .4985 ? vec4(40., 60., 0., 0.) : textureLod(uMap, u, 0.); }
+vec4 mapAt(vec2 p) { vec2 u = p / ${ISLE.size.toFixed(1)} + .50048828; return max(abs(u.x - .5), abs(u.y - .5)) > .4985 ? vec4(40., 60., 0., 0.) : textureLod(uMap, u, 0.); }
 float big(float k, vec2 p) { return (.56 + .44 * sin(k * .9) * sin(k * .37 + 2.)) * (.5 + .95 * n2(p / 41. + k * vec2(7.3, 3.1))); }
 float runs(float k, vec2 p) { return (.62 + .38 * sin(k * .9) * sin(k * .37 + 2.)) * (.42 + 1.05 * n2(p / 7.5 + k * vec2(5.1, 8.7))) * (.7 + .5 * n2(p / 2.6 + k * 3.7)); }
 // Height of the sheet on the beach, u seconds after a wave has come in.
@@ -163,7 +164,7 @@ export class Sea {
   ring(x, z, k = .6) { const R = this.u.uRip.value; this.ri = ((this.ri || 0) + 1) % 8; R[this.ri].set(x, z, 0, Math.min(1.5, k)); }
   update(dt) { this.wind(dt); this.step(dt); for (const r of this.u.uRip.value) if (r.w > 0) { r.z += dt; if (r.z > 3.4) r.w = 0; } this.u.uRainy.value += (clamp(U.uWet.value * 1.4 - .2, 0, 1) - this.u.uRainy.value) * Math.min(1, dt); }
   beat(m, x, z) { return (this.t + Math.max(m[1], 0) + (n2(x / 33, z / 33) - .5) * 2.4) / TT; }
-  lee(x, z) { const a = (x + 455) / 27, b = (z - 846) / 15; return 1 - .66 * Math.exp(-a * a - b * b) * (.45 + .55 * this.u.uSf.value.w); }
+  lee(x, z) { const a = (x - LEE[0]) / LEE[2], b = (z - LEE[1]) / LEE[3]; return 1 - .66 * Math.exp(-a * a - b * b) * (.45 + .55 * this.u.uSf.value.w); }
   // The wave that rolls in at a place. Fills o: height, push, breaking, lip, metres behind the top, wave number
   surf(x, z, m, o) { const E = Math.hypot(m[2], m[3]); o[0] = o[1] = o[2] = o[3] = 0; o[4] = 99; o[5] = 0; if (m[0] < -1.5 || m[1] > 19 || E < .02) return o; const ph = this.beat(m, x, z), k = Math.floor(ph + .5), u = (ph - k) * TT, d = Math.max(m[0], .02), c = Math.sqrt(G * clamp(d, .3, 9)), X = u * c, s = this.u.uSf.value; let H = E * this.lee(x, z) * s.y * this.big(k & 255, x, z) * Math.pow(clamp(d / 3, .12, 4), -.22) * sm(19, 9, m[1]); const g = H / d, br = sm(.5, .92, g), st = sm(.18, .62, g); H = Math.min(H, .78 * d + .07); const Lf = lerp(c * .95, Math.max(.42, H * .95), st), Lb = lerp(c * .95, c * .62 + .35, st); let e = 1 / Math.cosh(clamp(X / (X < 0 ? Lf : Lb), -9, 9)); e *= e; const w = sm(TT / 2, TT / 2 - .9, Math.abs(u)); o[0] = H * (e - .16) * w; o[1] = H * e * (.35 * st * e + 1.25 * sm(.5, .74, g) * sm(1.35, .95, g) * e); o[2] = br * w; o[3] = e * sm(.46, .72, g) * sm(1.7, 1, g) * w; o[4] = X; o[5] = k; return o; }
   big(k, x, z) { return (.56 + .44 * Math.sin(k * .9) * Math.sin(k * .37 + 2)) * (.5 + .95 * n2(x / 41 + k * 7.3, z / 41 + k * 3.1)); }
@@ -185,7 +186,7 @@ export class Sea {
   // The ground under and beside the water: sand, the wet edge, the thin sheet with its foam, light dancing on the bottom.
   patch() {
     const m = this.w.groundMat, lv = this.lv; let v = m.vertexShader, f = m.fragmentShader, ok = 0; const sub = (s, a, b) => { if (!s.includes(a)) { console.warn('sea: the ground has changed', a.slice(0, 40)); return s; } ok++; return s.replace(a, () => b); };
-    v = sub(v, 'uniform highp sampler2D uH;', 'uniform highp sampler2D uH; uniform sampler2D uMap; varying vec4 vSea;'); v = sub(v, '#include <shadowmap_vertex>', '#include <shadowmap_vertex>\n { vec2 su = vP.xz / 3072. + .50048828; vSea = textureLod(uMap, su, 0.); vSea.x = h; }');
+    v = sub(v, 'uniform highp sampler2D uH;', 'uniform highp sampler2D uH; uniform sampler2D uMap; varying vec4 vSea;'); v = sub(v, '#include <shadowmap_vertex>', '#include <shadowmap_vertex>\n { vec2 su = vP.xz / ' + ISLE.size + '. + .50048828; vSea = textureLod(uMap, su, 0.); vSea.x = h; }');
     f = sub(f, 'uniform vec2 uGapY; varying vec3 vP, vG;', `uniform vec2 uGapY; varying vec3 vP, vG; varying vec4 vSea; ${SURF.replace('uniform sampler2D uMap; ', '').replace(/vec4 mapAt.*\n/, '')} ${SWASH}
 float cell2(vec2 p) { vec2 i = floor(p), f2 = fract(p); float a = 9., b = 9.; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)); vec2 o = vec2(hash(i + g), hash(i + g + 17.3)); float d = length(g + o * .9 - f2); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return b - a; }`);
     f = sub(f, 'float wet = 1. - smoothstep(.3, 2.2, vP.y + w3 * .6); alb *= mix(1., .45, wet);', `float wet = 0.; vec4 Sw = vec4(0.); float sandy = 0., seaN = 0.; if (vP.y < 3.6) { float E2 = length(vSea.zw), flat2 = smoothstep(.10, .03, steep), h0 = vP.y; sandy = beach * (1. - rocky) * smoothstep(3.1, 1.9, h0 + w2 * .9) * smoothstep(-30., -8., h0) * max(flat2, smoothstep(0., -2., h0) * smoothstep(.3, .12, steep)); vec2 rp = vP.xz; float gr = close > 0. ? vn(rp * 95.) * .45 + vn(rp * 41. + 3.) * .35 + hash(floor(rp * 420.)) * .2 : .5; vec3 sand = mix(vec3(.50, .43, .335), vec3(.38, .325, .26), smoothstep(.25, .8, vn(rp * .33) * .6 + w2 * .4)) * (.82 + .36 * mix(.5, gr, close)); float peb = smoothstep(.52, .78, vn(rp * .21 + 7.) * .55 + vn(rp * .9) * .35 + smoothstep(.7, 1.6, h0) * .3); sand = mix(sand, sh * 1.5, peb * .0); alb = mix(alb, sand, sandy);

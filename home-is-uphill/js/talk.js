@@ -48,7 +48,7 @@ export class Talk {
   // Sewing by the fire. What you make, you put on.
   sew(back, note) {
     const t = this.trip, S = this.g.save, g = this.g, rows = [el('h3', '', 'You have'), this.carry(), el('h3', '', 'Sew')]; for (const q of SEW) { const w = WARDROBE[q.id], mine = q.gear ? t.gear.includes(q.id) : S.own.includes(q.id), ok = has(t.bag, q.need); rows.push(this.row(q.name, q.text, mine ? 'You have this.' : (q.gear ? 'Warmth 2.6. ' : 'Warmth ' + w.warm + '. ') + (ok ? 'Uses ' : 'Needs ') + words(q.need) + '.', ...(mine ? [] : [['Make', () => { if (!take(t.bag, q.need)) return; if (q.gear) t.gear.push(q.id); else { S.own.push(q.id); S.on = { ...S.on, [w.slot]: q.id }; g.wear.dress(); } g.keep(); g.snd.fx('stick'); g.snd.fx('photo'); this.sew(back, C.craft.made[(t.nights + this.n++) % 5]); }, ok]]))); }
-    rows.push(el('p', 'tip', 'Hides come from hunting. Hares have one, deer have more.')); this.sheet('Make warm clothes', note || (S.own.some(k => k.startsWith('hide')) ? this.fine() : C.craft.intro + ' ' + this.fine()), rows, back);
+    rows.push(el('p', 'tip', 'Leather comes from hunting. Hares have one piece, deer have more.')); this.sheet('Make warm clothes', note || (S.own.some(k => k.startsWith('hide')) ? this.fine() : C.craft.intro + ' ' + this.fine()), rows, back);
   }
   fine() { return 'You are warm enough down to ' + deg(limit(warmth(this.g.save.on, this.trip.gear))) + '.'; }
   // Something written on paper, one line at a time.

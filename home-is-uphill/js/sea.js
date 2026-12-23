@@ -101,12 +101,14 @@ void main() { vec3 V = cameraPosition - vP; float d = length(V); V /= d; vec2 q 
 #endif
  vec2 way; float lip; vec4 S = surf(q, M, way, lip); vec2 wd = uWd, wp = vec2(-wd.y, wd.x), lq = vec2(dot(q, wd), dot(q, wp));
  // ripples: small ones near the eye, broad ones further out, more of them where a gust lies on the water
- float gu = texture2D(uSea, lq / vec2(420., 250.) + uSf.x * vec2(-.006, .001)).b * .6 + texture2D(uSea, lq.yx / 137. - uSf.x * vec2(.002, .012)).b * .4; gu = smoothstep(.34, .68, gu);
+ float gu = n2(lq / vec2(190., 104.) - vec2(uTime * .016, 0.)) * .40 + n2(lq / vec2(43., 81.) - vec2(uTime * .05, 9.)) * .28 + n2(lq / vec2(870., 510.) + 7.) * .40; gu = smoothstep(.36, .74, gu);
+ // The broad ones are laid out in patches with a start of their own, so that no pattern repeats when you look down from the mountain. Even patches in one hand, odd ones in the other: they only change where they are not seen.
+ float pk = n2(q / 610. + 3.) * 9., p0 = floor(pk), pf = smoothstep(.25, .75, pk - p0), odd = mod(p0, 2.); pf = mix(pf, 1. - pf, odd); vec2 oA = sin(vec2(3.1, 7.3) * (p0 + odd)) * 977., oB = sin(vec2(3.1, 7.3) * (p0 + 1. - odd)) * 977.; vec2 pw = vec2(1. - pf, pf) / sqrt(pf * pf + (1. - pf) * (1. - pf));
  float w0 = uLook.x, still = mix(.35, 1., smoothstep(.0, 1.6, dep)), fine = max(d * uPx, foot * .16); vec4 am = vec4(.078, .064, .058, .046) * mix(vec4(.92), vec4(1.05, 1.2, 1.45, 1.75), w0) * (.45 + .95 * gu) * still, vis = vec4(seen1(fine, 2.3), seen1(fine, 6.1), seen1(fine, 17.3), seen1(fine, 53.)); float am5 = .030 * (.7 + .6 * w0) * (.6 + .7 * gu), vis5 = seen1(fine, 171.) * smoothstep(20., 120., d);
 #ifdef SOFT
- vec2 s = rip(q, vec2(.80, -.60), 2.3, 610.) * am.x * vis.x + rip(q, vec2(.94, .34), 6.1, 372.) * am.y * vis.y + rip(q, vec2(.87, -.49), 17.3, 214.) * am.z * 1.2 * vis.z + rip(q, vec2(.97, .24), 71., 104.) * am.w * 1.1 * vis.w;
+ vec2 s = rip(q, vec2(.80, -.60), 2.3, 610.) * am.x * vis.x + rip(q, vec2(.94, .34), 6.1, 372.) * am.y * vis.y + rip(q, vec2(.87, -.49), 17.3, 214.) * am.z * 1.2 * vis.z + (rip(q + oA, vec2(.97, .24), 71., 104.) * pw.x + rip(q + oB, vec2(.97, .24), 71., 104.) * pw.y) * am.w * 1.1 * vis.w;
 #else
- vec2 s = rip(q, vec2(.94, .34), 6.1, 372.) * am.y * vis.y + rip(q, vec2(.87, -.49), 17.3, 214.) * am.z * vis.z + rip(q, vec2(.97, .24), 53., 121.) * am.w * vis.w + rip(q, vec2(.90, -.43), 171., 66.) * am5 * vis5;
+ vec2 s = rip(q, vec2(.94, .34), 6.1, 372.) * am.y * vis.y + rip(q, vec2(.87, -.49), 17.3, 214.) * am.z * vis.z + (rip(q + oA, vec2(.97, .24), 53., 121.) * pw.x + rip(q + oB, vec2(.97, .24), 53., 121.) * pw.y) * am.w * vis.w + (rip(q + oA, vec2(.90, -.43), 171., 66.) * pw.x + rip(q + oB, vec2(.90, -.43), 171., 66.) * pw.y) * am5 * vis5;
  if (vis.x > .03) s += rip(q, vec2(.80, -.60), 2.3, 610.) * am.x * vis.x; s += rip(q, vec2(.64, .77), 9.7, 262.) * am.y * .42 * seen1(fine, 9.7);
 #endif
  if (uRainy > .03 && d < 22.) s += (ring(q * 2.1) + ring(q * 3.7 + 5.)) * .5 * uRainy * smoothstep(22., 5., d);

@@ -1,23 +1,23 @@
 // Clouds you can see the shape of: thunderheads on the sky itself, and the sea of clouds you look down on when you come out above the fog.
 import * as T from '../vendor/three.module.js';
-import { AIR, airU } from './air.js';
+import { AIR, airU, U } from './air.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 // uGloom comes from fogbank.js. x: how much storm covers the sky, y: lightning inside the cloud, z: from which side (an angle), w: how near the tower over the sea has come
-export const skyU = { uTow: { value: new T.Vector4(0, 0, 0, 0) }, uTowA: { value: -2.2 } };
-const SKY = `uniform vec4 uTow; uniform float uTowA;
+export const skyU = { uTow: U.uTow, uTowA: { value: -2.2 } };
+const SKY = `uniform float uTowA;
 float cbm(vec2 p) { float o = 0., a = .54; for (int i = 0; i < 5; i++) { o += fgN(p) * a; p = mat2(1.62, 1.18, -1.18, 1.62) * p + 7.3; a *= .5; } return o; }
 float puff(vec2 p) { float o = 0., a = .56; for (int i = 0; i < 5; i++) { float n = fgN(p); o += (1. - abs(n * 2. - 1.)) * a; p = mat2(1.7, 1.05, -1.05, 1.7) * p + 3.1; a *= .48; } return o; }
 vec3 stormy(vec3 c, vec3 v) {
- float grey = dot(c, vec3(.3, .45, .25)), up = max(v.y, 0.); vec3 day = skyAt(vec3(0., 1., 0.), 7.); float lum = max(dot(day, vec3(.33)), .0004);
+ float grey = dot(c, vec3(.3, .45, .25)), up = max(v.y, 0.); vec3 day = skyPic(vec3(0., 1., 0.), 7.); float lum = max(dot(day, vec3(.33)), .0004);
  // the thunderhead out over the sea: a tower with a flat top, white where the sun gets it, ink underneath
  if (uTow.w > .01 && v.y > -.02) { float az = atan(v.x, v.z) - uTowA; az = atan(sin(az), cos(az)); float el = asin(clamp(v.y, -1., 1.)), H = .16 + .34 * uTow.w, W = .34 + .5 * uTow.w; vec2 q = vec2(az / W, el / H); float edge = puff(vec2(az * 5. + uTime * .0035, el * 5.5 - uTime * .006)) - .5, top = smoothstep(.62, 1., q.y), wide = .62 - q.y * .16 + top * (.95 - q.y * .12) + edge * .62; float m = smoothstep(wide, wide - .16 - top * .4, abs(q.x)) * smoothstep(1.1 + edge * .34, 1.02 + edge * .34 - .05 - top * .08, q.y);
   if (m > .003) { float b = puff(vec2(az * 5. + uTime * .0035, el * 5.5 - uTime * .006) + .11 * vec2(sign(sin(uSunAz - uTowA)), 1.)) - .5 - edge, lit = clamp(.42 + b * 2.6 + q.y * .42, 0., 1.); lit *= smoothstep(-.05, .75, q.y); vec3 k = lum * mix(vec3(.2, .235, .3), vec3(1.25, 1.2, 1.18), lit) + uSunCol * lit * lit * .2; k += vec3(.75, .85, 1.2) * uTow.y * exp(-dot(q - vec2(0., .4), q - vec2(0., .4)) * 2.2) * (.4 + edge + .5); c = mix(c, k, m * min(1., uTow.w * 3.)); } }
- if (uTow.x > .01) { vec2 p = v.xz / (up + .13), w = vec2(uTime * .012, uTime * .005); float a = cbm(p * .55 + w), b = cbm(p * 1.5 + w * 1.8 + a * 1.7), d = a * .62 + b * .38; float dark = mix(1.05, .13, smoothstep(.36, .6, d)); dark *= mix(.62, 1., smoothstep(.9, .15, up)); float strip = smoothstep(.2, .015, up) * (.45 + .55 * smoothstep(.35, .6, fgN(normalize(v.xz) * 2.6 + uTime * .004))); vec3 k = lum * mix(vec3(.8, .9, 1.06), vec3(1.05, 1., .92), strip) * mix(dark, 1.35, strip * .8); float shaft = smoothstep(.46, .75, fgN(normalize(v.xz) * 9. + v.y * 3.)) * smoothstep(.3, .05, up); k *= 1. - shaft * .4; vec3 hz = skyAt(normalize(vec3(v.x, .035, v.z)), 5.); k = mix(k, hz * mix(1., .62, shaft), smoothstep(.17, .0, up));
+ if (uTow.x > .01) { vec2 p = v.xz / (up + .13), w = vec2(uTime * .012, uTime * .005); float a = cbm(p * .55 + w), b = cbm(p * 1.5 + w * 1.8 + a * 1.7), d = a * .62 + b * .38; float dark = mix(1.05, .13, smoothstep(.36, .6, d)); dark *= mix(.62, 1., smoothstep(.9, .15, up)); float strip = smoothstep(.2, .015, up) * (.45 + .55 * smoothstep(.35, .6, fgN(normalize(v.xz) * 2.6 + uTime * .004))); vec3 k = lum * mix(vec3(.8, .9, 1.06), vec3(1.05, 1., .92), strip) * mix(dark, 1.35, strip * .8); float shaft = smoothstep(.46, .75, fgN(normalize(v.xz) * 9. + v.y * 3.)) * smoothstep(.3, .05, up); k *= 1. - shaft * .4; vec3 hz = skyPic(normalize(vec3(v.x, .035, v.z)), 5.); k = mix(k, hz * mix(1., .62, shaft), smoothstep(.17, .0, up));
   if (uTow.y > .003) { float az = atan(v.x, v.z) - uTow.z; az = atan(sin(az), cos(az)); k += vec3(.62, .74, 1.1) * uTow.y * (.12 + 1.1 * exp(-az * az * 1.6 - (up - .25) * (up - .25) * 5.)) * (.25 + 1.5 * smoothstep(.62, .3, d)); }
   k = gloomy(k, .9) * mix(1., .82, uGloom * strip); c = mix(c, k, smoothstep(0., .8, uTow.x)); }
  return c; }
 void main() { skyMain(); vec3 v = normalize(d); vec3 c = gl_FragColor.rgb; if (uTow.x + uTow.w > .01) c = stormy(c, v); if (uFog.x > 0.) { if (uEnv > .5) c = mix(c, fogCol(v), uFogB.w); else c = mix(fogCol(v), c, fogThrough(cameraPosition, cameraPosition + v * 9000.)); } gl_FragColor.rgb = c; }`;
-export function cloudSky(world) { const m = world.dome.material; Object.assign(m.uniforms, skyU); m.fragmentShader = m.fragmentShader.replace('void main() {', 'void skyMain() {') + '\n' + SKY; m.needsUpdate = true; }
+export function cloudSky(world) { const m = world.dome.material; Object.assign(m.uniforms, skyU); const own = m.fragmentShader.slice(AIR.length); if (!m.fragmentShader.startsWith(AIR)) console.warn('sky: the dome looks different'); m.fragmentShader = AIR + own.replaceAll('skyAt(', 'skyPic(').replace('* 14. *', '* 14. * (1. - uStorm) * (1. - uStorm) *').replace('.5 + pow(max(s, 0.), 60.) * .05)', '.5 * (1. - uStorm * .8) + pow(max(s, 0.), 60.) * .05)').replace('void main() {', 'void skyMain() {') + '\n' + SKY; m.needsUpdate = true; }
 
 // The top of the fog seen from above: slow white hills that lie against the island, lit from the side.
 const HILLS = `float bil(vec2 p) { float n = abs(fgN(p) * 2. - 1.); return n * (2. - n); }

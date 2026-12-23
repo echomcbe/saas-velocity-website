@@ -6,7 +6,7 @@ export const fogU = {
   uFogC: { value: new T.Vector3() },                 // the sun, before the fog swallowed it
   uGloom: { value: 0 },                              // the green-grey light under a whirlwind
   uTwist: { value: new T.Vector4(0, 0, 60, 0) } };   // a whirlwind: where (x, z), how wide, how strong. js/wind.js bends the trees round it
-export const FOG = `uniform vec4 uFog, uFogB; uniform vec3 uFogC; uniform float uGloom;
+export const FOG = `uniform vec4 uFog, uFogB; uniform vec3 uFogC;
 float fgH(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float fgN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(fgH(i), fgH(i + vec2(1, 0)), f.x), mix(fgH(i + vec2(0, 1)), fgH(i + vec2(1, 1)), f.x), f.y); }
 float fogTop(vec2 p) { return uFog.y + ((fgN((p + uFogB.xy) * .011) - .5) * 1.7 + (fgN((p + uFogB.xy * 1.5) * .043) - .5) * .7) * uFog.z; }

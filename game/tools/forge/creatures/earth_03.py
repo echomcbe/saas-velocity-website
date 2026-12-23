@@ -93,7 +93,7 @@ def hitA(A, o, d, far=.7): d = unit(V(*d)); t = np.linspace(0, far, 260); f = fi
 # ================================================================ roof tiles
 for nm, c in (('t0', ['#0a2a22', '#125243', '#26806a', '#5fb090']), ('t1', ['#0a2c20', '#15593f', '#2c8760', '#6ab58a']), ('t2', ['#0b2526', '#134848', '#256f68', '#56a090'])): K.pal(nm, c, rim='#f0a53a', rough=.50); K.pals[nm].update(tile=1, edge_glow=.10)
 for nm, c in (('e0', ['#0a2a22', '#14594a', '#2a8a70', '#66b896']), ('e1', ['#0a2c20', '#176046', '#30906a', '#74be94'])): K.pal(nm, c, rim='#ffbe52', rough=.48); K.pals[nm].update(tile=1, edge_glow=.22)
-K.pal('under', ['#ffe9a0', '#e08a28', '#4a2a10'], glow=(.85, .04), rough=.6); K.pal('lamp', ['#fff0b4', '#ffb640', '#c8601a'], glow=(1.05, .22), rough=.6); rng = np.random.default_rng(3); rb_ = np.random.default_rng(12); NTILE = [0]; add = ek.adder(K, STONE)
+K.pal('under', ['#ffe9a0', '#e08a28', '#4a2a10'], glow=(.85, .04), rough=.6); K.pal('lamp', ['#fff0b4', '#ffb640', '#c8601a'], glow=(1.05, .22), rough=.6); K.pal('lamp0', ['#c87a24', '#7a3a12', '#33200f'], glow=(.10, .0), rough=.6); K.pal('lampf', ['#4a2210', '#8a4a1c', '#c8601a'], glow=(.04, .16), rough=.7); rng = np.random.default_rng(3); rb_ = np.random.default_rng(12); NTILE = [0]; add = ek.adder(K, STONE)
 VT, VW = [0, .22, .50, .72, .88, .96, 1.], [.88, .96, 1., 1., .98, .93, .80]; EW = [.86, .96, 1., 1., .98, .92, .74]; EL = [.62, .86, 1., 1., .97, .90, .72]; ES = [.90, .98, 1., 1., .96, .84, .60]; SHAPE = [None]; UND = [None]
 def rooftile(p, f, n, L_, w, bone, eave=False, lift=.13, arch=.30, mirror=True, tip=1.):
     """One curved tile with real thickness: rooted under the skin, arched across, its pointed tip turned up."""
@@ -112,8 +112,10 @@ def tier(bone, parent, y0, zc, r0, fall, flare, nc, L_, rows=((0., 40), (.34, 54
         last = ri == len(rows) - 1; m = nc if ri % 2 == (len(rows) - 1) % 2 else nc - .5; js = np.arange(nc + 1) if ri % 2 == (len(rows) - 1) % 2 else np.arange(nc) + .5
         for j in js:
             a = j / nc * a1; o = V(np.sin(a), 0, -np.cos(a)) * ex; r_ = r0 + flare * t ** 1.12; y = y0 - fall * (1 - (1 - t) ** 1.6); mid = j == 0; k = abs(np.cos(1.5 * np.pi * j / nc)) ** 5 * corner; ps = np.radians(ang); f = V(0, -np.cos(ps), 0) + o * np.sin(ps); n = V(0, np.sin(ps), 0) + o * np.cos(ps); p = V(0, y, zc) + o * r_; w = (r_ + L_ * .45) * a1 / nc * .60
+            UND[0] = 'lampf' if last and bone == 'veil1' and j >= nc - 2 else None      # beside the belly the bright roots of the undersides looked like a row of loose teeth
             if last: rooftile(p, f, n, L_ * (1 + .32 * k), w * (1 + .06 * k), bone, True, .16 + .20 * k, .26, not mid, .6 + 1.5 * k)
             else: rooftile(p, f, n, L_ * .92, w, bone, False, .10, .26, not mid)
+    UND[0] = None
     return lambda a, dr=0., dy=0.: V(0, y0 - fall * .62 + dy, zc) + V(np.sin(a), 0, -np.cos(a)) * ex * (r0 + flare + dr)
 E1 = tier('veil0', 'neck', .925, .035, .118, .085, .085, 6, .118, rows=((0., 44), (.50, 62)))
 E2 = tier('veil1', 'chest', .725, -.005, .200, .115, .120, 9, .150, a1=np.radians(119))
@@ -136,7 +138,7 @@ for i, t in enumerate(zs):      # every step is a small roof edge of its own: le
 SHAPE[0] = None
 for i, t in enumerate((np.arange(12) + .5) / 12): z = lerp(-.30, -1.50, t); y = lerp(.415, .066, t ** .90); w = np.interp(t, [0, 1], [.085, .044]); bn = f'tail{max(0, min(NT - 2, int(np.searchsorted(-TZ, -z) - 1)))}'; rooftile(V(np.interp(t, [0, 1], [.088, .034]), y, z + .03), V(.12, -.16, -1), V(.92, .35, 0), .165 - .045 * t, w, bn, False, .13, .24)
 # ---- the rolled-up end: a wheel of tiles whose points stand off
-K.pal('lamp0', ['#c87a24', '#7a3a12', '#33200f'], glow=(.10, .0), rough=.6); a = -.10; SHAPE[0] = ES; UND[0] = 'lamp0'
+a = -.10; SHAPE[0] = ES; UND[0] = 'lamp0'
 while a < 9.2:      # the same steps, rolled up: each a little smaller, light only in the joints
     r_ = .172 - .0132 * max(a, 0); k = lerp(1., .46, max(a, 0) / 9.2); L_ = .100 * k; am = a + L_ * .42 / r_; p = spiral(max(a, 0)) if a > 0 else spiral(0) + V(0, 0, -a * r_); n = V(0, -np.cos(am), -np.sin(am)); f = V(0, -np.cos(am + .01) + np.cos(am), -np.sin(am + .01) + np.sin(am)); rooftile(SC + n * (r_ + .030 * k) - unit(f) * L_ * .36, f, n, L_, .094 * k, f'tail{NT - 1}', True, .0, -.10, False, .12); a += L_ * .80 / r_
 SHAPE[0] = None; UND[0] = None; K.pal('flame', ['#c8661a', '#ffb040', '#ffe6a0'], glow=(.5, .8), rough=.5); K.ball(spiral(9.8), .021, 'flame', f'tail{NT - 1}', mirror=False)

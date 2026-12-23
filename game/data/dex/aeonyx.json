@@ -5,7 +5,7 @@
 "motion":"It stands without a sound and its twelve great feathers turn slowly around the empty middle like a clock with no hands. Idle, one feather drifts away and it watches it come back. To attack, the feathers stop first, all at once, and that silence is the warning.",
 "look":"A vast being of dusk blue and moonstone, grown from the night sky around the first ring. The ring in its chest is empty, and through it you can see the very first night. Each of its twelve great feathers is one class still alive.",
 "ring":{"look":"twelve linked parts, one for each class, around an empty middle","motif":"twelve linked parts"},
-"colors":["#efe6d2","#3a4470","#ffffff","#cdbb8a"],"food":"anything shared","size":9,"soft":null,"tough":null,
+"colors":["#efe6d2","#3a4470","#ffffff","#cdbb8a"],"food":"anything shared","size":20,"soft":null,"tough":null,
 "stats":{"hp":260,"atk":44,"def":30,"spd":7},
 "moves":[
 {"id":"aeonyx_m1","name":"First Word","kind":"wave","power":18,"cost":0,"cool":1.2,"range":12,"text":"A ring of pale light rolls outward, as slow as a breath.","stage":1},

@@ -24,7 +24,7 @@
    "#7a2d1c"
   ],
   "food": "sun-dried antelope and honeycomb",
-  "size": 2.5,
+  "size": 4.5,
   "stats": {
    "hp": 120,
    "atk": 30,
@@ -151,7 +151,7 @@
    "#8a5a24"
   ],
   "food": "dew and a little pollen",
-  "size": 1.1,
+  "size": 0.8,
   "stats": {
    "hp": 96,
    "atk": 29,
@@ -277,7 +277,7 @@
    "#b86a1f"
   ],
   "food": "golden corn, first pick",
-  "size": 1.3,
+  "size": 1.4,
   "stats": {
    "hp": 102,
    "atk": 28,
@@ -403,7 +403,7 @@
    "#2b2a5e"
   ],
   "food": "nectar from red aloes",
-  "size": 0.8,
+  "size": 0.7,
   "stats": {
    "hp": 90,
    "atk": 31,
@@ -529,7 +529,7 @@
    "#4a8fa8"
   ],
   "food": "plankton, sorted by brightness",
-  "size": 3.0,
+  "size": 11,
   "stats": {
    "hp": 132,
    "atk": 31,
@@ -655,7 +655,7 @@
    "#b9854a"
   ],
   "food": "crunchy beetles, scorpions with the tail off",
-  "size": 1.2,
+  "size": 1,
   "stats": {
    "hp": 100,
    "atk": 23,
@@ -780,7 +780,7 @@
    "#8fd8ea"
   ],
   "food": "mussels, opened with patience",
-  "size": 1.5,
+  "size": 1.2,
   "stats": {
    "hp": 140,
    "atk": 20,
@@ -905,7 +905,7 @@
    "#8a5a3a"
   ],
   "food": "dates, crickets and one buried melon",
-  "size": 1.1,
+  "size": 0.9,
   "stats": {
    "hp": 94,
    "atk": 27,
@@ -1031,7 +1031,7 @@
    "#f58a2a"
   ],
   "food": "leaves, and half of your lunch",
-  "size": 1.0,
+  "size": 0.8,
   "stats": {
    "hp": 130,
    "atk": 20,
@@ -1156,7 +1156,7 @@
    "#3e5f8a"
   ],
   "food": "sponge and small bright shrimps",
-  "size": 1.8,
+  "size": 1.9,
   "stats": {
    "hp": 98,
    "atk": 26,
@@ -1282,7 +1282,7 @@
    "#ffffff"
   ],
   "food": "thorn leaves and desert melon",
-  "size": 2.6,
+  "size": 3,
   "stats": {
    "hp": 108,
    "atk": 27,
@@ -1408,7 +1408,7 @@
    "#8c5a34"
   ],
   "food": "mountain grass and thank-you biscuits",
-  "size": 2.1,
+  "size": 2.4,
   "stats": {
    "hp": 134,
    "atk": 20,
@@ -1533,7 +1533,7 @@
    "#e79a4a"
   ],
   "food": "light, a little at a time",
-  "size": 6.0,
+  "size": 13,
   "stats": {
    "hp": 168,
    "atk": 44,
@@ -1659,7 +1659,7 @@
    "#c97a2b"
   ],
   "food": "dew, and rice left on a wall",
-  "size": 4.2,
+  "size": 6,
   "stats": {
    "hp": 190,
    "atk": 34,

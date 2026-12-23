@@ -23,7 +23,7 @@
    "#efe3c8"
   ],
   "food": "charred mountain ore",
-  "size": 5.5,
+  "size": 14,
   "stats": {
    "hp": 112,
    "atk": 30,
@@ -148,7 +148,7 @@
    "#ff8f4a"
   ],
   "food": "warm chestnuts",
-  "size": 1.4,
+  "size": 1.6,
   "stats": {
    "hp": 125,
    "atk": 21,
@@ -273,7 +273,7 @@
    "#ffd08a"
   ],
   "food": "roasted grasshoppers",
-  "size": 1.8,
+  "size": 2.8,
   "stats": {
    "hp": 96,
    "atk": 28,
@@ -398,7 +398,7 @@
    "#ff9a3c"
   ],
   "food": "rust and vent minerals",
-  "size": 2.2,
+  "size": 6.5,
   "stats": {
    "hp": 130,
    "atk": 21,
@@ -523,7 +523,7 @@
    "#ffb27a"
   ],
   "food": "baked slugs and toast crusts",
-  "size": 2.4,
+  "size": 2.2,
   "stats": {
    "hp": 140,
    "atk": 22,
@@ -647,7 +647,7 @@
    "#e8d3b0"
   ],
   "food": "roasted roots",
-  "size": 2.3,
+  "size": 3,
   "stats": {
    "hp": 112,
    "atk": 28,
@@ -772,7 +772,7 @@
    "#7c4a23"
   ],
   "food": "crunchy beetles",
-  "size": 1.9,
+  "size": 1.2,
   "stats": {
    "hp": 102,
    "atk": 28,
@@ -896,7 +896,7 @@
    "#fffbe8"
   ],
   "food": "golden vent moss",
-  "size": 2.7,
+  "size": 4.2,
   "stats": {
    "hp": 132,
    "atk": 27,
@@ -1021,7 +1021,7 @@
    "#1c1518"
   ],
   "food": "pink brine shrimp",
-  "size": 2.6,
+  "size": 2.4,
   "stats": {
    "hp": 104,
    "atk": 26,
@@ -1145,7 +1145,7 @@
    "#f3d2bf"
   ],
   "food": "prickly pear, spines and all",
-  "size": 2.5,
+  "size": 9,
   "stats": {
    "hp": 120,
    "atk": 23,
@@ -1270,7 +1270,7 @@
    "#ffe0a3"
   ],
   "food": "pepper bark",
-  "size": 2.0,
+  "size": 0.8,
   "stats": {
    "hp": 98,
    "atk": 32,
@@ -1394,7 +1394,7 @@
    "#fff0cf"
   ],
   "food": "lizard jerky",
-  "size": 1.5,
+  "size": 1.3,
   "stats": {
    "hp": 94,
    "atk": 25,
@@ -1519,7 +1519,7 @@
    "#ffce4d"
   ],
   "food": "incense and dry cedar",
-  "size": 7.0,
+  "size": 12,
   "stats": {
    "hp": 172,
    "atk": 42,
@@ -1645,7 +1645,7 @@
    "#f0d9a8"
   ],
   "food": "peppered mutton and thistles",
-  "size": 4.6,
+  "size": 7,
   "stats": {
    "hp": 174,
    "atk": 48,

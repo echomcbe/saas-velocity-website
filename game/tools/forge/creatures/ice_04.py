@@ -13,6 +13,7 @@ from plans import *
 from scipy.optimize import fsolve
 import kit as kit_, hero as hero_
 GLOW = '#7ff5e6'
+near_lead = lambda P: np.exp(-(np.linalg.norm((np.c_[np.abs(P[:, 0]), P[:, 1:]] - LC) * V(.8, 1, 1), axis=1) / .31) ** 2)          # how much of the light from the lead falls on a point
 X_ = hexc
 SOFTV = []
 def soft_normals(v, f, _n=kit_.normals):
@@ -38,9 +39,9 @@ class Floe(Beast):
     def _pal(s, p, t, x, P, N, wob=0.):
         k = p.get('kind'); n = len(t)
         if k == 'floe':      # t: 0 at the broken edge, 1 inside. His coat, laid on ice
-            c = furcol(P, N); hh, rr, sh = fur(s, P, N, FSF, FFL, None, .055, 5, 5.0); c = c * (1 + .12 * (rr - .5))[:, None]; c = mix(c, c * X_('#a9c3da'), sh * .45); w = noise3(P, 40., 2) - .5; e = smooth(.55, .0, t + w * .5); c = mix(c, X_('#d5fbf6'), e * .55); return c, hh * (1 - .7 * e), .78 - .30 * e, X_(GLOW) * (.05 * e)[:, None]
+            c = furcol(P, N); hh, rr, sh = fur(s, P, N, FSF, FFL, None, .055, 5, 5.0); c = c * (1 + .12 * (rr - .5))[:, None]; c = mix(c, c * X_('#a9c3da'), sh * .45); w = noise3(P, 40., 2) - .5; e = smooth(.55, .0, t + w * .5); c = mix(c, X_('#d5fbf6'), e * .55); li = near_lead(P); c = mix(c, X_('#9ffbee'), li * (.18 + .40 * e)); return c, hh * (1 - .7 * e), .78 - .30 * e, X_(GLOW) * (.05 * e + li * (.05 + .45 * e))[:, None]
         if k == 'edge':      # broken side of a floe, t: 0 under water, 1 at the top: glassy aqua, one thin line for every winter
-            la = noise3(P, 9., 3) - .5; c = ramp(['#0c6f80', '#1fb3b5', '#6fe9de', '#d3fbf5', '#f6ffff'], np.clip(t * .95 + .30 * la, 0, 1)); ln = smooth(.80, .96, .5 + .5 * np.cos(t * 19 + 6 * la)); c = mix(c, X_('#e8fffb'), ln * .3); return c, .002 * la, np.full(n, .26), X_(GLOW) * (.26 * smooth(.9, .1, t))[:, None]
+            la = noise3(P, 9., 3) - .5; c = ramp(['#0c6f80', '#1fb3b5', '#6fe9de', '#d3fbf5', '#f6ffff'], np.clip(t * .95 + .30 * la, 0, 1)); ln = smooth(.80, .96, .5 + .5 * np.cos(t * 19 + 6 * la)); c = mix(c, X_('#e8fffb'), ln * .3); return c, .002 * la, np.full(n, .26), X_(GLOW) * (.26 * smooth(.9, .1, t) + .95 * near_lead(P))[:, None]
         if k == 'lamp': c = ramp(['#22cfc6', '#8ffcee', '#ffffff'], t); return c, 0 * t, np.full(n, .4), c * (1.9 * (.5 + .5 * t))[:, None]
         if k == 'hair':      # x: 0..1 across the lock, t: root to tip
             u = x * 2 - 1; st_ = (.5 + .5 * np.cos(u * 9.4 + 1.2 * np.sin(t * 5.))) ** .8; fine = noise3(np.c_[P[:, 0] * 60 + P[:, 2] * 60, P[:, 1] * 5, P[:, 2] * 60], 1., 2); g = grads(K.base, P); c = furcol(P, g); c = mix(c * X_('#b4cbdc'), c, smooth(-.10, .42, t)); c = mix(c, CREAM, .55 * smooth(.4, 1., t)); c = c * (.86 + .15 * st_ + .30 * (fine - .5) - .10 * smooth(.55, 1., np.abs(u)))[:, None]
@@ -295,7 +296,7 @@ for i in range(7):                                                              
     for k in range(6): a += r.choice([-1, 1]) * r.uniform(.25, .75) * (1 if k % 2 else -1); q = q + V(np.sin(a), 0, np.cos(a)) * r.uniform(.07, .13); pts_.append(q + V(0, .002, 0))
     pts_ = np.array(pts_); w_ = np.interp(np.linspace(0, 1, 7), [0, .3, 1.], [.024, .017, .0005]) * r.uniform(.7, 1.3, 7); e_ = unit3(np.cross(np.gradient(pts_, axis=0), V(0, 1, 0))); A_, B_ = pts_ + e_ * w_[:, None], pts_ - e_ * w_[:, None]; tr_ = [q_ for k in range(6) for q_ in (A_[k], A_[k + 1], B_[k], B_[k], A_[k + 1], B_[k + 1])]; facet(tr_, [.35] * 36, [0.] * 36, 'join', 'perch', np.array(tr_).mean(0) - V(0, 1, 0))
 # ================= the light of the sea, far down in the lead
-K.pair('orb60', 'spine', LC - V(.065, .01, .030)); LP = LC - V(.065, .01, .030); K.ball(LP, .034, 'lamp', 'orb60R', True, V(.9, 1.7, .9), np.eye(3))
+K.pair('orb60', 'spine', LC - V(.065, .01, .030)); LP = LC - V(.065, .01, .030); K.ball(LP, .052, 'lamp', 'orb60R', True, V(.8, 1.7, 1.), np.eye(3)); [K.ball(LP + V(.05 + .02 * np.sin(i * 2.), .095 * np.cos(i * 2.4) * (1 + .25 * (i % 3)), .095 * np.sin(i * 2.4) * (1 + .25 * (i % 3))), (.012, .008, .015)[i % 3], 'lamp', 'orb60R', True, V(1, 1.5, 1), np.eye(3)) for i in range(9)]          # sparks of the sea round it
 for a in (0, 2.09, 4.19): d = V(np.sin(a), 0, np.cos(a)); K.hard2([LP + d * .034 + V(0, .05, 0), LP + d * .042, LP + d * .034 - V(0, .05, 0)], [.0032, .0032, .0032], 'iron', 'orb60R', n=4, seg=4)
 K.hard2([LP + V(0, .06, 0), LP + V(0, .10, .004), LP + V(0, .20, .0)], [.0028, .0022, .0018], 'iron', 'orb60R', n=5, seg=4)
 # ================= HIS RING: the rim of the breathing hole
@@ -356,7 +357,7 @@ def paint(s, P, N):
     w = OPEN(P, hd)
     ho = smooth(1.15, .85, np.linalg.norm((A - LC) / LR, axis=1)); dp = np.clip((.300 - np.abs(P[:, 0])) / .20, 0, 1) * ho; k_ = np.where(hd, .45, 1.); c = ramp(['#86f2e6', '#22a5a8', '#0a5568', '#05303f', '#031f2c', '#02141e'], np.clip(w / (.040 * k_) + .10, 0, 1)); sw = noise3(P * V(1, 1.6, 1), 7., 3); c = c * (.80 + .45 * sw)[:, None]
     ca = 1 - np.abs(noise3(P, 11., 2) - .5) * 9; c = mix(c, X_('#3fb9c0'), np.clip(ca, 0, 1) * .22 * smooth(.01, .05, w)); em = X_(GLOW) * (.10 * smooth(.012, .0, np.abs(w)))[:, None]
-    c = mix(c, X_('#010b12'), dp * .85); g = np.linalg.norm((A - LP) * V(.5, 1, 1), axis=1); lg = ho * np.exp(-(g / .062) ** 2); l2 = ho * np.exp(-(g / .145) ** 2); c = mix(c, X_('#7ffbe8'), lg * .80); em = em * (1 - ho)[:, None] + X_('#5ff5dc') * (1.25 * lg)[:, None] + X_('#18b4c4') * (.34 * l2)[:, None]; rp = .5 + .5 * np.cos(g * 260 + 3 * sw); em += X_('#b8fff4') * (rp ** 6 * l2 * .30)[:, None]
+    c = mix(c, X_('#010b12'), dp * .85); g = np.linalg.norm((A - LP) * V(.5, 1, 1), axis=1); lg = ho * np.exp(-(g / .095) ** 2); l2 = ho * np.exp(-(g / .185) ** 2); c = mix(c, X_('#7ffbe8'), lg * .80); em = em * (1 - ho)[:, None] + X_('#7dffe6') * (1.6 * lg)[:, None] + X_('#18b4c4') * (.55 * l2)[:, None]; rp = .5 + .5 * np.cos(g * 260 + 3 * sw); em += X_('#b8fff4') * (rp ** 6 * l2 * .30)[:, None]
     sr = np.exp(-(np.linalg.norm(A - LC, axis=1) / .58) ** 2) * (1 - hd) * (1 - ho); wl = smooth(-.004, .010, w) * smooth(.050, .012, w); c = mix(c, X_('#6ff5e2'), wl * sr * .75); em += X_('#4fead4') * (wl * (.10 + .80 * sr))[:, None]          # the light runs away from the lead through every crack, weaker with every hand's breadth
     ro, hm = np.full(n, .20), .003 * (sw - .5)
     d_ = A - EY['o']; u, v_ = d_ @ EY['u'] / EY['z'], d_ @ EY['v'] / EY['z']; near = (np.linalg.norm(d_, axis=1) < EY['z'] * 2.6) & hd; so = smooth(1.45, 1.05, np.hypot(u / 1.15, v_ + .05)) * near; c = mix(c, X_('#052430'), so); em = em * (1 - so)[:, None]; lp = smooth(.30, .10, np.abs(np.hypot(u / 1.20, (v_ + .05 - .1 * u) / .72) - 1.02)) * near; c = mix(c, X_('#1b7d8c'), lp * .55); ro = lerp(ro, .55, so)

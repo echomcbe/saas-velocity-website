@@ -22,7 +22,7 @@
    "#d9ecf7"
   ],
   "food": "frozen mountain hare",
-  "size": 2.4,
+  "size": 2.8,
   "stats": {
    "hp": 98,
    "atk": 28,
@@ -147,7 +147,7 @@
    "#6b5647"
   ],
   "food": "frozen meadow grass",
-  "size": 5.0,
+  "size": 11,
   "stats": {
    "hp": 138,
    "atk": 25,
@@ -271,7 +271,7 @@
    "#9fe0f5"
   ],
   "food": "icefish",
-  "size": 1.9,
+  "size": 1.8,
   "stats": {
    "hp": 116,
    "atk": 23,
@@ -395,7 +395,7 @@
    "#16181c"
   ],
   "food": "seal-fat candles",
-  "size": 3.2,
+  "size": 5,
   "stats": {
    "hp": 130,
    "atk": 31,
@@ -520,7 +520,7 @@
    "#b9f0ff"
   ],
   "food": "arctic cod",
-  "size": 4.4,
+  "size": 7,
   "stats": {
    "hp": 104,
    "atk": 29,
@@ -646,7 +646,7 @@
    "#dff3ff"
   ],
   "food": "pickled quail",
-  "size": 1.0,
+  "size": 0.8,
   "stats": {
    "hp": 92,
    "atk": 26,
@@ -770,7 +770,7 @@
    "#d6b56a"
   ],
   "food": "butter tea and barley",
-  "size": 3.0,
+  "size": 3.6,
   "stats": {
    "hp": 134,
    "atk": 20,
@@ -895,7 +895,7 @@
    "#a8dff5"
   ],
   "food": "lemming-shaped biscuits",
-  "size": 1.5,
+  "size": 1.4,
   "stats": {
    "hp": 105,
    "atk": 27,
@@ -1021,7 +1021,7 @@
    "#5b4550"
   ],
   "food": "clams by the hundred",
-  "size": 3.5,
+  "size": 4.2,
   "stats": {
    "hp": 128,
    "atk": 24,
@@ -1146,7 +1146,7 @@
    "#ff7d5c"
   ],
   "food": "sand eels, held sideways",
-  "size": 1.0,
+  "size": 0.9,
   "stats": {
    "hp": 96,
    "atk": 24,
@@ -1271,7 +1271,7 @@
    "#2f3947"
   ],
   "food": "pine bark and frozen fern",
-  "size": 4.9,
+  "size": 8,
   "stats": {
    "hp": 114,
    "atk": 27,
@@ -1396,7 +1396,7 @@
    "#8fd6f5"
   ],
   "food": "sea butterflies",
-  "size": 0.8,
+  "size": 0.7,
   "stats": {
    "hp": 104,
    "atk": 30,
@@ -1521,7 +1521,7 @@
    "#4a6fb0"
   ],
   "food": "moonlight and old snow",
-  "size": 8.0,
+  "size": 20,
   "stats": {
    "hp": 168,
    "atk": 44,
@@ -1645,7 +1645,7 @@
    "#d3dbe4"
   ],
   "food": "barley porridge left on doorsteps",
-  "size": 5.8,
+  "size": 12,
   "stats": {
    "hp": 204,
    "atk": 42,

@@ -90,7 +90,7 @@ class Eagle(Beast):
         s.hugs = []
     def loft(s, top, low, wid, pal, bone, n=26, seg=22, ridge=.30, chips=()):
         """Beak half between an upper and a lower outline (y, z in head units). The section is an egg with a keel on top."""
-        t = np.linspace(0, 1, n); A_, B_ = [catmull([(0, *q) for q in c], n) for c in (top, low)]; w = pch(np.linspace(0, 1, len(wid)), wid)(t); s.hornline = getattr(s, 'hornline', []) + [(A_.copy(), B_.copy())]; B_ = B_ + np.stack([0 * t, sum([dp * np.exp(-np.abs((t - q) / wd) ** 1.5) for q, wd, dp in chips], 0 * t), 0 * t], 1); a = np.arange(seg) / seg * 2 * PI; c, sn = np.cos(a), np.sin(a); M_, U = (A_ + B_) / 2, (A_ - B_) / 2; vv = (c + 1) / 2 if ridge > 0 else (1 - c) / 2; wx = np.sign(sn) * np.clip(1 - vv ** (1.9 - ridge), 0, 1) ** .72 * np.clip(vv / .10, 0, 1) ** .5
+        t = np.linspace(0, 1, n); A_, B_ = [catmull([(0, *q) for q in c], n) for c in (top, low)]; w = pch(np.linspace(0, 1, len(wid)), wid)(t); s.hornline = getattr(s, 'hornline', []) + [tuple(np.stack([np.interp(np.linspace(0, 1, 3000), t, q[:, k]) for k in range(3)], 1) for q in (A_, B_))]; B_ = B_ + np.stack([0 * t, sum([dp * np.exp(-np.abs((t - q) / wd) ** 1.5) for q, wd, dp in chips], 0 * t), 0 * t], 1); a = np.arange(seg) / seg * 2 * PI; c, sn = np.cos(a), np.sin(a); M_, U = (A_ + B_) / 2, (A_ - B_) / 2; vv = (c + 1) / 2 if ridge > 0 else (1 - c) / 2; wx = np.sign(sn) * np.clip(1 - vv ** (1.9 - ridge), 0, 1) ** .72 * np.clip(vv / .10, 0, 1) ** .5
         v = s.hc + s.H * (M_[:, None] + U[:, None] * c[None, :, None] + V(1, 0, 0) * (w[:, None] * wx[None])[..., None]); v = np.vstack([v.reshape(-1, 3), s.hc + s.H * M_[0], s.hc + s.H * M_[-1]]); f = []
         for i in range(n - 1):
             for j in range(seg): k = (j + 1) % seg; f += [[i * seg + j, i * seg + k, (i + 1) * seg + j], [i * seg + k, (i + 1) * seg + k, (i + 1) * seg + j]]
@@ -104,7 +104,7 @@ class Sky(Eagle):
             q = s.hp(P); y, z = q[:, 1], q[:, 2]; k = np.clip((z - .10) / .30 + np.maximum(-.02 - y, 0) * 2.6 * smooth(.27, .36, z), 0, 1); c = ramp(['#f7dc9c', '#f6c052', '#f09c30', '#d8622c', '#8a3048', '#3a2050'], k)
             A_, B_ = s.hornline[int(p['horn']) - 1]; M_ = (A_ + B_) / 2; j = cKDTree(M_[:, 1:]).query(q[:, 1:], workers=-1)[0:2][1]; U_ = (A_ - B_)[j, 1:] / 2; v_ = ((q[:, 1:] - M_[j, 1:]) * U_).sum(1) / (U_ ** 2).sum(1); t_ = j / (len(M_) - 1.)   # v_: from the biting edge (-1) to the keel (1)
             g1 = noise3(np.c_[v_ * 5.5, t_ * .9, np.sign(q[:, 0]) * 3 + p['horn'] * 7.], 3.2, 3) - .5; g2 = noise3(np.c_[v_ * 17., t_ * 1.8, np.sign(q[:, 0]) * 5 + 2.], 3.2, 2) - .5; lay = np.sin(46. * (t_ + .10 * v_ ** 2 + .05 * g1)) * smooth(.75, .35, t_)   # horn grows in fibres along the beak and in thin layers from the root
-            c = c * (1 + .42 * g1 + .34 * g2 + .045 * lay)[:, None]; fl = smooth(.04, .20, g2 + .4 * g1) * smooth(.05, .35, t_); c = mix(c, hexc('#ffe9c4'), .16 * fl); wear = smooth(-.62, -.98, v_ + .5 * g1) * (.45 + 1.1 * np.clip(noise3(q * 60., 1., 2) - .30, 0, 1)); c = mix(c, hexc('#ffe2b0'), np.clip(.55 * wear, 0, .7) * smooth(.95, .7, t_))
+            c = c * (1 + .46 * g1 + .26 * g2 + .05 * lay)[:, None]; fl = smooth(.04, .20, g2 + .4 * g1) * smooth(.05, .35, t_); c = mix(c, hexc('#ffe9c4'), .12 * fl); wear = smooth(-.62, -.98, v_ + .5 * g1) * (.45 + 1.1 * np.clip(noise3(q * 26., 1., 3) - .34, 0, 1)); c = mix(c, hexc('#ffe2b0'), np.clip(.55 * wear, 0, .7) * smooth(.95, .7, t_))
             n_ = np.hypot((z - .200 - .45 * (y - .038)) / .0085, (y - .038) / .020); c = mix(c, hexc('#4a1e16'), smooth(1.15, .80, n_) * (np.abs(q[:, 0]) > .008)); c = np.clip(c, 0, 1); e = c * (.07 * smooth(.75, .0, k))[:, None]; h = .0020 * g1 + .0016 * g2 + .0005 * lay; r = np.full(len(P), .66) + .12 * g2
         if p.get('cloud'):
             li = .5 + .5 * (N @ unit(V(.15, .88, .45))); n = noise3(P, 8., 3) - .5; f_ = noise3(P + 3, 24., 3) - .5; k = np.clip(li * 1.10 - .04 + .26 * n + .10 * f_, 0, 1); h = h + .0045 * f_
@@ -173,7 +173,7 @@ BROW = [h(.020, .066, .226), h(.096, .072, .150), h(.150, .082, .054), h(.170, .
 for (p, q), (r0, r1) in zip(zip(BROW, BROW[1:]), ((.010, .026), (.026, .027), (.027, .010))): b.cap('head', p, q, r0 * H, r1 * H, .022 * H)
 K.freeze()
 # ---- beak: long straight cere, then the hook
-K.loft([(.074, .110), (.086, .190), (.088, .255), (.071, .318), (.028, .372), (-.042, .400), (-.126, .387)], [(-.048, .110), (-.054, .190), (-.055, .258), (-.057, .304), (-.074, .337), (-.098, .359), (-.130, .382)], [.050, .064, .055, .046, .035, .020, .003], 'beak', 'head', n=64, ridge=.30, seg=24, chips=((.40, .016, .0060), (.47, .010, .0035), (.63, .020, .0075), (.80, .012, .0040)))
+K.loft([(.074, .110), (.086, .190), (.088, .255), (.071, .318), (.028, .372), (-.042, .400), (-.126, .387)], [(-.048, .110), (-.054, .190), (-.055, .258), (-.057, .304), (-.074, .337), (-.098, .359), (-.130, .382)], [.050, .064, .055, .046, .035, .020, .003], 'beak', 'head', n=64, ridge=.30, seg=24, chips=((.40, .016, .0060), (.47, .010, .0035), (.63, .018, .0120), (.76, .012, .0080)))
 K.loft([(-.044, .100), (-.049, .185), (-.050, .250), (-.055, .295), (-.072, .325)], [(-.080, .100), (-.088, .185), (-.089, .250), (-.084, .295), (-.078, .327)], [.030, .050, .042, .026, .003], 'beaklo', 'jaw', n=18, seg=16, ridge=-.30)
 # ---- storm marking: one dark sickle of a brow over the eye, its point streaming into the crest; under it the mark splits like a gust, one arm back, one hooked down the cheek
 on = lambda *yz: [tuple((K.hit(h(0, y, z), V(1, 0, 0), .4)[0] - hc) / H) for y, z in yz]   # points on the cheek, given height and depth
@@ -290,7 +290,7 @@ edge_ = lambda u, k: root(u) + wdir(u) * float(LEN(u)) * k; rg = np.random.defau
 for i, (u0, u1, n_, r0_, r1_) in enumerate(((.08, .36, 24, .195, .165), (.40, .60, 20, .150, .115), (.64, .80, 13, .105, .060))):   # each bank starts between the ends of the feathers and hangs down behind them
     o = edge_((u0 + u1) / 2, 1.0); bn = AIR.bone(f'veil{i + 1}R', 'wbR', o); AIR.bone(f'veil{i + 1}L', 'wbL', o * V(-1, 1, 1)); sp = []; dp = .22
     for j in range(n_): q = (j + .5) / n_; row = j % 4; rm = lerp(r0_, r1_, q); sp.append((edge_(lerp(u0, u1, q) + rg.uniform(-.012, .012), (1.0, 1.0, 1.02, .92)[row]) + V(rg.uniform(-.03, .03), rm * (-.35, -.80, -1.2, .20)[row] * rg.uniform(.8, 1.15), rm * (.0, -.3, -.6, -.1)[row]), rm * (1.15, 1.0, .80, .66)[row] * rg.uniform(.85, 1.15)))
-    AIR.bank(sp, (.42, .10, 1), bn, 'bank', seed=5 + i, m=11)
+    AIR.bank(sp, (.06, .10, 1), bn, 'bank', seed=5 + i, m=10, deep=.62)
     for k, (uq, L_, w) in enumerate((((.17, .62, .0042), (.31, .50, .0036)), ((.47, .46, .0036),), ((.70, .34, .0030),))[i]):
         p0 = edge_(uq, 1.0) + V(0, -r0_ * .9, .02); AIR.halo(p0 + V(.05, .04, .5 * r0_), (.42, .10, 1), .001, r0_ * 1.15, bn, 'flash', beams=5, beam=.25, e0=.22, power=.7, m=26, nr=6, mirror=True); strike(p0, (.10 * (-1) ** k, -1, .06), L_, w, bn, rg)
 # ---- tail: a wide braking fan and two wind streamers

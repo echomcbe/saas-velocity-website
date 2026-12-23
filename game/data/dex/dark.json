@@ -24,7 +24,7 @@
    "#0e1238"
   ],
   "food": "red deer, and bread left out by lamplighters",
-  "size": 2.3,
+  "size": 4.2,
   "stats": {
    "hp": 104,
    "atk": 29,
@@ -150,7 +150,7 @@
    "#f1c9c0"
   ],
   "food": "blood oranges, and a polite sip of something warmer",
-  "size": 1.9,
+  "size": 3.2,
   "stats": {
    "hp": 96,
    "atk": 28,
@@ -402,7 +402,7 @@
    "#c79a45"
   ],
   "food": "honey, taken without waking the bees",
-  "size": 1.8,
+  "size": 2.6,
   "stats": {
    "hp": 98,
    "atk": 27,
@@ -527,7 +527,7 @@
    "#e9f7dc"
   ],
   "food": "anything that says \"what a pretty light\"",
-  "size": 3.6,
+  "size": 8,
   "stats": {
    "hp": 130,
    "atk": 32,
@@ -653,7 +653,7 @@
    "#8d7fb8"
   ],
   "food": "everything, bones included, please pass the bones",
-  "size": 1.4,
+  "size": 1.3,
   "stats": {
    "hp": 112,
    "atk": 31,
@@ -779,7 +779,7 @@
    "#e9b3b8"
   ],
   "food": "bins, berries and ticks",
-  "size": 1.2,
+  "size": 0.9,
   "stats": {
    "hp": 132,
    "atk": 19,
@@ -904,7 +904,7 @@
    "#e6d3dc"
   ],
   "food": "sea snow, one flake at a time",
-  "size": 2.6,
+  "size": 5,
   "stats": {
    "hp": 116,
    "atk": 23,
@@ -1031,7 +1031,7 @@
    "#e7c9c4"
   ],
   "food": "cheese rinds, wedding cake, candle ends",
-  "size": 1.1,
+  "size": 0.8,
   "stats": {
    "hp": 100,
    "atk": 26,
@@ -1157,7 +1157,7 @@
    "#6c5a8e"
   ],
   "food": "beetle grubs and warm custard",
-  "size": 1.3,
+  "size": 1,
   "stats": {
    "hp": 102,
    "atk": 30,
@@ -1283,7 +1283,7 @@
    "#d8d2ff"
   ],
   "food": "river fish and quiet",
-  "size": 2.5,
+  "size": 2.8,
   "stats": {
    "hp": 98,
    "atk": 32,
@@ -1409,7 +1409,7 @@
    "#b59a6a"
   ],
   "food": "marrow, cracked politely",
-  "size": 2.2,
+  "size": 2.4,
   "stats": {
    "hp": 130,
    "atk": 25,
@@ -1535,7 +1535,7 @@
    "#e8a86f"
   ],
   "food": "the last light of one day and the first of the next",
-  "size": 9.0,
+  "size": 24,
   "stats": {
    "hp": 165,
    "atk": 45,
@@ -1660,7 +1660,7 @@
    "#f6f0c4"
   ],
   "food": "nothing, though it likes to be offered some",
-  "size": 8.5,
+  "size": 20,
   "stats": {
    "hp": 210,
    "atk": 34,

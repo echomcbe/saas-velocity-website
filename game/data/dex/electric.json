@@ -23,7 +23,7 @@
    "#20223f"
   ],
   "food": "Bitter Bog Greens",
-  "size": 2.8,
+  "size": 5.5,
   "stats": {
    "hp": 126,
    "atk": 30,
@@ -147,7 +147,7 @@
    "#06282c"
   ],
   "food": "Silver Sprats",
-  "size": 4.5,
+  "size": 9,
   "stats": {
    "hp": 116,
    "atk": 32,
@@ -271,7 +271,7 @@
    "#6a4bb0"
   ],
   "food": "Honeycomb",
-  "size": 1.4,
+  "size": 1.6,
   "stats": {
    "hp": 98,
    "atk": 29,
@@ -396,7 +396,7 @@
    "#f1d3a6"
   ],
   "food": "Sour Sparks",
-  "size": 1.2,
+  "size": 1,
   "stats": {
    "hp": 116,
    "atk": 24,
@@ -522,7 +522,7 @@
    "#ffe27a"
   ],
   "food": "Market Stew",
-  "size": 1.1,
+  "size": 0.9,
   "stats": {
    "hp": 98,
    "atk": 25,
@@ -648,7 +648,7 @@
    "#ffd98a"
   ],
   "food": "Sun Melon",
-  "size": 1.3,
+  "size": 1.1,
   "stats": {
    "hp": 94,
    "atk": 32,
@@ -772,7 +772,7 @@
    "#d9dee8"
   ],
   "food": "Clover Cake",
-  "size": 2.7,
+  "size": 3.2,
   "stats": {
    "hp": 134,
    "atk": 24,
@@ -898,7 +898,7 @@
    "#ffd84a"
   ],
   "food": "Smoked Lake Fish",
-  "size": 5,
+  "size": 8,
   "stats": {
    "hp": 124,
    "atk": 29,
@@ -1023,7 +1023,7 @@
    "#8f98a8"
   ],
   "food": "Kelp Rolls",
-  "size": 0.9,
+  "size": 0.8,
   "stats": {
    "hp": 90,
    "atk": 24,
@@ -1148,7 +1148,7 @@
    "#5a78c8"
   ],
   "food": "Midnight Grapes",
-  "size": 1.8,
+  "size": 2.6,
   "stats": {
    "hp": 100,
    "atk": 29,
@@ -1273,7 +1273,7 @@
    "#3c2814"
   ],
   "food": "Red Roots",
-  "size": 1.3,
+  "size": 1.1,
   "stats": {
    "hp": 112,
    "atk": 23,
@@ -1399,7 +1399,7 @@
    "#6a3a20"
   ],
   "food": "Desert Salt Lick",
-  "size": 2.2,
+  "size": 2.3,
   "stats": {
    "hp": 110,
    "atk": 29,
@@ -1524,7 +1524,7 @@
    "#5f79b8"
   ],
   "food": "Snowdrift Berries",
-  "size": 7.5,
+  "size": 18,
   "stats": {
    "hp": 184,
    "atk": 46,
@@ -1649,7 +1649,7 @@
    "#7f93d8"
   ],
   "food": "Honey Oats",
-  "size": 4,
+  "size": 6,
   "stats": {
    "hp": 202,
    "atk": 41,

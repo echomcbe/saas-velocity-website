@@ -206,7 +206,7 @@ def crystal_horn(P, rad, pal, bone, n=44, sides=6):
 GH = .96; GP = PchipInterpolator([0, .12, .28, .46, .64, .80, .92, 1.], [.036, .100, .168, .200, .182, .122, .054, .004]); lean_ = lambda t: -.060 * np.sin(pi * np.clip(t, 0, 1) ** .9)
 gate = lambda x, t, z=0.: H0 + np.multiply.outer(np.asarray(t) * GH, hd) + np.multiply.outer(lean_(np.asarray(t)) + z, hb) + np.multiply.outer(np.asarray(x) * 1., V(1, 0, 0))
 crystal_horn([gate(.036, -.05), *[gate(GP(t), t) for t in np.linspace(0, .985, 16)], gate(-.020, 1.060)], [.036, .0350, .0320, .0290, .0265, .0240, .0195, .0130, .0014], 'horn', 'head', n=60)
-def pane(top, zoff, pal, n=44, m=13, t0=.0, inner=lambda t: -.013 * smooth(1., .84, np.clip(t, 0, 1))):
+def pane(top, zoff, pal, n=44, m=13, t0=.0, inner=lambda t: -.013 * smooth(1., .84, np.clip(t, 0, 1)) + .026 * smooth(.17, .07, np.clip(t, 0, 1))):  # narrow at the foot, so that no skin next to it counts as window
     """A flat piece of the picture, cut out along its upper edge and seen from both sides. top(x) gives the height, None: fills the arch."""
     T, X = np.meshgrid(np.linspace(0, 1, n), np.linspace(-1, 1, m) if top is not None else np.r_[-1., np.linspace(-.955, .955, m - 2), 1.], indexing='ij')
     if top is None: t = t0 + T * (.992 - t0); x = X * np.maximum(GP(t) - inner(t), .0005)

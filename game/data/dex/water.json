@@ -23,7 +23,7 @@
    "#8ff0ee"
   ],
   "food": "silver herring",
-  "size": 6.0,
+  "size": 13,
   "stats": {
    "hp": 128,
    "atk": 24,
@@ -149,7 +149,7 @@
    "#7f9bb8"
   ],
   "food": "storm mackerel",
-  "size": 5.2,
+  "size": 8,
   "stats": {
    "hp": 108,
    "atk": 31,
@@ -275,7 +275,7 @@
    "#ffd9c9"
   ],
   "food": "crab in a closed jar",
-  "size": 3.0,
+  "size": 10,
   "stats": {
    "hp": 108,
    "atk": 28,
@@ -400,7 +400,7 @@
    "#ffe7a8"
   ],
   "food": "kelp flakes and candle ends",
-  "size": 3.4,
+  "size": 5.5,
   "stats": {
    "hp": 124,
    "atk": 22,
@@ -526,7 +526,7 @@
    "#a9dcf2"
   ],
   "food": "river mussels",
-  "size": 1.6,
+  "size": 1.3,
   "stats": {
    "hp": 100,
    "atk": 25,
@@ -651,7 +651,7 @@
    "#bfe6ff"
   ],
   "food": "the smallest shrimps",
-  "size": 2.4,
+  "size": 2.2,
   "stats": {
    "hp": 118,
    "atk": 22,
@@ -776,7 +776,7 @@
    "#6f7fe0"
   ],
   "food": "glowing plankton",
-  "size": 5.0,
+  "size": 9,
   "stats": {
    "hp": 130,
    "atk": 21,
@@ -900,7 +900,7 @@
    "#6fa06a"
   ],
   "food": "whatever crosses the river",
-  "size": 4.8,
+  "size": 7,
   "stats": {
    "hp": 126,
    "atk": 32,
@@ -1025,7 +1025,7 @@
    "#d9d2c4"
   ],
   "food": "sweet river grass",
-  "size": 3.8,
+  "size": 4.5,
   "stats": {
    "hp": 140,
    "atk": 26,
@@ -1275,7 +1275,7 @@
    "#fff4f1"
   ],
   "food": "bloodworm dumplings",
-  "size": 1.1,
+  "size": 0.8,
   "stats": {
    "hp": 136,
    "atk": 18,
@@ -1524,7 +1524,7 @@
    "#3f8f6a"
   ],
   "food": "a cloud of krill",
-  "size": 9.0,
+  "size": 26,
   "stats": {
    "hp": 210,
    "atk": 33,
@@ -1649,7 +1649,7 @@
    "#0f4a4a"
   ],
   "food": "ship's biscuits",
-  "size": 8.5,
+  "size": 22,
   "stats": {
    "hp": 186,
    "atk": 42,

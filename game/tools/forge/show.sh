@@ -3,7 +3,7 @@
 # DRAFT=1 quick coarse build, SKIP=1 only render again (pose or camera change), TEX=2048 final. Builds and renders wait their turn, so several artists can work at once.
 S=/tmp/claude-0/s/398885315569/scratchpad; W=$S/work/${DIR:-$1_new}; mkdir -p $W $S/slots; cd "$(dirname "$0")"; V=${2:-hero face}; Z=${4:-620}
 [ -z "$ARENA" ] && case $1 in *_*) export ARENA=${1%%_*};; esac; [ "$ARENA" = none ] && unset ARENA
-pri() { [ "${TEX:-0}" -ge 2048 ] && renice -n -4 -p $BASHPID >/dev/null 2>&1 || renice -n 10 -p $BASHPID >/dev/null 2>&1; } # final pictures go before previews
+pri() { [ "${TEX:-0}" -ge 2048 ] && renice -n -1 -p $BASHPID >/dev/null 2>&1 || renice -n -4 -p $BASHPID >/dev/null 2>&1; } # final pictures get their place first, but short previews run faster
 pri
 if [ -z "$SKIP" ]; then
   . ./queue.sh; . ./roomy.sh; ticket build 2 8 b; roomy 2600 300

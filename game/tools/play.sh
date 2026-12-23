@@ -1,4 +1,5 @@
 #!/bin/bash
-# play.sh: same as play.mjs, but waits its turn so that at most two browsers run at once on this small machine.
-# MAP=1 tools/play.sh ... may also use a third place that is kept for work on the map.
-S=/tmp/claude-0/s/398885315569/scratchpad/slots; mkdir -p $S; while :; do for i in ${MAP:+3} 1 2; do exec 7>$S/web$i; flock -n 7 && break 2; done; sleep 1; done; cd "$(dirname "$0")/.." && . tools/forge/roomy.sh && roomy $([ -n "$MAP" ] && echo 1500 || echo 2200) 300 && exec timeout ${LIMIT:-280} node tools/play.mjs "$@"
+# play.sh: same as play.mjs, but waits its turn (first come, first served), because this machine is small: two browsers for the map (MAP=1), one for everything else.
+S=/tmp/claude-0/s/398885315569/scratchpad; mkdir -p $S/slots; cd "$(dirname "$0")/.."; . tools/forge/queue.sh; . tools/forge/roomy.sh
+if [ -n "$MAP" ]; then TEX= ticket web 2 7 web; else TEX= ticket webn 1 7 webn; fi
+renice -n -5 -p $BASHPID >/dev/null 2>&1; roomy 1600 90; exec timeout ${LIMIT:-280} node tools/play.mjs "$@"

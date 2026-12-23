@@ -8,7 +8,7 @@ Every function hands finished parts to `add(v, f, paint, bone, mirror)`; paint(P
 """
 import numpy as np
 from plans import *
-from scipy.spatial import ConvexHull, HalfspaceIntersection, Voronoi
+from scipy.spatial import cKDTree, ConvexHull, HalfspaceIntersection, Voronoi
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 X = hexc; AMBER = '#ff9a22'
@@ -81,4 +81,33 @@ def pebbles(add, n, R=(.30, .75), y=(.03, .60), size=(.010, .030), centre=(0., 0
 def eyeskin(c, h, r, A, N, q, EO, ED, on, cell, inner, outer, line, size=(.150, .140, .150), folds=(1.06, 1.27, 1.49), deep=.0050, reach=(1.60, 1.20), rough=.92, seed=19, fold_w=.038, u0=(.128, .118)):
     """Lids that are skin and not plastic: matt scales, dark at the lash and paler with every row until single ones lie between the scales of the face, and folds above the eye. q, EO, ED: places on the head in head heights."""
     EO, ED = np.array(EO, float), np.array(ED, float); xa = unit(np.cross(V(0, 1, 0), ED)); ya = np.cross(ED, xa); w = q - EO; lu, lv = w @ xa, w @ ya; dd = np.hypot(lu / u0[0], (lv - .010) / u0[1]); l, i, d = cracks(A * V(1., 1.45, .9), cell, seed, .20, .14); dl = smooth(.02, .55, d); near = np.linalg.norm(w / np.array(size), axis=1); far = near + .62 * (i - .5) + .30 * (noise3(A, 14., 2) - .5); ld = on * smooth(reach[0], reach[1], far); tn = smooth(.75, 1.70, near)
-    fo = sum(k * np.exp(-((dd - t - .05 * np.sin(lu * 40 + t * 9)) / fold_w) ** 2) for t, k in zip(folds, (1., .85, .55))) * smooth(-.010, .055, lv) * on * smooth(2., 1.7, near); lc = mix(mix(X(inner[0]), X(inner[1]), i), mix(X(outer[0]), X(outer[1]), i), tn); c = mix(c, lc * (.78 + .30 * dl)[:, None], ld * .92); c = mix(c, X(line), np.clip(l * ld * (.55 - .30 * tn) + fo * .60, 0, .85)); return c, h + ld * .14 * cell * dl - deep * fo, np.maximum(r, lerp(np.zeros(len(P_ := A)) + .42, rough, np.maximum(ld, on * smooth(2.0, 1.4, near))))
+    fo = sum(k * np.exp(-((dd - t - .05 * np.sin(lu * 40 + t * 9)) / fold_w) ** 2) for t, k in zip(folds, (1., .85, .55))) * smooth(-.010, .055, lv) * on * smooth(2., 1.7, near); lc = mix(mix(X(inner[0]), X(inner[1]), i), mix(X(outer[0]), X(outer[1]), i), tn); c = mix(c, lc * (.78 + .30 * dl)[:, None], ld * .92); c = mix(c, X(line), np.clip(l * ld * (.55 - .30 * tn) + fo * .60, 0, .85)); return c, h + ld * .14 * cell * dl - deep * fo, np.maximum(r, lerp(np.full(len(A), .42), rough, np.maximum(ld, on * smooth(2.0, 1.4, near))))
+def sink(K, p, n, R, sz, off=0., most=1.5, part=.85):
+    """How far along n the middle of a stone has to lie so that its underside is in the skin nearly everywhere (R columns: along, up, out)."""
+    g = np.array([(a, b) for a in (-.8, -.4, 0, .4, .8) for b in (-.8, 0, .8)]); sz = np.array(sz, float)
+    for k in np.linspace(1. + off, 1. - most, 26):
+        c = p + n * sz[2] * k; q = c + g[:, :1] * sz[0] * R[:, 0] + g[:, 1:] * sz[1] * R[:, 1] - R[:, 2] * sz[2] * .9
+        if (field(K.base, q) < 0).mean() >= part: break
+    return c
+def seat(c, h, r, e, A, N, boxes, w=.032, dark='#070614', cols=MOSS, mortar=None, green=1.):
+    """Skin round stones that grow out of it: a dark joint, mortar if there is any, moss that creeps out of it. boxes: (middle, R, half sizes) at x >= 0."""
+    sd = np.full(len(A), 9.)
+    for m, R, z in boxes: q = np.abs((A - m) @ R) - np.array(z) * .94; sd = np.minimum(sd, np.linalg.norm(np.maximum(q, 0), axis=1) + np.minimum(q.max(1), 0))
+    n = noise3(A, 17., 3) - .5; g = noise3(A, 62., 2) - .5
+    if mortar: t = smooth(w * 1.15, w * .70, sd + w * .9 * n); c = mix(c, X(mortar) * (1 + .5 * g)[:, None], t); h = h + t * (.006 + .004 * g); r = lerp(r, .93, t); e = e * (1 - t)[:, None]
+    k = smooth(w * .55, 0, sd); c = mix(c, X(dark), k * .78); e = e * (1 - k)[:, None]; m = smooth(w * 1.9, w * .35, sd + w * 3.6 * n) * smooth(-.55, .25, N[:, 1] + .5 * n) * green; c = mix(c, ramp(cols, np.clip(.46 + 1. * g + .7 * n - .45 * k, 0, 1)), m); return c, h + m * (.004 + .007 * g), lerp(r, .95, m), e * (1 - m)[:, None]
+def lichen(c, h, r, e, A, spots, cols, glow=None, seed=0.):
+    """Lichen: flat rosettes with a soft ragged edge, a pale rim and an older, darker middle. spots: (place, radius)."""
+    n = noise3(A + seed, 26., 3) - .5; g = noise3(A + seed, 80., 2) - .5
+    for p, z in spots: t = np.linalg.norm(A - p, axis=1) / z + 1.1 * n + .25 * g; m = smooth(1.12, .72, t); c = mix(c, ramp(cols, np.clip(.15 + .75 * smooth(.15, .85, t) + .5 * g, 0, 1)), m * .85); h = h + m * (.0012 + .002 * g); r = lerp(r, .95, m); e = e if glow is None else e + X(glow) * (m * smooth(.3, .8, t) * .30)[:, None]
+    return c, h, r, e
+def hairlines(K, paths, d=(1, -.02, .12), seed=3, rough=.012):
+    """Thin cracks over the head, drawn as (y, z) in head heights and laid on the skin. Returns points and the width along them."""
+    rng = np.random.default_rng(seed); Q, W = [], []
+    for path in paths:
+        pt = np.array(path, float)
+        for k in range(2): m = (pt[1:] + pt[:-1]) / 2 + rng.normal(0, rough / (k + 1), (len(pt) - 1, 2)); o = np.empty((len(pt) * 2 - 1, 2)); o[::2], o[1::2] = pt, m; pt = o
+        s = np.array([K.hit(K.h(0, y, z), V(*d), .7)[0] for y, z in pt]); L = np.linspace(0, len(s) - 1, len(s) * 16); Q.append(np.stack([np.interp(L, np.arange(len(s)), s[:, i]) for i in range(3)], 1)); W.append(np.interp(L / L[-1], [0, .12, .7, 1], [.6, 1., .7, .15]))
+    return np.vstack(Q), np.concatenate(W)
+def hair_paint(c, h, e, A, N, lines, w=.0030, dark='#0a0a20', light='#ffb23c', glow='#ff9a22'):
+    d, j = cKDTree(lines[0]).query(A); t = d / (w * lines[1][j]); k = smooth(3., 1.3, t); g = smooth(1.35, .55, t); hz = np.exp(-(d / .016) ** 2) * lines[1][j]; c = mix(c, X(dark), k * .75); c = mix(c, X(light), g); return c, h - .0022 * k, e + X(glow) * (g * 1.25 + .10 * hz)[:, None]

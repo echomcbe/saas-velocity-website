@@ -16,7 +16,7 @@ TAU = 2 * np.pi; D = np.radians
 class Queen(Beast):
     def _eyes(s, iris, one, S=512): q = super()._eyes(iris, one, S); q['rough'] = .85; q['v'] = q['v'] + q['n'] * .0012; return q
 K = Queen('fairy_02'); b = K.b; B = b.bone
-K.pal('fur', ['#5a2068', '#7a2e86', '#9a4a9c']); K.pal('claw', ['#c24a96', '#ffb58c']); K.pal('feel', ['#4a1a5e', '#8a3a9c', '#c24aa6', '#ff9e8a'], glow=(.0, .25)); K.pal('curl', ['#e0708a', '#ff9e8a', '#ffc890'], glow=(.10, .30)); K.pal('club', ['#ff9e7a', '#ffd9a0', '#fff6de'], glow=(.35, 1.)); K.pal('heartl', ['#ffb070', '#ffe0a8', '#fffbe8'], glow=(.7, 1.1))
+K.pal('fur', ['#5a2068', '#7a2e86', '#9a4a9c']); K.pal('claw', ['#c24a96', '#ffb58c']); K.pal('feel', ['#4a1a5e', '#8a3a9c', '#c24aa6', '#ff9e8a'], glow=(.0, .25)); K.pal('curl', ['#ffb27a', '#ffd48a', '#fff2c4'], glow=(.20, .55)); K.pal('club', ['#ff9e7a', '#ffd9a0', '#fff6de'], glow=(.35, 1.)); K.pal('heartl', ['#ffb070', '#ffe0a8', '#fffbe8'], glow=(.7, 1.1))
 K.pal('stem', ['#8d5cba', '#d99bd0'], glow=(.0, .2)); K.pal('fa', ['#8a2a86', '#d8329b', '#ff9ec4', '#ffe2ec'], rim='#fff0f4', rimw=.10, glow=(.15, .45)); K.pal('fb', ['#1a6f86', '#2cc4bd', '#a6f4e4', '#e8fff6'], rim='#f4fffa', rimw=.10, glow=(.15, .45)); K.pal('fc', ['#c24a7a', '#ff9e7a', '#ffd9a0', '#fff6de'], rim='#fff6e4', rimw=.10, glow=(.15, .45)); K.pal('seam', ['#3a1348', '#5a2068'])
 
 # ================================================================ the body: slim and velvety, one S from the crown to the drop of glass
@@ -89,7 +89,7 @@ def wing(a0, a1, hind, nph, nr=22):
     ph = np.tile(np.linspace(a0, a1, nph)[None], (nr, 1)); u = np.linspace(0, 1, nr)[:, None]; R = .045 + ((FO if not hind else HO)(ph) * SC(ph) - .045) * u; P = wpoint(ph, R, hind); N = unit3(np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0))); N = N * -np.sign((N @ WN).mean()); X, Y = R * np.cos(D(ph)), R * np.sin(D(ph)); sheet('wing', P, N, (YT - Y) / (YT - YB), X / XW, ww('wb' if hind else 'wa', R), True)
 # the window she throws on the ground: complete, round and glowing (a picture of light only; in the game her steps leave light)
 B('perch', 'root', V(0, 0, .30)); disc('pool', V(.06, .008, .34), V(0, 1, 0), 1.12, [('perch', np.ones(1))], k=4, seg=48)
-wing(-87, 0., True, 72); wing(0., 84, False, 72)
+wing(-87, .35, True, 72); wing(0., 84, False, 72)
 for hind, O_, angs in ((0, FO, (0, 15, 30, 45, 60, 75)), (1, HO, (-75, -60, -45, -30, -15))):  # leads stand out on both sides, strong at the root, hair-thin at the hem
     for a in angs:
         for r0_, r1_, ok in ((.05, .372, False), (.437, .735, a % 30 != 0 and abs(a) < 60), (.748, float(O_(a) * SC(a * 1.)) - .004, True)):
@@ -110,8 +110,8 @@ rr = np.interp(u, [0, .1, 1], [.0125, .0088, .0052]); rope(AN[:16], rr[:16], u[:
 TA = unit(AB[-1] - AB[-4]); K.hard2([AB[-1] - TA * .02, AB[-1] + TA * .030, AB[-1] + TA * .075, AB[-1] + TA * .150], [.0080, .0230, .0250, .0012], 'club', 'tail3', mirror=False, n=16, seg=10)
 # ================================================================ the source: the light on her brow
 HP, HN = K.hit(h(0, .088, 0), V(0, .12, 1.), .4); K.hard2([HP - HN * .012 + V(0, .046, 0) * H, HP + V(0, .020, 0) * H + HN * .009, HP - V(0, .006, 0) * H + HN * .011, HP - HN * .006 - V(0, .046, 0) * H], [.0020, .0190, .0195, .0016], 'heartl', 'head', mirror=False, n=18, seg=6); sprite(HP + HN * .026, .240, 'head', 'light')
-TG = np.linspace(0, 1, 44); TT_ = D(90) - TG * D(690); tr = (.0225 - .0175 * TG) * H; TNn = unit(V(np.sin(D(30)), .10, np.cos(D(30)))); TE1 = unit(np.cross(V(0, 1, 0), TNn)); TE2 = np.cross(TNn, TE1); TC0 = h(0, -.108, .150)      # the tongue of a butterfly, a little golden spring
-TP = TC0 + TE1 * (tr * np.cos(TT_))[:, None] + TE2 * (tr * np.sin(TT_))[:, None]; TP = np.vstack([h(0, -.074, .118), h(0, -.078, .136), TP]); TP = catmull(TP, 90); rope(TP, np.linspace(.0050, .0026, 90), np.linspace(.0, .55, 90), 'curl', 'jaw', TNn, 7)
+TG = np.linspace(0, 1, 44); TT_ = D(90) - TG * D(690); tr = (.0190 - .0145 * TG) * H; TNn = unit(V(np.sin(D(30)), .10, np.cos(D(30)))); TE1 = unit(np.cross(V(0, 1, 0), TNn)); TE2 = np.cross(TNn, TE1); TC0 = h(0, -.103, .150)      # the tongue of a butterfly, a little golden spring
+TP = TC0 + TE1 * (tr * np.cos(TT_))[:, None] + TE2 * (tr * np.sin(TT_))[:, None]; TP = np.vstack([h(0, -.074, .118), h(0, -.078, .136), TP]); TP = catmull(TP, 90); rope(TP, np.linspace(.0036, .0018, 90), np.linspace(.0, .55, 90), 'curl', 'jaw', TNn, 7)
 # the ruff: cream and apricot down round the throat
 def down(q, T, L, w, bone, lift_, mirror, m=13, n=5, name='down'):
     x, C, G = q, [], []; g = grads(K.base, q[None])[0]
@@ -129,7 +129,7 @@ for k, (z0, L0, w, nm, n_, fz) in enumerate(((-.085, .260, .050, 'downb', 15, -.
 for e_l, As, L, li, nm in ((74, (0, 34, 68, 102), .120, .30, 'downc'), (60, (12, 32, 54, 78), .110, .24, 'downc'), (47, (10, 27, 46, 66, 86), .092, .18, 'down'), (31, (9, 19), .070, .14, 'down'), (-34, (34, 50, 68, 86), .085, .22, 'down'), (-48, (24, 46, 70), .080, .28, 'downc')):  # fine silk over brow and cheeks, away from the eyes
     for a in As: d = V(np.sin(D(a)) * np.cos(D(e_l)), np.sin(D(e_l)), np.cos(D(a)) * np.cos(D(e_l))); q, n0 = K.hit(h(0, -.005, 0), d, .4); down(q, V(.75 * np.sin(D(a)), np.sign(e_l), -.45), L * H, .020 * H, 'head', li, a > 1, m=8, n=3, name=nm)
 KU, KV, KZ = K.dec[0]['u'], K.dec[0]['v'], K.dec[0]['z']
-for x_, y_, L in ((-.30, .74, .046), (.02, .82, .060), (.34, .82, .074), (.66, .76, .086), (.94, .66, .094)): d = unit(KU * (.25 + .95 * x_) + KV * .95 + ed * .35); tuft(ep + (KU * x_ + KV * y_) * KZ - ed * .002, d, unit(d + KU * .55 + V(0, -.05, -.45)), L, .0085, 'head', 'lash', True, m=8, n=3)      # feathered lashes
+for x_, y_, L in ((-.10, .74, .030), (.10, .76, .036), (.30, .76, .043), (.50, .74, .050), (.70, .70, .056), (.88, .63, .061), (1.02, .53, .063)): d = unit(KU * (.45 + .85 * x_) + KV * .60 + ed * .55); tuft(ep + (KU * x_ + KV * y_) * KZ - ed * .006, d, unit(d + KU * .30 + KV * .75 - ed * .35), L, .0042, 'head', 'lash', True, m=8, n=3)      # feathered lashes
 NAX = [V(0, 1.735, .100), NB, V(0, 1.900, .185)]
 for row, (k, L, w, n_, lift_) in enumerate(((.0, .165, .048, 10, .32), (.36, .160, .046, 10, .42), (.70, .140, .042, 10, .52), (1.02, .110, .034, 9, .60))):
     c = lerp(NAX[0], NAX[1], k); T = unit(NAX[1] - NAX[0])
@@ -188,7 +188,7 @@ def window(X, Y, out):
     G1 = np.where(up[..., None], np.where(od, P(['#ffb08a', '#f4569a', '#c21f92'], zo * 2), P(['#ff86b4', '#d8329b', '#8f2aa4'], zo * 2)), np.where(od, P(['#6fe8d8', '#2cb4c4', '#2a7ac0'], zo * 2), P(['#8fd0ff', '#4a86dc', '#4a4ac4'], zo * 2))); G2 = np.where(up[..., None], np.where(od, P(['#b03aa8', '#7a35b8', '#5a2aa0'], zo * 2 - 1), P(['#e0569e', '#a83ab0', '#6a30ae'], zo * 2 - 1)), np.where(od, P(['#3a6ad0', '#6a3ac0', '#a83ab0'], zo * 2 - 1), P(['#5a4ad0', '#8a3ab8', '#d8329b'], zo * 2 - 1)))
     bow = mid + .030 * (np.abs(ug) * 2) ** 2; pane(np.minimum(dG, bow - r - L * .4), G1, kg + 280, .9, .05); pane(np.minimum(np.minimum(dG, r - bow - L * .4), arch - r - L * .4), G2, kg + 340, .8, .05); dh = np.hypot(r - (out - .034), ug * r * D(15.)); pane(np.where(r > .80, .0205 - dh, -1), np.where(od, hexc('#ffe0a0'), np.where(up[..., None], hexc('#ff9ec4'), hexc('#a6fff0'))), kg + 400, 1., .02)
     hb = np.minimum(np.minimum(r - arch - L * .8, out - r - .004), np.where(r > .80, dh - .026, -1)); pane(np.minimum(hb, sg - L * .5), np.where(up[..., None], hexc('#7a2aa6'), hexc('#4a34b8')) * np.ones((*sh, 1)), kg + 460, .55, .02)
-    q = smooth(.66, .36, np.hypot(X, (Y - .14) / 1.30)); calm = R3(['#fff2d8', '#ffd9c8', '#f7b6da', '#c99af0'], np.clip((r - .05) / .60, 0, 1)); w_ = q * (.62 * gl + .55 * (1 - gl)); c = mix(c, calm * (1 - .28 * (1 - gl))[..., None], w_); e = mix(e, calm * .62, w_ * gl)
+    q = smooth(.66, .36, np.hypot(X, (Y - .14) / 1.30)); calm = R3(['#fff2d8', '#ffd9c8', '#f7b6da', '#c99af0'], np.clip((r - .05) / .60, 0, 1)); w_ = q * (.62 * gl + .80 * (1 - gl)); c = mix(c, np.where((gl > .5)[..., None], calm, hexc('#a06fd0') * np.ones((*r.shape, 3))), w_); e = mix(e, calm * .62, w_ * gl)
     return c, e, al, gl
 def paint():
     M = {m: (np.zeros((z, z, 4)), np.zeros((z, z, 3))) for m, z in SZ.items()}
@@ -246,7 +246,7 @@ def m_toes(A, N, q, P):
     for l in LG: w_, t_ = l[2], l[3]; X = t_ - w_; u = np.clip(((A - w_) @ X) / (X @ X), -.6, 1); d = np.linalg.norm(A - (w_ + X * u[:, None]), axis=1); m = np.maximum(m, smooth(.020, .015, d) * smooth(.0, .9, u))
     return m, '#ff9ec4', .30
 def m_brow(A, N, q, P): d = HP + HN * .05 - P; r = np.linalg.norm(d, axis=1); return smooth(.17, .02, r) ** 1.3 * np.clip((N * d).sum(1) / r + .35, 0, 1) * .75, '#ffc4e4', .50      # the light of the source on her forehead
-def m_hood(A, N, q, P): return smooth(.40, .36, np.linalg.norm(q, axis=1)) * smooth(-.16, -.10, q[:, 1]), '#c678dc', .10
+def m_hood(A, N, q, P): return smooth(.40, .36, np.linalg.norm(q, axis=1)) * smooth(-.26, -.22, q[:, 1]), '#f0a8d8', .14
 def m_rim(A, N, q, P): return smooth(.30, -.25, N @ V(.10, .10, .98)) * .85, '#ffd2f0', .75
 def m_window(A, N, q, P):
     """The colours of the window shine on the velvet of breast, back, hood and legs."""

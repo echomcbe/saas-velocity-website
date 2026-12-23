@@ -23,7 +23,7 @@
    "#2a1b47"
   ],
   "food": "Moon Milk Pudding",
-  "size": 1.6,
+  "size": 1.5,
   "stats": {
    "hp": 100,
    "atk": 30,
@@ -149,7 +149,7 @@
    "#7d5a86"
   ],
   "food": "Basket of Wild Figs",
-  "size": 2.1,
+  "size": 2.4,
   "stats": {
    "hp": 96,
    "atk": 27,
@@ -274,7 +274,7 @@
    "#3a3358"
   ],
   "food": "Ember Nuts",
-  "size": 1.3,
+  "size": 1.1,
   "stats": {
    "hp": 92,
    "atk": 29,
@@ -400,7 +400,7 @@
    "#ffe9a6"
   ],
   "food": "Midnight Grapes",
-  "size": 2.4,
+  "size": 2.8,
   "stats": {
    "hp": 132,
    "atk": 24,
@@ -525,7 +525,7 @@
    "#c98fd6"
   ],
   "food": "Silver Sprats",
-  "size": 2.2,
+  "size": 9,
   "stats": {
    "hp": 104,
    "atk": 28,
@@ -650,7 +650,7 @@
    "#152a66"
   ],
   "food": "Sun Melon",
-  "size": 1.1,
+  "size": 0.9,
   "stats": {
    "hp": 94,
    "atk": 25,
@@ -776,7 +776,7 @@
    "#ffd76a"
   ],
   "food": "Honeycomb",
-  "size": 1.2,
+  "size": 1,
   "stats": {
    "hp": 95,
    "atk": 27,
@@ -902,7 +902,7 @@
    "#ffe7b0"
   ],
   "food": "Moon Milk Pudding",
-  "size": 0.8,
+  "size": 0.7,
   "stats": {
    "hp": 90,
    "atk": 31,
@@ -1028,7 +1028,7 @@
    "#9a6be0"
   ],
   "food": "Travel Bread",
-  "size": 2.8,
+  "size": 3.2,
   "stats": {
    "hp": 110,
    "atk": 25,
@@ -1154,7 +1154,7 @@
    "#d9b7ff"
   ],
   "food": "Market Stew",
-  "size": 1.9,
+  "size": 5.5,
   "stats": {
    "hp": 134,
    "atk": 26,
@@ -1404,7 +1404,7 @@
    "#c9f0ff"
   ],
   "food": "Kelp Rolls",
-  "size": 2.5,
+  "size": 2.4,
   "stats": {
    "hp": 96,
    "atk": 31,
@@ -1529,7 +1529,7 @@
    "#f7f9ff"
   ],
   "food": "Star Pears",
-  "size": 9,
+  "size": 24,
   "stats": {
    "hp": 186,
    "atk": 42,
@@ -1655,7 +1655,7 @@
    "#f6e6c0"
   ],
   "food": "Ring Biscuit",
-  "size": 8,
+  "size": 15,
   "stats": {
    "hp": 200,
    "atk": 44,

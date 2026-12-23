@@ -236,7 +236,7 @@
     "#efe3c8"
    ],
    "food": "charred mountain ore",
-   "size": 5.5,
+   "size": 14,
    "stats": {
     "hp": 112,
     "atk": 30,
@@ -371,7 +371,7 @@
     "#ff8f4a"
    ],
    "food": "warm chestnuts",
-   "size": 1.4,
+   "size": 1.6,
    "stats": {
     "hp": 125,
     "atk": 21,
@@ -507,7 +507,7 @@
     "#ffd08a"
    ],
    "food": "roasted grasshoppers",
-   "size": 1.8,
+   "size": 2.8,
    "stats": {
     "hp": 96,
     "atk": 28,
@@ -643,7 +643,7 @@
     "#ff9a3c"
    ],
    "food": "rust and vent minerals",
-   "size": 2.2,
+   "size": 6.5,
    "stats": {
     "hp": 130,
     "atk": 21,
@@ -778,7 +778,7 @@
     "#ffb27a"
    ],
    "food": "baked slugs and toast crusts",
-   "size": 2.4,
+   "size": 2.2,
    "stats": {
     "hp": 140,
     "atk": 22,
@@ -913,7 +913,7 @@
     "#e8d3b0"
    ],
    "food": "roasted roots",
-   "size": 2.3,
+   "size": 3,
    "stats": {
     "hp": 112,
     "atk": 28,
@@ -1049,7 +1049,7 @@
     "#7c4a23"
    ],
    "food": "crunchy beetles",
-   "size": 1.9,
+   "size": 1.2,
    "stats": {
     "hp": 102,
     "atk": 28,
@@ -1184,7 +1184,7 @@
     "#fffbe8"
    ],
    "food": "golden vent moss",
-   "size": 2.7,
+   "size": 4.2,
    "stats": {
     "hp": 132,
     "atk": 27,
@@ -1319,7 +1319,7 @@
     "#1c1518"
    ],
    "food": "pink brine shrimp",
-   "size": 2.6,
+   "size": 2.4,
    "stats": {
     "hp": 104,
     "atk": 26,
@@ -1453,7 +1453,7 @@
     "#f3d2bf"
    ],
    "food": "prickly pear, spines and all",
-   "size": 2.5,
+   "size": 9,
    "stats": {
     "hp": 120,
     "atk": 23,
@@ -1589,7 +1589,7 @@
     "#ffe0a3"
    ],
    "food": "pepper bark",
-   "size": 2,
+   "size": 0.8,
    "stats": {
     "hp": 98,
     "atk": 32,
@@ -1724,7 +1724,7 @@
     "#fff0cf"
    ],
    "food": "lizard jerky",
-   "size": 1.5,
+   "size": 1.3,
    "stats": {
     "hp": 94,
     "atk": 25,
@@ -1859,7 +1859,7 @@
     "#ffce4d"
    ],
    "food": "incense and dry cedar",
-   "size": 7,
+   "size": 12,
    "stats": {
     "hp": 172,
     "atk": 42,
@@ -1995,7 +1995,7 @@
     "#f0d9a8"
    ],
    "food": "peppered mutton and thistles",
-   "size": 4.6,
+   "size": 7,
    "stats": {
     "hp": 174,
     "atk": 48,
@@ -2130,7 +2130,7 @@
     "#8ff0ee"
    ],
    "food": "silver herring",
-   "size": 6,
+   "size": 13,
    "stats": {
     "hp": 128,
     "atk": 24,
@@ -2267,7 +2267,7 @@
     "#7f9bb8"
    ],
    "food": "storm mackerel",
-   "size": 5.2,
+   "size": 8,
    "stats": {
     "hp": 108,
     "atk": 31,
@@ -2403,7 +2403,7 @@
     "#ffd9c9"
    ],
    "food": "crab in a closed jar",
-   "size": 3,
+   "size": 10,
    "stats": {
     "hp": 108,
     "atk": 28,
@@ -2538,7 +2538,7 @@
     "#ffe7a8"
    ],
    "food": "kelp flakes and candle ends",
-   "size": 3.4,
+   "size": 5.5,
    "stats": {
     "hp": 124,
     "atk": 22,
@@ -2675,7 +2675,7 @@
     "#a9dcf2"
    ],
    "food": "river mussels",
-   "size": 1.6,
+   "size": 1.3,
    "stats": {
     "hp": 100,
     "atk": 25,
@@ -2810,7 +2810,7 @@
     "#bfe6ff"
    ],
    "food": "the smallest shrimps",
-   "size": 2.4,
+   "size": 2.2,
    "stats": {
     "hp": 118,
     "atk": 22,
@@ -2945,7 +2945,7 @@
     "#6f7fe0"
    ],
    "food": "glowing plankton",
-   "size": 5,
+   "size": 9,
    "stats": {
     "hp": 130,
     "atk": 21,
@@ -3080,7 +3080,7 @@
     "#6fa06a"
    ],
    "food": "whatever crosses the river",
-   "size": 4.8,
+   "size": 7,
    "stats": {
     "hp": 126,
     "atk": 32,
@@ -3216,7 +3216,7 @@
     "#d9d2c4"
    ],
    "food": "sweet river grass",
-   "size": 3.8,
+   "size": 4.5,
    "stats": {
     "hp": 140,
     "atk": 26,
@@ -3488,7 +3488,7 @@
     "#fff4f1"
    ],
    "food": "bloodworm dumplings",
-   "size": 1.1,
+   "size": 0.8,
    "stats": {
     "hp": 136,
     "atk": 18,
@@ -3758,7 +3758,7 @@
     "#3f8f6a"
    ],
    "food": "a cloud of krill",
-   "size": 9,
+   "size": 26,
    "stats": {
     "hp": 210,
     "atk": 33,
@@ -3893,7 +3893,7 @@
     "#0f4a4a"
    ],
    "food": "ship's biscuits",
-   "size": 8.5,
+   "size": 22,
    "stats": {
     "hp": 186,
     "atk": 42,
@@ -4027,7 +4027,7 @@
     "#d9ecf7"
    ],
    "food": "frozen mountain hare",
-   "size": 2.4,
+   "size": 2.8,
    "stats": {
     "hp": 98,
     "atk": 28,
@@ -4162,7 +4162,7 @@
     "#6b5647"
    ],
    "food": "frozen meadow grass",
-   "size": 5,
+   "size": 11,
    "stats": {
     "hp": 138,
     "atk": 25,
@@ -4296,7 +4296,7 @@
     "#9fe0f5"
    ],
    "food": "icefish",
-   "size": 1.9,
+   "size": 1.8,
    "stats": {
     "hp": 116,
     "atk": 23,
@@ -4430,7 +4430,7 @@
     "#16181c"
    ],
    "food": "seal-fat candles",
-   "size": 3.2,
+   "size": 5,
    "stats": {
     "hp": 130,
     "atk": 31,
@@ -4565,7 +4565,7 @@
     "#b9f0ff"
    ],
    "food": "arctic cod",
-   "size": 4.4,
+   "size": 7,
    "stats": {
     "hp": 104,
     "atk": 29,
@@ -4701,7 +4701,7 @@
     "#dff3ff"
    ],
    "food": "pickled quail",
-   "size": 1,
+   "size": 0.8,
    "stats": {
     "hp": 92,
     "atk": 26,
@@ -4835,7 +4835,7 @@
     "#d6b56a"
    ],
    "food": "butter tea and barley",
-   "size": 3,
+   "size": 3.6,
    "stats": {
     "hp": 134,
     "atk": 20,
@@ -4970,7 +4970,7 @@
     "#a8dff5"
    ],
    "food": "lemming-shaped biscuits",
-   "size": 1.5,
+   "size": 1.4,
    "stats": {
     "hp": 105,
     "atk": 27,
@@ -5105,7 +5105,7 @@
     "#5b4550"
    ],
    "food": "clams by the hundred",
-   "size": 3.5,
+   "size": 4.2,
    "stats": {
     "hp": 128,
     "atk": 24,
@@ -5240,7 +5240,7 @@
     "#ff7d5c"
    ],
    "food": "sand eels, held sideways",
-   "size": 1,
+   "size": 0.9,
    "stats": {
     "hp": 96,
     "atk": 24,
@@ -5375,7 +5375,7 @@
     "#2f3947"
    ],
    "food": "pine bark and frozen fern",
-   "size": 4.9,
+   "size": 8,
    "stats": {
     "hp": 114,
     "atk": 27,
@@ -5510,7 +5510,7 @@
     "#8fd6f5"
    ],
    "food": "sea butterflies",
-   "size": 0.8,
+   "size": 0.7,
    "stats": {
     "hp": 104,
     "atk": 30,
@@ -5645,7 +5645,7 @@
     "#4a6fb0"
    ],
    "food": "moonlight and old snow",
-   "size": 8,
+   "size": 20,
    "stats": {
     "hp": 168,
     "atk": 44,
@@ -5779,7 +5779,7 @@
     "#d3dbe4"
    ],
    "food": "barley porridge left on doorsteps",
-   "size": 5.8,
+   "size": 12,
    "stats": {
     "hp": 204,
     "atk": 42,
@@ -5914,7 +5914,7 @@
     "#b9b4a6"
    ],
    "food": "thorn bushes",
-   "size": 3.7,
+   "size": 7.5,
    "stats": {
     "hp": 124,
     "atk": 28,
@@ -6049,7 +6049,7 @@
     "#ead9ae"
    ],
    "food": "cycad and clay",
-   "size": 5.8,
+   "size": 12,
    "stats": {
     "hp": 118,
     "atk": 24,
@@ -6185,7 +6185,7 @@
     "#f0d8a8"
    ],
    "food": "termites and honey",
-   "size": 1.7,
+   "size": 3.4,
    "stats": {
     "hp": 102,
     "atk": 22,
@@ -6322,7 +6322,7 @@
     "#ffb3a8"
    ],
    "food": "earthworm noodles",
-   "size": 1.3,
+   "size": 0.9,
    "stats": {
     "hp": 100,
     "atk": 27,
@@ -6456,7 +6456,7 @@
     "#8a4a6a"
    ],
    "food": "thorns and dates",
-   "size": 3.3,
+   "size": 4.2,
    "stats": {
     "hp": 140,
     "atk": 20,
@@ -6591,7 +6591,7 @@
     "#bfe0df"
    ],
    "food": "dandelions",
-   "size": 4.2,
+   "size": 14,
    "stats": {
     "hp": 136,
     "atk": 19,
@@ -6726,7 +6726,7 @@
     "#e8b04a"
    ],
    "food": "honey, with the bees",
-   "size": 1.4,
+   "size": 1.2,
    "stats": {
     "hp": 104,
     "atk": 30,
@@ -6861,7 +6861,7 @@
     "#7c3f2c"
    ],
    "food": "baobab bark",
-   "size": 5.4,
+   "size": 9,
    "stats": {
     "hp": 138,
     "atk": 27,
@@ -6997,7 +6997,7 @@
     "#e39a5c"
    ],
    "food": "rock salt",
-   "size": 2.1,
+   "size": 2.2,
    "stats": {
     "hp": 98,
     "atk": 27,
@@ -7133,7 +7133,7 @@
     "#a9b7b4"
    ],
    "food": "sand worms",
-   "size": 1.9,
+   "size": 1.6,
    "stats": {
     "hp": 114,
     "atk": 23,
@@ -7268,7 +7268,7 @@
     "#c0772e"
    ],
    "food": "snakes and seed pods",
-   "size": 1.8,
+   "size": 1.5,
    "stats": {
     "hp": 110,
     "atk": 26,
@@ -7403,7 +7403,7 @@
     "#d9a441"
    ],
    "food": "spinifex grass",
-   "size": 2.3,
+   "size": 2.6,
    "stats": {
     "hp": 112,
     "atk": 29,
@@ -7538,7 +7538,7 @@
     "#a9a498"
    ],
    "food": "nothing, though it likes to be given a stone",
-   "size": 7.2,
+   "size": 22,
    "stats": {
     "hp": 190,
     "atk": 36,
@@ -7673,7 +7673,7 @@
     "#c9d8df"
    ],
    "food": "the tops of tall trees",
-   "size": 9,
+   "size": 24,
    "stats": {
     "hp": 210,
     "atk": 38,
@@ -7808,7 +7808,7 @@
     "#3c2a1c"
    ],
    "food": "Meadow Berries",
-   "size": 2.4,
+   "size": 3.6,
    "stats": {
     "hp": 108,
     "atk": 24,
@@ -7943,7 +7943,7 @@
     "#3d4f24"
    ],
    "food": "Star Pears",
-   "size": 5.5,
+   "size": 8,
    "stats": {
     "hp": 140,
     "atk": 24,
@@ -8079,7 +8079,7 @@
     "#234d1f"
    ],
    "food": "Honeycomb",
-   "size": 1.4,
+   "size": 1.1,
    "stats": {
     "hp": 94,
     "atk": 28,
@@ -8215,7 +8215,7 @@
     "#f4dcb8"
    ],
    "food": "Basket of Wild Figs",
-   "size": 2.2,
+   "size": 2.6,
    "stats": {
     "hp": 122,
     "atk": 23,
@@ -8350,7 +8350,7 @@
     "#3a1a12"
    ],
    "food": "Night Mushrooms",
-   "size": 1.6,
+   "size": 0.9,
    "stats": {
     "hp": 96,
     "atk": 27,
@@ -8486,7 +8486,7 @@
     "#24523c"
    ],
    "food": "Forest Salad",
-   "size": 7,
+   "size": 11,
    "stats": {
     "hp": 138,
     "atk": 24,
@@ -8622,7 +8622,7 @@
     "#fff1c9"
    ],
    "food": "Sun Melon",
-   "size": 1.2,
+   "size": 0.9,
    "stats": {
     "hp": 102,
     "atk": 25,
@@ -8759,7 +8759,7 @@
     "#ffe28a"
    ],
    "food": "Kelp Rolls",
-   "size": 4.2,
+   "size": 5,
    "stats": {
     "hp": 140,
     "atk": 18,
@@ -8895,7 +8895,7 @@
     "#8a6a3c"
    ],
    "food": "Forest Salad",
-   "size": 2.6,
+   "size": 3,
    "stats": {
     "hp": 124,
     "atk": 27,
@@ -9031,7 +9031,7 @@
     "#d7e86a"
    ],
    "food": "Ember Nuts",
-   "size": 1.5,
+   "size": 0.8,
    "stats": {
     "hp": 94,
     "atk": 27,
@@ -9167,7 +9167,7 @@
     "#33231a"
    ],
    "food": "Red Roots",
-   "size": 1.8,
+   "size": 1.4,
    "stats": {
     "hp": 116,
     "atk": 26,
@@ -9303,7 +9303,7 @@
     "#d99a8f"
    ],
    "food": "Forest Salad",
-   "size": 1.3,
+   "size": 1,
    "stats": {
     "hp": 116,
     "atk": 22,
@@ -9438,7 +9438,7 @@
     "#e9c46a"
    ],
    "food": "Goldgrass Apple",
-   "size": 9,
+   "size": 21,
    "stats": {
     "hp": 210,
     "atk": 40,
@@ -9573,7 +9573,7 @@
     "#fff0a8"
    ],
    "food": "Swamp Pickle",
-   "size": 6.5,
+   "size": 9,
    "stats": {
     "hp": 178,
     "atk": 46,
@@ -9709,7 +9709,7 @@
     "#2a1b47"
    ],
    "food": "Moon Milk Pudding",
-   "size": 1.6,
+   "size": 1.5,
    "stats": {
     "hp": 100,
     "atk": 30,
@@ -9845,7 +9845,7 @@
     "#7d5a86"
    ],
    "food": "Basket of Wild Figs",
-   "size": 2.1,
+   "size": 2.4,
    "stats": {
     "hp": 96,
     "atk": 27,
@@ -9981,7 +9981,7 @@
     "#3a3358"
    ],
    "food": "Ember Nuts",
-   "size": 1.3,
+   "size": 1.1,
    "stats": {
     "hp": 92,
     "atk": 29,
@@ -10118,7 +10118,7 @@
     "#ffe9a6"
    ],
    "food": "Midnight Grapes",
-   "size": 2.4,
+   "size": 2.8,
    "stats": {
     "hp": 132,
     "atk": 24,
@@ -10254,7 +10254,7 @@
     "#c98fd6"
    ],
    "food": "Silver Sprats",
-   "size": 2.2,
+   "size": 9,
    "stats": {
     "hp": 104,
     "atk": 28,
@@ -10390,7 +10390,7 @@
     "#152a66"
    ],
    "food": "Sun Melon",
-   "size": 1.1,
+   "size": 0.9,
    "stats": {
     "hp": 94,
     "atk": 25,
@@ -10526,7 +10526,7 @@
     "#ffd76a"
    ],
    "food": "Honeycomb",
-   "size": 1.2,
+   "size": 1,
    "stats": {
     "hp": 95,
     "atk": 27,
@@ -10662,7 +10662,7 @@
     "#ffe7b0"
    ],
    "food": "Moon Milk Pudding",
-   "size": 0.8,
+   "size": 0.7,
    "stats": {
     "hp": 90,
     "atk": 31,
@@ -10798,7 +10798,7 @@
     "#9a6be0"
    ],
    "food": "Travel Bread",
-   "size": 2.8,
+   "size": 3.2,
    "stats": {
     "hp": 110,
     "atk": 25,
@@ -10935,7 +10935,7 @@
     "#d9b7ff"
    ],
    "food": "Market Stew",
-   "size": 1.9,
+   "size": 5.5,
    "stats": {
     "hp": 134,
     "atk": 26,
@@ -11207,7 +11207,7 @@
     "#c9f0ff"
    ],
    "food": "Kelp Rolls",
-   "size": 2.5,
+   "size": 2.4,
    "stats": {
     "hp": 96,
     "atk": 31,
@@ -11342,7 +11342,7 @@
     "#f7f9ff"
    ],
    "food": "Star Pears",
-   "size": 9,
+   "size": 24,
    "stats": {
     "hp": 186,
     "atk": 42,
@@ -11478,7 +11478,7 @@
     "#f6e6c0"
    ],
    "food": "Ring Biscuit",
-   "size": 8,
+   "size": 15,
    "stats": {
     "hp": 200,
     "atk": 44,
@@ -11613,7 +11613,7 @@
     "#4a6a94"
    ],
    "food": "Smoked Lake Fish",
-   "size": 2.6,
+   "size": 10,
    "stats": {
     "hp": 108,
     "atk": 29,
@@ -11748,7 +11748,7 @@
     "#0c5a44"
    ],
    "food": "Rose Petal Jam",
-   "size": 0.8,
+   "size": 0.7,
    "stats": {
     "hp": 90,
     "atk": 30,
@@ -11884,7 +11884,7 @@
     "#8cc6f2"
    ],
    "food": "Cloudgrass Seed",
-   "size": 2.3,
+   "size": 2.6,
    "stats": {
     "hp": 104,
     "atk": 26,
@@ -12020,7 +12020,7 @@
     "#123a7a"
    ],
    "food": "Kelp Rolls",
-   "size": 1.5,
+   "size": 1.3,
    "stats": {
     "hp": 94,
     "atk": 25,
@@ -12155,7 +12155,7 @@
     "#f7d36b"
    ],
    "food": "Basket of Wild Figs",
-   "size": 1.1,
+   "size": 1.2,
    "stats": {
     "hp": 98,
     "atk": 29,
@@ -12291,7 +12291,7 @@
     "#2f3e66"
    ],
    "food": "Silver Sprats",
-   "size": 1.7,
+   "size": 1.8,
    "stats": {
     "hp": 92,
     "atk": 30,
@@ -12426,7 +12426,7 @@
     "#2f3a48"
    ],
    "food": "Wind-Dried Fish",
-   "size": 3.6,
+   "size": 8,
    "stats": {
     "hp": 128,
     "atk": 24,
@@ -12562,7 +12562,7 @@
     "#e8f0ff"
    ],
    "food": "Honeycomb",
-   "size": 1,
+   "size": 0.8,
    "stats": {
     "hp": 96,
     "atk": 24,
@@ -12698,7 +12698,7 @@
     "#2c4c78"
    ],
    "food": "Wind-Dried Fish",
-   "size": 5.5,
+   "size": 12,
    "stats": {
     "hp": 128,
     "atk": 31,
@@ -12835,7 +12835,7 @@
     "#fff2d8"
    ],
    "food": "Ember Nuts",
-   "size": 1.4,
+   "size": 1.2,
    "stats": {
     "hp": 102,
     "atk": 28,
@@ -12970,7 +12970,7 @@
     "#1f4a3c"
    ],
    "food": "Sour Sparks",
-   "size": 1.3,
+   "size": 1,
    "stats": {
     "hp": 94,
     "atk": 26,
@@ -13107,7 +13107,7 @@
     "#6f86d6"
    ],
    "food": "Travel Bread",
-   "size": 0.9,
+   "size": 0.8,
    "stats": {
     "hp": 90,
     "atk": 24,
@@ -13243,7 +13243,7 @@
     "#6b4a24"
    ],
    "food": "Charred Pepper Skewer",
-   "size": 5,
+   "size": 8,
    "stats": {
     "hp": 196,
     "atk": 44,
@@ -13379,7 +13379,7 @@
     "#7a3bb8"
    ],
    "food": "Cloudgrass Seed",
-   "size": 9,
+   "size": 22,
    "stats": {
     "hp": 182,
     "atk": 43,
@@ -13515,7 +13515,7 @@
     "#20223f"
    ],
    "food": "Bitter Bog Greens",
-   "size": 2.8,
+   "size": 5.5,
    "stats": {
     "hp": 126,
     "atk": 30,
@@ -13650,7 +13650,7 @@
     "#06282c"
    ],
    "food": "Silver Sprats",
-   "size": 4.5,
+   "size": 9,
    "stats": {
     "hp": 116,
     "atk": 32,
@@ -13785,7 +13785,7 @@
     "#6a4bb0"
    ],
    "food": "Honeycomb",
-   "size": 1.4,
+   "size": 1.6,
    "stats": {
     "hp": 98,
     "atk": 29,
@@ -13921,7 +13921,7 @@
     "#f1d3a6"
    ],
    "food": "Sour Sparks",
-   "size": 1.2,
+   "size": 1,
    "stats": {
     "hp": 116,
     "atk": 24,
@@ -14057,7 +14057,7 @@
     "#ffe27a"
    ],
    "food": "Market Stew",
-   "size": 1.1,
+   "size": 0.9,
    "stats": {
     "hp": 98,
     "atk": 25,
@@ -14193,7 +14193,7 @@
     "#ffd98a"
    ],
    "food": "Sun Melon",
-   "size": 1.3,
+   "size": 1.1,
    "stats": {
     "hp": 94,
     "atk": 32,
@@ -14328,7 +14328,7 @@
     "#d9dee8"
    ],
    "food": "Clover Cake",
-   "size": 2.7,
+   "size": 3.2,
    "stats": {
     "hp": 134,
     "atk": 24,
@@ -14464,7 +14464,7 @@
     "#ffd84a"
    ],
    "food": "Smoked Lake Fish",
-   "size": 5,
+   "size": 8,
    "stats": {
     "hp": 124,
     "atk": 29,
@@ -14600,7 +14600,7 @@
     "#8f98a8"
    ],
    "food": "Kelp Rolls",
-   "size": 0.9,
+   "size": 0.8,
    "stats": {
     "hp": 90,
     "atk": 24,
@@ -14735,7 +14735,7 @@
     "#5a78c8"
    ],
    "food": "Midnight Grapes",
-   "size": 1.8,
+   "size": 2.6,
    "stats": {
     "hp": 100,
     "atk": 29,
@@ -14871,7 +14871,7 @@
     "#3c2814"
    ],
    "food": "Red Roots",
-   "size": 1.3,
+   "size": 1.1,
    "stats": {
     "hp": 112,
     "atk": 23,
@@ -15007,7 +15007,7 @@
     "#6a3a20"
    ],
    "food": "Desert Salt Lick",
-   "size": 2.2,
+   "size": 2.3,
    "stats": {
     "hp": 110,
     "atk": 29,
@@ -15142,7 +15142,7 @@
     "#5f79b8"
    ],
    "food": "Snowdrift Berries",
-   "size": 7.5,
+   "size": 18,
    "stats": {
     "hp": 184,
     "atk": 46,
@@ -15277,7 +15277,7 @@
     "#7f93d8"
    ],
    "food": "Honey Oats",
-   "size": 4,
+   "size": 6,
    "stats": {
     "hp": 202,
     "atk": 41,
@@ -15413,7 +15413,7 @@
     "#f0c659"
    ],
    "food": "clover dipped in moon honey",
-   "size": 1.7,
+   "size": 1.2,
    "stats": {
     "hp": 100,
     "atk": 27,
@@ -15549,7 +15549,7 @@
     "#fff0d6"
    ],
    "food": "nectar from flowers opened that morning",
-   "size": 1.5,
+   "size": 1.8,
    "stats": {
     "hp": 96,
     "atk": 30,
@@ -15685,7 +15685,7 @@
     "#c9e6ea"
    ],
    "food": "red clover pollen, packed in both pockets",
-   "size": 1.3,
+   "size": 1,
    "stats": {
     "hp": 108,
     "atk": 30,
@@ -15821,7 +15821,7 @@
     "#8fd0ff"
    ],
    "food": "garden spiders and candied violets",
-   "size": 0.8,
+   "size": 0.7,
    "stats": {
     "hp": 90,
     "atk": 31,
@@ -15957,7 +15957,7 @@
     "#fff3df"
    ],
    "food": "hazelnuts and warm crumbs",
-   "size": 0.9,
+   "size": 0.7,
    "stats": {
     "hp": 130,
     "atk": 20,
@@ -16093,7 +16093,7 @@
     "#f4c95d"
    ],
    "food": "mint and meadow flowers",
-   "size": 1.8,
+   "size": 7.5,
    "stats": {
     "hp": 138,
     "atk": 18,
@@ -16230,7 +16230,7 @@
     "#ffe7b8"
    ],
    "food": "silver herring and sea lettuce",
-   "size": 2.3,
+   "size": 2.8,
    "stats": {
     "hp": 130,
     "atk": 24,
@@ -16366,7 +16366,7 @@
     "#ffd96b"
    ],
    "food": "rose greenfly, about a hundred a day",
-   "size": 1,
+   "size": 0.8,
    "stats": {
     "hp": 100,
     "atk": 23,
@@ -16502,7 +16502,7 @@
     "#35c6e8"
    ],
    "food": "blue sponge and stolen stings",
-   "size": 1.2,
+   "size": 1.1,
    "stats": {
     "hp": 114,
     "atk": 31,
@@ -16639,7 +16639,7 @@
     "#f2a33c"
    ],
    "food": "water lily roots and white bread",
-   "size": 2.1,
+   "size": 4,
    "stats": {
     "hp": 116,
     "atk": 30,
@@ -16775,7 +16775,7 @@
     "#f7a8b8"
    ],
    "food": "fallen apples and beetles",
-   "size": 1,
+   "size": 0.8,
    "stats": {
     "hp": 106,
     "atk": 22,
@@ -16911,7 +16911,7 @@
     "#ffd9e6"
    ],
    "food": "bloodworms, served fresh",
-   "size": 1.5,
+   "size": 1.6,
    "stats": {
     "hp": 98,
     "atk": 32,
@@ -17046,7 +17046,7 @@
     "#f3cf6d"
    ],
    "food": "the first dew from a hundred kinds of flower",
-   "size": 5.2,
+   "size": 9,
    "stats": {
     "hp": 160,
     "atk": 44,
@@ -17181,7 +17181,7 @@
     "#6fae7f"
    ],
    "food": "windfall apples and clean rain",
-   "size": 3.2,
+   "size": 3.8,
    "stats": {
     "hp": 195,
     "atk": 36,
@@ -17317,7 +17317,7 @@
     "#0e1238"
    ],
    "food": "red deer, and bread left out by lamplighters",
-   "size": 2.3,
+   "size": 4.2,
    "stats": {
     "hp": 104,
     "atk": 29,
@@ -17453,7 +17453,7 @@
     "#f1c9c0"
    ],
    "food": "blood oranges, and a polite sip of something warmer",
-   "size": 1.9,
+   "size": 3.2,
    "stats": {
     "hp": 96,
     "atk": 28,
@@ -17726,7 +17726,7 @@
     "#c79a45"
    ],
    "food": "honey, taken without waking the bees",
-   "size": 1.8,
+   "size": 2.6,
    "stats": {
     "hp": 98,
     "atk": 27,
@@ -17862,7 +17862,7 @@
     "#e9f7dc"
    ],
    "food": "anything that says \"what a pretty light\"",
-   "size": 3.6,
+   "size": 8,
    "stats": {
     "hp": 130,
     "atk": 32,
@@ -17998,7 +17998,7 @@
     "#8d7fb8"
    ],
    "food": "everything, bones included, please pass the bones",
-   "size": 1.4,
+   "size": 1.3,
    "stats": {
     "hp": 112,
     "atk": 31,
@@ -18135,7 +18135,7 @@
     "#e9b3b8"
    ],
    "food": "bins, berries and ticks",
-   "size": 1.2,
+   "size": 0.9,
    "stats": {
     "hp": 132,
     "atk": 19,
@@ -18271,7 +18271,7 @@
     "#e6d3dc"
    ],
    "food": "sea snow, one flake at a time",
-   "size": 2.6,
+   "size": 5,
    "stats": {
     "hp": 116,
     "atk": 23,
@@ -18409,7 +18409,7 @@
     "#e7c9c4"
    ],
    "food": "cheese rinds, wedding cake, candle ends",
-   "size": 1.1,
+   "size": 0.8,
    "stats": {
     "hp": 100,
     "atk": 26,
@@ -18546,7 +18546,7 @@
     "#6c5a8e"
    ],
    "food": "beetle grubs and warm custard",
-   "size": 1.3,
+   "size": 1,
    "stats": {
     "hp": 102,
     "atk": 30,
@@ -18683,7 +18683,7 @@
     "#d8d2ff"
    ],
    "food": "river fish and quiet",
-   "size": 2.5,
+   "size": 2.8,
    "stats": {
     "hp": 98,
     "atk": 32,
@@ -18820,7 +18820,7 @@
     "#b59a6a"
    ],
    "food": "marrow, cracked politely",
-   "size": 2.2,
+   "size": 2.4,
    "stats": {
     "hp": 130,
     "atk": 25,
@@ -18956,7 +18956,7 @@
     "#e8a86f"
    ],
    "food": "the last light of one day and the first of the next",
-   "size": 9,
+   "size": 24,
    "stats": {
     "hp": 165,
     "atk": 45,
@@ -19091,7 +19091,7 @@
     "#f6f0c4"
    ],
    "food": "nothing, though it likes to be offered some",
-   "size": 8.5,
+   "size": 20,
    "stats": {
     "hp": 210,
     "atk": 34,
@@ -19227,7 +19227,7 @@
     "#7a2d1c"
    ],
    "food": "sun-dried antelope and honeycomb",
-   "size": 2.5,
+   "size": 4.5,
    "stats": {
     "hp": 120,
     "atk": 30,
@@ -19365,7 +19365,7 @@
     "#8a5a24"
    ],
    "food": "dew and a little pollen",
-   "size": 1.1,
+   "size": 0.8,
    "stats": {
     "hp": 96,
     "atk": 29,
@@ -19501,7 +19501,7 @@
     "#b86a1f"
    ],
    "food": "golden corn, first pick",
-   "size": 1.3,
+   "size": 1.4,
    "stats": {
     "hp": 102,
     "atk": 28,
@@ -19638,7 +19638,7 @@
     "#2b2a5e"
    ],
    "food": "nectar from red aloes",
-   "size": 0.8,
+   "size": 0.7,
    "stats": {
     "hp": 90,
     "atk": 31,
@@ -19775,7 +19775,7 @@
     "#4a8fa8"
    ],
    "food": "plankton, sorted by brightness",
-   "size": 3,
+   "size": 11,
    "stats": {
     "hp": 132,
     "atk": 31,
@@ -19911,7 +19911,7 @@
     "#b9854a"
    ],
    "food": "crunchy beetles, scorpions with the tail off",
-   "size": 1.2,
+   "size": 1,
    "stats": {
     "hp": 100,
     "atk": 23,
@@ -20047,7 +20047,7 @@
     "#8fd8ea"
    ],
    "food": "mussels, opened with patience",
-   "size": 1.5,
+   "size": 1.2,
    "stats": {
     "hp": 140,
     "atk": 20,
@@ -20183,7 +20183,7 @@
     "#8a5a3a"
    ],
    "food": "dates, crickets and one buried melon",
-   "size": 1.1,
+   "size": 0.9,
    "stats": {
     "hp": 94,
     "atk": 27,
@@ -20319,7 +20319,7 @@
     "#f58a2a"
    ],
    "food": "leaves, and half of your lunch",
-   "size": 1,
+   "size": 0.8,
    "stats": {
     "hp": 130,
     "atk": 20,
@@ -20455,7 +20455,7 @@
     "#3e5f8a"
    ],
    "food": "sponge and small bright shrimps",
-   "size": 1.8,
+   "size": 1.9,
    "stats": {
     "hp": 98,
     "atk": 26,
@@ -20591,7 +20591,7 @@
     "#ffffff"
    ],
    "food": "thorn leaves and desert melon",
-   "size": 2.6,
+   "size": 3,
    "stats": {
     "hp": 108,
     "atk": 27,
@@ -20728,7 +20728,7 @@
     "#8c5a34"
    ],
    "food": "mountain grass and thank-you biscuits",
-   "size": 2.1,
+   "size": 2.4,
    "stats": {
     "hp": 134,
     "atk": 20,
@@ -20863,7 +20863,7 @@
     "#e79a4a"
    ],
    "food": "light, a little at a time",
-   "size": 6,
+   "size": 13,
    "stats": {
     "hp": 168,
     "atk": 44,
@@ -20999,7 +20999,7 @@
     "#c97a2b"
    ],
    "food": "dew, and rice left on a wall",
-   "size": 4.2,
+   "size": 6,
    "stats": {
     "hp": 190,
     "atk": 34,
@@ -21135,7 +21135,7 @@
     "#e9d3ff"
    ],
    "food": "other snakes, swallowed with good manners",
-   "size": 4.4,
+   "size": 9,
    "stats": {
     "hp": 112,
     "atk": 30,
@@ -21272,7 +21272,7 @@
     "#3a3350"
    ],
    "food": "crickets, one a month, no more",
-   "size": 2,
+   "size": 4.8,
    "stats": {
     "hp": 108,
     "atk": 29,
@@ -21408,7 +21408,7 @@
     "#35c98a"
    ],
    "food": "ants, preferably spicy ones",
-   "size": 0.9,
+   "size": 0.7,
    "stats": {
     "hp": 92,
     "atk": 31,
@@ -21545,7 +21545,7 @@
     "#5c4a7a"
    ],
    "food": "grubs, eggs, festival chips",
-   "size": 1.2,
+   "size": 1,
    "stats": {
     "hp": 114,
     "atk": 22,
@@ -21681,7 +21681,7 @@
     "#f2a23a"
    ],
    "food": "clams, cracked thoughtfully",
-   "size": 1.4,
+   "size": 1.5,
    "stats": {
     "hp": 120,
     "atk": 20,
@@ -21817,7 +21817,7 @@
     "#f2b45a"
    ],
    "food": "small fish who came too close to the stage",
-   "size": 1.7,
+   "size": 1.6,
    "stats": {
     "hp": 110,
     "atk": 30,
@@ -21953,7 +21953,7 @@
     "#c9e85a"
    ],
    "food": "anything, eventually",
-   "size": 3.3,
+   "size": 5.5,
    "stats": {
     "hp": 138,
     "atk": 27,
@@ -22089,7 +22089,7 @@
     "#ffb3de"
    ],
    "food": "one careful drop at a time",
-   "size": 1.3,
+   "size": 1.2,
    "stats": {
     "hp": 94,
     "atk": 30,
@@ -22225,7 +22225,7 @@
     "#d9a0c8"
    ],
    "food": "tree gum and sleepy moths",
-   "size": 0.9,
+   "size": 0.8,
    "stats": {
     "hp": 120,
     "atk": 30,
@@ -22362,7 +22362,7 @@
     "#a88fc0"
    ],
    "food": "what nobody else should touch",
-   "size": 2.4,
+   "size": 2.8,
    "stats": {
     "hp": 132,
     "atk": 23,
@@ -22498,7 +22498,7 @@
     "#ffe9b0"
    ],
    "food": "cave crickets, and dust, which it hates",
-   "size": 3.8,
+   "size": 10,
    "stats": {
     "hp": 100,
     "atk": 31,
@@ -22635,7 +22635,7 @@
     "#f7c8ee"
    ],
    "food": "small fish, delivered by rope",
-   "size": 5,
+   "size": 9,
    "stats": {
     "hp": 134,
     "atk": 31,
@@ -22770,7 +22770,7 @@
     "#f08fc4"
    ],
    "food": "five different dinners",
-   "size": 8,
+   "size": 18,
    "stats": {
     "hp": 205,
     "atk": 40,
@@ -22905,7 +22905,7 @@
     "#b9a878"
    ],
    "food": "bad air",
-   "size": 7,
+   "size": 13,
    "stats": {
     "hp": 165,
     "atk": 45,
@@ -23041,7 +23041,7 @@
     "#cdbb8a"
    ],
    "food": "anything shared",
-   "size": 9,
+   "size": 20,
    "soft": null,
    "tough": null,
    "stats": {

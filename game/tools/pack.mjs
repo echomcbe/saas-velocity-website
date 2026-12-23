@@ -1,11 +1,14 @@
-// Shrinks forge models for the game: node tools/pack.mjs OUTDIR [--tris 26000] [--tex 1024] file.glb ...   writes ID.glb and ID_far.glb, updates data/models.json
+// Shrinks forge models for the game: node tools/pack.mjs OUTDIR [--tris N] [--tex N] file.glb ...   writes ID.glb and ID_far.glb, updates data/models.json
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 const NM = process.env.NPM_DIR || '/tmp/claude-0/s/398885315569/scratchpad/npm/', R = createRequire(NM + 'x.js'), { NodeIO } = R('@gltf-transform/core'), { ALL_EXTENSIONS, EXTMeshoptCompression } = R('@gltf-transform/extensions'), F = R('@gltf-transform/functions'), { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } = R('meshoptimizer'), sharp = R('sharp');
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), a = process.argv.slice(2), out = path.resolve(a.shift()); let tris = 26000, tex = 1024; const files = []; while (a.length) { const x = a.shift(); if (x === '--tris') tris = +a.shift(); else if (x === '--tex') tex = +a.shift(); else files.push(x); }
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), a = process.argv.slice(2), out = path.resolve(a.shift()); let tris = 26000, tex = 1024, setTris = false, setTex = false; const files = []; while (a.length) { const x = a.shift(); if (x === '--tris') { tris = +a.shift(); setTris = true; } else if (x === '--tex') { tex = +a.shift(); setTex = true; } else files.push(x); }
 await MeshoptEncoder.ready; await MeshoptDecoder.ready; await MeshoptSimplifier.ready; fs.mkdirSync(out, { recursive: true });
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 const count = (d) => d.getRoot().listMeshes().reduce((s, m) => s + m.listPrimitives().reduce((q, p) => q + (p.getIndices() ? p.getIndices().getCount() : p.getAttribute('POSITION').getCount()) / 3, 0), 0);
 const mj = path.join(ROOT, 'data/models.json'), info = {};
+// Giants are seen from close by, so they get finer skin (ARCHITECTURE.md, Sizes). --tris and --tex still win.
+const SIZES = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/dex.json'))).creatures.map((c) => [c.id, c.size]));
+const budget = (id) => { const m = SIZES[id] || SIZES[id.replace(/_[^_]*$/, '')] || 2, [t, x] = m >= 12 ? [42000, 2048] : m >= 7 ? [34000, 1536] : [26000, 1024]; return [setTris ? tris : t, setTex ? tex : x]; };
 async function shrink(src, dst, target, size, q, err) {
   const d = await io.read(src), before = count(d); await d.transform(F.weld(), F.simplify({ simplifier: MeshoptSimplifier, ratio: Math.min(1, target / before), error: err, lockBorder: false }));
   for (const m of d.getRoot().listMaterials()) if (size < 512) { m.setNormalTexture(null); m.setMetallicRoughnessTexture(null); m.setOcclusionTexture(null); m.setMetallicFactor(0); m.setRoughnessFactor(0.7); }
@@ -32,7 +35,7 @@ async function farModel(src, dst, target) {
   await d.transform(F.prune({ keepAttributes: true, keepLeaves: true }), F.reorder({ encoder: MeshoptEncoder }), F.quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeColor: 8, quantizeWeight: 8 })); d.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE }); await io.write(dst, d); return [Math.round(before), out.i.length / 3, fs.statSync(dst).size];
 }
 for (const f of files) {
-  const id = path.basename(f, '.glb'), r = await shrink(f, path.join(out, id + '.glb'), tris, tex, 82, 0.012), l = await farModel(f, path.join(out, id + '_far.glb'), 3500); const J = fs.existsSync(f + '.json') ? JSON.parse(fs.readFileSync(f + '.json')) : {}, pj = path.join(path.dirname(f), 'pose.json'); if (fs.existsSync(pj)) J.pose = JSON.parse(fs.readFileSync(pj));
+  const id = path.basename(f, '.glb'), [T, X] = budget(id), r = await shrink(f, path.join(out, id + '.glb'), T, X, 82, 0.012), l = await farModel(f, path.join(out, id + '_far.glb'), 3500); const J = fs.existsSync(f + '.json') ? JSON.parse(fs.readFileSync(f + '.json')) : {}, pj = path.join(path.dirname(f), 'pose.json'); if (fs.existsSync(pj)) J.pose = JSON.parse(fs.readFileSync(pj));
   info[id] = { file: path.relative(ROOT, path.join(out, id + '.glb')), far: path.relative(ROOT, path.join(out, id + '_far.glb')), tris: r[1], head: J.hc, H: J.H, lift: J.lift || 0, pose: J.pose || {}, stage: J.stage || 3 }; console.log(id, r[0], '->', r[1], 'tris', (r[2] / 1e6).toFixed(2) + ' MB, far', l[1], (l[2] / 1e3).toFixed(0) + ' KB');
 }
 const lock = mj + '.lock'; for (let i = 0; i < 200; i++) { try { fs.closeSync(fs.openSync(lock, 'wx')); break; } catch (e) { await new Promise((r) => setTimeout(r, 50)); } } const old = fs.existsSync(mj) ? JSON.parse(fs.readFileSync(mj)) : {}; fs.writeFileSync(mj, JSON.stringify({ ...old, ...info }, null, 1)); fs.rmSync(lock, { force: true });

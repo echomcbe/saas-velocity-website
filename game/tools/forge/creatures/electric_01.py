@@ -178,7 +178,7 @@ for i, (p, ax, r) in enumerate(SLOT):
     B(f'drumorb{i}', 'chest', p); R = align(ax); dn = R.T @ V(.25 * np.sign(p[0]), -1, -.1); TW = rot(0, -np.degrees(np.arctan2(dn[2], dn[0])) + rnd.uniform(-20, 20), 0); DV, DF = DVS[i % 3]
     for v, f, pal in ((DV @ TW.T, DF, 'puff'), (BAND, BDF, 'band'), (DISC, DSF, 'skinD')): K.parts.append(((p + (v * r) @ R.T, f, np.c_[np.full(len(v), 2 * K.T(pal) + .5), np.zeros(len(v))]), 8, f'drumorb{i}', False))
 # ------------------------------------------------------------ real lightning: a bright core inside a violet skin of light, jagged, branching, tapering
-K.pal('core', ['#fff6d8', '#ffffff', '#ffffff'], glow=1.); K.pal('tusk', ['#9a8cf0', '#d9d0ff', '#fffbe6'], glow=(.05, .40), rough=.12); K.pal('halo', ['#c9a8ff', '#7d4cf2', '#4a22d0'], glow=.70)
+K.pal('core', ['#fff6d8', '#ffffff', '#ffffff'], glow=1.); K.pal('tusk', ['#9a8cf0', '#d9d0ff', '#fffbe6'], glow=(.05, .40), rough=.12); K.pal('halo', ['#f0e4ff', '#a97cff', '#6a3cf0'], glow=.95)
 def strike(a, c_, bow, amp, r_, seed, br=4, dep=1, tip=(.55, .55)):
     """One stroke from a to c_: [(points, radii)], the first is the stem, then its branches."""
     g = np.random.default_rng(seed); a, c_ = np.asarray(a, float), np.asarray(c_, float); l = np.linalg.norm(c_ - a); n = max(6, int(l / .052)); u = np.linspace(0, 1, n + 1); P = a + (c_ - a) * u[:, None] + np.asarray(bow, float) * (4 * u * (1 - u))[:, None]; D = np.zeros((n + 1, 3))
@@ -188,7 +188,7 @@ def strike(a, c_, bow, amp, r_, seed, br=4, dep=1, tip=(.55, .55)):
     for j in range(br):
         i = int(n * np.clip((j + .7) / (br + .4) + g.uniform(-.05, .05), .08, .92)); t = unit(P[min(n, i + 2)] - P[max(0, i - 2)]); w = g.normal(size=3); w = unit(w - t * (w @ t)); an = np.radians(g.uniform(28, 55)); e_ = P[i] + (t * np.cos(an) + w * np.sin(an)) * l * g.uniform(.15, .36) * (1.1 - .5 * j / br); out += strike(P[i], e_, (0, 0, 0), amp * 1.15, r_ * .55, seed * 31 + j, 2 if dep and np.linalg.norm(e_ - P[i]) > .16 else 0, 0, (1., .08))
     return out
-def lightning(S_, bn, back=None, flat=False, hw=2.2):
+def lightning(S_, bn, back=None, flat=False, hw=5.):
     """Core: a thin tube. Light: four thin blades round it, so that from every side the core has a violet edge."""
     for P, R_ in S_:
         T = unit3(np.gradient(P, axis=0)); n1 = unit3(np.cross(T, V(0, 1, 0) if flat else V(.43, .15, .89))); n2 = np.cross(T, n1); n1, n2 = (n1, n2) if flat else ((n1 + n2) * .7071, (n2 - n1) * .7071); m = len(P); v, f, t = [], [], []; a = np.arange(5) / 5 * 6.2832; v0 = (P[:, None] + R_[:, None, None] * (np.cos(a)[None, :, None] * n1[:, None] + np.sin(a)[None, :, None] * n2[:, None])).reshape(-1, 3)
@@ -197,7 +197,7 @@ def lightning(S_, bn, back=None, flat=False, hw=2.2):
         for d in ((n1, -n1) if flat else (n1, n2, -n1, -n2)):
             v = np.concatenate([P + d * R_[:, None] * .5, P + d * (R_ * hw)[:, None]]); f = np.array([q for i in range(m - 1) for q in ([i, i + 1, m + i], [i + 1, m + i + 1, m + i])]); k = np.r_[np.full(m, .05), np.full(m, .95)]; put(v, f, 'halo', k); put(v + np.cross(d, T)[np.r_[np.arange(m), np.arange(m)]] * 1e-4, f[:, ::-1], 'halo', k)
 for i in range(5):  # from drum to drum. In the middle the stroke crosses the open place above his peaks
-    (p, _, r0), (q, _, r1) = SLOT[i], SLOT[i + 1]; d = unit(q - p); m_ = i == 2; q_ = strike(p + d * r0 * 1.04 + V(0, 0, .03), q - d * r1 * 1.04 + V(0, 0, .03), (0, .10 if m_ else 0, 0), .075 if m_ else .085, .0150 if m_ else .0125, 40 + i, 5 if m_ else 3, 0, (.8, .8)); lightning(q_, f'drumorb{i}'); LIT.append(np.vstack([w for w, _ in q_]))
+    (p, _, r0), (q, _, r1) = SLOT[i], SLOT[i + 1]; d = unit(q - p); m_ = i == 2; q_ = strike(p + d * r0 * 1.04 + V(0, 0, .03), q - d * r1 * 1.04 + V(0, 0, .03), (0, .10 if m_ else 0, 0), .075 if m_ else .085, .0085 if m_ else .0070, 40 + i, 2 if m_ else 1, 0, (.7, .7)); lightning(q_, f'drumorb{i}'); LIT.append(np.vstack([w for w, _ in q_]))
 p_ = K.hit(h(.082, -.156, .10), V(.02, 0, 1.), .6)[0]; K.hard2([p_ + V(-.001, -.030, -.024) * H, p_ + V(.002, .004, -.004) * H, p_ + V(.007, .032, .002) * H, p_ + V(.004, .064, -.008) * H], np.array([.0110, .0126, .0082, .0007]) * H, 'tusk', 'jaw', True, n=6, seg=7)  # two short strong fangs of pale lightning crystal, the gum swells round their roots
 # rain falls out of the flat base of the cloud, thins, and is gone before it reaches the ground
 g_ = np.random.default_rng(6)
@@ -349,7 +349,7 @@ for c, i, sg, sd in (('R', 5, 1, 7), ('R', 5, 1, 8), ('L', 0, -1, 12), ('L', 0, 
     p, ax, r_ = SLOT[i]; D_ = G.at_('chest', p + ax * .08 + V(.0, -r_ * .95, 0)); q = strike(D_, FS[c] + V(.10 * sg, .06, .02), V(.26 * sg, .05, .20), .050, .0100 if sd in (7, 12) else .0046, sd, 2 if sd in (7, 12) else 0); lit(q); lightning(q, f'drumorb{i}', back(f'drumorb{i}'))
 g_ = np.random.default_rng(21)
 for c, cnt in (('R', 7), ('L', 6)):  # sparks run over the ground from his knuckles
-    for j in range(cnt): an = np.radians(np.linspace(-115, 115, cnt)[j] + g_.uniform(-10, 10)); d = V(np.sin(an), 0, np.cos(an)); a = FS[c] * V(1, 0, 1) + d * .13 + V(0, .012, 0); l = g_.uniform(.34, .62); q = strike(a, a + d * l, (0, 0, 0), .085, .0082, 200 + j + 50 * (c == 'L'), 3, 0, (1., .1)); lightning([(np.c_[w[:, 0], np.full(len(w), .012), w[:, 2]], r_) for w, r_ in q], 'perch', None, True, 2.2)
+    for j in range(cnt): an = np.radians(np.linspace(-115, 115, cnt)[j] + g_.uniform(-10, 10)); d = V(np.sin(an), 0, np.cos(an)); a = FS[c] * V(1, 0, 1) + d * .13 + V(0, .012, 0); l = g_.uniform(.34, .62); q = strike(a, a + d * l, (0, 0, 0), .085, .0046, 200 + j + 50 * (c == 'L'), 1, 0, (1., .1)); lightning([(np.c_[w[:, 0], np.full(len(w), .012), w[:, 2]], r_) for w, r_ in q], 'perch', None, True, 4.2)
 LTR, ATR = cKDTree(np.vstack(LIT)), {c: cKDTree(np.vstack(LARM[c])) for c in 'RL'}
 from wonder import wonder
 REST = BASE[~np.isin(np.arange(NP0), GR['core'] + GR['base'])]; CR_ = BASE[np.isin(np.arange(NP0), GR['core'] + GR['base'])]; SLC = cKDTree(np.array([p for p, *_ in SLOT]))
@@ -357,7 +357,7 @@ def belly(A, N, q, P):  # one big calm window: chest and belly are the inside of
     return smooth(.018, .040, owner(REST, P)[:, 1] - owner(CR_, P)[:, 1]) * smooth(1.10, .96, np.linalg.norm((A - V(0, 1.02, .10)) / V(.44, .44, .44), axis=1)), 0, 0.
 def mist(A, N, q, P):  # the three peaks and the rim of the feet thin out into mist
     pk = np.maximum(smooth(2.52, 2.80, A[:, 1]), smooth(2.36, 2.54, A[:, 1]) * (A[:, 0] > .38)); ft = smooth(.12, .27, np.hypot(A[:, 0] - FT[0], A[:, 2] - FT[2])) * (A[:, 1] < .13) * (A[:, 2] < .10); return np.maximum(pk * (A[:, 2] < -.2), ft) * .92 * (SLC.query(P, workers=-1)[0] > .48), 0, 0.
-wonder(K, sky='storm', window=[belly], colors=['#12123f', '#5f55d0', '#ffe45a'], heart=(0, 1.02, .30), ends=[mist, ('wisp', .45)], into='mist', trace='sparks', power=tuple(float(q_) for q_ in KM + V(0, 0, .08)), reach=.45)
+wonder(K, sky='storm', window=[belly], colors=['#12123f', '#5f55d0', '#ffe45a'], heart=(0, 1.02, .30), ends=[mist, ('wisp', .45), ('halo', -.10, 1.)], into='mist', trace='sparks', power=tuple(float(q_) for q_ in KM + V(0, 0, .08)), reach=.45)
 def relax(g, V, rounds=10, keep=('head', 'jaw')):
     """Soft changes from bone to bone, so the big shoulder rolls and does not fold. Face and loose parts stay as they are."""
     import wonder as W; from scipy.sparse import coo_matrix, diags; from scipy.sparse.csgraph import connected_components

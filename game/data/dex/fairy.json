@@ -24,7 +24,7 @@
    "#f0c659"
   ],
   "food": "clover dipped in moon honey",
-  "size": 1.7,
+  "size": 1.2,
   "stats": {
    "hp": 100,
    "atk": 27,
@@ -150,7 +150,7 @@
    "#fff0d6"
   ],
   "food": "nectar from flowers opened that morning",
-  "size": 1.5,
+  "size": 1.8,
   "stats": {
    "hp": 96,
    "atk": 30,
@@ -276,7 +276,7 @@
    "#c9e6ea"
   ],
   "food": "red clover pollen, packed in both pockets",
-  "size": 1.3,
+  "size": 1,
   "stats": {
    "hp": 108,
    "atk": 30,
@@ -402,7 +402,7 @@
    "#8fd0ff"
   ],
   "food": "garden spiders and candied violets",
-  "size": 0.8,
+  "size": 0.7,
   "stats": {
    "hp": 90,
    "atk": 31,
@@ -528,7 +528,7 @@
    "#fff3df"
   ],
   "food": "hazelnuts and warm crumbs",
-  "size": 0.9,
+  "size": 0.7,
   "stats": {
    "hp": 130,
    "atk": 20,
@@ -654,7 +654,7 @@
    "#f4c95d"
   ],
   "food": "mint and meadow flowers",
-  "size": 1.8,
+  "size": 7.5,
   "stats": {
    "hp": 138,
    "atk": 18,
@@ -780,7 +780,7 @@
    "#ffe7b8"
   ],
   "food": "silver herring and sea lettuce",
-  "size": 2.3,
+  "size": 2.8,
   "stats": {
    "hp": 130,
    "atk": 24,
@@ -906,7 +906,7 @@
    "#ffd96b"
   ],
   "food": "rose greenfly, about a hundred a day",
-  "size": 1.0,
+  "size": 0.8,
   "stats": {
    "hp": 100,
    "atk": 23,
@@ -1031,7 +1031,7 @@
    "#35c6e8"
   ],
   "food": "blue sponge and stolen stings",
-  "size": 1.2,
+  "size": 1.1,
   "stats": {
    "hp": 114,
    "atk": 31,
@@ -1158,7 +1158,7 @@
    "#f2a33c"
   ],
   "food": "water lily roots and white bread",
-  "size": 2.1,
+  "size": 4,
   "stats": {
    "hp": 116,
    "atk": 30,
@@ -1284,7 +1284,7 @@
    "#f7a8b8"
   ],
   "food": "fallen apples and beetles",
-  "size": 1.0,
+  "size": 0.8,
   "stats": {
    "hp": 106,
    "atk": 22,
@@ -1410,7 +1410,7 @@
    "#ffd9e6"
   ],
   "food": "bloodworms, served fresh",
-  "size": 1.5,
+  "size": 1.6,
   "stats": {
    "hp": 98,
    "atk": 32,
@@ -1535,7 +1535,7 @@
    "#f3cf6d"
   ],
   "food": "the first dew from a hundred kinds of flower",
-  "size": 5.2,
+  "size": 9,
   "stats": {
    "hp": 160,
    "atk": 44,
@@ -1660,7 +1660,7 @@
    "#6fae7f"
   ],
   "food": "windfall apples and clean rain",
-  "size": 3.2,
+  "size": 3.8,
   "stats": {
    "hp": 195,
    "atk": 36,

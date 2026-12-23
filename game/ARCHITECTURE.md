@@ -92,3 +92,18 @@ World rule: `creatures.hostility` takes a story value `story.unrest` (0..1): it 
 The opening is a real cinematic of about 90 to 120 seconds (skippable), and the ending has its own.
 
 **Stopping programs.** This machine is shared by many builders. Write down the id when you start a program (`cmd & echo $!`) and stop it only with `tools/stop.sh ID`. Never `pkill`, `killall`, or `kill` with a list from a search (`pgrep`, `ps`, `pstree`): on 23 December an empty search result turned into a list of everything and stopped the whole machine.
+
+## Sizes
+
+User, 23 December: creatures must not all be the same size, some super huge, others decently small. The record's `size` is the true longest side at stage 3 in metres: 28 tiny (under 1 m), 41 small (1 to 2), 32 middle (2 to 4), 18 large (4 to 7), 27 huge (7 to 12), 23 giants (12 to 26). Every class has all sorts. `sizeAt(nature, stage)` in `js/creatures/nature.js` is the only place that turns it into metres for a stage: little ones stay little, giants start as young of 3 to 5 m and grow enormously.
+
+- **In the world** a wild creature always has its true size. You see a giant from far away, the ground shakes at its steps, birds fly up, trees and grass bend, small creatures get out of its way. Its home needs room: open land, deep water, high sky. A tiny one hides in grass and can sit on your shoulder.
+- **In a fight** size is felt, not just seen. Giants: slow, long reach, sweeping and stamping attacks with clear warnings, weak points at different heights, you can run between their legs; the arena is at least 2.2 times as wide as the giant is long. Little ones: fast, hard to hit, jump on backs, strike weak points. Stats stay balanced in both directions, size alone never wins.
+- **Worn** you have the creature's true size, and the camera moves back with it. In villages, houses and other narrow places the ring folds a giant down to 3.4 m at most, softly, and lets it grow again outside. The same for companions that walk with you.
+- **In team battles** (`js/arena`) sizes are pulled closer together so that it stays fair, but big stays clearly bigger: 1.3 to 6.5 m.
+- **Models**: giants are seen from close by, so they need finer skin. `tools/pack.mjs` gives 7 m and more 34,000 triangles and 1536 pictures, 12 m and more 42,000 and 2048.
+- **Design** should tell the size without a comparison: giants have small eyes for their body, heavy feet, many small things on them (moss, trees, birds, barnacles, whole houses), fine detail; tiny ones have big eyes, few and simple shapes.
+
+## The shared board
+
+`tools/board.sh` is where everybody building this game tells the others what is happening: `new NAME` at the start of every step, `say NAME "..."` when you start, finish or change something others use, `who` for names and direct addresses. News, not orders.

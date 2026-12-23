@@ -23,7 +23,7 @@
    "#3c2a1c"
   ],
   "food": "Meadow Berries",
-  "size": 2.4,
+  "size": 3.6,
   "stats": {
    "hp": 108,
    "atk": 24,
@@ -148,7 +148,7 @@
    "#3d4f24"
   ],
   "food": "Star Pears",
-  "size": 5.5,
+  "size": 8,
   "stats": {
    "hp": 140,
    "atk": 24,
@@ -274,7 +274,7 @@
    "#234d1f"
   ],
   "food": "Honeycomb",
-  "size": 1.4,
+  "size": 1.1,
   "stats": {
    "hp": 94,
    "atk": 28,
@@ -400,7 +400,7 @@
    "#f4dcb8"
   ],
   "food": "Basket of Wild Figs",
-  "size": 2.2,
+  "size": 2.6,
   "stats": {
    "hp": 122,
    "atk": 23,
@@ -525,7 +525,7 @@
    "#3a1a12"
   ],
   "food": "Night Mushrooms",
-  "size": 1.6,
+  "size": 0.9,
   "stats": {
    "hp": 96,
    "atk": 27,
@@ -651,7 +651,7 @@
    "#24523c"
   ],
   "food": "Forest Salad",
-  "size": 7,
+  "size": 11,
   "stats": {
    "hp": 138,
    "atk": 24,
@@ -777,7 +777,7 @@
    "#fff1c9"
   ],
   "food": "Sun Melon",
-  "size": 1.2,
+  "size": 0.9,
   "stats": {
    "hp": 102,
    "atk": 25,
@@ -903,7 +903,7 @@
    "#ffe28a"
   ],
   "food": "Kelp Rolls",
-  "size": 4.2,
+  "size": 5,
   "stats": {
    "hp": 140,
    "atk": 18,
@@ -1029,7 +1029,7 @@
    "#8a6a3c"
   ],
   "food": "Forest Salad",
-  "size": 2.6,
+  "size": 3,
   "stats": {
    "hp": 124,
    "atk": 27,
@@ -1155,7 +1155,7 @@
    "#d7e86a"
   ],
   "food": "Ember Nuts",
-  "size": 1.5,
+  "size": 0.8,
   "stats": {
    "hp": 94,
    "atk": 27,
@@ -1281,7 +1281,7 @@
    "#33231a"
   ],
   "food": "Red Roots",
-  "size": 1.8,
+  "size": 1.4,
   "stats": {
    "hp": 116,
    "atk": 26,
@@ -1407,7 +1407,7 @@
    "#d99a8f"
   ],
   "food": "Forest Salad",
-  "size": 1.3,
+  "size": 1,
   "stats": {
    "hp": 116,
    "atk": 22,
@@ -1532,7 +1532,7 @@
    "#e9c46a"
   ],
   "food": "Goldgrass Apple",
-  "size": 9,
+  "size": 21,
   "stats": {
    "hp": 210,
    "atk": 40,
@@ -1657,7 +1657,7 @@
    "#fff0a8"
   ],
   "food": "Swamp Pickle",
-  "size": 6.5,
+  "size": 9,
   "stats": {
    "hp": 178,
    "atk": 46,

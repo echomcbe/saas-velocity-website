@@ -197,11 +197,12 @@ export function natureOf(rec) {
   n.lives = rec.lives || (n.P.sea ? 'water' : n.P.alt ? 'air' : 'land'); n.flies = !!n.P.alt && !isFlightless(rec); // penguins fly under water only
    n.swims = n.lives === 'water' || !!n.P.amph; n.walks = !n.P.sea; n.amph = !!n.P.amph || (n.lives === 'water' && !n.P.sea); n.floats = n.swims || (n.plan === 'bird' && /float|fish/.test(n.likes.join())); n.legendary = !!rec.legendary; return (made[rec.id] = n);
 }
-// Real tiny animals are drawn a little larger, so a face can be read and a fight can be followed: 0.8 m becomes 1.56 m, 2.2 m and up stay true.
-export const bodySize = (m) => (m < 2.2 ? 1.2 + m * 0.4545 : m);
-// Animals grow in jumps: young, half grown, grown.
-export const STAGE_SIZE = [0, 0.52, 0.76, 1, 1.16, 1.32];
-export const sizeAt = (n, stage) => n.size * (STAGE_SIZE[stage] || 1);
+// Every creature has its own true size (the record's `size`: longest side at stage 3 in metres), from a wren of 0.7 m to a whale of 26 m. Only the very smallest are drawn a touch larger, so that a face can be read.
+export const bodySize = (m) => (m < 1 ? 0.35 + m * 0.65 : m);
+// Animals grow in jumps: young, half grown, grown, then the two awakened stages. Giants start out small too and grow enormously; little ones stay little.
+const GROW = [[0, 0.6, 0.8, 1, 1.18, 1.35], [0, 0.2, 0.5, 1, 1.1, 1.2]];
+export const stageSize = (size, stage) => { const k = Math.max(0, Math.min(1, (size - 1) / 13)), t = Math.sqrt(k); return GROW[0][stage] === undefined ? 1 : GROW[0][stage] * (1 - t) + GROW[1][stage] * t || 1; };
+export const sizeAt = (n, stage) => n.size * stageSize(n.size, stage);
 
 // What wearing a creature lets the player do. Speeds in metres per second, jump as take-off speed (gravity 22).
 export function bodyPowers(rec, stage = 3) {

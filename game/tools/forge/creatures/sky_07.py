@@ -130,7 +130,7 @@ def eyepaint(x, y):
     S = x.shape; dx, dy = x, y + .04; r = np.hypot(dx, dy) / .94; an = np.arctan2(dy, dx); st = noise3(np.stack([np.cos(an) * 3, np.sin(an) * 3, r * .4], 2).reshape(-1, 3), 5., 3).reshape(S) - .5
     C = ramp(['#7a5236', '#53331f', '#352015', '#22140e', '#160d0a'], np.clip((dy.ravel() + .62) / 1.15 + .16 * st.ravel(), 0, 1)).reshape(*S, 3); C = C * (1 + .7 * st)[..., None]; C = mix(C, hexc('#070508'), smooth(.70, .52, r)); C = mix(C, hexc('#120b10'), smooth(.84, 1., r)); E = C * (.30 * smooth(.60, .72, r) * smooth(1., .84, r) * smooth(.15, -.45, dy))[..., None]
     o, g = alive(C, C * .03 + E, x, y, iris=(0., -.04, .94), pupil=(.60, .60), calm=.3, glow=.35, top=.84, light=(-.24, .20), shadow=1.1, glint=0.); k = .9 * smooth(.17, .08, np.hypot(x + .22, y - .20)); o[..., :3] = mix(o[..., :3], hexc('#fff8ee'), k); g[..., :3] = g[..., :3] + k[..., None] * .5; return o, g
-K.eyerim = -.085; K.eyeball((.098, .016, .050), (.84, .03, .55), 0, .066, 1.28, [(-.84, .0), (-.72, .42), (-.38, .70), (.04, .78), (.44, .68), (.76, .40), (.85, .0), (.74, -.44), (.42, -.74), (0, -.84), (-.42, -.74), (-.74, -.44)], sink=-.006, hollow=(1.10, 1.05, .45), lift=.30, rim=(.0055, .0090), paint=eyepaint)
+K.eyerim = -.085; K.eyeball((.098, .016, .050), (.84, .03, .55), 0, .066, 1.28, [(-.84, .0), (-.72, .42), (-.38, .70), (.04, .78), (.44, .68), (.76, .40), (.85, .0), (.74, -.44), (.42, -.74), (0, -.84), (-.42, -.74), (-.74, -.44)], sink=-.016, hollow=(1.35, 1.25, .62), lift=.30, rim=(.0055, .0090), paint=eyepaint)
 b.cap('head', h(.046, .078, .092), h(.104, .080, .000), .011 * H, .010 * H, .06 * H)      # the brow, a captain's cap drawn down over the eye
 for q, s_ in ((-1, 'L'), (1, 'R')): m = V(q, 1, 1); B('wa' + s_, 'chest', SH * m); B('wb' + s_, 'wa' + s_, EL * m); B('wc' + s_, 'wb' + s_, WR * m)
 b.slab('waR', SH - X_ * .06, V(.48, .521, .125), .066, .040, Y_, .60, .06); b.slab('waR', V(.48, .521, .125), EL, .040, .028, Y_, .60, .04); b.slab('wbR', EL, WR, .028, .020, Y_, .60, .03); b.slab('wcR', WR, V(2.15, .5, .01), .020, .007, Y_, .60, .02)
@@ -161,8 +161,8 @@ for i in range(len(Q)):
     bk = 0
     pn = 'face' if z > .47 else 'coat'; bk = p[1] > .475
     bone = 'waR' if p[0] > .20 else 'head' if z > .47 else 'neck' if z > .345 else 'chest' if z > .07 else 'spine' if z > -.11 else 'hips' if z > -.31 else 'tail0' if z > -.46 else 'tail1'
-    K.hug(p, f, n, L_ * g_.uniform(.92, 1.12), L_ * lerp(.205, .27, face), pn, bone, 'cov' if face > .5 else 'petal', .0016, lerp(.0040 if bk else .0012, .0010, face), lerp(.07 if bk else .025, .03, face), m=5 if face > .5 else 6, nx=3); cnt += 1
-    if face > .5: G_, O__, t_, *R_ = K.hugs[-1]; K.hugs[-1] = (G_, np.stack([.0010 + .0058 * float(smooth(1.4, .7, e0)) + .0014 * t_ + .0009 * (1 - x_ * x_) - .0022 * (1 - smooth(0, .25, t_)) for x_ in R_[0]]), t_, *R_)
+    K.hug(p, f, n, L_ * g_.uniform(.92, 1.12), L_ * lerp(.205 if bk else .25, .30, face), pn, bone, 'cov' if face > .5 else 'petal', .0016, lerp(.0040 if bk else .0006, .0008, face), lerp(.07 if bk else .008, .01, face), m=5 if face > .5 else 6, nx=3); cnt += 1
+    if face > .5: G_, O__, t_, *R_ = K.hugs[-1]; K.hugs[-1] = (G_, np.stack([.0010 + .0020 * float(smooth(1.0, .4, e0)) + .0007 * t_ + .0009 * (1 - x_ * x_) - .0022 * (1 - smooth(0, .25, t_)) for x_ in R_[0]]), t_, *R_)
 print('coat feathers', cnt)
 # ---- the wings: four times the body. LEAD is the front edge, every flight feather hangs from it at a right angle to its bone
 RND = pch([0, .08, .45, .84, .94, .985, 1.], [.5, .85, 1., .96, .74, .38, .05])
@@ -196,7 +196,10 @@ B('veil1R', 'wcR', V(2.45, .455, -.36)); B('veil1L', 'wcL', V(-2.45, .455, -.36)
 WIND = K.stream([([V(2.52, .435, -.30), V(2.66, .425, -.72), V(2.70, .445, -1.25), V(2.52, .495, -1.85), V(2.12, .555, -2.35)], V(1, .25, 0), (.03, .10, .17, .22, .24), 'veil1R'), ([V(2.10, .495, -.18), V(2.30, .485, -.60), V(2.32, .505, -1.05), V(2.10, .545, -1.60)], V(1, -.2, 0), (.05, .12, .16, .15), 'veil1R')], strong=1.7, light=.85, lines=12)
 def crownskin(A, N, q, P): h_ = (A - K.hc) / K.H; ln = np.interp(h_[:, 2], [-.22, -.12, -.03, .05, .10, .15], [.092, .070, .062, .060, .062, .066]); return smooth(-.022, .034, h_[:, 1] - ln) * smooth(.40, .46, A[:, 2]), '#54688a', 0.
 def eyeskin(A, N, q, P): return shade(A), '#66758e', 0.
-K.ball = K.ball_; LID = lid_line(K, '#1a2030', .005, .010, .8)
+K.ball = K.ball_; 
+def LID(A, N, q, P):      # a soft dark rim, even all round: it follows the opening as it is seen from the front of the eye, not the edge of the ball deep under the skin
+    D = A - eye['c']; e0 = poly(D @ eye['u'] / eye['z'], D @ eye['v'] / eye['z'], eye['shape']); return .85 * smooth(.26, .06, e0) * (D @ eye['d'] > 0) * (np.linalg.norm(D, axis=1) < 2.2 * eye['z']), '#232b3e', 0.
+
 K.coat('#7d8fa8', '#8496b0', '#f8f8f4', 'feather', .036, under=lambda A, N: np.maximum(smooth(.25, -.25, N[:, 1]), smooth(.36, .48, A[:, 2])), marks=[crownskin, K.m_region('#50658a', (.55, .535, .1), (.45, .06, .25)), K.m_region('#dfa79a', (.100, .110, .02), (.09, .165, .26)), eyeskin, LID], tone=.06, gap=.25); K.headr = .20; K.shade = (.70, .76, .92); K.alive = .05; K.lift = 0.
 K.texw = [(('prim', 'wcov', 'uprim', 'ucov'), 2.0), (('coat', 'web', 'tail', 'face', 'edge', 'uedge'), .6)]
 dk.ready(); dk.extras([WIND])

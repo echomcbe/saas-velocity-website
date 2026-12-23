@@ -80,7 +80,7 @@ export function makeInland(quality, pools = []) {
   const mat = new THREE.ShaderMaterial({
     uniforms: { ...G, uIs: { value: isl } }, side: THREE.DoubleSide, defines: { RT: Math.round(quality.rt * 0.6), NI: isl.length },
     vertexShader: 'attribute vec4 aF; attribute float aK; varying vec3 vW; varying vec4 vF; varying float vK; void main(){ vW=position; vF=aF; vK=aK; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }',
-    fragmentShader: `precision highp float; ${GLSL_COMMON}\nvarying vec3 vW; varying vec4 vF; varying float vK;\n${REFLECT}
+    fragmentShader: `precision highp float; ${GLSL_COMMON}\nvarying vec3 vW; varying vec4 vF; varying float vK; uniform float uSub;\n${REFLECT}
       float N2(vec2 p){ return texture2D(uNoise,p*.09).r+texture2D(uNoise,p*.23).g*.6+texture2D(uNoise,p*.51).a*.3; }
       void main(){ vec3 V=uCam-vW; float dist=length(V); V/=dist; vec2 q=vW.xz,fl=normalize(vF.xy+1e-4)*vF.z; float lod=smoothstep(700.,40.,dist),fall=smoothstep(.05,.9,vF.w); int kd=int(vK+.5);
         float cyc=.45,t0=fract(uTime*cyc),t1=fract(uTime*cyc+.5),wm=abs(t0*2.-1.); vec2 p0=q-fl*t0/cyc*1.3,p1=q-fl*t1/cyc*1.3+7.3; vec2 e=vec2(.4,0.);
@@ -97,7 +97,7 @@ export function makeInland(quality, pools = []) {
         float foam=smoothstep(.62,.80,st+fall*.55+min(vF.z*.03,.12))*(.2+.8*fall)+fall*.35; float bank=smoothstep(.55,.02,dep)*smoothstep(.45,.62,st+.05)*(kd<2?.55:0.); foam=clamp(foam+bank,0.,1.);
         if(vF.w>.35){ float lat=dot(q,normalize(vec2(-vF.y,vF.x))); float str=texture2D(uNoise,vec2(lat*.12+vW.y*.0015,vW.y*.011+uTime*.30)).r*.55+texture2D(uNoise,vec2(lat*.47,vW.y*.03+uTime*.75)).g*.5; float fk=smoothstep(.35,.8,vF.w); c=mix(c,vec3(.10,.26,.32)*light*1.3,fk*.85); foam=mix(foam,.10+.90*smoothstep(.40,.64,str),fk); }
         float ring=length(q-uPlayer.xz); foam=clamp(foam+smoothstep(.5,.0,abs(ring-1.2-fract(uTime*.9)*2.2)-.15)*uPlayer.w*step(abs(uPlayer.y-vW.y),2.)*(1.-fract(uTime*.9))*.6,0.,1.); c=mix(c,vec3(.80,.87,.90)*light*mix(1.5,1.05,fall),foam*smoothstep(3000.,600.,dist));
-        if(kd==4) c+=vec3(.25,.30,.5)*uNight*.35; if(uCam.y<vW.y-.02&&!deep&&dist<60.) c=mix(vec3(.02,.14,.15)*light,skyAt(vec3(0.,1.,0.))*.85,smoothstep(.62,.74,abs(dot(n,V))));
+        if(kd==4) c+=vec3(.25,.30,.5)*uNight*.35; if(uSub>.5&&uCam.y<vW.y-.02&&!deep&&vF.w<.3&&dist<60.) c=mix(vec3(.02,.14,.15)*light,skyAt(vec3(0.,1.,0.))*.85,smoothstep(.62,.74,abs(dot(n,V))));
         gl_FragColor=vec4(max(c,0.),1.); }`,
   });
   const group = new THREE.Group(); for (const c of chunks.values()) if (c.i.length) { const m = new THREE.Mesh(geo(c), mat); m.renderOrder = 1; m.matrixAutoUpdate = false; group.add(m); }

@@ -16,6 +16,8 @@ export class Motes {
         float t=uFT*(1.+2.*vS.y)+vS.x*9.; q=mat2(cos(t),-sin(t),sin(t),cos(t))*q; q.x/=.35+.6*abs(sin(t*.7+vS.z*6.)); float r=length(q); a=smoothstep(.26,.10,abs(r-.62))+.25*smoothstep(1.,.2,r);
         #elif SH==2
         float r=length(q); a=smoothstep(1.,.35,r)*.9;
+        #elif SH==3
+        a=smoothstep(.055,.0,abs(q.x+q.y*.085))*smoothstep(1.,.2,abs(q.y))*.6;
         #elif SH==4
         float r=length(q); a=pow(max(0.,1.-r),1.6)*.35;
         #else

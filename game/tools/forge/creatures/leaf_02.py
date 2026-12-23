@@ -93,7 +93,7 @@ def frond(p, d, n, L_, w, bone, mirror=False, bend=-.45, pairs=9, pal='fern'):
 def orchid(p, face, R_, bone, mirror=False, spin=0.):
     """Three narrow sepals, two broad petals, a dark lip and a glowing heart."""
     n = unit(V(*face)); u = np.cross(V(0, 1, 0), n); u = unit(u) if np.linalg.norm(u) > .1 else V(1, 0, 0); w = np.cross(n, u); p = np.asarray(p, float); dr = lambda a: u * np.sin(a + spin) + w * np.cos(a + spin)
-    for a in (0., 2.25, -2.25): K.leaf(p, dr(a) + n * .10, n, R_, R_ * .25, 'petal', bone, 'orchid', -.10, 0., .15, mirror, thick=.003, m=6)
+    for a in (0., 2.25, -2.25): K.leaf(p, dr(a) + n * .10, n, R_, R_ * .25, 'petal', bone, 'orchid', -.10, 0., .15, mirror, thick=.003, m=5)
     for a in (1.18, -1.18): K.leaf(p + n * .06 * R_, dr(a) + n * .16, n, R_ * 1.02, R_ * .46, 'petal', bone, 'broad', .06, 0., .12, mirror, thick=.003, m=6)
     K.leaf(p + n * .10 * R_, dr(pi) + n * .55, n - dr(pi) * .4, R_ * .55, R_ * .24, 'lip', bone, 'broad', -.35, 0., -.3, mirror, thick=.003, m=6); egg(p + n * R_ * .16, V(1, .9, 1) * R_ * .13, 'heart', bone, mirror, n, 5, 7)
 # ------------------------------------------------------------------ the shag: big soft locks, laid on the finished body in rows that fall like rain off a hill
@@ -105,8 +105,8 @@ def lock(p, n, d, L_, w, pal, bone, mir=True, curl=0., sag=.25, lift=.045, prong
         t = np.linspace(0, 1, m); f = unit(d * np.cos(ang) + sd * np.sin(ang)); E = p + sd * off + f * (t * L1)[:, None] + V(0, -1, 0) * (sag * L1 * t ** 2)[:, None] + sd * (curl * L1 * .11 * np.sin(t * 4.4 + ph))[:, None] + n * (L1 * .05 * np.sin(t * 6. + ph))[:, None]
         LK.append((E, np.interp(t, [0, .15, .38, .64, .85, 1], [.55, .92, 1., .78, .42, .015]) * w1, n, pal, bone, mir, lerp(-.010, lift, smooth(0, .85, t)) + top))
     def fine(L1, w1, off, ang, ph): one(L1, w1, off, ang, 5, .022, ph); q = list(LK.pop()); q[3] = {'shagb': 'fine', 'shagm': 'fine', 'shagg': 'shagg', 'shagc': 'shagc'}.get(pal, pal); LK.append(tuple(q))
-    one(L_, w, 0., 0., 7, 0., 0.)
-    if prongs: one(L_ * rr.uniform(.72, 1.05), w * .72, w * .80, rr.uniform(.0, .14), 6, .008, 1.4); one(L_ * rr.uniform(.80, 1.18), w * .52, -w * .78, -rr.uniform(.0, .14), 5, .012, 3.); fine(L_ * rr.uniform(.86, 1.2), w * .24, rr.uniform(-.5, .5) * w, rr.uniform(-.08, .08), 2.)
+    one(L_, w, 0., 0., 6, 0., 0.)
+    if prongs: one(L_ * rr.uniform(.72, 1.05), w * .72, w * .80, rr.uniform(.0, .14), 6, .008, 1.4); one(L_ * rr.uniform(.80, 1.18), w * .52, -w * .78, -rr.uniform(.0, .14), 5, .012, 3.); rr.random() < .55 and fine(L_ * rr.uniform(.86, 1.2), w * .24, rr.uniform(-.5, .5) * w, rr.uniform(-.08, .08), 2.)
 def lay():
     """Pushes every lock out of the body so that it lies on the fur below; what hangs free keeps hanging."""
     A = b.arrays(); n_ = [len(l[0]) for l in LK]; E = np.vstack([l[0] for l in LK]); W = np.concatenate([l[6] for l in LK]); NN = np.vstack([np.tile(l[2], (len(l[0]), 1)) for l in LK]); idx = np.cumsum([0] + n_)
@@ -129,9 +129,12 @@ for i, el in enumerate((-38, -18, 2, 21, 39, 56, 72)):
         if ph > 179 or (el > 60 and ((z < .12 and ph < 95) or ph < 60)) or (el < -10 and ph < 50): continue
         q = np.radians(ph); g = np.radians(el + rr.uniform(-3, 3)); p, n = K.hit(V(0, .84, z), V(np.sin(q) * np.cos(g), np.sin(g), np.cos(q) * np.cos(g)), 1.2)
         if p[0] < .02: continue
-        s_ = (1 - .22 * (ph > 110 or ph < 80)) * np.interp(el, [-34, 6, 44, 72], [.86, 1.12, 1., .8]); lock(p, n, fall(n), .44 * s_ * rr.uniform(.86, 1.14), .056 * rr.uniform(.85, 1.25), tone(p[1]), 'chest' if z > .10 else 'spine' if z > -.40 else 'hips', True, rr.uniform(-1, 1), .22, .050)
+        s_ = (1 - .22 * (ph > 110 or ph < 80)) * np.interp(el, [-34, 6, 44, 72], [.86, 1.12, 1., .8]); lock(p, n, fall(n), .44 * s_ * rr.uniform(.86, 1.14), .056 * rr.uniform(.85, 1.25), tone(p[1]), 'chest' if z > .10 else 'spine' if z > -.40 else 'hips', True, rr.uniform(-1, 1) * (.4 if el > 30 else 1), .22, .050)
 for el in (74, 58, 42, 24, 6, -12):  # the middle of the back, so the two halves never leave a parting
     g = np.radians(el); p, n = K.hit(V(0, .84, -.55), V(0, np.sin(g), -np.cos(g)), 1.2); p[0] = 0; n[0] = 0; lock(p, unit(n), V(0, -1., -.2), .42, .070, tone(p[1]), 'hips' if el < 50 else 'spine', False, 0., .22, .058)
+for x, zs in ((.30, (.22, .36, .48)), (.42, (.08, .22, .36, .50)), (.54, (-.02, .13, .28, .42))):
+    for z in zs:
+        z = z + rr.uniform(-.02, .02); p, n = K.hit(V(x, .95, z), V(.12, 1, 0), 1.); lock(p, n, V(n[0] + .55, -.75, (z - .28) * 1.5), .30 * rr.uniform(.88, 1.12), .052 * rr.uniform(.9, 1.15), 'shagm', 'chest', True, rr.uniform(-.5, .5), .30, .045 - .05 * (x - .3))
 # arms: rings of locks round upper arm and forearm, longest at the back, down to the wrist
 def sleeve(a, c_, ts, angs, L_, w, bone, dn=.8, bk=.2):
     T = unit(c_ - a); u = unit(np.cross(T, V(0, 0, 1.))); u = u if u[0] > 0 else -u; f_ = np.cross(u, T); f_ = f_ if f_[2] > 0 else -f_
@@ -142,10 +145,10 @@ def sleeve(a, c_, ts, angs, L_, w, bone, dn=.8, bk=.2):
             rear = smooth(.2, -.9, np.sin(an)); lock(p, n, T * .55 + V(0, -dn, -bk * rear), L_ * (1 + .45 * rear) * rr.uniform(.88, 1.12), w * rr.uniform(.9, 1.12), tone(p[1] + .06), bone, True, rr.uniform(-1, 1), .22, .038)
 sleeve(E_, W_, (.72, .42, .12), (-120, -78, -36, 6, 48, 90, 132), .20, .036, 'fbR'); sleeve(S_, E_, (.78, .46, .14), (-110, -66, -22, 22, 66, 110), .27, .044, 'faR')
 sleeve(N_, F_, (.45, .05), (-60, -10, 40, 90, 140), .22, .036, 'bbR')
-for o_, q_, bn, L_ in ((W_, V(-.10, 0, 1.), 'fcR', .15), (F_, V(.56, 0, 1.), 'bcR', .11)):
+for o_, q_, bn, L_ in ((W_, V(-.10, 0, 1.), 'fcR', .19), (F_, V(.56, 0, 1.), 'bcR', .15)):
     q_ = unit(q_); s_ = V(q_[2], 0, -q_[0])
-    for i, z in enumerate((.10, .02, -.05)):
-        for x in (-.09, -.03, .03, .09): a = V(o_[0], .10, o_[2]) + q_ * (z + .06) + s_ * (x + .03 * (i % 2) - .015); p, n = K.hit(a, V(0, 1, 0), .4); lock(p, n, q_ + s_ * x * 3 + V(0, -.3, 0), L_ * rr.uniform(.85, 1.15), .024, 'shagb', bn, True, rr.uniform(-1, 1), .15, .016, False)
+    for i, z in enumerate((.055, -.005, -.06)):
+        for x in (-.09, -.03, .03, .09): a = V(o_[0], .10, o_[2]) + q_ * (z + .06) + s_ * (x + .03 * (i % 2) - .015); p, n = K.hit(a, V(0, 1, 0), .4); lock(p, n, q_ + s_ * x * 3 + V(0, -.3, 0), L_ * rr.uniform(.85, 1.15), .027, 'shagb', bn, True, rr.uniform(-1, 1), .15, .012 + .006 * i, i < 2)
 for t, r_ in ((.94, .13), (.70, .24), (.40, .30), (.10, .32)):  # tail
     for k in range(5): a = (k + .5 * (.3 < t < .5)) * .70; o = lerp(TL[0] + V(0, .05, .10), TL[3], t); p, n = K.hit(o, V(np.sin(a), np.cos(a), 0), .5); lock(p, n, V(0, -.35, -1.), r_, .046, tone(p[1]), 'tail1' if t > .3 else 'hips', p[0] > .01, rr.uniform(-1, 1), .1, .03)
 # breast: long bib from the throat; ruff: hair falls round the face like a hood
@@ -156,6 +159,7 @@ for i, (zq, L_, w) in enumerate(((-.16, .30, .050), (-.05, .27, .044), (.045, .2
     for k, an in enumerate(np.linspace(28 + 10 * (i % 2), 168, 9 - i)):
         a = np.radians(an); p, n = K.hit(h(0, -.01, zq), V(np.sin(a), np.cos(a), 0), .4); lock(p, n, (np.sin(a) * .35, -1. , -.45 + .3 * (i == 2)), L_ * (1 + .25 * (an > 120)), w, ('shagm', 'shagc', 'shagc')[i] if an < 150 else 'shagc', 'head', True, rr.uniform(-.8, .8), .2, .028)
 for x, z, l in ((.018, .10, .085), (.06, .10, .12), (.105, .08, .17), (.03, .02, .13), (.09, -.02, .18), (.14, -.03, .22), (.04, -.07, .15), (.10, -.10, .18), (.04, -.15, .17)): p, n = K.hit(h(x, .06, z), V(x * 2.2, 1, .1), .4); lock(p, n, (x * 9, -.25, .75) if z > .05 else (x * 9, -.4, .2), l, .026, 'shagc' if x > .1 else 'shagm', 'head', True, rr.uniform(-.8, .8), .30, .016)
+for k in range(7): a = (k + .5) / 7 * pi; q = V(np.sin(a), 0, np.cos(a)); p, n = K.hit(h(q[0] * .035, .06, -.035 + q[2] * .035), V(q[0] * .3, 1, q[2] * .3), .4); lock(p, n, q + V(0, -.12, 0), .17, .036, 'shagc' if k % 2 else 'shagm', 'head', True, rr.uniform(-.6, .6), .22, .014)
 lay()
 # ------------------------------------------------------------------ the forgotten wreath: moss, small ferns and orchids, slipped down on the brow
 RC, RR, RA = h(0, .245, -.030), .235 * H, unit(V(0, .85, .53)); RU = unit(V(0, 0, 1.) - RA * RA[2]); ringp = lambda a, r=1.: RC + (V(1, 0, 0) * np.sin(a) + RU * np.cos(a)) * RR * r
@@ -165,7 +169,7 @@ for i in range(230):
     a = i / 230 * 2 * pi; o = unit(ringp(a) - RC); q = i * 2.4; n = o * np.cos(q) + RA * np.sin(q); T = np.cross(RA, o) * (1 if i % 2 else 1); its[i % 2].append((ringp(a) + n * .034, T * .8 + n * .55, n, rr.uniform(.055, .085), rr.uniform(.017, .024)))
 flats(its[0], 'crown', 'head'); flats(its[1], 'crownl', 'head')
 for a in (.80, 1.42, 2.4, 3.2, 4.0, 4.9, 5.45): o = unit(ringp(a) - RC); frond(ringp(a) + RA * .03, o * .6 + RA * .8, o * -.3 + RA, .19, .060, 'head', False, -.35, 7)
-for a, s_, tw in ((.52, .100, .2), (.02, .070, -.3), (1.10, .072, .5), (1.70, .056, .1), (4.5, .058, .2), (5.20, .070, -.4), (5.72, .086, .3)): o = unit(ringp(a) - RC); fc = o * .8 + RA * .55; orchid(ringp(a) + unit(fc) * .045, fc, s_, 'head', False, tw)
+for a, s_, tw in ((.52, .088, .2), (.02, .064, -.3), (1.10, .066, .5), (1.70, .056, .1), (4.5, .058, .2), (5.20, .070, -.4), (5.72, .078, .3)): o = unit(ringp(a) - RC); fc = o * .8 + RA * .55; orchid(ringp(a) + unit(fc) * .045, fc, s_, 'head', False, tw)
 # ------------------------------------------------------------------ the meadow
 def ground(x, z):
     p, n = K.hit(V(x, .75, z), V(x * .55, 1., (z + .24) * .35), 1.5); return p, n
@@ -237,4 +241,4 @@ if os.environ.get('COUNT'):
     C_ = Counter()
     for (q, g, sl), mt, bn, mi in K.parts: C_[list(K.pi)[int(np.asarray(sl)[0, 0] // 2)]] += len(g) * (2 if mi else 1)
     print(C_, sum(C_.values()), len(b.p))
-K.save(res=.0092, tris=19000, head_tex=2.4)
+K.save(res=.0092, tris=17500, head_tex=2.4)

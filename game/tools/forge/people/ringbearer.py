@@ -56,7 +56,7 @@ def dress(K, pack=(0,)):
     M = Mix(); M.add(Sc, 'chest'); M.also(sfold); mc = mix(C_(MARI), C_(CORAL), .0)
     def scarfp(P, N, a): n1 = noise3(P, 22., 3); g_ = sfold(P) / .0042; c = mix(np.tile(C_(MARI), (len(P), 1)), np.tile(C_(CORAL), (len(P), 1)), smooth(.35, 1.1, .5 - .5 * g_ + .25 * (n1 - .5)) * .55) * (1 + .16 * (n1 - .5))[:, None]; return c.clip(0, 1), (noise3(P, 300., 2) - .5) * .0004, np.full(len(P), .82)
     def sw(v): t = smooth(1.395, 1.455, v[:, 1])[:, None] * .75; return K.one(len(v), 'chest') * (1 - t) + K.one(len(v), 'neck') * t
-    K.garment(M, scarfp, (-.16, 1.33, -.17), (.16, 1.50, .15), 1900, .0034, 1.1, w=sw)
+    K.garment(M, scarfp, (-.16, 1.33, -.17), (.16, 1.50, .15), 1900, .0034, 1.1, w=sw); K.scarff = K.layers[-1]
     p, n = K.front(.020, 1.394, M, .0085); K.ringclasp(p, unit(n * V(1, .3, 1)), .027, .0058, wt='chest', seg=22); K.scarfc = p
     for i, (sg, L_, w0, w1, bn) in enumerate(((-1, .62, .030, .045, ['scarf0', 'scarf1', 'scarf2']), (1, .46, .028, .041, ['scarf3', 'scarf4', 'scarf5']))):  # over the hoop and down both sides of the pack
         zp = K.packz; C = np.array([V(sg * .045, 1.418, -.100), V(sg * .098, 1.424, zp + .010), V(sg * .150, 1.372, zp - .052)] + [V(sg * (.178 + .010 * np.sin(t * 5 + i)), 1.33 - L_ * t, zp - .068 + .030 * smooth(.1, .9, t) - .014 * np.sin(t * 5)) for t in np.linspace(.12, 1, 4)])
@@ -84,6 +84,7 @@ def packs(K, keep):
     b = K.b; c = V(0, 1.215, -.168 - .118 * (b['dp'] - 1)); W_ = '#a9713b'; Z = V(0, 0, 1)
     # shoulder straps belong to the body
     for sg in (1, -1): K.strap([V(sg * .100, 1.335, -.13), V(sg * .100, 1.392, -.03), V(sg * .112, 1.32, .08), V(sg * .120, 1.21, .12), V(sg * .138, 1.13, .075), V(sg * .140, 1.095, .0), V(sg * .115, 1.09, -.12)], .0150, .0034, K.near, leather('#7a4a2a', wear=.5, trims=((lambda P, N: 0 * P[:, 0], '#000000'),)), 26, .0030, f=lambda P: np.minimum(K.jk(P), 9)); q, n = K.front(sg * .118, 1.262, K.jk, .010); K.ringclasp(q, n, .0135, .0028, wt=K.near, seg=16)
+    for p in K.parts[-4:]: p['f'] = p['f'][K.scarff(p['v'][p['f']].mean(1)) > .0035]  # what runs under the scarf stays under it
     def at(node): K._node = node
     def frame_(node, c, R, r, wd=.0): v = torus(c, Z, R, r, 32, 7); K.swept('cloth', v, 'chest', wood(W_, .5), node=node, tex=1.); [K.swept('cloth', torus(c + V(np.sin(a), np.cos(a), 0) * R, V(np.cos(a), -np.sin(a), 0), r * 1.35, r * .42, 12, 6, flat=2.6), 'chest', leather('#5a3219'), node=node, tex=.9) for a in np.radians([45, 135, 225, 315])]
     if 0 in keep:

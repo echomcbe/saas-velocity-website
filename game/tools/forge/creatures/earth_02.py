@@ -167,38 +167,42 @@ def ballpaint(P, N):
     A = abx(P); d = unit3(A - CL); _, i, e = cracks(d * .30, .165, 12, .10); c, h_ = stonecol(A, N, BRI, 15); c = c * (.82 + .32 * i)[:, None] * lerp(.34, 1., smooth(.03, .20, e))[:, None]; c = mix(c, BRI[3], smooth(.45, .9, e) * smooth(.4, .7, noise3(A, 14., 2)) * .35); return c, h_, np.full(len(P), .70), c * 0
 K.solid(ringsdf, CL - V(0, .50, .50), CL + V(.24, .50, .50), 'tail4', ringpaint, 5200, 28.); K.solid(ballsdf, CL - V(0, .37, .37), CL + V(.44, .37, .37), 'tail4', ballpaint, 4200, 28.)
 # ================================================================ skull roof, eyelids, beak, cheek horns
-def roof(P): q = hq(P); return np.maximum(poly(q[:, 2], q[:, 0], [(-.32, -.1), (-.32, .30), (-.12, .335), (.06, .285), (.20, .200), (.32, .128), (.44, .074), (.515, .045), (.525, -.1)]), (.045 - .24 * np.clip(q[:, 2] - .1, 0, 1) - q[:, 1])) * H
-def roofcell(P): q = hq(P); k = lerp(1., 1.7, smooth(.10, .50, q[:, 2])); return cracks(np.c_[q[:, 0] * k, q[:, 1] * .5, q[:, 2] * lerp(1., 1.25, smooth(.1, .5, q[:, 2]))], .125, 33, .10)
-def roofreg(P): _, _, e = roofcell(P); return smax(.0045 - .060 * e, roof(P), .030)
-def roofpaint(P, N): A = abx(P); _, i, e = roofcell(P); m = ((i > .74) | (np.abs(P[:, 0]) < .035 * H))[:, None]; c1, h1 = stonecol(A, N, OCH, 5); c2, _ = stonecol(A, N, BRI, 7); c = np.where(m, c2, c1) * (.86 + .28 * i)[:, None] * lerp(.45, 1., smooth(.16, .42, e))[:, None]; return c, h1, np.full(len(P), .72), c * 0
-K.slabon(roofreg, lambda P: .016 + .012 * roofcell(P)[1] + .014 * smooth(.1, .7, roofcell(P)[2]) + .008 * facet(abx(P), 14., 35), 'head', ((0, h(0, -.14, 0)[1], h(0, 0, -.32)[2]), (.34, h(0, .32, 0)[1], h(0, 0, .56)[2])), roofpaint, 5600, round_=.012, ang=30.)
+MS = [(0, .455, 0), (0, .325, 1), (0, .165, 0), (0, -.020, 1), (0, -.205, 0), (0, -.375, 1), (.095, .395, 0), (.125, .250, 0), (.150, .075, 0), (.160, -.110, 0), (.170, -.290, 0), (.285, .020, 0), (.300, -.120, 1), (.310, -.270, 0)]   # the mask: x, z, brick?
+MQ = np.array([(q[0] * m, q[1]) for q in MS for m in ((1, -1) if q[0] else (1,))]); MB = np.array([q[2] for q in MS for m in ((1, -1) if q[0] else (1,))], bool)
+def roof(P): q = hq(P); return smax(.175 - np.linalg.norm((q - V(.262, .020, .190)) * V(1, 1, .92), axis=1), np.maximum(poly(q[:, 2], q[:, 0], [(-.32, -.1), (-.32, .30), (-.12, .335), (.06, .290), (.20, .205), (.32, .150), (.43, .098), (.490, .050), (.500, -.1)]), (.030 - .27 * np.clip(q[:, 2] - .1, 0, 1) - q[:, 1])), .02) * H
+def roofcell(P):
+    """Nearest stone of the mask and the distance to its joint."""
+    q = hq(P)[:, [0, 2]]; D = np.linalg.norm(q[:, None] - MQ[None], axis=2); o = np.argsort(D, 1)[:, :3]; a = np.take_along_axis(D, o, 1); i = o[:, 0]; e = [(a[:, k] ** 2 - a[:, 0] ** 2) / (2 * np.linalg.norm(MQ[o[:, k]] - MQ[i], axis=1)) for k in (1, 2)]; return i, -smax(-e[0], -e[1], .020)
+def roofreg(P): return smax((.0055 - roofcell(P)[1]) * H, roof(P), .022)
+def roofpaint(P, N): A = abx(P); i, e = roofcell(P); m = MB[i][:, None]; c1, h1 = stonecol(A, N, OCH, 5); c2, _ = stonecol(A, N, BRI, 7); v = hash1(i * 1.7 + 3.1) if 0 else ((i * 7919) % 13) / 13.; c = np.where(m, c2, c1) * (.88 + .22 * v)[:, None]; c = mix(c, np.where(m, BRI[3], OCH[3]), smooth(.020, .010, e) * .35) * lerp(.42, 1., smooth(.003, .010, e))[:, None]; return c, h1, np.full(len(P), .72), c * 0
+K.slabon(roofreg, lambda P: lerp(1., .62, smooth(.22, .48, hq(P)[:, 2])) * (.017 + .015 * smooth(.0, .055, roofcell(P)[1])) + .009 * facet(abx(P), 13., 35), 'head', ((0, h(0, -.14, 0)[1], h(0, 0, -.32)[2]), (.34, h(0, .32, 0)[1], h(0, 0, .56)[2])), roofpaint, 6400, round_=.012, ang=30.)
 def rbox(x, y, a, c, r): qx, qy = np.abs(x) - a + r, np.abs(y) - c + r; return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
-def lidreg(P): D = K.dec[0]; v = abx(P) - D['o']; x, y = (v @ D['u']) / D['z'], (v @ D['v']) / D['z']; return np.maximum(smax(rbox(x - .10 + .16 * y, y - .80, 1.36, .56, .34), .22 - .10 * x * x - y, .16), np.abs(v @ D['d']) / .14 - 1) * D['z']
+def lidreg(P): D = K.dec[0]; v = abx(P) - D['o']; x, y = (v @ D['u']) / D['z'], (v @ D['v']) / D['z']; return np.maximum(smax(rbox(x - .10 + .16 * y, y - .74, 1.34, .52, .34), .17 - .10 * x * x - y, .16), np.abs(v @ D['d']) / .14 - 1) * D['z']
 def lidpaint(P, N): A = abx(P); c, h_ = stonecol(A, N, BRI, 7); d = lidreg(P); c = mix(c, BRI[3], smooth(-.012, -.003, d) * .35) * (1 - .40 * smooth(.0035, .0012, np.abs(d + .020)))[:, None]; return c, h_, np.full(len(P), .72), c * 0
 K.slabon(lidreg, lambda P: .017 + .012 * facet(abx(P), 11., 37) - .004 * smooth(.006, .002, np.abs(lidreg(P) + .020)), 'head', (h(.08, -.04, .0), h(.42, .24, .42)), lidpaint, 1700, mirror=True, round_=.014, ang=30.)
 def scutes(items, bone, tris, th=.016):
     """A few small tiles set in the skin. items: (origin, ray, flow, half width, half length, brick?)"""
     Q = []
     for o, d, fl, a, c, m in items: p, n = K.hit(V(*o), V(*d), .8); f_ = unit(V(*fl) - n * np.dot(V(*fl), n)); Q.append((p, n, f_, np.cross(n, f_), a, c, m))
-    D_ = lambda P: np.stack([np.maximum(rbox((abx(P) - p) @ s_, (abx(P) - p) @ f_, a, c, .55 * min(a, c)), np.abs((abx(P) - p) @ n) - .06) for p, n, f_, s_, a, c, m in Q], 1)
+    D_ = lambda P: np.stack([np.maximum(rbox((abx(P) - p) @ s_, (abx(P) - p) @ f_, a, c, .55 * min(a, c)), np.abs((abx(P) - p) @ n) - .09) for p, n, f_, s_, a, c, m in Q], 1)
     def paint(P, N): A = abx(P); d = D_(P); j = d.argmin(1); d = d.min(1); c1, h_ = stonecol(A, N, OCH, 5); c2, _ = stonecol(A, N, BRI, 7); m = np.array([q[6] for q in Q], bool)[j][:, None]; c = np.where(m, c2, c1); c = mix(c, np.where(m, BRI[3], OCH[3]), smooth(-.009, -.003, d) * .30) * lerp(.40, 1., smooth(.003, -.006, d))[:, None]; return c, h_, np.full(len(P), .72), c * 0
     P0 = np.array([q[0] for q in Q]); r = max(max(q[4], q[5]) for q in Q) * 1.5 + .05; K.slabon(lambda P: D_(P).min(1), lambda P: th + .010 * facet(abx(P), 12., 51), bone, (np.maximum(P0.min(0) - r, [0, 0, -9]), P0.max(0) + r), paint, tris, mirror=True, round_=.014, ang=30.)
-scutes([(lerp(F_[1], F_[2], t) + V(-.05, 0, 0), (1, .1, .30), (0, -1, .2), a, a * .92, m) for t, a, m in ((.0, .072, 0), (.70, .056, 1), (1.24, .040, 0))], 'fbR', 900)
-scutes([(lerp(R_[0], R_[1], t) + V(-.05, 0, .02), (1, .1, .05), (0, -1, .5), a, a * .92, m) for t, a, m in ((.50, .084, 0), (1.06, .070, 1))], 'baR', 900)
-scutes([(lerp(R_[1], R_[2], t) + V(-.05, 0, -.02), (1, .1, .05), (0, -1, -.4), a, a * .92, m) for t, a, m in ((.56, .054, 0), (1.08, .042, 0))], 'bbR', 700)
+scutes([(lerp(F_[1], F_[2], t) + V(-.05, 0, 0), (1, .1, .42), (0, -1, .1), a, a * .56, m) for t, a, m in ((-.12, .118, 0), (.60, .104, 1), (1.22, .090, 0))], 'fbR', 900)
+scutes([(lerp(R_[0], R_[1], t) + V(-.05, 0, .02), (1, .1, .05), (0, -1, .5), a, a * .56, m) for t, a, m in ((.42, .135, 0), (1.04, .120, 1))], 'baR', 900)
+scutes([(lerp(R_[1], R_[2], t) + V(-.05, 0, -.02), (1, .1, .05), (0, -1, -.4), a, a * .56, m) for t, a, m in ((.52, .100, 0), (1.12, .086, 1))], 'bbR', 700)
 def bk(P): q = hq(P); return q[:, 2] - .430 - 1.6 * np.clip(q[:, 1] + .098 - .040 * np.exp(-(q[:, 0] / .035) ** 2), 0, 1) + .12 * q[:, 0]     # how far in front of the root of the sheath; a tongue of horn runs up the middle
-def beakpaint(P, N): A = abx(P); q = hq(P); t = smooth(-.005, .150, bk(P)); f = noise3(np.c_[np.arctan2(A[:, 0], .3) * 1.4, A[:, 1] * .25, A[:, 1] * 0], 22., 3) - .5; c = ramp(['#7d6040', '#c0a578', '#dfcca0', '#d3ba8c', '#a98a5e', '#5a4030'], np.clip(t + .22 * f, 0, 1)); g = .5 + .5 * np.sin(bk(P) * 190 + 5 * f); return c * (1 - .16 * g + .3 * f)[:, None], .0022 * f - .0012 * g, np.full(len(P), .50), c * 0
+def beakpaint(P, N): A = abx(P); q = hq(P); t = smooth(-.005, .150, bk(P)); f = noise3(np.c_[np.arctan2(A[:, 0], .3) * 1.4, A[:, 1] * .25, A[:, 1] * 0], 22., 3) - .5; c = ramp(['#4a3526', '#6a5038', '#94764e', '#bfa271', '#dccb9e', '#c9b081'], np.clip(t + .22 * f, 0, 1)); g = .5 + .5 * np.sin(bk(P) * 190 + 5 * f); return c * (1 - .16 * g + .3 * f)[:, None], .0022 * f - .0012 * g, np.full(len(P), .50), c * 0
 K.slabon(lambda P: np.maximum(-bk(P), (K.my(P) - P[:, 1]) / H - .010 - .020 * np.exp(-(hq(P)[:, 0] / .040) ** 2) * smooth(.46, .53, hq(P)[:, 2])) * H, lambda P: .006 + .010 * smooth(.0, .06, bk(P)), 'head', ((0, h(0, -.22, 0)[1], h(0, 0, .40)[2]), (.24, h(0, .08, 0)[1], h(0, 0, .72)[2])), beakpaint, 1600, round_=.008, ang=34.)
 K.slabon(lambda P: np.maximum(-bk(P) + .015, (P[:, 1] - K.my(P)) / H + .010) * H, lambda P: .004 + .008 * smooth(.0, .06, bk(P)), 'jaw', ((0, h(0, -.30, 0)[1], h(0, 0, .40)[2]), (.24, h(0, -.08, 0)[1], h(0, 0, .72)[2])), beakpaint, 1000, round_=.008, ang=34.)
 for o, d, L_, w in (((.10, .020, -.19), (.86, .26, -.50), .230, .088), ((.10, -.085, -.02), (.90, -.34, -.30), .165, .070)): p, n = K.hit(h(*o), V(*d) * V(1, .3, .6), .6); merlon(p, d, L_ * H, w * H, w * .72 * H, 'head', bend=.20)
-K.pal('nail', ['#33241a', '#6b5238', '#a88c62'], rough=.55)
-for bone, q, a, w in NAILS: K.ball(q - V(np.sin(a), 0, np.cos(a)) * .010, .053 * w, 'nail', bone, sq=(1.05, .80, .62), R=rot(-20, np.degrees(a)))
+K.pal('nail', ['#241812', '#46352a', '#80684c'], rough=.55)
+for bone, q, a, w in NAILS: K.ball(q + V(np.sin(a), 0, np.cos(a)) * .006 - V(0, .006, 0), .056 * w, 'nail', bone, sq=(1.08, .86, .66), R=rot(-20, np.degrees(a)))
 # ================================================================ hide: warm sand-brown, pale underneath, dusty feet
 K.coat('#6b4a33', '#7a5639', '#c4a06c', 'plain', .050, 1., tone=.30, rough=.78, mouthc='#2c1618', marks=[K.m_below('#a07c50', .30, .16, .0), K.m_below('#6a4c32', .07, .05, .0), K.m_head('#4a3024', (.25, .03, .20), (.13, .12, .17), .5)])
 # ================================================================ pose: it has stopped, turned its head to look at you, and lifted the tail
 def step(J, dz, dy=0., toe=0.):
     R = lambda p, d: V(0, d[1] * np.cos(p) - d[2] * np.sin(p), d[1] * np.sin(p) + d[2] * np.cos(p)); D = [J[i + 1] - J[i] for i in range(3)]; goal = J[3] - J[0] + V(0, dy, dz); fn = lambda q: np.r_[(R(q[0], D[0]) + R(q[0] + q[1], D[1]) + R(toe, D[2]) - goal)[1:] * 20, q * .02]; a, c = least_squares(fn, [0., .05]).x; return [a, 0, 0], [c, 0, 0], [toe - a - c, 0, 0]
-P_ = dict(chest=[0, .04, 0], neck=[-.02, .07, 0], head=[.03, .30, .03], tail0=[.30, -.10, 0], tail1=[.30, -.18, 0], tail2=[.20, -.24, 0], tail3=[.05, -.26, 0], tail4=[-.10, -.16, .30])
+P_ = dict(chest=[0, .04, 0], neck=[-.04, -.03, 0], head=[.04, -.02, -.03], tail0=[.30, -.10, 0], tail1=[.30, -.18, 0], tail2=[.20, -.24, 0], tail3=[.05, -.26, 0], tail4=[-.10, -.16, .30])
 for n, J, dz, dy, toe in (('fR', F_, .10, 0., 0.), ('fL', F_, -.08, 0., 0.), ('bR', R_, -.09, 0., 0.), ('bL', R_, .09, 0., 0.)):
     for q, r in zip('abc', step(J, dz, dy, toe)): P_[n[0] + q + n[1]] = r
 K.pose = P_

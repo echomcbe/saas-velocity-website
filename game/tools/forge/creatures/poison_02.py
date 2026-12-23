@@ -17,7 +17,7 @@ ZS = [-.60, -.50, -.36, -.18, .02, .20, .40, .56]; WZ = PchipInterpolator(ZS, [.
 for z0, z1, bn in ((.42, .20, 'chest'), (.20, 0., 'chest'), (0., -.20, 'spine'), (-.20, -.38, 'hips'), (-.38, -.55, 'hips')): K.b.slab(bn, V(0, .272, z0), V(0, .272, z1), WZ(z0) * .93, WZ(z1) * .93, V(0, 1, 0), .44, .05)
 # ------------------------------------------------------------------ head: the face under the brow of the carapace
 e, c = K._e, K._c
-e('head', (0, -.03, .02), (.40, .17, .30), .06); e('head', (.17, -.030, .20), (.205, .128, .135), .06); e('head', (0, -.025, .250), (.080, .100, .105), .05); e('head', (.30, -.10, .13), (.13, .10, .14), .05)
+e('head', (0, -.03, .02), (.40, .17, .30), .06); e('head', (.17, -.030, .20), (.205, .128, .135), .06); e('head', (0, -.025, .250), (.080, .100, .105), .05); e('head', (.225, .055, .10), (.135, .078, .145), .05); e('head', (.30, -.10, .13), (.13, .10, .14), .05)
 c('jaw', (.085, -.115, .26), (.078, -.150, .385), .088, .070, .02); e('jaw', (.078, -.158, .395), (.064, .060, .060), .02)
 EYES['glass'] = [(-1.12, -.30), (-.60, .0), (.0, .17), (.62, .24), (1.24, .34), (.98, .02), (.46, -.27), (-.15, -.40), (-.74, -.42)]
 K.look('glass', at=(.205, .006, .33), look=(.46, .06, .88), size=.118, top='#5fae00', low='#f2ff5c', glow=.75, slit=.21, tall=.84, tilt=7, lid=0, iris=(.02, -.09, .56), pupil='#120a1c', lash='#0e0818')
@@ -79,6 +79,8 @@ def cr_fin(q): fing(q, CRM, (.044, .042, .032, .005), .92)
 def cu_palm(q): q.ell('x', V(1.0, 0, .100), V(.066, .056, .120), .04); q.cap('x', V(1, 0, -.012), V(1, 0, .05), .038, .046, .04); fing(q, CUF, (.036, .031, .022, .003), .78, .04)
 def cu_fin(q): fing(q, CUM, (.030, .029, .020, .003), .78)
 RC, RU = frame((-.16, .74, .62), (1, .16, .06)), frame((-.62, .46, .64), (.35, .90, -.10)); oR, oL = AR[2], AR[2] * V(-1, 1, 1)
+# the cutter is built folded up, so the game reads it as an arm, and the pose opens it out to the side
+d0, d1 = unit(V(-.20, .86, .47)), RU[:, 2]; w = np.cross(d0, d1); WX = np.array([[0, -w[2], w[1]], [w[2], 0, -w[0]], [-w[1], w[0], 0]]); RO = np.eye(3) + WX + WX @ WX / (1 + d0 @ d1); RU = RO.T @ RU; OPEN = [float(np.arctan2(RO[2, 1], RO[2, 2])), float(-np.arcsin(RO[2, 0])), float(np.arctan2(RO[1, 0], RO[0, 0]))]
 for s_, o, R, m in (('R', oR, RC, CRM[0]), ('L', oL, RU, CUM[0])): B('fd' + s_, 'fc' + s_, o + R @ V(*m) * CS)
 chela(cr_palm, oR, RC, 'fcR', 'crP', tris=4600); chela(cr_fin, oR, RC, 'fdR', 'crF', tris=2300); chela(cu_palm, oL, RU, 'fcL', 'cuP', tris=4000); chela(cu_fin, oL, RU, 'fdL', 'cuF', tris=2300)
 def saw(pts, rr, o, R, bone, sg, n, L_, w, rake, blunt):
@@ -209,5 +211,5 @@ def _eyes(iris, one, S=512):  # the eye always lies on top of the face, never cu
     for _ in range(3): f_ = field(A, v); v = v + p['n'] * np.clip(.0035 - f_, 0, .02)[:, None]
     p['v'] = v; return p
 K._eyes = _eyes
-K.pose = dict(chest=[-.04, .05, 0], head=[.03, .10, 0], tail0=[0, -.32, 0], tail1=[0, -.24, 0], tail2=[0, -.16, 0], tail3=[0, -.10, 0], faR=[-.04, .16, 0], faL=[.02, -.06, 0], l0aR=[0, -.10, 0], l1aL=[0, .08, 0], l2aR=[0, -.06, 0])
+K.pose = dict(chest=[-.04, .05, 0], head=[.03, .10, 0], tail0=[0, -.32, 0], tail1=[0, -.24, 0], tail2=[0, -.16, 0], tail3=[0, -.10, 0], faR=[-.04, .16, 0], faL=[.02, -.06, 0], fcL=OPEN, l0aR=[0, -.10, 0], l1aL=[0, .08, 0], l2aR=[0, -.06, 0])
 K.save(res=.0068, tris=52000, head_tex=1.6)

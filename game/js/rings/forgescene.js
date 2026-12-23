@@ -76,7 +76,7 @@ const airy = (mode, time, noise, seed = 0) => new THREE.ShaderMaterial({ transpa
     void main(){
     #if MODE==0
       float px=u.x*2.-1., y=u.y/max(.08,uK); vec3 q=vec3(px*.95+uS,u.y*.55-uT*.62,uS*.7+uT*.06); float n=texture(uN,q).r-.5, m=texture(uN,q*2.4+vec3(0.,-uT*.5,0.)).r-.5; float t=n*2.1+m*1.0;
-      float x=abs(px+n*.4*y); float f=.46*smoothstep(1.,.35,x+.45*y)+.1-y*.62+t*(.2+1.05*y); float a=smoothstep(.02,.13,f)*smoothstep(1.3,.85,y)*smoothstep(1.,.86,abs(px)); float c1=smoothstep(.16,.5,f), c2=smoothstep(.5,1.0,f+.12*(1.-y));
+      float x=abs(px+n*.4*y); float f=.46*smoothstep(1.,.35,x+.45*y)+.1-y*.62+t*(.2+1.05*y); float a=smoothstep(.02,.13,f)*smoothstep(1.3,.85,y)*smoothstep(1.,.86,abs(px))*smoothstep(1.,.74,u.y); float c1=smoothstep(.16,.5,f), c2=smoothstep(.5,1.0,f+.12*(1.-y));
       vec3 c=mix(vec3(1.5,.17,.02),vec3(2.3,.72,.09),c1); c=mix(c,vec3(2.7,1.75,.62),c2); a*=.86; gl_FragColor=vec4(c*a*.8,a*.42);
     #elif MODE==1
       vec2 p=u*2.-1.; float d=length(p), a=atan(p.y,p.x)+uT*uS; vec3 q=vec3(cos(a)*.8,sin(a)*.8,uT*.035); float n=texture(uN,q).r*.62+texture(uN,q*2.6+vec3(0.,0.,uT*.05)).r*.38; float b=smoothstep(.44,.74,n), s=smoothstep(1.,.1,d); gl_FragColor=vec4((uC*(b*s*s*.95+exp(-d*d*9.)*.6)+vec3(1.,.9,.7)*exp(-d*d*26.)*.25)*uK,0.);

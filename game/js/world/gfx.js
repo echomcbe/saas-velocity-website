@@ -10,7 +10,7 @@ export const G = {
   uHeight: { value: null }, uHeightN: { value: 2048 }, uField: { value: null }, uNrm: { value: null }, uCtrl1: { value: null }, uCtrl2: { value: null }, uId: { value: null }, uNoise: { value: null },
   uPalA: { value: null }, uPalB: { value: null }, uPalR: { value: null }, uTex: { value: null },
   uShade: { value: null }, uSkyMap: { value: null }, uIsles: { value: [] },
-  uFog: { value: new THREE.Vector4(1, 1, 0, 0) }, uFogTint: { value: new THREE.Color(1, 1, 1) }, uWet: { value: 0 }, uSnowfall: { value: 0 }, uCave: { value: 0 }, uFlash: { value: 0 },
+  uFog: { value: new THREE.Vector4(1, 1, 0, 0) }, uFogTint: { value: new THREE.Color(1, 1, 1) }, uWet: { value: 0 }, uSnowfall: { value: 0 }, uCave: { value: 0 }, uSub: { value: 0 }, uVeil: { value: new THREE.Vector4(1, 1, 1, 0) }, uFlash: { value: 0 },
 };
 // Values the shared light chunk needs, packed in a plain array so that every material of the whole game sees the same live copy.
 export const SHARED = new Float32Array(12); // sun direction xyz, on | cover, night, time, world size | cave, -, -, -

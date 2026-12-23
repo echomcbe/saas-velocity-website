@@ -46,8 +46,8 @@ class Glacier(Beast):
         if k == 'snow':
             b = noise3(P, 9., 3); c = mix(SNOWB * np.ones((n, 3)), SNOW, smooth(-.35, .45, N[:, 1] + .5 * (b - .5))); m = moraine(P); c = mix(c, X_('#4b4a58'), m * .88); return c, .004 * (b - .5) + .003 * m * noise3(P, 90., 2), np.full(n, .8), 0 * c
         if k == 'tusk':
-            C = TK[0] if P[:, 0].mean() * 0 == 0 else TK[0]; up = N[:, 1]; ln = noise3(np.c_[x * 7, t * 2.2, P[:, 0] * 0], 1., 3); f = N @ unit(V(.45, .65, .60)); c = ramp(['#c3e0f1', '#74b6e4', '#3f93d6', '#2a7fcb', '#4fb0e6', '#a8e2f8', '#eefbff'], t); c = c * (1 + .34 * f + .34 * (ln - .5))[:, None]
-            cr = np.abs(noise3(P, 7., 3) - .5); c = mix(c, X_('#e8f8ff'), smooth(.022, .004, cr) * .62 * smooth(.08, .2, t)); yr = .5 + .5 * np.cos(t * 6.283 * 30); c = c * (1 - .17 * yr * smooth(.9, .5, t))[:, None]; sn = .82 * smooth(.64, .90, up + .30 * (noise3(P, 12., 2) - .5)) * smooth(.10, .20, t) * smooth(.90, .76, t); c = mix(c, SNOW, sn); return c, .006 * sn - .0022 * yr, .20 + .6 * sn, c * (.10 * (1 - sn) * smooth(.05, .3, t))[:, None]
+            C = TK[0] if P[:, 0].mean() * 0 == 0 else TK[0]; up = N[:, 1]; ln = noise3(np.c_[x * 7, t * 2.2, P[:, 0] * 0], 1., 3); f = N @ unit(V(.45, .65, .60)); c = ramp(['#c3e0f1', '#74b6e4', '#3f93d6', '#2a7fcb', '#4fb0e6', '#a8e2f8', '#eefbff'], t); gr = noise3(np.c_[x * 34, t * 1.6, P[:, 0] * 0 + 5], 1., 2) - .5; c = c * (1 + .34 * f + .50 * (ln - .5) + .55 * gr)[:, None]
+            W_ = P + .03 * (noise3(P, 9., 2) - .5)[:, None]; cr, r2, _ = cracks(W_, .17, 7, .5, .035); cr = cr * smooth(.42, .62, noise3(P, 5., 2)) * smooth(.06, .16, t); c = c * (1 + .22 * (r2 - .5))[:, None]; c = mix(c, X_('#e4f7ff'), cr * .75); yr = (.5 + .5 * np.cos(t * 6.283 * 26 + 3. * (ln - .5))) ** 3; c = c * (1 - .17 * yr * smooth(.9, .5, t))[:, None]; sn = .82 * smooth(.64, .90, up + .30 * (noise3(P, 12., 2) - .5)) * smooth(.10, .20, t) * smooth(.90, .76, t); c = mix(c, SNOW, sn); return c, .006 * sn - .0022 * yr, .20 + .6 * sn, c * (.10 * (1 - sn) * smooth(.05, .3, t))[:, None]
         if k == 'rock': b = noise3(P, 40., 3); c = mix(X_('#2f3040'), X_('#6a6672'), smooth(.3, .7, b)) * (1 + .35 * N[:, 1])[:, None]; c = mix(c, SNOW, smooth(.72, .92, N[:, 1] + .3 * (b - .5)) * .8); return c, .002 * b, np.full(n, .85), 0 * c
         return super()._pal(p, t, x, P, N, wob)
     def _skin(s, P, N): return paint(s, P, N)
@@ -98,6 +98,7 @@ lid((0, 1, 2, 3, 4), .34, .0190, .004, .016); lid((0, 7, 6, 5, 4), -.30, .0090, 
 K.nline = catmull([V(0, 1.14, .36), NK[0], NK[1], HC], 60); K.bline = catmull([NK[0], V(0, 1.06, .10), V(0, .92, -.45), TAIL[0]], 60)
 # the bed of the glacier: a thick shield of ice that follows the back
 AX = lambda z: V(0, np.interp(z, [-.90, -.5, 0, .3, .55], [.86, .86, .96, 1.08, 1.16]), z); AM = lambda z: np.interp(z, [-.92, -.75, -.3, .25, .50, .62], [30, 58, 72, 76, 62, 30])
+for p0, p1 in (((.070, .100, .200), (.116, .112, .186)), ((.116, .112, .186), (.164, .094, .138)), ((.164, .094, .138), (.200, .052, .078))): b.cap('head', h(*p0), h(*p1), .022, .022, .030)      # bone of the brow, so that the shaggy hair lies on something
 K.freeze()
 # ================= tools
 def add(v, f, tt, xx, pal_, bone, mirror=False): K.parts.append(((np.asarray(v, float), np.asarray(f), np.c_[np.asarray(tt, float) + 2 * K.T(pal_), np.asarray(xx, float)]), 8, bone, mirror))

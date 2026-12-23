@@ -32,11 +32,12 @@ class Dress(Wear):
     def inside(s, d=.004):
         """keep function: throws away faces that lie under what is already... to be called before the outer layer exists."""
         F_ = list(s.layers); return lambda c: np.min([f(c) for f in F_], 0) + d
-    def covered(s, m, d=.006, part=None):
+    def covered(s, m, d=.006, part=None, zone=None):
         """Remove faces of earlier cloth parts that are buried under garment m."""
         for p in (part or [p for p in s.parts if p['mat'] in ('cloth', 'skin')]):
             c = p['v'][p['f']]; q = m(c.reshape(-1, 3)).reshape(-1, 3).max(1); k = q > -d
             if p['mat'] == 'skin' and not k.all(): k = k | (c[:, :, 1].max(1) > 1.36)
+            if zone is not None and p['mat'] == 'cloth' and k.any(): k &= ~((q < .05) & zone(c.mean(1)))  # shirt tails and hips that would show through a coat
             p['f'] = p['f'][k]
             if p['mat'] == 'cloth' and len(p['f']):  # what stays close under the edge is tucked in, so nothing pokes through when the body moves
                 u = np.unique(p['f']); q = m(p['v'][u]); w_ = np.clip(q + .010, 0, .010) * smooth(.006, -.002, q) * smooth(1.22, 1.14, p['v'][u][:, 1]); p['v'][u] -= p['n'][u] * w_[:, None]
@@ -118,7 +119,7 @@ class Dress(Wear):
         if w is not None and P_: T.append((lambda P, N: smooth(P_ + .001, P_ - .0005, np.abs(P[:, 0]) - w(P[:, 1])) * (P[:, 2] > 0) * (P[:, 1] < 1.40), tc, .0012))
         if pockets: x, y, sz = pockets; T += [(lambda P, N: line(np.maximum(np.abs(np.abs(P[:, 0]) - x) - sz, np.abs(P[:, 1] - y) - sz * 1.05), .0015) * (P[:, 2] > 0), dark(col, .5), -.0010), (lambda P, N: smooth(.0008, -.0008, np.maximum(np.abs(np.abs(P[:, 0]) - x) - sz * 1.05, np.abs(P[:, 1] - y - sz * .95) - sz * .30)) * (P[:, 2] > 0), dark(col, .82), .0018)]
         if sleeve and cuffh: T += [(s.cuffs(sleeve, cuffh), tc, .0010), (lambda P, N: line(s.armt(P)[0] - sleeve * L + cuffh, .0016) * (s.armt(P)[1] < .10) * (np.abs(P[:, 0]) > .17), dark(tc, .6), -.0010)]
-        X = s.S[0] + .31; lo = (-X, min(y0, .84 if sleeve > .8 else y0) - .02, -.26 - be); hi = (X, neck + .02, .26 + be * 1.6); s.covered(m); wt = s.cloak(m, stiff=stiff) if y0 < .93 else None; s.garment(m, (leather if leath else fabric)(col, trims=T, **(dict(wear=.5) if leath else dict(vary=.13, warm=warm, fade=.16))), lo, hi, tris, w=wt, res=.0044, keep=lambda c: np.where((np.abs(c[:, 0]) < .056) & (c[:, 1] > neck - .016), -1, 1)); s.out = s.layers[-1]; s.y0 = y0; s.wv = w; return s.out
+        X = s.S[0] + .31; lo = (-X, min(y0, .84 if sleeve > .8 else y0) - .02, -.26 - be); hi = (X, neck + .02, .26 + be * 1.6); zn = (lambda P: (P[:, 1] < 1.12) & (P[:, 1] > y0 + .035) & (np.abs(P[:, 0]) < s.S[0] + .035) & np.where(P[:, 2] > 0, np.abs(P[:, 0]) > (w(P[:, 1]) if w is not None else 0) + .020, np.abs(P[:, 0]) > (.055 if split else -1))); s.covered(m, zone=zn if y0 < 1.0 else None); wt = s.cloak(m, stiff=stiff) if y0 < .93 else None; s.garment(m, (leather if leath else fabric)(col, trims=T, **(dict(wear=.5) if leath else dict(vary=.13, warm=warm, fade=.16))), lo, hi, tris, w=wt, res=.0044, keep=lambda c: np.where((np.abs(c[:, 0]) < .056) & (c[:, 1] > neck - .016), -1, 1)); s.out = s.layers[-1]; s.y0 = y0; s.wv = w; return s.out
     def skirt(s, col, trim=None, y0=.34, y1=1.03, flare=.09, tris=1300, hem=.05, pat=None, n=9, amp=.014):
         b = s.b; D = b['dp']; m = Mix(.02); m.add(loft([(y0, b['hi'] + .045 + flare, .150 * D + flare * .9, -.012), (.62, b['hi'] + .040 + flare * .45, .146 * D + flare * .4 + b['belly'] * .2, -.010), (.86, b['hi'] + .022, .128 * D + b['belly'] * .5, -.006 + b['belly'] * .2), (.97, lerp(b['hi'], b['wa'], .4) + .014, .112 * D + b['belly'] * .8, b['belly'] * .45), (y1, b['wa'] + .016, .106 * D + b['belly'] * .95, b['belly'] * .55)])); m.also(s.pleats(.95, y0, n, amp, 3., 1.2)); m.also(s.gather(.985, .003, 26, .03)); T = list(s.border(trim if trim is not None else dark(col, .7), light(trim if trim is not None else col, .7), y0, hem, round_=.20)) if hem else []
         if pat is not None: T.insert(0, pat)

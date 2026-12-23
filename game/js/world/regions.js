@@ -45,9 +45,9 @@ export const LOOK = {
 /** What each weather does. cover = clouds, dark = grey light, fog = thicker air, wet = wet ground, wind, fall = what comes down and how much, bolt = lightning per minute. */
 export const WEATHER = {
   clear: { cover: 0, dark: 0, fog: 1, wet: 0, wind: 1 }, cloudy: { cover: 0.28, dark: 0.16, fog: 1.15, wet: 0, wind: 1.3 },
-  mist: { cover: 0.12, dark: 0.08, fog: 3.2, wet: 0.12, wind: 0.5 }, rain: { cover: 0.42, dark: 0.38, fog: 1.7, wet: 1, wind: 1.6, fall: 'rain', rate: 0.7 },
-  storm: { cover: 0.55, dark: 0.66, fog: 1.9, wet: 1, wind: 3, fall: 'rain', rate: 1, bolt: 7 }, snow: { cover: 0.34, dark: 0.14, fog: 2.1, wet: 0, wind: 0.8, fall: 'snow', rate: 0.6 },
-  blizzard: { cover: 0.5, dark: 0.3, fog: 6.5, wet: 0, wind: 3.4, fall: 'snow', rate: 1 }, ash: { cover: 0.34, dark: 0.34, fog: 2.4, wet: 0, wind: 0.9, fall: 'ash', rate: 0.7 },
-  embers: { cover: 0.2, dark: 0.18, fog: 1.5, wet: 0, wind: 1.4, fall: 'ember', rate: 0.6 }, sandstorm: { cover: 0.1, dark: 0.14, fog: 7.5, wet: 0, wind: 4, fall: 'sand', rate: 1 },
+  mist: { cover: 0.12, dark: 0.08, fog: 3, wet: 0.12, wind: 0.5, veil: ['#cfd8dc', 0.0010] }, rain: { cover: 0.42, dark: 0.38, fog: 1.7, wet: 1, wind: 1.6, veil: ['#93a2ad', 0.0009], fall: 'rain', rate: 0.7 },
+  storm: { cover: 0.55, dark: 0.6, veil: ['#71808c', 0.0014], fog: 1.9, wet: 1, wind: 3, fall: 'rain', rate: 1, bolt: 7 }, snow: { cover: 0.5, dark: 0.2, veil: ['#dbe5ef', 0.0017], fog: 1.7, wet: 0, wind: 0.8, fall: 'snow', rate: 0.6 },
+  blizzard: { cover: 0.5, dark: 0.3, veil: ['#e2eaf2', 0.011], fog: 3, wet: 0, wind: 3.4, fall: 'snow', rate: 1 }, ash: { cover: 0.34, dark: 0.3, veil: ['#8a736a', 0.0017], fog: 2, wet: 0, wind: 0.9, fall: 'ash', rate: 0.7 },
+  embers: { cover: 0.2, dark: 0.18, fog: 1.5, wet: 0, wind: 1.4, fall: 'ember', rate: 0.6 }, sandstorm: { cover: 0.1, dark: 0.12, veil: ['#dca35c', 0.0095], fog: 3, wet: 0, wind: 4, fall: 'sand', rate: 1 },
   petals: { cover: 0.05, dark: 0, fog: 1, wet: 0, wind: 1.8, fall: 'petal', rate: 0.6 },
 };

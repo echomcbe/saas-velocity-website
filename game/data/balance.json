@@ -1,5 +1,5 @@
 {
- "about": "Small corrections made by tools/balance.mjs. creatures: multiply life (hp) and strength (atk) of a ring you own or fight in the arena. kinds and moves: multiply power, cost or cooldown; both count together. boss: strength of bosses by tier. Written by the tool, please do not edit by hand.",
+ "about": "Small corrections made by tools/balance.mjs, please do not edit by hand. For the open world (js/combat): world.creatures multiply life (hp) and attack (atk) of a creature, world.kinds the power of all moves of a kind, boss: the life and harm that the rows of js/combat/tiers.js should have (they replace the numbers there). For the Round (js/arena): creatures (hp, atk), kinds and moves (power, cost, cool; both count together).",
  "version": 1,
  "kinds": {
   "beam": {"power":1.114},
@@ -1200,60 +1200,60 @@
  } },
  "boss": {
   "1": {
-   "life": 0.538,
-   "harm": 0.516
+   "life": 0.529,
+   "harm": 0.48
   },
   "2": {
-   "life": 0.611,
-   "harm": 0.603
+   "life": 0.606,
+   "harm": 0.584
   },
   "3": {
    "life": 0.688,
-   "harm": 0.698
+   "harm": 0.697
   },
   "4": {
-   "life": 0.771,
-   "harm": 0.801
+   "life": 0.776,
+   "harm": 0.82
   },
   "5": {
-   "life": 0.86,
-   "harm": 0.916
+   "life": 0.869,
+   "harm": 0.954
   },
   "6": {
-   "life": 0.956,
-   "harm": 1.043
+   "life": 0.969,
+   "harm": 1.101
   },
   "7": {
-   "life": 1.059,
-   "harm": 1.187
+   "life": 1.076,
+   "harm": 1.266
   },
   "8": {
-   "life": 1.171,
-   "harm": 1.354
+   "life": 1.191,
+   "harm": 1.45
   },
   "9": {
-   "life": 1.292,
-   "harm": 1.551
+   "life": 1.313,
+   "harm": 1.653
   },
   "10": {
-   "life": 1.424,
-   "harm": 1.781
+   "life": 1.441,
+   "harm": 1.866
   },
   "11": {
-   "life": 1.563,
-   "harm": 2.028
+   "life": 1.57,
+   "harm": 2.065
   },
   "12": {
-   "life": 1.702,
-   "harm": 2.257
+   "life": 1.695,
+   "harm": 2.216
   },
   "13": {
-   "life": 1.833,
-   "harm": 2.417
+   "life": 1.808,
+   "harm": 2.287
   },
   "14": {
-   "life": 1.947,
-   "harm": 2.468
+   "life": 1.914,
+   "harm": 2.308
   }
  }
 }

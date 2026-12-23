@@ -18,7 +18,7 @@ export class Post {
         if(uUnder.w<.5&&uCave<.5){ float len=min(sky?3400.:L,1100.),st=len/float(RAYS); for(int i=0;i<RAYS;i++){ vec3 p=uCam+D*(float(i)+j)*st; s+=terrainSun(p)*exp(-max(p.y-uFog.z,0.)*.0052); } s*=st*.001; }
         #endif
         gl_FragColor=vec4(ao,s,lin(d),1.); }`, { tD, uIV: this.iv, uPx: this.px, uUnder: this.uUnder = { value: new THREE.Vector4(0.012, 0.13, 0.16, 0) }, uNear: this.near }, { defines: { AO: quality.ao, RAYS: quality.rays } });
-    this.passAir = new Pass(/* glsl */`uniform sampler2D tC; uniform highp sampler2D tD; uniform mat4 uIV; uniform vec2 uPx; uniform vec4 uUnder; uniform float uNear; uniform sampler2D tH; uniform vec2 uHp;
+    this.passAir = new Pass(/* glsl */`uniform sampler2D tC; uniform highp sampler2D tD; uniform mat4 uIV; uniform vec2 uPx; uniform vec4 uUnder; uniform float uNear; uniform sampler2D tH; uniform vec2 uHp; uniform vec4 uVeil;
       float lin(float d){ return uNear/max(1.-d,1e-7); }
       void main(){ vec3 c=min(texture2D(tC,vUv).rgb,vec3(60.)); float d=texture2D(tD,vUv).r; vec4 w=uIV*vec4(vUv*2.-1.,d*2.-1.,1.); vec3 P=w.xyz/w.w; vec3 D=P-uCam; float L=length(D); D/=L; bool sky=d>=.9999999;
         float ray=0.;
@@ -29,6 +29,7 @@ export class Post {
         if(uUnder.w>.5){ float a=1.-exp(-L*.040); c=mix(c*exp(-L*vec3(.15,.035,.03)),uUnder.rgb*(uSunCol*max(uSunDir.y,.1)*.4+uAmb),a); }
         else if(!sky){ float k=.0062,dy=D.y*L,h0=uCam.y-uFog.z; float ha=exp(-clamp(h0*k,-.6,9.)); float it=abs(dy)>.01?(1.-exp(-dy*k))/(dy*k):1.; float f=1.-exp(-L*(uFog.x*.000115+uFog.y*.00026*ha*clamp(it,0.,9.))); c=mix(c,mix(hz*.94,uFogTint*(uAmb*.62+uSunCol*.045),uCave),clamp(f,0.,.985)); }
         else { float low=uFog.y*exp(-max(D.y,0.)*9.); c=mix(c,hz*.94,clamp(1.-exp(-low*.10),0.,.9)*(1.-uCave)); c=mix(c,vec3(.012,.010,.02),uCave); }
+        if(uUnder.w<.5&&uVeil.w>1e-5){ float vl=1.-exp(-min(sky?1e5:L,420./max(D.y,.03))*uVeil.w); c=mix(c,uVeil.rgb*(uSunCol*(.19+.22*pow(max(dot(D,uSunDir),0.),5.))+uAmb*.62),vl*.97); }
         #if FINE>0
         { float mu=max(dot(D,uSunDir),0.); c+=uSunCol*ray*(.07+.55*pow(mu,7.)+.16*mu)*.16*min(uFog.y,3.); }
         #endif

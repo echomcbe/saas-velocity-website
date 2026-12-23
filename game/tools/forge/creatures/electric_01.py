@@ -90,7 +90,7 @@ def strands(p, t, x, P, N, wob):
 _pal = K._pal; K._pal = lambda p, t, x, P, N, wob=0.: drumpaint(P) if p is K.pals['drum'] else strands(p, t, x, P, N, wob) if any(p is q for q in FURS) else _pal(p, t, x, P, N, wob)
 def bare(P, N):
     q = K.hp(P); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; q = np.c_[np.abs(q[:, 0]), q[:, 1:]]
-    face = smooth(1.06, .94, np.linalg.norm((q - V(0, -.06, .20)) / V(.178, .222, .20), axis=1)) * smooth(.146, .118, q[:, 1] + .10 * q[:, 0] + .026 * (noise3(P * V(4, 1, 1), 16., 2) - .5)); ch = smooth(1.05, .95, np.linalg.norm((A - V(0, 1.27, .34)) / V(.36, .25, .26), axis=1)); hand = smooth(.02, -.02, (A - W_) @ -HD) * (A[:, 0] > .45) * (A[:, 1] < .5); foot = smooth(.15, .11, A[:, 1])
+    face = smooth(1.06, .94, np.linalg.norm((q - V(0, -.06, .20)) / V(.178, .222, .20), axis=1)) * smooth(.146, .118, q[:, 1] + .10 * q[:, 0] + .022 * (noise3(np.c_[P[:, 0] * 55, np.zeros((len(P), 2)) + .5], 1., 2) - .5)); ch = smooth(1.05, .95, np.linalg.norm((A - V(0, 1.27, .34)) / V(.36, .25, .26), axis=1)); hand = smooth(.02, -.02, (A - W_) @ -HD) * (A[:, 0] > .45) * (A[:, 1] < .5); foot = smooth(.15, .11, A[:, 1])
     return np.maximum.reduce([face, ch, hand, foot])
 # ------------------------------------------------------------ the storm front: long hair that streams from the brow over the shoulders to the hips
 def hank(p, d, n, L_, w, bn, pal, lift=.07, tip=.05, sag=.10, curl=0., flat=.42):
@@ -118,6 +118,7 @@ BL = lin((0, .84, -.44), (0, 1.04, -.30), (0, 1.24, -.10), (0, 1.42, .00), (0, 1
 coatrows(BL, on=TORSO, ts=np.linspace(.04, .96, 12), a0=0, a1=1.36, step=.15, L_=lambda t, a: .36 + .04 * np.cos(a * 2), w=.034, bn=bb_, pal=lambda t, a: 'silver' if a < 1.12 - .25 * abs(t - .5) else 'mid', back=True, out=(.25, 0, 0), lift=.07, tip=.06, sag=.12)
 coatrows(BL, on=TORSO, ts=(.88, .62, .36), a0=0, a1=1.05, step=.26, L_=lambda t, a: .52 - .06 * a, w=.043, bn=bb_, pal='silver', back=True, out=(.22, 0, 0), lift=.10, tip=.09, sag=.10)
 coatrows(BL, on=TORSO, ts=np.linspace(.12, .62, 7), a0=1.46, a1=3.05, step=.17, L_=lambda t, a: .24 - .05 * smooth(1.6, 2.4, a), w=.028, bn=bb_, pal=lambda t, a: 'mid' if a < 1.6 else 'fur' if a < 1.95 else 'dark', back=True, sag=.10, lift=.035, tip=.03)
+coatrows(lin((0, 1.50, .04), (0, 1.60, .24)), on=TORSO, ts=(.10, .42, .74), a0=0, a1=1.5, step=.22, L_=.27, w=.031, bn='neck', pal=lambda t, a: 'silver' if a < 1.1 else 'mid', back=True, lift=.07, tip=.06, sag=.12)
 # the cloud rolls over the shoulders
 for i, x in enumerate((.20, .29, .38, .47, .56)):
     for k, ph in enumerate(np.linspace(-62, 88, 12) + 7 * (i % 2)):

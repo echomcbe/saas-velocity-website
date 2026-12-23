@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { Place, alive } from './world.js';
 import { Beast, Person, Ring, hasModel } from './actors.js';
-import { Flare } from './motes.js';
+import { Flare, Motes } from './motes.js';
 import { sky, ridge, floor, grass } from './build.js';
 import { noise } from '../../util.js';
 import { prop } from '../../people/props.js';
@@ -19,7 +19,7 @@ export class Site {
     const over = S.over; S.over = () => { over?.(); for (const m of this.loose) m.removeFromParent(); this.lampBack?.(); };
   }
   async open(cast) {
-    const S = this.S, g = this.g, o = this.o; if (this.real) { const W = g.world, P = this.P; Place.keep(this.film).far = true; if (g.player?.pos) g.player.pos.copy(P.at); W.hour = o.hour ?? 9; if (o.weather) W.setWeather(o.weather, true); g.camera.position.copy(P.at).y += 2; g.camera.updateMatrixWorld(); await W.teleport(P.at); P.at.y = W.groundAt(P.at.x, P.at.y + 6, P.at.z); P.enter(); } else this.stage();
+    const S = this.S, g = this.g, o = this.o; if (this.real) { const W = g.world, P = this.P; if (o.move) { P.at.x += o.move[0]; P.at.z += o.move[1]; } S.dim = o.dim; Place.keep(this.film).far = true; if (g.player?.pos) g.player.pos.copy(P.at); W.hour = o.hour ?? 9; if (o.weather) W.setWeather(o.weather, true); g.camera.position.copy(P.at).y += 2; g.camera.updateMatrixWorld(); await W.teleport(P.at); P.at.y = W.groundAt(P.at.x, P.at.y + 6, P.at.z); P.enter(); } else this.stage();
     const run = await cast(this); S.run = (t, dt) => { if (this.real) this.P.live(dt); run(t, dt); }; for (const a of S.actors) for (const r of [a.root, a.holder, a.obj]) if (r) r.userData.film = 1;
     if (this.real) { S.update(1 / 60); S.t = 0; const r = g.renderer; try { await Promise.race([r.compileAsync(g.scene, g.camera), new Promise((k) => setTimeout(k, 3000))]); S.own(this.film.post.raw); r.setRenderTarget(null); } catch (e) { console.warn('film: ' + e.message); } S.spoke = undefined; }
   }
@@ -38,6 +38,8 @@ export class Site {
   person(look, x, z, yaw = 0, o = {}) { if (typeof look === 'string') look = this.g.data?.npcs?.[look]?.look || { build: 'medium' }; const p = new Person(this.set, { ...look, model: undefined }, { ...o, real: this.real, life: 1, yaw: this.face(yaw) }); this.spot(x, z, 0, p.pos); if (o.clip) p.play(o.clip, { loop: true, hold: true, ...(o.how || {}) }); if (o.up !== undefined) p.fixY = p.pos.y + o.up; return p; }
   async beast(ids, x, z, yaw = 0, o = {}) { const id = await pick(ids), b = await Beast.load(this.set, id, { ...o, real: this.real, life: 1, paint: 1.05, yaw: this.face(yaw) }); this.spot(x, z, 0, b.pos); b.last.copy(b.pos); if (o.clip) b.play(o.clip, { loop: true, hold: true }); if (o.up !== undefined) b.air = o.air ?? 0; if (o.up !== undefined) b.pos.y += o.up; return b; }
   flare(x, y, z, o = {}) { const f = new Flare(this.set, o); f.obj.userData.film = 1; this.spot(x, z, y, f.pos); return f; }
+  /** Rain that a camera can see. */
+  rain(o = {}) { const at = this.pt(0, 4, 2), m = new Motes(this.set, { n: this.film.low ? 900 : 2400, box: [18, 10, 18], at: [at.x, at.y, at.z], size: 0.42, shape: 'streak', color: '#c4d4ec', solid: true, drift: [-1.2, -13, 0], sway: 0.02, twinkle: 0, glow: 0.9, ...o }); m.obj.userData.film = 1; return m; }
   mat(color, o = {}) { const m = new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...o }); return m; }
   /** Something small to hold. */
   give(p, name, hand = 'right') { const q = typeof name === 'string' ? prop(name) : name; if (q) p.h.hold(q, hand); return q; }

@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RigDef } from './anim/rig.js';
+import { applyVariant } from '../rings/variant.js';
 
 const ROOT = new URL('../../', import.meta.url), KEEP = 10, cache = new Map(); let loader = null, tables = null, clock = 0;
 const getLoader = () => loader || ((loader = new GLTFLoader()), loader.setMeshoptDecoder(MeshoptDecoder), loader);
@@ -94,7 +95,8 @@ export async function loadCreature(id, { stage = 3, far = false } = {}) {
     setBlink(k) { ue.uLid.value = k; },
     dispose() { if (gone) return; gone = true; clearTimeout(info._f); root.removeFromParent(); for (const m of mats) m.dispose(); for (const s of skeletons) s.dispose(); e.users--; e.used = ++clock; tidy(); },
   };
-  if (placeholder) info.setTint(cls.color, 0.62); return { root, info, dispose: info.dispose };
+  if (rec.variant) applyVariant(info, rec.variant); /* forged creatures wear their own colours from the first frame */ else if (placeholder) info.setTint(cls.color, 0.62);
+  return { root, info, dispose: info.dispose };
 }
 /** Reads a model into memory ahead of time (transformations, bosses). */
 export async function preload(id, stage = 3) { const T = await creatureTables(), l = T.models[`${id}_s${stage}`] || T.models[id]; if (l) await fetchModel(l.file).ready.catch(() => null); }

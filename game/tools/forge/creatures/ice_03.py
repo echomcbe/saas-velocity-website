@@ -59,12 +59,12 @@ ST = np.array([(.150, -.020, .135, .130), (.26, -.012, .186, .172), (.42, .002, 
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, .34, 0]); B('spine', 'hips', [0, .62, .02]); B('chest', 'spine', [0, .92, .03]); NK = [V(0, 1.20, .03), V(0, 1.34, .03)]; K.nk = NK; K.nb = NK[0]; B('neck', 'chest', NK[0]); B('head', 'neck', HC + V(0, -.12, -.06) * H); B('jaw', 'head', HC + V(0, -.05, .10) * H); B('halo', 'neck', [0, 1.36, -.12])
 yy = np.linspace(ST[0, 0], ST[-1, 0], 26); SI = np.array([[PchipInterpolator(ST[:, 0], ST[:, j])(y) for j in (1, 2, 3)] for y in yy])
 for i in range(25): bn = 'hips' if yy[i] < .47 else 'spine' if yy[i] < .78 else 'chest' if yy[i] < 1.20 else 'neck'; b.slab(bn, V(0, yy[i], SI[i, 0]), V(0, yy[i + 1], SI[i + 1, 0]), SI[i, 1], SI[i + 1, 1], V(0, 0, 1), (SI[i, 2] + SI[i + 1, 2]) / (SI[i, 1] + SI[i + 1, 1]), .06)
-b.ell('chest', [0, .965, .185], [.175, .165, .160], .10); b.ell('hips', [.095, .235, .060], [.105, .130, .120], .07); b.cap('neck', V(0, 1.38, .035), HC + V(0, -.02, -.01), .108, .098, .05)
+b.ell('chest', [0, .965, .185], [.175, .165, .160], .10); b.ell('hips', [.085, .250, .030], [.105, .130, .118], .10); b.cap('neck', V(0, 1.38, .035), HC + V(0, -.02, -.01), .108, .098, .05)
 b.ell('chest', [.175, 1.085, .010], [.085, .100, .105], .07)                                                                                      # shoulder
 # feet: short feathered shank, three strong toes with webs, heel down
 FT = [V(.105, .30, .02), V(.118, .135, .035), V(.120, .055, .020)]; p_ = 'hips'
 for q, j in zip('abc', FT): K.pair('b' + q, p_, j); p_ = 'b' + q
-b.cap('baR', FT[0], FT[1], .105, .070, .05); b.cap('bbR', FT[1], FT[2], .066, .050, .04); b.ell('bcR', V(.120, .046, .040), [.056, .044, .070], .03); K.claws = []
+b.cap('baR', FT[0], FT[1], .085, .066, .07); b.cap('bbR', FT[1], FT[2], .066, .050, .04); b.ell('bcR', V(.120, .046, .040), [.056, .044, .070], .03); K.claws = []
 TOE = [(-24, .140), (3, .172), (30, .146)]
 for a, l in TOE: d = V(np.sin(np.radians(a)), 0, np.cos(np.radians(a))); o = V(.120, .036, .050); m_ = o + d * l * .55 + V(0, .010, 0); e_ = o + d * l + V(0, -.010, 0); b.cap('bcR', o, m_, .037, .034, .02); b.cap('bcR', m_, e_, .034, .026, .014); K.claws.append(('bcR', e_ + d * .012, unit(d + V(0, -.25, 0)), 1.35))
 for a0, a1, l in ((-24, 3, .142), (3, 30, .146)):
@@ -116,7 +116,7 @@ FEA = lambda m: np.interp(np.linspace(0, 1, m), [0, .12, .36, .62, .84, 1.], [.5
 NC, S_END = 5, 1.13
 TAIL = [V(0, 1.16, -.17), V(0, .92, -.27), V(0, .66, -.33), V(0, .40, -.39), V(0, .16, -.47)]; K.tail = TAIL
 for i in range(4): B(f'tail{i}', 'chest' if i == 0 else f'tail{i-1}', TAIL[i])
-SE = lambda phi: 1.0 + .045 * smooth(1.7, 3.1, phi) ** 1.5
+SE = lambda phi: .978 + .010 * smooth(1.7, 3.1, phi)
 def cape(phi, s_):
     """The surface the cape lies on. phi: 0 in front, pi at the back; s_: 0 at the neck, 1 where it meets the floor, a little more: it trails behind him."""
     y = 1.255 - 1.243 * min(s_, 1.); d = V(np.sin(phi), 0, np.cos(phi)); yb = max(y, .34); z0, w_, d_ = [float(np.interp(yb, yy, SI[:, j])) for j in range(3)]; r = 1. / np.sqrt((d[0] / w_) ** 2 + (d[2] / d_) ** 2); sh = .060 * np.exp(-((y - 1.10) / .10) ** 2) * np.exp(-((phi - 1.6) / .55) ** 2)
@@ -134,7 +134,7 @@ for r_, (s0, L_, w, p0, m_, q) in enumerate(LAY):
         if mid_: C[:, 0] = 0; tn[:, 0] = 0
         bn = 'chest' if r_ < 3 else f'tail{int(np.clip((s0 - .10) / .22, 0, 3))}'; plume(C, FEA(M) * w * g, tn, CP[q], bn, .14, .18, .13, 0, not mid_)
 # tail: a short stiff wedge under the cape, as every penguin has, to lean on
-for i, a in enumerate((0., .28, .56)): d = V(np.sin(a) * .8, -.62, -1); p = V(.05 * i, .215, -.165); plume([p, p + unit(d) * .09, p + unit(d) * .18, p + unit(d) * .235], np.array([.030, .034, .026, .002]), V(0, 1, -.5), CP[0], 'hips', mirror=i > 0)
+for i, a in enumerate((0., .28, .56)): d = V(np.sin(a) * .8, -.62, -1); p = V(.05 * i, .215, -.165); plume([p, p + unit(d) * .09, p + unit(d) * .18, p + unit(d) * .235], np.array([.044, .050, .036, .003]), V(0, 1, -.5), CP[0], 'hips', mirror=i > 0)
 # ================= flippers: one stiff blade, dark outside, pale inside, its edge ground to clear ice by the wind
 for bn, i0, i1 in (('wbR', 4, 12), ('wcR', 11, 20)): m = (i1 - i0) * 2 + 1; j = np.linspace(i0, i1, m); L_ = lambda q: np.interp(j, np.arange(21), q); C = np.stack([L_(FL[:, k]) for k in range(3)], 1); W = L_(FW) * 1.04; W[0] *= .6; K.pals['flip' + bn[1]].update(t0=i0 / 20., t1=i1 / 20.); plume(C, W, FN, 'flip' + bn[1], bn, .25, .0)
 # ================= bill: two slim halves that close exactly, the upper one a touch longer
@@ -186,7 +186,7 @@ def paint(s, P, N):
     hh, rr, ed = plates(s, P, N, lambda p: np.where(p[:, 1] > 1.40, .012, .020), lambda p, n_: np.ones(len(p)), lambda p, n_: unit3(np.where((p[:, 1] > 1.42)[:, None], V(0, -.25, -1.), V(0, -1., -.10))), .045, 1.75, .22, 3)
     dark = mix(NIGHT * np.ones((n, 3)), SLATE, smooth(.1, .9, N[:, 1] * .4 + .5 + .5 * (noise3(P, 3., 2) - .5))); dark = dark * (1 + .55 * (rr - .5))[:, None]; dark = mix(dark, BLUE, ed * .30)
     white = mix(SHADOW * np.ones((n, 3)), SNOW, smooth(-.75, .10, N[:, 1] + .2 * smooth(.2, .7, Y))); white = mix(white, X_('#c3d4e8'), .55 * smooth(38, 84, a) + .30 * smooth(.62, .20, Y)); white = white * (1 + .05 * (rr - .5))[:, None] * (1 - .10 * ed)[:, None]
-    h2, r2_, e2_ = plates(s, P, N, lambda p: np.full(len(p), .062), lambda p, n_: np.ones(len(p)), lambda p, n_: unit3(np.c_[np.sign(p[:, 0]) * .10 * smooth(0, .06, np.abs(p[:, 0])), -np.ones(len(p)), 0 * p[:, 0]]), .05, 1.9, .16, 3); mail = smooth(1.16, 1.02, Y) * smooth(.16, .26, Y); white = mix(white, X_('#9db6d4'), .50 * e2_ * mail) * (1 + .07 * (r2_ - .5) * mail)[:, None]
+    h2, r2_, e2_ = plates(s, P, N, lambda p: np.full(len(p), .062), lambda p, n_: np.ones(len(p)), lambda p, n_: unit3(np.c_[0 * p[:, 0], -np.ones(len(p)), 0 * p[:, 0]]), .05, 1.9, .16, 3); mail = smooth(1.16, 1.02, Y) * smooth(.16, .26, Y); white = mix(white, X_('#9db6d4'), .50 * e2_ * mail) * (1 + .07 * (r2_ - .5) * mail)[:, None]
     b_ = np.interp(Y, [.12, .30, .60, .85, 1.00, 1.10, 1.18, 1.26, 1.34, 1.40], [82, 84, 86, 80, 70, 60, 62, 84, 98, 100]); front = smooth(b_ + 3, b_ - 3, a); band = smooth(9, 3, np.abs(a - b_ - 5)) * (Y < 1.30); c = mix(dark, white, front); c = mix(c, INK, band * .9)
     # gold: from behind the ear down to the throat, fading into the breast
     nz = noise3(P, 40., 2) - .5; chin = np.interp(a, [0, 25, 50, 74, 92, 104, 120, 180], [1.250, 1.272, 1.325, 1.395, 1.440, 1.400, 1.300, 1.240]); dn = chin - Y + .012 * nz; side = smooth(122, 112, a - 60 * smooth(1.30, 1.16, Y) * 0 + 34 * smooth(1.34, 1.16, Y)); ln = np.interp(a, [0, 40, 80, 120], [.17, .20, .25, .25]); fade = np.clip(1 - dn / ln + .34 * (noise3(P * V(1, .14, 1), 44., 2) - .5) * smooth(.0, .05, dn), 0, 1) * (dn > -.004) * side

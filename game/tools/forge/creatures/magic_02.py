@@ -58,8 +58,8 @@ forge._field_cells, forge.grid = _cells, _blocks
 GLOW = '#e9c25c'; pi = np.pi
 K = Beast('magic_02'); b = K.b; B = b.bone; H = K.H = .74
 VE = lambda *c, **k: dict(c=list(c), **k)
-K.pal('horn', ['#38203f', '#5b3f7e', '#8a70ba', '#b9a6e2', '#e4d8f8', '#fff4d8'], rough=.34); K.pal('light', ['#ffc95e', '#ffe9ac', '#ffc95e'], glow=.80, rough=.5); K.pal('mote', ['#ffdf9a', '#fff3d2'], glow=.75, rough=.5); K.pal('hoof', ['#2c1a2c', '#1d1220', '#3b2a3c'], rough=.42)
-K.pal('v1', ['#3b1f3b', '#54375c', '#7c6192', '#a792c4'], rough=.72); K.pal('v2', ['#3b1f3b', '#6b5084', '#a18bc3', '#d3c5ea'], rough=.72); K.pal('v3', ['#3b1f3b', '#8468a4', '#c2b0e0', '#eee6fb'], rough=.72); K.pal('lash', ['#160c18'], rough=.6)
+K.pal('horn', ['#38203f', '#5b3f7e', '#8a70ba', '#b9a6e2', '#eadcf6', '#ffe6a6'], rough=.34); K.pal('light', ['#ffdc90', '#fffbea', '#ffdc90'], glow=1., rough=.5); K.pal('mote', ['#ffdf9a', '#fff3d2'], glow=.75, rough=.5); K.pal('hoof', ['#2c1a2c', '#1d1220', '#3b2a3c'], rough=.42)
+K.pal('v1', ['#472a48', '#5a3c62', '#7c6192', '#a792c4'], rough=.72); K.pal('v2', ['#472a48', '#6b5084', '#a18bc3', '#d3c5ea'], rough=.72); K.pal('v3', ['#472a48', '#8468a4', '#c2b0e0', '#eee6fb'], rough=.72); K.pal('lash', ['#160c18'], rough=.6)
 VEILS = ('v1', 'v2', 'v3')
 # ------------------------------------------------------------------ skeleton: a slim forest antelope, a little higher behind
 CHE, SPI, HIP = V(0, .96, .20), V(0, .97, -.12), V(0, .98, -.42)
@@ -75,11 +75,11 @@ K.fr, K.bk, K.S, K.L, K.nk, K.nb, K.tail = F, R_, 1.10, .42, NK, NK[0], TL
 # trunk: narrow and deep like a leaf on its edge
 b.ell('chest', [0, .880, .250], [.128, .215, .245], .08, rot(-8)); b.ell('chest', [0, .865, .415], [.088, .150, .110], .07, rot(-10)); b.ell('chest', [.046, .850, .440], [.052, .105, .066], .035, rot(-14, 10, 0)); b.ell('chest', [0, 1.050, .200], [.050, .070, .170], .07, rot(6))
 b.cap('spine', [0, .915, .12], [0, .955, -.34], .138, .112, .10); b.ell('spine', [0, .862, -.02], [.112, .125, .240], .08, rot(5)); b.ell('hips', [0, .985, -.450], [.112, .132, .185], .09); b.ell('hips', [.050, 1.045, -.400], [.040, .035, .070], .05)
-b.ell('chest', [.076, .945, .310], [.050, .190, .108], .05, rot(-22, 0, 7)); b.ell('chest', [.082, .890, .385], [.050, .092, .070], .06); b.cap('chest', [.034, .800, .400], [.076, .705, .300], .078, .056, .09); b.ell('chest', [0, .765, .350], [.080, .070, .110], .08)
+b.ell('chest', [.076, .945, .310], [.050, .190, .108], .05, rot(-22, 0, 7)); b.ell('chest', [.082, .890, .385], [.050, .092, .070], .06); b.cap('chest', [.034, .800, .400], [.076, .705, .300], .078, .056, .09); b.ell('chest', [0, .772, .345], [.074, .062, .104], .08)
 b.ell('hips', [.066, .900, -.470], [.074, .185, .150], .06, rot(-16, 0, 5))
-for i in range(2): b.slab('neck' if i == 0 else 'neck1', NK[i], NK[i + 1], (.130, .094)[i], (.094, .077)[i], V(1, 0, 0), .70, .09)
-b.slab('neck1', NK[2], h(0, -.02, -.10), .080, .090, V(1, 0, 0), .80, .08); b.cap('chest', V(0, .93, .33), NK[0] + V(0, .06, .05), .102, .082, .09)
-b.cap('neck', V(.030, .99, .44), V(.034, 1.30, .60), .052, .040, .05)  # neck muscle that runs to the jaw
+for i in range(2): b.slab('neck' if i == 0 else 'neck1', NK[i], NK[i + 1], (.120, .085)[i], (.085, .070)[i], V(1, 0, 0), .72, .09)
+b.slab('neck1', NK[2], h(0, -.02, -.10), .073, .086, V(1, 0, 0), .80, .08); b.cap('chest', V(0, .93, .33), NK[0] + V(0, .06, .05), .102, .082, .09)
+b.cap('neck', V(.034, .98, .45), V(.032, 1.32, .615), .050, .034, .035)  # neck muscle that runs to the jaw
 b.chain(['hips', 'tail0', 'tail1'], [V(0, 1.02, -.56), TL[1], TL[2]], [.050, .040, .026], .05)
 # forelegs
 b.ell('faR', lerp(F[0], F[1], .45) + V(.006, 0, -.004), [.050, .140, .078], .045, rot(-28, 0, 3)); b.cap('faR', F[0], F[1], .056, .046, .05); b.ell('fbR', lerp(F[1], F[2], .20) + V(.004, 0, .006), [.043, .110, .054], .035, rot(-7)); b.cap('fbR', F[1], F[2], .044, .027, .035); b.ell('fbR', F[1] + V(0, .012, -.030), [.026, .040, .030], .03)
@@ -192,7 +192,7 @@ def crystal_horn(P, rad, pal, bone, n=44, sides=6):
 HL, HA = .86, np.radians(51); hd = V(0, np.sin(HA), -np.cos(HA)); hb = V(0, np.cos(HA), np.sin(HA)); H0 = h(.041, .150, -.055); AR = .078
 HP = [H0 - hd * .035, *[H0 * V(0, 1, 1) + V(x, 0, 0) + hd * HL * t - hb * .070 * np.sin(pi * t ** .9) for t, x in ((.0, .031), (.16, .070), (.36, .106), (.56, .118), (.76, .107), (.90, .090), (1., AR))]]
 HC_ = crystal_horn(HP, [.026, .0275, .0260, .0240, .0205, .0155, .0095, .0012], 'horn', 'head'); tip = HC_[-1]; hu_ = unit(tip - HC_[-4]) * V(0, 1, 1); hu_ = unit(hu_); hf_ = unit(np.cross(V(1, 0, 0), hu_)); LC = tip * V(0, 1, 1) - hu_ * .012
-q_ = np.linspace(-pi / 2, pi / 2, 17); K.hard2([LC + (hu_ * np.cos(x) * 1.15 + V(np.sin(x), 0, 0)) * AR for x in q_], np.sin(pi * np.linspace(0, 1, 17)) ** .5 * .0098 + .0008, 'light', 'head', False, n=52, seg=12, up=hf_)  # the light that jumps from tip to tip
+q_ = np.linspace(-1, 1, 21); K.hard2([LC + (hu_ * 1.45 * (1 - abs(x) ** 1.6) + V(x, 0, 0)) * AR for x in q_], .0030 + .0046 * (1 - np.abs(q_) ** 2.5), 'light', 'head', False, n=56, seg=12, up=hf_)  # the light that leaps from tip to tip: the horns' own lines run on into it and meet
 
 # ------------------------------------------------------------------ mist: long layered veils
 WP = PchipInterpolator([0, .10, .30, .55, .80, .93, 1], [.70, .90, 1., .80, .42, .17, .01]); XS = np.linspace(-1, 1, 7)
@@ -216,7 +216,7 @@ def stream(u, L, m, x0, rise, ph, amp=.30):
         for _ in range(3): g = grads(K.base, q[None])[0]; q = q + g * max(0., hh - field(K.base, q[None])[0])
         C.append(q); N.append(unit(grads(K.base, q[None])[0] * (1 - .6 * s_) + V(.8, .5, 0) * s_))
     return np.array(C), np.array(N), up
-LOCK = [(uc, stream(uc, Lc, 60, .016, rc, pc, .44)[0]) for uc, Lc, rc, pc in ((.10, 1.00, .34, .1), (.36, .96, .50, .5), (.62, .84, .42, -.1), (.90, .74, .62, .3))]  # the four long wisps all strips run together into
+LOCK = [(uc, stream(uc, Lc, 60, .016, rc, pc, .44)[0]) for uc, Lc, rc, pc in ((.10, 1.00, .34, .1), (.36, .96, .50, .5), (.62, .84, .42, -.1), (.90, .74, .46, .3))]  # the four long wisps all strips run together into
 def mane(rows, L_, w, pal, x0, rise, ph, m=26, a=0., z=1., reach=1.):
     """Mist runs together as water does: every strip leaves the crest alone and ends in one of four long wisps."""
     t = np.linspace(0, 1, m)
@@ -285,12 +285,12 @@ def hard(k, P, sv, N, ed_):
     i = np.floor(sv / 2 + 1e-4).astype(int); t = np.clip(sv - 2 * i, 0, 1); x = np.clip(K.sidev, 0, 1); nm = list(K.pi)
     for q in VEILS:
         z = i == K.pi[q]
-        if z.any(): s = np.sin(x[z] * 2 * pi * 2 + 1.8 * t[z]) * .6 + np.sin(x[z] * 2 * pi * 5 - 2 * t[z]) * .4; ed3 = np.abs(2 * x[z] - 1); c[z] = c[z] * (1 + .10 * s)[:, None]; c[z] = mix(c[z], mix(c[z], V(1, 1, 1), .22), smooth(.70, .98, ed3) * smooth(.12, .5, t[z])); e[z] = c[z] * (.10 * smooth(.45, 1., t[z]))[:, None]
+        if z.any(): s = np.sin(x[z] * 2 * pi * 2 + 1.8 * t[z]) * .6 + np.sin(x[z] * 2 * pi * 5 - 2 * t[z]) * .4; ed3 = np.abs(2 * x[z] - 1); c[z] = c[z] * (1 + .10 * s)[:, None]; c[z] = mix(c[z], mix(c[z], V(1, 1, 1), .22), smooth(.70, .98, ed3) * smooth(.12, .5, t[z])); e[z] = c[z] * (.13 + .15 * smooth(.35, 1., t[z]))[:, None]
     z = i == K.pi['horn']
-    if z.any(): f_ = np.floor(x[z] * 5.999); g = V(.80, 1.10, .92, 1.16, .86, 1.04)[f_.astype(int)]; fr = x[z] * 6 - f_; ed2 = smooth(.10, .02, np.minimum(fr, 1 - fr)); c[z] = c[z] * g[:, None]; c[z] = mix(c[z], V(1, .98, 1), ed2 * .55 * smooth(.08, .25, t[z])); an = smooth(.55, .95, np.abs(np.sin(t[z] * 70))) * smooth(.24, .02, t[z]); c[z] *= (1 - .45 * an)[:, None]; e[z] = c[z] * (.10 * smooth(.2, .6, t[z]) + .45 * smooth(.72, 1., t[z]))[:, None]
+    if z.any(): f_ = np.floor(x[z] * 5.999); g = V(.80, 1.10, .92, 1.16, .86, 1.04)[f_.astype(int)]; fr = x[z] * 6 - f_; ed2 = smooth(.10, .02, np.minimum(fr, 1 - fr)); c[z] = c[z] * g[:, None]; c[z] = mix(c[z], V(1, .98, 1), ed2 * .55 * smooth(.08, .25, t[z])); an = smooth(.55, .95, np.abs(np.sin(t[z] * 70))) * smooth(.24, .02, t[z]); c[z] *= (1 - .45 * an)[:, None]; e[z] = c[z] * (.10 * smooth(.2, .6, t[z]) + .85 * smooth(.74, 1., t[z]))[:, None]
     return c, hm, r, e
 K._hard = hard
 base_skin = K._skin
 def skin(P, N): N = N * np.c_[np.where(P[:, 0] < 0, -1., 1.), np.ones((len(P), 2))]; return base_skin(P, N)
 K._skin = skin; K.shade = (.52, .42, .66)
-if __name__ == '__main__': K.save(tris=76000)
+if __name__ == '__main__': K.save(tris=63000)

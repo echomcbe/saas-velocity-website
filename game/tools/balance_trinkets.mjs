@@ -14,10 +14,10 @@ export async function run({ data, arg, word, pct, fight, load }) {
   const list = raw ? (raw.trinkets || raw).map((t) => ({ ...t, mods: [].concat(t.mods || []) })) : Object.entries(TRY).map(([name, mods]) => ({ id: name, name, mods })), normal = Object.values(data.byId).filter((c) => !c.legendary && c.multiplayer !== false), late = () => Date.now() - t0 > SEC * 1000;
   if (!arg('real')) return round();
   const { duel } = await import('./balance_world.mjs');
-  if (word('confirm')) return confirm();
   let S = {}; if (pool) try { S = JSON.parse(fs.readFileSync(pool)); } catch (e) { /* first */ }
   /** Two copies of one creature with the same four moves; one of them carries the trinket. */
   const mirror = async (mods, k) => { const c = normal[Math.floor(D.next() * normal.length)], m = c.moves.map((q) => q.id); while (m.length > 4) m.splice(1 + Math.floor(D.next() * (m.length - 1)), 1); const r = await duel(data, { id: c.id, moves: m, mods: k ? [] : mods }, { id: c.id, moves: m, mods: k ? mods : [] }, Math.floor(D.next() * 1e9)); return k ? 1 - r.won : r.won; };
+  if (word('confirm')) return confirm();
   const see = (t) => { const s = S[t.id] || [0, 0]; return { r: (s[0] + 2) / (s[1] + 4), n: s[1], e: 0.5 / Math.sqrt(s[1] + 4) }; }; let n = 0; while (!late()) { let b = null, bs = -1; for (const t of list) { const q = see(t), v = q.n < 12 ? 9 - q.n * 0.1 : q.e * (q.r + 1.3 * q.e < 0.56 ? 0.02 : q.r - 1.8 * q.e > 0.56 ? 0.1 : 1); if (v > bs) { bs = v; b = t; } } const s = (S[b.id] ||= [0, 0]); s[0] += await mirror(b.mods, s[1] & 1); s[1]++; n++; } if (pool) fs.writeFileSync(pool, JSON.stringify(S));
   const L = list.filter((t) => S[t.id]?.[1]).map((t) => ({ t, ...see(t) })).sort((a, b) => b.r - a.r), sum = L.reduce((q, l) => [q[0] + S[l.t.id][0], q[1] + S[l.t.id][1]], [0, 0]); console.log(`${raw ? L.length + ' trinkets' : 'data/trinkets.json is not there yet, so these are the values proposed in js/combat/mods.js'}, ${sum[1]} mirror duels in the real battle system (${n} new). A trinket on average: ${pct(sum[0] / sum[1])}`);
   for (const q of L) if (!raw || q.r > 0.56 || arg('list')) console.log(`  ${pct(q.r)} +-${(q.e * 100).toFixed(1)}  of ${String(q.n).padStart(4)}  ${q.t.name} (${q.t.id}, ${q.t.rarity || '-'})${q.r - 1.6 * q.e > 0.56 ? '   candidate' : q.r > 0.56 ? '   perhaps, needs more duels' : ''}`);

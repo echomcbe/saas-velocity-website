@@ -63,3 +63,9 @@ New systems (order: ... combat, wildlife, survival, building, arena, story, ui) 
 - Rings carry `moves` (the four chosen of six) and `job`.
 Input actions: `build` B, `tool` X, `camp` G, `swap1..3` 5 6 7.
 Events: `food {value}`, `rest {value}`, `eat {id}`, `sleep {hours}`, `cook {id}`, `catch {kind,size,record}`, `hunt {kind}`, `gather {id,n}`, `tool {tool}`, `build:place|remove|done`, `base:raid {level}`, `base:safe`, `job {uid,job,made}`, `match:start|swap|end`, `reaction {name,target}`.
+
+### Wildlife look and raid rules (from the person, later the same day; these replace anything older that differs)
+- **Ordinary animals and fish are invented too.** They are not copies of real animals and not mythical either: made-up, charming, down-to-earth food animals of this world. Simple bodies, plain matt colours, no glow, no ring, no armour, no element, small. At one look you think "that is dinner" and never "that is a ring creature".
+- **Wild rings can raid you anywhere you sleep or settle**, also without a base: a camp in the wild without protection is raided at night with a fair chance (fire, fences, bells and guarding ring creatures lower it; danger grows with region and level). A base is raided as described above.
+- **Villages are safe.** No raids there for your first two nights in a row. If you stay three nights or more in a row, wild rings start to come to the village: from the third night on the chance rises every night. Leaving for one night starts the count again. People warn you before it can happen, so it is never a surprise, and defending the village together with its folk is an event with thanks and rewards.
+- One raid director decides all of this: `building.raids` (js/building/raids.js): `risk(pos) -> {level 0..1, why[]}`, `nightsIn(villageId)`, events `raid:warn {place, kind:'camp|base|village'}`, `raid:start`, `raid:end {won}`. Sleeping (`survival.sleep`) asks it first and can be interrupted by a raid.

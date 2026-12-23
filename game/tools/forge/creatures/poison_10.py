@@ -112,7 +112,7 @@ for i in range(3):   # tails of the coat
     for j in range(4):
         a = .14 + .26 * j; K.quill(V(.030 + .050 * j, .93 - .045 * i, -.235 - .02 * i + .025 * j), V(.22 * np.sin(a) + .05, -.72, -.62 * np.cos(a)), V(0, .5, -.9), (.84 - .16 * i) * (1 - .10 * j) * J(.05), .062, ('cape', 'cape2', 'cov')[i], 'tail0', 'plume', bend=.10, side=.05, camber=.24, m=15, nx=5)
 # ------------------------------------------------------------------ wings: a mourning cape that hangs from high shoulders and opens in front of the breast
-AR = np.array([V(.215, 1.590, -.060), V(.500, 1.430, -.100), V(.610, 1.360, .090), V(.560, 1.290, .270)]); AU = [0, .36, .72, 1.]; at = lambda u: np.array([np.interp(u, AU, AR[:, k]) for k in range(3)])
+AR = np.array([V(.215, 1.590, -.060), V(.510, 1.520, -.065), V(.625, 1.420, .090), V(.575, 1.320, .270)]); AU = [0, .36, .72, 1.]; at = lambda u: np.array([np.interp(u, AU, AR[:, k]) for k in range(3)])
 OD = np.array([V(.30, .30, -.90), V(.72, .10, -.68), V(.98, .06, .10), V(.86, .04, .50)]); ou = lambda u: unit(np.array([np.interp(u, [0, .36, .75, 1.], OD[:, k]) for k in range(3)])); di = lambda u: unit(V(0, -1, 0) + ou(u) * V(1, 0, 1) * float(np.interp(u, [0, .4, .8, 1], [.04, .16, .18, .10]))); UB = [.20, .50, .97]      # the wing opens like a fan: every feather shares its bones with the next ones, so nothing splits at the joints
 def bn(u): w = [float(np.interp(u, UB, q)) for q in ([1, 0, 0], [0, 1, 0], [0, 0, 1])]; return [(n_, k) for n_, k in zip(('waR', 'wbR', 'wcR'), w) if k > .001]
 FL = lambda u: float(np.interp(u, [0, .36, .72, .9, 1], [.92, 1.02, 1.20, 1.16, .98]))
@@ -128,7 +128,7 @@ for rw, (n_, f_, w, off) in enumerate(((17, .50, .070, .034), (16, .33, .064, .0
     for i in range(n_): u = lerp(.0, .99, (i + .5 * (rw % 2)) / n_); O = ou(u); K.quill(at(u) + O * off * lerp(1, .7, u), di(u) + O * .05, O, FL(u) * f_ * J(.05), w, ('cov2', 'cov', 'cov')[rw], bn(u), 'plume', bend=.02, camber=.34, m=9, nx=5)
 for i in range(13):
     u = .03 + .95 * i / 12; o = at(u); T = unit(at(min(1, u + .04)) - at(max(0, u - .04))); f1 = unit(-di(u) + T * (di(u) @ T)); f2 = np.cross(T, f1)
-    for j in range(7): a = (j - 3 + .5 * (i % 2)) * .58; p, n = K.hit(o, f1 * np.cos(a) + f2 * np.sin(a), .22); ok = np.linalg.norm(p - o) < .17; ok and K.hug(p, di(u) * .9 + T * .35, n, .15, .052, 'cov', 'chest' if field(TRUNK, p[None])[0] < .030 else bn(u), 'cov', .004 + .002 * (j % 2), .014, .30, m=6, nx=5)
+    for j in range(7): a = (j - 3 + .5 * (i % 2)) * .58; p, n = K.hit(o, f1 * np.cos(a) + f2 * np.sin(a), .22); ok = np.linalg.norm(p - o) < .17 and n[1] > -.35; ok and K.hug(p, di(u) * .9 + T * .35, n, .15, .052, 'cov', 'chest' if field(TRUNK, p[None])[0] < .030 else [('chest', .52), ('waR', .48)] if u < .26 else bn(u), 'cov', .004 + .002 * (j % 2), .014, .30, m=6, nx=5)
 # ------------------------------------------------------------------ trousers
 AX = catmull([LEG[0] + V(.01, .02, 0), LEG[1], LEG[2] + V(0, .010, 0), lerp(LEG[2], LEG[3], .60)], 60); AT = unit3(np.gradient(AX, axis=0))
 for i in range(12):
@@ -190,8 +190,8 @@ K._skin = _skin
 # ------------------------------------------------------------------ the bow
 K.pose = dict(chest=[.10, .0, 0], neck=[.03, .08, 0], neck1=[.03, .10, 0], head=[.02, .14, -.06], baR=[.12, 0, .05], bbR=[-.12, 0, 0], baL=[-.20, 0, -.05], bbL=[.20, 0, 0])
 Lx = V(-1, 1, 1); s0, s1, s2 = [AR[i + 1] - AR[i] for i in range(3)]; f0, f1, f2 = di(.18), di(.54), di(.9); RC = euR(K.pose['chest'])
-carry(K, [('waL', s0 * Lx, f0 * Lx, V(-.62, -.72, .12), V(-.10, -.8, -.45)), ('wbL', s1 * Lx, f1 * Lx, V(-.30, -.30, .85), V(-.34, -1., .02)), ('wcL', s2 * Lx, f2 * Lx, V(.30, -.12, .85), V(-.22, -1., .16))], RC)      # one half of the cape held to the breast
-carry(K, [('waR', s0, f0, V(.74, -.52, -.02), V(.10, -1., -.25)), ('wbR', s1, f1, V(.74, -.30, .16), V(.24, -1., -.04)), ('wcR', s2, f2, V(.74, -.42, .24), V(.42, -1., .06))], RC)      # the other swept aside, as one does with a coat when one bows
+carry(K, [('waL', s0 * Lx, f0 * Lx, V(-.74, -.60, .14), V(-.10, -.8, -.40)), ('wbL', s1 * Lx, f1 * Lx, V(-.30, -.30, .85), V(-.34, -1., .02)), ('wcL', s2 * Lx, f2 * Lx, V(.30, -.12, .85), V(-.22, -1., .16))], RC)      # one half of the cape held to the breast
+carry(K, [('waR', s0, f0, V(.86, -.36, -.02), V(.10, -1., -.20)), ('wbR', s1, f1, V(.74, -.30, .16), V(.24, -1., -.04)), ('wcR', s2, f2, V(.74, -.42, .24), V(.42, -1., .06))], RC)      # the other swept aside, as one does with a coat when one bows
 K.vanes(); ex.done()
 from wonder import wonder
 wonder(K, shed=[K.m_region(0, (.45, .30, .0), (.40, .32, .55))], into='smoke', flow=[K.m_region(0, (.45, .40, .0), (.40, .60, .55))], trace='none', power=(0, 1.05, .30), reach=.40, colors=['#24103c', '#8fd63a', '#ffd85a'])

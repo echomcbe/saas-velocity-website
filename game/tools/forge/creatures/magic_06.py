@@ -21,7 +21,7 @@ b.ell('spine', fr_(0, -.030, .300), (.178, .122, .235), .03, RT)
 SR = rot(36, 0, 0); SC = V(0, -.045, .130); SA = V(.290, .085, .265)
 e('head', (0, .045, -.05), (.250, .150, .200), .05); e('head', tuple(SC), tuple(SA), .05, SR)
 for a in (12, 36, 62):
-    if a > 0: d = V(np.sin(D2R(a)) * SA[0], 0, np.cos(D2R(a)) * SA[2]); p0, p1 = SC + SR @ (d * .86), SC + SR @ (d * 1.06); b.cap('head', h(*p0), h(*p1), .050 * H, .040 * H, .030 * H)
+    if a > 0: d = V(np.sin(D2R(a)) * SA[0], 0, np.cos(D2R(a)) * SA[2]); p0, p1 = SC + SR @ (d * .72), SC + SR @ (d * .99); b.slab('head', h(*p0), h(*p1), .070 * H, .068 * H, SR @ V(0, 1, 0), .55, .030 * H)
 e('head', (.075, .125, .02), (.060, .045, .130), .06); e('jaw', (0, -.120, .08), (.130, .050, .120), .05)
 ER = .150; EL = unit(V(.52, .14, .84)); EC = V(.188, .068, .062); e('head', tuple(EC), (ER,) * 3, .035)
 EYES['scarab'] = [(-1.0, -.06), (-.84, .30), (-.42, .54), (.08, .50), (.58, .38), (.92, .12), (.98, -.14), (.80, -.52), (.42, -.78), (-.08, -.86), (-.56, -.72), (-.90, -.42)]
@@ -73,9 +73,9 @@ o = fr_(0, .02, .24)
 for i, (a, L, w) in enumerate(((-52, .50, .12), (-22, .62, .14), (22, .62, .14), (52, .50, .12), (0, .66, .12), (-36, .44, .10), (36, .44, .10))):
     d = unit(NN * np.cos(D2R(a)) + V(np.sin(D2R(a)), 0, 0) + AX * (.55 if i < 4 else 1.2)); pts = [o + d * L * q + AX * (i % 2) * .05 for q in np.linspace(.12, 1, 6)]; P, t, x = ribbon(pts, np.array([.5, .8, 1., 1.15, 1.3]) * w, AX * -1 + NN * .3, m=16, nx=5); C.sheet('beam', P, t, x, 'spine')
 # ---- the strip of day that carries the sun
-B('veilday0', 'root', V(-.50, .10, -.42)); B('veilday1', 'veilday0', V(.10, .34, -.88)); B('veilday2', 'veilday1', V(.38, .80, -.95)); B('orbsun', 'veilday2', SUN)
+B('veilday0', 'root', V(-.50, .10, -.42)); B('veilday1', 'veilday0', V(.10, .34, -.88)); B('veilday2', 'veilday1', V(.38, .80, -.95)); B('orbsun', 'spine', SUN)
 SP = [V(-.86, .10, .02), V(-.62, .085, -.30), V(-.30, .14, -.62), V(.06, .30, -.86), V(.32, .56, -.96), V(.38, .86, -.94), V(.24, 1.10, -.84), V(.04, 1.20, -.74)]; SV = catmull(SP, 80); P, t, x = ribbon(SV, np.array([.05, .12, .16, .17, .165, .15, .13, .10]), lerp(V(.2, .85, .5), V(.45, .25, .85), np.linspace(0, 1, 80)[:, None]), m=80, nx=11, cup=.16, ruf=.05, waves=3)
-sw = lambda t: list(zip(['veilday0', 'veilday1', 'veilday2'], hats(['veilday0', 'veilday1', 'veilday2'], [0, .42, .70], .12, t.ravel()).T.reshape(3, *t.shape))); C.sheet('strip', P, t, x, sw(t))
+sw = lambda t: list(zip(['veilday0', 'veilday1', 'veilday2', 'orbsun'], hats(['veilday0', 'veilday1', 'veilday2', 'orbsun'], [0, .42, .70, .96], .12, t.ravel()).T.reshape(4, *t.shape))); C.sheet('strip', P, t, x, sw(t))
 # ---- the small sun and its ring
 K.pal('sun', ['#ff9a30', '#ffb03c', '#ffc85a', '#ffe08a', '#ffb850'], veins='#fff0b8', glow=(.42, .55), rough=.9); K.ball(SUN, RS, 'sun', 'orbsun', mirror=False); CAM = unit(V(np.sin(D2R(30)), .05, np.cos(D2R(30))))
 P, t, x = disc(SUN - CAM * .02, CAM, RS * 2.55, seg=40, k=5); C.sheet('corona', P, t, x, 'orbsun')
@@ -94,9 +94,9 @@ def _skin(P, N):
     # breast shield: a rim of turquoise, a gold line, a rising sun
     ch = smooth(.135, .115, ax_) * (nn_ > -.06) * (1 - hd) * (lg > .05); rr = np.hypot(A[:, 0] / .245, (ax_ + .02) / .160); c = mix(c, TQ * (1 + .3 * (r1 - .5))[:, None], ch * smooth(.90, .94, rr) * smooth(1.03, .99, rr) * smooth(-.05, -.02, nn_)); g = ch * gauss(rr, .86, .020); r = np.hypot(A[:, 0], (ax_ - .075) * 1.0); an = np.arctan2(ax_ - .075, A[:, 0]); up = (ax_ < .075); g = np.maximum(g, ch * np.maximum(smooth(.040, .036, r), np.maximum(gauss(r, .058, .0042), smooth(.070, .074, r) * smooth(.125, .115, r) * smooth(.72, .86, np.cos(an * 14)))) * up); c = mix(c, GOLD * (1 + .3 * (r1 - .5))[:, None], np.clip(g, 0, 1)); em += GOLD * (.10 * np.clip(g, 0, 1))[:, None]
     # the abdomen is not there: only dawn
-    dw = smooth(.150, .185, ax_) * (lg > .040) * smooth(.235, .20, A[:, 0]); s_ = np.clip((ax_ - .16) / .40 + .16 * w1 - .25 * np.clip(nn_ / .12, -1, 1) * .4, 0, 1); dc = ramp(DAY, .02 + .92 * s_); cl = smooth(.54, .66, noise3(P * V(2.2, 9, 9), 1.6, 4)); dc = mix(dc, X_('#fff8e0'), .55 * cl); c = mix(c, dc, dw); em = em * (1 - dw)[:, None] + dc * (dw * .34)[:, None]; hm = hm * (1 - .92 * dw)
+    dw = smooth(.150, .185, ax_) * (lg > .040) * smooth(.235, .20, A[:, 0]); s_ = np.clip((ax_ - .16) / .40 + .16 * w1 - .25 * np.clip(nn_ / .12, -1, 1) * .4, 0, 1); dc = ramp(DAY, .17 + .80 * s_); cl = smooth(.54, .66, noise3(P * V(2.2, 9, 9), 1.6, 4)); dc = mix(dc, X_('#fff8e0'), .55 * cl); c = mix(c, dc, dw); em = em * (1 - dw)[:, None] + dc * (dw * .34)[:, None]; hm = hm * (1 - .92 * dw)
     # face
-    er = np.linalg.norm(Q - EC, axis=1) / ER; c = mix(c, ramp(['#4a78ea', '#2f58c8', '#2348a8'], (er - 1) / 1.4), .6 * hd * smooth(2.4, 1.1, er)); g = hd * gauss(er, 1.62, .045) * smooth(-.35, .1, (Q[:, 1] - EC[1]) / ER); c = mix(c, GOLD, .85 * g); sq = (Q - SC) @ SR; sr = np.hypot(sq[:, 0] / SA[0], sq[:, 2] / SA[2]); f_ = hd * smooth(-.10, .0, sq[:, 2]) * smooth(1.35, 1.6, er); c = mix(c, TQ * (1 + .3 * (r1 - .5))[:, None], .9 * f_ * smooth(1.0, 1.05, sr)); md = hd * smooth(.022, .012, Q[:, 0] * (1 + 2 * np.clip(q[:, 2], 0, 1))) * smooth(-.10, .0, q[:, 2]) * smooth(.27, .23, q[:, 2]) * (N[:, 1] > 0); c = mix(c, GOLD, .8 * md); d, u = edge(A); w_ = lerp(.0045, .0095, smooth(-.5, 0, u)) * H; ll = smooth(1.15, .75, d / w_) * lerp(.55, .95, smooth(-.5, 0, u)); c = mix(c, X_('#0e1640'), ll); hm = hm * (1 - ll)
+    er = np.linalg.norm(Q - EC, axis=1) / ER; c = mix(c, ramp(['#4a78ea', '#2f58c8', '#2348a8'], (er - 1) / 1.4), .6 * hd * smooth(2.4, 1.1, er)); g = hd * gauss(er, 1.62, .045) * smooth(-.35, .1, (Q[:, 1] - EC[1]) / ER); c = mix(c, GOLD, .85 * g); sq = (Q - SC) @ SR; sr = np.hypot(sq[:, 0] / SA[0], sq[:, 2] / SA[2]); f_ = hd * smooth(-.10, .0, sq[:, 2]) * smooth(1.35, 1.6, er); c = mix(c, TQ * (1 + .3 * (r1 - .5))[:, None], .9 * f_ * smooth(1.10, 1.17, sr)); md = hd * smooth(.022, .012, Q[:, 0] * (1 + 2 * np.clip(q[:, 2], 0, 1))) * smooth(-.10, .0, q[:, 2]) * smooth(.27, .23, q[:, 2]) * (N[:, 1] > 0); c = mix(c, GOLD, .8 * md); d, u = edge(A); w_ = lerp(.0045, .0095, smooth(-.5, 0, u)) * H; ll = smooth(1.15, .75, d / w_) * lerp(.55, .95, smooth(-.5, 0, u)); c = mix(c, X_('#0e1640'), ll); hm = hm * (1 - ll)
     c = c * (1 + .12 * w2 * (1 - dw))[:, None]; return c, hm, ro, em
 K._skin = _skin
 iris_paint(['#eafff4', '#9ff0dc', '#38c9b8', '#1f86a8', '#1f3f92', '#141a50'], pupil=.46, edge=.055, light=(-.30, .22), glint=.45, flecks=18, glow=.24); seated(K, ECW, ERW)

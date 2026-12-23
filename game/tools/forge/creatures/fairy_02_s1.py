@@ -10,7 +10,7 @@ import kit as kit_, hero as hero_
 from PIL import Image
 from scipy.ndimage import gaussian_filter
 from eyes import alive
-from fairykit import borrow, stretch, pelt
+from fairykit import borrow, stretch, pelt, gleam
 G_ = globals(); stretch(G_, 'fairy_02', 'TAU = 2 * np.pi', "K = Queen('fairy_02')")
 K = Queen('fairy_02_s1'); b = K.b; B = b.bone
 stretch(G_, 'fairy_02', "K.pal('fur', [", '# ====')
@@ -55,20 +55,18 @@ def zone(P):
 def tone(P):
     z, wh, j, u = zone(P); q = (P - K.hc) / H; f = np.abs(u[:, None] - BJ[None]).min(1) / 5.; back = np.clip(-((P - AB[u]) * AI[u]).sum(1) / .12, -1, 1); n1 = noise3(P, 14., 3) - .5
     return np.clip(np.where(z == 2, .04 + 2.2 * np.clip(-.02 - q[:, 2], 0, 1) + .35 * smooth(-.030, -.120, q[:, 1]), np.where(z == 3, .42, .18 + .34 * back + .42 * f ** 2 * (P[:, 1] < .27) + .30 * smooth(.0, -.12, P[:, 2]))) + .26 * n1, 0, 1)
+stretch(G_, 'fairy_02', 'QO_ = catmull', 'def pelt(')
 def fur():
     HT = h(0, -.045, .175); ht = lambda P: np.linalg.norm(P - HT, axis=1) / H; z_ = lambda P: zone(P)[0]
     def keep(P, N):
-        z, wh, j, u = zone(P); q = (P - K.hc) / H; x, y = eyexy(P); inner = ((P - AB[u]) * AI[u]).sum(1) / np.interp(u, BJ, BR); return ~((z == 2) & ((np.hypot((x - .05) / 1.42, (y - .05) / 1.26) < 1.) | (ht(P) < .034))) & ~((z == 3) & (j > 42)) & ~((z == 1) & (P[:, 1] < .24) & (inner > .62) & (np.abs(P[:, 0]) < .085))
+        z, wh, j, u = zone(P); q = (P - K.hc) / H; x, y = eyexy(P); inner = ((P - AB[u]) * AI[u]).sum(1) / np.interp(u, BJ, BR); return ~((z == 2) & ((rimd(x, y) < .055) | (ht(P) < .034))) & ~((z == 3) & (j > 42)) & ~((z == 1) & (P[:, 1] < .24) & (inner > .62) & (np.abs(P[:, 0]) < .085))
     def flow(P, N):
         z, wh, j, u = zone(P); q = (P - K.hc) / H; f = q - V(0, -.045, .20); f = f / (np.linalg.norm(f, axis=1, keepdims=True) + 1e-9) + V(0, -.20, 0) * smooth(.02, -.10, q[:, 1])[:, None] + V(0, .20, -.2) * smooth(.04, .12, q[:, 1])[:, None] + V(0, -.25, -.60) * smooth(.05, .11, np.abs(q[:, 0]))[:, None]
         lg = np.where((j < 20)[:, None], np.array([unit(l[1] - l[0]) for l in LG])[wh], np.array([unit(l[2] - l[1]) for l in LG])[wh]); return np.where((z == 2)[:, None], f, np.where((z == 3)[:, None], lg + V(0, -.3, 0), AT[u]))
     s_ = lambda P, N: np.where(np.linalg.norm(P - HP, axis=1) < .062, 'pg', np.where((zone(P)[0] == 2) & (N[:, 1] < -.12), 'pe', np.where((N[:, 1] < -.35) & (tone(P) < .75), 'ph', np.array(['pa', 'pb', 'pc', 'pd'])[np.clip((tone(P) * 4).astype(int), 0, 3)])))
-    pelt(K, (0, .0, -.18), (.26, .74, .32), keep, flow, lambda P, N: np.where(z_(P) == 2, lerp(.011, .040, smooth(.03, .22, ht(P))), np.where(z_(P) == 3, .026, lerp(.030, .058, smooth(.14, .30, P[:, 1])))), lambda P, N: np.where(z_(P) == 2, lerp(.0062, .0124, smooth(.03, .20, ht(P))), np.where(z_(P) == 3, .0112, lerp(.0108, .0168, smooth(.14, .30, P[:, 1])))),
-         lambda P, N: ['head' if z == 2 else ARM[w] + ('aR' if j < 20 else 'bR') if z == 3 else 'chest' if y > .25 else f'tail{min(3, max(0, int((u - 10) // 9)))}' for z, w, j, u, y in zip(*zone(P), P[:, 1])], lambda P, N: s_(P, N), lift=lambda P, N: np.where(z_(P) == 2, .11, .20), width=.125, sway=.11, n0=130000)
+    pelt(K, (0, .0, -.18), (.26, .74, .32), keep, flow, lambda P, N: np.where(z_(P) == 2, lerp(.011, .040, smooth(.03, .22, ht(P))) + .046 * smooth(.10, .17, (P[:, 1] - K.hc[1]) / H), np.where(z_(P) == 3, .026, lerp(.030, .058, smooth(.14, .30, P[:, 1])) + .026 * smooth(.33, .40, P[:, 1]))), lambda P, N: np.where(z_(P) == 2, lerp(.0062, .0124, smooth(.03, .20, ht(P))), np.where(z_(P) == 3, .0112, lerp(.0108, .0168, smooth(.14, .30, P[:, 1])))),
+         lambda P, N: ['head' if z == 2 else ARM[w] + ('aR' if j < 20 else 'bR') if z == 3 else 'chest' if y > .25 else f'tail{min(3, max(0, int((u - 10) // 9)))}' for z, w, j, u, y in zip(*zone(P), P[:, 1])], lambda P, N: s_(P, N), lift=lambda P, N: np.where(z_(P) == 2, .11 + .30 * smooth(.10, .17, (P[:, 1] - K.hc[1]) / H), .20 + .10 * smooth(.33, .40, P[:, 1])), width=.125, sway=.11, n0=130000)
 HP, HN = K.hit(V(0, .322, .02), V(0, .06, 1.), .4); HP = HP + HN * .030; fur()
-for k, (y, z, As, L, w, nm, li) in enumerate(((.425, .020, (0, 30, 60, 90, 120), .120, .036, 'downc', .50), (.385, .010, (14, 44, 74, 104), .110, .036, 'downb', .42))):
-    for a in As: q, _ = K.hit(V(0, y, z), V(np.sin(D(a)), -.05, np.cos(D(a))), .5); down(q, V(.35 * np.sin(D(a)), -1, .10), L * (1 - .25 * (a < 20)), w, 'chest', li, a > 1, m=9, n=4, name=nm)
-for x_, z_, L, nm in ((0, -.060, .130, 'downc'), (.036, -.060, .115, 'downc'), (.016, -.030, .120, 'down'), (0, .010, .100, 'down'), (.034, .000, .090, 'down')): q, n0 = K.hit(h(x_, .03, z_), V(x_ * 2, 1, .05), .4); tuft(q - n0 * .012, V(x_ * 6, 1, .10), V(x_ * 11, .70, -.55), L, .027, 'head', nm, x_ > 0)
 # ================================================================ her heart, a drop of light
 K.hard2([HP - HN * .010 + V(0, .034, 0), HP + V(0, .015, 0) + HN * .007, HP - V(0, .005, 0) + HN * .009, HP - HN * .005 - V(0, .030, 0)], [.0015, .0140, .0145, .0013], 'heartl', 'chest', mirror=False, n=18, seg=6); sprite(HP + HN * .020, .080, 'chest', 'light')
 # ================================================================ feelers: two short ferns. On one of them somebody sits
@@ -86,9 +84,10 @@ def m_glow(A, N, q, P): d = HP + HN * .04 - P; r = np.linalg.norm(d, axis=1); re
 borrow(G_, 'fairy_02', 'm_eye', 'eq')
 def m_rim(A, N, q, P): return smooth(.30, -.25, N @ V(.10, .10, .98)) * .7, '#ffd2f0', .6
 K.coat('#7a4a96', '#9a64b0', '#b884c4', 'fur', .022, .22, tone=.06, gap=.06, nose=None, mouthc='#f3cfd8', marks=[m_velvet, m_tummy, m_toes, m_eye,
-    K.m_head('#7a3a9a', (0, -.028, .1930), (.0170, .0120, .0150), .10), K.m_line('#5e3a58', [(0, -.042, .192), (0, -.054, .190), (0, -.066, .186)], .0028, head=True, taper=False), K.m_line('#5e3a58', [(0, -.0660, .188), (.012, -.0700, .184), (.026, -.0670, .172), (.038, -.0600, .156)], .0030, head=True), m_glow, m_rim])
+    K.m_head('#7a3a9a', (0, -.028, .1930), (.0170, .0120, .0150), .10), K.m_line('#5e3a58', [(0, -.042, .192), (0, -.054, .190), (0, -.066, .186)], .0028, head=True, taper=False), m_glow, m_rim])
 # ================================================================ the pose: she looks up at the thing on her feeler
 K.pose = dict(chest=[D(-4), 0, D(3)], head=[D(-9), D(-4), D(-10)], anaR=[0, .05, D(-4)], anaL=[D(10), 0, D(-16)], anbL=[D(8), 0, D(-8)], waR=[0, 0, D(9)], waL=[0, 0, D(-3)], wbL=[0, 0, D(6)], tail2=[D(-6), .10, 0], tail3=[D(-10), .16, 0], holdaL=[D(-16), 0, D(-6)], holdaR=[D(4), 0, 0])
+from fairykit import follow; follow(K)      # the fur bends with the skin
 from wonder import wonder
 wonder(K, sky='facets', colors=['#4a1a6e', '#d8329b', '#ffd9a0'], heart=tuple(HP), trace='light', power=tuple(HP + HN * .04), reach=.10)
 K.save(tris=26000)

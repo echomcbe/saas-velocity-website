@@ -49,8 +49,9 @@ def rose_eye(x, y, shape, **k):
     n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(n); dx, dy = x - .02, y + .02; r = np.hypot(dx, dy * .98) / .97; a = np.arctan2(dy, dx)
     c = ramp(['#e59ad6', '#a05ac0', '#6a2f92', '#3a1658'], np.clip((dy + .6) / 1.1, 0, 1).ravel()).reshape(*n, 3); e = c * .25; m = smooth(1.03, .97, r); g = ramp(['#d6ffe6', '#6cf0dc', '#34c4dc', '#2f80d4', '#3a3eb0', '#241260'], np.clip(.46 + .62 * dy, 0, 1).ravel()).reshape(*n, 3); n_ = 12; r1 = r * (1 - .06 * np.cos(a * n_)); k1 = np.floor(a / TAU * n_ + .5 * (r1 < .60)); ring_ = (r1 < .60) * 1. + (r1 < .36); f1 = np.modf(np.abs(np.sin(k1 * 12.9898 + ring_ * 78.233) * 43758.5453))[0]; g = g * (.88 + .26 * f1)[..., None]; g = mix(g, hexc('#e8fff8'), .16 * smooth(.72, .95, f1)); ln = np.minimum(np.abs(((a / TAU * n_ + .5 * (r1 < .60)) % 1) - 0.) , np.abs(((a / TAU * n_ + .5 * (r1 < .60)) % 1) - 1.)) * TAU / n_ * r1; ln = np.minimum(ln, np.minimum(np.abs(r1 - .60), np.abs(r1 - .36)) * 1.0); g = mix(g, hexc('#c8fff4'), smooth(.026, .008, ln) * .22); g = mix(g, hexc('#0a2848'), smooth(.90, 1.0, r)); c = mix(c, g, m); e = mix(e, g * (.75 - .25 * smooth(.6, 1., r))[..., None], m)
     p = smooth(1.12, .88, np.hypot(dx, dy * .94) / .47); c = mix(c, hexc('#10082a'), p); e = e * (1 - p)[..., None]; sh = smooth(-.20, .0, d) * smooth(.15, .6, y); c = c * (1 - .22 * sh)[..., None]; e = e * (1 - .50 * sh)[..., None]
-    inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(hexc('#2a0d3a'), c.shape), c, inn); e = e * inn[..., None]; up = .034 + .010 * smooth(.0, .5, y); c, e = alive(c, e * .55, x, y, iris=(.02, -.02, .97), pupil=(.40, .47), calm=1, edge=.09); return np.dstack([c, smooth(.012, -.012, d - up)]), e
+    inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(hexc('#2a0d3a'), c.shape), c, inn); e = e * inn[..., None]; up = .034 + .010 * smooth(.0, .5, y); c, e = gleam(*alive(c, e * .55, x, y, iris=(.02, -.02, .97), pupil=(.40, .47), calm=1, edge=.09, glint=0), x, y, k=.68); return np.dstack([c, smooth(.012, -.012, d - up)]), e
 from eyes import alive
+from fairykit import gleam
 hero_.eye_paint = rose_eye
 def lid(ks, off, r, d_, k):
     q = K.dec[0]; p = catmull([(*EYES['queen'][i], 0) for i in ks], 12)[:, :2]; o = ep + (q['u'] * (p[:, :1] * 1.03) + q['v'] * (p[:, 1:] + off)) * q['z']; o = K.drop(b.arrays(), o, ed) + ed * d_ * H; w = np.sin(np.pi * np.linspace(.10, .93, 12)) ** .9
@@ -169,6 +170,7 @@ def pelt(n0=110000, m=4):
     ai = cKDTree(AB).query(P)[1]; bone = np.array([f"{ARM[wh_]}{'abc'[min(j // 20, 2)]}R" if o else 'head' if hh else 'neck' if y_ > 1.80 else 'chest' if y_ > 1.45 else f'tail{min(3, a_ // 10)}' for o, wh_, j, hh, y_, a_ in zip(on, which, aj, hd, P[:, 1], ai)]); s_ = tone(P) + g.normal(0, .05, len(P)); pal = np.where(np.linalg.norm(P - HP, axis=1) < .085, 'pg', np.where(hd & (N[:, 1] < -.12), 'pe', np.where((N[:, 1] < -.35) & (s_ < .75), 'ph', np.array(['pa', 'pb', 'pc', 'pd'])[np.clip((s_ * 4).astype(int), 0, 3)]))); print('pelt', len(P), 'blades', len(P) * len(F) * 2, 'tris')
     for bn_ in np.unique(bone):
         for pl in np.unique(pal[bone == bn_]): z = (bone == bn_) & (pal == pl); k = z.sum(); K.parts.append(((vv[z].reshape(-1, 3), (F[None] + np.arange(k)[:, None, None] * m * 3).reshape(-1, 3), np.c_[np.tile(np.repeat(t, 3), k) * .999 + 2 * K.T(pl), np.tile(np.abs(X3), k * m)]), 8, str(bn_), True))
+    K.fur_ = getattr(K, 'fur_', []) + [(vv.reshape(len(P), -1, 3), P)]
 KP = K.dec[0]; eyexy = lambda A: (((np.c_[np.abs(A[:, 0]), A[:, 1:]] - ep) @ KP['u']) / KP['z'], ((np.c_[np.abs(A[:, 0]), A[:, 1:]] - ep) @ KP['v']) / KP['z'])
 pelt()
 for x_, z_, L, nm in ((0, -.075, .185, 'downc'), (.034, -.075, .165, 'downc'), (.062, -.060, .140, 'downc'), (.018, -.045, .175, 'down'), (0, -.015, .160, 'down'), (.034, -.015, .140, 'down'), (.016, .015, .125, 'down'), (0, .045, .105, 'down'), (.030, .035, .095, 'down')):      # the fur crown between the feelers
@@ -336,6 +338,7 @@ K.coat('#5a2478', '#7a3496', '#9a4aac', 'fur', .022, .22, tone=.06, gap=.06, nos
     K.m_head('#7a3a9a', (0, -.018, .2060), (.0190, .0135, .0160), .10), K.m_line('#5e3a58', [(0, -.032, .206), (0, -.046, .205), (0, -.060, .200)], .0030, head=True, taper=False), m_rim])
 # ================================================================ the pose: she opens all four wings, very slowly, so that the old man can see every colour. One hand leads the river
 K.pose = dict(chest=[D(-3), .06, D(6)], neck=[D(3), .10, D(-3)], head=[D(3), .20, D(-9)], waR=[0, D(-4), 0], waL=[0, D(3), 0], wbR=[0, D(-4), 0], wbL=[0, D(3), 0], anaR=[.02, 0, -.04], anaL=[-.02, .05, .03], tail0=[D(2), 0, D(-6)], tail1=[D(-2), .05, D(-7)], tail2=[0, 0, D(-2)], tail3=[D(-6), .08, D(14)], baR=[0, 0, D(3)], baL=[0, 0, D(-2)], veil0aL=[D(2), 0, D(3)], veil1aR=[D(-2), 0, D(2)])
+from fairykit import follow; follow(K)      # the fur bends with the skin
 from wonder import wonder
 wonder(K, sky='facets', window=[m_glassdrop], colors=['#4a1a6e', '#d8329b', '#ffd9a0'], heart=tuple(HP), trace='light', power=tuple(HP + HN * .06), reach=.24)
 K.save(tris=40000)

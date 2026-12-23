@@ -46,8 +46,8 @@ const MAKE = {
   },
   earth(k) { const c = k.c;
     k.add = 0; k.spark = { tile: T.grain, life: [0.4, 0.8], size: [0.25, 0.55], grow: 1.5, speed: [2.5, 6], up: [0.5, 2], drag: 1.6, g: -9, spin: [0.5, 3], a: c('main', 0.9), b: c('hot', 0.9) };
-    k.bits = { tile: [T.dust, T.puff, 5], life: [0.6, 1.2], size: [0.5, 0.95], grow: [1.6, 2.2], speed: [0.8, 3], up: [0.3, 1.4], drag: 2, erode: 0.45, a: c('ink', 0.85), b: c('hot', 0.85), alpha: 0.7, spin: [0.1, 0.6], fade: 0.12 };
-    k.puff = { tile: [T.dust, 5, 6], life: [0.9, 1.8], size: [0.6, 1], grow: [1.8, 2.6], speed: [0.5, 2.2], up: [0.2, 0.8], drag: 1.8, erode: 0.4, a: c('ink', 0.85), b: c('hot', 0.8), alpha: 0.5, spin: [0.1, 0.4], fade: 0.2 };
+    k.bits = { dust: 1, tile: [T.dust, T.puff, 5], life: [0.6, 1.2], size: [0.5, 0.95], grow: [1.6, 2.2], speed: [0.8, 3], up: [0.3, 1.4], drag: 2, erode: 0.45, a: c('ink', 0.85), b: c('hot', 0.85), alpha: 0.7, spin: [0.1, 0.6], fade: 0.12 };
+    k.puff = { dust: 1, tile: [T.dust, 5, 6], life: [0.9, 1.8], size: [0.6, 1], grow: [1.8, 2.6], speed: [0.5, 2.2], up: [0.2, 0.8], drag: 1.8, erode: 0.4, a: c('ink', 0.85), b: c('hot', 0.8), alpha: 0.5, spin: [0.1, 0.4], fade: 0.2 };
     k.mote = { tile: T.grain, life: [0.9, 1.6], size: [0.15, 0.35], grow: 1.2, speed: [0.1, 0.5], up: [0.3, 0.9], turb: 0.3, a: c('main', 0.9), b: c('hot', 0.9), spin: [0.3, 1], fade: 0.25, alpha: 0.9 };
     k.chunk = { geo: 'rock', shape: 'up', spread: 0.75, size: [0.12, 0.36], speed: [3.6, 8], g: -18, life: [1, 1.8], spin: [3, 10], a: c('deep', 1.2), b: c('acc', 0.8), vary: 0.35 };
     k.grow = { geo: 'slab', a: c('deep', 1.15), b: c('acc', 0.8), flat: 1, vary: 0.3, emit: 10.7 }; /* a little ore in the seams, moss on top */ k.plate = { geo: 'plate', a: c('deep', 1.0), b: c('hot', 0.85), flat: 1, vary: 0.35 }; k.wall = { st: 3, a: c('main', 0.85), b: c('hot', 0.8), add: 0, curl: 0, lean: 0.35, height: 0.95, rise: 0.12 }; k.dome = { st: 3, a: c('main', 0.95), b: c('hot', 0.95), add: 0 };

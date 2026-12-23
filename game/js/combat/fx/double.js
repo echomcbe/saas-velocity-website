@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { material, FRAG } from './gpu.js';
+import { material, FRAG, rehearse } from './gpu.js';
 
 const ROOT = new URL('../../../', import.meta.url), HAVE = { dark_01: { size: 1.8, late: 0.33, rim: '#5b48d6', eye: '#dff1ff' } }, STEP = 1 / 36, KEEP = 30, files = new Map(); let loader = null, table = null;
 const lines = () => (table ||= fetch(new URL('data/models.json', ROOT)).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
@@ -84,6 +84,8 @@ void main(){ float feet=feetOf(vR.z+vR.x*1.2); if(feet<.06) discard;
 }
 #endif`;
 
+/** the three skins of a shadow: depth, core, flames */
+function skins(u, def) { const M = (d, x, side = THREE.FrontSide) => { const q = material('', '', { uniforms: u, side, defines: { ...def, ...d } }); q.vertexShader = VS; q.fragmentShader = FRAG + FS; return Object.assign(q, x); }; return [M({ DEEP: 1 }, { colorWrite: false, depthWrite: true }), M({}, { depthFunc: THREE.LessEqualDepth }), M({ TUFT: 1 }, {}, THREE.DoubleSide)]; }
 const m1 = new THREE.Matrix4(), m2 = new THREE.Matrix4(), v = new THREE.Vector3(), w = new THREE.Vector3(), e1 = new THREE.Vector3(), { clamp, smoothstep: soft } = THREE.MathUtils;
 const rootOf = (names) => Math.max(0, names.indexOf('root'));
 class Twin {
@@ -95,7 +97,7 @@ class Twin {
     const Q = body.world[r].clone().multiply(body.inv[r]), col = !!body.geo.attributes.color; body.geo.computeBoundingBox(); const B = body.geo.boundingBox.clone().applyMatrix4(Q), L = Math.max(B.max.z - B.min.z, B.max.y - B.min.y); this.L = L; const V4 = (y = 0) => ({ value: new THREE.Vector4(0, y, 0, 1) });
     this.u = { uQ: { value: Q }, uBody: { value: new THREE.Vector4(1, 0, 1 / L, 0) }, uWind: { value: new THREE.Vector3() }, uE0: V4(-9), uE1: V4(-9), uA_: { value: new THREE.Color(o.rim || '#5b48d6') }, uB_: { value: new THREE.Color(o.eye || '#dff1ff') }, uK2: { value: new THREE.Vector2() } }; this.eyes(body.world[r], L);
     const def = col ? { HASC: 1 } : {}, tufts = this.tufts(body.geo, Q, L);
-    const M = (d, x, side_ = THREE.FrontSide) => { const q = material('', '', { uniforms: this.u, side: side_, defines: { ...def, ...d } }); q.vertexShader = VS; q.fragmentShader = FRAG + FS; return Object.assign(q, x); }; this.mat = [M({ DEEP: 1 }, { colorWrite: false, depthWrite: true }), M({}, { depthFunc: THREE.LessEqualDepth }), M({ TUFT: 1 }, {}, THREE.DoubleSide)];
+    this.mat = skins(this.u, def);
     this.meshes = this.mat.map((q, i) => { const m = new THREE.SkinnedMesh(i === 2 ? tufts : body.geo, q); m.skeleton = this.skel; m.bindMatrix.identity(); m.bindMatrixInverse.identity(); m.updateMatrixWorld = function () { this.matrixWorldNeedsUpdate = false; }; m.matrixAutoUpdate = m.matrixWorldAutoUpdate = false; m.frustumCulled = false; m.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 9); m.computeBoundingSphere = m.computeBoundingBox = () => {}; m.renderOrder = 7 + i * 0.1; m.name = 'fx-double'; m.visible = false; D.parent.add(m); return m; });
     this.k = 0; this.side = 1; this.off = new THREE.Vector3(); this.set = false; this.act = null; this.grow = o.size * 0.8; this.wind = new THREE.Vector3(); this.cov = 1;
   }
@@ -141,7 +143,7 @@ class Twin {
 
 /** All living shadows. The nearest ones are drawn (1 on low, 2 on medium, 4 on high). */
 export class Doubles {
-  constructor(fx, parent) { this.fx = fx; this.parent = parent; this.low = fx.tier === 'low'; this.max = this.low ? 1 : fx.tier === 'high' ? 4 : 2; this.list = new Map(); this.bad = new Set(); this.table = {}; lines().then((t) => { this.table = t || {}; }); }
+  constructor(fx, parent) { this.fx = fx; this.parent = parent; this.low = fx.tier === 'low'; this.max = this.low ? 1 : fx.tier === 'high' ? 4 : 2; this.list = new Map(); this.bad = new Set(); this.table = {}; lines().then((t) => { this.table = t || {}; }); const V4 = () => ({ value: new THREE.Vector4() }); this.warm = skins({ uQ: { value: new THREE.Matrix4() }, uBody: { value: new THREE.Vector4(1, 0, 1, 0) }, uWind: { value: new THREE.Vector3() }, uE0: V4(), uE1: V4(), uA_: { value: new THREE.Color() }, uB_: { value: new THREE.Color() }, uK2: { value: new THREE.Vector2() } }, { HASC: 1 }); this.cool = rehearse(parent, this.warm); }
   has(S) { const k = S.info.key; return !!(HAVE[k] || this.table[k]?.shadow) && !this.bad.has(k) && !S.info.placeholder; }
   async build(S) {
     const id = S.info.key; try { const L = (await lines())[id] || {}, own = typeof L.shadow === 'string' ? { file: L.shadow } : L.shadow || {}, body = own.file ? await fetchBody(own.file) : plain(await fetchBody(L.far || L.file)); if (this.list.has(S)) this.list.set(S, new Twin(this, S, body, { size: 1.8, late: 0.33, ...HAVE[id], ...own })); } catch (e) { this.bad.add(id); this.list.delete(S); console.warn('living shadow of ' + id + ': ' + (e?.message || e)); }
@@ -152,5 +154,5 @@ export class Doubles {
   /** it steps forward and strikes with its creature. o: time (seconds), far (how far, 1 = its own length), big */
   strike(S, o = {}) { this.list.get(S)?.strike(o); }
   update() { if (!this.list.size) return; const t = this.fx.time, L = []; for (const [S, T] of this.list) { if (!T) continue; if (t - (T.seen ??= t) > 0.5) { T.dispose(); this.list.delete(S); } else L.push(T); } if (L.length > this.max) { L.sort((a, b) => a.rank - b.rank); for (const T of L.slice(this.max)) for (const m of T.meshes) m.visible = false; } }
-  dispose() { for (const T of this.list.values()) T?.dispose(); this.list.clear(); }
+  dispose() { this.cool(); for (const m of this.warm) m.dispose(); for (const T of this.list.values()) T?.dispose(); this.list.clear(); }
 }

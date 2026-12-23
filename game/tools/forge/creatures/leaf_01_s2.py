@@ -41,7 +41,7 @@ e('head', (.0155, -.080, .400), (.0215, .0250, .062), .028); e('head', (0, -.045
 e('head', (.090, .020, .116), (.070, .068, .082), .044); b.cut('head', h(.0265, -.045, .467), V(.0060, .0095, .016) * H, .004 * H, rot(0, 40, 34)); c('head', (.052, .062, .222), (.112, .072, .196), .008, .013, .040)
 K.my = lambda P: K.hc[1] + H * (-.0975 - .003 * np.clip(np.abs(P[:, 0]) / H / .028, 0, 1.3) ** 2 - .05 * np.clip(.440 - (P[:, 2] - K.hc[2]) / H, 0, .10))
 K.decal(EA, EL, .071, [(-1.08, .02), (-.78, .38), (-.20, .52), (.44, .38), (1.08, -.06), (.90, -.36), (.44, -.58), (-.18, -.62), (-.80, -.40)], -31, .013, dict(top='#8a3a06', low='#ffc23a', pupil='#1a0a12', lash='#22102a', slit=.50, tall=.54, iris=(-.03, -.08, .66), edge=.050, glow=.26))
-borrow(G_, 'leaf_01', 'ring_eye', 'eyes', change={'ring_eye': [("k['tall']), calm=.7", "k['tall']), calm=.6")], 'eyes': [('smooth(.55, .85, np.abs(xy[:, 0]))', 'smooth(.62, .90, np.abs(xy[:, 0]))')]}); eyes_ = eyes; eyes0 = K._eyes; hero.eye_paint = ring_eye; K._eyes = eyes_
+borrow(G_, 'leaf_01', 'ring_eye', 'eyes', change={'ring_eye': [("k['tall']), calm=.7", "k['tall']), calm=.6")], 'eyes': [('np.maximum(smooth(.55, .85, np.abs(xy[:, 0])), smooth(.01, .10, top_ - xy[:, 1]))', '1.'), ("e_['shape']) < .10)", "e_['shape']) < .18)")]}); eyes_ = eyes; eyes0 = K._eyes; hero.eye_paint = ring_eye; K._eyes = eyes_
 K.freeze()
 borrow(G_, 'leaf_01', 'mesh', 'turnout', 'LP', 'leafg', 'tube', 'egg', 'PET', 'blossom', 'settle', 'lay', 'lock', 'fib', 'hq')
 KN = None; B0 = h(.058, .142, -.010)
@@ -88,7 +88,7 @@ for row, (t, L_, m, W) in enumerate(((.95, .150, 9, .0180), (.84, .155, 9, .0190
     for i in range(m):
         a = (i + (.5 if row % 2 else .08)) / m * pi * .985
         if row < 2 or (row < 3 and a < 2.75): continue
-        p, n, T = nring(t, a); fr = smooth(1.9, 2.9, a); L2 = L_ * rr.uniform(.8, 1.2) * (1 + .25 * fr); dn = unit(V(.05 * np.sin(a), -1, lerp(-.50, .30, fr))); sd = np.cross(dn, n); wv = rr.uniform(.4, 1.) * (-1) ** (i + row) * .018; P = np.array([p - n * .02 + V(0, .02, 0), p + dn * L2 * .25, p + dn * L2 * .55 + sd * wv, p + dn * L2 * .8 - sd * wv * .6, p + dn * L2 + sd * wv * 1.2]); C, g = lay(P, .008 + .0025 * (5 - row), 8, .006); lock(C, g, W * rr.uniform(.85, 1.15), 'mane', 'neck1' if t > .6 else 'neck', True, .42, 7, 6, .35)
+        p, n, T = nring(t, a); fr = smooth(1.9, 2.9, a); L2 = L_ * rr.uniform(.8, 1.2) * (1 + .25 * fr); dn = unit(V(.05 * np.sin(a), -1, lerp(-.50, .30 if row > 2 else .02, fr))); sd = np.cross(dn, n); wv = rr.uniform(.4, 1.) * (-1) ** (i + row) * .018; P = np.array([p - n * .02 + V(0, .02, 0), p + dn * L2 * .25, p + dn * L2 * .55 + sd * wv, p + dn * L2 * .8 - sd * wv * .6, p + dn * L2 + sd * wv * 1.2]); C, g = lay(P, .008 + .0025 * (5 - row), 8, .006); lock(C, g, W * rr.uniform(.85, 1.15), 'mane', 'neck1' if t > .6 else 'neck', True, .42, 7, 6, .35)
 # ------------------------------------------------------------------ the short cape: real leaves, too many of them, none lies as it should
 for row, (z, y0, m, a0, a1, L_, W) in enumerate(((-.115, 1.045, 6, 6, 88, .150, .042), (-.030, 1.045, 7, 3, 98, .155, .044), (.055, 1.045, 7, 6, 106, .155, .044), (.135, 1.045, 7, 3, 104, .150, .042), (.205, 1.070, 6, 8, 96, .140, .040))):
     for i in range(m):

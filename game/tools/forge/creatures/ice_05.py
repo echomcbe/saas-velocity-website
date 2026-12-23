@@ -55,8 +55,7 @@ e, c = K._e, K._c
 e('head', (0, .080, .115), (.225, .205, .200), .10); e('head', (0, -.100, .215), (.122, .062, .085), .06); e('jaw', (0, -.185, .120), (.150, .082, .150), .07); e('head', (.165, -.110, .010), (.098, .115, .140), .10)      # forehead, upper lip, chin, cheek
 b.ell('body0', (.225, 1.13, .56), (.150, .180, .230), .12, rot(-12));
 # mouth: small, high at the corners. That is how a narwhal is made, and it suits her
-MZ, MYY = np.array([1.050, 1.068, 1.095, 1.145, 1.300]), np.array([1.104, 1.089, 1.075, 1.066, 1.062]); my_ = PI(MZ, MYY); K.nz = .30; K.nos = []; K.my = lambda P: my_(np.clip(P[:, 2], MZ[0], MZ[-1])); K.mz = (MZ[0] - HC[2], MZ[-1] - HC[2])
-for z in np.arange(MZ[0] + .010, 1.28, .015): sl = float(my_(min(z + .01, 1.28)) - my_(z - .01)) / .02; b.slab('jaw', V(0, float(my_(z)), z), V(.30, float(my_(z)), z), .012, .021, unit(V(0, 1, -sl)), .18, .007, -1)
+MZ, MYY = np.array([1.050, 1.068, 1.095, 1.145, 1.300]), np.array([1.082, 1.078, 1.072, 1.066, 1.062]); my_ = PI(MZ, MYY); K.nz = .30; K.nos = []; K.my = lambda P: my_(np.clip(P[:, 2], MZ[0], MZ[-1])); K.mz = (MZ[0] - HC[2], MZ[-1] - HC[2])
 b.cut('head', V(0, 1.565, .70), V(.050, .030, .022), .020)                                                                                 # blowhole
 T0, TA = V(.034, 1.132, 1.150), unit(V(.012, .085, 1.)); b.ell('head', T0 + TA * .050, (.090, .080, .050), .035)                              # the lip that holds the tusk
 # eye: small, set low and wide like hers really is, with soft folds around it
@@ -68,12 +67,12 @@ def lid(rng, off, r, d_, k, s_=1.08):
     """Folds of skin that follow the outline of the eye."""
     q = K.dec[0]; p = catmull([(*EYES['narwal'][i], 0) for i in rng], 9)[:, :2]; o = q['o'] + (q['u'] * p[:, :1] * s_ + q['v'] * (p[:, 1:] * s_ + off)) * q['z'] + q['d'] * d_
     for i in range(8): b.cap('head', o[i], o[i + 1], r * (1 - .40 * abs(i - 4) / 4), r * (1 - .40 * abs(i - 3) / 4), k)
-lid((0, 1, 2, 3, 4), .24, .0120, .003, .011); lid((0, 7, 6, 5, 4), -.18, .0072, -.002, .009); lid((0, 7, 6, 5, 4), -.70, .0070, -.008, .012, 1.22); lid((0, 1, 2, 3, 4), .74, .0070, -.006, .012, 1.22)
+lid((0, 1, 2, 3, 4), .22, .0095, .002, .013); lid((0, 7, 6, 5, 4), -.18, .0072, -.002, .009); lid((0, 7, 6, 5, 4), -.70, .0070, -.008, .012, 1.22); lid((0, 1, 2, 3, 4), .74, .0070, -.006, .012, 1.22)
 # paddles: short and broad, the tips curled up as in old narwhals
 def paddle(n, parent, C_, W_, nrm, flat, bones, k0=.08):
-    P = catmull([V(*q) for q in C_], 25); w = PI(np.linspace(0, 1, len(W_)), W_)(np.linspace(0, 1, 25)); par = parent; M = catmull([V(*q) for q in nrm], 25)
-    for i in range(bones): K.pair(n + 'abc'[i], par, P[int(24 * i / bones)]); par = n + 'abc'[i]
-    for i in range(24): T = unit(P[i + 1] - P[i]); m = unit(M[i] - T * (M[i] @ T)); b.slab(n + 'abc'[min(bones - 1, i * bones // 24)] + 'R', P[i], P[i + 1], w[i], w[i + 1], m, flat * (1.45 - .8 * i / 24), k0 if i < 3 else .02)
+    P = catmull([V(*q) for q in C_], 61); w = PI(np.linspace(0, 1, len(W_)), W_)(np.linspace(0, 1, 61)); par = parent; M = catmull([V(*q) for q in nrm], 61)
+    for i in range(bones): K.pair(n + 'abc'[i], par, P[int(60 * i / bones)]); par = n + 'abc'[i]
+    for i in range(60): T = unit(P[i + 1] - P[i]); m = unit(M[i] - T * (M[i] @ T)); b.slab(n + 'abc'[min(bones - 1, i * bones // 60)] + 'R', P[i], P[i + 1], w[i], w[i + 1], m, flat * (1.45 - .8 * i / 60), k0 if i < 7 else .024)          # sixty short pieces: with fewer the fin has steps
     return P, w
 PF, PW = paddle('pf', 'body0', [(.255, 1.035, .600), (.410, .925, .565), (.580, .850, .460), (.720, .870, .330), (.790, .955, .230)], [.105, .150, .175, .130, .022], [(.45, .85, .20), (.45, .85, .2), (.25, .95, .2), (-.35, .90, .2), (-.75, .60, .2)], .20, 2)
 K.pair('fla', 'body5', V(.045, 1.252, -1.30)); B('veil0', 'flaR', V(.55, 1.29, -1.80)); B('veil1', 'flaL', V(-.55, 1.29, -1.80))
@@ -205,7 +204,7 @@ def paint(s, P, N, spool=True):
     ed = limb * smooth(.80, 1.0, dl / np.maximum(PW[jl], .02)) * smooth(6, 14, jl); c = mix(c, GREEN, ed * .5); em += GREEN * (ed * .25)[:, None]
     # face
     d = A - EY['o']; u, w = d @ EY['u'] / EY['z'], d @ EY['v'] / EY['z']; near = np.linalg.norm(d, axis=1) < EY['z'] * 3.2; r_ = np.hypot(u * .80, w); so = smooth(1.55, 1.05, r_) * near; c = mix(c, X_('#1c1058'), so * .45); lid = smooth(.16, .05, np.abs(r_ - 1.36)) * smooth(.15, .7, w) * near; c = mix(c, X_('#7f6df0'), lid * .32); hm += .0030 * lid - .0030 * smooth(.10, .03, np.abs(r_ - 1.58)) * smooth(.15, .7, w) * near; em *= (1 - so)[:, None]; c = mix(c, INK, smooth(1.10, .96, np.hypot(u * .88, (w + .12) * 1.62)) * near); tr = 0. * w; c = mix(c, GREEN, tr * .7); em += GREEN * (tr * .35)[:, None]               # one loose turn of the thread under the eye
-    ly = K.my(P); lip = smooth(.0072, .0036, np.abs(y - ly)) * smooth(MZ[0] - .012, MZ[0] + .012, z); c = mix(c, INK, lip * .92); em *= (1 - lip)[:, None]
+    ly = K.my(P); lip = smooth(.0056, .0022, np.abs(y - ly)) * smooth(MZ[0] - .012, MZ[0] + .012, z); c = mix(c, INK, lip * .80); em *= (1 - lip)[:, None]
     bl = smooth(1.10, .80, np.linalg.norm((A - V(0, 1.548, .70)) / V(.062, .050, .030), axis=1)); c = mix(c, INK, bl * .85); return c, hm, ro, em
 K.coat('#22136a', '#5b45d6', '#f4f2ff')
 # ================= weights: the trunk bends in one smooth line, the flukes grow out of it

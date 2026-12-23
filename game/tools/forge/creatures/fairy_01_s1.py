@@ -8,7 +8,7 @@ import sys, json, struct; sys.path.insert(0, os.path.join(os.path.dirname(os.pat
 from plans import *
 import kit as kit_, hero as hero_
 from PIL import Image
-from fairykit import borrow, pelt
+from fairykit import borrow, pelt, gleam
 from eyes import alive
 TAU = 2 * np.pi; D = np.radians; G_ = globals()
 borrow(G_, 'fairy_01', 'Moon', 'hx', 'rgb_')
@@ -40,7 +40,7 @@ b.cut('head', h(0, -.060, .222), np.array([.0018, .013, .012]) * H, .007 * H); b
 EYES['lune'] = [(-.77, -.14), (-.65, .34), (-.20, .66), (.30, .67), (.72, .36), (.79, -.10), (.53, -.55), (.02, -.71), (-.50, -.57)]; EYES['big'] = EYES['lune']
 K.look('lune', at=EA, look=EL, size=.0790, top='#1b0d4a', low='#e48ad0', tilt=ET_, lid=0, iris=(.02, -.01, .60), lash='#24162e')
 borrow(G_, 'fairy_01', 'moon_eye', 'lid', change={'moon_eye': [("    for hx_, hy_, a_, b_ in ((-.105, .195, .105, .090), (.20, -.105, .042, .036)):", "    for hx_, hy_, a_, b_ in ():"), ('/ .50; halo', '/ .66; halo'), ('/ .405; p', '/ .56; p'), ("['#ffc2d8', '#e09ad8', '#a56cc4', '#5f3a92', '#38205f']", "['#7a4a94', '#5a3680', '#3c2466', '#2a184c', '#22123e']"), ("hexc('#32184f'), c.shape", "hexc('#24162e'), c.shape"), ('up = .030 + .070 * smooth(-.10, .34, y) + .040 * smooth(.35, 1.05, x) * smooth(-.1, .3, y)', 'up = .030 + .030 * smooth(-.05, .40, y)')]})
-hero_.eye_paint = lambda x, y, shape, **k: (lambda q: alive(q[0], q[1], x, y, iris=(.03, .0, .66), pupil=(.84, .86), calm=1))(moon_eye(x, y, shape, **k))
+hero_.eye_paint = lambda x, y, shape, **k: (lambda q: gleam(*alive(q[0], q[1], x, y, iris=(.03, .0, .66), pupil=(.84, .86), calm=1, glint=0), x, y, size=(.100, .125), k=.74))(moon_eye(x, y, shape, **k))
 lid((0, 1, 2, 3, 4), .10, .0046, -.0010, .010)
 # ================================================================ the ears: up, over, and all the way down to the grass
 EPS = dict(R=[(.066, .132, -.075), (.094, .206, -.100), (.124, .300, -.122), (.156, .392, -.130), (.192, .478, -.124), (.232, .556, -.106), (.276, .622, -.078)], L=[(-.066, .132, -.075), (-.096, .206, -.098), (-.160, .232, -.066), (-.220, .176, -.006), (-.246, .062, .046), (-.240, -.056, .094), (-.222, -.164, .142), (-.206, -.246, .196), (-.200, -.300, .270)])
@@ -134,6 +134,7 @@ def lay(s_, y0=.016):
         e = abs(P[:, 1].min() - y0) + .0002 * abs(r); best = min(best or (9, 0), (e, r))
     K.pose[f'eab{s_}'] = [0, 0, D(best[1])]; print('ear', s_, best)
 lay('L')
+from fairykit import follow; follow(K)      # the fur bends with the skin
 from wonder import wonder
 wonder(K, trace='blossoms', power='orb0', reach=.10)
 K.save(tris=30000)

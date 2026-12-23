@@ -531,6 +531,6 @@ if __name__ == '__main__':
         w_.store(path, g, V_)
     kit.write_glb = write_glb
     from wonder import wonder
-    def tailwin(A_, N, q, P): return m_night(A_, N, q, P)[0] * (P[:, 2] < -.30) * (P[:, 1] < 1.15), None, 0.   # only the tail; a rule by distance from the head once cut black rings into the horns
-    wonder(K, sky='galaxy', window=['night', 'nsec', 'back', tailwin], colors=['#0b1030', '#4a3aa0', '#cfe0ff'], ends=[('da1', .55), ('fi1', .6)], into='stars', flow=[('fi1', .2), ('fi2', .2), ('da1', .2)], trace='light', power=tuple(C0 + F_ * .1), reach=.60, heart=tuple(C0 + V(0, 0, -.6)))
+    def tailwin(A_, N, q, P): z = P[:, 2]; return m_night(A_, N, q, P)[0] * smooth(-.90, -1.25, z) * smooth(-5.75, -5.35, z) * (np.abs(P[:, 0]) < .34) * (P[:, 1] < .60), None, 0.   # the tail alone, without its ring of light; a rule by distance from the head once cut black rings into the horns
+    wonder(K, sky='galaxy', zoom=2.2, window=['night', 'nsec', 'back', tailwin], colors=['#0b1030', '#4a3aa0', '#cfe0ff'], ends=[('da1', .55), ('fi1', .6)], into='stars', flow=[('fi1', .2), ('fi2', .2), ('da1', .2)], trace='light', power=tuple(C0 + F_ * .1), reach=.60, heart=tuple(C0 + V(0, 0, -.6)))
     K.save(res=.0075, tris=25500, head_tex=3.2); J = json.load(open(sys.argv[1] + '.json')); J.update(phase=PHASE, lid='#39478f'); json.dump(J, open(sys.argv[1] + '.json', 'w'))

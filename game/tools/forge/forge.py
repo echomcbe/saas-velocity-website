@@ -186,7 +186,7 @@ def unwrap(v, f, n, size):
     po = xatlas.PackOptions(); po.resolution = size; po.padding = 3; po.bruteForce = False; po.create_image = False; at.generate(co, po); m, i, uv = at[0]; print('atlases', at.atlas_count, 'uv max', uv.max(0), 'charts', at.chart_count, 'atlas', at.width, at.height, 'fill', round(at.utilization, 2)); return m, i, uv
 
 @njit(parallel=True, cache=True)
-def raster(uv, f, attr, S):
+def _centres(uv, f, attr, S):
     K = attr.shape[1]; O = np.zeros((S, S, K), np.float32); M = np.zeros((S, S), np.uint8)
     for t in prange(f.shape[0]):
         a, b, c = f[t]; x0, y0 = uv[a, 0] * S - .5, uv[a, 1] * S - .5; x1, y1 = uv[b, 0] * S - .5, uv[b, 1] * S - .5; x2, y2 = uv[c, 0] * S - .5, uv[c, 1] * S - .5
@@ -198,6 +198,26 @@ def raster(uv, f, attr, S):
                 if u >= e and w >= e and u + w <= 1 - e:
                     M[j, i] = 1
                     for k in range(K): O[j, i, k] = attr[a, k] * (1 - u - w) + attr[b, k] * u + attr[c, k] * w
+    return O, M
+@njit(cache=True)
+def _thinfaces(uv, f, attr, S, O, M):
+    """Second pass: a face thinner than a texel holds no texel centre and stayed empty, so it was filled with the colour of any neighbour in the picture (bright splinters on feathers, hairs, threads). Here every face gets the free texels it touches; texels painted by the first pass are never changed."""
+    for t in range(f.shape[0]):
+        a, b, c = f[t]; x0, y0 = uv[a, 0] * S - .5, uv[a, 1] * S - .5; x1, y1 = uv[b, 0] * S - .5, uv[b, 1] * S - .5; x2, y2 = uv[c, 0] * S - .5, uv[c, 1] * S - .5
+        for j in range(max(0, int(min(y0, y1, y2)) - 1), min(S - 1, int(max(y0, y1, y2)) + 2) + 1):
+            for i in range(max(0, int(min(x0, x1, x2)) - 1), min(S - 1, int(max(x0, x1, x2)) + 2) + 1):
+                if M[j, i]: continue
+                bd, bu, bw = 9., 0., 0.  # nearest point on the three edges
+                for k in range(3):
+                    px, py, qx, qy = (x0, y0, x1, y1) if k == 0 else (x0, y0, x2, y2) if k == 1 else (x1, y1, x2, y2); ex, ey = qx - px, qy - py; h = min(1., max(0., ((i - px) * ex + (j - py) * ey) / (ex * ex + ey * ey + 1e-12))); d = np.hypot(px + ex * h - i, py + ey * h - j)
+                    if d < bd: bd = d; bu, bw = (h, 0.) if k == 0 else (0., h) if k == 1 else (1. - h, h)
+                if bd < .80:
+                    M[j, i] = 1
+                    for k in range(attr.shape[1]): O[j, i, k] = attr[a, k] * (1 - bu - bw) + attr[b, k] * bu + attr[c, k] * bw
+def raster(uv, f, attr, S):
+    """Paints every face into the picture. Finals also get the pass for thin faces; THIN=0 in front of the command switches it off."""
+    O, M = _centres(uv, f, attr, S)
+    if not os.environ.get('DRAFT') and os.environ.get('THIN') != '0': _thinfaces(uv, f, attr, S, O, M)
     return O, M
 
 # ---- Procedural detail fields ----

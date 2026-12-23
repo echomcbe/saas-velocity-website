@@ -5,7 +5,7 @@ THE MARK that goes through all three stages: the green thread she is wound from.
 WHAT IS STILL A CHILD: an egg with fins, a brow like a ball, eyes low and wide, freckles, a tooth no longer than his flipper.
 SHAPE MOTIF: the ball and the small curl. OUTLINE: an egg with a tooth in front and a curl of thread behind."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from family import reader
+from family import reader, ball_socket
 use = reader('ice_05')
 exec(use('import sys', "K = Whale("))
 GREY, DUSK, MILK = X_('#8a8fb8'), X_('#4d4f86'), X_('#f3f4ff')
@@ -28,13 +28,12 @@ g_ = np.linspace(0, 499, 44).astype(int)
 for a, c in zip(g_[:-1], g_[1:]): z = (CZ[a] + CZ[c]) / 2; bn = 'head' if z > .27 else f'body{int(np.argmin(np.abs(np.array(CENT) - z)))}'; b.slab(bn, V(0, CY[a], CZ[a]), V(0, CY[c], CZ[c]), CW[a], CW[c], V(0, 1, 0), float((CH[a] + CH[c]) / (CW[a] + CW[c])), .035)
 e, c = K._e, K._c
 e('head', (0, .095, .085), (.300, .290, .275), .08); e('head', (0, -.085, .285), (.140, .070, .092), .05); e('jaw', (0, -.185, .165), (.170, .096, .176), .06); e('head', (.200, -.110, .050), (.135, .140, .170), .08)          # brow like a ball, upper lip, chin, cheek
-MZ, MYY = np.array([.395, .410, .432, .462, .530]), np.array([.5475, .5440, .5415, .5395, .5385]); my_ = PI(MZ, MYY); K.nz = .30; K.nos = []; K.my = lambda P: my_(np.clip(P[:, 2], MZ[0], MZ[-1])); K.mz = (MZ[0] - HC[2], MZ[-1] - HC[2])
-for z in np.arange(MZ[0] + .008, .525, .010): sl = float(my_(min(z + .01, .52)) - my_(z - .01)) / .02; b.slab('jaw', V(0, float(my_(z)), z), V(.17, float(my_(z)), z), .007, .012, unit(V(0, 1, -sl)), .16, .004, -1)
+MZ, MYY = np.array([.395, .410, .432, .462, .530]), np.array([.5418, .5412, .5404, .5394, .5385]); my_ = PI(MZ, MYY); K.nz = .30; K.nos = []; K.my = lambda P: my_(np.clip(P[:, 2], MZ[0], MZ[-1])); K.mz = (MZ[0] - HC[2], MZ[-1] - HC[2])
 AT, LK = (.2560, -.0050, .1360), unit(V(.72, .04, .69)); a_ = np.array(AT); yw = np.degrees(np.arctan2(LK[0], LK[2])); K.tilt = 3
-b.cut('head', h(*(a_ + LK * .034)), V(.126, .110, .050) * H, .036 * H, rot(0, yw, 3)); b.ell('head', h(*(a_ - LK * .058)), V(.112, .108, .082) * H, .012 * H, rot(0, yw, 0))
+ball_socket(K, AT, LK, .1040, 3)
 EYES['narwal'] = [(-1.03, -.22), (-.68, .34), (-.06, .64), (.56, .62), (1.03, .24), (.92, -.28), (.44, -.66), (-.16, -.78), (-.74, -.60)]
 K.look('narwal', at=AT, look=tuple(LK), size=.1040, top='#2ff2a2', low='#ff4fcb', tilt=-2, lid=0, slit=.54, tall=.54, iris=(.00, .00, .88), glow=.42)
-exec(use('def lid', 'lid((')); lid((0, 1, 2, 3, 4), .13, .0078, .001, .010); lid((0, 8, 7, 6, 5, 4), -.11, .0058, -.002, .009)
+exec(use('def lid', 'lid((')); lid((0, 1, 2, 3, 4), .13, .0070, .002, .010)
 exec(use('def paddle', 'PF, PW ='))
 PF, PW = paddle('pf', 'body0', [(.175, .515, .175), (.250, .452, .150), (.318, .420, .085), (.352, .432, .025)], [.056, .082, .080, .014], [(.45, .85, .20), (.40, .90, .2), (.20, .97, .2), (-.20, .95, .2)], .24, 2)
 FP, FW = paddle('fl', 'body5', [(.016, .644, -.590), (.095, .646, -.640), (.185, .656, -.705), (.232, .670, -.775)], [.042, .078, .072, .012], [(0, 1, .1), (0, 1, .1), (-.1, 1, .1), (-.25, 1, .1)], .20, 1); B('veil0', 'flaL', V(-.226, .668, -.770))
@@ -63,7 +62,7 @@ def paint(s, P, N):
     c = ramp(['#565a90', '#7279ac', '#9aa1ca', '#d5daf2', '#f7f8ff'], np.clip(vv * 1.10 - .04, 0, 1)); c = c * (1 + .10 * (noise3(P, 22., 3) - .5))[:, None]; dl, _ = TF.query(A); limb = smooth(.085, .050, dl) * (np.maximum(x - .13, 0) > 0); c = mix(c, ramp(['#6a70a6', '#8f96c4'], smooth(-.4, .6, N[:, 1])), limb * .7 * (z < -.55) + limb * .7 * (z > -.1))
     d, j = FT_.query(A); rr = FR_[j] * .0105; fk = smooth(1.12, .80, d / np.maximum(rr, 1e-5) + .5 * (noise3(P, 120., 2) - .5)) * smooth(.86, .60, vv); c = mix(c, MILK, fk * .92); em += X_('#cfd6ff') * (fk * .10)[:, None]
     d = A - EY['o']; u, w = d @ EY['u'] / EY['z'], d @ EY['v'] / EY['z']; near = np.linalg.norm(d, axis=1) < EY['z'] * 3.; r_ = np.hypot(u * .92, w); c = mix(c, X_('#c9d0f0'), smooth(2.0, 1.25, r_) * near * .55); c = mix(c, X_('#3a3c70'), smooth(1.30, 1.04, r_) * near * .65)
-    lip = smooth(.0046, .0018, np.abs(y - K.my(P))) * smooth(MZ[0] - .008, MZ[0] + .010, z); c = mix(c, X_('#4d4f86'), lip * .75); bl = smooth(1.15, .80, np.linalg.norm((A - V(0, .853, .215)) / V(.032, .026, .016), axis=1)); c = mix(c, X_('#33356a'), bl * .8)
+    lip = smooth(.0034, .0012, np.abs(y - K.my(P))) * smooth(MZ[0] - .008, MZ[0] + .010, z); c = mix(c, X_('#4d4f86'), lip * .75); bl = smooth(1.15, .80, np.linalg.norm((A - V(0, .853, .215)) / V(.032, .026, .016), axis=1)); c = mix(c, X_('#33356a'), bl * .8)
     lo_ = np.min([np.linalg.norm(P - q, axis=1) for q in LOO[:46:3]], 0); g = np.exp(-(lo_ / .016) ** 2); c = mix(c, GREEN, g * .8); em += GREEN * (g * .40)[:, None]; return c, hm, ro, em
 K.coat('#7279ac', '#9aa1ca', '#f7f8ff')
 exec(use('def chainw', 'K.reweigh = reweigh', ('((.80, .14), (.42, .24), (.02, .24), (-.37, .24), (-.73, .22), (-1.06, .20))', '((.260, .06), (.140, .08), (.010, .08), (-.130, .08), (-.280, .08), (-.430, .07))'))); K.reweigh = reweigh; write_ = kit_.write_glb

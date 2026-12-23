@@ -39,7 +39,7 @@ e('head', (.0175, -.073, .300), (.0240, .0255, .046), .027); e('head', (0, -.043
 e('head', (.096, .010, .108), (.074, .078, .084), .044); b.cut('head', h(.0250, -.043, .350), V(.0056, .0085, .014) * H, .004 * H, rot(0, 38, 34))
 K.my = lambda P: K.hc[1] + H * (-.0935 - .003 * np.clip(np.abs(P[:, 0]) / H / .028, 0, 1.3) ** 2 - .04 * np.clip(.320 - (P[:, 2] - K.hc[2]) / H, 0, .09))
 K.decal(EA, EL, .083, [(-1.10, -.26), (-.76, .24), (-.14, .56), (.48, .52), (1.10, .10), (.98, -.30), (.52, -.68), (-.14, -.80), (-.78, -.62)], -6, .014, dict(top='#8a3a06', low='#ffc23a', pupil='#1a0a12', lash='#2a1426', slit=.58, tall=.60, iris=(-.02, -.10, .74), edge=.070, glow=.20))
-borrow(G_, 'leaf_01', 'ring_eye', 'eyes', change={'ring_eye': [("k['tall']), calm=.7", "k['tall']), calm=.55")], 'eyes': [('smooth(.55, .85, np.abs(xy[:, 0]))', 'smooth(.70, .95, np.abs(xy[:, 0]))')]}); eyes_ = eyes; eyes0 = K._eyes; hero.eye_paint = ring_eye; K._eyes = eyes_
+borrow(G_, 'leaf_01', 'ring_eye', 'eyes', change={'ring_eye': [("k['tall']), calm=.7", "k['tall']), calm=.55")], 'eyes': [('np.maximum(smooth(.55, .85, np.abs(xy[:, 0])), smooth(.01, .10, top_ - xy[:, 1]))', '1.'), ("e_['shape']) < .10)", "e_['shape']) < .18)")]}); eyes_ = eyes; eyes0 = K._eyes; hero.eye_paint = ring_eye; K._eyes = eyes_
 K.freeze()
 borrow(G_, 'leaf_01', 'mesh', 'turnout', 'LP', 'leafg', 'tube', 'egg', 'PET', 'blossom', 'settle', 'lay', 'lock', 'fib', 'hq'); KN = None
 # ------------------------------------------------------------------ pale leaf spots: where, which way, how big

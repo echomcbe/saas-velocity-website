@@ -32,6 +32,7 @@ import { Show } from './show.js';
 import { Bodies } from './bodies.js';
 import { Giant, Riding, isGiant } from './giant.js';
 import { Memories } from './memory.js';
+import { Words } from './words.js';
 import { Hands, LocalPad, RemotePad } from './hands.js';
 import { Team, SWAP } from './team.js';
 import { Brain } from './ai.js';
@@ -58,7 +59,7 @@ export class Combat {
   constructor(game) {
     this.g = game; this.fighters = []; this.preys = []; this.extra = new Set(); this.things = []; this.danger = []; this.boss = null; this.bossRun = null; this.match = null; this.inFight = false; this.calmT = 9; this.foe = null; this.stopT = 0; this.slowT = 0; this.slowK = 1; this.mine = false; this.cine = null; this.time = 0; this.fightTime = 0; this.off = []; this.downT = 0; this.preyT = 0; this.stats = this.stats.bind(this);
     this.hud = { who: 'human', actor: null, abilities: [0, 1, 2, 3].map(() => ({ move: null, cd: 0, cdMax: 1, k: 1, can: false, why: '', hold: 0 })), finisher: { move: null, can: false, k: 0 }, charge: 0, guard: false, guardLeft: 1, combo: 0, trick: null, team: [], swapWait: 0 }; this._trick = { name: '', text: '', k: 0 };
-    this.fits = new WeakMap(); this.scripts = { ...BOSS_SCRIPTS }; this.local = new Hands(this, new LocalPad(this)); this.team = new Team(this); this.memories = new Memories(this); this.seed((Math.random() * 4294967296) >>> 0);
+    this.fits = new WeakMap(); this.scripts = { ...BOSS_SCRIPTS }; this.local = new Hands(this, new LocalPad(this)); this.team = new Team(this); this.memories = new Memories(this); this.words = new Words(this); this.seed((Math.random() * 4294967296) >>> 0);
   }
   async init() {
     const on = (n, f) => this.off.push(this.g.bus.on(n, f)); on('level', () => { this.dirty = true; }); on('evolve', () => { this.dirty = true; }); const again = () => { for (const a of this.fighters) a.fight.ks = -1; this.dirty = true; }; for (const n of ['ring:mods', 'ring:temper', 'ring:recut', 'ring:dress']) on(n, again); on('ring:wear', () => this.local.clear()); on('player:respawn', () => this.revive());

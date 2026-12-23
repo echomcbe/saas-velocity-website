@@ -9,7 +9,7 @@ from plans import *
 import kit as kit_, hero as hero_
 from PIL import Image
 from eyes import alive
-from fairykit import borrow, stretch, pelt
+from fairykit import borrow, stretch, pelt, gleam
 G_ = globals(); F5 = 'fairy_05'; M_ = '# ================================================================ '
 stretch(G_, F5, 'TAU = 2 * np.pi', "K = Baker('fairy_05')"); K = Baker('fairy_05_s2'); b = K.b; B = b.bone
 stretch(G_, F5, "[K.pal(q_, c_p", M_ + 'the body', change=[("K.pal('pod', ['#f0902e', '#ffb648', '#ffd67a', '#ff9e4a'], glow=(.75, .55))", "K.pal('pod', ['#a8542a', '#cf7a3c', '#e2a05e', '#b8683a'], glow=(.03, .05))"), ("K.pal('rib', ['#c8621e', '#e88a36'], glow=.25)", "K.pal('rib', ['#7a3f1e', '#a86434'], glow=.0)")])
@@ -34,6 +34,7 @@ stretch(G_, F5, 'def paint():', M_ + 'the pose', change=[("clip((N * d).sum(1) /
 K.pose = dict(chest=[D(-3), D(4), D(-4)], head=[D(-12), D(12), D(9)], hood=[D(13), 0, D(-13)], eaR=[0, 0, D(-10)], eaL=[0, 0, D(4)], tail0=[0, D(6), D(9)], tail1=[0, 0, D(8)], tail2=[0, D(4), D(9)], tail3=[0, 0, D(8)], tail4=[0, 0, D(6)])
 borrow(G_, 'fairy_03', 'euler', 'turn', 'aimleg'); aimleg('b', AR, [(.62, -.60, .50), (.30, -.10, .95), (.20, .10, .97)]); aimleg('b', AR, [(-.80, -.35, .48), (-.30, .55, .78), (-.10, .70, .70)], 'L')
 R_ = np.eye(3); [R_ := (lambda e: rot(np.degrees(e[0]), np.degrees(e[1]), np.degrees(e[2])))(K.pose[k]) @ R_ for k in ('bcR', 'bbR', 'baR')]; K.pose['lamp'] = euler(R_.T)
+from fairykit import follow; follow(K)      # the fur bends with the skin
 from wonder import wonder
 wonder(K, trace='dust', power='orb0', reach=.12)
 K.save(tris=26000)

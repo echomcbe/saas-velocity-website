@@ -8,7 +8,7 @@ from plans import *
 import kit as kit_, hero as hero_
 from PIL import Image
 from eyes import alive
-from fairykit import borrow, pelt
+from fairykit import borrow, pelt, gleam
 TAU = 2 * np.pi; D = np.radians; G_ = globals()
 class Baker(Beast):
     def _eyes(s, iris, one, S=512): q = super()._eyes(iris, one, S); q['rough'] = .85; q['v'] = q['v'] + q['n'] * .0008; return q
@@ -49,7 +49,7 @@ K.look('dorm', at=EA, look=EL, size=.0690, top='#1c0f08', low='#e8a856', tilt=-4
 def dream_eye(x, y, shape, **k):
     """Dark as a bakery before five, and at the foot of it the oven has just been opened."""
     n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(n); low = np.clip(.42 - .62 * y - .06 * x, 0, 1); c = ramp(['#120906', '#24120a', '#4a2614', '#94501f', '#e89a44', '#ffe0a0'], low.ravel()).reshape(*n, 3); w_ = noise3(np.c_[(x * 3).ravel(), (y * 5).ravel(), np.zeros(x.size)], 1., 3).reshape(n); c = c * (.86 + .30 * w_)[..., None]; e = c * (.04 + .36 * low ** 2)[..., None]
-    p = smooth(1.25, .70, np.hypot(x / .44, (y - .02) / .48)); c = mix(c, hexc('#0c0604'), .90 * p); e = e * (1 - .9 * p)[..., None]; inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(hexc('#2a1810'), c.shape), c, inn); e = e * inn[..., None]; up = .034 + .050 * smooth(.0, .5, y); c, e = alive(c, e, x, y, iris=(.0, .0, .98), pupil=(.42, .48), calm=1, edge=.06); return np.dstack([c, smooth(.012, -.012, d - up)]), e
+    p = smooth(1.25, .70, np.hypot(x / .44, (y - .02) / .48)); c = mix(c, hexc('#0c0604'), .90 * p); e = e * (1 - .9 * p)[..., None]; inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(hexc('#2a1810'), c.shape), c, inn); e = e * inn[..., None]; up = .034 + .050 * smooth(.0, .5, y); c, e = gleam(*alive(c, e, x, y, iris=(.0, .0, .98), pupil=(.42, .48), calm=1, edge=.06, glint=0), x, y, k=.66); return np.dstack([c, smooth(.012, -.012, d - up)]), e
 hero_.eye_paint = dream_eye; K.freeze()
 # ================================================================ helpers and thin things
 SHEETS = []; SZ = dict(glow=512); BL = ('glow',); CAM = V(.62, .10, .78); RECT = dict(light=('glow', 0, 0, 256, 256), spark=('glow', 256, 0, 512, 256), puff=('glow', 0, 256, 256, 512), steam=('glow', 256, 256, 384, 512))
@@ -120,6 +120,7 @@ K.coat('#b98350', '#d9a566', '#fff1de', 'fur', .024, .3, tone=.06, gap=.08, nose
 K.pose = dict(chest=[D(2), D(4), D(3)], head=[D(5), D(10), D(-8)], eaR=[0, 0, D(-4)], eaL=[0, 0, D(6)], tail0=[0, D(-8), 0], tail1=[0, D(-8), D(-3)], tail2=[0, 0, D(-7)], tail3=[0, 0, D(-7)], tail4=[0, D(6), D(2)], tail5=[0, D(8), D(6)])
 borrow(G_, 'fairy_03', 'euler', 'turn', 'aimleg'); aimleg('b', AR, [(.72, -.30, .62), (-.05, .86, .50), (-.10, .60, .78)]); aimleg('b', AR, [(-.66, -.62, .42), (.52, .10, .85), (.70, .25, .66)], 'L')
 R_ = np.eye(3); [R_ := (lambda e: rot(np.degrees(e[0]), np.degrees(e[1]), np.degrees(e[2])))(K.pose[k]) @ R_ for k in ('bcR', 'bbR', 'baR')]; K.pose['lamp'] = euler(R_.T)      # the lantern hangs straight down
+from fairykit import follow; follow(K)      # the fur bends with the skin
 from wonder import wonder
 wonder(K, trace='dust', power=tuple(LP), reach=.12)
 K.save(tris=28000)

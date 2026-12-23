@@ -20,7 +20,7 @@ function pieces(m) {
 function tipsOf(info, from) {
   const key = JSON.stringify(from), all = (info.tips_ ||= {}); if (all[key]) return all[key]; const out = [], ok = fits(from), best = new Map(), mats = (Array.isArray(from) ? from : [from]).filter((q) => typeof q === 'string' && q.startsWith('mat:')).map((q) => q.slice(4));
   for (const m of info.meshes || []) { const sk = m.skeleton; if (!sk) continue; if (mats.includes(m.material?.name)) { out.push(...pieces(m)); continue; } const G = m.geometry.attributes, P = G.position, J = G.skinIndex, W = G.skinWeight, pick = sk.bones.map((q) => ok(q.name)); if (pick.some(Boolean)) for (let i = 0; i < P.count; i++) { let k = 0; for (let c = 1; c < 4; c++) if (W.getComponent(i, c) > W.getComponent(i, k)) k = c; const j = J.getComponent(i, k); if (!pick[j]) continue; a.fromBufferAttribute(P, i).applyMatrix4(m.bindMatrix).applyMatrix4(sk.boneInverses[j]); const l = a.lengthSq(), e = best.get(sk.bones[j].name); if (!e || l > e.l) best.set(sk.bones[j].name, { l, bone: sk.bones[j], o: a.clone() }); }
-    if (Array.isArray(from)) for (const q of from) if (Array.isArray(q)) { const j = sk.bones.findIndex((e) => e.name === q[0]); if (j >= 0 && !best.has('at' + q)) best.set('at' + q, { l: 0, bone: sk.bones[j], o: V().set(q[1], q[2], q[3]).applyMatrix4(sk.boneInverses[j]) }); } }
+    if (Array.isArray(from)) for (const q of from) if (Array.isArray(q)) { const j = sk.bones.findIndex((e) => e.name === q[0]); if (j >= 0 && !best.has('at' + q)) best.set('at' + q, { l: 0, bone: sk.bones[j], o: (info.unfit ? V().set(q[1], q[2], q[3]).applyMatrix4(info.unfit) : V().set(q[1], q[2], q[3])).applyMatrix4(sk.boneInverses[j]) }); } }
   out.push(...best.values()); return (all[key] = out);
 }
 export { tipsOf };

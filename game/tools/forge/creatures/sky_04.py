@@ -219,4 +219,4 @@ from wonder import wonder
 wonder(K, ends=[('sail', .80), ('sail2', .82), ('whisk', .50), AIR.fade], into='mist', flow=['wave', 'whisk'], trace='mist', colors=['#0b1c74', '#2f7af0', '#ffffff'], power=tuple(face(0, .5) + WF * .25), reach=.46)
 from solid import solid
 solid(K)
-K.save(tris=34000)
+K.save(tris=30000)

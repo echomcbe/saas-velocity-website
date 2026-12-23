@@ -101,7 +101,7 @@ ou = smooth(.004, .012, field(A0, X)) * (q[:, 2] > .05) * (q[:, 1] < -.125) * (q
 C[m], Em[m], NM[m] = c, e, nm_; w3 = m.astype(float); im8 = lambda a: Image.fromarray((srgb(a) * 255 + .5).clip(0, 255).astype(np.uint8)); C, Em = bleed_near(C, MK) if 'bleed_near' in globals() else C, Em
 def setim(i, a): t = g['images'][i]['mimeType'].split('/')[1].upper(); f = io.BytesIO(); im8(a).save(f, t, **(dict(quality=95) if t != 'PNG' else {})); V_[g['images'][i]['bufferView']] = f.getvalue()
 setim(ic, C); setim(ie, Em)
-BWD = lambda y: np.interp(y, [1.05, 1.25, 1.6, 1.9], [.178, .176, .134, .104]); BY0 = 1.832; s_ = np.isin(W.argmax(1), [bi[z_] for z_ in ('neck', 'chest', 'spine') if z_ in bi]) & (P[:, 2] > .45); P = P - N * (.017 * s_ * smooth(1.02, .84, np.abs(P[:, 0]) / BWD(P[:, 1])) * smooth(1.02, 1.07, P[:, 1]) * smooth(BY0 + .01, BY0 - .03, P[:, 1]) * smooth(.02, .30, N[:, 2]))[:, None]; used = np.unique(IX); rm = np.full(len(P), -1); rm[used] = np.arange(len(used)); keep = {k: v for k, v in SK.items() if k not in ('attributes', 'indices')}; SK.clear(); SK.update({**keep, **geo(P[used], N[used], U[used], rm[IX], W[used])})
+BWD = lambda y: np.interp(y, [1.05, 1.25, 1.6, 1.9], [.178, .176, .134, .104]); BY0 = 1.832; s_ = np.isin(W.argmax(1), [bi[z_] for z_ in ('neck', 'chest', 'spine') if z_ in bi]) & (P[:, 2] > .45); P = P - N * (.030 * s_ * smooth(1.02, .84, np.abs(P[:, 0]) / BWD(P[:, 1])) * smooth(1.02, 1.07, P[:, 1]) * smooth(BY0 + .01, BY0 - .03, P[:, 1]) * smooth(.02, .30, N[:, 2]))[:, None]; used = np.unique(IX); rm = np.full(len(P), -1); rm[used] = np.arange(len(used)); keep = {k: v for k, v in SK.items() if k not in ('attributes', 'indices')}; SK.clear(); SK.update({**keep, **geo(P[used], N[used], U[used], rm[IX], W[used])})
 # ============================================================ new parts. Six pictures in one atlas; every part gives (points, normals, (tile, u, v), triangles, weights)
 T_ = 512; TILES = 4, 2; VV, NN, UU, FF, WW = [], [], [], [], []; cntv = 0
 def part(v, f, tile, uv, w, mir=True, n=None):
@@ -175,7 +175,7 @@ AT = A0[np.isin(A0[:, 1], [b.names[z_] for z_ in ('neck', 'chest', 'spine') if z
 def front_of(x, y):      # where the breast is, seen from the front
     p0 = np.c_[x, y, np.interp(y, [.90, 1.22, 1.54, 1.86], [.82, .82, 1.06, 1.10]) + .30]; t = np.linspace(0, .75, 260); F_ = field(AT, (p0[:, None] - V(0, 0, 1.) * t[None, :, None]).reshape(-1, 3)).reshape(len(p0), -1); i = np.where((F_ < 0).any(1), np.argmax(F_ < 0, 1), -1); return p0 - V(0, 0, 1.) * t[i][:, None], i > 0
 def breast(n=11, y0=1.832, dy=.0700):
-    from scipy.spatial import cKDTree; k_ = ok & (P[:, 1] < 1.95) & (P[:, 2] > .35); TW = cKDTree(P[k_]); WB = W[k_]; t = np.array([0, .22, .46, .68, .84, .94, 1., .965]); of = np.array([-.006, .0025, .0070, .0105, .0128, .0118, .0065, .0005]); sx = np.linspace(-1, 1, 21); rng_ = np.random.default_rng(4)
+    from scipy.spatial import cKDTree; k_ = ok & (P[:, 1] < 1.95) & (P[:, 2] > .35); TW = cKDTree(P[k_]); WB = W[k_]; t = np.array([0, .22, .46, .68, .84, .94, 1., .965]); of = np.array([-.004, .0045, .0090, .0125, .0148, .0138, .0085, .0025]); sx = np.linspace(-1, 1, 21); rng_ = np.random.default_rng(4)
     for i in range(n):
         yt = y0 - dy * i; wd = float(np.interp(yt, [1.05, 1.25, 1.6, 1.9], [.178, .176, .134, .104])) * (1 + .03 * rng_.uniform(-1, 1)); L_ = dy * 1.62; s_, t_ = np.meshgrid(sx, t); r_ = np.abs(s_); y = yt - L_ * t_ * (1 - .42 * r_ ** 3.2) + .30 * wd * r_ ** 2 * .55 - .012 * (1 - r_ ** 2); x = s_ * wd; q, okq = front_of(x.ravel(), y.ravel())
         if okq.mean() < .98: print('plate', i, 'left out', okq.mean().round(2)); continue
@@ -210,7 +210,7 @@ FM = Fire.__new__(Fire); FM.K, FM.TON, FM.extra, FM.fns, FM.r = K, [], [], {}, n
 def mtongue(pts, w, out, st=1., more=1):      # points of the open mouth
     C = catmull([np.asarray(q_, float) for q_ in pts], 14); nr = np.tile(unit(V(*out)), (14, 1)); FM.TON.append((C, wd14 * w * H, ('jaw', 'head'), nr, .95 * st))
     for k_ in range(more): sd = unit(np.cross(C[6] - C[0], nr[6]) + 1e-6) * (1 if len(FM.TON) % 2 else -1); FM.TON.append(((C + sd * w * H * .8 * np.linspace(.4, 1, 14)[:, None]), wd14 * w * H * FM.r.uniform(.5, .7), ('jaw', 'head'), nr, .75 * st))
-for sg, z0, up_, w_, bk, fw in ((1, .190, -.034, .028, .115, .020), (1, .275, -.052, .017, .070, .030), (1, .362, -.034, .024, .060, .040), (-1, .205, -.038, .025, .100, .024), (-1, .318, -.044, .022, .066, .034), (-1, .398, -.062, .017, .050, .036)):      # they lick out over the lip, each in its own way, and are drawn back along the cheek
+for sg, z0, up_, w_, bk, fw in ((1, .268, -.044, .026, .050, .030), (1, .352, -.032, .021, .058, .040), (-1, .258, -.050, .024, .042, .030), (-1, .325, -.036, .021, .056, .036), (-1, .402, -.060, .017, .050, .036)):      # they lick out over the lip, each in its own way, and are drawn back along the cheek
     r0 = jaw(h(sg * .030, -.100, z0)); yr = (r0 - hc)[1] / H; lx = lambda z: lipx(z) if z < .39 else lipx(.39) - (z - .39) * .35; T9 = [r0]
     for u, out_ in ((.26, .45), (.50, .92), (.72, 1.12), (.88, 1.02), (1.0, 1.26)): z = z0 + fw * np.sin(PI * min(1, u * 1.25)) - bk * u ** 2.2; T9.append(h(sg * lerp(.030, lx(z) + .012, out_), lerp(yr, up_, u ** .92), z))
     mtongue(T9, w_, (sg, .1, .3), more=1 if w_ > .02 else 0)

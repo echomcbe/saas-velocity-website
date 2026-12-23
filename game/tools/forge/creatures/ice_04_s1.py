@@ -5,7 +5,7 @@ THE MARK that goes through all three stages: broken ice with the light of the se
 WHAT IS STILL A CHILD: round skull, button nose, ears like two halves of a ball, short thick legs, cream down that stands off everywhere.
 SHAPE MOTIF: the ball, and one broken slab under it. OUTLINE: a ball of wool that is sliding downhill."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from family import reader, stand, turned
+from family import reader, stand, turned, ball_socket
 use, cat = reader('ice_04'), reader('ice_01')
 exec(use('import sys', 'def soft_normals'))
 FURV = []; exec(cat('def soft_normals', 'class Snow')); exec(use('CREAM, WARM', 'K = Floe('))
@@ -44,7 +44,7 @@ c, e = K._c, K._e; K.nz = .28
 e('head', (0, .030, -.030), (.188, .168, .182), .05); e('head', (0, .088, .034), (.132, .088, .118), .06); e('head', (.098, -.052, .036), (.092, .088, .104), .06)
 c('head', (0, -.034, .110), (0, -.050, .196), .086, .066, .05); e('head', (0, -.018, .205), (.044, .034, .052), .03); e('jaw', (0, -.106, .076), (.084, .044, .104), .04); c('jaw', (0, -.100, .110), (0, -.098, .184), .052, .038, .03)
 AT, LK = (.0960, .0220, .1460), unit(V(.42, .05, .90)); a_ = np.array(AT)
-b.cut('head', h(*(a_ + LK * .026)), V(.082, .072, .030) * H, .030 * H, rot(0, 25, 3)); b.ell('head', h(*(a_ - LK * .044)), V(.076, .076, .056) * H, .012 * H, rot(0, 25, 0))
+ball_socket(K, AT, LK, .0740, 3)
 EYES['nanuq'] = [(-1.02, -.22), (-.68, .36), (-.06, .70), (.56, .70), (1.02, .32), (.98, -.24), (.52, -.66), (-.10, -.78), (-.70, -.62)]
 K.look('nanuq', at=AT, look=tuple(LK), size=.0740, top='#0e6f86', low='#aefcf2', tilt=3, lid=0, slit=.56, tall=.56, iris=(.00, .00, .90), glow=.40)
 exec(use('def lid', 'lid((', ('* 1.08', '* 1.0'), ('1 - .40 * abs(i - 4) / 4), r * (1 - .40 * abs(i - 3) / 4)', '1 - .85 * abs(i - 4) / 4), r * (1 - .85 * abs(i - 3) / 4)'))); lid((0, 1, 2, 3, 4), .13, .0080, .000, .014)

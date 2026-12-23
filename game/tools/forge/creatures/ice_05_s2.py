@@ -27,8 +27,7 @@ g_ = np.linspace(0, 599, 54).astype(int)
 for a, c in zip(g_[:-1], g_[1:]): z = (CZ[a] + CZ[c]) / 2; bn = 'head' if z > .52 else f'body{int(np.argmin(np.abs(np.array(CENT) - z)))}'; b.slab(bn, V(0, CY[a], CZ[a]), V(0, CY[c], CZ[c]), CW[a], CW[c], V(0, 1, 0), float((CH[a] + CH[c]) / (CW[a] + CW[c])), .045)
 e, c = K._e, K._c
 e('head', (0, .090, .110), (.250, .238, .232), .09); e('head', (0, -.090, .240), (.130, .066, .090), .05); e('jaw', (0, -.185, .140), (.160, .088, .162), .06); e('head', (.180, -.110, .020), (.112, .125, .150), .09)
-MZ, MYY = np.array([.695, .710, .734, .768, .860]), np.array([.8150, .8110, .8075, .8045, .8025]); my_ = PI(MZ, MYY); K.nz = .30; K.nos = []; K.my = lambda P: my_(np.clip(P[:, 2], MZ[0], MZ[-1])); K.mz = (MZ[0] - HC[2], MZ[-1] - HC[2])
-for z in np.arange(MZ[0] + .009, .850, .012): sl = float(my_(min(z + .01, .85)) - my_(z - .01)) / .02; b.slab('jaw', V(0, float(my_(z)), z), V(.23, float(my_(z)), z), .009, .016, unit(V(0, 1, -sl)), .17, .005, -1)
+MZ, MYY = np.array([.695, .710, .734, .768, .860]), np.array([.8080, .8070, .8058, .8042, .8025]); my_ = PI(MZ, MYY); K.nz = .30; K.nos = []; K.my = lambda P: my_(np.clip(P[:, 2], MZ[0], MZ[-1])); K.mz = (MZ[0] - HC[2], MZ[-1] - HC[2])
 AT, LK = (.2580, -.0060, .1120), unit(V(.76, .06, .65)); a_ = np.array(AT); yw = np.degrees(np.arctan2(LK[0], LK[2])); K.tilt = 4
 b.cut('head', h(*(a_ + LK * .032)), V(.108, .090, .046) * H, .034 * H, rot(0, yw, 4)); b.ell('head', h(*(a_ - LK * .048)), V(.090, .085, .072) * H, .012 * H, rot(0, yw, 0))
 EYES['narwal'] = [(-1.05, -.24), (-.68, .26), (-.05, .52), (.58, .50), (1.06, .16), (.84, -.36), (.26, -.68), (-.36, -.70), (-.78, -.54)]

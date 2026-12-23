@@ -87,7 +87,7 @@ for i in range(16): u = (i + .5) / 16; j = int(8 + u * 50); q = LC[j]; sprite(q 
 # ================================================================ the mouth
 K.pal('tong', ['#2c1a10', '#5a3a1a', '#8a5a22']); K.hard2([h(.0195, -.060, .170), h(.0240, -.077, .184), h(.0215, -.095, .190), h(.0145, -.110, .188)], [.0058, .0056, .0040, .0008], 'tong', 'jaw', n=12, seg=8)
 # ================================================================ painting
-stretch(G_, 'fairy_03', 'def put(M, name', 'def m_bands(', change=[("z = mix(z, hexc('#eefab8'), np.clip(ch, 0, 1) * .88)", "z = mix(z, hexc('#c4da92'), np.clip(ch, 0, 1) * (.40 + .45 * nz(X * .5 + .5, Y, 16, 16, seed + 5, 3)))"), ('np.clip(ch, 0, 1) * .26 + .05', 'np.clip(ch, 0, 1) * .02 + .05'), ("rough=.25 if mat == 'wingm' else .7", "rough=.25 if mat == 'wingm' else .95")])
+stretch(G_, 'fairy_03', 'def put(M, name', 'def m_bands(')
 def m_bands(A, N, q, P): z = bands(P); ks = ('fd', 'fg', 'fa', 'fb', 'fc'); c = np.array([hexc(BC[k]) for k in ks]); return np.ones(len(A)), c[np.array([ks.index(k) for k in z])], .04
 LS = [cKDTree(np.vstack([lerp(l[k], l[k + 1], np.linspace(0, 1, 40)[:, None]) for k in range(3)])) for l in LG]
 borrow(G_, 'fairy_03', 'm_legs', 'm_sun', change={'m_legs': [('smooth(.070, .055, d) * smooth(32, 40, j)', 'smooth(.050, .040, d) * smooth(58, 66, j)'), ("'#35401a'", "'#4a4a22'")], 'm_sun': [('smooth(.42, .05, r)', 'smooth(.20, .03, r)')]})
@@ -97,6 +97,7 @@ K.coat('#7ea03a', '#6f9234', '#b4c85e', 'fur', .026, .6, tone=.08, gap=.10, nose
 K.pose = dict(head=[D(10), .16, D(-7)], anaR=[0, .05, D(-6)], anaL=[.10, 0, D(10)], anbL=[D(-20), 0, D(40)], waR=[0, 0, D(6)], waL=[0, 0, D(-12)], tail0=[D(-10), 0, 0], tail1=[D(-8), 0, 0])
 borrow(G_, 'fairy_03', 'euler', 'turn', 'aimleg')
 aimleg('l2', LG[2], [(.72, .52, -.45), (.30, -.72, -.62), (.12, -.55, -.82)], 'L')      # one hind leg has left the ground
+from fairykit import follow; follow(K)      # the fur bends with the skin
 from wonder import wonder
 wonder(K, trace='blossoms', power=tuple(SP + SN * .03), reach=.16)
 K.save(tris=30000)

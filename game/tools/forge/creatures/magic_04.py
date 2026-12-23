@@ -91,7 +91,7 @@ def puff(bone, c, r, k=.03): r = V(*r) if np.ndim(r) else V(r, r * .92, r); PUFF
 BIGC = [((0, 1.04, -.54), (.360, .345, .420)), ((0, 1.38, -.50), (.265, .290, .290)), ((.215, 1.20, -.60), (.235, .250, .285)), ((0, 1.24, -.88), (.250, .245, .235)), ((.225, .93, -.60), (.195, .210, .265)), ((.09, 1.55, -.68), (.170, .180, .185))]
 for c, q in BIGC: puff('hips', c, q, .075)
 for i, a in enumerate((0, 27, 49, 72, 92, 116, 138, 160, 180)): s_, c__ = np.sin(np.radians(a)), np.cos(np.radians(a)); q = (.125, .092, .118, .078, .108, .084, .112, .076, .100)[i]; puff('spine', (.292 * s_, .965 + .322 * c__, -.215 - .050 * (i % 2)), q, .050)
-def cumulus(lo, hi, sizes, rmax, bone, inset=lambda P: .12, k=.016, n0=60000, seed=5, gap=.66):
+def cumulus(lo, hi, sizes, rmax, bone, inset=lambda P: .12, n0=60000, seed=5, gap=.66):
     """Heads of cloud packed without a gap: the largest first, then smaller and smaller ones into every hollow, so that no bare skin is left between them. rmax(P): the largest head allowed there; inset(P): how deep it sits, in radii."""
     A9 = b.arrays(); g = np.random.default_rng(seed); P = g.uniform(V(*lo), V(*hi), (n0, 3)); P = P[np.abs(field(A9, P)) < .06]
     for _ in range(5): P = P - grads(A9, P) * field(A9, P)[:, None]
@@ -103,7 +103,7 @@ def cumulus(lo, hi, sizes, rmax, bone, inset=lambda P: .12, k=.016, n0=60000, se
             if c[0] < r * .55: c[0] = 0.
             elif c[0] < r * .95: continue
             if len(C9) and (np.linalg.norm(C9 - c, axis=1) < gap * (Q9 + r)).any(): continue
-            C9, Q9 = np.vstack([C9, c]), np.r_[Q9, r]; puff(bone(c), c, (r * g.uniform(.96, 1.12), r * g.uniform(.88, 1.), r * g.uniform(.96, 1.12)), k)
+            C9, Q9 = np.vstack([C9, c]), np.r_[Q9, r]; puff(bone(c), c, (r * g.uniform(.96, 1.12), r * g.uniform(.88, 1.), r * g.uniform(.96, 1.12)), r * (.20 + .36 * ins[i]))   # crisp above, soft and calm below
     return len(C9)
 TLC = catmull([V(0, 1.20, -.98), V(0, 1.26, -1.16), V(0, 1.38, -1.30), V(0, 1.54, -1.34), V(0, 1.64, -1.26), V(0, 1.625, -1.17)], 26); tr_ = np.interp(np.linspace(0, 1, 26), [0, .3, .6, .85, 1], [.155, .110, .066, .036, .016])
 for i in range(25): b.cap('tail0' if i < 12 else 'tail1', TLC[i], TLC[i + 1], tr_[i], tr_[i + 1], .030)
@@ -114,8 +114,9 @@ def curl(bone, p, s, x=0.):
 LGC = catmull([R_[0] + V(.06, -.10, 0), R_[1], lerp(R_[1], R_[2], .55), R_[2], lerp(R_[2], R_[3], .6), R_[3]], 22); lr_ = np.interp(np.linspace(0, 1, 22), [0, .3, .55, .8, 1], [.170, .128, .096, .078, .082]); lb = lambda i: 'baR' if i < 5 else 'bbR' if i < 13 else 'bcR'
 for i in range(21): b.cap(lb(i), LGC[i], LGC[i + 1], lr_[i], lr_[i + 1], .030)
 _leg = lambda c: lb(int(np.argmin(np.linalg.norm(LGC - c, axis=1)))) if c[1] < .86 and np.linalg.norm(LGC - c, axis=1).min() < .24 else 'tail0' if c[2] < -1.12 else 'hips' if c[2] < -.40 else 'spine'
-NHEAD = cumulus((0, .14, -1.46), (.62, 1.95, -.235), (.190, .150, .115, .086, .064, .046), lambda P: np.where(P[:, 2] < -1.10, .075, np.interp(P[:, 1], [.14, .45, .70, .95, 1.15, 1.35], [.050, .058, .086, .115, .150, .190]) * np.interp(P[:, 2], [-.46, -.26], [1., .48])), _leg, lambda P: np.interp(P[:, 1], [.2, .45, .75], [.62, .50, .10]))
+NHEAD = cumulus((0, .14, -1.08), (.62, 1.95, -.235), (.190, .150, .115, .086, .064), lambda P: np.interp(P[:, 1], [.14, .45, .70, .95, 1.15, 1.35], [.066, .080, .117, .150, .160, .190]) * np.interp(P[:, 2], [-.46, -.26], [1., .48]), _leg, lambda P: np.interp(P[:, 1], [.2, .60, .92, 1.15], [.74, .66, .42, .10]))
 print('heads of cloud', NHEAD)
+for i9, dx, dy in ((2, .05, .07), (6, .06, -.04), (10, .03, .05)): puff('tail0', TLC[i9] + V(dx, dy, 0), tr_[i9] * .74, .030)   # the tail is one long wisp, with a few heads where it leaves the cloud
 curl('hips', (0, 1.66, -.80), .95, 0.); curl('hips', (.140, .92, -1.00), .66, .03)
 for x, y, z, q in ((.225, .078, -.565, (.104, .078, .112)), (.170, .060, -.500, .060), (.236, .058, -.478, .062), (.290, .060, -.540, .056), (.262, .066, -.640, .062)): puff('bdR', (x, y, z), q, .022)
 def toe(bone, c, yaw, s_=1.):
@@ -329,7 +330,7 @@ def parts_(P):
     """How much a point belongs to the trunk, the head, the legs."""
     d, j = TPT.query(P); tr = (d < TR[j] * 1.5 + .01) * smooth(3., 9., j); q = hq(P); hd_ = np.maximum(smooth(-.22, -.08, q[:, 2] + .35 * q[:, 1]), tr); lg = smooth(.74, .60, P[:, 1]) * (P[:, 2] < .75); return tr, hd_, lg, j
 def keep(P, N):
-    d_, j = EAT.query(P); ear_ = (d_ < np.maximum(ER_[j], ER_.max() * .55 * (j > 18)) * 1.15 + .008) & (j > 1); q = P - EO; x, y = q @ eu / ez, q @ ev / ez; eye_ = (np.hypot(x / 1.52, (y + .02) / 1.14) < 1.) & (np.abs(q @ ed) < .09); mouth_ = (np.abs(P[:, 1] - K.my(P)) < .0075) & (np.linalg.norm(P - h(0, -.13, .20), axis=1) < .26) & (P[:, 2] > hc[2])
+    d_, j = EAT.query(P); ear_ = (d_ < np.maximum(ER_[j], ER_.max() * .62 * (j > 14)) * 1.22 + .012) & (j > 1); q = P - EO; x, y = q @ eu / ez, q @ ev / ez; eye_ = (np.hypot(x / 1.52, (y + .02) / 1.14) < 1.) & (np.abs(q @ ed) < .09); mouth_ = (np.abs(P[:, 1] - K.my(P)) < .0075) & (np.linalg.norm(P - h(0, -.13, .20), axis=1) < .26) & (P[:, 2] > hc[2])
     return ~(ear_ | eye_ | mouth_ | (np.linalg.norm(P - TIP, axis=1) < .062)) & (P[:, 1] > .105) & (incloud(P) < .25)
 def flow(P, N):
     tr, hd_, lg, j = parts_(P); tr, hd_, lg = tr[:, None], hd_[:, None], lg[:, None]; back = unit3(P - h(0, -.06, .50) + V(0, .02, 0)) + V(0, -.10, -.15); return (V(0, -.62, -.78) * (1 - lg) + V(0, -1., -.10) * lg) * (1 - hd_) + (back * (1 - tr) - TT[j] * tr) * hd_

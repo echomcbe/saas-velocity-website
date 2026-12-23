@@ -103,6 +103,23 @@ class Sky(Beast):
             C = C * (1 + .34 * H_)[..., None]; v1, n1 = vv.reshape(-1, 3), nn.reshape(-1, 3); W1 = np.repeat(np.eye(len(bn), dtype=np.float32)[[bi[z] for z in bo]], m * 3, 0); W2 = np.repeat(np.eye(len(bn), dtype=np.float32)[[bi[pr(z)] for z in bo]], m * 3, 0); mx = np.array([-1., 1, 1])
             return dict(name=name, v=np.vstack([v1, v1 * mx]), n=np.vstack([n1, n1 * mx]), uv=np.vstack([uv, uv]), f=np.vstack([F, F[:, ::-1] + len(v1)]), w=np.vstack([W1, W2]), color=dk.rgba_(C, A), emit=dk.img_(C * 0), rough=.95, double=True, blend=True, groups=[(0, 2 * len(F))])
         return fn
+    def stream(s, ways, name='stream', tones=('#ffffff', '#cfe2fa'), strong=.8, light=.35, lines=16, m=40, nx=7, seed=2, hollow=.25):
+        """Wind as long soft see-through veils of fine lines. ways: [(points, side, half widths, bone)], right side, mirrored. Give the result to darkkit.extras([...])."""
+        import darkkit as dk
+        t = np.linspace(0, 1, m); X = np.linspace(-1, 1, nx); vv, nn, uv, F, bo = [], [], [], [], []; h = np.random.default_rng(seed); o0 = 0
+        for k, (C, side, wd, bone) in enumerate(ways):
+            C = paths(C, t); T = unit3(np.gradient(C, axis=0)); D = np.asarray(side, float); D = np.tile(D, (m, 1)); D = unit3(D - T * (D * T).sum(1, keepdims=True)); N = np.cross(T, D); w_ = pch(np.linspace(0, 1, len(wd)), wd)(t)[:, None]; G = np.stack([C + D * w_ * x + N * w_ * hollow * (.5 - x * x) for x in X])
+            f = np.array([q for i in range(nx - 1) for j in range(m - 1) for q in ([i * m + j, (i + 1) * m + j, i * m + j + 1], [(i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1])]); vv.append(G.reshape(-1, 3)); nn.append(np.tile(N, (nx, 1))); uv.append(np.c_[(k % 2 + .5 + .48 * np.repeat(X, m)) / 2, np.tile(.004 + .99 * t, nx)]); F.append(f + o0); o0 += m * nx; bo += [bone] * (m * nx)
+        v1, n1, uv, F = np.vstack(vv), np.vstack(nn), np.vstack(uv), np.vstack(F)
+        def fn(bn, bi, one, S_):
+            Z = 1024; cw = Z // 2; A = np.zeros((Z, Z)); ty = np.arange(Z) / Z; xx = np.arange(cw)[None]; env = smooth(0, .10, ty) * smooth(1., .35, ty)
+            for j in range(2):
+                sl = slice(j * cw, (j + 1) * cw); x = xx / cw * 2 - 1; soft = np.clip(1 - x ** 2, 0, 1) ** 1.6; A[:, sl] = .10 * soft
+                for i in range(lines):
+                    c0 = h.uniform(-.80, .80); cx = c0 * (.55 + .45 * ty) + .05 * np.sin(ty * h.uniform(3, 7) + h.uniform(0, 6)); a, z = np.sort(h.uniform(0, 1, 2)); z = max(z, a + .35); hw = h.uniform(.012, .045); al = h.uniform(.35, 1.) * smooth(a - .05, a + .12, ty) * smooth(z + .1, z - .2, ty); A[:, sl] += (al * (1 - .6 * abs(c0)))[:, None] * np.exp(-((x - cx[:, None]) / hw) ** 2) * .75
+            A = np.clip(A * env[:, None] * strong, 0, .95); A = np.where(A < .06, 0, A); C = hexc(tones[0]) * (1 - ty[:, None, None]) + hexc(tones[1]) * ty[:, None, None]; C = C * np.ones((Z, Z, 1)); mx = np.array([-1., 1, 1]); pr = lambda z: z[:-1] + 'L' if z[-1] == 'R' and z[:-1] + 'L' in bi else z; I = np.eye(len(bn), dtype=np.float32)
+            return dict(name=name, v=np.vstack([v1, v1 * mx]), n=np.vstack([n1, n1 * mx]), uv=np.vstack([uv, uv]), f=np.vstack([F, F[:, ::-1] + len(v1)]), w=np.vstack([I[[bi[z] for z in bo]], I[[bi[pr(z)] for z in bo]]]), color=dk.rgba_(C * (1 - .8 * light), A), emit=dk.img_(C * light), rough=.95, double=True, blend=True, groups=[(0, 2 * len(F))])
+        return fn
     # ------------------------------------------------------------ sheets
     def grid(s, G, S, X, n, pal, bone, mirror=True, back=True, th=.003):
         """G[across, along, 3]: a sheet with two sides. S: place from root to tip, X: -1 .. 1 across."""

@@ -51,3 +51,7 @@ export class UI extends quiet(['toast', 'open', 'close', 'bossBar', 'prompt', 'c
 export class Story extends quiet(['start', 'advance', 'interact']) { constructor(g) { super(g); this.flags = {}; this.quests = {}; } }
 export const Sound = quiet(['play', 'music', 'loop', 'stop']);
 export const People = quiet(['spawn', 'nearest']);
+export class Wildlife extends quiet(['spawn', 'nearest', 'remove']) { constructor(g) { super(g); this.list = []; } }
+export class Survival extends quiet(['eat', 'sleep', 'cook', 'camp', 'gather', 'setTool']) { constructor(g) { super(g); this.food = 100; this.rest = 100; this.tool = 'gauntlet'; } }
+export class Building extends quiet(['enter', 'leave', 'place', 'remove', 'raid', 'assign']) { constructor(g) { super(g); this.active = false; this.bases = []; } }
+export class Arena extends quiet(['startTeam', 'exportTeam', 'importTeam']) { constructor(g) { super(g); this.match = null; } }

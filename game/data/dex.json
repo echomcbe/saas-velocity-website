@@ -13,7 +13,9 @@
     "water",
     "earth",
     "dark"
-   ]
+   ],
+   "home": "Cinderhorn",
+   "village": "Kilnfoot"
   },
   "water": {
    "name": "Water",
@@ -28,7 +30,9 @@
     "electric",
     "leaf",
     "ice"
-   ]
+   ],
+   "home": "Coral Shallows",
+   "village": "Seven Masts"
   },
   "ice": {
    "name": "Ice",
@@ -43,7 +47,9 @@
     "fire",
     "light",
     "magic"
-   ]
+   ],
+   "home": "Frostmantle",
+   "village": "Warmwater"
   },
   "earth": {
    "name": "Earth",
@@ -58,7 +64,9 @@
     "water",
     "leaf",
     "sky"
-   ]
+   ],
+   "home": "Sunscar Desert",
+   "village": "Saltwell"
   },
   "leaf": {
    "name": "Leaf",
@@ -73,7 +81,9 @@
     "fire",
     "ice",
     "poison"
-   ]
+   ],
+   "home": "Elderwood",
+   "village": "Underleaf"
   },
   "magic": {
    "name": "Magic",
@@ -88,7 +98,9 @@
     "dark",
     "fairy",
     "electric"
-   ]
+   ],
+   "home": "The Skyshards",
+   "village": "Upper Tether"
   },
   "sky": {
    "name": "Sky",
@@ -103,7 +115,9 @@
     "ice",
     "electric",
     "magic"
-   ]
+   ],
+   "home": "Stormbreak Cliffs",
+   "village": "Hangnest"
   },
   "electric": {
    "name": "Electric",
@@ -118,7 +132,9 @@
     "earth",
     "poison",
     "light"
-   ]
+   ],
+   "home": "Cogspire",
+   "village": "Cogspire"
   },
   "fairy": {
    "name": "Fairy",
@@ -133,7 +149,9 @@
     "fire",
     "sky",
     "poison"
-   ]
+   ],
+   "home": "Bloomvale",
+   "village": "Sweetwick"
   },
   "dark": {
    "name": "Dark",
@@ -148,7 +166,9 @@
     "sky",
     "fairy",
     "light"
-   ]
+   ],
+   "home": "Duskmoor",
+   "village": "Lastlight"
   },
   "light": {
    "name": "Light",
@@ -163,7 +183,9 @@
     "leaf",
     "dark",
     "fairy"
-   ]
+   ],
+   "home": "Goldgrass Plains",
+   "village": "Barleymow"
   },
   "poison": {
    "name": "Poison",
@@ -178,7 +200,9 @@
     "water",
     "earth",
     "magic"
-   ]
+   ],
+   "home": "Mirefen",
+   "village": "Stiltham"
   }
  },
  "creatures": [
@@ -312,7 +336,10 @@
      "look": "Obsidian plates cover the whole body with fire in the seams, ringed horns form a crown, and a full wheel of fire turns on each burning wing."
     }
    ],
-   "motion": "It walks low and heavy like a big cat, wings folded and tail swinging for balance, with sparks dropping from each footstep. At rest it slowly opens one wing until the fire wheel makes a full turn; to attack it rears on its back legs, throws its neck back and pours out fire in one long line."
+   "motion": "It walks low and heavy like a big cat, wings folded and tail swinging for balance, with sparks dropping from each footstep. At rest it slowly opens one wing until the fire wheel makes a full turn; to attack it rears on its back legs, throws its neck back and pours out fire in one long line.",
+   "home": "Cinderhorn",
+   "soft": "poison",
+   "tough": "light"
   },
   {
    "id": "fire_02",
@@ -444,7 +471,10 @@
      "look": "Steam-white fur falls round it like a bathing robe, ember skin glows on the face and hands, and a full string of coal beads hangs across its chest."
     }
    ],
-   "motion": "It strolls on its knuckles with its robe of fur swaying, then sits upright with its hands on its knees like a bather. Idle, it rolls one coal bead between finger and thumb and lets out a long breath of steam; to attack it stands, turns its hip and strikes once with an open palm."
+   "motion": "It strolls on its knuckles with its robe of fur swaying, then sits upright with its hands on its knees like a bather. Idle, it rolls one coal bead between finger and thumb and lets out a long breath of steam; to attack it stands, turns its hip and strikes once with an open palm.",
+   "home": "Cinderhorn",
+   "soft": "sky",
+   "tough": "poison"
   },
   {
    "id": "fire_03",
@@ -457,7 +487,8 @@
    "lives": "air",
    "regions": [
     "Goldgrass Plains",
-    "Sunscar Desert"
+    "Sunscar Desert",
+    "Cinderhorn"
    ],
    "time": "day",
    "temper": "fierce",
@@ -576,7 +607,10 @@
      "look": "A wide-winged soot-black hawk with smouldering feather tips, a glowing goggle mask, and a burning branch bent into a closed hoop in its talons."
     }
    ],
-   "motion": "It hovers on tilted wings with its tail steering, then walks on the ground with a stiff, busy hop. Idle, it turns the burning hoop round in one foot and blows on it; to attack it folds both wings, falls through its own smoke and pulls out at the last moment."
+   "motion": "It hovers on tilted wings with its tail steering, then walks on the ground with a stiff, busy hop. Idle, it turns the burning hoop round in one foot and blows on it; to attack it folds both wings, falls through its own smoke and pulls out at the last moment.",
+   "home": "Cinderhorn",
+   "soft": "electric",
+   "tough": "magic"
   },
   {
    "id": "fire_04",
@@ -589,7 +623,8 @@
    "lives": "water",
    "regions": [
     "The Deep",
-    "Hollowdeep"
+    "Hollowdeep",
+    "Cinderhorn"
    ],
    "time": "any",
    "temper": "calm",
@@ -708,7 +743,10 @@
      "look": "A skirt of overlapping iron scales guards the foot, molten eyes glow on armoured stalks, and lava spirals up the shell to an open crater."
     }
    ],
-   "motion": "It glides on one long ripple of the foot while the iron scales click against each other like coins. Idle, its eye stalks drift apart to look at two things at once and the crater puffs a ring of smoke; to attack it rears up on its foot and lets the full weight of the shell fall forward."
+   "motion": "It glides on one long ripple of the foot while the iron scales click against each other like coins. Idle, its eye stalks drift apart to look at two things at once and the crater puffs a ring of smoke; to attack it rears up on its foot and lets the full weight of the shell fall forward.",
+   "home": "Cinderhorn",
+   "soft": "light",
+   "tough": "sky"
   },
   {
    "id": "fire_05",
@@ -840,7 +878,10 @@
      "look": "A low glossy body with a river of lava down its back, frilled gills of flame round a broad friendly mouth, and a tail coiled into a glowing ring."
     }
    ],
-   "motion": "It walks with a slow side-to-side wriggle, belly low, placing each soft foot flat. Idle, it curls its tail into a ring and lies down inside it with its chin on the edge; to attack it freezes, aims with its whole head and fires out its tongue."
+   "motion": "It walks with a slow side-to-side wriggle, belly low, placing each soft foot flat. Idle, it curls its tail into a ring and lies down inside it with its chin on the edge; to attack it freezes, aims with its whole head and fires out its tongue.",
+   "home": "Cinderhorn",
+   "soft": "magic",
+   "tough": "electric"
   },
   {
    "id": "fire_06",
@@ -852,7 +893,8 @@
    "title": "the Ash Digger",
    "lives": "land",
    "regions": [
-    "Goldgrass Plains"
+    "Goldgrass Plains",
+    "Cinderhorn"
    ],
    "time": "day",
    "temper": "fierce",
@@ -971,7 +1013,10 @@
      "look": "Four great tusks of cooled lava curve into a ring before its face, flame runs down the spine, and old burns cross its heavy shoulders."
     }
    ],
-   "motion": "It trots with a stiff back and its tail straight up like a flag, then drops to its front knees to root in the ground. Idle, it kneels and pushes a tusk through the ash; to attack it scrapes one hoof, lowers the ring of tusks and tosses its head up on contact."
+   "motion": "It trots with a stiff back and its tail straight up like a flag, then drops to its front knees to root in the ground. Idle, it kneels and pushes a tusk through the ash; to attack it scrapes one hoof, lowers the ring of tusks and tosses its head up on contact.",
+   "home": "Cinderhorn",
+   "soft": "magic",
+   "tough": "electric"
   },
   {
    "id": "fire_07",
@@ -984,7 +1029,8 @@
    "lives": "land",
    "regions": [
     "Goldgrass Plains",
-    "Sunscar Desert"
+    "Sunscar Desert",
+    "Cinderhorn"
    ],
    "time": "day",
    "temper": "shy",
@@ -1103,7 +1149,10 @@
      "look": "It stands tall on runner's legs with a long whip tail, and its neck frill opens into a full burning sun with a white-hot rim."
     }
    ],
-   "motion": "It sprints upright with its elbows out and its legs wheeling, tail held off the ground as a counterweight. Idle, it stands on one hind leg and swaps to the other when the ground feels hot; to attack it stops dead, leans in and snaps the frill open with a hiss."
+   "motion": "It sprints upright with its elbows out and its legs wheeling, tail held off the ground as a counterweight. Idle, it stands on one hind leg and swaps to the other when the ground feels hot; to attack it stops dead, leans in and snaps the frill open with a hiss.",
+   "home": "Cinderhorn",
+   "soft": "sky",
+   "tough": "light"
   },
   {
    "id": "fire_08",
@@ -1115,7 +1164,8 @@
    "title": "the Blind Gardener",
    "lives": "water",
    "regions": [
-    "The Deep"
+    "The Deep",
+    "Cinderhorn"
    ],
    "time": "any",
    "temper": "curious",
@@ -1234,7 +1284,10 @@
      "look": "A bone-white bruiser with claws like bear paws in burning-gold fur, white eyes lit from within, and vent-fire circling between its raised arms."
     }
    ],
-   "motion": "It walks sideways in heavy, careful steps with both shaggy arms held up out of the dirt. Idle, it sways its arms from side to side in the warm current and combs them with its mouth; to attack it plants its back legs, lifts both claws high and brings them down together."
+   "motion": "It walks sideways in heavy, careful steps with both shaggy arms held up out of the dirt. Idle, it sways its arms from side to side in the warm current and combs them with its mouth; to attack it plants its back legs, lifts both claws high and brings them down together.",
+   "home": "Cinderhorn",
+   "soft": "electric",
+   "tough": "poison"
   },
   {
    "id": "fire_09",
@@ -1366,7 +1419,10 @@
      "look": "Layered flame feathers over obsidian legs, black wing tips like dipped ink, and a long neck that curls into a burning ring."
     }
    ],
-   "motion": "It steps high and folds each leg completely before putting it down, as if the water were hot. Idle, it stands on one leg and tucks its neck into a perfect loop; to attack it opens its wings in a stiff salute, turns once on the spot and kicks."
+   "motion": "It steps high and folds each leg completely before putting it down, as if the water were hot. Idle, it stands on one leg and tucks its neck into a perfect loop; to attack it opens its wings in a stiff salute, turns once on the spot and kicks.",
+   "home": "Cinderhorn",
+   "soft": "poison",
+   "tough": "magic"
   },
   {
    "id": "fire_10",
@@ -1497,7 +1553,10 @@
      "look": "Lava-rock hide over a heavy body, a crest of standing flames from crown to tail, and a dewlap painted with rings of heat."
     }
    ],
-   "motion": "It hauls itself along in short, deliberate bursts, belly just clear of the rock, tail drawing a line behind. Idle, it lies flat with its eyes shut and bobs its head three times at anyone who comes near; to attack it swells its throat, drops its dewlap and sends out rings of heat."
+   "motion": "It hauls itself along in short, deliberate bursts, belly just clear of the rock, tail drawing a line behind. Idle, it lies flat with its eyes shut and bobs its head three times at anyone who comes near; to attack it swells its throat, drops its dewlap and sends out rings of heat.",
+   "home": "Cinderhorn",
+   "soft": "light",
+   "tough": "sky"
   },
   {
    "id": "fire_11",
@@ -1510,7 +1569,8 @@
    "lives": "land",
    "regions": [
     "Elderwood",
-    "Hollowdeep"
+    "Hollowdeep",
+    "Cinderhorn"
    ],
    "time": "night",
    "temper": "shy",
@@ -1629,7 +1689,10 @@
      "look": "A gunmetal-violet beetle with twin copper barrels on its abdomen and a split shell that shows the furnace working inside."
     }
    ],
-   "motion": "It trundles on six short legs with its heavy back end swaying, and tests every step with its feelers. Idle, it opens its wing cases a crack to let out steam, then shuts them quickly; to attack it digs in, swivels its barrels under its own body and fires while sliding backwards."
+   "motion": "It trundles on six short legs with its heavy back end swaying, and tests every step with its feelers. Idle, it opens its wing cases a crack to let out steam, then shuts them quickly; to attack it digs in, swivels its barrels under its own body and fires while sliding backwards.",
+   "home": "Cinderhorn",
+   "soft": "magic",
+   "tough": "poison"
   },
   {
    "id": "fire_12",
@@ -1641,7 +1704,8 @@
    "title": "the Desert Courier",
    "lives": "land",
    "regions": [
-    "Sunscar Desert"
+    "Sunscar Desert",
+    "Cinderhorn"
    ],
    "time": "day",
    "temper": "curious",
@@ -1760,7 +1824,10 @@
      "look": "A swept crest, cracked-earth armour on the legs, a turquoise streak by the eye and a tail that burns behind it like a comet."
     }
    ],
-   "motion": "It runs flat with its head, back and tail in one line, and steers by flicking the tail. Idle, it turns its back to the sun and lifts its feathers to warm up; to attack it circles until the dust stands up like a wheel, then cuts straight through the middle."
+   "motion": "It runs flat with its head, back and tail in one line, and steers by flicking the tail. Idle, it turns its back to the sun and lifts its feathers to warm up; to attack it circles until the dust stands up like a wheel, then cuts straight through the middle.",
+   "home": "Cinderhorn",
+   "soft": "sky",
+   "tough": "light"
   },
   {
    "id": "fire_L1",
@@ -1892,7 +1959,10 @@
      "look": "A vast bird on four burning wings with a white-hot heart showing through its breast, trailing a tail of seven comets."
     }
    ],
-   "motion": "It flies with its front wings pulling and its back wings answering half a beat later, tail comets weaving behind, and it lands without bending the grass. Idle, one feather falls, turns to ash and grows back; to attack it closes all four wings round its heart, then opens them at once."
+   "motion": "It flies with its front wings pulling and its back wings answering half a beat later, tail comets weaving behind, and it lands without bending the grass. Idle, one feather falls, turns to ash and grows back; to attack it closes all four wings round its heart, then opens them at once.",
+   "home": "Cinderhorn",
+   "soft": "poison",
+   "tough": "sky"
   },
   {
    "id": "fire_L2",
@@ -2025,7 +2095,10 @@
      "look": "A bronze lion front with swept goat horns, a proud serpent tail, a furnace chest venting through the mane, and three collars fused into one ring of fire."
     }
    ],
-   "motion": "It prowls like a lion with its shoulders rolling while the snake tail rides upright, looking backwards. Idle, the tail leans round to hiss in the lion's ear and gets a cuff for it; to attack it butts first with the horns, follows with the paws and lets the tail have the last word."
+   "motion": "It prowls like a lion with its shoulders rolling while the snake tail rides upright, looking backwards. Idle, the tail leans round to hiss in the lion's ear and gets a cuff for it; to attack it butts first with the horns, follows with the paws and lets the tail have the last word.",
+   "home": "Cinderhorn",
+   "soft": "electric",
+   "tough": "magic"
   },
   {
    "id": "water_01",
@@ -2157,7 +2230,10 @@
      "look": "A long-necked sea dragon with flippers like sails, a pearl belly, a fan tail, and a crest of standing water that never falls."
     }
    ],
-   "motion": "It flies through the water on four flippers that beat in pairs, front then back, with its neck held in a smooth curve. Idle, it draws the shape of its name on the surface with the tip of its nose; to attack it pulls its neck back into an S and strikes like a heron."
+   "motion": "It flies through the water on four flippers that beat in pairs, front then back, with its neck held in a smooth curve. Idle, it draws the shape of its name on the surface with the tip of its nose; to attack it pulls its neck back into an S and strikes like a heron.",
+   "home": "Coral Shallows",
+   "soft": "dark",
+   "tough": "fairy"
   },
   {
    "id": "water_02",
@@ -2171,7 +2247,8 @@
    "regions": [
     "The Deep",
     "Stormbreak Cliffs",
-    "Frostmantle"
+    "Frostmantle",
+    "Coral Shallows"
    ],
    "time": "day",
    "temper": "fierce",
@@ -2290,7 +2367,10 @@
      "look": "A navy and white war orca with a dorsal fin like a drawn sabre, armour-smooth sides painted with waves, and a ring of tide round its body."
     }
    ],
-   "motion": "It rises and falls in long, even curves with the fin cutting a white line. Idle, it hangs upright with its head out of the water and turns slowly to look round; to attack it drops out of sight, waits, and comes up under the foe in a full breach."
+   "motion": "It rises and falls in long, even curves with the fin cutting a white line. Idle, it hangs upright with its head out of the water and turns slowly to look round; to attack it drops out of sight, waits, and comes up under the foe in a full breach.",
+   "home": "Coral Shallows",
+   "soft": "fairy",
+   "tough": "dark"
   },
   {
    "id": "water_03",
@@ -2423,7 +2503,10 @@
      "look": "A tall plum and coral head under a crown of coral, with eight curling arms ringed in turquoise and a small whirlpool balanced between two of them."
     }
    ],
-   "motion": "It pours itself along the ground on rolling arms, never using the same two twice in a row. Idle, it rolls a ring of water from arm to arm like a juggler; to attack it flares its skin wide like a net, drops on the foe and lets the suckers do the counting."
+   "motion": "It pours itself along the ground on rolling arms, never using the same two twice in a row. Idle, it rolls a ring of water from arm to arm like a juggler; to attack it flares its skin wide like a net, drops on the foe and lets the suckers do the counting.",
+   "home": "Coral Shallows",
+   "soft": "dark",
+   "tough": "fairy"
   },
   {
    "id": "water_04",
@@ -2555,7 +2638,10 @@
      "look": "A whole coral castle with towers and lit windows rides on its back, and one great claw closes over the entrance like an arched gate."
     }
    ],
-   "motion": "It walks sideways on six stout legs with the castle tilting behind like a cart on a bad road. Idle, it polishes the gate claw with the little one and its windows light one by one; to attack it plants its legs, swings the gate wide and slams it."
+   "motion": "It walks sideways on six stout legs with the castle tilting behind like a cart on a bad road. Idle, it polishes the gate claw with the little one and its windows light one by one; to attack it plants its legs, swings the gate wide and slams it.",
+   "home": "Coral Shallows",
+   "soft": "fairy",
+   "tough": "dark"
   },
   {
    "id": "water_05",
@@ -2569,7 +2655,8 @@
    "regions": [
     "Elderwood",
     "Mirefen",
-    "Stormbreak Cliffs"
+    "Stormbreak Cliffs",
+    "Coral Shallows"
    ],
    "time": "day",
    "temper": "curious",
@@ -2688,7 +2775,10 @@
      "look": "A long sleek body with fin-edged forearms, a cream throat, whiskers combed straight and a round scallop shield on its back."
     }
    ],
-   "motion": "It lopes on land with an arched back like a rolling hoop, and twists through water without a splash. Idle, it juggles its pebble from paw to paw and behind its neck; to attack it stands up tall, turns side on, and darts in with quick cuts of its forearm fins."
+   "motion": "It lopes on land with an arched back like a rolling hoop, and twists through water without a splash. Idle, it juggles its pebble from paw to paw and behind its neck; to attack it stands up tall, turns side on, and darts in with quick cuts of its forearm fins.",
+   "home": "Coral Shallows",
+   "soft": "light",
+   "tough": "fairy"
   },
   {
    "id": "water_06",
@@ -2820,7 +2910,10 @@
      "look": "Upright and sapphire blue, with a wide fin mantle edged in gold like a king's cloak, a coral crown and a tail curled in a perfect spiral."
     }
    ],
-   "motion": "It glides upright without a wave of its body, driven by one tiny fin humming at its back. Idle, its tail curls and uncurls round something steady while its eyes turn separately; to attack it lets the tail go, spins and unrolls it like a whip."
+   "motion": "It glides upright without a wave of its body, driven by one tiny fin humming at its back. Idle, its tail curls and uncurls round something steady while its eyes turn separately; to attack it lets the tail go, spins and unrolls it like a whip.",
+   "home": "Coral Shallows",
+   "soft": "dark",
+   "tough": "magic"
   },
   {
    "id": "water_07",
@@ -2952,7 +3045,10 @@
      "look": "A wide midnight carpet with a sky of glowing plankton on its back, white beneath, with a ring of light in the middle and a long ribbon tail."
     }
    ],
-   "motion": "It flies through the water with slow wingbeats that travel from shoulder to tip, banking like a big bird. Idle, it rolls backwards in one full loop with its mouth open; to attack it dives, turns under and leaps clear out of the sea to land flat."
+   "motion": "It flies through the water with slow wingbeats that travel from shoulder to tip, banking like a big bird. Idle, it rolls backwards in one full loop with its mouth open; to attack it dives, turns under and leaps clear out of the sea to land flat.",
+   "home": "Coral Shallows",
+   "soft": "fairy",
+   "tough": "dark"
   },
   {
    "id": "water_08",
@@ -2964,7 +3060,8 @@
    "title": "the Patient River",
    "lives": "water",
    "regions": [
-    "Mirefen"
+    "Mirefen",
+    "Coral Shallows"
    ],
    "time": "any",
    "temper": "fierce",
@@ -3083,7 +3180,10 @@
      "look": "A long tyrant in mossy tile armour, with a waterfall running between its back plates, a brass water-wheel ring on its tail and a huge jaw."
     }
    ],
-   "motion": "It slides on its belly without a ripple, then rises on straight legs into a high, fast walk. Idle, it lies with its jaws open and only its eyes above the water; to attack it launches, clamps shut and spins its whole body."
+   "motion": "It slides on its belly without a ripple, then rises on straight legs into a high, fast walk. Idle, it lies with its jaws open and only its eyes above the water; to attack it launches, clamps shut and spins its whole body.",
+   "home": "Coral Shallows",
+   "soft": "light",
+   "tough": "fairy"
   },
   {
    "id": "water_09",
@@ -3096,7 +3196,8 @@
    "lives": "land",
    "regions": [
     "Goldgrass Plains",
-    "Mirefen"
+    "Mirefen",
+    "Coral Shallows"
    ],
    "time": "night",
    "temper": "proud",
@@ -3215,7 +3316,10 @@
      "look": "A mountain of slate violet with pink folds, tusks curved like anchors, and a spring among water lilies on its broad back."
     }
    ],
-   "motion": "It bounces along the river bed in slow, weightless leaps, but on land it trots with its head down and its belly swinging. Idle, it sinks until only ears, eyes and lilies show and then blows; to attack it opens its mouth as wide as a door and drops it."
+   "motion": "It bounces along the river bed in slow, weightless leaps, but on land it trots with its head down and its belly swinging. Idle, it sinks until only ears, eyes and lilies show and then blows; to attack it opens its mouth as wide as a door and drops it.",
+   "home": "Coral Shallows",
+   "soft": "magic",
+   "tough": "dark"
   },
   {
    "id": "water_10",
@@ -3228,7 +3332,8 @@
    "lives": "air",
    "regions": [
     "Lanternport",
-    "Stormbreak Cliffs"
+    "Stormbreak Cliffs",
+    "Coral Shallows"
    ],
    "time": "day",
    "temper": "calm",
@@ -3347,7 +3452,10 @@
      "look": "White and storm grey with wings like sails, and a great amber beak whose pouch holds a piece of glowing sea."
     }
    ],
-   "motion": "It glides for a long time on stiff wings just above the waves, then gives three slow beats and glides again. Idle, it tips its beak up and the glow slides from one end to the other; to attack it folds in mid-air, drops like an anchor and comes up with its pouch full."
+   "motion": "It glides for a long time on stiff wings just above the waves, then gives three slow beats and glides again. Idle, it tips its beak up and the glow slides from one end to the other; to attack it folds in mid-air, drops like an anchor and comes up with its pouch full.",
+   "home": "Coral Shallows",
+   "soft": "dark",
+   "tough": "light"
   },
   {
    "id": "water_11",
@@ -3360,7 +3468,8 @@
    "lives": "water",
    "regions": [
     "The Old Empire",
-    "Bloomvale"
+    "Bloomvale",
+    "Coral Shallows"
    ],
    "time": "night",
    "temper": "shy",
@@ -3479,7 +3588,10 @@
      "look": "Pale rose with a wide smile, six feathery gills spread like coral fans round its face, clear fins, and droplets floating round it like moons."
     }
    ],
-   "motion": "It walks along the bottom on fingertip steps, stops, and forgets to put one foot down. Idle, it flicks its gills like fans and a droplet drifts from one to the next; to attack it opens its mouth so suddenly that the water, and the foe, go in with it."
+   "motion": "It walks along the bottom on fingertip steps, stops, and forgets to put one foot down. Idle, it flicks its gills like fans and a droplet drifts from one to the next; to attack it opens its mouth so suddenly that the water, and the foe, go in with it.",
+   "home": "Coral Shallows",
+   "soft": "sky",
+   "tough": "dark"
   },
   {
    "id": "water_12",
@@ -3491,7 +3603,8 @@
    "title": "the Silver Lance",
    "lives": "water",
    "regions": [
-    "The Deep"
+    "The Deep",
+    "Coral Shallows"
    ],
    "time": "day",
    "temper": "proud",
@@ -3610,7 +3723,10 @@
      "look": "A cobalt and silver racer with a long lance, wave stripes that flash when it hunts, and a sail fin taller than its own body."
     }
    ],
-   "motion": "It swims with a stiff body and a blur of tail, sail folded flat until it turns. Idle, it cruises in a tight figure of eight while its stripes fade in and out; to attack its stripes blaze, the sail snaps up, and it slashes sideways with the lance instead of stabbing."
+   "motion": "It swims with a stiff body and a blur of tail, sail folded flat until it turns. Idle, it cruises in a tight figure of eight while its stripes fade in and out; to attack its stripes blaze, the sail snaps up, and it slashes sideways with the lance instead of stabbing.",
+   "home": "Coral Shallows",
+   "soft": "fairy",
+   "tough": "sky"
   },
   {
    "id": "water_L1",
@@ -3742,7 +3858,10 @@
      "look": "A blue whale with a living reef, old wrecks and a waterfall along its back, stars in the white grooves of its throat and a ring of rain clouds above."
     }
    ],
-   "motion": "It moves with one slow stroke of the tail and a long glide, and the clouds over its back drift to keep up. Idle, it breathes out a tall spout that falls as a rainbow; to attack it lifts its whole tail out of the sea, lets it hang, and brings it down."
+   "motion": "It moves with one slow stroke of the tail and a long glide, and the clouds over its back drift to keep up. Idle, it breathes out a tall spout that falls as a rainbow; to attack it lifts its whole tail out of the sea, lets it hang, and brings it down.",
+   "home": "Coral Shallows",
+   "soft": "light",
+   "tough": "fairy"
   },
   {
    "id": "water_L2",
@@ -3874,7 +3993,10 @@
      "look": "An endless jade serpent with a tall golden crest and gold fins, whose foaming coils stand out of the sea one behind another like the arches of a bridge."
     }
    ],
-   "motion": "It swims in upright arches, each coil following exactly through the hole the last one left. Idle, it rests its chin on its own third coil and breathes out fog; to attack it circles the foe, tightens and lifts its head high over the ring to strike down."
+   "motion": "It swims in upright arches, each coil following exactly through the hole the last one left. Idle, it rests its chin on its own third coil and breathes out fog; to attack it circles the foe, tightens and lifts its head high over the ring to strike down.",
+   "home": "Coral Shallows",
+   "soft": "dark",
+   "tough": "magic"
   },
   {
    "id": "ice_01",
@@ -4005,7 +4127,10 @@
      "look": "A pale leopard with a mane of ice crystals, curved horns that nearly close into a ring, and an enormous fluffy tail with a crystal tip."
     }
    ],
-   "motion": "It places each back paw exactly in the print of the front one, tail low and swaying to balance. Idle, it curls up and pulls its tail across its nose like a scarf; to attack it crouches with its hips trembling, springs a great distance and steers in the air with its tail."
+   "motion": "It places each back paw exactly in the print of the front one, tail low and swaying to balance. Idle, it curls up and pulls its tail across its nose like a scarf; to attack it crouches with its hips trembling, springs a great distance and steers in the air with its tail.",
+   "home": "Frostmantle",
+   "soft": "earth",
+   "tough": "electric"
   },
   {
    "id": "ice_02",
@@ -4137,7 +4262,10 @@
      "look": "A dark blue-brown mammoth with a glacier along its back, a curtain of icicle fur, and two tusks of blue ice that meet in one great ring."
     }
    ],
-   "motion": "It walks with a slow roll, swinging its curtain of fur, and tests the snow with one foot before giving it weight. Idle, it sweeps snow aside with its tusks to look for grass; to attack it lowers its head, scoops with the ring of its tusks and heaves."
+   "motion": "It walks with a slow roll, swinging its curtain of fur, and tests the snow with one foot before giving it weight. Idle, it sweeps snow aside with its tusks to look for grass; to attack it lowers its head, scoops with the ring of its tusks and heaves.",
+   "home": "Frostmantle",
+   "soft": "earth",
+   "tough": "electric"
   },
   {
    "id": "ice_03",
@@ -4268,7 +4396,10 @@
      "look": "A tall black and white knight with a gold throat, blade flippers, a visor brow, a cape of frost feathers and a halo of ice behind its head."
     }
    ],
-   "motion": "It walks upright with a short rolling step, cape swinging, and drops onto its belly to toboggan when there is snow. Idle, it rocks back on its heels and tucks its beak into its chest; to attack it squares its shoulders and cuts down with one stiff flipper, then the other."
+   "motion": "It walks upright with a short rolling step, cape swinging, and drops onto its belly to toboggan when there is snow. Idle, it rocks back on its heels and tucks its beak into its chest; to attack it squares its shoulders and cuts down with one stiff flipper, then the other.",
+   "home": "Frostmantle",
+   "soft": "earth",
+   "tough": "poison"
   },
   {
    "id": "ice_04",
@@ -4399,7 +4530,10 @@
      "look": "A cream-white giant with huge shoulders in broken ice armour, a collar of ice, snow on its breath and a frosted scar across one eye."
     }
    ],
-   "motion": "It walks with its head low and swinging, toes turned in, heavy and completely silent. Idle, it lies on its chest with its nose above the ground, as still as a drift; to attack it rears up tall and drives down with both front paws together."
+   "motion": "It walks with its head low and swinging, toes turned in, heavy and completely silent. Idle, it lies on its chest with its nose above the ground, as still as a drift; to attack it rears up tall and drives down with both front paws together.",
+   "home": "Frostmantle",
+   "soft": "earth",
+   "tough": "poison"
   },
   {
    "id": "ice_05",
@@ -4531,7 +4665,10 @@
      "look": "A slate and white whale with a spiral lance of aurora ice, rings of ice climbing it, and a tail split like two axes."
     }
    ],
-   "motion": "It swims in slow curves and often turns upside down, tusk moving like a pointer over a page. Idle, it rests its tusk on the edge of the ice and green light climbs the spiral; to attack it taps once to measure, then drives forward with one beat of its axe tail."
+   "motion": "It swims in slow curves and often turns upside down, tusk moving like a pointer over a page. Idle, it rests its tusk on the edge of the ice and green light climbs the spiral; to attack it taps once to measure, then drives forward with one beat of its axe tail.",
+   "home": "Frostmantle",
+   "soft": "electric",
+   "tough": "earth"
   },
   {
    "id": "ice_06",
@@ -4664,7 +4801,10 @@
      "look": "A ribbon-thin white dancer with a neat snowflake ruff, violet ice under its feet, and a long flowing tail tipped in ink black."
     }
    ],
-   "motion": "It moves in high looping bounds, back arched, and skates the last stretch on one foot. Idle, it stands up like a candle, spins once and catches its own tail; to attack it circles closer and closer in a ring of white until the black tip flicks out."
+   "motion": "It moves in high looping bounds, back arched, and skates the last stretch on one foot. Idle, it stands up like a candle, spins once and catches its own tail; to attack it circles closer and closer in a ring of white until the black tip flicks out.",
+   "home": "Frostmantle",
+   "soft": "poison",
+   "tough": "earth"
   },
   {
    "id": "ice_07",
@@ -4795,7 +4935,10 @@
      "look": "A walking snowdrift with floor-length hair hung with icicle bells, wide crescent horns, and one great bell ring in its nose."
     }
    ],
-   "motion": "It plods with short, sure steps, its hair sweeping the snow smooth behind it and its bells sounding on every second beat. Idle, it shakes from nose to tail and listens until the last bell stops; to attack it lowers its horns and shoves, or swings its head so that the great bell tolls."
+   "motion": "It plods with short, sure steps, its hair sweeping the snow smooth behind it and its bells sounding on every second beat. Idle, it shakes from nose to tail and listens until the last bell stops; to attack it lowers its horns and shoves, or swings its head so that the great bell tolls.",
+   "home": "Frostmantle",
+   "soft": "earth",
+   "tough": "electric"
   },
   {
    "id": "ice_08",
@@ -4927,7 +5070,10 @@
      "look": "A blizzard in the shape of an owl, with feathers like ice shards, calm half-moon eyes and a face framed by a perfect ring of frost."
     }
    ],
-   "motion": "It flies low without a sound, wings beating once and then holding, and lands by simply stopping. Idle, it sits on the ground like a drift and turns its head almost all the way round; to attack it listens, leans, and drops feet first through the snow."
+   "motion": "It flies low without a sound, wings beating once and then holding, and lands by simply stopping. Idle, it sits on the ground like a drift and turns its head almost all the way round; to attack it listens, leans, and drops feet first through the snow.",
+   "home": "Frostmantle",
+   "soft": "poison",
+   "tough": "earth"
   },
   {
    "id": "ice_09",
@@ -5059,7 +5205,10 @@
      "look": "A vast mauve-brown elder with tusks like pillars of ice, a moustache of icicles, a hide scarred with frost runes and a frozen drum ring on its belly."
     }
    ],
-   "motion": "It heaves itself along on its flippers in great rippling lunges, pausing to breathe out through its moustache. Idle, it leans back and pats a slow beat on its drum; to attack it hooks its tusks into the ground, pulls its whole weight forward and lands on top."
+   "motion": "It heaves itself along on its flippers in great rippling lunges, pausing to breathe out through its moustache. Idle, it leans back and pats a slow beat on its drum; to attack it hooks its tusks into the ground, pulls its whole weight forward and lands on top.",
+   "home": "Frostmantle",
+   "soft": "electric",
+   "tough": "earth"
   },
   {
    "id": "ice_10",
@@ -5191,7 +5340,10 @@
      "look": "A small upright knight with an ice-plate beak in coloured bands, crystal brow feathers, a cape of snow and coral-red feet."
     }
    ],
-   "motion": "It walks with quick upright steps and its chest out, and flies in a whirr with its feet spread like rudders. Idle, it tidies its cape and taps its beak twice on the ground; to attack it tucks its head, beats its wings to a blur and flies straight at the foe like a thrown dart."
+   "motion": "It walks with quick upright steps and its chest out, and flies in a whirr with its feet spread like rudders. Idle, it tidies its cape and taps its beak twice on the ground; to attack it tucks its head, beats its wings to a blur and flies straight at the foe like a thrown dart.",
+   "home": "Frostmantle",
+   "soft": "fairy",
+   "tough": "earth"
   },
   {
    "id": "ice_11",
@@ -5323,7 +5475,10 @@
      "look": "A slate dinosaur in thick winter hide with a frozen boss on its nose and a tall frill where ice crystals stand like a crown."
     }
    ],
-   "motion": "It walks on four sturdy legs with its head low, swinging its frill like a lantern in the dark. Idle, it rubs its nose boss against a rock and snorts two jets of snow; to attack it plants its feet, puts its forehead down and pushes from the back legs up."
+   "motion": "It walks on four sturdy legs with its head low, swinging its frill like a lantern in the dark. Idle, it rubs its nose boss against a rock and snorts two jets of snow; to attack it plants its feet, puts its forehead down and pushes from the back legs up.",
+   "home": "Frostmantle",
+   "soft": "fairy",
+   "tough": "poison"
   },
   {
    "id": "ice_12",
@@ -5455,7 +5610,10 @@
      "look": "A small glass spirit in ice petals, floating on tiny wings, with a glowing coral heart inside a halo of frost."
     }
    ],
-   "motion": "It rows through the air with two small wings in a figure of eight, body hanging upright like a held breath. Idle, it turns slowly while its heart beats and frost rings widen from it; to attack its pretty head opens without warning, six bright arms shoot out, and then it looks innocent again."
+   "motion": "It rows through the air with two small wings in a figure of eight, body hanging upright like a held breath. Idle, it turns slowly while its heart beats and frost rings widen from it; to attack its pretty head opens without warning, six bright arms shoot out, and then it looks innocent again.",
+   "home": "Frostmantle",
+   "soft": "electric",
+   "tough": "dark"
   },
   {
    "id": "ice_L1",
@@ -5587,7 +5745,10 @@
      "look": "A wingless dragon of white and blue glass with antlers like frozen lightning, coiled in a ring round a frozen moon."
     }
    ],
-   "motion": "It swims through the air in long slow curves without wings, always keeping its body between you and the moon. Idle, it tightens its coil, breathes on the moon and tilts its head to see whether it has changed; to attack its antlers crackle, its coil springs open and the moon swings out like a flail."
+   "motion": "It swims through the air in long slow curves without wings, always keeping its body between you and the moon. Idle, it tightens its coil, breathes on the moon and tilts its head to see whether it has changed; to attack its antlers crackle, its coil springs open and the moon swings out like a flail.",
+   "home": "Frostmantle",
+   "soft": "poison",
+   "tough": "electric"
   },
   {
    "id": "ice_L2",
@@ -5718,7 +5879,10 @@
      "look": "A snow-white giant with indigo skin, a crown of icicles, fists of blue glacier, a long silver beard and an ice ring as big as a gate in its grip."
     }
    ],
-   "motion": "It walks upright in slow, swinging strides and lifts its feet high out of the snow, setting them down gently for something so large. Idle, it combs ice out of its beard and glances over its shoulder; to attack it digs both fists into the snow, heaves up a piece of the mountain and brings it down."
+   "motion": "It walks upright in slow, swinging strides and lifts its feet high out of the snow, setting them down gently for something so large. Idle, it combs ice out of its beard and glances over its shoulder; to attack it digs both fists into the snow, heaves up a piece of the mountain and brings it down.",
+   "home": "Frostmantle",
+   "soft": "earth",
+   "tough": "fairy"
   },
   {
    "id": "earth_01",
@@ -5730,7 +5894,8 @@
    "title": "the Standing Stone",
    "lives": "land",
    "regions": [
-    "Goldgrass Plains"
+    "Goldgrass Plains",
+    "Sunscar Desert"
    ],
    "time": "day",
    "temper": "fierce",
@@ -5849,7 +6014,10 @@
      "look": "Armour of mossy granite slabs, amber crystals bursting from the shoulders, and one giant amber horn with a stone ring round its base."
     }
    ],
-   "motion": "It trots lightly for something so heavy, on three broad toes, ears turning in different directions. Idle, it rolls in the dust and scrapes its horn on a stone; to attack it snorts, drops its head, and hooks upward at the end of a straight run."
+   "motion": "It trots lightly for something so heavy, on three broad toes, ears turning in different directions. Idle, it rolls in the dust and scrapes its horn on a stone; to attack it snorts, drops its head, and hooks upward at the end of a straight run.",
+   "home": "Sunscar Desert",
+   "soft": "ice",
+   "tough": "light"
   },
   {
    "id": "earth_02",
@@ -5981,7 +6149,10 @@
      "look": "A low, broad fortress of ochre and brick tiles studded with turquoise gems, with a tail ending in a wrecking ball of ringed stone."
     }
    ],
-   "motion": "It walks low and wide with its belly near the ground, and its tail held stiff and level so that the club never drags. Idle, it crops a mouthful of leaves and one tile after another settles with a click; to attack it turns its back, looks over its shoulder and swings."
+   "motion": "It walks low and wide with its belly near the ground, and its tail held stiff and level so that the club never drags. Idle, it crops a mouthful of leaves and one tile after another settles with a click; to attack it turns its back, looks over its shoulder and swings.",
+   "home": "Sunscar Desert",
+   "soft": "ice",
+   "tough": "magic"
   },
   {
    "id": "earth_03",
@@ -5994,7 +6165,8 @@
    "lives": "land",
    "regions": [
     "Goldgrass Plains",
-    "Elderwood"
+    "Elderwood",
+    "Sunscar Desert"
    ],
    "time": "night",
    "temper": "shy",
@@ -6113,7 +6285,10 @@
      "look": "Half upright in rows of bronze scales that curl at the edges like roof tiles, with long claws like picks and a tail as broad as a door."
     }
    ],
-   "motion": "It walks on its hind legs, leaning forward, with its front claws folded and its tail out behind for balance. Idle, it straightens one scale at a time and flicks out a tongue as long as its arm; to attack it tucks its nose in, rolls up into a ball and comes spinning at you with every tile ringing."
+   "motion": "It walks on its hind legs, leaning forward, with its front claws folded and its tail out behind for balance. Idle, it straightens one scale at a time and flicks out a tongue as long as its arm; to attack it tucks its nose in, rolls up into a ball and comes spinning at you with every tile ringing.",
+   "home": "Sunscar Desert",
+   "soft": "ice",
+   "tough": "light"
   },
   {
    "id": "earth_04",
@@ -6127,7 +6302,8 @@
    "regions": [
     "Mirefen",
     "Hollowdeep",
-    "Duskmoor"
+    "Duskmoor",
+    "Sunscar Desert"
    ],
    "time": "any",
    "temper": "curious",
@@ -6246,7 +6422,10 @@
      "look": "Plum-brown velvet under a mantle of clay, two great drill claws, and a nose that opens into a star of ruby feelers."
     }
    ],
-   "motion": "It swims through soil with wide strokes of its hands and pops up in a shower of clods. Idle, it sits up and its star flutters over the ground so fast that it blurs; to attack it dives, leaves a running ridge of earth and comes up spinning underneath the foe."
+   "motion": "It swims through soil with wide strokes of its hands and pops up in a shower of clods. Idle, it sits up and its star flutters over the ground so fast that it blurs; to attack it dives, leaves a running ridge of earth and comes up spinning underneath the foe.",
+   "home": "Sunscar Desert",
+   "soft": "ice",
+   "tough": "fairy"
   },
   {
    "id": "earth_05",
@@ -6377,7 +6556,10 @@
      "look": "Two snow-capped peaks with tiny goat paths for humps, legs of banded sandstone, woven patterns like a saddle, and a sun ring between the peaks."
     }
    ],
-   "motion": "It rocks along with both left legs and then both right, soft feet spreading on the sand, peaks swaying against each other. Idle, it chews in slow circles and a small snowfall slides off one hump; to attack it folds down onto its knees, stands up suddenly and drops its full weight."
+   "motion": "It rocks along with both left legs and then both right, soft feet spreading on the sand, peaks swaying against each other. Idle, it chews in slow circles and a small snowfall slides off one hump; to attack it folds down onto its knees, stands up suddenly and drops its full weight.",
+   "home": "Sunscar Desert",
+   "soft": "magic",
+   "tough": "ice"
   },
   {
    "id": "earth_06",
@@ -6509,7 +6691,10 @@
      "look": "An old olive tortoise under an entire mountain, with a forest, a waterfall and a ring of standing stones on the summit."
     }
    ],
-   "motion": "It moves one leg at a time with a long pause between, neck stretched out low like a pointing hand. Idle, it draws in its head, sighs, and birds fly up out of its forest and settle again; to attack it pulls everything inside and lets the mountain drop."
+   "motion": "It moves one leg at a time with a long pause between, neck stretched out low like a pointing hand. Idle, it draws in its head, sighs, and birds fly up out of its forest and settle again; to attack it pulls everything inside and lets the mountain drop.",
+   "home": "Sunscar Desert",
+   "soft": "ice",
+   "tough": "light"
   },
   {
    "id": "earth_07",
@@ -6641,7 +6826,10 @@
      "look": "Low, broad and black under a white cloak, in plates of baked clay, with a clay ring round each fist and broken ground on its knuckles."
     }
    ],
-   "motion": "It goes everywhere at the same rolling, flat-footed trot, nose down, never going round an obstacle. Idle, it digs a hole for no reason and sits in it; to attack it bites on, twists round inside its own loose skin and starts hitting with both fists."
+   "motion": "It goes everywhere at the same rolling, flat-footed trot, nose down, never going round an obstacle. Idle, it digs a hole for no reason and sits in it; to attack it bites on, twists round inside its own loose skin and starts hitting with both fists.",
+   "home": "Sunscar Desert",
+   "soft": "magic",
+   "tough": "ice"
   },
   {
    "id": "earth_08",
@@ -6773,7 +6961,10 @@
      "look": "A walking canyon in bands of terracotta, ochre and cream, with ears like sandstone slabs, raw stone tusks and a stone ring held in its curled trunk."
     }
    ],
-   "motion": "It walks on cushioned feet with almost no sound, hips rolling, trunk curling and uncurling as it goes. Idle, it blows a trunkful of dust over its back and a little sand runs down its stripes; to attack it spreads its ears, rumbles, and drives forward with its tusks low."
+   "motion": "It walks on cushioned feet with almost no sound, hips rolling, trunk curling and uncurling as it goes. Idle, it blows a trunkful of dust over its back and a little sand runs down its stripes; to attack it spreads its ears, rumbles, and drives forward with its tusks low.",
+   "home": "Sunscar Desert",
+   "soft": "dark",
+   "tough": "ice"
   },
   {
    "id": "earth_09",
@@ -6906,7 +7097,10 @@
      "look": "A lean cliff king with huge ridged horns in layers of canyon red and cream, curved right back into two rings, and a beard of roots."
     }
    ],
-   "motion": "It steps delicately on split hooves and changes direction in mid-leap off a surface no wider than a hand. Idle, it balances with all four feet on one small stone and turns round on it; to attack it rears up on its back legs, tips its head and falls onto the foe with its horns."
+   "motion": "It steps delicately on split hooves and changes direction in mid-leap off a surface no wider than a hand. Idle, it balances with all four feet on one small stone and turns round on it; to attack it rears up on its back legs, tips its head and falls onto the foe with its horns.",
+   "home": "Sunscar Desert",
+   "soft": "light",
+   "tough": "ice"
   },
   {
    "id": "earth_10",
@@ -6919,7 +7113,8 @@
    "lives": "water",
    "regions": [
     "Coral Shallows",
-    "Mirefen"
+    "Mirefen",
+    "Sunscar Desert"
    ],
    "time": "night",
    "temper": "curious",
@@ -7038,7 +7233,10 @@
      "look": "A broad slate dome carved with a map of ancient seas and ammonite spirals, a fringe of teal light beneath and a long spear of a tail."
     }
    ],
-   "motion": "It ploughs forward like an upturned bowl with small legs rippling underneath, tail drawing a line in the sand. Idle, it sinks until only the dome shows and the carved seas fill with light; to attack it flips itself with its tail, spins, and lands with the spear pointing at you."
+   "motion": "It ploughs forward like an upturned bowl with small legs rippling underneath, tail drawing a line in the sand. Idle, it sinks until only the dome shows and the carved seas fill with light; to attack it flips itself with its tail, spins, and lands with the spear pointing at you.",
+   "home": "Sunscar Desert",
+   "soft": "ice",
+   "tough": "dark"
   },
   {
    "id": "earth_11",
@@ -7050,7 +7248,8 @@
    "title": "the Drum of the Plains",
    "lives": "air",
    "regions": [
-    "Goldgrass Plains"
+    "Goldgrass Plains",
+    "Sunscar Desert"
    ],
    "time": "day",
    "temper": "proud",
@@ -7169,7 +7368,10 @@
      "look": "A tall black and white ground bird with a giant carved stone beak, a casque like a hollow stone ring, and wings edged in rock."
     }
    ],
-   "motion": "It strides through the grass on the tips of its toes, head turning at every step, and flies only when it must. Idle, it swells its throat and booms four slow notes through its casque; to attack it hops, brings its beak down like a pickaxe and tosses what it has caught."
+   "motion": "It strides through the grass on the tips of its toes, head turning at every step, and flies only when it must. Idle, it swells its throat and booms four slow notes through its casque; to attack it hops, brings its beak down like a pickaxe and tosses what it has caught.",
+   "home": "Sunscar Desert",
+   "soft": "ice",
+   "tough": "magic"
   },
   {
    "id": "earth_12",
@@ -7301,7 +7503,10 @@
      "look": "A tall red-ochre boxer with a cream chest, gloves of grey boulder, a tail like a spring and a great stone champion's belt."
     }
    ],
-   "motion": "It crosses ground in long, easy bounds, tail swinging as a counterweight, and walks on five limbs when it is slow. Idle, it polishes its belt with a glove and shadow-boxes at a fly; to attack it leans right back on its tail and drives out with both feet."
+   "motion": "It crosses ground in long, easy bounds, tail swinging as a counterweight, and walks on five limbs when it is slow. Idle, it polishes its belt with a glove and shadow-boxes at a fly; to attack it leans right back on its tail and drives out with both feet.",
+   "home": "Sunscar Desert",
+   "soft": "fairy",
+   "tough": "ice"
   },
   {
    "id": "earth_L1",
@@ -7433,7 +7638,10 @@
      "look": "A giant of floating boulders with gold runes, moss in its joints, a full-grown tree on one shoulder and a ring of stones turning where a heart would be."
     }
    ],
-   "motion": "It walks as if every step were a decision, boulders drifting apart as a leg lifts and knocking together as it lands. Idle, a stone falls off, stops, and floats back up into place while the ring in its chest keeps turning; to attack it draws back its crooked arm and lets the stones run down it into one huge fist."
+   "motion": "It walks as if every step were a decision, boulders drifting apart as a leg lifts and knocking together as it lands. Idle, a stone falls off, stops, and floats back up into place while the ring in its chest keeps turning; to attack it draws back its crooked arm and lets the stones run down it into one huge fist.",
+   "home": "Sunscar Desert",
+   "soft": "magic",
+   "tough": "ice"
   },
   {
    "id": "earth_L2",
@@ -7565,7 +7773,10 @@
      "look": "A long-necked giant with a snow-capped mountain range from shoulders to tail, forests on its flanks and a ring of cloud round its neck."
     }
    ],
-   "motion": "It walks so slowly that birds nest between steps, each foot landing like a far-off door, tail held high like a ridge. Idle, it pulls its head through its collar of cloud and comes out with a little snow on its nose; to attack it rocks back, lifts its front feet off the ground and lets the whole range fall."
+   "motion": "It walks so slowly that birds nest between steps, each foot landing like a far-off door, tail held high like a ridge. Idle, it pulls its head through its collar of cloud and comes out with a little snow on its nose; to attack it rocks back, lifts its front feet off the ground and lets the whole range fall.",
+   "home": "Sunscar Desert",
+   "soft": "light",
+   "tough": "ice"
   },
   {
    "id": "leaf_01",
@@ -7697,7 +7908,10 @@
      "look": "A tall chestnut stag with antlers of living branches in full coral blossom, a deep leaf mantle, bark legs and trailing vines."
     }
    ],
-   "motion": "It walks with high, careful steps on bark hooves, then bounds in long flat leaps with the antlers laid back along its neck. At rest it freezes with one foreleg lifted while each ear turns alone, and it attacks like a rutting stag: three stiff side-steps, head down, then a twist of the whole neck."
+   "motion": "It walks with high, careful steps on bark hooves, then bounds in long flat leaps with the antlers laid back along its neck. At rest it freezes with one foreleg lifted while each ear turns alone, and it attacks like a rutting stag: three stiff side-steps, head down, then a twist of the whole neck.",
+   "home": "Elderwood",
+   "soft": "sky",
+   "tough": "electric"
   },
   {
    "id": "leaf_02",
@@ -7829,7 +8043,10 @@
      "look": "A giant as big as a hill, grown over with moss, ferns and orchids, with a cream face and claws like tree roots."
     }
    ],
-   "motion": "It walks on the outer edges of its feet with the huge claws curled in, slow and rolling, and often stops to scratch its side until moths fly out. To attack it rears up on its hind legs with the tail as a third leg, hangs there like a falling tree, and drops."
+   "motion": "It walks on the outer edges of its feet with the huge claws curled in, slow and rolling, and often stops to scratch its side until moths fly out. To attack it rears up on its hind legs with the tail as a third leg, hangs there like a falling tree, and drops.",
+   "home": "Elderwood",
+   "soft": "sky",
+   "tough": "fairy"
   },
   {
    "id": "leaf_03",
@@ -7962,7 +8179,10 @@
      "look": "A sleek chameleon made of overlapping leaves that fade from green to autumn red, with turret eyes and a grand curled fern tail."
     }
    ],
-   "motion": "It walks like a leaf in the wind, two steps forward and one step back, with the fern tail rolled tight behind it. Idle, its two turret eyes swing in different directions until both lock on you, and then the tongue is out and back before the head has moved."
+   "motion": "It walks like a leaf in the wind, two steps forward and one step back, with the fern tail rolled tight behind it. Idle, its two turret eyes swing in different directions until both lock on you, and then the tongue is out and back before the head has moved.",
+   "home": "Elderwood",
+   "soft": "sky",
+   "tough": "dark"
   },
   {
    "id": "leaf_04",
@@ -8095,7 +8315,10 @@
      "look": "A wise red giant with long hair of autumn leaves, wide bark cheek plates and a staff hung with fruit."
     }
    ],
-   "motion": "It walks on closed fists with long arms swinging from the shoulder, and climbs hand over foot over hand as if it had four hands. Idle it peels a fruit with its lips and holds a leaf over its head, and to attack it bends a whole branch back and lets go."
+   "motion": "It walks on closed fists with long arms swinging from the shoulder, and climbs hand over foot over hand as if it had four hands. Idle it peels a fruit with its lips and holds a leaf over its head, and to attack it bends a whole branch back and lets go.",
+   "home": "Elderwood",
+   "soft": "dark",
+   "tough": "sky"
   },
   {
    "id": "leaf_05",
@@ -8227,7 +8450,10 @@
      "look": "A proud mahogany soldier in bark armour, with huge thorn jaws and a leaf-blade banner standing over its back."
     }
    ],
-   "motion": "It marches on six legs in a perfect three-and-three beat with the leaf held upright like a flag, never tilting it. Idle it cleans each antenna through a front leg, and its bite is the real one: the jaws tremble so fast that they cut like a saw."
+   "motion": "It marches on six legs in a perfect three-and-three beat with the leaf held upright like a flag, never tilting it. Idle it cleans each antenna through a front leg, and its bite is the real one: the jaws tremble so fast that they cut like a saw.",
+   "home": "Elderwood",
+   "soft": "electric",
+   "tough": "sky"
   },
   {
    "id": "leaf_06",
@@ -8360,7 +8586,10 @@
      "look": "A vast jade dinosaur with giant glowing leaf plates edged in magenta, a flower-dotted hide and four long tail thorns."
     }
    ],
-   "motion": "The back legs are much longer than the front, so it walks with high rolling hips and its small head close to the ground. Idle the leaf plates tilt one after another to follow the sun, and to fight it turns its back, plants its front feet and swings the thorn tail in a flat arc."
+   "motion": "The back legs are much longer than the front, so it walks with high rolling hips and its small head close to the ground. Idle the leaf plates tilt one after another to follow the sun, and to fight it turns its back, plants its front feet and swings the thorn tail in a flat arc.",
+   "home": "Elderwood",
+   "soft": "magic",
+   "tough": "sky"
   },
   {
    "id": "leaf_07",
@@ -8493,7 +8722,10 @@
      "look": "A glossy toucan with a huge beak striped like tropical fruit, palm-leaf wings and a crest of pink flowers."
     }
    ],
-   "motion": "It hops with both feet together, the big beak nodding a beat behind the body, and flies in quick flaps and long dips. Idle it throws a berry, snaps it and swallows with its head back, and it fights with its beak like a fencer: tap, tap, then a hard swipe."
+   "motion": "It hops with both feet together, the big beak nodding a beat behind the body, and flies in quick flaps and long dips. Idle it throws a berry, snaps it and swallows with its head back, and it fights with its beak like a fencer: tap, tap, then a hard swipe.",
+   "home": "Elderwood",
+   "soft": "dark",
+   "tough": "sky"
   },
   {
    "id": "leaf_08",
@@ -8506,7 +8738,8 @@
    "lives": "water",
    "regions": [
     "Mirefen",
-    "Coral Shallows"
+    "Coral Shallows",
+    "Elderwood"
    ],
    "time": "any",
    "temper": "calm",
@@ -8626,7 +8859,10 @@
      "look": "A great gentle sea cow with a whole water-lily meadow on her back, reed whiskers and wise little eyes."
     }
    ],
-   "motion": "It moves by one slow beat of the round tail and then a long quiet glide, steering with its flippers, and walks on their tips across the bottom. Idle it rolls over with a sigh while the lilies stay upright, and it attacks by rolling its weight into the water so the swell does the work."
+   "motion": "It moves by one slow beat of the round tail and then a long quiet glide, steering with its flippers, and walks on their tips across the bottom. Idle it rolls over with a sigh while the lilies stay upright, and it attacks by rolling its weight into the water so the swell does the work.",
+   "home": "Elderwood",
+   "soft": "electric",
+   "tough": "magic"
   },
   {
    "id": "leaf_09",
@@ -8759,7 +8995,10 @@
      "look": "A broad, calm giant with a moss cape, bamboo-stalk staff arms, a leaf crown and deep jade eye patches."
     }
    ],
-   "motion": "It strolls with a pigeon-toed roll, sits down with a thump and eats with its back against anything. In a fight all that softness turns into circles: a forward roll, a handstand, a kick from upside down, and the staff arrives last."
+   "motion": "It strolls with a pigeon-toed roll, sits down with a thump and eats with its back against anything. In a fight all that softness turns into circles: a forward roll, a handstand, a kick from upside down, and the staff arrives last.",
+   "home": "Elderwood",
+   "soft": "fairy",
+   "tough": "electric"
   },
   {
    "id": "leaf_10",
@@ -8892,7 +9131,10 @@
      "look": "A quick, clever russet squirrel in acorn armour with a gigantic tail of ferns and oak leaves."
     }
    ],
-   "motion": "It moves in bursts, a dash and a dead stop, and goes round tree trunks in a spiral so that you never see where it is. Idle it flicks its huge tail in quick waves and turns an acorn in its paws, and it attacks by spinning so that the tail lands before the body does."
+   "motion": "It moves in bursts, a dash and a dead stop, and goes round tree trunks in a spiral so that you never see where it is. Idle it flicks its huge tail in quick waves and turns an acorn in its paws, and it attacks by spinning so that the tail lands before the body does.",
+   "home": "Elderwood",
+   "soft": "sky",
+   "tough": "fairy"
   },
   {
    "id": "leaf_11",
@@ -9025,7 +9267,10 @@
      "look": "A broad carpenter with chisel teeth, gauntlets made of logs, moss on its shoulders and a tail like a slice of old tree."
     }
    ],
-   "motion": "It waddles on land with its flat tail dragging, but in water it swims smooth and straight with the tail as a rudder. Idle it sits up, turns a stick in its paws and gnaws it like corn, and before each attack it slaps the tail down once so everyone knows that it is serious."
+   "motion": "It waddles on land with its flat tail dragging, but in water it swims smooth and straight with the tail as a rudder. Idle it sits up, turns a stick in its paws and gnaws it like corn, and before each attack it slaps the tail down once so everyone knows that it is serious.",
+   "home": "Elderwood",
+   "soft": "electric",
+   "tough": "dark"
   },
   {
    "id": "leaf_12",
@@ -9158,7 +9403,10 @@
      "look": "A soft blue-green koala with huge leaf ears, sleeping-mask markings and a hammock of living vines."
     }
    ],
-   "motion": "On the ground it bounds in a clumsy, bow-legged gallop, but in a tree it climbs in strong hugging jumps. Idle it falls asleep in the middle of chewing and slowly tips over, and its attack starts as a nap: the ears lift, the chest fills, and out comes a bellow far too deep for its size."
+   "motion": "On the ground it bounds in a clumsy, bow-legged gallop, but in a tree it climbs in strong hugging jumps. Idle it falls asleep in the middle of chewing and slowly tips over, and its attack starts as a nap: the ears lift, the chest fills, and out comes a bellow far too deep for its size.",
+   "home": "Elderwood",
+   "soft": "magic",
+   "tough": "sky"
   },
   {
    "id": "leaf_L1",
@@ -9290,7 +9538,10 @@
      "look": "A walking thousand-year oak with an owl-old face, a crown the size of a village, root feet and a glowing doorway grown through its trunk."
     }
    ],
-   "motion": "Each step is a slow uprooting: roots pull free, swing forward dripping earth, and take hold again. Idle its crown breathes in and out and lights go on in the windows among its branches, and it strikes by leaning, so that the whole top of the forest comes down behind one long arm."
+   "motion": "Each step is a slow uprooting: roots pull free, swing forward dripping earth, and take hold again. Idle its crown breathes in and out and lights go on in the windows among its branches, and it strikes by leaning, so that the whole top of the forest comes down behind one long arm.",
+   "home": "Elderwood",
+   "soft": "fairy",
+   "tough": "electric"
   },
   {
    "id": "leaf_L2",
@@ -9422,7 +9673,10 @@
      "look": "A sleek plant dragon of green vines and thorn feet, with three crimson flower-trap heads on long swaying necks."
     }
    ],
-   "motion": "It pads low and quick on thorn feet with the three necks swaying in slow circles like snakes to a flute. Idle the open mouths breathe out sweet mist and the long lashes count each fly that lands, and then a head that was perfectly still is shut, with nothing in between."
+   "motion": "It pads low and quick on thorn feet with the three necks swaying in slow circles like snakes to a flute. Idle the open mouths breathe out sweet mist and the long lashes count each fly that lands, and then a head that was perfectly still is shut, with nothing in between.",
+   "home": "Elderwood",
+   "soft": "sky",
+   "tough": "magic"
   },
   {
    "id": "magic_01",
@@ -9435,7 +9689,8 @@
    "lives": "land",
    "regions": [
     "The Old Empire",
-    "Lanternport"
+    "Lanternport",
+    "The Skyshards"
    ],
    "time": "night",
    "temper": "proud",
@@ -9554,7 +9809,10 @@
      "look": "A tall, hairless royal cat in midnight violet with huge ears, floating gold bands, a cyan forehead gem and a crescent tail."
     }
    ],
-   "motion": "She walks in one straight line, each back paw set in the print of the front one, with the gold rings turning a little late around her neck. Idle she sits tall and blinks slowly while her crescent tail curls and uncurls, and she attacks like any cat: flat to the ground, a wiggle of the hips, and gone."
+   "motion": "She walks in one straight line, each back paw set in the print of the front one, with the gold rings turning a little late around her neck. Idle she sits tall and blinks slowly while her crescent tail curls and uncurls, and she attacks like any cat: flat to the ground, a wiggle of the hips, and gone.",
+   "home": "The Skyshards",
+   "soft": "fire",
+   "tough": "water"
   },
   {
    "id": "magic_02",
@@ -9687,7 +9945,10 @@
      "look": "A rare plum-dark saola with two long crystal horns, a mane of mist and white rune stripes on its face."
     }
    ],
-   "motion": "It picks its way down stream beds on silent, narrow hooves with the mist mane flowing over its shoulders like slow water. Idle it lifts its head and the two horns hum together, and when it is cornered it does what the real saola does: it backs against a rock, lowers its horns until they are level and lets the enemy come."
+   "motion": "It picks its way down stream beds on silent, narrow hooves with the mist mane flowing over its shoulders like slow water. Idle it lifts its head and the two horns hum together, and when it is cornered it does what the real saola does: it backs against a rock, lowers its horns until they are level and lets the enemy come.",
+   "home": "The Skyshards",
+   "soft": "water",
+   "tough": "leaf"
   },
   {
    "id": "magic_03",
@@ -9700,7 +9961,8 @@
    "lives": "air",
    "regions": [
     "The Old Empire",
-    "Duskmoor"
+    "Duskmoor",
+    "The Skyshards"
    ],
    "time": "any",
    "temper": "curious",
@@ -9819,7 +10081,10 @@
      "look": "A wizard raven in ink black with a long cloak of written feathers, staff-like claws and one glowing violet eye."
     }
    ],
-   "motion": "On the ground it struts, then breaks into bouncing sideways hops, cloak of pages dragging behind. Idle it takes a feather, reads it and puts it back in a different place, and in the air it tucks its wings and rolls right over before it drops with its claws out."
+   "motion": "On the ground it struts, then breaks into bouncing sideways hops, cloak of pages dragging behind. Idle it takes a feather, reads it and puts it back in a different place, and in the air it tucks its wings and rolls right over before it drops with its claws out.",
+   "home": "The Skyshards",
+   "soft": "leaf",
+   "tough": "fire"
   },
   {
    "id": "magic_04",
@@ -9832,7 +10097,8 @@
    "lives": "land",
    "regions": [
     "Elderwood",
-    "Mirefen"
+    "Mirefen",
+    "The Skyshards"
    ],
    "time": "night",
    "temper": "calm",
@@ -9952,7 +10218,10 @@
      "look": "A round, gentle tapir, half starry night sky and half cream, breathing coloured dreams from its trunk."
     }
    ],
-   "motion": "It ambles with its nose to the ground, soft on its toes, and when it is in a hurry it crashes straight through the bushes like a barrel. Idle the short trunk sniffs in a slow circle and blows a coloured ring of smoke, and in battle it breathes in first, long and deep, and everything leans towards it."
+   "motion": "It ambles with its nose to the ground, soft on its toes, and when it is in a hurry it crashes straight through the bushes like a barrel. Idle the short trunk sniffs in a slow circle and blows a coloured ring of smoke, and in battle it breathes in first, long and deep, and everything leans towards it.",
+   "home": "The Skyshards",
+   "soft": "water",
+   "tough": "leaf"
   },
   {
    "id": "magic_05",
@@ -9965,7 +10234,8 @@
    "lives": "water",
    "regions": [
     "The Deep",
-    "Coral Shallows"
+    "Coral Shallows",
+    "The Skyshards"
    ],
    "time": "night",
    "temper": "curious",
@@ -10084,7 +10354,10 @@
      "look": "A grand spiral shell full of lit shelves, with curling rune tentacles and one wise golden eye."
     }
    ],
-   "motion": "It swims backwards in soft pulses, bobbing up and down like a lantern on a string, because it cannot see where it is going and does not mind. Idle its many tentacles turn pages that are not there, and before it attacks the lights on its shelves come on one after another from the inside out."
+   "motion": "It swims backwards in soft pulses, bobbing up and down like a lantern on a string, because it cannot see where it is going and does not mind. Idle its many tentacles turn pages that are not there, and before it attacks the lights on its shelves come on one after another from the inside out.",
+   "home": "The Skyshards",
+   "soft": "leaf",
+   "tough": "water"
   },
   {
    "id": "magic_06",
@@ -10097,7 +10370,8 @@
    "lives": "air",
    "regions": [
     "Sunscar Desert",
-    "The Old Empire"
+    "The Old Empire",
+    "The Skyshards"
    ],
    "time": "day",
    "temper": "proud",
@@ -10216,7 +10490,10 @@
      "look": "A jewelled lapis scarab with gold-marked wing cases and turquoise edges, carrying a small sun in a gold ring."
     }
    ],
-   "motion": "It walks on its front legs with its head down and rolls the glowing orb behind it with its back feet, just like a real scarab. Idle it climbs on top of the ball and turns in a slow circle to read the stars, and it attacks by letting the ball go downhill, whichever way downhill is that day."
+   "motion": "It walks on its front legs with its head down and rolls the glowing orb behind it with its back feet, just like a real scarab. Idle it climbs on top of the ball and turns in a slow circle to read the stars, and it attacks by letting the ball go downhill, whichever way downhill is that day.",
+   "home": "The Skyshards",
+   "soft": "fire",
+   "tough": "leaf"
   },
   {
    "id": "magic_07",
@@ -10349,7 +10626,10 @@
      "look": "A graceful purple gecko with mint card markings, sticky star toes, prophetic eyes and a clear crystal-ball tail."
     }
    ],
-   "motion": "It runs in quick zigzags with its belly low and each toe peeling up last, and walls and ceilings are only more floor to it. Idle it hangs head down and rolls the crystal ball slowly on the tip of its tail, and in a fight it has already stepped aside before you swing."
+   "motion": "It runs in quick zigzags with its belly low and each toe peeling up last, and walls and ceilings are only more floor to it. Idle it hangs head down and rolls the crystal ball slowly on the tip of its tail, and in a fight it has already stepped aside before you swing.",
+   "home": "The Skyshards",
+   "soft": "water",
+   "tough": "fire"
   },
   {
    "id": "magic_08",
@@ -10482,7 +10762,10 @@
      "look": "A tiny sorcerer in cocoa and plum with enormous amber eyes, a hat-shaped crest and long finger bones of light."
     }
    ],
-   "motion": "It hardly walks at all: it clings upright, folds like a spring and jumps forty times its own length from trunk to trunk. Idle its head turns slowly all the way to the back while the body stays put, and it casts by pointing one long glowing finger that shakes a little."
+   "motion": "It hardly walks at all: it clings upright, folds like a spring and jumps forty times its own length from trunk to trunk. Idle its head turns slowly all the way to the back while the body stays put, and it casts by pointing one long glowing finger that shakes a little.",
+   "home": "The Skyshards",
+   "soft": "fire",
+   "tough": "water"
   },
   {
    "id": "magic_09",
@@ -10615,7 +10898,10 @@
      "look": "A radiant koi of white, vermilion and gold with fins like painted silk and glowing lantern whiskers, at home in the air."
     }
    ],
-   "motion": "It swims through the air with long lazy S-curves, and the veil fins finish each turn a second after the body. Idle it hangs still with its nose slightly up and its lantern whiskers swinging, and it attacks by turning so fast that its fins crack like silk."
+   "motion": "It swims through the air with long lazy S-curves, and the veil fins finish each turn a second after the body. Idle it hangs still with its nose slightly up and its lantern whiskers swinging, and it attacks by turning so fast that its fins crack like silk.",
+   "home": "The Skyshards",
+   "soft": "leaf",
+   "tough": "fire"
   },
   {
    "id": "magic_10",
@@ -10628,7 +10914,8 @@
    "lives": "land",
    "regions": [
     "Duskmoor",
-    "Mirefen"
+    "Mirefen",
+    "The Skyshards"
    ],
    "time": "night",
    "temper": "curious",
@@ -10748,7 +11035,10 @@
      "look": "A big olive cauldron toad with a back full of glowing green potion and jewellery of purple mushrooms."
     }
    ],
-   "motion": "It walks more than it hops, one bandy leg after another so as not to spill, and then surprises you with one huge heavy leap. Idle its throat swells and its back bubbles in turn like two pots on a stove, and it attacks with a sticky tongue shaped like a ladle."
+   "motion": "It walks more than it hops, one bandy leg after another so as not to spill, and then surprises you with one huge heavy leap. Idle its throat swells and its back bubbles in turn like two pots on a stove, and it attacks with a sticky tongue shaped like a ladle.",
+   "home": "The Skyshards",
+   "soft": "water",
+   "tough": "leaf"
   },
   {
    "id": "magic_11",
@@ -10761,7 +11051,8 @@
    "lives": "air",
    "regions": [
     "Mirefen",
-    "The Old Empire"
+    "The Old Empire",
+    "The Skyshards"
    ],
    "time": "day",
    "temper": "proud",
@@ -10880,7 +11171,10 @@
      "look": "A stately white ibis with a dark, mask-like head, a curved crystal beak and page-like feathers written in gold."
     }
    ],
-   "motion": "It walks with slow, measured steps and nods at each one, sweeping the curved beak left and right in front of its feet. Idle it draws out one feather, writes on it and slides it back, and it fights with short strokes of the beak that leave gold lines standing in the air."
+   "motion": "It walks with slow, measured steps and nods at each one, sweeping the curved beak left and right in front of its feet. Idle it draws out one feather, writes on it and slides it back, and it fights with short strokes of the beak that leave gold lines standing in the air.",
+   "home": "The Skyshards",
+   "soft": "leaf",
+   "tough": "fire"
   },
   {
    "id": "magic_12",
@@ -10892,7 +11186,8 @@
    "title": "the Greatest Show Under Water",
    "lives": "water",
    "regions": [
-    "Coral Shallows"
+    "Coral Shallows",
+    "The Skyshards"
    ],
    "time": "any",
    "temper": "curious",
@@ -11012,7 +11307,10 @@
      "look": "A violet and rose cuttlefish with a veil fin all around, moving patterns, feather arms and golden W-shaped pupils."
     }
    ],
-   "motion": "It hovers and glides on a skirt of fin that ripples all the way round, forwards and backwards with the same ease. Idle dark rings roll over its skin from tail to face like clouds passing, and then two hidden arms shoot out from the middle of the show and take the prize."
+   "motion": "It hovers and glides on a skirt of fin that ripples all the way round, forwards and backwards with the same ease. Idle dark rings roll over its skin from tail to face like clouds passing, and then two hidden arms shoot out from the middle of the show and take the prize.",
+   "home": "The Skyshards",
+   "soft": "fire",
+   "tough": "water"
   },
   {
    "id": "magic_L1",
@@ -11144,7 +11442,10 @@
      "look": "An immense eastern dragon of deep blue with constellation scales, a cloud mane and a glowing pearl held in its claws."
     }
    ],
-   "motion": "It walks on nothing, swimming through the air in long waves that start at the head and take a while to reach the tail. Idle it coils round its pearl and turns it over with one careful claw while its cloud mane drifts, and it strikes by letting the whole river of its body pass through the place where you were."
+   "motion": "It walks on nothing, swimming through the air in long waves that start at the head and take a while to reach the tail. Idle it coils round its pearl and turns it over with one careful claw while its cloud mane drifts, and it strikes by letting the whole river of its body pass through the place where you were.",
+   "home": "The Skyshards",
+   "soft": "water",
+   "tough": "leaf"
   },
   {
    "id": "magic_L2",
@@ -11277,7 +11578,10 @@
      "look": "A faceless robed giant whose head is a turning brass model of the planets, with six great floating hands."
     }
    ],
-   "motion": "It does not walk, it advances, upright and silent, with the robe hanging still and the planets ticking on overhead. Idle its six floating hands wind, polish and measure invisible wheels, and before it strikes everything stops for one tick, which is your warning."
+   "motion": "It does not walk, it advances, upright and silent, with the robe hanging still and the planets ticking on overhead. Idle its six floating hands wind, polish and measure invisible wheels, and before it strikes everything stops for one tick, which is your warning.",
+   "home": "The Skyshards",
+   "soft": "leaf",
+   "tough": "fire"
   },
   {
    "id": "sky_01",
@@ -11409,7 +11713,10 @@
      "look": "A great feather-armoured eagle in white and sky blue with a collar of cloud, a golden crown and a long ribbon tail."
     }
    ],
-   "motion": "On the ground it takes slow, heavy steps with its wings half open like a cloak; in the air it hardly beats them at all and leans on the wind. Idle it turns only its head, sharp and exact, while the cloud collar drifts, and it attacks with a true stoop: wings folded, a long whistling fall, talons at the last moment."
+   "motion": "On the ground it takes slow, heavy steps with its wings half open like a cloak; in the air it hardly beats them at all and leans on the wind. Idle it turns only its head, sharp and exact, while the cloud collar drifts, and it attacks with a true stoop: wings folded, a long whistling fall, talons at the last moment.",
+   "home": "Stormbreak Cliffs",
+   "soft": "fire",
+   "tough": "water"
   },
   {
    "id": "sky_02",
@@ -11421,7 +11728,8 @@
    "title": "the Second Between Seconds",
    "lives": "air",
    "regions": [
-    "Bloomvale"
+    "Bloomvale",
+    "Stormbreak Cliffs"
    ],
    "time": "day",
    "temper": "fierce",
@@ -11540,7 +11848,10 @@
      "look": "A jet-fast emerald jewel with a magenta throat, needle beak, four silver blade wings and a trail of broken sound."
     }
    ],
-   "motion": "Its feet are too small for walking, so it goes everywhere by hovering, forwards, sideways and backwards, with its body perfectly still between blurred wings. Idle it draws a neat figure of eight in the air, and it attacks in a straight line that you only see afterwards."
+   "motion": "Its feet are too small for walking, so it goes everywhere by hovering, forwards, sideways and backwards, with its body perfectly still between blurred wings. Idle it draws a neat figure of eight in the air, and it attacks in a straight line that you only see afterwards.",
+   "home": "Stormbreak Cliffs",
+   "soft": "water",
+   "tough": "leaf"
   },
   {
    "id": "sky_03",
@@ -11553,7 +11864,8 @@
    "lives": "air",
    "regions": [
     "Frostmantle",
-    "Goldgrass Plains"
+    "Goldgrass Plains",
+    "Stormbreak Cliffs"
    ],
    "time": "day",
    "temper": "calm",
@@ -11672,7 +11984,10 @@
      "look": "An elegant white crane with a red crown and black-tipped wings that open like a folded paper fan."
     }
    ],
-   "motion": "It walks on long legs as if the ground were very thin ice, one slow step and one pause. Idle it stands on one leg with a wing folded in sharp paper creases, and its attack is the cranes' dance: a bow, a leap with both feet up, and a sweep of the open fan."
+   "motion": "It walks on long legs as if the ground were very thin ice, one slow step and one pause. Idle it stands on one leg with a wing folded in sharp paper creases, and its attack is the cranes' dance: a bow, a leap with both feet up, and a sweep of the open fan.",
+   "home": "Stormbreak Cliffs",
+   "soft": "leaf",
+   "tough": "water"
   },
   {
    "id": "sky_04",
@@ -11685,7 +12000,8 @@
    "lives": "air",
    "regions": [
     "Coral Shallows",
-    "The Deep"
+    "The Deep",
+    "Stormbreak Cliffs"
    ],
    "time": "any",
    "temper": "curious",
@@ -11804,7 +12120,10 @@
      "look": "A blue and silver cloud surfer with four long glider fins edged in dawn pink and a wake of white mist."
     }
    ],
-   "motion": "It moves in leaps: a frantic sculling of the tail, a jump, and then a long flat glide on four stiff fins. Idle it bobs in a small puff of mist as if on a swell, and it attacks by skipping off the ground like a flat stone."
+   "motion": "It moves in leaps: a frantic sculling of the tail, a jump, and then a long flat glide on four stiff fins. Idle it bobs in a small puff of mist as if on a swell, and it attacks by skipping off the ground like a flat stone.",
+   "home": "Stormbreak Cliffs",
+   "soft": "fire",
+   "tough": "leaf"
   },
   {
    "id": "sky_05",
@@ -11816,7 +12135,8 @@
    "title": "the One Everyone Came to See",
    "lives": "air",
    "regions": [
-    "Elderwood"
+    "Elderwood",
+    "Stormbreak Cliffs"
    ],
    "time": "day",
    "temper": "proud",
@@ -11935,7 +12255,10 @@
      "look": "A velvet-black dancer with sunset plumes, a feather skirt, a shining teal throat shield and two curled tail wires."
     }
    ],
-   "motion": "It hops along a branch with quick springy bounces, then stops dead and becomes a shape: an oval, a bell, a black sun with a blue smile. Idle it shivers its plumes one at a time, and it fights in dance steps, with a half turn before each blow and a pose after it."
+   "motion": "It hops along a branch with quick springy bounces, then stops dead and becomes a shape: an oval, a bell, a black sun with a blue smile. Idle it shivers its plumes one at a time, and it fights in dance steps, with a half turn before each blow and a pose after it.",
+   "home": "Stormbreak Cliffs",
+   "soft": "poison",
+   "tough": "fire"
   },
   {
    "id": "sky_06",
@@ -11948,7 +12271,8 @@
    "lives": "air",
    "regions": [
     "Mirefen",
-    "Duskmoor"
+    "Duskmoor",
+    "Stormbreak Cliffs"
    ],
    "time": "day",
    "temper": "fierce",
@@ -12067,7 +12391,10 @@
      "look": "A sharp ice-blue dragonfly with four wings like stained sky, huge visor eyes and a propeller tail."
     }
    ],
-   "motion": "It does not walk, it perches with its legs in a basket and lifts off straight up like a helicopter. Idle it hovers on the spot with the propeller tail ticking round, and in the hunt it never follows its prey but flies to the place where the two paths will meet."
+   "motion": "It does not walk, it perches with its legs in a basket and lifts off straight up like a helicopter. Idle it hovers on the spot with the propeller tail ticking round, and in the hunt it never follows its prey but flies to the place where the two paths will meet.",
+   "home": "Stormbreak Cliffs",
+   "soft": "leaf",
+   "tough": "fire"
   },
   {
    "id": "sky_07",
@@ -12199,7 +12526,10 @@
      "look": "A white ocean giant with the longest wings of all, a storm-cloud mantle and a dark brow like a captain's cap."
     }
    ],
-   "motion": "On the ground it waddles and trips over its own feet, but once a wind comes it only opens its wings and leaves. Idle it points its beak at the sky and claps it like a wooden rattle, and it attacks in one endless dynamic soar: low across the ground, a steep climb, a turn, and down again faster."
+   "motion": "On the ground it waddles and trips over its own feet, but once a wind comes it only opens its wings and leaves. Idle it points its beak at the sky and claps it like a wooden rattle, and it attacks in one endless dynamic soar: low across the ground, a steep climb, a turn, and down again faster.",
+   "home": "Stormbreak Cliffs",
+   "soft": "fire",
+   "tough": "poison"
   },
   {
    "id": "sky_08",
@@ -12212,7 +12542,8 @@
    "lives": "air",
    "regions": [
     "Elderwood",
-    "Bloomvale"
+    "Bloomvale",
+    "Stormbreak Cliffs"
    ],
    "time": "night",
    "temper": "curious",
@@ -12331,7 +12662,10 @@
      "look": "A silver-blue glider with star-map membranes, aviator face stripes and a huge plume tail."
     }
    ],
-   "motion": "It scampers in little bounding rushes and runs up anything straight, then jumps with all four legs thrown wide. Idle it sits up, combs its great plume of a tail and folds its skin around itself like a blanket, and it attacks by dropping out of the dark flat as a kite and landing with all four feet."
+   "motion": "It scampers in little bounding rushes and runs up anything straight, then jumps with all four legs thrown wide. Idle it sits up, combs its great plume of a tail and folds its skin around itself like a blanket, and it attacks by dropping out of the dark flat as a kite and landing with all four feet.",
+   "home": "Stormbreak Cliffs",
+   "soft": "water",
+   "tough": "light"
   },
   {
    "id": "sky_09",
@@ -12344,7 +12678,8 @@
    "lives": "air",
    "regions": [
     "Goldgrass Plains",
-    "Sunscar Desert"
+    "Sunscar Desert",
+    "Stormbreak Cliffs"
    ],
    "time": "day",
    "temper": "fierce",
@@ -12463,7 +12798,10 @@
      "look": "A sky king as big as a small plane with a long banner crest, painted wing skins and a spear beak."
     }
    ],
-   "motion": "On the ground it walks on all fours like a tall stork, folded wings for front legs, stabbing at the grass as it goes. Idle it turns its long head into the wind until the hollow crest hums, and it takes off with one vault from its arms that is an attack in itself."
+   "motion": "On the ground it walks on all fours like a tall stork, folded wings for front legs, stabbing at the grass as it goes. Idle it turns its long head into the wind until the hollow crest hums, and it takes off with one vault from its arms that is an attack in itself.",
+   "home": "Stormbreak Cliffs",
+   "soft": "poison",
+   "tough": "water"
   },
   {
    "id": "sky_10",
@@ -12476,7 +12814,8 @@
    "lives": "air",
    "regions": [
     "Elderwood",
-    "Lanternport"
+    "Lanternport",
+    "Stormbreak Cliffs"
    ],
    "time": "day",
    "temper": "proud",
@@ -12596,7 +12935,10 @@
      "look": "A sky pirate in scarlet, blue and yellow with sail wings, a feather-hat crest and a great hook beak."
     }
    ],
-   "motion": "It climbs with its beak as a third foot, hangs upside down to think and walks with a pigeon-toed roll as if the deck were moving. Idle it cracks a nut, inspects it and offers you the shell, and it attacks from a swing, letting go of one rope before it has hold of the next."
+   "motion": "It climbs with its beak as a third foot, hangs upside down to think and walks with a pigeon-toed roll as if the deck were moving. Idle it cracks a nut, inspects it and offers you the shell, and it attacks from a swing, letting go of one rope before it has hold of the next.",
+   "home": "Stormbreak Cliffs",
+   "soft": "fire",
+   "tough": "poison"
   },
   {
    "id": "sky_11",
@@ -12608,7 +12950,8 @@
    "title": "the Window With a Tail",
    "lives": "air",
    "regions": [
-    "Elderwood"
+    "Elderwood",
+    "Stormbreak Cliffs"
    ],
    "time": "day",
    "temper": "shy",
@@ -12727,7 +13070,10 @@
      "look": "A jade dragonlet with fans of ribs like stained glass, a yellow throat flag and a long whip tail."
     }
    ],
-   "motion": "It climbs in short jerky runs, stops, and does three quick press-ups with its throat flag flicking yellow. Idle it opens its ribs halfway so that coloured light wanders over the ground, and it attacks with a running jump into a flat glide and a crack of the whip tail as it passes."
+   "motion": "It climbs in short jerky runs, stops, and does three quick press-ups with its throat flag flicking yellow. Idle it opens its ribs halfway so that coloured light wanders over the ground, and it attacks with a running jump into a flat glide and a crack of the whip tail as it passes.",
+   "home": "Stormbreak Cliffs",
+   "soft": "water",
+   "tough": "leaf"
   },
   {
    "id": "sky_12",
@@ -12741,7 +13087,8 @@
    "regions": [
     "Goldgrass Plains",
     "Cogspire",
-    "Lanternport"
+    "Lanternport",
+    "Stormbreak Cliffs"
    ],
    "time": "day",
    "temper": "fierce",
@@ -12860,7 +13207,10 @@
      "look": "A blade-winged courier with a glossy indigo back, a long split ribbon tail and a throat like a rust-red letter seal."
     }
    ],
-   "motion": "It seldom lands, and then it only shuffles on its short legs; its real step is one flick of the wings and a hundred metres. Idle it swings in low curves and touches its own reflection for a drink, and it attacks in flat, banking passes, steering with the long split tail."
+   "motion": "It seldom lands, and then it only shuffles on its short legs; its real step is one flick of the wings and a hundred metres. Idle it swings in low curves and touches its own reflection for a drink, and it attacks in flat, banking passes, steering with the long split tail.",
+   "home": "Stormbreak Cliffs",
+   "soft": "leaf",
+   "tough": "fire"
   },
   {
    "id": "sky_L1",
@@ -12993,7 +13343,10 @@
      "look": "A mighty griffin, eagle in front and lion behind, in gold and storm-blue feather armour with four wings and a crown of wind."
     }
    ],
-   "motion": "It walks like a lion, shoulders rolling, but its front feet are talons and click on the rock. Idle it shakes out its four wings in pairs and settles them again like a cloak, and it fights in two halves: the eagle strikes from above and the lion stays on."
+   "motion": "It walks like a lion, shoulders rolling, but its front feet are talons and click on the rock. Idle it shakes out its four wings in pairs and settles them again like a cloak, and it fights in two halves: the eagle strikes from above and the lion stays on.",
+   "home": "Stormbreak Cliffs",
+   "soft": "light",
+   "tough": "water"
   },
   {
    "id": "sky_L2",
@@ -13126,7 +13479,10 @@
      "look": "A sky river of a hundred coloured feathers with a calm mask-like face and a golden sun crest."
     }
    ],
-   "motion": "It pours itself through the air like a river round stones, and each bend travels all the way to the end of its tail. Idle it rests with its chin on its own coils while its feathers lift and settle in turn, and it strikes like a real snake, with a loose S that is suddenly a straight line."
+   "motion": "It pours itself through the air like a river round stones, and each bend travels all the way to the end of its tail. Idle it rests with its chin on its own coils while its feathers lift and settle in turn, and it strikes like a real snake, with a loose S that is suddenly a straight line.",
+   "home": "Stormbreak Cliffs",
+   "soft": "poison",
+   "tough": "water"
   },
   {
    "id": "electric_01",
@@ -13139,7 +13495,8 @@
    "lives": "land",
    "regions": [
     "Stormbreak Cliffs",
-    "Elderwood"
+    "Elderwood",
+    "Cogspire"
    ],
    "time": "any",
    "temper": "proud",
@@ -13258,7 +13615,10 @@
      "look": "A great storm-furred silverback with bolt-cased forearms, a blazing yellow chest mark and a ring of nine floating drums."
     }
    ],
-   "motion": "He walks on his knuckles with a slow roll of the shoulders, bolt-cased forearms sparking where they touch the ground. Idle he hums and taps his knee while the nine drums turn behind his back, and he attacks like a silverback: a short sideways run, chest beaten with open hands, then both fists."
+   "motion": "He walks on his knuckles with a slow roll of the shoulders, bolt-cased forearms sparking where they touch the ground. Idle he hums and taps his knee while the nine drums turn behind his back, and he attacks like a silverback: a short sideways run, chest beaten with open hands, then both fists.",
+   "home": "Cogspire",
+   "soft": "ice",
+   "tough": "leaf"
   },
   {
    "id": "electric_02",
@@ -13270,7 +13630,8 @@
    "title": "the Lamp in the Brown Water",
    "lives": "water",
    "regions": [
-    "Mirefen"
+    "Mirefen",
+    "Cogspire"
    ],
    "time": "night",
    "temper": "shy",
@@ -13389,7 +13750,10 @@
      "look": "A long, sleek ribbon eel with coil-lit bands of yellow and magenta, a crest of sparks and wide jaws."
     }
    ],
-   "motion": "It swims with a stiff straight back while one long fin under the belly ripples, forwards and backwards alike, and it rises every few minutes to gulp air. Idle a slow yellow pulse walks along its coils like a train at night, and it attacks as the real eel does, two quick clicks to make its prey twitch, then everything at once."
+   "motion": "It swims with a stiff straight back while one long fin under the belly ripples, forwards and backwards alike, and it rises every few minutes to gulp air. Idle a slow yellow pulse walks along its coils like a train at night, and it attacks as the real eel does, two quick clicks to make its prey twitch, then everything at once.",
+   "home": "Cogspire",
+   "soft": "leaf",
+   "tough": "ice"
   },
   {
    "id": "electric_03",
@@ -13401,7 +13765,8 @@
    "title": "the Oak's Own Lightning",
    "lives": "air",
    "regions": [
-    "Elderwood"
+    "Elderwood",
+    "Cogspire"
    ],
    "time": "night",
    "temper": "fierce",
@@ -13520,7 +13885,10 @@
      "look": "A black-violet stag beetle with giant brass pincers that arc lightning and wing cases like thunderclouds."
     }
    ],
-   "motion": "It walks in a stiff strut with its heavy head up, and flies almost standing, legs dangling, with a sound like a small engine. Idle it opens its pincers, lets one thin arc climb up between them and snaps it off at the top, and it fights as stag beetles do on a branch: low, under, lift, and throw."
+   "motion": "It walks in a stiff strut with its heavy head up, and flies almost standing, legs dangling, with a sound like a small engine. Idle it opens its pincers, lets one thin arc climb up between them and snaps it off at the top, and it fights as stag beetles do on a branch: low, under, lift, and throw.",
+   "home": "Cogspire",
+   "soft": "ice",
+   "tough": "fire"
   },
   {
    "id": "electric_04",
@@ -13533,7 +13901,8 @@
    "lives": "land",
    "regions": [
     "Goldgrass Plains",
-    "Sunscar Desert"
+    "Sunscar Desert",
+    "Cogspire"
    ],
    "time": "any",
    "temper": "shy",
@@ -13652,7 +14021,10 @@
      "look": "A sturdy umber echidna with a back of arcing copper rods, a long probing beak and stout digging claws."
     }
    ],
-   "motion": "It waddles with its back feet turned the wrong way, rolling from side to side, its long beak sweeping the ground in front. Idle it blows a bubble from the end of its nose while sparks hop from spine to spine, and in danger it digs straight down on the spot until only the copper rods are showing."
+   "motion": "It waddles with its back feet turned the wrong way, rolling from side to side, its long beak sweeping the ground in front. Idle it blows a bubble from the end of its nose while sparks hop from spine to spine, and in danger it digs straight down on the spot until only the copper rods are showing.",
+   "home": "Cogspire",
+   "soft": "fire",
+   "tough": "ice"
   },
   {
    "id": "electric_05",
@@ -13785,7 +14157,10 @@
      "look": "A grey-purple raccoon with a neon mask, a tail of glowing pink and cyan bands and a belt of stolen lamps."
     }
    ],
-   "motion": "It goes along with a humped, rolling gait on flat hands, and stands up like a small person whenever something is interesting. Idle it rubs its paws together over a stolen lamp while the bands of its tail light up one by one, and it attacks with quick grabbing slaps and leaves by a way that you did not know was there."
+   "motion": "It goes along with a humped, rolling gait on flat hands, and stands up like a small person whenever something is interesting. Idle it rubs its paws together over a stolen lamp while the bands of its tail light up one by one, and it attacks with quick grabbing slaps and leaves by a way that you did not know was there.",
+   "home": "Cogspire",
+   "soft": "dark",
+   "tough": "ice"
   },
   {
    "id": "electric_06",
@@ -13918,7 +14293,10 @@
      "look": "A sleek amber and black hornet with blade wings, a spinning turbine round the abdomen and a blue plasma stinger."
     }
    ],
-   "motion": "She walks in short quick bursts with her wings folded lengthwise like two blades, and flies with her legs trailing. Idle she hangs in the air, dips her abdomen towards the sun and lets the turbine tick round, and she attacks in a dead straight line with one sharp turn at the end of it."
+   "motion": "She walks in short quick bursts with her wings folded lengthwise like two blades, and flies with her legs trailing. Idle she hangs in the air, dips her abdomen towards the sun and lets the turbine tick round, and she attacks in a dead straight line with one sharp turn at the end of it.",
+   "home": "Cogspire",
+   "soft": "ice",
+   "tough": "fairy"
   },
   {
    "id": "electric_07",
@@ -13930,7 +14308,8 @@
    "title": "the First to Smell Rain",
    "lives": "land",
    "regions": [
-    "Goldgrass Plains"
+    "Goldgrass Plains",
+    "Cogspire"
    ],
    "time": "any",
    "temper": "proud",
@@ -14049,7 +14428,10 @@
      "look": "A powerful storm-grey bull with a thunderhead mane, curved lightning horns and stripes like falling rain."
     }
    ],
-   "motion": "He goes at a steady rocking canter with a heavy front and a light back end, mane rolling like a cloud. Idle he lifts his nose, tastes the wind and stamps until a spark jumps, and he fights the way real bulls do: he drops to his knees and drives his horns forward, low and hard."
+   "motion": "He goes at a steady rocking canter with a heavy front and a light back end, mane rolling like a cloud. Idle he lifts his nose, tastes the wind and stamps until a spark jumps, and he fights the way real bulls do: he drops to his knees and drives his horns forward, low and hard.",
+   "home": "Cogspire",
+   "soft": "fairy",
+   "tough": "leaf"
   },
   {
    "id": "electric_08",
@@ -14062,7 +14444,8 @@
    "lives": "water",
    "regions": [
     "The Deep",
-    "Coral Shallows"
+    "Coral Shallows",
+    "Cogspire"
    ],
    "time": "night",
    "temper": "calm",
@@ -14181,7 +14564,10 @@
      "look": "A steel-blue hammerhead whose head is a huge horseshoe magnet with red and white tips and a glowing coil at each end."
     }
    ],
-   "motion": "It swims with stiff, strong sweeps of the tail, often tilted over on one side to rest, and swings its wide head left and right as if it were searching the sand with a metal detector. Idle the coils on both ends of its head glow by turns, red and then white, and it attacks by pinning its prey flat with the hammer and only then biting."
+   "motion": "It swims with stiff, strong sweeps of the tail, often tilted over on one side to rest, and swings its wide head left and right as if it were searching the sand with a metal detector. Idle the coils on both ends of its head glow by turns, red and then white, and it attacks by pinning its prey flat with the hammer and only then biting.",
+   "home": "Cogspire",
+   "soft": "leaf",
+   "tough": "fire"
   },
   {
    "id": "electric_09",
@@ -14194,7 +14580,8 @@
    "lives": "air",
    "regions": [
     "The Deep",
-    "Stormbreak Cliffs"
+    "Stormbreak Cliffs",
+    "Cogspire"
    ],
    "time": "any",
    "temper": "curious",
@@ -14313,7 +14700,10 @@
      "look": "A small, rain-dark storm petrel with a lightning-forked tail and feet that light up the water at each step."
     }
    ],
-   "motion": "It flutters low with its legs hanging down and really does walk on water, patter, patter, stop, as storm petrels do. Idle it dances on the spot while small rings of light spread from its toes, and it attacks by running up an invisible wave and coming down off the top with its forked tail."
+   "motion": "It flutters low with its legs hanging down and really does walk on water, patter, patter, stop, as storm petrels do. Idle it dances on the spot while small rings of light spread from its toes, and it attacks by running up an invisible wave and coming down off the top with its forked tail.",
+   "home": "Cogspire",
+   "soft": "dark",
+   "tough": "fairy"
   },
   {
    "id": "electric_10",
@@ -14445,7 +14835,10 @@
      "look": "An elegant navy spider with conductor legs, a glowing abdomen, jewel eyes and a round web carried like a shield."
     }
    ],
-   "motion": "It walks on the tips of long conductor legs, testing each spot before it trusts it. Idle it plucks a thread, waits for the hum and turns its jewel eyes that way, and to travel it lifts its abdomen, lets out a line of silk and floats away on the charge in the air, which real spiders do too."
+   "motion": "It walks on the tips of long conductor legs, testing each spot before it trusts it. Idle it plucks a thread, waits for the hum and turns its jewel eyes that way, and to travel it lifts its abdomen, lets out a line of silk and floats away on the charge in the air, which real spiders do too.",
+   "home": "Cogspire",
+   "soft": "fire",
+   "tough": "dark"
   },
   {
    "id": "electric_11",
@@ -14458,7 +14851,8 @@
    "lives": "water",
    "regions": [
     "Elderwood",
-    "Goldgrass Plains"
+    "Goldgrass Plains",
+    "Cogspire"
    ],
    "time": "night",
    "temper": "curious",
@@ -14577,7 +14971,10 @@
      "look": "A golden-brown platypus with a teal bolt-shaped bill, a sparking paddle tail and zapping spurs."
     }
    ],
-   "motion": "On land it shuffles low on its knuckles with its webbed toes folded away; in water it rows with its front feet and is suddenly graceful. Idle it swings its bill left and right with closed eyes while a green ring travels out from it, and it attacks where the echo tells it to, bill first, then a kick with the spurs."
+   "motion": "On land it shuffles low on its knuckles with its webbed toes folded away; in water it rows with its front feet and is suddenly graceful. Idle it swings its bill left and right with closed eyes while a green ring travels out from it, and it attacks where the echo tells it to, bill first, then a kick with the spurs.",
+   "home": "Cogspire",
+   "soft": "leaf",
+   "tough": "dark"
   },
   {
    "id": "electric_12",
@@ -14590,7 +14987,8 @@
    "lives": "land",
    "regions": [
     "Stormbreak Cliffs",
-    "Frostmantle"
+    "Frostmantle",
+    "Cogspire"
    ],
    "time": "any",
    "temper": "fierce",
@@ -14709,7 +15107,10 @@
      "look": "A copper-brown ram with giant coil horns, cream static wool and hooves that weld the rock they stand on."
     }
    ],
-   "motion": "It hops up cliffs on hooves no wider than a coin, clack, clack, spark, and never looks down. Idle it turns its heavy head so that the coils wind slowly and hum, and it fights as bighorns do: it walks away, turns, rises on its hind legs and falls forward with its whole weight."
+   "motion": "It hops up cliffs on hooves no wider than a coin, clack, clack, spark, and never looks down. Idle it turns its heavy head so that the coils wind slowly and hum, and it fights as bighorns do: it walks away, turns, rises on its hind legs and falls forward with its whole weight.",
+   "home": "Cogspire",
+   "soft": "fairy",
+   "tough": "leaf"
   },
   {
    "id": "electric_L1",
@@ -14841,7 +15242,10 @@
      "look": "A vast thunderbird with wings of storm cloud and lightning feathers, a mask face and a tail of falling rain."
     }
    ],
-   "motion": "It walks heavily, wings half spread, leaving wet prints that steam, and it takes off with a single beat that arrives in your chest before you hear it. Idle rain runs off its tail feathers without stopping while the cloud under its wings turns slowly, and it attacks as an eagle would if an eagle were a storm front."
+   "motion": "It walks heavily, wings half spread, leaving wet prints that steam, and it takes off with a single beat that arrives in your chest before you hear it. Idle rain runs off its tail feathers without stopping while the cloud under its wings turns slowly, and it attacks as an eagle would if an eagle were a storm front.",
+   "home": "Cogspire",
+   "soft": "ice",
+   "tough": "fire"
   },
   {
    "id": "electric_L2",
@@ -14973,7 +15377,10 @@
      "look": "A mighty storm stallion with eight legs of lightning, a mane of thunderhead and eyes like headlights."
     }
    ],
-   "motion": "Its gallop is a rolling wave of eight legs, front to back, so that some part of it is always in the air and some part always landing. Idle its mane rumbles and piles up like a thunderhead while the headlight eyes sweep the dark, and it attacks by not stopping: once through, a long skidding turn, and through again."
+   "motion": "Its gallop is a rolling wave of eight legs, front to back, so that some part of it is always in the air and some part always landing. Idle its mane rumbles and piles up like a thunderhead while the headlight eyes sweep the dark, and it attacks by not stopping: once through, a long skidding turn, and through again.",
+   "home": "Cogspire",
+   "soft": "fire",
+   "tough": "ice"
   },
   {
    "id": "fairy_01",
@@ -15106,7 +15513,10 @@
      "look": "Ribbon-long ears float above a ruff of petals and a flowing gown of fur, tall hind legs carry it like a dancer, and a hoop of glowing mushrooms turns around it."
     }
    ],
-   "motion": "It walks on its toes and runs in zigzags, its ears trailing half a second behind like ribbons in water. At rest it sits up, pulls one ear down and washes it with both paws; to attack it spins on one hind foot and lets the ears and the other foot do the cutting."
+   "motion": "It walks on its toes and runs in zigzags, its ears trailing half a second behind like ribbons in water. At rest it sits up, pulls one ear down and washes it with both paws; to attack it spins on one hind foot and lets the ears and the other foot do the cutting.",
+   "home": "Bloomvale",
+   "soft": "earth",
+   "tough": "electric"
   },
   {
    "id": "fairy_02",
@@ -15239,7 +15649,10 @@
      "look": "Four great wings hang like a queen's gown and join into a round window, crown antennae rise above a tiny face, and the eyes are old and wise."
     }
    ],
-   "motion": "It flies in soft dips and lifts, never in a straight line, and folds all four wings shut the moment it lands. At rest it opens and closes them slowly to warm them until the full rose window shows; to attack it snaps them wide and the window flares."
+   "motion": "It flies in soft dips and lifts, never in a straight line, and folds all four wings shut the moment it lands. At rest it opens and closes them slowly to warm them until the full rose window shows; to attack it snaps them wide and the window flares.",
+   "home": "Bloomvale",
+   "soft": "earth",
+   "tough": "water"
   },
   {
    "id": "fairy_03",
@@ -15372,7 +15785,10 @@
      "look": "Petal pauldrons fit close over velvet fur, a gold pollen ruff frames the face, glass wings beat behind it, and the sting is a polished lance."
     }
    ],
-   "motion": "It flies low and heavy with its legs hanging, bumps flowers on purpose and turns like a small loaded cart. At rest it combs pollen from its ruff with one leg; to attack it lowers its head, shivers until it hums, and drives the lance sting forward."
+   "motion": "It flies low and heavy with its legs hanging, bumps flowers on purpose and turns like a small loaded cart. At rest it combs pollen from its ruff with one leg; to attack it lowers its head, shivers until it hums, and drives the lance sting forward.",
+   "home": "Bloomvale",
+   "soft": "earth",
+   "tough": "electric"
   },
   {
    "id": "fairy_04",
@@ -15505,7 +15921,10 @@
      "look": "A bright jewel mask, cape feathers over the shoulders, a tall fan tail of petals, and a ring of petals that floats before its throat when it sings."
     }
    ],
-   "motion": "It never walks; it bounces on both feet with the fan tail standing straight up, flicking left and right with each hop. At rest it carries a petal in its beak and turns to show its best side; to attack it puffs its throat, leans back and throws the note."
+   "motion": "It never walks; it bounces on both feet with the fan tail standing straight up, flicking left and right with each hop. At rest it carries a petal in its beak and turns to show its best side; to attack it puffs its throat, leans back and throws the note.",
+   "home": "Bloomvale",
+   "soft": "water",
+   "tough": "earth"
   },
   {
    "id": "fairy_05",
@@ -15638,7 +16057,10 @@
      "look": "A mushroom-cap hood sits neatly on round ears, a thistle-down tail wraps the body like a scarf, and a tiny lantern swings from its paw."
     }
    ],
-   "motion": "It climbs and creeps with its round belly close to the ground, one paw always testing the next step. At rest it curls up with the thistle tail over its nose and rocks as it breathes; to attack it wakes with a start and throws whatever it was dreaming of."
+   "motion": "It climbs and creeps with its round belly close to the ground, one paw always testing the next step. At rest it curls up with the thistle tail over its nose and rocks as it breathes; to attack it wakes with a start and throws whatever it was dreaming of.",
+   "home": "Bloomvale",
+   "soft": "earth",
+   "tough": "water"
   },
   {
    "id": "fairy_06",
@@ -15771,7 +16193,10 @@
      "look": "Blossom clouds of wool float round a calm face with starry sleepy eyes, the candy horns curl into two whole rings, and ribbon bells hang at the neck."
     }
    ],
-   "motion": "It ambles in small steps while the wool sways a moment later, like a cloud on legs, and all its ribbon bells ring softly. At rest it folds its front knees first, sinks into its own fleece and blinks one eye at a time; to attack it backs up three steps, drops the curled horns and bounds."
+   "motion": "It ambles in small steps while the wool sways a moment later, like a cloud on legs, and all its ribbon bells ring softly. At rest it folds its front knees first, sinks into its own fleece and blinks one eye at a time; to attack it backs up three steps, drops the curled horns and bounds.",
+   "home": "Bloomvale",
+   "soft": "water",
+   "tough": "earth"
   },
   {
    "id": "fairy_07",
@@ -15784,7 +16209,8 @@
    "lives": "water",
    "regions": [
     "Stormbreak Cliffs",
-    "Lanternport"
+    "Lanternport",
+    "Bloomvale"
    ],
    "time": "any",
    "temper": "curious",
@@ -15904,7 +16330,10 @@
      "look": "Mother-of-pearl skin shines pink and aqua, veil fins trail like silk sleeves, a shell tiara sits on the brow, and a giant pearl balances on the nose."
     }
    ],
-   "motion": "On land it bounces along on its belly in quick ripples; in water it rolls, glides upside down and turns without seeming to try. At rest it balances the great pearl on its nose and claps when it stays; to attack it coils, bursts up through the surface and lets the pearl fly."
+   "motion": "On land it bounces along on its belly in quick ripples; in water it rolls, glides upside down and turns without seeming to try. At rest it balances the great pearl on its nose and claps when it stays; to attack it coils, bursts up through the surface and lets the pearl fly.",
+   "home": "Bloomvale",
+   "soft": "electric",
+   "tough": "earth"
   },
   {
    "id": "fairy_08",
@@ -16037,7 +16466,10 @@
      "look": "Four clover-shaped wing cases close over a glossy red body with heart spots, and long gauzy wings unfold beneath them like a veil."
     }
    ],
-   "motion": "It trots on six quick legs and always goes up, up a stem, up an arm, up you. At rest it lifts its clover wing cases, checks the folded gauze below and tucks one corner back in; to attack it opens them with a click and shoots off like a flipped coin."
+   "motion": "It trots on six quick legs and always goes up, up a stem, up an arm, up you. At rest it lifts its clover wing cases, checks the folded gauze below and tucks one corner back in; to attack it opens them with a click and shoots off like a flipped coin.",
+   "home": "Bloomvale",
+   "soft": "electric",
+   "tough": "earth"
   },
   {
    "id": "fairy_09",
@@ -16049,7 +16481,8 @@
    "title": "the Reef's Sweet Tooth",
    "lives": "water",
    "regions": [
-    "Coral Shallows"
+    "Coral Shallows",
+    "Bloomvale"
    ],
    "time": "day",
    "temper": "calm",
@@ -16169,7 +16602,10 @@
      "look": "Layers of ruffled skirts in violet, lemon and pink, tall sugar horns, and a wide flower of feathery gills that stands open on its back."
     }
    ],
-   "motion": "It glides on one long rippling foot, and when it swims the ruffled skirts wave like a dancer's hem. At rest the flower on its back opens and closes with each breath; to attack it rears up, spreads the frills and flicks out stings it borrowed from its dinner."
+   "motion": "It glides on one long rippling foot, and when it swims the ruffled skirts wave like a dancer's hem. At rest the flower on its back opens and closes with each breath; to attack it rears up, spreads the frills and flicks out stings it borrowed from its dinner.",
+   "home": "Bloomvale",
+   "soft": "earth",
+   "tough": "electric"
   },
   {
    "id": "fairy_10",
@@ -16303,7 +16739,10 @@
      "look": "Pure white wings rise like a tiara and meet in a heart, the neck curves like a sceptre, and a long gown of water lilies trails behind."
     }
    ],
-   "motion": "It slides across the water with nothing moving above the surface, then runs on it with huge slapping steps to take off. At rest it lifts both wings until they make a heart and holds still for its reflection; to attack it rises up and beats down with the hard front edge of the wing."
+   "motion": "It slides across the water with nothing moving above the surface, then runs on it with huge slapping steps to take off. At rest it lifts both wings until they make a heart and holds still for its reflection; to attack it rises up and beats down with the hard front edge of the wing.",
+   "home": "Bloomvale",
+   "soft": "water",
+   "tough": "earth"
   },
   {
    "id": "fairy_11",
@@ -16436,7 +16875,10 @@
      "look": "A shy, brave cream face looks out from under a whole bush of open red roses and soft green thorns."
     }
    ],
-   "motion": "It trundles nose down on quick short legs, snuffling, and stops dead at every sound. At rest it picks up a fallen petal and tries to put it back; to attack it tucks in its nose, becomes a ball of roses and thorns, and rolls."
+   "motion": "It trundles nose down on quick short legs, snuffling, and stops dead at every sound. At rest it picks up a fallen petal and tries to put it back; to attack it tucks in its nose, becomes a ball of roses and thorns, and rolls.",
+   "home": "Bloomvale",
+   "soft": "earth",
+   "tough": "leaf"
   },
   {
    "id": "fairy_12",
@@ -16569,7 +17011,10 @@
      "look": "Three layers of ballgown fins sweep round a slim body of jewel scales, and a tall crown fin stands over fierce painted eyes."
     }
    ],
-   "motion": "It hangs almost still and lets the fins do the talking, then turns so sharply that the gown wraps round it twice. At rest it rises, sips a mouthful of air and lets one bubble go; to attack it flares its gills like a collar, spins and lets three layers of fin cut in turn."
+   "motion": "It hangs almost still and lets the fins do the talking, then turns so sharply that the gown wraps round it twice. At rest it rises, sips a mouthful of air and lets one bubble go; to attack it flares its gills like a collar, spins and lets three layers of fin cut in turn.",
+   "home": "Bloomvale",
+   "soft": "electric",
+   "tough": "earth"
   },
   {
    "id": "fairy_L1",
@@ -16701,7 +17146,10 @@
      "look": "A slim pearl dragon with wide petal-and-butterfly wings, branching flower horns that hold a glowing crown, and long ribbon whiskers."
     }
    ],
-   "motion": "It swims through the air in slow loops like a ribbon, wings hardly beating, landing only on the tips of its toes. At rest its ribbon whiskers feel the wind and it lowers one ear to the crown to listen; to attack it folds into a tight spiral and opens all at once like a flower."
+   "motion": "It swims through the air in slow loops like a ribbon, wings hardly beating, landing only on the tips of its toes. At rest its ribbon whiskers feel the wind and it lowers one ear to the crown to listen; to attack it folds into a tight spiral and opens all at once like a flower.",
+   "home": "Bloomvale",
+   "soft": "ice",
+   "tough": "earth"
   },
   {
    "id": "fairy_L2",
@@ -16833,7 +17281,10 @@
      "look": "An opal spiral horn ringed with blossoms, a mane that falls like a waterfall, feathered hooves, and a harness of living flowers and vine."
     }
    ],
-   "motion": "It walks without bending the grass, and small flowers stand up where each feathered hoof has been. At rest the waterfall mane keeps pouring after the head has stopped, and it scrapes the ground once and listens; to attack it rears, the horn turns with rainbow light, and it strikes down like a key into a lock."
+   "motion": "It walks without bending the grass, and small flowers stand up where each feathered hoof has been. At rest the waterfall mane keeps pouring after the head has stopped, and it scrapes the ground once and listens; to attack it rears, the horn turns with rainbow light, and it strikes down like a key into a lock.",
+   "home": "Bloomvale",
+   "soft": "water",
+   "tough": "ice"
   },
   {
    "id": "dark_01",
@@ -16966,7 +17417,10 @@
      "look": "Great eclipse horns almost close above its head, moon phases shine along its side, a mantle of night sky covers the shoulders, and the tail streams like a comet."
     }
    ],
-   "motion": "It trots like a real wolf, hind feet stepping exactly in the prints of the front ones, head low and comet tail streaming. At rest it lifts its muzzle so that the horns ring the moon, and listens; to attack it circles wide, vanishes into its own shadow and comes in from the side."
+   "motion": "It trots like a real wolf, hind feet stepping exactly in the prints of the front ones, head low and comet tail streaming. At rest it lifts its muzzle so that the horns ring the moon, and listens; to attack it circles wide, vanishes into its own shadow and comes in from the side.",
+   "home": "Duskmoor",
+   "soft": "poison",
+   "tough": "water"
   },
   {
    "id": "dark_02",
@@ -17099,7 +17553,10 @@
      "look": "Cloak wings with torn silk edges, a tall collar, big listening ears, and a patch of ruby fur that shines like a brooch."
     }
    ],
-   "motion": "On the ground it walks on folded wrists and springs straight up into flight, just as vampire bats do; in the air it is quick and nearly silent. At rest it hangs upside down inside its cloak and smooths the collar with one thumb; to attack it wraps the cloak shut, drops, and opens it in your face."
+   "motion": "On the ground it walks on folded wrists and springs straight up into flight, just as vampire bats do; in the air it is quick and nearly silent. At rest it hangs upside down inside its cloak and smooths the collar with one thumb; to attack it wraps the cloak shut, drops, and opens it in your face.",
+   "home": "Duskmoor",
+   "soft": "poison",
+   "tough": "earth"
   },
   {
    "id": "dark_03",
@@ -17112,7 +17569,8 @@
    "lives": "air",
    "regions": [
     "Elderwood",
-    "Mirefen"
+    "Mirefen",
+    "Duskmoor"
    ],
    "time": "night",
    "temper": "shy",
@@ -17232,7 +17690,10 @@
      "look": "A tall cloak of bark and ash feathers, enormous pale eyes ringed like eclipses, and a mouth as wide as its whole face."
     }
    ],
-   "motion": "It hardly walks at all; it stretches upwards until it becomes a broken branch and glides from perch to perch on silent wings. At rest it closes its eyes to slits and sways as if in the wind; to attack it opens the huge eyes, then the huge mouth, and drops on you from above."
+   "motion": "It hardly walks at all; it stretches upwards until it becomes a broken branch and glides from perch to perch on silent wings. At rest it closes its eyes to slits and sways as if in the wind; to attack it opens the huge eyes, then the huge mouth, and drops on you from above.",
+   "home": "Duskmoor",
+   "soft": "poison",
+   "tough": "leaf"
   },
   {
    "id": "dark_04",
@@ -17365,7 +17826,10 @@
      "look": "Wide wings painted like an owl's mask, a thick velvet body with the pale face on its back, tall feather antennae, and night dust falling behind."
     }
    ],
-   "motion": "It walks with a slow shiver of folded wings, hovers like a bird, and can stop dead in front of a flower. At rest it cleans each feather antenna by pulling it through a front leg; to attack it hums, throws its wings open so that the owl mask stares, and beats out a cloud of night dust."
+   "motion": "It walks with a slow shiver of folded wings, hovers like a bird, and can stop dead in front of a flower. At rest it cleans each feather antenna by pulling it through a front leg; to attack it hums, throws its wings open so that the owl mask stares, and beats out a cloud of night dust.",
+   "home": "Duskmoor",
+   "soft": "leaf",
+   "tough": "poison"
   },
   {
    "id": "dark_05",
@@ -17377,7 +17841,8 @@
    "title": "the One Who Caught the Moon",
    "lives": "water",
    "regions": [
-    "The Deep"
+    "The Deep",
+    "Duskmoor"
    ],
    "time": "any",
    "temper": "shy",
@@ -17497,7 +17962,10 @@
      "look": "A vast deep-sea jaw, ragged fins like old sails, and a lantern lure where a small pale moon hangs inside a ring."
     }
    ],
-   "motion": "It drifts nose up, fins paddling in tiny circles, and saves its strength for one lunge. At rest it lowers the moon to its own face, looks at it and lets it swing; to attack it dims the light, waits one full breath, and is suddenly all teeth."
+   "motion": "It drifts nose up, fins paddling in tiny circles, and saves its strength for one lunge. At rest it lowers the moon to its own face, looks at it and lets it swing; to attack it dims the light, waits one full breath, and is suddenly all teeth.",
+   "home": "Duskmoor",
+   "soft": "leaf",
+   "tough": "poison"
   },
   {
    "id": "dark_06",
@@ -17630,7 +18098,10 @@
      "look": "Huge jaws, wild spikes of fur, a clean white crescent on the chest, and a whirlwind of shadow that runs wherever its feet do."
     }
    ],
-   "motion": "It gallops with a rocking limp, front legs then back legs, nose sweeping the ground. At rest it stamps, spins once and sits on its own fat tail; to attack it whirls until only the white chest crescent can be seen, and bites out of the middle."
+   "motion": "It gallops with a rocking limp, front legs then back legs, nose sweeping the ground. At rest it stamps, spins once and sits on its own fat tail; to attack it whirls until only the white chest crescent can be seen, and bites out of the middle.",
+   "home": "Duskmoor",
+   "soft": "earth",
+   "tough": "poison"
   },
   {
    "id": "dark_07",
@@ -17643,7 +18114,8 @@
    "lives": "land",
    "regions": [
     "Elderwood",
-    "Cogspire"
+    "Cogspire",
+    "Duskmoor"
    ],
    "time": "night",
    "temper": "shy",
@@ -17763,7 +18235,10 @@
      "look": "A ragged bone-white face, a neatly ringed tail, and a ghost twin the colour of deep teal that floats out whenever it drops."
     }
    ],
-   "motion": "It waddles with its nose down, its bare tail curling round everything it passes as if saying goodbye. At rest it hangs from that tail and lets its ghost sit up and look around; to attack it topples over stiffly, and the ghost swings from behind you."
+   "motion": "It waddles with its nose down, its bare tail curling round everything it passes as if saying goodbye. At rest it hangs from that tail and lets its ghost sit up and look around; to attack it topples over stiffly, and the ghost swings from behind you.",
+   "home": "Duskmoor",
+   "soft": "water",
+   "tough": "poison"
   },
   {
    "id": "dark_08",
@@ -17775,7 +18250,8 @@
    "title": "the Reader of the Falling Snow",
    "lives": "water",
    "regions": [
-    "The Deep"
+    "The Deep",
+    "Duskmoor"
    ],
    "time": "any",
    "temper": "calm",
@@ -17895,7 +18371,10 @@
      "look": "A full webbed cloak that it can turn inside out, soft spikes along the lining, and clear blue eyes with a spark at every arm tip."
     }
    ],
-   "motion": "It drifts with two fin flaps like slow ears and its webbed arms hanging open as an umbrella. At rest it reels in one thin thread and looks at what is on it; to attack it throws the cloak over its own head, spikes outward, and blue sparks run round the rim."
+   "motion": "It drifts with two fin flaps like slow ears and its webbed arms hanging open as an umbrella. At rest it reels in one thin thread and looks at what is on it; to attack it throws the cloak over its own head, spikes outward, and blue sparks run round the rim.",
+   "home": "Duskmoor",
+   "soft": "ice",
+   "tough": "water"
   },
   {
    "id": "dark_09",
@@ -17909,7 +18388,8 @@
    "regions": [
     "Lanternport",
     "Cogspire",
-    "The Old Empire"
+    "The Old Empire",
+    "Duskmoor"
    ],
    "time": "night",
    "temper": "curious",
@@ -18029,7 +18509,10 @@
      "look": "A crooked crown of cutlery, a patched cloak the colour of dusk, clever hands, and a long thin tail that picks pockets by itself."
     }
    ],
-   "motion": "It scurries along the wall in quick dashes with a stop after each one, tail held out stiff for balance. At rest it stands up, washes its face, then polishes one fork of the crown on its cloak; to attack it feints left, vanishes under the cloak and strikes from the right with cutlery."
+   "motion": "It scurries along the wall in quick dashes with a stop after each one, tail held out stiff for balance. At rest it stands up, washes its face, then polishes one fork of the crown on its cloak; to attack it feints left, vanishes under the cloak and strikes from the right with cutlery.",
+   "home": "Duskmoor",
+   "soft": "poison",
+   "tough": "ice"
   },
   {
    "id": "dark_10",
@@ -18042,7 +18525,8 @@
    "lives": "land",
    "regions": [
     "Elderwood",
-    "Mirefen"
+    "Mirefen",
+    "Duskmoor"
    ],
    "time": "night",
    "temper": "curious",
@@ -18162,7 +18646,10 @@
      "look": "Giant ears, glowing orange night eyes, black fur tipped with silver, and one very long shadow finger that knocks where there is no door."
     }
    ],
-   "motion": "It climbs head first in either direction and walks on the ground with its long fingers held up off the dirt. At rest it drums the thin finger on a branch and turns its ears like dishes; to attack it knocks once on the air, listens for where you are hollow, and pokes exactly there."
+   "motion": "It climbs head first in either direction and walks on the ground with its long fingers held up off the dirt. At rest it drums the thin finger on a branch and turns its ears like dishes; to attack it knocks once on the air, listens for where you are hollow, and pokes exactly there.",
+   "home": "Duskmoor",
+   "soft": "electric",
+   "tough": "poison"
   },
   {
    "id": "dark_11",
@@ -18175,7 +18662,8 @@
    "lives": "land",
    "regions": [
     "Elderwood",
-    "Mirefen"
+    "Mirefen",
+    "Duskmoor"
    ],
    "time": "night",
    "temper": "proud",
@@ -18295,7 +18783,10 @@
      "look": "An ink-smooth body with glowing rosettes hidden in the coat, a tail that ends in smoke, and claws like small sickles."
     }
    ],
-   "motion": "It pours itself along the ground, shoulder blades rolling, each paw set down without a sound. At rest it lies along a branch with one front leg hanging and the smoke tail writing slow letters; to attack it goes flat, its rosettes go out one by one, and then it is already past you."
+   "motion": "It pours itself along the ground, shoulder blades rolling, each paw set down without a sound. At rest it lies along a branch with one front leg hanging and the smoke tail writing slow letters; to attack it goes flat, its rosettes go out one by one, and then it is already past you.",
+   "home": "Duskmoor",
+   "soft": "earth",
+   "tough": "electric"
   },
   {
    "id": "dark_12",
@@ -18308,7 +18799,8 @@
    "lives": "land",
    "regions": [
     "Goldgrass Plains",
-    "Sunscar Desert"
+    "Sunscar Desert",
+    "Duskmoor"
    ],
    "time": "night",
    "temper": "fierce",
@@ -18428,7 +18920,10 @@
      "look": "High shoulders under a ragged banner mane, a plate of bone along the jaw, a broken ring knotted in the hair, and a crooked grin."
     }
    ],
-   "motion": "It lopes with high shoulders and low hips, a tireless rocking run that eats up miles. At rest it stands guard, then its head drops, its shoulders shake and the giggle gets out; to attack it bobs left and right, laughing, and comes up under you with the bone jaw."
+   "motion": "It lopes with high shoulders and low hips, a tireless rocking run that eats up miles. At rest it stands guard, then its head drops, its shoulders shake and the giggle gets out; to attack it bobs left and right, laughing, and comes up under you with the bone jaw.",
+   "home": "Duskmoor",
+   "soft": "water",
+   "tough": "ice"
   },
   {
    "id": "dark_L1",
@@ -18561,7 +19056,10 @@
      "look": "A great two-headed serpent in black scales that turns in a perfect ring, violet along the spine, with a white-rimmed eclipse burning in the centre."
     }
    ],
-   "motion": "It flies in one endless circle, scales sliding like dark water, the two heads always half a turn apart. At rest the eclipse in the middle opens and shuts like a slow eye; to attack one head draws you into the ring and the other is waiting on the far side."
+   "motion": "It flies in one endless circle, scales sliding like dark water, the two heads always half a turn apart. At rest the eclipse in the middle opens and shuts like a slow eye; to attack one head draws you into the ring and the other is waiting on the far side.",
+   "home": "Duskmoor",
+   "soft": "ice",
+   "tough": "earth"
   },
   {
    "id": "dark_L2",
@@ -18693,7 +19191,10 @@
      "look": "A gentle faceless giant made of night sky, with a crescent crown, a moon ring behind its head, a cloak that covers hills, and stars falling from its hands."
     }
    ],
-   "motion": "It walks in slow strides, and the hem of its cloak brings evening along the ground behind it. At rest it opens one hand, lets a few stars run through its fingers and closes it again; to attack it lifts the whole night like a blanket and brings it down."
+   "motion": "It walks in slow strides, and the hem of its cloak brings evening along the ground behind it. At rest it opens one hand, lets a few stars run through its fingers and closes it again; to attack it lifts the whole night like a blanket and brings it down.",
+   "home": "Duskmoor",
+   "soft": "leaf",
+   "tough": "poison"
   },
   {
    "id": "light_01",
@@ -18826,7 +19327,10 @@
      "look": "A white sun-king lion with a twelve-rayed mane, a ring of gold set in it, amber stripes along the ribs and a tail like a plume of flame."
     }
    ],
-   "motion": "He walks with heavy rolling shoulders and a low level head, and the grass turns a little towards him. At rest he lies like a statue, shakes out the mane and lets the rays settle one by one; to attack he rises to full height, brings both front paws down and roars light."
+   "motion": "He walks with heavy rolling shoulders and a low level head, and the grass turns a little towards him. At rest he lies like a statue, shakes out the mane and lets the rays settle one by one; to attack he rises to full height, brings both front paws down and roars light.",
+   "home": "Goldgrass Plains",
+   "soft": "sky",
+   "tough": "magic"
   },
   {
    "id": "light_02",
@@ -18840,7 +19344,8 @@
    "regions": [
     "Mirefen",
     "Elderwood",
-    "Bloomvale"
+    "Bloomvale",
+    "Goldgrass Plains"
    ],
    "time": "night",
    "temper": "curious",
@@ -18960,7 +19465,10 @@
      "look": "A clear glass abdomen like a lantern with a living star inside, bronze armour, and long gold wings as thin as leaves."
     }
    ],
-   "motion": "It flies slowly, body hanging down, drawing long bright hooks in the dark as fireflies do. At rest it lands, lifts its wings and trims the star in its lantern until it burns evenly; to attack it goes completely dark and lights up again right in front of you."
+   "motion": "It flies slowly, body hanging down, drawing long bright hooks in the dark as fireflies do. At rest it lands, lifts its wings and trims the star in its lantern until it burns evenly; to attack it goes completely dark and lights up again right in front of you.",
+   "home": "Goldgrass Plains",
+   "soft": "magic",
+   "tough": "sky"
   },
   {
    "id": "light_03",
@@ -19093,7 +19601,10 @@
      "look": "A tall white bird with a comb like a sunrise, golden spurs, and a great sickle tail made of rays of light."
     }
    ],
-   "motion": "He struts with a pause in each step, one foot held in the air, his head staying still while the body catches up. At rest he scratches the ground twice, steps back and looks at what he has found; to attack he leaps with both feet forward so that the golden spurs arrive first."
+   "motion": "He struts with a pause in each step, one foot held in the air, his head staying still while the body catches up. At rest he scratches the ground twice, steps back and looks at what he has found; to attack he leaps with both feet forward so that the golden spurs arrive first.",
+   "home": "Goldgrass Plains",
+   "soft": "sky",
+   "tough": "magic"
   },
   {
    "id": "light_04",
@@ -19106,7 +19617,8 @@
    "lives": "air",
    "regions": [
     "Sunscar Desert",
-    "Bloomvale"
+    "Bloomvale",
+    "Goldgrass Plains"
    ],
    "time": "day",
    "temper": "curious",
@@ -19226,7 +19738,10 @@
      "look": "A sliver of sunrise with a mirror-bright throat, a long curved bill, and tail feathers that stand out like rays."
     }
    ],
-   "motion": "It flits in straight quick lines, hovers for a sip and is gone, whirring more than it flaps. At rest it hangs under a flower, turns its throat until it catches the sun and checks who is dazzled; to attack it flashes to blind you, then stabs once with the long curved bill."
+   "motion": "It flits in straight quick lines, hovers for a sip and is gone, whirring more than it flaps. At rest it hangs under a flower, turns its throat until it catches the sun and checks who is dazzled; to attack it flashes to blind you, then stabs once with the long curved bill.",
+   "home": "Goldgrass Plains",
+   "soft": "magic",
+   "tough": "sky"
   },
   {
    "id": "light_05",
@@ -19239,7 +19754,8 @@
    "lives": "water",
    "regions": [
     "Coral Shallows",
-    "The Deep"
+    "The Deep",
+    "Goldgrass Plains"
    ],
    "time": "night",
    "temper": "calm",
@@ -19359,7 +19875,10 @@
      "look": "A tall clear bell with a ring gallery, a turning amber beam inside it, and a long shining curtain of threads below."
     }
    ],
-   "motion": "It rises with one slow squeeze of the bell and sinks with its long curtain opening out, over and over. At rest a single beam goes round inside the bell and passes across everything nearby; to attack the beam stops on you, and the threads follow it."
+   "motion": "It rises with one slow squeeze of the bell and sinks with its long curtain opening out, over and over. At rest a single beam goes round inside the bell and passes across everything nearby; to attack the beam stops on you, and the threads follow it.",
+   "home": "Goldgrass Plains",
+   "soft": "magic",
+   "tough": "sky"
   },
   {
    "id": "light_06",
@@ -19492,7 +20011,10 @@
      "look": "A tall upright watcher with sun-disc eyes, fur that hangs like a robe, a sundial on its back, and a staff that tells the time by its shadow."
     }
    ],
-   "motion": "It runs low with its tail up like a flag, then snaps upright and freezes on its toes. At rest it faces the sun to warm its belly and turns its head in small clicks; to attack it barks a warning, plants its staff, and strikes from wherever the shadow points."
+   "motion": "It runs low with its tail up like a flag, then snaps upright and freezes on its toes. At rest it faces the sun to warm its belly and turns its head in small clicks; to attack it barks a warning, plants its staff, and strikes from wherever the shadow points.",
+   "home": "Goldgrass Plains",
+   "soft": "sky",
+   "tough": "fire"
   },
   {
    "id": "light_07",
@@ -19504,7 +20026,8 @@
    "title": "the Star That Grew Back",
    "lives": "water",
    "regions": [
-    "Coral Shallows"
+    "Coral Shallows",
+    "Goldgrass Plains"
    ],
    "time": "any",
    "temper": "calm",
@@ -19624,7 +20147,10 @@
      "look": "Five rays of glowing crystal round a kind face, a white-hot core, and a slow orbit of small sparks."
     }
    ],
-   "motion": "It walks on hundreds of tiny feet, so that it seems to slide, leading with whichever arm is most interested. At rest it curls up its five tips and lets the sparks circle; to attack it stands up on two rays, cartwheels, and the crystal points come round one after another."
+   "motion": "It walks on hundreds of tiny feet, so that it seems to slide, leading with whichever arm is most interested. At rest it curls up its five tips and lets the sparks circle; to attack it stands up on two rays, cartwheels, and the crystal points come round one after another.",
+   "home": "Goldgrass Plains",
+   "soft": "fire",
+   "tough": "magic"
   },
   {
    "id": "light_08",
@@ -19636,7 +20162,8 @@
    "title": "the Ears of the Dunes",
    "lives": "land",
    "regions": [
-    "Sunscar Desert"
+    "Sunscar Desert",
+    "Goldgrass Plains"
    ],
    "time": "night",
    "temper": "curious",
@@ -19756,7 +20283,10 @@
      "look": "Huge sun-dish ears that glow from behind, a dune-pale coat, a tail like a sunbeam, and paw-prints that stay lit in the sand."
     }
    ],
-   "motion": "It runs on furry feet with hardly a mark, then stops, tips its head and lets both ears turn on their own. At rest it curls into its tail with one ear up, glowing from behind like a lamp; to attack it listens, springs high and comes down nose first exactly on the spot."
+   "motion": "It runs on furry feet with hardly a mark, then stops, tips its head and lets both ears turn on their own. At rest it curls into its tail with one ear up, glowing from behind like a lamp; to attack it listens, springs high and comes down nose first exactly on the spot.",
+   "home": "Goldgrass Plains",
+   "soft": "magic",
+   "tough": "sky"
   },
   {
    "id": "light_09",
@@ -19889,7 +20419,10 @@
      "look": "A round golden body, an open sunflower collar, a bright lamp glowing in the pouch, and a smile that makes people put things down."
     }
    ],
-   "motion": "It goes in soft two-footed hops with its short tail bumping behind, and sits up between them. At rest it holds its own sunflower collar in both paws and pats the pouch where the lamp is; to attack it bounces twice, spins and lands with its whole round bottom."
+   "motion": "It goes in soft two-footed hops with its short tail bumping behind, and sits up between them. At rest it holds its own sunflower collar in both paws and pats the pouch where the lamp is; to attack it bounces twice, spins and lands with its whole round bottom.",
+   "home": "Goldgrass Plains",
+   "soft": "sky",
+   "tough": "fire"
   },
   {
    "id": "light_10",
@@ -19901,7 +20434,8 @@
    "title": "the Candle of the Drowned Aisle",
    "lives": "water",
    "regions": [
-    "Coral Shallows"
+    "Coral Shallows",
+    "Goldgrass Plains"
    ],
    "time": "day",
    "temper": "calm",
@@ -20021,7 +20555,10 @@
      "look": "Tall fins stand like church candles above and below, white and gold stripes shine through the body, and a trailing halo joins the tips."
     }
    ],
-   "motion": "It glides upright with only its small side fins beating, and turns on the spot like a card. At rest the long fin tips light one after another and are put out again; to attack it turns narrow, almost vanishes, and turns wide again with every stripe blazing."
+   "motion": "It glides upright with only its small side fins beating, and turns on the spot like a card. At rest the long fin tips light one after another and are put out again; to attack it turns narrow, almost vanishes, and turns wide again with every stripe blazing.",
+   "home": "Goldgrass Plains",
+   "soft": "fire",
+   "tough": "magic"
   },
   {
    "id": "light_11",
@@ -20154,7 +20691,10 @@
      "look": "Two endless straight horns of light with a sun ring held between them, a clean bold black mask, and a white coat that throws back the day."
     }
    ],
-   "motion": "It walks in an even, tireless line and then floats into a high trot in which all four feet leave the sand. At rest it lowers its head until both horns point at the horizon, and heat ripples run up them; to attack it drops to its knees, as real oryx do, and sweeps the horns up from below."
+   "motion": "It walks in an even, tireless line and then floats into a high trot in which all four feet leave the sand. At rest it lowers its head until both horns point at the horizon, and heat ripples run up them; to attack it drops to its knees, as real oryx do, and sweeps the horns up from below.",
+   "home": "Goldgrass Plains",
+   "soft": "magic",
+   "tough": "water"
   },
   {
    "id": "light_12",
@@ -20167,7 +20707,8 @@
    "lives": "land",
    "regions": [
     "Frostmantle",
-    "Stormbreak Cliffs"
+    "Stormbreak Cliffs",
+    "Goldgrass Plains"
    ],
    "time": "day",
    "temper": "calm",
@@ -20287,7 +20828,10 @@
      "look": "A tall neck of woven light, gold tassels, blanket fur patterned like mountain terraces, and a golden sun disc behind the head."
     }
    ],
-   "motion": "It climbs with soft, sure, two-toed steps, neck upright, tassels swinging in time. At rest it hums, chews and turns its long neck to look back for stragglers; to attack it lays back its ears, lifts its chin and spits a small sun with perfect aim."
+   "motion": "It climbs with soft, sure, two-toed steps, neck upright, tassels swinging in time. At rest it hums, chews and turns its long neck to look back for stragglers; to attack it lays back its ears, lifts its chin and spits a small sun with perfect aim.",
+   "home": "Goldgrass Plains",
+   "soft": "sky",
+   "tough": "fire"
   },
   {
    "id": "light_L1",
@@ -20419,7 +20963,10 @@
      "look": "Six white-gold wings around a calm masked face with no body, wheels of light turning behind it, and gentle eyes along the feathers."
     }
    ],
-   "motion": "It hangs upright in the air while the six wings beat in turn, two and two and two, so that it never rises or falls. At rest one pair folds in front of the mask, and the rings of light turn slowly behind it; to attack all six wings open, every eye on them looks at you, and the light follows the look."
+   "motion": "It hangs upright in the air while the six wings beat in turn, two and two and two, so that it never rises or falls. At rest one pair folds in front of the mask, and the rings of light turn slowly behind it; to attack all six wings open, every eye on them looks at you, and the light follows the look.",
+   "home": "Goldgrass Plains",
+   "soft": "poison",
+   "tough": "magic"
   },
   {
    "id": "light_L2",
@@ -20552,7 +21099,10 @@
      "look": "A deer-dragon with a single branching horn, scale armour the colour of dawn, cloud hooves, and a rainbow ring round the horn."
     }
    ],
-   "motion": "It steps on small clouds and does not bend the grass beneath them, lifting each hoof high like a deer in snow. At rest the rainbow round its horn turns slowly, and its scales rise and settle like a breath; to attack it bows first, then springs, and the clouds under its hooves turn to thunderheads of gold."
+   "motion": "It steps on small clouds and does not bend the grass beneath them, lifting each hoof high like a deer in snow. At rest the rainbow round its horn turns slowly, and its scales rise and settle like a breath; to attack it bows first, then springs, and the clouds under its hooves turn to thunderheads of gold.",
+   "home": "Goldgrass Plains",
+   "soft": "fire",
+   "tough": "sky"
   },
   {
    "id": "poison_01",
@@ -20685,7 +21235,10 @@
      "look": "A tall coiled body in dark violet, lime markings down the back, and an enormous flower hood beaded with shining venom dew."
     }
    ],
-   "motion": "It flows forward in long curves with the front third of its body held upright, eyes level, as king cobras do. At rest it sways, and drops of dew run round the edge of the hood; to attack it opens the flower wide, holds you with the pattern and strikes low."
+   "motion": "It flows forward in long curves with the front third of its body held upright, eyes level, as king cobras do. At rest it sways, and drops of dew run round the edge of the hood; to attack it opens the flower wide, holds you with the pattern and strikes low.",
+   "home": "Mirefen",
+   "soft": "light",
+   "tough": "dark"
   },
   {
    "id": "poison_02",
@@ -20698,7 +21251,8 @@
    "lives": "land",
    "regions": [
     "Sunscar Desert",
-    "Hollowdeep"
+    "Hollowdeep",
+    "Mirefen"
    ],
    "time": "night",
    "temper": "calm",
@@ -20818,7 +21372,10 @@
      "look": "Saw-edged claws, an armoured back with purple warning marks, and a great curled tail of clear glass with green venom bubbling inside."
     }
    ],
-   "motion": "It walks on eight legs in a calm ripple, claws half open, tail carried high and full like a glass on a tray. At rest it holds the tail up to the light and turns it; to attack it grips first with a saw claw, tips the tail forward and pours."
+   "motion": "It walks on eight legs in a calm ripple, claws half open, tail carried high and full like a glass on a tray. At rest it holds the tail up to the light and turns it; to attack it grips first with a saw claw, tips the tail forward and pours.",
+   "home": "Mirefen",
+   "soft": "light",
+   "tough": "dark"
   },
   {
    "id": "poison_03",
@@ -20951,7 +21508,10 @@
      "look": "A jewel of cobalt and yellow with splashes that shine like wet paint, wide round toe pads, and a pink orchid open on its back."
     }
    ],
-   "motion": "It moves in short bright hops with a stop between them, toes tapping as real dart frogs' do. At rest it puffs its throat, sings two notes and looks into the orchid on its back; to attack it hops once to the side and flicks a dart of colour from its skin."
+   "motion": "It moves in short bright hops with a stop between them, toes tapping as real dart frogs' do. At rest it puffs its throat, sings two notes and looks into the orchid on its back; to attack it hops once to the side and flicks a dart of colour from its skin.",
+   "home": "Mirefen",
+   "soft": "dark",
+   "tough": "light"
   },
   {
    "id": "poison_04",
@@ -20964,7 +21524,8 @@
    "lives": "land",
    "regions": [
     "Goldgrass Plains",
-    "Bloomvale"
+    "Bloomvale",
+    "Mirefen"
    ],
    "time": "night",
    "temper": "curious",
@@ -21084,7 +21645,10 @@
      "look": "Tall spiked hair, a cheeky grin with one studded ear, bold stripes, and a huge tail that has turned into a rolling cloud of green gas."
     }
    ],
-   "motion": "It rolls along with an easy swagger, tail up like a flag with an opinion. At rest it combs its hair up with one paw and leans on the gas cloud as if it were an amplifier; to attack it stamps, does a handstand as spotted skunks really do, and lets the tail play."
+   "motion": "It rolls along with an easy swagger, tail up like a flag with an opinion. At rest it combs its hair up with one paw and leans on the gas cloud as if it were an amplifier; to attack it stamps, does a handstand as spotted skunks really do, and lets the tail play.",
+   "home": "Mirefen",
+   "soft": "light",
+   "tough": "dark"
   },
   {
    "id": "poison_05",
@@ -21096,7 +21660,8 @@
    "title": "the Artist of the Sand Circles",
    "lives": "water",
    "regions": [
-    "Coral Shallows"
+    "Coral Shallows",
+    "Mirefen"
    ],
    "time": "day",
    "temper": "shy",
@@ -21216,7 +21781,10 @@
      "look": "A patterned globe with a blunt funny face, clever little fins, and a full coat of violet poison needles that stand up when it swells."
     }
    ],
-   "motion": "It hovers and turns like a small worried balloon, tiny fins fluttering, body quite still. At rest it draws a line in the sand with its belly and leans back to look; to attack it gulps, swells in one second to three times its size, and every needle stands up."
+   "motion": "It hovers and turns like a small worried balloon, tiny fins fluttering, body quite still. At rest it draws a line in the sand with its belly and leans back to look; to attack it gulps, swells in one second to three times its size, and every needle stands up.",
+   "home": "Mirefen",
+   "soft": "light",
+   "tough": "ice"
   },
   {
    "id": "poison_06",
@@ -21228,7 +21796,8 @@
    "title": "the Star of the Sunken Theatre",
    "lives": "water",
    "regions": [
-    "Coral Shallows"
+    "Coral Shallows",
+    "Mirefen"
    ],
    "time": "any",
    "temper": "proud",
@@ -21348,7 +21917,10 @@
      "look": "A slow, splendid fish banded in maroon and white, with a full fan of venom spines behind the head and trailing lilac fins."
     }
    ],
-   "motion": "It drifts with its great fins spread wide, turning as if on a slow wheel, and it does not hurry for anyone. At rest it opens and shuts its fan one spine at a time; to attack it corners you with the wide fins, tips forward, and all the spines point at once."
+   "motion": "It drifts with its great fins spread wide, turning as if on a slow wheel, and it does not hurry for anyone. At rest it opens and shuts its fan one spine at a time; to attack it corners you with the wide fins, tips forward, and all the spines point at once.",
+   "home": "Mirefen",
+   "soft": "dark",
+   "tough": "light"
   },
   {
    "id": "poison_07",
@@ -21481,7 +22053,10 @@
      "look": "A long heavy monitor in cracked swamp armour, sulphur light between the plates, a forked violet tongue, and a ring of mist round its neck."
     }
    ],
-   "motion": "It walks with a slow swing of the hips, belly just off the ground, the tail drawing one long line behind. At rest the forked tongue slides out, tastes the air on the left and then on the right, and it nods; to attack it bites once, steps back and waits."
+   "motion": "It walks with a slow swing of the hips, belly just off the ground, the tail drawing one long line behind. At rest the forked tongue slides out, tastes the air on the left and then on the right, and it nods; to attack it bites once, steps back and waits.",
+   "home": "Mirefen",
+   "soft": "light",
+   "tough": "sky"
   },
   {
    "id": "poison_08",
@@ -21614,7 +22189,10 @@
      "look": "An elegant silver-grey doctor on long legs, with a glass needle, clear wings, and a round belly of glowing magenta serum ringed by a dial."
     }
    ],
-   "motion": "It hangs in the air on a thin whine, long legs trailing like the tails of a coat, and lands without weight. At rest it holds its serum up to the light and flicks the glass twice; to attack it finds the exact place, folds its front legs and goes in needle first."
+   "motion": "It hangs in the air on a thin whine, long legs trailing like the tails of a coat, and lands without weight. At rest it holds its serum up to the light and flicks the glass twice; to attack it finds the exact place, folds its front legs and goes in needle first.",
+   "home": "Mirefen",
+   "soft": "dark",
+   "tough": "light"
   },
   {
    "id": "poison_09",
@@ -21747,7 +22325,10 @@
      "look": "Big dark rings round shining eyes, soft cream fur, a pitcher-plant hood with a lid, and long slow arms with lime venom at the elbows."
     }
    ],
-   "motion": "It climbs hand over hand without ever letting go with more than one, so slowly that leaves do not move. At rest it hangs by its feet and washes one elbow with great care; to attack it raises both arms over its head, sways, and then moves faster than you believed it could."
+   "motion": "It climbs hand over hand without ever letting go with more than one, so slowly that leaves do not move. At rest it hangs by its feet and washes one elbow with great care; to attack it raises both arms over its head, sways, and then moves faster than you believed it could.",
+   "home": "Mirefen",
+   "soft": "light",
+   "tough": "fire"
   },
   {
    "id": "poison_10",
@@ -21760,7 +22341,8 @@
    "lives": "air",
    "regions": [
     "Sunscar Desert",
-    "Goldgrass Plains"
+    "Goldgrass Plains",
+    "Mirefen"
    ],
    "time": "day",
    "temper": "calm",
@@ -21880,7 +22462,10 @@
      "look": "A bald green head held low and polite, a high collar of drifting fume, and wide ragged wings that hang like a mourning cape."
     }
    ],
-   "motion": "It circles for hours on still wings without one beat, then comes down in slow steps as if on stairs. At rest it stands with its wings half open to the sun and straightens its fume collar with its beak; to attack it hops sideways, folds the cape round you, and lets the collar out."
+   "motion": "It circles for hours on still wings without one beat, then comes down in slow steps as if on stairs. At rest it stands with its wings half open to the sun and straightens its fume collar with its beak; to attack it hops sideways, folds the cape round you, and lets the collar out.",
+   "home": "Mirefen",
+   "soft": "dark",
+   "tough": "light"
   },
   {
    "id": "poison_11",
@@ -22013,7 +22598,10 @@
      "look": "Long lacquered plates in red and black, a hundred quick yellow legs, bright venom fangs, and tail feelers that work like fine brushes."
     }
    ],
-   "motion": "It runs like poured water, a wave of yellow legs passing from head to tail, and goes up walls without slowing down. At rest it rears up and strokes every plate in turn until it shines; to attack it lifts the front half of its body, spreads its fangs, and comes down along its whole length."
+   "motion": "It runs like poured water, a wave of yellow legs passing from head to tail, and goes up walls without slowing down. At rest it rears up and strokes every plate in turn until it shines; to attack it lifts the front half of its body, spreads its fangs, and comes down along its whole length.",
+   "home": "Mirefen",
+   "soft": "fire",
+   "tough": "light"
   },
   {
    "id": "poison_12",
@@ -22026,7 +22614,8 @@
    "lives": "water",
    "regions": [
     "The Deep",
-    "Coral Shallows"
+    "Coral Shallows",
+    "Mirefen"
    ],
    "time": "day",
    "temper": "calm",
@@ -22146,7 +22735,10 @@
      "look": "A great inflated sail in indigo and magenta, a ring of small floats beneath it, and a long curtain of stinging blue ropes."
     }
    ],
-   "motion": "It sails with its crest raised to the breeze, tilting and slowly swinging, and does not swim at all. At rest it tips to one side and wets the sail, then the other; to attack it lets out fathoms of bright rope and reels them in hand over hand."
+   "motion": "It sails with its crest raised to the breeze, tilting and slowly swinging, and does not swim at all. At rest it tips to one side and wets the sail, then the other; to attack it lets out fathoms of bright rope and reels them in hand over hand.",
+   "home": "Mirefen",
+   "soft": "light",
+   "tough": "dark"
   },
   {
    "id": "poison_L1",
@@ -22278,7 +22870,10 @@
      "look": "One broad swamp body with five long necks, and on each a head framed by a different poisonous flower: foxglove, monkshood, oleander, nightshade and thornapple."
     }
    ],
-   "motion": "It drags its great body on in slow heaves while the five necks weave in and out without ever knotting. At rest two heads doze, two argue in whispers, and one keeps watch; to attack the necks draw back together like fingers and strike one after another."
+   "motion": "It drags its great body on in slow heaves while the five necks weave in and out without ever knotting. At rest two heads doze, two argue in whispers, and one keeps watch; to attack the necks draw back together like fingers and strike one after another.",
+   "home": "Mirefen",
+   "soft": "ice",
+   "tough": "light"
   },
   {
    "id": "poison_L2",
@@ -22410,7 +23005,10 @@
      "look": "A two-legged wyvern with a long mask-like skull, moth-eaten wings lit green from within, a scythe tail, and a slow ring of fog round its body."
     }
    ],
-   "motion": "It walks on its wing knuckles like a bat, hunched and careful, and flies in long silent glides close to the ground. At rest its lit wings breathe in and out, and green fog slides backwards into the mask; to attack it draws one huge breath, sweeps the tail in a half circle, and lets the wind go."
+   "motion": "It walks on its wing knuckles like a bat, hunched and careful, and flies in long silent glides close to the ground. At rest its lit wings breathe in and out, and green fog slides backwards into the mask; to attack it draws one huge breath, sweeps the tail in a half circle, and lets the wind go.",
+   "home": "Mirefen",
+   "soft": "dark",
+   "tough": "light"
   }
  ]
 }

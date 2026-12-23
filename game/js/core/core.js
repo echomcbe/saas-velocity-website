@@ -17,6 +17,7 @@ export const KEYS = {
   ability1: ['Digit1'], ability2: ['Digit2'], ability3: ['Digit3'], ability4: ['Digit4'],
   throw: ['KeyQ'], wear: ['KeyR'], nextRing: ['Tab'], transform: ['KeyT'], lock: ['KeyF', 'Mouse1'], interact: ['KeyE'],
   map: ['KeyM'], bag: ['KeyI'], quests: ['KeyJ'], dex: ['KeyK'], care: ['KeyH'], menu: ['Escape'],
+  build: ['KeyB'], tool: ['KeyX'], camp: ['KeyG'], swap1: ['Digit5'], swap2: ['Digit6'], swap3: ['Digit7'],
 };
 const PAD = { 0: 'jump', 1: 'dodge', 2: 'attack', 3: 'interact', 4: 'throw', 5: 'guard', 6: 'nextRing', 7: 'ability1', 8: 'map', 9: 'menu', 10: 'sprint', 11: 'lock', 12: 'ability2', 13: 'transform', 14: 'ability3', 15: 'ability4' };
 

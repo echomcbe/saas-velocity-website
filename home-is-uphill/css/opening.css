@@ -5,6 +5,6 @@
 #oblack { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
 #oskip { position: absolute; right: max(18px, env(safe-area-inset-right)); top: max(18px, env(safe-area-inset-top)); min-height: 46px; pointer-events: auto; }
 #oname { position: absolute; left: 0; right: 0; top: 15%; text-align: center; padding: 0 18px; font: 400 clamp(46px, 10.5vw, 124px)/1 'Young Serif', Georgia, serif; text-wrap: balance; text-shadow: 0 2px 40px rgba(0, 0, 0, .5), 0 1px 4px rgba(0, 0, 0, .35); opacity: 0; transform: scale(.965); transition: opacity 1.6s, transform 5s cubic-bezier(.1, .6, .2, 1); } #oname.on { opacity: 1; transform: none; }
-@media (max-width: 520px) { #oline { min-height: 4em; } #odo { font-size: 16px; padding: 0 18px; } } @media (max-height: 460px) { #oline { font-size: 19px; } #open { gap: 8px; padding-bottom: 14px; } }
+@media (max-width: 520px) { #oline { min-height: 4em; } #odo { font-size: 16px; padding: 0 18px; } } @media (max-height: 460px) { #oname { font-size: clamp(40px, 8.4vw, 74px); top: 20%; } #oline { font-size: 19px; } #open { gap: 8px; padding-bottom: 14px; } }
 @media (prefers-reduced-motion: reduce) { #oline, #odo, #oname { transition-duration: .01s; } }
 #odo.wait i { display: none; }

@@ -11,8 +11,8 @@ export const WHERE = {
   cod: 'The jetty and the rocks, at dusk, at night and in rain. Leave the float still.',
   flounder: 'The two beaches, all day. Leave the float still.',
   trout: 'The slow pool in the stream, early or late. Easily frightened.',
-  char: 'The tarn above Ferncamp, early in the morning.',
-  perch: 'The tarn above Ferncamp, in the middle of the day.',
+  char: 'The tarn above Fern Camp, early in the morning.',
+  perch: 'The tarn above Fern Camp, in the middle of the day.',
   salmon: 'The stream and the beaches, best in rain. Bring patience.',
   eel: 'Under the jetty, in the stream and the tarn. Only when it is dark.',
   landlord: 'Under the jetty, when it gets dark. He wants to know you first.' };

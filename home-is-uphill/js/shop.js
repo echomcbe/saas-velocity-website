@@ -9,6 +9,7 @@
 import W from './words-shop.js';
 import { PACKS, unpack } from './stone.js';
 import { pic } from './pics.js';
+import { soft } from './fit.js';
 import { WARDROBE, PACK, OUTFITS, showPack } from './wardrobe.js';
 const KEY = 'homeisuphill.shop', KEEPS = ['supporter'], SELLS = ['supporter', 'stones', 'sack', 'parcel', 'tip'], USED = ['stones', 'sack', 'parcel'];
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
@@ -76,7 +77,7 @@ export class Shop {
 
   // ---------- the screen
   build() {
-    const s = this.sec = el('section', 'screen'); s.id = 'stove'; const v = el('div', 'spin'); v.setAttribute('aria-hidden', 'true'); this.sheet = el('div', 'sheet'); s.append(v, this.sheet); document.getElementById('ui').append(s);
+    const s = this.sec = el('section', 'screen'); s.id = 'stove'; const v = el('div', 'spin'); v.setAttribute('aria-hidden', 'true'); this.sheet = soft(el('div', 'sheet')); s.append(v, this.sheet); document.getElementById('ui').append(s);
     let x0 = null; v.addEventListener('pointerdown', e => { x0 = e.clientX; try { v.setPointerCapture(e.pointerId); } catch (q) { /* gone already */ } }); v.addEventListener('pointermove', e => { if (x0 === null) return; this.g.closet.spin += (e.clientX - x0) * .011; x0 = e.clientX; }); for (const k of ['pointerup', 'pointercancel']) v.addEventListener(k, () => { x0 = null; });
     addEventListener('keydown', e => { if (!this.on || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (this.busy) return; if (this.paying) this.back(); else this.leave(); } else if (this.paying && !this.busy && (/^\d$/.test(e.key) || e.key === 'Backspace')) { e.preventDefault(); e.stopImmediatePropagation(); this.type(e.key); } }, true);
   }

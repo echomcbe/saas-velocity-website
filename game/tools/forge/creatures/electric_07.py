@@ -49,7 +49,7 @@ def rainp(u, v): s_ = noise3(np.stack([u * 34, v * 1.3, 0 * u], 1), 1., 2); a = 
 F.glass('rain', rainp, 768); B('veil2', 'hips', V(0, 1.3, -.5)); q = np.linspace(0, 1, 12)
 for x0, x1, zz in ((.30, .62, .0), (.12, .20, -.25)): A0 = np.stack([x0 + 0 * q, 1.62 - .30 * q, .10 - 1.0 * q + zz], 1); A1 = np.stack([x1 + .25 * q, .20 + .0 * q, -.75 - 1.05 * q + zz], 1); v_ = np.linspace(0, 1, 9); F.pane('rain', A0[:, None] * (1 - v_[None, :, None]) + A1[:, None] * v_[None, :, None] + V(0, .16, 0) * np.sin(np.pi * v_)[None, :, None], np.stack(np.meshgrid(q, v_, indexing='ij'), -1), 'veil2', True)
 # ------------------------------------------------------------ the herd: three bulls of light that jump out of the rain
-def p_spirit(p, t, x, P, N): c = ramp(['#4a55d8', '#7f9cff', '#ffe27a', '#fffbe0'], np.clip(t * 1.05 + .16 * N[:, 1], 0, 1)); return c, 0 * t, 0 * t + .8, c * (.45 + .45 * t)[:, None]
+def p_spirit(p, t, x, P, N): c = ramp(['#4a55d8', '#7f9cff', '#ffd45e', '#fff0b4'], np.clip(t * 1.05 + .16 * N[:, 1], 0, 1)); lo = smooth(.15, -.75, N[:, 1]); c = mix(c, mix(np.tile(hexc('#5a4fc8'), (len(t), 1)), hexc('#d98a3a'), t), lo * .70); c = mix(c, hexc('#2a1c4a'), x); return c, 0 * t, 0 * t + .8, c * ((.28 + .30 * t) * (1 - .6 * lo) * (1 - x))[:, None]      # darker belly, x: the eye
 F.fn('spirit', p_spirit)
 CAPS = [((0, .56, -.20), (0, .58, .06), .125, .150, 0), ((0, .62, .06), (0, .66, .18), .150, .150, 0), ((0, .62, .20), (0, .50, .42), .125, .085, 0), ((0, .50, .42), (0, .35, .55), .080, .048, 0), ((.05, .55, .42), (.17, .57, .47), .026, .020, 1), ((.17, .57, .47), (.17, .71, .55), .020, .005, 1), ((.07, .46, .16), (.08, .40, .40), .060, .036, 1), ((.08, .40, .40), (.08, .24, .50), .034, .022, 1), ((.07, .50, -.20), (.08, .34, -.38), .075, .040, 1), ((.08, .34, -.38), (.08, .20, -.58), .036, .020, 1), ((0, .64, -.30), (0, .72, -.50), .018, .012, 0), ((0, .72, -.50), (0, .66, -.68), .012, .022, 0)]
 def bull(o, k, yaw, pitch, bone):
@@ -57,7 +57,7 @@ def bull(o, k, yaw, pitch, bone):
     def pr(Q):
         for a, b_, r0, r1, m in CAPS:
             for s_ in ((1, -1) if m else (1,)): Q.cap('x', w(V(*a) * V(s_, 1, 1)), w(V(*b_) * V(s_, 1, 1)), r0 * k, r1 * k, .035 * k)
-    K.shell(pr, bone, mat=8, res=.0185 * k, gap=-9., tris=int(3000 * min(1, k) ** 1.5)); v, f = K.parts.pop()[0][:2]; z = ((v - V(*o)) @ R_[:, 2]) / k; F.mesh(v, f, 'spirit', np.clip((z + .62) / 1.15, 0, 1), np.zeros(len(v)), bone)
+    K.shell(pr, bone, mat=8, res=.0185 * k, gap=-9., tris=int(3000 * min(1, k) ** 1.5)); v, f = K.parts.pop()[0][:2]; z = ((v - V(*o)) @ R_[:, 2]) / k; F.mesh(v, f, 'spirit', np.clip((z + .62) / 1.15, 0, 1), np.max([smooth(.034, .022, np.linalg.norm((v - V(*o)) @ R_ / k - V(s_ * .072, .505, .445), axis=1)) for s_ in (1, -1)], 0), bone)
 HB_ = (((.46, .30, -.72), 1.06, 12, -10, 'hips'), ((-.02, .52, -1.55), .98, -4, -16, 'hips'), ((.84, .08, -1.72), .90, 8, -4, 'hips'), ((.20, .40, -2.40), .80, 0, -13, 'veil4'), ((.92, .04, -2.62), .68, 6, 2, 'veil5'), ((.44, .24, -3.12), .54, 0, -10, 'veil6'))      # a long column that thins out into the distance
 for i, (o, k, yw, pt, par) in enumerate(HB_): bn_ = ('veil3', 'veil4', 'veil5', 'veil4', 'veil5', 'veil4')[i]; B(bn_, par, V(*o) + V(0, .5 * k, 0)) if i < 3 else None; bull(o, k, yw, pt, bn_)
 # streaming light that still ties each of them to his flank and tail

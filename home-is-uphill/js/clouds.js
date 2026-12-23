@@ -16,7 +16,8 @@ vec3 stormy(vec3 c, vec3 v) {
   if (uTow.y > .003) { float az = atan(v.x, v.z) - uTow.z; az = atan(sin(az), cos(az)); k += vec3(.62, .74, 1.1) * uTow.y * (.12 + 1.1 * exp(-az * az * 1.6 - (up - .25) * (up - .25) * 5.)) * (.25 + 1.5 * smoothstep(.62, .3, d)); }
   k = gloomy(k, .9) * mix(1., .82, uGloom * strip); c = mix(c, k, smoothstep(0., .8, uTow.x)); }
  return c; }
-void main() { skyMain(); vec3 v = normalize(d); vec3 c = gl_FragColor.rgb; if (uTow.x + uTow.w > .01) c = stormy(c, v); if (uFog.x > 0.) { if (uEnv > .5) c = mix(c, fogCol(v), uFogB.w); else c = mix(fogCol(v), c, fogThrough(cameraPosition, cameraPosition + v * 9000.)); } gl_FragColor.rgb = c; }`;
+void main() { skyMain(); vec3 v = normalize(d); vec3 c = gl_FragColor.rgb; float thin = uHaze.z - 1.; if (thin > .05) c = mix(airC(v), c, exp(-.38 * uHaze.x / uHaze.y * thin * exp(-max(cameraPosition.y, 0.) * uHaze.y) / (max(v.y, 0.) + .008))); if (uTow.x + uTow.w > .01) c = stormy(c, v); if (uFog.x > 0.) { if (uEnv > .5) c = mix(c, fogCol(v), uFogB.w); else c = mix(fogCol(v), c, fogThrough(cameraPosition, cameraPosition + v * 9000.)); } gl_FragColor.rgb = c; }`;
+// uHaze in there: mist lies in front of the sky too, not only in front of the land.
 export function cloudSky(world) { const m = world.dome.material; Object.assign(m.uniforms, skyU); const own = m.fragmentShader.slice(AIR.length); if (!m.fragmentShader.startsWith(AIR)) console.warn('sky: the dome looks different'); m.fragmentShader = AIR + own.replaceAll('skyAt(', 'skyPic(').replace('* 14. *', '* 14. * (1. - uStorm) * (1. - uStorm) *').replace('.5 + pow(max(s, 0.), 60.) * .05)', '.5 * (1. - uStorm * .8) + pow(max(s, 0.), 60.) * .05)').replace('void main() {', 'void skyMain() {') + '\n' + SKY; m.needsUpdate = true; }
 
 // The top of the fog seen from above: slow white hills that lie against the island, lit from the side.

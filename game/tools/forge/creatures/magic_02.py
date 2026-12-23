@@ -149,7 +149,7 @@ _a = np.radians(74); hd = V(0, np.sin(_a), -np.cos(_a)); hb = V(0, np.cos(_a), n
 K.freeze()
 _c = catmull(np.c_[np.array(ALM[1:5]), np.zeros(4)], 60)[:, :2]
 for t_, l_ in ((.66, .55), (.82, .75), (.97, .95)):  # three long lashes that sweep back from the outer corner
-    q_ = _c[int(t_ * 59)] + np.array([0., .15]); p_ = on_eye(q_[0], q_[1]) + ed * .006 * H; L_ = .062 * l_ * H; K.hard2([p_ - ed * .004 - eu * .01, p_ + (ed * .30 + eu * .40 + ev * .10) * L_, p_ + (ed * .26 + eu * .90 + ev * .22) * L_, p_ + (ed * .10 + eu * 1.35 + ev * .44) * L_], [.0044, .0042, .0028, .0004], 'lash', 'head', n=11, seg=6)
+    q_ = _c[int(t_ * 59)] + np.array([0., .085]); p_ = on_eye(q_[0], q_[1]) + ed * .013 * H; L_ = .062 * l_ * H; K.hard2([p_ - ed * .004 - eu * .01, p_ + (ed * .30 + eu * .40 + ev * .10) * L_, p_ + (ed * .26 + eu * .90 + ev * .22) * L_, p_ + (ed * .10 + eu * 1.35 + ev * .44) * L_], [.0044, .0042, .0028, .0004], 'lash', 'head', n=11, seg=6)
 
 # ------------------------------------------------------------------ softer skin, and tools to walk on it
 @njit(parallel=True, fastmath=True)
@@ -180,10 +180,12 @@ def onskin(pts):
     return o
 nm_ = [q[0] for q in b.bones]; ix = {q: i for i, q in enumerate(nm_)}; pr_ = lambda q, c: ix[q[:-1] + c] if q[-1] in 'LR' and q[:-1] + 'R' in ix else ix[q]
 def softw(v): sd = np.array([[pr_(q, 'L'), pr_(q, 'R')] for q in nm_]); return np.c_[_soft(GUIDE, np.asarray(v, float), len(nm_), sd), np.zeros((len(v), len(b.bones) - len(nm_)), np.float32)]
+def skinw(v):
+    n = [q[0] for q in b.bones]; j = {q: i for i, q in enumerate(n)}; o = lambda q, c: j[q[:-1] + c] if q[-1] in 'LR' and q[:-1] + 'R' in j else j[q]; return forge.skin(K.base, np.asarray(v, float), len(n), np.array([[o(q, 'L'), o(q, 'R')] for q in n]))
 def beamw(v, sl):
     """The stream: it starts with the gate (head) and is then carried by its own bone."""
     t = np.asarray(sl, float).ravel(); t = np.clip(t - 2 * np.floor(t / 2 + 1e-4), 0, 1); k = smooth(.03, .24, t); n = [q[0] for q in b.bones]; W = np.zeros((len(v), len(n)), np.float32); W[:, n.index('head')] = 1 - k; W[:, n.index('veil0')] = k; return W
-def softw_(v, sl): q = list(K.pi)[int(np.floor(np.asarray(sl).ravel()[0] / 2 + 1e-4))]; return softw(v) if q in VEILS + ('ink',) else beamw(v, sl) if q == 'beam' else None
+def softw_(v, sl): q = list(K.pi)[int(np.floor(np.asarray(sl).ravel()[0] / 2 + 1e-4))]; return softw(v) if q in VEILS else skinw(v) if q == 'ink' else beamw(v, sl) if q == 'beam' else None
 K.softw = softw_
 class SoftMesh(kit.Mesh):
     def add(s, v, f, mat, sl=None, w=None): q = K.softw(v, sl) if mat == 8 else None; super().add(v, f, mat, sl, w if q is None else q)
@@ -206,7 +208,7 @@ gate = lambda x, t, z=0.: H0 + np.multiply.outer(np.asarray(t) * GH, hd) + np.mu
 crystal_horn([gate(.036, -.05), *[gate(GP(t), t) for t in np.linspace(0, .985, 16)], gate(-.020, 1.060)], [.036, .0350, .0320, .0290, .0265, .0240, .0195, .0130, .0014], 'horn', 'head', n=60)
 def pane(top, zoff, pal, n=44, m=13, t0=.0, inner=lambda t: -.013 * smooth(1., .84, np.clip(t, 0, 1))):
     """A flat piece of the picture, cut out along its upper edge and seen from both sides. top(x) gives the height, None: fills the arch."""
-    T, X = np.meshgrid(np.linspace(0, 1, n), np.linspace(-1, 1, m), indexing='ij')
+    T, X = np.meshgrid(np.linspace(0, 1, n), np.linspace(-1, 1, m) if top is not None else np.r_[-1., np.linspace(-.955, .955, m - 2), 1.], indexing='ij')
     if top is None: t = t0 + T * (.992 - t0); x = X * np.maximum(GP(t) - inner(t), .0005)
     else: xw = X * .214; tp = top(xw); t = t0 + T * (tp - t0); x = np.clip(xw, -(GP(np.clip(t, 0, 1)) - inner(t)), GP(np.clip(t, 0, 1)) - inner(t))
     for sd in (1, -1):
@@ -394,7 +396,7 @@ for _ in range(3): out_ = (np.roll(out_, 1, 0) + out_ * 2 + np.roll(out_, -1, 0)
 out_ = out_ - grads(K.base, out_) * (field(K.base, out_)[:, None] + .0035); R0_, R1_ = A_ + No * -.035, A_ + No * .060; ball_ = on_eye(R0_[:, 0], R0_[:, 1]) + ed * .0035; edge_ = on_eye(R1_[:, 0], R1_[:, 1]) + ed * (.0095 + .0050 * upl)[:, None]; ts = np.linspace(0, 1, 8); L_ = [ball_, lerp(ball_, edge_, .6) + ed * .0035] + [lerp(edge_, out_, t) + ed * (np.sin(pi * t) ** .8 * (.0085 + .0075 * upl))[:, None] for t in ts]; n_ = len(A_)
 v = np.vstack(L_); f = np.array([q for i in range(len(L_) - 1) for j in range(n_) for q in ([i * n_ + j, (i + 1) * n_ + j, i * n_ + (j + 1) % n_], [i * n_ + (j + 1) % n_, (i + 1) * n_ + j, (i + 1) * n_ + (j + 1) % n_])]); e = v[f[n_ * 10]]; f = f if np.cross(e[1] - e[0], e[2] - e[0]) @ ed > 0 else f[:, ::-1]; K.parts.append(((v, f, np.c_[np.repeat([0., .06, *(.12 + .87 * ts)], n_) * .995 + 2 * K.T('lid'), np.full(len(v), .5)]), 8, 'head', True))
 # a soft round rim on the ears
-EC_, ER_, EF_ = EAR; ET3 = unit3(np.gradient(EC_, axis=0)); ES = unit3(np.cross(ET3, EF_)); k0 = 5; rim_ = lambda sg: EC_[k0:] + (ES * sg * (ER_ * .955)[:, None] + EF_ * (ER_ * .38 * .22)[:, None])[k0:]; C = np.vstack([rim_(1), [EC_[-1] + ET3[-1] * ER_[-1] * .95], rim_(-1)[::-1]]); C = catmull(C[::2] if len(C) % 2 else np.vstack([C[::2], C[-1:]]), 96); tm = np.linspace(-1, 1, 96); tube(C, (.0082 - .0030 * (1 - np.abs(tm))) * smooth(1., .90, np.abs(tm)) + .0008, V(0, 1, 0), 'erim', 'earR', seg=7, mirror=True)
+EC_, ER_, EF_ = EAR; ET3 = unit3(np.gradient(EC_, axis=0)); ES = unit3(np.cross(ET3, EF_)); k0 = 5; rim_ = lambda sg: EC_[k0:] + (ES * sg * (ER_ * .955)[:, None] + EF_ * (ER_ * .38 * .22)[:, None])[k0:]; C = np.vstack([rim_(1), [EC_[-1] + ET3[-1] * ER_[-1] * .95], rim_(-1)[::-1]]); C = catmull(C[::2] if len(C) % 2 else np.vstack([C[::2], C[-1:]]), 96); tm = np.linspace(-1, 1, 96); tube(C, (.0112 - .0036 * (1 - np.abs(tm))) * smooth(1., .90, np.abs(tm)) + .0008, V(0, 1, 0), 'erim', 'earR', seg=7, mirror=True)
 
 # ------------------------------------------------------------------ colour: from jewel to mist, by the distance from the face
 def edge(d, w, s=.0016): return smooth(w + s, w - s, d)
@@ -415,12 +417,13 @@ def m_deep(A, N, q, P): n1, n2 = noise3(P + 3, 9., 3), noise3(P, 70., 1); g = sm
 def m_glint(A, N, q, P): return smooth(.86, .90, noise3(P + 9, 130., 1)) * smooth(.30, .44, far(P)) * smooth(.75, .6, far(P)) * .8, '#c9a2f2', .25
 ear_C, ear_R, ear_F = [catmull(q, 300) if np.ndim(q) > 1 else np.interp(np.linspace(0, 1, 300), np.linspace(0, 1, len(q)), q) for q in EAR]; ear_F = unit3(ear_F); eT = cKDTree(ear_C); eTn = unit3(np.gradient(ear_C, axis=0))
 def earpos(A): d, j = eT.query(A, workers=-1); X = A - ear_C[j]; s = np.cross(eTn[j], ear_F[j]); return j / 299., (X * s).sum(1) / ear_R[j], (X * ear_F[j]).sum(1) / ear_R[j], d / ear_R[j], ear_F[j]
-def m_earin(A, N, q, P): t, u, v, d, F_ = earpos(A); on = (d < 1.3) * smooth(.10, .24, t) * smooth(.86, .76, np.abs(u)) * smooth(-.05, .25, (N * F_).sum(1)); fo = np.exp(-((np.abs(u) - .30) / .07) ** 2) * smooth(.88, .55, t) * smooth(.12, .3, t); return on, mix(ramp(['#4a1f86', '#b45cc0', '#ffb0a8', '#ffe2b4'], np.clip(np.abs(u) * .25 + .85 * t, 0, 1)), hexc('#8a3fae'), fo * .45), .22
+def m_earin(A, N, q, P): t, u, v, d, F_ = earpos(A); on = (d < 1.3) * smooth(.19, .34, t) * smooth(1.02, .90, np.abs(u)) * smooth(-.05, .25, (N * F_).sum(1)); fo = np.exp(-((np.abs(u) - .30) / .07) ** 2) * smooth(.88, .55, t) * smooth(.12, .3, t); return on, mix(ramp(['#4a1f86', '#b45cc0', '#ffb0a8', '#ffe2b4'], np.clip(np.abs(u) * .25 + .85 * t, 0, 1)), hexc('#8a3fae'), fo * .45), .22
 def m_eartip(A, N, q, P): t, u, v, d, F_ = earpos(A); return (d * np.interp(t, np.linspace(0, 1, 300), ear_R) < .09) * smooth(.62, .98, t) * .9, '#e6cdf4', .1
+def m_earedge(A, N, q, P): t, u, v, d, F_ = earpos(A); return (d < 1.4) * smooth(.80, .92, np.abs(u)) * smooth(.20, .32, t), mix(np.broadcast_to(hexc('#9a6bd0'), (len(t), 3)), hexc('#e0c4f2'), smooth(.2, .9, t)), .06
 def dots(pts, r0, r1): pts = onskin(pts); T_ = cKDTree(pts); R_t = np.linspace(r0, r1, len(pts)); return lambda A, N, q, P: ((lambda dj: edge(dj[0], R_t[dj[1]]))(T_.query(A, workers=-1)), INK, .75)
 def arch_(w, y0, y1, n=15): return [(np.degrees(np.arcsin(np.clip(w * x / .12, -1, 1))), lerp(y0, y1, 1 - abs(x) ** 1.7)) for x in np.linspace(0, 1, n)]
 neckL = lambda ts: [K.hit(lerp(NK[0], NK[2], t) + V(0, 0, .0), V(1, .05, z_), .3)[0] for t, z_ in ts]
-MK = [m_body, m_glint, K.m_head('#6a36a4', (0, .02, .30), (.050, .085, .22), .8), K.m_head('#5a2c94', (.075, -.05, .06), (.05, .05, .10), .8), K.m_head('#12061f', (.100, .020, .128), (.092, .060, .09), .5), m_earin, m_eartip,
+MK = [m_body, m_glint, K.m_head('#6a36a4', (0, .02, .30), (.050, .085, .22), .8), K.m_head('#5a2c94', (.075, -.05, .06), (.05, .05, .10), .8), K.m_head('#12061f', (.100, .020, .128), (.092, .060, .09), .5), m_earin, m_earedge, m_eartip,
       K.m_head('#8f62cc', (0, -.030, .435), (.060, .060, .085), .62), brush('#12051f', [K.hit(h(0, y, z), V(1, -.10, k_), .25)[0] for y, z, k_ in ((-.066, .430, .9), (-.069, .400, .35), (-.073, .350, .05), (-.076, .300, .0), (-.072, .250, .0), (-.064, .215, .0))], .0026, (.8, 1., 1., .9, .6, .2), dry=0.)]
 K.coat('#2a1050', '#2a1050', '#45207a', 'slick', .05, .5, bellyw=.50, marks=MK, nose=None, mouthc='#12061f', tone=.10, gap=.10, rough=.36)
 base_hard = K._hard
@@ -434,9 +437,9 @@ def hard(k, P, sv, N, ed_):
         z = i == K.pi[nm]
         if z.any():
             tt, xx = t[z], x[z]; Pz = P[z]; f_ = np.clip(far(Pz) * 1.10 + .07, 0, 1) if nm == 'fog' else np.clip(.22 + .84 * np.clip(CRT.query(Pz, workers=-1)[0] / .74, 0, 1) ** .85, 0, 1); n1 = noise3(Pz * V(1, 1, .6), 9., 3) - .5; face = np.abs(xx * 2 - 1); c[z] = ramp(BODY, np.clip(f_ + .07 * n1, 0, 1)); warm = smooth(.55, .95, f_) * smooth(.45, .75, noise3(Pz + 5, 3.2, 2)); c[z] = mix(c[z], hexc('#ffcfc6'), warm * .45)
-            c[z] = c[z] * (.90 + .14 * np.clip(N[z][:, 1] * .5 + .5, 0, 1))[:, None]; ink = smooth(.085, .045, np.minimum(xx, 1 - xx)) * smooth(.04, .14, tt) * smooth(.99, .90, tt); e[z] = c[z] * (.05 + .24 * smooth(.35, 1., f_))[:, None]; c[z] = mix(c[z], hexc('#ffcf84'), ink); e[z] = mix(e[z], hexc('#ffc873') * .75, ink)
+            c[z] = c[z] * (.90 + .14 * np.clip(N[z][:, 1] * .5 + .5, 0, 1))[:, None]; ink = smooth(.085, .045, np.minimum(xx, 1 - xx)) * smooth(.04, .14, tt) * smooth(.99, .90, tt) * (nm == 'fog'); e[z] = c[z] * (.05 + .24 * smooth(.35, 1., f_))[:, None]; c[z] = mix(c[z], hexc('#ffcf84'), ink); e[z] = mix(e[z], hexc('#ffc873') * .75, ink)
     z = i == K.pi['horn']
-    if z.any(): f_ = np.floor(x[z] * 5.999); g = V(.78, 1.12, .90, 1.18, .84, 1.04)[f_.astype(int)]; fr = x[z] * 6 - f_; ed2 = smooth(.10, .02, np.minimum(fr, 1 - fr)); c[z] = c[z] * g[:, None]; c[z] = mix(c[z], hexc('#ffd9c0'), ed2 * .60 * smooth(.05, .25, t[z])); e[z] = c[z] * (.08 * smooth(.2, .6, t[z]) + .90 * smooth(.72, 1., t[z]))[:, None] + hexc('#ff9f9a') * (.16 * smooth(.02, .2, t[z]) * smooth(.95, .6, t[z]) * (N[z][:, 0] * np.sign(P[z][:, 0]) < -.2))[:, None]
+    if z.any(): f_ = np.floor(x[z] * 5.999); g = V(.78, 1.12, .90, 1.18, .84, 1.04)[f_.astype(int)]; fr = x[z] * 6 - f_; ed2 = smooth(.10, .02, np.minimum(fr, 1 - fr)); c[z] = c[z] * g[:, None]; c[z] = mix(c[z], hexc('#ffd9c0'), ed2 * .60 * smooth(.05, .25, t[z])); e[z] = c[z] * (.08 * smooth(.2, .6, t[z]) + .90 * smooth(.72, 1., t[z]))[:, None] + hexc('#ff9f9a') * (.16 * smooth(.02, .2, t[z]) * smooth(.95, .6, t[z]) * smooth(.05, -.75, N[z][:, 0] * np.sign(P[z][:, 0])))[:, None]
     z = (i == K.pi['sky']) | (i == K.pi['hill'])
     if z.any():
         v_ = ((P[z] - H0) @ hd) / GH; u_ = P[z][:, 0]; S = ramp(['#ffe7a8', '#ffc48e', '#fb8fa6', '#d765b8', '#8a4fd0', '#4a2fa8', '#2a1c78'], np.clip((v_ - .20) / .74, 0, 1)); sun = np.hypot(u_ + .030, (v_ - .405) * GH); S = mix(S, hexc('#fff0c0'), .80 * smooth(.150, .035, sun)); S = mix(S, hexc('#fffbe8'), smooth(.0400, .0380, sun))
@@ -458,5 +461,5 @@ base_skin = K._skin
 def skin(P, N): N = N * np.c_[np.where(P[:, 0] < 0, -1., 1.), np.ones((len(P), 2))]; c, hm, r, e = base_skin(P, N); d = G0 - P; l_ = np.linalg.norm(d, axis=1); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; up = smooth(.055, .13, np.linalg.norm(A - h(*EA), axis=1)) * np.clip((N * d).sum(1) / l_ * .8 + .25, 0, 1) * np.exp(-np.clip(l_ - .22, 0, None) / .20); dn = np.clip(-N[:, 1] * .8 + .15, 0, 1) * smooth(1.0, .35, P[:, 1]); return c, hm, r, np.clip(e + hexc('#ff9d86') * (up * .26)[:, None] + hexc('#ffa860') * (dn * .16)[:, None], 0, 1)
 K._skin = skin; K.shade = (.50, .40, .70)
 from wonder import wonder
-wonder(K, sky='land', window=['sky'], colors=['#3a2490', '#ff86c0', '#fff0c4'], heart=tuple(float(q) for q in G0), ends=[('fog', .40, 1.08), ('mane', .52, 1.05), ('beam', -.10, 1.9)], into='mist', power=tuple(float(q) for q in gate(0., .40, .05)), reach=.24, flow=[('fog', .30), 'mane', ('beam', .10)], trace='light')
+wonder(K, sky='land', window=['sky'], colors=['#3a2490', '#ff86c0', '#fff0c4'], heart=tuple(float(q) for q in G0), ends=[('fog', .40, 1.08), ('mane', .70, 1.05), ('beam', -.10, 1.9)], into='mist', power=tuple(float(q) for q in gate(0., .40, .05)), reach=.24, flow=[('fog', .30), 'mane', ('beam', .10)], trace='light')
 if __name__ == '__main__': K.save(tris=38000)

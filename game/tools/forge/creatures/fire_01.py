@@ -93,10 +93,8 @@ for f in F[1:2]: C = catmull(f, 40); thorn(C[14], (-.35, .93, .1) if f is F[0] e
 for q, L_ in enumerate((.62, .50, .38)): K.flame(E_ + V(-.01, .00, -.02 - q * .03), (-.30 + q * .22, .55 - q * .30, -.75), L_, .075, 'wbR', curl=(0, .5, 0))
 el = [E_, V(1.02, 1.62, -.44), V(1.10, 1.22, -.86), V(1.04, .92, -1.12)]; fl = [A_ + V(.02, -.02, -.05), V(.24, 1.30, -.12), V(.22, 1.20, -.46), V(.16, 1.14, -.78)]
 K.sheet(F + [el, fl], ['wcR'] * 4 + ['wbR', 'chest'], .05, .20, 0, 26, 9, (0, 0, -1), .985)
-# ---- his power. The fire gathers in the throat: it lies on the back of the tongue and is hidden as soon as he shuts his mouth
+# ---- his power. The fire gathers in the throat: see mouth_fire below
 def blob(c, r, sq, kind, bone, mirror=False, n=9, m=14): a, q = np.linspace(-np.pi / 2, np.pi / 2, n), np.arange(m) / m * 2 * np.pi; v = np.stack([np.outer(np.cos(a), np.cos(q)), np.outer(np.sin(a), np.ones(m)), np.outer(np.cos(a), np.sin(q))], 2).reshape(-1, 3); f = np.array([x for i in range(n - 1) for j in range(m) for k in [(j + 1) % m] for x in ([i * m + j, (i + 1) * m + j, i * m + k], [i * m + k, (i + 1) * m + j, (i + 1) * m + k])]); K.parts.append(((v * V(*sq) * r + c, f, np.clip(.30 - .30 * v[:, 2], 0, 1)), kind, bone, mirror))
-blob(h(0, -.070, .200), .056 * H, (.85, .72, 1.25), 7, 'jaw')
-for x, y, z, d, L_, w in ((0, -.080, .235, (0, .10, 1), .30, .030), (.022, -.078, .220, (.10, .16, 1), .26, .026), (.034, -.080, .190, (.16, .06, 1), .22, .022), (.010, -.066, .215, (.02, .24, 1), .20, .022)): K.flame(h(x, y, z), d, L_ * H, w * H, 'jaw', curl=(0, .22, 0), mirror=x > 0, mat=7)
 HN = [[(.080, .070, .00), (.130, .215, -.14), (.225, .345, -.38), (.275, .560, -.66), (.225, .860, -.86), (.150, 1.08, -.92)], [(.115, .030, -.05), (.245, .090, -.20), (.385, .130, -.42), (.450, .270, -.66), (.430, .420, -.78)]]
 for pts, r_, js in ((HN[0], .046, (9, 15, 21, 27, 33, 39, 45, 51)), (HN[1], .034, (14, 23, 32, 41, 50))):      # thin flames that run up the back of the horns
     C = catmull([h(*q) for q in pts], 60)
@@ -134,7 +132,6 @@ def skin_paint(P, N):
     lp = np.exp(-(np.linalg.norm((P - V(0, 1.80, 1.12)) / V(.30, .42, .36), axis=1)) ** 2) * smooth(-.1, .7, N[:, 2]) * (P[:, 1] < 2.02) * (P[:, 1] < K.my(P) - .02); jl = smooth(.42, .10, np.linalg.norm(np.c_[x, y, z] - V(0, -.11, .26), axis=1)) * smooth(-.02, -.06, dy) * smooth(.1, .8, N[:, 1] + .4) * hd; em = em + (c * .6 + .10 * X('#ff9a3c')) * X('#ffb060') * (np.maximum(lp * .75, jl * .60))[:, None]
     return c, hm, np.where(bl > .5, .56, .66), em
 def hard_paint(k, P, s, N, ed):      # the library paints the kinds 1 to 9 only
-    if k == 7: t = np.clip(s + .16 * (noise3(P, 30., 2) - .5), 0, 1); g = mix(X('#fff6d8'), X('#ffd27a'), smooth(.05, .30, t)); g = mix(g, X('#ff9526'), smooth(.28, .62, t)); g = mix(g, X('#ff4a0c'), smooth(.65, 1., t)); return g, s * 0, s * 0 + .7, g * lerp(1.15, .80, t)[:, None]
     if k == 4: g = mix(X('#ff9c2a'), X('#ff4a0c'), smooth(0, .6, s)); return g, s * 0, s * 0 + .7, g * .9
     if k == 8:
         _, i, e = cracks(P * V(1, 0, 1), .26, 4, .6); n1, n2 = noise3(P, 6., 3) - .5, noise3(P, 40., 3) - .5; c = mix(X('#120b0e'), X('#43323a'), np.clip(.42 + .55 * (i - .5) + .5 * n1 + .5 * n2, 0, 1)); h_ = smooth(1.02, .40, s + .35 * n1); w_ = lerp(.008, .044, h_); hot = smooth(w_, w_ * .3, e) * smooth(.02, .2, h_); ha = smooth(w_ * 4.5, w_, e) * h_; hc_ = mix(X('#8a1a06'), X('#ff5410'), smooth(0, .5, h_)); hc_ = mix(hc_, X('#ffb040'), smooth(.5, 1., h_)); c = mix(mix(c, X('#7a1c08'), ha * .8), hc_, hot); return c, -.009 * smooth(.09, .0, e) + .004 * n2, s * 0 + .8, ORG * (ha * .30)[:, None] + hc_ * (hot * .95)[:, None]
@@ -165,7 +162,26 @@ def ground_card(bn, bi, one, S=640, m=9):
     """The ground cracks and glows under him. A flat card with a soft edge, so it lies in the floor instead of on it. Picture only: the game hides the bone."""
     x, z = np.meshgrid(np.linspace(-1, 1, S), np.linspace(-1, 1, S)); P = np.stack([GC[0] + x * GR, 0 * x, GC[2] + z * GR], -1).reshape(-1, 3); r = np.hypot(x, z).ravel(); n = noise3(P, 3.0, 4) - .5; c, _, _, e = hard_paint(8, P, np.clip(r * 1.05, 0, 1), P, None); a = smooth(.96, .40, r + .55 * n) * .94; g = np.linspace(-1, 1, m); gx, gz = np.meshgrid(g, g); v = np.stack([GC[0] + gx * GR, 0 * gx + .004, GC[2] + gz * GR], -1).reshape(-1, 3)
     f = np.array([t for i in range(m - 1) for j in range(m - 1) for o in [i * m + j] for t in ([o, o + m, o + 1], [o + 1, o + m, o + m + 1])]); uv = np.stack([(gx + 1) / 2, (gz + 1) / 2], -1).reshape(-1, 2); q = lambda z_: (np.clip(z_, 0, 1).reshape(S, S, -1) * 255 + .5).astype(np.uint8); return dict(name='steam_ground', v=v, n=np.tile(V(0, 1, 0), (len(v), 1)), uv=uv, f=f, w=one(len(v), 'perch'), color=Image.fromarray(q(np.c_[srgb(c), a]), 'RGBA'), emit=Image.fromarray(q(srgb(e * a[:, None]))), rough=.9, double=False)
-K.extra = [ground_card]; _wg = kit_.write_glb
+def mouth_fire(bn, bi, one, S=512):
+    """Clear tongues of fire. Their roots sit on the tongue, their tips follow the upper jaw: they rise when the mouth opens and lie flat between the teeth when it is shut."""
+    R_ = np.random.default_rng(12); jo = V(*[q[2] for q in b.bones if q[0] == 'jaw'][0]); Rj = rot(np.degrees(.36)); jaw = lambda q: jo + Rj @ (q - jo); hw = lambda q: (q - K.hc) / H; Vv, Ff, Uu, Ww, k = [], [], [], [], 0
+    T = [((sg * x0, -.092, z0), [(sg * .062, -.150, .360), (sg * x1, -.120, z1), (sg * (x1 + .012), y2, z1 + dz), (sg * (x1 + .006 + dx), y3, z1 + dz * .4)], w_) for sg in (1, -1) for x0, z0, x1, z1, dz, dx, y2, y3, w_ in ((.022, .235, .100, .455, .020, .010, -.030, .075, .036), (.030, .260, .118, .395, -.005, .030, -.020, .050, .030), (.018, .300, .084, .520, .030, -.010, -.050, .040, .026), (.030, .210, .128, .335, -.020, .030, -.050, .006, .022))]
+    T += [((x0, -.090, z0), [(x0 * 1.4, -.170, z0 + .13), (x1, -.165, z1), (x1 * 1.25, y2, z1 + .055), (x1 * 1.3 + dx, y3, z1 + .050)], w_) for x0, z0, x1, z1, y2, y3, dx, w_ in ((.0, .200, .010, .500, -.110, -.020, .012, .044), (.020, .230, .040, .470, -.120, -.045, .010, .036), (-.020, .230, -.044, .480, -.115, -.030, -.012, .036), (.010, .270, .022, .540, -.140, -.075, -.004, .028), (-.012, .180, -.020, .430, -.130, -.070, .0, .044))]
+    for r0, pts, w_ in T:
+        q0 = jaw(h(*r0)); C = catmull([q0] + [h(*(np.array(q) + R_.normal(0, .004, 3))) for q in pts], 16); n = len(C); u = np.linspace(0, 1, n); tg = np.gradient(C, axis=0); tg /= np.linalg.norm(tg, axis=1)[:, None]; col = R_.integers(4); fl = R_.integers(2)
+        for ref in (V(1, 0, 0), V(.35, .2, 1)):
+            sd = ref - tg * (tg @ ref)[:, None]; sd /= np.linalg.norm(sd, axis=1)[:, None] + 1e-9; wj = 1 - smooth(.10, .72, u); o = 3
+            for e in range(o):
+                P_ = C + sd * ((e / (o - 1)) * 2 - 1) * w_ * H * 1.15
+                for a in range(n): M = wj[a] * np.c_[Rj, jo - Rj @ jo] + (1 - wj[a]) * np.c_[np.eye(3), np.zeros(3)]; Vv.append(np.linalg.solve(M[:, :3], P_[a] - M[:, 3]))
+                x = (e / (o - 1)); x = 1 - x if fl else x; Uu.append(np.c_[np.full(n, (col + .02 + .96 * x) / 4), .003 + .994 * u]); Ww.append(one(n, 'jaw') * wj[:, None] + one(n, 'head') * (1 - wj)[:, None])
+            Ff += [t for e in range(o - 1) for a in range(n - 1) for c in [k + e * n + a] for t in ([c, c + n, c + 1], [c + 1, c + n, c + n + 1])]; k += o * n
+    v, f = np.array(Vv), np.array(Ff); y, x = np.mgrid[0:S, 0:S * 4 // 4] / S; ci = np.floor(x * 4).astype(int); x = (x * 4 - ci) * 2 - 1; y = (np.mgrid[0:S, 0:S][0] + .5) / S; ph = np.array([.3, 2.1, 4.0, 5.2])[ci]; fq = np.array([1.1, 1.5, 1.3, .9])[ci]
+    n1 = noise3(np.stack([x * 1.6 + ci * 7, y * 2.2, 0 * x], -1).reshape(-1, 3), 2.2, 3).reshape(S, S) - .5; n2 = noise3(np.stack([x * 4 + ci * 5, y * 1.6, 0 * x + 3], -1).reshape(-1, 3), 3.0, 3).reshape(S, S) - .5
+    c0 = .30 * np.sin(y * 6.283 * fq + ph) * y + .22 * n1; w0 = 1.02 * np.clip(y, 0, 1) ** .30 * np.clip(1 - y, 0, 1) ** .85 * .80 + .004; d = np.abs(x - c0) / w0; w2 = .52 * smooth(.25, .40, y) * np.clip((.78 - y) / .4, 0, 1) ** .8 + .003; d2 = np.abs(x - c0 - (.34 + .45 * (y - .3)) * np.where(ci % 2 == 0, 1, -1)) / w2; d = np.minimum(d, d2) + .55 * n2 * smooth(.05, .5, y)
+    heat = np.clip(1 - d, 0, 1) * (1 - .55 * y) + .30 * smooth(.30, .0, y); c = ramp(['#a81402', '#ee3a04', '#ff6e08', '#ffa018', '#ffd04a', '#fff0b0'], np.clip(heat * 1.05, 0, 1).ravel()).reshape(S, S, 3); a = smooth(1.02, .38, d) * smooth(.0, .07, y) * smooth(1., .80, y) * smooth(1., .90, np.abs(x)) * lerp(.96, .72, y); q = lambda z_: (np.clip(z_, 0, 1) * 255 + .5).astype(np.uint8)
+    return dict(name='steam_fire', v=v, n=kit_.normals(v, f), uv=np.vstack(Uu), f=f, w=np.vstack(Ww), color=Image.fromarray(np.dstack([q(srgb(c * .5)), q(a)]), 'RGBA'), emit=Image.fromarray(q(srgb(c))), rough=.9, double=True)
+K.extra = [ground_card, mouth_fire]; _wg = kit_.write_glb
 def write_glb(path, bones, parts, *a, **k):
     bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + [g(bn, bi, one) for g in K.extra], *a, **k); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
     for m in j['materials']:

@@ -4,8 +4,8 @@ same sand; this animal grew it. Calm, exact, a little vain about its work; it ho
 From nature: carapace with a notch between two brow lobes, one main pair of eyes and three small ones at each side, two little pincers for a mouth, seven back plates, eight legs
 in four matching pairs, keels on the tail that end in a tooth, a crusher and a cutter for claws.
 Its ring: the tail curls round until the sting nearly meets its own beginning.
-Motif: the drop. Big in the flasks, medium in the crusher and the marks on the plates, small in the eyes and at the sting. Colour 60 ink violet, 30 purple, 10 venom green (all that glows).
-Power: the flasks of the tail, where the venom boils and breathes, and the sting, from which it falls in glowing drops that hiss on the ground."""
+Motif: the drop. Big in the flasks, medium in the crusher and the marks on the plates, small in the eyes and at the sting. Colour 75 black violet with an oily shimmer in the hollows, 10 worn edges, 15 venom green (all that glows).
+Power: the flasks of the tail, where the venom boils and breathes. From there it runs under the plates of the back, past small windows, into both claws and hangs between their points as a thread; where it falls, the ground boils and toadstools shoot up."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import kit, struct
 from plans import *
@@ -21,11 +21,11 @@ e, c = K._e, K._c
 e('head', (0, -.03, .02), (.40, .17, .30), .06); e('head', (.17, -.030, .20), (.205, .128, .135), .06); e('head', (0, -.025, .250), (.080, .100, .105), .05); e('head', (.225, .055, .10), (.135, .078, .145), .05); e('head', (.30, -.10, .13), (.13, .10, .14), .05)
 c('jaw', (.085, -.115, .26), (.078, -.150, .385), .088, .070, .02); e('jaw', (.078, -.158, .395), (.064, .060, .060), .02)
 EYES['glass'] = [(-1.12, -.30), (-.60, .0), (.0, .17), (.62, .24), (1.24, .34), (.98, .02), (.46, -.27), (-.15, -.40), (-.74, -.42)]
-K.look('glass', at=(.205, .006, .33), look=(.46, .06, .88), size=.118, top='#5fae00', low='#f2ff5c', glow=.75, slit=.21, tall=.84, tilt=7, lid=0, iris=(.02, -.09, .56), pupil='#120a1c', lash='#0e0818')
+K.look('glass', at=(.205, .006, .33), look=(.46, .06, .88), size=.118, top='#2f6e08', low='#cdee3c', glow=.40, slit=.21, tall=.84, tilt=7, lid=0, iris=(.02, -.09, .56), pupil='#120a1c', lash='#0e0818')
 # ------------------------------------------------------------------ eight legs: four pairs, one gesture, opened like a fan
 LEGS = [[(.21, .235, .30), (.42, .385, .395), (.585, .420, .470), (.715, .165, .580), (.755, .012, .640)], [(.23, .235, .17), (.470, .400, .200), (.660, .435, .225), (.815, .170, .270), (.865, .012, .300)],
         [(.23, .235, .04), (.475, .400, -.040), (.670, .435, -.100), (.830, .170, -.185), (.885, .012, -.230)], [(.21, .235, -.09), (.445, .390, -.260), (.625, .425, -.400), (.775, .165, -.575), (.830, .012, -.660)]]
-LR = [(.050, .061, .046), (.038, .050, .040), (.029, .036, .026), (.0175, .0165, .0085)]  # thin start, swelling, joint
+LR = [(.060, .076, .058), (.050, .068, .052), (.040, .050, .036), (.026, .024, .0115)]  # thin start, swelling, joint
 for i, l in enumerate(LEGS):
     P = [V(*q) for q in l]; par = 'chest'
     for j in range(4):
@@ -37,9 +37,10 @@ AR = [V(.16, .235, .47), V(.445, .350, .620), V(.545, .370, .880)]; K.pair('fa',
 K.b.cap('faR', AR[0], lerp(AR[0], AR[1], .5), .055, .068, .05); K.b.cap('faR', lerp(AR[0], AR[1], .5), AR[1], .068, .050, .03); m = lerp(AR[1], AR[2], .48) + V(.012, .012, 0); K.b.cap('fbR', AR[1], m, .046, .074, .014); K.b.cap('fbR', m, AR[2], .074, .044, .03); K.b.ell('fbR', AR[2], V(.047, .047, .047), .012)
 K.freeze()
 # ------------------------------------------------------------------ colours of the added parts (the real pictures are painted further down)
-for n_, col, k_ in (('plate', '#241a3c', {}), ('carap', '#241a3c', {}), ('chela', '#241a3c', {}), ('venom', '#8ef01f', {}), ('rib', ['#2b1c48', '#4a2a7c', '#8a4fd6'], dict(rough=.42)), ('cuff', ['#1c142e', '#3a2464', '#6d3bb4'], dict(rough=.42)), ('cord', ['#c07cff', '#e2c2ff'], dict(glow=.15)),
-                    ('bub', ['#b9f54a', '#f0ffc4', '#ffffff'], dict(glow=.55, rough=.2)), ('tooth', ['#7b4ab4', '#d9c4f4', '#ffffff'], dict(rough=.35)), ('sting', ['#2b1c48', '#4a2a7c', '#7a3fd0', '#b6f04a', '#efffb0'], dict(rough=.25, glow=(0, .25))), ('drop', ['#7fdc14', '#d2ff4a', '#f6ffc4'], dict(glow=.6, rough=.15)), ('claw', ['#4a2a7c', '#1c142e', '#120c1e'], dict(rough=.35)), ('eyelet', ['#2b4a06', '#a9f02a', '#f4ffc0'], dict(glow=.45, rough=.15))): K.pal(n_, col, **k_)
+for n_, col, k_ in (('plate', '#241a3c', {}), ('carap', '#241a3c', {}), ('chela', '#241a3c', {}), ('venom', '#8ef01f', {}), ('rib', ['#161022', '#33214f', '#6d5596'], dict(rough=.8)), ('cuff', ['#120d1e', '#2c1d48', '#5c4684'], dict(rough=.8)), ('lame', '#241a3c', {}), ('browp', '#241a3c', {}), ('bristle', ['#1a1226', '#6a5488', '#c9b6e6'], dict(rough=.8)), ('cord', ['#c07cff', '#e2c2ff'], dict(glow=.15)),
+                    ('bub', ['#b9f54a', '#f0ffc4', '#ffffff'], dict(glow=.55, rough=.2)), ('tooth', ['#3f5418', '#a9a47e', '#ece4c8'], dict(rough=.62)), ('sting', ['#161022', '#2c1d48', '#54387e', '#9ad83c', '#efffb0'], dict(rough=.6, glow=(0, .25))), ('drop', ['#7fdc14', '#d2ff4a', '#f6ffc4'], dict(glow=.6, rough=.15)), ('claw', ['#33214f', '#171022', '#0c0814'], dict(rough=.62)), ('eyelet', '#0a0812', {})): K.pal(n_, col, **k_)
 # ------------------------------------------------------------------ armour: one surface S(a, t), a = side to side, t = front to rear, given a round rim
+jag = lambda a, k: .0052 * np.sin(a * 17 + 2.1 * k) + .0040 * np.sin(a * 41 + 1.3 * k) + .0060 * np.clip(np.sin(a * 11.3 + 4.7 * k) - .72, 0, 1) * 3  # chips in an old edge
 def shellplate(S, th, pal, bone, na=31, nt=11, t0=0.):
     a = np.sin(np.linspace(-1, 1, na) * PI / 2 * .985); t = t0 + (1 - t0) * np.sin(np.linspace(0, 1, nt) * PI / 2) ** 1.0; A_, T_ = np.meshgrid(a, t, indexing='ij'); X = S(A_, T_); e_ = 1e-3; du = S(np.clip(A_ + e_, -1, 1), T_) - S(np.clip(A_ - e_, -1, 1), T_); dv = S(A_, np.clip(T_ + e_, 0, 1)) - S(A_, np.clip(T_ - e_, 0, 1)); N_ = unit3(np.cross(dv, du)); N_ = N_ * np.sign((N_ @ V(0, 1, .0)).sum()); w = th * np.sqrt(np.clip(1 - np.abs(A_) ** 14, 0, 1)) * np.sqrt(np.clip(1 - T_ ** 20, 0, 1)); w[[0, -1]] = 0; w[:, -1] = 0
     v = np.concatenate([(X + N_ * w[..., None]).reshape(-1, 3), (X - N_ * w[..., None]).reshape(-1, 3)]); n0 = na * nt; f = []
@@ -53,37 +54,51 @@ def arch(a, z, up=0.):
 TZ = [.245, .150, .045, -.065, -.175, -.280, -.375, -.470, -.565]  # seven back plates (and one short last one), each slides under the one before
 for i in range(8):
     z0, z1 = TZ[i] + .045, TZ[i + 1]
-    def S(a, t, z0=z0, z1=z1, i=i): edge = -.020 * (1 - a * a) - .040 * np.exp(-((np.abs(a) - .90) / .085) ** 2) * (1 - .06 * i); z = z0 + (z1 - z0) * t + edge * t ** 3; return arch(a, z, -.010 + .030 * t ** 1.5)
-    shellplate(S, .0085, 'plate', 'chest' if i < 1 else 'spine' if i < 4 else 'hips')
+    def S(a, t, z0=z0, z1=z1, i=i): edge = -.020 * (1 - a * a) - .040 * np.exp(-((np.abs(a) - .90) / .085) ** 2) * (1 - .06 * i); z = z0 + (z1 - z0) * t + edge * t ** 3 + jag(a, i) * t ** 6; return arch(a, z, -.010 + .046 * t ** 1.5)
+    shellplate(S, .0100, 'plate', 'chest' if i < 1 else 'spine' if i < 4 else 'hips', na=41, nt=10)
 # the carapace: vault over the head, two brow lobes with the notch between them, front edge bent down like the peak of a cap
 def carap(a, t):
     aa = np.abs(a); zf = .700 - .060 * np.exp(-(a / .10) ** 2) - .120 * aa ** 2.6; z = zf + (.215 - zf) * t - .035 * np.exp(-((aa - .90) / .09) ** 2) * t ** 4; fr = smooth(.36, 0., t); p = arch(a * (1 - .34 * smooth(.80, .02, t)), np.minimum(z, .56), -.004 + .022 * t ** 2); p[..., 2] = z
     lobe = np.exp(-((aa - .43) / .22) ** 2); p[..., 1] += fr * (.038 * lobe - .040 * np.exp(-(a / .13) ** 2) - .012) - .050 * smooth(.16, 0., t) ** 1.6; return p
-shellplate(carap, .011, 'carap', 'head', na=49, nt=26)
+shellplate(carap, .011, 'carap', 'head', na=49, nt=22)
+# the brow: three worn plates on each side that lie over each other like roof tiles, the inner one on top
+for k, (a0, a1, t1, up_) in enumerate(((.560, .900, .36, .004), (.300, .660, .44, .012), (.075, .400, .36, .020))):
+    for sd in (1, -1):
+        def T3(a, t, a0=a0, a1=a1, t1=t1, up_=up_, sd=sd, k=k): m_ = (a0 + a1) / 2 - .10 * (a1 - a0) * t; w_ = (a1 - a0) / 2 * (1 - .62 * t ** 2.4) * (1 - .10 * (1 - t) ** 6); A_ = m_ + a * w_; q = carap(sd * A_, np.clip(t * t1 * (1 + 1.6 * jag(a * 1.3, k + 3)), 0, 1)); o = q - V(sd * .16, .325, .43); return q + unit3(o.reshape(-1, 3)).reshape(o.shape) * (up_ + .006 + .007 * t * (1 - np.abs(a) ** 3))[..., None]
+        shellplate(T3, .0062, 'browp', 'head', na=15, nt=12)
 # ------------------------------------------------------------------ small eyes, a row of three at each side, and the two little pincers of the mouth
-for q, r_ in (((.40, .000, .270), .0155), ((.425, -.050, .235), .0125), ((.435, -.092, .195), .0098)): p, n = K.hit(h(0, q[1], q[2] - .12), V(q[0], .0, .12), .4); K.ball(p + n * r_ * .25, r_, 'eyelet', 'head')
-for q, w_ in (([(.100, -.150, .420), (.112, -.190, .452), (.094, -.232, .462), (.060, -.252, .450)], (.036, .032, .020, .002)), ([(.050, -.155, .425), (.044, -.186, .450), (.034, -.212, .452), (.022, -.224, .440)], (.026, .021, .013, .002))): K.hard2([h(*z) for z in q], np.array(w_) * H, 'claw', 'jaw', n=18, seg=12)
+EYL = []
+for q, r_ in (((.40, .000, .270), .0165), ((.425, -.050, .235), .0125), ((.435, -.092, .195), .0098)): p, n = K.hit(h(0, q[1], q[2] - .12), V(q[0], .0, .12), .4); K.ball(p + n * r_ * .30, r_, 'eyelet', 'head'); EYL.append((p + n * r_ * .30, n, r_)); K.ringof(p + n * r_ * .34, r_ * 1.16, r_ * .36, 'cuff', 'head', axis=tuple(n), mirror=True, n=16)
+for q, w_ in (([(.100, -.150, .420), (.112, -.190, .452), (.094, -.232, .462), (.060, -.252, .450)], (.036, .032, .020, .002)), ([(.050, -.155, .425), (.044, -.186, .450), (.034, -.212, .452), (.022, -.224, .440)], (.026, .021, .013, .002))): K.hard2([h(*z) for z in q], np.array(w_) * H, 'claw', 'jaw', n=16, seg=10); r_ = (.0088, .0062)[w_[0] < .03]; q_ = h(*q[-1]); K.hard2([q_ + V(0, .004, 0), q_ - V(0, r_ * .4, 0), q_ - V(0, r_ * 1.4, 0), q_ - V(0, r_ * 2.3, 0), q_ - V(0, r_ * 2.9, 0), q_ - V(0, r_ * 3.2, 0)], [.0012, r_ * .30, r_ * .66, r_, r_ * .72, r_ * .06], 'drop', 'jaw', n=12, seg=9)
+for x0, y0, z0, r1 in ((.080, -.118, .330, 6), (.078, -.150, .390, 9)):
+    for a in np.linspace(-1.9, 1.9, r1): p, n = K.hit(h(x0, y0, z0), V(np.sin(a), -np.cos(a) * .9 + .25, .42), .2); L_ = .030 * (1 + .35 * np.sin(a * 5 + z0 * 40)); K.hard2([p - n * .004, p + n * L_ * .5 + V(0, -.002, .003), p + n * L_ + V(0, -.012, .010)], [.0021, .0014, .0003], 'bristle', 'jaw', n=5, seg=4)
 # ------------------------------------------------------------------ the claws: each is its own little sculpture in its own space (x: across the pincer, y: thickness, z: forward)
 CL = {}
 def chela(prims, o, R, bone, name, res=.0052, tris=7000):
     from skimage.measure import marching_cubes
     q = kit.Body(); prims(q); A2 = q.arrays(); lo, hi = V(-.20, -.13, -.06), V(.20, .13, .66); n = np.ceil((hi - lo) / res).astype(int); g = np.stack(np.meshgrid(*[lo[i] + np.arange(n[i]) * res for i in range(3)], indexing='ij'), -1).reshape(-1, 3); d = field(A2, g + V(1, 0, 0)).reshape(n); v, f, _, _ = marching_cubes(d, 0.); v = v * res + lo; f = f[:, ::-1]; v, f = kit.fs.simplify(v.astype(np.float32), f.astype(np.int32), target_count=tris, agg=2); v = v.astype(float); vol = np.einsum('ij,ij->i', v[f[:, 0]], np.cross(v[f[:, 1]], v[f[:, 2]])).sum(); f = f if vol > 0 else f[:, ::-1]
-    CL[name] = (V(*o), R); K.parts.append(((V(*o) + v @ R.T * CS, f, np.c_[np.full(len(v), .5) + 2 * K.T('chela'), np.full(len(v), dict(crP=0., crF=.1, cuP=.2, cuF=.3)[name])]), 8, bone, False))
+    CL[name] = (V(*o), R, A2); K.parts.append(((V(*o) + v @ R.T * CS, f, np.c_[np.full(len(v), .5) + 2 * K.T('chela'), np.full(len(v), dict(crP=0., crF=.1, cuP=.2, cuF=.3)[name])]), 8, bone, False))
 CS = 1.32
 def frame(d, x): d = unit(V(*d)); x = unit(V(*x) - d * np.dot(V(*x), d)); return np.stack([x, np.cross(d, x), d], 1)
 def fing(q, pts, rr, flat, k=.02, m=26):
     C = catmull([V(*p) + V(1, 0, 0) for p in pts], m); R_ = np.interp(np.linspace(0, 1, m), np.linspace(0, 1, len(rr)), rr)
     for i in range(m - 1): q.slab('x', C[i], C[i + 1], R_[i], R_[i + 1], V(0, 1, 0), flat, k if i < 3 else .0015)
 CRF, CRM = [(-.050, 0, .19), (-.098, 0, .285), (-.092, 0, .375), (-.020, 0, .452)], [(.058, 0, .185), (.112, 0, .275), (.104, 0, .365), (.030, 0, .440)]; CUF, CUM = [(-.030, 0, .16), (-.075, 0, .285), (-.078, 0, .420), (-.010, 0, .560)], [(.034, 0, .155), (.090, 0, .275), (.096, 0, .405), (.034, 0, .540)]
-def cr_palm(q): q.ell('x', V(1.0, 0, .125), V(.118, .088, .135), .04); q.ell('x', V(.955, 0, .160), V(.078, .070, .105), .05); q.cap('x', V(1, 0, -.012), V(1, 0, .05), .040, .055, .04); fing(q, CRF, (.056, .046, .036, .005), .92, .045)
-def cr_fin(q): fing(q, CRM, (.044, .042, .032, .005), .92)
-def cu_palm(q): q.ell('x', V(1.0, 0, .100), V(.066, .056, .120), .04); q.cap('x', V(1, 0, -.012), V(1, 0, .05), .038, .046, .04); fing(q, CUF, (.036, .031, .022, .003), .78, .04)
-def cu_fin(q): fing(q, CUM, (.030, .029, .020, .003), .78)
+def grains(q, pts, rr, sg, n, r, t0=.03, t1=.80):
+    C = catmull([V(*p) + V(1, 0, 0) for p in pts], 60); T = unit3(np.gradient(C, axis=0)); R_ = np.interp(np.linspace(0, 1, 60), np.linspace(0, 1, len(rr)), rr)
+    for i, t in enumerate(np.linspace(t0, t1, n)): j = int(t * 59); out = unit(np.cross(T[j], V(0, 1, 0))) * sg; q.ell('x', C[j] + out * R_[j] * .93, V(1, 1, 1) * r * (1.05 - .55 * t) * (1 + .22 * (i % 2)), .005)
+def cr_palm(q):
+    q.ell('x', V(1.0, 0, .125), V(.118, .088, .135), .04); q.ell('x', V(.955, 0, .160), V(.078, .078, .105), .008); grains(q, CRF, (.056, .046, .036, .005), 1, 9, .0145)
+    for i in range(7): a_ = -.95 + .34 * i; [q.ell('x', V(1.055 + .012 * np.sin(a_), .066 * y_, .125 + .110 * np.sin(a_)), V(1, 1, 1) * .0125, .005) for y_ in (1, -1)]
+    q.ell('x', V(1.0, 0, .020), V(.094, .078, .036), .006); q.cap('x', V(1, 0, -.012), V(1, 0, .05), .040, .055, .04); fing(q, CRF, (.056, .046, .036, .005), .92, .045)
+def cr_fin(q): fing(q, CRM, (.044, .042, .032, .005), .92); grains(q, CRM, (.044, .042, .032, .005), -1, 8, .0135)
+def cu_palm(q): q.ell('x', V(1.0, 0, .100), V(.066, .056, .120), .04); q.ell('x', V(1.0, 0, .018), V(.060, .052, .030), .006); grains(q, CUF, (.036, .031, .022, .003), 1, 13, .0095); q.cap('x', V(1, 0, -.012), V(1, 0, .05), .038, .046, .04); fing(q, CUF, (.036, .031, .022, .003), .78, .04)
+def cu_fin(q): fing(q, CUM, (.030, .029, .020, .003), .78); grains(q, CUM, (.030, .029, .020, .003), -1, 13, .0090)
 RC, RU = frame((-.16, .74, .62), (1, .16, .06)), frame((-.62, .46, .64), (.35, .90, -.10)); oR, oL = AR[2], AR[2] * V(-1, 1, 1)
 # the cutter is built folded up, so the game reads it as an arm, and the pose opens it out to the side
 d0, d1 = unit(V(-.20, .86, .47)), RU[:, 2]; w = np.cross(d0, d1); WX = np.array([[0, -w[2], w[1]], [w[2], 0, -w[0]], [-w[1], w[0], 0]]); RO = np.eye(3) + WX + WX @ WX / (1 + d0 @ d1); RU = RO.T @ RU; OPEN = [float(np.arctan2(RO[2, 1], RO[2, 2])), float(-np.arcsin(RO[2, 0])), float(np.arctan2(RO[1, 0], RO[0, 0]))]
 for s_, o, R, m in (('R', oR, RC, CRM[0]), ('L', oL, RU, CUM[0])): B('fd' + s_, 'fc' + s_, o + R @ V(*m) * CS)
-chela(cr_palm, oR, RC, 'fcR', 'crP', tris=4600); chela(cr_fin, oR, RC, 'fdR', 'crF', tris=2300); chela(cu_palm, oL, RU, 'fcL', 'cuP', tris=4000); chela(cu_fin, oL, RU, 'fdL', 'cuF', tris=2300)
+chela(cr_palm, oR, RC, 'fcR', 'crP', tris=5600); chela(cr_fin, oR, RC, 'fdR', 'crF', tris=2900); chela(cu_palm, oL, RU, 'fcL', 'cuP', tris=4600); chela(cu_fin, oL, RU, 'fdL', 'cuF', tris=2700)
 def saw(pts, rr, o, R, bone, sg, n, L_, w, rake, blunt):
     """Teeth along the inner edge of a finger, in even steps, growing smaller to the tip."""
     C = catmull([V(*p) for p in pts], 60); T = unit3(np.gradient(C, axis=0)); R_ = np.interp(np.linspace(0, 1, 60), np.linspace(0, 1, len(rr)), rr)
@@ -104,6 +119,16 @@ def lathe(a, b_, r, nt=30, ns=40, u=None):
     f = np.array(f); v = v.reshape(-1, 3); g = f[nt // 2 * ns * 2]; nn = np.cross(v[g[1]] - v[g[0]], v[g[2]] - v[g[0]]); mid = lerp(a, b_, .5); f = f if np.dot(nn, v[g[0]] - mid) > 0 else f[:, ::-1]; return v, f, np.repeat(t, ns), np.tile(th, nt)
 def pearl(p, r_, pal, bone):  # a small ball that costs little
     n, m = 6, 8; a, b = np.linspace(-PI / 2, PI / 2, n), np.arange(m) / m * 6.283; v = np.stack([np.outer(np.cos(a), np.cos(b)), np.outer(np.sin(a), np.ones(m)), np.outer(np.cos(a), np.sin(b))], 2).reshape(-1, 3) * r_ + p; f = [[i * m + j, (i + 1) * m + j, i * m + (j + 1) % m] for i in range(n - 1) for j in range(m)] + [[i * m + (j + 1) % m, (i + 1) * m + j, (i + 1) * m + (j + 1) % m] for i in range(n - 1) for j in range(m)]; K.parts.append(((v, np.array(f), np.c_[np.repeat(np.linspace(0, .99, n), m) + 2 * K.T(pal), np.zeros(n * m)]), 8, bone, False))
+def lame(a, b_, ra, rb, bone, ns, arm):
+    v, f, t, th = lathe(a, b_, lambda t: np.interp(t, [0, .10, .78, .93, 1.], [ra * .92, ra, rb * 1.05, rb * 1.09, rb * .90]), 7, ns); K.parts.append(((v, f, np.c_[t * .999 + 2 * K.T('lame'), np.full(len(v), arm)]), 8, bone, True))
+for a, b_, bn, rr in ((AR[0], AR[1], 'faR', (.060, .073, .074, .064)), (AR[1], AR[2], 'fbR', (.052, .073, .080, .062))):
+    for j, (t0, t1) in enumerate(((.66, .97), (.40, .74), (.14, .48))): off = V(.012, .012, 0) * (bn == 'fbR') * np.sin(PI * (t0 + t1) / 2); lame(lerp(a, b_, t0) + off, lerp(a, b_, t1) + off, rr[2 - j] * 1.02, rr[3 - j] * 1.07, bn, 20, 1.)
+for i, l in enumerate(LEGS):
+    P = [V(*q) for q in l]
+    for j in (0, 1, 2):
+        a, b_ = P[j], P[j + 1]; r0, rm, r1 = LR[j]; m = lerp(a, b_, .42) + V(0, .012 if j < 2 else 0, 0)
+        for t0, t1, q0, q1 in (((.56, .98, rm * .92, r1 * 1.12), (.22, .66, rm * .98, rm * 1.04)) if j < 2 else ((.05, .42, r0 * .95, rm * 1.0),)): f_ = lambda t: lerp(a, m, t / .42) if t < .42 else lerp(m, b_, (t - .42) / .58); lame(f_(t0), f_(t1), q0 * .92, q1 * .94, f'l{i}' + 'abc'[j] + 'R', 13, 0.)
+        if j < 2: d = unit(b_ - a); o_ = unit(V(0, 1, 0) - d * d[1]); q0 = f_(.93) + o_ * r1 * .8; K.hard2([q0 - o_ * .010, q0 + o_ * .020 + d * .012, q0 + o_ * .032 + d * .034], [.0125, .0085, .0008], 'claw', f'l{i}' + 'ab'[j] + 'R', n=7, seg=6)
 TC = TB + (V(0, .760, -.61) - TB) * TS; LIGHT = unit(V(.55, .62, .56)); rg = np.random.default_rng(4)
 for i in range(6):
     a, b_ = J[i], J[i + 1]; d = unit(b_ - a); l = np.linalg.norm(b_ - a); bn = f'tail{i}'; last = i == 5; a1, b1 = a + d * .030, b_ - d * (.022 if not last else .0); r = lambda t: prof(t, RB[i], last); inn = unit(np.cross(d, V(1, 0, 0))); inn = inn if np.dot(inn, TC - lerp(a, b_, .5)) > 0 else -inn
@@ -115,13 +140,13 @@ for i in range(6):
         th_ = rg.uniform(0, 6.283); t_ = rg.uniform(.2, .8); up_ = V(1, 0, 0); w = np.cross(d, up_); o_ = unit(up_ * np.cos(th_) + w * np.sin(th_)); r_ = rg.choice([.007, .0105, .015]); p = lerp(a1, b1, t_) + o_ * (r(t_) - .013 - r_ * .45)
         if p[1] < lv + .004: pearl(p, r_, 'bub', bn)
     # joint: a flared cuff in front of every flask
-    cu = lathe(a - d * .030, a + d * .048, lambda t: np.interp(t, [0, .10, .38, .60, .82, .96, 1], np.array([.030, .058, .068, .060, .072, .066, .050]) * 1.22), 14, 26); K.parts.append(((cu[0], cu[1], np.c_[cu[2] * .999 + 2 * K.T('cuff'), np.zeros(len(cu[0]))]), 8, bn, False)); K.hard2([a1, lerp(a1, b1, .5), b1], [.013, .013, .013], 'cord', bn, False, n=6, seg=8)
+    cu = lathe(a - d * .030, a + d * .048, lambda t: np.interp(t, [0, .10, .38, .60, .82, .96, 1], np.array([.030, .058, .068, .060, .072, .066, .050]) * 1.22), 11, 20); K.parts.append(((cu[0], cu[1], np.c_[cu[2] * .999 + 2 * K.T('cuff'), np.zeros(len(cu[0]))]), 8, bn, False)); K.hard2([a1, lerp(a1, b1, .5), b1], [.013, .013, .013], 'cord', bn, False, n=6, seg=6)
     # keels: four ribs of horn that hold the glass, the inner pair ends in a tooth
     if not last:
         for sg, an in ((1, 38), (-1, 42)):
             o_ = unit(inn * sg * np.cos(rad(an)) + V(1, 0, 0) * np.sin(rad(an))); tt = np.linspace(0, 1, 9); pts = [a1 + d * (t * np.linalg.norm(b1 - a1)) + o_ * (r(t) + .004) for t in tt]; rr = [.020, .0165, .0135, .0125, .0125, .0135, .0155, .019, .020]
             if sg > 0: pts = pts[:-1] + [pts[-2] + d * .036 + o_ * .030, pts[-2] + d * .058 + o_ * .070]; rr = rr[:-1] + [.0155, .0012]
-            K.hard2(pts, rr, 'rib', bn, True, n=18, seg=7)
+            K.hard2(pts, rr, 'rib', bn, True, n=13, seg=7)
     else:
         for an in (0, 72, 144): o_ = unit(inn * np.cos(rad(an)) + V(1, 0, 0) * np.sin(rad(an))); tt = np.linspace(0, .62, 7); K.hard2([a1 + d * (t * l) + o_ * (r(t) + .003) for t in tt], [.022, .020, .017, .014, .011, .007, .001], 'rib', bn, an != 0, n=16, seg=7)
 # the sting: horn that grows out of the last drop and turns to clear green at the point, where one drop waits
@@ -129,7 +154,7 @@ e_ = [ats(s_ * TS) for s_ in (1.670, 1.74, 1.86, 2.02, 2.17, 2.30)]; K.hard2(e_,
 # feet: two fine hooks
 for i, l in enumerate(LEGS):
     a, b_ = V(*l[3]), V(*l[4]); d = unit((b_ - a) * V(1, 0, 1))
-    for sg in (-1, 1): s_ = np.cross(d, V(0, 1, 0)) * sg; K.hard2([b_ + V(0, .008, 0), b_ + d * .018 + s_ * .010 + V(0, .008, 0), b_ + d * .036 + s_ * .016 - V(0, .010, 0)], [.0085, .0065, .0008], 'claw', f'l{i}dR', n=7, seg=6)
+    for sg in (-1, 1): s_ = np.cross(d, V(0, 1, 0)) * sg; K.hard2([b_ + V(0, .008, 0), b_ + d * .018 + s_ * .010 + V(0, .008, 0), b_ + d * .036 + s_ * .016 - V(0, .010, 0)], [.0110, .0085, .0010], 'claw', f'l{i}dR', n=7, seg=6)
 # ------------------------------------------------------------------ paint
 ink, ink2, vio, pur, lil, pale = [hexc(q) for q in ('#171127', '#2c1e4c', '#53308c', '#8a3fe0', '#c79bff', '#eadcff')]
 def drop(x, y, w):  # a drop on its side: round in front (y = -1), drawn out to a point behind (y = 1). < 1 is inside
@@ -141,45 +166,84 @@ for i, l in enumerate(LEGS):
     P = np.array(l)
     for j in range(4): q = np.linspace(0, 1, 30); LN.append(P[j] + (P[j + 1] - P[j]) * q[:, None]); LT.append(np.c_[np.full(30, i), j + q])
 q = np.linspace(0, 1, 40); LN += [AR[0] + (AR[1] - AR[0]) * q[:, None], AR[1] + (AR[2] - AR[1]) * q[:, None]]; LT += [np.c_[np.full(40, 9), q], np.c_[np.full(40, 9), 1 + q]]; LP = np.vstack(LN); LG = np.vstack([np.gradient(z, axis=0) for z in LN]); LG = unit3(LG); LX = unit3(np.cross(LG, V(0, 1, 0))); LU = np.cross(LX, LG); LS = np.concatenate([np.full(len(z), np.linalg.norm(z[-1] - z[0])) for z in LN]); LK, LT = cKDTree(LP), np.vstack(LT)
+EDGE, GLO = hexc('#a996c6'), hexc('#a8f02c'); FILM = ['#0b3a34', '#167a56', '#2b2a7c', '#8e2680', '#4a1660', '#0f6a50', '#0b3a34']
+def shell(P, N, c, hm, ro, k, hollow, wear):
+    """Old shell: matt, fine pores, scratches, a dusty bloom as on a dark plum, an oily film deep in the hollows, and edges that are chipped and worn pale. k: where it is shell."""
+    a = noise3(P, 48., 2); b_ = noise3(P + 9., 130., 2) - .5; w = noise3(P + 4., 8., 3) - .5; g = noise3(P + 2., 24., 3); pit = smooth(.60, .70, a) * k; hollow = np.clip(hollow, 0, 1); wear = np.clip(wear, 0, 1)
+    c = c * (1 + (.22 * b_ + .55 * w) * k)[:, None]; dust = k * smooth(.05, .45, hollow + .5 * w) * smooth(1.05, .55, hollow) * (.55 + .9 * g); c = mix(c, hexc('#75699c'), np.clip(.34 * dust, 0, .5))
+    fk = k * smooth(.42, .95, hollow + .30 * w); ph = (noise3(P + 6., 4.5, 2) * 2.4 + hollow * 1.1) % 1; c = mix(c, ramp(FILM, ph) * (.75 + .5 * g)[:, None], .62 * fk); c = c * (1 - .42 * pit)[:, None]
+    R_ = Rot3; sc = np.maximum(smooth(.755, .80, noise3((P @ R_) * V(5, 95, 95), 1., 2)), smooth(.765, .81, noise3((P @ R_.T) * V(95, 6, 95) + 3, 1., 2))) * k * (1 - hollow); c = mix(c, hexc('#8a7bb0'), .42 * sc)
+    nk = smooth(.36, .58, noise3(P + 1., 52., 3)); co = smooth(.52, .64, noise3(P + 8., 30., 3)) * smooth(.0, .5, wear); c = mix(c, hexc('#3f6a44'), .40 * co * k); e_ = wear * nk * (1 - .6 * co) * k; c = mix(c, EDGE, .62 * e_)
+    hm = hm - .0024 * pit + .0007 * b_ * k - .0007 * sc - .0018 * co * k - .0012 * wear * (1 - nk) * k; ro = lerp(ro, np.clip(.87 + .10 * w + .05 * pit - .30 * e_ - .20 * fk, .52, .96), k); return c, hm, ro
+_a = rad(31); Rot3 = np.array([[np.cos(_a), 0, np.sin(_a)], [0, 1, 0], [-np.sin(_a), 0, np.cos(_a)]]) @ np.array([[1, 0, 0], [0, np.cos(.7), -np.sin(.7)], [0, np.sin(.7), np.cos(.7)]])
+def window(P, c, hm, ro, em, m, y, br, sd=0.):
+    """A drop of clear horn in the shell: behind it the venom turns. m < 1 is inside, br: how bright."""
+    if m.min() > 1.25: return c, hm, ro, em
+    ins = smooth(.88, .78, m); lip = smooth(1.16, .98, m) * smooth(.78, .90, m); n1 = noise3(P + sd, 15., 3); n2 = noise3(P + V(0, .05, 0) + .05 * np.stack([n1, 0 * n1, n1], 1), 30., 3); band = .5 + .5 * np.sin(20 * n1 + 9 * n2); L_ = np.clip(smooth(.92, .30, m) * (.42 + .58 * band) + .10 * y * (np.abs(y) < 1), 0, 1); q = ramp(['#0a1f12', '#1f5c10', '#64bf16', '#c2f43c', '#f2ffb0'], L_); bb = smooth(.735, .77, noise3(P + 5., 62., 1)) * smooth(.80, .6, m); q = mix(q, hexc('#f4ffc4'), .8 * bb)
+    c = c * (1 - .55 * smooth(1.7, 1.05, m) * (m > .8))[:, None]; c = mix(c, EDGE * .62, .75 * lip * smooth(.35, .6, noise3(P, 55., 2) + .15)); c = mix(c, q, ins); em = mix(em, q * (.16 + .62 * L_)[:, None] * np.reshape(br, (-1, 1)), ins) + GLO * (.07 * np.reshape(br, (-1, 1)) * smooth(1.7, 1.0, m)[:, None] * (1 - ins)[:, None]); hm = hm + .0045 * lip - .0040 * ins; return c, hm, lerp(ro, .34, ins), em
+def vein(P, c, em, hm, d, br, w=.0042):  # a thin channel of venom under the shell: a bright thread, and its light in the shell round it
+    d = np.abs(d + .0045 * (noise3(P + 11., 20., 2) - .5) * 2); w = w * (.7 + .8 * noise3(P + 12., 16., 2)); core = smooth(w * 1.25, w * .45, d); halo = np.exp(-(d / (w * 3.6)) ** 2); pu = .62 + .55 * noise3(P + 13., 11., 2); c = mix(c * (1 - .35 * halo * (1 - core))[:, None], hexc('#d2f85a'), core * np.clip(br * 1.2, 0, 1)); return c, em + (hexc('#c8ff4a') * (core * .85)[:, None] + GLO * (.17 * halo)[:, None]) * (br * pu)[:, None], hm - .0016 * core
+def armway(P):  # distance from the channel that runs down the upper side of the arm, and how far down
+    A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d, j = LKA.query(A, workers=-1); j = j + 240 * 2 * 0; o_ = A - LPA[j]; s = LTA[j]; return np.where((o_ * LUA[j]).sum(1) > 0, (o_ * LXA[j]).sum(1) - .016 * np.sin(s * 6.5), 9.), s
+_n = len(LP) - 80; LPA, LUA, LXA, LTA = LP[_n:], LU[_n:], LX[_n:], LT[_n:, 1]; LKA = cKDTree(LPA); BODY = K.base
 def _skin(P, N):
-    n = len(P); q = K.hp(P); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; Q = np.c_[np.abs(q[:, 0]), q[:, 1:]]; em = np.zeros((n, 3)); hm = np.zeros(n); big = noise3(P, 5., 3) - .5; ro = np.full(n, .46)
+    n = len(P); q = K.hp(P); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; Q = np.c_[np.abs(q[:, 0]), q[:, 1:]]; em = np.zeros((n, 3)); hm = np.zeros(n); big = noise3(P, 5., 3) - .5; ro = np.full(n, .84); occ = np.clip(1 - field(BODY, P + N * .032) / .032, 0, 1); wear = np.zeros(n)
     # soft skin between the armour: folds that follow the plates
-    c = mix(hexc('#5b3a86'), hexc('#8d68b8'), smooth(.10, -.9, N[:, 1] + .4 * big)); fo = np.sin(P[:, 2] * 118 + 2. * np.abs(P[:, 0]) * 9); c = c * (1 + .16 * fo)[:, None]; hm += .0030 * fo; c = c * (.62 + .38 * smooth(.36, .24, P[:, 1]))[:, None]
-    # legs and arms: ink on the thigh, purple that wakes towards the foot, a pale cuff at every joint
-    d, j = LK.query(A, workers=-1); L_ = LT[j].copy(); L_[:, 1] += np.clip(((A - LP[j]) * LG[j]).sum(1) / LS[j], -.6 / 29, .6 / 29); leg = smooth(.080, .066, d) * smooth(.215, .255, A[:, 0]); arm = (L_[:, 0] == 9); s = L_[:, 1]; fr = s % 1; k = np.floor(s)
-    top = smooth(-.3, .7, N[:, 1] + .3 * big); lc = mix(mix(hexc('#3c2468'), ink, top), mix(hexc('#7a49b8'), hexc('#4a2880'), top), smooth(1.2, 3.0, s) * ~arm); lc = mix(lc, mix(hexc('#7d52bd'), hexc('#b48ae6'), smooth(3.0, 3.55, s)), smooth(2.55, 3.15, s) * ~arm); lc = mix(lc, ink, smooth(3.72, 3.98, s) * ~arm)
-    jd = np.abs(s - np.round(s)) * (np.round(s) > .5) + 9. * (np.round(s) < .5); lc = mix(lc, hexc('#a878e6'), .85 * smooth(.034, .018, np.abs(jd - .070)) * (s % 1 > .5)); lc = lc * (1 - .62 * smooth(.040, .012, jd))[:, None]; hm = lerp(hm, -.004 * smooth(.045, .010, jd), leg)
-    o_ = A - LP[j]; lx, lu = (o_ * LX[j]).sum(1), (o_ * LU[j]).sum(1); y = (fr - .43) / .29; run = np.where(np.where(arm, k < 2, k == 1), drop(lx, -y, np.where(arm, .036, .026)) + 3 * smooth(.012, -.004, lu), 9.); lc = stain(lc, run, y=y); c = mix(c, lc, leg)
-    # the face: a dark mask, a purple drop round each eye that runs out to the temple
-    hd = smooth(-.10, .04, q[:, 2]) * (1 - leg); fc = mix(hexc('#3a2466'), hexc('#1b1330'), smooth(-.20, .10, q[:, 1])); m = np.linalg.norm((Q - V(.205, .005, .33)) / V(.185, .125, .30), axis=1); fc = mix(fc, hexc('#7d38c8'), .85 * smooth(1.05, .80, m)); fc = mix(fc, lil, .8 * smooth(.055, .030, np.abs(m - .98)) * smooth(.09, .02, q[:, 1]));
-    fc = mix(fc, hexc('#20143a'), smooth(.030, .078, q[:, 1]) * smooth(.04, .12, Q[:, 0])); ch = smooth(.104, .096, kit.seg_d(Q, V(.085, -.115, .27), V(.078, -.152, .385))[1] + .02 * smooth(.32, .26, q[:, 2])) * smooth(.23, .25, q[:, 2]); cc = mix(hexc('#4a2688'), hexc('#a070e6'), smooth(.28, .46, q[:, 2])); cc = cc * (1 - .5 * smooth(.020, .004, Q[:, 0]))[:, None]; dg = np.minimum(np.linalg.norm(Q - V(.106, -.172, .440), axis=1), np.linalg.norm(Q - V(.050, -.172, .440), axis=1)); cc = mix(cc, hexc('#2a1850'), smooth(.066, .040, dg)); cc = mix(cc, lil, .8 * smooth(.006, .003, np.abs(dg - .066))); fc = mix(fc, cc, ch); c = mix(c, fc, hd)
-    for e_ in K.dec: so = np.exp(-(np.linalg.norm(A - e_['o'], axis=1) / (e_['z'] * 1.10)) ** 4); c = c * (1 - .55 * so)[:, None]
-    return c, hm, ro, em
+    c = mix(hexc('#2c1d44'), hexc('#4d3a6c'), smooth(.10, -.9, N[:, 1] + .4 * big)); fo = np.sin(P[:, 2] * 118 + 2. * np.abs(P[:, 0]) * 9); c = c * (1 + .16 * fo)[:, None]; hm += .0030 * fo; c = c * (.62 + .38 * smooth(.36, .24, P[:, 1]))[:, None]
+    # legs and arms: black violet, a little paler and dusty towards the foot, a chipped ring at every joint
+    d, j = LK.query(A, workers=-1); L_ = LT[j].copy(); L_[:, 1] += np.clip(((A - LP[j]) * LG[j]).sum(1) / LS[j], -.6 / 29, .6 / 29); leg = smooth(.112, .094, d) * smooth(.215, .255, A[:, 0]); arm = (L_[:, 0] == 9); s = L_[:, 1]
+    top = smooth(-.3, .7, N[:, 1] + .3 * big); lc = mix(mix(hexc('#241736'), hexc('#120d1e'), top), mix(hexc('#4c3a66'), hexc('#2a1c42'), top), smooth(1.2, 3.4, s) * ~arm); lc = mix(lc, hexc('#0f0b18'), smooth(3.62, 3.92, s) * ~arm)
+    jd = np.abs(s - np.round(s)) * (np.round(s) > .5) + 9. * (np.round(s) < .5); wear = np.maximum(wear, leg * smooth(.030, .014, np.abs(jd - .070)) * (s % 1 > .5)); rg = np.sin(s * 95 + 3 * big); lc = lc * (1 + .13 * rg)[:, None] * (1 - .62 * smooth(.040, .012, jd))[:, None]; hm = lerp(hm, -.004 * smooth(.045, .010, jd) + .0010 * rg, leg); c = mix(c, lc, leg)
+    # the face: a dark mask, a plum shadow round each eye that runs out to the temple, folds that follow the lid
+    hd = smooth(-.10, .04, q[:, 2]) * (1 - leg); fc = mix(hexc('#271a3e'), hexc('#100c1a'), smooth(-.20, .10, q[:, 1])); m = np.linalg.norm((Q - V(.205, .005, .33)) / V(.185, .125, .30), axis=1); fc = mix(fc, hexc('#45246e'), .80 * smooth(1.10, .70, m)); wear = np.maximum(wear, .8 * hd * smooth(.050, .022, np.abs(m - .98)) * smooth(.09, .02, q[:, 1]))
+    fc = mix(fc, hexc('#140e22'), smooth(.030, .078, q[:, 1]) * smooth(.04, .12, Q[:, 0])); ch = smooth(.104, .096, kit.seg_d(Q, V(.085, -.115, .27), V(.078, -.152, .385))[1] + .02 * smooth(.32, .26, q[:, 2])) * smooth(.23, .25, q[:, 2]); cc = mix(hexc('#2a1a46'), hexc('#5f4688'), smooth(.28, .46, q[:, 2])); gl = np.sin(q[:, 2] * 150 + 3 * big); cc = cc * (1 + .14 * gl)[:, None] * (1 - .5 * smooth(.020, .004, Q[:, 0]))[:, None]; hm += .0010 * gl * ch * hd; dg = np.minimum(np.linalg.norm(Q - V(.106, -.172, .440), axis=1), np.linalg.norm(Q - V(.050, -.172, .440), axis=1)); cc = mix(cc, hexc('#150e24'), smooth(.066, .040, dg)); wear = np.maximum(wear, hd * ch * .8 * smooth(.008, .003, np.abs(dg - .066))); fc = mix(fc, cc, ch); c = mix(c, fc, hd)
+    for e_ in K.dec: r_ = np.linalg.norm(A - e_['o'], axis=1) / e_['z']; so = np.exp(-(r_ / 1.10) ** 4); fo = np.sin(r_ * 34 + 5 * (noise3(P, 7., 2) - .5)) * smooth(.95, 1.15, r_) * smooth(2.0, 1.4, r_) * hd * (1 - ch); c = c * (1 - .55 * so)[:, None] * (1 + .20 * fo)[:, None]; hm += .0024 * fo
+    c, hm, ro = shell(P, N, c, hm, ro, np.maximum(leg, hd), occ, wear); aw, s_ = armway(P); on = leg * arm; c2, e2, h2 = vein(P, c, em, hm, aw, .75 + .30 * s_); return mix(c, c2, on), lerp(hm, h2, on), ro, mix(em, e2, on)
 _hard0 = K._hard; LOC = {0: 'crP', 1: 'crF', 2: 'cuP', 3: 'cuF'}
 def _plate(t, x, P, N, car):
-    n = len(t); und = x > 1.5; x = np.where(und, x - 2, x); big = noise3(P, 4., 3) - .5; c = mix(ink, hexc('#38245f'), smooth(.45, 1., x + .25 * big)); c = mix(c, hexc('#3f2a6c'), .6 * smooth(.35, .95, t) * (1 - car)); hm = np.zeros(n); z = P[:, 2]; ax = np.abs(P[:, 0])
+    n = len(t); und = x > 1.5; x = np.where(und, x - 2, x); big = noise3(P, 4., 3) - .5; c = mix(hexc('#110d1c'), hexc('#2b1d46'), smooth(.45, 1., x + .35 * big)); hm = np.zeros(n); ro = np.full(n, .86); em = np.zeros((n, 3)); z = P[:, 2]; ax = np.abs(P[:, 0]); n0 = noise3(P, 7., 2) - .5
+    gl = np.sin(t * (88 if car else 44) + 5 * n0) * (.5 + 1.1 * noise3(P + 3, 9., 2)); c = c * (1 + .17 * gl)[:, None]; hm += .0011 * gl  # rings of growth, as the plate grew
     if not car:
-        zc = np.interp(z, [-.60, -.42, -.20, .02, .20], [.030, .070, .128, .150, .120]); wd = np.interp(z, [-.60, -.30, .05, .20], [.026, .044, .056, .050]); y = (t - .56) / .31; c = stain(c, drop(ax - zc + .012 * y, -y, wd), y=y); kl = smooth(.0075, .004, ax) * smooth(.2, .35, t); c = mix(c, hexc('#6d30c0'), .8 * kl)
+        zc = lambda z: np.interp(z, [-.60, -.42, -.20, .02, .20], [.030, .070, .128, .150, .120]); wd = np.interp(z, [-.60, -.30, .05, .20], [.020, .034, .042, .038]); y = (t - .58) / .25; W_ = [(drop(ax - zc(z) + .010 * y, -y, wd), -y)]; hol = smooth(.52, .10, t); wear = np.maximum(smooth(.905, .955, t), smooth(.950, .975, x)); wear = np.maximum(wear, .8 * smooth(.0075, .004, ax) * smooth(.2, .35, t)); br = np.interp(z, [-.60, .20], [.45, .85]); dv = ax - zc(z) - .008 * np.sin(z * 26); bv = br * (.35 + .65 * smooth(.15, .45, t))
+        cr = np.sin(ax * 330 + 4 * n0) * smooth(.78, .84, t) * smooth(.955, .92, t); hm += .0022 * cr; c = c * (1 + .24 * cr)[:, None]  # small ridges along the rear edge
     else:
-        y = (t - .57) / .40; c = stain(c, drop(x - .44 + .10 * y, -y, .125), y=y); y2 = (t - .62) / .33; c = stain(c, drop(x, -y2, .050), y=y2)
-        g = smooth(.030, .010, np.abs(x - .72 - .05 * np.sin(t * 5))) * smooth(.12, .2, t) * smooth(.95, .85, t); c = c * (1 - .5 * g)[:, None]; hm -= .004 * g
-    ed = np.maximum(smooth(.880, .905, t), smooth(.955, .97, x)); ed = np.maximum(ed, smooth(.075, .05, t) * car); c = mix(c, hexc('#6d30c0'), ed); li = np.maximum(smooth(.018, .008, np.abs(t - .895)) * smooth(.97, .95, x), smooth(.010, .004, np.abs(x - .957)) * smooth(.90, .88, t)); li = np.maximum(li, car * smooth(.016, .006, np.abs(t - .068))); c = mix(c, lil, li); hm += .0022 * ed
-    if not car: c = c * (1 - .65 * smooth(.30, .05, t))[:, None]
-    c = np.where(und[:, None], mix(hexc('#6a30b4'), hexc('#20143a'), smooth(.14, .50, x)), c); return c, hm, np.full(n, .40), np.zeros((n, 3))
+        y = (t - .60) / .27; y2 = (t - .66) / .24; W_ = [(drop(x - .44 + .08 * y, -y, .085), -y), (drop(x, -y2, .036), -y2)]; g = smooth(.030, .010, np.abs(x - .72 - .05 * np.sin(t * 5))) * smooth(.12, .2, t) * smooth(.95, .85, t); hm -= .005 * g; hol = np.maximum.reduce([g, smooth(.20, .04, x) * smooth(.55, .30, t), .8 * smooth(.30, .44, t) * smooth(.62, .48, t) * smooth(.55, .9, x)]); wear = np.maximum.reduce([smooth(.945, .975, t), smooth(.955, .975, x), smooth(.050, .030, t)]); cr = np.sin(ax * 330 + 4 * n0) * smooth(.86, .90, t) * smooth(.975, .95, t); hm += .0020 * cr; c = c * (1 + .22 * cr)[:, None]
+        way = catmull([V(.42, 1.0, 0) * V(.30, .48, 0), V(.44, .60, 0) * V(.30, .48, 0), V(.56, .36, 0) * V(.30, .48, 0), V(.80, .24, 0) * V(.30, .48, 0), V(1.0, .20, 0) * V(.30, .48, 0)], 90); dv, _ = cKDTree(way).query(np.c_[x * .30, t * .48, 0 * x], workers=-1); br = np.full(n, .9); bv = br * 1.
+    c, hm, ro = shell(P, N, c, hm, ro, np.ones(n), hol, wear); mw = np.minimum.reduce([q[0] for q in W_]); c2, e2, hm = vein(P, c, em, hm, np.where(mw < .9, 9., dv), bv); c, em = c2, e2
+    for i, (m, y_) in enumerate(W_): c, hm, ro, em = window(P, c, hm, ro, em, m, y_, br, 3. * i)
+    c = np.where(und[:, None], mix(hexc('#2a1a44'), hexc('#0d0916'), smooth(.14, .50, x)), c); return c, hm, ro, em * (~und)[:, None]
+def _tile(t, x, P, N):  # the plates of the brow
+    n = len(t); x = np.where(x > 1.5, x - 2, x); n0 = noise3(P, 9., 2) - .5; c = mix(hexc('#130e20'), hexc('#38245a'), smooth(.75, .0, t + .3 * n0)); gl = np.sin(t * 40 + 5 * n0); cr = np.sin(x * 34 + 40 * P[:, 2]) * smooth(.62, .75, t) * smooth(.95, .86, t); return (*shell(P, N, c * (1 + .18 * gl + .16 * cr)[:, None], .0010 * gl + .0012 * cr, np.full(n, .86), np.ones(n), .55 * smooth(.35, .75, x) * smooth(.9, .5, t), np.maximum.reduce([smooth(.88, .95, t), smooth(.90, .96, x), .9 * smooth(.07, .035, t)])), np.zeros((n, 3)))
+def _lame(t, x, P, N):  # the rings of armour on arms and legs
+    n = len(t); arm = x > .5; n0 = noise3(P, 9., 2) - .5; up_ = smooth(-.4, .7, N[:, 1] + .4 * n0); ft = np.where(arm, 0, smooth(.45, .80, np.abs(P[:, 0]))); c = mix(mix(hexc('#2c1d48'), hexc('#130e20'), up_), mix(hexc('#4a3768'), hexc('#2a1c42'), up_), ft); gl = np.sin(t * 30 + 5 * n0); hm = .0011 * gl; c, hm, ro = shell(P, N, c * (1 + .17 * gl)[:, None], hm, np.full(n, .86), np.ones(n), smooth(.42, .05, t), smooth(.80, .90, t)); aw, s_ = armway(P); c2, em, h2 = vein(P, c, np.zeros((n, 3)), hm, aw, (.75 + .30 * s_) * (.45 + .55 * smooth(.1, .4, t))); return mix(c, c2, arm), np.where(arm, h2, hm), ro, em * arm[:, None]
 def _chela(x, P, N):
-    n = len(P); i = np.round(x * 10).astype(int); c = np.zeros((n, 3)); hm = np.zeros(n)
+    n = len(P); i = np.round(x * 10).astype(int); c = np.zeros((n, 3)); hm = np.zeros(n); ro = np.full(n, .86); em = np.zeros((n, 3))
     for j in np.unique(i):
-        z = i == j; o, R = CL[LOC[int(j)]]; q = (P[z] - o) @ R / CS; nl = N[z] @ R; cr = j < 2; tip = .45 if cr else .56; big = noise3(P[z], 6., 3) - .5; t = q[:, 2] / tip; k = mix(hexc('#3d2568'), ink, smooth(-.1, .5, t + .3 * big)); k = mix(k, hexc('#5c2fa6'), smooth(.55, .98, t)); k = mix(k, lil, smooth(.93, 1.02, t) * .8)
-        if cr and j == 0: k = stain(k, drop(q[:, 0] - .012, (q[:, 2] - .145) / .115, .066), y=(q[:, 2] - .145) / .115)
-        if not cr and j == 2: k = stain(k, drop(q[:, 0], (q[:, 2] - .115) / .100, .034), y=(q[:, 2] - .115) / .100)
+        z = i == j; o, R, A2 = CL[LOC[int(j)]]; q = (P[z] - o) @ R / CS; nl = N[z] @ R; cr = j < 2; tip = .45 if cr else .56; big = noise3(P[z], 6., 3) - .5; t = q[:, 2] / tip; k = mix(hexc('#2c1d46'), hexc('#110d1c'), smooth(-.1, .5, t + .4 * big)); k = mix(k, hexc('#35214f'), .8 * smooth(.62, 1., t)); gl = np.sin(q[:, 2] * 120 + 6 * big) * (.4 + 1.2 * noise3(P[z] + 3, 9., 2)); k = k * (1 + .17 * gl)[:, None]; h_ = .0012 * gl; e_ = np.zeros((z.sum(), 3)); r_ = np.full(z.sum(), .86)
+        occ = np.clip(1 - field(A2, q + V(1, 0, 0) + nl * .024) / .024, 0, 1); bump = np.clip(field(A2, q + V(1, 0, 0) - nl * .010) / -.010, 0, 1); wear = smooth(.86, .60, bump) * smooth(.3, .0, occ)
         pts = dict(zip((0, 1, 2, 3), (CRF, CRM, CUF, CUM)))[int(j)]; C = catmull([V(*p) for p in pts], 80); D, jj = cKDTree(C[:, [0, 2]]).query(q[:, [0, 2]], workers=-1); sg = 1 if j in (0, 2) else -1; T = unit3(np.gradient(C, axis=0)); inn = np.c_[-T[:, 2], T[:, 0] * 0, T[:, 0]] * -1 * sg; w = np.interp(jj / 79., [0, .33, .66, 1], (.056, .046, .036, .005) if cr else (.036, .031, .022, .003)); io = ((q - C[jj]) * inn[jj]).sum(1) / w; f_ = smooth(.18, .30, jj / 79.) * smooth(1.9, 1.5, D / w)
-        k = mix(k, hexc('#7d38d0'), .9 * f_ * smooth(.20, .55, io)); k = mix(k, lil, .8 * f_ * smooth(.10, .05, np.abs(io - .32))); ck = smooth(.010, .003, np.abs(q[:, 2] - .012)); k = k * (1 - .5 * ck)[:, None]; c[z] = k
-    return c, hm, np.full(n, .38), np.zeros((n, 3))
+        k, h_, r_ = shell(P[z], N[z], k, h_, r_, np.ones(z.sum()), occ, np.maximum(wear, .8 * smooth(.95, 1.02, t))); ck = smooth(.010, .003, np.abs(q[:, 2] - .012)); k = k * (1 - .5 * ck)[:, None]
+        # the channel comes in at the wrist, feeds the window and runs on into both fingers, brighter to the point
+        wins = [(drop(q[:, 0] - .012, (q[:, 2] - .145) / .092, .050), (q[:, 2] - .145) / .092)] if j == 0 else [(drop(q[:, 0], (q[:, 2] - .115) / .082, .026), (q[:, 2] - .115) / .082)] if j == 2 else []
+        c0 = C[0]; way = [V(0, 0, -.02), V(.012, 0, .05), V(c0[0] * .5, 0, c0[2] * .9)] if j in (0, 2) else [V(c0[0], 0, c0[2] - .03)]; way = catmull(way + [C[a] + inn[a] * -.25 * np.interp(a / 79., [0, 1], [.05, .004]) for a in (6, 24, 42, 60, 74)], 120); dv, jv = cKDTree(way[:, [0, 2]]).query(q[:, [0, 2]], workers=-1); br = .85 + .75 * jv / 119.
+        mw = np.minimum.reduce([a[0] for a in wins]) if wins else np.full(z.sum(), 9.); k, e_, h_ = vein(P[z], k, e_, h_, np.where(mw < .9, 9., dv * CS), br, .0052)
+        for m, y in wins: k, h_, r_, e_ = window(P[z], k, h_, r_, e_, m, y, 1.15, 7. + j)
+        # the inside of the pincers is wet with venom: it gathers at the teeth and runs down in streaks
+        n1 = noise3(np.c_[jj * .16, q[:, 1] * 26, 0 * w], 1., 3); wt = f_ * smooth(.10 + .55 * n1, .40 + .55 * n1, io); g = ramp(['#1f5c10', '#5fb814', '#b8f038', '#efffa8'], np.clip(.15 + .75 * smooth(.2, .95, io) + .5 * (n1 - .5), 0, 1)); k = mix(k, g, .92 * wt); e_ = e_ + g * (.42 * wt)[:, None]; r_ = lerp(r_, .26, wt); h_ = h_ + .0022 * wt
+        c[z], hm[z], ro[z], em[z] = k, h_, r_, e_
+    return c, hm, ro, em
 def _hard(k, P, sv, N, ed):
     c, h_, r, e_ = _hard0(k, P, sv, N, ed); nm = list(K.pi); i = np.clip(np.floor(sv / 2 + 1e-4), 0, len(nm) - 1).astype(int); t = np.clip(sv - 2 * i, 0, 1); x = K.sidev
     for j in np.unique(i):
         z = i == j; a = nm[j]
         if a in ('plate', 'carap'): c[z], h_[z], r[z], e_[z] = _plate(t[z], x[z], P[z], N[z], a == 'carap')
+        elif a == 'browp': c[z], h_[z], r[z], e_[z] = _tile(t[z], x[z], P[z], N[z])
+        elif a == 'lame': c[z], h_[z], r[z], e_[z] = _lame(t[z], x[z], P[z], N[z])
+        elif a in ('rib', 'cuff', 'claw', 'sting'): T_ = t[z]; gl = np.sin(T_ * dict(rib=70, cuff=26, claw=46, sting=95)[a] + 3 * (noise3(P[z], 12., 2) - .5)); k_ = 1. - .9 * smooth(.62, .78, T_) * (a == 'sting'); q = shell(P[z], N[z], c[z] * (1 + .16 * gl * k_)[:, None], .0010 * gl * k_, r[z], .85 * k_ + 0 * T_, .35 + 0 * T_, .6 * smooth(.86, .95, T_) * (a == 'cuff')); c[z], h_[z], r[z] = q
+        elif a == 'eyelet':  # small, dark, wet, each with one deep green spark
+            A_ = np.c_[np.abs(P[z][:, 0]), P[z][:, 1:]]; D = np.stack([np.linalg.norm(A_ - q[0], axis=1) for q in EYL]); w = D.argmin(0); g = np.zeros((z.sum(), 3)); g2 = g.copy()
+            for q in range(len(EYL)): o, d, r_ = EYL[q]; m = w == q; u = (A_[m] - o) / r_; f_ = unit(d + V(0, .05, .55)); cs = u @ f_; lo = (u - cs[:, None] * f_) @ V(0, -1, 0); ring = smooth(.62, .80, cs) * smooth(.985, .90, cs) * (.25 + .75 * smooth(-.3, .5, lo)); k_ = mix(hexc('#08060e'), hexc('#1c1430'), smooth(.55, .1, cs)); k_ = mix(k_, hexc('#1f9a3a'), .85 * ring); k_ = mix(k_, hexc('#c8ffb0'), .8 * smooth(.975, .995, u @ unit(f_ + V(.10, .42, .10)))); g[m] = k_; g2[m] = hexc('#1fae3c') * (.42 * ring)[:, None]
+            c[z] = g; e_[z] = g2; r[z] = .5
         elif a == 'chela': c[z], h_[z], r[z], e_[z] = _chela(x[z], P[z], N[z])
         elif a == 'venom': u = t[z]; w = noise3(P[z] * V(1, 1.6, 1), 13., 3); q = ramp(['#1f5a06', '#4fae0c', '#8cec1c', '#c8ff46'], np.clip(u * .92 + .30 * (w - .5), 0, 1)); q = mix(q, hexc('#f2ffb4'), smooth(.965, .995, u) * .75); c[z] = q; e_[z] = q * (.30 + .42 * u)[:, None]; r[z] = .25
     return c, h_, r, e_
@@ -205,7 +269,7 @@ kit.write_glb = write_glb
 import hero; from eyes import alive; _ep = hero.eye_paint
 def eye_paint(x, y, shape, **k):  # the pupil is a drop too: round below, drawn out to a point above
     pu = hexc(k.get('pupil', '#120a1c')); sl, tl = k.get('slit', .2), k.get('tall', .8); c, e = _ep(x, y, shape, **{**k, 'slit': 0, 'spark': 0.}); ix, iy, ir = k['iris']; Y = (y - iy + .10 * ir) / (tl * ir); m = smooth(1.10, .92, drop(x - ix - .02 * Y, Y, sl * ir * 1.35)) * (c[..., 3] > 0); ins = smooth(.012, -.012, hero.poly(x.ravel(), y.ravel(), hero.catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2] if len(shape) > 5 else shape).reshape(x.shape) + .02); m = m * ins
-    q = mix(c[..., :3], pu, m); e = e * (1 - m)[..., None]; return alive(np.dstack([q, c[..., 3]]), e, x, y, iris=(.02, -.03, .60), pupil=(.24, .92), light=(-.34, .20))
+    q = mix(c[..., :3], pu, m); e = e * (1 - m)[..., None]; return alive(np.dstack([q, c[..., 3]]), e, x, y, iris=(.02, -.03, .60), pupil=(.24, .92), light=(-.34, .20), fibre=1.7, shadow=1.35, glow=.45)
 hero.eye_paint = eye_paint; _ey = K._eyes
 def _eyes(iris, one, S=512):  # the eye always lies on top of the face, never cut by it
     p = _ey(iris, one, S); A = K.b.arrays(); v = p['v']
@@ -228,8 +292,10 @@ def glasspud(bn, bi, one, S):  # flat shining puddles: a soft edge that runs out
     for c0, R_, sd in PUDS:
         ed = 1 + .10 * np.cos(2 * a + sd) + .07 * np.cos(3 * a + 2 * sd) + .03 * np.cos(5 * a - sd); y = .0018 + .0030 * np.exp(-((r - .36) / .06) ** 2) + .0018 * np.exp(-((r - .64) / .07) ** 2); q = np.stack([c0[0] + (r[:, None] * R_ * 1.25 * ed[None]) * np.sin(a)[None], c0[1] + y[:, None] * np.ones(m + 1)[None], c0[2] + (r[:, None] * R_ * 1.25 * ed[None]) * np.cos(a)[None] * .92], -1).reshape(-1, 3)
         z = q[F0[len(F0) // 2]]; F = F0 if np.cross(z[1] - z[0], z[2] - z[0])[1] > 0 else F0[:, ::-1]; v.append(q); f.append(F + o_); o_ += len(q); u.append(np.c_[(.5 + .495 * r[:, None] * np.sin(a)[None]).ravel(), (.5 - .495 * r[:, None] * np.cos(a)[None]).ravel()])
+        for k in range(7 if R_ > .09 else 4 if R_ > .045 else 3):  # half domes that swell and burst
+            b0 = sd + k * 2.4; rb = R_ * (.30, .17, .23, .12, .19, .10, .14)[k]; cb = c0 + V(np.sin(b0), 0, np.cos(b0) * .92) * R_ * (.30 + .52 * ((k * .618) % 1)); el, az = np.meshgrid(np.linspace(0, PI2 / 4, 5), np.arange(13) / 12 * PI2, indexing='ij'); q = cb + np.stack([np.cos(el) * np.sin(az), np.sin(el) * .92, np.cos(el) * np.cos(az)], -1).reshape(-1, 3) * rb; F = gridx(5, 13); z = q[F[8]]; F = F if np.cross(z[1] - z[0], z[2] - z[0]) @ (z.mean(0) - cb) > 0 else F[:, ::-1]; rr_ = (1 - el / (PI2 / 4)) * .066; v.append(q); f.append(F + o_); o_ += len(q); u.append(np.c_[(.075 + rr_ * np.sin(az)).ravel(), (.075 - rr_ * np.cos(az)).ravel()])
     v, f, u = np.vstack(v), np.vstack(f), np.vstack(u); T_ = 512; y, x = np.mgrid[0:T_, 0:T_] / (T_ - 1.) * 2 - 1; r = np.hypot(x, y); n1 = noise3(np.c_[x.ravel() * 3, y.ravel() * 3, 0 * x.ravel()], 1., 3).reshape(T_, T_); sw = .55 + .45 * np.cos(np.arctan2(-y, x) - 2.1); rg = .62 * np.exp(-((r - .34) / .020) ** 2) * sw + .34 * np.exp(-((r - .60) / .022) ** 2) * sw[::-1] + .55 * np.exp(-(r / .07) ** 2); hl = np.exp(-((r - .52) / .07) ** 2) * smooth(.75, .2, np.abs(np.angle(np.exp(1j * (np.arctan2(-y, x) - 2.3)))))
-    c = ramp(['#f2ff9a', '#b8f24a', '#63d85a', '#2fb890'], np.clip(r * .95 + .35 * (n1 - .5), 0, 1).ravel()).reshape(T_, T_, 3); c = mix(c, hexc('#fbffd8'), np.clip(.70 * rg + .85 * hl, 0, .92)); al = np.clip(.68 * smooth(.93, .70, r + .16 * (n1 - .5)) + .30 * rg * smooth(1., .7, r) + .4 * hl, 0, .92); im = lambda q: (srgb(np.clip(q, 0, 1)) * 255 + .5).astype(np.uint8)
+    c = ramp(['#f2ff9a', '#b8f24a', '#63d85a', '#2fb890'], np.clip(r * .95 + .35 * (n1 - .5), 0, 1).ravel()).reshape(T_, T_, 3); c = mix(c, hexc('#fbffd8'), np.clip(.70 * rg + .85 * hl, 0, .92)); al = np.clip(.68 * smooth(.93, .70, r + .16 * (n1 - .5)) + .30 * rg * smooth(1., .7, r) + .4 * hl, 0, .92); im = lambda q: (srgb(np.clip(q, 0, 1)) * 255 + .5).astype(np.uint8); rb = np.hypot(x + .85, y + .85) / .132; B_ = rb < 1.08; hb = smooth(.24, .12, np.hypot(x + .885, y + .895) / .132); c = np.where(B_[..., None], mix(mix(hexc('#a8ec3c'), hexc('#f2ffb8'), smooth(.55, 1., rb)), hexc('#ffffff'), hb), c); al = np.where(B_, np.clip(.26 + .60 * smooth(.45, 1., rb) + .7 * hb, 0, .95), al)
     return dict(name='glasspud', v=v, n=kit.normals(v, f), uv=u, f=f, w=one(len(v), 'perch'), color=Image.fromarray(np.dstack([im(c), (al * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=Image.fromarray(im(c * (.08 + .16 * np.clip(rg, 0, 1))[..., None])), rough=.05, blend=True)
 def puddlex(c0, R_, sd, w='perch'):  # a flat mirror of venom with a few drops that jump where one has landed
     PUDS.append((np.asarray(c0, float), R_, sd))
@@ -237,10 +303,14 @@ def puddlex(c0, R_, sd, w='perch'):  # a flat mirror of venom with a few drops t
 def wispx(C, wd, w, sd, twist=1.2, n=34, m=6):  # a breath: two thin veils that cross and turn round each other
     C = catmull(C, n); t = np.linspace(0, 1, n); T = unit3(np.gradient(C, axis=0)); U = unit3(np.cross(T, V(.2, .1, .97))); Q = np.cross(T, U); W_ = np.interp(t, np.linspace(0, 1, len(wd)), wd); x = np.linspace(-1, 1, m)
     for k in range(2): a = twist * PI2 * t * .5 + k * PI2 / 4 + sd; S_ = U * np.cos(a)[:, None] + Q * np.sin(a)[:, None]; N_ = np.cross(T, S_); v = (C[:, None] + S_[:, None] * (x[None] * W_[:, None])[..., None] + N_[:, None] * (.30 * W_[:, None] * np.cos(x * 2.4 + 6 * t[:, None] + sd))[..., None]).reshape(-1, 3); putx(MIS, v, gridx(n, m), np.c_[np.repeat(t, m) * .98 + .01, (np.tile(x * .5 + .5, n) + (int(sd * 7 + k) % 2)) / 2], w)
-def _pack(M, one): return dict(v=np.vstack(M[0]), n=kit.normals(np.vstack(M[0]), np.vstack(M[1])), uv=np.vstack(M[2]), f=np.vstack(M[1]), w=np.vstack([one(n, w) for w, n in M[3]]))
+def _w(one, n, w): return one(n, w) if isinstance(w, str) else sum(one(n, k) * np.broadcast_to(x, n)[:, None].astype(np.float32) for k, x in w)
+def _pack(M, one): return dict(v=np.vstack(M[0]), n=kit.normals(np.vstack(M[0]), np.vstack(M[1])), uv=np.vstack(M[2]), f=np.vstack(M[1]), w=np.vstack([_w(one, n, w) for w, n in M[3]]))
 def _im(q): return (srgb(np.clip(q, 0, 1)) * 255 + .5).clip(0, 255).astype(np.uint8)
 def venomx(one, S=512):
-    y, x = np.mgrid[0:S, 0:S] / (S - 1.); R = lambda cs, q: ramp(cs, np.clip(q, 0, 1).ravel()).reshape(S, S, 3); g = R(['#f3ff8a', '#d4fb4c', '#98ee3a', '#48d468', '#1fa08a', '#0f5a78'], y); g = mix(g, V(1, 1, 1), .8 * np.exp(-((x - .13) / .025) ** 2 - ((y - .62) / .10) ** 2)); c, e = g * .82, g * (.34 - .14 * y)[..., None]; L = (x >= .40) & (x < .69); g = R(STEM, y); c[L] = g[L]; e[L] = (g * (.05 + .30 * smooth(.6, 1., y))[..., None])[L]; L = x >= .69; xs = np.abs((x - .84) / .14); g = R(LEAF, y * .8 + .2 * xs); g = mix(g, X_LINE, .8 * np.maximum(smooth(.10, .03, xs), smooth(.86, .97, xs))); c[L] = g[L]; e[L] = (g * .06)[L]
+    y, x = np.mgrid[0:S, 0:S] / (S - 1.); R = lambda cs, q: ramp(cs, np.clip(q, 0, 1).ravel()).reshape(S, S, 3); g = R(['#f3ff8a', '#d4fb4c', '#98ee3a', '#48d468', '#1fa08a', '#0f5a78'], y); g = mix(g, V(1, 1, 1), .8 * np.exp(-((x - .13) / .025) ** 2 - ((y - .62) / .10) ** 2)); c, e = g * .82, g * (.34 - .14 * y)[..., None]; L = (x >= .40) & (x < .69); g = R(STEM, y); c[L] = g[L]; e[L] = (g * (.05 + .30 * smooth(.6, 1., y))[..., None])[L]; L = x >= .69; xs = np.abs((x - .84) / .14); u_ = np.clip((x - .70) / .28, 0, 1); n_ = noise3(np.c_[np.cos(u_ * PI2).ravel() * 2, np.sin(u_ * PI2).ravel() * 2, y.ravel() * 5], 1.6, 3).reshape(S, S); g = R(['#2a1040', '#5e1c78', '#a03aa0', '#d870b8'], y / .66 * (.75 + .5 * n_)); e2 = g * .05; sp = np.zeros((S, S))
+    for y0, k, r_ in ((.10, 3, .055), (.27, 5, .050), (.43, 8, .040), (.56, 11, .026)):  # spots of venom on the cap
+        for i in range(k): du = np.abs((u_ - (i + .37 * k * y0 * 3 + .12 * np.sin(i * 9.1 + k)) / k + .5) % 1 - .5) * PI2 * np.sin(y0 / .66 * 1.45) * .42; sp = np.maximum(sp, smooth(r_, r_ * .6, np.hypot(du, y - y0) * (1 + .3 * np.sin(i * 5.3))))
+    sp = sp * (y < .64); g = mix(g, hexc('#d6ff6a'), sp); e2 = mix(e2, hexc('#b4f43c') * .55, sp); gi = smooth(.67, .70, y); st = .5 + .5 * np.cos(u_ * PI2 * 26); gg = mix(hexc('#3f7a14') * .7, hexc('#e2ff90'), st); g = mix(g, gg, gi); e2 = mix(e2, gg * .50, gi); c[L] = g[L]; e[L] = e2[L]
     print('venom', sum(len(q) for q in SOL[1])); return dict(name='venom', color=Image.fromarray(_im(c)), emit=Image.fromarray(_im(e)), rough=.35, double=True, **_pack(SOL, one))
 def hazex(one, S=512):
     y, x = np.mgrid[0:S, 0:S] / (S - 1.); b_ = (y * 2) % 1; k = (y > .5) * 1.; wv = b_ + .13 * np.sin(x * 15 + 3 * k) + .06 * np.sin(x * 37 + 1); n1 = noise3(np.c_[x.ravel() * 9 + 5 * k.ravel(), wv.ravel() * 3.2, k.ravel() * 3], 1., 3).reshape(S, S); n2 = noise3(np.c_[x.ravel() * 5, wv.ravel() * 11, k.ravel() * 7 + 2], 1., 3).reshape(S, S); al = smooth(0, .42, b_) * smooth(1, .58, b_) * smooth(0, .06, x) * smooth(1., .45, x) * (.12 + .88 * smooth(.36, .68, .7 * n1 + .3 * n2)) * MISTA; c = ramp(MIST, np.clip(x * .95 + .25 * (n1 - .5), 0, 1).ravel()).reshape(S, S, 3)
@@ -269,8 +339,16 @@ for i, L_ in ((1, .30), (2, .36), (3, .42), (4, .42), (5, .50)):  # warm breath 
     a = J[i]; sd = 1 if i % 2 else -1; wispx([a + V(.05 * sd, .03, 0), a + V(.085 * sd, .08 + .1 * L_, -.01), a + V(.055 * sd, .06 + .45 * L_, -.03), a + V(.10 * sd, .05 + .75 * L_, -.045), a + V(.06 * sd, .05 + 1.1 * L_, -.05)], [.024, .056, .076, .082, .046], f'tail{i}', i * .9)
 q_ = e_[-1] - V(0, r_ * 2.95, 0); y0 = posed('tail5', q_)[1]; y = .075
 for k in range(2): dropx(q_ - V(0, y, 0), .0165 - .0018 * k, 'tail5', 1.8, n=7, m=8); y += .075 + .022 * k
-for x, z_, R_, sd in ((-.30, 1.04, .115, 2.), (-.50, .90, .044, 5.), (-.10, 1.16, .036, 8.), (.72, .84, .062, 3.)): puddlex(V(x, 0, z_), R_, sd)  # where the sting has been
+def thread(o, R, F, M, bF, bM, at_, sag, r0, beads):
+    CF, CM = [catmull([V(*p) for p in q], 60) for q in (F, M)]; j = int(at_ * 59); a, b_ = o + R @ CF[j] * CS, o + R @ CM[j] * CS; T3_ = np.stack([posed(bF, a + V(*e)) - posed(bF, a) for e in np.eye(3)], 1); dn = T3_.T @ V(0, -1, 0); t = np.linspace(0, 1, 26); P = a + (b_ - a) * t[:, None] + dn * (sag * 4 * t * (1 - t))[:, None]; tubex(P, r0 * (1 + 2.2 * np.abs(2 * t - 1) ** 5), [(bF, np.repeat(1 - t, 6)), (bM, np.repeat(t, 6))], .05, .33, 5)
+    for u, r_ in beads: k = int(u * 25); dropx(P[k] + dn * r_ * .5, r_, [(bF, 1 - u), (bM, u)], 1.25, n=6, m=7)
+thread(oR, RC, CRF, CRM, 'fcR', 'fdR', .985, .045, .0036, ((.38, .0105), (.60, .0150))); thread(oR, RC, CRF, CRM, 'fcR', 'fdR', .80, .085, .0028, ((.52, .0125),)); thread(oL, RU, CUF, CUM, 'fcL', 'fdL', .985, .040, .0032, ((.55, .0115),)); thread(oL, RU, CUF, CUM, 'fcL', 'fdL', .72, .070, .0026, ((.42, .0105), (.66, .0080)))
+def toad(x, z_, h_, R_, lx, lz, sd):  # a toadstool that has just shot up: bent stem, spotted cap, glowing gills
+    t = np.linspace(0, 1, 9); C = V(x, -.004, z_) + V(lx, 0, lz) * h_ * (t ** 1.7)[:, None] + V(0, h_, 0) * t[:, None]; tubex(C, R_ * np.interp(t, [0, .15, .8, 1], [.34, .24, .19, .22]), 'perch', .42, .66, 6); ax = unit(C[-1] - C[-3]); u = unit(np.cross(ax, V(.3, .1, 1))); w = np.cross(u, ax); pr = np.array([(0, .92), (.34, .86), (.66, .66), (.90, .34), (1., .06), (.94, -.06), (.55, .10), (.16, .16)]); m = 13; a = np.arange(m + 1) / m * PI2; wob = 1 + .07 * np.cos(2 * a + sd) + .04 * np.cos(3 * a + 2 * sd)
+    v = (C[-1] + (u * np.cos(a)[:, None] + w * np.sin(a)[:, None])[None] * (pr[:, :1] * R_ * wob[None])[..., None] + ax * (pr[:, 1:] * R_)[..., None]).reshape(-1, 3); f = gridx(8, m + 1); g = v[f[2 * m * 2 + 2]]; f = f if np.cross(g[1] - g[0], g[2] - g[0]) @ (g.mean(0) - C[-1]) > 0 else f[:, ::-1]; putx(SOL, v, f, np.c_[np.tile(.70 + .28 * a / PI2, 8), np.repeat([.01, .16, .34, .52, .66, .70, .86, .99], m + 1)], 'perch')
+for x, z_, R_, sd in ((-.30, 1.04, .135, 2.), (-.56, .93, .062, 5.), (-.08, 1.17, .046, 8.), (.66, .92, .110, 3.), (.90, .74, .050, 1.), (.30, 1.10, .040, 6.), (-.88, .60, .050, 4.), (1.03, .16, .055, 7.)): puddlex(V(x, 0, z_), R_, sd)  # where it has fallen, the ground boils
+for i, (x, z_, h_, R_, lx, lz) in enumerate(((-.41, .99, .150, .046, -.30, .0), (-.35, .94, .095, .034, -.05, -.25), (-.44, 1.09, .060, .027, -.3, .3), (-.22, 1.13, .050, .023, .3, .3), (.75, .86, .165, .050, .28, .05), (.69, .83, .090, .032, .0, -.3), (.79, .95, .062, .028, .35, .2), (.58, .98, .048, .022, -.3, .2), (-.60, .87, .078, .028, -.3, -.1), (.93, .69, .070, .027, .3, .0), (-.93, .55, .088, .031, -.3, .0), (1.08, .12, .080, .030, .3, .0), (-.05, 1.21, .042, .019, .2, .3))): toad(x, z_, h_, R_, lx, lz, i * 1.7)
 for x, z_, k, sd in ((-.30, 1.04, 1., .4), (-.34, 1.02, .8, 2.3), (.72, .84, .6, 1.2)): wispx([V(x, .01, z_), V(x + .05 * k, .08 * k, z_), V(x - .03 * k, .15 * k, z_ - .01), V(x + .03 * k, .24 * k, z_ - .02)], [.05 * k, .055 * k, .05 * k, .026 * k], 'perch', sd)
 from wonder import wonder
 wonder(K, power='tail5', trace='bubbles', colors=['#53308c', '#8cec1c', '#eaffb0'])
-K.save(res=.0068, tris=40000, head_tex=1.6)
+K.save(res=.0068, tris=36000, head_tex=1.9)

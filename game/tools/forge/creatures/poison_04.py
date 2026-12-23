@@ -20,7 +20,7 @@ K = Skunk('poison_04'); b = K.b; B = b.bone; K.alive = .05; K.shade = (.60, .56,
 # ============================================================ body: low, broad behind, high rump
 K.S, K.L, K.H = .62, .46, .92; H = K.H; K.hc = V(0, .790, .790); K.nk = [V(0, .60, .44), V(0, .70, .62)]; K.nb = K.nk[0]; hc = K.hc
 E1 = unit(V(-.51, 0, .86)); E2 = V(0, 1, 0); E3 = V(.86, 0, .51); CS = V(.155, 1.590, -.520); RS0 = .205  # the scroll: middle, plane of the bow, first radius
-scroll = lambda a: CS + (E1 * np.sin(a)[..., None] + E2 * np.cos(a)[..., None]) * (RS0 * np.exp(-.176 * a))[..., None] + E3 * (.075 * smooth(3.5, 9., a))[..., None]
+scroll = lambda a: CS + (E1 * np.sin(a)[..., None] + E2 * np.cos(a)[..., None]) * (RS0 * np.exp(-.176 * a))[..., None] + E3 * (.095 * smooth(3.0, 8., a))[..., None]
 SP = [V(0, .690, -.470), V(.085, .730, -.760), V(.275, .890, -1.030), V(.450, 1.190, -1.170), V(.485, 1.510, -1.085), V(.385, 1.735, -.900), CS + E2 * RS0 - E1 * .10, CS + E2 * RS0]; SC = catmull(SP, 241); S_at = lambda t: SC[np.clip((np.asarray(t) * 240).round().astype(int), 0, 240)]; TKN = [0, .15, .31, .47, .63, .80, .97]
 K.tail = [S_at(t) for t in TKN] + [CS]
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, .58, -.30]); B('spine', 'hips', [0, .60, -.02]); B('chest', 'spine', [0, .55, .26]); B('neck', 'chest', K.nk[0]); B('head', 'neck', hc + V(0, -.10, -.16) * H); B('jaw', 'head', hc + V(0, -.10, .02) * H); p_ = 'hips'
@@ -127,8 +127,8 @@ def hard(k, P, sv, N, ed):
         z = i == j; q = nm_[j]; T, x1 = t[z], x[z]; ax_ = np.abs(x1)
         if q in RAMP:
             st_ = .5 + .30 * np.cos(x1 * 15.7) + .20 * np.cos(x1 * 27. + T * 3.); g = ramp(RAMP[q], np.clip(T + .06 * (st_ - .5) + .05 * (ax_ - .4), 0, 1)); g = g * (.62 + .38 * smooth(.02, .34, T)[:, None]) * (1 - .14 * (1 - st_) * smooth(1., .6, T))[:, None]; c[z] = g; hm[z] = .0014 * st_; em[z] = g * ((.32 if q == 'edge' else .08) * smooth(.3, 1., T))[:, None]
-        elif q == 'hair': s_ = .5 + .32 * np.cos(x1 * TAU * 3 + 2 * T) + .18 * np.cos(x1 * TAU * 7 + 4 * T); g = ramp(['#ffffff', '#fff4fa', '#ffc4e2', '#ff74bc', '#ff3aa0', '#ff2a8e'], np.clip(T * 1.02 + .07 * (s_ - .5), 0, 1)); g = g * (1 - .13 * s_ * smooth(1., .7, T))[:, None]; c[z] = g; em[z] = g * (.10 + .30 * smooth(.45, 1., T))[:, None]; hm[z] = -.0018 * s_; r[z] = .45
-        elif q == 'earin': g = mix(X('#ff7dbb'), X('#5a1a4a'), smooth(.62, .05, 1 - ax_) * .5 + smooth(.55, .0, T) * .6); c[z] = mix(g, X('#2a1f58'), smooth(.86, .95, ax_)); em[z] = g * (.10 * smooth(.9, .6, ax_))[:, None]
+        elif q == 'hair': s_ = .5 + .32 * np.cos(x1 * TAU * 3 + 2 * T) + .18 * np.cos(x1 * TAU * 7 + 4 * T); g = ramp(['#ffffff', '#fff4fa', '#ffc4e2', '#ff74bc', '#ff3aa0', '#ff2a8e'], np.clip(T * 1.02 + .07 * (s_ - .5), 0, 1)); g = g * (1 - .13 * s_ * smooth(1., .7, T))[:, None]; c[z] = g; em[z] = g * (.10 + .30 * smooth(.45, 1., T))[:, None]; hm[z] = -.0018 * s_; r[z] = .78
+        elif q == 'earin': g = mix(X('#ff7dbb'), X('#5a1a4a'), smooth(.62, .05, 1 - ax_) * .5 + smooth(.55, .0, T) * .6); c[z] = mix(g, X('#2a1f58'), smooth(.86, .95, ax_)); em[z] = g * (.10 * smooth(.9, .6, ax_))[:, None]; vs = noise3(np.c_[x1 * 7, T * 2.2, 0 * T], 1., 3) - .5; c[z] = c[z] * (1 + .9 * vs)[:, None]; hm[z] = .0012 * vs; r[z] = .92
         elif q == 'earout': c[z] = mix(X('#17112c'), X('#4a3896'), smooth(.2, 1., T))
         elif q == 'stud': c[z] = X('#ff4aa4'); em[z] = X('#ff4aa4') * .75; r[z] = .15
         elif q == 'stud2': c[z] = X('#f2fbff'); r[z] = .2
@@ -156,7 +156,7 @@ def skin1(P, N):
     arc = arc * hd * (Q[:, 0] > .1); c = mix(c, X('#c8ff4a'), arc); em += X('#a4ea2b') * (.55 * arc)[:, None]; hm += .001 * arc
     # short fur on the face: fine strokes that run back from the nose, in two lengths
     fu = q - V(0, -.030, Z - .02); fr_ = np.linalg.norm(fu, axis=1) + 1e-6; fu = fu / fr_[:, None]; s1 = noise3(np.c_[fu[:, 0] * 44, fu[:, 1] * 44, fu[:, 2] * 12 + fr_ * 17], 1., 3) - .5; s2 = noise3(np.c_[fu[:, 0] * 90, fu[:, 1] * 90, fu[:, 2] * 20 + fr_ * 26 + 7], 1., 2) - .5; fk = hd * smooth(.05, .12, fr_); c = c * (1 + (.62 * s1 + .42 * s2) * fk)[:, None]; hm += (.0030 * s1 + .0016 * s2) * fk; ro = lerp(ro, .86, fk)
-    a = nose(q); c = mix(c, X('#ff5fae'), a); hm = hm * (1 - a); ro = lerp(ro, .22, a); er = smooth(ERW * 1.30, ERW * 1.02, np.linalg.norm(A - ECW, axis=1)) * hd * (1 - lm); c = mix(c, X('#2a1f58'), .85 * er * (1 - bz))
+    a = nose(q); c = mix(c, X('#ff5fae'), a); hm = hm * (1 - a); np_ = noise3(P, 150., 2) - .5; hm = hm + .0016 * np_ * a; c = c * (1 + .35 * np_ * a)[:, None]; ro = lerp(ro, .50, a); er = smooth(ERW * 1.30, ERW * 1.02, np.linalg.norm(A - ECW, axis=1)) * hd * (1 - lm); c = mix(c, X('#2a1f58'), .85 * er * (1 - bz))
     m = (q[:, 2] > .02) & (q[:, 2] < Z + .02) & (np.abs(P[:, 1] - K.my(P)) < .034 * H) & (np.linalg.norm((Q - V(.024, -.026, Z + .01)), axis=1) > .035)
     if m.any(): d = -field(SOLID, P[m]); w = smooth(.0035, .0075, d); g = ramp(['#7a2450', '#4a1434', '#1e0918'], np.clip(d / .05, 0, 1)); c[m] = mix(c[m], g, w); hm[m] *= 1 - w; ro[m] = lerp(ro[m], .4, w); em[m] *= (1 - w)[:, None]
     return c, hm, ro, em
@@ -221,11 +221,11 @@ for q in (1, -1):  # the haunches let go as well
     for p, d, L_, r in (((.150, .640, -.360), (.28, .10, -1.), .32, .046), ((.190, .540, -.380), (.42, .02, -1.), .34, .048), ((.200, .430, -.370), (.50, .06, -1.), .30, .044), ((.130, .720, -.420), (.20, .30, -1.), .30, .044)): p, d = V(*p) * V(q, 1, 1), unit(V(*d) * V(q, 1, 1)); flow([p - d * .05, p + d * L_ * .22 + V(.02 * q, 0, 0), p + d * L_ * .52 + V(.03 * q, .01, 0), p + d * L_ * .80 + V(.02 * q, .05, 0), p + d * L_ + V(0, .115, 0)], np.array(LOCK) * r, 'hips', .3, .45, .10, .92, .0)
 # ---- the scroll: the plume rolls in on itself one and a half times, thinner and brighter all the way to the eye
 AS = np.linspace(-.35, 9.3, 26); flow(list(scroll(AS)), np.interp(AS, [-.35, 1.6, 3.2, 6.3, 8.4, 9.3], [.078, .080, .068, .034, .020, .010]), 'tail6', .16, .30, .02, 1., .5, 1.)
-for a_, L_, r_, ou in ((-.30, .30, .046, .62), (.25, .34, .048, .50), (.80, .32, .046, .62), (1.32, .27, .042, .50), (1.85, .21, .036, .62), (4.35, .17, .032, .60), (5.10, .15, .030, .75)):  # locks that fly off the back of the roll like spray off a wave, and bend after it
+for a_, L_, r_, ou in ((-.30, .30, .046, .62), (.25, .34, .048, .50), (.80, .32, .046, .62), (1.32, .25, .038, .70)):  # locks that fly off the back of the roll like spray off a wave, and bend after it
     for q_ in (-1, 1):
-        a0 = V(a_ + .10 * q_)[0]; o = scroll(a0); T_ = unit(scroll(a0 + .02) - o); O_ = unit(o - CS); R_ = float(np.interp(a0, [0, 1.6, 3.2, 6.3], [.080, .080, .068, .034])); L2 = L_ * (1 if q_ > 0 else .78); n = 26; pp = o + O_ * R_ * .35 + E3 * .040 * q_; pts = []
+        a0 = V(a_ + .10 * q_)[0]; o = scroll(a0); T_ = unit(scroll(a0 + .02) - o); O_ = unit(o - CS); R_ = float(np.interp(a0, [0, 1.6, 3.2, 6.3], [.080, .080, .068, .034])); L2 = L_ * (1 if q_ > 0 else .78); n = 26; pp = o + O_ * R_ * .50 - E3 * (.012 if q_ > 0 else .050); pts = []
         for m_ in range(n):
-            u = m_ / (n - 1); th = ou * (1.25 - 1.9 * u ** 1.4); pts.append(pp); pp = pp + unit(T_ * np.cos(th) + O_ * np.sin(th) + E3 * .30 * q_) * L2 / n
+            u = m_ / (n - 1); th = ou * (1.25 - 1.9 * u ** 1.4); pts.append(pp); pp = pp + unit(T_ * np.cos(th) + O_ * np.sin(th) - E3 * (.05 if q_ > 0 else .35)) * L2 / n
         flow(np.array(pts)[::3], np.array(LOCK) * r_ * (1 if q_ > 0 else .85), 'tail6', .16, .42, .05, 1., .6)
 PF, PA = np.array(PF), np.array(PA, float); PWM = np.zeros((len(PF), len(BN) + 1), np.float32); print('smoke', len(PF), 'balls', LN[0], 'locks')
 for i, q in enumerate(PW):
@@ -282,7 +282,7 @@ def tube(P, r, col, w, seg=7, flat=1., up=None):
     n = len(P); t = np.linspace(0, 1, n); T = unit3(np.gradient(P, axis=0)); U = unit3(np.cross(T, np.broadcast_to(V(.3, .2, 1) if up is None else up, T.shape))); Q = np.cross(U, T); a = np.arange(seg + 1) / seg * TAU; r = np.broadcast_to(r, n); v = (P[:, None] + (U[:, None] * np.cos(a)[None, :, None] + Q[:, None] * np.sin(a)[None, :, None] * flat) * r[:, None, None]).reshape(-1, 3); addm(v, grid_f(n, seg + 1), col, np.tile(np.arange(seg + 1) / seg, n), np.repeat(t, seg + 1), w if isinstance(w, str) else [(k, np.repeat(q, seg + 1)) for k, q in w(t)])
 STR = []
 for i, (x_, z_, a_) in enumerate(((-.040, .185, 2.10), (.0, .085, 2.85), (.040, -.015, 3.60))):
-    lo = K.hit(V(x_, .52, z_), V(0, 1, 0), .5)[0]; o = scroll(V(a_)[0]); hi = o + unit(o - CS) * .030; STR.append((lo, hi)); t = np.linspace(0, 1, 90); SD = unit(hi - lo); SY = unit(np.cross(E3, SD)); P = lo + (hi - lo) * t[:, None] + SY * (.0115 * np.sin(PI * t) ** .7 * np.sin(PI * (4 + i) * t + i))[:, None]
+    lo = K.hit(V(x_, .52, z_), V(0, 1, 0), .5)[0]; o = scroll(V(a_)[0]); hi = o + unit(o - CS) * .030; STR.append((lo, hi)); t = np.linspace(0, 1, 90); SD = unit(hi - lo); SY = unit(np.cross(E3, SD)); P = lo + (hi - lo) * t[:, None] + SY * (.0042 * np.sin(PI * t) ** .7 * np.sin(PI * (5 + i) * t + i))[:, None]
     P = np.vstack([catmull([K.hit(V(x_ * .9, .52, z_ + .13), V(0, 1, 0), .5)[0] - V(0, .010, 0), K.hit(V(x_, .52, z_ + .06), V(0, 1, 0), .5)[0] + V(0, .002, 0), P[0] + SD * .02], 12)[:-1], P[3:]]); tube(P, .0070, 'string', lambda t: [('chest', np.clip(1 - t / .16, 0, 1)), ('spine', np.clip(t / .16, 0, 1) * (1 - t)), ('tail6', np.clip(t / .16, 0, 1) * t)])
 s0, s1 = STR[1]; SD = unit(s1 - s0); slen = np.linalg.norm(s1 - s0); RC_ = s0 + SD * slen * .50
 B('perch', 'root', [0, 0, 0]); RS = np.random.default_rng(21)
@@ -293,12 +293,12 @@ def wave(bn, bi, one, S):  # each stamp runs out over the ground as a wave of fo
     T_ = 768; y, x = np.mgrid[0:T_, 0:T_] / (T_ - 1.); rr = .05 + .81 * y; th = x * TAU; q = np.c_[(rr * np.sin(th)).ravel(), (rr * np.cos(th)).ravel(), np.zeros(T_ * T_)]; n1 = noise3(q, 8., 4).reshape(T_, T_); k = cr(rr + .035 * (n1 - .5)); al = np.clip(k * (.45 + .8 * smooth(.32, .62, n1)) + .30 * br(rr + .07 * (n1 - .5)) * smooth(.36, .68, n1), 0, .86) * smooth(.86, .74, rr) * smooth(.05, .10, rr); c = ramp(['#2c8a4a', '#6fcc2e', '#c4f64a', '#f6ffb4'], np.clip(.25 + .75 * k * (.6 + .7 * n1), 0, 1).ravel()).reshape(T_, T_, 3); im = lambda q: (srgb(q).clip(0, 1) * 255 + .5).astype(np.uint8)
     return dict(name='haze2', v=v, n=kit.normals(v, f), uv=np.c_[np.tile(np.arange(m + 1) / m, n), np.repeat(np.linspace(0, 1, n), m + 1)], f=f, w=one(len(v), 'perch'), color=Image.fromarray(np.dstack([im(c), (al * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=Image.fromarray(im(c * (.30 * k)[..., None])), rough=.9, blend=True, double=True)
 WV = []
-for i, (u, R0, w_) in enumerate(((.24, .115, .034), (.50, .175, .044), (.77, .240, .054))): B(f'ring{i}', 'tail4' if i else 'spine', s0 + SD * slen * u); WV.append((s0 + SD * slen * u, R0, w_, f'ring{i}', 1. - .20 * i))
+for i, (u, R0, w_) in enumerate(((.22, .130, .048), (.50, .185, .060), (.78, .245, .072))): B(f'ring{i}', 'tail4' if i else 'spine', s0 + SD * slen * u); WV.append((s0 + SD * slen * u, R0, w_, f'ring{i}', 1. - .20 * i))
 def sound(bn, bi, one, S):  # each wave: one bright thin crest, a breath of colour on both sides, and it swings along the string as a sound does
     u_ = unit(np.cross(V(0, 1, .01), SD)); q_ = np.cross(SD, u_); n, m = 90, 7; v, f, uv, w = [], [], [], []; A, X_ = np.meshgrid(np.linspace(0, TAU, n), np.linspace(-1, 1, m), indexing='ij')
-    for i, (c0, R0, w_, bone, k) in enumerate(WV): R_ = R0 + w_ * X_ + .010 * np.sin(3 * A + i); h_ = R0 * .10 * np.cos(4 * A + 1.3 * i) - .35 * w_ * X_ ** 2; f.append(grid_f(n, m) + n * m * i); v.append((c0 + u_ * (R_ * np.cos(A))[..., None] + q_ * (R_ * np.sin(A))[..., None] + SD * h_[..., None]).reshape(-1, 3)); uv.append(np.c_[A.ravel() / TAU, (X_.ravel() * .47 + .5 + i) / 3]); w.append(one(n * m, bone))
-    y, x = np.mgrid[0:768, 0:1024]; y = y / 767 * 3; x = x / 1023.; i_ = np.clip(np.floor(y), 0, 2); d = (y - i_ - .5) * 2; a = x * TAU; q = np.c_[(np.cos(a) * 1.7 + 9 * i_).ravel(), (np.sin(a) * 1.7).ravel(), d.ravel() * .5]; n1 = noise3(q, 2.4, 3).reshape(x.shape); d2 = d + .30 * (n1 - .5); k = 1. - .20 * i_
-    al = np.exp(-(d2 / .085) ** 2) * (.45 + .75 * smooth(.30, .60, n1)) + .34 * np.exp(-((d2 - .10) / .34) ** 2) * smooth(.28, .70, n1); al = np.clip(al * smooth(1., .72, np.abs(d)) * k, 0, .95); hue = np.clip(.5 + .5 * np.sin(2 * a + 1.4 * i_ + 2.2 * (n1 - .5)), 0, 1); c = ramp(['#8dff3c', '#d6ff66', '#f4ffc8', '#e79cff', '#a45cff'], (hue * .85 + .10 * np.abs(d)).clip(0, 1).ravel()).reshape(*x.shape, 3); im = lambda q: (srgb(q).clip(0, 1) * 255 + .5).astype(np.uint8); v, f = np.vstack(v), np.vstack(f)
+    for i, (c0, R0, w_, bone, k) in enumerate(WV): R_ = R0 * (1 + .03 * np.sin(2 * A + i)) + w_ * X_; h_ = R0 * .05 * np.cos(2 * A + 1.3 * i) - .45 * w_ * X_ ** 2; f.append(grid_f(n, m) + n * m * i); v.append((c0 + u_ * (R_ * np.cos(A))[..., None] + q_ * (R_ * np.sin(A))[..., None] + SD * h_[..., None]).reshape(-1, 3)); uv.append(np.c_[A.ravel() / TAU, (X_.ravel() * .47 + .5 + i) / 3]); w.append(one(n * m, bone))
+    y, x = np.mgrid[0:768, 0:1024]; y = y / 767 * 3; x = x / 1023.; i_ = np.clip(np.floor(y), 0, 2); d = (y - i_ - .5) * 2; a = x * TAU; q = np.c_[(np.cos(a) * 1.7 + 9 * i_).ravel(), (np.sin(a) * 1.7).ravel(), d.ravel() * .5]; n1 = noise3(q, 2.4, 3).reshape(x.shape); d2 = d + .16 * (n1 - .5); k = 1. - .20 * i_
+    al = np.exp(-(d2 / .11) ** 2) * (.55 + .5 * smooth(.30, .60, n1)) + .50 * np.exp(-((d2 - .16) / .42) ** 2) * smooth(.24, .62, n1); al = np.clip(al * smooth(1., .72, np.abs(d)) * k, 0, .95); hue = np.clip(.5 + .5 * np.sin(2 * a + 1.4 * i_ + 2.2 * (n1 - .5)), 0, 1); c = ramp(['#8dff3c', '#d6ff66', '#f4ffc8', '#e79cff', '#a45cff'], (hue * .85 + .10 * np.abs(d)).clip(0, 1).ravel()).reshape(*x.shape, 3); im = lambda q: (srgb(q).clip(0, 1) * 255 + .5).astype(np.uint8); v, f = np.vstack(v), np.vstack(f)
     return dict(name='hazesound', v=v, n=kit.normals(v, f), uv=np.vstack(uv), f=f, w=np.vstack(w), color=Image.fromarray(np.dstack([im(c), (al * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=Image.fromarray(im(c * .42)), rough=.9, blend=True, double=True)
 def strings(bn, bi, one, S):
     v, f, u = np.vstack(SV), np.vstack(SF), np.vstack(SU); w = []
@@ -311,7 +311,7 @@ def strings(bn, bi, one, S):
     a = (x - .30) / .46 * TAU; L = (x >= .30) & (x < .76); g = R(['#2f9a3c', '#78ca2a', '#c4f64a', '#f2ffb4'], .46 + .22 * np.cos(y * TAU * 5 + a * 2.) + .26 * np.cos(a - 1.0)); c[L] = g[L]; e_[L] = (g * .22)[L]; L = x >= .76; c[L] = X('#ecffa8') * .85; e_[L] = X('#dcff6a') * .40; L = x >= .90; g = R(['#ff3a9a', '#ff9ad0', '#ff3a9a'], y); c[L] = g[L]; e_[L] = (g * .32)[L]
     im = lambda q: Image.fromarray((srgb(q).clip(0, 1) * 255 + .5).astype(np.uint8)); print('strings', len(f)); return dict(name='strings', v=v, n=kit.normals(v, f), uv=u, f=f, w=np.vstack(w), color=im(c), emit=im(e_), rough=.55, double=True)
 from eyes import alive; _ep = hero.eye_paint
-GAZE = V(.62, .02, 2.10)  # the point that he looks at, seen from the middle of his face: a little to our side
+GAZE = V(.20, .02, 2.40)  # the point that he looks at, seen from the middle of his face: a little to our side
 def aim_eye(q):  # where the pupil sits on the drawing of this eye, so that both eyes look at the same point
     c_ = ECW * V(q, 1, 1); d = unit(K.hc + GAZE - c_) * V(q, 1, 1); e0 = _d; r_ = ECW + d * ERW - e0['o']; return float(r_ @ e0['u'] / e0['z']), float(r_ @ e0['v'] / e0['z']), float(np.clip(d @ -e0['d'] if d @ e0['d'] < 0 else d @ e0['d'], .55, 1.))
 SIDE = [1]; IR = .60

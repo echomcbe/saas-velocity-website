@@ -51,7 +51,7 @@ const MAKE = {
     k.mote = { tile: T.grain, life: [0.9, 1.6], size: [0.15, 0.35], grow: 1.2, speed: [0.1, 0.5], up: [0.3, 0.9], turb: 0.3, a: c('main', 0.9), b: c('hot', 0.9), spin: [0.3, 1], fade: 0.25, alpha: 0.9 };
     k.chunk = { geo: 'rock', shape: 'up', spread: 0.75, size: [0.12, 0.36], speed: [3.6, 8], g: -18, life: [1, 1.8], spin: [3, 10], a: c('deep', 1.2), b: c('acc', 0.8), vary: 0.35 };
     k.grow = { geo: 'slab', a: c('deep', 1.15), b: c('acc', 0.8), flat: 1, vary: 0.3 }; k.wall = { st: 3, a: c('main', 0.85), b: c('hot', 0.8), add: 0, curl: 0, lean: 0.35, height: 0.95, rise: 0.12 }; k.dome = { st: 3, a: c('main', 0.95), b: c('hot', 0.95), add: 0 };
-    k.line = { st: 3, w: 0.34, a: c('main', 1), b: c('hot', 0.95), add: 0 }; k.line2 = { st: 3, w: 0.18, a: c('acc', 0.9), b: c('hot', 0.95), add: 0 };
+    k.line = { st: 3, w: 0.34, a: c('main', 0.82), b: c('hot', 0.84), add: 0 }; k.line2 = { st: 3, w: 0.18, a: c('acc', 0.9), b: c('hot', 0.95), add: 0 };
     k.hoop = { tile: S.earth, a: c('main', 0.75), b: c('hot', 1.05), add: 0, spin: 0.5 }; k.mark = { code: S.crack, a: c('deep', 0.5), b: [0.016, 0.009, 0.005], alpha: 0.95, add: 0 }; k.body = 1;
   },
   leaf(k) { const c = k.c;

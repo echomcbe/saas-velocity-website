@@ -160,17 +160,6 @@
   "moves": [
    {
     "id": "fairy_02_m1",
-    "name": "Nectar Needle",
-    "kind": "bolt",
-    "power": 15,
-    "cost": 6,
-    "cool": 1.6,
-    "range": 18,
-    "text": "Its curled tongue of light unrolls, pricks you and rolls up again as if nothing had happened.",
-    "stage": 1
-   },
-   {
-    "id": "fairy_02_m2",
     "name": "Hem of Colour",
     "kind": "slash",
     "power": 14,
@@ -178,6 +167,17 @@
     "cool": 1,
     "range": 4,
     "text": "It sweeps past and the edge of one wing leaves a magenta cut in the air.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_02_m2",
+    "name": "Nectar Needle",
+    "kind": "bolt",
+    "power": 15,
+    "cost": 6,
+    "cool": 1.6,
+    "range": 18,
+    "text": "Its curled tongue of light unrolls, pricks you and rolls up again as if nothing had happened.",
     "stage": 1
    },
    {
@@ -415,8 +415,8 @@
     "name": "First Note",
     "kind": "bolt",
     "power": 15,
-    "cost": 5,
-    "cool": 1.5,
+    "cost": 0,
+    "cool": 1.2,
     "range": 24,
     "text": "One clear blue note leaves its beak as a small hoop and rings when it hits.",
     "stage": 1
@@ -541,8 +541,8 @@
     "name": "Warm Bun",
     "kind": "bolt",
     "power": 14,
-    "cost": 5,
-    "cool": 1.8,
+    "cost": 0,
+    "cool": 1.3,
     "range": 20,
     "text": "A glowing bun flies in a high arc and bursts into sweet hot steam.",
     "stage": 1
@@ -664,6 +664,17 @@
   "moves": [
    {
     "id": "fairy_06_m1",
+    "name": "Counting Bell",
+    "kind": "bolt",
+    "power": 13,
+    "cost": 0,
+    "cool": 1.3,
+    "range": 20,
+    "text": "A ribbon bell swings and one round pink note floats out with a number inside it.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_06_m2",
     "name": "Over the Gate",
     "kind": "charge",
     "power": 18,
@@ -671,17 +682,6 @@
     "cool": 4,
     "range": 12,
     "text": "It skips over a gate that is not there and lands on you wool first.",
-    "stage": 1
-   },
-   {
-    "id": "fairy_06_m2",
-    "name": "Counting Bell",
-    "kind": "bolt",
-    "power": 13,
-    "cost": 4,
-    "cool": 1.6,
-    "range": 20,
-    "text": "A ribbon bell swings and one round pink note floats out with a number inside it.",
     "stage": 1
    },
    {
@@ -790,17 +790,6 @@
   "moves": [
    {
     "id": "fairy_07_m1",
-    "name": "Nose Ball",
-    "kind": "bolt",
-    "power": 16,
-    "cost": 6,
-    "cool": 1.8,
-    "range": 22,
-    "text": "It bumps the pearl off its nose, the pearl hits you and bounces straight back.",
-    "stage": 1
-   },
-   {
-    "id": "fairy_07_m2",
     "name": "Flipper Applause",
     "kind": "slash",
     "power": 14,
@@ -808,6 +797,17 @@
     "cool": 1,
     "range": 3.5,
     "text": "Two quick claps of its flippers send out two flat fans of foam.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_07_m2",
+    "name": "Nose Ball",
+    "kind": "bolt",
+    "power": 16,
+    "cost": 6,
+    "cool": 1.8,
+    "range": 22,
+    "text": "It bumps the pearl off its nose, the pearl hits you and bounces straight back.",
     "stage": 1
    },
    {
@@ -916,6 +916,17 @@
   "moves": [
    {
     "id": "fairy_08_m1",
+    "name": "Heart Spot",
+    "kind": "bolt",
+    "power": 14,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 20,
+    "text": "One heart-shaped spot peels off its back, flips like a coin and stings.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_08_m2",
     "name": "Lucky Bump",
     "kind": "charge",
     "power": 17,
@@ -923,17 +934,6 @@
     "cool": 4,
     "range": 12,
     "text": "It clicks open, whirrs straight at you and hits exactly where you were going to step.",
-    "stage": 1
-   },
-   {
-    "id": "fairy_08_m2",
-    "name": "Heart Spot",
-    "kind": "bolt",
-    "power": 14,
-    "cost": 5,
-    "cool": 1.6,
-    "range": 20,
-    "text": "One heart-shaped spot peels off its back, flips like a coin and stings.",
     "stage": 1
    },
    {
@@ -1294,6 +1294,17 @@
   "moves": [
    {
     "id": "fairy_11_m1",
+    "name": "Thorn Post",
+    "kind": "bolt",
+    "power": 14,
+    "cost": 0,
+    "cool": 1.2,
+    "range": 20,
+    "text": "One thorn flies out with a petal tied to it like a tiny letter.",
+    "stage": 1
+   },
+   {
+    "id": "fairy_11_m2",
     "name": "Bramble Roll",
     "kind": "charge",
     "power": 17,
@@ -1301,17 +1312,6 @@
     "cool": 4,
     "range": 12,
     "text": "It curls up and rolls at you, leaving a line of petals and small scratches.",
-    "stage": 1
-   },
-   {
-    "id": "fairy_11_m2",
-    "name": "Thorn Post",
-    "kind": "bolt",
-    "power": 14,
-    "cost": 5,
-    "cool": 1.6,
-    "range": 20,
-    "text": "One thorn flies out with a petal tied to it like a tiny letter.",
     "stage": 1
    },
    {

@@ -1669,17 +1669,6 @@
   "moves": [
    {
     "id": "light_L2_m1",
-    "name": "Out of the Sunrise",
-    "kind": "charge",
-    "power": 22,
-    "cost": 6,
-    "cool": 3,
-    "range": 18,
-    "text": "It comes with the light behind it, and you see the hooves last.",
-    "stage": 1
-   },
-   {
-    "id": "light_L2_m2",
     "name": "Jade Branch",
     "kind": "slash",
     "power": 20,
@@ -1687,6 +1676,17 @@
     "cool": 1.2,
     "range": 5.5,
     "text": "The branching horn sweeps by, and each tip draws a line of a different colour.",
+    "stage": 1
+   },
+   {
+    "id": "light_L2_m2",
+    "name": "Out of the Sunrise",
+    "kind": "charge",
+    "power": 22,
+    "cost": 6,
+    "cool": 3,
+    "range": 18,
+    "text": "It comes with the light behind it, and you see the hooves last.",
     "stage": 1
    },
    {

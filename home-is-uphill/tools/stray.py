@@ -78,7 +78,7 @@ for q in LANES:
     q = W.tidy(np.array(q, float), 1.0, wave=.6)
     if len(q) > 40: h, _, _ = W.cut(h, X, Z, S, q)
     for x, z in q: a, b = int(round(x / S + N / 2)), int(round(z / S + N / 2)); sl = (slice(b - 12, b + 13), slice(a - 12, a + 13)); dist[sl] = np.minimum(dist[sl], np.hypot(X[sl] - x, Z[sl] - z) + .35)
-for name, x, z in (('cove', -412, 251), ('arch', -322, 243), ('hesper', -318, -52), ('pell', 0, 50), ('hole', 170, 104), ('lip', 200, 64), ('corwin', 262, -8), ('westchair', -164, -70), ('eastchair', 158, -44), ('tower', HX, HZ), ('cellar', 330, -230), ('steps', 301, -178)): put(name, x, z)
+for name, x, z in (('cove', -412, 251), ('arch', -322, 243), ('hesper', -318, -52), ('pell', 0, 50), ('hole', 170, 104), ('lip', 200, 64), ('corwin', 262, -8), ('westchair', -141, -71), ('eastchair', 123, -46.5), ('tower', HX, HZ), ('cellar', 330, -230), ('steps', 301, -178)): put(name, x, z)
 trails = [[[round(float(x), 1), round(float(z), 1)] for x, z in P] for P in trails]
 way = dist; h = np.maximum(h, -40); lo, hi = -40.0, float(np.ceil(h.max() + 1)); v = np.round((h - lo) / (hi - lo) * 65535).astype(np.uint32); im = np.zeros((N, N, 3), np.uint8); im[..., 0] = v >> 8; im[..., 1] = v & 255; Image.fromarray(im).save(OUT + 'land.png', optimize=True)
 q = np.zeros((N, N, 3), np.uint8); q[..., 0] = np.clip(255 - way * 12, 0, 255); q[..., 1] = np.clip(sand * 255, 0, 255); q[..., 2] = 255; Image.fromarray(q).save(OUT + 'way.png', optimize=True)

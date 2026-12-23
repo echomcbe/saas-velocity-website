@@ -45,8 +45,8 @@ export async function makeMaterials(renderer, quality) {
           else if(kd<5.5){ int gi=int(ph+.5)&15; vec3 g=uPal[gi]; totalEmissiveRadiance+=g*g*max(tN.a,step(30.5,vMt.x))*st*uGate[gi]*(1.6+uPNight*1.4)*(.85+.15*sin(uPT*1.3+vWP.y*.6)); }
           else { totalEmissiveRadiance+=full*st*(.7+uPNight*1.2)*(.75+.25*sin(uPT*1.6+ph*.3)); } } }`);
       if (mode === 1) f = f.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('( NUM_DIR_LIGHTS > 0 )', '( 0 > 1 )')).replace('uPSnow>.01', 'uPSnow>9.').replace('if(rf>.001)', 'if(rf>.001&&lay!=0)');
-      if (mode === 1) f = f.replace(/uPWet\*/g, '0.*');
-      f = f.replace('#include <aomap_fragment>', (mode === 1 ? 'reflectedLight.indirectDiffuse*=1.9;' : '') + 'reflectedLight.indirectDiffuse*=pAO; reflectedLight.indirectSpecular*=pAO; reflectedLight.directDiffuse*=mix(1.,pAO,.4);' + (leaf ? ' if(lay>=24&&lay<=27){ float bk=max(0.,dot(-wN,uPSun))*.5+.5*pow(max(0.,dot(normalize(vWP-cameraPosition),uPSun)),4.); reflectedLight.directDiffuse+=diffuseColor.rgb*diffuseColor.rgb*vec3(1.1,1.2,.6)*uPSunC*bk*.22*pAO; }' : ''));
+      if (mode === 1) f = f.replace(/uPWet\*/g, '0.*').replace('#include <opaque_fragment>', 'outgoingLight*=uRc.w;\n#include <opaque_fragment>');
+      f = f.replace('#include <aomap_fragment>', (mode === 1 ? 'reflectedLight.indirectDiffuse=diffuseColor.rgb*(mix(uPHor,uPZen,.35)*.35+uPSunC*.15);' : '') + 'reflectedLight.indirectDiffuse*=pAO; reflectedLight.indirectSpecular*=pAO; reflectedLight.directDiffuse*=mix(1.,pAO,.4);' + (leaf ? ' if(lay>=24&&lay<=27){ float bk=max(0.,dot(-wN,uPSun))*.5+.5*pow(max(0.,dot(normalize(vWP-cameraPosition),uPSun)),4.); reflectedLight.directDiffuse+=diffuseColor.rgb*diffuseColor.rgb*vec3(1.1,1.2,.6)*uPSunC*bk*.22*pAO; }' : ''));
       s.fragmentShader = f;
     }; m.customProgramCacheKey = () => 'place' + (leaf ? 'leaf' : 'solid') + mode; return m;
   };

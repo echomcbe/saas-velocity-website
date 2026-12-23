@@ -59,6 +59,12 @@ class _Fs:
             v, f = _fs.simplify(v, f, target_count=target_count, agg=g)
         return v, f
 _fs = kit.fs; kit.fs = _Fs()
+def soften(v, f, w, width):
+    """the shared build lets bones blend over 2 cm, whatever the size: on a giant that is a hard edge and the skin creases there. Spreads the weights along the skin over `width` metres"""
+    import scipy.sparse as sp
+    _, ix = np.unique(np.round(v * 20000).astype(np.int64), axis=0, return_inverse=True); ix = ix.ravel(); n = int(ix.max()) + 1; t = ix[np.asarray(f, np.int64)]; e = np.vstack([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]); q = np.zeros((n, 3)); q[ix] = v; W_ = np.zeros((n, w.shape[1])); W_[ix] = w; l = float(np.sqrt((np.linalg.norm(q[e[:, 0]] - q[e[:, 1]], axis=1) ** 2).mean())); A = sp.coo_matrix((np.ones(2 * len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (n, n)).tocsr(); A.data[:] = 1.; D = sp.diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)); M = sp.identity(n) * .4 + D @ A * .6
+    for _ in range(int(np.clip((width / l) ** 2 * 1.7, 1, 400))): W_ = M @ W_
+    k = np.argsort(-W_, 1)[:, 4:]; np.put_along_axis(W_, k, 0., 1); W_ /= W_.sum(1, keepdims=True); return W_[ix].astype(np.float32)
 class Waters:
     def __init__(s, K): s.K, s.g = K, {}
     def add(s, v, f, uv, t, paint, w, group, px, solid): s.g.setdefault(group, dict(solid=solid, q=[]))['q'].append(dict(v=v, f=f, uv=uv, paint=paint, w=w, px=px, t=t))
@@ -72,6 +78,8 @@ class Waters:
     def done(s):
         wg = kit.write_glb; me = s
         def write(path, bones, parts, *a, **k):
+            sw_ = getattr(me.K, 'soft', .06 * me.K.H if me.K.H > 1.2 else 0.)
+            if sw_: parts[0]['w'] = soften(np.asarray(parts[0]['v'], float), parts[0]['f'], np.asarray(parts[0]['w']), sw_)
             bn = [b[0] for b in bones]; bi = {q: i for i, q in enumerate(bn)}; T = KD(parts[0]['v'][::1]); SW = parts[0]['w']; ex, see = [], set()
             for name, G in me.g.items():
                 Q = G['q']; own = [q for q in Q if q['paint'] is not None]; H = sum(q['px'] + 8 for q in own); WD = 1024 if not os.environ.get('DRAFT') else 512; k_ = 1 if WD == 1024 else .5; hs = [max(8, int(q['px'] * k_)) for q in own]; pad = 3; Hp = sum(h + 2 * pad for h in hs); C, A, E = np.zeros((Hp, WD, 3)), np.zeros((Hp, WD)), np.zeros((Hp, WD, 3)); y0 = 0; VV, NN, UU, FF, WW, o = [], [], [], [], [], 0

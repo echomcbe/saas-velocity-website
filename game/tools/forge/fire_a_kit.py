@@ -38,9 +38,9 @@ class FireA(Fire):
         """A bent plate with thickness. G: grid of points [along, across, 3] of the outer face; th: thickness inwards. t runs along, x is 0 in the middle and 1 on the edge."""
         n, m = G.shape[:2]; N = unit3(np.cross(np.gradient(G, axis=0), np.gradient(G, axis=1)) + 1e-12); c = G.reshape(-1, 3).mean(0); th = np.asarray(th) * np.ones((n, m)); x = np.abs(np.linspace(-1, 1, m)); prof = (1 - x ** 6)[None] * smooth(0, .06, np.linspace(0, 1, n))[:, None] * smooth(1, .94, np.linspace(0, 1, n))[:, None]; A, C = G + N * (th * prof * .5)[..., None], G - N * (th * prof * .5)[..., None]; I = np.arange(n * m).reshape(n, m); o = I[:-1, :-1].ravel(); f = np.vstack([np.c_[o, o + m, o + 1], np.c_[o + 1, o + m, o + m + 1]]); k = n * m; v = np.vstack([A.reshape(-1, 3), C.reshape(-1, 3)]); e_ = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); w = (e_ * N.reshape(-1, 3)[f[:, 0]]).sum(1).sum() > 0; f = f if w else f[:, ::-1]; t = np.repeat(np.linspace(0, .99, n), m); q = np.tile(x, n); s.K.parts.append(((v, np.vstack([f, f[:, ::-1] + k]), np.c_[np.r_[t, t] + 2 * s.K.T(pal), np.r_[q, q]]), 8, bone, mirror))
     def _veils(s, name, bn, bi, S=768):
-        o = s.ST[name]; V_, F_, U_, W_, k = [], [], [], [], 0
+        o = s.ST[name]; V_, F_, U_, W_, k = [], [], [], [], 0; A_ = np.vstack([q[0].reshape(-1, 3) for q in s.VE[name]]); ex = .016 * np.ptp(A_, axis=0).max()      # the packer may eat 1.2 % of the size off every tip: let the card run on, unseen, that much further
         for v, col, fl, b0, b1, q in s.VE[name]:
-            n, m = v.shape[:2]; I = np.arange(n * m).reshape(n, m); a = I[:-1, :-1].ravel(); f = np.vstack([np.c_[a, a + 1, a + m], np.c_[a + 1, a + m + 1, a + m]]); f = f if q > 0 else f[:, ::-1]; u, x = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, m), indexing='ij'); x = 1 - x if fl else x; w = np.zeros((n * m, len(bn)), np.float32); z = smooth(.10, .75, u.ravel()); w[:, bi[b0]] += 1 - z; w[:, bi[b1]] += z; V_.append(v.reshape(-1, 3)); F_.append(f + k); U_.append(np.c_[(col + .02 + .96 * x.ravel()) / 4, .003 + .994 * u.ravel()]); W_.append(w); k += n * m
+            e_ = unit3(v[-1] - v[-3]); v = np.concatenate([v, (v[-1] + e_ * ex * .5)[None], (v[-1] + e_ * ex)[None]]); n, m = v.shape[:2]; yy = np.r_[np.linspace(0, 1, n - 2), 1, 1]; I = np.arange(n * m).reshape(n, m); a = I[:-1, :-1].ravel(); f = np.vstack([np.c_[a, a + 1, a + m], np.c_[a + 1, a + m + 1, a + m]]); f = f if q > 0 else f[:, ::-1]; u, x = np.meshgrid(yy, np.linspace(0, 1, m), indexing='ij'); x = 1 - x if fl else x; w = np.zeros((n * m, len(bn)), np.float32); z = smooth(.10, .75, u.ravel()); w[:, bi[b0]] += 1 - z; w[:, bi[b1]] += z; V_.append(v.reshape(-1, 3)); F_.append(f + k); U_.append(np.c_[(col + .02 + .96 * x.ravel()) / 4, .003 + .994 * u.ravel()]); W_.append(w); k += n * m
         y, x = np.mgrid[0:S, 0:S] / S; ci = np.minimum((x * 4).astype(int), 3); x = (x * 4 - ci) * 2 - 1; ns = lambda a, b_, z, oc=3: noise3(np.stack([x * a + ci * 9.1, y * b_, 0 * x + z], -1).reshape(-1, 3), 2.4, oc).reshape(S, S) - .5; bend = .30 * ns(.5, 1.0, 11., 2); x2 = x + bend
         ns2 = lambda a, b_, z, oc=3: noise3(np.stack([x2 * a + ci * 9.1, y * b_, 0 * x + z], -1).reshape(-1, 3), 2.4, oc).reshape(S, S) - .5; st, fine, lo = ns2(3.2, .55, 0.), ns2(11., 1.2, 3., 2), ns(1.0, 1.6, 7.)
         d = np.abs(x) + o['rag'] * (.55 * st + .30 * fine) * smooth(0., .7, y); lim = lerp(1.0, .55, smooth(.45, 1., y)); side = smooth(lim, lim - .42, d); end = smooth(1.0, .55, y + o['rag'] * (.75 * st + .35 * fine + .2 * lo)); a = side * end * smooth(0, o['root'], y) * smooth(1., .90, np.abs(x)) * smooth(1., .93, y); a = np.clip(a * o['dense'] * (1 - o['streak'] * .85 * smooth(.02, -.22, st + .4 * fine) * smooth(.1, .6, y)), 0, 1)
@@ -65,13 +65,19 @@ def pelt(K, *a, **k):      # the strands get the weights of the skin at their ro
 def soften(K, n0):      # single leaves and feathers that lie on a bending neck or belly: every part since K.parts[n0] moves like the skin at its root
     for q in K.parts[n0:]:
         v = q[0][0]; t = np.asarray(q[0][2]); t = (t[:, 0] if t.ndim > 1 else t) % 2; _soft[id(v)] = (K, v, np.full(len(v), int(np.argmin(t))), q[2])
+def along(K, v, names, s):      # one unbroken skin over a chain of bones: s = place of each point along the chain, 0 .. len(names); neighbours share the points round each joint
+    _soft[id(v)] = (K, v, None, (names, np.asarray(s, float)))
 _Mesh0 = kit_.Mesh
 class _SoftMesh(_Mesh0):
     def add(s, v, f, mat, sl=None, w=None):
         if id(v) in _soft and not getattr(s, 'busy', 0): w = s.weights(v)[0]
         return super().add(v, f, mat, sl, w)
     def weights(s, v):
-            import forge; K, _, root, bone = _soft[id(v)]; bn = [q[0] for q in K.b.bones]; bi = {q: i for i, q in enumerate(bn)}; pr = lambda q, c: bi[q[:-1] + c] if q[-1] in 'LR' and q[:-1] + 'R' in bi else bi[q]; W = np.array(forge.skin(K.base, np.asarray(v, float)[root], len(bn), np.array([[pr(q, 'L'), pr(q, 'R')] for q in bn])), dtype=np.float32)
+            import forge; K, _, root, bone = _soft[id(v)]; bn = [q[0] for q in K.b.bones]; bi = {q: i for i, q in enumerate(bn)}
+            if root is None:
+                nm, s_ = bone; W = np.zeros((len(v), len(bn)), np.float32); r = np.arange(len(v)); j = np.clip(np.round(s_).astype(int), 1, len(nm) - 1); z = smooth(-.5, .5, s_ - j); W[r, bi[nm[0]] + 0 * r] = 0
+                a = np.array([bi[q] for q in nm]); W[r, a[j - 1]] += 1 - z; W[r, a[j]] += z; return W, W
+            pr = lambda q, c: bi[q[:-1] + c] if q[-1] in 'LR' and q[:-1] + 'R' in bi else bi[q]; W = np.array(forge.skin(K.base, np.asarray(v, float)[root], len(bn), np.array([[pr(q, 'L'), pr(q, 'R')] for q in bn])), dtype=np.float32)
             if bone in ('head', 'jaw'): t = W[:, bi['head']] + W[:, bi['jaw']]; W[:, bi['head']] = W[:, bi['jaw']] = 0; W[:, bi[bone]] = t
             return W, W[:, [pr(q, 'R') if q[-1] == 'L' else pr(q, 'L') for q in bn]]
     def mirror(s, v, f, mat, sl, WR, WL):

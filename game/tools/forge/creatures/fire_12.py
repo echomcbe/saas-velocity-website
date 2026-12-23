@@ -13,15 +13,15 @@ PI = np.pi; GLOW = '#ff8a3c'
 K = Beast('fire_12'); b = K.b; B = b.bone; K.alive = .08; K.shade = (.56, .46, .58)
 H = K.H = .46; K.S, K.L = .7, .3; HC = K.hc = V(0, 1.020, .600); h = K.h; e, c = K._e, K._c
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, .690, -.12]); B('spine', 'hips', [0, .72, .0]); B('chest', 'spine', [0, .755, .13]); B('neck', 'chest', [0, .82, .28]); B('neck2', 'neck', [0, .91, .42]); B('head', 'neck2', HC + V(0, -.03, -.07)); B('jaw', 'head', HC + V(0, -.03, .02))
-b.ell('spine', [0, .720, .0], [.130, .142, .240], .07, rot(-12)); b.ell('chest', [0, .755, .140], [.128, .142, .165], .07, rot(-18)); b.cap('hips', [0, .700, -.12], [0, .690, -.30], .105, .034, .08)
+b.ell('spine', [0, .720, .0], [.130, .142, .240], .07, rot(-12)); b.ell('chest', [0, .755, .140], [.128, .142, .165], .07, rot(-18)); b.cap('hips', [0, .700, -.12], [0, .690, -.30], .114, .034, .08)
 NL = catmull([V(0, .77, .18), V(0, .83, .31), V(0, .91, .43), V(0, .985, .53), HC], 30); NR = np.interp(np.linspace(0, 1, 30), [0, .3, .6, 1], [.118, .086, .068, .068]); K.nline = NL; K.bline = catmull([V(0, .80, .24), V(0, .73, .0), V(0, .69, -.26)], 40); K.nk = [NL[0], HC]; K.nb = NL[0]; K.tail = [V(0, .69, -.3), V(0, .69, -.4)]
 for i in range(29): b.cap('chest' if i < 8 else 'neck' if i < 18 else 'neck2', NL[i], NL[i + 1], NR[i], NR[i + 1], .05)
 # ================= head: narrow and quick, long straight bill with a hooked tip
 e('head', (0, .015, -.02), (.150, .150, .200), .06); e('head', (0, .060, .080), (.105, .090, .130), .05); e('head', (.080, -.04, .04), (.070, .080, .110), .05); c('head', (.045, .092, .165), (.145, .085, .030), .022, .024, .04)
 K.pal('beak', ['#e88a4a', '#a8502c', '#5a2a2a', '#2c1820'], rough=.55); K.beak([(.070, .145), (.062, .270), (.035, .420), (.000, .545), (-.045, .590)], r=(.150, .145, .195), width=.056, low=[(-.030, .130), (-.040, .300), (-.050, .440), (-.045, .530)], lowr=.80)
-K.look('noble', at=(.110, .042, .115), look=(.80, .06, .58), size=.080, top='#0f7f86', low='#ffd066', pupil='#160a12', lash='#2a1420', slit=.52, tall=.62, iris=(.08, .02, .66), tilt=8, lid=.004, glow=1.); K.dec[-1]['paint']['edge'] = .07
+EYES['orb'] = [(np.cos(a), np.sin(a) * .92) for a in np.radians(np.arange(180, -180, -40))]; K.look('orb', at=(.110, .042, .115), look=(.80, .06, .58), size=.060, top='#0f7f86', low='#ffd066', pupil='#160a12', lash='#2a1420', slit=.44, tall=.48, iris=(.0, .0, .86), tilt=0, lid=0, glow=1.); K.dec[-1]['paint']['edge'] = .07
 # ================= long legs in armour of cracked earth, in full stride
-K.limb('b', 'hips', [(.080, .690, -.040), (.120, .520, .110), (.130, .285, -.085), (.138, .045, -.010)], [.100, .056, .026, .022], 'talon', 1.0, 3, (1.35, 1.1), k=.04)
+K.limb('b', 'hips', [(.074, .684, -.040), (.120, .520, .110), (.130, .285, -.085), (.138, .045, -.010)], [.086, .056, .026, .022], 'talon', 1.0, 3, (1.35, 1.1), k=.04)
 K.freeze(); F = FireA(K); F.eyes(glow=.85, calm=0., fibre=1.4, glint=.5, edge=.07)
 # ================= paper: cream, a pen line in gold, a charred and glowing edge
 def page(p, t, x, P, N, dark=0.):
@@ -30,12 +30,16 @@ def page(p, t, x, P, N, dark=0.):
 F.fn('page', page); 
 def small(p, t, x, P, N):      # small body pages: cream at the root, saffron, a rim that is just catching fire
     fib = noise3(P, 40., 2) - .5; d = np.maximum(x * lerp(.80, 1.02, t), t) + .10 * fib; c = ramp(['#7a2416', '#d8521e', '#ff9a30', '#ffc860'], np.clip(t * 1.05 + .1 * fib, 0, 1)); rib = smooth(.08, .02, x) * smooth(.9, .4, t); c = mix(c, X_('#c8641c'), rib * .6); gl = smooth(.74, .88, d) * smooth(1.0, .93, d); ch = smooth(.93, .99, d); c = mix(mix(c, X_('#ff8a24'), gl), X_('#6a1a1c'), ch * .8); return c, .001 * rib, np.full(len(t), .85), X_('#ff7a1c') * (gl * .80)[:, None]
-F.fn('cov', small); F.fn('covd', lambda p, t, x, P, N: (lambda r: (mix(r[0] * .45, X_('#3a1420'), .55), r[1], r[2], r[3] * .7))(small(p, t, x, P, N))); F.fn('pageb', lambda p, t, x, P, N: (lambda r: (mix(r[0], X_('#e2401c'), .45 * smooth(.1, .7, t)), *r[1:]))(page(p, t, x, P, N)))
+F.fn('cov', small); F.fn('covd', lambda p, t, x, P, N: (lambda r: (mix(r[0] * .45, X_('#3a1420'), .55), r[1], r[2], r[3] * .7))(small(p, t, x, P, N))); F.fn('pageb', lambda p, t, x, P, N: (lambda r: (mix(r[0], X_('#e2401c'), .75 * smooth(.9, .05, t) + .35 * smooth(.3, .9, t)), *r[1:]))(page(p, t, x, P, N)))
 # wings: swept back and a little open, like a cloak in the wind
 K.wing((.085, .800, .150), (.300, .980, -.030), (.470, 1.130, .070), (.640, 1.250, -.080), pals=('page', 'pageb', 'cov'), prim=9, sec=8, Lp=.78, Ls=.54, w=.068, back=(.12, .10, -1), out=(.45, .55, -.85), arm=.040, face=(.45, .85, .1), cov=2)
 # crest: five long pages laid back by the wind
 B('crest', 'head', h(0, .13, -.06))
-for k, (x9, y9, L_, up) in enumerate(((0, .16, .40, .62), (.35, .15, .36, .40), (.75, .10, .30, .16))): p, n = K.hit(h(0, .05, -.05), V(x9, 1, -.15), .3); K.leaf(p - n * .014, V(x9 * .35, up, -1), V(.75 if x9 == 0 else .9, .5, .1), L_, .046, 'page', 'crest', 'leaf', bend=.10, side=.18, fold=.15, mirror=x9 > 0)
+for k, (x9, y9, L_, up) in enumerate(((0, .16, .40, .62), (.35, .15, .36, .40), (.75, .10, .30, .16))): p, n = K.hit(h(0, .05, -.05), V(x9, 1, -.15), .3); K.leaf(p - n * .014, V(x9 * .35, up, -1), V(.75 if x9 == 0 else .9, .5, .1), L_ * 1.1, .040, 'pageb', 'crest', 'leaf', bend=.10, side=.18, fold=.15, mirror=x9 > 0)
+F.fn('hdk', strand(['#1c0a12', '#4a1620', '#8a3024'], lines=3)); F.fn('hlt', strand(['#8a2c14', '#e0702a', '#ffb458'], lines=3)); EYE = h(.118, .042, .110)
+def hk(P, N): q = K.hp(P); return (q[:, 1] > -.24) & (np.linalg.norm((P - EYE) / (V(.080, .068, .085) * H), axis=1) > 1) & ~((q[:, 0] < .058) & (q[:, 2] > .150))
+def ff(P): return np.clip((.20 - K.hp(P)[:, 2]) / .36, 0, 1)
+pelt(K, h(0, -.24, -.30), h(.24, .24, .22), hk, lambda P, N: unit3(P - h(0, .02, .32)) + V(0, -.03, -.4), lambda P, N: lerp(.018, .060, ff(P)), lambda P, N: lerp(.0080, .0165, ff(P)), lambda P, N: np.where((K.hp(P)[:, 1] < -.080) & (K.hp(P)[:, 2] > .02), 'jaw', 'head'), lambda P, N: np.where(K.hp(P)[:, 1] < -.055 - .10 * K.hp(P)[:, 2], 'hlt', 'hdk'), lift=.08, width=.22, sag=.03, m=3, sway=.10, name='head')
 RG = np.random.default_rng(12)
 # body pages: three ordered rows over the back, small ones down the neck
 n9 = len(K.parts)
@@ -44,8 +48,10 @@ for r, (t0, L_, w) in enumerate(((.04, .15, .040), (.20, .19, .046), (.36, .22, 
 for r, t0 in enumerate(np.linspace(.08, .92, 10)):
     for a in np.radians((0, 40, 80, 120) if r % 2 == 0 else (20, 60, 100, 140)): p, T, n = K.aim(NL, t0, a, .3); K.leaf(p - n * .006, -T + n * .14, n, .105 - .035 * t0, .028 - .008 * t0, 'cov' if t0 < .55 else 'covd', 'chest' if t0 < .27 else 'neck' if t0 < .6 else 'neck2', 'feather', bend=.08, fold=.14, mirror=a > .01, m=6)
 soften(K, n9)
-for i, z in enumerate(np.linspace(0., 1., 4)):      # trousers of pages on the thighs
-    for a in np.radians((20, 65, 110, 155, 200, 245) if i % 2 else (42, 87, 132, 177, 222)): o = lerp(V(.080, .690, -.040), V(.120, .540, .095), z); p, n = K.hit(o, V(np.cos(a), .1, np.sin(a)), .3); K.leaf(p - n * .006, V(0, -1, .15) + n * .22, n, .135, .032, 'cov', 'baR', 'feather', bend=.08, fold=.14, m=6)
+n9 = len(K.parts)
+for i, z in enumerate(np.linspace(.22, 1., 4)):      # trousers of pages on the thighs
+    for a in np.radians((20, 65, 110, 155, 200, 245) if i % 2 else (42, 87, 132, 177, 222)): o = lerp(V(.080, .690, -.040), V(.120, .540, .095), z); p, n = K.hit(o, V(np.cos(a), .1, np.sin(a)), .3); np.linalg.norm(p - o) < .125 and K.leaf(p - n * .006, V(0, -1, .15) + n * .22, n, .135, .032, 'cov', 'baR', 'feather', bend=.08, fold=.14, m=6)
+soften(K, n9)
 # ================= the tail: one stroke of the pen, drawn from the hip into the air
 TP = catmull([V(0, .690, -.24), V(.02, .690, -.48), V(.08, .660, -.80), V(.20, .720, -1.14), V(.30, .960, -1.40), V(.28, 1.300, -1.42), V(.14, 1.560, -1.18), V(.0, 1.640, -.84), V(-.10, 1.560, -.52)], 72); TT = unit3(np.gradient(TP, axis=0)); TW = np.interp(np.linspace(0, 1, 72), [0, .07, .20, .36, .50, .62, .78, .92, 1], [.020, .034, .085, .120, .070, .060, .110, .050, .003]); p_ = 'hips'; TN = 9
 for i in range(TN): p_ = B(f'tail{i}', p_, TP[int(i / TN * 71)])
@@ -56,8 +62,8 @@ def stroke(p, t, x, P, N):
 F.fn('stroke', stroke)
 for i in range(TN): a, z = int(i / TN * 71), min(71, int((i + 1) / TN * 71)); K.pal('stroke', ['#ffffff']); 
 def ribbon():      # one skin over all tail bones: rows of quads, each hung on its own bone, sharing the same points
-    for i in range(TN):
-        a, z = int(i / TN * 71), int((i + 1) / TN * 71); G = SP[a:z + 1]; n, m = G.shape[:2]; I = np.arange(n * m).reshape(n, m); o = I[:-1, :-1].ravel(); f = np.vstack([np.c_[o, o + m, o + 1], np.c_[o + 1, o + m, o + m + 1]]); N_ = NN[a:z + 1, None] * np.ones((1, m, 1)); k = n * m; v = np.vstack([(G + N_ * .005).reshape(-1, 3), (G - N_ * .005).reshape(-1, 3)]); g = np.cross(v[f[0, 1]] - v[f[0, 0]], v[f[0, 2]] - v[f[0, 0]]); f = f if g @ NN[a] > 0 else f[:, ::-1]; K.parts.append(((v, np.vstack([f, f[:, ::-1] + k]), np.c_[np.full(2 * k, .5) + 2 * K.T('stroke'), np.zeros(2 * k)]), 8, f'tail{i}', False))
+    G = SP; n, m = G.shape[:2]; I = np.arange(n * m).reshape(n, m); o = I[:-1, :-1].ravel(); f = np.vstack([np.c_[o, o + m, o + 1], np.c_[o + 1, o + m, o + m + 1]]); N_ = NN[:, None] * np.ones((1, m, 1)); k = n * m; v = np.vstack([(G + N_ * .005).reshape(-1, 3), (G - N_ * .005).reshape(-1, 3)]); g = np.cross(v[f[0, 1]] - v[f[0, 0]], v[f[0, 2]] - v[f[0, 0]]); f = f if g @ NN[0] > 0 else f[:, ::-1]
+    K.parts.append(((v, np.vstack([f, f[:, ::-1] + k]), np.c_[np.full(2 * k, .5) + 2 * K.T('stroke'), np.zeros(2 * k)]), 8, 'tail0', False)); along(K, v, [f'tail{i}' for i in range(TN)], np.tile(np.repeat(np.arange(n) / 71. * TN, m), 2))
 ribbon()
 # the fire that runs along the outer edge of the stroke, longest where the pen lifts off
 for k, u in enumerate(np.linspace(.40, .97, 9)): j = int(u * 71); o = WD[j] * (1 if (WD[j] @ (TP[j] - V(.1, 1.15, -1.0))) > 0 else -1); F.lick(TP[j] + o * TW[j] * .80, o * .55 + TT[j] * 1., np.interp(u, [.4, .8, 1], [.16, .26, .34]), np.interp(u, [.4, .8, 1], [.030, .044, .040]), f'tail{min(TN - 1, int(u * TN))}', .08, .25, phase=k * 1.8)

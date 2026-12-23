@@ -71,7 +71,7 @@ for x, z, L in ((.70, .98, .36), (.98, -.05, .30), (.66, -1.02, .30)):          
     p, n = top(x, z); t_ = p + n * L + V(.10, .10, -.05); C = K.tube([p - n * .03, p + n * L * .6, t_], [.022, .018, .015], 'stem', bz(z), 9, 7, True); K.blades([(C[-1], n + V(np.cos(a), .1, np.sin(a)) * .18, V(np.cos(a), 0, np.sin(a)), .20, .050, -.25) for a in np.arange(5) * 1.257], 'lily', bz(z), 'petal', 8, 5, fold=.1, cup=.3, mirror=True)
 # ---- inside: roots that hang down through the water, two carp among them, light that falls from the lilies
 import types, struct, kit, earth_a_kit as EK
-K.GL = []; K.glass_rough = .12; K.glass = types.MethodType(EK.Rock.glass, K); K._glass = types.MethodType(EK.Rock._glass, K)
+K.GL = []; K.glass_rough = .45; K.glass = types.MethodType(EK.Rock.glass, K); K._glass = types.MethodType(EK.Rock._glass, K)
 g9 = np.random.default_rng(9)
 for i in range(22):
     z = lerp(WZ - WA * .92, WZ + WA * .92, (i + .5) / 22) + g9.normal(0, .03); x = g9.uniform(.14, .56) * (1 if i % 2 else -1); yt = WY + WB * np.sqrt(max(.05, 1 - ((z - WZ) / WA) ** 2)) + .10; n_ = g9.uniform(.45, 1.); y1 = lerp(yt, WY - WB, n_); sw = g9.uniform(-.10, .10); r_ = g9.uniform(.014, .028); bn = bz(z)
@@ -83,18 +83,18 @@ def carp(o, d, L, bone, seed):
     d = unit(V(*d)); u = V(0, 1, 0); s_ = np.cross(u, d); C = [V(*o) + d * L * (.5 - t) + s_ * L * .10 * np.sin(t * 5 + seed) for t in np.linspace(0, 1, 9)]; K.tube(C, [L * q for q in (.030, .085, .125, .135, .120, .092, .060, .036, .024)], 'carp', bone, 16, 10, flat=1.35, up=s_)
     e = C[-1]; K.blades([(e + d * L * .03, -d + u * q, s_, L * .34, L * .085, .15) for q in (.55, -.55)] + [(C[3] + u * L * .12, -d * .8 + u * .8, s_, L * .22, L * .07, .1)] + [(C[2] + s_ * q * L * .09 - u * L * .05, -d * .6 + s_ * q - u * .5, u, L * .20, L * .055, .1) for q in (-1, 1)], 'fin', bone, 'broad', 6, 5, fold=.1, wave=.1, thick=.04)
     for q in (-1, 1): K.orb(C[1] + s_ * q * L * .070 + u * L * .02, L * .018, 'bead', bone, s_ * q, 5, 7)
-K.paint('carp', ['#ffffff'], lambda P, N, t, x, c, e: (mix(mix(np.tile(hexc('#fff0d8'), (len(P), 1)), hexc('#f0662a'), smooth(.47, .53, noise3(P, 5.5, 2))), hexc('#ffd89a'), .5 * smooth(.2, -.6, N[:, 1])), .002 * noise3(P, 40., 1), c * .30), rough=.35); K.paint('fin', ['#f0762a', '#ffc08a', '#fff0dc'], veined('#ffffff', 8, .08, amt=.4), glow=(.05, .1), rough=.4); K.paint('bead', ['#0a0a10'], rough=.1)
+K.paint('carp', ['#ffffff'], lambda P, N, t, x, c, e: (mix(mix(np.tile(hexc('#fff0d8'), (len(P), 1)), hexc('#f0662a'), smooth(.38, .44, noise3(P, 5.5, 2))), hexc('#ffd89a'), .5 * smooth(.2, -.6, N[:, 1])), .002 * noise3(P, 40., 1), c * .14), rough=.35); K.paint('fin', ['#f0762a', '#ffc08a', '#fff0dc'], veined('#ffffff', 8, .08, amt=.4), glow=(.05, .1), rough=.4); K.paint('bead', ['#0a0a10'], rough=.1)
 for sd in (1, -1): carp((.42 * sd, WY + .12, WZ - .34), (-.12 * sd, .12, 1), .70, 'hips', 0. + sd); carp((.46 * sd, WY - .20, WZ + .40), (.10 * sd, -.05, -1), .52, 'spine', 2.); carp((.54 * sd, WY - .33, WZ - .16), (.05, .2, 1), .30, 'spine', 4.)
-def shaft(P, N, x): t = np.clip((WY + WB + .1 - P[:, 1]) / 1.15, 0, 1); a = (1 - t) ** 1.2 * smooth(1., .1, np.abs(x)) * .50; return np.tile(hexc('#f4ffc0'), (len(P), 1)), 0 * t, a, np.tile(hexc('#e8f090'), (len(P), 1)) * .5
+def shaft(P, N, x): t = np.clip((WY + WB + .1 - P[:, 1]) / 1.15, 0, 1); a = (1 - t) ** 1.2 * smooth(1., .1, np.abs(x)) * .28; return np.tile(hexc('#f4ffc0'), (len(P), 1)), 0 * t, a, np.tile(hexc('#e8f090'), (len(P), 1)) * .5
 for z, x, w0, w1 in [(z_, x_ * q_, a_, b_) for q_ in (1, -1) for z_, x_, a_, b_ in ((WZ + .55, .24, .05, .20), (WZ + .05, .20, .07, .26), (WZ - .50, .26, .05, .18))]: u = np.linspace(-1, 1, 7); t = np.linspace(0, 1, 9); v = np.array([V(x, lerp(WY + WB * .97, WY - WB * .75, q), z - .22 * q + a * lerp(w0, w1, q)) for q in t for a in u]); f = np.array([q for r0 in range(8) for c0_ in range(6) for q in ([r0 * 7 + c0_, r0 * 7 + c0_ + 1, r0 * 7 + 7 + c0_], [r0 * 7 + c0_ + 1, r0 * 7 + 8 + c0_, r0 * 7 + 7 + c0_])]); xs = np.tile(u, 9); K.glass(v, f, xs, shaft, 'spine', hard=False); K.glass(v, f[:, ::-1], xs, shaft, 'spine', hard=False)
 def pane(P, N, x):
-    w = P + .10 * np.stack([noise3(P + k, 2.4, 2) for k in (0, 7, 13)], 1); g = cracks(w * V(1, 1.3, 1), .27, 3, .45)[2]; y = np.clip((P[:, 1] - WY + WB) / (2 * WB), 0, 1); li = smooth(.060, .012, g) * smooth(.45, 1., y); ed = smooth(.30, .97, x + .16 * (noise3(P, 3.2, 3) - .5)); c = ramp(['#0f6a5a', '#2fa880', '#a8f0c0'], y); c = mix(c, hexc('#f4ffd8'), np.maximum(li, 0)); _, sk, _g = deep(P, N, P, P); c = mix(c, sk, np.clip(ed * 1.6, 0, 1))          # at the rim the water has the colour of the skin: no edge
-    return c, .002 * li, np.clip(.10 + .10 * (1 - y) + .40 * li + .92 * ed ** 1.2, 0, 1.), c * (.10 + .25 * li)[:, None]
-nr, na = 11, 48; PN = []
-for q in np.linspace(0, 1, nr):
-    for a in np.linspace(0, 2 * PI, na + 1)[:-1]: y, z = WY + WB * 1.05 * q * np.sin(a), WZ + WA * 1.05 * q * np.cos(a); p, n = K.hit(V(0, y, z), X_, 1.6); PN.append(p - n * .010)
+    w = P + .10 * np.stack([noise3(P + k, 2.4, 2) for k in (0, 7, 13)], 1); g = cracks(w * V(1, 1.3, 1), .27, 3, .45)[2]; y = np.clip((P[:, 1] - WY + WB) / (2 * WB), 0, 1); li = smooth(.060, .012, g) * smooth(.45, 1., y); ed = smooth(.38, .92, x + .22 * (noise3(P, 2.6, 3) - .5)); c = ramp(['#0f6a5a', '#2fa880', '#a8f0c0'], y); c = mix(c, hexc('#f4ffd8'), np.maximum(li, 0)); _, sk, _g = deep(P, N, P, P); c = mix(c, sk, np.clip(ed * 1.6, 0, 1))          # at the rim the water has the colour of the skin: no edge
+    return c, .002 * li, np.clip(.10 + .10 * (1 - y) + .40 * li + .95 * ed ** 1.3, 0, 1.) * smooth(1.28, 1.08, x), c * (.10 + .25 * li)[:, None]
+nr, na = 17, 56; PN = []; QN = np.linspace(0, 1.30, nr)
+for q in QN:
+    for a in np.linspace(0, 2 * PI, na + 1)[:-1]: qy = min(q, 1 + (q - 1) * .3); y, z = WY + WB * qy * np.sin(a), WZ + WA * q * np.cos(a); p, n = K.hit(V(0, y, z), X_, 1.6); PN.append(p + n * .007)
 F_ = np.array([q for i in range(nr - 1) for j in range(na) for q in ([i * na + j, i * na + (j + 1) % na, (i + 1) * na + j], [i * na + (j + 1) % na, (i + 1) * na + (j + 1) % na, (i + 1) * na + j])]); PN = np.array(PN); q = np.cross(PN[F_[:, 1]] - PN[F_[:, 0]], PN[F_[:, 2]] - PN[F_[:, 0]]).sum(0); F_ = F_ if q[0] > 0 else F_[:, ::-1]
-K.glass(PN, F_, np.repeat(np.linspace(0, 1, nr), na), pane, 'spine', mirror=True, hard=False)
+K.glass(PN, F_, np.repeat(QN, na), pane, 'spine', mirror=True, hard=False)
 # ---- and roots that hang out below
 for i, (z, dr) in enumerate(((.92, .50), (.50, .80), (.10, .95), (-.28, .75), (-.66, .90), (-1.02, .60))):
     for a in (2.55, 2.95): p, n = K.hit(V(0, Y0, z + .1 * (a > 2.7)), V(np.sin(a), np.cos(a), 0), 1.6); L = dr * (1 if a < 2.7 else .7); K.tube([p - n * .03, p + V(.02, -L * .35, -.10), p + V(-.02, -L * .7, -.26), p + V(.03, -L, -.46)], [.020, .014, .008, .002], 'root', bz(z), 14, 5, True)

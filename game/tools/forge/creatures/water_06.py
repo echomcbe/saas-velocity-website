@@ -76,4 +76,4 @@ W.rough = dict(water=.6, solid=.8); W.done()
 from wonder import wonder
 wonder(K, trace='light', power=(0, 1.58, -.05), reach=.30)
 from solid import solid; solid(K)
-K.save(res=.0068, tris=70000)
+K.save(res=.0068, tris=30000)

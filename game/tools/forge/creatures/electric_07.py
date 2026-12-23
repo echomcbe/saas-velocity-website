@@ -56,7 +56,7 @@ def bull(o, k, yaw, pitch, bone):
             for s_ in ((1, -1) if m else (1,)): Q.cap('x', w(V(*a) * V(s_, 1, 1)), w(V(*b_) * V(s_, 1, 1)), r0 * k, r1 * k, .035 * k)
     K.shell(pr, bone, mat=8, res=.0185 * k, gap=-9., tris=int(3600 * min(1, k) ** 1.5)); v, f = K.parts.pop()[0][:2]; z = ((v - V(*o)) @ R_[:, 2]) / k; F.mesh(v, f, 'spirit', np.clip((z + .62) / 1.15, 0, 1), np.zeros(len(v)), bone)
 HB_ = (((.46, .30, -.72), 1.06, 12, -10, 'hips'), ((-.02, .52, -1.55), .98, -4, -16, 'hips'), ((.78, .10, -1.95), .92, 8, -4, 'hips'), ((.24, .34, -2.75), .80, 0, -13, 'veil4'), ((.92, .06, -3.15), .68, 6, 2, 'veil5'), ((.44, .20, -3.85), .52, 0, -10, 'veil6'))      # a long column that thins out into the distance
-for i, (o, k, yw, pt, par) in enumerate(HB_): B(f'veil{i+3}', par, V(*o) + V(0, .5 * k, 0)); bull(o, k, yw, pt, f'veil{i+3}')
+for i, (o, k, yw, pt, par) in enumerate(HB_): bn_ = f'veil{i+3}' if i < 5 else par; B(bn_, par, V(*o) + V(0, .5 * k, 0)) if i < 5 else None; bull(o, k, yw, pt, bn_)
 # streaming light that still ties each of them to his flank and tail
 def flow_(u, v): n_ = noise3(np.stack([u * 5, v * 2.2, 0 * u], 1), 1., 3) - .5; x = np.abs(u * 2 - 1); a = smooth(1., .25, x + .9 * n_) * smooth(0, .18, v) * smooth(1, .72, v); c = ramp(['#5a62d8', '#8fa8ff', '#ffe27a'], np.clip(v + .4 * n_, 0, 1)); return c, c * .7, a * .75
 F.glass('flow', flow_, 512)
@@ -68,7 +68,7 @@ _b0 = K._skin; sk0 = headhair(K, _b0, lambda A, N, q, P: blaze(A, N, q, P), ['#8
 def skin(P, N): c, hm, ro, em = sk0(P, N); on, c2, h2, e2 = cloudskin(P, N); w = on[:, None]; return c * (1 - w) + c2 * w, hm * (1 - on) + h2 * on, np.maximum(ro, on * .95), em * (1 - w) + e2 * w
 K._skin = skin
 def streak(A, N, q, P): s_ = noise3(np.stack([(A[:, 2] + .55 * A[:, 1]) * 17, A[:, 1] * 2.2, 0 * A[:, 0]], 1), 1., 2); return smooth(.58, .72, s_) * smooth(.2, -.1, A[:, 2]) * smooth(.55, .85, A[:, 1]) * (np.abs(N[:, 0]) > .3) * .85, hexc('#aeb6e8'), .06
-blaze = lambda A, N, q, P: (smooth(.012, -.012, np.abs(q[:, 0]) - np.interp(q[:, 2], [.10, .26, .40, .60], [.010, .055, .030, .060])) * (q[:, 1] > -.03) * (q[:, 2] > .10), hexc('#d9dee8'), 0.)
+blaze = lambda A, N, q, P: (smooth(.014, -.014, np.abs(q[:, 0] + .012 * np.sin(q[:, 2] * 17)) + .030 * (noise3(q, 13., 2) - .5) - PchipInterpolator([.0, .10, .24, .42, .62], [.0, .012, .044, .030, .046])(np.clip(q[:, 2], 0, .62))) * (q[:, 1] > -.03) * (q[:, 2] > .10), hexc('#d9dee8'), 0.)
 K.coat('#474c7e', '#2b2d5c', '#1c1c42', 'fur', .042, 1.1, marks=[blaze, K.m_head('#7a7fb4', (.13, -.06, .20), (.06, .05, .16), .5), K.m_head('#8f92bc', (0, -.12, .48), (.12, .05, .08), .6)], legs='#17173a', nose='#1a1630', mouthc='#1a1020', tone=.30, gap=.35, sizef=lambda p: np.where(np.linalg.norm(p - K.hc, axis=1) < .62 * H, .016, .042))
 K.pal('tuft', ['#2b2d5c', '#7a7fb4', '#ffe27a'], glow=(0, .5), rough=.8)
 for i in range(7): a = 2 * np.pi * i / 7; K.leaf(K.tail[0] * 0 + V(np.cos(a) * .012, 1.12 + np.sin(a) * .012, -1.68), (np.cos(a) * .35, np.sin(a) * .3 - .05, -1), (np.cos(a), np.sin(a), 0), .30, .040, 'tuft', 'tail4', 'blade', bend=.12, mirror=False)
@@ -84,4 +84,4 @@ R.leg(['faR', 'fbR', 'fcR'], V(fj[0], 0, fj[2] + .03), (.20, .38, 1.12), [.55, 0
 R.leg(['baR', 'bbR', 'bcR'], V(bj[0], 0, bj[2] + .03), (.20, .10, -1.02), [.75, 0, 0], guess=(.5, 0, 0, .3)); R.leg(['baL', 'bbL', 'bcL'], V(-bj[0], 0, bj[2] + .03), (-.20, .03, -.62), [.25, 0, 0], guess=(.2, 0, 0, .3))
 wonder(K, trace='sparks', power=(0, 1.75, .3), reach=.75)
 from solid import solid; solid(K)      # small holes must not dissolve into the skin
-F.save(res=.0100, tris=72000)
+F.save(res=.0100, tris=69000)

@@ -16,7 +16,7 @@ T = K.tail = [V(0, 1.00, -.12), V(0, .78, -.20), V(0, .58, -.32), V(0, .40, -.48
 for i in range(5): p = B(f'tail{i}', p, T[i])
 AR = [V(.72, 2.12, .02), V(1.10, 1.52, .02), V(1.16, .92, .28), V(1.16, .62, .40)]; K.pair('fa', 'chest', AR[0]); K.pair('fb', 'fa', AR[1]); K.pair('fc', 'fb', AR[2])
 # the head alone is one stone: a wide old boulder with a heavy brow; its jaw is another
-K._e('head', (0, .02, -.02), (.27, .22, .25), .04); K._c('head', (.03, .105, .20), (.20, .090, .10), .060, .060, .05); K._e('head', (.13, -.09, .12), (.10, .09, .12), .05); K._e('jaw', (0, -.20, .10), (.175, .075, .15), .03); K.nz = .3; K.nos = []; K.mouth(-.145, .02, .30, .010, .24, 0., bow=.03)
+K._e('head', (0, .02, -.02), (.27, .22, .25), .04); K._c('head', (.03, .105, .20), (.20, .090, .10), .060, .060, .05); K._e('head', (.10, -.07, .06), (.11, .10, .13), .08); K._e('jaw', (0, -.20, .10), (.175, .075, .15), .03); K.nz = .3; K.nos = []; K.mouth(-.145, .02, .30, .010, .24, 0., bow=.03)
 K.freeze(); ED = unit(V(.46, -.02, .88)); p, n = K.hit(h(.115, .022, .02), ED, .6); EO = (p - hc) / H
 R_ = np.stack([unit(np.cross(V(0, 1, 0), ED)), np.cross(ED, unit(np.cross(V(0, 1, 0), ED))), ED], 1); b.cut('head', h(*(EO + ED * .004)), V(.080, .050, .036) * H, .020 * H, R_); b.ell('head', h(*(EO - ED * .052)), V(.074, .050, .040) * H, .010 * H)
 EYES['promise'] = [(-1.04, -.22), (-.60, .24), (.0, .42), (.60, .36), (1.06, .06), (.76, -.36), (.28, -.54), (-.26, -.56), (-.76, -.42)]
@@ -29,7 +29,7 @@ MOSS_ = ['#1c3f2a', '#40732f', '#92b048']
 def wish(cols, seed, moss):
     base = stone(cols, 4., 1.5, .44, .22, rim=cols[3], moss=(MOSS_, moss) if moss else None, seed=seed, rough=.97, strata=((.2, 1, .3), .050, [cols[1], cols[2], cols[1], cols[3]], .30, 1.4))
     def fn(P, N, x):      # lit where it faces the heart, and in a hairline crack where the wish sits
-        c, hm, r, e = base(P, N, x); pit = smooth(.60, .72, noise3(P, 30., 3)); c = c * (1 - .38 * pit)[:, None]; hm = hm * 1.6 - .005 * pit; r = np.full(len(P), .97); d = HC - P; l = np.linalg.norm(d, axis=1); k = smooth(.05, .85, (N * d).sum(1) / (l + 1e-6)) * smooth(1.25, .20, l); cr, _, _ = cracks(P + seed, .16, 5 + seed, .5, .035); i = np.floor(x / 2 + 1e-4); cr = cr * (h01(i, 8) > .55); g = X('#ffb23c'); c = mix(c, X('#e89a4a'), np.clip(k * .30 + cr * .9, 0, 1)); return c, hm - .004 * cr, r, e + g * (k ** 1.5 * .42 + cr * 1.3)[:, None]
+        c, hm, r, e = base(P, N, x); pit = smooth(.60, .72, noise3(P, 30., 3)); c = c * (1 - .38 * pit)[:, None]; hm = hm * 1.6 - .005 * pit; r = np.full(len(P), .97); d = HC - P; l = np.linalg.norm(d, axis=1); k = smooth(.05, .85, (N * d).sum(1) / (l + 1e-6)) * smooth(1.25, .20, l); cr, _, _ = cracks(P + seed, .26, 5 + seed, .5, .018); i = np.floor(x / 2 + 1e-4); cr = cr * (h01(i, 8) > .72) * smooth(.40, .56, noise3(P + seed, 7., 2)) * (1 - smooth(.25, .5, N[:, 1]) * (moss > 0)); g = X('#ffb23c'); c = mix(c, X('#e89a4a'), np.clip(k * .30 + cr * .9, 0, 1)); return c, hm - .004 * cr, r, e + g * (k ** 1.5 * .42 + cr * 1.3)[:, None]
     return fn
 W = [wish(c, i, m) for i, (c, m) in enumerate([(k, m) for k in KINDS for m in (0, .75)])]
 rg = np.random.default_rng(5); ALL = []; cnt = 0
@@ -37,7 +37,7 @@ MP = {}
 def carpet(bn_):      # the faces of the stone just laid that look up
     (v, f, _), *_ = K.parts[-1]; v = np.asarray(v); a_ = v[f]; n_ = np.cross(a_[:, 1] - a_[:, 0], a_[:, 2] - a_[:, 0]); ar = np.linalg.norm(n_, axis=1) / 2 + 1e-12; n_ = n_ / ar[:, None] / 2; ok = n_[:, 1] > .45
     if not ok.any(): return
-    g = np.random.default_rng(len(v) + int(1e4 * abs(v[0, 0]))); a_, n_, ar = a_[ok], n_[ok], ar[ok]; k = min(60, int(ar.sum() / .00085)); i = g.choice(len(ar), k, p=ar / ar.sum()); u, w = g.uniform(size=(2, k)); fl = u + w > 1; u, w = np.where(fl, 1 - u, u), np.where(fl, 1 - w, w); q = a_[i, 0] + (a_[i, 1] - a_[i, 0]) * u[:, None] + (a_[i, 2] - a_[i, 0]) * w[:, None]; ok = noise3(q, 6., 2) > .43; MP.setdefault(bn_, []).append((q[ok], n_[i][ok]))
+    g = np.random.default_rng(len(v) + int(1e4 * abs(v[0, 0]))); a_, n_, ar = a_[ok], n_[ok], ar[ok]; k = min(170, int(ar.sum() / .00034)); i = g.choice(len(ar), k, p=ar / ar.sum()); u, w = g.uniform(size=(2, k)); fl = u + w > 1; u, w = np.where(fl, 1 - u, u), np.where(fl, 1 - w, w); q = a_[i, 0] + (a_[i, 1] - a_[i, 0]) * u[:, None] + (a_[i, 2] - a_[i, 0]) * w[:, None]; ok = noise3(q, 6., 2) > .40; MP.setdefault(bn_, []).append((q[ok], n_[i][ok]))
 def heap(a, c, ra, rc, bone, gap, sz=(.5, .5), hollow=.0, avoid=None, seed=0, sq=(1, 1), top=False, mirror=False):
     """Stones that fill the space round the line a-c without touching. gap(t): distance between middles; sz: how much of it is stone."""
     global cnt
@@ -73,16 +73,18 @@ for i in range(12): a = i / 12 * 6.283; rr = .335 + .010 * np.sin(i * 5); K.chun
 # ================================================================ the tree on its shoulder
 K.pal('bark', ['#3a2434', '#7a5048', '#b88a68'], rough=.9); TB = max((q for q in ALL if q[0][0] > .45 and q[0][1] > 2.1), key=lambda q: q[0][1]); tp = TB[0] + V(0, TB[1] * .40, 0); K.hard2([tp - V(0, .06, 0), tp + V(.02, .12, .01), tp + V(-.02, .25, -.01), tp + V(.03, .40, .0)], [.040, .030, .024, .012], 'bark', 'chest', False, n=16, seg=8)
 for i, (x, y, z) in enumerate(((.12, .30, .05), (-.13, .34, -.02), (.05, .33, -.13))): K.hard2([tp + V(0, .20, 0), tp + V(x * .5, y * .85, z * .5), tp + V(x, y, z)], [.018, .013, .006], 'bark', 'chest', False, n=10, seg=6)
-def crown(P, N, x): g = noise3(P, 34., 3) - .5; return ramp(['#16382c', '#3a6a34', '#8a9a3a', '#e0c860'], np.clip(.34 + .40 * N[:, 1] + 1.6 * g + .8 * (noise3(P, 90., 2) - .5), 0, 1)), .016 * g, np.full(len(P), .9), np.tile(X('#ffd060') * .05, (len(P), 1))
-g_ = np.random.default_rng(77)
+def crown(P, N, x): g = noise3(P, 34., 3) - .5; return ramp(['#122e26', '#2c5630', '#5f7e34', '#a8a04a'], np.clip(.24 + .40 * N[:, 1] + 1.6 * g + .8 * (noise3(P, 90., 2) - .5), 0, 1)), .016 * g, np.full(len(P), .9), np.tile(X('#ffd060') * .05, (len(P), 1))
+g_ = np.random.default_rng(77); LV = []
 for i in range(19):      # a crown combed by the wind, many small heads of leaves
-    a = i * 2.4; q_ = np.sqrt((i + .5) / 19); e = V(np.cos(a) * .23 * q_ + .03, .33 + .13 * np.sqrt(1 - q_ * q_ * .9) + g_.uniform(-.02, .02), np.sin(a) * .20 * q_ - .05); r_ = g_.uniform(.052, .082); v, f = ek.blob(np.random.default_rng(40 + i), 2); v = v / np.linalg.norm(v, axis=1).mean(); v = v * (1 + .30 * (noise3(v * 2.2 + i, 1.6, 2) - .5))[:, None]; K.put(v * r_ * V(1.2, .72, 1.2) + tp + e, f, .5, crown, 'chest', hard=False)
+    a = i * 2.4; q_ = np.sqrt((i + .5) / 19); e = V(np.cos(a) * .23 * q_ + .03, .33 + .13 * np.sqrt(1 - q_ * q_ * .9) + g_.uniform(-.02, .02), np.sin(a) * .20 * q_ - .05); r_ = g_.uniform(.052, .082); v, f = ek.blob(np.random.default_rng(40 + i), 2); v = v / np.linalg.norm(v, axis=1).mean(); v = v * (1 + .30 * (noise3(v * 2.2 + i, 1.6, 2) - .5))[:, None]; v = v * r_ * V(1.2, .72, 1.2) + tp + e; K.put(v, f, .5, crown, 'chest', hard=False); q = v[g_.choice(len(v), 34, replace=False)]; q = q[q[:, 1] > tp[1] + e[1] - .02]; LV.append((q, unit3(q - tp - e)))
+def leaves(P, N, x): x = np.clip(x - 2 * np.floor(x / 2 + 1e-4), 0, 1); g = noise3(P, 12., 2) - .5; return ramp(['#1c4028', '#4a7634', '#93a044', '#e0cc6c'], np.clip(.15 + .6 * x + .8 * g, 0, 1)), 0 * x, np.full(len(P), .95), np.tile(X('#ffd060') * .03, (len(P), 1))
+K.grass(np.vstack([a for a, _ in LV]), np.vstack([a for _, a in LV]), 'chest', .045, leaves, seed=6, n=3)
 for i in range(5): a = i * 1.3; e = V(np.cos(a), 0, np.sin(a)); K.hard2([tp + V(0, .01, 0), tp + e * .07 + V(0, -.01, 0), tp + e * .12 + V(0, -.10, 0), tp + e * .15 + V(0, -.24, .01)], [.020, .015, .010, .002], 'bark', 'chest', False, n=12, seg=6)
 # ================================================================ head: cut faces over the boulder, moss like a cap
-for j, (q, sz_, sc, m_, bn_, mir) in enumerate((((0, .215, -.06), .250, (1.15, .60, 1.05), 1, 'head', False), ((0, .0, -.19), .245, (1.12, 1.1, .8), 0, 'head', False), ((0, .150, .120), .205, (1.36, .34, .92), 2, 'head', False), ((.225, -.055, .040), .120, (.75, 1.20, 1.25), 2, 'head', True), ((0, -.140, .115), .200, (1.0, .66, 1.0), 2, 'head', False), ((0, -.300, .070), .165, (1.15, .48, 1.0), 0, 'jaw', False))): (K.chunk(h(*q), sz_ * H, W[m_], bn_, 400 + j, sc, 13, rot((-6, 0, 8, 0, -14, -8)[j], (20, 0, 0, 12, 0, 0)[j], (4, 0, -3, 8, 3, -4)[j]), mir), carpet('head') if j == 0 else None)
-for bn_, q_ in MP.items(): P_, N_g = np.vstack([a for a, _ in q_]), np.vstack([a for _, a in q_]); K.grass(P_, N_g, bn_, .050, meadow, seed=len(P_), n=3); print('moss', bn_, len(P_))
+for j, (q, sz_, sc, m_, bn_, mir) in enumerate((((0, .215, -.06), .250, (1.15, .60, 1.05), 1, 'head', False), ((0, .0, -.19), .245, (1.12, 1.1, .8), 0, 'head', False), ((0, .172, .110), .205, (1.36, .34, .92), 2, 'head', False), ((.225, -.055, .040), .120, (.75, 1.20, 1.25), 2, 'head', True), ((0, -.140, .115), .200, (1.0, .66, 1.0), 2, 'head', False), ((0, -.300, .070), .165, (1.15, .48, 1.0), 0, 'jaw', False))): (K.chunk(h(*q), sz_ * H, W[m_], bn_, 400 + j, sc, 13, rot((-6, 0, 8, 0, -14, -8)[j], (20, 0, 0, 12, 0, 0)[j], (4, 0, -3, 8, 3, -4)[j]), mir), carpet('head') if j == 0 else None)
+for bn_, q_ in MP.items(): P_, N_g = np.vstack([a for a, _ in q_]), np.vstack([a for _, a in q_]); K.grass(P_, N_g, bn_, .036, meadow, seed=len(P_), n=3); print('moss', bn_, len(P_))
 eo = V(*EO)
-K.coat('#8a7e92', '#6a5e78', '#4a4258', tex='rock', size=.05, relief=1., tone=.2, gap=.4, mouthc='#3a2434', mouthglow=.0, rough=.9, marks=[lambda A, N, q, P: (np.ones(len(A)), ramp(KINDS[0], np.clip(.42 + .3 * N[:, 1] + .9 * (noise3(A, 9., 3) - .5), 0, 1)), 0), K.m_head('#241a30', eo, (.092, .064, .09), .3)])
+K.coat('#8a7e92', '#6a5e78', '#4a4258', tex='smooth', size=.05, relief=1., tone=.2, gap=.4, mouthc='#3a2434', mouthglow=.0, rough=.9, marks=[lambda A, N, q, P: (np.ones(len(A)), ramp(KINDS[0], np.clip(.42 + .3 * N[:, 1] + .9 * (noise3(A, 9., 3) - .5), 0, 1)), 0), K.m_head('#241a30', eo, (.092, .064, .09), .3)])
 # ================================================================ pose: it bends down to look at you; the crooked arm is still held as if the road lay in it
 D = np.radians
 K.pose = {'spine': [D(6), D(6), D(-3)], 'chest': [D(8), D(6), D(-4)], 'neck': [D(10), D(6), 0], 'head': [D(6), D(8), D(-5)], 'faR': [D(-10), 0, D(6)], 'fbR': [D(-16), 0, D(-8)], 'fcR': [D(-6), 0, 0], 'faL': [D(-26), D(10), D(-8)], 'fbL': [D(-66), D(34), 0], 'fcL': [D(-30), 0, D(10)], 'tail1': [D(-6), D(-8), 0], 'tail2': [D(-6), D(-10), 0], 'tail3': [D(-8), D(-10), 0]}
@@ -90,4 +92,4 @@ K.lift = .30
 from wonder import wonder
 wonder(K, trace='light', power='heart', reach=.7)
 from solid import solid; solid(K)
-K.save(res=.0060, tris=14000)
+K.save(res=.0060, tris=14000, head_tex=2.8)

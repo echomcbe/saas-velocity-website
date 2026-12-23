@@ -26,33 +26,32 @@ b.cap('head', h(.105, -.070, .32), h(.140, -.060, .04), .022 * H, .050 * H, .08 
 MB = [((0, .84, .44), (.200, .235, .180)), ((0, 1.04, .38), (.205, .180, .20)), ((0, 1.14, .52), (.165, .150, .165)), ((0, 1.24, .60), (.135, .120, .130)), ((.10, .98, .24), (.135, .200, .180)), ((0, 1.10, .16), (.110, .085, .22)), ((0, .68, .48), (.120, .110, .100))]
 i0 = len(b.p); bnm = lambda p: 'neck' if p[1] > 1.06 and p[2] > .40 else 'chest' if p[2] > -.02 else 'hips'
 for c, r in MB: b.ell(bnm(c), V(*c), V(*r), .08)
-K.freeze(); cl_ = lambda P: np.min([np.linalg.norm((np.c_[np.abs(P[:, 0]), P[:, 1:]] - V(*c)) / V(*r), axis=1) for c, r in MB], 0); face_free = lambda P: np.linalg.norm((P - K.h(0, -.02, .22)) / V(1, 1, 1.35), axis=1) > .255
+K.freeze(); cl_ = lambda P: np.min([np.linalg.norm((np.c_[np.abs(P[:, 0]), P[:, 1:]] - V(*c)) / V(*r), axis=1) for c, r in MB], 0); face_free = lambda P: np.linalg.norm((P - K.h(0, -.02, .22)) / V(1, 1, 1.35), axis=1) > .225
 # along the spine the cloud gets smaller towards the tail
 for i, z in enumerate(np.linspace(.04, -.56, 8)):
     q, n = K.hit(V(0, .92, z), V(0, 1, 0), .5); r = lerp(.090, .030, i / 7) * g.uniform(.88, 1.14); b.ell(bnm(q), q - n * r * .25, V(r * 1.05, r * .80, r * 1.25), .034)
     if i < 7: q, n = K.hit(V(0, .92, z - .04), V(.75, 1, 0), .5); b.ell(bnm(q), q - n * r * .40, V(r * .85, r * .60, r * 1.1), .034)
 K.freeze()
 CLOUD = np.array([[*q[2:5], *q[5:8]] for q in b.p[i0:]])
-Fl = Fleece(F, {'top': ('#5a2f58', '#a85a62', '#e09a78', '#f8cfae', '#fff2e2'), 'mid': ('#2c1f58', '#5a3a7c', '#94588c', '#cc8590', '#f2c0ac'), 'low': ('#161238', '#2a2260', '#4c3a86', '#7e5ea6', '#b892c6'), 'lit': ('#2c2670', '#5048b0', '#7c80e4', '#b0bcff', '#f4f6ff')}, hot='#6f8cff', S=768, wool=1.)
-P, N = scatter_skin(K, 16000, (0, .45, -.20), (.45, 1.50, .78), .150, lambda P, N: (cl_(P) < 1.22) & face_free(P) & (np.linalg.norm((np.c_[np.abs(P[:, 0]), P[:, 1:]] - h(.30, -.02, -.02)) / V(1.5, 1, 1), axis=1) > .10) & (np.linalg.norm(np.c_[np.abs(P[:, 0]), P[:, 1:]] - EC, axis=1) > .185), 4)
-for p, n in zip(P, N):   # great painted billows wrap him; where the cloud ends they stand up and tear off
-    y = p[1] + .10 * n[1] + g.uniform(-.13, .13); q = g.random(); pal = 'lit' if q < .24 and .72 < y < 1.10 else 'top' if y > 1.08 else 'mid' if y > .88 else 'low'; m_ = p[0] < .035; p = p * V(not m_, 1, 1); edge = p[1] < .74 or p[2] < .14; Fl.tuft(p, n * V(not m_, 1, 1), (0, 1, -.35), g.uniform(.48, .60), pal, bnm(p), mirror=not m_, dome=.17, stand=.62 if edge else 0, wide=1.15, lift=.012)
-# real curls, little snail shells of cloud: they make the outline of the wool and thin out over back and haunch
-K.pal('curlT', ['#7a3f58', '#c87c68', '#f2b894', '#fff0dc'], rough=.95); K.pal('curlM', ['#3a2768', '#7a4a88', '#c0828c', '#efc0b0'], rough=.95); K.pal('curlL', ['#1c1748', '#3a2f78', '#66509e', '#a486c4'], rough=.95); K.pal('curlB', ['#2c2870', '#4a50b8', '#7f92f0', '#cfdcff'], glow=(.10, .22), rough=.95)
-def curl(p, n, R_, pal, bone, mir):
-    n = unit(n + g.normal(size=3) * .22); a0 = unit(np.cross(n, V(0, 1, 0) + g.normal(size=3) * .3)); b0 = np.cross(n, a0); s_ = np.linspace(0, 1, 11); an_ = g.uniform(0, 6.28) + g.choice([-1, 1]) * s_ * 2 * np.pi * 1.40; rr = R_ * (1 - .86 * s_ ** .85); F.tube(p + n * (R_ * (-.10 + .62 * s_))[:, None] + (a0 * np.cos(an_)[:, None] + b0 * np.sin(an_)[:, None]) * rr[:, None], R_ * (.42 - .20 * s_), pal, bone, seg=5, mirror=mir, cap=False, raw=True)
-cn = 0
-for (p, n) in zip(*scatter_skin(K, 14000, (0, .56, -.74), (.45, 1.50, .74), .054, lambda P, N: (P[:, 1] > .62) & face_free(P) & (np.linalg.norm(np.c_[np.abs(P[:, 0]), P[:, 1:]] - EC, axis=1) > .165), 11)):
-    back = smooth(.12, -.62, p[2]); low_ = smooth(1.02, .74, p[1]); wool = cl_(p[None])[0] < 1.16
-    if wool:
-        if g.random() < .08: continue
-    elif p[2] > .10 or g.random() > 1.35 - .55 * back - .60 * low_: continue
-    y = p[1] + .10 * n[1] + g.uniform(-.08, .08); m_ = p[0] < .03; p = p * V(not m_, 1, 1); n = n * V(not m_, 1, 1); R_ = g.uniform(.046, .072) if wool else lerp(.058, .021, np.clip(back * .75 + low_ * .45, 0, 1)) * g.uniform(.85, 1.15)
-    curl(p + n * (.088 if wool else .004), n, R_, 'curlB' if wool and g.random() < .13 else 'curlT' if y > 1.08 else 'curlM' if y > .88 else 'curlL', bnm(p), not m_); cn += 1
-print('curls', cn)
-for i, z in enumerate(np.linspace(.0, -.22, 3)):
-    p, n = K.hit(V(0, .92, z), V(0, 1, 0), .5); sz = lerp(.46, .34, i / 2); Fl.tuft(p, n, (0, .3, -1), sz, 'top' if i % 3 else 'mid', bnm(p), mirror=False, dome=.26, stand=.62, wide=1.0, lift=.01)
-print('fleece', len(P))
+# the fleece: one kind of lock, a thick strand that hangs with the others, lifts and rolls itself up. No cards. Large and dense on neck and breast, small and sparse on the haunch
+def lockc(p, t, x, P, N):   # violet storm below, copper light above; fine hairs run along the strand; a thin breath of the storm where it leaves the skin
+    n1 = noise3(P, 5.5, 3) - .5; y = np.clip((P[:, 1] - .62) / .66 + .75 * n1, 0, 1); c = ramp(['#2a2468', '#4a3786', '#7c4f94', '#b86c7c', '#e0966c', '#f2bd90'], y); hair = .5 + .5 * np.cos(2 * np.pi * 5 * x + 3 * noise3(P, 14., 2)); c = c * (.34 + .66 * smooth(.02, .42, t))[:, None] * (.58 + .56 * hair)[:, None]; c = mix(c, hexc('#fff0dc'), smooth(.55, 1., t) * .22 * hair); return c, .0016 * hair, np.full(len(t), .92), hexc('#5f7cff')[None] * (.34 * smooth(.22, .02, t))[:, None]
+F.fn('lock', lockc)
+def lock(p, n, R_, bone, mir, rings=13, seg=6):
+    d = V(0, -1, -.62) + g.normal(size=3) * .16; d = unit(d - n * (d @ n)); sd = np.cross(n, d) * g.choice([-1, 1]); a_ = np.r_[0, .16, np.linspace(.30, 1, rings - 2)]; k1 = .30; Q = []
+    for q in a_:
+        if q < k1: w_ = q / k1; Q.append(d * R_ * (-1.35 + 1.35 * w_) + sd * R_ + n * R_ * (-.55 + .87 * w_ ** .7))                 # the strand comes from under its neighbour
+        else: w_ = (q - k1) / (1 - k1); an_ = w_ * 2 * np.pi * 1.22; r_ = R_ * (1 - .80 * w_ ** .9); Q.append(d * np.sin(an_) * r_ + sd * np.cos(an_) * r_ + n * R_ * (.32 + .50 * w_))      # and rolls up, the middle highest
+    F.tube(p + np.array(Q), R_ * np.interp(a_, [0, .22, .6, 1], [.10, .46, .42, .20]), 'lock', bone, seg=seg, mirror=mir, raw=True, up=tuple(n))
+cn = [0, 0]; sizes = {}
+wool_ = lambda P: (cl_(P) < 1.70) & (P[:, 1] > .60) & (P[:, 2] > -.04) & ((P[:, 1] > .74) | (np.abs(P[:, 0]) < .13))
+for part, gap_, keep_ in ((0, .064, lambda P, N: wool_(P) & face_free(P)), (1, .066, lambda P, N: ~wool_(P) & (P[:, 1] > .76) & (P[:, 2] > -.66) & (P[:, 2] < .16) & face_free(P))):
+    for (p, n) in zip(*scatter_skin(K, 16000, (0, .50, -.74), (.45, 1.50, .78), gap_, lambda P, N: keep_(P, N) & (np.linalg.norm(np.c_[np.abs(P[:, 0]), P[:, 1:]] - EC, axis=1) > .150), 11 + part)):
+        back = smooth(.12, -.66, p[2]); low_ = smooth(1.00, .70, p[1])
+        if part and g.random() > 1.25 - .60 * back - .62 * low_: continue
+        m_ = p[0] < .03; p = p * V(not m_, 1, 1); n = unit(n * V(not m_, 1, 1)); R_ = lerp(.050, .020, np.clip(back * .75 + low_ * .45, 0, 1)) * g.uniform(.88, 1.14) if part else g.uniform(.048, .066) * (.80 if p[2] > .62 and p[1] > 1.10 else 1.)
+        lock(p, n, R_, bnm(p), not m_, *((13, 5) if part else (20, 6))); cn[part] += 1
+print('locks', cn)
 # ------------------------------------------------------------ the horns: thunder, stacked and rolled up
 TURN, SH = 2.10, .50; n_ax = unit(V(.60, .06, .80)); Cc = K.hc + V(.565, .335, -.10); e1 = unit(V(1, 0, 0) - n_ax * n_ax[0]); e2 = np.cross(n_ax, e1); e2 = e2 if e2[1] > 0 else -e2; R0 = .535; A0 = np.radians(206)
 def spiral(u): a = A0 - u * TURN * 2 * np.pi; r = R0 * SH ** (u * TURN); O = e1 * np.cos(a)[:, None] + e2 * np.sin(a)[:, None]; return Cc + O * r[:, None] + n_ax * ((1 - SH ** (u * TURN)) * .26)[:, None], r, O
@@ -62,7 +61,7 @@ G = C[:, None] + (A_[:, None] * (np.cos(an) * .92 * sec)[None, :, None] + W_[:, 
 DU = np.linalg.norm(np.gradient(C, u, axis=0), axis=1)
 def ring_t(P, t):   # where on the spiral is this point? Asked of the point itself: the baked number slips to the next turn where two turns nearly touch
     A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; o = np.array(t, float).copy()
-    for i in range(0, len(A), 20000): D = A[i:i + 20000, None] - C[None]; al = np.einsum('ijk,jk->ij', D, T); ds = np.linalg.norm(D, axis=2); al2 = np.abs(al) / TH[None] + 3 * np.maximum(0, np.abs(ds / TH[None] - 1) - .12); j = al2.argmin(1); k_ = np.arange(len(j)); good = al2[k_, j] < 1.2; o[i:i + 20000] = np.where(good, np.clip(u[j] + al[k_, j] / DU[j], 0, 1), o[i:i + 20000])
+    for i in range(0, len(A), 20000): D = A[i:i + 20000, None] - C[None]; al = np.einsum('ijk,jk->ij', D, T); ds = np.linalg.norm(D, axis=2); al2 = np.abs(al) / TH[None] + 6 * np.maximum(0, np.abs(ds / TH[None] - 1) - .10) + 1.5 * np.minimum(1, np.abs(u[None] - t[i:i + 20000, None]) / .05); j = al2.argmin(1); k_ = np.arange(len(j)); good = al2[k_, j] < 1.2; o[i:i + 20000] = np.where(good, np.clip(u[j] + al[k_, j] / DU[j], 0, 1), o[i:i + 20000])
     return o
 def p_horn(p, t, x, P, N):   # copper crest, storm blue slope, light in every gap: dim at the skull, white at the heart
     t = ring_t(P, t); q = t * TURN * NR; f = q % 1; n1 = noise3(P, 6., 4) - .5; n2 = noise3(P, 38., 3) - .5; w_ = f + .10 * n1; crest = smooth(.50, .84, w_) * smooth(1., .95, f); c = ramp(['#0d1138', '#1b2160', '#2b3590', '#3a55c8'], np.clip(.25 + .55 * t + .5 * n1 + .25 * n2, 0, 1)); cop = mix(np.tile(hexc('#b4603a'), (len(t), 1)), hexc('#ffd68a'), smooth(.35, 1., t)); c = mix(c, cop, crest * .95); c = mix(c, hexc('#ffe9c0'), smooth(.80, .88, w_) * smooth(.97, .93, f) * (.35 + .5 * t))
@@ -80,9 +79,8 @@ for n_, J in (('f', K.fr), ('b', K.bk)):
         for t in ts: i = min(2, int(t)); j = [3, 2, 1, 0]; p = lerp(J[j[i]], J[j[i + 1]], t - i); a += gg.uniform(-.55, .55); Q.append(p + V(np.cos(a), 0, np.sin(a)) * .10)
         Q = K.proj(np.array(Q)); VN.append(np.c_[even(Q, 220), np.linspace(.0052, .0010, 220)])
 VN = np.vstack(VN); VT = cKDTree(VN[:, :3]); veins = lambda A, N, q, P: (lambda d, j: (smooth(1.15, .85, d / VN[j, 3]), hexc('#bfe8ff'), smooth(.0008, .0035, VN[j, 3])))(*VT.query(A, workers=2)); veinh = lambda A, N, q, P: (lambda d, j: (smooth(5.5, 1., d / VN[j, 3]) * .55, hexc('#2f7cff'), .6))(*VT.query(A, workers=2))
-def cloudskin(P, N):   # lit from above in copper, from within in blue: the light sits deep between the billows
-    A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d = np.min([np.linalg.norm((A - q[:3]) / q[3:], axis=1) for q in CLOUD], 0); on = smooth(1.34, 1.10, d) * face_free(P) * smooth(-.16, .02, P[:, 2]); li, re = boil(P, N, .17); up = np.clip(.30 + .30 * N[:, 1] + .55 * (P[:, 1] - 1.0) + .60 * li, 0, 1); c = ramp(['#1a1444', '#3a2c74', '#7a4a80', '#c8786e', '#f2b48e', '#ffe6cc'], up)
-    w = noise3(P, 4.6, 2); gl = smooth(.53, .70, w) * smooth(.60, .15, up) * (.55 + .45 * smooth(.1, -.3, li)); c = mix(c, hexc('#8fa8ff'), gl * .45); return on, c, .014 * re, hexc('#6f86ff') * (gl * .40)[:, None] + c * .05
+def cloudskin(P, N):   # under the locks: night, and the storm as thin veins of light that show only in the seams
+    A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d = np.min([np.linalg.norm((A - q[:3]) / q[3:], axis=1) for q in CLOUD], 0); on = smooth(1.34, 1.10, d) * face_free(P) * smooth(-.16, .02, P[:, 2]); v_ = np.exp(-(np.abs(noise3(P, 9., 3) - .5) / .035) ** 2); c = np.tile(hexc('#1a1548'), (len(P), 1)); c = mix(c, hexc('#6f86ff'), v_ * .5); return on, c, 0 * d, hexc('#5f7cff')[None] * (.10 + .50 * v_)[:, None]
 sk0 = K._skin
 def skin(P, N):
     c, hm, ro, em = sk0(P, N); q = K.hp(P); hd = smooth(.62, .50, np.linalg.norm(P - K.hc, axis=1) / H) * (np.linalg.norm(em, axis=1) < .02)      # the head wears short hair that runs from the horns down to the nose
@@ -104,4 +102,4 @@ for sd, q in (('R', 1), ('L', -1)):
     fj, bj = K.fr[3], K.bk[3]; R.leg(['fa' + sd, 'fb' + sd, 'fc' + sd], V(q * fj[0], 0, fj[2] + .03), (q * .075, Y0, .40 + .05 * q), [0, 0, 0]); R.leg(['ba' + sd, 'bb' + sd, 'bc' + sd], V(q * bj[0], 0, bj[2] + .03), (q * .095, Y0, -.20 - .07 * q), [0, 0, 0], guess=(-.4, 0, 0, .3))
 wonder(K, trace='sparks', power=tuple(heart * V(0, 1, 1) + V(0, .10, 0)), reach=.50)
 from solid import solid; solid(K)      # small holes must not dissolve into the skin
-F.save(tris=48000)
+F.save(tris=36000)

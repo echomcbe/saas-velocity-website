@@ -30,9 +30,9 @@ for i, (a0, tw, r0) in enumerate(((.35, .55, .60), (1.05, .45, .72), (1.75, .60,
     Q = [V(np.sin(a0 + tw * q) * R, y, np.cos(a0 + tw * q) * R * .92 - .05) for q, y, R in ((0, 1.2, 4.0), (.25, 3.4, 3.30), (.5, 5.6, 2.90), (.75, 8.0, 2.62), (1, 10.9, 2.25))]
     for k in range(4): Q[k][0] = max(Q[k][0], .1); b.cap(('hips', 'spine', 'chest', 'head')[k], Q[k], Q[k + 1], r0 * (1 - .1 * k), r0 * (.9 - .1 * k), .35)
 # six root legs: they rise out of the trunk, bend over a high knee and grip the ground
-RT = (('f', .50, 6.0), ('l1', 1.55, 6.9), ('b', 2.50, 5.3))
+RT = (('f', .50, 6.0), ('l1', 1.55, 6.2), ('b', 2.50, 5.3))
 for nm, a, far in RT:
-    d = V(np.sin(a), 0, np.cos(a)); P_ = [d * (1.9 if nm == 'b' else 2.5) + V(0, 3.7 if nm == 'b' else 2.6, 0), d * far * (.72 if nm == 'b' else .66) + V(0, 3.1 if nm == 'b' else 2.75, 0)          , d * far * .97 + V(0, .75, 0)]; K.column(nm, 'hips', P_, [1.55, .95, .62], swell=1.05); e_ = P_[2]; bn = nm + 'bR'
+    d = V(np.sin(a), 0, np.cos(a)); P_ = [d * dict(b=1.9, l1=2.2).get(nm, 2.5) + V(0, dict(b=3.7, l1=3.3).get(nm, 2.6), 0), d * far * (.72 if nm == 'b' else .66) + V(0, 3.1 if nm == 'b' else 2.75, 0)          , d * far * .97 + V(0, .75, 0)]; K.column(nm, 'hips', P_, [1.55, .95, .62], swell=1.05); e_ = P_[2]; bn = nm + 'bR'
     for k in range(4): a2 = a + (-1.05 + .70 * k); g = V(np.sin(a2), 0, np.cos(a2)); sd = V(g[2], 0, -g[0]) * .55 * np.sin(k * 2.3 + a); b.cap(bn, e_ + V(0, -.05, 0), e_ + g * 1.15 + V(0, -.42, 0), .50, .33, .25); b.cap(bn, e_ + g * 1.15 + V(0, -.42, 0), e_ + g * 2.35 + V(0, -.66, 0) + sd, .33, .07, .15)
 for y in (1.6, 2.8, 4.0, 4.9): b.cut('spine', [0, y, 0], [DW, 1.75, 12.], .14)          # the gate goes straight through
 for z in (1, -1):
@@ -56,7 +56,7 @@ for sg in (1, -1):          # ribs of root stand one behind the other in the pas
 # ---- the crown: broad and low, many cushions of small leaves
 CL = [(0, 18.6, -.6, 3.3, 'c0'), (3.6, 17.6, 1.5, 2.9, 'c1'), (-3.5, 17.9, 1.2, 3.0, 'c0'), (6.9, 15.6, 1.4, 2.8, 'c0'), (-6.9, 15.9, 1.2, 2.8, 'c1'), (9.0, 13.9, .3, 1.9, 'c2'), (-9.1, 14.2, .2, 2.0, 'c0'), (.6, 16.6, 3.6, 2.5, 'c1'), (4.8, 16.4, -4.0, 2.9, 'c1'), (-4.8, 16.6, -4.0, 2.9, 'c0'), (0, 17.0, -5.0, 2.7, 'c0'), (-3.2, 15.2, 3.9, 1.9, 'c0'), (4.0, 14.9, 4.0, 1.8, 'c0')]
 for i, (x, y, z, r, p) in enumerate(CL):
-    bn = B(f'cr{i}', 'crown', V(x * .5, 13.6, z * .5)); K.tube([V(x * .30, 12.4, z * .30), V(x * .62, lerp(12.4, y, .5) - .3, z * .62), V(x, y - r * .2, z)], [.40, .30, .18], 'hood', bn, 10, 7); o, R = V(x, y, z), V(r, r * .66, r); K.orb(o, R * .92, p, bn, (0, 1, 0), 9, 14, bump=.22, freq=7.); N_ = 200; it = []
+    bn = B(f'cr{i}', 'crown', V(x * .5, 13.6, z * .5)); K.tube([V(x * .30, 12.4, z * .30), V(x * .62, lerp(12.4, y, .5) - .3, z * .62), V(x, y - r * .2, z)], [.40, .30, .18], 'hood', bn, 10, 7); o, R = V(x, y, z), V(r, r * .66, r); K.orb(o, R * .92, p, bn, (0, 1, 0), 9, 14, bump=.22, freq=7.); N_ = 175; it = []
     for k in range(N_):
         h = lerp(-.55, 1., (k + .5) / N_); a = k * 2.39996 + rr.normal(0, .15); q = np.sqrt(max(0, 1 - h * h)); nl = V(q * np.cos(a), h, q * np.sin(a)); nn = unit(nl / R); d = unit(-V(0, 1, 0) + nn * nn[1] + V(1e-3, 0, 0)); L = r * .27 * rr.uniform(.75, 1.25); it.append((o + nl * R * .95 - d * L * .45, d + nn * .5 + rr.normal(size=3) * .25, nn, L, L * .44, .2))
     K.blades(it, p + 'l', bn, 'broad', 5, 3, fold=.2, thick=.05)
@@ -67,10 +67,32 @@ for z in (1, -1):
         a = lerp(.10, PI - .10, (i + .5) / 5) + g7.normal(0, .06); o = V((DW + .25) * np.cos(a), 4.9 + 2.25 * np.sin(a), z * 2.55); L = g7.uniform(.5, 1.5) * (.6 + .4 * abs(np.cos(a))); sx = np.sign(np.cos(a)) * .22; P_ = [o + V(sx, .5, -.05 * z), o + V(0, 0, .16 * z), o + V(-sx * .3, -L * .5, .20 * z), o + V(sx * .3, -L, .10 * z)]; C = K.tube(P_, [.13, .11, .07, .008], 'hood', 'spine', 14, 7, False, .15); K.blades([(C[q], V(g7.normal(0, .6), -.7, z), V(0, 0, z), .34, .12, -.1) for q in (7, 10, 12)], 'c0l', 'spine', 'broad', 6, 3, fold=.2, thick=.05)
 # ---- lives in the wood: windows no bigger than a hand on this giant, mushrooms as stairs
 def window(p, n, bone, h=.40, mirror=False):
-    n = unit(n * V(1, .25, 1)); u = unit(np.cross(V(0, 1, 0), n)); v = np.cross(n, u); o = p + n * .03; w = h * .30; O = [(-w, -h * .5), (w, -h * .5), (w, h * .18)] + [(w * np.cos(a), h * .18 + w * 1.1 * np.sin(a)) for a in np.linspace(.4, PI - .4, 4)] + [(-w, h * .18)]; P_ = np.array([o] + [o + u * a + v * c for a, c in O]); k = len(O); K.mesh(P_, np.array([[0, 1 + i, 1 + (i + 1) % k] for i in range(k)]), np.r_[1., np.full(k, .35)], np.zeros(k + 1), 'lit', bone, mirror); K.tube([o + u * w * 1.35 - v * h * .05, o + u * w * .9 + v * h * .42 + n * .05, o + v * h * .62 + n * .09, o - u * w * .9 + v * h * .42 + n * .05, o - u * w * 1.35 - v * h * .05], [h * .07, h * .10, h * .07], 'hood', bone, 9, 5, mirror)
-WI = np.random.default_rng(4)
+    n = unit(n * V(1, .25, 1)); u = unit(np.cross(V(0, 1, 0), n)); v = np.cross(n, u); o = p + n * .11; w = h * .30; O = [(-w, -h * .5), (w, -h * .5), (w, h * .18)] + [(w * np.cos(a), h * .18 + w * 1.1 * np.sin(a)) for a in np.linspace(.4, PI - .4, 4)] + [(-w, h * .18)]; P_ = np.array([o] + [o + u * a + v * c for a, c in O]); k = len(O); K.mesh(P_, np.array([[0, 1 + i, 1 + (i + 1) % k] for i in range(k)]), np.r_[1., np.full(k, .35)], np.zeros(k + 1), 'lit', bone, mirror); K.tube([o + u * w * 1.35 - v * h * .05, o + u * w * .9 + v * h * .42 + n * .05, o + v * h * .62 + n * .09, o - u * w * .9 + v * h * .42 + n * .05, o - u * w * 1.35 - v * h * .05], [h * .09, h * .11, h * .09], 'hood', bone, 13, 7, mirror); K.tube([o - n * .10 - v * h * .56 - u * w * 1.55, o + n * .05 - v * h * .58, o - n * .10 - v * h * .56 + u * w * 1.55], [h * .08, h * .11, h * .08], 'hood', bone, 7, 7, mirror); WN.append(p)
+WI = np.random.default_rng(4); WN = []
 for a, y, h_ in ((.98, 7.35, .50), (1.22, 6.75, .36), (1.12, 8.35, .40), (-1.02, 7.0, .46), (-1.30, 7.75, .36), (.22, 11.0, .44), (-.42, 10.75, .34), (2.3, 8.2, .46), (2.75, 7.5, .36), (-2.4, 8.6, .44)): p, n = K.hit(V(0, y, 0), V(np.sin(a), 0, np.cos(a)), 5.); window(p, n, 'chest' if y < 8 else 'head', h_)          # in twos and threes, as people live
 for i in range(9): a = lerp(.72, 2.5, i / 8); y = lerp(1.9, 7.0, i / 8); p, n = K.hit(V(0, y, 0) if y > 6.8 else V(np.sin(a) * 1.9, y, np.cos(a) * .6), V(np.sin(a), 0, np.cos(a)), 5.); k_ = 1 + .25 * np.sin(i * 2.3); K.orb(p + n * .20, (.80 * k_, .17, .66 * k_), 'shelf', 'hips' if y < 3.6 else 'spine' if y < 6 else 'chest', (0, 1, 0), 5, 11)
+# ---- bark that can be touched: long plates in broken rows round the face, wrinkles round the eyes, small leaves on the moss ridge
+import leaf_a_kit; leaf_a_kit.LEAFS['plank'] = pch([0, .04, .20, .55, .86, .96, 1], [.45, .78, 1., .92, .98, .66, .22])
+K.paint('plate', ['#6a4240', '#946050', '#b88a66'], lambda P, N, t, x, c, e: ((lambda g: (mix(c, hexc('#321a1e'), .75 * smooth(.50, .66, g))  * (.80 + .35 * noise3(P, 9., 2))[:, None], -.05 * smooth(.50, .66, g), e))(noise3(P * V(1, .16, 1), 7.5, 3))), rough=.9)
+K.paint('mossl', ['#4a6a1e', '#94ac34', '#dce070'], veined('#f4f0a8', 5, .12, amt=.35), rough=.7); g5 = np.random.default_rng(5); PL = {}
+for j_ in range(9):
+    for i in range(17):
+        a = (i + .5 * (j_ % 2) + g5.uniform(-.25, .25)) / 17 * 1.75 + .05; y = 6.75 + j_ * .56 + g5.uniform(-.14, .14); p, n = K.hit(V(0, y, 0), V(np.sin(a), 0, np.cos(a)), 5.); L = g5.uniform(.80, 1.55)
+        if np.linalg.norm((p - EC) * V(1, 1, .5)) < 1.0 or (p[1] < 7.3 and p[0] < DW + .35) or min(np.linalg.norm(p * V(q, 1, 1) - w_) for w_ in WN for q in (1, -1)) < .62 or (abs(p[1] - 9.76) < .55 and p[0] < 2.5 and p[2] > 1.4) or p[0] < .10: continue
+        PL.setdefault('chest' if y < 8 else 'head', []).append((p + V(0, L * .5, 0) - n * .05, V(g5.normal(0, .07), -1, 0) + n * .03, n, L, g5.uniform(.105, .165), .0 + g5.uniform(-.05, .03), g5.normal(0, .06)))
+EU = unit(np.cross(V(0, 1, 0), ED)); EV = np.cross(ED, EU)
+for ring, (r0_, k_, L_) in enumerate(((.74, 13, .42), (.96, 12, .52))):
+    for i in range(k_):
+        a = (i + .5 * ring) / k_ * 2 * PI; rd = EU * np.cos(a) + EV * np.sin(a)
+        if rd[1] > .45: continue
+        p, n = K.hit(EC + rd * r0_ - ED * .9, ED, 2.6)
+        if p[0] < .12: continue
+        PL['head'].append((p - n * .05, rd + V(0, -.35, 0) + n * .22, n, L_ * g5.uniform(.8, 1.2), .085 + .03 * ring, -.18, g5.normal(0, .1)))
+for bn, q in PL.items(): K.blades(q, 'plate', bn, 'plank', 8, 5, fold=-.10, cup=-.12, wave=.06, thick=.30, mirror=True)
+RL = []
+for t in np.linspace(.0, 1, 15):
+    for k_ in range(3): o = lerp(V(.12, 9.66, 2.74), V(2.38, 9.87, 1.86), t); d = V(g5.normal(0, .15), (1., .55, .05)[k_], (.2, .85, 1.)[k_]); p, n = K.hit(o, d, 1.5); RL.append((p - n * .04, n * .5 + V(g5.normal(0, .5), (.5, .0, -.75)[k_], .5), n, g5.uniform(.26, .42), g5.uniform(.07, .10), -.3, g5.normal(0, .15)))
+K.blades(RL, 'mossl', 'head', 'broad', 7, 3, fold=.2, thick=.06, mirror=True)
 # ---- skin: bark in long plates, moss on what faces up, evening light out of the gate
 def barkm(A, N, q, P): an = np.arctan2(P[:, 0], P[:, 2]); w = P[:, 1] * .16; Q = np.c_[P[:, 0] + w, P[:, 1] * .20, P[:, 2] - w]; g = noise3(Q, 1.5, 4); f = smooth(.09, .015, np.abs(g - .5)); f2 = smooth(.06, .01, np.abs(noise3(Q, 3.6, 3) - .5)); c = ramp(['#46223e', '#6e3c4c', '#96604e', '#b88a66'], np.clip(g * 1.7 - .35, 0, 1)); return np.ones(len(P)), mix(c, hexc('#241022'), np.maximum(f * .9, f2 * .55)), 0.
 def mossm(A, N, q, P): return smooth(.30, .75, N[:, 1] + .7 * (noise3(P, .9, 3) - .5)) * .9, ramp(['#4a6a1e', '#a9b83c', '#d8d860'], noise3(P, 2.5, 2)), 0.

@@ -33,17 +33,16 @@ K.limb('b', 'hips', [(.085, .30, -.34), (.215, .215, -.29), (.245, .045, -.37)],
 e_, c_ = K._e, K._c
 e_('head', (0, .020, -.02), (.255, .180, .225), .08); e_('head', (0, -.020, .130), (.205, .118, .130), .08); e_('head', (.165, -.035, .030), (.130, .118, .150), .08); e_('head', (.140, .110, .030), (.095, .060, .080), .09); c_('head', (0, .060, .19), (0, .150, .02), .060, .070, .09)
 e_('jaw', (0, -.105, .085), (.200, .062, .150), .06); K.nos = []; K.nz = .26
-LN = lambda x: -.090 - .25 * x ** 2 + 5. * x ** 4      # the wide mouth line, nearly level
+LN = lambda x: -.100 + .017 * (x / .158) ** 2      # the mouth: a short soft bow that ends under the eye
 import plans; plans.EYES['round'] = [(float(-np.cos(a) * .92), float(np.sin(a) * .88)) for a in np.arange(12) / 12 * TAU]      # the lidless round eye of an axolotl
 K.look('round', at=(.178, .046, .180), look=(.50, .06, .86), size=.066, top='#0c4a5e', low='#8ff4ee', tilt=0, lid=0, slit=0, lash='#b87488')
 def eye(x, y, shape, **k):
     c, e = hero._ep(x, y, shape, top='#12657e', low='#7df0ea', pupil='#060a12', lash='#b87488', slit=0, iris=(.0, .0, .80), glow=.35, spark=0, edge=.035); r = np.hypot(x, y) / .80; c[..., :3] = mix(c[..., :3], CORAL, gauss(r - .95, .07) * .12); c, e = alive(c, e, x, y, iris=(.0, .0, .80), pupil=(.58, .58), edge=.035); rp = .5 + .5 * np.sin(r * 30. + 1.2 * np.sin(np.arctan2(y, x) * 3)); m = (smooth(.52, .62, r) * smooth(1., .9, r))[..., None]; c = np.array(c); c[..., :3] = c[..., :3] * (1 + m * (.55 * rp[..., None] - .22)); return pupil((c, e), x, y, (.0, .0), (.42, .42), '#0a1a2a')
 hero._ep = hero.eye_paint; hero.eye_paint = eye
 K.fold(.0035, .0035, .06); K.freeze(); K.eyeout = .010
-MX = np.linspace(0, .225, 14); MP = []      # a fine groove for the smile, right round the snout, up at the corners
+MX = np.linspace(0, .158, 14); MP = []      # a fine groove for the smile, right round the snout, up at the corners
 for x in MX: o = h(x, LN(x), .75)[None]; r = rays(K.base, o, V(0, 0, -1), .8, 160)[0]; MP.append(o[0] - V(0, 0, 0 if np.isnan(r) else r))
 MP = np.array(MP)
-for i in range(13): b.slab('head', MP[i], MP[i + 1], .0042, .0042, unit(np.cross(MP[i + 1] - MP[i], V(0, .2, 1))), .30, .003, -1)
 A0 = b.arrays()
 # ------------------------------------------------ six great fans: a bent stalk with two combs of soft threads
 FANS = [((.175, .115, -.075), (.36, 1., -.30), .46, (.75, .25, -.5)), ((.235, .035, -.095), (.95, .55, -.32), .47, (.45, .45, -.4)), ((.215, -.055, -.085), (.95, -.05, .02), .25, (.2, -.7, -.3))]
@@ -54,21 +53,22 @@ for i, (o, d, L_, curl) in enumerate(FANS):
     p, nn = K.hit(h(*o) * V(.4, 1, 1), V(*d) * V(1, .6, .3) + V(.4, 0, -.2), .5); d = unit(V(*d)); cu = V(*curl); ax = [p - d * .03, p + d * L_ * .30, p + d * L_ * .62 + cu * L_ * .07, p + d * L_ * .88 + cu * L_ * .24, p + d * L_ * 1.02 + cu * L_ * .46]; C = polyline(ax, 30); TT = unit3(np.gradient(C, axis=0)); up = carry(TT, V(0, 0, 1)); sd = np.cross(TT, up); n0 = f'g{i}'
     K.pair(n0 + 'a', 'head', C[0]); K.pair(n0 + 'b', n0 + 'a', C[13]); bs = [n0 + 'aR', n0 + 'aR', n0 + 'bR', n0 + 'bR']
     W.tube(ax, [.036, .025, .016, .009, .002], lambda t, q, P: (ramp(['#f7a5b2', '#ff6f82', '#e8405f', '#ff8f9c'], t), 1, ramp(['#000000', '#5a1020', '#a02840'], t) * .3), bs, 'gill', 7, 11, 24, mirror=True)
-    NB = 9
+    NB = 8
     for part, (a0, a1) in enumerate(((0, .5), (.5, 1.01))):      # broad coral feathers: few thick barbs in three rows, each forks into soft round tips
-        it, DR = [], []
+        it, DR, ends = [], [], []
         def twig(q0, dr, l_, r0, t0, dep, bend):
-            q = np.array([q0, q0 + dr * l_ * .35, q0 + dr * l_ * .70 + bend * l_ * .10, q0 + dr * l_ + bend * l_ * .30]); tip = q[-1] + unit(q[-1] - q[-2]) * r0 * .7; v, f, u = thread([q[0], q[3], lerp(q[3], tip, .75), tip] if dep else [q[0], q[2], q[3], lerp(q[3], tip, .75), tip], [r0, r0 * .82, r0 * .58, r0 * .06] if dep else [r0, r0 * .84, r0 * .74, r0 * .52, r0 * .06], 4 if dep else 5); u[:, 0] = t0 + (1 - t0) * u[:, 0] * (1. if dep else .75); it.append((v, f, u))      # few corners: the packer thins every part alike, so the gills must be light from the start
+            sw = np.cross(dr, unit(bend)) * l_ * rg.uniform(-.16, .16); cv = lambda x: q0 + dr * l_ * (x - .16 * x ** 2.4) + bend * l_ * .44 * x ** 2.1 + sw * np.sin(np.pi * 1.25 * x) + V(0, .05 * l_, 0) * np.sin(np.pi * x)      # every branch hangs in a soft bow, as in slow water, and runs out to a fine point
+            xs = np.array([0, .34, .64, .86, 1.]) if not dep else np.array([0, .42, .78, 1.]); v, f, u = thread([cv(x) for x in xs], r0 * (np.array([1.30, .98, .68, .40, .08]) if not dep else np.array([1.05, .80, .46, .08])), 5 if not dep else 4); u[:, 0] = t0 + (1 - t0) * u[:, 0] * (1. if dep else .85); it.append((v, f, u)); ends.append(cv(1.))
             if dep: return
-            for g, at in ((1, .42), (-1, .60), (1, .80)): p_ = q[0] + (q[-1] - q[0]) * at + bend * l_ * .06; twig(p_, unit(dr + np.cross(dr, nrm) * g * .75), l_ * (.42 - .14 * (at > .7)), r0 * .66, t0 + .5 * at, 1, bend)
+            for g, at in ((1, .30), (-1, .50), (1, .68)): twig(cv(at), unit(dr + np.cross(dr, nrm) * g * .80), l_ * (.50 - .30 * at), r0 * (1.02 - .62 * at), t0 + .5 * at, 1, bend)
         for k in range(NB):
             s = (k + .5) / NB
             if not a0 <= s < a1: continue
             j = int(4 + s * 25); ln = L_ * .50 * np.sin(np.pi * (.20 + .66 * s)) ** .8
-            for g in (-1, 0, 1): dr = unit(sd[j] * g * (1. - .5 * s) + TT[j] * (.55 + .5 * s) + up[j] * (.25 if g else -.9)); nrm = up[j] if g else sd[j]; ll = ln * (1 if g else .6) * rg.uniform(.92, 1.08); bd = TT[j] * .8 - V(0, .5, 0); twig(C[j], dr, ll, .0165 - .006 * s, .10, 0, bd); r_ = .019 - .006 * s; DR += [(C[j] + dr * ll + bd * ll * .30 - V(0, r_ + .006, 0), r_)] if g and (k + (g > 0)) % 2 else []
+            for g in (-1, 0, 1): dr = unit(sd[j] * g * (1. - .5 * s) + TT[j] * (.55 + .5 * s) + up[j] * (.25 if g else -.9)); nrm = up[j] if g else sd[j]; ll = ln * (1 if g else .6) * rg.uniform(.92, 1.08); bd = TT[j] * .8 - V(0, .5, 0); ne = len(ends); twig(C[j], dr, ll, .0165 - .006 * s, .10, 0, bd); r_ = .021 - .006 * s; DR += [(ends[ne] - V(0, r_ * .8, 0), r_)] if g and (2 * k + (g > 0) + i) % 3 == 0 else []
         bn = n0 + 'ab'[part]
         for sd_ in 'RL':
-            if DR: v, f, u = shoal([orb(q_ * V(1 if sd_ == 'R' else -1, 1, 1), r_, 5, 7) for q_, r_ in DR]); W.blobs(v, f, u, hangpaint, bn + sd_, 'light', 24)
+            if DR: v, f, u = shoal([orb(q_ * V(1 if sd_ == 'R' else -1, 1, 1), r_, 7, 11) for q_, r_ in DR]); W.blobs(v, f, u, hangpaint, bn + sd_, 'light', 24)
         v, f, u = shoal(it); W.blobs(v, f, u, fanpaint, bn + 'R', 'gill', 24); W.blobs(v * V(-1, 1, 1), f[:, ::-1], u, fanpaint, bn + 'L', 'gill', 24)
 # ------------------------------------------------ the clear fin: from the middle of the back round the tail and back below
 def fin(sign, z0, hgt, n=70, m=9):
@@ -103,7 +103,7 @@ for (o_, *_) in FANS:      # the gills go on inside the clear neck, down to the 
 # ------------------------------------------------ the drop of the old canals, its heart
 W.blobs(*orb((0, .350, .06), .050, 10, 14), lambda t, q, P: (ramp(['#bff8f4', '#f4fffd'], .5 + .5 * q), 1, ramp(['#6fe6ea', '#e8fffc'], .5 + .5 * q) * 1.1), 'chest', 'reef', 32)
 # ------------------------------------------------ the skin: petal outside, light inside
-FR = [(.115, .108, .205), (.090, .150, .150), (.150, .160, .110), (.285, -.020, .115), (.262, -.052, .160), (.300, -.062, .085)]; MT = KD(catmull(MP, 300))
+FR = [(.115, .108, .205), (.090, .150, .150), (.150, .160, .110), (.285, -.020, .115), (.262, -.052, .160), (.300, -.062, .085)]; MT = KD((catmull(MP, 300))[:, :2])
 VP, VS = [], []      # the gills go on inside: fine coral veins from the root of each fan into cheek and brow
 def vein(p, d, L_, s0, dep):
     q = [V(*p)]; d = unit(V(*d)); bend = rg.uniform(-.5, .5)
@@ -119,15 +119,15 @@ def coat(A, N, q, P, Na):
     for o, *_ in FANS: g = np.exp(-(np.linalg.norm(X_ - V(*o), axis=1) / .095) ** 2); c = mix(c, CORAL, g * .8)
     vd, vj = VT.query(X_); vw = .0070 * (1 - .75 * VS[vj]); v_ = np.maximum(smooth(vw * 1.3, vw * .5, vd) * .75, .30 * np.exp(-(vd / (vw * 3)) ** 2)) * hd * (1 - VS[vj] ** 3); c = mix(c, X('#ff4f74'), v_)
     dt, dj = KD(np.array(FR)).query(X_); r = np.array([.0115, .0085, .010, .010, .0080, .0070])[dj]; k = smooth(1.15, .85, dt / r); c = mix(c, HOT, k * .75); ns = smooth(1.2, .8, np.hypot((X_[:, 0] - .040) / .010, (X_[:, 1] - .012) / .0065)) * (q[:, 2] > .15); c = mix(c, WINE, ns)
-    dm, jm = MT.query(A); mw = .0030 * (1 - .75 * (jm / 299.) ** 3); mo = smooth(mw * 1.2, mw * .7, dm); c = mix(c, X('#5e2238'), mo * .9)
+    dm, jm = MT.query(A[:, :2]); mw = .0040 * (1 - .80 * (jm / 299.) ** 2.5); mo = smooth(mw * 1.25, mw * .55, dm) * (z > .30) * (Na[:, 2] > .05); lipw = np.exp(-(dm / .014) ** 2) * (z > .30) * (Na[:, 2] > .05); c = mix(c, X('#d88a9c'), lipw * .30 * (1 - (jm / 299.) ** 3)); c = mix(c, X('#5e2238'), mo * .9)
     toe = smooth(.075, .015, y); c = mix(c, X('#ff7f90'), toe * .8); c = c * (1 + .14 * w2 + .08 * w3)[:, None]
-    hh = np.exp(-(np.linalg.norm((A - V(0, .345, .10)) / V(.10, .09, .11), axis=1)) ** 2); rm = smooth(.62, .98, np.sqrt(np.clip(1 - Na[:, 0] ** 2, 0, 1))) ** 2 * smooth(.38, .20, z) * smooth(.12, .20, y); c = mix(c, X('#fff4f2'), rm * .85); em = c * (.05 + .10 * (1 - hd) + .75 * rm)[:, None] + AQUA * (hh * .30)[:, None] + X('#ff5a78') * (v_ * .16)[:, None]; return c, .0010 * w3 - .002 * k, em
+    hh = np.exp(-(np.linalg.norm((A - V(0, .345, .10)) / V(.10, .09, .11), axis=1)) ** 2); rm = smooth(.62, .98, np.sqrt(np.clip(1 - Na[:, 0] ** 2, 0, 1))) ** 2 * smooth(.38, .20, z) * smooth(.12, .20, y); c = mix(c, X('#fff4f2'), rm * .85); em = c * (.05 + .10 * (1 - hd) + .75 * rm)[:, None] + AQUA * (hh * .30)[:, None] + X('#ff5a78') * (v_ * .16)[:, None]; return c, .0010 * w3 - .002 * k - .0030 * mo, em
 K.paint(coat, mouthc='#5e2238')
 def glass(P, N):      # clear in the middle, bright and dense at the edge; the legs turn from pink to glass on their way up
     rim = smooth(.60, .98, np.sqrt(np.clip(1 - N[:, 0] ** 2, 0, 1))); leg = smooth(.17, .22, np.abs(P[:, 0])); a = lerp(.09 + .86 * rim ** 2.2, lerp(.35, 1., smooth(.26, .09, P[:, 1])), np.maximum(leg, smooth(.17, .10, P[:, 1]))); return lerp(1., a, smooth(.42, .22, P[:, 2] + .15 * (P[:, 1] - .45)))
 K.glass = glass
-K.pose = dict(chest=[-.04, .06, .03], neck=[-.10, .32, 0], head=[.04, .42, -.13], faR=[-.95, -.25, .30], fbR=[-.75, .1, .2], faL=[.25, .05, 0], fbL=[-.20, 0, 0], baR=[-.30, 0, 0], bbR=[.30, 0, 0], baL=[.25, 0, 0], bbL=[-.25, 0, 0], hips=[.06, -.04, 0], tail0=[.10, -.08, 0], tail1=[.12, -.10, 0], tail2=[.10, -.10, 0], tail3=[.04, -.10, 0], tail4=[-.04, -.08, 0])
+K.pose = dict(chest=[0, .06, 0], neck=[-.12, .32, 0], head=[.02, .42, -.13], faR=[-.488, -.097, .067], fbR=[.422, .106, -.022], faL=[.329, .075, -.19], fbL=[-.402, .05, .172], baR=[-.212, 0, -.067], bbR=[.152, 0, .065], baL=[.161, 0, -.066], bbL=[-.221, .01, .064], hips=[.06, -.04, 0], tail0=[.10, -.08, 0], tail1=[.12, -.10, 0], tail2=[.10, -.10, 0], tail3=[.04, -.10, 0], tail4=[-.04, -.08, 0])
 W.done()
 from wonder import wonder
 wonder(K, trace='bubbles', power=(0, .345, .12), reach=.16)
-K.save(res=.0060, tris=24000)      # near the packing budget: what the picture shows is what the game gets
+K.save(res=.0060, tris=21000)      # near the packing budget: what the picture shows is what the game gets

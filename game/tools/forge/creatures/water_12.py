@@ -70,4 +70,4 @@ W.rough = dict(fin=.7); W.done()
 from wonder import wonder
 wonder(K, trace='ripples', power=(0, Y + .03, 1.02), reach=.30)
 from solid import solid; solid(K)
-K.save(res=.0078, tris=70000)
+K.save(res=.0078, tris=30000)

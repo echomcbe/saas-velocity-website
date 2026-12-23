@@ -38,17 +38,22 @@ for bn, P_, n_, w_ in (('fbR', K.fleg[-1], 4, .30), ('bbR', K.bleg[-1], 3, .33))
     b.ell(bn, P_ + V(0, -.14, .10), [.46, .24, .48], .12)
     for i in range(n_): a = lerp(-.85, .85, i / (n_ - 1)); d = V(np.sin(a), 0, np.cos(a)); q = P_ + V(0, -.17, .10) + d * V(.40, 0, .46); b.ell(bn, q, [.135, .165, .19], .035, rot(0, np.degrees(a), 0)); K.claws.append((bn, q + d * .11 + V(0, .0, 0), unit(d + V(0, -.30, 0)), 3.6))
 # ---- head: long, narrow, a beak of horn, cheeks; the bone runs out over the eye
-b.ell('head', hc, V(.24, .235, .34) * H, .08 * H); b.cap('head', M(0, .02, .15), M(0, -.10, .62), .215 * H, .130 * H, .08 * H); b.ell('head', M(.115, -.09, .10), V(.13, .15, .26) * H, .08 * H); b.cap('head', M(.08, .12, .24), M(.13, .13, -.10), .070 * H, .080 * H, .08 * H); b.ell('jaw', M(0, -.20, .30), V(.13, .075, .30) * H, .06 * H); b.cap('head', M(0, -.06, .56), M(0, -.20, .735), .125 * H, .050 * H, .04 * H); b.cap('head', M(.135, .118, .27), M(.215, .118, -.02), .034 * H, .040 * H, .05 * H); b.cap('head', M(.0, .13, .30), M(0, -.01, .60), .050 * H, .045 * H, .05 * H); b.cut('head', M(.085, -.010, .560), V(.034, .024, .045) * H, .014 * H)
-K.nz = .65; K.mouth(-.155, .20, .74, .006, .16, 4.); K.nos = [(.085, -.010, .56)]
+b.ell('head', hc, V(.24, .235, .34) * H, .08 * H); b.cap('head', M(0, .02, .15), M(0, -.10, .62), .215 * H, .130 * H, .08 * H); b.ell('head', M(.115, -.09, .10), V(.13, .15, .26) * H, .08 * H); b.cap('head', M(.08, .12, .24), M(.13, .13, -.10), .070 * H, .080 * H, .08 * H); b.ell('jaw', M(0, -.20, .30), V(.13, .075, .30) * H, .06 * H); b.cap('head', M(0, -.06, .56), M(0, -.20, .735), .125 * H, .050 * H, .04 * H); b.cap('head', M(.135, .118, .27), M(.215, .118, -.02), .034 * H, .040 * H, .05 * H); b.cap('head', M(.0, .13, .30), M(0, -.01, .60), .050 * H, .045 * H, .05 * H); b.cut('head', M(.085, -.010, .560), V(.044, .032, .050) * H, .020 * H)
+K.nz = .65; K.mouth(-.155, .30, .74, .013, .16, 4.); K.nos = [(.085, -.010, .56)]
 from eyes import alive
 import hero
 from hero import eye_paint
 EY = [(-1.02, -.10), (-.70, .32), (-.10, .50), (.52, .46), (1.02, .12), (.90, -.32), (.40, -.60), (-.24, -.62), (-.78, -.44)]
 b.cut('head', M(.335, .030, .145), V(.105, .085, .140) * H, .035 * H)          # a clean shallow socket, or the cheek swallows half the eye
-K.decal((.225, .026, .145), (.97, .06, .22), .084, EY, 6, .016, dict(iris=(.0, -.04, .74), edge=.05))
+b.cap('head', M(.222, .094, .225), M(.236, .092, .070), .021 * H, .021 * H, .022 * H); b.cap('head', M(.215, -.036, .205), M(.226, -.034, .085), .014 * H, .014 * H, .020 * H)          # heavy lids of scale above and below
 def eyefn(x, y, shape, **k): c, e = eye_paint(x, y, shape, top='#a85a1a', low='#ffe08a', slit=.01, tall=.01, iris=k['iris'], edge=k['edge'], glow=.1, spark=0., lash='#0a2026'); return alive(c, e, x, y, iris=k['iris'], pupil=(.42, .42), calm=.3, edge=k['edge'], glow=.6)
 hero.eye_paint = eyefn
 K.freeze()
+EYC, EYD = M(.205, .028, .150), unit(V(.90, .04, .40))
+def eyeb(P, N, t, x, c, e):
+    """A calm old eye: brown gold with fine spokes, a round dark pupil, one small light."""
+    f = np.clip((t - .5) * 2, 0, 1) ** 1.45; an = noise3(N * 9., 1., 3); c = ramp(['#0a1c20', '#0a1c20', '#0a1c20', '#7a4416', '#d8902a', '#ffd070', '#ffb83a', '#0a0c0e', '#050608', '#050608'], f); iris = smooth(.28, .36, f) * smooth(.76, .70, f); c = c * (1 - .35 * iris * smooth(.45, .62, an))[:, None]; sp = smooth(.984, .992, N @ unit(EYD + V(.05, .42, .22))); return mix(c, hexc('#fffbe8'), sp), 0 * t, c * (.25 * iris)[:, None] + sp[:, None] * .8
+K.paint('eyeb', ['#ffffff'], eyeb, rough=.15); K.orb(EYC, (.070 * H, .058 * H, .070 * H), 'eyeb', 'head', EYD, 25, 36, mirror=True)
 # ---- the street of leaves
 SP = catmull([V(0, 0, 3.05), V(0, 0, 2.2), V(0, 0, 1.2), V(0, 0, .1), V(0, 0, -1.0), V(0, 0, -2.2), V(0, 0, -3.5), V(0, 0, -4.8)], 80); LFS = [(2.75, .80), (2.25, 1.25), (1.65, 1.85), (.95, 2.55), (.15, 3.25), (-.72, 3.75), (-1.62, 3.55), (-2.45, 2.85), (-3.20, 2.10), (-3.88, 1.45), (-4.50, .95)]
 seg = lambda z: 'neck1' if z > 2.9 else 'neck' if z > 2. else 'chest' if z > .7 else 'spine' if z > -.4 else 'hips' if z > -1.9 else 'tail0' if z > -2.9 else 'tail1' if z > -4. else 'tail2'
@@ -72,4 +77,4 @@ K.pose = dict(spine=[-.02, .03, 0], chest=[.0, .06, 0], neck=[.02, .16, 0], neck
 from wonder import wonder
 wonder(K, flow=[('win', .5), ('moss', .3)], trace='leaves', power='leaf5', reach=2.2, colors=['#0f3a3a', '#a8dc3a', '#fff6a8'])
 from solid import solid; solid(K)
-K.save(res=.055, tris=40000)
+K.save(res=.046, tris=92000)

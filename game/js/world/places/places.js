@@ -19,7 +19,7 @@ import { ISLES } from '../layout.js';
 import { report } from '../../core/core.js';
 import { G as WG } from '../gfx.js';
 
-const TIER = { low: { k: .7, reach: [700, 110, 45], lights: 0, feed: 2, puffs: 8 }, medium: { k: 1, reach: [900, 170, 75], lights: 2, feed: 3, puffs: 20 }, high: { k: 1.25, reach: [1200, 260, 120], lights: 3, feed: 4, puffs: 32 } };
+const TIER = { low: { k: .7, reach: [700, 110, 25], lights: 0, feed: 2, puffs: 8 }, medium: { k: 1, reach: [900, 170, 75], lights: 2, feed: 3, puffs: 20 }, high: { k: 1.25, reach: [1200, 260, 120], lights: 3, feed: 4, puffs: 32 } };
 const clear = (d) => Math.min(4, Math.max(2.1, d)); // metres in front of the camera that are kept free
 export class Places {
   constructor(game, world) { this.g = game; this.world = world; this.tier = TIER[game.quality?.name] || TIER.medium; this.on = new Map(); this.far = new Map(); this.jobs = new Map(); this.n = 0; this.t = 0; this.gates = {}; this.gateGoal = {}; this.all = PLACES.map((p) => ({ ...p })); this.root = new THREE.Group(); this.root.name = 'places'; this.lamps = []; this.night = 0; this.pick = 0; }

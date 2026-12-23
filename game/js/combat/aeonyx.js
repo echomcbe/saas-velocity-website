@@ -69,7 +69,7 @@ export class Boss extends BossFight {
     if (this.quiet > 0) this.quiet -= dt; if (this.busy > 0) this.busy -= dt; if (this.info.phase === 1) this.twelve(dt); else if (calm) { if (this.busy <= 0) this.wheel(dt); this.pat -= dt; if (this.info.phase === 0) this.circle(); else this.whole(dt); } this.gifts(dt);
   }
   wheel(dt) { const w = this.info.wheel, every = this.info.phase === 0 ? 17 : 11; this.turnT -= dt; w.k = clamp(1 - this.turnT / every); if (this.turnT < 1.3 && !this.warned) { this.warned = true; this.quiet = Math.max(this.quiet, 1.3); this.rig.soon = 1.3; this.C.sound('ring_select', this.c, 0.7); } if (this.turnT <= 0) { this.turnT = every; this.warned = false; this.turn(); } }
-  update(dt) { super.update(dt); if (this.off) return; const c = this.c; this.stay(); if (this.info.phase === 1 && this.state === 'fight') { const L = this.arena, d = flat(c.pos, L.pos); if (d > 0.6 && c.fight.stagT <= 0) { const k = Math.min(1, dt * 1.6 / d * 2); c.pos.x += (L.pos.x - c.pos.x) * k; c.pos.z += (L.pos.z - c.pos.z) * k; } const m = this.aim, y = Math.atan2(m.pos.x - c.pos.x, m.pos.z - c.pos.z); this.C.turnYaw(c, y, dt * 0.7); } this.rig.update(dt); if (this.ends) this.ending(dt); }
+  update(dt) { super.update(dt); if (this.off) return; const c = this.c; this.stay(); if (this.info.phase === 1 && this.state === 'fight') { const L = this.arena, d = flat(c.pos, L.pos); if (d > 0.6 && c.fight.stagT <= 0) { const k = Math.min(1, dt * 1.6 / d * 2); c.pos.x += (L.pos.x - c.pos.x) * k; c.pos.z += (L.pos.z - c.pos.z) * k; } const m = this.aim, y = Math.atan2(m.pos.x - c.pos.x, m.pos.z - c.pos.z); this.C.turnYaw(c, y, dt * 0.7); } else if (this.state === 'change') this.C.turnYaw(c, Math.atan2(this.aim.pos.x - c.pos.x, this.aim.pos.z - c.pos.z), dt * 1.5); /* it opens towards you */ this.rig.update(dt); if (this.ends) this.ending(dt); }
 
   // ======== 1 The Circle ========
   circle() {
@@ -105,8 +105,10 @@ export class Boss extends BossFight {
   gift(life, energy) { for (const f of this.C.fighters) if (f.team === 'player') { f.energy = Math.min(f.maxEnergy, f.energy + energy); this.C.heal(f, f.maxHp * life); } const p = this.g.player; if (this.aim !== p) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * life); }
   close() { this.setShell({ hp: 0.05, needs: 'risenLegendary' }); this.dome?.(); const s = this.g.fx?.shield?.(this.c, 'light', 58); this.dome = typeof s === 'function' ? s : null; this.domeT = 56; this.openT = 0; const T = this.c.fight; T.stag = 0; T.stagT = 0; this.C.clearStatus(this.c); this.tell('shell', 'It closes in a shell. Free its parts, then crack the shell with a risen legendary ring.', 'light', 'lore'); }
   /** While parts are loose they hold the shell together: free them first. */
-  chip(n, from) { if (this.loose && this.opened === this.wave && this.opens(from)) { if (!(this.waitT > this.C.time)) { this.waitT = this.C.time + 4; this.C.number(this.c, 'Free its parts first', 'word'); } return; } super.chip(this.loose ? n * 0.3 : n, from); }
-  closed(from) { const s = this.info.shell; return !!s && !s.broken && !this.opens(from); }
+  chip(n, from) { if (this.loose && this.opened === this.wave && super.opens(from)) { if (!(this.waitT > this.C.time)) { this.waitT = this.C.time + 4; this.C.number(this.c, 'Free its parts first', 'word'); } return; } super.chip(this.loose ? n * 0.3 : n, from); }
+  /** Its shell can be cracked now: a risen legendary strikes, and no feather of this wave flies loose any more. */
+  opens(a) { return super.opens(a) && !(this.loose && this.opened === this.wave); }
+  closed(from) { const s = this.info.shell; return !!s && !s.broken && !super.opens(from); }
   /** Something slid off: say why, and what would help right now. */
   held() {
     const R = this.g.rings, me = this.aim, d = me.data || {}; if (this.C.time < (this.heldT || 0)) return; this.heldT = this.C.time + 9; const t = !d.legendary ? 'Only a legendary ring can crack this shell, and only wide awake.' : (R?.charge ?? 0) >= 1 ? 'Now! Awaken your ring, and hit the shell.' : 'Your ring must be awake to crack it. Fight on, the meter fills with every blow.'; this.g.ui?.toast?.(t, { kind: 'warn', icon: 'light' });
@@ -129,7 +131,7 @@ export class Boss extends BossFight {
     if (this.wave === 0) this.tell('loose', 'Its parts have come loose. Each one knows one trick. Beat them and they remember you.', 'light', 'lore');
   }
   twelve(dt) {
-    const c = this.c, T = c.fight, I = this.info, n = this.loose; this.waveT += dt; if ((this.domeT -= dt) < 0 && I.shell && !I.shell.broken) { this.dome?.(); const s = this.g.fx?.shield?.(c, 'light', 58); this.dome = typeof s === 'function' ? s : null; this.domeT = 56; }
+    const c = this.c, T = c.fight, I = this.info, n = this.loose; this.waveT += dt; if (I.shell) { const w = n && this.opened === this.wave ? 'Free its parts first' : ''; if (I.shell.wait !== w) { I.shell.wait = w; this.changed = true; } } /* for the boss bar */ if ((this.domeT -= dt) < 0 && I.shell && !I.shell.broken) { this.dome?.(); const s = this.g.fx?.shield?.(c, 'light', 58); this.dome = typeof s === 'function' ? s : null; this.domeT = 56; }
     if (I.shell && !I.shell.broken) { T.stag = 0; T.stagRest = 0.5; } else if (this.openT > 0) { this.openT -= dt; if (this.openT <= 0) { T.stagT = 0.01; T.bare = 1; if (this.finale) return; this.push(9, 13); this.C.sound('charge_ring', c); this.g.fx?.shockwave?.(c.pos, { cls: 'light', radius: 9 }); this.close(); this.freeT = 99; } }
     let f = null, bd = 1e9; if (n) for (const p of this.parts) if (p.loose && p.alive) { const d = flat(p.pos, this.aim.pos) - (p === this.g.player.lockTarget ? 100 : 0) - (p === this.focus ? 2.5 : 0); if (d < bd) { bd = d; f = p; } } this.focus = I.shell?.broken ? null : f;
     if (this.openT > 0) return; if (n) { this.sigT -= dt; if (this.sigT <= 0) { const L = this.parts.filter((p) => p.loose && p.alive && p.free); if (L.length) { L.sort((a, b) => a.last - b.last); L[0].perform(); this.sigT = n > 2 ? 3.7 : n > 1 ? 4 : 4.8; } else this.sigT = 0.4; } }

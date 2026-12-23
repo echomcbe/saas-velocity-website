@@ -151,7 +151,7 @@ def smoke_mask(a, b_, k=1.):
     P = np.vstack([q[0] for q in SM]); T = cKDTree(np.abs(P) * V(1, 0, 0) + P * V(0, 1, 1)); s_ = np.concatenate([q[2][:, 1] for q in SM])
     def f(A, N, q, P): d, i = T.query(A); return k * (d < .003) * smooth(a, b_, s_[i]), '#000000', 0.
     return f
-def facefur(nose, keep, comb, lo, hi, L=(.012, .034), gap=(.0068, .0118), width=.20, lift=.12, sag=.02, reach=(.02, .22), rim=.075, mouth=.010, tint=None, mixt=(.30, .38), m=3, sway=.12, seed=77, name='facefur', bone=None):
+def facefur(nose, keep, comb, lo, hi, L=(.015, .040), gap=(.0060, .0094), width=.11, lift=.05, sag=.01, reach=(.02, .22), rim=.075, mouth=.010, tint=None, mixt=(.30, .38), m=2, sway=.10, seed=77, name='facefur', bone=None):
     """Short fur as real blades over a face, so that brow, cheeks and muzzle are never bare and smooth. Call after K.freeze() and K.look(), before K._hard is wrapped again.
     nose: point from which the fur runs. keep(P, N, q) -> where it grows (q: head coordinates). comb(P, N, q) -> direction, added to 'away from the nose'. L, gap: near the nose and far from it. rim: free edge round the eyes in eye sizes.
     mouth: free strip along the split of the mouth in head sizes (None: this head has no mouth line). tint: colours root to tip that are mixed in by mixt (at the root, more towards the tip). Blades take the painted colour of the place, so marks keep their shape."""
@@ -172,6 +172,6 @@ def facefur(nose, keep, comb, lo, hi, L=(.012, .034), gap=(.0068, .0118), width=
         c, hm, r, e_ = hd(k, P, sv, N, ed); i = np.floor(sv / 2 + 1e-4).astype(int); z = i == K.pi[name]
         if z.any():
             Pz, T, x1 = P[z], np.clip(sv - 2 * i, 0, 1)[z], np.clip(K.sidev, 0, 1)[z]; Rt = BR[BV.query(np.c_[np.abs(Pz[:, 0]), Pz[:, 1:]])[1]] * np.c_[np.where(Pz[:, 0] < 0, -1., 1.), np.ones((len(Pz), 2))]; cs, _, _, es = K._skin(Pz, grads(K.base, Rt)); id_ = (np.sin(np.round(np.abs(Rt), 5) @ V(1291., 783., 377.)) * 43758.5453) % 1; st_ = .5 + .5 * np.cos(x1 * 9. + id_ * 6); q = cs if tint is None else mix(cs, ramp(tint, T), mixt[0] + mixt[1] * T)
-            c[z] = q * ((.68 + .46 * smooth(0, .9, T)) * (.86 + .27 * id_) * (1 - .12 * (1 - st_)))[:, None]; e_[z] = es * .6; hm[z] = .0010 * st_; r[z] = .86
+            c[z] = q * ((.78 + .32 * smooth(0, .9, T)) * (.92 + .16 * id_) * (1 - .12 * (1 - st_)))[:, None]; e_[z] = es * .6; hm[z] = .0010 * st_; r[z] = .86
         return c, hm, r, e_
     K._hard = hard

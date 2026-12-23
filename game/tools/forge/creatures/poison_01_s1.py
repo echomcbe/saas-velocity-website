@@ -47,7 +47,7 @@ _d = K.dec[-1]; _D = K.b.arrays(); ECW, ERW = h(.098, .034, .062), .116 * H; _S 
 def lidrow(pts, up, r, out, n=17, k=.012):  # lids of soft skin that lie on the ball of the eye
     c_ = catmull(np.c_[pts, pts[:, 0] * 0], n)[:, :2] + V(0, up); q_ = K.drop(_D, _d['o'] + (_d['u'] * c_[:, :1] + _d['v'] * c_[:, 1:]) * _d['z'], _d['d']) + _d['d'] * out * H; R_ = r * H * (.55 + .45 * np.sin(np.pi * np.clip(np.linspace(0, 1, n) * .9 + .06, 0, 1)) ** .6)
     for i in range(n - 1): K.b.cap('head', q_[i], q_[i + 1], R_[i], R_[i + 1], k * H)
-lidrow(_S[:_i], .05, .013, .003); lidrow(_S[:_i], .20, .015, -.004, k=.02); lidrow(np.vstack([_S[_i - 1:], _S[:1]]), -.05, .010, .002, k=.016); K.freeze(); _ey1 = K._eyes
+lidrow(_S[:_i], .05, .013, .003); lidrow(_S[:_i], .17, .011, -.003, k=.02); lidrow(np.vstack([_S[_i - 1:], _S[:1]]), -.05, .010, .002, k=.016); K.freeze(); _ey1 = K._eyes
 def _eyes(iris, one, S=512):  # the drawn eye lies exactly on the ball of the eye
     p = _ey1(iris, one, S); v = p['v']; c_ = ECW * np.where(v[:, :1] < 0, [[-1, 1, 1]], [[1, 1, 1]]); d = unit3(v - c_); p['n'] = d; p['v'] = c_ + d * (ERW + .0018); p['rough'] = .85; return p
 K._eyes = _eyes
@@ -226,7 +226,7 @@ hb = bone_s(.55); c0 = at(.55); fw, up = at(.55, BN), at(.55, T0)
 m0 = h(.0, -.090, .300)  # the hiss of a very small kettle
 wispx([m0, m0 + V(.09, .00, .09), m0 + V(.19, .05, .14), m0 + V(.21, .15, .16), m0 + V(.27, .25, .15)], [.007, .018, .031, .036, .014], 'head', .4, 1.5)
 q_ = h(.028, -.112, .232); mp = posed('head', q_)  # it dribbles a little: one drop falls, one small puddle, nothing else on the floor
-for k, y in enumerate((.0, .16, .36)): dropx(q_ - V(0, y, 0), .0125 - .0018 * k, 'head', 1.6, 0., .7)
+for k, y in enumerate((.0, .10)): dropx(q_ - V(0, y, 0), .0125 - .0018 * k, 'head', 1.6, 0., .7)
 puddlex(toperch(V(mp[0], 0, mp[2])), .046, 6.)
 from wonder import wonder
 wonder(K, power='head', trace='mist', colors=['#5a1888', '#ff8ad8', '#c9ec62'])

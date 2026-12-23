@@ -6,6 +6,7 @@
     F.lick(p, d, length, width, 'head', sway)          the same, but you only give root, direction and length
     F.floor(c, r, paint)                               flat picture on the floor (bone perch, hidden in the game). paint(P, r) -> colour, glow, alpha
     F.eyes(pupil=...)                                  living eyes from eyes.py, laid a touch in front of the skin
+    eyeball(K, 'teen', at, look, size, tilt, k, ...)   instead of K.look, BEFORE K.freeze(): a round ball in a hollow under real lids (after light's eyeball), colours as in K.look
     F.fn('name', f)                                    a colour of your own: f(p, t, x, P, N) -> colour, height, roughness, glow
     F.save(tris=...)                                   instead of K.save
 """
@@ -17,6 +18,20 @@ FIRE = ['#ffe89a', '#ffcf3e', '#ff9c16', '#ff6a08', '#ea4004', '#c21a06', '#8a10
 def p_fire(p, t, x, P, N):
     """The heart of a tongue of fire: white gold at the root, orange, red tip. No drawn lines."""
     n1 = noise3(P * V(2.2, .8, 2.2), 5., 3) - .5; tt = np.clip(t * 1.08 + .24 * n1 + .16 * (np.abs(x - .5) - .15), 0, 1); c = ramp(FIRE, tt) * .84; return c, 0 * t, np.full(len(t), .72), c * lerp(.42, .26, smooth(0, .9, tt))[:, None]
+def eyeball(K, kind, at, look, size, tilt=0., k=1.3, hollow=(1.42, 1.10, .70), lift=.40, sink=-.004, rim=(.0055, .0150), **paint):
+    """A real eyeball: hollow, ball, lids. kind: outline in EYES. k: radius of the ball in half-widths of the eye, a little more than the farthest point of the outline. rim: thickness of the lower and of the upper lid."""
+    b, H = K.b, K.H; d = unit(V(*look)); u = unit(np.cross(V(0, 1, 0), d)); v = np.cross(d, u); c, n = np.cos(np.radians(tilt)), np.sin(np.radians(tilt)); u, v = u * c + v * n, v * c - u * n; z = size * H; R = k * z; L = catmull(np.array([(x, y, 0) for x, y in EYES[kind] + EYES[kind][:1]]), 36)[:-1, :2]; far = np.hypot(*L.T).max()
+    if far > .98 * k: raise ValueError(f'eyeball: k must be at least {far / .98:.3f}')
+    o = K.drop(b.arrays(), K.h(*at)[None], d)[0]; c0 = o - d * (R + sink * H); b.cut('head', o + d * lift * z, np.array(hollow) * z, .020 * H, np.stack([u, v, d], 1)); b.ell('head', c0, [R - .003] * 3, .012 * H)
+    P = np.array([c0 + u * x * z + v * y * z + d * np.sqrt(R * R - (x * x + y * y) * z * z) for x, y in L]); r = lambda y: lerp(*rim, float(smooth(-.20, .40, y))) * H
+    for i in range(len(P)): j = (i + 1) % len(P); b.cap('head', P[i], P[j], r(L[i, 1]), r(L[j, 1]), .009 * H)
+    K.dec.append(dict(o=c0 + d * R, d=d, u=u, v=v, z=z * 1.1, shape=L, paint=paint, bone='head'))
+    def _eyes(iris, one, S=1024):
+        nx, ny = 61, 45; X, Y = [q.ravel() for q in np.meshgrid(np.linspace(-1.5, 1.5, nx), np.linspace(-1.1, 1.1, ny))]; Z = np.sqrt(np.clip(k * k - X * X - Y * Y, .02, None)); D = u * X[:, None] + v * Y[:, None] + d * Z[:, None]; p = c0 + D * z; n = unit3(D); ok = kit_.poly(X, Y, L) < .065
+        g = np.array([t for j in range(ny - 1) for i in range(nx - 1) for t in ([j * nx + i, j * nx + i + 1, (j + 1) * nx + i], [j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i])]); g = g[ok[g].all(1)]; ix, g = np.unique(g, return_inverse=True); g = g.reshape(-1, 3); p, n = p[ix], n[ix]; uv = np.c_[X[ix] / 3 + .5, .5 - Y[ix] / 2.2]; q = np.cross(p[g[:, 1]] - p[g[:, 0]], p[g[:, 2]] - p[g[:, 0]]).sum(0); g = g if q @ d > 0 else g[:, ::-1]
+        y, x = np.mgrid[0:S, 0:S] / (S - 1); C, E = hero_.eye_paint((x - .5) * 3, (.5 - y) * 2.2, L * 1.06, **paint); q8 = lambda a: (np.clip(a, 0, 1) * 255 + .5).astype(np.uint8); m = V(-1, 1, 1)
+        return dict(name='eye', v=np.vstack([p, p * m]), n=np.vstack([n, n * m]), uv=np.vstack([uv, uv]), f=np.vstack([g, g[:, ::-1] + len(p)]), w=one(2 * len(p), 'head'), color=Image.fromarray(q8(np.dstack([srgb(np.clip(C[..., :3], 0, 1)), np.ones((S, S))])), 'RGBA'), emit=Image.fromarray(q8(srgb(np.clip(E[..., :3], 0, 1)))), rough=.6)
+    K._eyes = _eyes; K.ball = dict(c=c0, R=R, z=z, u=u, v=v, d=d, shape=L)
 class Fire:
     def __init__(s, K, seed=31):
         s.K, s.TON, s.extra, s.fns, s.r = K, [], [], {}, np.random.default_rng(seed); s.fn('fire', p_fire); old = K._pal; name = lambda p: next((n for n, q in K.pals.items() if q is p), None)

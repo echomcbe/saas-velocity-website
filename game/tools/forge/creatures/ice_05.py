@@ -61,14 +61,14 @@ b.cut('head', V(0, 1.565, .70), V(.050, .030, .022), .020)                      
 T0, TA = V(.034, 1.132, 1.150), unit(V(.012, .085, 1.)); b.ell('head', T0 + TA * .050, (.090, .080, .050), .035)                              # the lip that holds the tusk
 # eye: small, set low and wide like hers really is, with soft folds around it
 AT, LK = (.262, -.010, .100), unit(V(.80, .05, .58)); a_ = np.array(AT); yw = np.degrees(np.arctan2(LK[0], LK[2])); K.tilt = 4
-b.cut('head', h(*(a_ + LK * .030)), V(.100, .084, .044), .034, rot(0, yw, 4)); b.ell('head', h(*(a_ - LK * .040)), V(.078, .074, .066), .012, rot(0, yw, 0))
+b.cut('head', h(*(a_ + LK * .030)), V(.076, .062, .036), .028, rot(0, yw, 4)); b.ell('head', h(*(a_ - LK * .034)), V(.060, .057, .056), .012, rot(0, yw, 0))
 EYES['narwal'] = [(-1.06, -.24), (-.66, .20), (-.04, .42), (.58, .40), (1.10, .06), (.70, -.46), (.04, -.70), (-.62, -.58)]
-K.look('narwal', at=AT, look=tuple(LK), size=.0850, top='#2ff2a2', low='#ff4fcb', tilt=-2, lid=0, slit=.40, tall=.40, iris=(.02, -.10, .70), glow=.55)
+K.look('narwal', at=AT, look=tuple(LK), size=.0640, top='#2ff2a2', low='#ff4fcb', tilt=-2, lid=0, slit=.40, tall=.40, iris=(.02, -.10, .70), glow=.55)
 def lid(rng, off, r, d_, k, s_=1.08):
     """Folds of skin that follow the outline of the eye."""
     q = K.dec[0]; p = catmull([(*EYES['narwal'][i], 0) for i in rng], 9)[:, :2]; o = q['o'] + (q['u'] * p[:, :1] * s_ + q['v'] * (p[:, 1:] * s_ + off)) * q['z'] + q['d'] * d_
     for i in range(8): b.cap('head', o[i], o[i + 1], r * (1 - .40 * abs(i - 4) / 4), r * (1 - .40 * abs(i - 3) / 4), k)
-lid((0, 1, 2, 3, 4), .22, .0150, .004, .014); lid((0, 7, 6, 5, 4), -.18, .0095, -.002, .012); lid((0, 7, 6, 5, 4), -.66, .0085, -.010, .016, 1.2)
+lid((0, 1, 2, 3, 4), .24, .0120, .003, .011); lid((0, 7, 6, 5, 4), -.18, .0072, -.002, .009); lid((0, 7, 6, 5, 4), -.70, .0070, -.008, .012, 1.22); lid((0, 1, 2, 3, 4), .74, .0070, -.006, .012, 1.22)
 # paddles: short and broad, the tips curled up as in old narwhals
 def paddle(n, parent, C_, W_, nrm, flat, bones, k0=.08):
     P = catmull([V(*q) for q in C_], 25); w = PI(np.linspace(0, 1, len(W_)), W_)(np.linspace(0, 1, 25)); par = parent; M = catmull([V(*q) for q in nrm], 25)
@@ -141,6 +141,14 @@ NW = 230; s_ = np.linspace(0, 1, NW); ts = .120 + .60 * s_ ** .94; aw = 6.283 * 
 cusp = np.abs(np.sin(s_ * 6.283 * 12.5 + 1.2 * np.sin(s_ * 17))) ** .75 * (.6 + .4 * np.sin(s_ * 31 + 1)); beta = np.radians(np.interp(s_, [0, .3, 1.], [52, 46, 34])); dw = er * np.sin(beta)[:, None] + TA[None] * np.cos(beta)[:, None]; nw = er * np.cos(beta)[:, None] - TA[None] * np.sin(beta)[:, None]
 SEC = [(-.50, .00), (-.42, .15), (-.10, .18), (.20, .12), (.44, .06), (.60, .0), (.44, -.055), (.20, -.09), (-.10, -.12), (-.42, -.11)]; tv = [.0, .10, .36, .62, .85, 1., .85, .62, .36, .10]
 G = np.stack([cc + er * ro_[:, None] + dw * (wd * (u if u < .3 else u * (.86 + .34 * cusp)))[:, None] + nw * (wd * w_ + .10 * wd * (u + .5) ** 2)[:, None] for u, w_ in SEC], 1); grid(G, np.repeat(np.array(tv)[None], NW, 0), np.repeat(s_[:, None], len(SEC), 1), 'wave', 'head', out=cc + er * ro_[:, None])
+# ================= she is as long as a boat: crusts of ice crystals on brow and back, and small fish that swim along
+def fish(p, d, L_, bone):
+    """An ice fish: a drop with a forked tail."""
+    d = unit(V(*d)); sd = unit(np.cross(d, V(0, 1, 0))); up = np.cross(sd, d); m = 8; a = np.arange(m) / m * 6.283; s0 = np.array([0, .12, .34, .62, .84, .92]); w0 = np.array([.02, .10, .145, .085, .028, .020]); G = p + (d * ((.5 - s0) * L_)[:, None])[:, None] + (sd[None] * np.cos(a)[:, None] * .55 + up[None] * np.sin(a)[:, None])[None] * (w0 * L_)[:, None, None]; grid(G, np.repeat((.35 + .5 * s0)[:, None], m, 1), np.zeros((6, m)), 'wave', bone, out=p + d * ((.5 - s0) * L_)[:, None]); q = p - d * L_ * .40
+    for sg in (-1, 1): needle(q, -d * .8 + up * sg * .75, L_ * .24, L_ * .035, bone, 'wave', 4)
+for i, (q, d, L_) in enumerate((((.52, .98, .98), (.12, .05, 1), .115), ((.64, 1.07, .80), (.05, .10, 1), .090), ((.58, .87, .72), (.10, -.02, 1), .100), ((.72, .95, .55), (.0, .06, 1), .075), ((-.56, 1.02, .90), (-.1, .08, 1), .105), ((.60, 1.16, .56), (.08, .02, 1), .070))): B(f'orb{i}', 'body0', V(*q)); fish(V(*q), d, L_, f'orb{i}')
+for i in range(64):
+    q = K.r.choice(7); a0, z0, sp = ((.20, .95, .12), (-.35, .74, .10), (.60, .60, .10), (-.10, .52, .09), (.95, .86, .08), (-.80, .60, .08), (.35, 1.10, .06))[q]; a = a0 + K.r.normal() * sp * 1.4; z = min(1.12, z0 + K.r.normal() * sp); p, n = K.hit(V(0, float(atz(z, CY)), z), V(np.sin(a), np.cos(a), 0), .8); L_ = min(.075, .020 * np.exp(K.r.normal() * .55)); needle(p - n * .004, n + V(rj(.5), rj(.3), rj(.5)), L_, L_ * .24, 'head' if z > .80 else 'body0')
 # ================= THE UNWINDING: twelve ribbons that are her skin first, then aurora
 NR, NS, NX = 12, 96, 7; Z0, ZP = .46, -1.22; s1 = .56                                                                                             # from the shoulder to the root of the tail they lie on the shape of a whale
 def on_body(a, z, r): return np.stack([np.sin(a) * atz(z, CW) * r, atz(z, CY) + np.cos(a) * atz(z, CH) * r, z], -1)
@@ -218,7 +226,6 @@ kit_.write_glb = write_glb_
 K.pose = POSE
 from scipy.spatial.transform import Rotation
 K.pose['perch'] = [float(q) for q in Rotation.from_matrix(rot(*np.degrees(K.pose['root'])).T).as_euler('xyz')]                                    # the ground stays level while she dives
-if os.environ.get('STUDIO'): K.lift = 0.                                                                                                     # in the picture the ring of frost already is the floor
 RT = cKDTree(np.vstack([q['G'].reshape(-1, 3) for q in RIB])); RU = np.concatenate([np.repeat(q['u'], NX) for q in RIB])
 def loose(a, b_): return lambda A, N, q, P: (lambda d, j: (smooth(a, b_, RU[j]) * (d < .02) * (P[:, 2] < .3),))(*RT.query(P))
 K.parts = [q for q in K.parts if q[2] != 'perch']          # picture floors stay empty: the ice that answers on the ground is drawn by the game (js/combat/fx/bring.js)

@@ -60,7 +60,7 @@ def toes(bn, w, dirs, k):
 toes('fcR', W_, ((-.075, .110, -.30, 1., .20), (-.022, .135, -.06, 1., .27), (.038, .130, .20, 1., .26), (.088, .095, .55, 1., .19)), 1.); toes('bcR', F_, ((.095, -.075, 1.0, -.55, .20), (.065, -.115, .65, -1., .15), (.010, -.130, .15, -1., .12)), .9); mark('limb', i0)
 # ------------------------------------------------------------ head: a soft round skull, cheeks, and a long fine beak that rises a little at the end
 c, e = K._c, K._e; K.nz = 1.5; K.nos = []; h = K.h; i0 = len(b.p)
-e('head', (0, .030, -.030), (.270, .250, .270), .08); e('head', (.140, -.070, .080), (.150, .140, .170), .08); e('head', (0, .060, .150), (.170, .130, .160), .08); e('head', (.165, .115, .110), (.075, .050, .085), .06)
+e('head', (0, .030, -.030), (.270, .250, .270), .08); e('head', (.140, -.070, .080), (.150, .140, .170), .08); e('head', (0, .060, .150), (.170, .130, .160), .08); e('head', (.165, .115, .110), (.075, .050, .085), .06); e('head', (.070, -.085, .235), (.100, .085, .150), .09)
 BK = catmull([V(*q) for q in ((0, -.010, .200), (0, -.045, .460), (0, -.125, .770), (0, -.270, 1.090), (0, -.455, 1.370), (0, -.625, 1.550))], 25); br_ = lambda t: float(np.interp(t, [0, .2, .45, .7, .90, 1.], [.150, .100, .067, .048, .036, .026]))
 for i in range(0, 24, 3): c('head', BK[i], BK[i + 3], br_(i / 24), br_((i + 3) / 24), .035)
 for i in range(0, 15, 3): c('head', BK[i] + UP * br_(i / 24) * .72, BK[i + 3] + UP * br_((i + 3) / 24) * .72, .036 - .0018 * i, .036 - .0018 * (i + 3), .030)  # the keel of the beak
@@ -121,10 +121,14 @@ for row, (df, l0, w0) in enumerate(((.02, .115, .026), (.13, .135, .029))):
     for i in range(26): s = (i + .5 * row) / 25.5 * 1.10 - .06; f = EDGE + df - .55 * smooth(.80, 1.05, s) * 0; p, n = back_pt(s, f); lock(p, n, V(.25, -.42, -1.), l0 * rnd.uniform(.85, 1.15), w0, 'tuft', near(p))
 for row, (z, l0) in enumerate(((-.10, .115), (-.17, .130), (-.24, .145), (-.32, .150))):
     for i in range(13): f = np.radians(6 + i * 13.2 + 6.6 * (row % 2)); p, n = K.hit(h(0, .0, z), V(np.sin(f), np.cos(f), .0)); lock(p, n, V(.35 * np.sin(f), .35 * np.cos(f) - .15, -1.), l0 * rnd.uniform(.85, 1.15), .021, 'ruff', 'head' if row < 2 else 'neck', True, .20)
-for bn, a_, c_, n_, w_ in (('faR', S_, E_, 5, 1.), ('fbR', E_, W_, 4, .8), ('baR', A_, N_, 5, 1.05), ('bbR', N_, F_, 3, .75)):
+for bn, a_, c_, n_, w_ in (('faR', S_, E_, 5, 1.), ('fbR', E_, W_, 3, .72), ('baR', A_, N_, 5, 1.05), ('bbR', N_, F_, 2, .66)):
     for i in range(n_):
         for j in range(6):
-            an = np.radians(-75 + j * 34 + 17 * (i % 2)); ax_ = unit(c_ - a_); e1 = unit(V(1, 0, 0) - ax_ * ax_[0]); u = e1 * np.cos(an) + np.cross(ax_, e1) * np.sin(an); o_ = lerp(a_, c_, (i + .35) / n_); p, n = K.hit(o_, u, .5); lock(p, n, ax_ + V(0, -.15, -.55), .105 * w_ * rnd.uniform(.8, 1.2), .017 * w_, 'ruff', bn, True, .14)
+            an = np.radians(-75 + j * 34 + 17 * (i % 2)); ax_ = unit(c_ - a_); e1 = unit(V(1, 0, 0) - ax_ * ax_[0]); u = unit(e1 * np.cos(an) + np.cross(ax_, e1) * np.sin(an)); o_ = lerp(a_, c_, (i + .30) / n_); L_ = .100 * w_ * rnd.uniform(.85, 1.15); w = .0150 * w_; q_ = []
+            for t, up in ((0, -.010), (.36, .004), (.72, .006), (1., .002)):
+                p_, n__ = K.hit(o_ + (ax_ * .95 + V(0, -.05, -.22)) * L_ * t, u, .5); q_.append(p_ + n__ * up)
+            if max(np.linalg.norm(q_[k + 1] - q_[k]) for k in range(3)) > L_ * .62: continue  # it would jump from limb to belly
+            K.hard2(q_, [w * .55, w, w * .62, w * .02], 'ruff', bn, True, flat=.42, n=7, seg=6)
 # ------------------------------------------------------------ real lightning: a bright core inside a violet skin of light, jagged, branching, tapering
 K.pal('core', ['#f2fffd', '#ffffff', '#ffffff'], glow=1.); K.pal('halo', ['#d6fff8', '#48e6ea', '#1490d0'], glow=.95)
 def strike(a, c_, bow, amp, r_, seed, br=4, dep=1, tip=(.55, .55)):
@@ -224,4 +228,4 @@ from wonder import wonder
 def amber(A, N, q, P):  # the back is one window into amber, only the lit pits stay free
     return dome(A) * (LAB[owner(BASE, P)[:, 0].astype(int)] == 0) * smooth(.040, .056, SOCK.query(A, workers=-1)[0]), 0, 0.
 wonder(K, sky='amber', window=[amber], colors=['#5a1430', '#f0761e', '#ffe08a'], heart=(0, .62, -.10), ends=[('halo', -.10, 1.)], into='light', trace='sparks', power='ring0', reach=.42)
-K.save(tris=70000)
+K.save(tris=66000)

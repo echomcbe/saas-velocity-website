@@ -23,9 +23,11 @@ varying vec3 vN,vP; varying vec4 vA,vB,vK; varying vec3 vL;
 void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vP); if(dot(N,V)<0.) N=-N; float t=uT,y=vL.y,v=vL.z,br=vK.z,fall=vK.w; vec3 A=vA.rgb,B=vB.rgb,deep=A*A*.55; float st=vA.w;
   float up=v*3.4; vec2 q=vec2(vL.x*.55,up*.07-t*(v>.52?.10:-.05)); float l1=nz(q).r,l2=nz(q*vec2(2.3,1.6)+.3).b; float line=smoothstep(.52,.68,l1)*.6+smoothstep(.58,.72,l2)*.4; // streaks that run up the face
   float face=smoothstep(.50,.60,v); vec3 c=mix(deep,A,clamp(.25+.75*y+(l1-.5)*.35,0.,1.)); vec3 li=uAmbC*(.75+.35*N.y)+uSunC*(.25+.65*max(dot(N,uSunD),0.)); c*=li; c+=A*vB.w*(.22+uSunC*.30)*smoothstep(.35,1.,y)*(.6+.4*face); // light through the thin crest
-  c=mix(c,mix(A,B,.55)*li,line*(.30+.35*face)); vec3 H=normalize(uSunD+V); float sp=pow(max(dot(N,H),0.),70.); c+=uSunC*sp*.9; float fr=pow(1.-max(dot(N,V),0.),4.); c+=mix(uAmbC,B,.3)*fr*.35;
-  float n=nz(vec2(vL.x*.55,v*1.6-t*.35)).g*.6+nz(vec2(vL.x*1.5+.4,v*4.-t*.5)).r*.4; float lip=smoothstep(.17,.03,abs(v-.53))*(.35+.65*br); float toe=smoothstep(.12,.0,y)*smoothstep(.55,.8,v)+smoothstep(.10,.0,y)*step(v,.3)*.5; float fo=smoothstep(.52,.70,n*.62+max(lip,max(toe,fall*.85))*.55); fo=max(fo,smoothstep(.62,.72,l2+br*.05)*.35*(1.-face)); c=mix(c,B*(uAmbC*.85+uSunC*.75),st>.5?fo*.55:fo);
-  float e=abs(vK.x*2.-1.); if(n<smoothstep(.80,1.,e)*.75+smoothstep(.55,1.,fall)*.85-.02) discard;
+  c=mix(c,mix(A,B,.55)*li,line*(.12+.40*face)); vec3 H=normalize(uSunD+V); float sp=pow(max(dot(N,H),0.),70.); c+=uSunC*sp*.9; float fr=pow(1.-max(dot(N,V),0.),4.); c+=mix(uAmbC,B,.3)*fr*.35;
+  float e=abs(vK.x*2.-1.),n=nz(vec2(vL.x*.55,v*1.6-t*.35)).g*.6+nz(vec2(vL.x*1.5+.4,v*4.-t*.5)).r*.4,cut=smoothstep(.80,1.,e)*.75+smoothstep(.55,1.,fall)*.85-.02; if(n<cut) discard;
+  // foam: thick on the crest, torn into lace down the back, a boiling hem at the ground, white where the water tears
+  float lip=smoothstep(.17,.03,abs(v-.53))*(.35+.65*br),toe=smoothstep(.17,.02,y); vec2 z=vec2(vL.x*.42,v*1.5-t*.22); float la=smoothstep(.50,.78,nz(z).b*.75+nz(z*2.7+.2).b*.45),crest=smoothstep(.20,.47,v)*smoothstep(.60,.52,v)*(.30+.70*br);
+  float fo=smoothstep(.52,.70,n*.62+max(lip,max(toe,fall*.85))*.55); fo=max(fo,smoothstep(.55,.95,la*.75+crest*.62)); fo=max(fo,la*.38*smoothstep(.05,.30,v)*(1.-face)); fo=max(fo,smoothstep(.13,.03,n-cut)*step(.001,cut)); c=mix(c,B*(uAmbC*.85+uSunC*.75)*(.86+.18*n),st>.5?fo*.55:fo);
   #if defined(TONE_MAPPING)
   c=toneMapping(c);
   #endif

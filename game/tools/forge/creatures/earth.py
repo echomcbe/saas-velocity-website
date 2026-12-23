@@ -172,7 +172,7 @@ for (i, p, n, s, a, c, poly_), m in zip(cells, own):
     th = min(.075, s * .27) * R_.uniform(.65, 1.35); tilt = a * R_.uniform(-.35, .35) + c * R_.uniform(-.35, .35)
     inner = lerp(w, p, .20); top = inner + n * th + n * ((inner - p) @ tilt)[:, None] * .22
     pts = np.vstack([w - wn * .022, w + wn * th * .45, top, p + n * th * 1.18]); bone = bn_[int(np.argmax(W_[i]))]
-    rock(pts, bone, M_PLATE, not mid[i], bool(mid[i]), s=R_.uniform(0, 1), ang=40.)
+    rock(pts, bone, M_PLATE, not mid[i], bool(mid[i]), s=R_.uniform(0, 1), ang=48.)
 PL = np.array([c_[1] for c_ in cells]); PL = np.vstack([PL, PL * V(-1, 1, 1)]); PT = cKDTree(PL)
 K.say('plates', len(cells))
 # ================================================================ big layered slabs
@@ -184,7 +184,7 @@ def slab(at, out_, along, L_, w, th, bone, mirror=True, lift=.3, bow=.35, sink=.
         pts += [base - n * sink, base + n * (th * .35 + lift * th * max(x, 0))]
         pts += [p + a * L_ * x * .72 + q * w * y * .70 + n * th * (1. + lift * x) - n * (bow * th * (abs(y) * 1.4) ** 2)]
     pts += [p + n * th * 1.35 - a * L_ * .05]
-    return rock(np.array(pts), bone, M_PLATE, mirror, sub=.075, amp=.006, chip=.030, bev=.022, s=R_.uniform(0, 1), ang=30., **k)
+    return rock(np.array(pts), bone, M_PLATE, mirror, sub=.15, amp=.006, chip=.030, bev=.022, s=R_.uniform(0, 1), ang=44., **k)
 S_ = V(.62, 1.62, .08)
 slab(S_, (.45, 1, -.05), (.9, -.25, -.1), .56, .52, .12, 'faR', lift=.55)          # shoulder mountain: big, medium, small
 slab(S_, (1, .48, .02), (.45, -1, 0), .46, .46, .09, 'faR', lift=.5)
@@ -218,7 +218,7 @@ def crystal(base, d, L_, w, bone, mirror=False, s=1.):
     pts = [base - d * w]; pts += [base + d * L_ * .22 + (a * np.cos(t) + c * np.sin(t)) * w for t in np.arange(6) * 1.047]; pts += [base + d * L_ * .62 + (a * np.cos(t) + c * np.sin(t)) * w * .72 for t in np.arange(6) * 1.047 + .4]; pts += [base + d * L_]
     rock(pts, bone, M_GLOW, mirror, sub=0, s=s, ang=20.)
 cz = CORE + V(0, 0, -.08)
-crystal(cz + V(0, -.07, .02), (0, .72, .62), .24, .062, 'chest', s=1.)
+crystal(cz + V(0, -.07, .02), (0, .72, .62), .28, .078, 'chest', s=1.)
 crystal(cz + V(.055, -.05, -.01), (.45, .55, .65), .15, .036, 'chest', True, .8)
 crystal(cz + V(.04, -.09, .0), (.35, -.60, .6), .13, .032, 'chest', True, .7)
 crystal(cz + V(0, -.12, .0), (0, -.8, .55), .16, .035, 'chest', s=.55)
@@ -315,15 +315,15 @@ for x_, y_, r in ((-.60, 1.00, .075), (.80, .86, .055)):
     blob(CV + V(x_, y_, -.05), [r, r * 1.5, r], 'halo', M_MONO, n=9, sub=0, s=.5, sq=1.)
 K.say('monoliths')
 def leaf_at(p, r, bone, mirror=False, s=None):
-    d = R_.normal(size=(4, 3)); d /= np.linalg.norm(d, axis=1, keepdims=True); v = p + d * r * V(1, .65, 1); f = np.array([[0, 1, 2], [0, 3, 1], [0, 2, 3], [1, 3, 2]]); f = outward(v, f); v, f = creased(v, f, 10.); K.parts.append(((v, f, np.full(len(v), R_.uniform(0, 1) if s is None else s)), M_LEAF, bone, mirror))
+    d = R_.normal(size=(4, 3)); d /= np.linalg.norm(d, axis=1, keepdims=True); v = p + d * r * V(1, .65, 1); f = np.array([[0, 1, 2], [0, 3, 1], [0, 2, 3], [1, 3, 2]]); f = outward(v, f); K.parts.append(((v, f, np.full(len(v), R_.uniform(0, 1) if s is None else s)), M_LEAF, bone, mirror))
 def clump(c, r, n, bone, size=.030, mirror=False, flat=.55):
-    for i in range(n):
-        d = unit(R_.normal(size=3)); d[1] *= flat; leaf_at(c + d * r * R_.uniform(.45, 1.), size * R_.uniform(.7, 1.3), bone, mirror, np.clip(.5 + d[1], 0, 1))
+    for i in range(int(n * .45)):
+        d = unit(R_.normal(size=3)); d[1] *= flat; leaf_at(c + d * r * R_.uniform(.45, 1.), size * 1.4 * R_.uniform(.7, 1.3), bone, mirror, np.clip(.5 + d[1], 0, 1))
 def vine(a_, drop, bone, mirror=False, r=.008, out_=(0, 0, .03), leaves=True):
     a_ = np.asarray(a_, float); o = np.asarray(out_, float); pts = [a_, a_ + o + V(0, -drop * .25, 0), a_ + o * 1.6 + V(R_.uniform(-.03, .03), -drop * .65, R_.uniform(-.02, .02)), a_ + o * 1.2 + V(R_.uniform(-.04, .04), -drop, 0)]
-    tube(pts, [r, r * .9, r * .65, r * .2], bone, M_BARK, mirror, n=14, seg=5, s_=False)
+    tube(pts, [r, r * .9, r * .65, r * .2], bone, M_BARK, mirror, n=10, seg=4, s_=False)
     if leaves:
-        for q in catmull(pts, int(drop / .028) + 3)[1:]: leaf_at(q + R_.normal(size=3) * .014, .022 * R_.uniform(.7, 1.3), bone, mirror)
+        for q in catmull(pts, int(drop / .050) + 3)[1:]: leaf_at(q + R_.normal(size=3) * .014, .030 * R_.uniform(.7, 1.3), bone, mirror)
 # ================================================================ the ruin it carries
 def block(c, w, h, d, bone, yaw=0, roll=0, pitch=0, amp=.004, chip=.014, mat=M_SKULL, s=.15):
     R = rot(pitch, yaw, roll); return rock([np.asarray(c, float) + R @ V(x * w / 2 * R_.uniform(.9, 1.05), y * h / 2, z * d / 2 * R_.uniform(.9, 1.05)) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], bone, mat, bev=.014, s=s)
@@ -380,7 +380,7 @@ def beard(p0, p1, n, drop, bone, mirror=False, out_=(0, 0, .02)):
         t = (i + R_.uniform(.1, .9)) / n; q = lerp(np.asarray(p0, float), np.asarray(p1, float), t); ln = drop * R_.uniform(.35, 1.) * (.55 + .45 * np.sin(np.pi * t))
         pts = [q, q + V(R_.uniform(-.012, .012), -ln * .5, R_.uniform(-.012, .012)) + V(*out_), q + V(R_.uniform(-.025, .025), -ln, R_.uniform(-.02, .02)) + V(*out_)]
         tube(pts, [.009, .006, .0015], bone, M_LEAF, mirror, n=6, seg=4, ang=100.)
-        for z_ in catmull(pts, max(3, int(ln / .030)))[1:]: leaf_at(z_ + R_.normal(size=3) * .012, .019 * R_.uniform(.7, 1.3), bone, mirror, R_.uniform(.2, .8))
+        for z_ in catmull(pts, max(3, int(ln / .055)))[1:]: leaf_at(z_ + R_.normal(size=3) * .012, .027 * R_.uniform(.7, 1.3), bone, mirror, R_.uniform(.2, .8))
 def under_skin(o, d, off=.07):
     p, n = K.on(o, d, 1.2); return p + n * off
 beard(under_skin(SH, (1, -.15, .65), .09), under_skin(SH, (1, -.2, -.35), .09), 17, .46, 'faR', True, (.03, 0, 0))          # shoulder curtain
@@ -390,14 +390,13 @@ beard(hd(.17, -.32, .32), hd(.24, -.28, .14), 7, .26, 'jaw', True)
 beard(hd(.62, .10, -.08), hd(.90, .14, -.02), 6, .20, 'head', True, (0, 0, 0))                                                 # moss off the horns
 beard(under_skin(V(0, 1.2, -.5), (1, .2, 0), .05), under_skin(V(0, 1.2, -.3), (1, .3, 0), .05), 6, .22, 'spine', True)
 def blade_leaf(p, d, side, L_, w, bone, mirror, t_):
-    up = unit(np.cross(side, d)); v = np.array([p, p + d * L_ * .45 + side * w, p + d * L_, p + d * L_ * .45 - side * w, p + d * L_ * .45 + up * w * .5, p + d * L_ * .45 - up * w * .3])
-    rock(v, bone, M_LEAF, mirror, sub=0, s=t_, ang=20., edge=False)
+    up = unit(np.cross(side, d)); v = np.array([p, p + d * L_ * .45 + side * w * 1.25, p + d * L_, p + d * L_ * .45 - side * w * 1.25 + up * w * .6]); f = outward(v, np.array([[0, 1, 2], [0, 3, 1], [0, 2, 3], [1, 3, 2]])); K.parts.append(((v, f, np.full(4, t_)), M_LEAF, bone, mirror))
 def fern(base, d, L_, bone, mirror=False, droop=.55):
     base = np.asarray(base, float); d = unit(d); h_ = unit(np.cross(d, V(0, 1, 0)) if abs(d[1]) < .95 else V(1, 0, 0))
     pts = [base, base + d * L_ * .4 + V(0, L_ * .12, 0), base + d * L_ * .75 + V(0, L_ * (.10 - droop * .25), 0), base + d * L_ + V(0, -L_ * droop * .5, 0)]
     tube(pts, [.007, .005, .003, .001], bone, M_BARK, mirror, n=10, seg=4, ang=100., s_=False); C = catmull(pts, 11)
-    for i in range(1, 10):
-        t = i / 10; fw = unit(C[i + 1] - C[i]); ln = L_ * .26 * (1 - .75 * t) + .012
+    for i in range(1, 10, 2):
+        t = i / 10; fw = unit(C[i + 1] - C[i]); ln = L_ * .36 * (1 - .7 * t) + .018
         for sg in (-1, 1): blade_leaf(C[i], unit(fw * .55 + h_ * sg - V(0, .22, 0)), fw, ln, ln * .22, bone, mirror, .35 + .6 * t)
 def tuft_of_ferns(o, d, bone, n=5, L_=.20, mirror=False):
     p, nn_ = K.on(o, d, 1.3); p = p + nn_ * .055
@@ -411,8 +410,8 @@ for q_c in (pa + V(-.04, -.16, .05), base + V(.20, .12, .18)):
 def root(path, r0, bone, mirror=False, lift=.055, hang=0.):
     pts = K.proj(catmull([np.asarray(q, float) for q in path], 9), lift); pts = pts + R_.normal(size=pts.shape) * .014
     if hang: pts = np.vstack([pts, pts[-1] + V(.02, -hang * .5, .02), pts[-1] + V(-.01, -hang, .01)])
-    tube(pts, [r0, r0 * .8, r0 * .55, r0 * .12], bone, M_BARK, mirror, n=34, seg=6, amp=.004, ang=100., s_=False)
-    for i in (3, 6): tube([pts[i], pts[i] + V(R_.uniform(-.08, .08), -.09, R_.uniform(-.05, .08)), pts[i] + V(R_.uniform(-.1, .1), -.22, R_.uniform(-.05, .08))], [r0 * .4, r0 * .25, .001], bone, M_BARK, mirror, n=10, seg=4, ang=100., s_=False)
+    tube(pts, [r0, r0 * .8, r0 * .55, r0 * .12], bone, M_BARK, mirror, n=22, seg=5, amp=.004, ang=100., s_=False)
+    for i in (3, 6): tube([pts[i], pts[i] + V(R_.uniform(-.08, .08), -.09, R_.uniform(-.05, .08)), pts[i] + V(R_.uniform(-.1, .1), -.22, R_.uniform(-.05, .08))], [r0 * .4, r0 * .25, .001], bone, M_BARK, mirror, n=6, seg=4, ang=100., s_=False)
 for path, r0, bone, mir, hg in (([(.30, 2.05, -.1), (.62, 2.02, .12), (.95, 1.75, .22), (1.0, 1.45, .25)], .030, 'faR', False, .30), ([(.35, 2.0, -.3), (.75, 1.95, -.28), (1.05, 1.6, -.15), (1.0, 1.3, -.05)], .022, 'faR', True, .25),
         ([(0, 2.1, -.28), (.22, 2.08, .02), (.40, 1.88, .30), (.44, 1.62, .42)], .026, 'chest', True, .28), ([(.95, 1.15, -.1), (1.08, .95, .10), (1.02, .75, .34)], .018, 'fbR', True, .16)):
     root(path, r0, bone, mir, .07, hg)
@@ -452,7 +451,7 @@ def skin_paint(P, N):
 def stone(P, N, ed, base_lo, base_hi, s, moss=1., edge_c='#77756f', strata=0.):
     n1, n2, n3 = noise3(P, 5., 4), noise3(P, 55., 3), noise3(P, 17., 3)
     c = mix(X(base_lo), X(base_hi), np.clip(smooth(.30, .70, n1) * .75 + (s - .5) * .35 + .12, 0, 1))
-    c = c * (.80 + .42 * n3)[:, None]; c = mix(c, c * .55, smooth(.62, .72, noise3(P + 2, 34., 2)) * .8)
+    c = c * (.87 + .28 * n3)[:, None]; c = mix(c, c * .55, smooth(.62, .72, noise3(P + 2, 34., 2)) * .8)
     if strata: st_ = np.sin((P[:, 1] + (n1 - .5) * .10 + P[:, 2] * .2) * 62); c = c * (1 - .16 * strata * smooth(.45, .95, st_))[:, None]
     wear = smooth(.014, .002, ed + (n2 - .5) * .018); c = mix(c, X(edge_c), wear * (.30 + .5 * smooth(.4, .65, n3)))
     c = mix(c, X('#453a2c'), smooth(.55, .75, noise3(P + 12, 7., 3)) * .25); c = mix(c, c * .5, smooth(.1, -.7, N[:, 1]) * .6)
@@ -467,7 +466,7 @@ def stone(P, N, ed, base_lo, base_hi, s, moss=1., edge_c='#77756f', strata=0.):
 def hard_paint(k, P, s, N, ed):
     Z = np.zeros((len(P), 3)); n1, n2 = noise3(P, 9., 3), noise3(P, 60., 3); h = heat(P)
     if k == M_PLATE:
-        c, rl, ro, ck, ms = stone(P, N, ed, '#202227', '#4c4a48', s, 1., '#948d80')
+        c, rl, ro, ck, ms = stone(P, N, ed, '#222429', '#434240', s, 1., '#77716a')
         g = ck * np.clip(h * 1.5 - .5, 0, 1) * .9
         c = c * (1 - .42 * np.exp(-(np.linalg.norm(P - HC - V(0, .05, -.30), axis=1) / .52) ** 4))[:, None]
         tc = CORE - P; up = np.clip((tc / (np.linalg.norm(tc, axis=1, keepdims=True) + 1e-9) * N).sum(1), 0, 1)
@@ -525,4 +524,4 @@ def hard_paint(k, P, s, N, ed):
         lid = s > 1.5
         c = mix(X('#07080a'), X('#2a2824'), np.clip(s, 0, 1) * smooth(.3, .7, n1)); c = mix(c, X('#6b675e'), smooth(.008, .001, ed) * np.clip(s, 0, 1)); c[lid] = mix(X('#241c19'), X('#514239'), smooth(.3, .7, noise3(P, 24., 3)))[lid]; return c, (n2 - .5) * .002, np.where(lid, .62, .5), Z
     c = mix(X('#1c130c'), X('#4c3a26'), smooth(.3, .7, noise3(P * V(3, .6, 3), 22., 3))); c = mix(c, X('#3a5516'), smooth(.55, .7, n1) * .7); return c, (n2 - .5) * .003, np.full(len(P), .8), Z
-L.finish(out, skin_paint, hard_paint, None, None, tex, res=.0125, tris=22000)
+L.finish(out, skin_paint, hard_paint, None, None, tex, res=.0125, tris=15000)

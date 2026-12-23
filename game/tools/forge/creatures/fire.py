@@ -12,7 +12,7 @@ GLOW = '#c8300a'  # backdrop light
 b = K.b; UP = V(0, 1, 0); B = b.bone
 b_c = lambda bn, a, c, ra, rb=None, k=.05: b.cap(bn, a, c, ra, rb, k)
 b_e = lambda bn, c, rr, k=.05, R=None: b.ell(bn, c, rr, k, R)
-NK = [V(0, 1.28, .58), V(0, 1.58, .99), V(0, 2.02, .98), V(0, 2.28, 1.22)]                     # neck S
+NK = [V(0, 1.28, .58), V(0, 1.64, 1.05), V(0, 2.14, 1.16), V(0, 2.44, 1.52)]                     # neck S
 T = [V(0, 1.02, -.78), V(0, .82, -1.32), V(0, .52, -1.90), V(0, .30, -2.52), V(0, .20, -3.14), V(0, .26, -3.70)]  # tail
 SH, EL, WR, FT = V(.30, 1.20, .50), V(.66, .72, .34), V(.60, .24, .66), V(.62, .085, .74)
 HP, KN, HK, HF = V(.27, 1.02, -.52), V(.60, .72, -.10), V(.55, .32, -.72), V(.60, .085, -.44)
@@ -27,9 +27,9 @@ b_e('chest', [.17, .98, .74], [.17, .22, .14], .045, rot(8, 25, 0))           # 
 b_e('hips', [.24, 1.17, -.52], [.11, .11, .24], .06)
 for i in range(10): z_ = .50 - i * .125; b_e('chest' if i < 3 else 'spine' if i < 7 else 'hips', [0, float(np.interp(z_, [-.6, -.1, .4, .6], [1.30, 1.35, 1.57, 1.55])), z_], [.050, .055, .085], .06)
 # neck: a tree trunk at the shoulders, thinner behind the skull
-b.chain(['neck'] * 3, NK, [.335, .255, .200, .165], .07); b_c('chest', [0, 1.14, .48], [0, 1.48, .86], .37, .26, .11)
-b_c('neck', [.20, 1.42, .48], [.075, 1.80, .94], .120, .085, .07)               # great neck cords
-b_c('neck', [.09, 1.36, .86], [.075, 1.86, 1.10], .085, .060, .05); b_c('neck', [.075, 1.86, 1.08], [.085, 2.20, 1.30], .062, .065, .045)
+b.chain(['neck'] * 3, NK, [.340, .265, .225, .205], .07); b_c('chest', [0, 1.14, .48], [0, 1.48, .86], .37, .26, .11)
+b_c('neck', [.20, 1.42, .48], [.075, 1.88, 1.05], .120, .085, .07)               # great neck cords
+b_c('neck', [.09, 1.36, .86], [.075, 1.94, 1.25], .085, .060, .05); b_c('neck', [.075, 1.94, 1.23], [.085, 2.36, 1.60], .062, .065, .045)
 # tail: as thick as the hips at the root
 b.chain([f'tail{min(i, 4)}' for i in range(6)], [V(0, 1.04, -.62)] + T[1:], [.285, .215, .150, .102, .064, .030], .09)
 b_c('tail0', [.13, .96, -.70], [.05, .74, -1.40], .13, .075, .07)
@@ -51,11 +51,11 @@ foot('bcR', HF, ((-.60, .24, .048), (-.05, .32, .056), (.52, .29, .052), (1.10, 
 for bn, k2, d, rad in TALON:
     K.hard([k2 - d * .02 + V(0, .008, 0), k2 + d * rad * 1.5 + V(0, .022, 0), k2 + d * rad * 2.6 + V(0, -.012, 0), k2 + d * rad * 2.9 + V(0, -.068, 0)], [rad * .66, rad * .50, rad * .28, .002], 1, bn, n=12, seg=9)
 # ---- wing arms
-wa = V(.24, 1.52, .36); el = wa + V(.82, 1.12, -.30); wr = el + V(.62, 1.22, .42)
+wa = V(.24, 1.52, .36); el = wa + V(.98, .98, -.30); wr = el + V(.84, 1.08, .40)
 wingb(wa, el, wr)
 b_e('chest', wa + V(.02, -.06, -.03), [.14, .16, .22], .08, rot(-24, 0, 36)); b_c('waR', wa - V(.02, .06, 0), el, .185, .098, .06); b_e('waR', lerp(wa, el, .34), [.14, .40, .16], .04, rot(-13, 0, -36)); b_e('wbR', el, [.112] * 3, .03); b_c('wbR', el, wr, .106, .070, .03); b_e('wbR', lerp(el, wr, .28), [.112, .29, .118], .035, rot(19, 0, -27)); b_e('wcR', wr, [.095] * 3, .025)
 # ================= head: a skull that could swallow a horse
-H = 1.14; K.H = H; K.hc = NK[3] + V(0, .06, .14); h = K.h
+H = 1.52; K.H = H; K.hc = NK[3] + V(0, .11, .24); h = K.h
 b.bone('head', 'neck', h(0, -.07, -.10)); b.bone('jaw', 'head', h(0, -.10, -.01))
 E = lambda bn, c, rr, k=.03, R=None: b.ell(bn, h(*c), np.array(rr) * H, k * H, R)
 C = lambda bn, a, c, ra, rb, k=.03: b.cap(bn, h(*a), h(*c), ra * H, rb * H, k * H)
@@ -176,12 +176,13 @@ K.hard([wr, wr + V(.01, .14, .09), wr + V(-.02, .20, .22), wr + V(-.04, .17, .31
 K.hard([el, el + V(.07, .07, -.09), el + V(.12, .10, -.22)], [.072, .044, .001], 7, 'wbR', n=14, seg=10)
 for i in range(5): t = .14 + i * .17; p = lerp(wa, el, t); K.hard([p, p + V(-.02, .19, -.05), p + V(-.05, .26 - .012 * i, -.20)], np.array([.032, .020, .001]) * (1.15 - .1 * i), 7, 'waR', n=10, seg=8)
 K.fil[:] = [np.vstack([lerp(q[:-1], q[1:], k_) for k_ in np.linspace(0, 1, 6)]) if len(q) > 1 else q for q in K.fil]
-for q, bn_ in zip(F2, WB2): K.hard(q, np.array([.040, .024, .002]), 7, bn_, n=20, seg=8, up=(1, 0, 0))
+for q, bn_ in zip(F2, WB2): K.hard([q[0]] + [q[0] + (x_ - q[0]) * .62 for x_ in q[1:]], np.array([.040, .024, .002]), 7, bn_, n=20, seg=8, up=(1, 0, 0))
 K.sheets.append(1)  # tells the kit there is a membrane; my_sheets builds it
 HOLES = [(.30, .80), (1.45, .72), (1.62, .84), (2.55, .66), (3.35, .78), (4.40, .62)]  # (panel, t) of tears
 def my_sheets(paint, bn, bi, pair, Sz):
     U, J = 54, 13; groups = ((F, WB, (.24, .24, .24, .24, .14)), (F2, WB2, (.34, .34, .34))); n = sum(len(g_[0]) - 1 for g_ in groups); t = np.linspace(0, 1, U); v, uv, w, f = [], [], [], []; i = 0
     for F_, WB_, sc in groups:
+        F_ = [[q[0]] + [q[0] + (np.asarray(x_) - q[0]) * (.62 if len(WB_) == 4 else 1.) for x_ in q[1:]] for q in F_]
         C = [catmull(c, U) for c in F_]
         for gi in range(len(F_) - 1):
             for j in range(J + 1):
@@ -233,9 +234,9 @@ def wing_paint(P, u, t):
     return c, col * (g * (.25 + .75 * heat))[:, None], np.clip(.86 + .14 * n2, 0, 1), v1 * .004 + v2 * .002 + (n2 - .5) * .0008, al
 def flow(p, n): leg_ = smooth(.80, .45, p[:, 1]) * (p[:, 2] > -1.0); nk = smooth(.55, .85, p[:, 2]) * smooth(1.25, 1.45, p[:, 1]); return np.c_[np.sign(p[:, 0]) * .10, -.20 - 1.6 * leg_ - 1.2 * nk, -np.ones(len(p)) * (1 - .8 * leg_) + .5 * nk]
 # underside line, chin to belly, that the molten ventral plates follow
-BL = catmull([h(0, -.24, .26), h(0, -.19, -.02), V(0, 1.97, 1.20), V(0, 1.70, 1.20), V(0, 1.46, 1.16), V(0, 1.08, .92), V(0, .66, .70), V(0, .63, .30), V(0, .68, -.10), V(0, .74, -.50), V(0, .72, -.95)], 320)
+BL = catmull([h(0, -.24, .26), h(0, -.19, -.02), V(0, 2.04, 1.40), V(0, 1.76, 1.30), V(0, 1.48, 1.20), V(0, 1.08, .92), V(0, .66, .70), V(0, .63, .30), V(0, .68, -.10), V(0, .74, -.50), V(0, .72, -.95)], 320)
 BS = np.r_[0, np.cumsum(np.linalg.norm(np.diff(BL, axis=0), axis=1))]; BT = cKDTree(BL)
-JOINTS = ((V(0, 1.38, .72), .34, 0), (SH + V(.02, -.06, .02), .27, 1), (EL, .19, 2), (KN, .21, 3), (HP + V(.06, -.08, .06), .26, 4), (V(.24, 1.45, .34), .24, 5), (NK[2], .22, 6), (V(.05, 2.20, 1.26), .22, 7), (HK, .13, 8))
+JOINTS = ((V(0, 1.38, .72), .34, 0), (SH + V(.02, -.06, .02), .27, 1), (EL, .19, 2), (KN, .21, 3), (HP + V(.06, -.08, .06), .26, 4), (V(.24, 1.45, .34), .24, 5), (NK[2], .22, 6), (V(.05, 2.36, 1.56), .22, 7), (HK, .13, 8))
 def skin_paint(P, N):
     q = q_(P); x, y, z = q[:, 0], q[:, 1], q[:, 2]; n1, n2, n4 = noise3(P, 3.5, 3), noise3(P, 48., 3), noise3(P, 13., 3); hd = (q - K.hc) / K.H
     ih = smooth(.50, .36, np.linalg.norm(hd * V(1, 1.0, .62) - V(0, 0, .09), axis=1))
@@ -254,15 +255,15 @@ def skin_paint(P, N):
     fold = fold * (1 - ih); crease = crease * (1 - ih)
     warts = (noise3(P, 30., 2) - .5) * .0045
     relief = sh * (1 - .55 * crease) + fold * .013 + warts + (n2 - .5) * .0014
-    c = mix(X('#242022'), X('#151419'), smooth(-.1, .9, N[:, 1])); c = mix(c, X('#241516'), smooth(.52, .74, n1) * .7); c = mix(c, X('#2b2827'), smooth(.52, .75, n4) * .7)
+    c = mix(X('#3b3638'), X('#232129'), smooth(-.1, .9, N[:, 1])); c = mix(c, X('#241516'), smooth(.52, .74, n1) * .7); c = mix(c, X('#46403d'), smooth(.52, .75, n4) * .7)
     for c_, R_, i in JOINTS: c = mix(c, X('#330f0e'), np.exp(-(np.linalg.norm(q - c_, axis=1) / (R_ * .85)) ** 2) * .5)
-    c = c * (.66 + .8 * sid)[:, None]; c = mix(c, X('#5e5a5c'), smooth(.012, .030, sh) * .42); c = c * (1 - .55 * gap)[:, None] * (1 - .5 * crease)[:, None] * (1 - .25 * gap2)[:, None]; c = mix(c, X('#3c0b08'), crease * .6)
+    c = c * (.66 + .8 * sid)[:, None]; c = mix(c, X('#857d7c'), smooth(.010, .028, sh) * .55); c = c * (1 - .55 * gap)[:, None] * (1 - .5 * crease)[:, None] * (1 - .25 * gap2)[:, None]; c = mix(c, X('#3c0b08'), crease * .6)
     # ventral plates: big overlapping shields from chin to belly with fire in the seams of throat and chest
     _, bi_ = BT.query(q); s_ = BS[bi_]; dv = q - BL[bi_]
     wid = np.interp(s_, [BS[0], .3, .9, 1.3, 1.9, BS[-1]], [.050, .085, .130, .210, .170, .080])
     vent = smooth(1.15, .80, x / wid) * smooth(.12, -.30, N[:, 1] - N[:, 2] * .80) * smooth(.34, .22, np.linalg.norm(dv, axis=1)) * (1 - ih) * (1 - wg)
     fr_ = ((s_ + x * .45 + .045 * np.sin(s_ * 11.) + (noise3(P, 7., 3) - .5) * .11) / .098) % 1.; seam = np.maximum(smooth(.15, .03, fr_), smooth(.93, .99, fr_)); plate_h = smooth(.04, .30, fr_) * (1 - .55 * fr_) * .020
-    relief = relief * (1 - vent) + (plate_h + warts + (n2 - .5) * .002) * vent; c = mix(c, mix(X('#100b0b'), X('#2a1a16'), fr_) * (.6 + .8 * n4)[:, None], vent)
+    relief = relief * (1 - vent) + (plate_h + warts + (n2 - .5) * .002) * vent; c = mix(c, mix(X('#1a1213'), X('#453029'), fr_) * (.6 + .8 * n4)[:, None], vent)
     # molten heart: only throat, chest seams, a little between the ribs and deep cracks near them
     dh = np.linalg.norm((q - HEART) * V(1.1, .90, .80), axis=1); core = np.exp(-(dh / .36) ** 2)
     along = np.exp(-((s_ - 1.15) / .75) ** 2)
@@ -288,8 +289,9 @@ def skin_paint(P, N):
     hot = fire_col(np.clip(.84 - heat * .80, 0, 1)); g = smooth(.04, .34, heat)
     c = mix(c, hot * .18, g); ro = np.clip(.74 + .2 * (n4 - .5) + .1 * gap, .6, .92); ro = np.where(inside > .5, .30, ro)
     # furnace light baked onto the hide around it, so the body keeps its form in the dark
-    bounce = spill(P, N, [((0, .90, 1.02), .50, 1.0), ((0, 1.80, 1.45), .30, .7), ((.9, 1.9, -.5), .85, .55), ((-.9, 1.9, -.5), .85, .55)])
-    return c, relief, ro, hot * (g * (.18 + .82 * heat) * 1.0)[:, None] + (c + .006) * X('#ff6420') * (bounce * .26 * (1 - g))[:, None]
+    face_l = spill(P, N, [(h(0, -.20, .55), .55, 1.0), (h(.75, .35, .75), .80, .8)]) * ih
+    bounce = face_l * 2.4 + spill(P, N, [((0, .90, 1.02), .50, 1.0), ((0, 1.80, 1.45), .30, .7), ((.9, 1.9, -.5), .85, .55), ((-.9, 1.9, -.5), .85, .55)])
+    return c, relief, ro, hot * (g * (.18 + .82 * heat) * 1.0)[:, None] + (c + .012) * X('#ff7a40') * (bounce * .40 * (1 - g))[:, None]
 def hard_paint(k, P, s, N, ed):
     n, n2 = noise3(P, 9., 3), noise3(P, 70., 3); O = np.zeros((len(P), 3)); q = q_(P)
     if k in (3, 8, 9):  # flames: black albedo, the colour is all light, streaked along the flow
@@ -320,6 +322,7 @@ def hard_paint(k, P, s, N, ed):
     ck, cid, _ = cracks(P, .13, 17, .75, .040); ck = ck * smooth(.54, .68, noise3(P + 3, 4.5, 2)) * (1 - edge); grv = noise3(P * V(5, 5, 1.1), 14., 3); c = c * (.55 + .9 * grv)[:, None]; c = mix(c, X('#24100f'), smooth(.4, .7, noise3(P + 8, 5., 3)) * .6)
     pd = np.linalg.norm(q - EC[1], axis=1); ring = smooth(.080 * H, .046 * H, pd); c = mix(c, X('#030204'), ring); ck = ck * (1 - ring); edge = edge * (1 - ring)
     col = fire_col(np.full(len(P), .36)); c = mix(c, col * .12, ck)
-    return c, -ck * .003 + edge * .001 + (n2 - .5) * .0022 + (noise3(P, 28., 3) - .5) * .005 + (grv - .5) * .009, np.clip(.62 + .2 * n - .15 * edge, .4, .85), col * (ck * .85)[:, None]
+    fl = spill(P, N, [(h(0, -.22, .50), .60, 1.0), (h(.75, .35, .75), .85, .9)]) * ih; lit_ = (c + .030) * X('#ff9458') * (fl * 1.35)[:, None]
+    return c, -ck * .003 + edge * .001 + (n2 - .5) * .0022 + (noise3(P, 28., 3) - .5) * .005 + (grv - .5) * .009, np.clip(.62 + .2 * n - .15 * edge, .4, .85), col * (ck * .85)[:, None] + lit_
 def sheet_paint(*a): return None
 L.finish(out, skin_paint, hard_paint, wing_paint, {}, tex, res=.0110, tris=42000)

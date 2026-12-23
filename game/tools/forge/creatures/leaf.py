@@ -46,7 +46,7 @@ for z, L2, up_ in ((.47, .075, 0), (.41, .032, 0), (.36, .026, 0), (.31, .026, 0
     zz = .16 + z * 1.16; y0 = K.my(K.h(0, 0, zz)[None])[0]; g_ = -1 if not up_ else 1; o = V(0, y0 - g_ * .020 * H, K.h(0, 0, zz)[2])
     if field(AR_, o[None])[0] > -.003: o = V(0, y0 - g_ * .012 * H, o[2])
     if field(AR_, o[None])[0] > -.002: continue
-    p, nn = K.on(o, V(1, 0, 0), .3); K.hard([p - nn * .012 * H, p + nn * .010 * H + V(0, g_ * L2 * .45, 0) * H, p + nn * .004 * H + V(0, g_ * L2, -.016) * H], np.array([.014, .011, .0008]) * H, 2, 'jaw' if up_ else 'head', n=12, seg=8, up=(0, 0, 1))
+    p, nn = K.on(o, V(1, 0, 0), .3); K.hard([p - nn * .012 * H, p + nn * .010 * H + V(0, g_ * L2 * .45, 0) * H, p + nn * .004 * H + V(0, g_ * L2, -.016) * H], np.array([.0095, .0065, .0005]) * H, 2, 'jaw' if up_ else 'head', n=12, seg=8, up=(0, 0, 1))
 h = K.h; HC = K.hc.copy(); EC, ER, ERR = K.ec.copy(), K.eR.copy(), K.er
 # ================= foliage blades. Each leaf keeps its own frame so veins, rims and blemishes are painted per pixel
 LEAVES = []
@@ -131,17 +131,17 @@ for i, (dy, dz, l_) in enumerate(((.00, .06, .34), (-.07, .00, .28), (-.12, -.09
 # ================= fern tail
 TT = catmull(TC, 90)
 for j, i in enumerate((14, 25, 36, 47, 58, 69, 80)):
-    u = j / 6; tg = unit(TT[i + 2] - TT[i - 2]); nr = unit(np.cross(tg, V(1, 0, 0))); l_ = .17 + .30 * np.sin(np.pi * (.16 + .72 * u)) ** 1.2; bn = f'tail{min(4, int(i / 90 * 5))}'
+    u = j / 6; tg = unit(TT[i + 2] - TT[i - 2]); nr = unit(np.cross(tg, V(1, 0, 0))); l_ = .24 + .38 * np.sin(np.pi * (.16 + .72 * u)) ** 1.2; bn = f'tail{min(4, int(i / 90 * 5))}'
     for sgn in (1, -1):
         c = TT[i] + tg * .03 * sgn; d = nr * sgn * (.74 if sgn > 0 else .62) + tg * .66 + V(sgn * .14, 0, 0)
         blade(c, d, V(1, 0, 0), l_ * (1. if sgn > 0 else .8), l_ * .17, bn, 3 if (j + sgn) % 4 else 2, False, -.16 * sgn, .30, nl=8)
 e_ = TT[-1]; tg = unit(TT[-1] - TT[-5]); nr = unit(np.cross(tg, V(1, 0, 0))); nr = nr if nr[1] > 0 else -nr
 fid = [e_ - tg * .02] + [e_ + tg * (.10 + .10 * np.sin(a) * q) + nr * (.10 - .10 * np.cos(a) * q) for a, q in zip(np.linspace(.2, 5.6, 10), np.linspace(1, .35, 10))]
-limb(fid, [.018, .012, .008, .003], 'tail4', False, .5, 1.2, 8, 36, 7)
+limb(fid, [.022, .015, .010, .004], 'tail4', False, .5, 1.2, 1, 36, 7)
 for i in range(2, 7, 2): blade(fid[i], fid[i] - (e_ + tg * .10 + nr * .10), V(1, 0, 0), .15 - .014 * i, .020, 'tail4', 2 if i % 2 else 3, False, .3, .2, nl=5)
 # ---- the teleport: a short arc of big leaves torn off the hindquarters
-for i, (c, l_) in enumerate(((V(.20, S + .30, -Lb * 2.15), .25), (V(-.16, S + .02, -Lb * 2.55), .22), (V(.14, S - .34, -Lb * 2.30), .19), (V(-.22, S + .40, -Lb * 2.95), .16), (V(.10, S - .10, -Lb * 3.30), .14), (V(-.06, S + .22, -Lb * 3.80), .11))):
-    blade(c, V(.25 * (-1) ** i, .28 - .1 * (i % 3), -1), V(.5 * (-1) ** i, .7, .2), l_, l_ * .30, 'hips' if i < 3 else 'tail2', (0, 1, 2)[i % 3], False, .35, .35)
+for i, (c, l_) in enumerate(((V(.24, S + .46, -Lb * 2.05), .36), (V(.18, S - .02, -Lb * 2.60), .32), (V(.22, S - .46, -Lb * 2.25), .25), (V(-.05, S + .50, -Lb * 3.15), .24), (V(.10, S - .28, -Lb * 3.35), .19), (V(.0, S + .14, -Lb * 3.85), .15))):
+    blade(c, V(.10 * (-1) ** i, (.55, .05, -.30)[i % 3], -1), V(1, .3 * (-1) ** i, .1), l_, l_ * .30, 'hips' if i < 3 else 'tail2', (0, 1, 2)[i % 3], False, .35, .35)
 # the haunch itself coming apart: a few leaves peeling up off the skin
 for i, (a, z, l_) in enumerate(((.35, 1.20, .24), (1.05, 1.34, .22), (-.15, 1.42, .20), (1.65, 1.22, .17))):
     for sgn in (1, -1):
@@ -170,7 +170,7 @@ def side_x(y, z, extra):
     sel = (np.abs(MV[:, 1] - y) < .012) & (np.abs(MV[:, 2] - z) < .012) & (MV[:, 0] > 0)
     if extra and sel.any(): xx = max(xx, MV[sel, 0].max())
     return xx
-for up_, bn, sh in ((0, 'head', .014), (1, 'jaw', -.016)):
+for up_, bn, sh in ((0, 'head', .014),):
     pts = []
     for zz_ in np.linspace(.16 + 1.16 * .47, .16 + 1.16 * .03, 10):
         zw = K.h(0, 0, zz_)[2]; y = K.my(V(0, 0, zw)[None])[0] + sh * H + (.030 * H * smooth(.24, .10, zz_) if not up_ else .030 * H * smooth(.24, .10, zz_)); x = side_x(y, zw, not up_)
@@ -251,18 +251,18 @@ def hard_paint(k, P, s, N, ed):
     n, n2 = noise3(P, 8., 3), noise3(P, 55., 3); q = q_m(P); hd = (q - K.hc) / K.H
     if k == 7:  # the mask: dark carved wood, gold leaf veins and rim
         x, y, z = hd[:, 0], hd[:, 1], hd[:, 2]; grain = noise3(np.c_[q[:, 0] * 2.6 + n * .05, (q[:, 1] - .25 * q[:, 2]) * 3.2 + n * .06, q[:, 2] * .22], 46., 2)
-        c = mix(X('#5a3418'), X('#b0773c'), smooth(.34, .68, grain)) * (.88 + .24 * n)[:, None]; c = mix(c, X('#26140a'), smooth(.02, -.09, y) * .7)
-        c = mix(c, X('#d29c5a'), smooth(.02, .20, y) * smooth(.30, .10, x) * .45)
-        au = smooth(.022, .014, seg2(z, y, OUT2, True)) * (x > .012)
-        au = np.maximum(au, smooth(.016, .010, x) * (y > -.02) * smooth(.50, .40, z) * (z > .02))
+        c = mix(X('#2c1609'), X('#86542a'), smooth(.34, .68, grain)) * (.88 + .24 * n)[:, None]; c = mix(c, X('#26140a'), smooth(.02, -.09, y) * .7)
+        c = mix(c, X('#9c6a36'), smooth(.02, .20, y) * smooth(.30, .10, x) * .45)
+        au = smooth(.027, .018, seg2(z, y, OUT2, True)) * (x > .012)
+        au = np.maximum(au, smooth(.022, .014, x) * (y > -.02) * smooth(.50, .40, z) * (z > .02))
         for pts, w in ((((.50, .008), (.36, -.020), (.27, -.055), (.13, -.075), (.04, -.14), (-.07, -.19)), .015), (((.15, .100), (.04, .175), (-.20, .285)), .016), (((.17, .15), (.14, .23), (.10, .28)), .010)):
             au = np.maximum(au, smooth(w, w * .62, seg2(z, y, list(pts))) * (x > (.09 if pts[0][0] < .4 else .02)))
         l_ = (q - EC) @ ER / K.H; el = np.hypot(l_[:, 0] / .205, l_[:, 1] / .100); front = l_[:, 2] > -.05
         sock = smooth(1.30, 1.05, el) * front; ring = smooth(.20, .10, np.abs(el - 1.40)) * front
-        au = np.maximum(au, ring * .7); au = au * (1 - sock) * (.45 + .55 * smooth(.32, .55, noise3(P + 9, 22., 3))); wr = smooth(.55, .95, np.sin(el * 13. + n * 5.)) * smooth(1.55, 1.75, el) * smooth(2.9, 2.2, el) * front; wr = np.maximum(wr, smooth(.6, .95, np.sin(z * 150. + n * 6.)) * smooth(.34, .38, z) * smooth(.48, .43, z) * smooth(.12, .07, x) * (y > -.02)); c = mix(c, c * .35, wr * .8); nose = smooth(.085, .04, np.hypot(x, z - (.20 + .30 * 1.16 + .02)))
+        au = np.maximum(au, ring * .7); au = au * (1 - sock) * (.80 + .20 * smooth(.32, .55, noise3(P + 9, 22., 3))); wr = smooth(.55, .95, np.sin(el * 13. + n * 5.)) * smooth(1.55, 1.75, el) * smooth(2.9, 2.2, el) * front; wr = np.maximum(wr, smooth(.6, .95, np.sin(z * 150. + n * 6.)) * smooth(.34, .38, z) * smooth(.48, .43, z) * smooth(.12, .07, x) * (y > -.02)); c = mix(c, c * .35, wr * .8); nose = smooth(.085, .04, np.hypot(x, z - (.20 + .30 * 1.16 + .02)))
         c = mix(c, X('#050302'), smooth(.012, .0, np.abs(seg2(z, y, OUT2, True) - .030)) * .6)
-        c = mix(c, mix(X('#8a6418'), X('#e6c264'), smooth(.35, .75, n2 * .5 + n * .5)), au); c = mix(c, X('#010100'), sock); c = mix(c, X('#0a0604'), nose * (1 - au))
-        return c, au * .0016 + (smooth(.36, .66, grain) - .5) * .0050 * (1 - au) - wr * .003, np.clip(.66 + .2 * n - .14 * au, .3, .9), X('#a47d2a') * (au * .07)[:, None]
+        c = mix(c, mix(X('#b0821e'), X('#ffdc78'), smooth(.35, .75, n2 * .5 + n * .5)), au); c = mix(c, X('#010100'), sock); c = mix(c, X('#0a0604'), nose * (1 - au))
+        return c, au * .0016 + (smooth(.36, .66, grain) - .5) * .0050 * (1 - au) - wr * .003, np.clip(.66 + .2 * n - .14 * au, .3, .9), X('#c8952f') * (au * .16)[:, None]
     if k == 1:  # antler wood, sap rising in the roots
         g_ = noise3(P * V(1.6, .5, 1.6), 30., 3); ck = cracks(P * V(1.3, .6, 1.3), .055, 21, .5, .14)[0]
         c = mix(X('#1c100a'), X('#6a4424'), smooth(.35, .72, g_)); c = mix(c, X('#a5773a'), smooth(.55, 1.15, s) * .8)
@@ -291,7 +291,7 @@ def hard_paint(k, P, s, N, ed):
         return c, (n2 - .5) * .0008, .55 + 0 * n, c * .14
     if k == 4:  # claws
         c = mix(X('#100b07'), X('#6b5230'), smooth(.45, .95, s)) * (.8 + .4 * n2)[:, None]; return c, (n2 - .5) * .001, .30 + .15 * n, np.zeros((len(P), 3))
-    c = mix(X('#b99a64'), X('#fff4da'), smooth(.05, .55, s)); return c, n * 0, .26 + n * 0, c * .05
+    c = mix(X('#6e5028'), X('#e8d8ac'), smooth(.05, .65, s)); return c, n * 0, .34 + n * 0, c * .02
 def sheet_paint(r, u, t, n, P):
     r, u, t = [np.broadcast_to(np.asarray(z), (len(P),)) for z in (r, u, t)]; w = noise3(P, 55., 3); inn = r == 2
     mid = np.abs(u - .5) * 2; vein_ = np.maximum(smooth(.09, .02, mid), smooth(.16, .05, np.abs(((t * 6 - mid * 2.6) % 1.) - .5)) * smooth(.9, .5, mid)) * smooth(.95, .6, t)

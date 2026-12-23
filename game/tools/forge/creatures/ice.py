@@ -4,10 +4,10 @@ import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 import beastlib as L; from beastlib import *
 name = 'ice'; out, tex = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 2048
 K = L.init(name); X = hexc
-import kit, functools, forge; kit.write_glb = functools.partial(forge.write_glb, quality=80)
+import kit, functools, forge; kit.write_glb = functools.partial(forge.write_glb, quality=72)
 GLOW = '#6f9ab8'  # backdrop light
 GL = X('#4ec4ff'); DEEP = X('#0f3cff')
-EYE = dict(shape='slit', size=.075, tall=.92, iris=.99, glow=2.2, shine=.55, white='#02040a', ring='#04122c', top='#1c7cf0', low='#e0fcff', pupil='#020814')
+EYE = dict(shape='slit', size=.075, tall=.92, iris=.99, glow=3.0, shine=.7, white='#02040a', ring='#04122c', top='#3aa6ff', low='#f2ffff', pupil='#020814')
 M_ANT, M_FANG, M_GEM, M_FUR, M_DFUR, M_FACET, M_MASK, M_BLADE, M_ICICLE = 1, 2, 3, 4, 5, 6, 7, 8, 9
 # ================= body: own anatomy. Everything is front heavy; the hump is the highest point.
 b = K.b; B = b.bone
@@ -45,12 +45,12 @@ K.claws = []; K._paw('fcR', V(.68, 0, .70), .235, 4); K._paw('bcR', V(.47, 0, -.
 # ================= head: a broad bear-mammoth skull in thick hide, slung low
 K.hc = HC; H = 1.10; K.H = H; h = K.h; hc = K.hc
 b.bone('head', 'neck', h(0, -.10, -.12)); b.bone('jaw', 'head', h(0, -.13, .03))
-K.head(ml=.68, mw=.98, mh=1.06, cheek=1.06, brow=.9, chin=1.12, smile=-9, mouth=1.25, cran=(.245, .215, .285), nose=1.05)
+K.head(ml=.68, mw=.98, mh=1.06, cheek=1.06, brow=.9, chin=1.12, smile=-14, mouth=1.35, cran=(.245, .215, .285), nose=1.05)
 def P3(bone, a, c_, ra, rb, k=.02): b.cap(bone, h(*a), h(*c_), ra * H, rb * H, k * H)
 def E3(bone, c_, r, k=.02, R=None): b.ell(bone, h(*c_), np.array(r) * H, k * H, R)
 def C3(c_, r, k=.008, R=None): b.cut('head', h(*c_), np.array(r) * H, k * H, R)
 # heavy brow rolls with folds of skin above them
-P3('head', (.025, .085, .325), (.135, .120, .275), .038, .056); P3('head', (.135, .120, .275), (.270, .095, .105), .056, .030)
+P3('head', (.022, .068, .345), (.135, .106, .310), .042, .060); P3('head', (.135, .106, .310), (.285, .118, .110), .060, .028)
 P3('head', (.020, .158, .285), (.175, .192, .185), .030, .028, .010); P3('head', (.175, .192, .185), (.270, .160, .030), .028, .010, .010)
 P3('head', (.012, .216, .215), (.130, .248, .100), .026, .016, .008)
 E3('head', (0, .14, .12), (.15, .13, .17), .06)
@@ -58,7 +58,7 @@ E3('head', (0, .14, .12), (.15, .13, .17), .06)
 P3('head', (0, .070, .300), (0, .010, .445), .074, .066, .03); E3('head', (0, -.055, .365), (.150, .098, .105), .03)
 for z_, y_, w_ in ((.335, .108, .085), (.378, .093, .080), (.420, .074, .070)): P3('head', (.004, y_, z_), (w_, y_ - .048, z_ - .022), .017, .009, .005)
 # broad wet nose with deep nostrils
-E3('head', (0, .002, .478), (.096, .058, .046), .012)
+E3('head', (0, -.006, .470), (.118, .046, .044), .016); P3('head', (0, .030, .455), (0, .010, .490), .030, .022, .008)
 for s_ in (1,): C3((.055, -.018, .522), (.028, .018, .040), .006, rot(0, 24, 25))
 C3((0, -.045, .520), (.006, .050, .022), .004)
 # fleshy lips and hanging jowls
@@ -71,13 +71,13 @@ E3('jaw', (0, -.260, .300), (.090, .045, .080), .03)
 # round bear ears
 E3('head', (.235, .225, -.070), (.082, .100, .045), .02, rot(-12, 25, -28)); C3((.245, .232, -.022), (.048, .064, .032), .008, rot(-12, 25, -28))
 # eyes: seated deep, heavy lids, crow's feet
-K.eye(at=(.138, .018, .215), look=(.56, .02, .83), size=.098, upper=37, lower=41, tilt=24, bulge=.80)
+K.eye(at=(.138, .018, .215), look=(.56, .02, .83), size=.102, upper=28, lower=38, tilt=30, bulge=.80)
 e_ = (K.ec - hc) / H
 P3('head', tuple(e_ + (-.072, .030, .068)), tuple(e_ + (.020, .062, .078)), .020, .028, .008); P3('head', tuple(e_ + (.020, .062, .078)), tuple(e_ + (.092, .050, .020)), .028, .012, .008)
 for dy, ln in ((.010, .085), (-.030, .072), (-.068, .052)): P3('head', (.215, dy + .000, .190), (.215 + ln * .75, dy - ln * .20, .190 - ln * .95), .014, .006, .004)
 for dy in (-.070, -.105): P3('head', (.085, dy + .012, .335), (.215, dy - .012, .215), .013, .009, .004)
 Ah = K.b.arrays()
-mouth_y = lambda z: -.166 - np.tan(np.radians(9)) * (.416 - z)
+mouth_y = lambda z: -.166 - np.tan(np.radians(14)) * (.416 - z)
 def hu(P): return (np.abs(P) * V(1, 0, 0) + P * V(0, 1, 1) - hc) / H
 def reg_head(P):
     q = hu(P); x, y, z = q[:, 0], q[:, 1], q[:, 2]; my_ = np.where(z > -.02, mouth_y(z), -.27)
@@ -87,11 +87,11 @@ def reg_jaw(P):
     return np.max([-(z + .02), y - mouth_y(z), -.36 - y, x - .34], 0) * H
 def head_prims(q):
     q.cap('head', h(0, .05, .10), h(0, .05, .20), .05 * H, .05 * H, .02)
-    q.cut('head', K.ec + K.eR[:, 2] * .06 * H, np.array([.098, .052, .20]) * H, .004 * H, K.eR)
-K.shell(head_prims, 'head', None, res=.0062, tris=12000, under=Ah, skinned=(.016 * H, reg_head), box=(h(-.52, -.42, -.18), h(.52, .50, .62)))
+    q.cut('head', K.ec + K.eR[:, 2] * .06 * H, np.array([.108, .050, .20]) * H, .004 * H, K.eR)
+K.shell(head_prims, 'head', None, res=.0062, tris=11000, under=Ah, skinned=(.016 * H, reg_head), box=(h(-.52, -.42, -.18), h(.52, .50, .62)))
 K.shell(lambda q: q.cap('jaw', h(0, -.25, .28), h(0, -.25, .34), .02 * H, .02 * H, .02), 'jaw', None, res=.0065, tris=2600, under=Ah, skinned=(.016 * H, reg_jaw), box=(h(-.42, -.42, -.05), h(.42, -.12, .58)))
 # teeth in the gums
-for z_, ln, w_, low_ in ((.385, .105, .022, 0), (.415, .045, .012, 0), (.300, .040, .012, 0), (.245, .034, .011, 0), (.405, .120, .023, 1), (.445, .042, .012, 1), (.330, .045, .012, 1), (.270, .036, .011, 1)):
+for z_, ln, w_, low_ in ((.385, .165, .030, 0), (.415, .045, .012, 0), (.300, .040, .012, 0), (.245, .034, .011, 0), (.405, .140, .028, 1), (.445, .042, .012, 1), (.330, .045, .012, 1), (.270, .036, .011, 1)):
     y_ = K.my(h(0, 0, z_)[None])[0]; g_ = 1 if low_ else -1; p, nn = K.on(V(0, y_ - g_ * .030 * H, h(0, 0, z_)[2]), V(1, 0, 0))
     K.hard([p - nn * .030 * H, p - nn * .010 * H + V(0, g_ * ln * .45, .004) * H, p - nn * .012 * H + V(0, g_ * ln, -.022 * (ln > .08)) * H], np.array([w_, w_ * .72, .001]) * H, M_FANG, 'jaw' if low_ else 'head', n=10, seg=8, up=(0, 0, 1))
 def unweld(v, f, sl): return v[f].reshape(-1, 3), np.arange(len(f) * 3).reshape(-1, 3), sl[f].ravel()
@@ -171,12 +171,15 @@ def lay(pts, wd, mat, root_, seg, npt, flat, up):
     W = skin(A_, root_, len(K.b.bones), side_); bone = np.argmax(W, 1)
     for i in range(len(pts)):
         C_ = catmull(pts[i], 5); T_ = np.gradient(C_, axis=0); T_ /= np.linalg.norm(T_, axis=1, keepdims=True) + 1e-9
-        A2 = np.cross(T_, up[i]); A2 /= np.linalg.norm(A2, axis=1, keepdims=True) + 1e-9; B2 = np.cross(A2, T_); r_ = np.array([.62, 1., .94, .70, .02]) * wd[i]
+        A2 = np.cross(T_, up[i]); A2 /= np.linalg.norm(A2, axis=1, keepdims=True) + 1e-9; B2 = np.cross(A2, T_); r_ = np.array([.66, 1., .80, .46, .02]) * wd[i]
         v = np.stack([C_ + A2 * r_[:, None], C_ + B2 * r_[:, None] * flat * .9, C_ - A2 * r_[:, None], C_ - B2 * r_[:, None] * flat * .25], 1)[:, :3]
         v = np.vstack([v.reshape(-1, 3), C_[-1] + T_[-1] * .004]); t = np.r_[np.repeat(np.linspace(0, 1, 5), 3), 1.]; f = []
         for k in range(4):
             for j in range(3): m_ = (j + 1) % 3; p, q_, m, o = k * 3 + j, k * 3 + m_, (k + 1) * 3 + j, (k + 1) * 3 + m_; f += [[p, m, q_], [q_, m, o]]
         K.parts.append(((v, np.array(f), t), int(mat[i]), names_[bone[i]], bool(root_[i, 0] > .04)))
+        if wd[i] > .036:   # a second finer tip splitting off the clump
+            sg = 1 if i % 2 else -1; off = A2 * (np.linspace(.3, 1.9, 5) * wd[i] * sg)[:, None]; v2 = v.copy(); c2 = np.repeat(C_, 3, 0); k_ = np.repeat(np.array([.42, .40, .46, .50, .0]), 3)[:, None]
+            v2[:15] = c2 + (v[:15] - c2) * k_ + np.repeat(off, 3, 0); v2[15] = v[15] + off[-1] * 1.1 - T_[-1] * wd[i] * 1.2; K.parts.append(((v2, np.array(f), t * .96), int(mat[i]), names_[bone[i]], bool(root_[i, 0] > .04)))
 def coat(P, N):
     """Where the long coat lies on the body: flow, length, lift, material."""
     x, y, z = np.abs(P[:, 0]), P[:, 1], P[:, 2]; n = len(P); Ln = np.zeros(n); flow = np.tile(V(.0, -.35, -1), (n, 1)); lift = np.full(n, .16); mat = np.full(n, M_FUR)
@@ -218,7 +221,7 @@ def curtain(seed, spacing, pick, lenf, wk, ice, floor, seg=4, npt=5):
         for _ in range(2): f_ = field(A_, p_); p_ += grads(A_, p_) * np.clip(wd * .5 - f_, 0, None)[:, None]
     mat = np.where(isice, M_ICICLE, np.where(sd[:, 2] > .55, M_FUR, M_DFUR)); lay(np.stack([p0, p1, p2, p3], 1), wd, mat, sd, seg, npt, .5, out); return m
 heartless = lambda P: np.linalg.norm((P - STAR) * V(.9, .7, .6), axis=1) > .19
-chin = lambda P, N: (P[:, 2] > .72) & (P[:, 2] < 1.42) & (P[:, 1] < 1.20) & (P[:, 1] > .80) & (N[:, 1] < .15) & head_clear(P) & heartless(P)
+chin = lambda P, N: (np.linalg.norm((P - STAR) * V(1.0, .7, .25), axis=1) > .25) & (P[:, 2] > .72) & (P[:, 2] < 1.42) & (P[:, 1] < 1.20) & (P[:, 1] > .80) & (N[:, 1] < .15) & head_clear(P) & heartless(P)
 belly = lambda P, N: (N[:, 1] < -.25) & (P[:, 2] > -.55) & (P[:, 2] <= .75) & (P[:, 1] > .65) & (P[:, 1] < 1.15) & heartless(P)
 elbow = lambda P, N: (np.abs(P[:, 0]) > .40) & (P[:, 2] > .0) & (P[:, 2] < .55) & (P[:, 1] > .55) & (P[:, 1] < 1.25) & (N[:, 2] < -.35)
 beard = lambda P, N: (np.abs(P[:, 0]) > .06) & (np.abs(P[:, 0]) < .46) & (P[:, 2] > .55) & (P[:, 1] > .90) & (P[:, 1] < 1.42) & (N[:, 2] > .15) & head_clear(P) & heartless(P)
@@ -237,8 +240,8 @@ face_ruff(61, 55, .36, .16, .0); face_ruff(62, 30, .44, .07, .2)
 def brow_tufts(seed):
     """Heavy frosted eyebrows and cheek whiskers: the brightest fur, so the face reads first."""
     r = np.random.default_rng(seed); P_, W_, R_, U_ = [], [], [], []
-    for (x0, y0, z0), d_, ln, w_ in (((.045, .130, .34), (.55, .55, -.45), .17, .034), ((.095, .150, .31), (.75, .55, -.45), .25, .046), ((.150, .160, .28), (.90, .45, -.45), .31, .052), ((.205, .150, .22), (1.0, .30, -.60), .27, .046), ((.250, .125, .14), (1.0, .10, -.75), .21, .036),
-                                    ((.215, -.095, .22), (.8, -.45, -.5), .22, .040), ((.250, -.080, .12), (.9, -.30, -.6), .24, .042)):
+    for (x0, y0, z0), d_, ln, w_ in (((.030, .130, .34), (.25, .55, -.80), .16, .022), ((.070, .150, .33), (.45, .55, -.75), .22, .028), ((.110, .160, .31), (.55, .48, -.75), .29, .032), ((.150, .165, .29), (.65, .38, -.75), .36, .036), ((.190, .160, .25), (.75, .28, -.75), .32, .032), ((.230, .140, .19), (.85, .15, -.8), .26, .028),
+                                    ((.215, -.095, .22), (.7, -.45, -.6), .24, .030), ((.250, -.075, .14), (.8, -.30, -.65), .28, .034), ((.270, -.050, .06), (.85, -.15, -.7), .24, .030)):
         p, nn = K.on(h(0, y0 * .5, z0 * .7), unit(V(x0, y0 * .5, z0 * .3)), 1.2); p = p + nn * .016 * H; d = unit(V(*d_)); ln_ = ln * H
         P_.append([p - d * .03, p + d * ln_ * .33 + nn * ln_ * .16, p + d * ln_ * .68 + nn * ln_ * .16, p + d * ln_ + nn * ln_ * .08 - V(0, ln_ * .12, 0)]); W_.append(w_ * H); R_.append(p); U_.append(nn)
     n0 = len(K.parts); lay(np.array(P_), np.array(W_), np.full(len(P_), M_FUR), np.array(R_), 4, 5, .6, np.array(U_))
@@ -248,7 +251,7 @@ K.say('fur', n1, n2, n3, n4, n5, n6, n7)
 # ================= paint
 LT = [(cKDTree(c_), w * (np.sin(np.pi * np.linspace(.04, .96, len(c_))) ** .5), g) for c_, w, g in LINES]
 mir_ = lambda P: np.abs(P) * V(1, 0, 0) + P * V(0, 1, 1)
-def core(P): d = np.linalg.norm((P - STAR) * V(1.0, .75, .85), axis=1); return np.exp(-(d / .27) ** 2)
+def core(P): d = np.linalg.norm((P - STAR) * V(1.0, .75, .85), axis=1); return np.exp(-(d / .25) ** 2)
 def skin_paint(P, N):
     q = mir_(P); n1, n2 = noise3(P, 2.8, 3), noise3(P, 40., 3); y = P[:, 1]; hd = (q - hc) / H; ih = smooth(.54, .42, np.linalg.norm(hd * V(1, 1.05, .85), axis=1)); de = np.linalg.norm(q - K.ec, axis=1) / K.er
     c = mix(X('#0a0e1c'), X('#3a486c'), np.clip(smooth(-.1, .9, N[:, 1] * .7 + N[:, 2] * .3) + (n1 - .5) * .8, 0, 1)); c = mix(c, X('#05080f'), smooth(.75, .22, y)); frost = smooth(.30, .75, N[:, 1] + (noise3(P, 14., 4) - .5) * 1.6) * (1 - ih); c = mix(c, X('#b4c4e0'), frost * .75); ro = np.full(len(P), .72)
@@ -260,7 +263,7 @@ def skin_paint(P, N):
     c = mix(c, X('#03050c'), dk * .7)
     ck, _, _ = cracks(q, .17, 3, .4, .065); top_ = smooth(.35, .85, N[:, 1]) * smooth(.62, .25, np.abs(P[:, 0])) * smooth(1.45, 1.85, y) * (P[:, 2] < .7)
     co = core(P) * (P[:, 2] > .3); g = np.maximum(g, co * (.08 + 1.0 * ck))
-    ins = smooth(.034, .010, np.abs(P[:, 1] - K.my(P)) / H) * (np.abs(N[:, 1]) > .65) * (hd[:, 2] > .0) * (hd[:, 0] < .30) * ih; c = mix(c, X('#02040c'), ins); g = np.maximum(g, ins * smooth(.24, .02, hd[:, 2]) * .7)
+    ins = smooth(.034, .010, np.abs(P[:, 1] - K.my(P)) / H) * (np.abs(N[:, 1]) > .65) * (hd[:, 2] > .0) * (hd[:, 0] < .30) * ih; c = mix(c, X('#02040c'), ins); g = np.maximum(g, ins * smooth(.10, -.04, hd[:, 2]) * .3)
     em = mix(DEEP, GL, smooth(.2, .8, g)) * (g * .9)[:, None]; c = mix(c, X('#2f7fe0'), np.clip(g, 0, 1) * .8)
     return c * (.93 + .14 * n2)[:, None], fh + (n2 - .5) * .0012, np.clip(ro + .2 * (n2 - .5), .1, .9), em
 ROOTS = V(.22, 1.95, .10)
@@ -275,7 +278,7 @@ def hard_paint(k, P, s, N, ed):
         else:
             c = mix(X('#03040c'), X('#0e1428'), smooth(.1, .6, s)); c = mix(c, X('#a9b8d6'), smooth(.55, .92, s + (st - .5) * .35))
         c = c * (.78 + .44 * st)[:, None]
-        co = core(P) * smooth(1.0, .3, s); c = mix(c, X('#3f9df0'), np.clip(co * 1.1, 0, 1)); em = mix(DEEP, GL, co) * (co * .85)[:, None]
+        co = core(P) * smooth(1.0, .3, s); c = mix(c, X('#2f7fe0'), np.clip(co * .75, 0, 1)); c = mix(c, X('#c8f2ff'), smooth(.55, .95, co)); em = mix(DEEP, GL, co) * (co ** 1.6 * .95)[:, None]
         return c, (st - .5) * .005, .50 + n * .18, em
     if k == M_ICICLE:
         st = noise3(P, 28., 3); c = mix(X('#0a1020'), X('#33456a'), smooth(.15, .60, s)); c = mix(c, X('#eef8ff'), smooth(.66, .94, s + (st - .5) * .45)); co = core(P) * smooth(.9, .2, s)
@@ -299,23 +302,24 @@ def hard_paint(k, P, s, N, ed):
         flow = lambda p, n_: np.c_[np.sign(p[:, 0]) * .45, -.35 * np.ones(len(p)), -np.ones(len(p))]
         fh, fid, fe = fur(K, P, N, lambda p: np.full(len(p), .030), flow, 1., .10, seed=9)
         cr = cracks(P, .045, 31, .55, .09)[0]; blot = noise3(P, 11., 4)
+        hair = noise3(hd * V(1, 1, .16), 62., 3); tuft_ = noise3(hd * V(1, 1, .28), 24., 2)
         lit = smooth(-.25, .85, N[:, 1] * .8 + N[:, 2] * .25 + (n - .5) * .7)
         c = mix(X('#20242f'), X('#6c7690'), lit); c = mix(c, X('#3c2c38'), smooth(.52, .72, blot) * .55); c = c * (1 + (fid - .5) * .55)[:, None]; c = mix(c, c * .5, fe * .5); c = mix(c, c * .6, cr * .5)
-        de = np.linalg.norm(q - K.ec, axis=1) / K.er; c = mix(c, X('#06060c'), smooth(1.75, 1.15, de))
+        de = np.linalg.norm(q - K.ec, axis=1) / K.er; c = c * (1 + (hair - .5) * 1.0 + (tuft_ - .5) * .5)[:, None]; c = mix(c, X('#06060c'), smooth(1.75, 1.15, de))
         lid = smooth(1.62, 1.50, de) * smooth(1.30, 1.42, de) * smooth(-.1, .5, (P[:, 1] - K.ec[1]) / K.er); c = mix(c, X('#8b93ac'), lid * .6)
         nose = smooth(.125, .100, np.linalg.norm((hd - V(0, -.005, .495)) * V(1, 1.45, 1.3), axis=1) + (noise3(P, 40., 2) - .5) * .02)
         lip = smooth(.040, .010, np.abs(y - (mouth_y(z) + np.where(y > mouth_y(z), .012, -.012)))) * (z > .02)
         pores = cracks(P, .017, 41, .2, .14)[0]
-        leather = mix(X('#0b080d'), X('#2b2029'), smooth(.3, .8, noise3(P, 60., 2))); c = mix(c, leather, np.maximum(nose, lip))
+        leather = mix(X('#0b080d'), X('#2b2029'), smooth(.3, .8, noise3(P, 60., 2))); c = mix(c, leather, np.maximum(nose, lip)); c = mix(c, X('#20121a'), lip * .7)
         c = mix(c, X('#04030a'), np.clip(smooth(.040, .018, np.linalg.norm((hd - V(.058, -.02, .515)) * V(1, 1.4, 1), axis=1)), 0, 1))
         gap = smooth(.020, .004, np.abs(y - mouth_y(z))) * (z > .0); c = mix(c, X('#160a14'), gap)
-        fn_ = noise3(P, 22., 4); frost = smooth(.45, .92, N[:, 1] + (fn_ - .5) * 2.4) * (1 - nose) * (1 - lip) * smooth(1.3, 1.8, de)
+        fn_ = noise3(P, 22., 4); frost = smooth(.66, .98, N[:, 1] + (fn_ - .5) * 1.6) * (1 - nose) * (1 - lip) * smooth(1.3, 1.8, de)
         chin_ = smooth(-.25, -.33, y) * smooth(.45, .60, fn_); frost = np.maximum(frost, chin_)
         brow = smooth(.060, .030, np.abs(y - np.interp(np.abs(x), [.02, .14, .28], [.128, .175, .120]) + (noise3(P, 30., 3) - .5) * .06)) * (z > .02) * (np.abs(x) < .29)
         frost = np.maximum(frost, brow)
-        rime = smooth(.66, .80, noise3(P, 75., 2)) * smooth(.3, .8, N[:, 1] + .2)
+        rime = smooth(.58, .78, hair) * smooth(.3, .8, N[:, 1] + .2)
         c = mix(c, X('#c9d6ee'), np.clip(frost * .80 + rime * .35 * (1 - nose), 0, 1))
-        h_ = fh * (1 - nose) * (1 - lip) - cr * .0022 - nose * pores * .0016 + frost * (noise3(P, 90., 2) - .3) * .003
+        h_ = (fh + (hair - .5) * .006) * (1 - nose) * (1 - lip) - cr * .0012 - nose * pores * .0016 + frost * (noise3(P, 90., 2) - .3) * .003
         ro_ = np.where((nose > .5) | (lip > .5), .12, .7 - .2 * frost)
         return c, h_, ro_, DEEP * (gap * .06)[:, None]
     if k == M_BLADE:
@@ -325,9 +329,10 @@ def hard_paint(k, P, s, N, ed):
     if k == M_FANG:
         big_ = s > 1.5; t = np.where(big_, s - 2, s); st = noise3(P, 16., 3); grain_ = noise3(P * V(3, 3, .6), 30., 3); ring = np.sin(t * 150 + st * 9) * .5 + .5; ck = cracks(P, .09, 21, .5, .045)[0] * smooth(.45, .65, n)
         u = t + (st - .5) * .22
-        c = mix(X('#35303a'), X('#98908a'), smooth(.02, .20, u)); c = mix(c, X('#dcd8cc'), smooth(.16, .40, u)); c = mix(c, X('#8fb9e2'), smooth(.46, .68, u)); c = mix(c, X('#f4fbff'), smooth(.78, .97, u))
+        c = mix(X('#24222e'), X('#7d7a84'), smooth(.02, .20, u)); c = mix(c, X('#d6d6d6'), smooth(.14, .34, u)); c = mix(c, X('#86b2de'), smooth(.36, .62, u)); c = mix(c, X('#f4fbff'), smooth(.78, .97, u))
         c = c * (.80 + .40 * grain_)[:, None] * (1 - .16 * smooth(.75, 1., ring) * smooth(.45, .1, t))[:, None]; c = mix(c, X('#f8fdff'), ck * smooth(.45, .7, t))
-        small = mix(X('#a8946e'), X('#f3ead2'), smooth(.05, .5, t)) * (.85 + .3 * grain_)[:, None]
+        small = mix(X('#6c6a78'), X('#e8e8ee'), smooth(.05, .5, t)) * (.85 + .3 * grain_)[:, None]
         return np.where(big_[:, None], c, small), (grain_ - .5) * .002 - ck * .002, .22 + .25 * n, GL * np.where(big_, smooth(.45, .75, u) * ck * .12 + smooth(.85, 1., t) * .08, .0)[:, None]
     return np.tile(X('#20304c'), (len(P), 1)), n * 0, .5 + n * 0, np.zeros((len(P), 3))
-L.finish(out, skin_paint, hard_paint, None, EYE, tex, res=.0125, tris=23000)
+K.fil.append(np.full((1, 3), 99.))  # no gem facets left: keep the edge lookup fed
+L.finish(out, skin_paint, hard_paint, None, EYE, tex, res=.0125, tris=20000)

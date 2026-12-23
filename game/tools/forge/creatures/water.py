@@ -9,7 +9,7 @@ rng = np.random.default_rng(7); X = hexc
 GLOW = '#12b8d8'  # backdrop light
 X_ = V(1, 0, 0); MIR = V(-1, 1, 1)
 # ================= spine path (x = 0), head first
-PTS = [V(0, y, z) for z, y in ((.62, 2.48), (.30, 2.48), (.02, 2.28), (-.12, 1.92), (-.02, 1.50), (.28, 1.10), (.38, .66), (.14, .33), (-.24, .20), (-.50, .62), (-.82, 1.08), (-1.14, 1.04), (-1.36, .58), (-1.48, .06), (-1.70, -.10), (-1.94, .14), (-2.10, .52), (-2.34, .70), (-2.56, .48), (-2.68, .06), (-2.88, -.10), (-3.04, .24), (-3.04, .66), (-3.00, 1.04), (-3.14, 1.40))]
+PTS = [V(0, y, z) for z, y in ((.62, 2.48), (.30, 2.48), (.02, 2.28), (-.12, 1.92), (-.02, 1.50), (.28, 1.10), (.38, .66), (.14, .33), (-.24, .20), (-.50, .62), (-.82, 1.22), (-1.14, 1.16), (-1.36, .58), (-1.48, .06), (-1.70, -.10), (-1.94, .14), (-2.10, .60), (-2.34, .86), (-2.56, .58), (-2.68, .06), (-2.88, -.10), (-3.04, .24), (-3.04, .66), (-3.00, 1.04), (-3.14, 1.40))]
 C = catmull(PTS, 1200); SL = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; LEN = SL[-1]
 TG = np.gradient(C, axis=0); TG /= np.linalg.norm(TG, axis=1, keepdims=True)
 at_i = lambda k: SL[int(round(k / (len(PTS) - 1 - 1e-9) * 1199))]  # arclength of control point k
@@ -136,9 +136,9 @@ def limb(pts, rad, wts, pid=2):
     G, ref = tube(pts, rad, 26, 16, .72, (0, 1, 0)); W = np.zeros((26, 17, NB), np.float32); t = np.linspace(0, 1, 26)
     for n, a, b in wts: W[..., BI[n]] = (smooth(a - .12, a + .12, t) * smooth(b + .12, b - .12, t))[:, None]
     W /= W.sum(2, keepdims=True); add('body', G, W, pid, ref=np.broadcast_to(ref, G.shape), ex=np.c_[np.repeat(t, 17), np.zeros(26 * 17)], mirror=True)
-A0 = V(.19, .50, .30); EL = V(.64, .66, .48); WR = V(.98, .68, .58); TIPS = [V(1.60, .96, .28), V(1.52, .52, .14), V(1.22, .30, .06), V(.86, .27, -.04)]
-limb([A0, V(.42, .62, .34), EL, WR, V(1.22, .82, .52), V(1.44, .92, .42), TIPS[0]], [.21, .17, .12, .082, .048, .026, .004], (('chest', -1, .10), ('faR', .10, .42), ('fbR', .42, 2)))
-RAYS = [[A0, EL, WR, V(1.30, .84, .48), TIPS[0]], [V(.32, .48, .24), V(.70, .57, .38), V(1.04, .58, .30), V(1.32, .57, .22), TIPS[1]], [V(.30, .44, .14), V(.56, .50, .18), V(.82, .48, .12), V(1.04, .42, .06), TIPS[2]], [V(.26, .40, .02), V(.40, .40, .02), V(.56, .36, -.04), V(.70, .31, -.08), TIPS[3]]]
+A0 = V(.19, .50, .30); EL = V(.64, .66, .48); WR = V(1.00, .72, .52); TIPS = [V(1.48, 1.18, .12), V(1.70, .72, .16), V(1.42, .32, .20), V(.94, .24, .12)]
+limb([A0, V(.42, .62, .34), EL, WR, V(1.24, .90, .46), V(1.40, 1.05, .32), TIPS[0]], [.21, .17, .12, .082, .048, .026, .004], (('chest', -1, .10), ('faR', .10, .42), ('fbR', .42, 2)))
+RAYS = [[A0, EL, WR, V(1.28, .96, .38), TIPS[0]], [V(.32, .48, .24), V(.72, .58, .40), V(1.10, .66, .32), V(1.45, .69, .22), TIPS[1]], [V(.30, .44, .16), V(.60, .48, .30), V(.90, .46, .28), V(1.18, .40, .24), TIPS[2]], [V(.26, .38, .06), V(.42, .36, .14), V(.62, .31, .16), V(.78, .27, .14), TIPS[3]]]
 def ray_w(c): d = np.abs(c[:, 0]); W = np.zeros((len(c), NB), np.float32); a = smooth(.28, .50, d); b = smooth(.70, .95, d); W[:, BI['chest']] = 1 - a; W[:, BI['faR']] = a * (1 - b); W[:, BI['fbR']] = a * b; return W
 rc = [catmull(r, 22) for r in RAYS]; sheet(rc, [ray_w(c) for c in rc], 2, K=10, mirror=True)
 for r in RAYS[1:]: c = catmull(r, 16); cone('spine', c, [.035, .022, .012, .002], ray_w(c)[:, None, :].repeat(8, 1), True, n=16, seg=7, flat=.8, up=(0, 1, 0))
@@ -233,7 +233,6 @@ flesh([skull(z, 4.45, .000) + HS * V(0, -.006, 0) for z in zl], np.array([.012, 
 zj = np.linspace(-.02, .81, 16)
 flesh([jawp(z, 1.0, -.003) for z in zj], np.array([.017, .018, .015, .011, .009, .007]) * HS, 5, 'jaw')
 flesh([jawp(z, .72, .000) + HS * V(0, -.004, 0) for z in zj], np.array([.014, .015, .012, .009, .007, .005]) * HS, 6, 'jaw', 40, 8)
-flesh([skull(z, q, .016) for z, q in ((.725, .9), (.765, .65), (.805, .85), (.79, 1.25))], np.array([.004, .0075, .0065, .003]) * HS, 5, 'head', 16, 8)
 # needle teeth, rooted in the lips
 for z, L_ in ((.832, .072), (.785, .105), (.70, .038), (.63, .065), (.53, .082), (.44, .050), (.35, .036)):
     for sg in (0,):
@@ -246,22 +245,23 @@ EZ, EQ = .228, 2.08
 def eye_pt(u, v, off): return skull(EZ + u * .122, EQ + v * .86 * (1 - np.abs(u) ** 2.1) + u * -.28, off + .030)
 u_ = np.linspace(-1, 1, 17); v_ = np.linspace(-1, 1, 9); U, W_ = np.meshgrid(u_, v_, indexing='ij')
 dome = lambda k: .004 + k * np.clip(1 - U ** 2, 0, 1) ** .5 * np.clip(1 - W_ ** 2, 0, 1) ** .5
-card(TILE['black'], eye_pt(U * 1.5, W_ * 1.55, .0035), w_b('head', 1)[0], True)
+card(TILE['black'], eye_pt(U * 1.28, W_ * 1.30, .0035), w_b('head', 1)[0], True)
 card(TILE['eye'], eye_pt(U, W_ * .82, .006 + .016 * np.clip(1 - U ** 2, 0, 1) * np.clip(1 - W_ ** 2, 0, 1)), w_b('head', 1)[0], True)
-# eyelids: a heavy, folded upper lid (calm), a soft lower one, and creases round them
-for v0, k, rad, off in ((-1., .92, (.004, .017, .021, .015, .003), .022), (-1., 1.30, (.002, .009, .012, .008, .002), .016), (1., .98, (.003, .010, .012, .009, .002), .018), (1., 1.45, (.001, .006, .007, .005, .001), .010)):
-    flesh([eye_pt(u, v0 * k, off) for u in (-1.22, -.65, 0, .65, 1.28)], np.array(rad) * HS, 7, 'head', 24, 8)
+# eyelids: a heavy, folded upper lid (calm) and a soft lower one, closing over the eyeball
+for v0, v1, off, fold in ((-1.75, -.46, .034, .006), (1.75, .66, .024, .004)):
+    u = np.linspace(-1.22, 1.24, 25); k = np.linspace(0, 1, 9); U2, K2 = np.meshgrid(u, k, indexing='ij'); Vv = lerp(v0, v1, K2) * (1 - .12 * U2 ** 2)
+    o_ = .008 + off * np.sin(K2 * np.pi * .62) ** .8 * np.clip(1.3 - U2 ** 2, 0, 1) ** .5 + fold * np.sin(K2 * 14) * (1 - K2)
+    o_[:, -1] = .017; G = eye_pt(U2, Vv, o_)
+    add('head', G, w_b('head', 1)[0], 7, ref=G - V(0, 0, 0) - (eye_pt(U2, Vv, o_ + .05) - G), ex=np.c_[U2.ravel(), K2.ravel()], mirror=True)
 # crest blades sweeping back from brow and cheek, big to small
 for pts, wd in (([(.085, .135, .02), (.14, .23, -.18), (.21, .29, -.42), (.26, .40, -.66)], .062), ([(.14, .06, -.02), (.21, .07, -.19), (.28, .07, -.36), (.34, .13, -.56)], .046)):
-    q = [H_(*p) for p in pts]; cone('blade', q, [wd * HS * .7, wd * HS, wd * HS * .55, .001], w_b('head', 1)[0], True, n=20, seg=4, flat=.34, up=unit(V(1, -.35, .1)))
+    q = [H_(*p) for p in pts]; cone('horn', q, [wd * HS * .7, wd * HS, wd * HS * .55, .001], w_b('head', 1)[0], True, n=20, seg=6, flat=.5, up=unit(V(1, -.35, .1)))
 # the lance: one fine horn from the brow
 lance = [H_(0, .11, .34), H_(0, .25, .46), H_(0, .43, .53), H_(0, .66, .54), H_(0, .90, .48)]
 cone('horn', lance, [.052 * HS, .033 * HS, .019 * HS, .009 * HS, .0008], w_b('head', 1)[0], n=40, seg=8)
-for k_, tile, off in ((1.35, 'black', .033), (1.0, 'moon', .040)):
-    a = np.linspace(0, np.pi, 13); card(TILE[tile], np.array([[skull(.215 - np.cos(q) * .070 * k_ * r, np.sin(q) * .80 * k_ * r, off + .034 + .006 * (1 - r)) for q in a] for r in (.04, .6, 1.)]).transpose(1, 0, 2), w_b('head', 1)[0], True)
 # chin barbels, long and fine
-for p0, pts in (((.06, -.155, .50), ((.09, -.28, .50), (.12, -.42, .38), (.16, -.48, .22), (.23, -.44, .06))),):
-    q = [H_(*p0)] + [H_(*p) for p in pts]; cone('barb', q, [.019, .011, .0055, .0028, .0006], w_b('jaw' if p0[1] < -.1 else 'head', 1)[0], True, n=34, seg=5)
+for p0, pts in (((.04, -.135, .70), ((.07, -.23, .72), (.10, -.33, .64), (.12, -.37, .52), (.16, -.35, .44))),):
+    q = [H_(*p0)] + [H_(*p) for p in pts]; cone('barb', q, [.014, .0085, .0045, .0022, .0005], w_b('jaw' if p0[1] < -.1 else 'head', 1)[0], True, n=34, seg=5)
 # light deep in the throat
 a_ = np.linspace(0, 2 * np.pi, 17); card(TILE['spot'], np.array([[H_(np.cos(q) * .075 * k, -.085 + np.sin(q) * .040 * k, .03 + .02 * (1 - k)) for q in a_] for k in (.02, .55, 1.)]).transpose(1, 0, 2), w_b('head', 1)[0])
 # gill crown: three pairs of feathered plumes, big, middle, small
@@ -271,14 +271,18 @@ for gi, (root, pts) in enumerate((((.105, .085, -.08), ((.23, .25, -.20), (.33, 
     GW = GW if gi else []; GW.append(c[:44:2])
 for sg in (1,):
     low = catmull([H_(.09, -.12, -.06), H_(.17, -.22, -.14), H_(.24, -.30, -.24), H_(.28, -.36, -.36)], 22)
-    sheet([*GW, low], [w_b('head', 22)] * 4, 1, K=10, mirror=True)
+    sheet([*GW, low], [w_b('head', 22)] * 4, 5, K=11, mirror=True)
+MID = lambda a, b, k: (a[k] + b[k]) / 2
+M_VEIL = [(MID(vc[1], vc[2], 15), .120, 2), (MID(vc[0], vc[1], 17), .088, .75), (MID(vc[2], vc[3], 17), .080, .75)]
+M_FLIP = [(MID(rc[0], rc[1], 12), .085, 2), (MID(rc[1], rc[2], 14), .062, .75), (MID(rc[2], rc[3], 14), .045, .55)]
+M_FRILL = [(MID(GW[0], GW[1], 13), .105, 2), (MID(GW[1], GW[2], 13), .070, .7)]
 # ================= paint
 NAVY, ABYSS, TEAL, SEA = X('#071330'), X('#02050d'), X('#0a3050'), X('#0f6a86')
 CYAN, ICE, CORAL, PEARL, SHADE, BELLY = X('#10d4f4'), X('#c8fbff'), X('#ff5f7e'), X('#e4e2d0'), X('#56708a'), X('#22405a')
 def paint_body(pid, P, N, ex, uv):
     n1, n2, n3 = noise3(P, 4., 3), noise3(P, 38., 3), noise3(P, 90., 2); s, th = ex[:, 0], ex[:, 1]; G = np.zeros((len(P), 3)); h = (n2 - .5) * .004 + (n3 - .5) * .0012
     c = mix(NAVY, ABYSS, smooth(1.3, .2, th) * .8 + (n1 - .5) * .5); ro = .40 + .2 * (n2 - .5)
-    c = mix(c, TEAL, smooth(1.3, 1.9, th) * smooth(2.6, 2.0, th) * .45)
+    c = mix(c, TEAL * 1.35, smooth(.9, 1.7, th) * smooth(2.7, 2.0, th) * .8)
     gill = 0 * s
     for k in range(4): d = np.abs(s - (.10 + .085 * k + .075 * (th - 1.7) ** 2)); gill = np.maximum(gill, smooth(.016, .004, d) * smooth(1.0, 1.35, th) * smooth(2.35, 2.0, th) * (1 - .17 * k))
     core = np.exp(-((s - .15) / .75) ** 2)
@@ -287,13 +291,13 @@ def paint_body(pid, P, N, ex, uv):
     seam = smooth(2.15, 2.75, th) * core * isb; G += seam[:, None] * CYAN * .9; c = mix(c, SEA, seam * .5)
     bp = pid == 1
     if bp.any():
-        t = th[bp]; ss = s[bp]; base = mix(BELLY, X('#1b3655'), smooth(.25, 1.1, ss) * .85 + (n1[bp] - .5) * .5); base = mix(ABYSS * 1.5, base, smooth(.12, .62, t)); base = mix(base, X('#5f8798'), smooth(.80, .97, t) * .6 * (1 - smooth(.6, 2.4, ss) * .6))
+        t = th[bp]; ss = s[bp]; base = mix(BELLY, X('#2a5070'), smooth(.25, 1.1, ss) * .75 + (n1[bp] - .5) * .5); base = mix(ABYSS * 1.5, base, smooth(.12, .62, t)); base = mix(base, X('#5f8798'), smooth(.80, .97, t) * .6 * (1 - smooth(.6, 2.4, ss) * .6))
         base = base * (1 - .22 * smooth(.62, .8, noise3(P[bp] * V(1, 3, 3), 14., 2)))[:, None]; base = mix(base, X('#3a2444'), smooth(.55, .75, noise3(P[bp] + 7, 7., 3)) * .25); base = base * (1 - .3 * smooth(.85, .97, ridged(P[bp] * V(1, 2.5, 2.5), 22.)))[:, None]; c[bp] = base; ro[bp] = .52 + .12 * n2[bp]
-        cr = np.exp(-((ss - .20) / .85) ** 2); gl = smooth(.30, .40, t) * smooth(.60, .48, t) * cr; G[bp] = (CYAN * (gl * 1.15)[:, None] + ICE * (gl * cr ** 3 * .6)[:, None]); c[bp] = mix(c[bp] * (1 - .45 * cr)[:, None], CYAN, gl * .7)
+        cr = np.exp(-((ss - .20) / .85) ** 2); wob = noise3(P[bp] * V(1, 2.2, 2.2), 7., 2) - .5; gl = smooth(.26, .42, t + wob * .35) * smooth(.66, .46, t + wob * .35) * cr * np.clip(.75 + wob * 2.4, .15, 1.15); G[bp] = (CYAN * (gl * 1.6)[:, None] + ICE * (gl * cr ** 3 * .9)[:, None]); c[bp] = mix(c[bp] * (1 - .45 * cr)[:, None], CYAN, gl * .7)
         h[bp] += -smooth(.85, .97, ridged(P[bp] * V(1, 2.5, 2.5), 22.)) * .003 + (n3[bp] - .5) * .002
     arm = pid == 2
     if arm.any():
-        u = ex[arm, 0]; base = mix(NAVY, ABYSS, smooth(.2, .9, N[arm, 1]) * .7); base = mix(base, TEAL * .8, smooth(.0, -.6, N[arm, 1])); q = P[arm] * 24.; q[:, 2] += .5 * (np.floor(q[:, 0]) % 2); cell = np.linalg.norm((q[:, [0, 2]] % 1.) - .5, axis=1); h[arm] += smooth(.55, .1, cell) * .006; c[arm] = base * (1 - .35 * smooth(.38, .55, cell))[:, None]
+        u = ex[arm, 0]; base = mix(NAVY, ABYSS, smooth(.2, .9, N[arm, 1]) * .7); base = mix(base, TEAL * .5, smooth(.0, -.6, N[arm, 1])); q = P[arm] * 24.; q[:, 2] += .5 * (np.floor(q[:, 0]) % 2); cell = np.linalg.norm((q[:, [0, 2]] % 1.) - .5, axis=1); h[arm] += smooth(.55, .1, cell) * .006; c[arm] = base * (1 - .35 * smooth(.38, .55, cell))[:, None]
         dot = 0 * u; G[arm] = CYAN * (dot * .6)[:, None]
     return c * (.90 + .2 * n2)[:, None], h, np.clip(ro, .2, .8), G
 def ridged(P, f): return 1 - np.abs(noise3(P, f, 3) - .5) * 2
@@ -308,7 +312,7 @@ def paint_head(pid, P, N, ex, uv):
         l = smooth(.0085, .002, np.abs(q[:, 1] - (y0 - sl * (q[:, 2] - .1)) + (n1 - .5) * .02)) * smooth(z0, z0 + .03, q[:, 2]) * smooth(z1, z1 - .09, q[:, 2]) * sk * (q[:, 0] > .07); G += l[:, None] * CYAN * .55; c = mix(c, SEA, l * .6)
     m5 = pid == 5; c[m5] = mix(X('#0c0a1e'), X('#26163a'), smooth(.45, .75, n2[m5])); ro[m5] = .34; h[m5] = (n2[m5] - .5) * .004
     m6 = pid == 6; c[m6] = mix(X('#57203f'), X('#8a3a58'), smooth(.4, .7, n2[m6])); ro[m6] = .24
-    m7 = pid == 7; c[m7] = mix(c[m7], X('#0a1430'), .5); ro[m7] = .46; h[m7] = -smooth(.8, .97, ridged(P[m7] * V(1, 3, 1), 30.)) * .003
+    m7 = pid == 7; c[m7] = mix(c[m7], X('#1a3454'), .65); c[m7] = mix(c[m7], X('#04060e'), smooth(.86, .99, b[m7])); c[m7] = mix(c[m7], X('#8d8a86'), smooth(.45, .1, b[m7]) * smooth(.5, .7, n1[m7]) * .5); ro[m7] = .46; h[m7] = -smooth(.8, .97, ridged(P[m7] * V(1, 3, 1), 30.)) * .003
     pl = (pid == 1) | (pid == 4)
     if pl.any():
         A, T = a[pl], b[pl]; edge = np.minimum(np.minimum(A, 1 - A) * 1.0, np.minimum(T * .8, (1 - T)) ); base = mix(SHADE, PEARL, smooth(.05, .55, T + (n1[pl] - .5) * .5))
@@ -324,13 +328,14 @@ def paint_head(pid, P, N, ex, uv):
     for k in range(5): l = smooth(.008, .002, np.abs(q[:, 2] - (.02 + .07 * k + (q[:, 1] + .15) * .9))) * jaw * smooth(-.135, -.165, q[:, 1]) * (1 - .18 * k); G += l[:, None] * CYAN * .8
     m = pid == 3  # inside the mouth: deep, with light rising from the throat
     if m.any(): d = smooth(.42, .0, a[m]); c[m] = mix(X('#0b0614'), X('#123a55'), d); G[m] = CYAN * (d ** 1.6 * .75)[:, None]; ro[m] = .25
+    nos = smooth(1.3, .6, np.hypot((q[:, 2] - .765 + (q[:, 0] - .02) * .7) / .030, (q[:, 0] - .030) / .011)) * (q[:, 1] > -.02) * ((pid == 0) | (pid == 1)); c = mix(c, X('#0b0816'), nos); h = h - nos * .006
     return c * (.92 + .16 * n2)[:, None], h, np.clip(ro, .15, .8), G
 def paint_cards(pid, P, N, ex, uv):
     u = (uv[:, 0] * 4) % 1.; t = (uv[:, 1] * 4) % 1.; u = np.clip((u - .048) / .904, 0, 1); t = np.clip((t - .048) / .904, 0, 1)
     n2, n3 = noise3(P, 40., 3), noise3(P, 7., 3); Z = np.zeros((len(P), 3)); c = Z.copy(); G = Z.copy(); h = np.zeros(len(P)); ro = np.full(len(P), .4)
     edge = np.minimum(u, 1 - u) * 2
     for i, key in enumerate(('sc0', 'sc1', 'sc2')):
-        m = pid == TILE[key]; base = (NAVY, X('#081c38'), X('#050d20'))[i]; q = mix(ABYSS, base, smooth(.05, .55, t[m])); q = mix(q, X('#0f3656'), np.clip(smooth(.30, .06, edge[m]) * smooth(.25, .7, t[m]) + smooth(.82, .98, t[m]), 0, 1) * .75)
+        m = pid == TILE[key]; base = (NAVY, X('#081c38'), X('#050d20'))[i]; q = mix(ABYSS, base * 1.25, smooth(.05, .55, t[m])); q = mix(q, X('#0f3656'), np.clip(smooth(.30, .06, edge[m]) * smooth(.25, .7, t[m]) + smooth(.82, .98, t[m]), 0, 1) * .75)
         keel = smooth(.09, .0, np.abs(u[m] - .5)) * smooth(.1, .5, t[m]); q = mix(q, X('#102c4c'), keel * .45); q = mix(q, X('#3a1f5c'), smooth(.5, .72, n3[m]) * .35); c[m] = q; h[m] = keel * .004 + (n2[m] - .5) * .002 - band((t[m] * 4) % 1., .5, .07, 1.) * .001; ro[m] = .38 + .25 * (n2[m] - .5)
     def put(key, col, glow=None, rough=.4):
         m = pid == TILE[key]; c[m] = col(m); ro[m] = rough
@@ -350,13 +355,18 @@ def paint_cards(pid, P, N, ex, uv):
     if m.any():
         x = u[m] * 2 - 1; y = t[m] * 2 - 1; r = np.hypot(x * .9, y); col = mix(ICE, CYAN, smooth(.05, .6, r)); col = mix(col, X('#04526e'), smooth(.62, 1., r)); pup = smooth(1.15, .8, np.hypot((x - .08) / .085, y / .72)); col = mix(col, X('#01121c'), pup); col = mix(col, X('#ffffff'), smooth(.16, .09, np.hypot(x + .24, y + .3))); c[m] = col * .6; G[m] = col * (1 - .9 * pup)[:, None] * (1.0 - .6 * smooth(.6, 1., r))[:, None]; ro[m] = .12
     return c * (.93 + .14 * n2)[:, None], h, ro, G
-def moons(K, T, n, t0, r):
-    """A row of moons across a fin: full in the middle, waning to crescents at the sides."""
-    j = np.clip(np.floor(K * n), 0, n - 1); c = (j + .5) / n; full = np.sin(np.pi * c); x = (K - c) * n * 1.25; y = (T - t0 - .10 * np.sin(np.pi * K)) / r; rr = .42 + .52 * full; x = x / rr; y = y / rr
-    return smooth(1.0, .82, np.hypot(x, y)) * smooth(.78, .98, np.hypot(x - .95 * full * np.where(c < .5, 1, -1), y + .55 * (1 - full)) + .9 * smooth(.85, 1., full))
+def moon_marks(P, marks):
+    """marks: (centre, radius, shadow offset in radii: 2 = full, small = crescent). Round in the side plane."""
+    o = np.zeros(len(P))
+    for c, r, ph in marks:
+        d = P[:, [2, 1]] - c[[2, 1]]; on = (np.abs(P[:, 0]) - abs(c[0])) ** 2 < .09; disc = smooth(1.08, .92, np.linalg.norm(d, axis=1) / r); sh = smooth(.92, 1.08, np.linalg.norm(d - V(.80, .60) * r * ph, axis=1) / r) if ph < 1.9 else 1.
+        o = np.maximum(o, disc * sh * on)
+    return o
 def paint_fins(pid, P, N, ex, uv):
+    res_frill = pid == 5
     k, i = ex[:, 0], ex[:, 1]; t = uv[:, 1]; n1, n2 = noise3(P, 6., 3), noise3(P, 28., 3); m = len(P); c = np.zeros((m, 3)); G = np.zeros((m, 3)); h = np.zeros(m); alpha = np.ones(m)
     sub = {1: 2, 2: 3, 3: 4, 4: 1}
+    pid = np.where(pid == 5, 1, pid); frill = res_frill
     for p in (1, 2, 3, 4):
         q = pid == p
         if not q.any(): continue
@@ -369,12 +379,12 @@ def paint_fins(pid, P, N, ex, uv):
             slit = noise3(np.c_[K * 16 + I_ * 5, T * 2.2 - K * 2, I_ * 1.0 + 0 * K], 1., 2); al &= ~((slit > {1: .68, 3: .60, 4: .66}[p]) & (T > .45) & (web > .15))
         tt = T / np.clip(edge, .2, 1.)
         if p == 1:
-            col = mix(mix(ABYSS, X('#061c36'), smooth(.05, .55, tt)), X('#0b4660'), smooth(.55, 1., tt)); col = mix(col, NAVY * .6, ray * .6); rim = smooth(.83, .99, tt); col = mix(col, CYAN, rim * .7); g = CYAN * (rim * .26)[:, None]
+            col = mix(mix(ABYSS, X('#061c36'), smooth(.05, .55, tt)), X('#0b4660'), smooth(.55, 1., tt)); col = mix(col, NAVY * .6, ray * .6); rim = smooth(.83, .99, tt); col = mix(col, CYAN, rim * .7); mn = moon_marks(P[q], M_FRILL) * frill[q]; col = mix(col, ICE * .85, mn); g = CYAN * (rim * .26)[:, None] + CYAN * (mn * .55)[:, None]
         elif p == 2:
-            col = mix(mix(ABYSS, X('#072442'), smooth(.1, .6, tt)), X('#0b4a66'), smooth(.6, 1., tt)); col = mix(col, X('#04101f'), ray * .65); rim = smooth(.86, .99, tt); col = mix(col, CORAL * .9, rim * .75); dots = moons(K, tt, 3, .56, .075) * (I_ % 1 == 0); col = mix(col, ICE, dots); g = CYAN * (dots * .7)[:, None] + CORAL * (rim * .22)[:, None]
+            col = mix(mix(ABYSS, X('#072442'), smooth(.1, .6, tt)), X('#0b4a66'), smooth(.6, 1., tt)); col = mix(col, X('#04101f'), ray * .65); rim = smooth(.86, .99, tt); col = mix(col, CORAL * .9, rim * .75); dots = moon_marks(P[q], M_FLIP); col = mix(col, ICE * .85, dots); g = CYAN * (dots * .55)[:, None] + CORAL * (rim * .22)[:, None]
         else:
             col = mix(mix(X('#02060f'), X('#05182e'), smooth(.05, .50, tt)), X('#073a54'), smooth(.45, .78, tt)); col = mix(col, CORAL * .8, smooth(.76, .94, tt)); col = col * (1 - .42 * ray)[:, None]; col = mix(col, ABYSS, smooth(.55, .8, noise3(P[q] * V(2, 1, 1), 7., 3)) * .4 * smooth(.9, .5, tt))
-            dots = moons(K, tt, 2, .52, .070) if p == 3 else 0 * tt; col = mix(col, ICE, dots); col = mix(col, CYAN, (moons(K, tt, 4, .66, .022) if p == 3 else 0 * tt)); g = col * (smooth(.72, .95, tt) * .30 + dots * .65)[:, None] * (1 - .5 * ray * (dots < .3))[:, None]
+            dots = moon_marks(P[q], M_VEIL) if p == 3 else 0 * tt; col = mix(col, ICE, dots); g = col * (smooth(.72, .95, tt) * .30 + dots * .55)[:, None] * (1 - .5 * ray * (dots < .3))[:, None]
         c[q] = col * (.82 + .36 * fine)[:, None]; G[q] = g; h[q] = ray * .003 + (fine - .5) * .0015 + np.sin(ph * 6.283 * 3 + nz * 4) * .0004; alpha[q] = al
     return c, h, np.full(m, .82), G, alpha
 # ================= bake and write

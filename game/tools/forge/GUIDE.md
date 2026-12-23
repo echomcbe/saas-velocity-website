@@ -81,3 +81,24 @@ The user said the bodies look "a little too metallic, like robots". kit.py now m
 
 ## What each class should feel like at first glance
 Fire: furnace and royalty. Water: deep, sleek, flowing. Ice: heavy silence. Earth: old and weathered. Leaf: quick and alive. Magic: theatre and stars. Sky: real feathers, wide wings, open air. Electric: twitchy living animal, never a machine. Fairy: graceful, soft pastel light, jewel eyes, quiet power. Poison: glamorous warning colours, never gross. Light: radiant white and gold, glowing from within. Dark: moonlit night, mystery and loyalty, never demonic, no skulls, blood red or gore.
+
+
+## Familiar first, then one twist (user direction, overrides anything above that disagrees)
+The user wants what makes the best monster games work: "similar, but slightly different", with "some familiarity to it". People must know what the animal is within one second.
+
+**Design**
+- Start from ONE real or legendary animal everybody knows: wolf, dragon, lynx, stag, lion, cobra, eagle, snow leopard, rhino, fox, sea dragon, sphinx cat. Keep its true proportions, stance and head shape.
+- Add its element through one or two bold twists that change the outline (lightning-bolt ears and tail, a leaf mane, crystal horns, a flower hood). Never more than two.
+- No extra eyes, extra legs, insect parts, exposed gums or body horror. If someone asks "what is that supposed to be?", it failed.
+- These are END-GAME forms: tall, long-legged, deep chest, narrow waist, head held high, calm and dangerous. Not a toddler, a lizard doing a splits or a grinning toy.
+- Never rebuild a specific Pokemon or Pal: no copied marking layout, no copied combination of features. Shared animal and shared element are fine, the rest is ours.
+
+**Modelling, as the best stylised monster games do it**
+- Big, clean, smooth forms with a crisp edge where two forms meet. The eye reads three or four masses: head, chest, hips, signature piece.
+- Skin is nearly plain. Colour does the work: two large flat areas (back and belly) with a clean border, plus one accent. No mottling, pores, wrinkles or small scales visible at full-body distance. Use `K.alive = .25`.
+- Fur and feathers are big chunky pointed locks in a few layers, large ones first, never hundreds of strands or thin spikes.
+- Limbs taper cleanly into neat paws or claws. No knobbly joints, no lumps.
+- Eyes: clear shape, two-tone iris, hard dark lash line, clearly visible at 110 pixels, looking at the player with intent. Mouth closed or slightly open, never a mouth full of gum.
+- Matte everywhere. Shine only on eyes, crystal and the one glowing accent.
+- Judge it in bright daylight (`stage.py` default). If it only looks good in the dark, it is not finished.
+- Work from the concept picture you were given: match its outline and colour blocks first, then improve on it.

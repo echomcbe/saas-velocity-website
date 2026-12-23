@@ -35,7 +35,7 @@ b.chain(['spine', 'spine'], [SP[0] - V(0, .16, .02), SP[1] - V(0, 0, .015), SP[1
 for i, y in enumerate((1.685, 1.605, 1.525, 1.445)): e('spine', [.031, y, .052 + .009 * i], [.035, .031, .024], .010)      # belly muscles
 cp('spine', [.135, 1.76, .005], [.060, 1.44, .075], .034, .020, .02)                            # oblique
 e('hips', [0, 1.30, .0], [.112, .115, .095], .05); cp('hips', [.015, 1.245, .10], [.135, 1.415, .0], .017, .026, .013); e('hips', [.085, 1.27, -.035], [.060, .085, .065], .03)
-b.chain(['hips', 'tail0', 'tail1', 'tail2', 'tail3', 'tail4', 'tail4'], [SP[2] - V(0, .02, 0)] + SP[3:], [.100, .093, .076, .057, .040, .025, .008], .06)
+b.chain(['hips', 'tail0', 'tail1', 'tail2', 'tail3', 'tail4', 'tail4'], [SP[2] - V(0, .02, 0)] + SP[3:], [.108, .112, .098, .078, .056, .034, .008], .06)
 cp('hips', [.045, 1.26, .04], [.035, 1.00, .10], .046, .030, .02); cp('tail0', [.030, .99, .10], [.028, .76, -.08], .032, .022, .02)
 b.chain(['neck', 'neck', 'neck'], NC, [.100, .074, .068, .074], .05); cp('neck', [.048, 2.40, .15], [.030, 2.09, .125], .017, .022, .016); cp('neck', [.035, 2.40, .08], [.075, 2.15, -.02], .018, .030, .02)
 # ribs pressing out under the skin, and soft folds at the throat
@@ -48,26 +48,34 @@ for y in (2.20, 2.30): b.chain(['neck', 'neck'], [V(0, y - .02, .11), V(.052, y,
 # ================= head: ivory mask, three eyes, needle grin
 L.OUTL['eclipse'] = lambda m: [(m + .20, -.120), (m + .02, -.082), (.40, -.070), (.31, -.098), (.24, -.075), (.14, -.140), (-.02, -.250), (.00, -.110), (-.10, -.095), (-.24, -.110), (-.13, -.010), (-.30, .060), (-.14, .100), (-.22, .230), (-.20, .330), (.10, .380), (m + .15, .20)]
 HC = NC[3] + V(0, .12, .10); HH = 1.02; HS_ = 1.22
+def ivory_mask(at, H):
+    """One solid ivory shield with three narrow sockets cut into it."""
+    K.H, K.hc = H, np.asarray(at, float); h = K.h; ml = .80; b.bone('head', 'neck', h(0, -.10, -.12)); b.bone('jaw', 'head', h(0, -.13, .03))
+    K.head(ml=ml, mw=.56, mh=.90, cheek=.72, brow=.8, chin=1.0, smile=9, cran=(.232, .220, .285), nose=.6); under = b.arrays(); m_ = .20 + .30 * ml; op = []
+    K.eye(at=(0, .122, .232), look=(0, .22, .975), size=.056, upper=30, lower=34, tilt=0, bulge=.90); op.append((K.ec, K.eR, (.017, .070)))
+    K.eye(at=(.135, .018, .205), look=(.56, .03, .83), size=.084, upper=28, lower=34, tilt=33, bulge=.92); op.append((K.ec, K.eR, (.125, .024))); K.op = op
+    def prims(q):
+        p = lambda a, c, ra, rc, k=.012: q.cap('head', h(*a), h(*c), ra * H, rc * H, k * H); p((0, .085, .27), (0, -.010, m_), .082, .060, .03)
+        p((.035, .062, .360), (.210, .175, .150), .036, .048, .03); face(q, p)
+        for c_, R_, sl in op: q.cut('head', c_ + R_[:, 2] * .05 * H, np.array([sl[0], sl[1], .20]) * H, .004 * H, R_)
+    K.shell(prims, 'head', None, res=.0062, tris=13000, under=under, skinned=(.030 * H, lambda P: poly(((P - K.hc) / H)[:, 2], ((P - K.hc) / H)[:, 1], L.OUTL['eclipse'](m_)) * H, .02))
 def face(q, p):
-    def shave(pt, n, R=.55): n = unit(n); q.cut('head', K.h(*pt) + n * R * HH, np.full(3, R * HH), .004 * HH)
     for a, c, ra, rc in (((0, .175, .25), (0, .030, .46), .018, .010), ((.035, .085, .345), (.19, .150, .20), .020, .030), ((.19, .150, .20), (.29, .215, -.02), .030, .006),
                          ((.075, -.035, .36), (.235, -.055, .14), .012, .030), ((.235, -.055, .14), (.33, -.035, -.08), .030, .004), ((0, .005, .47), (0, -.045, .53), .020, .006), ((.05, .02, .40), (.10, -.075, .28), .012, .014)): p(a, c, ra, rc, .012)
-    for a, c in (((.085, -.012, .34), (.20, -.02, .22)), ((.11, -.075, .27), (.22, -.085, .12))): q.cut('head', K.h(*lerp(V(*a), V(*c), .5)) + V(.012, 0, .008) * 1, np.array([.085, .009, .020]) * HH, .006 * HH, rot(0, 38, -6))
-    for pt_, n_ in (((.040, .030, .41), (.62, .76, .12)), ((.080, -.050, .37), (.97, -.05, .22)), ((0, .060, .43), (0, .92, .40)), ((.225, .02, .12), (.96, .10, .26)), ((.14, .185, .17), (.55, .70, .45)), ((0, -.02, .528), (0, .25, .97))): shave(pt_, n_)
-mask(HC, HH, 'eclipse', ml=.80, mw=.50, mh=.90, slit_=(.150, .040), tilt=30, jaw=1.0, smile=9, cheek=.70, sculpt=face, res=.0047, tris=13000, fangs=(),
-     eye2=dict(eye=dict(at=(0, .122, .228), look=(0, .22, .975), size=.072, upper=44, lower=52, tilt=0), slit=(.028, .086)))
+ivory_mask(HC, HH)
 # needle teeth, every one rooted inside the lip
-for z, up_, l_ in ((.415, 0, .085), (.385, 0, .048), (.355, 0, .066), (.322, 0, .042), (.290, 0, .055), (.255, 0, .036), (.220, 0, .044), (.185, 0, .028), (.400, 1, .062), (.368, 1, .040), (.336, 1, .052), (.302, 1, .034), (.268, 1, .044), (.232, 1, .028), (.198, 1, .030)):
+for z, up_, l_ in ((.410, 0, .120), (.365, 0, .050), (.320, 0, .062), (.275, 0, .040), (.230, 0, .046), (.390, 1, .080), (.342, 1, .040), (.296, 1, .046), (.250, 1, .032)):
     y = K.my(K.h(0, 0, z)[None])[0]; g = 1 if up_ else -1; l_ *= .72
     p, nn = K.on(V(0, y - g * .020 * HH, K.h(0, 0, z)[2]), V(1, 0, 0)); p = p - nn * .006
     K.hard([p - V(0, g * .012, 0), p + nn * .008 + V(0, g * l_ * .45 * HH, 0), p + nn * .003 + V(0, g * (l_ + .018) * HH, -.010 * HH)], np.array([.009, .006, .0005]) * HH, 2, 'jaw' if up_ else 'head', n=8, seg=6, up=(0, 0, 1))
 # crown of blade horns: great, middle, small, all swept up and back
 def horn3(a, pts, w, flat=.38, up=(1, 0, .2), mirror=True, n=22, seg=8, mat=7): fin([K.h(*a)] + [HC + V(*p) for p in pts], w, 'head', mat, flat, up, mirror, n, seg)
-horn3((.11, .14, .08), [tuple(np.array(p) * HS_) for p in ((.24, .19, -.06), (.45, .28, -.14), (.55, .46, -.17), (.52, .65, -.15), (.39, .79, -.10))], [.074, .096, .082, .056, .028, .001], .24, (0, 0, 1), n=32, seg=10, mat=9)
+horn3((.12, .14, .06), [tuple(np.array(p) * HS_) for p in ((.26, .19, -.07), (.48, .27, -.14), (.64, .42, -.18), (.72, .58, -.18), (.86, .68, -.17))], [.080, .100, .078, .050, .024, .001], .22, (0, 0, 1), n=32, seg=10, mat=9)
+horn3((.075, .18, .10), [tuple(np.array(p) * HS_) for p in ((.13, .30, -.04), (.17, .44, -.09), (.15, .58, -.10))], [.036, .040, .022, .001], .24, (0, 0, 1), n=20, mat=9)
+horn3((0, .19, .20), [(0, .34, .14), (0, .50, .12), (0, .72, .14)], [.030, .048, .022, .001], .22, (1, 0, 0), False, n=18)
+horn3((0, -.215, .40), [(0, -.29, .30), (0, -.38, .30), (0, -.46, .34)], [.018, .014, .007, .001], .40, (1, 0, 0), False, n=14)
 # layered brow and cheek blades over the mask, giving it hard planes
 def plate3(pts, w, up, n=16): fin([K.h(*a) for a in pts], w, 'head', 7, .28, up, True, n, 8)
-plate3([(.002, .030, .42), (.040, .075, .355), (.056, .135, .29), (.030, .20, .22), (.002, .265, .17)], [.003, .014, .020, .013, .001], (.2, .2, 1), 20)
-plate3([(.015, .075, .47), (.085, .115, .37), (.19, .165, .22), (.29, .235, .04), (.36, .30, -.10)], [.006, .022, .024, .014, .001], (.5, .8, .3))
 plate3([(.11, -.070, .36), (.22, -.065, .21), (.33, -.055, .05), (.47, -.085, -.12)], [.006, .040, .034, .001], (.55, .2, .85))
 # ================= heart star and open ribs
 def needle(a, d, l_, w, bone, mat=3, flat=.4, mirror=False, up=(0, 0, 1), n=8, seg=6, s0=.0): d = unit(d); K.hard([a + d * s0, a + d * (s0 + l_ * .25), a + d * (s0 + l_)], [w * .55, w, .0006], mat, bone, mirror, n=n, seg=seg, up=up); K.parts[-1] = (flatten(K.parts[-1][0], flat), *K.parts[-1][1:])
@@ -134,8 +142,8 @@ for k_, (dx, dy, dz, r) in enumerate(((0, .42, .12, .034), (.13, .26, -.28, .020
 
 # ================= veils: three tiers of torn starry curtain
 VEILS = [
-    dict(sp=[(.12, 2.02, -.26), (.44, 2.20, -.42), (.80, 2.50, -.54), (1.18, 2.60, -.60), (1.60, 2.74, -.56), (2.06, 3.14, -.42)],
-         hem=[(.34, 1.58, -.32), (.72, 1.98, -.46), (1.14, 1.78, -.56), (1.60, 2.10, -.58), (2.14, 1.94, -.46), (2.60, 2.60, -.26)], bn=['waR', 'waR', 'wbR', 'wbR', 'wbR', 'wbR'], fold=.13, bow=.04),
+    dict(sp=[(.12, 2.02, -.26), (.44, 2.28, -.42), (.80, 2.64, -.54), (1.22, 2.80, -.60), (1.70, 2.78, -.56), (2.22, 3.00, -.42)],
+         hem=[(.34, 1.50, -.32), (.76, 2.02, -.46), (1.20, 1.66, -.56), (1.72, 1.78, -.58), (2.20, 1.10, -.46), (2.62, 2.40, -.26)], bn=['waR', 'waR', 'wbR', 'wbR', 'wbR', 'wbR'], fold=.14, bow=.05),
     dict(sp=[(.07, 1.50, -.13), (.13, 1.46, -.17), (.20, 1.42, -.20), (.27, 1.38, -.22)],
          hem=[(.08, .74, -.24), (.25, .50, -.36), (.44, .80, -.40), (.62, .88, -.32)], bn=['hips'] * 4, fold=.090, bow=.07)]
 for r_, vl in enumerate(VEILS):
@@ -221,7 +229,7 @@ def hard_paint(k, P, s, N, ed):
     if k == 9:  # wing spar and the crown horns: polished void horn with a violet bloom
         a, m, _ = nebula(P); c = mix(X('#0a0718'), X('#35157c'), a * .7); c = mix(c, X('#d8c4f4'), smooth(.86, 1., s)); st, _ = stars(P, .03, .2, 5, .16); c = mix(c, X('#f0e6ff'), st)
         em = c * (st + smooth(.9, 1., s) * .5)[:, None]
-        cr = (np.linalg.norm(q - HC - V(.42, .50, -.14), axis=1) < .82) & (P[:, 2] > HC[2] - .48) & (P[:, 1] > HC[1] - .06)
+        cr = (np.linalg.norm(q - HC - V(.50, .48, -.14), axis=1) < .96) & (P[:, 2] > HC[2] - .48) & (P[:, 1] > HC[1] - .02)
         hc_ = mix(X('#b7a488'), X('#6a4c88'), smooth(.15, .50, s)); hc_ = mix(hc_, X('#1a0a34'), smooth(.45, .75, s)); hc_ = mix(hc_, X('#d650ff'), smooth(.80, 1., s))
         ridge_ = smooth(.7, 1., np.abs(np.sin(s * 55 + n * 2))) * (s < .3); hc_ = mix(hc_, hc_ * .55, ridge_ * .5)
         c = np.where(cr[:, None], hc_, c); em = np.where(cr[:, None], X('#a63cff') * (smooth(.72, 1., s) * .9)[:, None], em)
@@ -243,9 +251,9 @@ def hard_paint(k, P, s, N, ed):
     if ih.any():   # the mask: theatre paint on ivory
         x, y, z = hd[:, 0], hd[:, 1], hd[:, 2]; rim = Z.copy()
         for c_, R_, sl in K.op: l_ = (q - c_) @ R_ / HH; rim = np.maximum(rim, smooth(1.72, 1.28, np.hypot(l_[:, 0] / sl[0], l_[:, 1] / (sl[1] + .006))) * (l_[:, 2] > -.02) * ih)
-        c = np.where(ih[:, None], mix(X('#dccdb0'), X('#f6efe0'), smooth(.3, .7, n)), c); c = mix(c, X('#6d5296'), smooth(.02, -.14, y) * .6 * ih); fine = cracks(P, .042, 9, .55, .024)[0] * smooth(.40, .60, noise3(P + 5, 9., 2)); c = mix(c, X('#4a3428'), np.maximum(ck * .8, fine * .7) * ih); h = h - fine * .0007 * ih
+        c = np.where(ih[:, None], mix(X('#dccdb0'), X('#f6efe0'), smooth(.3, .7, n)), c); c = mix(c, X('#8a70b0'), smooth(-.06, -.22, y) * .5 * ih); fine = cracks(P, .042, 9, .55, .024)[0] * smooth(.40, .60, noise3(P + 5, 9., 2)); c = mix(c, X('#4a3428'), np.maximum(ck * .6, fine * .45) * ih); h = h - fine * .0007 * ih
         grow = .5 + .5 * np.sin(np.hypot(z - .10, y - .10) * 150 + noise3(P, 20., 3) * 9); c = mix(c, c * V(.80, .70, .60), smooth(.6, 1., grow) * .35 * ih); h = h + grow * .00035 * ih
-        pore = smooth(.66, .76, noise3(P, 110., 2)); c = mix(c, X('#6b5138'), pore * .45 * ih); c = mix(c, X('#8a5a48'), smooth(.55, .8, noise3(P + 11, 6., 3)) * .25 * ih)
+        pore = smooth(.70, .80, noise3(P, 90., 2)); c = mix(c, X('#8a6f50'), pore * .25 * ih); c = mix(c, X('#8a5a48'), smooth(.55, .8, noise3(P + 11, 6., 3)) * .25 * ih)
         mk = Z.copy()
         for a_, b_, w0, w1 in (((.285, -.050), (.262, -.190), .017, .001), ((.235, -.045), (.190, -.125), .009, .001)):
             dd, t = seg2(z, y, a_, b_); mk = np.maximum(mk, smooth(1.15, .85, dd / (w0 + (w1 - w0) * t)) * (x > .06))
@@ -260,7 +268,7 @@ def hard_paint(k, P, s, N, ed):
         sm = sm * ih * (x > .03); c = mix(c, X('#3b2358'), sm * .9); h = h - sm * .002
         c = mix(c, X('#06030c'), rim); c = mix(c, X('#2a0a52'), smooth(.0, .5, mk) * (1 - rim)); c = mix(c, X('#d42ad8'), smooth(.55, 1., mk) * (1 - rim))
         g = np.where(ih, np.clip(smooth(.55, 1., mk) * (1 - rim) * .7, 0, 1), g); h = h - rim * .001 - mk * .0008
-    em = X('#b34cff') * g[:, None] + X('#8a3cff') * (smooth(.80, 1., s) * .22 * (~ih))[:, None] + c * (.16 * ih)[:, None]
+    em = X('#b34cff') * g[:, None] + X('#8a3cff') * (smooth(.80, 1., s) * .22 * (~ih))[:, None] + c * (.26 * ih)[:, None]
     return c, h, np.clip(ro, .1, .8), em
 
 # ---- torn, starry veils with real holes (alpha cut)
@@ -274,8 +282,8 @@ def veil_paint(r, u, t, P):
     hole = (stretch > .76 - .06 * smooth(.55, .95, t)) & (t > .50) & (noise3(P + 8, 7., 2) > .47)
     al = ((t < edge) & ~hole).astype(float)
     base = mix(X('#040209'), X('#160a38'), smooth(.0, .6, t))
-    c = mix(base, X('#2c1178'), a * smooth(.15, .75, t) * .9); c = mix(c, X('#5a1268'), m * a * smooth(.3, .8, t) * .7)
-    to_edge = edge - t; hem = smooth(.014, .004, to_edge); soft = smooth(.22, .0, to_edge)
+    c = mix(base, X('#3a18a0'), np.clip(a + .25, 0, 1) * smooth(.15, .85, t) * .9); c = mix(c, X('#5a1268'), m * a * smooth(.3, .8, t) * .7)
+    to_edge = edge - t; hem = smooth(.022, .006, to_edge); soft = smooth(.22, .0, to_edge)
     c = mix(c, X('#3c1c86'), soft * .55); c = mix(c, X('#8456d8'), hem)
     fold = .5 + .5 * np.sin(u * np.where(r == 0, 4, 3) * 6.283 + (noise3(P, 2.0, 2) - .5) * 5 + t * 2.5)
     c = c * (.55 + 1.0 * fold ** 2)[:, None] + X('#1c0c40') * (smooth(.75, 1., fold) * smooth(.1, .6, t) * .5)[:, None]

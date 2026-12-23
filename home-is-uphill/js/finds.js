@@ -3,6 +3,7 @@ import * as T from '../vendor/three.module.js';
 import { real } from './air.js';
 import { rng } from './world.js';
 import { ITEMS } from './bag.js';
+import { Motes } from './motes.js';
 const KINDS = ['glass', 'feather', 'wood', 'quartz', 'berry', 'mush', 'acorn', 'coin', 'peg'];
 const MIX = [{ glass: 5, wood: 3, feather: 3, berry: 1, coin: 3, peg: 2 }, { feather: 3, wood: 3, mush: 3, berry: 4, acorn: 3, coin: 3, peg: 2 }, { mush: 4, feather: 3, wood: 3, berry: 3, quartz: 1, acorn: 3, coin: 3, peg: 2 }, { quartz: 4, feather: 3, wood: 2, berry: 2, coin: 3, peg: 2 }, { quartz: 5, feather: 1, wood: 1, coin: 2, peg: 2 }];
 // Where everything is today. Only depends on the trail and the number of nights, so it can be tested and saved.
@@ -24,16 +25,16 @@ function shapes() {
 export class Finds {
   constructor(scene, land) {
     this.land = land; this.scene = scene; const S = shapes(); this.mesh = {}; for (const k of KINDS) { const m = real(new T.MeshStandardMaterial({ vertexColors: true, roughness: k === 'glass' || k === 'quartz' ? .12 : k === 'coin' ? .32 : .85, metalness: k === 'coin' ? .55 : 0, side: k === 'feather' || k === 'berry' ? T.DoubleSide : T.FrontSide, emissive: k === 'glass' ? 0x0b2a24 : k === 'quartz' ? 0x1a1a24 : k === 'coin' ? 0x1c1204 : 0 }), { key: 'find' + (k === 'glass' || k === 'quartz' ? 'g' : '') }), o = new T.InstancedMesh(S[k], m, 24); o.castShadow = true; o.frustumCulled = false; o.count = 0; scene.add(o); this.mesh[k] = o; }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(48 * 3), 3)); this.u = { t: { value: 0 }, px: { value: 600 } }; this.dots = new T.Points(g, new T.ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexShader: 'uniform float t, px; varying float a; void main() { vec4 v = modelViewMatrix * vec4(position, 1.); float d = -v.z; a = pow(.5 + .5 * sin(t * 2.1 + position.x * 3.7 + position.z), 6.) * smoothstep(46., 26., d) * smoothstep(1.2, 3., d); gl_PointSize = clamp(px * .3 / d, 9., 34.); gl_Position = projectionMatrix * v; }', fragmentShader: 'varying float a; void main() { vec2 p = gl_PointCoord * 2. - 1.; float r = length(p), s = max(0., 1. - abs(p.x) * abs(p.y) * 26. - r) + .5 * exp(-r * r * 9.) * (1. - r); if (a < .01) discard; gl_FragColor = vec4(vec3(1., .93, .74) * s * a, 1.); }' })); this.dots.frustumCulled = false; scene.add(this.dots); this.list = []; this.last = null;
+    this.motes = new Motes(scene); this.more = null; this.list = []; this.last = null;
   }
   // got: numbers of the things already picked up today
   set(nights, got) { this.list = lay(this.land, nights); this.got = new Set(got); this.last = null; }
-  update(dt, at, px) { this.u.t.value += dt; this.u.px.value = px; if (this.last && Math.hypot(this.last.x - at.x, this.last.z - at.z) < 5) return; this.last = at.clone(); const n = {}, M = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), P = this.dots.geometry.attributes.position; let c = 0; for (const k of KINDS) n[k] = 0; this.list.forEach((f, i) => { if (this.got.has(i) || Math.hypot(f.x - at.x, f.z - at.z) > 85) return; const m = this.mesh[f.kind]; if (n[f.kind] < 24) m.setMatrixAt(n[f.kind]++, M.compose(new T.Vector3(f.x, f.y - .01, f.z), q.setFromAxisAngle(up, f.yaw), new T.Vector3(1.25, 1.25, 1.25))); if (c < 48) P.setXYZ(c++, f.x, f.y + .22, f.z); }); for (const k of KINDS) { this.mesh[k].count = n[k]; this.mesh[k].instanceMatrix.needsUpdate = true; } P.needsUpdate = true; this.dots.geometry.setDrawRange(0, c); }
+  update(dt, at, px) { this.motes.update(dt, px); if (this.last && Math.hypot(this.last.x - at.x, this.last.z - at.z) < 5) return; this.last = at.clone(); const n = {}, M = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), L = []; for (const k of KINDS) n[k] = 0; this.list.forEach((f, i) => { if (this.got.has(i) || Math.hypot(f.x - at.x, f.z - at.z) > 85) return; const m = this.mesh[f.kind]; if (n[f.kind] < 24) m.setMatrixAt(n[f.kind]++, M.compose(new T.Vector3(f.x, f.y - .01, f.z), q.setFromAxisAngle(up, f.yaw), new T.Vector3(1.25, 1.25, 1.25))); L.push({ x: f.x, y: f.y, z: f.z, tint: f.kind, d: Math.hypot(f.x - at.x, f.z - at.z) }); }); if (this.more) for (const q of this.more()) { q.d = Math.hypot(q.x - at.x, q.z - at.z); if (q.d < 85) L.push(q); } this.motes.put(L.sort((a, b) => a.d - b.d)); for (const k of KINDS) { this.mesh[k].count = n[k]; this.mesh[k].instanceMatrix.needsUpdate = true; } }
   // Something new on the ground: an acorn from a squirrel, coins a fox dug up.
   add(kind, x, z, n = 1) { this.list.push({ kind, x, z, y: this.land.at(x, z), yaw: Math.random() * 6, n, trail: -1 }); this.last = null; }
   // What is close enough to pick up?
   near(at, r = 1.5) { const o = []; this.list.forEach((f, i) => { if (!this.got.has(i) && Math.hypot(f.x - at.x, f.z - at.z) < r) o.push(i); }); return o; }
   pick(i) { this.got.add(i); this.last = null; return this.list[i]; }
-  show(on) { for (const k of KINDS) this.mesh[k].visible = on; this.dots.visible = on; }
+  show(on) { for (const k of KINDS) this.mesh[k].visible = on; this.motes.visible = on; }
 }
 export const label = (k, n, all) => '+' + n + ' ' + (n === 1 ? ITEMS[k].one : ITEMS[k].many) + ', ' + all + ' in your bag';

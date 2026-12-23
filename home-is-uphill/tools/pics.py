@@ -346,6 +346,29 @@ def spikes():
             for i in range(n): F.append((2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1))
             o = mesh('s', V, F, l); q = o.modifiers.new('s', 'SOLIDIFY'); q.thickness = .035; box((.18, .16, .05), (w * .5, y, .28 + .52 * .87), BRASS(), (0, .55, 0), .015)
     grp(one, (-.45, 0, .10), (0, 0, .16)); grp(one, (.50, -.10, .10), (0, 0, -.10))
+def skis():
+    w, red, st, le = mat((.40, .20, .075), .34, coat=.55, bump=.35, scale=9, col2=(.27, .12, .04), stretch=(9, 9, .5)), mat((.42, .035, .02), .42, coat=.5, bump=.3, scale=14), STEEL(.35), mat((.13, .06, .03), .7, bump=.8, scale=60)
+    def one(s):
+        def prof(t): return .105 - .022 * math.sin(t * math.pi) - (.10 * max(0, (t - .91) / .09) ** 1.7) - (.03 * max(0, (.04 - t) / .04)), .40 * max(0, (t - .84) / .16) ** 1.7 + .05 * max(0, (.07 - t) / .07) ** 1.5
+        n = 90; V, F = [], []
+        for i in range(n + 1):
+            t = i / n; a, y = prof(t); a = max(.006, a); z = -1.55 + 3.1 * t; h = .03 + .03 * math.exp(-((t - .46) ** 2) / .02)
+            for x, q in [(-a, 0), (-a, h * .6), (-a * .5, h), (a * .5, h), (a, h * .6), (a, 0)]: V.append((x, -(y + q), z))
+        for i in range(n):
+            for j in range(6): p, q = i * 6 + j, i * 6 + (j + 1) % 6; F.append((p, p + 6, q + 6, q))
+        F += [tuple(range(5, -1, -1)), tuple(n * 6 + j for j in range(6))]; o = mesh('ski', V, F, w); o.data.materials.append(red)
+        for k, p in enumerate(o.data.polygons):
+            t = (k // 6) / n
+            if .70 < t < .775 or .795 < t < .812 or t < .10: p.material_index = 1
+        for z in (-.16, .10):
+            def strap(): tube([(-.115, -.01, z), (-.10, -.12, z), (0, -.20, z), (.10, -.12, z), (.115, -.01, z)], .022, le)
+            strap()
+        box((.17, .02, .52), (0, -.075, -.06), le); cyl(.02, .02, .06, (.06, -.17, .10), st, (math.pi / 2, 0, 0))
+    grp(lambda: one(0), (-.17, .04, 0), (0, .16, 0)); grp(lambda: one(1), (.17, -.10, .04), (0, -.15, 0))
+def crank():
+    ir, rd = mat((.09, .09, .095), .42, 1, bump=.7, scale=22, col2=(.17, .085, .04), mix=.62), mat((.44, .045, .025), .45, coat=.4, bump=.3, scale=16)
+    box((.15, .15, .42), (0, -.02, .16), ir, bev=.02); cyl(.13, .13, .16, (0, -.02, 0), ir); box((1.15, .11, .16), (.52, -.02, 0), ir, bev=.04); cyl(.12, .12, .16, (1.08, -.02, 0), ir); lathe([(.001, -.05), (.05, -.05), (.05, -.12), (.10, -.14), (.125, -.32), (.115, -.52), (.09, -.68), (.06, -.72), (.001, -.73)], rd).location = (1.08, -.02, 0)
+    tube([(0, -.02, .30), (-.10, -.1, .42), (-.30, -.14, .40), (-.42, -.12, .24)], .012, mat((.5, .38, .2), .9)); box((.40, .02, .24), (-.52, -.12, .10), mat((.62, .50, .31), .9, bump=.4, scale=40), (0, .35, 0), bev=.004)
 def axe():
     st, w, l = STEEL(.28), WOOD((.30, .17, .075), (.44, .27, .13)), LEATHER()
     def f():
@@ -432,7 +455,7 @@ def shoot(name, el=33, az=-14):
     for l in D.objects:
         if l.type == 'LIGHT': l.location = l.location * k + mid; l.data.size *= k; l.data.energy *= k * k
     o.location = mid + d * 30 * max(1, k); o.rotation_euler = q.to_euler(); c.ortho_scale = s * 1.06; c.clip_end = 1000 * max(1, k); C.scene.render.filepath = f'{OUT}/{name}.png'; bpy.ops.render.render(write_still=True)
-ALL = dict(glass=glass, feather=feather, wood=wood, quartz=quartz, berry=berry, mush=mush, fish=(fish, 8, 0), meat=meat, acorn=acorn, rowan=rowan, coin=(coin, 40), peg=(peg, 42), hide=hide, letter=(letter, 58), bell=(bell, 14), shot=(shot, 20), rod=(rod, 6, 0), bow=(bow, 6, 0), arrow=(arrow, 6, 0), lantern=(lantern, 14), chalk=(chalk, 28), flask=(flask, 14), ribbon=(ribbon, 10, 0), gloves=(gloves, 60), spikes=(spikes, 40), axe=(axe, 8, 0), goatbell=(goatbell, 12), mitts=(mitts, 48), m_fish=(m_fish, 40), m_soup=(m_soup, 44), m_stew=(m_stew, 44), m_jam=(m_jam, 44), m_bread=(m_bread, 34), m_roast=(m_roast, 40))
+ALL = dict(glass=glass, feather=feather, wood=wood, quartz=quartz, berry=berry, mush=mush, fish=(fish, 8, 0), meat=meat, acorn=acorn, rowan=rowan, coin=(coin, 40), peg=(peg, 42), hide=hide, letter=(letter, 58), bell=(bell, 14), shot=(shot, 20), rod=(rod, 6, 0), bow=(bow, 6, 0), arrow=(arrow, 6, 0), lantern=(lantern, 14), chalk=(chalk, 28), flask=(flask, 14), ribbon=(ribbon, 10, 0), gloves=(gloves, 60), spikes=(spikes, 40), axe=(axe, 8, 0), goatbell=(goatbell, 12), mitts=(mitts, 48), skis=(skis, 6, 10), crank=(crank, 30, -20), m_fish=(m_fish, 40), m_soup=(m_soup, 44), m_stew=(m_stew, 44), m_jam=(m_jam, 44), m_bread=(m_bread, 34), m_roast=(m_roast, 40))
 for k, f in ALL.items():
     if ONLY and k not in ONLY: continue
     try: reset(); f, *v = f if isinstance(f, tuple) else (f,); f(); shoot(k, *v); print('ok', k, flush=True)

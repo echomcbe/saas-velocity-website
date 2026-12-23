@@ -4,7 +4,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + 
 const G = 9.81, STEP = 1 / 120, TAU = Math.PI * 2; export { AT };
 export const FLIP = .86, SPIN = .8; // seconds for one turn in the air
 export class Ride {
-  constructor(land) { this.land = land; this.line = new Line(land); this.lanterns = this.line.lanterns; this.o = { s: 0, u: 0, d: 0 }; this.q = { s: 0, u: 0, d: 0 }; this.events = []; this.easy = 0; this.reset(); }
+  constructor(land, line) { this.land = land; this.line = line || new Line(land); this.lanterns = this.line.lanterns; this.o = { s: 0, u: 0, d: 0 }; this.q = { s: 0, u: 0, d: 0 }; this.events = []; this.easy = 0; this.reset(); }
   // Height of the snow under a point. hint keeps the search short.
   h(x, z) { return this.line.y(x, z, this.q, this.s); }
   // How steep it is that way. At a sharp lip the snow behind him counts, not the drop in front.

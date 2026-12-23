@@ -1,9 +1,9 @@
 /* The ski run and the evening in the harbour. */
-#skiword { position: absolute; left: 50%; top: 27%; translate: -50% 0; width: max-content; max-width: calc(100% - 32px); text-align: center; font-family: Hand, "Segoe Print", cursive; font-size: clamp(26px, 4.4vw, 46px); line-height: 1.1; color: #fff6e2; text-shadow: 0 2px 14px rgba(60, 30, 10, .75), 0 0 2px rgba(60, 30, 10, .8); opacity: 0; pointer-events: none; }
-#skiword.on { animation: skiword 1.7s ease-out both; } #skiword.big { font-size: clamp(32px, 5.6vw, 60px); } #skiword.on.big { animation-duration: 2.2s; }
+#skiword, .skiword { position: absolute; left: 50%; top: 27%; translate: -50% 0; width: max-content; max-width: calc(100% - 32px); text-align: center; font-family: Hand, "Segoe Print", cursive; font-size: clamp(26px, 4.4vw, 46px); line-height: 1.1; color: #fff6e2; text-shadow: 0 2px 14px rgba(60, 30, 10, .75), 0 0 2px rgba(60, 30, 10, .8); opacity: 0; pointer-events: none; }
+#skiword.on, .skiword.on { animation: skiword 1.7s ease-out both; } #skiword.big, .skiword.big { font-size: clamp(32px, 5.6vw, 60px); } #skiword.on.big, .skiword.on.big { animation-duration: 2.2s; }
 @keyframes skiword { 0% { opacity: 0; transform: translateY(18px) rotate(-3deg) scale(.8); } 12% { opacity: 1; transform: translateY(0) rotate(-2deg) scale(1.04); } 22% { transform: rotate(-2deg) scale(1); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-22px) rotate(-1deg); } }
-body.held #skiword { visibility: hidden; }
-@media (prefers-reduced-motion: reduce) { #skiword.on { animation-name: skiword2; } @keyframes skiword2 { 0%, 100% { opacity: 0; } 10%, 75% { opacity: 1; } } }
+body.held #skiword, body.held .skiword { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { #skiword.on, .skiword.on { animation-name: skiword2; } @keyframes skiword2 { 0%, 100% { opacity: 0; } 10%, 75% { opacity: 1; } } }
 /* ---- the end: scenes, album, thanks, and what he keeps */
 #skiend { justify-content: flex-end; align-items: center; gap: 14px; text-align: center; } #skiend > * { z-index: 1; }
 #skiline { margin: 0 0 6vh; max-width: 26em; font: 400 clamp(20px, 2.7vw, 30px)/1.35 'Young Serif', Georgia, serif; text-shadow: 0 1px 12px rgba(10, 14, 26, .85), 0 0 3px rgba(10, 14, 26, .6); text-wrap: balance; opacity: 0; transition: opacity .7s; pointer-events: none; } #skiline.on { opacity: 1; }
@@ -23,3 +23,7 @@ body.held #skiword { visibility: hidden; }
 #skikeep .best b { color: var(--lamp); } #skikeep .best { margin: 0; } #skikeep .row { flex-wrap: wrap; } .skifrom { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .skifrom button { padding: 6px 8px; font-size: 15px; min-height: 48px; }
 @media (max-width: 520px) { .skifrom { grid-template-columns: repeat(2, 1fr); } .keepit { grid-template-columns: 72px 1fr; } .keepit canvas { width: 72px; height: 72px; } #skiline { margin-bottom: 84px; padding: 0 6px; } }
 @media (prefers-reduced-motion: reduce) { #skialbum figure { transition-duration: .01s, .4s; } #skithanks.on { animation: none; } }
+/* The skis you carry: fewer buttons while they are on. */
+body.gliding #bowb, body.gliding #swap, body.gliding #auto, body.gliding #runb, body.gliding #wildt { display: none; }
+/* On the goat lift: only what you need. */
+body.lifting #skib, body.lifting #bowb, body.lifting #swap, body.lifting #jumpb, body.lifting #auto, body.lifting #runb, body.lifting #wildt, body.lifting #act2, body.lifting #mark, body.lifting #sip, body.lifting #eat { display: none; }

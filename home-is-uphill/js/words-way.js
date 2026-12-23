@@ -39,8 +39,8 @@ export default {
    done: ['Somebody told me it was lightning. I said lightning doesn\u2019t come in a nice straight row.'] },
   kaja: {
    name: 'Kaja', job: 'ski runner',
-   first: ['You\u2019re climbing up? On foot? On purpose?', 'Kaja. I go up slowly so I can come down properly. Everything else is waiting.'],
-   again: ['Lean forward. When every bone says lean back, lean forward.', 'Snow is just water that\u2019s made up its mind.', 'I fell all the way from the ridge once. Ten out of ten. I\u2019d do it again.'],
+   first: ['You\u2019re climbing up? On foot? On purpose?', 'Kaja. I go up slowly so I can come down properly. Everything else is waiting.', 'Somebody left skis standing in the snow just past High Camp. Take them. A ski that stands still too long turns back into a plank.'],
+   again: ['I put the flags out myself. From the top of the old goat lift, all the way down to Glass Lake. Fourteen pairs. My best is thirty-three seconds, and I had the wind.', 'The goat lift still runs, if you have the handle. It hangs by the door of the last hut. Whoever built that thing was a careful man with too many goats.', 'Lean forward. When every bone says lean back, lean forward.', 'Snow is just water that\u2019s made up its mind.', 'I fell all the way from the ridge once. Ten out of ten. I\u2019d do it again.'],
    ask: 'Ask Kaja about skiing here',
    story: ['My gran carried the post in winter. Six islands, one pair of skis, and a dog who wouldn\u2019t.', 'She said there are two ways to come home. Tired, or grinning.', 'When her knees went, she sat at the top of the run and timed me with the church clock.', 'She isn\u2019t up there now. I still look back to see how I did.'],
    after: 'There are lamps down the far side of this mountain, all the way to the harbour. When you\u2019ve been to the top, don\u2019t you dare walk down.',

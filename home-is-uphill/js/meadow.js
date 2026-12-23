@@ -1,5 +1,6 @@
 // The meadow. Every blade of grass is worked out on the graphics card: where it stands, how it bends in the wind, how the sun shines through it.
 // The ground around you is cut into small squares. Only squares in view are drawn, with fewer and wider blades the further away they are.
+import { frost } from './frost.js';
 import * as T from '../vendor/three.module.js';
 import { AIR, LAND, GRASS, airU, U } from './air.js';
 import { drift, moor } from './bloom.js';
@@ -53,7 +54,7 @@ export class Meadow {
   field(n, c) { const d = new Float32Array(n * n * 4), t = new T.DataTexture(d, n, n, T.RGBAFormat, T.FloatType); t.minFilter = t.magFilter = T.NearestFilter; t.needsUpdate = true; return { n, c, d, t, x: 1e9, z: 1e9 }; }
   // What the ground is like here: how high, how thick the grass, how long, how dry.
   cell(x, z, o, k, near) {
-    const L = this.land, y = L.at(x, z), dx = L.at(x + 1.5, z) - L.at(x - 1.5, z), dz = L.at(x, z + 1.5) - L.at(x, z - 1.5), ny = 3 / Math.hypot(dx, 3, dz), a = vn(x * .021, z * .021), b = vn(x * .13, z * .13), c = vn(x * .7 + 9, z * .7), away = L.path(x, z); let dens = sm(1.05, 2, away + (c - .5) * 1.2 + (b - .5) * .7) * (1 - sm(.24, .42, 1 - ny + (b - .5) * .1)), snow = U.uSnow.value; dens *= sm(2.8, 5.4, y + (b - .5) * 2.4) * (1 - sm(snow - 60, snow - 8, y + (a - .5) * 90 + (c - .5) * 20)); dens *= .62 + .38 * sm(.2, .55, b * .55 + c * .45);
+    const L = this.land, y = L.at(x, z), dx = L.at(x + 1.5, z) - L.at(x - 1.5, z), dz = L.at(x, z + 1.5) - L.at(x, z - 1.5), ny = 3 / Math.hypot(dx, 3, dz), a = vn(x * .021, z * .021), b = vn(x * .13, z * .13), c = vn(x * .7 + 9, z * .7), away = L.path(x, z); let dens = sm(1.05, 2, away + (c - .5) * 1.2 + (b - .5) * .7) * (1 - sm(.24, .42, 1 - ny + (b - .5) * .1)), snow = U.uSnow.value; dens *= sm(2.8, 5.4, y + (b - .5) * 2.4) * (1 - sm(snow - 60, snow - 8, y + frost(x, z) + (a - .5) * 90 + (c - .5) * 20)); dens *= .62 + .38 * sm(.2, .55, b * .55 + c * .45);
     const high = clamp((y - 150) / 170, 0, 1); let len = (.24 + .44 * sm(.3, .7, a * .5 + b * .5) + .1 * c) * (1 - .45 * high), dry = 0; const edge = 1 - sm(1.4, 4, away); const fd = sm(.05, .5, drift(x, z)), md = moor(x, z, y); len *= (1 - Math.max(.55 * edge, .36 * fd)) * (1 - .4 * md); dens *= (1 - .15 * fd) * (1 - .4 * md); if (dens > 0) { let wood = 0; for (const q of this.close(x, z)) { const r = Math.hypot(q.x - x, q.z - z); wood = Math.max(wood, 1 - sm(.6, 4.4, r)); } dens *= 1 - .72 * wood; len *= 1 - .4 * wood; dry += wood * .1; for (const q of near) { const X = x - q.x, Z = z - q.z; if (!q.box) { if (X * X + Z * Z < (q.r + .1) ** 2) dens = 0; } else { const c1 = Math.cos(q.yaw), s1 = Math.sin(q.yaw); if (Math.abs(X * c1 - Z * s1) < q.w / 2 + .15 && Math.abs(X * s1 + Z * c1) < q.d / 2 + .15) dens = 0; } } }
     o[k] = y; o[k + 1] = dens; o[k + 2] = len; o[k + 3] = dry;
   }

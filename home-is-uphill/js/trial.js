@@ -42,7 +42,7 @@ export class Trial {
     for (let i = 0; i < 900; i++) { const a = r() * 6.283, d = .8 + r() * .5, px = w / 2 + Math.cos(a) * w * .5 * d, py = h / 2 + Math.sin(a) * h * .55 * d; x.globalAlpha = r() * .5; x.fillStyle = '#fff'; x.beginPath(); x.arc(px, py, .4 + r() * 1.3, 0, 7); x.fill(); }
   }
   // ---------- when it is too much
-  async perish(why) {
+  async perish(why) { if (this.J.glide && this.J.glide.on) this.J.glide.off(true);
     if (this.out) return; const g = this.g, J = this.J, t = this.trip, w = J.w; this.out = 1; this.why = why; J.still2(); g.tell(''); J.wide(true); g.snd.fx('gasp'); g.snd.fx('breath'); await g.wait(2.7); if (!this.out || g.mode() !== 'walk') { this.back(); return; } await g.veil(true); const d = $('dark'), L = why === 'fall' || why === 'beast' ? FALLEN : W[why === 'cold' ? 'cold' : 'hunger'].gone; d.textContent = this.say('g' + why, L); d.classList.add('on'); await g.wait(3.6); d.classList.remove('on'); await g.wait(.9);
     const lost = wakeUp(t); J.morning(true); t.food = Math.max(t.food, 48); w.warm = 100; t.life = t.feet = 100; this.cs = this.fs = 0; this.back(); const s = J.spots.find(s => s.camp === t.camp && J.burns(s)), at = s && J.reachable(s); if (at) { const f = s.f || g.village.fires.find(f => Math.hypot(f.x - s.x, f.z - s.z) < .5) || s; w.place(s.x + 2.2, s.z, -Math.PI / 2); J.cam.snap(w); J.rest(t.camp, f); } else { t.x = null; J.begin(); }
     J.keep(); await g.wait(.5); g.veil(false); g.tell(at ? this.say('wake', W.wake) : any(W.wake.filter(q => !/fire/i.test(q))), { story: true, s: 7 }); if (Object.keys(lost).length) g.got('Left on the trail: ' + words(lost));

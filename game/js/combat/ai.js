@@ -4,8 +4,9 @@ import * as THREE from 'three';
 import { clamp, angDiff, dampAng } from '../util.js';
 import { kindOf, loadoutFor, movesOf, inside } from './moves.js';
 import { reactionFor } from './reactions.js';
+const hyp = (x, y = 0, z = 0) => Math.sqrt(x * x + y * y + z * z); // Math.hypot is slow and leaves garbage
 
-const V = new THREE.Vector3(), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const V = new THREE.Vector3(), flat = (a, b) => hyp(a.x - b.x, a.z - b.z);
 // gap = pause between turns, chain = chance to follow up at once, dodge / guard = chance to answer an attack it can see, back = chance to step away after its turn, ring = how far out it likes to circle, tired = how long it stands open after its turn
 export const TEMPER = {
   calm: { gap: [0.7, 1.25], chain: 0.26, dodge: 0.12, guard: 0.28, back: 0.3, ring: 1, tired: 1.05 }, curious: { gap: [0.55, 1.1], chain: 0.34, dodge: 0.26, guard: 0.1, back: 0.42, ring: 1.15, tired: 1 }, proud: { gap: [0.6, 1], chain: 0.46, dodge: 0.07, guard: 0.32, back: 0.08, ring: 0.9, tired: 1.1 },

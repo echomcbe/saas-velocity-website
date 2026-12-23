@@ -96,25 +96,29 @@ B('root', None, [0, 0, 0]); B('body1', 'root', cl(.10)); B('body0', 'body1', cl(
 Sx = np.linspace(-.80, .66, 21); bn_ = lambda z: 'head' if z > .58 else 'body0' if z > .27 else 'body1' if z > -.02 else 'body2' if z > -.30 else 'body3'
 for a, e_ in zip(Sx, Sx[1:]): m_ = (a + e_) / 2; b.slab(bn_(m_), cl(a), cl(e_), float(HH(a)), float(HH(e_)), X_, float(HW(m_) / HH(m_)), .05)
 K.nline = K.bline = catmull([cl(z) for z in np.linspace(.6, -.78, 12)], 40); K.nk = [cl(.5)]; K.nb = cl(.2); K.tail = [cl(-.78)] * 2; K.sb = ['body0', 'body1', 'body2', 'body3']
-# ---- head: long clear brow line, large eye, a small mouth that nearly smiles
+# ---- head: long clear brow line, large eye, a long mouth that stands open in the wind of the leap
 e, cc = K._e, K._c; h = K.h; K.nz = .5
 e('head', (0, .004, -.12), (.264, .300, .50), .05); e('head', (0, .085, .040), (.200, .205, .280), .10); e('head', (0, .010, .150), (.205, .205, .290), .08); e('head', (.108, -.052, .070), (.122, .140, .210), .07); e('head', (0, -.018, .320), (.122, .108, .175), .09); e('jaw', (0, -.088, .292), (.104, .056, .236), .055)
-MP = []   # the mouth: from the tip back under the eye, and up at its corner, a grin that knows something
-for t in np.linspace(-.04, 1, 16): a_ = 1.22 * t; MP.append(K.drop(b.arrays(), h(.128 * np.sin(a_), -.044 - .034 * np.sin(PI / 2 * max(t, 0)) ** 2 + .016 * max(t, 0) ** 4, .345 + .175 * np.cos(a_) - .020 * max(t, 0))[None], unit(V(np.sin(a_), -.10, np.cos(a_) + .02)))[0])
+MP = []   # the mouth: from the tip straight back under the eye, along the edge where the pearl meets the blue
+for t in np.linspace(-.04, 1, 16): a_ = 1.50 * t; MP.append(K.drop(b.arrays(), h(.150 * np.sin(a_), -.052 - .012 * np.sin(PI * max(t, 0)) + .012 * max(t, 0) ** 2, .345 + .175 * np.cos(a_) - .135 * max(t, 0) ** 1.6)[None], unit(V(np.sin(a_), -.10, np.cos(a_) + .02)))[0])
 MP = np.array(MP); MT_ = cKDTree(catmull(list(MP), 120)); MN = unit3(MP - h(0, -.05, .25))
+def gash(k):   # the mouth stands a finger open, as in the middle of a leap: a real slit along the line, wide at the tip, gone at its corner
+    T_ = np.gradient(MP, axis=0)
+    for i in range(len(MP)): t = i / (len(MP) - 1); tn = unit(T_[i]); n = unit(MN[i] - tn * (MN[i] @ tn)); b.cut('jaw', MP[i], np.array([.036, max(.0012, k * (1 - t) ** .7), .024 * (1 - .75 * t)]) * H, .006 * H, np.stack([tn, np.cross(n, tn), n], 1))
+gash(.0135)
 b.ell('head', MP[-1] - V(0, -.004, .034) * H - MN[-1] * .012 * H, np.array([.024, .040, .028]) * H, .035 * H)   # the small cushion of the cheek behind the corner
 def eyepaint(x, y):
     """The minute before the sun comes up over the sea: gold on the horizon low in the eye, rose above it, then day, then the last of the night under the lid."""
     S = x.shape; dx, dy = x + .05, y + .03; r = np.hypot(dx, dy) / .97; an = np.arctan2(dy, dx); un = np.stack([np.cos(an), np.sin(an), r * .1], 2).reshape(-1, 3); st = (noise3(un, 9., 3) - .5).reshape(S) + .5 * (noise3(un + 5, 26., 2) - .5).reshape(S)
     C = ramp(['#1f63d8', '#3f9cf0', '#ffe9a0', '#ffc24a', '#ff8a5a', '#e07ab0', '#6a78e8', '#2a3cb0', '#1a2480'], np.clip((dy.ravel() + .92) / 1.62 + .07 * st.ravel(), 0, 1)).reshape(*S, 3) * (1 + .5 * st * smooth(.36, .50, r))[..., None]
-    fr_ = np.maximum(0, np.cos(an - PI)) ** 5; rp_ = r / (1 + .62 * fr_); C = mix(C, hexc('#0a0c2c'), smooth(.365, .325, rp_));   # a fish's pupil, drawn to a point towards where it swims
+    fr_ = np.maximum(0, np.cos(an - PI)) ** 5; rp_ = r / (1 + .62 * fr_); C = mix(C, hexc('#0a0c2c'), smooth(.255, .218, rp_));   # a fish's pupil, drawn to a point towards where it swims
     C = mix(C, hexc('#101650'), smooth(.90, .99, r)); E = C * (.32 * smooth(.2, -.4, dy) * smooth(.36, .46, r) * smooth(.96, .85, r))[..., None]
-    return alive(C, C * .04 + E, x, y, iris=(-.05, -.03, .97), pupil=(.355, .355), calm=.85, glow=.65, top=.46, light=(-.28, .26))
-K.eyeball((.232, .040, .160), (.90, .06, .43), 6, .126, 1.32, [(-1.06, -.14), (-.80, .16), (-.36, .32), (.18, .37), (.68, .28), (1.02, -.02), (.88, -.42), (.46, -.74), (-.12, -.82), (-.62, -.66), (-.94, -.40)], sink=.012, hollow=(1.60, 1.42, .74), lift=.34, rim=(.0080, .0200), paint=eyepaint)
-b.cap('head', h(.095, .150, .300), h(.195, .172, .180), .012 * H, .022 * H, .08 * H); b.cap('head', h(.195, .172, .180), h(.232, .150, -.010), .022 * H, .012 * H, .08 * H)
+    return alive(C, C * .04 + E, x, y, iris=(-.05, -.03, .97), pupil=(.240, .240), calm=.85, glow=.65, top=.46, light=(-.28, .26))
+K.eyeball((.232, .040, .160), (.90, .06, .43), 6, .126, 1.32, [(-1.06, -.14), (-.80, .28), (-.36, .50), (.18, .56), (.68, .44), (1.02, .06), (.88, -.42), (.46, -.74), (-.12, -.82), (-.62, -.66), (-.94, -.40)], sink=.012, hollow=(1.60, 1.42, .74), lift=.34, rim=(.0080, .0130), paint=eyepaint)
+b.cap('head', h(.095, .160, .300), h(.195, .192, .180), .008 * H, .012 * H, .08 * H); b.cap('head', h(.195, .192, .180), h(.232, .166, -.010), .012 * H, .008 * H, .08 * H)
 K.freeze()
 tq = np.linspace(0, 1, 40); MC = catmull(list(MP), 40); mn = unit3(MC - h(0, -.05, .24)); lw = np.clip(1 - tq ** 5, 0, 1) ** .6 * (.80 + .20 * np.cos(tq * 3))   # lips
-og = np.clip(1 - tq, 0, 1) ** .80 * (.86 + .34 * tq); K.hard2(list(MC - mn * (.0010 + .0018 * tq ** 3)[:, None] * H), np.maximum(.0052 * H * og, .0003), 'gape', 'jaw', n=70, seg=8)   # the dark between them
+og = np.clip(1 - tq, 0, 1) ** .80 * (.86 + .34 * tq); K.hard2(list(MC - mn * (.0125 * (1 - tq) ** .7 + .0018 * tq ** 3)[:, None] * H), np.maximum(.0150 * H * (1 - tq) ** .7, .0036 * H * og), 'gape', 'jaw', n=70, seg=10)   # the dark between them
 # ---- fins: long rays that stand out over the hem, a web between them that is hollowed by the wind
 def fin(n, root, dirs, LEN, nrm, bone, pal_, sc=.03, bend=.0, m=18, mirror=True, rays=.0062, bil=.22, out=.045, sweep_=0., sw=None):
     t = along(m); X = np.linspace(-1, 1, 7); swd = V(0, 0, -1.) if sw is None else V(*sw)
@@ -143,10 +147,9 @@ def bodycol(P):
 for i, (y, z, L_, w) in enumerate(((-.05, -.010, .40, .165), (-.01, .035, .34, .150), (.0, .075, .27, .125))): p, n = K.hit(h(0, y, z), X_, .5); K.hug(p, (0, -.12, -1), n, L_ * H, w * H, 'gill', 'head', 'gill', .001 + .004 * i, .016, .012, m=13, nx=9)
 K.lay()
 # ---- wind whiskers
-p0, n = K.hit(MP[-1] + V(-.05, -.050, .012) * H, unit(V(.9, -.1, .2)), .3); [B('veilw1' + q, 'head', p0 * V(m, 1, 1)) for q, m in (('L', -1), ('R', 1))]
-for k_, w_, e_ in ((1., .0062, .10), (.62, .0040, .26), (.38, .0030, .34)):   # not wire but wind: each begins as a fold of skin and is air before it ends
-    P_ = catmull([p0 - n * .010, p0 + V(.030, -.022 - .010 * (1 - k_), -.03), p0 + V(.085, -.050 - .03 * (1 - k_), -.19) , p0 + V(.150, -.040 - .10 * (1 - k_), -.46), p0 + V(.225, .025 - .12 * (1 - k_), -.80), p0 + V(.33, .035 - .10 * (1 - k_), -1.14), p0 + V(.50, .12, -1.44)], 90); P_ = P_[:int(90 * k_)]
-    [AIR.band(P_, a_, np.array([1.1, 1., .80, .50, .12]) * w_, 'veilw1R', e0=e_, e1=e_ + .06, edge=.0, streaks=1., fold=0., arc=.0, ends=(.01, .62), nx=3, m=int(44 * k_) + 8, mirror=True, pal='whisk') for a_ in ((0, 1., .1), (1., 0, .1))]
+p0, n = K.hit(h(.070, -.112, .390), unit(V(.9, -.1, .2)), .3); [B('veilw1' + q, 'head', p0 * V(m, 1, 1)) for q, m in (('L', -1), ('R', 1))]
+P_ = catmull([p0 - n * .012, p0 + V(.030, -.022, -.03), p0 + V(.085, -.050, -.19), p0 + V(.150, -.040, -.46), p0 + V(.225, .025, -.80), p0 + V(.33, .035, -1.14)], 60)[:48]   # one clean line on each side: it begins as a fold of skin and is air before it ends
+K.hard2(list(P_[::3]), np.interp(np.linspace(0, 1, 16), [0, .12, .6, 1], [.0085, .0056, .0036, .0012]), 'whisk', 'veilw1R', n=60, seg=7)
 # ---- the throat: he has slept on clouds for so long that one has stayed
 rt = np.random.default_rng(21); sp = []; fr_ = []
 for i in range(56):
@@ -202,4 +205,6 @@ K.shade = (.76, .82, 1.)
 K.lift = .06; K.pose = dict(body1=[-.52, .0, -.08], body0=[-.06, .05, 0], head=[.26, .16, .05], waR=[0, -.05, .06], waL=[0, -.52, -.30], pfL=[0, -.25, -.15]); K.alive = .05
 from wonder import wonder
 wonder(K, ends=[('sail', .80), ('sail2', .82), ('whisk', .50), AIR.fade], into='mist', flow=['wave', 'whisk'], trace='mist', colors=['#0b1c74', '#2f7af0', '#ffffff'], power=tuple(face(0, .5) + WF * .25), reach=.46)
+from solid import solid
+solid(K)
 K.save(tris=34000)

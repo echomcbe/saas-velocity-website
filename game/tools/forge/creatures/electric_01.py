@@ -366,7 +366,7 @@ def belly(A, N, q, P):  # one big calm window: chest and belly are the inside of
     return smooth(.018, .040, owner(REST, P)[:, 1] - owner(CR_, P)[:, 1]) * smooth(1.10, .96, np.linalg.norm((A - V(0, 1.02, .10)) / V(.44, .44, .44), axis=1)), 0, 0.
 def mist(A, N, q, P):  # the three peaks and the rim of the feet thin out into mist
     pk = np.maximum(smooth(2.52, 2.80, A[:, 1]), smooth(2.36, 2.54, A[:, 1]) * (A[:, 0] > .38)); ft = smooth(.12, .27, np.hypot(A[:, 0] - FT[0], A[:, 2] - FT[2])) * (A[:, 1] < .13) * (A[:, 2] < .10); return np.maximum(pk * (A[:, 2] < -.2), ft) * .92 * (SLC.query(P, workers=-1)[0] > .48), 0, 0.
-wonder(K, sky='storm', window=[belly], colors=['#12123f', '#5f55d0', '#cdbcff'], heart=(0, 1.02, .30), ends=[air.fade, ('halo', -.10, 1.)], into='mist', trace='sparks', power=tuple(float(q_) for q_ in KM + V(0, 0, .08)), reach=.45)
+wonder(K, colors=['#12123f', '#5f55d0', '#cdbcff'], heart=(0, 1.02, .30), ends=[air.fade, ('halo', .1, 2.6)], shed=[('halo', -.10, 1.)], into='mist', trace='sparks', power=tuple(float(q_) for q_ in KM + V(0, 0, .08)), reach=.45)
 def relax(g, V, rounds=10, keep=('head', 'jaw')):
     """Soft changes from bone to bone, so the big shoulder rolls and does not fold. Face and loose parts stay as they are."""
     import wonder as W; from scipy.sparse import coo_matrix, diags; from scipy.sparse.csgraph import connected_components

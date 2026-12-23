@@ -126,6 +126,11 @@ if AGE == 1:
     def flow(P, N): q = P - h(0, -.01, .16); f = unit3(q) + V(0, -.10, 0); w = top_(P)[:, None]; wing = (smooth(.150, .185, P[:, 0]) * smooth(.20, .24, P[:, 1]) * (1 - top_(P)))[:, None]; return (f * w + V(0, -1., -.22) * (1 - w)) * (1 - wing) + (WG[3] - WG[0]) / .2 * wing
     pelt(K, (0, .09, -.30), (.32, .74, .30), keep, flow, lambda P, N: lerp(.022, .046, smooth(.05, .16, np.linalg.norm(P - EO, axis=1))) * (1 - .35 * smooth(.16, .11, P[:, 1])) * (1 - .40 * smooth(.170, .215, P[:, 0])), lambda P, N: lerp(.0078, .0106, smooth(.05, .15, np.linalg.norm(P - EO, axis=1))), lambda P, N: np.where(P[:, 1] > .42, 'head', 'chest'), lambda P, N: np.where(np.random.default_rng(3).random(len(P)) < .45, 'peltb', 'pelt'), lift=lambda P, N: .40 - .22 * smooth(.170, .215, P[:, 0]), width=.095, sag=.10, sway=.34, n0=170000, m=3)
 
+else:   # the last of the chick: grey-violet down that still sticks out between the first feathers on breast and thighs
+    from fairykit import pelt
+    def keep(P, N): return (P[:, 1] > .40) & (P[:, 1] < 1.10) & (P[:, 2] > -.16) & ((N[:, 2] > -.10) | (P[:, 1] < .72)) & (np.linalg.norm(P - WG[0], axis=1) > .06)
+    pelt(K, (0, .38, -.20), (.24, 1.12, .40), keep, lambda P, N: V(0, -1., -.10) + N * 0, lambda P, N: lerp(.050, .066, smooth(.70, .90, P[:, 1])), .0235, lambda P, N: np.where(P[:, 1] < .66, 'baR', 'chest'), lambda P, N: np.where(np.random.default_rng(3).random(len(P)) < .5, 'peltb', 'pelt'), lift=.40, width=.10, sag=.10, sway=.45, n0=90000, m=3)
+
 # ------------------------------------------------------------------ colour
 if AGE == 1: borrow('# ------------------------------------------------------------------ colour', 'def signsdf', ('smooth(.475, .435, A[:, 1]) * (A[:, 0] < .40)', 'smooth(.112, .100, A[:, 1])'))
 else: borrow('# ------------------------------------------------------------------ colour', 'def signsdf', ('smooth(.475, .435, A[:, 1]) * (A[:, 0] < .40)', 'smooth(.345, .315, A[:, 1]) * (A[:, 0] < .30)'), ("mix(hexc('#3a3548'), hexc('#1a1724')", "mix(mix(hexc('#3a3548'), hexc('#3a20a8'), smooth(.17, .08, A[:, 1])[:, None]), hexc('#1a1724')"))

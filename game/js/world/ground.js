@@ -1,10 +1,11 @@
-// Paints the sixteen tileable ground textures (grass, rock, sand, snow, ..) stroke by stroke, so nothing has to be downloaded.
+// Paints the seventeen tileable ground textures (grass, rock, sand, snow, ..) stroke by stroke, so nothing has to be downloaded.
 // Each texel: tone, height, normal x, normal y.
 import * as THREE from 'three';
 import { rng, clamp, smooth, lerp, nextFrame, tileNoise } from '../util.js';
+import { reliefTile, TILE_N } from './relief.js';
 
 export async function paintGround(S, progress) {
-  const NL = 16, k = S / 512, data = new Uint8Array(S * S * 4 * NL), H = new Float32Array(S * S), T = new Float32Array(S * S);
+  const NL = 16, k = S / 512, data = new Uint8Array(S * S * 4 * (NL + 1)), H = new Float32Array(S * S), T = new Float32Array(S * S);
   let r; const wrap = (v) => ((v % S) + S) % S;
   const nz = new Map(), noiseMap = (per, o, oct = 4, g = 0.5) => { const key = per + '|' + o + '|' + oct + '|' + g; if (nz.has(key)) return nz.get(key); const a = new Float32Array(S * S), q = 64; // built coarse to fine from small lattices
     let amp = 1, sum = 0, p = per; for (let c = 0; c < oct; c++) { const L = new Float32Array(p * p); for (let i = 0; i < p * p; i++) L[i] = tileNoise((i % p) + o * 13.1 + 0.5, ((i / p) | 0) + c * 7.7 + 0.5, 251); const st = p / S; for (let j = 0; j < S; j++) { const y = j * st, y0 = y | 0, fy = y - y0, v = fy * fy * (3 - 2 * fy), a0 = (y0 % p) * p, a1 = ((y0 + 1) % p) * p; for (let i = 0; i < S; i++) { const x = i * st, x0 = x | 0, fx = x - x0, u = fx * fx * (3 - 2 * fx), x1 = (x0 + 1) % p; a[j * S + i] += amp * ((L[a0 + x0] * (1 - u) + L[a0 + x1] * u) * (1 - v) + (L[a1 + x0] * (1 - u) + L[a1 + x1] * u) * v); } } sum += amp; amp *= g; p = Math.min(p * 2, S / 2); }
@@ -66,7 +67,9 @@ export async function paintGround(S, progress) {
     for (let j = 0; j < S; j++) { const u = ((j + S - 1) % S) * S, d = ((j + 1) % S) * S; for (let i = 0; i < S; i++) { const q = j * S + i, w = j * S + ((i + S - 1) % S), e = j * S + ((i + 1) % S), h = H[q], dx = (H[w] - H[e]) * str * 9 * k, dy = (H[u + i] - H[d + i]) * str * 9 * k, n = 1 / Math.sqrt(dx * dx + dy * dy + 1), cav = clamp(1 - Math.max(0, (H[w] + H[e] + H[u + i] + H[d + i]) / 4 - h) * 5, 0.4, 1), p = of + q * 4; data[p] = clamp((T[q] + m) * cav) * 255; data[p + 1] = clamp(h) * 255; data[p + 2] = (dx * n * 0.5 + 0.5) * 255; data[p + 3] = (dy * n * 0.5 + 0.5) * 255; } }
     if (nz.size > 12) nz.clear(); if (l % 3 === 2) { progress?.(l / NL); await nextFrame(); }
   }
-  const t = new THREE.DataArrayTexture(data, S, S, NL); Object.assign(t, { format: THREE.RGBAFormat, type: THREE.UnsignedByteType, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, needsUpdate: true }); t.onUpdate = () => { t.source.data.data = null; t.onUpdate = null; };
+  { // 16 the small unrest of the ground (relief.js): the same numbers the feet use
+    const R = reliefTile(), q = TILE_N / S, of = NL * S * S * 4; for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) for (let c = 0; c < 4; c++) { let v = 0; for (let b = 0; b < q; b++) for (let a = 0; a < q; a++) v += R[((j * q + b) * TILE_N + i * q + a) * 4 + c]; data[of + (j * S + i) * 4 + c] = v / (q * q); } }
+  const t = new THREE.DataArrayTexture(data, S, S, NL + 1); Object.assign(t, { format: THREE.RGBAFormat, type: THREE.UnsignedByteType, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, needsUpdate: true }); t.onUpdate = () => { t.source.data.data = null; t.onUpdate = null; };
   return t;
 }
 /** The all-purpose tiling noise: r soft clouds, g finer clouds, b cells, a fine grain. */

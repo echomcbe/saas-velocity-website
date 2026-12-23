@@ -56,7 +56,7 @@ float flow(vec3 r,float t){ float x=r.z*.62+r.x*.41; return nz(vec2(x*.62,r.y*.2
 void main(){ vec3 n=normalize(vN3),v=normalize(vV3); float f=1.-abs(dot(n,v)),t=uBody.w,h=(vW3.y-uBody.y)/uBody.x; float dist=length(vV3);
   float feet=smoothstep(.045,.24,h+.09*(nz(vec2(vR.z*.5+vR.x*.6,t*.03)).r-.5)),near=smoothstep(.06,.30,dist/uBody.x); float n0=flow(vR,t),hd=smoothstep(.13,.24,length(vR-(uE0.xyz+uE1.xyz)*.5)),gr=vS.y*mix(.30,1.,hd); // hd: 0 at the head, there it keeps its shape
   #ifdef SHELL
-  float s=vS.z; float cut=n0-(.40+.30*s)+.10*f; float a=smoothstep(.0,.05,cut)*smoothstep(.42,.85,f)*feet; vec3 c=ink(.30+.40*smoothstep(.10,.0,cut)+.26*s*s); put(c,a*(1.-.62*s)*near*uK2.x*.72*smoothstep(.25,.95,feet)*mix(.35,1.,hd),.02+.10*s);
+  float s=vS.z; float cut=n0-(.40+.30*s)+.10*f; float a=smoothstep(.0,.05,cut)*smoothstep(.42,.85,f)*feet; vec3 c=ink(.30+.40*smoothstep(.10,.0,cut)+.26*s*s); put(c,a*(1.-.62*s)*near*uK2.x*uK2.x*.72*smoothstep(.25,.95,feet)*mix(.35,1.,hd),.02+.10*s);
   #else
   float tear=smoothstep(.70,.93,f)*(.55+.45*gr)*mix(.35,1.,hd);
   #ifdef HASC
@@ -68,7 +68,7 @@ void main(){ vec3 n=normalize(vN3),v=normalize(vV3); float f=1.-abs(dot(n,v)),t=
   #else
   vec2 q=abs(vRN.x)>.55?vR.zy:abs(vRN.y)>.7?vR.xz:vR.xy; float st=smoothstep(.35,.95,dots(q*21.+vec2(3.1,7.7)))*(.60+.40*sin(t*1.7+q.x*40.))*hd*smoothstep(.75,.35,f)*smoothstep(.35,.9,feet);
   float up=clamp(.5+.6*n.y+.15*dot(n,uSunD),0.,1.); float low=smoothstep(.10,-.55,n.y)*(1.-hd); vec3 c=ink(.16+.34*pow(up,2.6)*(.25+.9*vS.x)*(.55+.9*n0)*mix(.62,1.,hd)+.26*pow(f,2.)+.42*low); float rim=smoothstep(.66,.98,f)*(1.-.55*smoothstep(.2,.7,vS.y)); c=mix(c,ink(1.),rim*.60); // the cheek is pale, the brow is dark c+=uB_*st*1.6*(1.-rim);
-  float ey=0.,ha=0.; for(int i=0;i<2;i++){ vec4 E=i==0?uE0:uE1; vec3 d=(vR-E.xyz)/max(E.w,1e-4); d.y=d.y*2.1-.35*abs(d.z); float l=length(d); ey=max(ey,smoothstep(1.,.72,l)); ha=max(ha,exp(-l*l*.32)); }
+  float ey=0.,ha=0.; for(int i=0;i<2;i++){ vec4 E=i==0?uE0:uE1; vec3 d=(vR-E.xyz)/max(E.w,1e-4); d.y=d.y*2.1-.35*abs(d.z); float l=length(d); ey=max(ey,smoothstep(1.,.72,l)); vec3 d0=vR-E.xyz; ha=max(ha,exp(-dot(d0,d0)*900.)); }
   #ifdef HASC
   ey=smoothstep(.55,.85,vS.z); // the file says where the eyes are
   #endif

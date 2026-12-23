@@ -110,6 +110,6 @@ K._pal = palpaint
 # ------------------------------------------------------------ pose: one case up, one stuck half way, one foot lifted, the head tilted under the heavy pincer
 K.pose = dict(chest=[0, 0, 0], head=[-.04, .16, .15], jaw=[.06, 0, 0], tail0=[.03, .04, 0], tail1=[.04, .06, 0], tail2=[.05, .06, 0], tail3=[.06, .06, 0], ecR=[.12, -.30, -.10], ecL=[-.44, -.10, .22], waR=[.02, -.12, 0], waL=[-.20, .0, .10], l0aL=[-.42, .10, 0], l0bL=[.22, 0, 0], l0cL=[.30, 0, 0])
 from wonder import wonder
-wonder(K, colors=['#241a4a', '#c97f6e', '#7df0ff'], ends=[('halo', -.10, 1.)], into='sparks', trace='sparks', heart=(0., .44, -.20), power=tuple(map(float, BC)), reach=.22)
+wonder(K, colors=['#241a4a', '#c97f6e', '#7df0ff'], ends=[('halo', .1, 2.6)], shed=[('halo', -.10, 1.)], into='sparks', trace='sparks', heart=(0., .44, -.20), power=tuple(map(float, BC)), reach=.22)
 from zapkit import firm; firm(K)
 K.save(res=.0048, tris=48000)

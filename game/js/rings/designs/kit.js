@@ -47,6 +47,9 @@ export class Jewel {
   /** parts made in fn turn forever about an axis through a point (local space) */
   spin(axis, speed, piv, fn) { const m = this.stack.at(-1), p = new THREE.Vector3(...piv).applyMatrix4(m), a = new THREE.Vector3(...axis).transformDirection(m), old = this.spinNow; this.spinNow = { a, speed, p }; fn(this); this.spinNow = old; return this; }
 
+  /** parts made in fn move by themselves: 'hover' (to and fro along the axis, amp in ring units), 'sway' (turns to and fro, amp in radians), 'drip' (falls along the axis again and again), 'lid' (shrinks along the axis towards piv and shuts now and then, amp 0..0.95), 'beat' (swells) */
+  move(kind, axis, amp, speed, piv, fn) { const m = this.stack.at(-1), p = new THREE.Vector3(...piv).applyMatrix4(m), k = { hover: 2, sway: 3, drip: 4, lid: 5, beat: 6 }[kind], a = new THREE.Vector3(...axis).transformDirection(m).multiplyScalar(k + clamp(amp * (k === 2 || k === 4 ? m.getMaxScaleOnAxis() : 1), 0, 0.95)), old = this.spinNow; this.spinNow = { a, speed, p }; fn(this); this.spinNow = old; return this; }
+
   // ---- raw surfaces ----
   /** grid of points f(u,v) -> [x,y,z], u and v 0..1. o: substance s, colour c, wrapU, wrapV, uvS [su,sv], uvO, flip */
   grid(nu, nv, f, o = {}) {
@@ -168,7 +171,7 @@ function mesh() { return { p: [], n: [], t: [], c: [], m: [], k: [], a: [], v: [
 function sub(o) { const s = o.s || S.plain; if (o.g === undefined && o.m === undefined && o.rough === undefined && o.clear === undefined && o.e === undefined && o.v === undefined && o.f === undefined && o.p === undefined) return s; return { ...s, g: typeof o.g === 'number' ? o.g : s.g, m: o.m ?? s.m, r: o.rough ?? s.r, w: o.clear ?? s.w, e: o.e ?? s.e, v: o.v ?? s.v, f: o.f ?? s.f, p: o.p ?? s.p }; }
 function paint(G, s, o, u, v, seed, spin, k) {
   let c = o.c ?? s.c; if (typeof c === 'function') c = c(u, v); else if (Array.isArray(c) && typeof c[0] !== 'number') c = ramp(c, u); c = rgb(c); const g = typeof o.g === 'function' ? o.g(u, v) : s.g;
-  G.c.push(clamp(c[0]) * 255, clamp(c[1]) * 255, clamp(c[2]) * 255, 255 * (o.alpha ? o.alpha(u, v) : 1)); G.m.push(s.m * 255, clamp(s.r) * 255, clamp(g) * 255, clamp(s.w) * 255); G.k.push(s.p, s.e, s.veil || (s.p !== 3 && s.p !== 4 && s.p !== 16 && s.p !== 9 && s.p !== 5 && s.p !== 6 && s.p !== 7 && s.p !== 8 && s.p !== 10 && s.p !== 12 && s.p !== 17) ? seed : s.v, k ?? s.f);
+  G.c.push(clamp(c[0]) * 255, clamp(c[1]) * 255, clamp(c[2]) * 255, 255 * (o.alpha ? o.alpha(u, v) : 1)); G.m.push(s.m * 255, clamp(s.r) * 255, clamp(g) * 255, clamp(s.w) * 255); G.k.push(s.p, s.e, (s.veil ? s.p < 7 : s.p < 18) && (s.veil || s.p !== 3 && s.p !== 4 && s.p !== 16 && s.p !== 9 && s.p !== 5 && s.p !== 6 && s.p !== 7 && s.p !== 8 && s.p !== 10 && s.p !== 12 && s.p !== 17) ? seed : s.v, k ?? s.f);
   if (spin) { if (!G.spin) { G.spin = true; for (let i = G.a.length / 4; i < G.c.length / 4 - 1; i++) { G.a.push(0, 0, 0, 0); G.v.push(0, 0, 0); } } G.a.push(spin.a.x, spin.a.y, spin.a.z, spin.speed); G.v.push(spin.p.x, spin.p.y, spin.p.z); } else if (G.spin) { G.a.push(0, 0, 0, 0); G.v.push(0, 0, 0); }
 }
 // smooth normals for a grid, joined across seams and at poles

@@ -70,7 +70,7 @@ class Wall(Beast):
         _, i4, e4 = cracks(A, .017, 41, .25); po = smooth(.60, .40, 1 - np.clip(e4, 0, 1)) * (i4 > .62) * smooth(.05, .11, dt); sc = smooth(.80, .88, noise3(q @ rot(0, 0, 35) * V(16., 130., 16.), 1., 2)); cb = cb * (1 - .42 * gr - .50 * po)[:, None]; cb = mix(cb, X('#fff4da'), sc * .45); ed_ = np.exp(-((dy_ := (P[:, 1] - s.my(P)) / s.H) - .016) ** 2 / .012 ** 2); cb = mix(cb, X('#ffeccb'), ed_ * .35 * (np.abs(st_) > .08)); nk_ = dn < 1.5
         c = mix(c, np.where(nk_[:, None], cb * lerp(.25, 1., smooth(.7, 1.3, dn))[:, None], cb), bk * smooth(.004, .010, np.abs(dy_))); h = h * (1 - .8 * bk) + bk * (-.0030 * gr - .0026 * po + .0012 * st_ - .0016 * sc); r = lerp(r, .58 + .25 * gr, bk); c = c * (1 - .45 * np.exp(-((bk - .5) / .28) ** 2))[:, None]
         c, h, r, e = ek.lichen(c, h, r, e, A, LICH, ['#4a6b4c', '#98ad74', '#e6dfa0']); c, h, r, e = ek.seat(c, h, r, e, A, N, SEAT, .036, dark='#1c0d26', cols=['#28482c', '#567f3c', '#9cbd57', '#d8e08c'], mortar='#c99a86'); return c, h, r, e
-def ramp3(y): return mix(mix(X('#5c3f70'), X('#ae5f72'), smooth(.02, .58, y)), mix(X('#cf8a72'), X('#e8bd8c'), smooth(1.0, 1.4, y)), smooth(.55, 1.05, y))
+def ramp3(y): return mix(mix(X('#6a4378'), X('#c0607a'), smooth(.02, .58, y)), mix(X('#e29076'), X('#f8c68e'), smooth(1.0, 1.4, y)), smooth(.55, 1.05, y))
 def stonepaint(P, N, c, R, h, id, tone=0., hue=None, lit=1., y0=None, ax=2):
     """Colour runs up the wall like an evening. Faces that look inwards catch the light of the core."""
     q = (P - c) @ R; t = np.clip(.5 - q[:, ax] / (2 * h[ax]), 0, 1); w = noise3(P, 5., 3) - .5; g = noise3(P, 26., 2) - .5; yy = (P[:, 1] if y0 is None else y0 + q[:, 1]) + .16 * (id - .5) + .10 * w; b = ramp3(yy) if hue is None else mix(X(hue[0]), X(hue[1]), smooth(-h[1], h[1], q[:, 1] + .03 * w)); u5 = (id * 7.31) % 1; b = mix(b, X('#8a7a92') if u5 < .5 else X('#c9a27c'), .34 * smooth(.62, .95, abs(2 * u5 - 1)) * np.ones(len(P))); q7 = q / V(*h).min(); bed = np.sin((q[:, 1] + .35 * q[:, 0] * (id - .5)) * 6.283 / .030 + 9 * noise3(P, 9., 2) + 40 * id); g3 = noise3(P + 5, 60., 2) - .5; cl_ = noise3(P * V(1, 1, 1) + 19 * id, 13., 2) - .5; b = b * (1 + tone + .30 * (id - .5) + .26 * w + .42 * g + .34 * g3 + .30 * cl_ + .10 * bed * (id > .35))[:, None]
@@ -79,7 +79,7 @@ def stonepaint(P, N, c, R, h, id, tone=0., hue=None, lit=1., y0=None, ax=2):
 def panepaint(P, N, c, R, h, dim=1.):
     """dim 1: a window with a lamp behind it, 0: an open gate, 2: a window in the lost wall, 3: the furnace in the tail."""
     q = (P - c) @ R; v = q[:, 1] / h[1]; u = q[:, 0] / h[0]; ca, cb = [('#d8640f', '#ffe9a6'), ('#d8640f', '#ffe9a6'), ('#5fb4cc', '#effffa'), ('#0d4a56', '#9ff5e6')][int(dim)]; b = mix(X(ca), X(cb), np.exp(-(u / .8) ** 2 - ((v + .25) / .8) ** 2)); b = b * (1 if dim > .5 else .72); bar = np.maximum(smooth(.15, .09, np.abs(u)), smooth(.11, .06, np.abs(v + .1))) * (dim == 1); b = mix(b, X('#4a2a50'), bar); return b, 0 * v, np.full(len(P), .4), b * ((1 - bar) * (.55, 1., .5, .75)[int(dim)])[:, None]
-K = Wall('earth_02'); b = K.b; B = b.bone; K.shade = (.56, .46, .66); K.alive = .5; SAF = ('#a86048', '#e0ab66')
+K = Wall('earth_02'); b = K.b; B = b.bone; K.shade = (.56, .46, .66); K.alive = .5; SAF = ('#c6673c', '#f3b752')
 EYES['guard'] = [(-1.02, -.14), (-.66, .20), (-.06, .30), (.56, .25), (1.02, .0), (.84, -.42), (.34, -.74), (-.26, -.76), (-.80, -.46)]
 # ================================================================ body: a low broad core on four short columns
 H = K.H = 1.22; K.S, K.L, K.G, K.leg = 1.0, .9, .3, .5; K.hc = V(0, .74, 1.50); h = K.h; hq = lambda P: (abx(P) - K.hc) / H; N = [V(0, .66, .84), V(0, .69, 1.10)]; K.nk = N; K.nb = N[0]; NT = 5
@@ -213,11 +213,11 @@ NST = 13; ST0, ST1 = SG0 + .30, KEEP[1][0] - KEEP[1][1] + .02
 for i in range(NST):      # the stair up the outside of the wall
     t = i / (NST - 1); a = at(lerp(ST0, ST1, t)); o = oval(a, .100); Rm = frame(a, .16); K.block(o + V(0, lerp(.500, 1.070, t) + LIFT(o[2]), 0), Rm, ((ST1 - ST0) / NST * .60, .020, .060), zbone(o[2]), hue=('#c8643e', '#ffcf7a'), lit=.25, jit=.02)
 # ================================================================ cuffs of stone round the legs, a sleeve of stone round the tail
-for bone, J, y, r in (('fbR', lerp(F_[1], F_[2], .52), .250, .205), ('bbR', lerp(R_[1], R_[2], .52), .265, .220)):
+for bone, J0, J1, y, r in (('fbR', F_[1], F_[2], .250, .205), ('bbR', R_[1], R_[2], .265, .220)):
     for j in range(24):
-        t = (j % 12 + .5 * (j // 12)) / 12 * 6.283; d = V(np.sin(t), 0, np.cos(t)); 
-        if d[0] < -.62: continue
-        K.block(V(J[0], y + (-.041, .041)[j // 12], J[2]) + d * r * (1., 1.03)[j // 12], np.stack([np.cross(V(0, 1, 0), d), V(0, 1, 0), d], 1), (r * np.tan(np.pi / 12) * .90, .035, .034), bone, True, tap=.03, jit=.03, tone=.06)
+        t = (j % 12 + .5 * (j // 12) + rng.uniform(-.10, .10)) / 12 * 6.283; d = V(np.sin(t), 0, np.cos(t)); yy = y + (-.040, .040)[j // 12] + rng.uniform(-.005, .005); c0 = lerp(J0, J1, np.clip((J0[1] - yy) / (J0[1] - J1[1]), 0, 1)) * V(1, 0, 1) + V(0, yy, 0)
+        if d[0] < -.62 or j in (4, 17): continue
+        p, n = K.hit(c0, d, .5); rr = np.linalg.norm(p - c0); K.block(p + d * .008, np.stack([np.cross(V(0, 1, 0), d), V(0, 1, 0), d], 1), ((rr + .02) * np.tan(np.pi / 12) * rng.uniform(.82, .96), .034 * rng.uniform(.86, 1.05), .034), bone, True, tap=.03, jit=.06, tone=.06)
 for i in range(NT):
     c = lerp(T[i], T[i + 1], .5); L_ = np.linalg.norm(T[i + 1] - T[i]); r = (TR[i] + TR[i + 1]) / 2 + .058; k = 7
     for j in range(k): t = (j + .5 * 0) / k * 6.283; d = V(np.sin(t), np.cos(t), 0); mid = j == 0; (np.sin(t) >= -1e-6) and K.block(c + d * r * V(1, .92, 1), np.stack([np.cross(V(0, 0, -1), d), V(0, 0, -1), d], 1), (r * np.tan(np.pi / k) * .90, L_ * .40, .036), f'tail{i}', not mid, tap=-.05, jit=.03, hue=(('#b0567c', '#f0a07c') if (i + j) % 2 else ('#c8643e', '#ffbe52')) if j < 2 else ('#5c3b70', '#c8627a'))
@@ -253,14 +253,14 @@ WP = catmull(np.array([(.55, 0, -2.10), (-.55, 0, -2.35), (-1.45, 0, -2.05), (-2
 def gp(s_): i = [np.interp(s_, WL, WP[:, k]) for k in range(3)]; j = [np.interp(s_ + .02, WL, WP[:, k]) for k in range(3)]; t = unit(V(*j) - V(*i)); return V(*i), t
 GT = np.linspace(.04, .96, 5) * TOTAL; UP = V(0, 1, 0)
 def sunk(c, rows): return int(round(rows * (1 - smooth(-.55, -1.75, c[0]))))      # right behind it the wall still stands deep in the ground (so nobody who walks behind it loses sight of it), further on it has risen
-def lost(f, y): return rng.random() < .52 * smooth(.25, 1.05, f) * (.55 + .7 * (1 - y))      # what is still remembered: the tops longest
+def lost(f, y): return rng.random() + 9 * (y < .30) < .52 * smooth(.25, 1.05, f) * (.55 + .7 * (1 - y))      # what is still remembered: the tops longest
 for i, s0 in enumerate(GT):
     f = s0 / TOTAL; c, t = gp(s0); B(f'veil{i}', 'root', c); r = .235 * lerp(1., .84, f); top = lerp(1.66, 1.50, f); ny = 7; fd = lerp(1., .6, f); th0 = np.arctan2(.59 * 1, .81); kk = 8; sq = lerp(1., .80, f); S = sunk(c, 4) * top / ny
     for l in range(ny + 2):
         cr, me = l == ny, l == ny + 1; y = (l + .5) / ny * top if l < ny else top + (.045 if cr else .150); rr = r * (1.24 if l >= ny else 1.)
         for j in range(kk):
             if me and j % 2: continue
-            a = (j + .5 * (l % 2 if l < ny else 0)) / kk * 6.283; d = V(np.sin(a), 0, np.cos(a)); y - S > 0 and (me or cr or not lost(f, l / ny)) and K.block(c + d * (rr - .03) + V(0, y - S, 0), np.stack([np.cross(UP, d), UP, d], 1), V(rr * np.tan(np.pi / kk) * .93 * sq, (top / ny / 2 - .008) * sq if l < ny else .036 if cr else .062, .036), f'veil{i}', False, paint=ghost, fade=fd, jit=.09, bulge=.02, ch=.15, chip=.26)
+            a = (j + .5 * (l % 2 if l < ny else 0)) / kk * 6.283; d = V(np.sin(a), 0, np.cos(a)); y - S > 0 and (me or cr or not lost(f, l / ny - S / top)) and K.block(c + d * (rr - .03) + V(0, y - S, 0), np.stack([np.cross(UP, d), UP, d], 1), V(rr * np.tan(np.pi / kk) * .93 * sq, (top / ny / 2 - .008) * sq if l < ny else .036 if cr else .062, .036), f'veil{i}', False, paint=ghost, fade=fd, jit=.09, bulge=.02, ch=.15, chip=.26)
     for q in (-.62, .62): d = V(np.sin(th0 + q), 0, np.cos(th0 + q)); pane(c + d * (r * 1.02) + UP * (top * .80 - S), np.stack([np.cross(UP, d), UP, d], 1), .034, .075, f'veil{i}', False, dim=2.)
     if i < len(GT) - 1:
         s1 = GT[i + 1]; n = int(round((s1 - s0 - 2 * r) / .200))
@@ -268,7 +268,7 @@ for i, s0 in enumerate(GT):
             sm = s0 + r + (k + .5) / n * (s1 - s0 - 2 * r); f2 = sm / TOTAL; p, t = gp(sm); o = np.cross(t, UP); hh = lerp(1.14, 1.02, f2); w = (s1 - s0 - 2 * r) / n; sq = lerp(1., .80, f2); S = sunk(p, 3) * hh / 5
             for l in range(6):
                 if l == 5 and k % 2: continue
-                (l + .5) / 5 * hh > S and (l >= 4 or not lost(f2, l / 5)) and K.block(p + V(0, (l + .5) / 5 * hh - S, 0) + t * (.25 * w * (1 if l % 2 else -1)), np.stack([t, UP, o], 1), V((w / 2 - .008) * sq, (hh / 10 - .008) * sq, .042), f'veil{i}', False, paint=ghost, fade=lerp(1., .6, f2), jit=.09, bulge=.02, ch=.15, chip=.26)
+                (l + .5) / 5 * hh > S and (l >= 4 or not lost(f2, l / 5 - S / hh)) and K.block(p + V(0, (l + .5) / 5 * hh - S, 0) + t * (.25 * w * (1 if l % 2 else -1)), np.stack([t, UP, o], 1), V((w / 2 - .008) * sq, (hh / 10 - .008) * sq, .042), f'veil{i}', False, paint=ghost, fade=lerp(1., .6, f2), jit=.09, bulge=.02, ch=.15, chip=.26)
 # ================================================================ grass and small ferns have taken root on top of the wall
 if not os.environ.get('HEAD'):
     gt = np.random.default_rng(77)

@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import { clamp, angDiff } from '../util.js';
 import { TUNE } from './moves.js';
+const hyp = (x, y = 0, z = 0) => Math.sqrt(x * x + y * y + z * z); // Math.hypot is slow and leaves garbage
 
-const V = new THREE.Vector3(), W = new THREE.Vector3(), U = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), T0 = (b) => !!b.fight?.ride;
+const V = new THREE.Vector3(), W = new THREE.Vector3(), U = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), flat = (a, b) => hyp(a.x - b.x, a.z - b.z), T0 = (b) => !!b.fight?.ride;
 
 export const Parts = {
   add(t) { this.things.push(t); return t; },
@@ -11,7 +12,7 @@ export const Parts = {
   zone(team, d) { d.team = team || 'wild'; this.danger.push(d); return d; },
   aimAt(a, target, out) { if (target) return this.chest(target, out); const P = a.fight?.hands?.pad; if (P) { const c = Math.cos(P.pitch); return out.copy(this.source(a, U)).add(V.set(Math.sin(P.aim) * c * 25, Math.sin(P.pitch) * 25, Math.cos(P.aim) * c * 25)); } return out.set(a.pos.x + Math.sin(a.yaw) * 20, a.pos.y + 1, a.pos.z + Math.cos(a.yaw) * 20); },
   shoot(A, o) {
-    const a = A.actor, from = o.from ? o.from.clone() : A.basic ? this.mouth(a, new THREE.Vector3()) : this.source(a, new THREE.Vector3()), d = this.aimAt(a, A.target, new THREE.Vector3()).sub(from); if (A.wild) { const h = Math.hypot(d.x, d.z) || 1; d.x = A.dir.x * h; d.z = A.dir.z * h; } d.normalize(); if (o.spread) d.applyAxisAngle(UP, o.spread);
+    const a = A.actor, from = o.from ? o.from.clone() : A.basic ? this.mouth(a, new THREE.Vector3()) : this.source(a, new THREE.Vector3()), d = this.aimAt(a, A.target, new THREE.Vector3()).sub(from); if (A.wild) { const h = hyp(d.x, d.z) || 1; d.x = A.dir.x * h; d.z = A.dir.z * h; } d.normalize(); if (o.spread) d.applyAxisAngle(UP, o.spread);
     const P = { team: a.team || 'wild', actor: a, target: A.target, cls: A.cls, pos: from, vel: d.clone().multiplyScalar(o.speed * (1 + A.f.m.shotSpeed)), speed: o.speed * (1 + A.f.m.shotSpeed), r: o.r, home: (o.home || 0) * (1 + A.f.m.homing), life: o.life || (A.move.range || 24) * 1.35 / o.speed, power: o.power * (A.k || 1), stag: (o.stag ?? A.K.stag) * (A.big && !A.finisher ? 1.4 : 1), kb: o.kb ?? A.K.kb, light: o.light, basic: A.basic, heavy: o.heavy ?? (A.big || !!A.K.heavy), hits: new Set(), pierce: (o.pierce ?? (A.big && !o.light ? 1 : 0)) + (o.light ? 0 : A.f.m.pierce), kind: A.move.kind, name: A.move.name, t: 0, wait: o.wait || 0, cb: this, dir: d };
     P.vis = this.flyLook(P, A.big && !o.light ? { ...o, size: (o.size || 1) * 1.5 } : o); P.update = flyStep; P.stop = flyStop; return this.add(P);
   },
@@ -48,7 +49,7 @@ export const Parts = {
   /** Ran into something solid. */
   bonk(a) { this.g.fx?.burst?.(this.mouth(a, W), { cls: 'earth', size: 1.4, power: 1 }); this.sound('bonk', a); this.shake(0.4, 0.25); const T = a.fight; if (T.r.tell) { this.pressure(a, 32); if (T.stagT <= 0) this.play(a, 'stagger', { time: 1 }); } },
   /** Pulls everyone near towards the actor. */
-  drag(A, r, d) { const a = A.actor; for (const b of this.foes(a, r, [])) { if (b.fight.r.vast || b.fight.r.fixed || this.girth(b) > A.radius * 1.9 || T0(b)) continue; const x = a.pos.x - b.pos.x, z = a.pos.z - b.pos.z, l = Math.hypot(x, z), m = this.ext(a, x, z) + this.ext(b, x, z) + 0.3; if (l > m) this.shove(b, x / l * Math.min(d, l - m), z / l * Math.min(d, l - m)); } },
+  drag(A, r, d) { const a = A.actor; for (const b of this.foes(a, r, [])) { if (b.fight.r.vast || b.fight.r.fixed || this.girth(b) > A.radius * 1.9 || T0(b)) continue; const x = a.pos.x - b.pos.x, z = a.pos.z - b.pos.z, l = hyp(x, z), m = this.ext(a, x, z) + this.ext(b, x, z) + 0.3; if (l > m) this.shove(b, x / l * Math.min(d, l - m), z / l * Math.min(d, l - m)); } },
 };
 
 function flyStep(dt) {

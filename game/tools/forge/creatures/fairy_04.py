@@ -8,7 +8,7 @@ from plans import *
 import kit as kit_, hero as hero_
 from PIL import Image
 from eyes import alive
-from fairykit import borrow, pelt
+from fairykit import borrow, pelt, gleam
 TAU = 2 * np.pi; D = np.radians; G_ = globals()
 class Singer(Beast):
     def _eyes(s, iris, one, S=512): q = super()._eyes(iris, one, S); q['rough'] = .85; q['v'] = q['v'] + q['n'] * .0008; return q
@@ -34,7 +34,7 @@ K.my = lambda P: np.full(len(P), -9.); K.look('wren', at=EA, look=EL, size=.0460
 def song_eye(x, y, shape, **k):
     """Night blue above, a morning sky at the foot, and in it faint rings, as if the last note still swung there."""
     n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(n); r = np.hypot(x / .92, y / .92); low = np.clip(.48 - .60 * y + .08 * x, 0, 1); c = ramp(['#0c0c34', '#1c1a5e', '#3b33a0', '#5f74dc', '#8fd0ff', '#ffe2f2'], low.ravel()).reshape(*n, 3); g = smooth(.55, .95, np.cos((np.hypot(x, y + .22) - .1) * 30)) * smooth(.25, .75, low); c = mix(c, hexc('#e4f6ff'), .22 * g); e = c * (.05 + .34 * low ** 2)[..., None]
-    p = smooth(1.22, .74, np.hypot(x / .40, (y - .02) / .46)); c = mix(c, hexc('#070722'), .90 * p); e = e * (1 - .9 * p)[..., None]; inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(hexc('#10123a'), c.shape), c, inn); e = e * inn[..., None]; up = .024 + .020 * smooth(.0, .5, y); c, e = alive(c, e, x, y, iris=(.0, .0, .98), pupil=(.40, .46), calm=1, edge=.06); return np.dstack([c, smooth(.012, -.012, d - up)]), e
+    p = smooth(1.22, .74, np.hypot(x / .40, (y - .02) / .46)); c = mix(c, hexc('#070722'), .90 * p); e = e * (1 - .9 * p)[..., None]; inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(hexc('#10123a'), c.shape), c, inn); e = e * inn[..., None]; up = .024 + .020 * smooth(.0, .5, y); c, e = gleam(*alive(c, e, x, y, iris=(.0, .0, .98), pupil=(.40, .46), calm=1, edge=.06, glint=0), x, y, k=.72); return np.dstack([c, smooth(.012, -.012, d - up)]), e
 hero_.eye_paint = song_eye; WR = V(.128, .486, .040); K.pair('wa', 'chest', WR); b.ell('waR', WR + V(.014, -.040, -.050), [.030, .070, .100], .04, rot(-24)); K.freeze()
 # ================================================================ thin things: petals and feathers cut out sharp, sound as soft light
 SHEETS = []; SZ = dict(petalm=2048, glow=1024); BL = ('glow',); CAM = V(.56, .10, .82)
@@ -60,7 +60,7 @@ def zone(P):
     """1 body, 2 head, 3 leg; place on the leg."""
     A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; q = (P - K.hc) / H; dl, j = LL.query(A); hd = np.linalg.norm(q / V(1.04, 1., 1.), axis=1) < .205; return np.where((dl < .050) & (j > 14), 3, np.where(hd, 2, 1)), j
 def tint(P):
-    z, j = zone(P); q = (P - K.hc) / H; A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; w = .018 * (noise3(P, 24., 2) - .5); bd = BAND.query(A)[0] / H + w; hd = np.where(bd < .030, 'nv', np.where((q[:, 1] < -.055 + w) & (q[:, 2] > -.05), 'nv', 'az'))
+    z, j = zone(P); q = (P - K.hc) / H; A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; w = .018 * (noise3(P, 24., 2) - .5); bd = BAND.query(A)[0] / H + w; hd = np.where((bd < .030) | (np.linalg.norm(q - V(0, -.012, .138), axis=1) < .062), 'nv', np.where((q[:, 1] < -.055 + w) & (q[:, 2] > -.05), 'nv', 'az'))
     f = P[:, 2] + .55 * (P[:, 1] - .42) - .9 * np.abs(P[:, 0]) * 0 + w; ty = P[:, 1] + .20 * P[:, 2] + .085 * (noise3(P, 85., 1) - .5); f = f + .040 * (noise3(P + 3.1, 85., 1) - .5); bo = np.where((ty > .585 + w) & (f > .04), 'nv', np.where(f > .035, 'wh', np.where(f > -.020, 'ls', np.where(P[:, 1] > .48, 'vi', 'cb')))); return np.where(z == 2, hd, np.where(z == 3, np.where(j < 26, 'ls', 'nv'), bo))
 def coatof():
     HT = h(0, -.010, .170); ht = lambda P: np.linalg.norm(P - HT, axis=1) / H; z_ = lambda P: zone(P)[0]
@@ -86,13 +86,14 @@ POSE = dict(chest=[D(-9), D(-2), 0], head=[D(-6), D(-24), D(-3)], jaw=[D(15), 0,
 def posed(p): Rx = lambda k: rot(*np.degrees(POSE[k])); hp = h(0, -.10, -.05); return TC + Rx('chest') @ (hp - TC + Rx('head') @ (p - hp))
 def song_line(p): q = posed(p); return catmull([q, q + V(-.150, .030, .120), V(-.420, q[1] + .02, q[2] - .10), V(-.560, .660, .060), V(-.560, .560, -.140)], 60)
 BD = unit(V(0, .02, 1)); BT = h(0, -.012, .312); B('note', 'head', BT + BD * .10); R_ = align(BD)
-for k, (z, r) in enumerate(((.030, .050), (.085, .092), (.150, .142))): disc('wave', BT + BD * z, BD, r, [('note', np.ones(1))], k=3, seg=20)
+BO = unit(BD * .62 + CAM * V(.9, 0, .5))
+for k, (z, r) in enumerate(((.085, .078), (.160, .132))): disc('wave', BT + BD * z, BO, r, [('note', np.ones(1))], k=3, seg=20)
 for i in range(7): g = i / 7 * TAU + .22; e = R_[:, 0] * np.cos(g) + R_[:, 2] * np.sin(g); c = BT + BD * .100; quill(('notea', 'noteb', 'notec')[i % 3], [c + e * .066, c + e * .098 + BD * .010, c + e * .134 + BD * .030], BD - e * .3, .021, 'note', cup=.3, m=6, q=3)
 PT = song_line(BT + BD * .15); PTT = unit3(np.gradient(PT, axis=0)); NO = 8
 for i in range(NO):      # orb0..: the game lets them circle round her
     u = (i + .4) / NO; j = int(u * 59); p = PT[j] + rg.normal(0, .018, 3); s_ = lerp(.050, .150, u); d = unit(PTT[j] + rg.normal(0, .25, 3)); n_ = unit(CAM + rg.normal(0, .35, 3)); B(f'orb{i}', 'root', p); quill(('notec', 'notea', 'noteb')[i % 3], [p - d * s_ * .5, p + n_ * s_ * .10, p + d * s_ * .5], n_, s_ * .26, f'orb{i}', cup=.35, m=7, q=5, twist=rg.uniform(-.5, .5))
 X_ = np.tile(np.linspace(-1, 1, 3)[None], (60, 1)); U_ = np.tile(np.linspace(0, 1, 60)[:, None], (1, 3)); Nn = unit3(CAM - PTT * (PTT @ CAM)[:, None]); Sd = np.cross(PTT, Nn); sheet('stream', PT[:, None] + Sd[:, None] * (np.linspace(.030, .085, 60)[:, None] * X_)[..., None], np.tile(Nn[:, None], (1, 3, 1)), U_, X_ * .5 + .5, [('root', np.ones_like(U_))])
-sprite(BT - BD * .03, .060, 'note', 'light'); [sprite(PT[int(j)] + rg.normal(0, .04, 3), r, 'root') for j, r in ((10, .014), (22, .020), (33, .015), (46, .024))]
+sprite(BT + BD * .050, .040, 'note', 'light'); [sprite(PT[int(j)] + rg.normal(0, .04, 3), r, 'root') for j, r in ((10, .014), (22, .020), (33, .015), (46, .024))]
 # ================================================================ painting
 def paint():
     M = {m: (np.zeros((z, z, 4)), np.zeros((z, z, 3))) for m, z in SZ.items()}
@@ -113,7 +114,7 @@ def paint():
 borrow(G_, 'fairy_03', 'extra', change={'extra': [("('leafm', 'wingm', 'glow')", "('petalm', 'glow')")]}); K.extra = [extra]; _wg = kit_.write_glb; borrow(G_, 'fairy_03', 'write_glb'); kit_.write_glb = write_glb
 # ================================================================ the coat under the feathers
 def m_tint(A, N, q, P): z = tint(P); ks = list(COL); c = np.array([hexc(COL[k]) for k in ks]); return np.ones(len(A)), c[np.array([ks.index(k) for k in z])], .05
-def m_legs(A, N, q, P): d, j = LL.query(A); s_ = np.abs((A[:, 1] * 150) % 1 - .5) * 2; return (d < .024) * smooth(32, 35, j), ramp(['#2c3480', '#5a68c4'], s_ * .6 + .2), .04
+def m_legs(A, N, q, P): d, j = LL.query(A); s_ = np.abs((A[:, 1] * 150) % 1 - .5) * 2; return (d < .024) * smooth(32, 35, j), ramp(['#343c8a', '#4a56ac'], s_ * .6 + .2), .04
 def m_rim(A, N, q, P): x, y = eyexy(A); return smooth(1.10, 1.02, np.hypot(x / .98, y / .92)) * (np.linalg.norm(q, axis=1) < .4) * (q[:, 2] > -.02), '#161a4c', 0.
 def m_throat(A, N, q, P): d = BT - P; r = np.linalg.norm(d, axis=1); return smooth(.26, .04, r) * np.clip((N * d).sum(1) / r + .25, 0, 1) * .16, '#8fc0ff', .20      # the light of the note on throat and brow
 K.coat('#3a6ae6', '#5cb8fa', '#edf3ff', 'feather', .022, .3, tone=.06, gap=.08, nose=None, mouthc='#2a3184', marks=[m_tint, m_legs, m_rim, m_throat])

@@ -74,6 +74,6 @@ K._pal = palpaint
 # ------------------------------------------------------------ pose: about to nod off, the head sinks to one side
 K.pose = dict(chest=[.06, .10, .05], head=[.16, .14, .13], jaw=[0, 0, 0], tail0=[-.02, -.03, -.02], tail1=[-.02, -.03, -.02], tail6=[-.05, .10, 0], tail7=[-.08, .12, 0], tail8=[-.10, .14, 0], veil0=[.0, .1, -.08])
 from wonder import wonder
-wonder(K, colors=['#1a1038', '#6a4bb0', '#7df0ff'], ends=[('halo', -.10, 1.)], into='sparks', trace='sparks', heart=tuple(map(float, lerp(RC0, SPK if 'SPK' in G_ else RC0 + RY * .15, .5))), power=tuple(map(float, RC0 + (RX * np.sin(TH0) + RY * np.cos(TH0)) * RD(UC))), reach=.20)
+wonder(K, colors=['#1a1038', '#6a4bb0', '#7df0ff'], ends=[('halo', .1, 2.6)], shed=[('halo', -.10, 1.)], into='sparks', trace='sparks', heart=tuple(map(float, lerp(RC0, SPK if 'SPK' in G_ else RC0 + RY * .15, .5))), power=tuple(map(float, RC0 + (RX * np.sin(TH0) + RY * np.cos(TH0)) * RD(UC))), reach=.20)
 from zapkit import firm; firm(K)
 K.save(res=.0034, tris=40000)

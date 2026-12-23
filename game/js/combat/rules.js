@@ -6,8 +6,9 @@ import { STATUS, STATUS_CLASS, TUNE, ROLE, growth } from './moves.js';
 import { reactionFor } from './reactions.js';
 import { trickHit } from './tricks.js';
 import { NO_MODS } from './mods.js';
+const hyp = (x, y = 0, z = 0) => Math.sqrt(x * x + y * y + z * z); // Math.hypot is slow and leaves garbage
 
-const W = new THREE.Vector3(), NOTHING = {}, flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const W = new THREE.Vector3(), NOTHING = {}, flat = (a, b) => hyp(a.x - b.x, a.z - b.z);
 const HARD = new Set(['freeze', 'root', 'lift']);
 
 export const Rules = {
@@ -15,7 +16,7 @@ export const Rules = {
   hit(from, to, o) {
     const T = this.state(to), F = from ? this.state(from) : null; if (!this.alive(to) || !(o.power > 0) || to.invulnerable || T.safe || T.gone) return 0; if (T.immune) { if (!(this._imm > this.time)) { this._imm = this.time + 0.7; this.number(to, 'Guarded', 'word'); } return 0; }
     if (T.iT > 0 && !o.sure) { this.missed(to, from, o); return 0; } if (T.mercy > 0 && !o.tick && !o.sure) return 0;
-    const sx = o.at ? o.at.x : from ? from.pos.x : to.pos.x, sz = o.at ? o.at.z : from ? from.pos.z : to.pos.z; let kx = to.pos.x - sx, kz = to.pos.z - sz, kl = Math.hypot(kx, kz); if (kl < 0.05 && from) { kx = Math.sin(from.yaw); kz = Math.cos(from.yaw); kl = 1; } kx /= kl || 1; kz /= kl || 1;
+    const sx = o.at ? o.at.x : from ? from.pos.x : to.pos.x, sz = o.at ? o.at.z : from ? from.pos.z : to.pos.z; let kx = to.pos.x - sx, kz = to.pos.z - sz, kl = hyp(kx, kz); if (kl < 0.05 && from) { kx = Math.sin(from.yaw); kz = Math.cos(from.yaw); kl = 1; } kx /= kl || 1; kz /= kl || 1;
     const r = F?.r || ROLE.wild, FM = F?.m || NO_MODS, two = o.basic && FM.second ? FM.second : null, eff = T.r.plain ? 1 : 1 + (Math.max(this.matchup(o.cls, to), two ? this.matchup(two.cls, to) : 0) - 1) * r.weapon, edge = eff === 1 ? 1 : this.weigh(eff, from, to); let crit = false, word = '';
     let n = T.r.flat ? o.power : o.power * (F ? F.atk * F.buffAtk * F.rage * F.harm * F.dim * (from.boost || 1) * (from.care || 1) : 1) * r.dmg * (o.basic ? r.basic ?? 1 : o.mod ? 1 : r.art ?? 1) / T.def * edge * this.rnd(0.95, 1.05);
     const st = to.status, sf = from?.status || NOTHING; if (T.dim < 1) n *= 1.15; if (st.hex) n *= 1.18; if (st.shock) n *= 1.1; if (sf.charm) n *= 0.68; if (sf.dazzle) n *= 0.82; if (F?.trick && r.skill) { const q = trickHit(this, from, to, F, o); n *= q > 1 ? 1 + (q - 1) * (1 + FM.trickPower) : q; } if (FM.any) n *= this.moment(from, F); if (T.m.resist) n *= 1 - (T.m.resist[o.cls] || 0);
@@ -32,7 +33,7 @@ export const Rules = {
   /** Public, for arrows, spears, falling rocks, traps: one hit on any actor, ring creature or ordinary animal. {power} counts like a move (10 light, 25 heavy) and follows every rule; {amount} takes exactly that much life. part:'head' is a sure critical hit. */
   applyHit(to, o = {}) { if (!to) return 0; this.state(to); if (o.amount !== undefined) return this.damage(to, o); return this.hit(o.from || null, to, { kind: 'arrow', stag: 6, kb: 3, proj: true, spot: o.at, ...o, crit: o.crit || o.part === 'head' }); },
   /** Public: hurt someone directly (lava, falls, hunger). Class strengths count, guard and dodges do not. */
-  damage(target, o = {}) { if (!this.alive(target)) return 0; const T = this.state(target); if (target.invulnerable || T.immune || T.gone) return 0; const eff = o.cls && !T.r.plain ? this.matchup(o.cls, target) : 1; let kx = 0, kz = 0; if (o.from?.pos) { kx = target.pos.x - o.from.pos.x; kz = target.pos.z - o.from.pos.z; const l = Math.hypot(kx, kz) || 1; kx /= l; kz /= l; } return this.apply(target, { stag: 0, build: 0, tick: !(o.knock > 0), ...o, amount: (o.amount || 0) * this.weigh(eff, o.from, target), eff, knock: o.knock || 0, kx, kz }); },
+  damage(target, o = {}) { if (!this.alive(target)) return 0; const T = this.state(target); if (target.invulnerable || T.immune || T.gone) return 0; const eff = o.cls && !T.r.plain ? this.matchup(o.cls, target) : 1; let kx = 0, kz = 0; if (o.from?.pos) { kx = target.pos.x - o.from.pos.x; kz = target.pos.z - o.from.pos.z; const l = hyp(kx, kz) || 1; kx /= l; kz /= l; } return this.apply(target, { stag: 0, build: 0, tick: !(o.knock > 0), ...o, amount: (o.amount || 0) * this.weigh(eff, o.from, target), eff, knock: o.knock || 0, kx, kz }); },
 
   apply(to, o) {
     const g = this.g, T = to.fight, from = o.from || null, F = from ? this.state(from) : null, mine = !!from && from === this.me, hurts = to === this.me; let n = Math.max(o.amount > 0 ? 1 : 0, o.amount);

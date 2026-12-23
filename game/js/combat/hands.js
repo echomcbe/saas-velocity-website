@@ -6,12 +6,13 @@ import * as THREE from 'three';
 import { clamp, angDiff } from '../util.js';
 import { TUNE, kindOf } from './moves.js';
 import { heldOf } from './tricks.js';
+const hyp = (x, y = 0, z = 0) => Math.sqrt(x * x + y * y + z * z); // Math.hypot is slow and leaves garbage
 
 const V = new THREE.Vector3(), TAPS = ['attack', 'ability1', 'ability2', 'ability3', 'ability4', 'dodge', 'transform', 'swap1', 'swap2', 'swap3'], HOLDS = ['attack', 'guard', 'ability1', 'ability2', 'ability3', 'ability4'];
 
 export class Pad {
   constructor() { this.x = 0; this.z = 0; this.aim = 0; this.pitch = 0; this.hold = {}; this.tap = []; this.target = null; this.on = true; this.point = new THREE.Vector3(); this.hasPoint = false; }
-  get moving() { return Math.hypot(this.x, this.z) > 0.2; }
+  get moving() { return hyp(this.x, this.z) > 0.2; }
   read() {}
 }
 export class LocalPad extends Pad {
@@ -24,7 +25,7 @@ export class LocalPad extends Pad {
   }
   /** The place on the ground in the middle of the view, for moves that land somewhere. */
   ground(a, range, out) { const g = this.C.g, o = g.camera.position, d = g.player.aim; for (let t = 4; t < 90; t += t < 20 ? 0.8 : 1.6) { const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t, h = g.world.groundAt(x, y + 1, z); if (y <= h + 0.1) { out.set(x, h, z); return this.fit(a, range, out); } } return this.fit(a, range, out.set(a.pos.x + Math.sin(this.aim) * range, a.pos.y, a.pos.z + Math.cos(this.aim) * range)); }
-  fit(a, range, out) { const dx = out.x - a.pos.x, dz = out.z - a.pos.z, l = Math.hypot(dx, dz) || 1, k = clamp(l, 2.5, range) / l; out.x = a.pos.x + dx * k; out.z = a.pos.z + dz * k; out.y = this.C.g.world.groundAt(out.x, out.y + 1.5, out.z); return out; }
+  fit(a, range, out) { const dx = out.x - a.pos.x, dz = out.z - a.pos.z, l = hyp(dx, dz) || 1, k = clamp(l, 2.5, range) / l; out.x = a.pos.x + dx * k; out.z = a.pos.z + dz * k; out.y = this.C.g.world.groundAt(out.x, out.y + 1.5, out.z); return out; }
 }
 export class RemotePad extends Pad {
   /** Newest wishes from the other machine. Taps are kept until they are used. */

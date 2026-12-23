@@ -167,6 +167,18 @@ def tongue():      # thick at the root, arched, a groove down the middle, the ti
     n, sg = 26, 20; C_ = catmull([h(0, -.128, .150), h(0, -.098, .240), h(0, -.080, .330), h(0, -.084, .420), h(0, -.100, .485), h(0, -.092, .535)], n); t = np.linspace(0, 1, n); wx = np.interp(t, [0, .2, .55, .8, .93, 1], [.046, .054, .050, .036, .018, .002]) * H; wy = np.interp(t, [0, .3, .7, .93, 1], [.026, .026, .019, .010, .001]) * H; a = np.arange(sg) / sg * 2 * PI; T = unit3_(np.gradient(C_, axis=0)); B_ = np.cross(T, V(1, 0, 0)); B_ = np.where(B_[:, 1:2] < 0, -B_, B_); gr = np.exp(-(np.cos(a) / .22) ** 2) * (np.sin(a) > 0) * .45; bmp = .05 * np.sin(t * 75)[:, None] * (np.sin(a) > 0)[None]
     v = (C_[:, None] + V(1, 0, 0) * (wx[:, None] * np.cos(a)[None])[..., None] + B_[:, None] * (wy[:, None] * (np.sin(a) * (1 - gr))[None] * (1 + bmp))[..., None]).reshape(-1, 3); f = np.array([t_ for i in range(n - 1) for j in range(sg) for k in [(j + 1) % sg] for t_ in ([i * sg + j, (i + 1) * sg + j, i * sg + k], [i * sg + k, (i + 1) * sg + j, (i + 1) * sg + k])]); f = f if (np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]) * (v[f].mean(1) - np.repeat(C_, sg, 0)[f].mean(1))).sum() > 0 else f[:, ::-1]; part(v, f, 6, np.c_[np.repeat(t, sg), np.tile(.5 + .5 * np.sin(a), n)], one(len(v), 'jaw'), False)
 unit3_ = lambda a: a / (np.linalg.norm(a, axis=-1, keepdims=True) + 1e-9); tongue()
+# ------------------------------------------------------------ throat and breast: broad belly plates, each one lies over the next, soft round edges
+AT = A0[np.isin(A0[:, 1], [b.names[z_] for z_ in ('neck', 'chest', 'spine') if z_ in b.names])]
+def front_of(x, y):      # where the breast is, seen from the front
+    p0 = np.c_[x, y, np.interp(y, [.90, 1.22, 1.54, 1.86], [.82, .82, 1.06, 1.10]) + .30]; t = np.linspace(0, .75, 260); F_ = field(AT, (p0[:, None] - V(0, 0, 1.) * t[None, :, None]).reshape(-1, 3)).reshape(len(p0), -1); i = np.where((F_ < 0).any(1), np.argmax(F_ < 0, 1), -1); return p0 - V(0, 0, 1.) * t[i][:, None], i > 0
+def breast(n=11, y0=1.865, dy=.0715):
+    from scipy.spatial import cKDTree; k_ = ok & (P[:, 1] < 1.95) & (P[:, 2] > .35); TW = cKDTree(P[k_]); WB = W[k_]; t = np.array([0, .22, .46, .68, .84, .94, 1., .965]); of = np.array([-.006, .0025, .0070, .0105, .0128, .0118, .0065, .0005]); sx = np.linspace(-1, 1, 21); rng_ = np.random.default_rng(4)
+    for i in range(n):
+        yt = y0 - dy * i; wd = float(np.interp(yt, [1.05, 1.25, 1.6, 1.9], [.178, .176, .134, .104])) * (1 + .03 * rng_.uniform(-1, 1)); L_ = dy * 1.62; s_, t_ = np.meshgrid(sx, t); r_ = np.abs(s_); y = yt - L_ * t_ * (1 - .42 * r_ ** 3.2) + .30 * wd * r_ ** 2 * .55 - .012 * (1 - r_ ** 2); x = s_ * wd; q, okq = front_of(x.ravel(), y.ravel())
+        if okq.mean() < .98: print('plate', i, 'left out', okq.mean().round(2)); continue
+        n_ = grads(AT, q, .004); o_ = (np.repeat(of, 21) * (1 - r_.ravel() ** 5) - .004 * r_.ravel() ** 8) * lerp(1., .70, smooth(8, 11, i)); v = q + n_ * o_[:, None]; f = facing(v, grid_f(len(t), 21), V(0, .1, 1)); nn = normals(v, f); part(v, f, 7, np.c_[.5 + .5 * s_.ravel(), np.repeat(np.array([0, .22, .46, .68, .84, .94, .985, 1.]), 21)], WB[TW.query(v)[1]], False, nn)
+    print('breast plates', n)
+breast()
 # ============================================================ the atlas of the new parts
 def atlas():
     C_ = np.zeros((T_ * 2, T_ * 4, 3)); E_ = np.zeros_like(C_); y, x = np.mgrid[0:T_, 0:T_] / (T_ - 1.); ns = lambda a, b_, o, oc=3: noise3(np.stack([x * a, y * b_, 0 * x + o], -1).reshape(-1, 3), 1., oc).reshape(T_, T_) - .5; flat = lambda c: np.broadcast_to(hexc(c) if isinstance(c, str) else c, (T_, T_, 3)).copy()
@@ -178,6 +190,7 @@ def atlas():
     q = np.clip(1.05 - x * 1.05 + .5 * ns(4., 7., 11.), 0, 1); c = ramp3(['#1c0407', '#4a0a0a', '#a52408', '#ff7a14', '#ffc04a'], q); c = c * (.7 + .5 * fd)[..., None]; tile(4, c * .6, c * smooth(.25, .95, q)[..., None] * .85)
     r = np.hypot(x - .5, y - .5) * 2; fl = ns(8., 5., 21., 4); q = np.clip(1.25 - r * 1.75 + .9 * fl, 0, 1); c = ramp3(['#160306', '#4a0808', '#c23006', '#ff8a18', '#ffd76a', '#fff2c4'], q); tile(5, c * .45, c * (.15 + .85 * q)[..., None])
     sd = y; mid_ = smooth(.80, 1., sd); c = ramp3(['#ff8a2a', '#c83814', '#8e2016', '#7c1c18', '#93261c'], np.clip(x * 1.1, 0, 1)); c = c * (1 + .8 * ns(60., 22., 31.) + .4 * ns(9., 4., 3.))[..., None]; c = mix(c, flat('#3a080c'), smooth(.62, .10, sd) * .75); c = mix(c, flat('#5a0e10'), smooth(.93, 1., sd) * smooth(.0, .2, x) * .7); tile(6, c * .85, c * (smooth(.55, .0, x) * .55 + .02)[..., None])
+    k_ = np.clip(y, 0, 1); gr = ns(3., 34., 41.); c = ramp3(['#5a2410', '#a8591c', '#dc9236', '#f2ab48', '#ffc468'], np.clip(.04 + 1.02 * k_ ** .75 + .55 * gr + .10 * ns(9., 3., 47.), 0, 1)); c = c * (1 - .42 * smooth(.62, 1., np.abs(x - .5) * 2))[..., None]; c = mix(c, flat('#ffe0a0'), np.exp(-((k_ - .925) / .022) ** 2) * .55); c = mix(c, flat('#7a2c10'), smooth(.955, .99, k_)); tile(7, c * .92, mix(c * .05, flat('#ff6408'), smooth(.965, 1., k_) * .42))
     im = lambda a: Image.fromarray((srgb(a) * 255 + .5).astype(np.uint8)); return im(C_), im(E_)
 ac, ae = atlas(); put('face', np.vstack(VV), np.vstack(NN), np.vstack(UU), np.vstack(FF), np.vstack(WW), ac, ae, .62)
 def cap_out(S=1024):

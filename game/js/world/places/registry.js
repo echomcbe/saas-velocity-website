@@ -8,8 +8,8 @@ const town = (id, o) => at(site(id), { id, file: 'towns/' + id, ...o });
  *  dig: [[dx, dz, r, depth, blend]] holes the land gets. name: what people call it. cls: class of the village or arena. */
 export const PLACES = [
   town('goldgrass', { name: 'Barleymow', cls: 'light', r: 125 }), town('bloomvale', { name: 'Sweetwick', cls: 'fairy', r: 125 }), town('cinderhorn', { name: 'Kilnfoot', cls: 'fire', r: 125 }), town('coral', { name: 'Seven Masts', cls: 'water', r: 95, grid: 1, gridN: 65 }),
-  town('frostmantle', { name: 'Warmwater', cls: 'ice', r: 122 }), town('sunscar', { name: 'Saltwell', cls: 'earth', r: 120, dig: [[0, 0, 12.6, 9.5, 1.6]] }), town('elderwood', { name: 'Underleaf', cls: 'leaf', r: 122 }), town('skyshards', { name: 'Upper Tether', cls: 'magic', r: 90 }),
-  town('stormbreak', { name: 'Hangnest', cls: 'sky', r: 120 }), town('duskmoor', { name: 'Lastlight', cls: 'dark', r: 110 }), town('mirefen', { name: 'Stiltham', cls: 'poison', r: 92 }), town('cogspire', { name: 'Cogspire', cls: 'electric', r: 130, reach: 900, lod: .8 }),
+  town('frostmantle', { name: 'Warmwater', cls: 'ice', r: 122 }), town('sunscar', { name: 'Saltwell', cls: 'earth', r: 120, far: 1, grid: 1, gridN: 65, dig: [[0, 0, 12.6, 9.5, 1.6]] }), town('elderwood', { name: 'Underleaf', cls: 'leaf', r: 122 }), town('skyshards', { name: 'Upper Tether', cls: 'magic', r: 90 }),
+  town('stormbreak', { name: 'Hangnest', cls: 'sky', r: 120 }), town('duskmoor', { name: 'Lastlight', cls: 'dark', r: 110 }), town('mirefen', { name: 'Stiltham', cls: 'poison', r: 92, far: 1, grid: 1, gridN: 65 }), town('cogspire', { name: 'Cogspire', cls: 'electric', r: 130, reach: 900, lod: .8 }),
   ...Object.entries(ARENAS).filter(([c]) => c !== 'halo').map(([cls, q]) => at(q, { id: 'arena_' + cls, name: '', cls, file: 'arenas/' + (['fire', 'water', 'ice', 'earth', 'leaf', 'magic'].includes(cls) ? 'one' : 'two'), key: cls, r: 82, reach: 820, grid: cls === 'magic' ? 0 : 1, gridN: 65 })),
 ];
 // ---- the Halo and what belongs to it, and the Ring Forge

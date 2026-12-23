@@ -25,7 +25,7 @@ e, cc = K._e, K._c; h = K.h; K.nz = .4
 e('head', (0, .004, -.07), (.246, .276, .34), .05); e('head', (0, .060, .050), (.200, .200, .230), .09); e('head', (0, .000, .110), (.205, .200, .235), .08); e('head', (.100, -.055, .050), (.115, .130, .170), .07); e('head', (0, -.026, .250), (.118, .100, .130), .09); e('jaw', (0, -.088, .222), (.098, .050, .172), .05)
 MP = []
 for t in np.linspace(-.04, 1, 16): a_ = 1.10 * t; MP.append(K.drop(b.arrays(), h(.120 * np.sin(a_), -.052 - .026 * np.sin(PI / 2 * max(t, 0)) ** 2, .235 + .150 * np.cos(a_))[None], unit(V(np.sin(a_), -.10, np.cos(a_) + .02)))[0])
-MP = np.array(MP); MT_ = cKDTree(catmull(list(MP), 120)); MN = unit3(MP - h(0, -.05, .16)); borrow(G_, 'sky_04', 'eyepaint', change={'eyepaint': [("smooth(.365, .325, rp_)", "smooth(.475, .435, rp_)"), ("pupil=(.355, .355)", "pupil=(.465, .465)"), ("top=.46", "top=.40")]})
+MP = np.array(MP); MT_ = cKDTree(catmull(list(MP), 120)); MN = unit3(MP - h(0, -.05, .16)); borrow(G_, 'sky_04', 'gash'); gash(.0110); borrow(G_, 'sky_04', 'eyepaint', change={'eyepaint': [("smooth(.255, .218, rp_)", "smooth(.440, .400, rp_)"), ("pupil=(.240, .240)", "pupil=(.430, .430)"), ("top=.46", "top=.40")]})
 K.eyeball((.216, .040, .110), (.90, .07, .43), 5, .152, 1.28, [(-1.03, -.10), (-.82, .34), (-.36, .60), (.18, .65), (.70, .50), (1.02, .08), (.89, -.42), (.44, -.77), (-.14, -.84), (-.66, -.66), (-.95, -.38)], sink=.004, hollow=(1.34, 1.26, .62), lift=.36, rim=(.0060, .0115), paint=eyepaint)
 K.freeze(); stretch(G_, 'sky_04', "tq = np.linspace(0, 1, 40); MC = ", "# ---- fins: long rays")
 for q, s_ in ((-1, 'L'), (1, 'R')): B('wa' + s_, 'body0', V(.125 * q, YC + .030, .02)); B('pf' + s_, 'body2', V(.055 * q, YC - .070, -.16))
@@ -60,4 +60,6 @@ K.coat('#3a6ed8', '#86b8f6', '#ffffff', 'scales', .034, marks=[paint, dawn, K.m_
 K.shade = (.78, .86, 1.); K.lift = .0; K.pose = dict(body1=[-.62, .0, -.10], body0=[-.05, .06, 0], head=[.24, .14, .06], body2=[.10, .10, 0], body3=[.12, .16, 0], waR=[0, .0, .10], waL=[0, -.10, -.02]); K.alive = .06
 from wonder import wonder
 wonder(K, ends=[('sail', .88), ('sail2', .88), AIR.fade], into='mist', trace='mist', colors=['#1f58d8', '#9ad6ff', '#ffffff'], power='ring1', reach=.34)
+from solid import solid
+solid(K)
 K.save(tris=16000)

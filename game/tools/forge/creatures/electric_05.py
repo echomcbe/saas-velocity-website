@@ -179,6 +179,6 @@ def palpaint(p, t, x, P, N, wob=0.):
     return _pal(p, t, x, P, N, wob)
 K._pal = palpaint
 from wonder import wonder
-wonder(K, colors=['#1a1238', '#ff4fa3', '#3fe0f0'], ends=[('halo', -.10, 1.)], into='sparks', trace='sparks', heart=tuple(map(float, G_['A3'](V(0, .2, 0), V(0, .39, 0), V(0, .48, 0)))), power=RINGS[-1][3], reach=A3(.10, .20, .36))
+wonder(K, colors=['#1a1238', '#ff4fa3', '#3fe0f0'], ends=[('halo', .1, 2.6)], shed=[('halo', -.10, 1.)], into='sparks', trace='sparks', heart=tuple(map(float, G_['A3'](V(0, .2, 0), V(0, .39, 0), V(0, .48, 0)))), power=RINGS[-1][3], reach=A3(.10, .20, .36))
 from zapkit import firm; firm(K)
 K.save(res=A3(.0034, .0044, .0050), tris=A3(38000, 48000, 62000))

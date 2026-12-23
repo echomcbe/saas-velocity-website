@@ -1,6 +1,6 @@
 // Fire: cooled lava, burning cracks, claw settings.
 import { S, P, M, at, PI, TAU, sin, cos, lerp, clamp, smooth, arc, curve, spiral, ramp, mix, shade } from './kit.js';
-import { wing, skinWing, fan, claw, horn, antler, spiralShell, coat, hoop, rope, studs, eyes, ears, star, crescent, crest, line } from './parts.js';
+import { wing, skinWing, fan, claw, horn, antler, spiralShell, coat, hoop, rope, studs, eyes, ears, star, crescent, crest, line, crust } from './parts.js';
 import { birdHead, topHead, dragonHead, face } from './heads.js';
 const TOP = PI / 2, FIRE = ['#ffd25a', '#ff7a1e', '#d42410'], SOOT = '#241c20', IV = '#f3e3c2';
 
@@ -10,12 +10,22 @@ const flames = (j, n, R, a0, a1, L, W, o = {}) => studs(j, n, R, a0, a1, o.z || 
 const grip = (j, a, o = {}) => { for (const d of o.set || [-0.13, 0, 0.13]) j.in(at(a + d, 0.72, 0).rz(-d * 1.2), () => j.tube((t) => { const b = lerp(-0.3, 2.45, t); return [0, 0.2 - 0.2 * cos(b) * 1.05 - 0.02, 0.2 * sin(b)]; }, { r: (t) => (o.r || 0.045) * Math.pow(1 - t, 0.6) + 0.002, n: 12, k: 8, s: o.s || S.ivory, c: o.c, cap: 0.3 })); };
 
 export const fire = {
-  fire_01: (j) => { // dragon: a wheel of fire between two wings, under ivory horns
-    lavaBand(j, { g: 0.45, w: 0.13 }); coat(j, { R: 0.9, r: 0.135, n: j.st(18, 24, 30), m: 5, b0: -0.3, arc: PI * 1.1, a0: TOP + 0.4, a1: TOP + TAU - 0.4, L: 0.19, W: 0.07, T: 0.02, s: S.enamel, c: (t, b, i, k) => (k % 2 ? '#5b1420' : '#38101a'), lift: 0.3, prof: 'spear' });
-    crest(j, 1.3, () => { j.in(M().t(0, 1.32, 0.06), () => { for (let i = 0; i < 9; i++) j.in(M().rz(i / 9 * TAU), () => { j.blade({ L: 0.3, W: 0.052, sweep: 1.7, prof: 'thorn', s: S.ember, c: ['#ffdf72', '#ff6a18'], g: 0.55, T: 0.03 }); }); j.in(M().rx(PI / 2), () => j.lathe([[0.27, -0.03], [0.33, -0.025], [0.345, 0.01], [0.32, 0.045], [0.275, 0.03]], { s: S.gold, n: 32 })); j.in(M().t(0, 0, 0.04), () => j.gem(0.075, { c: '#ffb01e', g: 0.3 })); });
-    if (j.s > 1) j.mirror(() => { j.in(M().t(0.26, 1.0, -0.04).rz(-0.2).s(j.st(0, 0.72, 0.86)), () => skinWing(j, { wrist: [0.2, 0.5, 0], fingers: [[0.3, 1.12, -0.05], [0.72, 1.0, -0.12], [0.98, 0.62, -0.14], [0.94, 0.2, -0.12]], s: S.petal, c: ['#7d1418', '#f0561a', '#ffce4a'], g: 0.18, bone: S.enamel, boneC: '#3a0f18', claw: S.ivory, sag: 0.24, v: 200, tipClaw: S.ivory, boneR: 0.03 })); });
-    j.mirror(() => horn(j, curve([[0.12, 1.58, 0], [0.22, 1.8, -0.02], [0.18, 2.02, 0.02], [0.06, 2.16, 0.05]]), 0.055, { s: S.ivory, c: ['#8a6a4a', IV, IV], rings: 5, depth: 0.1 })); }); if (j.s > 2) flames(j, 6, 1.0, PI * 1.25, PI * 1.75, 0.24, 0.05);
-    grip(j, PI * 1.5, { set: [-0.24, 0, 0.24] });
+  fire_01: (j) => { // Pyraxis: plates of black crust drift on molten rock. On top the stone has split: a slit of fire that stands wider open with every stage and shuts for a blink now and then; ivory horns and living flame grow round it
+    const h = (a) => 0.5 + 0.5 * sin(a), wid = (a) => lerp(0.115, j.st(0.15, 0.165, 0.18), h(a)), bump = (a, z) => 0.012 * Math.abs(sin(a * 17 + z * 2.3)) + 0.01 * Math.abs(sin(a * 9.3 - z * 3.1)) + 0.006 * sin(a * 41 + z * 7);
+    j.tube((t) => { const a = t * TAU; return [0.88 * cos(a), 0.88 * sin(a), 0]; }, { closed: true, r: (t) => 0.5 * (wid(t * TAU) + 0.03), n: 90, k: 14, s: S.magma, c: '#ff6a1a', g: 0.85 });
+    crust(j, { n: 11, w: wid, t: (a) => lerp(0.09, 0.115, h(a)), gap: 0.026, slant: 0.13, jag: 0.045, lift: 0.02, disp: bump, k: 22, rough: 0.82, c: (e) => mix('#1b1518', '#c2330e', Math.pow(e, 14) * 0.85) });
+    if (j.s > 1) for (const [a, L] of [[2.3, 0.11], [2.62, 0.14], [0.86, 0.12], [0.5, 0.15], [2.95, 0.1], [0.18, 0.09]].slice(0, j.st(0, 4, 6))) j.in(at(a, 0.97, 0.02).rz(a > TOP ? 0.45 : -0.45), () => j.shard(L * j.st(1, 1, 1.35), 0.05, { s: S.rock, c: ['#1b1417', '#3b2226'], sides: 5, tip: 0.65 }));
+    // the eye of the mountain
+    const H = j.st(0.27, 0.36, 0.45), B = j.st(0.2, 0.27, 0.335), D = 0.17, open = j.st(0.36, 0.72, 1.02), cy = 0.95 + H; j.in(M().t(0, cy, 0.02), () => {
+      const iris = () => j.ball([B * 0.86, H * 0.92, D * 0.72], { s: S.blaze, g: 0.95, n: 26, k: 48, c: (u, v) => { const p = u * PI, x = sin(p) * sin(v * TAU), y = -cos(p), sl = 0.17 * Math.pow(Math.max(0, 1 - y * y * 1.25), 0.8), d = Math.abs(x) - sl; if (cos(v * TAU) > 0 && d < 0) return '#050203'; return ramp(['#ffe08a', '#ffb02e', '#ff6a1a', '#a3182b'], clamp(d * 1.35)); } }); j.move ? j.move('lid', [1, 0, 0], 0.93, 0.55, [0, 0, 0], iris) : iris();
+      j.ball([B * 0.8, H * 0.86, D * 0.5], { s: S.rock, c: '#120608', n: 10, k: 16 });
+      for (const s of [1, -1]) { const po = (v) => open * Math.pow(Math.max(0, sin(v * PI)), 0.75) + 0.035; const P0 = (u, v, k) => { const f = lerp(2.5, po(v), Math.pow(u, 0.75)), y = -cos(v * PI), c = sin(v * PI), fold = 1 + 0.05 * Math.abs(sin(u * 9 + y * 1.5)) * (1 - u * 0.4) + 0.02 * sin(y * 11 + u * 7); return [s * B * 1.16 * k * sin(f) * c * fold, H * 1.14 * k * y, D * 1.15 * k * cos(f) * Math.pow(c, 0.7) * fold]; }; j.grid(20, 26, (u, v) => P0(u, v, 1), { flip: s < 0, s: S.rock, rough: 0.78, c: (u) => mix('#1e1619', '#7a1a0c', Math.pow(u, 7)) }); j.tube((t) => { const p = P0(1, lerp(0.02, 0.98, t), 0.995); return [p[0], p[1], p[2]]; }, { r: (t) => 0.022 * Math.pow(sin(t * PI), 0.5) + 0.004, n: 30, k: 8, s: S.rock, c: '#3a1512', rough: 0.6 }); }
+    });
+    // ivory horns that lean round the slit
+    if (j.s > 1) for (const s of [1, -1]) horn(j, curve([[s * 0.2, 0.95, -0.03], [s * j.st(0, 0.44, 0.56), j.st(0, 1.2, 1.24), -0.05], [s * j.st(0, 0.42, 0.57), j.st(0, 1.55, 1.72), -0.03], [s * j.st(0, 0.24, 0.3), j.st(0, 1.76, 2.06), 0.03]]), j.st(0, 0.075, 0.092), { rings: 9, depth: 0.16, s: S.horn, rough: 0.62, c: ['#1f1617', '#4a3226', '#c9b088', '#efe3c8'] });
+    // living flame behind it: a small tongue first, at last two ragged sails
+    const F = (x, y, a, L, w, i) => j.in(M().t(x, y, -0.09 - 0.012 * (i % 3)).rz(-a), () => { j.flame(L, w, { c: ['#ff9a2a', '#ff5a12', '#b01c14'], sweep: -0.75 * Math.sign(a || 0.3), n: 14, g: 0.95 }); j.in(M().t(0, 0, 0.012), () => j.flame(L * 0.6, w * 0.45, { c: ['#ffd978', '#ff9a26'], sweep: -0.65 * Math.sign(a || 0.3), n: 10, g: 0.95 })); });
+    if (j.s === 1) for (const [i, a] of [-0.3, 0.3].entries()) F(a * 0.3, cy + H * 0.7, a, 0.3, 0.07, i); else for (const s of [1, -1]) for (let i = 0; i < j.st(0, 4, 5); i++) { const t = i / (j.st(1, 4, 5) - 1), a = s * lerp(0.42, 1.5, t); F(s * lerp(0.1, 0.24, t), lerp(cy + H * 0.2, 1.06, t), a, j.st(0, 0.56, 1.0) * (0.62 + 0.42 * sin(PI * (0.2 + t * 0.75)) + (i % 2 ? -0.1 : 0.04)), j.st(0, 0.11, 0.155), i); }
   },
   fire_02: (j) => { // snow monkey: prayer beads of glowing coal, a calm face in white winter fur
     const n = 17; for (let i = 0; i < n; i++) { const a = TOP + (i + 0.5) / n * TAU; const big = i === 8; j.in(at(a, 0.88), () => { j.ball(big ? 0.17 : 0.148, { s: S.coal, g: i % 2 ? 0.95 : 0.45, n: 10, k: 14, disp: (x, y, z) => 0.03 * sin(x * 7 + i) * sin(y * 6) }); if (j.s > 1) for (const q of [-1, 1]) j.in(M().rz(PI / 2).t(0, q * 0.145, 0), () => j.lathe([[0.07, -0.022], [0.085, 0], [0.07, 0.022]], { s: S.gold, n: 12, crease: 2 })); }); }

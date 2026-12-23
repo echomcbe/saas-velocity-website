@@ -28,8 +28,8 @@ void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vP); if(dot(N,V)<0.
   // foam: heaped on the crest, a net of thin lines down the back, a boiling hem at the ground, white where the water tears. Small bubbles give it light and shade
   float lip=smoothstep(.15,.02,abs(v-.53))*(.35+.65*br),toe=smoothstep(.16,.02,y),torn=smoothstep(.12,.02,n-cut)*step(.001,cut); vec2 z=vec2(vL.x*.42,v*1.5-t*.22),zf=vec2(vL.x*1.9,v*6.2-t*.55);
   float b1=nz(zf).r,b2=nz(zf*2.6+.37).g,re=clamp(.5+(b1-nz(zf+vec2(.035,.05)).r)*2.2+(b2-nz(zf*2.6+.37+vec2(.05,.07)).g)*1.3,0.,1.);
-  float r1=1.-abs(nz(z*1.5+vec2(b2*.05,0.)).b*2.-1.),r2=1.-abs(nz(z*3.1+.4).g*2.-1.),net=max(smoothstep(.78,.96,r1),smoothstep(.84,.98,r2)*.7)*smoothstep(.04,.22,v)*mix(1.,.45,face);
-  float heap=smoothstep(.52,.98,n*.50+(b1-.5)*.45+(b2-.5)*.25+max(lip,max(toe,fall*.72))*.70); float fo=max(max(heap,torn),net*(.30+.45*smoothstep(.10,.45,v)));
+  float r1=1.-abs(nz(z*1.5+vec2(b2*.05,0.)).b*2.-1.),r2=1.-abs(nz(z*3.1+.4).g*2.-1.),net=max(smoothstep(.62,1.,r1)*.8,smoothstep(.72,1.,r2)*.5)*smoothstep(.04,.22,v)*mix(1.,.35,face)*smoothstep(.36,.60,nz(z*.55+.7).r)*(.55+.45*re);
+  float heap=smoothstep(.52,.98,n*.50+(b1-.5)*.45+(b2-.5)*.25+max(lip,max(toe,fall*.72))*.70); float fo=max(max(heap,torn),net*(.22+.40*smoothstep(.10,.45,v)));
   vec3 wh=mix(B,vec3(1.),.45)*(uAmbC*(.55+.75*re)+uSunC*(.25+.80*re)*(.55+.45*max(dot(N,uSunD),0.))+A*vB.w*.10); wh=mix(mix(A,B,.45)*li,wh,smoothstep(.15,.75,fo)); c=mix(c,wh,smoothstep(.02,.45,fo)*(st>.5?.55:1.));
   #if defined(TONE_MAPPING)
   c=toneMapping(c);

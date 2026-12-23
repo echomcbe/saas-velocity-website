@@ -115,6 +115,6 @@ F0, B0 = W_ + V(0, .004, 0), F_ + V(0, .004, 0); foot('f', 'R', (S_, E_, W_), 'c
 K.pose = {n: list(map(float, v)) for n, v in G.p.items()}
 if S2: K.pose['ring0'] = [.05, .3, -.08]
 from wonder import wonder
-wonder(K, colors=['#4a1c56', '#f0761e', '#38f0e6'], ends=[('halo', -.10, 1.)], into='sparks', trace='sparks', heart=(0, CY_, 0), power=tuple(map(float, NT)), reach=at2(.16, .24))
+wonder(K, colors=['#4a1c56', '#f0761e', '#38f0e6'], ends=[('halo', .1, 2.6)], shed=[('halo', -.10, 1.)], into='sparks', trace='sparks', heart=(0, CY_, 0), power=tuple(map(float, NT)), reach=at2(.16, .24))
 from zapkit import firm; firm(K)
 K.save(res=at2(.0036, .0050), tris=at2(38000, 50000))

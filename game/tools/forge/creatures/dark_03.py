@@ -38,10 +38,10 @@ class Potoo(Beast):
         for i_ in range(16): ta_, rr_ = rs_.uniform(0, 6.283), rs_.uniform(.70, 1.12); st_ = np.exp(-((X_ - rr_ * np.cos(ta_)) ** 2 + (Y_ - rr_ * np.sin(ta_)) ** 2) / (2 * rs_.uniform(.008, .018) ** 2)); c = mix(c, X('#e6ecff'), st_ * .9); em = em + X('#c8d4ff') * (st_ * .5)[..., None]
         MX, MY, MRR = .0, .03, .70; mx, my = (X_ - MX) / MRR, (Y_ - MY) / MRR; mr = np.hypot(mx, my); on = smooth(1.03, .97, mr); mar = smooth(.42, .64, noise3(np.stack([mx * 1.1, my * 1.1, 0 * mx + 4.2], -1).reshape(-1, 3), 1.3, 4)).reshape(S, S); moon = mix(X('#e2c070'), X('#7d6bb4'), mar * .80) * (1 + .16 * fine)[..., None]; rc = np.random.default_rng(12)
         for i in range(18): rr_, ta = rc.uniform(.15, .92), rc.uniform(0, 6.283); cr = rc.uniform(.06, .17); q_ = np.hypot(mx - rr_ * np.cos(ta), my - rr_ * np.sin(ta)) / cr; k_ = rc.uniform(.35, .8); moon = mix(moon, X('#8577ba'), smooth(1.05, .35, q_) * .42 * k_); moon = mix(moon, X('#fff0c4'), np.exp(-((q_ - 1.05) / .22) ** 2) * .40 * k_)
-        moon = moon * (1 - .62 * mr.clip(0, 1) ** 2.4)[..., None]; pu = smooth(.67, .54, mr + .05 * fine); cor = np.exp(-((mr - .66) / .09) ** 2) * (1 - pu); moon = mix(moon, X('#ffe9ae'), cor * .38); nt = mix(X('#06041c'), X('#2a2180'), smooth(.30, -.55, my + .5 * neb) * .85)
+        moon = moon * (1 - .62 * mr.clip(0, 1) ** 2.4)[..., None]; pu = smooth(.60, .48, mr + .05 * fine); cor = np.exp(-((mr - .59) / .08) ** 2) * (1 - pu); moon = mix(moon, X('#ffe9ae'), cor * .30); nt = mix(X('#06041c'), X('#2a2180'), smooth(.30, -.55, my + .5 * neb) * .85)
         for sx, sy, sr, sk in ((-.30, -.20, .030, .8), (.24, -.33, .022, .7), (.33, .08, .018, .5), (-.10, -.42, .018, .6), (-.36, .14, .016, .45), (.05, .33, .062, 1.)): nt = mix(nt, X('#eef2ff'), np.exp(-(np.hypot(mx - sx, my - sy) / sr) ** 2) * sk)      # a few stars, and one small light
         moon = mix(moon, nt, pu); halo = np.exp(-np.maximum(mr - 1, 0) / .22) * (1 - on) * .46 + np.exp(-((mr - 1.55) / .04) ** 2) * .08; c = mix(c, X('#8f86ff'), halo); em = em + X('#7468ff') * (halo * .60)[..., None]; c = mix(c, moon, on); em = mix(em, moon * (.20 + .16 * cor)[..., None], on)
-        import eyes; keep_ = eyes.unspot; eyes.unspot = lambda c_, e_: (c_, e_); c, em = eyes.alive(c, em, X_, Y_, iris=(MX, MY, MRR), pupil=(.60, .60), calm=1., glow=.7, glint=.10, light=(.0, .33), top=.74); eyes.unspot = keep_; f_ = lambda z: Image.fromarray((srgb(z.clip(0, 1)) * 255 + .5).astype(np.uint8))
+        import eyes; keep_ = eyes.unspot; eyes.unspot = lambda c_, e_: (c_, e_); c, em = eyes.alive(c, em, X_, Y_, iris=(MX, MY, MRR), pupil=(.53, .53), calm=1., glow=.7, glint=0., light=(.0, .33), top=.74); eyes.unspot = keep_; f_ = lambda z: Image.fromarray((srgb(z.clip(0, 1)) * 255 + .5).astype(np.uint8))
         return dict(name='eye', v=np.vstack(v), n=np.vstack(nn), uv=np.vstack(uv), f=np.vstack(F), w=one(2 * len(d), 'head'), color=f_(c), emit=f_(em), rough=.8)
 K = Potoo('dark_03'); b = K.b; K.alive = .10; K.shade = (.40, .38, .70); rg = np.random.default_rng(5)
 # ============================================================ the trunk
@@ -96,7 +96,7 @@ for a, L_ in ((-.46, .118), (.04, .140), (.54, .118), (2.8, .080)): d = V(np.sin
 # ============================================================ head: flat, wide, almost all eyes and mouth
 c, e = K._c, K._e; h = K.h; LOOK = V(.46, .0, .89); GAZE = V(.25, -.02, .965)
 e('head', (0, .030, -.030), (.275, .195, .240), .07); e('head', (.135, -.045, .060), (.125, .110, .150), .06); e('head', (0, -.010, .175), (.105, .080, .080), .06); e('jaw', (0, -.150, .035), (.272, .088, .222), .06); e('head', (0, .110, .10), (.15, .085, .12), .06)
-EC = h(.160, .046, .128); ER = .137 * H; b.cut('head', EC + unit(LOOK) * .022, V(1, 1, 1) * ER * 1.03, .012); b.ell('head', EC - unit(LOOK) * ER * .55, V(1, 1, 1) * ER * 1.12, .05)
+ER = .137 * H; EC = h(.160, .046, .128) - unit(LOOK) * ER * .25; b.cut('head', EC + unit(LOOK) * .030, V(1, 1, 1) * ER * 1.05, .014); b.ell('head', EC - unit(LOOK) * ER * .40, V(1, 1, 1) * ER * 1.16, .05)
 YZ = lambda x: np.interp(np.abs(x), [0, .045, .10, .155, .205, .26, .32], [-.100, -.105, -.101, -.107, -.103, -.107, -.106])
 for i in range(8): x0, x1 = i * .035, (i + 1) * .035; b.cut('jaw', h((x0 + x1) / 2, (YZ(x0) + YZ(x1)) / 2, .175), V(.0195, .0034, .200) * H, .005 * H, rot(0, 0, np.degrees(np.arctan2(YZ(x1) - YZ(x0), .035))))
 K.my = lambda P: hc[1] + YZ(P[:, 0] / H) * H
@@ -170,12 +170,12 @@ for i, y in enumerate((.150, .115, .080, .045, .010, -.022)):
 lk_, uk = unit(LOOK), unit(np.cross(V(0, 1, 0), LOOK)); vk = np.cross(lk_, uk)
 for r, (pal, R0, L_, w, n_, tl) in enumerate((('ash', 1.06, .098, .0125, 46, -.42), ('face', 1.02, .066, .0100, 46, -.22), ('halo2', .99, .034, .0085, 44, .10))):
     for i in range(n_):
-        a = 6.283 * (i + .5 * (r % 2)) / n_; d = uk * np.cos(a) + vk * np.sin(a); p = EC + lk_ * ER * (.10 + .07 * r) + d * ER * R0; k_ = 1 + .30 * max(0, np.cos(a)) + .15 * np.sin(a)
+        a = 6.283 * (i + .5 * (r % 2)) / n_; d = uk * np.cos(a) + vk * np.sin(a); p = EC + lk_ * ER * (.26 + .07 * r) + d * ER * R0; k_ = 1 + .30 * max(0, np.cos(a)) + .15 * np.sin(a)
         if p[0] < (.040, .046, .058)[r] or np.sin(a) > (.62, .55, .45)[r]: continue
         quill(p, unit(d + lk_ * tl), lk_, L_ * k_ * rg.uniform(.9, 1.12), w, pal, 'head', -.18, 0, m=5, fold=.2, E_=np.array([.66, .86, .98, 1., .86, .66]))
 # ---- heavy bark lids: half shut, cut off in one straight line
 def lid(h0, tilt, up=1):
-    l, u = lk_, uk; n, m = 12, 28; v_ = unit(vk + u * tilt); u_ = unit(u - v_ * (u @ v_)); l_ = np.cross(u_, v_); l_ = l_ * np.sign(l_ @ l); lat = np.arcsin(h0) + (up * 1.5 - np.arcsin(h0)) * np.linspace(0, 1, n); lon = np.linspace(-1.7, 1.7, m); LO, LA = np.meshgrid(lon, lat); R_ = ER * (1.075 + .030 * np.exp(-((np.arange(n) - 1.2) / 1.1) ** 2))[:, None]
+    l, u = lk_, uk; n, m = 12, 28; v_ = unit(vk + u * tilt); u_ = unit(u - v_ * (u @ v_)); l_ = np.cross(u_, v_); l_ = l_ * np.sign(l_ @ l); lat = np.arcsin(h0) + (up * 1.5 - np.arcsin(h0)) * np.linspace(0, 1, n); lon = np.linspace(-1.7, 1.7, m); LO, LA = np.meshgrid(lon, lat); R_ = ER * (1.075 + (.075 if up > 0 else .010) + .040 * np.exp(-((np.arange(n) - 1.2) / 1.1) ** 2))[:, None]
     q = EC + ((np.cos(LA) * np.cos(LO))[..., None] * l_ + (np.cos(LA) * np.sin(LO))[..., None] * u_ + np.sin(LA)[..., None] * v_) * R_[..., None]; q0 = EC + v_ * ER * h0 + (q[0] - EC - v_ * ((q[0] - EC) @ v_)[:, None]) * .90; vv = np.concatenate([q0[None], q]).reshape(-1, 3); N_ = n + 1
     f = np.array([t for i in range(N_ - 1) for j in range(m - 1) for t in ([i * m + j, i * m + j + 1, (i + 1) * m + j], [i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j])]); a0 = vv[f[len(f) // 2]]; f = f if np.dot(np.cross(a0[1] - a0[0], a0[2] - a0[0]), a0.mean(0) - EC) > 0 else f[:, ::-1]; tt = np.r_[np.zeros(m), np.repeat(np.linspace(.03, 1, n), m)]; K.parts.append(((vv, f, np.c_[1 - tt * .999 + 2 * K.T('lid'), np.tile((lon + 1.7) / 3.4, N_)]), 8, 'head', True))
 lid(.70, -.30); lid(-.86, .04, -1)      # wide awake; the upper lid falls towards the beak like the ridge over it

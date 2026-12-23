@@ -267,18 +267,27 @@ def fire_card(bn, bi, one, S=512):
     n1, n2 = ns(1.4, 2.4, 0.), ns(4.5, 1.8, 3.); c0 = .22 * np.sin(y * 6.283 * fq + ph) * y + .18 * n1; w0 = .86 * np.clip(y / .12, 0, 1) ** .4 * np.clip(1 - y, 0, 1) ** .60 + .004; d = np.abs(x - c0) / w0; w2 = .42 * smooth(.35, .50, y) * np.clip((.90 - y) / .4, 0, 1) ** .7 + .003; d2 = np.abs(x - c0 - (.36 + .5 * (y - .4)) * np.where(ci % 2 == 0, 1, -1)) / w2; d = np.minimum(d, d2) + .75 * n2 * smooth(.05, .5, y)
     c = ramp(['#ffeeb0', '#ffd24a', '#ff9e1a', '#ff6c08', '#ec4204', '#c41c06', '#9a1206'], np.clip(y * 1.06 + .36 * np.clip(d, 0, 1) - .07, 0, 1).ravel()).reshape(S, S, 3); a = smooth(1.0, .30, d) * smooth(.03, .26, y) * smooth(1., .62, y) * smooth(1., .84, np.abs(x)) * lerp(.80, .92, y); q = lambda z_: (np.clip(z_, 0, 1) * 255 + .5).astype(np.uint8); v, f = np.vstack(V_), np.vstack(F_)
     return dict(name='steam_fire', v=v, n=kit_.normals(v, f), uv=np.vstack(U_), f=f, w=np.vstack(W_), color=Image.fromarray(np.dstack([q(srgb(c * .24)), q(a)]), 'RGBA'), emit=Image.fromarray(q(srgb(c * .60))), rough=.9, double=True)
+SEE = 'steam_' if sys.argv[1].endswith('x.glb') else ''      # my preview only knows see-through things by this name; in the game fall_ and film_ move by themselves
 def water_card(bn, bi, one, S=256):
     """Clear water with bright threads: you see his arms through it."""
     y, x = np.mgrid[0:2 * S, 0:S] / S; an = x * 2 * PI; Q = np.stack([np.cos(an) * 1.3, np.sin(an) * 1.3, y * 1.1], -1).reshape(-1, 3); s1, s2 = noise3(Q * V(1, 1, .45), 3.2, 3).reshape(x.shape), noise3(Q * V(1, 1, .3) + 4, 8., 2).reshape(x.shape); v = y / 2; th = smooth(.52, .72, .6 * s1 + .4 * s2 + .22 * smooth(.6, 1, v)); c = mix(ramp(['#0f9aa4', '#33d3c9', '#a5f6ea'], np.clip(s1.ravel() * 1.2 - .1, 0, 1)).reshape(*x.shape, 3), V(.95, 1, 1), th * .9); a = np.clip(.40 + .50 * th, 0, .92) * smooth(0, .05, v); q = lambda z_: (np.clip(z_, 0, 1) * 255 + .5).astype(np.uint8); V_, F_, U_, W_ = [], [], [], []; k = 0
     for pts, rad, bone in JET: n, sg = 16, 6; v3, f, t = kit_.sweep(pts, rad, n=n, seg=sg, up=(0, 0, 1)); uv = np.c_[np.r_[np.tile(np.abs(np.arange(sg) / sg * 2 - 1), n), .5] * .96 + .02, np.clip(t, .002, .998)]; V_.append(v3); F_.append(np.asarray(f) + k); U_.append(uv); W_.append(one(len(v3), bone)); k += len(v3)
-    v3, f = np.vstack(V_), np.vstack(F_); return dict(name='steam_water', v=v3, n=kit_.normals(v3, f), uv=np.vstack(U_), f=f, w=np.vstack(W_), color=Image.fromarray(np.dstack([q(srgb(c)), q(a)]), 'RGBA'), emit=Image.fromarray(q(srgb(c * .22))), rough=.12, double=True)
-K.extra = [water_card, fire_card, steam]
+    v3, f = np.vstack(V_), np.vstack(F_); return dict(name=SEE + 'fall_spring', v=v3, n=kit_.normals(v3, f), uv=np.vstack(U_), f=f, w=np.vstack(W_), color=Image.fromarray(np.dstack([q(srgb(c)), q(a)]), 'RGBA'), emit=Image.fromarray(q(srgb(c * .22))), rough=.12, double=True)
+def pool_card(bn, bi, one, S=256):
+    """The skin of the boiling pools: rings that run outward, clear in the middle, white where they touch the stone."""
+    y, x = np.mgrid[0:S, 0:S] / (S - 1.) * 2 - 1; r = np.hypot(x, y); an = np.arctan2(y, x); n1 = noise3(np.stack([x * 1.6, y * 1.6, 0 * x], -1).reshape(-1, 3), 1.8, 3).reshape(S, S) - .5; w9 = .5 + .5 * np.cos((r + .10 * n1) * 6.283 * 4.); wh = np.clip(smooth(.75, .98, w9) * .55 + smooth(.80, .98, r + .12 * n1), 0, 1); c = mix(ramp(['#8ff5e6', '#33d3c9', '#12a3aa'], r.ravel().clip(0, 1)).reshape(S, S, 3), V(.95, 1, 1), wh); a = np.clip(.22 + .70 * wh, 0, .92) * smooth(1.0, .96, r); q = lambda z_: (np.clip(z_, 0, 1) * 255 + .5).astype(np.uint8); V_, F_, U_, W_ = [], [], [], []; k = 0
+    for c_, rx, rz, mir, _ in POOLS:
+        for sg in ((1, -1) if mir else (1,)):
+            R9, A9 = np.meshgrid(np.linspace(0, 1, 9), np.arange(33) / 32 * 2 * PI, indexing='ij'); v = np.stack([c_[0] * sg + R9 * (rx + .010) * np.cos(A9), c_[1] + .004 + (.060 if mir else .075) * (1 - R9 ** 2) ** 1.5, c_[2] + R9 * (rz + .010) * np.sin(A9)], -1).reshape(-1, 3); f = np.array([t for i in range(8) for j in range(32) for o in [i * 33 + j] for t in ([o, o + 1, o + 33], [o + 1, o + 34, o + 33])]); f = f if np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])[:, 1].sum() > 0 else f[:, ::-1]
+            V_.append(v); F_.append(f + k); U_.append(np.c_[.5 + .49 * (R9 * np.cos(A9)).ravel(), .5 + .49 * (R9 * np.sin(A9)).ravel()]); W_.append(one(len(v), 'chest' if c_[2] > -.5 else 'spine')); k += len(v)
+    v, f = np.vstack(V_), np.vstack(F_); return dict(name=SEE + 'film_pool', v=v, n=kit_.normals(v, f), uv=np.vstack(U_), f=f, w=np.vstack(W_), color=Image.fromarray(np.dstack([q(srgb(c)), q(a)]), 'RGBA'), emit=Image.fromarray(q(srgb(c * .22))), rough=.10, double=True)
+K.extra = [pool_card, water_card, fire_card, steam]
 import struct, json
 _wg = kit_.write_glb
 def write_glb(path, bones, parts, *a, **k):
     bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); parts[0]['w'] = reweigh(np.asarray(parts[0]['v'], float), np.asarray(parts[0]['w'], float), bn).astype(np.float32); _wg(path, bones, parts + [g(bn, bi, one) for g in K.extra], *a, **k); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
     for m in j['materials']:
-        if m['name'][:5] == 'steam': m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
+        if m['name'][:5] in ('steam', 'fall_', 'film_'): m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
     j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
 kit_.write_glb = write_glb
 K.pose = dict(neck=[.02, .10, 0], head=[.02, .22, .04], faL=[-.22, .0, .06], fbL=[.10, 0, 0])

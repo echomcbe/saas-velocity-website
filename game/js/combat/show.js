@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { clamp, smooth } from '../util.js';
 import { FEEL, reach } from './moves.js';
+const hyp = (x, y = 0, z = 0) => Math.sqrt(x * x + y * y + z * z); // Math.hypot is slow and leaves garbage
 
 const V = new THREE.Vector3(), W = new THREE.Vector3(), U = new THREE.Vector3(), Q = new THREE.Quaternion(), M4 = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0), PLAIN = { stop: 1, shake: 1, walk: 0.4 };
 const stopper = (s) => (typeof s === 'function' ? s : typeof s?.stop === 'function' ? () => s.stop() : null);
@@ -38,7 +39,7 @@ export const Show = {
     this.g.fx.number(W, text, { kind, actor: a, size: near });
   },
   /** High grass lies low round the two who fight, so that you always see your own feet. */
-  mown(dt) { const F = this.g.world?.flora; if (!F?.clearing) return; const me = this.me, on = this.inFight && me && this.alive(me); if (!on) { if (this._mown) { this._mown = false; F.clearing(null); } return; } this._mown = true; const f = this.foe && this.alive(this.foe) ? this.foe : null, d = f ? Math.min(14, Math.hypot(f.pos.x - me.pos.x, f.pos.z - me.pos.z)) : 0; F.clearing(me.pos, clamp(3.5 + this.girth(me) * 1.5 + d * 0.8, 4, 16)); },
+  mown(dt) { const F = this.g.world?.flora; if (!F?.clearing) return; const me = this.me, on = this.inFight && me && this.alive(me); if (!on) { if (this._mown) { this._mown = false; F.clearing(null); } return; } this._mown = true; const f = this.foe && this.alive(this.foe) ? this.foe : null, d = f ? Math.min(14, hyp(f.pos.x - me.pos.x, f.pos.z - me.pos.z)) : 0; F.clearing(me.pos, clamp(3.5 + this.girth(me) * 1.5 + d * 0.8, 4, 16)); },
   sound(name, a, gain = 1) { this.g.audio?.play?.(name, a?.pos ? { pos: a.pos, gain } : { gain }); },
   play(a, name, o) { if (name !== 'faint' && name !== 'reach' && name !== 'point' && this.bodyFree(a) < 2) return 0; /* better no motion than a standing one in the water */ try { return a.play?.(name, o) || 0; } catch (e) { return 0; } },
   shake(n, t) { this.g.fx?.shake?.(n, t); },
@@ -51,7 +52,7 @@ export const Show = {
   },
 
   /** A blow slides off a shell: a pale spark, a dull ring, no number, and the one who struck is pushed back a little. */
-  bounce(to, o, from) { if (o.tick || o.dot) return; const p = this.point(to, o.kx, o.kz, W); this.g.fx?.burst?.(p, { cls: 'light', size: 0.55, power: 0.35, ground: false }); if (!(this._bounceT > this.time)) { this._bounceT = this.time + 0.35; this.sound('shell_hold', to, 0.5); } if (from?.fight?.r.mercy && Math.hypot(from.pos.x - to.pos.x, from.pos.z - to.pos.z) < 99 && this.room(from, to) < 4) { from.fight.push.x -= o.kx * 5; from.fight.push.z -= o.kz * 5; } },
+  bounce(to, o, from) { if (o.tick || o.dot) return; const p = this.point(to, o.kx, o.kz, W); this.g.fx?.burst?.(p, { cls: 'light', size: 0.55, power: 0.35, ground: false }); if (!(this._bounceT > this.time)) { this._bounceT = this.time + 0.35; this.sound('shell_hold', to, 0.5); } if (from?.fight?.r.mercy && hyp(from.pos.x - to.pos.x, from.pos.z - to.pos.z) < 99 && this.room(from, to) < 4) { from.fight.push.x -= o.kx * 5; from.fight.push.z -= o.kz * 5; } },
 
   // ======== time: hit-stop and slow moments ========
   hitstop(t) { this.stopT = Math.max(this.stopT, Math.min(0.15, t)); },
@@ -65,7 +66,7 @@ export const Show = {
     this.camera(A.w + 0.62, (k, p, l) => { const e = smooth(0, 0.75, k), y = y0 + (y1 - y0) * (0.45 + 0.55 * e), q = r * (1.12 - 0.2 * e); this.source(a, S, true); eye.set(a.pos.x, y9 + h * 0.6, a.pos.z); p.set(a.pos.x + Math.sin(y) * q, y9 + 0.5 + h * (0.42 - 0.12 * e), a.pos.z + Math.cos(y) * q); l.copy(eye).lerp(S, 0.6); }, { in: 0.22, out: 0.42, clear: true });
   },
   /** Whoever stands in the way of a camera moment is not drawn until it is over. */
-  clearView(eye, look) { const H = (this._hid ||= new Set()), b = this.bossRun?.c, p = this.g.player; for (const c of [...this.fighters, p.body || p]) { if (!c || c === b || c.boss) continue; const o = c === p ? p.root : c.body; if (H.has(c)) { if (o) o.visible = false; /* other systems may have shown it again */ continue; } if (!o?.visible || c === this.me && !this.cine?.lock) continue; const lx = look.x - eye.x, lz = look.z - eye.z, r = this.ext(c, -lz, lx) * 1.15 + 0.6, L = Math.hypot(lx, lz) || 1, x = c.pos.x - eye.x, z = c.pos.z - eye.z, s = (x * lx + z * lz) / L, q = Math.abs(x * lz - z * lx) / L; if (s > -r && s < L * 0.8 && q < r + s * (this.cine?.clear === 'all' ? 0.9 : 0.12) && Math.abs(c.pos.y - eye.y) < 9 + (c.height || 1)) { o.visible = false; H.add(c); } } },
+  clearView(eye, look) { const H = (this._hid ||= new Set()), b = this.bossRun?.c, p = this.g.player; for (const c of [...this.fighters, p.body || p]) { if (!c || c === b || c.boss) continue; const o = c === p ? p.root : c.body; if (H.has(c)) { if (o) o.visible = false; /* other systems may have shown it again */ continue; } if (!o?.visible || c === this.me && !this.cine?.lock) continue; const lx = look.x - eye.x, lz = look.z - eye.z, r = this.ext(c, -lz, lx) * 1.15 + 0.6, L = hyp(lx, lz) || 1, x = c.pos.x - eye.x, z = c.pos.z - eye.z, s = (x * lx + z * lz) / L, q = Math.abs(x * lz - z * lx) / L; if (s > -r && s < L * 0.8 && q < r + s * (this.cine?.clear === 'all' ? 0.9 : 0.12) && Math.abs(c.pos.y - eye.y) < 9 + (c.height || 1)) { o.visible = false; H.add(c); } } },
   showAll() { if (!this._hid?.size) return; const p = this.g.player; for (const c of this._hid) { const o = c === p ? p.root : c.body; if (o) o.visible = true; } this._hid.clear(); },
   cinema() { const c = this.cine; if (!c) return; c.t += Math.min(0.05, this.g.dt); if (c.t >= c.time) { this.cine = null; this.showAll(); return; } if (!c.fn) return; const cam = this.g.camera; c.fn(clamp(c.t / c.time), V, U); if (c.clear) { if (c.t > c.time - c.out) this.showAll(); else if (c.t > c.in * 0.6) this.clearView(V, U); } const w = smooth(0, c.in, c.t) * smooth(0, c.out, c.time - c.t); V.y = Math.max(V.y, this.g.world.heightAt(V.x, V.z) + 0.6); M4.lookAt(V, U, UP); Q.setFromRotationMatrix(M4); cam.position.lerp(V, w); cam.quaternion.slerp(Q, w); },
 };

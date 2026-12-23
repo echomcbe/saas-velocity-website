@@ -15,5 +15,5 @@ export class Coast {
   }
   // Is it sand here?
   sandy(x, z) { return SAND.some(([a, b, r]) => Math.abs(z - b) < r + 14) && x < -438 && x > -490; }
-  update(dt) { const on = this.g.trek.cave ? false : true; this.sea.update(dt); this.shore.update(dt, this.g.cam); if (this.tarn) this.tarn.update(dt, this.g.cam); this.sound.update(dt, this.g.cam, on); }
+  update(dt) { const on = !(this.g.trek.cave && !this.g.trek.cave.outside); this.sea.update(dt); this.shore.update(dt, this.g.cam); if (this.tarn) this.tarn.update(dt, this.g.cam); this.sound.update(dt, this.g.cam, on); }
 }

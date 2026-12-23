@@ -1,6 +1,6 @@
 // Menus without a mouse: a gamepad moves between the buttons on any screen, and one step back works the same from everywhere
 // (B on a gamepad, the back button on an Android phone).
-const $ = id => document.getElementById(id), ORDER = ['stove', 'menu', 'map', 'shop', 'closet', 'camp', 'who', 'fishing', 'talk', 'fire', 'letter', 'summit', 'title'], on = id => { const e = $(id); return !!e && e.classList.contains('on'); };
+const $ = id => document.getElementById(id), ORDER = ['stove', 'again', 'menu', 'map', 'shop', 'closet', 'camp', 'who', 'fishing', 'talk', 'fire', 'letter', 'summit', 'title'], on = id => { const e = $(id); return !!e && e.classList.contains('on'); };
 ORDER.push('skikeep');
 const top = () => ORDER.find(on), key = (type, k) => dispatchEvent(new KeyboardEvent(type, { key: k, bubbles: true, cancelable: true }));
 // Goes back one step. Returns false when there is nowhere to go back to (the title), so an app may close itself.

@@ -127,8 +127,10 @@ export class Score {
       if (T.trial && T.trial.out) return ['caught', 0, true, 'worn out'];
       const D = T.danger; if (D && !D.vine) { const st = D.st; if (st === 'run') return ['chase', .3 + .7 * clamp(1 - (D.gap - 1.2) / 8.5, 0, 1), this.want !== 'chase', 'gap']; if (st === 'caught') return ['caught', 0, true, 'caught']; if (st === 'safe') return ['escaped', 0, false, 'safe']; if (st === 'over') return [this.want === 'caught' ? 'caught' : 'escaped', 0, false, 'over']; return ['danger', st === 'intro' ? .8 : .35, st === 'intro' && this.want !== 'danger', st]; }
       if (T.tam && T.tam.hot) return ['chase', .4, this.want !== 'chase', 'bandit'];
+      if (T.cave && T.hill && T.cave === T.hill.film) return ['title', 0, false, 'carried by the hill'];
       if (T.cave && T.cave === T.rapids) { const q = T.cave.ride, k = T.cave.st === 'ride' ? clamp(.3 + (100 - (q.grip ?? 100)) / 110 + (q.rough || 0) * .5, 0, 1) : .9; return ['raft', k, false, 'river']; }
       if (T.cave) { const g = sc === 'glow' || S.lake; let dug = false; try { dug = T.cave.mine.here(T.cave.w); } catch (e) { /* no mine yet */ } return [g ? 'glow' : dug ? 'mystery' : 'cave', .3, false, g ? 'lake' : dug ? 'mine' : 'cave']; }
+      if (T.hill && T.hill.hot && !T.chat) return ['mystery', .12, false, 'the hill'];
       const r = T.reck; if (r && r.st && r.st !== 'off' && !(r.st === 'leave' && r.fade > .85)) return ['watched', r.close ? 1 : r.told ? .7 : r.st === 'bell' ? .1 : .35, false, 'reckoner ' + r.st]; if (T.chat) return ['talk', 0, false, 'talk'];
       const did = T.trip && T.trip.did || [], near = did.includes('howl') && !did.includes('wolf') || did.includes('sign') && !did.includes('bear'); if (!near) this.eery = 0; else { this.eery = this.eery || now; if (now - this.eery < 100) return ['danger', clamp(.15 + (now - this.eery) / 160, 0, .5), false, 'something is near']; }
       if (blow) return ['storm', clamp(gale - .4, .2, .7), false, 'storm']; if (T.sat || s.mode === 'rest') return ['camp', 0, false, 'sat down'];

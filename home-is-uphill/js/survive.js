@@ -16,7 +16,7 @@ export const coldStage = v => v < 9 ? 3 : v < 34 ? 2 : v < 64 ? 1 : 0;
 export const foodStage = v => v < 5 ? 3 : v < 19 ? 2 : v < 38 ? 1 : 0;
 // One moment. t: the trip, w: who walks. e: { gone, chill, fire }. Says 'cold' or 'hunger' when the strength is used up.
 export function live(t, w, e, dt) {
-  t.food = Math.max(0, t.food - eats(dt, e.gone, e.chill > .2)); let d = 0; if (w.warm <= 0 && !e.fire) d -= 1.7 * clamp(e.chill * 1.6, .7, 1.7); if (t.food <= 0 && !e.fire) d -= .8;
+  t.food = Math.max(0, t.food - eats(dt, e.gone, e.chill > .2) * (t.guard ? .45 : 1)); let d = 0; if (w.warm <= 0 && !e.fire) d -= 1.7 * clamp(e.chill * 1.6, .7, 1.7); if (t.food <= 0 && !e.fire) d -= .8;
   if (!d) d = e.fire ? 14 : w.warm > 20 ? (t.food >= 80 ? 1.6 : t.food >= 50 ? .3 : 0) : 0; t.life = clamp(t.life + d * dt, 0, 100); return t.life > 0 ? null : w.warm <= 0 ? 'cold' : 'hunger';
 }
 // Something found since the last fire is lost. What you used stays used, so there is nothing to win by it. The story, your gear, clothes and coins stay yours.

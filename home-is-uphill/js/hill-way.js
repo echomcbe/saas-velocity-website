@@ -1,0 +1,21 @@
+// Where the hill that walks lies down, and how it finds its way between the trees. Only rules, no drawing.
+// Beds beside the trail: k is which stretch of it, i the point it faces. It walks only between beds that stand next to each other in the list, never over the gap.
+export const BEDS = [[1, 6, -132.1, 1126.9, 1], [1, 25, -149.4, 1071.3, -1], [1, 37, -111.4, 1050.1, -1], [1, 58, -90.7, 989, 1], [1, 99, -73, 863.8, -1], [1, 116, -36.1, 826.3, 1], [1, 127, -18.1, 790.9, -1], [2, 12, 15.1, 700.6, 1], [2, 40, 65.2, 635, 1], [2, 202, -3.9, 302.7, 1], [2, 228, -66.3, 257.5, 1]].map(([k, i, x, z, s]) => ({ k, i, x, z, s, yaw: 0 }));
+const GAP = 9;
+// Which way it faces: slantwise towards the path, so that one eye has it.
+export function face(land) { for (const b of BEDS) { const p = land.trail[b.k][b.i]; b.yaw = Math.atan2(p[0] - b.x, p[1] - b.z) + b.s * .75; } }
+export const next = (i, step) => [i + 1, i - 1].filter(k => k >= 0 && k < BEDS.length && Math.max(k, i) !== GAP && BEDS[k].k <= step);
+const hyp = Math.hypot, C = 1.6;
+// Which bed on which morning. It never lies where somebody is standing, mostly keeps to your part of the island, and never waits behind a wall you have not climbed.
+export function bed(night, me, last = -1, step = 4) { let h = Math.imul(night + 3, 374761393); h = Math.imul(h ^ h >>> 13, 1274126177); h = (h ^ h >>> 16) >>> 0; const far = b => me ? hyp(b.x - me.x, b.z - me.z) : 200, O = BEDS.map((b, i) => i).filter(i => i !== last && BEDS[i].k <= step && far(BEDS[i]) > 70), N = O.filter(i => far(BEDS[i]) < 330), L = N.length > 1 && h % 4 ? N : O; return L.length ? L[(h >>> 4) % L.length] : last < 0 ? 2 : last; }
+// The cheapest way for something five metres wide: round the trunks, off the steep bits, and not along the path.
+export function way(a, b, land, grid, keep = []) {
+  const x0 = Math.min(a.x, b.x) - 26, z0 = Math.min(a.z, b.z) - 26, w = Math.ceil((Math.abs(a.x - b.x) + 52) / C), h = Math.ceil((Math.abs(a.z - b.z) + 52) / C), N = w * h, cost = new Float32Array(N).fill(-1), D = new Float64Array(N).fill(1e9), from = new Int32Array(N).fill(-1);
+  const trunk = (x, z) => { const c = Math.floor(x / 32), d = Math.floor(z / 32); let m = 9; if (grid) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) for (const t of grid.get((c + i) + ',' + (d + j)) || []) m = Math.min(m, hyp(t.x - x, t.z - z)); return m; };
+  const price = i => { if (cost[i] >= 0) return cost[i]; const x = x0 + (i % w) * C, z = z0 + Math.floor(i / w) * C, y = land.at(x, z), sl = hyp(land.at(x + 1.5, z) - land.at(x - 1.5, z), land.at(x, z + 1.5) - land.at(x, z - 1.5)) / 3, t = trunk(x, z), p = land.path(x, z); let c = 1 + sl * sl * 14; if (y < 3.5) c += 60; if (sl > .7) c += 25; c += t < 1.9 ? 40 : t < 2.6 ? 9 : t < 3.4 ? 2.4 : 0; if (p < 7) c += 5; for (const k of keep) if (hyp(k.x - x, k.z - z) < (k.r || 0) + 3) c += 50; return cost[i] = c; };
+  const id = p => Math.round((p.z - z0) / C) * w + Math.round((p.x - x0) / C), s = id(a), e = id(b), Q = [[0, s]]; D[s] = 0;
+  const put = q => { let i = Q.push(q) - 1; while (i) { const p = i - 1 >> 1; if (Q[p][0] <= Q[i][0]) break; [Q[p], Q[i]] = [Q[i], Q[p]]; i = p; } }, get = () => { const t = Q[0], l = Q.pop(); if (Q.length) { Q[0] = l; let i = 0; for (;;) { let c = i * 2 + 1; if (c >= Q.length) break; if (c + 1 < Q.length && Q[c + 1][0] < Q[c][0]) c++; if (Q[i][0] <= Q[c][0]) break; [Q[c], Q[i]] = [Q[i], Q[c]]; i = c; } } return t; };
+  while (Q.length) { const [d, i] = get(); if (i === e) break; if (d > D[i]) continue; const X = i % w, Z = Math.floor(i / w); for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { if (!j && !k) continue; const u = X + k, v = Z + j; if (u < 0 || v < 0 || u >= w || v >= h) continue; const n = v * w + u, q = d + price(n) * (j && k ? 1.414 : 1); if (q < D[n]) { D[n] = q; from[n] = i; put([q, n]); } } }
+  if (from[e] < 0) return [[a.x, a.z], [b.x, b.z]]; let P = []; for (let i = e; i >= 0; i = from[i]) P.push([x0 + (i % w) * C, z0 + Math.floor(i / w) * C]); P.reverse(); P[0] = [a.x, a.z]; P[P.length - 1] = [b.x, b.z];
+  for (let k = 0; k < 5; k++) P = P.map((p, i) => i && i < P.length - 1 ? [(P[i - 1][0] + p[0] * 2 + P[i + 1][0]) / 4, (P[i - 1][1] + p[1] * 2 + P[i + 1][1]) / 4] : p); return P;
+}

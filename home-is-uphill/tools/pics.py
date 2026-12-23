@@ -456,6 +456,43 @@ def m_roast():
         herb(18, z + .08, .74, 9)
     dish(f)
 
+# A stone warmed by a fire: smooth and dark, with a little of the fire still in its cracks, and red wool round it so it can be carried.
+def EMBER():
+    m = mat((.17, .165, .17), .62, bump=.35, scale=9, col2=(.27, .26, .255), detail=9); n = m.node_tree; b = n.nodes['Principled BSDF']; tc = n.nodes.new('ShaderNodeTexCoord'); v = n.nodes.new('ShaderNodeTexVoronoi'); v.feature = 'DISTANCE_TO_EDGE'; v.inputs['Scale'].default_value = 1.5; z = n.nodes.new('ShaderNodeTexNoise'); z.inputs['Scale'].default_value = 3; mx = n.nodes.new('ShaderNodeMixRGB'); mx.inputs['Fac'].default_value = .16; n.links.new(tc.outputs['Object'], mx.inputs['Color1']); n.links.new(tc.outputs['Object'], z.inputs['Vector']); n.links.new(z.outputs['Color'], mx.inputs['Color2']); n.links.new(mx.outputs['Color'], v.inputs['Vector'])
+    r = n.nodes.new('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].position = 0; e[0].color = (1, .30, .045, 1); e[1].position = .075; e[1].color = (0, 0, 0, 1); q = e.new(.028); q.color = (.42, .055, .006, 1); n.links.new(v.outputs['Distance'], r.inputs['Fac']); n.links.new(r.outputs['Color'], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 3.4; return m
+def warm1(s=1, sd=3, wool=True):
+    sc = (1.12, .92, .66); o = ico(1, (0, 0, 0), EMBER(), 6, .085, 1.15, sc, sd)
+    if wool:
+        from mathutils.bvhtree import BVHTree
+        T = BVHTree.FromPolygons([v.co.copy() for v in o.data.vertices], [tuple(p.vertices) for p in o.data.polygons]); w = CORD((.50, .035, .03))
+        def ring(ax, off): 
+            P = []; ax = Vector(ax).normalized(); u = ax.orthogonal().normalized(); v = ax.cross(u)
+            for i in range(64):
+                a = i / 64 * tau; d = (u * math.cos(a) + v * math.sin(a)); h = T.ray_cast(ax * off + d * 4, -d); P.append(tuple(h[0] + h[1] * .035) if h[0] else tuple(ax * off + d))
+            tube(P, .042, w, 10, True)
+        ring((1, .12, .05), .10); ring((.05, 1, .10), -.04); h = T.ray_cast(Vector((.1, -.04, 4)), Vector((0, 0, -1)))[0]
+        for q in ((.24, .10, .5), (-.22, .16, -.4)): tube([tuple(h + Vector((0, 0, .04))), tuple(h + Vector((q[0], q[1], .20))), tuple(h + Vector((q[0] * 1.9, q[1] * .2, .10))), tuple(h + Vector((q[0] * .7, -.12, .06))), tuple(h + Vector((0, 0, .05)))], .036, w)
+        tube([tuple(h + Vector((0, 0, .05))), tuple(h + Vector((.10, -.34, .06))), tuple(h + Vector((.02, -.62, -.12))), tuple(h + Vector((.10, -.80, -.42)))], .034, w); ico(.085, tuple(h + Vector((0, 0, .06))), w, 3)
+def warmstone(): warm1()
+def warmsack():
+    for x, y, z, r, sd in ((-.98, .30, .10, .5, 5), (.95, .42, .06, 2.2, 8), (.02, .85, .10, 1.2, 11), (-.42, -.62, .02, 3.1, 14), (.72, -.58, .04, 4.2, 17)): grp(lambda sd=sd: warm1(1, sd, False), (x, y, z), (.1, .06, r), .74)
+    grp(lambda: warm1(1, 3), (.02, .10, .78), (.12, -.1, .3), .80)
+# Brown paper, string, a label and a harbour stamp.
+def parcel():
+    p = mat((.36, .22, .11), .82, bump=.5, scale=5, col2=(.42, .27, .14), detail=9); c = CORD((.62, .55, .42)); o = box((2.0, 1.45, .95), (0, 0, .475), p, bev=.05); s = o.modifiers.new('s', 'SUBSURF'); s.subdivision_type = 'SIMPLE'; s.levels = s.render_levels = 5; t = D.textures.new('t', 'CLOUDS'); t.noise_scale = .55; d = o.modifiers.new('d', 'DISPLACE'); d.texture = t; d.strength = .055
+    for sx in (-1, 1):
+        for k in (0, 1): z = .33 + k * .32; mesh('f', [(sx * 1.012, -.62 + k * .1, z), (sx * 1.03, .62 - k * .1, z), (sx * 1.03, 0, .1 + k * .75)], [(0, 1, 2)], p, False)
+    def band(a, b, ax):
+        P = [(-a, 0, -.0), (-a, 0, b), (a, 0, b), (a, 0, 0)] if ax == 0 else [(0, -a, 0), (0, -a, b), (0, a, b), (0, a, 0)]; Q = []
+        for i in range(3):
+            for j in range(9): u = j / 9; Q.append(tuple(P[i][m] * (1 - u) + P[i + 1][m] * u for m in range(3)))
+        Q.append(P[3]); twist(Q, .034, c, None, 34)
+    grp(lambda: band(1.045, .995, 0), (0, .06, 0)); grp(lambda: band(.77, .995, 1), (-.16, 0, 0)); k = Vector((-.16, .06, 1.04)); ico(.075, tuple(k), c, 3)
+    for q in ((.42, .20), (-.40, .22)): twist([tuple(k), tuple(k + Vector((q[0] * .6, q[1], .26))), tuple(k + Vector((q[0] * 1.25, q[1] * .3, .12))), tuple(k + Vector((q[0] * .5, -.14, .02))), tuple(k)], .030, c, None, 10)
+    pp = mat((.80, .72, .56), .9, bump=.2, scale=12); ink = mat((.05, .06, .12), .8); red = mat((.45, .03, .02), .6); box((.72, .46, .012), (.48, -.40, 1.0), pp, (.0, 0, .10), .004)
+    for i in range(3): box((.46 - i * .10, .022, .004), (.44 - i * .03, -.30 - i * .10, 1.01), ink, (0, 0, .10), .002)
+    lathe([(.095, 0), (.115, 0), (.115, .004), (.095, .004)], red); D.objects[-1]
+    r = [q for q in D.objects if q.type == 'MESH'][-1]; r.location = (.74, -.24, 1.008)
 def bounds(obs):
     lo, hi = Vector((1e9,) * 3), Vector((-1e9,) * 3); dg = C.evaluated_depsgraph_get()
     for o in obs:
@@ -472,7 +509,7 @@ def shoot(name, el=33, az=-14):
     for l in D.objects:
         if l.type == 'LIGHT': l.location = l.location * k + mid; l.data.size *= k; l.data.energy *= k * k
     o.location = mid + d * 30 * max(1, k); o.rotation_euler = q.to_euler(); c.ortho_scale = s * 1.06; c.clip_end = 1000 * max(1, k); C.scene.render.filepath = f'{OUT}/{name}.png'; bpy.ops.render.render(write_still=True)
-ALL = dict(glass=glass, feather=feather, wood=wood, quartz=quartz, berry=berry, mush=mush, fish=(fish, 8, 0), meat=meat, acorn=acorn, rowan=rowan, coin=(coin, 40), peg=(peg, 42), hide=hide, letter=(letter, 58), bell=(bell, 14), shot=(shot, 20), rod=(rod, 6, 0), bow=(bow, 6, 0), arrow=(arrow, 6, 0), lantern=(lantern, 14), chalk=(chalk, 28), flask=(flask, 14), ribbon=(ribbon, 10, 0), gloves=(gloves, 60), spikes=(spikes, 40), axe=(axe, 8, 0), goatbell=(goatbell, 12), mitts=(mitts, 48), skis=(skis, 6, 10), crank=(crank, 30, -20), toy=(toy, 34, 0), m_fish=(m_fish, 40), m_soup=(m_soup, 44), m_stew=(m_stew, 44), m_jam=(m_jam, 44), m_bread=(m_bread, 34), m_roast=(m_roast, 40))
+ALL = dict(warmstone=(warmstone, 38, -18), warmsack=(warmsack, 40), parcel=(parcel, 40, -28), glass=glass, feather=feather, wood=wood, quartz=quartz, berry=berry, mush=mush, fish=(fish, 8, 0), meat=meat, acorn=acorn, rowan=rowan, coin=(coin, 40), peg=(peg, 42), hide=hide, letter=(letter, 58), bell=(bell, 14), shot=(shot, 20), rod=(rod, 6, 0), bow=(bow, 6, 0), arrow=(arrow, 6, 0), lantern=(lantern, 14), chalk=(chalk, 28), flask=(flask, 14), ribbon=(ribbon, 10, 0), gloves=(gloves, 60), spikes=(spikes, 40), axe=(axe, 8, 0), goatbell=(goatbell, 12), mitts=(mitts, 48), skis=(skis, 6, 10), crank=(crank, 30, -20), toy=(toy, 34, 0), m_fish=(m_fish, 40), m_soup=(m_soup, 44), m_stew=(m_stew, 44), m_jam=(m_jam, 44), m_bread=(m_bread, 34), m_roast=(m_roast, 40))
 for k, f in ALL.items():
     if ONLY and k not in ONLY: continue
     try: reset(); f, *v = f if isinstance(f, tuple) else (f,); f(); shoot(k, *v); print('ok', k, flush=True)

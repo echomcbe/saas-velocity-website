@@ -1,6 +1,7 @@
 // The mountain against you: the cold, the hunger, the hidden fires that help, and what happens when they are too far away.
 import * as T from '../vendor/three.module.js';
 import { HIDDEN, NOTES, Embers } from './embers.js';
+import { Pocket, ask, near, L } from './stone.js';
 import { degrees, warmth, loss, live, coldStage, foodStage, pack, wakeUp, COLD, HUNGER, deg } from './survive.js';
 import { has, take, give, words } from './bag.js';
 import { walkPose } from './walk.js';
@@ -13,12 +14,12 @@ export class Trial {
   constructor(J) {
     this.J = J; this.g = J.g; this.out = 0; this.t = 0; this.cs = this.fs = 0; this.n = {}; this.T = 12; this.chill = 0; this.puff = 2; this.beat = 0; this.shake = 0; this.embers = new Embers(J.g.scene, J.g.village); const v = J.g.village;
     for (const q of HIDDEN) { const s = v.spots[q.id], lit = () => J.trip.lit.includes(q.id), f = V(q.x, 0, q.z); J.spots.push({ id: 'fire-' + q.id, camp: q.id, x: q.x, z: q.z, r: 3.4, say: 'Rest by the fire', on: lit, f, act: () => J.rest(q.id, f) }, { id: 'cold-' + q.id, x: q.x, z: q.z, r: 3.2, say: () => has(J.trip.bag, WOOD) ? 'Light a fire, 2 firewood' : 'Look at the cold fire', on: () => !lit(), act: () => this.light(q) }, { id: 'tin-' + q.id, x: s.box.x, z: s.box.z, r: 1.7, say: 'Open the tin box', on: () => !J.trip.told.includes('nt-' + q.id) || lit(), act: () => this.note(q) }); }
-    this.care = new Care(J); this.paint();
+    this.care = new Care(J); this.pocket = new Pocket(); this.paint();
   }
   get trip() { return this.g.save.trip; }
   say(k, L) { this.n[k] = ((this.n[k] === undefined ? Math.floor(Math.random() * L.length) : this.n[k]) + 1) % L.length; return L[this.n[k]]; }
   // ---------- every moment on the trail
-  before(w) { const g = this.g, t = this.trip; this.T = degrees(w.y, g.day, gifted(g.save.on, 'storm') ? DRY : g.air); this.cl = warmth(g.save.on, t.gear, g.save.worn); this.care.before(w); w.thrift = gifted(g.save.on, 'swift') ? .66 : 1; this.chill = w.loss = loss(this.T, this.cl, w.v > 3.4); }
+  before(w) { const g = this.g, t = this.trip; this.T = degrees(w.y, g.day, gifted(g.save.on, 'storm') ? DRY : g.air); this.cl = warmth(g.save.on, t.gear, g.save.worn); this.care.before(w); w.thrift = gifted(g.save.on, 'swift') ? .66 : 1; this.chill = w.loss = loss(this.T, this.cl, w.v > 3.4); if (t.guard && w.loss > 0) this.chill = w.loss *= .4; }
   after(dt, w, gone) {
     const g = this.g, t = this.trip, fire = w.rest; this.t += dt; if (this.out) { w.down = Math.min(1, w.down + dt * .5); w.v = Math.max(0, w.v - dt * 2); this.feel(dt, w); return; } const why = live(t, w, { gone, chill: this.chill, fire }, dt); if (why) { this.perish(why); return; } this.care.after(dt, w, gone, this.T);
     const c = w.warm > 99.5 || fire ? 0 : coldStage(w.warm), f = foodStage(t.food), told = g.save.told; if (!this.J.talking) {
@@ -43,10 +44,16 @@ export class Trial {
   }
   // ---------- when it is too much
   async perish(why) { if (this.J.glide && this.J.glide.on) this.J.glide.off(true);
-    if (this.out) return; const g = this.g, J = this.J, t = this.trip, w = J.w; this.out = 1; this.why = why; J.still2(); g.tell(''); J.wide(true); g.snd.fx('gasp'); g.snd.fx('breath'); await g.wait(2.7); if (!this.out || g.mode() !== 'walk') { this.back(); return; } await g.veil(true); J.swim.stop(); const d = $('dark'), L = why === 'fall' || why === 'beast' ? FALLEN : W[why === 'cold' ? 'cold' : 'hunger'].gone; d.textContent = this.say('g' + why, L); d.classList.add('on'); await g.wait(3.6); d.classList.remove('on'); await g.wait(.9);
+    if (this.out) return; const g = this.g, J = this.J, t = this.trip, w = J.w; this.out = 1; this.why = why; if (J.danger && J.danger.stop) { J.danger.stop(); g.snd.scene = 'climb'; } J.still2(); g.tell(''); J.wide(true); g.snd.fx('gasp'); g.snd.fx('breath'); await g.wait(2.7); if (!this.out || g.mode() !== 'walk') { this.back(); return; } await g.veil(true); J.swim.stop(); const d = $('dark'), L = why === 'fall' || why === 'beast' ? FALLEN : W[why === 'cold' ? 'cold' : 'hunger'].gone; d.textContent = this.say('g' + why, L); d.classList.add('on'); await g.wait(2.3); const how = await ask(g, this.pocket, () => g.shop && g.shop()); await g.wait(how === 'fire' ? .3 : .1); d.classList.remove('on'); await g.wait(.9); if (how !== 'fire' && this.up(how)) return;
     const lost = wakeUp(t); J.morning(true); t.food = Math.max(t.food, 48); w.warm = 100; t.life = t.feet = 100; this.cs = this.fs = 0; this.back(); const s = J.spots.find(s => s.camp === t.camp && J.burns(s)), at = s && J.reachable(s); if (at) { const f = s.f || g.village.fires.find(f => Math.hypot(f.x - s.x, f.z - s.z) < .5) || s; w.place(s.x + 2.2, s.z, -Math.PI / 2); J.cam.snap(w); J.rest(t.camp, f); } else { t.x = null; J.begin(); }
     J.keep(); await g.wait(.5); g.veil(false); g.tell(at ? this.say('wake', W.wake) : any(W.wake.filter(q => !/fire/i.test(q))), { story: true, s: 7 }); if (Object.keys(lost).length) g.got('Left on the trail: ' + words(lost));
   }
+  // Up again, right here. Whatever was chasing you has lost interest.
+  up(how) {
+    const g = this.g, J = this.J, t = this.trip, w = J.w; if (how === 'stone' && !this.pocket.take()) return false; t.life = t.feet = 100; w.warm = t.warm = 100; t.food = Math.max(t.food, 55); w.st = w.max; t.guard = 1; this.cs = this.fs = 0; this.back(); const [x, z, a] = near(w, J.land, J.step.trail); w.place(x, z, a); w.vy = w.hop = w.trip = w.slid = 0; J.cam.snap(w); J.keep(); J.hud(true); g.snd.sting('safe'); g.veil(false); g.tell(this.say('woke', L.woke), { story: true, s: 6 }); if (!g.save.told.includes('tipstone')) { g.save.told.push('tipstone'); g.wait(6.5).then(() => { if (g.mode() === 'walk' && !J.talking) g.tell(L.tip, { s: 6.5 }); }); } return true;
+  }
+  // The first rest at a new fire puts a warm stone in your pocket, and the last one has done its work.
+  rested(id) { const t = this.trip; t.guard = 0; if (id === 'harbour' && !(t.warmed || []).length) { t.warmed = [id]; return; } const n = this.pocket.gift(t, id); if (n) this.g.got(L.given(n)); }
   back() { const w = this.J.w; this.out = 0; w.down = w.kneel = 0; this.J.wide(false); this.still(); }
   // Called when the walk stops for another scene.
   stop() { this.care.stop(); if (this.out) { this.back(); $('dark').classList.remove('on'); } this.still(); }

@@ -3,8 +3,9 @@ import * as T from '../vendor/three.module.js';
 import { Bloom, drift, moor } from './bloom.js';
 import { real, airU, U } from './air.js';
 import { Meadow } from './meadow.js';
+import { WINDS } from './wind.js';
 const A = new URL('../assets/', import.meta.url).href, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), hash = (i, j, k) => { let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(k, 1274126177); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
-const WIND = { vHead: 'uniform float uTime, uWind;', vert: 'float hy = max(transformed.y, 0.); vec2 ph = instanceMatrix[3].xz; float gust = sin(uTime * 1.4 + ph.x * .23 + ph.y * .17) * .6 + sin(uTime * 3.3 + ph.x * 1.7 + ph.y) * .25 + .35; transformed.xz += vec2(.9, .35) * gust * hy * hy * uBend * (.4 + uWind);' };
+const WIND = { vHead: 'uniform float uTime, uWind;' + WINDS, vert: 'float hy = max(transformed.y, 0.); vec2 ph = instanceMatrix[3].xz; float gw = gustW(ph, uTime), gust = gw * 1.1 + .12 + sin(uTime * (2.6 + whW(ph) * 1.4) + ph.x * 1.7 + ph.y) * (.1 + .3 * gw); vec2 gd = vec2(.93, .37) * mat2(normalize(instanceMatrix[0].xz), normalize(instanceMatrix[2].xz)); transformed.xz += gd * min(gust * hy * hy * uBend * (.4 + uWind), hy * .8) + sin(uTime * 7. + position.xz * 9.) * .012 * hy * gw * min(uWind, 3.);' };
 export class Flora {
   // Too slow: draw fewer blades.
   cut = 1; less() { this.cut *= .7; this.meadow.trim(this.cut); }

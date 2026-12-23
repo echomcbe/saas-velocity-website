@@ -11,7 +11,7 @@ import { Crew, pose } from './crew.js';
 import { SeaSound } from './sea-sound.js';
 import { Deep } from './deep.js';
 import { wakeIn, wakeUp, titleUp } from './wake.js';
-import { LINES, PROMPTS } from './words-open.js';
+import { LINES, PROMPTS, WAIT } from './words-open.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k, sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, mix3 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)], ang = a => Math.atan2(Math.sin(a), Math.cos(a)), Y = V(0, 1, 0), NORTH = Math.PI;
 const E = (t, k) => { const e = document.createElement(t); Object.assign(e, k); return e; };
 
@@ -97,10 +97,13 @@ export class Opening {
   }
 }
 
+// Fetches the files ahead of time, while somebody is still reading the first screen.
+export const warm = () => { for (const f of ['boat.glb', 'dad.glb', 'paint.webp', 'wood.webp', 'sail.webp', 'sail_n.webp', 'foam.webp', 'spray.webp']) fetch('assets/boat/' + f, { priority: 'low' }).then(q => q.blob()).catch(() => { }); };
+
 // ---------- what happens, in order. at: when each line is said. s: seconds.
 const ORDER = ['black', 'lamp', 'banter', 'light', 'hat', 'turn', 'wave1', 'wave2', 'wave3', 'under', 'shore', 'title'];
 const BEATS = {
-  black: { s: 5, at: [.35, 3.5], len: [3.0, 1.6], in() { this.fade = 1; }, up(o, t, dt) { const s = this.x.snd; if (!this.snd) this.snd = new SeaSound(s); if (!o.sang && s.c && t > .15) { o.sang = true; this.snd.sing(2.2); } this.snd.update(dt, .15, .35, 0, 0); } },
+  black: { s: 5, at: [.35, 3.5], len: [3.0, 1.6], in() { this.fade = 1; }, up(o, t, dt) { const s = this.x.snd; if (!this.snd) this.snd = new SeaSound(s); if (!o.sang && s.c && t > .15) { o.sang = true; this.snd.sing(2.2); } this.snd.update(dt, .15, .35, 0, 0); if (t > 6.5 && !this.ready) { this.doT.textContent = WAIT; this.do.className = 'wait on'; } } },
   lamp: { s: 9.6, at: [.7, 3.0, 5.7], in() { this.lampLit = .30; this.b.rest = V(.20, .345, -1.16); this.aim = { x: .1, y: 0 }; this.windy = .22; this.a.go = 1.5; },
     up(o, t, dt) { this.fade = 1 - sm(0, 1.1, t); const up = o.got ? 1 : this.press(o, dt, .8, 4.0) >= .98 ? (o.got = t, this.snd.creak(.6), 1) : sm(0, 1, o.v) * .92; o.a = lerp(o.a || 0, up, 1 - Math.exp(-dt * 7)); if (o.a > .10) this.lampOn = true; this.lampLit = lerp(.34, 1, o.a); this.wide = sm(5.0, 5.7, t); const see = sm(.4, .9, o.a); this.meLook = t > 3 && t < 4.6 ? [-.15, 1.15, -1.0] : mix3([.2, .5, -1.0], [-.12, 1.15, -1.0], see); this.dadO = { lean: lerp(.62, .14, see), look: mix3([-.1, .5, -1.4], [.36, 1.28, -1.84], see) }; this.crewDusk(o.a, t < .1 ? 1 : 0); this.sail(dt); this.ask(t > 1.0 && !o.got ? 'lamp' : null, o.v);
       if (t < 5.75 || !o.got) this.eye([-.62, 1.36 - .01 * t, -2.44], [-.02, 1.02, -.80], 44, .8); else { if (!o.c2) { o.c2 = 1; this.cut = true; } this.eye([-.44, 1.36, -1.02 + (t - 5.7) * .008], [.42, 1.16, -1.86], 40, .9, { expo: .66 }); } } },

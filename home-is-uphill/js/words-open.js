@@ -24,3 +24,5 @@ export const PROMPTS = {
   under: { touch: "Hold to reach", keys: "Hold E to reach", pad: "Hold A to reach" },
   shore: { touch: "Swipe up to lift your head", keys: "Press W to lift your head", pad: "Stick up to lift your head" }
 };
+// Only on a slow line, while the pictures are still on their way.
+export const WAIT = 'Looking for the matches';

@@ -1,6 +1,6 @@
 // Home Is Uphill. This file runs the story: title, climb, summit, the book, skiing down, camp.
 import { Boat } from './voyage.js';
-import { Opening } from './opening.js';
+import { Opening, warm } from './opening.js';
 import W0 from './words.js';
 import { Weather } from './weather.js';
 import * as T from '../vendor/three.module.js';
@@ -183,4 +183,5 @@ intro = async () => {
   const o = opening = new Opening({ r, scene, cam, post, world, village, air, hero, wear, save, snd, held, eye, touch, crewman, veil, level: Q.level, size: () => [W, H], paused: () => paused, day: v => { day = dayTo = v; }, force: v => { force = v; }, trees: v => { floraOn = v; flora.show(v); } });
   if (TEST) window.OP = o; pose = dt => o.update(dt); veil(false); const ok = await o.play(); opening = null; if (me !== run) return; pose = null; if (ok) goWalk(); else intro0();
 };
+if (!save.seen && !TEST) setTimeout(warm, 2500);
 boot();

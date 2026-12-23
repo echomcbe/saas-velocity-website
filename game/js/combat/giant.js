@@ -65,6 +65,8 @@ export class Giant {
     if (T.stagT <= 0 && !T.immune) { if (T.act && !T.act.finisher) C.endAction(T.act); if (!T.act) { T.flinchT = Math.max(T.flinchT, 0.85); c.stop?.(); C.play(c, 'hit'); } C.lean(c, T.stagMax * (big ? 0.24 : 0.3)); }
   }
   /** It goes down: the big moment of the fight. */
+  /** The class to strike it with: one of the three in your hand if you have it, else the first that beats it. */
+  foil() { const C = this.C, R = C.g.rings, mine = C.clsOf(this.c); let b = null, m = 1.01; for (const u of R?.equipped || []) { const r = u && R.get?.(u), q = r && C.g.data.byId[r.id]?.cls, e = q ? C.matchup(q, this.c) : 0; if (e > m) { m = e; b = q; } } if (b) return b; for (const q in C.g.data.classes || {}) if (C.matchup(q, this.c) > 1.01) return q; return mine; }
   fall(time) { const C = this.C, c = this.c; this.fallT = time; C.slow(0.26, 0.85); C.sound('topple', c); C.g.bus.emit('topple', { actor: c, time }); C.later(0.42, () => { if (c.fight.stagT <= 0) return; C.g.fx?.stamp?.(c.pos, { size: c.size || 7, cls: c.cls, power: 1.6 }); C.sound('slam', c); C.shake(0.7, 0.6); C.hitstop(0.12); }); }
 
   /** Its own blows among the others: how well does each fit right now? */
@@ -76,9 +78,14 @@ export class Giant {
 
   update(dt) {
     const C = this.C, c = this.c, T = c.fight, t = T.brain?.target, on = C.alive(c) && T.brain?.mode === 'fight' && !T.immune && c.team !== C.g.player.team; if (this.rideRest > 0) this.rideRest -= dt; this.underT = t && C.fitsUnder(t, c) && C.room(c, t) < 0 ? this.underT + dt : Math.max(0, this.underT - dt * 2); this.live = on || (this.live && T.stagT > 0);
-    for (const p of this.places) { if (p.down > 0) { p.down -= dt; continue; } if (on && !p.fx && C.g.fx?.weakspot) { this.spot(p); p.fx = C.g.fx.weakspot(c, { pos: () => this.spot(p), radius: p.r, cls: C.clsOf(c) }); p.fx?.set?.(1 - p.hp); } else if (!on && p.fx) { p.fx.stop?.(); p.fx = null; } }
+    if ((this.markT = (this.markT || 0) - dt) <= 0) { this.markT = 0.25; this.choose(on); } for (const p of this.places) { if (p.down > 0) { p.down -= dt; continue; } if (on && p.show && !p.fx && C.g.fx?.weakspot) { this.spot(p); p.fx = C.g.fx.weakspot(c, { pos: () => this.spot(p), radius: p.r * 0.5, cls: this.foil() }); p.fx?.set?.(1 - p.hp); } else if ((!on || !p.show) && p.fx) { p.fx.stop?.(); p.fx = null; } }
     this.sit = Math.max(0, this.sit - dt / 1.2); const want = T.stagT > 0.7 ? 1 : 0, k = (this.k = damp(this.k, want, want ? 7 : 3.4, dt)), b = c.body; if (b && (k > 0.002 || this.sit > 0 || this.bent)) { const e = smooth(0, 1, k), s = Math.sin(Math.min(1, this.sit * 1.6) * 1.57), H = c.height || 5; b.rotation.z = this.lean * e * (this.legs ? 0.42 : 0.55); b.position.y = -H * (e * (this.legs ? 0.16 : 0.05) + s * (this.legs ? 0.2 : 0)); this.bent = k > 0.002 || this.sit > 0; if (!this.bent) { b.rotation.z = 0; b.position.y = 0; } }
     if (on && this.told < 3 && c.fight.brain.target === C.me) this.hint(dt);
+  }
+  /** Only the marks that help you right now: the nearest place you can reach, and one more; everything when it lies on the ground. */
+  choose(on) {
+    const C = this.C, me = C.me, ride = me?.fight?.ride?.on === this.c, up = me ? me.pos.y + (me.height || 1.6) * 1.2 + 3 : 0; for (const p of this.places) p.was = p.show; for (const p of this.places) p.show = false; if (!on || !me) return; let left = this.fallen ? 3 : 2;
+    while (left-- > 0) { let b = null, m = 1e9; for (const p of this.places) { if (p.show || p.down > 0) continue; if (ride ? p.kind !== 'back' : false) continue; const q = this.spot(p); if (!ride && !this.fallen) { if (p.kind === 'back') { if (!canRide(C, me, this.c) || C.room(me, this.c) > 6) continue; } else if (p.kind === 'belly') { if (!C.fitsUnder(me, this.c) || C.edge(this.c, me.pos.x, me.pos.z) > 1.5) continue; } else if (q.y - p.r > up || (p.kind === 'leg' && this.places.some((o) => o !== p && o.kind === 'leg' && o.show))) continue; } const d = Math.hypot(me.pos.x - q.x, me.pos.z - q.z) - (p.was ? 1.2 : 0); if (d < m) { m = d; b = p; } } if (!b) return; b.show = true; }
   }
   /** Three short words of advice in the first fights against something huge, one after the other. */
   hint(dt) {

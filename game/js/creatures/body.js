@@ -24,7 +24,7 @@ export class Creature {
   /** radius: for walking between trees and houses, limited. height and hull: the true body. hull = circles along the back from tail to head, {f: metres from the middle, + is towards the head, r: half width there}. */
   measure() {
     const s = this.size, P = this.nature.P, L = s * this.long, half = s * this.wide * 0.5, H = this.hull; this.radius = clamp(s * Math.max(0.17, this.long * 0.24), 0.2, 3.2); this.height = Math.max(0.4, s * this.tall * 0.95); this.wade = P.sea ? this.height * 0.4 : wadeOf(P, s, this.height); this._pw = null;
-    const n = L > half * 2.3 ? clamp(Math.ceil(L / (1.8 * half)), 2, 7) : 1; H.length = n; for (let i = 0; i < n; i++) { const o = (H[i] ||= { f: 0, r: 0 }); o.f = n > 1 ? (-0.5 + i / (n - 1)) * (L - 2 * half) : 0; o.r = !i && n > 2 ? half * 0.6 : half; }
+    const n = L > half * 2.3 ? clamp(Math.ceil(L / (1.8 * half)), 2, 7) : 1; H.length = n; for (let i = 0; i < n; i++) { const o = (H[i] ||= { f: 0, r: 0 }); o.f = n > 1 ? (-0.5 + i / (n - 1)) * (L - 2 * half) : 0; o.r = Math.max(0.18, s * 0.14 * (!i && n > 2 ? 0.75 : 1), !i && n > 2 ? half * 0.6 : half); } // never so thin that a clean aim misses it
     this.halfLong = Math.max(L * 0.5, half); this.reach = s > 5 && n > 1 ? L * 0.5 - Math.min(half, 2) : 0; // reach: how far from the middle the two ends touch walls
     if (P.sea) { this.draft = Math.min(s * 0.3, this.height * 0.75); this.float = Math.min(s * 0.36, this.height * 0.55 + s * 0.06) + 0.25; }
   }

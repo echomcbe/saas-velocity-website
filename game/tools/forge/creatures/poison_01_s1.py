@@ -6,16 +6,16 @@ import plans, kit
 from plans import *
 K = Beast('poison_01_s1'); GLOW = '#6a4aa8'; rad = np.radians
 # ------------------------------------------------------------------ the line of the animal. s runs from the head base (0) to the tail tip (L); el: how steep, az: where it heads, ro: sideways lean (degrees)
-L, N_ = 4.7, 24
-RR = PchipInterpolator([0, .2, .6, 1.2, 2.0, 2.9, 3.7, 4.3, 4.7], [.118, .096, .086, .097, .106, .096, .066, .034, .009]); _e = PchipInterpolator([0, .15, .35, .65, .95, 1.18, 1.38, 1.60, 1.9, 2.3, 4.7], [56, 78, 92, 112, 116, 92, 50, 16, 4, 0, 0])
-EL = lambda s: _e(s) + (np.asarray(s) > 2.0) * np.degrees(np.arcsin(-RR.derivative()(s)))
-AZ = PchipInterpolator([0, .4, .8, 1.1, 1.4, 1.8, 2.3, 2.8, 3.2, 3.6, 4.0, 4.4, 4.7], [10, 14, 34, 62, 92, 136, 214, 282, 300, 268, 214, 196, 230]); RO = PchipInterpolator([0, .25, .6, 1.0, 1.4, 1.8, 4.7], [-13, -10, 4, 11, 6, 0, 0])
+L, N_ = 3.9, 22
+RR = PchipInterpolator([0, .2, .5, 1.0, 1.7, 2.4, 3.1, 3.6, 3.9], [.122, .096, .086, .098, .108, .096, .064, .032, .009]); _e = PchipInterpolator([0, .13, .30, .55, .80, 1.00, 1.18, 1.38, 1.6, 2.0, 3.9], [56, 78, 92, 112, 116, 92, 50, 16, 4, 0, 0])
+EL = lambda s: _e(s) + (np.asarray(s) > 1.75) * np.degrees(np.arcsin(-RR.derivative()(s)))
+AZ = PchipInterpolator([0, .33, .66, .92, 1.17, 1.5, 1.9, 2.33, 2.66, 3.0, 3.32, 3.65, 3.9], [10, 14, 34, 62, 92, 136, 214, 282, 300, 268, 214, 196, 230]); RO = PchipInterpolator([0, .2, .5, .85, 1.2, 1.5, 3.9], [-13, -10, 4, 11, 6, 0, 0])
 S = np.linspace(0, L, 2401); ds = S[1]; T0 = np.stack([0 * S, np.sin(rad(EL(S))), np.cos(rad(EL(S)))], 1); PR = -np.cumsum(T0, 0) * ds
 C_ = lambda s: rot(0, 0, float(RO(s))) @ rot(0, float(AZ(s)), 0); T1 = np.array([C_(q) @ t for q, t in zip(S, T0)]); PP = -np.cumsum(T1, 0) * ds  # rest line and posed line
-PP[:, 1] -= (PP[:, 1] - RR(S))[S > 1.9].min(); gc = PP[(S > 1.0) & (S < 3.8)].mean(0); PP[:, [0, 2]] -= gc[[0, 2]]; tip = PP[-1]; d_ = np.hypot(tip[0], tip[2]); PR += V(0, tip[1], -d_) - PR[-1]; ph = np.arctan2(-tip[0], -tip[2])
+PP[:, 1] -= (PP[:, 1] - RR(S))[S > 1.62].min(); gc = PP[(S > .85) & (S < 3.2)].mean(0); PP[:, [0, 2]] -= gc[[0, 2]]; tip = PP[-1]; d_ = np.hypot(tip[0], tip[2]); PR += V(0, tip[1], -d_) - PR[-1]; ph = np.arctan2(-tip[0], -tip[2])
 BN = np.stack([0 * S, -T0[:, 2], T0[:, 1]], 1)  # belly direction
 at = lambda s, A=PR: np.array([np.interp(s, S, A[:, i]) for i in range(3)])
-js = np.linspace(L, 0, N_ * 3); K.serpent([at(q) for q in js], RR(js), H=1.34, head=tuple(at(0) + V(0, .150, .175)), bones=N_, k=.03); H = K.H; bone_s = lambda s: f's{int(np.clip((L - s) / L * N_, 0, N_ - 1))}'
+js = np.linspace(L, 0, N_ * 3); K.serpent([at(q) for q in js], RR(js), H=1.62, head=tuple(at(0) + V(0, .170, .190)), bones=N_, k=.03); H = K.H; bone_s = lambda s: f's{int(np.clip((L - s) / L * N_, 0, N_ - 1))}'
 D_ = [C_(L - (i + .5) / N_ * L) for i in range(N_)]; prev = rot(0, np.degrees(ph), 0); K.pose['root'] = [0, float(ph), 0]
 for i, c in enumerate(D_): r = c @ prev.T; K.pose[f's{i}'] = [float(np.arctan2(r[2, 1], r[2, 2])), float(-np.arcsin(np.clip(r[2, 0], -1, 1))), float(np.arctan2(r[1, 0], r[0, 0]))]; prev = c
 # the same line runs on through the head (s < 0) so that the scale rows flow from the crown down the neck
@@ -35,11 +35,11 @@ X_ = V(1, 0, 0); sp = lambda s, f_: f_ * float(HW(s)); RIBS = [(s_ - .11, .085, 
 for s0_, x0_, s1_, x1_ in RIBS: K.b.cap(bone_s(s1_), hc(s0_, x0_) + at(s0_, BN) * .030, hc(s1_, x1_) + at(s1_, BN) * .010, .034, .016, .04)
 # ------------------------------------------------------------------ the head: short, broad, blunt; heavy venom glands, stern brow shield
 e, c, sl_ = K._e, K._c, K.b.slab; h = K.h
-e('head', (0, .040, -.045), (.182, .150, .185), .06); e('head', (.104, -.034, -.010), (.086, .086, .130), .08); sl_('head', h(0, .000, .04), h(0, -.030, .212), .152 * H, .084 * H, V(0, 1, .14), .62, .07 * H); e('head', (0, -.034, .226), (.066, .048, .052), .05)
+e('head', (0, .040, -.045), (.182, .150, .185), .06); e('head', (.104, -.034, -.010), (.086, .086, .130), .08); sl_('head', h(0, .000, .04), h(0, -.030, .212), .152 * H, .084 * H, V(0, 1, .14), .62, .07 * H); e('head', (0, -.034, .226), (.066, .048, .052), .05); e('head', (.098, .034, .062), (.116, .116, .116), .030)
 sl_('jaw', h(0, -.112, -.05), h(0, -.108, .190), .128 * H, .066 * H, V(0, 1, 0), .46, .04 * H); e('jaw', (0, -.110, .198), (.058, .031, .048), .02)
 K.nz = .278; K.mouth(-.084, .0, .30, .0060, .235, 2., -.030); K.b.cut('head', h(.030, -.012, .268), V(.0060, .0045, .012) * H, .006 * H); K.nos = []
 EYES['kid'] = [(-1.0, -.16), (-.78, .34), (-.24, .70), (.40, .74), (.90, .40), (1.0, -.10), (.70, -.56), (.10, -.78), (-.56, -.62)]
-K.look('kid', at=(.126, .034, .120), look=(.60, .08, .80), size=.098, top="#6cb800", low="#f6ff6a", glow=.55, slit=.40, tall=.74, tilt=0, lid=0, iris=(-.06, -.04, .88), pupil='#14041f', lash='#14041f')
+K.look('kid', at=(.164, .042, .150), look=(.60, .08, .80), size=.093, top="#6cb800", low="#f6ff6a", glow=.55, slit=.40, tall=.74, tilt=0, lid=0, iris=(-.06, -.04, .88), pupil='#14041f', lash='#14041f')
 def lid(k_=30):  # a smooth heavy upper lid, laid over the eye like the brow scale of a real cobra
     e_ = K.dec[-1]; p = e_['shape']; tp = p[:int(np.argmax(p[:, 0])) + 1]; q = catmull(np.c_[tp, tp[:, 0] * 0], k_)[:, :2] + V(0, .11); q = e_['o'] + (e_['u'] * q[:, :1] + e_['v'] * q[:, 1:]) * e_['z']; q = K.drop(K.b.arrays(), q, e_['d']); r = np.interp(np.linspace(0, 1, k_), [0, .3, .75, 1], [.003, .0066, .0062, .003]) * H
     for i in range(k_ - 1): K.b.cap('head', q[i] - e_['d'] * .003 * H, q[i + 1] - e_['d'] * .003 * H, r[i], r[i + 1], .007 * H)
@@ -64,10 +64,10 @@ def bud(p, ax, L_, R_, bone, pal='bud', turn=1.15, k=5, mirror=False, n=30, m=45
     """A furled flower: k petals wound round each other, each lies over the next with a clear edge. The side channel says how far it is across one petal."""
     ax = unit(ax); u = unit(np.cross(ax, V(1, .1, .05))); w = np.cross(ax, u); t = np.linspace(0, 1, n) ** .9; W = PchipInterpolator([0, .06, .26, .50, .76, .93, 1], [.30, .62, 1., .93, .56, .19, .012])(t) * R_; a = np.arange(m + 1) / m * 6.283185; sw = ((a[None] * k / 6.283185 + turn * k / 5 * t[:, None] * 1.6) % 1); r = W[:, None] * (1 + .17 * smooth(.03, .30, t)[:, None] * (sw ** .7 - .45)); C = p + ax * (t * L_)[:, None] + np.asarray(bend) * (t ** 2)[:, None]
     v = (C[:, None] + (u * np.cos(a)[:, None] + w * np.sin(a)[:, None])[None] * r[..., None]).reshape(-1, 3); f = np.array([z for i in range(n - 1) for j in range(m) for z in ([i * (m + 1) + j, (i + 1) * (m + 1) + j, i * (m + 1) + j + 1], [i * (m + 1) + j + 1, (i + 1) * (m + 1) + j, (i + 1) * (m + 1) + j + 1])]); g = v[f[m * 8]]; f = f if np.cross(g[1] - g[0], g[2] - g[0]) @ (g.mean(0) - C[4]) > 0 else f[:, ::-1]; K.parts.append(((v, f, np.c_[np.repeat(np.clip(t, 0, .999), m + 1) + 2 * K.T(pal), sw.ravel()]), 8, bone, mirror)); return C
-tips = []; GRN = .54; s_b = .17; b0 = at(s_b) - at(s_b, BN) * .055; ax_b = unit(at(s_b, T0) * .74 - at(s_b, BN) * .90); C_b = bud(b0, ax_b, .43, .125, bone_s(s_b), bend=at(s_b, T0) * .05)
+tips = []; GRN = .54; s_b = .20; b0 = at(s_b) - at(s_b, BN) * .060; ax_b = unit(V(0, .70, -.72)); C_b = bud(b0, ax_b, .80, .185, bone_s(s_b), bend=V(0, .16, .05))
 for k in range(5):  # the leaves that hold it: small, a little too big for their job, curled out at the points
-    a = 1.2566 * k + .4; u_ = unit(np.cross(ax_b, X_)); rd = u_ * np.cos(a) + np.cross(ax_b, u_) * np.sin(a); petal(b0 + ax_b * .012 + rd * .034, unit(ax_b * .75 + rd * .80), rd, .185, .058, 'sepal', bone_s(s_b), .10, .42, .30, .03, k * 1.3, .0, mirror=False, m=14, nx=7, th=.005)
-q_ = C_b[-1]; r = .027; K.ball(q_ + ax_b * r * .55, r, 'dew', bone_s(s_b), mirror=False)  # the one drop of light
+    a = 1.2566 * k + .4; u_ = unit(np.cross(ax_b, X_)); rd = u_ * np.cos(a) + np.cross(ax_b, u_) * np.sin(a); petal(b0 + ax_b * .020 + rd * .050, unit(ax_b * .75 + rd * .80), rd, .270, .086, 'sepal', bone_s(s_b), .10, .42, .30, .03, k * 1.3, .0, mirror=False, m=14, nx=7, th=.005)
+q_ = C_b[-1]; r = .040; K.ball(q_ + ax_b * r * .55, r, 'dew', bone_s(s_b), mirror=False)  # the one drop of light
 # ------------------------------------------------------------------ mouth
 f0 = h(.030, -.072, .228); K.hard2([f0 + V(0, .012, -.004), f0 + V(0, -.012, .004), f0 + V(0, -.024, .003), f0 + V(0, -.034, -.002)], np.array([.0070, .0062, .0040, .0008]) * H, 'fang', 'head', n=16, seg=10)
 K.hard2([h(0, -.104, .10), h(0, -.092, .22), h(0, -.086, .30), h(.010, -.098, .355)], np.array([.010, .0095, .0078, .0064]) * H, 'tongue', 'jaw', False, flat=.45, n=16)
@@ -76,7 +76,7 @@ for sx in (1, -1): K.hard2([h(.010, -.0965, .350), h(.010 + .008 * sx, -.108, .3
 back, side_, lime, pale, ink = [hexc(q) for q in ('#3a1c78', '#7238ac', '#b4e23c', '#dfd998', '#1a0730')]
 sig, sigb, sigc = [np.cumsum(ds / (RL * k_)) for k_ in (.235, .50, 2.30)]  # scale rows, belly plates, bars: all shrink with the body
 SF = K.b.arrays(); stretch = lambda p_: V(p_[0], p_[1], p_[2] * (.80 if p_[2] > 0 else 1)); onface = lambda pts, d, n=400: (lambda C: cKDTree((K.drop(SF, K.hc + C * H, unit(d)) - K.hc) / H))(catmull([stretch(p) for p in pts], n))
-SHIELD = [onface(p_, d) for p_, d in (([(0, .12, .235), (0, .12, .125)], (0, 1, 0)), ([(0, .14, -.045), (0, .14, -.150)], (0, 1, 0)), ([(0, .12, .125), (.046, .12, .135), (.074, .12, .100), (.066, .13, .010), (0, .14, -.045)], (0, 1, 0)), ([(.074, .12, .100), (.058, .1, .175), (0, .1, .195)], (0, 1, 0)), ([(.046, .1, .188), (.050, .09, .240), (0, .08, .275)], (0, 1, 0)), ([(.066, .13, .010), (.100, .12, -.020), (.140, .1, -.030)], (.2, 1, 0)), ([(0, .14, -.150), (.050, .13, -.165), (.098, .11, -.130), (.100, .12, -.020)], (0, 1, 0)), ([(.050, .09, .240), (.075, .05, .250), (.085, -.02, .255)], (.6, .8, .2)), ([(.0, .05, .245), (0, .05, .285), (.022, .05, .306), (.050, .03, .300)], (0, 1, 0)), ([(0, .05, .285), (0, .03, .306)], (0, 1, .4)), ([(.032, -.075, .31), (.027, -.034, .32), (0, -.022, .325)], (0, .1, 1)), ([(.027, -.034, .32), (.050, -.026, .30), (.075, -.030, .27)], (.5, .1, 1)))]
+SHIELD = [onface(p_, d) for p_, d in (([(0, .2, .095), (.050, .2, .050), (.062, .2, -.030), (0, .2, -.125)], (0, 1, 0)), ([(.050, .2, .050), (.112, .2, .010), (.128, .18, -.080), (.040, .2, -.080)], (.1, 1, 0)), ([(0, .2, .095), (.030, .16, .150)], (0, 1, .2)))]  # the crown is drawn like a bud
 LINER = []
 kb = np.floor(np.interp(.24, S2, sigb)); BANDS = [-99]
 def _skin(P, N):
@@ -84,7 +84,7 @@ def _skin(P, N):
     hd = smooth(-.045, .035, (P - at(0)) @ T0[0]); front = np.where(hood * (1 - hd) > .30, (N * BL[j]).sum(1) > 0, v > 0)  # the half shields curl forward, so there the skin normal tells front from back
     lat = np.where(front, 1 - .5 * np.clip(x / hw, 0, 1), .5 * np.clip(x / hw, 0, 1)); y = lerp(np.arctan2(x, -v) / np.pi, lat, hood)  # 0 back, .5 side, 1 belly
     # skin: night violet on the back, warmer to the side, plum to the tail and to the thin rim of the hood
-    big = noise3(P, 2.1, 3) - .5; c = mix(back, side_, smooth(.08, .58, y + .22 * big)); c = mix(c, hexc('#6e1c84'), .70 * smooth(2.36, 4.47, s)); rim = np.clip(x / hw, 0, 1) * hood; c = mix(c, hexc('#74127e'), .85 * smooth(.42, .95, rim))
+    big = noise3(P, 2.1, 3) - .5; c = mix(back, side_, smooth(.08, .58, y + .22 * big)); c = mix(c, hexc('#6e1c84'), .70 * smooth(1.98, 3.74, s)); rim = np.clip(x / hw, 0, 1) * hood; c = mix(c, hexc('#74127e'), .85 * smooth(.42, .95, rim))
     # the head: dark crown, violet cheeks, magenta shadow behind the eye
     c2 = mix(hexc('#8a4cc0'), hexc('#4a2292'), smooth(.0, .085, q[:, 1] + .03 * big)); es = np.exp(-(np.linalg.norm((A - V(.150, -.040, .090)) / V(.05, .035, .055), axis=1)) ** 2 * 1.2); c2 = mix(c2, hexc('#f06ab8'), .70 * es); c = mix(c, c2, hd)
     # diamond scales in true rows, from the crown to the tail tip
@@ -92,18 +92,20 @@ def _skin(P, N):
     cols = 13.; sg_ = np.interp(s, S2, sig); a_, b_ = sg_ + y * cols, sg_ - y * cols; fa, fb = a_ % 1, b_ % 1; ed = np.minimum(np.minimum(fa, 1 - fa), np.minimum(fb, 1 - fb)); tail = (fa + fb) / 2; idn = np.sin(np.floor(a_) * 12.9 + np.floor(b_) * 78.2) * 43758.5 % 1; ge = smooth(.13, .02, ed); sz = r * .235
     c = c * (1 - .50 * ge * ka)[:, None] * (1 + ka * (.36 * (tail - .5) + .16 * (idn - .5)))[:, None]; hm += ka * sz * (.13 * smooth(0, .3, ed) + .12 * tail)
     # the pale chevron bars of a king cobra: widest on the spine, running out in a point on the flank, gone at the tail tip
-    mark = hood * (~front) * smooth(.16, .24, s) * smooth(.86, .74, s); st_ = smooth(.07, .12, s) * (1 - hd) * smooth(4.51, 4.17, s) * (1 - mark); u = np.interp(s, S2, sigc) + .62 * y; run = smooth(.78, .12, y) ** .6 * np.where(front, 1 - hood, 1.); lc = mix(hexc('#a884d8'), hexc('#dcd4a0'), smooth(.60, .05, y)); lc = mix(lc, hexc('#d98ad0'), .55 * smooth(3.23, 4.30, s)) * (1 - .38 * ge)[:, None]
-    for at_, wd in ((0., .088), (.215, .030)): fu = ((u - at_) % 1) - .5; w = wd * run; on = (w > .006) * st_ * (np.interp(np.floor(u - at_) + .5, sigc, S2) > .42); bar = smooth(w + .008, w - .008, np.abs(fu)) * on; halo = smooth(w + wd * 1.1 + .02, w + .01, np.abs(fu)) * on; c = c * (1 - .50 * halo * (1 - bar))[:, None]; c = mix(c, lc, bar); rise = .04 + .96 * smooth(3.87, 0.39, s) ** 1.7; core = np.exp(-(fu / (.62 * w + 1e-4)) ** 2) * bar; em = em + mix(lc, hexc('#eaff8a'), .5 * core) * ((.05 * bar + .10 * core) * rise * (1 - .5 * ge))[:, None] + hexc('#7ee83a') * (.02 * halo * (1 - bar) * rise)[:, None]  # the poison glows inside the bands and rises to the bite: bright at the neck, asleep at the tail; one broad bar, one fine echo behind it, all the way down
+    mark = hood * (~front) * smooth(.16, .24, s) * smooth(.86, .74, s); st_ = smooth(.07, .12, s) * (1 - hd) * smooth(3.78, 3.49, s) * (1 - mark); u = np.interp(s, S2, sigc) + .62 * y; run = smooth(.78, .12, y) ** .6 * np.where(front, 1 - hood, 1.); lc = mix(hexc('#a884d8'), hexc('#dcd4a0'), smooth(.60, .05, y)); lc = mix(lc, hexc('#d98ad0'), .55 * smooth(2.70, 3.60, s)) * (1 - .38 * ge)[:, None]
+    for at_, wd in ((0., .088), (.215, .030)): fu = ((u - at_) % 1) - .5; w = wd * run; on = (w > .006) * st_ * (np.interp(np.floor(u - at_) + .5, sigc, S2) > .42); bar = smooth(w + .008, w - .008, np.abs(fu)) * on; halo = smooth(w + wd * 1.1 + .02, w + .01, np.abs(fu)) * on; c = c * (1 - .50 * halo * (1 - bar))[:, None]; c = mix(c, lc, bar); rise = .04 + .96 * smooth(3.24, 0.32, s) ** 1.7; core = np.exp(-(fu / (.62 * w + 1e-4)) ** 2) * bar; em = em + mix(lc, hexc('#eaff8a'), .5 * core) * ((.05 * bar + .10 * core) * rise * (1 - .5 * ge))[:, None] + hexc('#7ee83a') * (.02 * halo * (1 - bar) * rise)[:, None]  # the poison glows inside the bands and rises to the bite: bright at the neck, asleep at the tail; one broad bar, one fine echo behind it, all the way down
     # the false eyes on the back of the hood, petal shaped, with one fang between them: whoever comes from behind is being watched too
     if mark.max() > 0: ux, us = x - .152, s - .455; ca, sa = np.cos(.42), np.sin(.42); u_, v_ = ux * ca - us * sa, us * ca + ux * sa; e_ = np.where(np.abs(u_) < .150, np.abs(v_) / (.084 * np.clip(1 - (u_ / .150) ** 2, .02, 1)), 9.); m_ = mark > .5; e_ = np.where(m_, e_, 9.); c = c * (1 - .55 * smooth(1.6, 1.0, e_))[:, None]; ey = mix(hexc('#ff7cc8'), hexc('#8c1480'), smooth(.15, .60, e_)); sl2 = smooth(1.2, .8, np.abs(u_ + .01) / (.020 * np.clip(1 - (v_ / .066) ** 2, .02, 1))); ey = mix(ey, hexc('#140420'), sl2); c = mix(c, hexc('#d8ea74') * (1 - .3 * ge)[:, None], smooth(1.02, .96, e_)); c = mix(c, ink, smooth(.74, .69, e_)); c = mix(c, ey, smooth(.60, .55, e_)); ts = np.clip((s - .550) / .215, 1e-4, .9999); ws = .058 * ts ** .42 * (1 - ts) ** .85; ln = smooth(ws * 1.10, ws * .88, x) * (s > .552) * (s < .763) * m_ * smooth(1.0, 1.06, e_); c = c * (1 - .5 * smooth(ws * 2.2 + .004, ws, x) * (s > .54) * (s < .775) * m_ * (e_ > 1.05) * (1 - ln))[:, None]; c = mix(c, hexc('#d8ea74') * (1 - .3 * ge)[:, None], ln)
     # belly plates, each lapping over the next, with the two dark throat bands
     ww = r * .82 + .034 * hood * smooth(.05, .35, s); fb_ = np.interp(s, S2, sigb) + .14 * (x / ww) ** 2; ff = fb_ % 1; id_ = np.floor(fb_); wv = ww * (1 + .06 * np.sqrt(np.clip(1 - (2 * ff - 1) ** 2, 0, 1))); be = smooth(wv * 1.025, wv * .975, x) * front * (1 - hd)
-    bc = mix(pale, hexc('#a9bb58'), smooth(.7, 2.4, s)); bc = mix(bc, hexc('#b98cc4'), .75 * smooth(2.36, 4.08, s)); bc = mix(bc, hexc('#7d3a92'), .55 * smooth(.45, 1.02, x / wv) ** 1.5); bd = np.isin(id_, BANDS) * 1.; bc = mix(bc, mix(hexc('#34085c'), hexc('#6a1684'), smooth(.3, 1., x / wv)), .97 * bd); bc = bc * (.74 + .36 * smooth(0, .6, ff))[:, None] * (1 - .62 * smooth(.10, .015, np.minimum(ff, 1 - ff)))[:, None]
+    bc = mix(pale, hexc('#a9bb58'), smooth(.7, 2.4, s)); bc = mix(bc, hexc('#b98cc4'), .75 * smooth(1.98, 3.42, s)); bc = mix(bc, hexc('#7d3a92'), .55 * smooth(.45, 1.02, x / wv) ** 1.5); bd = np.isin(id_, BANDS) * 1.; bc = mix(bc, mix(hexc('#34085c'), hexc('#6a1684'), smooth(.3, 1., x / wv)), .97 * bd); bc = bc * (.74 + .36 * smooth(0, .6, ff))[:, None] * (1 - .62 * smooth(.10, .015, np.minimum(ff, 1 - ff)))[:, None]
     c = mix(c, bc, be); hm = lerp(hm, r * .5 * (.12 * smooth(0, .10, ff) + .07 * (1 - ff)), be); edge = smooth(1.20, 1.04, x / wv) * front * (1 - be) * (1 - hd); c = c * (1 - .45 * edge)[:, None]
     # spread ribs under the skin of the hood
     for s0_, x0_, s1_, x1_ in RIBS: tt = np.clip((x - x0_) / (x1_ - x0_), 0, 1.6); dl = np.abs(s - lerp(s0_, s1_, np.minimum(tt, 1.))); gt = smooth(.02, .35, tt) * smooth(1.5, 1.1, tt) * front * (1 - be) * (1 - hd); rb = np.exp(-(dl / .012) ** 2) * gt; c = c * (1 - .34 * np.exp(-((dl - .034) / .016) ** 2) * gt)[:, None]; c = mix(c, hexc('#b1379c'), .55 * rb * (.35 + .65 * tt.clip(0, 1)))
     # big head shields, lip scales, eye liner
-    hh = np.zeros(n)
+    hh = np.zeros(n); global BEAD
+    if BEAD is None: g_ = np.stack(np.meshgrid(*[np.arange(-22, 23)] * 3, indexing='ij'), -1).reshape(-1, 3); BEAD = cKDTree(g_ + np.random.default_rng(5).uniform(-.30, .30, g_.shape))
+    g1, g3 = noise3(P + 3., 120., 2) - .5, noise3(P + 11., 10., 3) - .5; D2, _ = BEAD.query(A / .0215, k=2, workers=-1); cel = D2[:, 1] - D2[:, 0]; bd_ = hd * smooth(.17, .06, q[:, 2]) * smooth(-.07, -.03, q[:, 1]); c = c * (1 + (-.34 * smooth(.22, .05, cel) + .16 * smooth(.2, .7, cel)) * bd_ + hd * (.22 * g1 + .40 * g3))[:, None]; hh += .0022 * smooth(.02, .5, cel) * bd_  # small round scales of a young skin, finer grain on the nose
     for z_ in SHIELD: d, _ = z_.query(A, workers=-1); gz = smooth(.0052, .0012, d); c = c * (1 - .60 * gz * hd)[:, None]; hh -= .0020 * gz
     up_ = my > 0; lip = np.where(up_, smooth(.052, .020, my + .10 * smooth(.02, -.2, q[:, 2])), smooth(-.100, -.080, my + .0 * q[:, 2]) * 0 + 1.) * smooth(-.20, -.06, q[:, 2]) * hd; lip = np.maximum(lip, hd * smooth(-.085, -.105, q[:, 1])); lc2 = mix(hexc('#a86fb4'), pale, np.where(up_, smooth(.045, .008, my), 1.)); lb = ((q[:, 2] + .012) / np.where(up_, .050, .046)) % 1; lg = smooth(.10, .02, np.minimum(lb, 1 - lb)) * (np.abs(my) < .060) * smooth(.235, .215, q[:, 2]); c = mix(c, lc2, .88 * lip); c = c * (1 - .45 * lg * lip)[:, None]; hh -= .0018 * lg * lip
     for tr_, w_, col, gl in LINER: d, jj = tr_.query(A, workers=-1); t = jj / 399.; kk = w_ * np.sin(np.pi * np.clip(t * .93 + .04, 0, 1)) ** .7; a = smooth(kk * 1.15, kk * .85, d) * hd; c = c * (1 - .5 * smooth(kk * 2.4, kk, d) * hd * (1 - a))[:, None]; c = mix(c, col, a); em = em * (1 - a)[:, None] + col * (a * gl)[:, None]
@@ -142,7 +144,7 @@ def skin2(A, P, nb, side):
     for o, w in ((-1, .5 * (.5 - t) ** 2), (0, .75 - t * t), (1, .5 * (.5 + t) ** 2)): np.add.at(W, (r, si[np.clip(c + o, 0, N_ - 1)]), w * (1 - f))
     W[:, hi] += f * (1 - jw); W[:, ji] += f * jw; return W
 # texture budget: sharp face, sharp hood front, less for the coil and the hidden petal backs
-_un = kit.unwrap; kt = np.interp(S2, [-.9, -.05, .12, .6, 1.2, L], [2.3, 2.3, 1.75, 1.6, .92, .80]); PT = np.concatenate([[[0, 0, 0]], np.cumsum((PL[1:] - PL[:-1]) * kt[1:, None], 0)])
+_un = kit.unwrap; kt = np.interp(S2, [-.9, -.05, .12, .5, 1.0, L], [2.3, 2.3, 1.75, 1.6, .92, .80]); PT = np.concatenate([[[0, 0, 0]], np.cumsum((PL[1:] - PL[:-1]) * kt[1:, None], 0)])
 def unwrap2(v, f, n, size):
     n0 = len(v) - sum(len(q[0][0]) * (2 if q[3] else 1) for q in K.parts); _, j = tree.query(v[:n0, 1:], workers=-1); w = v.copy(); w[:n0] = PT[j] + (v[:n0] - PL[j]) * kt[j, None]; o = n0; names = list(K.pi)
     for (pv, pf, sl), m, bn, mir in K.parts:
@@ -215,7 +217,7 @@ for i, C_p in enumerate(tips[:6]):  # it runs along the edges of the petals too,
         for sx in (1, -1): dropx(p * V(sx, 1, 1), r, bn, 1.25, 0., .8, 7, 8)
 hb = bone_s(.55); c0 = at(.55); fw, up = at(.55, BN), at(.55, T0)
 m0 = h(.0, -.090, .300)  # the hiss of a very small kettle
-wispx([m0, m0 + V(.03, .02, .10), m0 + V(-.02, .10, .17), m0 + V(.05, .20, .19), m0 + V(.0, .31, .17)], [.012, .036, .056, .060, .030], 'head', .4, 1.5)
+wispx([m0, m0 + V(.09, .00, .09), m0 + V(.19, .05, .14), m0 + V(.21, .15, .16), m0 + V(.27, .25, .15)], [.007, .018, .031, .036, .014], 'head', .4, 1.5)
 for x, z_, L_, sg, fc in ((.62, .42, .20, 1, .5), (-.60, .52, .13, -1, .2)): sproutx(x, z_, L_, sg, fc)
 puddlex(toperch(V(.20, 0, .74)), .040, 6.)
 from wonder import wonder

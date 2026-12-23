@@ -144,7 +144,7 @@ K.lay()
 p0, n = K.hit(MP[-1] + V(-.05, -.050, .012) * H, unit(V(.9, -.1, .2)), .3); [B('veilw1' + q, 'head', p0 * V(m, 1, 1)) for q, m in (('L', -1), ('R', 1))]
 for k_, w_, e_ in ((1., .0062, .10), (.62, .0040, .26), (.38, .0030, .34)):   # not wire but wind: each begins as a fold of skin and is air before it ends
     P_ = catmull([p0 - n * .010, p0 + V(.030, -.022 - .010 * (1 - k_), -.03), p0 + V(.085, -.050 - .03 * (1 - k_), -.19) , p0 + V(.150, -.040 - .10 * (1 - k_), -.46), p0 + V(.225, .025 - .12 * (1 - k_), -.80), p0 + V(.33, .035 - .10 * (1 - k_), -1.14), p0 + V(.50, .12, -1.44)], 90); P_ = P_[:int(90 * k_)]
-    [AIR.band(P_, a_, np.array([1.1, 1., .80, .50, .12]) * w_, 'veilw1R', e0=e_, e1=e_ + .06, edge=.0, streaks=1., fold=0., arc=.0, ends=(.0, .62), nx=3, m=int(44 * k_) + 8, mirror=True, pal='whisk') for a_ in ((0, 1., .1), (1., 0, .1))]
+    [AIR.band(P_, a_, np.array([1.1, 1., .80, .50, .12]) * w_, 'veilw1R', e0=e_, e1=e_ + .06, edge=.0, streaks=1., fold=0., arc=.0, ends=(.01, .62), nx=3, m=int(44 * k_) + 8, mirror=True, pal='whisk') for a_ in ((0, 1., .1), (1., 0, .1))]
 # ---- the throat: he has slept on clouds for so long that one has stayed
 rt = np.random.default_rng(21); sp = []
 for i in range(30):

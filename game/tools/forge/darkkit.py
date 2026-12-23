@@ -28,11 +28,11 @@ def clean_unwrap(v, f, n, size, _lib=kit.unwrap):
     i = i.copy(); mb = m[i[bad]].reshape(-1); i[bad] = (len(m) + np.arange(k * 3)).reshape(-1, 3).astype(i.dtype); return np.r_[m, mb], i, np.r_[uv, nu]
 kit.unwrap = clean_unwrap
 PX, PY = [0, .12, .28, .50, .76, 1], [.60, .92, 1., .80, .40, .0]; prof = PchipInterpolator(PX, PY); spin = PchipInterpolator([0, .16, .40, .62, .82, 1], [.04, .52, 1., .78, .38, .0]); XF = np.array([-1, -.68, -.36, 0, .36, .68, 1.]); CF = np.array([0, .60, .52, 1., .52, .60, 0]); LK = []
-def lk(p, n, d, L_, w, pal, bone, lift=.10, d2=None, free=.55, sink=.012, thick=.42, mid=None, bare=False):
-    """p, n: root on the skin and its normal. d: where the lock starts to flow, d2: where its tip points. free: part of the length that hugs the skin."""
-    p = np.asarray(p, float); mid = (abs(p[0]) < .004) if mid is None else mid
+def lk(p, n, d, L_, w, pal, bone, lift=.10, d2=None, free=.55, sink=.012, thick=.42, mid=None, bare=False, solo=False):
+    """p, n: root on the skin and its normal. d: where the lock starts to flow, d2: where its tip points. free: part of the length that hugs the skin. solo: only on this side, not mirrored."""
+    p = np.asarray(p, float); mid = (abs(p[0]) < .004 and not solo) if mid is None else mid
     if mid: p = p * V(0, 1, 1); n = unit(np.asarray(n) * V(0, 1, 1)); d = V(*d) * V(0, 1, 1); d2 = None if d2 is None else V(*d2) * V(0, 1, 1)
-    LK.append((p, np.asarray(n, float), unit(V(*d)), unit(V(*(d if d2 is None else d2))), L_, w, pal, bone, lift, free, sink, thick, mid, bare))
+    LK.append((p, np.asarray(n, float), unit(V(*d)), unit(V(*(d if d2 is None else d2))), L_, w, pal, bone, lift, free, sink, thick, mid, bare, solo))
 def grow(m=10):
     """Trace all locks over the skin at once and turn them into clean two-sided blades."""
     n_ = len(LK); P = np.array([q[0] for q in LK]); N = np.array([q[1] for q in LK]); D1, D2 = np.array([q[2] for q in LK]), np.array([q[3] for q in LK]); Le, W, LF, FR, SI, TH = [np.array([q[i] for q in LK]) for i in (4, 5, 8, 9, 10, 11)]; md = np.array([q[12] for q in LK]); BA = np.array([q[13] for q in LK]); C = np.zeros((m, n_, 3)); Q = np.zeros((m, n_, 3)); pos = P.copy(); hist = N.copy()
@@ -44,7 +44,7 @@ def grow(m=10):
         for k, o, r in ((7, 0, 1), (2, len(F), 0)):
             for a in range(m - 1):
                 for x in range(k - 1): j = o + a * k + x; z = [[j, j + 1, j + k], [j + 1, j + k + 1, j + k]]; fc += [y[::-1] for y in z] if r else z
-        v = np.vstack([F, G]); fc = np.array(fc); a0 = v[fc[0]]; nn = np.cross(a0[1] - a0[0], a0[2] - a0[0]); fc = fc if np.dot(nn, n[0]) > 0 else fc[:, ::-1]; K.parts.append(((v, fc, np.c_[np.r_[np.repeat(t, 7), np.repeat(t, 2)] + 2 * K.T(q[6]), np.r_[np.tile(XF, m), np.tile(X3, m)] * .5 + .5]), 8, q[7] if not q[12] else q[7].replace('R', ''), not q[12]))
+        v = np.vstack([F, G]); fc = np.array(fc); a0 = v[fc[0]]; nn = np.cross(a0[1] - a0[0], a0[2] - a0[0]); fc = fc if np.dot(nn, n[0]) > 0 else fc[:, ::-1]; K.parts.append(((v, fc, np.c_[np.r_[np.repeat(t, 7), np.repeat(t, 2)] + 2 * K.T(q[6]), np.r_[np.tile(XF, m), np.tile(X3, m)] * .5 + .5]), 8, q[7] if not q[12] else q[7].replace('R', ''), not q[12] and not q[14]))
 def ear(base, tip, w, face, cup=.42, th=.10, m=15, H=None, bone='head', droop=0., mirror=True):
     H = H or K.H; h = K.h
     a, z = h(*base), h(*tip); d = unit(z - a); f = unit(V(*face) - d * np.dot(V(*face), d)); s_ = np.cross(d, f); Le = np.linalg.norm(z - a); t = np.linspace(0, 1, m); W = PchipInterpolator([0, .22, .55, .82, 1], [.78, 1., .80, .40, 0.])(t) * w * H; C = a + d * (t * Le - .03)[:, None] - f * (.10 * Le * t * (1 - t) * 2)[:, None] + f * (droop * Le * t ** 2.4)[:, None] - d * (droop * .45 * Le * t ** 2.6)[:, None]; X = np.linspace(-1, 1, 9); v, tt, xx, fc = [], [], [], []
@@ -139,6 +139,13 @@ def extras(parts):
             if m['name'].startswith('eye'): m['pbrMetallicRoughness']['roughnessFactor'] = .85
         j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
     kit.write_glb = write_glb
+def cloth(name, P, uvw, paint, w, thick=.005, Z=512, seams=(), rough=.75):
+    """a thin cloth or wing skin from a grid of points P (n, m, 3) with an outside and an inside. uvw: values (n, m, k) handed to paint(side, values, points) -> colour, height, glow. w: weights (n, m, bones)"""
+    n, m = P.shape[:2]; du, dv = np.gradient(P, axis=0), np.gradient(P, axis=1); N = unit3(np.cross(du, dv).reshape(-1, 3)); c = P.reshape(-1, 3).mean(0); V_, F_, UV, A9 = [], [], [], []; f = np.array([z for i in range(n - 1) for j in range(m - 1) for z in ([i * m + j, i * m + j + 1, (i + 1) * m + j], [i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j])]); p = P.reshape(-1, 3); g = np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]]); f = f if (g * N[f].mean(1)).sum() > 0 else f[:, ::-1]
+    ed = np.minimum(np.minimum(np.arange(n), np.arange(n)[::-1])[:, None], np.minimum(np.arange(m), np.arange(m)[::-1])[None]).reshape(-1); t_ = thick * smooth(-.5, 1.5, ed)[:, None]; gx, gy = np.meshgrid(np.linspace(.01, .99, n), np.linspace(.01, .49, m), indexing='ij'); val = uvw.reshape(n * m, -1); k = n * m
+    v = np.vstack([p + N * t_, p - N * t_]); nn = np.vstack([N, -N]); uv = np.vstack([np.c_[gx.ravel(), gy.ravel()], np.c_[gx.ravel(), gy.ravel() + .5]]); ff = np.vstack([f, f[:, ::-1] + k]); O, MK = kit.raster(uv, ff.astype(np.int64), np.c_[v, np.vstack([val, val]), np.r_[np.ones(k), -np.ones(k)]].astype(np.float32), Z * 2); M = MK.astype(bool); q = O[M].astype(float); col, hm, em = paint(q[:, -1], q[:, 3:-1], q[:, :3]); H_ = np.zeros((Z * 2, Z * 2)); H_[M] = hm
+    def im(a_): z = np.zeros((Z * 2, Z * 2, 3)); z[M] = a_; return img_(kit.bleed(z, MK))
+    nO, _ = kit.raster(uv, ff.astype(np.int64), nn.astype(np.float32), Z * 2); nm = Image.fromarray(((kit.bleed(kit.height_normal(H_, O[..., :3], nO, MK), MK) * .5 + .5) * 255 + .5).clip(0, 255).astype(np.uint8)); w2 = w.reshape(k, -1).astype(np.float32); return dict(name=name, v=v, n=nn, uv=uv, f=ff, w=np.vstack([w2, w2]), color=im(col), emit=im(em), normal=nm, rough=rough, double=True)
 def smoke_mask(a, b_, k=1.):
     """for wonder(shed=, flow=): the part of the flames between a and b_ along their length"""
     P = np.vstack([q[0] for q in SM]); T = cKDTree(np.abs(P) * V(1, 0, 0) + P * V(0, 1, 1)); s_ = np.concatenate([q[2][:, 1] for q in SM])

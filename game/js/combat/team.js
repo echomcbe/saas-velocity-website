@@ -54,7 +54,7 @@ export class Team {
   /** The entrance: light, a shockwave and the tag-in strike. */
   enter(c, slot, oldRing, foe = this.C.foe, forced = false) {
     const C = this.C, g = C.g; if (!c) return; C.state(c); C.roster(); const cls = C.clsOf(c), T = c.fight, r = slot >= 0 ? this.ring(slot) : null; T.iT = Math.max(T.iT, forced ? 1.1 : 0.55); if (r) this.resume(c, r); const fx = g.fx; if (fx?.tagIn) fx.tagIn(c, cls); else { fx?.shockwave?.(c.pos, { cls, radius: SWAP.radius + 1.5 }); fx?.burst?.(C.chest(c, W), { cls, size: 2.4, power: 1.2 }); } C.sound('swap_in', c); C.play(c, 'special', { time: 0.6 }); C.slow(0.45, 0.25);
-    if (foe && C.alive(foe)) { C.turnTo(c, foe, 9); const d = Math.hypot(foe.pos.x - c.pos.x, foe.pos.z - c.pos.z) - (foe.radius || 0.5) - (c.radius || 0.5); if (d > 1.5 && d < 12) { T.push.x += Math.sin(c.yaw) * Math.min(d - 1, 8) * 6.5; T.push.z += Math.cos(c.yaw) * Math.min(d - 1, 8) * 6.5; } C.later(0.2, () => C.tagStrike(c, SWAP.power, SWAP.radius)); }
+    if (foe && C.alive(foe)) { C.turnTo(c, foe, 9); const d = C.room(c, foe); if (d > 1.5 && d < 12) { T.push.x += Math.sin(c.yaw) * Math.min(d - 1, 8) * 6.5; T.push.z += Math.cos(c.yaw) * Math.min(d - 1, 8) * 6.5; } C.later(0.2, () => C.tagStrike(c, SWAP.power, SWAP.radius * C.reachOf(c))); }
     C.answer(c, 'onSwap', foe); if (this.gift) { for (const q of this.gift) C.give(c, q.do, foe, q.name); this.gift = null; } g.bus.emit('swap', { slot, from: oldRing?.uid || null, to: r?.uid || null, actor: c, forced });
   }
 

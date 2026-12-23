@@ -9,7 +9,7 @@ const L = [
   ['walk', 'run', ['move'], 'Walk', (t) => t.done.look && t.fresh, (t) => t.walked / 7, 1],
   ['run', 'run', ['sprint'], 'Hold to run', (t) => t.done.walk && t.fresh, (t) => t.ran / 1.1, 1],
   ['jump', 'jump', ['jump'], 'Jump. Near a wall it climbs', (t) => t.done.run && t.fresh, (t) => t.jumps, 1],
-  ['hit', 'attack', ['attack'], 'Strike. Three in a row is a combo', (t) => t.foe, (t) => t.n('strike') / 3],
+  ['hit', 'attack', ['attack'], 'Strike. Three in a row is a combo', (t) => t.foe, (t) => Math.max(t.n('strike'), t.n('press')) / 3],
   ['dodge', 'dodge', ['dodge'], 'Dodge just before the blow lands', (t) => t.foe && t.done.hit, (t) => t.n('dodge')],
   ['guard', 'guard', ['guard'], 'Hold to guard. At the last moment it throws the blow back', (t) => t.foe && t.done.dodge, (t) => t.n('guard')],
   ['lock', 'aim', ['lock'], 'Keep your eyes on one enemy', (t) => t.foe && t.done.guard, (t) => (t.g.player.lockTarget ? 1 : 0)],
@@ -43,9 +43,10 @@ export class Teach {
   hide(ok) { const l = this.now; if (!l) return; this.now = null; if (ok) { this.done[l[0]] = 1; setArc(this.n.ring, 1); this.el.classList.add('ok'); this.ui.sound('hint_ok'); this.ui.after(0.75, () => { if (!this.now) this.el.classList.remove('on'); }); this.wait = l[6] ? 1.3 : 2.2; } else { this.el.classList.remove('on'); this.tries[l[0]] = (this.tries[l[0]] || 0) + 1; if (this.tries[l[0]] > 2) this.done[l[0]] = 1; this.wait = 14; } }
   update(dt) {
     const g = this.g, p = g.player, I = g.input, H = g.settings.v.hints !== false; if (!p?.pos || this.ui.root.hasAttribute('data-cine')) return; this.playing += dt; this.foe = !!(g.combat?.inFight || g.combat?.foe); this.calm = !this.foe; this.ring = !!this.ui.S.slot(g.rings?.active | 0); this.inTown = /city|village/.test(this.ui.wmap?.all?.find((q) => (q.kind === 'city' || q.kind === 'village') && Math.hypot(q.x - p.pos.x, q.z - p.pos.z) < q.r)?.kind || '');
-    this.turned += Math.abs(I.look.x) + Math.abs(I.look.y) * 0.6; if (I.hit('jump')) this.jumps++; if (this.old) { const d = Math.hypot(p.pos.x - this.old[0], p.pos.z - this.old[1]); if (d < 3) this.walked += d; if (I.is('sprint') && d > 0.02) this.ran += dt; this.old[0] = p.pos.x; this.old[1] = p.pos.z; } else this.old = [p.pos.x, p.pos.z];
+    this.turned += Math.abs(I.look.x) + Math.abs(I.look.y) * 0.6; if (I.hit('jump')) this.jumps++; if (I.hit('attack')) this.count.press = (this.count.press || 0) + 1; if (this.old) { const d = Math.hypot(p.pos.x - this.old[0], p.pos.z - this.old[1]); if (d < 3) this.walked += d; if (I.is('sprint') && d > 0.02) this.ran += dt; this.old[0] = p.pos.x; this.old[1] = p.pos.z; } else this.old = [p.pos.x, p.pos.z];
     if (this.foe && this.now && !FIGHT.has(this.now[0])) { this.now = null; this.el.classList.remove('on'); this.wait = 1; return; } // a walk lesson can wait until the fight is over
-    if (this.now) { this.up += dt; const l = this.now; let k = 0; try { k = clamp(num(+l[5](this))); } catch (e) { k = 0; } setArc(this.n.ring, k); if (k >= 1) this.hide(true); else if (this.up > (l[6] ? 60 : 16) || (!l[6] && this.up > 3 && !l[4](this))) this.hide(false); return; }
+    if (this.g.combat?.boss || this.g.training?.now || this.g.arena?.match) { if (this.now) { this.now = null; this.el.classList.remove('on'); } this.wait = 3; return; }
+    if (this.now) { this.up += dt; const l = this.now; let k = 0; try { k = clamp(num(+l[5](this))); } catch (e) { k = 0; } setArc(this.n.ring, k); if (k >= 1) this.hide(true); else if (this.up > (l[6] ? 60 : FIGHT.has(l[0]) ? 7 : 16) || (!l[6] && this.up > 3 && !l[4](this))) this.hide(false); return; }
     if ((this.wait -= dt) > 0 || !H) return; this.wait = 0.4; if (this.ui.hud.toasts.length > 2) return; for (const l of L) { if (this.done[l[0]] || (this.foe && !FIGHT.has(l[0]))) continue; let ok = false; try { ok = l[4](this); } catch (e) { ok = false; } if (ok) { this.show(l); return; } }
   }
 }

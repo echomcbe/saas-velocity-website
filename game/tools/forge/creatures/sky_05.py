@@ -100,7 +100,7 @@ class Plume(Beast):
         s.hugs = []
 K = Plume('sky_05'); b = K.b; B = b.bone
 INK, TEAL, SUN, GOLD, ROSE = '#15131c', '#17b8b0', '#ff8a3c', '#f7d36b', '#d8465e'
-def pal(n, c, bars=None, under=0., tip=None, vane=20, edgec=None, lead=0., horn=0, **k): K.pal(n, c, **k); K.pals[n].update(horn=horn, bars=bars, under=under, tip=tip, vane=vane, edgec=edgec, lead=lead)
+def pal(n, c, bars=None, under=0., tip=None, vane=20, edgec=None, lead=0., horn=0, sheen=0., beamrib=None, **k): K.pal(n, c, **k); K.pals[n].update(horn=horn, sheen=sheen, beamrib=beamrib, bars=bars, under=under, tip=tip, vane=vane, edgec=edgec, lead=lead)
 pal('velvet', ['#09080d', INK, '#1d1926'], barbs=.5, under=.2, sheen=.50, vane=40); pal('head', ['#09080d', '#15121c', '#1f1a29'], barbs=.3, under=.2, sheen=.62, vane=30); pal('breast', ['#0f0c14', '#2a1a28', '#47283a'], barbs=.5, under=.2, edgec='#6a3a4c', vane=40)
 pal('crest', ['#15131c', '#1c3440', TEAL, '#8cf8e6'], vane=0, glow=(.0, .30), rough=.5)
 pal('prim', ['#0b0a10', '#17141f', '#221d2c', '#262032'], barbs=.45, under=.2, rib='#3c3352', edgec='#352c50', vane=44); pal('wcov', ['#0b0a10', '#1b1724', '#241f30'], barbs=.35, under=.3, edgec='#3a3056', vane=30); pal('tail', ['#0b0a10', '#17141f', '#241f30'], barbs=.45, rib='#4a3f63', edgec='#4a3d6e', vane=44)

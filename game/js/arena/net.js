@@ -38,7 +38,7 @@ export class Link {
 }
 
 /** A short print of everything that decides numbers. Two games with different prints would drift apart, so they do not start. */
-export function print(data, balance) { const t = JSON.stringify([balance?.kinds, balance?.creatures, balance?.moves, Object.values(data.byId).map((d) => [d.id, d.stats, (d.moves || []).map((m) => [m.id, m.power, m.cost, m.cool])]), data.trinkets || 0]), b = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i) & 255; return crc16(b); }
+export function print(data, balance) { const t = JSON.stringify([balance?.kinds, balance?.creatures, balance?.moves, Object.values(data.byId).map((d) => [d.id, d.stats, (d.risen?.move ? [...(d.moves || []), d.risen.move] : d.moves || []).map((m) => [m.id, m.power, m.cost, m.cool])]), data.trinkets || 0]), b = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i) & 255; return crc16(b); }
 /** The handshake before a friend match. Both send their team code; both read BOTH codes with their own book and the same strict rules, so it does not help to change only one of the two games.
     Resolves {ok:true, side, seed, teams} (pass them to Match and Link) or {ok:false, why}. dice: 0..1 numbers for the seed. */
 export function meet(line, { data, balance, code, dice = Math.random, wait = 20000 }) {

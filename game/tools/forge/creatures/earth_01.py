@@ -201,5 +201,5 @@ def amberlight(A, N, q, P):      # the light body between the stones: only the s
     m = np.zeros(len(P)); i = np.nonzero(q[:, 2] < -.10)[0]
     for a in range(0, len(i), 200000): j = i[a:a + 200000]; m[j] = smooth(.020, .008, np.abs(field(CORE, P[j]))) * smooth(-.12, -.34, q[j, 2])
     return m, 0
-wonder(K, sky='amber', window=[amberlight], colors=['#6a2212', '#ee8a1e', '#ffe6a4'], zoom=1.0, ends=[('dust', .45), ('dust2', .45)], into='light', flow=['dust', 'dust2'], trace='dust', power=tuple(lerp(HC[2], HC[3], .5)), reach=.42)
+wonder(K, sky='amber', window=[amberlight], colors=['#6a2212', '#ee8a1e', '#ffe6a4'], zoom=1.0, trace='dust', power=tuple(lerp(HC[2], HC[3], .5)), reach=.42)
 K.save(res=.0085, tris=34000)

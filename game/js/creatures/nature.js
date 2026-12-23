@@ -193,7 +193,7 @@ const FALL = { land: 'quad', air: 'bird', water: 'fish' }, made = {};
 // The nature of any record, also unknown ids. Written records may change waking time, temper and regions.
 export function natureOf(rec) {
   if (made[rec.id]) return made[rec.id]; const b = NATURE[rec.id] || { id: rec.id, plan: FALL[rec.lives] || 'quad', P: PLANS[FALL[rec.lives] || 'quad'], size: 2, walk: 1.4, run: 9, when: 'any', company: 's', min: 1, max: 2, want: 'o', homes: rec.regions || [], likes: ['roam', 'rest'], temper: 'calm', hunter: false, grazer: true };
-  const n = { ...b }; if (!rec.draft) { if (rec.time && rec.time !== 'any') n.when = rec.time; if (rec.temper) n.temper = rec.temper; if (rec.regions?.length) n.homes = rec.regions; if (rec.size > 0) n.size = bodySize(rec.size); if (rec.risen?.size > 0 && rec.size > 0) n.rise = Math.max(1, rec.risen.size / rec.size); }
+  const n = { ...b, was: b.size }; if (!rec.draft) { if (rec.time && rec.time !== 'any') n.when = rec.time; if (rec.temper) n.temper = rec.temper; if (rec.regions?.length) n.homes = rec.regions; if (rec.size > 0) n.size = bodySize(rec.size); if (rec.risen?.size > 0 && rec.size > 0) n.rise = Math.max(1, rec.risen.size / rec.size); }
   if (n.P.alt && n.size > 4) n.P = { ...n.P, alt: [n.P.alt[0] + (n.size - 4) * 0.8, n.P.alt[1] + (n.size - 4) * 1.6] }; // wide wings need more air under them
   n.lives = rec.lives || (n.P.sea ? 'water' : n.P.alt ? 'air' : 'land'); n.flies = !!n.P.alt && !isFlightless(rec); // penguins fly under water only
    n.swims = n.lives === 'water' || !!n.P.amph; n.walks = !n.P.sea; n.amph = !!n.P.amph || (n.lives === 'water' && !n.P.sea); n.floats = n.swims || (n.plan === 'bird' && /float|fish/.test(n.likes.join())); n.legendary = !!rec.legendary; return (made[rec.id] = n);

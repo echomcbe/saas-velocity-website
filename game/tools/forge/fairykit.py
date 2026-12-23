@@ -1,6 +1,8 @@
 """fairykit.py: lets the young stages of the fairy class reuse the functions of the grown one, so that all three are clearly one family.
 borrow(globals(), 'fairy_01', 'petal', 'mushroom', ..., change={'petal': [(old, new)]}) runs only the named functions, classes and values of that creature file."""
 import ast, os
+import numpy as np
+from scipy.spatial import cKDTree
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'creatures')
 def borrow(g, file, *names, change={}):
     s = open(os.path.join(HERE, file + '.py')).read(); left = set(names)
@@ -11,3 +13,28 @@ def borrow(g, file, *names, change={}):
             for a, b in change.get(k, ()): assert c.count(a) >= 1, f'borrow {k}: not found: {a}'; c = c.replace(a, b)
             exec(compile(c, f'{file}:{k}', 'exec'), g); left -= own
     assert not left, f'borrow: {file} has no {left}'
+
+
+def pelt(K, lo, hi, keep, flow, length, gap, bone, pal, lift=.18, width=.20, sag=.10, n0=60000, m=4, seed=77, sway=.16, name='pelt'):
+    """Fur as real blades over any part of a frozen body (K.freeze() first). One half is made (x > 0) and mirrored.
+    lo, hi: box to look in. Everything else is a function of (P, N) = points and normals and gives one value per point:
+    keep -> mask, flow -> direction the fur lies in, length, gap -> distance to the next blade, bone -> names (R side), pal -> palette names. length and gap may be numbers.
+    A blade costs (m - 1) * 4 triangles on each side of the body. Returns the points."""
+    from forge import field, grads
+    unit3 = lambda v: v / (np.linalg.norm(v, axis=1, keepdims=True) + 1e-9); g = np.random.default_rng(seed); lo, hi = np.array(lo, float), np.array(hi, float); val = lambda f, P, N: f(P, N) if callable(f) else np.full(len(P), float(f))
+    P = g.uniform(lo, hi, (n0, 3)); P = P[np.abs(field(K.base, P)) < .035]
+    for _ in range(9): P = P - grads(K.base, P) * field(K.base, P)[:, None] * .9
+    P = P[(np.abs(field(K.base, P)) < .002) & (P[:, 0] > .004)]; N = grads(K.base, P); ok = keep(P, N); P, N = P[ok], N[ok]; r = val(gap, P, N); T_ = cKDTree(P); dead = np.zeros(len(P), bool); kp = []
+    for k in range(len(P)):
+        if dead[k]: continue
+        kp.append(k); dead[T_.query_ball_point(P[k], r[k])] = True
+    P, N = P[kp], N[kp]; d = flow(P, N); d = unit3(d - N * (d * N).sum(1, keepdims=True)); d = unit3(d + np.cross(N, d) * g.normal(0, sway, (len(P), 1))); L = val(length, P, N) * g.uniform(.80, 1.25, len(P)); w = L * width * g.uniform(.85, 1.15, len(P)); lf = val(lift, P, N)
+    t = np.linspace(0, 1, m); W = np.interp(t, [0, .3, .7, 1], [.75, 1., .62, 0.]); X3 = np.array([-1, 0, 1.]); Bn = np.cross(d, N); vv = np.zeros((len(P), m, 3, 3))
+    for k in range(m):
+        c = P - N * .004 + d * (L * t[k])[:, None] + N * (.004 + L * lf * t[k] ** 1.8)[:, None] - np.array([0, 1., 0]) * (L * sag * t[k] ** 2)[:, None]; fl = field(K.base, c); c = c - grads(K.base, c) * np.minimum(fl - (.002 + L * .05 * t[k]), 0)[:, None]
+        for x in range(3): vv[:, k, x] = c + Bn * (w * W[k] * X3[x])[:, None] + N * (w * W[k] * (.5 if x == 1 else 0.))[:, None]
+    F = np.array([z for k in range(m - 1) for x in range(2) for z in ([k * 3 + x, k * 3 + x + 1, k * 3 + x + 3], [k * 3 + x + 1, k * 3 + x + 4, k * 3 + x + 3])]); a0 = vv[0].reshape(-1, 3)[F[0]]; F = F if np.cross(a0[1] - a0[0], a0[2] - a0[0]) @ N[0] > 0 else F[:, ::-1]
+    bn, pl = np.asarray(bone(P, N)), np.asarray(pal(P, N)); print(name, len(P), 'blades', len(P) * len(F) * 2, 'tris')
+    for q in np.unique(bn):
+        for c in np.unique(pl[bn == q]): z = (bn == q) & (pl == c); k = z.sum(); K.parts.append(((vv[z].reshape(-1, 3), (F[None] + np.arange(k)[:, None, None] * m * 3).reshape(-1, 3), np.c_[np.tile(np.repeat(t, 3), k) * .999 + 2 * K.T(str(c)), np.tile(np.abs(X3), k * m)]), 8, str(q), True))
+    return P

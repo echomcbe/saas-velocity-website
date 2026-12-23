@@ -32,7 +32,7 @@ export class Slip extends Drill {
     const C = this.C, b = this.body; if (this.my > (q.kind === 'bar' ? this.barH + 0.3 : q.kind === 'roll' ? q.r * 2 : 2.4)) return 9; if (q.kind !== 'bar') { this.at(q.x, q.z, V); return C.edge(b, V.x, V.z) - q.r; } const h = C.hullOf(b), k = Math.cos(b.yaw - this.yard.yaw); let m = 1e9; for (let i = 0; i < h.length; i++) { const d = Math.abs(this.mz + k * h[i].f - q.z) - h[i].r - q.r; if (d < m) m = d; } return m;
   }
   tick(dt) {
-    if ((this.next -= dt) <= 0 && this.t < this.secs - 2.4) { this.send(); this.next = this.mix(1.75, 1.12) * (0.85 + this.C.rng() * 0.3) + (this.count % 5 === 4 ? 0.35 : 0); if (this.hard > 0.55 && this.count % 4 === 3) this.next *= 0.45; }
+    const T = this.body.fight; /* nothing is aimed at a body in the middle of a dodge: it would fly past */ if ((this.next -= dt) <= 0 && this.t < this.secs - 2.4 && (T.dodgeT > T.dodgeLen + 0.06 || this.next < -0.5)) { this.send(); this.next = this.mix(1.75, 1.12) * (0.85 + this.C.rng() * 0.3) + (this.count % 5 === 4 ? 0.35 : 0); if (this.hard > 0.55 && this.count % 4 === 3) this.next *= 0.45; }
     for (let i = this.flying.length - 1; i >= 0; i--) {
       const q = this.flying[i]; q.t += dt; if (q.t < q.wait) { this.place(q); continue; } if (!q.go) { q.go = 0.001; q.m.visible = true; this.sound(q.kind === 'shot' ? 'throw' : 'swing_heavy', q.m.position, 0.6); if (q.pot) this.burst(this.at(q.pot.x, q.pot.z, V).setY(V.y + 1.3), 0.7); }
       const n = Math.ceil(q.v * dt / 0.4); for (let k = 0; k < n; k++) { const l = q.v * dt / n; q.x += q.dx * l; q.z += q.dz * l; q.go += l; const d = this.touches(q); if (d < q.near) q.near = d; if (d < 0 && !q.done) { this.meet(q); if (q.gone) break; } } this.place(q); if (q.gone || q.go >= q.len) this.finish(q, i);
@@ -48,5 +48,5 @@ export class Slip extends Drill {
   }
   stopAll() { for (const q of this.flying) { this.drop(q.stop); q.m.visible = false; } this.flying.length = 0; }
   show(dt) { const on = this.phase !== 'done'; for (const p of this.pots) { p.up += ((on ? 1 : 0) - p.up) * Math.min(1, dt * 7); p.kick = Math.max(0, p.kick - dt * 1.6); this.at(p.x, p.z, p.m.position); p.m.position.y -= (1 - p.up) * 1.6; const l = this.mx - p.x, z = this.mz - p.z; p.m.rotation.y = this.yard.yaw + Math.atan2(l, z); p.m.scale.set(1 + p.kick * 0.1, 1 - p.kick * 0.14, 1 + p.kick * 0.1); } }
-  rating() { let n = 0, s = 0; for (const b of this.beats) if (b.got) { n++; s += Math.max(0, b.got); } return n ? s / (2 * n) : 0; }
+  rating() { let n = 0, s = 0; for (const b of this.beats) if (b.got) { n++; s += Math.max(0, b.got); } return n ? s / (2 * n) * 1.18 : 0; }
 }

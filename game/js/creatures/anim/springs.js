@@ -7,7 +7,7 @@ const a = new Vector3(), b = new Vector3(), c = new Vector3(), q = new Quaternio
 export class Springs {
   constructor(an) { this.an = an; this.n = an.rig.n; this.by = new Array(this.n).fill(null); this.reset = true; }
   /** Makes bone i springy. tip: point (built space) at the far end; hz: how stiff; ratio: 1 = no swing; max: largest bend in radians; drag 0..1: how much it trails behind when moving. */
-  add(i, tip, { hz = 2.2, ratio = 0.45, max = 0.5, drag = 0.1, fall = 0 } = {}) { const r = tip.clone().sub(this.an.rig.p[i]); if (r.length() < 0.01) r.set(0, 0, -0.05); this.by[i] = { r, len: r.length(), p: new Vector3(), v: new Vector3(), last: new Vector3(), k: (hz * 6.283) ** 2, c: 2 * ratio * hz * 6.283, max, drag, fall, dir: new Vector3() }; }
+  add(i, tip, { hz = 2.2, ratio = 0.45, max = 0.5, drag = 0.1, fall = 0 } = {}) { hz /= this.an.style?.slack || 1; /* long ones swing slowly */ const r = tip.clone().sub(this.an.rig.p[i]); if (r.length() < 0.01) r.set(0, 0, -0.05); this.by[i] = { r, len: r.length(), p: new Vector3(), v: new Vector3(), last: new Vector3(), k: (hz * 6.283) ** 2, c: 2 * ratio * hz * 6.283, max, drag, fall, dir: new Vector3() }; }
   /** Adjusts D[i] (body space). */
   apply(i, dt) {
     const s = this.by[i], an = this.an, D = an.D[i], k = an.wScale; a.copy(s.r).applyQuaternion(D).add(an.P[i]); an.bodyToWorld(a); // where the far end wants to be

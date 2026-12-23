@@ -36,12 +36,12 @@ def mitten(bone, j, k):
     c = V(j[0] + .004, .056 * k, j[2] + .026 * k); b.ell(bone, c, V(.092, .062, .084) * k, .03)
     for i in range(4): a = (i - 1.5) / 1.5; b.ell(bone, c + V(a * .064, -.008, .064 - .020 * abs(a) ** 1.6) * k, V(.032, .043, .040) * k, .014, rot(0, a * 20))
     for i in range(3): a = (i - 1) * .55; b.cut(bone, c + V(a * .068, .022, .104 - .012 * abs(a)) * k, V(.0042, .032, .026) * k, .012, rot(20, a * 20))
-mitten('fcR', FR[3], 1.12); mitten('bcR', BK[3], 1.04)
+mitten('fcR', FR[3], 1.20); mitten('bcR', BK[3], 1.12)
 TR = np.interp(np.linspace(0, 1, 121), [0, .10, .30, .55, .75, .92, 1], [.070, .072, .088, .104, .098, .058, .012])
 for i in range(0, 120, 4): b.cap(f'tail{min(NT - 1, i // 15)}', TL[i], TL[min(120, i + 4)], TR[i], TR[min(120, i + 4)], .04)
 b.cap('hips', [0, .41, -.28], TAIL[0], .100, .074, .06)
 # ================= head: his father's, but rounder, with a short nose and big eyes
-exec(use('c, e = K._c', 'AT, LK =', ("c('head', (0, .060, .185), (0, -.008, .312), .064, .050, .06)", "c('head', (0, .050, .175), (0, -.012, .300), .062, .048, .07); e('head', (0, .085, -.010), (.222, .185, .222), .06); e('head', (.128, -.070, .110), (.092, .088, .108), .07)"), ("e('jaw', (0, -.150, .280), (.044, .033, .052), .03)", "e('jaw', (0, -.146, .246), (.040, .030, .048), .04)"), ("(.045, -.086, .302), (.057, .051, .068)", "(.044, -.084, .288), (.058, .050, .066)")))
+exec(use('c, e = K._c', 'AT, LK =', ("c('head', (0, .060, .185), (0, -.008, .312), .064, .050, .06)", "c('head', (0, .050, .175), (0, -.012, .300), .062, .048, .07); e('head', (0, .085, -.010), (.222, .185, .222), .06); e('head', (.128, -.070, .110), (.092, .088, .108), .07)"), ("e('jaw', (0, -.150, .280), (.044, .033, .052), .03)", "e('jaw', (0, -.139, .262), (.045, .031, .050), .04)"), ("(.045, -.086, .302), (.057, .051, .068)", "(.044, -.084, .288), (.058, .050, .066)")))
 AT, LK = (.110, -.004, .226), unit(V(.40, .05, .90)); a_ = np.array(AT)
 b.cut('head', h(*(a_ + LK * .030)), V(.110, .092, .044) * H, .040 * H, rot(0, 24, 4)); b.ell('head', h(*(a_ - LK * .058)), V(.098, .096, .066) * H, .012 * H, rot(0, 24, 0))
 EYES['leopard'] = [(-1.02, -.20), (-.66, .40), (-.08, .74), (.52, .74), (1.02, .36), (1.00, -.22), (.56, -.66), (-.10, -.82), (-.70, -.66)]
@@ -58,7 +58,7 @@ FC = h(0, .405, .040); B('orb0', 'head', FC); v_, m_ = snowflake(FC, frame((.30,
 # ================= down
 exec(use('def fuzz', 'for bone, c_, k_'))
 def ring(o, m_, ph, dirf, L_, w, bn, pal='coat', lift=.12, tip=.06, far=.4, **k):
-    for i in range(m_): a = (i + ph) / m_ * 6.283; q = V(np.sin(a), 0, np.cos(a)); p, n = K.hit(o, q, far); fuzz(p, dirf(q), n, L_, w, bn, pal, lift, tip, rj(.5), mirror=True, **k)
+    for i in range(m_): a = (i + ph) / m_ * 6.283; q = V(np.sin(a), 0, np.cos(a)); p, n = K.hit(o, q, far); (np.linalg.norm(p - o) < .115) and fuzz(p, dirf(q), n, L_, w, bn, pal, lift, tip, rj(.5), mirror=True, **k)
 for r_, (z, L_, w, m_, a0, a1) in enumerate(((-.100, .165, .0140, 23, 60, 178), (-.065, .155, .0135, 23, 62, 180), (-.025, .140, .0130, 22, 64, 178), (.015, .120, .0120, 20, 70, 176), (.052, .095, .0110, 17, 80, 168), (.088, .070, .0095, 13, 96, 154))):          # round fluffy cheeks
     for i in range(m_): a = np.radians(lerp(a0, a1, (i + .5 * (r_ % 2)) / m_)); p, n = K.hit(h(0, -.02, z), V(np.sin(a), np.cos(a), .0)); fuzz(p, V(np.sin(a) * .75, np.cos(a) * .60 - .22, -.60), n, L_ * H, w * H, 'head', 'white', .14, .20, rj(.8))
 for r_, t in enumerate(np.linspace(.08, .76, 9)):                                                                      # breast: a puff, not a bib
@@ -67,12 +67,12 @@ for r_, t in enumerate(np.linspace(.08, .76, 9)):                               
 for J, J2, bn in ((FR[1], FR[2], 'fbR'), (FR[2], FR[3], 'fcR'), (BK[2], BK[3], 'bcR')):
     for r_, t in enumerate((.0, .32, .64)): ring(lerp(J, J2, t), 20, .5 * r_, lambda q: q * .30 + V(0, -1, .05), .055, .0085, bn, 'white')
 for r_, z in enumerate(np.linspace(.14, -.32, 11)):                                                                     # belly and flanks: a hem of down
-    for i in range(11): a = lerp(1.95, np.pi, (i + .5 * (r_ % 2)) / 10.5); p, n = K.hit(V(0, .385, z), V(np.sin(a), np.cos(a), 0), .6); fuzz(p, V(.30 * np.sin(a), -.55, -.80), n, .075, .0105, 'spine' if z > -.16 else 'hips', 'white', .10, .10, rj(.8))
+    for i in range(11): a = lerp(1.95, np.pi, (i + .5 * (r_ % 2)) / 10.5); p, n = K.hit(V(0, .385, z), V(np.sin(a), np.cos(a), 0), .6); (np.linalg.norm(p - V(0, .385, z)) < .215) and fuzz(p, V(.30 * np.sin(a), -.55, -.80), n, .075, .0105, 'spine' if z > -.16 else 'hips', 'white', .10, .10, rj(.8))
 for i, (x_, z_) in enumerate(((0, .10), (.026, .075), (.0, .055), (.030, .125))): p, n = K.hit(h(x_, .10, z_), V(0, 1, 0), .5); fuzz(p, V(x_ * 8, .75, -.65), n, .085 * H, .012 * H, 'head', 'coat', .20, .10, rj(.9))          # one tuft that will not lie down
 TN = unit3(np.gradient(TL, axis=0))
 for r_ in range(38):                                                                                                    # the tail: longer than the rest of him, and thicker than his legs
     j = int(3 + r_ * 3.05); c_, T = TL[j], TN[j]; Q_ = align(T); m_ = 20; g = r_ / 37; bn = f'tail{min(NT - 1, j // 15)}'
-    for i in range(m_): a = (i + .5 * (r_ % 2)) / m_ * 6.283; d = Q_[:, 0] * np.cos(a) + Q_[:, 2] * np.sin(a); p, n = K.hit(c_, d, .3); (p[0] > -.004) and fuzz(p, T * .85 + d * .50, d, lerp(.085, .150, np.sin(np.pi * min(1, g * 1.05))), .0135, bn, 'coat', .16, .14, rj(.8), mirror=bool(p[0] > .004))
+    for i in range(m_): a = (i + .5 * (r_ % 2)) / m_ * 6.283; d = Q_[:, 0] * np.cos(a) + Q_[:, 2] * np.sin(a); p, n = K.hit(c_, d, .3); (p[0] > -.004) and fuzz(p, T * .90 + d * .30, d, np.interp(g, [0, .3, .7, .9, 1], [.080, .115, .125, .120, .150]), .0125, bn, 'coat', .16, .14, rj(.8), mirror=bool(p[0] > .004))
 for i in range(5): a = np.radians(lerp(-58, 58, i / 4)); o = h(.190, .198, -.004) + ER @ V(np.sin(a) * .060, np.cos(a) * -.050, .006) * H; fuzz(o, ER @ V(-np.sin(a) * .5, .9, .55), ER @ V(0, 0, 1), .090 * H, .0095 * H, 'head', 'white', .10, .06, mirror=True)
 exec(use('def rootfur', "for t, L_, w, off"))
 HA = unit(V(.35, 1., .0)); HQ = align(HA); HO = h(.074, .145, .050)
@@ -92,13 +92,13 @@ for J0, J1, tt in ((FR[0], FR[1], (.55,)), (FR[1], FR[2], (.1, .7)), (BK[0], BK[
     for t in tt:
         for a in (-.7, .5, 1.6): p, n = K.hit(lerp(J0, J1, t), V(np.cos(a), .1, np.sin(a)), .4); SP.append((p, .019))
 SC, SR = np.array([q[0] for q in SP]), np.array([q[1] for q in SP]); ST = cKDTree(SC)
-exec(use('def fpt', 'def coatcol', ('([(.178, .058), (.203, .064), (.226, .046)], .0095)', '([(.214, .036), (.232, .036), (.246, .020)], .0070)'))); TT = cKDTree(TL)
+exec(use('def fpt', 'def coatcol', ('([(.178, .058), (.203, .064), (.226, .046)], .0095)', '([(.214, .036), (.232, .036), (.246, .020)], .0060)'), ('([(.118, -.050), (.160, -.040), (.200, -.008)], .0080), ([(.122, -.086), (.166, -.080), (.208, -.050)], .0080)', '([(.176, -.082), (.202, -.070), (.224, -.044)], .0058), ([(.160, -.116), (.186, -.110), (.210, -.088)], .0052)'))); TT = cKDTree(TL)
 def tailat(P): d, j = TT.query(P); return np.where((P[:, 2] < -.42) & (d < .30), j / 120., 0.)
 def coatcol(P, N):
     A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; q = np.linalg.norm(K.hp(P), axis=1); w1 = (noise3(P, 4., 3) - .5) * .5; up = N[:, 1] + w1 * .5; c = mix(SIDE, BACK, smooth(-.05, .95, up) * .62); c = mix(c, SNOW, smooth(.10, -.40, up)); c = mix(c, SNOW, smooth(.24, .08, P[:, 1]) * .9)
     wob = np.stack([noise3(A + k * 3.1, 22., 3) - .5 for k in range(3)], 1) * .050; d, j = ST.query((A + wob) * V(1, 1, 1), workers=-1); s1 = smooth(1.45, .35, d / SR[j]); s2 = smooth(2.2, .8, d / SR[j]); body = smooth(.33, .40, q); ta = tailat(P); c = mix(c, SMUDGE, (.62 * s1 + .16 * s2) * body * (ta == 0))
-    bd = smooth(.15, .85, .5 + .5 * np.cos(ta * 6.283 * 6.5 + (noise3(P, 14., 2) - .5) * 3.2)) * smooth(.04, .10, ta) * smooth(.90, .74, ta) * (.45 + .55 * smooth(-.4, .5, N[:, 1] - N[:, 2] * .4)); c = mix(c, SMUDGE, .60 * bd); return mix(c, ramp(['#b9c6ff', '#7f9cfa', '#8fdcff', '#ffffff'], (ta - .72) / .28), smooth(.70, .92, ta))
-exec(use('def furpaint', '# ================= pose'))
+    bd = smooth(.15, .85, .5 + .5 * np.cos(ta * 6.283 * 6.5 + (noise3(P, 14., 2) - .5) * 3.2)) * smooth(.04, .10, ta) * smooth(.90, .74, ta) * (.45 + .55 * smooth(-.4, .5, N[:, 1] - N[:, 2] * .4)); c = mix(c, SMUDGE, .82 * bd); return mix(c, ramp(['#dfe5ff', '#b3c6ff', '#b4ecff', '#ffffff'], (ta - .72) / .28), smooth(.70, .92, ta))
+exec(use('def furpaint', '# ================= pose', ('.0085 * (1.05', '.0055 * (1.05')))
 K.coat('#a99cf0', '#dfe2ff', '#ffffff')
 # ================= pose: he has seen the snowflake above his nose and lifts one paw
 exec(use('def step', 'K.pose ='))

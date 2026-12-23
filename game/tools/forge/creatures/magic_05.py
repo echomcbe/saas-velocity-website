@@ -1,16 +1,17 @@
-"""MAGIC 5. Nautilus: SPIRALORE, the library below.
+"""MAGIC 5. Nautilus: SPIRALORE, the library below. Nine metres.
 
-One idea: a nautilus builds a new chamber every year and never throws an old one away, so its shell is the oldest library in the sea. Here the
-chambers stand open: every one is a small lit room with shelves, and the rooms run round and round into the middle, always smaller, always one more.
-Real nautilus: a pearl shell that grows by three with every turn, violet-brown flames over its back, a leather hood that shuts the door, a large
-eye low on the side, some ninety thin ringed arms, a funnel under them. It sleeps in the deep by day and rises every night. Exaggerated: the
-chambers, which nobody sees until the shell is cut, and the eye.
-Ring: the shell itself, a spiral that is lit from inside and seems to go in further than it should.
-Why each part: lit rooms (what it remembers) - flames on the outside like the marbled boards of an old book - hood like a heavy door with a reading
-visor - one large golden eye on each side, whose iris is the same spiral (it has read everything) - curling arms with dots and rings of light
-along them (its own handwriting) - thin beard of small arms (they turn the pages) - funnel (it swims backwards).
-Shape motif: the spiral. Big: the shell. Medium: the curled arms. Small: the iris, the shelves.
-Colour: 55 pearl, 32 violet, 13 gold lamplight.
+One idea: a nautilus builds a new chamber every year and never throws an old one away, so its shell is the oldest library in the sea. Nothing in it
+is written on paper: every chamber keeps one sign of light, large by the door, smaller and smaller towards the middle, always one more.
+Real nautilus: a pearl shell that grows by three with every turn, violet-brown flames over its back, a leather hood that shuts the door, an eye low
+on the side, some ninety thin ringed arms, a funnel under them. It sleeps in the deep by day and rises every night.
+Power: it writes the next turn of its shell before it has grown. Over its back the spiral simply goes on in lines of light, chamber after chamber,
+each with its sign, unfinished at the end; the pull of that spiral makes small things of the sea circle round it.
+Ring: the shell itself, a spiral that is lit from inside and goes in further than it should.
+Why each part: chambers of light (what it remembers) - flames like the marbled boards of an old book - hood like a heavy door - one calm golden eye on
+each side, whose iris is the same spiral - curling arms with dots and rings of light (its handwriting) - thin beard of small arms - funnel.
+A giant: small eye, and on its back what settles in a few hundred years: barnacles, corals, sponges, kelp, a shoal that lives in its light.
+Shape motif: the spiral. Big: the shell and the turn of light. Medium: the curled arms. Small: signs, iris, corals.
+Colour: 55 pearl, 32 violet, 13 gold light.
 Pose: it hangs in the water, a little tilted, and comes close to have a look at you."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
@@ -56,10 +57,11 @@ def _blocks(A, lo, n, s):
                         for k in range(bk * B, min(n[2], bk * B + B)): G[i, j, k] = d if far else forge_fieldn(A, L, m, lo[0] + i * s, lo[1] + j * s, lo[2] + k * s)
     return G
 forge._field_cells, forge.grid = _cells, _blocks
-GLOW = '#f1c55b'; pi = np.pi
+GLOW = '#f1c55b'; rgn = np.random.default_rng(8); pi = np.pi
 K = Beast('magic_05'); b = K.b; B = b.bone; H = K.H = .70; K.lift = .32
 VE = lambda *c, **k: dict(c=list(c), **k)
-K.pal('shell', ['#f3ecf7', '#e6dcf0'], rough=.26); K.pal('frame', ['#a9741f', '#f1c55b', '#ffe6a0'], glow=.12, rough=.30); K.pal('board', ['#8a5a2c', '#c98a3e'], glow=.22, rough=.6); K.pal('book', ['#7a4fc0', '#c98fd6'], glow=.10, rough=.6); K.pal('lamp', ['#ffd98a', '#fff3cf'], glow=1., rough=.5)
+K.pal('shell', ['#f3ecf7', '#e6dcf0'], rough=.26); K.pal('frame', ['#a9741f', '#f1c55b', '#ffe6a0'], glow=.12, rough=.30); K.pal('lamp', ['#ffd98a', '#fff3cf'], glow=1., rough=.5); K.pal('sign', ['#ffc85a', '#fff0bd'], glow=(.80, 1.), rough=.5); K.pal('next', ['#ffe6a0', '#ffd070', '#c98af0', '#7a4fe0'], glow=(.95, .45), rough=.5); K.pal('nsign', ['#fff0bd', '#ffd98a'], glow=.95, rough=.5)
+K.pal('barn', ['#b9a6c8', '#efe6f2', '#fffaf4'], rough=.75); K.pal('coral', ['#8a2f6e', '#e0709a', '#ffd0c0'], glow=.05, rough=.7); K.pal('coralb', ['#2f5a8a', '#58b4b8', '#d8fbe6'], glow=.06, rough=.7); K.pal('kelp', ['#2a3f5e', '#3f7f7a', '#a8d89a'], rough=.6); K.pal('fish', ['#7fd8e8', '#ffe9b8', '#ff9f8a'], glow=.30, rough=.45)
 K.pal('arm', ['#4a2f8c', '#7a4fc0', '#c98fd6'], rough=.42); K.pal('arm2', ['#7a4fc0', '#c98fd6', '#f0d3ee'], rough=.42); K.pal('lash', ['#160f30'], rough=.6)
 # ------------------------------------------------------------------ the spiral: one rule for shell, rooms, shelves and books
 C0, R0, GR, AL0 = V(0, 1.50, -.24), .92, np.log(3.) / (2 * pi), np.radians(-72.); TM = 2.62 * 2 * pi
@@ -104,13 +106,19 @@ def tube(C, r, up, pal, bone, seg=8, closed=False, s0=0., s1=1., xs=1., mirror=F
         for q in range(seg): j, p = ((i + 1) % m) * seg, (q + 1) % seg; f += [[i * seg + q, j + q, i * seg + p], [i * seg + p, j + q, j + p]]
     f = np.array(f); e = v[f[0]]; f = f if np.cross(e[1] - e[0], e[2] - e[0]) @ (e.mean(0) - C[0]) > 0 else f[:, ::-1]; t = np.linspace(s0, s1, m); K.parts.append(((v, f, np.c_[np.repeat(t, seg) * .995 + 2 * K.T(pal), np.tile(a / (2 * pi), m) * xs]), 8, bone, mirror))
 pl = np.linspace(0, 2 * pi, 72, endpoint=False); LP = S(.0, np.where(pl > pi, 2 * pi - pl, pl), np.where(pl > pi, -1., 1.), .02); tube(LP, .0125, V(0, .3, .95), 'frame', 'hips', seg=8, closed=True)
-# window frames, shelves and books
-rng = np.random.default_rng(4); BV, BF, BT, BX = [], [], [], []
-def box(Q8, t0, t1, c):
-    """Eight corners (u0/u1, foot/head, back/front) as a book: spine, two covers, head and foot, every face on its own points so that the edges stay sharp."""
-    q = np.asarray(Q8).reshape(2, 2, 2, 3); sp = (q[0, :, 1] + q[1, :, 1]) / 2 + (q[0, :, 1] + q[1, :, 1] - q[0, :, 0] - q[1, :, 0]) * .055  # round spine
-    for face in ([q[0, 0, 1], sp[0], sp[1], q[0, 1, 1]], [sp[0], q[1, 0, 1], q[1, 1, 1], sp[1]], [q[0, 0, 0], q[0, 0, 1], q[0, 1, 1], q[0, 1, 0]], [q[1, 0, 1], q[1, 0, 0], q[1, 1, 0], q[1, 1, 1]], [q[0, 1, 0], q[0, 1, 1], q[1, 1, 1], q[1, 1, 0]]):
-        n = sum(map(len, BV)); BV.append(np.array(face)); BF.extend([[n, n + 1, n + 2], [n, n + 2, n + 3]]); BT.append(np.array([t0, t0, t1, t1])); BX.append(np.full(4, c))
+# frames of the chambers, and in every chamber its sign
+def strokes(k):
+    """Invented signs, as brush lines in a circle of radius 1: (points, thickness along the line)."""
+    a = lambda d0, d1, n=16, R=1.: np.c_[np.cos(np.radians(np.linspace(d0, d1, n))), np.sin(np.radians(np.linspace(d0, d1, n)))] * R; dot = lambda x, y, q=.14: (np.array([[x - .02, y], [x, y], [x + .02, y]]), np.array([.7, 1., .7]) * q); th = lambda n, q=.10, e=.25: q * (e + (1 - e) * np.sin(pi * np.linspace(0, 1, n)) ** .7)
+    if k == 0: return [(a(50, 310, 18, .86), th(18, .15, .12)), dot(.30, .0, .17)]                                                # moon that holds a seed
+    if k == 1: return [(np.outer(np.linspace(-1, 1, 7) * (1. if i % 2 == 0 else .56), [np.cos(i * pi / 4 + .39), np.sin(i * pi / 4 + .39)]), th(7, .085, .1)) for i in range(4)]   # star with eight rays
+    if k == 2: return [(a(-250, 70, 18, .62) + [0, .28], th(18, .10, .5)), dot(0, .28, .13), dot(-.52, -.72, .11), dot(0, -.86, .11), dot(.52, -.72, .11)]      # eye over three stones
+    if k == 3: q = np.linspace(0, 1, 26); g_ = np.radians(560 * q); return [(np.c_[np.cos(g_), np.sin(g_)] * (.10 + .84 * q ** 1.2)[:, None], np.interp(q, [0, .7, 1], [.07, .13, .03]))]    # the shell
+    if k == 4: q = np.linspace(0, 1, 20); g_ = 2 * pi * q; return [(np.c_[np.sin(g_) * .62 * np.sin(g_ / 2) ** .8, np.cos(g_) * -.80 - .06], th(20, .10, .5)), dot(0, .28, .16)][:2]          # drop
+    if k == 5: x = np.linspace(-.9, .9, 14); return [(np.c_[x, .16 * np.sin(x * 5.2) - y0], th(14, .10, .15)) for y0 in (.0, .48)] + [dot(0, .56, .19)]                                       # moon over two waves
+    q = np.linspace(0, 1, 9); return [(np.c_[np.cos(c) * q - np.sin(c) * .30 * sg_ * np.sin(pi * q), np.sin(c) * q + np.cos(c) * .30 * sg_ * np.sin(pi * q)], th(9, .085, .2)) for c in np.radians([90, 210, 330]) for sg_ in (1, -1)]    # three petals
+def sign(k, o, e1, e2, size, pal, bone, seg=5, coarse=1, thick=1.):
+    for P, q in strokes(k % 7): P, q = (P[::coarse] if len(P) > 8 else P), (q[::coarse] if len(P) > 8 else q); tube(o + (P[:, :1] * e1 + P[:, 1:] * e2) * size, q * size * thick, np.cross(e1, e2), pal, bone, seg=seg, s0=.2, s1=.9)
 for sg in (1., -1.):
     for i in range(NR):
         big = rout(room(i, .5)) / R0; per = np.linspace(0, 1, 40 if i < 12 else 24 if i < 20 else 14, endpoint=False); up_, vp = [], []
@@ -119,17 +127,37 @@ for sg in (1., -1.):
             elif p < .5: u = 1 - UA; up_.append(u); vp.append(lerp(PA + arch(u), PB - arch(u), (p - .36) / .14))
             elif p < .86: u = lerp(1 - UA, UA, (p - .5) / .36); up_.append(u); vp.append(PB - arch(u))
             else: u = UA; up_.append(u); vp.append(lerp(PB - arch(u), PA + arch(u), (p - .86) / .14))
-        tube(S(room(i, np.array(up_)), np.array(vp), sg, -.006), .0088 * big ** .95, V(sg, 0, 0), 'frame', 'hips', seg=6 if i < 14 else 4, closed=True)
-        if i > 17: continue
-        nsh = 3 if i < 6 else 2
-        for k in range(nsh):
-            pf_ = lerp(PA, PB, (k + 1) / nsh) - (.03 if k == nsh - 1 else 0.); pt_ = lerp(PA, PB, k / nsh) + .055 + (.03 if k == 0 else 0.); u0 = UA + .01
-            if k < nsh - 1: Q = lambda u, p, s_: S(room(i, u), p, sg, s_); us_ = np.linspace(UA + .004, 1 - UA - .004, 4); [box([Q(ua, pf_ + .030, .46), Q(ua, pf_ + .030, .05), Q(ua, pf_, .46), Q(ua, pf_, .05), Q(ub, pf_ + .030, .46), Q(ub, pf_ + .030, .05), Q(ub, pf_, .46), Q(ub, pf_, .05)], 0., 1., 1.) for ua, ub in zip(us_, us_[1:])]
-            u = u0 + rng.uniform(0, .03); free = rng.uniform(.0, .22) if rng.random() < .6 else 0.
-            while u < 1 - UA - .05 - free:
-                wd = rng.uniform(.060, .115) * (1 if i < 10 else 1.5); ht = rng.uniform(.62, .97); dp = rng.uniform(.10, .20); lean = 0. if rng.random() < .85 else .05; c = rng.integers(0, 7) / 8. + .03; Q = lambda uu, h_, s_: S(room(i, uu + lean * h_), lerp(pf_, pt_, h_ * ht), sg, s_); a, c2 = u, min(u + wd, 1 - UA - .012)
-                box([Q(a, 0, .46), Q(a, 0, dp), Q(a, 1, .46), Q(a, 1, dp), Q(c2, 0, .46), Q(c2, 0, dp), Q(c2, 1, .46), Q(c2, 1, dp)], 0., 1., c); u += wd + .008 + lean * .6
-BV, BF, BT, BX = np.vstack(BV), np.array(BF), np.concatenate(BT), np.concatenate(BX); side_ = BV[:, 0] > 0; fc = np.cross(BV[BF[:, 1]] - BV[BF[:, 0]], BV[BF[:, 2]] - BV[BF[:, 0]]); cen = np.array([BV[k - k % 20:k - k % 20 + 20].mean(0) for k in range(0, len(BV), 20)]); bad = (fc * (BV[BF].mean(1) - cen[BF[:, 0] // 20])).sum(1) < 0; BF[bad] = BF[bad][:, ::-1]; hardpart(BV, BF, BT, BX, 'book')
+        tube(S(room(i, np.array(up_)), np.array(vp), sg, -.006), .0070 * big ** .95, V(sg, 0, 0), 'frame', 'hips', seg=6 if i < 14 else 4, closed=True)
+        if i > 22: continue
+        pm_ = (PA + PB) / 2; o = S(room(i, .5), pm_, sg, .02); e2 = S(room(i, .5), pm_ - .1, sg, .02) - S(room(i, .5), pm_ + .1, sg, .02); e1 = S(room(i, .55), pm_, sg, .02) - S(room(i, .45), pm_, sg, .02); wu, hv = np.linalg.norm(S(room(i, 1 - UA), pm_, sg) - S(room(i, UA), pm_, sg)), np.linalg.norm(S(room(i, .5), PA, sg) - S(room(i, .5), PB, sg)); e2 = unit(e2); nrm = unit(np.cross(e1, e2)); nrm = nrm if nrm[0] * sg > 0 else -nrm; e1 = unit(e1 - e2 * (e1 @ e2)); e1 = e1 if np.cross(e1, e2)[0] * sg > 0 else -e1
+        sign((3, 0, 6, 2, 5, 1, 4)[i % 7], o + nrm * .010 * big, e1, e2, .37 * min(wu, hv), 'sign', 'hips', 5 if i < 9 else 4 if i < 16 else 3, 1 if i < 9 else 2, 1.1)
+# the next turn, written in light before it is grown: outer line, walls, one sign to a chamber
+B('veil0', 'hips', C0); real = lambda a: rout((AL0 - a) % (2 * pi)); A0, A1 = np.radians(38.), np.radians(246.); gap = lambda a: np.interp(np.degrees(a), [38, 70, 150, 215, 246], [.20, .33, .46, .56, .60]); PL = lambda a, k, x=0.: np.stack([np.broadcast_to(x, np.shape(a)) * 1., C0[1] + (real(a) + .035 + gap(a) * k) * np.sin(a), C0[2] + (real(a) + .035 + gap(a) * k) * np.cos(a)], -1)
+aa = np.linspace(A0, A1, 90); q = np.linspace(0, 1, 90); tube(PL(aa, 1.), .0135 * np.interp(q, [0, .1, .6, 1], [.4, 1., .9, .12]), V(1, 0, 0), 'next', 'veil0', seg=6); tube(PL(aa[:78], 1.075), .0045 * np.interp(np.linspace(0, 1, 78), [0, .1, .6, 1], [.3, 1., .8, .1]), V(1, 0, 0), 'next', 'veil0', seg=4)
+NW = 8
+for i in range(NW + 1):
+    a = lerp(A0 + .03, A1 - .20, i / NW); k = np.linspace(0, 1, 16); f0 = i / NW; ln = 1. if f0 < .7 else lerp(1., .45, (f0 - .7) / .3); tube(PL(a - .17 * np.sin(pi * k * ln) , k * ln), .0085 * np.interp(k, [0, .5, 1], [.5, 1., .55]) * lerp(1., .55, f0), V(1, 0, 0), 'next', 'veil0', seg=5, s0=f0 * .8, s1=f0 * .8 + .1)
+    if i < NW: am = a + (A1 - .20 - A0 - .03) / NW * .5 - .10; o = PL(am, .52); e2 = V(0, np.sin(am), np.cos(am)); e1 = V(0, -np.cos(am), np.sin(am)); sign((1, 3, 6, 5, 0, 2, 4, 1)[i], o, -e1, e2, gap(am) * .30 * lerp(1., .8, f0), 'nsign', 'veil0', 6, 1, 1. - .35 * f0)
+# what settles on a giant in a few hundred years
+def on_shell(th, ph, sg): p = S(th, ph, sg); a_, b_ = S(th + .02, ph, sg) - S(th - .02, ph, sg), S(th, ph + .03, sg) - S(th, max(ph - .03, 0), sg); n = unit(np.cross(a_, b_)); return p, (n if n @ (p - S(th, ph, sg, .5)) > 0 else -n), unit(a_)
+def barnacle(p, n, q):
+    e1 = unit(np.cross(n, V(.3, 1, .2))); e2 = np.cross(n, e1); m = 7; an = np.arange(m) / m * 2 * pi; ph = rgn.uniform(0, 6); v = np.vstack([p + (e1 * np.cos(an)[:, None] + e2 * np.sin(an)[:, None]) * (q * rr_ * (1 + .12 * np.sin(3 * an + ph)))[:, None] + n * q * hh for rr_, hh in ((1.05, -.15), (.80, .55), (.50, .95), (.36, .90), (.22, .35))]); f = np.array([t for i in range(4) for j in range(m) for t in ([i * m + j, i * m + (j + 1) % m, (i + 1) * m + j], [i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j])]); e = v[f[0]]; f = f if np.cross(e[1] - e[0], e[2] - e[0]) @ (e.mean(0) - p) > 0 else f[:, ::-1]; hardpart(v, f, np.repeat([.0, .4, 1., .5, .0], m), np.full(len(v), .5), 'barn')
+def twig(p, d, L, q, pal, deep=0):
+    C = np.array([p - d * q, p + d * L * .5 + rgn.normal(size=3) * L * .07, p + d * L]); C = catmull(C, 7); tube(C, q * np.linspace(1., .55 if deep < 2 else .7, 7), V(.3, .2, 1), pal, 'hips', seg=5, s0=deep * .3, s1=min(1, deep * .3 + .4))
+    if deep < 2:
+        for _ in range(3 if deep == 0 else 2): j = int(rgn.integers(3, 7)); twig(C[j], unit(d + rgn.normal(size=3) * .55), L * rgn.uniform(.5, .72), q * .62, pal, deep + 1)
+def weed(p, n, L, w, ph):
+    m = 11; t = np.linspace(0, 1, m); d = unit(n * .8 + V(0, .5, -.2)); C = p + d * (t * L)[:, None] + V(0, -.45, -.55) * (L * t ** 2.2)[:, None] + V(1, 0, .3) * (L * .10 * np.sin(5 * t + ph) * t)[:, None]; sd = unit(np.cross(unit(C[-1] - C[0]), V(.2, .3, 1))); wd = w * (np.sin(pi * np.clip(t * .92 + .08, 0, 1)) ** .6) * (1 + .18 * np.sin(18 * t + ph)); v = np.vstack([C + sd * wd[:, None], C - sd * wd[:, None]]); g_ = np.array([q for i in range(m - 1) for q in ([i, i + 1, m + i], [i + 1, m + i + 1, m + i])]); hardpart(np.vstack([v, v]), np.vstack([g_, g_[:, ::-1] + 2 * m]), np.tile(t, 4), np.tile(np.r_[np.ones(m), np.zeros(m)], 2), 'kelp', 'hips')
+spots = [(rgn.uniform(np.radians(62), np.radians(300)), rgn.uniform(.0, .62), rgn.choice([-1., 1.])) for _ in range(16)]   # little colonies on the back
+for ci, (t0, p0, sg) in enumerate(spots):
+    kc = np.exp(-GR * t0)
+    for j in range(rgn.integers(4, 9)): p, n, _ = on_shell(t0 + rgn.normal() * .10, abs(p0 + rgn.normal() * .14), sg); barnacle(p, n, rgn.uniform(.010, .026) * lerp(.6, 1., kc))
+    if ci % 2 == 0: p, n, _ = on_shell(t0 + .06, p0 * .7, sg); twig(p, unit(n + V(0, .35, 0)), rgn.uniform(.07, .115) * lerp(.65, 1., kc), .0085, 'coral' if ci % 4 else 'coralb')
+    if ci % 3 == 1:
+        for j in range(4): p, n, _ = on_shell(t0 + rgn.normal() * .08, abs(p0 + rgn.normal() * .10), sg); weed(p, n, rgn.uniform(.14, .26), .011, j * 1.7)
+# the shoal that lives in its light: it goes round and round
+SHO = C0 + V(0, .16, .10); B('ring0', 'hips', SHO)
+for i in range(26): a = 2 * pi * (i / 26) * .62 + rgn.normal() * .05 + 1.9; o = SHO + V(np.sin(a), 0, np.cos(a)) * (1.12 + rgn.normal() * .07) + V(0, rgn.normal() * .10 + .10 * np.sin(a * 2), 0); d = unit(V(np.cos(a), rgn.normal() * .12, -np.sin(a))); u = V(0, 1, 0); q = rgn.uniform(.030, .046); sd = unit(np.cross(d, u)); v = np.array([o + d * q, o + u * q * .34, o - u * q * .34, o + sd * q * .16, o - sd * q * .16, o - d * q * .62, o - d * q * 1.15 + u * q * .36, o - d * q * 1.15 - u * q * .36]); f = np.array([[0, 1, 3], [0, 3, 2], [0, 4, 1], [0, 2, 4], [5, 3, 1], [5, 2, 3], [5, 1, 4], [5, 4, 2], [5, 6, 7], [5, 7, 6]]); c_0 = v[:6].mean(0); nn = np.cross(v[f[:8, 1]] - v[f[:8, 0]], v[f[:8, 2]] - v[f[:8, 0]]); fl = (nn * (v[f[:8]].mean(1) - c_0)).sum(1) < 0; f[:8][fl] = f[:8][fl][:, ::-1]; hardpart(v, f, np.array([.1, .4, .6, .5, .5, .8, 1., 1.]), np.full(8, .5), 'fish', 'ring0')
 K.ball(C0, .040, 'lamp', 'hips', False)
 
 # ------------------------------------------------------------------ skeleton and body: a leather head that looks out of the door
@@ -145,24 +173,25 @@ c_('head', (.385, -.040, -.190), (.388, .165, -.090), .050, .048, .07); c_('head
 # funnel
 b.chain(['jaw', 'jaw', 'jaw'], [h(0, -.27, -.06), h(0, -.37, .10), h(0, -.44, .27)], [.150 * H, .115 * H, .092 * H], .05); b.cut('jaw', h(0, -.452, .30), [.052 * H, .052 * H, .11 * H], .012, rot(23))
 # eyes: large, gold, calm; the visor lies over them like a lid
-EA, EL, EZ, ET_ = V(.440, -.020, .200), (.82, .04, .57), .128, 5.
+EA, EL, EZ, ET_ = V(.440, -.010, .215), (.82, .04, .57), .084, 5.
 ed = unit(V(*EL)); eu = unit(np.cross(V(0, 1, 0), ed)); ev = np.cross(ed, eu); a_ = np.radians(ET_); eu, ev = eu * np.cos(a_) + ev * np.sin(a_), ev * np.cos(a_) - eu * np.sin(a_); ez = EZ * H; pf = K.drop(b.arrays(), h(*EA)[None], ed)[0] - ed * .022 * H; EO = pf + ed * .002 * H
 b.slab('head', pf - ed * .012 * H, pf + ed * .11 * H, 1.28 * ez, 1.28 * ez, ev, .72, .020 * H, -1); b.ell('head', pf - ed * .100 * H, [1.42 * ez, 1.20 * ez, .100 * H], .005 * H, np.stack([eu, ev, ed], 1))
 ALM = [(-1.10, -.12), (-.78, .20), (-.10, .35), (.56, .28), (1.08, -.06), (.84, -.44), (.28, -.72), (-.32, -.72), (-.86, -.50)]
 BALL = lambda x, y: (-.100 + .114 * np.sqrt(np.clip(1 - (x / 1.42) ** 2 - (y / 1.20) ** 2, .02, 1))) * H
 on_eye = lambda x, y: EO + (np.multiply.outer(x, eu) + np.multiply.outer(y, ev)) * ez + np.multiply.outer(BALL(x, y), ed)
 for pts, off, rad in ((ALM[:5], .13, [.0060, .0160, .0230, .0250, .0230, .0160, .0070]), ([(-1.05, .40), (-.60, .70), (0, .82), (.60, .72), (1.10, .34)], .08, [.0040, .0100, .0140, .0150, .0140, .0100, .0040]), ([ALM[4], *ALM[5:], ALM[0]], .11, [.0070, .0130, .0170, .0180, .0170, .0130, .0060]), ([(1.12, -.62), (.45, -1.06), (-.35, -1.08), (-1.05, -.74)], .06, [.0030, .0080, .0110, .0115, .0110, .0080, .0030])):
-    C = catmull(np.c_[np.array(pts), np.zeros(len(pts))], 21)[:, :2]; T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); C = C + np.c_[-T[:, 1], T[:, 0]] * off; Lp = on_eye(C[:, 0], C[:, 1]); rr = np.interp(np.linspace(0, 1, 21), np.linspace(0, 1, 7), rad) * H
+    C = catmull(np.c_[np.array(pts), np.zeros(len(pts))], 21)[:, :2]; T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); C = C + np.c_[-T[:, 1], T[:, 0]] * off; Lp = on_eye(C[:, 0], C[:, 1]); rr = np.interp(np.linspace(0, 1, 21), np.linspace(0, 1, 7), rad) * H * .74
     for i in range(20): b.cap('head', Lp[i] - ed * rr[i] * .25, Lp[i + 1] - ed * rr[i + 1] * .25, rr[i], rr[i + 1], .009 * H)
 K.decal(tuple(EA), EL, EZ, ALM, tilt=ET_, lid=0, paint=dict(top='#8a5a1c', low='#241748', pupil='#150c2c', lash='#160f30', slit=.60, tall=.46, iris=(-.02, -.15, .66), edge=.10, glow=.05))
 K.dec[-1]['o'] = EO
 import hero
+from eyes import alive
 def spiral_eye(x, y, shape, base=hero.eye_paint, **k):
     """Lamp gold, with a spiral in the iris that turns into a level, patient pupil."""
     c, e = base(x, y, shape, **dict(k, spark=0., pupil=k['low'], slit=.01)); ins = smooth(.0, -.08, poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(x.shape)); ix, iy, ir = k['iris']; r = np.hypot(x - ix, y - iy) / ir; an = np.arctan2(y - iy, x - ix)
     G = ramp(['#fff0b8', '#f7cf62', '#d8902c', '#8a4d1c'], np.clip((r - .25) / .75, 0, 1).ravel()).reshape(x.shape + (3,)); sp = np.abs((np.log(np.maximum(r, .05)) / np.log(1.62) * 1. - an / (2 * pi)) % 1 - .5) * 2; G = mix(G, hexc('#7a3f1c'), smooth(.34, .14, sp) * smooth(.30, .42, r) * .75); G = G * (1 + .12 * np.sin(an * 40 + r * 5) * smooth(.4, .8, r))[..., None]
     I = mix(hexc('#2c1c58'), hexc('#1a1036'), smooth(-.5, .4, y)); I = mix(I, G, smooth(1.03, .97, r)); I = mix(I, hexc('#4a2410'), smooth(.90, 1., r) * smooth(1.05, 1., r)); pm = smooth(1.08, .94, (np.abs((x - ix) / (.46 * ir)) ** 2.4 + np.abs((y - iy) / (.23 * ir)) ** 2.4) ** (1 / 2.4)); I = mix(I, hexc(k['pupil']), pm); I = I * (1 - .50 * smooth(.10, .44, y))[..., None]
-    rgb = mix(c[..., :3], I, ins); g = smooth(1.35, .60, np.hypot((x - ix + .24) / .135, (y - iy - .22) / .110)) * .95 * ins; rgb = mix(rgb, V(1, .98, .94), g); iris = smooth(1.03, .97, r) * (1 - pm) * ins; return np.dstack([rgb, c[..., 3:]]), mix(mix(e * 0, I * .55, iris), V(.75, .73, .72), g)
+    rgb = mix(c[..., :3], I, ins); iris = smooth(1.03, .97, r) * (1 - pm) * ins; return alive(np.dstack([rgb, c[..., 3:]]), mix(e * 0, I * .55, iris), x, y, iris=(ix, iy, ir), calm=1, edge=.10)
 hero.eye_paint = spiral_eye
 def seat_eyes(iris, one, S=512, base=K._eyes):
     d = base(iris, one, S); n = len(d['v']) // 2; X, Y = np.meshgrid(np.linspace(-1.5, 1.5, 49), np.linspace(-1.1, 1.1, 37)); v = on_eye(X.ravel(), Y.ravel()) + ed * .0022; N = np.cross(np.gradient(v.reshape(37, 49, 3), axis=1), np.gradient(v.reshape(37, 49, 3), axis=0)).reshape(-1, 3); N = unit3(N); N = N if N[n // 2] @ ed > 0 else -N
@@ -230,7 +259,6 @@ def m_face(A, N, q, P): return smooth(.10, .34, q[:, 2]) * (1 - hd(q)) * .75, '#
 def m_eyebag(A, N, q, P): d = np.linalg.norm(A - h(*EA), axis=1); return smooth(.150, .085, d) * (1 - hd(q)) * .55, '#3b2470', 0.
 MK = [m_face, m_eyebag, m_hood, m_hoodlow, m_spots, m_rim]
 K.coat('#5a3aa4', '#7a4fc0', '#c08ad4', 'hide', .040, .8, bellyw=.35, marks=MK, nose=None, mouthc='#241748', tone=.20, gap=.36, rough=.50)
-BOOK = ['#7a4fc0', '#4a2f8c', '#c98fd6', '#f3ecf7', '#b4524e', '#2f6f8e', '#e0a53c']
 base_hard = K._hard
 def hard(k, P, sv, N, ed_):
     c, hm, r, e = base_hard(k, P, sv, N, ed_)
@@ -243,11 +271,8 @@ def hard(k, P, sv, N, ed_):
         # flames: over the outer back, thinner towards the flank, none near the mouth
         fq = th / .185 + 1.1 * w1 + .55 * np.sin(ph * 2.3 + th); cell = np.floor(fq); fr = np.abs(fq - cell - .5) * 2; rnd = np.modf(np.abs(np.sin(cell * 12.9898)) * 43758.5453)[0]; reach = np.radians(34 + 26 * rnd); full = lerp(.72, .0, np.clip(ph / reach, 0, 1) ** 1.6); on = smooth(full + .06, full - .06, fr) * smooth(1.02, .96, ph / reach) * smooth(np.radians(38), np.radians(70), th + .5 * w1); fl = ramp(['#4a2a94', '#7a4fc0', '#b17fd0'], np.clip(ph / reach + .3 * w1, 0, 1)); col = mix(pearl, fl, on * .94)
         g = np.sin(th * 95 + 6 * w1) * .5 + .5; col = col * (1 - .055 * g * smooth(.2, .9, noise3(Pz, 12., 2)))[:, None]; seam = smooth(.055, .0, np.minimum(u, 1 - u)) * (ri >= 0) * smooth(np.radians(40), np.radians(60), ph); col = mix(col, hexc('#b79ad0'), seam * .35); dk = smooth(PB, pi, ph) * .45; col = col * (1 - dk)[:, None]
-        glowr = np.exp(-((u - .5) / .34) ** 2) * np.exp(-((ph - (PA + PB) / 2 + .12) / .46) ** 2); lamp = ramp(['#4a2414', '#a55a22', '#f0a640', '#ffe3a0'], np.clip(glowr * 1.05, 0, 1)); col = mix(col, lamp, inside * 1.); near = (ri >= 0) & (ri < NR); spill = near * ~inside * np.exp(-np.maximum(np.abs(u - .5) - (.5 - UA), 0) / .05) * np.exp(-np.maximum(np.maximum(PA + ar - ph, ph - PB + ar), 0) / .10); col = mix(col, hexc('#ffd894'), spill * .30)
-        c[z] = col; e[z] = lamp * (inside * .85)[:, None] + hexc('#ffc46a') * (spill * .10)[:, None]; hm[z] = -.0012 * g * ~inside; r[z] = np.where(inside, .7, .24 + .10 * g)
-    z = i == K.pi['book']
-    if z.any():
-        bi = np.clip(np.round((x[z] - .03) * 8), 0, 8).astype(int); isb = bi < 7; cb = np.array([hexc(q) for q in BOOK] + [hexc('#a8672c')] * 2)[np.minimum(bi, 8)]; tt = t[z]; band = np.maximum(smooth(.035, .020, np.abs(tt - .16)), smooth(.035, .020, np.abs(tt - .84))) * isb; cb = mix(cb, hexc('#f1c55b'), band); c[z] = cb * (.80 + .25 * tt)[:, None]; e[z] = cb * V(1., .72, .42) * .22 + hexc('#f1c55b') * (band * .22)[:, None]
+        glowr = np.exp(-((u - .5) / .34) ** 2) * np.exp(-((ph - (PA + PB) / 2 + .12) / .46) ** 2); wall = np.minimum(np.minimum(u - UA, 1 - UA - u) * 1.6, np.minimum(ph - PA - ar, PB - ar - ph)); lamp = mix(ramp(['#120a34', '#24146a', '#4326a8'], np.clip(1.1 - glowr, 0, 1)), hexc('#ffc46a'), smooth(.20, .0, wall) * .80); lamp = lamp + hexc('#ffb84e') * (np.exp(-((u - .5) / .17) ** 2 - ((ph - (PA + PB) / 2) / .24) ** 2) * .30)[:, None]; col = mix(col, lamp, inside * 1.); near = (ri >= 0) & (ri < NR); spill = near * ~inside * np.exp(-np.maximum(np.abs(u - .5) - (.5 - UA), 0) / .05) * np.exp(-np.maximum(np.maximum(PA + ar - ph, ph - PB + ar), 0) / .10); col = mix(col, hexc('#ffd894'), spill * .30)
+        alg = smooth(.52, .70, noise3(Pz, 6.5, 4) + .22 * smooth(np.radians(50), 0, ph)) * smooth(np.radians(35), np.radians(75), th) * ~inside * smooth(np.radians(58), np.radians(30), ph); col = mix(col, mix(hexc('#2f4a63'), hexc('#5f9a8c'), noise3(Pz, 30., 2)), alg * .62); g = np.maximum(g, alg); pit = smooth(.70, .82, noise3(Pz, 55., 2)) * ~inside; col = col * (1 - .22 * pit)[:, None]; c[z] = col; e[z] = lamp * (inside * .62)[:, None] + hexc('#ffc46a') * (spill * .10)[:, None]; hm[z] = -.0012 * g * ~inside; r[z] = np.where(inside, .7, .24 + .10 * g)
     for nm, cl in (('arm', ['#4a2f8c', '#6d47b6', '#9d6bd0', '#d79fdc']), ('arm2', ['#6d47b6', '#a26fd2', '#dca9de', '#f3dcf2'])):
         z = i == K.pi[nm]
         if z.any():
@@ -260,4 +285,7 @@ K._hard = hard
 base_skin = K._skin
 def skin(P, N): N = N * np.c_[np.where(P[:, 0] < 0, -1., 1.), np.ones((len(P), 2))]; return base_skin(P, N)
 K._skin = skin; K.shade = (.50, .42, .72)
+from wonder import wonder
+PWR = PL(np.radians(74.), .52)
+wonder(K, colors=['#140b3a', '#7a4fe0', '#ffe39a'], ends=[('next', .55)], flow=['arm'], trace='light', power=tuple(float(q) for q in PWR), reach=.24)
 if __name__ == '__main__': K.save(tris=26000)

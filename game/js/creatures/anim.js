@@ -22,7 +22,7 @@ const ALIAS = { mouth: ['mouth'], head: ['head', 's47', 'body1'], chest: ['chest
 
 export class Animator {
   constructor(root, record = {}, info = {}) {
-    this.root = root; this.record = record; this.info = info; const R = (this.rig = info.rig || new RigDef(root, info.rec || {})), S = (this.style = styleOf(record, info.motion || {}, R, info.stage || 3)), n = R.n;
+    this.root = root; this.record = record; this.info = info; const R = (this.rig = info.rig || new RigDef(root, info.rec || {})), S = (this.style = styleOf(record, info.motion || {}, R, info.stage || 3, info.metres, info.was)), n = R.n;
     const byName = {}; root.traverse((o) => { if (o.isBone && !byName[o.name]) byName[o.name] = o; }); this.bones = R.names.map((q) => byName[q]); this.lite = !!info.far;
     this.loco = { speed: 0, turn: 0, vertical: 0, grounded: true, swimming: false, flying: false, glide: false, alert: null }; this.time = Math.random() * 20; this.force = null; this.lay = []; this.broken = 0; this.holdUntil = -1; this._state();
     this.look = null; this.lookP = V(); this.glance = { y: 0, p: 0, next: 1 + Math.random() * 2 }; this.blinkT = 1 + Math.random() * 3; this.lid = 0; this.lidOut = -1; this.glOut = 0; this.flick = [0, 0]; this.nextFlick = 1; this.nextHabit = 2.5 + Math.random() * 3; this.habits = 0; this.breathing = Math.random(); this.unit = clamp(R.legs.length > 2 ? R.base : R.stand * 0.9, 0.12, 3); if (this.floats) this.unit = 0.45 * R.length;
@@ -111,7 +111,7 @@ export class Animator {
   /** Stops the running action at once, for cancelled attacks. */
   cancel(fade = 0.09) { for (const l of this.lay) if (!l.out) this._drop(l, fade); }
   /** {windup, active, recover} in seconds as played by play(name, {quick:true}); hits belong at the end of windup. */
-  timing(name) { return fightTiming(name, this.style.weight, this.style.tempo); }
+  timing(name) { return fightTiming(name, this.style.weight0 ?? this.style.weight, this.style.tempo0 ?? this.style.tempo); }
   get playing() { for (let i = this.lay.length - 1; i >= 0; i--) if (!this.lay[i].out) return this.lay[i].name; return null; }
   /** {speed m/s, turn rad/s, vertical m/s, grounded, swimming, flying}; also mode 'ground'|'water'|'air', climb, air, glide, alert 0..1, perch: true shows the branch or stump of the creature's picture and stands on it */
   setLocomotion(o) {

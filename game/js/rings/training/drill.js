@@ -37,7 +37,7 @@ export class Drill {
   drop(stop) { if (typeof stop !== 'function') return; this.fxs.delete(stop); stop(); }
   // ---------- clock
   update(dt) {
-    this.t += dt; if (this.phase === 'ready' && this.t >= 0) { this.phase = 'go'; this.t = 0; this.go?.(); this.sound('match_start', null, 0.7); } if (this.phase === 'go') { this.tick(dt); if (this.t >= this.secs || this.over) { this.phase = 'done'; this.end = DONE; this.stopAll?.(); for (const m of this.marks) m.fall(); } } else if (this.phase === 'done') this.end -= dt; this.show?.(dt); for (const m of this.marks) m.update(dt);
+    this.t += dt; if (this.phase === 'ready' && this.t >= 0) { this.phase = 'go'; this.t = 0; this.go?.(); this.sound('match_open', null, 0.7); } if (this.phase === 'go') { this.tick(dt); if (this.t >= this.secs || this.over) { this.phase = 'done'; this.end = DONE; this.stopAll?.(); for (const m of this.marks) m.fall(); } } else if (this.phase === 'done') this.end -= dt; this.show?.(dt); for (const m of this.marks) m.update(dt);
   }
   tick() {} rating() { return 0; }
   result() { return clamp(this.rating()); }

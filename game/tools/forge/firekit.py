@@ -64,9 +64,9 @@ class Fire:
         hero_.eye_paint = eye_paint; oe = K._eyes; K._eyes = lambda *a, **k: (lambda q: {**q, 'v': q['v'] + q['n'] * off * K.H})(oe(*a, **k))
     # ------------------------------------------------------------ write it
     def save(s, **k):
-        wg = kit_.write_glb
+        wg = kit_.write_glb; s.K.extra = s.extra + ([s._card] if s.TON else [])
         def write_glb(path, bones, parts, *a, **kw):
-            bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); ex = [g(bn, bi, one) for g in s.extra + ([s._card] if s.TON else [])]; [print(q['name'], len(q['f']), 'tris') for q in ex]; wg(path, bones, parts + ex, *a, **kw); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
+            bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); ex = [g(bn, bi, one) for g in s.K.extra]; [print(q['name'], len(q['f']), 'tris') for q in ex]; wg(path, bones, parts + ex, *a, **kw); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
             for m in j['materials']:
                 if m['name'][:5] == 'steam': m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
             j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)

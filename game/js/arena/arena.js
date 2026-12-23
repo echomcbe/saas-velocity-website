@@ -12,7 +12,8 @@
 //   Aeonyx, the First Ring, never takes part (js/arena/fair.js). Three rings, one legendary, 8 points of trinkets, tempering evened out.
 //   Events: 'match:start {me, title, foe}', 'match:swap {side, id}', 'match:say {text, cls}', 'match:end {won, result:{foe, tally, reward, draw, why, time}}', 'champion {cls, npc, first}', 'league {step, of, name}', and the normal 'reaction'
 // Inside: engine.js decides, brain.js plays, net.js connects (hands, computer, recording, friend over a line), stage.js and round.js show it, hud.js adds moves and choices, code.js + fair.js check, league.js knows people.
-import { DT, IN, Match, dirBits, reactionOn, stageAt } from './engine.js';
+import { DT, IN, Match, dirBits, reactionOn, stageAt, isRisen } from './engine.js';
+import { movesOf } from '../combat/moves.js';
 import { Session, Hands, Ai } from './net.js';
 import { pack, unpack, Habits } from './code.js';
 import { barred, refusal, trim, POLITE } from './fair.js';
@@ -26,20 +27,21 @@ const KEYS = [['ability1', IN.A1], ['ability2', IN.A2], ['ability3', IN.A3], ['a
 const LEVELS = { even: 'Same level for everybody', match: 'Level 50 for everybody, fully grown', own: 'Every ring as it is' };
 
 export class Arena {
-  constructor(g) { this.g = g; this.match = null; this.balance = {}; this.style = {}; this.likes = {}; this.league = 0; this.champs = {}; this.rivalMet = 0; this.echoes = []; this.count = { won: 0, lost: 0 }; this.stage = null; this.hud = new ArenaHud(g); this.timers = []; this.offs = []; this.acc = 0; this.near = []; this.nearT = 0; this.told = -99; }
+  constructor(g) { this.g = g; this.match = null; this.balance = {}; this.style = {}; this.likes = {}; this.league = 0; this.champs = {}; this.rivalMet = 0; this.echoes = []; this.count = { won: 0, lost: 0 }; this.stage = null; this.hud = new ArenaHud(g); this.timers = []; this.offs = []; this.acc = 0; this.near = []; this.nearT = 0; this.told = -99; this.training = null; }
 
   async init() {
     const g = this.g; this.stage = new Stage(g); if (g.data?.balance?.creatures) this.balance = g.data.balance; else try { const r = await fetch('data/balance.json'); if (r.ok) this.balance = await r.json(); } catch (e) { /* without corrections it still works */ }
     if (!g.data.byId) g.data.byId = Object.fromEntries((g.data.creatures || []).map((c) => [c.id, c]));
     g.save?.slice?.('arena', () => ({ style: this.style, likes: this.likes, league: this.league, champs: this.champs, rivalMet: this.rivalMet, echoes: this.echoes, count: this.count }), (s) => { this.style = s.style || {}; this.likes = s.likes || {}; this.league = Math.min(12, s.league || 0); this.champs = s.champs || {}; this.rivalMet = s.rivalMet || 0; this.echoes = (s.echoes || []).filter((c) => typeof c === 'string').slice(0, 8); this.count = { won: 0, lost: 0, ...s.count }; });
     this.hud.onQuit = () => this.giveUp();
+    try { const { Training } = await import('../rings/training.js'); this.training = g.training = new Training(g); this.training.init(); } catch (e) { console.error('training: ' + (e?.stack || e)); }
     const menu = (name) => setTimeout(() => { const M = this.match, on = name === 'pause' && this.g.ui?.current === 'pause' && !!M?.live && M.engine.phase !== 'over'; this.hud.pause(on); }, 0); this.offs.push(g.bus.on('menu:open', (e) => menu(e?.name)), g.bus.on('menu:close', () => menu(null)));
   }
 
   // ---------- teams and codes ----------
   get champions() { return Object.keys(this.champs).length; }
   ring(u) { return typeof u === 'object' && u ? u : this.g.rings?.get?.(u) || this.g.rings?.owned?.find((r) => r.uid === u) || null; }
-  spec(r) { const t = r.trinkets || this.g.rings?.trinketsOf?.(r.uid) || []; return { id: r.id, uid: r.uid, level: r.level || 1, stage: Math.min(3, r.stage || 0) || undefined, moves: r.moves?.length ? r.moves.map((m) => m?.id || m).filter((m) => this.g.data.byId[r.id]?.moves?.some((q) => q.id === m)) : undefined, trinkets: t.map?.((q) => q?.id || q).filter(Boolean) || [] }; }
+  spec(r) { const t = r.trinkets || this.g.rings?.trinketsOf?.(r.uid) || []; return { id: r.id, uid: r.uid, level: r.level || 1, stage: Math.min(3, r.stage || 0) || undefined, risen: isRisen(this.g.data, r) || undefined, moves: r.moves?.length ? r.moves.map((m) => m?.id || m).filter((m) => movesOf(this.g.data.byId[r.id], isRisen(this.g.data, r)).some((q) => q.id === m)) : undefined, trinkets: t.map?.((q) => q?.id || q).filter(Boolean) || [] }; }
   /** Own rings, made fair: the First Ring stays home and the next best ring steps in. */
   own(uids, size) { const g = this.g, L = (uids || g.rings?.equipped || []).map((u) => this.ring(u)).filter((r) => r && g.data.byId[r.id]), out = []; let polite = false; for (const r of L) if (barred(g.data.byId[r.id], r.id)) polite = true; else if (out.length < size && !out.some((o) => o.id === r.id)) out.push(r); if (polite) { this.say(POLITE); for (const r of [...(g.rings?.owned || [])].sort((a, b) => b.level - a.level)) if (out.length < size && !barred(g.data.byId[r.id], r.id) && !out.some((o) => o.id === r.id)) out.push(r); } return out.map((r) => this.spec(r)); }
   say(t, o) { if (this.g.time - this.told < 2 && this.last === t) return; this.told = this.g.time; this.last = t; this.g.ui?.toast?.(t, { icon: 'arena', ...o }); }
@@ -93,7 +95,7 @@ export class Arena {
   // ---------- every frame ----------
   wait(s) { return new Promise((done) => { if (s <= 0) done(); else this.timers.push({ t: s, done }); }); }
   update(dt) {
-    const g = this.g, real = Math.min(0.1, g.dt || dt || 0); for (let i = this.timers.length - 1; i >= 0; i--) if ((this.timers[i].t -= real) <= 0) this.timers.splice(i, 1)[0].done(); const M = this.match; if (!M) return this.around(real); if (!M.live) return; this.hud.poll();
+    const g = this.g, real = Math.min(0.1, g.dt || dt || 0); for (let i = this.timers.length - 1; i >= 0; i--) if ((this.timers[i].t -= real) <= 0) this.timers.splice(i, 1)[0].done(); const M = this.match; if (!M) { this.training?.update(dt); return this.around(real); } if (!M.live) return; this.hud.poll();
     const E = M.engine, S = this.stage; if (E.phase !== 'over') { this.read(E, M); this.acc += Math.min(0.12, real) * S.pace(real); let n = 0; while (this.acc >= DT && n++ < 5) { this.acc -= DT; S.mark(); const s = E.phase === 'over' ? false : M.session.step(); if (s) M.habits.see(E, M.session.tape[0][M.session.tape[0].length - 1]); this.tell(E, S); if (!s) break; } if (n >= 5) this.acc = 0; } else { S.mark(); this.acc = 0; S.pace(real); if (this.over) this.over(); }
     S.update(real * (S.slow > 0 ? S.rate : 1), Math.min(1, this.acc / DT)); this.fill(M.view, E); this.hud.update(M.view);
   }
@@ -123,5 +125,5 @@ export class Arena {
     const c = REGIONS.lanternport?.site; if (c && Math.hypot(c.x - p.pos.x, c.z - p.pos.z) < 60) { const l = LEAGUE[Math.min(11, this.league)]; want.set('league' + this.league, { pos: { x: c.x, y: g.world.groundAt(c.x, 999, c.z), z: c.z }, text: this.league < 12 ? `Round League: ${l.name}` : 'Round League: once more', fn: () => this.fight(l.id, null) }); }
     for (const q of [...this.near]) if (!want.has(q.k)) { q.off?.(); this.near.splice(this.near.indexOf(q), 1); } for (const [k, w] of want) if (!this.near.some((q) => q.k === k)) this.near.push({ k, off: p.addInteract({ pos: { x: w.pos.x, y: w.pos.y, z: w.pos.z }, r: 3.4, text: w.text, when: () => !this.match && !this.busy && !g.combat?.inFight && !g.combat?.boss && (g.rings?.owned?.length || 0) > 0, fn: w.fn }) });
   }
-  dispose() { for (const f of this.offs) f?.(); this.offs.length = 0; for (const q of this.near) q.off?.(); this.near.length = 0; this.stage?.dispose(); this.hud.dispose(); }
+  dispose() { this.training?.dispose(); for (const f of this.offs) f?.(); this.offs.length = 0; for (const q of this.near) q.off?.(); this.near.length = 0; this.stage?.dispose(); this.hud.dispose(); }
 }

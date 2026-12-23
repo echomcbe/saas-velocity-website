@@ -137,5 +137,6 @@
 {"id":"strawbed","name":"Straw Bed","cat":"rings","snap":"free","size":[2.3,2.3,0.4],"cost":{"fibre":2},"text":"A simple place to sleep for one ring creature.","comfort":1,"hp":40,"use":["nest"]},
 {"id":"nest","name":"Class Nest","cat":"rings","snap":"free","size":[2.7,2.7,1.6],"cost":{"fibre":2,"crystal":1},"text":"The bed it dreams of. Rings of that class rest faster and work better.","comfort":2,"hp":80,"use":["nest"]},
 {"id":"perch","name":"High Perch","cat":"rings","snap":"free","size":[2.0,1.2,2.9],"cost":{"wood":2,"fibre":1},"text":"For everybody with wings.","comfort":1,"hp":60,"use":["nest"]},
-{"id":"toyring","name":"Swing Ring","cat":"rings","snap":"free","size":[2.8,1.2,2.3],"cost":{"wood":2,"fibre":2},"text":"They play with it when they think you are not looking.","comfort":2,"hp":50,"use":["play"]}
+{"id":"toyring","name":"Swing Ring","cat":"rings","snap":"free","size":[2.8,1.2,2.3],"cost":{"wood":2,"fibre":2},"text":"They play with it when they think you are not looking.","comfort":2,"hp":50,"use":["play"]},
+{"id":"trainpost","name":"Training Post","cat":"rings","snap":"free","size":[1.7,0.9,2.2],"cost":{"wood":3,"fibre":1,"stone":1},"text":"Drill the beat of your attacks at home. Leave some room in front of it.","comfort":1,"hp":110,"use":["train"]}
 ]}

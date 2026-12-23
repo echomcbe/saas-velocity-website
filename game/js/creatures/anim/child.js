@@ -9,12 +9,13 @@ const YOUNG = {
   2: { head: 1.13, eye: 1.1, nose: 0.9, horn: 0.76, ear: 1.05, neck: 0.95, leg: 1.07, legW: 0.92, foot: 1.12, arm: 1.05, wing: 0.82, fin: 0.9, tail: 0.88, tailW: 0.9, soft: 0.88, wave: 0.88, coilW: 0.98, belly: [0.93, 0.96, 0.96], fish: 0.94 },
 };
 const v = new THREE.Vector3(), o = new THREE.Vector3(), t = new THREE.Vector3(), HORN = /horn|antler|crest|crown|spike|tusk/i;
+const HORNED = /dragon|wyrm|wyvern|goat|saola|stag\b|beetle|ibex|\bram\b|oryx|rhino|wildebeest|unicorn|qilin|narwhal|mammoth|elephant|yak|chimera|seraph|titan|colossus/i;
 const line = (u, along, across) => { const k = along - across; return [across + k * u.x * u.x, k * u.x * u.y, k * u.x * u.z, k * u.x * u.y, across + k * u.y * u.y, k * u.y * u.z, k * u.x * u.z, k * u.y * u.z, across + k * u.z * u.z]; }; // longer or shorter along a bone, thicker or thinner around it
 const even = (k) => [k, 0, 0, 0, k, 0, 0, 0, k], box = (b) => [b[0], 0, 0, 0, b[1], 0, 0, 0, b[2]];
 const turn = (m, a, out) => out.set(m[0] * a.x + m[1] * a.y + m[2] * a.z, m[3] * a.x + m[4] * a.y + m[5] * a.z, m[6] * a.x + m[7] * a.y + m[8] * a.z);
 
 /** tpl: { scene, meshes, lid } of the grown model, rec: its line in models.json, stage 1 or 2. Returns { tpl, rec } of the young one; textures are shared with the grown one. */
-export function childOf(tpl, rec, stage, R = new RigDef(tpl.scene, rec)) {
+export function childOf(tpl, rec, stage, R = new RigDef(tpl.scene, rec), animal = '') {
   const Y = YOUNG[stage] || YOUNG[2], n = R.n, S = new Array(n).fill(null), inHead = new Uint8Array(n), kind = new Array(n).fill(''), mid = R.head;
   for (let i = 0; i < n; i++) inHead[i] = i === mid || (R.parent[i] >= 0 && inHead[R.parent[i]]) ? 1 : 0;
   const along = (L, k, w, last) => { for (let i = 0; i < L.length; i++) { const b = L[i], a = R.p[b], e = i < L.length - 1 ? R.p[L[i + 1]] : last; if (!e || a.distanceTo(e) < 1e-4) { S[b] = even(w); continue; } S[b] = line(v.subVectors(e, a).normalize(), k, w); } };
@@ -30,9 +31,9 @@ export function childOf(tpl, rec, stage, R = new RigDef(tpl.scene, rec)) {
 
   // the face: eyes grow, everything in front of them gets shorter, what stands out far from the skull (horns, antlers, crests of the head itself) is not grown yet
   const eyes = [], H = rec.H || R.hScale; for (const m of tpl.meshes) if (m.material.userData.eye) { const L = [[], []], map = m.skeleton.bones.map((b) => R.index[b.name]), g = m.geometry.attributes; let one = true; for (let i = 0; i < g.position.count; i++) { const j = strongest(g, i); v.fromBufferAttribute(g.position, i).applyMatrix4(m.skeleton.boneInverses[j]).add(R.p[map[j]]); if (Math.abs(v.x) > 1e-3 * H) L[v.x < 0 ? 0 : 1].push(v.clone()); } one = !L[0].length || !L[1].length; if (one) { L[0].push(...L[1]); L[1].length = 0; } for (const q of L) if (q.length > 3) { const c = new THREE.Vector3(); for (const a of q) c.add(a); c.divideScalar(q.length); let r = 0; for (const a of q) r = Math.max(r, a.distanceTo(c)); if (r < 0.8 * H) eyes.push({ c, r }); } }
-  const E = eyes.length ? eyes.reduce((s, e) => s.add(e.c), new THREE.Vector3()).divideScalar(eyes.length) : null, base = mid >= 0 ? R.p[mid] : null, skull = base && E ? new THREE.Vector3().addVectors(base, E).multiplyScalar(0.5) : null, D = 0.85 * H;
+  const E = eyes.length ? eyes.reduce((s, e) => s.add(e.c), new THREE.Vector3()).divideScalar(eyes.length) : null, base = mid >= 0 ? R.p[mid] : null, skull = base && E ? new THREE.Vector3().addVectors(base, E).multiplyScalar(0.5) : null, horned = HORNED.test(animal), D = (horned ? 0.5 : 0.62) * H, soft = horned ? 0.16 : 0.4, short = horned ? Y.horn / Y.head : (stage === 1 ? 0.92 : 1.08) / Y.head; // horns are half as long as those of a grown one, ears stay large
   const face = (p, w) => { // p: a point of the head as built; w: how much it belongs to the head
-    if (!skull || !(w > 0)) return p; o.copy(p); const d = t.subVectors(p, skull).length(); if (d > D) { const s = d - D, c = 0.5 * D; p.copy(skull).addScaledVector(t, (D + s * Y.horn + (1 - Y.horn) * c * (1 - Math.exp(-s / c))) / d); }
+    if (!skull || !(w > 0)) return p; o.copy(p); const d = t.subVectors(p, skull).length(); if (d > D && short < 1) { const s = d - D, c = soft * D, up = Math.max(t.y, -t.z, Math.abs(t.x)) / d, u = Math.min(1, Math.max(0, (up - 0.35) / 0.4)), k = 1 - (1 - short) * u * u * (3 - 2 * u); p.copy(skull).addScaledVector(t, (D + s * k + (1 - k) * c * (1 - Math.exp(-s / c))) / d); }
     const z = p.z - E.z, z0 = 0.06 * H; if (z > z0) { const s = z - z0, c = 0.12 * H; p.z = E.z + z0 + s * Y.nose + (1 - Y.nose) * c * (1 - Math.exp(-s / c)); }
     for (const e of eyes) { t.subVectors(p, e.c); const q = t.length() / (e.r * 2.5); if (q < 1) { const f = 1 - q * q * (3 - 2 * q); p.addScaledVector(t, (Y.eye - 1) * f); } } if (w < 1) p.lerp(o, 1 - w); return p;
   };

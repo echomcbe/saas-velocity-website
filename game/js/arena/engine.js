@@ -22,7 +22,7 @@ export const M = {
   swap: 8, tag: 18, reactRest: 1.4, build: 1, assist: 0.36, finisher: 0.8,
   last: { atk: 1.1, energy: 1.5, meter: 35 },   // the last one standing
 };
-export const RULES = { size: 3, level: 'match', at: 50, time: 240, items: false, legends: 1, finisher: true, intro: 3.2, temper: 0, trinkets: true }; // items = food and salves from the bag; temper = the step everybody's rings are set to; legends = how many legendary rings a team may hold
+export const RULES = { size: 3, level: 'match', at: 50, time: 240, items: false, legends: 1, finisher: true, intro: 3.2, temper: 0, trinkets: true, rise: true }; // rise = legendaries that have risen may show it (see liftOf); items = food and salves from the bag; temper = the step everybody's rings are set to; legends = how many legendary rings a team may hold
 /** The bits of one input. The low six are the direction walked: 0 none, 1..32 round the compass. */
 export const IN = { MOVE: 63, ATTACK: 64, GUARD: 128, JUMP: 256, DODGE: 512, A1: 1024, A2: 2048, A3: 4096, A4: 8192, FIN: 16384, S1: 32768, S2: 65536, S3: 131072, READY: 262144 };
 export const dirBits = (yaw) => ((Math.round((yaw / TAU) * 32) % 32) + 32) % 32 + 1;
@@ -34,6 +34,13 @@ const REACT = {}; for (const q of REACTIONS) (REACT[q.on] ||= []).push(q); const
 export function reactionOn(to, cls, heavy) { if (!to.marks) return null; for (let i = 0; i < MARKS.length; i++) if (to.status[MARKS[i]].t > 0) for (const q of REACT[MARKS[i]]) if (q.by === cls || (heavy && q.by === 'heavy')) return q; return null; }
 const NAMES = Object.keys(STATUS).map((k) => STATUS[k].name), HARD = { freeze: 1, root: 1, lift: 1 };
 
+/** Risen legendaries (spec.risen, second stage): a quarter more life, attack and defence, and the seventh attack. So that a match stays fair both sides are brought to the same total: what the risen ring has more is taken from the whole team, itself included.
+ *  Three rings with a risen one: it stands there with +13 %, its two friends with -9 %. Alone against one it keeps the new attack and the looks, but not the strength. `price` is what a risen ring counts in the total: the seventh attack is a part of it. */
+export const RISE = { stat: 1.25, price: 1.3 };
+export const isRisen = (data, r) => !!(r?.risen && data.byId?.[r.id]?.legendary && data.byId[r.id].risen?.move);
+/** The factors on life, attack and defence for every ring of one team. */
+export function liftOf(data, rings, on = true) { const n = rings.length, up = rings.map((r) => on && isRisen(data, r)), sum = up.reduce((q, u) => q + (u ? (n > 1 ? RISE.price : RISE.stat) : 1), 0); return up.map((u) => settle((u ? RISE.stat : 1) * n / sum)); }
+
 /** How big a creature is inside the ring: 0.7 m stands there as 1.3 m, 26 m as 6.5 m, and big stays clearly bigger. What size does to a fight is little and goes both ways: a longer arm, but an easier mark. */
 export function duelSize(d) { const n = natureOf(d), s = clamp(n.size || d.size || 2, 0.7, 26); return settle(clamp(1.3 * Math.pow(s / 0.7, 0.445), 1.3, 6.5)); }
 export const stageAt = (level) => (level >= 34 ? 3 : level >= 16 ? 2 : 1);
@@ -41,13 +48,13 @@ export const stageAt = (level) => (level >= 34 ? 3 : level >= 16 ? 2 : 1);
 class Seen { constructor() { this.m = 0; } has(b) { return (this.m & b.bit) !== 0; } add(b) { this.m |= b.bit; } clear() { this.m = 0; } }
 
 class Fighter {
-  constructor(m, side, slot, spec) {
+  constructor(m, side, slot, spec, lift = 1) {
     const d = m.data.byId[spec.id], bal = m.balance, bc = bal.creatures?.[spec.id] || {}, R = m.rules, level = R.level === 'match' ? R.at : clamp(Math.round(spec.level || 1), 1, 60), stage = R.level === 'match' ? 3 : d.legendary ? 3 : clamp(spec.stage || stageAt(level), 1, 3), s = statsFor(d, level, stage, 'own');
-    this.m = m; this.side = side; this.slot = slot; this.bit = 1 << (side * 3 + slot); this.spec = spec; this.data = d; this.id = d.id; this.cls = d.cls; this.name = d.stages?.[stage - 1]?.name || d.name; this.level = level; this.stage = stage;
-    const x = (this.duel = duelOf(m.data, R.trinkets === false ? null : spec.trinkets)), z = 1 + TEMPER * clamp(R.temper || 0, 0, 5); this.maxHp = Math.round(s.maxHp * M.hp * (bc.hp || 1) * x.hp * z); this.atk = settle(s.atk * (bc.atk || 1) * x.atk * z); this.def = settle(s.def * x.def * z); this.help = settle(s.help ?? 1); this.walk = settle(clamp(3.5 + (d.stats?.spd || 7) * 0.32, 4.6, 7.8) * x.walk);
-    this.size = duelSize(d) * [0, 0.72, 0.86, 1][stage]; this.radius = settle(clamp(0.28 + this.size * 0.18, 0.45, 1.45)); this.mass = settle(0.42 + (this.radius - 0.45) * 0.3); /* how hard it is to push, small differences only */ this.height = settle(this.size * 0.66); const n = natureOf(d); this.plan = n.plan; this.combo3 = comboFor({ data: d, plan: n.plan });
+    this.m = m; this.side = side; this.slot = slot; this.bit = 1 << (side * 3 + slot); this.spec = spec; this.data = d; this.id = d.id; this.cls = d.cls; this.name = (R.rise !== false && isRisen(m.data, spec) && d.risen.name) || d.stages?.[stage - 1]?.name || d.name; this.level = level; this.stage = stage;
+    const x = (this.duel = duelOf(m.data, R.trinkets === false ? null : spec.trinkets)), z = (1 + TEMPER * clamp(R.temper || 0, 0, 5)) * lift; this.risen = R.rise !== false && isRisen(m.data, spec); this.lift = lift; this.maxHp = Math.round(s.maxHp * M.hp * (bc.hp || 1) * x.hp * z); this.atk = settle(s.atk * (bc.atk || 1) * x.atk * z); this.def = settle(s.def * x.def * z); this.help = settle(s.help ?? 1); this.walk = settle(clamp(3.5 + (d.stats?.spd || 7) * 0.32, 4.6, 7.8) * x.walk);
+    this.size = duelSize(d) * [0, 0.72, 0.86, 1][stage] * (this.risen ? 1.06 : 1); this.radius = settle(clamp(0.28 + this.size * 0.18, 0.45, 1.45)); this.mass = settle(0.42 + (this.radius - 0.45) * 0.3); /* how hard it is to push, small differences only */ this.height = settle(this.size * 0.66); const n = natureOf(d); this.plan = n.plan; this.combo3 = comboFor({ data: d, plan: n.plan });
     const tune = (q) => { const f = bal.moves?.[q.id], g = bal.kinds?.[q.kind]; return { ...q, power: settle(q.power * (f?.power || 1) * (g?.power || 1) * (M.kinds[q.kind] || 1)), cost: Math.round(q.cost * (f?.cost || 1) * (g?.cost || 1) * x.cost), cool: settle(q.cool * (f?.cool || 1) * (g?.cool || 1) * x.cool) }; };
-    this.kit = loadoutFor(d, stage, spec.moves?.length ? spec.moves : null).map(tune); this.fin = tune(d.finisher || this.kit[this.kit.length - 1]); this.cds = [0, 0, 0, 0]; this.cdMax = [1, 1, 1, 1]; this.poke = clamp((d.moves?.[0]?.power ?? 14) / 14, 0.75, 1.4) * M.basic * (bal.moves?.[d.moves?.[0]?.id]?.power || 1) * x.basic;
+    this.kit = loadoutFor(d, stage, spec.moves?.length ? spec.moves : null, this.risen).map(tune); this.fin = tune(d.finisher || this.kit[this.kit.length - 1]); this.cds = [0, 0, 0, 0]; this.cdMax = [1, 1, 1, 1]; this.poke = clamp((d.moves?.[0]?.power ?? 14) / 14, 0.75, 1.4) * M.basic * (bal.moves?.[d.moves?.[0]?.id]?.power || 1) * x.basic;
     this.fight = this; this.role = 'worn'; this.hp = this.maxHp; this.gray = 0; this.energy = 60; this.maxEnergy = 100; this.alive = true; this.status = {}; for (const q of NAMES) this.status[q] = { name: q, t: 0, dur: 0, stacks: 0, power: 0, next: 0, by: null }; this.build = {}; this.resist = {}; for (const q of NAMES) { this.build[q] = 0; this.resist[q] = 1; }
     this.pos = { x: 0, y: 0, z: 0 }; this.vx = 0; this.vz = 0; this.vy = 0; this.yaw = 0; this.px = 0; this.pz = 0; this.boost = 1; this.clear();
   }
@@ -75,7 +82,7 @@ export class Match {
   /** o: data {classes, byId}, teams [{rings:[{id, level, moves}]}, ..], rules, seed, balance, watch (true = collect events for the screen) */
   constructor(o) {
     this.data = o.data; this.balance = o.balance || {}; this.rules = { ...RULES, ...o.rules }; for (const t of o.teams) { const why = refusal(o.data, t.rings, this.rules.legends); if (why) throw new Error(why); } this.seed = (o.seed ?? 1) >>> 0; this.dice = new Dice(this.seed); this.watch = !!o.watch; this.events = []; this.tick = 0; this.time = 0; this.clock = this.rules.time; this.phase = 'intro'; this.phaseT = this.rules.intro; this.stop = 0; this.hush = 0; this.hushBy = null; this.things = []; this.serial = 0; this.result = null; this.wheel = {};
-    this.sides = o.teams.map((t, i) => { const s = { i, team: t.rings.slice(0, this.rules.size).map((r, k) => new Fighter(this, i, k, r)), slot: 0, meter: 0, cool: 0, prev: 0, inp: 0, buf: 0, bufT: 0, pick: -1, last: false, tally: { dealt: 0, taken: 0, perfect: 0, swaps: 0, links: 0, finishers: 0, kos: 0 } }; s.active = s.team[0]; return s; });
+    this.sides = o.teams.map((t, i) => { const s = { i, team: t.rings.slice(0, this.rules.size).map((r, k, l) => new Fighter(this, i, k, r, liftOf(o.data, l, this.rules.rise !== false)[k])), slot: 0, meter: 0, cool: 0, prev: 0, inp: 0, buf: 0, bufT: 0, pick: -1, last: false, tally: { dealt: 0, taken: 0, perfect: 0, swaps: 0, links: 0, finishers: 0, kos: 0 } }; s.active = s.team[0]; return s; });
     for (const s of this.sides) { for (const f of s.team) f.team = s; this.place(s, 5); } this.uses = o.uses || null;
   }
   // ---- small helpers -----------------------------------------------------------------------------------------

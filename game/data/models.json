@@ -3475,7 +3475,7 @@
  "leaf_10": {
   "file": "assets/creatures/leaf_10.glb",
   "far": "assets/creatures/leaf_10_far.glb",
-  "tris": 25999,
+  "tris": 25998,
   "head": [
    0,
    0.8,
@@ -3710,7 +3710,7 @@
  "ice_12": {
   "file": "assets/creatures/ice_12.glb",
   "far": "assets/creatures/ice_12_far.glb",
-  "tris": 25994,
+  "tris": 25997,
   "head": [
    0,
    1.82,
@@ -3763,22 +3763,12 @@
    "pfaL": [
     0,
     0,
-    -0.06
+    -0.25
    ],
    "pfbL": [
+    0.13,
     0,
-    0,
-    -0.12
-   ],
-   "pfcL": [
-    0.05,
-    0,
-    -0.18
-   ],
-   "pfdL": [
-    0.12,
-    0,
-    -0.22
+    -0.33
    ],
    "pfaR": [
     0,
@@ -3786,19 +3776,9 @@
     -0.06
    ],
    "pfbR": [
-    0,
-    0,
-    -0.04
-   ],
-   "pfcR": [
-    0,
-    0,
-    0.1
-   ],
-   "pfdR": [
     0.05,
     0,
-    0.22
+    0.28
    ],
    "head": [
     -0.42,
@@ -4027,5 +4007,36 @@
    ]
   },
   "stage": 3
+ },
+ "ice_L1": {
+  "file": "assets/creatures/ice_L1.glb",
+  "far": "assets/creatures/ice_L1_far.glb",
+  "tris": 41997,
+  "head": [
+   0,
+   2.3473274649597453,
+   -1.2056701147461744
+  ],
+  "H": 1.1,
+  "lift": 0.15,
+  "pose": {
+   "root": [
+    0,
+    -1.02,
+    0
+   ],
+   "neck": [
+    0,
+    0.25,
+    0
+   ],
+   "head": [
+    0.1,
+    0.45,
+    0
+   ]
+  },
+  "stage": 3,
+  "lid": "#4f7cc8"
  }
 }

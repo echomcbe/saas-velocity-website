@@ -107,11 +107,12 @@ class Sea(Beast):
         return L
     def done(s, out, tex, skin, hard, sheet=None, res=.0066, tris=88000, head_tex=2.8):      # as in hero.py, but a draft of a giant keeps a grid that fits its size (hero.done always takes 9 mm, 26 m of whale do not fit into memory)
         if os.environ.get('DRAFT'): res, tris = max(.0092, res * 1.3), 44000
-        s.eyes = [1] if s.dec else []; s.finish(out, skin, hard, sheet, {}, tex, res=res, tris=tris, head_tex=head_tex); json.dump(dict(H=float(s.H), hc=[float(q) for q in s.hc]), open(out + '.json', 'w'))
+        s.eyes = [1] if s.dec else []; s.finish(out, skin, hard, sheet, {}, tex, res=res, tris=tris, head_tex=head_tex); json.dump(dict(H=float(s.H), hc=[float(q) for q in s.hc], **({'whole': True} if getattr(s, 'glass', None) else {})), open(out + '.json', 'w'))      # whole: pack.mjs keeps a clear body in the far model
     def paint(s, fn, **k):
         """fn(A, N, q, P, n) -> colour, relief, glow (N, 3): the whole skin in one function. A: x made positive, q: head units"""
         def mk(A, N, q, P): c, s.rel, s.lit = fn(A, N, q, P, N * np.where(P[:, :1] < 0, V(-1, 1, 1), V(1, 1, 1))); return np.ones(len(P)), c, 0.
-        k.setdefault('tex', 'slick'); k.setdefault('size', .05); k.setdefault('relief', .3); k.setdefault('tone', 0.); s.coat('#445566', '#445566', '#445566', marks=[mk], **k)
+        k.setdefault('tex', 'matte' if 'rough' in k else 'slick');      # 'slick' in plans.py pins the gloss at .40 and never reads rough=
+        k.setdefault('size', .05); k.setdefault('relief', .3); k.setdefault('tone', 0.); s.coat('#445566', '#445566', '#445566', marks=[mk], **k)
 def rays(A, o, d, far=.9, n=90, inner=False):
     """for many points at once: how far along d the skin is met from outside (inner: from inside). Misses give nan"""
     d = np.broadcast_to(np.asarray(d, float), o.shape); t = np.linspace(0, far, n); f = np.stack([field(A, o + d * q) for q in t], 1); ins = (f > 0) if inner else (f < 0); hit = ins.any(1); i = np.maximum(np.argmax(ins, 1), 1); f0, f1 = f[np.arange(len(o)), i - 1], f[np.arange(len(o)), i]; g = t[i - 1] + (t[i] - t[i - 1]) * np.clip(f0 / (f0 - f1 + 1e-9), 0, 1); return np.where(hit, g, np.nan)

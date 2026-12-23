@@ -39,6 +39,11 @@ class _FS:
     @staticmethod
     def simplify(v, f, *a, **q): return (v, f) if q.get('target_count', 0) >= len(f) - 2 else _simp(v, f, *a, **q)
 kit__.fs = _FS
+def _locks(_c=[]):
+    """fairykit.pelt, but every lock is narrow at the root too, so no cut ends show where fur lies towards the eye."""
+    if not _c:
+        import fairykit, inspect; q = inspect.getsource(fairykit.pelt); a = '[.75, 1., .62, 0.]'; assert a in q; ns = dict(vars(fairykit)); exec(q.replace(a, '[.10, 1., .58, 0.]'), ns); _c.append(ns['pelt'])
+    return _c[0]
 class Rock(Beast):
     def __init__(s, name): super().__init__(name); s.STONE, s.GL = [], []; s.nid = 0
     # ------------------------------------------------------------ painting
@@ -169,7 +174,7 @@ class Rock(Beast):
         bn = [q[0] for q in s.b.bones]; bi = {q: i for i, q in enumerate(bn)}; pr = lambda q, c: bi[q[:-1] + c] if q[-1] in 'LR' and q[:-1] + 'R' in bi else bi[q]; W = forge.skin(s.base, P, len(bn), np.array([[pr(q, 'L'), pr(q, 'R')] for q in bn])); return np.array(bn)[W.argmax(1)]
     def pelt(s, lo, hi, keep, flow, length, gap, pal, **k):
         """fairykit.pelt with the bones found by itself. pal: one name or f(P, N)."""
-        import fairykit; return fairykit.pelt(s, lo, hi, keep, flow, length, gap, lambda P, N: s.nearbone(P), pal if callable(pal) else (lambda P, N: np.full(len(P), pal)), **k)
+        return _locks()(s, lo, hi, keep, flow, length, gap, lambda P, N: s.nearbone(P), pal if callable(pal) else (lambda P, N: np.full(len(P), pal)), **k)
     # ------------------------------------------------------------ clear parts
     def glass(s, v, f, x, paint, bone, mirror=False, hard=True, ang=14.):
         v = np.asarray(v, float); f = np.asarray(f); x = np.broadcast_to(np.asarray(x, float), (len(v),))

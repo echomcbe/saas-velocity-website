@@ -17,7 +17,7 @@ K = Sl('leaf_12'); b = K.b; B = b.bone; X_ = V(1, 0, 0); rr = np.random.default_
 # ---- colours
 def earart(P, N, t, x, c, e): c, h, e = veined('#ffe0d0', 11, .07, rim='#ff9aa0', rimw=.05, amt=.5)(P, N, t, x, c, e); return c, h, e + c * (.10 * smooth(.5, 0, x))[:, None]
 K.paint('ear', ['#e88a98', '#f4a8a4', '#f0b8a8', '#a8dcc0', '#5fb8a8'], earart, rough=.62); K.paint('earb', ['#3f7f9a', '#5fa8b0', '#8ad0be', '#5fb8a8'], veined('#d8fff0', 11, .07, rim='#ff9aa0', rimw=.05, amt=.45), rough=.62)
-for n_, c_ in (('m0', ['#4a86a8', '#7ac4bc', '#c4f2d8']), ('m1', ['#3c5f9a', '#5a9cb8', '#a4e4d0']), ('m2', ['#3a3f84', '#5668b4', '#8cbcd8']), ('m3', ['#3a2a6e', '#6a52aa', '#c08ac8'])): K.paint(n_, c_, veined('#f0fff4', 7, .10, rim='#f0a8b0', rimw=.05, amt=.35), rough=.64)
+for n_, c_ in (('m0', ['#4a86a8', '#7ac4bc', '#c4f2d8']), ('m1', ['#3c5f9a', '#5a9cb8', '#a4e4d0']), ('m2', ['#2c4a80', '#4a7ab0', '#8cc4d4']), ('m3', ['#25406e', '#3f6aa0', '#8ab8d0'])): K.paint(n_, c_, veined('#f0fff4', 7, .10, rim='#f0a8b0', rimw=.05, amt=.35), rough=.64)
 K.paint('claw', ['#4a3a6e', '#2a2148'], rough=.5); K.paint('stem', ['#c85a6a', '#e88a7a'], rough=.6)
 K.paint('breath', ['#8a86a8', '#8ad0c0', '#a8f8d4', '#eafff2'], veined('#ffffff', 5, .14, amt=.4), glow=(.25, .45), rough=.6); K.paint('air', ['#8a86b8', '#9ae8cc', '#d8fff0', '#a8f8d8'], glow=(.35, .55), rough=.6)
 BUB = []
@@ -67,7 +67,7 @@ def tier(o, up_, a0, a1, cnt, L, w, pal, bone, lift, jit=.18):
     G_ = {}
     for i in range(cnt): a = lerp(a0, a1, (i + .5) / cnt) + rr.normal(0, .05); p, n = K.hit(o, V(np.sin(a), up_, np.cos(a)), .6); k = rr.uniform(1 - jit, 1 + jit * 1.6); d = unit(V(0, -1, 0) + n * n[1]) + n * lift + V(np.cos(a), 0, -np.sin(a)) * rr.normal(0, .18); G_.setdefault(0, []).append((p - n * .006, d, n, L * k, w * rr.uniform(1.0, 1.35), -.12, rr.normal(0, .14)))
     K.blades(G_[0], pal, bone, 'lance', 9, 5, fold=.28, thick=.05, mirror=True, back=False)
-tier(V(0, .30, -.08), .05, 1.35, PI, 12, .25, .036, 'm3', 'hips', .30); tier(V(0, .40, -.08), .10, 1.15, PI, 12, .24, .036, 'm2', 'spine', .30); tier(V(0, .50, -.05), .10, 1.0, PI, 12, .22, .034, 'm1', 'chest', .34); tier(V(0, .58, -.01), .20, .95, PI, 11, .19, .032, 'm0', 'chest', .38); tier(V(0, .66, .04), .25, 1.35, PI, 10, .16, .029, 'm0', 'neck', .40)
+tier(V(0, .30, -.08), .05, 1.35, PI, 12, .25, .036, 'm3', 'hips', .12); tier(V(0, .40, -.08), .10, 1.15, PI, 12, .24, .036, 'm2', 'spine', .13); tier(V(0, .50, -.05), .10, 1.0, PI, 12, .22, .034, 'm1', 'chest', .15); tier(V(0, .58, -.01), .20, .95, PI, 11, .19, .032, 'm0', 'chest', .18); tier(V(0, .66, .04), .25, 1.35, PI, 10, .16, .029, 'm0', 'neck', .20)
 for i, a in enumerate((1.62, 1.86, 2.10, 2.36)): p, n = K.hit(M(0, -.02, .045), V(np.sin(a), np.cos(a), .02), .4); K.blade(p - n * .004, V(n[0] * .7, -.75, -.15) - n * (V(n[0] * .7, -.75, -.15) @ n) + n * .38, n, .115 - .008 * i, .024, 'm0', 'head', bend=-.2, prof='lance', mirror=True, m=8, nx=5, fold=.28)
 K.claw(1.)
 # ---- dreams: one in its arms, three that rise on its breath
@@ -90,14 +90,20 @@ def lid(A, N, q, P):
 def line(A, N, q, P): D = A - LO; x = D @ LU / .058; y = D @ LV; ln = lambda y0, w: smooth(w, w * .5, np.abs(y - y0)) * smooth(1.10, 1.0, np.abs(x)) * (D @ LD > 0); return ln(lidy(x), .0050), '#241d50', 0.
 def nose(A, N, q, P): D = (A - M(0, -.004, .232)) / V(.050, .070, .042); r = np.linalg.norm(D, axis=1); return smooth(1.12, 1.02, r), ramp(['#17142e', '#2a2650', '#5a5a94'], np.clip(.5 + .5 * N[:, 1] + .2 * N[:, 2], 0, 1)), 0.
 def muzzle(A, N, q, P): D = (A - M(0, -.085, .175)) / V(.110, .070, .085); return smooth(1.25, .75, np.linalg.norm(D, axis=1)) * .85, '#eefff2', 0.
-def dusk(A, N, q, P): w = noise3(P, 4., 3) - .5; y = A[:, 1] + .10 * w; c = ramp(['#4a2a6e', '#6a4aa8', '#5a78c0', '#6ab4bc', '#9ae0c8'], np.clip((y - .06) / .60, 0, 1)); return smooth(.74, .60, y) * (np.linalg.norm(A - hc, axis=1) > .17), c, .03
-def evening(A, N, q, P):          # from the chest down there is no fur any more, only the evening
-    w = noise3(P, 6., 3) - .5; f = np.abs(field(K.base, A)); arm = np.minimum(np.linalg.norm(A - lerp(AR[0], AR[1], .5), axis=1) - .14, np.minimum(np.linalg.norm(A - AR[1], axis=1) - .10, np.linalg.norm(A - AR[2], axis=1) - .10)); foot = smooth(.335, .30, A[:, 2] + .3 * np.clip(.1 - A[:, 1], 0, 1))
-    return smooth(.500, .462, A[:, 1] + .10 * w) * smooth(.0065, .0035, f) * smooth(.0, .025, arm) * foot, '#2a1a55', 0.
-def paws(A, N, q, P): return np.maximum(smooth(.10, .05, np.linalg.norm(A - AR[2] + V(.045, 0, 0), axis=1)), smooth(.375, .395, A[:, 2]) * smooth(.24, .16, A[:, 1])) * .7, '#7a5cc0', 0.
+def dusk(A, N, q, P): w = noise3(P, 4., 3) - .5; y = A[:, 1] + .10 * w; c = ramp(['#1f4468', '#2f6a86', '#4a94a4', '#6ab4bc', '#9ae0c8'], np.clip((y - .06) / .60, 0, 1)); return smooth(.74, .60, y) * (np.linalg.norm(A - hc, axis=1) > .17), c, .03
+def evening(A, N, q, P):
+    """From the chest down the fur thins out into a blue-green dusk: stars above, long clouds, the last light behind far hills with gum trees on them."""
+    n6 = noise3(P, 6., 3) - .5; hair = noise3(P * V(1, .22, 1), 60., 2) - .5; y = A[:, 1]; u = np.arctan2(A[:, 0], A[:, 2] + .07); t = np.clip((y - .085) / .40 + .05 * n6, 0, 1)
+    c = ramp(['#f6d2a0', '#c8b89c', '#6aa4a4', '#357a8e', '#235a78', '#1f4468', '#1c3458'], t); cl = smooth(.50, .66, noise3(np.c_[u * 1.6, y * 15 + .5 * n6, 0 * u], 1.3, 3)) * smooth(.95, .45, t); c = mix(c, ramp(['#ffe6b8', '#a8d0c0', '#4a88a0'], t * 1.3), .55 * cl); st_ = smooth(.80, .85, noise3(P, 62., 1)) * smooth(.45, .75, t); c = mix(c, hexc('#f0fff0'), st_)
+    for k, (y0, am, f, col) in enumerate(((.150, .030, 2.2, '#4a8a92'), (.112, .030, 3.4, '#1f5264'), (.070, .024, 4.6, '#12303f'))):
+        hl = y0 + am * np.sin(u * f + k * 2.) + .010 * np.sin(u * f * 3.7 + k); m = smooth(.004, -.004, y - hl)
+        if k: a = u * (5 + 2 * k) + k * .4; i_ = np.floor(a); h = np.abs(np.sin(i_ * 12.99 + k)); w = (a - i_ - .5) / (5 + 2 * k) * .28; th = .030 + .040 * h; yy = y - hl; m = np.maximum(m, np.maximum(smooth(.0035, .0020, np.abs(w)) * (yy > -.01) * (yy < th), smooth(.003, -.003, np.hypot(w, (yy - th) * 1.5) - .016 - .010 * h - .012 * (noise3(P, 40., 2) - .5)))) * (h > .0)
+        c = mix(c, hexc(col), m)
+    return smooth(.535, .420, y + .10 * n6 + .10 * hair), c, .10 + .16 * smooth(.35, .05, t) * (y > .11) + .7 * st_
+def paws(A, N, q, P): return np.maximum(smooth(.10, .05, np.linalg.norm(A - AR[2] + V(.045, 0, 0), axis=1)), smooth(.375, .395, A[:, 2]) * smooth(.24, .16, A[:, 1])) * .7, '#3a6a8a', 0.
 def dreamlight(A, N, q, P): D = V(0, .375, .365) - A; l = np.linalg.norm(D, axis=1); return .60 * np.exp(-((l - .165) / .11) ** 2) * np.clip((D * N).sum(1) / (l + 1e-6) + .25, 0, 1), '#a8ffd8', .30
-K.coat('#5fa8b4', '#7ac8bc', '#dff8e8', 'fur', .040, marks=[dusk, muzzle, mask, lid, line, nose, paws, dreamlight], mouthc='#6a5aa8', tone=.12, gap=.32); K.shade = (.60, .56, .82)
+K.coat('#5fa8b4', '#7ac8bc', '#dff8e8', 'fur', .040, marks=[dusk, evening, muzzle, mask, lid, line, nose, paws, dreamlight], mouthc='#6a5aa8', tone=.12, gap=.32); K.shade = (.60, .56, .82)
 K.pose = dict(neck=[.06, .0, .06], head=[.10, .06, .13], ear0R=[0, 0, -.05], ear0L=[0, -.06, .16], root=[0, -.26, 0])
 from wonder import wonder
-wonder(K, sky='dawn', window=[evening], heart=(0, .34, .10), flow=[('ear', .5), ('earb', .5), ('m3', .4), ('m2', .4), 'breath'], trace='mist', power=tuple(M(0, -.02, .30)), reach=.24, colors=['#2a1a5e', '#7a5ac8', '#f6a8b4'])
+wonder(K, flow=[('ear', .5), ('earb', .5), ('m3', .4), ('m2', .4), 'breath'], trace='mist', power=tuple(M(0, -.02, .30)), reach=.24, colors=['#1c3458', '#4a94a4', '#f6d2a0'])
 K.save(res=.0056, tris=44000)

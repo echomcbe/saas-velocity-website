@@ -37,7 +37,7 @@ K.paint('seed', ['#0c0610', '#1a0a18', '#5a2a4a'], rough=.12); K.paint('dew', ['
 # ---- the body: low, long, on four thorn feet
 H = 2.2; hc = HD[0][0] - HD[0][1] * 1.75; K.H, K.hc, K.S, K.L = H, hc, 2.6, 4.; M = lambda x, y, z: hc + V(x, y, z); K.nk, K.nb = [V(0, 4.2, .9), hc], V(0, 4.2, .9)
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, 3.0, -2.0]); B('spine', 'hips', [0, 3.2, -.7]); B('chest', 'spine', [0, 3.5, .7]); B('neck', 'chest', [0, 4.4, .9]); B('neck1', 'neck', [0, 6.0, .4]); B('head', 'neck1', hc); B('jaw', 'head', hc + V(0, -.5, .3))
-b.ell('hips', [0, 3.0, -2.1], [1.55, 1.35, 1.75], .5); b.cap('spine', [0, 3.0, -1.6], [0, 3.35, .3], 1.35, 1.60, .5); b.ell('chest', [0, 3.55, .75], [1.95, 1.75, 1.65], .5)
+b.ell('hips', [0, 3.0, -2.1], [1.72, 1.42, 1.78], .5); b.cap('spine', [0, 3.0, -1.6], [0, 3.35, .3], 1.35, 1.60, .5); b.ell('chest', [0, 3.55, .75], [1.95, 1.75, 1.65], .5)
 TL = catmull([V(0, 2.9, -3.0), V(.0, 2.35, -4.6), V(0, 1.55, -6.2), V(0, 1.45, -7.7), V(0, 2.3, -8.8)], 13); TR = np.interp(np.linspace(0, 1, 13), [0, .4, 1], [1.20, .66, .10])
 for i in range(4): B(f'tail{i}', 'hips' if i == 0 else f'tail{i-1}', TL[i * 3])
 for i in range(12): b.cap(f'tail{i // 3}', TL[i], TL[i + 1], TR[i], TR[i + 1], .25 if i < 3 else .08)
@@ -48,7 +48,7 @@ def roots(nm, parent, P_, rad, a0):          # a leg of three wrung roots that g
     for k in range(3):
         L_ = [lerp(P_[0], P_[1], .25), P_[1], lerp(P_[1], P_[2], .9)]; o = [V(np.sin(k * 2.1 + j * 1.2), .15, np.cos(k * 2.1 + j * 1.2)) for j in range(3)]; [b.cap(nm + 'aR' if j == 0 else bn, L_[j] + o[j] * rad[j] * .82, L_[j + 1] + o[j + 1] * rad[j + 1] * .82, rad[j] * .34, rad[j + 1] * .34, .12) for j in range(2)]
     return P_
-K.fleg = roots('f', 'chest', [(1.55, 3.25, 1.10), (3.05, 2.35, 1.35), (3.20, .62, 2.35)], [1.05, .66, .50], .45); K.bleg = roots('b', 'hips', [(1.30, 2.75, -2.2), (2.75, 2.10, -2.0), (2.85, .62, -3.05)], [1.15, .70, .50], 2.6)
+K.fleg = roots('f', 'chest', [(1.55, 3.25, 1.10), (3.05, 2.35, 1.35), (3.20, .62, 2.35)], [1.05, .66, .50], .45); K.bleg = roots('b', 'hips', [(1.08, 2.72, -2.15), (2.75, 2.10, -2.0), (2.85, .62, -3.05)], [1.08, .72, .50], 2.6)
 b.ell('head', hc, [.62, .60, .50], .1); b.cap('neck', [0, 3.9, .8], [0, 5.0, .75], 1.0, .60, .5)
 K.nos = []; K.freeze()
 # ---- necks: three vines braided into one

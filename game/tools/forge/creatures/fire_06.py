@@ -37,7 +37,7 @@ K.look('noble', at=(.155, .070, .222), look=(.72, .06, .69), size=.060, top='#b8
 K.ear((.170, .200, .01), (.440, .470, -.10), .125, flat=.52, face=(.45, -.1, 1), mid=.02, inner=.52)
 WART = [((.262, -.020, .230), .044), ((.300, -.130, .090), .056), ((.165, -.070, .430), .032)]
 for q, r in WART: e('head', q, (r, r * .92, r * 1.05), .035)
-K.freeze(); F = FireA(K); F.eyes(glow=.85, calm=0., fibre=1.4, glint=.5, shadow=.6, edge=.06)
+K.freeze(); F = FireA(K); F.eyes(glow=.85, calm=0., fibre=1.4, glint=.5, shadow=.0, edge=.06)
 NL = catmull([V(0, .78, -.56), V(0, .80, -.10), V(0, .84, .28), V(0, .78, .54), V(0, .70, .80), h(0, .05, -.02), h(0, .04, .16)], 80)
 def bone_z(z): return 'hips' if z < -.32 else 'spine' if z < .02 else 'chest' if z < .48 else 'neck' if z < .86 else 'head'
 # ================= ash plates: long crescents that follow the wind from the face over the shoulder to the haunch
@@ -53,8 +53,8 @@ def ears(q): return seg_d(q, (.19, .22, .0), (.44, .47, -.10))[1] > np.interp(q[
 def bkeep(P, N): return ears(K.hp(P)) & (K.hp(P)[:, 2] < .02) & (P[:, 1] > .30) & (N[:, 1] > -.80)
 def bflow(P, N): lo = np.maximum(smooth(.35, -.35, N[:, 1]), smooth(.62, .34, P[:, 1])); return np.c_[N[:, 0] * .10, -.22 - 1.5 * lo, -1. + .75 * lo]
 pelt(K, (0, .28, -.90), (.80, 1.50, 1.05), bkeep, bflow, lambda P, N: lerp(.150, .360, hi6(P)) * lerp(.8, 1.2, noise3(P, 5., 2)), lambda P, N: lerp(.0235, .0300, hi6(P)), lambda P, N: nearbone(K, P), lambda P, N: (lambda u: np.where(u > .60, 'br3', np.where(u + .25 * N[:, 1] > .50, 'br1', 'br2')))(noise3(P * 1.0 + 3.1, 7., 2)), lift=.10, width=.036, sag=.16, m=4, sway=.22, name='bristles')
-def fkeep(P, N): q = K.hp(P); return ears(q) & (q[:, 2] >= .0) & (np.linalg.norm((P - EY) / (V(.125, .100, .150) * H), axis=1) > 1) & (q[:, 2] < .70) & (np.abs(P[:, 1] - K.my(P)) > .014 * H) & np.all([np.linalg.norm(q - V(*c9), axis=1) > r * 1.05 for c9, r in WART], axis=0)
-pelt(K, h(0, -.34, -.02), h(.42, .56, .74), fkeep, lambda P, N: unit3(P - h(0, -.05, K.nz + .05)) + V(0, -.10, -.4), lambda P, N: lerp(.016, .075, far6(P)) * lerp(.45, 1., smooth(.10, .26, np.linalg.norm(P - EY, axis=1) / H)), lambda P, N: lerp(.0085, .0150, far6(P)), lambda P, N: np.where((P[:, 1] < K.my(P)) & (K.hp(P)[:, 2] > .10), 'jaw', 'head'), lambda P, N: (lambda u: np.where(u > .60, 'br3', np.where(u > .47, 'br1', 'br2')))(noise3(P * 1.0 + 1.7, 16., 2)), lift=.13, width=.11, sag=.05, m=3, sway=.16, name='face')
+def fkeep(P, N): q = K.hp(P); return ears(q) & (q[:, 2] >= .0) & (np.linalg.norm((P - EY) / (V(.100, .076, .120) * H), axis=1) > 1) & (q[:, 2] < .70) & (np.abs(P[:, 1] - K.my(P)) > .014 * H) & np.all([np.linalg.norm(q - V(*c9), axis=1) > r * 1.05 for c9, r in WART], axis=0)
+pelt(K, h(0, -.34, -.02), h(.42, .56, .74), fkeep, lambda P, N: unit3(P - h(0, -.05, K.nz + .05)) + V(0, -.10, -.4), lambda P, N: lerp(.022, .085, far6(P)) * lerp(.45, 1., smooth(.10, .26, np.linalg.norm(P - EY, axis=1) / H)), lambda P, N: lerp(.0085, .0150, far6(P)), lambda P, N: np.where((P[:, 1] < K.my(P)) & (K.hp(P)[:, 2] > .10), 'jaw', 'head'), lambda P, N: (lambda u: np.where(u > .60, 'br3', np.where(u > .47, 'br1', 'br2')))(noise3(P * 1.0 + 1.7, 16., 2)), lift=.07, width=.115, sag=.05, m=3, sway=.16, name='face')
 # long hair: the mane that falls to both sides of the fire, the beard of the breast, the fringe under the belly, the tail
 F.stuff('hair', ['#6f5f86', '#8f7ea2', '#b3a3c2', '#d8cbdc'], glow=(.02, .05), dense=1., streak=.62, edge='#e0a8a0', rag=1.5, root=.10)
 fringe(F, K, [((0, y9, z9), (np.sin(a9), np.cos(a9), 0)) for z9, y9 in ((.80, .70), (.62, .76), (.44, .80), (.26, .84), (.08, .82), (-.10, .80), (-.28, .78)) for a9 in (.22, .55)], .46, .075, 'hair', lambda p: 'hips' if p[2] < -.32 else 'spine' if p[2] < .02 else 'chest' if p[2] < .48 else 'neck', (.75, -.45, -.75))

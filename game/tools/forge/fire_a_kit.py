@@ -57,7 +57,20 @@ def fringe(F, K, spots, L_, w, kind, bone, flow, mirror=True, n=9, m=4):      # 
         p, q = K.hit(V(*o), V(*d), .9); f = unit(V(*flow)); l = L_ * F.r.uniform(.8, 1.2); f = unit(f - q * min(0, f @ q)); F.veil([p - q * .03 - f * .02, p + q * l * .10 + f * l * .30, p + q * l * .10 + f * l * .66 - V(0, l * .06, 0), p + q * l * .04 + f * l - V(0, l * .18, 0)], [w * .7, w, w * .8, w * .12], kind, bone(p) if callable(bone) else bone, np.cross(f, q), None, .08, mirror=mirror, bow=.12, n=n, m=m)
 def _pelt():      # fairykit.pelt with a longer search for the skin: on big soft blends 9 steps do not arrive and leave bald patches
     import fairykit, inspect; src = inspect.getsource(fairykit.pelt); assert src.count('range(9)') == 1; ns = dict(vars(fairykit)); exec(src.replace('range(9)', 'range(40)').replace("< .035]", "< .06]"), ns); return ns['pelt']
-pelt = _pelt()
+_pelt0 = _pelt(); _soft = {}
+def pelt(K, *a, **k):      # the strands get the weights of the skin at their root: a strand on one single bone sinks into the skin as soon as the neck bends
+    n0 = len(K.parts); m = k.get('m', 4); P = _pelt0(K, *a, **k)
+    for q in K.parts[n0:]: v = q[0][0]; _soft[id(v)] = (K, v, np.arange(len(v)) // (m * 3) * (m * 3) + 1, q[2])
+    return P
+_Mesh0 = kit_.Mesh
+class _SoftMesh(_Mesh0):
+    def mirror(s, v, f, mat, sl, WR, WL):
+        if id(v) in _soft:
+            import forge; K, _, root, bone = _soft[id(v)]; bn = [q[0] for q in K.b.bones]; bi = {q: i for i, q in enumerate(bn)}; pr = lambda q, c: bi[q[:-1] + c] if q[-1] in 'LR' and q[:-1] + 'R' in bi else bi[q]; W = np.array(forge.skin(K.base, np.asarray(v, float)[root], len(bn), np.array([[pr(q, 'L'), pr(q, 'R')] for q in bn])), dtype=np.float32)
+            if bone in ('head', 'jaw'): t = W[:, bi['head']] + W[:, bi['jaw']]; W[:, bi['head']] = W[:, bi['jaw']] = 0; W[:, bi[bone]] = t
+            WR = W; WL = W[:, [pr(q, 'R') if q[-1] == 'L' else pr(q, 'L') for q in bn]]
+        return super().mirror(v, f, mat, sl, WR, WL)
+kit_.Mesh = _SoftMesh
 
 def strand(cols, hot=None, lines=5):      # paint for pelt blades: each blade reads as a lock of fine hairs, dark at the root and between the hairs
     def f(p, t, x, P, N):

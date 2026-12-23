@@ -11,7 +11,7 @@ import { Twister } from './twister.js';
 import W from './words-sky.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 // Where each of them may begin: [trail, from, to] in points of the trail.
-const WHEN = { storm: [[1, 107, 128], [2, 12, 44]], quake: [[2, 131, 137]], twist: [[3, 4, 9]] };
+const WHEN = { storm: [[1, 107, 128], [2, 12, 44]], quake: [[2, 131, 137]], twist: [[3, 7, 10]] };
 export class Skies {
   constructor(J) {
     this.J = J; const g = this.g = J.g; this.air = g.air; this.t = 0; this.force = null; this.sh = 0; this.ask = 1; cloudSky(g.world); this.grass(); this.style(); this.sea = new CloudSea(g.scene, g.world); this.fog = new FogDay(this); this.felled = new Felled(this); this.thunder = new Thunder(this); this.quake = new Quake(this); this.twist = new Twister(this); this.hooks(); }

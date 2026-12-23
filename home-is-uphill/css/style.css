@@ -93,3 +93,4 @@ body:not(.trail) #frost, body:not(.trail) #weak { opacity: 0; } body:has(#shop.o
 body:has(#closet.on) #tell, body:has(#stove.on) #tell { visibility: hidden; }
 #closet .sheet > * { flex: none; } #closet .sheet > #rack { flex: 0 1 auto; } @media (max-aspect-ratio: 9/10) and (max-height: 700px) { #closet .sheet { max-height: 60%; } }
 .sheet, .sheet *, .paper { scrollbar-width: thin; scrollbar-color: #5b6b7b transparent; }
+#dry { background: rgba(120, 178, 214, .32); } #dry.hot { background: #ffcf7d; color: #1d232b; }

@@ -41,7 +41,7 @@ export default {
   },
   ask: { quake: 'Did you feel the ground shake?', twister: 'Did you see the whirlwind?' },
   wall: {
-    wet: { keys: 'Wet hands slip off small holds. Press X to shake them dry.', touch: 'Wet hands slip off small holds. Tap Dry hands to shake them off.', pad: 'Wet hands slip off small holds. Press the left stick to shake them dry.' },
+    wet: { keys: 'Wet hands slip off small holds. Press X to shake them dry.', touch: 'Wet hands slip off small holds. Tap Dry hands to shake them off.', pad: 'Wet hands slip off small holds. Press X to shake them dry.' },
     dry: 'Dry hands', dried: ['Shake, shake, wipe. That will do for a bit.', 'Dry enough to argue with a rock.'], late: "My fingers are sliding.", roof: 'This hold is out of the rain. My hands stay dry here.',
     gust: { keys: 'Wind. Keep both hands on and hold Space until it passes.', touch: 'Wind. Keep both hands on and hold Dry hands until it passes.' },
     left: 'Stones coming down on the left. Get to the right!', right: 'Stones coming down on the right. Get to the left!', middle: 'Stones! Pull in close!',

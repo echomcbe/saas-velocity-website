@@ -4,7 +4,7 @@ The person this game is for looked at the finished creatures and said: **"A lot 
 
 **You are not making an animal with magic on it. You are making a magical being that chose an animal's shape.**
 
-**Your creature's magical idea is one line in WONDERS.md.** Start from it for every creature, so that the 168 stay different from each other. A direct brief for your creature wins over it; a better idea of yours is welcome if it is the same kind of magic (the word in brackets), otherwise ask.
+**Your creature's magical idea is one line in WONDERS.md.** Start from it for every creature, so that the 168 stay different from each other. A direct brief for your creature wins over it, except for ice_01, ice_02, sky_01, sky_02, leaf_01, leaf_02, earth_01, earth_02, fire_03, magic_03 and dark_02, where the line in WONDERS.md is the newer and better one; a better idea of yours is welcome if it is the same kind of magic (the word in brackets), otherwise ask.
 
 ## The three tests (all must pass)
 1. **Strip test.** Take away in your mind every added thing: ring, flowers, horns, halo, crown. If a normal zoo animal is left, it fails. The magic must be in the body itself.

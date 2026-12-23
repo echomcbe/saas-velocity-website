@@ -1644,7 +1644,7 @@
   "personality": "It has no face, so it answers with its planets: they speed up when it is interested and stop when it is not amused. Each of its six hands has its own manners, and one of them waves.",
   "motion": "It does not walk, it advances, upright and silent, with the robe hanging still and the planets ticking on overhead. Idle its six floating hands wind, polish and measure invisible wheels, and before it strikes everything stops for one tick, which is your warning.",
   "ring": {
-   "look": "Four thin brass rings turn inside each other at different speeds, each carrying a tiny planet.",
+   "look": "Four thin rings of evening light turn inside each other at different speeds, each carrying a tiny planet.",
    "motif": "planet rings"
   },
   "colors": [
@@ -1752,7 +1752,7 @@
    },
    {
     "name": "Orreliath",
-    "look": "A faceless robed giant whose head is a turning brass model of the planets, with six great floating hands."
+    "look": "A faceless robed giant whose head is a slow dance of small living planets, with six great floating hands."
    }
   ]
  }

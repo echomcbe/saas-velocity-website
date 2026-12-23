@@ -1006,11 +1006,12 @@
   ],
   "time": "day",
   "temper": "proud",
-  "story": "Each rune on Walrune's hide is a promise. The first was scratched there by its mother with the tip of a tusk, and it says share the ice. One warm summer two hundred walruses came to a single rock off Stormbreak, and there was room for one hundred and ninety-nine. The chieftain slid back into the sea and swam beside them for a week, hanging on by its tusks whenever it could reach an edge. It has space left for one more rune, and has not yet decided what is worth it.",
+  "story": "Each frost picture on Walrune's hide is a promise. The first was scratched there by its mother with the tip of a tusk, and it says share the ice. One warm summer two hundred walruses came to a single rock off Stormbreak, and there was room for one hundred and ninety-nine. The chieftain slid back into the sea and swam beside them for a week, hanging on by its tusks whenever it could reach an edge. It has space left for one more picture, and has not yet decided what is worth it.",
   "personality": "It clears its throat for a long time before it says anything, and expects you to sit. The young ones use its belly as a drum, and it pretends to be asleep so that they will go on.",
   "motion": "It heaves itself along on its flippers in great rippling lunges, pausing to breathe out through its moustache. Idle, it leans back and pats a slow beat on its drum; to attack it hooks its tusks into the ground, pulls its whole weight forward and lands on top.",
+  "look": "old chieftain, tusks like ice pillars, icicle moustache, a hide of dark lake ice with frost-fern pictures shining in it",
   "ring": {
-   "look": "An ivory band cut with small frost runes, holding a flat round drum of clear ice that booms when tapped.",
+   "look": "An ivory band grown over with small frost ferns, holding a flat round drum of clear ice that booms when tapped.",
    "motif": "a frozen drum ring"
   },
   "colors": [
@@ -1085,7 +1086,7 @@
    },
    {
     "id": "ice_09_m6",
-    "name": "Rune of Holding",
+    "name": "Frost Knot",
     "kind": "trap",
     "power": 32,
     "cost": 24,
@@ -1103,7 +1104,7 @@
    "cost": 60,
    "cool": 31,
    "range": 18,
-   "text": "Every rune lights, the drum sounds two hundred beats in one, and the ice for miles answers.",
+   "text": "Every carved line lights, the drum sounds two hundred beats in one, and the ice for miles answers.",
    "stage": 4
   },
   "stages": [
@@ -1113,11 +1114,11 @@
    },
    {
     "name": "Walrumble",
-    "look": "Its tusks are different lengths, its voice has broken into honks, and one frost rune glows on its shoulder."
+    "look": "Its tusks are different lengths, its voice has broken into honks, and one small frost fern glows on its shoulder."
    },
    {
     "name": "Walrune",
-    "look": "A vast mauve-brown elder with tusks like pillars of ice, a moustache of icicles, a hide scarred with frost runes and a frozen drum ring on its belly."
+    "look": "A vast mauve-brown elder with tusks like pillars of ice, a moustache of icicles, promises shining in its hide as frost-fern pictures, and a frozen drum ring on its belly."
    }
   ]
  },

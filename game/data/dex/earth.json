@@ -1511,8 +1511,9 @@
   "story": "Every stone in Cairnathor was put there by somebody passing. One was for luck, one was for a lost brother, one was because a child liked the shape, until the pile beside the old mountain road was taller than the mountain. Then one night the road fell into Hollowdeep with a caravan on it, and the pile stood up. It caught the road in one hand, and it has held that arm a little crooked ever since. It is out looking for the people who left the stones, to ask each of them whether the luck worked.",
   "personality": "It kneels to talk to you, which takes a while, and holds out one flat palm for you to sit on. When someone gives it a pebble it turns the pebble over many times, and then finds exactly the right place for it.",
   "motion": "It walks as if every step were a decision, boulders drifting apart as a leg lifts and knocking together as it lands. Idle, a stone falls off, stops, and floats back up into place while the ring in its chest keeps turning; to attack it draws back its crooked arm and lets the stones run down it into one huge fist.",
+  "look": "giant of floating wish-stones round a golden heart, a tree on one shoulder",
   "ring": {
-   "look": "Twelve small mismatched stones that float in a circle without touching, each marked with one gold rune.",
+   "look": "Twelve small mismatched stones that float in a circle without touching, each with a small gold light inside.",
    "motif": "a ring of stones turning like a heart"
   },
   "colors": [
@@ -1565,7 +1566,7 @@
    },
    {
     "id": "earth_L1_m4",
-    "name": "Rune Light",
+    "name": "Dawn Marks",
     "kind": "buff",
     "power": 0,
     "cost": 20,
@@ -1615,11 +1616,11 @@
    },
    {
     "name": "Cairnoth",
-    "look": "More stones have joined without agreeing on places, so its arms are at different heights; a sapling leans on one shoulder and one rune flickers."
+    "look": "More stones have joined without agreeing on places, so its arms are at different heights; a sapling leans on one shoulder and one wish-light flickers."
    },
    {
     "name": "Cairnathor",
-    "look": "A giant of floating boulders with gold runes, moss in its joints, a full-grown tree on one shoulder and a ring of stones turning where a heart would be."
+    "look": "A giant of floating boulders with wishes glowing gold inside them, moss in its joints, a full-grown tree on one shoulder and a ring of stones turning where a heart would be."
    }
   ]
  },

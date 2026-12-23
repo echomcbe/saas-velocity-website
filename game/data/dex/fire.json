@@ -1260,7 +1260,7 @@
   "personality": "It tucks its feet in and apologises with its feelers before and after everything it does. Praise makes the furnace in its back glow, so it tries to stand with its back to the wall.",
   "motion": "It trundles on six short legs with its heavy back end swaying, and tests every step with its feelers. Idle, it opens its wing cases a crack to let out steam, then shuts them quickly; to attack it digs in, swivels its barrels under its own body and fires while sliding backwards.",
   "ring": {
-   "look": "A thick copper muzzle with rifled grooves inside and violet shell halves at the sides, which puffs a little smoke when tapped.",
+   "look": "A thick muzzle of amber horn, glowing inside, with violet shell halves at the sides, which puffs a little smoke when tapped.",
    "motif": "the muzzle ring of a great barrel"
   },
   "colors": [
@@ -1297,7 +1297,7 @@
     "cost": 12,
     "cool": 2.5,
     "range": 24,
-    "text": "One barrel goes pop and a boiling ball of copper-coloured spray smacks into the foe.",
+    "text": "One barrel goes pop and a boiling ball of amber spray smacks into the foe.",
     "stage": 1
    },
    {
@@ -1367,7 +1367,7 @@
    },
    {
     "name": "Bombastion",
-    "look": "A gunmetal-violet beetle with twin copper barrels on its abdomen and a split shell that shows the furnace working inside."
+    "look": "A dusk-violet beetle with twin amber barrels on its abdomen and a split shell that shows the furnace working inside."
    }
   ]
  },

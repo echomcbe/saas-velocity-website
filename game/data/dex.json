@@ -1579,7 +1579,7 @@
    "personality": "It tucks its feet in and apologises with its feelers before and after everything it does. Praise makes the furnace in its back glow, so it tries to stand with its back to the wall.",
    "look": "a walking cannon: twin barrels on the abdomen, split shell showing the furnace inside",
    "ring": {
-    "look": "A thick copper muzzle with rifled grooves inside and violet shell halves at the sides, which puffs a little smoke when tapped.",
+    "look": "A thick muzzle of amber horn, glowing inside, with violet shell halves at the sides, which puffs a little smoke when tapped.",
     "motif": "the muzzle ring of a great barrel"
    },
    "colors": [
@@ -1616,7 +1616,7 @@
      "cost": 12,
      "cool": 2.5,
      "range": 24,
-     "text": "One barrel goes pop and a boiling ball of copper-coloured spray smacks into the foe.",
+     "text": "One barrel goes pop and a boiling ball of amber spray smacks into the foe.",
      "stage": 1
     },
     {
@@ -1686,7 +1686,7 @@
     },
     {
      "name": "Bombastion",
-     "look": "A gunmetal-violet beetle with twin copper barrels on its abdomen and a split shell that shows the furnace working inside."
+     "look": "A dusk-violet beetle with twin amber barrels on its abdomen and a split shell that shows the furnace working inside."
     }
    ],
    "motion": "It trundles on six short legs with its heavy back end swaying, and tests every step with its feelers. Idle, it opens its wing cases a crack to let out steam, then shuts them quickly; to attack it digs in, swivels its barrels under its own body and fires while sliding backwards.",
@@ -5091,11 +5091,11 @@
    "time": "day",
    "temper": "proud",
    "why": "hauls out on Arctic ice",
-   "story": "Each rune on Walrune's hide is a promise. The first was scratched there by its mother with the tip of a tusk, and it says share the ice. One warm summer two hundred walruses came to a single rock off Stormbreak, and there was room for one hundred and ninety-nine. The chieftain slid back into the sea and swam beside them for a week, hanging on by its tusks whenever it could reach an edge. It has space left for one more rune, and has not yet decided what is worth it.",
+   "story": "Each frost picture on Walrune's hide is a promise. The first was scratched there by its mother with the tip of a tusk, and it says share the ice. One warm summer two hundred walruses came to a single rock off Stormbreak, and there was room for one hundred and ninety-nine. The chieftain slid back into the sea and swam beside them for a week, hanging on by its tusks whenever it could reach an edge. It has space left for one more picture, and has not yet decided what is worth it.",
    "personality": "It clears its throat for a long time before it says anything, and expects you to sit. The young ones use its belly as a drum, and it pretends to be asleep so that they will go on.",
-   "look": "old chieftain, tusks like ice pillars, icicle moustache, blubber scarred with frost runes",
+   "look": "old chieftain, tusks like ice pillars, icicle moustache, a hide of dark lake ice with frost-fern pictures shining in it",
    "ring": {
-    "look": "An ivory band cut with small frost runes, holding a flat round drum of clear ice that booms when tapped.",
+    "look": "An ivory band grown over with small frost ferns, holding a flat round drum of clear ice that booms when tapped.",
     "motif": "a frozen drum ring"
    },
    "colors": [
@@ -5170,7 +5170,7 @@
     },
     {
      "id": "ice_09_m6",
-     "name": "Rune of Holding",
+     "name": "Frost Knot",
      "kind": "trap",
      "power": 32,
      "cost": 24,
@@ -5188,7 +5188,7 @@
     "cost": 60,
     "cool": 31,
     "range": 18,
-    "text": "Every rune lights, the drum sounds two hundred beats in one, and the ice for miles answers.",
+    "text": "Every carved line lights, the drum sounds two hundred beats in one, and the ice for miles answers.",
     "stage": 4
    },
    "stages": [
@@ -5198,11 +5198,11 @@
     },
     {
      "name": "Walrumble",
-     "look": "Its tusks are different lengths, its voice has broken into honks, and one frost rune glows on its shoulder."
+     "look": "Its tusks are different lengths, its voice has broken into honks, and one small frost fern glows on its shoulder."
     },
     {
      "name": "Walrune",
-     "look": "A vast mauve-brown elder with tusks like pillars of ice, a moustache of icicles, a hide scarred with frost runes and a frozen drum ring on its belly."
+     "look": "A vast mauve-brown elder with tusks like pillars of ice, a moustache of icicles, promises shining in its hide as frost-fern pictures, and a frozen drum ring on its belly."
     }
    ],
    "motion": "It heaves itself along on its flippers in great rippling lunges, pausing to breathe out through its moustache. Idle, it leans back and pats a slow beat on its drum; to attack it hooks its tusks into the ground, pulls its whole weight forward and lands on top.",
@@ -7526,9 +7526,9 @@
    "why": "made of the mountain itself",
    "story": "Every stone in Cairnathor was put there by somebody passing. One was for luck, one was for a lost brother, one was because a child liked the shape, until the pile beside the old mountain road was taller than the mountain. Then one night the road fell into Hollowdeep with a caravan on it, and the pile stood up. It caught the road in one hand, and it has held that arm a little crooked ever since. It is out looking for the people who left the stones, to ask each of them whether the luck worked.",
    "personality": "It kneels to talk to you, which takes a while, and holds out one flat palm for you to sit on. When someone gives it a pebble it turns the pebble over many times, and then finds exactly the right place for it.",
-   "look": "giant of floating boulders, lit runes, a tree on one shoulder",
+   "look": "giant of floating wish-stones round a golden heart, a tree on one shoulder",
    "ring": {
-    "look": "Twelve small mismatched stones that float in a circle without touching, each marked with one gold rune.",
+    "look": "Twelve small mismatched stones that float in a circle without touching, each with a small gold light inside.",
     "motif": "a ring of stones turning like a heart"
    },
    "colors": [
@@ -7581,7 +7581,7 @@
     },
     {
      "id": "earth_L1_m4",
-     "name": "Rune Light",
+     "name": "Dawn Marks",
      "kind": "buff",
      "power": 0,
      "cost": 20,
@@ -7631,11 +7631,11 @@
     },
     {
      "name": "Cairnoth",
-     "look": "More stones have joined without agreeing on places, so its arms are at different heights; a sapling leans on one shoulder and one rune flickers."
+     "look": "More stones have joined without agreeing on places, so its arms are at different heights; a sapling leans on one shoulder and one wish-light flickers."
     },
     {
      "name": "Cairnathor",
-     "look": "A giant of floating boulders with gold runes, moss in its joints, a full-grown tree on one shoulder and a ring of stones turning where a heart would be."
+     "look": "A giant of floating boulders with wishes glowing gold inside them, moss in its joints, a full-grown tree on one shoulder and a ring of stones turning where a heart would be."
     }
    ],
    "motion": "It walks as if every step were a decision, boulders drifting apart as a leg lifts and knocking together as it lands. Idle, a stone falls off, stops, and floats back up into place while the ring in its chest keeps turning; to attack it draws back its crooked arm and lets the stones run down it into one huge fist.",
@@ -11467,7 +11467,7 @@
    "personality": "It has no face, so it answers with its planets: they speed up when it is interested and stop when it is not amused. Each of its six hands has its own manners, and one of them waves.",
    "look": "faceless robed giant whose head is a turning model of the planets, six floating hands",
    "ring": {
-    "look": "Four thin brass rings turn inside each other at different speeds, each carrying a tiny planet.",
+    "look": "Four thin rings of evening light turn inside each other at different speeds, each carrying a tiny planet.",
     "motif": "planet rings"
    },
    "colors": [
@@ -11575,7 +11575,7 @@
     },
     {
      "name": "Orreliath",
-     "look": "A faceless robed giant whose head is a turning brass model of the planets, with six great floating hands."
+     "look": "A faceless robed giant whose head is a slow dance of small living planets, with six great floating hands."
     }
    ],
    "motion": "It does not walk, it advances, upright and silent, with the robe hanging still and the planets ticking on overhead. Idle its six floating hands wind, polish and measure invisible wheels, and before it strikes everything stops for one tick, which is your warning.",
@@ -14452,9 +14452,9 @@
    "why": "reads the electric fields of hidden prey",
    "story": "No compass works above the trench in The Deep. Seven ships went down there, one of them full of cannons, but the cannons are not where they fell any more. Gaussmaw has been carrying iron up out of the dark for years, a nail at a time, sticking to its head, and laying it all in one long straight line along the sand. The line points north. It lost its own school as a pup in that spinning water, and it does not want anyone else to go the wrong way.",
    "personality": "It comes in from the side and studies you with one eye, then turns and checks with the other. Loose metal slides quietly towards it, and it looks embarrassed.",
-   "look": "head is a huge horseshoe magnet with coils at both ends",
+   "look": "broad curved head that calls iron, black sand standing up along the body as fins and crest",
    "ring": {
-    "look": "A horseshoe of steel blue with one red and one white end, and small bits of iron stand up in the gap in curved lines.",
+    "look": "An open curve of deep blue stone, one end glowing red and the other white, and black sand stands up in the gap in curved lines.",
     "motif": "magnetic field"
    },
    "colors": [
@@ -14485,7 +14485,7 @@
     },
     {
      "id": "electric_08_m2",
-     "name": "Coil Shot",
+     "name": "Pole Shot",
      "kind": "bolt",
      "power": 16,
      "cost": 12,
@@ -14557,14 +14557,14 @@
     },
     {
      "name": "Gaussfin",
-     "look": "A long, awkward youngster that swims in curves because one coil is stronger than the other."
+     "look": "A long, awkward youngster that swims in curves because one side of its head pulls harder than the other."
     },
     {
      "name": "Gaussmaw",
-     "look": "A steel-blue hammerhead whose head is a huge horseshoe magnet with red and white tips and a glowing coil at each end."
+     "look": "A deep-blue hammerhead with a broad curved head, one tip glowing red and one white, and black iron sand standing up along its body as ever-changing fins."
     }
    ],
-   "motion": "It swims with stiff, strong sweeps of the tail, often tilted over on one side to rest, and swings its wide head left and right as if it were searching the sand with a metal detector. Idle the coils on both ends of its head glow by turns, red and then white, and it attacks by pinning its prey flat with the hammer and only then biting.",
+   "motion": "It swims with stiff, strong sweeps of the tail, often tilted over on one side to rest, and swings its wide head left and right as if it were searching the sand with a metal detector. Idle the two tips of its head glow by turns, red and then white, and it attacks by pinning its prey flat with the hammer and only then biting.",
    "home": "Cogspire",
    "soft": "leaf",
    "tough": "fire"
@@ -14995,10 +14995,10 @@
    "why": "lives on ridges the storm hits first, and its horn clash sounds like thunder",
    "story": "One thing about thunder had always annoyed Rampere: it never waited for a reply. So it climbed to the highest ledge of Stormbreak Cliffs, stood up on its back legs and answered. The crack of its horns went out over nine valleys. The storm stopped, and then, very carefully, it thundered back. They have talked like this every summer for forty years, and it seems that the storm is a good deal older than it sounds, and rather lonely.",
    "personality": "It stares straight at you with yellow eyes until one of you blinks, and it has never been the one. It will share its ledge with anybody who climbed up by themselves.",
-   "look": "horns are giant copper coils, wool of static, hooves that weld",
+   "look": "horns are giant spirals of frozen thunder, wool of static, hooves that weld",
    "ring": {
-    "look": "Copper wire wound tight in the shape of a ram's horn, and blue sparks run along the last turn.",
-    "motif": "copper coil horn"
+    "look": "A spiral of amber-rose horn with frozen thunder inside, and blue sparks run along the last turn.",
+    "motif": "thunder spiral horn"
    },
    "colors": [
     "#b8683a",
@@ -15072,7 +15072,7 @@
     },
     {
      "id": "electric_12_m6",
-     "name": "Copper Echo",
+     "name": "Thunder Echo",
      "kind": "wave",
      "power": 32,
      "cost": 24,
@@ -15096,18 +15096,18 @@
    "stages": [
     {
      "name": "Rambutton",
-     "look": "A woolly cream lamb with two copper buttons for horns and hair that stands up when you stroke it."
+     "look": "A woolly cream lamb with two round amber buttons for horns and hair that stands up when you stroke it."
     },
     {
      "name": "Ramcoil",
-     "look": "A stubborn young ram with half a turn of coil on each side that runs into things to hear the noise."
+     "look": "A stubborn young ram with half a turn of horn on each side that runs into things to hear the noise."
     },
     {
      "name": "Rampere",
-     "look": "A copper-brown ram with giant coil horns, cream static wool and hooves that weld the rock they stand on."
+     "look": "A russet ram with giant spiral horns of frozen thunder, cream static wool and hooves that weld the rock they stand on."
     }
    ],
-   "motion": "It hops up cliffs on hooves no wider than a coin, clack, clack, spark, and never looks down. Idle it turns its heavy head so that the coils wind slowly and hum, and it fights as bighorns do: it walks away, turns, rises on its hind legs and falls forward with its whole weight.",
+   "motion": "It hops up cliffs on hooves no wider than a coin, clack, clack, spark, and never looks down. Idle it turns its heavy head so that the spirals shimmer slowly and hum, and it fights as bighorns do: it walks away, turns, rises on its hind legs and falls forward with its whole weight.",
    "home": "Cogspire",
    "soft": "fairy",
    "tough": "leaf"

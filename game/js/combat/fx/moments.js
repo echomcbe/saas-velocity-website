@@ -92,7 +92,7 @@ const STONE = { ...WOOD, size: [0.05, 0.14], long: 1, a: [0.16, 0.16, 0.18], b: 
 const GLINT = { tile: [T.glint, T.star4], life: [0.45, 1], size: [0.07, 0.17], grow: 0.5, speed: [0.4, 1.5], up: [0.6, 1.8], drag: 1.6, spin: [0.4, 2], add: 0.85, a: [1.5, 1, 0.35], b: [1.6, 1.4, 1], fade: 0.15 };
 const SPARK = { tile: T.spark, life: [0.15, 0.4], size: [0.025, 0.05], grow: 0.3, speed: [3, 7], drag: 2, g: -9, stretch: 0.15, add: 0.95, a: [2, 1.1, 0.35], b: [2.2, 1.9, 1.2], shape: 'cone', spread: 0.6 };
 const LEAVES = { tile: [T.leaf, T.leaf, T.maple], life: [0.6, 1.2], size: [0.07, 0.15], grow: 0.9, speed: [0.8, 2.4], up: [0.5, 1.6], drag: 2, g: -3, turb: 0.4, spin: [2, 7], a: [0.12, 0.36, 0.09], b: [0.5, 0.75, 0.25], vary: 0.3 };
-const VAPOUR = { tile: [T.cloud, T.puff, 5], life: [0.9, 1.7], size: [0.12, 0.22], grow: [2.4, 3.4], speed: [0.05, 0.2], up: [0.5, 0.95], turb: 0.22, erode: 0.5, soft: true, a: [0.72, 0.74, 0.76], b: [1, 1, 1], alpha: 0.34, spin: [0.1, 0.5], fade: 0.25 };
+const VAPOUR = { tile: [T.cloud, T.puff, 5], life: [0.9, 1.7], size: [0.12, 0.22], grow: [2.4, 3.4], speed: [0.05, 0.2], up: [0.5, 0.95], turb: 0.22, erode: 0.5, soft: true, a: [0.72, 0.74, 0.76], b: [1, 1, 1], alpha: 0.44, spin: [0.1, 0.5], fade: 0.25 };
 const HOOP = (tile, x, y, o) => ({ tile, a: x, b: y, add: 0.1, inner: 0, fade: 0.35, ...o });
 const DROPS = (f, m = 1) => ({ ...f.kit('water').sparkUp, size: [0.03 * m, 0.08 * m] });
 const RIPPLE = (f, x, y, z, r, n = 3, gap = 0.16, al = 0.7) => { const k = f.kit('water'); for (let i = 0; i < n; i++) f.hoops.add({ ...k.hoop, tile: S.water, a: [0.55, 0.8, 0.9], b: WHITE, alpha: al * (1 - i * 0.2), add: 0.1, fade: 0.2, spin: 0.2 }, x, y + 0.03, z, UP, r * 0.15, r * (1 - i * 0.18), 1 + i * 0.12, i * gap); };
@@ -123,7 +123,7 @@ export const SIMPLE = {
   dust(f, p, o) { f.sprites.spray({ ...DUST, shape: 'disc' }, p.x, p.y + 0.1, p.z, o.n || 6, o.size || 1, null, 0.15); },
 };
 /** the line of a fishing rod: from, to are read live. returns { set(from,to,slack), stop() } */
-export function fishline(f, from, to, { slack = 0.6 } = {}) { const Z = f.strands, P = { st: 10, a: [0.8, 0.82, 0.85], b: WHITE, add: 0.2, alpha: 0.75, taper: 0, grow: 0, tail: 1 }, m1 = V(), m2 = V(); let F = from, G = to, s = slack; const bend = () => { m1.copy(F).lerp(G, 0.33); m2.copy(F).lerp(G, 0.67); m1.y -= s * 0.9; m2.y -= s * 1.1; }; bend(); const i = Z.curve(P, F, m1, m2, G, 1e6, 0, 1, 0.012), g = Z.pool.gen[i]; const J = f.drive(1e6, () => { bend(); Z.setCurve(i, g, F, m1, m2, G); }); return { set(p, q, k) { if (p) F = p; if (q) G = q; if (k !== undefined) s = k; }, stop() { J.off = true; Z.finish(i, g, 0.1); } }; }
+export function fishline(f, from, to, { slack = 0.6 } = {}) { const Z = f.strands, P = { st: 10, a: [0.5, 0.52, 0.56], b: [0.93, 0.95, 0.97], add: 0, alpha: 0.95, taper: 0, grow: 0, tail: 1 }, m1 = V(), m2 = V(); let F = from, G = to, s = slack; const bend = () => { m1.copy(F).lerp(G, 0.33); m2.copy(F).lerp(G, 0.67); m1.y -= s * 0.9; m2.y -= s * 1.1; }; bend(); const i = Z.curve(P, F, m1, m2, G, 1e6, 0, 1, 0.012), g = Z.pool.gen[i]; const J = f.drive(1e6, () => { bend(); Z.setCurve(i, g, F, m1, m2, G); }); return { set(p, q, k) { if (p) F = p; if (q) G = q; if (k !== undefined) s = k; }, stop() { J.off = true; Z.finish(i, g, 0.1); } }; }
 
 // ---------- the element stays on an actor
 const STATUS = { burn: 'body', shock: 'body', soak: 'drip', venom: 'drip', chill: 'mist', freeze: 'case', crush: 'stones', root: 'feet', lift: 'wind', hex: 'head', charm: 'head', dazzle: 'head', shade: 'head' };

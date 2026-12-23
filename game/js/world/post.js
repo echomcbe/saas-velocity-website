@@ -17,13 +17,13 @@ export class Post {
         #if RAYS>0
         if(uUnder.w<.5&&uCave<.5){ float len=min(sky?3400.:L,1100.),st=len/float(RAYS); for(int i=0;i<RAYS;i++){ vec3 p=uCam+D*(float(i)+j)*st; s+=terrainSun(p)*exp(-max(p.y-uFog.z,0.)*.0052); } s*=st*.001; }
         #endif
-        gl_FragColor=vec4(ao,s,lin(d),1.); }`, { tD, uIV: this.iv, uPx: this.px, uUnder: this.uUnder = { value: new THREE.Vector4(0.012, 0.13, 0.16, 0) }, uNear: this.near }, { defines: { AO: quality.ao, RAYS: quality.rays } });
+        gl_FragColor=vec4(ao,s,min(lin(d),6e4),1.); }`, { tD, uIV: this.iv, uPx: this.px, uUnder: this.uUnder = { value: new THREE.Vector4(0.012, 0.13, 0.16, 0) }, uNear: this.near }, { defines: { AO: quality.ao, RAYS: quality.rays } });
     this.passAir = new Pass(/* glsl */`uniform sampler2D tC; uniform highp sampler2D tD; uniform mat4 uIV; uniform vec2 uPx; uniform vec4 uUnder; uniform float uNear; uniform sampler2D tH; uniform vec2 uHp; uniform vec4 uVeil;
       float lin(float d){ return uNear/max(1.-d,1e-7); }
       void main(){ vec3 c=min(texture2D(tC,vUv).rgb,vec3(60.)); float d=texture2D(tD,vUv).r; vec4 w=uIV*vec4(vUv*2.-1.,d*2.-1.,1.); vec3 P=w.xyz/w.w; vec3 D=P-uCam; float L=length(D); D/=L; bool sky=d>=.9999999;
         float ray=0.;
         #if FINE>0
-        { float z=lin(d),ws=0.; vec2 h=vec2(0.); for(int i=0;i<9;i++){ vec2 o=vec2(float(i%3)-1.,float(i/3)-1.)*1.34; vec4 t=texture2D(tH,vUv+o/uHp); float k=exp(-abs(t.b-z)*6./(z*.35+1.))+1e-4; h+=t.rg*k; ws+=k; } h/=ws; c*=1.-h.x; ray=h.y; }
+        { float z=min(lin(d),6e4),ws=0.; vec2 h=vec2(0.); for(int i=0;i<9;i++){ vec2 o=vec2(float(i%3)-1.,float(i/3)-1.)*1.34; vec4 t=texture2D(tH,vUv+o/uHp); float k=exp(-abs(t.b-z)*6./(z*.35+1.))+1e-4; h+=t.rg*k; ws+=k; } h/=ws; c*=1.-h.x; ray=h.y; }
         #endif
         vec3 hz=skyClear(normalize(vec3(D.x,max(D.y*.6,.02),D.z)));
         if(uUnder.w>.5){ float a=1.-exp(-L*.040); c=mix(c*exp(-L*vec3(.15,.035,.03)),uUnder.rgb*(uSunCol*max(uSunDir.y,.1)*.4+uAmb),a); }

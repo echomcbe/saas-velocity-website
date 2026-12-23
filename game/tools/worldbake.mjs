@@ -178,7 +178,7 @@ log('rivers');
 const flats = [];
 for (const s of Y.SITES) if (!['hollowdeep', 'skyshards', 'halo'].includes(s.id)) flats.push({ ...s, b: s.r > 200 ? 170 : 120 });
 for (const [k, a] of Object.entries(Y.ARENAS)) if (!a.isle && k !== 'halo') flats.push({ ...a, id: k, b: k === 'fire' ? 22 : k === 'ice' ? 60 : k === 'dark' ? 26 : k === 'earth' ? 34 : 80 });
-for (const s of Y.SPOTS) { let m = 0, n = 0; for (let a = 0; a < 6.28; a += 0.4) for (const q of [0.3, 0.8, 1.2]) { m += get(s.x + Math.cos(a) * s.r * q, s.z + Math.sin(a) * s.r * q); n++; } const h = s.h ?? Math.max(1.5, m / n); s.h = h; meta.spots[s.id] = +h.toFixed(2); flats.push({ ...s, h, b: s.r * 1.6 + 14 }); }
+for (const s of Y.SPOTS.map((q) => (q.bed ? { ...q, ...q.bed } : q))) { let m = 0, n = 0; for (let a = 0; a < 6.28; a += 0.4) for (const q of [0.3, 0.8, 1.2]) { m += get(s.x + Math.cos(a) * s.r * q, s.z + Math.sin(a) * s.r * q); n++; } const h = s.h ?? Math.max(1.5, m / n); s.h = h; meta.spots[s.id] = +h.toFixed(2); flats.push({ ...s, h, b: s.r * 1.6 + 14 }); }
 for (const a of Object.entries(Y.ARENAS)) void a;
 const flatten = (soft) => { for (const f of flats) { const M = f.r + f.b * 1.4; stamp(f.x - M, f.x + M, f.z - M, f.z + M, (k, x, z) => { const d = hyp(x - f.x, z - f.z), dd = d <= f.r ? 0 : Math.max(0, d - f.r + (d - f.r > 4 ? f.b * 0.32 * noise(x * 0.011, z * 0.011) * smooth(4, 30, d - f.r) : 0)); if (RIVD[k] < 3 || (WD[k] < 2 && dd > 0)) return; const w = Math.max(f.b * 0.5, Math.min(f.b, Math.abs(H[k] - f.h) * 1.7 + 10)); if (dd < w) H[k] = lerp(f.h, H[k], soft && d > f.r ? smooth(0, w, dd) : d <= f.r ? 0 : smooth(0, w, dd)); }); } };
 flatten(true);

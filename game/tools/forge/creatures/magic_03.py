@@ -120,7 +120,14 @@ def _soft(A, P, nb, side):
 kit.skin = _soft
 nm_ = [q[0] for q in b.bones]; ix_ = {q: i for i, q in enumerate(nm_)}; pr_ = lambda q, c: ix_[q[:-1] + c] if q[-1] in 'LR' and q[:-1] + 'R' in ix_ else ix_[q]
 def softw(v): sd = np.array([[pr_(q, 'L'), pr_(q, 'R')] for q in nm_]); return np.c_[_soft(K.base, np.asarray(v, float), len(nm_), sd), np.zeros((len(v), len(b.bones) - len(nm_)), np.float32)]
-SOFTP = ('cape', 'body', 'head', 'leg', 'beard'); K.softw = lambda v, sl: softw(v) if list(K.pi)[int(np.floor(np.asarray(sl).ravel()[0] / 2 + 1e-4))] in SOFTP else None
+SOFTP = ('cape', 'body', 'head', 'leg', 'beard'); HB = np.array([q in ('head', 'jaw', 'neck', 'chest') for q in nm_])
+def part_w(v, sl):
+    n = list(K.pi)[int(np.floor(np.asarray(sl).ravel()[0] / 2 + 1e-4))]
+    if n not in SOFTP: return None
+    W = softw(v)
+    if n == 'beard': W[:, :len(HB)] *= HB; W[:, ix_['chest']] += 1e-4; W = (W / W.sum(1, keepdims=True)).astype(np.float32)  # the beard hangs from head and neck; a lifted leg must not pull at it
+    return W
+K.softw = part_w
 class SoftMesh(kit.Mesh):
     def add(s, v, f, mat, sl=None, w=None): q = K.softw(v, sl) if mat == 8 else None; super().add(v, f, mat, sl, w if q is None else q)
 kit.Mesh = SoftMesh
@@ -190,8 +197,8 @@ CL = [N0 - V(0, .02, 0), c0 + fw * .05, c0 - fw * .22, T0]
 rows(CL, np.linspace(.02, .97, 11), pi, .27, lambda t, a: lerp(.150, .120, smooth(.8, 1., t)), .036, 'body', lambda p: 'chest' if p[2] > .02 else 'spine' if p[2] > -.14 else 'hips', amin=0., lift=.016)
 for t, L_ in ((.12, .13), (.34, .13), (.56, .13), (.78, .13)):
     for i in range(9): a = 2 * pi * (i + .5 * (int(t * 9) % 2)) / 9; q = lerp(LEG[1] + V(0, .05, -.02), LEG[2] + V(0, .02, 0), t); p, n = K.hit(q, V(np.sin(a), 0, np.cos(a)), .3); hug(p, LEG[2] - LEG[1] + V(0, -.1, 0), L_ * (1.15 - .25 * t), .037 * (1.05 - .3 * t), 'leg', 'bbR', 'lance', .003, .018)
-for t in (.10, .42, .74):
-    for i in range(12): a = 2 * pi * (i + .5 * (int(t * 9) % 2)) / 12; T = unit(LEG[1] - LEG[0]); u = unit(np.cross(T, V(1, 0, 0))); q = lerp(LEG[0], LEG[1], t); p, n = K.hit(q, u * np.cos(a) + V(np.sin(a), 0, 0), .4); hug(p, T + V(0, -.1, 0), .160, .046, 'leg', 'baR', 'lance', .003, .018)
+for j_, t in enumerate((-.02, .20, .42, .64, .86)):
+    for i in range(11): a = 2 * pi * (i + .5 * (j_ % 2)) / 11; T = unit(LEG[1] - LEG[0]); u = unit(np.cross(T, V(1, 0, 0))); q = lerp(LEG[0], LEG[1], t); p, n = K.hit(q, u * np.cos(a) + V(np.sin(a), 0, 0), .4); hug(p, T + V(0, -.1, 0), .135, .046, 'leg', 'baR', 'lance', .003, .018)
 lay()
 # ------------------------------------------------------------------ the cloak: a folded wing let down. u runs from the breast to the back, v from the shoulder to the hem
 P0 = sm((.205, 1.190, .290), (.258, 1.225, .130), (.218, 1.205, -.080), (.112, 1.125, -.270), (.040, 1.035, -.400)); P1 = sm((.345, .640, .200), (.412, .420, .020), (.385, .240, -.300), (.250, .125, -.680), (.045, .070, -1.020))
@@ -278,4 +285,4 @@ def hard(k, P, sv, N, ed_):
         side_ = np.where(sd == 0, X > 0, np.where(sd == 1, X < 0, True)); ln = np.where(sd == 2, .40, .50); notch = smooth(.0034, .0020, nd) * (f_ < cnt + .45) * (j_ < cnt) * side_ * smooth(ln + .03, ln - .03, ax_); stem = smooth(.0032, .0018, ax_ * W_); on = np.maximum(notch, stem) * smooth(.12, .20, s_) * smooth(.93, .84, s_); c[z] = mix(c[z], hexc(GOLD), on); e_[z] = hexc(GOLD) * (on * .32)[:, None]; hm[z] = hm[z] * (1 - on) - .0012 * on
     return c, hm, r, e_
 K._hard, K._skin = hard, skin; K.shade = (.42, .40, .66)
-if __name__ == '__main__': K.save(tris=38500)
+if __name__ == '__main__': K.save(tris=36500)

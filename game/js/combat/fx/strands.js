@@ -37,7 +37,7 @@ vec3 path(float t,float age){ int m=int(i6.x+.5); vec3 p;
   return p; }
 void main(){ float age=uT-i0.w,u=age/i1.w; if(age<0.||u>=1.){ gl_Position=GONE; return; } float code=i3.w; sd=fract(code); float ta=floor(mod(code,256.)/32.); vSt=floor(mod(code,32.));
   float t=position.x,sidey=position.y; int m=int(i6.x+.5); vec3 p=path(t,age),p2=path(min(t+.012,1.),age),p1=path(max(t-.012,0.),age); vec3 tg=normalize(p2-p1+vec3(1e-5)); 
-  vec3 side; float w=i2.w; if(m==2){ w=i7.z; side=normalize(p-(i0.xyz+i3.xyz*age)); } else { vec3 vd=normalize(cameraPosition-p); side=cross(tg,vd); float l=length(side); side=l>.05?side/l:vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]); }
+  vec3 side; float w=i2.w; if(m==2){ w=i7.z; side=normalize(p-(i0.xyz+i3.xyz*age)); } else { vec3 vd=cameraPosition-p; w=max(w,length(vd)*.0021); vd=normalize(vd); side=cross(tg,vd); float l=length(side); side=l>.05?side/l:vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]); }
   float pr=ta<.5?1.:ta<1.5?pow(max(sin(PI*clamp(t,.0,1.)),0.),.6):ta<2.5?pow(max(1.-t,0.),.55):ta<3.5?pow(t,.6):ta<4.5?pow(max(sin(PI*pow(clamp(t,0.,1.),1.9)),0.),.75):smoothstep(0.,.06,t)*smoothstep(1.,.94,t);
   if(m==2) p+=side*w*pr*(sidey*.5-.5); else p+=side*w*pr*sidey;
   float L=length(i3.xyz-i0.xyz); if(m==2) L=abs(i6.w-i6.z)*i6.y; else if(m==1) L=length(vec2(L,i6.w*TAU*max(i6.y,i6.z)));  else if(m==3) L*=i6.z;

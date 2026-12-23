@@ -156,10 +156,10 @@ stump()
 for a, y, L_, w in ((3.5, .15, .22, .028), (3.95, .15, .16, .024), (2.9, .15, .17, .026), (4.5, .15, .10, .022), (2.3, .15, .12, .022)): d = V(np.sin(a), 0, np.cos(a)); quill(d * .205 + V(0, y, 0), V(d[0] * .08, 1, d[2] * .08), d, L_, w, 'bark', 'root', .0, .05, False, 6, .3)
 # ---- lichen: small ruffled rosettes on the stump, one shoulder and the crown
 def rosette(p, n, R_, bone):
-    n = unit(V(*n)); u = unit(np.cross(n, V(.3, 1, .2))); w = np.cross(n, u); k = 8
+    n = unit(V(*n)); u = unit(np.cross(n, V(.3, 1, .2))); w = np.cross(n, u); k = 6
     for r in range(2):
         for i in range(k - 3 * r): a = 6.283 * (i + rg.uniform(-.25, .25)) / (k - 3 * r); d = u * np.cos(a) + w * np.sin(a) * .8; Rr = R_ * rg.uniform(.55, 1.15) * (1 - .4 * r); K.leaf(V(*p) + n * .002 * r, d + n * (.10 + .30 * r), n, Rr, Rr * rg.uniform(.34, .50), 'lich', bone, 'fan', rg.uniform(.05, .35), .0, .3, mirror=False, m=5, thick=.0012)
-for a, y, R_ in ((.62, .120, .030), (.80, .098, .018), (.55, .082, .012), (.95, .128, .011), (-.35, .075, .015), (-.75, .10, .024), (-1.05, .13, .016), (2.0, .10, .026), (2.25, .07, .014), (3.6, .09, .022)): d = V(np.sin(a), .15, np.cos(a)); f0 = [q for q in K.parts if q[2] == 'root'][0][0][0]; j = np.argmin(((f0 - (d * V(1, 0, 1) * .26 + V(0, y, 0))) ** 2).sum(1)); rosette(f0[j], d, R_, 'root')
+for a, y, R_ in ((.62, .120, .030), (.80, .098, .018), (.55, .082, .012), (.95, .128, .011), (-.35, .075, .015), (-.75, .10, .024), (-1.05, .13, .016), (2.0, .10, .026), (3.6, .09, .022)): d = V(np.sin(a), .15, np.cos(a)); f0 = [q for q in K.parts if q[2] == 'root'][0][0][0]; j = np.argmin(((f0 - (d * V(1, 0, 1) * .26 + V(0, y, 0))) ** 2).sum(1)); rosette(f0[j], d, R_, 'root')
 for x, y, z, R_ in ((-.150, 1.020, .30, .026), (-.185, .965, .30, .020), (-.118, .975, .30, .016)): p, n = K.hit(V(0, y, 0), V(x, 0, .10), .5); rosette(p + n * .018, n, R_, 'chest')
 # ---- the moth that has not noticed: wings flat on the bark, an eclipse on each
 MP, MN = K.hit(V(0, .840, 0), V(.115, 0, .17), .5); MP = MP + MN * .020; MU = unit(V(-.62, 1, 0) - MN * (V(-.62, 1, 0) @ MN)); MS = np.cross(MU, MN)

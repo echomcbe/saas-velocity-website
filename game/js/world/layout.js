@@ -69,6 +69,8 @@ export const ARENAS = {
 export const SITES = REGION_LIST.filter((r) => r.site).map((r) => ({ id: r.id, region: r.id, ...r.site, kind: { halo: 'arena', hollowdeep: 'cave', skyshards: 'isle', coral: 'isle', deep: 'isle' }[r.id] || 'city' }));
 
 const spot = (id, reg, kind, px, py, r, h = null) => ({ id, region: reg, kind, ...at(px, py, { r, h }) });
+/** A place that was built a little away from its levelled ground, where the water or the edge really is. x, z, floor and r are the built place; bed keeps the levelled ground for the bake. */
+const moved = (s, x, z, floor, r = s.r) => ({ ...s, x, z, floor, r, bed: { x: s.x, z: s.z, r: s.r } });
 export const SPOTS = [
   spot('forge', 'cinderhorn', 'forge', 21.9, 25.6, 52, 142),
   spot('ashcamp', 'cinderhorn', 'camp', 14.6, 25.6, 22), spot('glasspoint', 'cinderhorn', 'shrine', 13.4, 15.4, 18), spot('geysers', 'cinderhorn', 'ruin', 24.6, 17.6, 26),
@@ -78,11 +80,11 @@ export const SPOTS = [
   spot('mosscamp', 'elderwood', 'camp', 27.4, 34.4, 20), spot('rootgate', 'elderwood', 'shrine', 21.4, 40.4, 18), spot('fallengiant', 'elderwood', 'ruin', 27.6, 41, 22),
   spot('barrows', 'duskmoor', 'ruin', 13.8, 41.6, 26), spot('lantern', 'duskmoor', 'camp', 15, 47.8, 20), spot('westlight', 'duskmoor', 'shrine', 5.2, 43.6, 18),
   spot('windmill', 'goldgrass', 'camp', 53.4, 34.4, 24), spot('herders', 'goldgrass', 'camp', 57.2, 42.4, 22), spot('longstone', 'goldgrass', 'shrine', 49.8, 41.6, 18),
-  spot('scrapyard', 'cogspire', 'ruin', 73.6, 45.6, 30), spot('pylons', 'cogspire', 'camp', 64, 39.6, 22), spot('eastpier', 'cogspire', 'shrine', 75.6, 41.4, 18),
+  spot('scrapyard', 'cogspire', 'ruin', 73.6, 45.6, 30), spot('pylons', 'cogspire', 'camp', 64, 39.6, 22), moved(spot('eastpier', 'cogspire', 'shrine', 75.6, 41.4, 18), 3645, 156, 49.2),
   spot('orchard', 'bloomvale', 'camp', 42.6, 49.6, 28), spot('petalshrine', 'bloomvale', 'shrine', 36.2, 50.2, 18), spot('beehill', 'bloomvale', 'ruin', 42.4, 57, 22),
-  spot('stilts', 'mirefen', 'camp', 24.8, 58.6, 20), spot('orchids', 'mirefen', 'shrine', 18.6, 53.4, 18), spot('sunkboat', 'mirefen', 'dock', 23.2, 61.6, 18),
+  moved(spot('stilts', 'mirefen', 'camp', 24.8, 58.6, 20), -1528, 1940, 1.6), spot('orchids', 'mirefen', 'shrine', 18.6, 53.4, 18), moved(spot('sunkboat', 'mirefen', 'dock', 23.2, 61.6, 18), -1697, 2235, 1.6),
   spot('saltflat', 'sunscar', 'camp', 56.2, 57, 26), spot('redarch', 'sunscar', 'shrine', 67.8, 53, 18), spot('caravan', 'sunscar', 'ruin', 61.4, 62.2, 26),
-  spot('hillgarden', 'lanternport', 'shrine', 39.4, 63.4, 20), spot('longpier', 'lanternport', 'dock', 44.2, 70.4, 20), spot('kiln', 'lanternport', 'camp', 46.2, 61.6, 22),
+  spot('hillgarden', 'lanternport', 'shrine', 39.4, 63.4, 20), moved(spot('longpier', 'lanternport', 'dock', 44.2, 70.4, 20), 490, 3113, 5, 40), spot('kiln', 'lanternport', 'camp', 46.2, 61.6, 22),
   spot('turtlebeach', 'coral', 'camp', 25.2, 73.4, 18), spot('wreck', 'coral', 'shrine', 13.6, 68.4, 16),
 ];
 
@@ -134,7 +136,7 @@ export const ROADS = [
   road('orchid', 3.5, 'board', 'mirefen', [20.8, 56.4], 'poison'),
   road('dance', 4, 'dirt', 'bloomvale', [37, 54.8], 'fairy'),
   road('firstlight', 4, 'dirt', 'goldgrass', [55.6, 35.6], [57.4, 35.8], [59, 34.4], [58.8, 32.6], [57.8, 32], 'light'),
-  road('ferry', 4, 'board', 'mirefen', [23.4, 58], 'sunkboat'),
+  road('ferry', 4, 'board', 'mirefen', [23.4, 58], [23.2, 61.6]),
 ];
 // Rivers. Each key point is [map x, map y, width of the water, height of the water]. They run downhill and bend a little on their own.
 const river = (id, kind, ...p) => {

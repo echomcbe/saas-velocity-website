@@ -104,7 +104,15 @@ export class Combat {
   alive(a) { return !!a && a.alive !== false && a.hp > 0; }
   /** Metres above the floor; 0 in water, where nothing falls. */
   height(a) { const w = this.g.world, s = w.waterAt?.(a.pos.x, a.pos.z) ?? -Infinity; if (a.pos.y < s + 0.4) return 0; return Math.max(0, a.pos.y - Math.max(s, w.groundAt(a.pos.x, a.pos.y, a.pos.z))); }
-  gap(A) { return flat(A.actor.pos, A.target.pos) - A.radius - (A.target.radius || 0.5); }
+  gap(A) { return this.room(A.actor, A.target); }
+  /** How far a body reaches past its radius to the front and to the back: half of its true length. */
+  nose(c) { return c?.size && c.long ? clamp(c.size * c.long * 0.42 - (c.radius || 0.5), 0, 2.6) : 0; }
+  /** From the middle of a body to its edge in a direction: long to the front, narrow to the side. */
+  ext(c, x, z) { const r = c.radius || 0.5, n = this.nose(c); return n > 0 ? r + n * Math.abs(Math.sin(c.yaw || 0) * x + Math.cos(c.yaw || 0) * z) / (Math.hypot(x, z) || 1) : r; }
+  /** The free space between two bodies. Below zero they stand inside each other. */
+  room(a, b) { const x = b.pos.x - a.pos.x, z = b.pos.z - a.pos.z; return Math.hypot(x, z) - this.ext(a, x, z) - this.ext(b, x, z); }
+  /** The space two fighters leave between them while nobody strikes. */
+  rest(a, b) { return 0.4 + 0.22 * ((a.radius || 0.5) + (b.radius || 0.5)); }
 
   // ======== controllers and matches ========
   /** Who steers this actor: 'human', 'ai', 'remote' or your own object with update(dt). Without ctrl it only returns the present one. */
@@ -138,14 +146,20 @@ export class Combat {
   spread(dt) {
     const F = this.fighters, me = this.me, cam = this.g.player.cam?.frameW > 0.5 ? this.g.camera.position : null, mr = me.radius || 0.5; let lx = 0, lz = 0, L = 0; if (cam) { lx = me.pos.x - cam.x; lz = me.pos.z - cam.z; L = Math.hypot(lx, lz) || 1; lx /= L; lz /= L; }
     for (let i = 0; i < F.length; i++) {
-      const c = F[i], T = c.fight, A = T.act, r = c.radius || 0.5; if (c === me || c === this.g.player || (T.r.vast && (A || c.hold || this.bossRun?.state !== 'fight')) || T.r.fixed || T.held || T.air > 0 || T.dodgeT < T.dodgeLen || (A && (A.K.moving || A.phase === 'on'))) continue; let x = 0, z = 0;
-      for (let j = 0; j < F.length; j++) { const o = F[j]; if (o === c || o.fight.held) continue; const s = r + (o.radius || 0.5), m = Math.min(s * 1.4 + 0.3, s + 1.6), dx = c.pos.x - o.pos.x, dz = c.pos.z - o.pos.z, d = Math.hypot(dx, dz); if (d >= m || Math.abs(c.pos.y - o.pos.y) > ((c.height || 1.6) + (o.height || 1.6)) * 0.6) continue; const k = (m - d) * (o === me || o.fight.r.vast ? 5 : 2.6) / (d || 1); x += (d > 0.01 ? dx : 0.01) * k; z += dz * k; }
+      const c = F[i], T = c.fight, A = T.act, r = c.radius || 0.5; if (c === me) { if (me !== this.g.player) this.spreadMe(me, dt); continue; } if (c === this.g.player || (T.r.vast && (A || c.hold || this.bossRun?.state !== 'fight')) || T.r.fixed || T.held || T.air > 0 || T.dodgeT < T.dodgeLen || (A && (A.K.moving || A.phase === 'on'))) continue; let x = 0, z = 0;
+      for (let j = 0; j < F.length; j++) { const o = F[j]; if (o === c || o.fight.held) continue; const dx = c.pos.x - o.pos.x, dz = c.pos.z - o.pos.z, d = Math.hypot(dx, dz), m = this.ext(c, dx, dz) + this.ext(o, dx, dz) + this.rest(c, o) * 0.9; if (d >= m || Math.abs(c.pos.y - o.pos.y) > ((c.height || 1.6) + (o.height || 1.6)) * 0.6) continue; const k = (m - d) * (o === me || o.fight.r.vast ? 5 : 2.6) / (d || 1); x += (d > 0.01 ? dx : 0.01) * k; z += dz * k; }
       if (cam && !A) { const px = c.pos.x - cam.x, pz = c.pos.z - cam.z, s = px * lx + pz * lz, q = px * lz - pz * lx, w = r * 1.5 + mr * 1.1 + 0.3, u = clamp(s / L); if (s > -r && s < L - mr * 0.6 && Math.abs(q) < w && c.pos.y + (c.height || 1.6) > cam.y + (me.pos.y + (me.height || 1.6) * 0.4 - cam.y) * u) { const k = (q >= 0 ? 1 : -1) * (w - Math.abs(q)) * 4.5; x += lz * k; z -= lx * k; } }
       const l = Math.hypot(x, z); if (l > 0.02) { const k = Math.min(1, 7 / l) * dt; this.shove(c, x * k, z * k); }
     }
   }
+  /** Your own creature: never inside another body. It gives way softly, and not at all while it strikes or dodges. */
+  spreadMe(me, dt) {
+    const T = me.fight, A = T.act; if (T.held || T.air > 0 || T.dodgeT < T.dodgeLen || (A && A.phase !== 'rec')) return; let x = 0, z = 0;
+    for (const o of this.fighters) { if (o === me || o === this.g.player || o.fight.held || o.fight.air > 0 || o.fight.dodgeT < o.fight.dodgeLen || Math.abs(o.pos.y - me.pos.y) > ((me.height || 1.6) + (o.height || 1.6)) * 0.6) continue; const dx = me.pos.x - o.pos.x, dz = me.pos.z - o.pos.z, d = Math.hypot(dx, dz) || 0.01, in_ = -this.room(me, o) + (o.fight.r.vast ? this.rest(me, o) * 0.6 : 0.05); if (in_ > 0) { const k = in_ * (o.fight.r.vast ? 7 : 5) / d; x += dx * k; z += dz * k; } }
+    const l = Math.hypot(x, z); if (l > 0.03) { const k = Math.min(1, 9 / l) * dt; this.shove(me, x * k, z * k); }
+  }
   /** Which way round a foe should walk to come back into your view: 1, -1 or 0 when it is in view already. */
-  wayBack(c, t) { const p = this.g.player; if (t !== this.me || !(p.cam?.frameW > 0.5) || c.boss) return 0; const d = angDiff(p.camYaw + Math.PI, Math.atan2(c.pos.x - t.pos.x, c.pos.z - t.pos.z)); return Math.abs(d) > 1.15 ? (d > 0 ? -1 : 1) : 0; }
+  wayBack(c, t) { const p = this.g.player; if (t !== this.me || !(p.cam?.frameW > 0.5) || c.boss) return 0; const d = angDiff(p.camYaw + (p.cam.over || 0) + Math.PI, Math.atan2(c.pos.x - t.pos.x, c.pos.z - t.pos.z)); return Math.abs(d) > 1.15 ? (d > 0 ? -1 : 1) : 0; }
 
   /** Everyone this actor could hit: the fighters, and ordinary animals for those who are steered by a person. */
   targets(a) { if (!this.preys.length || !a.fight?.hands) return this.fighters; const l = (this._all ||= []); l.length = 0; for (const b of this.fighters) l.push(b); for (const b of this.preys) l.push(b); return l; }
@@ -237,20 +251,24 @@ export class Combat {
     if (o.finisher) { this.slow(0.35, 0.5); this.g.fx?.flash?.(this.g.data.classes[A.cls]?.color || '#fff', 0.35, 0.4); if (T.hands) T.iT = Math.max(T.iT, A.w + 0.4); if (a === this.me && !this.match) this.showPower(A); } return A;
   }
   begin(a, o) {
-    const T = a.fight, r = T.r, H = T.hands, P = H?.pad, A = { actor: a, f: T, role: T.role, cls: this.clsOf(a), wild: !!r.wild, boss: !!r.vast, radius: a.radius || 0.5, phase: 'wind', t: 0, at: 0, rt: 0, k: 1, rate: 1, charge: 0, far: 1, hits: new Set(), locked: false, ...o }; A.dir = new THREE.Vector3(Math.sin(a.yaw), 0, Math.cos(a.yaw)); T.act = A; T.guard = false; if (o.dir) { A.dir.copy(o.dir).setY(0).normalize(); A.fixed = true; } const W2 = T.m.power; if (W2) A.k *= 1 + (W2.all || 0) + (W2[o.basic ? 'basic' : o.finisher ? 'finisher' : o.move.id === 'held' ? 'held' : o.move.kind] || 0) + (!o.basic && W2[o.K.role] || 0);
+    const T = a.fight, r = T.r, H = T.hands, P = H?.pad, A = { actor: a, f: T, role: T.role, cls: this.clsOf(a), wild: !!r.wild, boss: !!r.vast, radius: a.radius || 0.5, nose: this.nose(a), phase: 'wind', t: 0, at: 0, rt: 0, k: 1, rate: 1, charge: 0, far: 1, hits: new Set(), locked: false, ...o }; A.dir = new THREE.Vector3(Math.sin(a.yaw), 0, Math.cos(a.yaw)); T.act = A; T.guard = false; if (o.dir) { A.dir.copy(o.dir).setY(0).normalize(); A.fixed = true; } const W2 = T.m.power; if (W2) A.k *= 1 + (W2.all || 0) + (W2[o.basic ? 'basic' : o.finisher ? 'finisher' : o.move.id === 'held' ? 'held' : o.move.kind] || 0) + (!o.basic && W2[o.K.role] || 0);
     const y0 = a.yaw, air = this.bodyFree(a) < 2; if (H) { if (A.move.kind === 'dash' && P.moving && (!(A.move.power > 0) || !A.target)) { A.dir.set(P.x, 0, P.z).normalize(); A.fixed = true; face(a, Math.atan2(P.x, P.z)); } else if (A.target) this.faceTarget(A); else { face(a, P.moving && T.role !== 'human' && A.basic ? Math.atan2(P.x, P.z) : P.aim); A.dir.set(Math.sin(a.yaw), 0, Math.cos(a.yaw)); } } else a.stop?.();
     if (air) { face(a, y0); A.fixed = true; } // under the glider the blade is aimed, the body keeps flying where it flies
     A.lockAt = A.w * (A.wild ? Math.min(A.K.lock ?? 0.5, 0.36) : A.K.lock ?? 0.8); this.play(a, o.step?.anim || A.K.anim, { time: (A.w + A.act + A.rec) / A.rate, wind: A.w / A.rate, move: A.move, step: T.combo }); if (r.wild) this.sound('windup', a, 0.6); else if (A.basic) this.sound('swing', a, 0.7); A.K.begin?.(this, A); this.windLook(A); return A;
   }
+  /** Into the hit: close enough to touch, never into the other body. */
+  lunge(A) { const a = A.actor, T = A.f, go = ((A.step ? A.step.go : A.K.lunge) || 0) * A.far; A.went = true; if (!go || a.status.root) return; const u = T.push.x * A.dir.x + T.push.z * A.dir.z; if (u < 0) T.push.addScaledVector(A.dir, -u); T.push.addScaledVector(A.dir, (go < 0 ? go : clamp(Math.min(go * (A.wild ? 1.25 : 1.15), A.target ? this.gap(A) + 0.2 : 99), 0, 9)) * 6.5); }
+  /** After a hit from close by the body springs back to a clear distance. */
+  stepOut(A) { const a = A.actor, t = A.target; if (!t || !this.alive(t) || A.role === 'human' || A.held || a.status.root || !(A.basic || A.K.role === 'melee')) return; const x = a.pos.x - t.pos.x, z = a.pos.z - t.pos.z, l = Math.hypot(x, z), back = clamp(this.rest(a, t) - this.room(a, t), 0, 2.4); if (back > 0.08 && l > 0.05) { const k = back * 5.8 / l; A.f.push.x += x * k; A.f.push.z += z * k; } }
   runAction(A, dt) {
     const a = A.actor, T = A.f; dt *= A.rate * T.rage * (A.phase === 'wind' ? 1 : T.tier?.speed ?? 1); if (A.phase === 'wind') {
-      A.t += dt; if (A.t < A.lockAt || A.charge > 0) { if (!A.fixed) this.turn(A, dt * (A.wild ? (a.status.dazzle ? 0.8 : 5.5) : 16)); } else if (!A.locked) { A.locked = true; if (T.r.tell) this.warn(A); } if (A.t < A.w) return;
+      A.t += dt; if (A.t < A.lockAt || A.charge > 0) { if (!A.fixed) this.turn(A, dt * (A.wild ? (a.status.dazzle ? 0.8 : 5.5) : 16)); } else if (!A.locked) { A.locked = true; if (T.r.tell) this.warn(A); } if (A.basic && T.hands && !A.went && A.t > A.w - 0.13) this.lunge(A); if (A.t < A.w) return;
       if (A.canHold && A.holding && A.charge < 1.6) { this.gather(A, dt); return; } if (A.charge > 0) this.letGo(A);
       A.phase = 'on'; A.at = 0; A.windStop?.(); A.windStop = null; if (!A.locked && T.r.tell) this.warn(A); if (!A.wild && A.target && !A.fixed) this.faceTarget(A);
-      const go = ((A.step ? A.step.go : A.K.lunge) || 0) * A.far; if (go && !a.status.root) { const gap = A.target ? this.gap(A) - 0.5 : 99; T.push.addScaledVector(A.dir, (go < 0 ? go : clamp(Math.min(go * (A.wild ? 1.25 : 1.15), gap), 0, 9)) * 6.5); } if (A.K.leap && a === this.g.player) a.vel.y = 5;
+      if (!A.went) this.lunge(A); if (A.K.leap && a === this.g.player) a.vel.y = 5;
       this.castLook(A); A.K.fire?.(this, A); if (A.echo) this.echoes(A); if (A.twice) this.later(0.1, () => { if (!this.alive(a) || A.actor.fight.stagT > 0) return; const B = { ...A, hits: new Set(), k: A.k * 0.8, twice: false }; this.look('slash', B, { side: -(A.step?.side || 1), small: true, second: true }); B.K.fire?.(this, B); });
     }
-    if (A.phase === 'on') { A.at += dt; if (!A.dead) A.K.tick?.(this, A, dt); if (A.held) this.runHold(A, dt); if (A.at < A.act || T.act !== A) return; A.phase = 'rec'; A.rt = 0; A.K.end?.(this, A); return; }
+    if (A.phase === 'on') { A.at += dt; if (!A.dead) A.K.tick?.(this, A, dt); if (A.held) this.runHold(A, dt); if (A.at < A.act || T.act !== A) return; A.phase = 'rec'; A.rt = 0; A.K.end?.(this, A); this.stepOut(A); return; }
     A.rt += dt; if (A.rt >= A.rec) this.endAction(A);
   }
   /** The ability key stays down: the move grows while you aim it. */
@@ -271,13 +289,13 @@ export class Combat {
   // ======== moving bodies ========
   shove(a, x, z) { const p = a.pos, ox = p.x, oz = p.z, w = this.g.world; if (a.fight?.r.fixed || !Number.isFinite(x + z)) return 0; p.x += x; p.z += z; w.collide?.(p, a.radius || 0.5); const h = w.heightAt(p.x, p.z), h0 = w.heightAt(ox, oz); if (h - h0 > Math.max(0.35, Math.hypot(x, z) * 2.2) && p.y < h - 0.6) { p.x = ox; p.z = oz; } const B = this.arena; if (B && a !== this.boss?.creature && a.fight && !a.fight.r.flat) { const d = Math.hypot(p.x - B.pos.x, p.z - B.pos.z), m = B.radius - (a.radius || 0.5); if (d > m) { p.x = B.pos.x + (p.x - B.pos.x) * m / d; p.z = B.pos.z + (p.z - B.pos.z) * m / d; } } if (a === this.g.player.body) { this.g.player.pos.x = p.x; this.g.player.pos.z = p.z; } return Math.hypot(p.x - ox, p.z - oz); }
   /** Moves an actor along a direction, stops in front of `target`, tells whether something solid was in the way. */
-  drive(a, dir, dist, target) { if (dist <= 0) return false; if (target) { const gap = flat(a.pos, target.pos) - (a.radius || 0.5) - (target.radius || 0.5) - 0.2; if (gap < dist) dist = Math.max(0, gap); } if (dist < 1e-4) return false; const m = this.shove(a, dir.x * dist, dir.z * dist); return m < dist * 0.45; }
+  drive(a, dir, dist, target) { if (dist <= 0) return false; if (target) { const gap = this.room(a, target) - 0.2; if (gap < dist) dist = Math.max(0, gap); } if (dist < 1e-4) return false; const m = this.shove(a, dir.x * dist, dir.z * dist); return m < dist * 0.45; }
 
   // ======== hit shapes ========
-  arc(A, o) { const a = A.actor, y = Math.atan2(A.dir.x, A.dir.z), r = o.r * (A.big ? 1.25 : 1) * (1 + (A.f?.m.wide || 0)); for (const b of this.foes(a, r + 6, [])) { const d = flat(a.pos, b.pos), br = b.radius || 0.5; if (d - br > r || !this.level(a, b)) continue; if (d > br + 0.3 && Math.abs(angDiff(y, Math.atan2(b.pos.x - a.pos.x, b.pos.z - a.pos.z))) > o.half + Math.asin(clamp(br / d))) continue; this.strike(A, b, o); } }
+  arc(A, o) { const a = A.actor, y = Math.atan2(A.dir.x, A.dir.z), r = o.r * (A.big ? 1.25 : 1) * (1 + (A.f?.m.wide || 0)); for (const b of this.foes(a, r + 6, [])) { const d = flat(a.pos, b.pos), br = b.radius || 0.5; if (d - this.ext(b, b.pos.x - a.pos.x, b.pos.z - a.pos.z) - (A.nose || 0) > r || !this.level(a, b)) continue; if (d > br + 0.3 && Math.abs(angDiff(y, Math.atan2(b.pos.x - a.pos.x, b.pos.z - a.pos.z))) > o.half + Math.asin(clamp(br / d))) continue; this.strike(A, b, o); } }
   circle(A, p, r, o) { r *= 1 + (A.f?.m.wide || 0); for (const b of this.foes(A.actor, 400, [])) { if (Math.hypot(b.pos.x - p.x, b.pos.z - p.z) - (b.radius || 0.5) * 0.8 > r) continue; if (Math.abs(b.pos.y - p.y) > (o.tall || 2.2) + (b.height || 1.6)) continue; if (o.ground && this.hop(b)) continue; this.strike(A, b, { ...o, at: p }); } }
   line(A, len, w, o) { const a = A.actor; if (A.big) w *= 1.5; for (const b of this.foes(a, len + 4, [])) { const dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, f = dx * A.dir.x + dz * A.dir.z, s = Math.abs(dx * A.dir.z - dz * A.dir.x); if (f < -0.3 || f > len + (b.radius || 0.5) || s > w + (b.radius || 0.5) * 0.85) continue; this.strike(A, b, o); } }
-  touch(A, r, o) { const a = A.actor; for (const b of this.foes(a, r + 4, [])) if (flat(a.pos, b.pos) < r + (b.radius || 0.5) && this.level(a, b)) this.strike(A, b, o); }
+  touch(A, r, o) { const a = A.actor; for (const b of this.foes(a, r + 6, [])) { const x = b.pos.x - a.pos.x, z = b.pos.z - a.pos.z, d = Math.hypot(x, z) || 1; if (d < r + (b.radius || 0.5) + (A.nose || 0) * Math.max(0, (x * A.dir.x + z * A.dir.z) / d) && this.level(a, b)) this.strike(A, b, o); } }
   level(a, b) { const d = b.pos.y - a.pos.y; return d < (a.height || 1.6) + 2.4 && d > -(b.height || 1.6) - 1.8; }
   hop(b) { return !!b.fight?.r.hop && b.pos.y - this.g.world.groundAt(b.pos.x, b.pos.y, b.pos.z) > 0.85; } // jumping over ground attacks is a trick of people and duellists
   strike(A, b, o) { if (!(o.power > 0) || A.hits.has(b)) return 0; /* power 0 = a move that is not meant to hurt */ A.hits.add(b); const K = A.K, s = A.step; return this.hit(A.actor, b, { power: o.power * (A.k || 1) * (A.finisher ? 1.15 : 1), cls: A.cls, kind: A.move.kind, stag: (s ? s.stag : K.stag) * (o.tick ? 0.6 : 1) * (A.charge >= 1 ? 1.35 : 1), kb: o.kb ?? (s ? s.kb : K.kb), heavy: s ? !!s.heavy : !!K.heavy || !!A.finisher || A.charge >= 1, hard: !!K.hard, tick: o.tick, beam: o.beam, at: o.at, basic: A.basic, finisher: A.finisher, name: A.move.name }); }
@@ -335,4 +353,4 @@ export { SWAP };
 const BLADE = { quiet: true, anim: 'slash', lock: 1, stag: 5, kb: 2, wind: 0.12, act: 0.05, rec: 0.2, fire(C, A) { const s = A.step, sides = s.pair ? [-1, 1] : [s.side]; for (const k of sides) C.shoot(A, { power: s.p, speed: 34, r: 0.55, home: 6.5, size: 0.8, look: 'blade', spread: -k * 0.42, stag: s.stag, kb: s.kb, light: true, heavy: !!s.heavy && k > 0 }); C.sound('blade', A.actor); } };
 const GREAT = { quiet: true, anim: 'throw', lock: 1, stag: 30, kb: 9, wind: 0.1, act: 0.06, rec: 0.36, heavy: false, fire(C, A) { const k = A.charge >= 1 ? 1 : 0.55; C.shoot(A, { power: A.move.power * k / (k === 1 ? 1.6 : 1), speed: 30, r: 0.9, home: 4, size: 1.2 + k, look: 'ring', pierce: k === 1 ? 2 : 0, stag: 30 * k, kb: 9 * k, heavy: true }); C.shake(0.15, 0.15); } };
 // ======== one step of a creature's basic combo ========
-const CLAW = { anim: 'slash', lock: 1, stag: 6, kb: 3, wind: 0.15, act: 0.08, rec: 0.2, fire(C, A) { const s = A.step, k = clamp((C.data(A.actor)?.moves?.[0]?.power ?? 14) / 14, 0.75, 1.4); if (s.shot) { C.shoot(A, { power: s.p * k, speed: 28, r: 0.5, home: 4, size: 0.6, look: 'orb', light: true, heavy: false }); return; } if (s.ring) C.circle(A, s.go > 0 || s.len > 1.5 ? C.ahead(A, A.radius + 0.9) : A.actor.pos, s.ring + A.radius * 0.6, { power: s.p * k, kb: s.kb, tall: 3 }); else C.arc(A, { r: s.len + A.radius, half: s.ang, power: s.p * k, kb: s.kb }); if (s.heavy) C.sound('swing_heavy', A.actor, 0.8); const w = A.f.m.wave; if (w && A.last) C.later(0.12, () => { if (C.alive(A.actor)) C.blast(A.actor, A.actor, w.radius + A.radius, w.power, A.cls); }); } };
+const CLAW = { anim: 'slash', lock: 1, stag: 6, kb: 3, wind: 0.15, act: 0.08, rec: 0.2, fire(C, A) { const s = A.step, k = clamp((C.data(A.actor)?.moves?.[0]?.power ?? 14) / 14, 0.75, 1.4); if (s.shot) { C.shoot(A, { power: s.p * k, speed: 28, r: 0.5, home: 4, size: 0.6, look: 'orb', light: true, heavy: false }); return; } if (s.ring) C.circle(A, s.go > 0 || s.len > 1.5 ? C.ahead(A, A.radius + 0.9 + (A.nose || 0) * 0.8) : A.actor.pos, s.ring + A.radius * 0.6, { power: s.p * k, kb: s.kb, tall: 3 }); else C.arc(A, { r: s.len + A.radius, half: s.ang, power: s.p * k, kb: s.kb }); if (s.heavy) C.sound('swing_heavy', A.actor, 0.8); const w = A.f.m.wave; if (w && A.last) C.later(0.12, () => { if (C.alive(A.actor)) C.blast(A.actor, A.actor, w.radius + A.radius, w.power, A.cls); }); } };

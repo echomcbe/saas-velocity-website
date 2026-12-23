@@ -1,12 +1,12 @@
 """FIRE 5. SALABRASA, the Hearth Guest.
 ONE IDEA: it is a fireplace that walks. Belly and throat are clear as dark honey and a fire burns behind them; wherever it lies down, somebody gets warm.
-Its story in its body: it still carries the log it crawled out of. The log floats in the ring of its tail and has not burned down in all those winters.
-Impossible body: you look through the skin of the belly into a hearth. The back is split by a river of lava that runs down into the coil of the tail and burns there, a ring of fire with the log in the middle.
+Its story in its body: the winter fire it kept alive while a family slept has never gone out. It carries it on in the ring of its tail, a small sun, and is still looking for the house it belongs to.
+Impossible body: you look through the skin of the belly into a hearth. The back is split by a river of lava that runs down into the coil of the tail and burns there, a ring of fire round a small sun.
 Animal family: fire salamander and axolotl: low glossy body, broad smiling head, feathered gills, soft round toes, lemon spots.
 FACE: a guest who is glad that somebody is home. Wide smile with light behind it, big round eyes with a small hearth in each.
 HIS RING: the coil of the tail with the lava inside it. MOTIF: the ring that keeps a fire. Big: coil. Medium: spots that rise like small suns. Small: iris.
 COLOUR: midnight blue, honey amber, lava orange, lemon.
-Power: the row of lemon spots, they light up from tail to nose and lift off the skin as small suns, each one bigger than the last, while the river on its back stands up in flames, Spot by Spot."""
+Power: the sun in the ring of its tail; from there the lemon spots light up one by one and fly in an arch over the back, each one bigger than the last, while the river on its back stands up in flames, Spot by Spot."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
 from PIL import Image
@@ -23,7 +23,7 @@ class Newt(Beast):
         wn_ = np.maximum(smooth(.165, .14, np.hypot((x + .27) / 1.12, y - .29)), .6 * smooth(.075, .05, np.hypot(x - .27, y + .24))); c = mix(c, V(1, 1, 1), wn_); e_ = mix(e_, V(.95, .95, .92), wn_); f8 = lambda z: Image.fromarray((srgb(z.clip(0, 1)) * 255 + .5).astype(np.uint8)); n = len(r); M_ = V(-1, 1, 1); bn = [z[0] for z in s.b.bones]; w = np.zeros((2 * n, len(bn)), np.float32); w[:, bn.index('head')] = 1
         return dict(name='eye', v=np.vstack([r * ER_ + EC, (r * ER_ + EC) * M_]), n=np.vstack([r, r * M_]), uv=np.vstack([uv, uv]), f=np.vstack([g, g[:, ::-1] + n]), w=w, color=Image.merge('RGBA', (*f8(c).split(), Image.new('L', (S, S), 255))), emit=f8(e_), rough=.05)
 K = Newt('fire_05'); b = K.b; B = b.bone; PAINT = {}; K.shade = (.46, .50, .74)
-for n in ('flame', 'gill', 'sun', 'ray', 'log', 'scorch'): K.pal(n, ['#2a2627']); K.pals[n]['fn'] = n
+for n in ('flame', 'gill', 'sun', 'ray', 'core', 'scorch'): K.pal(n, ['#2a2627']); K.pals[n]['fn'] = n
 # ================= body: low and long, chest and head lifted, the tail stands up behind it in one great ring
 H = K.H = .68; HC = K.hc = V(0, .83, 1.02); h = K.h; CC = V(0, .885, -1.50); RC = lambda f: .620 - .285 * smooth(200, 470, f) * 1.0 - .05 * smooth(420, 480, f)      # middle and radius of the coil, f in degrees from the ground up behind the back
 coil = lambda f: CC + V(0, -np.cos(np.radians(f)), -np.sin(np.radians(f))) * RC(f)
@@ -50,7 +50,7 @@ b.ell('head', EC - ED * .010, V(1.15, 1.12, 1.08) * ER_, .060); b.cut('head', at
 LIDU = catmull([at_(-1.16, -.10, .30), at_(-.80, .50, .72), at_(.0, .80, .82), at_(.82, .46, .70), at_(1.16, -.16, .26)], 27); LIDD = catmull([at_(-1.16, -.10, .30), at_(-.70, -.64, .74), at_(.05, -.82, .74), at_(.76, -.66, .66), at_(1.16, -.16, .26)], 27)
 for i in range(26): r9 = lambda k: .0100 * (.55 + .45 * np.sin(PI * k / 26)); b.cap('head', LIDU[i], LIDU[i + 1], r9(i), r9(i + 1), .018); b.cap('head', LIDD[i], LIDD[i + 1], .72 * r9(i), .72 * r9(i + 1), .010)
 LX = [0, .06, .12, .18, .23, .270, .36]; LY = [-.074, -.078, -.081, -.074, -.054, -.022, .03]; lipy = lambda x: PchipInterpolator(LX, LY)(np.clip(np.abs(x), 0, .36))
-for x_ in np.linspace(0, .262, 26): b.cut('jaw' if x_ < .2 else 'head', h(x_, float(lipy(x_)), .40 - 2.3 * x_ ** 2), V(.013, .0070 * (1 - .45 * (x_ / .27) ** 2), .20) * H, .010 * H, rot(0, 0, np.degrees(np.arctan2(float(lipy(x_ + .01) - lipy(max(0, x_ - .01))), .02 if x_ > .01 else .02))))
+for x_ in np.linspace(0, .256, 44): b.cut('jaw', h(x_, float(lipy(x_)), .40 - 2.6 * x_ ** 2), V(.012, .0066 * (1 - .75 * (x_ / .262) ** 4), .17) * H, .009 * H, rot(0, 0, np.degrees(np.arctan2(float(lipy(x_ + .01) - lipy(max(0, x_ - .01))), .02 if x_ > .01 else .02))))
 b.cut('head', h(*K.nos[0]), V(.011, .008, .015) * H, .005); K.my = lambda P: HC[1] + H * lipy(P[:, 0] / H); K.mz = (.02, .55)
 # the centre line of the whole animal from the tip of the tail to the chin, with the side that is belly
 CL = np.vstack([LINE[::-1], catmull([V(0, .355, -.30), V(0, .365, 0), V(0, .385, .30), V(0, .44, .52), V(0, .56, .72), V(0, .70, .86), V(0, .80, .95)], 40)]); CR = np.concatenate([LR[::-1], np.interp(np.linspace(0, 1, 40), [0, .3, .55, .8, 1], [.225, .240, .245, .200, .172])]); CT_ = unit3(np.gradient(CL, axis=0)); DN = np.c_[0 * CT_[:, 0], -CT_[:, 2], CT_[:, 1]]; CTREE = cKDTree(CL); CF = np.stack([np.interp(np.linspace(0, len(CL) - 1, 900), np.arange(len(CL)), CL[:, k]) for k in range(3)], 1); FJ = np.linspace(0, len(CL) - 1, 900); FTREE = cKDTree(CF); CS = np.r_[0, np.cumsum(np.linalg.norm(np.diff(CL, axis=0), axis=1))]; NT_ = LN
@@ -66,29 +66,26 @@ def tongue(p, d, L_, w, bone, side=(0, 0, 1), sway=.18, mirror=False, pal='flame
 i = 16; k9 = 0
 while i < len(CL) - 5:
     w = CR[i]; inn = i < LN - 14; d = -DN[i] * 1. - CT_[i] * (.75 if not inn else .55); L_ = (.95 * w + .045) * (1.0 + .45 * np.sin(k9 * 2.1)) * (.85 if i > LN + 28 else 1.); tongue(CL[i] - DN[i] * w * .86 + V(.018 * (-1) ** k9 * (w > .1), 0, 0), d, L_ * (1.2 if inn else 1.25), .30 * w + .012, bone_at(i), CT_[i], .20 * (-1) ** k9 + .08, flat=.55); k9 += 1; i += 2 if w > .1 else 3
-# ================= the log it was born from, in the middle of the ring, and the fire that does not eat it
-def log_(c_, L_, r, bone, m=20):
-    prof = [(-1, .0), (-1, .55), (-1, .93), (-.965, 1.02), (-.6, 1.0), (-.2, .97), (.2, 1.01), (.6, .98), (.965, 1.03), (1, .93), (1, .55), (1, .0)]; a = np.arange(m) / m * 2 * PI; v, tx = [], []
-    for u, q in prof: wv = 1 + .05 * np.cos(a * 5 + 1) + .03 * np.cos(a * 9); v.append(np.stack([np.full(m, u * L_), np.cos(a) * q * r * wv, np.sin(a) * q * r * wv], 1)); tx.append(np.c_[np.full(m, q * .95), np.full(m, 1. if abs(u) == 1 else 0.)])
-    v = np.vstack(v); tx = np.vstack(tx); f = np.array([x for i in range(len(prof) - 1) for j in range(m) for k in [(j + 1) % m] for x in ([i * m + j, (i + 1) * m + j, i * m + k], [i * m + k, (i + 1) * m + j, (i + 1) * m + k])]); fc = v[f].mean(1); g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = np.where(((g * fc * V(.2, 1, 1)).sum(1) > 0)[:, None], f, f[:, ::-1]); K.parts.append(((v + c_, f, np.c_[tx[:, 0] + 2 * K.T('log'), tx[:, 1]]), 8, bone, False))
-LC = CC + V(0, -.02, .0); B('orbL', 'tail4', LC); log_(LC, .165, .082, 'orbL'); B('veilF', 'tail4', LC)
+# ================= the sun in the middle of the ring, and the fire round it
+LC = CC + V(0, -.02, .0); B('orbL', 'tail4', LC); B('veilF', 'tail4', LC)
 for a, L_, w, lean in ((-.9, .34, .050, -.5), (-.35, .56, .066, -.18), (.15, .74, .078, .05), (.6, .50, .060, .28), (1.0, .32, .046, .55)): tongue(LC + V(0, .05, a * .07), V(0, 1, -lean * .8), L_, w, 'veilF', (0, 0, 1), .16 * (1 if a > 0 else -1), flat=.8, n=14, seg=9)
 for x0, z0, L_, w, sg in ((.10, -.14, .96, .046, 1), (.12, .13, .74, .040, -1)):      # flames that climb out past the ring on both sides
     for m_ in (-1, 1): p = LC + V(x0 * m_ * .8, .06, z0 * .6); K.hard2([p, p + V(.10 * m_, .22 * L_, .05 * sg), p + V(.15 * m_, .50 * L_, -.03 * sg), p + V(.09 * m_, .78 * L_, -.10 * sg), p + V(.12 * m_, L_, -.02 * sg)], np.array([.35, 1., .80, .42, .02]) * w, 'flame', 'veilF', False, flat=.6, n=15, seg=8, up=(0, 0, 1))
 # ================= gills: three burning feathers on each side of the head
 for k9, (p0, d0, L_, up_) in enumerate((((.255, .100, -.190), (.62, .80, -.42), .78, .16), ((.285, .020, -.170), (1.0, .34, -.40), .72, .20), ((.265, -.070, -.130), (.95, -.18, -.42), .52, .20))):
     bn = f'gill{k9}'; K.pair(bn, 'head', h(*p0)); d0 = unit(V(*d0)); P = [V(*p0) - d0 * .05, V(*p0) + d0 * L_ * .33 + V(0, .00, -.02), V(*p0) + d0 * L_ * .68 + V(0, up_ * .40, -.07), V(*p0) + d0 * L_ + V(-.02, up_ * 1.25, -.14)]; Q = catmull([h(*q) for q in P], 26); K.hard2([h(*q) for q in P], np.array([.046, .030, .020, .004]) * H, 'gill', bn + 'R', True, n=16, seg=9); T = unit3(np.gradient(Q, axis=0)); nn = unit(np.cross(T[12], V(0, .2, 1.)))
-    for j in range(2, 26, 3):
-        u = j / 25; l9 = H * .390 * (np.sin(PI * min(1, .22 + .80 * u)) ** .8) * (L_ / .75) * RG.uniform(.72, 1.18)
-        for sg in (-1, 1): s9 = np.cross(T[j], unit(np.cross(T[j], V(.25, 0, 1.)))); s9 = unit(np.cross(V(0, 0, 1.), T[j]) + V(0, 0, 0)); d = unit(T[j] * 1.15 + s9 * sg * .85 + V(0, .28, -.10 * sg)); tongue(Q[j], d, l9, .046 * H * (1.1 - .35 * u), bn + 'R', s9 * sg, RG.uniform(.12, .34), True, 'gill', .40, 9, 6)
+    for j in range(1, 26, 2):
+        u = j / 25; l9 = H * .46 * (.62 + .38 * np.sin(PI * min(1, .15 + .85 * u))) * (L_ / .75) * RG.uniform(.80, 1.15)
+        for sg in (-1, 1): s9 = unit(np.cross(V(0, 0, 1.), T[j])); d = unit(T[j] + s9 * sg * lerp(.62, .30, u) + V(0, .14, -.08 * sg)); tongue(Q[j] - T[j] * .02, d, l9, .044 * H * (1.15 - .45 * u), bn + 'R', s9 * sg, RG.uniform(-.16, -.06), True, 'gill', .42, 10, 6)
+    tongue(Q[24], T[24] + V(0, .3, 0), H * .30, .030 * H, bn + 'R', V(0, 0, 1), .14, True, 'gill', .5, 9, 6)
 # ================= the spots: they lift off one after the other, small at the tail, a sun at the nose
 def ball(c_, r, pal, bone, n9, sq=.62, n=8, m=14):
     a, b_ = np.linspace(-PI / 2, PI / 2, n), np.arange(m) / m * 2 * PI; v = np.stack([np.outer(np.cos(a), np.cos(b_)), np.outer(np.cos(a), np.sin(b_)), np.outer(np.sin(a), np.ones(m)) * sq], 2)[1:-1].reshape(-1, 3); v = np.vstack([v, [0, 0, -sq], [0, 0, sq]]); t9 = np.clip(np.hypot(v[:, 0], v[:, 1]), 0, 1) * .99; q = n - 2; f = [x for i in range(q - 1) for j in range(m) for k in [(j + 1) % m] for x in ([i * m + j, i * m + k, (i + 1) * m + j], [i * m + k, (i + 1) * m + k, (i + 1) * m + j])] + [[q * m, (j + 1) % m, j] for j in range(m)] + [[q * m + 1, (q - 1) * m + j, (q - 1) * m + (j + 1) % m] for j in range(m)]; f = np.array(f); g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = np.where(((g * v[f].mean(1)).sum(1) > 0)[:, None], f, f[:, ::-1]); K.parts.append(((v @ align(n9).T * r + c_, f, np.c_[t9 + 2 * K.T(pal), 0 * t9]), 8, bone, False))
-SUNS = []
-def sun(p0, c_, r, bone, name): B(name, bone, c_); ball(c_, r, 'sun', name, V(.5, .35, .8), .96, 9, 14); SUNS.append(c_); d = p0 - c_; L_ = np.linalg.norm(d); o_ = unit(np.cross(d, V(0, .3, 1))); T9 = min(L_ * .62, 3.6 * r); u9 = unit(d); K.hard2([c_ + u9 * r * .30, c_ + u9 * r * .95, c_ + u9 * lerp(r, T9, .45) + o_ * T9 * .10, c_ + u9 * lerp(r, T9, .78) - o_ * T9 * .06, c_ + u9 * T9 + o_ * T9 * .03], np.array([.86, .74, .36, .14, .01]) * r, 'ray', name, False, n=13, seg=8); [ball(c_ + u9 * lerp(T9, L_, k9) + o_ * r * .25 * s9, r * z9, 'sun', name, V(0, 0, 1), .96, 5, 7) for k9, s9, z9 in ((.22, 1, .17), (.62, -1, .11))]
-for k, (i, sd, c9, r) in enumerate(((LN - 34, 1, V(.30, 1.02, -1.00), .026), (LN - 16, 1, V(.27, .92, -.76), .032), (LN - 4, 1, V(.30, .90, -.50), .038), (LN + 6, 1, V(.27, .95, -.24), .044), (LN + 14, 1, V(.31, 1.07, .02), .050), (LN + 22, 1, V(.26, 1.24, .28), .057), (LN + 29, 1, V(.22, 1.42, .55), .065))):
-    d9 = V(1, 0, 0) * np.cos(1.0) - DN[i] * np.sin(1.0); p, n9 = K.hit(CL[i], d9, CR[i] * 2.4); sun(p, c9, r, bone_at(i), f'orb{k}')
-p, n9 = K.hit(h(0, 0, .02), V(0, 1, 0), .3); FH = p; sun(p, p + V(.03, .47, .02), .080, 'head', 'orb7')
+ball(LC, .135, 'core', 'orbL', V(0, .3, 1), .98, 14, 22); SUNS = []
+def sun(p0, c_, r, bone, name): B(name, bone, c_); SUNS.append(c_); d = p0 - c_; L_ = np.linalg.norm(d); u9 = unit(d); o_ = unit(np.cross(d, V(0, .3, 1))); T9 = min(L_ * .7, 4.2 * r); s_ = np.array([-1., -.93, -.72, -.38, 0, .40, .80, 1.25, 1.8, 2.5, 3.3, T9 / r]); K.hard2([c_ + (u9 * k9 + o_ * .34 * np.sin(max(0, k9 - .6) * 1.7) * min(1, max(0, k9 - .6))) * r for k9 in s_], np.array([.03, .37, .70, .925, 1., .93, .74, .52, .33, .19, .09, .01]) * r, 'sun', name, False, n=22, seg=12); [ball(c_ + u9 * lerp(T9, L_, k9) + o_ * r * .25 * s9, r * z9, 'sun', name, V(0, 0, 1), .96, 5, 7) for k9, s9, z9 in ((.22, 1, .17), (.62, -1, .11))]
+for k, (i, r) in enumerate(((LN - 34, .030), (LN - 16, .036), (LN - 4, .042), (LN + 6, .048), (LN + 14, .055), (LN + 22, .062), (LN + 29, .070))):
+    s9 = k / 7; c9 = V(.24 + .05 * np.sin(k * 2.2), 1.30 + .30 * np.sin(PI * (.12 + .70 * s9)), lerp(-1.02, .78, s9)); d9 = V(1, 0, 0) * np.cos(1.0) - DN[i] * np.sin(1.0); p, n9 = K.hit(CL[i], d9, CR[i] * 2.4); sun(p, c9, r, bone_at(i), f'orb{k}')
+p, n9 = K.hit(h(0, 0, .02), V(0, 1, 0), .3); FH = p; sun(p, p + V(.03, .50, .06), .088, 'head', 'orb7')
 # ================= the ground answers
 B('perch', 'root', [0, 0, 0])
 def ground(c, r0, r1, rows=9, m=64): rr, a = np.meshgrid(np.linspace(0, 1, rows) ** .85, np.arange(m) / m * 2 * PI, indexing='ij'); e_ = 1 + .22 * (noise3(np.c_[np.cos(a[0]), np.sin(a[0]), 0 * a[0] + 5], 2.4, 3) - .5) * 2; v = np.stack([c[0] + rr * r0 * e_ * np.cos(a), .0065 - .010 * rr ** 6, c[2] + rr * r1 * e_ * np.sin(a)], -1).reshape(-1, 3); f = np.array([x for i in range(rows - 1) for j in range(m) for k in [(j + 1) % m] for x in ([i * m + j, i * m + k, (i + 1) * m + j], [i * m + k, (i + 1) * m + k, (i + 1) * m + j])]); g = np.cross(v[f[5, 1]] - v[f[5, 0]], v[f[5, 2]] - v[f[5, 0]]); f = f if g[1] > 0 else f[:, ::-1]; K.parts.append(((v, f, np.c_[rr.ravel() * .9995 + 2 * K.T('scorch'), a.ravel() / (2 * PI)]), 8, 'perch', False))
@@ -96,14 +93,13 @@ ground(V(0, 0, -.10), .86, 1.42)
 # ================= colours
 def p_flame(p, t, x, P, N): n = noise3(P * V(1, .5, 1), 16., 3); q = np.clip(t * 1.05 + .30 * (n - .5), 0, 1); c = ramp(['#ffcc50', '#ff9c22', '#ff6410', '#dc340a', '#8a160a'], q); return c, -.002 * n, np.full(len(t), .5), c * lerp(.62, .50, t)[:, None]
 def p_gill(p, t, x, P, N): n = noise3(P, 22., 3); q = np.clip(t * 1.0 + .22 * (n - .5), 0, 1); c = ramp(['#7a1420', '#c62a14', '#f8600f', '#ffa42a', '#ffe27a'], q); return c, -.002 * n, np.full(len(t), .45), c * lerp(.22, .62, smooth(.1, .8, t))[:, None]
-def p_sun(p, t, x, P, N): n = noise3(P, 40., 3); c = ramp(['#fffbe0', '#ffee8a', '#ffd23c', '#ffa81e'], np.clip(t ** 1.6 + .25 * (n - .5), 0, 1)); return c, 0 * t, np.full(len(t), .3), c * .80
+def p_sun(p, t, x, P, N): n = noise3(P, 30., 3); c = ramp(['#fff3a8', '#ffe45a', '#ffc42a', '#ff8a18', '#f0500e'], np.clip(t * 1.05 - .10 + .30 * (n - .5), 0, 1)); return c, 0 * t, np.full(len(t), .3), c * .80
 def p_ray(p, t, x, P, N): c = ramp(['#ffd848', '#ffb02c', '#ff7a14', '#ff9a24'], t); return c, 0 * t, np.full(len(t), .4), c * .65
-def p_log(p, t, x, P, N):
-    r = t / .95; n1, n2 = noise3(P, 30., 3) - .5, noise3(P * V(.25, 1, 1), 46., 3) - .5; rg = .5 + .5 * np.cos(r * 34 + 4 * n1); en = ramp(['#6a2408', '#e2600f', '#ffb236', '#ffe58a'], np.clip(1.05 - .75 * r + .35 * (rg - .5), 0, 1)); _, i, e_ = cracks(P * V(.5, 1, 1), .055, 4, .6); bk = ramp(['#120d10', '#2c2126', '#5a4648'], np.clip(.45 + 1.3 * n2, 0, 1)); hot = smooth(.10, .02, e_); bk = mix(bk, X_('#ff7a1c'), hot); c = mix(bk, en, x); return c, .003 * n2 * (1 - x) - .004 * hot * (1 - x) + .0015 * rg * x, np.full(len(t), .75), mix(X_('#ff6414') * (hot * .9)[:, None], en * .85, x)
+def p_core(p, t, x, P, N): _, i, e_ = cracks(P, .085, 4, .5, .04); n = noise3(P, 24., 3); v = np.clip(.15 + .85 * smooth(.02, .30, e_) * (.6 + .8 * (n - .1)), 0, 1); c = ramp(['#fff6c8', '#ffd850', '#ff9a1c', '#e8480c'], v); return c, -.004 * smooth(.12, 0, e_), np.full(len(t), .5), c * .85
 def p_scorch(p, t, x, P, N):
     l, i, e = cracks(P * V(1, 0, 1), .27, 6, .6, .05); n1, n2 = noise3(P, 7., 3) - .5, noise3(P, 40., 3) - .5; c = ramp(['#0c0c12', '#15151e', '#23232e', '#3a3a48'], np.clip(.40 + .55 * (i - .5) + .5 * n1 + .5 * n2, 0, 1)); h_ = smooth(1.02, .55, t + .35 * n1); w_ = lerp(.008, .044, h_); hot = smooth(w_, w_ * .3, e) * smooth(.02, .2, h_); ha = smooth(w_ * 4.5, w_, e) * h_; hc_ = ramp(['#8a1a06', '#ff5a10', '#ffb840'], h_); c = mix(mix(c, X_('#7a2408'), ha * .8), hc_, hot)
     be = np.exp(-(P[:, 0] / .30) ** 2 - ((P[:, 2] - .15) / .55) ** 2); c = mix(c, X_('#c8641a'), be * .55); return c, -.009 * smooth(.09, .0, e) + .004 * n2, np.full(len(t), .8), X_('#ff4a10') * (ha * .35)[:, None] + hc_ * (hot * .95)[:, None] + X_('#ff8a20') * (be * .30)[:, None]
-PAINT.update(flame=p_flame, gill=p_gill, sun=p_sun, ray=p_ray, log=p_log, scorch=p_scorch)
+PAINT.update(flame=p_flame, gill=p_gill, sun=p_sun, ray=p_ray, core=p_core, scorch=p_scorch)
 SPOT = []                                                        # places on the flank where spots sit: two loose rows from the tail to the cheek
 for k, i in enumerate(list(range(20, LN - 8, 7)) + list(range(LN - 6, len(CL) - 5, 5))): SPOT.append((i, .30 + .22 * (-1) ** k + .06 * np.sin(k * 2.3), .85 + .30 * np.cos(k * 1.7)))
 SPP = []
@@ -116,9 +112,9 @@ for x9, y9, z9, r9 in ((.105, .30, -.17, .017), (.075, .30, -.06, .012), (.085, 
 FRT, FRR = cKDTree(np.array(FRP)), np.array(FRR)
 def belly(P, N):
     """0 blue skin, 1 clear honey. The border licks up the flanks like slow flames."""
-    d, k = FTREE.query(P); q = P - CF[k]; u = FJ[k]; j = np.round(u).astype(int); r = np.interp(u, np.arange(len(CR)), CR); D_ = np.stack([np.interp(u, np.arange(len(CR)), DN[:, m]) for m in range(3)], 1); dn = (q * D_).sum(1) / r; s_ = np.interp(u, np.arange(len(CR)), CS); wv = np.abs(((s_ * 5.2 + .10 * np.sin(s_ * 9)) % 1) - .5) * 2; wv2 = np.abs(((s_ * 11.7 + .3) % 1) - .5) * 2; tn = smooth(CS[LN - 12], CS[LN - 40], s_); th = lerp(.02, .52, tn); return dn - th + .34 * wv ** 1.7 * (1 - .4 * tn) + .12 * wv2 ** 2, j, dn, s_, tn
+    d, k = FTREE.query(P); q = P - CF[k]; u = FJ[k]; j = np.round(u).astype(int); r = np.interp(u, np.arange(len(CR)), CR); D_ = np.stack([np.interp(u, np.arange(len(CR)), DN[:, m]) for m in range(3)], 1); dn = (q * D_).sum(1) / r; s_ = np.interp(u, np.arange(len(CR)), CS); wv = np.abs(((s_ * 5.2 + .10 * np.sin(s_ * 9)) % 1) - .5) * 2; wv2 = np.abs(((s_ * 11.7 + .3) % 1) - .5) * 2; tn = smooth(CS[LN - 12], CS[LN - 40], s_); th = lerp(.02, .52, tn); return dn - th - .75 * smooth(.17, .30, np.abs(P[:, 0])) + .34 * wv ** 1.7 * (1 - .4 * tn) + .12 * wv2 ** 2, j, dn, s_, tn
 def hearth(P, N):
-    q = K.hp(P); m, j, dn, s_, tn = belly(P, N); sp = smooth(.07, -.02, q[:, 2] - .03) ; lim = smooth(.345, .245, np.abs(P[:, 0])) ; legs = np.minimum(cKDTree(np.vstack([catmull([V(.27, .36, .44), V(.405, .345, .46), V(.455, .10, .60)], 20), catmull([V(.26, .33, -.46), V(.40, .33, -.40), V(.455, .10, -.52)], 20)])).query(np.c_[np.abs(P[:, 0]), P[:, 1:]])[0] / .115, 1.5); lg = smooth(.95, 1.45, legs); hd = np.where((q[:, 1] > -.16) & (q[:, 2] > -.22), 0., 1.); return smooth(-.03, .05, m) * lg * hd * lim, j, dn, s_, tn
+    q = K.hp(P); m, j, dn, s_, tn = belly(P, N); sp = smooth(.07, -.02, q[:, 2] - .03) ; lim = smooth(.345, .245, np.abs(P[:, 0])) ; legs = np.minimum(cKDTree(np.vstack([catmull([V(.27, .36, .44), V(.405, .345, .46), V(.455, .10, .60)], 20), catmull([V(.26, .33, -.46), V(.40, .33, -.40), V(.455, .10, -.52)], 20)])).query(np.c_[np.abs(P[:, 0]), P[:, 1:]])[0] / .115, 1.5); lg = smooth(.95, 1.45, legs); ny_ = noise3(P, 14., 2) - .5; hd = 1 - smooth(-.235, -.165, q[:, 1] + .05 * ny_ + .55 * np.maximum(0, -.02 - q[:, 2])) * smooth(-.46, -.30, q[:, 2]); return smooth(-.03, .05, m) * lg * hd * lim, j, dn, s_, tn
 def bars(s_, dn): return smooth(.42, .28, np.abs(((s_ * 5.6) % 1) - .5) * 2 + .10 * dn)      # the ribs stand before the fire like the bars of a grate
 def paint(P, N):
     """Midnight blue, wet and smooth. The skin gets warm along the river; the belly is honey with a fire behind it."""

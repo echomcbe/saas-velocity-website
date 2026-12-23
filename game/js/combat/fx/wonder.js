@@ -17,7 +17,8 @@ const hash = (s) => { let h = 7; for (const k of String(s)) h = (h * 31 + k.char
 
 // ---------------------------------------------------------------- the skin
 const FHEAD = /* glsl */`uniform vec4 uWM,uWZ,uWR; varying vec2 vWo;
-`, WINDOW = /* glsl */`uniform vec4 uWH,uWE; uniform vec3 uWA,uWB,uWC;
+`, WINDOW = /* glsl */`uniform vec4 uWH,uWE; uniform vec3 uWA,uWB,uWC; float wK=1.;
+#define WK wK
 float wat(float y,float x){ return atan(y,x); }
 `;
 function dress(m, u, o) {
@@ -25,12 +26,12 @@ function dress(m, u, o) {
   m.onBeforeCompile = function (s, R) {
     old?.call(m, s, R); Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 _wonder; varying vec2 vWo; uniform vec4 uWM,uWZ;').replace('#include <skinning_vertex>', `#include <skinning_vertex>\nvWo=_wonder;${o.flow ? ' if(_wonder.y>.002){ float wq=dot(transformed-uWZ.xyz,vec3(2.1,3.7,2.9))*uWZ.w; float wk=_wonder.y*_wonder.y/uWZ.w*.030*(.8+.5*uWM.y); transformed+=normalize(objectNormal)*(sin(uWM.w*2.1-wq*3.1)+.5*sin(uWM.w*3.7-wq*5.3+1.7))*wk; transformed.y+=wk*.6*sin(uWM.w*1.6-wq*2.3); }' : ''}`);
-    let f = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FHEAD + (win || o.ends ? (win ? WINDOW : 'uniform vec3 uWB,uWC; float wat(float y,float x){ return atan(y,x); }\n') + SKYLIB : '') + (win ? SKIES[o.sky] : ''));
+    let f = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FHEAD + (win || o.ends ? (win ? WINDOW : 'uniform vec3 uWB,uWC;\n#define WK 1.\nfloat wat(float y,float x){ return atan(y,x); }\n') + SKYLIB : '') + (win ? SKIES[o.sky] : ''));
     if (o.ends) f = f.replace('#include <color_fragment>', `#include <color_fragment>\n float wBurn=0.; if(vWo.x>.002){ vec3 wq=(vCr-uWZ.xyz)*uWZ.w*11.; float wa=wend(wq.x,wq.y,-wq.z,vWo.x,uWM.w*.4,${o.soft ? '0.' : '1.'}); ${o.soft ? 'float wd=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); if(wa<=wd*.96+.02) discard; wBurn=vWo.x*ss(1.,.35,wa)*.5;' : 'if(wa<.5) discard; wBurn=vWo.x*ss(1.,.2,wend(wq.x,wq.y,-wq.z,min(1.,vWo.x+.07),uWM.w*.4,1.));'} }`);
     f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n { float wl=distance(vCr,uWZ.xyz)*uWZ.w; float wv=.5+.5*cos(6.2832*(wl*1.5-uWM.x)); totalEmissiveRadiance*=uWM.z*(1.-.30*uWM.y+uWM.y*.95*wv*wv*wv); }');
     f = f.replace('vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;', `vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance; { vec3 wn3=normalize(vNormal); float wf3=1.-saturate(abs(dot(normalize(vViewPosition),wn3)));
 ${o.ends ? 'if(!gl_FrontFacing&&vWo.x>.002) outgoingLight=mix(uWB,uWC,.35+.5*vWo.x)*(.75+.35*wf3); outgoingLight+=mix(uWB,uWC,.65)*wBurn;' : ''}
-${win ? `float ww=wcover(texture2D(metalnessMap,vMetalnessMapUv).b); if(ww>.002){ vec2 wd=(-vViewPosition-uWH.xyz).xy*uWH.w+wn3.xy*.07; outgoingLight=mix(outgoingLight,wpane(wsky(wd.x,wd.y,uWE.x,uWE.y,uWE.z,uWA,uWB,uWC),texture2D(metalnessMap,vMetalnessMapUv).b,wf3*wf3,uWC)*uWE.w,ww); }` : ''}
+${win ? `float ww=wcover(texture2D(metalnessMap,vMetalnessMapUv).b); if(ww>.002){ vec2 wd=(-vViewPosition-uWH.xyz).xy*uWH.w+wn3.xy*.07; vec2 wp=fwidth(vViewPosition.xy)*uWH.w; wK=smoothstep(.0085,.0025,max(wp.x,wp.y)); vec3 wq=wsky(wd.x,wd.y,uWE.x,uWE.y,uWE.z,uWA,uWB,uWC); wq=mix(mix(uWA,uWB,.42),wq,.30+.70*wK); outgoingLight=mix(outgoingLight,wpane(wq,texture2D(metalnessMap,vMetalnessMapUv).b,wf3*wf3,uWC)*uWE.w,ww); }` : ''}
  outgoingLight+=uWR.rgb*uWR.a*wf3*wf3*wf3*(.6+.4*wn3.y); }`);
     s.fragmentShader = f;
   };
@@ -86,7 +87,7 @@ void main(){ float r=length(vP); if(r>1.) discard; int k=int(vA.w+.5); float u=v
   else if(k==7){ float n=nz(p*.2+sd+t*.02).r; a=smoothstep(1.,.2,r+n*.4)*.40; c=A*lit(); }
   else if(k==8){ for(int i=0;i<5;i++){ float f=float(i),h=h1(f*3.1+sd*17.); float an=f*2.4+h; vec2 q=p-vec2(cos(an),sin(an))*(.2+.5*h1(f*7.7+sd)); float R=(.08+.10*h)*step(t,1.+h*2.); float l=length(q); a=max(a,smoothstep(.02,.0,abs(l-R))*step(.02,R)+smoothstep(R,R*.6,l)*.15); } c=mix(A,B,.8); add=.3; }
   else if(k==9){ float s=floor(t*11.); float n=nz(p*.35+vec2(h1(s+sd),h1(s+3.))).g; a=smoothstep(.05,.0,abs(n-.55))*smoothstep(1.,.3,r)*step(.35,h1(s*1.7+sd)); c=mix(A,B,.6); add=.9; }
-  else if(k==10){ float n=nz(rot(r*2.-t*.3)*p*.2+sd).r; a=smoothstep(1.,.25,r+n*.5)*.72; c=mix(vec3(.006,.004,.016),A*.6,smoothstep(.55,.9,n)); }
+  else if(k==10){ float gr=outc(t*2.); float mo=smoothstep(.02,-.02,r-.62*gr)*smoothstep(-.02,.03,length(p-vec2(.21,.08)*gr)-.52*gr); float sh=exp(-r*r*4.5)*.26; c=mix(A*.22,mix(A,B,.8),mo); a=max(sh,mo*.80); add=mo*.30; } // a moon on the ground, only a breath of shade round it
   else if(k==12){ float n=nz(p*.22+sd).g,an=atan(p.y,p.x)+(n-.5)*2.2*(.3+r); float s=TAU/5.; float d=abs(mod(an+sd*6.,s)-s*.5)*r; float gr=outc(t*2.2); float w_=.075*(1.-r)*step(r,gr); float rim=smoothstep(w_*2.+.012,w_*1.1,d)*smoothstep(1.,.75,r),co=smoothstep(w_*.9,w_*.2,d); c=mix(A*.16*lit(),mix(A,B,.30)*1.15,co); a=max(rim*.7,co*.95)*step(.004,w_); add=co*.12; }
   else if(k==13){ float an=atan(p.y,p.x)/TAU; float n=nz(p*.2+sd).g; float sp=fract(an*3.+r*1.7+t*1.5+n*.25); float ri=smoothstep(.0,.55,sp)*smoothstep(1.,.80,sp); a=ri*smoothstep(1.,.6,r)*smoothstep(.12,.42,r)*.62; c=mix(A,B,.75)*mix(lit(),vec3(1.),.5); add=.15; }
   else if(k==14){ float n=nz(p*.20+sd).g; float R=(.62+.45*(n-.5))*outc(t*2.6); float s=smoothstep(R,R-.05,r),ri=smoothstep(.10,.0,abs(r-R+.06)); c=mix(A*.55,A,smoothstep(.0,R,r))*(lit()*.7+.4)+B*ri*.6; float hl=smoothstep(.10,.03,length(p-vec2(-.18,.20))); c+=hl; for(int i=0;i<3;i++){ float f=float(i),h=h1(f*3.1+sd*17.); float q=fract(t*(.8+h*.6)+h); vec2 o=vec2(cos(f*2.1+h*5.),sin(f*2.1+h*5.))*.34*R; float l=length(p-o),b=.13*q; c=mix(c,B,smoothstep(.03,.0,abs(l-b))*(1.-q*.5)); } a=s*.92; }
@@ -101,7 +102,7 @@ class Traces {
 // ---------------------------------------------------------------- what drifts off a creature
 const DRIFT = { // tile, life, size (share of the creature), and how it moves
   mist: { tile: [T.dust, T.puff, 5], life: [1.6, 2.8], size: [0.05, 0.09], grow: [1.8, 2.6], speed: [0.02, 0.12], up: [0.02, 0.12], turb: 0.12, erode: 0.7, alpha: 0.30, fade: 0.35, spin: [0.1, 0.4], add: 0.2, k: 0.9 },
-  smoke: { tile: [T.dust, 5, 6], life: [1.4, 2.4], size: [0.04, 0.08], grow: [2, 2.8], speed: [0.02, 0.1], up: [0.15, 0.4], turb: 0.15, erode: 0.8, alpha: 0.42, fade: 0.3, spin: [0.1, 0.5], add: 0, k: 0.35 },
+  smoke: { tile: [T.dust, 5, 6], life: [1.2, 2], size: [0.025, 0.05], grow: [1.5, 2], speed: [0.02, 0.08], up: [0.1, 0.3], turb: 0.15, erode: 0.9, alpha: 0.26, fade: 0.3, spin: [0.1, 0.5], add: 0, k: 0.35 },
   snow: { tile: T.flake, life: [1.6, 3], size: [0.010, 0.022], speed: [0.03, 0.15], up: [-0.3, -0.1], turb: 0.3, spin: [0.4, 1.6], add: 0.4, fade: 0.25, k: 1.2 },
   embers: { tile: [T.spark, T.glow], life: [0.9, 1.9], size: [0.007, 0.014], grow: 0.4, speed: [0.05, 0.25], up: [0.3, 0.9], turb: 0.4, add: 1, stretch: 0.06, fade: 0.1, k: 2 },
   sparks: { tile: [T.zig, T.spark, T.zig + 1], life: [0.14, 0.32], size: [0.018, 0.045], speed: [0.1, 0.8], add: 0.95, fade: 0.02, k: 2 },

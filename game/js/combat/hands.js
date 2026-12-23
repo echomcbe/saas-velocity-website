@@ -20,7 +20,7 @@ export class LocalPad extends Pad {
     const C = this.C, g = C.g, I = g.input, p = g.player, m = I.move; this.on = C.canAct(); this.tap.length = 0; this.target = p.lockTarget || null; if (!this.on) return;
     const tool = g.survival?.tool, free = !tool || tool === 'gauntlet' || p.mode === 'creature'; // with a bow or a rod in the hand the attack keys belong to the tool
     for (const n of HOLDS) this.hold[n] = I.is(n) && (free || (n !== 'attack' && n !== 'guard')); for (const n of TAPS) if (I.hit(n) && (free || n !== 'attack')) this.tap.push(n);
-    this.aim = Math.atan2(p.aim.x, p.aim.z); this.pitch = Math.asin(clamp(p.aim.y, -1, 1)); const s = Math.sin(this.aim), c = Math.cos(this.aim); this.x = s * m.y - c * m.x; this.z = c * m.y + s * m.x; this.hasPoint = false;
+    this.aim = Math.atan2(p.aim.x, p.aim.z) - (p.cam?.over || 0); /* over the shoulder the view stands aside, forward stays forward */ this.pitch = Math.asin(clamp(p.aim.y, -1, 1)); const s = Math.sin(this.aim), c = Math.cos(this.aim); this.x = s * m.y - c * m.x; this.z = c * m.y + s * m.x; this.hasPoint = false;
   }
   /** The place on the ground in the middle of the view, for moves that land somewhere. */
   ground(a, range, out) { const g = this.C.g, o = g.camera.position, d = g.player.aim; for (let t = 4; t < 90; t += t < 20 ? 0.8 : 1.6) { const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t, h = g.world.groundAt(x, y + 1, z); if (y <= h + 0.1) { out.set(x, h, z); return this.fit(a, range, out); } } return this.fit(a, range, out.set(a.pos.x + Math.sin(this.aim) * range, a.pos.y, a.pos.z + Math.cos(this.aim) * range)); }

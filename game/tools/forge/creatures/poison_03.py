@@ -1,11 +1,11 @@
 """POISON 3. ORCHIDART, a being of flower glass that chose the shape of a dart frog. One idea: a very small father who became the vase for his nine children's flowers.
 Real life behind it: dart frogs carry their tadpoles on the back, one by one, up to flowers that hold rain; their skin is one of the strongest poisons there is, so they sit out in the open by day.
 The magic, in the body itself: it is a flower first. Five petals grow out of the rump, close round the body and open under the throat, and what they hold is no seed but a vase of clear blue flower glass with glowing nectar
-turning slowly inside. Vines climb its arms and legs. From the nape rise nine living vines, thin as threads, and each carries an orchid bell with one drop of rain, and in each drop a small light swims.
+turning slowly inside. Vines climb its arms and legs. From its brows grow living vines like antlers, thick at the root, and at the end of each branch hangs an orchid bell with one drop of rain, and in each drop a small light swims.
 Eight children he can count. The ninth hangs just above his own forehead, where he never looks: it is the only golden one.
 Orchid petals grow out of brow, shoulders, back and ankles and run together into one long cape. The toes are drops of light. Pupils like orchids; pale honey guides on the face, which in real flowers lead the way in. Here they lead to the mouth.
 Its ring: nine hanging drops in a circle. Motif: the drop. Colour 60 cobalt to clear aqua, 30 orchid pink, 10 vine green; there is only one gold.
-Power: the nine orchids, a cascade of glowing nectar that runs from flower to flower and is poured out in thick strands, Orchid Rain (and Nine Little Darts, the drops that hang in the air)."""
+Power: the nine orchids, lanterns on antlers of living vine, out of which glowing drops fall in a loose rain and ring on the ground, Orchid Rain (and Nine Little Darts)."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import kit, hero, forge, struct
 from PIL import Image
@@ -37,7 +37,7 @@ for z0, y1, r in ((.030, .335, .0175), (-.035, .285, .0215), (-.100, .325, .0165
 e('head', (0, .050, -.01), (.420, .262, .390), .09); b.slab('head', h(0, .016, .10), h(0, -.030, .318), .315 * H, .188 * H, V(0, 1, .32), .62, .07); e('jaw', (0, -.118, .075), (.365, .112, .330), .05); b.slab('jaw', h(0, -.112, .10), h(0, -.098, .285), .275 * H, .195 * H, V(0, 1, 0), .40, .05)
 EC = V(.292, .200, .105); e('head', tuple(EC), (.192, .192, .192), .05); c('head', (.180, .130, .30), (.070, .045, .420), .055, .034, .06)
 e('jaw', (0, -.205, .135), (.250, .090, .225), .07)  # the pouch of the throat
-K.mouth(-.118, .02, .52, .0068, .60, 2., bow=-.190)
+K.mouth(-.120, .02, .52, .0068, .49, 2., bow=-.150)
 EYES['orchid'] = [(-1.08, -.16), (-.84, .06), (-.38, .27), (.12, .42), (.58, .48), (.95, .32), (1.05, -.02), (.84, -.46), (.28, -.72), (-.34, -.72), (-.84, -.48)]
 K.look('orchid', at=(.336, .200, .180), look=(.72, .10, .68), size=.186, top='#7a1fa8', low='#ffd76a', glow=.2, slit=.5, tall=.5, tilt=-9, lid=0, iris=(-.20, -.14, .88), pupil='#170a2c', lash='#1a1048')
 _d = K.dec[-1]; _D = K.b.arrays(); ECW, ERW = h(*EC), .192 * H; _S = _d['shape']; _i = int(np.argmax(_S[:, 0])) + 1  # lids: two soft folds above, a thin seam below; the lid hangs clearly over the eye
@@ -57,9 +57,13 @@ m = lerp(L_[0], L_[1], .46) + V(.004, .012, -.006); b.cap('baR', L_[0], m, .086,
 for an, l in ((-24, .100), (2, .142), (24, .176), (46, .158), (74, .118)): digit('bdR', L_[3] + V(np.sin(rad(an)) * .022, -.010, np.cos(rad(an)) * .024), (np.sin(rad(an)), 0, np.cos(rad(an))), l, .0118, .0285, .020)
 K.freeze(); ARR = b.arrays()
 # ============================================================ bones of everything that floats or flows
-RC, RR, RT = V(0, 1.115, -.045), .520, np.tan(rad(15)); NV = 9; S0 = push([(0, .80, -.045)], [(0, 1, 0)], ARR)[0][0]
-VE = [RC + V(np.sin(i * TAU / NV) * RR, -np.cos(i * TAU / NV) * RR * RT, np.cos(i * TAU / NV) * RR) for i in range(NV)]
-for i in range(NV): B(f'vine{i}', 'chest', S0); B(f'orb{i}', f'vine{i}', VE[i])
+NV = 9; RT_ = [push([V(x, .97, z)], [(0, 1, 0)], ARR)[0][0] for x, z in ((.0, .085), (.128, .150))]; MR = lambda q, k=1., dy=0.: V(-q[0] * k, q[1] + dy, q[2])
+BEAM = [RT_[1] - V(0, .030, 0), RT_[1] + V(.012, .035, -.010), V(.200, .985, .100), V(.290, 1.085, .055), V(.410, 1.155, .030), V(.535, 1.160, .040), V(.635, 1.110, .075)]  # the right antler; the left one is its brother, not its mirror
+TWIG = {0: [RT_[0] - V(0, .025, 0), V(.012, .930, .020), V(-.030, 1.090, -.035), V(-.018, 1.265, .030), V(.022, 1.345, .150), V(.034, 1.315, .255)],
+        1: [V(.215, 1.005, .094), V(.232, 1.105, .175), V(.275, 1.160, .280), V(.330, 1.135, .375)], 2: BEAM, 3: [V(.420, 1.157, .031), V(.462, 1.240, -.085), V(.530, 1.270, -.210), V(.600, 1.225, -.305)], 4: [V(.300, 1.092, .052), V(.302, 1.230, .020), V(.345, 1.350, .035), V(.425, 1.375, .080)]}
+for a_, z_, dy, k in ((8, 1, .020, 1.05), (7, 2, .045, .98), (6, 3, -.010, .94), (5, 4, -.035, 1.02)): TWIG[a_] = [MR(q, lerp(1., k, smooth(.90, 1.1, q[1])), dy * smooth(.88, 1.1, q[1])) for q in TWIG[z_]]
+TWIG = {i: catmull(q, 60) for i, q in TWIG.items()}; VE = [TWIG[i][-1] + unit(TWIG[i][-1] - TWIG[i][-4]) * .020 - V(0, .050, 0) for i in range(NV)]
+for i in range(NV): B(f'vine{i}', 'head', TWIG[i][18 if i in (0, 2, 7) else 0]); B(f'orb{i}', f'vine{i}', VE[i])
 CP = {'veil': [(0, .535, -.030), (0, .630, -.200), (0, .545, -.450), (0, .310, -.720), (0, .120, -.980), (0, .100, -1.200), (0, .235, -1.390)],
       'cov': [(.055, .530, -.020), (.170, .605, -.160), (.275, .500, -.400), (.350, .270, -.640), (.440, .100, -.850), (.560, .085, -1.020), (.660, .190, -1.140)],
       'el': [(.095, .520, .020), (.235, .580, -.060), (.385, .500, -.200), (.505, .355, -.360), (.600, .290, -.520), (.680, .330, -.660)]}
@@ -120,21 +124,25 @@ def climber(J, turns, ph, r0, leaves, n=70):
         for k, (tl, L_) in enumerate(leaves):
             j = int(tl * (n - 1)); q, d_, o_ = P[j] * M_, unit(T[j] * .5 * (-1) ** k + N_[j] * .9 + V(0, .5, 0)) * M_, N_[j] * M_; petal([q, q + d_ * L_ * .45 + o_ * L_ * .10, q + d_ * L_ * .8 + V(0, .10, 0) * L_, q + d_ * L_ + V(0, -.12, 0) * L_], L_ * .30, o_ * .6 + V(0, .8, 0), 'leaf', ByPlace(ARR), .25, .03, 1., (.62, .75, .22), 7, 10)
 climber(A_, 1.6, .4, .0074, ((.40, .092), (.60, .074), (.78, .056))); climber(L_[:3], 1.9, 2.2, .0078, ((.36, .100), (.56, .084), (.76, .062)))
-# ------------------------------------------------------------ nine vines, nine bells, nine drops of rain
-DROPS, LIPS = [], []; RNG = np.random.default_rng(3)
+# ------------------------------------------------------------ antlers of living vine, nine bells, nine drops of rain
+RAIN_ = {0: 0, 1: 1, 2: 9, 3: 7, 4: 6, 5: 7, 6: 6, 7: 10, 8: 5}; DROPS, LIPS = [], []; RNG = np.random.default_rng(3)
 for i in range(NV):
-    az = i * TAU / NV; o = V(np.sin(az), 0, np.cos(az)); E_ = VE[i]; hgt = E_[1] - S0[1]; s0 = S0; sw = V(np.cos(az), 0, -np.sin(az)) * .05
-    t = np.linspace(0, 1, 44); fi = az - rad(62) * (1 - t) ** 1.25 - rad(230) * np.clip(1 - t / .42, 0, 1) ** 1.3; ro_ = .017 + (RR - .017) * np.clip((t - .10) / .90, 0, 1) ** 1.25; yy = S0[1] - .02 + (hgt + .032) * (1 - (1 - t) ** 2.3) + .085 * np.sin(PI * t ** 1.5); P = np.c_[RC[0] + np.sin(fi) * ro_, yy, S0[2] * (1 - t) + RC[2] * t + np.cos(fi) * ro_]
-    tube(P, np.interp(t, [0, .3, .9, 1], [.0112, .0072, .0048, .0080]), 'vine', 0, 1, lambda t, i=i: [('chest', np.clip(1 - t / .14, 0, 1)), (f'vine{i}', np.clip(t / .14, 0, 1) * np.clip((1 - t) / .2, 0, 1)), (f'orb{i}', np.clip(1 - (1 - t) / .2, 0, 1))])
-    for t0, sg in ((.46, 1), (.66, -1)):  # a tendril that curls like a watch spring
-        j = int(t0 * 43); q = P[j]; ax = unit(P[min(j + 2, 43)] - P[j]); s_ = unit(np.cross(ax, V(0, 1, 0))) * sg; th = np.linspace(0, 1, 20); R_ = .034 * (1 - .82 * th) + .002; cen = q + s_ * .036; tube(cen + (-s_[None] * np.cos(th * 9.2)[:, None] + V(0, 1, 0)[None] * np.sin(th * 9.2)[:, None]) * R_[:, None], np.linspace(.0036, .0018, 20), 'vine', 0, 1, only(f'vine{i}'), 4, (.55, .95))
-    d = unit(V(0, -1.25 if i in (2, 3, 8) else -.62, 0) + o * .80 + V(.10, 0, .16)); LIPS.append((E_, d, o)); u = unit(V(0, 1, 0) - d * d[1]); w = np.cross(d, u); F0 = E_ + V(0, -.006, 0); D = F0 + d * .046 - u * .010; r = .044; DROPS.append((D, r, i)); wn = f'orb{i}'
+    E_ = VE[i]; o = unit(E_ * V(1, 0, 1) - V(0, 0, .02)); P = TWIG[i]; big = i in (2, 7); mid = i == 0; P = np.vstack([P[:-2], catmull([P[-2], P[-1], (P[-1] + E_) / 2 + unit(P[-1] - P[-4]) * .008, E_ + V(0, .004, 0)], 10)]); n = len(P); t = np.linspace(0, 1, n)
+    r_ = np.interp(t, [0, .10, .30, .65, .90, 1], [.047, .037, .029, .019, .010, .0085] if big else [.034, .024, .0165, .0115, .0075, .0080] if mid else [.0185, .0160, .0125, .0095, .0072, .0080]) * (1 + .07 * np.sin(t * 23 + i) + .05 * np.sin(t * 57 + 2 * i)); on = (lambda t, i=i, k0=(.45 if big or mid else .02), k1=(.80 if big or mid else .30): (lambda a, b_: [('head', 1 - a), (f'vine{i}', a * (1 - b_)), (f'orb{i}', a * b_)])(np.clip((t - k0) / (k1 - k0), 0, 1), np.clip((t - .90) / .08, 0, 1)))
+    tube(P, r_, 'vine', 0, 1, on, 12 if big else 9 if mid else 7, (0., .84) if big or mid else (.34, .86))
+    if big or mid:  # a younger vine winds up round the old one
+        T_ = unit3(np.gradient(P, axis=0)); u_ = unit3(np.cross(T_, V(.31, .27, .91))); w_ = np.cross(T_, u_); a = i + TAU * (3.2 if big else 2.4) * t ** .8; k = int(n * .80); tube((P + (u_ * np.cos(a)[:, None] + w_ * np.sin(a)[:, None]) * (r_ * 1.06)[:, None])[2:k], np.interp(t[2:k], [0, .1, .6, .8], [.0135, .0115, .0070, .0015]), 'vine', 0, 1, lambda tt, on=on, k=k, n=n: on(2 / n + tt * (k - 2) / n), 6, (.30, .95))
+        S0 = P[4]
+        for q_, L_ in ((.6, .105), (2.5, .085), (4.4, .095)): a = q_ + i; o_ = unit(V(np.sin(a), .35, np.cos(a))); petal([S0 + o_ * .020, S0 + o_ * (.020 + L_ * .4) + V(0, .018, 0), S0 + o_ * (.02 + L_ * .75) + V(0, .012, 0), S0 + o_ * (.02 + L_) - V(0, .014, 0)], L_ * .30, (o_[0] * -.3, 1, o_[2] * -.3), 'leaf', only('head'), .30, .03, 1., (.68, .62, .40), 7, 10, seed=q_)
+    for t0, sg, L_ in (((.40, 1, .100), (.58, -1, .090), (.78, 1, .070)) if big else ((.45, 1, .080), (.70, -1, .066)) if mid else ((.52, 1 if i % 2 else -1, .066),)):  # single leaves that stand on the branches
+        j = int(t0 * (n - 1)); T_ = unit(P[j + 1] - P[j - 1]); s_ = unit(np.cross(T_, V(0, 1, 0))) * sg; q = P[j]; dd = unit(s_ * .8 + T_ * .55 + V(0, .45, 0)); petal([q, q + dd * L_ * .42 + V(0, .012, 0), q + dd * L_ * .78 + V(0, .008, 0), q + dd * L_ - V(0, .012, 0)], L_ * .31, V(0, 1, 0) - s_ * .3, 'leaf', lambda tt, t0=t0, on=on: [(a, np.full(len(tt), float(b_[0]))) for a, b_ in on(np.array([t0]))], .28, .03, 1., (.66, .62, .34), 7, 10, seed=t0 * 9)
+    if i in (0, 2, 5, 8):  # a tendril that curls like a watch spring
+        j = int(.66 * n); q = P[j]; ax = unit(P[j + 2] - P[j]); s_ = unit(np.cross(ax, V(0, 1, 0))) * (1 if i % 2 else -1); th = np.linspace(0, 1, 22); R_ = .036 * (1 - .82 * th) + .002; cen = q + s_ * .040; tube(cen + (-s_[None] * np.cos(th * 9.2)[:, None] + V(0, 1, 0)[None] * np.sin(th * 9.2)[:, None]) * R_[:, None], np.linspace(.0042, .0018, 22), 'vine', 0, 1, only(f'vine{i}'), 5, (.55, .95))
+    d = unit(V(0, -.95 if RAIN_[i] else -.55, 0) + o * .55 + V(.10, 0, .42)); LIPS.append((E_, d, o)); u = unit(V(0, 1, 0) - d * d[1]); w = np.cross(d, u); F0 = E_ + V(0, -.006, 0); D = F0 + d * .046 - u * .010; r = .044; DROPS.append((D, r, i)); wn = f'orb{i}'
     for an, L_o, wd, back, sd in ((0, .142, .041, .012, 1), (128, .136, .038, .010, 2), (-128, .136, .038, .010, 3), (66, .146, .074, .0, 4), (-66, .146, .074, .0, 5)):  # one roof, two feet, two broad arms
         q = u * np.cos(rad(an)) + w * np.sin(rad(an)); petal([F0 + q * .004 - d * back, F0 + q * L_o * .36 + d * (.016 - back), F0 + q * L_o * .72 + d * (.014 - back), F0 + q * L_o - d * .016], wd, d, 'bell', only(wn), .16, .07, 1.3, (.70, .60, .30), 9, 10, seed=sd + i)
     petal([F0 - u * .010, D - u * .052 + d * .002, D - u * .050 + d * .036, D - u * .030 + d * .062], .040, u * .9 + d * .4, 'lip', only(wn), -.75, .04, 1.2, (.62, .55, .5), 9, 9, seed=i)  # the lip: a cup that holds the rain
     col = 'gold' if i == 0 else 'tad'; s_ = unit(V(.8, .1, .3) * (1 if i % 2 else -1)); z = V(.25, 0, 1); q = D + V(0, -.004, 0); bead(q + s_ * .013, .0165, col, wn, .55, 1., 7, 8); th = np.linspace(0, 1, 11); tl = q + s_ * .010 + (-s_[None] * (np.sin(th * 2.6) * .026)[:, None] + V(0, 1, 0)[None] * ((1 - np.cos(th * 3.2)) * .013 - .012 * th)[:, None] - unit(z)[None] * (.012 * th)[:, None]); tube(tl, np.linspace(.0100, .0012, 11), col, 0, 1, only(wn), 5, (.6, .05))
-for k, (an, L_, lf) in enumerate(((95, .185, .075), (150, .150, .090), (205, .165, .085), (262, .190, .070), (32, .105, .080), (-32, .115, .075))):  # the rosette: broad orchid leaves that arch over the nape
-    o = V(np.sin(rad(an)), 0, np.cos(rad(an))); petal([S0 + o * L_ * q_ + V(0, y_, 0) for q_, y_ in ((.03, -.014), (.30, lf * .80), (.66, lf), (1., lf * .42))], .030, (o[0] * -.4, 1, o[2] * -.4), 'leaf', only('chest'), .34, .03, 1., (.70, .62, .42), 7, 12, seed=k)
 # ------------------------------------------------------------ the nectar: three ribbons that turn round one line of light, as in a glass marble
 QX = catmull([(0, .452, .285), (0, .432, .180), (0, .368, .050), (0, .292, -.075), (0, .228, -.170), (0, .198, -.240)], 46); QT = unit3(np.gradient(QX, axis=0)); QU = unit3(np.cross(QT, V(1, 0, 0))); QW = np.cross(QT, QU); qt = np.linspace(0, 1, 46); QR = np.interp(qt, [0, .08, .22, .45, .62, .80, 1], [.006, .072, .118, .142, .140, .090, .006])
 Wt = lambda P: forge.skin(GA, np.asarray(P, float), len(b.bones), np.array([[i, i] for i in range(len(b.bones))]))
@@ -153,21 +161,24 @@ bead(BC + BN_ * .030 + BU * .006, .0190, 'venom', 'chest', .0, .35, 8, 10)  # th
 tube(catmull([BC - BN_ * .02, (0, .345, .040), (.012, .290, -.070), (0, .235, -.170), (0, .205, -.240)], 34), np.linspace(.0080, .0110, 34), 'vine', 0, 1, ByPlace(GA), 7, (.75, .10))
 for q0, d_, L_ in (((.004, .320, -.020), (.55, .55, -.1), .120), ((.012, .285, -.080), (-.60, .50, .05), .125), ((.004, .245, -.150), (.60, .35, .1), .100)): q0, d_ = V(*q0), unit(V(*d_)); petal([q0, q0 + d_ * L_ * .4 + V(0, .012, 0), q0 + d_ * L_ * .75 + V(0, .006, 0), q0 + d_ * L_ - V(0, .012, 0)], .030, (0, 1, .3), 'leaf', ByPlace(GA), .25, .03, 1., (.70, .62, .30), 7, 11, seed=L_); Mv[-1] = inside(Mv[-1])
 for i in range(34): t = RNG.uniform(.08, .80); j = int(t * 45); a = RNG.uniform(0, TAU); p = QX[j] + (QU[j] * np.cos(a) + QW[j] * np.sin(a)) * QR[j] * RNG.uniform(.75, 1.1); p = inside((p + V(0, .05 * RNG.uniform(0, 1), .02))[None], .016)[0]; bead(p, RNG.uniform(.0040, .0105), 'venom', 'chest' if t < .5 else 'spine', .0, .5, 6, 8)
-# ============================================================ Orchid Rain: the tilted ring of flowers is a cascade. Poison runs downhill from flower to flower, and the lowest ones tip over and pour it out
-B('perch', 'root', [0, 0, 0]); PUD = []
-def drop(p, r, wn, st=1.5): bead(p, r, 'venom', wn, .10, .75, 7, 7, (1, st, 1)); v = Mv[-1]; k = (v[:, 1] - p[1]) / (r * st); v[:, [0, 2]] = p[[0, 2]] + (v[:, [0, 2]] - p[[0, 2]]) * np.where(k > 0, 1 - .72 * k ** 1.3, 1)[:, None]
-for a, z in ((4, 3), (3, 2), (6, 7), (7, 8), (5, 6)):  # a thin bright stream that leaps from one lip into the next flower
-    (E0_, d0, o0), (E1_, d1, o1) = LIPS[a], LIPS[z]; q0, q1 = E0_ + d0 * .066 - V(0, .030, 0), E1_ + V(0, .016, 0) + o1 * .02; md = lerp(q0, q1, .5); sag = -.055; C = np.vstack([[E0_ + d0 * .040 - V(0, .012, 0)], q0 + (q1 - q0) * np.linspace(0, 1, 25)[:, None] + V(0, 1, 0) * (sag * np.sin(PI * np.linspace(0, 1, 25)))[:, None] + (o0 + o1) * (.03 * np.sin(PI * np.linspace(0, 1, 25)))[:, None]]); t = np.linspace(0, 1, 26); tube(C, np.interp(t, [0, .12, .5, .92, 1], [.0125, .0100, .0068, .0062, .0100]) * (1 + .22 * np.sin(t * 31) * smooth(.1, .4, t)), 'venom', 0, 1, lambda t, a=a, z=z: [(f'orb{a}', 1 - t), (f'orb{z}', t)], 5, (.05, .60))
-for i, L_, rs, fall in ((8, .21, .0165, True), (2, .47, .0165, True), (3, .30, .0125, False), (1, .045, .0100, None), (7, .05, .0095, None)):  # thick as honey: a strand, a heavy drop at its end, then drops that fall on their own
-    E_, d, o = LIPS[i]; q = E_ + d * .070 - V(0, .036, 0); n = 34; t = np.linspace(0, 1, n); C = q + V(0, -1, 0) * (t * L_)[:, None] + o * (.022 * np.sin(PI * t * .5))[:, None] + V(1, 0, .3) * (.006 * np.sin(t * 7))[:, None]; C = np.vstack([catmull([E_ + d * .040 - V(0, .016, 0), E_ + d * .064 - V(0, .024, 0), C[1]], 8)[:-1], C[1:]]); t = np.linspace(0, 1, len(C)); tube(C, rs * np.interp(t, [0, .10, .22, .55, .86, 1], [.90, 1.05, .62, .36, .26, .20]) * (1 + .20 * np.sin(t ** 1.4 * 34) * smooth(.25, .5, t)), 'venom', 0, 1, only(f'orb{i}'), 7, (.0, .60)); e_ = C[-1]; drop(e_ - V(0, rs * .9, 0), rs * 1.02, f'orb{i}', 1.55); y = e_[1] - .075; k = 0
-    while fall is not None and y > .07 and k < 7: drop(V(e_[0] + .006 * (-1) ** k, y, e_[2]), rs * (.86 - .07 * k), f'orb{i}', 1.7); y -= .052 + .020 * k; k += 1
-    if fall is not None: PUD.append((V(e_[0], 0, e_[2]), .115 if fall else .080, i))
-PUD += [(V(-.52, 0, .16), .050, 11), (V(.43, 0, .30), .046, 12)]
-for c0, R_, sd in PUD:  # small puddles that hiss: a glowing mirror with a rolled edge, bubbles in it, a crown of splashes
-    m, g = 28, 9; a = np.arange(m + 1) / m * TAU; r = np.array([0, .35, .62, .80, .90, .96, 1.0, 1.03, 1.04]); hy = np.array([.55, .52, .48, .56, .86, 1., .72, .30, .0]) * .014; ed = 1 + .10 * np.cos(3 * a + sd) + .07 * np.cos(5 * a + 2 * sd) + .035 * np.cos(9 * a - sd); v = np.stack([c0[0] + (r[:, None] * R_ * ed[None]) * np.sin(a)[None], hy[:, None] * np.ones(m + 1)[None] + .001, c0[2] + (r[:, None] * R_ * ed[None]) * np.cos(a)[None] * .92], -1).reshape(-1, 3); f = grid_f(g, m + 1); z = f[60]; f = f if np.cross(v[z[1]] - v[z[0]], v[z[2]] - v[z[0]])[1] > 0 else f[:, ::-1]; put(v, f, uvc('venom', np.full(len(v), .5), np.repeat([.42, .50, .62, .52, .22, .10, .40, .75, .95], m + 1)), only('perch')(np.zeros(len(v))))
-    for k in range(5): a_ = sd * 1.7 + k * 2.4; q = c0 + V(np.sin(a_), 0, np.cos(a_)) * R_ * (.25 + .14 * k); bead(q + V(0, .008, 0), R_ * (.16 - .018 * k), 'venom', 'perch', .0, .55, 6, 8)
-    if R_ > .07:
-        for k in range(7): a_ = sd + k * TAU / 7; q = c0 + V(np.sin(a_), 0, np.cos(a_)) * R_ * (.38 + .10 * (k % 2)); drop(q + V(0, .032 + .022 * ((k * 3) % 4), 0), .0056 + .0016 * (k % 3), 'perch', 1.5)
+# ============================================================ Orchid Rain: glowing drops fall out of the lanterns, big near the flower, small below, each on its own; where one lands, a ring runs out
+B('perch', 'root', [0, 0, 0]); PUD, RR_ = [], np.random.default_rng(8)
+def drop(p, r, wn, st=1.12, n=8, m=8): bead(p, r, 'venom', wn, .0, .62, n, m, (1, st, 1)); v = Mv[-1]; k = np.clip((v[:, 1] - p[1]) / (r * st), 0, 1); v[:, [0, 2]] = p[[0, 2]] + (v[:, [0, 2]] - p[[0, 2]]) * (1 - .30 * k ** 1.5)[:, None]
+for i in range(NV):
+    E_, d, o = LIPS[i]; q = E_ + d * .072 - V(0, .040, 0); drop(q, .0165 if RAIN_[i] else .0125, f'orb{i}', 1.25)
+    y = q[1] - .070; k = 0; H_ = max(q[1] - .05, .1)
+    while RAIN_[i] > 1 and y > .045 and k < RAIN_[i] + 3:
+        f_ = np.clip((q[1] - y) / H_, 0, 1); a = RR_.uniform(0, TAU); w = (.012 + .050 * f_) * RR_.uniform(.3, 1.); drop(V(q[0] + np.sin(a) * w, y, q[2] + np.cos(a) * w), lerp(.0158, .0062, f_ ** .8) * RR_.uniform(.80, 1.12), f'orb{i}', 1.10); y -= H_ / RAIN_[i] * RR_.uniform(.55, 1.45); k += 1
+    if RAIN_[i] > 5: PUD.append((V(q[0], 0, q[2]), .088 + .009 * (RAIN_[i] - 6), i))
+PUD += [(V(-.50, 0, .30), .052, 11), (V(.30, 0, .52), .058, 12)]
+def glasspud(bn, bi, one, S):  # flat mirrors of nectar with a soft edge; a ring runs out in each
+    v, f, u, o_ = [], [], [], 0
+    for c0, R_, sd in PUD:
+        m, g = 40, 15; a = np.arange(m + 1) / m * TAU; r = np.linspace(.0, 1., g); ed = 1 + .09 * np.cos(2 * a + sd) + .06 * np.cos(3 * a + 2 * sd) + .025 * np.cos(5 * a - sd); y = .0016 + .0028 * np.exp(-((r - .36) / .06) ** 2) + .0018 * np.exp(-((r - .64) / .07) ** 2); q = np.stack([c0[0] + (r[:, None] * R_ * 1.25 * ed[None]) * np.sin(a)[None], y[:, None] * np.ones(m + 1)[None], c0[2] + (r[:, None] * R_ * 1.25 * ed[None]) * np.cos(a)[None] * .92], -1).reshape(-1, 3); z = grid_f(g, m + 1); e = q[z[200]]; z = z if np.cross(e[1] - e[0], e[2] - e[0])[1] > 0 else z[:, ::-1]; v.append(q); f.append(z + o_); o_ += len(q); u.append(np.c_[(.5 + .495 * r[:, None] * np.sin(a)[None]).ravel(), (.5 - .495 * r[:, None] * np.cos(a)[None]).ravel()])
+    v, f, u = np.vstack(v), np.vstack(f), np.vstack(u); T_ = 512; y, x = np.mgrid[0:T_, 0:T_] / (T_ - 1.) * 2 - 1; r = np.hypot(x, y); n1 = noise3(np.c_[x.ravel() * 3, y.ravel() * 3, 0 * x.ravel()], 1., 3).reshape(T_, T_); rg = np.exp(-((r - .36) / .030) ** 2) + .60 * np.exp(-((r - .64) / .035) ** 2) + .8 * np.exp(-(r / .10) ** 2); hl = np.exp(-((r - .52) / .07) ** 2) * smooth(.75, .2, np.abs(np.angle(np.exp(1j * (np.arctan2(-y, x) - 2.3))))); c = ramp(['#f2ff9a', '#b8f24a', '#63d85a', '#2fb890'], np.clip(r * .95 + .35 * (n1 - .5), 0, 1).ravel()).reshape(T_, T_, 3); c = mix(c, X('#fbffd8'), np.clip(.75 * rg + .8 * hl, 0, .92)); al = np.clip(.66 * smooth(.98, .55, r + .14 * (n1 - .5)) + .30 * rg * smooth(1., .7, r) + .4 * hl, 0, .92); im = lambda q: (srgb(q).clip(0, 1) * 255 + .5).astype(np.uint8)
+    return dict(name='glasspud', v=v, n=kit.normals(v, f), uv=u, f=f, w=one(len(v), 'perch'), color=Image.fromarray(np.dstack([im(c), (al * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=Image.fromarray(im(c * (.10 + .30 * np.clip(rg, 0, 1))[..., None])), rough=.05, blend=True)
+for c0, R_, sd in PUD:
+    for k in range(4): a_ = sd + k * TAU / 4; drop(c0 + V(np.sin(a_) * R_ * .20, .020 + .016 * ((k * 3) % 4), np.cos(a_) * R_ * .20), .0044 + .0014 * (k % 2), 'perch', 1.2, 6, 6)
 for x, z_, L_, sg in ((-.44, .30, .125, 1), (-.60, .05, .10, -1), (.60, .16, .13, -1), (.41, .215, .085, 1), (.58, -.34, .11, 1)):  # strange sprouts curl up beside them
     t = np.linspace(0, 1, 40); fi = PI / 2 + sg * TAU * 1.35 * np.clip((t - .30) / .70, 0, 1) ** 1.5; dx = np.cumsum(np.c_[np.cos(fi), np.sin(fi)] * (L_ * 2.6 / 40 * (1 - .78 * t))[:, None], 0); C = V(x, -.004, z_) + np.c_[dx[:, 0] * .83, dx[:, 1], -dx[:, 0] * .56]; tube(C, L_ * np.interp(t, [0, .2, .9, 1], [.075, .055, .030, .042]), 'vine', 0, 1, only('perch'), 6, (.25, 1.)); q = C[9]
     for s2 in (1, -1): d_ = unit(V(.8 * s2, .55, -.45 * s2)); petal([q, q + d_ * L_ * .28 + V(0, .006, 0), q + d_ * L_ * .52, q + d_ * L_ * .68 - V(0, .006, 0)], L_ * .15, (0, 1, .4), 'leaf', only('perch'), .25, .03, 1., (.70, .62, .30), 5, 8)
@@ -176,7 +187,7 @@ def glassmist(bn, bi, one, S):  # the sweet vapour that puts everybody to sleep:
     v, f, u, o = [], [], [], 0
     for az0, turn, r0, r1, y0, y1, w0, sd in ((-52, 395, .56, .47, .085, .62, .120, 0.), (74, 300, .60, .42, .07, .46, .100, 5.)):
         n, m = 76, 9; t = np.linspace(0, 1, n); a = rad(az0 + turn * t); r = lerp(r0, r1, t) + .030 * np.sin(t * 17 + sd); y = lerp(y0, y1, t ** 1.25) + .026 * np.sin(t * 13 + sd); C = np.c_[r * np.sin(a), y, r * np.cos(a) - .02]; T = unit3(np.gradient(C, axis=0)); ou = unit3(C * V(1, 0, 1)); U = unit3(V(0, 1, 0) * .92 + ou * .38 * np.sin(t * 9 + sd)[:, None]); w = w0 * (.45 + .55 * np.sin(PI * t ** .8)) * (1 + .18 * np.sin(t * 23)); s_ = np.linspace(-1, 1, m); q = (C[:, None] + U[:, None] * (s_[None] * w[:, None])[..., None] + ou[:, None] * (.030 * np.cos(s_ * 2.2 + 5 * t[:, None]))[..., None]).reshape(-1, 3); v.append(q); f.append(grid_f(n, m) + o); o += len(q); u.append(np.c_[np.repeat(t, m) * .98 + .01, (np.tile(s_ * .5 + .5, n) + (sd > 0)) / 2])
-    v, f, u = np.vstack(v), np.vstack(f), np.vstack(u); T_ = 512; y, x = np.mgrid[0:T_, 0:T_] / (T_ - 1.); b_ = (y * 2) % 1; k = (y > .5) * 1.; wv = b_ + .13 * np.sin(x * 19 + 3 * k) + .06 * np.sin(x * 43 + 1); n1 = noise3(np.c_[x.ravel() * 13 + 5 * k.ravel(), wv.ravel() * 3.2, k.ravel() * 3], 1., 3).reshape(T_, T_); st_ = noise3(np.c_[x.ravel() * 5, wv.ravel() * 11, k.ravel() * 7 + 2], 1., 3).reshape(T_, T_); al = smooth(0, .42, b_) * smooth(1, .58, b_) * smooth(0, .10, x) * smooth(1., .62, x) * (.10 + .90 * smooth(.38, .70, .72 * n1 + .28 * st_)) * .74
+    v, f, u = np.vstack(v), np.vstack(f), np.vstack(u); T_ = 512; y, x = np.mgrid[0:T_, 0:T_] / (T_ - 1.); b_ = (y * 2) % 1; k = (y > .5) * 1.; wv = b_ + .13 * np.sin(x * 19 + 3 * k) + .06 * np.sin(x * 43 + 1); n1 = noise3(np.c_[x.ravel() * 13 + 5 * k.ravel(), wv.ravel() * 3.2, k.ravel() * 3], 1., 3).reshape(T_, T_); st_ = noise3(np.c_[x.ravel() * 5, wv.ravel() * 11, k.ravel() * 7 + 2], 1., 3).reshape(T_, T_); al = smooth(0, .42, b_) * smooth(1, .58, b_) * smooth(0, .10, x) * smooth(1., .62, x) * (.10 + .90 * smooth(.38, .70, .72 * n1 + .28 * st_)) * .58
     c = ramp(['#d8ff7a', '#a6f79a', '#ffb0ea', '#ff8ad8', '#c9a0ff'], np.clip(x * .95 + .25 * (n1 - .5), 0, 1).ravel()).reshape(T_, T_, 3); im = lambda q: (srgb(q).clip(0, 1) * 255 + .5).astype(np.uint8); return dict(name='glassmist', v=v, n=kit.normals(v, f), uv=u, f=f, w=one(len(v), 'ring0'), color=Image.fromarray(np.dstack([im(c), (al.clip(0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=Image.fromarray(im(c * .30)), rough=.9, blend=True, double=True)
 # ============================================================ the picture for the atlas
 def atlas():
@@ -185,8 +196,8 @@ def atlas():
     for col, cs in (('petal', ['#6a2cf0', '#d048e0', '#ff66c4', '#ff9cdc', '#ffc4f0', '#c8b0ff', '#8fc8ff']), ('bell', ['#ffe6b0', '#ff62ac', '#ff7cc8', '#ffb0e4', '#ffe0f6']), ('lip', ['#ffe0a0', '#f0308a', '#d01a86', '#ff7ac8']), ('calyx', ['#2a4bff', '#5a3cf0', '#a044ec', '#f060d0', '#ff9ce0', '#ffe6fa']), ('swirl', ['#f2ffb0', '#ff8fdc', '#e44fe0', '#b45cf6', '#c79cff', '#ffd6f6']), ('leaf', ['#0f6f74', '#1fa07c', '#4fd080', '#c4f79a'])):
         m, a = L(col); a = np.abs(a * 2 - 1); g = R(cs, np.clip(t * 1.02 + .10 * a * t + .08 * (n - .5), 0, 1)); fan = a / (.30 + .70 * smooth(0, .45, t)); v = np.abs(((fan * 4.5 + t * 1.3) % 1) - .5) * 2; vn = smooth(.88, .99, v) * smooth(.95, .55, t) * smooth(.0, .08, t) * (a < .93); mid = smooth(.050, .018, a) * smooth(1., .5, t); g = mix(g, X('#1a9a8a' if col == 'leaf' else '#d03ab8'), .50 * vn); g = mix(g, X('#fff6c8'), .85 * mid); rim = smooth(.90, .97, a); g = mix(g, X('#fff0fb'), .60 * rim); root = smooth(.16, .0, t)
         C[m] = g[m]; E[m] = (g * (.10 + .55 * root + .40 * mid + .10 * rim)[..., None])[m]
-    m, r = L('vine'); g = R(['#12605e', '#158a78', '#26b87c', '#74e07a', '#dcf79a'], t); no = sum(np.exp(-((t - q) / .009) ** 2) for q in (.22, .37, .52, .67, .81)); g = mix(g, X('#a6f0a0'), .55 * np.clip(no, 0, 1)); C[m] = g[m]; E[m] = (g * (.08 + .22 * np.clip(no, 0, 1) + .30 * smooth(.8, 1, t))[..., None])[m]
-    m, r = L('venom'); g = R(['#f3ff8a', '#d4fb4c', '#98ee3a', '#48d468', '#1fa08a', '#0f5a78'], t); hl = np.exp(-((r - .30) / .09) ** 2) * smooth(.75, .5, t); g = mix(g, V(1, 1, 1), .75 * hl); C[m] = g[m] * .80; E[m] = (g * (.30 - .08 * t)[..., None])[m]
+    m, r = L('vine'); g = R(['#12605e', '#158a78', '#26b87c', '#74e07a', '#dcf79a'], t); g = mix(g, X('#2c1a9c'), smooth(.20, .0, t)); g = g * (.86 + .14 * np.cos(r * TAU * 4 + 9 * t))[..., None]; no = sum(np.exp(-((t - q) / .009) ** 2) for q in (.22, .37, .52, .67, .81)); g = mix(g, X('#a6f0a0'), .55 * np.clip(no, 0, 1)); C[m] = g[m]; E[m] = (g * (.08 + .22 * np.clip(no, 0, 1) + .30 * smooth(.8, 1, t))[..., None])[m]
+    m, r = L('venom'); g = R(['#f3ff8a', '#d4fb4c', '#98ee3a', '#48d468', '#1fa08a', '#0f5a78'], t); hl = np.exp(-((r - .30) / .09) ** 2) * smooth(.75, .5, t); g = mix(g, V(1, 1, 1), .75 * hl); C[m] = g[m] * .80; E[m] = (g * (.55 - .35 * t)[..., None])[m]
     for col, cs in (('tad', ['#2fb8ff', '#8af0ff', '#f2ffff']), ('gold', ['#ff9a1e', '#ffd84a', '#fffbe0'])): m, r = L(col); g = R(cs, t); C[m] = g[m]; E[m] = g[m] * .95
     im = lambda q: Image.fromarray((srgb(q).clip(0, 1) * 255 + .5).astype(np.uint8)); return im(C), im(E)
 def bloom(bn, bi, one, S):
@@ -222,7 +233,7 @@ def glassglow(bn, bi, one, S):  # the clear part of the nectar: long threads of 
     mi, f2, uv = kit.unwrap(v, f, n, S); v, n = v[mi], n[mi]; O, MK = kit.raster(uv, f2.astype(np.int64), np.concatenate([v, n], 1).astype(np.float32), S); m = MK.astype(bool); P = O[m][:, :3].astype(float); d, j = cKDTree(QX).query(P); r = P - QX[j]; a = np.arctan2((r * QW[j]).sum(1), (r * QU[j]).sum(1)); t = j / 45.; k = np.cos(9. * noise3(P * V(1, 1.6, .7), 5., 2) + 9. * P[:, 1]); k2 = np.cos(16. * noise3(P * V(1, 1.8, .6) + 3, 6., 2)); al = np.clip(.02 + .20 * smooth(.35, 1., k) + .10 * smooth(.6, 1., k2), 0, .30) * lerp(1., .35, smooth(.12, .22, P[:, 2])); c = mix(np.tile(X('#ff7fd0'), (len(P), 1)), X('#ffe0f4'), smooth(.2, .95, k)); c = mix(c, X('#9a6aff'), .6 * smooth(.35, -.3, k))
     def im(q): z = np.zeros((S, S, 3)); z[m] = q; return kit.bleed(z, MK)
     pic = lambda q: (srgb(im(q)).clip(0, 1) * 255 + .5).astype(np.uint8); return dict(name='glassglow', v=v, n=n, uv=uv, f=f2, w=Wt(v), color=Image.fromarray(np.dstack([pic(c), (im(np.repeat(al[:, None], 3, 1))[..., 0].clip(0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=Image.fromarray(pic(c * .20)), rough=.5, blend=True, double=True)
-K.extra = [bloom, glassglow, glassbody, glassdrops, glassmist]; _wg = kit.write_glb
+K.extra = [bloom, glassglow, glassbody, glassdrops, glassmist, glasspud]; _wg = kit.write_glb
 def write_glb(path, bones, parts, quality=90):
     bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + [g(bn, bi, one, 512) for g in K.extra], quality); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
     for m in j['materials']:
@@ -238,8 +249,20 @@ NOSE = push(K.hc + H * np.array([(0, .02 + .9 * np.cos(a), .18 + .9 * np.sin(a))
 GUIDE = [(cKDTree(NOSE), .0042)]
 TEAR = push([h(.62 * np.sin(rad(a)) * 1., y_, .10 + .62 * np.cos(rad(a))) for a, y_ in ((37, -.020), (50, -.012), (63, .002))], [(np.sin(rad(a)), 0, np.cos(rad(a))) for a in (37, 50, 63)], ARR)[0]
 PK = cKDTree(np.array(PADS)); PR = np.array([.0270] * 4 + [.0285] * 5)
+def islands():
+    """Places for the dark islands of the coat: spread evenly, big on back and thighs, small on the face, none on eyes, lips, throat and feet."""
+    rg = np.random.default_rng(6); P = rg.uniform((0, .08, -.62), (.42, .92, .44), (52000, 3)); P = P[np.abs(field(ARR, P)) < .09]
+    for _ in range(9): P = P - grads(ARR, P) * field(ARR, P)[:, None]
+    ok = np.abs(field(ARR, P)) < .002; P = P[ok]; g = unit3(grads(ARR, P)); q = K.hp(P); hd = (q[:, 2] > -.34) & (q[:, 1] > -.30); r = np.where(hd, np.interp(q[:, 2], [-.30, .02, .22, .36], [.030, .023, .0135, .0088]), np.where(P[:, 0] > .15, np.interp(P[:, 1], [.10, .22, .34], [.013, .021, .025]), .031)) * rg.uniform(.74, 1.22, len(P))
+    ok = (g[:, 1] > np.where(hd, -.35, -.45)) & (P[:, 1] > .105) & ((P[:, 0] > r * 1.12)); ok &= ~hd | ((np.linalg.norm(q - EC, axis=1) > .262 + .55 * r / H) & ((P[:, 1] - K.my(P)) / H > .052 + .7 * r / H)); ok &= cKDTree(NOSE).query(P)[0] > r + .011; ok &= cKDTree(TEAR).query(P)[0] > r + .017; ok &= np.linalg.norm((q - NOS) * H, axis=1) > r + .013; P, r, out = P[ok], r[ok], []
+    for i in range(len(P)):
+        if not out or (np.linalg.norm(P[out] - P[i], axis=1) > 1.22 * (r[out] + r[i]) + .003).all(): out.append(i)
+        if len(out) > 420: break
+    print('islands', len(out)); return P[out], r[out]
+ISL = []
 def _skin(P, N):
-    n = len(P); q = K.hp(P); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; Q = np.c_[np.abs(q[:, 0]), q[:, 1:]]; em = np.zeros((n, 3)); hm = np.zeros(n); ro = np.full(n, .50); big = noise3(P, 3.4, 3) - .5; hd = smooth(-.42, -.25, q[:, 2]) * smooth(-.36, -.26, q[:, 1])
+    if not ISL: a_, b_ = islands(); ISL.extend([cKDTree(a_), b_])
+    n = len(P); q = K.hp(P); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; Q = np.c_[np.abs(q[:, 0]), q[:, 1:]]; em = np.zeros((n, 3)); hm = np.zeros(n); ro = np.full(n, .40); big = noise3(P, 3.4, 3) - .5; hd = smooth(-.42, -.25, q[:, 2]) * smooth(-.36, -.26, q[:, 1])
     y = P[:, 1] + .05 * big; body = ramp([ICE, AQ, ELE, COB, INDG], np.clip((y - .015) / .46, 0, 1) ** .72); c = body
     fc = ramp([AQ, ELE, COB, INDG], np.clip((q[:, 1] + .22 + .10 * big + .16 * smooth(.35, -.35, q[:, 2])) / .56, 0, 1)); c = mix(c, fc, hd); c = mix(c, X('#5a2fe0'), .45 * smooth(.45, .85, N[:, 1] + .5 * big) * (1 - .4 * hd)); em += c * (.05 + .16 * smooth(.20, .03, P[:, 1]))[:, None] * (1 - hd)[:, None]
     # the glaze is thin where it ends: light from the nectar comes through
@@ -247,18 +270,20 @@ def _skin(P, N):
     bl = np.exp(-(np.linalg.norm((Q - V(.300, -.010, .230)) / V(.13, .085, .13), axis=1)) ** 2.2) * hd; c = mix(c, X('#ff7fd0'), .42 * bl); em += X('#ff6fb8') * (.10 * bl)[:, None]
     # living skin: veins of a petal fan out from the nose over the head and run down the limbs, between them fine pores
     fa = np.arctan2(Q[:, 0] + .05 * (noise3(P, 6., 3) - .5), .62 - q[:, 2]); vh = np.abs((fa * 6.2 + .5) % 1 - .5) * 2; vh = smooth(.22, .02, vh) * smooth(-.10, .20, q[:, 1]) * smooth(.62, .30, q[:, 2]) * hd; nv = np.abs(noise3(P * V(1, .5, .5) + 9., 9., 3) - .5); vb = smooth(.040, .0, nv) * (1 - hd); vv = np.maximum(vh, .8 * vb)
-    c = mix(c, mix(c * 1.12, X('#9a7cff'), .50), .30 * vv); po = noise3(P, 170., 3); hm += .00042 * (po - .5) + .00030 * (noise3(P, 60., 2) - .5); c = c * (1 + .16 * (po - .5))[:, None]; ro += .14 * (po - .5)
+    c = mix(c, mix(c * 1.12, X('#9a7cff'), .50), .16 * vv); po = noise3(P, 170., 3); hm += .00042 * (po - .5) + .00030 * (noise3(P, 60., 2) - .5); c = c * (1 + .16 * (po - .5))[:, None]; ro += .14 * (po - .5)
     li = np.exp(-(np.linalg.norm((P - V(0, .34, .20)) / V(.30, .20, .24), axis=1)) ** 2) * smooth(.0, .5, -N[:, 2] * .2 + .3 + .5 * np.abs(N[:, 0])); em += X('#ff7ae0') * (.13 * li)[:, None]; em += X('#b8ff5a') * (.10 * smooth(.16, .02, P[:, 1]) * smooth(.2, -.5, N[:, 1]))[:, None]
+    # the coat of a poison frog: dark violet islands with a light shore, a little raised and wetter than the rest
+    d, j = ISL[0].query(A, k=5, workers=-1); m_ = (d * (1 + .34 * (noise3(P, 26., 2) - .5) * 2 + .14 * (noise3(P + 7, 70., 2) - .5) * 2)[:, None] / ISL[1][j]).min(1); il = smooth(1.03, .93, m_); sh = np.exp(-((m_ - 1.10) / .075) ** 2); c = mix(c, mix(X('#1c0a5e'), X('#35129a'), smooth(.0, .95, m_)), .92 * il); em = em * (1 - .8 * il)[:, None]; c = mix(c, mix(X('#7fe0ff'), X('#b79cff'), smooth(.25, .60, P[:, 1])), .72 * sh); hm += .0012 * smooth(1.05, .80, m_); ro = lerp(ro, .24, il)
     # goldwork of light: honey guides on the face, nectar veins down the limbs
     gd = np.zeros(n)
     for T_, w in GUIDE: d, j = T_.query(A, workers=-1); t = j / (T_.n - 1.); gd = np.maximum(gd, smooth(1.12, .88, d / (w * (np.sin(PI * np.clip(t * .80 + .20, 0, 1)) ** .5 * lerp(1., .45, t) + .02))))
     ex, ey, ez = (Q - EC).T; er = np.linalg.norm(Q - EC, axis=1); an = np.degrees(np.arctan2(Q[:, 1] - .17, Q[:, 2] - .16))
-    for p0, r in zip(TEAR, (.0115, .0092, .0070)): dd = A - p0; yy = dd[:, 1] / r; w = np.where(yy > 0, np.clip(1 - yy / 2.4, 0, 1) ** .8, np.sqrt(np.clip(1 - yy * yy, 0, 1))); lat = np.hypot(dd[:, 0], dd[:, 2]) / r; gd = np.maximum(gd, smooth(1.1, .85, lat / (w + 1e-3)) * (yy > -1) * (yy < 2.4) * (lat < 3))
+    for p0, r in zip(TEAR, (.0074, .0060, .0046)): dd = A - p0; yy = dd[:, 1] / r; w = np.where(yy > 0, np.clip(1 - yy / 2.4, 0, 1) ** .8, np.sqrt(np.clip(1 - yy * yy, 0, 1))); lat = np.hypot(dd[:, 0], dd[:, 2]) / r; gd = np.maximum(gd, smooth(1.1, .85, lat / (w + 1e-3)) * (yy > -1) * (yy < 2.4) * (lat < 3))
     gc = mix(GOLD, X('#ffe8fb'), .30) * .92; c = mix(c, gc, gd); em += np.asarray(gc) * (.20 * gd)[:, None]; hm += .0012 * gd
     # toes: drops of light, bright at the bottom where the light gathers
     D, j = PK.query(A, workers=-1); r = D / PR[j]; tb = smooth(1.45, 1.05, r); o = (A - np.array(PADS)[j]) / PR[j][:, None]; tc = ramp(['#ffffff', '#a8f6ff', '#4fd0ff', '#2f8cff'], np.clip(.42 + .50 * o[:, 1] + .10 * o[:, 2], 0, 1)); hl = smooth(.42, .26, np.linalg.norm(o - unit(V(.35, .80, .50)), axis=1)); tc = mix(tc, V(1, 1, 1), hl); c = mix(c, tc, tb); em = em * (1 - tb)[:, None] + tc * (tb * (.30 + .5 * hl))[:, None]; ro = lerp(ro, .10, tb)
     # eye socket, lip, nostril
-    so = smooth(.262, .205, er) * hd; c = mix(c, X('#1a1070'), .70 * so * smooth(.42, .05, Q[:, 1] - EC[1] + .12)); lipz = (P[:, 1] - K.my(P)) / H; fr = smooth(.0, .06, q[:, 2]) * (q[:, 2] < K.mz[1]) * hd; lw = lerp(1., .55, smooth(.25, .60, Q[:, 0])); lp = np.exp(-((np.abs(lipz) - .021) / .012) ** 2) * fr; c = mix(c, X('#a88cff'), .42 * lp); hm += .0022 * lp; ro = lerp(ro, .34, .8 * lp); c = mix(c, X('#3a1a86'), smooth(.0135, .0050, np.abs(lipz) / lw) * fr); no = np.linalg.norm((Q - NOS) / V(.017, .013, .017), axis=1); c = mix(c, X('#140a48'), smooth(1.25, .75, no)); hm -= .003 * smooth(1.2, .6, no)
+    so = smooth(.262, .205, er) * hd; c = mix(c, X('#1a1070'), .70 * so * smooth(.42, .05, Q[:, 1] - EC[1] + .12)); lipz = (P[:, 1] - K.my(P)) / H; fr = smooth(.0, .06, q[:, 2]) * (q[:, 2] < K.mz[1]) * hd; lw = lerp(1., .55, smooth(.22, .48, Q[:, 0])); fr = fr * smooth(.515, .465, Q[:, 0]); lp = np.exp(-((np.abs(lipz) - .021) / .012) ** 2) * fr; c = mix(c, X('#a88cff'), .42 * lp); hm += .0022 * lp; ro = lerp(ro, .34, .8 * lp); c = mix(c, X('#3a1a86'), smooth(.0135, .0050, np.abs(lipz) / lw) * fr); no = np.linalg.norm((Q - NOS) / V(.017, .013, .017), axis=1); c = mix(c, X('#140a48'), smooth(1.25, .75, no)); hm -= .003 * smooth(1.2, .6, no)
     ro = np.clip(ro + .10 * (noise3(P, 40., 2) - .5), .08, 1); return c, hm, ro, em
 NOS = (push([h(.060, .062, .95)], [(0, .1, 1)], ARR)[0][0] - K.hc) / H
 K._skin = _skin; K._hard = lambda k, P, sv, N, ed: (np.ones((len(P), 3)), np.zeros(len(P)), np.full(len(P), .4), np.zeros((len(P), 3)))

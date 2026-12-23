@@ -188,15 +188,15 @@ for i, (an, L_, cnt, sp, gap) in enumerate(((19, 1.04, 5, 14, .40), (-6, .94, 4,
 air = Air(K, ('#ffffff', '#e8f3ff', '#c6defc', '#b4c8f8'), glow=.18); rw = np.random.default_rng(6); WT, WB = V(0, 1.20, -.30), V(-.02, .07, .02)
 for i, q in enumerate((('#ffeec2', '#ffdc92'), ('#ffe0bd', '#ffc798'), ('#ffd3c8', '#ffb2a6'), ('#ffcbdc', '#f9a5c6'), ('#f0c9f0', '#d9a2ea'), ('#dccbf8', '#b9a2f0'), ('#ccd3fb', '#9fadf3'), ('#c4dcfc', '#93bbf4'))): pal(f'air{i}', ['#ffffff', *q], vane=0, glow=.20, rough=.8)
 for i in range(7):
-    q = i / 7; R = lerp(.80, .17, q ** .80); o = lerp(WT, WB, q ** .92) + V(.07 * np.sin(q * 5.), 0, .05 * np.cos(q * 4.) - .05); n_ = unit(V(.16 * np.sin(i * 2.4) * (1 - .5 * q), 1, lerp(.42, .04, q) + .10 * np.cos(i * 2.1))); air.ring(o, n_, R, lerp(.094, .060, q), f'ring{i + 1}', 'hips' if i < 4 else 'root', flare=.30 - .15 * q, e0=.03 + .05 * q, e1=.34 + .10 * q, edge=.62, streaks=2.0, nx=9, m=int(lerp(110, 44, q)), seed=.23 * i, pal=f'air{i}')
+    q = i / 7; R = lerp(.80, .17, q ** .80); o = lerp(WT, WB, q ** .92) + V(.07 * np.sin(q * 5.), 0, .05 * np.cos(q * 4.) - .05); n_ = unit(V(.16 * np.sin(i * 2.4) * (1 - .5 * q), 1, lerp(.42, .04, q) + .10 * np.cos(i * 2.1))); air.ring(o, n_, R, lerp(.094, .060, q), f'ring{i + 1}', 'hips' if i < 4 else 'root', flare=.30 - .15 * q, e0=.03 + .03 * q, e1=.34 + .06 * q, edge=.62, streaks=2.0, nx=9, m=int(lerp(110, 44, q)), seed=.23 * i, pal=f'air{i}')
     a0 = unit(np.cross(n_, V(0, 0, 1))); a1 = np.cross(n_, a0)
     for j in range((5, 0, 5, 0, 4, 0, 3)[i]):   # gold drops and small feathers that the current carries
         a = 2 * PI * (j + rw.uniform(-.2, .2)) / (5, 1, 5, 1, 4, 1, 3)[i] + i; rd = a0 * np.cos(a) + a1 * np.sin(a); T_ = a1 * np.cos(a) - a0 * np.sin(a); p = o + rd * (R + rw.uniform(.03, .09)) + n_ * rw.uniform(-.06, .08)
         if j % 2: K.quill(p, T_ + n_ * rw.uniform(-.3, .3), n_ + rd * rw.uniform(-.5, .5), .150, .030, ('hour0', 'wcov', 'hour2', 'wcov')[(i + j) % 4], f'ring{i + 1}', 'petal', bend=.25, side=.12, camber=.24, mirror=False, m=9)
         else: drop(p, rw.uniform(.013, .022), f'ring{i + 1}', T_, 1.6, m=8, k=9)
 # the eighth ring is the tip: it winds down to nothing before it reaches the ground
-t_ = np.linspace(0, 1, 90); a_ = 2 * PI * 1.9 * t_; Rr = .225 * (1 - t_) ** .85 + .012; AIR0 = lerp(WT, WB, .80) + V(-.05, .02, -.02)
-air.bone('ring8', 'root', AIR0 - V(0, .09, 0)); air.band(AIR0 + np.stack([np.cos(a_) * Rr, -.24 * t_ ** 1.1, np.sin(a_) * Rr], 1), (0, 1., 0), [.012, .046, .054, .044, .028, .004], 'ring8', e0=.05, e1=.40, edge=.55, streaks=2., nx=9, m=80, ends=(.06, .45), pal='air7')
+t_ = np.linspace(0, 1, 90); a_ = 2 * PI * 2.6 * t_; Rr = .205 * (1 - t_) ** .9 + .006; AIR0 = lerp(WT, WB, .84) + V(-.05, .02, -.02)
+air.bone('ring8', 'root', AIR0 - V(0, .09, 0)); air.band(AIR0 + np.stack([np.cos(a_) * Rr, -.40 * t_ ** 1.05, np.sin(a_) * Rr], 1), (0, 1., 0), [.012, .050, .052, .042, .030, .004], 'ring8', e0=.02, e1=.22, edge=.62, streaks=2., nx=9, m=80, ends=(.06, .16), pal='air7')
 # ---- the tail: two very long ribbons of evening light, each ends in a slow curl
 def ribbon(i, P, cc, u, r0, turns, w, turn, m=110):
     """P: the way down; then one clean spiral round cc, in the plane of u and up."""

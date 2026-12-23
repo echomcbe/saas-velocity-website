@@ -378,7 +378,7 @@ void main(){
   else if(uCls==2){ float br=abs(fract(a/6.2831853*12.)-.5)*2.; float fe=smoothstep(.06/(r+.12),.0,abs(br-.0)*r)+smoothstep(.16,.02,abs(fract(r*13.-br*2.2)-.5))*smoothstep(.55,.1,br)*.6; vec3 c=cel(vec3(p*9.,2.)); g=mix(uC1*.42,uC2*.62,c.z*.7)+uC2*fe*.55+uHot*smoothstep(.05,.0,c.y-c.x)*.3+uC2*rings*.4; cov=.88; }
   else if(uCls==3){ vec3 c=cel(vec3(p*5.2,4.)); float cr=smoothstep(.09,.015,c.y-c.x); g=mix(vec3(.1,.06,.035),vec3(.24,.15,.085),c.z)+uC2*cr*(1.15-r)*(.55+rings)*1.1; cov=.9; }
   else if(uCls==4){ float an=a+r*3.2; float vi=ln(fract(an/6.2831853*7.)-.5,.035*(1.2-r)); float lf=smoothstep(.2,.1,length(vec2(fract(an/6.2831853*7.+.5)-.5,(fract(r*8.)-.5)*.5))); vec3 c=cel(vec3(p*13.,1.)); g=mix(uDeep*.8,uC1*.55,c.z*.8)+uC2*vi*.75+uC1*lf*.55+uC2*rings*.5; cov=.82; }
-  else if(uCls==5){ float an=a+t*.35; float l=ln(r-.94,.008)+ln(r-.88,.004)+ln(r-.6,.006)+ln(r-.26,.005); vec2 s=rot(p,t*.25); for(int i=0;i<3;i++){ vec2 z=rot(s,float(i)*2.0944/1.); float d=max(abs(z.x),abs(z.y))-.42; l+=ln(d,.004); } float seg=fract(an/6.2831853*30.); float gl=(r>.65&&r<.84)?sign_(vec2(seg,(r-.66)/.17),floor(an/6.2831853*30.)+4.):0.; g=uDeep*.45+mix(uC1,uC2,r)*(l*1.1+gl*.95)+uC1*rings*.6; cov=.84; }
+  else if(uCls==5){ float an=a+t*.35; float l=ln(r-.94,.008)+ln(r-.88,.004)+ln(r-.6,.006)+ln(r-.26,.005); vec2 s=rot(p,t*.25); float sa=atan(s.y,s.x),sr=length(s); l+=(ln((sr-.43-.14*cos(sa*7.))*.7,.006)+ln((sr-.43+.14*cos(sa*7.))*.7,.0045))*step(.27,r)*step(r,.59); /* the same seven petals as in the standing circle */ float seg=fract(an/6.2831853*30.); float gl=(r>.65&&r<.84)?sign_(vec2(seg,(r-.66)/.17),floor(an/6.2831853*30.)+4.):0.; g=uDeep*.45+mix(uC1,uC2,r)*(l*1.1+gl*.95)+uC1*rings*.6; cov=.84; }
   else if(uCls==6){ float sp=vn(vec3(rot(p,2.6*log(r+.12)+t*1.4)*5.,1.)); float k=smoothstep(.5,.75,sp); g=uC1*.22+mix(uC1,uHot,.6)*k*.75*(1.1-r)+uHot*rings*.45; cov=.6; }
   else if(uCls==7){ vec2 q=p*9.; vec2 i=floor(q),f=fract(q)-.5; float h=h13(vec3(i,2.)); if(h>.5) f.x=-f.x; float d=abs(abs(f.x+f.y)-.5); float tr=smoothstep(.09,.03,d); float pu=smoothstep(.25,.0,abs(fract(r*1.6-t*1.8+h*.3)-.5)); g=uDeep*.35+uC2*tr*(.3+pu*1.2)+uC1*rings*1.1; cov=.8; }
   else if(uCls==8){ float pn=abs(cos(a*4.+t*.3)),pm=abs(cos(a*6.-t*.2+.5)); float fl=ln(r-.42-.34*pn,.008)+ln(r-.2-.2*pm,.007)+ln(r-.94,.008)+ln(r-.12,.006); float fill=smoothstep(.0,.3,.42+.34*pn-r); vec3 c=cel(vec3(p*11.,t*.2)); g=mix(uDeep*.55,uC1*.55,fill*.8)+uC2*fl*.95+uHot*smoothstep(.12,.02,c.x)*.7+uC1*rings*.7; cov=.72; }
@@ -400,6 +400,11 @@ export class Flood {
   }
   /** Lay it over the ground around c with radius R. */
   lay(ground, c, R) { this.R = R; this.u.uAll.value = this.mesh.material.uniforms.uCls.value === 12 ? 1 : 0; const p = this.p, q = this.q; for (let i = 0; i < q.length / 2; i++) { const x = c.x + q[i * 2] * R, z = c.z + q[i * 2 + 1] * R; p[i * 3] = x; p[i * 3 + 2] = z; p[i * 3 + 1] = ground(x, z) + 0.035; } this.mesh.geometry.attributes.position.needsUpdate = true; }
+  /** On the sea the picture rides on the waves: 9 x 9 heights of the water every frame, the points between them are mixed. sea(x, z) is the water level, y0 the height of the stage. */
+  ride(sea, c, y0) {
+    const p = this.p, q = this.q, H = (this.H ||= new Float32Array(81)), R = this.R; for (let j = 0; j < 9; j++) for (let i = 0; i < 9; i++) { const y = sea(c.x + (i / 4 - 1) * R, c.z + (j / 4 - 1) * R); H[j * 9 + i] = y > y0 - 1.5 && y < y0 + 1.5 ? y : y0; }
+    for (let i = 0; i < q.length / 2; i++) { const a = q[i * 2], b = q[i * 2 + 1]; if (p[i * 3 + 1] > y0 + 0.75) continue; /* a beach stays as it is */ const u = Math.max(0, Math.min(7.999, a * 4 + 4)), v = Math.max(0, Math.min(7.999, b * 4 + 4)), i0 = u | 0, j0 = v | 0, x = u - i0, z = v - j0, k = j0 * 9 + i0, far = Math.max(0, Math.abs(a) + Math.abs(b) - 1.4); p[i * 3 + 1] = (H[k] * (1 - x) + H[k + 1] * x) * (1 - z) + (H[k + 9] * (1 - x) + H[k + 10] * x) * z + 0.07 + Math.min(0.2, far * 0.2); } this.mesh.geometry.attributes.position.needsUpdate = true;
+  }
   dispose() { this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
 }
 
@@ -459,7 +464,7 @@ export class RingActor {
   }
   set(model) {
     this.clear(); this.light(false); if (!model) return; model.position.set(0, 0, 0); model.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(model), s = b.getSize(new THREE.Vector3()), ax = s.x <= s.y && s.x <= s.z ? 0 : s.y <= s.z ? 1 : 2; let r = model.userData.radius || model.userData.outer * 0.97; if (!r) { const h = [Math.min(b.max.x, -b.min.x), Math.min(b.max.y, -b.min.y), Math.min(b.max.z, -b.min.z)]; h.splice(ax, 1); r = Math.max(0.01, Math.min(...h)) * 0.95; }
-    const far = [Math.max(b.max.x, -b.min.x), Math.max(b.max.y, -b.min.y), Math.max(b.max.z, -b.min.z)]; far.splice(ax, 1); this.span = Math.min(1.6, Math.max(1.1, ...far.map((v) => v / r * 1.03))); /* how far the figure on the ring stands out */ this.fit.rotation.set(ax === 2 ? -Math.PI / 2 * this.front : 0, 0, ax === 0 ? Math.PI / 2 : 0); this.fit.scale.setScalar(1 / r); this.fit.add(model); this.model = model; model.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
+    const far = [Math.max(b.max.x, -b.min.x), Math.max(b.max.y, -b.min.y), Math.max(b.max.z, -b.min.z)]; far.splice(ax, 1); this.span = Math.min(1.6, Math.max(1.1, ...far.map((v) => 1.1 + (v / r - 1.1) * 0.5))); /* how far the figure on the ring stands out */ this.fit.rotation.set(ax === 2 ? -Math.PI / 2 * this.front : 0, 0, ax === 0 ? Math.PI / 2 : 0); this.fit.scale.setScalar(1 / r); this.fit.add(model); this.model = model; model.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
   }
   /** The metal turns into a hoop of pure light (or back). */
   light(on) { this.hoop.visible = on; this.fit.visible = !on; }

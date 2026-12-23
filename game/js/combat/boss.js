@@ -39,7 +39,7 @@ export class BossFight {
   // ======== the flow ========
   start() { const g = this.g, c = this.c; this.loom(); c.fight.immune = true; c.hold = false; g.bus.emit('boss:start', { creature: c, info: this.info }); g.audio?.music?.('boss'); this.intro(); }
   /** A boss towers over the ones it fights: small kinds grow a lot, giants only a little. A boss that is not beaten shrinks back. */
-  loom() { const c = this.c; if (typeof c.shape !== 'function' || c.vary === undefined || this.grown) return; const h = Math.max(0.4, c.height || 1.5); this.grown = c.vary; c.vary *= clamp(2.7 / h, 1.12, 2.3); c.shape(); this.act.radius = c.radius || 1; }
+  loom() { const c = this.c; if (typeof c.shape !== 'function' || c.vary === undefined || this.grown) return; const h = Math.max(0.4, c.height || 1.5); this.grown = c.vary; c.vary *= clamp(3.4 / h, 1.12, 2.6); c.shape(); this.act.radius = c.radius || 1; }
   /** The edge of the arena stays on the ground for the whole fight. */
   border(dt) { if ((this.edgeAt = (this.edgeAt ?? 5.2) - dt) > 0) return; this.edgeAt = 57; const old = this.edge; this.edge = this.g.fx?.decal?.(this.arena.pos, { cls: this.cls, radius: this.arena.radius, time: 60, kind: 'ring', alpha: 0.42 }); if (typeof old === 'function') old(1); }
   /** Title moment: the camera drops in low in front of the creature, it roars, the bar fills. */

@@ -269,4 +269,4 @@ kit_.write_glb = write_glb
 K.pose = dict(neck=[.02, .10, 0], head=[.05, .18, .05])
 from wonder import wonder
 wonder(K, ends=[('wisp', .45)], into='mist', shed=[('steam', .80)], flow=[('steam', .35), ('wisp', .2)], trace='ripples', power=(0, .56, .37), reach=.32)      # the wisps go up in mist, his steps leave rings on wet ground
-K.alive = .10; K.save(tris=26000)
+K.alive = .10; K.save(tris=22500)

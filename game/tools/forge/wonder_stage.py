@@ -7,7 +7,7 @@ def words(src):
     b = open(src, 'rb').read(); g = json.loads(b[20:20 + struct.unpack('<I', b[12:16])[0]]); return next((q['extras']['wonder'] for q in g['nodes'] if 'wonder' in q.get('extras', {})), None)
 def lib(sky):
     t = open(JS).read(); L = re.search(r'SKYLIB = `(.*?)`;', t, re.S).group(1); F = re.search(r"const F = '(.*?)';", t).group(1); S = re.search(r'^  %s: `(.*?)`,?$' % sky, t, re.M | re.S).group(1).replace('${F}', F) if sky else ''
-    return '#include "stdosl.h"\n#define vec3 color\nfloat wat(float y,float x){ return atan2(y,x); }\n' + L + S
+    return '#include "stdosl.h"\n#define vec3 color\n#define WK 1.\nfloat wat(float y,float x){ return atan2(y,x); }\n' + L + S
 hexc = lambda h: (lambda c: tuple(np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)))(np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255)
 F_, V_, C_ = 'NodeSocketFloat', 'NodeSocketVector', 'NodeSocketColor'
 SOCKETS = ([('H', V_), ('right', V_), ('up', V_), *[(q, F_) for q in ('span', 'size', 'ex', 'ey', 't', 'bits')], ('A', C_), ('B', C_), ('C', C_), ('W', F_), ('E', F_)], [('sky', C_), ('cover', F_), ('alpha', F_), ('burn', F_)])

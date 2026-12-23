@@ -1,8 +1,8 @@
 """DARK 3. SNAGWRAITH, the stump that watches.
-Power: the free full moon in its hollow breast; living shadow runs out of the branch wings like ink into water; its eyes are two more moons, Both Eyes Open.
+Power: the free full moon in its hollow breast; it feeds the small lights in the wing branches and the two moons in the dark of the eyes, Both Eyes Open.
 One idea: a hollow tree that chose the shape of a potoo. It has swallowed no heart but a quiet full moon, and the moths of the whole wood come to it.
 Impossible body: trunk instead of a belly, open in front like a curtain; the moon hangs free inside. Its light runs through the bark and leaks out between the feathers.
-Outline: crown of a broken tree, brows like an old man's, wings that are branches and end in smoke, roots that flow from the feet like the train of a cloak.
+Outline: crown of a broken tree, brows like an old man's, wide owl wings whose long feathers grow on as bare winter branches, roots that flow from the feet like the train of a cloak.
 Face: the potoo's. Two heavy lids, two more full moons, a mouth as wide as the head, shut in one crooked line.
 Its story: the stump that opens two eyes like full moons, Both Eyes Open.
 The world answers: its shadow is a whole tree with the moon hanging in it.
@@ -33,11 +33,12 @@ class Potoo(Beast):
         n, m = 22, 40; a = np.linspace(0, 1.75, n); q = np.linspace(0, 2 * np.pi, m + 1); A_, Q_ = np.meshgrid(a, q, indexing='ij'); d = np.stack([np.sin(A_) * np.cos(Q_), np.sin(A_) * np.sin(Q_), np.cos(A_)], 2).reshape(-1, 3); r = np.minimum(A_ / 1.75, 1).ravel(); uv0 = np.c_[.5 + .495 * r * np.cos(Q_.ravel()), .5 - .495 * r * np.sin(Q_.ravel())]; f = np.array([t for i in range(n - 1) for j in range(m) for t in ([i * (m + 1) + j, (i + 1) * (m + 1) + j, i * (m + 1) + j + 1], [i * (m + 1) + j + 1, (i + 1) * (m + 1) + j, (i + 1) * (m + 1) + j + 1])]); v, nn, uv, F = [], [], [], []
         for k, sg in enumerate((1, -1)): l = unit(GAZE * V(sg, 1, 1)); x = unit(np.cross(V(0, 1, 0), l)); R = np.stack([x, np.cross(l, x), l], 1); p = d @ R.T; v.append(p * ER + EC * V(sg, 1, 1)); nn.append(p); uv.append(uv0 if sg > 0 else uv0 * V(-1, 1)[:2] + V(1, 0)[:2]); F.append(f + k * len(d))
         y, x = np.mgrid[0:S, 0:S] / (S - 1) * 2 - 1; r = np.hypot(x, y) * 1.75 / 1.0; th = np.arctan2(y, x); st_ = noise3(np.stack([np.cos(th) * 9, np.sin(th) * 9, r * .7], -1).reshape(-1, 3), 1.6, 3).reshape(S, S); st2 = noise3(np.stack([np.cos(th) * 26, np.sin(th) * 26, r * .5], -1).reshape(-1, 3), 1.6, 2).reshape(S, S)
-        d3 = np.stack([x * 1.75, -y * 1.75, r * 0], -1).reshape(-1, 3); mar = smooth(.44, .62, noise3(d3 + 4.2, 2.3, 4)).reshape(S, S); fine = noise3(d3 + 8., 9., 3).reshape(S, S) - .5; moon = mix(X('#eef1ff'), X('#9fa6d8'), mar * .70) * (1 + .22 * fine)[..., None]; hgt = np.zeros((S, S)); rc = np.random.default_rng(12)
-        for i in range(34): rr_, ta = rc.uniform(.12, 1.05), rc.uniform(0, 6.283); cr = rc.uniform(.035, .13) * (1 if i > 5 else 1.35); q_ = np.hypot(x * 1.75 - rr_ * np.cos(ta), y * 1.75 - rr_ * np.sin(ta)) / cr; sd = (y * 1.75 - rr_ * np.sin(ta)) / cr; k_ = rc.uniform(.35, .8); moon = mix(moon, X('#8088c4'), smooth(1.05, .35, q_) * .42 * k_); moon = mix(moon, X('#ffffff'), smooth(.34, .0, np.abs(q_ - 1.02)) * np.clip(.35 + .65 * sd, 0, 1) * .60 * k_)
-        moon = mix(moon, X('#6f74c0'), smooth(.55, .92, r) * .75); moon = mix(moon, X('#1a1640'), smooth(.84, .98, r)); X_, Y_ = x * 1.75, y * 1.75; ct, st0 = np.cos(.20), np.sin(.20); X_, Y_ = X_ * ct + Y_ * st0, -X_ * st0 + Y_ * ct; c1, r1, c2, r2 = .310, .455, .985, .965  # the new moon that is about to begin: narrow, dark, leaning
-        lune = np.maximum(np.hypot(X_ - c1, Y_) - r1, r2 - np.hypot(X_ - c2, Y_)); pu = smooth(.012, -.012, lune + .012 * (st2 - .5)); ring = np.exp(-(np.maximum(lune, 0) / .07) ** 2) * (1 - pu); moon = mix(moon, X('#6a66c8'), ring * .55); c = mix(moon, X('#05040f'), pu); g = (.46 - .30 * smooth(.45, .90, r)) * (1 - pu) * smooth(.98, .90, r); em = c * g[..., None]
-        top = smooth(.10, -.30, y) * .55; c = c * (1 - top)[..., None]; em = em * (1 - top * .85)[..., None]; f_ = lambda z: Image.fromarray((srgb(z.clip(0, 1)) * 255 + .5).astype(np.uint8))
+        X_, Y_ = x * 1.75, -y * 1.75; d3 = np.stack([X_, Y_, r * 0], -1).reshape(-1, 3); fine = noise3(d3 + 8., 9., 3).reshape(S, S) - .5; neb = noise3(d3 + 2., 1.6, 4).reshape(S, S) - .5; ra = r * 1.75  # ra: angle from the middle of the look
+        c = ramp(['#04030f', '#07061c', '#100d3a', '#2a2482', '#5a50d0', '#1a1648'], np.interp(ra, [0, .45, .72, .92, 1.10, 1.45], [0, .22, .45, .66, .80, 1.]).ravel()).reshape(S, S, 3) * (1 + 1.1 * neb * smooth(.4, .8, ra))[..., None]; pool = np.exp(-(np.hypot(X_ * .8, Y_ + .78) / .34) ** 2) * smooth(.40, .62, ra); c = mix(c, X('#8f86ff'), pool * .55); em = c * (.16 + .55 * pool)[..., None]
+        MX, MY, MRR = .0, .06, .43; mx, my = (X_ - MX) / MRR, (Y_ - MY) / MRR; mr = np.hypot(mx, my); on = smooth(1.03, .97, mr); mar = smooth(.42, .64, noise3(np.stack([mx * 1.1, my * 1.1, 0 * mx + 4.2], -1).reshape(-1, 3), 1.3, 4)).reshape(S, S); moon = mix(X('#f7f5ff'), X('#a9aee6'), mar * .72) * (1 + .16 * fine)[..., None]; rc = np.random.default_rng(12)
+        for i in range(18): rr_, ta = rc.uniform(.15, .92), rc.uniform(0, 6.283); cr = rc.uniform(.06, .17); q_ = np.hypot(mx - rr_ * np.cos(ta), my - rr_ * np.sin(ta)) / cr; k_ = rc.uniform(.35, .8); moon = mix(moon, X('#8b90d2'), smooth(1.05, .35, q_) * .38 * k_); moon = mix(moon, X('#ffffff'), np.exp(-((q_ - 1.05) / .22) ** 2) * .45 * k_)
+        moon = moon * (1 - .34 * mr.clip(0, 1) ** 3)[..., None]; halo = np.exp(-np.maximum(mr - 1, 0) / .30) * (1 - on) * .62 + np.exp(-((mr - 1.62) / .05) ** 2) * .10; c = mix(c, X('#8f86ff'), halo); em = em + X('#7468ff') * (halo * .60)[..., None]; c = mix(c, moon, on); em = mix(em, moon * .66, on)
+        top = smooth(-.18, -.52, y) * .55; c = c * (1 - top)[..., None]; em = em * (1 - top * .85)[..., None]; f_ = lambda z: Image.fromarray((srgb(z.clip(0, 1)) * 255 + .5).astype(np.uint8))
         return dict(name='eye', v=np.vstack(v), n=np.vstack(nn), uv=np.vstack(uv), f=np.vstack(F), w=one(2 * len(d), 'head'), color=f_(c), emit=f_(em), rough=.8)
 K = Potoo('dark_03'); b = K.b; K.alive = .10; K.shade = (.40, .38, .70); rg = np.random.default_rng(5)
 # ============================================================ the trunk
@@ -172,7 +173,7 @@ def lid(h0, tilt, up=1):
     l, u = lk_, uk; n, m = 12, 28; v_ = unit(vk + u * tilt); u_ = unit(u - v_ * (u @ v_)); l_ = np.cross(u_, v_); l_ = l_ * np.sign(l_ @ l); lat = np.arcsin(h0) + (up * 1.5 - np.arcsin(h0)) * np.linspace(0, 1, n); lon = np.linspace(-1.7, 1.7, m); LO, LA = np.meshgrid(lon, lat); R_ = ER * (1.075 + .030 * np.exp(-((np.arange(n) - 1.2) / 1.1) ** 2))[:, None]
     q = EC + ((np.cos(LA) * np.cos(LO))[..., None] * l_ + (np.cos(LA) * np.sin(LO))[..., None] * u_ + np.sin(LA)[..., None] * v_) * R_[..., None]; q0 = EC + v_ * ER * h0 + (q[0] - EC - v_ * ((q[0] - EC) @ v_)[:, None]) * .90; vv = np.concatenate([q0[None], q]).reshape(-1, 3); N_ = n + 1
     f = np.array([t for i in range(N_ - 1) for j in range(m - 1) for t in ([i * m + j, i * m + j + 1, (i + 1) * m + j], [i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j])]); a0 = vv[f[len(f) // 2]]; f = f if np.dot(np.cross(a0[1] - a0[0], a0[2] - a0[0]), a0.mean(0) - EC) > 0 else f[:, ::-1]; tt = np.r_[np.zeros(m), np.repeat(np.linspace(.03, 1, n), m)]; K.parts.append(((vv, f, np.c_[1 - tt * .999 + 2 * K.T('lid'), np.tile((lon + 1.7) / 3.4, N_)]), 8, 'head', True))
-lid(.13, .10); lid(-.66, .0, -1)
+lid(.52, -.10); lid(-.72, .0, -1)
 # ---- planks: thick splinters of real wood with a ridge, long grain and one torn end
 def plank(C, N, W_, th, pal, bone, mirror, prof=None, torn=.25, m=10):
     C = catmull([V(*q) for q in C], m) if len(C) != m else np.array(C); t = np.linspace(0, 1, m); T = unit3(np.gradient(C, axis=0)); N = np.tile(unit(V(*N)), (m, 1)) if np.ndim(N) == 1 else np.array(N); N = unit3(N - T * (N * T).sum(1, keepdims=True)); B_ = np.cross(T, N); XR = np.array([-1, -.74, -.38, -.05, .30, .70, 1, .5, -.5]); ZR = np.array([0, .55, .80, 1.05, .72, .60, 0, -.5, -.5]) * np.r_[rg.uniform(.75, 1.25, 7), 1, 1]; XR = XR + np.r_[0, rg.uniform(-.08, .08, 5), 0, 0, 0]; E_ = 1 - torn * rg.uniform(0, 1, 9) * np.r_[1, .8, .3, .1, .5, .9, 1.2, .6, .6]; at_ = lambda A, q: np.stack([np.interp(q, t, A[:, a]) for a in range(3)], -1); w = prof or PchipInterpolator([0, .3, .75, 1], [.9, 1, .72, .34]); k = 9; V_ = []
@@ -180,9 +181,9 @@ def plank(C, N, W_, th, pal, bone, mirror, prof=None, torn=.25, m=10):
     v = np.concatenate(V_ + [(C[-1] * .4 + at_(C, np.array([E_.min() * .92]))[0] * .6)[None]]); f = [z for j in range(k) for i in range(m - 1) for z in ([j * m + i, (j + 1) % k * m + i, j * m + i + 1], [(j + 1) % k * m + i, (j + 1) % k * m + i + 1, j * m + i + 1])] + [[j * m + m - 1, (j + 1) % k * m + m - 1, k * m] for j in range(k)]; f = np.array(f); a0 = v[f[2 * (m - 1) * 3 + 6]]; f = f if np.dot(np.cross(a0[1] - a0[0], a0[2] - a0[0]), N[3]) > 0 else f[:, ::-1]
     K.parts.append(((v, f, np.c_[np.r_[np.tile(t * .999, k), .999] + 2 * K.T(pal), np.r_[np.repeat(np.clip((XR + 1) / 2, 0, 1), m), .5]]), 8, bone, mirror))
 # ---- the brow of an old man: two broad splinters lean over the eyes, run out far beyond the face and hang there
-plank([h(.004, .050, .276), h(.070, .074, .306), h(.160, .108, .303), h(.255, .142, .234), h(.350, .172, .110), h(.450, .150, -.020), h(.535, .085, -.120)], (.18, .62, .78), .054 * H, .021 * H, 'snag', 'head', True, PchipInterpolator([0, .08, .24, .50, .78, 1], [.10, .52, .95, 1., .72, .22]), .16, 15)
-plank([h(.085, .158, .268), h(.180, .196, .232), h(.285, .218, .135), h(.385, .232, .010), h(.470, .215, -.110)], (.35, .75, .58), .042 * H, .015 * H, 'snagd', 'head', True, PchipInterpolator([0, .2, .55, 1], [.4, .9, 1., .28]), .26, 11)
-plank([h(.275, .120, .175), h(.360, .110, .070), h(.450, .060, -.030), h(.500, -.020, -.090)], (.65, .35, .60), .026 * H, .011 * H, 'snagd', 'head', True, PchipInterpolator([0, .2, .6, 1], [.5, 1., .8, .2]), .20, 9)
+plank([h(.006, .150, .262), h(.070, .172, .285), h(.160, .180, .280), h(.255, .165, .218), h(.350, .120, .105), h(.440, .045, -.010), h(.505, -.050, -.090)], (.18, .62, .78), .054 * H, .021 * H, 'snag', 'head', True, PchipInterpolator([0, .08, .24, .50, .78, 1], [.10, .52, .95, 1., .72, .22]), .16, 15)
+plank([h(.060, .215, .225), h(.170, .236, .200), h(.285, .225, .115), h(.385, .185, .000), h(.465, .115, -.110)], (.35, .75, .58), .042 * H, .015 * H, 'snagd', 'head', True, PchipInterpolator([0, .2, .55, 1], [.4, .9, 1., .28]), .26, 11)
+plank([h(.285, .070, .165), h(.365, .035, .060), h(.440, -.040, -.030), h(.470, -.125, -.085)], (.65, .35, .60), .026 * H, .011 * H, 'snagd', 'head', True, PchipInterpolator([0, .2, .6, 1], [.5, 1., .8, .2]), .20, 9)
 # ---- a small sharp hook over a very wide closed mouth
 K.hard2([h(0, -.038, .215), h(0, -.046, .285), h(0, -.072, .318), h(0, -.108, .320), h(0, -.138, .304)], np.array([.030, .027, .019, .010, .0008]) * H, 'beak', 'head', mirror=False, up=(1, 0, 0), n=18, seg=12)
 K.claw(1.0)
@@ -193,35 +194,33 @@ for a, R0_, L_, w, pal, lean in ((262, .165, .30, .036, 'snagd', .34), (208, .15
 def branch(pts, rad, bone, mirror=True, n=22, seg=8, pal='branch'): K.hard2([V(*p) for p in pts], rad, pal, bone, mirror=mirror, n=n, seg=seg, ridge=.10, rn=7)
 BR = [h(-.120, .110, -.060), h(-.150, .300, -.090), h(-.215, .460, -.110), h(-.330, .590, -.090), h(-.470, .670, -.030), h(-.560, .760, .020), h(-.575, .850, .035)]; branch(BR, [.036, .029, .023, .019, .016, .012, .006], 'head', False, 34, 10)
 branch([BR[2], BR[2] + V(-.02, .10, -.03), BR[2] + V(.01, .20, -.06), BR[2] + V(.05, .27, -.07)], [.016, .011, .008, .002], 'head', False, 16, 7); branch([BR[3], BR[3] + V(-.03, .08, -.02), BR[3] + V(-.03, .17, -.06)], [.012, .008, .002], 'head', False, 12, 7); branch([BR[4], BR[4] + V(-.06, -.03, .04), BR[4] + V(-.12, -.02, .09)], [.010, .006, .0015], 'head', False, 10, 7)
-# ============================================================ twigs of the wing, bark feathers on them, smoke at the end
-SM = []; NC = 8  # columns 0..5: thin wing smoke, 6 and 7: the dense living shadow
-def wisp(p, d, n, L_, w, bone, turn, seed, mirror=True, m=18, tilt=0., wave=.35, col=None, prof=None, lift=.05):
-    """a ribbon of shadow that thins out into smoke; `turn`: how far it curls in the plane whose normal is n"""
-    d = unit(V(*d)); n = unit(V(*n) - d * (V(*n) @ d)); s_ = np.cross(n, d); t = np.linspace(0, 1, m); an = turn * t ** 1.8 + wave * np.sin(t * 5.5 + seed) * t; T = d * np.cos(an)[:, None] + s_ * np.sin(an)[:, None]; C = V(*p) + np.r_[np.zeros((1, 3)), np.cumsum(T[:-1], 0)] * L_ / (m - 1) + n * (lift * L_ * np.sin(4.2 * t + seed * 1.7) * t)[:, None]; S_ = np.cross(n, T); S_ = S_ * np.cos(tilt) + n * np.sin(tilt); w_ = w * np.interp(t, *(prof or ([0, .25, .6, 1], [.55, .95, 1.15, .55]))); M_ = np.cross(T, S_); v = np.stack([C - S_ * w_[:, None], C + M_ * (w_ * .28)[:, None], C + S_ * w_[:, None]], 1).reshape(-1, 3); nn = unit3(np.stack([M_ - S_ * .5, M_, M_ + S_ * .5], 1).reshape(-1, 3)); j = len(SM) % 6 if col is None else col; uv = np.stack([np.tile((j + np.array([.03, .5, .97])) / NC, m), np.repeat(t * .996 + .002, 3)], 1); f = np.array([z for r in range(m - 1) for k in range(2) for a in [r * 3 + k] for z in ([a, a + 1, a + 3], [a + 1, a + 4, a + 3])]); SM.append((v, nn, uv, f, bone, mirror))
+# ============================================================ the wings of an owl: long rounded feathers that go on as bare branches
 FN = V(-.10, .10, 1.)  # the wing looks forward, a little closed like an embrace
-TIP = []
-def twig(P0, ang0, ang1, L_, r, bone, z0=.0, z1=.0, vane=.040, seed=0., side=1):
-    n = 9; t = np.linspace(0, 1, n); an = np.radians(ang0 + (ang1 - ang0) * t ** 1.2) + .10 * np.sin(t * 9 + seed); D_ = np.stack([np.cos(an), np.sin(an), z0 + (z1 - z0) * t], 1); C = V(*P0) + np.r_[np.zeros((1, 3)), np.cumsum(unit3(D_)[:-1], 0)] * L_ / (n - 1); branch(C, np.interp(np.linspace(0, 1, 5), t, r * (1 - .80 * t)), bone, True, 20, 8); T = unit3(np.gradient(C, axis=0))
-    for i, s_, k in ((3, 1, .26), (5, -1, .22)): d = T[i] * .8 + np.cross(FN, T[i]) * s_ * .7; branch([C[i], C[i] + unit(d) * L_ * k * .5, C[i] + unit(d) * L_ * k + V(0, .012, 0)], [r * .42, r * .28, .0012], bone, True, 9, 6)
-    q = np.cross(unit(FN), T[2]) * side
-    quill(C[0] - V(0, 0, .022), T[1] - V(0, .06, 0), FN, L_ * .74, vane, 'dusk', bone, -.02, .03, fold=.14, m=8); quill(C[2] - V(0, .004, .026), T[3] - V(0, .10, 0), FN, L_ * .70, vane * .92, 'ash', bone, -.03, .05, fold=.14, m=8)
-    e_ = T[-1]; wisp(C[4] - V(0, 0, .012), T[5], FN, L_ * 1.15, vane * 1.15, bone, -.7 + .5 * np.sin(seed * 3), seed); wisp(C[6], T[7], FN + V(.5, 0, 0), L_ * 1.05, vane * .85, bone, 1.5 + .4 * np.sin(seed * 5), seed + 2, tilt=.5); wisp(C[7], T[8] + V(0, -.1, .1), FN, L_ * .70, vane * .55, bone, -1.9, seed + 4, tilt=-.4); TIP.append((C[-1], T[-1])); return C
-for i, (a0, a1, L_, z0, z1) in enumerate(((66, 30, .30, .10, .25), (38, -4, .37, .10, .35), (10, -34, .39, .08, .35), (-18, -58, .39, .05, .30), (-46, -78, .37, .02, .22), (-72, -94, .34, .0, .12))): twig(W + V(.012, .012 - .010 * i, -.006 * i), a0, a1, L_, .029 - .0014 * i, 'wcR', z0, z1, .044, 1.3 * i)
-for i, u in enumerate((.86, .52, .18)): p = lerp(E, W, u); twig(p + V(0, -.020, -.022), -80 - 3 * i, -97 - 2 * i, .33 + .01 * i, .015, 'wbR', .0, .06, .046, 7 + 1.7 * i)
-for i, u in enumerate((.80, .46)): p = lerp(A, E, u); twig(p + V(0, -.020, -.040), -84 - 3 * i, -96, .32 - .03 * i, .014, 'waR', -.05, .0, .046, 13 + 1.9 * i)
-for r, (o, L_, w, pl) in enumerate(((.012, .200, .034, ('ash', 'dusk')), (.028, .140, .029, ('pale', 'ash')))):  # coverts
+K.pal('prim', ['#100e2c', '#232258', '#4a4b98'], **bark); K.pal('nleaf', ['#1c2a66', '#3f55b4', '#8fa6f0'], rim='#c3d0ff', rib='#aab8f6', rimw=.07); WOODY.add(K.pi['prim']); K.pal('spark', ['#fff2c8', '#fffbe8', '#e6dcff'], glow=1., rough=.9)
+OWL = lambda k: np.array([.84, .95, .995, 1., .95, .84]) + rg.uniform(-.02, .02, 6)  # a whole, rounded feather tip
+def light(p, r, bone): p = np.asarray(p); K.hard2([p - V(0, r * 1.3, 0), p - V(0, r * .6, 0), p + V(0, r * .2, 0), p + V(0, r * 1.2, 0)], [r * .15, r * .95, r * .85, r * .05], 'spark', bone, n=8, seg=8)
+def flight(P0, ang, L_, w, bone, pal, z=.0, seed=0., br=0., sweep=-8., nb=2):
+    """one long feather of an owl. Its shaft is a living twig: beyond the soft vane it goes on as a bare branch (br: how much longer), with a night leaf or a small light at the end"""
+    n = 12; tot = L_ * (1 + br); t = np.linspace(0, 1, n); an = np.radians(ang + sweep * t ** 1.4) + .045 * np.sin(t * 8 + seed) * (br > 0) * smooth(.5, 1, t); D_ = np.stack([np.cos(an), np.sin(an), z + .16 * t], 1); C = V(*P0) + np.r_[np.zeros((1, 3)), np.cumsum(unit3(D_)[:-1], 0)] * tot / (n - 1); at_ = lambda u: np.array([np.interp(u, t, C[:, a]) for a in range(3)]); T = unit3(np.gradient(C, axis=0))
+    q = np.linspace(0, 1 / (1 + br), 9); V9 = np.array([at_(u) for u in q]); blade_(V9 - unit(FN) * .004, np.tile(FN, (9, 1)), w, pal, bone, True, True, .16, E_=OWL(0)); r0 = .0085 + .010 * w
+    if br <= 0: return
+    branch(C[1:], np.interp(np.linspace(0, 1, 5), [0, .5, 1], [r0, r0 * .72, .0014]), bone, True, 18, 7); S9 = np.cross(unit(FN), T[-3])
+    for k in range(nb):
+        u = lerp(1 / (1 + br) + .03, .93, (k + .3) / nb); sg = (-1) ** (k + int(seed)); i_ = min(int(u * (n - 1)), n - 2); d = unit(T[i_] * .85 + S9 * sg * .75 + V(0, .15, 0)); l_ = tot * br / (1 + br) * (.55 - .12 * k); p = at_(u); e_ = p + d * l_ + V(0, .012, 0); branch([p, p + d * l_ * .5 - S9 * sg * .006, e_], [r0 * .46, r0 * .30, .0011], bone, True, 9, 6); m_ = (int(seed) + k) % 3
+        if m_ == 0: K.leaf(e_, d + V(0, -.25, .1), FN, .078, .021, 'nleaf', bone, 'leaf', -.10, .12, .2, m=8)
+        elif m_ == 1: light(e_ + d * .006, .0098, bone)
+    if int(seed) % 2: light(C[-1], .0112, bone)
+    else: K.leaf(C[-1], T[-1] + V(0, -.12, .05), FN, .086, .023, 'nleaf', bone, 'leaf', -.10, .12, .2, m=8)
+AP = [68, 50, 33, 17, 1, -15, -31, -46, -60, -73]; LP_ = [.40, .50, .57, .60, .60, .575, .54, .505, .475, .45]; BP_ = [.42, .46, .48, .46, .42, .36, .30, .22, .0, .0]
+for i in range(10): flight(W + V(.016 - .003 * i, .022 - .006 * i, -.004 * i), AP[i], LP_[i], .058, 'wcR', 'prim' if i % 2 else 'dusk', .10 - .012 * i, i, BP_[i], (-13, -11, -10, -9, -8, -7, -6, -5, -4, -4)[i], 2 if i < 6 else 1)  # ten fingers of the hand
+for i in range(6): u = (.86, .68, .50, .32, .14, .02)[i]; flight(lerp(E, W, u) + V(0, -.012, -.020 - .003 * i), -80 - 2.2 * i, .435 - .006 * i, .058, 'wbR', ('dusk', 'prim')[i % 2], -.02, 20 + i, (.0, .20, .0, .22, .0, .18)[i], -4, 1)
+for i in range(4): u = (.86, .60, .36, .14)[i]; flight(lerp(A, E, u) + V(0, -.012, -.040), -92 - 1.5 * i, .40 - .035 * i, .056, 'waR', ('dusk', 'prim')[i % 2], -.03, 30 + i, 0, -2)
+for r, (L0, w, pl, z_) in enumerate(((.300, .042, ('ash', 'dusk'), .012), (.185, .034, ('pale', 'ash'), .026))):  # two rows of rounded coverts over the hand
+    for i in range(9 - r): a = np.radians(lerp(70 - 6 * r, -72, i / (8. - r))); quill(W + V(.010, .010, z_), V(np.cos(a), np.sin(a), .05), FN, L0 * (1 - .10 * abs(i - 4) / 4), w, pl[i % 2], 'wcR', -.05, .03, fold=.16, m=7, E_=OWL(0))
+for r, (o, L_, w, pl) in enumerate(((.012, .235, .038, ('ash', 'dusk')), (.028, .150, .031, ('pale', 'ash')))):  # coverts
     for i in range(11): u = (i + .5 * r) / 10.5; p = lerp(A + V(.03, .02, 0), E, u / .55) if u < .55 else lerp(E, W + V(.03, 0, 0), (u - .55) / .45); bn = 'waR' if u < .55 else 'wbR'; quill(p + V(0, -.004 + .010 * r, .020 + o * .6), V(.12 + .35 * u, -1, .10), V(-.1, .25, 1), L_ * rg.uniform(.85, 1.15), w, pl[i % 2], bn, -.08, .04, fold=.16, m=7)
 for i in range(10): u = i / 9.5; p = lerp(A + V(.03, .02, 0), E, u / .55) if u < .55 else lerp(E, W + V(.03, 0, 0), (u - .55) / .45); quill(p + V(0, -.002, -.030), V(.12 + .35 * u, -1, -.10), V(-.1, .25, -1), .20 * rg.uniform(.85, 1.15), .036, ('dusk', 'night')[i % 2], 'waR' if u < .55 else 'wbR', -.08, .04, fold=.16, m=7)
 grow()
-# ============================================================ the power: one stream of shadow bends round the moon, the other pours down over the roots
-INK = ([0, .12, .35, .65, 1], [.10, .22, .62, 1.05, 1.35])
-def ink(p, d, L_, w, bone, seed, curl=.8, n=(.12, .10, 1.)):
-    """like ink let into water: a thread, then a slow cloud of fine veils that sinks, turns over and drifts apart"""
-    p, d, n = V(*p), unit(V(*d)), unit(V(*n)); s_ = np.cross(n, d)
-    for i, (sp, k, wd, tl, cu) in enumerate(((0, 1., 1., .0, 1.), (.07, .86, .85, .55, .55), (-.08, .92, .80, -.50, 1.5), (.16, .66, .62, .25, -.6), (-.14, .74, .60, -.2, 2.1))): wisp(p - d * .05, d + s_ * sp + n * .10 * np.sin(seed + i * 2), n, L_ * k, w * wd, bone, curl * cu, seed + i * .55, False, 28, tl, .85, 6 + i % 2, INK, .12)
-for i, L_, w, cu in ((1, 1.05, .135, -1.5), (3, .95, .135, -1.0), (5, .80, .115, 1.1), (7, .62, .095, .9)):  # from the tips of the branches, down and outwards; the breast stays free
-    for sg in (1, -1): (p, d), m_ = TIP[i], V(sg, 1, 1); bn = ('wcR' if i < 6 else 'wbR')[:-1] + ('R' if sg > 0 else 'L'); k_ = 1 + .10 * sg * np.sin(i * 2.); ink(p * m_, (d * .55 + V(.18, -.75, .06)) * m_, L_ * k_, w, bn, i * 1.7 + 2.2 * (sg > 0), cu * sg * (1.15 if sg > 0 else .85), (.12 * sg, .10, 1.))
-for i, (x, z, a) in enumerate(((.62, .30, 60), (.74, -.10, 95), (.55, -.52, 140), (.34, .58, 25), (.88, .10, 80), (.30, -.80, 165))): a = np.radians(a); wisp(V(x, .035, z), V(np.sin(a), .10, np.cos(a)), V(0, 1, .2), .46, .085, 'root', (1.1, -.9)[i % 2], i * 1.7, True, tilt=.9, wave=.45)
 # ============================================================ the moths, round the moon and on the last branch
 def moth(p, u, n, s_, bone, op=.35):
     """s_: length of a fore wing. Broad triangular fore wings, round hind wings, a furry body, two combs."""
@@ -277,14 +276,6 @@ def moon(bn, bi, one, S):
     y, x = np.mgrid[0:256, 0:512]; la_, lo_ = (.5 - (y + .5) / 256) * np.pi, (x + .5) / 512 * 2 * np.pi; D_ = np.stack([np.cos(la_) * np.sin(lo_), np.sin(la_), np.cos(la_) * np.cos(lo_)], -1).reshape(-1, 3); mar = smooth(.48, .60, noise3(D_ + 5.3, 1.5, 3)); fine = noise3(D_ + 9, 7., 3) - .5; c = mix(np.tile(PALE, (len(D_), 1)), X('#cda55e'), mar * .85)
     for (a, b_, z), r_ in (((.45, .35, .82), .20), ((-.35, -.45, .82), .16), ((.75, -.25, .60), .15), ((-.62, .42, .66), .13), ((.10, -.80, .58), .12), ((.92, .30, .1), .17), ((-.9, -.1, .3), .14), ((.05, .12, .98), .09), ((.2, .7, -.6), .2), ((-.5, -.2, -.8), .22)): q = np.linalg.norm(D_ - unit(V(a, b_, z)), axis=1) / r_; c = mix(c, X('#cfa964'), smooth(.95, .70, q) * .5); c = mix(c, X('#fffdf4'), smooth(.16, .0, np.abs(q - 1.02)) * .6)
     c = (c * (1 + .25 * fine)[:, None]).reshape(256, 512, 3); im = lambda a: Image.fromarray((srgb(a.clip(0, 1)) * 255 + .5).astype(np.uint8)); return dict(name='moon', v=d * MR + OC, n=d, uv=uv, f=f, w=one(len(d), 'orb'), color=im(c), emit=im(c * .40), rough=.9)
-def smoke(bn, bi, one, S):
-    pr = lambda q: q[:-1] + 'L' if q[-1] == 'R' and q[:-1] + 'L' in bi else q; v, n, uv, f, w, gr, o = [], [], [], [], [], [], 0
-    for a, b_, c_, d, q, m in SM:
-        for k in range(2 if m else 1): e_ = V(-1, 1, 1) if k else 1.; gr.append((sum(len(z) for z in f), sum(len(z) for z in f) + len(d))); v.append(a * e_); n.append(b_ * e_); uv.append(c_); f.append((d[:, ::-1] if k else d) + o); w.append(one(len(a), pr(q) if k else q) if isinstance(q, str) else (lambda g: one(len(a), q[0]) * (1 - g) + one(len(a), q[1]) * g)(smooth(q[2], q[3], c_[:, 1])[:, None].astype(np.float32))); o += len(a)
-    cw = S // 4; Wd = cw * NC; y, x = np.mgrid[0:S, 0:Wd]; j = x // cw; u = (x % cw + .5) / cw * 2 - 1; t = (y + .5) / S; P3 = np.stack([u * 1.4 + j * 7.1 + .5 * np.sin(t * 6 + j), t * 3.2, j * 3.3 + t * .6], -1).reshape(-1, 3); n1 = noise3(P3, 1.3, 4).reshape(S, Wd); n2 = noise3(np.stack([u * 5 + j * 5.3 + .9 * np.sin(t * 7 + j * 2), t * 2.4, j * 1.7 + 0 * t], -1).reshape(-1, 3), 1., 3).reshape(S, Wd)
-    ed = smooth(1.0, .45, np.abs(u + .35 * (n1 - .5))); a = ed * smooth(.0, .10, t) * smooth(1.02, .45, t + .30 * (n1 - .5)); a = a * (1 - smooth(.25, .85, t) * smooth(.62, .38, n2) * .95); a = np.clip(a * .92, 0, 1); a[:, :] *= (np.abs(u) < .97); c = ramp(['#15123a', '#2a2566', '#5548b4', '#9a8cf5', '#cfc8ff'], np.clip(t * 1.05 + .5 * (n2 - .5), 0, 1).ravel()).reshape(S, Wd, 3); em = c * (.06 + .42 * smooth(.3, 1., t))[..., None]
-    dk = j >= 6; wx = u + .30 * np.sin(t * 5 + j * 2.1) * t + .5 * (n1 - .5) * t; st1 = noise3(np.stack([wx * 3.4 + j * 9.7, t * 2.6, j * 3.3 + 0 * t], -1).reshape(-1, 3), 1., 4).reshape(S, Wd); st3 = noise3(np.stack([wx * 13 + j * 5.1, t * 3.4, j * 1.9 + 0 * t], -1).reshape(-1, 3), 1., 3).reshape(S, Wd); dn = .80 * st1 + .20 * st3; th = lerp(.24, .56, smooth(.0, .9, t)); a2 = smooth(th - .16, th + .20, dn) * smooth(1.0, .42, np.abs(u + .30 * (n1 - .5))) * smooth(0, .03, t) * smooth(1.0, .52, t + .30 * (n1 - .5)) * (np.abs(u) < .97); a = np.where(dk, np.clip(a2 * .96, 0, 1), a); lt = np.clip(.75 * smooth(th + .16, th - .02, dn) * smooth(.05, .5, t) + .30 * smooth(.5, 1., t), 0, 1); c2 = ramp(['#04030c', '#0a0822', '#231c66', '#6e5ce0', '#c3b8ff'], lt.ravel()).reshape(S, Wd, 3); c = np.where(dk[..., None], c2, c); em = np.where(dk[..., None], c2 * (.40 * smooth(.35, 1., lt))[..., None], em)
-    im = lambda q: Image.fromarray((srgb(q.clip(0, 1)) * 255 + .5).astype(np.uint8)); return dict(name='smoke', v=np.vstack(v), n=np.vstack(n), uv=np.vstack(uv), f=np.vstack(f), w=np.vstack(w), color=Image.fromarray(np.dstack([np.asarray(im(c)), (a * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=im(em), rough=.95, double=True, blend=True, groups=gr)
 def treeshade(bn, bi, one, S):
     """its shadow on the ground, for the picture (bone perch): a whole old tree, and the moon hangs in its branches"""
     r = np.random.default_rng(5); seg = []
@@ -307,20 +298,16 @@ def treeshade(bn, bi, one, S):
     f = np.array([z for i in range(ny - 1) for k in range(nx - 1) for z in ([i * nx + k, (i + 1) * nx + k, i * nx + k + 1], [i * nx + k + 1, (i + 1) * nx + k, (i + 1) * nx + k + 1])]); v = np.array(v); f = f if np.cross(v[f[0, 1]] - v[f[0, 0]], v[f[0, 2]] - v[f[0, 0]])[1] > 0 else f[:, ::-1]
     im = lambda q: Image.fromarray((srgb(q.clip(0, 1)) * 255 + .5).astype(np.uint8)); return dict(name='treeshade', v=v, n=np.tile(V(0, 1., 0), (len(v), 1)), uv=np.array(uv), f=f, w=one(len(v), 'perch'), color=Image.fromarray(np.dstack([np.asarray(im(c)), (al.clip(0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA'), emit=im(em), rough=1., double=True, blend=True, groups=[(0, len(f))])
 B('perch', 'root', (0, 0, -.02))
-K.extra = [treeshade, moon, smoke]; _wg = kit.write_glb
+K.extra = [treeshade, moon]; _wg = kit.write_glb
 def write_glb(path, bones, parts, quality=90):
     bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + [g(bn, bi, one, 512) for g in K.extra], quality); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
     for m in j['materials']:
-        if m['name'] in ('smoke', 'treeshade'): m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
+        if m['name'] in ('treeshade',): m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
     j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
 kit.write_glb = write_glb
-# ============================================================ pose: very still, one wing a little more open than the other, as if it were a branch and the wind had moved it
-K.pose = dict(hips=[-.01, 0, .02], spine=[0, .02, .01], chest=[0, .04, -.02], neck=[0, .10, -.02], head=[.05, .24, -.02], waR=[0, -.14, .10], wbR=[0, -.10, .02], waL=[0, .20, .06], wbL=[0, .12, -.02], skb0L=[0, .12, 0], skc0R=[0, -.10, 0], tail1=[0, .30, 0], tail0=[0, .10, 0])
-# ============================================================ magic for the game: the smoke of the wings flows and lets go of small wisps; its steps leave moonlight
+# ============================================================ pose: an old tree in the wind. The trunk leans and turns, the head tilts back the other way: who is there?
+K.pose = dict(hips=[-.01, .02, -.02], spine=[.01, .10, -.09], chest=[.02, .13, .02], neck=[0, .06, .07], head=[.04, .10, .12], waR=[0, -.12, .16], wbR=[0, -.08, .05], wcR=[0, -.05, .04], waL=[0, .16, .02], wbL=[0, .10, -.04], wcL=[0, .06, -.04], skb0L=[0, .12, 0], skc0R=[0, -.10, 0], tail1=[0, .30, 0], tail0=[0, .10, 0])
+# ============================================================ magic for the game: the long feathers ripple a little; its steps leave moonlight
 from wonder import wonder
-_sm = cKDTree(np.abs(np.vstack([q[0] for q in SM])) * V(1, 0, 0) + np.vstack([q[0] for q in SM]) * V(0, 1, 1)); _st = np.concatenate([q[2][:, 1] for q in SM])
-def smk_(a, b_, k=1.):
-    def f(A_, N, q, P): d, i = _sm.query(A_); return k * (d < .004) * smooth(a, b_, _st[i]), '#000000', 0.
-    return f
-wonder(K, shed=[smk_(.45, .8)], into='smoke', flow=[smk_(.1, .9, .8)], trace='light', power='orb', reach=.30)
+wonder(K, flow=['prim'], trace='light', power='orb', reach=.30)
 if __name__ == '__main__': K.save(tris=46000)

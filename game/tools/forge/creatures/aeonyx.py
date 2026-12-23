@@ -423,7 +423,7 @@ def my_pal(p, t, x, P, N, wob=0.):
         c, hm, ro, em = base_pal(p, t, x, P, N, wob); la_ = np.clip(.5 + .42 * np.sin(N @ V(11, 7, 17)) + .22 * np.sin(P @ V(9, 40, 13)), 0, 1); c = mix(ramp(['#3a3142', '#6d5a62', '#a98a78', '#ecd3a6'], np.clip(.15 + .7 * la_ + .5 * (noise3(P, 24., 3) - .5), 0, 1)), c, .75 * smooth(.2, .7, N[:, 1] + .4) if nm == 'st2' else 0.); _, i_, e_ = cracks(P, .24, 4, .30); k = smooth(.045, .012, e_) * smooth(.35, .55, noise3(P + 5, 6., 2)); c = mix(c * (.85 + .3 * i_)[:, None], X('#ffb648'), k); return c, -.003 * k, ro, X('#ff9a2a') * (k * ph(.2, .85, 1.15))[:, None]
     if nm == 'sk1': g = noise3(P, 14., 3); up_ = .5 + .5 * N[:, 1]; c = ramp(['#6f9be0', '#c3dcfa', '#ffffff'], np.clip(.15 + .75 * up_ + .5 * (g - .5), 0, 1)); return c, .004 * g, np.full(len(t), .95), c * ph(.05, .14, .32)
     if nm in ('ic1', 'ic2'): c, hm, ro, em = base_pal(p, t, x, P, N, wob); g = noise3(P, 20., 3); fl = np.abs(N @ unit(V(.4, .7, .6))); c = mix(c, X('#ffffff'), smooth(.80, .98, fl) * .7) * (1 + .25 * (g - .5))[:, None]; return c, hm, ro, em + c * (smooth(.7, .98, fl) * ph(.05, .20, .35))[:, None]
-    if PHASE == 3 and nm in ('mane', 'plume', 'beard', 'throat', 'ruff'): c, hm, ro, em = base_pal(p, t, x, P, N, wob); return mix(c, X('#fff6e0'), .30 * t), hm, ro, em + X('#ffe9bd') * (.20 * smooth(.25, 1., t))[:, None]
+    if PHASE == 3 and nm in ('beard', 'ruff'): c, hm, ro, em = base_pal(p, t, x, P, N, wob); return mix(c, X('#fff6e0'), .30 * t), hm, ro, em + X('#ffe9bd') * (.20 * smooth(.25, 1., t))[:, None]
     return base_pal(p, t, x, P, N, wob)
 LIT = ('cov', 'cov2', 'mane', 'mane2', 'lip2', 'bone')
 FINE = ('mane', 'mane2', 'mane3', 'throat', 'legf', 'ruff', 'ruff2', 'ruff3', 'cov', 'cov2', 'lip2', 'night', 'nsec')
@@ -477,8 +477,8 @@ def my_skin(P, N):
     return c, hm + hh * k_, np.maximum(ro, .62 + .26 * leg), em
 K.furmap, K._skin = keep_map, my_skin
 K.shade = (.50, .50, .78); K.alive = .10
-# ------------------------------------------------------------------ soft light: one sheet of see-through pictures (an aura behind each power, the glow of the ring, rings of light under the feet)
-AU = []; LIFT = (.76, .98); B('perch', 'root', V(0, 0, 0)); CELL = dict({c_: (i * 64, 0, i * 64 + 64, 512) for i, c_ in enumerate(CLS)}, rip=(768, 0, 1024, 256), sun=(768, 256, 1024, 512), sta=(0, 512, 512, 1024), stb=(512, 512, 1024, 1024))
+# ------------------------------------------------------------------ soft light: one sheet of see-through pictures (an aura behind each power, the glow of the ring, light under the feet)
+AU = []; CELL = dict({c_: (i * 64, 0, i * 64 + 64, 512) for i, c_ in enumerate(CLS)}, rip=(768, 0, 1024, 256), sun=(768, 256, 1024, 512), sta=(0, 512, 512, 1024), stb=(512, 512, 1024, 1024))
 def paper(name, P, n, bone):
     x0, y0, x1, y1 = CELL[name]; m, k = P.shape[:2]; i, j = [q.ravel() for q in np.meshgrid(np.arange(m - 1), np.arange(k - 1), indexing='ij')]; a = i * k + j; f = np.concatenate([np.c_[a, a + k, a + 1], np.c_[a + 1, a + k, a + k + 1]]); v = P.reshape(-1, 3); g = np.cross(v[f[0, 1]] - v[f[0, 0]], v[f[0, 2]] - v[f[0, 0]]); f = f if g @ n > 0 else f[:, ::-1]; s_, t_ = np.meshgrid(np.linspace(0, 1, k), np.linspace(0, 1, m)); AU.append((v, np.tile(unit(V(*n)), (len(v), 1)), np.c_[(x0 + 1 + s_.ravel() * (x1 - x0 - 2)) / 1024, (y0 + 1 + t_.ravel() * (y1 - y0 - 2)) / 1024], f, bone))
 for F in FEATHERS: u = np.linspace(-.02, 1.10, 9); x = np.linspace(-1, 1, 3); paper(F.cl, np.array([[F.at(a, b_ * .46 * wide(a), -.035) for b_ in x] for a in u]), F.N, F.bn)
@@ -486,10 +486,9 @@ g_ = np.linspace(-1, 1, 5)
 for nm_, d_, R_, bn_ in (('sta', -.075, .385, 'ring1'), ('stb', -.215, .365, 'ring2')): paper(nm_, np.array([[C0 + (X_ * a + U_ * b_) * R_ + F_ * d_ for a in g_[::2]] for b_ in g_[::2]]), F_, bn_)
 paper('sun', np.array([[TC + (TE * a + Tu * b_) * RT_ * 2. for a in g_[::2]] for b_ in g_[::2]]), Tn, tn_)
 paper('sun', np.array([[C0 + (X_ * a + U_ * b_) * .80 + F_ * .060 for a in g_] for b_ in g_]), F_, 'chest')
-for s_ in (1, -1):  # light under the feet: a small ring that goes with each foot, and on the ground a wide one that stays
-    paper('rip', np.array([[V(LG[3][0] * s_ + a * .36, .012, .10 + b_ * .36) for a in g_[::2]] for b_ in g_[::2]]), V(0, 1, 0), 'fcR' if s_ > 0 else 'fcL')
-    if PHASE != 2 or s_ < 0: paper('rip', np.array([[V(LG[3][0] * s_ + a * .62, .006, .10 + b_ * .62) for a in g_] for b_ in g_]), V(0, 1, 0), 'perch')
-if PHASE == 2: paper('rip', np.array([[V(LIFT[0] + a * .50, .006, LIFT[1] + b_ * .50) for a in g_] for b_ in g_]), V(0, 1, 0), 'perch')
+for s_ in (1, -1):  # light under each foot goes with the foot: on the ground it is a ring round the paw, lifted it hangs under the claws
+    paper('rip', np.array([[V(LG[3][0] * s_ + a * .50, .012, .22 + b_ * .50) for a in g_[::2]] for b_ in g_[::2]]), V(0, 1, 0), 'fcR' if s_ > 0 else 'fcL')
+    if PHASE > 1: hoop(V(LG[3][0] * s_, .016, .22), (0, 1, 0), .47, .0125, 'halo', 'fcR' if s_ > 0 else 'fcL', 32)
 def aura(bn, bi, one, S):
     Z = np.zeros((1024, 1024, 4)); img_ = lambda q: Image.fromarray((srgb(q.clip(0, 1)) * 255 + .5).astype(np.uint8)); E_ = np.zeros((1024, 1024, 3)); y, x = np.mgrid[0:512, 0:64]; u, s_ = y / 511, (x + .5) / 32 - 1
     for i, c_ in enumerate(CLS): a = np.exp(-(s_ / .42) ** 2) * smooth(0, .10, u) * smooth(1., .55, u) * smooth(1., .75, np.abs(s_)); hot = mix(X(DEEP[c_] if c_ == 'dark' else MAIN[c_]), X(HOT[c_]), np.exp(-(s_ / .22) ** 2) * .5); Z[:512, i * 64:i * 64 + 64] = np.dstack([hot, a * ph(.16, .46, .66)]); E_[:512, i * 64:i * 64 + 64] = hot * ph(.3, .75, 1.)
@@ -505,8 +504,10 @@ K.extra = [aura]
 # ------------------------------------------------------------------ pose
 K.pose = ph({'neck': [.02, .02, -.03], 'neck1': [.16, .05, 0], 'neck2': [.26, .05, .03], 'head': [.34, .05, .05], 'faR': [-.06, 0, .02], 'fbR': [.04, 0, 0], 'faL': [.02, 0, -.02], 'waR': [0, -.10, .02], 'waL': [0, .10, -.02], 'wbR': [0, -.12, .03], 'wbL': [0, .12, -.03], 'wcR': [0, -.06, .04], 'wcL': [0, .06, -.04], 'hips': [0, .05, 0]},
     {'chest': [-.10, 0, .02], 'neck': [-.12, .02, -.05], 'neck1': [.02, .12, -.04], 'neck2': [.20, .14, .05], 'head': [.30, .14, .07], 'faR': [-1.22, 0, .05], 'fbR': [.95, 0, 0], 'fcR': [.22, 0, 0], 'faL': [.10, 0, -.02], 'waR': [0, .02, .12], 'waL': [0, .16, -.02], 'wbR': [0, -.06, .06], 'wbL': [0, .16, .14], 'wcL': [0, .05, .08], 'hips': [0, .05, 0]},
-    {'neck': [-.16, .02, .05], 'neck1': [-.02, .08, .03], 'neck2': [.14, .10, -.03], 'head': [.28, .10, -.04], 'faR': [.08, 0, .02], 'fbR': [-.04, 0, 0], 'faL': [-.18, 0, -.02], 'fbL': [.10, 0, 0], 'waR': [0, .06, -.12], 'waL': [0, -.06, .12], 'wbR': [0, 0, -.08], 'wbL': [0, 0, .08], 'hips': [0, .05, 0]})
+    {'chest': [-.16, 0, 0], 'neck': [-.14, .02, .03], 'neck1': [-.02, .08, .02], 'neck2': [.22, .10, -.02], 'head': [.36, .10, -.03], 'faR': [-.30, 0, .10], 'fbR': [.34, 0, -.04], 'fcR': [.12, 0, 0], 'faL': [.26, 0, -.06], 'fbL': [-.06, 0, .03], 'fcL': [-.04, 0, 0], 'waR': [0, 0, .06], 'waL': [0, .20, -.06], 'wbR': [0, -.06, .05], 'wbL': [0, .16, -.03], 'wcR': [0, 0, .03], 'wcL': [0, .06, -.02], 'hips': [0, .05, 0]})
 K.pose['jaw'] = [-.045, 0, 0]
+if PHASE == 3:  # wide open, every feather burns
+    for i, d_ in enumerate((3, 1, -2, -5, -9, -14)): K.pose[f'part{i}'], K.pose[f'part{i + 6}'] = [-.05, 0, np.radians(d_)], [-.05, 0, -np.radians(d_)]
 if PHASE == 1:  # asleep all twelve lie in one closed circle
     for i, d_ in enumerate((40, 38, 33, 18, -10, -28)): K.pose[f'part{i}'], K.pose[f'part{i + 6}'] = [0, 0, np.radians(d_)], [0, 0, -np.radians(d_)]
 for i in range(NT): K.pose[f'tail{i}'] = [0, -np.interp(i, [0, 1, 3, 9, 13], ph([.18, .36, .38, .334, .114], [.12, .28, .34, .34, .20], [.12, .28, .335, .33, .16])), 0]

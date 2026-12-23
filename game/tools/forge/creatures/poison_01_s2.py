@@ -220,8 +220,9 @@ for i, C_p in enumerate(tips[:6]):  # it runs along the edges of the petals too,
 hb = bone_s(.55); c0 = at(.55); fw, up = at(.55, BN), at(.55, T0)
 for sx in (1,):  # the scent: a violet breath that flows out from under the petals, sinks and turns round her
     for sd, y0, y1, ou, w_ in ((.3, .10, -.55, 1.18, .150), (1.7, .42, -.02, 1.30, .125), (3.1, -.30, -.98, .92, .140)): wispx([c0 + V(sx * .34, 0, 0) + up * y0 - fw * .10, c0 + V(sx * .72, 0, 0) + up * (y0 + .06) - fw * .20, c0 + V(sx * ou * .92, 0, 0) + up * lerp(y0, y1, .25) - fw * .16, c0 + V(sx * ou, 0, 0) + up * lerp(y0, y1, .62) + fw * .02, c0 + V(sx * ou * .86, 0, 0) + up * y1 + fw * .22], [.05, .8 * w_, w_, w_, .5 * w_], hb, sd + (sx > 0) * .5, 1.0)
-for x, z_, L_, sg, fc in ((.94, .62, .34, 1, .5), (-.70, .86, .26, -1, .2), (-.96, .30, .20, 1, .9)): sproutx(x, z_, L_, sg, fc)
-puddlex(toperch(V(.46, 0, 1.02)), .090, 3.); puddlex(toperch(V(.72, 0, .94)), .042, 6.)
+q_ = h(.030, -.160, .322); mp = posed('head', q_)  # one drop falls from a fang, one puddle, nothing else on the floor
+for k, y in enumerate((.10, .26, .50)): dropx(q_ - V(0, y, 0), .0120 - .0014 * k, 'head', 1.7, 0., .7)
+puddlex(toperch(V(mp[0], 0, mp[2])), .085, 3.)
 from wonder import wonder
 wonder(K, power='head', trace='mist', colors=['#5a1888', '#ff8ad8', '#c9ec62'])
 K.save(res=.0070, tris=52000, head_tex=1.0)

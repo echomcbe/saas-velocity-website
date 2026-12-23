@@ -5,6 +5,10 @@ import { Jewel, U, S, M, at, arc, mix, PI, TAU, materials } from './designs/kit.
 import { DESIGNS } from './designs/index.js';
 import { firstRing, blankRing } from './designs/first.js';
 import { hang } from './designs/charms.js';
+import { secondCut, readyGlow } from './designs/risen.js';
+import { FINDS } from './designs/finds.js';
+import { RELICS } from './designs/relics.js';
+import { PROPS } from './designs/props.js';
 
 const SPECIAL = { first: firstRing, aeonyx: firstRing, blank: blankRing, blank_ring: blankRing };
 
@@ -13,15 +17,15 @@ const seedOf = (id) => { let h = 7; for (const c of String(id)) h = (h * 31 + c.
 const G = () => globalThis.game;
 const detailNow = () => (G()?.quality?.name === 'low' ? 0.75 : 1);
 
-function shapes(id, cls, stage, detail, record) {
-  const key = `${id}|${stage}|${detail}`; let e = cache.get(key); if (e) { cache.delete(key); cache.set(key, e); return e; }
+function shapes(id, cls, stage, detail, record, risen) {
+  const key = `${id}|${stage}${risen ? 'r' : ''}|${detail}`; let e = cache.get(key); if (e) { cache.delete(key); cache.set(key, e); return e; }
   const j = new Jewel({ stage, detail, seed: seedOf(id) }), fn = SPECIAL[id] || DESIGNS[record?.ringLike] || DESIGNS[id] || Object.entries(DESIGNS).find(([k]) => k.startsWith(cls))?.[1];
-  if (fn) fn(j); else j.band({}); e = j.finish(); e.key = key; e.users = 0; cache.set(key, e);
+  if (fn) fn(j); else j.band({}); if (risen) secondCut(j, id, cls); e = j.finish(); e.key = key; e.users = 0; cache.set(key, e);
   if (cache.size > MAX) for (const [k, q] of cache) { if (q.users > 0 || k === key) continue; q.solid?.dispose(); q.veil?.dispose(); cache.delete(k); if (cache.size <= MAX) break; }
   return e;
 }
 /** Makes the shape of a ring ready while nothing happens, so that the first throw does not stutter. True when there was something to do. */
-export function warmRing(record, stage = 3) { const st = Math.min(3, Math.max(1, stage || 3)), d = detailNow(); if (!record?.id || cache.has(`${record.id}|${st}|${d}`)) return false; shapes(record.id, record.cls || record.id.split('_')[0], st, d, record); return true; }
+export function warmRing(record, stage = 3, risen = false) { const st = Math.min(3, Math.max(1, stage || 3)), d = detailNow(); if (!record?.id || cache.has(`${record.id}|${st}${risen ? 'r' : ''}|${d}`)) return false; shapes(record.id, record.cls || record.id.split('_')[0], st, d, record, risen); return true; }
 const tick = () => { const g = G(); U.uT.value = g ? g.time || performance.now() / 1000 : performance.now() / 1000; U.uStill.value = g?.settings?.v?.reducedMotion ? 0.15 : 1; };
 
 const put = (root, e, m, shadow, cull) => { for (const [geo, mat, order] of [[e.solid, m.solid, 0], [e.veil, m.veil, 1]]) { if (!geo) continue; const q = new THREE.Mesh(geo, mat); q.onBeforeRender = tick; q.renderOrder = order; q.castShadow = !order && shadow; q.frustumCulled = cull; root.add(q); } e.users++; };
@@ -47,13 +51,24 @@ export function buildCharm(t, o = {}) {
   root.userData = { charm: id, tris: e.tris, release() { if (!this.gone) { this.gone = true; e.users--; root.removeFromParent(); } } }; return root;
 }
 
-/** The ring of one creature. opts: stage 1..3 (4 and 5 look like 3), detail 0.5..1.5, shadow, temper 0..5, trinkets [ids] */
+// ---------- things that help a ring to grow ----------
+const single = (key, make, detail, o) => { const e = piece(key, make, detail), root = new THREE.Group(); root.name = key; put(root, e, materials(o.renderer || G()?.renderer), o.shadow !== false, o.cull !== false); root.userData = { tris: e.tris, release() { if (!this.gone) { this.gone = true; e.users--; root.removeFromParent(); } } }; return root; };
+/** The class find that lies about in the homeland of a class (fire, water ...). About 0.4 wide, the ground is at y -0.2. */
+export const buildFind = (cls, o = {}) => (FINDS['g_' + cls] || FINDS[cls] ? single('find|' + cls, FINDS['g_' + cls] || FINDS[cls], 0.9, o) : null);
+/** One relic of a legendary (fire_L1_r2), the same size. */
+export const buildRelic = (id, o = {}) => (RELICS[id] ? single('relic|' + id, RELICS[id], 0.9, o) : null);
+/** What stands round a relic, in metres. userData.prop = {at, rot, spin, bob}: where the relic goes. */
+export const buildProp = (name, o = {}) => { const p = PROPS[name]; if (!p) return null; const g = name === 'none' ? Object.assign(new THREE.Group(), { userData: { release() { g0(this); } } }) : single('prop|' + name, p.make, 0.85, o); g.userData.prop = p; g.userData.root = g; return g; };
+const g0 = (u) => u.root?.removeFromParent();
+
+/** The ring of one creature. opts: stage 1..3 (4 and 5 look like 3), detail 0.5..1.5, shadow, temper 0..5, trinkets [ids], risen (the second cut of a legendary), ready (the soft light of a full circle) */
 export function buildRing(record, opts = {}) {
-  const id = typeof record === 'string' ? record : record.id, cls = record.cls || id.split('_')[0], stage = Math.min(3, Math.max(1, opts.stage || 3)), e = shapes(id, cls, stage, opts.detail || detailNow(), record), m = materials(opts.renderer || opts.game?.renderer || G()?.renderer), root = new THREE.Group(), used = [e], kids = [], sh = opts.shadow !== false, cull = opts.cull !== false;
+  const id = typeof record === 'string' ? record : record.id, cls = record.cls || id.split('_')[0], stage = Math.min(3, Math.max(1, opts.stage || 3)), risen = !!opts.risen && /_L[12]$/.test(id), e = shapes(id, cls, stage, opts.detail || detailNow(), record, risen), m = materials(opts.renderer || opts.game?.renderer || G()?.renderer), root = new THREE.Group(), used = [e], kids = [], sh = opts.shadow !== false, cull = opts.cull !== false;
   root.name = 'ring:' + id; put(root, e, m, sh, cull); let tris = e.tris; const T = Math.min(5, opts.temper | 0);
   if (T > 0) { const c = G()?.data?.classes?.[cls]?.color || TINT[cls] || '#ffd27a', q = piece(`temper|${T}|${c}`, (j) => smithMarks(j, T, c)); put(root, q, m, false, cull); used.push(q); tris += q.tris; }
   (opts.trinkets || []).slice(0, 3).forEach((t, i) => { if (!t) return; const k = buildCharm(t, { ...opts, shadow: sh, cull }), a = HOOKS[i]; k.scale.setScalar(0.82); k.position.set(Math.cos(a) * 0.985, Math.sin(a) * 0.985, 0.03 + i * 0.01); root.add(k); kids.push(k); tris += k.userData.tris; });
-  root.userData = { ring: id, stage, tris, inner: 0.76, outer: 1, release() { if (this.gone) return; this.gone = true; for (const q of used) q.users--; for (const k of kids) k.userData.release(); root.removeFromParent(); } }; return root;
+  if (opts.ready) { const c = G()?.data?.classes?.[cls]?.color || TINT[cls] || '#ffd27a', q = piece('ready|' + c, (j) => readyGlow(j, c)); put(root, q, m, false, cull); used.push(q); }
+  root.userData = { ring: id, stage, risen, tris, inner: 0.76, outer: 1, release() { if (this.gone) return; this.gone = true; for (const q of used) q.users--; for (const k of kids) k.userData.release(); root.removeFromParent(); } }; return root;
 }
 const TINT = { fire: '#ff6a2b', water: '#2fb6d8', ice: '#bfeaff', earth: '#c98a4b', leaf: '#7fc84a', magic: '#9a5cff', sky: '#8fc4ff', electric: '#ffd21f', fairy: '#ff8fc0', dark: '#7a6ad0', light: '#ffe08a', poison: '#a6f02f' };
 /** call when a ring model is no longer shown, so its memory can be reused */
@@ -85,8 +100,8 @@ function snap(renderer, scene, cam, size) {
   if (k === size) return a; const b = document.createElement('canvas'); b.width = b.height = size; const y = b.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(a, 0, 0, size, size); return b;
 }
 /** one square picture of a ring as a canvas */
-export function renderRing(renderer, record, { size = 160, stage = 3, yaw, pitch, temper, trinkets, pad } = {}) {
-  const st = photo(renderer), root = buildRing(record, { stage, renderer, detail: 1, temper, trinkets }); st.scene.add(root); frameRing(root, st.cam, { yaw, pitch, pad }); const c = snap(renderer, st.scene, st.cam, size); releaseRing(root); return c;
+export function renderRing(renderer, record, { size = 160, stage = 3, yaw, pitch, temper, trinkets, pad, risen } = {}) {
+  const st = photo(renderer), root = buildRing(record, { stage, renderer, detail: 1, temper, trinkets, risen }); st.scene.add(root); frameRing(root, st.cam, { yaw, pitch, pad }); const c = snap(renderer, st.scene, st.cam, size); releaseRing(root); return c;
 }
 export function renderCharm(renderer, t, { size = 96 } = {}) { const st = photo(renderer), root = buildCharm(t, { renderer }); st.scene.add(root); frameRing(root, st.cam, { yaw: -0.4, pitch: 0.16, pad: 1.06 }); const c = snap(renderer, st.scene, st.cam, size); root.userData.release(); return c; }
 
@@ -97,11 +112,13 @@ const cutOut = (S, id, size) => { const n = S.at[id], c = document.createElement
 const icons = new Map(), url = (c) => c.toDataURL('image/webp', 0.92);
 const keep = (key, u, max = 420) => { if (icons.size > max) icons.delete(icons.keys().next().value); icons.set(key, u); return u; };
 /** picture of a ring as a data URL (clear background). opts: stage, size, temper, trinkets */
-export function ringIcon(record, { stage = 3, size = 160, temper = 0, trinkets = null, game = null } = {}) {
-  const id = typeof record === 'string' ? record : record.id, tr = (trinkets || []).filter(Boolean), st = Math.min(3, Math.max(1, stage || 3)), key = `${id}|${st}|${size}|${temper | 0}|${tr}`, u = icons.get(key); if (u) return u;
-  const S1 = SHEETS.rings; if (S1 && st === 3 && !temper && !tr.length && size <= S1.cell * 1.3 && S1.at[id] !== undefined) return keep(key, url(cutOut(S1, id, size)));
-  const r = game?.renderer || G()?.renderer; return r ? keep(key, url(renderRing(r, record, { size, stage: st, temper, trinkets }))) : '';
+export function ringIcon(record, { stage = 3, size = 160, temper = 0, trinkets = null, game = null, risen = false } = {}) {
+  const id = typeof record === 'string' ? record : record.id, tr = (trinkets || []).filter(Boolean), st = Math.min(3, Math.max(1, stage || 3)), key = `${id}|${st}${risen ? 'r' : ''}|${size}|${temper | 0}|${tr}`, u = icons.get(key); if (u) return u;
+  const S1 = SHEETS.rings; if (S1 && st === 3 && !risen && !temper && !tr.length && size <= S1.cell * 1.3 && S1.at[id] !== undefined) return keep(key, url(cutOut(S1, id, size)));
+  const r = game?.renderer || G()?.renderer; return r ? keep(key, url(renderRing(r, record, { size, stage: st, temper, trinkets, risen }))) : '';
 }
+/** picture of a find (g_fire) or a relic (fire_L1_r1) as a data URL */
+export function findIcon(id, { size = 96, game = null } = {}) { const key = `f|${id}|${size}`, u = icons.get(key); if (u) return u; const r = game?.renderer || G()?.renderer, root = r && (id.startsWith('g_') ? buildFind(id.slice(2), { renderer: r }) : buildRelic(id, { renderer: r })); if (!root) return ''; const st = photo(r); st.scene.add(root); frameRing(root, st.cam, { yaw: -0.45, pitch: 0.2, pad: 1.06 }); const c = snap(r, st.scene, st.cam, size); root.userData.release(); return keep(key, url(c)); }
 /** picture of a trinket as a data URL */
 export function charmIcon(t, { size = 96, game = null } = {}) {
   const id = typeof t === 'string' ? t : t.id, key = `c|${id}|${size}`, u = icons.get(key); if (u) return u; const S1 = SHEETS.charms; if (S1 && size <= S1.cell * 1.3 && S1.at[id] !== undefined) return keep(key, url(cutOut(S1, id, size)));

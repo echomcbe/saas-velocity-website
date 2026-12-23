@@ -338,7 +338,7 @@ rs = np.random.default_rng(5); B('bowa', 'chest', V(0, 1.9, -.12)); B('bowb', 'c
 for row, (n_, RX, RY, Y_, z_, big) in enumerate(((13, 1.16, 1.00, 1.38, -.12, 1.), (18, 1.30, 1.13, 1.38, -.27, .50))):
     bw = 'bowa' if row == 0 else 'bowb'; [B(f'orb{1 + i + 2 * row}', bw, V((.62, -.62)[i], 2.12, z_)) for i in range(2)]
     for i in range(n_): u = (i + .5) / n_; a = np.radians(lerp(33, 147, u)) + rs.uniform(-.02, .02); mid_ = np.sin(np.pi * u) ** 1.2; p = V(RX * np.cos(a), Y_ + RY * np.sin(a) + rs.uniform(-.018, .018), z_ + rs.uniform(-.03, .03)); L_ = big * lerp(.070, .165, mid_) * (1 + .22 * (-1) ** i); gem(p, V(np.cos(a) + rs.uniform(-.15, .15), np.sin(a), rs.uniform(-.2, .2)), L_, L_ * .185, f'orb{1 + int(u > .5) + 2 * row}', i + .3); glow_(p - V(0, 0, .006), L_ * .85, f'orb{1 + int(u > .5) + 2 * row}')
-K.extra = [wingshade, heart, gems, glows, flames]
+K.extra = [heart, gems, glows, flames]
 _wg = kit.write_glb
 def write_glb(path, bones, parts, quality=90):
     bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + [g(bn, bi, one, 512) for g in K.extra], quality); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])

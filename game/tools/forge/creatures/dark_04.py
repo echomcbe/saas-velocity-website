@@ -316,7 +316,7 @@ def fitted(fn, n=52, thr=.07):
             out.append({**d, 'v': v[use], 'uv': uv[use], 'n': np.tile(d['n'][:1], (len(use), 1)), 'w': np.tile(d['w'][:1], (len(use), 1)), 'f': f, 'groups': [(0, len(f))]})
         return out if isinstance(res, list) else out[0]
     return g
-K.extra = [fitted(owlshade), strokes, night]; _wg = kit.write_glb
+K.extra = [strokes, night]; _wg = kit.write_glb
 def write_glb(path, bones, parts, quality=90):
     bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + [g(bn, bi, one, 512) for g in K.extra], quality); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
     for m in j['materials']:
@@ -355,5 +355,5 @@ _sm = cKDTree(np.vstack([q[0] for q in SM + NS])); _st = np.concatenate([q[2][:,
 def stk_(a, b_, k=1.):
     def f(A_, N, q, P): d, i = _sm.query(A_); return k * (d < .003) * smooth(a, b_, _st[i]), '#000000', 0.
     return f
-wonder(K, shed=[stk_(.4, .8)], into='smoke', flow=[stk_(.1, .9, .7)], trace='dust', colors=['#3a1a34', '#b0647c', '#ffd9a0'], power=(0, .62, .42), reach=.34)
+wonder(K, shed=[stk_(.4, .8)], into='smoke', flow=[stk_(.1, .9, .7)], trace='dust', colors=['#3a1a34', '#b0647c', '#ffd9a0'], power='chest', reach=.34)
 if __name__ == '__main__': K.save(tris=26000)

@@ -43,7 +43,7 @@ export class Giant {
   /** Where a weak place is right now. */
   spot(p) {
     const C = this.C, c = this.c; if (p.t === C.time) return p.at; p.t = C.time; const H = c.height || 5, g = C.girth(c), s = Math.sin(c.yaw || 0), k = Math.cos(c.yaw || 0), y = c.pos.y; p.r = clamp((c.size || 7) * 0.06, 0.5, 1.5);
-    if (p.kind === 'leg') { const F = C.feetOf(c), q = F[p.i % F.n]; return p.at.set(q.x, y + Math.max(0.6, H * 0.13), q.z); }
+    if (p.kind === 'leg') { const F = C.feetOf(c), q = F[p.i % F.n]; return p.at.set(q.x, y + Math.max(0.6, H * 0.13, q.y), q.z); }
     if (p.kind === 'side') { const w = p.i ? -g : g; return p.at.set(c.pos.x + k * w, y + Math.min(H * 0.35, 1.8 + H * 0.08), c.pos.z - s * w); }
     if (p.kind === 'tail') { const h = C.hullOf(c)[0]; return p.at.set(c.pos.x + s * h.f, y + Math.min(H * 0.25, 1.6 + H * 0.05), c.pos.z + k * h.f); }
     if (p.kind === 'belly') { const f = C.front(c) * 0.12; return p.at.set(c.pos.x + s * f, y + C.under(c) * (1 - 0.3 * this.k), c.pos.z + k * f); } return this.top(p.at);

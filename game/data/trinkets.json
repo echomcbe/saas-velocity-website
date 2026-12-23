@@ -1,7 +1,7 @@
 {"about":"Trinkets. mods: what combat reads (types in js/combat/mods.js). life: help outside of fights (jump, glide, swim, hunger, rest, bond, mend; shares). anchor: where the creature wears it. make: what it costs. duel: the fair version for matches between players. New ones go at the END of the list, because team codes hold their number.",
 "materials":{
 "m_fire":{"name": "Ember Glass", "kind": "build", "cls": "fire", "price": 18, "text": "Still warm. It has been warm for nine hundred years.", "look": ["glass", "#ff7a2e", "#5a1c10"]},
-"m_water":{"name": "Tide Pearl", "kind": "build", "cls": "water", "price": 18, "text": "The sea made it by not letting something go.", "look": ["crystal", "#7fdcea", "#1f7fa6"]},
+"m_water":{"name": "Oyster Moon", "kind": "build", "cls": "water", "price": 18, "text": "The sea made it by not letting something go.", "look": ["crystal", "#7fdcea", "#1f7fa6"]},
 "m_ice":{"name": "Stay Ice", "kind": "build", "cls": "ice", "price": 18, "text": "It does not melt. It has simply decided.", "look": ["crystal", "#dff6ff", "#7fb9dc"]},
 "m_earth":{"name": "Desert Rose", "kind": "build", "cls": "earth", "price": 18, "text": "A flower that the sand drew from memory.", "look": ["stone", "#d9a066", "#8f5a32"]},
 "m_leaf":{"name": "Heartwood", "kind": "build", "cls": "leaf", "price": 18, "text": "From the middle of a tree that did not need all of it.", "look": ["wood", "#a8743c", "#6fae45"]},

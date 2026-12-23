@@ -52,7 +52,7 @@ export class Rings {
     try { this.smith = await import('./forge.js'); } catch (e) { if (!missing(e)) report(e, 'forge'); }
     try { this.fetchBody = (await import('../creatures/model.js')).preload; } catch (e) { if (!missing(e)) report(e, 'creature models'); }
     try { const M = await import('../combat/moves.js'); this.loadout = M.loadoutFor; this.kitOf = M.movesOf; } catch (e) { if (!missing(e)) report(e, 'moves'); }
-    for (const [key, file, cls] of [['growth', './growth.js', 'Growth'], ['charms', './trinkets.js', 'Trinkets'], ['anvil', './temper.js', 'Temper']]) try { const m = await import(file); this[key] = m[cls] ? new m[cls](g, this) : m; await this[key].init?.(g, this); } catch (e) { if (!missing(e)) report(e, file); }
+    for (const [key, file, cls] of [['growth', './growth.js', 'Growth'], ['scatter', './scatter.js', 'Scatter'], ['charms', './trinkets.js', 'Trinkets'], ['anvil', './temper.js', 'Temper']]) try { const m = await import(file); this[key] = m[cls] ? new m[cls](g, this) : m; await this[key].init?.(g, this); } catch (e) { if (!missing(e)) report(e, file); }
     const F = this.smith?.Forge; if (F) { this.smithy = new F(g, this); await this.smithy.init?.(); }
     g.save.slice('rings', () => this.pack(), (s) => this.unpack(s));
     const on = (n, f) => this.off.push(g.bus.on(n, f));
@@ -64,10 +64,10 @@ export class Rings {
   }
 
   // ---- save -------------------------------------------------------------------------------------------------
-  pack() { return { v: 1, owned: this.owned, equipped: this.equipped, active: this.active, packs: this.packs, extraRoom: this.extraRoom, next: this.next, seen: this.seen, dex: this.dex, charge: this.charge, smith: this.smithy?.pack?.(), charms: this.charms?.pack?.(), anvil: this.anvil?.pack?.() }; }
+  pack() { return { v: 1, owned: this.owned, equipped: this.equipped, active: this.active, packs: this.packs, extraRoom: this.extraRoom, next: this.next, seen: this.seen, dex: this.dex, charge: this.charge, smith: this.smithy?.pack?.(), charms: this.charms?.pack?.(), anvil: this.anvil?.pack?.(), scatter: this.scatter?.pack?.(), relics: this.relics?.pack?.() }; }
   unpack(s) {
     this.owned = (s.owned || []).filter((r) => r && r.id).map((r) => ({ ...fresh(r.id, r.uid), ...r })); for (const r of s.owned || []) if (r && !r.grow) this.growth?.old(this.get(r.uid)); this.packs = s.packs || 0; this.extraRoom = s.extraRoom || 0; this.next = s.next || this.owned.length + 1; this.seen = s.seen || {}; this.dex = s.dex || {}; this.charge = s.charge || 0;
-    this.equipped = [0, 1, 2].map((i) => (this.get(s.equipped?.[i]) ? s.equipped[i] : null)); this.active = clamp(s.active | 0, 0, 2); if (s.smith) this.smithy?.unpack?.(s.smith); if (s.charms) this.charms?.unpack?.(s.charms); if (s.anvil) this.anvil?.unpack?.(s.anvil);
+    this.equipped = [0, 1, 2].map((i) => (this.get(s.equipped?.[i]) ? s.equipped[i] : null)); this.active = clamp(s.active | 0, 0, 2); if (s.smith) this.smithy?.unpack?.(s.smith); if (s.charms) this.charms?.unpack?.(s.charms); if (s.anvil) this.anvil?.unpack?.(s.anvil); if (s.scatter) this.scatter?.unpack?.(s.scatter); if (s.relics) this.relics?.unpack?.(s.relics);
   }
 
   // ---- owning ------------------------------------------------------------------------------------------------
@@ -320,7 +320,7 @@ export class Rings {
       if (I.hit('nextRing')) this.nextRing(); else if (I.hit('throw')) { if (this.companion && this.companionRing === this.current) this.recall(); else this.throwRing(); } else if (I.hit('wear')) { if (this.worn && this.worn === this.current) this.unwear(); else this.wear(); } else if (I.hit('transform') && !(this.form && this.bestForm() <= this.form)) this.transform(); // once transformed, the same key is the finisher (combat)
     }
     if (this.form) { this.formLeft -= dt; this.anim.formTick(clamp(this.formLeft / this.formTime)); if (this.formLeft <= 0 && !this.busy) this.endForm(); } else if (this.formRest > 0) this.formRest -= dt;
-    this.anim.update(dt); this.tick(dt); if ((this.soon = (this.soon ?? 0.5) - dt) <= 0) { this.soon = 0.4; this.foresee(); }
+    if (!this.begun) { this.begun = true; this.scatter?.begin?.(); this.relics?.begin?.(); } this.scatter?.update?.(dt); this.relics?.update?.(dt); this.anim.update(dt); this.tick(dt); if ((this.soon = (this.soon ?? 0.5) - dt) <= 0) { this.soon = 0.4; this.foresee(); }
   }
   /** Slow needs: about 45 minutes of play from full to hungry, faster when out. Life comes back inside the ring. */
   tick(dt) {

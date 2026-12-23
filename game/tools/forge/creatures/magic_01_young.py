@@ -26,10 +26,11 @@ K.pal('bud', ['#4a3580', '#6a4d98', '#b57a2a', '#ffdc8e'], rough=.58); K.pal('ho
 K.pal('gem', ['#12a0cc', '#3fe4f4', '#e2ffff'], glow=(.75, 1.), rough=.3); K.pal('lumen', ['#38d8f0', '#a8f8ff'], glow=.95, rough=.4); K.pal('glim', ['#f0b040', '#ffe6a0'], glow=.75, rough=.45); K.pal('star', ['#1897c4', '#4fdcee', '#e2ffff'], glow=(.45, .95), rough=.4); K.pal('sleep', ['#120c38', '#2a1f6a', '#4c3c9a'], rough=.35); K.pal('claw', ['#8f7aa8', '#e6d8ee', '#fff6ff'], rough=.5); K.pal('whisk', ['#cdb6e6', '#efe4fa'], rough=.6)
 
 # ------------------------------------------------------------------ skeleton
+low_ = lambda y: np.interp(y, [0, .06, .36, 2.], [0, .06, .280, 1.92]) if AGE == 1 else y; D = lambda x, y, z: V(x, low_(y), z)   # short legs: the whole little body sits lower
 if AGE == 1:
-    HIP, SPI, CHE = V(0, .42, -.24), V(0, .45, -.06), V(0, .44, .11); NK = [V(0, .485, .205), V(0, .545, .250), V(0, .595, .285)]; K.hc = hc = V(0, .730, .350)
-    F = [V(.080, .405, .160), V(.112, .260, .120), V(.104, .125, .158), V(.108, .055, .168)]; R_ = [V(.074, .410, -.235), V(.130, .275, -.115), V(.114, .140, -.300), V(.122, .055, -.245)]
-    TL = [V(0, .450, -.315), V(0, .505, -.420), V(0, .620, -.490), V(0, .745, -.490), V(0, .825, -.425), V(0, .820, -.350), V(0, .770, -.330)]; TRD = [.052, .042, .034, .027, .021, .018]; NT = 7
+    HIP, SPI, CHE = D(0, .42, -.24), D(0, .45, -.06), D(0, .44, .11); NK = [D(0, .485, .205), D(0, .545, .250), D(0, .595, .285)]; K.hc = hc = D(0, .730, .350)
+    F = [D(.080, .405, .160), D(.112, .260, .120), D(.104, .125, .158), D(.108, .055, .168)]; R_ = [D(.074, .410, -.235), D(.130, .275, -.115), D(.114, .140, -.300), D(.122, .055, -.245)]
+    TL = [D(0, .450, -.315), D(0, .505, -.420), D(0, .620, -.490), D(0, .745, -.490), D(0, .825, -.425), D(0, .820, -.350), D(0, .770, -.330)]; TRD = [.052, .042, .034, .027, .021, .018]; NT = 7
 else:
     HIP, SPI, CHE = V(0, .900, -.370), V(0, .910, -.080), V(0, .880, .180); NK = [V(0, .885, .320), V(0, .985, .405), V(0, 1.075, .460)]; K.hc = hc = V(0, 1.200, .560)
     F = [V(.082, .830, .300), V(.104, .550, .225), V(.092, .235, .290), V(.094, .072, .300)]; R_ = [V(.074, .880, -.370), V(.116, .600, -.150), V(.100, .310, -.530), V(.102, .070, -.440)]
@@ -42,7 +43,7 @@ for n, par_, P in (('f', 'chest', F), ('b', 'hips', R_)):
 K.fr, K.bk, K.S, K.L, K.nk, K.nb, K.tail = F, R_, ag(.42, .87), ag(.22, .34), NK, NK[0], [TC[0], TC[len(TC) // 2], TC[-1]]
 # ------------------------------------------------------------------ body: a drum on four stumps, or a coat hanger with legs
 if AGE == 1:
-    b.ell('chest', [0, .398, .105], [.112, .112, .130], .07); b.ell('chest', [0, .388, .185], [.074, .082, .062], .05); b.ell('spine', [0, .362, -.065], [.130, .128, .160], .07); b.ell('hips', [0, .408, -.225], [.108, .112, .115], .07); b.ell('hips', [.055, .395, -.255], [.076, .098, .088], .05)
+    b.ell('chest', D(0, .398, .105), [.112, .112, .130], .07); b.ell('chest', D(0, .388, .185), [.074, .082, .062], .05); b.ell('spine', D(0, .362, -.065), [.130, .128, .160], .07); b.ell('hips', D(0, .408, -.225), [.108, .112, .115], .07); b.ell('hips', D(.055, .395, -.255), [.076, .098, .088], .05)
     lr = dict(fa=(.056, .050), fb=(.047, .040), fc=(.040, .040), ba=(.080, .062), bb=(.054, .040), bc=(.040, .041)); pk = (1.02, 1.05); nr = [.110, .086, .080, .082]
 else:
     b.ell('chest', [0, .790, .170], [.108, .162, .205], .07, rot(-8)); b.ell('chest', [0, .770, .310], [.074, .125, .085], .06); b.cap('spine', [0, .850, .06], [0, .880, -.28], .090, .080, .09); b.ell('spine', [0, .800, -.05], [.080, .092, .160], .06); b.ell('hips', [0, .865, -.385], [.092, .108, .140], .07); b.ell('hips', [.056, .955, -.300], [.024, .024, .044], .03); b.ell('chest', [.066, .870, .230], [.032, .125, .055], .028, rot(-24, 0, 12)); b.ell('chest', [.056, .960, .175], [.019, .036, .038], .03, rot(-24, 0, 14))
@@ -88,7 +89,7 @@ nm_ = [q[0] for q in b.bones]; ix = {q: i for i, q in enumerate(nm_)}; pr_ = lam
 
 # ------------------------------------------------------------------ wrinkles: she has more skin than cat
 borrow('def walk(p, d, dist', 'for i in range(6): z = .225'); sk_src = 'def sk(az, y'; borrow(sk_src, 'gp = sk(0, .122)')
-gp = sk(0, float(g(.128, .122))); fold = lambda bone, pts, r, up=.30, k=.016: cord(bone, pts, r, up, k)
+gp = sk(0, float(g(.128, .122))); fold = lambda bone, pts, r, up=.30, k=.016: cord(bone, [D(*p) for p in pts], r, up, k)
 az_ = lambda pts: [sk(*p) for p in pts]
 def bow(bone, pts, r, up=.32, k=.014):
     """A fold right across the middle line: laid as one half, its mirror image closes it."""
@@ -128,7 +129,7 @@ def lash_line():   # the third eye
     gn = unit(grads(K.base, gp[None])[0] * V(0, 1, 1)); return gn, unit(V(0, 1, 0) - gn * gn[1])
 gn, gu = lash_line(); GR = np.stack([V(1, 0, 0), gu, gn], 1)
 if AGE == 1:
-    B('hoop', 'neck', V(0, .575, .190)); hd = unit(V(0, -.80, .62)); HR = .222; HC = V(0, .600, .165) + hd * HR; hax = unit(np.cross(hd, V(1, 0, 0))); at = hoop(HC, hax, HR, .0250, .0115, 'hoop'); hours(at, .0100, .0125, (1,), 'hoop'); STAR = at(2 * pi / 12, .014)
+    B('hoop', 'neck', D(0, .575, .190)); hd = unit(V(0, -.76, .65)); HR = .218; HC = D(0, .600, .165) + hd * HR; hax = unit(np.cross(hd, V(1, 0, 0))); at = hoop(HC, hax, HR, .0250, .0115, 'hoop'); hours(at, .0100, .0125, (1,), 'hoop'); STAR = at(2 * pi / 12, .014)
     POW, PB = STAR, 'hoop'
     B('veil0', 'hoop', STAR)
     for i in range(9): k = i / 8; grain(STAR + V(rl.normal() * .030 + .02, .03 + .20 * k, .03 + rl.normal() * .025), .0052 * (1 - .55 * k), 'lumen' if i % 3 else 'glim', 'veil0')

@@ -76,4 +76,5 @@ K.pose = dict(neck=[.06, .16, 0], head=[.04, .20, .04], jaw=[.10, 0, 0], faR=[-.
 W.rough = dict(leaf=.75, petal=.8); W.done()
 from wonder import wonder
 wonder(K, trace='ripples', power=(0, 1.6, -.30), reach=.9)
+from solid import solid; solid(K)
 K.save(res=.0105, tris=80000)

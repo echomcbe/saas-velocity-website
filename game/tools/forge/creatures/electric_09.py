@@ -57,5 +57,6 @@ F.bolt(V(.55, 1.10, -.33), V(.66, .40, -.28), .0105, 'veil1', forks=3, amp=.12, 
 K.coat('#3d3f62', '#2a2c48', '#23253c', 'feather', .030, 1.0, marks=[K.m_region('#93a6ea', (0, .300, .19), (.085, .11, .11), .7, .30), K.m_head('#14162a', (.13, .035, .07), (.07, .040, .10), .5), K.m_head('#5a6094', (0, .17, .02), (.10, .06, .12), .5), K.m_region('#ffffff', tuple(T + V(0, .02, .05)), (.080, .055, .055), .35)], legs='#1c2a5c', tone=.40, gap=.8, mouthc='#12101f')
 K.pose = {'hips': [-.05, 0, 0], 'chest': [-.03, .04, 0], 'neck': [.0, .12, 0], 'head': [.06, .24, .12], 'baR': [-.80, .10, 0], 'bbR': [.42, 0, 0], 'bcR': [.22, 0, 0], 'baL': [.44, 0, 0], 'bbL': [-.12, 0, 0], 'bcL': [-.22, 0, 0], 'waR': [0, .05, -.06], 'waL': [0, .10, -.42], 'veil1': [0, .22, 0]}
 wonder(K, trace='sparks', power=(0, 1.1, -.45), reach=.9)
+from solid import solid; solid(K)      # small holes must not dissolve into the skin
 F.save(res=.0034, tris=42000)
 import json; J_ = json.load(open(sys.argv[1] + '.json')); J_['whole'] = True; json.dump(J_, open(sys.argv[1] + '.json', 'w'))   # the storm is see-through and most of him: keep it in the far model

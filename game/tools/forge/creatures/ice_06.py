@@ -68,4 +68,5 @@ K.pose = dict(root=[0, YAW, .0], neck=[0, .22, 0], head=[.10, .42, .10])
 K.extra = dict(lid='#b7a2ee')
 from wonder import wonder
 wonder(K, flow=[('hair', .3)], trace='frost', power=TB[8], reach=.24)
+from solid import solid; solid(K)
 K.save(res=.0060, tris=26000)

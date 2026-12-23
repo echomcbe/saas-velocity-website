@@ -55,7 +55,7 @@ def sailp(t, q, P):      # one wave that stands up from the back: deep at the ro
     u = q * .5 + .5; n = noise3(np.c_[u * 3.2, t * 1.6, 0 * t], 1., 3) - .5; n2 = noise3(np.c_[u * 9, t * 5, 0 * t + 4], 1., 2) - .5; s1 = noise3(np.c_[u * 16 + 1.2 * t, t * 1.7, 0 * t + 9], 1., 3); s2 = noise3(np.c_[u * 38 + 2 * t, t * 2.6, 0 * t + 3], 1., 2); c = ramp(['#0c2468', '#1450b0', '#1f92d4', '#6fe0ee', '#d8fbff'], np.clip(t * .86 + .34 * n + .30 * (s1 - .5), 0, 1)); c = mix(c, X('#e6fdff'), smooth(.56, .74, s1) * smooth(.15, .8, t) * .55 + smooth(.60, .76, s2) * .30 * t)
     ry = np.abs((u * NRY + .5) % 1 - .5); c = mix(c, X('#0c2060'), smooth(.26, .06, ry) * .40 * (1 - t)); d = np.minimum((1 - t) * 1.2, .02 + np.minimum(u * 1.6, 1 - u) * .85) - .075 * (n + .35) - .03 * n2; fo = lace(d, P, .070, .034, 6); al = np.maximum(smooth(-.005, .02, d) * lerp(.97, .74, smooth(.2, .9, t)), fo * smooth(-.014, .004, d)); return mix(c, FOAM, fo * .95), al, c * (.10 + .26 * t)[:, None] + FOAM * (fo * .15)[:, None]
 W.sheet(SG, sailp, 'root', 'water', 520)
-for u in np.arange(0, NRY + 1) / NRY: W.tube([sailpt(np.array(u), np.array(v)) for v in np.linspace(0, .72, 9)], [.018, .012, .008, .004, .001], lambda t, q, P: (ramp(['#1c3fa8', '#4fa8e0', '#c8f4ff'], t), 1, 0 * P), 'body0' if u < .15 else 'body1' if u < .4 else 'body2' if u < .62 else 'body3' if u < .84 else 'body4', 'fin', 5, 18, 16)      # fine silver rays hold the cloth
+for u in np.arange(0, NRY + 1) / NRY: W.tube([sailpt(np.array(u), np.array(v)) for v in np.linspace(0, .72, 9)], [.018, .012, .008, .004, .001], lambda t, q, P: (ramp(['#1c3fa8', '#4fa8e0', '#c8f4ff'], t), 1, 0 * P), dict(at=np.repeat(sailpt(np.array(u), np.array(0.))[None], 6 * 16, axis=0)), 'fin', 5, 16, 16)      # fine silver rays hold the cloth
 # ------------------------------------------------ the skin: cobalt above, silver below, wave stripes that light up in the hunt
 def coat(A, N, q, P, Na):
     x, y, z = A.T; w1, w2, w3 = noise3(P, 3., 3) - .5, noise3(P + 5, 12., 3) - .5, noise3(P + 9, 70., 2) - .5; r = (y - Y - fy(np.clip(z, -1.3, .97))) / np.maximum(fh(np.clip(z, -1.3, .97)), .03); lance = smooth(1.02, 1.20, z); tail = smooth(-1.30, -1.42, z); line = .10 + .10 * np.sin(z * 7.) + .12 * w1; up = smooth(line - .16, line + .16, r)
@@ -69,4 +69,5 @@ K.pose = dict(root=[-.62, .0, .12], body0=[.12, -.04, 0], head=[.10, -.06, 0], b
 W.rough = dict(fin=.7); W.done()
 from wonder import wonder
 wonder(K, trace='ripples', power=(0, Y + .03, 1.02), reach=.30)
+from solid import solid; solid(K)
 K.save(res=.0078, tris=70000)

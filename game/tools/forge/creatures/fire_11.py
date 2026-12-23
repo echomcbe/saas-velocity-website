@@ -66,4 +66,5 @@ K.coat('#5a4278', '#4a3466', '#d8784a', tex='hide', size=.016, relief=1.2, gap=.
 K.pose = dict(root=[0, 0, 0], chest=[-.05, .06, 0], neck=[0, .08, 0], head=[.05, .10, .10], l0aR=[0, -.10, 0], l1aR=[0, .15, 0], feL=[0, .1, -.25])
 from wonder import wonder
 wonder(K, flow=[('fire', .3)], shed=[('fire', .85)], into='sparks', trace='embers', power=tuple(SC), reach=.22)
+from solid import solid; solid(K)
 F.save(tris=42000)

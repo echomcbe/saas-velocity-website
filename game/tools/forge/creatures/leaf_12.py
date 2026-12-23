@@ -106,4 +106,5 @@ K.coat('#5fa8b4', '#7ac8bc', '#dff8e8', 'fur', .040, marks=[dusk, evening, muzzl
 K.pose = dict(neck=[.06, .0, .06], head=[.10, .06, .13], ear0R=[0, 0, -.05], ear0L=[0, -.06, .16], root=[0, -.26, 0])
 from wonder import wonder
 wonder(K, flow=[('ear', .5), ('earb', .5), ('m3', .4), ('m2', .4), 'breath'], trace='mist', power=tuple(M(0, -.02, .30)), reach=.24, colors=['#1c3458', '#4a94a4', '#f6d2a0'])
+from solid import solid; solid(K)
 K.save(res=.0056, tris=44000)

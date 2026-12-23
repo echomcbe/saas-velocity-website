@@ -81,4 +81,5 @@ D = np.radians
 K.pose = {'hips': [D(-2), 0, 0], 'chest': [D(-4), D(6), 0], 'neck': [D(-6), D(8), D(2)], 'head': [D(8), D(8), D(-5)], 'jaw': [D(8), 0, 0], 'baR': [D(6), 0, D(2)], 'bbR': [D(-4), 0, 0], 'bcR': [D(0), 0, 0], 'baL': [D(-46), 0, D(-2)], 'bbL': [D(62), 0, 0], 'bcL': [D(30), 0, 0]}
 from wonder import wonder
 wonder(K, trace='dust', power=tuple([0.] + [float(z) for z in MID[1:]]), reach=.40)
+from solid import solid; solid(K)
 K.save(res=.0052, tris=42000)

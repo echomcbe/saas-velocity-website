@@ -4133,5 +4133,36 @@
    ]
   },
   "stage": 3
+ },
+ "ice_11": {
+  "file": "assets/creatures/ice_11.glb",
+  "far": "assets/creatures/ice_11_far.glb",
+  "tris": 33999,
+  "head": [
+   0,
+   0.86,
+   1.22
+  ],
+  "H": 1.12,
+  "lift": 0,
+  "pose": {
+   "neck": [
+    0.06,
+    0,
+    0
+   ],
+   "head": [
+    0.1,
+    0.12,
+    0.04
+   ],
+   "chest": [
+    0.05,
+    0,
+    0
+   ]
+  },
+  "stage": 3,
+  "lid": "#5e5e84"
  }
 }

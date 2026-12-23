@@ -7,15 +7,15 @@ Outline: a long sawtooth ridge that falls to the tail and one endless neck, cros
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from earth_a_kit import *
 import earth_a_kit as ea
-GLOW = '#c8f0ff'; H = .60
+GLOW = '#c8f0ff'; H = .80
 K = Rock('earth_L2'); K.shade = (.46, .52, .66); b = K.b; B = b.bone
 eyes_with(iris=(.0, -.04, .70), pupil=(.40, .48), edge=.08)
 # ================================================================ body
-K.S, K.L, K.H = 1.35, .9, H; K.hc = V(0, 3.14, 2.38); hc = K.hc; h = K.h; N_ = [V(0, 1.52, .98), V(0, 1.88, 1.36), V(0, 2.32, 1.62), V(0, 2.72, 1.80), V(0, 3.00, 2.04)]; K.nk = N_; K.nb = N_[0]
+K.S, K.L, K.H = 1.35, .9, H; K.hc = V(0, 3.16, 2.44); hc = K.hc; h = K.h; N_ = [V(0, 1.52, .98), V(0, 1.88, 1.36), V(0, 2.32, 1.62), V(0, 2.72, 1.80), V(0, 3.00, 2.04)]; K.nk = N_; K.nb = N_[0]
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, 1.26, -.62]); B('spine', 'hips', [0, 1.36, -.05]); B('chest', 'spine', [0, 1.36, .48]); B('neck', 'chest', N_[0]); B('neck1', 'neck', N_[1]); B('neck2', 'neck1', N_[2]); B('neck3', 'neck2', N_[3]); B('head', 'neck3', h(0, -.05, -.22)); B('jaw', 'head', h(0, -.10, .0))
 T = K.tail = [V(0, 1.20, -1.02), V(0, 1.10, -1.42), V(0, .98, -1.86), V(0, .92, -2.30), V(0, .98, -2.72), V(0, 1.14, -3.08)]; p = 'hips'
 for i in range(5): p = B(f'tail{i}', p, T[i])
-b.ell('spine', [0, 1.18, -.05], [.46, .42, .78], .10); b.ell('chest', [0, 1.20, .52], [.42, .40, .44], .14); b.ell('hips', [0, 1.14, -.62], [.42, .38, .46], .14); b.chain(['neck', 'neck', 'neck1', 'neck2', 'neck3', 'head'], [V(0, 1.34, .62)] + N_ + [h(0, 0, -.12)], [.36, .290, .215, .165, .130, .105, .080], .12); b.chain([f'tail{i}' for i in range(5)], T, [.27, .20, .145, .100, .062, .016], .10)
+b.ell('spine', [0, 1.18, -.05], [.46, .42, .78], .10); b.ell('chest', [0, 1.20, .52], [.42, .40, .44], .14); b.ell('hips', [0, 1.14, -.62], [.42, .38, .46], .14); b.chain(['neck', 'neck', 'neck1', 'neck2', 'neck3', 'head'], [V(0, 1.34, .62)] + N_ + [h(0, 0, -.12)], [.36, .290, .220, .175, .148, .130, .110], .12); b.chain([f'tail{i}' for i in range(5)], T, [.27, .20, .145, .100, .062, .016], .10)
 rs = np.random.default_rng(3)
 for z in np.linspace(.74, -1.0, 12):
     bn_ = 'chest' if z > .26 else 'spine' if z > -.40 else 'hips'; w = np.interp(z, [-1., -.6, .5, .8], [.25, .44, .46, .32]); z1, z2 = z + rs.uniform(-.07, .07), z + rs.uniform(-.13, .13); r0 = rs.uniform(.050, .075); b.cap(bn_, [.10, 1.58, z], [w * .80, 1.38, z1], r0 * 1.2, r0, .035); b.cap(bn_, [w * .80, 1.38, z1], [w * 1.03, 1.08, z2], r0, r0 * .7, .03)
@@ -46,13 +46,13 @@ def zb(z): return 'neck1' if z > 1.18 else 'neck' if z > .84 else 'chest' if z >
 MAIN = [(1.06, .20, .10, .05), (.82, .36, .19, -.05), (.52, .62, .30, .05), (.18, .84, .36, -.06), (-.18, 1.04, .42, .04), (-.55, .76, .34, -.06), (-.86, .80, .31, .05), (-1.18, .52, .23, -.03), (-1.48, .44, .18, .02), (-1.78, .31, .135, -.01), (-2.06, .24, .100, .01), (-2.32, .17, .072, 0), (-2.56, .12, .050, 0)]
 PRF = lambda ht, rad: [(0, rad * 1.25), (ht * .14, rad * 1.02), (ht * .27, rad * .80), (ht * .41, rad * .60), (ht * .55, rad * .44), (ht * .68, rad * .30), (ht * .81, rad * .185), (ht * .92, rad * .085), (ht, rad * .012)]
 FOOT = [(.40, .27, .34, .20), (.30, -.29, .38, .20), (.02, .32, .42, .22), (-.14, -.31, .40, .21), (-.40, .30, .42, .22), (-.56, -.29, .38, .20), (-.74, .27, .36, .19), (-.92, -.24, .30, .17), (-1.10, .20, .24, .14), (-1.36, -.15, .20, .12), (.62, .22, .22, .16), (.66, -.22, .24, .16)]
-PK = np.array([(z, x, ht, rad * 1.75) for z, ht, rad, x in MAIN] + [(z, x, ht, rad * 1.5) for z, x, ht, rad in FOOT]); nz_, nu_ = 150, 49; ZZ, UU = np.linspace(1.14, -2.66, nz_), np.linspace(-1, 1, nu_); BS = np.zeros((nz_, nu_, 3)); DR = np.zeros((nz_, nu_, 3))
+PK = np.array([(z, x, ht, rad * 1.75) for z, ht, rad, x in MAIN] + [(z, x * 1.12, ht * 1.35, rad * 1.45) for z, x, ht, rad in FOOT]); nz_, nu_ = 150, 49; ZZ, UU = np.linspace(1.14, -2.66, nz_), np.linspace(-1, 1, nu_); BS = np.zeros((nz_, nu_, 3)); DR = np.zeros((nz_, nu_, 3))
 zc_, uc_ = np.linspace(1.14, -2.66, 39), np.linspace(-1, 1, 13); BC = np.zeros((39, 13, 3))
 for i, z in enumerate(zc_):
     c = V(0, np.interp(z, [-2.8, -1.9, -1.2, -.6, .6, 1.2], [1.0, .97, 1.06, 1.14, 1.20, 1.62]), z)
     for j, u in enumerate(uc_[6:]): p, _ = K.hit(c, V(np.sin(u * 1.30), np.cos(u * 1.30), 0), 1.0); BC[i, 6 + j] = p; BC[i, 6 - j] = p * V(-1, 1, 1)
 from scipy.interpolate import RegularGridInterpolator
-BS = RegularGridInterpolator((-zc_, uc_), BC)(np.stack(np.meshgrid(-ZZ, UU, indexing='ij'), -1)); DR[:] = unit3(np.c_[np.sin(UU * 1.30) * .30, np.ones(nu_), np.zeros(nu_)])[None]
+BS = RegularGridInterpolator((-zc_, uc_), BC)(np.stack(np.meshgrid(-ZZ, UU, indexing='ij'), -1)); DR[:] = unit3(np.c_[np.sin(UU * 1.30) * .60, np.ones(nu_), np.zeros(nu_)])[None]
 A_g = BS.reshape(-1, 3); rn = lambda P, f_, s_: 1 - np.abs(2 * noise3(P + s_, f_, 1) - 1); rid = .55 * rn(A_g, 2.6, 3.) + .30 * rn(A_g, 5.5, 7.) + .15 * rn(A_g, 11., 11.); wz = noise3(A_g, 3., 2) - .5; lo_, hi_ = np.percentile(rid, [4, 98]); rid = np.clip((rid - lo_) / (hi_ - lo_), 0, 1)
 hh = np.zeros(len(A_g))
 for z, x, ht, R_k in PK: d_ = np.hypot(A_g[:, 2] - z + .12 * wz, A_g[:, 0] - x + .10 * wz); hh = np.maximum(hh, ht * np.clip(1 - d_ / R_k, 0, 1) ** 1.12)
@@ -106,4 +106,5 @@ D = np.radians
 K.pose = {'neck': [D(-4), D(6), 0], 'neck1': [D(2), D(6), 0], 'neck2': [D(6), D(8), D(-2)], 'neck3': [D(14), D(8), 0], 'head': [D(16), D(16), D(-4)], 'faR': [D(8), 0, 0], 'fbR': [D(-3), 0, 0], 'fcR': [D(-5), 0, 0], 'faL': [D(-30), 0, 0], 'fbL': [D(46), 0, 0], 'fcL': [D(16), 0, 0], 'baR': [D(12), 0, 0], 'bbR': [D(2), 0, 0], 'bcR': [D(-14), 0, 0], 'baL': [D(-12), 0, 0], 'bbL': [D(10), 0, 0], 'bcL': [D(2), 0, 0], 'tail0': [0, D(8), 0], 'tail1': [0, D(12), 0], 'tail2': [D(-3), D(12), 0], 'tail3': [D(-4), D(10), 0]}
 from wonder import wonder
 wonder(K, trace='leaves', power='ring0', reach=.6)
+from solid import solid; solid(K)
 K.save(res=.0105, tris=36000)

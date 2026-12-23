@@ -115,4 +115,5 @@ K.pose = dict(root=[-.10, 0, -.10], body0=[.19, .10, 0], head=[.12, .16, .02], b
 W.rough = dict(island=.92, cloud=1., kite=.9); W.done()
 from wonder import wonder
 wonder(K, trace='ripples', power=(0, Y + 2.2, 2.2), reach=2.2)
+from solid import solid; solid(K)
 K.save(res=.052, tris=70000)

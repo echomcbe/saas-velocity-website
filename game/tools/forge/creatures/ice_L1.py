@@ -8,7 +8,7 @@ DIFFERS: a ring in the air with a hole in the middle; the largest; its magic is 
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from ice_a_kit import *
 K = Frost('ice_L1'); S = K.film; b = K.b; B = b.bone; tn = K.tint; rg = np.random.default_rng(21); K.shade = (.50, .52, .95)
-tn('ice', ['#2a48c0', '#5f9cec', '#bfe9ff', '#ffffff'], glow=(.02, .35), rough=.25); tn('bolt', ['#5a4ad0', '#9fb4ff', '#eaf6ff', '#ffffff'], glow=(.10, .75), rough=.25); tn('scal', ['#153a9c', '#2f74d4', '#7cc4f0', '#dff6ff'], rough=.35, glow=(0, .08)); tn('snow', ['#8fa0f0', '#dfeaff', '#ffffff'], barbs=.3); tn('sil', ['#7f8ab8', '#c9d3ea', '#f4f8ff'], rough=.4); tn('lid', ['#1c2a6a', '#3f66b8', '#7fb0e6']); tn('claw', ['#dff2ff', '#7f9ae0'])
+tn('ice', ['#2a48c0', '#5f9cec', '#bfe9ff', '#ffffff'], glow=(.02, .35), rough=.25); tn('bolt', ['#5a4ad0', '#9fb4ff', '#eaf6ff', '#ffffff'], glow=(.10, .75), rough=.25); tn('scal', ['#153a9c', '#2f74d4', '#7cc4f0', '#dff6ff'], rough=.35, glow=(0, .08)); tn('snow', ['#8fa0f0', '#dfeaff', '#ffffff'], barbs=.3); tn('sil', ['#7f8ab8', '#c9d3ea', '#f4f8ff'], rough=.4); tn('lid', ['#2f74d4', '#6fbcee', '#bfeafb']); tn('lock', ['#7f8cf0', '#cbd8ff', '#ffffff', '#ffffff'], barbs=.45); tn('claw', ['#dff2ff', '#7f9ae0'])
 # the ring lies in the plane x = 0 and is turned to the viewer by the pose; it opens a little so that the head comes to lie before the tail
 MC = V(0, 1.75, 0); RG = lambda a: 1.22 + .10 * np.cos(a * 1.) + .16 * smooth(200, 330, a * 57.3); TH = np.linspace(rad(-20), rad(318), 160); L = np.array([MC + V(0, np.sin(rad(128) - a) * RG(a), np.cos(rad(128) - a) * RG(a)) for a in TH])      # a grows from the neck backwards
 NR = pch([0, .06, .18, .40, .62, .82, .95, 1], [.150, .165, .225, .265, .225, .130, .050, .008])(np.linspace(0, 1, 160)); NB = [f'body{i}' for i in range(14)]; B('root', None, [0, 0, 0]); J_ = np.linspace(4, 152, 14).astype(int)
@@ -18,15 +18,19 @@ for i in range(mid - 1, -1, -1): B(NB[i], 'hips' if i == mid - 1 else NB[i + 1],
 H = 1.10; T0 = unit(L[0] - L[6]); hc = L[0] + T0 * .20 + V(0, .06, .03); K.H, K.hc, K.S, K.L = H, hc, 2., 1.; h = K.h; K.nb = L[8]; K.nk = [L[8], hc]; K.tail = [L[150], L[159]]
 B('neck', NB[0], L[3]); B('head', 'neck', h(0, 0, -.14)); B('jaw', 'head', h(0, -.08, .02))
 for j in range(0, 158, 3): b.cap(NB[int(np.argmin(np.abs(J_ - j)))], L[j], L[min(159, j + 3)], NR[j], NR[min(159, j + 3)], .05)
-e, cc = K._e, K._c; e('head', (0, .02, -.02), (.170, .150, .22), .06); cc('head', (0, .0, .10), (0, -.075, .43), .125, .070, .07); e('head', (0, -.050, .44), (.085, .055, .07), .05); e('jaw', (0, -.130, .22), (.075, .042, .22), .05); cc('head', (.045, .115, .15), (.165, .105, -.02), .036, .040, .05); e('head', (.105, -.045, .02), (.080, .080, .12), .05); b.ell('head', h(.046, -.022, .495), V(.020, .015, .028) * H, .010, None, -1); b.cut('jaw', h(0, -.100, .34), np.array([.10, .0045, .24]) * H, .008, rot(4))
+e, cc = K._e, K._c; e('head', (0, .02, -.02), (.170, .150, .22), .06); cc('head', (0, .0, .10), (0, -.070, .43), .125, .056, .07); e('head', (0, -.058, .455), (.058, .040, .078), .05); e('jaw', (0, -.130, .22), (.075, .042, .22), .05); cc('head', (.045, .115, .15), (.165, .105, -.02), .036, .040, .05); e('head', (.105, -.045, .02), (.080, .080, .12), .05); b.ell('head', h(.040, -.038, .488), V(.0085, .017, .030) * H, .008, rot(-18, 24, 38), -1); b.cut('jaw', h(0, -.100, .34), np.array([.10, .0045, .24]) * H, .008, rot(4))
 cc('head', (.060, .095, .235), (.185, .110, .060), .034, .044, .03); cc('head', (.110, -.020, .225), (.180, .000, .080), .026, .032, .035)
 orb(K, (.128, .042, .135), (.80, .08, .59), .0560, ['#ffd9a0', '#ff9a6a', '#e0503c', '#4a1a3a'], pupil=.40, top=.34)
 for k in range(27):      # scales of clear ice over the whole head, small at the nose, long at the nape
-    z = lerp(.44, -.20, k / 26.); c_ = h(0, lerp(-.055, .02, k / 26.), z); n_ = int(lerp(9, 20, k / 26.))
+    z = lerp(.475, -.20, k / 26.); c_ = h(0, lerp(-.055, .02, k / 26.), z); n_ = int(lerp(9, 20, k / 26.))
     for i in range(n_):
         a = lerp(.05, 2.5, (i + .5 * (k % 2)) / n_); p, n = K.rays(c_, V(np.sin(a), np.cos(a), 0), .6); p, n = p[0], n[0]
-        if np.linalg.norm((p - hc) / H - V(.128, .042, .16)) < .070 or np.linalg.norm((p - hc) / H - V(.046, -.022, .495)) < .045: continue
+        if np.linalg.norm((p - hc) / H - V(.128, .042, .16)) < .060 or np.linalg.norm((p - hc) / H - V(.040, -.038, .488)) < .034: continue
         K.hug(p, V(.10, .02, -1), n, lerp(.045, .100, k / 26.) * rg.uniform(.9, 1.15), lerp(.0125, .0240, k / 26.), 'scal' if (i + k) % 4 else 'ice', 'head', 'cov', .004, .008, .22, m=6, nx=5)
+for q, (cnt, up_, l_) in enumerate(((9, .0, .062), (10, .022, .074))):      # two rows of scales over the ridge of the eye, down to the lid
+    for i in range(cnt):
+        t_ = (i + .5 * q) / (cnt - .5); c_ = V(*lerp(V(.066, .118, .240), V(.186, .108, .040), t_)) + V(0, up_ + .018 * np.sin(PI * t_), -.01 * q); p, n = K.snug(hc + (c_ + V(.01, .035, .01)) * H, 6)
+        K.hug(p[0], V(.45, -.10, -1), n[0], l_ * rg.uniform(.9, 1.1), .0185, 'scal', 'head', 'cov', .004, .008, .22, m=6, nx=5)
 K.lay()
 # antlers: two forks of frozen lightning
 def bolt(p, d, L_, r, dep, sd):
@@ -40,7 +44,9 @@ bolt(h(.085, .125, -.02), V(.45, 1.0, -.30), 1.25, .056, 2, 5); bolt(h(.110, .08
 S.tex('w', 1024, 384, torn(['#ffffff', '#eef4ff', '#c9d6ff', '#9fb0fa', '#7f7cf0'], 3.1, .60, .10), blend=False); S.tex('u', 1024, 384, torn(['#cfe0ff', '#8fa8f8', '#5a66e6', '#4a3fc8'], 8.2, .58, .07), blend=False)
 LT = unit3(np.gradient(L, axis=0)); OUT = unit3(L - MC)
 for i in range(64):
-    j = int(2 + 34 * (i / 64.)); a = rg.uniform(-1.5, 1.5); o = OUT[j] * np.cos(a) + X_ * np.sin(a); p = L[j] + o * NR[j] * .85; q = i / 64.; C = line([p, p + o * .20 + LT[j] * .14, p + o * .30 + LT[j] * .42, p + o * .26 + LT[j] * .75], 12); S.ribbon('w' if i % 3 else 'u', C, np.cross(LT[j], o), [.05, .11, .11, .08], NB[int(np.argmin(np.abs(J_ - j)))], n=4, cup=.25, wave=.08, ph=i)
+    j = int(2 + 34 * (i / 64.)); a = rg.uniform(-1.5, 1.5); o = OUT[j] * np.cos(a) + X_ * np.sin(a); p = L[j] + o * NR[j] * .62; q = i / 64.; C = line([p, p + o * .20 + LT[j] * .14, p + o * .30 + LT[j] * .42, p + o * .26 + LT[j] * .75], 12); S.ribbon('w' if i % 3 else 'u', C, np.cross(LT[j], o), [.006, .075, .105, .10, .07], NB[int(np.argmin(np.abs(J_ - j)))], n=4, cup=.25, wave=.08, ph=i)
+for i in range(90):      # near the head the mane is single locks that run out to points
+    j = int(1 + 16 * rg.random()); a = rg.uniform(-1.35, 1.35); o = OUT[j] * np.cos(a) + X_ * np.sin(a); p = L[j] + o * NR[j] * .80; l = rg.uniform(.30, .55); K.rope(line([p, p + o * .10 + LT[j] * l * .25, p + o * .15 + LT[j] * l * .65, p + o * .09 + LT[j] * l], 9), [.010, .024, .020, .001], 'lock', NB[int(np.argmin(np.abs(J_ - j)))], seg=5, up=o, flat=.5, mirror=False)
 for j in range(34, 152, 5): r = NR[j]; bn = NB[int(np.argmin(np.abs(J_ - j)))]; K.crystal(L[j] + OUT[j] * r * .8, unit(OUT[j] + LT[j] * .9), .16 + 1.0 * r * (1.25 if j % 2 else .85), .02 + .20 * r, 'ice', bn, mirror=False, twist=j); K.crystal(L[j + 2] + (OUT[j + 2] * .8 + X_ * .6) * r * .8, unit(OUT[j + 2] + X_ * .7 + LT[j] * .9), .10 + .55 * r, .015 + .12 * r, 'ice', bn, twist=j)
 # the moon: old, pitted, silver, and one spot of ember rose where the breath lands
 B('orb0', 'root', MC); BD = unit(hc + V(.0, -.1, .1) - MC)
@@ -60,8 +66,9 @@ def crack(A, N, q, P): v = cracks(P, .20, 5, .5, .035)[0]; return v * .9, '#bff6
 def crack2(A, N, q, P): v = cracks(P, .075, 9, .4, .06)[0]; return v * .45, '#0f2c86', .0
 def layer(A, N, q, P): j = LK.query(P)[1]; o = ((P - L[j]) * OUT[j]).sum(1) / NR[j]; w = np.sin(o * 13 + 5 * noise3(P, 2.2, 3)); return smooth(.35, .9, w) * smooth(-.7, -.2, o) * .60, '#0d2f96', .0
 def frostc(A, N, q, P): j = LK.query(P)[1]; o = ((P - L[j]) * OUT[j]).sum(1) / NR[j]; return smooth(.45, .85, o + .5 * (noise3(P, 7., 3) - .5)) * .8, '#eef7ff', .03
-K.coat('#174098', '#2f78d4', '#a9d4f6', 'rock', .055, .9, tone=.20, gap=.25, rough=.32, nose='#dfeeff', mouthc='#1c2a6a', marks=[viol, layer, crack2, glac, lights, crack, frostc, K.m_head('#cfe4fa', (0, -.05, .42), (.12, .10, .16), .5), K.m_head('#14245e', (.046, -.022, .500), (.020, .016, .024), .95)])
+K.coat('#174098', '#2f78d4', '#a9d4f6', 'rock', .055, .9, tone=.20, gap=.25, rough=.32, nose='#dfeeff', mouthc='#1c2a6a', marks=[viol, layer, crack2, glac, lights, crack, frostc, K.m_head('#cfe4fa', (0, -.05, .42), (.12, .10, .16), .5), K.m_head('#14245e', (.040, -.038, .492), (.013, .018, .028), .95)])
 K.lift = .15; K.pose = dict(root=[0, -1.02, 0], neck=[.0, .25, 0], head=[.10, .45, 0]); K.extra = dict(lid='#4f7cc8')
 from wonder import wonder
 wonder(K, trace='frost', power=tuple(MC), reach=.60)
+from solid import solid; solid(K)
 K.save(res=.0100, tris=40000)

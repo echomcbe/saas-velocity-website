@@ -62,14 +62,21 @@ def pelt(K, *a, **k):      # the strands get the weights of the skin at their ro
     n0 = len(K.parts); m = k.get('m', 4); P = _pelt0(K, *a, **k)
     for q in K.parts[n0:]: v = q[0][0]; _soft[id(v)] = (K, v, np.arange(len(v)) // (m * 3) * (m * 3) + 1, q[2])
     return P
+def soften(K, n0):      # single leaves and feathers that lie on a bending neck or belly: every part since K.parts[n0] moves like the skin at its root
+    for q in K.parts[n0:]:
+        v = q[0][0]; t = np.asarray(q[0][2]); t = (t[:, 0] if t.ndim > 1 else t) % 2; _soft[id(v)] = (K, v, np.full(len(v), int(np.argmin(t))), q[2])
 _Mesh0 = kit_.Mesh
 class _SoftMesh(_Mesh0):
-    def mirror(s, v, f, mat, sl, WR, WL):
-        if id(v) in _soft:
+    def add(s, v, f, mat, sl=None, w=None):
+        if id(v) in _soft and not getattr(s, 'busy', 0): w = s.weights(v)[0]
+        return super().add(v, f, mat, sl, w)
+    def weights(s, v):
             import forge; K, _, root, bone = _soft[id(v)]; bn = [q[0] for q in K.b.bones]; bi = {q: i for i, q in enumerate(bn)}; pr = lambda q, c: bi[q[:-1] + c] if q[-1] in 'LR' and q[:-1] + 'R' in bi else bi[q]; W = np.array(forge.skin(K.base, np.asarray(v, float)[root], len(bn), np.array([[pr(q, 'L'), pr(q, 'R')] for q in bn])), dtype=np.float32)
             if bone in ('head', 'jaw'): t = W[:, bi['head']] + W[:, bi['jaw']]; W[:, bi['head']] = W[:, bi['jaw']] = 0; W[:, bi[bone]] = t
-            WR = W; WL = W[:, [pr(q, 'R') if q[-1] == 'L' else pr(q, 'L') for q in bn]]
-        return super().mirror(v, f, mat, sl, WR, WL)
+            return W, W[:, [pr(q, 'R') if q[-1] == 'L' else pr(q, 'L') for q in bn]]
+    def mirror(s, v, f, mat, sl, WR, WL):
+        if id(v) in _soft: WR, WL = s.weights(v)
+        s.busy = 1; q = super().mirror(v, f, mat, sl, WR, WL); s.busy = 0; return q
 kit_.Mesh = _SoftMesh
 
 def strand(cols, hot=None, lines=5):      # paint for pelt blades: each blade reads as a lock of fine hairs, dark at the root and between the hairs

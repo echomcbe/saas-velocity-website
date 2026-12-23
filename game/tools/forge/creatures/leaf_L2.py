@@ -8,7 +8,7 @@ For the effects builder: fireflies fly into one mouth and come out of another; l
 Motif: the toothed round. Big: three blooms. Medium: braided necks, collar. Small: teeth, thorns.
 Colour: chartreuse vines, crimson and candy pink petals, night blue. The light: the skies.
 Differs from the others of the class: three heads, round open blooms, a low prowling body; no fur, no bark."""
-import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import sys, os, json; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from leaf_a_kit import *
 GLOW = '#ffd890'
 K = Leafy('leaf_L2'); b = K.b; B = b.bone; rr = np.random.default_rng(22)
@@ -67,8 +67,8 @@ def bloom(i, bone):
     for ring, (k, L, w, lean, off) in enumerate(((7, .62, .36, .75, 0.), (7, .86, .42, .10, .45))): K.blades([(c + rad_(a) * R * .95 - d * R * (.03 + .10 * ring), rad_(a) + d * lean, d - rad_(a) * lean, R * L * (1 + .10 * np.sin(a) + .05 * np.sin(a * 5)), R * w, -.22) for a in np.arange(k) / k * 2 * PI + off + PI / 2], f'pet{i}', bone, 'broad', 11, 7, fold=.12, cup=.22, wave=.05, thick=.035)
     g = np.random.default_rng(40 + i)
     for j in range(26):
-        a = j / 26 * 2 * PI + g.normal(0, .06); L = R * g.uniform(.20, .56); o = c + rad_(a) * R * .97 + d * R * .03; sw = (ux * -np.sin(a) + uy * np.cos(a)) * g.normal(0, .22) * L; P3 = [o, o - rad_(a) * L * .30 + d * L * .50 + sw * .3, o - rad_(a) * L * .80 + d * L * .62 + sw, o - rad_(a) * L * 1.12 + d * L * .34 + sw * 1.6]; r0 = R * (.030 + .040 * L / R); K.tube(P3, [r0, r0 * .62, r0 * .36, r0 * .16], 'tooth', bone, 9, 6)
-        if L > R * .36: K.orb(P3[-1], r0 * .62, 'dew', bone, (0, 1, 0), 6, 8)
+        a = j / 26 * 2 * PI + g.normal(0, .06); L = R * g.uniform(.20, .56); o = c + rad_(a) * R * .97 + d * R * .03; sw = (ux * -np.sin(a) + uy * np.cos(a)) * g.normal(0, .22) * L; P3 = [o, o - rad_(a) * L * .30 + d * L * .50 + sw * .3, o - rad_(a) * L * .80 + d * L * .62 + sw, o - rad_(a) * L * 1.12 + d * L * .34 + sw * 1.6]; r0 = R * (.030 + .040 * L / R); K.tube(P3, [r0, r0 * .62, r0 * .36, r0 * .16], 'tooth', bone, 12, 10)
+        if L > R * .36: K.orb(P3[-1], r0 * .70, 'dew', bone, (0, 1, 0), 9, 14)
     for s_ in (-1, 1): e_ = c + ux * s_ * R * .40 + uy * R * 1.03 + d * R * .02; K.orb(e_, (R * .070, R * .060, R * .090), 'seed', bone, d + uy * .3, 8, 11)
 for i, s_ in ((1, 'r'), (2, 'l')): c, d, R, _ = HD[i]; o = c - d * R * 1.05; q = V(np.sign(c[0]) * .9, 4.0, 1.0); B(f'n{s_}0', 'chest', q); B(f'n{s_}1', f'n{s_}0', lerp(q, o, .5)); B(f'h{s_}', f'n{s_}1', o)
 bk = lambda c, d, R: c - d * R * 1.42
@@ -90,4 +90,5 @@ K.coat('#8ac432', '#5f9a2a', '#d8e07a', 'hide', .30, marks=[under, feet, braid],
 K.pose = dict(chest=[.02, .04, 0], neck=[.0, .04, .02], neck1=[.03, .05, -.03], head=[.03, .06, .06], nr0=[0, .05, 0], hr=[0, .08, -.10], nl0=[0, -.05, 0], hl=[-.05, .16, .10], tail0=[0, .12, 0], tail1=[0, .20, 0], tail2=[0, .20, 0], faR=[-.18, 0, 0], faL=[.20, 0, 0], baR=[.16, 0, 0], baL=[-.16, 0, 0], root=[0, -.40, 0])
 from wonder import wonder
 wonder(K, flow=[('leaf', .4)] + [(f'pet{i}', .3) for i in range(3)], trace='light', power='head', reach=2., colors=['#1a2a7a', '#f0703a', '#ffe88a'])
+from solid import solid; solid(K)
 K.save(res=.070, tris=36000)

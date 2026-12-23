@@ -75,4 +75,5 @@ K.m_head('#ff9a30', (0, -.02, .42), (.12, .06, .20), .6), K.m_head('#ffd48a', (0
 K.pose = dict(root=[0, -.10, 0], hips=[.12, -.22, .04], spine=[0, .14, 0], chest=[-.04, .20, -.03], neck=[-.04, .20, 0], head=[-.02, .16, .08], baR=[-1.10, 0, .10], bbR=[.75, 0, 0], bcR=[.30, 0, 0], baL=[.22, 0, 0], bbL=[-.16, 0, 0], bcL=[-.12, 0, 0], faR=[0, .1, .10], fbR=[0, 0, .15], faL=[0, .1, .15], tail0=[.05, -.22, 0], tail1=[0, -.34, 0], tail2=[0, -.36, 0], tail3=[.10, -.30, 0], tail4=[.15, -.25, 0], tail5=[0, -.2, 0])
 from wonder import wonder
 wonder(K, flow=[('fire', .25)], shed=[('fire', .85)], into='embers', trace='embers', power=tuple(FC + V(0, .02, .22)), reach=.30)
+from solid import solid; solid(K)
 F.save(tris=42000)

@@ -65,5 +65,6 @@ speck = lambda A, N, q, P: (smooth(.66, .74, noise3(P, 48., 2)) * smooth(-.2, .3
 K.coat('#2c537f', '#1d3b66', '#152a50', 'hide', .034, 1.7, marks=[rough_, speck, lines, belly, pol], tone=.42, gap=.65, mouthc='#2a1424')
 K.pose = {'body1': [.22, .02, -.30], 'head': [.14, .10, .02], 'body2': [0, -.10, 0], 'body3': [.02, -.20, 0], 'body4': [.03, -.26, 0], 'body5': [.02, -.24, 0], 'pfR': [0, 0, .22], 'pfL': [0, 0, .14]}
 wonder(K, trace='sparks', power=(0, Y + .25, 2.35), reach=.75)
+from solid import solid; solid(K)      # small holes must not dissolve into the skin
 F.save(res=.0125, tris=52000)
 import json; J_ = json.load(open(sys.argv[1] + '.json')); J_['H'] = 1.9; J_['hc'] = [0., Y, 1.55]; json.dump(J_, open(sys.argv[1] + '.json', 'w'))   # his head is the whole horseshoe

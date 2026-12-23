@@ -21,13 +21,13 @@ b.cap('fcR', V(.90, .30, .64), V(.84, .13, .76), .074, .056, .03)
 e, cc = K._e, K._c; e('head', (0, .060, -.06), (.220, .200, .240), .06); cc('head', (0, -.030, .08), (0, -.095, .33), .160, .118, .06); e('head', (.075, -.095, .30), (.080, .062, .085), .03); e('head', (0, -.040, .395), (.078, .048, .050), .03); e('head', (.135, -.030, .06), (.090, .110, .110), .06); e('jaw', (0, -.190, .19), (.115, .055, .175), .04)
 cc('head', (.015, .140, .200), (.120, .150, .165), .050, .054, .04); cc('head', (.120, .150, .165), (.225, .080, .050), .052, .040, .04); b.ell('head', h(.034, -.038, .442), V(.022, .015, .022) * H, .010, None, -1); [b.cut('head', h(.09, .010 - .035 * i, .24 + .03 * i), np.array([.05, .004, .05]) * H, .010 * H, rot(20, 25, -25)) for i in range(2)]
 b.cut('jaw', h(0, -.158, .28), np.array([.150, .0050, .16]) * H, .008, rot(10))
-orb(K, (.128, .052, .165), (.66, -.04, .75), .0600, ['#fff3c0', '#ffd070', '#f08a30', '#4a2440'], pupil=.40, top=.40)
+orb(K, (.128, .052, .165), (.66, -.04, .75), .0720, ['#fffbe0', '#ffe48a', '#ffb43c', '#a04a2a'], pupil=.34, top=.52)
 # ================================================================ the mountain: peaks on the shoulders, one range from left to right, higher behind the head
 MX, MS = np.meshgrid(np.linspace(-1.08, .90, 96), np.linspace(-1, 1, 33)); PKS = ((-.98, .30, .30), (-.62, .74, .36), (-.30, .50, .26), (.10, 1.12, .44), (.44, .66, .28), (.76, .42, .28))
 crest = np.max([q[1] * np.clip(1 - np.abs(MX - q[0]) / (q[2] * 1.35), 0, 1) ** 1.15 for q in PKS], 0) * 1.22 + .16; rid = np.abs(noise3(np.c_[(MX * 5.2).ravel(), (MS * .9).ravel(), 0 * MX.ravel()], 1., 4).reshape(MX.shape) - .5) * 2; rid2 = noise3(np.c_[(MX * 9).ravel(), (MS * 3.2).ravel(), 0 * MX.ravel() + 4], 1., 3).reshape(MX.shape) - .5
 env = np.clip(1 - np.abs(MS), 0, 1) ** 1.25; my = 1.86 - .26 * np.abs(MX) ** 2.2 + env * crest + (.40 * (.35 - rid) + .16 * rid2) * np.sqrt(env * (1 - env) * 4 + .02) * (.4 + crest); mz = -.08 + MS * (.44 - .10 * np.abs(MX)) - .10 * env * crest + .07 * rid2 * (1 - env); mx = MX + .05 * rid2
 G_ = np.stack([mx, my, mz], -1); N_ = np.cross(np.gradient(G_, axis=0), np.gradient(G_, axis=1)); N_ = unit3(N_.reshape(-1, 3)).reshape(G_.shape); N_ = N_ * np.sign(N_[..., 1:2] + 1e-6)
-SNOW = smooth(.42, .80, N_[..., 1] + .55 * (.5 - rid) * .8 + .25 * rid2)
+SNOW = smooth(.34, .68, N_[..., 1] + .55 * (.5 - rid) * .8 + .25 * rid2)
 def pk(t, x):
     from scipy.ndimage import map_coordinates as mc; i, j = np.clip(t, 0, 1) * 32, np.clip(x * .5 + .5, 0, 1) * 95; f = lambda A: mc(A, [i, j], order=1, mode='nearest'); n_ = nz(t, x, 14, 22, 3., 4) - .5; st = nz(t * 1. + .15 * n_, x, 26, 5, 8., 3) - .5; sn = smooth(.38, .62, f(SNOW) + .55 * n_); c = mix(R3(['#262456', '#4a4796', '#7f84d0', '#b4bdf0'], .45 + .9 * st + .5 * n_), R3(['#b9c8f8', '#eef3ff', '#ffffff'], .7 + .9 * n_), sn); return c, np.ones(t.shape), c * .04
 S.tex('peak', 1024, 1536, pk, blend=False, rough=.85); S.grid('peak', G_, N_, MS * .5 + .5, np.broadcast_to(np.linspace(0, 1, 96)[None], MS.shape), 'chest')
@@ -52,9 +52,9 @@ hq = lambda P: (np.abs(P - V(0, 0, 0)) * V(1, 0, 0) + (P - hc) * V(0, 1, 1)) / H
 def f_keep(P, N): q = hq(P); eye = np.linalg.norm((q - V(.128, .052, .165)) / V(.085, .070, .10), axis=1) < 1; return (P[:, 1] > .20) & ~((P[:, 1] < .52) & (P[:, 0] > .78)) & np.where(hd(P), ~eye & (np.linalg.norm((q - V(0, -.045, .43)) / V(.12, .085, .10), axis=1) > 1) & (q[:, 1] > -.17), True)
 arm = lambda P: (P[:, 0] > .80) & (P[:, 1] < 1.62)
 f_bone = lambda P, N: np.select([hd(P) & (hq(P)[:, 2] > -.10), hd(P), arm(P) & (P[:, 1] > 1.04), arm(P), (P[:, 1] < .46) & (P[:, 2] < .05), (P[:, 1] < .74) & (P[:, 2] < .05) & (P[:, 0] > .2), P[:, 2] < -.42, P[:, 2] < -.05], ['head', 'neck', 'faR', 'fbR', 'bbR', 'baR', 'hips', 'spine'], 'chest')
-f_len = lambda P, N: np.where(hd(P), lerp(.038, .15, smooth(.36, -.12, hq(P)[:, 2])), np.where(arm(P), .22, .36))
+f_len = lambda P, N: np.where(hd(P), lerp(.058, .16, smooth(.36, -.12, hq(P)[:, 2])), np.where(arm(P), .22, .36))
 pelt(K, (0, .1, -1.1), (1.6, 2.3, 1.5), lambda P, N: f_keep(P, N) & ~hd(P), lambda P, N: np.where(hd(P)[:, None], V(.25, -.35, -1.), V(0, -1, .05)) + N * np.where(arm(P), -.10, .08)[:, None], f_len, lambda P, N: np.where(hd(P), f_len(P, N) * .30, .072), f_bone, lambda P, N: np.where(hd(P) & (hq(P)[:, 2] > -.02), 'furs', 'furl'), lift=.12, width=.135, sag=.08)
-pelt(K, (0, .1, -1.1), (1.6, 2.3, 1.5), lambda P, N: f_keep(P, N) & hd(P), lambda P, N: np.where(hd(P)[:, None], V(.30, -.10, -1.), V(0, -1, .05)) + N * np.where(arm(P), -.10, .08)[:, None], f_len, lambda P, N: np.where(hd(P), f_len(P, N) * .27, .072), f_bone, lambda P, N: np.where(hd(P) & (hq(P)[:, 2] > -.02), 'furs', 'furl'), lift=.045, width=.34, sag=.03, name='face')
+pelt(K, (0, .1, -1.1), (1.6, 2.3, 1.5), lambda P, N: f_keep(P, N) & hd(P), lambda P, N: np.where(hd(P)[:, None], V(.30, -.10, -1.), V(0, -1, .05)) + N * np.where(arm(P), -.10, .08)[:, None], f_len, lambda P, N: np.where(hd(P), f_len(P, N) * .20, .072), f_bone, lambda P, N: np.where(hd(P) & (hq(P)[:, 2] > -.02), 'furs', 'furl'), lift=.07, width=.19, sag=.03, m=3, name='face')
 for i in range(150):      # long hanging locks that run out into icicles: under the arms, along flanks and belly
     q = i / 150.; pick = i % 5; c_, a = ((V(.96, rg.uniform(.75, 1.60), .20), rg.uniform(-2.2, 2.2)), (V(1.08, rg.uniform(.60, 1.05), .42), rg.uniform(-3, 3)), (V(0, rg.uniform(1.0, 1.45), -.05), rg.uniform(.4, 2.6)), (V(0, rg.uniform(.85, 1.2), -.40), rg.uniform(.6, 3.0)), (V(.62, rg.uniform(1.45, 1.8), .06), rg.uniform(-.4, 2.8)))[pick]; p, n = K.rays(c_, V(np.sin(a), 0, np.cos(a)), .9); p, n = p[0], n[0]; l = rg.uniform(.34, .62) * (1.15 if pick in (2, 3) else 1); l = min(l, p[1] - .10); bn = f_bone(p[None], n[None])[0]; ar_ = bn in DN
     if ar_ and i % 2: q_ = DN[bn]; K.rope(line([p - n * .02, p + n * .04 + q_ * .06, p + n * .05 + q_ * l * .45, p + n * .03 + q_ * l * .85], 9), [.022, .034, .028, .002], 'lock', bn, seg=5, up=n, flat=.6, mirror=False)
@@ -64,9 +64,12 @@ S.tex('hut', 128, 96, lambda t, x: (lambda w, br: (mix(mix(np.broadcast_to(hexc(
 for i, j, s in ((25, 60, .050), (26, 65, .042), (23, 34, .046)): p, n = G_[i, j], unit(N_[i, j] * V(1, .25, 1) + V(0, 0, .5)); S.card('hut', p + n * .030, s, 'chest', face=n, sq=.8); S.card('lit', p + n * .045, s * 2.6, 'chest', face=n)
 # ================================================================ the avalanche that never falls: over the raised right-hand side of the picture
 S.tex('ava', 1024, 512, torn(['#ffffff', '#f1f6ff', '#c9d9ff', '#93a4f2', '#6f66d8'], 9.4, .70, .08), blend=False); B('veil0', 'chest', V(1.25, 3.3, .1))
-AC = line([V(.30, 3.35, -.45), V(.85, 3.78, -.20), V(1.50, 3.80, .10), V(2.05, 3.25, .35)], 40)
-for i in range(46): u = rg.random(); p = AC[int(u * 39)] + V(*rg.normal(0, .10, 3)); l = rg.uniform(.60, 1.05); d = V(rg.uniform(-.15, .5), -.35, rg.uniform(.1, .7)); S.ribbon('ava', line([p + V(-.18, .10, -.22), p, p + V(.16, .02, .16) + d * .2, p + V(.22, -.22, .24) + d * l * .6], 13), V(1, .15, -.6), [.16, .29, .30, .20], 'veil0', n=5, cup=.75, wave=.10, ph=i)
-for i in range(16): u = rg.random(); K.crystal(AC[int(u * 39)] + V(*rg.normal(0, .16, 3)), V(*rg.normal(0, 1, 3)), rg.uniform(.10, .22), rg.uniform(.05, .09), 'aqua' if i % 3 else 'rock', 'veil0', mirror=False, twist=i)
+tn('blk', ['#8fa2ea', '#d5e0ff', '#ffffff', '#ffffff'], rough=.85); AC = line([V(.35, 3.52, -.50), V(.90, 3.98, -.25), V(1.55, 4.02, .02), V(2.15, 3.50, .20)], 40)
+for i in range(58):      # broken blocks of the slope, held in the air in one arc
+    u = np.clip(rg.normal(.5, .27), 0, 1); p = AC[int(u * 39)] + V(*rg.normal(0, .085, 3)) * (1 + .6 * (i % 4 == 0)); d = unit(V(*rg.normal(0, 1, 3)) + V(.6, .2, 0)); l = rg.uniform(.10, .36) * (1.1 - .7 * abs(u - .5)); K.crystal(p - d * l * .5, d, l, l * rg.uniform(.30, .44), 'blk' if i % 7 else 'aqua', 'veil0', mirror=False, twist=i, sides=5 + i % 2)
+S.tex('pow', 768, 512, torn(['#ffffff', '#f1f6ff', '#d5e0ff', '#b4c4fa'], 9.4, .40, .07, 1.3), blend=False)
+for i in range(26):      # powder that streams off them to one side
+    u = i / 25.; p = AC[int(u * 39)] + V(*rg.normal(0, .06, 3)); l = rg.uniform(.45, .85); S.ribbon('pow', line([p, p + V(-.20 * l, .10, -.12), p + V(-.60 * l, .20 + .1 * np.sin(i), -.22), p + V(-1.05 * l, .16, -.30)], 12), unit(V(.2, 1, .5 * np.sin(i * 2.))), [.03, .11, .17, .13], 'veil0', n=5, cup=.35, wave=.14, ph=i)
 def skin(A, N, q, P): q = hq(P); f = smooth(.12, .20, q[:, 2]) * hd(P); return f, mix(np.broadcast_to(hexc('#4b479c'), (len(P), 3)), hexc('#a9b6f0'), smooth(.45, .75, noise3(P, 9., 3)) * smooth(-.10, .10, q[:, 1])), .0
 def nosepad(A, N, q, P): q = hq(P); return smooth(1.15, .9, np.linalg.norm((q - V(0, -.035, .41)) / V(.085, .055, .06), axis=1)), '#1f1b4c', .0
 def fist(A, N, q, P): return smooth(.60, .46, A[:, 1]) * smooth(.72, .80, A[:, 0]), mix(np.broadcast_to(hexc('#4fc4e6'), (len(P), 3)), hexc('#d9fbff'), smooth(.4, .65, noise3(P, 5., 3))), .16
@@ -74,4 +77,5 @@ K.coat('#e9f0ff', '#d4e0ff', '#aab8f0', 'fur', .05, .6, tone=.10, gap=.2, nose='
 K.extra = dict(lid='#5a56a0')
 from wonder import wonder
 wonder(K, trace='frost', power=(1.2, 3.5, .1), reach=.50)
+from solid import solid; solid(K)
 K.nz = .5; K.save(res=.0110, tris=36000)

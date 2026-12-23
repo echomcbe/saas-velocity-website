@@ -66,4 +66,5 @@ K.coat('#141b30', '#1c2744', '#25365c', 'feather', .035, .5, tone=.08, gap=.2, m
 K.pose = dict(head=[-.16, .10, .05], chest=[-.12, .06, 0], wR=[-.25, 0, 1.55], wL=[0, 0, -.40]); K.extra = dict(whole=True, lid='#dfe6f4')
 from wonder import wonder
 wonder(K, trace='frost', power=tuple(M(V(0, .55, Z0 + .1))), reach=.45)
+from solid import solid; solid(K)
 K.save(res=.0055, tris=26000)

@@ -90,4 +90,5 @@ K.pose = dict(root=[0, 0, 0], chest=[-.03, .10, 0], neck=[-.02, .20, 0], head=[-
 W.rough = dict(raft=.95); W.done()
 from wonder import wonder
 wonder(K, trace='ripples', power=(0, 1.08, -.56), reach=.55)
+from solid import solid; solid(K)
 K.save(res=.0092, tris=80000)

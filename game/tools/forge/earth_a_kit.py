@@ -42,7 +42,7 @@ kit__.fs = _FS
 def _locks(_c=[]):
     """fairykit.pelt, but every lock is narrow at the root too, so no cut ends show where fur lies towards the eye."""
     if not _c:
-        import fairykit, inspect; q = inspect.getsource(fairykit.pelt); a = '[.75, 1., .62, 0.]'; assert a in q; ns = dict(vars(fairykit)); exec(q.replace(a, '[.10, 1., .58, 0.]'), ns); _c.append(ns['pelt'])
+        import fairykit, inspect; q = inspect.getsource(fairykit.pelt); a = '[.75, 1., .62, 0.]'; assert a in q; ns = dict(vars(fairykit)); b_ = '    F = np.array([z for k'; assert b_ in q; q = q.replace(b_, '    Z = vv[:, 1:].reshape(-1, 3); fl = field(K.base, Z); Z = Z - grads(K.base, Z) * np.minimum(fl - .0065, 0)[:, None]; vv[:, 1:] = Z.reshape(vv[:, 1:].shape)      # no corner of a lock may dip into the skin: that is what looks cut off\n' + b_, 1); exec(q.replace(a, '[.10, 1., .58, 0.]'), ns); _c.append(ns['pelt'])
     return _c[0]
 class Rock(Beast):
     def __init__(s, name): super().__init__(name); s.STONE, s.GL = [], []; s.nid = 0

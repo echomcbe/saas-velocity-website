@@ -65,4 +65,5 @@ lg_('gR', fl_(gJ), (.25, .30, 1.02), [.10, 0, 0], (-.6, 0, 0, .4)); lg_('gL', fl
 lg_('bR', T_(bj, 1), (.25, .70, -1.95), [1.25, 0, 0], (1.1, 0, 0, .1)); lg_('bL', T_(bj, -1), (-.25, .34, -1.60), [.95, 0, 0], (.8, 0, 0, .1))
 lg_('kR', fl_(kJ), (.24, .22, -.86), [.45, 0, 0], (.2, 0, 0, .1)); lg_('kL', fl_(kJ) * mr, (-.24, .30, -.16), [-.2, 0, 0], (-.6, 0, 0, .4))
 wonder(K, trace='sparks', power=(0, 1.44, .86), reach=.8)
+from solid import solid; solid(K)      # small holes must not dissolve into the skin
 F.save(res=.0105, tris=66000)

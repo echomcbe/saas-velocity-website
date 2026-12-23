@@ -105,4 +105,5 @@ D = np.radians
 K.pose = {'neck': [D(4), D(12), 0], 'head': [D(-4), D(16), D(-4)], 'faR': [D(-15), 0, 0], 'fbR': [D(9), 0, 0], 'fcR': [D(6), 0, 0], 'faL': [D(12), 0, 0], 'fbL': [D(-6), 0, 0], 'fcL': [D(-6), 0, 0], 'baR': [D(10), 0, 0], 'bbR': [D(-5), 0, 0], 'bcR': [D(-5), 0, 0], 'baL': [D(-10), 0, 0], 'bbL': [D(5), 0, 0], 'bcL': [D(5), 0, 0], 'tail1': [0, D(-14), 0]}
 from wonder import wonder
 wonder(K, trace='leaves', power='orb0', reach=.55)
+from solid import solid; solid(K)
 K.save(res=.0075, tris=40000, head_tex=3.4)

@@ -25,13 +25,16 @@ for p, n in zip(P, N): y = p[1] + .12 * n[1] + g.uniform(-.08, .08); q = g.rando
 print('fleece', len(P))
 # ------------------------------------------------------------ horns: two bolts that struck out of his skull and stayed. Thick at the root, a hard corner at every turn, two forks
 K.pal('horn', ['#17172f', '#3a3260', '#b8742a', '#ffd04a', '#fffbe4'], glow=(0., 1.1), rough=.5)
-def spike(P_, r, t0, t1, seg=7):
-    P_ = np.array([V(*q) for q in P_]); C = []
-    for a, b_ in zip(P_[:-1], P_[1:]): C += [lerp(a, b_, .06), lerp(a, b_, .94)]          # straight runs, short hard corners
-    C[0], C[-1] = P_[0], P_[-1]; C = np.array(C); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; t = np.linspace(0, 1, 60); Q = np.stack([np.interp(t, d / d[-1], C[:, q]) for q in range(3)], 1); F.tube(Q, r * (1 - t ** .85 * .97), 'horn', 'head', seg=seg, mirror=True, up=(0, 0, 1), flat=.78, raw=True, t=(t0, t1)); return Q
-b.cap('head', h(.10, .135, .05), h(.225, .145, .05), .126 * H, .114 * H, .03 * H)      # boss of the horn, bone out of the skull
-HP = [h(.170, .145, .05), h(.400, .110, .10), h(.455, .330, .18), h(.660, .300, .22), h(.640, .600, .36), h(.760, .620, .42), h(.690, .980, .60)]; HC = spike(HP, .086, 0., 1.)
-spike([lerp(HP[2], HP[3], .15), h(.545, .430, .34), h(.520, .520, .44), h(.560, .640, .60)], .038, .45, 1.); spike([lerp(HP[3], HP[4], .1), h(.860, .400, .20), h(.850, .500, .24), h(1.0, .620, .28)], .036, .5, 1.); F.ribbon('halo', HC[28:], .10, 'head', cross=2, mirror=True)
+def rounded(P_, k=.20):   # a bolt: straight runs, corners just round enough to be one grown piece
+    P_ = np.array([V(*q) for q in P_]); C = [P_[0]]
+    for a, m_, b_ in zip(P_[:-2], P_[1:-1], P_[2:]): u_ = np.linspace(0, 1, 7)[:, None]; p0, p1 = lerp(m_, a, k), lerp(m_, b_, k); C += list((1 - u_) ** 2 * p0 + 2 * u_ * (1 - u_) * m_ + u_ ** 2 * p1)
+    return np.array(C + [P_[-1]])
+b.cap('head', h(.10, .125, .04), h(.215, .140, .045), .120 * H, .104 * H, .05 * H)      # boss of the horn, bone out of the skull
+HB = catmull([h(.150, .135, .045), h(.300, .125, .06), h(.430, .150, .10), h(.525, .260, .16), h(.560, .390, .23)], 40)      # the horn itself: one smooth buffalo curve
+ZG = rounded([HB[-1], h(.690, .470, .27), h(.655, .690, .38), h(.785, .745, .43), h(.735, 1.06, .60)]); HC = even(np.vstack([HB, ZG[1:]]), 92)      # and out of its tip, without a seam, the bolt
+tt = np.linspace(0, 1, 92); F.tube(HC, np.interp(tt, [0, .30, .48, .75, 1], [.080, .066, .046, .027, .002]), 'horn', 'head', seg=14, mirror=True, up=(0, 0, 1), raw=True, t=(0, 1))
+def fork(k_, pts, r): q = even(rounded([HC[k_ - 2], *pts]), 30); F.tube(q, np.interp(np.linspace(0, 1, 30), [0, .15, 1], [r * .8, r, .0015]), 'horn', 'head', seg=9, mirror=True, up=(0, 0, 1), raw=True, t=(k_ / 92, 1))
+fork(47, [h(.500, .520, .34), h(.560, .610, .42), h(.500, .800, .56)], .026); fork(60, [h(.800, .560, .30), h(.830, .690, .34), h(.960, .760, .38)], .022); F.ribbon('halo', HC[46:], .085, 'head', cross=2, mirror=True)
 # ------------------------------------------------------------ the thunderhead: three sails of cloud that the run lays back
 PC = even(catmull([V(0, 1.42, 1.02), V(0, 1.68, .72), V(0, 1.82, .34), V(0, 1.70, -.06), V(0, 1.50, -.44), V(0, 1.42, -.80)], 100), 34); W0 = np.linalg.norm(np.diff(PC, axis=0), axis=1).sum(); HH = 1.05; tw = lambda x, y0, y1, r0, r1, l=.25: ((x, y0), (x + l * (y1 - y0), y1), r0, r1)
 SG = [((.06, .05), (W0 - .35, .06), .10, .11)] + [tw(x, .05, y, r, r * .85) for x, y, r in ((.20, .26, .11), (.45, .50, .14), (.72, .72, .17), (1.00, .58, .15), (1.28, .42, .12), (1.55, .24, .09))]
@@ -66,7 +69,7 @@ def skin(P, N): c, hm, ro, em = sk0(P, N); on, c2, h2, e2 = cloudskin(P, N); w =
 K._skin = skin
 def streak(A, N, q, P): s_ = noise3(np.stack([(A[:, 2] + .55 * A[:, 1]) * 17, A[:, 1] * 2.2, 0 * A[:, 0]], 1), 1., 2); return smooth(.58, .72, s_) * smooth(.2, -.1, A[:, 2]) * smooth(.55, .85, A[:, 1]) * (np.abs(N[:, 0]) > .3) * .85, hexc('#aeb6e8'), .06
 blaze = lambda A, N, q, P: (smooth(.012, -.012, np.abs(q[:, 0]) - np.interp(q[:, 2], [.10, .26, .40, .60], [.010, .055, .030, .060])) * (q[:, 1] > -.03) * (q[:, 2] > .10), hexc('#d9dee8'), 0.)
-K.coat('#474c7e', '#2b2d5c', '#1c1c42', 'fur', .042, 1.1, marks=[streak, blaze, K.m_head('#7a7fb4', (.13, -.06, .20), (.06, .05, .16), .5), K.m_head('#8f92bc', (0, -.12, .48), (.12, .05, .08), .6)], legs='#17173a', nose='#1a1630', mouthc='#1a1020', tone=.36, gap=.75, sizef=lambda p: np.where(np.linalg.norm(p - K.hc, axis=1) < .62 * H, .016, .042))
+K.coat('#474c7e', '#2b2d5c', '#1c1c42', 'fur', .042, 1.1, marks=[blaze, K.m_head('#7a7fb4', (.13, -.06, .20), (.06, .05, .16), .5), K.m_head('#8f92bc', (0, -.12, .48), (.12, .05, .08), .6)], legs='#17173a', nose='#1a1630', mouthc='#1a1020', tone=.30, gap=.35, sizef=lambda p: np.where(np.linalg.norm(p - K.hc, axis=1) < .62 * H, .016, .042))
 K.pal('tuft', ['#2b2d5c', '#7a7fb4', '#ffe27a'], glow=(0, .5), rough=.8)
 for i in range(7): a = 2 * np.pi * i / 7; K.leaf(K.tail[0] * 0 + V(np.cos(a) * .012, 1.12 + np.sin(a) * .012, -1.68), (np.cos(a) * .35, np.sin(a) * .3 - .05, -1), (np.cos(a), np.sin(a), 0), .30, .040, 'tuft', 'tail4', 'blade', bend=.12, mirror=False)
 _h0 = K._hard
@@ -80,4 +83,5 @@ R = Rig(K); fj, bj = K.fr[3], K.bk[3]
 R.leg(['faR', 'fbR', 'fcR'], V(fj[0], 0, fj[2] + .03), (.20, .38, 1.12), [.55, 0, 0], guess=(-1.0, 0, 0, .9)); R.leg(['faL', 'fbL', 'fcL'], V(-fj[0], 0, fj[2] + .03), (-.17, .02, .62), [.0, 0, 0])
 R.leg(['baR', 'bbR', 'bcR'], V(bj[0], 0, bj[2] + .03), (.20, .10, -1.02), [.75, 0, 0], guess=(.5, 0, 0, .3)); R.leg(['baL', 'bbL', 'bcL'], V(-bj[0], 0, bj[2] + .03), (-.20, .03, -.62), [.25, 0, 0], guess=(.2, 0, 0, .3))
 wonder(K, trace='sparks', power=(0, 1.75, .3), reach=.75)
+from solid import solid; solid(K)      # small holes must not dissolve into the skin
 F.save(res=.0100, tris=72000)

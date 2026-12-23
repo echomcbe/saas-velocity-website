@@ -63,4 +63,5 @@ for i in range(70):      # winter hide along the back
 K.pose = dict(neck=[.06, .0, 0], head=[.10, .12, .04], chest=[.05, 0, 0]); K.extra = dict(lid='#5e5e84')
 from wonder import wonder
 wonder(K, trace='frost', power=tuple(sc), reach=.40)
+from solid import solid; solid(K)
 K.save(res=.0090, tris=36000)

@@ -42,10 +42,10 @@ K.pal('curlT', ['#7a3f58', '#c87c68', '#f2b894', '#fff0dc'], rough=.95); K.pal('
 def curl(p, n, R_, pal, bone, mir):
     n = unit(n + g.normal(size=3) * .22); a0 = unit(np.cross(n, V(0, 1, 0) + g.normal(size=3) * .3)); b0 = np.cross(n, a0); s_ = np.linspace(0, 1, 12); an_ = g.uniform(0, 6.28) + g.choice([-1, 1]) * s_ * 2 * np.pi * 1.40; rr = R_ * (1 - .86 * s_ ** .85); F.tube(p + n * (R_ * (-.10 + .62 * s_))[:, None] + (a0 * np.cos(an_)[:, None] + b0 * np.sin(an_)[:, None]) * rr[:, None], R_ * (.42 - .20 * s_), pal, bone, seg=5, mirror=mir, cap=False, raw=True)
 cn = 0
-for (p, n) in zip(*scatter_skin(K, 14000, (0, .56, -.74), (.45, 1.50, .74), .058, lambda P, N: (P[:, 1] > .62) & face_free(P) & (np.linalg.norm(np.c_[np.abs(P[:, 0]), P[:, 1:]] - EC, axis=1) > .20), 11)):
+for (p, n) in zip(*scatter_skin(K, 14000, (0, .56, -.74), (.45, 1.50, .74), .058, lambda P, N: (P[:, 1] > .62) & face_free(P) & (np.linalg.norm(np.c_[np.abs(P[:, 0]), P[:, 1:]] - EC, axis=1) > .165), 11)):
     back = smooth(.12, -.62, p[2]); low_ = smooth(1.02, .74, p[1]); wool = cl_(p[None])[0] < 1.16
     if wool:
-        if not (p[1] < .78 or g.random() < .62): continue
+        if not (p[1] < .78 or p[1] > 1.02 or g.random() < .62): continue
     elif p[2] > .10 or g.random() > 1.15 - .50 * back - .60 * low_: continue
     y = p[1] + .10 * n[1] + g.uniform(-.08, .08); m_ = p[0] < .03; p = p * V(not m_, 1, 1); n = n * V(not m_, 1, 1); R_ = g.uniform(.046, .066) if wool else lerp(.050, .020, np.clip(back * .75 + low_ * .45, 0, 1)) * g.uniform(.85, 1.15)
     curl(p + n * (.045 if wool else .0), n, R_, 'curlB' if wool and g.random() < .16 else 'curlT' if y > 1.08 else 'curlM' if y > .88 else 'curlL', bnm(p), not m_); cn += 1
@@ -103,4 +103,5 @@ R = Rig(K)
 for sd, q in (('R', 1), ('L', -1)):
     fj, bj = K.fr[3], K.bk[3]; R.leg(['fa' + sd, 'fb' + sd, 'fc' + sd], V(q * fj[0], 0, fj[2] + .03), (q * .075, Y0, .40 + .05 * q), [0, 0, 0]); R.leg(['ba' + sd, 'bb' + sd, 'bc' + sd], V(q * bj[0], 0, bj[2] + .03), (q * .095, Y0, -.20 - .07 * q), [0, 0, 0], guess=(-.4, 0, 0, .3))
 wonder(K, trace='sparks', power=tuple(heart * V(0, 1, 1) + V(0, .10, 0)), reach=.50)
+from solid import solid; solid(K)      # small holes must not dissolve into the skin
 F.save(tris=56000)

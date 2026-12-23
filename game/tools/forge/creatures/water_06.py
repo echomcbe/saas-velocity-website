@@ -31,7 +31,8 @@ for i in at:      # rings of bony armour, each a fine raised band
 # ------------------------------------------------ the head: deep cheeks, a brow, a long narrow snout with a small mouth
 e_, c_ = K._e, K._c; e_('head', (0, .040, -.04), (.170, .195, .215), .08); e_('head', (.075, -.060, .02), (.105, .130, .150), .07); c_('head', (0, .020, .13), (0, -.070, .33), .094, .046, .07); c_('head', (0, -.070, .33), (0, -.120, .60), .046, .040, .03); c_('head', (0, -.120, .60), (0, -.128, .645), .043, .050, .02); c_('head', (.085, .125, .115), (.150, .110, -.06), .024, .032, .03); c_('head', (0, .13, .12), (0, .17, -.10), .040, .055, .05)
 e_('jaw', (0, -.158, .60), (.030, .018, .055), .03); b.cut('jaw', h(0, -.138, .705), np.array([.026, .010, .040]) * H, .006, rot(12)); K.nos = []; K.nz = .67
-K.look('calm', at=(.158, .045, .070), look=(.90, .06, .43), size=.088, top='#7a4a10', low='#ffe28a', tilt=-2, lid=0, slit=0, lash='#0c1a48')
+import plans; plans.EYES['round'] = [(float(-np.cos(a) * .92), float(np.sin(a) * .84)) for a in np.arange(12) / 12 * TAU]
+K.look('round', at=(.158, .045, .070), look=(.90, .06, .43), size=.074, top='#7a4a10', low='#ffe28a', tilt=-2, lid=0, slit=0, lash='#0c1a48')
 def eye(x, y, shape, **k):
     c, e = hero._ep(x, y, shape, top='#a86a1c', low='#ffe79a', pupil='#0a0e22', lash='#142a68', slit=0, iris=(.0, -.04, .60), glow=.35, spark=0); return pupil(alive(c, e, x, y, iris=(.0, -.04, .60), pupil=None), x, y, (.0, -.03), (.30, .22))
 hero._ep = hero.eye_paint; hero.eye_paint = eye
@@ -74,4 +75,5 @@ K.pose = dict(root=[0, .0, .03], hips=[0, .05, .04], spine=[-.02, .04, .02], che
 W.rough = dict(water=.6, solid=.8); W.done()
 from wonder import wonder
 wonder(K, trace='light', power=(0, 1.58, -.05), reach=.30)
+from solid import solid; solid(K)
 K.save(res=.0068, tris=70000)

@@ -85,4 +85,5 @@ K.coat('#efe6cc', '#f7f0dc', '#fffaf0', 'fur', .11, marks=[far, rim, ink, patch,
 K.pose = dict(spine=[-.05, .03, .02], chest=[.02, .06, -.02], neck=[.04, .10, .0], head=[.05, .14, .08], faL=[-.10, 0, 0], fbL=[.15, 0, 0], root=[0, -.32, 0])
 from wonder import wonder
 wonder(K, flow=[('leaf', .4), ('leafg', .4)], trace='leaves', power=(0, 1.9, -.4), reach=.9, colors=['#122e28', '#4fae7a', '#e8dca0'])
+from solid import solid; solid(K)
 K.save(res=.016, tris=40000)

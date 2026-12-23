@@ -65,4 +65,5 @@ K.coat('#e82850', '#ff5a48', '#ffb45a', tex='feather', size=.034, relief=1.5, ro
 K.pose = dict(root=[0, -.45, 0], hips=[-.04, 0, .03], chest=[-.04, .06, 0], neck=[0, .06, 0], neck2=[0, .10, 0], neck4=[0, .16, 0], head=[-.10, .22, .06], baR=[-.10, 0, .06], bbR=[.55, 0, 0], bcR=[-2.55, 0, 0], baL=[.06, 0, -.05], bbL=[-.02, 0, .02], waR=[0, -.10, .12], waL=[0, .10, .30], wbL=[0, 0, -.10])
 from wonder import wonder
 wonder(K, flow=[('plume', .4), ('fire', .3)], shed=[('plume', .9)], into='petals', trace='ripples', power=(0, .92, -.10), reach=.42)
+from solid import solid; solid(K)
 F.save(tris=46000)

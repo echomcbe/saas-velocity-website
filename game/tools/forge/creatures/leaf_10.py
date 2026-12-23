@@ -153,4 +153,5 @@ K._skin = lambda P, N: Beast._skin(K, P, N); K.shade = (.72, .50, .62)
 K.pose = dict(spine=[.10, .06, 0], chest=[.04, .10, 0], neck=[.0, .20, .0], head=[-.10, .28, .12], tail0=[-.04, .05, 0], tail2=[0, .04, .03], tail4=[0, .05, .0], faL=[-.10, 0, 0], baL=[0, .10, 0], root=[0, -.62, 0])
 from wonder import wonder
 wonder(K, flow=[(f'lf{i}', .3) for i in range(5)] + ['fern', ('sap', .3)], trace='leaves', power='orb0', reach=.20, colors=['#2a4a1a', '#e8a03a', '#fff4c0'])
+from solid import solid; solid(K)
 K.save(res=.0048, tris=32000)

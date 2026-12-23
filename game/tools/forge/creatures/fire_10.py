@@ -78,4 +78,5 @@ K.coat('#4a3a48', '#3a2e3c', '#2a2029', tex='rock', size=.035, relief=1., rough=
 K.pose = dict(root=[0, 0, 0], hips=[0, -.10, 0], spine=[0, .08, 0], chest=[-.03, .08, 0], neck=[-.02, .12, 0], head=[.10, .16, .05], tail0=[0, -.20, 0], tail1=[0, -.34, 0], tail2=[0, -.40, 0], tail3=[0, -.40, 0], tail4=[0, -.36, 0], tail5=[0, -.30, 0], faaR=[0, .06, 0], baaL=[0, .1, 0])
 from wonder import wonder
 wonder(K, flow=[('fire', .3)], shed=[('fire', .85)], into='embers', trace='embers', power=tuple(DW + V(0, 0, .14)), reach=.36)
+from solid import solid; solid(K)
 F.save(tris=52000)

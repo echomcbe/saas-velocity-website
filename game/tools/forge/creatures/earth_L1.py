@@ -6,11 +6,11 @@ Outline: a leaning triangle, broad shoulders, a tree on one of them, one long ar
 40 dove violet and warm grey / 20 moss / 25 amber and gold light / 15 rose and turquoise stones. SIZE: small deep eyes, pebbles beside boulders, a full-grown tree no bigger than its thumb. Differs from all others: the only one made of separate pieces, the only light from inside."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from earth_a_kit import *
-GLOW = '#ffc04a'; H = .84
+GLOW = '#ffc04a'; H = .98
 K = Rock('earth_L1'); K.shade = (.52, .48, .66); b = K.b; B = b.bone
 eyes_with(iris=(.0, -.02, .72), pupil=(.30, .60), edge=.08)
 # ================================================================ bones: a torso that leans, two arms, a fall of stones below
-K.S, K.L, K.H = 2.2, .4, H; K.hc = V(0, 2.66, .54); hc = K.hc; h = K.h; N_ = [V(0, 2.34, .20), V(0, 2.44, .32)]; K.nk = N_; K.nb = N_[0]
+K.S, K.L, K.H = 2.2, .4, H; K.hc = V(0, 2.70, .56); hc = K.hc; h = K.h; N_ = [V(0, 2.34, .20), V(0, 2.44, .32)]; K.nk = N_; K.nb = N_[0]
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, 1.10, -.10]); B('spine', 'hips', [0, 1.36, -.08]); B('chest', 'spine', [0, 1.80, .0]); B('neck', 'chest', N_[0]); B('head', 'neck', h(0, -.10, -.20)); B('jaw', 'head', h(0, -.16, .04))
 T = K.tail = [V(0, 1.00, -.12), V(0, .78, -.20), V(0, .58, -.32), V(0, .40, -.48), V(0, .26, -.68), V(0, .16, -.92)]; p = 'hips'
 for i in range(5): p = B(f'tail{i}', p, T[i])
@@ -27,12 +27,17 @@ HC = V(0, 1.80, .16)      # the heart
 KINDS = [['#2c2738', '#5a5164', '#8c8088', '#c8bcb0'], ['#382e4a', '#6c5a84', '#a08ab0', '#d8c8d8'], ['#36322e', '#6a645c', '#9c9484', '#d8ccb4'], ['#4a2a38', '#8e5660', '#c08c84', '#ecc8b4'], ['#1c3c44', '#3f7274', '#7aa8a0', '#c4dccc']]
 MOSS_ = ['#1c3f2a', '#40732f', '#92b048']
 def wish(cols, seed, moss):
-    base = stone(cols, 5., 1.0, .46, .5, rim='#e8dcc8', moss=(MOSS_, moss) if moss else None, seed=seed)
+    base = stone(cols, 4., 1.5, .44, .22, rim=cols[3], moss=(MOSS_, moss) if moss else None, seed=seed, rough=.97, strata=((.2, 1, .3), .050, [cols[1], cols[2], cols[1], cols[3]], .30, 1.4))
     def fn(P, N, x):      # lit where it faces the heart, and in a hairline crack where the wish sits
-        c, hm, r, e = base(P, N, x); d = HC - P; l = np.linalg.norm(d, axis=1); k = smooth(.05, .85, (N * d).sum(1) / (l + 1e-6)) * smooth(1.35, .25, l); cr, _, _ = cracks(P + seed, .16, 5 + seed, .5, .035); i = np.floor(x / 2 + 1e-4); cr = cr * (h01(i, 8) > .55); g = X('#ffb23c'); c = mix(c, X('#ffd68a'), np.clip(k * .42 + cr * .9, 0, 1)); return c, hm - .004 * cr, r, e + g * (k * .30 + cr * 1.3)[:, None]
+        c, hm, r, e = base(P, N, x); pit = smooth(.60, .72, noise3(P, 30., 3)); c = c * (1 - .38 * pit)[:, None]; hm = hm * 1.6 - .005 * pit; r = np.full(len(P), .97); d = HC - P; l = np.linalg.norm(d, axis=1); k = smooth(.05, .85, (N * d).sum(1) / (l + 1e-6)) * smooth(1.25, .20, l); cr, _, _ = cracks(P + seed, .16, 5 + seed, .5, .035); i = np.floor(x / 2 + 1e-4); cr = cr * (h01(i, 8) > .55); g = X('#ffb23c'); c = mix(c, X('#e89a4a'), np.clip(k * .30 + cr * .9, 0, 1)); return c, hm - .004 * cr, r, e + g * (k ** 1.5 * .42 + cr * 1.3)[:, None]
     return fn
 W = [wish(c, i, m) for i, (c, m) in enumerate([(k, m) for k in KINDS for m in (0, .75)])]
 rg = np.random.default_rng(5); ALL = []; cnt = 0
+MP = {}
+def carpet(bn_):      # the faces of the stone just laid that look up
+    (v, f, _), *_ = K.parts[-1]; v = np.asarray(v); a_ = v[f]; n_ = np.cross(a_[:, 1] - a_[:, 0], a_[:, 2] - a_[:, 0]); ar = np.linalg.norm(n_, axis=1) / 2 + 1e-12; n_ = n_ / ar[:, None] / 2; ok = n_[:, 1] > .45
+    if not ok.any(): return
+    g = np.random.default_rng(len(v) + int(1e4 * abs(v[0, 0]))); a_, n_, ar = a_[ok], n_[ok], ar[ok]; k = min(60, int(ar.sum() / .00085)); i = g.choice(len(ar), k, p=ar / ar.sum()); u, w = g.uniform(size=(2, k)); fl = u + w > 1; u, w = np.where(fl, 1 - u, u), np.where(fl, 1 - w, w); q = a_[i, 0] + (a_[i, 1] - a_[i, 0]) * u[:, None] + (a_[i, 2] - a_[i, 0]) * w[:, None]; ok = noise3(q, 6., 2) > .43; MP.setdefault(bn_, []).append((q[ok], n_[i][ok]))
 def heap(a, c, ra, rc, bone, gap, sz=(.5, .5), hollow=.0, avoid=None, seed=0, sq=(1, 1), top=False, mirror=False):
     """Stones that fill the space round the line a-c without touching. gap(t): distance between middles; sz: how much of it is stone."""
     global cnt
@@ -42,17 +47,18 @@ def heap(a, c, ra, rc, bone, gap, sz=(.5, .5), hollow=.0, avoid=None, seed=0, sq
         if avoid is not None and avoid(p, s_ * .5): continue
         if any(np.linalg.norm(p - z) < (s_ + w) * .5 for z, w in ALL): continue
         ALL.append((p, s_)); mossy = p[1] > 1.9 and g.uniform() < .75; k = g.choice(5, p=[.34, .26, .28, .08, .04]); K.chunk(p, s_ * g.uniform(*sz) if sz[0] != sz[1] else s_ * sz[0], W[k * 2 + mossy], bone(p) if callable(bone) else bone, 1000 + cnt, (1.08, g.uniform(.72, .95), 1.), int(g.integers(9, 13)), rot(g.uniform(-25, 25), g.uniform(0, 360), g.uniform(-25, 25)), mirror); cnt += 1
+        if mossy: carpet(bone(p) if callable(bone) else bone)
 heart = lambda p, r: np.linalg.norm((p - HC - V(0, 0, .10)) / V(1, 1, 1.4)) < .42 + r * .8 or (p[2] > HC[2] - .12 and np.linalg.norm((p - HC)[:2]) < .47 + r + .3 * max(0., p[2] - HC[2]))
 SZ = (.50, .56)
-heap((-.74, 2.10, -.02), (.74, 2.10, -.02), .30, .30, 'chest', lambda t: .34, SZ, 0, heart, 1, (1, 1.05)); heap((0, 2.20, -.06), (0, 1.42, -.06), .56, .42, 'chest', lambda t: .27, SZ, .15, heart, 2, (1.15, .85)); heap((0, 1.42, -.06), (0, .98, -.12), .40, .28, 'spine', lambda t: .22, SZ, 0, heart, 3)
+heap((-.74, 2.10, -.02), (.74, 2.10, -.02), .30, .30, 'chest', lambda t: .34, SZ, 0, heart, 1, (1, 1.05)); heap((0, 2.20, -.06), (0, 1.42, -.06), .56, .42, 'chest', lambda t: .27, SZ, .15, heart, 2, (1.15, .85)); heap((0, 1.42, -.06), (0, .98, -.12), .40, .28, 'spine', lambda t: .27 - .02 * t, SZ, 0, heart, 3)
 heap((0, 2.22, .08), (0, 2.46, .30), .19, .17, 'neck', lambda t: .17, SZ, 0, None, 4)
-for i in range(5): heap(T[i], T[i + 1], .27 - .045 * i, .23 - .045 * i, f'tail{i}', lambda t, i=i: .19 - .026 * i, (.44, .52), 0, None, 10 + i)
+for i in range(5): heap(T[i], T[i + 1], .27 - .045 * i, .23 - .045 * i, f'tail{i}', lambda t, i=i: .245 - .034 * i - .034 * t, (.50, .53), 0, None, 10 + i)
 for s_, c in ((1, 'R'), (-1, 'L')):      # two arms: the camera side hangs, the other one is the crooked arm; both a little different
-    m = V(s_, 1, 1); heap(AR[0] * m + V(s_ * .06, .02, 0), AR[1] * m, .25, .19, 'fa' + c, lambda t: .26 - .03 * t, SZ, 0, None, 20 + s_); heap(AR[1] * m, AR[2] * m, .19, .23, 'fb' + c, lambda t: .22, SZ, 0, None, 30 + s_)
-    q = AR[2] * m + V(0, -.10, .06); K.chunk(q, .175, W[0 if s_ > 0 else 2], 'fc' + c, 50 + s_, (1.1, .85, 1.0), 13); ALL.append((q, .36))      # palm
+    m = V(s_, 1, 1); heap(AR[0] * m + V(s_ * .06, .02, 0), AR[1] * m, .25, .19, 'fa' + c, lambda t: .34 - .08 * t, SZ, 0, None, 20 + s_); heap(AR[1] * m, AR[2] * m, .20, .15, 'fb' + c, lambda t: .25 - .07 * t, SZ, 0, None, 30 + s_)
+    q = AR[2] * m + V(0, -.10, .06); K.chunk(q, .185, W[0 if s_ > 0 else 2], 'fc' + c, 50 + s_, (1.1, .85, 1.0), 13); ALL.append((q, .36))      # palm
     for i in range(4):      # fingers, three stones each
-        x = (i - 1.5) * .105; p0 = q + V(s_ * 0 + x, -.15, .10 + .03 * (1 - abs(i - 1.5)))
-        for j in range(3): K.chunk(p0 + V(x * .12 * j, -.125 * j, .035 * j + .030 * j * j), .068 - .010 * j, W[(i + j * 2) % 6 // 2 * 2], 'fc' + c, 60 + i * 5 + j, (.85, 1.05, .9), 10)
+        x = (i - 1.5) * .118; p0 = q + V(s_ * 0 + x, -.15, .10 + .03 * (1 - abs(i - 1.5)))
+        for j in range(3): K.chunk(p0 + V(x * .12 * j, -.140 * j, .035 * j + .030 * j * j), .078 - .012 * j, W[2 if s_ > 0 else 0], 'fc' + c, 60 + i * 5 + j, (.85, 1.05, .9), 10)
     for j in range(2): K.chunk(q + V(-s_ * (.20 + .03 * j), -.05 - .11 * j, .10 + .05 * j), .070 - .012 * j, W[2], 'fc' + c, 90 + j, (.9, 1., .9), 10)
 print('stones', cnt)
 # pebbles that drift between, on their own bones
@@ -63,7 +69,7 @@ v, f = ek.blob(np.random.default_rng(3), 3); K.b.bone('heart', 'chest', HC); K.p
 def halo(P, N, x): c = ramp(['#ff9a30', '#ffd67a'], x); return c, 0 * x, .02 + .34 * x ** 2, c * (.5 * x)[:, None]
 def truewish(P, N, x): c, hm, r_, e = W[0](P, N, x); cr, _, _ = cracks(P + 3, .045, 8, .5, .08); g = .5 + .5 * N[:, 1]; c = mix(ramp(['#b8621a', '#ffb53a', '#ffe9a0'], np.clip(.35 + .5 * g + .6 * (noise3(P, 20., 2) - .5), 0, 1)), X('#fff8dc'), cr); return c, hm - .003 * cr, r_, c * (.55 + 1.2 * cr)[:, None]
 B('ring0', 'chest', HC + V(0, 0, .16))
-for i in range(12): a = i / 12 * 6.283; rr = .330 + .015 * np.sin(i * 5); K.chunk(HC + V(np.cos(a) * rr, np.sin(a) * rr, .16 + .015 * np.sin(i * 3)), .064 + .016 * np.sin(i * 2.6), truewish, 'ring0', 300 + i, n=10)
+for i in range(12): a = i / 12 * 6.283; rr = .335 + .010 * np.sin(i * 5); K.chunk(HC + V(np.cos(a) * rr, np.sin(a) * rr, .16 + .015 * np.sin(i * 3)), .064 + .016 * np.sin(i * 2.6), truewish, 'ring0', 300 + i, n=10)
 # ================================================================ the tree on its shoulder
 K.pal('bark', ['#3a2434', '#7a5048', '#b88a68'], rough=.9); TB = max((q for q in ALL if q[0][0] > .45 and q[0][1] > 2.1), key=lambda q: q[0][1]); tp = TB[0] + V(0, TB[1] * .40, 0); K.hard2([tp - V(0, .06, 0), tp + V(.02, .12, .01), tp + V(-.02, .25, -.01), tp + V(.03, .40, .0)], [.040, .030, .024, .012], 'bark', 'chest', False, n=16, seg=8)
 for i, (x, y, z) in enumerate(((.12, .30, .05), (-.13, .34, -.02), (.05, .33, -.13))): K.hard2([tp + V(0, .20, 0), tp + V(x * .5, y * .85, z * .5), tp + V(x, y, z)], [.018, .013, .006], 'bark', 'chest', False, n=10, seg=6)
@@ -73,7 +79,8 @@ for i in range(19):      # a crown combed by the wind, many small heads of leave
     a = i * 2.4; q_ = np.sqrt((i + .5) / 19); e = V(np.cos(a) * .23 * q_ + .03, .33 + .13 * np.sqrt(1 - q_ * q_ * .9) + g_.uniform(-.02, .02), np.sin(a) * .20 * q_ - .05); r_ = g_.uniform(.052, .082); v, f = ek.blob(np.random.default_rng(40 + i), 2); v = v / np.linalg.norm(v, axis=1).mean(); v = v * (1 + .30 * (noise3(v * 2.2 + i, 1.6, 2) - .5))[:, None]; K.put(v * r_ * V(1.2, .72, 1.2) + tp + e, f, .5, crown, 'chest', hard=False)
 for i in range(5): a = i * 1.3; e = V(np.cos(a), 0, np.sin(a)); K.hard2([tp + V(0, .01, 0), tp + e * .07 + V(0, -.01, 0), tp + e * .12 + V(0, -.10, 0), tp + e * .15 + V(0, -.24, .01)], [.020, .015, .010, .002], 'bark', 'chest', False, n=12, seg=6)
 # ================================================================ head: cut faces over the boulder, moss like a cap
-for j, (q, sz_, sc, m_, bn_, mir) in enumerate((((0, .215, -.06), .250, (1.15, .60, 1.05), 1, 'head', False), ((0, .0, -.19), .245, (1.12, 1.1, .8), 0, 'head', False), ((0, .150, .120), .205, (1.36, .34, .92), 2, 'head', False), ((.225, -.055, .040), .120, (.75, 1.20, 1.25), 2, 'head', True), ((0, -.140, .115), .200, (1.0, .66, 1.0), 2, 'head', False), ((0, -.300, .070), .165, (1.15, .48, 1.0), 0, 'jaw', False))): K.chunk(h(*q), sz_ * H, W[m_], bn_, 400 + j, sc, 13, rot((-6, 0, 8, 0, -14, -8)[j], (20, 0, 0, 12, 0, 0)[j], (4, 0, -3, 8, 3, -4)[j]), mir)
+for j, (q, sz_, sc, m_, bn_, mir) in enumerate((((0, .215, -.06), .250, (1.15, .60, 1.05), 1, 'head', False), ((0, .0, -.19), .245, (1.12, 1.1, .8), 0, 'head', False), ((0, .150, .120), .205, (1.36, .34, .92), 2, 'head', False), ((.225, -.055, .040), .120, (.75, 1.20, 1.25), 2, 'head', True), ((0, -.140, .115), .200, (1.0, .66, 1.0), 2, 'head', False), ((0, -.300, .070), .165, (1.15, .48, 1.0), 0, 'jaw', False))): (K.chunk(h(*q), sz_ * H, W[m_], bn_, 400 + j, sc, 13, rot((-6, 0, 8, 0, -14, -8)[j], (20, 0, 0, 12, 0, 0)[j], (4, 0, -3, 8, 3, -4)[j]), mir), carpet('head') if j == 0 else None)
+for bn_, q_ in MP.items(): P_, N_g = np.vstack([a for a, _ in q_]), np.vstack([a for _, a in q_]); K.grass(P_, N_g, bn_, .050, meadow, seed=len(P_), n=3); print('moss', bn_, len(P_))
 eo = V(*EO)
 K.coat('#8a7e92', '#6a5e78', '#4a4258', tex='rock', size=.05, relief=1., tone=.2, gap=.4, mouthc='#3a2434', mouthglow=.0, rough=.9, marks=[lambda A, N, q, P: (np.ones(len(A)), ramp(KINDS[0], np.clip(.42 + .3 * N[:, 1] + .9 * (noise3(A, 9., 3) - .5), 0, 1)), 0), K.m_head('#241a30', eo, (.092, .064, .09), .3)])
 # ================================================================ pose: it bends down to look at you; the crooked arm is still held as if the road lay in it
@@ -82,4 +89,5 @@ K.pose = {'spine': [D(6), D(6), D(-3)], 'chest': [D(8), D(6), D(-4)], 'neck': [D
 K.lift = .30
 from wonder import wonder
 wonder(K, trace='light', power='heart', reach=.7)
+from solid import solid; solid(K)
 K.save(res=.0060, tris=14000)

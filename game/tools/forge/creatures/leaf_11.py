@@ -131,4 +131,5 @@ K.coat('#4a2036', '#7a3a44', '#c07a5a', 'fur', .045, marks=[belly, paws, muzz, q
 K.pose = dict(spine=[.02, .04, 0], chest=[.02, .05, 0], neck=[.0, .12, 0], head=[.04, .20, .04], tail0=[-.05, -.20, 0], tail1=[.10, -.12, -.36], root=[0, -.56, 0], faL=[-.22, 0, 0], faR=[.06, 0, 0])
 from wonder import wonder
 wonder(K, flow=['canal', 'foam'], trace='ripples', power=tuple(canal(.10, 0)), reach=.28, colors=['#0f7a8a', '#28dcd8', '#e8fffa'])
+from solid import solid; solid(K)
 K.save(res=.0076, tris=42000)

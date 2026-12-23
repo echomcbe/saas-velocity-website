@@ -13,7 +13,7 @@ COLOUR: 40 white and pearl, 35 slate violet, 15 amber, 10 bright aqua.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from water_a_kit import *
 GLOW = '#59e0e0'
-K = Sea('water_10'); K.lift = -.20; W = K.W; b = K.b; B = b.bone; K.shade = (.56, .54, .72); K.alive = .08
+K = Sea('water_10'); K.lift = 0.; W = K.W; b = K.b; B = b.bone; K.shade = (.56, .54, .72); K.alive = .08
 WHITE, SLATE, VIO, AMBER, AQUA, NIGHT = [X(q) for q in ('#f5f7f8', '#7c8b99', '#5a5478', '#f0a13a', '#59e0e0', '#2b2a44')]
 K.H = H = .56; K.hc = V(0, 1.72, .44); K.S, K.L = 1., .3; K.nk = [V(0, 1.1, .2)]; K.nb = V(0, 1.1, .2); K.tail = [V(0, .9, -.45)] * 2; h = K.h
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, .86, -.16]); B('chest', 'hips', [0, .96, .06]); B('neck0', 'chest', [0, 1.10, .24]); B('neck1', 'neck0', [0, 1.34, .36]); B('neck', 'neck1', [0, 1.54, .28]); B('head', 'neck', [0, 1.70, .36]); B('jaw', 'head', [0, 1.67, .52]); B('tail0', 'hips', [0, .90, -.42])
@@ -58,8 +58,8 @@ def rainpaint(sd):
     return fn
 for i, (t0, t1, L_, bk) in enumerate(((.10, .98, 1.12, .02), (.05, .88, .98, .12), (.12, .80, .76, -.08))): G = rain(t0, t1, L_, bk, ph=i * 2.); W.sheet(G, rainpaint(i * 3.), 'root', 'rain', 260, mirror=True)
 # ------------------------------------------------ the pouch: a clear bay with its own water line
-def rim(u): return BA + BD * bl * (.02 + .95 * u) - BU * .020
-def half(u): return np.interp(u, [0, .15, .5, .85, 1.], [.080, .070, .066, .056, .012])      # the lower bill lies right under the upper one; the pouch swells out below it
+def rim(u): return BA + BD * bl * (.02 + .95 * u) + BU * (.035 * (1 - np.clip(.02 + .95 * u, 0, 1)) - .024)
+def half(u): return np.interp(u, [0, .15, .5, .85, 1.], [.070, .050, .050, .046, .012])      # the lower bill lies right under the upper one; the pouch swells out below it
 def deep(u): return .56 * np.sin(np.pi * np.clip(u, 0, 1) ** .72) ** .85 + .004
 def sac(n=44, m=25): u = np.linspace(0, 1, n); a = np.linspace(-np.pi / 2, np.pi / 2, m); R_ = np.array([rim(q) for q in u]); G = np.zeros((n, m, 3)); G[..., 0] = np.sin(a)[None] * (half(u)[:, None] + .20 * np.sin(np.pi * u)[:, None] * np.sqrt(np.clip(np.cos(a), 0, 1))[None]); G[..., 1] = R_[:, 1:2] - deep(u)[:, None] * np.cos(a)[None] ** .9; G[..., 2] = R_[:, 2:3] - .10 * (np.cos(a)[None] * np.sin(np.pi * u)[:, None]); return G
 LV = 1.435
@@ -87,4 +87,5 @@ K.pose = dict(root=[.04, 0, 0], chest=[-.03, .08, .02], neck0=[.06, .10, 0], nec
 W.rough = dict(rain=.9, solid=.7); W.done()
 from wonder import wonder
 wonder(K, trace='ripples', power=(0, 1.40, .95), reach=.26)
+from solid import solid; solid(K)
 K.save(res=.0066, tris=70000)

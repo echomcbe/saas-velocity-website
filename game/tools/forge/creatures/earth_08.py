@@ -113,4 +113,5 @@ D = np.radians
 K.pose = {'hips': [0, 0, D(-3)], 'chest': [0, D(4), D(2)], 'neck': [D(2), D(10), 0], 'head': [D(3), D(12), D(-5)], 'earR': [0, D(-10), D(4)], 'earL': [0, D(-16), D(-6)], 'trunk1': [0, D(6), D(5)], 'trunk2': [0, D(6), D(7)], 'trunk3': [0, D(4), D(7)], 'faR': [D(6), 0, D(2)], 'fbR': [D(-2), 0, 0], 'fcR': [D(-4), 0, 0], 'faL': [D(-34), 0, D(3)], 'fbL': [D(52), 0, 0], 'fcL': [D(18), 0, 0], 'baR': [D(-12), 0, 0], 'bbR': [D(10), 0, 0], 'bcR': [D(2), 0, 0], 'baL': [D(14), 0, 0], 'bbL': [D(2), 0, 0], 'bcL': [D(-16), 0, 0], 'tail1': [0, D(-10), D(6)]}
 from wonder import wonder
 wonder(K, trace='ripples', power='spine', reach=.5)
+from solid import solid; solid(K)
 K.save(res=.0095, tris=40000)

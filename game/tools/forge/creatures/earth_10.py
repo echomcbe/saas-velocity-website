@@ -95,4 +95,5 @@ D = np.radians
 K.pose = {'chest': [D(-9), D(4), D(3)], 'head': [D(2), D(12), 0], 'tail1': [D(12), D(-30), 0], 'tail2': [D(6), D(-14), 0], 'tail3': [D(4), D(-8), 0]}
 from wonder import wonder
 wonder(K, trace='ripples', power='veil0', reach=.45)
+from solid import solid; solid(K)
 K.save(res=.0062, tris=46000)

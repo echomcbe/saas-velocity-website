@@ -53,7 +53,11 @@ def _gmean(A, P, *a):
     return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-9)
 kit.grads = _gmean
 class _Fs:
-    def simplify(s, v, f, target_count, agg=3): return _fs.simplify(v, f, target_count=target_count, agg=1)
+    def simplify(s, v, f, target_count, agg=3):
+        for g in (1, 1, 1, 2, 3):      # gentle passes first; one gentle pass alone stops far above a small budget
+            if len(f) <= target_count * 1.04: break
+            v, f = _fs.simplify(v, f, target_count=target_count, agg=g)
+        return v, f
 _fs = kit.fs; kit.fs = _Fs()
 class Waters:
     def __init__(s, K): s.K, s.g = K, {}
@@ -82,9 +86,10 @@ class Waters:
                     if isinstance(b, str) and b == 'skin': w = SW[T.query(v)[1]]
                     elif isinstance(b, str) and b == 'root': n, m = q['t']; w = np.tile(SW[T.query(v[:m])[1]], (n, 1))
                     elif isinstance(b, str): w = np.zeros((len(v), len(bn)), np.float32); w[:, bi[b]] = 1
+                    elif isinstance(b, dict): w = SW[T.query(b['at'])[1]]      # {'at': points}: moves with the skin next to those points, one for every corner
                     elif isinstance(b, np.ndarray): w = b
                     else: n, m = q['t']; x = np.repeat(np.linspace(0, len(b) - 1, n), m); i = np.minimum(x.astype(int), max(0, len(b) - 2)); g = x - i; w = np.zeros((len(v), len(bn)), np.float32); r = np.arange(len(v)); ids = np.array([bi[z] for z in b] + [bi[b[-1]]]); np.add.at(w, (r, ids[i]), 1 - g); np.add.at(w, (r, ids[i + 1]), g)
-                    VV.append(v); NN.append(normals(v, q['f'])); UU.append(uv); FF.append(q['f'] + o); WW.append(w.astype(np.float32)); o += len(v)
+                    VV.append(v); nn_ = normals(v, q['f']); nn_[np.linalg.norm(nn_, axis=1) < .5] = V(0, 1, 0); NN.append(nn_); UU.append(uv); FF.append(q['f'] + o); WW.append(w.astype(np.float32)); o += len(v)
                 im = lambda a: (a.clip(0, 1) * 255 + .5).astype(np.uint8); d = dict(name=name, v=np.vstack(VV), n=np.vstack(NN), uv=np.vstack(UU), f=np.vstack(FF), w=np.vstack(WW), color=Image.fromarray(im(srgb(C))) if G['solid'] else Image.fromarray(np.dstack([im(srgb(C)), im(A)]), 'RGBA'), emit=Image.fromarray(im(srgb(E))), rough=getattr(me, 'rough', {}).get(name, .62 if G['solid'] else .38), double=not G['solid']); ex.append(d); see.add(name) if not G['solid'] else None
             if getattr(me.K, 'glass', None):      # part of the skin is clear: the same picture with an own see-through material
                 p = parts[0]; S = p['color'].size[0]; O, MK = raster(p['uv'], p['f'].astype(np.int64), np.concatenate([p['v'], p['n']], 1).astype(np.float32), S); z = MK.astype(bool); al = np.ones((S, S)); al[z] = me.K.glass(O[z][:, :3].astype(float), unit3(O[z][:, 3:6].astype(float))); va = me.K.glass(p['v'], p['n']); cl = (va[p['f']] < .985).any(1); rgba = Image.fromarray(np.dstack([np.asarray(p['color'].convert('RGB')), (al.clip(0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA'); g_ = dict(p, name='glass', f=p['f'][cl], color=rgba); parts = [dict(p, f=p['f'][~cl])] + parts[1:]; ex.append(g_); see.add('glass')
@@ -128,7 +133,10 @@ def pupil(o, x, y, at, r, col='#04070d', soft=.10):
 def filament(C, r, m=5):
     """one fine thread along the points C, radius r[0] to r[1]. For W.blobs, uv = (along, round)"""
     n = len(C); T = unit3(np.gradient(C, axis=0)); S = carry(T, (0, 1, 0) if abs(T[0][1]) < .9 else (1, 0, 0)); N = np.cross(T, S); R = np.linspace(0, 1, n); a = np.arange(m) / m * TAU; w = lerp(r[0], r[1], R); v = (C[:, None] + (S[:, None] * np.cos(a)[None, :, None] + N[:, None] * np.sin(a)[None, :, None]) * w[:, None, None]).reshape(-1, 3); f = np.array([z for i in range(n - 1) for j in range(m) for z in ([i * m + j, i * m + (j + 1) % m, (i + 1) * m + j], [i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j])]); g = np.cross(v[f[0, 1]] - v[f[0, 0]], v[f[0, 2]] - v[f[0, 0]]); f = f if g @ (v[f[0]].mean(0) - C[0]) > 0 else f[:, ::-1]; return v, f, np.c_[np.repeat(R, m), np.tile(.5 + .5 * np.cos(a), n)]
+def thread(C, R, m=4):
+    """like filament, but with one radius for every point, so few corners still give a round closed tip"""
+    C = np.asarray(C, float); v, f, u = filament(C, (1., 1.), m); v = (C[:, None] + (v.reshape(len(C), m, 3) - C[:, None]) * np.asarray(R, float)[:, None, None]).reshape(-1, 3); return v, f, u
 def orb(c, r, n=12, m=16):
     """a ball for W.blobs. uv = (round, height)"""
-    a, b = np.linspace(-np.pi / 2, np.pi / 2, n), np.linspace(0, TAU, m + 1); v = np.stack([np.outer(np.cos(a), np.sin(b)), np.outer(np.sin(a), np.ones(m + 1)), np.outer(np.cos(a), np.cos(b))], 2).reshape(-1, 3); w = m + 1; f = np.array([z for i in range(n - 1) for j in range(m) for z in ([i * w + j, i * w + j + 1, (i + 1) * w + j], [i * w + j + 1, (i + 1) * w + j + 1, (i + 1) * w + j])]); return v * r + V(*c), f, np.c_[np.tile(np.linspace(0, 1, m + 1), n), np.repeat(np.linspace(0, 1, n), m + 1)]
+    a, b = np.linspace(-np.pi / 2, np.pi / 2, n), np.linspace(0, TAU, m + 1); v = np.stack([np.outer(np.cos(a), np.sin(b)), np.outer(np.sin(a), np.ones(m + 1)), np.outer(np.cos(a), np.cos(b))], 2).reshape(-1, 3); w = m + 1; f = np.array([z for i in range(n - 1) for j in range(m) for z in (([[i * w + j, i * w + j + 1, (i + 1) * w + j]] if i else []) + ([[i * w + j + 1, (i + 1) * w + j + 1, (i + 1) * w + j]] if i < n - 2 else []))]); return v * r + V(*c), f, np.c_[np.tile(np.linspace(0, 1, m + 1), n), np.repeat(np.linspace(0, 1, n), m + 1)]
 def shoal(items): V_, F_, U_, o = [], [], [], 0; [(V_.append(v), F_.append(f), U_.append(u)) for v, f, u in items]; k = np.cumsum([0] + [len(v) for v in V_[:-1]]); return np.vstack(V_), np.vstack([f + q for f, q in zip(F_, k)]), np.vstack(U_)

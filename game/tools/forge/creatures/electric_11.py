@@ -60,4 +60,5 @@ def skin(P, N): c, hm, ro, em = sk0(P, N); a = smooth(-.002, .002, life(P)); c =
 K._skin = skin
 K.pose = {'hips': [.02, 0, 0], 'chest': [-.10, .06, 0], 'neck': [-.05, .14, 0], 'head': [.06, .24, .14], 'faR': [-.55, 0, .30], 'fbR': [-.35, 0, 0], 'fcR': [-.30, 0, 0], 'tl0': [-.10, -.14, 0], 'tl1': [-.12, -.10, 0]}
 wonder(K, trace='sparks', power=tuple(pd), reach=.35)
+from solid import solid; solid(K)      # small holes must not dissolve into the skin
 F.save(res=.0052, tris=62000)

@@ -105,4 +105,5 @@ for i, q in enumerate(('fL', 'fR', 'bL', 'bR')): c = (tipf if q[0] == 'f' else t
 K.lift = .24
 from wonder import wonder
 wonder(K, trace='dust', power='head', reach=.45)
+from solid import solid; solid(K)
 K.save(res=.0062, tris=60000)

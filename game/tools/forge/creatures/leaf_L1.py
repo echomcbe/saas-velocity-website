@@ -14,7 +14,7 @@ GLOW = '#ffb04a'
 K = Leafy('leaf_L1'); b = K.b; B = b.bone; X_ = V(1, 0, 0); rr = np.random.default_rng(21)
 for n_, d_, l_ in (('c0', '#55701a', ['#7a9a2a', '#b8c83a', '#f0ea7a']), ('c1', '#8a7a1e', ['#b8a02e', '#e8d04a', '#fff2a0']), ('c2', '#9a4a62', ['#d8648a', '#f8b0c0', '#fff0ec'])): K.paint(n_, [d_, d_, l_[0]], rough=.9); K.paint(n_ + 'l', l_, rough=.65)
 K.paint('lit', ['#ff9a2a', '#ffd070', '#fff0b0'], glow=.95, rough=.5); K.paint('hood', ['#2e1630', '#5a3044'], rough=.9); K.paint('shelf', ['#8a4a2a', '#e0a04a', '#fff0c8'], rough=.7); K.paint('claw', ['#2a1428', '#4a2a3a'], rough=.6)
-K.paint('knot', ['#ffffff'], lambda P, N, t, x, c, e: (ramp(['#1a0a18', '#3a1a20', '#8a3a14', '#e8862a', '#ffc84a', '#ffe89a', '#1a0806', '#0a0406'], np.clip((t - .5) * 2, 0, 1)), 0 * t, .85 * ramp(['#000000', '#000000', '#401804', '#a85a14', '#e8a030', '#ffd870', '#000000', '#000000'], np.clip((t - .5) * 2, 0, 1))), rough=.25)
+K.paint('knot', ['#ffffff'], lambda P, N, t, x, c, e: (ramp(['#0c050c', '#0c050c', '#140810', '#2a0e10', '#6a2810', '#c8701a', '#ffb43a', '#ffd878'], np.clip((t - .5) * 2, 0, 1)), 0 * t, .85 * ramp(['#000000', '#000000', '#000000', '#180400', '#5a2004', '#c06a14', '#ffb02a', '#ffd060'], np.clip((t - .5) * 2, 0, 1))), rough=.25)
 DW, DY0, DY1 = 1.55, .9, 6.7
 def homeart(P, N, t, x, c, e):
     """Another place, always at evening: a low sun, hills, a path to one small house with a lit window."""
@@ -42,9 +42,9 @@ for z in (1, -1):
 BG = [(V(1.3, 10.6, .4), V(4.6, 12.8, 1.4), V(6.7, 14.3, 1.6)), (V(1.0, 11.0, -.8), V(3.6, 13.0, -3.0), V(4.8, 14.8, -4.6)), (V(.5, 11.4, .5), V(1.8, 13.8, 1.8), V(2.4, 16.4, 2.2)), (V(.2, 11.5, -.3), V(.7, 14.2, -.8), V(.9, 17.4, -1.0))]
 for q in BG: b.cap('crown', q[0], q[1], 1.05, .66, .5); b.cap('crown', q[1], q[2], .66, .34, .25)
 # the face: two knots, grown deep into the bark, under one heavy fold of wood
-EC = V(1.28, 9.05, 2.02); ED = unit(V(.16, -.05, 1)); b.ell('head', EC - ED * .20, [.98, .92, .50], .35, np.stack([unit(np.cross(V(0, 1, 0), ED)), np.cross(ED, unit(np.cross(V(0, 1, 0), ED))), ED], 1)); b.cut('head', EC + ED * .16, [.68, .64, .60], .16); b.cap('head', [.30, 9.86, 2.55], [2.25, 9.92, 1.75], .30, .24, .25); b.cap('head', [0, 9.4, 2.50], [0, 7.9, 2.62], .36, .52, .35)
+EC = V(1.28, 9.05, 2.02); ED = unit(V(.16, -.05, 1)); b.ell('head', EC - ED * .20, [.98, .92, .50], .35, np.stack([unit(np.cross(V(0, 1, 0), ED)), np.cross(ED, unit(np.cross(V(0, 1, 0), ED))), ED], 1)); b.cut('head', EC + ED * .10, [.66, .60, .74], .16); b.cap('head', [.30, 9.66, 2.72], [2.30, 9.86, 1.90], .36, .28, .22); b.cap('head', [0, 9.4, 2.50], [0, 7.9, 2.62], .36, .52, .35)
 K.nz = .60; K.nos = []; K.freeze()
-K.orb(EC - ED * .26, (.64, .36, .62), 'knot', 'head', ED, 21, 26, mirror=True)
+K.orb(EC - ED * .42, (.66, .40, .62), 'knot', 'head', ED, 21, 26, mirror=True)
 # another place stands in the gate, seen from both sides
 n, m = 16, 9; G = []
 for v in np.linspace(0, 1, n): y = lerp(DY0 - .6, DY1, v); w = DW * 1.10 * (1 if y < 4.9 else np.sqrt(max(.0, 1 - ((y - 4.9) / 1.85) ** 2))); G += [[u * w, y, .0] for u in np.linspace(-1, 1, m)]
@@ -80,4 +80,5 @@ K.coat('#6a3a4a', '#5a3044', '#4a2640', 'hide', .6, marks=[barkm, mossm, hearth,
 K.pose = dict(spine=[.02, 0, .03], chest=[.03, .04, -.03], neck=[.03, .04, 0], head=[.05, .06, .03], faR=[-.10, .10, 0], l1aL=[0, .12, 0], baR=[0, -.10, 0], root=[0, .30, 0])
 from wonder import wonder
 wonder(K, flow=[('c0l', .4), ('c1l', .4), ('c2l', .4)], trace='leaves', power=(0, 3.6, .5), reach=2.9, colors=['#4a2640', '#ff9a4a', '#ffe49a'])
+from solid import solid; solid(K)
 K.save(res=.10, tris=44000)

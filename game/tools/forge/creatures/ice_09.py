@@ -39,4 +39,5 @@ K.coat('#2c2044', '#573456', '#8c5f72', 'hide', .05, 1.0, tone=.18, gap=.25, rou
 K.pose = dict(head=[.02, .20, .05], neck=[-.02, .10, 0]); K.extra = dict(lid='#8a5a6c')
 from wonder import wonder
 wonder(K, trace='frost', power=(1.1, 1.0, -.2), reach=.45)
+from solid import solid; solid(K)
 K.save(res=.0085, tris=44000)

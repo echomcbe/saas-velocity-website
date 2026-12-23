@@ -39,7 +39,7 @@ K.look('round', at=(.178, .046, .180), look=(.50, .06, .86), size=.066, top='#0c
 def eye(x, y, shape, **k):
     c, e = hero._ep(x, y, shape, top='#12657e', low='#7df0ea', pupil='#060a12', lash='#b87488', slit=0, iris=(.0, .0, .80), glow=.35, spark=0, edge=.035); r = np.hypot(x, y) / .80; c[..., :3] = mix(c[..., :3], CORAL, gauss(r - .95, .07) * .12); c, e = alive(c, e, x, y, iris=(.0, .0, .80), pupil=(.58, .58), edge=.035); rp = .5 + .5 * np.sin(r * 30. + 1.2 * np.sin(np.arctan2(y, x) * 3)); m = (smooth(.52, .62, r) * smooth(1., .9, r))[..., None]; c = np.array(c); c[..., :3] = c[..., :3] * (1 + m * (.55 * rp[..., None] - .22)); return pupil((c, e), x, y, (.0, .0), (.42, .42), '#0a1a2a')
 hero._ep = hero.eye_paint; hero.eye_paint = eye
-K.fold(.0035, .0035, .06); K.freeze(); K.eyeout = .007
+K.fold(.0035, .0035, .06); K.freeze(); K.eyeout = .010
 MX = np.linspace(0, .225, 14); MP = []      # a fine groove for the smile, right round the snout, up at the corners
 for x in MX: o = h(x, LN(x), .75)[None]; r = rays(K.base, o, V(0, 0, -1), .8, 160)[0]; MP.append(o[0] - V(0, 0, 0 if np.isnan(r) else r))
 MP = np.array(MP)
@@ -53,12 +53,12 @@ def fanpaint(t, q, P): c = ramp(['#c92f56', '#ff5f78', '#ff94a0', '#ffd9d2', '#f
 for i, (o, d, L_, curl) in enumerate(FANS):
     p, nn = K.hit(h(*o) * V(.4, 1, 1), V(*d) * V(1, .6, .3) + V(.4, 0, -.2), .5); d = unit(V(*d)); cu = V(*curl); ax = [p - d * .03, p + d * L_ * .30, p + d * L_ * .62 + cu * L_ * .07, p + d * L_ * .88 + cu * L_ * .24, p + d * L_ * 1.02 + cu * L_ * .46]; C = polyline(ax, 30); TT = unit3(np.gradient(C, axis=0)); up = carry(TT, V(0, 0, 1)); sd = np.cross(TT, up); n0 = f'g{i}'
     K.pair(n0 + 'a', 'head', C[0]); K.pair(n0 + 'b', n0 + 'a', C[13]); bs = [n0 + 'aR', n0 + 'aR', n0 + 'bR', n0 + 'bR']
-    W.tube(ax, [.036, .025, .016, .009, .002], lambda t, q, P: (ramp(['#f7a5b2', '#ff6f82', '#e8405f', '#ff8f9c'], t), 1, ramp(['#000000', '#5a1020', '#a02840'], t) * .3), bs, 'gill', 8, 22, 24, mirror=True)
+    W.tube(ax, [.036, .025, .016, .009, .002], lambda t, q, P: (ramp(['#f7a5b2', '#ff6f82', '#e8405f', '#ff8f9c'], t), 1, ramp(['#000000', '#5a1020', '#a02840'], t) * .3), bs, 'gill', 7, 11, 24, mirror=True)
     NB = 9
     for part, (a0, a1) in enumerate(((0, .5), (.5, 1.01))):      # broad coral feathers: few thick barbs in three rows, each forks into soft round tips
         it, DR = [], []
         def twig(q0, dr, l_, r0, t0, dep, bend):
-            q = np.array([q0, q0 + dr * l_ * .35, q0 + dr * l_ * .70 + bend * l_ * .10, q0 + dr * l_ + bend * l_ * .30]); v, f, u = filament(catmull(q, 7), (r0, r0 * .62), 6); u[:, 0] = t0 + (1 - t0) * u[:, 0] * (1. if dep else .75); it.append((v, f, u)); ob = orb(q[-1], r0 * .74, 5, 6); it.append((ob[0], ob[1], np.c_[np.ones(len(ob[0])) * (1. if dep else .75), ob[2][:, 1]]))
+            q = np.array([q0, q0 + dr * l_ * .35, q0 + dr * l_ * .70 + bend * l_ * .10, q0 + dr * l_ + bend * l_ * .30]); tip = q[-1] + unit(q[-1] - q[-2]) * r0 * .7; v, f, u = thread([q[0], q[3], lerp(q[3], tip, .75), tip] if dep else [q[0], q[2], q[3], lerp(q[3], tip, .75), tip], [r0, r0 * .82, r0 * .58, r0 * .06] if dep else [r0, r0 * .84, r0 * .74, r0 * .52, r0 * .06], 4 if dep else 5); u[:, 0] = t0 + (1 - t0) * u[:, 0] * (1. if dep else .75); it.append((v, f, u))      # few corners: the packer thins every part alike, so the gills must be light from the start
             if dep: return
             for g, at in ((1, .42), (-1, .60), (1, .80)): p_ = q[0] + (q[-1] - q[0]) * at + bend * l_ * .06; twig(p_, unit(dr + np.cross(dr, nrm) * g * .75), l_ * (.42 - .14 * (at > .7)), r0 * .66, t0 + .5 * at, 1, bend)
         for k in range(NB):
@@ -68,7 +68,7 @@ for i, (o, d, L_, curl) in enumerate(FANS):
             for g in (-1, 0, 1): dr = unit(sd[j] * g * (1. - .5 * s) + TT[j] * (.55 + .5 * s) + up[j] * (.25 if g else -.9)); nrm = up[j] if g else sd[j]; ll = ln * (1 if g else .6) * rg.uniform(.92, 1.08); bd = TT[j] * .8 - V(0, .5, 0); twig(C[j], dr, ll, .0165 - .006 * s, .10, 0, bd); r_ = .019 - .006 * s; DR += [(C[j] + dr * ll + bd * ll * .30 - V(0, r_ + .006, 0), r_)] if g and (k + (g > 0)) % 2 else []
         bn = n0 + 'ab'[part]
         for sd_ in 'RL':
-            if DR: v, f, u = shoal([orb(q_ * V(1 if sd_ == 'R' else -1, 1, 1), r_, 7, 10) for q_, r_ in DR]); W.blobs(v, f, u, hangpaint, bn + sd_, 'light', 24)
+            if DR: v, f, u = shoal([orb(q_ * V(1 if sd_ == 'R' else -1, 1, 1), r_, 5, 7) for q_, r_ in DR]); W.blobs(v, f, u, hangpaint, bn + sd_, 'light', 24)
         v, f, u = shoal(it); W.blobs(v, f, u, fanpaint, bn + 'R', 'gill', 24); W.blobs(v * V(-1, 1, 1), f[:, ::-1], u, fanpaint, bn + 'L', 'gill', 24)
 # ------------------------------------------------ the clear fin: from the middle of the back round the tail and back below
 def fin(sign, z0, hgt, n=70, m=9):
@@ -79,30 +79,27 @@ seen = lambda G: G[:, G[0, :, 2] > -1.06]      # the sheet stops where it is qui
 W.sheet(seen(fin(1, -.02, [.0, .10, .19, .25, .28, .25, .12])), finpaint, 'root', 'fin', 200); W.sheet(seen(fin(-1, -.50, [.0, .08, .17, .22, .20, .10])), finpaint, 'root', 'fin', 150)
 # ------------------------------------------------ the lost end of the tail grows back as a drawing of light: outline, rays and a branch, thin lines with small knots
 def lightpaint(t, q, P): return ramp(['#9ff0f0', '#ffffff'], q), 1, ramp(['#54dfe6', '#dffffb'], q) * 1.25
-def draw(C, r):
-    C = catmull(np.array(C), max(8, 3 * len(C))); C = C[::1]; z = C[:, 2]; k = np.clip(np.searchsorted([.98, 1.16, 1.34], -z), 0, 2)
-    for i in range(3):
-        m = np.nonzero(k == i)[0]
-        if len(m) > 1: m = np.r_[m, min(m[-1] + 1, len(C) - 1)] if m[-1] + 1 < len(C) else m; W.blobs(*filament(C[m], (r, r), 5), lightpaint, f'tail{i + 3}', 'light', 16)
-knots = []
+def draw(C, r, base):      # base: where the same column of the fin leaves the skin; the line moves with that place, exactly as the fin sheet does
+    C, D = np.array(C), np.array(base); n = max(3, min(12, len(C))); i = np.linspace(0, len(C) - 1, n); I = lambda A: np.stack([np.interp(i, np.arange(len(A)), A[:, k]) for k in range(3)], 1); W.blobs(*filament(I(C), (r, r), 4), lightpaint, dict(at=np.repeat(I(D), 4, axis=0)), 'light', 16)
+kn, kb = [], []
 for g_ in (fin(1, -.02, [.0, .10, .19, .25, .28, .25, .12]), fin(-1, -.50, [.0, .08, .17, .22, .20, .10])):
-    m_, n_ = g_.shape[:2]; j0 = int(np.argmax(g_[0, :, 2] < -.90)); draw(g_[-1, j0::2], .0060); None
-    for j in np.linspace(j0 + 1, n_ - 3, 9).astype(int): draw(g_[::2, j], .0036); knots.append(g_[-1, j])
-draw([(0, .333, -.95), (0, .345, -1.08), (0, .375, -1.22), (0, .405, -1.36)], .0060)
-for i in range(3): o = [orb(p_, .0105, 6, 8) for p_ in knots if (-p_[2] > (.0, .98, 1.16)[i]) and (-p_[2] <= (.98, 1.16, 9)[i])]; W.blobs(*shoal(o), lightpaint, f'tail{i + 3}', 'light', 16) if o else None
+    m_, n_ = g_.shape[:2]; j0 = int(np.argmax(g_[0, :, 2] < -.90)); draw(g_[-1, j0::2], .0060, g_[0, j0::2])
+    for j in np.linspace(j0 + 1, n_ - 3, 9).astype(int): draw(g_[::2, j], .0036, np.repeat(g_[0, j][None], len(g_[::2, j]), 0)); kn.append(g_[-1, j]); kb.append(g_[0, j])
+MD = catmull(np.array([(0, .333, -.95), (0, .345, -1.08), (0, .375, -1.22), (0, .405, -1.36)]), 8); draw(MD, .0060, MD)
+W.blobs(*shoal([orb(p_, .0105, 4, 6) for p_ in kn]), lightpaint, dict(at=np.repeat(np.array(kb), 4 * 7, axis=0)), 'light', 16)
 # ------------------------------------------------ the reef inside, and the drop in its breast
 RP = lambda t, q, P: (ramp(['#e01f48', '#ff3f5c', '#ff6f66', '#ffc8a8'], t), 1, ramp(['#c01038', '#ff2848', '#ff4a48', '#ffb088'], t) * .8)
 def branch(p, d, L_, r, dep, out):
     q = [p]; d = unit(d); k = rg.normal(size=3) * .22
     for i in range(3): d = unit(d + k * .5 + V(0, .10, 0)); q.append(q[-1] + d * L_ / 3)
-    v, f, u = filament(np.array(q), (r, r * .72), 5); u[:, 0] = (dep + u[:, 0]) / 3; out.append((v, f, u))
-    if dep == 2: v, f, u = orb(q[-1], r * 1.15, 5, 6); u[:, 0] = 1.; out.append((v, f, u)); return
+    v, f, u = filament(np.array(q), (r, r * .72), 4); u[:, 0] = (dep + u[:, 0]) / 3; out.append((v, f, u))
+    if dep == 2: v, f, u = orb(q[-1], r * 1.15, 4, 5); u[:, 0] = 1.; out.append((v, f, u)); return
     for a in (-.55, .55): s = unit(np.cross(d, V(1, .1, .2) if dep else V(.2, .1, 1))); branch(q[-1], d * np.cos(a) + s * np.sin(a) + rg.normal(size=3) * .18, L_ * .72, r * .74, dep + 1, out)
-W.tube([(0, .36, .10), (0, .325, -.10), (0, .315, -.34), (0, .318, -.60), (0, .325, -.82), (0, .335, -.96)], [.010, .015, .014, .012, .009, .005], lambda t, q, P: (ramp(['#ff5a74', '#ffb0b0', '#fff0ea'], t), 1, ramp(['#ff4060', '#ff9a9a', '#ffe0d8'], t) * .5), ['chest', 'spine', 'hips', 'tail0', 'tail1', 'tail2', 'tail3'], 'reef', 6, 30, 16)
+W.tube([(0, .36, .10), (0, .325, -.10), (0, .315, -.34), (0, .318, -.60), (0, .325, -.82), (0, .335, -.96)], [.010, .015, .014, .012, .009, .005], lambda t, q, P: (ramp(['#ff5a74', '#ffb0b0', '#fff0ea'], t), 1, ramp(['#ff4060', '#ff9a9a', '#ffe0d8'], t) * .5), ['chest', 'spine', 'hips', 'tail0', 'tail1', 'tail2', 'tail3'], 'reef', 6, 15, 16)
 for z, bn, L_ in ((-.05, 'spine', .112), (-.17, 'spine', .118), (-.29, 'hips', .110), (-.41, 'hips', .094), (-.55, 'tail0', .076), (-.70, 'tail1', .062), (-.86, 'tail2', .046)):
     for sx in (-1, 1): o = []; branch(V(.0, .235 + .03 * (z < -.45), z), V(.80 * sx, .62, .1), L_, L_ * .165, 0, o); v, f, u = shoal(o); W.blobs(v, f, u, RP, bn, 'reef', 16)
 for (o_, *_) in FANS:      # the gills go on inside the clear neck, down to the heart
-    a_ = h(*o_); W.tube([a_ * V(.92, 1, 1), a_ * V(.55, .93, .85), V(.05, .40, .17), V(0, .355, .08)], [.026, .020, .014, .008], lambda t, q, P: (ramp(['#ff6f82', '#ff4f70', '#ffb8b0'], t), 1, ramp(['#c03050', '#ff4a68', '#ffc8b8'], t) * .7), ['head', 'neck', 'chest'], 'reef', 7, 18, 16, mirror=False); W.tube([a_ * V(-.92, 1, 1), a_ * V(-.55, .93, .85), V(-.05, .40, .17), V(0, .355, .08)], [.026, .020, .014, .008], lambda t, q, P: (ramp(['#ff6f82', '#ff4f70', '#ffb8b0'], t), 1, ramp(['#c03050', '#ff4a68', '#ffc8b8'], t) * .7), ['head', 'neck', 'chest'], 'reef', 7, 18, 16)
+    a_ = h(*o_); W.tube([a_ * V(.92, 1, 1), a_ * V(.55, .93, .85), V(.05, .40, .17), V(0, .355, .08)], [.026, .020, .014, .008], lambda t, q, P: (ramp(['#ff6f82', '#ff4f70', '#ffb8b0'], t), 1, ramp(['#c03050', '#ff4a68', '#ffc8b8'], t) * .7), ['head', 'neck', 'chest'], 'reef', 6, 9, 16, mirror=False); W.tube([a_ * V(-.92, 1, 1), a_ * V(-.55, .93, .85), V(-.05, .40, .17), V(0, .355, .08)], [.026, .020, .014, .008], lambda t, q, P: (ramp(['#ff6f82', '#ff4f70', '#ffb8b0'], t), 1, ramp(['#c03050', '#ff4a68', '#ffc8b8'], t) * .7), ['head', 'neck', 'chest'], 'reef', 6, 9, 16)
 # ------------------------------------------------ the drop of the old canals, its heart
 W.blobs(*orb((0, .350, .06), .050, 10, 14), lambda t, q, P: (ramp(['#bff8f4', '#f4fffd'], .5 + .5 * q), 1, ramp(['#6fe6ea', '#e8fffc'], .5 + .5 * q) * 1.1), 'chest', 'reef', 32)
 # ------------------------------------------------ the skin: petal outside, light inside
@@ -133,4 +130,4 @@ K.pose = dict(chest=[-.04, .06, .03], neck=[-.10, .32, 0], head=[.04, .42, -.13]
 W.done()
 from wonder import wonder
 wonder(K, trace='bubbles', power=(0, .345, .12), reach=.16)
-K.save(res=.0060, tris=70000)
+K.save(res=.0060, tris=24000)      # near the packing budget: what the picture shows is what the game gets

@@ -64,7 +64,7 @@ export class Mine {
   find(add) { if (this.open < .5) this.pull.forEach((p, i) => { if (p.d < .1) add(68.45, p.z, 1.35, 'Pull the ' + SIGNS[i] + ' rope', () => this.tug(i)); }); else { if (!this.chest) add(this.box[0], this.box[1], 1.7, 'Open the chest', () => this.lift()); add(this.note[0], this.note[1], 1.5, 'Read the plank', () => this.c.tell(W.wall, 8)); } }
   tug(i) {
     const g = this.g, e = this.ropes.pull(i), p = this.pull[i]; p.go = .42; g.snd.fx('creak'); if (g.buzz) g.buzz(20);
-    if (e === 'right' || e === 'open') { this.c.lines.push([.35, () => { g.snd.fx('clink'); this.want = Math.max(this.want, this.ropes.k * .07); this.c.tell(W.right[this.ropes.k ? this.ropes.k - 1 : 3], 2.6); }]); if (e === 'open') this.c.lines.push([1.5, () => { g.snd.fx('rumble'); this.want = 1; this.c.tell(W.open); this.c.flag('mine'); }]); }
+    if (e === 'right' || e === 'open') { this.c.lines.push([.35, () => { g.snd.fx('clink'); this.want = Math.max(this.want, this.ropes.k * .07); this.c.tell(W.right[this.ropes.k ? this.ropes.k - 1 : 3], 2.6); }]); if (e === 'open') this.c.lines.push([1.5, () => { g.snd.fx('rumble'); g.snd.sting('door'); this.want = 1; this.c.tell(W.open); this.c.flag('mine'); }]); }
     else this.c.lines.push([.45, () => { g.snd.fx('no'); g.snd.fx('crumble'); this.want = 0; this.dust = 1.4; this.pull.forEach(q => { q.go = 0; }); this.c.tell(W.wrong[this.seen++ % W.wrong.length], 4); }]);
   }
   lift() { const g = this.g; this.chest = true; this.c.flag('minebox'); g.snd.fx('creak'); this.c.lines.push([.9, () => { g.snd.fx('coin'); this.c.gift('helmet', { coin: 9 }, W.chest); }]); }

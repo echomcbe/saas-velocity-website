@@ -68,7 +68,7 @@ export class Cave {
   // Places he cannot go yet.
   flag(k) { const d = this.g.save.told; if (!d.includes(k)) d.push(k); this.g.keep(); }
   // Something to wear, and something for the pack.
-  gift(k, what, say) { const g = this.g; if (what) { give(this.J.trip.bag, what); g.got(words(what)); } if (g.wear) g.wear.find(k); if (say) this.tell(say); g.keep(); }
+  gift(k, what, say) { const g = this.g; if (what) { give(this.J.trip.bag, what); g.got(words(what)); } if (g.wear) g.wear.find(k); g.snd.sting('find'); if (say) this.tell(say); g.keep(); }
   shut(x, z) { const s = this.st; if (this.mine && this.mine.shut(x, z)) return true; if (z < 13.2 && x > 40 && x < 73.6) return false; if (x > 44.9 && x < 57.2) return true; if (s === 'dark') return true; if (x > 73.6 && x < 94.4) return true; return false; }
   // ---------- in and out
   async enter(from = 0) {

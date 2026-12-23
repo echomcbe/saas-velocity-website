@@ -10,6 +10,8 @@ export class Hole {
     this.mid = at((FROM + TO) / 2); this.group = new T.Group(); g.scene.add(this.group); this.mouths = [this.side(IN, -2.6), this.side(OUT, -2.6)]; this.stand = [this.side(IN, -1.5), this.side(OUT, -1.2)]; this.build();
     const [m, o] = this.stand; J.spots.push({ id: 'cave-in', x: m.x, z: m.z, r: 3.4, say: () => 'Crawl in under the rock', on: () => J.trip.step === 2 || J.trip.roam, act: () => J.under0.enter(0) }); const over = (id, i, j) => { const p = at(i), q = at(j); J.spots.push({ id, x: p.x, z: p.z, r: 3.2, say: 'Climb over the rocks', on: () => this.told(), act: () => this.cross(q, j > i ? 0 : Math.PI) }); }; over('over-a', FROM - .9, TO + 1); over('over-b', TO + .9, FROM - 1); void o; J.w.shut = (x, z) => this.blocks(x, z);
   }
+  // The same, but as high as anything within a step, for the camera: it must not end up between two stones.
+  top(x, z) { const m = this.mid; if ((x - m.x) ** 2 + (z - m.z) ** 2 > 900) return 0; return Math.max(this.over(x, z), this.over(x + .5, z), this.over(x - .5, z), this.over(x, z + .5), this.over(x, z - .5)); }
   told() { return this.J.g.save.told.includes('cave'); }
   // Is this spot under the rocks?
   blocks(x, z) { const m = this.mid; if ((x - m.x) ** 2 + (z - m.z) ** 2 > 900) return false; if (this.over(x, z) > .42) return true; const T2 = this.J.land.trail[K]; let b = 0, d = 1e9; for (let i = FROM - 6; i <= TO + 6; i++) { const q = (T2[i][0] - x) ** 2 + (T2[i][1] - z) ** 2; if (q < d) { d = q; b = i; } } return b >= FROM && b <= TO; }

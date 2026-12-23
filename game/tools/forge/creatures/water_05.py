@@ -13,6 +13,7 @@ COLOUR: 45 jade and sapphire water, 35 rose chestnut, 20 cream and foam; one amb
 import sys, os, json, struct; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from plans import *
 import kit, hero, forge
+from eyes import alive
 from forge import polygonise, grads, Body, raster, bleed, height_normal
 import fast_simplification as fs
 from scipy.spatial import cKDTree as KD
@@ -161,6 +162,7 @@ def fan(M=119, N_=20):
     P = np.stack(P, 1); g = np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1)); g /= np.linalg.norm(g, axis=2, keepdims=True) + 1e-9; g = g * np.sign((g @ U_).mean()); P = P + g * (.017 * (.5 - rb_)[:, None] * smooth(0, .3, ss)[None])[..., None]; hw = (.0085 * (1 - ss) ** .6 + .0022)[None, :, None]; v = np.concatenate([(P + g * hw).reshape(-1, 3), (P - g * hw).reshape(-1, 3)]); f = face(P.reshape(-1, 3), quads(M, N_), g.reshape(-1, 3)[quads(M, N_)[:, 0]]); f = np.concatenate([f, f[:, ::-1] + M * N_]); return v, f, np.tile(np.tile(ss, M), 2), np.tile(np.repeat(th, N_), 2), P
 FAN = fan()
 def rings():
+    return np.zeros((0, 3)), np.zeros((0, 3), int), np.zeros(0)      # rings on the floor are drawn by the game (effects)
     V_, F_, Q_, n = [], [], [], 0
     for x, z in ((.240, -.600), (-.240, -.600), (-.225, .500)):
         for r_ in (.155, .285): m = 40; a = np.linspace(0, TAU, m); rr = np.array([r_ - .034, r_, r_ + .034]); v = np.stack([x + np.outer(np.sin(a), rr), np.full((m, 3), .008), z + np.outer(np.cos(a), rr)], -1).reshape(-1, 3); f = quads(m, 3); V_.append(v); F_.append(face(v, f, UP) + n); Q_.append(np.tile([0, .5, 1.], m)); n += len(v)
@@ -214,7 +216,7 @@ def iris(x, y, shape, **k):
     n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 120)[:-1, :2]).reshape(n); ix, iy, ir = -.03, .02, .70; dx, dy = x - ix, y - iy; r = np.hypot(dx, dy) / ir; a = np.arctan2(dy, dx); s = (a / TAU * 3 + 1.35 * np.log(np.clip(r, .05, 2)) + .05 * np.sin(a * 5)) % 1; fm = np.exp(-((s - .5) / .085) ** 2) * smooth(.46, .56, r) * smooth(1., .84, r)
     I = ramp([X('#fff2b8'), X('#ffd27a'), X('#7ff0c4'), X('#22c0a4'), X('#1f78d8'), X('#173a9c'), X('#0c1c54')], np.clip((r - .36) / .66, 0, 1).ravel() ** .95).reshape(*n, 3); I = mix(I, FOAM, fm * .75); I = mix(I, X('#bafbe6'), smooth(.05, -.50, dy) * smooth(1., .6, r) * .35); W_ = mix(np.broadcast_to(X('#4a1a30'), I.shape), X('#1c0814'), smooth(1., 1.6, r)); c = mix(W_, I, smooth(1.03, .96, r))
     pm = smooth(1.05, .93, r / .42); c = mix(c, X('#080616'), pm); sh = smooth(-.38, -.02, d) * smooth(-.05, .30, y); c = c * (1 - .50 * sh)[..., None]; e = c * (smooth(1.0, .5, r) * (1 - pm) * (1 - .7 * sh))[..., None] * .40
-    h1 = smooth(1.15, .8, np.hypot(dx + .17, (dy - .19) * 1.1) / .130); h2 = smooth(1.2, .5, np.hypot(dx - .17, (dy + .20) * 1.4) / .09) * .45; c = mix(c, V(1, 1, 1), np.maximum(h1, h2)); e = mix(e, V(1, 1, 1), h1 * .8); inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X('#1c0814'), c.shape), c, inn); e = e * inn[..., None]; return np.dstack([c, smooth(.012, -.012, d - .17)]), e
+    inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X('#1c0814'), c.shape), c, inn); e = e * inn[..., None]; return alive(np.dstack([c, smooth(.012, -.012, d - .17)]), e, x, y, iris=(ix, iy, ir), pupil=(.42, .42), calm=1, top=float(shape[np.abs(shape[:, 0]) < .45, 1].max()), edge=.05)
 hero.eye_paint = iris
 K.coat('#a5463f', '#a5463f', '#fff1de', 'fur', .021, relief=.45, tone=.10, gap=.30, bellyw=.5, mouthc='#5a1c30', rough=.56, marks=[coat], flow=lambda p, n_: unit3(at(along(p)[0], CT) + np.c_[p[:, 0] * 0, -.9 * (np.abs(p[:, 0]) > .18) * (p[:, 1] < .45) * (p[:, 2] > 0), p[:, 0] * 0]))
 # ------------------------------------------------ the stance: every bone gets a direction in the world, the turns are worked out from there
@@ -258,5 +260,5 @@ def write(path, bones, parts, **k):
         d = open(path, 'rb').read(); n = struct.unpack('<I', d[12:16])[0]; J = json.loads(d[20:20 + n]); [(m.update(alphaMode='BLEND'), m.pop('alphaCutoff', None)) for m in J['materials'] if m['name'] == 'water']; j = json.dumps(J, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); d = d[:8] + struct.pack('<I', 12 + 8 + len(j) + len(d) - 20 - n) + struct.pack('<I', len(j)) + b'JSON' + j + d[20 + n:]; open(path, 'wb').write(d)
 kit.write_glb = write
 from wonder import wonder
-wonder(K, flow=[lambda A, N, q, P: (np.clip(smooth(4.6, 6.5, along(P)[0]) * smooth(15.6, 14.5, along(P)[0]) * smooth(.10, .35, P[:, 1]) * .8, 0, 1), 0)], trace='ripples')
+wonder(K, flow=[lambda A, N, q, P: (np.clip(smooth(4.6, 6.5, along(P)[0]) * smooth(15.6, 14.5, along(P)[0]) * smooth(.10, .35, P[:, 1]) * .8, 0, 1), 0)], trace='ripples', power=tuple(FAN[4][59, 15]), reach=.34)
 K.save(res=.0060, tris=72000)

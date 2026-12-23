@@ -24,12 +24,13 @@ class Wave(Beast):
         """at: point on the head, d: where the eye looks, z: half width of the opening, k: ball radius / z, lid: outline of the opening, all in head units."""
         b, H = s.b, s.H; d = unit(V(*d)); u = unit(np.cross(V(0, 1, 0), d)); v = np.cross(d, u); c, n = np.cos(rad(tilt)), np.sin(rad(tilt)); u, v = u * c + v * n, v * c - u * n; z = z * H; R = k * z; L = catmull(np.array([(x, y, 0) for x, y in lid + lid[:1]]), 30)[:-1, :2]
         o = s.drop(b.arrays(), s.h(*at)[None], d)[0]; c0 = o - d * (R + sink * H); b.cut('head', o + d * lift * z, np.array(hollow) * z, .020 * H, np.stack([u, v, d], 1)); b.ell('head', c0, [R - .003] * 3, .012 * H)
-        s.ball = dict(c=c0, R=R, z=z, u=u, v=v, d=d, shape=L); s.eyepaint = paint; P = np.array([c0 + u * x * z + v * y * z + d * np.sqrt(R * R - (x * x + y * y) * z * z) for x, y in L]); r = lambda y: lerp(*rim, float(smooth(-.35, .45, y))) * H
+        s.ball = dict(c=c0, R=R, z=z, u=u, v=v, d=d, shape=L, rim=rim); s.eyepaint = paint; P = np.array([c0 + u * x * z + v * y * z + d * np.sqrt(R * R - (x * x + y * y) * z * z) for x, y in L]); r = lambda y: lerp(*rim, float(smooth(-.35, .45, y))) * H
         for i in range(len(P)): j = (i + 1) % len(P); b.cap('head', P[i], P[j], r(L[i, 1]), r(L[j, 1]), .009 * H)
         s.dec.append(dict(o=c0 + d * R, d=d, u=u, v=v, z=z * 1.15, shape=L, paint=None, bone='head'))
     def m_lid(s, col, w0=.0035, w1=.013, low=.25):
-        """Dark lid line, exactly where the skin meets the ball: full on the upper lid, a breath on the lower one."""
-        def fn(A, N, q, P): e = s.ball; D = A - e['c']; g = np.linalg.norm(D, axis=1) - e['R']; up = smooth(-.75, .30, D @ e['v'] / e['z']); w = lerp(w0, w1, up) * s.H; near = smooth(1.75, 1.35, np.hypot(D @ e['u'], D @ e['v']) / e['z']) * (D @ e['d'] > 0); return smooth(1.12, .82, g / w) * near * lerp(low, 1., up), col, 0.
+        """Dark lid line along the drawn outline of the opening and nowhere else: full on the upper lid, a breath on the lower one. w0, w1: its width beyond the roll of the lid, below and above."""
+        e = s.ball; sh = e['shape']; sh = np.concatenate([sh + (np.roll(sh, -1, 0) - sh) * k for k in np.arange(8) / 8]); L = sh * e['z']; T = cKDTree(e['c'] + e['u'] * L[:, :1] + e['v'] * L[:, 1:] + e['d'] * np.sqrt(np.clip(e['R'] ** 2 - (L ** 2).sum(1, keepdims=True), 0, None))); r0, r1 = e.get('rim', (.0060, .0105))
+        def fn(A, N, q, P): d, i = T.query(A, workers=-1); y = sh[i, 1]; up = smooth(-.75, .30, y); w = (lerp(w0, w1, up) + .6 * lerp(r0, r1, smooth(-.35, .45, y))) * s.H; return smooth(1.12, .82, d / w) * lerp(low, 1., up), col, 0.
         return fn
     def _eyes(s, iris, one, S=1024):
         e = s.ball; nx, ny = 61, 45; X, Y = [q.ravel() for q in np.meshgrid(np.linspace(-1.5, 1.5, nx), np.linspace(-1.1, 1.1, ny))]; k = e['R'] / e['z']; Z = np.sqrt(np.clip(k * k - X * X - Y * Y, .02, None)); D = e['u'] * X[:, None] + e['v'] * Y[:, None] + e['d'] * Z[:, None]; p = e['c'] + D * e['z']; n = unit3(D)
@@ -160,10 +161,11 @@ nx_, nq = 61, 34; XS, QS = np.linspace(-1.45, 1.45, nx_), np.linspace(0, 1, nq) 
 EE_ = np.maximum(np.maximum(lerp(1.04, .03, smooth(.0, .24, QS)), smooth(.80, .985, QS) * 1.04)[None] * np.ones((nx_, 1)), lerp(.03, 1.04, smooth(.62, 1.0, np.abs(XS) / 1.45))[:, None]); w = nq; f = np.array([t for i in range(nx_ - 1) for j in range(nq - 1) for t in ([i * w + j, (i + 1) * w + j, i * w + j + 1], [(i + 1) * w + j, (i + 1) * w + j + 1, i * w + j + 1])]); v = G.reshape(-1, 3); gn = GN.reshape(-1, 3); tq = np.tile(QS, nx_)
 f = f if (np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]) * gn[f[:, 0]]).sum() > 0 else f[:, ::-1]; thk = (.012 * np.sin(PI * np.clip(tq, .02, 1.) ** .8) + .006)[:, None]; BW = AIR.bone('veilwave', 'body3', TE); AIR._add(np.vstack([v + gn * thk, v - gn * thk]), np.vstack([f, f[:, ::-1] + len(v)]), np.r_[tq, tq], np.zeros(2 * len(v)), np.r_[EE_.ravel(), EE_.ravel()], BW, 'wave', False)
 # foam all along the lip: many soft puffs, thick in the middle, small on the shoulders; tatters fly ahead of it
-rf = np.random.default_rng(3); sp = []; gnf = lambda x, q: unit(np.cross(face(x, q + .01) - face(x, q - .01), face(x + .01, q) - face(x - .01, q)))
-for j in range(30):   # the lip breaks into round curls, each rolling forward and down
+rf = np.random.default_rng(3); sp, sq = [], []; gnf = lambda x, q: unit(np.cross(face(x, q + .01) - face(x, q - .01), face(x + .01, q) - face(x - .01, q)))
+for j in range(30):   # the lip breaks into small round puffs that hang under it
     x = lerp(-1.00, 1.00, (j + rf.uniform(.1, .9)) / 30); k = float(np.interp(abs(x), [0, .5, 1.0], [1., .80, .30])) * rf.uniform(.60, 1.10); p = face(x, rf.uniform(.93, .985)); d_ = unit(face(x, .99) - face(x, .92)); o_ = unit(np.cross(X_, d_)); o_ = o_ if o_[1] > 0 else -o_; sx = X_ * rf.uniform(-.05, .05)
-    K.hard2([p - d_ * .05 * k, p + d_ * .05 * k + o_ * .020 * k, p + d_ * .100 * k + o_ * .008 * k + sx * .5, p + d_ * .130 * k - o_ * .026 * k + sx, p + d_ * .112 * k - o_ * .058 * k + sx], np.array([.026, .040, .038, .029, .014]) * k, 'claw', BW, mirror=False, n=11, seg=9)
+    sq.append((p + d_ * rf.uniform(.02, .07) * k + sx * .6 - o_ * .012 * k, rf.uniform(.046, .076) * k))
+AIR.bank(sq, unit(WF + WU * .10), BW, 'foam', seed=7, m=9, mirror=False, deep=.55, e0=.30, own=.28)
 for j in range(72):
     x = lerp(-1.24, 1.24, (j + rf.uniform(-.3, .3)) / 71); k = float(np.interp(abs(x), [0, .5, 1.22], [1., .85, .40])); row = j % 4; p1 = face(x, (.96, .90, .99, .84)[row]); d_ = unit(face(x, .99) - face(x, .90)); sp.append((p1 + d_ * (-.03, -.06, .05, -.03)[row] * k + WU * (.06, .10, .03, .07)[row] * k + WF * rf.uniform(-.02, .05), (.165, .150, .120, .130)[row] * k * rf.uniform(.85, 1.2)))
 AIR.bank(sp, unit(WF + WU * .25), BW, 'foam', seed=4, m=10, mirror=False, deep=.7)
@@ -194,7 +196,7 @@ def stroke(pts, w0, w1, col, glow=0., fade=.85, soft=.15):
     return fn
 MASK = stroke(CH((.062, .400), (.072, .320), (.080, .200), (.086, .020), (.070, -.150), (.040, -.300)), .070, .006, '#101c74', soft=.45)
 FRECK = K.m_dots('#ffe9c8', CH((.010, .330), (-.008, .290), (.004, .250), (-.040, -.140), (-.075, -.175), (-.115, -.200)), np.array([.0060, .0090, .0070, .0075, .0100, .0080]), head=True, glow=.6)
-K.coat('#1a2f9e', '#2f55e0', '#ffffff', 'scales', .036, marks=[paint, dawn, MASK, K.m_lid('#04061c', .0070, .0148, .75)], tone=.10, gap=.20, under=lambda A, N: np.zeros(len(A)))
+K.coat('#1a2f9e', '#2f55e0', '#ffffff', 'scales', .036, marks=[paint, dawn, MASK, K.m_lid('#0a0f3c', .0016, .0030, .75)], tone=.10, gap=.20, under=lambda A, N: np.zeros(len(A)))
 K.shade = (.76, .82, 1.)
 # ---- pose: out of the door, up into the air, banked, four sails open
 K.lift = .06; K.pose = dict(body1=[-.52, .0, -.08], body0=[-.06, .05, 0], head=[.26, .16, .05], waR=[0, -.05, .06], waL=[0, -.52, -.30], pfL=[0, -.25, -.15]); K.alive = .05

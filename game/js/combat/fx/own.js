@@ -43,7 +43,10 @@ function wheel(f, k, o) { const q = plan(f, o, 4); if (!q) return; const r = Mat
 /** one low ring of fog runs out over the ground */
 function fog(f, k, o) { const q = plan(f, o, 4); if (!q) return; const r = Math.max(q.r * 2, 0.9 * Math.max(q.a.view?.info?.length || 0, q.r * 2.4)); f.walls.add({ ...k.wall, alpha: 0.55 }, q.x, q.y, q.z, r * 0.3, r, 0.22 * Math.min(3, q.s) + 0.12, 1.1); f.sprites.spray({ ...k.puffRing, life: [1.0, 1.8], alpha: 0.45 }, q.x, q.y + 0.18, q.z, 12, Math.min(2, q.s) * 0.8, null, r * 0.45); }
 
+/** Fanfaronne: at the end of the turn every spine leaves the fan at the same time; in the ordinary volley the drops fall one after another */
+const SPINES = ['spine*', 'quill*', 'needle*'], fan = (f, k, o) => { const q = plan(f, o, 20); if (!q) return; const I = q.a.view?.info; if (o.finisher) f.drops.spray(I, k, { from: SPINES, to: new THREE.Vector3(q.hx, floor(f, q.hx, q.y, q.hz), q.hz), wide: Math.max(1.2, Math.min(4, 1.1 * q.s + (o.target?.radius || 0.4))), long: 0.55 * q.s, wait: 0.25, color: '#c84ab0', tip: '#c8ff5a' }); else f.drops.drip(I, k, { from: SPINES, n: q.low ? 3 : 6, size: 0.05 * q.s, color: '#a8ff3a', tip: '#f4ffd0' }); };
 export const OWN = {
+  'poison_06:volley': fan, // Fanfaronne, Eight O'Clock
   'earth_04:beam': (f, k, o) => gems(f, k, o, { light: '#ffd9b8', gem: '#b5123a', tip: '#ffb0a0', rare: '#c8661a', rareTip: '#ffd98a', glow: '#ff4a5e' }), // Stellurrow, Ruby Feelers
   'earth_01:slash': stones, // Graniceros, Amber Hook
   'earth_02:wave': wall, // Ankylade, Siege Shock

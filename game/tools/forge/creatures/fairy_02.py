@@ -175,7 +175,7 @@ NAX = [V(0, 1.690, .085), NB, V(0, 1.900, .185)]
 for row, (k, L, w, n_, lift_, nm) in enumerate(((-.45, .205, .060, 11, .30, 'downb'), (-.05, .200, .058, 12, .42, 'downb'), (.32, .180, .054, 11, .54, 'downb'), (.66, .155, .048, 11, .66, 'downc'), (.98, .135, .044, 11, .78, 'down'), (1.30, .115, .038, 11, .90, 'down'))):
     c = lerp(NAX[0], NAX[1], k); T = unit(NAX[1] - NAX[0])
     for i in range(n_): a = np.pi * (i + (.5 if row % 2 else 0.)) / (n_ - (0 if row % 2 else 1)) * .98; u_ = V(0, -T[2], T[1]) * np.cos(a) + V(1, 0, 0) * np.sin(a); q, n0 = K.hit(c, u_, .4); fr = .5 + .5 * np.cos(a); down(q, -T + V(.12 * np.sin(i * 2.3 + row), 0, 0), L * (1. - .30 * fr), w, 'neck' if k > .6 else 'chest', lift_, bool(np.sin(a) > .06), name=nm)
-TG = np.linspace(0, 1, 40); TT_ = D(80) - TG * D(560); tr = (.0120 - .0092 * TG) * H; TC0 = h(0, -.080, .198); rope(TC0 + V(.35, 0, .94) * 0 + V(.80, 0, -.30) * (tr * np.cos(TT_))[:, None] + V(0, 1, 0) * (tr * np.sin(TT_))[:, None], np.linspace(.0040, .0018, 40), np.linspace(.1, .9, 40), 'tongp', 'jaw', V(.35, 0, .94), 6)
+# her tongue is rolled up out of sight
 # ================================================================ her power: loose panes come free from the hem, grow wings and stream round her, a river of light butterflies
 RV = catmull([V(.80, 1.12, -.02), V(1.10, .86, .26), V(1.02, .62, .74), V(.46, .48, 1.10), V(-.28, .56, 1.12), V(-.92, .84, .80), V(-1.26, 1.32, .38), V(-1.30, 1.86, .06), V(-1.06, 2.34, -.10)], 120); RT = unit3(np.gradient(RV, axis=0)); B('veil3a', 'chest', RV[60]); u = np.linspace(0, 1, 120)
 OR = RV - V(0, 0, .05); OR[:, 1] = 0; N0 = unit3(unit3(OR) * .5 + CAM * .6 + V(0, .35, 0)); N0 = unit3(N0 - RT * (RT * N0).sum(1)[:, None]); S0 = np.cross(RT, N0)
@@ -183,10 +183,10 @@ for off, w0, ph in ((0., .115, 0.), (.075, .030, 2.), (-.085, .026, 4.)): fz = .
 def fly(p, f, up, s, fold, name, bone):
     f = unit(f); up = unit(up - f * (up @ f)); sd = np.cross(up, f)
     for sg in (1, -1): o = sd * sg * np.cos(fold) + up * np.sin(fold); t, x = np.mgrid[0:4, 0:4] / 3.; P = p + o * (x * s)[..., None] + f * ((.46 - t) * s * 1.02)[..., None] + up * (.05 * s * np.sin(x * 2.6))[..., None]; n_ = np.cross(f, o) * sg; sheet(name, P, np.tile(n_, (4, 4, 1)), t, x, [(bone, np.ones_like(t))])
-RG = np.random.default_rng(21); NF = 21
+RG = np.random.default_rng(21); NF = 11
 for i in range(NF):
-    q = .02 + .96 * (i / (NF - 1)) ** .92; j = int(q * 119); sz = PchipInterpolator([0, .12, .35, .62, .85, 1], [.100, .130, .215, .250, .205, .135])(q) * RG.uniform(.80, 1.12); p = RV[j] + S0[j] * (.105 * (-1) ** i + RG.uniform(-.04, .04)) + N0[j] * RG.uniform(-.06, .06); B(f'orb{i}', 'chest', p)
-    if i < 3: f = unit(RT[j] + RG.normal(0, .3, 3)); o = unit(np.cross(f, unit(CAM + RG.normal(0, .3, 3)))); t, x = np.mgrid[0:3, 0:3] / 2.; sheet('shard', p + f * ((.5 - t) * sz * 1.5)[..., None] + o * ((x - .5) * sz * .8)[..., None], np.tile(np.cross(o, f), (3, 3, 1)), t, x, [(f'orb{i}', np.ones_like(t))])
+    q = .02 + .96 * (i / (NF - 1)) ** .92; j = int(q * 119); sz = PchipInterpolator([0, .12, .35, .62, .85, 1], [.055, .090, .180, .235, .160, .075])(q) * RG.uniform(.80, 1.12); p = RV[j] + S0[j] * (.105 * (-1) ** i + RG.uniform(-.04, .04)) + N0[j] * RG.uniform(-.06, .06); B(f'orb{i}', 'chest', p)
+    if i < 2: f = unit(RT[j] + RG.normal(0, .3, 3)); o = unit(np.cross(f, unit(CAM + RG.normal(0, .3, 3)))); t, x = np.mgrid[0:3, 0:3] / 2.; sheet('shard', p + f * ((.5 - t) * sz * 1.5)[..., None] + o * ((x - .5) * sz * .8)[..., None], np.tile(np.cross(o, f), (3, 3, 1)), t, x, [(f'orb{i}', np.ones_like(t))])
     else: fly(p, RT[j] + V(0, .25, 0) + RG.normal(0, .22, 3), unit(V(0, 1, 0) * .5 + CAM * .55 + unit(OR[j]) * .3 + RG.normal(0, .22, 3)), sz, D(RG.uniform(12, 52)), ('flya', 'flyb', 'flyc')[(i * 2 + i // 3) % 3], f'orb{i}')
 SPK = V(0, 1.622, .394); B('lume0', 'chest', SPK); sprite(SPK, .100, 'lume0', 'light'); fly(SPK, V(.25, .55, .5), V(.15, .75, .55), .095, D(34), 'flyc', 'lume0')
 def grid(P, N, t, x, pal, bone, th=.0035, mirror=False):
@@ -300,7 +300,7 @@ def m_window(A, N, q, P):
 
 def m_eye(A, N, q, P):
     """A moth's mark: dark velvet close round the eye, drawn out to the temple."""
-    x, y = eyexy(A); d = np.hypot((x - .05) / 1.18, (y - .02) / .90); s_ = np.exp(-((y - .10 - .34 * (x - 1.)) / (.20 * np.clip(1.9 - x, .02, 1))) ** 2) * smooth(.9, 1.1, x) * smooth(1.9, 1.5, x); return np.clip(np.maximum(smooth(1.17, 1.02, d) * .85, s_ * .8), 0, 1) * (np.linalg.norm(q, axis=1) < .40) * smooth(-.02, .02, q[:, 2]), '#8a46b8', .08
+    x, y = eyexy(A); d = np.hypot((x - .05) / 1.18, (y - .02) / .90); s_ = np.exp(-((y - .10 - .34 * (x - 1.)) / (.20 * np.clip(1.9 - x, .02, 1))) ** 2) * smooth(.9, 1.1, x) * smooth(1.9, 1.5, x); return smooth(1.13, .99, d) * .55 * (np.linalg.norm(q, axis=1) < .40) * smooth(-.02, .02, q[:, 2]), '#7d5c8e', .02
 _G = [HP, V(.045, 1.690, .150), V(.085, 1.690, .080), V(.075, 1.680, .0), V(.045, 1.675, -.07)], [HP, V(.040, 1.610, .150), V(.075, 1.590, .08), V(.065, 1.590, .0), V(.04, 1.61, -.06)], [HP, V(0, 1.58, .17), V(0, 1.50, .13), V(0, 1.42, .08), V(0, 1.36, .12)], [V(.045, 1.690, .150)] + [q + V(0, .012, .022) for q in LG[0]], [V(.075, 1.590, .08)] + [q + V(.010, 0, .022) for q in LG[1]]
 VN = []; VF = []
 for k, g_ in enumerate(_G):
@@ -316,12 +316,11 @@ def m_face(A, N, q, P):
     """Velvet, not a mask: cream only along the ridge and the chin, then rose, then lilac, and so into the coat."""
     return smooth(.24, .08, np.linalg.norm(q - V(0, -.045, .125), axis=1) + .05 * (noise3(P, 40., 2) - .5)), '#ffeede', .03
 LIP = [tuple((K.hit(h(0, np.interp(a, [0, 12, 26, 40], [-.0625, -.0655, -.0630, -.0580]), .110), V(np.sin(D(a)), 0, np.cos(D(a))), .4)[0] - K.hc) / H) for a in np.linspace(.5, 25, 9)]; LT = cKDTree(catmull(LIP, 200))
-def m_lip(A, N, q, P): d, j = LT.query(np.c_[np.abs(q[:, 0]), q[:, 1:]], workers=-1); return .95 * np.exp(-(d / .0034) ** 2) * (1 - .4 * j / 199.) * smooth(199, 160, j), '#a83a7a', 0.
+def m_lip(A, N, q, P): d, j = LT.query(np.c_[np.abs(q[:, 0]), q[:, 1:]], workers=-1); return .95 * np.exp(-(d / .0034) ** 2) * (1 - .4 * j / 199.) * smooth(199, 160, j), '#5e3a58', 0.
 eq = lambda x, y: tuple((ep + (K.dec[0]['u'] * x + K.dec[0]['v'] * y) * K.dec[0]['z'] - K.hc) / H)
 K.coat('#5a2478', '#7a3496', '#9a4aac', 'fur', .022, .22, tone=.06, gap=.06, nose=None, mouthc='#f3cfd8', marks=[
-    K.m_fade('#9a4ab0', 1.95, 1.60) if hasattr(K, 'm_fade') and False else m_velvet, m_toes, m_lead, m_glassdrop, m_face, K.m_head('#ffa6c0', (.088, -.058, .080), (.034, .022, .060), .9), m_eye,
-    K.m_dots('#ffd07a', [eq(-.10, -1.12), eq(.30, -1.10), eq(.68, -.96)], [.0032, .0040, .0032], .8, head=True),
-    m_lip, K.m_head('#7a3a9a', (0, -.018, .2060), (.0190, .0135, .0160), .10), K.m_line('#8a3a86', [(0, -.032, .206), (0, -.046, .205), (0, -.060, .200)], .0030, head=True, taper=False), m_rim])
+    K.m_fade('#9a4ab0', 1.95, 1.60) if hasattr(K, 'm_fade') and False else m_velvet, m_toes, m_lead, m_glassdrop, m_face, m_eye,
+    m_lip, K.m_head('#7a3a9a', (0, -.018, .2060), (.0190, .0135, .0160), .10), K.m_line('#5e3a58', [(0, -.032, .206), (0, -.046, .205), (0, -.060, .200)], .0030, head=True, taper=False), m_rim])
 # ================================================================ the pose: she opens all four wings, very slowly, so that the old man can see every colour. One hand leads the river
 K.pose = dict(chest=[D(-3), .06, D(6)], neck=[D(3), .10, D(-3)], head=[D(3), .20, D(-9)], waR=[0, D(-4), 0], waL=[0, D(3), 0], wbR=[0, D(-4), 0], wbL=[0, D(3), 0], anaR=[.02, 0, -.04], anaL=[-.02, .05, .03], tail0=[D(2), 0, D(-6)], tail1=[D(-2), .05, D(-7)], tail2=[0, 0, D(-2)], tail3=[D(-6), .08, D(14)], baR=[0, 0, D(3)], baL=[0, 0, D(-2)], veil0aL=[D(2), 0, D(3)], veil1aR=[D(-2), 0, D(2)])
 from wonder import wonder

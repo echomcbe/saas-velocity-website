@@ -361,7 +361,7 @@ export class Combat {
   }
   endBoss() { this.bossRun?.dispose(); this.bossRun = null; this.boss = null; }
 }
-for (const part of [Rules, Parts, Show, Mods, Bodies, Riding]) for (const k of Object.keys(part)) Object.defineProperty(Combat.prototype, k, { value: part[k], writable: true, configurable: true });
+for (const part of [Rules, Parts, Show, Mods, Bodies, Riding]) for (const k of Object.keys(part)) { if (Object.hasOwn(Combat.prototype, k)) console.error('combat: two methods are called ' + k); Object.defineProperty(Combat.prototype, k, { value: part[k], writable: true, configurable: true }); }
 export { SWAP };
 
 // ======== weapons of the human form ========

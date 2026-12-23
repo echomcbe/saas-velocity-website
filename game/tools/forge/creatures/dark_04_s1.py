@@ -1,4 +1,4 @@
-"""DARK 4, the young ones of Mementoth. AGE 1: MEMENTIP, a velvety brown egg of a moth with crumpled wings and a pale thumbprint on its back that looks a little like a smile. AGE 2: MEMENTUFT, the owl mask on its wings has only one eye finished, the antennae are lopsided plumes, and it sheds dust whenever it is nervous (dark_04_s2.py runs this file with AGE = 2).
+"""DARK 4, the young ones of Mementoth. AGE 1: MEMENTIP, a velvety brown egg of a moth with crumpled wings and a pale thumbprint on its back. AGE 2: MEMENTUFT, the owl mask on its wings has only one eye finished, the antennae are lopsided plumes, and it sheds dust whenever it is nervous (dark_04_s2.py runs this file with AGE = 2).
 Power: a painting that is not there yet. In the small one only the thumb of the painter has left its print, and a first moon stands in each pupil; in the half-grown one the painter has got as far as one eye.
 MARK       The pale oval on the back: a thumbprint, a sleeping face in a few strokes, and in the grown one the bright little portrait.
 SHAPE      An egg in a fur collar. Then a thin young painter's canvas on two legs, thrown open so that everyone sees what is not finished.
@@ -117,10 +117,10 @@ else:     # the canvas. On one side the owl looks at you already, on the other t
         for i in range(9): a = k * 2.094 + .5 + r_.uniform(-.75, .75); R_ = r_.uniform(.26, .62); p = V(R_ * np.cos(a), r_.uniform(.10, .98), R_ * np.sin(a) + .10); s_ = r_.uniform(.0045, .0105); K.hard2([p - V(0, s_, 0), p - V(0, s_ * .4, 0), p + V(0, s_ * .4, 0), p + V(0, s_, 0)], [s_ * .1, s_ * .85, s_ * .85, s_ * .1], 'dust', f'orb{k}', mirror=False, n=6, seg=6)
 # ============================================================ paint
 def thumb(A9, N, q, P):
-    """the pale oval on the back: ridges of a thumb; three of them are bent like closed eyes and a smile"""
+    """the pale oval on the back: the ridges of a thumb"""
     x, y = P[:, 0] / PC[1], (P[:, 1] - PC[0]) / PC[2]; r = np.hypot(x, y); back = smooth(.0, -.04, P[:, 2]); on = smooth(1.08, .92, r + .10 * N3(P[:, 0] * 30, P[:, 1] * 30, P[:, 2] * 0)) * back; return on, '#f4e2c4', .10
 def ridges(A9, N, q, P):
-    x, y = P[:, 0] / PC[1], (P[:, 1] - PC[0]) / PC[2]; r = np.hypot(x, y); back = smooth(.0, -.04, P[:, 2]); g = smooth(.30, .10, np.abs(((np.hypot(x, y + .25) + .05 * np.sin(np.arctan2(y, x) * 3)) * 4.2) % 1 - .5)) * smooth(.95, .80, r) * .45; ax = np.abs(x); arc = lambda x0, y0, w, k, t: smooth(t, t * .4, np.abs(y - y0 - k * (ax - x0) ** 2)) * (np.abs(ax - x0) < w); return np.maximum(np.maximum(g * .55, arc(.36, .16, .20, -2.6, .085)), arc(0, -.36, .40, .95, .085)) * back, '#8a4a58', 0.
+    x, y = P[:, 0] / PC[1], (P[:, 1] - PC[0]) / PC[2]; r = np.hypot(x, y); back = smooth(.0, -.04, P[:, 2]); g = smooth(.30, .10, np.abs(((np.hypot(x, y + .25) + .05 * np.sin(np.arctan2(y, x) * 3)) * 4.2) % 1 - .5)) * smooth(.95, .80, r) * .45; return g * back, '#8a4a58', 0.
 mask = K.m_head('#f0d4b4', (.120, .010, .14), (.150, .150, .13), .65); muz = K.m_head('#fbe8cc', (0, -.080, .20), (.085, .070, .090), .8)
 soles = (lambda A9, N, q, P: (smooth(.215, .228, P[:, 2]) * smooth(.12, .10, P[:, 1]) * (P[:, 1] < .13), '#e0a898', 0.)) if T1 else (lambda A9, N, q, P: (smooth(.30, .10, P[:, 1]) * .7 * (np.abs(P[:, 0]) > .03), '#4a2c5c', 0.))
 K.coat('#7a3e4c', '#5c2f50', '#b87a72', 'fur', .028, .9, tone=.18, gap=.32, nose=None, mouthc='#2a0e1e', rough=.86, marks=[soles, thumb, ridges, mask, muz], sizef=lambda q: np.where(np.linalg.norm((q - K.hc) / H, axis=1) < .36, .013, .024))

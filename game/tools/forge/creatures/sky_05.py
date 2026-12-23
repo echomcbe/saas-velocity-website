@@ -1,8 +1,8 @@
 """SKY 5. PLUMARADE, the bird-of-paradise that has rehearsed one dance for seven years.
-Power: the shining smile on its throat, it calls the sunrise up behind the dancer and whips the air at its waist into a turning skirt, Opening Night.
+Power: the shining crescent on its throat, it calls the sunrise up behind the dancer and whips the air at its waist into a turning skirt, Opening Night.
 
 One idea: a bird-shaped piece of night with a stage of its own. Wherever it turns once on its heel, the sun comes up behind it.
-Real animal, still readable: the dancing birds-of-paradise. The superb bird makes itself a black oval with a blue smile; Parotia has six wires on its head and turns like a ballerina; the greater bird throws up a fountain of golden plumes; Wilson's bird ends its two tail wires in curled discs. Everything else is invented: the skirt is wind, the plumes are sunbeams.
+Real animal, still readable: the dancing birds-of-paradise. The superb bird makes itself a black oval with a blue shield; Parotia has six wires on its head and turns like a ballerina; the greater bird throws up a fountain of golden plumes; Wilson's bird ends its two tail wires in curled discs. Everything else is invented: the skirt is wind, the plumes are sunbeams.
 Habitat in the design: velvet black that swallows the light, as in the real birds, so that one sunbeam through the treetops is enough to light the throat; plumes and skirt have the colours of the sun that comes in over the canopy.
 Its ring: the two tail wires. They swing down past the skirt and curl right round, and each ends in a small shining teal disc.
 What cannot be: plumes made of morning light, a skirt made of air, and a body in which it is still night.
@@ -31,12 +31,13 @@ class Plume(Beast):
         """at: point on the head, d: where the eye looks, z: half width of the opening, k: ball radius / z, lid: outline of the opening, all in head units."""
         b, H = s.b, s.H; d = unit(V(*d)); u = unit(np.cross(V(0, 1, 0), d)); v = np.cross(d, u); c, n = np.cos(rad(tilt)), np.sin(rad(tilt)); u, v = u * c + v * n, v * c - u * n; z = z * H; R = k * z; L = catmull(np.array([(x, y, 0) for x, y in lid + lid[:1]]), 30)[:-1, :2]
         o = s.drop(b.arrays(), s.h(*at)[None], d)[0]; c0 = o - d * (R + sink * H); b.cut('head', o + d * lift * z, np.array(hollow) * z, .020 * H, np.stack([u, v, d], 1)); b.ell('head', c0, [R - .003] * 3, .012 * H)
-        s.ball = dict(c=c0, R=R, z=z, u=u, v=v, d=d, shape=L); s.eyepaint = paint; P = np.array([c0 + u * x * z + v * y * z + d * np.sqrt(R * R - (x * x + y * y) * z * z) for x, y in L]); r = lambda y: lerp(*rim, float(smooth(-.35, .45, y))) * H
+        s.ball = dict(c=c0, R=R, z=z, u=u, v=v, d=d, shape=L, rim=rim); s.eyepaint = paint; P = np.array([c0 + u * x * z + v * y * z + d * np.sqrt(R * R - (x * x + y * y) * z * z) for x, y in L]); r = lambda y: lerp(*rim, float(smooth(-.35, .45, y))) * H
         for i in range(len(P)): j = (i + 1) % len(P); b.cap('head', P[i], P[j], r(L[i, 1]), r(L[j, 1]), .009 * H)
         s.dec.append(dict(o=c0 + d * R, d=d, u=u, v=v, z=z * 1.15, shape=L, paint=None, bone='head'))
     def m_lid(s, col, w0=.0035, w1=.013, low=.25):
-        """Dark lid line, exactly where the skin meets the ball: full on the upper lid, a breath on the lower one."""
-        def fn(A, N, q, P): e = s.ball; D = A - e['c']; g = np.linalg.norm(D, axis=1) - e['R']; up = smooth(-.75, .30, D @ e['v'] / e['z']); w = lerp(w0, w1, up) * s.H; near = smooth(1.75, 1.35, np.hypot(D @ e['u'], D @ e['v']) / e['z']) * (D @ e['d'] > 0); return smooth(1.12, .82, g / w) * near * lerp(low, 1., up), col, 0.
+        """Dark lid line along the drawn outline of the opening and nowhere else: full on the upper lid, a breath on the lower one. w0, w1: its width beyond the roll of the lid, below and above."""
+        e = s.ball; sh = e['shape']; sh = np.concatenate([sh + (np.roll(sh, -1, 0) - sh) * k for k in np.arange(8) / 8]); L = sh * e['z']; T = cKDTree(e['c'] + e['u'] * L[:, :1] + e['v'] * L[:, 1:] + e['d'] * np.sqrt(np.clip(e['R'] ** 2 - (L ** 2).sum(1, keepdims=True), 0, None))); r0, r1 = e.get('rim', (.0060, .0105))
+        def fn(A, N, q, P): d, i = T.query(A, workers=-1); y = sh[i, 1]; up = smooth(-.75, .30, y); w = (lerp(w0, w1, up) + .6 * lerp(r0, r1, smooth(-.35, .45, y))) * s.H; return smooth(1.12, .82, d / w) * lerp(low, 1., up), col, 0.
         return fn
     def _eyes(s, iris, one, S=1024):
         e = s.ball; nx, ny = 61, 45; X, Y = [q.ravel() for q in np.meshgrid(np.linspace(-1.5, 1.5, nx), np.linspace(-1.1, 1.1, ny))]; k = e['R'] / e['z']; Z = np.sqrt(np.clip(k * k - X * X - Y * Y, .02, None)); D = e['u'] * X[:, None] + e['v'] * Y[:, None] + e['d'] * Z[:, None]; p = e['c'] + D * e['z']; n = unit3(D)
@@ -178,17 +179,17 @@ for i, (y, z, L_, bn) in enumerate(((-.066, -.010, .105, 'head'), (-.084, -.020,
 for i, (z, x, L_, a0, sp_) in enumerate(((.010, .046, .40, .30, .30), (-.028, .054, .44, .62, .46), (-.062, .056, .42, .98, .66))):
     p, n = K.hit(h(0, .02, z), V(x * 11, 1, 0), .3); d0, d1 = unit(V(.30, 1, -a0 * .5)), unit(V(sp_, .30, -1.0 - a0)); P_ = [p - n * .010, p + d0 * L_ * .28, p + d0 * L_ * .46 + d1 * L_ * .24, p + d0 * L_ * .50 + d1 * L_ * .62 + V(0, -.012, 0)]
     K.hard2(P_, [.0040, .0030, .0024, .0020], 'crest', 'veilcR', n=22, seg=6); e_ = unit(P_[3] - P_[2]); AIR.bead(P_[3] + e_ * .012, .0145, 'disc', 'veilcR', stretch=1.7, d=e_, n=8, mirror=True)
-# ---- throat shield: under a black throat one wide shining smile, its rows open like a fan and end in two horns
+# ---- throat shield: under a black throat one wide shining crescent, its rows open like a fan and end in two horns
 A0, A1 = hc + V(0, -.200, .040) * H, c + fw * .10 - up * .02; ax = unit(A1 - A0); F_ = unit(np.cross(X_, ax)); F_ = F_ if F_[2] > 0 else -F_; wide = pch([0, .25, .55, .80, 1.], [.42, .86, 1.30, 1.62, 1.62]); NR = 7
 for r_ in range(NR):
     q = r_ / (NR - 1); o = lerp(A0, A1, q * .80)
-    if q > .72: continue   # further down the smile takes over
+    if q > .72: continue   # further down the crescent takes over
     o = o; am = float(wide(q)); sz = lerp(.66, 1.16, q); n_ = max(2, int(round(am / (.175 * sz ** .4)))); da = am / n_
     for j in range(n_ + 1):
         a = (j + .5 * (r_ % 2)) * da
         if a > am + .02: continue
         p, n = K.hit(o, F_ * np.cos(a) + X_ * np.sin(a), .5); mid = a < .02; p[0] *= not mid; g = min(3, int(3.2 * a / 1.72 + .3 * (1 - q))); K.hug(p, ax + X_ * 1.1 * np.sin(a) * (not mid), n, .158 * sz, .0365 * sz, f'gem{g}', 'neck' if q < .45 else 'chest', 'petal', .006, .010, .30, mirror=not mid, m=8, nx=5)
-for r_, (q, n_, L0, L1, w) in enumerate(((.82, 13, .150, .270, .032), (.72, 12, .140, .235, .030), (.62, 11, .125, .200, .028), (.52, 10, .110, .165, .026))):   # the smile: feathers grow longer and swing outward and up towards its two corners
+for r_, (q, n_, L0, L1, w) in enumerate(((.82, 13, .150, .270, .032), (.72, 12, .140, .235, .030), (.62, 11, .125, .200, .028), (.52, 10, .110, .165, .026))):   # the crescent: feathers grow longer and swing outward and up towards its two corners
     for j in range(n_):
         u = (j + (.5 if r_ % 2 else 0)) / (n_ - .5); a = 1.62 * u; mid = u < .01; p, n = K.hit(lerp(A0, A1, q), F_ * np.cos(a) + X_ * np.sin(a), .5); p[0] *= not mid; b_ = 2.05 * u ** 1.25; d = ax * np.cos(b_) + X_ * np.sin(b_) * .80 * (not mid) - F_ * .55 * u; d = unit(d); d = unit(d - n * (d @ n) * .85)
         sd = 1. if np.cross(d, n)[1] > 0 else -1.; K.quill(p - n * .006 + n * .005 * (3 - r_), d, n, lerp(L0, L1, u ** 1.2), w, f'gem{min(3, int(3.1 * u + .5 * (3 - r_) / 3))}', 'chest', 'petal', bend=.03 + .05 * u, side=sd * .30 * u * (not mid), camber=.26, mirror=not mid, m=10, nx=5)

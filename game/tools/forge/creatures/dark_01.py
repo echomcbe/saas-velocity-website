@@ -191,7 +191,7 @@ def hard(k, P, sv, N, ed):
                 rd = smooth(.35, .85, N[z][:, 1]) * smooth(.30, .95, T); wv = .55 + .45 * np.sin(P[z][:, 2] * 21 + 3 * P[z][:, 0]); c[z] = mix(c[z], X('#8f7ef6'), np.clip(rd * wv * .55, 0, 1)); em[z] += X('#6f5cff') * (rd * wv * .34)[:, None] + X('#9fe4ff') * (rd * smooth(.80, 1., ax_) * smooth(.6, 1., T) * .16)[:, None]
             if nm[0] == 'm' or nm in ('back', 'side', 'leg'): so = star(P[z]); c[z] = mix(c[z], V(.86, .95, 1.), so); em[z] += V(.7, .9, 1.) * (so * .8)[:, None]
         elif nm == 'pelt':
-            Pz = P[z]; Rt = BR[BV.query(np.c_[np.abs(Pz[:, 0]), Pz[:, 1:]])[1]] * np.c_[np.where(Pz[:, 0] < 0, -1., 1.), np.ones((len(Pz), 2))]; Nr = grads(K.base, Rt); cs, _, _, es = K._skin(Rt, Nr); id_ = (np.sin(np.round(np.abs(Rt), 5) @ V(1291., 783., 377.)) * 43758.5453) % 1; st_ = .5 + .5 * np.cos(x1 * 11. + id_ * 6); near_ = smooth(.24, .03, np.linalg.norm(Rt - NOSE_, axis=1)); c[z] = cs * ((.62 + .50 * smooth(.0, .85, T)) * (.86 + .26 * id_) * (1 - .14 * (1 - st_)) * (1 - .30 * near_))[:, None]; em[z] = es; hm[z] = .0012 * st_; r[z] = .82
+            Pz = P[z]; Rt = BR[BV.query(np.c_[np.abs(Pz[:, 0]), Pz[:, 1:]])[1]] * np.c_[np.where(Pz[:, 0] < 0, -1., 1.), np.ones((len(Pz), 2))]; Nr = grads(K.base, Rt); cs, _, _, es = K._skin(Pz, Nr); id_ = (np.sin(np.round(np.abs(Rt), 5) @ V(1291., 783., 377.)) * 43758.5453) % 1; st_ = .5 + .5 * np.cos(x1 * 11. + id_ * 6); near_ = smooth(.24, .03, np.linalg.norm(Rt - NOSE_, axis=1)); c[z] = cs * ((.62 + .50 * smooth(.0, .85, T)) * (.86 + .26 * id_) * (1 - .14 * (1 - st_)) * (1 - .30 * near_))[:, None]; em[z] = es; hm[z] = .0012 * st_; r[z] = .82
         elif nm == 'horn':
             q = mix(X('#c4cdf0'), SIL, smooth(-.5, .5, x1)); q = mix(q, X('#aab4e4'), smooth(.55, 1., x1) * .5); q = mix(q, VIO, smooth(-.38, -.52, x1) * .85); gl = smooth(-.62, -.76, x1) * smooth(.10, .26, T); q = mix(q, CYAN, gl); rt = smooth(.27, .07, T); q = mix(q, NAVY, rt); c[z] = q; em[z] = CYAN * (gl * .85)[:, None]; r[z] = .42; hm[z] = -.0010 * smooth(.6, .95, np.cos(T * 150)) * smooth(.42, .10, T)
         elif nm == 'earin': q = mix(X('#4a2f96'), X('#171a46'), smooth(.55, .05, 1 - ax_)); q = mix(q, X('#20164e'), smooth(.45, .0, T)); c[z] = mix(q, X('#8f7be6'), smooth(.80, .92, ax_) * .7)
@@ -321,4 +321,4 @@ def nw_(a, b_, k=1.):
     def f(A_, N, q, P): d, i = _sm.query(A_); return k * (d < .003) * smooth(a, b_, _st[i]), '#000000', 0.
     return f
 wonder(K, shed=[nw_(.4, .8)], into='smoke', flow=[nw_(.1, .9, .8)], trace='shadow', heart=(0, .96, .30), pulse=1.4, power='orb', reach=.42)
-if __name__ == '__main__': K.save(tris=33000)
+if __name__ == '__main__': K.save(tris=28500)

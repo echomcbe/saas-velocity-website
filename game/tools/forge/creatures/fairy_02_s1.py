@@ -62,9 +62,9 @@ def fur():
     def flow(P, N):
         z, wh, j, u = zone(P); q = (P - K.hc) / H; f = q - V(0, -.045, .20); f = f / (np.linalg.norm(f, axis=1, keepdims=True) + 1e-9) + V(0, -.20, 0) * smooth(.02, -.10, q[:, 1])[:, None] + V(0, .20, -.2) * smooth(.04, .12, q[:, 1])[:, None] + V(0, -.25, -.60) * smooth(.05, .11, np.abs(q[:, 0]))[:, None]
         lg = np.where((j < 20)[:, None], np.array([unit(l[1] - l[0]) for l in LG])[wh], np.array([unit(l[2] - l[1]) for l in LG])[wh]); return np.where((z == 2)[:, None], f, np.where((z == 3)[:, None], lg + V(0, -.3, 0), AT[u]))
-    s_ = lambda P: np.where(np.linalg.norm(P - HP, axis=1) < .062, 'pg', np.array(['pa', 'pb', 'pc', 'pd'])[np.clip((tone(P) * 4).astype(int), 0, 3)])
+    s_ = lambda P, N: np.where(np.linalg.norm(P - HP, axis=1) < .062, 'pg', np.where((zone(P)[0] == 2) & (N[:, 1] < -.12), 'pe', np.where((N[:, 1] < -.35) & (tone(P) < .75), 'ph', np.array(['pa', 'pb', 'pc', 'pd'])[np.clip((tone(P) * 4).astype(int), 0, 3)])))
     pelt(K, (0, .0, -.18), (.26, .74, .32), keep, flow, lambda P, N: np.where(z_(P) == 2, lerp(.011, .040, smooth(.03, .22, ht(P))), np.where(z_(P) == 3, .026, lerp(.030, .058, smooth(.14, .30, P[:, 1])))), lambda P, N: np.where(z_(P) == 2, lerp(.0062, .0124, smooth(.03, .20, ht(P))), np.where(z_(P) == 3, .0112, lerp(.0108, .0168, smooth(.14, .30, P[:, 1])))),
-         lambda P, N: ['head' if z == 2 else ARM[w] + ('aR' if j < 20 else 'bR') if z == 3 else 'chest' if y > .25 else f'tail{min(3, max(0, int((u - 10) // 9)))}' for z, w, j, u, y in zip(*zone(P), P[:, 1])], lambda P, N: s_(P), lift=lambda P, N: np.where(z_(P) == 2, .11, .20), width=.125, sway=.11, n0=130000)
+         lambda P, N: ['head' if z == 2 else ARM[w] + ('aR' if j < 20 else 'bR') if z == 3 else 'chest' if y > .25 else f'tail{min(3, max(0, int((u - 10) // 9)))}' for z, w, j, u, y in zip(*zone(P), P[:, 1])], lambda P, N: s_(P, N), lift=lambda P, N: np.where(z_(P) == 2, .11, .20), width=.125, sway=.11, n0=130000)
 HP, HN = K.hit(V(0, .322, .02), V(0, .06, 1.), .4); HP = HP + HN * .030; fur()
 for k, (y, z, As, L, w, nm, li) in enumerate(((.425, .020, (0, 30, 60, 90, 120), .120, .036, 'downc', .50), (.385, .010, (14, 44, 74, 104), .110, .036, 'downb', .42))):
     for a in As: q, _ = K.hit(V(0, y, z), V(np.sin(D(a)), -.05, np.cos(D(a))), .5); down(q, V(.35 * np.sin(D(a)), -1, .10), L * (1 - .25 * (a < 20)), w, 'chest', li, a > 1, m=9, n=4, name=nm)
@@ -77,8 +77,6 @@ Ta = unit3(np.gradient(AN, axis=0)); Np = np.tile(V(.12, .10, 1.), (28, 1)); Np 
 sheet('plume', AN[:, None] + Sa[:, None] * (wa_[:, None] * X_)[..., None] + Np[:, None] * (.38 * wa_[:, None] * X_ ** 2)[..., None], unit3(Np[:, None] - Sa[:, None] * (.5 * X_)[..., None]), U_, X_ * .5 + .5, hats(['anaR', 'anbR'], U_, [0, .42]), True)
 p = AN[16] * V(-1, 1, 1); fly(p + V(0, .018, .006), V(.55, .20, -.10), V(.10, .85, .60), .150, D(38), 'flyc', 'anbL'); sprite(p + V(0, .03, .01), .110, 'anbL', 'light')
 for k, (p, s_, nm) in enumerate(((V(.330, .640, .060), .062, 'flya'), (V(-.320, .300, .160), .050, 'flyb'), (V(.250, .120, .170), .044, 'flya'))): B(f'orb{k}', 'root', p); fly(p, V(-.4 + .5 * k, .6, .3), V(.2, .6, .7), s_, D(30 + 9 * k), nm, f'orb{k}')      # three splinters have not decided yet
-# ================================================================ a small tongue, still rolled up
-TG = np.linspace(0, 1, 34); TT_ = D(80) - TG * D(480); tr = (.0100 - .0074 * TG) * H; TC0 = h(0, -.092, .172); rope(TC0 + V(.80, 0, -.30) * (tr * np.cos(TT_))[:, None] + V(0, 1, 0) * (tr * np.sin(TT_))[:, None], np.linspace(.0036, .0016, 34), np.linspace(.1, .9, 34), 'tongp', 'jaw', V(.35, 0, .94), 6)
 stretch(G_, 'fairy_02', '# ================================================================ painting: the rose window', '# ================================================================ the coat')
 # ================================================================ the coat
 def m_velvet(A, N, q, P): return np.ones(len(A)), ramp(['#fff0e2', '#ffdbe0', '#f2bfe0', '#c698e0', '#9a6cc4'], tone(P)), .08
@@ -87,8 +85,8 @@ def m_toes(A, N, q, P): z, wh, j, u = zone(P); return ((z == 3) * smooth(38, 44,
 def m_glow(A, N, q, P): d = HP + HN * .04 - P; r = np.linalg.norm(d, axis=1); return smooth(.13, .02, r) ** 1.3 * np.clip((N * d).sum(1) / r + .35, 0, 1) * .6, '#ffc890', .45
 borrow(G_, 'fairy_02', 'm_eye', 'eq')
 def m_rim(A, N, q, P): return smooth(.30, -.25, N @ V(.10, .10, .98)) * .7, '#ffd2f0', .6
-K.coat('#7a4a96', '#9a64b0', '#b884c4', 'fur', .022, .22, tone=.06, gap=.06, nose=None, mouthc='#f3cfd8', marks=[m_velvet, m_tummy, m_toes, K.m_head('#ffa6c0', (.108, -.078, .110), (.036, .024, .050), .8), m_eye, K.m_dots('#ffd07a', [eq(.10, -1.02), eq(.42, -.96)], [.0036, .0030], .8, head=True),
-    K.m_head('#7a3a9a', (0, -.028, .1930), (.0170, .0120, .0150), .10), K.m_line('#8a3a86', [(0, -.042, .192), (0, -.054, .190), (0, -.066, .186)], .0028, head=True, taper=False), K.m_line('#a83a7a', [(0, -.0660, .188), (.012, -.0700, .184), (.026, -.0670, .172), (.038, -.0600, .156)], .0030, head=True), m_glow, m_rim])
+K.coat('#7a4a96', '#9a64b0', '#b884c4', 'fur', .022, .22, tone=.06, gap=.06, nose=None, mouthc='#f3cfd8', marks=[m_velvet, m_tummy, m_toes, m_eye,
+    K.m_head('#7a3a9a', (0, -.028, .1930), (.0170, .0120, .0150), .10), K.m_line('#5e3a58', [(0, -.042, .192), (0, -.054, .190), (0, -.066, .186)], .0028, head=True, taper=False), K.m_line('#5e3a58', [(0, -.0660, .188), (.012, -.0700, .184), (.026, -.0670, .172), (.038, -.0600, .156)], .0030, head=True), m_glow, m_rim])
 # ================================================================ the pose: she looks up at the thing on her feeler
 K.pose = dict(chest=[D(-4), 0, D(3)], head=[D(-9), D(-4), D(-10)], anaR=[0, .05, D(-4)], anaL=[D(10), 0, D(-16)], anbL=[D(8), 0, D(-8)], waR=[0, 0, D(9)], waL=[0, 0, D(-3)], wbL=[0, 0, D(6)], tail2=[D(-6), .10, 0], tail3=[D(-10), .16, 0], holdaL=[D(-16), 0, D(-6)], holdaR=[D(4), 0, 0])
 from wonder import wonder

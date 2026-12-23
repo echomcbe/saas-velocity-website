@@ -24,7 +24,7 @@ export class Training {
 
   init() {
     const g = this.g, on = (n, f) => this.offs.push(g.bus.on(n, f)); for (const t of Object.values(TRAINERS)) if (g.data.npcs && !g.data.npcs[t.id]) g.data.npcs[t.id] = { ...t, lines: [] };
-    g.save?.slice?.('training', () => ({ best: this.best }), (s) => { this.best = s?.best || {}; }); const off = () => { if (this.drill && this.drill.phase !== 'done') this.stop(); }; for (const n of ['fight:start', 'player:down', 'ring:unwear', 'match:start', 'boss:start']) on(n, off);
+    g.save?.slice?.('training', () => ({ best: this.best }), (s) => { this.best = s?.best || {}; }); const off = (why) => { if (this.drill && this.drill.phase !== 'done') this.stop(why); }; for (const n of ['fight:start', 'player:down', 'ring:unwear', 'match:start', 'boss:start']) on(n, () => off(n));
   }
 
   // ---------- places ----------
@@ -82,15 +82,15 @@ export class Training {
   fill(D) { const N = this.view; N.phase = D.phase; N.count = D.phase === 'ready' ? Math.max(0, Math.ceil(-D.t)) : 0; N.t = D.t; N.score = D.phase === 'ready' ? 0 : D.result(); N.streak = D.streak; N.left = D.left ?? 0; if (D.phase === 'ready' && N.count !== this.counted) { this.counted = N.count; this.g.audio?.play?.('count', { gain: 0.5 }); } }
 
   update(dt) {
-    const g = this.g; if ((this.lookT -= dt) <= 0) { this.lookT = 0.7; if (!this.drill) this.scan(); } const D = this.drill; if (!D) return; const p = g.player, b = D.body; if (p.body !== b || p.mode !== 'creature' || b.alive === false) { this.stop(); return; }
-    if (b.hp < this.hp) b.hp = this.hp; else this.hp = b.hp; if (g.rings.charge > this.charge) g.rings.charge = this.charge; /* posts do not fill the great move */ D.update(dt); this.fill(D); const o = Math.max(Math.abs(D.mx) - D.W2, Math.abs(D.mz) - D.D2); this.away = o > 5 ? this.away + dt : 0; if (this.away > 2.5 && D.phase !== 'done') { this.stop(); return; } if (D.phase === 'done' && D.end <= 0) this.finish(D);
+    const g = this.g; if ((this.lookT -= dt) <= 0) { this.lookT = 0.7; if (!this.drill) this.scan(); } const D = this.drill; if (!D) return; const p = g.player, b = D.body; if (p.body !== b || p.mode !== 'creature' || b.alive === false) { this.stop('body'); return; }
+    if (b.hp < this.hp) b.hp = this.hp; else this.hp = b.hp; if (g.rings.charge > this.charge) g.rings.charge = this.charge; /* posts do not fill the great move */ D.update(dt); if (!g.combat.inFight) g.combat.calmT = 99; /* nor is a drill a fight */ this.fill(D); const o = Math.max(Math.abs(D.mx) - D.W2, Math.abs(D.mz) - D.D2); const was = this.away; this.away = o > 5 ? was + dt : 0; if (was <= 0.6 && this.away > 0.6) g.fx?.number?.(g.combat.chest(b, V), 'Back to the yard', { kind: 'word' }); if (this.away > 2.5 && D.phase !== 'done') { this.stop('away'); return; } if (D.phase === 'done' && D.end <= 0) this.finish(D);
   }
   finish(D) {
     const g = this.g, R = g.rings, r = D.ring, score = D.result(), medal = score >= MEDALS[2] ? 3 : score >= MEDALS[1] ? 2 : score >= MEDALS[0] ? 1 : 0, Y = D.yard, key = Y.id + ':' + D.id, old = this.best[key] || {}, tried = score > 0.06, more = this.bonus(Y.id, r.uid); let points = 0, got = null; if (tried) { points = Math.round((8 + 6 * clamp((score - 0.12) / 0.76)) * (more ? 1.25 : 1)); r.drills = Math.min(3, (r.drills || 0) + 1); got = R.growth?.add?.(r.uid, 'train', points, { from: Y.id === 'post' ? 'post' : 'yard', cls: D.kit.cls }) || null; if (got) points = got.added; R.bondUp?.(r, [0.6, 1.1, 1.7, 2.4][medal]); r.rest = clamp((r.rest ?? 100) - 9, 0, 100); r.hunger = clamp((r.hunger ?? 0) + 4, 0, 100); r.mood = R.moodOf?.(r) || r.mood; }
     const record = tried && score > (old.score || 0) + 0.004; if (record) this.best[key] = { medal: Math.max(medal, old.medal || 0), score: Math.round(score * 1000) / 1000, id: r.id }; const left = this.left(r.uid), T = TRAINERS[Y.cls], line = T ? (left ? T.ends[medal] : medal === 3 ? T.ends[3] : T.tired) : ''; const e = { id: D.id, name: this.view.name, uid: r.uid, yard: Y.id, cls: D.kit.cls, medal, score, points, best: this.best[key]?.medal || 0, left, tired: !left, full: !!got?.full, record, line };
     if (medal && D.body.alive !== false) D.body.play?.('happy'); this.clear(); this.line(Y, line, medal > 1 ? 'clap' : 'talk'); g.audio?.play?.(medal ? 'match_win' : 'ring_select', { gain: 0.6 }); g.bus.emit('drill:end', e); g.save?.soon?.(); if (!g.ui?.pages?.make?.yard) g.ui?.toast?.(`${['No medal yet', 'Bronze', 'Silver', 'Gold'][medal]}${points ? `, ${points} points of growth` : ''}`, { icon: 'ring', kind: medal ? 'good' : undefined });
   }
-  stop() { const D = this.drill; if (!D) return; const id = D.id, uid = D.ring.uid; this.clear(); this.g.bus.emit('drill:end', { id, name: this.view.name, uid, medal: 0, score: 0, points: 0, best: 0, left: this.left(uid), tired: !this.left(uid), broken: true }); }
+  stop(why = 'asked') { const D = this.drill; if (!D) return; const id = D.id, uid = D.ring.uid; this.clear(); this.g.bus.emit('drill:end', { id, name: this.view.name, uid, medal: 0, score: 0, points: 0, best: 0, left: this.left(uid), tired: !this.left(uid), broken: true, why }); }
   clear() { const D = this.drill; this.drill = null; this.now = null; if (D) { const T = D.body.fight; if (T && !(T.mercy > 0.5)) T.mercy = 0.5; if (this.g.player.lockTarget?.team === 'yard') this.g.player.lockTarget = null; D.dispose(); } }
   dispose() { this.clear(); for (const Y of this.yards.values()) this.close(Y); this.yards.clear(); for (const f of this.offs) f?.(); this.offs.length = 0; }
 }

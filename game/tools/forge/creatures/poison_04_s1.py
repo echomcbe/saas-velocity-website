@@ -166,9 +166,9 @@ def skin1(P, N):
     k = kit.fur(None, P, N, .03, None) if False else 0.; gr = noise3(P * V(1, 1, .35), 70., 2) - .5; c = c * (1 + .22 * gr * smooth(.1, .5, t))[:, None]; hm += .0010 * gr; ls = noise3(P * V(62, 9, 62), 1., 3) - .5; lk_ = (1 - hd) * smooth(.30, .22, P[:, 1]) * smooth(.030, .06, P[:, 1]); c = c * (1 + .75 * ls * lk_)[:, None]; hm += .0034 * ls * lk_  # short fur on the legs
     o = staff(P); ln = smooth(-.0012, .0012, o) * (P[:, 1] > .36) * (1 - hd); c = mix(c, X('#fbfff6'), ln); em = mix(em, X('#e8ffd8') * .30, ln); hm += .0030 * smooth(-.002, .004, o) * ln
     sm = .45 * smooth(.02, -.14, P[:, 2] + .10 * w1); c = mix(c, ramp(['#2c3f8a', '#231f62', '#1c1a44'], np.clip((P[:, 1] - .1) / .6, 0, 1)), sm); 
-    # face: pearl blaze that opens into the hair, violet lids, a light muzzle, three arcs of sound on each cheek
+    # face: pearl blaze that opens into the hair, lids of the same dark fur, a light muzzle, three arcs of sound on each cheek
     w = np.interp(q[:, 2], [-.30, -.12, .06, .15, .22, .28], [.118, .110, .072, .036, .018, .0]); bz = smooth(.006, -.006, Q[:, 0] - w) * (q[:, 1] > .0) * hd; c = mix(c, X('#f6fff8'), bz); em += X('#fff4ff') * (.06 * bz)[:, None]
-    ld, _ = LT.query(A, workers=-1); lm = smooth(.030, .016, ld) * hd * (1 - bz); c = mix(c, mix(X('#5a3cc0'), X('#8a5ad8'), smooth(.11, .21, Q[:, 0])), .7 * lm); mz = smooth(.02, -.05, q[:, 1]) * smooth(.16, .27, q[:, 2]) * hd; c = mix(c, X('#b3a2f0'), .65 * mz)
+    ld, _ = LT.query(A, workers=-1); lm = smooth(.030, .016, ld) * hd * (1 - bz); c = mix(c, mix(X('#3a2c74'), X('#574796'), smooth(.11, .21, Q[:, 0])), lm); mz = smooth(.02, -.05, q[:, 1]) * smooth(.16, .27, q[:, 2]) * hd; c = mix(c, X('#b3a2f0'), .65 * mz)
     d_ = Q - V(.128, -.112, .200); rr = np.linalg.norm(d_ * V(1, 1, .85), axis=1); an = np.degrees(np.arctan2(d_[:, 1], -d_[:, 2])); arc = np.zeros(n)
     for R_, ww in (): arc = np.maximum(arc, smooth(1.15, .85, np.abs(rr - R_) / (ww * np.sqrt(np.clip(1 - ((an - 34) / 40) ** 2, 1e-4, 1)))) * (np.abs(an - 34) < 40))
     arc = arc * hd * (Q[:, 0] > .1); c = mix(c, X('#c8ff4a'), arc); em += X('#a4ea2b') * (.55 * arc)[:, None]; hm += .001 * arc

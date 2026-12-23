@@ -37,7 +37,7 @@ c, e = K._c, K._e; K.nos = []; K.nz = .35; EA, EL = (.124, .012, .152), (.72, .0
 e('head', (0, .040, -.030), (.158, .156, .172), .06); e('head', (0, .084, .066), (.120, .082, .108), .07); c('head', (0, .012, .105), (0, -.054, .292), .088, .044, .065); e('head', (.076, -.052, .036), (.082, .086, .108), .06)
 e('head', (.0215, -.073, .292), (.029, .028, .044), .028); e('head', (0, -.040, .334), (.028, .021, .024), .016); e('head', (.017, -.039, .340), (.0145, .0160, .0185), .008); c('jaw', (0, -.100, .04), (0, -.112, .264), .064, .026, .05); e('jaw', (0, -.110, .284), (.0235, .0190, .0260), .020)
 e('head', (.096, .010, .108), (.074, .078, .084), .044); b.cut('head', h(.0205, -.039, .358), V(.0070, .0062, .012) * H, .004 * H, rot(0, 24, 26))
-K.my = lambda P: K.hc[1] + H * (-.0935 + .004 * np.clip(np.abs(P[:, 0]) / H / .030, 0, 1.3) ** 2 + .017 * smooth(.295, .200, (P[:, 2] - K.hc[2]) / H) ** 1.5)
+K.my = lambda P: K.hc[1] + H * (-.0935 + .004 * np.clip(np.abs(P[:, 0]) / H / .030, 0, 1.3) ** 2 + .007 * smooth(.295, .200, (P[:, 2] - K.hc[2]) / H) ** 1.5)
 K.decal(EA, EL, .083, [(-1.10, -.26), (-.76, .24), (-.14, .56), (.48, .52), (1.10, .10), (.98, -.30), (.52, -.68), (-.14, -.80), (-.78, -.62)], -6, .014, dict(top='#8a3a06', low='#ffc23a', pupil='#1a0a12', lash='#2a1426', slit=.58, tall=.60, iris=(-.02, -.10, .74), edge=.070, glow=.20))
 borrow(G_, 'leaf_01', 'ring_eye', 'eyes', change={'ring_eye': [("k['tall']), calm=.7", "k['tall']), calm=.55")], 'eyes': [('smooth(.55, .85, np.abs(xy[:, 0]))', 'smooth(.70, .95, np.abs(xy[:, 0]))')]}); eyes_ = eyes; eyes0 = K._eyes; hero.eye_paint = ring_eye; K._eyes = eyes_
 K.freeze()
@@ -151,7 +151,7 @@ def blush(A, N, q, P): d = np.linalg.norm((hq(q) - V(.108, -.074, .140)) / V(.04
 def nose_(A, N, q, P): a = hq(q); wx = .030 * (1 - .45 * np.clip((-.040 - a[:, 1]) / .026, 0, 1)); d = np.linalg.norm((a - V(0, -.038, .348)) / np.c_[wx, 0 * wx + .0255, 0 * wx + .034], axis=1); return smooth(1.12, .94, d), mix(X('#7a3a50'), X('#d88a94'), smooth(.1, .9, N[:, 1]) * .75), 0.
 def lips_(A, N, q, P): d = np.abs(P[:, 1] - K.my(P)) / H; z = q[:, 2]; ok = smooth(.196, .228, z) * (np.abs(q[:, 0]) < .1); ph = smooth(.0032, .0012, np.abs(q[:, 0])) * (z > .30) * smooth(-.095, -.088, q[:, 1]) * smooth(-.058, -.066, q[:, 1]); return np.maximum(smooth(.0036, .0014, d / np.interp(z, [.19, .24, .29], [.45, .8, 1.])) * ok, ph) * .85, '#6a3036', 0.
 def lash_(A, N, q, P): a = hq(q); C = catmull([V(.182, .024, .090), V(.186, .034, .058), V(.180, .052, .022)], 40); d, j = cKDTree(C).query(a, workers=-1); return smooth(1.2, .6, d / (.0075 * (1.05 - j / 39))) * .85, '#2a1426', 0.
-K.coat('#22a873', '#22a873', '#22a873', 'bare', .04, 1., tone=.04, gap=.2, nose=None, mouthc='#5a2030', rough=.72, marks=[coat_, bark_, shinsap, knot_, knotin, face_, blush, lash_, nose_, lips_])
+K.coat('#22a873', '#22a873', '#22a873', 'bare', .04, 1., tone=.04, gap=.2, nose=None, mouthc='#5a2030', rough=.72, marks=[coat_, bark_, shinsap, knot_, knotin, face_, nose_, lips_])
 skin0, pal0 = K._skin, K._pal
 def skin(P, N): c_, hm, ro, em = skin0(P, N); g = np.where(P[:, 1] > .80, fib(P, (60, 30, 22)), fib(P, (70, 34, 14))); f = fib(P, (150, 70, 34)); w = legbark(P); q = (P - K.hc) / H; dl = np.abs(P[:, 1] - K.my(P)) / H * 1.; lp = smooth(.006, .0, dl) * smooth(.196, .228, q[:, 2]); return c_, hm + (.0030 * (g - .5) + .0016 * (f - .5)) * (1 - w) + .0050 * w * (fib(P, (85, 11, 85), 1.) - .5) - .0030 * lp, ro, em
 borrow(G_, 'leaf_01', 'pal'); pal_ = pal

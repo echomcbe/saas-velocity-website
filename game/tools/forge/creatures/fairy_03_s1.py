@@ -38,11 +38,11 @@ borrow(G_, 'fairy_03', 'wing', 'leaf', 'bloom', change={'wing': [('.0125 - .0088
 # ================================================================ two wings, far too small
 SM = dict(L=WL * .235, lead=lambda t: FORE['lead'](t) * .30, trail=lambda t: FORE['trail'](t) * .30); WR = V(.100, .425, -.090); K.pair('wa', 'chest', WR); wing(SM, 'fore', WR, V(.62, .70, -.40), V(.25, -.45, -.85), 'waR', .10)
 # ================================================================ fur, long and loose, in bands
-KQ = K.dec[0]; LP = [np.vstack([lerp(l[k], l[k + 1], np.linspace(0, 1, 20)[:, None]) for k in range(3)]) for l in LG]; LQ = [cKDTree(q) for q in LP]; BC = dict(fd='#4a7424', fg='#7ea03a', fa='#df9826', fb='#f6c044', fc='#f9e8c0')
+KQ = K.dec[0]; LP = [np.vstack([lerp(l[k], l[k + 1], np.linspace(0, 1, 20)[:, None]) for k in range(3)]) for l in LG]; LQ = [cKDTree(q) for q in LP]; BC = dict(fd='#5a7a36', fg='#87a24e', fa='#df9826', fb='#f6c044', fc='#f9e8c0')
 def zone(P): A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; q = (P - K.hc) / H; ld = np.array([z.query(A)[0] for z in LQ]); lj = np.array([z.query(A)[1] for z in LQ]); wh = ld.argmin(0); hd = np.linalg.norm(q / V(1.04, .95, 1.), axis=1) < .222; return np.where((ld.min(0) < .040) & (np.choose(wh, list(lj)) > 7), 3, np.where(hd, 2, 1)), wh, np.choose(wh, list(lj))
 def bands(P):
     z, wh, j = zone(P); q = (P - K.hc) / H; x = np.abs(q[:, 0]); w = .016 * (noise3(P, 26., 2) - .5); y = -P[:, 2] + .25 * (P[:, 1] - .26) + w; bd = np.array(['fb', 'fg', 'fc', 'fb', 'fg', 'fc'])[np.searchsorted([-.010, .085, .125, .190, .255], y)]
-    v = 5.2 * np.maximum(x - .012, 0) + 5.0 * np.clip(q[:, 1] + .010, 0, 1) + 4.0 * np.clip(.105 - q[:, 2], 0, 1) + 6 * w; return np.where(z == 1, bd, np.where(z == 2, np.array(['fc', 'fb', 'fg'])[np.searchsorted([.30, .66], v)], np.where(j < 24, 'fg', 'fb')))
+    v = 5.2 * np.maximum(x - .012, 0) + 5.0 * np.clip(q[:, 1] + .010, 0, 1) + 4.0 * np.clip(.105 - q[:, 2], 0, 1) + 6 * w; return np.where(z == 1, bd, np.where(z == 2, np.array(['fc', 'fb', 'fg'])[np.searchsorted([.30, .66], v)], np.where(j < 24, 'fg', 'fd')))
 def fur():
     HT = h(0, -.050, .185); ht = lambda P: np.linalg.norm(P - HT, axis=1) / H; z_ = lambda P: zone(P)[0]
     def keep(P, N):
@@ -68,14 +68,14 @@ C = catmull([SHP - SHU * .010 - SHN * .006, SHP - SHU * .060 - SHN * .012, V(-.1
 # ================================================================ three grains that will be lances one day
 for k, (p, r) in enumerate(((V(.270, .600, .100), .0190), (V(.020, .770, .020), .0165), (V(-.270, .660, .120), .0180))): B(f'orb{k}', 'root', p); K.ball(p, r, 'lance', f'orb{k}', mirror=False, sq=(1, 1.18, 1)); sprite(p, r * 3.6, f'orb{k}', 'light')
 # ================================================================ the mouth
-K.pal('tong', ['#2c1a10', '#5a3a1a', '#8a5a22']); TG = np.linspace(0, 1, 34); TT_ = D(95) - TG * D(470); tr = (.0135 - .0100 * TG) * H; TC0 = h(0, -.084, .186); rope(TC0 + V(.80, 0, -.30) * (tr * np.cos(TT_))[:, None] + V(0, 1, 0) * (tr * np.sin(TT_))[:, None], np.linspace(.0046, .0020, 34), np.linspace(.05, .95, 34), 'tong', 'jaw', V(.35, 0, .94), 7)
+K.pal('tong', ['#2c1a10', '#5a3a1a', '#8a5a22']); K.hard2([h(.022, -.066, .168), h(.031, -.082, .180), h(.025, -.098, .186), h(.010, -.104, .184)], [.0085, .0085, .0062, .0014], 'tong', 'jaw', n=12, seg=8)
 # ================================================================ painting
 stretch(G_, 'fairy_03', 'def put(M, name', 'def m_bands(')
 def m_bands(A, N, q, P): z = bands(P); ks = ('fd', 'fg', 'fa', 'fb', 'fc'); c = np.array([hexc(BC[k]) for k in ks]); return np.ones(len(A)), c[np.array([ks.index(k) for k in z])], .04
 LS = [cKDTree(np.vstack([lerp(l[k], l[k + 1], np.linspace(0, 1, 40)[:, None]) for k in range(3)])) for l in LG]
 borrow(G_, 'fairy_03', 'm_legs', 'm_sun', change={'m_legs': [('smooth(.070, .055, d) * smooth(32, 40, j)', 'smooth(.040, .032, d) * smooth(76, 84, j)'), ("'#35401a'", "'#4a4a22'")], 'm_sun': [('smooth(.42, .05, r)', 'smooth(.20, .03, r)')]})
 def m_cheek(A, N, q, P): d = np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.112, -.092, .110)) / V(.044, .030, .050), axis=1); return smooth(1.1, .3, d) * .8, '#ffb86a', .08
-K.coat('#7ea03a', '#6f9234', '#b4c85e', 'fur', .026, .6, tone=.08, gap=.10, nose=None, mouthc='#a8642a', marks=[m_bands, m_legs, m_cheek, m_sun])
+K.coat('#7ea03a', '#6f9234', '#b4c85e', 'fur', .026, .6, tone=.08, gap=.10, nose=None, mouthc='#a8642a', marks=[m_bands, m_legs, m_sun])
 # ================================================================ the pose: chest out, shield up, very serious
 K.pose = dict(head=[D(-7), .20, D(7)], anaR=[0, .05, D(-6)], anaL=[.10, 0, D(16)], anbL=[0, 0, D(22)], waR=[0, 0, D(8)], waL=[0, 0, D(-4)], tail0=[D(-5), 0, 0], baL=[D(-4), D(6), 0])
 from wonder import wonder

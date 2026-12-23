@@ -1,5 +1,5 @@
 """SKY 2, stage 2. COLIBUZZ, which can start like lightning and has never once stopped on purpose.
-One idea: the moment of braking. It leans back, both feet out in front, wings thrown forward, and the air it runs into is pushed in like a tin wall: a dent that stands in front of it for a second.
+One idea: the moment of braking. It leans back, both feet out in front, wings thrown forward, and under it the wind it was riding skids on in three crooked rings.
 Clear mark of the family: the sunrise at the throat (now one bright magenta patch with the first gold in it), the needle from night to dawn (half long, a little bent from the last wall), the gold crown (three quills, one hangs over its eye), wings that are still where they were.
 Power: its beat; two pairs of older wings hang in the air behind it, and a skid of three crooked rings of wind.
 The restless one: half fuzz, half jewel, everything is ruffled, and it is already looking at the next flower."""
@@ -21,9 +21,9 @@ B('root', None, [0, 0, 0]); B('hips', 'root', c - fw * .16); B('spine', 'hips', 
 b.ell('spine', c - fw * .02, [.150, .146, .250], .08, R_); b.ell('chest', c + fw * .11 - up * .020, [.168, .164, .180], .08, R_); b.ell('hips', c - fw * .20, [.112, .110, .150], .08, R_); b.chain('neck', [N0 - fw * .06, hc + V(0, -.07, -.03)], [.130, .118], .09)
 e, cc = K._e, K._c; K.nz = .45
 e('head', (0, .010, -.024), (.138, .128, .158), .05); e('head', (.050, -.030, .036), (.082, .074, .098), .05); cc('head', (0, .000, .100), (0, -.010, .190), .062, .028, .04); e('jaw', (0, -.034, .100), (.040, .022, .070), .03)
-K.eyeball((.110, .010, .078), (.82, .03, .57), 7, .0660, 1.40, [(-1.02, -.14), (-.82, .32), (-.34, .60), (.22, .64), (.76, .46), (1.05, .04), (.86, -.46), (.38, -.79), (-.20, -.82), (-.74, -.56)], sink=.0, hollow=(1.55, 1.42, .74), lift=.40, rim=(.0050, .0092), paint=iris(['#fff3b0', '#ffd45e', '#ff9e54', '#f2688a', '#a044b0', '#4a2a90'], rim='#160a34', dark='#0a0620', pupil=.45, top=.44))
+K.eyeball((.110, .010, .078), (.82, .03, .57), 7, .0660, 1.40, [(-1.02, -.14), (-.82, .32), (-.34, .60), (.22, .64), (.76, .46), (1.05, .04), (.86, -.46), (.38, -.79), (-.20, -.82), (-.74, -.56)], sink=.0, hollow=(1.32, 1.24, .62), lift=.40, rim=(.0042, .0066), paint=iris(['#fff3b0', '#ffd45e', '#ff9e54', '#f2688a', '#a044b0', '#4a2a90'], rim='#160a34', dark='#0a0620', pupil=.45, top=.44, size=1.08))
 # ---- both feet out in front, as if that ever helped
-claws = legs(K, [c - fw * .17 + up * .035 + X_ * .080, V(.108, .705, .175), V(.112, .640, .290), V(.122, .660, .400)], [.050, .030, .0170, .0145], ((-34, .084, .0120), (3, .098, .0126), (36, .084, .0120), (180, .060, .0110)), foot=.0190)
+claws = legs(K, [c - fw * .17 + up * .035 + X_ * .080, V(.108, .705, .175), V(.112, .640, .290), V(.122, .660, .400)], [.050, .030, .0170, .0145], ((-34, .084, .0120), (3, .098, .0126), (36, .084, .0120), (180, .060, .0110)), foot=.0190, base=.612, hang=-.30)
 K.freeze(); claws(1.1)
 # ---- the needle: half long, with one small kink
 bz = lambda z, o: h(0, -.008 - .10 * (max(z - .14, 0) / .50) ** 2 + .010 * np.exp(-((z - .40) / .045) ** 2) + o * lerp(1., .2, (z - .12) / .46), z); zz = np.linspace(.12, .58, 12)
@@ -66,19 +66,18 @@ def fan(o, an, dz, L_, w, cnt, sp, pn, bone, r0=0., fade=None, prof='prim', sw=.
         if fade: AIR.part(lambda t, x, v: np.clip(fade + (1.05 - fade) * smooth(.35, 1.0, t) + .5 * smooth(.25, .0, t) * (1 - fade) + .16 * x ** 2, 0, 1))
 b.slab('waR', SH - X_ * .05, SH + unit(V(.62, .72, .22)) * .20, .060, .028, V(-.2, .1, 1), .55, .05)
 D0 = unit(V(.62, .72, .22)); fan(SH + D0 * .16, 49, .22, .760, .052, 8, 46, 'prim', 'waR'); fan(SH + D0 * .13, 40, .20, .300, .040, 7, 66, 'wcov', 'waR', prof='petal', sw=.05, back=-.016); fan(SH + D0 * .06, 34, .20, .180, .036, 7, 80, 'wcov', 'waR', prof='petal', sw=.05, back=-.030); fan(SH + D0 * .12, 44, .20, .300, .040, 6, 62, 'wcov', 'waR', prof='petal', sw=.05, back=.034)
-for i, (an, L_, cnt) in enumerate(((16, .62, 5), (-14, .50, 4))): o = SH + V(0, 0, -.08 - .05 * i); bn = [B(f'veil{i + 1}{s_}', 'chest', (o + X_ * .2) * V(q, 1, 1)) for q, s_ in ((-1, 'L'), (1, 'R'))][1]; fan(o, an, -.26, L_, .054, cnt, 26, f'hour{i}', bn, r0=.20, fade=.14 + .08 * i)
+for i, (an, L_, cnt) in enumerate(((16, .62, 5), (-14, .50, 4))): o = SH + V(0, 0, -.08 - .05 * i); bn = [B(f'veil{i + 1}{s_}', 'chest', (o + X_ * .2) * V(q, 1, 1)) for q, s_ in ((-1, 'L'), (1, 'R'))][1]; fan(o, an, -.26, L_, .054, cnt, 26, f'hour{i}', bn, r0=.20, fade=.42 + .10 * i)
 # ---- the skid: three crooked rings behind and under it; and the dent in front, where the air was in the way
-for i, (o, ax_, R, w) in enumerate(((V(.02, .520, -.16), (.25, 1, .60), .300, .058), (V(-.05, .340, -.20), (-.30, 1, .35), .215, .048), (V(.05, .190, -.18), (.28, 1, .10), .135, .038))): AIR.ring(o, ax_, R, w, f'ring{i + 1}', 'hips' if i < 1 else 'root', flare=.30, e0=.05, e1=.40, edge=.6, streaks=2., nx=9, m=int(90 - 20 * i), seed=.3 + .4 * i, pal=f'air{i}')
-DO = V(.0, .920, .640); DN = unit(V(0, .10, 1)); [AIR.ring(DO + DN * z, DN, R, w, f'ringD{i}', 'root', flare=fl, turn=.92, start=st, e0=e_, e1=e_ + .30, edge=.5, streaks=2., nx=7, m=56, seed=.9 + i, pal='air3', ends=(.30, .30)) for i, (z, R, w, fl, e_, st) in enumerate(((.10, .330, .044, .75, .16, .4), (.02, .205, .034, .85, .24, 2.2)))]
+for i, (o, ax_, R, w) in enumerate(((V(.02, .520, -.16), (.25, 1, .60), .300, .085), (V(-.05, .340, -.20), (-.30, 1, .35), .215, .070), (V(.05, .190, -.18), (.28, 1, .10), .135, .055))): AIR.ring(o, ax_, R, w, f'ring{i + 1}', 'hips' if i < 1 else 'root', flare=.40, e0=.16, e1=.34, edge=.28, streaks=0., nx=9, m=int(90 - 20 * i), seed=.3 + .4 * i, pal=f'air{i}')
 # ---- fuzz: face, nape and what is left of the ball it was
-eb = K.ball; EO = eb['c'] + eb['d'] * eb['R']; BK = h(0, -.010, .165); near = lambda P: np.minimum(np.linalg.norm(P - EO, axis=1) - eb['z'] * 1.02, np.linalg.norm(P - BK, axis=1) - .036 * H); hd = lambda P: np.linalg.norm((P - hc) / V(1, 1, 1.12), axis=1) < .178 * H
-def kf(P, N): return hd(P) & (near(P) > .16 * eb['z']) & ~((P[:, 1] < hc[1] - .050 * H) & (P[:, 2] > hc[2] - .01))
+eb = K.ball; EO = eb['c'] + eb['d'] * eb['R']; BK = h(0, -.010, .165); el = lambda P: (np.hypot((P - EO) @ eb['u'] / eb['z'] / 1.10, ((P - EO) @ eb['v'] / eb['z'] + .06) / np.where((P - EO) @ eb['v'] > 0, .98, .92)) - 1.) * eb['z']; near = lambda P: np.minimum(el(P), np.linalg.norm(P - BK, axis=1) - .030 * H); hd = lambda P: np.linalg.norm((P - hc) / V(1, 1, 1.12), axis=1) < .178 * H
+def kf(P, N): return hd(P) & (near(P) > .03 * eb['z']) & ~((P[:, 1] < hc[1] - .050 * H) & (P[:, 2] > hc[2] - .01))
 down(K, kf, lambda P, N: lerp(.022, .056, smooth(.0, .15, near(P))), lambda P, N: lerp(.0135, .0260, smooth(.0, .12, near(P))), lambda P, N: np.where(P[:, 1] > hc[1] + .02, 'back', np.where(near(P) < .04, 'flank', 'fz')), 'head', (0, 1.12, -.25), (.32, 1.65, .40), flow=lambda P, N: unit3(P - h(0, 0, .19)) + V(0, -.10, -.60), lift=.16, width=.46)
 def kd(P, N): return ~hd(P) & (noise3(P + 1.7, 5.4, 2) > .60) & (P[:, 1] > .74) & (P[:, 1] < 1.24) & (P[:, 0] < .24) & (P[:, 2] < .10)
 down(K, kd, .070, .028, lambda P, N: np.where(noise3(P, 9., 2) > .5, 'fz', 'fz_u'), lambda P, N: np.where(P[:, 1] > 1.10, 'chest', np.where(P[:, 1] > .90, 'spine', 'hips')), (0, .70, -.32), (.30, 1.28, .20), lift=.55, width=.42, name='rest of the fuzz')
 def shanks(A, N, q, P): return smooth(.150, .185, A[:, 2]) * (A[:, 1] < .74), ramp(['#2a6a9c', '#6a44b8', '#c8509c'], np.clip((A[:, 2] - .16) / .22, 0, 1)), .03
-K.coat('#06304a', '#0f8a8c', '#7ce6c8', 'feather', .035, marks=[shanks, K.m_lid('#0a0830', .004, .013, .65)], tone=.10, gap=.2)
+K.coat('#06304a', '#0f8a8c', '#7ce6c8', 'feather', .035, marks=[shanks, K.m_lid('#0a0830', .003, .0085, .7)], tone=.10, gap=.2)
 K.shade = (.72, .84, 1.); K.lift = .12; K.pose = dict(spine=[.0, .06, .04], neck=[.10, -.06, 0], head=[.12, .16, .14], waR=[0, -.10, .06], waL=[0, .14, -.12], baR=[-.12, 0, .06], baL=[.16, 0, -.02]); K.alive = .06
 from wonder import wonder
-wonder(K, ends=[AIR.fade], into='light', trace='light', colors=['#5a3fd0', '#dcebff', '#fffaf0'], power='ringD0', reach=.34)
+wonder(K, ends=[AIR.fade], into='light', trace='light', colors=['#5a3fd0', '#dcebff', '#fffaf0'], power='ring1', reach=.34)
 K.save(tris=18000)

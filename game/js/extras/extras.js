@@ -10,6 +10,7 @@
 //   extras.secrets.list()       [{id, name, region (its name), regionId, kind, state 0 unseen | 1 seen | 2 open | 3 done, x, z, hint, cls (who can help), by, note}]      extras.secrets.count(regionId?) -> {done, seen, of}
 //   extras.secrets.letters()    [{id, name, region, by 'Maud' | 'Osric', note}]  the notes found so far
 //   extras.races.list()         [{id, name, region (its name), regionId, kind 'fly'|'swim'|'run'|'climb', best (seconds) , medal 0..3, times [gold, silver, bronze], x, z, text}]      extras.races.live  the race that runs, or null
+//   extras.glide.list()         [{id, name, place, best (points), medal 0..3}]      extras.glide.live  the glide course that runs, or null (platform, winds, landing net; see glide.js)
 //   extras.coats.book           {creatureId: {seen: 1, owned: 1}} and extras.coats.of(ring | creature) -> true: first coats, the rare colours. extras.coats.colors(id) -> [css, css, css], extras.coats.name(id), extras.coats.toggle(uid) wears or puts away the first coat
 //   extras.skies.now            {id, name, text, left 0..1} or null      extras.skies.calendar(days) -> [{day (0 = today), id, name, region (in words), sure}]
 //   extras.album.list()         [{id, title, place, day, hour, url, wish, frame}]      extras.album.wishes()  [{id, who, title, text, state 0 open | 1 done, reward}]      extras.album.browse(id?) opens the large album, .save(id) gives the file to the player, .remove(id)
@@ -20,7 +21,7 @@
 import { loadJSON, report } from '../core/core.js';
 import { Kit } from './kit.js';
 
-const PARTS = [['powers', './powers.js', 'Powers'], ['coats', './coats.js', 'Coats'], ['secrets', './secrets.js', 'Secrets'], ['races', './races.js', 'Races'], ['skies', './skies.js', 'Skies'], ['album', './photo.js', 'Photo'], ['maps', './maps.js', 'Maps'], ['merchant', './merchant.js', 'Merchant']];
+const PARTS = [['powers', './powers.js', 'Powers'], ['coats', './coats.js', 'Coats'], ['secrets', './secrets.js', 'Secrets'], ['races', './races.js', 'Races'], ['glide', './glide.js', 'Glide'], ['skies', './skies.js', 'Skies'], ['album', './photo.js', 'Photo'], ['maps', './maps.js', 'Maps'], ['merchant', './merchant.js', 'Merchant']];
 export class Extras {
   constructor(g) { this.g = g; this.parts = []; this.data = {}; this.kept = {}; this.bad = {}; }
   async init() {

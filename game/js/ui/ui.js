@@ -86,7 +86,7 @@ export class UI {
     g.paused = !!name && !['title', 'dialogue', 'down', 'build', 'orders'].includes(name); this.root.toggleAttribute('data-calm', menu); if (!menu && this.relock && this.keys.dev === 'keys') { this.relock = false; g.renderer.domElement.requestPointerLock?.()?.catch?.(() => {}); }
     if (was) g.bus.emit('menu:close', { name: was }); if (name) g.bus.emit('menu:open', { name });
   }
-  open(name, arg) { if (!this.pages) return; if (this.current === 'dialogue' || this.current === 'down') return; this.pages.show(name, arg); }
+  open(name, arg) { if (!this.pages) return; if (this.current === 'dialogue' || this.current === 'down') return; this.battle?.n?.won?.classList.remove('on'); this.pages.show(name, arg); }
   close() { if (this.pages?.box?.()) this.pages.hide(); }
   back() { if (this.talk?.box?.()) return this.talk.back(); if (this.pages?.box?.()) return this.pages.back(); if (this.front?.box?.()) this.front.back?.(); }
   enter() { if (this.talk?.box?.()) return this.talk.enter(); if (this.pages?.box?.()) { const f = this.first(); if (f) this.keys.focus(f, true); } else this.front?.enter?.(); }

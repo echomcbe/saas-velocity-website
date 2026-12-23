@@ -77,7 +77,8 @@ def stonepaint(P, N, c, R, h, id, tone=0., hue=None, lit=1., y0=None, ax=2):
     ed = np.sort(np.abs(q) / h, 1)[:, 1]; b = mix(b, mix(b, X('#ffe6c4'), .55), smooth(.72, .92, ed) * smooth(.35, .6, .5 + w) * .7); b = b * (1 - .18 * smooth(.62, .52, ed) * smooth(.40, .50, ed))[:, None]; nq = np.abs(q) / h; raw = smooth(2.34, 2.58, nq.sum(1) + .10 * g); b = mix(b, mix(b, X('#e9cfae'), .55) * (1 + .5 * g)[:, None], raw * .75); fr = 1 - smooth(.35, .62, t); e1 = np.maximum(nq[:, 0], nq[:, 3 - ax]); jm = smooth(.66, 1.02, e1 + .60 * w + .35 * g) * smooth(.45, .58, noise3(P + 11, 2.7, 3) + .10 * N[:, 1]) * fr * (.9 if hue is None else .6); pit = smooth(.80, .88, noise3(P + 2, 44., 2)); b = b * (1 - .30 * pit)[:, None]
     mo = smooth(.60, .74, noise3(P, 3.6, 3) + .16 * N[:, 1] + .10 * w) * smooth(-.5, .2, N[:, 1] + .6 * w) * (hue is None) * smooth(1.35, 1.0, P[:, 1]); b = mix(b, ramp(['#28482c', '#567f3c', '#9cbd57', '#d8e08c'], np.clip(.40 + 1.0 * g + .8 * w, 0, 1)), np.maximum(mo * .85, jm * .92)); mo = np.maximum(mo, jm); b = b * (1 - .58 * smooth(.30, .72, t))[:, None]; k = smooth(.78, 1.04, t) * lit * (1 - mo); b = mix(b, X('#2aa79c'), k * .55); return b, .0040 * g + .005 * w + mo * (.003 + .007 * g) - .003 * pit, np.full(len(P), .74) + .18 * mo, X('#2fc9bb') * (k * .30)[:, None]
 def panepaint(P, N, c, R, h, dim=1.):
-    q = (P - c) @ R; v = q[:, 1] / h[1]; u = q[:, 0] / h[0]; b = mix(X('#d8640f'), X('#ffe9a6'), np.exp(-(u / .8) ** 2 - ((v + .25) / .8) ** 2)); b = b * (1 if dim > .5 else .72); bar = np.maximum(smooth(.15, .09, np.abs(u)), smooth(.11, .06, np.abs(v + .1))) * (dim > .5); b = mix(b, X('#4a2a50'), bar); return b, 0 * v, np.full(len(P), .4), b * ((1 - bar) * (1.0 if dim > .5 else .55))[:, None]
+    """dim 1: a window with a lamp behind it, 0: an open gate, 2: a window in the lost wall, 3: the furnace in the tail."""
+    q = (P - c) @ R; v = q[:, 1] / h[1]; u = q[:, 0] / h[0]; ca, cb = [('#d8640f', '#ffe9a6'), ('#d8640f', '#ffe9a6'), ('#5fb4cc', '#effffa'), ('#0d4a56', '#9ff5e6')][int(dim)]; b = mix(X(ca), X(cb), np.exp(-(u / .8) ** 2 - ((v + .25) / .8) ** 2)); b = b * (1 if dim > .5 else .72); bar = np.maximum(smooth(.15, .09, np.abs(u)), smooth(.11, .06, np.abs(v + .1))) * (dim == 1); b = mix(b, X('#4a2a50'), bar); return b, 0 * v, np.full(len(P), .4), b * ((1 - bar) * (.55, 1., .5, .75)[int(dim)])[:, None]
 K = Wall('earth_02'); b = K.b; B = b.bone; K.shade = (.56, .46, .66); K.alive = .5; SAF = ('#d9763a', '#ffc24a')
 EYES['guard'] = [(-1.02, -.14), (-.66, .20), (-.06, .30), (.56, .25), (1.02, .0), (.84, -.42), (.34, -.74), (-.26, -.76), (-.80, -.46)]
 # ================================================================ body: a low broad core on four short columns
@@ -227,7 +228,7 @@ Rg = RT_; gc = CL + V(0, 0, -.52) + V(0, CR - .035, 0); arch(gc, Rg, .100, .062,
 for k in range(5): t = (k + .5) / 5 * np.pi - np.pi / 2; d = Rg[:, 0] * np.sin(t) + Rg[:, 1] * np.cos(t); u = np.cross(d, Rg[:, 2]); K.block(gc + d * .136, np.stack([u, d, Rg[:, 2]], 1), (.136 * np.pi / 10 - .006, .036, .080), 'tail4', False, tap=.26, hue=SAF if k == 2 else ('#d0637a', '#f7b184'))
 for q in (-1, 1):
     for j in range(2): K.block(gc + Rg[:, 0] * q * .136 - Rg[:, 1] * (.060 + .118 * j), Rg, (.036, .053, .076), 'tail4', False, hue=('#b0567c', '#f0a07c'))
-pane(gc - Rg[:, 1] * .070 + Rg[:, 2] * .012, Rg, .100, .172, 'tail4', False, n=12, dim=0.)
+pane(gc - Rg[:, 1] * .070 + Rg[:, 2] * .012, Rg, .100, .172, 'tail4', False, n=12, dim=3.)
 K.pal('fire', ['#1fb8ae', '#8ff8e8', '#f2fff8'], glow=(.9, 1.4), rough=.5); K.ball(CL + V(0, .0, -.86), .085, 'fire', 'ring2', mirror=False, sq=(1, 1, 1.25))
 for i in range(5): t = i / 5 * 6.283 + .4; k = (.075, .055, .085, .050, .066)[i]; c = CL + V(np.sin(t) * .52, np.cos(t) * .52, -.16 - .10 * (i % 2)); B(f'orb{i}', 'tail4', c); K.block(c, rot(40 * i, 70 * i, 25 * i), (k, k * .74, k * .86), f'orb{i}', False, hue=('#b0567c', '#ffbe72') if i % 2 else ('#c8643e', '#ffd08a'))      # stones it has already pulled out of the ground circle the tower
 # ================================================================ battlements for a brow, plates on the skull, small hanging towers on the cheeks
@@ -260,7 +261,7 @@ for i, s0 in enumerate(GT):
         for j in range(kk):
             if me and j % 2: continue
             a = (j + .5 * (l % 2 if l < ny else 0)) / kk * 6.283; d = V(np.sin(a), 0, np.cos(a)); y - S > 0 and (me or cr or not lost(f, l / ny)) and K.block(c + d * (rr - .03) + V(0, y - S, 0), np.stack([np.cross(UP, d), UP, d], 1), V(rr * np.tan(np.pi / kk) * .93 * sq, (top / ny / 2 - .008) * sq if l < ny else .036 if cr else .062, .036), f'veil{i}', False, paint=ghost, fade=fd, jit=0., bulge=0., ch=.15, chip=0.)
-    for q in (-.62, .62): d = V(np.sin(th0 + q), 0, np.cos(th0 + q)); pane(c + d * (r * 1.02) + UP * (top * .80 - S), np.stack([np.cross(UP, d), UP, d], 1), .034, .075, f'veil{i}', False)
+    for q in (-.62, .62): d = V(np.sin(th0 + q), 0, np.cos(th0 + q)); pane(c + d * (r * 1.02) + UP * (top * .80 - S), np.stack([np.cross(UP, d), UP, d], 1), .034, .075, f'veil{i}', False, dim=2.)
     if i < len(GT) - 1:
         s1 = GT[i + 1]; n = int(round((s1 - s0 - 2 * r) / .200))
         for k in range(n):

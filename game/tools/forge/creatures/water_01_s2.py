@@ -18,7 +18,9 @@ exec(use('import sys', 'def iris'))
 EYE_AT = (.05, .01, .70)
 exec(use('def iris', 'EYE_AT', ('ix, iy, ir = .06, .02, .60', 'ix, iy, ir = EYE_AT'), ('pw = .232 * ir * np.clip(1 - (dy / (ir * .74)) ** 2, 0, 1) ** .62', 'pw = .34 * ir * np.clip(1 - (dy / (ir * .66)) ** 2, 0, 1) ** .55'), ('(np.abs(dy) < ir * .74)', '(np.abs(dy) < ir * .66)'), ('pupil=(.235, .74)', 'pupil=(.34, .66)')))
 hero.eye_paint = iris
-K = Plesio('water_01_s2'); K.lift = .35; b = K.b; B = b.bone
+class Teen(Plesio):
+    def _skin(s, P, N): s.fm = dict(on=np.zeros(len(P))); return super()._skin(P, N)      # no armour plates yet
+K = Teen('water_01_s2'); K.lift = .35; b = K.b; B = b.bone
 # ================= the spine line, tail to nape: z, y, half width, half height
 ST = np.array([(-1.46, .660, .026, .036), (-1.20, .545, .056, .070), (-.92, .470, .108, .104), (-.60, .450, .186, .155), (-.20, .460, .246, .200), (.16, .490, .226, .192), (.44, .575, .158, .162), (.72, .715, .112, .122), (1.04, .905, .094, .104), (1.38, 1.095, .086, .096), (1.72, 1.270, .082, .090), (2.06, 1.430, .081, .088), (2.38, 1.585, .083, .090), (2.64, 1.710, .088, .094)])
 exec(use('M_ = 3000', 'at = ')); at = lambda z=None, y=None: int(np.argmin(np.abs(C[:, 2] - (z if z is not None else .62))))

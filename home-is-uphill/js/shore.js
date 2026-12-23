@@ -31,7 +31,7 @@ export class Drops {
 }
 
 // ---------- the boats at the pier, cut loose from the rest of the harbour
-const BOATS = [[-453, 849, 1.55, 4.8], [-464, 843.4, 1.7, 4.3]];
+const BOATS = [[-454, 849, 1.55, 4.8], [-465, 843.4, 1.7, 4.3]]; // the same places as in village.js (pier x - 13 and x - 24)
 class Boat {
   constructor(src, scene, [x, z, yaw, L], post) {
     this.x = x; this.z = z; this.yaw = yaw; this.L = L; const g = src.geometry, P = g.attributes.position, idx = g.index.array, c = Math.cos(yaw), s = Math.sin(yaw), map = new Map(), out = [], keep = [], at = k => { const X = P.getX(k) - x, Z = P.getZ(k) - z, y = P.getY(k); return Math.abs(X * c - Z * s) < L * .21 && Math.abs(X * s + Z * c) < L * .53 && y > -.4 && y < 1.4; };
@@ -79,7 +79,7 @@ export class Shore {
   constructor(C) {
     const g = this.g = C.g, L = this.L = g.world.land, sea = this.sea = C.sea, lv = this.lv = g.world.q.level, scene = g.scene; this.C = C; this.t = 0; this.r = rng(9); this.deep = 0; this.soak = 0; this.m = [0, 0, 0, 0]; this.drops = new Drops(scene, [44, 90, 180, 300][lv]); this.group = new T.Group(); scene.add(this.group); this.solid = []; this.hits = []; this.near = []; this.last = V(1e9, 0, 0);
     // boats
-    const H = g.village.groups.find(o => o.name === 'harbour') || g.village.groups[0], src = H && H.group.children.find(o => o.isMesh && !o.isInstancedMesh && o.material === g.village.mat.plank), P = g.village.pier; this.boats = src ? BOATS.map((b, i) => new Boat(src, scene, b, V(i ? -465.9 : -450.9, 1.36, P.z + (i ? -1.12 : 1.12)))).filter(b => b.ok) : [];
+    const H = g.village.groups.find(o => o.name === 'harbour') || g.village.groups[0], src = H && H.group.children.find(o => o.isMesh && !o.isInstancedMesh && o.material === g.village.mat.plank), P = g.village.pier; this.boats = src ? BOATS.map((b, i) => new Boat(src, scene, b, V(i ? -460.9 : -450.9, 1.36, P.z + (i ? -1.12 : 1.12)))).filter(b => b.ok) : [];
     for (let x = -440.9; x > P.x0; x -= 5) for (const s of [-1, 1]) if (L.at(x, P.z + s * 1.12) < -.3) this.hit(x, P.z + s * 1.12, .22, .3);
     this.coast(); this.wade(); const grow = () => { try { this.dress(); } catch (e) { console.warn('shore', e); } }; setTimeout(grow, 0);
   }

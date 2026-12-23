@@ -1,4 +1,4 @@
-# The mythical beings: Aeonyx, Kairoth, Vastaryn
+# The mythical beings: Aeonyx, Kairoth, Vastaryn, Twelvane
 
 This page is binding for everyone, in every session. It wins over every older text about Aeonyx and about how the rings began (ARCHITECTURE.md, DESIGN.md, STORY.md, data/world.json).
 
@@ -6,38 +6,46 @@ This page is binding for everyone, in every session. It wins over every older te
 
 > "look like. I want this being to be like absolutely insane. Like it doesn't have to go off of any type of like creation or anything like that. Like think about like in the anime like Pokemon, you've got Arceus, you've got Necrozma, you've got like these really insane looking Pokemon that are like these like basically gods, you know, of the world, like Dialga, Palkia, stuff like that. You know, all of their backstories are insane. Like you learn so much about them, but like not enough where they're still like mystical and stuff like that to you. Like I want something like that for the creator of all of, or not the creator, but he is going to be the most powerful of all the rings, and basically the creator of the rings themselves was the last ring bearer's father, and that ring only he would be able to wield, and it's like the most powerful of all the rings, and it controls all of the other rings in the entire world. It is the strongest of them all, so it's got to be super hard to beat, but also, like, I want this guy to look insane, like, absolutely mythical and stuff like that. Maybe have a couple different mythical beings, but that one being the main storyline, and then let's have, like, 2 other mythical beings as well that are, like, also in the game, maybe that control, like, time and space, or they control, like, something, like, of nature, like a couple different mythical Pokemon that all control a piece of nature. Like, you already have fire and water and grass and stuff like that, but do you have time, space? Do you have, like, I don't know, maybe some other ideas you can have for some mythical Pokemon that control, like, maybe outer space or something like that. I don't know. Also, please relay this to all the other agents, like, sessions inside this whole branch."
 
+And a little later the same evening, after the first version of this page (again by voice, the first words cut off). **This is the newest word and wins:**
+
+> "don't want it to be a design of just some stars in the background and like being a giant. I want it to actually look like a creature. I just want it to be like really like an absolute mythical creature, you know. Look at the designs of Pokemon and like the creator, like Pokemon of them, and also look at the creator. Wherever he is, look at him. Look at different like things like that. I want to create something that just looks insane or mythical. I also like that feather Pokemon person as being a mythical Pokemon. I just don't know how you would have him be one. But I would like to keep that one. That design is cool as a legendary or something like that."
+
 What follows from it, without discussion:
-1. Aeonyx is NOT an animal and not a mixture of animals. No deer, lion, heron, dragon. A god, seen once and never forgotten.
-2. He did not create the rings. **A man did: the father of the last Ringbearer. The last Ringbearer is you.** Aeonyx is the strongest ring of all; **he commands every other ring in the world**; only his maker could ever wear him.
-3. Super hard to beat.
-4. Two more mythical beings outside the twelve classes: **time** and **space**. They are not the main story.
-5. Each of them has an insane backstory: you learn a lot, and never enough.
+1. **All of them are CREATURES.** A real body you could touch: head, neck, trunk, limbs, hide, horn, a face with eyes that look at you. No outline filled with stars, no giant of planets, no floating parts without a body. The first ideas of this page (a hole in the world, a giant whose joints are worlds) are dropped.
+2. Aeonyx is not simply an animal made bigger. He is a mythical creature of his own kind, like nothing else in the game.
+3. He did not create the rings. **A man did: the father of the last Ringbearer. The last Ringbearer is you.** Aeonyx is the strongest ring of all; **he commands every other ring in the world**; only his maker could ever wear him.
+4. Super hard to beat.
+5. More mythical beings outside the twelve classes: **time** (Kairoth) and **space** (Vastaryn), and **the feather being stays exactly as the person saw it** and becomes the fourth: **Twelvane**, who keeps the balance of all twelve powers. They are not the main story.
+6. Each of them has an insane backstory: you learn a lot, and never enough.
 
-## How a god looks (for all three)
+## How a mythical creature looks (for all of them)
 
-- **One impossible thing**, understood in half a second and possible in no animal. If you need a second sentence to explain it, it is not finished.
-- **The outline alone** must be enough: black on white, 60 pixels high, a child draws it from memory.
-- **Few colours, much calm.** One dark, one light, one light source. No bouquet of details. Size and stillness frighten more than teeth.
-- **Parts that are not joined** and still belong together. Nothing stands on feet. Nothing hurries.
-- **Hardly a face**, but someone is at home: when it looks at YOU, you feel it.
+Study first, then draw. Look at pictures of the great legendary and mythical designs (Arceus, Giratina, Dialga, Palkia, Necrozma and its bright form, Rayquaza, Xerneas, Yveltal, Lunala, Zygarde, Eternatus; the legendary Pals) and write down for each in one line WHY it works. Never copy a shape, a name, a colour scheme or a sign. What they have in common:
+
+- **One strong body, readable at once.** You can say what is head, neck, limb, back. It stands or hovers in a pose only it has.
+- **One giant sign that belongs to its body** (a wheel, a fan, a crest, a wing of light) and tells its power without words. It grows out of the body; it is not held, not worn and does not merely float behind it.
+- **Large calm areas against a few sharp ones.** Smooth hide or plates, then ONE place full of edges and light.
+- **Three colours**: one that covers most, one dark, one that glows.
+- **A head you never forget**: crest, horn and brow make one line. Small, stern, clear eyes. No human face, no lips, no smile.
+- **Proportions no animal has**: very long legs, or none; a neck like a tower; a breast twice as deep as the hips.
+- **The outline alone** must be enough: black on white, 60 pixels high.
 - **The world reacts**: light, sound, weather, grass and your own creatures behave differently while it is there.
-- Still in force: not metal, not a robot, no jewellery, no human face or hands, not demonic, no symbol of a real religion, no wheel with three or four bent arms, no crossed zigzags.
-- Learn from the principle of the great legendary designs (outline, one idea, calm), never copy a shape, a name or a colour scheme.
+- Still in force: not metal, not a robot, no jewellery, no human hands, not demonic, no symbol of a real religion, no wheel with three or four bent arms, no crossed zigzags. Stars or night sky only as a small accent, never as the body.
 
 ## AEONYX, the First Ring
 
-**The impossible thing: his body is a hole in the world, in the shape of a being, and behind him stand all the rings there are.**
+**The sign: his own horns are the First Ring.** Two immense horns grow from his brow, sweep back and up over his shoulders and close behind him into one perfect circle, taller than the rest of him. In that circle hang **the 168 rings of the world**, small and shining, twelve groups in the colours of the classes, and they move when he moves his head. That is how he commands them. Nobody has to explain it.
 
-- **Body.** Inside his outline there is no skin. You look through him into the night before the first day: deep, with depth of its own, stars at different distances that move against each other when you walk round him. The edge is a thin line of white-gold light.
-- **Shell.** Pale plates, smooth like the inside of a sea shell or an old moon, float a hand's breadth away from that night. Closed they make a perfect, seamless egg of light and dark. Open they are shoulder, crest, mantle, long blade-like limbs that end in points and never touch the ground.
-- **The halo.** Behind him turns a ring as tall as a tower, and it is made of **168 rings: one for every creature in the game**, twelve groups of fourteen in the colours of the classes, real rings, each its own. A white-and-starlight god in front of a slow rainbow of rings: that is the picture on the box.
-- **Face.** A long, smooth, closed mask without a mouth. Two eyes that are rings of light with nothing inside. Only when he recognises you does a point of light appear in them.
-- **Phases.** *The Circle*: the arena you walk on IS his halo, lying flat; in its middle rests the closed egg. *The Twelve*: the egg opens, the halo rises behind him, one class after another lights up; it gives him its power and its weakness. *The Whole*: the shell flies off, only night and light are left, the halo widens to the horizon, the sky turns inside out and the arena hangs among the stars.
-- **In the fight he commands the rings.** He calls a ring out of the halo, and the spirit of that creature strikes for him. And he reaches for YOUR three rings: your own creature stops, turns its head to him, its eyes become rings of light; you must call it back in time (one clear button, faster with high trust). Creatures that trust you completely resist. That is why trust mattered in the whole game.
-- Only legendary rings in their risen stage break the shell. He is the hardest thing in the game, fair, readable, and never cheap. His ring stays out of battles between players.
+- **Body.** A real, enormous creature. Four long limbs like pillars that narrow to blades, a deep breast, narrow hips, a neck like a tower, a long tail that lies on the ground in a curve. Hide deep and dark (ink blue to black violet, warm, living, with fine folds), over it a few large pale plates of horn, smooth as old ivory, on brow, breast, shoulders, back of the limbs. Between plates and hide a warm glow like embers seen through closed fingers.
+- **Head.** Long, narrow, closed, with a brow plate that runs without a break into the horns. Two eyes like rings of light, narrow, calm, very old. When he recognises you, a point of light appears in them.
+- **Back.** Six long blades of horn lie folded along the spine. In the last phase they open like wings.
+- **Phases.** *The Circle*: he lies curled in the middle of his own horns, asleep, a hill of ivory and dark, and the arena floor is the circle of the 168 rings. *The Twelve*: he rises (this must take your breath away), the 168 rings lift from the floor and hang in his horns, one class after another lights up; he takes on its power and its weakness, and the glow under his plates takes its colour. *The Whole*: the plates break open, the six blades spread, the light that was inside comes out: from dark with a little glow he becomes bright with a little dark, larger, faster, terrible and beautiful. The same creature, turned inside out.
+- **In the fight he commands the rings.** He calls a ring out of his horns, and the spirit of that creature strikes for him. And he reaches for YOUR three rings: your own creature stops, turns its head to him, its eyes become rings of light; you must call it back in time (one clear button, faster with high trust). Creatures that trust you completely resist. That is why trust mattered in the whole game.
+- Only legendary rings in their risen stage break the plates. He is the hardest thing in the game, fair, readable, and never cheap. His ring stays out of battles between players.
+- **The great stone ring over the Halo** is a horn he once shed. Nobody in the game says so; people have twelve wrong ideas about it. Whoever looks closely sees that it was grown and not built: growth lines, a grain, no joints. The broken piece at Cinderhorn became the Ring Forge.
 
 **What the world knows** (contradictions wanted): he is older than the word for ring; he was not made, he was *asked*; there is a night missing in every chronicle, the same night everywhere; nobody has drawn his back; a bell without a clapper rings when his name is spoken.
-**What nobody ever learns**: what he was before the ring, whom he is waiting for beside you, and what lies behind the night inside him.
+**What nobody ever learns**: what he was before the ring, whom he is waiting for beside you, and who shed the second horn, which nobody has ever found.
 
 ## The Ringmaker, your father (the official backstory)
 
@@ -47,35 +55,47 @@ What follows from it, without discussion:
 4. Then he had a child, late, and **he took the ring off, because he wanted to grow old with you.**
 5. That was the night of the war. The masters all wanted the ring without a hand. In one night all of them died. He carried the First Ring into the Halo and closed the twelve gates behind himself. Vastaryn folded the way to your cradle so that nobody could find it. Nobody knows what became of him.
 6. Since then no hand asks the rings for anything. They slowly forget that they ever belonged to somebody: that is why the creatures become more hostile year by year.
-7. **You are his child.** Nobody tells you. It shows, quietly: rings warm up in your hand; an old smith says that you hold the hammer like somebody she knew; the strap of the old ring bag was knotted by a left-handed man, and you are left-handed; every guardian looks at your hands first. Inside the First Ring something small is scratched that no light reaches. When he opens his eyes and the point of light appears, you can read it. It is your name.
+7. **You are his child.** Nobody tells you. It shows, quietly: rings warm up in your hand; an old smith says that you hold the hammer like somebody she knew; you wear your ring on the right hand, which everybody calls the wrong one; the strap of the old ring bag was knotted with one hand, the left, because the right arm was holding something (you); every guardian looks at your right hand first. Inside the First Ring something small is scratched that no light reaches. When he opens his eyes and the point of light appears, you can read it. It is your name.
 8. The end: you could command every ring in the world. You ask instead. The creatures are at peace, unless somebody provokes them.
 
 Emmet is no longer "the last Ringbearer" but the man who carried the bag before you. Whoever has a line that calls the rings a gift of Aeonyx, or says that he cut people out of himself, turns it into one of the wrong theories people tell each other.
 
 ## KAIROTH, the Hour That Waits (time)
 
-**The impossible thing: he is here three times at once.** One endless band of body, without beginning or end, turns once over itself. On it the same being appears as what it was (small, clear, soft), what it is, and what it will be (vast, cracked, overgrown), and all three look at you at the same moment.
-- Matter: living amber with deep teal shadow. In the amber moments are caught that never finish: a drop just before it falls, a leaf, a bird with open wings, a snowflake, a spark. They move a tiny bit when nobody is near.
-- His shadow does not lie where the sun puts it. It turns round him like the hand of a clock, and where it passes, grass grows, flowers and withers.
-- In the fight: he takes back the last three seconds; the ghosts of your own earlier attacks come at you again; the world stands still for everyone but one of you; a wound that you will get later already glows on the ground (that is his fair warning).
+**A creature that is young and ancient at the same moment.** One real body, large, proud, with head, limbs and tail. Time runs through it: seen from one side it is young, smooth, bright, with short horns and clear eyes; from the other it is ancient, cracked, overgrown, with a horn as long as a tree and an eye like deep amber. Or it runs from tail to head. Whichever is stronger as a picture: the artists try both and a third way of their own.
+- Colours: living amber and deep teal, a pale third. In the amber parts single moments are caught that never finish (a drop, a leaf, a spark): few, small, a secret for those who come close.
+- The sign grows out of its body: a crest, a fan or a tail that throws the shadow of a clock hand, and that shadow turns, wherever the sun may be. No clockwork, no gears, no hourglass.
+- Where it steps, grass grows, flowers and withers.
+- In the fight: it takes back the last three seconds; the ghosts of your own earlier attacks come at you again; the world stands still for everyone but one of you; a wound that you will get later already glows on the ground (that is its fair warning).
 - Place: a storm wave that has been about to break for a thousand years, with gulls hanging in the air and drops you can walk between.
-- He lets nobody win him who hurries.
+- It lets nobody win it who hurries.
 
-## VASTARYN, the Space Between (space and the stars)
+## VASTARYN, the Far and the Near (space)
 
-**The impossible thing: a giant whose joints are little worlds, and between them there is nothing but starlight.** Shoulders, elbows, hips, crown are planets with their own clouds, seas, rings, night sides with tiny lights. No limb connects them, only slow streams of star dust and gravity. The head is a dark moon; its lit crescent wanders over it, and that is its expression.
-- Colours: blue-black and violet; every world has its own colour, one has a ring, one is still glowing, one is broken in two.
-- Distance is wrong near it: the far worlds of its body look nearer than they are, and a step towards it can put you behind it. Through the largest gap in its chest you see another place in the world, as it is right now.
-- In the fight: up becomes down for a while; it folds the arena so that you are suddenly beside it; its worlds leave their paths and come at you one by one; at last a small dark point pulls everything in, and you stand on the outside of the ring.
-- Place: above the highest floating island stones lead upwards until the sky is black at noon. There the stars are near enough to be counted, and one of them moves.
+**A creature for whom there is no distance.** A real, immense body, with head, breast, wings or fins, tail, hide like dark violet velvet, a few huge smooth shapes. Its sign: **two great round openings in the air that belong to it like wings**; its neck, a wing or the tail goes into the one and comes out of the other, somewhere else. Everybody understands at once: this creature is in two places. (The openings have a rim that grows out of its body; through them you see another place of the world, not stars.) The artists try this, and two other ways to make space visible in a BODY.
+- Small moons may circle its horns, three at most. They are its toys, not its limbs.
+- Distance is wrong near it: it looks the same size however far you walk. A step towards it can put you behind it.
+- In the fight: up becomes down for a while; it folds the arena so that you are suddenly beside it; its claw strikes out of an opening behind you (the rim shows a second before); at last a dark point pulls everything in.
+- Place: above the highest floating island stones lead upwards until the sky is black at noon.
 - It never attacks first. It measures you.
+
+## TWELVANE, the Keeper of the Twelve (nature, the balance of all powers)
+
+**The person has seen this one and wants to keep it.** The design is finished in its idea: dusk-blue feathered body, the open ring in the breast with its burning rim, twelve great feathers, each of the matter of one class, the tall pale horns, the ring at the end of the tail. **Nothing of that is redesigned.** Only craft: edges, feet, neck, clean feathers, eyes, how it stands.
+- What it is: when the world was young, every power sent it one feather as a promise that none of them would ever be the strongest. As long as it carries all twelve, fire does not burn the sea dry and winter ends. It is the only creature that has all twelve powers, and it uses none of them to win.
+- What people know: harvests are good where it has slept; on the day after the war it was seen, and it was walking on foot.
+- What nobody ever learns: on its back is a place for a thirteenth feather. It is empty, and it is not a wound.
+- Why it matters: it was the first who let the Ringmaker see its shape. Through it he learned the others.
+- In the fight: twelve feathers, twelve short trials, one of each class, in an order that you choose by which feather you strike. It never wants to destroy you, it wants to know whether you can carry balance. If you win with creatures of one class only, it bows and leaves; win with different ones.
+- Place: no fixed place. It walks from land to land with the seasons; where it was yesterday, everything is in bloom.
+- Id `myth_nature`. Model and script are the former files of Aeonyx.
 
 ## Rules for data and play
 
-- Ids: `aeonyx` (stays), `myth_time` (Kairoth), `myth_space` (Vastaryn). No class: `allClasses: true`, `mythic: true`, `legendary: true`, `multiplayer: false` for all three. They count beside the 168, not among them. Tier: Kairoth and Vastaryn 14, Aeonyx 15.
-- Both are optional, found through clues in the world (pages, songs, a clock that is right once a year, a map with one place too many), never through a marker. Beating them is possible only late; their rings are the rarest prize beside the First Ring.
+- Ids: `aeonyx` (stays), `myth_time` (Kairoth), `myth_space` (Vastaryn), `myth_nature` (Twelvane). No class: `allClasses: true`, `mythic: true`, `legendary: true`, `multiplayer: false` for all four. They count beside the 168, not among them. Tier: Kairoth, Vastaryn and Twelvane 14, Aeonyx 15.
+- All but Aeonyx are optional, found through clues in the world (pages, songs, a clock that is right once a year, a map with one place too many), never through a marker. Beating them is possible only late; their rings are the rarest prize beside the First Ring.
 - Two forms each: as you meet them, and risen. Aeonyx has his three phases.
-- Size: Vastaryn and Aeonyx in his last phase are the largest beings in the game, clearly above 26 m. Kairoth is as tall as a house and 40 m long along the band.
+- Size: Vastaryn and Aeonyx are the largest creatures in the game, clearly above 26 m (Aeonyx about 30 m to the brow, 45 m to the top of his horns). Kairoth about 18 m, Twelvane 14 m.
 - Each has its own music, own sky, own entrance scene, own ring design, own page in the book that stays half empty on purpose.
 
 ## Who does what
@@ -83,12 +103,13 @@ Emmet is no longer "the last Ringbearer" but the man who carried the bag before 
 | Part | Owner |
 |---|---|
 | Aeonyx: form, three phases | Aeonyx artist (main session) |
+| Twelvane: craft only, second form | light artist (main session) |
 | Kairoth: form, two stages | session creatures-b |
 | Vastaryn: form, two stages | session creatures-a |
-| Night inside the body, halo of 168 rings, moving moments in amber, star dust | effects (main), with the artists |
-| Fights of all three | combat (main) |
-| The three rings, the scratched name | rings designer (main) |
-| The breaking wave, the stair to the stars, the Halo as his halo | session map |
+| Circle of 168 rings in the horns, moving moments in amber, openings in the air | effects (main), with the artists |
+| Fights | combat (main) |
+| The rings, the scratched name | rings designer (main) |
+| The breaking wave, the stair to the stars, the Halo | session map |
 | Backstory, clues, opening, ending, pages, wrong theories | story (main) |
 | Dex, balance, growth, book pages | growth, training, ui (main) |
 | Review of every design | main session |

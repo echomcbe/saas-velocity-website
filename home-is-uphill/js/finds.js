@@ -35,4 +35,4 @@ export class Finds {
   pick(i) { this.got.add(i); this.last = null; return this.list[i]; }
   show(on) { for (const k of KINDS) this.mesh[k].visible = on; this.dots.visible = on; }
 }
-export const label = (k, n, all) => '+' + n + ' ' + ITEMS[k].name.toLowerCase() + ', ' + all + ' in your bag';
+export const label = (k, n, all) => '+' + n + ' ' + (n === 1 ? ITEMS[k].one : ITEMS[k].many) + ', ' + all + ' in your bag';

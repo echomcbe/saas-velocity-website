@@ -397,4 +397,4 @@ THR0 = THR + tx * .05
 K._skin = skin; K.shade = (.44, .40, .74)
 from wonder import wonder
 wonder(K, colors=['#241f74', '#ff9fc4', '#fff0c4'], ends=[lambda A, N, q, P: (smooth(-.95, -1.32, A[:, 2]) * smooth(.9, 1.2, A[:, 1]), '#ffffff', 0.)], into='bubbles', power=tuple(float(q) for q in THR0), reach=.22, flow=['dream'], trace='stars')
-if __name__ == '__main__': K.save(tris=45000)
+if __name__ == '__main__': from fairykit import follow; follow(K); K.save(tris=45000)

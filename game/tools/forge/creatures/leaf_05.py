@@ -177,8 +177,8 @@ for (bone, mir), L in BR.items(): o = np.cumsum([0] + [4] * len(L)); mesh(np.vst
 # ------------------------------------------------------------------ paint
 hq = lambda q: np.c_[np.abs(q[:, 0]), q[:, 1:]] * H
 def m_face(A, N, q, P): a = hq(q); d = np.linalg.norm((a - V(0, -.09, .16)) / V(.24, .16, .16), axis=1); return smooth(1.15, .55, d) * .8, '#e8446a', 0.
-def m_clyp(A, N, q, P): a = hq(q); d = np.linalg.norm((a - V(0, -.215, .19)) / V(.125, .050, .09), axis=1); return smooth(1.08, .92, d), mix(X('#4a0a3c'), X('#b0245a'), smooth(.0, .9, N[:, 1] + .4)), 0.
-def m_eye(A, N, q, P): e_ = K.dec[0]; return smooth(1.75, 1.05, np.linalg.norm((A - e_['o']) / (e_['z'] * V(1.05, .85, 1.3)), axis=1)) * .85, '#3a0a3c', 0.
+def m_clyp(A, N, q, P): a = hq(q); d = np.linalg.norm((a - V(0, -.190, .19)) / V(.112, .085, .10), axis=1); r = .5 + .5 * np.cos(a[:, 0] * 2 * pi / .032); return smooth(1.12, .80, d) * .70, mix(X('#86164c'), X('#d23c64'), smooth(.0, 1.1, N[:, 1] + .5) * (.45 + .55 * r)), 0.   # the shield over the jaws: fine ridges, no lip
+def m_eye(A, N, q, P): e_ = K.dec[0]; return smooth(1.75, 1.05, np.linalg.norm((A - e_['o']) / (e_['z'] * V(1.05, .85, 1.3)), axis=1)) * .55, '#5e0f40', 0.
 def m_groove(A, N, q, P): a = hq(q); return smooth(.006, .0015, a[:, 0]) * (a[:, 1] > -.16) * (a[:, 2] > .02) * .7, '#3a0a3c', 0.
 def gz(P): return np.arctan2((P - GC)[:, 2], np.linalg.norm((P - GC)[:, :2], axis=1))   # along the abdomen
 def rG(P): r = (P - GC) / GR; return r / np.maximum(1e-6, np.linalg.norm(r, axis=1))[:, None]

@@ -47,6 +47,7 @@ export class World {
     const kr = Y.SPOTS.find((s) => s.id === 'kingsroad') || Y.SITES[0], ps = g.data?.places?.start, st = ps?.length === 3 ? { x: ps[0], y: ps[1], z: ps[2] } : { x: kr.x, y: this.heightAt(kr.x, kr.z), z: kr.z }; // where the story begins
     this.start = new THREE.Vector3(st.x, this.groundAt(st.x, st.y + 0.5, st.z), st.z); this.region = this.regionAt(st.x, st.z); Object.assign(this.wx, WEATHER[this.weather]); G.uCam.value.copy(this.start); this.settle(); mark('sky');
     for (const [key, cls, path] of [['places', 'Places', './places/places.js'], ['flora', 'Flora', './flora.js']]) { try { const m = await import(path); this[key] = new m[cls](g, this); await this[key].init(); } catch (e) { if (/Failed to fetch|404|error loading/i.test(String(e))) console.info('world: no ' + key + ' yet'); else { this[key] = null; g.bus.emit('error', e); console.error('world ' + key, e); } } mark(key); }
+    { const draw = this.post.render.bind(this.post); this.post.render = (s, cam) => { this.before(cam); draw(s, cam); }; this.hooked = true; } // from the very first picture on: the first frame may be drawn before the first update
     // build the shaders now, in parallel where the browser can, so the first picture does not stutter
     r.setRenderTarget(this.post.scene); try { await Promise.race([r.compileAsync(g.scene, g.camera), new Promise((f) => setTimeout(f, 3500))]); } catch (e) { /* they compile on first use then */ } r.setRenderTarget(null); mark('shaders'); await nextFrame();
   }
@@ -181,7 +182,6 @@ export class World {
     if (p) { const wl = this.waterAt(p.x, p.z), wet = wl > p.y - 0.2 && wl < p.y + 2.2, sp = Math.hypot(g.player.vel?.x || 0, g.player.vel?.z || 0); G.uPlayer.value.set(p.x, wet ? wl : -999, p.z, wet ? clamp(0.25 + sp * 0.2) : 0); }
     this.vapour.update(dt, c.position); this.fall.update(dt, this.wx, this.wind, LOOK[this.region?.id || 'empire'].motes, 1 - this.air.cave, g.settings.v.reducedMotion); if (this.pm && g.time > this.envAt && Math.abs(this.hour - this.envHour) > 0.12) this.makeEnv(); for (const k of ['places', 'flora']) this[k]?.update(dt);
     this.post.adapt(g.dt, g.quality.minDpr);
-    if (!this.hooked) { this.hooked = true; const draw = this.post.render.bind(this.post); this.post.render = (s, cam) => { this.before(cam); draw(s, cam); }; }
   }
   /** Last things before a picture is drawn, when the camera has its final place. */
   before(cam) {

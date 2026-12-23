@@ -108,6 +108,7 @@ def heart(A, N, q, P): return smooth(-.02, .12, A[:, 2]) * smooth(1.52, 1.40, A[
 K.coat('#ffd06a', '#ffe6a0', '#ffac6c', 'slick', .05, marks=[shank, heart, gape, lit, lidline], tone=.10, gap=.2)
 # ---- the second note cracks: on tiptoe, beak wide open, one wing higher than the other, toes turned in
 K.shade = (1., .84, .78); K.lift = .0; K.pose = dict(spine=[-.06, .0, .0], chest=[-.05, .10, .0], neck=[.06, .02, .04], neck1=[-.04, -.02, .04], head=[-.02, -.04, .10], jaw=[.50, 0, 0], tail0=[.06, -.04, 0], waR=[.0, .10, .30], waL=[.0, -.10, -.62], wbL=[0, 0, -.20], baR=[.12, -.16, 0], bbR=[-.06, 0, 0], bcR=[-.06, 0, 0], baL=[-.46, .18, 0], bbL=[.40, 0, 0], bcL=[-.26, 0, 0], bdL=[.34, 0, 0]); K.alive = .05
+from fairykit import follow; follow(K)   # the down bends with the skin, so no bald seam opens at neck, wing or knee
 from wonder import wonder
 wonder(K, shed=[('hour', .6)], into='stars', flow=[('comb', .3)], trace='light', power='sun', reach=.32)
 from solid import solid; solid(K)   # the skin itself never dissolves

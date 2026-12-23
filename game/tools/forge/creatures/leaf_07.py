@@ -136,4 +136,5 @@ def turn(m0, n0, m1, n1): f = lambda m, n: (lambda m, n: np.stack([m, n, np.cros
 K.pose = dict(spine=[-.05, 0, 0], neck=[.0, .06, .0], head=[-.10, .06, .13], jaw=[.0, 0, 0], waR=[0, 0, .06], waL=[0, 0, -.04], wbL=[0, -.10, -.05], baR=[-.12, 0, 0], baL=[.10, 0, 0], root=[0, -.72, 0])
 from wonder import wonder
 wonder(K, flow=[('palm', .6), ('crest', .5)], trace='leaves', power=tuple(M(0, .04, .45)), reach=.26, colors=['#33206e', '#ff9d2e', '#fff1c9'])
+from solid import solid; solid(K)
 K.save(res=.0048, tris=46000)

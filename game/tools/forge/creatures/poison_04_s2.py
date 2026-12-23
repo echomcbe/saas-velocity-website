@@ -40,7 +40,7 @@ b.slab('head', h(0, .006, .15), h(0, -.040, Z - .060), .088 * H, .040 * H, V(0, 
 e('jaw', (0, -.145, .12), (.092, .050, .140), .055); c('jaw', (0, -.145, .18), (0, -.120, Z - .105), .048, .034, .04)
 EC, ER = V(.108, .034, .180), .104; e('head', tuple(EC), (ER, ER, ER), .028)
 b.cut('head', h(.0165, -.012, Z + .018), V(.0072, .0062, .014) * H, .004 * H, rot(0, 26, 20)); b.cut('head', h(.0270, -.017, Z + .010), V(.0085, .0030, .012) * H, .003 * H, rot(0, 50, -24)); b.cut('head', h(0, -.066, Z + .006), V(.0030, .026, .020) * H, .005 * H)
-K.mouth(-.108, .150, Z - .02, .0080, .125, 1., -.060)
+K.mouth(-.108, .150, Z - .02, .0080, .125, 1., -.060); MY0 = K.my; K.my = lambda P: MY0(np.c_[np.clip(P[:, 0], -.125 * H, .125 * H), P[:, 1:]]) - 2.2 * np.maximum(np.abs(P[:, 0]) - .125 * H, 0)
 EYES['ripple'] = [(-1.02, -.20), (-.76, .20), (-.34, .44), (.16, .54), (.62, .48), (1.02, .22), (.98, -.18), (.68, -.52), (.14, -.70), (-.42, -.66), (-.82, -.48)]
 K.look('ripple', at=(.156, .040, .272), look=(.46, .06, .88), size=.106, top='#4f9a06', low='#dcff52', tilt=6, slit=.5, tall=.5, iris=(-.06, -.10, .80), glow=.30, lid=0, lash='#071416', pupil='#06120e')
 _d = K.dec[-1]; _D = b.arrays(); _S = _d['shape']; _i = int(np.argmax(_S[:, 0])) + 1; ECW, ERW = h(*EC), ER * H
@@ -89,6 +89,9 @@ for t, L_, a0, m in ((.43, .13, 1.15, 8), (.33, .14, 1.05, 9), (.235, .15, 1.10,
 for y_, L_, w_, m in ((.36, .100, .0170, 6), (.285, .088, .0155, 6), (.215, .074, .0140, 5), (.150, .056, .0125, 5)):  # front legs: sleeves of fur down to the wrist, longest behind the elbow
     u = np.interp(y_, [.040, .130, .315, .47], [3, 2, 1, 0]); j = int(min(u, 2)); o = lerp(f_[j], f_[j + 1], u - j); bn = 'faR' if y_ > .315 else 'fbR'
     for k in range(m): a = TAU * (k + .5 * (y_ in (.285, .150))) / m + FN.uniform(-.15, .15); d0 = V(np.sin(a), 0, np.cos(a)); p, n = K.hit(o, d0, .3); bk_ = smooth(.2, -1., np.cos(a)); lk(p, n, V(.10 * d0[0], -1., .10 * d0[2] - .35 * bk_), L_ * (1 + .45 * bk_) * FN.uniform(.85, 1.15), w_, 'ink', bn, .10 + .10 * bk_, V(.20 * d0[0], -.9, .15 * d0[2] - .55 * bk_), .30, thick=.38)
+TB_ = unit(K.tail[1] - K.tail[0]); UB_ = V(1, 0, 0); WB_ = np.cross(TB_, UB_)
+for off, L_, m, w_ in ((-.070, .17, 7, .040), (-.015, .15, 8, .036), (.040, .12, 7, .032)):  # the coat runs out in a collar round the root of the tail
+    for k in range(m): a = PI * (k + .5 * (m == 8)) / (m - .5 if m == 8 else m - 1) - PI / 2; d0 = unit(UB_ * np.cos(a) + WB_ * np.sin(a)); p, n = K.hit(K.tail[0] + TB_ * off, d0, .3); lk(p, n, TB_ * .95 + d0 * .30, L_ * (1 + .12 * np.sin(k * 5.1)), w_, 'ink', 'hips' if off < 0 else 'tail0', .20, TB_ + d0 * .12, .12, thick=.40)
 # cheeks: a fan of locks that frames the face
 for r, (z0, k) in enumerate(((-.150, 1.20), (-.085, .98), (-.020, .70))):
     for i in range(7 - r):
@@ -150,7 +153,7 @@ def legfur():  # the forelegs: short fur that runs down to the toes
     P = np.vstack(S)
     for _ in range(14): f_0 = field(K.base, P); P = P - grads(K.base, P) * f_0[:, None] * .9
     N = grads(K.base, P); ok = (np.abs(field(K.base, P)) < .002) & (P[:, 0] > .09) & (P[:, 1] > .048) & (P[:, 1] < .33) & (N[:, 1] > -.8) & (P[:, 2] < f_[3][2] + .052) & (P[:, 2] > .10); P, N = P[ok], N[ok]; k = thin(P, np.full(len(P), .0245)); P, N = P[k], N[k]; L_ = .046 * g.uniform(.75, 1.25, len(P)) * lerp(.62, 1., smooth(.06, .16, P[:, 1]))
-    fw = smooth(.10, .05, P[:, 1])[:, None]; d = V(0, -1., -.10) * (1 - fw) + V(0, -.25, 1.) * fw + V(1, 0, 0) * (np.sign(P[:, 0] - .186) * .12)[:, None]; short(P, N, d, L_, L_ * .19, [((P[:, 1] >= .13), 'fbR', 'pelt'), ((P[:, 1] < .13), 'fcR', 'pelt')], .24)
+    fw = smooth(.10, .05, P[:, 1])[:, None]; d = V(0, -1., -.10) * (1 - fw) + V(0, -.25, 1.) * fw + V(1, 0, 0) * (np.sign(P[:, 0] - .186) * .12)[:, None]; short(P, N, d, L_, L_ * .19, [((P[:, 1] >= .172), 'fbR', 'pelt'), ((P[:, 1] < .13), 'fcR', 'pelt')], .24)
 def pelt():
     """Short fur as real blades: seeds spread evenly over the head, each lies along the skin and lets go at its point."""
     n = 5200 if not os.environ.get('LOOK') else 5200; i = np.arange(n) + .5; y = 1 - 2 * i / n; a = i * 2.399963; D = np.c_[np.sqrt(1 - y * y) * np.cos(a), y, np.sqrt(1 - y * y) * np.sin(a)]; S = []
@@ -158,13 +161,13 @@ def pelt():
     S.append(h(0, -.045, .325) + D[::3] * .10); P = np.vstack(S)
     for _ in range(14): f_ = field(K.base, P); P = P - grads(K.base, P) * f_[:, None] * .9
     P = P[np.abs(field(K.base, P)) < .002]; N = grads(K.base, P); q = K.hp(P); Q = np.c_[np.abs(q[:, 0]), q[:, 1:]]; A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; tip = np.linalg.norm(q - V(0, -.02, Z), axis=1)
-    ok = (P[:, 0] > .003) & (q[:, 2] > -.155) & (q[:, 1] < .22) & (q[:, 1] > -.21) & (tip > .036) & (nose(q) < .01) & (np.linalg.norm(Q - V(.024, -.026, Z + .01), axis=1) > .030) & ((np.linalg.norm(A - ECW, axis=1) > ERW * 1.10) | (unit3(A - ECW)[:, 2] < .25)) & (LTT.query(A, workers=-1)[0] > .020) & (np.abs(P[:, 1] - K.my(P)) > .013 * (q[:, 2] > .10) * (q[:, 2] < Z)) & (N[:, 1] > -.93) & ~((q[:, 1] > .115) & (Q[:, 0] < .085))
+    ok = (P[:, 0] > .003) & (q[:, 2] > -.155) & (q[:, 1] < .22) & (q[:, 1] > -.21) & (tip > .036) & (nose(q) < .01) & (np.linalg.norm(Q - V(.024, -.026, Z + .01), axis=1) > .030) & ((np.linalg.norm(A - ECW, axis=1) > ERW * 1.10) | (unit3(A - ECW)[:, 2] < .25)) & (LTT.query(A, workers=-1)[0] > .020) & (np.abs(P[:, 1] - MY0(P)) > .013 * (q[:, 2] > .10) * (q[:, 2] < Z)) & (N[:, 1] > -.93) & ~((q[:, 1] > .115) & (Q[:, 0] < .085))
     P, N, q, tip = P[ok], N[ok], q[ok], tip[ok]; g = np.random.default_rng(77); k = thin(P, lerp(.0068, .0215, smooth(.05, .24, tip))); P, N, q, tip = P[k], N[k], q[k], tip[k]
     R = unit3(P - h(0, -.02, Z)); d = R + V(0, -.42, -.10) * smooth(.05, -.12, q[:, 1])[:, None] + V(0, .30, 0) * smooth(.05, .14, q[:, 1])[:, None]; L_ = lerp(.017, .062, smooth(.04, .34, tip)) * g.uniform(.8, 1.25, len(P)); chin = smooth(-.12, -.17, q[:, 1]) * smooth(.12, .2, q[:, 2]); L_ = L_ * (1 + 1.1 * chin)
     jaw = (P[:, 1] < K.my(P)) & (q[:, 2] > .10); short(P, N, d, L_, L_ * g.uniform(.15, .20, len(P)), [(~jaw, 'head', 'pelt'), (jaw, 'jaw', 'pelt')])
     p = h(.13, -.10, .16) + g.uniform(-1, 1, (9000, 3)) * V(.10, .20, .20)
     for _ in range(14): f_0 = field(K.base, p); p = p - grads(K.base, p) * f_0[:, None] * .9
-    p = p[(np.abs(field(K.base, p)) < .002) & (p[:, 0] > .03)]; q = K.hp(p); a = arcs(q); ok = (a > g.uniform(.12, .85, len(p))) & (LTT.query(p, workers=-1)[0] > .022) & (np.abs(p[:, 1] - K.my(p)) > .012); p, q, a = p[ok], q[ok], a[ok]; k = thin(p, np.full(len(p), .0078)); p, q, a = p[k], q[k], a[k]; n_ = grads(K.base, p); R = unit3(p - h(0, -.02, Z)); d = R + V(0, -.30, -.10) + g.uniform(-.10, .10, (len(p), 3)); L_ = .044 * g.uniform(.7, 1.25, len(p)) * lerp(.65, 1., a); short(p + n_ * .006, n_, d, L_, L_ * .095, [(np.ones(len(p), bool), 'head', 'peltl')], .30, 3)
+    p = p[(np.abs(field(K.base, p)) < .002) & (p[:, 0] > .03)]; q = K.hp(p); a = arcs(q); ok = (a > g.uniform(.12, .85, len(p))) & (LTT.query(p, workers=-1)[0] > .022) & (np.abs(p[:, 1] - MY0(p)) > .012); p, q, a = p[ok], q[ok], a[ok]; k = thin(p, np.full(len(p), .0078)); p, q, a = p[k], q[k], a[k]; n_ = grads(K.base, p); R = unit3(p - h(0, -.02, Z)); d = R + V(0, -.30, -.10) + g.uniform(-.10, .10, (len(p), 3)); L_ = .044 * g.uniform(.7, 1.25, len(p)) * lerp(.65, 1., a); short(p + n_ * .006, n_, d, L_, L_ * .095, [(np.ones(len(p), bool), 'head', 'peltl')], .30, 3)
 LTT = cKDTree(np.vstack([catmull(LID[:17], 80), catmull(LID[17:], 80)])); pelt(); legfur()
 for k, (y_, z_) in enumerate(((-.052, -.050), (-.062, -.066), (-.074, -.052), (-.082, -.074), (-.066, -.092))):  # whiskers
     pp, n = K.hit(h(.02, y_, Z + z_), V(1, 0, .25), .3); dd = unit(V(1., .30 - .17 * k, .10 - .10 * k)); L_ = (.075, .092, .086, .064, .070)[k]; K.hard2([pp - n * .003, pp + dd * L_ * .35 + V(0, .004, 0), pp + dd * L_ * .72 - V(0, .002, .010), pp + dd * L_ - V(0, .016, .026)], [.0018, .0015, .0010, .0002], 'whisk', 'head', n=8, seg=4)
@@ -208,7 +211,7 @@ def skin1(P, N, sound=True):
     # short fur on the face: fine strokes that run back from the nose, in two lengths
     fu = q - V(0, -.030, Z - .02); fr_ = np.linalg.norm(fu, axis=1) + 1e-6; fu = fu / fr_[:, None]; s1 = noise3(np.c_[fu[:, 0] * 44, fu[:, 1] * 44, fu[:, 2] * 12 + fr_ * 17], 1., 3) - .5; s2 = noise3(np.c_[fu[:, 0] * 90, fu[:, 1] * 90, fu[:, 2] * 20 + fr_ * 26 + 7], 1., 2) - .5; fk = hd * smooth(.05, .12, fr_); c = c * (1 + (1.05 * s1 + .75 * s2) * fk)[:, None]; hm += (.0052 * s1 + .0028 * s2) * fk; ro = lerp(ro, .86, fk)
     a = nose(q); c = mix(c, X('#ff5fae'), a); hm = hm * (1 - a); np_ = noise3(P, 150., 2) - .5; hm = hm + .0016 * np_ * a; c = c * (1 + .35 * np_ * a)[:, None]; ro = lerp(ro, .50, a); er = smooth(ERW * 1.30, ERW * 1.02, np.linalg.norm(A - ECW, axis=1)) * hd * (1 - lm); c = mix(c, X('#2a1f58'), .85 * er * (1 - bz))
-    m = (q[:, 2] > .02) & (q[:, 2] < Z + .02) & (np.abs(P[:, 1] - K.my(P)) < .034 * H) & (np.linalg.norm((Q - V(.024, -.026, Z + .01)), axis=1) > .052)
+    m = (q[:, 2] > .02) & (q[:, 2] < Z + .02) & (np.abs(P[:, 1] - MY0(P)) < .034 * H) & (np.linalg.norm((Q - V(.024, -.026, Z + .01)), axis=1) > .052)
     if m.any(): d = -field(SOLID, P[m]); w = smooth(.0035, .0075, d); g = ramp(['#241236', '#1a0a22', '#0c0410'], np.clip(d / .05, 0, 1)); c[m] = mix(c[m], g, w); hm[m] *= 1 - w; ro[m] = lerp(ro[m], .4, w); em[m] *= (1 - w)[:, None]
     return c, hm, ro, em
 K._skin = skin1; LT = cKDTree(np.vstack([catmull(LID[:17], 80), catmull(LID[17:], 80)]))

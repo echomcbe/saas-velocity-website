@@ -44,7 +44,7 @@ for i, a in enumerate((-24, 2, 28)): d = unit(fd * np.cos(rad(a)) + fn * np.sin(
 K.lay()
 # ---- down: longer and full of light round the sun
 eb = K.ball; EO = eb['c'] + eb['d'] * eb['R']; hd = lambda P: np.linalg.norm(P - hc, axis=1) < .285; BM = h(0, -.012, .150)
-def keep(P, N): return ((np.hypot((P - EO) @ eb['u'] / 1.13, (P - EO) @ eb['v'] / .97) > eb['z']) | ((P - EO) @ eb['d'] < -.7 * eb['z'])) & (np.linalg.norm(P - BM, axis=1) > .046 * H) & (P[:, 1] > .150) & ~((P[:, 1] < .30) & (N[:, 1] < -.55)) & ~((np.abs(P[:, 1] - .690) < .010) & (np.linalg.norm(P[:, [0, 2]], axis=1) < .25)) & (np.linalg.norm(P - SC, axis=1) > SR * 1.02)
+def keep(P, N): return ((np.hypot((P - EO) @ eb['u'] / 1.13, (P - EO) @ eb['v'] / .97) > eb['z']) | ((P - EO) @ eb['d'] < -.7 * eb['z'])) & (np.linalg.norm(P - BM, axis=1) > .046 * H) & (P[:, 1] > .150) & ~((P[:, 1] < .30) & (N[:, 1] < -.55)) & (np.linalg.norm(P - SC, axis=1) > SR * 1.02)
 near = lambda P: np.minimum(np.linalg.norm(P - EO, axis=1) - eb['z'], np.linalg.norm(P - BM, axis=1) - .042 * H)
 wing = lambda P: (P[:, 0] > .27) & (P[:, 1] < .64); by = lambda P: np.linalg.norm(P - SC, axis=1) < SR * 1.75
 def flow(P, N):
@@ -59,6 +59,7 @@ def lit(A, N, q, P): d_ = np.linalg.norm(A - SC, axis=1); return .9 * np.exp(-((
 K.coat('#ffd76a', '#fff0b4', '#ffb45c', 'slick', .05, marks=[feet, gape, lit, lidline], tone=.10, gap=.2)
 # ---- it peeps: breast out, head back, beak wide open, stubs thrown back, one foot forgotten in the air
 K.shade = (1., .84, .74); K.lift = .0; K.pose = dict(spine=[-.10, .06, .0], chest=[-.10, .06, .0], neck=[-.02, .04, 0], head=[-.04, .06, .10], jaw=[.52, 0, 0], tail0=[.10, 0, 0], waR=[.10, -.25, .34], waL=[.10, .25, -.42], baL=[-.62, 0, 0], bbL=[.46, 0, 0], bcL=[-.20, 0, 0], bdL=[.52, 0, 0]); K.alive = .05
+from fairykit import follow; follow(K)   # the down bends with the skin, so no bald seam opens at neck, wing or knee
 from wonder import wonder
 wonder(K, shed=[('stub', .3)], into='light', trace='light', colors=['#6a48b8', '#ff9a5a', '#fff2b0'], power='sun', reach=.24)
 from solid import solid; solid(K)   # the skin itself never dissolves

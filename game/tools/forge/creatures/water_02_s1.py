@@ -30,7 +30,7 @@ zz = np.linspace(.735, -.98, 38)
 for z0, z1 in zip(zz[:-1], zz[1:]): b.slab(bone_at((z0 + z1) / 2), V(0, float(atz(z0, CY)), z0), V(0, float(atz(z1, CY)), z1), float(atz(z0, CW)), float(atz(z1, CW)), V(0, 1, 0), float((atz(z0, CH) + atz(z1, CH)) / (atz(z0, CW) + atz(z1, CW))), .05)
 b.ell('head', V(0, .900, .400), (.235, .160, .230), .12); b.ell('head', V(.170, .700, .390), (.130, .110, .150), .10); b.ell('body1', V(0, .640, .02), (.250, .200, .320), .12)      # melon, cheeks, a full tummy
 b.ell('body1', V(0, 1.105, -.03), (.055, .060, .150), .10)      # the seat of the fin
-exec(use('water_02', 'def paddle', "K.pair('pfa'")); K.pair('pfa', 'body0', V(.270, .640, .200)); K.pair('pfb', 'pfa', V(.440, .545, .150)); K.pair('fla', 'body4', V(.020, .748, -.960))
+exec(use('water_02', 'def paddle', "K.pair('pfa'", ('k0 if i < 4 else .014', 'k0 if i < 4 else max(.014, .070 - .011 * (i - 4))'))); K.pair('pfa', 'body0', V(.270, .640, .200)); K.pair('pfb', 'pfa', V(.440, .545, .150)); K.pair('fla', 'body4', V(.020, .748, -.960))
 paddle('pf', 'body0', [(.225, .665, .215), (.370, .585, .200), (.500, .520, .140), (.610, .470, .030)], [.085, .112, .100, .030], (.42, .80, .10), .34, ['pfa', 'pfb'])
 K.nz = .4; K.nos = []; K.mouth(-.150, .100, .47, .0045, .42, 6.); b.p.pop(); b.cap('jaw', V(0, .610, .47), V(0, .600, .28), .150, .160, .10)
 LK = unit(V(.74, .04, .67)); AT = K.drop(b.arrays(), V(.290, .800, .535)[None], LK)[0]; b.ell('head', AT - LK * .086, np.array([.118, .118, .118]), .020)

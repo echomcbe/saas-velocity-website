@@ -66,7 +66,7 @@ def facearea(P): q = (P - HC) / H; return np.linalg.norm((np.c_[np.abs(q[:, 0]),
 def keep(P, N): return ((facearea(P) > 1.0 + .20 * (P[:, 1] > HC[1] - .03 * H)) | (P[:, 2] < HC[2] - .02)) & (seg(P, W_, W_ + HD * .12) > .078) & (np.linalg.norm((P - FP - V(.035, .035, .07)) * V(1, 1, .72), axis=1) > .104) & (P[:, 1] > .030) & ~((np.linalg.norm((P - V(0, .315, .13)) / V(.085, .115, .10), axis=1) < 1.) & (P[:, 2] > .08))
 def flow(P, N):
     q = P - HC; hd = ishead(P); d = np.c_[P[:, 0] * .9, -1. + 0 * P[:, 0], P[:, 2] * .8]; r_ = np.c_[q[:, 0] * 1.2, q[:, 1] * 1.0 - .02, q[:, 2] * .4 - .10]; d = np.where(hd[:, None], r_ * 5, d); arm = (seg(P, S_, E_) < .075) | (seg(P, E_, W_) < .062); return np.where((arm & ~hd)[:, None], (W_ - S_) * 3 + V(.1, -.2, 0), d)
-pelt(K, [0, .02, -.32], [.66, 1.05, .36], keep, flow, lambda P, N: np.where(ishead(P), .050 + .020 * smooth(1.0, 1.4, facearea(P)), .058), lambda P, N: np.where(ishead(P), .0205, .0225), boneat, lambda P, N: np.full(len(P), 'fuzz'), lift=.42, width=.150, sag=.10)
+pelt(K, [0, .02, -.32], [.66, 1.05, .36], keep, flow, lambda P, N: np.where(ishead(P), .050 + .020 * smooth(1.0, 1.4, facearea(P)), .058), lambda P, N: np.where(ishead(P), .0205, .0225 - .0105 * smooth(.17, .06, np.linalg.norm((P - V(.165, .420, .0)) * V(1, .8, .8), axis=1))), boneat, lambda P, N: np.full(len(P), 'fuzz'), lift=.42, width=.150, sag=.10)
 def hair(p, d, l, r, bend, pal, bone): d = unit(V(*d)); tube([p - d * .012, p + d * l * .35, p + d * l * .72 + V(*bend) * l * .20, p + d * l + V(*bend) * l * .55], [r * .8, r, r * .72, r * .06], pal, bone, 9, 6, False)
 CR = K.hit(h(0, .10, -.02), V(.05, 1, .05), .4)[0]
 for a, l, r, k in ((0., .185, .0115, 0), (.9, .135, .0095, 1), (2.4, .125, .0095, 1), (3.7, .145, .0100, 1), (5.2, .120, .0090, 1), (1.7, .100, .0085, 1), (4.5, .095, .0085, 1)): hair(CR + V(np.sin(a), 0, np.cos(a)) * .012 * k, (np.sin(a) * .38 * k + .06, 1., np.cos(a) * .34 * k - .05), l, r, (np.sin(a) * .5 + .30 * (1 - k), -.15, np.cos(a) * .4 + .25 * (1 - k)), 'tuft', 'head')   # the tuft
@@ -79,7 +79,7 @@ def m_belly(A, N, q, P): d = np.linalg.norm((A - V(0, .315, .13)) / V(.090, .120
 def m_face(A, N, q, P): a = hq(q); d = np.linalg.norm((a - V(0, -.045, .140)) / V(.176, .154, .20), axis=1) + .06 * (noise3(P, 30., 2) - .5); return smooth(1.08, .94, d) * (q[:, 2] > -.02), mix(X('#6a48ac'), X('#8a68d0'), noise3(P, 18., 3)), 0.
 def m_ring(A, N, q, P): a = hq(q); d = np.linalg.norm((a - V(.092, .004, .16)) / V(.100, .082, .12), axis=1) + .10 * (noise3(P, 24., 2) - .5); return smooth(1.12, .84, d) * .55, mix(X('#a68ae4'), X('#c0a8f0'), noise3(P, 30., 2)), 0.   # the pale skin that all young ones of his kind have round eyes and muzzle
 def m_muz(A, N, q, P): a = hq(q); d = np.linalg.norm((a - V(0, -.112, .170)) / V(.100, .066, .110), axis=1); return smooth(1.14, .82, d) * .75, mix(X('#a58ae0'), X('#c8b0f4'), smooth(.3, .8, noise3(P, 24., 3))), 0.
-def m_mouth(A, N, q, P): a = np.abs(q[:, 0]); return smooth(.0052, .0018, np.abs(P[:, 1] - K.my(P)) / H / np.interp(a, [0, .05, .080], [1., .85, .30])) * smooth(.086, .072, a) * (q[:, 2] > .09), '#2c1650', 0.
+def m_mouth(A, N, q, P): a = np.abs(q[:, 0]); return smooth(.0052, .0018, np.abs(P[:, 1] - K.my(P)) / H / np.interp(a, [0, .035, .058], [1., .85, .25])) * smooth(.064, .052, a) * (q[:, 2] > .09), '#2c1650', 0.
 def nostril(A, N, q, P): return smooth(1.15, .75, np.linalg.norm((hq(q) - V(.019, -.063, .224)) / V(.0092, .0066, .020), axis=1)), '#241040', 0.
 def m_hand(A, N, q, P): d = np.minimum(seg(A, W_, W_ + HD * .12) - .058, np.linalg.norm((A - FP - V(.035, .035, .07)) * V(1, 1, .72), axis=1) - .102); return smooth(.012, -.008, d + .02 * (noise3(P, 40., 2) - .5)), mix(X('#4a2f88'), X('#7a5abc'), smooth(.2, .8, noise3(P, 22., 3))), 0.
 K.coat('#e8641e', '#e8641e', '#e8641e', 'bare', .05, .8, tone=.06, gap=.3, nose=None, mouthc='#2c1650', marks=[base, m_belly, m_hand, m_face, m_ring, m_muz, m_mouth, nostril])
@@ -96,5 +96,6 @@ def pal(p, t, x, P, N, wob=0.):
     return c_, hm, ro, em
 K._skin, K._pal = skin, pal; K.shade = (.60, .58, .54); K.alive = .08
 from wonder import wonder
+from fairykit import follow; follow(K)   # the fur bends with the skin
 wonder(K, flow=[('fuzz', .25), ('gink', .20)], trace='leaves', power='fcR', reach=.16)
 K.save(res=.0050, tris=24000, head_tex=2.4)

@@ -71,7 +71,7 @@ export class Layout {
   }
 }
 export function furnish(B, K, R, mine) {
-  const L = new Layout(B, K, R), loc = LOCAL[R.place] || LOCAL.goldgrass, own = mine?.recipe?.(R) || OWNERS[R.o.owner] || OWNERS.gardener; frieze(B, K, R, L.E); if (own.dim) R.o.dim = true; L.lamp();
+  const L = new Layout(B, K, R), loc = LOCAL[R.place] || LOCAL.goldgrass, own = mine?.recipe?.(R) || OWNERS[R.o.owner] || OWNERS.gardener; if (own.frieze !== 0) frieze(B, K, R, L.E); if (own.dim) R.o.dim = true; L.lamp();
   // the fire first: opposite the door, where you look when you come in
   if (own.fire !== 0) { const st = own.fire === 'forge' ? 'forge' : 'stove_' + (K.D.fire || 'loaf'), f = F[st], r = L.free(f[0], f[1], f[2], f[3], { near: own.fireAt || 'back', front: .8, must: 1 }) || L.free(1.2, f[1] * .7, f[2], (b, k, o) => b.at(0, 0, 0, 0, () => f[3](b, k, o, ...f), .68), { near: 'back', front: .7, must: 1 }) || L.free(1.05, f[1] * .62, 1, (b, k, o) => b.at(0, 0, 0, 0, () => f[3](b, k, o, ...f), .6), { near: 'back', front: .3, must: 1 }); L.fire = r; if (r) L.stand(r, own.fire === 'forge' ? 'hammer' : 'stir'); }
   if (R.o.craft) L.put('workbench', { near: 'window', on: R.o.craft }); if (own.bed !== 0) { const b = own.bed || 'bed'; if (L.put(b, { near: 'far', must: 1 }) || L.put('bed', { must: 1, front: .45 }) || L.put('bed', { must: 1, front: 0 })) L.owed = 1; } own.fn(L, K, B, R, kit); for (const t of R.o.traits || []) TRAITS[t]?.(L, K, B, R, kit); const own2 = loc.own || []; for (let i = 0; i < min(2, own2.length); i++) own2[(R.i + i) % own2.length](L, K, B, R, kit);

@@ -20,7 +20,7 @@ B('root', None, [0, 0, 0]); B('hips', 'root', [0, .185, -.170]); B('spine', 'hip
 TAIL = [(0, .170, -.290), (0, .125, -.400), (0, .098, -.520), (0, .112, -.640), (0, .175, -.715), (0, .245, -.700), (0, .262, -.630), (0, .225, -.590), (0, .185, -.615)]; K.tail = [V(*q) for q in TAIL]; q = 'hips'
 for i in range(5): q = B(f'tail{i}', q, TAIL[i])
 K.nk = [V(0, .195, .175)]; K.nb = K.nk[0]
-AR = [V(.070, .165, .110), V(.092, .095, .080), V(.088, .034, .105)]; LG = [V(.078, .170, -.170), V(.112, .098, -.125), V(.100, .034, -.185)]
+AR = [V(.070, .165, .110), V(.093, .096, .066), V(.088, .034, .105)]; LG = [V(.078, .170, -.170), V(.112, .098, -.125), V(.100, .034, -.185)]
 for n_, par_, J_ in (('f', 'chest', AR), ('b', 'hips', LG)):
     q = par_
     for k, j in zip('abc', J_): K.pair(n_ + k, q, j); q = n_ + k
@@ -57,7 +57,12 @@ for i, t in enumerate(np.linspace(1., .1, 8)):
     for a in np.linspace(0, 3.14, 12) - (.14 if i % 2 else 0):
         a = abs(a); q, T, n = K.aim(NL, t, a, .4)
         if np.linalg.norm(q - NL[int(t * 59)]) > .13: continue
-        hair(q, n, -T + n * .10, .060 * J(.2), .0135, 'neck' if t > .35 else 'chest', None, a > .02, to=HF if t > .55 and a > .9 else HA)
+        if t > .55 and a > .9:   # the pale throat: fine hair, not flakes
+            for da in (-.10, 0, .10):
+                q, T, n = K.aim(NL, t + R0.uniform(-.05, .05) if t < .95 else t, min(3.14, a + da), .4)
+                if np.linalg.norm(q - NL[int(t * 59)]) < .13: hair(q, n, -T + n * .10, .046 * J(.25), .0052, 'neck', None, a + da < 3.12, to=HF, m=4)
+            continue
+        hair(q, n, -T + n * .10, .060 * J(.2), .0135, 'neck' if t > .35 else 'chest', None, a > .02)
 for (P0, P1, bn) in ((AR[0], AR[1], 'faR'), (AR[1], AR[2], 'fbR'), (LG[0], LG[1], 'baR'), (LG[1], LG[2], 'bbR')):
     D = unit(P1 - P0); u_ = unit(np.cross(D, V(1, .2, .3))); w_ = np.cross(D, u_); lo = bn[1] == 'b'
     for i in range(6):
@@ -73,7 +78,7 @@ onlid = lambda P: LIDT.query((np.atleast_2d(P) * V(1, 1, 1)) @ np.array([eu_, ev
 gz = np.random.default_rng(17); PT = []   # short soft dense hair, evenly sown
 for i in range(7000):
     zc = gz.uniform(-.06, .43); a = gz.uniform(-1.5708, 1.5708); q, n = K.hit(h(0, lerp(.02, -.055, zc / .43), zc), V(np.cos(a), np.sin(a), gz.uniform(-.35, .2) - .5 * (zc < 0)), .35); u = uh(q)
-    if u[2] > .428 or u[2] < -.16 or u[0] < 0: continue
+    if u[2] > .436 or u[2] < -.16 or u[0] < 0: continue
     if np.linalg.norm((q - ec_) @ np.array([eu_, ev_ * 1.35]).T) < .0265 and np.linalg.norm(q - ec_) < .05: continue
     g = np.linalg.norm(u - V(0, -.05, .46)); r_ = .0032 + .0080 * g
     if PT and np.min(np.linalg.norm(np.array(PT) - q, axis=1)) < r_: continue
@@ -87,7 +92,7 @@ K.pal('earin', ['#1c1826', '#2c2636', '#c98f9c'], rim='#d9a3ac', rimw=.12, rough
 EC, EW, EF, ES = dish((.108, .125, -.025), (.215, .330, -.070), .085, (.40, .10, 1.), cup=.45, m=16, n=9, prof=([0, .15, .4, .68, .88, 1], [.55, .84, 1., .90, .58, .0])); eu = unit(EC[-1] - EC[0])
 for x in np.linspace(-.8, .8, 7): hair(EC[1] + ES * EW[2] * x - EF * .20 * EW[2], EF, eu + ES * x * .3 + EF * .5, .034 * J(.3), .008, 'head', to=HF, lift=.001)
 for x in np.linspace(-.8, .8, 6): hair(EC[1] + ES * EW[2] * x - EF * .5 * EW[2], -EF, eu + ES * x * .3 - EF * .2, .040 * J(.3), .010, 'head', lift=.001)
-for bn, p, d in TOE: K.hard2([p - d * .003, p + d * .006, p + d * .013 + V(0, -.004, 0)], [.0044, .0034, .0004], 'claw', bn, n=8, seg=8)
+for bn, p, d in TOE: K.hard2([p - d * .013, p - d * .001, p + d * .006 + V(0, -.001, 0), p + d * .012 + V(0, -.005, 0)], [.0034, .0040, .0028, .0004], 'claw', bn, n=8, seg=8)
 for i, (y, z) in enumerate(((-.050, .400), (-.065, .385), (-.055, .365), (-.075, .355))): q, n = K.hit(h(.01, y, z), V(1, 0, .2), .1); l = (.055, .070, .082, .072)[i]; up = (.25, .0, .15, -.25)[i]; K.hard2([q - n * .002, q + V(.34, up * .5 + .10, -.10) * l, q + V(.55, up + .16, -.50) * l, q + V(.62, up * 1.1 + .10, -1.0) * l], [.0008, .0007, .0005, .0002], 'white', 'head', n=12, seg=5)
 q, n = K.hit(h(.0, -.104, .350), V(1, 0, .15), .1); td = unit(V(.72, -.62, .30)); K.hard2([q - V(.012, 0, .002), q + n * .001, q + td * .013 + V(.002, 0, 0), q + td * .030, q + td * .041 + V(-.003, -.002, .001)], [.0070, .0082, .0094, .0086, .0020], 'tongue', 'head', False, flat=.36, n=20, seg=12)   # out of the corner of the mouth, hanging, for the drama
 # ============================================================ the light one: its own small body of light, standing upright over the breast
@@ -119,7 +124,7 @@ def ghost(bn, bi, one, S):
         ax = 2 if sd < 2 else 0; dr = V(0, 0, 0); dr[ax] = -1. if sd != 1 else 1.; P = np.c_[x0 + A_ * (x1 - x0), Y_, np.full(len(Y_), .46 if sd == 0 else -.12)] if sd < 2 else np.c_[np.full(len(Y_), .21), Y_, z0 + A_ * (z1 - z0)]
         for _ in range(46): P = P + dr * (np.clip(field(GAr, P), -.02, .03) * .9)[:, None]
         ok = (np.abs(field(GAr, P)) < .002) & (np.abs(P[:, 0]) < .22) & (P[:, 2] > -.13) & (P[:, 2] < .47); ok &= P[:, 0] > -.002 if sd == 2 else True; I2 = np.c_[A_, Y_]; idx = np.nonzero(ok)[0]; t_ = cKDTree(I2[idx]).query(I2[~ok], workers=-1)[1]; P[~ok] = P[idx][t_]; c, e_, a = tint(P, grads(GAr, P)); sl = slice(sd * Z, (sd + 1) * Z); col[:, sl], emi[:, sl], al[:, sl] = c.reshape(Z, Z, 3), e_.reshape(Z, Z, 3), a.reshape(Z, Z)
-    fn_ = unit3(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])); mid = v[f].mean(1); hd_ = np.linalg.norm((mid - GC) * V(1, 1, .6), axis=1) < .30 * GH; ear_ = (mid - GC)[:, 1] > .15 * GH; pan = np.where((np.abs(fn_[:, 0]) + .6 * np.abs(fn_[:, 1]) * hd_ > np.abs(fn_[:, 2])) & hd_ & ~ear_, 2, np.where(fn_[:, 2] < 0, 1, 0)); V_, N_, U_, F_, W_ = [], [], [], [], []; o = 0
+    fn_ = unit3(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])); mid = v[f].mean(1); hd_ = np.linalg.norm((mid - GC) * V(1, 1, .6), axis=1) < .30 * GH; ear_ = (mid - GC)[:, 1] > .075 * GH; pan = np.where((np.abs(fn_[:, 0]) + .6 * np.abs(fn_[:, 1]) * hd_ > np.abs(fn_[:, 2])) & hd_ & ~ear_, 2, np.where(fn_[:, 2] < 0, 1, 0)); V_, N_, U_, F_, W_ = [], [], [], [], []; o = 0
     for sd in range(3):
         ff = f[pan == sd]; id_, inv = np.unique(ff, return_inverse=True); p = v[id_]; V_.append(p); N_.append(n[id_]); U_.append(np.c_[(np.clip((p[:, 0] - x0) / (x1 - x0) if sd < 2 else (p[:, 2] - z0) / (z1 - z0), .002, .998) + sd) / 3, (p[:, 1] - y0) / (y1 - y0)]); F_.append(inv.reshape(-1, 3) + o); o += len(p)
         w = np.zeros((len(p), len(bn)), np.float32); k = smooth(SP[40][1] - .09, SP[40][1] + .07, p[:, 1]); w[:, bi['ghost0']] = 1 - k; w[:, bi['ghost1']] = k
@@ -136,13 +141,13 @@ EYS = [ball(f'geye{i}', tuple(EY * V(sg, 1, 1) - ED * V(sg, 1, 1) * .005), .0250
 def wisp(q, n, d, L_, w, bone, d2, mirror=True): n0 = len(ST); d, d2 = unit(V(*d)), unit(V(*d2)); s_ = unit(np.cross(d, n)) * R0.uniform(-.10, .10) * L_; stroke([q - n * .002, q + d * L_ * .3 + n * .006 + s_, q + lerp(d, d2, .6) * L_ * .68 + n * .012 - s_ * .5, q + lerp(d, d2, .9) * L_ + s_], w, n, bone, mirror, prof=([0, .2, .5, .8, 1], [.7, 1., .75, .4, .1]), cross=0., m=6, cup=.1, nc=2); HW.extend(ST[n0:]); del ST[n0:]
 def on(o, d, far=.2): t = np.linspace(0, far, 200); f = field(GAr, V(*o) + unit(V(*d)) * t[:, None]); k = np.nonzero(f > 0)[0]; p = V(*o) + unit(V(*d)) * t[k[0] if len(k) else -1]; return p, grads(GAr, p[None])[0]
 HV = []
-for r, z in enumerate((.08, .01, -.05, -.12)):   # cheeks and neck: long fine hair that is already half air
+for r, z in enumerate((-.01, -.05, -.09, -.13)):   # cheeks and neck: long fine hair that is already half air
     for i in range(20):
         an = -1.55 + 3.0 * i / 19 + .06 * (r % 2); q, n = on(gh(0, .0, z), V(np.cos(an), np.sin(an), -.05))
-        if q[1] > gh(0, .10, 0)[1] and q[0] > .035 or r < 2 and an < -.9: continue
-        wisp(q, n, V(.35 * n[0], .4 * n[1], -1) + n * .10, (.045 + .014 * r) * J(.35), .0036, 'ghosthead', V(.25 * n[0], .3 * n[1] - .55, -1))
+        if q[1] > gh(0, .07, 0)[1] or r < 1 and an < -.9: continue
+        wisp(q, n, V(.35 * n[0], .4 * n[1], -1) + n * .10, (.050 + .012 * r) * J(.35), .0029, 'ghosthead', V(.25 * n[0], .3 * n[1] - .55, -1))
 for i in range(9):
-    for a in np.linspace(.1, 3.05, 12) + (.13 if i % 2 else 0): j = min(76, 50 + 3 * i); o = SP[j]; q, n = on(o, V(np.sin(a), 0, -np.cos(a))); wisp(q, n, V(0, -1, 0) + n * .12, .100 * J(.4), .0036, 'ghost1', V(0, -1, -.15) + n * .02)
+    for a in np.linspace(.1, 3.05, 12) + (.13 if i % 2 else 0): j = min(76, 50 + 3 * i); o = SP[j]; q, n = on(o, V(np.sin(a), 0, -np.cos(a))); wisp(q, n, V(0, -1, 0) + n * .12, .100 * J(.4), .0029, 'ghost1', V(0, -1, -.15) + n * .02)
 for k in range(12):   # the lower half is only threads of light, they run together in the sleeper's breast
     ph = k * 2.39996; ro = .30 + .70 * ((k * 5) % 12) / 11; C = np.array([SP[int(u * 60)] + V(np.cos(ph + u * 2.6), 0, np.sin(ph + u * 2.6)) * (.002 + .046 * ro * u ** 1.5 + .010 * np.sin(np.pi * u) * np.sin(k * 1.7 + 5 * u)) for u in np.linspace(.0, 1, 18)]); n0 = len(ST); stroke(C, .0030 + .0014 * (k % 3), V(0, 0, 1) if k % 2 else V(.6, 0, .8), ['ghost0', 'ghost0', 'ghost1'], prof=([0, .2, .5, .8, 1], [.6, .9, 1., .9, .5]), cross=0., along=True, nc=2); HV += ST[n0:]; del ST[n0:]
 # ============================================================ paint of the heavy one
@@ -171,9 +176,13 @@ def reach(limb, bone, off, pole): S0 = dk.world(limb[0])[1]; limb_to(limb, S0 + 
 CR_ = V(np.cos(AZ), 0, -np.sin(AZ)); CF_ = V(np.sin(AZ), 0, np.cos(AZ)); up = V(0, 1, 0); LR = lambda r, u_, f: tuple(CR_ * r + up * u_ + CF_ * f)   # right, up, towards us, as the camera sees it
 reach(('faR', 'fbR', 'fcR'), 0, LR(-.030, .100, .060), LR(.6, .2, .5)); reach(('faL', 'fbL', 'fcL'), 0, LR(-.075, .105, .01), LR(-.8, .2, .1))
 reach(('baR', 'bbR', 'bcR'), 0, LR(.045, .135, .045), LR(-.6, .2, .6)); reach(('baL', 'bbL', 'bcL'), 0, LR(.020, .145, -.005), LR(-.8, .2, -.2))
-for q, r_ in (('fcR', 70), ('fcL', 60), ('bcR', 50), ('bcL', 60)): R9 = dk.world(dk.par[q])[0]; K.pose[q] = dk.eul(R9 @ rot(r_, 0, 0) @ R9.T)
+for q, r_ in (('fcR', 70), ('fcL', 60), ('bcR', 14), ('bcL', 18)): R9 = dk.world(dk.par[q])[0]; K.pose[q] = dk.eul(R9 @ rot(r_, 0, 0) @ R9.T)
 face_to('ghost0', rot(0, 24, 0) @ rot(0, 0, 4)); face_to('ghost1', rot(0, 44, 0) @ rot(0, 0, -5)); face_to('ghosthead', rot(0, 46, 0) @ rot(6, 0, -9)); K.pose['ghostarmL'] = [-.2, 0, -.55]; K.pose['ghosthandL'] = [-.5, 0, -.3]
-extras([ghost] + EYS + [strokes(lst=HL, edge=.15, root=.5, deep='#120f1a', main='#241f30', rim='#4a4458', hot='#7a7488', glow=.0, dry=.15, name='legs', strong=1., seed=3.), strokes(lst=HA, edge=.25, root=.75, deep='#2a2634', main='#5a5566', rim='#8f8a9e', hot='#cfcad4', glow=.0, dry=.18, name='fur', strong=1., seed=9.), strokes(lst=HF, thread=True, fade=.40, main='#cfc8c6', rim='#ece6de', hot='#fffaf2', glow=.0, name='face', strong=1., seed=4.), strokes(lst=HG, thread=True, main='#8f8a9e', rim='#d6d0d8', hot='#f3efe6', glow=.0, name='guard', seed=6.), strokes(lst=HW, thread=True, main='#1c8f94', rim='#6fe0d2', hot='#c9fbf0', glow=.55, name='breath', seed=8., strong=.60), strokes(lst=HV, thread=True, main='#3cb8b2', rim='#a8f2e6', hot='#e6fff9', glow=.9, name='silk', seed=3., strong=.90, fade=.02)])
+def front_only(fn, sg):   # the eye balls have no back: nothing of them shows through from behind
+    def g(*a_): o = fn(*a_); m_ = o['n'][o['f']].mean(1) @ (ED * V(sg, 1, 1)); o['f'] = o['f'][m_ > -.10]; return o
+    return g
+EYS = [front_only(e_, sg) for e_, sg in zip(EYS, (1, -1))]
+extras([ghost] + EYS + [strokes(lst=HL, edge=.15, root=.5, deep='#120f1a', main='#241f30', rim='#4a4458', hot='#7a7488', glow=.0, dry=.15, name='legs', strong=1., seed=3.), strokes(lst=HA, edge=.25, root=.75, deep='#2a2634', main='#5a5566', rim='#8f8a9e', hot='#cfcad4', glow=.0, dry=.18, name='fur', strong=1., seed=9.), strokes(lst=HF, thread=True, fade=.40, main='#cfc8c6', rim='#ece6de', hot='#fffaf2', glow=.0, name='face', strong=1., seed=4.), strokes(lst=HG, thread=True, main='#8f8a9e', rim='#d6d0d8', hot='#f3efe6', glow=.0, name='guard', seed=6.), strokes(lst=HW, thread=True, main='#3cb8b2', rim='#7fe0d6', hot='#c9fbf0', glow=.40, name='breath', seed=8., strong=.46), strokes(lst=HV, thread=True, main='#3cb8b2', rim='#8fe9dd', hot='#c9fbf0', glow=.8, name='silk', seed=3., strong=.90, fade=.02)])
 def done(out, tex, skin, hard, sheet=None, res=.0040, tris=40000, head_tex=2.8):   # as in hero.py, but the draft of something this small needs a finer grid than 9 mm
     if os.environ.get('DRAFT'): res, tris = .0050, 34000
     K.eyes = []; K.finish(out, skin, hard, sheet, {}, tex, res=res, tris=tris, head_tex=head_tex); import json; json.dump(dict(H=float(K.H), hc=[float(q) for q in K.hc], lid='#3cb8b2'), open(out + '.json', 'w'))

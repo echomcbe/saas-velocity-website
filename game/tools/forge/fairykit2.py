@@ -9,6 +9,27 @@ Materials in `blend` are see-through (soft alpha), the others solid."""
 import json, struct
 from plans import *
 import kit as kit_
+# faces thinner than one texel get the free texels they touch (no bright splinters), as in skykit2.py
+import math, os
+from numba import njit
+@njit(cache=True)
+def _own(uv, f, attr, S, O, M):
+    """Second pass of the baker: faces thinner than a texel hit no texel centre, stay empty and are filled with the colour of any neighbour in the picture (bright splinters on feathers). Here every face gets the free texels it touches."""
+    for t in range(f.shape[0]):
+        a, b, c = f[t]; x0, y0 = uv[a, 0] * S - .5, uv[a, 1] * S - .5; x1, y1 = uv[b, 0] * S - .5, uv[b, 1] * S - .5; x2, y2 = uv[c, 0] * S - .5, uv[c, 1] * S - .5; D = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
+        for j in range(max(0, int(min(y0, y1, y2)) - 1), min(S - 1, int(max(y0, y1, y2)) + 2) + 1):
+            for i in range(max(0, int(min(x0, x1, x2)) - 1), min(S - 1, int(max(x0, x1, x2)) + 2) + 1):
+                if M[j, i]: continue
+                bd, bu, bw = 9., 0., 0.      # nearest point on the three edges
+                for k in range(3):
+                    px, py, qx, qy = (x0, y0, x1, y1) if k == 0 else (x0, y0, x2, y2) if k == 1 else (x1, y1, x2, y2); ex, ey = qx - px, qy - py; h = min(1., max(0., ((i - px) * ex + (j - py) * ey) / (ex * ex + ey * ey + 1e-12))); d = math.hypot(px + ex * h - i, py + ey * h - j)
+                    if d < bd: bd = d; bu, bw = (h, 0.) if k == 0 else (0., h) if k == 1 else (1. - h, h)
+                if bd < .80:
+                    M[j, i] = 1
+                    for k in range(attr.shape[1]): O[j, i, k] = attr[a, k] * (1 - bu - bw) + attr[b, k] * bu + attr[c, k] * bw
+_raster = kit_.raster
+def raster_all(uv, f, attr, S): O, M = _raster(uv, f, attr, S); _own(uv, f, attr, S, O, M); return O, M
+if not os.environ.get('DRAFT'): kit_.raster = raster_all
 TAU = 2 * np.pi; D = np.radians; pch = lambda x, y: PchipInterpolator(x, np.asarray(y, float))
 def sm(a, b, x): return smooth(a, b, x)
 def rampt(cs, t): t = np.asarray(t, float); return ramp(cs, np.clip(t, 0, 1).ravel()).reshape(*t.shape, 3)

@@ -145,3 +145,44 @@ def pebbles(P, size, seed=3, on=None):
     n = len(P); top, own = np.ones(n), np.full(n, .5); on = np.ones(n, bool) if on is None else on
     if not on.any(): return top, own
     Q = P[on]; g = np.random.default_rng(seed); lo, hi = Q.min(0) - size, Q.max(0) + size; ax = [np.arange(a, b, size) for a, b in zip(lo, hi)]; L = np.stack(np.meshgrid(*ax, indexing='ij'), -1).reshape(-1, 3); L = L + g.uniform(-.42, .42, L.shape) * size; d, i = cKDTree(L).query(Q, k=2, workers=1); top[on] = smooth(.0, .55, (d[:, 1] - d[:, 0]) / size); own[on] = g.uniform(0, 1, len(L))[i[:, 0]]; return top, own
+
+# ------------------------------------------------------------------ soft down, after Sky.down in skykit2.py, for Extra
+def downpic(K, name, tones, hairs=26, Z=1024, glow=0.):
+    """tones: four pairs (root, tip). A picture of four locks of fine hair side by side"""
+    cw = Z // 4; A = np.zeros((Z, Z)); H_ = np.zeros((Z, Z)); y = np.arange(Z); ty = y / Z; h = np.random.default_rng(3); xx = np.arange(cw)
+    for j in range(4):
+        sl = slice(j * cw, (j + 1) * cw)
+        for i in range(hairs):
+            r0 = (i + .5) / hairs * 2 - 1; e = h.uniform(.62, 1.) * (1 - .34 * abs(r0) ** 2); wv = h.uniform(-.10, .10); cx = (r0 * .72 * (1 - .25 * ty) + wv * np.sin(ty * h.uniform(2, 4) + h.uniform(0, 6)) * ty) * .5 + .5; hw = h.uniform(4.2, 6.6) * np.sqrt(np.clip(1 - ty / e, 0, 1)) * (.55 + .45 * np.minimum(1, ty * 5 + .3)); br = h.uniform(-.5, .5)
+            a = np.clip((hw[:, None] + .8 - np.abs(xx[None] - cx[:, None] * cw)) / 1.6, 0, 1) * smooth(0, .16, ty)[:, None] * (ty < e)[:, None] * (1 - .35 * ty)[:, None]; on = a >= A[:, sl] * .9; H_[:, sl] = np.where(on & (a > .02), br, H_[:, sl]); A[:, sl] = np.maximum(A[:, sl], a)
+    C = np.zeros((Z, Z, 3))
+    for j in range(4): k_ = smooth(.05, .85, ty)[:, None, None]; C[:, j * cw:(j + 1) * cw] = X(tones[j][0]) * (1 - k_) + X(tones[j][1]) * k_
+    C = np.clip(C * (1 + .34 * H_)[..., None], 0, 1); K.ex.picture(name, C, C * glow, A, rough=.95)
+def locks(K, name, P, d, N, L, w, bone, tone, lift=.16, m=4, mirror=True, base=None, sag=.06, seed=4):
+    """see-through locks from the points P along d. bone: one name per lock. tone 0 .. 3. base: SDF arrays they must stay above"""
+    from forge import field, grads
+    g = np.random.default_rng(seed); n_ = len(P); one = lambda q: np.broadcast_to(np.asarray(q, float), (n_,)); L, w, lf = one(L), one(w), one(lift); t = np.linspace(0, 1, m); xs = np.array([-1., 0, 1.]); vv, nn = np.zeros((n_, m, 3, 3)), np.zeros((n_, m, 3, 3))
+    for k in range(m):
+        c = P + d * (L * t[k])[:, None] + N * (-.05 * L + .10 * L * min(1, t[k] * 4) + L * lf * t[k] ** 1.7)[:, None] - np.array([0, 1., 0]) * (L * sag * t[k] ** 2)[:, None]; G = N
+        if base is not None: fl = field(base, c); G = grads(base, c); c = c - G * np.minimum(fl - (.04 + .06 * t[k]) * L, 0)[:, None] * (k > 0)
+        B_ = unit3(np.cross(d, G))
+        for x in range(3): vv[:, k, x] = c + B_ * (w * (.75 + .25 * t[k]) * xs[x])[:, None] - G * (w * .16 * xs[x] ** 2)[:, None]; nn[:, k, x] = unit3(G + B_ * .35 * xs[x] + d * .15)
+    q = np.array([z for k in range(m - 1) for x in range(2) for z in ([k * 3 + x, k * 3 + x + 1, k * 3 + x + 3], [k * 3 + x + 1, k * 3 + x + 4, k * 3 + x + 3])]); a0 = vv[0].reshape(-1, 3)[q[0]]; q = q if np.cross(a0[1] - a0[0], a0[2] - a0[0]) @ N[0] > 0 else q[:, ::-1]; F = (q[None] + np.arange(n_)[:, None, None] * m * 3).reshape(-1, 3)
+    tn = np.clip(one(tone) + g.normal(0, .22, n_), 0, 3).round(); U = ((tn[:, None, None] + .5 + .47 * xs[None, None] * np.where(g.random(n_) < .5, 1, -1)[:, None, None]) / 4) * np.ones((1, m, 1)); uv = np.stack([U, np.tile((.004 + .99 * t)[None, :, None], (n_, 1, 3))], -1).reshape(-1, 2); bo = np.repeat(np.array([str(z) for z in np.broadcast_to(np.asarray(bone), (n_,))]), m * 3); W = [(b_, (bo == b_).astype(float)) for b_ in np.unique(bo)]
+    K.ex.mesh(name, vv.reshape(-1, 3), F, uv, W, None, mirror); v_, n0, *rest = K.ex.Q[name][-1 - mirror]; K.ex.Q[name][-1 - mirror] = (v_, nn.reshape(-1, 3), *rest)
+    if mirror: v_, n0, *rest = K.ex.Q[name][-1]; K.ex.Q[name][-1] = (v_, nn.reshape(-1, 3) * V(-1, 1, 1), *rest)
+    return n_
+def scatter(K, lo, hi, keep, gap, n0=120000, seed=5, base=None, half=True):
+    """points on the frozen body, at least gap apart, with their normals"""
+    from forge import field, grads
+    from scipy.spatial import cKDTree
+    A = K.base if base is None else base; g = np.random.default_rng(seed); P = g.uniform(lo, hi, (n0, 3)); P = P[np.abs(field(A, P)) < .035]
+    for _ in range(9): P = P - grads(A, P) * field(A, P)[:, None] * .9
+    ok = np.abs(field(A, P)) < .002; ok &= (P[:, 0] > .002) if half else True; P = P[ok]; N = grads(A, P); ok = keep(P, N); P, N = P[ok], N[ok]; r = gap(P, N) if callable(gap) else np.full(len(P), float(gap)); T_ = cKDTree(P); dead = np.zeros(len(P), bool); kp = []
+    for k in range(len(P)):
+        if not dead[k]: kp.append(k); dead[T_.query_ball_point(P[k], r[k])] = True
+    return P[kp], N[kp]
+def down(K, name, lo, hi, keep, flow, length, gap, bone, tone, lift=.16, width=.34, m=4, seed=5, sway=.10, base=None, half=True):
+    """a coat of see-through locks. keep, flow, length, bone, tone: functions of (P, N) or a value"""
+    val = lambda f, P, N: f(P, N) if callable(f) else f; P, N = scatter(K, lo, hi, keep, gap, seed=seed, base=base, half=half); g = np.random.default_rng(seed); n_ = len(P); d = flow(P, N); d = unit3(d - N * (d * N).sum(1, keepdims=True)); d = unit3(d + np.cross(N, d) * g.normal(0, sway, (n_, 1))); L = val(length, P, N) * g.uniform(.85, 1.2, n_)
+    print(name, n_, 'locks'); return locks(K, name, P, d, N, L, L * width * g.uniform(.85, 1.15, n_), val(bone, P, N), val(tone, P, N), lift, m, half, K.base if base is None else base)

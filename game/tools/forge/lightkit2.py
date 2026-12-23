@@ -141,6 +141,13 @@ class Glow:
                 if m['name'] in blend: m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
             j = json.dumps(j, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
         kit_.write_glb = write_glb
+def whole_field():
+    """Few parts with wide soft blends: ask every part for every point. The quick neighbourhoods of forge.field leave a part out at the border of a 45 mm cell, and the normals there show a small dark pit. Only for this run, no file is changed."""
+    import sys, forge as f_
+    old = f_.field; new = lambda A, P, cell=.045: f_._field_all(A, np.ascontiguousarray(P, np.float64))
+    for m in list(sys.modules.values()):
+        if getattr(m, 'field', None) is old: m.field = new
+    return new
 # ------------------------------------------------------------ poses by direction (rest joints J on the right side)
 def euler(R): return [float(np.arctan2(R[2, 1], R[2, 2])), float(-np.arcsin(np.clip(R[2, 0], -1, 1))), float(np.arctan2(R[1, 0], R[0, 0]))]
 def rmat(r): cx, sx, cy, sy, cz, sz = np.cos(r[0]), np.sin(r[0]), np.cos(r[1]), np.sin(r[1]), np.cos(r[2]), np.sin(r[2]); return np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @ np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])

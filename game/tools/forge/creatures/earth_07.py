@@ -26,7 +26,7 @@ b.cap('fcR', FC + V(-.070, -.020, -.020), FC + V(-.108, -.034, .030), .028, .022
 b.ell('baR', lerp(R_[0], R_[1], .45), [.110, .150, .140], .07, rot(-24, 0, 16)); b.cap('baR', R_[0], R_[1], .110, .078, .06); b.cap('bbR', R_[1], R_[2], .072, .048, .04); K.paw('bcR', R_[3], 1.65, 4)
 K.bear(ml=.62, mw=1.02, cheek=1.15, brow=1.35); K._e('head', (0, .115, -.02), (.19, .10, .20), .06); K._c('head', (0, .060, .16), (0, .000, .29), .050, .044, .05); K._e('head', (.056, -.076, .25), (.056, .046, .070), .04)
 K.freeze(); ED = unit(V(.50, .10, .86)); p, n = K.hit(h(.10, .042, .05), ED, .5); EO = (p - hc) / H
-b.cut('head', h(*(EO + ED * .010)), V(.120, .090, .030) * H, .030 * H, np.stack([unit(np.cross(V(0, 1, 0), ED)), np.cross(ED, unit(np.cross(V(0, 1, 0), ED))), ED], 1)); b.ell('head', h(*(EO - ED * .052)), V(.094, .074, .060) * H, .012 * H)
+b.cut('head', h(*(EO + ED * .010)), V(.120, .090, .030) * H, .030 * H, np.stack([unit(np.cross(V(0, 1, 0), ED)), np.cross(ED, unit(np.cross(V(0, 1, 0), ED))), ED], 1)); IN_ = unit(np.cross(V(0, 1, 0), ED)); b.cut('head', h(*(EO - IN_ * .105 - V(0, .030, 0) + ED * .016)), V(.045, .060, .034) * H, .022 * H, np.stack([IN_, np.cross(ED, IN_), ED], 1)); b.ell('head', h(*(EO - ED * .052)), V(.094, .074, .060) * H, .012 * H)
 EYES['brawl'] = [(-1.04, -.40), (-.52, .02), (.02, .26), (.62, .46), (1.12, .54), (1.00, -.02), (.54, -.52), (-.10, -.66), (-.72, -.58)]
 K.look('brawl', at=tuple(EO - ED * .004), look=tuple(ED), size=.112, top='#b4470e', low='#ffd24a', tilt=3, lid=.026, glow=.35, lash='#0e0a1c', pupil='#0a0610')
 b.ell('head', h(.205, .085, -.045), V(.050, .062, .036) * H, .02 * H, rot(0, 30, -20)); b.cut('head', h(.222, .085, -.020), V(.028, .040, .020) * H, .012 * H)
@@ -88,6 +88,10 @@ WS = 1.
 P, N, r, (u, v) = K.onsurf(wave, lambda u, v: .185 - .04 * h01(np.round(u * 5) + 9 * np.round(v * 2), 2) - .045 * np.abs(v) - .035 * smooth(.75, 1., u), seed=5, out=CAV); vb = lambda p: (lambda t: 'veil0' if t < .30 else 'veil1' if t < .62 else 'veil2')(np.argmin(np.linalg.norm(PC - p * V(0, 1, 1), axis=1)) / 199)
 print('wave slabs', len(P)); TOP = K.mosaic(P, N, r, chalk, vb, thick=.068, gap=.022, bevel=.20, tilt=.22, sink=.004, mirror=False, proj=False, half=False, lift=.001, most=.95, seed=2)
 K.mosaic(P, -N, r, chalk, vb, thick=lambda P, N: .030 + .085 * h01(np.round(P[:, 0] * 91) + np.round(P[:, 1] * 57), 4) ** 1.5, gap=.016, bevel=.34, tilt=.42, sink=.006, mirror=False, proj=False, half=False, most=.98, dome=.35, seed=7)      # the inside is cut just as deep: slabs that lean and jut into the hollow
+def joint(P_, N_, x): t = 1.05 - cKDTree(PC).query(P_ * V(0, 1, 1))[1] / 199. + .3 * (noise3(P_, 8., 2) - .5); c = ramp(['#ffcf6a', '#f08a30', '#a83c3a', '#4a2050', '#2a1440'], np.clip(t, 0, 1)); return c, 0 * t, np.full(len(t), .8), c * (.7 * smooth(.7, .0, t))[:, None]
+nu, nv = 40, 21; UU, VV_ = np.meshgrid(np.linspace(0, .965, nu), np.linspace(-.93, .93, nv), indexing='ij'); WG = wave(UU.reshape(-1), VV_.reshape(-1)); ff = np.array([t for i in range(nu - 1) for j in range(nv - 1) for t in ([i * nv + j, (i + 1) * nv + j, i * nv + j + 1], [i * nv + j + 1, (i + 1) * nv + j, (i + 1) * nv + j + 1])]); un = (ff // nv).max(1) / nu
+for bn_, lo_u, hi_u in (('veil0', -1, .30), ('veil1', .30, .62), ('veil2', .62, 2)):      # the bed the slabs lie in: no holes, only lit joints
+    q_ = ff[(un > lo_u) & (un <= hi_u)]; K.put(WG, q_, .5, joint, bn_, hard=False); K.put(WG, q_[:, ::-1], .5, joint, bn_, hard=False)
 for i, v_ in enumerate(np.linspace(-.92, .92, 9)):      # the claws of the crest, in order from the middle to the sides
     p = wave(np.array([.985]), np.array([v_]))[0]; q = 1 - .55 * abs(v_); d = V(v_ * .28, -.85, .10 + .25 * np.sin(i * 2.)); K.shard(p - unit(d) * .03, d, .24 * q * (1.2 if i % 2 else .75), .052 * (.6 + .4 * q), chalk, 'veil2', sides=5, seed=i, flat=.7)
 for sx in (-1, 1):

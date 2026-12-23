@@ -13,19 +13,31 @@ PI = np.pi; GLOW = '#ff8a5c'
 K = Beast('fire_06'); b = K.b; B = b.bone; K.alive = .06; K.shade = (.50, .44, .62)
 S, L = .90, .46
 S = .74
-K.body(S=S, L=L, H=.80, limb=2.35, paw=1.75, hoof=True, wide=1.65, deep=.9, waist=1.6, stance=1.10, neck=[(0, .80, .50), (0, .74, .72), (0, .67, .86)], head=(0, .62, 1.00), nr=(.35, .32, .28), tail=[(0, .80, -.70), (0, .92, -.82), (0, 1.06, -.84), (0, 1.19, -.78), (0, 1.27, -.74), (0, 1.32, -.72)], tr=(.055, .034, .026, .020, .015, .008))
+def split(bone, j, k=1., g=1.):      # a boar's foot: thin pastern, two toes of horn with a gap, two small ones behind
+    b.cap(bone, V(*j), V(j[0], .085, j[2] + .020), .036 * g, .034 * k, .02); b.ell(bone, [j[0], .098, j[2] + .012], [.052 * k, .030 * k, .050 * k], .02)
+    for q in (-1, 1):
+        c9 = V(j[0] + q * .031 * k, 0, j[2] + .030); K.hard([c9 + V(0, .092, -.012), c9 + V(q * .002, .055, .002), c9 + V(q * .005, .016, .020), c9 + V(q * .006, .001, .024)], np.array([.028, .032, .037, .035]) * k, 2, bone, n=14, seg=14, up=(0, 0, 1))
+        K.hard([V(j[0] + q * .030 * k, .135, j[2] - .030), V(j[0] + q * .036 * k, .108, j[2] - .058), V(j[0] + q * .038 * k, .082, j[2] - .062)], np.array([.012, .013, .003]) * k, 2, bone, n=8, seg=8)
+K.hoof = split
+K.body(S=S, L=L, H=.80, limb=1.72, paw=1.50, hoof=True, wide=1.65, deep=.9, waist=1.6, stance=1.10, neck=[(0, .80, .50), (0, .74, .72), (0, .67, .86)], head=(0, .62, 1.00), nr=(.35, .32, .28), tail=[(0, .80, -.70), (0, .92, -.82), (0, 1.06, -.84), (0, 1.19, -.78), (0, 1.27, -.74), (0, 1.32, -.72)], tr=(.055, .034, .026, .020, .015, .008))
 H, HC, h, e, c = K.H, K.hc, K.h, K._e, K._c
 # the mountain of the shoulders, a deep chest, small hard hips
 b.ell('chest', [0, .80, .28], [.350, .400, .420], .12, rot(12)); b.ell('chest', [0, 1.08, .20], [.200, .220, .360], .14, rot(20)); b.ell('spine', [0, .72, -.12], [.310, .300, .420], .12); b.ell('hips', [0, .72, -.52], [.270, .260, .260], .12); b.ell('chest', [.235, .66, .38], [.140, .270, .210], .08, rot(-10, 0, 8)); b.ell('hips', [.185, .60, -.52], [.130, .240, .210], .08, rot(-14, 0, 4))
 b.cap('neck', [0, .84, .48], [0, .72, .90], .30, .20, .14); b.cap('neck', [.13, .70, .46], [.10, .60, .92], .20, .125, .12)      # shoulder, nape and cheek are one line
+# legs with joints: a hard elbow and a knob of a wrist in front, a thigh that ends in a sharp hock behind
+f, r = K.fr, K.bk
+b.ell('faR', lerp(f[0], f[1], .45) + V(.01, 0, .01), [.120, .190, .165], .05, rot(-30)); b.ell('fbR', f[1] + V(0, .012, -.045), [.046, .050, .046], .03); b.ell('fbR', lerp(f[1], f[2], .30) + V(0, 0, .012), [.080, .100, .088], .03); b.ell('fcR', f[2] + V(0, .004, .020), [.066, .046, .058], .02)
+b.ell('baR', lerp(r[0], r[1], .50) + V(.01, 0, 0), [.135, .230, .200], .06, rot(-24)); b.ell('bbR', lerp(r[1], r[2], .30), [.080, .105, .092], .03, rot(36)); b.cap('bcR', r[2] + V(0, .035, -.052), r[2] + V(0, -.030, -.012), .030, .036, .02)
 # ================= head: a wedge, longer than broad, hollow bridge, wide cheeks, a snout like a plate
 K.nz = .82; e('head', (0, .060, -.06), (.235, .225, .270), .08); K.b.slab('head', h(0, .075, .06), h(0, -.110, .72), .170 * H, .074 * H, V(0, 1, .25), .90, .08 * H); e('head', (0, -.118, .765), (.088, .072, .050), .035); e('head', (.165, -.070, .060), (.110, .165, .190), .08); e('head', (.068, -.130, .48), (.052, .066, .20), .06)
 b.slab('jaw', h(0, -.185, .02), h(0, -.200, .62), .125 * H, .058 * H, V(0, 1, 0), .62, .06 * H)
 K.mouth(-.160, .30, .80, .0055, .27, -3.); b.cut('head', h(.034, -.114, .812), V(.017, .023, .028) * H, .012 * H); K.nos = []
-b.cut('head', h(.185, .070, .225), V(.070, .055, .070) * H, .040 * H); c('head', (.085, .150, .270), (.225, .150, .080), .026, .040, .09)
-K.look('noble', at=(.150, .075, .232), look=(.70, .10, .70), size=.072, top='#e23c1c', low='#ffc45a', pupil='#22060c', lash='#4a3a58', slit=.42, tall=.62, iris=(.06, .02, .84), tilt=-4, lid=.005, glow=.9); K.dec[-1]['paint']['edge'] = .06
+b.cut('head', h(.190, .072, .235), V(.066, .050, .075) * H, .030 * H); c('head', (.090, .148, .285), (.232, .150, .090), .034, .048, .07)
+K.look('noble', at=(.155, .070, .222), look=(.72, .06, .69), size=.060, top='#b81e0a', low='#ff8a24', pupil='#180608', lash='#2c1c28', slit=.34, tall=.62, iris=(.04, .0, .80), tilt=-2, lid=0, glow=1.); K.dec[-1]['paint']['edge'] = .07
 K.ear((.150, .210, .02), (.330, .430, -.05), .095, flat=.40, face=(.5, 0, 1), mid=.05)
-WART = [((.262, -.020, .230), .044), ((.300, -.130, .090), .056), ((.165, -.070, .430), .032), ((.232, .175, .080), .034)]      # warts of cooled lava, grown into the hide
+WART = [((.262, -.020, .230), .044), ((.300, -.130, .090), .056), ((.165, -.070, .430), .032), ((.232, .180, .060), .034)]
+BRW = [((.110, .182, .270), .017), ((.158, .196, .225), .022), ((.206, .192, .165), .018), ((.128, -.030, .420), .014), ((.215, .010, .290), .015), ((.120, .215, .190), .014)]      # small warts of ash on the brow and under the eye
+for q, r9 in BRW: e('head', q, (r9, r9 * .8, r9), .012)      # warts of cooled lava, grown into the hide
 for q, r in WART: e('head', q, (r, r * .92, r * 1.05), .035)
 K.freeze(); F = FireA(K); F.eyes(glow=.85, calm=0., fibre=1.4, glint=.5, shadow=.6, edge=.06)
 NL = catmull([V(0, .78, -.56), V(0, .80, -.10), V(0, .84, .28), V(0, .78, .54), V(0, .70, .80), h(0, .05, -.02), h(0, .04, .16)], 80)
@@ -60,14 +72,14 @@ for j in range(2): F.veil([(.05 + .07 * j, 1.05, -.18), (.17 + .07 * j, 1.09, -.
 F.veil([(.17, .80, .78), (.26, .84, .58), (.36, .88, .32), (.44, .96, .04)], [.10, .19, .22, .08], 'ashveil', 'neck', (.2, 1, 0), 'veilDR', .14, mirror=True, bow=.18, n=12, m=5)
 # ================= two great tusks of cooled lava: out of the jaw, wide round the snout, their points almost meet before the face; a second pair, short
 def tuskpaint(p, t, x, P, N):
-    l, i, ed = cracks(P, .060, 5, .5, .05); n = noise3(P, 30., 3) - .5; rg = .5 + .5 * np.cos(t * 60 + 3 * n); c = ramp(['#4a2c34', '#3a2630', '#4a3038', '#33222c', '#1c1219', '#0c070c'], np.clip(t + .06 * n, 0, 1)) * (1 - .22 * rg * smooth(.5, .1, t))[:, None]; hot = smooth(.10, .02, ed) * smooth(.86, .50, t) * smooth(.02, .20, t); c = mix(c, X_('#ff7a20'), hot); return c, -.004 * hot - .002 * rg * smooth(.5, .1, t), np.full(len(t), .85), X_('#ff6a18') * (hot * .85)[:, None]
-F.fn('tusk', tuskpaint); F.fn('wart', lambda p, t, x, P, N: tuskpaint(p, .30 + 0 * t, x, P * 1.7, N)); TG = [(.095, -.165, .46), (.205, -.235, .55), (.325, -.265, .70), (.370, -.215, .90), (.300, -.105, 1.07), (.165, -.010, 1.15), (.036, .030, 1.165)]
-K.hard2([h(*q) for q in TG], np.array([.066, .080, .076, .064, .047, .028, .002]) * H, 'tusk', 'jaw', True, n=36, seg=14, ridge=.04, rn=5)
+    l, i, ed = cracks(P, .060, 5, .5, .05); n = noise3(P, 30., 3) - .5; rg = .5 + .5 * np.cos(t * 60 + 3 * n); c = ramp(['#4a2c34', '#3a2630', '#4a3038', '#33222c', '#1c1219', '#0c070c'], np.clip(t + .06 * n, 0, 1)) * (1 - .22 * rg * smooth(.5, .1, t))[:, None]; hot = smooth(.10, .02, ed) * smooth(.78, .42, t) * smooth(.02, .20, t); c = mix(c, X_('#ff7a20'), hot); return c, -.004 * hot - .002 * rg * smooth(.5, .1, t), np.full(len(t), .85), X_('#ff6a18') * (hot * .85)[:, None]
+F.fn('tusk', tuskpaint); F.fn('wart', lambda p, t, x, P, N: tuskpaint(p, .30 + 0 * t, x, P * 1.7, N)); TG = [(.125, -.160, .30), (.330, -.215, .37), (.540, -.100, .43), (.635, .150, .47), (.575, .400, .52), (.375, .575, .56), (.090, .640, .58)]
+K.hard2([h(*q) for q in TG], np.array([.080, .088, .080, .068, .050, .030, .002]) * H, 'tusk', 'jaw', True, n=36, seg=14, ridge=.04, rn=5)
 K.hard2([h(*q) for q in ((.110, -.110, .32), (.195, -.115, .34), (.262, -.050, .39), (.268, .040, .44))], np.array([.050, .054, .038, .002]) * H, 'tusk', 'head', True, n=18, seg=12, ridge=.03, rn=5)
-TC = h(0, .030, 1.165); B('orbspark', 'head', TC)      # embers that jump from point to point
+TC = h(0, .650, .58); B('orbspark', 'head', TC)      # embers that jump from point to point
 def spark(p, t, x, P, N): c = np.ones((len(t), 1)) * X_('#ffc05a'); return c, 0 * t, np.full(len(t), .7), c * .95
 F.fn('spark', spark)
-for o, r in (((.0, .0, .0), .020), ((.022, .030, .0), .010), ((-.020, .046, .004), .007)): K.ball(TC + V(*o) * H, r * H, 'spark', 'orbspark', False)
+for o, r in (((.0, .018, .0), .020), ((.040, .006, .0), .012), ((-.042, .004, .004), .011), ((.018, .058, .0), .008), ((-.022, .070, .0), .006)): K.ball(TC + V(*o) * H, r * H, 'spark', 'orbspark', False)
 # ================= the squirrel of ash that rides in the mane, and thinks nobody saw it
 q0 = bez(NL, .60); sp, _ = K.hit(q0, V(0, 1, 0), .6); Y = sp[1] - .012; Z = sp[2]; B('rider', 'chest' if Z < .48 else 'neck', [0, Y, Z])
 b.ell('rider', [0, Y + .075, Z], [.048, .066, .050], .012); b.ell('rider', [0, Y + .160, Z + .034], [.040, .038, .046], .014); b.ell('rider', [0, Y + .150, Z + .074], [.018, .016, .018], .012); b.cap('rider', [.024, Y + .190, Z + .020], [.032, Y + .224, Z + .012], .012, .004, .006); b.cap('rider', [.030, Y + .10, Z + .04], [.014, Y + .100, Z + .082], .011, .009, .006); b.ell('rider', [.030, Y + .030, Z + .035], [.022, .020, .040], .010)
@@ -81,9 +93,11 @@ def embers(A, N, q, P): l, i, ed = cracks(P, .13, 5, .55, .05); lo = np.clip(smo
 def wart(A, N, q, P):
     m = np.max([smooth(1.7, 1.1, np.linalg.norm(q * V(1, 1, 1) - V(*c9), axis=1) / r) for c9, r in WART], axis=0) if q[:, 0].min() >= 0 else np.max([smooth(1.7, 1.1, np.linalg.norm(np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(*c9), axis=1) / r) for c9, r in WART], axis=0)
     l, i, ed = cracks(P, .030, 5, .5, .05); hot = smooth(.12, .02, ed); return m, mix(X_('#3a2630'), X_('#ff7a30'), hot * .9), .7 * hot
+def coals(A, N, q, P):
+    Q = np.c_[np.abs(q[:, 0]), q[:, 1:]]; near = np.max([np.exp(-(np.linalg.norm(Q - V(*c9), axis=1) / (r + .035)) ** 2) for c9, r in WART + [((.150, .165, .24), .050), ((.150, .02, .29), .02), ((.120, -.160, .50), .04), ((.150, -.160, .36), .04)]], axis=0); l, i, ed = cracks(P, .042, 8, .55, .05); g = smooth(.085, .015, ed) * smooth(.30, .75, near); return g, '#ff7048', .75
 def warm(A, N, q, P): return smooth(.62, .25, P[:, 1]) * .55 * (q[:, 2] < .2), '#c0506a', .05
-K.pal('claw', ['#2a1a22']); K.coat('#d3c7da', '#a897b8', '#7a5f8a', tex='hide', size=.026, relief=1.0, rough=.95, tone=.22, gap=.12, bellyw=.35, mouthc='#5a1a22', marks=[dune, warm, embers,
-    wart, K.m_head('#6e5880', (0, -.12, .66), (.18, .15, .30), .6), K.m_head('#4a3558', (0, -.118, .80), (.115, .095, .060), .3), K.m_head('#e9deea', (0, .16, .20), (.060, .20, .26), .4),
+K.pal('claw', ['#2a1a22']); K.coat('#d3c7da', '#a897b8', '#7a5f8a', tex='powder', size=.040, relief=2.2, rough=.95, tone=.22, gap=.12, bellyw=.35, mouthc='#5a1a22', marks=[dune, warm, embers,
+    coals, wart, K.m_head('#6e5880', (0, -.12, .66), (.18, .15, .30), .6), K.m_head('#4a3558', (0, -.118, .80), (.115, .095, .060), .3), K.m_head('#e9deea', (0, .16, .20), (.060, .20, .26), .4),
     lambda A, N, q, P: (on_r(P), mix(X_('#7f6c90'), X_('#cbbccf'), smooth(-.3, .8, N[:, 1])), .03), K.m_dots('#3a1420', [(.030, Y + .168, Z + .066)], .0075)])
 _h = b.__class__.__name__
 K.pose = dict(root=[0, 0, 0], hips=[.05, -.05, 0], spine=[.03, .06, 0], chest=[.05, .06, 0], neck=[-.02, .14, 0], head=[-.10, .16, .05], faR=[-.62, 0, .02], fbR=[.85, 0, 0], fcR=[.45, 0, 0], faL=[.12, 0, 0], fbL=[-.10, 0, 0], baR=[.10, 0, 0], baL=[-.20, 0, 0], bbL=[.16, 0, 0], tail1=[0, .3, .2])

@@ -1,5 +1,6 @@
 // Shared GPU state of the world: one set of uniforms, the GLSL every world material has in common, and full-screen passes.
 import * as THREE from 'three';
+import { HALO } from './layout.js';
 import { WORLD } from './layout.js';
 
 export const G = {
@@ -54,8 +55,10 @@ const LIT_PARS = /* glsl */`
 #ifndef RW_LIT
 #define RW_LIT
 uniform highp sampler2D rwShade; uniform sampler2D rwNoise; uniform vec4 rwW[3];
+// The Halo is far bigger than the shadow box round the player, so its shadow is worked out from its shape: a standing ring, 230 m in radius, with the missing piece at the upper right.
+float rwHalo(vec3 p){ vec3 L=rwW[0].xyz; float t=(${(HALO.z - 150).toFixed(1)}-p.z)/L.z; if(t*abs(L.z)<14.5||t>4000.) return 1.; vec2 q=p.xy+L.xy*t-vec2(${HALO.x.toFixed(1)},${(HALO.h + 188).toFixed(1)}); float r=length(q),w=17.+14.*abs(dot(q/max(r,1.),L.xy/L.z)),e=1.+t*.006,k=smoothstep(w-e,w+e,abs(r-230.)); if(k<1.){ float a=atan(q.x,q.y); k=max(k,smoothstep(.41,.43+e*.002,a)*smoothstep(1.03,1.01-e*.002,a)); } return k; }
 float rwSun(vec3 p){ if(rwW[0].w<.5) return 1.; vec2 u=p.xz/rwW[1].w+.5; vec2 s=textureLod(rwShade,u,0.).rg; float v=smoothstep(-s.g,s.g*1.6+.6,p.y-s.r);
-  vec2 q=p.xz-rwW[0].xz*(p.y/max(rwW[0].y,.12)); float c=textureLod(rwNoise,q*.00042+rwW[1].z*.0009,0.).r*.65+textureLod(rwNoise,q*.0013-rwW[1].z*.0013,0.).r*.35; return v*mix(1.,.40,smoothstep(.62-rwW[1].x*.34,.80-rwW[1].x*.22,c)*(1.-rwW[1].y)); }
+  vec2 q=p.xz-rwW[0].xz*(p.y/max(rwW[0].y,.12)); float c=textureLod(rwNoise,q*.00042+rwW[1].z*.0009,0.).r*.65+textureLod(rwNoise,q*.0013-rwW[1].z*.0013,0.).r*.35; return v*rwHalo(p)*mix(1.,.40,smoothstep(.62-rwW[1].x*.34,.80-rwW[1].x*.22,c)*(1.-rwW[1].y)); }
 #endif
 `;
 const lateTexture = () => { const t = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); t.needsUpdate = true; return t; };

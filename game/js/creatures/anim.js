@@ -268,7 +268,7 @@ _rise(i) { const R = this.rig, k = i === R.neck[R.neck.length - 1] ? R.head : R.
   // ------------------------------------------------------------------------------------------------ hand the pose to the skeleton
   _write() {
     const R = this.rig, D = this.D, P = this.P, B = this.bones; for (let i = 0; i < R.n; i++) { const o = B[i], p = R.parent[i]; if (!o) continue; if (p < 0) { o.quaternion.copy(this.Gq).multiply(D[i]); o.position.copy(P[i]).applyQuaternion(this.Gq).add(this.Gt); } else o.quaternion.copy(D[p]).invert().multiply(D[i]).normalize(); }
-    const b0 = this.breath; if (b0 >= 0 && !this.lite) { const s = 1 + (this.br - 0.4) * this.brA * 1.6; B[b0].scale.setScalar(s); for (const k of this.kidsOf) { B[k].scale.setScalar(1 / s); B[k].position.copy(R.off[k]).multiplyScalar(1 / s); } } const h = R.head; if (h >= 0 && this.headScale !== 1) B[h].scale.setScalar(this.headScale * (this.kidsOf.includes(h) ? B[h].scale.x : 1));
+    const b0 = this.breath; if (b0 >= 0 && !this.lite) { const s = 1 + (this.br - 0.4) * this.brA * 1.6; B[b0].scale.setScalar(s); for (const k of this.kidsOf) { B[k].scale.setScalar(1 / s); B[k].position.copy(R.off[k]).multiplyScalar(1 / s); } } const h = R.head; if (h >= 0 && this.headScale !== 1) B[h].scale.setScalar(this.headScale * (b0 >= 0 && !this.lite && this.kidsOf.includes(h) ? B[h].scale.x : 1));
     this.floor.write(B); for (const i of R.props) B[i].scale.setScalar(Math.max(1e-4, this.perchW));
     for (const w of this.wings.list) if (!w.flip && !w.bug) { const i = w.d.b[0], s = 1 - (w.skin ? 0.2 : 0.07) * this.wings.fold; B[i].scale.setScalar((this.kidsOf.includes(i) && !this.lite ? B[b0].scale.x ** -1 : 1) * s); } // a closed wing gathers its skin
   }

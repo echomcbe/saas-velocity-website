@@ -3,6 +3,7 @@ import { WARDROBE } from './wardrobe.js';
 import { GEAR, words } from './bag.js';
 import { wearDown, patch, cond, state, dressed } from './tatter.js';
 import { pic, el, left } from './board.js';
+import { gifted } from './wardrobe.js';
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // How fast you meet the ground, in metres a second, before it hurts. A normal jump lands at 4.5.
 export const SAFE = 7.4;
@@ -16,7 +17,7 @@ export class Care {
   constructor(J) { this.J = J; this.g = J.g; this.far = 0; this.q = []; this.t = 0; this.show = 0; this.told = {}; this.paint(); }
   get S() { return this.g.save; }
   // Every moment on the trail, before the step: how fast can he go?
-  before(w) { const t = this.S.trip, bare = !this.S.on.feet; w.pace = pace(t.life, t.feet ?? 100, bare); w.limp = clamp((74 - t.life) / 50, 0, 1) * .8 + clamp((45 - (t.feet ?? 100)) / 45, 0, 1) * .5; }
+  before(w) { const t = this.S.trip, bare = !this.S.on.feet; this.J.wild.hush = gifted(this.S.on, 'hush') ? .5 : 1; w.pace = pace(t.life, t.feet ?? 100, bare); w.limp = clamp((74 - t.life) / 50, 0, 1) * .8 + clamp((45 - (t.feet ?? 100)) / 45, 0, 1) * .5; }
   after(dt, w, gone, T) {
     const t = this.S.trip, bare = !this.S.on.feet, snow = w.y > 335, was = t.feet ?? 100, g = this.g; this.time(dt); t.feet = clamp(was + dt * feetChange(bare, snow, T, w.rest), 0, 100);
     if (was >= 55 && t.feet < 55) this.note('feet', 'Your feet are going numb', bare ? 'You walk slower on numb feet. Put on boots, or warm them at a fire.' : 'You walk slower until they are warm.', 'none_feet'); if (t.feet <= 0 && bare && t.life > 22) { t.life = Math.max(22, t.life - dt * .9); if (!this.frost) { this.frost = 1; this.note('frost', 'Frostbite', 'Your bare feet are hurting you. Get to a fire.', 'none_feet'); } } if (t.feet > 40) this.frost = 0;

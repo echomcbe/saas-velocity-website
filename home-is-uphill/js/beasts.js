@@ -13,8 +13,14 @@ function woolly(src) {
     P.setXYZ(i, x, y, z); C.setXYZW(i, r, g, b, a); }
   G.setAttribute('position', P); G.setAttribute('normal', N); G.setAttribute('color', C);
 }
+// Turnip: the same goat in brown and cream, no two sides alike.
+function patched(src) {
+  const G = src.geometry, P = G.attributes.position, C0 = G.attributes.color, o = new Float32Array(C0.count * 4), sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+  for (let i = 0; i < C0.count; i++) { let r = C0.getX(i), g = C0.getY(i), b = C0.getZ(i); const a = C0.itemSize > 3 ? C0.getW(i) : 1, x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (!(r < .27 && a < .03)) { const n = Math.sin(x * 9.1 + 1.3 + Math.sin(z * 5.2) * 1.2) * Math.sin(z * 6.7 + x * 4.1 + .6) + .55 * Math.sin(y * 11 + z * 8.3 + 2) * Math.sin(x * 13 - z * 4), k = sm(.05, .22, n + .07 * Math.sin(z * 61 + y * 47)); r *= .74 * (1 - k) + .30 * k; g *= .69 * (1 - k) + .145 * k; b *= .60 * (1 - k) + .062 * k; } o.set([r, g, b, a], i * 4); }
+  G.setAttribute('color', new T.BufferAttribute(o, 4));
+}
 // k: size for the fur. walk, run: how far the feet carry it in a second at normal speed. half: half its length.
-export const BEAST = { wolf: { k: 1, walk: 1.5, run: 8.4, half: .42 }, fox: { k: .5, walk: .8, run: 4.6, half: .22 }, bear: { k: 1.5, walk: 1.5, run: 7.6, half: .6 }, goat: { k: 1, walk: 1.1, run: 6, half: .35 }, sheep: { k: 1, walk: 1.1, run: 6, half: .35, from: 'goat', wool: 1, prep: woolly }, squirrel: { k: .19, walk: .5, run: 2.1, half: .08 }, reckon: { k: 1.25, walk: 1, run: 1, half: .2, comb: 1 } };
+export const BEAST = { wolf: { k: 1, walk: 1.5, run: 8.4, half: .42 }, fox: { k: .5, walk: .8, run: 4.6, half: .22 }, bear: { k: 1.5, walk: 1.5, run: 7.6, half: .6 }, goat: { k: 1, walk: 1.1, run: 6, half: .35 }, sheep: { k: 1, walk: 1.1, run: 6, half: .35, from: 'goat', wool: 1, prep: woolly }, turnip: { k: 1, walk: 1.1, run: 6, half: .35, from: 'goat', prep: patched }, squirrel: { k: .19, walk: .5, run: 2.1, half: .08 }, reckon: { k: 1.25, walk: 1, run: 1, half: .2, comb: 1 } };
 const LEFT = new T.Vector3(0, 0, 1), lib = {};
 export function fetchBeast(loader, kind, layers = 12) { return lib[kind] || (lib[kind] = loader.loadAsync('./assets/animals/' + (BEAST[kind].from || kind) + '.glb').then(g => { let src = null; const as = BEAST[kind].from || kind, clips = gaits(as, g.scene, g.animations); learn(as, g.scene, g.animations); g.scene.traverse(o => { if (o.isSkinnedMesh) src = o; }); const fur = furry(src, { n: layers, k: BEAST[kind].k, key: BEAST[kind].wool ? 'w' : BEAST[kind].comb ? 'c' : '', comb: BEAST[kind].comb, wool: BEAST[kind].wool, len: BEAST[kind].wool ? .032 : 0, prep: BEAST[kind].prep }); return { kind, scene: g.scene, dep: fur.customDepthMaterial, as, clips }; }).catch(e => { console.warn('animal', kind, e); delete lib[kind]; return null; })); }
 export class Beast {

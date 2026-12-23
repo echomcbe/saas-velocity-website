@@ -46,7 +46,7 @@ export class Wild {
   // at: where the player is. v: how fast. Returns the closest animal still here.
   update(dt, at, v, out, quiet = 0) {
     this.list.forEach((s, i) => { const d = Math.hypot(s.x - at.x, s.z - at.z); if (!this.live.has(i) && !this.gone.has(i) && d < 95 && this.live.size < 7) this.wake(i); }); let best = null, bd = 60;
-    for (const [i, a] of [...this.live]) { const d = Math.hypot(a.x - at.x, a.z - at.z); if (d > 130) { if (a.mood === 'fall') this.gone.add(i); a.s.x = a.x; a.s.z = a.z; this.drop(a); this.live.delete(i); continue; } step(this, a, dt, at, v, d, a.mood === 'run' || a.mood === 'fall' ? 0 : worry(a.s.kind, d, v) * (1 - quiet * .55), out); if (a.mood !== 'fall' && a.mood !== 'run' && d < bd) { bd = d; best = a; } }
+    for (const [i, a] of [...this.live]) { const d = Math.hypot(a.x - at.x, a.z - at.z); if (d > 130) { if (a.mood === 'fall') this.gone.add(i); a.s.x = a.x; a.s.z = a.z; this.drop(a); this.live.delete(i); continue; } step(this, a, dt, at, v, d, a.mood === 'run' || a.mood === 'fall' ? 0 : worry(a.s.kind, d, v, this.hush || 1) * (1 - quiet * .55), out); if (a.mood !== 'fall' && a.mood !== 'run' && d < bd) { bd = d; best = a; } }
     this.fly(dt, at, out); return best && { a: best, d: bd }; }
   // ---------- the bow
   shoot(from, dir, power) { const g = this.arrow.clone(), v = dir.clone().normalize().multiplyScalar(24 + 34 * power); g.position.copy(from); this.scene.add(g); this.arrows.push({ g, p: from.clone(), v, t: 0, broken: Math.random() < .25 }); if (this.arrows.length > 16) this.scene.remove(this.arrows.shift().g); }

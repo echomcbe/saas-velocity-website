@@ -40,6 +40,8 @@ const HOME = J('D | G/D', cA, cO, cB, 'D/F#', 'Bm7 | Em7 A | D', 'G | D/F# | G |
 const LET = 'D | D/F# | G | A | Bm7 | G | D/A | A | D | D/F# | Em7 | G | D/F# | G | Asus4 | A', LETt = J(rest(3), 'r:3 A3:3 | D4:2 C#4 B3:3 | B3:2 A3 F#3:2 D3 | E3:6', R, 'A3:2 D4 E4:3', R, 'r:3 G3:2 B3 | D4:6 | A3:2 D4 F#4:3 | E4:2 D4 B3:3 | D4:3 E4:3', R);
 
 // ---- the pieces. bars: how long one time through is; gap: seconds of quiet before it comes round again; vol: its level; play(w, bar, x) writes one bar, x is how tense or busy (0 to 1)
+// Dad's song the way the fiddler on the trail plays it: once plain, once high, and the harbour dance in between.
+export const BUSK = J(A, O, B, O, Hb);
 export const MOODS = {
   title: { bpm: 50, beat: 3, n: 6, bars: 24, gap: [8, 14], eager: 1, wet: 1.1, flex: b => b % 4 === 3 ? .035 : b % 4 === 0 ? .01 : 0, play(w, b) {
     const v = w.pass % 2; w.arp('hrp', TITLE, b, b % 2 ? '0 2 4 5 4 2' : '0 2 4 3 5 4', b < 4 ? .42 : .34, { lo: 38 }); if (b % 4 === 0) w.arp('chm', TITLE, b, '. . . . 5 .', .1, { lo: 62 });

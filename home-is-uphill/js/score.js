@@ -1,7 +1,7 @@
 // The orchestra: plays the pieces in score-music.js with the notes in assets/score, a bar at a time, and changes from one to the next on the beat.
 import { tune } from './sound.js';
 import { NOTES } from './score-notes.js';
-import { MOODS, STINGS, ALIAS, SONG } from './score-music.js';
+import { MOODS, STINGS, ALIAS, SONG, BUSK } from './score-music.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 // where each player sits, from 0 (far left) to 4 (far right), one letter for each half of a section; and how much of the hall we hear: 0 close, 1 in the room, 2 far back
 const SEAT = { vln: [0, 2, 1], vla: [1, 3, 1], vc: [2, 4, 1], cb: [3, 3, 0], sol: [2, 2, 1], flt: [1, 1, 2], clr: [3, 3, 1], fid: [1, 1, 1], hrp: [1, 1, 1], gtr: [3, 3, 0], pno: [2, 2, 1], gls: [0, 4, 2], chm: [3, 3, 2], cho: [0, 4, 2], hu1: [2, 2, 0], hrn: [1, 1, 2], lbr: [3, 3, 1], trv: [0, 2, 1], trc: [2, 4, 1], spv: [1, 1, 1], spc: [3, 3, 0], piz: [2, 2, 1], bel: [3, 3, 2], bo: [2, 2, 0], bd: [2, 2, 0], tk: [2, 2, 1], tl: [3, 3, 0], th: [1, 1, 0], sh: [4, 4, 0], cy: [3, 3, 1], gg: [1, 1, 2], rl: [2, 2, 1] };
@@ -98,6 +98,13 @@ export class Score {
   }
   // A few notes over whatever is playing: scares, finds, a view.
   sting(k, a = 0) { const s = STINGS[k], c = this.c; if (!s || !c || !this.ready || !this.snd.music) return; const t = c.currentTime + .03, d = this.over = this.over && this.over.t > t - 20 ? this.over : { name: 'sting', f: {}, v: 1, t }; if (s.duck) this.duck(s.duck, s.len || 2); const w = new Hand(this); w.set({ d, m: { n: 6, beat: 3, tr: 0 }, next: t, u: s.u || .16, x: a, pass: 0, b: 0 }); s.play(w, 0, a); this.flush(t + .3); (this.marks = this.marks || []).push({ t, n: 'sting ' + k }); }
+  // The fiddler on the trail. v: how near he is (nothing to 1), pan: left or right. The orchestra makes room for him.
+  busk(v, pan) {
+    const c = this.c; this.near = v; let k = this.bk; if (!c || !this.ready || !this.snd.music || v < .01 && !k) return; const now = c.currentTime;
+    if (!k) { const g = c.createGain(), s = c.createGain(), q = c.createStereoPanner ? c.createStereoPanner() : c.createGain(); g.gain.value = 0; s.gain.value = .3; g.connect(q); q.connect(this.dry); q.connect(s); s.connect(this.send); k = this.bk = { g, q, b: 0, next: 0, t0: 0, u: 60 / 63 / 3, d: { name: 'busk', f: { fid: [g] }, v: 1 }, hand: new Hand(this) }; }
+    k.g.gain.setTargetAtTime(v, now, .12); if (k.q.pan) k.q.pan.setTargetAtTime(clamp(pan, -1, 1) * .8, now, .1); if (v < .01) return; if (k.next < now - .05) k.next = now + .08;
+    while (k.next < now + .7) { const n = k.b % 27, w = k.hand; k.t0 = k.next; w.set({ d: k.d, m: { n: 6, tr: 0 }, next: k.next, u: k.u, x: 0, pass: 0, b: n }); if (n < 24) { w.mel('fid', BUSK, n, .95, { up: n >= 16 ? 12 : 0, scoop: 1 }); if (n % 2 === 0 || n >= 16) w.one('fid', n % 8 === 3 || n % 8 === 7 ? 57 : 62, 0, 5.6, .26, { leg: 1, a: .12 }); } k.b++; k.next += k.u * 6; }
+  }
   duck(v, s) { this.low1 = { v, t: this.c.currentTime + s }; }
   // Each hold you take plays the next note of Dad's song.
   grab() { const c = this.c; if (!c || !this.ready || !this.snd.music || !this.cur || !/climb|crown/.test(this.cur.n)) return; const n = SONG[this.step++ % SONG.length], b = this.beat, now = c.currentTime + .02, q = b.u / 2, t = b.t + Math.ceil((now - b.t) / q) * q; this.over = this.over || { name: 'sting', f: {}, v: 1, t: now }; this.over.t = now; this.note(this.over, 'hrp', n + 12, t, 2, .5, { key: 1 }); this.note(this.over, 'chm', n + 24, t, 2, .07, { key: 1 }); this.flush(now + .25); }
@@ -105,7 +112,7 @@ export class Score {
   // ---- watching the game, a few times a second
   watch() {
     const c = this.c, S = this.snd; if (!c || !this.see) return; const now = c.currentTime; if (now - (this.saw || -9) < .22) return; this.saw = now; let s; try { s = this.see(); } catch (e) { return; }
-    const said = ['tell', 'tell2', 'line'].some(id => { const e = document.getElementById(id); return e && e.classList.contains('on'); }), l = this.low1; this.bus.gain.setTargetAtTime((said ? .66 : 1) * (l && l.t > now ? l.v : 1), now, l && l.t > now ? .06 : .5); 
+    const said = ['tell', 'tell2', 'line'].some(id => { const e = document.getElementById(id); return e && e.classList.contains('on'); }), l = this.low1; this.bus.gain.setTargetAtTime((said ? .66 : 1) * (l && l.t > now ? l.v : 1) * (1 - .95 * clamp((this.near || 0) * 2.4, 0, 1)), now, l && l.t > now ? .06 : .5); 
     if (this.held && (S.scene !== this.held.scene || (this.mode && s.mode !== this.mode))) this.held = null; this.mode = s.mode; if (this.held) return; const [n, x, now1, why] = this.choose(s, now); if (x !== undefined) this.x = x; if (!n) return; const C = this.cur; if (C && C.m.once && !C.resting && !now1 && AMBLE[n]) return; // let the last phrase finish
     // small changes of heart have to last a moment before the music follows
     if (n !== this.want) { if (now1 || !this.want) this.go(n, now1, why); else { if (this.maybe !== n) { this.maybe = n; this.since = now; } if (now - this.since > (CALM[n] ?? 1.2)) this.go(n, false, why); } } else this.maybe = null;
@@ -191,5 +198,5 @@ export function addScore(snd, see, o) {
   snd.build = c => { build(c); safe(() => S.build(c))(); if (typeof setInterval === 'function' && !S.offline) setInterval(safe(() => { if (!snd.held || !document.hidden) S.pump(); }), 90); }; snd.tick = safe(() => { if (S.failed) return tick(); S.watch(); });
   snd.fx = (k, a) => { fx(k, a); if (k === 'grab') safe(() => S.grab())(); if (BIG[k] && S.c) S.duck(...BIG[k]); }; snd.wild = (k, a) => { wild(k, a); if (BIG[k] && S.c) S.duck(...BIG[k]); }; snd.set = (k, on) => { set(k, on); if (k === 'music' && S.c) { const t = S.c.currentTime; for (const g of [S.dry, S.wet]) g.gain.setTargetAtTime(on ? LOUD : 0, t, .08); if (on && S.cur) { S.cur.d.v = 0; S.cur = null; } } };
   snd.hold = on => { hold(on); clearTimeout(S.nap); if (on && document.hidden && S.c) S.nap = setTimeout(() => { if (document.hidden) S.c.suspend().catch(() => {}); }, 500); else if (!on && S.c && S.c.state !== 'running') S.c.resume().catch(() => {}); };
-  snd.mood = safe((k, q) => S.mood(k, q)); snd.sting = safe((k, a) => S.sting(k, a)); snd.heat = safe(x => S.heat(x)); if (!S.offline && !(o && o.wait)) S.load(); return S;
+  snd.mood = safe((k, q) => S.mood(k, q)); snd.sting = safe((k, a) => S.sting(k, a)); snd.heat = safe(x => S.heat(x)); snd.busk = safe((v, p) => S.busk(v, p)); if (!S.offline && !(o && o.wait)) S.load(); return S;
 }

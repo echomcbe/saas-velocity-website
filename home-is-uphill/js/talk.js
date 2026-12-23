@@ -4,6 +4,7 @@ import { WARDROBE, SLOTS } from './wardrobe.js';
 import { el, pic, lump, deal, left, flames, card, cards, slot, tabs, strip } from './board.js';
 import { torn, rags, patch, mended, cond, state, lasts, life, GEARS } from './tatter.js';
 import { ITEMS, GEAR, MEALS, has, take, give, words, cook, price as cost, room, MAX, lots, sold, FLETCH } from './bag.js';
+import { HIDDEN } from './embers.js';
 import X from './words-wild.js';
 import C from './words-camps.js';
 import { SEW, warmth, limit, deg } from './survive.js';
@@ -21,7 +22,7 @@ export class Talk {
   got(k, then) { this.g.snd.fx('photo'); this.g.snd.sting('find'); this.say('You have ' + GEAR[k].name.replace(/^([A-Z])(?=[a-z]+ )/, (m, a) => /^Marta|^Jonas/.test(GEAR[k].name) ? a : a.toLowerCase()) + ' now. ' + GEAR[k].text); this.saying = 0; this.buttons([['Continue', then, true]]); }
   menu(quiet, stay) {
     const P = PEOPLE[this.id], t = this.trip, heard = t.heard.includes(this.id), done = this.g.save.done > 0 && !t.told.includes(this.id); if (!quiet) { if (done && P.done) { t.told.push(this.id); this.g.keep(); this.lines(P.done, () => this.menu(true)); return; } else this.say(P.again[(t.nights + this.n++) % P.again.length]); }
-    this.buttons([...this.quest(P), [heard ? 'Hear the story again' : P.ask, () => this.lines(P.story, () => this.told(heard)), !heard], ...(heard && X.creature.ask[this.id] ? [[t.told.includes('rk-' + this.id) ? 'Hear about ' + X.creature.name + ' again' : X.creature.ask[this.id], () => this.lines(X.creature.tales[this.id], () => { if (!t.told.includes('rk-' + this.id)) { t.told.push('rk-' + this.id); this.g.keep(); } this.menu(true); }), !t.told.includes('rk-' + this.id)]] : []), ['Trade', () => this.trade(), heard && (t.told.includes('rk-' + this.id) || !X.creature.ask[this.id])], ['Ask about fires', () => { this.say(this.g.fires() || (t.lit.length > 5 ? 'You have found every fire I know of.' : 'You have lit all the old ones near here. The next is a long way off.')); this.menu(true, true); }], ['Say goodbye', () => this.close()]]);
+    this.buttons([...this.quest(P), [heard ? 'Hear the story again' : P.ask, () => this.lines(P.story, () => this.told(heard)), !heard], ...(heard && X.creature.ask[this.id] ? [[t.told.includes('rk-' + this.id) ? 'Hear about ' + X.creature.name + ' again' : X.creature.ask[this.id], () => this.lines(X.creature.tales[this.id], () => { if (!t.told.includes('rk-' + this.id)) { t.told.push('rk-' + this.id); this.g.keep(); } this.menu(true); }), !t.told.includes('rk-' + this.id)]] : []), ['Trade', () => this.trade(), heard && (t.told.includes('rk-' + this.id) || !X.creature.ask[this.id])], ['Ask about fires', () => { this.say(this.g.fires() || (t.lit.length >= HIDDEN.length ? 'You have found every fire I know of.' : 'You have lit all the old ones near here. The next is a long way off.')); this.menu(true, true); }], ...(P.with && this.g.mate ? [['Walk together for a while', () => { const id = this.id; this.close(); this.g.mate(id); }]] : []), ['Say goodbye', () => this.close()]]);
   }
   // The small thing somebody needs, and what they give you for it.
   quest(P) {

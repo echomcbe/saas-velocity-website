@@ -54,6 +54,42 @@ export default {
     "I am saving him a pepermint. It is only a bit licked."
    ],
    "think": "I've got his hat. She thinks it's keeping him warm, and I've got his hat. I get up and climb."
+  },
+  {
+   "id": "look",
+   "note": [
+    "Mum says you can see the harbour from here.",
+    "I saw a boat and waved for an hour. It was a rock.",
+    "The goat waved too, in her way. The rock did not wave bak."
+   ],
+   "think": "I'd have waved at the rock as well. I look for a while, in case it has moved."
+  },
+  {
+   "id": "kettle",
+   "note": [
+    "We are leaving the kettle because we carry too much.",
+    "Mum went back for it. Then she left it agane.",
+    "Whoever finds it, it pours crooked."
+   ],
+   "think": "It's ours. It always poured crooked. Dad said there was something wrong with the table."
+  },
+  {
+   "id": "chair",
+   "note": [
+    "We sat in the stone chair one at a time, to be fair.",
+    "The goat sat in it twice, which is not fare.",
+    "Mum went quiet and said it was the wind."
+   ],
+   "think": "Mum only ever goes quiet about one thing. I sit in the chair. It's still warm, but that's the sun."
+  },
+  {
+   "id": "door",
+   "note": [
+    "There was a hut here and now there is mostly a door.",
+    "I nocked. Mum laughed for the first time since the storm.",
+    "So I did it again, for as long as it worked."
+   ],
+   "think": "I knock as well. Twice, the way you do at home. Then I stand there a good while with my hand on it."
   }
  ],
  "light": {

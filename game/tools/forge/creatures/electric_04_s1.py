@@ -38,7 +38,7 @@ for i in range(8, 20, 3): c('jaw', BK[i] - UP * br_(i / 20) * .60, BK[min(20, i 
 if not S2: e('head', tuple(BK[-1] + V(0, .016, .004)), (.072, .060, .056), .020)  # the round nose tip, much too big for the rest
 EY, ER, D0 = at2((V(.2150, .0400, .1950), .0980, unit(V(.66, .04, .75))), (V(.1750, .0500, .1650), .0790, unit(V(.66, .03, .75)))); LK = ER / .0585; U0 = unit(np.cross(UP, D0)); V0 = np.cross(D0, U0); borrow(G_, 'electric_03_s1', 'shell')
 if S2: c('head', (.040, .130, .260), (.150, .135, .225), .040, .044, .040); c('head', (.150, .135, .225), (.265, .150, .090), .044, .032, .045)  # a straight heavy ledge: nobody shall see that it is not really angry
-shell(0., -.12, .86, .60, 1.12, 9.) if S2 else shell(0., -.18, .85, .60, 1.12)
+shell(0., -.12, .86, .60, 1.20, 9.) if S2 else shell(0., -.18, .86, .60, 1.20)
 K.my = lambda P: K.hc[1] + np.interp(K.hp(P)[:, 2], BK[:, 2], BK[:, 1] - np.array([br_(t) for t in np.linspace(0, 1, 21)]) * .38) * H; K.mz = at2((.52, .72), (.75, 1.10)); mark('face', i0); K.dec.append(dict(o=h(*(EY + D0 * ER)), d=D0, z=ER * .9 * H))
 borrow(G_, GP, 'eyeballs', change={'eyeballs': [("RI, PU = 77., 40.", "RI, PU = 77., (38. if S2 else 46.)"), ("top=.22", "top=(.20 if S2 else .26)")]})
 K._eyes = eyeballs; NP0 = len(b.p); K.freeze(); K.hit = lambda o, d, far=.9: _ray(K.base, np.asarray(o, float), np.asarray(unit(d), float), float(far)); BASE = b.arrays()[:NP0]; LAB = np.zeros(NP0, int)
@@ -116,4 +116,5 @@ K.pose = {n: list(map(float, v)) for n, v in G.p.items()}
 if S2: K.pose['ring0'] = [.05, .3, -.08]
 from wonder import wonder
 wonder(K, colors=['#4a1c56', '#f0761e', '#38f0e6'], ends=[('halo', -.10, 1.)], into='sparks', trace='sparks', heart=(0, CY_, 0), power=tuple(map(float, NT)), reach=at2(.16, .24))
-K.save(res=at2(.0042, .0062), tris=at2(38000, 50000))
+from zapkit import firm; firm(K)
+K.save(res=at2(.0036, .0050), tris=at2(38000, 50000))

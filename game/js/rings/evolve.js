@@ -1,0 +1,139 @@
+// Growing for good: a ring creature becomes its next self (stage 2, stage 3) or a legendary rises. transform.js runs it as run('evolve', o).
+//
+// The old body turns to light and breaks apart the way its class does it (stagings.js), the light gathers into a new shape, and then comes the reveal, the greatest moment of a ring:
+//   land   the new body stands there black against the glow of its class, everything falls silent
+//   eyes   it opens its eyes      marks   the marks of its class begin to burn      cry   colour, light, one great wave and its own cry, then its own gesture
+//   name   only now the picture says who it is and what it can do       free   you may move again
+// The lens stands at knee height, about 38 degrees beside its nose, and far enough away that the body fills 60 to 70 % of the picture: frameShot() measures that from the real points of the body, so it is right for 0.8 m and for 26 m.
+//
+// o: {from, to, cls, ring, twin, rings, skip, appear, grand, card: {name, stage, news, line}}   grand = a legendary rises: slower and bigger.   After the scene o.placed tells whether the player was moved to the edge of the picture.
+import * as THREE from 'three';
+import { clamp, lerp, TAU, angDiff } from '../util.js';
+import { Disc, HALO, BOOST, ease, seg } from './stagecraft.js';
+import { STAGINGS, TIME } from './stagings.js';
+
+const { io, in2, in3, out2, out3, back, bump } = ease, { sin, cos, tan, atan, atan2, abs, max, min, hypot, PI } = Math, D2R = PI / 180;
+const V = new THREE.Vector3(), W = new THREE.Vector3(), X = new THREE.Vector3(), Q = new THREE.Quaternion(), M = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0);
+const MARKS = ['cast', 'grow', 'light', 'flow', 'close', 'land'], POINTS = { fire: 9, water: 12, ice: 6, earth: 8, leaf: 10, magic: 7, sky: 10, electric: 7, fairy: 9, poison: 8, dark: 9, light: 12 }, FOOT = 0.74, FULL = 0.655, WIDE = 0.86;
+
+/** Where the lens has to stand so that a body fills the picture. pts: points of the body in the world, base: its place on the ground, yaw: where it looks.
+ *  Gives {a, D, fov, eye, look, share, half, phi, side}: a the direction from the body to the lens, side 1 or -1. */
+export function frameShot(w, pts, base, yaw, { aspect = 1.78, from = null, knee = 0.5, height = 2 } = {}) {
+  const n = pts.length / 3, q = new Float32Array(n), x = new Float32Array(n), h = new Float32Array(n), eye = new THREE.Vector3(), mid = height / 2, fov0 = lerp(38, 60, clamp(Math.log2(max(1, height)) / 4)); let best = null;
+  const ground = (px, pz) => { const g = w.groundAt(px, base.y + 2.5, pz), s = w.waterAt?.(px, pz); return max(isFinite(g) ? g : base.y, isFinite(s) ? s + 0.1 : -1e9); };
+  for (const plus of [0, 12, 22]) {
+    for (const side of [1, -1]) for (const phi of [38, 32, 46, 56]) {
+      const a = yaw + side * phi * D2R, sa = sin(a), ca = cos(a), T = tan((fov0 + plus) * D2R / 2); for (let i = 0; i < n; i++) { const dx = pts[i * 3] - base.x, dz = pts[i * 3 + 2] - base.z; q[i] = dx * sa + dz * ca; x[i] = dx * ca - dz * sa; h[i] = pts[i * 3 + 1] - base.y; }
+      const see = (D) => { const ey = max(ground(base.x + sa * D, base.z + ca * D) - base.y + knee, -3); let lo = 9, hi = -9, l = 9, r = -9; for (let i = 0; i < n; i++) { const z = D - q[i]; if (z < 0.6) return null; const e = (h[i] - ey) / z, s = x[i] / z; if (e < lo) lo = e; if (e > hi) hi = e; if (s < l) l = s; if (s > r) r = s; } const pitch = atan(lo) + atan(FOOT * T); return { ey, pitch, m: (atan(l) + atan(r)) / 2, share: (tan(atan(hi) - pitch) / T + FOOT) / 2, half: tan((atan(r) - atan(l)) / 2) / (T * aspect) }; };
+      let lo = 0.9, hi = 120; for (let i = 0; i < 22; i++) { const D = (lo + hi) / 2, s = see(D); if (!s || s.share > FULL || s.half > WIDE) lo = D; else hi = D; } const s = see(hi); if (!s) continue;
+      // nothing may stand between the lens and the body
+      let shut = 0; eye.set(base.x + sa * hi, base.y + s.ey, base.z + ca * hi); for (const top of [0.85, 0.5]) for (let i = 0; i < 8; i++) { const k = i / 8, d = hi * (1 - k); if (d < 0.6) break; V.set(eye.x + (base.x - eye.x) * k, lerp(eye.y, base.y + height * top, k), eye.z + (base.z - eye.z) * k); if ((w.heightAt?.(V.x, V.z) ?? -1e9) > V.y - 0.1) shut += 1; else if (w.collide) { W.copy(V); w.collide(W, 0.3); if (hypot(W.x - V.x, W.z - V.z) > 0.12) shut += 1; } }
+      const bad = min(shut, 4) * 2 + abs(phi - 38) * 0.02 + max(0, 0.6 - s.share) * 5 + plus * 0.05 + (from === null ? 0 : abs(angDiff(from, a)) * 0.12); if (!best || bad < best.bad) best = { ...s, bad, shut, a, side, phi, D: hi, fov: fov0 + plus, T, aspect };
+    }
+    if (best && best.shut === 0) break;
+  }
+  if (!best) best = { ey: knee, pitch: 0, m: 0, share: 0, half: 0, a: yaw + 38 * D2R, side: 1, phi: 38, D: max(2, height * 2), fov: fov0, T: tan(fov0 * D2R / 2), aspect, shut: 9 };
+  const B = best, sa = sin(B.a), ca = cos(B.a), T = B.T, aim = tan(B.m - B.side * atan(clamp(0.94 - B.half, 0, 0.09) * T * B.aspect)); B.m = aim; /* a little room on the side it looks to: there the player stands */ B.eye = new THREE.Vector3(base.x + sa * B.D, base.y + B.ey, base.z + ca * B.D); B.look = new THREE.Vector3(B.eye.x + (-sa + ca * aim) * B.D, B.eye.y + tan(B.pitch) * B.D * hypot(1, aim), B.eye.z + (-ca - sa * aim) * B.D); B.mid = mid; return B;
+}
+/** A place for the player at the edge of that picture, on the side the creature looks to, clear of its body, on firm ground. null = there is none. */
+export function edgeSpot(w, B, pts, base, height, room = 0.9) {
+  const n = pts.length / 3, sa = sin(B.a), ca = cos(B.a); for (const s of [-B.side, B.side]) for (const far of height < 3 ? [B.D + lerp(3.8, 1.8, clamp((height - 0.6) / 1.8)), B.D + 3, B.D * 1.1 + 4.5] : [B.D * 0.86, B.D, B.D * 0.72, B.D * 1.2]) for (const e of [0.8, 0.72, 0.86]) {
+    const t = B.m + s * e * B.T * B.aspect, x = B.eye.x + (-sa + ca * t) * far, z = B.eye.z + (-ca - sa * t) * far, y = w.groundAt(x, base.y + 2, z); if (!isFinite(y) || abs(y - base.y) > 1.6) continue; const s2 = w.waterAt?.(x, z); if (isFinite(s2) && s2 > y + 0.5) continue; let ok = true; for (let i = 0; i < n && ok; i++) if (pts[i * 3 + 1] < base.y + 2.4 && hypot(pts[i * 3] - x, pts[i * 3 + 2] - z) < room) ok = false; if (!ok) continue; V.set(x, y, z); w.collide?.(V, 0.4); if (hypot(V.x - x, V.z - z) > 0.15) continue; return new THREE.Vector3(x, y, z);
+  } return null;
+}
+
+/** The real body, but black: only its own glowing eyes and marks are left. Colours come back by themselves in free(). */
+class Ink {
+  constructor(c) {
+    this.root = c.root; this.info = c.view?.info; this.anim = c.view?.anim; this.L = []; this.off = []; const own = new Set(this.info?.materials || []); if (!own.size) return; for (const m of own) this.L.push({ m, c: m.color?.clone(), e: m.emissiveIntensity ?? 1, env: m.envMapIntensity ?? 1, eye: !!m.userData.eye });
+    c.root.traverse((o) => { if (!(o.isMesh || o.isPoints || o.isSprite || o.isLine) || o.userData.lightShell) return; if (!(Array.isArray(o.material) ? o.material : [o.material]).some((m) => own.has(m))) { this.off.push([o, o.layers.mask]); o.layers.set(31); } });
+  }
+  get lost() { return !!this.L.length && this.info?.materials && !this.info.materials.includes(this.L[0].m); }
+  set(colour, marks, eyes, lid) { for (const q of this.L) { if (q.c) q.m.color.copy(q.c).multiplyScalar(colour); if ('emissiveIntensity' in q.m) q.m.emissiveIntensity = q.e * (q.eye ? eyes : marks); if ('envMapIntensity' in q.m) q.m.envMapIntensity = q.env * colour; } if (this.anim) this.anim.lidMin = lid > 0.001 ? lid : undefined; }
+  /** The parts that are not skin: flames, orbs, windows into another sky. */
+  light() { for (const [o, m] of this.off) o.layers.mask = m; this.off.length = 0; }
+  free() { this.set(1, 1, 1, 0); this.light(); this.L.length = 0; }
+}
+
+const CSS = `.rgrow{position:absolute;top:13vh;width:min(46rem,44vw);pointer-events:none;color:var(--iv,#f8f1e2);z-index:40;text-shadow:0 .1rem .5rem rgba(10,6,14,.95),0 0 1.8rem rgba(10,6,14,.85);animation:rgrow 5.2s cubic-bezier(.2,.8,.2,1) both}.rgrow.l{left:5vw}.rgrow.r{right:5vw;text-align:right}.rgrow h1{font-family:var(--disp,Georgia,serif);font-weight:400;font-size:min(6.4rem,11vw);line-height:1;margin:0}.rgrow small{display:block;font-size:1.8rem;color:var(--gold,#e8d6ae);margin:0 0 .5rem}.rgrow p{margin:.8rem 0 0;font-size:1.8rem;line-height:1.4}.rgrow p b{color:var(--gold,#e8d6ae);font-weight:600}@keyframes rgrow{0%{opacity:0;transform:translateY(1.2rem)}10%{opacity:1;transform:none}86%{opacity:1}100%{opacity:0}}.calm .rgrow{animation-timing-function:linear}`;
+/** Who it is now and what it can do. */
+function card(o, right) {
+  const root = document.getElementById('ui') || document.body, box = document.createElement('div'), add = (tag, text, to = box) => { const n = document.createElement(tag); n.textContent = text; to.appendChild(n); return n; }; if (!document.getElementById('rgrow-css')) { const s = document.createElement('style'); s.id = 'rgrow-css'; s.textContent = CSS; document.head.appendChild(s); }
+  box.className = 'rgrow ' + (right ? 'r' : 'l'); box.setAttribute('role', 'status'); if (o.stage) add('small', o.stage); add('h1', o.name); if (o.line) add('p', o.line); if (o.news?.length) { const p = add('p', o.news.length > 1 ? 'New moves: ' : 'New move: '); add('b', o.news.join(' and '), p); } root.appendChild(box); box.addEventListener('animationend', () => box.remove()); setTimeout(() => box.remove(), 9000); return box;
+}
+
+export function makeEvolve(Stage) {
+  return class Evolve extends Stage {
+    constructor(T, kind, o) {
+      super(T, kind, o); const S = this.S, F = (this.F = { ...TIME, ...this.spec.T }), G = (this.grand = o.grand ? 1 : 0), k = 1.55 * (G ? 1.3 : 1); // F: the clock of the class pieces, S.T: the clock of this scene
+      const L = 0.7 + F.land * k, t = this.calm ? { cast: 0, grow: 0.3, light: 0.4, flow: 0.8, close: 1.3, land: 1.45, eyes: 1.65, marks: 1.85, cry: 2.1 } : { cast: 0, grow: 0.7, light: 0.95, flow: 0.7 + F.flow * k * 0.75, close: 0.7 + F.close * k, land: L, eyes: L + (G ? 0.85 : 0.55), marks: L + (G ? 1.35 : 0.85), cry: L + (G ? 2 : 1.25) }; t.name = t.cry + (this.calm ? 1.2 : G ? 2.4 : 1.8); t.free = t.name + (this.calm ? 0.6 : G ? 1.7 : 0.9); t.end = t.free + 0.8; S.T = t;
+      this.show(o.from, true); this.cover(this.A, o.from); this.fa = this.wideFit(this.A.box); o.to.pos.copy(o.from.pos); o.to.root.position.copy(o.from.pos); o.to.yaw = o.from.yaw; o.to.root.rotation.y = o.from.yaw; o.to.root.updateWorldMatrix(true, true); this.cover(this.Bd, o.to); this.show(o.to, false); this.fb = this.wideFit(this.Bd.box); S.whole = true; S.R = this.fb.R; S.H = this.fb.H; S.size = clamp(S.R / 1.4, 0.6, 4); S.C.set(S.base.x, this.fa.mid, S.base.z);
+      this.frame(); this.cam0 = { ...this.cam0, yaw: o.from.yaw }; this.side = this.shotB.side; // from here on angles count from the nose of the creature, not from the back of the player
+      this.layR = clamp(S.R * 2.4 + 1.6, 4, 18); this.rig.flood.lay(S.ground, S.base, this.layR); this.kit.start(S); this.streamsSet(); this.crew = this.rig.more(max(0, (o.rings || 2) - 1), () => o.twin?.() || T.rings.model(o.from.id, { stage: o.to.stage })); o.from.hold = o.to.hold = true; o.from.play?.('evolve'); T.sound('evolve', this.pos); this.g.ui?.cinematic?.(true); this.cin = true;
+      const r = this.rig; if (!r.crownOf) { r.crownOf = { glow: new Disc(r.u, 10), halo: new Disc(r.u, HALO, 9) }; r.node.add(r.crownOf.glow.mesh, r.crownOf.halo.mesh); } this.glow = r.crownOf.glow; this.halo = r.crownOf.halo; this.halo.u.uSeed.value = POINTS[this.cls] || 9; try { this.g.renderer.compileAsync?.(o.to.root, this.g.camera, this.g.scene)?.catch?.(() => {}); } catch (e) { /* then it is built when it is first seen */ }
+    }
+    wideFit(b) { const x = b.max.x - b.min.x, y = b.max.y - b.min.y, z = b.max.z - b.min.z; return { R: clamp(hypot(x, z) * 0.36, 0.5, 9), H: clamp(y, 0.6, 20), rad: hypot(x, y, z) / 2, mid: (b.min.y + b.max.y) / 2, tall: y }; }
+    streamsSet() { const s = this.rig.streams; s.set(this.A.points(s.max, 3), this.Bd.points(s.max, 5)); const n = s.u; n.uR.value = this.S.R; n.uH.value = this.S.H; n.uGround.value = this.S.base.y; n.uSize.value = 0.026 * Math.sqrt(max(1, this.S.size)); }
+    frame() { const S = this.S, g = this.g, b = this.Bd.box; this.pts = this.Bd.points(420, 11); this.high = max(0.4, b.max.y - S.base.y); this.shotB = frameShot(g.world, this.pts, S.base, this.o.to.yaw || 0, { aspect: g.camera.aspect || 1.78, from: this.cam0.yaw, knee: min(0.5, 0.12 + this.high * 0.3), height: this.high }); let r = 0, q = 0; for (let i = 0; i < this.pts.length; i += 3) { const dx = this.pts[i] - S.base.x, dz = this.pts[i + 2] - S.base.z; q = max(q, -(dx * sin(this.shotB.a) + dz * cos(this.shotB.a))); r = max(r, abs(dx * cos(this.shotB.a) - dz * sin(this.shotB.a))); } this.deep = q; this.broad = r; }
+
+    /** The player steps to the edge of the picture and looks up. Nobody sees it: it happens while the light is at its brightest. */
+    seat() {
+      const P = this.g.player, o = this.o, S = this.S; if (this.fromHuman || P.mode !== 'human' || o.stay) return; const at = edgeSpot(this.g.world, this.shotB, this.pts, S.base, this.high, this.high < 3 ? 1 : 1.3); if (!at) return; P.pos.copy(at); P.vel?.set?.(0, 0, 0); P.yaw = atan2(S.base.x - at.x, S.base.z - at.z); P.walker?.reset?.(); P.last?.copy?.(P.pos); P.camYaw = P.yaw + PI; if (P.human) P.human.planted = false; o.placed = true;
+    }
+    step(dt) {
+      const S = this.S, T = S.T, o = this.o, g = this.g, A = this.A, B = this.Bd, a = A.u, b = B.u, sp = this.spec, rig = this.rig; if (o.skip && this.t > 0.5 && this.t < T.cry && ['interact', 'attack', 'jump', 'menu'].some((k) => g.input.hitAny(k))) this.skipped = true;
+      const t = (this.t += dt * (this.skipped && this.t < T.cry - 0.1 ? 5 : 1)); rig.u.uTime.value += dt * (t > T.land + 0.2 && t < T.cry ? 0.3 : 1); /* the world holds its breath */ if (A.lost && t < T.close) this.cover(A, o.from); if (B.lost && t < T.land + 0.6) this.cover(B, o.to);
+      const m = io(seg(t, T.flow, T.close)), up = max(1, this.fa.H / 2.2); S.B = lerp(clamp(this.fa.R / S.R, 0.25, 1), 1, m); S.spin += dt * lerp(1.2, 8, io(seg(t, T.grow, T.flow))) * (this.calm ? 0.25 : 1); S.glow = 0.2 + 0.8 * seg(t, T.light, T.flow) - 0.7 * seg(t, T.land, T.land + 0.3);
+
+      // the two bodies of light, on the road of their class
+      const cov = seg(t, T.light, T.light + 0.6); a.uDirIn.value = 1; a.uIn.value = lerp(-0.12, 1.2, cov); a.uRag.value = t < T.flow ? 0.16 : a.uDirOut.value === 0 ? 1 : sp.ragA ?? 0.34; a.uDirOut.value = sp.dirA ?? 1; a.uOut.value = lerp(-0.1, 1.15, io(seg(t, T.flow, lerp(T.flow, T.close, 0.72)))); a.uGlow.value = 0.8 + 0.4 * bump(seg(t, T.light, T.close));
+      const vb = seg(t, T.flow + 0.15, T.close); b.uDirIn.value = sp.dirB ?? 2; b.uRag.value = b.uDirIn.value === 0 ? 1 : sp.ragB ?? 0.3; b.uIn.value = t >= T.land ? 2 : lerp(-0.1, 1.2, out2(vb)); b.uGlow.value = 0.85 + 0.5 * bump(seg(t, T.close, T.land + 0.3)); b.uOut.value = -1;
+      if (t < T.land) { const c = this.clock(t); if (this.calm) b.uSc.value = lerp(clamp(this.fa.H / this.fb.H, 0.35, 0.95), 1, back(seg(t, T.flow + 0.2, T.close + 0.1))); else { S.T = this.F; try { sp.move(c, S, a, b); } finally { S.T = T; } a.uLift.value *= up; } }
+      else { b.uSc.value = 1; b.uLift.value = b.uWob.value = b.uTwist.value = b.uSpin.value = b.uSqueeze.value = b.uHeat.value = 0; b.uShift.value.set(0, 0, 0); b.uFloor.value = -1e6; b.uDirOut.value = sp.dirC ?? 1; b.uRag.value = 0.16; b.uOut.value = lerp(-0.12, 1.16, seg(t, T.land + 0.02, T.land + 0.34)); } // the light runs off it and leaves it dark
+      A.show(cov > 0 && t < T.close + 0.2); this.show(o.from, cov < 1); B.show(vb > 0 && t < T.land + 0.34); this.show(o.to, t >= T.land);
+      const s = rig.streams; s.k(seg(t, T.flow - 0.05, T.close + 0.15), 0.7); s.u.uDA.value.set(a.uShift.value.x, a.uLift.value * 0.7, a.uShift.value.z); s.u.uDB.value.set(b.uShift.value.x, b.uLift.value, b.uShift.value.z); const midA = this.fa.mid + a.uLift.value, midB = S.base.y + (this.fb.mid - S.base.y) * b.uSc.value + b.uLift.value; S.C.set(S.base.x + lerp(a.uShift.value.x, b.uShift.value.x, m), max(S.base.y + 0.3, lerp(midA, midB, m)), S.base.z + lerp(a.uShift.value.z, b.uShift.value.z, m));
+      { S.T = this.F; try { this.kit.frame(S, this.clock(t)); } finally { S.T = T; } this.kit.thin(lerp(1, 0.55, io(seg(t, T.light, T.flow)) * (1 - seg(t, T.land - 0.1, T.land)))); }
+
+      // the rings of its life turn round it and close into its heart
+      const all = this.all || (this.all = [rig.ring, ...this.crew]), n = all.length; for (let i = 0; i < n; i++) { const r = all[i], born = io(seg(t, 0.15 + i * 0.16, 0.75 + i * 0.16)), cl = seg(t, T.close + 0.05 + i * 0.05, T.land), an = i / n * TAU + S.spin * 0.22, wide = io(seg(t, T.light - 0.1, T.flow)), ro = lerp(this.fa.R + 0.7, 0, wide); W.set(S.base.x + cos(an) * ro, lerp(S.base.y - 0.3, S.C.y, max(born * 0.92, wide)), S.base.z + sin(an) * ro); W.lerp(S.C, cl); const size = lerp(0.34 * born, S.R * (1.08 + i * 0.13) * lerp(S.B, 1, 0.4), wide) * lerp(1, 0.2, in3(cl)); r.place(W, cl >= 1 || born <= 0 ? 0 : size, S.spin * 1.2, lerp(PI / 2, 0.75 * cos(i * 2.1) + 0.25 * sin(S.spin * 0.3), wide), 0.6 * sin(i * 2.1) * wide, lerp(-an + PI / 2, S.spin * 0.2, wide), born * (0.5 + 0.6 * wide + 0.8 * bump(wide)) * (wide > 0.5 ? (i ? 0.16 : 0.26) : 1) * (1 - seg(cl, 0.8, 1)), wide > 0.5 ? 0.25 : wide * 0.8, lerp(1, 0.6, wide)); r.light(wide > 0.5); }
+
+      this.reveal(t, dt); this.beats(t);
+      const w = min(seg(t, 0, 0.7), 1 - seg(t, T.free, T.end)); this.follow = 0.9 * io(seg(t, T.light, T.flow)) * (1 - io(seg(t, T.land - 0.15, T.land + 0.35))); this.reachY = S.C.y; this.tall = this.follow > 0 ? (lerp(this.fa.H, this.fb.H * b.uSc.value, m) * 0.5 + 0.35) * this.follow : 0;
+      this.film([[0.4, 30, 9, 1.05, 0.5], [T.light, 48, 5, 1.02, 0.52], [T.flow + 0.3, 64, 0, 1.18, 0.52], [T.close, 50, -3, 1.12, 0.5], [T.land, this.shotB.phi, -6, 1.06, 0.5]], w, max(0.9, lerp(this.fa.rad, this.fb.rad, m) * 1.05), dt); this.hero(t, w); if (this.cin && t > T.free) { this.cin = false; g.ui?.cinematic?.(false); } return t >= T.end;
+    }
+    /** The time of the class pieces: stretched before the landing, a short breath behind it, so the last sparks are gone before the silence. */
+    clock(t) { const T = this.S.T, F = this.F; if (t >= T.land) return F.land + (t - T.land) * 2.6; let i = 0; while (i < MARKS.length - 2 && t >= T[MARKS[i + 1]]) i++; const a = MARKS[i], b = MARKS[i + 1]; return lerp(F[a], F[b], seg(t, T[a], T[b])); }
+
+    /** Dark, glow, ground, eyes, marks, colour. */
+    reveal(t, dt) {
+      const S = this.S, T = S.T, rig = this.rig, B = this.shotB, cry = seg(t, T.cry, T.cry + 0.4), gone = io(seg(t, T.name, T.free + 0.35)), hush = io(seg(t, T.land - 0.1, T.land + 0.3)) * (1 - cry), veil = lerp(0.82 * io(seg(t, 0.1, T.light)), 1, io(seg(t, T.close, T.land))) * lerp(1, 0.8, cry) * (1 - gone), dark = lerp(veil, 0.12 * (1 - gone), io(cry)); // after the cry the body stands in full light while the world behind it stays dim
+      const f = rig.flood, q = rig.back; f.u.uK.value = out2(seg(t, 0.3, T.flow + 0.2)); f.u.uShock.value = seg(t, T.cry, T.cry + (this.grand ? 1.5 : 1)); f.u.uGlow2.value = lerp(0.9 + 0.3 * bump(seg(t, T.flow, T.land)), 0.3, hush) + 0.8 * bump(seg(t, T.cry, T.cry + 1.1)); f.u.uA.value = 1 - io(seg(t, T.name + 0.2, T.end)); f.mesh.visible = t < T.end; f.u.uDim.value = veil * 0.86;
+      q.u.uFocus.value.copy(S.C); q.mesh.position.copy(S.base); q.mesh.scale.setScalar(max(this.layR * 2.96, B.D * 1.7)); q.set(veil * 1.08, veil * (0.7 + 0.5 * S.glow + 0.7 * hush + 0.8 * bump(cry)));
+      if (this.sea && f.mesh.visible) f.ride(this.sea, S.base, S.base.y); this.T.dark = max(this.T.dark, dark); // the lamp: from the light itself before the landing, from the side of the lens after the cry
+      { const on = t < T.land ? dark * (10 + 10 * S.size) : 26 * S.size * cry * (1 - gone); W.copy(S.C); W.y += S.H * 0.35; W.addScaledVector(V.set(sin(B.a), 0, cos(B.a)), S.R * 0.9 + 0.6); this.T.shine(W, rig.u.uC2.value, on); }
+      // a sun in the colours of its class rises behind the body; its points light up one after another while everything is silent
+      const rise = io(seg(t, T.close + 0.1, T.land + 0.25)), away = seg(t, T.cry, T.cry + 0.75), rad = max(this.high * 0.78, this.broad * 0.82, 0.7) * (1 + (this.deep + 0.5) / B.D), sa = sin(B.a), ca = cos(B.a), d = this.deep * 1.03 + 0.35; X.set(S.base.x - sa * d, S.base.y + this.high * lerp(0.32, 0.56, rise), S.base.z - ca * d);
+      this.glow.mesh.position.copy(X); this.glow.mesh.quaternion.copy(S.cam.quaternion); this.glow.mesh.scale.setScalar(rad * (2.1 + 0.9 * out2(away))); this.glow.set(1, rise * (0.95 + 0.9 * bump(seg(t, T.cry - 0.05, T.cry + 0.5))) * lerp(1, 0.34, io(seg(t, T.cry + 0.2, T.cry + 1.2))) * (1 - gone)); X.x += sa * 0.05; X.z += ca * 0.05; this.halo.mesh.position.copy(X); this.halo.mesh.quaternion.copy(S.cam.quaternion); if (!this.calm) this.halo.mesh.rotateZ(rig.u.uTime.value * 0.04); this.halo.mesh.scale.setScalar(rad * (1.06 + out3(away) * 1.5)); this.halo.set(max(0.02, seg(t, T.land + 0.1, T.cry - 0.05) * 1.02), rise * 0.8 * (1 - in2(away)));
+      const sh = rig.shock, sk = seg(t, T.cry, T.cry + (this.grand ? 1.3 : 0.9)); sh.mesh.position.set(S.base.x, S.base.y + 0.25, S.base.z); sh.mesh.rotation.set(-PI / 2, 0, 0); sh.mesh.scale.setScalar(this.layR * 1.5); sh.set(sk > 0 && sk < 1 ? out2(sk) : 0, 1); this.bow(out2(seg(t, 0, T.flow)) * (1 - io(seg(t, T.free, T.end))));
+      // the body itself
+      if (t >= T.land - 0.02 && !this.ink && !this.said.lit) this.ink = new Ink(this.o.to); if (this.ink?.lost) { this.ink.light(); this.ink = new Ink(this.o.to); } if (this.ink) { const e = seg(t, T.eyes, T.eyes + 0.22), k = io(seg(t, T.marks, T.cry)), c = out2(seg(t, T.cry, T.cry + 0.45)), up = 1 / max(0.28, 1 - 0.72 * this.T.dark) * 0.8 + 0.2; this.ink.set(c, lerp(k * up * 1.25 + 0.9 * bump(seg(t, T.cry - 0.1, T.cry + 0.7)), 1, c), lerp(e * up * 1.2, 1, c), t < T.eyes ? 1 : 1 - out2(e)); if (t > T.cry) this.ink.light(); if (c >= 1 && t > T.cry + 0.75) { this.ink.free(); this.ink = null; this.said.lit = 1; } }
+    }
+    /** Sounds, blows, gestures. */
+    beats(t) {
+      const S = this.S, T = S.T, o = this.o, c = o.to, g = this.g, mix = g.audio?.mixer, big = 1 + 0.5 * this.grand; this.once('seat', T.flow + 0.3, () => this.seat());
+      this.once('land', T.land, () => { this.thump(0.55 * big); this.T.sound('transform_land', this.pos, { cls: this.cls }); c.play?.('land'); const s = T.cry - T.land; mix?.duck?.('music', 0.04, s + 0.1, 1.4); mix?.duck?.('amb', 0.05, s + 0.3, 1.6); });
+      this.once('still', T.land + 0.3, () => { c.play?.('idle'); const P = g.player; if (o.placed && P.mode === 'human') { P.act?.('surprise', { stay: true }); P.lookAt?.(c, T.end - t); } });
+      this.once('eyes', T.eyes, () => this.T.sound('crystal', this.pos, { gain: 0.35, rate: 0.7 }));
+      this.once('cry', T.cry - 0.42, () => { const l = c.play?.('roar') || 1.9; this.cryLen = l; }); // the mouth opens 0.4 s before the voice comes
+      this.once('wave', T.cry, () => { this.thump(1.15 * big); this.T.sound('evolve_land', this.pos); this.T.sound('roar', this.pos, { id: c.id, rate: 1 / Math.sqrt(clamp(S.size, 0.8, 2.2)) }); g.bus.emit('ring:roar', { id: c.id }); g.fx?.shake?.(this.grand ? 0.8 : 0.22, this.grand ? 2.6 : 0.8, S.H); g.input.rumble?.(0.8, 0.6); });
+      this.once('own', T.cry + 1.75, () => { const own = c.view?.anim?.style?.sig; c.play?.(own || 'happy'); if (o.placed) g.player.act?.('cheer'); });
+      this.once('name', T.name, () => { if (o.card) card(o.card, this.shotB.side < 0); });
+    }
+    /** The still, exact picture of the reveal, laid over the moving camera of the change. */
+    hero(t, w) {
+      const S = this.S, T = S.T, k = io(seg(t, T.close - 0.25, T.land - 0.02)) * io(w); if (k <= 0) return; const g = this.g, cam = g.camera, B = this.shotB, slow = this.calm ? 0 : seg(t, T.land, T.free), near = lerp(1.05, 0.985, out2(slow)), a = B.a - B.side * 3.5 * D2R * slow, D = B.D * near; V.set(S.base.x + sin(a) * D, 0, S.base.z + cos(a) * D); let y = this.g.world.groundAt(V.x, S.base.y + 2.5, V.z); if (!isFinite(y)) y = S.base.y; V.y = max(B.eye.y, y + 0.3); const sea = g.world.waterAt?.(V.x, V.z); if (isFinite(sea) && V.y < sea + 0.3) V.y = sea + 0.3;
+      if (this.kick > 0.001 && !this.calm) { const s = this.kick * (g.settings.v.shake ?? 1) * 0.05 * min(3, B.D * 0.2), q = this.t * 46; V.x += sin(q) * s; V.y += sin(q * 1.31 + 1) * s; V.z += sin(q * 0.87 + 2) * s; } M.lookAt(V, B.look, UP); Q.setFromRotationMatrix(M); cam.position.lerp(V, k); cam.quaternion.slerp(Q, k); cam.fov = this.myFov = lerp(cam.fov, B.fov, k); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); S.cam.position.copy(cam.position); S.cam.quaternion.copy(cam.quaternion); this.clearing(cam.position, k);
+    }
+    finish() { if (this.cin) this.g.ui?.cinematic?.(false); this.ink?.free(); this.ink = null; this.glow?.set(0, 0); this.halo?.set(0, 0); if (this.o.placed) this.g.player.act?.(null); this.show(this.o.from, false); this.show(this.o.to, true); this.o.to.hold = false; super.finish(); }
+  };
+}

@@ -183,7 +183,7 @@ def lk(p, n, d, L_, w, pal, bone, lift=.10, d2=None, free=.55, sink=.010, thick=
     if mid: p = p * V(0, 1, 1); n = unit(np.asarray(n) * V(0, 1, 1)); d = V(*d) * V(0, 1, 1); d2 = None if d2 is None else V(*d2) * V(0, 1, 1)
     LK.append((p, np.asarray(n, float), unit(V(*d)), unit(V(*(d if d2 is None else d2))), L_, w, pal, bone, lift, free, sink, thick, mid))
 EDGE = []
-def hem(per=12):
+def hem(per=10):
     """short hair along both edges of the collar's blades, combed towards the tip"""
     r_ = np.random.default_rng(5); out = {}
     for c_, B_, n, T, w, q, fo in EDGE:
@@ -381,4 +381,4 @@ def fl_(a, b_, k=1.):
     def f(A_, N, q, P): d, i = _fm.query(A_); return k * (d < .004) * smooth(a, b_, _ft[i]), '#000000', 0.
     return f
 wonder(K, shed=[fl_(.5, .85)], into='smoke', flow=[fl_(.1, .9, .8), ('tails', .4)], trace='shadow', colors=['#140e38', '#7a2a9a', '#ff5a78'], heart=(0, 1.085, .158), pulse=1.6, power='orb', reach=.22)
-if __name__ == '__main__': K.save(tris=26000)
+if __name__ == '__main__': K.save(tris=23000)

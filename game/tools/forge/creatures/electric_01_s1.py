@@ -113,4 +113,5 @@ wonder(K, ends=[air.fade, ('halo', -.10, 1.)], into='mist', trace='sparks', colo
 borrow(G_, GP, 'relax'); _dn = K.done
 def done_(out, *a, **k): import wonder as W_n; r = _dn(out, *a, **k); g, V_b = W_n.load(out); relax(g, V_b, 5); W_n.store(out, g, V_b); return r
 K.done = done_
+from zapkit import firm; firm(K)
 K.save(res=.0045, tris=44000)

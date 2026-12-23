@@ -151,7 +151,7 @@ def pelt(n0=110000, m=4):
     ld = []; 
     for l in LG: C = np.vstack([lerp(l[i], l[i + 1], np.linspace(0, 1, 20)[:, None]) for i in range(3)]); d, j = cKDTree(C).query(P); ld.append((d, j))
     arm = np.stack([np.where((d < .052) & (j > 5) & ~hd, d, 9.) for d, j in ld]); which = arm.argmin(0); on = arm.min(0) < 1; aj = np.choose(which, [ld[0][1], ld[1][1]]); x, y = eyexy(P); tipz = np.linalg.norm(q - V(0, -.046, .195), axis=1)
-    ok = ~(hd & (np.hypot((x - .05) / 1.45, (y - .05) / 1.30) < 1.)) & ~(hd & (tipz < .030)) & ~(on & (aj > 41)) & ((P[:, 1] > 1.235) | on); P, N, q, hd, on, which, aj, tipz = [z[ok] for z in (P, N, q, hd, on, which, aj, tipz)]
+    ok = ~(hd & (np.hypot((x - .04) / 1.20, (y + .02) / .90) < 1.)) & ~(hd & (tipz < .030)) & ~(on & (aj > 41)) & ((P[:, 1] > 1.235) | on); P, N, q, hd, on, which, aj, tipz = [z[ok] for z in (P, N, q, hd, on, which, aj, tipz)]
     need = np.where(on, .0165, np.where(hd, lerp(.0072, .0160, smooth(.03, .20, tipz)), .0225)); T_ = cKDTree(P); dead = np.zeros(len(P), bool); keep = []
     for k in range(len(P)):
         if dead[k]: continue
@@ -300,7 +300,7 @@ def m_window(A, N, q, P):
 
 def m_eye(A, N, q, P):
     """A moth's mark: dark velvet close round the eye, drawn out to the temple."""
-    x, y = eyexy(A); d = np.hypot((x - .05) / 1.18, (y - .02) / .90); s_ = np.exp(-((y - .10 - .34 * (x - 1.)) / (.20 * np.clip(1.9 - x, .02, 1))) ** 2) * smooth(.9, 1.1, x) * smooth(1.9, 1.5, x); return smooth(1.13, .99, d) * .55 * (np.linalg.norm(q, axis=1) < .40) * smooth(-.02, .02, q[:, 2]), '#7d5c8e', .02
+    x, y = eyexy(A); d = np.hypot((x - .05) / 1.18, (y - .02) / .90); s_ = np.exp(-((y - .10 - .34 * (x - 1.)) / (.20 * np.clip(1.9 - x, .02, 1))) ** 2) * smooth(.9, 1.1, x) * smooth(1.9, 1.5, x); return smooth(1.045, 1.00, d) * .9 * (np.linalg.norm(q, axis=1) < .40) * smooth(-.02, .02, q[:, 2]), '#2e1c44', .0
 _G = [HP, V(.045, 1.690, .150), V(.085, 1.690, .080), V(.075, 1.680, .0), V(.045, 1.675, -.07)], [HP, V(.040, 1.610, .150), V(.075, 1.590, .08), V(.065, 1.590, .0), V(.04, 1.61, -.06)], [HP, V(0, 1.58, .17), V(0, 1.50, .13), V(0, 1.42, .08), V(0, 1.36, .12)], [V(.045, 1.690, .150)] + [q + V(0, .012, .022) for q in LG[0]], [V(.075, 1.590, .08)] + [q + V(.010, 0, .022) for q in LG[1]]
 VN = []; VF = []
 for k, g_ in enumerate(_G):

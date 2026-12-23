@@ -80,7 +80,7 @@ export class UI {
   // ---------- opening and closing ----------
   /** The part of the page that has the keyboard right now. */
   layer() { return this.talk?.box?.() || this.pages?.box?.() || this.front?.box?.() || null; }
-  first() { return this.layer()?.querySelector('[data-first]') || null; }
+  first() { const l = this.layer(); return l?.querySelector('[data-lead]') || l?.querySelector('[data-first]') || null; }
   setOpen(name) { if (name) this.where.classList.remove('on'); else if (this.later) { const L = this.later; this.later = null; this.after(0.6, () => this.discover(...L)); }
     const was = this.current; if (was === name) return; this.current = name; const g = this.g, I = g.input, menu = !!name; I.enabled = !menu; if (menu) { I.stick.x = I.stick.y = 0; if (document.pointerLockElement) { this.letGo = true; this.relock = true; I.unlock?.(); } }
     g.paused = !!name && !['title', 'dialogue', 'down', 'build', 'orders'].includes(name); this.root.toggleAttribute('data-calm', menu); if (!menu && this.relock && this.keys.dev === 'keys') { this.relock = false; g.renderer.domElement.requestPointerLock?.()?.catch?.(() => {}); }

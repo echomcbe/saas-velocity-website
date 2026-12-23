@@ -28,20 +28,18 @@ export class Rise {
     } catch (e) { report(e, 'rise'); return risen || null; } finally { this.on = false; if (S) S.busy = false; g.ui?.fade?.(false, 0.6); }
   }
 
-  /** In front of the great door, with the leaning tower behind it: the ring opens, the legendary stands there in its new shape, and the mountain shakes. */
+  /** In front of the great door, with the leaning tower behind it: the ring opens, the legendary comes out as you know it, and there, under the open sky, it rises (evolve.js, the great version). */
   async stand(r) {
-    const g = this.g, R = this.R, P = g.player, w = g.world, F = R.relics?.F, hall = F?.where?.('forge_hall'), door = F?.where?.('forge_door'), size = g.creatures.sizeOf?.(r.id, 3, true) || 12, half = size / 2, calm = !!g.settings?.v?.reducedMotion, dir = hall && door ? V(door.x - hall.x, 0, door.z - hall.z).normalize() : V(sin(P.yaw + PI), 0, cos(P.yaw + PI)), base = door && w.land ? V(door.x, door.y, door.z) : P.pos.clone().addScaledVector(dir, 2); let c = null;
+    const g = this.g, R = this.R, P = g.player, w = g.world, F = R.relics?.F, hall = F?.where?.('forge_hall'), door = F?.where?.('forge_door'), size = g.creatures.sizeOf?.(r.id, 3, true) || 12, half = size / 2, dir = hall && door ? V(door.x - hall.x, 0, door.z - hall.z).normalize() : V(sin(P.yaw + PI), 0, cos(P.yaw + PI)), base = door && w.land ? V(door.x, door.y, door.z) : P.pos.clone().addScaledVector(dir, 2); let old = null, c = null;
     const spot = (d) => { const p = base.clone().addScaledVector(dir, d); p.y = w.groundAt(p.x, base.y + 6, p.z); return p; }, at = spot(half + 5), me = spot(half + 5 + max(8, size * 0.72)); w.collide?.(me, 0.4); const yaw = atan2(at.x - me.x, at.z - me.z); if (P.teleport) await P.teleport(me, yaw); else { P.pos.copy(me); P.yaw = yaw; } R.lock('rise');
+    const body = (ring) => R.spawn(ring, at).then((q) => { if (q) { hide(q, false); q.yaw = yaw + PI; q.hold = true; } return q; }), look = { cls: R.look(r), size: R.handSize };
     try {
-      const coming = R.spawn(r, at).then((q) => { if (q) { hide(q, false); q.yaw = yaw + PI; q.hold = true; c = q; } return q; }), side = V(cos(yaw), 0, -sin(yaw)), H = size * 0.5, eye = me.clone().addScaledVector(dir, 3.4).addScaledVector(side, -1.7); eye.y = max(w.groundAt(eye.x, eye.y + 4, eye.z) + 1, me.y + 1.25); const look = at.clone().setY(at.y + H * 0.55); await coming;
-      await P.cutscene(async (cam) => {
-        cam.cut?.({ pos: eye, look: me.clone().lerp(look, 0.25).setY(me.y + 1.6), fov: 46 }); await cam.wait(0.3); g.ui?.fade?.(false, 0.9); await cam.wait(0.5); P.play?.('throw'); g.audio?.play?.('ring_throw', { pos: P.pos });
-        cam.to({ pos: eye.clone().addScaledVector(side, -0.4), look, fov: 56, time: 1.9 }); await R.anim.run('throw', { from: P, at, coming, cls: R.look(r), ring: R.model(r, { stage: 3, risen: true }), size: R.handSize }); if (!c) return;
-        c.play?.('roar'); g.audio?.play?.('roar', { id: r.id, pos: c.pos }); g.audio?.play?.('slam', { gain: 0.8, rate: 0.6 }); g.fx?.shake?.(0.8, 2.6, size); g.fx?.burst?.(c.pos.clone().setY(at.y + H * 0.4), { cls: R.data(r).cls, size: size * 0.6, power: 1 }); g.input?.rumble?.(0.8, 1.4); P.act?.('surprise', { stay: true }); await cam.wait(1.5);
-        const r1 = max(7, size * 1.05), a = atan2(eye.x - at.x, eye.z - at.z), A = (k, h) => { const p = V(at.x + sin(a + k) * r1, 0, at.z + cos(a + k) * r1); p.y = max(w.groundAt(p.x, at.y + 8, p.z) + 1.1, at.y + h); return p; }; if (calm) { await cam.to({ pos: A(0.35, H * 0.35), look, fov: 50, time: 1.6 }); await cam.wait(1.6); } else { await cam.to({ pos: A(0.3, H * 0.25), look, fov: 48, time: 1.5 }); await cam.to({ pos: A(0.85, H * 0.8), look, fov: 46, time: 3.2 }); }
-        c.play?.('happy'); P.act?.('cheer'); await cam.wait(0.8); await cam.home?.(1.1);
-      });
-    } catch (e) { report(e, 'rise: stand'); } finally { R.unlock(); if (c && !c.gone) { hide(c, true); c.hold = false; c.follow = P; R.companion = c; R.companionRing = r; } }
+      const was = { ...r, risen: false }; [old, c] = await Promise.all([body(was), body(r)]); const side = V(cos(yaw), 0, -sin(yaw)), H = size * 0.5, eye = me.clone().addScaledVector(dir, 3.4).addScaledVector(side, -1.7); eye.y = max(w.groundAt(eye.x, eye.y + 4, eye.z) + 1, me.y + 1.25); const see = at.clone().setY(at.y + H * 0.55);
+      if (old) await P.cutscene(async (cam) => {
+        cam.cut?.({ pos: eye, look: me.clone().lerp(see, 0.25).setY(me.y + 1.6), fov: 46 }); await cam.wait(0.3); g.ui?.fade?.(false, 0.9); await cam.wait(0.5); P.play?.('throw'); g.audio?.play?.('ring_throw', { pos: P.pos });
+        cam.to({ pos: eye.clone().addScaledVector(side, -0.4), look: see, fov: 56, time: 1.9 }); await R.anim.run('throw', { from: P, at, coming: Promise.resolve(old), ring: R.model(was, { stage: 3 }), ...look }); await cam.wait(0.7);
+      }); else g.ui?.fade?.(false, 0.6);
+      const d = R.data(r), move = d.risen?.move?.name; if (old && c) await R.anim.run('evolve', { from: old, to: c, cls: look.cls, ring: R.model(r, { stage: 3, risen: true }), twin: () => R.model(r, { stage: 3, risen: true }), rings: 3, grand: true, card: { name: R.name(r), stage: 'Stage 2', news: move ? [move] : [] } });
+    } catch (e) { report(e, 'rise: stand'); } finally { old?.dispose?.(); R.unlock(); if (c && !c.gone) { hide(c, true); c.hold = false; c.follow = P; R.companion = c; R.companionRing = r; } }
   }
 }
-

@@ -120,4 +120,5 @@ else: K.pose = {**{f's{i}': [0, float(.12 * np.sin(i * .85 + .2)), float(.14 * n
 K.lift = .10
 from wonder import wonder
 wonder(K, flow=['fin', 'silk'], ends=[('halo', -.10, 1.)], into='light', trace='ripples', colors=['#0b5160', '#e23a9b', '#ffcf2e'], heart=tuple(map(float, LC)), power=tuple(map(float, h(0, -.10, .42))), reach=.22 if not S2 else .35)
+from zapkit import firm; firm(K)
 K.save(res=.0060 if S2 else .0036, tris=54000 if S2 else 36000)

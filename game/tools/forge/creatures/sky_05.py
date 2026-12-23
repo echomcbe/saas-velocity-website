@@ -219,6 +219,8 @@ for r, (cnt, r0, L_, w, dr, bd, ln, off, bn_) in enumerate(((15, .085, .80, .098
         n = unit(sn - d * (sn @ d) + ta * .28); K.quill(SC + ea * r0 + sn * (off + .004 * (-1) ** i), d, n, L_ * k, w * rk.uniform(.9, 1.1), 'hem', bn_, 'plume', bend=bd, side=.24, camber=.34, twist=.30, mirror=False, m=15, nx=5); AIR.part(petal_(rk.uniform(.50, .64), 7. * i + r))
 for r, (cnt, r0, L_, w, dr, bd, off) in enumerate(((22, .09, .255, .042, 14, .04, .020), (18, .09, .175, .038, 2, .02, .040))):   # a few short velvet feathers let the body pass over into it
     for i in range(cnt): a = 2 * PI * (i + .5 * (r % 2)) / cnt; ea = s1 * np.cos(a) + X_ * np.sin(a); k = 1 + .05 * (-1) ** i; K.quill(SC + ea * r0 + sn * (off + .005 * (-1) ** i), ea * np.cos(rad(dr)) - sn * np.sin(rad(dr)), sn, L_ * k, w, 'skirt0', 'hips', 'tail', bend=bd, side=.24, camber=.26, twist=.22, mirror=False, m=9, nx=3)
+for r, off in enumerate((.040, .078, .116)):   # and a belt of velvet above it: no bare skin between the shield and the skirt
+    for i in range(22): a = 2 * PI * (i + .5 * (r % 2)) / 22; ea = s1 * np.cos(a) + X_ * np.sin(a); p, n = K.hit(SC + sn * off, ea, .5); K.hug(p, ea * .25 - sn, n, .110, .0270, 'velvet', 'hips', 'petal', .004, .010, .26, mirror=False, m=7, nx=3)
 # ---- the sunrise: it comes up behind him. Broad soft beams furthest back, long plumes of light before them, all from one point low behind his back
 SWEEP = 24.; rp = np.random.default_rng(8); E2 = unit(V(0, 1, -.30)); SUNP = c - fw * .02 + up * .17; TIPS = {1: [], -1: []}; AIR.halo(SUNP + V(0, .22, -.20), V(0, .30, 1), .02, .78, 'spine', 'beam', beams=7, beam=.18, e0=.10, power=.80, m=90, nr=8)
 [AIR.bone('veilp' + q, 'spine', SUNP + X_ * .05 * m) for q, m in (('L', -1), ('R', 1))]

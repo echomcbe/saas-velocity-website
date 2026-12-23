@@ -6,10 +6,36 @@ The person this game is for looked at the finished creatures and said: **"A lot 
 
 **Your creature's magical idea is one line in WONDERS.md.** Start from it for every creature, so that the 168 stay different from each other. A direct brief for your creature wins over it, except for ice_01, ice_02, sky_01, sky_02, leaf_01, leaf_02, earth_01, earth_02, fire_03, magic_03 and dark_02, where the line in WONDERS.md is the newer and better one; a better idea of yours is welcome if it is the same kind of magic (the word in brackets), otherwise ask.
 
-## The three tests (all must pass)
+## The three tests (all must pass; the power test below is the fourth)
 1. **Strip test.** Take away in your mind every added thing: ring, flowers, horns, halo, crown. If a normal zoo animal is left, it fails. The magic must be in the body itself.
 2. **Zoo test.** Could a photo of this animal in nature be confused with it at first glance? Natural coat colours, natural pattern, natural outline? Then it fails.
 3. **Wonder test.** Someone sees it for one second and says "what IS that? I want it", and in the next second knows its animal family and its class.
+
+## The power test (new, 23 December, just as important as the three above)
+The person this game is for loves the new style and said: **"I am saying more magical and look more like they have powers and stuff specific to that class that they are in."** So cover the name and look for one second: you must know the class, and you must be able to guess what its great attack does. Colours of the class are not enough, the element itself must be there and at work.
+
+Every creature, every stage, shows all four:
+1. **A source.** One place in the body where the power gathers and from which its strongest attack comes: throat, horns, claws, tail tip, chest, wings. Look up the attack in data/dex.json and build the source for exactly that attack. It is the brightest and richest spot of the creature after the eyes.
+2. **The element at work.** Real shapes of the element, in motion, held by the creature's will and not by hands or strings: it climbs, circles, streams, drips, jumps or grows from the source over the body. At least a third as long as the body, so that it shows in a small picture.
+3. **The world answers.** Around its feet or under its wings something small reacts: see the table. Only close to the body, the studio stays plain.
+4. **A body that knows its power.** The pose stays natural, but awake and sure of itself: head up, weight ready, eyes lit by its own light. The light of the source falls on the skin around it.
+
+| class | the element itself | the world answers |
+|---|---|---|
+| fire | living flames with a hot core, lava, embers, glowing seams, heat that climbs | scorched ground with glowing cracks, sparks rising |
+| water | water that stands, circles or streams in the air: waves, whirlpools, spheres, jets, bubbles | ripples run out from its feet, drops hang still |
+| ice | crystals that grow, freezing breath, blades of ice floating in formation, snow, aurora | frost flowers spread from every step |
+| earth | boulders, slabs, gems or sand lifted off the ground, cracks full of amber light, weight | the ground breaks open and pebbles float up |
+| leaf | vines, roots, blossoms and leaf blades that grow while you look, golden sap | grass and flowers sprout under its feet |
+| magic | spell circles of invented signs, floating things, doors into elsewhere, lines of stars, bent light | small objects lose their weight, a circle shines on the ground |
+| sky | wind you can see: long streams and spirals of air carrying feathers and cloud, small cyclones, sunbeams | dust and feathers spin up in rings, it hardly touches the ground |
+| electric | lightning that jumps between its parts, crackling globes, storm clouds, hair standing up | sparks run over the ground, stones hum with small arcs |
+| fairy | glittering dust, moonbeams, petals and little lights that dance to its will, veils, wishes | mushrooms and blossoms open and glow, dew lights up |
+| dark | living shadow and night smoke that moves by its own will, moonlight, eclipses; never demonic | its shadow is larger than itself and acts on its own |
+| light | beams, halos, prisms, a sun or star held in the body, dawn that spreads | shadows run away from it, light patterns fall on the ground |
+| poison | glowing venom that drips, bubbles and climbs, spores, coloured fumes, thorns, a brew in glass or petals | drops hiss in small coloured puddles, strange sprouts curl up |
+
+The 14 creatures of a class must not show the same thing: each takes another form of the element and another source, so look at what your others use. Write one line at the top of your creature file: `Power: <source>, <what the element does>, <attack it belongs to>`. Stage 1 has a first spark of it, stage 2 can hold it for a moment, stage 3 rules it, and the awakened stages 4 and 5 are overflowing with it.
 
 ## What makes it magical: use at least five of these seven, and number 1 always
 1. **Impossible body.** A large part of the body really is its element or its story, and flows into the living part without a border: a mane that is a sun's corona, legs that dissolve into mist, a belly that is a window into a night sky with moving stars, wings that turn into clouds, fur that becomes a falling wave, bark with golden light inside.
@@ -21,9 +47,9 @@ The person this game is for looked at the finished creatures and said: **"A lot 
 7. **Its story in its body.** Read its story in data/dex.json. The most beautiful picture in that story must be visible in the creature.
 
 ## What stays
-- The fire dragon Pyraxis, the moon wolf Nocthael, the sphinx cat Nefelyx, the cobra Najasmine, the sea serpent Plesiora, the potion scorpion Scorvial and the octopus oracle Octoracle have the right level of magic. Look at their pictures in work/final before you start.
+- The fire dragon Pyraxis, the moon wolf Nocthael, the sphinx cat Nefelyx, the cobra Najasmine, the sea serpent Plesiora, the potion scorpion Scorvial and the octopus oracle Octoracle have the right kind of beauty: look at their pictures in work/final before you start. They get a power touch too (see the power test), without losing their look.
 - Magical is not messy: one big idea, clear face, calm areas, a readable shape. The person also once said "way too crazy". It should feel like the most loved legendary creatures in creature games: bold, simple to recognise, full of wonder. Never a copy of an existing one.
-- Never goofy, robotic, metallic or demonic. No real-world runes, no bent-arm crosses or pinwheels, no religious symbols.
+- Never goofy, robotic, metallic or demonic. No real-world letters or runes, no crosses with bent or curved arms, no pinwheels or wheels with curved spokes, no four-armed swirls (not even as a tiny glint in an eye), no religious symbols. Good instead: round spirals, straight stars with eight or more fine rays, moons, drops, waves, flowers.
 - It still has to move in the game: joints bend cleanly; every floating part hangs on its own bone (name it `orb*`, `ring*`, `veil*`); picture-only props hang on a bone named `perch`.
 - All creatures of a class must look vastly different from each other, also in the KIND of magic. Not everybody gets a glowing ring behind the head and stars in the belly.
 

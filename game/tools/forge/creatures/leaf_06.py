@@ -11,7 +11,7 @@ Differs from the others of the class: the longest, one great arch from nose to t
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from leaf_a_kit import *
 GLOW = '#d8f05a'
-K = Leafy('leaf_06'); b = K.b; B = b.bone; X_ = V(1, 0, 0); rr = np.random.default_rng(6)
+K = Leafy('leaf_06'); K.joint = 0.16; b = K.b; B = b.bone; X_ = V(1, 0, 0); rr = np.random.default_rng(6)
 # ---- a leaf like a lit window: dark ribs as glazing bars, warm lime behind, shadows of seedlings, a magenta rim
 def pane(P, N, t, x, c, e):
     n = noise3(P, 1.3, 3) - .5; mid = smooth(.055, .025, x); f = (t * 7.5 - x * 2.3) % 1; side = smooth(.075, .035, np.minimum(f, 1 - f)) * smooth(1., .9, x); bar = np.maximum(mid, side * .85); core = np.exp(-((t - .40) / .36) ** 2) * smooth(1.05, .15, x)

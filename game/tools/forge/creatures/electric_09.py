@@ -34,11 +34,12 @@ for i, z in enumerate((-.165, -.110, -.055, .0, .055, .105)):
         p, n = K.hit(V(0, .332, z), V(np.sin(a), np.cos(a), 0), .3); d = unit(V(.10 * np.sin(a), -.05, -1)); d = unit(d - n * (d @ n)); l = lerp(.098, .066, i / 5); K.leaf(p - n * .0015, unit(d + n * .10), n, l, .0215, 'mant', 'spine' if z > -.08 else 'hips', 'feather', bend=-.05, fold=.10, thick=.002, mirror=a > .01)
         if (i * 3 + j) % 5 == 1: q = np.linspace(.12, .92, 12); dd = unit(d + n * .10); F.tube(p + dd * (q * l)[:, None] + n * (.0042 - .05 * l * q ** 2)[:, None], np.linspace(.0017, .0006, 12), 'vcore', 'spine' if z > -.08 else 'hips', seg=4, mirror=a > .01, raw=True, t=(.2, 1))
 # webbed feet that light up
-K.pal('web', ['#1c2c66', '#2f7cff', '#c8f0ff'], rim='#ffffff', rimw=.12, glow=(.25, 1.1), rough=.6); FJ = K.b.bones[K.b.names['bcR']][2] if 'bcR' in K.b.names else None; print('foot bone', FJ, [n for n in K.b.names if n.startswith('b')])
+K.pal('web', ['#142050', '#2358c8', '#5fb0ff'], rim='#9fdcff', rimw=.08, glow=(.12, .75), rough=.6); FJ = K.b.bones[K.b.names['bcR']][2] if 'bcR' in K.b.names else None; print('foot bone', FJ, [n for n in K.b.names if n.startswith('b')])
 x_, z_ = K.bleg[-1][0], K.bleg[-1][2]; fb = [n for n in K.b.names if n.startswith('b') and n.endswith('R')][-1]
 LG = [V(*q) for q in K.bleg]; K.pal('shin', ['#1a2448', '#2a3a78', '#4f7fe0'], rough=.55)
 for i, (nm, r0, r1) in enumerate((('bbR', .0125, .0085), ('bcR', .0085, .0080))): a_, z2 = LG[i + 1], LG[i + 2] if i + 2 < len(LG) else V(x_, .02, z_); F.tube(even(np.array([a_, lerp(a_, z2, .5), z2]), 10), np.linspace(r0, r1, 10), 'shin', nm, seg=10, mirror=True, raw=True); K.ball(a_, r0 * 1.12, 'shin', nm, True)      # clean thin shins with a small joint
 K.leaf(V(x_, .020, z_ - .016), (.12, -.05, 1), (0, 1, 0), .125, .066, 'web', fb, 'fan', bend=-.03, fold=.06, thick=.005)
+for a in (-.30, .10, .50): F.tube(even(np.array([V(x_, .026, z_ - .012), V(x_ + np.sin(a) * .060, .027, z_ - .012 + np.cos(a) * .060), V(x_ + np.sin(a) * .116, .015, z_ - .012 + np.cos(a) * .116)]), 8), np.linspace(.0085, .0030, 8), 'shin', fb, seg=8, mirror=True, raw=True)      # dark toes, only the web between them is lit
 # ------------------------------------------------------------ the shadow that stands up: cloud wings, one picture on a curved sheet
 XR, Y1 = 1.46, 1.66
 ARM = catmull([V(.05, .92, 0), V(.34, 1.20, 0), V(.70, 1.34, 0), V(1.00, 1.20, 0), V(1.16, .90, 0)], 60)[:, :2]; SEG = [((XR, .66), (XR, .92), .17, .25), ((XR + .07, .30), (XR, .66), .025, .16), ((XR - .11, .42), (XR - .05, .70), .02, .11), ((XR, .90), (XR + .03, 1.20), .17, .145)]
@@ -46,7 +47,7 @@ for sg in (1, -1):
     P_ = lambda p: (XR + sg * p[0], p[1] + (.07 * p[0] if sg < 0 else -.03 * p[0])); SEG += [(P_(ARM[i]), P_(ARM[i + 6]), lerp(.21, .07, i / 54), lerp(.21, .07, (i + 6) / 54)) for i in range(0, 54, 6)]
     for i in range(8): t = .08 + .92 * i / 7; p = ARM[int(t * 59)]; d = unit(V(lerp(.04, .42, t ** 1.6), -1, 0))[:2]; SEG.append((P_(p), P_(p + d * lerp(.40, .48, np.sin(np.pi * t))), .135, .018))
 CP = ('#17133a', '#332a72', '#6358b4', '#a9a0e6', '#eee8ff')
-storm0 = cumulus(SEG, 2 * XR, Y1, CP, seed=4, n=5, warp=.115, soft=(.070, .050), heads=(.30, .46, .36), rain=.42, tone=.46, gone=lambda X, Y: smooth(.50, .20, Y) * .75 * smooth(.50, .30, np.abs(X - XR)))
+storm0 = cumulus(SEG, 2 * XR, Y1, CP, seed=4, n=5, warp=.115, soft=(.085, .060), heads=(.46, .36, .22), rain=.42, tone=.46, gone=lambda X, Y: smooth(.50, .20, Y) * .75 * smooth(.50, .30, np.abs(X - XR)))
 def storm(u, v): c, e, a = storm0(u, v); A = np.abs(u * 2 * XR - XR - .03); ey = np.exp(-(((A - .058) / .022) ** 2 + ((v * Y1 - 1.215) / .012) ** 2)); c = mix(c, hexc('#ffe9a8'), np.clip(ey * 1.4, 0, 1)); return c, e + hexc('#ffd878') * (ey * .9)[:, None], a
 F.glass('storm', storm, 1792, cull=.004); nU, nV = 73, 34; U_, V_ = np.meshgrid(np.linspace(0, 1, nU), np.linspace(0, 1, nV), indexing='ij'); X_ = (U_ * 2 - 1) * XR; Y_ = V_ * Y1; Z_ = -.46 + .30 * (np.abs(X_) / XR) ** 1.7 - .10 * (V_ - .5) ** 2; G = np.stack([X_ * .87, Y_ * .89, Z_], -1); UV = np.stack([U_, V_], -1)
 B('veil1', 'root', V(0, .9, -.5)); 

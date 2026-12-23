@@ -11,7 +11,7 @@ Differs from the others of the class: leaf_01 is a deer with a tree; this is a t
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from leaf_a_kit import *
 GLOW = '#ffb04a'
-K = Leafy('leaf_L1'); b = K.b; B = b.bone; X_ = V(1, 0, 0); rr = np.random.default_rng(21)
+K = Leafy('leaf_L1'); K.joint = 0.24; b = K.b; B = b.bone; X_ = V(1, 0, 0); rr = np.random.default_rng(21)
 for n_, d_, l_ in (('c0', '#55701a', ['#7a9a2a', '#b8c83a', '#f0ea7a']), ('c1', '#8a7a1e', ['#b8a02e', '#e8d04a', '#fff2a0']), ('c2', '#9a4a62', ['#d8648a', '#f8b0c0', '#fff0ec'])): K.paint(n_, [d_, d_, l_[0]], rough=.9); K.paint(n_ + 'l', l_, rough=.65)
 K.paint('lit', ['#ff9a2a', '#ffd070', '#fff0b0'], glow=.95, rough=.5); K.paint('hood', ['#2e1630', '#5a3044'], rough=.9); K.paint('shelf', ['#8a4a2a', '#e0a04a', '#fff0c8'], rough=.7); K.paint('claw', ['#2a1428', '#4a2a3a'], rough=.6)
 K.paint('knot', ['#ffffff'], lambda P, N, t, x, c, e: (ramp(['#0c050c', '#0c050c', '#140810', '#2a0e10', '#6a2810', '#c8701a', '#ffb43a', '#ffd878'], np.clip((t - .5) * 2, 0, 1)), 0 * t, .85 * ramp(['#000000', '#000000', '#000000', '#180400', '#5a2004', '#c06a14', '#ffb02a', '#ffd060'], np.clip((t - .5) * 2, 0, 1))), rough=.25)

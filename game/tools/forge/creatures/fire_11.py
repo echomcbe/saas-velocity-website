@@ -57,8 +57,8 @@ for k, (a, tw, push) in enumerate(((26, .0, .045), (78, .0, .045), (130, .0, .04
 # ================= the two barrels
 def barrel(p, t, x, P, N):      # a closed joint of the shell: plum like the plates, ribbed, embers only in its last seams
     rg = smooth(.62, .92, .5 + .5 * np.cos(t * 44)); n = noise3(P * V(3, 3, .6), 18., 2) - .5; c = ramp(['#2a1838', '#4a3466', '#5e4684', '#4a3466', '#5a2c48', '#a84a2c'], t) * (1 + .22 * n)[:, None]; g = rg * smooth(.45, .75, t); c = mix(c, X_('#1c1026'), rg * (1 - smooth(.45, .75, t)) * .7); c = mix(c, X_('#ff8a2c'), g * .9); return c, -.003 * rg, np.full(len(t), .7), c * (g * .7)[:, None]
-F.fn('barrel', barrel); K.pair('bar', 'chest', (.17, .34, -.14)); ax = unit(V(.26, .30, 1.)); P0 = V(.225, .375, -.245); F.lathe(P0, ax, [(0, .004), (.004, .036), (.030, .060), (.080, .072), (.130, .074), (.180, .068), (.225, .055), (.260, .036), (.280, .018), (.286, .003)], 'barrel', 'barR', True, 22)
-K.hard2([V(.10, .30, -.10), V(.18, .33, -.17), P0 + ax * .06], np.array([.050, .050, .040]), 'horn', 'barR', True, n=10, seg=10)
+F.fn('barrel', barrel); ax = unit(V(.26, .30, 1.)); P0 = V(.225, .375, -.245); F.lathe(P0, ax, [(0, .004), (.004, .036), (.030, .060), (.080, .072), (.130, .074), (.180, .068), (.225, .055), (.260, .036), (.280, .018), (.286, .003)], 'barrel', 'chest', True, 22)
+K.hard2([V(.10, .30, -.10), V(.18, .33, -.17), P0 + ax * .06], np.array([.050, .050, .040]), 'horn', 'chest', True, n=10, seg=10)
 # ================= paint
 def lit(A, N, q, P): d = np.linalg.norm(P - SC, axis=1); return smooth(.50, .17, d) * smooth(-.2, .7, ((SC - P) * N).sum(1) / d) * .8, '#ff8a3c', .30
 K.coat('#5a4278', '#4a3466', '#d8784a', tex='hide', size=.016, relief=1.2, gap=.35, rough=.78, bellyw=.62, tone=.14, mouthc='#4a1424', marks=[

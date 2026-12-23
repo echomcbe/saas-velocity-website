@@ -11,7 +11,7 @@ Differs from the others of the class: the calm one, cream and ink instead of bri
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from leaf_a_kit import *
 GLOW = '#e8dca0'
-K = Leafy('leaf_09'); b = K.b; B = b.bone; X_ = V(1, 0, 0); rr = np.random.default_rng(9)
+K = Leafy('leaf_09'); K.joint = 0.07; b = K.b; B = b.bone; X_ = V(1, 0, 0); rr = np.random.default_rng(9)
 K.paint('bam', ['#2f6a4a', '#5fae6a', '#b8d86a'], lambda P, N, t, x, c, e: (c * (1 - .35 * smooth(.10, .02, np.abs((t * 9) % 1 - .02)))[:, None], .012 * smooth(.10, .02, np.abs((t * 9) % 1 - .02)), e), rough=.45)
 K.paint('leaf', ['#1f5a44', '#4fae7a', '#c8e08a'], veined('#f0f4c0', 9, .06, amt=.3), rough=.6); K.paint('leafg', ['#8a8a3a', '#d8c86a', '#fff0b0'], veined('#ffffff', 9, .06, amt=.3), rough=.6); K.paint('claw', ['#1a2a24', '#3a4a3a'], rough=.5)
 K.pal('tuft', ['#d8c8a0', '#f5efdc', '#fffaf0'])

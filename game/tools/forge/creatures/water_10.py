@@ -28,9 +28,10 @@ BD = unit(BE - BA); BU = unit(np.cross(BD, V(1, 0, 0))); BU = BU if BU[1] > 0 el
 for i in range(9): s0, s1 = i / 9, (i + 1) / 9; w_ = lambda s: np.interp(s, [0, .25, .8, 1], [.078, .056, .058, .034]); b.slab('head', BA + BD * bl * s0 + BU * .035 * (1 - s0), BA + BD * bl * s1 + BU * .035 * (1 - s1), w_(s0), w_(s1), BU, .40, .04 if i < 2 else .012)
 b.cap('head', BE - BD * .02, BE + BD * .025 - BU * .060, .022, .008, .02); b.cap('head', BA + BU * .055, BA + BD * bl * .85 + BU * .018, .020, .010, .02)
 K.nos = []; K.nz = .3
-K.look('calm', at=(.128, .055, .115), look=(.86, .10, .50), size=.122, top='#3a78a8', low='#8ff0ee', tilt=2, lid=0, slit=0, lash='#1c1a30')
+import plans; plans.EYES['round'] = [(float(-np.cos(a) * .92), float(np.sin(a) * .88)) for a in np.arange(12) / 12 * TAU]      # a bird's round eye, no corner, no lash
+K.look('round', at=(.128, .055, .115), look=(.86, .10, .50), size=.080, top='#3a78a8', low='#8ff0ee', tilt=0, lid=0, slit=0, lash='#a8662c')
 def eye(x, y, shape, **k):
-    c, e = hero._ep(x, y, shape, top='#4a94c0', low='#9ff4f0', pupil='#0a0c18', lash='#1c1a30', slit=0, iris=(.0, -.05, .56), glow=.35, spark=0); return pupil(alive(c, e, x, y, iris=(.0, -.05, .56), pupil=None), x, y, (.0, -.04), (.26, .22))
+    c, e = hero._ep(x, y, shape, top='#4a94c0', low='#9ff4f0', pupil='#0a0c18', lash='#a8662c', slit=0, iris=(.0, .0, .80), glow=.35, spark=0, edge=.035); return pupil(alive(c, e, x, y, iris=(.0, .0, .80), pupil=None, edge=.035), x, y, (.0, .0), (.40, .40))
 hero._ep = hero.eye_paint; hero.eye_paint = eye
 K.fold(.006, .007, .09)
 # legs: short, strong, broad webbed feet
@@ -95,7 +96,7 @@ def coat(A, N, q, P, Na):
     mask = np.exp(-(np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.125, .050, .130)) / V(.09, .085, .150), axis=1)) ** 3); c = mix(c, X('#f6c67e'), mask * .85); s = np.clip((A - BA) @ BD / bl, 0, 1); bc = ramp(['#b8621a', '#f0a13a', '#ffc766', '#e8862a'], np.clip(s + .25 * w1, 0, 1)); bc = mix(bc, X('#7c4a2a'), smooth(.55, .8, noise3(P * V(3, 3, .5), 9., 3)) * .30); c = mix(c, bc, bill); c = mix(c, ramp(['#c8741c', '#f0a13a'], np.clip(.5 + 1.4 * w2, 0, 1)) * (1 + .25 * w3)[:, None], leg); nape = np.exp(-(np.linalg.norm((q - V(0, .10, -.24)) / V(.10, .10, .12), axis=1)) ** 2); c = mix(c, X('#f3c98a'), nape * .6)
     return c, -.0022 * body * smooth(.70, .98, vane) + .0008 * w3 * body + .006 * wing * w2, cl * (wing * .06)[:, None]
 AT = KD(ARM); K.paint(coat, mouthc='#c8741c', rough=.85)
-K.pose = dict(root=[.04, 0, 0], chest=[-.03, .08, .02], neck0=[.06, .0, 0], neck1=[-.05, -.06, 0], neck=[.04, -.08, 0], head=[.0, -.12, -.04], waR=[0, .10, -.06], waL=[0, .20, -.10], wbR=[0, .16, -.16], wbL=[0, .10, .10], wcR=[0, .16, -.20], wcL=[0, .10, .16], baR=[-.06, 0, .04], baL=[.06, 0, -.04], bbR=[.04, 0, 0], bbL=[-.04, 0, 0])
+K.facecam = V(0, 1.56, .86); K.pose = dict(root=[.04, 0, 0], chest=[-.03, .08, .02], neck0=[.06, .0, 0], neck1=[-.05, -.06, 0], neck=[.04, -.08, 0], head=[.0, -.12, -.04], waR=[0, .10, -.06], waL=[0, .20, -.10], wbR=[0, .16, -.16], wbL=[0, .10, .10], wcR=[0, .16, -.20], wcL=[0, .10, .16], baR=[-.06, 0, .04], baL=[.06, 0, -.04], bbR=[.04, 0, 0], bbL=[-.04, 0, 0])
 W.rough = dict(rain=.9, plume=.9, solid=.7); W.done()
 from wonder import wonder
 wonder(K, trace='ripples', power=(0, 1.40, .95), reach=.26)

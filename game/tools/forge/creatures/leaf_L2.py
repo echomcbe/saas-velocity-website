@@ -11,7 +11,7 @@ Differs from the others of the class: three heads, round open blooms, a low prow
 import sys, os, json; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from leaf_a_kit import *
 GLOW = '#ffd890'
-K = Leafy('leaf_L2'); b = K.b; B = b.bone; rr = np.random.default_rng(22)
+K = Leafy('leaf_L2'); K.joint = 0.14; b = K.b; B = b.bone; rr = np.random.default_rng(22)
 # ---- the three blooms: centre of the opening, where it looks, radius, sky
 HD = [(V(-.2, 8.75, 1.60), unit(V(.10, -.12, 1)), 1.70, 'dusk'), (V(3.45, 6.05, 1.90), unit(V(.45, .0, 1)), 1.50, 'gold'), (V(-3.35, 5.45, 3.40), unit(V(.05, .06, 1)), 1.45, 'stars')]
 def frame(d): x = unit(np.cross(V(0, 1, 0), d)); return x, np.cross(d, x)

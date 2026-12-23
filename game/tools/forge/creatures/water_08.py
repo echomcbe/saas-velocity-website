@@ -13,7 +13,7 @@ import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 from water_a_kit import *
 GLOW = '#9fe8c8'
 K = Sea('water_08'); W = K.W; b = K.b; B = b.bone; K.shade = (.50, .62, .56); K.alive = .12
-DARK, GREEN, MOSS, GOLD, CREAM, JADE, LAMP = [X(q) for q in ('#081613', '#143a2c', '#4a7a58', '#a8944a', '#77866a', '#5fcfae', '#ff9a3c')]
+DARK, GREEN, MOSS, GOLD, CREAM, JADE, LAMP = [X(q) for q in ('#17332a', '#40735a', '#4a7a58', '#a8944a', '#c4c49a', '#5fcfae', '#ff9a3c')]
 S = .60; K.H = H = 1.25; K.hc = V(0, .74, 1.72); K.S, K.L = S, 1.2; h = K.h; K.nk = [V(0, .74, 1.10)]; K.nb = V(0, .74, 1.05); K.tail = [V(0, .6, -1.7)] * 2
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, S, -1.40]); B('spine', 'hips', [0, S, -.45]); B('chest', 'spine', [0, S + .02, .45]); B('neck', 'chest', [0, S + .06, 1.02]); B('head', 'neck', h(0, -.05, -.18)); B('jaw', 'head', h(0, -.10, .0)); p_ = 'hips'
 TZ = [(0, .59, -1.85), (0, .50, -2.38), (0, .41, -2.95), (0, .35, -3.52), (0, .32, -4.08), (0, .34, -4.62)]
@@ -33,14 +33,14 @@ K.limb('f', 'chest', [(.27, S - .03, .62), (.565, .440, .40), (.600, .100, .600)
 K.limb('b', 'hips', [(.25, S - .02, -1.36), (.560, .500, -1.04), (.590, .125, -1.46)], [.165, .098, .056], None, bulge=(1.28, 1.25)); b.ell('baR', (.565, .505, -1.03), (.080, .080, .085), .05); foot('bbR', (.597, .080, -1.42), (.45, 0, 1), 1.22, 4)
 # ------------------------------------------------ the head: long jaw, broad cheeks, eye towers under a bark brow
 K.reptile(ml=2.02, mw=1.36, flat=.80, brow=1.2, snout=1.15); e_, c_ = K._e, K._c
-e_('head', (.155, .085, .010), (.075, .085, .130), .05); c_('head', (.105, .125, .150), (.205, .165, -.085), .034, .046, .035); e_('head', (0, .035, K.nz - .05), (.085, .040, .060), .04); c_('head', (.075, .030, .30), (.055, .020, .70), .024, .020, .04); e_('head', (.205, -.075, -.040), (.070, .090, .120), .06)
+e_('head', (.155, .085, .010), (.075, .085, .130), .05); c_('head', (.105, .125, .150), (.205, .165, -.085), .034, .046, .035); e_('head', (0, .035, K.nz - .05), (.070, .030, .055), .04); c_('head', (.075, .030, .30), (.055, .020, .70), .024, .020, .04); e_('head', (.205, -.075, -.040), (.070, .090, .120), .06)
 import plans; plans.EYES['round'] = [(float(-np.cos(a) * .92), float(np.sin(a) * .74)) for a in np.arange(12) / 12 * TAU]
-K.look('round', at=(.178, .100, .085), look=(.72, .16, .66), size=.030, top='#5a3c08', low='#ffd45e', tilt=6, lid=.012, slit=0, lash='#0c1c14')
+K.look('round', at=(.178, .100, .085), look=(.72, .16, .66), size=.026, top='#5a3c08', low='#ffd45e', tilt=6, lid=.012, slit=0, lash='#0c1c14')
 def eye(x, y, shape, **k):
     c, e = hero._ep(x, y, shape, top='#8a5a10', low='#ffdf7a', pupil='#0b0f0a', lash='#0c1c14', slit=0, iris=(.10, .02, .74), glow=.30, spark=0); return pupil(alive(c, e, x, y, iris=(.10, .02, .74), pupil=None), x, y, (.10, .02), (.11, .52), '#0b0f0a')
 hero._ep = hero.eye_paint; hero.eye_paint = eye
 K.fold(.010, .011, .10); K.freeze(); A0 = K.base
-K.pal('tooth', ['#a89a70', '#efe6c8', '#fffbea'], rough=.55); K.teeth('tooth', 13, .022, .0085, True, 8, 108, 4, 1.9); K.teeth('tooth', 8, .018, .0075, False, 16, 96, 3, 1.9)
+K.pal('tooth', ['#a89a70', '#efe6c8', '#fffbea'], rough=.55); fangs(K, [9, 40, 66, 84, 97], [.034, .046, .030, .040, .026])
 # rows of real tiles on neck, flanks and tail
 K.pal('tile', ['#14281f', '#3d5a44', '#9aa878'], rim='#c4d0a0', rough=.9)
 TLz = [q[2] for q in TT]
@@ -68,7 +68,7 @@ for _ in range(230):      # grass in tufts
 W.blobs(*shoal(gr), lambda t, q, P: (ramp(['#33652f', '#74a043', '#e0d068'], t), 1, 0 * P), dict(at=np.vstack(gb)), 'raft', 24)
 for k, a in enumerate((.17, .43, .69)):      # the old back plates stand out of the moss like stones in rows
     for z in np.arange(1.02 - .05 * k, -1.72, -.205) + (.10 if k == 1 else 0):
-        q = rg.uniform(.8, 1.15); r = float(skin(a, z)); p = at_(np.array(a), z, r); n = unit(V(np.sin(a), np.cos(a), 0)); K.lock(p, V(0, .38, -1), n, (.215, .185, .150)[k] * q, (.082, .072, .058)[k] * q, bz(z), .52, .26, flat=.42, tint=K.T('tile'))
+        q = rg.uniform(.8, 1.15); r = float(skin(a, z)); p = at_(np.array(a), z, r); n = unit(V(np.sin(a), np.cos(a), 0)); K.lock(p, V(0, .38, -1), n, (.170, .145, .115)[k] * q, (.062, .054, .042)[k] * q, bz(z), .50, .30, flat=.55, tint=K.T('tile'))
 # ------------------------------------------------ three springs in the meadow, their brooks and the one sheet they become
 POOL = [-1.16, -.34, .48]
 for i, zp in enumerate(POOL):
@@ -92,13 +92,21 @@ W.blobs(*shoal(dp), lambda t, q, P: (ramp(['#8fe8cc', '#effff6'], .5 + .5 * q), 
 DR = np.array([(.42, .80, .62), (.50, .52, -.10), (.46, .78, -.78), (.40, .50, -1.25), (.30, .60, 1.10), (.22, .50, -1.9), (.16, .40, -2.7), (.26, .72, 1.45), (.72, .40, .50), (.70, .40, -.70)])      # where drops have fallen
 def ripple(A):      # rings that run out from every drop and cross each other
     d = np.linalg.norm(A[:, None] - DR[None], axis=2); k = np.exp(-(d / .52) ** 2); f = (np.cos(d * 78) * k * smooth(.02, .06, d)).sum(1); return np.clip(f / np.maximum(.55, k.sum(1)), -1, 1)
+def hideseeds():      # the plates of a real crocodile: straight rows round trunk and tail, square on the back, rounder on the flank, broad bands under the belly
+    sd, fl, sz = [], [], []; zt = np.array(TLz + [1.4]); z = 1.35; row = 0
+    while z > -4.5:
+        yc = np.interp(-z, [-1.4, 0., 1.5] + [-q[2] for q in TZ], [S + .02, S - .01, .60] + [q[1] for q in TZ]); r0 = np.interp(-z, [-1.4, 1.5] + [-q[2] for q in TZ], [.30, .30] + tr[1:]); w = float(np.clip(r0 * .30, .026, .088)); m = max(8, int(TAU * r0 * 1.12 / w)); a = (np.arange(m) + .5 * (row % 2)) / m * TAU; o = np.tile(V(0, yc, z), (m, 1)); d = np.stack([np.sin(a), np.cos(a), 0 * a], 1); g = rays(ABODY, o, d, .8, 90, inner=True); ok = np.isfinite(g); sd.append((o + d * np.nan_to_num(g)[:, None])[ok]); fl.append(np.tile(V(0, .0, -1), (ok.sum(), 1))); sz.append(np.full(ok.sum(), w)); z -= w * .86; row += 1
+    return np.vstack(sd), np.vstack(fl), np.concatenate(sz)
+HS = None
 def coat(A, N, q, P, Na):
+    global HS
+    if HS is None: HS = hideseeds(); HS += (KD(HS[0]),)
     x, y, z = A.T; w1, w2, w3 = noise3(P, 2.4, 3) - .5, noise3(P + 5, 9., 3) - .5, noise3(P + 9, 60., 2) - .5; up = Na[:, 1]; hd = z > 1.55; cell = np.where(hd, .060, .085); li, idn, e = cracks(P, .075, 3, .22); li2, id2, e2 = cracks(P, .032, 5, .25); fine = smooth(1.3, 1.6, z) * .8 + smooth(.40, .20, y) * .8; fine = np.clip(fine, 0, 1); li = lerp(li, li2, fine); idn = lerp(idn, id2, fine)
     f = smooth(-.85, -.25, up + .5 * w1); c = mix(CREAM, GREEN, f); c = mix(c, DARK, smooth(.2, .9, up + .6 * w1) * .55); ms = smooth(.55, .72, noise3(P + 2, 3.2, 4) + .22 * up); c = mix(c, ramp(['#1c4632', '#3a6a48', '#7c8648'], np.clip(.5 + 1.2 * w2, 0, 1)), ms * f * .45)
-    rp = ripple(A + .030 * np.c_[w1, w2, w1]) * lerp(1., .45, hd); ln_ = np.sin((y * 34 + 5 * w1 + 1.5 * np.sin(z * 5)) ) * hd * .5; rp = rp + ln_ * smooth(.0, -.10, q[:, 1]); c = c * (1 + .25 * w2 + .12 * w3 + .30 * rp)[:, None]; c = mix(c, X('#6fd8b8'), smooth(.45, .95, rp) * f * .55); li = li * hd * .35; c = mix(c, DARK * .5, li * .6); br = np.exp(-(np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.155, .160, .03)) / V(.075, .045, .15), axis=1)) ** 2); c = mix(c, MOSS, br * .7)
-    sp = np.sin(z * 7.5 + 2 * w1); c = mix(c, DARK, smooth(.45, .8, sp) * smooth(-.9, -1.4, z) * f * .55); ns = smooth(1.2, .8, np.hypot((np.abs(q[:, 0]) - .040) / .018, (q[:, 2] - K.nz + .05) / .013)) * (q[:, 1] > .03); c = mix(c, X('#0a140e'), ns); wet = smooth(-.6, .3, up) * smooth(1.05, .8, z) * smooth(-1.75, -1.45, z) * (1 - hd); return c, .007 * rp - .006 * li + .003 * w3 + .004 * ms * w2, c * .03 + JADE * (wet * .10)[:, None]
+    far_ = HS[3].query(P)[0]; hide = smooth(.13, .07, far_); hb_, hw_, he_ = shingles(P, N, HS[0], HS[2], HS[1], 1.10, 9, .22); hb_ = np.clip(hb_, 0, 1.1); hr_ = np.random.default_rng(5).random(len(HS[0]))[hw_]; rp = ripple(A + .030 * np.c_[w1, w2, w1]) * lerp(1., .45, hd); ln_ = np.sin((y * 34 + 5 * w1 + 1.5 * np.sin(z * 5)) ) * hd * .5; rp = rp + ln_ * smooth(.0, -.10, q[:, 1]); c = c * (1 + .20 * w2 + .12 * w3 + .10 * rp)[:, None]; c = c * (1 + hide * (-.48 + .62 * hb_ + .22 * (hr_ - .5) - .25 * smooth(.80, 1., he_)))[:, None]; c = mix(c, X('#a8c890'), hide * smooth(.80, 1.05, hb_) * .28); c = mix(c, X('#6fd8b8'), smooth(.55, .95, rp) * f * .30); li = li * np.maximum(hd * .45, (1 - hide) * .6); c = mix(c, DARK * .5, li * .6); br = np.exp(-(np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.155, .160, .03)) / V(.075, .045, .15), axis=1)) ** 2); c = mix(c, MOSS, br * .7)
+    sp = np.sin(z * 7.5 + 2 * w1); c = mix(c, DARK, smooth(.45, .8, sp) * smooth(-.9, -1.4, z) * f * .55); ns = smooth(1.2, .8, np.hypot((np.abs(q[:, 0]) - .040) / .018, (q[:, 2] - K.nz + .05) / .013)) * (q[:, 1] > .03); c = mix(c, X('#0a140e'), ns); wet = smooth(-.6, .3, up) * smooth(1.05, .8, z) * smooth(-1.75, -1.45, z) * (1 - hd); return c, .020 * hide * (hb_ - .5) + .003 * rp - .007 * li + .003 * w3 + .004 * ms * w2, c * .03 + JADE * (wet * .10)[:, None]
 K.paint(coat, mouthc='#5a2a2c', rough=.55)
-K.pose = dict(chest=[0, .08, 0], neck=[-.02, .20, 0], head=[-.02, .20, .04], jaw=[-.012, 0, 0], faR=[-.30, .10, 0], fbR=[.15, 0, 0], faL=[.30, 0, 0], baR=[.22, 0, 0], baL=[-.26, 0, 0], tail0=[0, .14, 0], tail1=[0, .22, 0], tail2=[0, .28, 0], tail3=[0, .28, 0], tail4=[-.04, .26, 0])
+K.pose = dict(chest=[0, .0, 0], neck=[-.02, -.12, 0], head=[-.02, -.16, .04], jaw=[-.012, 0, 0], faR=[-.30, .10, 0], fbR=[.15, 0, 0], faL=[.30, 0, 0], baR=[.22, 0, 0], baL=[-.26, 0, 0], tail0=[0, .14, 0], tail1=[0, .22, 0], tail2=[0, .28, 0], tail3=[0, .28, 0], tail4=[-.04, .26, 0])
 W.rough = dict(raft=.95); W.done()
 from wonder import wonder
 wonder(K, trace='ripples', power=(0, .93, -.34), reach=.55)

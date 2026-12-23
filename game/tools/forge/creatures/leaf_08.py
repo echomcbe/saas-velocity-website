@@ -15,7 +15,7 @@ borrow(globals(), 'sky_02', 'PROF', 'along', 'Plume')
 from eyes import alive
 GLOW = '#ffd890'
 class Mn(Leafy, Plume): hugs = []
-K = Mn('leaf_08'); b = K.b; B = b.bone; X_ = V(1, 0, 0); rr = np.random.default_rng(8)
+K = Mn('leaf_08'); K.joint = 0.07; b = K.b; B = b.bone; X_ = V(1, 0, 0); rr = np.random.default_rng(8)
 # ---- colours
 def padart(P, N, t, x, c, e): c, h, e = veined('#e4f2a0', 7, .06, rim='#c85a7a', rimw=.05, amt=.45)(P, N, t, x, c, e); return c * (.82 + .36 * noise3(P, 2.2, 3))[:, None], h * 4, e
 K.paint('pad', ['#d8e87a', '#6fb84a', '#2f8a4a', '#1f6a4a'], padart, rough=.45); K.paint('padu', ['#a8405a', '#7a2a4a'], rough=.6)

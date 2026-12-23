@@ -65,6 +65,13 @@ def soften(v, f, w, width):
     _, ix = np.unique(np.round(v * 20000).astype(np.int64), axis=0, return_inverse=True); ix = ix.ravel(); n = int(ix.max()) + 1; t = ix[np.asarray(f, np.int64)]; e = np.vstack([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]); q = np.zeros((n, 3)); q[ix] = v; W_ = np.zeros((n, w.shape[1])); W_[ix] = w; l = float(np.sqrt((np.linalg.norm(q[e[:, 0]] - q[e[:, 1]], axis=1) ** 2).mean())); A = sp.coo_matrix((np.ones(2 * len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (n, n)).tocsr(); A.data[:] = 1.; D = sp.diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)); M = sp.identity(n) * .4 + D @ A * .6
     for _ in range(int(np.clip((width / l) ** 2 * 1.7, 1, 400))): W_ = M @ W_
     k = np.argsort(-W_, 1)[:, 4:]; np.put_along_axis(W_, k, 0., 1); W_ /= W_.sum(1, keepdims=True); return W_[ix].astype(np.float32)
+def fangs(K, deg, L_, pal='tooth', fat=.27):
+    """teeth that lie outside over the shut lower jaw, as on a crocodile: closed, curved, the root deep in the upper lip. deg: angles from the front, L_: lengths in head units. After freeze"""
+    H = K.H; zc = K.hc[2] + H * lerp(K.mz[0], K.mz[1], .42)
+    for a, l in zip(np.radians(deg), L_):
+        d = V(np.sin(a), 0, np.cos(a)); y = K.my(V(0, 0, zc)[None])[0]
+        for _ in range(3): p, nn = K.hit(V(0, y + .030 * H, zc), d, .9 * H + .2); y = K.my(p[None])[0]
+        pl, _n = K.hit(V(0, y - .022 * H, zc), d, .9 * H + .2); nn = unit(nn * V(1, 0, 1)); out = max(0., float((pl - p) @ nn)); l = H * l; r = l * fat; root = p - nn * r * 1.5; root[1] = y + .036 * H; lip = p + nn * r * .25; lip[1] = y + .008 * H; bk = V(0, 0, 1) * l; low = p + nn * (out * .7 + r * .35) - bk * .10; low[1] = y - l * .55; tip = p + nn * (out * .8 - r * .1) - bk * .34; tip[1] = y - l; K.hard2([root, lip, low, tip], [r * 1.05, r, r * .62, r * .05], pal, 'head', n=12, seg=9)
 class Waters:
     def __init__(s, K): s.K, s.g = K, {}
     def add(s, v, f, uv, t, paint, w, group, px, solid): s.g.setdefault(group, dict(solid=solid, q=[]))['q'].append(dict(v=v, f=f, uv=uv, paint=paint, w=w, px=px, t=t))

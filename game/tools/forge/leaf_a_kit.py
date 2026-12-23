@@ -20,7 +20,33 @@ def veined(vein, n=9, w=.10, slant=.32, rim=None, rimw=.12, amt=.75, glow=0., ne
         if rim: r = np.maximum(smooth(1 - rimw, 1 - rimw * .4, x), smooth(.95, 1., t)); c = mix(c, hexc(rim), r * .9); g = g + c * (r * rg)[:, None]
         return c, h, e * (1 - m)[:, None] + g
     return art
+def calm(path):
+    """Leaves made of two thin sheets (blades with a back) must not be moved by wonder's flow: the game pushes every corner along its normal, the two sheets have opposite normals, so they pass through each
+    other and both turn their unseen side to the eye: the tips vanish. The leaf keeps its bones, only this shiver is taken out. Also:  python leaf_a_kit.py model.glb"""
+    import scipy.sparse as sp; from scipy.sparse.csgraph import connected_components; from scipy.spatial import cKDTree as KD; from wonder import load, store, arr
+    g, V_ = load(path); hit = 0
+    for p in g['meshes'][0]['primitives']:
+        if '_WONDER' not in p['attributes']: continue
+        P, N = [arr(g, V_, p['attributes'][q]).astype(float) for q in ('POSITION', 'NORMAL')]; f = arr(g, V_, p['indices']).reshape(-1, 3).astype(np.int64); a = arr(g, V_, p['attributes']['_WONDER']).astype(np.float32).copy()
+        _, ix = np.unique(np.round(P * 20000).astype(np.int64), axis=0, return_inverse=True); ix = ix.ravel(); T = ix[f]; n = int(ix.max()) + 1; _, lab = connected_components(sp.coo_matrix((np.ones(2 * len(T)), (np.r_[T[:, 0], T[:, 1]], np.r_[T[:, 1], T[:, 2]])), (n, n)), False); lab = lab[ix]; m = int(lab.max()) + 1
+        k = np.bincount(lab, minlength=m); mean = lambda X: np.stack([np.bincount(lab, X[:, i], m) for i in range(3)], 1) / k[:, None]; C = mean(P); M = mean(N); M /= np.linalg.norm(M, axis=1, keepdims=True) + 1e-9; ext = np.sqrt(np.bincount(lab, ((P - C[lab]) ** 2).sum(1), m) / k)
+        d, j = KD(C).query(C, k=min(6, m)); twin = ((d < .22 * ext[:, None]) & (np.abs(ext[j] / (ext[:, None] + 1e-9) - 1) < .15) & ((M[j] * M[:, None]).sum(2) < -.5)).any(1) if m > 1 else np.zeros(m, bool)
+        z = twin[lab] & (a[:, 1] > .002)
+        if z.any(): a[z, 1] = 0.; hit += int(z.sum()); i = g['accessors'][p['attributes']['_WONDER']]; V_[i['bufferView']] = a.tobytes(); i.pop('byteOffset', None)
+    if hit: store(path, g, V_)
+    print(f'calm: {hit} corners of two-sided leaves no longer shiver apart', flush=True)
 class Leafy(Beast):
+    joint = .022        # how wide the skin passes from one bone to the next, in metres; giants need more, or single triangles turn over at the shoulder
+    def save(s, *a, **k):
+        import kit, sys; skin0 = kit.skin
+        def skin(A, P, nb, side):
+            W = skin0(A, P, nb, side)
+            if s.joint <= .022: return W
+            hd = [i for i, b in enumerate(s.b.bones) if b[0] in ('head', 'jaw')]; m = smooth(.30, .05, W[:, hd].sum(1))[:, None]; U = W.astype(float) ** (.022 / s.joint); U /= U.sum(1, keepdims=True); o = np.argsort(-U, axis=1)[:, 4:]; np.put_along_axis(U, o, 0., 1); U /= U.sum(1, keepdims=True); return (W * (1 - m) + U * m).astype(np.float32)
+        kit.skin = skin
+        try: super().save(*a, **k)
+        finally: kit.skin = skin0
+        calm(sys.argv[1])
     def done(s, out, tex, skin, hard, sheet=None, res=.0066, tris=88000, head_tex=2.8):      # as in hero.py, but the draft of a giant keeps a grid that fits its size
         if not os.environ.get('DRAFT') or res <= .012: return super().done(out, tex, skin, hard, sheet, res=res, tris=tris, head_tex=head_tex)
         s.eyes = [1] if s.dec else []; s.finish(out, skin, hard, sheet, {}, tex, res=res * 1.25, tris=44000, head_tex=head_tex); json.dump(dict(H=float(s.H), hc=[float(q) for q in s.hc]), open(out + '.json', 'w'))
@@ -90,3 +116,5 @@ class Leafy(Beast):
         f = V(np.sin(face), 0, np.cos(face)); C = s.tube([V(x, y - .01, z), V(x, y + h * .4, z) + f * h * .04, V(x, y + h, z) + f * h * .16], [r, r * .8, r * .6], stem, bone, 8, 6); t = C[-1]; it = []
         for i in range(k): a = face + i / k * 2 * PI + (.5 if k > 2 else PI / 2); d = V(np.sin(a), 0, np.cos(a)); it.append((t - V(0, h * .02, 0), d + V(0, .65, 0), V(0, 1, 0) - d * .4, h * .72, h * .72 * w, bend))
         s.blades(it, pal, bone, prof, 8, 5, fold=.25, thick=.04)
+if __name__ == '__main__':
+    for q_ in sys.argv[1:]: calm(q_)

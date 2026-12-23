@@ -65,10 +65,8 @@ for i, a in enumerate(np.linspace(0, np.pi, 9)):   # a small wreath round the st
     d = V(np.sin(a), np.cos(a), 0); p, n = K.hit(OC * V(0, 1, 0) + d * A_(.072, .076), V(0, 0, 1), .5); lk(p, unit(n + d * .3), d + V(0, -.25, 0), A_(.062, .072) * J(), .017, 'red' if AGE == 2 else 'breast', 'chest', .16, d + V(0, -.5, .10), .25, .006)
 for i in range(7): u = i / 6; p, n = K.hit(h(.05, lerp(.03, -.12, u), -.01), V(1, 0, -.02), .3); lk(p, n, V(.55, lerp(.30, -.8, u), -.75), A_(.105, .092) * J(), .021, 'fluff', 'head', .14, V(.35, lerp(.35, -.8, u), -1), .4, .006)
 for i, (x, z, L_) in enumerate(((0, .10, .085), (.034, .075, .085), (.068, .045, .080), (0, .035, .095), (.038, .005, .095), (0, -.04, .10), (.050, -.07, .10), (0, -.12, .10), (.060, -.15, .10))): p, n = K.hit(h(x, .03, z), V(x, 1, .1), .3); lk(p, n, V(x * 2, .15, -1), L_ * J(), .022, 'fluff', 'head', .16, V(x * 2, .45, -1), .4, .006)
-for y, xs in ((.070, (.016,)), (.096, (0, .030)), (.124, (.018, .050)), (.152, (0, .036, .072))):   # violet fur between the eyes
-    for x in xs: p, n = K.hit(h(x, y, .05), V(x * .8, .12, 1), .4); lk(p, n, V(x * 5, .9, -.35), .058, .0125, 'brow', 'head', .05, V(x * 5, .7, -1), .5, .005)
-for k, u in enumerate(np.linspace(0, 1, 7)): x, y = lerp(.045, .222, u), .016 + .116 * np.sin(np.pi * lerp(.24, .90, u)) + .006; p, n = K.hit(h(x * .55, y, .03), V(x * 2.2, .10, 1), .4); lk(p, n, V(.95, lerp(.75, -.05, u), -.55), .080, .0140, 'brow', 'head', .06, V(.9, lerp(.6, .0, u), -1), .5, .005)
-for k, u in enumerate(np.linspace(0, 1, 6)): x, y = lerp(.075, .212, u), lerp(-.118, -.056, u ** 1.6); p, n = K.hit(h(x * .55, y, .03), V(x * 2.2, -.10, 1), .4); lk(p, n, V(.85, lerp(-.75, -.15, u), -.5), .062, .0125, 'brow', 'head', .06, V(.8, -.4, -1), .5, .005)
+facefur(h(0, -.020, .28), lambda P, N, q: (np.linalg.norm(q * V(1, 1, .9) - V(0, .02, 0), axis=1) < .44) & (q[:, 1] > -.21) & (q[:, 2] > -.16) & (np.linalg.norm((q - V(0, -.018, .285)) * V(1, 1, .8), axis=1) > .058) & ~((np.abs(q[:, 0]) < .036) & (q[:, 1] > 0) & (q[:, 1] < .105) & (q[:, 2] > .2)),
+    lambda P, N, q: np.where((q[:, 1] > .02)[:, None], V(0, .55, -.70), V(0, -.45, -.45)) + np.c_[(np.abs(q[:, 1]) < .08) * .35, 0 * q[:, :2]], h(0, -.24, -.18), h(.40, .36, .36), L=(.012, .034), gap=(.0070, .0118), width=.17, lift=.16, tint=['#22122e', '#4e3069', '#8258aa'], mixt=(.34, .40))
 if T1:           # the down that looks over the edge of the napkin
     for a in np.linspace(.35, np.pi, 9): p, n = K.hit(V(0, .462, .02), V(np.sin(a), 0, np.cos(a)), .4); lk(p, n, V(np.sin(a) * .8, -.2, np.cos(a) * .8), .085 * J(), .024, 'fluff', 'chest', .20, V(np.sin(a), -.6, np.cos(a)), .1)
 else:            # the collar: on one side it stands like that of the grown one, on the other it has fallen over again
@@ -133,9 +131,9 @@ def hard(k, P, sv, N, ed): q, hm, r, em = _hd(k, P, sv, N, ed); l = lit(P, N) * 
 K._hard = hard
 glowf = lambda A9, N, q, P: (np.clip(lit(P, N), 0, .7), '#b83048', .30)
 mask = K.m_head('#7a5670', (.090, -.050, .14), (.120, .085, .14), .6); bridge = K.m_head('#5a3c70', (0, .050, .215), (.075, .100, .085), .7); over = K.m_head('#442c58', (.110, .090, .150), (.130, .070, .10), .7); muz = K.m_head('#9a7c94', (0, -.060, .235), (.078, .056, .080), .55)
-lipf = lambda A9, N, q, P: (smooth(.0110, .0050, np.abs(P[:, 1] - K.my(P)) / H) * smooth(.085, .065, np.abs(q[:, 0])) * smooth(.12, .16, q[:, 2]), '#1a0a14', 0.)
+lipf = lambda A9, N, q, P: (smooth(.0060, .0022, np.abs(P[:, 1] - K.my(P)) / H) * smooth(.085, .065, np.abs(q[:, 0])) * smooth(.12, .16, q[:, 2]), '#1a0a14', 0.)
 toes = lambda A9, N, q, P: (smooth(.075, .050, P[:, 1]) * .75, '#8a5a72', 0.)
-K.coat('#251730', '#33203e', '#4a3048', 'fur', .030, .8, tone=.18, gap=.32, nose=None, mouthc='#1a0610', rough=.75, marks=[toes, mask, over, bridge, muz, lipf, glowf], sizef=lambda q: np.where(np.linalg.norm((q - K.hc) / H, axis=1) < .36, .014, .026))
+K.coat('#251730', '#33203e', '#4a3048', 'fur', .030, .8, tone=.18, gap=.32, nose=None, mouthc='#1a0610', rough=.75, marks=[toes, mask, bridge, muz, lipf, glowf], sizef=lambda q: np.where(np.linalg.norm((q - K.hc) / H, axis=1) < .36, .014, .026))
 parts = [wings, rough_stone if T1 else heart, disc('warmth', OC + V(0, 0, .030), A_(.17, .20), 'orb', warmth, V(.12, .05, 1))]
 if AGE == 2:   # where the cloak ends the first shadow comes loose
     for i, (x, L_) in enumerate(((.05, .34), (.16, .30), (.27, .26))): flame(V(x, .022, -.60 + .25 * x), V(.25 * x, .10, -1), V(1, .3, 0) if i % 2 else V(.3, 1, 0), L_, .048, 'veil0', .3 * (-1) ** i, i * 1.9, True, .2)

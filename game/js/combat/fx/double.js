@@ -8,7 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { material, FRAG } from './gpu.js';
 
-const ROOT = new URL('../../../', import.meta.url), HAVE = { dark_01: { size: 1.8, late: 0.33, rim: '#5b35e8', eye: '#dff1ff' } }, STEP = 1 / 36, KEEP = 30, files = new Map(); let loader = null, table = null;
+const ROOT = new URL('../../../', import.meta.url), HAVE = { dark_01: { size: 1.8, late: 0.33, rim: '#5b48d6', eye: '#dff1ff' } }, STEP = 1 / 36, KEEP = 30, files = new Map(); let loader = null, table = null;
 const lines = () => (table ||= fetch(new URL('data/models.json', ROOT)).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
 const biggest = (g) => { let m = null; g.scene.updateMatrixWorld(true); g.scene.traverse((o) => { if (o.isSkinnedMesh && (!m || (o.geometry.index?.count || 0) > (m.geometry.index?.count || 0))) m = o; }); if (!m) throw new Error('no skinned mesh'); return { geo: m.geometry, bones: m.skeleton.bones.map((b) => b.name), inv: m.skeleton.boneInverses, world: m.skeleton.bones.map((b) => b.matrixWorld.clone()) }; };
 /** the far model stands in when there is no file of its own: without the things that float round the creature (moons, crowns), and its painted light is no light and shade for a shadow */
@@ -41,16 +41,22 @@ void main(){
   #endif
   vN3=n; vV3=cameraPosition-w.xyz;
   #ifdef SHELL
-  { float h=aS,t=uBody.w,g=.35+.65*vS.y; float s1=sin(vR.z*9.+t*2.1),s2=sin(vR.z*17.+vR.y*11.-t*3.1); vec3 o=n*(.016+.030*h)+vec3(0.,.115*h*(.6+.4*max(n.y,0.)),0.)+uWind*h*h; o.xz+=vec2(s2,s1)*.010*h; w.xyz+=o*uBody.x*g*(.45+.75*smoothstep(-.3,.5,n.y)); vS.z=aS; }
+  { float h=aS,t=uBody.w,g=.35+.65*vS.y; float s1=sin(vR.z*9.+t*2.1),s2=sin(vR.z*17.+vR.y*11.-t*3.1); vec3 o=n*(.016+.030*h)+vec3(0.,.115*h*(.6+.4*max(n.y,0.)),0.)+uWind*h*h; o.xz+=vec2(s2,s1)*.010*h; 
+  #ifdef HASC
+  o*=.34;
+  #endif
+  w.xyz+=o*uBody.x*g*(.45+.75*smoothstep(-.3,.5,n.y)); vS.z=aS; }
   #endif
   vW3=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
 const FS = /* glsl */`
 uniform vec4 uBody,uE0,uE1; uniform vec3 uA_,uB_; uniform vec2 uK2; varying vec3 vR,vN3,vV3,vW3,vRN,vS;
+// the night it is made of: nearly black inside, deep blue violet where light falls from above, violet at the edge
+vec3 ink(float x){ x=clamp(x,0.,1.)*3.; vec3 a=vec3(.0016,.0011,.0048),b=vec3(.0050,.0035,.0270),c=vec3(.0230,.0137,.1740); return x<1.?mix(a,b,x):x<2.?mix(b,c,x-1.):mix(c,uA_*.85,x-2.); }
 float flow(vec3 r,float t){ float x=r.z*.62+r.x*.41; return nz(vec2(x*.62,r.y*.20-t*.055)).r*.62+nz(vec2(x*1.45+.3,r.y*.44-t*.120)).b*.38; }
 void main(){ vec3 n=normalize(vN3),v=normalize(vV3); float f=1.-abs(dot(n,v)),t=uBody.w,h=(vW3.y-uBody.y)/uBody.x; float dist=length(vV3);
-  float feet=smoothstep(.03,.34,h+.13*(nz(vec2(vR.z*.5+vR.x*.6,t*.03)).r-.5)),near=smoothstep(.06,.30,dist/uBody.x); float n0=flow(vR,t);
+  float feet=smoothstep(.045,.24,h+.09*(nz(vec2(vR.z*.5+vR.x*.6,t*.03)).r-.5)),near=smoothstep(.06,.30,dist/uBody.x); float n0=flow(vR,t);
   #ifdef SHELL
-  float s=vS.z; float cut=n0-(.40+.30*s)+.10*f; float a=smoothstep(.0,.05,cut)*smoothstep(.30,.75,f)*feet; vec3 c=mix(night(uA_)*1.4,uA_*.62,smoothstep(.09,.0,cut)*.35+.55*s); put(c,a*(1.-.62*s)*near*uK2.x*.85,.04+.12*s);
+  float s=vS.z; float cut=n0-(.40+.30*s)+.10*f; float a=smoothstep(.0,.05,cut)*smoothstep(.42,.85,f)*feet; vec3 c=ink(.42+.30*smoothstep(.09,.0,cut)+.28*s); put(c,a*(1.-.62*s)*near*uK2.x*.85,.04+.12*s);
   #else
   float tear=smoothstep(.70,.93,f)*(.55+.45*vS.y);
   #ifdef HASC
@@ -61,12 +67,12 @@ void main(){ vec3 n=normalize(vN3),v=normalize(vV3); float f=1.-abs(dot(n,v)),t=
   gl_FragColor=vec4(0.);
   #else
   vec2 q=abs(vRN.x)>.55?vR.zy:abs(vRN.y)>.7?vR.xz:vR.xy; float st=dots(q*17.+vec2(3.1,7.7))*(.55+.45*sin(t*1.7+q.x*40.));
-  float up=.5+.5*n.y; vec3 deep=night(uA_); vec3 c=mix(deep,uA_*.40,clamp(.04+.42*up*up*vS.x*2.*n0+.45*pow(f,2.6),0.,1.)); float rim=smoothstep(.62,.98,f); c=mix(c,uA_*.85,rim*.62); c+=uB_*st*1.6*(1.-rim);
+  float up=clamp(.5+.6*n.y+.15*dot(n,uSunD),0.,1.); vec3 c=ink(.10+.42*pow(up,2.4)*(.25+1.1*vS.x)*(.6+.8*n0)+.34*pow(f,2.)); float rim=smoothstep(.66,.98,f); c=mix(c,uA_*.80,rim*.55); c+=uB_*st*1.6*(1.-rim);
   float ey=0.,ha=0.; for(int i=0;i<2;i++){ vec4 E=i==0?uE0:uE1; vec3 d=(vR-E.xyz)/max(E.w,1e-4); d.y=d.y*2.1-.35*abs(d.z); float l=length(d); ey=max(ey,smoothstep(1.,.72,l)); ha=max(ha,exp(-l*l*.32)); }
   #ifdef HASC
   ey=smoothstep(.35,.75,vS.z); // the file says where the eyes are
   #endif
-  c=mix(c+uA_*ha*1.1,uB_*1.9,ey); float a=(.94+.06*ey)*near*mix(smoothstep(.0,.75,feet),1.,ey); put(c,a*mix(uK2.x,1.,ey*.6*step(.05,uK2.x)),.03+.10*rim+.6*ey);
+  c=mix(c+uA_*ha*.42,uB_*1.9,ey); float a=(.94+.06*ey)*near*mix(smoothstep(.0,.75,feet),1.,ey); put(c,a*mix(uK2.x,1.,ey*.6*step(.05,uK2.x)),.03+.10*rim+.6*ey);
   #endif
   #endif
 }`;
@@ -80,11 +86,11 @@ class Twin {
     this.hist = Array.from({ length: KEEP }, () => new Float32Array(sk.bones.length * 16)); this.at = new Float64Array(KEEP).fill(-1); this.pos = Array.from({ length: KEEP }, () => new THREE.Vector3()); this.head = -1; this.last = -1;
     const side = Math.max(4, Math.ceil(Math.sqrt(n * 4) / 4) * 4); this.mats = new Float32Array(side * side * 4); const tex = new THREE.DataTexture(this.mats, side, side, THREE.RGBAFormat, THREE.FloatType); tex.needsUpdate = true; this.skel = { bones: sk.bones.slice(0, n), boneInverses: body.inv, boneMatrices: this.mats, boneTexture: tex, update() {}, computeBoneTexture() { return this; }, dispose() {} }; this.tex = tex;
     const Q = body.world[r].clone().multiply(body.inv[r]), col = !!body.geo.attributes.color; body.geo.computeBoundingBox(); const B = body.geo.boundingBox.clone().applyMatrix4(Q), L = Math.max(B.max.z - B.min.z, B.max.y - B.min.y); this.L = L; const V4 = (y = 0) => ({ value: new THREE.Vector4(0, y, 0, 1) });
-    this.u = { uQ: { value: Q }, uBody: { value: new THREE.Vector4(1, 0, 1 / L, 0) }, uWind: { value: new THREE.Vector3() }, uE0: V4(-9), uE1: V4(-9), uA_: { value: new THREE.Color(o.rim || '#5b35e8') }, uB_: { value: new THREE.Color(o.eye || '#dff1ff') }, uK2: { value: new THREE.Vector2() } }; this.eyes(body.world[r], L);
+    this.u = { uQ: { value: Q }, uBody: { value: new THREE.Vector4(1, 0, 1 / L, 0) }, uWind: { value: new THREE.Vector3() }, uE0: V4(-9), uE1: V4(-9), uA_: { value: new THREE.Color(o.rim || '#5b48d6') }, uB_: { value: new THREE.Color(o.eye || '#dff1ff') }, uK2: { value: new THREE.Vector2() } }; this.eyes(body.world[r], L);
     const def = col ? { HASC: 1 } : {}, shell = new THREE.InstancedBufferGeometry(), N = D.low ? 2 : D.fx.tier === 'high' ? 5 : 4; for (const [a, b] of Object.entries(body.geo.attributes)) shell.setAttribute(a, b); shell.setIndex(body.geo.index); shell.setAttribute('aS', new THREE.InstancedBufferAttribute(new Float32Array(Array.from({ length: N }, (_, i) => (i + 1) / N)), 1)); shell.instanceCount = N;
     const M = (d, x, side_ = THREE.FrontSide) => { const q = material('', '', { uniforms: this.u, side: side_, defines: { ...def, ...d } }); q.vertexShader = VS; q.fragmentShader = FRAG + FS; return Object.assign(q, x); }; this.mat = [M({ DEEP: 1 }, { colorWrite: false, depthWrite: true }), M({}, { depthFunc: THREE.LessEqualDepth }), M({ SHELL: 1 }, {}, THREE.DoubleSide)];
     this.meshes = this.mat.map((q, i) => { const m = new THREE.SkinnedMesh(i === 2 ? shell : body.geo, q); m.skeleton = this.skel; m.bindMatrix.identity(); m.bindMatrixInverse.identity(); m.updateMatrixWorld = function () { this.matrixWorldNeedsUpdate = false; }; m.matrixAutoUpdate = m.matrixWorldAutoUpdate = false; m.frustumCulled = false; m.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 9); m.computeBoundingSphere = m.computeBoundingBox = () => {}; m.renderOrder = 7 + i * 0.1; m.name = 'fx-double'; m.visible = false; D.parent.add(m); return m; });
-    this.k = 0; this.side = 1; this.off = new THREE.Vector3(); this.set = false; this.act = null; this.grow = o.size; this.wind = new THREE.Vector3(); this.cov = 1;
+    this.k = 0; this.side = 1; this.off = new THREE.Vector3(); this.set = false; this.act = null; this.grow = o.size * 0.8; this.wind = new THREE.Vector3(); this.cov = 1;
   }
   /** where the eyes of the creature are in rest: there the shadow has its two pale eyes */
   eyes(rest, L) {
@@ -105,12 +111,12 @@ class Twin {
     this.k += (want - this.k) * Math.min(1, dt * (want > this.k && (c || x) ? 7 : 1.6)); const on = this.k > 0.02 && this.at[this.head] > 0; for (const m of this.meshes) m.visible = on; if (!on) return;
     // it looms over its creature on the far side as seen from the camera, a little towards the tail (or to one side when that points at us), like a shadow thrown on mist
     const P = this.past(t - this.o.late * (1 - 0.6 * x)), cam = F.wonders.cam; w.setFromMatrixColumn(S.root.matrixWorld, 2).setY(0).normalize(); const fx = w.x, fz = w.z; v.set(P.x - cam.x, 0, P.z - cam.z); const cd = v.length() || 1; v.divideScalar(cd); const rx = -v.z, rz = v.x, tail = clamp(-(fx * rx + fz * rz), -1, 1); if (Math.abs(tail) > 0.2) this.side = Math.sign(tail);
-    const deep = 0.34 * (1 - 0.7 * x), wide = tail * 0.36 + this.side * 0.34 * (1 - Math.abs(tail)), go = x * 0.78 * (A?.far || 1); const ox = (v.x * deep + rx * wide * (1 - 0.6 * x) + fx * go) * L, oz = (v.z * deep + rz * wide * (1 - 0.6 * x) + fz * go) * L;
-    const f = this.set ? Math.min(1, dt * (x > 0 ? 12 : 2.2)) : 1; this.set = true; this.off.x += (ox - this.off.x) * f; this.off.z += (oz - this.off.z) * f; this.grow += (this.o.size * (1 + (c ? 0.10 : 0) + 0.18 * x * (A?.big || 1)) - this.grow) * Math.min(1, dt * 5);
+    const own = clamp((v.x * fx + v.z * fz - 0.25) / 0.6, 0, 1) * (1 - x), B = this.L * S.root.matrixWorld.getMaxScaleOnAxis(), deep = 0.27 * (1 - 0.7 * x) * (1 - 0.75 * own), wide = tail * 0.30 + this.side * (0.30 + 0.30 * own) * (1 - Math.abs(tail)), go = x * 0.85 * (A?.far || 1); /* own: we look over its back, so it walks beside and leaves the way ahead free */ const ox = (v.x * deep + rx * wide * (1 - 0.6 * x) + fx * go) * B, oz = (v.z * deep + rz * wide * (1 - 0.6 * x) + fz * go) * B; this.own = own;
+    const f = this.set ? Math.min(1, dt * (x > 0 ? 12 : 2.2)) : 1; this.set = true; this.off.x += (ox - this.off.x) * f; this.off.z += (oz - this.off.z) * f; this.grow += (this.o.size * (0.80 + (c ? 0.10 : 0) + 0.24 * x * (A?.big || 1)) - this.grow) * Math.min(1, dt * 5);
     const X = P.x + this.off.x, Z = P.z + this.off.z, fl = F.floorAt(X, P.y + 0.5, Z), Y = o?.medium === 'air' || Math.abs(fl - P.y) > L ? P.y : fl, g = this.grow; this.y = this.y === undefined ? Y : this.y + (Y - this.y) * Math.min(1, dt * 6); m1.makeTranslation(X, this.y, Z).multiply(m2.makeScale(g, g, g)).multiply(m2.makeTranslation(-P.x, -P.y, -P.z)); for (const m of this.meshes) m.matrixWorld.copy(m1);
     // between us and the creature it becomes thin: it never hides who it belongs to
     const ax = P.x - cam.x, az = P.z - cam.z, bx = X - cam.x, bz = Z - cam.z, q = (ax * bx + az * bz) / (cd * cd), aside = Math.abs(ax * bz - az * bx) / cd, cover = q < 0.98 && q > 0 ? 1 - 0.72 * (1 - soft(aside, L * 0.35, L)) : 1; this.cov += (cover - this.cov) * Math.min(1, dt * 5);
-    this.wind.lerp(v.set(-S.vel.x * 0.02 - fx * 0.05, 0, -S.vel.z * 0.02 - fz * 0.05), Math.min(1, dt * 3)); this.u.uWind.value.copy(this.wind); this.u.uBody.value.set(L * g, this.y, 1 / this.L, t); this.u.uK2.value.set(this.k * this.cov, x);
+    this.wind.lerp(v.set(-S.vel.x * 0.02 - fx * 0.05, 0, -S.vel.z * 0.02 - fz * 0.05), Math.min(1, dt * 3)); this.u.uWind.value.copy(this.wind); this.u.uBody.value.set(B * g, this.y, 1 / this.L, t); this.u.uK2.value.set(this.k * this.cov * (1 - 0.4 * own), x);
   }
   dispose() { for (const m of this.meshes) m.removeFromParent(); for (const m of this.mat) m.dispose(); this.tex.dispose(); }
 }

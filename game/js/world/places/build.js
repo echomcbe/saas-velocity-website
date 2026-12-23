@@ -4,7 +4,7 @@ import { finish, transfers } from './kit/pack.js';
 import { makeRooms, buildRoom } from './kit/rooms.js';
 /** job: {file, key, far, seed, yaw, env:{...}, grid:{r, n, h}}  grid = ground heights around the place, relative to its own y */
 export async function build(job) {
-  if (job.room) return buildRoom(job.room);
+  if (job.room) { const own = job.room.o?.inside; return buildRoom(job.room, own ? (await import('./towns/' + own + '.js')).inside : null); } // a room with a shape of its own: see kit/rooms.js
   const mod = await import('./' + job.file + '.js'), m = (job.key && mod[job.key]) || mod.default, g = job.grid, o = { far: !!job.far }, yaw = job.yaw || 0, cy = Math.cos(yaw), sy = Math.sin(yaw);
   if (g) o.ground = (lx, lz) => { const x = lx * cy + lz * sy, z = lz * cy - lx * sy, c = 2 * g.r / (g.n - 1), u = Math.min(g.n - 1.001, Math.max(0, (x + g.r) / c)), v = Math.min(g.n - 1.001, Math.max(0, (z + g.r) / c)), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * g.n + i, h = g.h; return (h[k] * (1 - a) + h[k + 1] * a) * (1 - b) + (h[k + g.n] * (1 - a) + h[k + g.n + 1] * a) * b; };
   const B = new Builder(m.seed || 1, o); B.seed0 = m.seed || 1; B.env = job.env || {}; const go = () => (job.far ? m.far(B, job.env || {}) : m.build(B, job.env || {})); if (yaw) B.at(0, 0, 0, yaw, go); else go(); makeRooms(B);

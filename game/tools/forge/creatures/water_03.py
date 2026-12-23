@@ -13,6 +13,7 @@ POSE: standing on four arms at the mouth of its den, two tips turning the water,
 import sys, os, io, json, struct; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from plans import *
 import kit, hero
+from eyes import alive
 from scipy.spatial import cKDTree as KD
 GLOW = '#38d0c8'; X = hexc; TAU = 6.283185
 DUSK, PLUM, WINE, CORAL, ROSE, PEACH, CREAM, TURQ, DEEP = [X(q) for q in ('#2b1338', '#5c2866', '#96324f', '#e2574a', '#f58a70', '#ffd9c9', '#fff2e6', '#38d0c8', '#0e4f63')]
@@ -127,7 +128,7 @@ def iris(x, y, shape, **k):
     n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 120)[:-1, :2]).reshape(n); ix, iy, ir = -.04, -.10, .60; dx, dy = x - ix, y - iy; r = np.hypot(dx, dy) / ir; a = np.arctan2(dy, dx); fb = .5 + .5 * np.sin(a * 34 + 3 * np.sin(a * 7) + r * 4)
     I = ramp([X('#fff3c4'), X('#ffd06a'), X('#e8913a'), X('#a4472c'), X('#3b1230')], np.clip(r, 0, 1).ravel() ** 1.15).reshape(*n, 3); I = I * (.78 + .34 * fb * smooth(.2, .7, r))[..., None]; I = mix(I, X('#fff0b8'), smooth(.10, -.50, dy) * smooth(1., .5, r) * .55); I = mix(I, TURQ, np.exp(-((r - .90) / .045) ** 2) * .55); I = mix(I, X('#1c0820'), smooth(.93, 1.02, r)); W = mix(np.broadcast_to(X('#5a2a3c'), I.shape), X('#1c0a1c'), smooth(1., 1.8, r)); c = mix(W, I, smooth(1.03, .97, r))
     by = dy - .030 * np.cos(dx * 7.5); px = np.abs(dx) / .40; hh_ = .098 * np.clip(1 - px ** 5, 0, 1) ** .5; pm = smooth(.014, -.014, np.abs(by) - hh_) * (px < 1); c = mix(c, X('#0a0410'), pm); c = mix(c, X('#7a3a18'), np.exp(-(np.clip(np.abs(by) - hh_, 0, 1) / .035) ** 2) * (1 - pm) * smooth(1.25, .9, px) * .55); sh = smooth(-.36, -.02, d) * smooth(-.15, .22, y); c = c * (1 - .62 * sh)[..., None]; g = (smooth(1.0, .5, r) * (1 - pm) * (1 - .8 * sh))[..., None]; e = c * g * .42
-    h1 = smooth(1.08, .90, np.hypot(dx + .20, (dy - .17) * 1.1) / .085); h2 = smooth(1.2, .5, np.hypot(dx - .22, (dy + .24) * 1.4) / .090) * .40; c = mix(c, V(1, 1, 1), np.maximum(h1, h2)); e = mix(e, V(1, 1, 1), h1 * .9); inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X('#1a0716'), c.shape), c, inn); e = e * inn[..., None]; up = .10 * (.5 + .9 * smooth(-.25, .25, y)); return np.dstack([c, smooth(.012, -.012, d - up)]), e
+    inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X('#1a0716'), c.shape), c, inn); e = e * inn[..., None]; up = .10 * (.5 + .9 * smooth(-.25, .25, y)); return alive(np.dstack([c, smooth(.012, -.012, d - up)]), e, x, y, iris=(ix, iy, ir), calm=1, top=float(shape[np.abs(shape[:, 0]) < .45, 1].max()), edge=.05)
 hero.eye_paint = iris
 K.coat('#4a2054', '#c8464f', '#ffd9c9', 'slick', .05, relief=.35, tone=.0, bellyw=.5, mouthc='#3a1420', rough=.44, marks=[coat])
 # ------------------------------------------------ the whirlpool: a turning ring of water with an open eye, five small waves chase each other round the rim
@@ -171,4 +172,6 @@ def write(path, bones, parts, **k):
     if WG0.__module__ == 'forge':  # the writer only knows cut-out alpha; water needs real transparency
         d = open(path, 'rb').read(); n = struct.unpack('<I', d[12:16])[0]; J = json.loads(d[20:20 + n]); [(m.update(alphaMode='BLEND'), m.pop('alphaCutoff', None)) for m in J['materials'] if m['name'] == 'water']; j = json.dumps(J, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); d = d[:8] + struct.pack('<I', 12 + 8 + len(j) + len(d) - 20 - n) + struct.pack('<I', len(j)) + b'JSON' + j + d[20 + n:]; open(path, 'wb').write(d)
 kit.write_glb = write
+from wonder import wonder
+wonder(K, trace='ripples', power=tuple(WC), reach=.34)
 K.save(res=.0070, tris=70000)

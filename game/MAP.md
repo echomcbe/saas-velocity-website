@@ -70,5 +70,5 @@ A shared file outside your row: tell its owner in one message what you need, or 
 - Pictures: `MAP=1 LIMIT=700 BOOT=300 tools/play.sh "?new=1&skip=1&q=medium" out.png "JS" 1600 900` in the background. MAP=1 may use a third browser place kept for the map. One picture run per person at a time; put several views into one run (loading costs more than drawing).
 - `/tmp/claude-0/s/398885315569/scratchpad/work/map/go.sh NAME "goldgrass coral" 9.5 medium` draws a street view and a view from above of each named village into `work/map/NAME.png`; `views.js` there shows how the camera is placed.
 - Judge at `q=medium` **and** `q=low`, at 9, 13, 19 and 23 o'clock. Low must look good, not just run: many players have a weak computer.
-- Budget: medium stays under 2.5 million triangles and 450 draw calls in a village, low under 1 million and 250. 60 frames on a normal laptop.
+- Budget: medium stays under 2.5 million triangles and 450 draw calls in a village, low at most 1.3 million and 260 in the street, 1.4 million and 290 at night (the empty land alone costs 0.5 million; calls matter more than triangles). 60 frames on a normal laptop.
 - `node --check` every file you changed. Do not commit; the lead commits.

@@ -55,7 +55,11 @@ def soft_eye(x, y, shape, base=hero.eye_paint, **k):
     from eyes import alive
     return alive(np.dstack([rgb, c[..., 3:]]), e * 0 + I * (ins * (1 - pu) * .25 * smooth(1.1, .8, r))[..., None], x, y, iris=(ix, iy, ir), pupil=(k['slit'], k['tall']), calm=.3, edge=k['edge'])
 hero.eye_paint = soft_eye; eyes0 = K._eyes
-def eyes(*a, **k): o = eyes0(*a, **k); e_ = K.dec[0]; return dict(o, v=o['v'] + e_['d'] * np.where(o['v'][:, :1] < 0, V(-1, 1, 1), V(1, 1, 1)) * .003, rough=.85)
+def eyes(*a, **k):   # the eye lies on the skin in both corners too, only the middle of the upper lid may cover it
+    from scipy.ndimage import gaussian_filter
+    o = eyes0(*a, **k); e_ = K.dec[0]; v = np.array(o['v'], float); nx, ny = 49, 37; n = nx * ny; p = v[:n]; xy = np.c_[(p - e_['o']) @ e_['u'], (p - e_['o']) @ e_['v']] / e_['z']; dep = (K.drop(K.b.arrays(), p, e_['d']) - p) @ e_['d'] + .0030
+    top_ = np.interp(xy[:, 0], e_['shape'][:5, 0], e_['shape'][:5, 1]); w = np.maximum(smooth(.30, .60, np.abs(xy[:, 0] - .05)), smooth(.02, .14, top_ - xy[:, 1])) * (poly(xy[:, 0], xy[:, 1], e_['shape']) < .10); up = np.clip(dep, 0, .03) * w; up = np.maximum(up, gaussian_filter(up.reshape(ny, nx), 1.4).ravel())
+    v[:n] += e_['d'] * up[:, None]; v[n:2 * n] += e_['d'] * V(-1, 1, 1) * up[:, None]; f = np.asarray(o['f']); far = np.tile(poly(xy[:, 0], xy[:, 1], e_['shape']), 2) > .16; return dict(o, v=v, f=f[~far[f].all(1)], rough=.85)   # nothing of the clear border is kept
 K._eyes = eyes
 # ------------------------------------------------------------------ builders
 def mesh(v, f, t, x, pal, bone, mir): K.parts.append(((v, f, np.c_[np.asarray(t) * .98 + 2 * K.T(pal), x]), 8, bone, mir))

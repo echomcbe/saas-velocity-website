@@ -2,6 +2,7 @@
 // Only looks and movement live here; who hits whom is in aeonyx.js. Everything is made by code and given back in dispose().
 import * as THREE from 'three';
 import { clamp, angDiff, smooth, damp, lerp } from '../util.js';
+import { Forms } from './aeonyx_forms.js';
 
 export const ORDER = ['fire', 'water', 'ice', 'earth', 'leaf', 'magic', 'sky', 'electric', 'fairy', 'poison', 'light', 'dark']; // the order it cut them in: bones part0..part11
 export const FLOOR = ['fire', 'water', 'ice', 'earth', 'leaf', 'magic', 'sky', 'electric', 'fairy', 'poison', 'dark', 'light']; // the order of the twelve round places on the floor of the Halo arena
@@ -84,13 +85,13 @@ const mat = (S, u, o = {}) => new THREE.ShaderMaterial({ ...S, uniforms: u, tran
 export class Rig {
   constructor(B) {
     this.B = B; this.g = B.g; const g = this.g; this.root = new THREE.Group(); this.root.name = 'aeonyx rig'; g.scene.add(this.root); this.pearl = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.05, side: THREE.DoubleSide, emissive: 0x2a3050, emissiveIntensity: 0.35 }); this.awake = 0; this.awakeTo = 0; this.t = 0; this.turnA = 0; this.turnTo = 0; this.spin = 0; this.grown = 0; this.growTo = 0; this.soon = 0; this.now = [0, 6]; this.extra = new Set(); this.warm = 0; this.gate = null; this.gateTurn = 0; this.seatYaw = 0; this.seatSize = 1; this.fastT = 0;
-    this.anim = this.B.c.view?.anim || null; this.bones = this.find(); this.parts = ORDER.map((c, i) => new Piece(this, c, i)); this.wheel = this.makeWheel(); const L = B.arena; this.rim = new THREE.Mesh(new THREE.RingGeometry(L.radius - 0.16, L.radius + 0.16, 120).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xfff1d6, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); this.rim.position.set(L.pos.x, L.pos.y + 0.07, L.pos.z); this.rim.renderOrder = 2; this.root.add(this.rim); this.posts = this.makePosts();
+    this.forms = new Forms((i) => this.unfolded(i)); this.anim = this.B.c.view?.anim || null; this.bones = this.find(); this.parts = ORDER.map((c, i) => new Piece(this, c, i)); this.wheel = this.makeWheel(); const L = B.arena; this.rim = new THREE.Mesh(new THREE.RingGeometry(L.radius - 0.16, L.radius + 0.16, 120).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xfff1d6, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); this.rim.position.set(L.pos.x, L.pos.y + 0.07, L.pos.z); this.rim.renderOrder = 2; this.root.add(this.rim); this.posts = this.makePosts();
   }
   get still() { return !!this.g.settings?.v.reducedMotion; }
   of(cls) { return this.parts[ORDER.indexOf(cls)]; }
   floor(p) { const y = this.B.arena.pos.y; return this.g.world.groundAt(p.x, y + 5, p.z); }
   /** The twelve bones of the real model, or null while a simple shape stands in for it. */
-  find() { const v = this.B.c.view, L = []; for (let i = 0; i < 12; i++) { const b = v?.bone?.('part' + i); if (!b) return null; L.push(b); } this.hoops = ['ring0', 'ring1', 'ring2'].map((n) => v.bone(n)).map((b) => b && { b, rest: b.quaternion.clone() }); this.heart = v.bone('ring') || v.bone('chest') || null; return L; }
+  find() { const v = this.B.c.view, L = []; this.forms.bind(v); for (let i = 0; i < 12; i++) { const b = v?.bone?.('part' + i); if (!b) return null; L.push(b); } this.hoops = ['ring0', 'ring1', 'ring2'].map((n) => v.bone(n)).map((b) => b && { b, rest: b.quaternion.clone() }); this.heart = v.bone('ring') || v.bone('chest') || null; return L; }
   /** Where a part sits when it is at home, in the world. */
   seat(p, out) {
     if (this.bones) { this.bones[p.i].getWorldPosition(out); return out; } const c = this.B.c, h = c.height || 6, r = Math.max(1.2, h * 0.2), a = this.angleOf(p); this.B.C.chest(c, out); out.x += Math.sin(c.yaw) * this.B.act.radius * 0.72 + Math.cos(c.yaw) * Math.cos(a) * r; out.z += Math.cos(c.yaw) * this.B.act.radius * 0.72 - Math.sin(c.yaw) * Math.cos(a) * r; out.y += Math.sin(a) * r * (1 + 0.12 * this.awake) + 0.1; this.seatSize = r * 0.58 * (1 + 0.1 * this.awake); this.seatYaw = c.yaw; return out;
@@ -106,6 +107,8 @@ export class Rig {
     const tri = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 1.2, -0.075, 0, 1.34, 0.075, 0, 1.34, 0, 0, -1.2, 0.075, 0, -1.34, -0.075, 0, -1.34], 3)), mk = new THREE.MeshBasicMaterial({ color: 0xfff6e2, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), marks = new THREE.Mesh(tri, mk); marks.renderOrder = 2; marks.frustumCulled = false; const G = new THREE.Group(); G.add(ring, marks); this.root.add(G); return { G, ring, marks, u };
   }
   light(a, b) { const i = ORDER.indexOf(a), j = ORDER.indexOf(b); if (i !== this.now[0]) this.turnTo += TAU / 12; this.now = [i, j]; if (!this.parts) return; for (const p of this.parts) p.on = p.i === i || p.i === j; if (this.wheel) this.wheel.u.lit.value.set(i, j, (i + 1) % 12, (j + 1) % 12); }
+  /** One feather of the closed circle opens: light at its tip, the sound of its class. */
+  unfolded(i) { const p = this.parts?.[i]; if (!p) return; const tip = this.B.c.view?.bone?.('tip' + i); if (tip) tip.getWorldPosition(W); else W.copy(p.mid); p.flash = 1; this.g.fx?.burst?.(W, { cls: p.cls, size: 2.6, power: 1, ground: false }); this.g.fx?.light?.(W.clone(), p.cls, 1, 0.7); this.B.C.sound('ring_select', p, 0.7); this.B.C.sound('impact_' + p.cls, p, 0.45); }
   appear() { this.growTo = 1; }
   wake(k) { this.awakeTo = k; }
   gather(t) { this.fastT = t; }
@@ -138,7 +141,7 @@ export class Rig {
   beat(on) { if (on && !this.mark) { const at = new THREE.Vector3(); this.mark = this.g.fx?.weakspot?.(this.B.c, { pos: () => this.core(at), radius: Math.max(0.8, (this.B.c.height || 6) * 0.09), cls: 'light' }) || null; this.mark?.set?.(1); } else if (!on && this.mark) { this.mark.stop?.(); this.mark = null; } }
 
   update(dt) {
-    this.t += dt; const B = this.B, c = B.c, q = B.quiet > 0; const an = c.view?.anim || null; if (an !== this.anim) { this.anim = an; this.bones = this.find(); for (const p of this.parts) p.shrunk = false; } // every phase and every step of detail is a new model c.partsStill = q; // for the animator of the real model: the parts stop
+    this.t += dt; const B = this.B, c = B.c, q = B.quiet > 0; const an = c.view?.anim || null; if (an !== this.anim) { this.anim = an; this.bones = this.find(); for (const p of this.parts) p.shrunk = false; } /* every step of detail is a new model */ this.forms.update(dt);
     this.awake = damp(this.awake, this.awakeTo, 1.6, dt); this.grown = damp(this.grown, this.growTo, 2.4, dt); if (this.soon > 0) this.soon -= dt; if (this.fastT > 0) this.fastT -= dt; this.spin = damp(this.spin, q || this.still ? 0 : this.fastT > 0 ? -1.4 : 0, 6, dt); this.turnTo += this.spin * dt; this.turnA += (this.turnTo - this.turnA) * (1 - Math.exp(-(this.still ? 30 : 7) * dt)); this.warm = damp(this.warm, this.warmTo || 0, 2.2, dt); if (this.gate) this.gateTurn += dt * (this.still ? 0 : 0.18);
     for (const p of this.parts) { p.update(dt); if (this.bones) { const away = p.state !== 'home', b = this.bones[p.i]; if (away || p.shrunk) { b.scale.setScalar(away ? 0.001 : 1); p.shrunk = away; } } }
     if (!q) this.hoopT = (this.hoopT || 0) + dt * (this.still ? 0.3 : 1); if (this.bones) for (let i = 0; i < 3; i++) { const o = this.hoops[i]; if (o) o.b.quaternion.setFromAxisAngle(HOOP, (this.hoopT || 0) * HOOPS[i]).multiply(o.rest); } // the three star rings in its open chest turn slowly against each other, and stop with the parts
@@ -149,6 +152,6 @@ export class Rig {
   }
   dropSea() { if (!this.sea) return; this.sea.removeFromParent(); for (const m of this.seaMats) m.dispose(); for (const g of this.seaGeo) g.dispose(); this.sea = null; }
   dispose() {
-    if (this.gone) return; this.gone = true; this.beat(false); for (const x of [...this.extra]) x.stop(); this.dropSea(); for (const p of this.parts) { if (this.bones && p.shrunk) this.bones[p.i].scale.setScalar(1); p.dispose(); } this.pearl.dispose(); this.rim.geometry.dispose(); this.rim.material.dispose(); this.wheel.ring.geometry.dispose(); this.wheel.ring.material.dispose(); this.wheel.marks.geometry.dispose(); this.wheel.marks.material.dispose(); this.posts.geometry.dispose(); this.posts.material.dispose(); this.posts.dispose(); if (this.mirror) { this.mirror.geometry.dispose(); this.mirror.material.dispose(); } this.root.removeFromParent(); this.B.c.partsStill = false;
+    if (this.gone) return; this.gone = true; this.forms.dispose(); this.beat(false); for (const x of [...this.extra]) x.stop(); this.dropSea(); for (const p of this.parts) { if (this.bones && p.shrunk) this.bones[p.i].scale.setScalar(1); p.dispose(); } this.pearl.dispose(); this.rim.geometry.dispose(); this.rim.material.dispose(); this.wheel.ring.geometry.dispose(); this.wheel.ring.material.dispose(); this.wheel.marks.geometry.dispose(); this.wheel.marks.material.dispose(); this.posts.geometry.dispose(); this.posts.material.dispose(); this.posts.dispose(); if (this.mirror) { this.mirror.geometry.dispose(); this.mirror.material.dispose(); } this.root.removeFromParent(); this.B.c.partsStill = false;
   }
 }

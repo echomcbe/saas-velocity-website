@@ -67,7 +67,6 @@ for r_, (z, l, w, m) in enumerate(((-.018, .085, .0190, 13), (-.052, .076, .0175
 for x, z, l in ((.012, .02, .070), (.040, -.01, .058), (.018, -.05, .062), (.055, -.06, .046), (.0, -.09, .052)): down(h(x, .10, z), V(x * 2, 1, 0), 'head', l, .0125, V(x * 5, .55, -.45))  # a tuft that cannot be combed
 for z, l in ((-.150, .044), (-.222, .040), (-.296, .036)):
     for k in range(5): a = (k + .5) / 5 * PI * .45; down(V(0, .24, z), V(np.sin(a), np.cos(a), 0), 'spine' if z > -.25 else 'hips', l * rf.uniform(.85, 1.15), .0100, V(.3 * np.sin(a), .1, -.9))
-K.hard2([h(.004, -.196, .270), h(.004, -.214, .318), h(.008, -.240, .338)], [.0165, .0150, .0085], 'tongue', 'jaw', False, n=8, seg=10, flat=.6)  # with the tip of the tongue between the teeth, as everybody does who carries something
 # ------------------------------------------------------------------ paint: ash, dove and a breath of violet; the light of the bead lies on everything that looks at it
 def drop(x, y, w):  # a drop on its side: round in front (y = -1), drawn out to a point behind (y = 1). < 1 is inside
     y = np.asarray(y); k = np.sqrt(np.clip(1 - y * y, 0, 1)) * (1 - .62 * smooth(-.6, 1., y)); return np.where(np.abs(y) < 1, np.abs(x) / (w * k + 1e-4), 9.)
@@ -82,9 +81,9 @@ def _skin(P, N):
     # tail: a dark ring in every joint
     D, j = TK.query(P, workers=-1); tl = smooth(.085, .070, D) * (P[:, 2] < .2) * ((P[:, 1] > .36) | (P[:, 2] < -.42)) * (A[:, 0] < .08) * (1 - hd); tt = (j / 319. * 8) % 1; c = mix(c, hexc('#544a78'), .55 * tl * smooth(.20, .05, np.minimum(tt, 1 - tt))); c = mix(c, hexc('#e4def0'), .35 * tl * smooth(.25, .0, np.abs(tt - .62)))
     kt = np.clip((j / 319. * 8).astype(int), 0, 7); ax_ = TA[kt]; o_ = P - TM[kt]; up_ = TU[kt]; rr = np.linalg.norm(o_ - ax_ * (o_ * ax_).sum(1, keepdims=True), axis=1) + 1e-6; cs = np.clip(np.maximum((o_ * up_).sum(1), np.abs(o_[:, 0])) / rr, -1, 1); da = np.hypot(np.arccos(cs) * TRK[kt], (o_ * ax_).sum(1)) / (.010 + .0022 * kt); gl = smooth(1.12, .80, da) * tl; ha = np.exp(-(da / 2.1) ** 2) * tl; c = mix(c, hexc('#c8ff5a'), gl); em_t = hexc('#a8f02c') * (gl * (.18 + .10 * kt) + .10 * ha * kt / 7)[:, None]  # venom that is on its way: a dot in every joint, each a little brighter than the last
-    # face: a plum shadow round the eyes, a pale muzzle, two dark freckles as brows, rosy cheeks
-    er = np.linalg.norm(Q - EC, axis=1); c = mix(c, hexc('#4a3570'), .40 * hd * np.exp(-((er - .150) / .030) ** 2) * smooth(-.25, .10, q[:, 1] - .04 + .5 * (Q[:, 0] - .2))); mz = np.exp(-(np.linalg.norm((Q - V(0, -.10, .30)) / V(.14, .11, .16), axis=1)) ** 2.4); c = mix(c, hexc('#f3eef8'), .62 * mz * hd); bl = np.exp(-(np.linalg.norm((Q - V(.300, -.120, .215)) / V(.075, .050, .10), axis=1)) ** 2.2); c = mix(c, hexc('#e79ad0'), .50 * bl * hd)
-    br = drop((q[:, 1] - .228 - .10 * (Q[:, 0] - .17)), (Q[:, 0] - .175) / .062, .022) + 9. * (q[:, 2] < .05); c = mix(c, hexc('#3f3264'), .80 * hd * smooth(1.1, .85, br)); no = np.abs(Q[:, 0]) / .010; c = c * (1 - .30 * hd * smooth(1.2, .4, no) * smooth(.12, .20, q[:, 1]) * smooth(.36, .2, q[:, 2]))[:, None]
+    # face: a plum shadow round the eyes, a pale muzzle, nothing painted on it that a scorpion would not have
+    er = np.linalg.norm(Q - EC, axis=1); c = mix(c, hexc('#4a3570'), .40 * hd * np.exp(-((er - .150) / .030) ** 2) * smooth(-.25, .10, q[:, 1] - .04 + .5 * (Q[:, 0] - .2))); mz = np.exp(-(np.linalg.norm((Q - V(0, -.10, .30)) / V(.14, .11, .16), axis=1)) ** 2.4); c = mix(c, hexc('#f3eef8'), .62 * mz * hd)
+    no = np.abs(Q[:, 0]) / .010; c = c * (1 - .30 * hd * smooth(1.2, .4, no) * smooth(.12, .20, q[:, 1]) * smooth(.36, .2, q[:, 2]))[:, None]
     jw = smooth(.066, .056, np.linalg.norm(Q - V(.052, -.172, .270), axis=1)); c = mix(c, hexc('#8a80aa'), .8 * jw); c = mix(c, hexc('#3c3158'), .8 * jw * smooth(-.195, -.215, q[:, 1]))
     # mittens and feet get darker to the point
     ft = smooth(.085, .015, P[:, 1]); c = mix(c, hexc('#4b4070'), .70 * ft); fd = smooth(.045, .125, (PM[0] - A[:, 0]) + .0) * (A[:, 0] > .04) * (P[:, 2] > .20) * (P[:, 1] > .56) * (~(hd > .5)); c = mix(c, hexc('#4b4070'), .75 * fd)

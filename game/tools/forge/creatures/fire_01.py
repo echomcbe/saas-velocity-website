@@ -170,7 +170,7 @@ def mouth_fire(bn, bi, one, S=512):
     T += [((x0, -.090, z0), [(x0 * 1.4, -.196, z0 + .13), (x1, -.212, z1 - .03), (x1 * 1.25, y2 - .02, z1 + .03), (x1 * 1.3 + dx, y3, z1 + .050)], w_) for x0, z0, x1, z1, y2, y3, dx, w_ in ((.0, .200, .010, .500, -.110, -.020, .012, .044), (.020, .230, .040, .470, -.120, -.045, .010, .036), (-.020, .230, -.044, .480, -.115, -.030, -.012, .036), (.010, .270, .022, .540, -.140, -.075, -.004, .028), (-.012, .180, -.020, .430, -.130, -.070, .0, .044))]
     UR = np.random.default_rng(77)      # no tongue like the other: some short and broad, some long and thin, all fine at the root
     for r0, pts, w_ in T:
-        kl, kw = UR.uniform(.62, 1.12), UR.uniform(.70, 1.20); p0_ = np.array(pts[0]); pts = [p0_ + (np.array(q) - p0_) * kl + UR.normal(0, .010, 3) * i for i, q in enumerate(pts)]; w_ = w_ * kw
+        kl, kw = UR.uniform(.50, .98), UR.uniform(.70, 1.15); p0_ = np.array(pts[0]); pts = [p0_ + (np.array(q) - p0_) * kl + UR.normal(0, .010, 3) * i for i, q in enumerate(pts)]; w_ = w_ * kw
         q0 = jaw(h(*r0)); C = catmull([q0] + [h(*(np.array(q) + R_.normal(0, .004, 3))) for q in pts], 16); n = len(C); u = np.linspace(0, 1, n); tg = np.gradient(C, axis=0); wd_ = lerp(.30, 1.25, smooth(.02, .62, u)) * lerp(1., .8, smooth(.6, 1., u)); tg /= np.linalg.norm(tg, axis=1)[:, None]; col = R_.integers(4); fl = R_.integers(2)
         for ref in (V(1, 0, 0), V(.35, .2, 1)):
             sd = ref - tg * (tg @ ref)[:, None]; sd /= np.linalg.norm(sd, axis=1)[:, None] + 1e-9; wj = 1 - smooth(.30, .85, u); o = 3

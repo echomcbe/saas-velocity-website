@@ -206,7 +206,7 @@ LT = unit(V(0, -.16, -1.)); L0 = AB[-1] - LT * .03; K.hard2([L0, L0 + LT * .06, 
 # ================================================================ his power: grains of pollen climb over his shoulders and become lances
 FD = unit(V(.0, -.10, 1.)); B('lancR', 'chest', V(.55, 1.45, .0)); B('lancL', 'chest', V(-.55, 1.45, .0)); B('lancM', 'chest', V(0, 2.05, .0))
 for i in range(7):      # seven lances of light in one row, all levelled at the same enemy
-    ph = D((i - 3) * 25.); q_ = 'lancM' if i == 3 else 'lancR' if i > 3 else 'lancL'; d = unit(FD + V(-.13 * np.sin(ph), 0, 0)); L = 1.02 - .035 * abs(i - 3); p = V(.86 * np.sin(ph), 1.235 + .84 * np.cos(ph), -.16 + .12 * abs(np.sin(ph)))
+    ph = D((i - 3) * 19.5); q_ = 'lancM' if i == 3 else 'lancR' if i > 3 else 'lancL'; d = unit(FD + V(-.13 * np.sin(ph), 0, 0)); L = 1.02 - .035 * abs(i - 3); p = V(.96 * np.sin(ph), 1.165 + .94 * np.cos(ph), -.16 + .12 * abs(np.sin(ph)))
     K.hard2([p - d * L * .44, p - d * L * .40, p - d * L * .24, p + d * L * .20, p + d * L * .62], [.0040, .0150, .0205, .0130, .0010], 'lance', q_, mirror=False, n=16, seg=8); sprite(p + d * L * .60, .050, q_, 'light')
     for k in range(2): sprite(p - d * L * rg.uniform(.10, .55) + V(*rg.normal(0, .045, 3)), (.014, .026)[k], q_)
 # the great lance keeps its place at his side

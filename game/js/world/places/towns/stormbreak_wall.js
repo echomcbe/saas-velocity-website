@@ -13,6 +13,9 @@ const d2 = PI / 180, mud = S('plaster', '#e2c79a', { scale: .5 }), mud2 = S('pla
 /** Is there a real cliff in front of the rim? */
 export const deep = (B, pol, r = 124) => Q.land(B, ...pol(24, r)) < -24 && Q.land(B, ...pol(42, r)) < -24;
 
+/** Where the ground really begins to fall away at this angle: the last firm radius before the drop. */
+export const lip = (B, pol, yaw) => { let r = 98; while (r < 124 && Q.land(B, ...pol(yaw, r + .25)) > -.3) r += .25; return r; };
+
 /** One house on the wall. The deck is 10 m long; its middle lies at the angle yc, its floor at height y (below 0). */
 const HW = 5, OUT = 6.5;
 function frame(B, pol, yc, y) { let r = 104; while (r < 128 && Q.land(B, ...pol(yc, r)) > y + .4) r += .25; const c = pol(yc, r), a = Math.atan2(c[0], c[1]); return { c, a, y, r, w: (x, z, h = 0) => [c[0] + cos(a) * x + sin(a) * z, y + h, c[1] - sin(a) * x + cos(a) * z] }; }
@@ -24,7 +27,7 @@ function terrace(B, f, o = {}) { B.at(f.c[0], f.y, f.c[1], f.a, () => {
   B.detail(1, () => { for (let i = 0; i < 9; i++) { const x = B.rr(x0, x1); B.beam(Q.straw3, [x, -.2, OUT - .2], [x + B.rr(-.3, .3), -1.2 - B.rr(0, .9), OUT + B.rr(-.2, .3)], .04); } }); }); }
 export function town(B, pol) {
   const F = (yc, y) => frame(B, pol, yc, y), H = (yc, y) => { const r = max(...[-2.2, -1.1, 0, 1.1, 2.2].map((e) => frame(B, pol, yc + e, y).r)) + 5, c = pol(yc, r), a = Math.atan2(c[0], c[1]); return { c, a, y, r, w: (x, z, h = 0) => [c[0] + cos(a) * x + sin(a) * z, y + h, c[1] - sin(a) * x + cos(a) * z] }; }, A1 = H(21, -6), A2 = H(29, -6), B1 = H(40.6, -14), B2 = H(48.4, -14), C1 = H(42.6, -22), C2 = H(34.6, -22);
-  const N = (o) => () => B.at(-.2, .02, .9, 0, () => Q.nest(B, { r: 2.9, h: 2.7, bays: 'd.w.w.w.', ...o }));
+  const N = (o) => () => B.at(-.2, .02, .9, 0, () => Q.nest(B, { r: 2.9, h: 2.7, bays: 'd.w.w.w.', win: { round: 0, ww: 1.5, wh: 1.15, sill: .42, arch: 1 }, gw: 1.0, ...o }));
   terrace(B, A1, { house: N({ owner: 'gardener', wall: mud, lid: 'cap', col: 'dusk', i: 1, sats: [[-1.3, 3.3, 3.2, 1.2]] }), things: () => { X.wayside(B, 3.8, .7, -1.57, 7); } });
   terrace(B, A2, { shut: [], house: N({ owner: 'sweep', lid: 'tear', col: 'pale', i: 2 }), things: () => { D.basket(B, K, 3.9, 0, 1.2, .4, WHITE); D.basket(B, K, 3.3, 0, .6, .3); } });
   terrace(B, B1, { house: N({ owner: 'clockmender', wall: Q.greyWeave, s: [Q.greyWeave, Q.straw2], lid: 'bowl', col: 'slate', i: 3, sats: [[1.4, 3.3, 3, 1.25]] }), things: () => { X.wayside(B, -4, .8, 1.57, 1); } });
@@ -32,9 +35,9 @@ export function town(B, pol) {
   terrace(B, C1, { house: N({ owner: 'cobbler', wall: mud, lid: 'wings', col: 'dove', i: 2 }), things: () => { X.wayside(B, 4, .8, -1.57, 2); } });
   terrace(B, C2, { shut: [-1], front: -3.6, house: N({ owner: 'doors', lid: 'cap', col: 'slate', i: 3, sats: [[-1.2, 3.3, 2.8, 1.2]] }), things: () => { X.wayside(B, 4, .8, -1.57, 0); } });
   // from the rim: a landing that juts out, stairs along the wall, bridges between the terraces
-  const p0 = pol(14.4, 108.6), p1 = pol(14.4, 115.4), y0 = max(.1, Q.land(B, ...p0) + .08), q0 = Math.atan2(p1[0] - p0[0], p1[1] - p0[1]); B.at(p0[0], y0, p0[1], q0, () => { for (let i = 0; i < 16; i++) { B.shade = B.rr(.8, 1.05); B.box(K.wood, B.rr(-.06, .06), -.1, i * .44 + .2, 3.4, .1, .4, { skip: 'b' }); } B.shade = 1; B.floor(0, 3.5, 3.4, 7.2, 0); for (const q of [-1, 1]) { B.box(K.beam, q * 1.4, -.34, 3.4, .22, .24, 7); B.beam(K.beam, [q * 1.4, -.3, 6.4], [q * 1.2, -5.4, .6], .28); } Q.rail(B, [[-1.65, 0, .8], [-1.65, 0, 7], [1.65, 0, 7]], { flag: 1 }); Q.rail(B, [[1.65, 0, .8], [1.65, 0, 4.6]], {}); });
+  const r0 = min(108.6, lip(B, pol, 14.4) - .5), ln = 115.4 - r0, p0 = pol(14.4, r0), p1 = pol(14.4, 115.4), y0 = max(.1, Q.land(B, ...p0) + .08), q0 = Math.atan2(p1[0] - p0[0], p1[1] - p0[1]); B.at(p0[0], y0, p0[1], q0, () => { const m = round(ln / .44); for (let i = 0; i < m; i++) { B.shade = B.rr(.8, 1.05); B.box(K.wood, B.rr(-.06, .06), -.1, (i + .5) * ln / m, 3.4, .1, ln / m * .92, { skip: 'b' }); } B.shade = 1; B.floor(0, ln / 2, 3.4, ln + .4, 0); for (const q of [-1, 1]) { B.box(K.beam, q * 1.4, -.34, ln / 2, .22, .24, ln); B.beam(K.beam, [q * 1.4, -.3, ln - .5], [q * 1.2, -5.4, ln - 6.2], .28); } Q.rail(B, [[-1.65, 0, 1.4], [-1.65, 0, ln + .1], [1.65, 0, ln + .1]], { flag: 1 }); Q.rail(B, [[1.65, 0, 1.4], [1.65, 0, ln - 2.3]], {}); });
   const st = (lo, hi, w = 1.7) => Q.flight(B, lo, hi, w, {}), Wp = (z) => [p0[0] + cos(q0) * 1.6 + sin(q0) * z, y0, p0[1] - sin(q0) * 1.6 + cos(q0) * z];
-  st(A1.w(-HW + .1, 5.2), Wp(5.8)); st(B1.w(-HW + .1, 5.2), A2.w(HW - .1, 5.2)); X.span(B, A1.w(HW - .1, 5.2), A2.w(-HW + .1, 5.2), 1.6, .15); X.span(B, B1.w(HW - .1, 5.2), B2.w(-HW + .1, 5.2), 1.6, .15); X.span(B, C2.w(HW - .1, 5.2), C1.w(-HW + .1, 5.2), 1.6, .15);
+  st(A1.w(-HW + .1, 5.2), Wp(ln - 1.1)); st(B1.w(-HW + .1, 5.2), A2.w(HW - .1, 5.2)); X.span(B, A1.w(HW - .1, 5.2), A2.w(-HW + .1, 5.2), 1.6, .15); X.span(B, B1.w(HW - .1, 5.2), B2.w(-HW + .1, 5.2), 1.6, .15); X.span(B, C2.w(HW - .1, 5.2), C1.w(-HW + .1, 5.2), 1.6, .15);
   // the lowest level hangs under the middle one: a balcony in front of it carries the stairs down
   B.at(B2.c[0], B2.y, B2.c[1], B2.a, () => { B.box(K.wood, 6.7, -.1, OUT + 1.2, 2.6, .1, 2.7); B.floor(6.7, OUT + 1.1, 2.6, 2.9, 0); for (const q of [5.6, 7.8]) B.beam(K.beam, [q, -.2, OUT + 2.3], [q, -5, 1.5], .22); Q.rail(B, [[8, 0, OUT], [8, 0, OUT + 2.5], [5.4, 0, OUT + 2.5]], {}); }); st(C1.w(HW - .1, 5.2), B2.w(5.5, OUT + 1.5));
   // long cloths, washing between the levels, baskets on ropes, nests of swallows in the cracks
@@ -52,7 +55,7 @@ export function stays(B, pol, needles, c, r, y) { for (const n of needles) { con
 
 /** The Long Drop: a platform without a rail on a needle, rings out over the valley, a wind that rises from the ground, and a net fourteen metres wide.
  * The player's side reads the spots glide_start, glide_ring (in flying order), glide_wind and glide_net. Nothing solid may stand within 5 m of the line start, rings, net. */
-export function glide(B, n, c, rim) { const y = -4, R = 7, sag = 1.3, a = 78 * d2, s = [n.x + sin(a) * (n.r + 2.2), n.h + .14, n.z + cos(a) * (n.r + 2.2)], rings = [[106, 5.4, 99], [114, 4, 90.5], [117.4, 2.2, 79.6], [110.6, .2, 70.6]], out = Math.atan2(rings[0][0] - s[0], rings[0][2] - s[2]);
+export function glide(B, n, c, rim) { const y = -4, R = 7, sag = 1.3, a = 78 * d2, s = [n.x + sin(a) * (n.r + 2.2), n.h + .14, n.z + cos(a) * (n.r + 2.2)], rings = [[106, 4.6, 99], [115.5, 3.2, 93.5], [119.5, 1.4, 85], [113, -.6, 78.2]], out = Math.atan2(rings[0][0] - s[0], rings[0][2] - s[2]);
   B.at(n.x, n.h, n.z, a, () => { for (let i = 0; i < 11; i++) { B.shade = B.rr(.82, 1.05); B.box(K.wood, 0, .04, n.r - 1.6 + i * .42, 2.8 - i * .06, .1, .39); } B.shade = 1; B.floor(0, n.r + .6, 2.7, 4.8, .14); for (const q of [-1, 1]) { B.beam(K.beam, [q * .9, 0, n.r + 2.6], [q * .5, -3.6, n.r - 1.4], .22); B.lathe(K.beam, q * 1.7, -.2, n.r - 1.6, [[.1, 0], [.07, 2.4]], 6); B.ball(T.REDL, q * 1.7, 2.3, n.r - 1.6, .13, 7); } P.inlay(B, RED, 0, n.r + 1.6, .55, .75, .16, 24); });
   B.spot('glide_start', ...s, { yaw: out, name: 'The Long Drop' }); rings.forEach((q, i) => { const f = i ? rings[i - 1] : s, t = rings[i + 1] || [c[0], 0, c[1]]; B.spot('glide_ring', ...q, { r: 3, yaw: Math.atan2(t[0] - f[0], t[2] - f[2]) }); });
   // the wind: a ring of stones in the valley, a few ribbons that it pulls straight up, and streaks of air

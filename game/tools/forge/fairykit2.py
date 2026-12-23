@@ -99,6 +99,6 @@ def aim_limb(K, n, J, dirs, side):
     for k, d in enumerate(dirs): R = turn(G @ ((J[k + 1] - J[k]) * F), V(*d)); K.pose[f'{n}{"abc"[k]}{"R" if side > 0 else "L"}'] = euler(R); G = R @ G
 def lid_line(K, col, w0=.0040, w1=.0120, low=.25):
     """Dark lid line for a Plume.eyeball: it follows the drawn outline of the opening and nothing else."""
-    e = K.ball; L = e['shape'] * e['z']; O = e['c'] + e['u'] * L[:, :1] + e['v'] * L[:, 1:] + e['d'] * np.sqrt(np.clip(e['R'] ** 2 - (L ** 2).sum(1, keepdims=True), 0, None)); T = cKDTree(O)
-    def fn(A, N, q, P): d, i = T.query(A); up = smooth(-.55, .0, e['shape'][i, 1]); w = lerp(w0, w1, up) * K.H; return smooth(1.12, .82, d / w) * lerp(low, 1., up), col, 0.
+    e = K.ball; sh = e['shape']; sh = np.concatenate([sh + (np.roll(sh, -1, 0) - sh) * z for z in np.arange(8) / 8]); L = sh * e['z']; O = e['c'] + e['u'] * L[:, :1] + e['v'] * L[:, 1:] + e['d'] * np.sqrt(np.clip(e['R'] ** 2 - (L ** 2).sum(1, keepdims=True), 0, None)); T = cKDTree(O)
+    def fn(A, N, q, P): d, i = T.query(A); up = smooth(-.55, .0, sh[i, 1]); w = lerp(w0, w1, up) * K.H; return smooth(1.12, .82, d / w) * lerp(low, 1., up), col, 0.
     return fn

@@ -21,13 +21,13 @@ def bones2(names, bi, nb, t):
     for q in range(len(t)): w[q, bi[names[i[q]]]] += 1 - f[q]; w[q, bi[names[min(m - 1, i[q] + 1)]]] += f[q]
     return w
 W0 = ([0, .10, .30, .60, .85, 1], [.55, .86, 1., .86, .55, .16])
-def stroke(pts, w, nrm, bones, mirror=False, prof=W0, kind=None, cross=.55, m=40, twist=0., cup=.18, along=False):
+def stroke(pts, w, nrm, bones, mirror=False, prof=W0, kind=None, cross=.55, m=40, twist=0., cup=.18, along=False, nc=5):
     """one stroke of the brush. pts: line, w: half width, nrm: which way its flat side looks (point or f(t)), bones: name or list along the stroke. cross: width of a second sheet across it, 0 = none"""
     C = line(pts, m) if not along else pts; m = len(C); t = np.linspace(0, 1, m); T = unit3(np.gradient(C, axis=0)); N = np.array([nrm(x) for x in t]) if callable(nrm) else np.tile(V(*nrm), (m, 1)); N = unit3(N - T * (N * T).sum(1, keepdims=True)); S_ = np.cross(N, T); q = twist * t; N, S_ = N * np.cos(q)[:, None] + S_ * np.sin(q)[:, None], S_ * np.cos(q)[:, None] - N * np.sin(q)[:, None]
-    W = w * PchipInterpolator(*prof)(t); j = len(ST) % NS if kind is None else kind; X5 = np.linspace(-1, 1, 5)
+    W = w * PchipInterpolator(*prof)(t); j = len(ST) % NS if kind is None else kind; X5 = np.linspace(-1, 1, nc)
     for a, k in ((0., 1.), (1.45, cross)):
         if k <= 0: continue
-        s = S_ * np.cos(a) + N * np.sin(a); n = np.cross(T, s); v = (C[:, None] + s[:, None] * (W * k)[:, None, None] * X5[None, :, None] - n[:, None] * (W * k * cup)[:, None, None] * (X5 ** 2)[None, :, None]).reshape(-1, 3); nn = np.repeat(n, 5, 0); uv = np.stack([np.tile((j + .02 + .96 * (X5 * .5 + .5)) / NS, m), np.repeat(t * .996 + .002, 5)], 1); f = np.array([z for r in range(m - 1) for i in range(4) for o in [r * 5 + i] for z in ([o, o + 1, o + 5], [o + 1, o + 6, o + 5])]); g = v[f[len(f) // 2]]; f = f if np.cross(g[1] - g[0], g[2] - g[0]) @ n[m // 2] > 0 else f[:, ::-1]; ST.append((v, nn, uv, f, [bones] if isinstance(bones, str) else list(bones), mirror, np.repeat(t, 5)))
+        s = S_ * np.cos(a) + N * np.sin(a); n = np.cross(T, s); v = (C[:, None] + s[:, None] * (W * k)[:, None, None] * X5[None, :, None] - n[:, None] * (W * k * cup)[:, None, None] * (X5 ** 2)[None, :, None]).reshape(-1, 3); nn = np.repeat(n, nc, 0); uv = np.stack([np.tile((j + .02 + .96 * (X5 * .5 + .5)) / NS, m), np.repeat(t * .996 + .002, nc)], 1); f = np.array([z for r in range(m - 1) for i in range(nc - 1) for o in [r * nc + i] for z in ([o, o + 1, o + nc], [o + 1, o + nc + 1, o + nc])]); g = v[f[len(f) // 2]]; f = f if np.cross(g[1] - g[0], g[2] - g[0]) @ n[m // 2] > 0 else f[:, ::-1]; ST.append((v, nn, uv, f, [bones] if isinstance(bones, str) else list(bones), mirror, np.repeat(t, nc)))
         if len(ST) % NS == 0 and kind is None: pass
 def strokes(deep='#05050f', main='#14123a', rim='#6a50e0', hot='#c9b8ff', glow=.35, dry=.42, Z=1024, name='ink', strong=.97, seed=2., broad=(1., 1., 1., 1.), lst=None, thread=False, edge=1., root=0.):
     """turns all strokes so far into one see-through part"""

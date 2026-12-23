@@ -5,10 +5,11 @@ import { drift } from './bloom.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), fr = v => v - Math.floor(v);
 export const DIR = [.93, .37];
 // gustW: 0 to about 1.5 at a spot. treeW: how far something moves that is h metres above its foot. Trees lean, spring back and circle a little.
-export const WINDS = `float whW(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+export const WINDS = `uniform vec4 uTwist; vec2 twistW(vec2 at) { if (uTwist.w <= 0.) return vec2(0.); vec2 d = at - uTwist.xy; float l = length(d) + .01, k = uTwist.w * exp(-l * l / (uTwist.z * uTwist.z)); return (vec2(-d.y, d.x) * .8 - d * .6) / l * k * .02; }
+float whW(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float wnW(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(whW(i), whW(i + vec2(1, 0)), f.x), mix(whW(i + vec2(0, 1)), whW(i + vec2(1, 1)), f.x), f.y); }
 float gustW(vec2 p, float t) { float g = wnW(p * .055 - vec2(.93, .37) * t * .62); return g * g * 1.25 + wnW(p * .31 - vec2(.93, .37) * t * 1.5) * .28; }
-vec2 treeW(vec2 at, float h, float t, float w) { float g = gustW(at, t - .35), r = whW(at * .37), lean = min(.00125 * (.3 + 1.7 * g) * (.35 + .65 * w), .0088), f = t * (1.7 + r * .7) + r * 40.; return (vec2(.93, .37) * lean * (1. + sin(f) * (.18 + .34 * g)) + vec2(-.37, .93) * lean * .42 * sin(f * .83 + 1.3)) * h * h; }
+vec2 treeW(vec2 at, float h, float t, float w) { float g = gustW(at, t - .35), r = whW(at * .37), lean = min(.00125 * (.3 + 1.7 * g) * (.35 + .65 * w), .0088), f = t * (1.7 + r * .7) + r * 40.; return (vec2(.93, .37) * lean * (1. + sin(f) * (.18 + .34 * g)) + vec2(-.37, .93) * lean * .42 * sin(f * .83 + 1.3)) * h * h + twistW(at) * h * h; }
 `;
 const wh = (x, y) => { let a = fr(x * .1031), b = fr(y * .1031), c = a; const d = a * (b + 33.33) + b * (c + 33.33) + c * (a + 33.33); a += d; b += d; c += d; return fr((a + b) * c); }, wn = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); const l = (a, b, k) => a + (b - a) * k; return l(l(wh(i, j), wh(i + 1, j), f), l(wh(i, j + 1), wh(i + 1, j + 1), f), g); };
 export const gustAt = (x, z, t = U.uTime.value) => { const g = wn(x * .055 - .93 * t * .62, z * .055 - .37 * t * .62); return g * g * 1.25 + wn(x * .31 - .93 * t * 1.5, z * .31 - .37 * t * 1.5) * .28; };

@@ -1,8 +1,10 @@
 // Light, sky and haze shared by everything in the world.
 import * as T from '../vendor/three.module.js';
+import { FOG, fogU } from './fogbank.js';
 export const SUN_AZ = Math.atan2(-1, .55);          // the sun always sets over the sea in the west
 const v3 = (r, g, b) => new T.Vector3(r, g, b);
 export const U = { uBou: { value: new T.Vector4(0, 0, 0, 0) }, uSole: { value: [0, 1, 2, 3].map(() => new T.Vector4()) }, uSkyA: { value: null }, uSkyB: { value: null }, uSkyMix: { value: 0 }, uGain: { value: new T.Vector2(1, 1) }, uSunAz: { value: SUN_AZ }, uSun: { value: v3(0, 1, 0) }, uSunCol: { value: v3(1, 1, 1) }, uSunEl: { value: 8 }, uAmb: { value: 1 }, uHaze: { value: v3(.00016, .004, 1) }, uTime: { value: 0 }, uFace: { value: null }, uLandS: { value: 3072 }, uWind: { value: 1 }, uSnow: { value: 330 }, uNight: { value: 0 }, uStorm: { value: 0 }, uWet: { value: 0 }, uBow: { value: 0 }, uAur: { value: 0 }, uFire: { value: [new T.Vector4(0, -999, 0, 1), new T.Vector4(0, -999, 0, 1)] }, uFireC: { value: [v3(0, 0, 0), v3(0, 0, 0)] }, uCan: { value: null }, uCanM: { value: new T.Matrix4() }, uCanK: { value: 0 }, uAfoot: { value: 0 }, uCave: { value: 0 } };
+Object.assign(U, fogU);
 { const d = new T.DepthTexture(1, 1); d.compareFunction = T.LessEqualCompare; const rt = new T.WebGLRenderTarget(1, 1, { depthTexture: d }); U.uCan.value = d; U.blank = rt; }
 // How the world looks through the day. sky: which two photos, mix between them; el: sun height in degrees.
 export const DAY = [
@@ -26,7 +28,7 @@ vec3 glowAt(vec3 v) { vec3 o = vec3(0.); if (uAur > .01 && v.y > .02) { vec2 p =
 vec3 skyLight(vec3 n) { vec3 d = normalize(vec3(n.x, max(n.y, 0.) * .8 + .22, n.z)); vec3 up = skyAt(d, 7.); vec3 low = skyAt(normalize(vec3(n.x, .12, n.z)), 7.) * vec3(.26, .25, .22); return mix(low, up, smoothstep(-.9, .55, n.y)) * uAmb; }
 float hazeAt(vec3 cam, vec3 p) { vec3 v = p - cam; float l = length(v), k = uHaze.y, h = v.y * k; float f = abs(h) > .001 ? (1. - exp(-h)) / h : 1.; return 1. - exp(-l * uHaze.x * uHaze.z * (exp(-max(cam.y, 0.) * k) * f * 1.5 + .22)); }
 vec3 inHaze(vec3 col, vec3 cam, vec3 p) { vec3 d = normalize(p - cam); float a = hazeAt(cam, p); vec3 h = skyAt(normalize(vec3(d.x, max(d.y, 0.) * .5 + .035, d.z)), 5.); float m = max(h.r, max(h.g, h.b)); h /= 1. + max(0., m - .9) * .42; return mix(col, h, a); }
-`;
+${FOG}`;
 export const LAND = `uniform vec4 uSole[4]; float feetAt(vec3 p) { float s = 1., m = 0.; vec3 c = vec3(0.); for (int i = 0; i < 4; i++) { vec3 d = p - uSole[i].xyz; s *= 1. - uSole[i].w * .62 * exp(-dot(d.xz, d.xz) / .0075 - d.y * d.y / .006); c += uSole[i].xyz * .25; m = max(m, uSole[i].w); } c = p - c; return s * (1. - m * .3 * exp(-dot(c.xz, c.xz) / .11 - c.y * c.y / .08)); }
 uniform sampler2D uFace; uniform float uLandS; vec3 faceAt(vec2 p) { return texture2D(uFace, p / uLandS + .50048828).rgb; }
 float sunOn(float b) { float h = b * b * 45.; return smoothstep(h - .9, h + 1.3, uSunEl + .4); }
@@ -39,7 +41,7 @@ export const GRASS = `float ghash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031);
 float gvn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(ghash(i), ghash(i + vec2(1, 0)), f.x), mix(ghash(i + vec2(0, 1)), ghash(i + vec2(1, 1)), f.x), f.y); }
 float dryAt(vec2 p, float y) { return clamp(.14 + clamp((y - 150.) / 170., 0., 1.) * .42 + (gvn(p * .034 + 90.) - .42) * .85, 0., 1.); }
 vec3 grassAt(vec2 p, float dry) { float a = gvn(p * .034 + 50.), b = gvn(p * .17 + 11.); vec3 c = mix(vec3(.052, .098, .017), vec3(.105, .135, .026), a * .6 + b * .4); c = mix(c, vec3(.2, .175, .062), smoothstep(.3, .95, dry)); return c; }`;
-export const pick = (...k) => Object.fromEntries(k.map(n => [n, U[n]])); export const airU = () => pick('uSkyA', 'uSkyB', 'uSkyMix', 'uSunAz', 'uSunEl', 'uAmb', 'uTime', 'uGain', 'uSun', 'uSunCol', 'uHaze', 'uFace', 'uLandS', 'uSnow', 'uWind', 'uNight', 'uFire', 'uFireC', 'uStorm', 'uWet', 'uBow', 'uAur', 'uCan', 'uCanM', 'uCanK', 'uAfoot', 'uCave', 'uSole', 'uBou');
+export const pick = (...k) => Object.fromEntries(k.map(n => [n, U[n]])); export const airU = () => pick('uSkyA', 'uSkyB', 'uSkyMix', 'uSunAz', 'uSunEl', 'uAmb', 'uTime', 'uGain', 'uSun', 'uSunCol', 'uHaze', 'uFace', 'uLandS', 'uSnow', 'uWind', 'uNight', 'uFire', 'uFireC', 'uStorm', 'uWet', 'uBow', 'uAur', 'uCan', 'uCanM', 'uCanK', 'uAfoot', 'uCave', 'uSole', 'uBou', ...Object.keys(fogU));
 export const LIMIT = { size: 4096 };
 export function smaller(t) { const i = t.image, w = i && i.width, k = w ? LIMIT.size / Math.max(w, i.height) : 1; if (k >= 1) return t; const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(i.height * k); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, c.width, c.height); if (i.close) i.close(); t.image = c; t.needsUpdate = true; return t; }
 export function texture(url, o = {}) { return new Promise((ok, no) => new T.TextureLoader().load(url, t => { if (!o.alpha) smaller(t); t.wrapS = t.wrapT = o.clamp ? T.ClampToEdgeWrapping : T.RepeatWrapping; t.colorSpace = o.srgb ? T.SRGBColorSpace : T.NoColorSpace; t.anisotropy = o.aniso || 1; if (o.flip === false) t.flipY = false; if (o.nomip) { t.generateMipmaps = false; t.minFilter = T.LinearFilter; } t.needsUpdate = true; ok(t); }, undefined, no)); }

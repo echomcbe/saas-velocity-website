@@ -6,14 +6,33 @@ Prices and rules were looked up on 23 December 2026. Stores change them, so chec
 
 ## The short version
 
-1. **Finish the first island.** Charge money when it has a real beginning, middle and end.
-2. **Steam first** (PC). $100.
-3. **Google Play second** (Android). $25.
-4. **App Store third** (iPhone and iPad). $99 every year, and you need a Mac.
-5. **Microsoft Store for Windows**, if you like. Free to join.
-6. **Not Xbox for now.** See the end.
+1. **Make the free island really good.** Everybody plays it first, and it is what sells the others.
+2. **Browser game sites first.** Sending the game in is free, and it is the quickest way to see if people like it. See section 0.
+3. **Google Play** (Android). $25, once.
+4. **Steam** (PC). $100 per game. $7.99 for the free island and the main island together.
+5. **App Store** (iPhone and iPad). $99 every year for the account, not for each app. You need a Mac.
+6. **Microsoft Store for Windows**, if you like. Free to join.
+7. **Not Xbox for now.** See the end.
 
-Why Steam first: people there already pay for calm walking and climbing games, a computer runs this game best, and you don't have to find twelve testers.
+## The four islands
+
+| Island | Phone and browser | Steam | Today |
+|---|---|---|---|
+| The free first island | Free | In the $7.99 | Not made yet |
+| The main island (the mountain, Mum, Dad and Mina) | Paid once | In the $7.99 | Playable from start to finish |
+| Third island | Paid once | Sold as an extra | Not made yet |
+| Fourth island | Paid once | Sold as an extra | Not made yet |
+
+Each island gets its own story, people and landscape. **An island goes on sale only when it can be walked from beginning to end.** Until the free island exists, the main island stays open for testing and nothing should be sent to a store.
+
+## 0. Browser game sites
+
+**Cost:** nothing. The game stays yours. They show the adverts and share the money.
+
+- **CrazyGames.** The first launch is a trial and pays nothing. If it does well they ask for a full launch with their ad kit, and then pay every month once you have earned 100 euros. [Source](https://docs.crazygames.com/)
+- **Poki.** They pick the games themselves and split the ad money in half. [Source](https://sdk.poki.com/)
+
+A browser build has to start fast, so it needs to be much smaller than the full game. That build is not made yet. *Adult:* the account and the bank details.
 
 ## 1. Steam
 
@@ -44,7 +63,7 @@ I found no Valve page that gives a minimum age for selling. Treat it as an adult
 1. *Adult:* open the account, show ID, and prove they have an Android phone.
 2. *Adult:* choose the app's inner name (see "Before the first upload").
 3. Find **twelve people** with Android phones. They must join a closed test and stay in it for 14 days in a row. Then ask Google for permission to publish. That answer usually takes a week or less. [Source](https://support.google.com/googleplay/android-developer/answer/14151465)
-4. In Play Console, make two products named exactly `supporter_pack` and `tip_tea`, and set their prices. The shop in the game appears by itself once they exist.
+4. In Play Console, make the products from the table under "What to charge", with exactly those names, and set their prices. The shop in the game appears by itself once they exist.
 5. Fill in the forms about age, privacy and content. If you say the game is for children, the stricter Families rules apply.
 
 ## 3. App Store
@@ -59,7 +78,7 @@ I found no Valve page that gives a minimum age for selling. Treat it as an adult
 
 1. *Adult:* enrol, then sign the Paid Apps agreement and fill in bank and tax.
 2. On a **Mac with Xcode**, make the project (see "Making the builds"), open it and press Run with an iPhone plugged in. This has never been run on a Mac or an iPhone. Expect a few things to fix.
-3. In App Store Connect, make `supporter_pack` (non-consumable) and `tip_tea` (consumable).
+3. In App Store Connect, make the products from the table under "What to charge", with exactly those names.
 4. Send it in for review.
 
 **The risk:** Apple turns away apps that are only "a repackaged website" (rule 4.2). In our favour, the game works with no internet, has its own controls and is a whole game. They may still say no the first time. [Source](https://developer.apple.com/app-store/review/guidelines/)
@@ -74,7 +93,7 @@ To sell on Xbox you join ID@Xbox. You must be 18, or a parent starts it. [Source
 
 ## What to charge
 
-**PC: one price, everything included. I suggest $7.99**, once the first island is finished and polished.
+**PC: $7.99 for the free island and the main island together.** No adverts and no warm stones for sale on PC: you get a few for free on the way.
 
 | Game on Steam | Usual price |
 |---|---|
@@ -89,18 +108,22 @@ These are US prices from Steam on 23 December 2026. All of them were on sale tha
 
 A Short Hike is the closest: one small island, one climb, a warm story. The dearer games are longer or come from bigger teams. If the game is still short at launch, go lower. Raising the price when an island is added is fair. A second price tag for clothes on day one is not, so put the three outfits in the paid game, or sell them later as a small extra.
 
-**Phone: free to start.**
+**Phone: free to start.** The whole first island is free, and the main island is bought once. The prices below are suggestions. You set the real ones in the store.
 
-- The whole first island is free.
-- The supporter pack (three outfits), about $3.99. They are only looks: each piece is exactly as warm as the warmest one you have found yourself.
-- A tip, about $1.99.
-- **Later: one unlock for all the other islands, about $4.99.** It is not in the shop yet, because the islands don't exist yet. The shop says "being drawn" and sells nothing.
+| Product name in the store | Kind | What it is | Suggested price |
+|---|---|---|---|
+| `supporter_pack` | bought once | Three outfits. Only looks: each piece is exactly as warm as the warmest one you have found yourself | $3.99 |
+| `warm_stones_5` | used up | Five warm stones. Each one gets you up right where you fell, and keeps the worst of the cold off until the next fire | $0.99 |
+| `warm_stones_20` | used up | Twenty warm stones | $2.99 |
+| `harbour_parcel` | used up | Leather, meat, berries, arrows, cartridges and firewood. Once for each journey | $1.99 |
+| `tip_tea` | used up | A thank-you. It unlocks nothing | $1.99 |
+| The main island, and later each new one | bought once | Not in the shop yet. It comes when the free island is ready | $4.99 |
 
-On a phone, people like to try a game before they pay. Letting them walk the first island is the honest advert.
+Every new fire also gives you a free warm stone, and waking up at the last fire is always free. So nobody ever has to pay to finish the game.
 
 What is left from one sale, before tax: about $5.59 of $7.99 on Steam (at 30%), and about $3.39 of $3.99 on a phone (at 15%). Nobody can say how many people will buy it. It could be very few, so don't spend money you need.
 
-**Things the shop will never do:** loot boxes, countdowns, pop-ups while you play, selling strength, stamina or skips. Those can bring in quick money. They also bring refunds, bad reviews and, with children playing, real trouble. A grown-up has to answer a sum before any payment.
+**Things the shop will never do:** loot boxes, countdowns, making the game harder on purpose so that you pay, or selling something that isn't there yet. Those can bring in quick money. They also bring refunds, bad reviews and, with children playing, real trouble. A grown-up has to answer a sum before the first payment each time the game is started.
 
 ## What I could not check
 

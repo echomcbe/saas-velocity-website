@@ -15,23 +15,32 @@ H = K.H = .70; K.S, K.L = 1.9, .4; HC = K.hc = V(0, 2.690, .440); h = K.h; e, c 
 B('root', None, [0, 0, 0]); B('hips', 'root', BC - FW * .16); B('spine', 'hips', BC); B('chest', 'spine', BC + FW * .14)
 b.ell('spine', BC, [.150, .150, .300], .08, R0); b.ell('chest', BC + FW * .15 - UP * .035, [.155, .150, .190], .08, R0); b.cap('hips', BC - FW * .16, BC - FW * .46, .105, .030, .10)
 NP = [BC + FW * .22, V(0, 2.18, .205), V(0, 2.36, .150), V(0, 2.52, .175), V(0, 2.625, .290), V(0, 2.645, .375)]; NL = K.spine(['neck', 'neck1', 'neck2', 'neck3'], 'chest', NP, [.135, .100, .078, .070, .072, .086], .05); B('head', 'neck3', HC + V(0, -.01, -.06)); B('jaw', 'head', HC + V(0, -.04, .02)); K.nline = NL; K.bline = catmull([BC + FW * .25, BC, BC - FW * .42], 40); K.nk = [NP[0], HC]; K.nb = NP[0]; K.tail = [BC - FW * .4, BC - FW * .6]
-e('head', (0, .015, -.02), (.140, .145, .195), .06); e('head', (0, .055, .085), (.095, .080, .125), .05); e('head', (.075, -.04, .04), (.065, .080, .110), .05); c('head', (.040, .092, .180), (.150, .100, .030), .018, .022, .03)
-K.pal('nost', ['#5a1e2a', '#3a1020'], rough=.8); K.pal('beak', ['#ffe6b0', '#f2a040', '#a83a3a', '#5a1e3a'], rough=.5); K.beak([(.070, .140), (.066, .240), (.030, .340), (-.040, .410), (-.110, .425)], r=(.140, .140, .190), width=.058, low=[(-.035, .120), (-.050, .230), (-.075, .330)], lowr=.78)
-EYES['orb'] = [(np.cos(a), np.sin(a) * .92) for a in np.radians(np.arange(180, -180, -40))]; K.look('orb', at=(.104, .038, .110), look=(.76, .02, .64), size=.058, top='#8a2a14', low='#ffc25a', pupil='#1e0616', lash='#4a1230', slit=.44, tall=.50, iris=(.0, .0, .86), tilt=0, lid=0, glow=1.); K.dec[-1]['paint']['edge'] = .07
-K.freeze(); F = FireA(K); F.eyes(glow=.9, calm=0., fibre=1.4, glint=.5, edge=.07); RG = np.random.default_rng(21); HEART = BC + FW * .16 - UP * .19
+# a crowned eagle's skull with a crane's length: flat crown, long face, a keen bony ridge that shades the eye
+e('head', (0, .022, -.05), (.112, .128, .215), .06); e('head', (0, .040, .095), (.074, .072, .150), .05); e('head', (.058, -.040, .035), (.058, .070, .130), .05); c('head', (.036, .088, .205), (.122, .092, .030), .017, .022, .022); c('head', (.122, .092, .030), (.104, .070, -.060), .020, .006, .04); b.cut('head', h(.128, .040, .120), V(.040, .034, .055) * H, .030 * H, rot(0, 0, 0))
+K.pal('nost', ['#5a1e2a', '#3a1020'], rough=.8); K.pal('beak', ['#f0b85a', '#c8642a', '#6a2028', '#24101a'], rough=.5); K.beak([(.040, .165), (.044, .320), (.036, .470), (.014, .600), (-.044, .660)], r=(.080, .076, .185), width=.032, low=[(-.014, .140), (-.012, .300), (-.013, .440), (-.012, .550)], lowr=.70)
+EYES['keen'] = [(np.cos(a), np.sin(a) * (.62 if np.sin(a) > 0 else .84)) for a in np.radians(np.arange(180, -180, -30))]; K.look('keen', at=(.098, .036, .125), look=(.80, .02, .60), size=.056, top='#3a0c10', low='#ff9a2a', pupil='#12040a', lash='#2a0e14', tilt=10, lid=0, iris=(.0, .0, .92))
+def ember_eye(x, y, shape, **k):      # dark as a banked fire; behind the pupil an ember still burns and its light creeps out round the edge
+    n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(n); r = np.hypot(x, y); a = np.arctan2(y, x); ray = .5 + .5 * np.sin(a * 23 + 3 * np.sin(a * 5)); q = r + .07 * (ray - .5)
+    c = ramp(['#fff2c0', '#ffc648', '#ff8a1e', '#c83a14', '#5a1412', '#2a0a10'], np.clip((q - .30) / .58, 0, 1).ravel()).reshape(*n, 3); g = smooth(.80, .34, q); e_ = c * (.10 + .75 * g ** 1.5)[..., None]; pu = smooth(.345, .315, r); c = mix(c, hexc('#0c0408'), pu); e_ = e_ * (1 - pu)[..., None]; sh = smooth(.10, .55, y); c = c * (1 - .55 * sh)[..., None]; e_ = e_ * (1 - .7 * sh)[..., None]
+    gl = smooth(.105, .075, np.hypot(x + .20, (y - .22) * 1.1)); c = mix(c, np.ones(3), gl * .9); inn = smooth(.012, -.012, d + .05); c = mix(np.broadcast_to(hexc('#2a0e14'), c.shape), c, inn); e_ = e_ * inn[..., None]; return np.dstack([c, smooth(.012, -.012, d - .02)]), e_
+hero_.eye_paint = ember_eye; K.freeze(); F = FireA(K); RG = np.random.default_rng(21); HEART = BC + FW * .16 - UP * .19
 # ================= the ages: every flame feather takes its colour from its place in the life of the bird
 AGES = [['#c8701c', '#f8a82c', '#ffc64a', '#ff8a34', '#e0506a', '#b8a0a8'], ['#ffe48a', '#ff9a2a', '#f8503a', '#dc2a78', '#a0608e', '#aa9cac'], ['#ff9a2a', '#f0403a', '#dc2a78', '#9a4a8a', '#9688a0', '#b4aab8'], ['#f0403a', '#d42a78', '#8e4a88', '#8a7a98', '#a89eb0', '#c4bcc8'], ['#d42a78', '#86548a', '#8c84a0', '#aca4b6', '#c6bec8', '#d8d2d8']]
 def agepaint(k):
     def f(p, t, x, P, N): br = .5 + .5 * np.sin((t - .32 * x) * 120); n = noise3(P, 9., 3) - .5; c = ramp(AGES[k], np.clip(t + .12 * x * t + .10 * n, 0, 1)); rib = np.exp(-(x / .09) ** 2) * smooth(1, .5, t); ed = smooth(.78, .97, x + .10 * n) * smooth(.12, .4, t); c = c * (1 - .13 * br * smooth(1, .6, t))[:, None]; c = mix(c, X_('#fff6d8'), rib * .75); c = mix(c, X_(['#fff6d8', '#ffe08a', '#ff9a4a', '#ff7a5a', '#ff8a6a'][k]), ed * .7 * smooth(.95, .6, t)); return c, .001 * rib - .0006 * br, np.full(len(t), .8), c * (lerp((.20, .22, .20, .14, .06)[k], (.30, .24, .14, .08, .02)[k], t) + .25 * rib + .20 * ed)[:, None]
     return f
 for k in range(5): F.fn(f'age{k}', agepaint(k))
-def goldp(p, t, x, P, N):      # neck, breast and back: old gold with a dark root, every feather throws its shadow on the next
-    n = noise3(P, 14., 3) - .5; br = .5 + .5 * np.sin((t - .3 * x) * 70); c = ramp(['#4a1a12', '#a8501a', '#e89428', '#ffc652', '#ffe08a'], np.clip(t * 1.02 + .14 * n, 0, 1)); c = c * (1 - .16 * br * smooth(1, .5, t))[:, None]; rib = np.exp(-(x / .10) ** 2) * smooth(1, .5, t); c = mix(c, X_('#ffe8a8'), rib * .5); return c, .001 * rib, np.full(len(t), .8), c * (.04 + .22 * smooth(.6, 1., t))[:, None]
-F.fn('gold', goldp); F.fn('goldm', lambda p, t, x, P, N: goldp(p, .30 + .25 * noise3(P, 9., 2), .5 + 0 * x, P, N)); F.fn('plu', strand(['#6a2814', '#c8741e', '#ffc652'], lines=3)); F.fn('plr', strand(['#4a1420', '#a8301e', '#f07a2a'], lines=3))
-EYE = h(.112, .040, .105)
-def hk(P, N): q = K.hp(P); return (q[:, 1] > -.22) & (np.linalg.norm((P - EYE) / (V(.085, .070, .085) * H), axis=1) > 1) & ~((q[:, 0] < .050) & (q[:, 2] > .140) & (q[:, 1] > -.10)) 
+def goldp(p, t, x, P, N):      # neck, breast and back: soft old gold, fine barbs, and only the very edge is lit
+    n = noise3(P, 14., 3) - .5; br = .5 + .5 * np.sin((t - .3 * x) * 90 + 6 * n); c = ramp(['#8a3818', '#d47a24', '#f6ac3c', '#ffcb66'], np.clip(t * .95 + .16 * n, 0, 1)); c = c * (1 - .22 * br)[:, None]; ed = smooth(.72, .98, np.maximum(x * lerp(.8, 1.02, t), t) + .10 * n); c = mix(c, X_('#ffd98a'), ed * .9); return c, -.0008 * br, np.full(len(t), .97), X_('#ff9a3a') * (.32 * ed + .05 * t)[:, None]
+F.fn('gold', goldp); F.fn('plrf', strand(['#ffe8a0', '#ff9a2a', '#e0402a'], hot='#ffd070', lines=2)); F.fn('goldm', lambda p, t, x, P, N: goldp(p, .30 + .25 * noise3(P, 9., 2), .5 + 0 * x, P, N)); F.fn('plu', strand(['#9a4a1c', '#e8982e', '#ffcc62'], hot='#ffe4a0', lines=3)); F.fn('pln', strand(['#8a3a18', '#dc842a', '#fab848'], hot='#ffdc90', lines=5)); F.fn('plr', strand(['#3a1018', '#8a2a1e', '#e0642a'], hot='#ffb050', lines=3))
+EYE = h(.106, .036, .122)
+def hk(P, N): q = K.hp(P); return (q[:, 1] > -.22) & (np.linalg.norm((P - EYE) / (V(.070, .046, .064) * H), axis=1) > 1) & ~((q[:, 0] < .030) & (q[:, 2] > .235) & (q[:, 1] > -.08)) 
 def ff(P): return np.clip((.20 - K.hp(P)[:, 2]) / .34, 0, 1)
-pelt(K, h(0, -.24, -.26), h(.24, .24, .22), hk, lambda P, N: unit3(P - h(0, -.02, .30)) + V(0, -.05, -.4), lambda P, N: lerp(.020, .062, ff(P)), lambda P, N: lerp(.0095, .0190, ff(P)), lambda P, N: np.where((K.hp(P)[:, 1] < -.075) & (K.hp(P)[:, 2] > .02), 'jaw', 'head'), lambda P, N: (lambda q: np.where((np.abs(q[:, 1] - .045) < .035) & (q[:, 2] < .10) | (q[:, 0] < .05) & (q[:, 1] > .06), 'plr', 'plu'))(K.hp(P)), lift=.14, width=.24, sag=.03, m=3, sway=.12, name='head')
+pelt(K, h(0, -.24, -.26), h(.24, .24, .22), hk, lambda P, N: unit3(P - h(0, -.02, .30)) + V(0, -.05, -.4), lambda P, N: lerp(.018, .078, ff(P)), lambda P, N: lerp(.0080, .0180, ff(P)), lambda P, N: np.where((K.hp(P)[:, 1] < -.075) & (K.hp(P)[:, 2] > .02), 'jaw', 'head'), lambda P, N: (lambda q: np.where((np.abs(q[:, 1] - .045) < .035) & (q[:, 2] < .10) | (q[:, 0] < .05) & (q[:, 1] > .06), 'plr', 'plu'))(K.hp(P)), lift=.09, width=.24, sag=.03, m=3, sway=.12, name='head')
+NLT, NTT = cKDTree(NL), unit3(np.gradient(NL, axis=0))
+def npl(P): return NLT.query(np.c_[0 * P[:, 0], P[:, 1:]])[1]
+def nm_(P, N): j = npl(P); return (j > 4) & (K.hp(P)[:, 2] < .10) & ((K.hp(P)[:, 1] < -.10) | (K.hp(P)[:, 2] < -.16)) & (np.linalg.norm(P - NL[j], axis=1) < .17)
+pelt(K, V(0, 1.98, .02), V(.22, 2.72, .44), nm_, lambda P, N: -NTT[npl(P)] + N * .05, lambda P, N: np.interp(npl(P), [0, 30, 59], [.150, .105, .070]), lambda P, N: np.interp(npl(P), [0, 30, 59], [.036, .025, .0175]), lambda P, N: nearbone(K, P), lambda P, N: np.full(len(P), 'pln'), lift=.07, width=.26, sag=.02, m=3, sway=.10, name='neck')
 # ================= four wings: own bones, three layers of flame feathers, the longest at two thirds
 def flamewing(nm, A_, E_, W_, T_, back, out, face, Ls, ages, arm=.050, n=(17, 14, 10), w=.080, side=-.16):
     A_, E_, W_, T_ = [V(*q) for q in (A_, E_, W_, T_)]; a, bb, cc = nm + 'a', nm + 'b', nm + 'c'; K.pair(a, 'chest', A_); K.pair(bb, a, E_); K.pair(cc, bb, W_); fc = unit(V(*face)); C = catmull([A_, E_, W_, T_], 60); u6 = np.linspace(0, 1, 60); tE, tW = u6[np.argmin(np.linalg.norm(C - E_, axis=1))], u6[np.argmin(np.linalg.norm(C - W_, axis=1))]
@@ -56,12 +65,14 @@ for k in range(12): a = 2 * PI * (k + .5) / 12; A3 = unit(np.cross(V(1, 0, 0), h
 n9 = len(K.parts)
 for r, t0 in enumerate(np.linspace(.0, 1., 9)):
     for a in np.radians((0, 30, 60, 90, 120) if r % 2 == 0 else (15, 45, 75, 105)): p, T, n = K.aim(K.bline, t0, a); K.leaf(p - n * .008, T + n * .14, n, .20 + .10 * t0, .044, ('gold' if t0 < .45 else f'age{int(np.clip(1 + t0 * 3.2, 1, 4))}'), 'chest' if t0 < .35 else 'spine' if t0 < .65 else 'hips', 'leaf', bend=.10, fold=.14, mirror=a > .01, m=7)
-for r, t0 in enumerate(np.linspace(.04, .94, 14)):
+for r, t0 in enumerate(np.linspace(.02, .30, 5)):
     for a in np.radians((0, 36, 72, 108, 144) if r % 2 == 0 else (18, 54, 90, 126, 162)): p, T, n = K.aim(NL, t0, a, .3); K.leaf(p - n * .006, -T + n * .16, n, .150 - .07 * t0, .034 - .012 * t0, 'gold', ('neck', 'neck1', 'neck2', 'neck3')[min(3, int(t0 * 4))], 'leaf', bend=.10, fold=.14, mirror=a > .01, m=6)
 soften(K, n9)
-# crown: seven plumes like a sunrise
-B('crest', 'head', h(0, .12, -.05))
-for k, (x9, L_, up) in enumerate(((0, .50, .95), (.45, .46, .80), (.95, .38, .55), (1.6, .28, .25))): p, n = K.hit(h(0, .04, -.04), V(x9 * .8, 1, -.2), .3); K.leaf(p - n * .012, V(x9 * .30, up * .75, -1.), V(x9 * .3, .5, .8), L_, .024, 'gold' if k < 2 else 'age1', 'crest', 'leaf', bend=.16, fold=.16, mirror=x9 > 0, m=10)
+# crown: a crest that burns: a few slim plumes, and out of every one of them a living flame that streams back
+B('crest', 'head', h(0, .10, -.05)); F.stuff('crown', ['#ffe08a', '#ffa828', '#ff6418', '#e0283a', '#98306a'], glow=(.62, .50), dense=1.1, streak=.8, rag=1.0)
+for k, (x9, z9, L_, up) in enumerate(((0, .06, .62, 1.0), (.30, .02, .60, .86), (.60, -.03, .54, .66), (.95, -.08, .44, .42), (0, -.10, .56, .72), (.45, -.14, .50, .48))):
+    p, n = K.hit(h(0, .02, z9), V(x9 * .8, 1, 0), .3); d = unit(V(x9 * .26, up * .62, -1.)); K.leaf(p - n * .012, d, V(x9 * .3 + .2, .5, .8), L_ * .52, .015, 'plrf', 'crest', 'leaf', bend=.16, fold=.16, mirror=x9 > 0, m=8)
+    for tw in (0, 1): sd = unit(np.cross(d, V(1, 0, 0) if tw else V(.2, .3, 1))); Q = [p - n * .010, p + d * L_ * .30, p + unit(d + V(0, .16, 0)) * L_ * .70 + sd * .02, p + unit(d + V(0, .02, -.20)) * L_ * 1.25 - sd * .02]; F.veil(Q, [.014, .036, .032, .004], 'crown', 'crest', V(.2, .3, 1) if tw else V(1, .1, .1), None, .16, 1.3, mirror=x9 > 0, n=9, m=4)
 # ================= the train: seven lives on seven long threads
 F.stuff('train', ['#ffc45a', '#f2606a', '#c85a9a', '#a894b8'], glow=(.45, .25), dense=.78, streak=.7, edge='#ffc070', rag=1.1); TA = BC - FW * .42
 COL = [('#fffdf0', '#fff0c0'), ('#fff0b0', '#ffce50'), ('#ffc84a', '#ff9420'), ('#ff9a3a', '#f2502a'), ('#ff7a5a', '#dc2f6a'), ('#e07ab0', '#a05a9c'), ('#d8ccd8', '#9c8ea6')]; b0 = TA
@@ -78,9 +89,9 @@ for i, a in enumerate(np.radians([0, 28, 56])): K.leaf(TA + V(np.sin(a) * .03, 0
 # ================= paint
 def ages(A, N, q, P): t = ((BC + FW * .3 - P) @ FW) / .8; c = ramp(['#c87a24', '#c06a20', '#b8481c', '#a82a50', '#8a7090'], np.clip(t, 0, 1)); return np.ones(len(P)), c, .05
 def heartlight(A, N, q, P): d = np.linalg.norm(P - HEART, axis=1); return smooth(.17, .05, d), '#ffdc90', .6
-K.hard2([h(.040, .062, .205), h(.046, .058, .222), h(.048, .050, .236)], np.array([.012, .014, .006]) * H, 'nost', 'head', True, n=6, seg=8)
+K.hard2([h(.018, .050, .235), h(.022, .049, .265), h(.021, .044, .290)], np.array([.006, .008, .003]) * H, 'nost', 'head', True, n=6, seg=8)
 K.coat('#c8741e', '#e89a34', '#ffc860', tex='feather', size=.024, relief=.9, rough=.85, tone=.20, gap=.42, mouthc='#6a1c3a', marks=[ages, heartlight, K.m_line('#8a2a30', [(.12, .04, .02), (.14, .05, -.10), (.11, .07, -.22)], .026, head=True)])
-K.pose = dict(root=[0, -.05, 0], hips=[0, 0, .40], chest=[0, .06, .04], neck=[0, .06, -.14], neck2=[0, .10, -.14], head=[.06, .52, -.10], waR=[0, -.05, .08], waL=[0, .10, -.02], wbR=[0, 0, .10], vaR=[0, 0, -.05], vaL=[0, .10, .10])
+K.pose = dict(root=[0, -.05, 0], hips=[0, 0, .40], chest=[0, .06, .04], neck=[0, .06, -.14], neck2=[0, .10, -.14], head=[-.04, .92, -.06], waR=[0, -.05, .08], waL=[0, .10, -.02], wbR=[0, 0, .10], vaR=[0, 0, -.05], vaL=[0, .10, .10])
 from wonder import wonder
 wonder(K, flow=[('age1', .35), ('age2', .35), ('age3', .35)], into='embers', trace='light', power=tuple(HEART), reach=.34)
 from solid import solid; solid(K)

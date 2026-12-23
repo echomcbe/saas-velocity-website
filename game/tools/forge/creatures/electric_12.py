@@ -59,14 +59,22 @@ NR = 23; q0 = np.linspace(0, TURN * NR, int(TURN * NR * 6) + 1); u = q0 / (TURN 
 prof = np.interp(f_, [0, .12, .30, .60, .84, .92, 1.], [.90, .84, .86, .95, 1.10, 1.09, .92]); TH = r * .27 * prof * (1 - .34 * smooth(.10, 0, u)) * smooth(1.0, .95, u) ** .5 + .003; T = unit3(np.gradient(C, axis=0)); A_ = unit3(O - T * (O * T).sum(1)[:, None]); W_ = np.cross(T, A_); SG = 26; an = np.linspace(0, 2 * np.pi, SG + 1); sec = 1 + .13 * np.cos(an) - .05 * np.cos(2 * an)
 G = C[:, None] + (A_[:, None] * (np.cos(an) * .92 * sec)[None, :, None] + W_[:, None] * (np.sin(an) * sec)[None, :, None]) * TH[:, None, None]; v = G.reshape(-1, 3); fc = gridf(m, SG + 1); fc = fc if np.cross(v[fc[0, 1]] - v[fc[0, 0]], v[fc[0, 2]] - v[fc[0, 0]]) @ (v[fc[0]].mean(0) - C[0]) > 0 else fc[:, ::-1]
 DU = np.linalg.norm(np.gradient(C, u, axis=0), axis=1)
-def ring_t(P, t):   # where on the spiral is this point? Asked of the point itself: the baked number slips to the next turn where two turns nearly touch
-    A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; o = np.array(t, float).copy()
-    for i in range(0, len(A), 20000): D = A[i:i + 20000, None] - C[None]; al = np.einsum('ijk,jk->ij', D, T); ds = np.linalg.norm(D, axis=2); al2 = np.abs(al) / TH[None] + 6 * np.maximum(0, np.abs(ds / TH[None] - 1) - .10) + 1.5 * np.minimum(1, np.abs(u[None] - t[i:i + 20000, None]) / .05); j = al2.argmin(1); k_ = np.arange(len(j)); good = al2[k_, j] < 1.2; o[i:i + 20000] = np.where(good, np.clip(u[j] + al[k_, j] / DU[j], 0, 1), o[i:i + 20000])
+def ring_t(P, N, t):   # where on the spiral is this point? Asked of the point and of the way its skin looks: the baked number slips to the next turn where two turns nearly touch
+    sg = np.where(P[:, 0] < 0, -1., 1.); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; M = np.c_[N[:, 0] * sg, N[:, 1:]]; o = np.array(t, float).copy()
+    for i in range(0, len(A), 8000):
+        D = A[i:i + 8000, None] - C[None]; al = np.einsum('ijk,jk->ij', D, T); ca, sa = np.einsum('ijk,jk->ij', D, A_), np.einsum('ijk,jk->ij', D, W_); ds = np.hypot(ca, sa) + 1e-9; an_ = np.arctan2(sa, ca / .92); se = 1 + .13 * np.cos(an_) - .05 * np.cos(2 * an_); want = TH[None] * se * np.hypot(.92 * np.cos(an_), np.sin(an_))
+        rad_ = np.einsum('ijk,ik->ij', A_[None] * (ca / ds)[..., None] + W_[None] * (sa / ds)[..., None], M[i:i + 8000]); sc = np.abs(al) / TH[None] + 4 * np.abs(ds - want) / TH[None] + 2.5 * np.clip(.5 - rad_, 0, 1); j = sc.argmin(1); k_ = np.arange(len(j)); o[i:i + 8000] = np.clip(u[j] + al[k_, j] / DU[j], 0, 1)
     return o
 def p_horn(p, t, x, P, N):   # copper crest, storm blue slope, light in every gap: dim at the skull, white at the heart
-    t = ring_t(P, t); q = t * TURN * NR; f = q % 1; n1 = noise3(P, 6., 4) - .5; n2 = noise3(P, 38., 3) - .5; w_ = f + .10 * n1; crest = smooth(.50, .84, w_) * smooth(1., .95, f); c = ramp(['#0d1138', '#1b2160', '#2b3590', '#3a55c8'], np.clip(.25 + .55 * t + .5 * n1 + .25 * n2, 0, 1)); cop = mix(np.tile(hexc('#b4603a'), (len(t), 1)), hexc('#ffd68a'), smooth(.35, 1., t)); c = mix(c, cop, crest * .95); c = mix(c, hexc('#ffe9c0'), smooth(.80, .88, w_) * smooth(.97, .93, f) * (.35 + .5 * t))
+    t = ring_t(P, N, t); q = t * TURN * NR; f = q % 1; n1 = noise3(P, 6., 4) - .5; n2 = noise3(P, 38., 3) - .5; w_ = f + .10 * n1; crest = smooth(.50, .84, w_) * smooth(1., .95, f); c = ramp(['#0d1138', '#1b2160', '#2b3590', '#3a55c8'], np.clip(.25 + .55 * t + .5 * n1 + .25 * n2, 0, 1)); cop = mix(np.tile(hexc('#b4603a'), (len(t), 1)), hexc('#ffd68a'), smooth(.35, 1., t)); c = mix(c, cop, crest * .95); c = mix(c, hexc('#ffe9c0'), smooth(.80, .88, w_) * smooth(.97, .93, f) * (.35 + .5 * t))
     fine = .5 + .5 * np.cos(2 * np.pi * f * 4); e = np.minimum(f, 1 - f); lit = .06 + .94 * smooth(.12, .85, t) ** 1.2; e1_ = np.where(f < .5, f, (1 - f) * 2.5); core = smooth(.095, .02, e1_); wide = np.exp(-(e1_ / .22) ** 2) * lit; fork_ = np.abs(noise3(P, 11., 3) - .5) * 2; a = np.maximum(core, smooth(.040, .010, fork_) * smooth(.55, .10, f) * .8 * lit); bl = mix(np.tile(hexc('#2a6cf0'), (len(t), 1)), hexc('#eaf8ff'), lit); c = mix(c, hexc('#3f8cff'), wide * .55); c = mix(c, bl, a * (.35 + .65 * lit)); return c, .0016 * fine - .003 * a, np.full(len(t), .62), bl * (a * lit)[:, None] + hexc('#2f7cff') * (wide * .35)[:, None]
-F.fn('horn', p_horn); F.mesh(v, fc, 'horn', np.repeat(u, SG + 1), np.tile(np.linspace(0, 1, SG + 1), m), 'head', True)
+F.fn('horn', p_horn); flip = not np.array_equal(fc, gridf(m, SG + 1))
+for k0 in range(0, m - 1, 6):   # ring by ring: as one long strip the unwrapped spiral lies over itself and triangles take the colour of another ring
+    k1 = min(m, k0 + 7); fk = gridf(k1 - k0, SG + 1); F.mesh(G[k0:k1].reshape(-1, 3), fk[:, ::-1] if flip else fk, 'horn', np.repeat(u[k0:k1], SG + 1), np.tile(np.linspace(0, 1, SG + 1), k1 - k0), 'head', True)
+_uw = kit_.unwrap
+def apart(v_, f_, n_, size):   # only while it is unwrapped: every loose piece stands on its own place, so that pieces that touch are not sewn together again
+    import scipy.sparse as sp; from scipy.sparse.csgraph import connected_components as cc_; nv = len(v_); f_ = np.asarray(f_); _, lb = cc_(sp.coo_matrix((np.ones(2 * len(f_)), (np.r_[f_[:, 0], f_[:, 1]], np.r_[f_[:, 1], f_[:, 2]])), (nv, nv)), False); c_ = int(np.ceil((lb.max() + 1) ** (1 / 3))); off = np.stack([lb % c_, lb // c_ % c_, lb // c_ ** 2], 1) * 4.; return _uw(v_ + off, f_, n_, size)
+kit_.unwrap = apart
 heart = C[-1]; HR = r[-1] * .55; F.fn('heart', lambda p, t, x, P, N: (np.tile(hexc('#f4fbff'), (len(t), 1)), 0 * t, 0 * t + .9, np.tile(hexc('#e8f7ff'), (len(t), 1)))); K.ball(heart, HR * .55, 'heart', 'head', True)
 def glowball(u, v): r_ = np.hypot(u * 2 - 1, v * 2 - 1); a = np.exp(-(r_ / .42) ** 2) * smooth(1, .75, r_); c = mix(np.tile(hexc('#3f8cff'), (len(u), 1)), hexc('#e8f8ff'), np.exp(-(r_ / .25) ** 2)); return c, c, a * .9
 F.glass('glow', glowball, 256); w3 = np.linspace(-1, 1, 3); F.pane('glow', heart + n_ax * .02 + (e1[None, None] * w3[None, :, None] + e2[None, None] * w3[:, None, None]) * .17, None, 'head', True)
@@ -102,4 +110,4 @@ for sd, q in (('R', 1), ('L', -1)):
     fj, bj = K.fr[3], K.bk[3]; R.leg(['fa' + sd, 'fb' + sd, 'fc' + sd], V(q * fj[0], 0, fj[2] + .03), (q * .075, Y0, .40 + .05 * q), [0, 0, 0]); R.leg(['ba' + sd, 'bb' + sd, 'bc' + sd], V(q * bj[0], 0, bj[2] + .03), (q * .095, Y0, -.20 - .07 * q), [0, 0, 0], guess=(-.4, 0, 0, .3))
 wonder(K, trace='sparks', power=tuple(heart * V(0, 1, 1) + V(0, .10, 0)), reach=.50)
 from solid import solid; solid(K)      # small holes must not dissolve into the skin
-F.save(tris=36000)
+F.save(tris=30000)

@@ -120,7 +120,7 @@ class Sea(Beast):
         return L
     def done(s, out, tex, skin, hard, sheet=None, res=.0066, tris=88000, head_tex=2.8):      # as in hero.py, but a draft of a giant keeps a grid that fits its size (hero.done always takes 9 mm, 26 m of whale do not fit into memory)
         if os.environ.get('DRAFT'): res, tris = max(.0092, res * 1.3), 44000
-        s.eyes = [1] if s.dec else []; s.finish(out, skin, hard, sheet, {}, tex, res=res, tris=tris, head_tex=head_tex); json.dump(dict(H=float(s.H), hc=[float(q) for q in s.hc], **({'whole': True} if getattr(s, 'glass', None) or getattr(s, 'whole', False) else {})), open(out + '.json', 'w'))      # whole: pack.mjs keeps a clear body in the far model
+        s.eyes = [1] if s.dec else []; s.finish(out, skin, hard, sheet, {}, tex, res=res, tris=tris, head_tex=head_tex); json.dump(dict(H=float(s.H), hc=[float(q) for q in getattr(s, 'facecam', s.hc)], **({'whole': True} if getattr(s, 'glass', None) or getattr(s, 'whole', False) else {})), open(out + '.json', 'w'))      # whole: pack.mjs keeps a clear body in the far model
     def paint(s, fn, **k):
         """fn(A, N, q, P, n) -> colour, relief, glow (N, 3): the whole skin in one function. A: x made positive, q: head units"""
         def mk(A, N, q, P): c, s.rel, s.lit = fn(A, N, q, P, N * np.where(P[:, :1] < 0, V(-1, 1, 1), V(1, 1, 1))); return np.ones(len(P)), c, 0.

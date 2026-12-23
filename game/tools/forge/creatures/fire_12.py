@@ -13,7 +13,7 @@ PI = np.pi; GLOW = '#ff8a3c'
 K = Beast('fire_12'); b = K.b; B = b.bone; K.alive = .08; K.shade = (.56, .46, .58)
 H = K.H = .46; K.S, K.L = .7, .3; HC = K.hc = V(0, 1.020, .600); h = K.h; e, c = K._e, K._c
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, .690, -.12]); B('spine', 'hips', [0, .72, .0]); B('chest', 'spine', [0, .755, .13]); B('neck', 'chest', [0, .82, .28]); B('neck2', 'neck', [0, .91, .42]); B('head', 'neck2', HC + V(0, -.03, -.07)); B('jaw', 'head', HC + V(0, -.03, .02))
-b.ell('spine', [0, .720, .0], [.130, .142, .240], .07, rot(-12)); b.ell('chest', [0, .755, .140], [.128, .142, .165], .07, rot(-18)); b.cap('hips', [0, .700, -.12], [0, .690, -.30], .114, .034, .08)
+b.ell('spine', [0, .720, .0], [.130, .142, .240], .07, rot(-12)); b.ell('chest', [0, .755, .140], [.128, .142, .165], .07, rot(-18)); b.cap('hips', [0, .700, -.12], [0, .690, -.30], .114, .034, .08); b.ell('hips', [.062, .700, -.060], [.100, .118, .150], .06)
 NL = catmull([V(0, .77, .18), V(0, .83, .31), V(0, .91, .43), V(0, .985, .53), HC], 30); NR = np.interp(np.linspace(0, 1, 30), [0, .3, .6, 1], [.118, .086, .068, .068]); K.nline = NL; K.bline = catmull([V(0, .80, .24), V(0, .73, .0), V(0, .69, -.26)], 40); K.nk = [NL[0], HC]; K.nb = NL[0]; K.tail = [V(0, .69, -.3), V(0, .69, -.4)]
 for i in range(29): b.cap('chest' if i < 8 else 'neck' if i < 18 else 'neck2', NL[i], NL[i + 1], NR[i], NR[i + 1], .05)
 # ================= head: narrow and quick, long straight bill with a hooked tip
@@ -21,7 +21,7 @@ e('head', (0, .015, -.02), (.150, .150, .200), .06); e('head', (0, .060, .080), 
 K.pal('beak', ['#e88a4a', '#a8502c', '#5a2a2a', '#2c1820'], rough=.55); K.beak([(.070, .145), (.062, .270), (.035, .420), (.000, .545), (-.045, .590)], r=(.150, .145, .195), width=.056, low=[(-.030, .130), (-.040, .300), (-.050, .440), (-.045, .530)], lowr=.80)
 EYES['orb'] = [(np.cos(a), np.sin(a) * .92) for a in np.radians(np.arange(180, -180, -40))]; K.look('orb', at=(.110, .042, .115), look=(.80, .06, .58), size=.060, top='#0f7f86', low='#ffd066', pupil='#160a12', lash='#2a1420', slit=.44, tall=.48, iris=(.0, .0, .86), tilt=0, lid=0, glow=1.); K.dec[-1]['paint']['edge'] = .07
 # ================= long legs in armour of cracked earth, in full stride
-K.limb('b', 'hips', [(.074, .684, -.040), (.120, .520, .110), (.130, .285, -.085), (.138, .045, -.010)], [.086, .056, .026, .022], 'talon', 1.0, 3, (1.35, 1.1), k=.04)
+K.limb('b', 'hips', [(.074, .684, -.040), (.120, .520, .110), (.130, .285, -.085), (.138, .045, -.010)], [.078, .056, .026, .022], 'talon', 1.0, 3, (1.35, 1.1), k=.04)
 K.freeze(); F = FireA(K); F.eyes(glow=.85, calm=0., fibre=1.4, glint=.5, edge=.07)
 # ================= paper: cream, a pen line in gold, a charred and glowing edge
 def page(p, t, x, P, N, dark=0.):
@@ -44,7 +44,7 @@ RG = np.random.default_rng(12)
 # body pages: three ordered rows over the back, small ones down the neck
 n9 = len(K.parts)
 for r, (t0, L_, w) in enumerate(((.04, .15, .040), (.20, .19, .046), (.36, .22, .050), (.52, .24, .052), (.68, .25, .052), (.84, .24, .046))):
-    for a in np.radians((0, 34, 68, 102, 136) if r % 2 == 0 else (17, 51, 85, 119)): p, T, n = K.aim(K.bline, t0, a); K.leaf(p - n * .008, T + n * .16, n, L_, w, 'cov' if r < 2 else 'page', 'chest' if r < 2 else 'spine' if r < 4 else 'hips', 'feather', bend=.10, fold=.14, mirror=a > .01, m=8)
+    for a in np.radians((0, 34, 68, 102, 136) if r % 2 == 0 else (17, 51, 85, 119)): p, T, n = K.aim(K.bline, t0, a); (r < 2 or a < 1.8) and K.leaf(p - n * .008, T + n * .16, n, L_, w, 'cov' if r < 2 else 'page', 'chest' if r < 2 else 'spine' if r < 4 else 'hips', 'feather', bend=.10, fold=.14, mirror=a > .01, m=8)
 for r, t0 in enumerate(np.linspace(.08, .92, 10)):
     for a in np.radians((0, 40, 80, 120) if r % 2 == 0 else (20, 60, 100, 140)): p, T, n = K.aim(NL, t0, a, .3); K.leaf(p - n * .006, -T + n * .14, n, .105 - .035 * t0, .028 - .008 * t0, 'cov' if t0 < .55 else 'covd', 'chest' if t0 < .27 else 'neck' if t0 < .6 else 'neck2', 'feather', bend=.08, fold=.14, mirror=a > .01, m=6)
 soften(K, n9)
@@ -69,8 +69,11 @@ ribbon()
 for k, u in enumerate(np.linspace(.40, .97, 9)): j = int(u * 71); o = WD[j] * (1 if (WD[j] @ (TP[j] - V(.1, 1.15, -1.0))) > 0 else -1); F.lick(TP[j] + o * TW[j] * .80, o * .55 + TT[j] * 1., np.interp(u, [.4, .8, 1], [.16, .26, .34]), np.interp(u, [.4, .8, 1], [.030, .044, .040]), f'tail{min(TN - 1, int(u * TN))}', .08, .25, phase=k * 1.8)
 K.pal('claw', ['#4a2420', '#2c1820'], rough=.5); K.claw(.9)
 # ================= paint
-def armour(A, N, q, P): return smooth(.42, .30, A[:, 1]), ramp(['#c89058', '#e8bd86'], smooth(-.4, .8, N[:, 2])), 0.
-def seams(A, N, q, P): l, i, ed = cracks(P * V(1, .7, 1), .045, 5, .5, .05); return smooth(.13, .04, ed) * smooth(.46, .36, A[:, 1]), ramp(['#ffb03c', '#ff5a18'], smooth(.05, .4, A[:, 1])), .7
+def plates(P):      # a bird's leg: one row of broad plates down the shin and over each toe; returns the place in the plate 0..1 and its number
+    y = P[:, 1]; u = np.where(y > .070, y / .024, 40 + np.hypot(np.abs(P[:, 0]) - .138, P[:, 2] + .010) / .0165); return u % 1, np.floor(u)
+def armour(A, N, q, P):
+    f, k = plates(A); tone = .5 + .5 * np.sin(k * 2.4); return smooth(.42, .30, A[:, 1]), ramp(['#8a4a24', '#c88444', '#efc07c'], np.clip(.25 + .55 * smooth(.0, .8, f) + .20 * tone, 0, 1)), 0.
+def seams(A, N, q, P): f, k = plates(A); return smooth(.17, .05, np.minimum(f, 1 - f)) * smooth(.40, .30, A[:, 1]) * .85, ramp(['#6a2414', '#8a3418'], smooth(.05, .4, A[:, 1])), .12
 K.coat('#b83a18', '#e8702a', '#ffb458', tex='feather', size=.028, relief=.6, rough=.86, tone=.22, gap=.40, bellyw=.35, mouthc='#5a1a20', marks=[
     K.m_region('#ff8a3a', (0, .62, -.06), (.16, .10, .20), .5), armour, seams, K.m_head('#3a1420', (0, .10, .02), (.30, .17, .34), .35),
     ])

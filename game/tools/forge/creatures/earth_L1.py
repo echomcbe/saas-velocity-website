@@ -8,7 +8,7 @@ import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 from earth_a_kit import *
 GLOW = '#ffc04a'; H = .98
 K = Rock('earth_L1'); K.shade = (.52, .48, .66); b = K.b; B = b.bone
-eyes_with(iris=(.0, -.02, .72), pupil=(.30, .60), edge=.08)
+eyes_with(iris=(.0, .0, .98), pupil=(.20, .42), edge=.08, glint=.15)
 # ================================================================ bones: a torso that leans, two arms, a fall of stones below
 K.S, K.L, K.H = 2.2, .4, H; K.hc = V(0, 2.70, .56); hc = K.hc; h = K.h; N_ = [V(0, 2.34, .20), V(0, 2.44, .32)]; K.nk = N_; K.nb = N_[0]
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, 1.10, -.10]); B('spine', 'hips', [0, 1.36, -.08]); B('chest', 'spine', [0, 1.80, .0]); B('neck', 'chest', N_[0]); B('head', 'neck', h(0, -.10, -.20)); B('jaw', 'head', h(0, -.16, .04))
@@ -20,7 +20,7 @@ K._e('head', (0, .02, -.02), (.27, .22, .25), .04); K._c('head', (.03, .105, .20
 K.freeze(); ED = unit(V(.46, -.02, .88)); p, n = K.hit(h(.115, .022, .02), ED, .6); EO = (p - hc) / H
 R_ = np.stack([unit(np.cross(V(0, 1, 0), ED)), np.cross(ED, unit(np.cross(V(0, 1, 0), ED))), ED], 1); b.cut('head', h(*(EO + ED * .004)), V(.080, .050, .036) * H, .020 * H, R_); b.ell('head', h(*(EO - ED * .052)), V(.074, .050, .040) * H, .010 * H)
 EYES['promise'] = [(-1.04, -.22), (-.60, .24), (.0, .42), (.60, .36), (1.06, .06), (.76, -.36), (.28, -.54), (-.26, -.56), (-.76, -.42)]
-K.look('promise', at=tuple(EO - ED * .020), look=tuple(ED), size=.078, top='#c86a10', low='#fff0a0', tilt=-3, lid=.012, glow=1.2, lash='#2a1c34', pupil='#5a2408')
+K.look('promise', at=tuple(EO - ED * .020), look=tuple(ED), size=.078, white='#c8660e', top='#b84c08', low='#ffb428', tilt=-3, lid=.012, glow=1.7, lash='#2a1c34', pupil='#5a2408')
 K.freeze()
 # ================================================================ stones: every one left by somebody else
 HC = V(0, 1.80, .16)      # the heart
@@ -83,8 +83,10 @@ for i in range(5): a = i * 1.3; e = V(np.cos(a), 0, np.sin(a)); K.hard2([tp + V(
 # ================================================================ head: cut faces over the boulder, moss like a cap
 for j, (q, sz_, sc, m_, bn_, mir) in enumerate((((0, .215, -.06), .250, (1.15, .60, 1.05), 1, 'head', False), ((0, .0, -.19), .245, (1.12, 1.1, .8), 0, 'head', False), ((0, .172, .110), .205, (1.36, .34, .92), 2, 'head', False), ((.225, -.055, .040), .120, (.75, 1.20, 1.25), 2, 'head', True), ((0, -.140, .115), .200, (1.0, .66, 1.0), 2, 'head', False), ((0, -.300, .070), .165, (1.15, .48, 1.0), 0, 'jaw', False))): (K.chunk(h(*q), sz_ * H, W[m_], bn_, 400 + j, sc, 13, rot((-6, 0, 8, 0, -14, -8)[j], (20, 0, 0, 12, 0, 0)[j], (4, 0, -3, 8, 3, -4)[j]), mir), carpet('head') if j == 0 else None)
 for bn_, q_ in MP.items(): P_, N_g = np.vstack([a for a, _ in q_]), np.vstack([a for _, a in q_]); K.grass(P_, N_g, bn_, .036, meadow, seed=len(P_), n=3); print('moss', bn_, len(P_))
+maskp = stone(['#120e18', '#2a2430', '#4a4048', '#7a6a68'], 6., 1.6, .40, .45, rim='#8a7470', rough=.97, seed=9)
+for j, (q, sz_, sc, mir) in enumerate((((0, .045, .200), .078, (.80, 1.15, .75), False), ((.150, -.082, .165), .082, (1.10, .62, .80), True), ((.235, .045, .110), .070, (.62, 1.15, .95), True), ((.068, -.060, .215), .058, (.9, .8, .7), True))): K.chunk(h(*q), sz_ * H, maskp, 'head', 440 + j, sc, 12, rot((8, -14, 0, 10)[j], (0, 30, 60, 10)[j], (0, -8, 6, 14)[j]), mir)      # the dark face is broken rock too
 eo = V(*EO)
-K.coat('#8a7e92', '#6a5e78', '#4a4258', tex='smooth', size=.05, relief=1., tone=.2, gap=.4, mouthc='#3a2434', mouthglow=.0, rough=.9, marks=[lambda A, N, q, P: (np.ones(len(A)), ramp(KINDS[0], np.clip(.42 + .3 * N[:, 1] + .9 * (noise3(A, 9., 3) - .5), 0, 1)), 0), K.m_head('#241a30', eo, (.092, .064, .09), .3)])
+K.coat('#8a7e92', '#6a5e78', '#4a4258', tex='smooth', size=.05, relief=1., tone=.2, gap=.4, mouthc='#3a2434', mouthglow=.0, rough=.9, marks=[lambda A, N, q, P: (np.ones(len(A)), ramp(['#120e18', '#2a2430', '#4a4048', '#7a6a68'], np.clip(.40 + .3 * N[:, 1] + 1.1 * (noise3(A, 14., 3) - .5) + 1.3 * (noise3(A, 60., 2) - .5), 0, 1)), 0), K.m_head('#241a30', eo, (.092, .064, .09), .3)])
 # ================================================================ pose: it bends down to look at you; the crooked arm is still held as if the road lay in it
 D = np.radians
 K.pose = {'spine': [D(6), D(6), D(-3)], 'chest': [D(8), D(6), D(-4)], 'neck': [D(10), D(6), 0], 'head': [D(6), D(8), D(-5)], 'faR': [D(-10), 0, D(6)], 'fbR': [D(-16), 0, D(-8)], 'fcR': [D(-6), 0, 0], 'faL': [D(-26), D(10), D(-8)], 'fbL': [D(-66), D(34), 0], 'fcL': [D(-30), 0, D(10)], 'tail1': [D(-6), D(-8), 0], 'tail2': [D(-6), D(-10), 0], 'tail3': [D(-8), D(-10), 0]}

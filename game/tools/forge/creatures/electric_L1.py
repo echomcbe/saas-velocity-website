@@ -9,16 +9,16 @@ import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 from electric_a_kit import *
 from wonder import wonder
 K = Beast('electric_L1'); GLOW = '#f7c83a'; F = Volt(K, ('#5f86ff', '#e6eeff')); g = np.random.default_rng(1)
-H = .94; K.lift = 1.10; K.bird(ht=1.50, body=(.46, .48, .88), pitch=9, neck=[(0, 1.90, .98), (0, 2.02, 1.32), (0, 2.06, 1.62)], head=(0, 2.06, 1.86), H=H, legs=.62, legr=.95, foot=1.15, stance=1.0, nr=(.40, .33, .26, .215), knee=.10); K.b.ell('chest', V(0, 1.52, .52), V(.47, .53, .54), .10)
+H = 1.14; K.lift = 1.10; K.bird(ht=1.50, body=(.46, .48, .88), pitch=9, neck=[(0, 1.90, .98), (0, 2.02, 1.32), (0, 2.06, 1.62)], head=(0, 2.06, 1.94), H=H, legs=.62, legr=.95, foot=1.15, stance=1.0, nr=(.40, .34, .28, .24), knee=.10); K.b.ell('chest', V(0, 1.52, .52), V(.54, .60, .56), .10)
 b, B = K.b, K.b.bone; h = K.h; bc, fw, up = K.bc, K.bf, K.bu
 K.pal('beak', ['#c8963a', '#5a4a52', '#1c1a34'], rough=.5)
 K.beak([(.026, .130), (.034, .290), (.014, .420), (-.046, .500), (-.120, .512)], r=(.116, .092, .265), width=.050, low=[(-.034, .13), (-.038, .28), (-.058, .395)]); K.b.cap('head', K.h(0, .004, .10), K.h(0, .002, .225), .078 * H, .058 * H, .05 * H)
 b.cap('head', h(.034, .060, .245), h(.128, .080, .020), .030 * H, .042 * H, .022 * H); b.cap('head', h(.128, .080, .020), h(.120, .070, -.16), .042 * H, .030 * H, .05 * H); b.ell('head', h(.070, -.045, .080), V(.080, .075, .12) * H, .05 * H); b.cap('head', h(0, .10, .10), h(0, .12, -.20), .06 * H, .05 * H, .08 * H)
 for s_, y in ((.13, .0),): b.cap('hips', bc - fw * .18 + V(.17, -.20, 0), V(.17, 1.16, -.05), .17, .08, .10)          # feathered thighs
 # the open breast
-CV = V(0, 1.44, .70); b.cut('chest', CV + V(0, 0, .06), V(.300, .410, .38), .05); K.freeze()
-i0 = len(b.p); free = lambda P: (np.linalg.norm((P - CV - V(0, -.03, .20)) / V(.47, .60, .80), axis=1) > 1.) & (np.linalg.norm((P - K.hc) / V(1, 1, 1.2), axis=1) > .44)
-EG = unit(V(.70, -.04, .71)); ER = .038 * H; EC = seat(K, h(.03, .026, .10), EG, ER); socket(K, 'head', EC, EG, ER, (1.0, .62), lid=1.24, k=.015); K.freeze(); ball_eye(F, 'eye_', EC, EG, ER, ('#7a3a08', '#f0a21c', '#fff0b0'), pupil=(.44, .44), size=.95, glow=.8)
+CV = V(0, 1.44, .70); b.cut('chest', CV + V(0, 0, .06), V(.365, .470, .43), .05); K.freeze()
+i0 = len(b.p); free = lambda P: (np.linalg.norm((P - CV - V(0, -.03, .20)) / V(.52, .66, .86), axis=1) > 1.) & (np.linalg.norm((P - K.hc) / V(1, 1, 1.2), axis=1) > .50)
+EG = unit(V(.70, -.04, .71)); ER = .046 * H; EC = seat(K, h(.03, .026, .10), EG, ER); socket(K, 'head', EC, EG, ER, (1.0, .62), lid=1.24, k=.015); K.freeze(); ball_eye(F, 'eye_', EC, EG, ER, ('#7a3a08', '#f0a21c', '#fff0b0'), pupil=(.44, .44), size=.95, glow=1.7)
 Fl = Fleece(F, {'top': ('#34407e', '#5f5fae', '#9a94d8', '#d2ccf8', '#ffffff'), 'mid': ('#1c2656', '#383f86', '#625fae', '#968fd2', '#d4ccf6'), 'low': ('#111840', '#212c62', '#3c4286', '#6462ac', '#9a94d2'), 'lit': ('#2c2a70', '#5a54b8', '#9c8ae0', '#ffd890', '#fff6d8')}, hot='#ffd27a')
 P, N = scatter_skin(K, 20000, (0, .85, -1.2), (.8, 2.42, 1.6), .185, lambda P, N: free(P), 4)
 for p, n in zip(P, N): y = p[1] + .14 * n[1] + g.uniform(-.1, .1); m_ = p[0] < .05; p = p * V(not m_, 1, 1); sz = g.uniform(.66, .86) * (1 - .45 * smooth(1.0, 1.5, p[2])); Fl.tuft(p, n * V(not m_, 1, 1), (0, 1, -.2), sz, 'lit' if np.linalg.norm((p - CV) / V(1, 1, 1.3)) < .56 and g.random() < .6 else 'top' if y > 1.80 else 'mid' if y > 1.32 else 'low', 'neck' if p[1] > 1.62 and p[2] > .86 else 'chest' if p @ fw > bc @ fw else 'hips', mirror=not m_, dome=.22, stand=.70)
@@ -27,19 +27,19 @@ CP = ('#10153c', '#262c68', '#5450a6', '#a198de', '#f4f0ff')
 # ------------------------------------------------------------ ribs of lightning and the bell
 K.pal('bone', ['#2a2750', '#7f78a8', '#cfc8e4'], rough=.8)
 for i, el in enumerate((.44, .14, -.16, -.46)):   # four strong ribs: they lie in the wall of the breast, come round from the flank and stop where the bell needs its opening
-    ph = np.radians(np.linspace(118, [36, 30, 30, 38][i], 34)); e_ = el - .16 * np.linspace(0, 1, 34) ** 2; P = V(0, 1.52, .52) + np.stack([.485 * np.sin(ph) * np.cos(e_), .55 * np.sin(e_), .565 * np.cos(ph) * np.cos(e_)], 1); F.tube(P, np.interp(np.linspace(0, 1, 34), [0, .35, .8, 1], [.040, .050, .034, .012]), 'bone', 'chest', seg=10, mirror=True, raw=True, up=(0, 1, 0), flat=.62)
+    ph = np.radians(np.linspace(124, [62, 56, 56, 64][i], 34)); e_ = el - .16 * np.linspace(0, 1, 34) ** 2; P = V(0, 1.52, .52) + np.stack([.560 * np.sin(ph) * np.cos(e_), .62 * np.sin(e_), .585 * np.cos(ph) * np.cos(e_)], 1); F.tube(P, np.interp(np.linspace(0, 1, 34), [0, .35, .8, 1], [.040, .050, .034, .012]), 'bone', 'chest', seg=10, mirror=True, raw=True, up=(0, 1, 0), flat=.62)
 K.pal('iron', ['#120d0c', '#2a1c14', '#4a3420'], rough=.7)
 def bronze(p, t, x, P, N):   # an old storm bell: near black bronze, worn bright at the lip, green in the hollows, and light in the cracks the lightning made
     n1 = noise3(P, 5., 4) - .5; n2 = noise3(P, 34., 3) - .5; c = ramp(['#32210f', '#5e3f20', '#94672f', '#c9984e'], np.clip(.34 + .75 * n1 + .45 * n2, 0, 1)); c = mix(c, hexc('#2c5650'), smooth(.06, .20, n1 - n2 * .5) * .45); band = np.exp(-((t - .30) / .012) ** 2) + np.exp(-((t - .36) / .008) ** 2) + np.exp(-((t - .84) / .014) ** 2); c = mix(c, hexc('#e0b468'), np.clip(band + smooth(.95, .99, t), 0, 1) * .55)
     q = P + .05 * np.stack([noise3(P + 3., 9., 2), noise3(P + 7., 9., 2), noise3(P + 11., 9., 2)], 1); r1 = np.abs(noise3(q, 4.2, 2) - .5); lim = smooth(.50, .68, noise3(P + 20., 3.2, 2)); cr = smooth(.016, .005, r1) * lim; gl = np.exp(-(r1 / .030) ** 2) * lim; c = mix(c, hexc('#ffb23a'), gl * .45); c = mix(c, hexc('#fff3c8'), cr)
     return c, .004 * band - .006 * cr + .003 * n2, np.full(len(t), .55), hexc('#ffa52e')[None] * (gl * .40)[:, None] + hexc('#ffe9a8')[None] * cr[:, None]
-F.fn('bell', bronze); BO = V(0, 1.76, .80); BK = 1.75; B('veil4', 'chest', BO)
+F.fn('bell', bronze); BO = V(0, 1.80, .82); BK = 2.15; B('veil4', 'chest', BO)
 pr = PchipInterpolator([0, .06, .14, .35, .70, .90, 1.], [.012, .045, .062, .078, .104, .138, .152]); u = np.linspace(0, 1, 26); F.tube(BO - V(0, 1, 0) * (u * .27 * BK)[:, None], pr(u) * BK, 'bell', 'veil4', seg=28, raw=True, cap=False); F.tube(BO - V(0, 1, 0) * ((1 - u) * .27 * BK)[:, None], pr(1 - u) * .93 * BK, 'bell', 'veil4', seg=28, raw=True, cap=False)
 F.tube([BO - V(0, y * BK, 0) for y in (.255, .270, .285)], [.150 * BK, .160 * BK, .150 * BK], 'bell', 'veil4', seg=28); F.tube([BO - V(0, y, 0) for y in (.10, .15, .160)], [.108, .108, .108], 'bell', 'veil4', seg=4) if False else None
-F.tube([BO + V(0, .045 * np.cos(a), .0) + V(.034 * np.sin(a), .035, 0) for a in np.linspace(-2.6, 2.6, 14)], [.010] * 14, 'bell', 'veil4', seg=8); F.tube([BO - V(0, .05, 0), BO - V(0, .24 * BK, 0)], [.012, .016], 'bell', 'veil4', seg=6); K.ball(BO - V(0, .30 * BK, 0), .054, 'bell', 'veil4', False)
+F.tube([BO + V(0, .045 * np.cos(a), .0) + V(.034 * np.sin(a), .035, 0) for a in np.linspace(-2.6, 2.6, 14)], [.010] * 14, 'bell', 'veil4', seg=8); F.tube([BO - V(0, .05, 0), BO - V(0, .24 * BK, 0)], [.012, .016], 'bell', 'veil4', seg=6); K.ball(BO - V(0, .30 * BK, 0), .075, 'bell', 'veil4', False)
 def glow_(u, v): r = np.hypot(u * 2 - 1, v * 2 - 1); a = np.exp(-(r / .45) ** 2) * smooth(1, .7, r); c = mix(np.tile(hexc('#ff9f2a'), (len(u), 1)), hexc('#ffeaa8'), np.exp(-(r / .25) ** 2)); return c, c * .9, a * .75
 F.glass('bglow', glow_, 256); w3 = np.linspace(-1, 1, 3); F.pane('bglow', BO + V(0, -.20, -.20) + (V(1, 0, 0)[None, None] * w3[None, :, None] + V(0, 1, 0)[None, None] * w3[:, None, None]) * .66, None, 'chest')
-F.bolt(V(.235, 1.98, 1.00), BO + V(.135, -.20, .13), .0125, 'chest', forks=3, amp=.16, seed=17, fork=.40, thin=.8, glow=4.5, deep=1)      # the bolt that rings it
+F.bolt(V(.52, 1.58, 1.02), BO + V(.04, -.30 * BK, .05), .0135, 'chest', forks=3, amp=.16, seed=17, fork=.40, thin=.8, glow=4.5, deep=1)      # the bolt that rings it
 # ------------------------------------------------------------ the wings: two fronts. towers above, long feathers of cloud and rain below
 ARM = even(catmull([V(.26, 1.84, .26), V(.90, 2.58, .12), V(1.85, 2.98, .22), V(2.75, 2.72, .16), V(3.40, 2.02, -.06)], 100), 40); W = np.linalg.norm(np.diff(ARM, axis=0), axis=1).sum(); HH, y0 = 3.55, 2.78
 def wsegs(k, sd):
@@ -69,8 +69,8 @@ def skin(P, N): c, hm, ro, em = sk0(P, N); on, c2, h2, e2 = cloudskin(P, N); w =
 K._skin = skin
 mask = lambda A, N, q, P: (smooth(.06, .085, q[:, 2] + .35 * np.abs(q[:, 0]) - .5 * np.maximum(-q[:, 1] - .03, 0)) * smooth(-.19, -.15, q[:, 1]) * smooth(.185, .165, q[:, 1]), hexc('#f4f3fb'), .10)
 tear = lambda A, N, q, P: (smooth(.018, .010, np.abs(np.abs(q[:, 0]) - (.105 - .10 * (q[:, 1] + .0) * 0) - .10 * (-q[:, 1]) * .3)) * smooth(-.17, -.12, q[:, 1]) * (q[:, 1] < .02) * (q[:, 2] > .05), hexc('#f7c83a'), .35)
-cav = lambda A, N, q, P: (smooth(1.12, .92, np.linalg.norm((P - CV - V(0, 0, .06)) / V(.215, .30, .30), axis=1)), hexc('#1a0f30'), 0.); cavg = lambda A, N, q, P: (smooth(1.12, .92, np.linalg.norm((P - CV - V(0, 0, .06)) / V(.215, .30, .30), axis=1)) * smooth(.75, .45, P[:, 2]) * .75, hexc('#ff9a3a'), .35)
-K.coat('#26316e', '#18204e', '#121739', 'feather', .045, .55, marks=[K.m_head('#5a64b0', (0, .13, .02), (.12, .06, .22), .5), K.m_head('#0c1030', (.12, .045, .10), (.06, .035, .10), .5), cav, cavg], legs='#1a1c40', tone=.30, gap=.6, mouthc='#1a1030')
+cav = lambda A, N, q, P: (smooth(1.12, .92, np.linalg.norm((P - CV - V(0, 0, .06)) / V(.30, .40, .36), axis=1)), hexc('#1a0f30'), 0.); cavg = lambda A, N, q, P: (smooth(1.12, .92, np.linalg.norm((P - CV - V(0, 0, .06)) / V(.30, .40, .36), axis=1)) * smooth(.75, .45, P[:, 2]) * .75, hexc('#ff9a3a'), .35)
+K.coat('#26316e', '#18204e', '#121739', 'feather', .045, .55, marks=[K.m_head('#8f9bea', (0, .13, .02), (.15, .07, .30), .75), K.m_head('#6f7cd0', (.13, -.06, .02), (.05, .10, .16), .5), K.m_head('#0c1030', (.12, .045, .10), (.06, .035, .10), .5), cav, cavg], legs='#1a1c40', tone=.30, gap=.6, mouthc='#1a1030')
 K.pose = {'hips': [-.13, .04, -.15], 'chest': [-.05, .03, 0], 'neck': [.06, -.04, 0], 'head': [.16, .0, .10], 'veil4': [.21, 0, -.08], 'veil1': [.14, -.95, .10], 'waR': [0, .10, -.04], 'wbR': [0, .06, -.05], 'waL': [0, -.06, -.10], 'wbL': [0, -.05, .05], 'baR': [1.25, 0, 0], 'bbR': [.10, 0, 0], 'bcR': [.75, 0, 0], 'baL': [1.15, 0, 0], 'bbL': [.20, 0, 0], 'bcL': [.80, 0, 0]}
 wonder(K, trace='sparks', power=tuple(BO - V(0, .13, 0)), reach=.55)
 from solid import solid; solid(K)      # small holes must not dissolve into the skin

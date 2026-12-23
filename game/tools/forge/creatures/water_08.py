@@ -32,13 +32,14 @@ def foot(bn, j, d, k, n=5):
 K.limb('f', 'chest', [(.27, S - .03, .62), (.565, .440, .40), (.600, .100, .600)], [.130, .085, .052], None, bulge=(1.20, 1.20)); b.ell('faR', (.565, .455, .39), (.075, .070, .075), .05); foot('fbR', (.605, .070, .63), (.40, 0, 1), 1.10)
 K.limb('b', 'hips', [(.25, S - .02, -1.36), (.560, .500, -1.04), (.590, .125, -1.46)], [.165, .098, .056], None, bulge=(1.28, 1.25)); b.ell('baR', (.565, .505, -1.03), (.080, .080, .085), .05); foot('bbR', (.597, .080, -1.42), (.45, 0, 1), 1.22, 4)
 # ------------------------------------------------ the head: long jaw, broad cheeks, eye towers under a bark brow
-K.reptile(ml=2.45, mw=1.30, flat=.80, brow=1.2, snout=1.15); e_, c_ = K._e, K._c
-e_('head', (.155, .085, .010), (.075, .085, .130), .05); c_('head', (.105, .125, .150), (.205, .165, -.085), .034, .046, .035); e_('head', (0, .035, K.nz - .05), (.085, .040, .060), .04); c_('head', (.075, .030, .30), (.055, .020, .85), .024, .020, .04); e_('head', (.205, -.075, -.040), (.070, .090, .120), .06)
-K.look('sly', at=(.178, .098, .085), look=(.72, .16, .66), size=.042, top='#5a3c08', low='#ffd45e', tilt=6, lid=.012, slit=0, lash='#0c1c14')
+K.reptile(ml=2.02, mw=1.36, flat=.80, brow=1.2, snout=1.15); e_, c_ = K._e, K._c
+e_('head', (.155, .085, .010), (.075, .085, .130), .05); c_('head', (.105, .125, .150), (.205, .165, -.085), .034, .046, .035); e_('head', (0, .035, K.nz - .05), (.085, .040, .060), .04); c_('head', (.075, .030, .30), (.055, .020, .70), .024, .020, .04); e_('head', (.205, -.075, -.040), (.070, .090, .120), .06)
+import plans; plans.EYES['round'] = [(float(-np.cos(a) * .92), float(np.sin(a) * .74)) for a in np.arange(12) / 12 * TAU]
+K.look('round', at=(.178, .100, .085), look=(.72, .16, .66), size=.030, top='#5a3c08', low='#ffd45e', tilt=6, lid=.012, slit=0, lash='#0c1c14')
 def eye(x, y, shape, **k):
     c, e = hero._ep(x, y, shape, top='#8a5a10', low='#ffdf7a', pupil='#0b0f0a', lash='#0c1c14', slit=0, iris=(.10, .02, .74), glow=.30, spark=0); return pupil(alive(c, e, x, y, iris=(.10, .02, .74), pupil=None), x, y, (.10, .02), (.11, .52), '#0b0f0a')
 hero._ep = hero.eye_paint; hero.eye_paint = eye
-K.freeze(); A0 = K.base
+K.fold(.010, .011, .10); K.freeze(); A0 = K.base
 K.pal('tooth', ['#a89a70', '#efe6c8', '#fffbea'], rough=.55); K.teeth('tooth', 13, .022, .0085, True, 8, 108, 4, 1.9); K.teeth('tooth', 8, .018, .0075, False, 16, 96, 3, 1.9)
 # rows of real tiles on neck, flanks and tail
 K.pal('tile', ['#14281f', '#3d5a44', '#9aa878'], rim='#c4d0a0', rough=.9)
@@ -97,7 +98,7 @@ def coat(A, N, q, P, Na):
     rp = ripple(A + .030 * np.c_[w1, w2, w1]) * lerp(1., .45, hd); ln_ = np.sin((y * 34 + 5 * w1 + 1.5 * np.sin(z * 5)) ) * hd * .5; rp = rp + ln_ * smooth(.0, -.10, q[:, 1]); c = c * (1 + .25 * w2 + .12 * w3 + .30 * rp)[:, None]; c = mix(c, X('#6fd8b8'), smooth(.45, .95, rp) * f * .55); li = li * hd * .35; c = mix(c, DARK * .5, li * .6); br = np.exp(-(np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.155, .160, .03)) / V(.075, .045, .15), axis=1)) ** 2); c = mix(c, MOSS, br * .7)
     sp = np.sin(z * 7.5 + 2 * w1); c = mix(c, DARK, smooth(.45, .8, sp) * smooth(-.9, -1.4, z) * f * .55); ns = smooth(1.2, .8, np.hypot((np.abs(q[:, 0]) - .040) / .018, (q[:, 2] - K.nz + .05) / .013)) * (q[:, 1] > .03); c = mix(c, X('#0a140e'), ns); wet = smooth(-.6, .3, up) * smooth(1.05, .8, z) * smooth(-1.75, -1.45, z) * (1 - hd); return c, .007 * rp - .006 * li + .003 * w3 + .004 * ms * w2, c * .03 + JADE * (wet * .10)[:, None]
 K.paint(coat, mouthc='#5a2a2c', rough=.55)
-K.pose = dict(chest=[0, .08, 0], neck=[-.02, .20, 0], head=[-.02, .20, .04], jaw=[.012, 0, 0], faR=[-.30, .10, 0], fbR=[.15, 0, 0], faL=[.30, 0, 0], baR=[.22, 0, 0], baL=[-.26, 0, 0], tail0=[0, .14, 0], tail1=[0, .22, 0], tail2=[0, .28, 0], tail3=[0, .28, 0], tail4=[-.04, .26, 0])
+K.pose = dict(chest=[0, .08, 0], neck=[-.02, .20, 0], head=[-.02, .20, .04], jaw=[-.012, 0, 0], faR=[-.30, .10, 0], fbR=[.15, 0, 0], faL=[.30, 0, 0], baR=[.22, 0, 0], baL=[-.26, 0, 0], tail0=[0, .14, 0], tail1=[0, .22, 0], tail2=[0, .28, 0], tail3=[0, .28, 0], tail4=[-.04, .26, 0])
 W.rough = dict(raft=.95); W.done()
 from wonder import wonder
 wonder(K, trace='ripples', power=(0, .93, -.34), reach=.55)

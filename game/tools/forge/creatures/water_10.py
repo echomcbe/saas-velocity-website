@@ -43,22 +43,20 @@ rg = np.random.default_rng(10); arm = lambda t: np.array([np.interp(t, np.linspa
 for t in np.linspace(.04, .98, 15):
     r = float(np.interp(t, [0, .25, .6, 1], [.150, .215, .185, .085])); p = arm(t); b.ell(wb_(t), p, (r * .95, r * .80, r * 1.15), .07)
     for j in range(3): a = rg.uniform(-.2, 1.) * 1.5 + (j - 1) * .5; rr = r * rg.uniform(.45, .72); b.ell(wb_(t), p + V(rg.uniform(-.04, .04), np.cos(a) * r * .75, np.sin(a) * r * 1.0 - (.10 if j == 2 else 0)), (rr, rr * .92, rr), .030)
-for i, z in enumerate(np.linspace(.27, -.40, 8)):      # breast and flanks: soft heads of cloud, small to the front
-    for a in np.linspace(.12, 2.5, 6) + (i % 2) * .2: r = rg.uniform(.048, .078); s_ = np.sqrt(max(.1, 1 - ((z + .05) / .46) ** 2)); b.ell('chest' if z > -.05 else 'hips', V(np.sin(a) * .172 * s_, .945 - np.cos(a) * .190 * s_, z), (r, r * .85, r * 1.15), .045)
 K.freeze(); A0 = K.base; K.eyeout = .004
 # ------------------------------------------------ cloud feathers: soft plumes on neck, breast and flanks, each laid over the next, every edge dissolves like mist
 def plume(p, n, fl, L_, w, cu):
-    n = unit(n); f = unit(fl - n * (fl @ n)); sd = np.cross(n, f); s = np.linspace(0, 1, 5)[:, None]; x = np.linspace(-1, 1, 5)[None]; wd = w * np.interp(s, [0, .3, .7, 1], [.55, 1., .95, .55]); up = -.010 + .085 * L_ * 3 * s ** 1.3 * (1 - .35 * s) - wd * .38 * x ** 2; G = p + f * (s * L_)[..., None] + sd * (x * wd + cu * L_ * s ** 2)[..., None] + n * up[..., None]
+    n = unit(n); f = unit(fl - n * (fl @ n)); sd = np.cross(n, f); s = np.linspace(0, 1, 5)[:, None]; x = np.linspace(-1, 1, 5)[None]; wd = w * np.interp(s, [0, .3, .7, 1], [.55, 1., .95, .55]); up = -.006 + .36 * L_ * s ** 1.1 * (1 - .45 * s) - wd * .26 * x ** 2; G = p + f * (s * L_)[..., None] + sd * (x * wd + cu * L_ * s ** 2)[..., None] + n * up[..., None]
     i, j = np.meshgrid(np.arange(4), np.arange(4), indexing='ij'); a = (i * 5 + j).ravel(); F_ = np.concatenate([np.c_[a, a + 5, a + 1], np.c_[a + 5, a + 6, a + 1]]); u = np.stack(np.broadcast_arrays(s, x * .5 + .5), 2).reshape(-1, 2); F_ = F_ if np.cross(f, sd) @ n > 0 else F_[:, ::-1]; return G.reshape(-1, 3), F_, u.copy()
 def plumep(t, q, P):
     n = noise3(np.c_[q * 2.2, t * 3., 0 * t], 1., 3); fi = noise3(np.c_[q * 13 * (1 - .3 * t), t * 1.6, 0 * t + 5], 1., 2); c = ramp(['#a9b0cc', '#d9dfec', '#ffffff', '#fffaf0'], np.clip(t * 1.25 + .5 * (n - .5) + .25 * (fi - .5), 0, 1)); r = np.maximum(np.abs(q), 0) ** 2.2 + np.clip((t - .55) / .45, 0, 1) ** 2; return c, smooth(1.02, .30, r + .55 * (n - .5) + .45 * (fi - .5)) * smooth(-.02, .16, t), c * .06
 pq, bs_ = [], []; rp = np.random.default_rng(4)
 def grow(o, d, fl, L_, w): p, nn = K.hit(o, d, .5); pq.append(plume(p, nn, fl, L_ * rp.uniform(.85, 1.15), w, rp.uniform(-.12, .12))); bs_.append(np.tile(p, (25, 1)))
-for k, i in enumerate(np.linspace(1, 14, 10)):      # down the neck, a collar at its foot
+for k, i in enumerate(np.linspace(1, 14.5, 12)):      # down the neck, a collar at its foot
     c = np.array([np.interp(i, np.arange(18), N[:, j]) for j in range(3)]); t_ = unit(N[min(17, int(i) + 1)] - N[int(i)]); m = 9 if i < 5 else 7; g_ = np.interp(i, [1, 6, 14], [1., .62, .42])
     for a in (np.arange(m) + .5 * (k % 2)) / m * TAU: s_ = unit(np.cross(t_, V(1, 0, 0))); grow(c, V(1, 0, 0) * np.sin(a) + s_ * np.cos(a), -t_, .190 * g_, .070 * g_)
-for i, z in enumerate(np.linspace(.26, -.44, 8)):      # breast and flanks
-    for a in np.linspace(-2.2, 2.2, 13) + (i % 2) * .18: grow(V(0, .94, z), V(np.sin(a), -np.cos(a), .15 if z > .15 else 0), V(0, -.25, -1), .20, .078)
+for i, z in enumerate(np.linspace(.28, -.50, 11)):      # breast and flanks
+    for a in np.linspace(-2.6, 2.6, 17) + (i % 2) * .18: grow(V(0, .94, z), V(np.sin(a), -np.cos(a), .15 if z > .15 else 0), V(0, -.25, -1), .19, .066)
 W.blobs(*shoal(pq), plumep, dict(at=np.vstack(bs_)), 'plume', 200, solid=False)
 # ------------------------------------------------ rain for feathers: three hanging curtains on each wing, all driven by one wind
 def rain(t0, t1, L_, back, n=26, m=30, ph=0.):
@@ -97,7 +95,7 @@ def coat(A, N, q, P, Na):
     mask = np.exp(-(np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.125, .050, .130)) / V(.09, .085, .150), axis=1)) ** 3); c = mix(c, X('#f6c67e'), mask * .85); s = np.clip((A - BA) @ BD / bl, 0, 1); bc = ramp(['#b8621a', '#f0a13a', '#ffc766', '#e8862a'], np.clip(s + .25 * w1, 0, 1)); bc = mix(bc, X('#7c4a2a'), smooth(.55, .8, noise3(P * V(3, 3, .5), 9., 3)) * .30); c = mix(c, bc, bill); c = mix(c, ramp(['#c8741c', '#f0a13a'], np.clip(.5 + 1.4 * w2, 0, 1)) * (1 + .25 * w3)[:, None], leg); nape = np.exp(-(np.linalg.norm((q - V(0, .10, -.24)) / V(.10, .10, .12), axis=1)) ** 2); c = mix(c, X('#f3c98a'), nape * .6)
     return c, -.0022 * body * smooth(.70, .98, vane) + .0008 * w3 * body + .006 * wing * w2, cl * (wing * .06)[:, None]
 AT = KD(ARM); K.paint(coat, mouthc='#c8741c', rough=.85)
-K.pose = dict(root=[.04, 0, 0], chest=[-.03, .08, .02], neck0=[.06, .10, 0], neck1=[-.05, .10, 0], neck=[.04, .10, 0], head=[.0, .02, -.04], waR=[0, .10, -.06], waL=[0, .20, -.10], wbR=[0, .16, -.16], wbL=[0, .10, .10], wcR=[0, .16, -.20], wcL=[0, .10, .16], baR=[-.06, 0, .04], baL=[.06, 0, -.04], bbR=[.04, 0, 0], bbL=[-.04, 0, 0])
+K.pose = dict(root=[.04, 0, 0], chest=[-.03, .08, .02], neck0=[.06, .0, 0], neck1=[-.05, -.06, 0], neck=[.04, -.08, 0], head=[.0, -.12, -.04], waR=[0, .10, -.06], waL=[0, .20, -.10], wbR=[0, .16, -.16], wbL=[0, .10, .10], wcR=[0, .16, -.20], wcL=[0, .10, .16], baR=[-.06, 0, .04], baL=[.06, 0, -.04], bbR=[.04, 0, 0], bbL=[-.04, 0, 0])
 W.rough = dict(rain=.9, plume=.9, solid=.7); W.done()
 from wonder import wonder
 wonder(K, trace='ripples', power=(0, 1.40, .95), reach=.26)

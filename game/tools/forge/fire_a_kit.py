@@ -23,6 +23,8 @@ class FireA(Fire):
     def stuff(s, name, cols, glow=(.1, .1), dense=.85, streak=1., edge=None, rag=1., root=.10):
         """edge: a hot colour that lines the torn rim. rag: how torn the end is."""
         s.ST[name] = dict(cols=cols, glow=glow, dense=dense, streak=streak, edge=edge, rag=rag, root=root); s.VE[name] = []; s.extra.append(lambda bn, bi, one: s._veils(name, bn, bi)); return name
+    def lick(s, *a, core=None, **k):      # veils only: the packer chops the thin tips off solid cores, and then they stand in the fire as flat dark boards
+        return super().lick(*a, core=False, **k)
     def veil(s, pts, wd, kind, bone, wide=(0, 1, 0), tip=None, ripple=.10, waves=1.6, twist=0., mirror=False, n=16, m=7, phase=None, bow=.0):
         """pts: middle line root to tip; wide: the direction of its breadth; ripple: how far it swings, as a part of its width; tip: bone of the far half."""
         ph = s.r.uniform(0, 6.28) if phase is None else phase; C = catmull([V(*p) for p in pts], n); u = np.linspace(0, 1, n); W = PchipInterpolator(np.linspace(0, 1, len(wd)), wd)(u); T = unit3(np.gradient(C, axis=0)); wv = V(*wide); A = unit3(wv - T * (T @ wv)[:, None]); N = np.cross(T, A); an = twist * u; A, N = A * np.cos(an)[:, None] + N * np.sin(an)[:, None], N * np.cos(an)[:, None] - A * np.sin(an)[:, None]; x = np.linspace(-1, 1, m)

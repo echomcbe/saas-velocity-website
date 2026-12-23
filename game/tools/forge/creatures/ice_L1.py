@@ -31,22 +31,31 @@ for q, (cnt, up_, l_) in enumerate(((9, .034, .050), (10, .054, .066))):      # 
     for i in range(cnt):
         t_ = (i + .5 * q) / (cnt - .5); c_ = V(*lerp(V(.066, .118, .240), V(.186, .108, .040), t_)) + V(0, up_ + .018 * np.sin(PI * t_), -.01 * q); p, n = K.snug(hc + (c_ + V(.01, .035, .01)) * H, 6)
         K.hug(p[0], V(.45, -.10, -1), n[0], l_ * rg.uniform(.9, 1.1), .0185, 'scal', 'head', 'cov', .004, .008, .22, m=6, nx=5)
+# the same scales run on down the neck and over the back: larger and sparser with the girth, gone towards the belly
+tn('scalv', ['#1b2f94', '#3f58cc', '#7f9cf0', '#d9e4ff'], rough=.35, glow=(0, .08)); LT = unit3(np.gradient(L, axis=0)); OUT = unit3(L - MC); arc = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L, axis=0), axis=1))]; s_, k = .02, 0
+while s_ < arc[150]:
+    j = int(np.searchsorted(arc, s_)); r_ = NR[j]; l_ = max(.050, .62 * r_) * lerp(.80, 1.08, smooth(0, .9, s_)); da = lerp(.24, .33, smooth(0, 1.2, s_)); bn = NB[int(np.argmin(np.abs(J_ - j)))]
+    for i in range(int(2.35 / da)):
+        a = (i + .5 * (k % 2)) * da + .03
+        if rg.random() < smooth(1.15, 2.3, a) * .95 + .04: continue
+        p, n = K.rays(L[j], OUT[j] * np.cos(a) + X_ * np.sin(a), r_ * 1.8); K.hug(p[0], LT[j], n[0], l_ * rg.uniform(.88, 1.12) * lerp(1, .68, smooth(1.0, 2.2, a)), r_ * da * .56 * lerp(1, .70, smooth(1.0, 2.2, a)), ('scal', 'scalv', 'scal', 'ice', 'scalv')[int(rg.integers(5))], bn, 'cov', .004, .010, .25, m=5, nx=3)
+    s_ += l_ * .66; k += 1
 K.lay()
 # antlers: two forks of frozen lightning
 def bolt(p, d, L_, r, dep, sd):
     g = np.random.default_rng(sd); P = [np.asarray(p, float)]; d = unit(d)
-    for k in range(5): P.append(P[-1] + unit(d + V(*g.normal(0, .34, 3)) * (1 if k % 2 else -1)) * L_ / 5)
-    C = np.array([lerp(P[i], P[i + 1], q) for i in range(5) for q in (0, .5)] + [P[-1]]); K.rope(C, [r, r * .8, r * .55, .002], 'bolt', 'head', seg=6, mirror=True)
+    for k in range(5): P.append(P[-1] + unit(d + V(*g.normal(0, .26, 3)) * (1 if k % 2 else -1)) * L_ / 5)
+    C = catmull(np.array(P), 16); K.rope(C, [r, r * .84, r * .62, r * .36, .001], 'bolt', 'head', seg=6, mirror=True)
     if dep:
         for k in (1, 2, 3): o = unit(d * .7 + V(*g.normal(0, .75, 3)) + V(.30, .15, 0)); bolt(P[k], o, L_ * (.62 - .10 * k), r * .62, dep - 1, sd * 3 + k)
 bolt(h(.085, .125, -.02), V(.45, 1.0, -.30), 1.25, .056, 2, 5); bolt(h(.110, .085, -.06), V(.80, .45, -.60), .75, .040, 1, 9)
 # mane of standing snow and a crest of ice down the outer side of the ring
 S.tex('w', 1024, 384, torn(['#ffffff', '#eef4ff', '#c9d6ff', '#9fb0fa', '#7f7cf0'], 3.1, .60, .10), blend=False); S.tex('u', 1024, 384, torn(['#cfe0ff', '#8fa8f8', '#5a66e6', '#4a3fc8'], 8.2, .58, .07), blend=False)
 LT = unit3(np.gradient(L, axis=0)); OUT = unit3(L - MC)
-for i in range(64):
-    j = int(2 + 34 * (i / 64.)); a = rg.uniform(-1.5, 1.5); o = OUT[j] * np.cos(a) + X_ * np.sin(a); p = L[j] + o * NR[j] * .62; q = i / 64.; C = line([p, p + o * .20 + LT[j] * .14, p + o * .30 + LT[j] * .42, p + o * .26 + LT[j] * .75], 12); S.ribbon('w' if i % 3 else 'u', C, np.cross(LT[j], o), np.array([.004, .045, .105, .10, .07]) * lerp(.30, 1, min(1, i / 22.)), NB[int(np.argmin(np.abs(J_ - j)))], n=4, cup=.25, wave=.08, ph=i)
-for i in range(170):      # near the head the mane is single locks that run out to points
-    j = int(1 + 19 * rg.random()); a = rg.uniform(-1.35, 1.35); o = OUT[j] * np.cos(a) + X_ * np.sin(a); p = L[j] + o * NR[j] * .80; l = rg.uniform(.34, .66); K.rope(line([p, p + o * .10 + LT[j] * l * .25, p + o * .15 + LT[j] * l * .65, p + o * .09 + LT[j] * l], 9), [.010, .024, .020, .001], 'lock', NB[int(np.argmin(np.abs(J_ - j)))], seg=5, up=o, flat=.5, mirror=False)
+for i in range(14, 64):
+    j = int(2 + 34 * (i / 64.)); a = rg.uniform(-1.5, 1.5); o = OUT[j] * np.cos(a) + X_ * np.sin(a); p = L[j] + o * NR[j] * .62; q = i / 64.; C = line([p, p + o * .20 + LT[j] * .14, p + o * .30 + LT[j] * .42, p + o * .26 + LT[j] * .75], 12); S.ribbon('w' if i % 3 else 'u', C, np.cross(LT[j], o), np.array([.004, .045, .105, .10, .07]) * lerp(.10, 1, min(1, (i - 14) / 30.)), NB[int(np.argmin(np.abs(J_ - j)))], n=4, cup=.25, wave=.08, ph=i)
+for i in range(330):      # near the head the mane is single locks that run out to points
+    j = int(1 + 25 * rg.random() ** 1.2); a = rg.uniform(-1.35, 1.35); o = OUT[j] * np.cos(a) + X_ * np.sin(a); p = L[j] + o * NR[j] * .80; l = rg.uniform(.34, .66); K.rope(line([p, p + o * .10 + LT[j] * l * .25, p + o * .15 + LT[j] * l * .65, p + o * .09 + LT[j] * l], 9), [.005, .013, .011, .001], 'lock', NB[int(np.argmin(np.abs(J_ - j)))], seg=4, up=o, flat=.5, mirror=False)
 for j in range(34, 152, 5): r = NR[j]; bn = NB[int(np.argmin(np.abs(J_ - j)))]; K.crystal(L[j] + OUT[j] * r * .8, unit(OUT[j] + LT[j] * .9), .16 + 1.0 * r * (1.25 if j % 2 else .85), .02 + .20 * r, 'ice', bn, mirror=False, twist=j); K.crystal(L[j + 2] + (OUT[j + 2] * .8 + X_ * .6) * r * .8, unit(OUT[j + 2] + X_ * .7 + LT[j] * .9), .10 + .55 * r, .015 + .12 * r, 'ice', bn, twist=j)
 # the moon: old, pitted, silver, and one spot of ember rose where the breath lands
 B('orb0', 'root', MC); BD = unit(hc + V(.0, -.1, .1) - MC)
@@ -62,13 +71,13 @@ LK = cKDTree(L)
 def glac(A, N, q, P): j = LK.query(P)[1]; o = ((P - L[j]) * OUT[j]).sum(1) / NR[j]; return smooth(-.1, -.75, o) * .85, '#dfe9fb', .03
 def lights(A, N, q, P): j = LK.query(P)[1]; n_ = np.abs(noise3(np.c_[P * 1.6, j / 40.][:, :3], 1., 4) - .5) * 2; return smooth(.16, .0, n_) * .85, '#8ff0ff', .55
 def viol(A, N, q, P): return smooth(.50, .72, noise3(P, 1.5, 3)) * .8, '#5a48cc', .0
-def crack(A, N, q, P): v = cracks(P, .20, 5, .5, .035)[0]; return v * .9, '#bff6ff', .42
+def crack(A, N, q, P): v = cracks(P, .20, 5, .5, .035)[0]; return v * .9, '#bff6ff', .55
 def crack2(A, N, q, P): v = cracks(P, .075, 9, .4, .06)[0]; return v * .45, '#0f2c86', .0
 def layer(A, N, q, P): j = LK.query(P)[1]; o = ((P - L[j]) * OUT[j]).sum(1) / NR[j]; w = np.sin(o * 13 + 5 * noise3(P, 2.2, 3)); return smooth(.35, .9, w) * smooth(-.7, -.2, o) * .60, '#0d2f96', .0
 def frostc(A, N, q, P): j = LK.query(P)[1]; o = ((P - L[j]) * OUT[j]).sum(1) / NR[j]; return smooth(.45, .85, o + .5 * (noise3(P, 7., 3) - .5)) * .8, '#eef7ff', .03
-K.coat('#174098', '#2f78d4', '#a9d4f6', 'rock', .055, .9, tone=.20, gap=.25, rough=.32, nose='#dfeeff', mouthc='#1c2a6a', marks=[viol, layer, crack2, glac, lights, crack, frostc, K.m_head('#cfe4fa', (0, -.05, .42), (.12, .10, .16), .5), K.m_head('#14245e', (.040, -.038, .492), (.013, .018, .028), .95)])
+K.coat('#174098', '#2f78d4', '#a9d4f6', 'rock', .055, .9, tone=.20, gap=.25, rough=.32, nose='#dfeeff', mouthc='#1c2a6a', marks=[viol, glac, crack, frostc, K.m_head('#cfe4fa', (0, -.05, .42), (.12, .10, .16), .5), K.m_head('#14245e', (.040, -.038, .492), (.013, .018, .028), .95)])
 K.lift = .15; K.pose = dict(root=[0, -1.02, 0], neck=[.0, .25, 0], head=[.10, .45, 0]); K.extra = dict(lid='#4f7cc8')
 from wonder import wonder
 wonder(K, trace='frost', power=tuple(MC), reach=.60)
 from solid import solid; solid(K)
-K.save(res=.0100, tris=40000)
+K.save(res=.0100, tris=32000)

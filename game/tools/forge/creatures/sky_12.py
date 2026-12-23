@@ -102,7 +102,7 @@ for i in range(24):
         if np.linalg.norm(p - hc) < .138 or np.linalg.norm(p - SH) < .075: continue
         dS = np.linalg.norm(p + V(0, 0, -.045) - SC); pn = 'seal' if dS < .205 and th > .36 else 'back' if dS < .262 and th > .36 else 'back' if th < .50 else 'flank' if th < .60 else 'belly'
         K.hug(p, V(0, 0, -1) + X_ * jit.uniform(-.08, .08), n, .112 * sz * (1 + .30 * smooth(.34, .12, q) + (.65 if pn in ('belly', 'flank') and -.26 < p[2] < .16 else 0)) *      # long enough to bridge the joints of chest, back and hips
-               jit.uniform(.94, 1.08), .034 * sz * (.9 if pn == 'seal' else 1), pn, 'chest' if q < .34 else 'spine' if p[2] > -.09 else 'hips' if p[2] > -.21 else 'tail0' if p[2] > -.33 else 'tail1' if p[2] > -.45 else 'tail2', 'cov', .004, .008 if pn in ('seal', 'back') else .004, .18, mirror=not mid, m=8, nx=5 if pn == 'seal' else 3)
+               jit.uniform(.94, 1.08), .034 * sz * (.9 if pn == 'seal' else 1), pn, 'chest' if q < .34 else 'spine' if p[2] > -.09 else 'hips' if p[2] > -.21 else 'tail0' if p[2] > -.33 else 'tail1' if p[2] > -.45 else 'tail2', 'cov', .004, (.008 if pn == 'seal' or pn == 'back' and (th < .40 or q < .34) else .004 if pn != 'back' else .0025), .18 if pn != 'back' or th < .40 or q < .34 else .08, mirror=not mid, m=8, nx=5 if pn == 'seal' else 3)
 # ---- the wings: two sickles
 for q, s_ in ((-1, 'L'), (1, 'R')):
     m = V(q, 1, 1); B('wa' + s_, 'chest', SH * m); B('wb' + s_, 'wa' + s_, V(.40, 1.60, .29) * m)
@@ -151,3 +151,17 @@ from wonder import wonder
 # no flow= on the threads: the game pushes flowing points 2 to 5 cm along their normals, which blows an 8 mm thread up into a wide ribbon; the bones veil1, veil2 move them
 wonder(K, ends=[('red', .86), ('blue', .86)], into='light', trace='light', colors=['#26358a', '#ffd9cc', '#ffffff'], power=tuple(float(q) for q in SC + F * .04), reach=.26)
 K.save(tris=46000)
+# ---- the two threads share their bones: each hangs on its own feather, but from the loop on both follow the mean of veil1 and veil2, so their crossing never drifts apart
+import wonder as wd
+def share(path):
+    g_, V_ = wd.load(path); nm = [g_['nodes'][j]['name'] for j in g_['skins'][0]['joints']]; j1, j2 = nm.index('veil1'), nm.index('veil2'); m = 0
+    for pr in g_['meshes'][0]['primitives']:
+        A_ = pr['attributes']; v, J, w = [wd.arr(g_, V_, A_[q]) for q in ('POSITION', 'JOINTS_0', 'WEIGHTS_0')]; own = J[np.arange(len(v)), w.argmax(1)]; J, w = J.copy(), w.copy(); full = 255 if w.dtype == np.uint8 else 65535 if w.dtype == np.uint16 else 1.
+        for me, ot, C in ((j1, j2, CP['red']), (j2, j1, CP['blue'])):
+            z = np.flatnonzero(own == me)
+            if not len(z): continue
+            k = .5 * smooth(.02, .22, cKDTree(C).query(v[z])[1] / (len(C) - 1)); a_ = np.round(k * full) if full > 1 else k; J[z] = 0; w[z] = 0; J[z, 0], J[z, 1] = me, ot; w[z, 0], w[z, 1] = full - a_, a_; m += len(z)
+        for q, x in (('JOINTS_0', J), ('WEIGHTS_0', w)):
+            ac = g_['accessors'][A_[q]]; o = ac.get('byteOffset', 0); b_ = bytearray(V_[ac['bufferView']]); d_ = x.tobytes(); b_[o:o + len(d_)] = d_; V_[ac['bufferView']] = bytes(b_)
+    wd.store(path, g_, V_); print('threads share their bones:', m, 'points')
+share(sys.argv[1])

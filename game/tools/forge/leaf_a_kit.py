@@ -29,12 +29,15 @@ def calm(path):
         if '_WONDER' not in p['attributes']: continue
         P, N = [arr(g, V_, p['attributes'][q]).astype(float) for q in ('POSITION', 'NORMAL')]; f = arr(g, V_, p['indices']).reshape(-1, 3).astype(np.int64); a = arr(g, V_, p['attributes']['_WONDER']).astype(np.float32).copy()
         _, ix = np.unique(np.round(P * 20000).astype(np.int64), axis=0, return_inverse=True); ix = ix.ravel(); T = ix[f]; n = int(ix.max()) + 1; _, lab = connected_components(sp.coo_matrix((np.ones(2 * len(T)), (np.r_[T[:, 0], T[:, 1]], np.r_[T[:, 1], T[:, 2]])), (n, n)), False); lab = lab[ix]; m = int(lab.max()) + 1
-        k = np.bincount(lab, minlength=m); mean = lambda X: np.stack([np.bincount(lab, X[:, i], m) for i in range(3)], 1) / k[:, None]; C = mean(P); M = mean(N); M /= np.linalg.norm(M, axis=1, keepdims=True) + 1e-9; ext = np.sqrt(np.bincount(lab, ((P - C[lab]) ** 2).sum(1), m) / k)
-        d, j = KD(C).query(C, k=min(6, m)); twin = ((d < .22 * ext[:, None]) & (np.abs(ext[j] / (ext[:, None] + 1e-9) - 1) < .15) & ((M[j] * M[:, None]).sum(2) < -.5)).any(1) if m > 1 else np.zeros(m, bool)
-        z = twin[lab] & (a[:, 1] > .002)
-        if z.any(): a[z, 1] = 0.; hit += int(z.sum()); i = g['accessors'][p['attributes']['_WONDER']]; V_[i['bufferView']] = a.tobytes(); i.pop('byteOffset', None)
+        q = np.where(a[:, 1] > .002)[0]
+        if not len(q): continue
+        size = np.ptp(P, 0).max(); e, o = KD(P).query(P[q], k=min(64, len(P)), workers=-1); e = np.where((N[o] * N[q][:, None]).sum(2) < -.4, e, np.inf).min(1)          # how thick the leaf is here: the way to the nearest corner that looks the other way
+        for c in np.unique(lab[q]):
+            z = lab[q] == c; th = e[z]; th = np.median(th[np.isfinite(th)]) if np.isfinite(th).mean() > .3 else np.inf; top = np.sqrt(.33 * th / (.045 * size)); v = q[z]
+            if a[v, 1].max() > top: hit += len(v); a[v, 1] *= (top / a[v, 1].max()) if top > .05 else 0.
+        i = g['accessors'][p['attributes']['_WONDER']]; V_[i['bufferView']] = a.tobytes(); i.pop('byteOffset', None)
     if hit: store(path, g, V_)
-    print(f'calm: {hit} corners of two-sided leaves no longer shiver apart', flush=True)
+    print(f'calm: {hit} corners of thin leaves no longer shiver apart', flush=True)
 class Leafy(Beast):
     joint = .022        # how wide the skin passes from one bone to the next, in metres; giants need more, or single triangles turn over at the shoulder
     def save(s, *a, **k):

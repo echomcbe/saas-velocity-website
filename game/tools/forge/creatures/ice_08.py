@@ -74,7 +74,7 @@ def wing(sd, pts, dirs, lens, near):
     if near:      # the arm is feathered all round: small rounded feathers, row under row, each with a rim of frost
         for k, bt in enumerate((150, 118, 88, 60, 32, 6, -20, -48, -78, -110, -142)):
             for i in range(46):
-                u = lerp(.0, .985, (i + .5 * (k % 2)) / 45.5); n = nrm(u); lead = -unit(DV(u)); o = lead * np.cos(rad(bt)) + n * np.sin(rad(bt)); ar = float(np.interp(u, [0, .3, .7, 1], [.118, .080, .055, .018])); p = at(u) + o * ar; d = unit(-lead * (.95 if abs(bt) > 40 else .55) + tg(u) * .55 + o * .16); l = lerp(.165, .095, u) * rg.uniform(.9, 1.12); K.quill(p, d, o, l, l * .31, ('cov2', 'cov2', 'cov')[(i + k) % 3], wb(u), 'cov', bend=-.05, camber=.35, m=7, nx=3, mirror=False)
+                u = lerp(.0, .985, (i + .5 * (k % 2)) / 45.5); n = nrm(u); lead = -unit(DV(u)); o = lead * np.cos(rad(bt)) + n * np.sin(rad(bt)); ar = float(np.interp(u, [0, .3, .7, 1], [.118, .080, .055, .018])); p = at(u) + o * ar; d = -lead * .95 + tg(u) * .55; d = unit(unit(d - o * (d @ o)) + o * .14); l = lerp(.165, .095, u) * rg.uniform(.9, 1.12); K.quill(p, d, o, l, l * .31, ('cov2', 'cov2', 'cov')[(i + k) % 3], wb(u), 'cov', bend=-.05, camber=.35, m=7, nx=3, mirror=False)
                 if (i + k) % 5 == 0:
                     for sg in (-1, 0, 1): K.quill(p + d * l * .84 + o * .012, unit(d + np.cross(d, o) * sg * .5), o, .030, .0032, 'ice', wb(u), 'shard', camber=.4, m=4, nx=3, mirror=False)
     else:
@@ -106,7 +106,7 @@ for ei in (0, 1):      # small feathers lie in rings round each eye, pointing aw
         for i in range(nk):
             a = TAU * (i + .5 * (k % 2)) / nk; ex = (E_['u'] * np.cos(a) + E_['v'] * np.sin(a)); q = E_['c'] + E_['d'] * E_['R'] + ex * rk; m_ = V(1, 1, 1) if ei == 0 else V(-1, 1, 1); q, d = q * m_, ex * m_
             if abs(q[0]) < .030 * H or (q[0] > 0) != (ei == 0): continue
-            p, n = K.snug(q, 5); g_ = V(d[0], d[1]) @ V(-.35, -.6) + (p[0] - hc)[:2] @ V(-1.2, -3.0) + rg.normal(0, .12); K.hug(p[0], d, n[0], lerp(.048, .075, k / 6.) * rg.uniform(.85, 1.2), .0125, 'g0' if g_ > .15 else 'g1', 'head', 'shard', .005, .008, .14, mirror=False, m=5, nx=3)
+            p, n = K.snug(q, 5); g_ = V(d[0], d[1]) @ V(-.35, -.6) + (p[0] - hc)[:2] @ V(-1.2, -3.0) + rg.normal(0, .12); K.hug(p[0], d, n[0], lerp(.048, .075, k / 6.) * rg.uniform(.85, 1.2), .0150, 'g0' if g_ > .15 else 'v1' if (i + k) % 3 == 0 else 'g1', 'head', 'cov', .014, .012, .20, mirror=False, m=5, nx=3)
 K.lay()
 for i in range(150):      # the edge of the moon: fine frost grows outward from it, needle by needle
     a = TAU * i / 150.; th = rad(57 + 2.5 * (i % 3)); U = V(np.sin(th) * np.cos(a), np.sin(th) * np.sin(a), np.cos(th)); p, n = K.rays(h(0, 0, -.02), U, .9); d = unit(V(U[0], U[1], .12)); K.quill(p[0] + n[0] * .006, d + n[0] * .12, n[0], (.15 if i % 7 == 0 else .10 if i % 3 == 0 else .065) * rg.uniform(.85, 1.2), .0085, 'ice', 'head', 'shard', camber=.5, m=6, nx=3, mirror=False)

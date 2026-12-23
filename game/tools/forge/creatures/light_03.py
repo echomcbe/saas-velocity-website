@@ -31,6 +31,8 @@ class Cock(Beast):
     hugs = []
     def eyeball(s, at, d, tilt, z, k, lid, sink=.0, hollow=(1.5, 1.3, .72), lift=.36, rim=(.0060, .0105), paint=None):
         b, H = s.b, s.H; d = unit(V(*d)); u = unit(np.cross(V(0, 1, 0), d)); v = np.cross(d, u); c, n = np.cos(rad(tilt)), np.sin(rad(tilt)); u, v = u * c + v * n, v * c - u * n; z = z * H; R = k * z; L = catmull(np.array([(x, y, 0) for x, y in lid + lid[:1]]), 36)[:-1, :2]
+        far = np.hypot(*L.T); j = int(far.argmax())   # a lid point outside the ball would become NaN here and kill the build much later
+        if not far[j] <= .98 * k: raise ValueError(f'eyeball: the lid reaches {far[j]:.3f} at ({L[j, 0]:.3f}, {L[j, 1]:.3f}) after smoothing, but the ball has k = {k}: take k >= {far[j] / .98:.3f} or draw that point closer')
         o = s.drop(b.arrays(), s.h(*at)[None], d)[0]; c0 = o - d * (R + sink * H); b.cut('head', o + d * lift * z, np.array(hollow) * z, .020 * H, np.stack([u, v, d], 1)); b.ell('head', c0, [R - .003] * 3, .012 * H)
         s.ball_ = dict(c=c0, R=R, z=z, u=u, v=v, d=d, shape=L); s.eyepaint = paint; P = np.array([c0 + u * x * z + v * y * z + d * np.sqrt(R * R - (x * x + y * y) * z * z) for x, y in L]); r = lambda y: lerp(*rim, float(smooth(-.35, .45, y))) * H
         for i in range(len(P)): j = (i + 1) % len(P); b.cap('head', P[i], P[j], r(L[i, 1]), r(L[j, 1]), .009 * H)
@@ -137,7 +139,7 @@ def eyepaint(x, y):
     S = x.shape; dx, dy = x - .06, y + .02; r = np.hypot(dx, dy) / .80; an = np.arctan2(dy, dx); f = lambda a: a.reshape(*S, 3); C = f(ramp(['#fff0a0', '#ffcf4a', '#ff9a34', '#f0553e', '#8a1f58', '#340c40'], np.clip((r.ravel() - .36) / .62, 0, 1))); st = np.abs(((an / (2 * PI) * 18) % 1) - .5) * 2; C = mix(C, X('#fff6c8'), .70 * smooth(.030, -.025, r - (.42 + .24 * st ** 2.4)))
     C = C * (1 - .25 * smooth(.10, .60, y))[..., None]; pu = smooth(.375, .345, r); C = mix(C, X('#0d0216'), pu); sl = smooth(.70, .75, r) * smooth(.90, .84, r) * smooth(-.30, -.80, np.sin(an)); C = mix(C, X('#fffbe4'), sl)
     c_, e_ = alive(C, C * (.05 + .22 * smooth(.95, .5, r) * (1 - pu) + .45 * sl)[..., None], x, y, iris=(.06, -.02, .78), pupil=(.37, .37), top=.54, calm=1); dk = smooth(.40, .30, r) * smooth(.30, .16, c_.min(2)); return c_ * (1 - .75 * dk)[..., None], e_ * (1 - dk)[..., None]
-K.eyeball((.075, .020, .050), (.88, .03, .47), 9, .053, 1.24, [(-1.18, -.30), (-.82, .08), (-.30, .36), (.28, .54), (.80, .52), (1.18, .28), (.96, -.20), (.46, -.50), (-.10, -.62), (-.70, -.54)], sink=-.003, hollow=(1.36, 1.10, .66), lift=.38, rim=(.0038, .0072), paint=eyepaint)
+K.eyeball((.075, .020, .050), (.88, .03, .47), 9, .053, 1.243, [(-1.18, -.30), (-.82, .08), (-.30, .36), (.28, .54), (.80, .52), (1.18, .28), (.96, -.20), (.46, -.50), (-.10, -.62), (-.70, -.54)], sink=-.003, hollow=(1.36, 1.10, .66), lift=.38, rim=(.0038, .0072), paint=eyepaint)
 for p_, q_, r0, r1 in (((.036, .038, .118), (.066, .066, .062), .003, .0085), ((.066, .066, .062), (.080, .082, -.020), .0085, .006), ((.080, .082, -.020), (.080, .092, -.085), .006, .001)): b.cap('head', h(*p_), h(*q_), r0 * H, r1 * H, .020 * H)   # brow: one long line, rising backwards
 K.freeze(); FULL = K.base
 K.loft([(.027, .092), (.029, .150), (.018, .212), (-.010, .262), (-.054, .290)], [(-.018, .092), (-.020, .150), (-.024, .204), (-.036, .246), (-.060, .286)], [.033, .030, .022, .013, .002], 'beak', 'head', ridge=.30, seg=22); K.loft([(-.016, .090), (-.021, .150), (-.027, .200), (-.038, .234)], [(-.040, .090), (-.043, .150), (-.043, .200), (-.043, .234)], [.029, .025, .015, .002], 'beak', 'jaw', ridge=-.30, seg=18)
@@ -305,4 +307,5 @@ for s_, a_ in (('R', (-.030,)), ('L', (.225, .285, .70))):
 K.alive = .04; K.pose = P_
 from wonder import wonder   # the outer ends of the rays go out as stars, his steps leave light, and his power lives in the sun
 wonder(K, shed=[('hour', .6)], into='stars', flow=[('brow', .2), ('crown', .3)], trace='light', power='sun', reach=.45)
+from solid import solid; solid(K)   # the skin itself never dissolves
 K.save(res=.0062, tris=33000, head_tex=2.0)

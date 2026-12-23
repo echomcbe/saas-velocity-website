@@ -46,6 +46,11 @@ export class Finder {
     }
     return best;
   }
+  /** Do the houses, bridges and decks at this spot stand already? Before that nothing may be laid down there: it would fall through to the ground below. After 12 s it no longer waits. */
+  firm(p) {
+    const P = this.g?.world?.places || this.g?.places; if (p.done || !P?.all || !P.on?.get) return true; const now = performance.now(); if (!(now - p.asked < 2000)) p.since = now; p.asked = now; if (now - p.since > 12000) return true;
+    for (const q of P.all) { if (q.only || hypot(q.x - p.x, q.z - p.z) > (q.r || 20) + 6) continue; const s = P.on.get(q.id); if (!s || (!s.solid && s.state !== 'broken')) return false; } return true;
+  }
   /** Somebody is near and the houses stand now. */
   settle(p) {
     const w = this.w; if (!w?.groundAt || p.done) return p; p.done = true; const st = p.style;

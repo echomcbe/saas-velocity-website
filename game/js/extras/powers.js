@@ -51,7 +51,7 @@ export class Powers {
   async init() {
     if (this.g.quality?.name !== 'low' && this.g.scene) { const l = (this.lamp = new THREE.PointLight(0xffd48a, 0, 30, 1.15)); l.castShadow = false; l.position.set(0, -500, 0); this.g.scene.add(l); } // one lamp for the small sun: it is always there, because a new light makes every material build itself again
     const g = this.g; try { this.jobs = (await loadJSON('data/jobs.json')).creatures || {}; } catch (e) { /* classes alone are enough */ }
-    const w = g.world; if (w) { const old = w.updraft?.bind(w); w.updraft = (P) => Math.max(old?.(P) || 0, this.lift(P)); }
+    const w = g.world; if (w) { const old = w.updraft?.bind(w); w.updraft = (...P) => Math.max((old?.(...P) || 0) * (this.x.glide?.calm?.(...P) ?? 1), this.lift(...P)); }
     this.off.push(g.bus.on('cast', (e) => this.struck(e)));
   }
   pack() { return { dug: this.dug }; } unpack(s) { this.dug = s.dug || {}; }

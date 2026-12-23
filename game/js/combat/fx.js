@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { CLASSES, IDX, PAL, pal, tint } from './fx/palette.js';
 import { makeAtlases, T } from './fx/atlas.js';
-import { U, Ground, paceOf } from './fx/gpu.js';
+import { U, Ground, paceOf, footOf, tallOf } from './fx/gpu.js';
 import { Sprites } from './fx/sprites.js';
 import { Debris } from './fx/debris.js';
 import { Strands, Trails } from './fx/strands.js';
@@ -23,6 +23,7 @@ import { fly, shed } from './fx/flight.js';
 import { Ascend } from './fx/ascend.js';
 import { Surf } from './fx/surf.js';
 import { Tend } from './fx/tend.js';
+import { Drops } from './fx/drops.js';
 import { windup, tagIn, reaction, REACTIONS, SIMPLE, fishline, status } from './fx/moments.js';
 
 const UP = new THREE.Vector3(0, 1, 0), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), v4 = new THREE.Vector3(), q1 = new THREE.Quaternion();
@@ -41,7 +42,7 @@ export class FX {
     this.ground = new Ground(g); this.kits = extras(buildKits());
     this.decals = new Decals(this, R, Math.round(44 * k)); this.warn = new Telegraphs(this, R, 22); this.walls = new Walls(this, R, 34); this.domes = new Domes(this, R, 72); this.hoops = new Hoops(this, R, 150); this.strands = new Strands(this, R, Math.round(210 * k)); this.trails = new Trails(this, R, 22);
     this.sprites = new Sprites(this, R, parts); this.debris = new Debris(this, R, k); this.numbers = new Numbers(this, R); this.lights = new Lights(this, R, this.tier === 'low' ? 1 : this.tier === 'high' ? 4 : 3); this.screen = new Flash(R); this.night = new Dim(R); this.shades = new Shades(this, R, this.tier === 'low' ? 26 : 40); this.tone = {}; this.owns = {}; this.ghosts = new Ghosts(this, R, this.tier === 'low' ? 3 : 7); this.shaker = new Shake(g); this.wonders = new Wonders(this, R, this.tier === 'low'); this.tend = g.fxTex ? null : new Tend(this);
-    this.surf = new Surf(this, R); this.pools = [this.surf, this.decals, this.warn, this.walls, this.domes, this.hoops, this.strands, this.sprites, this.numbers, this.wonders, this.wonders.powers, this.shades].map((q) => q.pool).concat(this.warn.lines, Object.values(this.debris.pools));
+    this.surf = new Surf(this, R); this.drops = new Drops(this); this.pools = [this.surf, this.decals, this.warn, this.walls, this.domes, this.hoops, this.strands, this.sprites, this.numbers, this.wonders, this.wonders.powers, this.shades].map((q) => q.pool).concat(this.warn.lines, Object.values(this.debris.pools));
     const wrap = () => { const draw = g.draw; if (!draw || draw.fx) return; g.draw = () => { this.flush(); const s = this.shaker.apply(g.camera); try { draw(); } finally { if (s) this.shaker.undo(g.camera); } }; g.draw.fx = true; }; this.off = g.bus?.on('ready', () => setTimeout(() => { wrap(); this.numbers.letters(); }, 0)); if (g.ready) wrap();
   }
   dispose() { this.off?.(); this.tend?.dispose(); for (const o of [this.decals, this.warn, this.walls, this.domes, this.hoops, this.strands, this.trails, this.sprites.pool, this.debris, this.numbers, this.lights, this.screen, this.night, this.shades, this.ghosts, this.ground, this.surf, this.wonders]) o.dispose(); if (!this.g.fxTex) for (const t of Object.values(this.tex)) t.dispose(); this.root.removeFromParent(); this.jobs.length = this.drivers.length = 0; }
@@ -51,10 +52,16 @@ export class FX {
     if ((this.look -= dt) < 0) { this.look = 0.7; const W = this.g.world, p = this.g.player?.pos; if (p && W?.floorKind) this.paleTo = PALE[W.floorKind(p.x, p.z, p.y)] ?? 0; } this.pale += (this.paleTo - this.pale) * Math.min(1, dt * 3); U.uPaint.value.set(this.pale * this.day, 1 - (0.12 + 0.7 * this.pale) * this.day);
     for (let i = this.jobs.length - 1; i >= 0; i--) if (this.jobs[i].t <= this.time) { const j = this.jobs[i]; this.jobs[i] = this.jobs[this.jobs.length - 1]; this.jobs.pop(); if (!j.off) j.fn(); }
     for (let i = this.drivers.length - 1; i >= 0; i--) { const d = this.drivers[i]; if (d.off || this.time >= d.end) { this.drivers[i] = this.drivers[this.drivers.length - 1]; this.drivers.pop(); d.done?.(!!d.off); continue; } const age = this.time - d.t0; if (age >= 0 && d.fn(age / d.T, dt, age) === false) d.off = true; }
-    this.trails.update(dt); this.lights.update(); this.ghosts.update(); this.wonders.update(dt); this.tend?.update(dt); const real = this.g.dt || dt; this.screen.update(real); this.night.update(real); this.shaker.update(real);
+    this.sprites.face(this.frame() ? this.duel : null, this.g.camera); this.trails.update(dt); this.lights.update(); this.ghosts.update(); this.wonders.update(dt); this.tend?.update(dt); const real = this.g.dt || dt; this.screen.update(real); this.night.update(real); this.shaker.update(real);
     if (this.slow.length) { let m = 1; for (const q of this.slow) { q.t -= real; if (q.t > 0) m = Math.min(m, q.s); } this.slow = this.slow.filter((q) => q.t > 0); this.g.timeScale = this.slow.length ? m : this.baseScale; }
     this.flush();
   }
+  /** who fights right now and how big they are: stones and dust follow it, and nothing thick stands between them and the camera */
+  meet(a, b) { const big = (q) => (q?.pos ? Math.max(q.height || 1.8, 0.45 * (q.size || 0)) : 0), d = this.duel, H = Math.max(big(a), 0.8 * big(b)); if (H) this.duel = { a, b: b?.pos ? b : d?.a === a ? d.b : null, t: this.time, H: d && this.time - d.t < 1.5 ? Math.max(H, d.H) : H }; }
+  /** size of the bodies in metres, 0 when nobody fights */
+  frame() { const d = this.duel; return d && this.time - d.t < 4 ? d.H : 0; }
+  /** how high something of width w may stand at x, z: 1, or less when it would stand in front of a fighter */
+  clear(x, z, w) { const d = this.duel, C = this.g.camera?.position; if (!C || !this.frame()) return 1; for (let i = 0; i < 2; i++) { const q = i ? d.b : d.a; if (!q?.pos) continue; const cx = C.x - q.pos.x, cz = C.z - q.pos.z, L = Math.hypot(cx, cz) || 1, rx = x - q.pos.x, rz = z - q.pos.z, on = (rx * cx + rz * cz) / L; if (on > 0.2 && on < L && Math.abs(rx * cz - rz * cx) / L < (q.radius || 0.5) * 1.3 + w * 0.5 + 0.25) return 0.45; } return 1; }
   flush() { for (const p of this.pools) if (p.hi >= 0 || p.high) p.flush(this.time); this.wonders.bring.flush(this.time); }
 
   // ---------- small services
@@ -127,17 +134,17 @@ export class FX {
   /** the element lives around an actor until stop() or for `time` seconds. shield: a dome of the class. buff: rising rings. rage: a boss boils over. status: 'burn' 'soak' ... on the body */
   aura(actor, { cls = actor.cls || actor.data?.cls || 'light', strength = 1, feet = true, shield = false, buff = false, rage = false, status: name = null, time = 0 } = {}) {
     if (name) return status(this, actor, cls, name, time); if (shield) return this.shield(actor, cls, time);
-    const k = this.kit(cls, actor), s = this.scale(actor), c1 = new THREE.Vector3(), c2 = new THREE.Vector3(), foot = { ...k.hoop, alpha: 0.5 * Math.min(1, strength + (rage ? 0.4 : 0)), fadeIn: 0.35, fadeOut: 0.5, inner: 0.7, spin: (k.hoop.spin || 0) * 0.4 }, up = { ...k.hoop, alpha: 0.6, fade: 0.4 }, wind = { ...k.line2, alpha: 0.75 }, vel = new THREE.Vector3(); let em = 0, rg = 1, sw = 0.4, bf = 0.3; const rate = 13 * strength * (rage ? 2.2 : 1);
-    const d = this.drive(time || 1e9, (u, dt) => { if (actor.alive === false) return false; const p = actor.pos, h = actor.height || 1.8, r = actor.radius || 0.5; em += dt * rate * this.density; rg += dt; sw += dt; bf += dt; while (em > 1) { em--; this.sprites.spray(k.moteCol, p.x, p.y + 0.1, p.z, 1, 0.7 + s * 0.35, null, r * 1.35); if (Math.random() < 0.25 * strength + (rage ? 0.35 : 0)) this.sprites.spray(rage ? k.bits : k.wake, p.x, p.y + h * Math.random() * 0.8, p.z, 1, (rage ? 0.5 : 0.45) + 0.2 * s, null, r); }
+    const k = this.kit(cls, actor), s = this.scale(actor), c0 = new THREE.Vector3(), c1 = new THREE.Vector3(), c2 = new THREE.Vector3(), foot = { ...k.hoop, alpha: 0.5 * Math.min(1, strength + (rage ? 0.4 : 0)), fadeIn: 0.35, fadeOut: 0.5, inner: 0.7, spin: (k.hoop.spin || 0) * 0.4 }, up = { ...k.hoop, alpha: 0.6, fade: 0.4 }, wind = { ...k.line2, alpha: 0.75 }, vel = new THREE.Vector3(); let em = 0, rg = 1, sw = 0.4, bf = 0.3; const rate = 13 * strength * (rage ? 2.2 : 1);
+    const d = this.drive(time || 1e9, (u, dt) => { if (actor.alive === false) return false; const p = c0.set(actor.pos.x, footOf(actor), actor.pos.z), h = tallOf(actor), r = actor.radius || 0.5; em += dt * rate * this.density; rg += dt; sw += dt; bf += dt; while (em > 1) { em--; this.sprites.spray(k.moteCol, p.x, p.y + 0.1, p.z, 1, 0.7 + s * 0.35, null, r * 1.35); if (Math.random() < 0.25 * strength + (rage ? 0.35 : 0)) this.sprites.spray(rage ? k.bits : k.wake, p.x, p.y + h * Math.random() * 0.8, p.z, 1, (rage ? 0.5 : 0.45) + 0.2 * s, null, r); }
       if (feet && rg > 1.05) { rg = 0; this.decals.add(k.hoop.tile, p.x, p.y, p.z, r * 1.5, r * (rage ? 3 : 2.1), 1.5, foot); } if (sw > 1.1 / strength) { sw = Math.random() * 0.4; this.strands.helix(rage ? k.line : wind, c1.set(p.x, p.y + 0.1, p.z), c2.set(p.x, p.y + h * 1.05, p.z), r * 1.5, r * 0.9, 1.1, 0.95, 0, 0.8 + s * 0.2, 2.2); }
       if ((buff || rage) && bf > (rage ? 0.8 : 1.3)) { bf = 0; this.hoops.add(up, p.x, p.y + 0.1, p.z, UP, r * 2, r * 1.5, 0.75, 0, vel.set(0, h * 1.1 / 0.75, 0)); } }); return () => { d.off = true; };
   }
   /** a dome of the class with a ring at the feet and one above the head. Pops when it ends */
   shield(actor, cls, time = 0) {
-    const k = this.kit(cls), D = this.domes, H = this.hoops, h = actor.height || 1.8, R = Math.max(h * 0.68, (actor.radius || 0.5) * 1.75) + 0.15, T = time || 60, p = actor.pos, cy = () => actor.pos.y + h * 0.5, n = new THREE.Vector3(), i = D.add({ ...k.dome, alpha: 0.95 }, p.x, cy(), p.z, 0.1, R, T, { mode: 1, flat: Math.min(1.15, Math.max(0.85, h * 0.6 / R + 0.15)), floor: p.y }), g = D.pool.gen[i]; let on = true, hit = 0;
+    const k = this.kit(cls), D = this.domes, H = this.hoops, h = tallOf(actor), R = Math.max(h * 0.68, (actor.radius || 0.5) * 1.75) + 0.15, T = time || 60, p = actor.pos, cy = () => footOf(actor) + h * 0.5, n = new THREE.Vector3(), i = D.add({ ...k.dome, alpha: 0.95 }, p.x, cy(), p.z, 0.1, R, T, { mode: 1, flat: Math.min(1.15, Math.max(0.85, h * 0.6 / R + 0.15)), floor: footOf(actor) }), g = D.pool.gen[i]; let on = true, hit = 0;
     const flat = Math.min(1.15, Math.max(0.85, h * 0.6 / R + 0.15)), rs = [[-0.66, 0.84], [0.84, 0.62]].map(([v, w], j) => { const off = v * R * flat, q = H.add({ ...k.hoop, fade: 0.985, alpha: 0.9 }, p.x, cy() + off, p.z, UP, R * w, R * w, T, 0.1, null, j ? -1.4 : 1.2); return { q, g: H.pool.gen[q], j, off }; }); /* one ring at the feet, one above the head: the body and the face stay free */
     const end = () => { if (!on) return; on = false; d.off = true; D.finish(i, g); for (const r of rs) H.finish(r.q, r.g, 0.12); const y = cy(); this.sprites.spray(k.spark, actor.pos.x, y, actor.pos.z, 14, 0.9, null, R * 0.9); this.sprites.spray(k.bits, actor.pos.x, y, actor.pos.z, 7, 0.8, null, R * 0.9); this.debris.spray(k.chunk, actor.pos.x, y, actor.pos.z, 4, 0.7); this.hoops.add(k.hoop, actor.pos.x, y, actor.pos.z, null, R, R * 1.5, 0.3); };
-    const d = this.drive(T, (u, dt, age) => { if (actor.alive === false) return false; const q = actor.pos, y = cy(); D.move(i, g, q.x, y, q.z, q.y); for (const r of rs) H.move(r.q, r.g, q.x, y + r.off, q.z, n.set(Math.sin(age * 1.1 + r.j * 2.4) * 0.17, 1, Math.cos(age * 1.3 + r.j * 2.4) * 0.17).normalize()); if ((hit += dt) > 0.28) { hit = 0; this.sprites.spray(k.mote, q.x, y, q.z, 1, 1, null, R * 0.95); } }, () => end()); return end;
+    const d = this.drive(T, (u, dt, age) => { if (actor.alive === false) return false; const q = actor.pos, y = cy(); D.move(i, g, q.x, y, q.z, footOf(actor)); for (const r of rs) H.move(r.q, r.g, q.x, y + r.off, q.z, n.set(Math.sin(age * 1.1 + r.j * 2.4) * 0.17, 1, Math.cos(age * 1.3 + r.j * 2.4) * 0.17).normalize()); if ((hit += dt) > 0.28) { hit = 0; this.sprites.spray(k.mote, q.x, y, q.z, 1, 1, null, R * 0.95); } }, () => end()); return end;
   }
 
   /** kind: 'mark' (the class's own mark), 'pool' (a living patch of the element), 'crack', 'scorch', 'frost', 'splat', 'ring' (its emblem), 'trap', 'arena', 'safe'. returns stop(fade) */
@@ -181,6 +188,8 @@ export class FX {
   /** world place of the creature's power source this frame (mark `power` of its model), or null when it has none */
   /** everything that burns, flows and breaks when a legendary rises (fx/ascend.js) */
   ascend(o) { return new Ascend(this, o); }
+  /** a full drop lets go of a bone of this creature and hisses out on the ground: { from: 'spine*' | names | [bone, x, y, z], n, size in metres, color, tip }. See fx/drops.js */
+  drip(actor, o = {}) { const I = actor?.view?.info, id = I?.id || actor?.data?.id || ''; return I ? this.drops.drip(I, this.kitOf(id, id.split('_')[0]) || this.kit(o.cls || actor.cls || id.split('_')[0]), { size: Math.min(0.3, 0.022 * (actor.size || 2.5)), ...o }) : 0; }
   source(actor, out) { return this.wonders?.source(actor, out) || null; }
   /** the element is drawn in before a move and the power of the creature swells. o: cls, kind, time (until the strike leaves), lock (until the direction is fixed), power, finisher, tell (a foe: must be seen from far). returns stop() */
   windup(actor, o = {}) { return windup(this, actor, o); }
@@ -195,5 +204,5 @@ export class FX {
 
   /** complete show for a move. returns { hits:[seconds from now], end, pos, cancel(), trigger() }. extra options: range, radius, time, wind, power, onHit(pos,target), scale */
   cast(kind, cls, o = {}) { return this.paced(o.combat ? paceOf(this.scale(o.actor) * (o.scale || 1)) : 1, () => this.cast_(kind, cls, o)); }
-  cast_(kind, cls, o) { const f = KINDS[kind] || KINDS.burst, k = this.kit(cls, o.actor); if (o.actor && (o.finisher || kind === 'slam')) this.wonders.strike(o.actor, { time: o.finisher ? 1.4 : 0.95, big: o.finisher ? 1.6 : 1 }); if (o.finisher) { this.grand = this.time + 1.1; this.dim(cls, cls === 'dark' ? 0.66 : 0.3, 1); } const own = o.actor && OWN[o.actor.id + ':' + kind]; if (own) this.after(own.delay || 0, () => own(this, k, o)); return f(this, k, o); }
+  cast_(kind, cls, o) { if (o.actor) this.meet(o.actor, o.target); const f = KINDS[kind] || KINDS.burst, k = this.kit(cls, o.actor); if (o.actor && (o.finisher || kind === 'slam')) this.wonders.strike(o.actor, { time: o.finisher ? 1.4 : 0.95, big: o.finisher ? 1.6 : 1 }); if (o.finisher) { this.grand = this.time + 1.1; this.dim(cls, cls === 'dark' ? 0.66 : 0.3, 1); } const own = o.actor && OWN[o.actor.id + ':' + kind]; if (own) this.after(own.delay || 0, () => own(this, k, o)); return f(this, k, o); }
 }

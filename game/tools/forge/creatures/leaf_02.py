@@ -49,13 +49,14 @@ for x, l, r in ((-.080, .20, .030), (.0, .235, .034), (.080, .20, .030)): a, c =
 # ------------------------------------------------------------------ head: broad and round like a river stone, flat in front, big calm eyes
 h, c, e = K.h, K._c, K._e; K.nz = .27; K.nos = []
 e('head', (0, .050, -.040), (.215, .205, .220), .06); e('head', (0, -.015, .100), (.185, .155, .125), .06); e('head', (.112, -.072, .095), (.084, .088, .095), .05); c('head', (.020, .118, .196), (.158, .050, .140), .032, .034, .050); e('head', (0, .020, .205), (.034, .070, .045), .04)
-e('head', (0, -.070, .205), (.106, .064, .085), .045); e('head', (0, -.036, .278), (.042, .030, .028), .018); e('head', (.027, -.042, .274), (.026, .024, .026), .012); b.cut('head', h(.024, -.044, .304), V(.010, .008, .013) * H, .008 * H, rot(0, 0, -24))
-e('jaw', (0, -.142, .165), (.096, .044, .098), .045); K.mouth(-.118, .13, .36, .0015, .13, 0., -.020); b.p[-5:] = []; del K.mz
-e('jaw', (0, -.139, .246), (.050, .013, .018), .014); e('head', (.036, -.100, .256), (.036, .013, .016), .016)   # lips
-for x, w, o_, z in ((0, .030, .0062, .262), (.032, .024, .0050, .256), (.060, .018, .0034, .240)): b.cut('jaw', h(x, -.118 + .020 * (x / .13) ** 2, z), V(w, o_, .028) * H, .005 * H, rot(0, x * 420, 0))
-b.cut('head', h(.098, .010, .266), V(.066, .047, .042) * H, .030 * H, rot(0, 26)); b.ell('head', h(.094, .008, .176), V(.068, .058, .050) * H, .012 * H)
-EY_ = [(-1.00, -.17), (-.66, -.04), (-.08, .0), (.50, -.05), (1.04, -.22), (.82, -.42), (.32, -.55), (-.26, -.55), (-.78, -.39)]
-K.decal((.096, .008, .230), (.42, -.02, .90), .059, EY_, -14, .015, dict(top='#e0568c', low='#ffc850', pupil='#0a2a30', lash='#123a3c', slit=.46, tall=.46, iris=(.0, -.21, .60), edge=.022, glow=.25))
+e('head', (0, -.074, .235), (.100, .066, .115), .05); e('head', (0, -.078, .325), (.072, .052, .060), .035); e('head', (0, -.050, .378), (.044, .031, .022), .014); e('head', (.026, -.056, .374), (.024, .022, .022), .010); b.cut('head', h(.025, -.058, .402), V(.0095, .0078, .014) * H, .006 * H, rot(0, 14, -24))
+e('jaw', (0, -.142, .175), (.090, .042, .105), .045); e('jaw', (0, -.136, .285), (.054, .026, .056), .024); MY0, MZ0, MZ1, PHT = -.106, .225, .370, -.066
+def mouthy(P):   # an animal's mouth: split under the nose, down over the edge of the lip, then level along the muzzle
+    a, z = np.abs(P[:, 0]) / H, (P[:, 2] - K.hc[2]) / H; return K.hc[1] + H * (MY0 - .013 * smooth(.0, .030, a) + .010 * smooth(MZ1 - .05, MZ0, z))
+K.my = lambda P: mouthy(P) - H * .026 * smooth(MZ1 - .05, MZ0 + .02, (P[:, 2] - K.hc[2]) / H)   # level, its ends fall a little
+b.cut('head', h(.108, .012, .262), V(.066, .052, .042) * H, .030 * H, rot(0, 26)); b.ell('head', h(.103, .010, .170), V(.068, .060, .050) * H, .012 * H)
+EY_ = [(-1.00, -.10), (-.68, .14), (-.10, .24), (.48, .17), (1.02, -.10), (.84, -.38), (.34, -.56), (-.24, -.58), (-.78, -.40)]
+K.decal((.105, .010, .224), (.52, -.02, .85), .060, EY_, -14, .015, dict(top='#e0568c', low='#ffc850', pupil='#0a2a30', lash='#123a3c', slit=.46, tall=.46, iris=(.0, -.17, .62), edge=.022, glow=.25))
 def evening_eye(x, y, shape, base=hero.eye_paint, **k):
     """The evening in his eye: a pink sky that runs into honey at the horizon, under a heavy lid."""
     c_, e_ = base(x, y, shape, **dict(k, spark=0., pupil=k['low'], slit=.01)); ins = smooth(.0, -.12, poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(x.shape)); ix, iy, ir = k['iris']; r = np.hypot((x - ix) / ir, (y - iy) / ir); an = np.arctan2(y - iy, x - ix); q = (y - iy) / ir
@@ -95,7 +96,7 @@ def flats(items, pal, bone, mir=False, thick=.0022, one=False):
 def blades(items, pal, bone):
     """Grass as fine as it is on a hill of eight metres: one narrow triangle each, seen from both sides."""
     vv, ff, tt, xx = [], [], [], []
-    for k, (o, d, n, l, w) in enumerate(items): d = unit(d); n = unit(n - d * np.dot(n, d)); q = np.cross(d, n); vv.append(np.array([o - q * w, o + q * w, o + d * l])); ff.append(np.array([[0, 1, 2], [2, 1, 0]]) + 3 * k); tt.append([.05, .05, 1.]); xx.append([0., 1., .5])
+    for k, (o, d, n, l, w) in enumerate(items): d = unit(d); n = unit(n - d * np.dot(n, d)); q = np.cross(d, n); P3 = np.array([o - q * w, o + q * w, o + d * l]); vv.append(np.vstack([P3, P3 - n * .0006])); ff.append(np.array([[0, 1, 2], [5, 4, 3]]) + 6 * k); tt.append([.05, .05, 1.] * 2); xx.append([0., 1., .5] * 2)   # each side has its own points, or their normals cancel out
     mesh(np.vstack(vv), np.vstack(ff), np.concatenate(tt), np.concatenate(xx), pal, bone, False)
 def flower(p, face, R_, bone, pal='petal'):
     n = unit(V(*face)); u = np.cross(V(.1, 1, .2), n); u = unit(u); w = np.cross(n, u); a0 = p[0] * 40; flats([(p, u * np.sin(a) + w * np.cos(a) + n * .35, n, R_, R_ * .42) for a in a0 + np.arange(5) * 1.2566], pal, bone)
@@ -176,7 +177,7 @@ BE = ((.0, .238, .46, .036), (.022, .236, .30, .013), (.036, .230, .40, .024), (
 BE += ((.012, .225, .36, .018), (.046, .19, .47, .020), (.083, .185, .25, .010), (.118, .10, .40, .018), (.030, .20, .27, .010), (.070, .12, .45, .022))
 for k, (x, z, L_, W) in enumerate(BE):
     L_, W = L_ * .92, W * .80
-    p, n = K.hit(h(x, -.12, z), V(x * 3, -1, .10), .3); w = rr.uniform(-.04, .04); Pb = [p - n * .02, p + V(x * .3 + w * .3, -L_ * .30, .034), p + V(x * .5 - w, -L_ * .64, .012 + w * .5), p + V(x * .35 + w, -L_, -.030)]; lock(Pb, V(x * 5, .1, 1), W, 'beard', 'head', x > 0, .50 if W > .02 else .8, 9, 6 if W > .02 else 4, ([0, .15, .4, .7, .9, 1], [.7, 1., .90 + .2 * np.sin(k * 2.), .52, .22, .06]))
+    p, n = K.hit(h(x * 1.2, -.12, .045 + (z - .05) * .42), V(x * 3, -1, .02), .4); w = rr.uniform(-.04, .04); Pb = [p - n * .02, p + V(x * .3 + w * .3, -L_ * .30, .034), p + V(x * .5 - w, -L_ * .64, .012 + w * .5), p + V(x * .35 + w, -L_, -.030)]; lock(Pb, V(x * 5, .1, 1), W, 'beard', 'head', x > 0, .50 if W > .02 else .8, 9, 6 if W > .02 else 4, ([0, .15, .4, .7, .9, 1], [.7, 1., .90 + .2 * np.sin(k * 2.), .52, .22, .06]))
     if W < .015: continue
     Cb = catmull(Pb, 20)
     for r in range(3): j_ = (13, 15, 17)[r]; o = Cb[j_]; a = k * 2.1 + r * 2.4; e_ = V(np.sin(a), 0, .5 * np.cos(a)); l = L_ * rr.uniform(.20, .32); tube([o, o + e_ * .012 + V(0, -l * .35, 0), o + e_ * rr.uniform(.018, .036) + V(0, -l * .72, .006), o + e_ * rr.uniform(.004, .030) + V(0, -l, 0)], [W * .24, W * .17, .0035, .0012], 'beard', 'head', 6, 3, x > 0, .72, 1.)
@@ -193,8 +194,11 @@ its = []
 for i in range(130): a = i / 130 * 2 * pi; o = unit(ringp(a) - RC); q = i * 2.4; n = o * np.cos(q) + RA * np.sin(q); T = np.cross(RA, o) * (1 if i % 2 else 1); its.append((ringp(a) + n * .028, T * .8 + n * .75, n, rr.uniform(.040, .062), rr.uniform(.013, .019)))
 flats(its, 'crown', 'head')
 for a in (.80, 1.45, 2.4, 3.2, 4.0, 4.8, 5.45): o = unit(ringp(a) - RC); frond(ringp(a) + RA * .03, o * .6 + RA * .8, o * -.3 + RA, .15, .046, 'head', False, -.35, 6)
-for a, s_, tw in ((.50, .076, .2), (.02, .058, -.3), (5.72, .070, .3), (5.18, .054, -.4)): o = unit(ringp(a) - RC); fc = o * .8 + RA * .55; orchid(ringp(a) + unit(fc) * .045, fc, s_, 'head', False, tw)
-for i in range(16): a = i / 16 * 2 * pi + .2; o = unit(ringp(a) - RC); fc = o * rr.uniform(.3, 1.) + RA * rr.uniform(.3, 1.); flower(ringp(a) + unit(fc) * .040, fc, rr.uniform(.024, .036), 'head')
+for a, s_, tw in ((1.55, .070, .2), (2.35, .058, -.3), (4.05, .070, .3), (4.75, .054, -.4)): o = unit(ringp(a) - RC); fc = o * .8 + RA * .55; orchid(ringp(a) + unit(fc) * .045, fc, s_, 'head', False, tw)
+for i in range(16):
+    a = i / 16 * 2 * pi + .2; o = unit(ringp(a) - RC)
+    if np.cos(a) > .35: continue   # the brow stays free, it is not a crown
+    fc = o * rr.uniform(.3, 1.) + RA * rr.uniform(.3, 1.); flower(ringp(a) + unit(fc) * .040, fc, rr.uniform(.024, .036), 'head')
 # ------------------------------------------------------------------ the landscape
 its = []
 for i in range(1150):
@@ -284,28 +288,27 @@ def base(A, N, q, P):
     g = noise3(P, 64., 3); big = noise3(P, 7., 2); v = hgt(P) + .42 * (g - .5) + .30 * (big - .5) + .10 * N[:, 1]; c_ = mossc(P, N, v); j = tp + V(0, .02, 0) - SUN * V(1, 0, 1) * .05; d = P - j; along_ = -(d @ unit(SUN * V(1, 0, 1))) / KO; across = np.abs(d @ unit(np.cross(SUN * V(1, 0, 1), V(0, 1, 0)))) / KO; sh = smooth(-.02, .05, along_) * smooth(.75, .55, along_) * smooth(1.15, .75, across / np.interp(along_, [0, .22, .30, .5, .7], [.05, .05, .15, .19, .08])) * smooth(1.5, 1.7, P[:, 1])
     return np.ones(len(P)), mix(c_, X('#0c5c50'), sh * .7), 0.
 def dots(A, N, q, P): Q = P / .030; k = np.floor(Q); f = Q - k - .5; r_ = np.sin(k @ V(12.9898, 78.233, 37.719)) * 43758.5453 % 1; o = np.stack([np.sin(k @ V(a, b_, c_)) * .22 for a, b_, c_ in ((3.1, 7.7, 1.3), (9.2, 1.1, 5.7), (4.4, 2.9, 8.3))], 1); return smooth(.17, .11, np.linalg.norm(f - o, axis=1)) * (r_ > .86) * smooth(1.5, 1.62, P[:, 1]) * (np.linalg.norm(P - K.hc, axis=1) > .5), np.where((r_ > .93)[:, None], X('#ffd0e0'), X('#fff2b0')), .1
-def mask(A, N, q, P): a = hq(q); d = np.linalg.norm((a - V(0, -.030, .150)) / V(.190, .165, .200), axis=1) + .05 * (noise3(P, 30., 2) - .5); g = noise3(P * V(1, .35, 1), 60., 3); return smooth(1.08, .94, d) * smooth(-.02, .05, q[:, 2]), mix(mix(X('#fff0cc'), X('#e4cf94'), smooth(.45, 1.02, d)), X('#c9a878'), .35 * smooth(.45, .75, g)), .03
-def blush(A, N, q, P): return smooth(.075, .02, np.linalg.norm((hq(q) - V(.118, -.095, .19)), axis=1)) * .30, '#f0889a', 0.
-ST = catmull([V(.046, .052, .250), V(.084, .022, .230), V(.134, -.030, .195), V(.172, -.100, .130), V(.180, -.175, .060)], 120)
-def stripe(A, N, q, P): d, i = K._st.query(hq(q), workers=-1); t = i / 119.; w = np.interp(t, [0, .20, .42, .70, 1], [.008, .038, .050, .038, .006]); return smooth(1.10, .90, d / w), ramp(['#0a3f46', '#0f6a60', '#1f9068'], np.clip(t + .3 * (noise3(P, 40., 2) - .5), 0, 1)), 0.
+def mask(A, N, q, P): a = hq(q); d = np.linalg.norm((a - V(0, -.030, .150)) / V(.190, .165, .290), axis=1) + .05 * (noise3(P, 30., 2) - .5); g = noise3(P * V(1, .35, 1), 60., 3); return smooth(1.08, .94, d) * smooth(-.02, .05, q[:, 2]), mix(mix(X('#fff0cc'), X('#e4cf94'), smooth(.45, 1.02, d)), X('#c9a878'), .35 * smooth(.45, .75, g)), .03
+ST = catmull([V(.064, -.012, .235), V(.106, -.002, .225), V(.150, -.040, .190), V(.180, -.105, .130), V(.184, -.180, .060)], 120)
+def stripe(A, N, q, P): d, i = K._st.query(hq(q), workers=-1); t = i / 119.; w = np.interp(t, [0, .20, .42, .70, 1], [.008, .040, .054, .042, .008]); return smooth(1.10, .90, d / w), ramp(['#0a3f46', '#0f6a60', '#1f9068'], np.clip(t + .3 * (noise3(P, 40., 2) - .5), 0, 1)), 0.
 K._st = cKDTree(np.array([(K.hit(h(*(s_ * .3)), unit(s_ * .7), .5)[0] - K.hc) / H for s_ in ST]))
 def lidm(A, N, q, P):
     e_ = K.dec[0]; r = (A - e_['o']) / e_['z']; x, y = r @ e_['u'], r @ e_['v']; near = np.linalg.norm(r, axis=1) < 2.2; d = np.full(len(A), 9.); sh = catmull(np.c_[np.vstack([e_['shape'], e_['shape'][:1]]), np.zeros(len(e_['shape']) + 1)], 90)[:-1, :2]
     if near.any(): d[near] = poly(x[near], y[near], sh)
-    up = smooth(-.24, .02, y) * smooth(1.35, .85, np.abs(x)); w = .020 + .032 * up; m = np.maximum(smooth(.03, -.03, d - w), smooth(.16, -.06, d - .52) * up * .95); return m, mix(mix(X('#2f9a72'), X('#14625a'), smooth(.42, .10, d)), X('#0c3236'), smooth(.03, -.03, d - w) * smooth(-.09, -.02, d)), 0.
-def lipline(A, N, q, P):   # the gap is dark and warm, thin at the corners; under it a softer, rosy lip
-    a = np.abs(q[:, 0]); y = (P[:, 1] - K.my(P)) / H; on = smooth(.096, .080, a) * (q[:, 2] > .13); gap = smooth(1.3, .6, np.abs(y) / np.interp(a, [0, .04, .070, .094], [.0066, .0056, .0036, .0014])) * on; lip = smooth(-.026, -.012, y) * smooth(-.003, -.008, y) * smooth(.080, .045, a) * (q[:, 2] > .13); m = np.maximum(gap, lip * .5); return m, mix(X('#d08a78'), X('#3a1c22'), smooth(.1, .6, gap)), 0.
-def nose(A, N, q, P): d = np.linalg.norm((hq(q) - V(0, -.034, .285)) / V(.056, .038, .046), axis=1); return smooth(1.06, .94, d), mix(X('#0a3038'), X('#2a6a66'), smooth(.2, .9, N[:, 1])), 0.
-def nostril(A, N, q, P): return smooth(1.15, .8, np.linalg.norm((hq(q) - V(.024, -.044, .304)) / V(.013, .011, .020), axis=1)), '#04181c', 0.
+    up = smooth(-.24, .02, y) * smooth(1.35, .85, np.abs(x)); w = .018 + .020 * up; rim = smooth(.03, -.03, d - w); fold = smooth(.050, .008, np.abs(d - .24)) * up * .55; return np.maximum(rim, fold), mix(X('#24483e'), X('#0c3236'), rim), 0.   # the rim of the eye and one fold of skin over it
+def lipline(A, N, q, P):   # one dark line with the split under the nose, no lips
+    a, z = np.abs(q[:, 0]), q[:, 2]; y = (P[:, 1] - K.my(P)) / H; gap = smooth(1.3, .6, np.abs(y) / np.interp(z, [MZ0, MZ0 + .06, MZ1], [.0014, .0032, .0042])) * smooth(MZ0, MZ0 + .04, z) * (a < .13); ph = smooth(.0040, .0015, a) * (z > MZ1 - .06) * smooth(-.003, .003, y) * smooth(PHT + .006, PHT, q[:, 1]); return np.maximum(gap, ph) * .92, '#1d2a2a', 0.
+def nose(A, N, q, P): d = np.linalg.norm((hq(q) - V(0, -.050, .384)) / V(.054, .037, .044), axis=1); return smooth(1.06, .94, d), mix(X('#0a3038'), X('#2a6a66'), smooth(.2, .9, N[:, 1])), 0.
+def nostril(A, N, q, P): return smooth(1.15, .8, np.linalg.norm((hq(q) - V(.025, -.058, .402)) / V(.012, .010, .020), axis=1)), '#04181c', 0.
 hand = lambda A: np.maximum(smooth(.30, .22, np.linalg.norm(A - at_h, axis=1)) * (A[:, 2] > .55), smooth(.17, .11, A[:, 1]) * (A[:, 2] > -.2) * (A[:, 0] > .4) * smooth(.24, .20, np.linalg.norm((A - at_f) * V(1, .5, 1), axis=1))); at_h, at_f = W_ + V(0, -.10, .08), F_ + V(.06, -.05, .12)
 def rootm(A, N, q, P): g = noise3(P * V(1, 1, .22), 62., 3); return hand(A), ramp(['#1d1a2c', '#3a2c40', '#6a4a52', '#a87c62'], np.clip(.42 + 1.2 * (g - .5) + .22 * N[:, 1], 0, 1)), 0.
 def sapm(A, N, q, P): v1 = np.abs(noise3(P * V(1, 1, .25) + 3, 15., 2) - .5); v2 = np.abs(noise3(P * V(1, 1, .30) + 9, 30., 2) - .5); ln = np.clip(smooth(.019, .005, v1) + .5 * smooth(.020, .006, v2), 0, 1); so = smooth(.10, .0, v1); return np.maximum(ln, so * .45) * hand(A) * (A[:, 2] > .4), mix(X('#c87a34'), X('#ffc65a'), ln), .10 + 1.05 * ln
-K.coat('#2f8f45', '#2f8f45', '#2f8f45', 'bare', .05, .8, tone=.10, gap=.3, nose=None, mouthc='#5a2a30', marks=[base, dots, rootm, sapm, mask, blush, stripe, lidm, lipline, nose, nostril])
+K.coat('#2f8f45', '#2f8f45', '#2f8f45', 'bare', .05, .8, tone=.10, gap=.3, nose=None, mouthc='#5a2a30', marks=[base, dots, rootm, sapm, mask, stripe, lidm, lipline, nose, nostril])
 skin0, pal0 = K._skin, K._pal
 def furface(P):   # short soft fur, combed away from the nose
     q = (P - K.hc) / H; a = np.arctan2(q[:, 1] + .034, np.abs(q[:, 0]) + 1e-4); r = np.hypot(q[:, 0], q[:, 1] + .034); s1 = noise3(np.c_[a * 26, r * 26, q[:, 2] * 8], 1., 2); s2 = noise3(np.c_[a * 58, r * 44, q[:, 2] * 8 + 5], 1., 2); return (.6 * s1 + .4 * s2 - .5) * smooth(.050, .085, r) * (P[:, 2] > K.hc[2] - .02)
 def skin(P, N):
-    c_, hm, ro, em = skin0(P, N); fc = smooth(.24, .20, np.linalg.norm((P - K.hc - V(0, -.03, .16) * H), axis=1)); m = 1 - np.maximum(fc, hand(np.c_[np.abs(P[:, 0]), P[:, 1:]])); fu = furface(P) * fc; c_ = np.clip(c_ * (1 + 1.05 * fu)[:, None], 0, 1); return c_, hm + .0075 * fu + (.011 * (noise3(P, 110., 3) - .5) * m + .006 * (noise3(P * V(1, 1, .22), 62., 3) - .5) * hand(np.c_[np.abs(P[:, 0]), P[:, 1:]])), ro * 0 + lerp(.78, .88, m), em
+    c_, hm, ro, em = skin0(P, N); fc = smooth(.24, .20, np.linalg.norm((P - K.hc - V(0, -.03, .20) * H) * V(1, 1, .80), axis=1)); m = 1 - np.maximum(fc, hand(np.c_[np.abs(P[:, 0]), P[:, 1:]])); fu = furface(P) * fc; c_ = np.clip(c_ * (1 + 1.05 * fu)[:, None], 0, 1); return c_, hm + .0075 * fu + (.011 * (noise3(P, 110., 3) - .5) * m + .006 * (noise3(P * V(1, 1, .22), 62., 3) - .5) * hand(np.c_[np.abs(P[:, 0]), P[:, 1:]])), ro * 0 + lerp(.78, .88, m), em
 def water_(u, v):
     """Clear spring water: deep and green in the middle, pale over the stones, a morning sky and soft rings on it. u across, v up, 0..1."""
     Q = np.c_[u, v, 0 * u]; r = np.hypot(u - .5, v - .5) * 2; n = noise3(Q * 5. + 2, 1., 3); c_ = ramp(['#0a4a5c', '#0f7f86', '#2ab8a4', '#8fecc4', '#d8fbd8'], np.clip(r ** 2.2 * .92 + .42 * (n - .5) + .10, 0, 1)); bed = smooth(.030, .0, np.abs(noise3(Q * 11., 1., 2) - .5)) * smooth(.45, .95, r); c_ = mix(c_, X('#e8ffd8'), bed * .35)

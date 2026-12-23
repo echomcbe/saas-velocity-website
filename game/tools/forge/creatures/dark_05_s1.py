@@ -29,7 +29,7 @@ B('root', None, [0, 0, 0]); B('body1', 'root', V(0, YC, 0)); B('body0', 'body1',
 if T1: b.ell('body1', [0, YC, -.02], [.265, .262, .262], .08); b.ell('head', [0, YC + .02, .08], [.225, .215, .205], .10); b.ell('jaw', [0, YC - .105, .125], [.165, .095, .130], .08); b.cap('body2', [0, YC, -.18], [0, YC + .01, -.33], .130, .050, .09)
 else: b.ell('body1', [0, YC + .02, -.06], [.225, .240, .260], .09); b.ell('head', [0, YC + .055, .120], [.225, .190, .210], .10); b.ell('jaw', [0, YC - .135, .160], [.225, .105, .215], .07); b.cap('body2', [0, YC + .02, -.22], [0, YC + .04, -.48], .150, .050, .09); b.cap('jaw', [0, YC - .115, .30], [.10, YC - .110, .28], .060, .055, .05)
 RAD = A_(.30, .34); LIPY = A_(-.115, -.070)      # the mouth line, in metres from the middle
-lipy = lambda x: LIPY + (A_(.10, .05) * np.clip(np.abs(x) / .17, 0, 1.4) ** 2 if T1 else -.028 * np.sin(np.clip(np.abs(x) / .20, 0, 1.2) * np.pi) + .11 * np.clip(np.abs(x) / .21, 0, 1.3) ** 3)
+lipy = lambda x: LIPY + (-.012 * np.clip(np.abs(x) / .17, 0, 1.4) ** 2 if T1 else -.028 * np.sin(np.clip(np.abs(x) / .20, 0, 1.2) * np.pi) + .11 * np.clip(np.abs(x) / .21, 0, 1.3) ** 3)
 for i in range(A_(4, 6)):
     dx = A_(.024, .034); x0, x1 = i * dx, (i + 1) * dx; o = A_(.0045, .017) * (1 - (i / 6.5) ** 2); b.cut('jaw', V((x0 + x1) / 2, YC + (lipy(x0) + lipy(x1)) / 2, .33), V(dx * .62, o, A_(.10, .17)), .006, rot(0, 0, np.degrees(np.arctan2(lipy(x1) - lipy(x0), dx))))
 K.my = lambda P: YC + lipy(P[:, 0])
@@ -91,8 +91,8 @@ def skin(P, N):
     if not T1: po = smooth(.62, .74, noise3(P, 34., 2)) * smooth(YC + .02, YC - .06, P[:, 1]); hm = hm - .003 * po; cc = cc * (1 - .30 * po)[:, None]
     return cc, hm, ro, em
 def m_in(A9, N, q, P): dy = P[:, 1] - YC - lipy(P[:, 0]); w = np.abs(P[:, 0]); o = A_(.0045, .017) * np.clip(1 - (w / A_(.156, .22)) ** 2, 0, 1); return smooth(o + .007, o + .001, np.abs(dy)) * smooth(A_(.110, .215), A_(.095, .195), w) * smooth(.10, .16, P[:, 2]), '#141c5a', .35
-belly = lambda A9, N, q, P: (smooth(.1, -.75, N[:, 1]) * .55, '#3a2a92', 0.); cheek = lambda A9, N, q, P: (np.exp(-((np.abs(P[:, 0]) - A_(.175, .19)) ** 2 + (P[:, 1] - YC + A_(.055, .0)) ** 2) / .0022) * smooth(0, .1, P[:, 2]) * A_(.45, .0), '#7a5ae0', .06)
-K.coat('#080b2a', '#12103f', '#2c1f86', 'slick', .05, relief=.5, tone=.12, bellyw=.5, mouthc='#141c5a', rough=.46, marks=[belly, cheek, m_in]); K._skin = skin
+belly = lambda A9, N, q, P: (smooth(.1, -.75, N[:, 1]) * .55, '#3a2a92', 0.);
+K.coat('#080b2a', '#12103f', '#2c1f86', 'slick', .05, relief=.5, tone=.12, bellyw=.5, mouthc='#141c5a', rough=.46, marks=[belly, m_in]); K._skin = skin
 dk.ready(); K.lift = A_(.16, .14); extras(parts)
 if T1: K.pose = dict(body1=[-.10, .04, .20], head=[-.04, .06, 0], body2=[0, .16, 0], body3=[0, .20, 0], cfin=[0, .25, .06], pfaR=[0, .20, .25], pfaL=[0, .25, -.45], lure0=[.0, .20, 0], lure1=[.05, .22, 0], lure2=[.05, .20, 0])
 else: K.pose = dict(body1=[-.08, .02, -.07], head=[-.02, .10, 0], body2=[.03, -.12, 0], body3=[.04, -.20, 0], cfin=[.03, -.22, 0], pfaR=[0, .25, .20], pfaL=[0, .15, -.30], dfin=[0, .05, .10], lure0=[0, .05, .05])

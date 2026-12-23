@@ -12,7 +12,7 @@ function voxels(B, o) {
 }
 function occlude(b, X, amount, floorY) {
   const { G, nx, ny, nz, x0, y0, z0, c, k } = X, lead = b.kind === 'leaf'; for (let i = 0; i < b.n; i++) {
-    const L = b.T[i * 4]; if (lead && L < 24) continue; const a = b.N[i * 4] / 127, d = b.N[i * 4 + 1] / 127, e = b.N[i * 4 + 2] / 127, px = b.P[i * 3] + a * c * .8, py = b.P[i * 3 + 1] + d * c * .8, pz = b.P[i * 3 + 2] + e * c * .8; let s = 0, w = 0;
+    const L = b.T[i * 4]; if (lead && (L < 24 || L > 27)) continue; /* sheets on the ground: their alpha is how much of them is there, not shade */ const a = b.N[i * 4] / 127, d = b.N[i * 4 + 1] / 127, e = b.N[i * 4 + 2] / 127, px = b.P[i * 3] + a * c * .8, py = b.P[i * 3 + 1] + d * c * .8, pz = b.P[i * 3 + 2] + e * c * .8; let s = 0, w = 0;
     for (const D of DIRS) { const m = D[0] * a + D[1] * d + D[2] * e; if (m < .12) continue; w += m; for (const t of STEPS) { const y = py + D[1] * t * c, gx = floor((px + D[0] * t * c - x0) * k), gy = floor((y - y0) * k), gz = floor((pz + D[2] * t * c - z0) * k); if (floorY !== null && y < floorY - .2) { s += m * (1 - t / 8) * .4; break; } if (gx < 0 || gy < 0 || gz < 0 || gx >= nx || gy >= ny || gz >= nz) break; const g = G[gx + nx * (gy + ny * gz)]; if (g) { s += m * (1 - t / 8) * g / 255; break; } } }
     const o = 1 - amount * s / (w || 1); b.C[i * 4 + 3] = b.C[i * 4 + 3] * max(.3, o * o * .3 + o * .7);
   }
@@ -39,5 +39,19 @@ export function finish(B, o = {}) {
   const X = o.ao === 0 ? null : voxels(B, o), chunks = []; let doors = null; for (const b of B.buckets.values()) { if (!b.ni) continue; if (X && b.kind !== 'glow' && b.kind !== 'water') occlude(b, X, o.ao ?? .95, o.floorY === undefined ? 0 : o.floorY); let L = null; if (B.lamps.length && b.kind !== 'glow') { L = new Uint8Array(b.n * 4); shine(b, B.lamps, L); } if (b.door) { doors = cut(b, L, 0)[0]; continue; } chunks.push(...cut(b, L, o.chunk ?? 64)); }
   const movers = B.movers.map(({ buckets, ...m }) => { const parts = []; for (const b of buckets.values()) { let L = null; if (B.lamps.length && b.kind !== 'glow') { L = new Uint8Array(b.n * 4); const P0 = b.P; b.P = b.P.slice(); for (let i = 0; i < b.n; i++) { b.P[i * 3] += m.pos[0]; b.P[i * 3 + 1] += m.pos[1]; b.P[i * 3 + 2] += m.pos[2]; } shine(b, B.lamps, L); b.P = P0; } parts.push(...cut(b, L, 0)); } return { ...m, parts }; });
   return { chunks, movers, colliders: B.colliders, floors: B.floors, lamps: B.lamps, spots: B.spots, name: B.name, tris: B.tris, doors, leaves: B.leaves, rooms: B.rooms };
+}
+/** Low quality only. Orders the triangles of each piece: sheets on the ground first, then whole things from large to small. c.big = [sheets, up to size 0, SIZES[1], SIZES[2] ...] says how far to draw, so that view.js can leave out what is too small to see from where you stand. */
+export const SIZES = [0, .2, .3, .42, .6, .8, 1.1, 1.5, 2, 2.8, 4, 6];
+export function thrift(chunks) {
+  for (const c of chunks) {
+    if (c.kind !== 'solid' && c.kind !== 'leaf') continue; const { P, I, n } = c, up = new Int32Array(n), root = (a) => { while (up[a] !== a) a = up[a] = up[up[a]]; return a; }; for (let i = 0; i < n; i++) up[i] = i;
+    let cap = 16; while (cap < n * 2) cap *= 2; const H = new Int32Array(cap).fill(-1), q = new Int32Array(n * 3); for (let i = 0; i < n * 3; i++) q[i] = Math.round(P[i] * 50); // points in the same place belong together
+    for (let i = 0; i < n; i++) { const x = q[i * 3], y = q[i * 3 + 1], z = q[i * 3 + 2]; let h = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) & (cap - 1); for (;;) { const j = H[h]; if (j < 0) { H[h] = i; break; } if (q[j * 3] === x && q[j * 3 + 1] === y && q[j * 3 + 2] === z) { up[root(i)] = root(j); break; } h = (h + 1) & (cap - 1); } }
+    for (let t = 0; t < I.length; t += 3) { const a = root(I[t]); up[root(I[t + 1])] = a; up[root(I[t + 2])] = a; }
+    const lo = new Float32Array(n * 3).fill(1e9), hi = new Float32Array(n * 3).fill(-1e9), rank = new Int8Array(n).fill(-1); for (let i = 0; i < n; i++) { const a = root(i) * 3; for (let k = 0; k < 3; k++) { const v = P[i * 3 + k]; if (v < lo[a + k]) lo[a + k] = v; if (v > hi[a + k]) hi[a + k] = v; } }
+    const S = SIZES.length, of = (a) => { if (rank[a] >= 0) return rank[a]; const d = [0, 1, 2].map((k) => hi[a * 3 + k] - lo[a * 3 + k]), flat = d[1] < .2 && lo[a * 3 + 1] < .45 && max(d[0], d[2]) > 1.5; d.sort((x, y) => y - x); const s = d[0] * .35 + d[1] * .65; let k = S - 1; while (k > 0 && s < SIZES[k]) k--; return (rank[a] = flat ? S : k); }; // a thing counts by its two longer sides: a rope is small, a door is not
+    const cnt = new Int32Array(S + 1), R = new Int8Array(I.length / 3); for (let t = 0; t < R.length; t++) cnt[(R[t] = of(root(I[t * 3])))] += 3; const at = new Int32Array(S + 1); let sum = 0; for (let k = S; k >= 0; k--) { at[k] = sum; sum += cnt[k]; }
+    const big = [cnt[S]]; for (let k = 0; k < S; k++) big.push(at[k] + cnt[k]); const J = new I.constructor(I.length); for (let t = 0; t < R.length; t++) { const j = at[R[t]]; at[R[t]] += 3; J[j] = I[t * 3]; J[j + 1] = I[t * 3 + 1]; J[j + 2] = I[t * 3 + 2]; } c.I = J; c.big = big;
+  }
 }
 export function transfers(r) { const t = []; const add = (c) => { for (const k of ['P', 'N', 'C', 'U', 'T', 'L', 'I']) if (c[k]) t.push(c[k].buffer); }; r.chunks.forEach(add); r.movers.forEach((m) => m.parts.forEach(add)); if (r.doors) add(r.doors); return t; }

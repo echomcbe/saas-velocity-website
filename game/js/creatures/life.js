@@ -116,12 +116,13 @@ export class Mind {
     const c = this.c, w = c.nature; c.stop(); c.calm(); if (c.medium === 'air') c.fly(2.2 + c.size * 0.4); c.lookAt(p); c.turnTo(p.pos); yield 0.5; this.g.audio?.play?.('warn_' + c.cls, { pos: c.pos }); this.g.audio?.play?.('growl', { pos: c.pos, rate: clamp(2.4 / c.size, 0.6, 1.6) }); const s = c.play('roar'); this.g.fx?.shockwave?.(c.pos, { cls: c.cls, radius: c.size * 1.4, soft: true }); yield s * 0.9; c.turnTo(p.pos); c.play(w.P.legs === 2 || w.P.sea ? 'guard' : 'slam'); yield 1; c.play('guard', { loop: true }); yield 1.6; c.calm(); c.turnTo(p.pos); yield 1.2; c.lookAt(null);
   }
   /** After dark the bold ones follow you: low and quiet, on your blind side, still when you turn round. A warning call always comes before the first strike, and firelight or your turning on them can change their mind. */
-  *prowl(p) {
-    const c = this.c, sys = c.sys, g = this.g; c.calm(); c.lookAt(p); if (c.medium === 'air') c.fly(2.4 + c.size * 0.4); let held = 0;
-    for (let i = 0; i < 22; i++) {
-      const d = flat(c.pos, p.pos); if (d > 58 || p.alive === false || sys.villageAt(p.pos)) { c.stop(); c.lookAt(null); return; } const an = Math.atan2(c.pos.x - p.pos.x, c.pos.z - p.pos.z), look = p.camYaw ?? p.yaw ?? 0, faced = Math.abs(angDiff(look, an)) < 0.5 && d < 26;
+  *prowl(p, far = false) {
+    const c = this.c, sys = c.sys, g = this.g; c.calm(); c.lookAt(p); if (c.medium === 'air') c.fly(2.4 + c.size * 0.4); let held = 0, told = false; if (far) g.audio?.play?.('call_' + c.cls, { pos: c.pos, gain: 0.7, rate: 0.85 }); // a voice in the dark: something has noticed you
+    for (let i = 0; i < (far ? 80 : 22); i++) {
+      const d = flat(c.pos, p.pos); if (d > (far ? 130 : 58) || p.alive === false || sys.villageAt(p.pos)) { c.stop(); c.lookAt(null); return; } const an = Math.atan2(c.pos.x - p.pos.x, c.pos.z - p.pos.z), look = p.camYaw ?? p.yaw ?? 0, faced = Math.abs(angDiff(look, an)) < 0.5 && d < 26;
+      if (!told && d < 32 + c.size) { told = true; g.audio?.play?.('growl', { pos: c.pos, rate: clamp(2.4 / c.size, 0.6, 1.6), gain: 0.8 }); g.bus.emit('creature:warn', { creature: c, step: 1 }); } // a growl from where it is, and the mark that points there: time to turn round
       if (faced && held < 4) { held++; c.stop(); c.turnTo(p.pos); c.play('guard', { loop: true }); yield rand(0.8, 1.4); c.calm(); if (held === 3 && this.n.temper !== 'fierce' && R() < 0.4) { c.play('sad'); yield* this.aside(p); return; } continue; }
-      if (d < 8 + c.size * 0.8) break; const to = an + clamp(angDiff(an, look + Math.PI + 0.6 * c.bias), -0.55, 0.55), r = Math.max(6 + c.size * 0.7, d * 0.7); c.moveTo(a.set(p.pos.x + Math.sin(to) * r, p.pos.y, p.pos.z + Math.cos(to) * r), Math.max(1.5, c.cruise * 1.2)); yield 0.7;
+      if (d < 8 + c.size * 0.8) break; const to = an + clamp(angDiff(an, look + Math.PI + 0.6 * c.bias), -0.55, 0.55), r = Math.max(6 + c.size * 0.7, d * 0.7); c.moveTo(a.set(p.pos.x + Math.sin(to) * r, p.pos.y, p.pos.z + Math.cos(to) * r), far && d > 32 ? Math.max(3.5, c.top * 0.5) : Math.max(1.5, c.cruise * 1.2)); yield 0.7;
     }
     if (sys.night.light(p.pos) > 0.35 && !/fire|light|electric/.test(c.cls) && R() < 0.7) { c.stop(); c.turnTo(p.pos); yield c.play('roar'); yield* this.aside(p); return; } // the fire is too bright
     this.g.bus.emit('creature:warn', { creature: c, step: 2 }); yield* this.display(p); if (flat(c.pos, p.pos) > 24 + c.size || sys.villageAt(p.pos)) return; if (g.combat?.inFight) return; yield* this.attack(p);

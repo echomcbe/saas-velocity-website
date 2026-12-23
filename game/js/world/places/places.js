@@ -13,23 +13,24 @@ import { Solids } from './solids.js';
 import { Finds } from './finds.js';
 import { Puffs } from './puffs.js';
 import { build } from './build.js';
+import { BAKED } from './far/index.js';
 import { Indoor } from './indoor.js';
 import { ground as isleGround, isleTop } from './isles.js';
 import { ISLES } from '../layout.js';
 import { report } from '../../core/core.js';
 import { G as WG } from '../gfx.js';
 
-const TIER = { low: { k: .7, reach: [700, 110, 45], lights: 0, feed: 2, puffs: 8 }, medium: { k: 1, reach: [900, 170, 75], lights: 2, feed: 3, puffs: 20 }, high: { k: 1.25, reach: [1200, 260, 120], lights: 3, feed: 4, puffs: 32 } };
+const TIER = { low: { k: .7, reach: [700, 110, 25], lights: 0, feed: 2, puffs: 8 }, medium: { k: 1, reach: [900, 170, 75], lights: 2, feed: 3, puffs: 20 }, high: { k: 1.25, reach: [1200, 260, 120], lights: 3, feed: 4, puffs: 32 } };
 const clear = (d) => Math.min(4, Math.max(2.1, d)); // metres in front of the camera that are kept free
 export class Places {
-  constructor(game, world) { this.g = game; this.world = world; this.tier = TIER[game.quality?.name] || TIER.medium; this.on = new Map(); this.far = new Map(); this.jobs = new Map(); this.n = 0; this.t = 0; this.gates = {}; this.gateGoal = {}; this.all = PLACES.map((p) => ({ ...p })); this.root = new THREE.Group(); this.root.name = 'places'; this.lamps = []; this.night = 0; this.pick = 0; }
+  constructor(game, world) { this.g = game; this.world = world; this.tier = TIER[game.quality?.name] || TIER.medium; this.on = new Map(); this.far = new Map(); this.jobs = new Map(); this.n = 0; this.t = 0; this.gates = {}; this.gateGoal = {}; this.all = PLACES.map((p) => ({ ...p, far: p.far || (BAKED.has(p.id) ? 1 : 0) })); this.root = new THREE.Group(); this.root.name = 'places'; this.lamps = []; this.night = 0; this.pick = 0; }
   async init() {
     const g = this.g; g.scene.add(this.root); this.M = await makeMaterials(g.renderer, g.quality); this.U = this.M.U; this.U.uGate.value.fill(0); this.indoor = new Indoor(this); this.indoor.init(); this.puffs = new Puffs(this.M, this.tier.puffs); this.root.add(this.puffs.mesh);
     try { this.worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); this.worker.onmessage = (e) => { const { n, r, err } = e.data; const j = this.jobs.get(n); if (!j) return; this.jobs.delete(n); if (err) { report(err, 'place ' + (j.job.file || 'room ' + j.job.room?.place)); j.done(null); } else j.done(r); }; this.worker.onerror = (e) => { e.preventDefault?.(); this.alone(); }; } catch (e) { this.worker = null; }
     for (let i = 0; i < this.tier.lights; i++) { const l = new THREE.PointLight(0xffb060, 0, 18, 1.6); l.castShadow = false; this.root.add(l); this.lamps.push({ l, goal: null, k: 0 }); }
     for (const p of this.all) { if (p.y == null) p.y = this.world.heightAt(p.x, p.z); p.reach = (p.reach || p.r + 520) * this.tier.k; /* lod: how far small things of this place reach, 1 = as usual */ }
     this.hook(); if (this.world.addSolid) for (const q of isleGround) this.world.addSolid(q); this.finds = new Finds(this); await this.finds.init();
-    g.bus.on('gate:lit', (e) => { if (e?.cls) this.gateGoal[e.cls] = 1; }); for (const p of this.all) for (const q of p.dig || []) this.world.land?.setPatch?.(p.id + ':dig', { x: p.x + q[0], z: p.z + q[1], r: q[2], y: p.y - q[3], blend: q[4] });
+    g.bus.on('gate:lit', (e) => { if (e?.cls) this.gateGoal[e.cls] = 1; }); for (const p of this.all) for (const [i, q] of (p.dig || []).entries()) this.world.land?.setPatch?.(p.id + ':dig' + (i || ''), { x: p.x + q[0], z: p.z + q[1], r: q[2], y: p.y - q[3], blend: q[4] });
     for (const p of this.all) if (p.far) this.ask(p, true).then((r) => { if (r) { const v = new View(r, new THREE.Vector3(p.x, p.y, p.z), this.M, [1e5, 1e5, 1e5]); v.far = true; while (!v.feed(50)); v.root.traverse((o) => { o.castShadow = false; }); this.root.add(v.root); this.far.set(p.id, v); } });
   }
   /** The worker did not start: finish its work here. */

@@ -5,12 +5,13 @@
 //   new Wonders(fx).update(dt)                moods, drifting motes and traces of all living copies
 import * as THREE from 'three';
 import { SKYLIB, SKIES } from './wonder_sky.js';
-import { Pool, material, U } from './gpu.js';
+import { Pool, material, U, footOf } from './gpu.js';
 import { T } from './atlas.js';
 import { ownPal, pal, CLASSES } from './palette.js';
 import { Doubles } from './double.js';
 import { Bringers } from './bring.js';
 import { Powers } from './power.js';
+import { moveOf, prepare, moving, Slosh, carrier, slips } from './matter.js';
 
 const LIVE = new Set(), DUSK = { value: 0 }, SOFT = { mist: 1, smoke: 1, light: 1 };
 const MOOD = { calm: [0.30, 0.45, 1, 0], angry: [1.15, 1, 1.3, 0], hurt: [0.7, 0.7, 0.8, 0.75], sleep: [0.12, 0.3, 0.38, 0], faint: [0.05, 0, 0.12, 0] }; // speed, how deep the wave is, brightness, flicker
@@ -23,8 +24,8 @@ const FHEAD = /* glsl */`uniform vec4 uWM,uWZ,uWR; varying vec2 vWo;
 #define WK wK
 float wat(float y,float x){ return atan(y,x); }
 `;
-function dress(m, u, o) {
-  const old = m.onBeforeCompile, key = m.customProgramCacheKey?.() || '', win = o.sky && m.metalnessMap, id = 'W' + (win ? o.sky : '') + (o.ends ? (o.soft ? 's' : 'h') : '') + (o.flow ? 'f' : ''); if (o.ends) m.side = THREE.DoubleSide;
+function dress(m, u, o, move = '') {
+  const old = m.onBeforeCompile, key = m.customProgramCacheKey?.() || '', win = o.sky && m.metalnessMap, id = 'W' + (win ? o.sky : '') + (o.ends ? (o.soft ? 's' : 'h') : '') + (o.flow ? 'f' : '') + (move ? 'M' + move : ''); if (o.ends) m.side = THREE.DoubleSide;
   m.onBeforeCompile = function (s, R) {
     old?.call(m, s, R); Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 _wonder; varying vec2 vWo; uniform vec4 uWM,uWZ;').replace('#include <skinning_vertex>', `#include <skinning_vertex>\nvWo=_wonder;${o.flow ? ' if(_wonder.y>.002){ float wq=dot(transformed-uWZ.xyz,vec3(2.1,3.7,2.9))*uWZ.w; float wk=_wonder.y*_wonder.y/uWZ.w*.030*(.8+.5*uWM.y); transformed+=normalize(objectNormal)*(sin(uWM.w*2.1-wq*3.1)+.5*sin(uWM.w*3.7-wq*5.3+1.7))*wk; transformed.y+=wk*.6*sin(uWM.w*1.6-wq*2.3); }' : ''}`);
@@ -35,7 +36,7 @@ function dress(m, u, o) {
 ${o.ends ? 'if(!gl_FrontFacing&&vWo.x>.002) outgoingLight=mix(uWB,uWC,.35+.5*vWo.x)*(.75+.35*wf3); outgoingLight+=mix(uWB,uWC,.65)*wBurn;' : ''}
 ${win ? `float ww=wcover(texture2D(metalnessMap,vMetalnessMapUv).b); if(ww>.002){ vec2 wd=(-vViewPosition-uWH.xyz).xy*uWH.w+wn3.xy*.07; vec2 wp=fwidth(vViewPosition.xy)*uWH.w; wK=smoothstep(.0085,.0025,max(wp.x,wp.y)); vec3 wq=wsky(wd.x,wd.y,uWE.x,uWE.y,uWE.z,uWA,uWB,uWC); wq=mix(mix(uWA,uWB,.42),wq,.30+.70*wK); outgoingLight=mix(outgoingLight,wpane(wq,texture2D(metalnessMap,vMetalnessMapUv).b,wf3*wf3,uWC)*uWE.w,ww); }` : ''}
  outgoingLight+=uWR.rgb*uWR.a*wf3*wf3*wf3*(.6+.4*wn3.y); }`);
-    s.fragmentShader = f;
+    s.fragmentShader = f; if (move) moving(s, move);
   };
   m.userData.bare = [old, key]; m.customProgramCacheKey = () => key + id; m.needsUpdate = true;
 }
@@ -59,15 +60,16 @@ export function attachWonder(info, root, tpl, cls = 'light') {
   const col = (i, d) => { c.set(own && !V ? W.colors[i] : '#000'); return own && !V ? new THREE.Vector3(c.r, c.g, c.b) : new THREE.Vector3(...d); }, A = col(0, P.deep), B = col(1, P.main), C = col(2, P.hot); if (V?.tones) [A, B, C].forEach((q, i) => { c.set(V.tones[i]); q.set(c.r, c.g, c.b); }); if (V?.glow) { c.set(V.glow); C.set(c.r, c.g, c.b).lerp(w.set(1, 1, 1), 0.25); }
   const bones = info.meshes[0].skeleton.bones, bone = (n) => bones.find((b) => b.name === n), h = W?.heart, H = (h && bone(h[0])) || bone('chest') || bone('spine') || bones[0], off = h && H.name === h[0] ? new THREE.Vector3(h[1], h[2], h[3]) : new THREE.Vector3(), seed = hash(info.id) * 40; root.updateWorldMatrix(true, true);
   const rest = v.copy(off).applyMatrix4(H.matrixWorld).applyMatrix4(m4.copy(root.matrixWorld).invert()).clone();
-  const u = { uWM: { value: new THREE.Vector4(seed, 0.45, 1, seed) }, uWZ: { value: new THREE.Vector4(rest.x, rest.y, rest.z, 1 / size) }, uWR: { value: new THREE.Vector4(P.main[0] * 0.55 + P.hot[0] * 0.45, P.main[1] * 0.55 + P.hot[1] * 0.45, P.main[2] * 0.55 + P.hot[2] * 0.45, 0) }, uWH: { value: new THREE.Vector4(0, 0, 0, 1) }, uWE: { value: new THREE.Vector4(0, 0, seed, 1) }, uWA: { value: A }, uWB: { value: B }, uWC: { value: C } };
-  const o = { sky: W?.sky && SKIES[W.sky] ? W.sky : null, ends: !!W?.ends, soft: !!SOFT[W?.into], flow: !!W?.flow }; for (const m of info.materials) if (!m.userData.eye) dress(m, u, o); for (const m of info.meshes) if (!m.userData.eye) { if (/shade|wisp|corona|halo|mist|glow/i.test(m.material.name || '')) m.customDepthMaterial = noShadow(); else if (o.ends) { if (AIR[W.into]) airy(m); m.customDepthMaterial = thinShadow(); } }
+  const u = { uWM: { value: new THREE.Vector4(seed, 0.45, 1, seed) }, uWZ: { value: new THREE.Vector4(rest.x, rest.y, rest.z, 1 / size) }, uWR: { value: new THREE.Vector4(P.main[0] * 0.55 + P.hot[0] * 0.45, P.main[1] * 0.55 + P.hot[1] * 0.45, P.main[2] * 0.55 + P.hot[2] * 0.45, 0) }, uWH: { value: new THREE.Vector4(0, 0, 0, 1) }, uWE: { value: new THREE.Vector4(0, 0, seed, 1) }, uWA: { value: A }, uWB: { value: B }, uWC: { value: C }, uMv: { value: new THREE.Vector4() } };
+  const o = { sky: W?.sky && SKIES[W.sky] ? W.sky : null, ends: !!W?.ends, soft: !!SOFT[W?.into], flow: !!W?.flow }; { const sk = info.meshes[0].skeleton, A = new THREE.Matrix4().copy(root.matrixWorld).invert().multiply(sk.bones[0].matrixWorld).multiply(sk.boneInverses[0]); /* from the packed numbers of the file to metres, in the pose the artist built */ info.unfit = A.clone().invert(); if (info.materials.some((m) => moveOf(info.id, m.name) === 'page')) { const e = A.elements; u.uPg = { value: [0, 1, 2].map(() => new THREE.Vector4(0, 0, 0, 0)) }; u.uPgA = { value: new THREE.Vector4(e[12], e[13], e[14], A.getMaxScaleOnAxis()) }; } } for (const m of info.materials) if (!m.userData.eye) dress(m, u, o, moveOf(info.id, m.name)); let slosh = null; for (const m of info.meshes) if (!m.userData.eye) { const mv = moveOf(info.id, m.material.name); if (mv) prepare(m, mv); if (mv === 'slosh' && !slosh) slosh = new Slosh(carrier(m), root, size, u.uMv.value); if (/shade|wisp|corona|halo|mist|glow/i.test(m.material.name || '')) m.customDepthMaterial = noShadow(); else if (o.ends) { if (AIR[W.into]) airy(m); m.customDepthMaterial = thinShadow(); } }
   const rings = orbits(tpl).map((r) => ({ ...r, on: bone(r.names[0])?.parent, list: r.names.map((n) => { const b = bone(n); return bones.map((q, k) => { while (q && q !== b && q.isBone) q = q.parent; return q === b ? k : -1; }).filter((k) => k >= 0); }) })), S = { info, root, W, u, cls, size, seed, mood: 'calm', hold: false, rim: 0, now: MOOD.calm.slice(), last: performance.now() / 1000, ex: 0, spots: (W?.spots || []).map((s) => [bone(s[0]), new THREE.Vector3(s[1], s[2], s[3])]).filter((s) => s[0]), pulse: W?.pulse ?? 1, src: null, heart: [H, off], head: bone('head'), breast: bone('chest') || bone('spine') || H, slot: -1, show: 0, lift: 0, charge: null, at: new THREE.Vector3(), was: new THREE.Vector3(), vel: new THREE.Vector3(), seen: 0, next: Math.random(), foot: null };
   { const q = W?.power, b = q && bone(q[0]); if (b) S.src = { b, o: new THREE.Vector3(q[1], q[2], q[3]), r: (q[4] || 0.13) * size }; }
   for (const [n, k] of [['setDissolve', 'gone'], ['setLight', 'lit']]) { const f = info[n]; S[k] = 0; if (f) info[n] = (a, col_) => { S[k] = a; return f(a, col_); }; } // a body that dissolves or turns to light lets its element go
   // orbs: turned on the graphics side only, so the animator's bones stay as they are
   if (rings.length) for (const sk of new Set(info.meshes.map((m) => m.skeleton))) { const base = sk.update; sk.update = function () { base.call(this); const D = this.boneMatrices; for (const r of rings) if (r.on) r.list.forEach((own_, i) => { const t = S.u.uWM.value.w; if (r.ax) { m4.makeTranslation(r.mid.x, r.mid.y, r.mid.z).multiply(m5.makeRotationFromQuaternion(q4.setFromAxisAngle(r.ax, t * 0.55))).multiply(m5.makeTranslation(-r.mid.x, -r.mid.y, -r.mid.z)); } else m4.identity(); const y = Math.sin(t * 1.3 + i * 2.1) * size * 0.012; m4.premultiply(m5.makeTranslation(0, y, 0)); m4.premultiply(r.on.matrixWorld).multiply(m5.copy(r.on.matrixWorld).invert()); for (const k of own_) m5.fromArray(D, k * 16).premultiply(m4).toArray(D, k * 16); }); if (this.boneTexture) this.boneTexture.needsUpdate = true; }; }
+  S.slip = slips(info, root, bones);
   const see = (ren, scene, cam) => {
-    const now = performance.now() / 1000, dt = Math.min(0.1, now - S.last), M = u.uWM.value; if (dt > 0) { S.last = now; const to = MOOD[S.mood] || MOOD.calm, k = 1 - Math.exp(-dt * 3); for (let i = 0; i < 4; i++) S.now[i] += (to[i] - S.now[i]) * k; M.x = (M.x + dt * S.now[0]) % 1000; M.w += dt; M.y = S.now[1] * S.pulse; const fl = S.now[3] > 0.02 ? 1 - S.now[3] * Math.max(0, Math.sin(M.w * 23) * Math.sin(M.w * 7.3 + 1) - 0.1) : 1; M.z = S.now[2] * fl; u.uWR.value.w = S.rim; u.uWE.value.z += dt * (0.7 + 0.5 * S.now[0]); u.uWE.value.w = (0.5 + 0.5 * Math.min(1.15, S.now[2])) * (0.4 + 0.6 * fl); }
+    const now = performance.now() / 1000, dt = Math.min(0.1, now - S.last), M = u.uWM.value; if (dt > 0) { S.last = now; slosh?.step(dt); S.slip?.step(dt); const to = MOOD[S.mood] || MOOD.calm, k = 1 - Math.exp(-dt * 3); for (let i = 0; i < 4; i++) S.now[i] += (to[i] - S.now[i]) * k; M.x = (M.x + dt * S.now[0]) % 1000; M.w += dt; M.y = S.now[1] * S.pulse; const fl = S.now[3] > 0.02 ? 1 - S.now[3] * Math.max(0, Math.sin(M.w * 23) * Math.sin(M.w * 7.3 + 1) - 0.1) : 1; M.z = S.now[2] * fl; u.uWR.value.w = S.rim; u.uWE.value.z += dt * (0.7 + 0.5 * S.now[0]); u.uWE.value.w = (0.5 + 0.5 * Math.min(1.15, S.now[2])) * (0.4 + 0.6 * fl); }
     S.seen = now; if (!o.sky) return; const e = v.copy(off).applyMatrix4(H.matrixWorld), sc = root.matrixWorld.getMaxScaleOnAxis() || 1; w.setFromMatrixPosition(cam.matrixWorld).sub(e); let a = Math.atan2(w.x, w.z); a += Math.round((S.ex - a) / (Math.PI * 2)) * Math.PI * 2; S.ex = a; u.uWE.value.x = a; u.uWE.value.y = Math.atan2(w.y, Math.hypot(w.x, w.z)); e.applyMatrix4(cam.matrixWorldInverse); u.uWH.value.set(e.x, e.y, e.z, 1 / (sc * (W.span || size)));
   };
   for (const m of info.meshes) if (!m.userData.eye) m.onBeforeRender = see; const end = info.dispose; info.dispose = () => { LIVE.delete(S); S.leaves?.(); end?.(); }; LIVE.add(S); return (info.wonder = S);
@@ -166,7 +168,7 @@ export class Wonders {
     const still = mood === 'faint' ? 0 : mood === 'sleep' ? 0.35 : mood === 'hurt' ? 0.55 + 0.25 * Math.sin(t * 19) * Math.sin(t * 5.3) : 0.8, up = S.leave ? 0 : Math.max(still, Math.min(1, sw * 1.6)) * Math.max(0, 1 - 2 * Math.max(S.gone, S.lit)); S.show += (up - S.show) * Math.min(1, dt * (sw > 0.1 ? 14 : 3)); S.lift += ((mood === 'angry' ? 0.22 + 0.08 * Math.sin(t * 4) : 0) + aw * 0.4 - S.lift) * Math.min(1, dt * 3);
     if (S.leave && S.show < 0.02) { this.powers.free(S.slot); S.slot = -1; S.leave = false; return; }
     let R = (S.src ? S.src.r * sc : Math.max(0.18 * S.size, Math.min(0.34 * S.size, S.info.radius * 1.4)) * sc * (c && !S.src && !E ? 1 - 0.5 * go : 1)) * (GROWN[st] || 1); if (R > 1.3) R = 1.3 * Math.pow(R / 1.3, 0.82); /* a giant's power is large, but it does not hide its head */ const B = S.u.uWB.value, C = S.u.uWC.value; TA[0] = B.x * 1.1; TA[1] = B.y * 1.1; TA[2] = B.z * 1.1; TB[0] = C.x * 1.15; TB[1] = C.y * 1.15; TB[2] = C.z * 1.15; if (S.tone) for (let i = 0; i < 3; i++) { TA[i] = S.tone.acc[i] * 1.1; TB[i] = S.tone.hot[i] * 1.2; }
-    this.powers.set(S.slot, p1, R, S.vel, E ? 12 : Math.max(0, CLASSES.indexOf(S.cls)), S.show, Math.max(sw, S.lift), S.seed % 7, o && o.medium !== 'air' ? o.pos.y - 0.02 : -1e4, TA, TB, aw, fl);
+    this.powers.set(S.slot, p1, R, S.vel, E ? 12 : Math.max(0, CLASSES.indexOf(S.cls)), S.show, Math.max(sw, S.lift), S.seed % 7, o && o.medium !== 'air' ? footOf(o) - 0.02 : -1e4, TA, TB, aw, fl);
   }
   /** dark creatures: one living shadow streams out of mane, back and hips (a bat: out of its wings) in two or three tails that thin into wisps. Calm short and thin, long and full before a strike and when awakened. Always backwards, never across the face */
   shadow(S, o, dt, far, sc, twin = false) {

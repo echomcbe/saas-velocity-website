@@ -13,6 +13,7 @@ POSE: standing on four arms at the mouth of its den, two tips turning the water,
 import sys, os, io, json, struct; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from plans import *
 import kit, hero
+from eyes import alive
 from scipy.spatial import cKDTree as KD
 GLOW = '#38d0c8'; X = hexc; TAU = 6.283185
 DUSK, PLUM, WINE, CORAL, ROSE, PEACH, CREAM, TURQ, DEEP = [X(q) for q in ('#2b1338', '#5c2866', '#96324f', '#e2574a', '#f58a70', '#ffd9c9', '#fff2e6', '#38d0c8', '#0e4f63')]
@@ -59,13 +60,17 @@ for n in ('ta', 'td'):
 # ------------------------------------------------ the brim of the hood, heavy lids, soft brows
 BR = catmull([V(*q) for q in ((0, 1.285, .310), (.120, 1.272, .290), (.225, 1.225, .215), (.300, 1.150, .100), (.320, 1.040, -.020), (.285, .930, -.110), (.210, .840, -.170))], 25); BD = unit3(BR - V(0, 1.08, -.02)); BP = (lambda A_: np.array([K.drop(A_, BR[i:i + 1], BD[i])[0] for i in range(25)]))(b.arrays())
 for i in range(24): r0, r1 = [.036 * np.interp(q / 24, [0, .5, 1], [1.05, 1., .35]) for q in (i, i + 1)]; b.cap('head', BP[i] - BD[i] * r0 * .25, BP[i + 1] - BD[i + 1] * r1 * .25, r0, r1, .035)
-EYE = [(-1, -.06), (-.74, .20), (-.34, .33), (.12, .35), (.60, .24), (1, -.08), (.74, -.40), (.28, -.58), (-.24, -.58), (-.72, -.38)]
+EYE = [(-.90, .00), (-.70, .40), (-.26, .60), (.26, .61), (.70, .42), (.92, .00), (.72, -.46), (.26, -.70), (-.26, -.70), (-.70, -.45)]
 K.nz = .30; K.nos = []; K.decal((.262, .028, .262), (.52, .03, .85), .108, EYE, -5, 0, dict(top='#c9782a', low='#ffe2a0', pupil='#0d0608', lash='#0c0608', slit=.22, tall=.8, iris=(.1, .02, .62), glow=.5, white=None))
 E_ = K.dec[-1]
 def lid(pts, off, rad, sink, k):
     t = catmull(np.c_[np.array(pts, float), np.zeros(len(pts))], 15)[:, :2] + V(0, off); q = K.drop(b.arrays(), E_['o'] + (E_['u'] * t[:, :1] + E_['v'] * t[:, 1:]) * E_['z'], E_['d']); r = PI(np.linspace(0, 1, len(rad)), rad)(np.linspace(0, 1, 15))
     for i in range(14): b.cap('head', q[i] - E_['d'] * r[i] * sink, q[i + 1] - E_['d'] * r[i + 1] * sink, r[i], r[i + 1], k)
-lid(EYE[:6], .235, [.008, .024, .030, .028, .010], .34, .034); lid([(1.0, -.25), (.50, -.66), (-.15, -.80), (-.80, -.56)], -.05, [.003, .012, .012, .003], .45, .026)
+lid([(-1.02, .06), (-.72, .50), (-.26, .72), (.26, .73), (.72, .52), (1.04, .06)], .05, [.004, .013, .016, .013, .004], .50, .024); lid([(1.02, -.10), (.74, -.60), (.0, -.88), (-.74, -.58), (-1.0, -.10)], -.04, [.003, .009, .011, .009, .003], .55, .024)
+FLAG = []
+for e_, h_, r_ in ((( .10, 1.02), .098, .0165), ((-.52, .92), .052, .0115), ((.70, .84), .064, .0125)):      # raised skin flags above each eye: octopuses lift them when they listen
+    o_ = K.drop(b.arrays(), (E_['o'] + (E_['u'] * e_[0] + E_['v'] * e_[1]) * E_['z'])[None], E_['d'])[0]; q_ = catmull([o_ - V(0, .010, 0), o_ + V(.10, .50, .12) * h_, o_ + V(.34, .86, .05) * h_, o_ + V(.72, .98, -.10) * h_], 9); FLAG.append(q_)
+    for i in range(8): b.cap('head', q_[i], q_[i + 1], r_ * (1 - .11 * i), r_ * (1 - .11 * (i + 1)), .022 if i < 2 else .006)
 # ------------------------------------------------ the crown: living coral that grew out of the brim, thick at the root, forked, pale at the growing tips
 rg = np.random.default_rng(11); COR = []
 def coral(p, d, L_, r, depth, side, t0, out):
@@ -103,12 +108,13 @@ for n, a in ARM.items():
     while s < .90 * a.len: f = s / a.len; r = float(np.interp(f, fr, a.R)); P, T, U = [np.array([np.interp(f, fr, Q[:, i_]) for i_ in range(3)]) for Q in (a.P, a.T, a.U)]; S = np.cross(T, U); g = .55 * (1 if i % 2 else -1); RING.append((P + unit(-U * np.cos(g) + S * np.sin(g)) * r, .44 * r)); s += r * 2.35; i += 1
 for q, r in (((.330, .925, .30), .0125), ((.365, .955, .25), .0100), ((.385, .990, .20), .0080)): RING.append((K.drop(K.base, np.array([q]), unit(V(.75, -.05, .65)))[0], r))
 RC, RR = np.array([q[0] for q in RING]), np.array([q[1] for q in RING]); RT = KD(RC); SW = RING[1][0]
-AP = np.concatenate([a.P for a in ARM.values()]); AU = np.concatenate([a.U for a in ARM.values()]); AR = np.concatenate([a.R for a in ARM.values()]); AF = np.tile(np.linspace(0, 1, 57), 4); AK = KD(AP)
+AP = np.concatenate([a.P for a in ARM.values()]); AU = np.concatenate([a.U for a in ARM.values()]); AR = np.concatenate([a.R for a in ARM.values()]); AF = np.tile(np.linspace(0, 1, 57), 4); AK = KD(AP); AT = np.concatenate([a.T for a in ARM.values()]); AL = np.repeat([a.len for a in ARM.values()], 57); AN = np.concatenate([np.gradient(a.U, axis=0) / (a.len / 56) for a in ARM.values()])
 def coat(A, N, q, P):
-    n = len(P); x, y, z = A.T; Na = N * np.where(P[:, :1] < 0, V(-1, 1, 1), V(1, 1, 1)); d, j = AK.query(A); r = A - AP[j]; u_ = unit3(r); under = (u_ * AU[j]).sum(1); f = AF[j]; arm = smooth(1.75, 1.15, d / AR[j]) * smooth(.06, .20, f); body = 1 - arm
+    n = len(P); x, y, z = A.T; Na = N * np.where(P[:, :1] < 0, V(-1, 1, 1), V(1, 1, 1)); d, j = AK.query(A); r = A - AP[j]; go = np.clip((r * AT[j]).sum(1), -AL[j] / 104, AL[j] / 104); u_ = unit3(r - AT[j] * go[:, None]); under = (u_ * unit3(AU[j] + AN[j] * go[:, None])).sum(1); f = np.clip(AF[j] + go / AL[j], 0, 1); arm = smooth(1.75, 1.15, d / AR[j]) * smooth(.06, .20, f); body = 1 - arm
     w1, w2, w3 = noise3(P, 3.2, 3) - .5, noise3(P + 5, 9., 3) - .5, noise3(P + 9, 30., 2) - .5
     # dusk on the hood, warming to coral as it comes down into the face and the arms
     hy = y + .10 * w1 - .22 * z; c = ramp([CORAL, X('#c8464f'), WINE, PLUM, DUSK], np.clip((hy - .62) / 1.25, 0, 1)); face = np.exp(-((x / .36) ** 4 + ((y - .985) / .20) ** 4)) * smooth(.02, .22, z); c = mix(c, mix(X('#f6735a'), X('#ff9c7c'), np.exp(-((x / .16) ** 2 + ((y - .97) / .20) ** 2)) * .45), face * .85)
+    fl, fi = KD(np.concatenate(FLAG)).query(A); c = mix(c, mix(CORAL, PEACH, (fi % 9) / 8), smooth(.024, .012, fl) * smooth(.8, 3.5, (fi % 9).astype(float)))
     ca = mix(ramp([X('#a93650'), CORAL, X('#ee6a55'), ROSE], np.clip(f * 1.1 + .25 * w1, 0, 1)), PLUM, smooth(-.35, -.98, under) * .55 * smooth(1., .45, f)); c = mix(c, ca, arm)
     # soft mottling, the way colour cells open and close
     ck = cracks(P, .055, 3, .7); cell = smooth(.10, .42, ck[2]); c = c * (1 + .10 * (cell - .5) + .14 * w2 + .06 * w3)[:, None]; 
@@ -124,10 +130,10 @@ def coat(A, N, q, P):
     K.rel = .0002 * (cell - .5) * (1 - ring) * (1 - un * .8) + .0030 * ring - .0020 * halo * (1 - ring) + .003 * w1 * body * smooth(1.2, 1.5, y); K.cut = np.ones(n); K.lit = lit; return np.ones(n), c, 0.
 # ------------------------------------------------ the eyes: warm gold, a level bar, half asleep and missing nothing
 def iris(x, y, shape, **k):
-    n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 120)[:-1, :2]).reshape(n); ix, iy, ir = -.04, -.10, .60; dx, dy = x - ix, y - iy; r = np.hypot(dx, dy) / ir; a = np.arctan2(dy, dx); fb = .5 + .5 * np.sin(a * 34 + 3 * np.sin(a * 7) + r * 4)
+    n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 120)[:-1, :2]).reshape(n); ix, iy, ir = -.02, -.05, .70; dx, dy = x - ix, y - iy; r = np.hypot(dx, dy) / ir; a = np.arctan2(dy, dx); fb = .5 + .5 * np.sin(a * 34 + 3 * np.sin(a * 7) + r * 4)
     I = ramp([X('#fff3c4'), X('#ffd06a'), X('#e8913a'), X('#a4472c'), X('#3b1230')], np.clip(r, 0, 1).ravel() ** 1.15).reshape(*n, 3); I = I * (.78 + .34 * fb * smooth(.2, .7, r))[..., None]; I = mix(I, X('#fff0b8'), smooth(.10, -.50, dy) * smooth(1., .5, r) * .55); I = mix(I, TURQ, np.exp(-((r - .90) / .045) ** 2) * .55); I = mix(I, X('#1c0820'), smooth(.93, 1.02, r)); W = mix(np.broadcast_to(X('#5a2a3c'), I.shape), X('#1c0a1c'), smooth(1., 1.8, r)); c = mix(W, I, smooth(1.03, .97, r))
     by = dy - .030 * np.cos(dx * 7.5); px = np.abs(dx) / .40; hh_ = .098 * np.clip(1 - px ** 5, 0, 1) ** .5; pm = smooth(.014, -.014, np.abs(by) - hh_) * (px < 1); c = mix(c, X('#0a0410'), pm); c = mix(c, X('#7a3a18'), np.exp(-(np.clip(np.abs(by) - hh_, 0, 1) / .035) ** 2) * (1 - pm) * smooth(1.25, .9, px) * .55); sh = smooth(-.36, -.02, d) * smooth(-.15, .22, y); c = c * (1 - .62 * sh)[..., None]; g = (smooth(1.0, .5, r) * (1 - pm) * (1 - .8 * sh))[..., None]; e = c * g * .42
-    h1 = smooth(1.08, .90, np.hypot(dx + .20, (dy - .17) * 1.1) / .085); h2 = smooth(1.2, .5, np.hypot(dx - .22, (dy + .24) * 1.4) / .090) * .40; c = mix(c, V(1, 1, 1), np.maximum(h1, h2)); e = mix(e, V(1, 1, 1), h1 * .9); inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X('#1a0716'), c.shape), c, inn); e = e * inn[..., None]; up = .10 * (.5 + .9 * smooth(-.25, .25, y)); return np.dstack([c, smooth(.012, -.012, d - up)]), e
+    lidc = mix(np.broadcast_to(mix(WINE, DUSK, .55), c.shape), mix(CORAL, WINE, .30), smooth(-.02, .05, d)); inn = smooth(.018, -.030, d + .015); c = mix(lidc, c, inn); e = e * inn[..., None]; up = .030 + .022 * smooth(-.25, .25, y); return alive(np.dstack([c, smooth(.012, -.012, d - up)]), e, x, y, iris=(ix, iy, ir), calm=1, edge=.045)
 hero.eye_paint = iris
 K.coat('#4a2054', '#c8464f', '#ffd9c9', 'slick', .05, relief=.35, tone=.0, bellyw=.5, mouthc='#3a1420', rough=.44, marks=[coat])
 # ------------------------------------------------ the whirlpool: a turning ring of water with an open eye, five small waves chase each other round the rim
@@ -171,4 +177,6 @@ def write(path, bones, parts, **k):
     if WG0.__module__ == 'forge':  # the writer only knows cut-out alpha; water needs real transparency
         d = open(path, 'rb').read(); n = struct.unpack('<I', d[12:16])[0]; J = json.loads(d[20:20 + n]); [(m.update(alphaMode='BLEND'), m.pop('alphaCutoff', None)) for m in J['materials'] if m['name'] == 'water']; j = json.dumps(J, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); d = d[:8] + struct.pack('<I', 12 + 8 + len(j) + len(d) - 20 - n) + struct.pack('<I', len(j)) + b'JSON' + j + d[20 + n:]; open(path, 'wb').write(d)
 kit.write_glb = write
+from wonder import wonder
+wonder(K, trace='ripples', power=tuple(WC), reach=.34)
 K.save(res=.0070, tris=70000)

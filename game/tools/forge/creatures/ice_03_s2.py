@@ -12,7 +12,7 @@ FURV = []; WHITE = X_('#fbfcff'); exec(cat('def soft_normals', 'class Snow')); e
 K = Chick('ice_03_s2'); b = K.b; B = b.bone; K.alive = .30; K.shade = (.44, .48, .80)
 exec(use('def pal(', '# ================= body')); pal('down', 'down'); K.pals['down']['fur'] = 'coat'
 # ================= body: y, z, half width, half depth
-ST = np.array([(.085, -.015, .062, .068), (.150, -.015, .104, .108), (.250, -.012, .146, .152), (.380, -.004, .168, .174), (.520, .008, .174, .180), (.660, .022, .188, .186), (.790, .034, .204, .190), (.885, .032, .196, .174), (.955, .018, .158, .146), (1.015, .006, .118, .122), (1.075, .010, .098, .108), (1.150, .026, .094, .108)])
+ST = np.array([(.085, -.015, .062, .068), (.150, -.015, .104, .108), (.250, -.012, .168, .172), (.380, -.004, .198, .200), (.520, .008, .192, .194), (.660, .022, .176, .176), (.790, .034, .204, .190), (.885, .032, .196, .174), (.955, .018, .158, .146), (1.015, .006, .118, .122), (1.075, .010, .098, .108), (1.150, .026, .094, .108)])
 q_ = np.linspace(0, len(ST) - 1, 500); SY, SZ, SW, SD = [PI(range(len(ST)), ST[:, i])(q_) for i in range(4)]; aty = lambda y, A_: np.interp(y, SY, A_)
 K.H = H = .84; HC = K.hc = V(0, 1.240, .040); K.S, K.L, K.G, K.leg = .85, .2, .2, .3; K.nk = [V(0, .985, .010), V(0, 1.090, .012)]; K.nb = K.nk[0]; h = K.h
 TP = catmull([V(0, .24, -.15), V(0, .15, -.25), V(0, .105, -.36), V(0, .10, -.47)], 41); K.tail = [TP[0], TP[-1]]
@@ -29,9 +29,9 @@ c_, e_ = K._c, K._e; K.nz = .42
 e_('head', (0, .022, -.016), (.166, .162, .184), .05); e_('head', (0, .058, .080), (.112, .098, .110), .06); e_('head', (.080, -.056, .060), (.080, .080, .100), .06); c_('head', (0, .002, .120), (0, -.020, .205), .074, .048, .04); c_('jaw', (0, -.064, .090), (0, -.068, .200), .052, .026, .03)
 AT, LK = (.1050, .0120, .1380), unit(V(.58, .03, .81)); a_ = np.array(AT); yw = np.degrees(np.arctan2(LK[0], LK[2]))
 b.cut('head', h(*(a_ + LK * .034)), V(.082, .070, .038) * H, .030 * H, rot(0, yw, 0)); b.ell('head', h(*(a_ - LK * .047)), V(.072, .070, .059) * H, .012 * H, rot(0, yw, 0))
-EYES['knight'] = [(-1.03, -.20), (-.68, .30), (-.04, .62), (.60, .62), (1.04, .30), (.93, -.24), (.46, -.66), (-.16, -.78), (-.76, -.58)]
-K.look('knight', at=AT, look=tuple(LK), size=.0760, top='#ffb53a', low='#fff0b8', tilt=4, lid=0, slit=.43, tall=.45, iris=(.02, -.03, .78), glow=.50)
-exec(use('def lid', 'K.nline', ("lid((0, 1, 2, 3, 4), .16, .0105, .002, .014)", "lid((0, 1, 2, 3, 4), .14, .0095, .001, .013)")))
+EYES['knight'] = [(-1.06, -.34), (-.66, .10), (-.02, .42), (.60, .54), (1.05, .36), (.96, -.22), (.48, -.66), (-.14, -.78), (-.76, -.62)]
+K.look('knight', at=AT, look=tuple(LK), size=.0720, top='#ffb53a', low='#fff0b8', tilt=4, lid=0, slit=.52, tall=.52, iris=(.02, -.08, .80), glow=.50)
+exec(use('def lid', 'K.nline', ('r * (1 - .35 * abs(i - 4) / 4), r * (1 - .35 * abs(i - 3) / 4)', 'r * (1 - .85 * abs(i - 4) / 4), r * (1 - .85 * abs(i - 3) / 4)'), ('p[:, :1] * 1.07', 'p[:, :1] * 1.0'), ("lid((0, 1, 2, 3, 4), .16, .0105, .002, .014)", "lid((0, 1, 2, 3, 4), .14, .0095, .001, .013)")))
 K.nline = catmull([V(0, .74, .03), *K.nk, HC], 40); K.bline = catmull([K.nk[0], V(0, .70, .02), V(0, .26, -.02)], 40)
 K.freeze()
 from eyes import alive
@@ -46,7 +46,7 @@ G = CH + e0[:, None] * (RR + np.cos(q8)[None] * tk[:, None])[..., None] + NA_[No
 for i in range(9):                                                                                                        # where it breaks off, needles are still looking for their place
     a0 = lerp(.30, .47, i / 8) * 6.283; e1 = UA * np.cos(a0) + XA * np.sin(a0); tg = -UA * np.sin(a0) + XA * np.cos(a0); L_ = lerp(.062, .020, i / 8); shield(CH + e1 * (RR + rj(.012)) + NA_ * rj(.01), tg + e1 * rj(.35), NA_, L_, L_ * .13, 'halo', f'sh{i % 4}', .0, False, .5)
 # ================= his blades, too long for him, and the first plates of the cape
-exec(use('FL = catmull', 'def cloths', ('V(.765, .500, .120), V(.775, .270, .215)', 'V(.478, .335, .080), V(.482, .165, .140)'), ('[.074, .092, .114, .126, .104, .058, .001]', '[.050, .060, .072, .080, .068, .038, .001]'), ('[.060, .044, .022, .004]', '[.040, .029, .015, .003]')))
+exec(use('FL = catmull', 'def cloths', ('V(.765, .500, .120), V(.775, .270, .215)', 'V(.528, .318, .058), V(.612, .160, .072)'), ('[.074, .092, .114, .126, .104, .058, .001]', '[.050, .060, .072, .080, .068, .038, .001]'), ('[.060, .044, .022, .004]', '[.040, .029, .015, .003]')))
 shield((.118, .985, .010), (1., -.62, -.04), (.45, .85, .42), .270, .080, 'chest', 'sh1', .07); shield((.150, .930, -.085), (.62, -1., -.40), (.62, .30, -.72), .240, .066, 'chest', 'sh2', .06)
 for i, (ps, y, L_, w) in enumerate(((0, .86, .33, .092), (44, .80, .30, .080))): r = np.radians(ps); p, n = K.hit(V(0, y, float(aty(y, SZ))), V(np.sin(r), 0, -np.cos(r)), .5); shield(p + n * (.030 + .02 * i), V(np.sin(r) * .4, -1, -.42), n + V(0, .15, 0), L_, w, 'chest', f'sh{(i + 3) % 4}', .10, ps > 0)
 # ================= what is left of the down: trousers, a torn hem, a scarf round the sun, tufts that are just falling
@@ -58,15 +58,15 @@ for i in range(3000):
     if d[0] < -.004: continue
     p, n = K.hit(V(0, y_, float(aty(y_, SZ))), d, .5)
     if p[1] > .085 and float(bald(p)[0]) > edge_(p[1]) and np.linalg.norm(p - V(0, y_, aty(y_, SZ))) < .30: fuzz(p, V(0, -.72, 0) + n * .52 + V(rj(.35), rj(.3), rj(.35)), n, .068 * K.r.uniform(.8, 1.2), .0086, bone_(p), 'down', .16, .10, rj(1.), sag=.10)
-for r_, (y_, m_, L_, up_) in enumerate(((.965, 30, .062, .10), (.935, 34, .070, -.25), (.905, 34, .066, -.60))):          # the scarf
+for r_, (y_, m_, L_, up_) in enumerate(((.975, 58, .058, .15), (.955, 62, .066, -.10), (.930, 62, .070, -.45), (.905, 60, .070, -.85))):          # the scarf
     for i in range(m_):
         a = (i + .5 * (r_ % 2)) / m_ * 6.283; d = V(np.sin(a), 0, np.cos(a)); p, n = K.hit(V(0, y_, float(aty(y_, SZ))), d, .4)
         if p[0] < -.004 or np.linalg.norm(p - SC) < .040 or p[0] > .165: continue
-        fuzz(p, n * .8 + V(0, up_, 0) + V(rj(.25), rj(.2), rj(.25)), n, L_ * K.r.uniform(.8, 1.2), .0105, 'chest', 'down', .14, .10, rj(.9))
+        fuzz(p - V(0, rj(.010), 0), n * .55 + V(0, up_, 0) + V(rj(.35), rj(.3), rj(.35)), n, L_ * K.r.uniform(.7, 1.25), .0098, 'chest', 'down', .14, .10, rj(.9))
 for i in range(26): a = i * GA_; r_ = .050 * np.sqrt(i / 26); p, n = K.hit(h(.0, .05, -.075) + V(np.sin(a) * r_, 0, np.cos(a) * r_), V(0, 1, -.3), .4); (p[0] > -.004) and fuzz(p, V(rj(.5), .8, -.6 + rj(.3)), n, .062, .0085, 'head', 'down', .14, .12, rj(1.))          # one tuft on the crown that he has not noticed
-for i, (c0, r_) in enumerate((((.40, .60, .30), .050), ((-.36, .72, .22), .042), ((.52, .34, .12), .038), ((-.44, .40, .16), .046), ((.30, .24, .42), .030), ((-.52, .92, .02), .028))):          # tufts on their way down
+for i, (c0, r_) in enumerate((((.34, .52, .32), .036), ((-.33, .44, .26), .032), ((.42, .26, .16), .028), ((-.38, .66, .16), .024))):          # tufts on their way down
     B(f'orb{i}', 'spine', V(*c0)); c0 = V(*c0)
-    for j in range(20): y_ = 1 - 2 * (j + .5) / 20; a = j * GA_; s_ = np.sqrt(1 - y_ * y_); d = V(np.sin(a) * s_, y_, np.cos(a) * s_); shield(c0 + d * r_ * .15, unit(d + V(rj(.3), .2, rj(.3))), unit(np.cross(d, V(.3, .2, 1.))), r_, r_ * .13, f'orb{i}', 'down', .22, False, .30, .10, (.30, .75, 1., .95, .72, .45, .20, .0))
+    for j in range(34): y_ = 1 - 2 * (j + .5) / 34; a = j * GA_; s_ = np.sqrt(1 - y_ * y_); d = V(np.sin(a) * s_, y_, np.cos(a) * s_); shield(c0 + d * r_ * .15, unit(d + V(rj(.3), .2, rj(.3))), unit(np.cross(d, V(.3, .2, 1.))), r_ * (1 if j % 2 else .72), r_ * .21, f'orb{i}', 'down', .30, False, .30, .10, (.30, .75, 1., .95, .72, .45, .20, .0))
 # ================= paint: night above, down below, and the light of the night in the gaps between
 DOWN, DOWND = X_('#a9bdce'), X_('#5f7891'); EY = K.dec[0]
 GC = catmull([h(.135, .040, -.045), h(.150, -.040, -.030), V(.110, 1.100, .030), V(.100, 1.030, .075), V(.066, .965, .130), SC], 120); GT = cKDTree(GC)
@@ -77,8 +77,8 @@ def coatcol(P, N):
 def paint(s, P, N):
     n = len(P); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; x, y, z = A.T; q = (A - HC) / H; hd = smooth(1.12, 1.17, y)
     fl = lambda p, n_: unit3(np.c_[p[:, 0] * .25, np.full(len(p), -1.), np.where(p[:, 1] > 1.15, -.9, -.12)]); hh, rr, sh = fur(s, P, N, lambda p: np.where(p[:, 1] > 1.08, .015, .028), fl, None, .050, 5, 3.6); c = mix(INK * np.ones((n, 3)), INDIGO, smooth(.30, .75, rr) * .55 + .30 * smooth(-.3, .7, N[:, 1])); c = mix(c, c * .45, sh * .7); em = np.zeros((n, 3)); ro = np.full(n, .56); hm = hh * 1.
-    gap = smooth(.10, .0, bald(P) - edge_(y)) * smooth(.36, .50, y) * smooth(.92, .80, y) * smooth(.10, .55, N[:, 2]); ry = noise3(np.c_[P[:, 0] * 46, y * 2.4, 0 * x], 1., 3); hu = aur(np.clip((.88 - y) / .42 + .25 * (ry - .5), 0, 1)); li = gap * (.30 + .90 * smooth(.38, .66, ry)); c = mix(c, hu, np.clip(li, 0, 1) * .92); em += hu * (li * .62)[:, None]          # the aurora, seen through the holes in his childhood
-    dn, ed = coatcol(P, N); lo = smooth(.62, .40, y) * smooth(.080, .105, y); c = mix(c, dn * .80, lo * .9); em = em * (1 - .6 * lo)[:, None] + ed * lo[:, None]
+    be = bald(P) - edge_(y); gap = smooth(.12, .0, be) * smooth(-.55, .02, be + .10 * (noise3(P * V(1, .5, 1), 11., 3) - .5)) * smooth(.34, .46, y) * smooth(.90, .74, y) * smooth(-.05, .45, N[:, 2]) * (.35 + .65 * smooth(.75, .35, rr)); ry = noise3(np.c_[P[:, 0] * 46, y * 2.4, 0 * x], 1., 3); hu = aur(np.clip((.88 - y) / .42 + .25 * (ry - .5), 0, 1)); li = gap * (.34 + .46 * smooth(.34, .70, ry)); c = mix(c, hu, np.clip(li, 0, 1) * .85); em += hu * (li * .50)[:, None]          # the aurora, seen through the holes in his childhood
+    dn, ed = coatcol(P, N); lo = smooth(.62, .40, y) * smooth(.080, .105, y) * smooth(-.27, -.20, z); c = mix(c, dn * .80, lo * .9); em = em * (1 - .6 * lo)[:, None] + ed * lo[:, None]
     d, j = GT.query(A); t_ = j / 119.; th = np.interp(t_, [0, .25, .5, .8, 1.], [.010, .024, .015, .014, .020]) * (1 + .3 * (noise3(P, 40., 2) - .5)); go = smooth(1.15, .70, d / th); gc = ramp(['#ff7f8c', '#ff9a68', '#ffb95a', '#ffe39a'], t_); c = mix(c, gc, go * .95); em += gc * (go * (.05 + .28 * t_ ** 2))[:, None]; g2 = np.exp(-(np.linalg.norm(A - SC, axis=1) / .10) ** 2); c = mix(c, X_('#ff9f6e'), .55 * g2); em += X_('#ff9a5a') * (.30 * g2)[:, None]
     ck = smooth(.105, .060, np.linalg.norm((q - V(.128, -.074, .050)) / V(.8, .78, 1.3), axis=1) + .02 * (noise3(P, 60., 2) - .5)) * hd; c = mix(c, X_('#dfeaf4'), ck * .92)          # the last white of the child's face
     d = A - EY['o']; u, w_ = d @ EY['u'] / EY['z'], d @ EY['v'] / EY['z']; near = np.linalg.norm(d, axis=1) < EY['z'] * 3.; r = np.hypot(u * .9, w_); c = mix(c, INK, smooth(1.75, 1.15, r) * near * .85)
@@ -89,7 +89,7 @@ exec(use('def reweigh', 'K.reweigh')); K.reweigh = reweigh; write_ = kit_.write_
 def write_glb_(path, bones, parts, **k): parts[0]['w'] = reweigh(np.asarray(parts[0]['v'], float), parts[0]['w'], [q[0] for q in bones]).astype(np.float32); write_(path, bones, parts, **k)
 kit_.write_glb = write_glb_
 # ================= pose: at attention, much too straight, blades far away from the trousers
-K.pose = dict(spine=[-.03, 0, 0], chest=[-.07, .06, 0], neck=[.02, .10, 0], head=[.03, .22, .05], waR=[-.10, 0, .52], wbR=[0, 0, .16], waL=[.06, 0, -.40], wbL=[0, 0, -.12])
+K.pose = dict(spine=[-.03, 0, 0], chest=[-.07, .06, 0], neck=[.02, .10, 0], head=[.03, .22, .05], waR=[-.06, -.85, .50], wbR=[0, 0, .04], waL=[.0, .40, -.40], wbL=[0, 0, -.04])
 front = lambda c: (field(K.base, np.c_[np.abs(c[:, 0]), c[:, 1:]]) < .004)
 dense_unwrap([(1.9, lambda c: front(c) & (c[:, 1] > 1.10)), (1.4, lambda c: front(c) & (c[:, 2] > .03) & (c[:, 1] > .40))])
 def hem(A, N, q, P): return (smooth(.62, .74, P[:, 1]) * (P[:, 1] < .80) * .45,)

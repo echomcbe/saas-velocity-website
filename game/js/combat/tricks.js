@@ -3,6 +3,7 @@
 // trickOf(creature) -> {id, name, text} for menus. Event 'trick {actor, name}' when it works.
 import { clamp, angDiff } from '../util.js';
 import { styleOf, planOf, reach } from './moves.js';
+const hyp = (x, y = 0, z = 0) => Math.sqrt(x * x + y * y + z * z); // Math.hypot is slow and leaves garbage
 
 const TRICK = {
   winged: ['dive', 'Folded Wings', 'Attack in the air to drop like a stone. The higher you start, the harder you land.'], raptor: ['dive', 'Talon Drop', 'Attack in the air to strike straight down. The higher you start, the harder it hits.'], hopper: ['dive', 'Spring Kick', 'Jump, then attack: you land with both feet, and harder from higher up.'], whale: ['dive', 'Breach', 'Jump, then attack: the whole weight comes down and shakes the ground.'],
@@ -45,7 +46,7 @@ export const DROP = { name: 'Drop', anim: 'slam', wind: 0.05, act: 1.1, rec: 0.3
 // What a trick does to one hit. Returns a factor for its damage. T = fighting state, o = the hit.
 export function trickHit(C, from, to, T, o) {
   const k = T.trick, w = T.tv; if (!k || o.tick || o.plain) return 1;
-  if (k.id === 'behind') { if (Math.abs(angDiff(to.yaw, Math.atan2(from.pos.x - to.pos.x, from.pos.z - to.pos.z))) > 1.9 && (C.edge ? C.edge(to, from.pos.x, from.pos.z) : Math.hypot(from.pos.x - to.pos.x, from.pos.z - to.pos.z) - (to.radius || 1)) < 7) { C.tricked(from); return 1.45; } return 1; }
+  if (k.id === 'behind') { if (Math.abs(angDiff(to.yaw, Math.atan2(from.pos.x - to.pos.x, from.pos.z - to.pos.z))) > 1.9 && (C.edge ? C.edge(to, from.pos.x, from.pos.z) : hyp(from.pos.x - to.pos.x, from.pos.z - to.pos.z) - (to.radius || 1)) < 7) { C.tricked(from); return 1.45; } return 1; }
   if ((k.id === 'run' || k.id === 'still') && w > 0.35) { T.tv = 0; C.tricked(from); return 1 + (k.id === 'run' ? 0.7 : 0.75) * w; }
   if (k.id === 'fury') { if (w > 0.6 && !T.tShown) { T.tShown = true; C.tricked(from); } return 1 + 0.42 * w; }
   if (k.id === 'flow') { T.tv = Math.min(1, w + 0.1); if (T.tv >= 0.5 && w < 0.5) C.tricked(from); return 1 + 0.3 * w; }

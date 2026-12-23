@@ -30,12 +30,13 @@ class Plume(Beast):
         """at: point on the head, d: where the eye looks, z: half width of the opening, k: ball radius / z, lid: outline of the opening, all in head units."""
         b, H = s.b, s.H; d = unit(V(*d)); u = unit(np.cross(V(0, 1, 0), d)); v = np.cross(d, u); c, n = np.cos(rad(tilt)), np.sin(rad(tilt)); u, v = u * c + v * n, v * c - u * n; z = z * H; R = k * z; L = catmull(np.array([(x, y, 0) for x, y in lid + lid[:1]]), 30)[:-1, :2]
         o = s.drop(b.arrays(), s.h(*at)[None], d)[0]; c0 = o - d * (R + sink * H); b.cut('head', o + d * lift * z, np.array(hollow) * z, .020 * H, np.stack([u, v, d], 1)); b.ell('head', c0, [R - .003] * 3, .012 * H)
-        s.ball = dict(c=c0, R=R, z=z, u=u, v=v, d=d, shape=L); s.eyepaint = paint; P = np.array([c0 + u * x * z + v * y * z + d * np.sqrt(R * R - (x * x + y * y) * z * z) for x, y in L]); r = lambda y: lerp(*rim, float(smooth(-.35, .45, y))) * H
+        s.ball = dict(c=c0, R=R, z=z, u=u, v=v, d=d, shape=L, rim=rim); s.eyepaint = paint; P = np.array([c0 + u * x * z + v * y * z + d * np.sqrt(R * R - (x * x + y * y) * z * z) for x, y in L]); r = lambda y: lerp(*rim, float(smooth(-.35, .45, y))) * H
         for i in range(len(P)): j = (i + 1) % len(P); b.cap('head', P[i], P[j], r(L[i, 1]), r(L[j, 1]), .009 * H)
         s.dec.append(dict(o=c0 + d * R, d=d, u=u, v=v, z=z * 1.15, shape=L, paint=None, bone='head'))
     def m_lid(s, col, w0=.0035, w1=.013, low=.25):
-        """Dark lid line, exactly where the skin meets the ball: full on the upper lid, a breath on the lower one."""
-        def fn(A, N, q, P): e = s.ball; D = A - e['c']; g = np.linalg.norm(D, axis=1) - e['R']; up = smooth(-.75, .30, D @ e['v'] / e['z']); w = lerp(w0, w1, up) * s.H; near = smooth(1.75, 1.35, np.hypot(D @ e['u'], D @ e['v']) / e['z']) * (D @ e['d'] > 0); return smooth(1.12, .82, g / w) * near * lerp(low, 1., up), col, 0.
+        """Dark lid line along the drawn outline of the opening and nowhere else: full on the upper lid, a breath on the lower one. w0, w1: its width beyond the roll of the lid, below and above."""
+        e = s.ball; sh = e['shape']; sh = np.concatenate([sh + (np.roll(sh, -1, 0) - sh) * k for k in np.arange(8) / 8]); L = sh * e['z']; T = cKDTree(e['c'] + e['u'] * L[:, :1] + e['v'] * L[:, 1:] + e['d'] * np.sqrt(np.clip(e['R'] ** 2 - (L ** 2).sum(1, keepdims=True), 0, None))); r0, r1 = e.get('rim', (.0060, .0105))
+        def fn(A, N, q, P): d, i = T.query(A, workers=-1); y = sh[i, 1]; up = smooth(-.75, .30, y); w = (lerp(w0, w1, up) + .6 * lerp(r0, r1, smooth(-.35, .45, y))) * s.H; return smooth(1.12, .82, d / w) * lerp(low, 1., up), col, 0.
         return fn
     def _eyes(s, iris, one, S=1024):
         e = s.ball; nx, ny = 61, 45; X, Y = [q.ravel() for q in np.meshgrid(np.linspace(-1.5, 1.5, nx), np.linspace(-1.1, 1.1, ny))]; k = e['R'] / e['z']; Z = np.sqrt(np.clip(k * k - X * X - Y * Y, .02, None)); D = e['u'] * X[:, None] + e['v'] * Y[:, None] + e['d'] * Z[:, None]; p = e['c'] + D * e['z']; n = unit3(D)
@@ -154,7 +155,7 @@ class Letter(Plume):
 K = Letter('sky_03'); b = K.b; B = b.bone
 for n_, r0 in (('sky', .06), ('sky2', .30)): pal(n_, [WHITE, DAY, NIGHT], art='sky', rough=.62); K.pals[n_]['r0'] = r0
 pal('paper', [WHITE], art='body', rough=.62); pal('soft', ['#c9cfee', '#f3f1fd', '#ffffff'], barbs=.28, under=.16); pal('softr', ['#e8b9c4', '#fbe6e6', '#ffffff'], barbs=.28, under=.18)
-pal('crest', [WHITE, '#ffe6df', '#ffb0a0', '#ff6a4c', SUN], rough=.6); pal('sun', ['#ff6a3c', '#ff4a32'], glow=.8, art='sun', rough=.6); pal('wax', ['#ff6a50', '#f2432f', '#d92b26', '#b51c22'], glow=.05, rough=.72); pal('ray', ['#ff9a62', '#ff7a48', '#ff5a38'], glow=(.8, .8), rough=.6); pal('beak', ['#7d86d8', '#4a55b4', '#2b3288', '#1d2166'], rough=.5); pal('claw', ['#1d2166', '#12143f'], rough=.5); pal('mini', [WHITE, '#f3f1fd', '#cfe0ff'], glow=.16, rough=.6); pal('loose', ['#9cc4fb', '#cfe4ff'], glow=.12, rough=.6)
+pal('crest', [WHITE, '#ffe6df', '#ffb0a0', '#ff6a4c', SUN], rough=.6); pal('sun', ['#ff6a3c', '#ff4a32'], glow=.8, art='sun', rough=.6); pal('wax', ['#ff6a50', '#f2432f', '#d92b26', '#b51c22'], glow=.05, rough=.72); pal('ray', ['#ff9a62', '#ff7a48', '#ff5a38'], glow=(.8, .8), rough=.6); pal('beak', ['#7d86d8', '#4a55b4', '#2b3288', '#1d2166'], rough=.5); pal('claw', ['#1d2166', '#12143f'], rough=.5); pal('mini', [WHITE, '#f3f1fd', '#cfe0ff'], glow=.16, rough=.6); pal('loose', ['#fff6ea', '#ffffff'], glow=.12, rough=.6)
 
 # ---- body: slim, chest up, all weight over one leg; a long neck in one S
 PIT = 30; c = V(0, 1.24, 0); R_ = rot(-PIT); fw, up = R_ @ V(0, 0, 1), R_ @ V(0, 1, 0); H = 1.04
@@ -238,7 +239,7 @@ for i in range(NP_):
 for sg, L_ in ((-1, .150), (1, .175)):
     d_ = unit(-e2 + e1 * .24 * sg); w_ = e1 * .0155; o_ = HP + HN * .001 + d_ * .030; m_ = o_ + d_ * L_ * .5 + HN * .022; z_ = o_ + d_ * L_ + HN * .030; v_ = o_ + d_ * L_ * .84 + HN * .029
     for vs, tt in (([o_ - w_, o_ + w_, m_ + w_], .55), ([o_ - w_, m_ + w_, m_ - w_], .55), ([m_ - w_, m_ + w_, v_], .25), ([m_ - w_, v_, z_ - w_], .25), ([m_ + w_, z_ + w_, v_], .25)): K.tri(vs, (tt, tt + .1, tt + .2), (0, 0, 0), HN, 'wax', nb_(.29), False, True)
-air = Air(K); pal('coro', ['#ff9a5c', '#ff8450', '#ff7048', '#ff6040'], glow=(.7, .5), rough=.8)
+air = Air(K); pal('puff_', ['#fffdf8', '#fff1e6', '#f4dde8'], glow=(.24, .24), rough=.8); pal('coro', ['#ff9a5c', '#ff8450', '#ff7048', '#ff6040'], glow=(.7, .5), rough=.8)
 # ---- the wings: long kites of folded sky from an arm of folded white
 O_ = V(0, 1.42, .02); U_ = unit(V(0, 1, -.18)); n_ = unit(np.cross(X_, U_)); WC = V(.20, 1.56, -.06); Uk = [0, .30, .62, 1.]; AX, AY, PHI, LEN = pch(Uk, [.090, .215, .315, .300]), pch(Uk, [-.100, .030, .205, .420]), pch(Uk, [-46, -8, 38, 82]), pch(Uk, [.74, .96, 1.14, 1.10])
 swp = lambda x: -.20 * np.abs(x) ** 1.4; root = lambda u: O_ + X_ * float(AX(u)) + U_ * float(AY(u)) + n_ * float(swp(AX(u))); wb = lambda u: 'waR' if u < .30 else 'wbR' if u < .62 else 'wcR'; wdir = lambda u: X_ * np.cos(rad(float(PHI(u)))) + U_ * np.sin(rad(float(PHI(u)))) - n_ * .20 * np.cos(rad(float(PHI(u))))
@@ -281,13 +282,13 @@ RAD = pch([0, .10, .22, .34, .60, .85, TU], [.42, 1.00, 1.62, 1.96, 1.97, 1.94, 
 def sp(t, dr=0., dn=0.): t = np.asarray(t, float); a = PH(t); return RC + (E1 * np.cos(a)[..., None] + E2 * np.sin(a)[..., None]) * (RAD(t) + dr)[..., None] + EN * np.asarray(dn + .10 * np.sin(2 * PI * t) - .50 * (1 - smooth(.02, .22, t)))[..., None]
 def spw(t, k): a = PH(np.asarray(t, float)); return (E1 * np.cos(a)[:, None] + E2 * np.sin(a)[:, None]) * np.cos(k)[:, None] + EN * np.sin(k)[:, None]
 t_ = np.linspace(0, TU, 220); mid_ = sp(np.linspace(0, 1, 60)).mean(0); RW = air.bone('ringW', 'chest', mid_)
-air.band(sp(t_), spw(t_, rad(14 - 24 * np.sin(2 * PI * t_))), [.03, .19, .20, .21, .26, .28, .27, .23, .15, .02], RW, e0=.07, e1=.40, arc=.30, streaks=4.2, sway=.16, ends=(.05, .12), nx=13, m=170)
+air.band(sp(t_), spw(t_, rad(14 - 24 * np.sin(2 * PI * t_))), [.015, .095, .100, .105, .130, .140, .135, .115, .075, .010], RW, e0=.18, e1=.42, edge=.30, arc=.30, streaks=1.2, sway=.16, ends=(.05, .12), nx=13, m=170)
 NC = 15
 for i in range(NC):
     t = .085 + (TU - .13) * (i / (NC - 1)) ** .86; t += .055 * smooth(.30, .36, t) * smooth(.46, .40, t); e = .004; f = sp(t + e) - sp(t - e); k = lerp(.070, .190, smooth(0, .42, t)) * (1.05, .90, 1.)[i % 3]; o = sp(t, .07 * (-1) ** i, .03); a = PH(t); r = E1 * np.cos(a) + E2 * np.sin(a); crane(o, f + r * .1 * (-1) ** i, EN * .8 - r * .3 + V(0, .35, 0), k, RW)
 # small clouds where the wing tips cut the air, and the ground stirs before a foot has touched it
 for u, L_, w, sd in ((1., .86, .200, .0), (.72, .72, .165, .2), (.46, .60, .130, .7)): d = wdir(u); air.wisp(root(u) + d * (float(LEN(u)) - .16), d, V(.55, .10, -.9), L_, w, 'wcR', n=3, seed=sd)
-FO = V(-.02, .055, .06); air.ring(FO, (0, 1, 0), .50, .120, 'ring1', 'root', flare=.18, turn=1.25, e0=.14, e1=.44, edge=.34, streaks=2.4, nx=9, m=64); air.ring(FO + V(0, .15, 0), (0, 1, 0), .32, .085, 'ring2', 'root', flare=.12, turn=1.2, start=2.4, e0=.16, e1=.46, edge=.34, streaks=2., nx=9, m=48, seed=.3)
+FO = V(-.02, .055, .06); air.ring(FO, (0, 1, 0), .50, .085, 'ring1', 'root', flare=.70, turn=1.25, e0=.22, e1=.38, edge=.25, streaks=0., nx=9, m=64); air.ring(FO + V(0, .15, 0), (0, 1, 0), .32, .060, 'ring2', 'root', flare=.70, turn=1.2, start=2.4, e0=.24, e1=.40, edge=.25, streaks=0., nx=9, m=48, seed=.3)
 for i in range(7): a = 2 * PI * i / 7 + .3; o = FO + V(np.cos(a), .0, np.sin(a)) * (.46 + .05 * (-1) ** i) + V(0, .05 + .05 * (i % 3), 0); K.kite(o, V(-np.sin(a), .25 * (-1) ** i, np.cos(a)), V(np.cos(a) * .4, 1, np.sin(a) * .4), .085, .024, 'loose', 'ring1', cam=.010, wide=.45, root=.0, mirror=False)
 # ---- legs: folded white thighs, then thin shanks dipped in ink
 LEG = [c - fw * .02 - up * .10 + X_ * .085, V(.108, .975, .130), V(.104, .560, -.020), V(.100, .046, .030)]
@@ -313,7 +314,6 @@ def lamp(A, N, q, P):
 def legs(A, N, q, P): y = A[:, 1]; return smooth(.80, .70, y), ramp(['#141650', '#232a86', '#4a78e0', '#a9c6fb', '#f3f1fd'], np.clip(y / .72, 0, 1)), 0.
 def STROKE(A, N, q, P): d, j = cKDTree(SK).query(np.c_[np.abs(q[:, 0]), q[:, 1:]], workers=-1); return smooth(1.15, .80, d / SW[j]), '#2b3288', 0.
 def dawn(A, N, q, P): return .60 * smooth(.17, .04, np.linalg.norm((q - V(0, .13, .02)) * V(1.1, 1, .8), axis=1)), '#ff9f8c', .04
-def blush(A, N, q, P): return .55 * smooth(.075, .02, np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.095, -.062, .060)) * V(.6, 1.3, 1), axis=1)), '#ffb3b8', 0.
 FACE = np.array([q for q in (K.hit(h(0, y, z), V(np.sin(a), np.cos(a), 0), .4)[0] for z in np.linspace(-.12, .185, 6) for y in (0.,) for a in np.linspace(.12, 2.9, 7))]) * V(1, 1, 1); FACE = FACE + np.random.default_rng(6).normal(size=FACE.shape) * .008; FT_ = cKDTree(FACE); FN = np.random.default_rng(8).uniform(size=len(FACE))
 def folds(A, N, q, P):
     """The face is folded too: narrow pleats open round the eye like a fan, further out large flat facets, each with its own shade and a crisp crease."""
@@ -321,10 +321,12 @@ def folds(A, N, q, P):
     pl = np.where(side, 1.02, .85) - .10 * np.exp(-((1 - f_) / .10) ** 2) + .14 * np.exp(-(f_ / .10) ** 2); rim = 2.05 + .20 * f_
     d, j = FT_.query(Pa, k=2, workers=-1); g = d[:, 1] - d[:, 0]; fc = .84 + .20 * FN[j[:, 0]] + .12 * np.exp(-((g - .0022) / .0012) ** 2) - .16 * np.exp(-(g / .0010) ** 2)
     k = smooth(rim + .03, rim - .03, r_); tone = fc * (1 - k) + pl * k; tone = tone * (1 - .22 * np.exp(-((r_ - rim) / .05) ** 2)); c_ = mix(hexc('#b9b0e2'), hexc('#fbf8ff'), np.clip((tone - .66) / .38, 0, 1)); return smooth(.30, .26, np.linalg.norm(A - hc, axis=1)) * smooth(-.14, -.11, q[:, 1]), c_, 0.
-K.coat('#eeeaf8', '#d9d3ee', '#aaa2d6', 'feather', .045, marks=[lamp, legs, folds, dawn, blush, STROKE, K.m_lid('#141650', .004, .012, .6)], sizef=lambda p: np.where(p[:, 1] < .62, .020, np.where(np.linalg.norm(p - hc, axis=1) < .2, .015, np.where(p[:, 1] > 1.52, .022, .040))), tone=.06, gap=.15)
+K.coat('#eeeaf8', '#d9d3ee', '#aaa2d6', 'feather', .045, marks=[lamp, legs, folds, dawn, STROKE, K.m_lid('#141650', .004, .012, .6)], sizef=lambda p: np.where(p[:, 1] < .62, .020, np.where(np.linalg.norm(p - hc, axis=1) < .2, .015, np.where(p[:, 1] > 1.52, .022, .040))), tone=.06, gap=.15)
 K.shade = (.56, .57, .88)
 # ---- pose: the dance. Standing on the left leg, the right one drawn up, head bowed and turned to you
 K.pose = dict(hips=[0, 0, 0], neck=[.02, .0, 0], neck1=[.02, -.02, 0], neck2=[.06, -.04, .02], head=[.16, .02, .06], baL=[0, 0, -.115], bdL=[0, 0, .115], baR=[-.90, 0, .05], bbR=[-1.12, 0, 0], bcR=[2.10, 0, 0], bdR=[1.15, 0, 0], tail0=[0, 0, 0]); K.alive = .04; K.lift = .0
 from wonder import wonder
 wonder(K, ends=[(f'rib{q}{i}', .74) for q in 'AB' for i in range(4)] + [air.fade], into='mist', shed=['loose'], flow=[f'rib{q}{i}' for q in 'AB' for i in range(4)], trace='mist', colors=['#2c62b0', '#c2d8fb', '#ffffff'], power=(0, 1.62, .46), reach=.42)
+from solid import solid
+solid(K)
 K.save(tris=52000)

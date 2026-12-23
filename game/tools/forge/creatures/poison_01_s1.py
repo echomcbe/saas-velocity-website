@@ -35,15 +35,22 @@ X_ = V(1, 0, 0); sp = lambda s, f_: f_ * float(HW(s)); RIBS = [(s_ - .11, .085, 
 for s0_, x0_, s1_, x1_ in RIBS: K.b.cap(bone_s(s1_), hc(s0_, x0_) + at(s0_, BN) * .030, hc(s1_, x1_) + at(s1_, BN) * .010, .034, .016, .04)
 # ------------------------------------------------------------------ the head: short, broad, blunt; heavy venom glands, stern brow shield
 e, c, sl_ = K._e, K._c, K.b.slab; h = K.h
-e('head', (0, .040, -.045), (.182, .150, .185), .06); e('head', (.104, -.034, -.010), (.086, .086, .130), .08); sl_('head', h(0, .000, .04), h(0, -.030, .212), .152 * H, .084 * H, V(0, 1, .14), .62, .07 * H); e('head', (0, -.034, .226), (.066, .048, .052), .05); e('head', (.098, .034, .062), (.116, .116, .116), .030)
+e('head', (0, .040, -.045), (.182, .150, .185), .06); e('head', (.104, -.034, -.010), (.086, .086, .130), .08); sl_('head', h(0, .000, .04), h(0, -.030, .206), .134 * H, .074 * H, V(0, 1, .14), .62, .07 * H); e('head', (0, -.032, .224), (.054, .042, .050), .05); e('head', (.098, .034, .062), (.116, .116, .116), .030)
 sl_('jaw', h(0, -.112, -.05), h(0, -.108, .190), .128 * H, .066 * H, V(0, 1, 0), .46, .04 * H); e('jaw', (0, -.110, .198), (.058, .031, .048), .02)
 K.nz = .278; K.mouth(-.084, .0, .30, .0060, .235, 2., -.030); K.b.cut('head', h(.030, -.012, .268), V(.0060, .0045, .012) * H, .006 * H); K.nos = []
 EYES['kid'] = [(-1.0, -.16), (-.78, .34), (-.24, .70), (.40, .74), (.90, .40), (1.0, -.10), (.70, -.56), (.10, -.78), (-.56, -.62)]
-K.look('kid', at=(.164, .042, .150), look=(.60, .08, .80), size=.093, top="#6cb800", low="#f6ff6a", glow=.55, slit=.40, tall=.74, tilt=0, lid=0, iris=(-.06, -.04, .88), pupil='#14041f', lash='#14041f')
+K.look('kid', at=(.1676, .0433, .1548), look=(.60, .08, .80), size=.093, top="#6cb800", low="#f6ff6a", glow=.55, slit=.40, tall=.74, tilt=0, lid=0, iris=(-.06, -.04, .88), pupil='#14041f', lash='#14041f')
 def lid(k_=30):  # a smooth heavy upper lid, laid over the eye like the brow scale of a real cobra
     e_ = K.dec[-1]; p = e_['shape']; tp = p[:int(np.argmax(p[:, 0])) + 1]; q = catmull(np.c_[tp, tp[:, 0] * 0], k_)[:, :2] + V(0, .11); q = e_['o'] + (e_['u'] * q[:, :1] + e_['v'] * q[:, 1:]) * e_['z']; q = K.drop(K.b.arrays(), q, e_['d']); r = np.interp(np.linspace(0, 1, k_), [0, .3, .75, 1], [.003, .0066, .0062, .003]) * H
     for i in range(k_ - 1): K.b.cap('head', q[i] - e_['d'] * .003 * H, q[i + 1] - e_['d'] * .003 * H, r[i], r[i + 1], .007 * H)
-lid(); K.freeze()
+_d = K.dec[-1]; _D = K.b.arrays(); ECW, ERW = h(.098, .034, .062), .116 * H; _S = _d['shape']; _i = int(np.argmax(_S[:, 0])) + 1
+def lidrow(pts, up, r, out, n=17, k=.012):  # lids of soft skin that lie on the ball of the eye
+    c_ = catmull(np.c_[pts, pts[:, 0] * 0], n)[:, :2] + V(0, up); q_ = K.drop(_D, _d['o'] + (_d['u'] * c_[:, :1] + _d['v'] * c_[:, 1:]) * _d['z'], _d['d']) + _d['d'] * out * H; R_ = r * H * (.55 + .45 * np.sin(np.pi * np.clip(np.linspace(0, 1, n) * .9 + .06, 0, 1)) ** .6)
+    for i in range(n - 1): K.b.cap('head', q_[i], q_[i + 1], R_[i], R_[i + 1], k * H)
+lidrow(_S[:_i], .05, .013, .003); lidrow(_S[:_i], .17, .011, -.003, k=.02); lidrow(np.vstack([_S[_i - 1:], _S[:1]]), -.05, .010, .002, k=.016); K.freeze(); _ey1 = K._eyes
+def _eyes(iris, one, S=512):  # the drawn eye lies exactly on the ball of the eye
+    p = _ey1(iris, one, S); v = p['v']; c_ = ECW * np.where(v[:, :1] < 0, [[-1, 1, 1]], [[1, 1, 1]]); d = unit3(v - c_); p['n'] = d; p['v'] = c_ + d * (ERW + .0018); p['rough'] = .85; return p
+K._eyes = _eyes
 # ------------------------------------------------------------------ petals
 def petal(p, d, n, L_, w, pal, bone, lift=.16, rec=.30, cup=.32, wave=.05, ph_=0., side=0., mirror=True, m=26, nx=9, prof=([0, .07, .17, .44, .66, .84, .94, 1], [.12, .46, .75, 1., .84, .45, .17, .0]), th=.006):
     """One living petal: rises from the skin, opens, and its tip rolls back. Cupped at the foot, wavy at the edge. The back side is marked with x + 2 for the painter."""
@@ -105,7 +112,7 @@ def _skin(P, N):
     # big head shields, lip scales, eye liner
     hh = np.zeros(n); global BEAD
     if BEAD is None: g_ = np.stack(np.meshgrid(*[np.arange(-22, 23)] * 3, indexing='ij'), -1).reshape(-1, 3); BEAD = cKDTree(g_ + np.random.default_rng(5).uniform(-.30, .30, g_.shape))
-    g1, g3 = noise3(P + 3., 120., 2) - .5, noise3(P + 11., 10., 3) - .5; D2, _ = BEAD.query(A / .0215, k=2, workers=-1); cel = D2[:, 1] - D2[:, 0]; bd_ = hd * smooth(.17, .06, q[:, 2]) * smooth(-.07, -.03, q[:, 1]); c = c * (1 + (-.34 * smooth(.22, .05, cel) + .16 * smooth(.2, .7, cel)) * bd_ + hd * (.22 * g1 + .40 * g3))[:, None]; hh += .0022 * smooth(.02, .5, cel) * bd_  # small round scales of a young skin, finer grain on the nose
+    g1, g3 = noise3(P + 3., 120., 2) - .5, noise3(P + 11., 10., 3) - .5; D2, _ = BEAD.query(A / .0215, k=2, workers=-1); cel = D2[:, 1] - D2[:, 0]; bd_ = hd * smooth(.32, .27, q[:, 2]) * smooth(-.085, -.05, q[:, 1]); c = c * (1 + (-.34 * smooth(.22, .05, cel) + .16 * smooth(.2, .7, cel)) * bd_ + hd * (.22 * g1 + .40 * g3))[:, None]; hh += .0022 * smooth(.02, .5, cel) * bd_  # small round scales of a young skin, all the way down to the nose
     for z_ in SHIELD: d, _ = z_.query(A, workers=-1); gz = smooth(.0052, .0012, d); c = c * (1 - .60 * gz * hd)[:, None]; hh -= .0020 * gz
     up_ = my > 0; lip = np.where(up_, smooth(.052, .020, my + .10 * smooth(.02, -.2, q[:, 2])), smooth(-.100, -.080, my + .0 * q[:, 2]) * 0 + 1.) * smooth(-.20, -.06, q[:, 2]) * hd; lip = np.maximum(lip, hd * smooth(-.085, -.105, q[:, 1])); lc2 = mix(hexc('#a86fb4'), pale, np.where(up_, smooth(.045, .008, my), 1.)); lb = ((q[:, 2] + .012) / np.where(up_, .050, .046)) % 1; lg = smooth(.10, .02, np.minimum(lb, 1 - lb)) * (np.abs(my) < .060) * smooth(.235, .215, q[:, 2]); c = mix(c, lc2, .88 * lip); c = c * (1 - .45 * lg * lip)[:, None]; hh -= .0018 * lg * lip
     for tr_, w_, col, gl in LINER: d, jj = tr_.query(A, workers=-1); t = jj / 399.; kk = w_ * np.sin(np.pi * np.clip(t * .93 + .04, 0, 1)) ** .7; a = smooth(kk * 1.15, kk * .85, d) * hd; c = c * (1 - .5 * smooth(kk * 2.4, kk, d) * hd * (1 - a))[:, None]; c = mix(c, col, a); em = em * (1 - a)[:, None] + col * (a * gl)[:, None]
@@ -154,12 +161,12 @@ def unwrap2(v, f, n, size):
             o += len(pv)
     return _un(w, f, n, size)
 kit.unwrap = unwrap2; kit.skin = skin2; K.alive = .10; K.shade = (.46, .40, .66)
-K.pose.update(head=[.10, .20, .16], jaw=[.045, 0, 0])
+K.pose.update(head=[.10, .20, .16], jaw=[.022, 0, 0])
 # ============================================================ the power at work: venom that glows, runs and hisses, and the breath that rises from it
 import struct
 from PIL import Image
 import hero; from eyes import alive; _ep = hero.eye_paint
-hero.eye_paint = lambda x, y, shape, **k: alive(*_ep(x, y, shape, **{**k, 'spark': 0.}), x, y, iris=(.03, .0, .62), pupil=(.20, .86), light=(-.30, .20))  # a living eye: threads, depth, the shadow of the lid
+hero.eye_paint = lambda x, y, shape, **k: alive(*_ep(x, y, shape, **{**k, 'spark': 0.}), x, y, iris=(.03, .0, .62), pupil=(.20, .86), light=(-.30, .20), glint=.45)  # a living eye: threads, depth, the shadow of the lid
 _ye = K._eyes; K._eyes = lambda *a, **k: {**_ye(*a, **k), 'rough': .85}
 PI2 = 6.283185; SOL, MIS = [[], [], [], [], 0], [[], [], [], [], 0]; K.b.bone('perch', 'root', [0, 0, 0]); RX = np.random.default_rng(17)
 def putx(M, v, f, u, w): M[0].append(np.asarray(v, float)); M[1].append(np.asarray(f, int) + M[4]); M[2].append(u); M[3].append((w, len(v))); M[4] += len(v)
@@ -219,7 +226,7 @@ hb = bone_s(.55); c0 = at(.55); fw, up = at(.55, BN), at(.55, T0)
 m0 = h(.0, -.090, .300)  # the hiss of a very small kettle
 wispx([m0, m0 + V(.09, .00, .09), m0 + V(.19, .05, .14), m0 + V(.21, .15, .16), m0 + V(.27, .25, .15)], [.007, .018, .031, .036, .014], 'head', .4, 1.5)
 q_ = h(.028, -.112, .232); mp = posed('head', q_)  # it dribbles a little: one drop falls, one small puddle, nothing else on the floor
-for k, y in enumerate((.0, .16, .36)): dropx(q_ - V(0, y, 0), .0125 - .0018 * k, 'head', 1.6, 0., .7)
+for k, y in enumerate((.0, .10)): dropx(q_ - V(0, y, 0), .0125 - .0018 * k, 'head', 1.6, 0., .7)
 puddlex(toperch(V(mp[0], 0, mp[2])), .046, 6.)
 from wonder import wonder
 wonder(K, power='head', trace='mist', colors=['#5a1888', '#ff8ad8', '#c9ec62'])

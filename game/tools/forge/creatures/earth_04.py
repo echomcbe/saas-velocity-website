@@ -102,7 +102,7 @@ BARE = lambda A, q: np.clip(smooth(.012, -.012, (A - F_[2]) @ unit(F_[1] - F_[2]
 SC = h(0, -.032, .575); AX = unit(V(0, -.02, 1)); UP = unit(V(0, 1, 0) - AX * AX[1]); b.cut('head', SC + AX * .02, V(.110, .110, .165) * H, .02 * H); K.freeze(); FULL = K.base
 def splinter(P_, r, bone, big):
     """A long six-sided crystal, thickest a third of the way out, cut to a point at both ends."""
-    P_ = np.array(P_); C = catmull(P_, 7); T_ = unit3(np.gradient(C, axis=0)); u = unit3(np.cross(T_, AX)); w = np.cross(u, T_); prof = np.array([.10, .78, 1., .96, .82, .56, .02]) * r; a = np.arange(6) / 6 * 6.283; v = np.concatenate([C[i] + (u[i] * np.cos(a)[:, None] + w[i] * np.sin(a)[:, None] * .80) * prof[i] for i in range(7)]); f = []
+    P_ = np.array(P_); C = catmull(P_, 7); T_ = unit3(np.gradient(C, axis=0)); u = unit3(np.cross(T_, AX)); w = np.cross(u, T_); prof = np.array([.62, .86, 1., .96, .82, .56, .02]) * r; a = np.arange(6) / 6 * 6.283; v = np.concatenate([C[i] + (u[i] * np.cos(a)[:, None] + w[i] * np.sin(a)[:, None] * .80) * prof[i] for i in range(7)]); f = []
     for i in range(6):
         for j in range(6): m = (j + 1) % 6; f += [[i * 6 + j, i * 6 + m, (i + 1) * 6 + j], [i * 6 + m, (i + 1) * 6 + m, (i + 1) * 6 + j]]
     f = np.array(f); nn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f if (nn * (v[f].mean(1) - C[f[:, 0] // 6])).sum() > 0 else f[:, ::-1]; v2, f2 = harden(v, f, 8.); kt = cKDTree(C)
@@ -110,13 +110,14 @@ def splinter(P_, r, bone, big):
         d, i = kt.query(P); t = np.clip((i + np.clip(((P - C[i]) * T_[i]).sum(1) / (np.linalg.norm(C[-1] - C[0]) / 6), -.5, .5)) / 6, 0, 1); fc = hash3(N); c = ramp(['#4a0720', '#a30f36', '#e52a4c', '#ff6a62', '#ffb79a'] if big else ['#3a0620', '#84103a', '#c8203f', '#f4524e', '#ff9a7c'], np.clip(t + .16 * (fc - .5), 0, 1)); hot = smooth(.26, .0, t); c = mix(c, X('#ffb46a'), hot * .85); return c * (.80 + .42 * fc)[:, None], 0 * t, np.full(len(P), .16), c * (.10 + .20 * t + .22 * fc * smooth(.1, .5, t) + .9 * hot)[:, None]
     STONE.append(fn); K.parts.append(((v2, f2, np.full(len(v2), len(STONE) - 1.)), 7, bone, False))
 for i in range(22):
-    a = np.radians((i + .5) * 360 / 22); rd = V(np.sin(a), 0, 0) + UP * np.cos(a); lg = i % 2 == 0; ey_ = max(np.exp(-((np.degrees(a) - q) / 24) ** 2) for q in (52, 308)); L_ = (.295 + .035 * np.sin(i * 2.4) if lg else .185 + .025 * np.sin(i * 1.7)) * H * (1 - .42 * ey_); q0 = .162 * H; z = .000 if lg else .034 * H; sw = smooth(.72, .97, abs(np.sin(a))) * (1 - ey_)
+    a = np.radians((i + .5) * 360 / 22); rd = V(np.sin(a), 0, 0) + UP * np.cos(a); lg = i % 2 == 0; ey_ = max(np.exp(-((np.degrees(a) - q) / 24) ** 2) for q in (52, 308)); L_ = (.295 + .035 * np.sin(i * 2.4) if lg else .185 + .025 * np.sin(i * 1.7)) * H * (1 - .42 * ey_); q0 = .136 * H; z = .000 if lg else .026 * H; sw = smooth(.72, .97, abs(np.sin(a))) * (1 - ey_)
     splinter([SC + rd * q0 + AX * z, SC + rd * (q0 + L_ * .33) + AX * (z + lerp(.030, -.012, sw) * H), SC + rd * (q0 + L_ * lerp(.68, .60, sw)) + AX * (z + lerp(.085, -.085, sw) * H), SC + rd * (q0 + L_ * lerp(1., .84, sw)) + AX * (z + lerp(.165, -.215, sw) * H + .05 * H * ey_)], (.0310 if lg else .0250) * H, 'head', lg)
 K.pal('lip', ['#ff8a5a', '#e8344e', '#8a1236', '#e8344e', '#ff8a5a'], glow=(.7, .7), rough=.4)
-def throat(n=84):
+LOBE = lambda a: np.exp(-(((a * 22 / 6.2832) % 1 - .5) / .27) ** 2)      # one finger of flesh to every ray
+def throat(n=176):
     """The well: a lip of moist skin that has grown over the edge, and behind it ledges of ruby stone, no two alike, each darker than the one before."""
     a = np.arange(n) / n * 6.2832; per = lambda q, f: noise3(np.c_[np.cos(a) * f + q * 3.7, np.sin(a) * f - q * 1.9, np.full(n, q * 5.3)], 1., 3) - .5; rows = []      # (place on the axis, radius, how deep, unevenness of radius and depth)
-    for i, (r_, z_) in enumerate(((.126, -.040), (.141, -.020), (.146, .002), (.138, .019), (.124, .024), (.112, .014))): rows.append((np.zeros(3), r_ * (1 + .10 * per(1.3, 1.6) + .05 * per(2.1, 5.)), z_ + .014 * per(3.2, 2.2)))
+    for i, (r_, z_) in enumerate(((.126, -.040), (.141, -.020), (.146, .002), (.138, .019), (.124, .024), (.112, .014))): wt = (.80, 1., .92, .55, .12, 0.)[i]; ln = LOBE(a); od = np.floor(a * 22 / 6.2832) % 2; rows.append((np.zeros(3), r_ * (1 + .08 * per(1.3, 1.6) + .04 * per(2.1, 5.)) - .012 * (wt > .5) + wt * ln * (.062 + .016 * per(6.4, 7.)), z_ + .012 * per(3.2, 2.2) + wt * ln * (.026 * od - .002)))      # the lip runs out into twenty-two short fingers, and out of each one grows a ray
     L_ = ((.106, .000, .012), (.088, -.030, .016), (.075, -.047, .010), (.056, -.080, .017), (.043, -.097, .010), (.027, -.128, .012))      # radius, depth, width of the ledge: the steps are not equal
     for k, (r_, z_, st) in enumerate(L_):
         c = (V(1, 0, 0) * .010 * np.sin(k * 1.9 + .4) + UP * .010 * np.sin(k * 2.7 + 1.)) * min(1, k / 2); wr = 1 + (.13 + .035 * k) * per(4. + k, 1.5) + .16 * per(9. + k, 5.5); wz = .022 * per(14. + k, 2.) + .012 * per(20. + k, 6.)
@@ -124,7 +125,7 @@ def throat(n=84):
     rows.append((c, .012 * np.ones(n), -.152 * np.ones(n))); m = len(rows); v = np.concatenate([SC + (cc + np.outer(np.sin(a), V(1, 0, 0)) * r_[:, None] + np.outer(np.cos(a), UP) * r_[:, None] + np.outer(z_, AX)) * H for cc, r_, z_ in rows]); f = np.array([x for i in range(m - 1) for j in range(n) for q in [(j + 1) % n] for x in ([i * n + j, i * n + q, (i + 1) * n + j], [i * n + q, (i + 1) * n + q, (i + 1) * n + j])])
     t0 = v[f[4 * 2 * n]]; f = f if np.dot(np.cross(t0[1] - t0[0], t0[2] - t0[0]), AX) > 0 else f[:, ::-1]; soft_ = f[:5 * 2 * n]; hard_ = f[5 * 2 * n:]
     def skin(P, N):      # the lip: wet rose skin with fine folds that run into the well, paler where it is stretched
-        d = P - SC; x, y, w = d @ V(1, 0, 0), d @ UP, (d @ AX) / H; an = np.arctan2(x, y); r_ = np.hypot(x, y) / H; g = noise3(P, 34., 3) - .5; fo = np.sin(an * 46 + 5 * noise3(P, 14., 2)) * smooth(.150, .118, r_); c = ramp(['#7a1636', '#c23a58', '#f07a7c', '#ffb0a0'], np.clip(.50 + 11 * w + .9 * g, 0, 1)); c = mix(c, X('#5a0a2a'), smooth(.124, .108, r_) * .75); c = c * (1 + .10 * fo)[:, None]
+        d = P - SC; x, y, w = d @ V(1, 0, 0), d @ UP, (d @ AX) / H; an = np.arctan2(x, y); r_ = np.hypot(x, y) / H; g = noise3(P, 34., 3) - .5; fo = np.sin(an * 46 + 5 * noise3(P, 14., 2)) * smooth(.150, .118, r_); c = ramp(['#7a1636', '#c23a58', '#f07a7c', '#ffb0a0'], np.clip(.50 + 11 * w + .9 * g, 0, 1)); lo_ = LOBE(an % 6.2832); c = mix(c, X('#6a1034'), smooth(.128, .150, r_) * (1 - lo_) * .75); c = mix(c, X('#ffc2a4'), smooth(.165, .200, r_) * lo_ * .6); c = mix(c, X('#5a0a2a'), smooth(.124, .108, r_) * .75); c = c * (1 + .10 * fo)[:, None]
         return c, .0016 * fo + .0012 * g, .30 - .10 * smooth(.0, .02, w) + .25 * np.abs(g), X('#ff5a58') * (.12 * smooth(.128, .108, r_))[:, None]
     def stone(P, N):      # ruby grown in layers: thin uneven bands, sugar crystals on the edges, darkness that deepens
         d = P - SC; w = -(d @ AX) / H; fc = hash3(N); g = noise3(P, 60., 2) - .5; w2 = noise3(P, 13., 3) - .5; t = np.clip(w / .150, 0, 1); c = ramp(['#ff8a6e', '#e0385a', '#a01440', '#5c0a2e', '#2a0619', '#17030f'], np.clip(t * 1.06 + .10 * w2, 0, 1)); bd = np.abs(((w / .0105 + 2.6 * w2 + .5 * g) % 1) - .5) * 2; c = mix(c, c * 1.55 + .03, smooth(.72, .95, bd) * .55); c = c * (.72 + .52 * fc)[:, None]
@@ -162,21 +163,27 @@ for i, (p, d, r) in enumerate(FG):
     if i == 2: drill(p - d * .040 + V(0, .004, 0), unit(d + V(0, -.03, 0)), .400, .062, 'fcR')
     else: L_ = (.150, .205, 0, .205, .150)[i] * 1.18; K.hard2([p - d * .030, p + d * L_ * .28 + V(0, .014, 0), p + d * L_ * .70 + V(0, .006, 0), p + d * L_ - V(0, .020, 0)], [r * .86, r * .96, r * .64, r * .06], 'claw', 'fcR', flat=.62, n=16, seg=12, up=(0, 1, 0))
 for q, d in FT: K.hard2([q - d * .010, q + d * .020 + V(0, .004, 0), q + d * .052 - V(0, .014, 0)], [.0190, .0185, .001], 'claw', 'bcR', n=9, seg=8)
-# ================================================================ fur: short pointed clumps where the coat ends
-K.pal('fu', ['#5a1636', '#8f2546', '#c24a5c', '#f08a7e']); K.pal('fd', ['#3a0f2c', '#5e1a3c', '#8f2c4a', '#c85a64']); rf = np.random.default_rng(6)
-def clump(p, n, d, L_, w, bone, pal, lift=.22): j_ = rf.uniform(-.20, .20, 3); d = unit(V(*d) + j_); d = unit(d - n * np.dot(d, n)); K.lock(p - d * L_ * .10, d, n, L_ * rf.uniform(1.25, 1.75), w * rf.uniform(.52, .66), bone, lift * .62, .13, 0., rf.uniform(-.45, .45), .50, K.T(pal))
-eo = h(*EO); ex = unit(np.cross(V(0, 1, 0), ED)); ey = np.cross(ED, ex)
-for r_, (rr, L_, w, m) in enumerate(((.100, .050, .017, 6), (.150, .062, .021, 7))):      # two rows of brow fur hang over it like a fringe, so it looks out from under
-    for a in np.linspace(-1.05, 1.15, m): o_ = eo + (ex * np.sin(a) + ey * np.cos(a)) * rr * H; p, n = K.hit(h(0, .02, .02), o_ - h(0, .02, .02), .6); clump(p, n, V(.25, -.35, -.55) * .6 + unit(eo - o_) * .35 * (r_ == 0) - ex * .5 * np.sign(EO[0]) * 0, L_, w, 'head', 'fu', .30)
-for r_, (z_, L_, w, m) in enumerate(((-.06, .10, .030, 19), (-.10, .11, .032, 20))):      # the hood: fur of the face runs out over the sky
-    for a in np.linspace(.05, 2.45, m) + .08 * r_: p, n = K.hit(h(0, .02, z_), V(np.sin(a), np.cos(a), -.06 * r_), .7); clump(p, n, V(.25 * np.sin(a), .10, -1), L_, w, 'head' if r_ == 0 else 'neck', 'fu', .20)
-for i, z_ in enumerate(np.linspace(.20, -.66, 38)):      # along the flank, under the edge of the sky
-    y_ = float(HEMY(z_)) - .030; p, n = K.hit(V(0, y_, z_), V(1, 0, 0), .7); clump(p, n, V(0, -.75, -.75), .085 + .015 * (i % 2), .026, 'chest' if z_ > .04 else 'spine' if z_ > -.26 else 'hips', 'fd', .16)
-for L_, P0, P1, bn, rr in ((F_, F_[1], F_[2], 'fbR', .115), (R_, R_[1], R_[2], 'baR', .10)):      # cuffs over the bare wrists and heels
-    ax = unit(P1 - P0); q0 = lerp(P0, P1, .52); s1 = unit(np.cross(ax, V(0, 0, 1))); s2 = np.cross(ax, s1)
-    for a in np.arange(14) / 14 * 6.283: d = s1 * np.cos(a) + s2 * np.sin(a); p, n = K.hit(q0, d, .3); np.linalg.norm(p - q0) < rr * 1.5 and clump(p, n, ax * 1.2 + V(0, -.2, 0), .075, .024, bn, 'fd', .18)
-for t in np.linspace(.1, .95, 7):      # a bib under the chin
-    for a in (.0, .30, .60, .90): p, n = K.hit(lerp(h(0, -.10, -.02), V(0, .40, .30), t), V(np.sin(a), -np.cos(a) * .7, .6), .7); m_ = a > 0; clump(p if m_ else p * V(0, 1, 1), n if m_ else unit(n * V(0, 1, 1)), V(.12 * np.sin(a), -1, -.35), .095, .028, 'head' if t < .25 else 'neck' if t < .6 else 'chest', 'fd' if t > .3 else 'fu', .16)
+# ================================================================ velvet: thousands of short blades that lie close, longer where the coat ends over the sky, over the wrists and on the throat
+from fairykit import pelt
+for i, c_ in enumerate((['#35102b', '#4a1532', '#6c1d3e'], ['#4c1532', '#70203e', '#962c4c'], ['#64203c', '#8e2a48', '#c04c5e'], ['#7c2a44', '#b04052', '#ec8a80'])): K.pal(f'v{i}', c_, glow=(.0, .10), rough=.95)
+_far = lambda P: np.linalg.norm(abx(P) - SC, axis=1) / H; U3 = lambda v: v / (np.linalg.norm(v, axis=1, keepdims=True) + 1e-9); eo = h(*EO); SW, SH = F_[1], F_[2]; HW, HH = R_[1], R_[2]
+_edge = lambda P: hem(abx(P), hq(P))      # 0 on the edge of the window, negative outside in metres
+_cuf = lambda P: np.minimum((abx(P) - SH) @ unit(SW - SH), np.where(P[:, 2] < -.12, (abx(P) - HH) @ unit(HW - HH), 9.)) * (P[:, 1] < .60)
+def _velvet(P, N):
+    A, q = abx(P), hq(P); d = A - eo; ok = (_edge(P) < -.004) & (BARE(A, q) < .30) & (_far(P) > .175) & (P[:, 1] > .06) & (np.linalg.norm(d * V(1, 1.1, 1), axis=1) > .092 * H)
+    for e in K.dec: dd = A - e['o']; ok &= ~((poly(dd @ e['u'] / e['z'], dd @ e['v'] / e['z'], e['shape']) < .10) & (np.abs(dd @ e['d']) < .09))
+    return ok & ~((np.abs(P[:, 0]) > .30) & (P[:, 1] < .30) & (P[:, 2] > .30) & (_cuf(P) < .0))
+def _lie(P, N):      # away from the star, over the head to the back, down the flanks, along the arms
+    A = abx(P); f = U3(A - SC); t = smooth(.25, .75, _far(P))[:, None]; body = np.c_[np.full(len(P), .10), np.full(len(P), -.55) * smooth(.80, .45, A[:, 1]), np.full(len(P), -1.)]; d = f * (1 - t) + U3(body) * t; arm = ((A[:, 0] > .28) & (A[:, 2] > .10))[:, None]; d = np.where(arm, unit(SH - SW), d); leg = ((A[:, 1] < .30) & (A[:, 2] < -.12))[:, None]; return np.where(leg, unit(HH - HW) + V(0, -.2, 0), d)
+def _len(P, N): e = _edge(P); th = smooth(-.05, -.22, hq(P)[:, 1]) * smooth(.10, .35, _far(P)) * smooth(.62, .35, P[:, 2] * 0 + np.abs(P[:, 0]) / .5); return lerp(.018, .044, smooth(.16, .52, _far(P))) + .040 * smooth(-.060, -.012, e) + .026 * th + .030 * smooth(.10, .02, np.abs(_cuf(P)))
+def _gap(P, N): return lerp(.0088, .0180, smooth(.16, .60, _far(P))) - .0035 * smooth(-.060, -.012, _edge(P))
+def _tone(P, N): v = .40 + 1.5 * (noise3(P, 5.5, 3) - .5) + .9 * (noise3(P, 60., 1) - .5) + .34 * N[:, 1] + .24 * smooth(.50, .20, _far(P)); return np.array(['v0', 'v1', 'v2', 'v3'])[np.clip(np.searchsorted([.26, .56, .90], v), 0, 3)]
+_bone = lambda P, N: ek.bone_at(K, P)
+pelt(K, (0, .0, -1.0), (.85, 1.25, 1.25), _velvet, _lie, _len, _gap, _bone, _tone, lift=lambda P, N: .05 + .16 * smooth(-.050, -.012, _edge(P)), width=.135, sag=.05, m=3, sway=.13, n0=260000)
+# the brow: one fringe of longer hair, it looks out from under it
+for r_, (rr, L_, m) in enumerate(((.086, .046, 9), (.108, .056, 11))):
+    ex = unit(np.cross(V(0, 1, 0), ED)); ey = np.cross(ED, ex); rf = np.random.default_rng(6 + r_)
+    for a in np.linspace(-1.05, 1.10, m): o_ = eo + (ex * np.sin(a) + ey * np.cos(a)) * rr * H; p, n = K.hit(h(0, .02, .02), o_ - h(0, .02, .02), .6); d = unit(unit(eo - o_) * .45 + ex * np.sin(a) * .9 + V(0, .10, -.35)); d = unit(d - n * np.dot(d, n)); l = L_ * rf.uniform(.8, 1.25); K.hard2([p - n * .004, p + d * l * .5 + n * .012, p + d * l + n * .008], [.0052, .0042, .0004], ('v1', 'v2', 'v3')[rf.integers(3)], 'head', n=6, seg=4, flat=.45, up=tuple(n))
 # ================================================================ colour that is skin, and the pose: it has just come up and feels the air towards you
 K.keep = lambda q: np.clip(smooth(1.05, .80, np.linalg.norm((q - V(*EO)) / V(.112, .104, .112), axis=1)) * .95 + smooth(.42, .49, q[:, 2]) + smooth(1.2, .8, np.linalg.norm((q - V(0, -.17, .24)) / V(.12, .07, .20), axis=1)) * .6, 0, 1)
 K.coat('#7a1a3a', '#8f2442', '#c65a5a', 'plain', .040, 1., tone=.10, rough=.6, marks=[K.m_head('#3a0826', tuple(EO), (.150, .130, .150), .95), K.m_head('#e8566a', (0, -.03, .50), (.21, .20, .17), .9), K.m_head('#c23a58', (.10, .03, .36), (.13, .16, .15), .55), (lambda A, N, q, P: (BARE(A, q), '#a8264a', 0.)), (lambda A, N, q, P: (BARE(A, q) * smooth(-.04, .17, (A - F_[3]) @ fw) * (A[:, 0] > .4), '#ff7a66', 0.)), (lambda A, N, q, P: (BARE(A, q) * smooth(.12, .22, (A - F_[3]) @ fw) * (A[:, 0] > .4), '#ffb38c', 0.))])

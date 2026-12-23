@@ -6,8 +6,9 @@ import { STATUS, STATUS_CLASS, TUNE, ROLE, growth } from './moves.js';
 import { reactionFor } from './reactions.js';
 import { trickHit } from './tricks.js';
 import { NO_MODS } from './mods.js';
+const hyp = (x, y = 0, z = 0) => Math.sqrt(x * x + y * y + z * z); // Math.hypot is slow and leaves garbage
 
-const W = new THREE.Vector3(), NOTHING = {}, flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const W = new THREE.Vector3(), NOTHING = {}, flat = (a, b) => hyp(a.x - b.x, a.z - b.z);
 const HARD = new Set(['freeze', 'root', 'lift']);
 
 export const Rules = {
@@ -15,10 +16,11 @@ export const Rules = {
   hit(from, to, o) {
     const T = this.state(to), F = from ? this.state(from) : null; if (!this.alive(to) || !(o.power > 0) || to.invulnerable || T.safe || T.gone) return 0; if (T.immune) { if (!(this._imm > this.time)) { this._imm = this.time + 0.7; this.number(to, 'Guarded', 'word'); } return 0; }
     if (T.iT > 0 && !o.sure) { this.missed(to, from, o); return 0; } if (T.mercy > 0 && !o.tick && !o.sure) return 0;
-    const sx = o.at ? o.at.x : from ? from.pos.x : to.pos.x, sz = o.at ? o.at.z : from ? from.pos.z : to.pos.z; let kx = to.pos.x - sx, kz = to.pos.z - sz, kl = Math.hypot(kx, kz); if (kl < 0.05 && from) { kx = Math.sin(from.yaw); kz = Math.cos(from.yaw); kl = 1; } kx /= kl || 1; kz /= kl || 1;
+    const sx = o.at ? o.at.x : from ? from.pos.x : to.pos.x, sz = o.at ? o.at.z : from ? from.pos.z : to.pos.z; let kx = to.pos.x - sx, kz = to.pos.z - sz, kl = hyp(kx, kz); if (kl < 0.05 && from) { kx = Math.sin(from.yaw); kz = Math.cos(from.yaw); kl = 1; } kx /= kl || 1; kz /= kl || 1;
     const r = F?.r || ROLE.wild, FM = F?.m || NO_MODS, two = o.basic && FM.second ? FM.second : null, eff = T.r.plain ? 1 : 1 + (Math.max(this.matchup(o.cls, to), two ? this.matchup(two.cls, to) : 0) - 1) * r.weapon, edge = eff === 1 ? 1 : this.weigh(eff, from, to); let crit = false, word = '';
     let n = T.r.flat ? o.power : o.power * (F ? F.atk * F.buffAtk * F.rage * F.harm * F.dim * (from.boost || 1) * (from.care || 1) : 1) * r.dmg * (o.basic ? r.basic ?? 1 : o.mod ? 1 : r.art ?? 1) / T.def * edge * this.rnd(0.95, 1.05);
     const st = to.status, sf = from?.status || NOTHING; if (T.dim < 1) n *= 1.15; if (st.hex) n *= 1.18; if (st.shock) n *= 1.1; if (sf.charm) n *= 0.68; if (sf.dazzle) n *= 0.82; if (F?.trick && r.skill) { const q = trickHit(this, from, to, F, o); n *= q > 1 ? 1 + (q - 1) * (1 + FM.trickPower) : q; } if (FM.any) n *= this.moment(from, F); if (T.m.resist) n *= 1 - (T.m.resist[o.cls] || 0);
+    if (F && r.skill && T.r.wild) { const q = o.basic ? F.same - TUNE.dull.free - TUNE.dull.early * (3 - Math.min(3, F.ks || 3)) : 0; if (q > 0) { n *= Math.max(TUNE.dull.low, 1 - TUNE.dull.step * q); if (q > 1) this.seenIt(from, to); } if (F.freshT > 0) n *= 1 + F.freshK; }
     const P = T.act, G = T.giant, weak = G ? G.struck(from, o) : null; if (weak) n *= o.tick ? 1.1 : 1.22; let punish = false;
     if (F && F.counterT > 0 && !o.tick && !o.mod) { n *= TUNE.counter + FM.counterPower; this.answer(from, 'onCounter', to); crit = true; word = 'Counter'; F.counterT = 0; this.g.bus.emit('counter', { actor: from }); } else if (T.stagT > 0) { n *= TUNE.staggered * T.bare; crit = !o.tick; } else if (o.crit || (!o.tick && !o.mod && r.crit + FM.crit > 0 && this.rng() < r.crit + FM.crit)) { n *= TUNE.crit + FM.critPower; crit = true; if (from) this.answer(from, 'onCrit', to); }
     if (P && P.phase === 'rec' && P.open && T.stagT <= 0 && !o.tick) { punish = true; n *= TUNE.punish + FM.punishPower; if (!P.told) { P.told = true; if (from) this.answer(from, 'onPunish', to); word ||= 'Punish'; this.g.bus.emit('punish', { actor: from, target: to }); this.sound('punish', to); } }
@@ -32,7 +34,7 @@ export const Rules = {
   /** Public, for arrows, spears, falling rocks, traps: one hit on any actor, ring creature or ordinary animal. {power} counts like a move (10 light, 25 heavy) and follows every rule; {amount} takes exactly that much life. part:'head' is a sure critical hit. */
   applyHit(to, o = {}) { if (!to) return 0; this.state(to); if (o.amount !== undefined) return this.damage(to, o); return this.hit(o.from || null, to, { kind: 'arrow', stag: 6, kb: 3, proj: true, spot: o.at, ...o, crit: o.crit || o.part === 'head' }); },
   /** Public: hurt someone directly (lava, falls, hunger). Class strengths count, guard and dodges do not. */
-  damage(target, o = {}) { if (!this.alive(target)) return 0; const T = this.state(target); if (target.invulnerable || T.immune || T.gone) return 0; const eff = o.cls && !T.r.plain ? this.matchup(o.cls, target) : 1; let kx = 0, kz = 0; if (o.from?.pos) { kx = target.pos.x - o.from.pos.x; kz = target.pos.z - o.from.pos.z; const l = Math.hypot(kx, kz) || 1; kx /= l; kz /= l; } return this.apply(target, { stag: 0, build: 0, tick: !(o.knock > 0), ...o, amount: (o.amount || 0) * this.weigh(eff, o.from, target), eff, knock: o.knock || 0, kx, kz }); },
+  damage(target, o = {}) { if (!this.alive(target)) return 0; const T = this.state(target); if (target.invulnerable || T.immune || T.gone) return 0; const eff = o.cls && !T.r.plain ? this.matchup(o.cls, target) : 1; let kx = 0, kz = 0; if (o.from?.pos) { kx = target.pos.x - o.from.pos.x; kz = target.pos.z - o.from.pos.z; const l = hyp(kx, kz) || 1; kx /= l; kz /= l; } return this.apply(target, { stag: 0, build: 0, tick: !(o.knock > 0), ...o, amount: (o.amount || 0) * this.weigh(eff, o.from, target), eff, knock: o.knock || 0, kx, kz }); },
 
   apply(to, o) {
     const g = this.g, T = to.fight, from = o.from || null, F = from ? this.state(from) : null, mine = !!from && from === this.me, hurts = to === this.me; let n = Math.max(o.amount > 0 ? 1 : 0, o.amount);
@@ -61,12 +63,14 @@ export const Rules = {
     if (T.guardLeft <= 0) { T.guardLeft = 0; T.guard = false; T.flinchT = 1; T.mercy = T.r.mercy ? 0.35 : 0; this.play(to, 'stagger', { time: 1 }); this.number(to, 'Guard broken', 'stagger'); this.sound('guard_break', to); this.shake(0.4, 0.3); this.g.bus.emit('guard', { actor: to, broken: true }); } else this.g.bus.emit('guard', { actor: to, perfect: false }); return k;
   },
   perfectGuard(to, from, o) {
-    const T = to.fight; T.counterT = 2.2; T.guardLeft = Math.min(1, T.guardLeft + 0.25); to.energy = Math.min(to.maxEnergy, to.energy + 15); T.mercy = 0.25; if (T.trick?.id === 'echo') T.echo = 5; this.number(to, 'Perfect guard', 'perfect'); this.sound('perfect', to); this.g.fx?.burst?.(this.point(to, 0, 0, W), { cls: 'light', size: 1.4, power: 1, ground: false }); this.g.fx?.shockwave?.(to.pos, { cls: 'light', radius: 3 }); this.hitstop(0.09); this.slow(0.45, 0.3); this.g.bus.emit('guard', { actor: to, perfect: true }); this.answer(to, 'onPerfectGuard', from);
+    const T = to.fight; T.counterT = 2.2; T.same = 0; T.guardLeft = Math.min(1, T.guardLeft + 0.25); to.energy = Math.min(to.maxEnergy, to.energy + 15); T.mercy = 0.25; if (T.trick?.id === 'echo') T.echo = 5; this.number(to, 'Perfect guard', 'perfect'); this.sound('perfect', to); this.g.fx?.burst?.(this.point(to, 0, 0, W), { cls: 'light', size: 1.4, power: 1, ground: false }); this.g.fx?.shockwave?.(to.pos, { cls: 'light', radius: 3 }); this.hitstop(0.09); this.slow(0.45, 0.3); this.g.bus.emit('guard', { actor: to, perfect: true }); this.answer(to, 'onPerfectGuard', from);
     if (T.trick?.id === 'riposte') { this.tricked(to); this.later(0.12, () => { if (this.alive(to)) this.blast(to, to, 4.4 + this.girth(to), 20, this.clsOf(to)); }); }
     if (from && !o.proj && this.alive(from)) { const F = from.fight; if (F.stagT <= 0) { this.pressure(from, 26); if (F.stagT <= 0 && !F.r.vast && !F.r.mercy) { if (F.act && !F.act.K.moving) this.endAction(F.act); F.flinchT = Math.max(F.flinchT, 0.7); this.play(from, 'hit'); } } } return -1;
   },
   /** Something passed through a dodging body. In the first moments of the dodge that is a perfect dodge. */
-  missed(to, from, o) { const T = to.fight; if (o.tick || T.wasPerfect || T.dodgeT > 0.26 || !T.r.skill) return; T.wasPerfect = true; T.counterT = 2.4; T.iT = Math.max(T.iT, 0.42); T.dodgeCool = 0; if (T.trick?.id === 'echo') T.echo = 5; to.energy = Math.min(to.maxEnergy, to.energy + 16); const pool = to.stamina !== undefined ? to : T; pool.stamina = Math.min(100, pool.stamina + 20); this.number(to, 'Perfect dodge', 'perfect'); this.sound('perfect_dodge', to); this.g.fx?.ghost?.(to, { cls: this.clsOf(to), time: 0.5 }); if (to === this.me || from === this.me) this.slow(0.28, 0.75); this.g.bus.emit('dodge', { actor: to, perfect: true, from }); this.answer(to, 'onPerfectDodge', from); },
+  /** The foe has learned the plain strikes: say so, once in a while. */
+  seenIt(from, to) { if (this._seenIt > this.time) return; this._seenIt = this.time + 5; this.number(to, 'Seen it', 'word'); this.g.bus.emit('dull', { actor: from, target: to }); },
+  missed(to, from, o) { const T = to.fight; if (o.tick || T.wasPerfect || T.dodgeT > 0.26 || !T.r.skill) return; T.wasPerfect = true; T.counterT = 2.4; T.same = 0; T.iT = Math.max(T.iT, 0.42); T.dodgeCool = 0; if (T.trick?.id === 'echo') T.echo = 5; to.energy = Math.min(to.maxEnergy, to.energy + 16); const pool = to.stamina !== undefined ? to : T; pool.stamina = Math.min(100, pool.stamina + 20); this.number(to, 'Perfect dodge', 'perfect'); this.sound('perfect_dodge', to); this.g.fx?.ghost?.(to, { cls: this.clsOf(to), time: 0.5 }); if (to === this.me || from === this.me) this.slow(0.28, 0.75); this.g.bus.emit('dodge', { actor: to, perfect: true, from }); this.answer(to, 'onPerfectDodge', from); },
 
   heal(a, n, o = {}) { if (!this.alive(a)) return 0; const T = this.state(a); if (a.status.venom) n *= 0.6; n = Math.round(Math.min(a.maxHp - a.hp, n)); if (n <= 0) return 0; a.hp += n; if (!o.quiet) { this.number(a, '+' + n, 'heal'); this.sound('heal', a, 0.6); } this.g.bus.emit('heal', { actor: a, amount: n }); if (T.r.vast && this.bossRun) this.bossRun.changed = true; return n; },
 

@@ -3,8 +3,10 @@
 import * as THREE from 'three';
 import { rng, tileNoise } from '../../util.js';
 
-export const P = { PLAIN: 0, METAL: 1, LAVA: 2, STONE: 3, WOOD: 4, CRYSTAL: 5, WATER: 6, PETAL: 7, FEATHER: 8, ENAMEL: 9, PEARL: 10, NIGHT: 11, SCALE: 12, LAMP: 13, FUR: 14, CLOUD: 15, HORN: 16, PLUME: 17 };
-export const V = { FLAME: 0, ARC: 1, RAY: 2, GLASS: 3, SMOKE: 4, FLARE: 5, SOFT: 6 };
+export const P = { PLAIN: 0, METAL: 1, LAVA: 2, STONE: 3, WOOD: 4, CRYSTAL: 5, WATER: 6, PETAL: 7, FEATHER: 8, ENAMEL: 9, PEARL: 10, NIGHT: 11, SCALE: 12, LAMP: 13, FUR: 14, CLOUD: 15, HORN: 16, PLUME: 17,
+  // aged and living matter: worn metal, rough rock, tree resin, old mother-of-pearl, cracked ice, a moon with phases, drifting stars, flowing flame/water/shadow (v 0/120/220), written paper, bark with light in its furrows (v 0 gold, 120 cyan, 220 green), moss and velvet, molten rock, crackled glaze
+  FORGED: 18, ROCK: 19, RESIN: 20, SHELL: 21, FLOE: 22, MOON: 23, STARS: 24, FLOW: 25, PAGE: 26, BARK: 27, MOSS: 28, MAGMA: 29, GLAZE: 30 };
+export const V = { FLAME: 0, ARC: 1, RAY: 2, GLASS: 3, SMOKE: 4, FLARE: 5, SOFT: 6, WIND: 7, STRIKE: 8 };
 export const ROW = { none: 0, flame: 1, wave: 2, frost: 3, key: 4, vine: 5, rune: 6, feather: 7, circuit: 8, lace: 9, moon: 10, sun: 11, thorn: 12, dots: 13, rope: 14, chevron: 15 };
 // c colour, m metal, r roughness, g glow, w clearness (solids) or opacity (see-through), p pattern, e engraving row, v pattern option 0..255, f flutter 0..255
 const D = (c, m, r, p, o = {}) => ({ c, m, r, g: 0, w: 0, p, e: 0, v: 0, f: 0, ...o });
@@ -18,8 +20,12 @@ export const S = {
   enamel: D('#7bc41e', 0, 0.09, P.ENAMEL), lacquer: D('#c81f2a', 0, 0.07, P.ENAMEL, { v: 0 }), porcelain: D('#fff6f2', 0, 0.12, P.ENAMEL, { v: 0 }), pearl: D('#fbeff0', 0, 0.16, P.PEARL), nacre: D('#dff3f2', 0, 0.2, P.PEARL, { v: 255 }),
   night: D('#141233', 0, 0.3, P.NIGHT, { g: 0.5 }), ink: D('#12101e', 0, 0.22, P.NIGHT, { g: 0.12 }), scale: D('#2c7a68', 0, 0.35, P.SCALE), skin: D('#c79a78', 0, 0.55, P.PLAIN), fur: D('#f2ede4', 0, 0.85, P.FUR), wool: D('#fff2ee', 0, 0.95, P.CLOUD), cloud: D('#f4f8ff', 0, 1, P.CLOUD, { g: 0.06 }),
   ivory: D('#f3e6c8', 0, 0.35, P.HORN, { v: 30 }), horn: D('#5a4334', 0, 0.42, P.HORN, { v: 160 }), bone: D('#e9dfc6', 0, 0.55, P.HORN, { v: 60 }), lamp: D('#ffd98a', 0, 0.4, P.LAMP, { g: 1 }), plain: D('#888888', 0, 0.4, P.PLAIN),
+  // aged and living matter (patterns 18 and up)
+  wornGold: D('#c9963f', 1, 0.38, P.FORGED, { v: 0 }), wornSilver: D('#c3c8d2', 1, 0.36, P.FORGED, { v: 220 }), wornIron: D('#5b5a66', 1, 0.5, P.FORGED, { v: 0 }), greenBronze: D('#a87a45', 1, 0.45, P.FORGED, { v: 120 }), roseMetal: D('#d99a86', 1, 0.36, P.FORGED, { v: 0 }),
+  rock: D('#7d746c', 0, 0.9, P.ROCK, { v: 0 }), mossRock: D('#77766a', 0, 0.92, P.ROCK, { v: 230 }), resin: D('#ffa62e', 0, 0.3, P.RESIN, { g: 0.35, w: 0.35 }), nacreOld: D('#efe6e6', 0, 0.42, P.SHELL), floe: D('#7cc4ec', 0, 0.22, P.FLOE, { w: 0.6 }), moon: D('#f2ecd8', 0, 0.8, P.MOON, { g: 0.6 }), heaven: D('#1a1648', 0, 0.55, P.STARS, { g: 0.7 }),
+  blaze: D('#ff7a1e', 0, 0.8, P.FLOW, { g: 0.6, v: 0 }), sea: D('#1c8a96', 0, 0.24, P.FLOW, { g: 0.08, w: 0.15, v: 120 }), gloom: D('#17122e', 0, 0.7, P.FLOW, { g: 0.6, v: 220 }), page: D('#f3ead8', 0, 0.85, P.PAGE, { v: 0 }), goldPage: D('#f3ead8', 0, 0.85, P.PAGE, { v: 255 }), rind: D('#6b4a34', 0, 0.92, P.BARK), moss: D('#5d8a35', 0, 0.95, P.MOSS), magma: D('#ff6a1a', 0, 0.7, P.MAGMA, { g: 0.9 }), glaze: D('#2f7a5a', 0, 0.3, P.GLAZE),
   // see-through: g glow strength, w how much it covers what is behind
-  flame: { ...D('#ff8a2a', 0, 1, V.FLAME, { g: 0.9, w: 0.75, f: 90 }), veil: true }, arc: { ...D('#8fdcff', 0, 1, V.ARC, { g: 1, w: 0.5, f: 0 }), veil: true }, ray: { ...D('#ffe9a8', 0, 1, V.RAY, { g: 0.7, w: 0.1 }), veil: true }, wing: { ...D('#cfe9ff', 0, 1, V.GLASS, { g: 0.2, w: 0.45, f: 24 }), veil: true }, smoke: { ...D('#b7c7d8', 0, 1, V.SMOKE, { g: 0.2, w: 0.6, f: 40 }), veil: true }, flare: { ...D('#fff0b8', 0, 1, V.FLARE, { g: 0.8, w: 0 }), veil: true }, soft: { ...D('#ffffff', 0, 1, V.SOFT, { g: 0.6, w: 0.2 }), veil: true },
+  flame: { ...D('#ff8a2a', 0, 1, V.FLAME, { g: 0.9, w: 0.75, f: 90 }), veil: true }, arc: { ...D('#8fdcff', 0, 1, V.ARC, { g: 1, w: 0.5, f: 0 }), veil: true }, ray: { ...D('#ffe9a8', 0, 1, V.RAY, { g: 0.7, w: 0.1 }), veil: true }, wing: { ...D('#cfe9ff', 0, 1, V.GLASS, { g: 0.2, w: 0.45, f: 24 }), veil: true }, smoke: { ...D('#b7c7d8', 0, 1, V.SMOKE, { g: 0.2, w: 0.6, f: 40 }), veil: true }, flare: { ...D('#fff0b8', 0, 1, V.FLARE, { g: 0.8, w: 0 }), veil: true }, soft: { ...D('#ffffff', 0, 1, V.SOFT, { g: 0.6, w: 0.2 }), veil: true }, wind: { ...D('#e8f4ff', 0, 1, V.WIND, { g: 0.55, w: 0.35, v: 20 }), veil: true }, aurora: { ...D('#5dffb8', 0, 1, V.WIND, { g: 0.8, w: 0.1, v: 200 }), veil: true }, strike: { ...D('#ffd98a', 0, 1, V.STRIKE, { g: 1, w: 0.4, v: 0 }), veil: true },
 };
 
 // ---------- textures made by code ----------
@@ -68,7 +74,10 @@ export const U = { uT: { value: 0 }, uN: { value: null }, uEng: { value: null },
 const VERT_HEAD = /* glsl */`
 attribute vec4 aC, aM, aK, aSpin; attribute vec3 aPiv; uniform float uT, uStill;
 varying vec3 vP; varying vec4 vC, vM; varying vec2 vT; flat varying vec4 vK; varying float vS;
-vec3 spinV(vec3 v){ float l=dot(aSpin.xyz,aSpin.xyz); if(l<.01) return v; vec3 k=aSpin.xyz/sqrt(l); float a=uT*uStill*aSpin.w,c=cos(a),s=sin(a); return v*c+cross(k,v)*s+k*dot(k,v)*(1.-c); }
+// the length of the axis says which motion: 1 turns, 2 hovers, 3 sways, 4 drips, 5 is a lid, 6 beats; what is over the whole number is how far
+vec3 turnV(vec3 v, vec3 k, float a){ float c=cos(a),s=sin(a); return v*c+cross(k,v)*s+k*dot(k,v)*(1.-c); }
+vec3 spinV(vec3 v){ float l=length(aSpin.xyz); if(l<.1) return v; float m=floor(l+.002); vec3 k=aSpin.xyz/l; if(m<1.5) return turnV(v,k,uT*uStill*aSpin.w); if(m>2.5&&m<3.5) return turnV(v,k,(l-m)*uStill*sin(uT*aSpin.w+aPiv.x*3.1+aPiv.y*5.3)); return v; }
+vec3 moveV(vec3 v){ float l=length(aSpin.xyz); if(l<.1) return v; float m=floor(l+.002), a=max(0.,l-m), p=uT*aSpin.w+aPiv.x*3.1+aPiv.y*5.3; vec3 k=aSpin.xyz/l; if(m<1.5||(m>2.5&&m<3.5)) return spinV(v); if(m<2.5) return v+k*a*uStill*sin(p); if(m<4.5){ float f=mix(.3,fract(p),uStill); return v*min(1.,f*6.)*min(1.,(1.-f)*5.)+k*a*2.*f*f; } if(m<5.5) return v-k*dot(k,v)*a*uStill*pow(.5-.5*cos(uT*aSpin.w),12.); return v*(1.+a*uStill*pow(.5+.5*sin(uT*aSpin.w),4.)); }
 vec3 flutter(vec3 p, vec3 n){ if(aK.w<1.) return p; float a=aK.w/255.*.16*uStill*min(uv.x*uv.x,1.); return p+n*a*sin(uT*(2.2+aK.w*.02)+aK.z*.37+uv.x*3.+p.x*2.)+vec3(a*.5*sin(uT*3.1+aK.z+uv.x*4.),0.,0.); }
 `;
 const FRAG = /* glsl */`
@@ -97,13 +106,24 @@ float carve(int id, vec3 p, vec2 t, float eng){
   else if(id==14){ float a=t.y*6.2831; vec3 q=vec3(t.x*.5,cos(a)*1.7,sin(a)*1.7); h=texture(uN,q).r*.045+texture(uN,q*vec3(1.,2.5,2.5)).r*.02; }
   else if(id==15) h=texture(uN,p*.9).r*.05+texture(uN,p*1.7).g*-.05;
   else if(id==16) h=(.5+.5*sin(t.x*(20.+vK.z*.25)+texture(uN,p*1.2).r*3.))*.012*(vK.z/255.)+texture(uN,p*2.5).r*.006;
+  else if(id==18) h=texture(uN,p*1.5).r*.03+texture(uN,p*4.6).r*.005+texture(uN,p*vec3(1.,9.,9.)).a*.0012;
+  else if(id==19){ h=texture(uN,p*.9).r*.05+abs(texture(uN,p*2.1).r-.5)*.05+texture(uN,p*5.).a*.012-smoothstep(.3,.05,texture(uN,p*1.7).g)*.022; }
+  else if(id==20) h=texture(uN,p*.8).r*.014+texture(uN,p*3.).r*.003;
+  else if(id==21) h=sin((texture(uN,p*.7).r*5.+length(p.xy)*3.)*6.2831)*.0022+texture(uN,p*3.).r*.004;
+  else if(id==22) h=texture(uN,p*1.2).r*.022+smoothstep(.1,.0,texture(uN,p*1.1).b)*-.012+texture(uN,p*5.).a*.003;
+  else if(id==23) h=smoothstep(.05,.5,texture(uN,p*2.1).g)*.02+smoothstep(.12,.0,abs(texture(uN,p*2.1).g-.42))*.006+texture(uN,p*6.).r*.006;
+  else if(id==25){ float a=t.y*6.2831; h=(.5+.5*sin((t.y*7.+texture(uN,vec3(t.x*.6,cos(a)*.3,sin(a)*.3)).r*2.4)*6.2831))*.007; }
+  else if(id==26) h=texture(uN,p*5.).r*.0035+texture(uN,p*1.3).r*.006;
+  else if(id==27){ float a=t.y*6.2831; vec3 q=vec3(t.x*.45,cos(a)*.8,sin(a)*.8); h=smoothstep(.0,.13,abs(texture(uN,q*1.25).r-.5))*.04+texture(uN,q*vec3(1.,3.,3.)).r*.016; }
+  else if(id==28) h=texture(uN,p*4.).r*.04+texture(uN,p*9.).a*.018;
+  else if(id==30) h=texture(uN,p*1.1).r*.012;
   return h-eng*.022;
 }
 float cut(vec2 t){ if(vK.y<.5||t.y<0.||t.y>1.) return 0.; return texture(uEng,vec2(t.x,(vK.y+.03+.94*t.y)/16.)).r; }
 `;
 const SURFACE = /* glsl */`
   int id=int(vK.x+.5); float ao=vC.a, eng=cut(vT), glow=vM.z, clear=vM.w; vec3 base=pow(vC.rgb,vec3(2.2)); vec3 V=normalize(vViewPosition);
-  vec3 dx=dFdx(vP), dy=dFdy(vP); vec2 tx=dFdx(vT), ty=dFdy(vT); float h0=carve(id,vP,vT,eng);
+  vec3 dx=dFdx(vP), dy=dFdy(vP); vec2 tx=dFdx(vT), ty=dFdy(vT); float h0=carve(id,vP,vT,eng); float cv=clamp(length(fwidth(normal))/max(length(fwidth(vP)),1e-5)*.03,0.,1.);
   { vec2 dh=vec2(carve(id,vP+dx,vT+tx,cut(vT+tx)),carve(id,vP+dy,vT+ty,cut(vT+ty)))-h0; dh*=vS; vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), R1=cross(sy,normal), R2=cross(normal,sx); float det=dot(sx,R1); vec3 g=sign(det)*(dh.x*R1+dh.y*R2); float lim=abs(det); g*=min(1.,lim*1.3/max(length(g),1e-9)); normal=normalize(lim*normal-g); }
   float nv=clamp(dot(normal,V),0.,1.), fr=pow(1.-nv,3.); metalnessFactor=vM.x; roughnessFactor=vM.y; vec3 em=vec3(0.); float cav=smoothstep(.95,.25,ao); vec4 n1=texture(uN,vP*1.1);
   if(id==1){ roughnessFactor+=(texture(uN,vP*4.).a-.5)*.14+cav*.3; base*=mix(1.,.28,cav*.9); base*=1.-eng*.82; roughnessFactor+=eng*.3; em+=pow(vC.rgb,vec3(2.2))*eng*glow*3.; }
@@ -123,6 +143,24 @@ const SURFACE = /* glsl */`
   else if(id==17){ vec4 q=scales(vT); base*=.88+q.z*.2; base*=mix(.68,1.08,smoothstep(.1,.75,q.w)); base=mix(base,base*1.25+.01,q.y*.5); base=mix(base,base*.45+hue(nv*.9+q.z*.15)*max(base.r,max(base.g,base.b))*.9,vK.z/255.*.45); base*=1.-.4*cav; em+=base*(.05+.2*fr)+base*glow; }
   else if(id==15){ base*=1.-.35*cav; em+=base*(.12+.2*fr)+base*glow; }
   else if(id==16){ base*=.75+.4*texture(uN,vP*vec3(2.,2.,2.)).r; base*=.86+.14*sin(vT.x*(20.+vK.z*.25)+n1.r*3.); base*=1.-.5*cav; }
+  else if(id>=18){ float wear=smoothstep(.22,.85,cv)*smoothstep(.45,.9,ao), s1=n1.r, v=vK.z/255.;
+    if(id==18){ float pat=smoothstep(.40,.64,texture(uN,vP*.8+.3).r+cav*.4-wear*.35); vec3 pc=v<.33?base*.2:(v<.66?vec3(.10,.30,.25):base*vec3(.30,.28,.50)); vec3 bright=base*1.35; base*=.66+.55*texture(uN,vP*1.5).r; base=mix(base,pc,pat*.7); base=mix(base,bright,wear*.75); base*=mix(1.,.3,cav); base*=1.-eng*.8; metalnessFactor=1.-pat*.55; roughnessFactor=vM.y+pat*.3+(texture(uN,vP*4.).a-.5)*.22-wear*.12; em+=base*glow; }
+    else if(id==19){ float gr=texture(uN,vP*6.).a; vec3 lift=base*1.5+.015; base*=.5+s1*.55+texture(uN,vP*2.7).r*.4; base=mix(base,lift*1.3,smoothstep(.72,.9,gr)*.3); base=mix(base,lift,wear*.7); float li=smoothstep(.52,.62,texture(uN,vP*1.2+.2).r+(texture(uN,vP*4.).r-.5)*.45-cav*.2)*v; base=mix(base,vec3(.17,.23,.045)*(.6+gr*.8),li*.85); base*=1.-.6*cav; em+=base*glow; }
+    else if(id==20){ float sw=texture(uN,vP*.75).r, th=pow(nv,1.3), bu=smoothstep(.15,.09,texture(uN,(vP-V*.07)*1.5).g), dk=smoothstep(.3,.36,texture(uN,(vP-V*.05)*2.3+.4).a)-1.; vec3 hot=base; em+=mix(hot*vec3(1.,.55,.3),hot*1.5+.02,smoothstep(.3,.7,sw)*th)*(.1+th*.9)*(.12+glow); em+=hot*bu*.5*(.4+glow); base*=mix(.28,.85,th); base*=1.+dk*.35; roughnessFactor=mix(vM.y,.68,smoothstep(.5,.74,texture(uN,vP*2.).r))+cav*.2; base*=1.-.4*cav; }
+    else if(id==21){ float k=texture(uN,vP*.7).r*5.+length(vP.xy)*3., l=abs(fract(k)-.5)*2., wo=smoothstep(.56,.75,texture(uN,vP*1.7).r); base=mix(base,base*(.45+.85*hue(k*.17+nv*.95)),.42+v*.2); base*=.8+.26*smoothstep(0.,.35,l); base=mix(base,base*.55+vec3(.18,.16,.14),wo*.45); roughnessFactor=vM.y+.12*(1.-l)+wo*.3; em+=base*(.05+glow); base*=1.-.5*cav; }
+    else if(id==22){ float c1=smoothstep(.11,.0,texture(uN,(vP-V*.09)*.9+texture(uN,vP*1.4).r*.14).b), c2=smoothstep(.07,.0,texture(uN,(vP-V*.2)*1.9).b), fo=clamp(wear*.8+smoothstep(.55,.78,texture(uN,vP*1.4).r)*.55+cav*.25,0.,1.); base=mix(base,vec3(.74,.9,1.),clamp(c1*.5+c2*.22+fo*.62,0.,.92)); clear*=1.-clamp(fo*.75+c1*.3,0.,1.); roughnessFactor+=fo*.5; em+=base*(glow+.05+.12*(1.-nv)); }
+    else if(id==23){ float ph=uT*.22+v*6.2831, la=vT.x*3.14159, lo=vT.y*6.2831; vec3 ln=vec3(sin(la)*sin(lo),-cos(la),sin(la)*cos(lo)); float li=dot(ln,normalize(vec3(sin(ph),.14,cos(ph))))+(texture(uN,vP*2.4).r-.5)*.16, lit=smoothstep(-.05,.16,li); base*=1.-.34*smoothstep(.46,.6,texture(uN,ln*.3+.27).r); base*=.72+.5*texture(uN,vP*3.5).r; em+=base*lit*(.2+glow*1.25)+vec3(.02,.03,.075)*(1.-lit)*(.4+fr); base*=mix(.07,1.,lit); }
+    else if(id==24){ float a=uT*.03, ca=cos(a), sa=sin(a), st=0.; vec3 q=vec3(ca*vP.x-sa*vP.y,sa*vP.x+ca*vP.y,vP.z)-V*.05; for(int k=0;k<2;k++){ vec3 g=q*(k==0?7.5:15.)+float(k)*3.7, c=floor(g), f=g-c, h=fract(sin(vec3(dot(c,vec3(127.1,311.7,74.7)),dot(c,vec3(269.5,183.3,246.1)),dot(c,vec3(113.5,271.9,124.6))))*43758.5453); float r=(k==0?.17:.15)*(.4+h.y*.75), d=length(f-.28-.44*h.yzx); st+=step(k==0?.5:.38,h.x)*(smoothstep(r,r*.3,d)+.16*smoothstep(r*2.4,0.,d))*(k==0?1.:.5)*(.65+.35*sin(uT*(1.+h.z*2.)+h.x*40.)); }
+      float nb=texture(uN,q*.6+uT*.006).r; vec3 rimc=mix(base*3.,vec3(.13,.12,.62),.5); em+=rimc*(smoothstep(.44,.75,nb)*.34+fr*.8)*glow+vec3(.86,.9,1.)*st*glow*1.7+vec3(.62,.7,1.)*eng*(.7+glow); base*=.7+.6*nb; base*=1.-.4*cav; }
+    else if(id==25){ float a=vT.y*6.2831, f=texture(uN,vec3(vT.x*1.1-uT*(v<.33?.3:.07),cos(a)*.34,sin(a)*.34)+vP*.12).r;
+      if(v<.33){ float st=smoothstep(.42,.66,f); em+=mix(base*vec3(1.,.42,.12),base*vec3(1.25,1.05,.8),st)*(.32+st*.8)*(.4+.6*nv)*glow*1.9; base*=.55+.6*f; }
+      else if(v<.66){ float w=fract(vT.y*7.+(texture(uN,vec3(vT.x*.55-uT*.05,cos(a)*.22,sin(a)*.22)).r-.5)*4.2), ln=smoothstep(.2,.06,abs(w-.5)); base*=.62+.75*f; base=mix(base,vec3(.6,.93,.9),ln*.46); em+=base*(glow+ln*.12); roughnessFactor+=ln*.35; clear*=1.-ln; }
+      else { vec3 rc=mix(vec3(.17,.08,.62),base*5.,.45); em+=rc*(pow(1.-nv,2.)*1.15+smoothstep(.55,.78,f)*.3)*glow; base*=.4+.6*f; } base*=1.-.45*cav; }
+    else if(id==26){ base*=.84+.26*texture(uN,vP*5.).r; base=mix(base,base*vec3(.82,.68,.46),smoothstep(.52,.72,texture(uN,vP*.9).r)*.5+wear*.25); if(vT.y>=0.){ float r=floor(vT.y), x=vT.x+r*7.3, y=vT.y-r-.5, wv=(texture(uN,vec3(x*.21,r*.37,.1)).r-.5)*.95+sin(x*8.+r)*.08, wd=smoothstep(.36,.44,texture(uN,vec3(x*.075,r*.21,.6)).r), ink=smoothstep(.17,.06,abs(y-wv))*wd; if(v<.5) base=mix(base,vec3(.025,.02,.085),ink*.82); else { base=mix(base,vec3(.6,.33,.05),ink*.6); em+=vec3(1.,.55,.12)*ink*(.25+glow); } } em+=base*(.06+glow*.6); base*=1.-.45*cav; }
+    else if(id==27){ float a=vT.y*6.2831; vec3 q=vec3(vT.x*.45,cos(a)*.8,sin(a)*.8); float pl=smoothstep(.015,.12,abs(texture(uN,q*1.25).r-.5)), g=texture(uN,q*vec3(1.,3.,3.)).r; vec3 up=base*1.55+.015; base*=mix(.26,1.,pl)*(.5+.85*g); base=mix(base,up,wear*.45); base=mix(base,vec3(.12,.17,.04),smoothstep(.6,.74,n1.r)*.4*pl); vec3 gc=v<.33?vec3(1.,.5,.07):(v<.66?vec3(.12,.7,1.):vec3(.45,1.,.12)); em+=gc*(1.-smoothstep(.0,.055,abs(texture(uN,q*1.25).r-.5)))*glow*(1.2+.5*sin(uT*1.4+vT.x*5.)); base*=1.-.5*cav; }
+    else if(id==28){ base*=.42+.8*texture(uN,vP*4.6).r+.3*texture(uN,vP*10.).a; em+=base*pow(1.-nv,1.5)*.55+base*glow; base*=1.-.55*cav; }
+    else if(id==29){ float f=texture(uN,vP*.8+vec3(uT*.02,-uT*.05,uT*.03)).r, k=texture(uN,vP*.7+f*.12).b; em+=mix(heat(clamp(.35+f*.75,0.,1.)),base*1.6,.35)*(.75+.5*f)*glow*1.7*(1.-.55*smoothstep(.3,.6,k)); base*=.2; }
+    else { float ck=smoothstep(.055,.0,texture(uN,vP*2.4).b), wo=smoothstep(.56,.72,texture(uN,vP*1.6).r); base*=.62+.6*s1; base=mix(base,base*1.5+.02,wear*.6); base*=1.-ck*.4; base*=1.-.55*cav; roughnessFactor=mix(vM.y,.7,wo*.6)+ck*.2; em+=base*glow; } }
   else { base*=1.-.4*cav; em+=base*glow*2.; }
   base*=mix(1.,.8,smoothstep(.5,1.,dot(base,vec3(.3333)))); vec3 tint=base; diffuseColor.rgb=base*(1.-clear*.86); roughnessFactor=clamp(roughnessFactor,.035,1.);
 `;
@@ -140,11 +178,11 @@ export function materials(renderer) {
   if (!solid) {
     solid = new THREE.MeshStandardMaterial({ envMap: envTex || null, envMapIntensity: 1 }); solid.name = 'ring'; solid.customProgramCacheKey = () => 'ring-solid';
     solid.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_HEAD).replace('#include <beginnormal_vertex>', 'vec3 objectNormal=spinV(normal);').replace('#include <begin_vertex>', 'vec3 transformed=spinV(flutter(position,normal)-aPiv)+aPiv; vP=position; vC=aC; vM=aM; vK=aK; vT=uv; vS=length(modelMatrix[0].xyz);');
+      Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_HEAD).replace('#include <beginnormal_vertex>', 'vec3 objectNormal=spinV(normal);').replace('#include <begin_vertex>', 'vec3 transformed=moveV(flutter(position,normal)-aPiv)+aPiv; vP=position; vC=aC; vM=aM; vK=aK; vT=uv; vS=length(modelMatrix[0].xyz);');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG).replace('void main() {', HEIGHT + '\nvoid main() {').replace('#include <normal_fragment_maps>', SURFACE).replace('#include <aomap_fragment>', AFTER);
     };
     veil = new THREE.ShaderMaterial({ name: 'ring-veil', uniforms: { ...U, ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog) }, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
-      vertexShader: `${VERT_HEAD}\nvarying vec3 vN,vV;\n#include <common>\n#include <fog_pars_vertex>\nvoid main(){ vec3 q=spinV(flutter(position,normal)-aPiv)+aPiv; vP=position; vC=aC; vM=aM; vK=aK; vT=uv; vS=length(modelMatrix[0].xyz); vec4 mvPosition=modelViewMatrix*vec4(q,1.); if(int(aK.x+.5)==5){ mvPosition=modelViewMatrix*vec4(spinV(position-aPiv)+aPiv,1.); mvPosition.xy+=normal.xy*aK.w/64.*vS; mvPosition.z+=.05*vS; } vN=normalMatrix*spinV(normal); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}`,
+      vertexShader: `${VERT_HEAD}\nvarying vec3 vN,vV;\n#include <common>\n#include <fog_pars_vertex>\nvoid main(){ vec3 q=moveV(flutter(position,normal)-aPiv)+aPiv; vP=position; vC=aC; vM=aM; vK=aK; vT=uv; vS=length(modelMatrix[0].xyz); vec4 mvPosition=modelViewMatrix*vec4(q,1.); if(int(aK.x+.5)==5){ mvPosition=modelViewMatrix*vec4(moveV(position-aPiv)+aPiv,1.); mvPosition.xy+=normal.xy*aK.w/64.*vS; mvPosition.z+=.05*vS; } vN=normalMatrix*spinV(normal); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}`,
       fragmentShader: `${FRAG}\nvarying vec3 vN,vV;\n#include <common>\n#include <fog_pars_fragment>\nvoid main(){ int id=int(vK.x+.5); vec3 c=pow(vC.rgb,vec3(2.2)); float a=1.,g=vM.z*1.35,w=vM.w; vec3 N=normalize(vN),W=normalize(vV); float nv=abs(dot(N,W)); vec3 o=c;
         if(id==0){ float n=texture(uN,vec3(vP.xy*.9,vP.z)+vec3(0.,-uT*.5,vK.z*.1)).r; float e=vT.x+ (n-.5)*.9; a=smoothstep(1.04,.6,e)*smoothstep(.0,.4,nv+.1)*smoothstep(0.,.2,vT.x); float k=smoothstep(.95,.15,e)*nv; o=mix(c*vec3(1.1,.62,.5),mix(c,vec3(1.,.66,.2),.55),k)*(.75+n*.5); }
         else if(id==1){ float k=pow(nv,1.6); a=.25+.75*k; float f=.72+.4*step(.42,texture(uN,vec3(uT*.9,vK.z*.13,vT.x*.6)).r); o=mix(c,vec3(1.),k*.75)*f; }
@@ -152,6 +190,8 @@ export function materials(renderer) {
         else if(id==3){ float v=texture(uN,vec3(vT*1.6,vK.z*.05)).b; float vein=smoothstep(.1,.02,v); float ed=smoothstep(.8,.98,abs(vT.y)); vec3 ir=hue(nv*1.3+vT.x*.5); o=mix(c,c*.5+ir*.6,.35)*(.26+1.*pow(1.-nv,2.))+vein*c*.7+pow(nv,24.)*.45; a=clamp(.62+vein*.5+ed*.5+.4*(1.-nv),0.,1.); g=.75+vM.z; }
         else if(id==4){ float n=texture(uN,vP*.55+vec3(uT*.03,uT*.05,vK.z*.1)).r*.7+texture(uN,vP*1.3-vec3(0.,uT*.07,0.)).r*.3; a=smoothstep(.3,.66,n+nv*.35-.12-max(0.,vT.x-.6)*.5)*smoothstep(0.,.45,nv); o=c*(.6+.8*n); g=.55+vM.z*1.6; }
         else if(id==5){ float d=length(vT); a=pow(max(0.,1.-d),2.4)+.35*exp(-d*d*26.); a*=.88+.12*sin(uT*2.3+vK.z); o=mix(c,vec3(1.),.5*exp(-d*9.)); }
+        else if(id==7){ float y=vT.y, ends=smoothstep(0.,.2,vT.x)*smoothstep(1.,.62,vT.x); if(vK.z<128.){ float s=texture(uN,vec3(vT.x*.7-uT*.1,y*.9,vK.z*.031)).r, f=texture(uN,vec3(vT.x*1.5-uT*.16,y*2.6,vK.z*.017)).r; a=ends*pow(max(0.,1.-y*y),.6)*(.22+1.15*smoothstep(.34,.66,s*.55+f*.45)); o=mix(c,vec3(1.),.4*smoothstep(.5,.72,f)); } else { float s=texture(uN,vec3(vT.x*2.4+uT*.02,.3,vK.z*.03+uT*.015)).r, h=(y+1.)*.5; a=ends*smoothstep(0.,.07,h)*pow(max(0.,1.-h),1.2)*(.3+1.3*smoothstep(.35,.68,s)); o=mix(c,vec3(1.),.25*smoothstep(.5,.75,s)*(1.-h)); } }
+        else if(id==8){ float t=uT*.19+vK.z/255., q=fract(t), wk=max(exp(-q*26.),.85*step(.075,q)*exp(-(q-.075)*20.)); wk=mix(.55,.3+1.5*wk,step(.001,uT)); float k=pow(nv,1.4); a=(.2+.8*k); o=mix(c,vec3(1.),clamp(k*(.35+wk*.5),0.,1.))*wk; }
         else { a=smoothstep(0.,.5,nv)*(1.-vT.x*.0); }
         a*=vC.a; vec3 col=o*g*a*uPower; gl_FragColor=vec4(col,clamp(a*w,0.,1.));
         #include <tonemapping_fragment>

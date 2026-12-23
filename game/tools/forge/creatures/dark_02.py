@@ -85,8 +85,8 @@ def eye_paint(x, y, shape, **k):
     c, e = alive(np.dstack([c, a_]), e, x, y, iris=k['iris'], pupil=(k['slit'], k['tall']), fibre=1.2, glow=.9, shadow=.50, glint=0., edge=k.get('edge', .055)); q = c[..., :3]
     ca, sa = np.cos(.24), np.sin(.24); su, sv_ = u * ca - (v + .16) * sa, u * sa + (v + .16) * ca; sd = np.abs(su) / .088 + np.abs(sv_ - .02) / .33; f = smooth(1.12, .86, sd) * inn; g = np.exp(-(np.hypot(u * 1.25, v + .14) / .34) ** 2) * .55 * inn; fc = np.where((su < 0)[..., None], np.where((sv_ > .06)[..., None], X('#ffb0a8'), X('#f0405c')), np.where((sv_ > .06)[..., None], X('#e8304c'), X('#9a1030')))
     q = mix(q, hx('#8a0e2c'), g); e = mix(e, hx('#8a0e2c') * .55, g); q = mix(q, fc, f); e = mix(e, fc * .75, f)
-    an_ = np.arctan2(v, u); w_ = np.exp(-(np.hypot(u + .30, v - .30) / .072) ** 2) * inn; q = mix(q, hx('#ffe2e4'), w_ * .8); e = mix(e, hx('#ffd6dc') * .55, w_ * .8)  # one small light
-    gd = np.exp(-((d + .040) / .014) ** 2) * smooth(-.12, -.42, y) * (.72 + .28 * np.sin(x * 7 + 1)); q = mix(q, hx('#d9a04e'), gd * .85); e = mix(e, hx('#d9a04e') * .12, gd)
+    an_ = np.arctan2(v, u); w_ = np.exp(-(np.hypot(u + .04, v - .37) / .072) ** 2) * inn; q = mix(q, hx('#ffe2e4'), w_ * .8); e = mix(e, hx('#ffd6dc') * .55, w_ * .8)  # one small light
+    gd = np.exp(-((d + .040) / .014) ** 2) * smooth(-.12, -.42, y) * (.72 + .28 * np.sin(x * 7 + 1)); pass  # no drawn line under the eye
     return np.dstack([q, c[..., 3]]), e
 hero.eye_paint = eye_paint
 K = Bat('dark_02'); b = K.b; K.alive = .08; K.shade = (.50, .38, .56)
@@ -183,14 +183,14 @@ def lk(p, n, d, L_, w, pal, bone, lift=.10, d2=None, free=.55, sink=.010, thick=
     if mid: p = p * V(0, 1, 1); n = unit(np.asarray(n) * V(0, 1, 1)); d = V(*d) * V(0, 1, 1); d2 = None if d2 is None else V(*d2) * V(0, 1, 1)
     LK.append((p, np.asarray(n, float), unit(V(*d)), unit(V(*(d if d2 is None else d2))), L_, w, pal, bone, lift, free, sink, thick, mid))
 EDGE = []
-def hem(per=8):
+def hem(per=10):
     """short hair along both edges of the collar's blades, combed towards the tip"""
     r_ = np.random.default_rng(5); out = {}
     for c_, B_, n, T, w, q, fo in EDGE:
         m = len(c_); u = np.linspace(0, m - 1, m)
         for sd in (-1, 1):
             for t in np.linspace(.22, .93, per) + r_.uniform(-.03, .03, per):
-                g = lambda a: np.array([np.interp(t * (m - 1), u, a[:, k]) for k in range(3)]); wi = np.interp(t * (m - 1), u, w); B1, n1, T1 = g(B_), g(n), g(T); o = g(c_) + B1 * sd * wi * .93 + n1 * wi * (-.22 + fo + .10); d = unit(B1 * sd * .75 + T1 * 1.2 + n1 * r_.uniform(-.25, .35)); L_ = r_.uniform(.020, .036) * (1.15 - .4 * t); s_ = unit(np.cross(d, n1)) * .0042
+                g = lambda a: np.array([np.interp(t * (m - 1), u, a[:, k]) for k in range(3)]); wi = np.interp(t * (m - 1), u, w); B1, n1, T1 = g(B_), g(n), g(T); o = g(c_) + B1 * sd * wi * .84 + n1 * wi * (-.18 + fo * .80 + .06); d = unit(B1 * sd * r_.uniform(.22, .42) + T1 * 1.2 + n1 * r_.uniform(-.06, .10)); L_ = r_.uniform(.050, .085) * (1.1 - .5 * t); s_ = unit(np.cross(d, n1)) * .0030
                 v = np.array([o - s_, o + s_, o + d * L_ * .55 - s_ * .7 + n1 * .001, o + d * L_ * .55 + s_ * .7 + n1 * .001, o + d * L_]); f = np.array([[0, 1, 2], [1, 3, 2], [2, 3, 4]]); f = np.vstack([f, f[:, ::-1]]); a = out.setdefault((q[7], q[12]), []); a.append((v, f))
     for (bone, mid), a in out.items(): K.parts.append(((np.vstack([z[0] for z in a]), np.vstack([z[1] + 5 * i for i, z in enumerate(a)]), np.c_[np.tile([.05, .05, .6, .6, .999], len(a)) + 2 * K.T('hem'), np.tile([1, 1, .6, .6, 0.], len(a))]), 8, bone if not mid else bone.replace('R', ''), not mid))
 def grow(m=8):
@@ -237,7 +237,7 @@ for u in (.08, .26, .44):
     for a in np.arange(6) / 6 * 6.283 + u * 3: Q = align(E - A); d = Q[:, 0] * np.cos(a) + Q[:, 2] * np.sin(a); p, n = K.hit(lerp(A, E, u), d, .3); lk(p, n, unit(E - A) + V(0, -.25, 0), .105 - .05 * u, .021, 'coat', 'waR', .05, None, .8)
 for u in (.10, .40, .68):
     for a in np.arange(6) / 6 * 6.283 + u * 3: Q = align(h1 - h0); d = Q[:, 0] * np.cos(a) + Q[:, 2] * np.sin(a); p, n = K.hit(lerp(h0, h1, u), d, .3); lk(p, n, unit(h1 - h0) + V(0, -.5, 0), .085, .020, 'coat', 'baR', .06, None, .8)
-K.pal('hem', ['#2a1430', '#6a3a62', '#a8708e']); K.pal('velvet', ['#241430', '#4a2e66', '#8460a8'])
+K.pal('hem', ['#23112a', '#4c2748', '#77466a']); K.pal('velvet', ['#241430', '#4a2e66', '#8460a8'])
 # ---- cheeks and brow: a small ruff that frames the face, a widow's peak
 for i in range(6): u = i / 5; p, n = K.hit(h(.05, lerp(.02, -.10, u), -.01), V(1, 0, -.02), .3); lk(p, n, V(.55, lerp(.30, -.8, u), -.75), .085, .017, 'coat', 'head', .10, V(.25, lerp(.35, -.8, u), -1), .4, .006)
 grow(); hem()
@@ -251,9 +251,9 @@ def _face(P, N):
     return ok
 _far = lambda P: smooth(.02, .20, np.linalg.norm(P - NOSE_, axis=1))
 def _comb(P, N): q = K.hp(P); up = q[:, 1] > .02; return unit3(P - NOSE_) + V(0, .55, -.70) * up[:, None] + V(0, -.45, -.45) * (~up)[:, None] + np.c_[np.sign(P[:, 0]) * .35, np.zeros((len(P), 2))] * (np.abs(q[:, 1]) < .08)[:, None]
-_n0 = len(K.parts); pelt(K, h(0, -.36, -.20), h(.42, .34, .36), _face, _comb, lambda P, N: lerp(.011, .032, _far(P)), lambda P, N: lerp(.0066, .0112, _far(P)), lambda P, N: np.where(K.hp(P)[:, 1] < -.20, 'neck', np.where((P[:, 1] < K.my(P)) & (K.hp(P)[:, 2] > .02), 'jaw', 'head')), lambda P, N: np.full(len(P), 'velvet'), lift=.14, width=.17, sag=.02, m=3, sway=.12, name='velvet')
+_n0 = len(K.parts); pelt(K, h(0, -.36, -.20), h(.42, .34, .36), _face, _comb, lambda P, N: lerp(.015, .040, _far(P)), lambda P, N: lerp(.0060, .0092, _far(P)), lambda P, N: np.where(K.hp(P)[:, 1] < -.20, 'neck', np.where((P[:, 1] < K.my(P)) & (K.hp(P)[:, 2] > .02), 'jaw', 'head')), lambda P, N: np.full(len(P), 'velvet'), lift=.05, width=.105, sag=.01, m=2, sway=.10, name='velvet')
 BV, BR = [], []       # every blade takes the colour of the skin it grows from
-for (v_, f_, _s), _k, _b, _m in K.parts[_n0:]: q_ = v_.reshape(-1, 3, 3, 3); g_ = np.concatenate([lerp(q_[:, a], q_[:, a + 1], k) for a in (0, 1) for k in (.0, .35, .7)] + [q_[:, 2]], 1); BV.append(g_.reshape(-1, 3)); BR.append(np.repeat(q_[:, 0].mean(1), g_.shape[1], 0))
+for (v_, f_, _s), _k, _b, _m in K.parts[_n0:]: q_ = v_.reshape(-1, 2, 3, 3); g_ = np.concatenate([lerp(q_[:, 0], q_[:, 1], k) for k in (.0, .2, .4, .6, .8)] + [q_[:, 1]], 1); BV.append(g_.reshape(-1, 3)); BR.append(np.repeat(q_[:, 0].mean(1), g_.shape[1], 0))
 BV, BR = cKDTree(np.vstack(BV)), np.vstack(BR)
 # ============================================================ painting
 def lit(P, N, c0=OC, k=.0060): d = c0 - P; r = np.linalg.norm(d, axis=1); return np.clip((N * d).sum(1) / (r + 1e-9) * .75 + .35, 0, 1) * np.clip(k / (r * r), 0, 1.) * (r < .40)
@@ -264,7 +264,7 @@ def vein3(P):
     d, i = FLT.query(np.c_[np.abs(P[:, 0]), P[:, 1:]] * ZS); w = FLW[i] * np.where(P[:, 2] > -.075, 1., 0.); br = smooth(.30, .62, noise3(P * V(1, .22, 1), 120., 2)); return np.exp(-(d / (.0066 * w + .0022)) ** 2) * w * (.50 + .55 * br), np.exp(-(d / .017) ** 1.6) * w * (.4 + .6 * br)
 def velvet(c, hm, r, e_, z, P, t):
     if not z.any(): return
-    Pz, T, x1 = P[z], t[z], np.clip(K.sidev, 0, 1)[z] * 2 - 1; Rt = BR[BV.query(np.c_[np.abs(Pz[:, 0]), Pz[:, 1:]])[1]] * np.c_[np.where(Pz[:, 0] < 0, -1., 1.), np.ones((len(Pz), 2))]; cs, _, _, es = K._skin(Rt, grads(K.base, Rt)); id_ = (np.sin(np.round(np.abs(Rt), 5) @ V(1291., 783., 377.)) * 43758.5453) % 1; st_ = .5 + .5 * np.cos(x1 * 9. + id_ * 6); q = mix(cs, ramp(['#22122e', '#452a60', '#7a58a0'], T), .34 + .40 * T); c[z] = q * ((.66 + .50 * smooth(0, .9, T)) * (.84 + .30 * id_) * (1 - .12 * (1 - st_)))[:, None]; e_[z] = es * .6; hm[z] = .0010 * st_; r[z] = .84
+    Pz, T, x1 = P[z], t[z], np.clip(K.sidev, 0, 1)[z] * 2 - 1; Rt = BR[BV.query(np.c_[np.abs(Pz[:, 0]), Pz[:, 1:]])[1]] * np.c_[np.where(Pz[:, 0] < 0, -1., 1.), np.ones((len(Pz), 2))]; cs, _, _, es = K._skin(Pz, grads(K.base, Rt)); id_ = (np.sin(np.round(np.abs(Rt), 5) @ V(1291., 783., 377.)) * 43758.5453) % 1; st_ = .5 + .5 * np.cos(x1 * 9. + id_ * 6); q = mix(cs, ramp(['#22122e', '#452a60', '#7a58a0'], T), .34 + .40 * T); c[z] = q * ((.78 + .32 * smooth(0, .9, T)) * (.92 + .16 * id_) * (1 - .12 * (1 - st_)))[:, None]; e_[z] = es * .6; hm[z] = .0010 * st_; r[z] = .84
 def hard(k, P, sv, N, ed):
     c, hm, r, e_ = Beast._hard(K, k, P, sv, N, ed); i = np.floor(sv / 2 + 1e-4).astype(int); z = np.isin(i, [K.pi[q] for q in ('breast', 'coat', 'ruby', 'tails', 'colO', 'colI')]); l = lit(P[z], N[z]); e_[z] += (X('#ff2a48') * .10 + c[z] * X('#ff5a60') * 2.2) * l[:, None]; z = np.isin(i, [K.pi[q] for q in ('breast', 'coat')]); a_, g_ = vein3(P[z]); q0 = i == K.pi['colI']; t_ = np.clip(sv[q0] - 2 * K.pi['colI'], 0, 1); Pc = P[q0]; an = np.arctan2(Pc[:, 0], Pc[:, 2]) * .16; th_ = noise3(np.stack([an * 150, Pc[:, 1] * 9, 0 * an], 1), 1., 3) - .5; th2 = noise3(np.stack([an * 420, Pc[:, 1] * 22, 0 * an + 3], 1), 1., 2) - .5; rg_ = .5 + .5 * np.sin(t_ * 6.283 * 12 + 2.5 * th_); cc = ramp(['#1e0712', '#4a1428', '#8a3a4e', '#702a40', '#2e0e1e'], np.clip(t_ + .10 * th_, 0, 1)) * (1 + .95 * th_ + .60 * th2)[:, None] * (.80 + .28 * rg_)[:, None]; c[q0] = mix(cc, X('#c0586c'), smooth(.16, .30, th_) * .35 * smooth(.15, .4, t_) * smooth(1., .75, t_)); hm[q0] = .0011 * rg_ + .0012 * th_; r[q0] = .62; e_[q0] = c[q0] * (.10 + .9 * lit(Pc, N[q0]))[:, None]; c[z] = mix(c[z], X('#ff6a80'), np.clip(a_, 0, 1) * .95); c[z] = mix(c[z], X('#8a1a5a'), np.clip(g_ * (1 - a_), 0, 1) * .30); e_[z] += X('#ff3a5c') * (a_ * .95)[:, None] + X('#b01a60') * (g_ * .12)[:, None]; velvet(c, hm, r, e_, i == K.pi['velvet'], P, np.clip(sv - 2 * i, 0, 1)); hr = np.exp(-np.clip(rad_(P[z]) - .062, 0, 1) / .020) * (P[z][:, 2] > .08); c[z] = mix(c[z], X('#8a1a34'), hr * .72); e_[z] += X('#c01c3c') * (hr * .16)[:, None]; return c, hm, r, e_
 K._hard = hard
@@ -285,7 +285,8 @@ for x in np.linspace(0, .62, 30):  # the painted lip follows the real cut
 LP = [q for q in LP if q[2] > .125]; LP = LP + [LP[-1] + V(.014, .014, -.012), LP[-1] + V(.024, .036, -.026)]; lips = K.m_line('#14060d', LP, .0070, head=True)
 lipf = lambda A_, N, q, P: (smooth(.0125, .0060, np.abs(P[:, 1] - K.my(P)) / H) * smooth(.060, .045, np.abs(q[:, 0])) * smooth(.15, .18, q[:, 2]), '#14060d', 0.)
 toes = lambda A_, N, q, P: (smooth(.76, .72, P[:, 1]) * (P[:, 2] > .10) * smooth(.05, .07, A_[:, 0]) * .75, '#6a3a56', 0.)
-K.coat('#17101c', '#241729', '#3a2438', 'fur', .030, .8, tone=.18, gap=.35, nose=None, mouthc='#1a0610', rough=.7, marks=[smk, bare, toes, mask, shadow, over, bridge, muz, nosep, lips, lipf, nicheo, niche, glowf, veinf], sizef=lambda q: np.where(np.linalg.norm((q - K.hc) / H, axis=1) < .36, .012, .026))
+mouth_ = K.m_line('#14060d', LP, .0042, head=True)      # only the split of the mouth, no lips, no eye shadow
+K.coat('#17101c', '#241729', '#3a2438', 'fur', .030, .8, tone=.18, gap=.35, nose=None, mouthc='#1a0610', rough=.7, marks=[smk, bare, toes, mask, bridge, muz, nosep, mouth_, nicheo, niche, glowf, veinf], sizef=lambda q: np.where(np.linalg.norm((q - K.hc) / H, axis=1) < .36, .012, .026))
 # ============================================================ the heart: a cut ruby. Every facet has its own flat colour
 def heart(bn, bi, one, S):
     t = np.linspace(0, 2 * np.pi, 13)[:-1] + np.pi / 12; ol = np.array([(.0, .62), (.42, .98), (.86, .86), (1.0, .38), (.82, -.18), (.46, -.72), (.0, -1.30), (-.46, -.72), (-.82, -.18), (-1.0, .38), (-.86, .86), (-.42, .98)]); lay = [(.0, 1.0, .0), (.30, .86, .0), (.56, .52, .0)]; V_, T_ = [], []; sc = V(.056, .056, .046); n = len(ol)
@@ -380,4 +381,4 @@ def fl_(a, b_, k=1.):
     def f(A_, N, q, P): d, i = _fm.query(A_); return k * (d < .004) * smooth(a, b_, _ft[i]), '#000000', 0.
     return f
 wonder(K, shed=[fl_(.5, .85)], into='smoke', flow=[fl_(.1, .9, .8), ('tails', .4)], trace='shadow', colors=['#140e38', '#7a2a9a', '#ff5a78'], heart=(0, 1.085, .158), pulse=1.6, power='orb', reach=.22)
-if __name__ == '__main__': K.save(tris=26000)
+if __name__ == '__main__': K.save(tris=23000)

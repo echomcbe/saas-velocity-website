@@ -16,16 +16,17 @@ CLS = dict(fire=('#3a0a12', '#d8431a', '#ffc24a'), water=('#06303f', '#1f94b0', 
 smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 hexc = lambda h: (lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4))(np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255)
 
-def wonder(K, sky=None, window=(), colors=None, heart=None, zoom=1., ends=(), into=None, shed=(), flow=(), trace=None, pulse=1., power=None, reach=None, bring=None):
-    """window, ends, shed, flow: lists of marks (K.m_region ... only the shape counts) and names of colours made with K.pal ('mane', or ('mane', .3) = from 30 % of its length to the tip)."""
+def wonder(K, sky=None, window=(), colors=None, heart=None, zoom=1., ends=(), into=None, shed=(), flow=(), trace=None, pulse=1., power=None, reach=None, bring=None, solid=True):
+    """window, ends, shed, flow: lists of marks (K.m_region ... only the shape counts) and names of colours made with K.pal ('mane', or ('mane', .3) = from 30 % of its length to the tip).
+    solid: the skin of the body dissolves only where your marks or its own painted fur say so, never because a see-through part touches it. solid=False: every part near it may dissolve it too."""
     say = lambda c, m: None if c else sys.exit('wonder: ' + m)
     window, ends, shed, flow = [[q] if isinstance(q, str) or callable(q) else list(q) for q in (window, ends, shed, flow)]
     say(not window or sky in SKY, f'sky must be one of {", ".join(SKY)}'); say(not (ends or shed) or into in INTO, f'into must be one of {", ".join(INTO)}'); say(trace is None or trace in TRACE, f'trace must be one of {", ".join(TRACE)}')
     pals = getattr(K, 'pals', {}); say(power is None or isinstance(power, str) or len(power) == 3, 'power must be the name of a bone, the name of a colour, or a place (x, y, z) in metres'); say(reach is None or .02 < reach < 3, 'reach is in metres')
     for q in window + ends + shed + flow:
         n = q if isinstance(q, str) else q[0] if isinstance(q, tuple) else None; say(n is None or n in pals, f'there is no colour called {n!r}; known: {", ".join(pals)}')
-    cls = getattr(K, 'name', 'magic_01').split('_')[0]; w = dict(sky=sky, window=window, colors=list(colors or CLS.get(cls, CLS['magic'])), heart=heart, zoom=zoom, ends=ends, into=into, shed=shed, flow=flow, trace=trace, pulse=pulse, power=power, reach=reach, bring=bring)
-    rec = []; done = K.done; names = list(getattr(K, 'pi', {})); keep = lambda n, t_, P: rec.append((n, np.asarray(t_, float)[::(s := max(1, len(P) // 250000))], np.asarray(P, float)[::s].copy())) if len(P) else None
+    cls = getattr(K, 'name', 'magic_01').split('_')[0]; w = dict(sky=sky, window=window, colors=list(colors or CLS.get(cls, CLS['magic'])), heart=heart, zoom=zoom, ends=ends, into=into, shed=shed, flow=flow, trace=trace, pulse=pulse, power=power, reach=reach, bring=bring, solid=solid)
+    rec = []; done = K.done; names = list(getattr(K, 'pi', {})); keep = lambda n, t_, P, own=False: rec.append((n, np.asarray(t_, float)[::(s := max(1, len(P) // 250000))], np.asarray(P, float)[::s].copy(), own)) if len(P) else None
     def split(sv, P):  # added parts carry 2 * number of the colour + place from root to tip
         i = np.clip(np.floor(sv / 2 + 1e-4), 0, max(0, len(names) - 1)).astype(int)
         for j in np.unique(i): z = i == j; keep(names[j] if names else None, np.clip(sv[z] - 2 * j, 0, 1), P[z])
@@ -38,8 +39,8 @@ def wonder(K, sky=None, window=(), colors=None, heart=None, zoom=1., ends=(), in
             if fur and 'furmap' in vars(K): K.furmap = fur
             if got[0] is not None:
                 m = got[0]; on = np.asarray(m['on']) > .3; ti = np.asarray(m['tint'])
-                for j in np.unique(ti[on]).astype(int): z = on & (ti == j); keep(names[j] if 0 <= j < len(names) else None, np.clip(m['t'][z], 0, 1), P[z])
-            keep(None, np.zeros(int((~on).sum())), P[~on]); return r
+                for j in np.unique(ti[on]).astype(int): z = on & (ti == j); keep(names[j] if 0 <= j < len(names) else None, np.clip(m['t'][z], 0, 1), P[z], True)
+            keep(None, np.zeros(int((~on).sum())), P[~on], True); return r
         def hard_(kind, P, sv, N, ed): split(np.asarray(sv, float), P) if kind == 8 else keep(None, np.zeros(len(P)), P); return hard(kind, P, sv, N, ed)
         def sheet_(r, u, t, n, P):
             for j in np.unique(r): z = r == j; ids = getattr(K, 'sheetids', []); keep(ids[int(j)] if int(j) < len(ids) else None, t[z], P[z])
@@ -67,7 +68,7 @@ def mark(path, w, K=None, rec=()):
     g, V = load(path); prims = g['meshes'][0]['primitives']; names = [g['nodes'][j]['name'] for j in g['skins'][0]['joints']]; ib = arr(g, V, g['skins'][0]['inverseBindMatrices']); bone = -ib[:, 12:15]
     H = float(getattr(K, 'H', .5)); hc = np.asarray(getattr(K, 'hc', (0, 1, .5)), float); tree = None
     if rec:
-        ids = {n: i for i, n in enumerate(sorted({str(q[0]) for q in rec}))}; Q = np.vstack([q[2] for q in rec]); ti = np.concatenate([np.full(len(q[2]), ids[str(q[0])]) for q in rec]); tt = np.concatenate([q[1] for q in rec]); tree = cKDTree(Q)
+        ids = {n: i for i, n in enumerate(sorted({str(q[0]) for q in rec}))}; Q = np.vstack([q[2] for q in rec]); ti = np.concatenate([np.full(len(q[2]), ids[str(q[0])]) for q in rec]); tt = np.concatenate([q[1] for q in rec]); tree = cKDTree(Q); own = np.concatenate([np.full(len(q[2]), len(q) > 3 and q[3], bool) for q in rec])
     def values(items, P, N, near, along):
         o = np.zeros(len(P)); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]
         for q in items:
@@ -85,6 +86,7 @@ def mark(path, w, K=None, rec=()):
             if tree is None: return None
             d, i = tree.query(np.c_[np.abs(X[:, 0]), X[:, 1:]] if mat['name'] == 'membrane' else X, workers=2, distance_upper_bound=.012); ok = np.isfinite(d); i = np.minimum(i, len(ti) - 1); return np.where(ok, ti[i], -1), np.where(ok, tt[i], 0.)
         near = ask(v)
+        if w.get('solid', True) and tree is not None and mat['name'] == 'skin' and own.any() and not own.all(): near = body(v, f, near, Q, own, ti, tt, ids)
         e, fl, sh = values(w['ends'], v, n, near, .35), values(w['flow'], v, n, near, .0), values(w['shed'], v, n, near, .35); pw = values([q for q in w['window'] if not callable(q)], v, n, near, None)
         if w['window'] and 'metallicRoughnessTexture' in mat['pbrMetallicRoughness']:
             im = g['textures'][mat['pbrMetallicRoughness']['metallicRoughnessTexture']['index']]; im = g['images'][im.get('source', im.get('extensions', {}).get('EXT_texture_webp', {}).get('source'))]; vi = im['bufferView']; pic = Image.open(io.BytesIO(V[vi])).convert('RGB'); S = min(pic.size[0], 1024)
@@ -113,6 +115,14 @@ def mark(path, w, K=None, rec=()):
     print('wonder:', *[f'{k} {found[k] * 100:.1f}%' for k in found if w[k]], f'spots {len(spots)}' if spots else '', f'power at {src[0]}' if src else '(no power= yet)', flush=True)
     for k in found:
         if w[k] and found[k] <= 0: print(f'wonder: WARNING nothing was marked for {k}, look at the place and size of your marks', flush=True)
+def body(v, f, near, Q, own, ti, tt, ids):
+    """The skin of the body listens only to itself. Parts lie in the same mesh and touch it, and the nearest sample of a corner of the skin can belong to a see-through whisker or cloud: small holes in the skin came from that."""
+    import scipy.sparse as sp
+    from scipy.sparse.csgraph import connected_components
+    _, ix = np.unique(np.round(v * 20000).astype(np.int64), axis=0, return_inverse=True); ix = ix.ravel(); T = ix[f]; n = int(ix.max()) + 1
+    lab = connected_components(sp.coo_matrix((np.ones(2 * len(T)), (np.r_[T[:, 0], T[:, 1]], np.r_[T[:, 1], T[:, 2]])), (n, n)), False)[1][ix]   # the closed pieces of the mesh
+    io_ = np.flatnonzero(own); a, i = cKDTree(Q[io_]).query(v, workers=2); b = cKDTree(Q[~own]).query(v, workers=2)[0]; skin = (np.bincount(lab, a < b) > .5 * np.bincount(lab))[lab]   # a piece is skin when most of its corners lie on skin
+    nm, t = near[0].copy(), near[1].copy(); far = a > .012; nm[skin] = np.where(far, -1, ti[io_[i]])[skin]; t[skin] = np.where(far, 0., tt[io_[i]])[skin]; none = ids.get('None', -1); held = int((skin & (near[0] != nm) & (near[0] != none) & (near[0] >= 0)).sum()); print(f'wonder: skin {skin.mean() * 100:.0f}% of the corners, {held} of them kept solid', flush=True); return nm, t
 def source(w, names, bone, size, Q=None, ti=None, ids=None):
     """The place where the power of the creature gathers: [bone, x, y, z, reach / size]. A name that is wrong only gives a warning, a long build is never lost."""
     p = w['power']; k = round(float(w['reach'] / size if w['reach'] else .13), 4)

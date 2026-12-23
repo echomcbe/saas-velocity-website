@@ -15,7 +15,7 @@ for z_, y_, rx, ry, bn in ((-.030, .245, .178, .118, 'chest'), (-.115, .243, .17
 e, c = K._e, K._c
 e('head', (0, .010, -.020), (.350, .250, .290), .05); e('head', (.180, -.070, .110), (.170, .135, .165), .08); e('head', (.165, .165, .085), (.150, .095, .170), .07); e('head', (0, -.060, .200), (.120, .105, .100), .07)
 EC = V(.205, .040, .172); e('head', tuple(EC), (.150, .150, .150), .030)
-e('jaw', (.052, -.172, .270), (.050, .058, .052), .010)
+e('jaw', (.046, -.168, .262), (.036, .042, .042), .014)
 EYES['bead'] = [(-.97, -.04), (-.80, .42), (-.36, .76), (.20, .86), (.70, .68), (.97, .22), (.93, -.28), (.60, -.68), (.04, -.82), (-.52, -.68), (-.86, -.36)]
 K.look('bead', at=(.262, .062, .300), look=(.42, .16, .88), size=.150, top='#3f8a08', low='#e6ff6a', glow=.45, slit=.5, tall=.60, tilt=0, lid=0, iris=(-.04, .10, .88), pupil='#120a1c', lash='#2a1c48')
 _d = K.dec[-1]; _D = b.arrays(); ECW, ERW = h(*EC), .150 * H; _S = _d['shape']; _i = int(np.argmax(_S[:, 0])) + 1
@@ -37,7 +37,8 @@ TRR = (.062, .056, .050, .045, .041, .037, .033, .029)
 for i in range(8): d = unit(TP[i + 1] - TP[i]); b.cap(f'tail{i}', TP[i] + d * .012, TP[i + 1] - d * .022, TRR[i] * .80, TRR[i] * .92, .006); b.ell(f'tail{i}', lerp(TP[i], TP[i + 1], .62), V(1, 1, 1) * TRR[i] * 1.24, .012)
 b.cap('hips', V(0, .240, -.330), TP[0], .070, .060, .05); K.freeze()
 for n_, col, k_ in (('venom', '#8ef01f', {}), ('cuff', ['#3a3054', '#5d5280', '#8d83ac'], dict(rough=.85)), ('claw', ['#8d83ac', '#5a4f7c', '#2c2344'], dict(rough=.8)), ('fuzz', ['#7f76a0', '#b9b2d2', '#efeafa'], dict(rough=.95)), ('bub', ['#b9f54a', '#f0ffc4', '#ffffff'], dict(glow=.55, rough=.4)), ('eyelet', ['#0a0812', '#1a1230', '#3a5a2a'], dict(rough=.7)), ('cord', ['#c07cff', '#e2c2ff'], dict(glow=.15))): K.pal(n_, col, **k_)
-K.pal('tongue', ['#a83a66', '#ff8ab4', '#ffb4cc'], rough=.6); GL = []; LIGHT = unit(V(.55, .62, .56))
+K.hard2([h(.048, -.178, .284), h(.058, -.212, .312), h(.046, -.244, .316), h(.024, -.262, .302)], np.array([.030, .025, .015, .002]) * H, 'claw', 'jaw', n=14, seg=10)  # two pincers, no bigger than thorns
+GL = []; LIGHT = unit(V(.55, .62, .56))
 def lathe(a, b_, r, nt=30, ns=40, u=None):
     """Surface of revolution between two points; r: function of t. Returns points (nt x ns), t and angle, and faces."""
     d = unit(b_ - a); u = V(1, 0, 0) if u is None else u; u = unit(u - d * np.dot(u, d)); w = np.cross(d, u); t = np.linspace(0, 1, nt); th = np.arange(ns) / ns * 2 * PI; rr = r(t); v = a + d * (t * np.linalg.norm(b_ - a))[:, None, None] + (u[None] * np.cos(th)[:, None] + w[None] * np.sin(th)[:, None])[None] * rr[:, None, None]; f = []
@@ -67,7 +68,6 @@ for r_, (z, l, w, m) in enumerate(((-.018, .085, .0190, 13), (-.052, .076, .0175
 for x, z, l in ((.012, .02, .070), (.040, -.01, .058), (.018, -.05, .062), (.055, -.06, .046), (.0, -.09, .052)): down(h(x, .10, z), V(x * 2, 1, 0), 'head', l, .0125, V(x * 5, .55, -.45))  # a tuft that cannot be combed
 for z, l in ((-.150, .044), (-.222, .040), (-.296, .036)):
     for k in range(5): a = (k + .5) / 5 * PI * .45; down(V(0, .24, z), V(np.sin(a), np.cos(a), 0), 'spine' if z > -.25 else 'hips', l * rf.uniform(.85, 1.15), .0100, V(.3 * np.sin(a), .1, -.9))
-K.hard2([h(.004, -.196, .270), h(.004, -.214, .318), h(.008, -.240, .338)], [.0165, .0150, .0085], 'tongue', 'jaw', False, n=8, seg=10, flat=.6)  # with the tip of the tongue between the teeth, as everybody does who carries something
 # ------------------------------------------------------------------ paint: ash, dove and a breath of violet; the light of the bead lies on everything that looks at it
 def drop(x, y, w):  # a drop on its side: round in front (y = -1), drawn out to a point behind (y = 1). < 1 is inside
     y = np.asarray(y); k = np.sqrt(np.clip(1 - y * y, 0, 1)) * (1 - .62 * smooth(-.6, 1., y)); return np.where(np.abs(y) < 1, np.abs(x) / (w * k + 1e-4), 9.)
@@ -82,9 +82,9 @@ def _skin(P, N):
     # tail: a dark ring in every joint
     D, j = TK.query(P, workers=-1); tl = smooth(.085, .070, D) * (P[:, 2] < .2) * ((P[:, 1] > .36) | (P[:, 2] < -.42)) * (A[:, 0] < .08) * (1 - hd); tt = (j / 319. * 8) % 1; c = mix(c, hexc('#544a78'), .55 * tl * smooth(.20, .05, np.minimum(tt, 1 - tt))); c = mix(c, hexc('#e4def0'), .35 * tl * smooth(.25, .0, np.abs(tt - .62)))
     kt = np.clip((j / 319. * 8).astype(int), 0, 7); ax_ = TA[kt]; o_ = P - TM[kt]; up_ = TU[kt]; rr = np.linalg.norm(o_ - ax_ * (o_ * ax_).sum(1, keepdims=True), axis=1) + 1e-6; cs = np.clip(np.maximum((o_ * up_).sum(1), np.abs(o_[:, 0])) / rr, -1, 1); da = np.hypot(np.arccos(cs) * TRK[kt], (o_ * ax_).sum(1)) / (.010 + .0022 * kt); gl = smooth(1.12, .80, da) * tl; ha = np.exp(-(da / 2.1) ** 2) * tl; c = mix(c, hexc('#c8ff5a'), gl); em_t = hexc('#a8f02c') * (gl * (.18 + .10 * kt) + .10 * ha * kt / 7)[:, None]  # venom that is on its way: a dot in every joint, each a little brighter than the last
-    # face: a plum shadow round the eyes, a pale muzzle, two dark freckles as brows, rosy cheeks
-    er = np.linalg.norm(Q - EC, axis=1); c = mix(c, hexc('#4a3570'), .40 * hd * np.exp(-((er - .150) / .030) ** 2) * smooth(-.25, .10, q[:, 1] - .04 + .5 * (Q[:, 0] - .2))); mz = np.exp(-(np.linalg.norm((Q - V(0, -.10, .30)) / V(.14, .11, .16), axis=1)) ** 2.4); c = mix(c, hexc('#f3eef8'), .62 * mz * hd); bl = np.exp(-(np.linalg.norm((Q - V(.300, -.120, .215)) / V(.075, .050, .10), axis=1)) ** 2.2); c = mix(c, hexc('#e79ad0'), .50 * bl * hd)
-    br = drop((q[:, 1] - .228 - .10 * (Q[:, 0] - .17)), (Q[:, 0] - .175) / .062, .022) + 9. * (q[:, 2] < .05); c = mix(c, hexc('#3f3264'), .80 * hd * smooth(1.1, .85, br)); no = np.abs(Q[:, 0]) / .010; c = c * (1 - .30 * hd * smooth(1.2, .4, no) * smooth(.12, .20, q[:, 1]) * smooth(.36, .2, q[:, 2]))[:, None]
+    # face: a plum shadow round the eyes, a pale muzzle, nothing painted on it that a scorpion would not have
+    er = np.linalg.norm(Q - EC, axis=1); c = mix(c, hexc('#4a3570'), .40 * hd * np.exp(-((er - .150) / .030) ** 2) * smooth(-.25, .10, q[:, 1] - .04 + .5 * (Q[:, 0] - .2))); mz = np.exp(-(np.linalg.norm((Q - V(0, -.10, .30)) / V(.14, .11, .16), axis=1)) ** 2.4); c = mix(c, hexc('#f3eef8'), .62 * mz * hd)
+    no = np.abs(Q[:, 0]) / .010; c = c * (1 - .30 * hd * smooth(1.2, .4, no) * smooth(.12, .20, q[:, 1]) * smooth(.36, .2, q[:, 2]))[:, None]
     jw = smooth(.066, .056, np.linalg.norm(Q - V(.052, -.172, .270), axis=1)); c = mix(c, hexc('#8a80aa'), .8 * jw); c = mix(c, hexc('#3c3158'), .8 * jw * smooth(-.195, -.215, q[:, 1]))
     # mittens and feet get darker to the point
     ft = smooth(.085, .015, P[:, 1]); c = mix(c, hexc('#4b4070'), .70 * ft); fd = smooth(.045, .125, (PM[0] - A[:, 0]) + .0) * (A[:, 0] > .04) * (P[:, 2] > .20) * (P[:, 1] > .56) * (~(hd > .5)); c = mix(c, hexc('#4b4070'), .75 * fd)
@@ -116,7 +116,7 @@ kit.write_glb = write_glb
 import hero; from eyes import alive; _ep = hero.eye_paint
 def eye_paint(x, y, shape, **k):  # the pupil is a drop too: round below, drawn out to a point above
     pu = hexc(k.get('pupil', '#120a1c')); sl, tl = k.get('slit', .2), k.get('tall', .8); c, e = _ep(x, y, shape, **{**k, 'slit': 0, 'spark': 0.}); ix, iy, ir = k['iris']; Y = (y - iy + .10 * ir) / (tl * ir); m = smooth(1.10, .92, drop(x - ix - .02 * Y, Y, sl * ir * 1.35)) * (c[..., 3] > 0); ins = smooth(.012, -.012, hero.poly(x.ravel(), y.ravel(), hero.catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2] if len(shape) > 5 else shape).reshape(x.shape) + .02); m = m * ins
-    q = mix(c[..., :3], pu, m); e = e * (1 - m)[..., None]; return alive(np.dstack([q, c[..., 3]]), e, x, y, iris=(-.04, .10, .88), pupil=(.50, .60), light=(-.34, .20), fibre=1.0, shadow=.8, glow=.45)
+    q = mix(c[..., :3], pu, m); e = e * (1 - m)[..., None]; return alive(np.dstack([q, c[..., 3]]), e, x, y, iris=(-.04, .10, .88), pupil=(.50, .60), light=(-.34, .20), fibre=1.0, shadow=.8, glow=.45, glint=.42)
 hero.eye_paint = eye_paint; _ey = K._eyes
 def _eyes(iris, one, S=512):  # the eye always lies on top of the face, never cut by it
     p = _ey(iris, one, S); A = K.b.arrays(); v = p['v']

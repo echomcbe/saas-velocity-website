@@ -2,8 +2,8 @@
 ONE IDEA: it is a fireplace that walks. Belly and throat are clear as dark honey and a fire burns behind them; wherever it lies down, somebody gets warm.
 Its story in its body: the winter fire it kept alive while a family slept has never gone out. It carries it on in the ring of its tail, a small sun, and is still looking for the house it belongs to.
 Impossible body: you look through the skin of the belly into a hearth. The back is split by a river of lava that runs down into the coil of the tail and burns there, a ring of fire round a small sun.
-Animal family: fire salamander and axolotl: low glossy body, broad smiling head, feathered gills, soft round toes, lemon spots.
-FACE: a guest who is glad that somebody is home. Wide smile with light behind it, big round eyes with a small hearth in each.
+Animal family: fire salamander and axolotl: low glossy body, broad flat head, feathered gills, soft round toes, lemon spots.
+FACE: a guest who has come in out of the dark and does not say so. A salamander's own long flat mouth, shut, with a little hearth light at the hinge; big round eyes, a small fire in each.
 HIS RING: the coil of the tail with the lava inside it. MOTIF: the ring that keeps a fire. Big: coil. Medium: spots that rise like small suns. Small: iris.
 COLOUR: midnight blue, honey amber, lava orange, lemon.
 Power: the sun in the ring of its tail; from there the lemon spots light up one by one and fly in an arch over the back, each one bigger than the last, while the river on its back stands up in flames, Spot by Spot."""
@@ -42,7 +42,7 @@ for i in range(8): b.cap('chest' if i < 2 else 'neck', NL[i], NL[i + 1], NR[i], 
 def leg(n, par, pts, rad, toes, spread, fw):
     P = [V(*q) for q in pts]; K.pair(n + 'a', par, P[0]); K.pair(n + 'b', n + 'a', P[1]); K.pair(n + 'c', n + 'b', P[2]); b.cap(n + 'aR', P[0], P[1], rad[0], rad[1], .07); b.cap(n + 'bR', P[1], P[2], rad[1] * .92, rad[2] * .86, .035); b.ell(n + 'aR', lerp(P[0], P[1], .40) + V(0, .012, 0), [rad[0] * 1.35, rad[0] * 1.12, rad[0] * 1.22], .05); b.ell(n + 'bR', lerp(P[1], P[2], .34), [rad[1] * 1.08, rad[1] * 1.25, rad[1] * 1.12], .04); c_ = V(P[2][0], .052, P[2][2]) + fw * .05; b.ell(n + 'cR', c_, [.082, .050, .082], .035)
     for i in range(toes): a = np.arctan2(fw[0], fw[2]) + (i - (toes - 1) / 2) * spread; d = V(np.sin(a), 0, np.cos(a)); L_ = .185 + .035 * np.sin(PI * (i + .5) / toes); b.cap(n + 'cR', c_ + d * .05, c_ + d * L_, .030, .024, .014); b.ell(n + 'cR', c_ + d * (L_ + .016) - V(0, .014, 0), [.040, .032, .040], .010); TOES.append(c_ + d * (L_ + .016) - V(0, .010, 0))
-TOES = []; leg('fa', 'chest', [(.17, .38, .42), (.405, .345, .46), (.455, .105, .60)], (.110, .082, .066), 4, .56, unit(V(.35, 0, 1))); leg('ba', 'hips', [(.15, .32, -.50), (.400, .330, -.40), (.455, .105, -.52)], (.125, .092, .070), 5, .47, unit(V(.55, 0, 1)))
+TOES = []; leg('f', 'chest', [(.17, .38, .42), (.405, .345, .46), (.455, .105, .60)], (.110, .082, .066), 4, .56, unit(V(.35, 0, 1))); leg('b', 'hips', [(.15, .32, -.50), (.400, .330, -.40), (.455, .105, -.52)], (.125, .092, .070), 5, .47, unit(V(.55, 0, 1)))
 K.nk = [V(0, .5, .62), HC]; K.nb = K.nk[0]; K.tail = [V(0, .32, -.82), V(0, .27, -1.18)]; e, c = K._e, K._c; K.nz = .43; K.nos = [(.050, .046, .432)]
 # ================= head: broad and flat like a river stone, the eyes sit up on the corners
 e('head', (0, .015, -.045), (.285, .165, .285), .09); e('head', (0, -.014, .205), (.236, .100, .235), .09); e('head', (.175, -.030, .060), (.130, .110, .220), .07); e('head', (0, .022, .350), (.112, .056, .100), .06); c('head', (0, .120, -.02), (0, .055, .370), .050, .036, .06); c('head', (.120, .120, .262), (.318, .150, -.010), .022, .030, .05); c('head', (0, .11, -.20), (0, .100, .10), .10, .06, .08); e('jaw', (0, -.114, .155), (.212, .054, .250), .045); e('jaw', (0, -.150, -.02), (.190, .080, .200), .08)
@@ -50,7 +50,7 @@ ER_ = .112 * H; EC = h(.215, .110, .140); ED = unit(V(.66, .16, .74)); GAZE = un
 b.ell('head', EC - ED * .010, V(1.15, 1.12, 1.08) * ER_, .060); b.cut('head', at_(0, -.02, 1.0), V(1.06, .84, 1.02) * ER_, .010, EM); b.ell('head', EC, V(1, 1, 1) * ER_ * .90, .001)
 LIDU = catmull([at_(-1.16, -.10, .30), at_(-.80, .50, .72), at_(.0, .80, .82), at_(.82, .46, .70), at_(1.16, -.16, .26)], 27); LIDD = catmull([at_(-1.16, -.10, .30), at_(-.70, -.64, .74), at_(.05, -.82, .74), at_(.76, -.66, .66), at_(1.16, -.16, .26)], 27)
 for i in range(26): r9 = lambda k: .0100 * (.55 + .45 * np.sin(PI * k / 26)); b.cap('head', LIDU[i], LIDU[i + 1], r9(i), r9(i + 1), .018); b.cap('head', LIDD[i], LIDD[i + 1], .72 * r9(i), .72 * r9(i + 1), .010)
-LX = [0, .06, .12, .18, .23, .270, .36]; LY = [-.074, -.078, -.081, -.074, -.054, -.022, .03]; lipy = lambda x: PchipInterpolator(LX, LY)(np.clip(np.abs(x), 0, .36))
+LX = [0, .06, .12, .18, .23, .270, .36]; LY = [-.066, -.071, -.080, -.084, -.081, -.084, -.094]; lipy = lambda x: PchipInterpolator(LX, LY)(np.clip(np.abs(x), 0, .36))
 for x_ in np.linspace(0, .256, 44): b.cut('jaw', h(x_, float(lipy(x_)), .40 - 2.6 * x_ ** 2), V(.012, .0066 * (1 - .75 * (x_ / .262) ** 4), .17) * H, .009 * H, rot(0, 0, np.degrees(np.arctan2(float(lipy(x_ + .01) - lipy(max(0, x_ - .01))), .02 if x_ > .01 else .02))))
 b.cut('head', h(*K.nos[0]), V(.011, .008, .015) * H, .005); K.my = lambda P: HC[1] + H * lipy(P[:, 0] / H); K.mz = (.02, .55)
 # the centre line of the whole animal from the tip of the tail to the chin, with the side that is belly
@@ -130,20 +130,20 @@ def paint(P, N):
     # small freckles, on the crown of the head a little sky of them
     dy = np.abs(y - lipy(x))
     df, kf = FRT.query(A); fr = smooth(1.05, .80, df / FRR[kf]) * (1 - so) * (1 - se) * (1 - bl) * (1 - ri) * smooth(.045, .075, dy); c = mix(c, X_('#ffcf4a'), fr * .85); em = em + X_('#ffb428') * (fr * .55)[:, None]
-    # face: soft violet muzzle, the light of the hearth leaks out along the smile, warm cheeks
-    fa = smooth(-.05, .14, z) * (np.linalg.norm(P - HC, axis=1) < .45); mu = fa * smooth(.05, .30, z) * smooth(.13, -.02, y); c = mix(c, X_('#3c3a86'), mu * .55 * (1 - so)); dy = np.abs(y - lipy(x)); li = smooth(.012, .004, dy) * fa * (x < .272) * (N[:, 2] > -.6); lp = smooth(.055, .016, dy) * (1 - li) * fa * (x < .30); c = mix(c, X_('#ff9a5a'), lp * .20); c = mix(c, X_('#ffb43c'), li); em = em + X_('#ff9a24') * (li * .75)[:, None]; hm = hm - .003 * li
-    ch = fa * smooth(-.09, -.16, y); c = mix(c, X_('#e8862a'), ch * .34 * (1 - li)); em = em + X_('#ff8a1e') * (ch * .08)[:, None]; bs = np.exp(-(((x - .235) / .05) ** 2 + ((y + .005) / .035) ** 2)) * fa; c = mix(c, X_('#ff6a3a'), bs * .16); no = np.linalg.norm(np.c_[x, y, z] - np.array(K.nos[0]), axis=1); c = mix(c, X_('#070716'), smooth(.020, .012, no))
-    # lids: a warm rim round the eye
-    dl = np.minimum(cKDTree(catmull(LIDU, 60)).query(A)[0] - .010, cKDTree(catmull(LIDD, 60)).query(A)[0] - .007); rm = smooth(.009, .003, dl); c = mix(c, mix(X_('#241a56'), X_('#5a4aa8'), smooth(-.5, .8, N[:, 1])), rm * .9); ed_ = smooth(1.10, 1.04, np.linalg.norm(A - EC, axis=1) / ER_); c = mix(c, X_('#ff9a2c'), ed_ * .9); em = em + X_('#ff8a20') * (ed_ * .45)[:, None]; so_ = smooth(1.05, .99, np.linalg.norm(A - EC, axis=1) / ER_); c = mix(c, X_('#05050e'), so_)
+    # face: soft violet muzzle, the light of the hearth leaks out at the hinge of the jaw
+    fa = smooth(-.05, .14, z) * (np.linalg.norm(P - HC, axis=1) < .45); mu = fa * smooth(.05, .30, z) * smooth(.13, -.02, y); c = mix(c, X_('#3c3a86'), mu * .55 * (1 - so)); dy = np.abs(y - lipy(x)); li = smooth(.012, .004, dy) * fa * (x < .272) * (N[:, 2] > -.6); lp = smooth(.055, .016, dy) * (1 - li) * fa * (x < .30); hg = smooth(.17, .255, x); c = mix(c, X_('#0a0c22'), lp * .30); c = mix(c, X_('#0a0716'), li); c = mix(c, X_('#ff9a30'), li * hg); em = em + X_('#ff8a1e') * (li * hg * .55)[:, None]; hm = hm - .004 * li      # light only at the hinge of the jaw
+    ch = fa * smooth(-.09, -.16, y); c = mix(c, X_('#e8862a'), ch * .34 * (1 - li)); em = em + X_('#ff8a1e') * (ch * .08)[:, None]; no = np.linalg.norm(np.c_[x, y, z] - np.array(K.nos[0]), axis=1); c = mix(c, X_('#070716'), smooth(.020, .012, no))
+    # lids: dark and wet like the skin, the fire of the eye only touches the inner edge
+    dl = np.minimum(cKDTree(catmull(LIDU, 60)).query(A)[0] - .010, cKDTree(catmull(LIDD, 60)).query(A)[0] - .007); rm = smooth(.009, .003, dl); c = mix(c, mix(X_('#0e1030'), X_('#2a3a86'), smooth(-.5, .8, N[:, 1])), rm * .9); ed_ = smooth(1.10, 1.04, np.linalg.norm(A - EC, axis=1) / ER_); c = mix(c, X_('#2a0f14'), ed_ * .9); em = em + X_('#ff7a18') * (ed_ * .06)[:, None]; so_ = smooth(1.05, .99, np.linalg.norm(A - EC, axis=1) / ER_); c = mix(c, X_('#05050e'), so_)
     # toe pads
     tp = smooth(.046, .034, cKDTree(np.array(TOES)).query(A)[0]) * smooth(.75, .1, N[:, 1]); c = mix(c, X_('#f08a1c'), tp * .85); em = em + X_('#ff9a20') * (tp * .16)[:, None]; return c, hm, ro, em
 K.coat('#131b48', '#131b48', '#131b48')
-K.pose = dict(hips=[0, -.10, 0], spine=[0, .14, 0], chest=[-.05, .16, 0], neck=[-.02, .10, 0], head=[.05, .14, .05], faaR=[0, .10, .0], tail0=[0, -.24, 0], tail1=[0, -.30, 0], tail2=[0, -.30, 0])
+K.pose = dict(hips=[0, -.10, 0], spine=[0, .14, 0], chest=[-.05, .16, 0], neck=[-.02, .10, 0], head=[.05, .14, .05], faR=[0, .10, .0], tail0=[0, -.24, 0], tail1=[0, -.30, 0], tail2=[0, -.30, 0])
 def ground_card(bn, bi, one, S=640, m=9):
     """The ground answers: a flat card with a soft edge, so it lies in the floor instead of on it. Picture only: the game hides the bone perch."""
     x, z = np.meshgrid(np.linspace(-1, 1, S), np.linspace(-1, 1, S)); P = np.stack([GC[0] + x * GR[0], 0 * x, GC[2] + z * GR[1]], -1).reshape(-1, 3); r = np.hypot(x, z).ravel(); n = noise3(P, 3.0, 4) - .5; c, _, _, e = p_scorch(None, np.clip(r * 1.05, 0, 1), 0 * r, P, P); a = smooth(.96, .42, r + .55 * n) * .94; g = np.linspace(-1, 1, m); gx, gz = np.meshgrid(g, g); v = np.stack([GC[0] + gx * GR[0], 0 * gx + .004, GC[2] + gz * GR[1]], -1).reshape(-1, 3)
     f = np.array([t for i in range(m - 1) for j in range(m - 1) for o in [i * m + j] for t in ([o, o + m, o + 1], [o + 1, o + m, o + m + 1])]); uv = np.stack([(gx + 1) / 2, (gz + 1) / 2], -1).reshape(-1, 2); q = lambda z_: (np.clip(z_, 0, 1).reshape(S, S, -1) * 255 + .5).astype(np.uint8); return dict(name='steam_ground', v=v, n=np.tile(V(0, 1, 0), (len(v), 1)), uv=uv, f=f, w=one(len(v), 'perch'), color=Image.fromarray(q(np.c_[srgb(c), a]), 'RGBA'), emit=Image.fromarray(q(srgb(e * a[:, None]))), rough=.9, double=False)
-import kit as kit_, struct, json; K.extra = [ground_card]; _wg = kit_.write_glb
+import kit as kit_, struct, json; K.extra = [ground_card] if os.environ.get('FLOOR') else []; _wg = kit_.write_glb
 def write_glb(path, bones, parts, *a, **k):
     bn = [q[0] for q in bones]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1)); _wg(path, bones, parts + [g(bn, bi, one) for g in K.extra], *a, **k); d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
     for m in j['materials']:

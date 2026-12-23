@@ -7,8 +7,9 @@
 import * as THREE from 'three';
 import { clamp, angDiff, damp, smooth } from '../util.js';
 import { GIANT } from './bodies.js';
+const hyp = (x, y = 0, z = 0) => Math.sqrt(x * x + y * y + z * z); // Math.hypot is slow and leaves garbage
 
-const V = new THREE.Vector3(), U = new THREE.Vector3(), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const V = new THREE.Vector3(), U = new THREE.Vector3(), flat = (a, b) => hyp(a.x - b.x, a.z - b.z);
 const WORDS = { leg: 'Leg gives way', side: 'Flank cracked', tail: 'Tail cracked', belly: 'Belly struck', back: 'Back broken' };
 const HEAL = 17, SHAKE = 0.95, RIDE = 3.4;
 
@@ -16,15 +17,15 @@ const HEAL = 17, SHAKE = 0.95, RIDE = 3.4;
 const STOMP = { anim: 'slam', wind: 0.6, act: 0.16, rec: 0.62, role: 'melee', near: 0, far: 4.5, lock: 0.5, stag: 24, kb: 10, heavy: true, giant: true,
   R: (A) => 1.2 + (A.actor.size || 7) * 0.16,
   spot(C, A) { // a foot is lifted towards the one it means, as far as a leg can reach
-    const a = A.actor, F = C.feetOf(a), t = A.target, p = (A.spot = new THREE.Vector3()); let q = F[0], b = 1e9; if (C.under(a) > 0) { for (let i = 0; i < F.n; i++) { const d = t ? Math.hypot(t.pos.x - F[i].x, t.pos.z - F[i].z) : 0; if (d < b) { b = d; q = F[i]; } } } else { const f = C.front(a) * 0.8; q = { x: a.pos.x + A.dir.x * f, z: a.pos.z + A.dir.z * f }; }
-    p.set(q.x, a.pos.y, q.z); if (t) { const x = t.pos.x - q.x, z = t.pos.z - q.z, l = Math.hypot(x, z) || 1, k = Math.min(l, C.front(a) * 0.45 + 1) / l; p.x += x * k; p.z += z * k; } p.y = C.g.world.groundAt(p.x, a.pos.y + 1.5, p.z); return p; },
+    const a = A.actor, F = C.feetOf(a), t = A.target, p = (A.spot = new THREE.Vector3()); let q = F[0], b = 1e9; if (C.under(a) > 0) { for (let i = 0; i < F.n; i++) { const d = t ? hyp(t.pos.x - F[i].x, t.pos.z - F[i].z) : 0; if (d < b) { b = d; q = F[i]; } } } else { const f = C.front(a) * 0.8; q = { x: a.pos.x + A.dir.x * f, z: a.pos.z + A.dir.z * f }; }
+    p.set(q.x, a.pos.y, q.z); if (t) { const x = t.pos.x - q.x, z = t.pos.z - q.z, l = hyp(x, z) || 1, k = Math.min(l, C.front(a) * 0.45 + 1) / l; p.x += x * k; p.z += z * k; } p.y = C.g.world.groundAt(p.x, a.pos.y + 1.5, p.z); return p; },
   tele(A, C) { return { shape: 'circle', radius: A.K.R(A), at: A.K.spot(C, A) }; },
-  fire(C, A) { const p = A.spot || A.K.spot(C, A), R = A.K.R(A), s = A.actor.size || 7; C.circle(A, p, R, { power: A.move.power, ground: true }); C.g.fx?.stamp?.(p, { size: s, cls: A.cls, power: 1 }); C.sound('slam', A.actor); const B = { ...A, hits: new Set(A.hits) }; C.front(B, { from: p, r: R * 0.7, range: R + 2.5 + s * 0.2, half: 3.2, speed: 8.5, power: A.move.power * 0.5 }); C.g.fx?.shockwave?.(p, { cls: A.cls, radius: R + 2.5 + s * 0.2, time: (2.5 + s * 0.2 + R * 0.3) / 8.5, wall: false }); } };
+  fire(C, A) { const p = A.spot || A.K.spot(C, A), R = A.K.R(A), s = A.actor.size || 7; C.circle(A, p, R, { power: A.move.power, ground: true }); C.g.fx?.stamp?.(p, { size: s, cls: A.cls, power: 1 }); C.sound('slam', A.actor); const B = { ...A, hits: new Set(A.hits) }; C.surge(B, { from: p, r: R * 0.7, range: R + 2.5 + s * 0.2, half: 3.2, speed: 8.5, power: A.move.power * 0.5 }); C.g.fx?.shockwave?.(p, { cls: A.cls, radius: R + 2.5 + s * 0.2, time: (2.5 + s * 0.2 + R * 0.3) / 8.5, wall: false }); } };
 const SWEEP = { anim: 'tail', wind: 0.72, act: 0.26, rec: 0.6, role: 'melee', near: 0, far: 6, lock: 0.45, stag: 20, kb: 14, heavy: true, giant: true, half: 1.5,
   begin(C, A) { A.fixed = true; const t = A.target, a = A.actor; if (t) A.dir.set(t.pos.x - a.pos.x, 0, t.pos.z - a.pos.z).normalize(); }, // the tail comes round: the body itself does not turn first
   I: (A, C) => (C.under(A.actor) > 0 ? C.girth(A.actor) * 1.05 + 0.3 : 0), R: (A) => A.radius + (A.nose || 0) + 1.6 * (A.s || 1),
   tele(A, C) { A.K.begin(C, A); return { shape: 'cone', radius: A.K.R(A), inner: A.K.I(A, C), angle: A.K.half * 2 }; },
-  fire(C, A) { C.sweep(A, { inner: A.K.I(A, C), outer: A.K.R(A), half: A.K.half, power: A.move.power }); C.sound('swing_heavy', A.actor); } };
+  fire(C, A) { C.mow(A, { inner: A.K.I(A, C), outer: A.K.R(A), half: A.K.half, power: A.move.power }); C.sound('swing_heavy', A.actor); } };
 const FLOP = { anim: 'slam', wind: 0.9, act: 0.18, rec: 1.25, role: 'melee', near: 0, far: 1, lock: 0, stag: 30, kb: 14, heavy: true, hard: true, giant: true,
   R: (A) => Math.max(A.radius * 1.55, (A.radius + (A.nose || 0)) * 0.62) + 0.8, tele: (A) => ({ shape: 'circle', radius: A.K.R(A) }),
   fire(C, A) { const a = A.actor; C.circle(A, a.pos, A.K.R(A), { power: A.move.power, ground: true, tall: 3 }); C.g.fx?.stamp?.(a.pos, { size: a.size || 7, cls: A.cls, power: 1.6 }); C.sound('slam', a); C.shake(0.4, 0.35); if (a.fight.giant) a.fight.giant.sit = 1; } };
@@ -42,7 +43,7 @@ export class Giant {
   get fallen() { return this.c.fight.stagT > 0; }
   /** Where a weak place is right now. */
   spot(p) {
-    const C = this.C, c = this.c; if (p.t === C.time) return p.at; p.t = C.time; const H = C.tall(c), g = C.girth(c), s = Math.sin(c.yaw || 0), k = Math.cos(c.yaw || 0), y = C.foot(c), low = c.low ? c.pos.y - c.low * 0.75 - y : 0; /* what hangs over the ground is struck at its lowest skin */ p.r = clamp((c.size || 7) * 0.06, 0.5, 1.5);
+    const C = this.C, c = this.c; if (p.t === C.time) return p.at; p.t = C.time; const H = C.tall(c), g = C.girth(c), s = Math.sin(c.yaw || 0), k = Math.cos(c.yaw || 0), y = C.foot(c), low = c.low ? Math.max(0.8, c.pos.y - c.low * 0.75 - y - (c.fight.sunk || 0)) : 0; /* what hangs over the ground is struck at its lowest skin */ p.r = clamp((c.size || 7) * 0.06, 0.5, 1.5);
     if (p.kind === 'leg') { const F = C.feetOf(c), q = F[p.i % F.n]; return p.at.set(q.x, y + Math.max(0.6, H * 0.13, q.y), q.z); }
     if (p.kind === 'side') { const w = p.i ? -g : g; return p.at.set(c.pos.x + k * w, y + Math.max(low, Math.min(H * 0.35, 1.8 + H * 0.08)), c.pos.z - s * w); }
     if (p.kind === 'tail') { const h = C.hullOf(c)[0]; return p.at.set(c.pos.x + s * h.f, y + Math.max(low, Math.min(H * 0.25, 1.6 + H * 0.05)), c.pos.z + k * h.f); }
@@ -55,7 +56,7 @@ export class Giant {
   struck(from, o) {
     if (!from || o.kind === 'reaction' || o.kind === 'thorns' || o.kind === 'echo' || o.mod || !this.live) return null; const C = this.C, ride = from.fight?.ride?.on === this.c; let best = null, bs = 1e9;
     const at = o.spot || (o.at && !o.proj && (o.kind === 'rain' || o.kind === 'trap' || o.kind === 'pool') ? o.at : null), top = o.spot ? o.spot.y + 1.6 : at ? at.y + 2 : C.foot(from) + C.tall(from) * 1.2 + 0.8, far = at ? 1.8 + C.girth(this.c) * 0.35 : C.front(from) + 2.4 * C.reachOf(from);
-    for (const p of this.places) { if (p.down > 0) continue; if (ride) { if (p.kind === 'back') return p; continue; } const q = this.spot(p); if (!this.fallen && q.y - p.r > top) continue; if (p.kind === 'belly' && !this.fallen && !at && !(C.fitsUnder(from, this.c) && C.edge(this.c, from.pos.x, from.pos.z) < 0.4)) continue; const d = Math.hypot((at || from.pos).x - q.x, (at || from.pos).z - q.z) - p.r; if (d < far && d < bs) { bs = d; best = p; } }
+    for (const p of this.places) { if (p.down > 0) continue; if (ride) { if (p.kind === 'back') return p; continue; } const q = this.spot(p); if (!this.fallen && q.y - p.r > top) continue; if (p.kind === 'belly' && !this.fallen && !at && !(C.fitsUnder(from, this.c) && C.edge(this.c, from.pos.x, from.pos.z) < 0.4)) continue; const d = hyp((at || from.pos).x - q.x, (at || from.pos).z - q.z) - p.r; if (d < far && d < bs) { bs = d; best = p; } }
     return best;
   }
   /** What one blow took away from a weak place. */
@@ -79,19 +80,19 @@ export class Giant {
   update(dt) {
     const C = this.C, c = this.c, T = c.fight, t = T.brain?.target, on = C.alive(c) && T.brain?.mode === 'fight' && !T.immune && c.team !== C.g.player.team; if (this.rideRest > 0) this.rideRest -= dt; this.underT = t && C.fitsUnder(t, c) && C.room(c, t) < 0 ? this.underT + dt : Math.max(0, this.underT - dt * 2); this.live = on || (this.live && T.stagT > 0);
     if ((this.markT = (this.markT || 0) - dt) <= 0) { this.markT = 0.25; this.choose(on); } for (const p of this.places) { if (p.down > 0) { p.down -= dt; continue; } if (on && p.show && !p.fx && C.g.fx?.weakspot) { this.spot(p); p.fx = C.g.fx.weakspot(c, { pos: () => this.spot(p), radius: p.r * 0.5, cls: this.foil() }); p.fx?.set?.(1 - p.hp); } else if ((!on || !p.show) && p.fx) { p.fx.stop?.(); p.fx = null; } }
-    this.sit = Math.max(0, this.sit - dt / 1.2); const want = T.stagT > 0.7 ? 1 : 0, k = (this.k = damp(this.k, want, want ? 7 : 3.4, dt)), b = c.body; if (b && (k > 0.002 || this.sit > 0 || this.bent)) { const e = smooth(0, 1, k), s = Math.sin(Math.min(1, this.sit * 1.6) * 1.57), H = c.height || 5; b.rotation.z = this.lean * e * (this.legs ? 0.42 : 0.55); b.position.y = -H * (e * (this.legs ? 0.16 : 0.05) + s * (this.legs ? 0.2 : 0)); this.bent = k > 0.002 || this.sit > 0; if (!this.bent) { b.rotation.z = 0; b.position.y = 0; } }
+    this.sit = Math.max(0, this.sit - dt / 1.2); const want = T.stagT > 0.7 ? 1 : 0, k = (this.k = damp(this.k, want, want ? 7 : 3.4, dt)), b = c.body; if (b && (k > 0.002 || this.sit > 0 || this.bent)) { const e = smooth(0, 1, k), drop = c.low && c.medium !== 'water' ? Math.max(0, (c.float || 0) - C.girth(c) * 0.7) : 0; /* who swims in the air comes down with its belly on the ground */ T.sunk = drop * e; const s = Math.sin(Math.min(1, this.sit * 1.6) * 1.57), H = c.height || 5; b.rotation.z = this.lean * e * (this.legs ? 0.42 : 0.55); b.position.y = drop ? -drop * e : -H * (e * (this.legs ? 0.16 : 0.05) + s * (this.legs ? 0.2 : 0)); this.bent = k > 0.002 || this.sit > 0; if (!this.bent) { b.rotation.z = 0; b.position.y = 0; T.sunk = 0; } }
     if (on && this.told < 3 && c.fight.brain.target === C.me) this.hint(dt);
   }
   /** Only the marks that help you right now: the nearest place you can reach, and one more; everything when it lies on the ground. */
   choose(on) {
     const C = this.C, me = C.me, ride = me?.fight?.ride?.on === this.c, up = me ? C.foot(me) + C.tall(me) * 1.2 + 3 : 0; for (const p of this.places) p.was = p.show; for (const p of this.places) p.show = false; if (!on || !me) return; let left = this.fallen ? 3 : 2;
-    while (left-- > 0) { let b = null, m = 1e9; for (const p of this.places) { if (p.show || p.down > 0) continue; if (ride ? p.kind !== 'back' : false) continue; const q = this.spot(p); if (!ride && !this.fallen) { if (p.kind === 'back') { if (!canRide(C, me, this.c) || C.room(me, this.c) > 6) continue; } else if (p.kind === 'belly') { if (!C.fitsUnder(me, this.c) || C.edge(this.c, me.pos.x, me.pos.z) > 1.5) continue; } else if (q.y - p.r > up || (p.kind === 'leg' && this.places.some((o) => o !== p && o.kind === 'leg' && o.show))) continue; } const d = Math.hypot(me.pos.x - q.x, me.pos.z - q.z) - (p.was ? 1.2 : 0); if (d < m) { m = d; b = p; } } if (!b) return; b.show = true; }
+    while (left-- > 0) { let b = null, m = 1e9; for (const p of this.places) { if (p.show || p.down > 0) continue; if (ride ? p.kind !== 'back' : false) continue; const q = this.spot(p); if (!ride && !this.fallen) { if (p.kind === 'back') { if (!canRide(C, me, this.c) || C.room(me, this.c) > 6) continue; } else if (p.kind === 'belly') { if (!C.fitsUnder(me, this.c) || C.edge(this.c, me.pos.x, me.pos.z) > 1.5) continue; } else if (q.y - p.r > up || (p.kind === 'leg' && this.places.some((o) => o !== p && o.kind === 'leg' && o.show))) continue; } const d = hyp(me.pos.x - q.x, me.pos.z - q.z) - (p.was ? 1.2 : 0); if (d < m) { m = d; b = p; } } if (!b) return; b.show = true; }
   }
   /** Three short words of advice in the first fights against something huge, one after the other. */
   hint(dt) {
     const C = this.C, S = (C.giantTips ||= { n: 0, wait: 2 }), me = C.me, W = [this.legs ? 'Strike the shining leg. Stand between its legs when it swings its tail!' : 'Strike the shining places on its sides!', 'Jump and strike beside a giant to leap on its back.', 'Break the weak places and it topples.']; if (S.n >= W.length || this.told >= W.length) { this.told = 3; return; } if ((S.wait -= dt) > 0 || C.room(me, this.c) > 9) return; S.wait = 9; if (S.n === 1 && !canRide(C, me, this.c, true)) S.n++; C.g.ui?.toast?.(W[S.n++], { kind: 'hint', icon: C.clsOf(this.c) });
   }
-  dispose() { for (const p of this.places) { p.fx?.stop?.(); p.fx = null; } const b = this.c.body; if (b && this.bent) { b.rotation.z = 0; b.position.y = 0; this.bent = false; } this.live = false; if (this.rider) this.C.leapOff(this.rider, 'off'); }
+  dispose() { for (const p of this.places) { p.fx?.stop?.(); p.fx = null; } const b = this.c.body; if (b && this.bent) { b.rotation.z = 0; b.position.y = 0; this.bent = false; if (this.c.fight) this.c.fight.sunk = 0; } this.live = false; if (this.rider) this.C.leapOff(this.rider, 'off'); }
 }
 
 /** The highest place of the back between shoulders and hips. */
@@ -116,5 +117,5 @@ export const Riding = {
     if (how === 'thrown') { this.hit(c, a, { power: 15, cls: this.clsOf(c), kind: 'throw', stag: 12, kb: 0, sure: true, name: 'Shaken off' }); } else { T.iT = Math.max(T.iT, 0.45); this.play(a, 'jump'); this.sound('dodge', a); if (sharp) { T.counterT = 2.4; this.number(a, 'Perfect leap', 'perfect'); this.sound('perfect_dodge', a); a.energy = Math.min(a.maxEnergy, a.energy + 12); this.answer(a, 'onPerfectDodge', c); } } this.g.bus.emit('ride', { actor: a, on: c, state: how === 'thrown' ? 'thrown' : 'off' }); return true;
   },
   /** Tail or neck in a wide half circle: everything between inner and outer is hit. Close to a giant on legs nothing passes. */
-  sweep(A, o) { const a = A.actor, y = Math.atan2(A.dir.x, A.dir.z); for (const b of this.foes(a, o.outer + 14, [])) { const x = b.pos.x - a.pos.x, z = b.pos.z - a.pos.z, d = Math.hypot(x, z), e = this.ext(b, -x, -z); if (d - e > o.outer || !this.level(a, b) || this.hop(b) || b.fight?.ride) continue; if (d < o.inner && this.fitsUnder(b, a)) continue; if (d > 0.5 && Math.abs(angDiff(y, Math.atan2(x, z))) > o.half + Math.asin(clamp(e / d))) continue; this.strike(A, b, { power: o.power }); } },
+  mow(A, o) { const a = A.actor, y = Math.atan2(A.dir.x, A.dir.z); for (const b of this.foes(a, o.outer + 14, [])) { const x = b.pos.x - a.pos.x, z = b.pos.z - a.pos.z, d = hyp(x, z), e = this.ext(b, -x, -z); if (d - e > o.outer || !this.level(a, b) || this.hop(b) || b.fight?.ride) continue; if (d < o.inner && this.fitsUnder(b, a)) continue; if (d > 0.5 && Math.abs(angDiff(y, Math.atan2(x, z))) > o.half + Math.asin(clamp(e / d))) continue; this.strike(A, b, { power: o.power }); } },
 };

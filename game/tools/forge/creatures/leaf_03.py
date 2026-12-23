@@ -7,7 +7,7 @@ What is magic about it (the magic is the body)
   hollow body    no flesh at all: a lantern of a few huge leaves round a golden light that shines out through the gaps and up into every vein.
   the sail       one leaf bigger than the rest of him, the outline nobody else has.
   wet colours    a brush went over him from nose to tail, blossom pink, mint, spring green, gold, orange, crimson, violet. The strokes never dry.
-  the eyes       two amber suns with a thin rainbow round them, each deep in a cone of folded leaves. Behind them half a blossom opens and fades into his cheeks.
+  the eyes       two amber suns with a thin rainbow round them, each deep in a cone of folded leaves. Behind them half a blossom opens.
   the tail       rolls into a spiral, lets its last leaves go, and they stay in the air on the same spiral.
   the blue drop  in its heart, just out of reach: the proper blue he is still looking for (his story).
 What is still chameleon: turret eyes, mitten feet, high casque (a hood of leaves), rolled tail, the slow step with one foot in the air.
@@ -47,7 +47,7 @@ for bn, w, f0 in (('fcR', W_, .30), ('bcR', F_, .22)):   # mittens: two soft bud
 h, c, e = K.h, K._c, K._e; K.nz = .42; K.nos = []
 e('head', (0, .014, -.055), (.106, .112, .190), .05); b.slab('head', h(0, .010, .04), h(0, -.014, .215), .092 * H, .050 * H, V(0, 1, .1), .92, .045 * H); b.slab('head', h(0, -.014, .215), h(0, -.030, .432), .050 * H, .015 * H, V(0, 1, .1), .90, .030 * H); b.cap('head', h(0, .080, .04), h(0, -.014, .420), .030 * H, .007 * H, .030 * H)   # wedge with a keel like a folded leaf
 e('head', (.060, -.050, .020), (.050, .054, .125), .05); b.slab('jaw', h(0, -.080, -.03), h(0, -.066, .215), .080 * H, .042 * H, V(0, 1, 0), .56, .030 * H); b.slab('jaw', h(0, -.066, .215), h(0, -.056, .410), .042 * H, .010 * H, V(0, 1, 0), .60, .024 * H)
-K.mouth(-.050, -.03, .43, .0015, .25, 1.); b.p.pop(); del K.mz; K.my = lambda P: K.hc[1] + H * (-.050 - .020 * np.sin(pi * np.clip((.43 - (P[:, 2] - K.hc[2]) / H) / .52, 0, 1)) + .054 * smooth(.19, -.05, (P[:, 2] - K.hc[2]) / H) ** 1.4)   # one long calm line that turns up at the very end: it knows something
+K.mouth(-.050, -.03, .43, .0015, .25, 1.); b.p.pop(); del K.mz; K.my = lambda P: K.hc[1] + H * (-.050 - .020 * np.sin(pi * np.clip((.43 - (P[:, 2] - K.hc[2]) / H) / .52, 0, 1)) + .024 * smooth(.19, -.05, (P[:, 2] - K.hc[2]) / H) ** 1.4)   # one long calm line
 EA = unit(V(.76, .20, .62)); EC = h(.078, .046, .108); ER = .055 * H; b.ell('head', EC - EA * ER * .30 - V(0, 0, ER * .50), V(1.45, 1.35, 2.0) * ER, .040); b.ell('head', EC - EA * ER * .55 - V(0, ER * 1.05, ER * .2), V(1.25, 1.15, 1.9) * ER, .045)
 K.pair('eye', 'head', EC)
 K.freeze()
@@ -198,7 +198,7 @@ a0_ = lambda q: np.zeros(len(q))
 def blush(A, N, q, P): return .75 * np.maximum(0 * a0_(q), smooth(.085, .0, np.linalg.norm(hq(q) - V(.100, -.060, .150), axis=1)) * .9), '#ff9fc0', .06
 def core(A, N, q, P):
     d, j = cKDTree(LINE).query(A * V(0, 1, 1), workers=-1); m = smooth(.120, .108, np.hypot(d, A[:, 0] * .55)) * smooth(.34, .30, P[:, 2]) * smooth(-.66, -.56, P[:, 2]) * (np.linalg.norm(P - K.hc, axis=1) > .20); g = noise3(P, 9., 3); return m, ramp(['#ffe27a', '#ffb422', '#f57a0a', '#b83c06'], np.clip(SLIT.query(P, workers=-1)[0] / .15 + 1.1 * (noise3(P * V(1, 1, .25), 26., 3) - .5) + .5 * (g - .5) - .10, 0, 1)), .80
-def lips(A, N, q, P): d = (P[:, 1] - K.my(P)) / H; z = q[:, 2]; ok = smooth(-.035, -.005, z) * (np.abs(q[:, 0]) < .22) * (z < .5); ln = np.where(z < .24, 1., smooth(-.75, -.45, N[:, 1])) * smooth(1.15, .55, np.abs(d) / np.interp(z, [-.03, .02, .20, .42], [.0014, .0034, .0030, .0018])); pale = smooth(-.030, -.012, d) * smooth(-.003, -.008, d) * .45; return np.maximum(ln, pale) * ok, mix(X('#fff0d0'), X('#123c2a'), ln), 0.
+def lips(A, N, q, P): d = (P[:, 1] - K.my(P)) / H; z = q[:, 2]; ok = smooth(.055, .150, z) * (np.abs(q[:, 0]) < .22) * (z < .5); ln = np.where(z < .24, 1., smooth(-.75, -.45, N[:, 1])) * smooth(1.15, .55, np.abs(d) / np.interp(z, [.05, .14, .24, .42], [.0010, .0026, .0030, .0018])); pale = smooth(-.030, -.012, d) * smooth(-.003, -.008, d) * .45; return np.maximum(ln, pale) * ok, mix(X('#fff0d0'), X('#23604a'), ln), 0.
 def nostril(A, N, q, P): a = hq(q); return smooth(1.25, .75, np.linalg.norm(((a - V(.026, -.012, .385)) @ rot(28)) / V(.030, .0042, .0125), axis=1)), '#14523f', 0.
 def socket(A, N, q, P): d = np.linalg.norm(A - EC, axis=1) / ER; return smooth(2.1, 1.5, d) * .35, '#5fd39a', 0.
 LG = [(p0, p1) for a_ in ((S_, E_, W_), (A_, N_, F_)) for p0, p1 in zip(a_[:-1], a_[1:])]
@@ -210,7 +210,7 @@ def stalk(A, N, q, P):
     return m * (P[:, 1] < .62), '#fff3b0', .30
 def tailv(A, N, q, P): d, j = AK.query(P * V(0, 1, 1), workers=-1); u = AS[j] + ((P * V(0, 1, 1) - AX[j]) * TX[j]).sum(1); f = np.abs(((u / .062 - np.abs(P[:, 0]) * 9) % 1) - .5); return smooth(.075, .02, f) * (P[:, 2] < -.66) * smooth(.004, .016, np.abs(P[:, 0])) * .8 + smooth(.0045, .0018, np.abs(P[:, 0])) * (P[:, 2] < -.66), '#ffb45c', .35
 def sole(A, N, q, P): return smooth(.040, .015, P[:, 1]) * .5, '#fff0c0', 0.
-K.coat('#8fe03a', '#8fe03a', '#ffe9a0', 'bare', .04, 1., tone=.06, gap=.1, nose=None, mouthc='#123c2a', rough=.42, marks=[base, belly, blush, sole, socket, stalk, tailv, lips, nostril, core])
+K.coat('#8fe03a', '#8fe03a', '#ffe9a0', 'bare', .04, 1., tone=.06, gap=.1, nose=None, mouthc='#123c2a', rough=.42, marks=[base, belly, sole, socket, stalk, tailv, lips, nostril, core])
 skin0, pal0 = K._skin, K._pal
 def skin(P, N): c_, hm, ro, em = skin0(P, N); tn, br_, ed = wet(P); return c_, hm + .0010 * (br_ - .5), ro - .06 * ed, em
 SLIT = cKDTree(np.vstack([hull(np.linspace(al(.30), al(.88), 40), np.full(40, np.radians(80.)), np.zeros(40)) * V(m_, 1, 1) for m_ in (1, -1)]))

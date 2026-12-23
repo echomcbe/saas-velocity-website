@@ -4,8 +4,9 @@ import * as THREE from 'three';
 import { clamp, angDiff, dampAng } from '../util.js';
 import { kindOf, loadoutFor, movesOf, inside } from './moves.js';
 import { reactionFor } from './reactions.js';
+const hyp = (x, y = 0, z = 0) => Math.sqrt(x * x + y * y + z * z); // Math.hypot is slow and leaves garbage
 
-const V = new THREE.Vector3(), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const V = new THREE.Vector3(), flat = (a, b) => hyp(a.x - b.x, a.z - b.z);
 // gap = pause between turns, chain = chance to follow up at once, dodge / guard = chance to answer an attack it can see, back = chance to step away after its turn, ring = how far out it likes to circle, tired = how long it stands open after its turn
 export const TEMPER = {
   calm: { gap: [0.7, 1.25], chain: 0.26, dodge: 0.12, guard: 0.28, back: 0.3, ring: 1, tired: 1.05 }, curious: { gap: [0.55, 1.1], chain: 0.34, dodge: 0.26, guard: 0.1, back: 0.42, ring: 1.15, tired: 1 }, proud: { gap: [0.6, 1], chain: 0.46, dodge: 0.07, guard: 0.32, back: 0.08, ring: 0.9, tired: 1.1 },
@@ -33,7 +34,7 @@ export class Brain {
   provoke(target, sure) {
     const c = this.c, C = this.C; if (this.mode === 'fight') { if (target && target !== this.target && !this.stay && this.R() < 0.12) this.target = target; return; } if (!C.alive(c)) return;
     this.mode = 'fight'; c.brain = this; c.state = 'fight'; this.target = target || C.me; this.home.copy(c.pos); this.lost = 0; this.moves = null; c.calm?.(); c.stop?.(); c.lookAt?.(this.target); if (c.group && !c.boss) c.group.scare?.(c.pos, 0.8);
-    if (c.boss || this.duel) { this.st = 'size'; this.gap = 0.7; return; } if (this.temper === 'shy' && !sure) { this.go('back', 1.3); this.gap = 1.1; } else { this.go('notice', this.temper === 'fierce' ? 0.6 : 0.85); C.play(c, 'roar', { time: 0.9 }); C.sound('roar_' + (c.cls || 'fire'), c); C.g.bus.emit('notice', { actor: c }); this.gap = C.rnd(0.2, 0.7); }
+    if (c.boss || this.duel) { this.st = 'size'; this.gap = 0.7; return; } if (this.temper === 'shy' && !sure) { this.go('back', 1.3); this.gap = 1.1; } else { this.go('notice', this.temper === 'fierce' ? 0.6 : 0.85); C.play(c, 'roar', { time: 0.9 }); C.sound('roar_' + (c.cls || 'fire'), c); C.g.bus.emit('notice', { actor: c }); this.gap = C.rnd(0.2, 0.7) + Math.max(0, 9 - (c.level || 9)) * 0.3; /* the first ones let you look around before they strike */ }
   }
   relax() { const c = this.c; this.mode = 'calm'; this.target = null; this.orders = null; this.plan = null; this.queue.length = 0; if (c.brain === this) c.brain = null; c.lookAt?.(null); c.stop?.(); if (c.fight) { if (c.fight.act) this.C.endAction(c.fight.act); c.fight.stag = 0; c.fight.guard = false; } if (c.alive !== false && c.state === 'fight') c.state = 'idle'; if (c.nature?.flies && !c.nature.P.hover) c.landNow?.(); }
   go(st, t = 1) { this.st = st; this.t = t; this.near = 0; this.rush = false; if (this.c.fight) this.c.fight.rushing = false; }
@@ -111,7 +112,7 @@ export class Brain {
   }
   /** Sees an attack coming: steps aside or raises its guard. Once per attack, and not every time. */
   answer(t, d) {
-    const c = this.c, C = this.C, T = c.fight; if (this.duel && this.sidestep(this.skill ?? 0.5)) return true; const a = t.fight?.act; if (!a || a === this.seen || a.phase === 'rec' || c.boss) return false; this.seen = a; if (d > (a.K.role === 'far' || a.role === 'human' ? 16 : 6 * (a.s || 1))) return false; const r = this.R(), k = this.bold * (this.st === 'rest' ? 0.25 : 1) * (a.basic && !a.last ? 0.35 : 1);
+    const c = this.c, C = this.C, T = c.fight; if (this.duel && this.sidestep(this.skill ?? 0.5)) return true; const a = t.fight?.act; if (!a || a === this.seen || a.phase === 'rec' || c.boss) return false; this.seen = a; if (d > (a.K.role === 'far' || a.role === 'human' ? 16 : 6 * (a.s || 1))) return false; const r = this.R(), k = this.bold * (this.st === 'rest' ? 0.25 : 1) * (a.basic && !a.last ? 0.35 : 1) * (1 + 0.35 * Math.min(4, Math.max(0, (t.fight.same || 0) - 6))); /* it has learned these strikes */
     if (r < this.p.dodge * k && T.dodgeCool <= 0) { const y = Math.atan2(c.pos.x - t.pos.x, c.pos.z - t.pos.z) + this.side * (d < 3 ? 0.9 : 1.4); V.set(Math.sin(y), 0, Math.cos(y)); C.dodge(c, V, { len: 4 + C.girth(c), safe: 0.26 }); this.gap = Math.min(this.gap, 0.35); this.go('size'); return true; }
     if (r > 1 - this.p.guard * k && d < 6 && T.guardLeft > 0.4 && this.st !== 'rest') { this.raise(C.rnd(0.7, 1.2)); return true; } return false;
   }

@@ -1,4 +1,4 @@
-"""DARK 4, the young ones of Mementoth. AGE 1: MEMENTIP, a velvety brown egg of a moth with crumpled wings and a pale thumbprint on its back that looks a little like a smile. AGE 2: MEMENTUFT, the owl mask on its wings has only one eye finished, the antennae are lopsided plumes, and it sheds dust whenever it is nervous (dark_04_s2.py runs this file with AGE = 2).
+"""DARK 4, the young ones of Mementoth. AGE 1: MEMENTIP, a velvety brown egg of a moth with crumpled wings and a pale thumbprint on its back. AGE 2: MEMENTUFT, the owl mask on its wings has only one eye finished, the antennae are lopsided plumes, and it sheds dust whenever it is nervous (dark_04_s2.py runs this file with AGE = 2).
 Power: a painting that is not there yet. In the small one only the thumb of the painter has left its print, and a first moon stands in each pupil; in the half-grown one the painter has got as far as one eye.
 MARK       The pale oval on the back: a thumbprint, a sleeping face in a few strokes, and in the grown one the bright little portrait.
 SHAPE      An egg in a fur collar. Then a thin young painter's canvas on two legs, thrown open so that everyone sees what is not finished.
@@ -11,6 +11,8 @@ import plans, hero, kit
 from darkkit import *
 import darkkit as dk
 GLOW = '#e08a6a'; ID = f'dark_04_s{AGE}'; A_ = lambda one, two: one if AGE == 1 else two; T1 = AGE == 1
+from fairykit import borrow
+borrow(globals(), 'fairy_03', 'cells'); borrow(globals(), 'dark_04', 'eye_paint'); hero.eye_paint = eye_paint      # the same honeycomb of night and old gold as the grown one
 class Mote(Beast):
     def _eyes(s, *a, **k): e = super()._eyes(*a, **k); e['rough'] = .85; return e
 K = use(Mote(ID)); b = K.b; K.alive = .10; K.shade = (.60, .46, .60); K.orn = 1.; plans.STAGE = 3
@@ -29,10 +31,11 @@ else:
 Q_ = A_([V(.120, .300, .100), V(.130, .235, .185), V(.070, .230, .245)], [V(.095, .735, .070), V(.160, .610, .110), V(.085, .565, .215)]); K.pair('fa', 'chest', Q_[0]); K.pair('fb', 'fa', Q_[1]); K.pair('fc', 'fb', Q_[2]); b.cap('faR', Q_[0], Q_[1], A_(.036, .022), A_(.030, .017), .03); b.cap('fbR', Q_[1], Q_[2], A_(.028, .016), A_(.026, .014), .02); b.ell('fcR', Q_[2], A_([.028, .026, .028], [.019, .017, .021]), .015)
 if not T1: M_ = [V(.090, .560, .070), V(.165, .440, .085), V(.110, .370, .160)]; K.pair('ga', 'spine', M_[0]); K.pair('gb', 'ga', M_[1]); b.cap('gaR', M_[0], M_[1], .018, .014, .02); b.cap('gbR', M_[1], M_[2], .013, .010, .015)
 # ============================================================ head: one ball of velvet with two moons in it
-e('head', (0, .030, -.030), A_((.226, .206, .212), (.210, .192, .204)), .07); e('head', (0, .115, .055), (.150, .090, .110), .06); e('head', (.125, -.050, .070), (.090, .088, .105), .06); e('head', (0, -.070, .150), (.078, .064, .085), .055); e('head', (0, -.088, .205), (.036, .030, .036), .03)
-EYES['mem'] = [(-1.00, .02), (-.80, .52), (-.30, .82), (.34, .84), (.86, .50), (1.02, -.06), (.76, -.60), (.06, -.84), (-.66, -.58)]
-b.cut('head', h(.122, .018, .215), V(.070, .072, .044) * H, .026 * H)
-K.look('mem', at=(A_(.124, .120), .008, .160), look=(.50, .02, .86), size=A_(.150, .138), top='#6a1c48', low='#ffa868', tilt=0, slit=A_(.62, .58), tall=A_(.66, .62), iris=(.02, -.02, .90), glow=.42, white='#240c22', lid=.018, lash='#1c0c1c', pupil='#14061a')
+e('head', (0, .030, -.030), A_((.226, .206, .212), (.210, .192, .204)), .07); e('head', (0, .115, .055), (.150, .090, .110), .06); e('head', (.125, -.050, .070), (.090, .088, .105), .06); e('head', (0, -.050, .130), (.085, .085, .085), .055)
+PL = [h(*q) for q in ((.034, -.115, .150), (.048, -.130, .215), (.052, -.080, .262), (.046, -.020, .272))]; [b.cap('head', PL[i], PL[i + 1], (.026, .033, .030)[i] * H, (.033, .030, .014)[i] * H, .012 * H) for i in range(3)]      # two short furry palps, no mouth
+EYES['mem'] = [(np.cos(a_), .97 * np.sin(a_)) for a_ in np.radians(np.arange(180, -180, -36))]
+b.cut('head', h(.142, .018, .200), V(.070, .072, .044) * H, .026 * H)
+K.look('mem', at=(A_(.140, .136), .010, .140), look=(.60, .03, .80), size=A_(.150, .138), top='#6a1c48', low='#ffa868', tilt=0, slit=A_(.62, .58), tall=A_(.66, .62), iris=(.0, .0, .92), glow=.42, white='#240c22', lid=.012, lash='#1c0c1c', pupil='#14061a')
 K.freeze(); BODY = K.base
 # ============================================================ colours
 K.pal('fur', ['#4a2234', '#7e3e4e', '#b8706a'], barbs=.5); K.pal('dusk', ['#3a2a58', '#66509a', '#a28fce'], barbs=.5); K.pal('ruff', ['#9a5a62', '#dcae96', '#f6e2c4', '#fff6e2'], rim='#fff8e8', barbs=.35, rimw=.05); K.pal('claw', ['#2a1430', '#8a5a78']); K.pal('shaft', ['#5a2a42', '#b06e66', '#f0d0a4'], rough=.7); K.pal('comb', ['#8a4c6c', '#dca89a', '#fff0d4']); K.pal('tongue', ['#5a1c34', '#a04450', '#e08a68'], rough=.5); K.pal('dust', ['#ffe6c0', '#f0c0d0', '#c8a0ff'], glow=.8, rough=.9)
@@ -53,15 +56,12 @@ for i, y in enumerate(np.linspace(-.13, .20, 7)):    # velvet on the head
         a = np.pi * (j + .5 * (i % 2)) / 9.5; p, n = K.hit(h(0, y, -.02), V(np.sin(a), .10 + .55 * (y > .14), np.cos(a)), .5); q = (p - hc) / H
         if q[2] > .02 and q[1] < .13: continue
         lk(p, n, V(np.sin(a) * .3, .35 if y > 0 else -.3, -1), A_(.072, .056) * J(), A_(.021, .017), 'dusk' if (i * 3 + j) % 8 == 5 else 'fur', 'head', .13, V(np.sin(a) * .1, .1, -1), .3, thick=.45)
-for y, xs in ((.085, (.018,)), (.112, (0, .034)), (.140, (.020, .056))):
-    for x in xs: p, n = K.hit(h(x, y, .04), V(x * .8, .12, 1), .4); lk(p, n, V(x * 5, .9, -.35), .054, .0135, 'ruff', 'head', .06, V(x * 5, .7, -1), .5, .005)
-for k, u in enumerate(np.linspace(0, 1, 7)): x, y = lerp(.050, .232, u), .012 + .130 * np.sin(np.pi * lerp(.26, .88, u)); p, n = K.hit(h(x * .55, y, .03), V(x * 2.2, .10, 1), .4); lk(p, n, V(.9, lerp(.9, -.05, u), -.55), .074, .0150, 'ruff' if k % 2 else 'fur', 'head', .08, V(.9, lerp(.7, .0, u), -1), .4, .005)
-for k, u in enumerate(np.linspace(0, 1, 6)): x, y = lerp(.080, .220, u), lerp(-.140, -.070, u ** 1.6); p, n = K.hit(h(x * .55, y, .03), V(x * 2.2, -.10, 1), .4); lk(p, n, V(.85, lerp(-.85, -.2, u), -.4), .060, .0140, 'ruff', 'head', .08, V(.8, -.5, -1), .4, .005)
+facefur(h(0, -.03, .22), lambda P, N, q: (q[:, 2] > -.02) & (q[:, 1] < .19) & (q[:, 1] > -.20) & (np.linalg.norm(q * V(1, 1, .9), axis=1) < .36),
+    lambda P, N, q: np.where(((q[:, 2] > .17) & (np.abs(q[:, 0]) < .095) & (q[:, 1] < .02))[:, None], V(0, 2.4, .3), V(0, .30, -.8)), h(0, -.22, -.04), h(.34, .22, .36), L=(.012, .026), gap=(.0052, .0076), width=.17, lift=.09, reach=(.02, .20), tint=['#4a2234', '#9a5a62', '#f0cdae'], mixt=(.20, .30), sway=.22)
 if T1: [lk(P_[3] + V(np.sin(a) * .036, .006 + np.cos(a) * .044, -.012), V(np.sin(a), np.cos(a), .4), V(np.sin(a), np.cos(a), -.8), .040, .014, 'fur', 'bcR', .1, V(np.sin(a), np.cos(a), -1), -1., 0.) for a in np.arange(9) * .698]
 else:
     for i in range(6): u = i / 5; p = lerp(P_[0], P_[1], .15 + .8 * u); lk(p + V(.020, 0, 0), V(1, 0, .2), V(.25, -1, -.2), .060 * J(), .016, 'fur', 'baR', .15, V(.1, -1, -.3), -.5, .004); lk(p + V(0, 0, .022), V(0, 0, 1), V(.05, -1, .25), .056 * J(), .015, 'dusk', 'baR', .15, V(.05, -1, 0), -.5, .004)
-# ---- a rolled-up tongue, and the plumes
-sp = np.linspace(0, 1, 26); t_ = 5.2 * sp; rr = (.030 * (1 - .80 * sp)) * H; K.hard2([h(0, -.100, .238) + V(0, -np.cos(q) * r - .012 * H, np.sin(q) * r + .004) for q, r in zip(t_[::3], rr[::3])], list(np.interp(np.linspace(0, 1, 9), [0, 1], [.0105, .0045]) * H), 'tongue', 'head', mirror=False, n=30, seg=7)
+# ---- the plumes
 K.pair('ear', 'head', h(.075, .190, .020))
 def plume(P0, L_teeth, bone, side, n_=13, th=.0062):
     """a feather antenna: a shaft with two rows of soft teeth"""
@@ -117,10 +117,10 @@ else:     # the canvas. On one side the owl looks at you already, on the other t
         for i in range(9): a = k * 2.094 + .5 + r_.uniform(-.75, .75); R_ = r_.uniform(.26, .62); p = V(R_ * np.cos(a), r_.uniform(.10, .98), R_ * np.sin(a) + .10); s_ = r_.uniform(.0045, .0105); K.hard2([p - V(0, s_, 0), p - V(0, s_ * .4, 0), p + V(0, s_ * .4, 0), p + V(0, s_, 0)], [s_ * .1, s_ * .85, s_ * .85, s_ * .1], 'dust', f'orb{k}', mirror=False, n=6, seg=6)
 # ============================================================ paint
 def thumb(A9, N, q, P):
-    """the pale oval on the back: ridges of a thumb; three of them are bent like closed eyes and a smile"""
+    """the pale oval on the back: the ridges of a thumb"""
     x, y = P[:, 0] / PC[1], (P[:, 1] - PC[0]) / PC[2]; r = np.hypot(x, y); back = smooth(.0, -.04, P[:, 2]); on = smooth(1.08, .92, r + .10 * N3(P[:, 0] * 30, P[:, 1] * 30, P[:, 2] * 0)) * back; return on, '#f4e2c4', .10
 def ridges(A9, N, q, P):
-    x, y = P[:, 0] / PC[1], (P[:, 1] - PC[0]) / PC[2]; r = np.hypot(x, y); back = smooth(.0, -.04, P[:, 2]); g = smooth(.30, .10, np.abs(((np.hypot(x, y + .25) + .05 * np.sin(np.arctan2(y, x) * 3)) * 4.2) % 1 - .5)) * smooth(.95, .80, r) * .45; ax = np.abs(x); arc = lambda x0, y0, w, k, t: smooth(t, t * .4, np.abs(y - y0 - k * (ax - x0) ** 2)) * (np.abs(ax - x0) < w); return np.maximum(np.maximum(g * .55, arc(.36, .16, .20, -2.6, .085)), arc(0, -.36, .40, .95, .085)) * back, '#8a4a58', 0.
+    x, y = P[:, 0] / PC[1], (P[:, 1] - PC[0]) / PC[2]; r = np.hypot(x, y); back = smooth(.0, -.04, P[:, 2]); g = smooth(.30, .10, np.abs(((np.hypot(x, y + .25) + .05 * np.sin(np.arctan2(y, x) * 3)) * 4.2) % 1 - .5)) * smooth(.95, .80, r) * .45; return g * back, '#8a4a58', 0.
 mask = K.m_head('#f0d4b4', (.120, .010, .14), (.150, .150, .13), .65); muz = K.m_head('#fbe8cc', (0, -.080, .20), (.085, .070, .090), .8)
 soles = (lambda A9, N, q, P: (smooth(.215, .228, P[:, 2]) * smooth(.12, .10, P[:, 1]) * (P[:, 1] < .13), '#e0a898', 0.)) if T1 else (lambda A9, N, q, P: (smooth(.30, .10, P[:, 1]) * .7 * (np.abs(P[:, 0]) > .03), '#4a2c5c', 0.))
 K.coat('#7a3e4c', '#5c2f50', '#b87a72', 'fur', .028, .9, tone=.18, gap=.32, nose=None, mouthc='#2a0e1e', rough=.86, marks=[soles, thumb, ridges, mask, muz], sizef=lambda q: np.where(np.linalg.norm((q - K.hc) / H, axis=1) < .36, .013, .024))

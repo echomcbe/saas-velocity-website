@@ -3,10 +3,11 @@ import * as THREE from 'three';
 import { S, T } from './atlas.js';
 import { IDX } from './palette.js';
 import { zap, tongue, climb, fall } from './extras.js';
+import { footOf, tallOf } from './gpu.js';
 
 const V = () => new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), TAU = 6.28318, a = V(), b = V(), c = V(), n1 = V(), R = (x, y) => x + Math.random() * (y - x);
-const chest = (A, v) => { if (A?.bonePos) A.bonePos('chest', v); if (!A?.bonePos || !Number.isFinite(v.x)) v.set(A.pos.x, A.pos.y + (A.height || 1.8) * 0.55, A.pos.z); return v; };
-const head = (A, v) => { if (A?.bonePos) A.bonePos('head', v); if (!A?.bonePos || !Number.isFinite(v.x)) v.set(A.pos.x, A.pos.y + (A.height || 1.8) * 0.8, A.pos.z); return v; };
+const chest = (A, v) => { if (A?.bonePos) A.bonePos('chest', v); if (!A?.bonePos || !Number.isFinite(v.x)) v.set(A.pos.x, footOf(A) + tallOf(A) * 0.55, A.pos.z); return v; };
+const head = (A, v) => { if (A?.bonePos) A.bonePos('head', v); if (!A?.bonePos || !Number.isFinite(v.x)) v.set(A.pos.x, footOf(A) + tallOf(A) * 0.8, A.pos.z); return v; };
 const facing = (A, v) => v.set(Math.sin(A.yaw || 0), 0, Math.cos(A.yaw || 0));
 
 // ---------- winding up: the element is drawn in to the place the move will come from. returns stop()
@@ -80,7 +81,7 @@ const facingCam = (f, v, x, z) => { const c = f.g.camera?.position; v.set((c?.x 
 export const REACTION_NAMES = Object.keys(NAMED);
 /** target: an actor or a point. Both materials wind together and close in on it, then break out as one, one ring inside the other. returns its name */
 export function reaction(f, clsA, clsB, target, { size = 0, name } = {}) {
-  let [ca, cb] = clsA < clsB ? [clsA, clsB] : [clsB, clsA]; const A = f.kit(ca), B = f.kit(cb), key = pairKey(ca, cb), t = target?.pos ? target : null, q = t ? t.pos : target, h = t?.height || 1.8, s = size || Math.min(4.5, Math.max(0.6, (t?.radius || 0.55) * 0.9 + 0.55)), x = q.x, z = q.z, y = f.floorAt(q.x, q.y, q.z), cy = y + h * 0.5, W = 0.16;
+  let [ca, cb] = clsA < clsB ? [clsA, clsB] : [clsB, clsA]; const A = f.kit(ca), B = f.kit(cb), key = pairKey(ca, cb), t = target?.pos ? target : null, q = t ? t.pos : target, h = t ? tallOf(t) : 1.8, s = size || Math.min(4.5, Math.max(0.6, (t?.radius || 0.55) * 0.9 + 0.55)), x = q.x, z = q.z, y = f.floorAt(q.x, q.y, q.z), cy = y + h * 0.5, W = 0.16;
   // closing in: one strand and one half ring of each
   const r0 = 2.3 * s, ph = Math.random() * TAU; for (const [k, i] of [[A, 0], [B, 1]]) { a.set(Math.sin(ph + i * Math.PI), 0, Math.cos(ph + i * Math.PI)); b.set(a.z, 0, -a.x); c.set(x, cy, z); f.strands.arc({ ...k.line, taper: 1, grow: 0.55, tail: 0.6 }, c, a, b, 1.5 * s, 0.6 * s, 0, 3.0, W * 2.4, 0, null, 9); f.strands.arc({ ...k.line, taper: 1, grow: 0.55, tail: 0.6 }, c.set(x, cy + (i ? 0.5 : -0.5) * s, z), a, b, 1.1 * s, 0.35 * s, 0, 2.9, W * 2.4, 0.03, null, -10); f.sprites.spray({ ...k.gather, life: [W * 0.7, W * 1.2], over: 0.05 }, x, cy, z, 12, 1.2, null, r0); }
   f.after(W, () => { const p = { x, y, z }; f.walls.add(B.wall, x, y, z, 0.3 * s, 3.5 * s, 1.7 * s, 0.75); f.walls.add(A.wall, x, y, z, 0.2 * s, 2.3 * s, 2.1 * s, 0.65, { delay: 0.04 }); for (const [k, i] of [[A, 0], [B, 1]]) { f.hoops.add(k.hoopLit, x, cy, z, null, 0.4 * s, (2.2 + i * 0.75) * s, 0.6, i * 0.05); f.sprites.spray(k.spark, x, cy, z, 18, 1.15 * s, null, 0.2 * s); f.sprites.spray(k.bits, x, cy, z, 8, 1.1 * s, null, 0.4 * s); f.debris.spray(k.chunk, x, cy, z, 6, 1.1 * s); f.decals.add(k.hoop.tile, x, y, z, 0.4 * s, (2.2 + i * 1.3) * s, 1.1, { ...k.hoop, grow: 0.5, fadeOut: 0.4, inner: 0 }); climb(f, k.line, x, y, z, h * 1.5 + s, 0.55 * s, 1.15 * s, i ? -1.4 : 1.4, 0.8, 0.34 * s, 0.02, i ? -3 : 3); }

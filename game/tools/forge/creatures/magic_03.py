@@ -151,7 +151,7 @@ def quill(path, nrm, w, pal_, bone, prof='quill', camber=.16, twist=0., mirror=T
     """A free feather along a path. nrm: where its good side looks (one vector, or root and tip)."""
     t = along(m); X = np.linspace(-1, 1, nx); C = catmull([V(*p) for p in path], 80); C = np.stack([np.interp(t, np.linspace(0, 1, 80), C[:, i]) for i in range(3)], 1); T = unit3(np.gradient(C, axis=0)); n = np.array([lerp(V(*nrm[0]), V(*nrm[1]), q) for q in t]) if np.ndim(nrm[0]) else np.tile(V(*nrm), (m, 1)); N = unit3(n - T * (T * n).sum(1, keepdims=True)); Q = np.cross(T, N); W = PROF[prof](t) * w
     sheet(np.stack([C + Q * (W * x)[:, None] + N * (camber * W * (.5 - x * x) + twist * W * x)[:, None] for x in X]), t, X, N.mean(0), pal_, bone, mirror, back)
-HUG = []
+HUG, OUT = [], []
 def hug(p, d, L_, w, pal_, bone, prof='cov', off=.004, lift=.014, m=7, nx=5, mirror=True, side=0., near=False):
     """A feather that lies on the body and lifts a little at its tip; all of them are laid down together in lay()."""
     n = grads(K.base, np.asarray(p, float)[None])[0]; d = V(*d)
@@ -162,7 +162,12 @@ def lay():
     P = np.concatenate([g[0].reshape(-1, 3) for g in HUG]); O = np.concatenate([g[1].ravel() for g in HUG]); i = 0
     for _ in range(4): P = P - grads(K.base, P) * np.clip(field(K.base, P), -.05, .05)[:, None]
     P = P + grads(K.base, P) * O[:, None]
-    for G, _, t, X, pal_, bone, mir in HUG: k = G.shape[0] * G.shape[1]; g = P[i:i + k].reshape(G.shape); i += k; sheet(g, t, X, grads(K.base, g[len(X) // 2, len(t) // 2][None])[0], pal_, bone, mir, False)
+    for G, _, t, X, pal_, bone, mir in HUG:
+        k = G.shape[0] * G.shape[1]; g = P[i:i + k].reshape(G.shape); i += k
+        if bone == 'head':   # nothing may lie over the eye, and what was torn across the edge of its socket is left out
+            y9 = (g.reshape(-1, 3) - EO) / ez; h9 = lambda q: np.linalg.norm(np.diff(q, axis=0), axis=1).max()
+            if ((np.hypot(y9 @ eu / 1.20, y9 @ ev / .86) < 1.) & (np.abs(y9 @ ed) < 1.6)).any() or h9(g[len(X) // 2]) > 2.2 * h9(G[len(X) // 2]) + .001 or h9(g[:, len(t) // 2]) > 2.2 * h9(G[:, len(t) // 2]) + .001: OUT.append(1); continue
+        sheet(g, t, X, grads(K.base, g[len(X) // 2, len(t) // 2][None])[0], pal_, bone, mir, False)
 def rows(C, ts, amax, dang, L_, w, pal_, bone, d=None, prof='cov', off=.004, lift=.014, amin=0., m=7, nx=5, far=.6):
     """Brick rows of lying feathers round a line, from the top (0) to below (pi)."""
     C = catmull([V(*p) for p in C], 100)
@@ -195,15 +200,21 @@ for j_, (rr_, n_, l_, w_) in enumerate(((1.86, 23, .040, .0082), (1.60, 21, .034
     for i in range(n_):
         a = 2 * pi * (i + .5 * (j_ % 2)) / n_; e = eu * np.cos(a) + ev * np.sin(a) * .92; p = EO + e * rr_ * ez + ed * .03
         for _ in range(8): p = p - grads(K.base, p[None])[0] * field(K.base, p[None])[0]
-        if K.hp(p[None])[0, 2] > .165 or np.linalg.norm(p - EO) > 2.6 * ez or p[0] < .012: continue
+        if K.hp(p[None])[0, 2] > .200 or np.linalg.norm(p - EO) > 2.6 * ez or p[0] < .012: continue
         hug(p, e * .8 + V(0, -.12, -.62), l_ * H * 1.25, w_ * H * 1.25, 'head', 'head', 'lance', off=.0025, lift=.004, m=6, nx=3, near=True)
+for j_, (dx, dy, l_) in enumerate(((1., .30, .046), (.80, .62, .052), (.52, .92, .058), (.24, 1.05, .062))):   # the bony brow wears small feathers too, four rows from the lid up to the crown
+    C = sm(*BRW)
+    for i in range(13):
+        t = (i + .5 * (j_ % 2)) / 13; k_ = int(t * 59); c9 = C[k_]; T9 = unit(C[min(59, k_ + 3)] - C[max(0, k_ - 3)]); p, n = K.hit(V(c9[0] * .45, c9[1] - .016 * H, c9[2]), V(dx, dy, .05), .22)
+        if p[0] < .010: continue
+        hug(p, T9 + V(.06, .16 - .10 * j_, -.25), l_ * H, .0105 * H, 'head', 'head', 'lance', off=.0025, lift=.005, m=7, nx=3, near=True)
 for i, (t, L_, r_, w_) in enumerate(((.15, .078, .04, .0104), (.26, .092, .07, .0114), (.37, .104, .10, .0120), (.48, .113, .13, .0122), (.59, .119, .15, .0122), (.70, .120, .17, .0118), (.81, .114, .17, .0112), (.92, .100, .15, .0104))):
     C = sm(*BRW); p = C[int(t * 59)]; d = unit(C[min(59, int(t * 59) + 4)] - C[max(0, int(t * 59) - 4)]); q, n = K.hit(p, V(.45, 1, .3), .2); quill([q - n * .004, q + (d * .40 + V(.05, .10, -.05)) * L_ * H, q + (d * .80 + V(.08, .08 - r_ * .2, -.14)) * L_ * H, q + (d * 1.1 + V(.10, -.14 - r_ * .4, -.30)) * L_ * H * 1.05], (.5, .8, .4), w_ * H, 'brow', 'head', 'lance', m=10, nx=3)
 rg = np.random.default_rng(4)
-for r_, (y, z, n_, L_, amx) in enumerate(((-.150, -.130, 6, .270, 1.5), (-.142, -.095, 6, .290, 1.42), (-.133, -.055, 6, .285, 1.30), (-.120, -.010, 5, .260, 1.12), (-.105, .040, 5, .215, .95), (-.092, .085, 4, .165, .80), (-.090, .125, 3, .118, .60))):
+for r_, (y, z, n_, L_, amx) in enumerate(((-.150, -.130, 9, .270, 1.5), (-.142, -.095, 9, .290, 1.42), (-.133, -.055, 9, .285, 1.30), (-.120, -.010, 8, .260, 1.12), (-.105, .040, 7, .215, .95), (-.092, .085, 6, .165, .80), (-.090, .125, 5, .118, .60))):
     for k in range(n_):
         a = amx * (k + (.5 if r_ % 2 else 0.)) / (n_ - .5); p, n = K.hit(h(0, y + .06, z), V(np.sin(a), -np.cos(a) * 1., .12), .5); mid = a < .02; p[0] *= not mid; L = L_ * H * rg.uniform(.90, 1.08) * lerp(1.26, .72, smooth(0, 1., a / 1.3)); dr = unit(V(.30 * np.sin(a), -1., .34 - .05 * r_)); sw = V(-.50 * np.sin(a) + .05 * np.sin(k * 5. + r_ * 2), 0, .05) * L * .5
-        quill([p + dr * L * q + V(0, -.10, -.30) * L * q * q + sw * q * q + n * (.028 * np.sin(pi * q) - .006 * (q == 0)) for q in (0, .33, .67, 1.)], n + V(0, .1, .3), (.0205 - .0014 * r_) * H, 'beard', 'neck' if r_ < 3 else 'jaw' if r_ > 4 else 'head', 'lock', camber=.42, m=10, nx=5, mirror=not mid)
+        quill([p + dr * L * q + V(0, -.10, -.30) * L * q * q + sw * q * q + n * (.028 * np.sin(pi * q) - .006 * (q == 0)) for q in (0, .33, .67, 1.)], n + V(0, .1, .3), (.0142 - .0010 * r_) * H * rg.uniform(.75, 1.25), 'beard', 'neck' if r_ < 3 else 'jaw' if r_ > 4 else 'head', 'lock', camber=.40, m=9, nx=3, mirror=not mid)
 
 # ------------------------------------------------------------------ body feathers, trousers
 CL = [N0 - V(0, .02, 0), c0 + fw * .05, c0 - fw * .22, T0]
@@ -299,9 +310,10 @@ BONE = lambda a: SGB.get(a, 'ring0'); SGB = {}
 def moon(x0, y0, r, turn_, a): n = 13; q = np.linspace(-1, 1, n); th = np.radians(turn_ + 118 * q); tube([at_sign(x0 + r * np.cos(t), y0 + r * np.sin(t), a) for t in th], (.0012 + .0120 * r / .8 * (1 - q ** 2) ** .8) * scl(a), nrm_(a), 'rune', BONE(a), seg=6)
 def line(P, a, r=.0062, closed=False): m = len(P); tube([at_sign(x, y, a) for x, y in P], (r if closed else r * (1 - .72 * np.abs(np.linspace(-1, 1, m)) ** 3)) * scl(a), nrm_(a), 'rune', BONE(a), seg=5, closed=closed)
 def bead(x, y, a, r=.0098): blob(at_sign(x, y, a), r * scl(a), BONE(a))
-NL_ = 9
+NL_ = 5
 SIGNS = [lambda a: moon(.10, 0, .80, 180, a), lambda a: star(0, 0, .98, a), lambda a: (line(arc_(0, 360, .62, n=15)[:-1], a, .0060, True), bead(0, 0, a, .0090)), lambda a: [bead(.66 * np.sin(q), .66 * np.cos(q), a, .0078) for q in np.arange(6) * pi / 3], lambda a: (moon(0, .12, .74, 270, a), bead(0, .42, a, .0090)), lambda a: (bead(.42, .46, a, .0115), [line([(.42 - .30 * k, .46 - .30 * k) , (-.10 - .22 * k, .20 - .42 * k), (-.62 - .05 * k, -.42 - .20 * k)], a, .0050) for k in (0, 1)]), lambda a: [bead(x, y, a) for x, y in ((-.62, -.40), (0, .52), (.62, -.40))], lambda a: line(spir(), a, .0056), lambda a: line(drop_, a, .0060, True), lambda a: (moon(-.10, 0, .74, 0, a), [bead(-.30, y, a, .0078) for y in (-.32, .32)])]
-for i in range(NL_): SIGNS[(i * 3 + i // 10) % 10](2 * pi * i / NL_ + .1); [blob(back_(circ(RR, 2 * pi * (i + q) / NL_ + .1)), rb, 'ring0') for q, rb in ((.30, .0050), (.40, .0072), (.50, .0088), (.60, .0072), (.70, .0050))]
+for i in range(NL_): SIGNS[(0, 2, 1, 8, 4)[i]](2 * pi * i / NL_ + .1)
+tube([back_(circ(RR, q)) for q in np.linspace(0, 2 * pi, 120, endpoint=False)], .0042, (0, 1, 0), 'rune', 'ring0', seg=6, closed=True)   # one clean gold ring, five signs on it, no crumbs
 # the star he has just picked out of the air, held out to you between his claws
 a = 200.; c = F_ - oR * .204 + nF * .010; SG[a] = (c, -oR, nF, np.cross(nF, -oR), .074, foot_); SGB[a] = 'bdR'; star(0, 0, 1.05, a)
 # books that follow him and open by themselves; the big one over his head opens on another sky
@@ -333,14 +345,15 @@ B('veil0', 'chest', V(.02, 2.0, .1)); rs = np.random.default_rng(5); a = 300.
 for sg in (1, -1):
     C = catmull([V(sg * .06, 2.06, .10), V(sg * .22, 2.22, .24), V(sg * .46, 2.30, .26), V(sg * .74, 2.16, .16), (arm(.78) + pdir(.78) * .30 + WN * .05) * V(sg, 1, 1)], 100)
     for i, (t, k, sz) in enumerate(((.10, 6, .024), (.26, 1, .032), (.42, 0, .040), (.58, 2, .046), (.74, 7 if sg > 0 else 8, .052), (.92, 1 if sg < 0 else 4, .058))): n_ = unit(view + V(0, .1, 0)); SG[a] = (C[int(t * 99)], n_, V(0, 1, 0), np.cross(V(0, 1, 0), n_), sz, lambda q: q); SGB[a] = 'veil0'; SIGNS[k](a); a += 1
-    for i in range(22): t = rs.uniform(.02, .99); blob(C[int(t * 99)] + rs.normal(0, .016 + .020 * t, 3), rs.uniform(.0035, .0085), 'veil0')
+    tube(C, .0030 * smooth(0, .1, np.linspace(0, 1, 100)) * (1 - .6 * np.linspace(0, 1, 100)) + .0008, (0, 1, 0), 'rune', 'veil0', seg=5)   # one fine thread of ink light carries them
 # ------------------------------------------------------------------ colour
 def scutes(A):
     """The plates of the leg: rings down the shank and over the toes."""
     y = A[:, 1]; s_ = np.where(y > .10, y / .030, np.hypot(A[:, 0] - LEG[3][0], A[:, 2] - LEG[3][2]) / .020); return np.abs(s_ % 1 - .5) * 2
 def m_shank(A, N, q, P): on = smooth(.475, .435, A[:, 1]) * (A[:, 0] < .40); e_ = scutes(A); return on, mix(hexc('#3a3548'), hexc('#1a1724'), smooth(.70, .95, e_) * .9 + .25 * smooth(.2, .02, A[:, 1])), 0.
 def m_socket(A, N, q, P): d = np.linalg.norm(A - EO, axis=1) / ez; return smooth(2.0, 1.2, d) * .9, '#1a1629', 0.
-K.coat('#171426', '#15121f', '#1b2036', 'soft', .05, .6, marks=[m_shank, m_socket], nose=None, tone=.18, rough=.58)
+def m_brow(A, N, q, P): f = noise3(A * V(1, 1, .25), 150., 2); d = np.linalg.norm(A - EO, axis=1) / ez; return smooth(3.4, 2.4, d) * smooth(.45, .62, f) * .8, '#37306a', 0.   # fine down on the bare skin, so that it never looks like rubber
+K.coat('#171426', '#15121f', '#1b2036', 'soft', .05, .6, marks=[m_shank, m_socket, m_brow], nose=None, tone=.18, rough=.80)
 base_hard, base_skin = K._hard, K._skin
 def skin(P, N): c, hm, r, e_ = base_skin(P, N); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; on = smooth(.475, .435, A[:, 1]) * (A[:, 0] < .40); return c, hm - .0022 * on * smooth(.80, 1., scutes(A)), r, e_
 def signsdf(u, v, kind):
@@ -348,11 +361,11 @@ def signsdf(u, v, kind):
     rr = np.hypot(u, v); an = np.arctan2(u, v); st = np.abs(((an / (pi / 4)) % 1) - .5) * 2; Rs = 1 / lerp(1 / .56, 1 / 1.16, st); Dr = .66 * (1 + .62 * np.clip(np.cos(an), 0, 1) ** 7); q = ((an / (pi / 3)) % 1 - .5) * pi / 3
     return np.choose(kind, [np.maximum(rr - 1., .82 - np.hypot(u - .46, v)), (rr - Rs) * .7, np.minimum(np.abs(rr - .78) - .15, rr - .24), np.minimum(np.minimum(rr, np.hypot(u, v - .82)), np.hypot(u, v + .82)) - .27, np.abs(rr - Dr) - .14, np.hypot(rr * np.cos(q) - .80, rr * np.sin(q)) - .24, np.minimum(np.maximum(np.hypot(u, v + .1) - 1., .84 - np.hypot(u, v - .38)), np.hypot(u, v - .52) - .25)])
 def script(X, s_, L_, W_, no):
-    """A written page: soft lines of handwriting, and two large signs that shine through them."""
+    """A written page: soft lines of handwriting; every second page has one large sign that shines through them."""
     x, y = X * W_, s_ * L_; ln = .0270; row = np.floor(y / ln); rn = np.modf(np.abs(np.sin(row * 12.9898 + no * 37.7) * 43758.5453))[0]; word = noise3(np.c_[x, row * .37, 0 * x + no], 26., 1)
     sd = np.maximum(np.maximum((np.abs(y - (row + .5) * ln) / .0030 - 1.) * .30, (.40 - word) * 5.), (np.abs(x) - W_ * (.60 + .22 * rn)) / .004)
     big = np.full(len(x), 9.); near = np.zeros(len(x))
-    for q, (by, k) in enumerate(((.200, (0, 1, 5, 2)[no]), (.375, (2, 5, 4, 1)[no]))): U, V_ = x / .050, (y - by) / .050; z = np.hypot(U, V_) < 1.7; big = np.where(z, signsdf(U, V_, np.full(len(x), k)), big); near = np.maximum(near, z * 1.)
+    if no % 2 == 0: U, V_ = x / .062, (y - .290) / .062; k = (0, 0, 1, 1)[no]; z = np.hypot(U, V_) < 1.6; big = np.where(z, signsdf(U, V_, np.full(len(x), k)), big); near = np.maximum(near, z * 1.)
     return np.where(near > 0, big, sd), near
 def hard(k, P, sv, N, ed_):
     """Feathers: ink, a sheen that wanders from violet to petrol, fine barbs, and on the long ones the gold writing: notches across the shaft."""
@@ -375,7 +388,8 @@ def hard(k, P, sv, N, ed_):
         if n == 'back' and z.any(): c[z] = c[z] * (1 + .16 * (noise3(P[z], 60., 3) - .5) * 2)[:, None]; continue
         if not q or not z.any(): continue
         s_, X = t[z], 2 * x01[z] - 1; ax_ = np.abs(X); Pz = P[z]; fid = np.floor(noise3(np.round(Pz * 0) + n.__hash__() % 7, 1., 1) * 0); sh = .5 + .5 * np.sin(Pz[:, 1] * 5.2 + Pz[:, 2] * 3.7 + 1.2); C_ = mix(hexc(VIO), hexc(PET), sh); C_ = mix(C_, hexc(q['rim']), .5); lum = smooth(.46, 1., ax_) * smooth(.10, .45, s_) * (.50 if q['text'] else .82); C_ = C_ if q['text'] else mix(mix(hexc('#6a4fe6'), hexc('#2f8fc0'), sh), hexc(q['rim']), .25); barb = .5 + .5 * np.sin((s_ - ax_ * .16) * 6.283 * (70 if q['text'] else 26)) if n not in ('beard', 'brow') else .5 + .5 * np.sin(X * 11. + 2.2 * noise3(np.c_[X, s_ * 2.5, 0 * X], 2., 2) * 3.) * .6; c[z] = mix(c[z], C_, lum * (.62 + .30 * barb)); c[z] = c[z] * (1 - .16 * barb)[:, None] * (1 - .55 * smooth(.16, .0, s_))[:, None]; hm[z] -= .0007 * barb
-        if n in ('beard', 'brow'): continue
+        if n in ('beard', 'brow'):   # hair, not horn: fine strands along the lock, dark between them, dull
+            st_ = .5 + .5 * np.sin(X * 15. + 2.2 * np.sin(s_ * 5. + Pz[:, 0] * 90.) + Pz[:, 0] * 300.); c[z] = c[z] * lerp(.58, 1.10, st_ ** .8)[:, None] * lerp(.80, 1., smooth(.0, .5, s_))[:, None]; hm[z] = hm[z] + .0010 * st_; r[z] = .86; e_[z] = e_[z] * .6; continue
         if not q['text']: e_[z] = C_ * (lum * .13 + .05 * smooth(.55, 1., s_) * smooth(.3, .9, ax_))[:, None]
         if not q['text']: g = smooth(.10, .03, ax_) * smooth(.95, .75, s_); c[z] = mix(c[z], hexc('#3f3770'), g * .7); continue
         # his night script: one sign to a cell, strung on the shaft; u across, v along the feather, in sign sizes

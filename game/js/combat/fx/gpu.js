@@ -9,6 +9,10 @@ export const U = {
 export const paceOf = (s) => (s > 1.3 ? Math.min(2, Math.pow(s / 1.3, 0.42)) : s < 0.8 ? Math.max(0.72, Math.pow(s / 0.8, 0.3)) : 1);
 /** more pieces for big effects, fewer for tiny ones; keeps inside the budget */
 export const manyOf = (s) => (s > 1.3 ? Math.min(1.8, Math.sqrt(s / 1.3)) : s < 0.6 ? 0.7 : 1);
+/** the lowest point of a body: creatures of the sea have their place in the middle of the trunk, all others at their feet */
+export const footOf = (a) => (a.low ? a.pos.y - (a.medium === 'water' ? a.low : Math.max(a.low, a.float || 0)) : a.pos.y);
+/** how far the body reaches up from there */
+export const tallOf = (a) => (a.low ? a.pos.y + (a.above || a.low) - footOf(a) : a.height || 1.8);
 export const PATCHES = 8, PN = 17; // ground tiles: 8 x 8 of 17 x 17 heights
 
 export const COMMON = /* glsl */`
@@ -55,6 +59,13 @@ export function material(vs, fs, o = {}) {
     ...(o.opaque ? {} : { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, premultipliedAlpha: true }),
     depthTest: o.depthTest ?? true, polygonOffset: !!o.offset, polygonOffsetFactor: o.offset || 0, polygonOffsetUnits: o.offset || 0,
   });
+}
+
+/** Draws programs a few times unseen as soon as the world is drawn, so that none has to be built in the middle of a fight, just when somebody should dodge. mats: materials for skinned bodies, whose numbers stand on "nothing to see". They must stay alive, or the program is thrown away again */
+export function rehearse(parent, mats) {
+  const g = new THREE.BufferGeometry(), z = (n) => new THREE.Float32BufferAttribute(new Float32Array(n * 3), n); g.setAttribute('position', z(3)); g.setAttribute('normal', z(3)); g.setAttribute('uv', z(2)); g.setAttribute('skinIndex', z(4)); g.setAttribute('skinWeight', z(4)); const bone = new THREE.Bone(), sk = new THREE.Skeleton([bone]), box = new THREE.Box3(new THREE.Vector3(-1, -1, -1), new THREE.Vector3(1, 1, 1)), ball = new THREE.Sphere(new THREE.Vector3(), 1), all = [];
+  for (const m of mats) { const s = new THREE.SkinnedMesh(g, m); s.bind(sk, new THREE.Matrix4()); s.boundingBox = box; s.boundingSphere = ball; s.frustumCulled = false; s.name = 'fx-warm'; s.renderOrder = 1; let n = 0; s.onAfterRender = () => { if (++n > 4) s.visible = false; }; parent.add(s); all.push(s); }
+  return () => { for (const s of all) s.removeFromParent(); g.dispose(); sk.dispose(); };
 }
 
 /** Instances live in one interleaved buffer. Slots are reused when their time is up; `ring` pools simply go round. */

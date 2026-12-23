@@ -13,7 +13,7 @@ import kit as kit_, hero as hero_
 from PIL import Image
 from scipy.ndimage import gaussian_filter
 from eyes import alive
-from fairykit import pelt
+from fairykit import pelt, gleam
 TAU = 2 * np.pi; D = np.radians
 def bump(d, w): return np.exp(-(d / w) ** 2)
 WL, WH = 1.30, .86
@@ -41,7 +41,7 @@ AB = catmull([V(0, .850, -.130), V(0, .815, -.290), V(0, .720, -.490), V(0, .590
 for i in range(NA): B(f'tail{i}', par, AB[int(i * 40 / NA)]); par = f'tail{i}'
 tb = lambda t: f'tail{min(NA - 1, int(t * NA))}'
 for i in range(40): b.cap(f'tail{min(NA - 1, int(i * NA / 40))}', AB[i], AB[i + 1], AR[i], AR[i + 1], .012 if i else .07)
-LG = [[V(.170, .965, .215), V(.325, .855, .380), V(.290, .835, .580), V(.275, .850, .660)], [V(.200, .735, .080), V(.440, .800, .165), V(.520, .390, .262), V(.565, .192, .340)], [V(.190, .705, -.110), V(.500, .800, -.335), V(.610, .400, -.490), V(.670, .192, -.530)]]; LN = ('b', 'l1', 'l2')      # one pair of arms, two pairs of legs
+LG = [[V(.170, .965, .215), V(.325, .855, .380), V(.290, .835, .580), V(.275, .850, .660)], [V(.200, .735, .080), V(.440, .800, .165), V(.520, .390, .262), V(.565, .192, .340)], [V(.158, .712, -.100), V(.500, .800, -.335), V(.610, .400, -.490), V(.670, .192, -.530)]]; LN = ('b', 'l1', 'l2')      # one pair of arms, two pairs of legs
 for i, l in enumerate(LG):
     pr = 'chest'
     for q, p in zip('abc', l): K.pair(f'{LN[i]}{q}', pr, p); pr = f'{LN[i]}{q}'
@@ -68,7 +68,7 @@ def clover_eye(x, y, shape, **k):
     n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(n); r = np.hypot(x / .84, y / .92); cw, cf = cells(x * (1 + .10 * r * r), y * (1 + .10 * r * r), .118)
     low = np.clip(.50 - .62 * y + .10 * x, 0, 1); c = ramp(['#0c140a', '#18240e', '#33401a', '#7a6a1e', '#d09a2c', '#ffdc7a'], low.ravel()).reshape(*n, 3); sh = np.exp(-(np.hypot(x + .30, y - .40) / .42) ** 2); c = mix(c, hexc('#8fae3e'), .55 * sh * (.45 + .8 * cf)); c = c * (.72 + .60 * cf)[..., None]; c = c * (1 - .62 * smooth(.17, .03, cw))[..., None]; c = mix(c, hexc('#ffe9a0'), .30 * smooth(.55, .95, cw) * low ** 1.5)
     e = c * (.05 + .30 * low ** 2)[..., None]; p = smooth(1.25, .70, np.hypot(x / .36, (y - .02) / .46)); c = mix(c, hexc('#070b05'), .86 * p); e = e * (1 - .9 * p)[..., None]
-    inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(hexc('#141c0a'), c.shape), c, inn); e = e * inn[..., None]; c, e = alive(c, e, x, y, iris=(.0, .0, .98), pupil=(.36, .46), calm=1, edge=.05); return np.dstack([c, smooth(.012, -.012, d - .035)]), e
+    inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(hexc('#141c0a'), c.shape), c, inn); e = e * inn[..., None]; c, e = gleam(*alive(c, e, x, y, iris=(.0, .0, .98), pupil=(.36, .46), calm=1, edge=.05, glint=0), x, y); return np.dstack([c, smooth(.012, -.012, d - .035)]), e
 hero_.eye_paint = clover_eye
 K.freeze()
 # ================================================================ helpers
@@ -206,8 +206,8 @@ LT = unit(V(0, -.16, -1.)); L0 = AB[-1] - LT * .03; K.hard2([L0, L0 + LT * .06, 
 # ================================================================ his power: grains of pollen climb over his shoulders and become lances
 FD = unit(V(.0, -.10, 1.)); B('lancR', 'chest', V(.55, 1.45, .0)); B('lancL', 'chest', V(-.55, 1.45, .0)); B('lancM', 'chest', V(0, 2.05, .0))
 for i in range(7):      # seven lances of light in one row, all levelled at the same enemy
-    ph = D((i - 3) * 25.); q_ = 'lancM' if i == 3 else 'lancR' if i > 3 else 'lancL'; d = unit(FD + V(-.13 * np.sin(ph), 0, 0)); L = 1.02 - .035 * abs(i - 3); p = V(.86 * np.sin(ph), 1.235 + .84 * np.cos(ph), -.16 + .12 * abs(np.sin(ph)))
-    K.hard2([p - d * L * .44, p - d * L * .40, p - d * L * .24, p + d * L * .20, p + d * L * .62], [.0040, .0150, .0205, .0130, .0010], 'lance', q_, mirror=False, n=16, seg=8); sprite(p + d * L * .60, .050, q_, 'light')
+    ph = D((i - 3) * 19.5); q_ = 'lancM' if i == 3 else 'lancR' if i > 3 else 'lancL'; d = unit(FD + V(-.13 * np.sin(ph), 0, 0)); L = 1.02 - .035 * abs(i - 3); p = V(.96 * np.sin(ph), 1.165 + .94 * np.cos(ph), -.16 + .12 * abs(np.sin(ph)))
+    K.hard2([p - d * L * .44, p - d * L * .40, p - d * L * .24, p + d * L * .20, p + d * L * .62], [.0040, .0150, .0205, .0130, .0010], 'lance', q_, mirror=False, n=16, seg=8); Qe = align(d); sv = np.linspace(-.36, .56, 44); rv = np.interp(sv, [-.40, -.24, .20, .62], [.0150, .0205, .0130, .0010]) + .0008; gv = (sv + .36) * 27 + i; rope(p + d * L * sv[:, None] + (Qe[:, 0] * np.cos(gv)[:, None] + Qe[:, 2] * np.sin(gv)[:, None]) * rv[:, None], np.interp(sv, [-.36, -.30, .56], [.0012, .0052, .0012]), np.linspace(.35, 1, 44), 'lance', q_, d, 4); sprite(p + d * L * .60, .050, q_, 'light')
     for k in range(2): sprite(p - d * L * rg.uniform(.10, .55) + V(*rg.normal(0, .045, 3)), (.014, .026)[k], q_)
 # the great lance keeps its place at his side
 def turn(a, c): a, c = unit(a), unit(c); v = np.cross(a, c); s_, k = np.linalg.norm(v), a @ c; X = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]]); return np.eye(3) + X + X @ X * ((1 - k) / (s_ * s_ + 1e-12))
@@ -237,8 +237,8 @@ def clover(X, Y, cs, seed):
     D_ = np.full(X.shape, -1.); c = np.zeros((*X.shape, 3)); g = np.zeros(X.shape)
     for k, a in enumerate((0, 118, -118)):
         A_ = D(a); u = (Y * np.cos(A_) + X * np.sin(A_)); v = -Y * np.sin(A_) + X * np.cos(A_); L_ = .96 if k == 0 else .92; q = np.clip(u / L_, 0, 1); w = PchipInterpolator([0, .12, .35, .62, .82, .94, 1], [.03, .16, .36, .485, .47, .33, .10])(q); top = L_ * (1 - .085 * np.exp(-(v / .13) ** 2)); d = np.minimum(w - np.abs(v), np.minimum(top - u, u + .02)); on = d > D_
-        y = q + .30 * np.abs(v); ch = bump(y - .66, .050) * smooth(.46, .34, np.abs(v)) + .28 * bump(y - .79, .03); vein = np.abs(((q * 10 - np.abs(v) * 3.2) % 1) - .5) * 2; z = R3(cs, .12 + .75 * q + .30 * (nz(X * .5 + .5, Y, 4, 4, seed + k) - .5)); z = z * (1 - .16 * smooth(.75, .97, vein) * smooth(.02, .10, np.abs(v)))[..., None]; z = mix(z, hexc('#eefab8'), np.clip(ch, 0, 1) * .88); z = mix(z, hexc('#dff09a'), .55 * smooth(.016, .005, np.abs(v)) * smooth(1., .7, q)); z = mix(z, hexc('#ffe9a0'), .75 * smooth(.040, .012, d)); z = z * (.62 + .38 * smooth(0, .35, q))[..., None]
-        c = np.where(on[..., None], z, c); g = np.where(on, np.clip(ch, 0, 1) * .26 + .05 + .10 * smooth(.040, .012, d), g); D_ = np.maximum(D_, d)
+        y = q + .30 * np.abs(v); ch = bump(y - .66, .050) * smooth(.46, .34, np.abs(v)) + .28 * bump(y - .79, .03); vein = np.abs(((q * 10 - np.abs(v) * 3.2) % 1) - .5) * 2; z = R3(cs, .12 + .75 * q + .30 * (nz(X * .5 + .5, Y, 4, 4, seed + k) - .5)); z = z * (1 - .16 * smooth(.75, .97, vein) * smooth(.02, .10, np.abs(v)))[..., None]; z = mix(z, hexc('#c4da92'), np.clip(ch, 0, 1) * (.40 + .45 * nz(X * .5 + .5, Y, 16, 16, seed + 5, 3))); z = mix(z, hexc('#dff09a'), .55 * smooth(.016, .005, np.abs(v)) * smooth(1., .7, q)); z = mix(z, hexc('#ffe9a0'), .75 * smooth(.040, .012, d)); z = z * (.62 + .38 * smooth(0, .35, q))[..., None]
+        c = np.where(on[..., None], z, c); g = np.where(on, np.clip(ch, 0, 1) * .02 + .05 + .10 * smooth(.040, .012, d), g); D_ = np.maximum(D_, d)
     return c, smooth(-.004, .008, D_), c * g[..., None]
 def paint():
     M = {m: (np.zeros((z, z, 4)), np.zeros((z, z, 3))) for m, z in SZ.items()}
@@ -270,7 +270,7 @@ def extra(bn, bi, one, S=512):
             f.append(g + o); o += len(v); w = np.zeros((len(v), len(bn)), np.float32)
             for q, k in wt: w[:, bi[q]] += k
             W.append(w / np.maximum(w.sum(1, keepdims=True), 1e-6))
-        out.append(dict(name=mat, v=np.vstack([q[1] for q in z]), n=np.vstack([q[2] for q in z]), uv=np.vstack([q[3] for q in z]), f=np.vstack(f), w=np.vstack(W), color=im[mat][0], emit=im[mat][1], rough=.25 if mat == 'wingm' else .7, double=True, blend=mat in BL))
+        out.append(dict(name=mat, v=np.vstack([q[1] for q in z]), n=np.vstack([q[2] for q in z]), uv=np.vstack([q[3] for q in z]), f=np.vstack(f), w=np.vstack(W), color=im[mat][0], emit=im[mat][1], rough=.25 if mat == 'wingm' else .95, double=True, blend=mat in BL))
     return out
 K.extra = [extra]; _wg = kit_.write_glb
 def write_glb(path, bones, parts, quality=90):
@@ -304,6 +304,7 @@ def aimleg(n, J, dirs, side='R'):
     for k, d in enumerate(dirs): R = turn(G @ (J[k + 1] - J[k]), V(*d)); K.pose[f'{n}{"abc"[k]}{side}'] = euler(R); G = R @ G
 K.pose = dict(head=[D(-5), .16, .05], anaR=[0, .05, -.03], anaL=[.04, 0, .05], anbR=[-.08, .08, 0], anbL=[.06, .05, 0], waL=[0, 0, D(-3)], tail1=[D(2), -.03, 0], tail2=[D(1), -.03, 0])
 aimleg('b', LG[0], AR_); aimleg('b', LG[0], AL, 'L')
+from fairykit import follow; follow(K)      # the fur bends with the skin
 from wonder import wonder
 wonder(K, trace='blossoms', power=tuple(SP + SN * .06), reach=.24)
-K.save(tris=32000)
+K.save(tris=29000)

@@ -13,6 +13,7 @@ COLOUR: 45 jade and sapphire water, 35 rose chestnut, 20 cream and foam; one amb
 import sys, os, json, struct; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from plans import *
 import kit, hero, forge
+from eyes import alive
 from forge import polygonise, grads, Body, raster, bleed, height_normal
 import fast_simplification as fs
 from scipy.spatial import cKDTree as KD
@@ -65,7 +66,7 @@ e_('head', (0, -.012, .288), (.040, .025, .023), .010); b.cut('head', h(.022, -.
 e_('head', (.172, .098, -.085), (.062, .066, .032), .022, rot(0, 38, -24)); b.cut('head', h(.196, .110, -.058), V(.038, .042, .024) * H, .010 * H, rot(0, 38, -24))    # round ears, set low
 e_('head', (.100, .092, .138), (.066, .022, .036), .030, rot(0, 25, -3))                 # brow
 ES = [(-1, -.02), (-.76, .30), (-.36, .50), (.12, .56), (.62, .44), (1.05, .13), (.80, -.26), (.30, -.48), (-.26, -.50), (-.74, -.32)]
-K.nz = .32; K.nos = []; K.mouth(-.118, .085, .30, .0042, .098, 13., 0.); K.decal((.112, .030, .170), (.60, .05, .80), .080, ES, 9, 0, dict(top='#6b3a16', low='#d09040', pupil='#0d0608', lash='#0c0608', slit=.5, tall=.8, iris=(.0, .0, .74), glow=.4, white=None))
+K.nz = .32; K.nos = []; K.mouth(-.118, .085, .30, .0056, .086, 11., 0.); K.decal((.112, .030, .170), (.60, .05, .80), .080, ES, 9, 0, dict(top='#6b3a16', low='#d09040', pupil='#0d0608', lash='#0c0608', slit=.5, tall=.8, iris=(.0, .0, .74), glow=.4, white=None))
 E_ = K.dec[-1]; Eu, Ev, Ed = E_['u'], E_['v'], E_['d']; EO = K.drop(b.arrays(), E_['o'][None], Ed)[0] + Ed * .004; E_['o'] = EO; os_ = E_['shape']; ks = int(np.argmax(os_[:, 0])); ER = .135
 def eyeball(x, y): z = E_['z'] / ER; g = unit3(Ed[None] * 1. + Eu[None] * (x * z)[:, None] + Ev[None] * (y * z)[:, None]); return EO + Ed * (.0062 - ER) + g * ER, g
 b.ell('head', EO + Ed * .012, V(E_['z'] * 1.20, E_['z'] * .82, .032), .008, np.stack([Eu, Ev, Ed], 1), -1)
@@ -85,7 +86,7 @@ for i, a in enumerate((0, .13, .27, .40, .53, .66, .79, .91)):
 # ------------------------------------------------ the paw at the end of the river, palm up, open
 T6, PO = unit(at(16., CT)), at(16., CV); PN = -unit(np.cross(V(1, 0, 0), T6)); XR = V(1, 0, 0)      # along the hand, wrist, palm side
 RP = np.stack([XR, np.cross(T6, XR), T6], 1); b.cap('tail6', PO - T6 * .060, PO + T6 * .030, .052, .060, .02); PC = PO + T6 * .092; b.ell('tail6', PC, (.082, .046, .078), .03, RP); b.ell('tail6', PC + PN * .024 - T6 * .006, (.050, .022, .042), .014, RP); FING = []
-for x, a, l, r in ((0, 0, .064, .0310), (.044, 16, .057, .0295), (.076, 46, .044, .0270)):
+for x, a, l, r in ((0, 0, .036, .0330), (.042, 16, .032, .0315), (.072, 44, .024, .0285)):
     d = unit(T6 * np.cos(np.radians(a)) + XR * np.sin(np.radians(a))); p0 = PC + XR * x + T6 * (.050 - .034 * (a > 40)); p1 = p0 + d * l * .5; p2 = p0 + d * l + PN * .016; b.cap('tail6', p0, p1, r, r, .014); b.cap('tail6', p1, p2, r, r * .92, .010); b.ell('tail6', p2 + PN * r * .50, (r * .62, r * .62, r * .58), .008); FING.append((p1, p2, d, r)); TOES.append(('tail6', p2 + d * r * .25 - PN * .010, unit(d + PN * .3), r * .95))
 for (a1, a2, *_a), (c1, c2, *_c) in zip(FING[:-1], FING[1:]): [b.cap('tail6', lerp(a1, a2, f), lerp(c1, c2, f), .011, .011, .010) for f in (-.2, .15, .5)]      # webs
 K.base = b.arrays(); TG = KD(np.vstack([ring(np.linspace(u[0], u[-1], 60), np.interp(np.linspace(0, 1, 60), np.linspace(0, 1, 11), a), 1.) * V(q, 1, 1) for u, a in TONG for q in (1, -1)]))
@@ -161,6 +162,7 @@ def fan(M=119, N_=20):
     P = np.stack(P, 1); g = np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1)); g /= np.linalg.norm(g, axis=2, keepdims=True) + 1e-9; g = g * np.sign((g @ U_).mean()); P = P + g * (.017 * (.5 - rb_)[:, None] * smooth(0, .3, ss)[None])[..., None]; hw = (.0085 * (1 - ss) ** .6 + .0022)[None, :, None]; v = np.concatenate([(P + g * hw).reshape(-1, 3), (P - g * hw).reshape(-1, 3)]); f = face(P.reshape(-1, 3), quads(M, N_), g.reshape(-1, 3)[quads(M, N_)[:, 0]]); f = np.concatenate([f, f[:, ::-1] + M * N_]); return v, f, np.tile(np.tile(ss, M), 2), np.tile(np.repeat(th, N_), 2), P
 FAN = fan()
 def rings():
+    return np.zeros((0, 3)), np.zeros((0, 3), int), np.zeros(0)      # rings on the floor are drawn by the game (effects)
     V_, F_, Q_, n = [], [], [], 0
     for x, z in ((.240, -.600), (-.240, -.600), (-.225, .500)):
         for r_ in (.155, .285): m = 40; a = np.linspace(0, TAU, m); rr = np.array([r_ - .034, r_, r_ + .034]); v = np.stack([x + np.outer(np.sin(a), rr), np.full((m, 3), .008), z + np.outer(np.cos(a), rr)], -1).reshape(-1, 3); f = quads(m, 3); V_.append(v); F_.append(face(v, f, UP) + n); Q_.append(np.tile([0, .5, 1.], m)); n += len(v)
@@ -198,7 +200,7 @@ def coat(A, N, q, P):
     wt = smooth(3.3, 4.9, u) * body * (u < 7) * (1 - leg); c = mix(c, ramp([CHEST, ROSE, X('#ffb7a0'), X('#ffe6d8')], np.clip(wt + .3 * w2, 0, 1)), smooth(.0, .35, wt) * .85); em += X('#ff9a86') * (.22 * wt)[:, None]
     # head: a rose cap, cream from the whisker pads over the cheeks to the throat
     hb = np.interp(qz, [-.30, -.10, .04, .13, .22, .32], [-.070, -.052, -.036, -.030, -.026, -.030]) + .02 * w2; hc_ = ramp([UMBER, CHEST, X('#c46355'), ROSE, TAN], np.clip(.70 - 2.0 * (qy + .02) + .5 * w1 + .25 * w2, 0, 1)); hc_ = mix(hc_, UMBER, np.exp(-((qx / .036) ** 2 + ((qz - .10) / .16) ** 2)) * smooth(.03, .09, qy) * .40); cc = ramp([WARM, CREAM, X('#fffaf0')], np.clip(.60 + 3.0 * (hb - qy) + .4 * w2, 0, 1)); hm_ = smooth(.012, -.012, qy - hb); hc_ = mix(hc_, cc, hm_)
-    bw = np.exp(-(((qx - .098) / .040) ** 2 + ((qy - .122 - .25 * (qx - .098)) / .014) ** 2)) * smooth(.02, .08, qz); hc_ = mix(hc_, CREAM, np.clip(bw * 1.3, 0, 1) * .85)      # two pale brows
+    bw = np.exp(-(((qx - .098) / .040) ** 2 + ((qy - .122 - .25 * (qx - .098)) / .014) ** 2)) * smooth(.02, .08, qz); hc_ = hc_ + 0 * bw[:, None]
     d = np.linalg.norm(A - EO, axis=1); hc_ = mix(hc_, UMBER, smooth(.082, .058, d) * .45)
     ear = smooth(.074, .060, np.linalg.norm((np.c_[qx, qy, qz] - V(.176, .102, -.080)) * V(1, 1, .9), axis=1)); inn = ear * smooth(.050, .034, np.linalg.norm(np.c_[qx, qy, qz] - V(.196, .110, -.060), axis=1)); hc_ = mix(hc_, CHEST, ear * .5 * (1 - inn)); hc_ = mix(hc_, X('#ffb7a0'), inn * .8)
     ns = smooth(1.12, .94, np.linalg.norm((np.c_[qx, qy, qz] - V(0, -.012, .292)) / V(.042, .027, .031), axis=1)); hc_ = mix(hc_, X('#4a1530'), ns); hc_ = mix(hc_, X('#a04a62'), ns * smooth(.2, .9, N[:, 1]) * .6); nl = smooth(.010, .004, qx) * smooth(-.032, -.038, qy) * smooth(-.116, -.104, qy) * smooth(.24, .26, qz); hc_ = mix(hc_, X('#7a3444'), nl * .8); c = mix(c, hc_, hd)
@@ -211,12 +213,12 @@ def coat(A, N, q, P):
     gl = smooth(.62, .78, noise3(np.c_[P[:, 0] * 70, v * 34, u * 2.6], 1., 2)) * smooth(-.2, .6, N[:, 1]) * (1 - hand) * (1 - ns) * (1 - cm) * (1 - hd); c = mix(c, X('#ffc9b0'), gl * .22); K.wet = np.clip(ns * .9 + gl * .4 + wt * .6, 0, 1); K.em_ = em; K.rel = .0008 * w3 - .003 * nl * hd; return np.ones(n), c, 0.
 def iris(x, y, shape, **k):
     """A spring seen from above: water turns round the pupil from amber through jade to sapphire, and leaves lines of foam."""
-    n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 120)[:-1, :2]).reshape(n); ix, iy, ir = -.03, .02, .70; dx, dy = x - ix, y - iy; r = np.hypot(dx, dy) / ir; a = np.arctan2(dy, dx); s = (a / TAU * 3 + 1.35 * np.log(np.clip(r, .05, 2)) + .05 * np.sin(a * 5)) % 1; fm = np.exp(-((s - .5) / .085) ** 2) * smooth(.46, .56, r) * smooth(1., .84, r)
-    I = ramp([X('#fff2b8'), X('#ffd27a'), X('#7ff0c4'), X('#22c0a4'), X('#1f78d8'), X('#173a9c'), X('#0c1c54')], np.clip((r - .36) / .66, 0, 1).ravel() ** .95).reshape(*n, 3); I = mix(I, FOAM, fm * .75); I = mix(I, X('#bafbe6'), smooth(.05, -.50, dy) * smooth(1., .6, r) * .35); W_ = mix(np.broadcast_to(X('#4a1a30'), I.shape), X('#1c0814'), smooth(1., 1.6, r)); c = mix(W_, I, smooth(1.03, .96, r))
+    n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 120)[:-1, :2]).reshape(n); ix, iy, ir = -.03, .02, .80; dx, dy = x - ix, y - iy; r = np.hypot(dx, dy) / ir; a = np.arctan2(dy, dx); s = (a / TAU * 3 + 1.35 * np.log(np.clip(r, .05, 2)) + .05 * np.sin(a * 5)) % 1; fm = np.exp(-((s - .5) / .085) ** 2) * smooth(.46, .56, r) * smooth(1., .84, r)
+    I = ramp([X('#fff2b8'), X('#ffd27a'), X('#7ff0c4'), X('#22c0a4'), X('#1f78d8'), X('#173a9c'), X('#0c1c54')], np.clip((r - .36) / .66, 0, 1).ravel() ** .95).reshape(*n, 3); I = mix(I, FOAM, fm * .75); I = mix(I, X('#bafbe6'), smooth(.05, -.50, dy) * smooth(1., .6, r) * .35); W_ = mix(np.broadcast_to(X('#7a3034'), I.shape), X('#3c1420'), smooth(1., 1.6, r)); c = mix(W_, I, smooth(1.03, .96, r))
     pm = smooth(1.05, .93, r / .42); c = mix(c, X('#080616'), pm); sh = smooth(-.38, -.02, d) * smooth(-.05, .30, y); c = c * (1 - .50 * sh)[..., None]; e = c * (smooth(1.0, .5, r) * (1 - pm) * (1 - .7 * sh))[..., None] * .40
-    h1 = smooth(1.15, .8, np.hypot(dx + .17, (dy - .19) * 1.1) / .130); h2 = smooth(1.2, .5, np.hypot(dx - .17, (dy + .20) * 1.4) / .09) * .45; c = mix(c, V(1, 1, 1), np.maximum(h1, h2)); e = mix(e, V(1, 1, 1), h1 * .8); inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X('#1c0814'), c.shape), c, inn); e = e * inn[..., None]; return np.dstack([c, smooth(.012, -.012, d - .17)]), e
+    inn = smooth(.012, -.012, d + .02); c = mix(np.broadcast_to(X('#1c0814'), c.shape), c, inn); e = e * inn[..., None]; return alive(np.dstack([c, smooth(.012, -.012, d - .17)]), e, x, y, iris=(ix, iy, ir), pupil=(.42, .42), calm=1, top=float(shape[np.abs(shape[:, 0]) < .45, 1].max()), edge=.05)
 hero.eye_paint = iris
-K.coat('#a5463f', '#a5463f', '#fff1de', 'fur', .021, relief=.45, tone=.10, gap=.30, bellyw=.5, mouthc='#5a1c30', rough=.56, marks=[coat], flow=lambda p, n_: unit3(at(along(p)[0], CT) + np.c_[p[:, 0] * 0, -.9 * (np.abs(p[:, 0]) > .18) * (p[:, 1] < .45) * (p[:, 2] > 0), p[:, 0] * 0]))
+K.coat('#a5463f', '#a5463f', '#fff1de', 'fur', .021, relief=.45, tone=.10, gap=.30, bellyw=.5, mouthc='#240a14', rough=.56, marks=[coat], flow=lambda p, n_: unit3(at(along(p)[0], CT) + np.c_[p[:, 0] * 0, -.9 * (np.abs(p[:, 0]) > .18) * (p[:, 1] < .45) * (p[:, 2] > 0), p[:, 0] * 0]))
 # ------------------------------------------------ the stance: every bone gets a direction in the world, the turns are worked out from there
 PAR = {n: p for n, p, _ in b.bones}; RESTP = {n: a for n, _, a in b.bones}
 def solve(G):
@@ -258,5 +260,5 @@ def write(path, bones, parts, **k):
         d = open(path, 'rb').read(); n = struct.unpack('<I', d[12:16])[0]; J = json.loads(d[20:20 + n]); [(m.update(alphaMode='BLEND'), m.pop('alphaCutoff', None)) for m in J['materials'] if m['name'] == 'water']; j = json.dumps(J, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); d = d[:8] + struct.pack('<I', 12 + 8 + len(j) + len(d) - 20 - n) + struct.pack('<I', len(j)) + b'JSON' + j + d[20 + n:]; open(path, 'wb').write(d)
 kit.write_glb = write
 from wonder import wonder
-wonder(K, flow=[lambda A, N, q, P: (np.clip(smooth(4.6, 6.5, along(P)[0]) * smooth(15.6, 14.5, along(P)[0]) * smooth(.10, .35, P[:, 1]) * .8, 0, 1), 0)], trace='ripples')
+wonder(K, flow=[lambda A, N, q, P: (np.clip(smooth(4.6, 6.5, along(P)[0]) * smooth(15.6, 14.5, along(P)[0]) * smooth(.10, .35, P[:, 1]) * .8, 0, 1), 0)], trace='ripples', power=tuple(FAN[4][59, 15]), reach=.34)
 K.save(res=.0060, tris=72000)

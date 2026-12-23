@@ -36,12 +36,12 @@ boot('fcR', W_, 8); boot('bdR', F_, 10)
 KH = V(0, .985, .352); KR = (.034, .092); b.cut('chest', KH + V(0, 0, -.004), [KR[0], KR[1], .080], .012)
 # ------------------------------------------------------------------ head: between child and stag
 c, e = K._c, K._e; K.nos = []; K.nz = .44; EA, EL = (.125, .020, .170), (.72, .04, .69)
-e('head', (0, .034, -.032), (.144, .146, .184), .06); e('head', (0, .084, .074), (.106, .072, .124), .07); c('head', (0, .024, .110), (0, -.056, .372), .087, .038, .07); e('head', (.074, -.056, .026), (.070, .098, .126), .06)
-e('head', (.0215, -.078, .362), (.0285, .0300, .055), .030); e('head', (0, -.034, .420), (.0235, .0190, .025), .018); e('head', (.0145, -.033, .428), (.0130, .0150, .0200), .009); c('jaw', (0, -.106, .03), (0, -.116, .345), .068, .025, .05); e('jaw', (0, -.115, .366), (.0220, .0185, .0290), .021)
-e('head', (.090, .020, .116), (.070, .068, .082), .044); b.cut('head', h(.0180, -.033, .448), V(.0078, .0078, .015) * H, .005 * H, rot(0, 26, 25)); c('head', (.052, .062, .222), (.112, .072, .196), .008, .013, .040)
-K.my = lambda P: K.hc[1] + H * (-.0985 + .004 * np.clip(np.abs(P[:, 0]) / H / .032, 0, 1.3) ** 2 + .024 * smooth(.370, .235, (P[:, 2] - K.hc[2]) / H) ** 1.5)
-K.decal(EA, EL, .071, [(-1.08, -.10), (-.76, .26), (-.18, .46), (.44, .38), (1.08, -.02), (.90, -.34), (.44, -.58), (-.18, -.64), (-.80, -.46)], -21, .013, dict(top='#8a3a06', low='#ffc23a', pupil='#1a0a12', lash='#22102a', slit=.50, tall=.54, iris=(-.03, -.08, .66), edge=.050, glow=.26))
-borrow(G_, 'leaf_01', 'ring_eye', 'eyes', change={'ring_eye': [("k['tall']), calm=.7", "k['tall']), calm=.6")], 'eyes': [('smooth(.55, .85, np.abs(xy[:, 0]))', 'smooth(.62, .90, np.abs(xy[:, 0]))')]}); eyes_ = eyes; eyes0 = K._eyes; hero.eye_paint = ring_eye; K._eyes = eyes_
+e('head', (0, .034, -.032), (.144, .146, .184), .06); e('head', (0, .084, .074), (.106, .072, .124), .07); c('head', (0, .024, .110), (0, -.058, .416), .076, .0300, .06); e('head', (.074, -.056, .026), (.070, .098, .126), .06)
+e('head', (.0155, -.080, .400), (.0215, .0250, .062), .028); e('head', (0, -.045, .447), (.0345, .0205, .0200), .030); e('head', (.0215, -.045, .449), (.0160, .0165, .0170), .020); c('jaw', (0, -.106, .03), (0, -.112, .392), .062, .0190, .05); e('jaw', (0, -.112, .414), (.0180, .0165, .0290), .020)
+e('head', (.090, .020, .116), (.070, .068, .082), .044); b.cut('head', h(.0265, -.045, .467), V(.0060, .0095, .016) * H, .004 * H, rot(0, 40, 34)); c('head', (.052, .062, .222), (.112, .072, .196), .008, .013, .040)
+K.my = lambda P: K.hc[1] + H * (-.0975 - .003 * np.clip(np.abs(P[:, 0]) / H / .028, 0, 1.3) ** 2 - .05 * np.clip(.440 - (P[:, 2] - K.hc[2]) / H, 0, .10))
+K.decal(EA, EL, .071, [(-1.08, .02), (-.78, .38), (-.20, .52), (.44, .38), (1.08, -.06), (.90, -.36), (.44, -.58), (-.18, -.62), (-.80, -.40)], -31, .013, dict(top='#8a3a06', low='#ffc23a', pupil='#1a0a12', lash='#22102a', slit=.50, tall=.54, iris=(-.03, -.08, .66), edge=.050, glow=.26))
+borrow(G_, 'leaf_01', 'ring_eye', 'eyes', change={'ring_eye': [("k['tall']), calm=.7", "k['tall']), calm=.6")], 'eyes': [('np.maximum(smooth(.55, .85, np.abs(xy[:, 0])), smooth(.01, .10, top_ - xy[:, 1]))', '1.'), ("e_['shape']) < .10)", "e_['shape']) < .18)")]}); eyes_ = eyes; eyes0 = K._eyes; hero.eye_paint = ring_eye; K._eyes = eyes_
 K.freeze()
 borrow(G_, 'leaf_01', 'mesh', 'turnout', 'LP', 'leafg', 'tube', 'egg', 'PET', 'blossom', 'settle', 'lay', 'lock', 'fib', 'hq')
 KN = None; B0 = h(.058, .142, -.010)
@@ -49,7 +49,7 @@ FA = unit(V(0, -.21, .50)); FU = V(0, FA[2], -FA[1]); FO = V(0, .040, .0); KN = 
 def grain_(q):
     a = hq(q) - FO; al = a @ FA; hi = a @ FU; ph = np.arctan2(a[:, 0], hi + .085); la = ph * .125; e_ = V(*EA) - FO; ae = e_ @ FA; le = np.arctan2(e_[0], e_ @ FU + .085) * .125; dx, dy = la - le, (al - ae) * .72; d2 = dx ** 2 + dy ** 2 + 1e-6; rk = .062; psi = np.where(d2 > rk ** 2, dx * (1 - rk ** 2 / d2), 0) + le; kn = np.sqrt(d2); s_ = np.where(kn > rk * 1.55, psi, psi); return al, la, hi, kn, s_
 def calm(q): al, la, hi, kn, s_ = grain_(q); return smooth(.135, .092, la - .16 * np.clip(al - .1, 0, 1))
-def facem(q, P): al, la, hi, kn, s_ = grain_(q); n = fib(P, (60, 24, 14), 1., 4.) - .5; ed = np.interp(al, [-.090, -.03, .05, .13, .21, .28, .35, .45], [.002, .012, .034, .040, .060, .125, .25, .42]); return smooth(1.12, .88, la / ed + .55 * n) * (q[:, 1] > -.22) * smooth(-.095, -.050, al + .06 * n) * 1.
+def facem(q, P): al, la, hi, kn, s_ = grain_(q); n = fib(P, (60, 24, 14), 1., 4.) - .5; ed = np.interp(al, [-.090, -.03, .05, .13, .21, .28, .35, .45], [.002, .009, .026, .032, .052, .115, .25, .42]); return smooth(1.14, .90, la / ed + 1.05 * n * smooth(.36, .24, al)) * (q[:, 1] > -.22) * smooth(-.095, -.050, al + .06 * n) * 1.
 def face_(A, N, q, P):
     al, la, hi, kn, s_ = grain_(q); m = facem(q, P); w = s_ * 78 + 1.1 * (noise3(P, 9., 2) - .5) + .25 * al; ln = smooth(.30, .46, np.abs((w % 1) - .5)); bg = ramp(['#d4986a', '#f1cf98', '#fae4bc', '#f0ca9a', '#d29c78'], np.clip(np.interp(al, [.0, .09, .22, .35, .47], [0, .3, .55, .75, 1.]) + .10 * (noise3(P, 12., 3) - .5), 0, 1)); kr = smooth(.105, .060, kn); c_ = mix(bg, X('#b0683e'), ln * .46 * calm(q)); return m, mix(c_, X('#8a4630'), kr * .55), .03
 def cracks_(q, P):   # fine cracks in the wood: from the roots of the antlers over the brow, and down the temple; the sap in them is his power
@@ -87,8 +87,8 @@ def nring(t, a, far=.5): j = t * 59; o = V(*[np.interp(j, np.arange(60), NL[:, i
 for row, (t, L_, m, W) in enumerate(((.95, .150, 9, .0180), (.84, .155, 9, .0190), (.72, .160, 9, .0195), (.60, .165, 9, .0200), (.48, .165, 9, .0205), (.36, .150, 8, .0205))):   # a mane that has only just started: throat and crest
     for i in range(m):
         a = (i + (.5 if row % 2 else .08)) / m * pi * .985
-        if row < 3 and .55 < a < 2.75: continue
-        p, n, T = nring(t, a); fr = smooth(1.9, 2.9, a); L2 = L_ * rr.uniform(.8, 1.2) * (1 + .25 * fr); dn = unit(V(.05 * np.sin(a), -1, lerp(-.50, .30, fr))); sd = np.cross(dn, n); wv = rr.uniform(.4, 1.) * (-1) ** (i + row) * .018; P = np.array([p - n * .02 + V(0, .02, 0), p + dn * L2 * .25, p + dn * L2 * .55 + sd * wv, p + dn * L2 * .8 - sd * wv * .6, p + dn * L2 + sd * wv * 1.2]); C, g = lay(P, .008 + .0025 * (5 - row), 8, .006); lock(C, g, W * rr.uniform(.85, 1.15), 'mane', 'neck1' if t > .6 else 'neck', True, .42, 7, 6, .35)
+        if row < 2 or (row < 3 and a < 2.75): continue
+        p, n, T = nring(t, a); fr = smooth(1.9, 2.9, a); L2 = L_ * rr.uniform(.8, 1.2) * (1 + .25 * fr); dn = unit(V(.05 * np.sin(a), -1, lerp(-.50, .30 if row > 2 else .02, fr))); sd = np.cross(dn, n); wv = rr.uniform(.4, 1.) * (-1) ** (i + row) * .018; P = np.array([p - n * .02 + V(0, .02, 0), p + dn * L2 * .25, p + dn * L2 * .55 + sd * wv, p + dn * L2 * .8 - sd * wv * .6, p + dn * L2 + sd * wv * 1.2]); C, g = lay(P, .008 + .0025 * (5 - row), 8, .006); lock(C, g, W * rr.uniform(.85, 1.15), 'mane', 'neck1' if t > .6 else 'neck', True, .42, 7, 6, .35)
 # ------------------------------------------------------------------ the short cape: real leaves, too many of them, none lies as it should
 for row, (z, y0, m, a0, a1, L_, W) in enumerate(((-.115, 1.045, 6, 6, 88, .150, .042), (-.030, 1.045, 7, 3, 98, .155, .044), (.055, 1.045, 7, 6, 106, .155, .044), (.135, 1.045, 7, 3, 104, .150, .042), (.205, 1.070, 6, 8, 96, .140, .040))):
     for i in range(m):
@@ -160,8 +160,8 @@ for bn, C, d in TOES:
 borrow(G_, 'leaf_01_s1', 'legbark', 'furc', 'coat_', 'bark_', 'shinsap', 'nose_', 'lips_', 'lash_', change={
     'legbark': [('smooth(.300, .215, P[:, 1] + .13 * n)', 'smooth(.70, .56, P[:, 1] + .34 * n + .10 * (P[:, 2] < -.05))')],
     'furc': [('P[:, 1] > .80', 'P[:, 1] > 1.18'), ('smooth(.38, .80, P[:, 1])', 'smooth(.70, 1.20, P[:, 1])'), ('.30 + .34 * up', '.24 + .32 * up'), ('smooth(.52, .46, P[:, 1] + .05 * (g - .5))', 'smooth(.98, .91, P[:, 1] + .05 * (g - .5))'), ('smooth(.36, .42, P[:, 1])', 'smooth(.80, .86, P[:, 1])'), ('smooth(.40, .46, P[:, 1])', 'smooth(.82, .88, P[:, 1])')],
-    'nose_': [('V(0, -.038, .348)', 'V(0, -.032, .436)'), ('.030 * (1', '.0250 * (1'), ('.0255', '.0220'), ('0 * wx + .034', '0 * wx + .038'), ("X('#7a3a50'), X('#d88a94')", "X('#64304a'), X('#b87080')")],
-    'lips_': [('smooth(.196, .228, z)', 'smooth(.232, .272, z)'), ('(z > .30)', '(z > .385)'), ('smooth(-.095, -.088, q[:, 1])', 'smooth(-.100, -.093, q[:, 1])'), ('smooth(-.058, -.066, q[:, 1])', 'smooth(-.054, -.062, q[:, 1])'), ('[.19, .24, .29]', '[.23, .29, .35]')],
+    'nose_': [('V(0, -.044, .345)', 'V(0, -.048, .462)'), ('.0360 * (1', '.0395 * (1'), ('.0275', '.0285'), ('0 * wx + .036', '0 * wx + .037'), ('V(.0252, -.043, .349)', 'V(.0266, -.045, .466)'), ("X('#3a1c30'), X('#8a5a6c')", "X('#2c1628'), X('#785468')")],
+    'lips_': [('smooth(.226, .262, z)', 'smooth(.320, .365, z)'), ('(z > .30)', '(z > .385)'), ('smooth(-.095, -.088, q[:, 1])', 'smooth(-.100, -.093, q[:, 1])'), ('smooth(-.058, -.066, q[:, 1])', 'smooth(-.054, -.062, q[:, 1])'), ('[.19, .24, .29]', '[.23, .29, .35]')],
     'lash_': [('V(.182, .024, .090), V(.186, .034, .058), V(.180, .052, .022)', 'V(.172, .034, .112), V(.180, .048, .070), V(.174, .076, .014)')]})
 def split_(A, N, q, P): d = np.linalg.norm((A - KH) * V(1.6, .78, .35), axis=1); g = fib(P, (90, 14, 90), 1.); return smooth(.112, .080, d + .050 * (g - .5)), ramp(BARK, np.clip(.36 + 1. * (g - .5), 0, 1)), 0.
 def splitin(A, N, q, P): v = (A - KH) / V(KR[0] + .002, KR[1] + .002, .084); d = np.linalg.norm(v, axis=1); m = smooth(1.10, .98, d) * (((KH - P) * N).sum(1) > 0); return m, ramp(['#ffd25a', '#ee8418', '#8a340e'], np.clip((A[:, 2] - KH[2] + .070) / .085, 0, 1)), .85

@@ -10,7 +10,7 @@ import kit as kit_, hero as hero_
 from PIL import Image
 from scipy.ndimage import gaussian_filter
 from eyes import alive
-from fairykit import borrow, stretch, pelt
+from fairykit import borrow, stretch, pelt, gleam
 G_ = globals(); stretch(G_, 'fairy_03', 'TAU = 2 * np.pi', "K = Knight('fairy_03')")
 K = Knight('fairy_03_s2'); b = K.b; B = b.bone
 stretch(G_, 'fairy_03', "K.pal('leaf',", '# ====')
@@ -26,6 +26,9 @@ for i, l in enumerate(LG):
     a, k_, w_, t_ = l; z = .85 if i == 0 else 1.; n_ = LN[i]; b.cap(n_ + 'aR', a, lerp(a, k_, .5), .042 * z, .035 * z, .03); b.cap(n_ + 'aR', lerp(a, k_, .5), k_, .035 * z, .0180 * z, .02); b.ell(n_ + 'bR', k_, V(1, 1, 1) * .0225 * z, .010); md = lerp(k_, w_, .55); b.cap(n_ + 'bR', k_, md, .0170 * z, .0215 * z, .010); b.cap(n_ + 'bR', md, w_, .0215 * z, .0125 * z, .010); b.ell(n_ + 'cR', w_, V(1, 1, 1) * .0170 * z, .008)
     for j in range(3): b.cap(n_ + 'cR', lerp(w_, t_, .10 + .28 * j), lerp(w_, t_, .30 + .28 * j), .0120 * z, .0155 * z, .006)
     b.ell(n_ + 'cR', t_ + V(0, .004, .003), V(.021, .017, .025) * z, .010)
+    if i:
+        d_ = unit((t_ - w_) * V(1, .10, 1) + V(0, 0, .02)); sd_ = unit(np.cross(d_, V(0, 1, 0)))      # two hooks on every foot
+        for g in (-1, 1): K.hard2([t_ + V(0, .004, 0), t_ + d_ * .018 + sd_ * g * .012 + V(0, .006, 0), t_ + d_ * .034 + sd_ * g * .016 - V(0, .010, 0)], [.0080, .0056, .0008], 'claw', n_ + 'cR', n=8, seg=7)
 K.claws = []; K.nos = []; K.nz = .25
 # ================================================================ the head: as big as the rest of him, eyes like two drops of dark honey
 c_, e_ = K._c, K._e
@@ -49,14 +52,14 @@ def bands(P):
 def fur():
     HT = h(0, -.050, .185); ht = lambda P: np.linalg.norm(P - HT, axis=1) / H; z_ = lambda P: zone(P)[0]
     def keep(P, N):
-        z, wh, j = zone(P); q = P - ep; x, y = q @ KQ['u'] / KQ['z'], q @ KQ['v'] / KQ['z']; return ~((z == 2) & (((np.hypot(x / .92, y / 1.02) < 1.) & (P[:, 0] > .04)) | ((np.abs(P[:, 1] - K.my(P)) < .007) & (P[:, 2] - K.hc[2] > .12)))) & ~((z == 3) & (j > 21)) & ~((P[:, 1] < .20) & (z == 1))
+        z, wh, j = zone(P); q = P - ep; x, y = q @ KQ['u'] / KQ['z'], q @ KQ['v'] / KQ['z']; return ~((z == 2) & (((np.hypot(x / .92, y / 1.02) < 1.) & (P[:, 0] > .04)) | ((np.abs(P[:, 1] - K.my(P)) < .007) & (P[:, 2] - K.hc[2] > .12)))) & ~((z == 3) & (j > 33 + 5 * (noise3(P, 90., 1) - .5))) & ~((P[:, 1] < .20) & (z == 1))
     def flow(P, N):
         z, wh, j = zone(P); q = (P - K.hc) / H; f = q - V(0, -.045, .20); f = f / (np.linalg.norm(f, axis=1, keepdims=True) + 1e-9) + V(0, -.20, 0) * smooth(.02, -.10, q[:, 1])[:, None] + V(0, .20, -.2) * smooth(.04, .12, q[:, 1])[:, None]; lg = np.where((j < 20)[:, None], np.array([unit(l[1] - l[0]) for l in LG])[wh], np.array([unit(l[2] - l[1]) for l in LG])[wh]); return np.where((z == 2)[:, None], f, np.where((z == 3)[:, None], lg, V(0, -.45, -1.) * np.ones((len(P), 1))))
-    pelt(K, (0, .28, -.56), (.42, 1.12, .50), keep, flow, lambda P, N: np.where(z_(P) == 2, lerp(.012, .050, smooth(.03, .22, ht(P))), np.where(z_(P) == 3, .032, .062)), lambda P, N: np.where(z_(P) == 2, lerp(.0072, .0150, smooth(.03, .20, ht(P))), np.where(z_(P) == 3, .0135, .0205)),
+    pelt(K, (0, .28, -.56), (.42, 1.12, .50), keep, flow, lambda P, N: np.where(z_(P) == 2, lerp(.012, .050, smooth(.03, .22, ht(P))), np.where(z_(P) == 3, .032, .062 + .036 * smooth(.640, .710, P[:, 1]) * smooth(.0, .08, P[:, 2]))), lambda P, N: np.where(z_(P) == 2, lerp(.0072, .0150, smooth(.03, .20, ht(P))), np.where(z_(P) == 3, .0135, .0205)),
          lambda P, N: ['head' if z == 2 else LN[w] + ('aR' if j < 20 else 'bR') if z == 3 else 'tail1' if y < -.34 else 'tail0' if y < -.13 else 'chest' for z, w, j, y in zip(*zone(P), P[:, 2])], lambda P, N: bands(P), lift=lambda P, N: np.where(z_(P) == 2, .13, .24), width=.125, sway=.14, n0=120000)
 fur()
 # ================================================================ long fluff at throat and tail
-for k, (y, z, As, L, w, nm, li) in enumerate(((.735, .100, (0, 32, 64, 96), .110, .030, 'goldc', .46), (.690, .090, (16, 48, 80), .110, .031, 'gold', .40), (.645, .080, (0, 34, 66), .105, .031, 'gold', .34))):
+for k, (y, z, As, L, w, nm, li) in enumerate(()):
     for a in As: q, _ = K.hit(V(0, y, z), V(np.sin(D(a)), -.05, np.cos(D(a))), .5); down(q, V(.35 * np.sin(D(a)), -1, .10), L, w, 'chest', li, a > 1, m=9, n=4, name=nm)
 for e_l, As in ((40, (0, 60, 120, 180)), (0, (30, 90, 150)), (-35, (60, 120))):
     for a in As: q, _ = K.hit(V(0, .440, -.42), V(np.sin(D(a)) * np.cos(D(e_l)), np.sin(D(e_l)), -np.abs(np.cos(D(a))) * np.cos(D(e_l)) - .2), .4); down(q, V(.3 * np.sin(D(a)), -.3, -1), .085, .026, 'tail1', .40, np.sin(D(a)) > .06, m=8, n=4, name='cream')
@@ -74,26 +77,27 @@ borrow(G_, 'fairy_03', 'trefoil', change={'trefoil': [("bone, 'lobe', cup=-.16, 
 for s_, d_, L_ in ((1, V(.62, -.70, .52), .185), (-1, V(-.20, -1., -.25), .175)): P, N = skin_rays(np.array([TC + V(.02 * s_, .04, .03)]), unit3(np.array([V(s_, .75 if s_ > 0 else .55, .18)])), .4); trefoil(P[0] + N[0] * .030, N[0], d_, L_, 'chest', .10)
 # ================================================================ the lance: longer than he is, with a bend in it. Both hands hold it, the point has found the grass
 HL, HR = LG[0][3] * V(-1, 1, 1), LG[0][3]; GF = unit(V(-.16, -.60, .92)); GP = lerp(HL, HR, .5) + V(0, -.018, .016); B('joust', 'chest', GP); sl_ = np.linspace(-.62, .80, 60); sd_ = unit(np.cross(GF, V(0, 1, 0))); LC = GP + GF * sl_[:, None] + sd_ * (.030 * np.sin(sl_ * 4.2))[:, None] + V(0, 1, 0) * (.038 * np.sin(sl_ * 3.1 + .4))[:, None]; LC[:, 1] = np.maximum(LC[:, 1], .012)
-rope(LC, np.interp(sl_, [-.62, -.58, -.50, -.10, .08, .16, .50, .80], [.004, .022, .015, .0155, .016, .036, .020, .0020]), np.linspace(0, 1, 60), 'great', 'joust', V(0, 1, 0), 10)
-sp_ = np.linspace(.18, .74, 80); Lc = np.stack([np.interp(sp_, sl_, LC[:, k]) for k in range(3)], 1); rs_ = np.interp(sp_, [.16, .50, .80], [.036, .020, .002]) + .0015; Qg = align(GF); gs_ = (sp_ - .18) * 38; rope(Lc + (Qg[:, 0] * np.cos(gs_)[:, None] + Qg[:, 2] * np.sin(gs_)[:, None]) * rs_[:, None], np.interp(sp_, [.18, .74], [.0060, .0022]), np.linspace(.2, 1, 80), 'lance', 'joust', GF, 5); sprite(LC[-1] + V(0, .012, 0), .090, 'joust', 'light')
+K.pal('spear', ['#7a4616', '#b87420', '#e0a234', '#f7cf62', '#fff2c0'], rough=.75, glow=(.0, .34)); rope(LC, np.interp(sl_, [-.62, -.58, -.50, -.10, .08, .16, .50, .80], [.004, .022, .015, .0155, .016, .036, .020, .0020]), np.linspace(0, 1, 60), 'spear', 'joust', V(0, 1, 0), 10)
+sp_ = np.linspace(.18, .74, 80); Lc = np.stack([np.interp(sp_, sl_, LC[:, k]) for k in range(3)], 1); rs_ = np.interp(sp_, [.16, .50, .80], [.036, .020, .002]) + .0015; Qg = align(GF); gs_ = (sp_ - .18) * 38; rope(Lc + (Qg[:, 0] * np.cos(gs_)[:, None] + Qg[:, 2] * np.sin(gs_)[:, None]) * rs_[:, None], np.interp(sp_, [.18, .74], [.0060, .0022]), np.linspace(.0, .7, 80), 'stem', 'joust', GF, 5); sprite(LC[-1] + V(0, .012, 0), .090, 'joust', 'light')
 for k in range(3): g = (k + .2) / 5 * TAU + .8; e = Qg[:, 0] * np.cos(g) + Qg[:, 2] * np.sin(g); q = GP + GF * .125; petal([q + e * .020, q + e * .056 - GF * .004, q + e * .088 - GF * .028, q + e * .104 - GF * .064], GF + e * .3, .046, 'leaf', 'joust', 'lobe', cup=.22, m=11, q=7, th=.003)
 for s_, z_ in ((1, .035), (-1, -.045)):      # two hands, three small claws each
     t_ = LG[0][3] * V(s_, 1, 1); c0 = GP + GF * z_; e0 = unit((t_ - c0) - GF * ((t_ - c0) @ GF)); f0 = np.cross(GF, e0)
     for j in (-1, 0, 1): K.hard2([t_] + [c0 + GF * j * .016 + (e0 * np.cos(a) + f0 * np.sin(a) * (1 if j else -1)) * r for a, r in ((.5, .026), (1.4, .026), (2.4, .023))], [.0100, .0088, .0070, .0012], 'claw', 'joust', mirror=False, n=10, seg=6)
 for i in range(16): u = (i + .5) / 16; j = int(8 + u * 50); q = LC[j]; sprite(q + V(rg.uniform(-.05, .05), rg.uniform(.02, .09), rg.uniform(-.05, .05)), (.011, .017, .013, .024)[i % 4], 'joust')
 # ================================================================ the mouth
-K.pal('tong', ['#2c1a10', '#5a3a1a', '#8a5a22']); K.hard2([h(.022, -.066, .168), h(.031, -.082, .180), h(.025, -.098, .186), h(.010, -.104, .184)], [.0085, .0085, .0062, .0014], 'tong', 'jaw', n=12, seg=8)
+K.pal('tong', ['#2c1a10', '#5a3a1a', '#8a5a22']); K.hard2([h(.0195, -.060, .170), h(.0240, -.077, .184), h(.0215, -.095, .190), h(.0145, -.110, .188)], [.0058, .0056, .0040, .0008], 'tong', 'jaw', n=12, seg=8)
 # ================================================================ painting
 stretch(G_, 'fairy_03', 'def put(M, name', 'def m_bands(')
 def m_bands(A, N, q, P): z = bands(P); ks = ('fd', 'fg', 'fa', 'fb', 'fc'); c = np.array([hexc(BC[k]) for k in ks]); return np.ones(len(A)), c[np.array([ks.index(k) for k in z])], .04
 LS = [cKDTree(np.vstack([lerp(l[k], l[k + 1], np.linspace(0, 1, 40)[:, None]) for k in range(3)])) for l in LG]
-borrow(G_, 'fairy_03', 'm_legs', 'm_sun', change={'m_legs': [('smooth(.070, .055, d) * smooth(32, 40, j)', 'smooth(.050, .040, d) * smooth(56, 66, j)'), ("'#35401a'", "'#4a4a22'")], 'm_sun': [('smooth(.42, .05, r)', 'smooth(.20, .03, r)')]})
+borrow(G_, 'fairy_03', 'm_legs', 'm_sun', change={'m_legs': [('smooth(.070, .055, d) * smooth(32, 40, j)', 'smooth(.050, .040, d) * smooth(58, 66, j)'), ("'#35401a'", "'#4a4a22'")], 'm_sun': [('smooth(.42, .05, r)', 'smooth(.20, .03, r)')]})
 def m_cheek(A, N, q, P): d = np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.112, -.092, .110)) / V(.044, .030, .050), axis=1); return smooth(1.1, .3, d) * .8, '#ffb86a', .08
 K.coat('#7ea03a', '#6f9234', '#b4c85e', 'fur', .026, .6, tone=.08, gap=.10, nose=None, mouthc='#a8642a', marks=[m_bands, m_legs, m_sun])
 # ================================================================ the pose: the salute has begun, and he is already tipping over
 K.pose = dict(head=[D(10), .16, D(-7)], anaR=[0, .05, D(-6)], anaL=[.10, 0, D(10)], anbL=[D(-20), 0, D(40)], waR=[0, 0, D(6)], waL=[0, 0, D(-12)], tail0=[D(-10), 0, 0], tail1=[D(-8), 0, 0])
 borrow(G_, 'fairy_03', 'euler', 'turn', 'aimleg')
 aimleg('l2', LG[2], [(.72, .52, -.45), (.30, -.72, -.62), (.12, -.55, -.82)], 'L')      # one hind leg has left the ground
+from fairykit import follow; follow(K)      # the fur bends with the skin
 from wonder import wonder
 wonder(K, trace='blossoms', power=tuple(SP + SN * .03), reach=.16)
 K.save(tris=30000)

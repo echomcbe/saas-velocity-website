@@ -68,7 +68,7 @@ def rod(ax, a):
     ax = unit(V(*ax)); X = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]]); return np.eye(3) + np.sin(a) * X + (1 - np.cos(a)) * X @ X
 def solid(draw, res=.01, tris=3000):
     """A soft shape of its own, not part of the body: draw(b) puts caps, slabs and balls into a fresh Body with one bone 'x' (shapes stand at x > 0). Returns points, triangles and the field f(P)."""
-    b = forge_.Body(); b.bone('x', None, (0, 0, 0)); draw(b); A = b.arrays(); lo = np.min([np.minimum(q[2:5], q[5:8]) - .16 if q[0] != 1 else np.array(q[2:5]) - np.array(q[5:8]) - .06 for q in b.p], 0); hi = np.max([np.maximum(q[2:5], q[5:8]) + .16 if q[0] != 1 else np.array(q[2:5]) + np.array(q[5:8]) + .06 for q in b.p], 0); v, f = forge_.polygonise(A, lo, hi, res); v, f = kit_.fs.simplify(v.astype(np.float32), f.astype(np.int32), target_count=min(tris, len(f) - 1), agg=3); v = v.astype(float); n = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f[:, ::-1] if (n * (v[f].mean(1) - v.mean(0))).sum() < 0 else f; return v, f, lambda P: field(A, np.asarray(P, float))
+    b = forge_.Body(); b.bone('x', None, (0, 0, 0)); draw(b); A = b.arrays(); lo = np.min([np.minimum(q[2:5], q[5:8]) - .16 if q[0] != 1 else np.array(q[2:5]) - np.array(q[5:8]) - .06 for q in b.p], 0); hi = np.max([np.maximum(q[2:5], q[5:8]) + .16 if q[0] != 1 else np.array(q[2:5]) + np.array(q[5:8]) + .06 for q in b.p], 0); v, f = forge_.polygonise(A, lo, hi, res); v, f = kit_.fs.simplify(v.astype(np.float32), f.astype(np.int32), target_count=min(tris, len(f) - 1), agg=3); v = v.astype(float); n = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f[:, ::-1] if (n * forge_.grads(A, v[f].mean(1))).sum() < 0 else f; return v, f, lambda P: field(A, np.asarray(P, float))
 
 # ------------------------------------------------------------ sheets
 def ribbon(C, W, nrm, m=40, nx=9, cup=0., ruf=0., waves=4., twist=0., seed=0., roll=None, spread=None):
@@ -92,6 +92,35 @@ def R3(cs, t): t = np.asarray(t); return ramp(cs, np.clip(t, 0, 1).ravel()).resh
 def star(dx, dy, r):
     """One soft star: a round heart and four fine straight rays."""
     a, c = np.abs(dx) / r, np.abs(dy) / r; return np.clip(np.exp(-(a ** 2 + c ** 2) * 22) * 1.2 + .8 * np.exp(-a * 3.2 - (c * 16) ** 1.1) + .8 * np.exp(-c * 3.2 - (a * 16) ** 1.1) + .16 * np.exp(-(a ** 2 + c ** 2) * 1.6), 0, 1)
+
+def eyefold(K, _d, D, pts, up, r, out, H, n=17, k=.014, ends=.14):
+    """A fold of skin along a row of points of the drawn eye. up: how far above the row (eye units), r: thickness in heads, out: how far it stands off."""
+    c_ = catmull(np.c_[pts, pts[:, 0] * 0], n)[:, :2] + V(0, up); q_ = K.drop(D, _d['o'] + (_d['u'] * c_[:, :1] + _d['v'] * c_[:, 1:]) * _d['z'], _d['d']) + _d['d'] * out * H; t_ = np.linspace(0, 1, n); R_ = r * H * (ends + (1 - ends) * np.sin(PI * np.clip(t_ * .9 + .06, 0, 1)) ** .6)
+    for i in range(n - 1): K.b.cap('head', q_[i], q_[i + 1], R_[i], R_[i + 1], k * H)
+def seated(K, c, r):
+    """The painted eye lies exactly on the round eyeball (middle c, radius r) and not in front of it."""
+    ey = K._eyes
+    def f(iris, one, S=512): p = ey(iris, one, S); v = p['v']; c_ = c * np.where(v[:, :1] < 0, [[-1, 1, 1]], [[1, 1, 1]]); d = unit3(v - c_); p['n'] = d; p['v'] = c_ + d * (r + .0018); p['rough'] = .85; return p
+    K._eyes = f
+def iris_paint(cols, pupil=.44, shape='round', tall=.8, edge=.06, light=(-.30, .28), glint=.4, flecks=0, glow=.24, start=None, extra=None):
+    """One way of painting eyes for the whole class: colours from the pupil to the rim, fine threads, a soft pupil, light through eyes.alive."""
+    from eyes import alive
+    ep = hero_.eye_paint; st_ = pupil if start is None else start
+    def paint(x, y, shp, **k):
+        ix, iy, ir = k['iris']; c, _ = ep(x, y, shp, **{**k, 'slit': 0, 'spark': 0., 'edge': edge}); a_ = c[..., 3]; ins = smooth(.012, -.012, poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shp, shp[:1]]), np.zeros(len(shp) + 1)], 90)[:-1, :2]).reshape(x.shape) + .02); u, v = (x - ix) / ir, (y - iy) / ir; r = np.hypot(u, v); an = np.arctan2(u, v)
+        g = R3(cols, (r - st_) / (1.02 - st_)); g = g * (1 - .20 * (.5 + .5 * np.cos(an * 44 + 2.5 * np.sin(an * 5))) * smooth(st_, st_ + .2, r))[..., None]; rg = np.random.default_rng(3)
+        for _ in range(flecks): a0, r0, w0 = rg.uniform(-PI, PI), rg.uniform(st_ + .1, .92), rg.uniform(.014, .034); g = mix(g, X1('#fff0b8'), .85 * np.exp(-(((u - r0 * np.sin(a0)) ** 2 + (v - r0 * np.cos(a0)) ** 2) / w0 ** 2)))
+        p = r - pupil if shape == 'round' else np.hypot(u / pupil, v / tall) * pupil - pupil; g = mix(g, X1(k['pupil']), smooth(.03, -.03, p)); g = extra(u, v, g) if extra else g; q = mix(c[..., :3], g, ins); return alive(np.dstack([q, a_]), g * glow * ins[..., None], x, y, iris=(ix, iy, ir), calm=1, light=light, edge=edge, glint=glint)
+    hero_.eye_paint = paint
+X1 = lambda h_: hexc(h_)
+def edge_of_eye(K, _d, c, r):
+    """f(A) -> distance to the drawn edge of the eye and the height on it (-1 low .. 1 high): for a thin dark lid line in the skin."""
+    SH = _d['shape']; o = catmull(np.c_[np.vstack([SH, SH[:1]]), np.zeros(len(SH) + 1)], 200)[:, :2]; q = _d['o'] + (_d['u'] * o[:, :1] + _d['v'] * o[:, 1:]) * _d['z']; T = cKDTree(c + unit3(q - c) * r); return lambda A: (lambda d, i: (d, o[i, 1]))(*T.query(A))
+def stilljaw(K):
+    """The mouth is one closed line: the jaw bone hardly moves the skin."""
+    sk = kit_.skin
+    def still(A, P, nb, side): W = sk(A, P, nb, side); j, hd = K.b.names['jaw'], K.b.names['head']; W[:, hd] += W[:, j] * .94; W[:, j] *= .06; return W
+    kit_.skin = still
 
 class Cloth:
     def __init__(s, K):

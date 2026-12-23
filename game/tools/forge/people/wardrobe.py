@@ -38,7 +38,7 @@ class Dress(Wear):
             c = p['v'][p['f']]; q = m(c.reshape(-1, 3)).reshape(-1, 3).max(1); k = q > -d
             if p['mat'] == 'skin' and not k.all(): k = k | (c[:, :, 1].max(1) > 1.36)
             if zone is not None and p['mat'] == 'cloth' and k.any(): k &= ~((q < .05) & zone(c.mean(1)))  # shirt tails and hips that would show through a coat
-            if front is not None: k = k | (c[:, :, 2].mean(1) < front)
+            if front is not None and p is getattr(s, 'slackp', None): k = k | (c[:, :, 2].mean(1) < front)
             p['f'] = p['f'][k]
             if p['mat'] == 'cloth' and len(p['f']):  # what stays close under the edge is tucked in, so nothing pokes through when the body moves
                 u = np.unique(p['f']); q = m(p['v'][u]); w_ = np.clip(q + .010, 0, .010) * smooth(.006, -.002, q) * smooth(1.22, 1.14, p['v'][u][:, 1]); p['v'][u] -= p['n'][u] * w_[:, None]
@@ -59,6 +59,10 @@ class Dress(Wear):
         if patch: k = lambda P: (lambda y, r_, a: np.hypot((y - s.K[1] - .004) * .92, a * .062) * np.where(np.cos(a) > 0, 1, 9))(*s.legt(P)); sq = lambda P: (lambda y, r_, a: np.maximum(np.abs(y - s.K[1] - .004) * .9, np.abs(a) * .062))(*s.legt(P)); d = sq; tr = [(lambda P, N: smooth(.050, .0485, d(P)), patch, .0012), (lambda P, N: stitch(d(P) - .0455, P[:, 1] + P[:, 0]), light(col, .7), .0006)]
         if stripe is not None: tr.append((lambda P, N: (lambda y, r_, a: smooth(.0065, .0055, np.abs(np.abs(a) - 1.65) * r_))(*s.legt(P)), stripe, .0006))
         L = s.b['limb'] ** .4; s.trousers(fabric(col, vary=.12, dirt=dirt, dirty=.30, trims=tr), r=r or (.086 * L, .063, .046), y1=.99, y0=y0, tris=tris, keep=lambda c: hide - c[:, 1]); s.slackp = s.parts[-1]
+    def under(s, y0, d=.13):
+        """Trouser legs high up under a dress are never seen: take them away, so that nothing comes through."""
+        p = getattr(s, 'slackp', None)
+        if p is not None: p['f'] = p['f'][p['v'][p['f']][:, :, 1].max(1) < max(y0 + d, .56)]
     def tuck(s, y0, deep=.012, most=.045, m=None):
         """The waist of the trousers goes under a hem at y0."""
         p = getattr(s, 'slackp', None)
@@ -84,7 +88,7 @@ class Dress(Wear):
         if y0 < .93: rows = [(y0, b['hi'] + .030 + flare, .140 * D + flare * .85 + b['belly'] * .35, -.006 + b['belly'] * .2), (.90, b['hi'] + .022 + flare * .25, .132 * D + flare * .2 + b['belly'] * .55, -.004 + b['belly'] * .3)]
         elif belt is None: rows = [(y0, max(b['hi'], b['wa']) + e + .004, .118 * D + e + b['belly'] * .7, -.004 + b['belly'] * .4), (1.02, max(lerp(b['hi'], b['wa'], .5), b['wa']) + e + .008, .108 * D + e + b['belly'] * .9, b['belly'] * .5)]
         m.add(s.torso(e, y0, neck + .010, rows=rows)); L = np.linalg.norm(s.E - s.S) + np.linalg.norm(s.W - s.E)
-        if sleeve: m.add(s.sleeve(.061 + thick, .050 + thick + wide * .35, .041 + thick + wide, sleeve), 'arm'); m.also(s.elbow_folds(.0044 * folds, None, .031, .045)); m.also(s.elbow_folds(.0024 * folds, .085, .040, .05, 6.))
+        if sleeve: m.add(s.sleeve(.061 + thick, .050 + thick + wide * .35, .041 + thick + wide, sleeve), 'arm'); m.also(s.elbow_folds(.0034 * folds, None, .036, .045)); m.also(s.elbow_folds(.0024 * folds, .085, .040, .05, 6.))
         if sleeve and sleeve < .8: m.also(lambda P: .0050 * smooth(.030, .024, np.abs(s.armt(P)[0] - sleeve * L + .022)) * (s.armt(P)[1] < .09) * (np.abs(P[:, 0]) > .17))  # rolled up
         if y0 < .93: m.also(s.pleats(1.0, y0, 8, .010 + flare * .10, 3.)); m.also(s.gather(.975, .0028, 22, .022))
         elif belt is None: m.also(s.gather(y0 + .03, .0030 * folds, 14, .035)); m.also(lambda P: .0030 * folds * np.sin((P[:, 1] + .03 * (noise3(P, 7., 2) - .5) + .012 * np.abs(P[:, 0])) / .046 * 6.283) * np.exp(-((P[:, 1] - 1.05) / .07) ** 2))
@@ -97,6 +101,7 @@ class Dress(Wear):
         if sleeve and cuffh: T += [(s.cuffs(sleeve, cuffh), cufft or tc, .0008), (lambda P, N: line(s.armt(P)[0] - sleeve * L + cuffh, .0014) * (s.armt(P)[1] < .09) * (np.abs(P[:, 0]) > .17), dark(tc, .6), -.0008)]
         X = s.S[0] + .30; lo, hi = (-X, min(y0, .84 if sleeve > .8 else y0) - .02, -.24 - b['belly']), (X, neck + .03, .24 + b['belly'] * 1.6); w = s.cloak(m) if y0 < .93 else None; s.garment(m, fabric(col, vary=.11, trims=T, warm=warm, weave=weave), lo, hi, tris, w=w, keep=keep, res=.0044); s.top = m = s.layers[-1]; s.y0 = y0
         if .84 < y0 < 1.0: s.tuck(y0)
+        elif y0 <= .84: s.under(y0)
         if collar: s.collar(collar if not isinstance(collar, bool) else col)
         return m
     def opening(s, w):
@@ -116,7 +121,7 @@ class Dress(Wear):
         if w is not None: m.cut(lambda P: np.maximum(np.abs(P[:, 0]) - w(P[:, 1]), -P[:, 2]), .006)
         if split: m.cut(lambda P: np.maximum(np.maximum(np.abs(P[:, 0]) - .034 * np.clip((split - P[:, 1]) / max(split - y0, .01), 0, 1), P[:, 1] - split), P[:, 2]), .006)
         if ragged: m.cut(lambda P: np.where(s.armt(P)[1] > .075, P[:, 1] - y0 - ragged * np.clip(noise3(P * V(1, .2, 1), 17., 2) * 1.6 - .3, 0, 1), .05), .003)
-        if sleeve: m.also(s.elbow_folds(.0050 * folds, None, .033, .048)); m.also(s.elbow_folds(.0028 * folds, .085, .042, .05, 6.))
+        if sleeve: m.also(s.elbow_folds(.0038 * folds, None, .038, .048)); m.also(s.elbow_folds(.0028 * folds, .085, .042, .05, 6.))
         if y0 < .90: m.also(s.pleats(1.0, y0, 7, .013, 5.)); m.also(s.gather(1.0, .0026, 16, .03))
         elif y0 < 1.02: m.also(s.gather(y0 + .03, .0024, 14, .035))
         if bulk: m.also(lambda P: bulk * np.abs(np.sin((P[:, 1] + .010 * np.sin(np.arctan2(P[:, 0], P[:, 2]) * 3)) / .062 * np.pi)) * smooth(.13, .10, np.where(np.abs(P[:, 0]) > .16, 1, 0) * s.armt(P)[1]) - bulk * .5)  # quilted down
@@ -133,7 +138,7 @@ class Dress(Wear):
     def skirt(s, col, trim=None, y0=.34, y1=1.03, flare=.09, tris=1300, hem=.05, pat=None, n=9, amp=.014):
         b = s.b; D = b['dp']; m = Mix(.02); m.add(loft([(y0, b['hi'] + .045 + flare, .150 * D + flare * .9, -.012), (.62, b['hi'] + .040 + flare * .45, .146 * D + flare * .4 + b['belly'] * .2, -.010), (.86, b['hi'] + .022, .128 * D + b['belly'] * .5, -.006 + b['belly'] * .2), (.97, lerp(b['hi'], b['wa'], .4) + .014, .112 * D + b['belly'] * .8, b['belly'] * .45), (y1, b['wa'] + .016, .106 * D + b['belly'] * .95, b['belly'] * .55)])); m.also(s.pleats(.95, y0, n, amp, 3., 1.2)); m.also(s.gather(.985, .003, 26, .03)); T = list(s.border(trim if trim is not None else dark(col, .7), light(trim if trim is not None else col, .7), y0, hem, round_=.20)) if hem else []
         if pat is not None: T.insert(0, pat)
-        X = b['hi'] + flare + .09; s.covered(m); s.garment(m, fabric(col, vary=.12, trims=T), (-X, y0 - .02, -.30 - flare * .3), (X, y1 + .02, .30 + flare * .3 + b['belly']), tris, w=s.cloak(m, .97, .86), res=.0046); s.sk = m; return m
+        X = b['hi'] + flare + .09; s.under(y0); s.covered(m); s.garment(m, fabric(col, vary=.12, trims=T), (-X, y0 - .02, -.30 - flare * .3), (X, y1 + .02, .30 + flare * .3 + b['belly']), tris, w=s.cloak(m, .97, .86), res=.0046); s.sk = m; return m
     def belt(s, col, y=1.008, w=.0165, buckle='ring', tilt=-.006, edge=None, metal='#d9a441', t=.0036):
         C, D = s.skinline(y, 26, tilt, .0042, wide=w * .85); C = sum(np.roll(C, k_, 0) for k_ in (-1, 0, 1)) / 3; s.band(C, D, w, t, s.follow(), leather(col, wear=.5, trims=((lambda P, N: line(np.abs(P[:, 1] - y - tilt * np.cos(np.arctan2(P[:, 0], P[:, 2]))) - w * .74, .0010), edge if edge is not None else light(col, .5), .0004),)), 26); s.beltC, s.beltD = C, D; i = int(np.argmin(np.abs(np.arctan2(C[:, 0], C[:, 2])))); p, n = C[i] * V(0, 1, 1) + D[i] * .0045, unit(D[i] * V(.3, 1, 1))
         if buckle == 'ring': s.ringclasp(p, n, w * 1.35, .0042, brass(metal), wt='hips'); s.strap([p + V(-.004, 0, 0), p + V(.028, -.001, -.002), p + V(.050, -.004, -.006)], w * .5, .0022, 'hips', leather(dark(col, .8)), 7, .0065)
@@ -273,7 +278,7 @@ class Dress(Wear):
             d = V(np.sin(a), 0, np.cos(a)); o = s.h(0, (.215 + .09 * smooth(-.2, .9, np.cos(a))) if up else .03, -.04); q = o + d * .30 * H
             for _ in range(20): q = q - d * (f(q[None])[0] - .008 * H) * .9
             k = (allv - o) @ d; near = (np.linalg.norm(allv - o - k[:, None] * d, axis=1) < .035 * H) & (k > 0); C.append(o + d * max(np.linalg.norm(q - o), k[near].max() + .002 if near.any() else 0))
-        C = np.array(C); C = sum(np.roll(C, i, 0) for i in (-1, 0, 1)) / 3; D = unitn((C - s.h(0, .2, -.04)) * V(1, .0, 1)); s.band(C, D, .0115, .0030, 'head', leather(strap), 24)
+        C = np.array(C); A_ = sum(np.roll(C, i, 0) for i in (-1, 0, 1)) / 3; c0 = s.h(0, .2, -.04); C = np.where((np.linalg.norm((A_ - c0) * V(1, 0, 1), axis=1) > np.linalg.norm((C - c0) * V(1, 0, 1), axis=1))[:, None], A_, C); C = C + unitn((C - c0) * V(1, 0, 1)) * .0022; D = unitn((C - s.h(0, .2, -.04)) * V(1, .0, 1)); s.band(C, D, .0115, .0030, 'head', leather(strap), 24)
         for sg in (1, -1):
             i = int(np.argmin(np.abs(np.arctan2(C[:, 0], C[:, 2] - s.hc[2]) - sg * .42))); p = C[i] + D[i] * .010 + V(0, .002, 0); n = unit(D[i] + V(0, .25 if up else 0, 0)); s.swept('cloth', torus(p, n, .031, .0070, 18, 7), 'head', brass(col), tex=1.1); s.swept('cloth', lathe(p, n, [(.0005, .004), (.018, .002), (.028, -.003), (.029, -.010)][::-1], 14), 'head', flat_(lens, .10, .1), tex=1.1)
         q = C[0] + D[0] * .010; s.swept('cloth', sweep2([q - V(.012, 0, 0), q + V(.012, 0, 0)], circle(6), 3, (0, 1, 0), w=.005, h=.005), 'head', brass(col))
@@ -324,6 +329,7 @@ class Dress(Wear):
         pts = onto(f, np.array(pts), r * .7)
         if beads is None: s.swept('cloth', sweep2(pts, circle(5), n + 8, (0, 0, 1), w=.0022, h=.0022), 'chest', paint or leather('#4a2f1f'), tex=.7)
         else:
+            s.swept('cloth', sweep2(pts, circle(4), n + 6, (0, 0, 1), w=.0015, h=.0015), 'chest', leather('#4a2f1f'), tex=.5); q = np.linspace(0, 1, 200); d_ = np.stack([np.interp(q, np.linspace(0, 1, n), pts[:, i]) for i in range(3)], 1); L_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(d_, axis=0), axis=1))]; pts = np.stack([np.interp(np.linspace(0, L_[-1], n), L_, d_[:, i]) for i in range(3)], 1)
             for i, p in enumerate(pts): beads(p, i) if callable(beads) else s.ball(p, beads, 'chest', paint or brass(col), n=7)
         if drop: p, nn = s.front(0, y - .012, f, .006); drop(p, nn)
     def tint(s, skin, hair, eye, ring=None): s.mats['skin'] = dict(size=1024, tint=hexc(skin), bake=dict(shade=(.74, .52, .48))); s.mats['eye'] = dict(size=256); s.tint_hair(hair); s.iris(eye, ring=ring)

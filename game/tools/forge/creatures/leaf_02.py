@@ -107,6 +107,7 @@ def lock(p, n, d, L_, w, pal, bone, mir=True, curl=0., sag=.25, lift=.045, prong
     def fine(L1, w1, off, ang, ph): one(L1, w1, off, ang, 5, .022, ph); q = list(LK.pop()); q[3] = {'shagb': 'fine', 'shagm': 'fine', 'shagg': 'shagg', 'shagc': 'shagc'}.get(pal, pal); LK.append(tuple(q))
     one(L_, w, 0., 0., 6, 0., 0.)
     if prongs: one(L_ * rr.uniform(.72, 1.05), w * .72, w * .80, rr.uniform(.0, .14), 6, .008, 1.4); one(L_ * rr.uniform(.80, 1.18), w * .52, -w * .78, -rr.uniform(.0, .14), 5, .012, 3.); rr.random() < .55 and fine(L_ * rr.uniform(.86, 1.2), w * .24, rr.uniform(-.5, .5) * w, rr.uniform(-.08, .08), 2.)
+HAIR = {}
 def lay():
     """Pushes every lock out of the body so that it lies on the fur below; what hangs free keeps hanging."""
     A = b.arrays(); n_ = [len(l[0]) for l in LK]; E = np.vstack([l[0] for l in LK]); W = np.concatenate([l[6] for l in LK]); NN = np.vstack([np.tile(l[2], (len(l[0]), 1)) for l in LK]); idx = np.cumsum([0] + n_)
@@ -119,7 +120,7 @@ def lay():
         if thin: v = np.stack([P - Q * R, P + N * R * .6, P + Q * R], 1).reshape(-1, 3)
         w_ = 3 if thin else 4
         f_ = np.array([q for i in range(m - 1) for k in range(w_) for q in ([i * w_ + k, i * w_ + (k + 1) % w_, (i + 1) * w_ + k], [i * w_ + (k + 1) % w_, (i + 1) * w_ + (k + 1) % w_, (i + 1) * w_ + k])]); z = v[f_[0 if thin else 2]]; f_ = f_ if np.cross(z[1] - z[0], z[2] - z[0]) @ N[0] > 0 else f_[:, ::-1]
-        mesh(v, f_, np.repeat(np.linspace(0, 1, m), w_), np.tile([0., .5, 1.] if thin else [0., .28, .72, 1.], m), pal, bone, mir)
+        mesh(v, f_, np.repeat(np.linspace(0, 1, m), w_), np.tile([0., .5, 1.] if thin else [0., .28, .72, 1.], m), pal, bone, mir); HAIR[len(K.parts) - 1] = (m, w_)
 tone = lambda y, r=.08: (lambda q: 'shagb' if q < 1.12 else 'shagm')(y + rr.uniform(-r, r))
 def fall(n, back=.18): return V(0, -1., -back) + V(n[0], 0, n[2]) * .25
 cols = [(.34, 36.), (.36, 62.)] + [(z, 90.) for z in np.linspace(.42, -.52, 10)] + [(-.55, a) for a in (106, 122, 138, 154, 170)]
@@ -222,12 +223,46 @@ def pal(p, t, x, P, N, wob=0.):
     if p is K.pals['shagb'] or p is K.pals['shagm'] or p is K.pals['fine']: g_ = smooth(1.02, 1.74, P[:, 1] + .16 * (noise3(P, 5., 2) - .5) + .10 * t) * .92; c_ = mix(c_, ramp(['#33300f', '#52581f', '#758436', '#9fae50', '#cdd488'], t), g_)
     if kind == 'hair':  # four or five clear strands per lock, bundled, with dark gaps that open towards the tip
         u = x * 4.6 + 1.5 * (noise3(P, 3.2, 2) - .5) + .35 * np.sin(t * 5 + P[:, 0] * 9); k_ = np.floor(u); f_ = np.abs(u - k_ - .5) * 2; st = np.sqrt(np.clip(1 - f_ ** 2, 0, 1)); id_ = noise3(np.c_[k_ * 3.71, P[:, 0] * 1.3 + k_ * 1.9, P[:, 2] * 1.3], 1.7, 2); id_ = smooth(.30, .70, id_); Q = np.c_[x * 14 + P[:, 2] * 3, t * 1.3 + P[:, 1] * 2., P[:, 0] * 5]; s_ = smooth(.28, .72, noise3(Q, 1.9, 3))
-        c_ = c_ * (.50 + .58 * st)[:, None] * (.80 + .42 * id_)[:, None] * (.90 + .20 * s_)[:, None] * (1 - .34 * smooth(.28, .50, np.abs(x - .5)) * (1 - t))[:, None]; hm = hm + .0052 * st + .0010 * s_
+        c_ = c_ * (.50 + .58 * st)[:, None] * (.80 + .42 * id_)[:, None] * (.90 + .20 * s_)[:, None] * (1 - .34 * smooth(.28, .50, np.abs(x - .5)) * (1 - t))[:, None]; hm = hm + (.0048 * st + .0010 * s_) * (1 - .75 * t)
     elif kind == 'leaf': v = (t * 6 - x * 1.4) % 1; ln = smooth(.18, .05, np.abs(v - .5)) * smooth(1., .7, x) * smooth(.05, .15, t); c_ = mix(c_, X(p['rib']), ln * .22)
     elif kind == 'bark': a = x * 2 * pi; Q = np.c_[np.cos(a) * 1.1, np.sin(a) * 1.1, t * 7.]; g = noise3(Q, 2.6, 3); q = np.abs(noise3(Q * V(1, 1, .4) + 9, 3.6, 2) - .5); cr = smooth(.06, .010, q); c_ = c_ * (.78 + .44 * smooth(.3, .7, g))[:, None] * (1 - .55 * cr)[:, None]; hm = hm - .004 * cr + .002 * (g - .5); ms = smooth(.30, .75, N[:, 1]) * smooth(.46, .60, noise3(P, 13., 3) + .05); c_ = mix(c_, X('#7f9c3a'), ms * .85)
     elif kind == 'claw': g = noise3(np.c_[P[:, 0] * 9 + P[:, 2] * 2, t * 1.2, P[:, 1] * 9], 5., 3); ln = smooth(.10, .02, np.abs(g - .5)); c_ = c_ * (1 - .38 * ln * smooth(1., .55, t))[:, None] * (.86 + .28 * g)[:, None]; hm = hm - .0016 * ln * smooth(1., .5, t); c_ = mix(c_, X('#6f8f3a'), smooth(.35, .05, t) * smooth(.45, .62, noise3(P, 24., 2)) * .7)
     return c_, hm, ro, em
 K._skin, K._pal = skin, pal; K.shade = (.58, .56, .46); K.alive = .08
+# ------------------------------------------------------------------ texture space: every lock gets one straight strip (its hidden underside only a sliver) and left and right share it, so that single strands stay sharp
+import kit
+unwrap0, raster0, KEEP = kit.unwrap, kit.raster, []
+def strips(v, f, n, size):
+    if os.environ.get('DRAFT'): return unwrap0(v, f, n, size)
+    lens = [len(q[0][0]) * (2 if q[3] else 1) for q in K.parts]; off = len(v) - sum(lens) + np.cumsum([0] + lens[:-1]); own = np.zeros(len(v), bool); L_ = []
+    for i, (m, w) in HAIR.items():
+        own[off[i]:off[i] + lens[i]] = True; q = v[off[i]:off[i] + m * w].reshape(m, w, 3); L_.append((i, m, w, np.linalg.norm(np.diff(q.mean(1), axis=0), axis=1).sum(), np.linalg.norm(np.diff(q, axis=1), axis=2).sum(1).max()))
+    g = f[~own[f].any(1)]; ids, inv = np.unique(g, return_inverse=True); g = inv.reshape(-1, 3); ar = lambda v_, f_: np.linalg.norm(np.cross(v_[f_[:, 1]] - v_[f_[:, 0]], v_[f_[:, 2]] - v_[f_[:, 0]]), axis=1).sum() / 2
+    An, Ah = ar(v[ids], g) / .45, sum(l * w for _, _, _, l, w in L_) / .85; Q = float(np.clip(np.sqrt(An / (An + 1.3 * Ah)), .45, .78)); mi, f2, uv = unwrap0(v[ids], g, n[ids], int(size * Q)); mi = ids[mi]; uv = uv * (Q - 4 / size); q0 = int(size * Q) + 2
+    L_.sort(key=lambda q: -q[3])
+    def pack(d):
+        out, regs = {}, [[q0, 0, size, size], [0, q0, q0, size]]; r = 0; x, y, y1 = regs[0][0], regs[0][1], 0
+        for (i, m, w, l, wd) in L_:
+            a, h_ = max(4, int(np.ceil(wd * d))), max(6, int(np.ceil(l * d))); W = a + 10
+            while True:
+                X0, Y0, X1, Y1 = regs[r]; y1 = y1 or h_ + 4
+                if x + W > X1: x, y, y1 = X0, y + y1, 0; continue
+                if y + h_ + 4 > Y1:
+                    r += 1
+                    if r > 1: return None
+                    x, y, y1 = regs[r][0], regs[r][1], 0; continue
+                break
+            out[i] = (x + 2, y + 2, a, h_); x += W
+        return out
+    lo, hi = 20., 3000.
+    for _ in range(26): d = (lo * hi) ** .5; lo, hi = (d, hi) if pack(d) else (lo, d)
+    pos = pack(lo); M_, F_, U_ = [mi], [f2], [uv]; base = len(mi); keep = [np.ones(len(f2), bool)]
+    for (i, m, w, l, wd) in L_:
+        x, y, a, h_ = pos[i]; X_ = np.asarray(K.parts[i][0][2])[:w, 1]; fr = np.asarray(K.parts[i][0][1]); t = np.linspace(0, 1, m); un = np.repeat((np.arange(len(fr)) // 2) % w == w - 1, 1); fr = fr.copy()
+        u1 = np.stack([np.tile(x + X_ * a, m), np.repeat(y + t * h_, w)], 1); u2 = np.stack([np.tile([x + a + 6., x + a + 3.], m), np.repeat(y + t * h_, 2)], 1); src = np.r_[np.arange(m * w), (np.arange(m)[:, None] * w + [0, w - 1]).ravel()]; rd = np.full(m * w, -1); rd[np.arange(m) * w] = m * w + np.arange(m) * 2; rd[np.arange(m) * w + w - 1] = m * w + np.arange(m) * 2 + 1; fr[un] = rd[fr[un]]
+        for c in range(2 if K.parts[i][3] else 1): M_.append(off[i] + c * m * w + src); U_.append(np.vstack([u1, u2]) / size); F_.append((fr[:, ::-1] if c else fr) + base); base += len(src); keep.append(np.full(len(fr), c == 0))
+    KEEP[:] = [np.concatenate(keep)]; print('hair strips', len(L_), 'texels per metre', round(lo), 'rest of the picture', round(Q, 2)); return np.concatenate(M_), np.vstack(F_), np.vstack(U_)
+kit.unwrap = strips; kit.raster = lambda uv, f, a, S: raster0(uv, f[KEEP[0]] if KEEP and len(f) == len(KEEP[0]) else f, a, S)
 # ------------------------------------------------------------------ pose: it has just woken up and turned its head to see who is there. All its weight stays on haunches, tail and arms
 PO = {}
 def leg(side, J, names, d):

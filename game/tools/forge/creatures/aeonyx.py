@@ -176,7 +176,7 @@ def seat(i, phase=PHASE):
     side = 1 if i < 6 else -1; j = i % 6; a = (-75 + (30. if phase != 2 else 26.) * j); a = a if i < 6 else 180 - a
     if phase == 1: return a, .665, .265, -66., 0., .80, side     # one closed ring of pale stone: only the seams show what is inside
     if phase == 3: return a, .556, .160, 52., 9., .67, side      # home: each lies in its own socket and the ring is whole
-    return a, (1.00, .98, .97, .97, .99, 1.03)[j], (.40, .36, .30, .30, .34, .40)[j], 0., 0., 1., side
+    return a, (1.00, .98, .97, .97, .99, 1.03)[j], (.40, .36, .30, .30, .34, .40)[j], 22., 0., 1., side
 def crest(cl, u):
     """How the torn outer edge of each piece grew on: its height along the piece, in half-widths."""
     sw = lambda f, sh: (np.clip((u * f + sh) % 1, 0, 1)); e = np.sin(pi * np.clip(u, 0, 1)) ** .6

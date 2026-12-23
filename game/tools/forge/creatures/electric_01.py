@@ -160,7 +160,7 @@ coatrows(lin(N_, F_), on=LEGS, ts=np.linspace(.08, .72, 5), a0=-.3, a1=3.4, step
 O_ = K.h(0, .06, -.03)
 def tuft(T_, F, L_, w, pal, lift, tip, turn, bk=0.):
     """One short tuft on the skull. T_: 0 forehead, 90 crown, 180 nape; F: angle out to the side. turn: how far it leaves the combed direction."""
-    if T_ < 50 and F > 48: turn *= .3; tip = min(tip, .0); lift = .03; L_ *= .8  # the temples lie flat
+    if (T_ < 50 and F > 48) or (T_ < 36 and F > 20): turn *= .3; tip = -.05; lift = .02; L_ *= .75  # the temples lie flat
     if T_ > 95 and F > 64: return
     T_, F = np.radians(T_), np.radians(F); d = V(np.sin(F), np.cos(F) * np.sin(T_), np.cos(F) * np.cos(T_)); q, n = K.hit(O_, d); f = V(0, np.cos(T_), -np.sin(T_)) + V(.35, -.55, -.35) * np.sin(F) ** 2 + V(0, 0, -bk); f = unit(f - n * np.dot(f, n)); f = f * np.cos(turn) + np.cross(n, f) * np.sin(turn)
     if F < .02: q[0] = 0; n = unit(n * V(0, 1, 1)); f = unit(f * V(0, 1, 1))

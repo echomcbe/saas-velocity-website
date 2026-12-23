@@ -189,7 +189,7 @@ for i, (t, L_, r_, w_) in enumerate(((.04, .062, .02, .0092), (.15, .078, .04, .
 rg = np.random.default_rng(4)
 for r_, (y, z, n_, L_, amx) in enumerate(((-.150, -.130, 9, .270, 1.5), (-.142, -.095, 9, .275, 1.42), (-.133, -.055, 9, .265, 1.34), (-.120, -.010, 8, .245, 1.2), (-.105, .040, 7, .205, 1.0), (-.092, .085, 6, .160, .85), (-.090, .125, 4, .115, .65))):
     for k in range(n_):
-        a = amx * (k + (.5 if r_ % 2 else 0.)) / (n_ - .5); p, n = K.hit(h(0, y + .06, z), V(np.sin(a), -np.cos(a) * 1., .12), .5); mid = a < .02; p[0] *= not mid; L = L_ * H * rg.uniform(.90, 1.08) * lerp(1.42, .72, smooth(0, 1., a / 1.3)); dr = unit(V(.30 * np.sin(a), -1., .34 - .05 * r_)); sw = V(-.50 * np.sin(a) + .05 * np.sin(k * 5. + r_ * 2), 0, .05) * L * .5
+        a = amx * (k + (.5 if r_ % 2 else 0.)) / (n_ - .5); p, n = K.hit(h(0, y + .06, z), V(np.sin(a), -np.cos(a) * 1., .12), .5); mid = a < .02; p[0] *= not mid; L = L_ * H * rg.uniform(.90, 1.08) * lerp(1.26, .72, smooth(0, 1., a / 1.3)); dr = unit(V(.30 * np.sin(a), -1., .34 - .05 * r_)); sw = V(-.50 * np.sin(a) + .05 * np.sin(k * 5. + r_ * 2), 0, .05) * L * .5
         quill([p + dr * L * q + V(0, -.10, -.30) * L * q * q + sw * q * q + n * (.028 * np.sin(pi * q) - .006 * (q == 0)) for q in (0, .33, .67, 1.)], n + V(0, .1, .3), (.0122 - .0006 * r_) * H, 'beard', 'neck' if r_ < 3 else 'jaw' if r_ > 4 else 'head', 'hair', m=11, nx=3, mirror=not mid)
 
 # ------------------------------------------------------------------ body feathers, trousers
@@ -285,4 +285,4 @@ def hard(k, P, sv, N, ed_):
         side_ = np.where(sd == 0, X > 0, np.where(sd == 1, X < 0, True)); ln = np.where(sd == 2, .40, .50); notch = smooth(.0034, .0020, nd) * (f_ < cnt + .45) * (j_ < cnt) * side_ * smooth(ln + .03, ln - .03, ax_); stem = smooth(.0032, .0018, ax_ * W_); on = np.maximum(notch, stem) * smooth(.12, .20, s_) * smooth(.93, .84, s_); c[z] = mix(c[z], hexc(GOLD), on); e_[z] = hexc(GOLD) * (on * .32)[:, None]; hm[z] = hm[z] * (1 - on) - .0012 * on
     return c, hm, r, e_
 K._hard, K._skin = hard, skin; K.shade = (.42, .40, .66)
-if __name__ == '__main__': K.save(tris=36500)
+if __name__ == '__main__': K.save(tris=38000)

@@ -120,7 +120,7 @@ def eye_paint(x, y, shape, **k):
     inn = smooth(.012, -.012, d + .02); up = .13 * (.55 + .75 * smooth(-.25, .25, y)); return np.dstack([mix(np.broadcast_to(X('#100818'), c.shape), c, inn), smooth(.012, -.012, d - up)]), e * inn[..., None]
 from eyes import alive
 _ep4 = eye_paint
-def eye_paint(x, y, shape, **k): c, e = _ep4(x, y, shape, **k); return alive(c, e, x, y, iris=k['iris'], calm=1., glow=.8, glint=.75, light=(-.50, .52))
+def eye_paint(x, y, shape, **k): c, e = _ep4(x, y, shape, **k); return alive(c, e, x, y, iris=k['iris'], calm=1., glow=.8, glint=.30, light=(-.40, .50))
 import hero; hero.eye_paint = eye_paint
 K = Moth('dark_04'); b = K.b; K.alive = .10; K.shade = (.58, .42, .60); K.lift = 0.
 # ============================================================ body: a stout velvet spindle; head low before a high round back
@@ -128,9 +128,10 @@ K.bug(head=((0, .645, .345), (.142, .130, .124)), thorax=((0, .660, .05), (.200,
       legs=[[(.075, .530, .215), (.190, .400, .330), (.190, .200, .300), (.180, .060, .345)], [(.110, .520, .080), (.330, .440, .080), (.360, .210, .050), (.420, .050, .080)], [(.095, .520, -.060), (.260, .430, -.220), (.300, .190, -.300), (.330, .050, -.400)]], legr=(.022, .0135, .0090, .0055), H=.52, neck=.09)
 h = K.h; hc = K.hc; H = K.H; e = K._e; tc = V(0, .660, .05)
 b.ell('chest', [0, .705, .000], [.165, .150, .190], .08); b.ell('chest', [0, .590, .170], [.150, .130, .110], .08)
-e('head', (0, .085, .075), (.17, .13, .12), .05); e('head', (.060, -.105, .200), (.058, .062, .075), .035, rot(-16, 12)); e('head', (.052, -.062, .262), (.040, .044, .044), .025); e('head', (0, .01, .200), (.085, .10, .075), .05); e('jaw', (0, -.170, .130), (.075, .050, .080), .045)
-EYES['moth'] = [(-1.02, -.06), (-.80, .50), (-.30, .80), (.34, .82), (.86, .50), (1.02, -.04), (.80, -.58), (.26, -.88), (-.34, -.84), (-.82, -.52)]
-K.look('moth', at=(.178, .030, .150), look=(.60, .06, .80), size=.122, top='#6a1c48', low='#ffb070', tilt=4, slit=.56, tall=.72, iris=(.0, -.02, .88), glow=.50, white='#240c22', lid=.024, lash='#120a12', pupil='#14061a')
+e('head', (0, .085, .075), (.17, .13, .12), .05); e('head', (0, -.010, .150), (.095, .125, .095), .06); e('jaw', (0, -.150, .100), (.070, .050, .070), .045)
+PL = [h(*q) for q in ((.040, -.140, .110), (.064, -.158, .215), (.070, -.095, .305), (.060, .010, .338), (.050, .070, .318))]; [b.cap('head', PL[i], PL[i + 1], (.034, .043, .042, .030)[i] * H, (.043, .042, .030, .010)[i] * H, (.03, .012, .010, .010)[i] * H * 2) for i in range(4)]
+EYES['moth'] = [(np.cos(a_), .97 * np.sin(a_)) for a_ in np.radians(np.arange(180, -180, -36))]
+K.look('moth', at=(.176, .036, .132), look=(.72, .07, .69), size=.142, top='#6a1c48', low='#ffb070', tilt=0, slit=.56, tall=.72, iris=(.0, .0, .92), glow=.50, white='#240c22', lid=.012, lash='#120a12', pupil='#14061a')
 K.freeze()
 # ============================================================ colours of the added parts
 K.pal('fur', ['#3a1830', '#6a2c46', '#a4555c'], barbs=.5); K.pal('dusk', ['#2e2048', '#54407c', '#8d7eb8'], barbs=.5); K.pal('ruff', ['#8a4458', '#d09a84', '#f0d8b4', '#fdf0d4'], rim='#fff6e2', barbs=.35, rimw=.05); K.pal('band', ['#8a4a5c', '#e0b090', '#fbe8c6'], rim='#fff2da', barbs=.35, rimw=.05); K.pal('palp', ['#6a2c46', '#c07a70', '#f0d0ae'], barbs=.35); K.pal('gilt', ['#a05a2c', '#f0b45c', '#ffe6a4'], barbs=.3, glow=(.05, .30)); K.pal('brush', ['#e8d0ae', '#e0a884', '#e8605e', '#ff8a5a', '#ffd08a'], barbs=.6, glow=(0, .45))
@@ -200,14 +201,12 @@ for l in range(3):
 grow(7); LK.clear(); K.base = BODY
 # ---- face: a parted crown, pale brow tufts swept back, soft cheeks, and the two furry palps, a mouse's muzzle, under which the tongue is rolled up
 for x, z, L_ in ((0, .16, .060), (.022, .145, .062), (.044, .125, .065), (0, .11, .070), (.030, .095, .075), (.058, .075, .075), (0, .055, .080), (.030, .035, .085), (.062, .015, .085), (0, -.01, .09), (.035, -.03, .09), (.070, -.05, .085), (.100, -.03, .08)): p, n = K.hit(h(x, .03, z), V(x * .8, 1, .1), .3); lk(p, n, V(x * 2, .35, -1), q_(L_), .0098, 'fur', 'head', .08, V(x * 2, .4, -1), .7, .004)
-for i in range(5): u = i / 4; p, n = K.hit(h(lerp(.050, .110, u), .07, .05), V(lerp(.22, .60, u), .95, lerp(.85, .55, u)), .3); lk(p, n, V(.7, .55, -.5), .075 - .012 * u, .0085, 'band', 'head', .10, V(.8, .35, -.9), .6, .004)
 for y, z in ((.02, -.02), (-.03, -.01)): p, n = K.hit(h(.06, y, z), V(1, -.1, 0), .3); lk(p, n, V(.3, .0, -1), q_(.055), .0095, 'fur', 'head', .05, V(.2, .0, -1), .8, .004)
-for j, y in enumerate(np.linspace(-.020, -.165, 8)):
-    for x in np.linspace(.012 if j % 2 else .020, .088 if j % 2 else .080, 5): p, n = K.hit(h(x, y, .10), V(x * 1.6, .10, 1), .4); lk(p, n, V((x - .050) * 7, -.9, .1), q_(.034), .0054, 'palp', 'head', .035, V((x - .050) * 5, -1, -.1), .9, .003)
-ec, en, eu = h(.178, .030, .150), unit(V(.60, .06, .80)), V(0, 1, 0); es = unit(np.cross(eu, en)); er = .122 * H
-for r, (k_, L_, pal, n_) in enumerate(((1.02, .046, 'fur', 11), (1.16, .050, 'dusk', 10), (1.34, .058, 'band', 8))):
-    for a in np.radians(np.linspace(18, 162, n_)): o_ = es * np.cos(a) + eu * np.sin(a); q0 = h(.080, .010, .030); p, n = K.hit(q0, unit(ec + o_ * er * k_ - q0), .4); lk(p, n, -eu * .75 + es * (.25 + .45 * np.cos(a)) * (1 if r < 2 else 1.6), q_(L_ * (.70 + .30 * np.sin(a))), .0078, pal, 'head', .16 - .03 * r, -eu * .8 + es * (.35 + .5 * np.cos(a)) + en * .15, -.2, .004)
 grow(7); K.base = FULL
+import darkkit as dk
+dk.use(K); _pn = lambda q: (q[:, 2] > .19) & (np.abs(q[:, 0]) < .125) & (q[:, 0] > .012)
+dk.facefur(h(0, -.02, .24), lambda P, N, q: (np.linalg.norm(q * V(1, 1, .9) - V(0, 0, .03), axis=1) < .36) & (q[:, 2] > -.10) & (np.linalg.norm(q - V(.070, .180, .100), axis=1) > .030),
+    lambda P, N, q: np.where(_pn(q)[:, None], V(0, 3.2, .4) + np.c_[(q[:, 0] - .065) * 14, 0 * q[:, :2]], V(0, .35, -.9)), h(0, -.30, -.12), h(.36, .30, .42), L=(.013, .024), gap=(.0052, .0084), width=.15, lift=.26, reach=(.02, .14), tint=['#34142c', '#8a4058', '#e0a890'], mixt=(.25, .40), sway=.22, name='mothfur')
 # ============================================================ antennae: tall double combs, every tooth a real one
 def antenna():
     K.pair('ear', 'head', h(.070, .180, .100)); m = 44; C = catmull([h(.066, .165, .095), h(.150, .42, .150), h(.300, .74, .110), h(.500, 1.02, -.040), h(.700, 1.18, -.260), h(.800, 1.20, -.420)], m); K.hard2(list(C[::4]) + [C[-1]], np.interp(np.linspace(0, 1, 12), [0, .15, 1], [.0105, .0085, .0022]), 'shaft', 'earR', n=30, seg=7)
@@ -223,8 +222,6 @@ def antenna():
     v, f = np.vstack(vs), np.array(fs_); a0 = v[f[:32]]; nn = np.cross(a0[:, 1] - a0[:, 0], a0[:, 2] - a0[:, 0]); cen = v[:20].mean(0); f = f if ((a0.mean(1) - cen) * nn).sum() > 0 else f[:, ::-1]; K.parts.append(((v, f, np.vstack(sl)), 8, 'earR', True))
 antenna()
 # ============================================================ the tongue: a neat curl under the face
-ts = np.linspace(0, 1, 34); th = ts * 2.35 * 2 * np.pi; rad = .0265 * (1 - ts * .86); cc = h(0, -.212, .196); fw, uw = unit(V(0, -.30, 1)), unit(V(0, 1, .30)); SP = [cc + V(1, 0, 0) * np.sin(t) * r + uw * np.cos(t) * r + fw * .010 * k for t, r, k in zip(th, rad, ts)]
-K.hard2([h(0, -.135, .165), h(0, -.150, .180)] + SP, np.r_[.0060, .0062, np.linspace(.0062, .0030, 34)], 'tongue', 'jaw', mirror=False, n=110, seg=9, up=(0, 0, 1))
 for l in range(3): e_ = V(*{0: (.180, .060, .345), 1: (.420, .050, .080), 2: (.330, .050, -.400)}[l]); a_ = b.bones[b.names[f'l{l}cR']][2]; K.claws.append((f'l{l}cR', e_, unit(e_ - a_), .30))
 K.claw(1.)
 # ============================================================ the picture that stayed bright: the owl when it was small, asleep on a branch in front of the full moon
@@ -329,7 +326,8 @@ cresc = K.m_head('#9a5a70', (.182, -.002, .150), (.160, .154, .16), .12); mask =
 def bands(A_, N, q, P):
     """Velvet rings of the abdomen: umber, dusk, then a pale crescent that is widest on the back."""
     z = P[:, 2]; e_ = np.array(SEG); i = np.clip(np.searchsorted(-e_, -z), 0, len(e_) - 1); f0 = np.r_[-.10, e_[:-1]][i]; s_ = np.clip((f0 - z) / (f0 - e_[i]), 0, 1); a = np.arctan2(A_[:, 0], P[:, 1] - np.interp(-z, -AX_[:, 2], AX_[:, 1])); on = smooth(-.10, -.13, z) * smooth(-.80, -.76, z); w = .20 * smooth(1.25, .15, a); c = mix(X('#74304a') * np.ones((len(z), 1)), X('#5a4688'), smooth(.25, .60, s_) * smooth(1.9, 1.2, a)); c = mix(c, X('#2a1034'), smooth(.10, .0, s_) * .7 + smooth(.14, .02, np.abs(s_ - (.94 - w))) * smooth(1.4, 1.1, a) * .6); c = mix(c, X('#f4dcb8'), smooth(.97 - w, 1. - w, s_) * smooth(1.25, 1.0, a)); return on, c, 0.
-K.coat('#5e2a40', '#4a2440', '#9a5860', 'fur', .026, .9, tone=.2, gap=.35, rough=.78, mouthc='#2a0e1e', marks=[bands, legs_, rings_, cresc, mask, muz], sizef=lambda q: np.where(np.linalg.norm((q - K.hc) / H, axis=1) < .36, .012, .022))
+palp_ = lambda A_, N, q, P: (smooth(.17, .24, q[:, 2]) * smooth(.14, .11, np.abs(q[:, 0])), '#c48478', 0.)
+K.coat('#5e2a40', '#4a2440', '#9a5860', 'fur', .026, .9, tone=.2, gap=.35, rough=.78, mouthc='#2a0e1e', marks=[bands, legs_, rings_, palp_], sizef=lambda q: np.where(np.linalg.norm((q - K.hc) / H, axis=1) < .36, .012, .022))
 # ============================================================ pose: hovering upright
 def Rm(p, y, r): cx, sx, cy, sy, cz, sz = np.cos(p), np.sin(p), np.cos(y), np.sin(y), np.cos(r), np.sin(r); return np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1.]]) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @ np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
 def eul(R): y = np.arcsin(np.clip(-R[2, 0], -1, 1)); return [float(np.arctan2(R[2, 1], R[2, 2])), float(y), float(np.arctan2(R[1, 0], R[0, 0]))]

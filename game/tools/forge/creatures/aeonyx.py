@@ -295,12 +295,12 @@ def f_ice(F):  # grown crystals, one out of the other
         for sd in (1, -1): a = np.radians(lerp(40, 24, k / 7) + r.uniform(-4, 4)); d = F.T(u) * np.cos(a) + F.Q(u) * sd * np.sin(a) + F.N * r.uniform(-.06, .14); shard(F.at(u, .02 * sd, .012 * (k % 3)), d, .46 * wide(u) * r.uniform(.84, 1.2), .054 * r.uniform(.8, 1.2), 'ic2' if (k + (sd > 0)) % 3 else 'ic1', F.bn, 6, r.uniform(0, 1), .7, F.N)
     for k in range(6): u = .70 + .055 * k; shard(F.at(u, (.13 if k % 2 else -.15) * wide(u), .05), F.T(u) + F.Q(u) * (.3 if k % 2 else -.3), .10 - .008 * k, .016, 'ic2', F.bn, 5, k, .8, F.N)
 def f_earth(F):  # old stone that floats in the order of a feather: boulders at the root, slabs, then splinters and grains, and through all of them runs the same fire
-    F.shaft(.95, .030); r = np.random.default_rng(8); u = .03; k = 0
+    F.shaft(.95, .030); r = np.random.default_rng(8); u = .10; k = 0
     while u < .93:
-        q_ = (1 - u) ** .85; big = lerp(.20, 1.12, q_)
+        q_ = (1 - u) ** 1.15; big = lerp(.16, 1.72, q_) * np.interp(u, [.08, .22], [.72, 1.])
         for sd in (1, -1):
-            g_ = r.uniform(.78, 1.18); a = np.radians(lerp(30, 52, q_) + r.uniform(-6, 6)); u1 = u + r.uniform(-.012, .018); d = unit(F.T(u1) * np.cos(a) + F.Q(u1) * sd * np.sin(a)); L_ = .47 * big * g_ * lerp(1., wide(min(u, .9)) / 1.3, .45); w = .150 * big ** .9 * r.uniform(.8, 1.15); s_ = unit(np.cross(F.N, d)); c = F.at(u1, .030 * sd + .01 * sd * big, .01 + r.uniform(0, .035)) + d * L_ * .54; m = 13; x = r.uniform(-.8, .8, (m, 3)); x = np.vstack([x, [[-1, -.55, .2], [-1, .5, -.2], [1, -.22, .1], [.96, .24, -.1], [.45, .78, .1], [.45, -.78, .1], [-.55, .95, .1], [-.55, -.95, .1], [-.1, .3, 1], [-.4, -.35, .9], [0, 0, -1]]]); solid(c + d * (x[:, :1] * L_ * .47) + s_ * (x[:, 1:2] * w * (1 - .22 * x[:, :1])) + F.N * (x[:, 2:] * .060 * big ** .5), 'st2' if k % 5 == 1 and sd > 0 else 'st1', F.bn)
-        u += .165 * big ** .9 * r.uniform(.85, 1.1); k += 1
+            g_ = r.uniform(.78, 1.18); a = np.radians(lerp(30, 52, q_) + r.uniform(-6, 6)); u1 = u + r.uniform(-.012, .018); d = unit(F.T(u1) * np.cos(a) + F.Q(u1) * sd * np.sin(a)); L_ = .47 * big ** .92 * g_; w = .150 * big ** .95 * r.uniform(.85, 1.25); s_ = unit(np.cross(F.N, d)); c = F.at(u1, .030 * sd + .01 * sd * big, .01 + r.uniform(0, .035)) + d * L_ * .54; m = 13; x = r.uniform(-.8, .8, (m, 3)); x = np.vstack([x, [[-1, -.55, .2], [-1, .5, -.2], [1, -.22, .1], [.96, .24, -.1], [.45, .78, .1], [.45, -.78, .1], [-.55, .95, .1], [-.55, -.95, .1], [-.1, .3, 1], [-.4, -.35, .9], [0, 0, -1]]]); solid(c + d * (x[:, :1] * L_ * .47) + s_ * (x[:, 1:2] * w * (1 - .22 * x[:, :1])) + F.N * (x[:, 2:] * .060 * big ** .5), 'st2' if k % 5 == 1 and sd > 0 else 'st1', F.bn)
+        u += .135 * big ** .95 * r.uniform(.88, 1.1); k += 1
     for k in range(9): u = .55 + .062 * k; x = unit3(r.normal(size=(8, 3))) * V(1.2, .9, .7); solid(F.at(u, r.uniform(.12, .24) * (1 if k % 2 else -1) * (1.5 - u), .03) + x * r.uniform(.010, .030) * (1.5 - u), 'st1', F.bn)
 def f_leaf(F):  # a vine in leaf, three blossoms, and tendrils that are still looking for a hold
     F.shaft(.30, .012); u = np.linspace(-.02, .97, 30); line(np.array([F.at(q, .018 * np.sin(q * 24), .015 + .012 * np.cos(q * 24)) for q in u]), [.026, .020, .013, .004], 'vine', F.bn, 7); r = np.random.default_rng(6)

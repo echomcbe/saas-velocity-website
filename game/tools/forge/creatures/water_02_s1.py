@@ -14,7 +14,7 @@ def take(n, a, b, *swap):
     for o, w in swap: assert o in t, o; t = t.replace(o, w)
     return '\n' * i + t
 def use(n, *a): return compile(take(n, *a), n + '.py', 'exec')
-exec(use('water_02', 'import sys', 'YC = ')); exec(use('water_02', '@njit', 'LV = ')); exec(use('water_02', 'class Orca', "K = Orca('"))
+exec(use('water_02', 'import sys', 'YC = ')); import forge; exec(use('water_02', '@njit', 'LV = ')); exec(use('water_02', 'class Orca', "K = Orca('"))
 exec(use('water_02', 'def iris', 'hero.eye_paint', ('ix, iy, ir = .02, .05, .74', 'ix, iy, ir = .05, .00, .84'), ('r / .385', 'r / .50'), ("X('#1d5fa4'), X('#08244a')", "X('#2a78bc'), X('#0c3464')"))); hero.eye_paint = iris
 class Pup(Orca):
     def _eyes(s, *a, **k): e = Beast._eyes(s, *a, **k); e['rough'] = .8; return e

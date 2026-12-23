@@ -90,6 +90,8 @@ grow(9); K.claw(A_(.60, .75))
 # ============================================================ paint
 NAVY, DEEP, VIO, SIL, CYAN, INK = X('#232b66'), X('#141736'), X('#6a3fc0'), X('#e6eafc'), X('#8af4ff'), X('#0a0c20')
 RAMP = dict(m0=['#1c2358', '#2a3380', '#3f42a4', '#5d52bc'], m1=['#1d255c', '#2d378a', '#4848b0', '#7462cc'], m2=['#1f2862', '#313d92', '#5450ba', '#8b78d8'], m3=['#212b68', '#38469c', '#6660c4', '#aa9ce6'], ruff=['#1c2456', '#34439c', '#7a72cc', '#cfc9fb'], silver=['#2b3478', '#6b76cc', '#c6cdf5', '#f4f6ff'], crest=['#262f6e', '#303c8c', '#4148aa', '#7a6cd0'], back=['#1b2252', '#26307a', '#383f9c', '#5a52b8'], side=['#262e6a', '#2b3478', '#343f8c', '#4650a4'], belly=['#343c80', '#4c55a4', '#7078c4', '#a5aae2'], leg=['#1f2760', '#262f72', '#333c8c', '#4a52a6'], tail=['#1d2559', '#2c3684', '#4648ac', '#7061c8'], tip=['#3a3fa0', '#7a6cd4', '#c4bdf6', '#ffffff'], earfur=['#4a3f9c', '#a99fe8', '#eef0ff'])
+facefur(h(0, -.012, Z - .03), lambda P, N, q: (q[:, 2] > -.02) & (q[:, 1] < .215) & (q[:, 1] > -.27) & (np.linalg.norm((q - V(0, -.014, Z + .002)) * V(1, 1.5, 1.1), axis=1) > .052),
+    lambda P, N, q: np.where((q[:, 1] < 0)[:, None], V(0, -.10, -.40), V(0, .12, -.45)), h(0, -.28, -.04), h(.36, .24, Z + .08), L=(.012, .036), gap=(.0070, A_(.0126, .0132)), width=.24, lift=.12, reach=(.03, .24))
 def hard(k, P, sv, N, ed):
     n = len(P); q0 = np.zeros((n, 3)); hm = np.zeros(n); r = np.full(n, .66); em = np.zeros((n, 3)); names = list(K.pi); i = np.clip(np.floor(sv / 2 + 1e-4), 0, len(names) - 1).astype(int); t = np.clip(sv - 2 * i, 0, 1); x = np.clip(K.sidev, 0, 1) * 2 - 1
     for j in np.unique(i):
@@ -115,17 +117,16 @@ def moons(A, N, q, P):
         u = unit(np.cross(V(0, 1, 0), v_)); w = np.cross(v_, u); d = A - p; a, b_ = d @ u * -sg, d @ w; r = np.hypot(a, b_); near = np.abs(d @ n) < .075; on = i in (1, 2, 3); lit = 0. * r if not on else smooth(-.0018, .0018, a - cc * np.sqrt(np.maximum(R * R - b_ * b_, 0))) * smooth(.0010, -.0010, r - R); o = np.maximum(o, np.maximum(lit, smooth(.0046, .0018, np.abs(r - R)) * (.85 if on else .30)) * near); hl = np.maximum(hl, (.8 if on else .0) * np.exp(-np.maximum(r - R, 0) / .016) * near)
     return np.maximum(o, np.clip(hl, 0, 1) * .34), X('#c9f4ff'), .85
 muz = lambda A, N, q, P: (smooth(-.012, .012, (-.066 + .030 * smooth(.20, .40, q[:, 2]) - .05 * smooth(.20, .02, q[:, 2])) - q[:, 1]) * smooth(-.02, .06, q[:, 2]), '#cdd4f6', 0.)
-lips = lambda A, N, q, P: (smooth(.0072, .0028, np.abs(P[:, 1] - K.my(P)) / H) * smooth(A_(.170, .200), A_(.215, .245), q[:, 2]) * smooth(Z + .01, Z - .03, q[:, 2]) * .85, '#171a40', 0.)
+lips = lambda A, N, q, P: (smooth(.0052, .0018, np.abs(P[:, 1] - K.my(P)) / H) * smooth(A_(.170, .200), A_(.215, .245), q[:, 2]) * smooth(Z + .01, Z - .03, q[:, 2]) * .85, '#171a40', 0.)
 nose = lambda A, N, q, P: (smooth(.0465, .0435, np.linalg.norm((np.c_[q[:, 0], q[:, 1], q[:, 2]] - V(0, -.014, Z + .002)) * V(1, 1.5, 1.1), axis=1)), INK, 0.)
 bridge = lambda A, N, q, P: (smooth(.050, .012, np.abs(q[:, 0])) * smooth(.12, .24, q[:, 2]) * smooth(.0, .5, N[:, 1]) * .5, '#4a57b4', 0.)
-def brow(A, N, q, P): d = np.hypot((np.abs(q[:, 0]) - .078) / 1.5, q[:, 1] - A_(.112, .104) + .10 * (np.abs(q[:, 0]) - .078)); return smooth(.020, .010, d) * (q[:, 2] > .08) * .9, '#dfe5fb', 0.
 MY, MR_, MD = A_((.176, .050, .021), (.172, .040, .017))   # the crescent on the brow: the one light it was born with
 def crescent(q): x, y = q[:, 0], q[:, 1] - MY; return np.maximum(np.hypot(x, y) - MR_, (MR_ * .88) - np.hypot(x, y - MD))
 fmoon = lambda A, N, q, P: (smooth(.0030, -.0030, crescent(q)) * (q[:, 2] > .02) * (N[:, 2] > -.1), '#eafaff', A_(1.0, .7))
 fhalo = lambda A, N, q, P: (np.exp(-np.maximum(crescent(q), 0) / .020) * (q[:, 2] > .02) * .55, '#5f8fe8', A_(.45, .30))
 sock = lambda A, N, q, P: (smooth(A_(.105, .13), .020, P[:, 1]) * .60, '#8b97ea', 0.)
 bib = lambda A, N, q, P: (smooth(.13, .04, np.abs(P[:, 0])) * smooth(L + .02, L + .10, P[:, 2]) * smooth(S * .5, S * .75, P[:, 1]) * (q[:, 2] < .0) * .55, '#a9aee6', 0.)
-K.coat('#222a64', '#2c3678', '#4a50a0', 'fur', .050, .95, tone=.16, gap=.30, legs='#1a2050', nose=None, mouthc='#0b0c20', rough=.72, marks=[sock, bib, bridge, muz, brow, fhalo, fmoon, lips, nose] + ([moons] if AGE == 2 else []), sizef=lambda q: np.where(np.linalg.norm((q - K.hc) / H - V(0, 0, .12), axis=1) < .46, .018, np.interp(q[:, 1], [.05, .25, .60], [.024, .032, .042])))
+K.coat('#222a64', '#2c3678', '#4a50a0', 'fur', .050, .95, tone=.16, gap=.30, legs='#1a2050', nose=None, mouthc='#0b0c20', rough=.72, marks=[sock, bib, bridge, muz, fhalo, fmoon, lips, nose] + ([moons] if AGE == 2 else []), sizef=lambda q: np.where(np.linalg.norm((q - K.hc) / H - V(0, 0, .12), axis=1) < .46, .018, np.interp(q[:, 1], [.05, .25, .60], [.024, .032, .042])))
 skin0 = K._skin
 def skin1(P, N): q0, hm, ro, em = skin0(P, N); q = K.hp(P); a = nose(None, None, q, P)[0]; hm = hm * (1 - a); ro = lerp(ro, .34, a); return q0, hm, ro, em
 K._skin = skin1

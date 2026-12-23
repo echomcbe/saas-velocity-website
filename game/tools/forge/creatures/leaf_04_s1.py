@@ -33,7 +33,7 @@ e('head', (0, -.106, .158), (.096, .062, .082), .045); e('head', (0, -.050, .208
 b.cut('head', h(.019, -.064, .230), V(.0082, .0050, .014) * H, .005 * H, rot(20, 0, 26)); b.cut('head', h(.098, .002, .232), V(.070, .058, .040) * H, .028 * H, rot(0, 22)); b.ell('head', h(.095, .000, .146), V(.078, .070, .052) * H, .012 * H)
 K.my = lambda P: K.hc[1] + H * (-.134 - .006 * smooth(.02, .08, np.abs(P[:, 0]) / H))
 K.decal((.098, -.002, .200), (.34, -.02, .94), .078, [(-1.02, -.20), (-.68, .28), (-.06, .50), (.56, .42), (1.04, .02), (.90, -.38), (.44, -.68), (-.14, -.76), (-.74, -.54)], -8, .013, dict(top='#c8381e', low='#ffc83c', pupil='#160a24', lash='#24123c', slit=.52, tall=.56, iris=(-.01, -.10, .78), edge=.05, glow=.10))
-borrow(G_, 'leaf_04', 'soft_eye'); hero.eye_paint = soft_eye; eyes0 = K._eyes; borrow(G_, 'leaf_04', 'eyes', change={'eyes': [('* .0042', '* .0030')]}); K._eyes = eyes
+borrow(G_, 'leaf_04', 'soft_eye'); hero.eye_paint = soft_eye; eyes0 = K._eyes; borrow(G_, 'leaf_04', 'eyes'); K._eyes = eyes
 K.freeze()
 for bn, p, d, n, r in K.nail: K.hard2([p - d * r * .6, p + d * r * .5, p + d * r * 1.15 - n * r * .25], np.array([1.0, .95, .25]) * r, 'nail', bn, n=5, seg=7, flat=.45, up=n)
 borrow(G_, 'leaf_04', 'mesh', 'tube', 'blade', 'under', 'turn', 'short', 'reach', 'eul', 'at_', 'frame')

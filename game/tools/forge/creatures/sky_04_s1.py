@@ -10,7 +10,7 @@ from skywind import Air
 from eyes import alive
 from fairykit import borrow, stretch
 G_ = globals(); GLOW = '#ffb3c4'; Z_ = [('-.78, .84', '-.46, .36')]
-borrow(G_, 'sky_04', 'PI', 'pch', 'PROF', 'along')
+borrow(G_, 'sky_04', 'PI', 'pch', 'rad', 'PROF', 'along')
 borrow(G_, 'sky_04', 'Wave', change={'Wave': Z_ + [("p[:, 2] > .40, lerp(.036, .0125, smooth(.44, .86, p[:, 2]) ** .8)", "p[:, 2] > .04, lerp(.036, .0150, smooth(.06, .52, p[:, 2]) ** .8)"), ("smooth(-.20, .46, p[:, 2])", "smooth(-.30, .30, p[:, 2])"), ("smooth(.50, .84, A[:, 2])", "smooth(.12, .46, A[:, 2])"), ("smooth(.0, .5, P[:, 2])", "smooth(-.2, .3, P[:, 2])")]})
 K = Wave('sky_04_s1'); b = K.b; B = b.bone; borrow(G_, 'sky_04', 'pal'); stretch(G_, 'sky_04', "pal('sail', ['#14207e'", "# ---- body: one swift line", change=[("sail=1.0", "sail=1.12"), ("sail=.96", "sail=1.04")])
 # ---- body: a drop with a tail, bent like a spring

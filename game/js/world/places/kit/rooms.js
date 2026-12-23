@@ -14,6 +14,7 @@
 //     owner or trade   a key of OWNERS or SAME in kit/owners.js ('baker', 'netmender', 'widow', 'glassblower', ...). Say nothing and the village casts somebody.      name: who lives there, for the neighbour's words
 //             Two houses with the same trade in one village: the first gets the room of that trade, the others get a person with other habits and the trade's things on the bench.
 //     traits  small second habits, keys of TRAITS: 'cats', 'birthday', 'muddy', 'plants', 'baby', 'hatch', ...
+//     inside  a file of the village that gives this room its own surfaces, its own people or its own walls (see buildRoom below)
 //     w, d, h how big the inside is at least, in metres (a small house is bigger inside than outside; nobody can see it)      ceil: 'beams' | 'open' | 'dome' | 'flat'
 //     room: false    this door stays shut (sheds, doors that belong to a story)
 // Good to know: a door is at least 1.3 m wide and 2.25 m high where the wall leaves room for it, so make walls 2.6 m or higher. Doors of 1.9 m and more get two leaves.
@@ -67,8 +68,14 @@ function shellOf(B, R) {
 
 // ---- the room itself, built on demand -------------------------------------------------------------------------------------
 /** Everything inside one house, in the frame of its door: x along the front, z outwards, y 0 = floor. */
-export function buildRoom(R) {
-  const B = new Builder(R.seed || 1, {}); B.indoor = 0; B.env = { id: R.place, cls: R.cls }; const K = dress(R, B); shell(B, K, R); furnish(B, K, R); return finishRoom(B, R);
+//   A village can give a room a shape of its own: room: { inside: 'coral_rooms' } and a file towns/coral_rooms.js with
+//     export const inside = {
+//       dress(K, R, B) {}         first: change the surfaces of this room (K.lining, K.wainscot, K.floor, K.ceiling, K.beam2, K.c1 ...). K belongs to this room alone.
+//       recipe(R) {}              who lives here: { name, note, fn(L, K, B, R, kit), bed, fire, rug, loft, windows, dust, bare } like the entries of owners.js, or nothing for the usual owner
+//       after(L, K, B, R) {}      last: add walls, ribs, gills, glass. Lamps set here (B.lamp) shine, and L.rects knows where things stand. R.in = the walls, R.H = their height, ceilAt(R, x, z) = the ceiling
+//     };                          Each one may be missing. All three run in the worker: no THREE, no page.
+export function buildRoom(R, own) {
+  const B = new Builder(R.seed || 1, {}); B.indoor = 0; B.env = { id: R.place, cls: R.cls }; const K = dress(R, B); own?.dress?.(K, R, B); shell(B, K, R); const L = furnish(B, K, R, own); own?.after?.(L, K, B, R); return finishRoom(B, R);
 }
 const edge = (R, i) => { const a = R.in[i], b = R.in[(i + 1) % R.in.length]; return { a, b, L: hypot(b[0] - a[0], b[1] - a[1]), x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, yaw: atan2(-(b[1] - a[1]), b[0] - a[0]) + PI }; };
 export const edges = (R) => R.in.map((_, i) => ({ ...edge(R, i), i, hole: R.bays[i].h, c: R.bays[i].c }));

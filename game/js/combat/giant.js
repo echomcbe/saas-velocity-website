@@ -42,7 +42,7 @@ export class Giant {
   get fallen() { return this.c.fight.stagT > 0; }
   /** Where a weak place is right now. */
   spot(p) {
-    const C = this.C, c = this.c; if (p.t === C.time) return p.at; p.t = C.time; const H = C.tall(c), g = C.girth(c), s = Math.sin(c.yaw || 0), k = Math.cos(c.yaw || 0), y = C.foot(c), low = c.low ? c.pos.y - c.low * 0.75 - y : 0; /* what hangs over the ground is struck at its lowest skin */ p.r = clamp((c.size || 7) * 0.06, 0.5, 1.5);
+    const C = this.C, c = this.c; if (p.t === C.time) return p.at; p.t = C.time; const H = C.tall(c), g = C.girth(c), s = Math.sin(c.yaw || 0), k = Math.cos(c.yaw || 0), y = C.foot(c), low = c.low ? Math.max(0.8, c.pos.y - c.low * 0.75 - y - (c.fight.sunk || 0)) : 0; /* what hangs over the ground is struck at its lowest skin */ p.r = clamp((c.size || 7) * 0.06, 0.5, 1.5);
     if (p.kind === 'leg') { const F = C.feetOf(c), q = F[p.i % F.n]; return p.at.set(q.x, y + Math.max(0.6, H * 0.13, q.y), q.z); }
     if (p.kind === 'side') { const w = p.i ? -g : g; return p.at.set(c.pos.x + k * w, y + Math.max(low, Math.min(H * 0.35, 1.8 + H * 0.08)), c.pos.z - s * w); }
     if (p.kind === 'tail') { const h = C.hullOf(c)[0]; return p.at.set(c.pos.x + s * h.f, y + Math.max(low, Math.min(H * 0.25, 1.6 + H * 0.05)), c.pos.z + k * h.f); }
@@ -79,7 +79,7 @@ export class Giant {
   update(dt) {
     const C = this.C, c = this.c, T = c.fight, t = T.brain?.target, on = C.alive(c) && T.brain?.mode === 'fight' && !T.immune && c.team !== C.g.player.team; if (this.rideRest > 0) this.rideRest -= dt; this.underT = t && C.fitsUnder(t, c) && C.room(c, t) < 0 ? this.underT + dt : Math.max(0, this.underT - dt * 2); this.live = on || (this.live && T.stagT > 0);
     if ((this.markT = (this.markT || 0) - dt) <= 0) { this.markT = 0.25; this.choose(on); } for (const p of this.places) { if (p.down > 0) { p.down -= dt; continue; } if (on && p.show && !p.fx && C.g.fx?.weakspot) { this.spot(p); p.fx = C.g.fx.weakspot(c, { pos: () => this.spot(p), radius: p.r * 0.5, cls: this.foil() }); p.fx?.set?.(1 - p.hp); } else if ((!on || !p.show) && p.fx) { p.fx.stop?.(); p.fx = null; } }
-    this.sit = Math.max(0, this.sit - dt / 1.2); const want = T.stagT > 0.7 ? 1 : 0, k = (this.k = damp(this.k, want, want ? 7 : 3.4, dt)), b = c.body; if (b && (k > 0.002 || this.sit > 0 || this.bent)) { const e = smooth(0, 1, k), s = Math.sin(Math.min(1, this.sit * 1.6) * 1.57), H = c.height || 5; b.rotation.z = this.lean * e * (this.legs ? 0.42 : 0.55); b.position.y = -H * (e * (this.legs ? 0.16 : 0.05) + s * (this.legs ? 0.2 : 0)); this.bent = k > 0.002 || this.sit > 0; if (!this.bent) { b.rotation.z = 0; b.position.y = 0; } }
+    this.sit = Math.max(0, this.sit - dt / 1.2); const want = T.stagT > 0.7 ? 1 : 0, k = (this.k = damp(this.k, want, want ? 7 : 3.4, dt)), b = c.body; if (b && (k > 0.002 || this.sit > 0 || this.bent)) { const e = smooth(0, 1, k), drop = c.low && c.medium !== 'water' ? Math.max(0, (c.float || 0) - C.girth(c) * 0.7) : 0; /* who swims in the air comes down with its belly on the ground */ T.sunk = drop * e; const s = Math.sin(Math.min(1, this.sit * 1.6) * 1.57), H = c.height || 5; b.rotation.z = this.lean * e * (this.legs ? 0.42 : 0.55); b.position.y = drop ? -drop * e : -H * (e * (this.legs ? 0.16 : 0.05) + s * (this.legs ? 0.2 : 0)); this.bent = k > 0.002 || this.sit > 0; if (!this.bent) { b.rotation.z = 0; b.position.y = 0; T.sunk = 0; } }
     if (on && this.told < 3 && c.fight.brain.target === C.me) this.hint(dt);
   }
   /** Only the marks that help you right now: the nearest place you can reach, and one more; everything when it lies on the ground. */
@@ -91,7 +91,7 @@ export class Giant {
   hint(dt) {
     const C = this.C, S = (C.giantTips ||= { n: 0, wait: 2 }), me = C.me, W = [this.legs ? 'Strike the shining leg. Stand between its legs when it swings its tail!' : 'Strike the shining places on its sides!', 'Jump and strike beside a giant to leap on its back.', 'Break the weak places and it topples.']; if (S.n >= W.length || this.told >= W.length) { this.told = 3; return; } if ((S.wait -= dt) > 0 || C.room(me, this.c) > 9) return; S.wait = 9; if (S.n === 1 && !canRide(C, me, this.c, true)) S.n++; C.g.ui?.toast?.(W[S.n++], { kind: 'hint', icon: C.clsOf(this.c) });
   }
-  dispose() { for (const p of this.places) { p.fx?.stop?.(); p.fx = null; } const b = this.c.body; if (b && this.bent) { b.rotation.z = 0; b.position.y = 0; this.bent = false; } this.live = false; if (this.rider) this.C.leapOff(this.rider, 'off'); }
+  dispose() { for (const p of this.places) { p.fx?.stop?.(); p.fx = null; } const b = this.c.body; if (b && this.bent) { b.rotation.z = 0; b.position.y = 0; this.bent = false; if (this.c.fight) this.c.fight.sunk = 0; } this.live = false; if (this.rider) this.C.leapOff(this.rider, 'off'); }
 }
 
 /** The highest place of the back between shoulders and hips. */

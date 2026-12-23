@@ -36,7 +36,7 @@ export class RemotePad extends Pad {
 
 export class Hands {
   constructor(C, pad, kind = 'human') { this.C = C; this.pad = pad; this.kind = kind; this.a = null; this.name = ''; this.t = 0; this.holdT = 0; }
-  attach(a) { if (this.a === a) return; const o = this.a?.fight; if (o && o.hands === this) { o.hands = null; o.guard = false; this.drop(o); } this.a = a; this.clear(); if (a) a.fight.hands = this; }
+  attach(a) { if (this.a === a) return; const o = this.a?.fight; if (o && o.hands === this) { o.hands = null; o.guard = false; this.drop(o); } this.a = a; this.clear(); if (a) { a.fight.hands = this; if (a.goal) a.stop?.(); } } // a body that somebody steers forgets where it was walking by itself
   clear() { this.name = ''; this.t = 0; this.holdT = 0; const T = this.a?.fight; if (T) { T.guard = false; this.drop(T); } }
   drop(T) { T.charging = 0; T.chargeStop?.(); T.chargeStop = null; }
 
@@ -46,6 +46,9 @@ export class Hands {
     if (A && A.key) A.holding = !!P.hold['ability' + A.key];
     if (T.held) { if (P.tap.length) { T.held.t -= 0.13; if (P.local) C.shake(0.08, 0.1); } return; }
     if (this.name.startsWith('swap')) { const i = +this.name[4] - 1; if (C.swapKey(a, i, this)) { this.name = ''; return; } }
+    const free = human ? C.bodyFree(a) : 2; if (free < 2) { // swimming, climbing, gliding: no wrong motions. Rings can still be called, companions still listen, and under the glider single blades still fly
+      T.guard = false; this.drop(T); this.holdT = 0; if (A && (!free || A.step?.anim !== 'reach')) C.endAction(A); if (this.name === 'dodge' || this.name === 'transform' || (this.name === 'attack' && !free)) this.name = ''; const k = this.name.startsWith('ability') ? +this.name[7] : 0; if (k && C.order(k - 1)) this.name = ''; if (this.name === 'attack' && !C.stunned(a) && this.strike(a, T)) this.name = ''; return;
+    }
     if (this.name === 'dodge' && !C.stunned(a)) { if (!(A && A.phase === 'on' && A.K === kindOf({ kind: 'dash' }))) { this.name = ''; if (P.moving) V.set(P.x, 0, P.z); else if (P.target) V.set(a.pos.x - P.target.pos.x, 0, a.pos.z - P.target.pos.z); else V.set(-Math.sin(a.yaw), 0, -Math.cos(a.yaw)); C.dodge(a, V.normalize()); } return; }
     if (C.stunned(a)) { T.guard = false; this.drop(T); this.holdT = 0; return; }
     // guard: at once from standing, from a combo and from the end of any move

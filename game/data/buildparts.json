@@ -1,5 +1,5 @@
 {
-"cats":[{"id":"house","name":"House","icon":"home"},{"id":"roof","name":"Roof","icon":"roof"},{"id":"living","name":"Living","icon":"chair"},{"id":"work","name":"Work","icon":"hammer"},{"id":"garden","name":"Garden","icon":"field"},{"id":"edges","name":"Paths and fences","icon":"fence"},{"id":"guard","name":"Protection","icon":"shield"},{"id":"rings","name":"For your rings","icon":"nest"}],
+"cats":[{"id":"house","name":"House","icon":"home"},{"id":"roof","name":"Roof","icon":"roof"},{"id":"living","name":"Living","icon":"chair"},{"id":"work","name":"Work","icon":"hammer"},{"id":"garden","name":"Garden","icon":"field"},{"id":"edges","name":"Paths","icon":"fence"},{"id":"guard","name":"Protection","icon":"shield"},{"id":"rings","name":"Rings","icon":"nest"}],
 "materials":{"wood":"Wood","stone":"Stone","fibre":"Reed Fibre","clay":"Clay","crystal":"Cave Crystal","ore":"Copper Ore"},
 "crops":{
 "wild_carrots":{"name":"Carrots","hours":4,"yield":3},

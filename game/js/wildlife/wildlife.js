@@ -19,7 +19,7 @@ import * as THREE from 'three';
 import { clamp, lerp } from '../util.js';
 import { Shapes } from './shapes.js';
 import { Herd } from './herd.js';
-import { Animal } from './animal.js';
+import { Animal, shown } from './animal.js';
 import { Group } from './minds.js';
 import { Habitat } from './habitat.js';
 import { Homes } from './homes.js';
@@ -88,7 +88,7 @@ export class Wildlife {
   puff(pos) { if (this.g.camera.position.distanceToSquared(pos) < 1600) this.g.fx?.simple?.('dust', pos, { size: 0.5 }); }
   // ---------- pictures and models
   icon(id) { return this.icons ? this.icons.get(id) : null; }
-  model(id, o = {}) { const K = this.byId[id], shape = K?.shape || (LEN[id] ? id : null); if (!shape) return null; const G = new THREE.Group(), len = LEN[shape][0], s = o.cm ? o.cm / 100 / len : o.scale || 1, q = { G, shape, lod: o.lod ?? 0, row: -1, P: null, mv: null, mesh: null, s }; G.name = 'animal ' + id; G.userData.flop = o.flop ?? 0; G.userData.free = () => { this.models.delete(q); if (q.row >= 0) this.herd.drop(q.row); this.herd.freeSingle(q.mesh); G.removeFromParent(); }; this.models.add(q); this.fillModel(q, 0); return G; }
+  model(id, o = {}) { const K = this.byId[id], shape = K?.shape || (LEN[id] ? id : null); if (!shape) return null; const G = new THREE.Group(), len = LEN[shape][0], s = o.cm ? (o.cm / 100 / len) * shown(o.cm / 100, !!K?.water) : o.scale || 1, q = { G, shape, lod: o.lod ?? 0, row: -1, P: null, mv: null, mesh: null, s }; G.name = 'animal ' + id; G.userData.flop = o.flop ?? 0; G.userData.free = () => { this.models.delete(q); if (q.row >= 0) this.herd.drop(q.row); this.herd.freeSingle(q.mesh); G.removeFromParent(); }; this.models.add(q); this.fillModel(q, 0); return G; }
   fillModel(q, dt) { if (!q.mesh) { const L = this.shapes.get(q.shape, q.lod), I = this.shapes.info(q.shape); if (!L || !I) return; q.row = this.herd.row(); if (q.row < 0) return; q.P = newPose(I); q.I = I; q.mv = { speed: 0, phase: 0, graze: 0, alert: 0, sit: 0, sleep: 0, air: 0, swim: 0, dead: 0, look: [0, 0], turn: 0, climb: 0, lean: 0, t: 0, seed: 0.4, scale: 1, flap: 0, glide: 0, spread: 0, call: 0, chew: 0, rise: 0, paw: 0, brake: 0, bite: 0, flop: 0 }; q.mesh = this.herd.single(L, q.row); q.L = L; q.mesh.scale.setScalar(q.s); q.G.add(q.mesh); } this.shapes.entry(q.shape).used = this.g.time; if (q.L.lod !== q.lod) { const L = this.shapes.get(q.shape, q.lod); if (L && L.lod === q.lod) { this.herd.freeSingle(q.mesh); q.mesh = this.herd.single(L, q.row); q.L = L; q.mesh.scale.setScalar(q.s); q.G.add(q.mesh); } } const f = q.G.userData.flop, m = q.mv; m.t += dt; m.flop = f; m.phase += dt * (0.5 + f * 3.2) * (1 + 0.6 * Math.sin(m.t * 2.3)); pose(m, q.P, q.I, dt); this.herd.write(q.row, q.P.skin); }
   // ---------- every frame
   update(dt) {

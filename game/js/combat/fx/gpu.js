@@ -42,7 +42,7 @@ export const quad = () => QUAD;
 export function material(vs, fs, o = {}) {
   return new THREE.ShaderMaterial({
     uniforms: o.uniforms ? { ...U, ...o.uniforms } : U, vertexShader: VERT + vs, fragmentShader: FRAG + fs, side: o.side ?? THREE.DoubleSide, defines: o.defines || {},
-    ...(o.opaque ? {} : { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, premultipliedAlpha: true }),
+    ...(o.opaque ? {} : { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, premultipliedAlpha: true }),
     depthTest: o.depthTest ?? true, polygonOffset: !!o.offset, polygonOffsetFactor: o.offset || 0, polygonOffsetUnits: o.offset || 0,
   });
 }

@@ -2,10 +2,12 @@
 //   waterInfo(x,z[,y]) -> {level, depth, kind:'sea|lake|river|hot|swamp|cloud'} or null    lavaAt(x,z) -> height of lava or -Infinity
 //   buildable(x,z,r) -> {ok, why}    flatten(id,{x,z,r,y}) / unflatten(id)    land (baked maps)    inCave(x,y,z)    ceilingAt(x,y,z)
 //   addSolid({x,z,r, floorAt(x,top,z), push(pos,r,h), inside(x,y,z)}) -> remove    a whole village answers for itself
+//   surfaceAt(x,y,z) -> {y, normal, kind, built} the exact floor under a point, houses and bridges included (one shared object: copy what you keep)
+//   floorKind(x,z[,y]) -> 'grass|sand|snow|rock|mud|wood|stone|ash|ice|shallow'    caveAt(x,y,z) -> bool    updraft(x,y,z) or updraft(vector) -> upward speed of the air in m/s
 //   heightAt, waterAt and regionAt describe the open land. Where a cave or a floating island lies over or under it, waterAt and regionAt take a height
 //   as third number; without it they use the player's height when the player is close.
 import * as THREE from 'three';
-import { clamp, lerp, damp, smooth, nextFrame } from '../util.js';
+import { clamp, lerp, damp, smooth, noise, nextFrame } from '../util.js';
 import * as Y from './layout.js';
 import { LOOK, WEATHER } from './regions.js';
 import { G, SHARED, installLight } from './gfx.js';
@@ -21,6 +23,8 @@ import { Hollow } from './hollow.js';
 const W = Y.WORLD, CELL = 24, v0 = new THREE.Vector3(), v1 = new THREE.Vector3(), cv = [0, 0], cv2 = [0, 0], KIND = { water: 'lake', hot: 'hot', salt: 'lake', cloud: 'cloud' };
 const airOf = (o) => ({ fog: o.fog, low: o.low, cover: o.cover, sat: o.sat, tint: new THREE.Color(o.tint), sun: new THREE.Color(o.sun), amb: new THREE.Color(o.amb), gain: new THREE.Color(o.gain).convertLinearToSRGB() });
 const AIR = Object.fromEntries(Object.entries(LOOK).map(([k, l]) => [k, airOf(l.air)])), CAVEAIR = airOf({ fog: 5, low: 2.2, tint: '#8f86c0', sun: '#ffffff', amb: '#e6e2ff', cover: 0.4, sat: 1.1, gain: '#faf8ff' });
+const LAYER = ['grass', 'grass', 'leaves', 'dirt', 'gravel', 'rock', 'rock', 'sand', 'snow', 'ash', 'dirt', 'stone', 'ash', 'grass', 'stone', 'mud'], WOODEN = { coral: 1, mirefen: 1, stormbreak: 1, elderwood: 1 };
+const PLAIN = { grass: 'grass', leaves: 'grass', dirt: 'sand', gravel: 'rock', rock: 'rock', sand: 'sand', snow: 'snow', ash: 'ash', stone: 'stone', mud: 'mud', wood: 'wood', ice: 'ice', water: 'shallow' };
 const RATE = 24 / (24 * 60); // game hours per second: one day lasts 24 minutes
 
 export class World {
@@ -78,6 +82,31 @@ export class World {
   /** The entry of data/world.json, with `id`. */
   regionAt(x, z, y) { return this.names[this.regionId(x, z, y)]; }
   biomeAt(x, z) { const L = this.land, n = this.normalAt(x, z, v0), id = this.regionId(x, z); return { region: id, height: L.height(x, z), slope: 1 - n.y, forest: L.ctrl(L.c1, 0, x, z), snow: L.ctrl(L.c1, 1, x, z), wet: L.ctrl(L.c1, 2, x, z), bare: L.ctrl(L.c1, 3, x, z), patch: L.ctrl(L.c2, 0, x, z), heat: L.ctrl(L.c2, 1, x, z), flower: L.ctrl(L.c2, 2, x, z), road: L.roadAt(x, z), water: this.probe(x, z).kind }; }
+  /** What the open land is made of here, by the same rules the picture is painted with. */
+  soil(x, z) {
+    const L = this.land, h = L.height(x, z), id = L.regionId(x, z), K = LOOK[id], n = this.normalAt(x, z, v0), st = 1 - n.y, w = this.probe(x, z, h); if (w.level > h + 0.06) return 'water'; for (const l of Y.LAKES) if (l.kind === 'ice' && lakeR(l, x, z) < 1) return 'ice';
+    const road = L.roadAt(x, z) < 0.2; if (!road && st > K.steep + 0.02) return 'rock'; if (L.ctrl(L.c1, 1, x, z) * smooth(0.66, 0.36, st) * (road ? 0.4 : 1) > 0.45 || (this.white > 0.6 && !road && st < 0.2)) return 'snow'; if (road) return LAYER[K.path[1]]; if (L.ctrl(L.c2, 1, x, z) > 0.45) return 'ash';
+    if (h < 2.8 && id !== 'mirefen') return 'sand'; if (L.ctrl(L.c1, 2, x, z) > 0.7) return 'mud'; return LAYER[L.ctrl(L.c2, 0, x, z) > 0.55 ? K.b[1] : K.a[1]];
+  }
+  /** Exact floor at or below a step above y, with its slope and what it is made of. The same object is returned every time. */
+  surfaceAt(x, y, z) {
+    const o = (this.surf ||= { y: 0, normal: new THREE.Vector3(0, 1, 0), kind: 'grass', built: false, toString() { return this.kind; } }); if (z === undefined) { z = y; y = this.near(x, z) ?? this.land.height(x, z); }
+    const g = (o.y = this.groundAt(x, y, z)), e = 0.35, land = this.land.height(x, z), cave = this.land.hollow(x, z, cv2), f0 = cave && land > cv2[1] ? cv2[0] : cave ? Math.min(land, cv2[0]) : land; o.built = g > Math.max(land, f0) + 0.04 || (cave && g > f0 + 0.04 && g < land - 1);
+    if (!o.built && !cave) this.normalAt(x, z, o.normal); else { const d = (a, b) => { const q = this.groundAt(a, g, b) - g; return Math.abs(q) > 0.6 ? 0 : q; }; o.normal.set(d(x - e, z) - d(x + e, z), 2 * e, d(x, z - e) - d(x, z + e)).normalize(); }
+    if (o.built) { o.kind = ''; for (const s of this.solids) if (!o.kind && s.kindAt && Math.hypot(x - s.x, z - s.z) < s.r) o.kind = s.kindAt(x, g, z) || ''; if (!o.kind) { const L = this.platforms.get(Math.floor(x / CELL) * 8192 + Math.floor(z / CELL)); if (L) for (const p of L) if (p.kind && this.onPlatform(p, x, z) === g) o.kind = p.kind; } if (!o.kind) { const I = this.onIsle(x, g, z); o.kind = I && g > 170 ? 'grass' : WOODEN[this.regionId(x, z, g)] ? 'wood' : 'stone'; } }
+    else o.kind = cave && land > cv2[1] ? 'stone' : this.soil(x, z); return o;
+  }
+  floorKind(x, z, y) { return PLAIN[this.surfaceAt(x, y ?? this.near(x, z) ?? this.land.height(x, z), z).kind] || 'grass'; }
+  caveAt(x, y, z) { return this.inCave(x, y, z); }
+  /** How fast the air carries you up: hot air over lava, springs and sunny sand, wind that climbs cliffs and dunes, and the pull under the floating islands. */
+  updraft(x, y, z) {
+    if (typeof x === 'object') { z = x.z; y = x.y; x = x.x; } const L = this.land, h = L.height(x, z); if (this.inCave(x, y, z)) return 0; const up = y - Math.max(h, 0); let v = 0;
+    for (const l of Y.LAKES) { if (l.kind !== 'lava' && l.kind !== 'hot') continue; const d = Math.hypot((x - l.x) / l.rx, (z - l.z) / l.rz); if (d > 1.15) continue; const a = y - l.level; if (a > -2) v = Math.max(v, (l.kind === 'lava' ? 11 * smooth(420, 160, a) : 5 * smooth(130, 40, a)) * smooth(1.15, 0.85, d)); }
+    const S = L.water.get(Math.floor(x / 32) * 4096 + Math.floor(z / 32)); if (S && S.some((q) => q[0].kind === 'lava')) v = Math.max(v, 7 * smooth(150, 50, up));
+    if (up < 160) { const e = 16, gx = (L.height(x + e, z) - L.height(x - e, z)) / (2 * e), gz = (L.height(x, z + e) - L.height(x, z - e)) / (2 * e), g = Math.hypot(gx, gz); if (g > 0.18) { const face = (gx * G.uWind.value.x + gz * G.uWind.value.y) / g; v = Math.max(v, Math.min(7, g * 6.5) * lerp(0.55, 1.15, clamp(face * 0.5 + 0.5)) * smooth(160, 45, up)); } }
+    if (this.hour > 8 && this.hour < 18.5 && up > 3 && up < 320 && this.wx.dark < 0.3) { const id = L.regionId(x, z), k = { sunscar: 5.5, goldgrass: 4.2, cinderhorn: 4.5, halo: 3.5, empire: 3 }[id]; if (k) v = Math.max(v, k * smooth(0.18, 0.42, noise(x / 210 + 7, z / 210)) * smooth(320, 200, up) * smooth(3, 14, up)); }
+    if (y > 120) for (const I of Y.ISLES) { const d = Math.hypot(x - I.x, z - I.z) - I.r; if (d < 45 && d > -I.r && y < I.y + 10 && y > I.y - 190) v = Math.max(v, 7.5 * smooth(45, 12, d) * smooth(I.y + 10, I.y - 4, y)); } return v;
+  }
   // ---- Solid things ----
   addCollider(c) { const R = c.r, ks = []; for (let i = Math.floor((c.x - R) / CELL); i <= Math.floor((c.x + R) / CELL); i++) for (let j = Math.floor((c.z - R) / CELL); j <= Math.floor((c.z + R) / CELL); j++) { const k = i * 8192 + j; let s = this.cells.get(k); if (!s) this.cells.set(k, (s = new Set())); s.add(c); ks.push(k); } return () => { for (const k of ks) { const s = this.cells.get(k); if (s) { s.delete(c); if (!s.size) this.cells.delete(k); } } }; }
   addPlatform(p) { p.c = Math.cos(p.yaw || 0); p.s = Math.sin(p.yaw || 0); const R = p.r || Math.hypot(p.w, p.d) / 2, ks = []; for (let i = Math.floor((p.x - R) / CELL); i <= Math.floor((p.x + R) / CELL); i++) for (let j = Math.floor((p.z - R) / CELL); j <= Math.floor((p.z + R) / CELL); j++) { const k = i * 8192 + j; if (!this.platforms.has(k)) this.platforms.set(k, new Set()); this.platforms.get(k).add(p); ks.push(k); } return () => { for (const k of ks) this.platforms.get(k)?.delete(p); }; }

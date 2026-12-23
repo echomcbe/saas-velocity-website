@@ -36,6 +36,7 @@ import { BossFight, BOSS_SCRIPTS } from './boss.js';
 
 const V = new THREE.Vector3(), W = new THREE.Vector3(), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const face = (a, y) => { a.yaw = y; if (a.heading !== undefined) { a.heading = y; a.yawRate = 0; } }; // creatures steer by heading, so both must agree
+const BODY = { glide: 1, swim: 0, climb: 0, path: 0 }, GLIDE = HUMAN.slice(0, 2).map((s) => ({ ...s, anim: 'reach', w: 0.16, r: 0.3 })); // `reach` moves one arm only
 const HOLD_KIND = { claws: 'bite', hooves: 'charge', mass: 'slam', wings: 'dash', tide: 'dash', arms: 'slash', drift: 'bolt' };
 
 /** Fighting state, kept on every actor as actor.fight */
@@ -90,6 +91,8 @@ export class Combat {
   chest(a, out) { if (a.bonePos) { try { a.bonePos('chest', out); if (Number.isFinite(out.x) && Math.abs(out.x - a.pos.x) < 12) return out; } catch (e) { /* no skeleton yet */ } } return out.set(a.pos.x, a.pos.y + (a.height || 1.6) * 0.55, a.pos.z); }
   mouth(a, out) { if (a.bonePos) { try { a.bonePos(a === this.g.player ? 'handR' : 'head', out); const d = out.distanceTo(a.pos); if (Number.isFinite(d) && d < 14 && d > 0.1) return out; } catch (e) { /* no skeleton yet */ } } return out.set(a.pos.x + Math.sin(a.yaw) * (a.radius || 0.5), a.pos.y + (a.height || 1.6) * 0.75, a.pos.z + Math.cos(a.yaw) * (a.radius || 0.5)); }
   busy(a) { const T = a.fight; return !!T && (!!T.act || T.dodgeT < T.dodgeLen || this.stunned(a)); }
+  /** What the body of a person is free to do: 2 everything, 1 gliding (one hand holds the ring: single blades only), 0 swimming, climbing or vaulting (nothing). Creatures always 2. */
+  bodyFree(a) { return a.fight?.role === 'human' ? BODY[a.state] ?? 2 : 2; }
   stunned(a) { const T = a.fight; return !!T && (T.gone || T.stagT > 0 || T.flinchT > 0 || !!T.held || !!a.status?.freeze || !!a.status?.lift); }
   alive(a) { return !!a && a.alive !== false && a.hp > 0; }
   /** Metres above the floor; 0 in water, where nothing falls. */
@@ -164,7 +167,7 @@ export class Combat {
 
   /** Short quick step. The first 0.3 s cannot be hit; being missed in the first 0.26 s is a perfect dodge. */
   dodge(a, dir, o = {}) {
-    const T = this.state(a); if (T.dodgeCool > 0 || T.held || T.stagT > 0) return false; const person = !!T.hands; if (person) { const pool = a.stamina !== undefined ? a : T; const cost = 20 * (1 - T.m.dodgeCheap); if (pool.stamina < cost * 0.6) { this.sound('denied', a); return false; } pool.stamina -= cost; }
+    const T = this.state(a); if (T.dodgeCool > 0 || T.held || T.stagT > 0 || this.bodyFree(a) < 2) return false; const person = !!T.hands; if (person) { const pool = a.stamina !== undefined ? a : T; const cost = 20 * (1 - T.m.dodgeCheap); if (pool.stamina < cost * 0.6) { this.sound('denied', a); return false; } pool.stamina -= cost; }
     if (T.act) this.endAction(T.act); T.flinchT = 0; T.guard = false; T.hands?.drop(T); T.dodgeT = 0; T.dodgeLen = o.time || (person ? 0.36 : 0.42); T.dodgeCool = person ? 0.46 : 2.2; T.dodgeSpeed = (o.len || (person ? 4.6 + (a.radius || 0.5) * 0.8 : 4.6)) * (1 + T.m.dodgeFar) / T.dodgeLen / 0.78; T.iT = o.safe ?? (person ? 0.31 : 0.24); T.wasPerfect = false; T.passed.clear(); T.dodgeDir.copy(dir).setY(0).normalize(); if (T.dodgeDir.lengthSq() < 0.5) T.dodgeDir.set(0, 0, 1);
     if (o.move === false) T.dodgeLen = 0; this.play(a, 'dodge', { dir: T.dodgeDir }); this.sound('dodge', a); if (a.root && T.dodgeLen) this.trail(a, this.clsOf(a), 0.5 + (a.radius || 0.4) * 0.5, 0.35); this.g.bus.emit('dodge', { actor: a, perfect: false }); if (T.m.dashTrap && T.trapT <= this.time) { T.trapT = this.time + T.m.dashTrap.rest; const X = { actor: a, f: T, cls: this.clsOf(a), wild: !!T.r.wild, k: 1, dir: T.dodgeDir, spot: a.pos.clone(), move: { name: 'Left behind', range: 3 }, hits: new Set() }; this.trap(X, { n: 1, r: 1.6, life: 7, power: T.m.dashTrap.power }); } return true;
   }
@@ -174,12 +177,12 @@ export class Combat {
 
   /** One step of the basic combo. Works for people in both forms and for every creature. */
   basic(a, o = {}) {
-    const T = this.state(a); if (this.stunned(a) || T.act || !this.alive(a)) return null; const human = T.role === 'human', L = human ? HUMAN : T.combo3 || comboFor(a), i = T.combo % L.length, s = L[i], target = o.target || (T.hands ? this.pickTarget(a, human ? 32 : 9 + (a.radius || 0.5), 1.3) : null), fresh = T.dodgeT < T.dodgeLen + 0.3 && !human; T.combo = (T.combo + 1) % L.length; T.comboT = 0.95;
+    const T = this.state(a), free = this.bodyFree(a); if (this.stunned(a) || T.act || !this.alive(a) || !free) return null; const human = T.role === 'human', L = human ? (free < 2 ? GLIDE : HUMAN) : T.combo3 || comboFor(a), i = T.combo % L.length, s = L[i], target = o.target || (T.hands ? this.pickTarget(a, human ? 32 : 9 + (a.radius || 0.5), 1.3) : null), fresh = T.dodgeT < T.dodgeLen + 0.3 && !human; T.combo = (T.combo + 1) % L.length; T.comboT = 0.95;
     const A = this.begin(a, { move: { id: 'basic', name: s.name || 'Strike', kind: human ? 'bolt' : s.anim === 'bite' ? 'bite' : 'slash', power: s.p, cost: 0, cool: 0, range: human ? 20 : 3, stage: 1 }, K: human ? BLADE : CLAW, target, basic: true, step: s, last: i === L.length - 1, w: s.w * (fresh ? 0.6 : 1), act: s.a, rec: s.r, rate: o.rate || 1 });
     if (T.hands && T.pace > 6.5 && i === 0) { A.k *= 1.2; A.far = 1.6; } // a running start carries you in
     if (fresh) { A.k *= 1.15; if (T.trick?.id === 'step') { A.twice = true; A.far = 1.8; this.tricked(a); } T.dodgeLen = Math.min(T.dodgeLen, T.dodgeT); } if (T.onBeat) { A.k *= [1, 1.15, 1.3, 1.5][T.streak || 0]; T.onBeat = false; } return A;
   }
-  greatRing(a, k, sharp) { const T = a.fight, A = this.begin(a, { move: GREAT_RING, K: GREAT, target: this.pickTarget(a, 45, 1.2), w: 0.06, act: 0.06, rec: 0.34, charge: k }); this.sharp(A, sharp); this.sound('great_ring', a); T.combo = 0; return A; }
+  greatRing(a, k, sharp) { if (this.bodyFree(a) < 2) return null; const T = a.fight, A = this.begin(a, { move: GREAT_RING, K: GREAT, target: this.pickTarget(a, 45, 1.2), w: 0.06, act: 0.06, rec: 0.34, charge: k }); this.sharp(A, sharp); this.sound('great_ring', a); T.combo = 0; return A; }
   /** The strike a creature gives after its attack key was held: see HELD in tricks.js. k = charge 0..1. */
   held(a, K, k, sharp) { const T = a.fight, base = clamp((this.data(a)?.moves?.[0]?.power ?? 14) / 14, 0.8, 1.4), A = this.begin(a, { move: { id: 'held', name: K.name, kind: HOLD_KIND[T.style] || 'slam', power: K.power * base, cost: 0, cool: 0, range: K.reachy, stage: 1 }, K, target: this.pickTarget(a, K.reachy + 3, 1.1), w: K.wind, act: K.act, rec: K.rec, charge: k }); A.k *= 0.45 + 0.55 * k; this.sharp(A, sharp); this.sound('swing_heavy', a); T.combo = 0; return A; }
   /** Let go in the right moment: a little stronger, and it says so. */
@@ -215,7 +218,8 @@ export class Combat {
   }
   begin(a, o) {
     const T = a.fight, r = T.r, H = T.hands, P = H?.pad, A = { actor: a, f: T, role: T.role, cls: this.clsOf(a), wild: !!r.wild, boss: !!r.vast, radius: a.radius || 0.5, phase: 'wind', t: 0, at: 0, rt: 0, k: 1, rate: 1, charge: 0, far: 1, hits: new Set(), locked: false, ...o }; A.dir = new THREE.Vector3(Math.sin(a.yaw), 0, Math.cos(a.yaw)); T.act = A; T.guard = false; if (o.dir) { A.dir.copy(o.dir).setY(0).normalize(); A.fixed = true; } const W2 = T.m.power; if (W2) A.k *= 1 + (W2.all || 0) + (W2[o.basic ? 'basic' : o.finisher ? 'finisher' : o.move.id === 'held' ? 'held' : o.move.kind] || 0) + (!o.basic && W2[o.K.role] || 0);
-    if (H) { if (A.move.kind === 'dash' && P.moving && (!(A.move.power > 0) || !A.target)) { A.dir.set(P.x, 0, P.z).normalize(); A.fixed = true; face(a, Math.atan2(P.x, P.z)); } else if (A.target) this.faceTarget(A); else { face(a, P.moving && T.role !== 'human' && A.basic ? Math.atan2(P.x, P.z) : P.aim); A.dir.set(Math.sin(a.yaw), 0, Math.cos(a.yaw)); } } else a.stop?.();
+    const y0 = a.yaw, air = this.bodyFree(a) < 2; if (H) { if (A.move.kind === 'dash' && P.moving && (!(A.move.power > 0) || !A.target)) { A.dir.set(P.x, 0, P.z).normalize(); A.fixed = true; face(a, Math.atan2(P.x, P.z)); } else if (A.target) this.faceTarget(A); else { face(a, P.moving && T.role !== 'human' && A.basic ? Math.atan2(P.x, P.z) : P.aim); A.dir.set(Math.sin(a.yaw), 0, Math.cos(a.yaw)); } } else a.stop?.();
+    if (air) { face(a, y0); A.fixed = true; } // under the glider the blade is aimed, the body keeps flying where it flies
     A.lockAt = A.w * (A.wild ? Math.min(A.K.lock ?? 0.5, 0.36) : A.K.lock ?? 0.8); this.play(a, o.step?.anim || A.K.anim, { time: (A.w + A.act + A.rec) / A.rate, wind: A.w / A.rate, move: A.move, step: T.combo }); if (r.wild) this.sound('windup', a, 0.6); else if (A.basic) this.sound('swing', a, 0.7); A.K.begin?.(this, A); this.windLook(A); return A;
   }
   runAction(A, dt) {

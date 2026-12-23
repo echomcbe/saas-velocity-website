@@ -408,7 +408,10 @@ kbd{text-shadow:none}
 .f-kin{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.3rem;margin:.2rem 0 .3rem;color:var(--dim)}.f-kin>span{display:flex;align-items:center;gap:.5rem}.f-kin .medal{--s:2.9rem}.f-kin b{font-weight:600;color:var(--iv)}.f-kin .i{color:var(--good)}.f-kin .miss .medal{filter:grayscale(.7) brightness(.7)}.f-kin .miss b{color:var(--dim)}.ch-t .tale{color:var(--dim);font-style:italic}
 
 /* ---------- a fight keeps the middle and the upper middle free ---------- */
-#ui[data-fight] .compass,#ui[data-fight] .goal,#ui[data-fight] .place{opacity:0;transition:opacity .35s}#ui[data-fight]:not([data-boss]) .omen{top:1.2rem}
+#ui[data-fight] .compass,#ui[data-fight] .goal,#ui[data-fight] .place{opacity:0;transition:opacity .35s}
 #ui[data-narrow] .vitals{left:1.2rem;bottom:1.35rem}#ui[data-narrow] .vitals .medal{--s:5rem}#ui[data-narrow] .gauges{width:11.4rem}#ui[data-narrow] .kit{gap:.5rem}#ui[data-narrow] .chain{right:1.2rem}
 #ui[data-tight] .vitals{top:1rem;bottom:auto}#ui[data-tight] .tell{top:9rem}#ui[data-tight] .kit{left:43%}#ui[data-tight][data-boss] .vitals{top:auto;bottom:8.6rem}
 #ui[data-boss] .tell{top:10.4rem}.b-title{color:#f4e9d3}.chain .slot.none .medal{filter:saturate(0) brightness(.5)}.kit .move.shut:not(.fin){display:none}
+#ui[data-intro] .hud,#ui[data-intro] .heads,#ui[data-intro] .omen,#ui[data-intro] .threat,#ui[data-intro] .lock{opacity:0}.hud{transition:opacity .35s}
+#ui[data-fight] .teach{left:auto;right:2rem;top:1.6rem;transform:translate(0,-1rem);max-width:25rem;padding-right:1.4rem;background:linear-gradient(90deg,rgba(20,14,28,.9),rgba(20,14,28,.82))}#ui[data-fight] .teach.on{transform:none}#ui[data-small][data-fight] .teach{right:1.1rem;top:1rem;max-width:20rem}
+#ui[data-fight] .nd:not(.low){opacity:0}.chain.fight .slot.active{transform:scale(1.1);margin:0 .3rem}

@@ -27,8 +27,17 @@ export async function paintGround(S, progress) {
     [1.3, () => { base(0.34, 0.5); add(5, 4, 6, 0.5, 0.34, 0.6); for (let i = 0; i < 800; i++) { const q = R(1.4, 5); pebble(r() * S, r() * S, q, q * R(0.6, 1), r() * 3, R(0.4, 0.62), R(0.4, 0.8)); } }],
     // 4 gravel
     [1.6, () => { base(0.1, 0.32); add(16, 5, 3, 0.1, 0.12); for (let i = 0; i < 2600; i++) { const q = 3 + 11 * r() ** 2.6; pebble(r() * S, r() * S, q, q * R(0.6, 1), r() * 3.14, R(0.2, 0.4) + q * 0.03, R(0.38, 0.86), 1.6); } }],
-    // 5 weathered rock: tilted broken faces, long cracks, fine grain
-    [2.0, () => { const c1 = cells(5, 11), c2 = cells(11, 12), w = warp(4, 6, 0.26), w2 = warp(9, 26, 0.10), n = noiseMap(6, 7, 7, 0.58), m = noiseMap(4, 27, 5, 0.55), o2 = {}; each((q, i, j) => { let [x, y] = w(q, i, j); c1(wrap(x), wrap(y), o); const p1 = 0.62 * (o.dx * o.c[3] + o.dy * o.c[4]) + 0.20 * (o.c[2] - 0.5), t1 = o.c[2], e1 = smooth(0, 0.05, o.e); [x, y] = w2(q, x, y); c2(wrap(x), wrap(y), o2); const p2 = 0.24 * (o2.dx * o2.c[3] + o2.dy * o2.c[4]) + 0.08 * (o2.c[2] - 0.5), rg = 1 - Math.abs(m[q] - 0.5) * 2, cr = smooth(0.965, 0.995, rg); H[q] = 0.52 + p1 * 0.9 + p2 * 0.8 + (n[q] - 0.5) * 0.62 - cr * 0.12 - (1 - e1) * 0.03; T[q] = 0.5 + (t1 - 0.5) * 0.10 + (o2.c[2] - 0.5) * 0.08 + (n[q] - 0.5) * 0.72 + p1 * 0.22 - cr * 0.16; }); }],
+    // 5 weathered rock: slanting ribs broken into ledges, open grain, no closed outlines
+    [2.0, () => {
+      const w = warp(3, 6, 0.30), w2 = warp(8, 26, 0.09), n = noiseMap(6, 7, 7, 0.60), big = noiseMap(3, 27, 5, 0.5), rib = noiseMap(7, 28, 5, 0.52), rib2 = noiseMap(17, 29, 4, 0.55), at = (a, x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, i0 = wrap(i), i1 = wrap(i + 1), j0 = wrap(j) * S, j1 = wrap(j + 1) * S; return (a[j0 + i0] * (1 - u) + a[j0 + i1] * u) * (1 - v) + (a[j1 + i0] * (1 - u) + a[j1 + i1] * u) * v; };
+      each((q, i, j) => {
+        let [x, y] = w(q, i, j); const s1 = at(rib, x + j, y * 2) , r1 = 1 - Math.abs(s1 - 0.5) * 3.4; // ribs lean to one side: x + y stays seamless
+        [x, y] = w2(q, x, y); const s2 = at(rib2, x + 2 * j, y * 3), r2 = 1 - Math.abs(s2 - 0.5) * 3.2;
+        const v = (y / S * 9 + (i / S) * 2 + big[q] * 5.0), f = v - Math.floor(v), step = f < 0.82 ? f / 0.82 : (1 - f) / 0.18, ledge = smooth(0.42, 0.62, big[q]); // ledges only here and there
+        const h = 0.40 + 0.30 * Math.max(0, r1) + 0.13 * Math.max(0, r2) + (big[q] - 0.5) * 0.55 + 0.15 * step * ledge + (n[q] - 0.5) * 0.50; H[q] = h;
+        T[q] = 0.45 + (h - 0.62) * 0.42 + (n[q] - 0.5) * 0.50 - smooth(0.2, 0, step) * ledge * 0.10 + (big[q] - 0.5) * 0.14;
+      });
+    }],
     // 6 layered rock, y is up
     [1.6, () => { const n = noiseMap(3, 8, 5), m = noiseMap(16, 9, 5, 0.6), c = cells(9, 13), rows = 13, q0 = rng(5), tone = [...Array(rows)].map(() => [q0(), q0(), q0()]); each((q, i, j) => { const y = j / S; let v = (y + 0.045 * Math.sin(y * 12.566 + 1) + 0.022 * Math.sin(y * 31.416 + 2)) * rows + (n[q] - 0.5) * 1.8; const b = Math.floor(v), f = v - b, t = tone[((b % rows) + rows) % rows]; c(wrap(i * 1), wrap(j + t[1] * S), o); const lip = smooth(0, 0.16 + t[2] * 0.2, f) * smooth(1.02, 0.86, f), e = smooth(0, 0.05, o.e); H[q] = (0.34 + t[0] * 0.5) * (0.5 + 0.5 * lip) * (0.86 + 0.14 * e) + (m[q] - 0.5) * 0.3; T[q] = 0.36 + t[1] * 0.3 + (m[q] - 0.5) * 0.4 - (1 - lip) * 0.2 - (1 - e) * 0.05; }); }],
     // 7 sand with ripples
@@ -36,13 +45,13 @@ export async function paintGround(S, progress) {
     // 8 snow
     [0.55, () => { base(0.5, 0.52); add(4, 12, 5, 0.6, 0.07, 0.5); const m = noiseMap(256, 13, 1); each((q) => { H[q] += (m[q] - 0.5) * 0.06; T[q] += (m[q] > 0.93 ? 0.4 : 0); }); }],
     // 9 cooled lava
-    [2.2, () => { const c = cells(5, 14), n = noiseMap(6, 14, 5, 0.55), w = warp(4, 15, 0.14); each((q, i, j) => { const [x, y] = w(q, i, j); c(wrap(x), wrap(y), o); const e = smooth(0, 0.16, o.e), rope = Math.sin((o.dx * o.c[3] + o.dy * o.c[4]) * 34 + n[q] * 7) * 0.5 + 0.5; H[q] = e * (0.5 + 0.12 * rope + 0.14 * o.c[2]) + (n[q] - 0.5) * 0.4; T[q] = 0.44 + (n[q] - 0.5) * 0.5 + 0.12 * rope * e - (1 - e) * 0.3; }); }],
+    [2.2, () => { const c = cells(5, 14), n = noiseMap(6, 14, 6, 0.58), fl = noiseMap(3, 31, 4, 0.5), w = warp(4, 15, 0.24); each((q, i, j) => { const [x, y] = w(q, i, j); c(wrap(x), wrap(y), o); const m = smooth(0.35, 0.62, fl[q]), e = smooth(0, 0.05 + 0.13 * m, o.e), v = j / S * 14 + i / S * 3 + fl[q] * 13, f = v - Math.floor(v), rope = Math.pow(Math.sin(f * 3.1416), 0.7) * (1 - m * 0.75); H[q] = 0.24 + e * (0.22 + 0.10 * (o.c[2] - 0.5)) + 0.17 * rope + (n[q] - 0.5) * 0.52; T[q] = 0.42 + (n[q] - 0.5) * 0.56 + 0.10 * (rope - 0.5) - (1 - e) * 0.20; }); }],
     // 10 dry cracked ground
     [1.3, () => { const c = cells(8, 16, 0.8), n = noiseMap(12, 16, 5), w = warp(8, 17, 0.03); each((q, i, j) => { const [x, y] = w(q, i, j); c(wrap(x), wrap(y), o); const e = smooth(0.015, 0.09, o.e), rim = smooth(0.3, 0.1, o.e); H[q] = e * (0.5 + 0.16 * rim) + (n[q] - 0.5) * 0.14; T[q] = 0.52 + (o.c[2] - 0.5) * 0.14 + (n[q] - 0.5) * 0.24 - (1 - e) * 0.32 + rim * e * 0.06; }); }],
     // 11 cobbles
     [1.8, () => { base(0.12, 0.3); add(16, 18, 4, 0.12, 0.2); const n = 14, q0 = rng(9); for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) { const s = S / n / k; pebble((a + (b % 2) * 0.5 + 0.5 + (q0() - 0.5) * 0.14) * S / n, (b + 0.5 + (q0() - 0.5) * 0.14) * S / n, s * (0.43 + q0() * 0.09), s * (0.4 + q0() * 0.08), (q0() - 0.5) * 0.4, 0.6 + q0() * 0.16, 0.42 + q0() * 0.32, 3.2); } add(64, 19, 3, 0.07, 0.14); }],
     // 12 ash and cinders
-    [1.2, () => { base(0.4, 0.46); add(5, 20, 6, 0.4, 0.26, 0.6); for (let i = 0; i < 900; i++) { const q = 1.5 + 6 * r() ** 3; pebble(r() * S, r() * S, q, q * R(0.6, 1), r() * 3, R(0.42, 0.6), R(0.24, 0.62), 1.3); } }],
+    [2.0, () => { base(0.4, 0.46); add(5, 20, 7, 0.9, 0.34, 0.62); for (let i = 0; i < 900; i++) { const q = 1.5 + 6 * r() ** 3; pebble(r() * S, r() * S, q, q * R(0.6, 1), r() * 3, R(0.42, 0.6), R(0.24, 0.62), 1.3); } }],
     // 13 moss and heather
     [1.6, () => { base(0.12, 0.3); add(6, 21, 4, 0.2, 0.2); for (let i = 0; i < 1500; i++) { const q = R(5, 15); pebble(r() * S, r() * S, q, q * R(0.7, 1), r() * 3, R(0.3, 0.6), R(0.36, 0.66)); } for (let i = 0; i < 3600; i++) blade(r() * S, r() * S, r() * 6.283, R(6, 14), R(0.9, 1.6), R(-1, 1), R(0.45, 0.85), R(0.42, 0.86)); }],
     // 14 big flat stones

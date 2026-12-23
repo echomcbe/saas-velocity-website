@@ -40,7 +40,7 @@ class Cast(Dress):
         if s.R_.get('skiphands'): return
         if glove is not None: s.hands(paint=leather(glove, wear=.4), glove=.0035, mat='cloth', tris=1000, bare=bare)
         else: s.hands(tris=1000, slim=.95 if s.b['limb'] < .95 else 1.04, bare=bare)
-    def hairdo(s, L, style=None, tris=2900, **k): st = style or L['hair']['style']; s.hair(st, 'hair_0', **(dict(tris=tris) if st != 'bald' else {}), **k)
+    def hairdo(s, look, style=None, tris=2900, **k): st = style or look['hair']['style']; s.hair(st, 'hair_0', **(dict(tris=tris) if st != 'bald' else {}), **k)
 def auto(s, L):
     """Someone without a recipe of their own: dressed from the look alone."""
     t = L['top']; r = np.random.default_rng(sum(map(ord, s.name))); col, tr, un = t['color'], t.get('trim', dark(t['color'])), t.get('under', '#e9dcc0'); ty = t['type']; rolled = L.get('sleeves') == 'short'; sl = .60 if rolled else .94; kid = s.kid; skirt = L['legs']['type'] == 'skirt'

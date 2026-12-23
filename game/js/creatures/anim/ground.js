@@ -21,10 +21,10 @@ export class Ground {
     for (const d of R.legs) { const e = d.b[d.b.length - 1]; d.paw = this.ext[e].map((x) => x.clone().add(R.p[e]).sub(d.F)); }
   }
   _dir(i, next) { const R = this.an.rig, o = V(); if (next !== undefined) return o.copy(R.p[next]).sub(R.p[i]); if (i === R.head) return o.copy(R.mouth).sub(R.p[i]); for (const e of this.ext[i]) o.add(e); return o; }
-  /** Height of the floor under a point of the body (model space), from one look ahead and one behind. */
+  /** Height of the floor under a point of the body (model space), from one look ahead and one behind. Measured from the body's own plane, so an owner that already tilts it is not doubled. */
   at(z) { return this.g0 + this.gk * z; }
   look() {
-    const an = this.an, R = an.rig, z1 = Math.max(0.1, R.hi.z * 0.8), z0 = Math.min(-0.1, R.lo.z * 0.8), y = (z) => { an.toWorld(a.set(0, 0, z)); return clamp((an.feet.ground(a.x, a.z, an.wp.y) - an.wp.y) / an.wScale, -0.4 * R.H, 0.4 * R.H); }, y1 = y(z1), y0 = y(z0); this.gk = (y1 - y0) / (z1 - z0); this.g0 = y1 - this.gk * z1;
+    const an = this.an, R = an.rig, z1 = Math.max(0.1, R.hi.z * 0.8), z0 = Math.min(-0.1, R.lo.z * 0.8), y = (z) => { an.toWorld(a.set(0, 0, z)); return clamp((an.ground ? an.feet.ground(a.x, a.z, an.wp.y) - a.y : 0) / an.wScale, -0.4 * R.H, 0.4 * R.H); }, y1 = y(z1), y0 = y(z0); this.gk = (y1 - y0) / (z1 - z0); this.g0 = y1 - this.gk * z1;
   }
   /** Lifts a carried foot (T: place of the sole, foot: its turn, body space) until its lowest claw is clear. k 0..1 */
   paw(T, foot, d, k) {

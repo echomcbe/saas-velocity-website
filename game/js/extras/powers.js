@@ -49,6 +49,7 @@ const CASTS = { break: ['slam', 'slam'], dig: ['slam', 'slam'], burn: ['wave', '
 export class Powers {
   constructor(g, x) { this.g = g; this.x = x; this.cool = new Map(); this.runs = []; this.lifts = []; this.jobs = {}; this.night = 0; this.off = []; this.springs = []; this.dug = {}; }
   async init() {
+    if (this.g.quality?.name !== 'low' && this.g.scene) { const l = (this.lamp = new THREE.PointLight(0xffd48a, 0, 30, 1.15)); l.castShadow = false; l.position.set(0, -500, 0); this.g.scene.add(l); } // one lamp for the small sun: it is always there, because a new light makes every material build itself again
     const g = this.g; try { this.jobs = (await loadJSON('data/jobs.json')).creatures || {}; } catch (e) { /* classes alone are enough */ }
     const w = g.world; if (w) { const old = w.updraft?.bind(w); w.updraft = (P) => Math.max(old?.(P) || 0, this.lift(P)); }
     this.off.push(g.bus.on('cast', (e) => this.struck(e)));
@@ -139,7 +140,10 @@ export class Powers {
     const mat = wisp(), m = cards(list, mat); g.scene.add(m); return { tick: (dt, t) => { mat.uniforms.t.value = t; mat.uniforms.k.value = Math.min(1, t * 2) * clamp((16 - t) / 2); }, stop: () => { m.removeFromParent(); m.geometry.dispose(); mat.dispose(); } };
   }
   do_nighteyes() { const g = this.g, U = g.world.post?.o?.uniforms || g.post?.o?.uniforms; g.fx?.flash?.('#5a55c8', .2, .4); this.eyes = 1; return { stop: () => { this.eyes = 0; } }; }
-  do_smallsun(p, body) { const g = this.g, l = new THREE.PointLight(0xffd48a, 0, 30, 1.15), s = new THREE.Sprite(sunMat()); s.scale.setScalar(1.5); s.add(l); g.scene.add(s); s.position.copy(g.player.pos); s.position.y += 2.4; this.sun = s; return { tick: (dt, t) => { const c = g.player.mode === 'creature' && g.player.body ? g.player.body : g.player, h = (c.height || 1.7) + 1.1; s.position.x = damp(s.position.x, c.pos.x + Math.sin(t * .8) * .9, 5, dt); s.position.z = damp(s.position.z, c.pos.z + Math.cos(t * .8) * .9, 5, dt); s.position.y = damp(s.position.y, c.pos.y + h + Math.sin(t * 1.7) * .15, 6, dt); l.intensity = Math.min(1, t * 2) * (9 + 13 * this.x.kit.night) * clamp((75 - t) / 3); s.scale.setScalar(1.1 + .1 * Math.sin(t * 3)); }, stop: () => { this.sun = null; s.removeFromParent(); s.material.dispose(); l.dispose(); } }; }
+  do_smallsun(p, body) {
+    const g = this.g, l = this.lamp, s = new THREE.Sprite(sunMat()); s.scale.setScalar(1.5); g.scene.add(s); s.position.copy(g.player.pos); s.position.y += 2.4; this.sun = s;
+    return { tick: (dt, t) => { const c = g.player.mode === 'creature' && g.player.body ? g.player.body : g.player, h = (c.height || 1.7) + 1.1; s.position.x = damp(s.position.x, c.pos.x + Math.sin(t * .8) * .9, 5, dt); s.position.z = damp(s.position.z, c.pos.z + Math.cos(t * .8) * .9, 5, dt); s.position.y = damp(s.position.y, c.pos.y + h + Math.sin(t * 1.7) * .15, 6, dt); s.scale.setScalar(1.1 + .1 * Math.sin(t * 3)); if (l) { l.position.copy(s.position); l.position.y += .5; l.intensity = Math.min(1, t * 2) * (9 + 13 * this.x.kit.night) * clamp((75 - t) / 3); } }, stop: () => { this.sun = null; s.removeFromParent(); s.material.dispose(); if (l) { l.intensity = 0; l.position.y = -500; } } };
+  }
 
   // ---- every frame -------------------------------------------------------------------------------------------------
   update(dt) {

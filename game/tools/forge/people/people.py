@@ -118,6 +118,12 @@ class Near:
     def __call__(s, P):
         if s.t is None: s.t = cKDTree(s.v); c = s.v.mean(0); s.flip = 1. if s.vol() > 0 else -1.
         d, j = s.t.query(P); e = ((P - s.v[j]) * s.n[j]).sum(1) * s.flip; return np.where(d < .012, e, np.sign(e) * d)
+    def hull(s, P):
+        """The same without sleeves and gloves: what belts, bags and straps lie on."""
+        if getattr(s, 'arm', None) is None or not s.arm.any(): return s(P)
+        if s.arm.all(): return np.full(len(P), 9.)
+        if not hasattr(s, 'b'): s(P[:1]); k = ~s.arm; s.b = Near.__new__(Near); s.b.v, s.b.n, s.b.flip = s.v[k], s.n[k], s.flip; s.b.t = cKDTree(s.b.v)
+        return s.b(P)
     def vol(s): return (s.n * (s.v - s.v.mean(0)) * V(1, .0, 1)).sum()
 # ------------------------------------------------------------------ swept parts with their own clean mesh
 def frame(C, up):
@@ -146,6 +152,9 @@ def lathe(c, axis, prof, n=24, x=None):
         for j in range(n): a_, b, c_, d = i * m + j, i * m + j + 1, (i + 1) * m + j, (i + 1) * m + j + 1; f += [[a_, b, c_], [b, d, c_]]
     return v, np.array(f), np.repeat(np.linspace(0, 1, len(p)), m), np.tile(np.arange(m) / n, len(p))
 def weld(v, f, eps=1e-6): _, i, j = np.unique(np.round(v / eps).astype(np.int64), axis=0, return_index=True, return_inverse=True); f = j.reshape(-1)[f]; k = (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2]); return v[i], f[k], i
+def seamless(v, f):
+    """Normals that ignore the seam of a turned form."""
+    _, j = np.unique(np.round(v / 1e-6).astype(np.int64), axis=0, return_inverse=True); j = j.reshape(-1); n = normals(v, f); w = np.zeros((j.max() + 1, 3)); c = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); [np.add.at(w, j[f[:, i]], c) for i in range(3)]; w = w[j]; l = np.linalg.norm(w, axis=1, keepdims=True); return np.where(l > 1e-14, w / np.maximum(l, 1e-14), n)
 
 class Person:
     """Collects parts, then bakes and writes them. mats: bucket name -> dict(size, tint, rough, ...)."""
@@ -184,7 +193,7 @@ class Person:
     def add(s, mat, v, f, w, paint, a=None, tex=1., node='body', n=None, uv=None):
         """a: extra numbers per point handed to the painter (n, 2). tex: picture detail compared with the rest."""
         v = np.asarray(v, float); f = np.asarray(f, np.int64); a = np.zeros((len(v), 2)) if a is None else np.asarray(a, float)
-        w = s.one(len(v), w) if isinstance(w, str) else w; s.parts.append(dict(mat=mat, v=v, f=f, w=np.asarray(w, np.float32), n=normals(v, f) if n is None else n, paint=paint, a=a, tex=tex, node=node, uv=uv)); return s.parts[-1]
+        w = s.one(len(v), w) if isinstance(w, str) else w; s.parts.append(dict(mat=mat, v=v, f=f, w=np.asarray(w, np.float32), n=seamless(v, f) if n is None else n, paint=paint, a=a, tex=tex, node=node, uv=uv)); return s.parts[-1]
     def both(s, mat, m, bone, paint, **k):
         """A swept part and its mirror image. bone: 'fb' style name without the side."""
         v, f, a, b = m; s.add(mat, v, f, bone + 'R' if isinstance(bone, str) and bone + 'R' in s.bi else bone, paint, np.c_[a, b], **k); s.add(mat, v * V(-1, 1, 1), f[:, ::-1], bone + 'L' if isinstance(bone, str) and bone + 'L' in s.bi else bone, paint, np.c_[a, b], **k)
@@ -298,7 +307,11 @@ def write_people(path, bones, prims, mats, quality=92):
         if q: nodes[names.index(q)].setdefault('children', []).append(i)
     ib = np.tile(np.eye(4, dtype=np.float32), (len(bones), 1, 1)); ib[:, 3, :3] = -np.array([b[2] for b in bones]); ibm = accessor(ib.reshape(len(bones), 16), 5126, 'MAT4'); top = [0]
     for i, k in enumerate(meshes): top.append(len(nodes)); nodes.append({'name': k, 'mesh': i, 'skin': 0})
+    skins = [{'joints': list(range(len(bones))), 'inverseBindMatrices': ibm, 'skeleton': 0}]
+    if len(bones) == 1:  # a thing, not a person: plain meshes without a skeleton
+        for q in meshes.values(): [(p['attributes'].pop('JOINTS_0'), p['attributes'].pop('WEIGHTS_0')) for p in q]
+        nodes = [{'name': k, 'mesh': i} for i, k in enumerate(meshes)]; top = list(range(len(nodes))); skins = None
     while len(buf) % 4: buf.append(0)
-    g = {'asset': {'version': '2.0', 'generator': 'people forge'}, 'extensionsUsed': ['EXT_texture_webp'], 'extensionsRequired': ['EXT_texture_webp'], 'scene': 0, 'scenes': [{'nodes': top}], 'nodes': nodes, 'meshes': [{'name': k, 'primitives': q} for k, q in meshes.items()], 'skins': [{'joints': list(range(len(bones))), 'inverseBindMatrices': ibm, 'skeleton': 0}], 'materials': ml, 'textures': texs, 'images': imgs, 'samplers': [{'magFilter': 9729, 'minFilter': 9987}], 'accessors': acc, 'bufferViews': views, 'buffers': [{'byteLength': len(buf)}]}
+    g = {'asset': {'version': '2.0', 'generator': 'people forge'}, 'extensionsUsed': ['EXT_texture_webp'], 'extensionsRequired': ['EXT_texture_webp'], 'scene': 0, 'scenes': [{'nodes': top}], 'nodes': nodes, 'meshes': [{'name': k, 'primitives': q} for k, q in meshes.items()], **({'skins': skins} if skins else {}), 'materials': ml, 'textures': texs, 'images': imgs, 'samplers': [{'magFilter': 9729, 'minFilter': 9987}], 'accessors': acc, 'bufferViews': views, 'buffers': [{'byteLength': len(buf)}]}
     j = json.dumps(g).encode(); j += b' ' * (-len(j) % 4)
     with open(path, 'wb') as fh: fh.write(struct.pack('<III', 0x46546C67, 2, 28 + len(j) + len(buf)) + struct.pack('<II', len(j), 0x4E4F534A) + j + struct.pack('<II', len(buf), 0x004E4942) + bytes(buf))

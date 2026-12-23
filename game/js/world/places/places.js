@@ -11,16 +11,18 @@ import { CLASSES } from './kit/palette.js';
 import { View } from './view.js';
 import { Solids } from './solids.js';
 import { Finds } from './finds.js';
+import { Puffs } from './puffs.js';
 import { build } from './build.js';
-import { ground as isleGround } from './isles.js';
+import { ground as isleGround, isleTop } from './isles.js';
+import { ISLES } from '../layout.js';
 import { report } from '../../core/core.js';
 import { G as WG } from '../gfx.js';
 
-const TIER = { low: { k: .7, reach: [700, 110, 45], lights: 0, feed: 2 }, medium: { k: 1, reach: [900, 170, 75], lights: 2, feed: 3 }, high: { k: 1.25, reach: [1200, 260, 120], lights: 3, feed: 4 } };
+const TIER = { low: { k: .7, reach: [700, 110, 45], lights: 0, feed: 2, puffs: 8 }, medium: { k: 1, reach: [900, 170, 75], lights: 2, feed: 3, puffs: 20 }, high: { k: 1.25, reach: [1200, 260, 120], lights: 3, feed: 4, puffs: 32 } };
 export class Places {
   constructor(game, world) { this.g = game; this.world = world; this.tier = TIER[game.quality?.name] || TIER.medium; this.on = new Map(); this.far = new Map(); this.jobs = new Map(); this.n = 0; this.t = 0; this.gates = {}; this.gateGoal = {}; this.all = PLACES.map((p) => ({ ...p })); this.root = new THREE.Group(); this.root.name = 'places'; this.lamps = []; this.night = 0; this.pick = 0; }
   async init() {
-    const g = this.g; g.scene.add(this.root); this.M = await makeMaterials(g.renderer, g.quality); this.U = this.M.U; this.U.uGate.value.fill(0);
+    const g = this.g; g.scene.add(this.root); this.M = await makeMaterials(g.renderer, g.quality); this.U = this.M.U; this.U.uGate.value.fill(0); this.puffs = new Puffs(this.M, this.tier.puffs); this.root.add(this.puffs.mesh);
     try { this.worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); this.worker.onmessage = (e) => { const { n, r, err } = e.data; const j = this.jobs.get(n); if (!j) return; this.jobs.delete(n); if (err) { report(err, 'place ' + j.job.file); j.done(null); } else j.done(r); }; this.worker.onerror = (e) => { e.preventDefault?.(); this.alone(); }; } catch (e) { this.worker = null; }
     for (let i = 0; i < this.tier.lights; i++) { const l = new THREE.PointLight(0xffb060, 0, 18, 1.6); l.castShadow = false; this.root.add(l); this.lamps.push({ l, goal: null, k: 0 }); }
     for (const p of this.all) { if (p.y == null) p.y = this.world.heightAt(p.x, p.z); p.reach = (p.reach || p.r + 520) * this.tier.k; }
@@ -31,7 +33,7 @@ export class Places {
   /** The worker did not start: finish its work here. */
   alone() { this.worker = null; for (const [n, j] of this.jobs) { this.jobs.delete(n); build(j.job).then(j.done, (e) => { report(e, 'place'); j.done(null); }); } }
   ask(p, far = false) {
-    const job = { file: p.file, key: p.key, far, yaw: p.yaw || 0, env: { ...p.env, y: p.y, id: p.id, cls: p.cls, r: p.r, quality: this.g.quality?.name } }; if (p.grid && !far) { const n = p.gridN || 49, r = p.r * 1.15, h = new Float32Array(n * n); for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k++) h[k] = this.world.heightAt(p.x - r + 2 * r * i / (n - 1), p.z - r + 2 * r * j / (n - 1)) - p.y; job.grid = { r, n, h }; }
+    const job = { file: p.file, key: p.key, far, yaw: p.yaw || 0, env: { ...p.env, y: p.y, id: p.id, cls: p.cls, r: p.r, quality: this.g.quality?.name } }; if (p.grid && !far) { const n = p.gridN || 49, r = p.r * 1.15, h = new Float32Array(n * n), I = p.isle && ISLES.find((q) => q.id === p.isle), at = (x, z) => (I ? isleTop(I, x, z) ?? p.y : this.world.heightAt(x, z)); for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k++) h[k] = at(p.x - r + 2 * r * i / (n - 1), p.z - r + 2 * r * j / (n - 1)) - p.y; job.grid = { r, n, h }; }
     return new Promise((done) => { if (!this.worker) { build(job).then(done, (e) => { report(e, 'place ' + p.file); done(null); }); return; } const n = ++this.n; this.jobs.set(n, { job, done }); this.worker.postMessage({ n, job }); });
   }
   load(p) { let s = this.on.get(p.id); if (s) return s.wait; s = { p, state: 'asked' }; this.on.set(p.id, s); s.wait = this.ask(p).then((r) => { if (this.on.get(p.id) !== s) return; if (!r) { s.state = 'broken'; return; } s.solid = new Solids(r, p); s.view = new View(r, new THREE.Vector3(p.x, p.y, p.z), this.M, p.far ? [1e4, ...this.tier.reach.slice(1)] : this.tier.reach); s.spots = r.spots; this.solid(s); this.root.add(s.view.root); s.state = 'feeding'; }); return s.wait; }
@@ -58,15 +60,15 @@ export class Places {
   }
   stream(pos) {
     let best = null, bd = 1e9; for (const p of this.all) { if (p.only) continue; const d = Math.hypot(p.x - pos.x, p.z - pos.z), s = this.on.get(p.id); if (s) { if (d > p.reach + 180 && s.state !== 'asked') this.drop(s); } else if (d < p.reach && d - p.r < bd) { bd = d - p.r; best = p; } } if (best) this.load(best);
-    const F = this.g.story?.flags; if (F) for (const c of CLASSES) if (this.gateGoal[c] === undefined || this.gateGoal[c] === 0) { const v = F instanceof Map ? F.get('gate:' + c) : F['gate:' + c] ?? F['gate_' + c]; if (v) this.gateGoal[c] = 1; }
+    this.puffs?.pick(this.on.values(), pos); const F = this.g.story?.flags; if (F) for (const c of CLASSES) if (this.gateGoal[c] === undefined || this.gateGoal[c] === 0) { const v = F instanceof Map ? F.get('gate:' + c) : F['gate:' + c] ?? F['gate_' + c]; if (v) this.gateGoal[c] = 1; }
     if (this.lamps.length) { const L = []; if (this.night > .05) for (const s of this.on.values()) if (s.view && Math.hypot(s.p.x - pos.x, s.p.z - pos.z) < s.p.r + 40) for (const l of s.view.lamps) { const x = l[0] + s.p.x, y = l[1] + s.p.y, z = l[2] + s.p.z, d = Math.hypot(x - pos.x, y - pos.y - 1.5, z - pos.z); if (d < 26) L.push([d / l[6], x, y, z, l]); } L.sort((a, b) => a[0] - b[0]); this.lamps.forEach((q, i) => { const n = L[i]; if (!n) q.goal = null; else if (!q.goal || q.goal[4] !== n[4]) { if (!this.lamps.some((o) => o !== q && o.goal && o.goal[4] === n[4])) q.next = n; } }); }
   }
   light(dt) { // everything the materials need to know about the hour and the weather
     const w = this.world, U = this.U, sun = w.sun, G = WG.uSunDir ? WG : null; const h = w.hour ?? 12; let e = Math.sin((h - 6) / 24 * Math.PI * 2);
     if (G?.uSunDir) { U.uPSun.value.copy(G.uSunDir.value); if (G.uSunCol) U.uPSunC.value.copy(G.uSunCol.value); if (G.uZen) U.uPZen.value.copy(G.uZen.value); if (G.uHor) U.uPHor.value.copy(G.uHor.value); this.night = G.uNight ? G.uNight.value : e < .05 ? 1 : 0; if (G.uWet) U.uPWet.value = G.uWet.value; if (G.uWind && U.uPWind) { const v = G.uWind.value; U.uPWind.value = .35 + (typeof v === 'number' ? v : v.length?.() || .6) * .7; } }
     else { this.night = Math.min(1, Math.max(0, (.16 - e) / .24)); if (sun?.position) { U.uPSun.value.copy(sun.position).sub(sun.target.position).normalize(); U.uPSunC.value.copy(sun.color).multiplyScalar(sun.intensity); } }
-    U.uPNight.value = this.night; for (let i = 0; i < 12; i++) { const c = CLASSES[i], a = U.uGate.value, t = this.gateGoal[c] || 0; a[i] += (t - a[i]) * Math.min(1, dt * .8); }
+    U.uPNight.value = this.night; if (G?.uSnowfall) { const t = Math.min(1, G.uSnowfall.value * 1.4) * .85; U.uPSnow.value += (t - U.uPSnow.value) * Math.min(1, dt * (t > U.uPSnow.value ? .06 : .02)); } for (let i = 0; i < 12; i++) { const c = CLASSES[i], a = U.uGate.value, t = this.gateGoal[c] || 0; a[i] += (t - a[i]) * Math.min(1, dt * .8); }
     for (const q of this.lamps) { if (q.next && q.k < .03) { q.goal = q.next; q.next = null; const [, x, y, z, l] = q.goal; q.l.position.set(x, y, z); q.l.color.setRGB(l[3] * l[3], l[4] * l[4], l[5] * l[5]); q.l.distance = l[6] * 1.7; } const t = q.goal && !q.next ? this.night : 0; q.k += (t - q.k) * Math.min(1, dt * 4); q.l.intensity = q.k * 26 * (q.goal ? q.goal[4][7] : 0); if (!q.goal) q.l.intensity = 0; }
   }
-  dispose() { for (const s of [...this.on.values()]) this.drop(s); for (const v of this.far.values()) v.dispose(); this.far.clear(); this.worker?.terminate(); this.M?.dispose(); this.finds?.dispose(); this.root.parent?.remove(this.root); }
+  dispose() { for (const s of [...this.on.values()]) this.drop(s); for (const v of this.far.values()) v.dispose(); this.far.clear(); this.worker?.terminate(); this.puffs?.dispose(); this.M?.dispose(); this.finds?.dispose(); this.root.parent?.remove(this.root); }
 }

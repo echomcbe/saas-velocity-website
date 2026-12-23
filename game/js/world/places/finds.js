@@ -20,9 +20,9 @@ export class Finds {
   }
   take(f) {
     const g = this.g, q = f.q; if (this.got[q.id]) return; this.got[q.id] = 1; const v = this.shown.get(f); if (v) { v.dispose(); this.shown.delete(f); } V.set(f.x, f.y + .8, f.z);
-    if (f.kind === 'backpack') { if (g.rings && Number.isFinite(g.rings.capacity)) { try { g.rings.capacity += q.room || 2; } catch (e) { /* the bag counts for itself */ } } g.bus.emit('backpack', { id: q.id, room: q.room || 2 }); for (const [id, n] of Object.entries(q.items || {})) g.story?.give?.(id, n); g.ui?.toast?.(q.text || 'You found a backpack. There is room for more rings now.', { icon: 'backpack', kind: 'great' }); }
+    if (f.kind === 'backpack') { g.bus.emit('backpack', { id: q.id, name: q.name }); /* js/rings counts the room and says so */ for (const [id, n] of Object.entries(q.items || {})) g.story?.give?.(id, n); if (q.text) g.bus.emit('lore', { id: q.id, title: q.name, text: q.text }); }
     else if (f.kind === 'piece') { const P = g.rings?.pieces; let n = 0; for (const o of this.list) if (o.kind === 'piece' && o.q.ring === q.ring && this.got[o.q.id]) n++; if (P && typeof P === 'object') P[q.ring] = Array.isArray(P[q.ring]) ? [...P[q.ring], q.n] : n; g.bus.emit('piece', { id: q.ring, n, of: q.of || 4 }); }
-    else if (f.kind === 'shrine') { g.bus.emit('shrine', { id: q.id, name: q.name, first: true }); g.ui?.toast?.(`${q.name}. You can travel here now.`, { icon: 'shrine', kind: 'good' }); }
+    else if (f.kind === 'shrine') { g.bus.emit('shrine', { id: q.id, name: q.name, first: true }); }
     else if (f.kind === 'lookout') { g.bus.emit('lookout', { id: q.id, name: q.name }); g.ui?.discover?.(q.name, q.text || ''); }
     else { g.bus.emit('lore', { id: q.id, title: q.name, text: q.text }); for (const [id, n] of Object.entries(q.items || {})) g.story?.give?.(id, n); }
     g.fx?.burst?.(V.clone(), { cls: q.cls || 'light', size: 1, power: .6 }); g.audio?.play?.(f.kind === 'shrine' ? 'shrine' : 'pickup', { pos: V });

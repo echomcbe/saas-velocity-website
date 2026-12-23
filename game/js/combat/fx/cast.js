@@ -28,8 +28,10 @@ const jd = V(), jr = V(), jp = V();
 /** two rows of fangs of the element that snap shut */
 function jaws(f, k, p, dir, right, s, T, n = 5, near = 0.5) {
   const cam = f.g.camera?.position; if (cam) { const vx = cam.x - p.x, vz = cam.z - p.z, l = Math.hypot(vx, vz) || 1, sg = (right.x * vz - right.z * vx) >= 0 ? 1 : -1; dir = jd.set(-vx / l, 0, -vz / l); right = jr.set(vz / l * sg, 0, -vx / l * sg); p = jp.copy(p).addScaledVector(dir, -0.4 * s - near); }
-  const P = k.fang, D = 0.92 * s; for (const up of [1, -1]) for (let j = 0; j < n; j++) { const x = (j / (n - 1) - 0.5), h = (Math.abs(x) > 0.2 && Math.abs(x) < 0.45 ? 0.86 : 0.6) * s, q = Math.cos(x * 2.6) * 0.42 * s; const px = p.x + right.x * x * 1.35 * s + dir.x * q, pz = p.z + right.z * x * 1.35 * s + dir.z * q; QU.setFromAxisAngle(dir, up > 0 ? Math.PI + x * 0.5 : -x * 0.5); const vy = -up * (D - h * 0.42) / T; f.debris.one(P, px, p.y + up * D, pz, 0, vy, 0, T * 1.42, 0.56 * s, h * 1.1, 0.56 * s, QU, 0, -1e4, 0, 0, 0, 0, 0); }
-  c.copy(p).addScaledVector(dir, -0.1 * s); for (const up of [1, -1]) { b.set(0, up, 0).addScaledVector(dir, 0.35).normalize(); n1.set(0, -up * 0.62 * s / T, 0); f.strands.arc({ ...k.line, taper: 1, grow: 0.25, tail: 0.75 }, c, right, b, 1.12 * s, 0.34 * s, 0.35, 2.79, T * 1.35, 0, n1); }
+  // the teeth stand on the gum line and the two rows close between each other
+  const P = k.fang, vy = 0.82 * s / T, gum = (x) => (Math.sqrt(1.2544 - 1.8225 * x * x) * 0.94 + 0.16) * s;
+  for (const up of [1, -1]) { const m = up > 0 ? n : n - 1; for (let j = 0; j < m; j++) { const x = (j - (m - 1) / 2) / (n - 1), e = Math.abs(x), h = (e > 0.2 && e < 0.45 ? 0.84 : 0.58) * s, q = Math.cos(x * 2.6) * 0.4 * s; QU.setFromAxisAngle(dir, up > 0 ? Math.PI + x * 0.45 : -x * 0.45); f.debris.one(P, p.x + right.x * x * 1.35 * s + dir.x * q, p.y + up * (gum(x) - h * 0.45), p.z + right.z * x * 1.35 * s + dir.z * q, 0, -up * vy, 0, T * 1.42, 0.52 * s, h, 0.52 * s, QU, 0, -1e4, 0, 0, 0, 0, 0); } }
+  for (const up of [1, -1]) { c.copy(p).addScaledVector(dir, -0.1 * s); c.y += up * 0.18 * s; b.set(0, up, 0).addScaledVector(dir, 0.35).normalize(); n1.set(0, -up * vy, 0); f.strands.arc({ ...k.line, taper: 1, grow: 0.25, tail: 0.75 }, c, right, b, 1.12 * s, 0.3 * s, 0.35, 2.79, T * 1.35, 0, n1); }
 }
 /** a blade: a broad crescent, a thin bright echo and sparks thrown from its tip */
 function blade(f, k, p, dir, right, s, roll, side, r, life = 0.32, delay = 0, w = 0.78) {

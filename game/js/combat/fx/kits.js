@@ -45,9 +45,9 @@ const MAKE = {
     k.hoop = { tile: S.ice, a: c('main', 1.1), b: c('hot', 1.2), add: 0.4, spin: 0.5 }; k.mark = { code: S.frost, a: c('main', 0.72), b: c('hot', 1), alpha: 0.85, add: 0.08 }; k.body = 0.85;
   },
   earth(k) { const c = k.c;
-    k.add = 0; k.spark = { tile: T.grain, life: [0.4, 0.8], size: [0.25, 0.55], grow: 1.5, speed: [2.5, 6], up: [0.5, 2], drag: 1.6, g: -9, spin: [0.5, 3], a: c('deep', 1.1), b: c('hot', 0.85) };
-    k.bits = { tile: [T.dust, T.puff, 5], life: [0.6, 1.2], size: [0.5, 0.95], grow: [1.6, 2.2], speed: [0.8, 3], up: [0.3, 1.4], drag: 2, erode: 0.85, a: c('ink', 0.55), b: c('hot', 0.75), alpha: 0.7, spin: [0.1, 0.6], fade: 0.12 };
-    k.puff = { tile: [T.dust, 5, 6], life: [0.9, 1.8], size: [0.6, 1], grow: [1.8, 2.6], speed: [0.5, 2.2], up: [0.2, 0.8], drag: 1.8, erode: 0.8, a: c('ink', 0.5), b: c('ink', 1.05), alpha: 0.6, spin: [0.1, 0.4], fade: 0.2 };
+    k.add = 0; k.spark = { tile: T.grain, life: [0.4, 0.8], size: [0.25, 0.55], grow: 1.5, speed: [2.5, 6], up: [0.5, 2], drag: 1.6, g: -9, spin: [0.5, 3], a: c('main', 0.9), b: c('hot', 0.9) };
+    k.bits = { tile: [T.dust, T.puff, 5], life: [0.6, 1.2], size: [0.5, 0.95], grow: [1.6, 2.2], speed: [0.8, 3], up: [0.3, 1.4], drag: 2, erode: 0.45, a: c('ink', 0.85), b: c('hot', 0.85), alpha: 0.7, spin: [0.1, 0.6], fade: 0.12 };
+    k.puff = { tile: [T.dust, 5, 6], life: [0.9, 1.8], size: [0.6, 1], grow: [1.8, 2.6], speed: [0.5, 2.2], up: [0.2, 0.8], drag: 1.8, erode: 0.4, a: c('ink', 0.85), b: c('hot', 0.8), alpha: 0.5, spin: [0.1, 0.4], fade: 0.2 };
     k.mote = { tile: T.grain, life: [0.9, 1.6], size: [0.15, 0.35], grow: 1.2, speed: [0.1, 0.5], up: [0.3, 0.9], turb: 0.3, a: c('main', 0.9), b: c('hot', 0.9), spin: [0.3, 1], fade: 0.25, alpha: 0.9 };
     k.chunk = { geo: 'rock', shape: 'up', spread: 0.75, size: [0.12, 0.36], speed: [3.6, 8], g: -18, life: [1, 1.8], spin: [3, 10], a: c('deep', 1.2), b: c('acc', 0.8), vary: 0.35 };
     k.grow = { geo: 'slab', a: c('deep', 1.15), b: c('acc', 0.8), flat: 1, vary: 0.3 }; k.wall = { st: 3, a: c('main', 0.85), b: c('hot', 0.8), add: 0, curl: 0, lean: 0.35, height: 0.95, rise: 0.12 }; k.dome = { st: 3, a: c('main', 0.95), b: c('hot', 0.95), add: 0 };
@@ -62,7 +62,7 @@ const MAKE = {
     k.chunk = { geo: 'leaf', shape: 'up', spread: 1, size: [0.22, 0.42], speed: [2.4, 5.5], g: -5, life: [0.9, 1.7], spin: [3, 9], a: c('main', 0.95), b: c('hot', 0.85), vary: 0.4 };
     k.grow = { geo: 'leaf', a: c('main', 0.9), b: c('hot', 0.8), vary: 0.35 }; k.wall = { st: 4, a: c('main', 1.1), b: c('hot', 1), add: 0.1, curl: 0.4, lean: 0.1, height: 1.15 }; k.dome = { st: 4, a: c('main', 1.1), b: c('hot', 1), add: 0.1 };
     k.line = { st: 4, w: 0.24, a: c('main', 1.05), b: c('hot', 0.95), add: 0, amp: 0.08 }; k.line2 = { st: 4, w: 0.13, a: c('main', 1.15), b: c('acc', 1), add: 0, amp: 0.15 };
-    k.hoop = { tile: S.leaf, a: c('deep', 1.25), b: c('hot', 0.95), add: 0.03, spin: 0.8 }; k.mark = { code: S.leaf, a: c('main', 0.75), b: c('hot', 0.85), alpha: 0.9, add: 0, inner: 1, spin: 0.25 }; k.body = 0.9;
+    k.hoop = { tile: S.leaf, a: c('deep', 0.95), b: c('main', 1.35), add: 0.03, spin: 0.8 }; k.mark = { code: S.leaf, a: c('main', 0.75), b: c('hot', 0.85), alpha: 0.9, add: 0, inner: 1, spin: 0.25 }; k.body = 0.9;
   },
   magic(k) { const c = k.c;
     k.add = 0.5; k.spark = { tile: T.star4, life: [0.35, 0.85], size: [0.06, 0.15], grow: 0.4, speed: [2.5, 6.5], drag: 2.4, spin: [1, 5], add: 0.85, a: c('main', 1.6), b: c('hot', 1.6) };
@@ -91,8 +91,8 @@ const MAKE = {
     k.mote = { tile: [T.zig, T.spark, T.zig + 1], life: [0.12, 0.3], size: [0.09, 0.22], speed: [0.2, 1.2], add: 0.95, a: c('main', 2), b: c('hot', 1.9), fade: 0.02 };
     k.chunk = { geo: 'bolt', shape: 'sphere', lift: 1, size: [0.18, 0.34], speed: [4, 8], g: -7, life: [0.35, 0.7], spin: [6, 16], a: c('main', 1.3), b: c('hot', 1.4), emit: 0.8, face: false };
     k.grow = null; k.wall = { st: 7, a: c('main', 1.5), b: c('hot', 1.5), add: 0.55, curl: 0, lean: 0.05, height: 1.1 }; k.dome = { st: 7, a: c('main', 1.5), b: c('hot', 1.5), add: 0.55 };
-    k.line = { st: 7, w: 0.2, a: c('main', 2), b: c('hot', 2), add: 0.6, amp: 0.34, taper: 0, grow: 0.12, tail: 1 }; k.line2 = { st: 7, w: 0.1, a: c('acc', 1.6), b: c('hot', 1.8), add: 0.9, amp: 0.5, taper: 0, grow: 0.12, tail: 1 };
-    k.hoop = { tile: S.electric, a: c('main', 1.7), b: c('hot', 1.6), add: 0.45, spin: 5 }; k.mark = { code: S.scorch, a: [0.02, 0.016, 0.03], b: c('main', 2), alpha: 0.7, add: 0.9 }; k.body = 0.7;
+    k.ghost = [c('deep', 0.9), c('main', 1.5)]; k.line = { st: 7, w: 0.2, a: c('main', 1.5), b: c('hot', 2), add: 0.35, amp: 0.34, taper: 0, grow: 0.12, tail: 1 }; k.line2 = { st: 7, w: 0.1, a: c('acc', 1.6), b: c('hot', 1.8), add: 0.9, amp: 0.5, taper: 0, grow: 0.12, tail: 1 };
+    k.hoop = { tile: S.electric, a: c('main', 1.3), b: c('hot', 1.6), add: 0.3, spin: 5 }; k.mark = { code: S.scorch, a: [0.02, 0.016, 0.03], b: c('main', 2), alpha: 0.7, add: 0.9 }; k.body = 0.7;
   },
   fairy(k) { const c = k.c;
     k.add = 0.35; k.spark = { tile: [T.glint, T.star5, T.glint], life: [0.4, 0.95], size: [0.08, 0.2], grow: 0.5, speed: [2, 5], drag: 2.4, spin: [0.6, 3], add: 0.7, a: c('main', 1.4), b: c('hot', 1.5) };

@@ -48,7 +48,7 @@ b.cut('head', h(.146, .040, .290), V(.080, .048, .060) * H, .024 * H, rot(0, 18,
 c('head', (.026, .107, .262), (.146, .124, .215), .033, .034, .040); c('head', (.144, .118, .218), (.228, .072, .086), .036, .028, .05)
 e('jaw', (0, -.168, .110), (.130, .074, .150), .06); c('jaw', (0, -.178, .10), (0, -.180, Z - .130), .076, .066, .05); e('jaw', (0, -.188, Z - .116), (.076, .060, .074), .03); e('jaw', (0, -.158, Z - .088), (.080, .034, .072), .016)
 e('head', (.050, -.116, Z - .048), (.068, .038, .062), .018); c('jaw', (.072, -.164, .345), (.112, -.156, .190), .032, .042, .03); e('head', (.118, -.090, .220), (.056, .062, .095), .045); K.mouth(-.128, .365, Z + .05, .0026, .125, 9., .034); K.mz = (.365, .38)
-b.cut('head', h(.043, -.018, Z + .027), V(.018, .010, .018) * H, .008 * H, rot(0, 0, 24))
+b.cut('head', h(.043, -.018, Z + .029), V(.018, .010, .012) * H, .011 * H, rot(0, 0, 24))
 ER = rot(-10, 26, -40); b.ell('head', h(.212, .182, .006), V(.070, .086, .038) * H, .035 * H, ER); b.cut('head', h(.224, .194, .050), V(.046, .060, .034) * H, .012 * H, ER)
 EYES['king'] = [(-1.00, -.24), (-.62, .24), (-.05, .52), (.55, .52), (1.08, .25), (.90, -.14), (.44, -.44), (-.16, -.54), (-.72, -.46)]
 K.look('king', at=(.148, .032, .235), look=(.38, .0, .92), size=.068, top='#7c3606', low='#f0a51c', pupil='#140702', lash='#160603', tilt=5, slit=.44, tall=.44, iris=(.0, .02, .68), lid=0, glow=.18)
@@ -68,6 +68,7 @@ K.freeze()
 def strand(s, p, t, x, P, N, wob=0., base=Beast._pal):
     if 'ray' not in p: return base(s, p, t, x, P, N, wob)
     xs = x * 2 - 1; a = np.abs(xs); g = .5 + .5 * np.sin(xs * 13 + np.sin(t * 4 + xs * 2) * 1.3); g2 = .5 + .5 * np.sin(xs * 41 + t * 3); c_ = ramp(p['c'], np.clip(t + .10 * (g - .5) * t + .05 * (a - .4), 0, 1)); c_ = c_ * (1 - (.24 * g + .12 * g2) * p.get('str', 1.) * (1 - t * .55))[:, None]
+    if 'inner' in p and p['inner'] and p.get('str', 1.) > .5: c_ = c_ * (1 - .34 * np.exp(-(xs / .20) ** 2) * smooth(.02, .22, t) * smooth(1., .72, t))[:, None]
     rim = smooth(.66, .98, a) * smooth(.04, .30, t) * p['edge']; c_ = mix(c_, hexc(p['ray']), rim); root = smooth(.28, .0, t); c_ = c_ * (1 - p.get('dim', .35) * root)[:, None]
     gl = lerp(p['glow'][0], p['glow'][1], smooth(.1, 1., t)) + rim * .15 + p.get('inner', 0.) * smooth(.62, .06, t); return c_, (.0030 * g + .0012 * g2 - .002) * p.get('str', 1.), np.full(len(t), .62), c_ * gl[:, None]
 K._pal = strand.__get__(K)
@@ -77,10 +78,10 @@ pal('lick', ['#a83a08', '#e0700e', '#f9a024', '#ffcb56', '#ffe9ae'], '#fff0bc', 
 pal('mane', ['#e8790f', '#d06410', '#de8a20', '#f7bb58', '#ffe2a6'], glow=(.0, .06), edge=.45); K.pals['mane'].update(dim=.30, inner=.20); pal('manb', ['#e08a24', '#dc8c2e', '#f3b95e', '#fdddA0', '#fff0ce'], '#fff3d6', (0, .04), .45); pal('beard', ['#f6d69a', '#f0c072', '#de9638', '#c2691a'], '#ffe0a0', (0, .02), .3); K.pals['manb'].update(dim=.25, inner=.12); K.pals['beard'].update(dim=0., str=.45); pal('ivory', ['#c98a3a', '#eec27a', '#fbe6bd', '#fff6e4'], '#fffaf0', (0, .02), .5); K.pal('whisk', ['#c99a5a', '#fff3dc', '#ffffff']); pal('claw', ['#a8713a', '#4a2412'], '#5a2c12', (0, 0), 0)
 for q_, cs_, in_ in (('dawn0', ['#ffc04a', '#f79a22', '#dd7412', '#ee9c30', '#ffdc90'], .85), ('dawn1', ['#ffa62c', '#e87611', '#cb5a0c', '#ea9226', '#ffd27e'], 1.), ('dawn2', ['#ff8f1e', '#dc640d', '#cb5e0d', '#eb9628', '#ffdc92'], 1.1), ('dawn3', ['#ff7a14', '#cf520a', '#c4560d', '#eb9630', '#ffdf98'], 1.)): pal(q_, cs_, '#ffe6a0', (.0, .16), .5); K.pals[q_].update(dim=0., inner=in_)   # light sits at the root of every lock and shines out between the layers
 pal('sun', ['#ff9a1c', '#ffb52e', '#ffcb52', '#ffe08a'], '#ffe9a8', (.70, .55), .35); K.pals['sun'].update(dim=0., str=.25); pal('torch', ['#d8650c', '#f79a1c', '#ffc648', '#ffe695'], '#fff2c0', (.10, .85), .5)
-def ray(C, w, n, pl, bone, mirror=True, W=((0, .10, .28, .56, .80, 1), (.50, .84, 1., .70, .33, .01)), th=.46, m=9, back=True):
-    C = catmull([V(*p) for p in C], m); t = np.linspace(0, 1, m); R = PchipInterpolator(*W)(t) * w; T = unit3(np.gradient(C, axis=0)); n = np.asarray(n, float); n = n if n.ndim > 1 else np.tile(n, (m, 1)); n = unit3(n - T * (n * T).sum(1, keepdims=True)); q = np.cross(T, n); v, sv, xv, f = [], [], [], []; o = 0
+def ray(C, w, n, pl, bone, mirror=True, W=((0, .10, .28, .56, .80, 1), (.50, .84, 1., .70, .33, .01)), th=.40, m=9, back=True, groove=None):
+    groove = pl not in ('sun', 'beard') if groove is None else groove; C = catmull([V(*p) for p in C], m); t = np.linspace(0, 1, m); R = PchipInterpolator(*W)(t) * w; T = unit3(np.gradient(C, axis=0)); n = np.asarray(n, float); n = n if n.ndim > 1 else np.tile(n, (m, 1)); n = unit3(n - T * (n * T).sum(1, keepdims=True)); q = np.cross(T, n); v, sv, xv, f = [], [], [], []; o = 0
     for X, sg in ((np.array([-1, -.52, 0, .52, 1]), 1), (np.array([1., -1.]), -1))[:1 + bool(back)]:
-        for x in X: z = (1 - abs(x) ** 2.0) if sg > 0 else -.45 * (1 - x * x); v.append(C + q * (R * x)[:, None] + n * (R * th * z)[:, None]); sv.append(t); xv.append(np.full(m, (x + 1) / 2))
+        for x in X: z = (1 - abs(x) ** 2.0) * (1 - groove * .62 * (abs(x) < .1)) + groove * .16 * (.1 < abs(x) < .9) if sg > 0 else -.45 * (1 - x * x); v.append(C + q * (R * x)[:, None] + n * (R * th * z)[:, None]); sv.append(t); xv.append(np.full(m, (x + 1) / 2))
         for i in range(len(X) - 1):
             for j in range(m - 1): a, d = (o + i) * m + j, (o + i + 1) * m + j; f += [[a, a + 1, d], [d, a + 1, d + 1]]
         o += len(X)
@@ -109,13 +110,13 @@ for r, (dz, L_, n_, w, pl_) in enumerate(((0, .15, 16, .019, 'dawn0'), (-.045, .
         a = (i + .5 * (r % 2)) * np.pi / n_
         if a > 3.15: continue
         if (r < 2 and abs(a - .80) < (.15, .25)[r]) or (r > 2 and a > 2.45): continue
-        ear = 1 - (.66, .60, .10, 0, 0)[r] * np.exp(-((a - .84) / .27) ** 2); hair(a, line0(a) + dz, L_ * ear * J(.09) * np.interp(a, [0, 2.4, 3.15], [1.06, 1., .86]), w, pl_, sway=.15 * (1 if r % 2 else -.5), ks=(.84, .76) if r < 3 else (.88, .80, .64), fwd=.16 - .20 * (r == 2) * np.exp(-((a - .80) / .26) ** 2), m=7 if r < 2 else 8, back_=r > 0)
+        ear = 1 - (.66, .60, .10, 0, 0)[r] * np.exp(-((a - .84) / .27) ** 2); hair(a, line0(a) + dz, L_ * ear * J(.09) * np.interp(a, [0, 2.4, 3.15], [1.06, 1., .86]), w, pl_, sway=.15 * (1 if r % 2 else -.5), ks=(.84, .76) if r < 3 else (.88, .80, .64), fwd=.16 - .20 * (r == 2) * np.exp(-((a - .80) / .26) ** 2), m=7 if r < 2 else 9, back_=r > 0)
 # the sun: a slim corona that shines between the layers of the mane, twelve great rays and twelve small ones
 R0, SC = .455, K.hc + V(0, .050, -.085); sun_ = lambda a, r, z=0.: SC + rad(a) * r + V(0, 0, z - .22 * max(0, r - R0) - .035 - .115 * np.cos(a) * (np.cos(a) > 0))
 for i in range(12):
     for o_, k_, w_ in ((0, .0, .0150), (.13, .014, .0105)): a = i * np.pi / 12 + o_; ray([sun_(a + u * .42, R0 + k_ * np.sin(u * 3.1) + .030 * u ** 3) for u in (0, .25, .5, .75, 1)], w_, V(0, 0, 1), 'sun', 'head', W=((0, .2, .55, 1), (.2, .85, 1., .01)), th=.7, m=8)
 for i in range(13):
-    a = i * np.pi / 12; big = i % 2 == 0; L_ = (.34 if big else .19) * np.interp(a, [0, 1.6, 3.15], [1., .92, .62]); ray([sun_(a, R0 - .012), sun_(a, R0 + L_ * .35), sun_(a, R0 + L_ * .7), sun_(a, R0 + L_)], .036 if big else .024, V(0, .1, 1), 'sun', 'head', 0 < i < 12, W=((0, .10, .30, .65, 1), (1., .74, .52, .26, .06)), th=.30, m=9)
+    a = i * np.pi / 12; big = i % 2 == 0; L_ = (.34 if big else .19) * np.interp(a, [0, 1.6, 3.15], [1., .92, .62]); ray([sun_(a, R0 - .012), sun_(a, R0 + L_ * .35), sun_(a, R0 + L_ * .7), sun_(a, R0 + L_)], .036 if big else .024, V(0, .1, 1), 'sun', 'head', 0 < i < 12, W=((0, .10, .30, .65, 1), (1., .74, .52, .26, .10 if big else .15)), th=.30, m=9)
 for r, (r0, r1, z0, z1, n_, w, L_) in enumerate(((.20, .56, -.10, -.40, 9, .056, 'deep'), (.21, .47, -.18, -.54, 9, .054, 'great'), (.16, .33, -.26, -.62, 8, .050, 'mane'))):   # behind: three swept rows close the sun against the neck
     for i in range(n_ + 1):
         a = (i + .5 * (r % 2)) * np.pi / n_

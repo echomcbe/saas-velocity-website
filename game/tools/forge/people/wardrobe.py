@@ -96,7 +96,10 @@ class Dress(Wear):
         if .98 >= y0: rows = [r for r in rows if not (r[0] == .92 and y0 > .90)]
         m.add(s.torso(.008 + thick, y0, neck, rows=[*rows, (neck, .078, .070, -.026)])); L = np.linalg.norm(s.E - s.S) + np.linalg.norm(s.W - s.E); w = open_
         if sleeve: m.add(s.sleeve(.060 + thick * .7, armr + thick * .5, .043 + thick * .5 + wide, sleeve), 'arm')
-        else: m.cut(lambda P: s.S[0] - .022 - .030 * smooth(1.36, 1.24, P[:, 1]) * smooth(1.16, 1.24, P[:, 1]) + .03 * smooth(1.22, 1.12, P[:, 1]) - np.abs(P[:, 0]), .006)
+        else:
+            sh_ = s.top if hasattr(s, 'top') else None; xl = lambda y: s.S[0] + np.interp(y, [1.16, 1.20, 1.25, 1.31, 1.36, 1.41], [.040, .012, -.012, -.022, -.030, -.040])
+            if sh_ is not None: m.add(lambda P: sh_(P) - .0075 + .08 * smooth(1.25, 1.19, P[:, 1]), 'torso', .012)
+            m.cut(lambda P: xl(P[:, 1]) - np.abs(P[:, 0]), .006)
         if w is not None: m.cut(lambda P: np.maximum(np.abs(P[:, 0]) - w(P[:, 1]), -P[:, 2]), .006)
         if split: m.cut(lambda P: np.maximum(np.maximum(np.abs(P[:, 0]) - .034 * np.clip((split - P[:, 1]) / max(split - y0, .01), 0, 1), P[:, 1] - split), P[:, 2]), .006)
         if ragged: m.cut(lambda P: np.where(s.armt(P)[1] > .075, P[:, 1] - y0 - ragged * np.clip(noise3(P * V(1, .2, 1), 17., 2) * 1.6 - .3, 0, 1), .05), .003)
@@ -127,11 +130,11 @@ class Dress(Wear):
         C, D = s.skinline(y, 26, -.008, .003); C = sum(np.roll(C, k_, 0) for k_ in (-1, 0, 1)) / 3; fo = lambda P, N: line(((P[:, 1] + .012 * np.sin(np.arctan2(P[:, 0], P[:, 2]) * 2)) / .017 % 1 - .5) * .017, .0026); s.band(C, D, h, .0060, s.follow(), fabric(col, trims=((fo, dark(col, .62), -.0014),)), 26, prof=[(-1, -1), (1, -1), (.82, .9), (0, 1.2), (-.82, .9)]); s.beltC, s.beltD = C, D
         if ends:
             i = int(np.argmin(np.abs(np.arctan2(C[:, 0], C[:, 2]) - knot))); p = C[i] + D[i] * .008; s.ball(p, .021, 'hips', fabric(col), n=8, sq=(1, 1, 1))
-            for dx, L in ((-.018, .24), (.014, .19)): f = lambda P: np.min([m(P) for m in s.layers], 0); Q = np.array([p + V(dx * t * 1.4, -L * t, .004) for t in (0, .25, .6, 1.)]); Q = onto(f, Q, .008); Q[0] = p; s.swept('cloth', sweep2(Q, flatp(1, 1), 8, D[i], w=[.010, .017, .021, .023], h=[.006, .0035, .003, .003]), 'hips' if L < .1 else (lambda v: s.group(v, 'skirt')), fabric(col, trims=((lambda P, N, e=Q[-1][1]: smooth(e + .020, e + .017, P[:, 1]), light(col, .6)),)))
+            for dx, L in ((-.018, .24), (.014, .19)): f = s.hull; Q = np.array([p + V(dx * t * 1.4, -L * t, .004) for t in (0, .25, .6, 1.)]); Q = onto(f, Q, .008); Q[0] = p; s.swept('cloth', sweep2(Q, flatp(1, 1), 8, D[i], w=[.010, .017, .021, .023], h=[.006, .0035, .003, .003]), 'hips' if L < .1 else (lambda v: s.group(v, 'skirt')), fabric(col, trims=((lambda P, N, e=Q[-1][1]: smooth(e + .020, e + .017, P[:, 1]), light(col, .6)),)))
     def apron(s, col, bib=True, y0=.56, w=.150, trim=None, pocket=True, leath=False, strap=None, stain=None, tris=900):
         """A flat front piece over what is worn: bib, neck strap, waist tie and one big pocket."""
         b = s.b; D = b['dp']; F_ = list(s.layers); base = loft([(y0, b['hi'] + .055, .158 * D + b['belly'] * .4, -.004), (.80, b['hi'] + .034, .142 * D + b['belly'] * .6, -.002 + b['belly'] * .2), (1.0, b['hi'] + .010, .108 * D + b['belly'], b['belly'] * .5)]); body = lambda P: np.min([f(P) for f in F_], 0); bw = s.opening([(y0, w + .020), (.95, w), (1.03, w * .92), (1.06, w * .72), (1.29, w * .56), (1.4, w * .54)]); top = 1.285 if bib else 1.03
-        reg = lambda P: smax(smax(np.abs(P[:, 0]) - bw(P[:, 1]), P[:, 1] - top, .02), smax(y0 - P[:, 1] + .10 * (np.abs(P[:, 0]) / w) ** 4 * .4, .02 - P[:, 2], .01), .01); sh = lambda P: np.where(P[:, 1] > 1.02, body(P) - .009, smin(np.where(P[:, 1] > .94, body(P) - .009, 9.), base(P), .012)); m = Mix(); m.add(lambda P: smax(sh(P), reg(P), .005)); m.also(s.pleats(1.0, y0, 6, .008, 8.)); tc = trim if trim is not None else light(col, .35)
+        reg = lambda P: smax(smax(np.abs(P[:, 0]) - bw(P[:, 1]), P[:, 1] - top, .02), smax(y0 - P[:, 1] + .10 * (np.abs(P[:, 0]) / w) ** 4 * .4, .02 - P[:, 2], .01), .01); sh = lambda P: np.where(P[:, 1] > 1.02, body(P) - .010, smin(body(P) - .010, base(P), .012)); m = Mix(); m.add(lambda P: smax(sh(P), reg(P), .005)); m.also(s.pleats(1.0, y0, 6, .008, 8.)); tc = trim if trim is not None else light(col, .35)
         T = [(lambda P, N: line(reg(P) + .008, .0022) * (P[:, 2] > .03), tc, .0006)]
         if pocket: T += [(lambda P, N: line(np.maximum(np.abs(P[:, 0]) - .078, np.abs(P[:, 1] - .845) - .055), .0018) * (P[:, 2] > 0), dark(col, .55), -.0012), (lambda P, N: line(P[:, 0], .0014) * (np.abs(P[:, 1] - .845) < .055), dark(col, .55), -.0010)]
         if stain is not None: T.append((lambda P, N: smooth(.58, .70, noise3(P + 3, 17., 3)) * .55, stain))
@@ -143,19 +146,19 @@ class Dress(Wear):
     # -------------------------------------------------------------- necks
     def collar(s, col, h=.030, r=.074, open_=.30, y=1.404, flap=.0, trim=None, wt='chest', fur=False):
         """Stand-up collar with a gap at the front; flap > 0 folds it down over the shoulders."""
-        a = np.linspace(open_, 2 * np.pi - open_, 17); nk = lerp(1., s.F['neck'], .5); q = r * nk; C = np.array([V(np.sin(t) * q * 1.04, y - .020 * np.cos(t) + .006, -.022 + np.cos(t) * q * .96) for t in a]); out = unitn((C - V(0, 0, -.022)) * V(1, 0, 1)); pt = fleece(col) if fur else fabric(col, trims=((lambda P, N: 0 * P[:, 0], '#000000'),) if trim is None else ((lambda P, N: line(s._cl(P) - h * .86, .003), trim, .0006),))
+        a = np.linspace(open_, 2 * np.pi - open_, 15); nk = lerp(1., s.F['neck'], .5); q = r * nk * .84; C = np.array([V(np.sin(t) * q * 1.04, y - .020 * np.cos(t) + .006, -.022 + np.cos(t) * q * .96) for t in a]); out = unitn((C - V(0, 0, -.022)) * V(1, 0, 1)); pt = fleece(col) if fur else fabric(col, trims=((lambda P, N: 0 * P[:, 0], '#000000'),) if trim is None else ((lambda P, N: line(s._cl(P) - h * .86, .003), trim, .0006),))
         s._cl = lambda P: P[:, 1] - (y - .020 * np.cos(np.arctan2(P[:, 0], P[:, 2] + .022)) + .006)
         if fur:
             m = sweep2(np.array([V(np.sin(t) * q * 1.32, y - .036 * np.cos(t) - .002, -.022 + np.cos(t) * q * 1.32) for t in a]), circle(8), 20, (0, 1, 0), w=np.r_[.018, np.full(6, .029), .018], h=np.r_[.016, np.full(6, .025), .016]); return s.swept('cloth', m, wt, pt, tex=1.2)
         if not flap: return s.swept('cloth', s._collar_mesh(C, out, h, .15, .0052), wt, pt, tex=1.2)
-        s.swept('cloth', s._collar_mesh(C, out, h, .20, .0050), wt, pt, tex=1.2); C2 = C + out * (.0060 + h * .20) + V(0, h * .98, 0); return s.swept('cloth', s._collar_mesh(C2, out, -flap, .62, .0050, taper=.8), wt, pt, tex=1.2)
+        s.swept('cloth', s._collar_mesh(C, out, h, .20, .0050), wt, pt, tex=1.2); C2 = C + out * (.0060 + h * .20) + V(0, h * .98, 0); return s.swept('cloth', s._collar_mesh(C2, out, -flap, .70, .0050, taper=.8), wt, pt, tex=1.2)
     def _collar_mesh(s, C, out, h, lean, t, taper=1.):
-        """A band that stands on the line C: height h (down when negative), leaning outwards."""
-        n = len(C); e = np.minimum(np.linspace(0, 1, n), np.linspace(1, 0, n)); k = lerp(taper, 1., smooth(0, .18, e))[:, None] if h > 0 else lerp(1.25, 1., smooth(0, .22, e))[:, None]; up = V(0, 1, 0) * h * k + out * abs(h) * lean * k; r = [C, C + up, C + up + out * t, C + out * t]; v = np.stack(r, 1).reshape(-1, 3); f = []
+        """A band that stands on the line C: height h (down when negative), leaning outwards in a soft curve."""
+        n = len(C); e = np.minimum(np.linspace(0, 1, n), np.linspace(1, 0, n)); k = lerp(taper, 1., smooth(0, .18, e))[:, None] if h > 0 else lerp(1.30, 1., smooth(0, .22, e))[:, None]; us = (0, .4, .75, 1.); L_ = [C + V(0, 1, 0) * h * k * u + out * abs(h) * lean * k * (np.sin(u * np.pi / 2) if h < 0 else u ** 1.6) for u in us]; r = L_ + [q + out * t * (.7 if i in (0, 3) else 1.) for i, q in reversed(list(enumerate(L_)))]; m = len(r); v = np.stack(r, 1).reshape(-1, 3); f = []
         for i in range(n - 1):
-            for j in range(4): a, b_, c, d = i * 4 + j, i * 4 + (j + 1) % 4, (i + 1) * 4 + j, (i + 1) * 4 + (j + 1) % 4; f += [[a, b_, c], [b_, d, c]]
-        for i in (0, n - 1): q = [i * 4 + j for j in range(4)]; f += [[q[0], q[2], q[1]], [q[0], q[3], q[2]]] if i == 0 else [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]
-        f = np.array(f); vn = normals(v, f); f = f if (vn * (v - np.repeat((C + up / 2 + out * t / 2), 4, 0))).sum() > 0 else f[:, ::-1]; z = np.zeros(len(v)); return v, f, np.repeat(np.linspace(0, 1, n), 4), z
+            for j in range(m): a, b_, c, d = i * m + j, i * m + (j + 1) % m, (i + 1) * m + j, (i + 1) * m + (j + 1) % m; f += [[a, b_, c], [b_, d, c]]
+        for i in (0, n - 1): q = [i * m + j for j in range(m)]; z_ = [[q[j], q[j + 1], q[m - 2 - j]] for j in range(3)] + [[q[j], q[m - 2 - j], q[m - 1 - j]] for j in range(3)]; f += z_ if i else [w[::-1] for w in z_]
+        f = np.array(f); vn = normals(v, f); mid = np.repeat(np.stack(r, 1).mean(1), m, 0); f = f if (vn * (v - mid)).sum() > 0 else f[:, ::-1]; z = np.zeros(len(v)); return v, f, np.repeat(np.linspace(0, 1, n), m), z
     def lapels(s, col, w=.050, y0=1.18, y1=1.385, sg_=(1, -1)):
         """Turned-back front edges of a coat."""
         ys = np.linspace(y0, y1, 6)
@@ -177,7 +180,7 @@ class Dress(Wear):
         def sw(v): t = smooth(1.395, 1.455, v[:, 1])[:, None] * .75; return s.one(len(v), 'chest') * (1 - t) + s.one(len(v), 'neck') * t
         s.garment(M, pt, (-.18, 1.31, -.19), (.18, 1.50, .17), tris, .0036, 1.1, w=sw); s.scm = M = s.layers[-1]
         for i, sg in enumerate(tail):
-            p, n = s.front(sg * .035, 1.385, M, .004); f = lambda P: np.min([m(P) for m in s.layers], 0); Q = np.array([p, p + V(sg * .012, -.045, .0)] + [V(p[0] + sg * (.018 + .010 * t), p[1] - .045 - L * t, .12) for t in (.35, .7, 1.)]); Q[2:] = onto(f, Q[2:], .013); bn = [f'scarf{i * 3 + j}' for j in range(2)]; s.bone(bn[0], 'chest', Q[1]); s.bone(bn[1], bn[0], Q[3]); w1 = .034 * big; m = sweep2(Q, flatp(1, 1), 14, (0, 0, 1), w=[.016, .024 * big, .030 * big, w1, w1], h=[.010, .0065, .0050, .0045, .0042])
+            p, n = s.front(sg * .035, 1.385, M, .004); f = s.hull; Q = np.array([p, p + V(sg * .012, -.045, .0)] + [V(p[0] + sg * (.018 + .010 * t), p[1] - .045 - L * t, .12) for t in (.35, .7, 1.)]); Q[2:] = onto(f, Q[2:], .013); bn = [f'scarf{i * 3 + j}' for j in range(2)]; s.bone(bn[0], 'chest', Q[1]); s.bone(bn[1], bn[0], Q[3]); w1 = .034 * big; m = sweep2(Q, flatp(1, 1), 14, (0, 0, 1), w=[.016, .024 * big, .030 * big, w1, w1], h=[.010, .0065, .0050, .0045, .0042])
             def tl(P, N, a, e=Q[-1]): t = a[:, 0]; n1 = noise3(P, 20., 3); c = mix(np.tile(c0, (len(P), 1)), np.tile(c1, (len(P), 1)), smooth(.45, .75, t)) * (1 + .14 * (n1 - .5))[:, None]; c = mix(c, light(col, .75), np.maximum(line(t - .93, .010), line(t - .80, .006))); return c.clip(0, 1), (noise3(P, 300., 2) - .5) * .0004, np.full(len(P), .84)
             s.swept('cloth', m, lambda v, bn=bn: s.chainw(v, ['chest', *bn], [0, .02, .05]), tl)
         if clasp is not None: p, n = s.front(.0, 1.392, M, .0075); s.ringclasp(p, unit(n * V(1, .3, 1)), .020, .0046, brass(clasp), seg=18)
@@ -282,7 +285,7 @@ class Dress(Wear):
         for a, c in zip(angs, cols): p, d = s.beltpt(a); p = p + d * (r + .003) + V(0, -.012, 0); s.swept('cloth', lathe(p, (0, 1, 0), [(.0005, -h * .55), (r, -h * .5), (r, h * .15), (r * .5, h * .30), (r * .5, h * .42)], 9), wt, flat_(c, .15, 0, C_(c) * .25), tex=1.); s.swept('cloth', lathe(p, (0, 1, 0), [(r * .62, h * .38), (r * .62, h * .56), (.0005, h * .56)], 7), wt, wood('#b98a5a'), tex=.7)
     def bag(s, side=1, col='#9f7b35', size=1., y=.93, flap=None, clasp='ring', across=True, strapc=None, book=False):
         """Satchel on the hip, strap across the chest."""
-        b = s.b; f = lambda P: np.min([m(P) for m in s.layers], 0); X = b['hi'] + .055; d = unit(V(side * 1., 0, .10)); q0 = V(side * .30, y, .015); p = q0.copy()
+        b = s.b; f = s.hull; X = b['hi'] + .055; d = unit(V(side * 1., 0, .10)); q0 = V(side * .30, y, .015); p = q0.copy()
         for _ in range(30): p = p - d * (f(p[None])[0]) * .8
         c = p + d * .036 * size; R = np.stack([unit(np.cross(V(0, 1, 0), d)), V(0, 1, 0), d], 1); q = Sdf(g='hips', mir=False, k=.01); q.box(c, np.array([.088, .066, .030]) * size, .018 * size, None, R); q.box(c + V(0, .020 * size, 0) + d * .004, np.array([.091, .046, .031]) * size, .016 * size, .0018, R); st = leather(strapc or dark(col, .65), wear=.4)
         if across: s.strap([c + V(0, .060, -.045) * size, V(side * b['wa'] * .9, 1.16, -.12), V(0, 1.30, -.135), V(-side * .085, 1.395, -.045), V(-side * .075, 1.345, .075), V(-.0 * side, 1.22, .14), V(side * b['wa'] * .95, 1.07, .11), c + V(0, .060, .045) * size], .0135, .0032, s.near, st, 28, .0045)
@@ -291,14 +294,14 @@ class Dress(Wear):
         s.bagc = c
     def pack(s, col='#614b30', size=1., roll=None, y=1.215, frame=False, flap=None):
         """Plain pack on the back with two shoulder straps."""
-        f = lambda P: np.min([m(P) for m in s.layers], 0); p, n = s.front(0, y, f, 0, True); c = V(0, y, p[2] - .058 * size); q = Sdf(g='chest', mir=False, k=.02); q.box(c, np.array([.125, .150, .058]) * size, .045 * size); q.box(c + V(0, .07, -.004) * size, np.array([.130, .085, .063]) * size, .045 * size, .002); q.box(c + V(0, -.07, -.066) * size, np.array([.075, .048, .024]) * size, .020 * size, .006); s.garment(q, fabric(col, vary=.14, weave=1.4, trims=((lambda P, N: smooth(-.001, .001, P[:, 1] - c[1] + .014 * size) * (P[:, 2] < c[2] - .0) * 1., leather(flap or dark(col, .8), wear=.5)), (lambda P, N: line(P[:, 1] - c[1] + .012 * size, .0018), dark(col, .4), -.001))), c - V(.17, .19, .13) * size, c + V(.17, .20, .09) * size, 700, .0046, 1.); s.layers.pop(); st = leather(dark(flap or col, .7), wear=.5)
+        f = s.hull; p, n = s.front(0, y, f, 0, True); c = V(0, y, p[2] - .058 * size); q = Sdf(g='chest', mir=False, k=.02); q.box(c, np.array([.125, .150, .058]) * size, .045 * size); q.box(c + V(0, .07, -.004) * size, np.array([.130, .085, .063]) * size, .045 * size, .002); q.box(c + V(0, -.07, -.066) * size, np.array([.075, .048, .024]) * size, .020 * size, .006); s.garment(q, fabric(col, vary=.14, weave=1.4, trims=((lambda P, N: smooth(-.001, .001, P[:, 1] - c[1] + .014 * size) * (P[:, 2] < c[2] - .0) * 1., leather(flap or dark(col, .8), wear=.5)), (lambda P, N: line(P[:, 1] - c[1] + .012 * size, .0018), dark(col, .4), -.001))), c - V(.17, .19, .13) * size, c + V(.17, .20, .09) * size, 700, .0046, 1.); s.layers.pop(); st = leather(dark(flap or col, .7), wear=.5)
         for sg in (1, -1): s.strap([V(sg * .095, 1.33, -.13), V(sg * .095, 1.392, -.03), V(sg * .108, 1.32, .08), V(sg * .116, 1.21, .12), V(sg * .132, 1.13, .075), V(sg * .136, 1.095, .0), V(sg * .115, 1.09, -.12)], .0130, .0032, s.near, st, 22, .0035)
         if roll is not None: r_ = c + V(0, .178, -.004) * size; g = Sdf(g='chest', mir=False, k=.01); L_ = .150 * size; g.cap(r_ - V(L_, 0, 0), r_ + V(L_, 0, 0), .044 * size, .044 * size); m = Mix(); m.add(g, 'chest'); m.cut(lambda P: -np.abs(P[:, 0]) + L_ + .004, .006); s.garment(m, fabric(roll, trims=((lambda P, N: line(((np.hypot(P[:, 1] - r_[1], P[:, 2] - r_[2]) / .012 - np.arctan2(P[:, 1] - r_[1], P[:, 2] - r_[2]) / 6.283) % 1 - .5) * .012, .002) * (np.abs(N[:, 0]) > .7), dark(roll, .5), -.001), (lambda P, N: smooth(.009, .007, np.abs(np.abs(P[:, 0]) - .08 * size)), leather('#5a3219'), .002))), r_ - V(.21, .07, .07), r_ + V(.21, .07, .07), 380, .0044, .9); s.layers.pop()
         s.packc = c
     def badge(s, x=.075, y=1.27, r=.0135, col='#d8a441', fill='#2b2f2a', f=None): p, n = s.front(x, y, f or s.layers[-1], .002); s.swept('cloth', lathe(p, n, [(.0005, -.003), (r, -.003), (r, .0020), (r * .76, .0026)], 14), 'chest', brass(col), tex=1.5); s.swept('cloth', lathe(p, n, [(r * .78, .0018), (r * .70, .0034), (.0005, .0040)], 14), 'chest', flat_(fill, .4), tex=1.5)
     def necklace(s, beads, y=1.235, col='#d9a441', r=.0055, n=17, drop=None, paint=None, w=.072):
         """Things on a cord round the neck. beads: list of radii or one radius; drop: function(point, normal) that builds the pendant."""
-        f = lambda P: np.min([m(P) for m in s.layers], 0); t = np.linspace(-1, 1, n); pts = []
+        f = s.hull; t = np.linspace(-1, 1, n); pts = []
         for q in t: x = np.sign(q) * abs(q) ** .8 * w; yy = y + (1.39 - y) * abs(q) ** 1.9; p, nn = s.front(x, min(yy, 1.40), f, r * .7); pts.append(p)
         pts = np.array(pts)
         if beads is None: s.swept('cloth', sweep2(pts, circle(5), n + 8, (0, 0, 1), w=.0022, h=.0022), 'chest', paint or leather('#4a2f1f'), tex=.7)

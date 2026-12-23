@@ -38,7 +38,7 @@ export class RigDef {
   _rest(pose) {
     const D = this.p.map(() => new Quaternion()), L = this.p.map(() => new Quaternion()), R = new Quaternion(); this.serp = this.names.filter((q) => /^s\d+$/.test(q)).length > 6;
     for (const [name, r] of Object.entries(pose)) { const i = this.index[name]; if (i === undefined) continue; const pr = name === 'root' && !this.serp ? [r[0], 0, r[2]] : r; const D0 = this.fk(L).D, par = this.parent[i]; R.copy(euler(R, ...pr)); L[i].copy(par < 0 ? ID : D0[par]).invert().multiply(R).multiply(D0[i]).normalize(); } // long chains blow up without this
-    this.rest = L; const f = this.fk(L); this.rD = f.D; this.rP = f.P; this.restY = -this.lowest(f.D, f.P) + this.lift; for (const p of f.P) p.y += this.restY;
+    for (const q of L) if (!Number.isFinite(q.x + q.y + q.z + q.w)) q.identity(); this.rest = L; const f = this.fk(L); this.rD = f.D; this.rP = f.P; this.restY = -this.lowest(f.D, f.P) + this.lift; for (const p of f.P) p.y += this.restY;
   }
 
   // ---------------------------------------------------------------- side chains

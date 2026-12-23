@@ -34,7 +34,7 @@ export class Brain {
   go(st, t = 1) { this.st = st; this.t = t; this.near = 0; this.rush = false; if (this.c.fight) this.c.fight.rushing = false; }
 
   // ---- frame -------------------------------------------------------------------------------------------------
-  update(dt) {
+  update(dt) { if (this.asleep) return; /* a boss that lets its arena do the talking */
     const c = this.c, C = this.C, T = c.fight; if (this.role === 'companion') return this.help(dt); if (this.duel) { if (this.mode !== 'fight') { const t = C.nearestFoe(c, 80); if (t) this.provoke(t, true); return; } } else if (this.mode !== 'fight') return this.rest(dt);
     if (c.brain !== this) c.brain = this; if (!this.choose(dt)) { this.relax(); return; } const t = this.target, d = this.dist(t);
     if (!c.boss && !this.duel && !this.stay) { this.lost = d > 42 || (flat(c.pos, this.home) > 90 && c.fight.hurtT > 8) ? this.lost + dt : 0; if (this.lost > 4) { this.relax(); return; } }

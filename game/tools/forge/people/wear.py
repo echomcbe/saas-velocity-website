@@ -69,7 +69,8 @@ class Wear(Hair):
         return f
     # ---------------------------------------------------------------- garments
     def garment(s, m, paint, lo, hi, tris, res=.0042, tex=1., node='body', w=None, keep=None, mat='cloth', wd=.014, name=None):
-        P_ = s.solid(mat, m, lo, hi, res, tris, w or (lambda P: s.weigh(P, m.groups(P), m.gn, wd)), paint, tex, node, keep=keep); s.layers.append(s.dense); return P_
+        P_ = s.solid(mat, m, lo, hi, res, tris, w or (lambda P: s.weigh(P, m.groups(P), m.gn, wd)), paint, tex, node, keep=keep); G = m.groups(s.dense.v); j_ = np.argmin(G, 1); s.dense.arm = np.array([n.startswith(('arm', 'fb', 'fc')) for n in m.gn])[j_]; s.layers.append(s.dense); return P_
+    def hull(s, P): return np.min([m.hull(P) if hasattr(m, 'hull') else m(P) for m in s.layers], 0)
     def trousers(s, paint, ease=.0, r=(.086, .064, .050), y1=1.02, y0=.10, tris=2200, folds=1., flare=0., low=None, keep=None, knee=0.):
         b = s.b; m = Mix(.03); L = b['limb'] ** .7; B = Sdf(g='leg', k=.022); r0, r1, r2 = [q * L + ease for q in r]; B.cap(s.Hj + V(.002, -.005, -.004), s.K, r0, r1, .02); end = s.K + (s.A - s.K) * ((s.K[1] - y0) / (s.K[1] - s.A[1])); B.cap(s.K, end, r1, r2 + flare, .018); B.ell(s.K + V(0, .004, .012), [r1 * .92, .055, r1 * .92], .02); B.ell(lerp(s.K, s.A, .30) + V(.004, 0, -.018), [r1 * .85, .10, r1 * .85], .02)
         m.add(B, 'leg'); m.add(s.torso(ease + .004, .90, y1), 'hips', .035); m.also(s.leg_folds(s.K[1], .0045 * folds)); m.also(s.leg_folds(s.Hj[1] - .075, .0040 * folds, .030, .05, 5., 0.)); low and m.also(s.leg_folds(low, .0060 * folds, .024, .045, 7., 0.)); s.legm = m; X = s.legw + .13
@@ -85,11 +86,12 @@ class Wear(Hair):
         m.also(s.leg_folds(ay + .055, .0042 * slouch, .022, .035, 8., 0.)); m.cut(lambda P: np.linalg.norm(np.c_[np.abs(P[:, 0]) - t[0], (P[:, 1] - top - .012) * 1.5, P[:, 2] - t[2]], axis=1) - r * L * .86, .006); s.bt = dict(top=top, sole=sole, g=g, cuffh=cuffh, cuff=cuff)
         lo, hi = V(ax - .095, -.004, az - .115), V(ax + .115, top + .03, az + .205)
         for sg in (1, -1): a, b_ = lo * V(sg, 1, 1), hi * V(sg, 1, 1); s.garment(m, paint, np.minimum(a, b_), np.maximum(a, b_), tris // 2, .0036, tex)
+        s.bootm = lambda P, L=tuple(s.layers[-2:]): np.minimum(L[0](P), L[1](P))
     def footxy(s, P): ax, ay, az = s.A; yaw = np.radians(8); q = np.c_[np.abs(P[:, 0]) - ax, P[:, 1], P[:, 2] - az]; return q[:, 0] * np.cos(yaw) - q[:, 2] * np.sin(yaw), q[:, 1], q[:, 0] * np.sin(yaw) + q[:, 2] * np.cos(yaw)
     # ---------------------------------------------------------------- bands laid on what is already worn
     def skinline(s, y, n=40, tilt=0., off=.004, z0=-.006, f=None, ytab=None):
         """Points round the body at height y, on the outside of all layers so far."""
-        a = np.arange(n) / n * 2 * np.pi; d = np.stack([np.sin(a), 0 * a, np.cos(a)], 1); f = f or (lambda P: np.min([m(P) for m in s.layers], 0)); yy = (y + tilt * np.cos(a)) if ytab is None else ytab(a); o = np.c_[0 * a, yy, z0 + 0 * a]; t = np.full(n, .34)
+        a = np.arange(n) / n * 2 * np.pi; d = np.stack([np.sin(a), 0 * a, np.cos(a)], 1); f = f or s.hull; yy = (y + tilt * np.cos(a)) if ytab is None else ytab(a); o = np.c_[0 * a, yy, z0 + 0 * a]; t = np.full(n, .34)
         for _ in range(26): t = np.maximum(t - np.maximum(f(o + d * t[:, None]), 0) * .8, .02)
         return o + d * (t + off)[:, None], d
     def band(s, C, D, w, t, wt, paint, n=None, tex=1.2, node='body', r=.4, prof=None):
@@ -97,14 +99,14 @@ class Wear(Hair):
         k = len(C); m = sweep2(C, prof if prof is not None else [(-1, -1), (1, -1), (.86, 1), (-.86, 1)], n or k, lambda t_, Q: D[cKDTree(C).query(Q)[1]], w=w, h=t, closed=True); return s.swept('cloth', m, wt, paint, tex=tex, node=node)
     def strap(s, pts, w, t, wt, paint, n=24, off=.004, tex=1.2, node='body', f=None, lay=True):
         """Strap through points that are pushed onto the clothes."""
-        f = f or (lambda P: np.min([m(P) for m in s.layers], 0)); C = catmull(np.asarray(pts, float), n); C = onto(f, C, off) if lay else C; m = sweep2(C, [(-1, -1), (1, -1), (.86, 1), (-.86, 1)], n, lambda t_, Q: grad(f, Q), w=w, h=t); return s.swept('cloth', m, wt, paint, tex=tex, node=node)
+        f = f or s.hull; C = catmull(np.asarray(pts, float), n); C = onto(f, C, off) if lay else C; m = sweep2(C, [(-1, -1), (1, -1), (.86, 1), (-.86, 1)], n, lambda t_, Q: grad(f, Q), w=w, h=t); return s.swept('cloth', m, wt, paint, tex=tex, node=node)
     def follow(s, g='torso'): return lambda v: s.group(v, g)
     def near(s, v):
         """Bone weights copied from the closest point already made."""
         P = np.vstack([p['v'] for p in s.parts if p['mat'] in ('cloth', 'skin')]); W = np.vstack([np.pad(p['w'], ((0, 0), (0, len(s.bones) - p['w'].shape[1]))) for p in s.parts if p['mat'] in ('cloth', 'skin')]); d, j = cKDTree(P).query(v, k=4); q = 1 / (d + 1e-4) ** 2; return (W[j] * q[..., None]).sum(1) / q.sum(1)[:, None]
     def front(s, x, y, f=None, off=0., back=False):
         """The point of the clothes straight in front of (x, y), and its normal."""
-        f = f or (lambda P: np.min([m(P) for m in s.layers], 0)); p = ray(f, V(x, y, -.5 if back else .5), V(0, 0, 1 if back else -1), .55, True); n = grad(f, p[None])[0]; return p + n * off, n
+        f = f or s.hull; p = ray(f, V(x, y, -.5 if back else .5), V(0, 0, 1 if back else -1), .55, True); n = grad(f, p[None])[0]; return p + n * off, n
     def ringclasp(s, c, n, R=.016, r=.0038, paint=None, wt='chest', up=None, node='body', seg=16): s.swept('cloth', torus(c, n, R, r, seg, 6), wt, paint or brass(), tex=1.3, node=node)
     def ball(s, c, r, wt, paint, node='body', n=7, sq=(1, 1, 1)): m = lathe(c, (0, 1, 0), [(max(np.sin(a), 1e-4) * r, -np.cos(a) * r) for a in np.linspace(0, np.pi, 5)], n); s.swept('cloth', m, wt, paint, node=node)
 

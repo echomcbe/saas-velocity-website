@@ -16,7 +16,7 @@ const FS = /* glsl */`
 varying vec2 vUv; varying vec4 vA,vB,vM,vS;
 void main(){ vec2 uv=vUv; if(vB.w>0.){ vec2 n=nz(vUv*.3+vec2(vS.x,vS.x*3.7-uT*.42)).ra-.5; uv+=n*vB.w*(.15+.85*uv.y)*.5; uv=clamp(uv,.02,.98); }
   float ti=floor(vM.x+.5); vec4 t=texture2D(uSpr,(vec2(mod(ti,8.),floor(ti/8.))+uv)/8.); float u=vM.w; float k=1.; if(vM.z>.01){ float th=smoothstep(.12,1.,u)*vM.z*1.25-.08; k=smoothstep(th,th+.3,t.b); }
-  float a=t.r*k*vA.a*smoothstep(-.02,min(.3,vS.z*.55),vS.y); float glow=smoothstep(0.,.3,vM.y); vec3 c=mix(vA.rgb,vB.rgb,clamp(t.g*(1.15-u*.6),0.,1.)); c*=mix(t.a*1.2*lit(),vec3(1.),glow); put(c,a,vM.y); }`;
+  float a=t.r*k*vA.a*smoothstep(-.02,min(.3,vS.z*.55),vS.y); float glow=smoothstep(0.,.3,vM.y); vec3 c=mix(vA.rgb,vB.rgb,clamp(t.g*(1.15-u*.6),0.,1.)); c*=mix((.34+.8*t.a)*lit(),vec3(1.),glow); put(c,a,vM.y); }`;
 
 const r = (a) => (typeof a === 'number' ? a : a[0] + Math.random() * (a[1] - a[0]));
 /** Presets (made once in kits.js) describe a spray:

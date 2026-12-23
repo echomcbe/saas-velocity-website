@@ -33,7 +33,7 @@ export const Show = {
   point(to, kx = 0, kz = 0, out) { this.chest(to, out); const r = (to.radius || 0.5) * 0.7; out.x -= kx * r; out.z -= kz * r; return out; },
   number(a, text, kind) { if (!this.g.fx?.number) return; this.chest(a, W); W.y += (a.height || 1.6) * 0.45 + (typeof text === 'string' && !(+text >= 0) ? 0.55 : 0); /* words float above the figures */ this.g.fx.number(W, text, { kind, actor: a }); },
   sound(name, a, gain = 1) { this.g.audio?.play?.(name, a?.pos ? { pos: a.pos, gain } : { gain }); },
-  play(a, name, o) { try { return a.play?.(name, o) || 0; } catch (e) { return 0; } },
+  play(a, name, o) { if (name !== 'faint' && name !== 'reach' && name !== 'point' && this.bodyFree(a) < 2) return 0; /* better no motion than a standing one in the water */ try { return a.play?.(name, o) || 0; } catch (e) { return 0; } },
   shake(n, t) { this.g.fx?.shake?.(n, t); },
   feel(a) { return FEEL[a?.fight?.style] || PLAIN; },
   showHit(to, o, n, mine, hurts) {

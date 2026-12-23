@@ -58,9 +58,9 @@ function* yes(c, p, P) { c.stop(); c.calm(); if (c.medium === 'air') c.landNow()
 function* bow(c, p) { c.stop(); c.calm(); c.lookAt(p); yield 1.2; c.turnTo(p.pos); yield 0.7; yield c.play('eat') * 0.6; c.calm(); yield c.play('happy'); yield 1; c.lookAt(null); }
 /** It walks along with you for a while, beside you like an old friend, and then goes its own way. */
 export function* stroll(M, p) {
-  const c = M.c, g = M.g, end = g.time + rand(18, 46); let still = 0; c.calm(); if (c.medium === 'air') c.fly(1.8 + c.size * 0.4); c.lookAt(p); yield c.play('happy') * 0.6; c.lookAt(null);
+  const c = M.c, g = M.g, end = g.time + rand(18, 46); let still = 0; if (c.top < 4) { c.lookAt(p); yield 2.5; c.lookAt(null); return; } c.calm(); if (c.nature.flies || c.medium === 'air') c.fly(1.8 + c.size * 0.4); c.lookAt(p); yield c.play('happy') * 0.6; c.lookAt(null);
   while (g.time < end && still < 6) { const sp = p.vel ? Math.hypot(p.vel.x, p.vel.z) : 0, d = flat(c.pos, p.pos); if (d > 36 || p.alive === false || g.combat?.inFight) break; if (sp < 0.4) { still += 0.8; if (d < 5 + c.size) { c.stop(); c.turnTo(p.pos); c.lookAt(p); } yield 0.8; continue; } still = 0; c.lookAt(null); const y = Math.atan2(p.vel.x, p.vel.z), s = c.bias * (2.4 + c.radius * 1.7); a.set(p.pos.x + Math.cos(y) * s + Math.sin(y) * 1.4 + p.vel.x * 0.7, p.pos.y, p.pos.z - Math.sin(y) * s + Math.cos(y) * 1.4 + p.vel.z * 0.7); const q = flat(a, c.pos); if (q > 0.8) c.moveTo(a, clamp(sp + (q - 1) * 0.8, c.cruise * 0.7, c.top * 0.9), { near: 0.5 }); yield 0.45; }
-  c.stop(); c.turnTo(p.pos); c.lookAt(p); yield 0.7; g.audio?.play?.('call_' + c.cls, { pos: c.pos, gain: 0.5 }); yield c.play('happy'); c.lookAt(null); M.group?.place(c, a, M.group.spot); c.moveTo(a, c.cruise * 1.2); yield -1;
+  c.stop(); c.turnTo(p.pos); c.lookAt(p); yield 0.7; g.audio?.play?.('call_' + c.cls, { pos: c.pos, gain: 0.5 }); yield c.play('happy'); c.lookAt(null); M.group?.place(c, a, M.group.spot); c.moveTo(a, c.cruise * (c.medium === 'air' ? 2.5 : 1.2)); yield -1; if (c.medium === 'air') c.landNow();
 }
 /** At the edge of a village: they stand and look at people, and people look back. */
 export function* visit(M) {

@@ -24,7 +24,7 @@ export class Motes {
         a*=vA; if(a<.003) discard; gl_FragColor=vec4(vC*uG,a); }` });
     this.obj = new THREE.Points(g, this.mat); this.obj.frustumCulled = false; this.obj.renderOrder = 5; set.scene.add(this.obj); set.actors.push(this);
   }
-  update() { this.mat.uniforms.uH.value = (globalThis.game?.renderer.domElement.height || 540) * 0.5; } dispose() { this.geo.dispose(); this.mat.dispose(); this.obj.removeFromParent(); }
+  update() { this.mat.uniforms.uH.value = (globalThis.game?.renderer?.domElement.height || 540) * 0.5; } dispose() { this.geo.dispose(); this.mat.dispose(); this.obj.removeFromParent(); }
 }
 
 /** A ribbon of light along a curve: a stream of life, a falling ring, a comet. head and tail 0..1 say which part can be seen. */

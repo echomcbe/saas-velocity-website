@@ -10,7 +10,7 @@ export class Battle {
   build(root) {
     this.el = el(`<div class="battle"><div class="heads"></div>
       <div class="lock"><svg viewBox="0 0 100 100" aria-hidden="true"><g class="l1">${[0, 1, 2].map((i) => `<path transform="rotate(${i * 120} 50 50)" d="M22.6 18.8A41 41 0 0 1 77.4 18.8"/>`).join('')}</g><g class="l2">${[0, 1, 2].map((i) => `<path transform="rotate(${60 + i * 120} 50 50)" d="M50 21L54.4 12.6L50 8L45.6 12.6Z"/>`).join('')}</g></svg></div>
-      <svg class="threat" viewBox="-100 -100 200 200" aria-hidden="true">${[0, 1, 2, 3].map(() => '<path d="M-22 -84A87 87 0 0 1 22 -84L15 -78A80 80 0 0 0 -15 -78Z"/>').join('')}</svg>
+      <svg class="threat" viewBox="-100 -100 200 200" aria-hidden="true">${[0, 1, 2, 3].map(() => '<path d="M-27 -82.7A87 87 0 0 1 27 -82.7A128 128 0 0 0 4.6 -90L0 -96L-4.6 -90A128 128 0 0 0 -27 -82.7Z"/>').join('')}</svg>
       <section class="boss" aria-label="Boss"><div class="b-face">${medal('none', '')}</div><div class="b-main"><div class="b-top"><h2></h2><span class="b-title"></span><span class="b-rage">Enraged</span></div><div class="b-bar"><i class="lag"></i><i class="fill"></i><i class="glint"></i><div class="b-marks"></div></div><div class="b-shell"><i></i></div><p class="b-key">${icon('crown')}<span></span></p><div class="b-stag"><i></i><em>Open to attack</em></div></div></section>
       <div class="card-in" aria-live="assertive"></div><div class="banner"></div><div class="won"></div></div>`); root.append(this.el);
     const q = (s) => $(this.el, s); this.n = { heads: q('.heads'), lock: q('.lock'), boss: q('.boss'), face: q('.b-face .medal'), faceIn: q('.b-face .in'), name: q('.boss h2'), title: q('.b-title'), bar: q('.b-bar'), marks: q('.b-marks'), stag: q('.b-stag'), shell: q('.b-shell'), key: q('.b-key span'), card: q('.card-in'), banner: q('.banner'), won: q('.won') }; this.threatEls = [...this.el.querySelectorAll('.threat path')];
@@ -46,7 +46,7 @@ export class Battle {
   }
   /** The parts of the screen that belong to the rest of the display. Looked up a few times a second. */
   zones() {
-    const Z = this.Z || (this.Z = []), R = this.ui.root, H = this.zoneEls || (this.zoneEls = ['.vitals', '.kit', '.chain', '.tool', '.goal', '.compass', '.boss', '.tell', '.omen'].map((s) => $(R, s)).filter(Boolean)); let i = 0;
+    const Z = this.Z || (this.Z = []), R = this.ui.root, H = this.zoneEls || (this.zoneEls = ['.vitals', '.kit', '.chain', '.tool', '.goal', '.compass', '.boss', '.tell', '.omen', '.teach'].map((s) => $(R, s)).filter(Boolean)); let i = 0;
     for (const e of H) { const c = getComputedStyle(e); if (+c.opacity < 0.2 || c.display === 'none' || e.classList.contains('off') || (e.classList.contains('tell') && !e.childElementCount)) continue; const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue; const z = Z[i] || (Z[i] = { l: 0, t: 0, r: 0, b: 0 }); i++; z.l = r.left; z.t = r.top; z.r = r.right; z.b = r.bottom; } this.zn = i;
   }
   /** Moves a name plate out of the way: inside the screen, clear of the display and of the plates that already stand. */
@@ -60,7 +60,7 @@ export class Battle {
   }
   threat(me, now) { // an arc round the middle of the screen points at attackers you cannot see
     const L = this.threats, a = this.g.camera.matrixWorld.elements, yaw = Math.atan2(-a[8], -a[10]); let i = 0; for (let j = L.length - 1; j >= 0; j--) if (now > L[j].end || L[j].a.alive === false) L.splice(j, 1);
-    for (const t of L) { if (i >= 4) break; const h = Math.atan2(t.a.pos.x - me.pos.x, t.a.pos.z - me.pos.z); let q = (yaw - h) % TAU; if (q > Math.PI) q -= TAU; if (q < -Math.PI) q += TAU; if (Math.abs(q) < 0.62) continue; const e = this.threatEls[i++]; e.setAttribute('transform', `rotate(${(q * 57.3).toFixed(1)})`); cls(e, 'on', true); cls(e, 'hard', t.hard); }
+    for (const t of L) { if (i >= 4) break; const h = Math.atan2(t.a.pos.x - me.pos.x, t.a.pos.z - me.pos.z); let q = (yaw - h) % TAU; if (q > Math.PI) q -= TAU; if (q < -Math.PI) q += TAU; if (Math.abs(q) < 0.62) continue; const o = this.o2 || (this.o2 = { x: 0, y: 0, z: 0 }); if (this.spot(t.a, o, 'chest') && o.x > innerWidth * 0.05 && o.x < innerWidth * 0.95 && o.y > 0 && o.y < innerHeight) continue; const e = this.threatEls[i++]; e.setAttribute('transform', `rotate(${(q * 57.3).toFixed(1)})`); cls(e, 'on', true); cls(e, 'hard', t.hard); }
     for (; i < 4; i++) cls(this.threatEls[i], 'on', false);
   }
 
@@ -76,7 +76,7 @@ export class Battle {
   marks(B) { const P = Array.isArray(B.phases) ? B.phases : [], out = []; P.forEach((p, i) => { if (!i) return; let at = typeof p === 'object' ? p.at : p; if (typeof at !== 'number') at = 1 - i / P.length; if (at > 1) at /= 100; out.push(`<span style="left:${(at * 100).toFixed(1)}%" title="${esc(p.name || '')}"></span>`); }); this.n.marks.innerHTML = out.join(''); this.ph = -1; }
   /** The name card at the start of a boss fight. */
   intro(c) {
-    const B = this.g.combat?.boss || {}, d = c?.data || {}, cl = B.cls || c?.cls || d.cls || 'fire', n = this.n.card; if (!c) return; this.hush = true; n.innerHTML = `<div class="ci-line"></div><div class="ci-ros" data-cls="${cl}"></div><div class="ci" data-cls="${cl}">${medal(cl, icon('c-' + cl))}<div><h1>${esc(B.name || this.S.bodyName(c))}</h1><p>${esc(B.title || d.title || '')}</p></div></div>`; n.dataset.cls = cl; restart(n, 'on'); this.ui.after(3.1, () => { n.classList.remove('on'); this.hush = false; });
+    const B = this.g.combat?.boss || {}, d = c?.data || {}, cl = B.cls || c?.cls || d.cls || 'fire', n = this.n.card; if (!c) return; this.hush = true; this.ui.root.toggleAttribute('data-intro', true); this.ui.cancel(this.inT); n.innerHTML = `<div class="ci-line"></div><div class="ci-ros" data-cls="${cl}"></div><div class="ci" data-cls="${cl}">${medal(cl, icon('c-' + cl))}<div><h1>${esc(B.name || this.S.bodyName(c))}</h1><p>${esc(B.title || d.title || '')}</p></div></div>`; n.dataset.cls = cl; restart(n, 'on'); this.inT = this.ui.after(3.1, () => { n.classList.remove('on'); this.hush = false; this.ui.root.toggleAttribute('data-intro', false); });
   }
   phase(i, name) { const B = this.g.combat?.boss, n = this.n.banner; if (!name) name = B?.phases?.[i]?.name; if (i < 1 && !name) return; n.dataset.cls = B?.cls || this.n.boss.dataset.cls || 'none'; n.innerHTML = `<i></i><b>${esc(name || 'Phase ' + (i + 1))}</b><i></i>`; restart(n, 'on'); this.ui.cancel(this.banT); this.banT = this.ui.after(2.6, () => n.classList.remove('on')); }
   /** The ring you won, held up to the light. */

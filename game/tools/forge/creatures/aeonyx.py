@@ -17,7 +17,7 @@ sky in the wings, electric in the fine forked lines, fairy in the plumes of the 
 Motif: the open ring. Eye, crown, chest, the twelve, wings, tail. Colour: 60 moonstone and ivory, 30 dusk blue, 10 light.
 
 STAGE is the phase here, not the age: 1 The Circle (asleep, closed), 2 The Twelve (parts spread, each awake), 3 The Whole (everything home)."""
-import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import sys, os, json; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import plans; PHASE = plans.STAGE; plans.STAGE = 3  # the body has the same size in all three phases
 from plans import *
 GLOW = '#8fa0dc'; K = Beast('aeonyx'); b = K.b; X = hexc; pi = np.pi; ph = lambda a, c, d: (a, c, d)[PHASE - 1]
@@ -139,6 +139,9 @@ for i in range(21):  # and one row of small ones that covers the lip itself
 for i in range(10):  # the throat: small close feathers that grow towards the breast and stop at the edge of the ring
     t = lerp(.93, .045, i / 9); j = int(t * 59); T = unit(K.nline[min(59, j + 1)] - K.nline[max(0, j - 1)]); fr = unit(np.cross(X_, T)); fr = fr if fr[2] > 0 else -fr; g_ = i / 9
     for a in ((0., .50, 1.0, 1.5) if i % 2 == 0 else (.25, .75, 1.25)): lay(K.nline[j], fr * np.cos(a) + X_ * np.sin(a), -T + V(.55 * g_ * a, 0, 0), lerp(.18, .26, g_), lerp(.054, .080, g_), 'wreath' if a < .6 else 'wreath4', 'neck2' if t > .66 else 'neck1' if t > .40 else 'neck' if t > .20 else 'chest', lerp(.20, .30, g_), bend=-.05, m=6)
+for i, t in enumerate((.12, .34, .56, .78, .98)):  # and down the back of the upper arm, so that it is dressed from behind too
+    o = lerp(LG[0], LG[1], t)
+    for x in ((-.75, 0., .75) if i % 2 == 0 else (-.38, .38, 1.15)): lay(o, (x, 0, -1), (.06 * x, -1, -.10), .36 - .02 * i, .078, 'cov2' if i < 3 else 'mane2', 'faR', .12, bend=-.05, m=6)
 for t, L_ in ((.00, .36), (.16, .33), (.33, .28), (.50, .22), (.66, .16)):  # feathering behind the forearm
     o = lerp(LG[1], LG[2], t)
     for x, k in ((.18, 1.), (.75, .8)): lay(o, (x, 0, -1), (.10 + .2 * x, -.72, -.62), L_ * k, .052 * k ** .5, 'mane2' if x < .5 else 'ruff2', 'fbR', .20, bend=-.12, two=True)
@@ -148,7 +151,7 @@ for r_, (t, L_, w, pal) in enumerate(((.20, .27, .060, 'ruff2'), (.42, .27, .062
 tl = catmull([rg(-90, .30, -.3), WS[2] + V(0, .02, 0), WS[3]] + TP[1:], 200); K.tl = tl
 for i in range(38):
     t = .030 + .870 * i / 37; z_ = np.interp(t, np.linspace(0, 1, 200), tl[:, 2]); k = np.interp(t, [.03, .10, .25, .5, .9], [.80, .92, 1., .8, .34]); ti = int(np.clip((-.98 - z_) / TL * NT, -1, NT - 1)); bn = f'tail{ti}' if z_ < -.98 else 'hips' if z_ < -.55 else 'spine'
-    for a in ((0., .62, 1.24) if i % 2 == 0 else (.31, .93)): p, T, n = K.aim(tl, t, a, .5); K.lock(p, T, n, .27 * k, .080 * k * (1.08 if a < .1 else .92), bn, .10, .05, 0, 0, .28, K.T('back'))
+    for a in ((0., .62, 1.24) if i % 2 == 0 else (.31, .93)): p, T, n = K.aim(tl, t, a, .5); K.lock(p, T, n, .27 * k, .080 * k * (1.08 if a < .1 else .92), bn, .10 + .16 * smooth(.20, .05, t), .05, 0, 0, .28, K.T('back'))
 # ------------------------------------------------------------------ wings: a dark sky with twelve great feathers
 A_, E_, W_, T_ = V(.44, 2.28, -.20), V(.98, 2.66, -.42), V(1.36, 3.24, -.50), V(1.56, 3.66, -.55); K.pair('wa', 'chest', A_); K.pair('wb', 'wa', E_); K.pair('wc', 'wb', W_)
 e1, e2 = unit(V(1, 0, -.28)), V(0, 1, 0); fn = unit(np.cross(e1, e2)); fn = fn if fn[2] > 0 else -fn; arm = catmull([A_, E_, W_, T_], 121); la = np.array([0, 40, 80, 120]) / 120.
@@ -264,4 +267,16 @@ K.pose = ph({'neck': [.12, .02, -.04], 'neck1': [.32, .06, 0], 'neck2': [.28, .0
     {'neck': [-.04, .02, -.09], 'neck1': [.10, .10, -.05], 'neck2': [.16, .12, .07], 'head': [.26, .12, .12], 'faR': [-.16, 0, .02], 'fbR': [.10, 0, 0], 'faL': [.10, 0, -.02], 'fbL': [-.06, 0, 0], 'waR': [0, .06, .04], 'waL': [0, -.02, -.10], 'hips': [0, .05, 0]},
     {'neck': [-.16, .02, .05], 'neck1': [-.02, .08, .03], 'neck2': [.14, .10, -.03], 'head': [.32, .10, -.06], 'faR': [.08, 0, .02], 'fbR': [-.04, 0, 0], 'faL': [-.18, 0, -.02], 'fbL': [.10, 0, 0], 'waR': [0, .10, -.26], 'waL': [0, -.10, .26], 'wbR': [0, 0, -.10], 'wbL': [0, 0, .10], 'hips': [0, .05, 0]})
 for i in range(NT): K.pose[f'tail{i}'] = [0, -np.interp(i, [0, 1, 3, 9, 13], ph([.16, .34, .39, .39, .30], [.12, .28, .34, .34, .20], [.12, .26, .32, .30, .10])), 0]
-if __name__ == '__main__': K.save(res=.0075, tris=46000)
+def frame(i, phase):
+    """Position, axes and size of piece i in a phase (the same axes as in piece())."""
+    a0, R_, dp, tw, pt, sz, sg = seat(i, phase); o = rg(a0, R_, dp); O = unit(o - rg(0, 0, dp)); T0 = unit(rg(a0 + 1, R_, dp) - o) * sg; pt = np.radians(pt); O, T0 = O * np.cos(pt) - T0 * np.sin(pt), T0 * np.cos(pt) + O * np.sin(pt); c_, s_ = np.cos(np.radians(30 + tw)), np.sin(np.radians(30 + tw)); return o, np.stack([O * s_ + F_ * c_, T0, -O * c_ + F_ * s_], 1), sz
+def seats():
+    """For the game: where part0..part11 belong in every phase, as position (from the chest bone), turn (x y z w) and size, seen from the phase this file was built in."""
+    from scipy.spatial.transform import Rotation
+    out = {}
+    for p in (1, 2, 3):
+        out[('circle', 'twelve', 'whole')[p - 1]] = q_ = []
+        for i in range(12): (o, A1, z1), (_, A0, z0) = frame(i, p), frame(i, PHASE); q_.append(dict(bone=f'part{i}', cls=CLS[i], pos=[round(float(x), 5) for x in o - (C0 - V(0, .40, .05))], quat=[round(float(x), 5) for x in Rotation.from_matrix(A1 @ A0.T).as_quat()], scale=round(z1 / z0, 4)))
+    return out
+if __name__ == '__main__':
+    K.save(res=.0075, tris=38000); J = json.load(open(sys.argv[1] + '.json')); J.update(phase=PHASE, seats=seats()); json.dump(J, open(sys.argv[1] + '.json', 'w'))

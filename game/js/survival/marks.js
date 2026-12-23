@@ -17,13 +17,13 @@ void main(){ float r=length(vUv), a=atan(vUv.x,vUv.y); vec4 o=vec4(0.); vec3 dar
   float f=smoothstep(1.05,.8,uK); put(o,dark,line(r-uK,.04)*.5*f); put(o,mix(uC2,vec3(1.),uGood),line(r-uK,.024)*f);
   put(o,uC,line(r-(uT+uHit*.5),.03*(1.-uHit)+.004)*(1.-uHit)*step(.001,uHit));
   float s=step(0.,uArc)*step(abs(r-(uT-.13)),.02)*step(a+3.14159,uArc*6.28318); put(o,uC,s*.9);
- } else if(uMode<1.5){ // pull of the line: arc open at the bottom, needle, strength of the fish inside, lean marks
-  float t=(a+2.4)/4.8, in1=step(0.,t)*step(t,1.), R=.66; put(o,dark,.42*(1.-smoothstep(.72,.86,r))); put(o,dark,line(r-R,.1)*in1*.75);
+ } else if(uMode<1.5){ // pull of the line: arc open at the bottom, needle, strength of the fish inside, lean marks. The screens draw the dial themselves (uGood 1): then only the arrow is left here
+  if(uGood<.5){ float t=(a+2.4)/4.8, in1=step(0.,t)*step(t,1.), R=.66; put(o,dark,.42*(1.-smoothstep(.72,.86,r))); put(o,dark,line(r-R,.1)*in1*.75);
   vec3 zone=mix(vec3(.45,.62,.75),vec3(.55,.86,.42),smoothstep(.36,.42,t)); zone=mix(zone,vec3(.98,.72,.25),smoothstep(.76,.8,t)); zone=mix(zone,vec3(.95,.25,.18),smoothstep(.88,.92,t));
   put(o,zone,line(r-R,.055)*in1*(t<uK?1.:.28)); float nd=abs(t-uK)*4.8*R; put(o,cream,(1.-smoothstep(.016,.032,nd))*step(R-.13,r)*step(r,R+.13)*in1);
-  put(o,dark,line(r-.4,.05)*.8); put(o,uC,line(r-.4,.034)*step((a+3.14159)/6.28318,uB)); 
-  vec2 p=vec2(abs(vUv.x),vUv.y); float ch=abs(p.y)+(p.x-.17)*1.; float sd=step(0.,vUv.x*uSide); put(o,cream,line(ch-.1,.022)*step(.1,p.x)*step(p.x,.28)*sd*step(.05,abs(uSide))*(.5+.5*sin(uHit*9.)));
-  put(o,vec3(.95,.25,.18),line(r-.82,.02)*uArc*(.6+.4*sin(uHit*30.)));
+  put(o,dark,line(r-.4,.05)*.8); put(o,uC,line(r-.4,.034)*step((a+3.14159)/6.28318,uB)); }
+  vec2 p=vec2(abs(vUv.x),vUv.y); float ch=abs(p.y)+(p.x-.17)*1.; float sd=step(0.,vUv.x*uSide)*step(.05,abs(uSide))*(.5+.5*sin(uHit*9.)); put(o,cream,line(ch-.1,.022)*step(.1,p.x)*step(p.x,.28)*sd*(1.-uGood)); if(uGood>.5) for(int i=0;i<2;i++){ float e=abs(p.y)*.9+(p.x-.42-float(i)*.26); put(o,dark,line(e,.075)*step(abs(p.y),.4)*sd*.6); put(o,uC,line(e,.05)*step(abs(p.y),.37)*sd); }
+  put(o,vec3(.95,.25,.18),line(r-.82,.02)*uArc*(1.-uGood)*(.6+.4*sin(uHit*30.)));
  } else { // sight of the bow: ring closes with the draw, dot, small steps for the drop, gold on a weak spot
   vec3 c=mix(cream,uC,uGood); float R=mix(.62,.2,uK); put(o,dark,line(r-R,.028)*.45*uB); put(o,c,line(r-R,.013)*uB); float dt=max(uB,uGood); put(o,dark,.6*(1.-smoothstep(.03,.05,r))*dt); put(o,c,(1.-smoothstep(.016,.03,r))*dt); put(o,uC,line(r-.13,.02)*uGood);
   put(o,c,line(r-.2,.008)*.5*uB); for(int i=0;i<3;i++){ float y=i==0?uPins.x:i==1?uPins.y:uPins.z; put(o,c,(1.-smoothstep(.006,.014,abs(vUv.y+y)))*step(abs(vUv.x),.07-float(i)*.016)*.75*step(.001,y)*uPins.w); }

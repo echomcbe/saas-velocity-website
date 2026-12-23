@@ -142,7 +142,7 @@ export class FX {
   slowmo(scale = 0.25, time = 0.3) { if (!this.slow.length) this.baseScale = this.g.timeScale || 1; const s = Math.max(0.02, scale); this.slow.push({ s, t: time }); this.g.timeScale = Math.min(this.g.timeScale, s); }
   light(pos, color, power = 1, time = 0.4) { const c = Array.isArray(color) ? color : PAL[color] ? this.kit(color).light : new THREE.Color(color).toArray(); return this.lights.add(pos, c, Math.min(2.4, power > 3 ? power / 6 : power), time); }
   /** frozen after-image of an actor (or any Object3D) in the colours of a class */
-  ghost(actor, { cls = 'electric', time = 0.4, strength = 1 } = {}) { const k = this.kit(cls); this.ghosts.add(actor.root || actor, k.dome.a, k.dome.b, time, Math.max(0.25, k.add), strength); }
+  ghost(actor, { cls = 'electric', time = 0.4, strength = 1 } = {}) { const k = this.kit(cls); const G = k.ghost || [k.dome.a, k.dome.b]; this.ghosts.add(actor.root || actor, G[0], G[1], time, Math.min(0.6, Math.max(0.2, k.add * 0.7)), strength); }
   scale(actor) { const h = actor?.height || 1.8; return Math.min(2.6, Math.max(0.65, h / 2.2)); }
 
   /** the element is drawn in before a move. returns stop() */

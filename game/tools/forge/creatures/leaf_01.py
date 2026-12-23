@@ -22,8 +22,8 @@ S, L, H = 1.36, .50, .95
 K.pal('leaf', ['#0a4429', '#176d33', '#389a3a', '#9ad046'], rib='#cdea84', rim='#7cc642', rimw=.10, rough=.62); K.pal('young', ['#1f7a34', '#5cb83c', '#c4e85a'], rib='#e4f6a0', rough=.6); K.pal('ivy', ['#0a3f2a', '#14653a', '#2f8a45'], rib='#b9e08a', rough=.6); K.pal('fern', ['#1d5c26', '#3f9a34', '#9fd44c'], rough=.7)
 K.pal('petal', ['#ffe6d2', '#ff9a83', '#ff6a63', '#f04a5c'], rim='#ffb3a2', rimw=.07, rough=.6); K.pal('heart', ['#ff9d1f', '#ffd24a', '#fff0a0'], glow=(.35, .75)); K.pal('bud', ['#2c8038', '#e8546a', '#ff9c8c'], rough=.6)
 K.pal('trunk', ['#3d2618', '#5a3a22', '#7d5630', '#a57c49', '#e9d5a6'], rough=.75); K.pal('root', ['#4a3020', '#523420', '#5f3a22'], rough=.8); K.pal('point', ['#5a3a22', '#7d5630', '#b98f58', '#f0dfb4', '#fff4d6'], rough=.6); K.pal('vine', ['#3a5a24', '#4e7a2c', '#7fae3e'], rough=.7); K.pal('hoof', ['#2a1d14', '#1e1a16', '#33402a'], rings=3, rough=.42)
-K.pal('mane', ['#35170b', '#5a2a12', '#86471f', '#b0713a', '#dfae6c'], rough=.75); K.pal('turn', ['#2a1209', '#4a260f', '#6a4a1c', '#6f8a30', '#a9cc4e'], rough=.75); K.pal('strand', ['#4a220f', '#7d421d', '#b0713a', '#e6bd80'], rough=.75); K.pal('slim', ['#3a3214', '#3c6424', '#63a336', '#b4dc58'], rib='#d6ee8e', rim='#8ccc48', rimw=.10, rough=.62); K.pal('brow', ['#3d2618', '#5a3a22', '#7d5630', '#c7a368', '#f3e2b8'], rough=.7); K.pal('barks', ['#4a3222', '#5f432c', '#86643e'], rough=.8)
-KIND = dict(mane='hair', turn='hair', strand='hair', slim='leaf', brow='bark', leaf='leaf', young='leaf', ivy='leaf', trunk='bark', root='bark', point='bark', petal='petal', barks='bark2')
+K.pal('mane', ['#35170b', '#5a2a12', '#86471f', '#b0713a', '#dfae6c'], rough=.75); K.pal('turn', ['#2a1209', '#4a260f', '#6a4a1c', '#6f8a30', '#a9cc4e'], rough=.75); K.pal('strand', ['#4a220f', '#7d421d', '#b0713a', '#e6bd80'], rough=.75); K.pal('tipm', ['#6a3216', '#9a5a2a', '#d09a5a', '#efcf98'], rough=.75); K.pal('tipt', ['#4a2c10', '#6a5a20', '#8fae3c', '#c6e070'], rough=.75); K.pal('slim', ['#3a3214', '#3c6424', '#63a336', '#b4dc58'], rib='#d6ee8e', rim='#8ccc48', rimw=.10, rough=.62); K.pal('brow', ['#3d2618', '#5a3a22', '#7d5630', '#c7a368', '#f3e2b8'], rough=.7); K.pal('barks', ['#4a3222', '#5f432c', '#86643e'], rough=.8)
+KIND = dict(tipm='hair', tipt='hair', mane='hair', turn='hair', strand='hair', slim='leaf', brow='bark', leaf='leaf', young='leaf', ivy='leaf', trunk='bark', root='bark', point='bark', petal='petal', barks='bark2')
 K.SHAPES = dict(K.SHAPES, king=([0, .10, .34, .62, .84, 1], [.16, .62, 1., .74, .30, .012]), ivy=([0, .06, .20, .33, .43, .56, .78, 1], [.34, .74, 1.0, .74, .52, .58, .30, .015]), blossom=([0, .22, .55, .78, .92, 1], [.14, .52, .96, 1., .78, .30]))
 # ------------------------------------------------------------------ legs end in real cloven hooves
 K.paw = lambda *a: None
@@ -55,14 +55,16 @@ e('head', (0, .030, -.035), (.150, .150, .200), .06); e('head', (0, .088, .075),
 e('head', (.032, -.074, .440), (.042, .044, .082), .035); e('head', (0, -.032, .516), (.058, .044, .036), .022); e('head', (.038, -.026, .516), (.024, .029, .030), .014)
 c('head', (.040, .112, .190), (.132, .110, .056), .026, .033, .036); c('head', (.112, -.034, .170), (.060, -.050, .320), .028, .024, .075)
 c('jaw', (0, -.112, .02), (0, -.124, .420), .080, .038, .05); e('jaw', (0, -.132, .450), (.043, .030, .046), .025)
-b.cut('head', h(.040, -.022, .546), V(.011, .013, .022) * H, .007 * H, rot(0, 28, 24)); e('head', (.092, .030, .140), (.074, .068, .092), .040); K.nz = .56; K.mouth(-.116, .35, .57, .0010, .2, -4.); K.nos = []
+b.cut('head', h(.040, -.022, .546), V(.011, .013, .022) * H, .007 * H, rot(0, 28, 24)); e('head', (.092, .030, .140), (.074, .068, .092), .040); K.nz = .56; K.mouth(-.126, .35, .57, .0010, .2, -9.); b.p.pop(); K.nos = []  # a closed mouth: only the drawn lip line, no cut, corners at rest
 K.ear((.112, .092, -.080), (.430, .175, -.175), .098, face=(.08, .02, 1), flat=.32, inner=.68)
-K.decal((.138, .032, .205), (.66, .05, .75), .072, [(-1.08, -.18), (-.68, .20), (-.12, .45), (.46, .45), (1.04, .10), (.84, -.20), (.40, -.42), (-.20, -.48), (-.74, -.38)], -9, .012, dict(top='#170904', low='#54290f', pupil='#0b0403', lash='#120805', slit=.66, tall=.62, iris=(.02, .01, .62), edge=.12, glow=.05))  # on the round orbit of a deer: large, dark, wet, gentle
+K.decal((.138, .032, .205), (.66, .05, .75), .072, [(-1.08, -.20), (-.70, .11), (-.12, .30), (.46, .30), (1.04, .02), (.84, -.23), (.40, -.42), (-.20, -.47), (-.74, -.39)], -9, .014, dict(top='#2c1207', low='#7a421c', pupil='#160803', lash='#2a140a', slit=.62, tall=.44, iris=(.0, -.07, .60), edge=.07, glow=.05))  # on the round orbit of a deer: large and brown, the heavy upper lid rests on the top quarter of the iris
 import hero
-def soft_eye(x, y, shape, base=hero.eye_paint, **k):  # a wet dark eye: a big soft sky light above, a small one below, warm light along the lower edge
-    c, e = base(x, y, shape, **dict(k, spark=0.)); ins = smooth(.0, -.10, poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(x.shape)); rgb = c[..., :3]
-    rgb = mix(rgb, hexc('#a8642c'), smooth(.36, .58, np.hypot(x - .02, y)) * smooth(.0, -.36, y) * ins * .55); sky = smooth(1.20, .70, np.hypot((x + .13) / .135, (y - .15) / .115)) * .94; sm = smooth(1.2, .8, np.hypot((x - .22) / .07, (y + .17) / .055)) * .5; g = np.maximum(sky, sm) * ins; rgb = mix(rgb, V(1, .98, .94), g); return np.dstack([rgb, c[..., 3:]]), mix(e, V(.8, .8, .78), g)
-hero.eye_paint = soft_eye
+def soft_eye(x, y, shape, base=hero.eye_paint, **k):  # a calm brown eye: warm iris, soft pupil, the shade of the lid above, one small soft light
+    c, e = base(x, y, shape, **dict(k, spark=0., pupil=k['low'], slit=.01)); ins = smooth(.0, -.12, poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(x.shape)); ix, iy, ir = k['iris']; r = np.hypot((x - ix) / ir, (y - iy) / ir)
+    I = mix(hexc(k['low']), hexc(k['top']), smooth(-.36, .16, y)); I = I * (1 + .16 * np.sin(np.arctan2(y - iy, x - ix) * 34) * smooth(.45, .8, r) * smooth(1.1, .9, r))[..., None]; I = mix(I, hexc('#a8642c'), smooth(.45, .85, r) * smooth(-.02, -.34, y) * .55); I = mix(I, hexc('#1c0b05'), smooth(.88, 1.12, r) * .85)
+    I = mix(I, hexc(k['pupil']), smooth(1.18, .72, np.hypot((x - ix) / (k['slit'] * ir), (y - iy) / (k['tall'] * ir)))); I = I * (1 - .55 * smooth(-.02, .22, y))[..., None]; rgb = mix(c[..., :3], I, ins)
+    g = smooth(1.45, .35, np.hypot((x + .17) / .105, (y - .075) / .080)) * .72 * ins; rgb = mix(rgb, V(1, .95, .86), g); return np.dstack([rgb, c[..., 3:]]), mix(e * .5, V(.55, .52, .47), g)
+hero.eye_paint = soft_eye; eyes0 = K._eyes; K._eyes = lambda *a, **k: dict(eyes0(*a, **k), rough=.6)  # no hard blue sky in the pupil
 K.freeze()
 # moss cushions along the spine and a moss cuff on each knee (part of the solid, remembered so they can be painted)
 MOSS = []
@@ -106,16 +108,20 @@ def frond(p, d, n, L_, w, bone, mirror=True, bend=-.45, pairs=11, pal='fern'):
         for sg in (-1, 1): flat_leaf(C[j], unit(s_ * sg + T[j] * (.45 + .5 * ti) - NN[j] * .12), NN[j], l, l * .20, ti)
     flat_leaf(C[36], T[36], NN[36], w * .30, w * .05, .95); K.parts.append(((np.vstack(vv), np.vstack(ff), np.c_[np.concatenate(tt) * .98 + 2 * K.T(pal), np.concatenate(xx)]), 8, bone, mirror)); K.hard2([C[0] - d * .02, C[12], C[25], C[38]], np.array([.010, .008, .005, .001]) * (L_ / .4) ** .5, 'vine', bone, mirror, n=12, seg=6)
 # ------------------------------------------------------------------ rut mane: rows of heavy locks from the cheeks to the breast
+rr = np.random.default_rng(11)
 def hair(p, d, n, L_, w, bone, pal, lift=.08, sag=.1, curl=0.):
     """One slim wavy lock of long hair: root under the skin, a flat body, a long taper."""
-    fl = unit(V(*d)); n = np.asarray(n, float); n = unit(n - fl * np.dot(n, fl)); sd = np.cross(fl, n); C = catmull([p - n * w * .6 - fl * w * .6, p + fl * L_ * .30 + n * L_ * lift + sd * curl * L_ * .07, p + fl * L_ * .64 + n * L_ * lift * .9 - sd * curl * L_ * .05 - V(0, sag * .3 * L_, 0), p + fl * L_ + n * L_ * lift * .4 + sd * curl * L_ * .14 - V(0, sag * L_, 0)], 9); R = np.interp(np.linspace(0, 1, 9), [0, .16, .36, .60, .82, 1], [.60, .95, .96, .62, .30, .04]) * w; T = np.gradient(C, axis=0)
+    fl = unit(V(*d)); n = np.asarray(n, float); n = unit(n - fl * np.dot(n, fl)); sd = np.cross(fl, n); C = catmull([p - n * w * .6 - fl * w * .6, p + fl * L_ * .30 + n * L_ * lift + sd * curl * L_ * .07, p + fl * L_ * .64 + n * L_ * lift * .9 - sd * curl * L_ * .05 - V(0, sag * .3 * L_, 0), p + fl * L_ + n * L_ * lift * .4 + sd * curl * L_ * .14 - V(0, sag * L_, 0)], 9); R = np.interp(np.linspace(0, 1, 9), [0, .16, .36, .60, .82, 1], [.60, .95, .92, .56, .25, .03]) * w; T = np.gradient(C, axis=0)
     for i in range(8): m = unit(n - unit(T[i]) * np.dot(n, unit(T[i]))); b.slab(bone, C[i], C[i + 1], R[i], R[i + 1], m, .50, .016 if i == 0 else .003, 1, 1)
     K.locks.append((catmull(C, 26), np.interp(np.linspace(0, 1, 26), np.linspace(0, 1, 9), R), sd, K.T(pal)))
+    # the last half of every lock runs out into a fine wavy tip (a small mesh of its own, so the point stays hair-thin)
+    m = 6; Q = catmull(C, 26); g = unit(T[-1]); wv = rr.choice([-1, 1]) * rr.uniform(.6, 1.1) if abs(sd[0]) < .98 or p[0] > .01 else 0.; E = np.array([Q[12], Q[16], Q[20] + sd * wv * .10 * w, Q[24] - sd * wv * .22 * w, Q[25] + g * L_ * .13 + sd * wv * .20 * w, Q[25] + g * L_ * .27 + sd * wv * .75 * w]) + n * w * .16; r_ = np.array([.62, .66, .50, .34, .19, .01]) * w; T_ = unit3(np.gradient(E, axis=0)); N_ = unit3(n - T_ * (T_ @ n)[:, None]); B_ = np.cross(T_, N_)
+    v = np.stack([E - B_ * r_[:, None], E + N_ * r_[:, None] * .42, E + B_ * r_[:, None], E - N_ * r_[:, None] * .34], 1).reshape(-1, 3); f_ = np.array([[i * 4 + a, i * 4 + (a + 1) % 4, (i + 1) * 4 + a] for i in range(m - 1) for a in range(4)] + [[i * 4 + (a + 1) % 4, (i + 1) * 4 + (a + 1) % 4, (i + 1) * 4 + a] for i in range(m - 1) for a in range(4)]); z = v[f_[0]]; f_ = f_ if np.cross(z[1] - z[0], z[2] - z[0]) @ (N_[0] - B_[0]) > 0 else f_[:, ::-1]
+    K.parts.append(((v, f_, np.c_[np.repeat(np.linspace(0, 1, m), 4) * .98 + 2 * K.T('tipm' if pal == 'mane' else 'tipt'), np.tile([1., 0., 1., .6], m)]), 8, bone, p[0] > .004))
 def wisp(p, d, n, L_, w, bone, pal, lift=.10, sag=.1, curl=0., mirror=True):
     """A thin strand with a needle point that lies over the big locks. Its own small mesh, so the point stays sharp."""
     fl = unit(V(*d)); n = np.asarray(n, float); n = unit(n - fl * np.dot(n, fl)); sd = np.cross(fl, n); m = 8; C = catmull([p - n * .012, p + fl * L_ * .30 + n * L_ * lift + sd * curl * L_ * .08, p + fl * L_ * .64 + n * L_ * lift * 1.05 - sd * curl * L_ * .06 - V(0, sag * .3 * L_, 0), p + fl * L_ + n * L_ * lift * .7 + sd * curl * L_ * .16 - V(0, sag * L_, 0)], m); t = np.linspace(0, 1, m); R = np.interp(t, [0, .2, .45, .75, 1], [.55, 1., .85, .45, .02]) * w; T = unit3(np.gradient(C, axis=0)); N_ = unit3(n - T * (T @ n)[:, None]); Q = np.cross(T, N_)
     v = np.stack([C - Q * R[:, None], C + N_ * R[:, None] * .34, C + Q * R[:, None], C - N_ * R[:, None] * .30], 1).reshape(-1, 3); g = np.array([[i * 4 + a, i * 4 + (a + 1) % 4, (i + 1) * 4 + a] for i in range(m - 1) for a in range(4)] + [[i * 4 + (a + 1) % 4, (i + 1) * 4 + (a + 1) % 4, (i + 1) * 4 + a] for i in range(m - 1) for a in range(4)]); z = v[g[0]]; g = g if np.cross(z[1] - z[0], z[2] - z[0]) @ (N_[0] - Q[0]) > 0 else g[:, ::-1]; K.parts.append(((v, g, np.c_[np.repeat(t, 4) * .98 + 2 * K.T(pal), np.tile([1., 0., 1., .6], m)]), 8, bone, mirror))
-rr = np.random.default_rng(11)
 def flow_neck(t, a, T, mid):
     fr_ = smooth(1.5, 2.9, a); fl = -T + V(0, -.20 - .60 * fr_, -.42 * (1 - fr_)); wv = .16 * np.sin(t * 11 + a * 1.7); e_a = V(np.cos(a), 0, np.sin(a)); fl = fl + e_a * wv
     if mid: fl[0] = 0
@@ -240,7 +246,7 @@ def star(A, N, q, P):  # the white star of a deer, drawn as a leaf: the same lea
 def lid_line(A, N, q, P):  # the modelled eyelid carries the same dark line as the rim of the eye, so both meet as one clean edge
     e = K.dec[0]; r = (A - e['o']) / e['z']; x, y = r @ e['u'], r @ e['v']; near = np.linalg.norm(r, axis=1) < 2.2; d = np.full(len(A), 9.); sh = catmull(np.c_[np.vstack([e['shape'], e['shape'][:1]]), np.zeros(len(e['shape']) + 1)], 90)[:-1, :2]
     if near.any(): d[near] = poly(x[near], y[near], sh)
-    w = .07 + .125 * smooth(-.20, .25, y) * smooth(1.25, .80, np.abs(x)); return smooth(.022, -.022, d - w), '#170a05', 0.
+    up = smooth(-.24, .06, y) * smooth(1.35, .85, np.abs(x)); w = .055 + .075 * up; m = np.maximum(smooth(.03, -.03, d - w), smooth(.10, -.06, d - .42) * up); return m, mix(X('#5f3018'), X('#26110a'), smooth(.03, -.03, d - w)), 0.
 D_ = K.dec[0]; crn = lambda x, y, dx=0., dy=0., dz=0.: tuple((D_['o'] + (D_['u'] * x + D_['v'] * y) * D_['z'] - K.hc) / H + V(dx, dy, dz))[1:]; ic, oc = crn(-1.06, -.27), crn(1.02, .24)
 M_ = [lambda A, N, q, P: (smooth(1.13, .90, A[:, 1]) * smooth(.55, .75, A[:, 1]) * smooth(.3, -.3, N[:, 1]) * (np.linalg.norm(q, axis=1) > .7) * .55, '#bd7a42', 0.), lambda A, N, q, P: (smooth(1.12, 1.34, A[:, 1] + .10 * N[:, 1]) * (A[:, 2] < .45) * .8, DEEP, 0.), rumpe, rump, dapple,
     lambda A, N, q, P: (smooth(.40, .0, np.abs(A[:, 0]) / .12) * smooth(.2, .6, N[:, 1]) * (A[:, 2] < .4) * .7, DEEP, 0.),
@@ -248,7 +254,7 @@ M_ = [lambda A, N, q, P: (smooth(1.13, .90, A[:, 1]) * smooth(.55, .75, A[:, 1])
     lambda A, N, q, P: (smooth(1.40, .70, np.linalg.norm((hq(q) - V(.070, -.060, .400)) / V(.075, .055, .170), axis=1)) * .75, '#cf9a62', 0.),
     lambda A, N, q, P: (smooth(1.40, .70, np.linalg.norm((hq(q) - V(.110, -.060, .060)) / V(.080, .070, .120), axis=1)) * .45, '#c07c42', 0.),
     lambda A, N, q, P: (smooth(.024, -.024, np.abs(q[:, 0]) - np.interp(q[:, 2], [.02, .16, .26, .42, .52], [.070, .044, .036, .038, .046])) * smooth(.15, .55, N[:, 1]) * smooth(.0, .10, q[:, 2]) * (np.abs(q[:, 0]) < .2) * (q[:, 1] > -.1) * .95, '#471f0d', 0.),
-    lambda A, N, q, P: (smooth(1.25, .92, np.hypot(((A - K.dec[0]['o']) @ K.dec[0]['u']) / (K.dec[0]['z'] * 1.34), ((A - K.dec[0]['o']) @ K.dec[0]['v']) / (K.dec[0]['z'] * .72))) * (np.linalg.norm(A - K.dec[0]['o'], axis=1) < .2) * .90, '#e3b679', 0.),
+    lambda A, N, q, P: (smooth(1.25, .92, np.hypot(((A - K.dec[0]['o']) @ K.dec[0]['u']) / (K.dec[0]['z'] * 1.38), ((A - K.dec[0]['o']) @ K.dec[0]['v'] + .10 * K.dec[0]['z']) / (K.dec[0]['z'] * .74))) * (np.linalg.norm(A - K.dec[0]['o'], axis=1) < .2) * .72, '#d3a066', 0.),
     lambda A, N, q, P: (smooth(-.05, -.75, N[:, 1]) * smooth(-.105, -.150, q[:, 1]) * smooth(-.12, .02, q[:, 2]) * (np.linalg.norm(q * V(1, 1, .7), axis=1) < .5) * (q[:, 1] > -.4), '#e3ba82', 0.),
     lambda A, N, q, P: (smooth(1.25, .75, np.linalg.norm((hq(q) - V(.0, -.156, .470)) / V(.058, .030, .060), axis=1)) * .75, '#d3a068', 0.),
     lambda A, N, q, P: (smooth(1.3, .7, np.linalg.norm((hq(q) - V(.040, -.080, .490)) / V(.040, .026, .050), axis=1)) * .5, '#c9925c', 0.),
@@ -300,4 +306,4 @@ if os.environ.get("COUNT"):
     C_ = Counter()
     for (q, g, sl), mt, bn, mi in K.parts: C_[list(K.pi)[int(np.asarray(sl)[0, 0] // 2)]] += len(g) * (2 if mi else 1)
     print(C_, sum(C_.values()), len(b.p))
-K.save(res=.0068, tris=52000, head_tex=2.0)
+K.save(res=.0068, tris=45000, head_tex=2.0)

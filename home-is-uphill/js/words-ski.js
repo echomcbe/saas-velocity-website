@@ -5,6 +5,9 @@ export default {
   trees: 'Look out, trees!', another: 'Another one lit!',
   oops: ["I'm fine. The snow is fine.", 'Nobody saw that.', 'That was the hill. Not me.', 'Snow in both ears.'],
   way: { top: 'Forty-three lanterns. It means "I got up and I\'m all right."', high: 'Dad taught me to ski with a goat under one arm. This is easier.', wall: "I'm shouting. I don't know what. It's helping.", cruise: "Mum, if you're out there, look back." },
+  friends: {
+    lin: 'Lin is waving a whole coil of rope at me.', jonas: "Jonas is outside. Jonas is never outside.", bram: "That's Bram, hitting a pot with a spoon.", halvard: 'Halvard is writing this down. I can tell.', ilse: 'Ilse! I hope she paints the fast bit.', signe: 'Signe has put the basket down to clap.', tobba: 'Tobba is ringing the bell I found.', ona: 'Ona has brought a lantern and probably cake.', deer: 'Oh. They want a race.'
+  },
   tips: {
     keys: { lean: 'Lean with A and D, or the arrow keys.', hop: 'Hold Space. Let go at the edge.', air: 'In the air: W or S to roll over, A or D to spin, Space to hold a boot.', slow: 'S to slow down, W to tuck and go faster.' },
     touch: { lean: 'Hold the left or right side to lean.', hop: 'Swipe up to jump.', air: 'In the air: swipe up or down to roll over, sideways to spin.', slow: 'Two fingers on the snow: slow down. Two in the air: hold a boot.' },

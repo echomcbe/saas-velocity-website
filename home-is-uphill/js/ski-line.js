@@ -15,7 +15,7 @@ const NOISE = [[.071, .043, 1.7], [.13, .19, .4], [-.27, .21, 2.9], [.41, .33, 5
 const hills = (x, z) => { let v = 0, a = .5; for (const [p, q, o] of NOISE) { v += Math.sin(x * p * 2.4 + z * q * 1.1 + o + Math.sin(z * p * 1.7 + o * 2)) * a; a *= .62; } return v; };
 export class Line {
   constructor(land) {
-    this.land = land; this.lay(); this.shape(); this.furnish();
+    this.land = land; this.raw = land.at.bind(land); this.lay(); this.shape(); this.furnish();
   }
   // A smooth line through the points, one place for every metre.
   lay() {
@@ -27,7 +27,9 @@ export class Line {
     this.smooth(X, 3); this.smooth(Z, 3); const FX = this.FX = new Float32Array(N), FZ = this.FZ = new Float32Array(N), C = this.C = new Float32Array(N); for (let s = 0; s < N; s++) { const a = Math.max(0, s - 1), b = Math.min(N - 1, s + 1), x = X[b] - X[a], z = Z[b] - Z[a], l = Math.hypot(x, z) || 1; FX[s] = x / l; FZ[s] = z / l; } for (let s = 2; s < N - 2; s++) { const c = FX[s - 2] * FZ[s + 2] - FZ[s - 2] * FX[s + 2]; C[s] = c / 4; } this.smooth(C, 5); // C > 0: the line bends to the right
   }
   smooth(a, r, times = 2) { const n = a.length, b = new Float32Array(n); for (let k = 0; k < times; k++) { for (let i = 0; i < n; i++) { const m = Math.min(r, i, n - 1 - i); let v = 0; for (let j = -m; j <= m; j++) v += a[i + j]; b[i] = v / (2 * m + 1); } a.set(b); } return a; }
-  at(x, z) { return this.land.at(x, z); }
+  at(x, z) { return this.raw(x, z); }
+  // Is this spot anywhere near the run? Then o is filled in. Quick: there is a coarse map of the whole island.
+  close(x, z, o) { const C = 16, n = 256; if (!this.map) { const M = this.map = new Int16Array(n * n).fill(-1), D = new Float32Array(n * n).fill(1e9); for (let s = 0; s < this.n; s += 3) { const a = Math.floor(this.X[s] / C) + 128, b = Math.floor(this.Z[s] / C) + 128; for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const p = (b + j) * n + a + i, d = ((a + i - 127.5) * C - this.X[s]) ** 2 + ((b + j - 127.5) * C - this.Z[s]) ** 2; if (d < D[p]) { D[p] = d; M[p] = s; } } } } const a = Math.floor(x / C) + 128, b = Math.floor(z / C) + 128; if (a < 0 || b < 0 || a >= n || b >= n) return false; const s = this.map[b * n + a]; if (s < 0) return false; this.find(x, z, o, s, 30); return o.d <= 34; }
   // How high the middle of the run is, how much it leans, and how far it takes to join the hillside.
   shape() {
     const N = this.n, Y = this.Y = new Float32Array(N), K = [], n = WAY.length, soft = s => { let v = 0, w = 0; for (let k = -9; k <= 9; k += 3) { const i = clamp(Math.round(s + k), 0, N - 1), q = 1 - Math.abs(k) / 12; for (const u of [-3, 0, 3]) { v += this.at(this.X[i] - this.FZ[i] * u, this.Z[i] + this.FX[i] * u) * q; w += q; } } return v / w; };
@@ -45,7 +47,7 @@ export class Line {
   // The height of the snow at (s, u); x and z are the same place, to know the hillside there. from: which side of a sharp lip counts (1: just after it).
   high(s, u, x, z, from = 0, flat = 0) {
     const i = clamp(s, 0, this.n - 1.001), k = i | 0, f = i - k, W = this.W[k] + (this.W[k + 1] - this.W[k]) * f, au = Math.abs(u), J = this.J[u < 0 ? 0 : 1], w = J[k] + (J[k + 1] - J[k]) * f; if (au >= W + w) return this.at(x, z);
-    const Y = this.Y[k] + (this.Y[k + 1] - this.Y[k]) * f, B = this.B[k] + (this.B[k + 1] - this.B[k]) * f, m = (1 - sm(W, W + w, au)) * this.keep(s, x, z), q = Math.min(1, au / 9); let y = Y - u * B * (1 - .12 * au / 12) + hills(x, z) * lerp(.05, .2, q * q) + au * au * .0016;
+    const Y = this.Y[k] + (this.Y[k + 1] - this.Y[k]) * f, B = this.B[k] + (this.B[k + 1] - this.B[k]) * f, m = (1 - sm(W, W + w, au)) * this.keep(s, x, z) * (s > this.n - 60 ? 1 - .999 * sm(this.n - 58, this.n - 34, s) : 1), q = Math.min(1, au / 9); let y = Y - u * B * (1 - .12 * au / 12) + hills(x, z) * lerp(.05, .2, q * q) + au * au * .0016;
     y += this.extra(s, u, from, flat); return m >= 1 ? y : lerp(this.at(x, z), y, m);
   }
   keep(s, x, z) { const l = this.kept || (this.kept = this.keeps()), b = l[(s / 32) | 0]; if (!b) return 1; let k = 1; for (const q of b) k *= sm(q[2], q[2] + 7, Math.sqrt((q[0] - x) ** 2 + (q[1] - z) ** 2)); return k; }

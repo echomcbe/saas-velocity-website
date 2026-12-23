@@ -6,6 +6,7 @@ import { U } from './air.js';
 import { Ride, AT } from './ski-ride.js';
 import { SkiView as Look, SkiCam } from './ski-view.js';
 import { SkiSnow, Marks, Spray } from './ski-snow.js';
+import { SkiThings } from './ski-things.js';
 import { SkiFolk } from './ski-folk.js';
 import { SkiEnd } from './ski-end.js';
 import W from './words-ski.js';
@@ -16,20 +17,20 @@ export class SkiView {
   constructor(scene, hero, ride) { this.scene = scene; this.hero = hero; this.ride = ride; ride.view = this; this.on = false; this.I = { steer: 0, hop: 0, pop: 0, tuck: 0, brake: 0, flip: 0, spin: 0, grab: 0 }; this.new = new Set(); this.was = new Map(); addEventListener('keydown', e => { if (this.on && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { this.new.add(e.key.length === 1 ? e.key.toLowerCase() : e.key); this.keyed = 1; } }); }
   // Everything that is only needed for the run is made the first time it is needed.
   build() {
-    if (this.snow) return; const x = this.x; this.wood = this.ride.line.wood(x.world.trees); this.snow = new SkiSnow(this.scene, x.world, this.ride.line); this.look = new Look(this.scene, this.hero, this.ride); this.marks = new Marks(this.scene, x.level ? 2600 : 1200); this.spray = new Spray(this.scene, [500, 1100, 1600, 2200][x.level]); this.cam = new SkiCam(this.ride); { const P = x.post, f = P.render; P.render = (s, c, o) => { if (this.on && o.speed) o.speed *= .45; return f.call(P, s, c, o); }; } this.folk = new SkiFolk(this); this.end = new SkiEnd(this);
+    if (this.snow) return; const x = this.x; this.wood = this.ride.line.wood(x.world.trees); this.snow = new SkiSnow(this.scene, x.world, this.ride.line); this.look = new Look(this.scene, this.hero, this.ride); this.marks = new Marks(this.scene, x.level ? 2600 : 1200); this.spray = new Spray(this.scene, [500, 1100, 1600, 2200][x.level]); this.cam = new SkiCam(this.ride); this.things = new SkiThings(this); { const P = x.post, f = P.render; P.render = (s, c, o) => { if (this.on && o.speed) o.speed *= .45; return f.call(P, s, c, o); }; } this.folk = new SkiFolk(this); this.end = new SkiEnd(this);
     // where each of these trees is in the forest's own lists
     const by = new Map(); for (const e of this.wood) by.set(e.t.x.toFixed(2) + ',' + e.t.z.toFixed(2), e); this.slots = []; for (const m of x.world.woods) { const a = m.geometry.attributes.at; for (let i = 0; i < a.count; i++) { const e = by.get(a.getX(i).toFixed(2) + ',' + a.getZ(i).toFixed(2)); if (e) this.slots.push([a, i, e, e.t.y, e.t.s]); } } for (const e of this.wood) { e.y0 = e.t.y; e.s0 = e.t.s; }
   }
   trees(on) { if (this.cut === on) return; this.cut = on; const g = this.x.world.grid, done = new Set(); for (const e of this.wood) { e.t.y = on && !e.gone ? e.y : e.y0; if (!e.gone) continue; const k = Math.floor(e.t.x / 32) + ',' + Math.floor(e.t.z / 32), l = g.get(k); if (on) { const i = l ? l.indexOf(e.t) : -1; if (i >= 0) l.splice(i, 1); } else if (l) l.push(e.t); else g.set(k, [e.t]); } for (const [a, i, e, y, s] of this.slots) { a.setY(i, on && !e.gone ? e.y : y); a.setW(i, on && e.gone ? 0 : s); done.add(a); } for (const a of done) a.needsUpdate = true; const w = this.x.world; if (w.lastN) w.lastN.set(1e9, 0, 0); if (w.shade) w.shade.at.set(1e9, 0, 0); }
   // Snow, lanterns and trees stay after the run for the evening in the harbour; hide() puts the mountain back.
-  stage(on) { if (!this.snow) return; this.snow.show(on); this.trees(on); this.look.g.visible = on; this.marks.m.visible = on; this.spray.m.visible = on; if (!on) { this.folk.show(false); this.lampsBack(); } }
+  stage(on) { if (!this.snow) return; this.snow.show(on); this.trees(on); this.things.show(on); this.look.g.visible = on; this.marks.m.visible = on; this.spray.m.visible = on; if (!on) { this.folk.show(false); this.lampsBack(); } }
   lampsBack() { const v = this.x.village; if (this.lamps0) { v.lamps = this.lamps0; this.lamps0 = null; } }
   show(on) { if (!on) this.hide(); }
   hide() { if (!this.on) return; this.on = false; document.body.classList.remove('skiing', 'skifilm'); this.stage(false); const x = this.x; x.cam.up.set(0, 1, 0); this.word(''); if (this.end) this.end.off(); }
   // ---- begin. from: one of the places in line.starts
   async start(x, from = 'top') {
     this.x = x; const me = x.token(); await x.veil(true, true); if (me !== x.run) return; x.clear(); this.build(); const line = this.ride.line, st = line.starts.find(q => q.id === from) || line.starts[0], r = this.ride; this.from = st.id; r.easy = x.calm || x.touch ? 1 : 0; r.reset(st.s); x.winter(true); x.day = dayAt(st.s); this.on = true; this.stage(true); this.marks.clear(); this.spray.clear(); this.look.reset(); this.look.paint(true); this.hero.root.visible = true; this.lamps0 = x.village.lamps; x.village.lamps = [...x.village.lamps]; r.lanterns.forEach((l, i) => { if (l.on) x.village.lamps.push(this.look.at[i]); });
-    x.mode = 'ski'; x.ski = this.S = { over: false }; x.snd.scene = 'ski'; x.flakes(.8); Object.assign(this, { ts: 1, t: 0, phase: 'ride', said: 0, heat: 0, cheerT: 6, lightT: -9, lightN: 0, tipT: 0, tip: '', shots: [], lipSeen: false, wantTip: 0, leaned: 0, burst: 0, drop: 0, stillT: 0 }); const I = this.I; for (const k in I) I[k] = 0; this.new.clear(); this.was.clear(); this.folk.start(st.s); this.end.ready(); document.body.classList.add('skiing');
+    x.mode = 'ski'; x.ski = this.S = { over: false }; x.snd.scene = 'ski'; x.flakes(.8); Object.assign(this, { ts: 1, t: 0, phase: 'ride', said: 0, heat: 0, cheerT: 6, lightT: -9, lightN: 0, tipT: 0, tip: '', shots: [], lipSeen: false, wantTip: 0, leaned: 0, burst: 0, drop: 0, stillT: 0 }); const I = this.I; for (const k in I) I[k] = 0; this.new.clear(); this.was.clear(); this.folk.start(st.s); this.things.start(st.s); this.end.ready(); document.body.classList.add('skiing');
     this.cam.snap(); r.step(.02, I); r.events.length = 0; if (st.id === 'top') { this.phase = 'set'; r.vx = r.vz = r.vy = 0; } this.look.cam = x.eye.p; this.look.pose(.016); this.cam.update(.016, x.eye, x.W, x.H, x.calm); if (this.phase === 'set') this.setCam(0); x.show('skihud'); this.count(); await x.wait(.35); if (me !== x.run) return; x.veil(false);
   }
   // The moment before: he stands at the edge, the camera goes round him, and then he leans.
@@ -53,7 +54,7 @@ export class SkiView {
     this.lesson(dt); const slow = this.slowTo || 1; this.slowTo = 0; let want = slow; if (r.air && r.T > 1.7) want = Math.min(want, lerp(1, .74, sm(.15, .7, r.flown) * sm(.15, .6, r.left))); this.ts += (want - this.ts) * (1 - Math.exp(-dt * (want < this.ts ? 7 : 5))); const d = dt * this.ts; r.step(d, this.I); this.happen(); this.look.cam = e.p; this.look.pose(d); this.cam.update(dt, e, x.W, x.H, x.calm); this.common(d); this.powder(d); this.talk(dt); x.dayTo = dayAt(r.s); if (Math.abs(x.day - x.dayTo) > .3) x.day = x.dayTo;
     { const ground = r.air ? 0 : 1, speed = r.v / 23; x.snd.air(clamp(.8 - r.s / 2600, .1, .8), sm(1500, 1950, r.s), speed, ground * clamp(.1 + Math.abs(r.edge) * r.v / 17 + r.brake * .6, 0, 1)); } if (r.done) this.finish();
   }
-  common(dt) { const x = this.x, e = x.eye; this.look.uH.value = x.Hs; this.spray.update(dt, x.Hs); this.marks.frame(); this.snow.update(e.p); this.folk.update(dt); const up = x.cam.up, a = x.calm ? 0 : this.cam.roll; e.t.y += 0; up.set(0, 1, 0); if (Math.abs(a) > .0005) { const f = V().subVectors(e.t, e.p).normalize(); up.applyAxisAngle(f, a); } }
+  common(dt) { const x = this.x, e = x.eye; this.look.uH.value = x.Hs; this.spray.update(dt, x.Hs); this.marks.frame(); this.snow.update(e.p); this.folk.update(dt); this.things.update(dt); const up = x.cam.up, a = x.calm ? 0 : this.cam.roll; e.t.y += 0; up.set(0, 1, 0); if (Math.abs(a) > .0005) { const f = V().subVectors(e.t, e.p).normalize(); up.applyAxisAngle(f, a); } }
   // What the ride says happened: sounds, snow, words.
   happen() {
     const r = this.ride, x = this.x, S = this.spray; for (const q of r.events.splice(0)) { const [k, a, b] = q;
@@ -63,7 +64,7 @@ export class SkiView {
       if (k === 'land') { const h = clamp(a.hard / 12, .15, 1.2); if (a.air > .3) { x.snd.fx('land', Math.min(1, h)); this.cam.land(a.hard * Math.min(1, a.air)); this.puff(Math.round(8 + h * 26), 2.2 + h * 3, 1 + h * 2.6); x.buzz(18); } if (a.air > 1.5 && a.state === 0) { x.snd.fx('landed'); } }
       if (k === 'trick') { const big = !['handDown'].includes(a); this.word(W.tricks[a], big); x.snd.fx('light', 4 + this.lightN); if (r.tricks > 1 && Math.random() < .55 && this.t > this.cheerT) { this.cheerT = this.t + 9; this.later = [.9, pick(W.cheers)]; } if (a === 'oneFlip' || a === 'backflip' || a === 'twoFlips') this.lipDone = 1; }
       if (k === 'near') { this.word(W.tricks.nearMiss); x.snd.fx('gust'); this.shed(a, 1); }
-      if (k === 'tree') { this.shed(a, 2.4); x.snd.fx('timber'); x.buzz(40); }
+      if (k === 'tree') { if (a.post) x.snd.fx('thud'); else { this.shed(a, 2.4); x.snd.fx('timber'); } x.buzz(40); }
       if (k === 'hit') { x.snd.fx('thud'); x.buzz(40); }
       if (k === 'rail') { if (a) { x.snd.fx('scrape'); this.railOn = 1; } else this.railOn = 0; }
       if (k === 'wobble' || k === 'knock') { x.snd.fx('huff'); }

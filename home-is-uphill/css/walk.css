@@ -48,6 +48,9 @@ body:is(.chase, .shaking, .vining, .cave.busy) #walk .tools2 > * { opacity: 0 !i
 body.wide:is(.vining, .shaking) #tell { top: calc(9% + 14px) !important; bottom: auto; } @media (orientation: portrait) { body.wide:is(.vining, .shaking) #tell { top: calc(6% + 26px) !important; bottom: auto; } }
 body.wide :is(#vinebar, #skyhold) { bottom: calc(9% + 14px); gap: 10px; } @media (orientation: portrait) { body.wide :is(#vinebar, #skyhold) { bottom: calc(6% + 26px); } } :is(#vinebar, #skyhold) :is(b, button) { font-weight: 600; }
 #rafttop, #rafthold { z-index: 2; } @media (max-width: 700px) and (min-height: 461px) { body.raft #tell { top: calc(max(18px, env(safe-area-inset-top)) + 162px) !important; } }
+.slot { scroll-margin: 38px 0; }
+/* While a film runs only its own words. */
+body:has(#film-text.on) #tell { opacity: 0 !important; }
 /* Asleep: nothing on the black. */
 #veil:not(.off) ~ #ui #walk { opacity: 0; transition: opacity .3s; }
 /* Fallen: only the dark and its words. */
@@ -58,3 +61,8 @@ body:has(#menu.on, #map.on) :is(#walk, #hud, #skihud, #tell, #tell2, #got, #warn
 @media (max-width: 400px) and (min-height: 461px) { #tell.story { font-size: 16px; padding: 10px 8px; } }
 /* No single word alone on the last line. */
 .sheet p, .paper p { text-wrap: pretty; }
+
+/* Clothes on the smallest phones: three in a row, so that nothing hides below the edge without a sign of it. */
+@media (max-width: 380px) and (max-aspect-ratio: 9/10) { #closet #rack { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } }
+#closet .cfoot p { text-wrap: balance; }
+#title .sub { text-wrap: balance; }

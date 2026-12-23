@@ -132,7 +132,7 @@ export default {
   "islandBefore": "Three walls to the top, with a day or so of walking in between.",
   "islandAfter": "Six more mountains to home. The next one is across the water, to the north.",
   "summitButton": "Read the summit book again",
-  "findsTitle": "Things I found",
+  "findsTitle": "Things you found",
   "findsHint": "Some of them need a longer reach.",
   "jackets": "New colours come with the things you find."
  },

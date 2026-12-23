@@ -196,10 +196,10 @@
    "story": ["My father did this before me, same pole. I thought it was the dullest job there was.", "After he'd gone I got out his books to light the stove. Thirty winters of numbers.", "By one very deep one he'd put, \"Boy born. Could not get out for midwife. Managed.\"", "That was me. I didn't burn that book, or any of them. I went to look for the pole."],
    "after": "Put a date on things. I'm very firm about it.",
    "quest": {
-    "want": ["If you get any game, could you bring me a piece, hot?", "I can't look another biscuit in the face."],
-    "ask": "Give Halvard hot meat",
+    "want": ["If you get any game, could you bring me a piece?", "I can't look another biscuit in the face."],
+    "ask": "Give Halvard some game",
     "not": "I smell nothing. I've been sniffing since you came round the bend.",
-    "thanks": ["Hot. Oh, that's hot. Give me a moment alone with it."],
+    "thanks": ["Meat. Oh, that's real meat. Give me a moment alone with it."],
     "gift": "My spare felt boots. Dry, both of them. I measured."
    },
    "done": ["The night your lanterns came down, I wrote forty-three next to the depth. Best page this year."]

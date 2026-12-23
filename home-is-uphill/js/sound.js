@@ -28,6 +28,8 @@ export class Sound {
     if (k === 'snarl') { this.voice([[0, 150], [.12, 230], [.4, 110]], t, .22, { lp: 900, shake: 30, rate: 38, a: .03 }); this.hiss(t, .35, .2, 1200, 'bandpass', 600); }
     if (k === 'roar') { this.voice([[0, 95], [.3, 150], [1.1, 118], [1.9, 62]], t, .34, { lp: 620, shake: 26, rate: 31, a: .12, q: 3 }); this.voice([[0, 142], [.3, 224], [1.1, 170], [1.9, 90]], t, .16, { lp: 900, shake: 34, rate: 24, a: .12 }); this.hiss(t, 1.7, .3, 520, 'bandpass', 220, .15); }
     if (k === 'huff') { this.hiss(t, .3, .26, 460, 'bandpass', 240, .04); this.hiss(t + .42, .3, .2, 420, 'bandpass', 220, .04); }
+    if (k === 'bleat') { const f = a ? 620 : 350 + R() * 60, l = .55 + R() * .35; this.voice([[0, f * .92], [.08, f * 1.12], [l * .7, f * 1.04], [l, f * .8]], t, .075, { lp: 1500, shake: 22, rate: 9.5, a: .04, q: 2 }); this.voice([[0, f * 1.84], [.08, f * 2.24], [l, f * 1.6]], t, .02, { lp: 2300, shake: 40, rate: 9.5, a: .05 }); }
+    if (k === 'clank') { for (const [m, v, l] of [[1, .05, .34], [1.36, .045, .22], [2.41, .03, .14], [3.2, .016, .08]]) this.tone((720 + R() * 14) * m, t, l, v, { a: .001 }); this.hiss(t, .02, .03, 4200); }
     if (k === 'yip') { this.voice([[0, 620], [.06, 1150], [.18, 640]], t, .08, { type: 'triangle', lp: 3000, a: .01 }); if (a) this.voice([[0, 640], [.06, 1180], [.2, 600]], t + .3, .06, { type: 'triangle', lp: 3000, a: .01 }); }
     if (k === 'scold') for (let i = 0; i < 7; i++) this.tone(2900 + R() * 500, t + i * .075 + R() * .015, .035, .035, { to: 1900, type: 'triangle' });
     if (k === 'rustle') for (let i = 0; i < 5; i++) this.hiss(t + i * .07 + R() * .04, .1, .07 + R() * .06, 3000 + R() * 2400, 'bandpass', 2000, .01);

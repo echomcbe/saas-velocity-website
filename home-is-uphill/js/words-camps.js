@@ -348,13 +348,13 @@ export default {
    "after": "Put a date on things. I'm very firm about it.",
    "quest": {
     "want": [
-     "If you get any game, could you bring me a piece, hot?",
+     "If you get any game, could you bring me a piece?",
      "I can't look another biscuit in the face."
     ],
-    "ask": "Give Halvard hot meat",
+    "ask": "Give Halvard some game",
     "not": "I smell nothing. I've been sniffing since you came round the bend.",
     "thanks": [
-     "Hot. Oh, that's hot. Give me a moment alone with it."
+     "Meat. Oh, that's real meat. Give me a moment alone with it."
     ],
     "gift": "My spare felt boots. Dry, both of them. I measured."
    },

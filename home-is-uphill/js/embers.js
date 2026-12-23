@@ -3,6 +3,7 @@ import * as T from '../vendor/three.module.js';
 import { real } from './air.js';
 import { WINDS } from './wind.js';
 import W from './words-camps.js';
+import { ROPE } from './meet.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // k: which trail. i: which point of it you leave from.
 export const HIDDEN = [
@@ -15,7 +16,7 @@ export const HIDDEN = [
 export const NOTES = Object.fromEntries(W.notes.map(n => [n.id, n]));
 // A level place to sit, dug into the hillside. Called once, right after the heights are read.
 export function level(L) {
-  const n = L.n, c = L.cell, R = 11, r = 4.6; for (const q of HIDDEN) { const y = L.at(q.x, q.z), at = []; for (let j = Math.floor((q.z - R) / c + n / 2); j <= Math.ceil((q.z + R) / c + n / 2); j++) for (let i = Math.floor((q.x - R) / c + n / 2); i <= Math.ceil((q.x + R) / c + n / 2); i++) { const u = clamp((R - Math.hypot((i - n / 2) * c - q.x, (j - n / 2) * c - q.z)) / (R - r), 0, 1), k = u * u * (3 - 2 * u); at.push([j * n + i, k]); } for (const [i, k] of at) L.h[i] = L.h[i] * (1 - k) + y * k; const t = L.trail[q.k][q.i]; L.places.push({ name: q.id, x: q.x, z: q.z, hidden: 1, tx: t[0], tz: t[1] }); }
+  const n = L.n, c = L.cell, R = 11, r = 4.6; for (const q of [...HIDDEN, { id: 'ropecamp', x: ROPE.x, z: ROPE.z, k: 4, i: 122 }]) { const y = L.at(q.x, q.z), at = []; for (let j = Math.floor((q.z - R) / c + n / 2); j <= Math.ceil((q.z + R) / c + n / 2); j++) for (let i = Math.floor((q.x - R) / c + n / 2); i <= Math.ceil((q.x + R) / c + n / 2); i++) { const u = clamp((R - Math.hypot((i - n / 2) * c - q.x, (j - n / 2) * c - q.z)) / (R - r), 0, 1), k = u * u * (3 - 2 * u); at.push([j * n + i, k]); } for (const [i, k] of at) L.h[i] = L.h[i] * (1 - k) + y * k; const t = L.trail[q.k][q.i]; L.places.push({ name: q.id, x: q.x, z: q.z, hidden: 1, tx: t[0], tz: t[1] }); }
 }
 // Where you may walk: from the trail to the fire, and around it.
 export const ways = L => HIDDEN.flatMap(q => { const [a, b] = L.trail[q.k][q.i], d = Math.hypot(q.x - a, q.z - b), o = [[q.x, q.z, 11, q.k]]; for (let s = 0; s < d; s += 4) o.push([a + (q.x - a) * s / d, b + (q.z - b) * s / d, 6.5, q.k]); return o; });

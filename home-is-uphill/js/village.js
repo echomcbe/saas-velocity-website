@@ -3,6 +3,7 @@ import * as T from '../vendor/three.module.js';
 import { U, real, texture, AIR, LAND, airU } from './air.js';
 import { rng } from './world.js';
 import { camps as hidden } from './embers.js';
+import { bowl } from './keep.js';
 import { dress as people } from './meet.js';
 import { DIR } from './wind.js';
 const A = new URL('../assets/', import.meta.url).href, V = T.Vector3, WARM = [1.15, .6, .22];
@@ -22,7 +23,7 @@ export class Village {
     this.mat = { stone: mk('stone', st, sn, {}, { ...cap, color: 'float g = dot(diffuseColor.rgb, vec3(.33)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(g), .35) * 1.35; ' + cap.color }), plank: mk('plank', pl, pn, {}, cap), roof: mk('roof', rf, rn, {}, cap), cloth: real(new T.MeshStandardMaterial({ vertexColors: true, roughness: .95, side: T.DoubleSide }), { key: 'vcloth', ...cap, color: 'diffuseColor.rgb *= .92 + .08 * sin(vWp.y * 260.) * sin((vWp.x + vWp.z) * 260.); ' + cap.color }), glass: this.glass = mk('glass', null, null, { color: 0x1b2026, roughness: .16, metalness: .1, emissive: new T.Color(...WARM), emissiveIntensity: .5 }) };
     this.kit = {}; g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (!o.isMesh) return; let q = o; while (q && !KEYS.test(q.name || '')) q = q.parent; if (!q) return; const k = q.name.match(KEYS)[1], part = { g: o.geometry, m: o.material, M: o.matrixWorld.clone() }; (this.kit[k] || (this.kit[k] = [])).push(part); });
     for (const [k, parts] of Object.entries(this.kit)) { const b = new T.Box3(); for (const p of parts) { p.g.computeBoundingBox(); b.union(p.g.boundingBox.clone().applyMatrix4(p.M)); } const c = b.getCenter(new V()), off = new T.Matrix4().makeTranslation(-c.x, -b.min.y, -c.z); parts.size = b.getSize(new V()); for (const p of parts) { p.M.premultiply(off); if (!p.m.userData.done) { p.m.userData.done = 1; p.m.envMapIntensity = 1; if (/boulder|stone/.test(k)) p.m.color.setRGB(.8, .84, .9); real(p.m, { key: 'k' + k, ...cap }); } } }
-    this.harbour(); this.tea(); this.hut(); this.camps(); hidden(this); people(this); this.trailside(); this.finish(); this.px = { value: 700 }; this.flames(); this.smoke(); await this.boards(); return this;
+    this.harbour(); this.tea(); this.hut(); this.camps(); hidden(this); bowl(this); people(this); this.trailside(); this.finish(); this.px = { value: 700 }; this.flames(); this.smoke(); await this.boards(); return this;
   }
   open(name, x, z, r) { const G = { name, x, z, r, y: this.land.at(x, z), group: new T.Group(), m: { stone: new Mass(2.2), plank: new Mass(1.5), roof: new Mass(2.6), glass: new Mass(1), cloth: new Mass(1) }, put: {} }; this.scene.add(G.group); this.groups.push(G); return this.G = G; }
   put(k, x, z, yaw = 0, s = 1, y = 0, tint) { const h = this.land.at(x, z) + y; (this.G.put[k] || (this.G.put[k] = [])).push({ M: new T.Matrix4().compose(new V(x, h, z), new T.Quaternion().setFromEuler(new T.Euler(0, yaw, 0)), new V(s, s, s)), tint }); return h; }

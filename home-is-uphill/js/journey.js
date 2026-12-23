@@ -23,6 +23,7 @@ import { HIDDEN } from './embers.js';
 import { pack } from './survive.js';
 import { Rapids } from './raft.js';
 import { Ford } from './ford.js';
+import { Keep } from './keep.js';
 import W from './words.js';
 import X from './words-wild.js';
 const $ = id => document.getElementById(id), V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k;
@@ -41,6 +42,8 @@ export class Journey {
     // the river across the first trail, and the raft down the gorge
     this.rapids = new Rapids(this);
     this.ford = new Ford(this);
+    // the ruined castle below the second trail
+    this.castle = new Keep(this);
   }
   // Too busy for menus: running, falling asleep in the snow, in the cave, looking at something, or reaching for something.
   get busy() { return !!(this.danger || this.cave || this.gl || this.reach || this.trial.out); }

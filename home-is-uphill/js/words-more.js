@@ -37,7 +37,7 @@ export default {
   "wall": "I dug for copper to buy Nell a house with a view, and she says she'd sooner have me in it. Last shift today, so whoever finds my helmet, the window's yours."
  },
  "keep": {
-  "far": "Walls on that knoll, with sky where the roof should be. Bram's map calls it Lantern Keep.",
+  "far": "Walls on that knoll, with sky where the roof should be. The map calls it Lantern Keep.",
   "in": [
    "Ivy's holding up what's left, or pulling it down. Hard to say which of them is winning.",
    "Three brass mirrors on round stones. Green round the edges, still bright in the middle."
@@ -74,7 +74,17 @@ export default {
    "A small dry room. A cot, a stool, a shelf of wick trimmers laid out in order of size.",
    "A log of nights, one stroke each. The last page says \"lit\" and nothing else."
   ],
-  "reward": "The keeper's cloak, on its peg. I ask the room if it minds. Then I put it on."
+  "reward": "The keeper's cloak, on its peg. I ask the room if it minds. Then I put it on.",
+  "lamp": {
+   "climb": "Climb to the lamp",
+   "light": "Light the great lamp",
+   "down": "Climb back down",
+   "cold": "The great lamp. Years cold. Somebody left it filled, though.",
+   "lit": [
+    "It coughs, thinks about it, and goes up with a thump I can feel in my teeth.",
+    "Dad's rule is light the lamp and stay put. I can only do the first half. But it's lit."
+   ]
+  }
  },
  "climbs": {
   "tree": {

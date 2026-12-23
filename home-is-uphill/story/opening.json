@@ -1,0 +1,423 @@
+{
+ "opening": [
+  {
+   "id": "black",
+   "see": "Black screen. Wind, water slapping wood, one man singing loud and flat.",
+   "do": null,
+   "prompt": null,
+   "lines": [
+    {
+     "who": "dad",
+     "text": "Oh, my love she had a goat, and the goat she had my coat..."
+    },
+    {
+     "who": "aren",
+     "text": "That's not how it goes."
+    }
+   ],
+   "seconds": 5
+  },
+  {
+   "id": "lamp",
+   "see": "Dusk, heavy swell. A small blue wooden sailing boat with a patched sail. Dad is a dark shape bent over a rope. The lamp is at the player's feet.",
+   "do": "Lift the lamp so Dad can see. Its light finds his face, red hat, the cheeses and two paint tins.",
+   "prompt": {
+    "touch": "Hold to lift the lamp",
+    "keys": "Hold E to lift the lamp"
+   },
+   "lines": [
+    {
+     "who": "dad",
+     "text": "Lamp. Up. I can't see what I'm doing."
+    },
+    {
+     "who": "aren",
+     "text": "You couldn't see it at lunch either."
+    },
+    {
+     "who": "dad",
+     "text": "Higher. There's my beautiful child."
+    }
+   ],
+   "seconds": 8
+  },
+  {
+   "id": "banter",
+   "see": "Close on the two of them under the lamp. Dad slips Aren a peppermint, then pats his coat pocket.",
+   "do": "Move the lamp to look round the boat: cheeses, paint tins, a small toy boat.",
+   "prompt": {
+    "touch": "Drag to move the lamp",
+    "keys": "Mouse or A and D to move the lamp"
+   },
+   "lines": [
+    {
+     "who": "dad",
+     "text": "Six goats sold, nineteen cheeses. I'm a man of business."
+    },
+    {
+     "who": "aren",
+     "text": "You gave one away for a song."
+    },
+    {
+     "who": "dad",
+     "text": "It was my song. They paid me to stop."
+    },
+    {
+     "who": "aren",
+     "text": "Where's Mina's boat?"
+    },
+    {
+     "who": "dad",
+     "text": "Under the cheese. It'll be the only one that smells."
+    }
+   ],
+   "seconds": 14
+  },
+  {
+   "id": "light",
+   "see": "The swell lifts the boat high. Far off to the north, between two black islands, one tiny green light. It goes as the boat drops, then comes back.",
+   "do": "Keep the lamp up and look for the light as the boat rises.",
+   "prompt": {
+    "touch": "Drag to look north",
+    "keys": "Mouse or A and D to look north"
+   },
+   "lines": [
+    {
+     "who": "dad",
+     "text": "Look. Wait for the top of the wave. There."
+    },
+    {
+     "who": "dad",
+     "text": "That's your mother."
+    },
+    {
+     "who": "aren",
+     "text": "How far is that?"
+    },
+    {
+     "who": "dad",
+     "text": "Supper, if we're polite to the wind."
+    }
+   ],
+   "seconds": 11
+  },
+  {
+   "id": "hat",
+   "see": "The wind jumps. The sail cracks. Dad pulls off his red hat and holds it out. The player's hand comes up to take it.",
+   "do": "Take the hat.",
+   "prompt": {
+    "touch": "Tap the hat",
+    "keys": "Press E to take the hat"
+   },
+   "lines": [
+    {
+     "who": "dad",
+     "text": "I need both hands. Mind my hat."
+    },
+    {
+     "who": "dad",
+     "text": "Don't wear it. You've got a big head."
+    }
+   ],
+   "seconds": 7
+  },
+  {
+   "id": "turn",
+   "see": "The green light is gone behind cloud. Sky turning slate, first spray over the side. Dad standing up in the boat, hauling down sail.",
+   "do": null,
+   "prompt": null,
+   "lines": [
+    {
+     "who": "aren",
+     "text": "If we're late, Mum'll come looking."
+    },
+    {
+     "who": "dad",
+     "text": "She won't. Lost goat, lost husband: light the lamp and stay put."
+    },
+    {
+     "who": "aren",
+     "text": "You've never stayed put in your life."
+    },
+    {
+     "who": "dad",
+     "text": "It's a very good rule for other people."
+    }
+   ],
+   "seconds": 11
+  },
+  {
+   "id": "wave1",
+   "see": "A steep grey wave from the left. The bow climbs it, hangs, slaps down. A cheese rolls past.",
+   "do": "Turn the boat into the wave.",
+   "prompt": {
+    "touch": "Drag to turn into the wave",
+    "keys": "A and D to turn into the wave"
+   },
+   "lines": [
+    {
+     "who": "dad",
+     "text": "Nose into it!"
+    },
+    {
+     "who": "dad",
+     "text": "Lovely. You get that from me."
+    }
+   ],
+   "seconds": 7
+  },
+  {
+   "id": "wave2",
+   "see": "A second wave, twice the size. Water fills the bottom of the boat. The paint tins float.",
+   "do": "Turn the boat into the wave again, against a heavier pull.",
+   "prompt": {
+    "touch": "Drag hard to turn into it",
+    "keys": "Hold A or D to turn into it"
+   },
+   "lines": [
+    {
+     "who": "dad",
+     "text": "Again! Bigger!"
+    }
+   ],
+   "seconds": 7
+  },
+  {
+   "id": "wave3",
+   "see": "Quiet. The boat slides down into a trough. Lightning behind a black wall of water taller than the mast. Dad is knotting a line round the cargo. Cut him off mid word.",
+   "do": "Hold on.",
+   "prompt": {
+    "touch": "Press and hold to hang on",
+    "keys": "Hold Space to hang on"
+   },
+   "lines": [
+    {
+     "who": "aren",
+     "text": "You've tied that wrong."
+    },
+    {
+     "who": "dad",
+     "text": "I've tied it how I always"
+    }
+   ],
+   "seconds": 9
+  },
+  {
+   "id": "under",
+   "see": "Under water. All sound stops. The lamp sinks, turning, lighting bubbles and cheeses, getting small. The red hat turns slowly in the last of its light.",
+   "do": "Reach for the hat. The hand closes on it as the lamp goes out. Black.",
+   "prompt": {
+    "touch": "Hold to reach",
+    "keys": "Hold E to reach"
+   },
+   "lines": [],
+   "seconds": 11
+  },
+  {
+   "id": "shore",
+   "see": "Grey morning. Cheek on a floating hatch cover, bumping on a stony beach. The hat in a white fist. An oar, then a rowing boat.",
+   "do": "Open your eyes and lift your head.",
+   "prompt": {
+    "touch": "Swipe up to lift your head",
+    "keys": "Press W to lift your head"
+   },
+   "lines": [
+    {
+     "who": "aren",
+     "text": "Somebody said, \"Oh. It's not a log.\""
+    },
+    {
+     "who": "aren",
+     "text": "I asked where Dad was. She rowed for a long time without answering."
+    }
+   ],
+   "seconds": 10
+  },
+  {
+   "id": "title",
+   "see": "The view tilts up from the beach: fir woods, grey rock, snow, cloud, and still more mountain above the cloud. The name of the game. Fade to the boat shed.",
+   "do": null,
+   "prompt": null,
+   "lines": [
+    {
+     "who": "none",
+     "text": "Home Is Uphill"
+    },
+    {
+     "who": "aren",
+     "text": "Two weeks in Marta's boat shed. Then I stood up."
+    }
+   ],
+   "seconds": 7
+  }
+ ],
+ "raft": {
+  "start": [
+   "The footbridge is gone. Two posts and a lot of noise where the middle was.",
+   "A raft on the bank, and a slate: BRIDGE OUT. TAKE RAFT. SORRY ABOUT RAFT.",
+   "The path picks up at the bottom of the gorge. The river's going there anyway."
+  ],
+  "hints": {
+   "steer": {
+    "touch": "Drag left and right to steer.",
+    "keys": "A and D to steer."
+   },
+   "duck": {
+    "touch": "Swipe down to duck.",
+    "keys": "Press S to duck."
+   },
+   "hold": {
+    "touch": "Press and hold to grip the rope.",
+    "keys": "Hold Space to grip the rope."
+   }
+  },
+  "calm": [
+   "The walls go up and up. There's a strip of sky and one bird using it.",
+   "Dad would be standing up by now, telling me to sit down.",
+   "The last boat I was on, somebody sang. I try a verse. The gorge sends it back.",
+   "A ledge full of ferns, all dripping. Very pleased with where they live.",
+   "I'm going downhill to get uphill. I'd prefer Duchess didn't hear about it."
+  ],
+  "before": [
+   "That noise ahead isn't the quiet sort.",
+   "The river's gone smooth. I don't trust smooth.",
+   "Rocks. Spray. A sign with a name on it. Never good.",
+   "Knees down, hat tight. Here we go."
+  ],
+  "after": [
+   "Ha! Again! No, not again.",
+   "Still on. Raft, hat, me. In that order of surprise.",
+   "I shouted all the way through that. It seemed to help the raft.",
+   "Half the river is in my trousers. The rest looks calmer."
+  ],
+  "wreck": [
+   "In I go. Cold! Cold cold cold.",
+   "The raft carries on without me. Rude.",
+   "I come up hat first.",
+   "I've drunk a good bit of that one.",
+   "Swim, grab, heave. Back on, like a wet sack."
+  ],
+  "end": [
+   "Gravel. The raft stops, and my stomach catches up a moment later.",
+   "I drag it up high and chalk the slate: RAFT FINE. PASSENGER DAMP.",
+   "I've lost a lot of height. The mountain's still there, looking smug. All right. Up."
+  ],
+  "names": [
+   "The Porridge Pot",
+   "Ona's Other Kettle",
+   "Bram Said Left",
+   "The Sock Thief",
+   "The Kemp Boy's Boot"
+  ]
+ },
+ "fog": {
+  "thoughts": [
+   "Fog. The mountain's gone, and most of my feet.",
+   "The trees turn up one at a time, as if they've been waiting behind something.",
+   "Everything sounds close. A drip. A crow. My own nose.",
+   "Thirty-one goats would be a comfort about now. One would do.",
+   "I stop. Going the wrong way fast is still going the wrong way.",
+   "The hat's gone grey with wet beads. I check it's still red underneath."
+  ],
+  "fogHint": "Listen for the bells on the posts. Walk to the ring, stop, and listen for the next."
+ },
+ "quake": {
+  "before": [
+   "The birds have stopped. All of them, at once.",
+   "A deer goes past me downhill and doesn't even look.",
+   "The pebbles on the path are walking. Nobody's touching them."
+  ],
+  "during": [
+   "Down! Hold on!",
+   "The ground's moving!"
+  ],
+  "after": [
+   "It stops. My legs carry on by themselves for a bit.",
+   "A long rumble somewhere up top, then dust, then one late stone.",
+   "I've been on boats that moved less. Not many.",
+   "At home the cheese shelves would be on the floor, and Pudding with them."
+  ],
+  "neighbours": {
+   "marta": "Every tool came off my wall. First time I've seen the little saw since spring.",
+   "pip": "The ground did a wobble! I counted it. It was one. A long one.",
+   "ona": "I lost two cups. The ugly one is fine, of course.",
+   "ilse": "I was halfway along a fence when it hit. It's a much better fence now.",
+   "bram": "Twenty years I've been drawing that ridge. It might have asked before moving.",
+   "jonas": "Chimney wobbled. Stove stayed put. Sensible stove."
+  }
+ },
+ "twister": {
+  "far": [
+   "Out on the sea, the cloud has let down a long grey rope.",
+   "It's turning. Where it touches the water, the water's going up.",
+   "It's coming ashore. I didn't know they were allowed."
+  ],
+  "near": [
+   "Run!",
+   "Rocks! Get behind the rocks!",
+   "Grab the root! Hold the hat!"
+  ],
+  "after": [
+   "Quiet. Leaves coming down like they've got all day.",
+   "There's a herring on the path. We're a long way from the water.",
+   "A whole line of firs, laid over neatly, all pointing the same way.",
+   "Me, hat, two arms, two legs. I count again to enjoy it."
+  ],
+  "neighbours": {
+   "marta": "It took my washing. If you find a large grey vest, you didn't.",
+   "pip": "It rained fish! Dad woke up for nearly all of it.",
+   "ona": "There was a herring in my teapot. I didn't invite it.",
+   "ilse": "I tried to paint it. It wouldn't sit still. Rather like you.",
+   "bram": "It moved a sandbank. I'm sending the sea a bill for the ink.",
+   "jonas": "Saw it from the hut. It was two miles off. I still shut the door."
+  }
+ },
+ "ski": {
+  "tricks": {
+   "oneFlip": "The Cheese Roll",
+   "twoFlips": "Double Cheese",
+   "backflip": "The Backwards Goat",
+   "spin": "Button's Dizzy",
+   "longJump": "Duchess Over the Gate",
+   "handDown": "Checking for Wicks",
+   "nearMiss": "Kissed a Fir"
+  },
+  "cheers": [
+   "Ha!",
+   "Did you see that?",
+   "Another one lit!",
+   "Wheee. I'm twenty-seven.",
+   "Faster! No, yes, faster!",
+   "Look out, trees!",
+   "The hat's still on!",
+   "I'm good at this!"
+  ],
+  "bottom": [
+   "The bottom. My legs are two wet ropes and I can't stop grinning.",
+   "I look back up. A string of lights, all the way to where I stood.",
+   "Somebody's ringing the harbour bell. I think that's for me."
+  ]
+ },
+ "shop": {
+  "title": "Keep the Stove Lit",
+  "intro": "The people who made this also like supper. If you want to help with that, here's how.",
+  "items": {
+   "supporter": {
+    "name": "Supporter pack",
+    "text": "Three outfits: yellow oilskins, a market-day waistcoat, a jumper knitted wrong."
+   },
+   "nextIsland": {
+    "name": "The next island",
+    "text": "Hagg Island. Bog, fog, one black peak and a postmistress with no boat."
+   },
+   "mapPrint": {
+    "name": "Painted map print",
+    "text": "Seven islands on good paper, for your wall. It won't get you home, but it's pretty."
+   },
+   "tip": {
+    "name": "Thank the makers",
+    "text": "Buys us a pot of tea. You get nothing but our thanks, and we mean them."
+   }
+  }
+ }
+}

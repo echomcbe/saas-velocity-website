@@ -39,7 +39,7 @@ export class Walker {
   }
   // Follow a trail by itself: a list of points to visit.
   follow(pts) { if (!pts || pts.length < 2) { this.auto = null; return; } let b = 0, d = 1e9; pts.forEach((p, i) => { const q = Math.hypot(p[0] - this.x, p[1] - this.z); if (q < d) { d = q; b = i; } }); this.auto = { pts, i: b, t: 0, last: 1e9 }; }
-  guide() { const a = this.auto, p = a.pts; while (a.i < p.length - 1 && Math.hypot(p[a.i][0] - this.x, p[a.i][1] - this.z) < 3.4) a.i++; const q = p[a.i], dx = q[0] - this.x, dz = q[1] - this.z, d = Math.hypot(dx, dz); if (a.i === p.length - 1 && d < 1.4) return null; let sx = dx / d, sz = dz / d; if (this.blocked > .3) { const s = Math.sin(this.walked * .7 + this.blocked) > 0 ? 1 : -1; [sx, sz] = [sx * .4 - sz * s, sz * .4 + sx * s]; const l = Math.hypot(sx, sz); sx /= l; sz /= l; } return [sx, sz]; }
+  guide() { const a = this.auto, p = a.pts; while (a.i < p.length - 1 && Math.hypot(p[a.i][0] - this.x, p[a.i][1] - this.z) < (this.skip || 3.4)) a.i++; const q = p[a.i], dx = q[0] - this.x, dz = q[1] - this.z, d = Math.hypot(dx, dz); if (a.i === p.length - 1 && d < 1.4) return null; let sx = dx / d, sz = dz / d; if (this.blocked > .3) { const s = Math.sin(this.walked * .7 + this.blocked) > 0 ? 1 : -1; [sx, sz] = [sx * .4 - sz * s, sz * .4 + sx * s]; const l = Math.hypot(sx, sz); sx /= l; sz /= l; } return [sx, sz]; }
 }
 export { stride };
 // ---------- the body

@@ -1,5 +1,5 @@
-"""DARK 6. GNARLSTROM, the Loudest Dinner Guest. 1.3 m.  ONE IDEA: a storm at night with a mouth and legs. A thundercloud stands round his face like a hurricane and carries what he ran through.
-Power: the night storm, his head is its calm eye: it turns round his face like a mane and runs down his back, he attacks with jaws out of the middle of it. He never turns like a top: four legs on the ground.
+"""DARK 6. GNARLSTROM, the Loudest Dinner Guest. 1.3 m.  ONE IDEA: a storm at night with a mouth and legs. His mane is a turning thunderstorm and carries what he ran through.
+Power: the night storm, his head is its calm eye: his own mane turns round his face and streams down his back, he attacks with jaws out of the middle of it. He never turns like a top: four legs on the ground.
 A FACE: broad jaw muscles, short blunt snout, mouth nearly closed, a grin from one raised corner, one short lower fang that never fits in, small bright eyes set wide, scarred nose, one torn ear.
 LINE: a wedge: high at the neck, sloping down over a low rump into a thick carrot tail."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -15,7 +15,7 @@ B('root', None, [0, 0, 0]); B('hips', 'root', [0, .390, -.290]); B('spine', 'hip
 TAIL = [(0, .385, -.440), (0, .315, -.560), (0, .250, -.680), (0, .225, -.800), (0, .250, -.910)]; K.tail = [V(*q) for q in TAIL]; q = 'hips'
 for i in range(4): q = B(f'tail{i}', q, TAIL[i])
 K.nk = [V(0, .600, .300)]; K.nb = K.nk[0]
-B('orbA', 'chest', [.150, 1.450, .050]); B('orbB', 'chest', [-.600, 1.250, .200]); B('orbC', 'chest', [.660, 1.050, .250])
+B('orbA', 'chest', [0, 1.450, -.050]); B('orbB', 'chest', [-.600, 1.250, .100]); B('orbC', 'chest', [.660, 1.150, .150])
 AR = [V(.200, .460, .190), V(.262, .255, .120), V(.240, .070, .200)]; LG = [V(.155, .350, -.290), V(.215, .215, -.190), V(.195, .070, -.310)]
 for n_, par_, J_ in (('f', 'chest', AR), ('b', 'hips', LG)):
     q = par_
@@ -115,7 +115,7 @@ K._skin = skin_
 def grin(v):
     u = (v - K.hc) / H; g = lambda c0, r: np.exp(-(((u - V(*c0)) / V(*r)) ** 2).sum(1)); a = g((.150, -.082, .205), (.075, .050, .080)); f = g((.112, -.095, .330), (.055, .040, .050)); l = g((-.150, -.085, .200), (.075, .050, .080))
     return v + H * (V(.006, .020, -.004) * a[:, None] + V(.012, .012, .010) * f[:, None] + V(0, -.010, 0) * l[:, None])
-CLOUD = ('cloud', 'sign', 'leaves', 'veilrim', 'wisps', 'storm', 'air')
+CLOUD = ('mane', 'bolt', 'sign', 'leaves', 'veilrim', 'wisps', 'storm', 'air')
 def shorten(v, jw):
     """the muzzle pushed back (the lower jaw less: an under-bite), the whole head broader, the jaws deeper. jw: share of the jaw bone at every point"""
     u = (v - K.hc) / H; w = smooth(-.24, -.06, u[:, 2]) * smooth(-.46, -.30, u[:, 1]); o = u.copy()
@@ -201,7 +201,6 @@ def write_grin(path, bones, body, quality=90):
     for q in body[1:]:
         if q['name'] in ('facefur', 'midfur', 'palefur'): follow(q, bi)
     body = list(body) + [bag(bi, len(bones))]
-    q = body[0]; v_ = np.asarray(q['v'], float); f_ = np.asarray(q['f']); deep = (cfield(v_) < -.05) & (np.asarray(q['w'])[:, [bi['chest'], bi['spine'], bi['hips']]].sum(1) > .9); q['f'] = f_[~deep[f_].all(1)]; print('hidden under the cloud:', int(deep[f_].all(1).sum()), 'triangles')
     for q in body: q['v'] = grin(np.asarray(q['v'], float)).astype(np.float32); warp_part(q, bi)
     _wg0(path, bones, body, quality)
 kit.write_glb = write_grin
@@ -289,118 +288,108 @@ for i, f in enumerate(FT):
     for k in range(7): ink(curl(f, U(.115, .175), k * .898 + U(-.35, .35), U(1.5, 2.6), U(.016, .040), U(.0, .055), U(.10, .55)), U(.046, .076), f'ring{i}', STB if k % 5 != 2 else STV, f)
 # ============================================================ THE STORM ON HIS BACK: a thundercloud that breaks over him like a wave
 R1 = np.random.default_rng(31)
-# the storm: his head is its calm eye. A hurricane stands round his face like a turning mane and runs on over back and flanks to the tail. One closed skin from a distance field
-def bodyw(v, bn, bi):   # ring on neck base and chest (the head turns free in it), the rolls on spine and hips, softly blended
+# the storm is his mane: broad flat locks in three rings round neck and shoulders, all bent the same way round, clockwise seen from the front; behind it the whirl flows out over back and flanks
+def bodyw(v, bn, bi):   # ring on neck base and chest, the rest on spine and hips, softly blended
     w = np.zeros((len(v), len(bn)), np.float32); f = smooth(-.16, .08, v[:, 2]); h_ = smooth(-.14, -.40, v[:, 2])
     w[:, bi['chest']] = f; w[:, bi['hips']] = h_ * (1 - f); w[:, bi['spine']] = 1 - f - h_ * (1 - f); return w
-TILT = np.radians(55); RC = V(0, .665, .285)   # the ring: its middle behind the face; it looks forward and a little up
+TILT = np.radians(58); RC = V(0, .635, .285)
 RN = V(0, np.cos(TILT), np.sin(TILT)); RGU, RGW = V(1, 0, 0), V(0, np.sin(TILT), -np.cos(TILT))
 def ring(th, r, n=0.): a = np.radians(th); return RC + (RGU * np.cos(a) + RGW * np.sin(a)) * r + RN * n
-def polar_(P): d = P - RC; x, y = d @ RGU, d @ RGW; return np.hypot(x, y), np.degrees(np.arctan2(y, x)) % 360, d @ RN
-def path_(pts, rads, n): C = line(pts, n); return C, np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(rads)), rads)
-def arm3(spec, rads, n):   # spec: (angle, radius, out of the plane)
-    return path_([ring(*q) for q in spec], rads, n)
-# three billow arms, one way round: thin at the cheek or ear, swelling outwards, leaving the ring on a tangent
-A1 = arm3(((-30, .370, -.03), (-6, .405, -.02), (20, .450, .00), (46, .520, .00), (70, .610, -.01), (88, .720, -.04), (99, .840, -.07), (104, .930, -.09)), [.028, .062, .098, .122, .105, .062, .030, .006], 54)
-A2 = arm3(((72, .375, -.04), (98, .405, -.02), (126, .450, .00), (152, .515, .00), (176, .600, .00), (193, .710, -.02), (203, .820, -.04), (208, .900, -.05)), [.028, .060, .096, .120, .102, .060, .028, .006], 54)
-A3 = arm3(((172, .372, -.05), (195, .400, -.02), (214, .450, .00), (229, .525, -.01), (238, .625, -.02), (242, .710, -.02)), [.028, .060, .078, .058, .028, .006], 34)
-A4 = arm3(((-34, .500, -.10), (-18, .510, -.09), (-2, .540, -.07), (12, .610, -.07), (21, .710, -.08), (26, .805, -.09)), [.016, .056, .078, .060, .028, .006], 36)
-ARMS = [A1, A2, A3, A4]
-# the two thick rolls: from behind the ring over back and flanks to the tail, hugging the body
-R1p = path_(((.250, .985, .030), (.235, .855, -.140), (.200, .715, -.300), (.165, .580, -.455), (.090, .465, -.600), (.040, .400, -.760), (.015, .360, -.900)), [.110, .128, .112, .092, .068, .044, .012], 60)
-R2p = path_(((-.250, .985, .030), (-.265, .820, -.130), (-.240, .665, -.270), (-.170, .555, -.420), (-.100, .485, -.540), (-.055, .425, -.680)), [.110, .122, .108, .086, .058, .012], 50)
-ROLLS = [R1p, R2p]
-CAPS = []
-for k_, (C, r) in enumerate(ARMS + ROLLS):
-    arc = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; puff_ = 1 + .55 * (np.abs(np.sin(arc / .160 * np.pi + k_)) ** .6 - .6) * smooth(0, .12, arc) * smooth(.0, .2, arc[-1] - arc)
-    r2 = r * puff_
-    for i in range(len(C) - 1): CAPS.append((C[i], C[i + 1], r2[i], r2[i + 1], .018))
-FILL = [((0, .770, -.060), (.215, .150, .200)), ((0, .675, -.230), (.200, .135, .190)), ((0, .560, -.390), (.150, .110, .170))]   # nothing hollow between the rolls
-def cfield(P):
-    def smin(a, b_, k): h_ = np.clip(.5 + .5 * (b_ - a) / k, 0, 1); return lerp(b_, a, h_) - k * h_ * (1 - h_)
-    d = np.full(len(P), 1.)
-    for a, b_, ra, rb, k in CAPS:
-        z = np.nonzero((np.abs(P - (a + b_) / 2) < max(ra, rb) + np.linalg.norm(b_ - a) / 2 + .10).all(1))[0]; q = P[z] - a; e = b_ - a; t = np.clip(q @ e / (e @ e + 1e-12), 0, 1); d[z] = smin(d[z], np.linalg.norm(q - t[:, None] * e, axis=1) - lerp(ra, rb, t), k)
-    r, th, h = polar_(P); th = np.where(th > 305, th - 360, th)   # the dark floor of the ring between the arms, open under the chin
-    web = np.hypot(np.maximum(np.abs(r - .400) - .065, 0), h + .100) - .028; web = np.maximum(web, (np.maximum(-35 - th, th - 222)) * .004); d = smin(d, web, .035)
-    for c, rr in FILL:
-        q = (P - V(*c)) / V(*rr); l = np.linalg.norm(q, axis=1); d = smin(d, (l - 1) * min(rr), .050)
-    return d
-from skimage.measure import marching_cubes
-import fast_simplification as fs_
-CRES = .0125; CLO = V(-1.02, .10, -.95); CN = (np.array([2.04, 1.66, 1.53]) / CRES).astype(int)
-GP = np.stack(np.meshgrid(*[CLO[i] + np.arange(CN[i]) * CRES for i in range(3)], indexing='ij'), -1).reshape(-1, 3)
-def swirl_(P):   # the grain of the turning: streaks that run the way the arms run
-    r, th, h = polar_(P); w = noise3(P, 7., 2) - .5
-    a = np.sin(2 * np.pi * (r / .062 - 3 * th / 360.) + w * 5.); b_ = np.sin(2 * np.pi * (np.arctan2(P[:, 1] - .40, np.abs(P[:, 0])) * 2.6 + P[:, 2] * 3.) + w * 5.)
-    return lerp(b_, a, smooth(-.06, .12, P[:, 2]))
-GD = cfield(GP); near_ = np.nonzero(np.abs(GD) < .05)[0]; GD[near_] += (noise3(GP[near_], 11., 2) - .5) * .024 + swirl_(GP[near_]) * .0050
-cv, cf, _, _ = marching_cubes(GD.reshape(CN), 0.); cv = cv * CRES + CLO
-def relax(v, f, times, k=.55):
-    e = np.vstack([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]); e = np.vstack([e, e[:, ::-1]]); cnt = np.bincount(e[:, 0], minlength=len(v))[:, None]
-    for _ in range(times): s = np.stack([np.bincount(e[:, 0], v[e[:, 1], i], len(v)) for i in range(3)], 1); v = v + (s / np.maximum(cnt, 1) - v) * k
-    return v
-cv = relax(cv, cf, 3); cv, cf = fs_.simplify(cv.astype(np.float32), cf.astype(np.int32), target_count=14000, agg=5); cv = relax(cv.astype(float), cf, 1, .4)
-def vnormals(v, f):
-    n = np.zeros_like(v); c = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); [np.add.at(n, f[:, i], c) for i in range(3)]; return unit3(n)
-cn = vnormals(cv, cf)
-if cfield(cv + cn * .012).mean() < cfield(cv - cn * .012).mean(): cf = cf[:, ::-1]; cn = -cn
-def front_(th, r, up=.002):   # the front skin of the ring over a place of its plane
-    s_ = np.linspace(.30, -.22, 280); P = ring(th, r)[None] + RN[None] * s_[:, None]; i = int(np.argmax(cfield(P) < 0)); return P[i] + RN * up if i else ring(th, r, -.06)
-# lightning: forks that run outwards along the furrows, seen from the front
+LOCKS, TIPS = [], []   # (path, side, face, half widths, colour column)
+def bez(P, n): P = np.array(P, float); t = np.linspace(0, 1, n)[:, None]; return (1 - t) ** 3 * P[0] + 3 * t * (1 - t) ** 2 * P[1] + 3 * t * t * (1 - t) * P[2] + t ** 3 * P[3]
+def lock(C, face, w, col, prof=([0, .16, .40, .68, .86, 1], [.55, 1., .94, .55, .26, .015])):
+    n = len(C); t = np.linspace(0, 1, n); T = unit3(np.gradient(C, axis=0)); F = np.tile(face, (n, 1)); F = unit3(F - T * (F * T).sum(1, keepdims=True)); side = np.cross(T, F)
+    LOCKS.append((C, side, F, w * PchipInterpolator(*prof)(t), col))
+def strands(C, side, F, w, n_, to, bone, lift=.008, wd=.0085):   # hairs lying on a lock and running out past its edge
+    for k in range(n_):
+        x = R1.uniform(-.85, .85); i0 = int(R1.integers(0, len(C) // 3)); i1 = int(R1.integers(2 * len(C) // 3, len(C))); idx = np.linspace(i0, i1, 7).astype(int)
+        Q = C[idx] + side[idx] * (w[idx] * x * np.linspace(1., 1.35, 7))[:, None] + F[idx] * lift * np.linspace(.3, 1.6, 7)[:, None]
+        stroke(Q, wd * J(.3), F[idx[3]], bone, False, prof=([0, .2, .55, 1], [.5, 1., .6, .03]), cross=0., kind=int(R1.integers(4)), along=True, cup=.1, nc=2); to.extend(ST[-1:]); del ST[-1:]
+# rings: count, root radius, tip radius, turn, half width, depth, colour, hook
+for k_, (num, r0, r1, turn, wd, dn, col, hook) in enumerate(((22, .335, .455, 40, .044, -.015, 0, 0.), (20, .385, .545, 50, .050, -.060, 1, .20), (11, .420, .780, 50, .070, -.110, 2, 1.))):
+    for j in range(num):
+        th = 360. * (j + .5 * k_) / num + R1.uniform(-3, 3)
+        if (232, 224, 218)[k_] < th % 360 < (306, 312, 318)[k_]: continue
+        thin = 1. - .34 * max(0., -np.sin(np.radians(th - turn * .6))) ** 1.5   # thin under the chin
+        ll = R1.uniform(.92, 1.08) * thin; ra = r0 + (r1 - r0) * ll; tu = turn * R1.uniform(.92, 1.08)
+        sw = lambda a_, f_: -(.04 + .27 * max(0., np.sin(np.radians(a_)))) * f_ ** 1.4   # swept back, most at the top: the whirl is a cone, not a plate
+        a1, a2, a3 = th - tu * .22, th - tu * .62, th - tu * (1.0 + .22 * hook); fq = lambda r_: float(np.clip((r_ - .33) / .37, 0, 1.1))
+        low = lambda a_: 1. - .24 * max(0., np.sin(np.radians(a_))) ** 2   # the top stays under the ears
+        r_1, r_2, r_3 = lerp(r0, ra, .50) * low(a1), ra * (1.0 - .06 * hook) * low(a2), ra * (1.0 + .02 * hook) * low(a3)
+        a3 = th - tu * (1.0 + .10 * hook)
+        C = bez([ring(th, r0, dn + .02), ring(a1, r_1, dn + sw(a1, fq(r_1))), ring(a2, r_2, dn + sw(a2, fq(r_2))), ring(a3, r_3, dn - .02 + sw(a3, fq(r_3)))], 13); face = unit(RN + unit(np.cross(RN, C[6] - RC)) * .28)
+        lock(C, face, wd * R1.uniform(.88, 1.12), col, *((([0, .15, .35, .55, .75, .9, 1], [.6, 1., .78, .46, .24, .10, .01]),) if hook > .5 else ()))
+        if hook > .5: TIPS.append((C, face, th - tu * 1.2, ra, sw(th - tu * 1.2, 1.)))
+# behind the ring the whirl flows out: a coat blown backwards, longest at the withers, short at the rump
+for z, a_list, L_, wd, rise in ((.12, (-100, -72, -44, -15, 15, 44, 72, 100), .42, .060, .0), (-.02, (-112, -86, -58, -29, 0, 29, 58, 86, 112), .40, .058, .0), (-.15, (-96, -68, -40, -12, 16, 44, 72, 98), .34, .052, .0),
+                             (-.28, (-80, -48, -16, 16, 48, 80), .27, .046, .0), (-.40, (-58, -20, 18, 54), .19, .040, .0)):
+    for a in a_list:
+        a = np.radians(a + R1.uniform(-9, 9)); d = V(np.sin(a), np.cos(a), 0); o = V(0, .42, z + R1.uniform(-.03, .03)); s_ = np.linspace(.60, 0, 300); P_ = o + d * s_[:, None]; i = int(np.argmax(field_(K.base, P_) < 0))
+        if not i: continue
+        p = P_[i]; n_ = forge_.grads(A0, p[None])[0]; l = L_ * R1.uniform(.85, 1.15); tw = V(np.cos(a), -np.sin(a), 0)   # tw: the way of the turning, round the body
+        C = bez([p - n_ * .012, p + n_ * .030 + V(0, 0, -.30) * l + tw * .05 * l, p + n_ * .032 + V(0, -.01, -.68 * l) + tw * .16 * l, p + n_ * .028 + V(0, -.07, -1.0 * l) + tw * .32 * l], 11)
+        face = unit(n_ + V(0, .2, 0)); lock(C, face, wd * R1.uniform(.85, 1.15), 2 if (z > -.2 and n_[1] > .55 and R1.random() < .55) else 1)
+for x, l in ((0, .24), (.04, .17), (-.04, .18)):   # the last wisp on the tail
+    p = V(x, .34, -.84); lock(bez([p + V(0, -.02, .08), p + V(x, .03, -.03), p + V(x * 2.2, .02, -l * .65), p + V(x * .5 - .05, .07, -l)], 10), V(0, 1, .2), .030, 1)
+# lightning deep between the middle and the outer ring
 BOLTS = []
-for path, w0 in ((((30, .430), (44, .462), (43, .495), (58, .525), (62, .575), (78, .620)), .0062), (((43, .495), (30, .525), (27, .570)), .0034),
-                 (((128, .430), (138, .462), (153, .480), (152, .515), (166, .545), (176, .600)), .0058), (((153, .480), (137, .520), (141, .560)), .0032),
-                 (((-20, .440), (-8, .480), (-14, .505), (2, .550)), .0046)):
+for path, w0 in ((((78, .430), (66, .485), (70, .520), (52, .565), (50, .615), (36, .650)), .0062), (((52, .565), (64, .600), (62, .655)), .0034), (((172, .435), (158, .470), (160, .515), (142, .550), (140, .610), (126, .655)), .0058),
+                 (((142, .550), (158, .590), (158, .640)), .0032), (((6, .430), (-10, .480), (-6, .520), (-24, .560), (-26, .610)), .0052)):
     p = []
     for i in range(len(path) - 1):
-        for t in np.linspace(0, 1, 5)[:-1]: q = lerp(V(*path[i], 0), V(*path[i + 1], 0), t) + (R1.uniform(-1, 1, 3) * V(3.5, .010, 0) if t else 0); p.append(front_(q[0], q[1]))
-    BOLTS.append((np.array(p), w0))
-# the riders hang on the outer edge of the ring, the wisps on the ends: (points, outwards, to the eye, half width, -, which loose bone)
-def outw(C):
-    o = np.where((C[:, 2] > -.02)[:, None], (C - RC) - np.outer((C - RC) @ RN, RN), (C - V(0, .42, 0)) * V(1, 1, 0)); T = unit3(np.gradient(C, axis=0)); return unit3(o - T * (o * T).sum(1, keepdims=True))
-EDGE = [(C, outw(C), RN, r, np.zeros(len(C)), dict(bone=b_)) for (C, r), b_ in zip((A1, A2, A4), ('orbA', 'orbB', 'orbC'))]
-bulge = ((cv - relax(cv.copy(), cf, 40)) * cn).sum(1); bulge = np.clip(bulge / .020, -1, 1)
-CLOW = np.clip(cfield(cv + cn * .06) / .052, 0, 1)
-def cloud_part(bn, bi, one, S, Z=1024):   # matt and grainy, painted texel by texel: dusty lilac on the billow tops, the furrows nearly black
-    if os.environ.get('GREY'):
-        z_ = np.zeros((8, 8, 3)); return dict(name='cloud', v=cv, n=cn, uv=np.zeros((len(cv), 2)), f=cf, w=bodyw(cv, bn, bi), color=dk.img_(z_), emit=dk.img_(z_), rough=1., double=False)
-    import xatlas
-    vm, idx, uv = xatlas.parametrize(cv.astype(np.float32), cf.astype(np.uint32)); idx = idx.astype(np.int64); v, n = cv[vm], cn[vm]
-    O, MK = kit.raster(uv, idx, np.c_[v, n, bulge[vm], CLOW[vm]].astype(np.float32), Z); M = MK.astype(bool); q = O[M].astype(float); P, N, bl, op = q[:, :3], unit3(q[:, 3:6]), q[:, 6], q[:, 7]
-    soft = noise3(P, 12., 4) - .5; grain = noise3(P, 70., 3) - .5; sw = swirl_(P)
-    up_ = N @ unit(V(0, .85, .50)); lit = .09 + .18 * up_ + .32 * bl + .38 * (op - .55) + soft * .18 + grain * .12 + sw * .045 + .18 * smooth(.25, .95, up_ + soft * .5) * smooth(-.1, .7, bl)
-    c = ramp(['#020104', '#07040e', '#120d21', '#261f3d', '#433960', '#655884', '#8a7ca6'], np.clip(lit, 0, 1))
-    bolt, halo = np.zeros(len(P)), np.zeros(len(P))
+        for t in np.linspace(0, 1, 4)[:-1]: q = lerp(V(*path[i], 0), V(*path[i + 1], 0), t) + (R1.uniform(-1, 1, 3) * V(3., .012, 0) if t else 0); p.append(ring(q[0], q[1], -.052 - .27 * max(0., np.sin(np.radians(q[0]))) * np.clip((q[1] - .33) / .37, 0, 1) ** 1.4))
+    BOLTS.append((np.array(p + [ring(*path[-1], -.052 - .27 * max(0., np.sin(np.radians(path[-1][0]))) * np.clip((path[-1][1] - .33) / .37, 0, 1) ** 1.4)]), w0))
+BT_ = cKDTree(np.vstack([b_[0] for b_ in BOLTS]))
+for k, (C, side, F, w, col) in enumerate(LOCKS):
+    lit_ = BT_.query(C[len(C) // 2])[0] < .075
+    if lit_ and col > 0: LOCKS[k] = (C, side, F, w, 3)
+    strands(C, side, F, w, (2, 3, 4, 4)[col], HA if col < 2 else HR, 'chest' if C[0, 2] > -.04 else 'spine' if C[0, 2] > -.24 else 'hips', wd=(.0075, .0085, .0095, .0085)[col])
+print('locks', len(LOCKS))
+def mane_part(bn, bi, one, S, Z=1024):
+    vv, nn, uv, ff = [], [], [], []; o = 0; X5 = np.array([-1, -.5, 0, .5, 1.])
+    for C, side, F, w, col in LOCKS:
+        n = len(C); t = np.linspace(0, 1, n); jag = 1 + .16 * np.sin(t * 17 + o) * smooth(.15, .4, t)
+        v = C[:, None] + side[:, None] * (w * jag)[:, None, None] * X5[None, :, None] + F[:, None] * (w[:, None] * (.34 * (1 - X5 ** 2) - .12))[..., None]
+        v = v.reshape(-1, 3); nr = unit3(F[:, None] + side[:, None] * X5[None, :, None] * .55).reshape(-1, 3)
+        f = np.array([z for i in range(n - 1) for j in range(4) for a in [5 * i + j] for z in ([a, a + 1, a + 5], [a + 1, a + 6, a + 5])]); g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
+        if (g * nr[f[:, 0]]).sum() < 0: f = f[:, ::-1]
+        vv.append(v); nn.append(nr); uv.append(np.stack([np.tile((col + .015 + .97 * (X5 * .5 + .5)) / 4, n), np.repeat(t * .99 + .005, 5)], 1)); ff.append(f + o); o += 5 * n
+    v = np.vstack(vv); y, x = np.mgrid[0:Z, 0:Z] / (Z - 1.); j = np.minimum((x * 4).astype(int), 3); u = (x * 4 % 1) * 2 - 1
+    N3 = lambda a, b_, s, o_=3: noise3(np.stack([a, b_, a * 0 + s], -1).reshape(-1, 3), 1., o_).reshape(Z, Z) - .5
+    hair_ = N3(u * 17 + j * 7 + N3(u * 2, y * 3, 5.) * 3, y * 2.6, 1.); fine = N3(u * 46 + j * 3, y * 6., 2., 2); soft = N3(u * 2 + j * 5, y * 4, 3.)
+    c = np.zeros((Z, Z, 3))
+    for k, cols in enumerate((['#030207', '#08050f', '#140d26'], ['#05030a', '#160e2c', '#33245e'], ['#0b0717', '#2f2450', '#877ba8'], ['#0d081c', '#2c1c58', '#7d68c0'])):
+        z = j == k; c[z] = ramp(cols, np.clip(y + soft * .35 + hair_ * .5, 0, 1)[z])
+    c = c * (1 + hair_ * 1.1 + fine * .7)[..., None]; c = c * (1 - .45 * smooth(.20, .0, np.abs(u + soft * .5)) * smooth(.9, .2, y))[..., None]   # a dark parting down the middle
+    edge = smooth(.55, .97, np.abs(u) + hair_ * .6) * smooth(.10, .5, y); c = mix(c, hexc('#4d3a86'), edge * np.where(j == 3, .0, np.where(j == 2, .35, .14))); c = mix(c, hexc('#8b6ee6'), edge * (j == 3) * .85)
+    c = np.clip(c, 0, 1); em = c * .03 + hexc('#6a48d8') * (edge * (j == 3) * .30)[..., None]
+    return dict(name='mane', v=v, n=np.vstack(nn), uv=np.vstack(uv), f=np.vstack(ff), w=bodyw(v, bn, bi), color=dk.img_(c), emit=dk.img_(em), rough=1., double=True)
+def bolt_part(bn, bi, one, S):
+    vv, nn, uv, ff = [], [], [], []; o = 0
     for p, w0 in BOLTS:
-        fine = np.vstack([lerp(p[:-1], p[1:], t) for t in np.linspace(0, 1, 9)]); d, i = cKDTree(fine).query(P); at = (i % (len(p) - 1)) / len(p); k = (1 - .6 * at) * (w0 / .0065) ** .4
-        halo = np.maximum(halo, np.exp(-((d * (1 + soft)) / .060) ** 2) * k); bolt = np.maximum(bolt, smooth(.0115, .0028, d) * k)
-    r, th, h = polar_(P); th = np.where(th > 305, th - 360, th)
-    deep = smooth(.385, .340, r) * smooth(-.19, -.10, h) * smooth(.02, -.04, h) * smooth(-40, 5, th) * smooth(228, 185, th)   # the eye of the storm stays dark; only a breath of light on its inner edge
-    hid = smooth(.75, -.05, bl); bolt, halo = bolt * (.55 + .45 * hid), halo * (.70 + .30 * hid)   # the flashes are inside: strong in the furrows, dim through a billow
-    c = mix(c, hexc('#4c3490'), np.clip(halo * .70, 0, 1)); c = mix(c, hexc('#2e2352'), deep * .60); c = mix(c, hexc('#cbb8ff'), np.clip(bolt, 0, 1))
-    em = c * .015 + hexc('#6a48d8') * (halo ** 1.6 * .34)[:, None] + hexc('#b49cff') * (bolt * .80)[:, None] + hexc('#6a50b8') * (deep * .08)[:, None]
-    def im(a_): z = np.zeros((Z, Z, 3)); z[M] = a_; return dk.img_(kit.bleed(z, MK))
-    return dict(name='cloud', v=v, n=n, uv=uv, f=idx, w=bodyw(v, bn, bi), color=im(c), emit=im(em), rough=1., double=False)
-def veil_part(bn, bi, one, S, Z=512):   # torn wisps drawn off the outer side of the arms and the ends of the rolls. Their own see-through matter
-    vv, nn, uv, ff, ww = [], [], [], [], []; o = 0; g = np.random.default_rng(8)
-    for (C, r), first, step, ends in ((A1, 14, 4, 3), (A2, 14, 4, 3), (A3, 8, 4, 3), (A4, 8, 4, 3), (R1p, 30, 4, 5), (R2p, 24, 4, 5)):
-        T = unit3(np.gradient(C, axis=0)); out = outw(C)
-        for i in list(range(first, len(C) - 3, step)) + [len(C) - 1] * ends:
-            end = i == len(C) - 1; s_ = unit(np.cross(T[i], out[i])); a = C[i] + out[i] * r[i] * (.55 if not end else 0) + (s_ * g.uniform(-.6, .6) + out[i] * g.uniform(-.6, .6)) * r[i]; L_ = g.uniform(.09, .18); m = 7; t = np.linspace(0, 1, m)
-            p = a + T[i][None] * (t * L_)[:, None] + out[i][None] * (np.sin(t * 2.6) * L_ * (.34 if not end else .08))[:, None]; wd = g.uniform(.020, .036) * np.sin(np.pi * (t * .86 + .14)); side = unit(np.cross(RN if a[2] > 0 else V(1, 0, 0), T[i]))
-            v = np.stack([p - side * wd[:, None], p + side * wd[:, None]], 1).reshape(-1, 3); j = int(g.integers(4))
-            vv.append(v); nn.append(np.tile(unit(np.cross(T[i], side)), (2 * m, 1))); uv.append(np.stack([np.tile((j + .03, j + .97), m) / 4, np.repeat(t * .99 + .005, 2)], 1)); ff.append(np.array([z for q in range(m - 1) for b_ in [2 * q] for z in ([b_, b_ + 2, b_ + 1], [b_ + 1, b_ + 2, b_ + 3])]) + o); o += 2 * m; ww.append(bodyw(v, bn, bi))
+        n = len(p); T = unit3(np.gradient(p, axis=0)); s_ = unit3(np.cross(T, np.tile(RN, (n, 1)))); wd = w0 * (1 - .8 * np.linspace(0, 1, n))
+        vv.append(np.stack([p - s_ * wd[:, None], p + RN * (wd * .5)[:, None], p + s_ * wd[:, None]], 1).reshape(-1, 3)); nn.append(np.tile(RN, (3 * n, 1))); uv.append(np.tile((.5, .5), (3 * n, 1)))
+        ff.append(np.array([z for i in range(n - 1) for j in (0, 1) for a in [3 * i + j] for z in ([a, a + 1, a + 3], [a + 1, a + 4, a + 3])]) + o); o += 3 * n
+    v = np.vstack(vv); c = np.ones((4, 4, 3)) * hexc('#d9ccff'); return dict(name='bolt', v=v, n=np.vstack(nn), uv=np.vstack(uv), f=np.vstack(ff), w=bodyw(v, bn, bi), color=dk.img_(c), emit=dk.img_(c * .8), rough=1., double=True)
+def veil_part(bn, bi, one, S, Z=512):   # the outer tips dissolve into torn vapour, and loose shreds fly on round the same circle
+    vv, nn, uv, ff = [], [], [], []; o = 0; g = np.random.default_rng(8); paths = []
+    for C, face, th, ra, sb in TIPS:
+        paths.append((bez([C[8], C[11], ring(th - 4, ra * .965, sb - .12), ring(th - 17, ra * .95, sb - .13)], 8), face, g.uniform(.026, .040)))
+    for th in (18, 66, 112, 158, 196, -14):
+        r = g.uniform(.72, .77); sb = -.12 - .27 * max(0., np.sin(np.radians(th - 10))); paths.append((bez([ring(th, r, sb), ring(th - 6, r * 1.02, sb), ring(th - 12, r, sb - .01), ring(th - 19, r * .96, sb - .02)], 8), RN, g.uniform(.030, .046)))
+    for p, face, w0 in paths:
+        m = len(p); t = np.linspace(0, 1, m); T = unit3(np.gradient(p, axis=0)); side = unit3(np.cross(np.tile(face, (m, 1)), T)); wd = w0 * np.sin(np.pi * (t * .86 + .10)); v = np.stack([p - side * wd[:, None], p + side * wd[:, None]], 1).reshape(-1, 3); j = int(g.integers(4))
+        vv.append(v); nn.append(np.tile(face, (2 * m, 1))); uv.append(np.stack([np.tile((j + .03, j + .97), m) / 4, np.repeat(t * .99 + .005, 2)], 1)); ff.append(np.array([z for q in range(m - 1) for b_ in [2 * q] for z in ([b_, b_ + 2, b_ + 1], [b_ + 1, b_ + 2, b_ + 3])]) + o); o += 2 * m
     y, x = np.mgrid[0:Z, 0:Z] / (Z - 1.); N3 = lambda a, b_, s: noise3(np.stack([a, b_, a * 0 + s], -1).reshape(-1, 3), 1., 4).reshape(Z, Z) - .5
-    u = (x * 4 % 1) * 2 - 1; q = np.abs(u + N3(x * 9, y * 4, 1.) * .9); al = smooth(1., .15, q) * np.clip(.75 + N3(x * 60, y * 7, 2.) * 2.4, 0, 1) * smooth(1., .25, y) * smooth(0, .12, y) * .85
-    c = mix(np.broadcast_to(hexc('#141026'), (Z, Z, 3)).copy(), hexc('#554c72'), np.clip(.4 + N3(x * 12, y * 5, 3.) * 1.8, 0, 1))
-    return dict(name='veilrim', v=np.vstack(vv), n=np.vstack(nn), uv=np.vstack(uv), f=np.vstack(ff), w=np.vstack(ww), color=dk.rgba_(c, al), emit=dk.img_(c * .05), rough=1., double=True, blend=True)
+    u = (x * 4 % 1) * 2 - 1; q = np.abs(u + N3(x * 9, y * 4, 1.) * .9); al = smooth(1., .2, q) * np.clip(.80 + N3(x * 46, y * 7, 2.) * 2.2, 0, 1) * smooth(1., .35, y) * smooth(0, .12, y) * .85
+    c = mix(np.broadcast_to(hexc('#231a40'), (Z, Z, 3)).copy(), hexc('#6f6394'), np.clip(.45 + N3(x * 12, y * 5, 3.) * 1.8, 0, 1)); v = np.vstack(vv)
+    return dict(name='veilrim', v=v, n=np.vstack(nn), uv=np.vstack(uv), f=np.vstack(ff), w=bodyw(v, bn, bi), color=dk.rgba_(c, al), emit=dk.img_(c * .06), rough=1., double=True, blend=True)
 def sign_part(bn, bi, one, S):   # a signpost board he has bitten off: one pointed end, one end with the marks of his teeth, no letters
-    na, nb = 36, 9; L_, Hh = .230, .085; bb = np.linspace(-1, 1, nb)
+    na, nb = 36, 9; L_, Hh = .180, .068; bb = np.linspace(-1, 1, nb)
     bite = lambda b0, r, d: d * np.sqrt(np.maximum(0, 1 - ((bb - b0) / r) ** 2))
     left = -L_ + bite(.45, .55, .080) + bite(-.45, .50, .055) + .012 * (np.arange(nb) % 2); right = L_ - .072 * np.abs(bb)
     a = left[None] + (right - left)[None] * np.linspace(0, 1, na)[:, None]; b_ = np.tile(bb * Hh, (na, 1)); b_[:, -1] -= .030 * np.sqrt(np.maximum(0, 1 - ((a[:, -1] + .02) / .045) ** 2))
-    ex = unit(ring(-20, 1.) - RC); ez = unit(RN - ex * (RN @ ex)); ey = np.cross(ez, ex); ey = ey * np.sign(ey[1]); O_ = ring(48, .665, .045)
+    ex = unit(ring(-20, 1.) - RC); ez = unit(RN - ex * (RN @ ex)); ey = np.cross(ez, ex); ey = ey * np.sign(ey[1]); O_ = ring(30, .72, -.22)
     vv, nn, uv, ff = [], [], [], []; o = 0
     def add(P, uvw, out):
         nonlocal o; n_, m_ = P.shape[:2]; f = np.array([t for i in range(n_ - 1) for j in range(m_ - 1) for p in [i * m_ + j] for t in ([p, p + 1, p + m_], [p + 1, p + m_ + 1, p + m_])]); v = P.reshape(-1, 3); g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]).sum(0)
@@ -417,8 +406,8 @@ def sign_part(bn, bi, one, S):   # a signpost board he has bitten off: one point
 LEAVES = []   # (middle, long axis, normal, size, colour, bone)
 def on_swirl(k, t, lift, sd):
     C, out, side, r, share, S_ = EDGE[k]; i = int(t * (len(C) - 1)); return C[i] + out[i] * r[i] * lift + side * r[i] * sd, out[i], side, S_['bone']
-for k, t, lift, sd in ((0, .30, 1.25, .5), (0, .46, 1.0, .9), (0, .60, 1.35, .3), (0, .78, 1.9, .3), (0, .92, 3.0, .2), (1, .34, 1.15, .7), (1, .52, 1.4, .3), (1, .68, 1.1, .9), (1, .86, 2.4, .2), (2, .40, 1.3, .6), (2, .62, 1.1, .9), (2, .84, 1.8, .3)):
-    p, o_, sd_, b_ = on_swirl(k, t, lift, sd); LEAVES.append((p, unit(np.cross(o_, sd_) + R1.normal(size=3) * .7), unit(sd_ + R1.normal(size=3) * .5), R1.uniform(.048, .066), int(R1.integers(4)), b_))
+for th, r in ((98, .72), (122, .74), (74, .70), (146, .71), (172, .75), (16, .73), (-8, .70), (200, .69), (132, .66), (60, .76), (-26, .72)):
+    r = r * (1. - .18 * max(0., np.sin(np.radians(th))) ** 2); T_ = unit(ring(th - 8, r) - ring(th, r)); p = ring(th, r, -.07 - .27 * max(0., np.sin(np.radians(th))) + R1.uniform(-.02, .03)); LEAVES.append((p, unit(T_ + R1.normal(size=3) * .25), unit(RN + R1.normal(size=3) * .45), R1.uniform(.040, .056), int(R1.integers(4)), 'orbA' if 45 < th < 135 else 'orbB' if th >= 135 else 'orbC'))
 def leaf_part(bn, bi, one, S):
     vv, nn, uv, ff, ww = [], [], [], [], []; o = 0; s_ = np.linspace(0, 1, 9); wd = np.sin(np.pi * s_ ** .75) * (1 - .15 * (np.arange(9) % 2))
     for p, a, n, L_, col, b_ in LEAVES:
@@ -430,14 +419,10 @@ def leaf_part(bn, bi, one, S):
     u = (x * 4 % 1) * 2 - 1; c = c * (1 - .45 * smooth(.10, .0, np.abs(u)) - .25 * smooth(.14, .0, np.abs(((y * 6 - np.abs(u) * 1.3) % 1) - .5)))[..., None]
     return dict(name='leaves', v=np.vstack(vv), n=np.vstack(nn), uv=np.vstack(uv), f=np.vstack(ff), w=np.vstack(ww), color=dk.img_(c), emit=dk.img_(c * .18), rough=.85, double=True)
 K.pal('twig', ['#2a1b18', '#5a4030', '#8a6a48'], rough=.95)
-for k, t, lift, sd, d in ((0, .50, 1.0, .5, (.5, .8, .3)), (1, .44, 1.0, .5, (-.7, .6, .3)), (1, .76, .9, .6, (-.9, .2, .1)), (2, .50, 1.0, .5, (.8, -.2, .5))):
-    p, o_, sd_, b_ = on_swirl(k, t, lift, sd); d = unit(V(*d)); e_ = p + d * .14; m_ = p + d * .075 + o_ * .018
-    K.hard2([p - d * .05, p + d * .02, m_, e_], [.011, .010, .007, .0022], 'twig', b_, False, n=10, seg=6)
-    for q_, dd in ((m_, unit(d + o_ * 1.4)), (lerp(p, m_, .5), unit(d + sd_ * 1.2))): K.hard2([q_, q_ + dd * .035, q_ + dd * .062 + V(0, .012, 0)], [.0055, .004, .0014], 'twig', b_, False, n=8, seg=5)
-for (C, r), bone in zip(ROLLS, ('orbB', 'orbC')):   # a few fine dark threads stream off the ends of the rolls
-    for j_ in range(5):
-        a = C[-4] + R1.uniform(-.025, .025, 3); T = unit(C[-1] - C[-10]); l = R1.uniform(.10, .18); side = unit(np.cross(T, V(1, 0, 0)))
-        lay_(line([a, a + T * l * .5 + V(0, .02, 0), a + T * l + V(R1.uniform(-.04, .04), R1.uniform(-.02, .06), 0)], 9), np.tile(side, (9, 1)), .009 * J(.3), 'hips', WSP, ([0, .2, .5, 1], [.4, 1., .6, .03]), 2)
+for th, r, bone in ((108, .70, 'orbA'), (160, .72, 'orbB'), (4, .70, 'orbC')):
+    T_ = unit(ring(th - 10, r) - ring(th, r)); p = ring(th, r, -.075 - .27 * max(0., np.sin(np.radians(th)))); o_ = unit(p - RC); m_ = p + T_ * .085 + o_ * .012
+    K.hard2([p - T_ * .03, p + T_ * .03, m_, p + T_ * .15 + o_ * .02], [.012, .011, .008, .0022], 'twig', bone, False, n=10, seg=6)
+    for q_, dd in ((m_, unit(T_ + o_ * 1.2)), (lerp(p, m_, .5), unit(T_ - o_ * .9 + RN * .4))): K.hard2([q_, q_ + dd * .038, q_ + dd * .070], [.0060, .0042, .0014], 'twig', bone, False, n=8, seg=5)
 # the fur between the ears and the shoulders grows into long dark strands that run up into the cloud
 def strand(p, tgt, l, w, bone, to):
     n = forge_.grads(A0, p[None])[0]; d = unit(tgt - p); stroke([p - n * .012, p + unit(d * .4 + n * .5 + V(0, 0, -.7)) * l * .4, p + unit(d + n * .15 + V(0, 0, -.6)) * l * .75, p + unit(d + V(0, .25, -.6)) * l], w, n, bone, False, prof=([0, .2, .5, 1], [.7, 1., .7, .03]), cross=0., kind=int(R1.integers(4)), m=8, nc=2)
@@ -448,15 +433,12 @@ for k in range(190):
     if not i: continue
     p = P_[i]; n = forge_.grads(A0, p[None])[0]; e = ring(th + R1.uniform(8, 30), R1.uniform(.37, .50), R1.uniform(-.03, .03))
     stroke([p - n * .012, lerp(p, e, .35) + n * .03, lerp(p, e, .72) - RN * .02, e], .0120 * J(.3), RN, 'chest', False, prof=([0, .2, .5, 1], [.7, 1., .65, .03]), cross=0., kind=int(R1.integers(4)), m=7, nc=2); (HR if k % 4 == 0 else HA).extend(ST[-1:]); del ST[-1:]
-rim_ = np.nonzero((cn[:, 1] < .25) & (np.abs(field_(A0, cv)) < .030) & (cv[:, 2] > -.55) & (cv[:, 2] < .10))[0]; took = []
-for i in rim_[R1.permutation(len(rim_))]:   # round the foot of the coat strands hang over the seam into the fur
-    if len(took) >= 150: break
-    if took and np.min(np.linalg.norm(cv[took] - cv[i], axis=1)) < .030: continue
-    took.append(i); p = onskin(cv[i:i + 1])[0]; p = p + forge_.grads(A0, p[None])[0] * .004; q = cv[i] + cn[i] * .012
-    stroke([q + V(0, .04, .03), q, lerp(q, p, .5) + V(0, -.050, -.055), p + V(0, -.095, -.125)], .012 * J(.3), cn[i], under(cv[i]), False, prof=([0, .2, .5, 1], [.5, 1., .7, .03]), cross=0., kind=int(R1.integers(4)), m=7, nc=2); HA.extend(ST[-1:]); del ST[-1:]
 for lst in (HA, HR, CREST):
-    mid = np.array([e[0].mean(0) for e in lst]); keep_ = (cfield(mid) > -.012) & ~((mid[:, 1] < .34) & (np.abs(mid[:, 0]) < .12) & (mid[:, 2] > -.34) & (mid[:, 2] < .18)); lst[:] = [e for e, k_ in zip(lst, keep_) if k_]
-print('strands', len(HA), len(HR), 'cloud tris', len(cf))
+    mid = np.array([e[0].mean(0) for e in lst]); keep_ = ~((mid[:, 1] < .34) & (np.abs(mid[:, 0]) < .12) & (mid[:, 2] > -.34) & (mid[:, 2] < .18)); lst[:] = [e for e, k_ in zip(lst, keep_) if k_]
+for C, face, th, ra, sb in TIPS:   # thin threads off the hooks
+    for k in range(2):
+        a_ = R1.uniform(-6, 6); stroke([C[9], C[11] + RN * .008, ring(th - 3 + a_, ra * R1.uniform(.95, 1.02), sb - .12), ring(th - 17 + a_, ra * R1.uniform(.90, .98), sb - .13)], .0042 * J(.3), RN, 'chest', False, prof=([0, .2, .55, 1], [.4, 1., .6, .03]), cross=0., kind=int(R1.integers(4)), m=8, nc=2); WSP.extend(ST[-1:]); del ST[-1:]
+print('strands', len(HA), len(HR))
 dk.ready()
 # ============================================================ stance: four feet planted wide, front paws a little inwards, the head pushed forward and tilted
 K.pose = dict(spine=[.02, .0, .0], chest=[.03, .0, .0], neck=[.02, .0, .0], head=[.0, .06, -.17], jaw=[.0, .0, .0], tail0=[.05, .10, 0], tail1=[-.10, .16, 0], tail2=[-.16, .20, 0], tail3=[-.2, .20, 0])
@@ -468,7 +450,7 @@ def solid(fn):   # fur is cut out, not see-through: it writes depth and stays de
 def board(fn):   # no holes at all: these blades are for the far model
     def g(*a): o = fn(*a); o['blend'] = False; o['color'] = o['color'].convert('RGB'); return o
     return g
-PARTS = [cloud_part, veil_part, sign_part, leaf_part]
+PARTS = [mane_part, bolt_part, veil_part, sign_part, leaf_part]
 extras(PARTS if os.environ.get('GREY') else PARTS + [board(strokes(lst=CREST, edge=.18, root=.6, deep='#100c20', main='#231e3b', rim='#584b9c', hot='#8175c4', glow=.05, dry=.8, name='crest', strong=1., seed=12.)), strokes(lst=WSP, thread=True, main='#231d3e', rim='#40367c', hot='#8175c4', glow=.12, fade=.10, name='wisps', strong=.92, seed=5.), strokes(lst=STV, thread=True, main='#0b0a18', rim='#221b50', hot='#4a3ca0', glow=.08, fade=.45, name='air', strong=.55, seed=7.), strokes(lst=STB, thread=True, main='#0d0b1c', rim='#2a2258', hot='#6355b0', glow=.12, fade=.35, name='storm', strong=.88, seed=2.),
         solid(strokes(lst=HA, edge=.18, root=.7, deep='#100c20', main='#1f1a34', rim='#453c80', hot='#7468b0', glow=.03, dry=.80, name='fur', strong=1., seed=9.)), solid(strokes(lst=HR, edge=.38, root=.7, deep='#100c20', main='#2b2549', rim='#7565c8', hot='#b3a6f2', glow=.10, dry=.62, name='furrim', strong=1., seed=12.)), solid(strokes(lst=HC_, edge=.05, root=0., deep='#777893', main='#c6c7da', rim='#e4e5f2', hot='#f4f5ff', glow=.06, dry=.9, name='moonfur', strong=1., seed=31.)), solid(strokes(lst=HE, edge=.30, root=.4, deep='#120d22', main='#2a2350', rim='#6a58c8', hot='#a394ee', glow=.05, dry=.70, name='earfur', strong=1., seed=3.)), solid(strokes(lst=HD, edge=.05, root=0., deep='#1d1932', main='#28223f', rim='#332c50', hot='#3e365c', glow=.0, dry=.95, name='facefur', strong=1., seed=21.)), solid(strokes(lst=HX, edge=.05, root=0., deep='#322a4b', main='#3e3559', rim='#4a4066', hot='#544a70', glow=.0, dry=.95, name='midfur', strong=1., seed=22.)), solid(strokes(lst=HM, edge=.05, root=0., deep='#443b62', main='#554a74', rim='#62577f', hot='#6d6289', glow=.0, dry=.95, name='palefur', strong=1., seed=23.))])
 from wonder import wonder
@@ -477,7 +459,7 @@ def greyed(path):   # first step of a design round: plain clay, only the shapes 
     d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
     for m in j['materials']:
         if m['name'].startswith('eye') or m['name'] == 'mouth': continue
-        g = .20 if m['name'] in ('cloud',) else .42 if m['name'] == 'skin' else .30
+        g = .20 if m['name'] in ('mane', 'bolt') else .42 if m['name'] == 'skin' else .30
         for k in ('normalTexture', 'emissiveTexture', 'occlusionTexture', 'emissiveFactor', 'extensions'): m.pop(k, None)
         m['pbrMetallicRoughness'] = dict(baseColorFactor=[g, g, g, 1], metallicFactor=0, roughnessFactor=.9)
         if m['name'] == 'veilrim': m['pbrMetallicRoughness']['baseColorFactor'] = [g, g, g, 0]; m['alphaMode'] = 'BLEND'
@@ -485,10 +467,10 @@ def greyed(path):   # first step of a design round: plain clay, only the shapes 
 def matt(path):
     d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
     for m in j['materials']:
-        if m['name'] in ('cloud', 'veilrim'): m.setdefault('extensions', {})['KHR_materials_specular'] = dict(specularFactor=0.); j['extensionsUsed'] = sorted(set(j.get('extensionsUsed', []) + ['KHR_materials_specular']))
+        if m['name'] in ('mane', 'veilrim'): m.setdefault('extensions', {})['KHR_materials_specular'] = dict(specularFactor=0.); j['extensionsUsed'] = sorted(set(j.get('extensionsUsed', []) + ['KHR_materials_specular']))
     j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
 import struct, json
 if __name__ == '__main__':
-    K.save(res=.0060, tris=22000); import json; p_ = sys.argv[1] + '.json'; J_ = json.load(open(p_)); J_['whole'] = ['cloud', 'storm']; J_['lid'] = '#262040'; json.dump(J_, open(p_, 'w'))
+    K.save(res=.0060, tris=22000); import json; p_ = sys.argv[1] + '.json'; J_ = json.load(open(p_)); J_['whole'] = ['mane', 'storm']; J_['lid'] = '#262040'; json.dump(J_, open(p_, 'w'))
     matt(sys.argv[1])
     if os.environ.get('GREY'): greyed(sys.argv[1])

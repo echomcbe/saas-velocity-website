@@ -1,0 +1,8 @@
+193c193
+<     const S = this.style, C = this.C, R = this.rig, asleep = C.ey > 0.85; this.breathing += dt * S.breath * (1 + this.effort * 1.9) * (asleep ? 0.6 : 1); const br = this.breathing % 1; this.br = br < 0.42 ? ease(br / 0.42) : 1 - ease((br - 0.42) / 0.58); this.brA = (0.012 + 0.012 * this.effort + (asleep ? 0.012 : 0)) * lerp(1.1, 0.85, S.weight); this.brA *= S.deep || 1; if (C.ey > 1.5) this.brA = 0;
+---
+>     const S = this.style, C = this.C, R = this.rig, asleep = C.ey > 0.85; this.breathing += dt * S.breath * (1 + this.effort * 1.9) * (asleep ? 0.6 : 1); const br = this.breathing % 1; this.br = br < 0.42 ? ease(br / 0.42) : 1 - ease((br - 0.42) / 0.58); this.brA = (0.012 + 0.012 * this.effort + (asleep ? 0.012 : 0)) * lerp(1.1, 0.85, S.weight); if (C.ey > 1.5) this.brA = 0;
+250c250
+<         default: A.copy(acc[p]); if (K[p] === ROOT && /^ghost/.test(R.names[i])) A.copy(this.GqI).multiply(euler(q, this.bodyP, C.Y, 0)); /* a ghost stays upright when its body rolls over */ if (o?.l && o.n > 1) this.turnBy(A, sin(T * 1.2 * S.tempo - o.j * 0.6) * 0.03 * f, sin(T * 0.9 - o.j * 0.6 + 1) * 0.035 * f, 0);
+---
+>         default: A.copy(acc[p]); if (o?.l && o.n > 1) this.turnBy(A, sin(T * 1.2 * S.tempo - o.j * 0.6) * 0.03 * f, sin(T * 0.9 - o.j * 0.6 + 1) * 0.035 * f, 0);

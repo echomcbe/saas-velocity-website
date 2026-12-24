@@ -25,6 +25,7 @@ export const ROLE = {
   duel: { life: 4, dmg: 0.8, basic: 0.82, art: 1.3, shield: 1.5, heal: 1.25, meter: 130, poise: 26, breath: 4.2, cool: 1, crit: 0.05, weapon: 1, build: 0.9, stag: 1, windup: [1.25, 0.2], rec: 1.1, tell: true, skill: true, hop: true }, // both sides of a team battle
   prey: { own: true, dmg: 0.4, meter: 30, poise: 6, breath: 5, cool: 1, crit: 0, weapon: 0, build: 0, stag: 1, plain: true, flat: true, hop: true }, // ordinary animals keep the life their own system gave them
   part: { own: true, dmg: 0.38, meter: 200, poise: 30, breath: 0, cool: 1, crit: 0, weapon: 1, build: 1, stag: 1, hot: true, fall: 'boss_fall' }, // a loose piece of a boss: weak to classes like a creature, steered by the boss
+  spirit: { own: true, dmg: 0.38, meter: 1e9, poise: 1e9, breath: 0, cool: 1, crit: 0, weapon: 1, build: 0.6, stag: 1, windup: [1.9, 0.85], rec: 1.1, tell: true, wild: true }, // the creature of a ring that Aeonyx calls: strikes once, with the strength of its master
   thing: { own: true, dmg: 0, meter: 1e9, poise: 1e9, breath: 0, cool: 1, crit: 0, weapon: 0, build: 0, stag: 0, plain: true, fixed: true }, // walls, gates and nests of a base
 };
 ROLE.own = ROLE.worn;

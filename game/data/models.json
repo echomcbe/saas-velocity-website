@@ -2679,7 +2679,7 @@
  "sky_02": {
   "file": "assets/creatures/sky_02.glb",
   "far": "assets/creatures/sky_02_far.glb",
-  "tris": 27493,
+  "tris": 27415,
   "head": [
    0,
    2.0750408882659195,

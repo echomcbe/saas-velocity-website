@@ -8,7 +8,7 @@ import { TUNE, kindOf } from './moves.js';
 import { heldOf } from './tricks.js';
 const hyp = (x, y = 0, z = 0) => Math.sqrt(x * x + y * y + z * z); // Math.hypot is slow and leaves garbage
 
-const V = new THREE.Vector3(), TAPS = ['attack', 'ability1', 'ability2', 'ability3', 'ability4', 'dodge', 'transform', 'swap1', 'swap2', 'swap3'], HOLDS = ['attack', 'guard', 'ability1', 'ability2', 'ability3', 'ability4'];
+const V = new THREE.Vector3(), TAPS = ['attack', 'ability1', 'ability2', 'ability3', 'ability4', 'dodge', 'transform', 'swap1', 'swap2', 'swap3'], HOLDS = ['attack', 'guard', 'ability1', 'ability2', 'ability3', 'ability4', 'interact'];
 
 export class Pad {
   constructor() { this.x = 0; this.z = 0; this.aim = 0; this.pitch = 0; this.hold = {}; this.tap = []; this.target = null; this.on = true; this.point = new THREE.Vector3(); this.hasPoint = false; }

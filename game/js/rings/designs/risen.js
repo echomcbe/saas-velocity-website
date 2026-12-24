@@ -2,7 +2,7 @@
 // The three relics that melted into it are not gone: each has its own seal in the wreath, one at the foot and one on each side. The first legendary of a class wears one row, the second a deeper, fuller one.
 // Also here: the soft light of a normal ring whose circle is full (readyGlow).
 import { S, M, at, arc, curve, mix, PI, TAU, sin, cos, lerp } from './kit.js';
-import { star, crescentPts } from './parts.js';
+import { star, hoop, crescentPts } from './parts.js';
 import { RELICS } from './relics.js';
 
 const HUE = { fire: ['#ff6a2b', '#ffd27a'], water: ['#2fb6d8', '#d8fbff'], ice: ['#9adcff', '#ffffff'], earth: ['#d99a55', '#ffe0a8'], leaf: ['#7fc84a', '#eaffb0'], magic: ['#9a5cff', '#e8d0ff'], sky: ['#8fc4ff', '#ffffff'], electric: ['#ffd21f', '#fff8c0'], fairy: ['#ff8fc0', '#fff0fa'], dark: ['#7a5ce0', '#d8c8ff'], light: ['#ffd65a', '#ffffff'], poison: ['#a6f02f', '#f0ffc0'] };
@@ -52,9 +52,10 @@ const WREATH = {
   // the ring lies in the arms of a great moon; stars stand on its edge
   magic: (j, two) => {
     const moon = (r, bite, off, c, z, d, o = {}) => j.in(M().t(0, 0, z).rz(PI / 2), () => j.plate(crescentPts(r, bite, off, 34), { depth: d, bevel: 0.024, ...c, ...o })); moon(1.52, 0.8, 0.36, { s: S.silver }, Z - 0.1, 0.05); moon(1.44, 0.835, 0.31, { s: S.night, c: '#3a2a8a', g: 0.55 }, Z - 0.045, 0.03);
-    row(j, 5, { a: [0.45, 1.85], L: [0.17, 0.075], lean: [0, 0], z: Z + 0.02, r: 1.3 }, (L, k, i) => j.in(M().rz(i * 0.5), () => star(j, L * (i % 2 ? 0.62 : 0.85), { n: i % 2 ? 4 : 5, inner: 0.42, s: i % 2 ? S.silver : S.gem, c: '#b98aff', g: 0.4 })));
-    row(j, 4, { a: [0.6, 1.95], L: [0.16, 0.34], lean: [0.1, 0.5], z: Z - 0.04, r: 1.5 }, (L, k, i) => { j.tube((t) => [0, t * L, 0], { r: (t) => 0.014 * (1 - 0.5 * t), n: 4, k: 6, s: S.silver }); j.in(M().t(0, L + 0.04, 0), () => star(j, 0.075 + 0.05 * k, { n: 4, inner: 0.34, s: S.lamp, c: '#e8d0ff', g: 0.6 })); });
-    if (two) { moon(1.72, 0.86, 0.26, { s: S.silver }, Z - 0.18, 0.03); row(j, 9, { a: [0.3, 1.9], L: [0.1, 0.1], lean: [0.3, 0.3], z: Z - 0.12, r: 1.6 }, (L) => j.bead([0, 0, 0], 0.022, { s: S.lamp, c: '#c8a0ff', g: 0.6, n: 5, k: 7 })); }
+    // the moon goes through its phases up both horns: new at the foot, full at the tips
+    row(j, 5, { a: [0.62, 2.02], L: [0.062, 0.1], lean: [0, 0], z: Z + 0.05, r: 1.34 }, (L, k, i, s) => { hoop(j, L * 1.16, L * 0.09, { s: S.silver, n: 26, k: 6 }); const T = lerp(1.05, -1.05, i / 4); j.ball([L, L, L * 0.55], { s: S.enamel, v: 0, rough: 0.5, g: 0.3, n: 10, k: 44, c: (u, v) => (sin(v * TAU) > T ? '#fff4dc' : '#1a1440') }); });
+    row(j, 6, { a: [0.55, 2.02], L: [0.1, 0.36], lean: [0.12, 0.5], z: Z - 0.06, r: 1.49 }, (L) => j.blade({ L, W: 0.03 + L * 0.05, T: 0.02, prof: 'spear', ridge: 1.3, s: S.silver, n: 7, k: 6 }));
+    if (two) { moon(1.72, 0.86, 0.26, { s: S.silver }, Z - 0.18, 0.03); }
   },
   // wings that lift the ring
   sky: (j, two) => {

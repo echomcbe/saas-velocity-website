@@ -6,7 +6,7 @@ import { T } from './tables.js';
 import { grassMaterial } from './material.js';
 import { lane } from './shafts.js';
 
-const RGB = {}; for (const [id, l] of Object.entries(LOOK)) RGB[id] = { a: hexRgb(l.a[0]), b: hexRgb(l.b[0]), tip: hexRgb(T[id].grass.tip), open: { 14: 0.85, 3: 0.6, 4: 0.7, 15: 0.5 }[l.b[1]] || 0 }; RGB.hollow_floor = { a: hexRgb(T.hollow_floor.grass.root), b: hexRgb('#5a4a86'), tip: hexRgb(T.hollow_floor.grass.tip) };
+const RGB = {}; for (const [id, l] of Object.entries(LOOK)) RGB[id] = { a: hexRgb(l.a[0]), b: hexRgb(l.b[0]), tip: hexRgb(T[id].grass.tip), open: T[id].open ?? ({ 14: 0.85, 3: 0.6, 4: 0.7, 15: 0.5 }[l.b[1]] || 0) }; RGB.hollow_floor = { a: hexRgb(T.hollow_floor.grass.root), b: hexRgb('#5a4a86'), tip: hexRgb(T.hollow_floor.grass.tip) };
 function tuft(blades, rows, seed, w) {
   const r = rng(seed), P = [], N = [], U = [], I = []; for (let k = 0; k < blades; k++) { const a = k / blades * TAU + r() * 0.9, q = 0.04 + 0.2 * Math.sqrt(r()), ox = Math.sin(a) * q, oz = Math.cos(a) * q, d = a + (r() - 0.5) * 1.6, dx = Math.sin(d), dz = Math.cos(d), base = P.length / 3; rows.forEach((t, i) => { const last = i === rows.length - 1; for (const s of last ? [0] : [-1, 1]) { P.push(ox, s * w * (1 - t * t * 0.55), oz); N.push(dx, 0, dz); U.push(k + 0.37, t); } if (i) { const b = base + i * 2; if (last) I.push(b - 2, b - 1, b); else I.push(b - 2, b - 1, b, b - 1, b + 1, b); } }); }
   return { position: new THREE.Float32BufferAttribute(P, 3), normal: new THREE.Float32BufferAttribute(N, 3), uv: new THREE.Float32BufferAttribute(U, 2), index: new THREE.Uint16BufferAttribute(I, 1), tris: I.length / 3 };

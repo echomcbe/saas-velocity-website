@@ -17,7 +17,7 @@ const IDLES = {
 const BLADES = /penguin|great auk/;
 export { isFlightless };
 const list = (x) => (Array.isArray(x) ? x : String(x || '').split(/\s+/).filter(Boolean));
-export const DEFAULTS = Object.freeze({
+export const DEFAULTS = Object.freeze({ spin: 0,
   weight: 0.4, energy: 0.5, tempo: 1, stride: 1, maxStep: 2.9, lift: 1, gallopAt: 1.55, noGallop: false, hop: 0, bound: 0, sway: 1, bounce: 1, roll: 1, steady: 0.7, bob: 0, look: 1,
   flapHz: 2, flapAmp: 0.62, flapFold: 1, glide: 0.8, foldMove: 1, foldIdle: 0.75, feather: false, breath: 0.3, wave: 'lateral', tailAmp: 1, soft: 1, gape: 1, pose: 1, hands: false,
 });

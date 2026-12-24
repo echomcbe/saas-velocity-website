@@ -21,7 +21,7 @@ borrow('# Which muscles matter', "GLOW = '#8f7bff'")
 K = Beast(f'magic_03_s{AGE}'); b = K.b; B = b.bone; H = K.H = ag(1.0, .78)
 borrow('INK, NIGHT, VIO', '# ------------------------------------------------------------------ skeleton')
 for q in ('pelt', 'peltb'): K.pal(q, ['#17142a', '#5a4a9c'], rough=.92)
-K.pal('gape', ['#8a5a9a', '#d99ad0', '#8a5a9a'], rough=.62); K.pal('dip', ['#f0bf4e', '#ffe6a0'], glow=.55, rough=.35)
+K.pal('gape', ['#8a5a9a', '#d99ad0', '#8a5a9a'], rough=.62); K.pal('dip', ['#f0bf4e', '#ffe6a0'], glow=.34, rough=.35)
 if AGE == 2: K.pal('toe', ['#3b3648', '#2b1c6a', '#4a2ad0'], glow=(0., .22), rough=.26); K.pal('claw', ['#4a2ad0', '#9a7aff'], glow=.35, rough=.22)
 
 # ------------------------------------------------------------------ skeleton
@@ -109,8 +109,8 @@ else:
 # ------------------------------------------------------------------ pose
 borrow('BN = lambda: (', "turn('hips', 0, 0, 3)"); CTR = c0; borrow('arc_ = lambda', 'NL_ = '); BW = .088; borrow('SIGNS = [', 'for i in range(NL_): SIGNS['); view = V(np.sin(np.radians(30)), 0, np.cos(np.radians(30)))
 if AGE == 1:   # falls over backwards in a moment
-    turn('hips', 4, 0, 0); turn('spine', 5, 6, -3); turn('chest', 6, 8, -4); [turn('b' + c + sd, 0) for sd in 'RL' for c in 'abcd']; HY = float(os.environ.get('HY', 16)); turn('neck', 6, HY * .5, -4); turn('head', 13, HY, -9); turn('jaw', -5, HY, -9); turn('waR', 0, 4, 34); turn('wbR', 0, 0, 44); turn('wcR', 0, 0, 50); turn('waL', 0, 0, -22); turn('wbL', 0, 0, -30); turn('wcL', 0, 0, -34); turn('tail0', -14, 0)
-    M0 = V(.200, .735, .235); a = 300.; B('orb0', 'root', M0); n_ = unit(view + V(0, .10, 0)); SG[a] = (M0, n_, unit(V(-.25, 1, 0)), np.cross(unit(V(-.25, 1, 0)), n_), .052, lambda q: q); SGB[a] = 'orb0'; moon(.10, 0, .80, 150, a); POW = M0
+    turn('hips', 4, 0, 0); turn('spine', 5, 6, -3); turn('chest', 6, 8, -4); [turn('b' + c + sd, 0) for sd in 'RL' for c in 'abcd']; HY = float(os.environ.get('HY', 16)); turn('neck', 6, HY * .5, -4); turn('head', 13, HY, -9); turn('jaw', 9, HY, -9); turn('waR', 0, 4, 34); turn('wbR', 0, 0, 44); turn('wcR', 0, 0, 50); turn('waL', 0, 0, -22); turn('wbL', 0, 0, -30); turn('wcL', 0, 0, -34); turn('tail0', -14, 0)
+    M0 = V(.200, .735, .235); a = 300.; B('orb0', 'root', M0); n_ = unit(view + V(0, .10, 0)); SG[a] = (M0, n_, unit(V(-.25, 1, 0)), np.cross(unit(V(-.25, 1, 0)), n_), .052, lambda q: q); SGB[a] = 'orb0'; q = np.linspace(-1, 1, 33); th = np.radians(150 + 118 * q); tube([at_sign(.10 + .80 * np.cos(t), .80 * np.sin(t), a) for t in th], .0126 * (1 - q ** 2) ** .8 * scl(a) + 1e-4, nrm_(a), 'rune', BONE(a), seg=11); POW = M0
 else:          # writes with one claw, and looks at you to see whether you have seen it
     turn('hips', 0, 0, 2); turn('spine', 0, 2, 2); turn('chest', 4, 4, 1); [turn('b' + c + 'L', 0) for c in 'abcd']
     borrow("A0 = where('baR'); FT", 'HY = float(', ('V(.235, .575, .640)', 'V(.200, .470, .420)')); HY = float(os.environ.get('HY', 4)); turn('neck', -2, HY * .4, 3); turn('head', -6, HY, 7); turn('jaw', -9, HY, 7); turn('waL', 0, -6, 13); turn('wbL', 0, -10, 24); turn('wcL', 0, -12, 30); turn('waR', 0, 0, 5); turn('wbR', 0, 0, 4); F_ = where('bdR'); PAR, AT = BN()
@@ -133,7 +133,7 @@ else:   # the last of the chick: grey-violet down that still sticks out between 
 
 # ------------------------------------------------------------------ colour
 if AGE == 1: borrow('# ------------------------------------------------------------------ colour', 'def signsdf', ('smooth(.475, .435, A[:, 1]) * (A[:, 0] < .40)', 'smooth(.112, .100, A[:, 1])'))
-else: borrow('# ------------------------------------------------------------------ colour', 'def signsdf', ('smooth(.475, .435, A[:, 1]) * (A[:, 0] < .40)', 'smooth(.345, .315, A[:, 1]) * (A[:, 0] < .30)'), ("mix(hexc('#3a3548'), hexc('#1a1724')", "mix(mix(hexc('#3a3548'), hexc('#3a20a8'), smooth(.17, .08, A[:, 1])[:, None]), hexc('#1a1724')"))
+else: borrow('# ------------------------------------------------------------------ colour', 'def signsdf', ('smooth(.475, .435, A[:, 1]) * (A[:, 0] < .40)', 'smooth(.345, .315, A[:, 1]) * (A[:, 0] < .30)'), ("mix(hexc('#3a3548'), hexc('#1a1724')", "mix(mix(hexc('#3a3548'), hexc('#3a20a8'), smooth(.17, .08, A[:, 1])), hexc('#1a1724')"))
 borrow('def signsdf', 'def script('); borrow('def script(', 'def hard(', ('ln = .0270', 'ln = .0160'), ('.0030 - 1.) * .30', '.0024 - 1.) * .30'), ('if no % 2 == 0: U, V_ = x / .062, (y - .290) / .062; k = (0, 0, 1, 1)[no]', 'sg9 = 1 - 2 * (no % 2); U, V_ = sg9 * x / .034, sg9 * (y - .122) / .034; k = (4, 4, 6, 6)[no]'))   # the odd pages are upside down
 borrow('def hard(k, P, sv, N, ed_)', 'K._hard, K._skin = hard', ('L_, W_ = .80, .084', 'L_, W_ = .30, .051')); hard0 = hard
 def hard(k, P, sv, N, ed_):

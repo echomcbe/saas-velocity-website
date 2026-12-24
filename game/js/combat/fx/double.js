@@ -79,7 +79,7 @@ void main(){ float feet=feetOf(vR.z+vR.x*1.2); if(feet<.06) discard;
   #ifdef HASC
   ey=smoothstep(.55,.85,vS.z); // the file says where the eyes are
   #endif
-  c=mix(mix(c,vec3(.035,.16,.40),.62*ha),uB_*1.9,ey); float a=.96*near*mix(smoothstep(0.,.7,feet),1.,ey)*(1.-.55*smoothstep(.80,1.,f)*hd*(1.-ey)); put(c,a*mix(uK2.x,1.,ey*.6*step(.05,uK2.x)),.02+.08*rim+.6*ey);
+  c=mix(mix(c,vec3(.035,.16,.40),.62*ha),uB_*1.9,ey); float a=.98*near*mix(smoothstep(0.,.7,feet),1.,ey)*(1.-.55*smoothstep(.80,1.,f)*hd*(1.-ey)); put(c,a*mix(smoothstep(0.,1.,uK2.x),1.,ey*.6*step(.05,uK2.x)),.02+.08*rim+.6*ey);
   #endif
 }
 #endif`;
@@ -127,8 +127,8 @@ class Twin {
   strike(o) { this.act = { t0: this.D.fx.time, T: o.time || 0.9, far: o.far || 1, big: o.big || 1 }; }
   update(dt, o, far) {
     const S = this.S, F = this.D.fx, t = F.time, c = S.charge, L = S.size * S.root.matrixWorld.getMaxScaleOnAxis(), st = o?.form || 0, A = this.act; this.keep(t); let x = 0; if (A) { const u = (t - A.t0) / A.T; if (u >= 1) this.act = null; else x = Math.min(1, u * 5) * (1 - soft(u, 0.55, 1)); }
-    const want = S.mood === 'faint' || S.gone > 0.25 || S.lit > 0.25 ? 0 : S.mood === 'sleep' ? 0.12 : Math.min(1, Math.max(0.34 + 0.62 * (1 - F.day) ** 0.7, S.mood === 'angry' ? 0.72 : 0, c ? 0.95 : 0, x > 0 ? 1 : 0, st > 4 ? 0.9 : st > 3 ? 0.7 : 0)) * (1 - soft(far, 32, 40));
-    this.k += (want - this.k) * Math.min(1, dt * (want > this.k && (c || x) ? 7 : 1.6)); const on = this.k > 0.02 && this.at[this.head] > 0; for (const m of this.meshes) m.visible = on; if (!on) return;
+    const want = S.mood === 'faint' || S.gone > 0.25 || S.lit > 0.25 ? 0 : S.mood === 'sleep' ? 0.12 : Math.min(1, Math.max(0.42 + 0.58 * (1 - F.day) ** 0.7, S.mood === 'angry' ? 0.72 : 0, c ? 0.95 : 0, x > 0 ? 1 : 0, st > 4 ? 0.9 : st > 3 ? 0.7 : 0)) * (1 - soft(far, 32, 40));
+    this.k += (want - this.k) * Math.min(1, dt * (want > this.k && (c || x) ? 7 : 2.2)); const on = this.k > 0.02 && this.at[this.head] > 0; for (const m of this.meshes) m.visible = on; if (!on) return;
     // it looms over its creature on the far side as seen from the camera, a little towards the tail (or to one side when that points at us), like a shadow thrown on mist
     const P = this.past(t - this.o.late * (1 - 0.6 * x)), cam = F.wonders.cam; w.setFromMatrixColumn(S.root.matrixWorld, 2).setY(0).normalize(); const fx = w.x, fz = w.z; v.set(P.x - cam.x, 0, P.z - cam.z); const cd = v.length() || 1; v.divideScalar(cd); const rx = -v.z, rz = v.x, tail = clamp(-(fx * rx + fz * rz), -1, 1); if (Math.abs(tail) > 0.2) this.side = Math.sign(tail);
     const own = clamp((v.x * fx + v.z * fz - 0.25) / 0.6, 0, 1) * (1 - x), B = this.L * S.root.matrixWorld.getMaxScaleOnAxis(), deep = 0.27 * (1 - 0.7 * x) * (1 - 0.75 * own), wide = tail * 0.30 + this.side * (0.30 + 0.30 * own) * (1 - Math.abs(tail)), go = x * 0.85 * (A?.far || 1); /* own: we look over its back, so it walks beside and leaves the way ahead free */ const ox = (v.x * deep + rx * wide * (1 - 0.6 * x) + fx * go) * B, oz = (v.z * deep + rz * wide * (1 - 0.6 * x) + fz * go) * B; this.own = own;

@@ -33,6 +33,7 @@ for a, b in zip(hs[:-1], hs[1:]):
 FRONT, BACK = [], []
 X_ = V(1, 0, 0); sp = lambda s, f_: f_ * float(HW(s)); RIBS = [(s_ - .11, .085, s_, sp(s_, f_)) for s_, f_, *_ in FRONT]
 for s0_, x0_, s1_, x1_ in RIBS: K.b.cap(bone_s(s1_), hc(s0_, x0_) + at(s0_, BN) * .030, hc(s1_, x1_) + at(s1_, BN) * .010, .034, .016, .04)
+ax_ = unit(V(0, .70, -.72)); b0_ = at(.20) - at(.20, BN) * .060; K.b.cap(bone_s(.20), at(.20) - at(.20, BN) * .020, b0_ + ax_ * .072, .088, .110, .055)
 # ------------------------------------------------------------------ the head: short, broad, blunt; heavy venom glands, stern brow shield
 e, c, sl_ = K._e, K._c, K.b.slab; h = K.h
 e('head', (0, .040, -.045), (.182, .150, .185), .06); e('head', (.104, -.034, -.010), (.086, .086, .130), .08); sl_('head', h(0, .000, .04), h(0, -.030, .206), .134 * H, .074 * H, V(0, 1, .14), .62, .07 * H); e('head', (0, -.032, .224), (.054, .042, .050), .05); e('head', (.098, .034, .062), (.116, .116, .116), .030)
@@ -109,6 +110,11 @@ def _skin(P, N):
     c = mix(c, bc, be); hm = lerp(hm, r * .5 * (.12 * smooth(0, .10, ff) + .07 * (1 - ff)), be); edge = smooth(1.20, 1.04, x / wv) * front * (1 - be) * (1 - hd); c = c * (1 - .45 * edge)[:, None]
     # spread ribs under the skin of the hood
     for s0_, x0_, s1_, x1_ in RIBS: tt = np.clip((x - x0_) / (x1_ - x0_), 0, 1.6); dl = np.abs(s - lerp(s0_, s1_, np.minimum(tt, 1.))); gt = smooth(.02, .35, tt) * smooth(1.5, 1.1, tt) * front * (1 - be) * (1 - hd); rb = np.exp(-(dl / .012) ** 2) * gt; c = c * (1 - .34 * np.exp(-((dl - .034) / .016) ** 2) * gt)[:, None]; c = mix(c, hexc('#b1379c'), .55 * rb * (.35 + .65 * tt.clip(0, 1)))
+    lv = np.zeros(n); vv = y * np.pi * .104; nl = noise3(P + 7., 22., 3) - .5
+    for s1, y1, w_, bow in ((.60, .56, .050, .030), (.40, .80, .040, .024), (.04, .66, .040, -.020), (.80, .0, .036, 0.)):
+        ex, ey = s1 - .20, y1 * np.pi * .104; Ln = np.hypot(ex, ey); t = ((s - .20) * ex + vv * ey) / Ln ** 2; d = np.abs(((s - .20) * ey - vv * ex) / Ln + bow * np.sin(np.pi * np.clip(t, 0, 1))); w = w_ * (np.interp(t, [-.2, .0, .30, .55, .80, 1.], [.9, .85, 1., .80, .42, .0])); own = smooth(1.02, .66, t + .42 * (idn - .5)); m = smooth(w + .004, w - .003, d) * (t > -.2) * own
+        gl = ramp(['#143a22', '#1f5a28', '#3f8a2c', '#8cc63c'], np.clip(t * 1.05 + .5 * nl, 0, 1)); gl = mix(gl, hexc('#c9ec62'), .55 * smooth(w - .011, w - .004, d) + .40 * np.exp(-(d / .0045) ** 2) * smooth(.9, .5, t)); gl = gl * (1 - .45 * ge)[:, None] * (1 + .30 * (tail - .5) + .22 * (idn - .5))[:, None]; sh = smooth(w + .034, w, d) * (t > -.2) * (t < 1) * own; c = c * (1 - .34 * sh * (1 - m) * (1 - hd))[:, None]; m = m * (1 - lv) * (1 - .9 * hd); c = mix(c, gl, m); lv = np.maximum(lv, m)
+    cup = smooth(.030, .066, (P - b0_) @ ax_) * (1 - hd); cg = ramp(['#1f5a28', '#2f7428', '#5aa02c'], np.clip(.4 + .6 * nl + 3. * ((P - b0_) @ ax_), 0, 1)) * (1 - .40 * ge)[:, None]; c = mix(c, cg, cup); lv = np.maximum(lv, cup); hm = hm + .0030 * lv; em = em * (1 - lv)[:, None]
     # big head shields, lip scales, eye liner
     hh = np.zeros(n); global BEAD
     if BEAD is None: g_ = np.stack(np.meshgrid(*[np.arange(-22, 23)] * 3, indexing='ij'), -1).reshape(-1, 3); BEAD = cKDTree(g_ + np.random.default_rng(5).uniform(-.30, .30, g_.shape))

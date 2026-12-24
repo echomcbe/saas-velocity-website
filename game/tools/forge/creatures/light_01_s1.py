@@ -123,6 +123,7 @@ def down(n, lo, hi, keep, flow, size, pick, seed=11, gap=.30, w=.24):
     for k in range(m):
         q = C + d * (L_ * t[k])[:, None]; q, gd = onto(q, L_ * A_((-.05, .030, .055, .060), (-.05, .038, .082, .110))[k])
         for x in range(3): V_[:, k, x] = q + B_ * (wd * W4[k] * (x - 1))[:, None] + gd * (wd * W4[k] * (.20 if x == 1 else -.04))[:, None]
+    K.fur_ = getattr(K, 'fur_', []) + [(V_.reshape(c, -1, 3).copy(), P.copy())]
     F0 = np.array([z for k in range(m - 1) for x in range(2) for z in ([k * 3 + x, k * 3 + x + 1, k * 3 + x + 3], [k * 3 + x + 1, k * 3 + x + 4, k * 3 + x + 3])]); v = V_[0].reshape(-1, 3); F0 = F0 if np.cross(v[F0[4, 1]] - v[F0[4, 0]], v[F0[4, 2]] - v[F0[4, 0]]) @ N[0] > 0 else F0[:, ::-1]; X3 = np.array([0, .5, 1.])
     for j in np.unique(bo):
         for p_ in np.unique(pl[bo == j]):
@@ -136,7 +137,8 @@ def s_body(P): t, _ = on_tail(P); y = P[:, 1]; return np.where(t, A_(.048, .060)
 def p_body(P, N, g): return ['coat'] * len(P)
 GLN = [((.16, .86, .36), (.12, .030, .16)), ((.17, .70, .33), (.12, .022, .10)), ((.12, .52, .33), (.10, .10, .022)), ((.15, .82, -.42), (.10, .024, .13)), ((.13, .42, -.50), (.08, .09, .020))]   # the light breaks out in a few places, not in good order yet
 def glint(p): return any(np.linalg.norm((p - V(*q)) / V(*r)) < 1 for q, r in GLN)
-lo_, hi_ = V(0, .02, A_(-.80, -1.50)), V(A_(.46, .48), A_(1.12, 1.45), A_(.55, .75)); n1 = down(A_(90000, 170000), lo_, hi_, k_body, f_body, s_body, p_body, gap=A_(.335, .335))
+lo_, hi_ = V(0, .02, A_(-.80, -1.50)), V(A_(.46, .48), A_(1.12, 1.45), A_(.55, .75)); web = lambda P: (P[:, 2] > A_(-.13, -.30)) & (P[:, 2] < A_(.17, .30)) & (P[:, 1] > A_(.10, .42)) & (P[:, 1] < A_(.50, .86)) & (P[:, 0] > .06)   # between elbow and knee the skin stretches at every step: here the down stands closer
+n1 = down(A_(90000, 170000), lo_, hi_, lambda P, N: k_body(P, N) & ~web(P), f_body, s_body, p_body, gap=.335) + down(A_(60000, 60000), V(.05, A_(.09, .40), A_(-.14, -.32)), V(A_(.46, .48), A_(.52, .88), A_(.18, .32)), lambda P, N: k_body(P, N) & web(P), f_body, lambda P: s_body(P) * 1.12, p_body, seed=21, gap=A_(.19, .25), w=.27)
 def q_eye(P): E = P - ey['c']; eu, ev = E @ ey['u'] / ey['z'], E @ ey['v'] / ey['z']; return eu, ev, E @ ey['d'] > 0
 def k_face(P, N): q = K.hp(P); x, y, z = q.T; eu, ev, fr = q_eye(P); rr = np.hypot(eu / 1.08, ev / .92); u = lipu(x, z); wr = np.linalg.norm(q - V(0, -.035, Z), axis=1); return (np.linalg.norm(q, axis=1) < A_(.42, .47)) & (z > A_(-.34, -.10)) & ((rr > 1.30) | ~fr) & (wr > .062) & ~((np.abs(y - LIP(u)) < .013) & (z > .05)) & ~((z > Z - .11) & (y > LIP(u)) & (y < -.05) & (x < .03)) & (y > -.24) & ~((y < LIP(u) + .006) & (z > .02)) 
 def f_face(P, N): y = K.hp(P)[:, 1]; return unit3(P - NO) + V(0, 1, 0) * (.45 * smooth(.03, .14, y))[:, None] + V(0, -.15, -.25)
@@ -246,6 +248,7 @@ else:   # a king's stride, on legs that are a hand too long for it
     K.pose = dict(spine=[.02, -.05, 0], chest=[-.05, .05, .02], neck=[-.10, .10, 0], head=[.02, .20, .09], tail0=[.42, -.20, 0], tail1=[.20, -.14, 0], tail2=[.08, -.10, 0]); step('fL', (-.45, .40), .250, .165, .50); step('fR', (.15, -.1), -.040, 0., 0., .015); step('bL', (.2, .1), -.150); step('bR', (-.2, .1), .110)
 B('perch', 'root', [0, 0, 0])
 K.alive = .05
+from fairykit import follow; follow(K)   # the down bends with the skin
 from wonder import wonder   # the little light he already has: in the tail, and where the sun will be
 wonder(K, shed=['halo'] if AGE == 1 else [('mane', .4), 'halo'], into='light', flow=['mane', 'lite'], trace='light', power=tuple(float(k) for k in (TE + V(0, .10, 0) if AGE == 1 else SUN)), reach=A_(.10, .16))
 from solid import solid; solid(K)   # the skin itself never dissolves

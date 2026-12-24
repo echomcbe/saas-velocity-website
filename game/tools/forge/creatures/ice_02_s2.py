@@ -43,7 +43,7 @@ AT, LK = (.1500, .0020, .1760), unit(V(.58, .0, .82)); a_ = np.array(AT); yw = 3
 b.cut('head', h(*(a_ + LK * .028)), V(.076, .062, .036) * H, .030 * H, rot(0, yw, 4)); b.ell('head', h(*(a_ - LK * .043)), V(.063, .061, .050) * H, .011 * H, rot(0, yw, 0))
 EYES['elder'] = [(-1.06, -.26), (-.68, .24), (-.05, .46), (.58, .38), (1.06, -.02), (.86, -.40), (.34, -.68), (-.26, -.74), (-.74, -.56)]
 K.look('elder', at=AT, look=tuple(LK), size=.0650, top='#ffae3c', low='#fff0b4', tilt=-2, lid=0, slit=.47, tall=.47, iris=(-.03, -.07, .76), glow=.50)
-exec(use('def lid', 'lid((', ('p[:, :1] * 1.10', 'p[:, :1] * 1.04'), ('r * (1 - .45 * abs(i - 4) / 4), r * (1 - .45 * abs(i - 3) / 4)', 'r * (1 - .80 * abs(i - 4) / 4), r * (1 - .80 * abs(i - 3) / 4)'))); lid((0, 1, 2, 3, 4), .18, .0100, .004, .012); lid((0, 8, 7, 6, 5, 4), -.15, .0056, -.003, .010)
+exec(use('def lid', 'lid((', ('p[:, :1] * 1.03', 'p[:, :1] * 1.04'))); lid((0, 1, 2, 3, 4), .18, .0100, .004, .012); lid((0, 8, 7, 6, 5, 4), -.15, .0056, -.003, .010)
 MO = [h(.058, -.270, .220), h(.105, -.274, .155), h(.138, -.254, .085)]
 K.nline = catmull([V(0, .83, .25), NK[0], NK[1], HC], 60); K.bline = catmull([NK[0], V(0, .78, .06), V(0, .68, -.34), TAIL[0]], 60)
 K.freeze()
@@ -91,7 +91,7 @@ for i, t in enumerate((.25, .50, .75, .95)):
 TT = cKDTree(TP)
 MP = np.vstack([catmull([h(0, .27, .06), h(0, .20, .15), h(0, .11, .225), h(0, .03, .265)], 24)[:-1], TP[3:]]); ML = np.r_[0, np.cumsum(np.linalg.norm(np.diff(MP, axis=0), axis=1))]; MT = cKDTree(MP); MG = unit3(np.gradient(MP, axis=0)); MF = np.cross(V(1, 0, 0), MG); MF = MF * np.sign(MF[30] @ V(0, 0, 1))
 exec(use('def along', 'def crack_line')); exec(use('def crack_line', 'def paint', ('L_ = 1.42', 'L_ = .62'), ('(.10, .16, .21, .28, .34, .43, .52, .63, .76, .92)', '(.10, .16, .22, .30, .39, .48)'), ('lerp(.0066, .0010, k ** .7)', 'lerp(.0058, .0008, k ** .7)')))
-exec(kid('def paint', 'K.coat', ('axis=1) < .34; tm = smooth(.035', 'axis=1) < .50; tm = smooth(.045'), ('P, 10, .030)', 'P, 10, .038)'), ('smooth(.30, .16, y)', 'smooth(.34, .20, y)'), ('smooth(.10, .20, P[:, 1])', 'smooth(.18, .32, P[:, 1])'), ('smooth(.205, .225, x)', 'smooth(.212, .232, x)'), ('smooth(.20, .03, P[:, 1])', 'smooth(.42, .04, P[:, 1])'), ('smooth(2.1, 1.1, r) * near * .30', 'smooth(2.4, 1.1, r) * near * .32')))
+exec(kid('def paint', 'K.coat', ('axis=1) < .34; tm = smooth(.080', 'axis=1) < .50; tm = smooth(.090'), ('P, 10, .030)', 'P, 10, .038)'), ('smooth(.30, .16, y)', 'smooth(.34, .20, y)'), ('smooth(.10, .20, P[:, 1])', 'smooth(.18, .32, P[:, 1])'), ('smooth(.205, .225, x)', 'smooth(.212, .232, x)'), ('smooth(.20, .03, P[:, 1])', 'smooth(.42, .04, P[:, 1])'), ))
 skin1 = paint
 def paint(s, P, N):
     c, hm, ro, em = skin1(s, P, N); q = s.hp(P); hd = np.linalg.norm(P - HC, axis=1) < .50; on = hd * (q[:, 2] > 0) * 1. + (np.linalg.norm(P - HC, axis=1) >= .50) * (P[:, 2] > .85); on = np.minimum(on, 1.); st, ha_ = crack_line(P); st, ha_ = st * on, ha_ * on; c = mix(c, X_('#2f8ff0'), ha_ * .38); c = mix(c, X_('#0b1c66'), smooth(.45, .92, ha_) * (1 - st) * .60); c = mix(c, X_('#8ff5e2'), st); em = em * (1 - st)[:, None] + LAMP * (st * .75)[:, None] + X_('#3aa8ff') * (ha_ * (1 - st) * .10)[:, None]; return c, hm - .0045 * st, ro, em

@@ -90,7 +90,7 @@ def fur():
     pelt(K, (0, .02, -.32), (.24, .60, .40), keep, flow, lambda P, N: np.where(hd_(P), lerp(.009, .026, smooth(.03, .20, tp(P))), np.where(limb(P) >= 0, .015, .034)), lambda P, N: np.where(hd_(P), lerp(.0052, .0094, smooth(.03, .18, tp(P))), np.where(limb(P) >= 0, .0080, .0112)), bone, pal, lift=lambda P, N: np.where(np.linalg.norm(P - V(0, .262, -.276), axis=1) < .062, .55, np.where(hd_(P), .09, .15)), width=.125, sway=.13, n0=190000)
 # ---- fluff: breast, cheeks, crown and rump. Every lock follows the skin
 def coatof(c, d, T, L, w, bone, li, name='down'): q, _ = K.hit(c, unit(V(*d)), .5); down(q, V(*T), L, w, bone, li, abs(q[0]) > .012, m=9, name=name)
-for y, z, L, dy in ((-.054, .180, .17, .10), (-.066, .174, .15, -.16)): p, nn = K.hit(h(0, y, z), V(1, 0, .25), .2); d = unit(V(1, dy, .10)); L *= H; K.hard2([p - d * .006, p + d * L * .4 + V(0, .012, 0), p + d * L * .8 + V(0, .004, -.02), p + d * L + V(0, .014, -.05)], [.0013, .0011, .0008, .0003], 'whisk', 'head', n=12, seg=5)
+for y, z, L, dy in ((-.058, .180, .17, -.12), (-.070, .174, .15, -.36)): p, nn = K.hit(h(0, y, z), V(1, 0, .25), .2); d = unit(V(1, dy, .10)); L *= H; K.hard2([p - d * .006, p + d * L * .4 + V(0, .012, 0), p + d * L * .8 + V(0, .004, -.02), p + d * L + V(0, .014, -.05)], [.0013, .0011, .0008, .0003], 'whisk', 'head', n=12, seg=5)
 # ================================================================ painting
 borrow(G_, 'fairy_01', 'axes', 'nz', 'spark', 'R3')
 def paint():

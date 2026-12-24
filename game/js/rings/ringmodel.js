@@ -9,6 +9,8 @@ import { secondCut, readyGlow } from './designs/risen.js';
 import { FINDS } from './designs/finds.js';
 import { RELICS, soft } from './designs/relics.js';
 import { PROPS } from './designs/props.js';
+import { DEED_RELICS, DEED_PROPS } from './designs/deeds.js';
+Object.assign(RELICS, DEED_RELICS); Object.assign(PROPS, DEED_PROPS); // what the mythical beings wait for
 
 const SPECIAL = { first: firstRing, aeonyx: firstRing, blank: blankRing, blank_ring: blankRing };
 
@@ -19,7 +21,7 @@ const detailNow = () => (G()?.quality?.name === 'low' ? 0.75 : 1);
 
 function shapes(id, cls, stage, detail, record, risen) {
   const key = `${id}|${stage}${risen ? 'r' : ''}|${detail}`; let e = cache.get(key); if (e) { cache.delete(key); cache.set(key, e); return e; }
-  const j = new Jewel({ stage, detail, seed: seedOf(id) }), fn = SPECIAL[id] || DESIGNS[record?.ringLike] || DESIGNS[id] || Object.entries(DESIGNS).find(([k]) => k.startsWith(cls))?.[1];
+  const j = new Jewel({ stage, detail, seed: seedOf(id) }), fn = DESIGNS[id] || SPECIAL[id] || DESIGNS[record?.ringLike] || (cls === 'myth' ? firstRing : Object.entries(DESIGNS).find(([k]) => k.startsWith(cls + '_'))?.[1]);
   if (fn) fn(j); else j.band({}); if (risen) secondCut(j, id, cls); e = j.finish(); e.key = key; e.users = 0; cache.set(key, e);
   if (cache.size > MAX) for (const [k, q] of cache) { if (q.users > 0 || k === key) continue; q.solid?.dispose(); q.veil?.dispose(); cache.delete(k); if (cache.size <= MAX) break; }
   return e;
@@ -81,8 +83,8 @@ function photo(renderer) {
 }
 /** draws a ring model into the current render target or canvas area, framed like a catalogue picture */
 export function frameRing(root, cam, o = {}) {
-  const box = new THREE.Box3(), v = new THREE.Vector3(); root.rotation.set(o.pitch ?? 0.2, o.yaw ?? -0.42, 0); root.updateMatrixWorld(true); root.traverse((q) => { if (!q.geometry) return; const g = q.geometry.attributes.position, step = Math.max(1, Math.floor(g.count / 900)); for (let i = 0; i < g.count; i += step) box.expandByPoint(v.fromBufferAttribute(g, i).applyMatrix4(q.matrixWorld)); });
-  const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3()), h = Math.max(s.x, s.y) * 0.5 * (o.pad ?? 1.1), d = h / Math.tan((cam.fov * Math.PI) / 360) + s.z * 0.3; cam.position.set(c.x, c.y, c.z + d); cam.lookAt(c); cam.updateMatrixWorld();
+  const box = new THREE.Box3(), v = new THREE.Vector3(); root.rotation.set(o.pitch ?? 0.2, o.yaw ?? -0.42, 0); root.updateMatrixWorld(true); root.traverse((q) => { if (!q.geometry) return; const g = q.geometry.attributes.position, step = Math.max(1, Math.floor(g.count / 40000)); /* every tip counts, or the crest is cut off */ for (let i = 0; i < g.count; i += step) box.expandByPoint(v.fromBufferAttribute(g, i).applyMatrix4(q.matrixWorld)); });
+  const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3()), h = Math.max(s.x, s.y) * 0.5 * (o.pad ?? 1.07), d = h / Math.tan((cam.fov * Math.PI) / 360) + s.z * 0.5; cam.position.set(c.x, c.y, c.z + d); cam.lookAt(c); cam.updateMatrixWorld();
 }
 const DEV = {}; // the darkroom: a sharp picture with real highlights, then film curve and screen colours
 function darkroom(k) {

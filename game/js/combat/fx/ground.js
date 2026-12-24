@@ -111,7 +111,7 @@ void main(){ float add; vec4 c=wall(int(vSt+.5),vQ.x,vQ.y,max(vT.y,.05),vT.x,vT.
 export class Walls {
   constructor(fx, parent, cap = 22) { this.fx = fx; const nx = fx.tier === 'low' ? 56 : 88, ny = 7, p = [], ix = []; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) p.push(i / nx, j / ny, 0); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1; ix.push(a, b, c, b, d, c); } this.base = new THREE.BufferGeometry(); this.base.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); this.base.setIndex(ix); this.pool = new Pool(parent, this.base, 7, cap, material(WVS, WFS), { order: 18, name: 'walls' }); }
   /** o: st a b alpha add height curl lean ease rise */
-  add(o, x, y, z, r0, r1, height, life, { yaw = 0, arc = 6.2832, delay = 0, ease = o.ease ?? 2.2 } = {}) {
+  add(o, x, y, z, r0, r1, height, life, { yaw = 0, arc = 6.2832, delay = 0, ease = o.ease ?? 2.2 } = {}) { const H = this.fx.frame?.() || 0; if (H) height = Math.min(height, 0.85 * H);
     if (arc > 6) { const c = this.fx.g.camera?.position; if (c) yaw = Math.atan2(c.x - x, c.z - z); } // the seam of a full ring stays behind it
     const now = this.fx.time, i = this.pool.slot(now, now + delay + life), k = i * this.pool.F, D = this.pool.data, t = this.fx.ground.tile(x, y, z, Math.max(r0, r1) + height, now, now + delay + life);
     D[k] = x; D[k + 1] = y; D[k + 2] = z; D[k + 3] = now + delay; D[k + 4] = r0; D[k + 5] = r1; D[k + 6] = height * (o.height ?? 1); D[k + 7] = life; D[k + 8] = yaw; D[k + 9] = arc; D[k + 10] = o.st; D[k + 11] = o.curl || 0; D[k + 12] = t.x; D[k + 13] = t.z; D[k + 14] = t.half; D[k + 15] = t.i;

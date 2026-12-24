@@ -34,6 +34,7 @@ export function rosette(x, cls, cx, cy, R, o = {}) {
       case 'dark': curve(() => r, (1 - k) * R * 0.34, -(1 - k) * R * 0.26); break;
       case 'light': { const a = i / n * TAU; for (let j = 0; j < 4; j++) { const b = a + j * TAU / n / 4, q = j ? 0.36 + j * 0.06 : 0.2; x.beginPath(); x.moveTo(cx + Math.cos(b) * R * q, cy + Math.sin(b) * R * q); x.lineTo(cx + Math.cos(b) * R, cy + Math.sin(b) * R); x.stroke(); } if (i % 4 === 0) curve(() => r); break; }
       case 'poison': curve((a) => r * (0.88 + 0.15 * Math.cos(3 * a) * k + 0.05 * Math.sin(12 * a + odd))); break;
+      case 'myth': for (let j = 0; j < 12; j++) { const a = j * TAU / 12 - TAU / 4 + k * 0.5; x.beginPath(); x.arc(cx, cy, r, a + 0.07, a + TAU / 12 - 0.07); x.stroke(); } break;
       default: curve((a) => r * (1 + 0.05 * Math.sin(12 * a + odd)));
     }
   }
@@ -60,7 +61,7 @@ export function plaque({ fill, line, inner, bead, w = 1.3 }) {
 export async function dress(root, classes) {
   root.append(sprite()); const v = [], rule = [], gold = '#e8d6ae', M = '#a8946a';
   v.push(['pl', plaque({ fill: 'rgba(35,28,46,.96)', line: M, inner: 'rgba(232,214,174,.16)', bead: gold })], ['pl-lit', plaque({ fill: '#33283f', line: '#fff1cf', inner: 'rgba(255,241,207,.34)', bead: '#fff6e0', w: 1.8 })], ['pl-ink', plaque({ fill: 'rgba(20,15,28,.86)', line: 'rgba(168,148,106,.75)', bead: gold })], ['pl-low', plaque({ fill: 'rgba(16,12,22,.72)', line: 'rgba(168,148,106,.38)', bead: '' })], ['pl-gold', plaque({ fill: '#e8d6ae', line: '#fff8e6', inner: 'rgba(60,40,20,.34)', bead: '#fff8e6', w: 1.6 })]);
-  const jobs = []; for (const id of [...CLASSES, 'none']) {
+  const jobs = []; for (const id of [...CLASSES, 'myth', 'none']) {
     const c = classes[id] || { color: id === 'none' ? '#9a8a78' : '#c8a060', color2: '#fff2d0' }, a = c.color, b = c.color2, text = readable(a, '#2a2136'), deep = mix(a, '#120c1a', 0.7);
     jobs.push(Promise.all([url(enamel(id, a, b)), url(backdrop(id, mix(a, '#ffffff', 0.25)))]).then(([m, d]) => { v.push([`en-${id}`, m], [`bk-${id}`, d]); }));
     v.push([`pl-${id}`, plaque({ fill: mix(a, '#17101f', 0.80), line: mix(a, '#fff0d0', 0.35), inner: mix(a, '#17101f', 0.5), bead: mix(a, '#ffffff', 0.5), w: 1.6 })]);

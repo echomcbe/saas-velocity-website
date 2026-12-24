@@ -31,7 +31,7 @@ for m_ in bpy.data.materials:  # skin and horn reflect far less than metal or pl
 STUDIO = dict(fire='#a98f86 #2f262c', water='#5aa0b4 #0d2238', ice='#93b4cc #263a5c', earth='#b98d5e #38241f', magic='#8562ab #1b1036', sky='#93b9e0 #274579', fairy='#dba6c0 #553462', poison='#86a35f #1f172d', electric='#7780c0 #14153a', light='#dcbd8c #554050', leaf='#93b27d #1b382e', dark='#736fb2 #13132c').get(os.environ.get('ARENA', '')) if not os.environ.get('SCENE') else None
 AR = os.environ.get('ARENA') if os.environ.get('SCENE') or STUDIO else None
 def mat(n, f): m = bpy.data.materials.new(n); m.use_nodes = True; f(m.node_tree); return m
-bpy.ops.mesh.primitive_plane_add(size=80); o = bpy.context.object
+bpy.ops.mesh.primitive_plane_add(size=max(80, 16 * h)); o = bpy.context.object
 ARN = dict(fire=dict(rock=(.020, .014, .017), glow=(.85, .10, .008), hot=(1., .40, .045), low=(.42, .060, .010), mid=(.085, .012, .018), top=(.010, .007, .018), key=(1, .86, .72), fill=(.42, .50, 1.), rim=(1., .42, .12)),
            water=dict(rock=(.030, .070, .085), glow=(.10, .75, .85), hot=(.60, 1., .95), low=(.16, .52, .62), mid=(.030, .16, .27), top=(.010, .035, .095), key=(1, .97, .90), fill=(.40, .75, 1.), rim=(.55, .95, 1.)),
            ice=dict(rock=(.13, .20, .30), glow=(.35, .80, 1.), hot=(.85, 1., 1.), low=(.36, .52, .68), mid=(.10, .20, .38), top=(.045, .085, .24), key=(1, .97, .92), fill=(.60, .78, 1.), rim=(.70, .92, 1.)),
@@ -73,7 +73,7 @@ def sky(t, T):
 def gf(t): b = t.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.10 + g[0] * .08, .13 + g[1] * .08, .19 + g[2] * .08, 1) if CLEAN else (.006, .007, .010, 1); b.inputs['Roughness'].default_value = .55; b.inputs['Specular IOR Level'].default_value = .06
 o.data.materials.append(mat('g', gf)); arena(ARN[AR]) if AR else None; A = math.radians(az); d = Vector((math.sin(A), -math.cos(A), 0)); cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.objects.link(cam); sc.camera = cam; cam.data.lens = 50; Q = P - c; side = np.array([math.cos(A), math.sin(A), 0]); wd = np.abs(Q @ side).max(); D = max(wd, h * .54) / .36 * 1.05 + np.abs(Q @ np.array(d)).max() * .35; cam.location = Vector((c[0], c[1], 0)) + d * D + Vector((0, 0, h * .24)); cam.rotation_euler = (Vector((c[0], c[1], h * .50)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
 def place(D, aim): cam.location = Vector((c[0], c[1], 0)) + d * D + Vector((aim[0], aim[1], h * (.58 if CLEAN else .14) if view != 'face' else aim[2] + (.05 if CLEAN else -.03))); cam.rotation_euler = (Vector(aim) + Vector((c[0], c[1], 0)) - cam.location).to_track_quat('-Z', 'Y').to_euler(); bpy.context.view_layer.update(); M = np.array(cam.matrix_world.inverted()); q = np.c_[F_, np.ones(len(F_))] @ M.T; return q[:, 0] / -q[:, 2], q[:, 1] / -q[:, 2]
-aim = np.array([0., 0., h * .5]) if view != 'face' else hw - np.array([c[0], c[1], 0]); D = 2.
+aim = np.array([0., 0., h * .5]) if view != 'face' else hw - np.array([c[0], c[1], 0]); D = 2. if view == 'face' else max(2., 3 * h)  # never start inside a giant
 for _ in range(14):  # walk the camera until the whole animal fills the frame, centred
     X_, Y_ = place(D, aim); mx, my = (X_.max() + X_.min()) / 2, (Y_.max() + Y_.min()) / 2; aim += (side * mx + np.array([0, 0, 1.]) * my) * D * .8; D *= max(X_.max() - X_.min(), Y_.max() - Y_.min()) / 2 / (.36 * .90) * .6 + .4
 place(D, aim)

@@ -78,7 +78,7 @@ K.pair('ear', 'head', h(.092, .082, -.075))
 K.fr, K.bk, K.S, K.L, K.nk, K.nb, K.tail = F, R_, 1.10, .42, NK, NK[0], TL
 b.ell('chest', [0, .960, .250], [.120, .205, .235], .08, rot(-10)); b.ell('chest', [0, .995, .398], [.090, .128, .118], .07, rot(-14)); b.ell('chest', [0, 1.120, .200], [.046, .066, .165], .07, rot(6))
 b.ell('chest', [.070, 1.015, .300], [.046, .185, .100], .09, rot(-22, 0, 7)); b.cap('chest', [.034, .935, .345], [.070, .848, .262], .056, .040, .12); b.ell('chest', [0, .893, .272], [.066, .060, .130], .11)
-for i in range(2): b.slab('neck' if i == 0 else 'neck1', NK[i], NK[i + 1], (.122, .076)[i], (.076, .042)[i], V(1, 0, 0), (.80, .80)[i], .11)
+for i in range(2): b.slab('neck' if i == 0 else 'neck1', NK[i], NK[i + 1], (.120, .070)[i], (.070, .038)[i], V(1, 0, 0), (.80, .80)[i], .11)
 b.slab('neck1', NK[2], h(0, -.02, -.07), .041, .062, V(1, 0, 0), .86, .09); b.cap('neck1', h(0, -.066, -.012), lerp(NK[1], NK[2], .45) + V(0, 0, .020), .021, .030, .08); b.cap('neck1', h(.040, -.052, -.040), lerp(NK[1], NK[2], .46) + V(.020, 0, .002), .031, .025, .08); b.cap('chest', V(0, 1.01, .30), NK[0] + V(0, .05, .012), .100, .076, .11)
 b.cap('neck1', V(.030, 1.590, .560), V(.057, 1.335, .452), .013, .022, .040); b.cap('neck', V(.057, 1.335, .452), V(.096, 1.075, .325), .022, .036, .050); b.cap('chest', V(.046, 1.150, .165), V(.086, .950, .345), .018, .022, .070)  # one long line of muscle from the ear to the shoulder
 # forelegs: long and fine
@@ -249,17 +249,17 @@ TAIL = catmull([V(0, 1.08, -.50), *TL[1:]], 200); TT_ = unit3(np.gradient(TAIL, 
 def tp(t, psi, r=.06): i = int(np.clip(t, 0, 1) * 199); o = V(1, 0, 0); up = unit(np.cross(o, TT_[i])); up = up if up[1] > 0 or abs(up[1]) < .2 else -up; q = np.radians(psi); return TAIL[i] + (up * np.cos(q) + o * np.sin(q)) * r
 FLOW = [  # control points, width, mirrored
     ([bp(.10, 26), bp(-.12, 32), bp(-.34, 40), bp(-.52, 56), lp(.20, 80), lp(.36, 74), lp(.50, 96), lp(.60, 120, .10)], .048, True),
-    ([bp(.08, 54), bp(-.14, 60), bp(-.34, 66), lp(.10, 20), lp(.26, 14), lp(.42, 20), lp(.58, 50), lp(.74, 90), lp(.90, 120, .05)], .050, True),
-    ([bp(.05, 80), bp(-.12, 86), bp(-.26, 92), lp(.14, -44), lp(.30, -50), lp(.46, -34), lp(.62, 0), lp(.80, 20), lp(.97, 10, .03)], .046, True),
-    ([bp(.08, 106), bp(-.08, 112), bp(-.22, 118), lp(.30, -84), lp(.44, -100), lp(.60, -90), lp(.78, -60), lp(.92, -80, .04)], .036, True),
+    ([bp(.08, 54), bp(-.14, 60), bp(-.34, 66), lp(.10, 20), lp(.26, 14), lp(.42, 20), lp(.58, 50), lp(.74, 90), lp(.90, 120, .05)], .050, 'far'), ([bp(.08, 54), bp(-.14, 60), bp(-.34, 66), lp(.10, 20), lp(.24, 14), lp(.38, 18), lp(.50, 36), lp(.62, 60, .06)], .050, 'near'),
+    ([bp(.05, 80), bp(-.12, 86), bp(-.26, 92), lp(.14, -44), lp(.30, -50), lp(.46, -34), lp(.62, 0), lp(.80, 20), lp(.97, 10, .03)], .046, 'far'), ([bp(.05, 80), bp(-.12, 86), bp(-.26, 92), lp(.14, -44), lp(.28, -50), lp(.40, -38), lp(.52, -16), lp(.64, 4, .05)], .046, 'near'),
+    ([bp(.08, 106), bp(-.08, 112), bp(-.22, 118), lp(.30, -84), lp(.44, -100), lp(.60, -90), lp(.78, -60), lp(.92, -80, .04)], .036, 'far'), ([bp(.08, 106), bp(-.08, 112), bp(-.22, 118), lp(.28, -84), lp(.40, -98), lp(.52, -92), lp(.63, -76, .05)], .036, 'near'),
     ([bp(.10, 134), bp(-.06, 140), bp(-.20, 146), bp(-.33, 148) + V(.01, -.05, 0), bp(-.44, 150) + V(.03, -.13, -.02)], .038, True),
-    ([lp(.12, 150), lp(.28, 170), lp(.44, 200), lp(.60, 230), lp(.78, 250), lp(.95, 280, .03)], .034, True),
+    ([lp(.12, 150), lp(.28, 170), lp(.44, 200), lp(.60, 230), lp(.78, 250), lp(.95, 280, .03)], .034, 'far'), ([lp(.12, 150), lp(.26, 168), lp(.40, 192), lp(.52, 214), lp(.62, 232, .05)], .034, 'near'),
     ([bp(.12, 0), bp(-.12, 0), bp(-.36, 0), tp(.10, 0), tp(.30, 8), tp(.52, -14), tp(.76, 10), tp(.98, 0, .02)], .052, False),
     ([bp(.06, 13), bp(-.18, 16), bp(-.42, 24), tp(.12, 62), tp(.30, 74), tp(.50, 60), tp(.70, 84), tp(.90, 70, .03)], .044, True),
     ([bp(-.16, 46), bp(-.38, 54), bp(-.56, 72), tp(.16, 118), tp(.32, 128), tp(.48, 116), tp(.64, 130), tp(.80, 120, .06)], .040, True),
     ([bp(-.52, 100), tp(.08, 165), tp(.24, 178), tp(.42, 170), tp(.58, 190), tp(.74, 180, .07)], .038, False)]
 ENDS = []
-for k, (ct, w, mir) in enumerate(FLOW): C, N = hug(ct, [.0, .004, .010, .012, .010, .008, .010], m=36); tongue(*((rooted(C), np.vstack([N[:1], N])) if ct[0][2] > -.1 else (C, N)), w, 'fog', 'hips', mirror=mir, wob=k * 1.7); ENDS.append(C[-1])
+for k, (ct, w, mir) in enumerate(FLOW): ct = [V(*p) for p in ct]; C, N = hug(ct, [.0, .004, .010, .012, .010, .008, .010], m=36); C, N = (rooted(C), np.vstack([N[:1], N])) if ct[0][2] > -.1 else (C, N); sd = V(-1, 1, 1) if mir == 'far' else V(1, 1, 1); tongue(C * sd, N * sd, w, 'fog', 'hips', mirror=mir is True, wob=k * 1.7); ENDS.append(C[-1])
 # the mane: fog that runs out of the foot of the gate and drifts back from the neck
 CR = catmull([h(0, .150, -.075), h(0, .095, -.150), K.hit(NK[2] + V(0, .04, 0), V(0, .30, -1), .4)[0], K.hit(lerp(NK[1], NK[2], .5), V(0, .30, -1), .4)[0], K.hit(NK[1], V(0, .55, -1), .4)[0], K.hit(NK[0], V(0, 1, -.75), .4)[0], K.hit(V(0, 1.03, .16), V(0, 1, 0), .4)[0]], 200) * V(0, 1, 1)
 def drift(u, L, side, lift, ph, m=40):
@@ -293,19 +293,22 @@ from scipy.ndimage import gaussian_filter1d
 LR_ = lambda t: float(np.interp(t, [0, .2, .35, .5, .65, .8, .93, 1.], [.172, .142, .104, .070, .050, .043, .045, .050]))
 FX = V(-1, 1, 1); G0 = gate(0., .40, .016); HF = lp(.99, 0, 0.) * FX
 AIR = [gate(0., .42, -.010), V(.008, 2.268, .310), V(.050, 2.235, .080), V(.110, 2.030, -.100), V(.152, 1.790, -.150), V(.158, 1.610, -.165), V(.146, 1.460, -.215), V(.118, 1.350, -.320)]
-hoof_ = [HF + V(0, y, z) for y, z in ((.012, .046), (-.022, .066), (-.052, .080), (-.056, .030), (-.050, -.030), (-.016, -.048), (.012, -.044))]
+def outline(pts, m, soft):
+    """A closed line with even steps and round corners (a curve through unequal points would shoot out at the corners)."""
+    P = np.array([V(*p) for p in pts]); P = np.vstack([P, P[:1]]); l_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; q = np.linspace(0, l_[-1], m, endpoint=False); return gaussian_filter1d(np.stack([np.interp(q, l_, P[:, k]) for k in range(3)], 1), soft, axis=0, mode='wrap')
+hoof_ = outline([HF + V(0, y, z) for y, z in ((.020, .040), (-.020, .060), (-.058, .084), (-.060, -.020), (-.030, -.050), (.020, -.044))], 40, 1.1)
 LINES = [  # what each line of the bundle draws after it has come down; the offset in the bundle; how far it has got
-    ([bp(-.47, 40) + V(.022, .026, 0), *[lp(t, 92, LR_(t)) for t in np.linspace(.20, .72, 9)]], (0., 0.), .0056),
-    ([bp(-.40, 62) + V(.032, .010, 0), *[lp(t, -92, LR_(t)) for t in np.linspace(.26, .56, 6)]], (1., .4), .0046),
-    ([bp(-.48, -34) + V(-.020, .026, 0), *[lp(t, 92, LR_(t)) * FX for t in np.linspace(.22, .985, 12)], *hoof_[::-1][:5]], (-.7, 1.), .0046),
-    ([bp(-.44, -54) + V(-.032, .012, 0), *[lp(t, -92, LR_(t)) * FX for t in np.linspace(.26, .985, 12)], *hoof_[:4]], (-1., -.5), .0046),
-    ([bp(-.52, 2) + V(0, .038, 0), *[tp(t, 0, .068) for t in (.12, .26, .42, .58, .72, .86)]], (.4, -1.1), .0046)]
+    ([bp(-.47, 40) + V(.022, .026, 0), *[lp(t, 92, LR_(t)) for t in np.linspace(.20, .60, 8)]], (0., 0.), .0070),
+    ([bp(-.40, 62) + V(.032, .010, 0), *[lp(t, -92, LR_(t)) for t in np.linspace(.26, .56, 6)]], (1., .4), .0060),
+    ([bp(-.48, -34) + V(-.020, .026, 0), *[lp(t, 92, LR_(t)) * FX for t in np.linspace(.22, .93, 11)], HF + V(0, .020, -.044)], (-.7, 1.), .0060),
+    ([bp(-.44, -54) + V(-.032, .012, 0), *[lp(t, -92, LR_(t)) * FX for t in np.linspace(.26, .93, 11)], HF + V(0, .020, .040)], (-1., -.5), .0060),
+    ([bp(-.52, 2) + V(0, .038, 0), *[tp(t, 0, .068) for t in (.12, .26, .40, .54, .66)]], (.4, -1.1), .0060)]
 AD = gaussian_filter1d(catmull([V(*p) for p in AIR], 160), 5., axis=0, mode='nearest'); AT_ = unit3(np.gradient(AD, axis=0)); AS_ = unit3(np.cross(AT_, V(1, 0, 0) + 0 * AT_)); AO = np.cross(AS_, AT_)
 for own, (ox, oy), w in LINES:
-    q = np.linspace(0, 1, 160); sp = .003 + .013 * smooth(0, .30, q) * (1 + .5 * np.sin(q * 5.)) + .021 * np.exp(-((q - .46) / .20) ** 2) * (1 + .35 * np.sin(q * 11. + 3. * ox)) + .034 * smooth(.62, 1., q); tw = q * 3.4; up_ = AD + (AO * (ox * np.cos(tw) - oy * np.sin(tw))[:, None] + AS_ * (ox * np.sin(tw) + oy * np.cos(tw))[:, None]) * sp[:, None]
+    q = np.linspace(0, 1, 160); sp = .003 + .013 * smooth(0, .30, q) * (1 + .5 * np.sin(q * 5.)) + .021 * np.exp(-((q - .46) / .20) ** 2) * (1 + .35 * np.sin(q * 11. + 3. * ox)) + .034 * smooth(.62, 1., q); tw = q * 3.4 - 3.14; up_ = AD + (AO * (ox * np.cos(tw) - oy * np.sin(tw))[:, None] + AS_ * (ox * np.sin(tw) + oy * np.cos(tw))[:, None]) * sp[:, None]
     C = np.vstack([up_[:-6], catmull([V(*p) for p in own], 120)]); l_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; C = np.stack([np.interp(np.linspace(0, l_[-1], 300), l_, C[:, k]) for k in range(3)], 1); C = np.vstack([C[:1], gaussian_filter1d(C, 5., axis=0, mode='nearest')[1:-1], C[-1:]]); m = 92; C = C[np.linspace(0, 299, m).round().astype(int)]; t = np.linspace(0, 1, m)
     tube(C, w * (.40 + .60 * smooth(0, .10, t)) * (1 + .22 * np.sin(t * 17. + ox)) * (.04 + .96 * smooth(1., .80, t) if (ox, oy) == (0., 0.) else .70 + .30 * smooth(1., .86, t)), V(1, .2, .1), 'beam', 'hips', seg=5)
-tube(catmull([*hoof_, hoof_[0]], 29)[:-1], .0062, V(1, 0, 0), 'beam', 'hips', seg=5, closed=True)   # the far hind foot is finished: a clear hoof of light
+tube(hoof_, .0070, V(1, 0, 0), 'beam', 'hips', seg=5, closed=True, s0=.90, s1=1.)   # the far hind foot is finished: a clear hoof of light
 nm_all = [q[0] for q in b.bones]
 
 # ------------------------------------------------------------------ pose: one foreleg lifted, listening
@@ -356,11 +359,11 @@ EAC = catmull(EAR[0], 120); EAW = np.interp(np.linspace(0, 1, 120), np.linspace(
 headness = lambda P: smooth(1.62, 1.70, P[:, 1] + .25 * (P[:, 2] - .60)); tpn = lambda P: np.linalg.norm(P - NOSE, axis=1) / H; legness = lambda P: smooth(.90, .76, P[:, 1]) * (P[:, 2] > .10)
 def keep(P, N):
     d_, j = cKDTree(EAC).query(P); ear_ = (d_ < EAW[j] * 1.25 + .004) & (j > 22); q = P - EO; x, y = q @ eu / ez, q @ ev / ez; eye_ = (np.hypot(x / 1.40, (y + .02) / 1.00) < 1.) & (np.abs(q @ ed) < .09); mouth_ = (np.abs(P[:, 1] - K.my(P)) < .0055) & (tpn(P) < .26)
-    return ~(ear_ | eye_ | mouth_ | (INT.query(P)[0] < .0062) | (tpn(P) < .060) | (np.linalg.norm(P - PEG, axis=1) < .036)) & (P[:, 1] > .150) & (P[:, 2] > -.13)
+    return ~(ear_ | eye_ | mouth_ | (INT.query(P)[0] < .0062) | (tpn(P) < .30) | ((P[:, 1] < K.my(P) + .004) & (tpn(P) < .52)) | (np.linalg.norm(P - PEG, axis=1) < .036)) & (P[:, 1] > .150) & (P[:, 2] > -.13)
 def flow(P, N):
     hd_ = headness(P)[:, None]; lg = legness(P)[:, None]; bk_ = (smooth(.34, .10, P[:, 2]) * smooth(1.30, 1.12, P[:, 1]))[:, None]; f = unit3(P - NOSE + V(0, .05, .02)) + V(0, -.12, -.10); nk_ = V(0, -1., -.42) * (1 - bk_) + V(0, -.34, -1.) * bk_; return f * hd_ + (nk_ * (1 - lg) + V(0, -1., -.12) * lg) * (1 - hd_)
 upn = lambda P: smooth(1.20, 1.60, P[:, 1]) * (P[:, 2] > .30)   # the upper neck: finer and shorter, so that head and neck wear one coat
-def long_(P, N): hd_ = headness(P); return hd_ * lerp(.0080, .027, smooth(.05, .34, tpn(P))) * lerp(.55, 1., smooth(.040, .095, np.linalg.norm(P - PEG, axis=1))) + (1 - hd_) * ((.042 - .015 * upn(P) + .030 * smooth(.16, -.12, P[:, 2]) * smooth(1.30, 1.10, P[:, 1])) * (1 - legness(P)) + (.012 + .012 * smooth(.40, .62, P[:, 1])) * legness(P))
+def long_(P, N): hd_ = headness(P); return hd_ * lerp(.0050, .027, smooth(.30, .62, tpn(P))) * lerp(.55, 1., smooth(.040, .095, np.linalg.norm(P - PEG, axis=1))) + (1 - hd_) * ((.042 - .015 * upn(P) + .030 * smooth(.16, -.12, P[:, 2]) * smooth(1.30, 1.10, P[:, 1])) * (1 - legness(P)) + (.012 + .012 * smooth(.40, .62, P[:, 1])) * legness(P))
 def gap_(P, N): hd_ = headness(P); return hd_ * lerp(.0058, .0102, smooth(.05, .30, tpn(P))) + (1 - hd_) * ((.0140 - .0030 * upn(P)) * (1 - legness(P)) + (.0126 - .0022 * smooth(.40, .62, P[:, 1])) * legness(P))
 def far(P):
     """0 at the face .. 1 where nothing is left. Runs back along the body and down the legs."""
@@ -435,5 +438,5 @@ def skin(P, N): N = N * np.c_[np.where(P[:, 0] < 0, -1., 1.), np.ones((len(P), 2
 K._skin = skin; K.shade = (.50, .40, .70)
 from wonder import wonder
 def m_pane(A, N, q, P): X = A - H0; t_ = X @ hd / GH; o = X @ hb - lean_(np.clip(t_, 0, 1)); return ((np.abs(o) < .0042) & (np.abs(N @ hb) > .80) & (t_ > 0) & (A[:, 0] < GP(np.clip(t_, 0, 1)) + .03)).astype(float), 0, 0.  # exactly the pane, not the skin beside it
-wonder(K, sky='land', window=[m_pane], colors=['#3a2490', '#ff86c0', '#fff0c4'], heart=tuple(float(q) for q in G0), ends=[('fog', .40, .99), ('mane', .70, 1.05)], into='mist', power=tuple(float(q) for q in gate(0., .40, .05)), reach=.24, flow=[('fog', .30), 'mane', ('beam', .10)], trace='light')
-if __name__ == '__main__': K.save(tris=24500)
+wonder(K, sky='land', window=[m_pane], colors=['#3a2490', '#ff86c0', '#fff0c4'], heart=tuple(float(q) for q in G0), ends=[('fog', .40, .99), ('mane', .74, .99)], into='mist', power=tuple(float(q) for q in gate(0., .40, .05)), reach=.24, flow=[('fog', .30), 'mane', ('beam', .10)], trace='light')
+if __name__ == '__main__': from fairykit import follow; follow(K); K.save(tris=24500)

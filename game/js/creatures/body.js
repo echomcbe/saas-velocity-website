@@ -68,6 +68,7 @@ export class Creature {
   }
   /** Can this body be at (x, z)? 0 no, 1 yes. here = height it stands on now, d = distance to the point. */
   open(x, z, here, d) {
+    const S = this.wild && !this.boss && !this.brain ? this.sys.spawner : null; if (S?.still.length && S.hush(x, z, this.pos.y) && !S.hush(this.pos.x, this.pos.z, this.pos.y)) return false; // a place where nothing runs about
     const n = this.nature, P = n.P, w = this.game.world, m = this.medium, f = w.groundAt(x, Math.max(here, this.pos.y) + 0.6, z), s = w.waterAt(x, z), deep = s - f;
     if (m === 'air') { if (f > this.pos.y - Math.max(0.6, this.height * 0.2)) return 0; return 1; }
     if (P.sea && m === 'water') return deep > Math.min(this.size * 0.42, this.height * 1.05) + 0.3 ? 1 : 0; // fish keep off the beach

@@ -9,8 +9,8 @@ from leafkit import regrow
 BUD = '''def bud(a0, a1, th, W, mir, l0, l1, bone='chest', m=20, w=13):
     """One leaf of the bud: starts at the tail, lies on the round body, its tip opens a little round the neck."""
     t = np.linspace(0, 1, m)[:, None]; s = np.linspace(-1, 1, w)[None]; wd = W * np.interp(t, [0, .10, .30, .55, .78, .92, 1.], [.34, .66, .96, 1., .72, .36, .0]); ab = np.abs(s); a = lerp(a0, a1, t) * LEN - ab ** 1.6 * wd * .30 * -1; R = np.interp(np.clip(a / LEN, 0, 1), [0, .16, .34, .55, .78, 1], [.12, .16, .215, .215, .16, .08]); tt = np.radians(th) + s * np.minimum(wd / R, 1.45); li = l0 + l1 * smooth(.55, 1., t) ** 1.6 * (1 - .35 * ab) + ab ** 3 * .010 - .010 * (1 - ab) * (t < .92); sheet(hull(a, tt, li), 'great', bone, mir, .006)
-bud(1.02, .10, 0, .115, False, .006, .035); bud(1.02, .12, 62, .120, True, .010, .050); bud(1.00, .10, 122, .115, True, .008, .040); bud(1.00, .12, 180, .110, False, .006, .030)
-bud(1.02, .04, 92, .135, True, .016, .036); bud(1.04, .02, 146, .110, True, .012, .034)   # the flanks are shut, the light only shows in the seams
+bud(1.02, .10, 0, .115, False, .006, .035); bud(1.02, .12, 62, .120, True, .010, .050); bud(1.00, .17, 122, .115, True, .008, .040); bud(1.00, .24, 180, .110, False, .006, .030)
+bud(1.02, .04, 92, .135, True, .016, .036); bud(1.04, .15, 146, .110, True, .012, .034)   # the flanks are shut, the light only shows in the seams
 bud(1.20, .74, 64, .085, True, .010, .012, 'hips', 14, 11); bud(1.20, .74, 128, .085, True, .010, .012, 'hips', 14, 11); bud(1.20, .74, 180, .070, False, .010, .012, 'hips', 14, 11)
 bud(1.06, .44, 30, .115, True, .022, .040, 'hips'); bud(1.06, .42, 94, .125, True, .026, .045, 'hips'); bud(1.06, .46, 152, .110, True, .022, .035, 'hips')
 bud(1.10, .72, 0, .085, False, .036, .040, 'hips', 14, 11); bud(1.10, .70, 62, .090, True, .038, .045, 'hips', 14, 11); bud(1.10, .74, 124, .085, True, .036, .040, 'hips', 14, 11)
@@ -56,7 +56,7 @@ regrow(globals(), 'leaf_03', cuts=[
     ("AX = np.vstack([catmull([h(0, .0, .46)", "AX = np.vstack([catmull([h(0, .0, .44)"),
     # tail: a fern curl with tiny leaflets
     ("nl = 15", "nl = 13"), ("L_ = np.interp(t, [.1, .3, .6, 1], [.200, .215, .190, .150])", "L_ = np.interp(t, [.1, .3, .6, 1], [.085, .080, .055, .030])"), ("while th < TH2 - 1.5:", "while th < 0:"), ("-np.sin(i * 2 * pi / 3)) * .10)", "-np.sin(i * 2 * pi / 3)) * .05)"),
-    ("ball(TC, .034, 'drop', 'orb2')", "ball(SM[-1] + V(-.004, .020, .012), .030, 'drop', 'orb2')"),
+    ("ball(TC, .034, 'drop', 'orb2')", "ball(SM[-1] + V(-.004, .020, .012), .030, 'drop', 'chest')"),
     ("['#ffe27a', '#ffb422', '#f57a0a', '#b83c06']", "['#fff6b0', '#ffe066', '#d8d84a', '#7cb83c']"), ("+ .5 * (g - .5) - .10, 0, 1)), .80", "+ .5 * (g - .5) - .10, 0, 1)), .42"),
     # no Red Season yet
     ("while sj < 396:", "while sj < 0:"),

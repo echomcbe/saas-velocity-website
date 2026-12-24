@@ -45,6 +45,7 @@ Rounds: (1) silhouette, proportions, pose. (2) the face, until it is great. (3) 
 **Polish list. Every line must be true before you finish:**
 - Both eyes whole, clean-edged and seated in the face; no lock, plate or brow cuts through them; pupils visible and aimed; expression fits the personality; the face looks good from the front AND three quarters.
 - Mouth closes or opens cleanly; teeth small, rooted in the lip line, none floating, no denture look.
+- Mouth only drawn, not cut (`K.mouth(...)` and then `b.p.pop()`): write `K.mz = (9., 9.)` right after it. plans.py line 322 paints a dark inside and a lip from `K.my` and `K.mz` even when the cut is gone, and that shows as a dark smear beside the drawn line.
 - Every part is attached: no gaps, nothing floating by accident, nothing stabbing through a neighbour, no lumps or melted joints where parts meet, no flat cut ends.
 - Rows are even; tips are clean points; markings have smooth edges, no blotches, no stripes that jump.
 - Legs, hands and feet have real anatomy and stand on the ground; claws and hooves sit on the toes.

@@ -25,9 +25,9 @@ e, cc = K._e, K._c; h = K.h; K.nz = .4
 e('head', (0, .004, -.07), (.246, .276, .34), .05); e('head', (0, .060, .050), (.200, .200, .230), .09); e('head', (0, .000, .110), (.205, .200, .235), .08); e('head', (.100, -.055, .050), (.115, .130, .170), .07); e('head', (0, -.026, .250), (.118, .100, .130), .09); e('jaw', (0, -.088, .222), (.098, .050, .172), .05)
 MP = []
 for t in np.linspace(-.04, 1, 16): a_ = 1.10 * t; MP.append(K.drop(b.arrays(), h(.120 * np.sin(a_), -.052 - .026 * np.sin(PI / 2 * max(t, 0)) ** 2, .235 + .150 * np.cos(a_))[None], unit(V(np.sin(a_), -.10, np.cos(a_) + .02)))[0])
-MP = np.array(MP); MT_ = cKDTree(catmull(list(MP), 120)); MN = unit3(MP - h(0, -.05, .16)); borrow(G_, 'sky_04', 'gash'); gash(.0110); borrow(G_, 'sky_04', 'eyepaint', change={'eyepaint': [("smooth(.255, .218, rp_)", "smooth(.440, .400, rp_)"), ("pupil=(.240, .240)", "pupil=(.430, .430)")] })
-K.eyeball((.212, .046, .096), (.92, .08, .38), 0, .140, 1.18, [(np.cos(a), np.sin(a) * (.97 if a < PI else 1.)) for a in np.arange(12) / 12 * 2 * PI], sink=-.014, hollow=(1.14, 1.14, .66), lift=.30, rim=(.0125, .0140), paint=eyepaint)
-stretch(G_, 'sky_04', "GILL = []", "K.freeze()", [("((-.030, -.012, .170, .052, .0230), (-.118, -.012, .150, .046, .0205), (-.200, -.010, .122, .038, .0170))", "((-.085, -.020, .120, .036, .0200),)")])   # one single fold: he has only just learned to breathe clouds
+MP = np.array(MP); MT_ = cKDTree(catmull(list(MP), 120)); MN = unit3(MP - h(0, -.05, .16)); borrow(G_, 'sky_04', 'gash'); gash(.0110); borrow(G_, 'sky_04', 'eyepaint', change={'eyepaint': [("smooth(.318, .278, rp_)", "smooth(.440, .400, rp_)"), ("pupil=(.300, .300)", "pupil=(.430, .430)")] })
+K.eyeball((.212, .046, .096), (.92, .08, .38), 0, .138, 1.42, [(np.cos(a), np.sin(a) * (.97 if a < PI else 1.)) for a in np.arange(12) / 12 * 2 * PI], sink=-.040, hollow=(1.03, 1.03, .36), lift=.15, rim=(.0125, .0140), paint=eyepaint)
+stretch(G_, 'sky_04', "GILL = []", "K.freeze()", [("((-.082, -.012, .152, .050, .046), (-.160, -.012, .132, .044, .042), (-.232, -.010, .108, .036, .036))", "((-.120, -.020, .115, .036, .040),)")])   # one single fold: he has only just learned to breathe clouds
 K.freeze(); stretch(G_, 'sky_04', "tq = np.linspace(0, 1, 40); MC = ", "# ---- fins: long rays")
 for q, s_ in ((-1, 'L'), (1, 'R')): B('wa' + s_, 'body0', V(.125 * q, YC + .030, .02)); B('pf' + s_, 'body2', V(.055 * q, YC - .070, -.16))
 # ---- fins like two leaves: one blade, one rib down the middle, thin ribs to the sides
@@ -45,14 +45,15 @@ TE = cl(-.49)
 for dy, L_, w_ in ((.62, .27, .074), (-.74, .31, .080)): leaf(TE + V(0, .004 * np.sign(dy), .020), (0, dy, -.80), X_, L_, w_, 'body3', bend=.0, side=-.12 * np.sign(dy), mirror=False, pn='sail2', ribs=4, m=12, camber=.06)
 borrow(G_, 'sky_04', 'bodycol', change={'bodycol': Z_ + [("'#ffe2b8', '#7f8df6', '#2f55e0', '#1a2f9e', '#121f78'", "'#ffe6c4', '#c4dcfc', '#86b8f6', '#4f8ce8', '#2c5ecb'"), ("(-.34 - z) / .30", "(-.22 - z) / .28"), ("smooth(-.26, -.52, z", "smooth(-.20, -.46, z")]})
 K.lay()
-stretch(G_, 'sky_04', "for i, (GP, N_, S_, w_) in enumerate(GILL):", "# ---- the throat: he has slept", [("(.46, .38, .30)[i]", ".20"), ("* .034 * k_", "* .015 * k_"), ("(.012 + .012 * w_[a])", "(.006 + .007 * w_[a])"), ("bk * .030", "bk * .015"), ("n_ * .040", "n_ * .020"), ("n_ * .050", "n_ * .026"), ("n_ * .035", "n_ * .020"), ("V(0, .030, 0)", "V(0, .014, 0)")])   # one small puff
+stretch(G_, 'sky_04', "for i, (GP, N_, S_, w_) in enumerate(GILL):", "# ---- the throat: he has slept", [("((9.4, 1., .16), (6.0, .80, .02))", "((8.4, 1., .16),)"), ("(.44, .36, .28)[i]", ".19"), (".012 + .034 *", ".006 + .015 *"), ("n_ * .020", "n_ * .010"), ("n_ * .040", "n_ * .020"), ("n_ * .046", "n_ * .024"), ("n_ * .030", "n_ * .016"), ("bk * .030", "bk * .015"), ("V(0, .030, 0)", "V(0, .014, 0)"), ("np.linspace(.04, 1., 9)", "np.linspace(.04, 1., 6)")])   # one small puff
 # ---- the puddle that comes along: a tilted ring of water, a crown of splash on its rim, and the last of it still hanging on his tail
 PO, PA_ = V(.02, .215, -.30), unit(V(.10, 1, -.34)); B('ring1', 'root', PO); pal('water', ['#1f58d8', '#4c98f6', '#a6dcff', '#ffffff'], glow=(.10, .35), rough=.30)
 AIR.ring(PO, PA_, .150, .165, 'ring1', 'root', flare=1., e0=.26, e1=.40, edge=.55, streaks=1.5, nx=11, m=56, seed=.2, pal='water'); AIR.ring(PO + PA_ * .012, PA_, .268, .040, 'ring1', 'root', flare=.35, e0=.04, e1=.20, edge=.5, streaks=1., nx=7, m=64, seed=.6, wob=.05, pal='water')
 a0 = unit(np.cross(PA_, FW)); a1 = np.cross(PA_, a0); rg = np.random.default_rng(7)
-for i in range(13):
-    a = 2 * PI * (i + rg.uniform(-.2, .2)) / 13; o_ = a0 * np.cos(a) + a1 * np.sin(a); k = rg.uniform(.65, 1.2); p = PO + o_ * .268
-    K.hard2([p - PA_ * .012, p + o_ * .018 * k + PA_ * .040 * k, p + o_ * .050 * k + PA_ * .082 * k, p + o_ * .086 * k + PA_ * .098 * k], np.array([.020, .0125, .0070, .0030]) * k, 'water', 'ring1', mirror=False, n=12, seg=8)
+for i in range(17):
+    a = 2 * PI * (i + rg.uniform(-.3, .3)) / 17; o_ = a0 * np.cos(a) + a1 * np.sin(a); k = rg.uniform(.45, 1.25); p = PO + o_ * .268
+    K.hard2([p - PA_ * .012, p + o_ * .018 * k + PA_ * .040 * k, p + o_ * .050 * k + PA_ * .082 * k, p + o_ * .086 * k + PA_ * .098 * k], np.array([.0130, .0084, .0050, .0020]) * k, 'water', 'ring1', mirror=False, n=12, seg=8)
+    AIR.part(lambda t, x, v: .30 + .30 * smooth(.25, .0, t))
     if i % 2: AIR.bead(p + o_ * .108 * k + PA_ * .118 * k, .0125 * k, 'drop', 'ring1', stretch=1.15, d=o_ + PA_, n=7)
 for i, (x, y, z, r) in enumerate(((.13, .46, -.42, .0190), (-.12, .54, -.30, .0140), (.05, .36, -.52, .0110), (-.17, .38, -.44, .0100))): o = V(x, y, z); AIR.bead(o, r, 'drop', B(f'orb{i}', 'root', o) or f'orb{i}', stretch=1.25, d=V(0, 1, .3), n=8)
 # ---- skin

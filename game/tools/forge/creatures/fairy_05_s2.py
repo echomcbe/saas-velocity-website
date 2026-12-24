@@ -22,9 +22,9 @@ stretch(G_, F5, 'TP = [', M_ + 'the head', change=[('V(0, .170, -.170), V(0, .13
 stretch(G_, F5, 'c_, e_ = K._c, K._e', M_ + 'helpers'); stretch(G_, F5, 'SHEETS = []', M_ + 'the hood')
 # ================================================================ the hood: somebody else's, by the look of it
 stretch(G_, F5, 'CU = unit(', M_ + 'fur:', change=[('CP = h(0, .128, -.026)', 'CP = h(0, .150, -.022)'), ('.232 * H, y * .40 * H', '.300 * H, y * .50 * H'), ('dr[1] * .40, -dr[0] * .232', 'dr[1] * .50, -dr[0] * .300'), ('q_ * r * .232 + CR[:, 1] * y * .40', 'q_ * r * .300 + CR[:, 1] * y * .50'), ('CU * .160 * H', 'CU * .202 * H')])
-stretch(G_, F5, 'KU, KV, KZ', M_ + 'the lantern', change=[('< .236 * H', '< .175 * H'), ('.080, .022, .026]', '.066, .022, .024]'), ('sway=.12', 'sway=.20'), ("np.array(['ba', 't0', 't4', 't1', 't2', 't3', 't4'])[np.searchsorted([.16, .30, .42, .60, .77, .92], s_)]", "np.array(['bc', 'ba', 't0', 't4', 't1', 't2'])[np.searchsorted([.14, .32, .50, .70, .88], s_)]"), ('P[:, 1] < .50)', 'P[:, 1] < .56)'), ('y > .29 else', 'y > .345 else'), ('(P[:, 2] < -.205)', '(P[:, 2] < -.165)')])
+stretch(G_, F5, 'KU, KV, KZ', M_ + 'the lantern', change=[('< .236 * H', '< .175 * H'), ('.080, .022, .024]', '.066, .022, .022]'), ('sway=.12', 'sway=.20'), ("np.array(['ba', 't0', 't4', 't1', 't2', 't3', 't4'])[np.searchsorted([.16, .30, .42, .60, .77, .92], s_)]", "np.array(['bc', 'ba', 't0', 't4', 't1', 't2'])[np.searchsorted([.14, .32, .50, .70, .88], s_)]"), ('P[:, 1] < .50)', 'P[:, 1] < .56)'), ('y > .29 else', 'y > .345 else'), ('(P[:, 2] < -.205)', '(P[:, 2] < -.165)')])
 # ================================================================ the lantern: he has forgotten to light it
-stretch(G_, F5, 'HL = AR[3]', "sprite(LP + V(0, -.004, 0), .165")
+stretch(G_, F5, 'HL = AR[3]', "sprite(LP + V(0, -.004, 0), .215")
 stretch(G_, F5, 'def boat(', 'TI = TL[-1]')
 K.pal('raw', ['#f0d4b0', '#fff0da', '#fffaf2'], glow=(.22, .26)); p = V(-.330, .930, .000); B('orb0', 'root', p); boat(p, .066, 'raw', 'orb0', rot(0, 30, -16)); sprite(p, .150, 'orb0', 'light')
 for i, (p, r) in enumerate(((V(-.150, .900, -.110), .030), (V(-.440, 1.050, .060), .018))): B(f'orb{i + 1}', 'root', p); K.ball(p, r, 'raw', f'orb{i + 1}', mirror=False, sq=(1.10, .84, 1.0)); sprite(p, r * 2.4, f'orb{i + 1}', 'light')

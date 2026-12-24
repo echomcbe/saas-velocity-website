@@ -1,4 +1,4 @@
-// The 72 relics of the legendaries: three for each, in places that belong to its story. With all three the ring can rise at the Ring Forge (rise.js).
+// The 72 relics of the legendaries, three for each, in places that belong to its story, and nine for the three mythical beings (deeds.js). With all three the ring can rise at the Ring Forge (rise.js).
 // They show themselves only when you own that legendary or have met it. Names, regions and hints are in data/dex.json (risen.relics), places, words and rules in data/relics.json, models in designs/relics.js and designs/props.js.
 //   relics.has(id)   relics.of(creatureId) -> [{id, name, region, hint, have}]   relics.open(creatureId)   relics.talk(npcId) -> [[question, fn]] for the talk menu of the story
 //   relics.find(spot) plays the moment: the camera leans in, two seconds of quiet, its line, then it flies into the ring and the ring answers.   event: relic {id, creature, name, n, of}
@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { clamp, lerp } from '../util.js';
 import { loadJSON, report } from '../core/core.js';
 import { Finder, hash } from './ground.js';
+import { DEEDS } from './deeds.js';
 
 const { sin, cos, min, max, hypot, abs, floor, PI } = Math, TAU = PI * 2, SHOW = 130, HIDE = 155;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), T1 = V(), ease = (t) => t * t * (3 - 2 * t), out = (t) => 1 - (1 - t) ** 3;
@@ -31,7 +32,7 @@ export class Relics {
     const g = this.g, w = g.world; let D = null; try { D = (g.data.relics = await loadJSON('data/relics.json')).relics; } catch (e) { report(e, 'relics'); return; }
     this.F = new Finder(g); for (const c of Object.values(g.data.byId || {})) for (const q of c.risen?.relics || []) { const d = D[q.id]; if (!d) continue; const s = { id: q.id, q, c: c.id, cls: c.cls, D: d, H: HOW[d.how] || HOW.lie, near: [], home: V(), pos: V() }; this.list.push(s); this.byId[q.id] = s; }
     if (w?.land) for (let i = 0; i < this.list.length; i++) { const s = this.list[i], d = s.D; if (d.at) { s.p = null; for (let k = 0; k < 6 && !s.p; k++) s.p = this.F.place({ ...d, a: (d.a ?? 0) + k * 25 }, s.id + k); if (!s.p) (this.lost ||= []).push(s.id); else { const c = this.F.where(d.at); if (c) s.p.yaw = Math.atan2(c.x - s.p.x, c.z - s.p.z) + (d.turn || 0); } } if (s.H.lay) s.H.lay(this, s); if (i % 12 === 11) await new Promise((r) => setTimeout(r, 0)); if (this.gone) return; }
-    const on = (n, f) => this.off.push(g.bus.on(n, f)); on('faint', (e) => { for (const s of this.list) if (s.H.faint && this.live(s)) s.H.faint(this, s, e); });
+    const on = (n, f) => this.off.push(g.bus.on(n, f)); for (const n of ['faint', 'care']) on(n, (e) => { for (const s of this.list) if (s.H[n] && this.live(s)) s.H[n](this, s, e); });
     const off = g.player?.addInteract?.({ r: 9, high: 60, human: false, first: 0.3, pos: () => this.ask && T1.copy(this.ask.pos), when: () => !!this.ask && !this.busy, text: () => this.ask?.text || 'Look closer', fn: () => { const a = this.ask; this.ask = null; a?.fn(); } }); if (off) this.off.push(off); this.here = true;
   }
   /** Still to be found, and the player knows whom it belongs to. */
@@ -60,7 +61,7 @@ export class Relics {
       this.t = 0.2; this.ask = null; let bd = 1e9; const quiet = this.busy || g.combat?.inFight || g.combat?.boss || g.rings?.busy; for (const s of this.list) {
         if (s.p && s.H.placed !== false) { const d = hypot(s.p.x - p.x, s.p.z - p.z), up = abs(s.p.y - p.y), far = d > (s.on ? HIDE : SHOW) || (up > 200 && !s.p.isle); if (far) { if (s.on) this.clear(s); } else if (!s.on && !this.busy && this.F.firm(s.p)) this.build(s); s.d = d; }
         const ok = this.live(s); if (s.on) { s.H.mark?.(this, s, ok); const want = ok && this.hourOk(s) && s.H.want?.(this, s) !== false; if (want && !s.O) this.raise(s); else if (!want && s.O && s !== this.hero) this.lower(s); }
-        if (!ok || quiet) continue; if (s.H.slow) s.H.slow(this, s, 0.2); const a = (s.on || s.H.placed === false) && s.H.ask(this, s); if (a) { const d = hypot(a.pos.x - p.x, a.pos.z - p.z); if (d < (a.r || 2.3) && abs(a.pos.y - p.y) < (a.high || 3) && d < bd) { bd = d; this.ask = a; } }
+        if (!ok || quiet) continue; if (s.H.slow) s.H.slow(this, s, 0.2); const a = (s.on || s.H.placed === false) && s.H.ask(this, s); if (a) { const d = hypot(a.pos.x - p.x, a.pos.z - p.z); if (d < (a.r || 2.3) && abs(a.pos.y - p.y) < (a.high || 3) && d + (a.last || 0) < bd) { bd = d + (a.last || 0); this.ask = a; } /* last: something you can do anywhere waits behind a thing that stands here */ }
       }
     }
     const T = g.time || 0, still = g.settings?.v?.reducedMotion; for (const s of this.list) if (s.on && !this.busy) { if (s.O && s.anim) { if (s.anim.spin && !still) s.m.rotation[s.anim.spin] -= dt * 0.7; if (s.anim.bob) { const y = s.anim.bob * sin(T * 0.9); s.O.position.y = s.pos.y + y; if (s.prop) s.prop.position.y = y; } } s.H.tick?.(this, s, dt, T); }
@@ -216,7 +217,7 @@ const HOW = {
   /** On a clear night, stand still and hold out your hands. */
   sky: {
     placed: false,
-    ask(S, s) { const g = S.g, P = g.player, w = g.world, h = S.hour; if (S.still < 9 || s.hold || !(h > 20.5 || h < 4.6) || P.mode !== 'human' || (w.wx?.dark || 0) > 0.35 || w.inCave?.(P.pos.x, P.pos.y, P.pos.z) || w.places?.indoor?.cur) return null; return { pos: V(P.pos.x + sin(P.yaw) * 0.6, P.pos.y, P.pos.z + cos(P.yaw) * 0.6), text: s.D.do, r: 2, fn: () => HOW.sky.catch(S, s) }; },
+    ask(S, s) { const g = S.g, P = g.player, w = g.world, h = S.hour; if (S.still < 9 || s.hold || !(h > 20.5 || h < 4.6) || P.mode !== 'human' || (w.wx?.dark || 0) > 0.35 || w.inCave?.(P.pos.x, P.pos.y, P.pos.z) || w.places?.indoor?.cur) return null; return { pos: V(P.pos.x + sin(P.yaw) * 0.6, P.pos.y, P.pos.z + cos(P.yaw) * 0.6), text: s.D.do, r: 2, last: 9, fn: () => HOW.sky.catch(S, s) }; },
     async catch(S, s) {
       s.hold = true; const g = S.g, P = g.player, y = P.yaw; try { await P.cutscene(async (cam) => {
         const up = V(P.pos.x + sin(y) * 26, P.pos.y + 40, P.pos.z + cos(y) * 26), hand = V(P.pos.x + sin(y) * 0.62, P.pos.y + 1.12, P.pos.z + cos(y) * 0.62), eye = V(P.pos.x - sin(y - 0.5) * 2.4, P.pos.y + 0.7, P.pos.z - cos(y - 0.5) * 2.4); P.act?.('give', { stay: true, move: false }); P.lookAt?.(up, 14); await cam.to({ pos: eye, look: hand.clone().lerp(up, 0.35), fov: 56, time: 2 }); await g.ui?.dialogue?.([{ who: '', text: s.D.wait }]); await cam.wait(3);
@@ -227,4 +228,5 @@ const HOW = {
   /** It has been knocking for a long time. */
   knock: { ask: (S, s) => s.O && take(S, s, { r: 3, high: 3.4 }), tick(S, s, dt, T) { if (!s.O) return; s.O.position.y = s.pos.y - 0.12 + 0.06 * sin(T * 1.4); s.m.rotation.z = 0.12 * sin(T * 0.9); if ((s.kn = (s.kn ?? 2) - dt) < 0) { s.kn = 4.6; if (s.d < 40) for (let i = 0; i < 3; i++) setTimeout(() => { if (s.O) S.sound('knock', { pos: s.pos, gain: 0.8, rate: 1.15 }); }, i * 240); s.jolt = 0.5; } if (s.jolt > 0) { s.jolt -= dt; s.m.rotation.x = 0.14 * sin(s.jolt * 40) * s.jolt; } } },
 };
+Object.assign(HOW, DEEDS); // the nine of the mythical beings
 const T3 = V();

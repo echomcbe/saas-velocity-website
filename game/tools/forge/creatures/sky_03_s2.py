@@ -23,7 +23,7 @@ nl = catmull(NL + [hc + V(0, -.02, -.02)], 80); nr = pch([0, .16, .34, .60, .85,
 for i in range(20): t0, t1 = i / 20, (i + 1) / 20; b.cap(nb_((t0 + t1) / 2), nl[int(t0 * 79)], nl[int(t1 * 79)], float(nr(t0)), float(nr(t1)), .06 if i < 4 else .03)
 e, cc = K._e, K._c; K.nz = .4
 e('head', (0, .008, -.028), (.120, .110, .140), .045); e('head', (.042, -.030, .034), (.074, .070, .098), .045); cc('head', (0, .002, .075), (0, -.012, .180), .066, .032, .045)
-K.eyeball((.104, .006, .070), (.88, .03, .47), 3, .0700, 1.42, [(-1.02, -.12), (-.78, .36), (-.30, .66), (.26, .68), (.76, .42), (1.04, -.02), (.80, -.50), (.20, -.77), (-.42, -.74), (-.86, -.48)], sink=-.008, hollow=(1.60, 1.45, .78), lift=.38, rim=(.0050, .0092), paint=iris(['#fff0b0', '#ffc24a', '#ff8a5a', '#c86aa8', '#5a62d0', '#23267e'], rim='#141650', dark='#0b0c2c', pupil=.46, top=.52))
+K.eyeball((.104, .006, .070), (.88, .03, .47), 3, .0700, 1.42, [(-1.02, -.12), (-.78, .36), (-.30, .66), (.26, .68), (.76, .42), (1.04, -.02), (.80, -.50), (.20, -.77), (-.42, -.74), (-.86, -.48)], sink=-.008, hollow=(1.60, 1.45, .78), lift=.38, rim=(.0050, .0092), deep=1., paint=iris(['#fff0b0', '#ffc24a', '#ff8a5a', '#c86aa8', '#5a62d0', '#23267e'], rim='#141650', dark='#0b0c2c', pupil=.46, top=.52, window=.62))
 # ---- legs: stilts, and the knees came first
 LEG = [c - fw * .02 - up * .09 + X_ * .080, V(.105, 1.000, .125), V(.110, .560, -.045), V(.108, .046, .030)]
 claws = legs(K, LEG, [.078, .040, .0225, .0205], ((-34, .165, .0135), (2, .200, .0145), (38, .160, .0135), (180, .085, .0120)), foot=.0270, thigh=(lerp(LEG[0], LEG[1], .35), [.072, .110, .076], .05)); b.ell('bcR', LEG[2] + V(0, .006, .004), [.050, .062, .054], .020); b.ell('bbR', LEG[1] + V(0, -.010, .006), [.052, .056, .054], .024)
@@ -100,7 +100,7 @@ def shanks(A, N, q, P): y = A[:, 1]; return smooth(1.03, .94, y), ramp(['#141650
 def knee(A, N, q, P): d = np.minimum(np.linalg.norm(A - LEG[2] - V(0, .006, .02), axis=1), np.linalg.norm(A - LEG[1] - V(0, -.01, .02), axis=1)); return smooth(.075, .030, d) * .75, '#ff9f8c', .08
 def stroke(A, N, q, P): d, j = ST.query(np.c_[np.abs(P[:, 0]), P[:, 1:]]); return smooth(1.2, .8, d / SW[j]), '#2b3288', 0.
 def spot(A, N, q, P): d = np.linalg.norm(A - SP, axis=1) / H; return smooth(.060, .020, d), '#ff6a4c', .6
-K.coat('#e8d4c8', '#f0e6ea', '#d8cfe6', 'feather', .035, marks=[lamp, shanks, knee, stroke, spot, K.m_lid('#141650', .004, .011, .6)], sizef=lambda p: np.where(p[:, 1] < 1., .020, .026), tone=.08, gap=.15)
+K.coat('#e8d4c8', '#f0e6ea', '#d8cfe6', 'feather', .035, marks=[lamp, shanks, knee, stroke, spot, K.m_lid('#141650', .0018, .0048, .6)], sizef=lambda p: np.where(p[:, 1] < 1., .020, .026), tone=.08, gap=.15)
 K.shade = (.62, .62, .90); K.lift = .0; K.pose = dict(spine=[.0, .04, .05], neck=[.04, .0, .08], neck1=[.0, -.04, -.10], neck2=[.04, .04, -.06], head=[.10, .12, .16], baL=[.02, 0, .10], bbL=[.06, 0, -.04], baR=[-.10, 0, .02], bbR=[.20, 0, .10], bcR=[-.12, 0, -.06], waR=[0, -.06, .06], waL=[0, .10, .16]); K.alive = .05
 from wonder import wonder
 wonder(K, ends=[AIR.fade], into='mist', trace='mist', colors=['#2c62b0', '#c2d8fb', '#ffffff'], power=tuple(c + fw * .24), reach=.32)

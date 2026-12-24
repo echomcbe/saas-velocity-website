@@ -1,0 +1,189 @@
+{
+ "id": "myth_nature",
+ "cls": "myth",
+ "allClasses": true,
+ "mythic": true,
+ "legendary": true,
+ "multiplayer": false,
+ "n": 3,
+ "tier": 14,
+ "name": "Twelvane",
+ "title": "the Keeper of the Twelve",
+ "animal": "the Keeper of the Twelve",
+ "lives": "land",
+ "regions": [],
+ "home": "The Halo",
+ "time": "any",
+ "temper": "calm",
+ "why": "Every class gave it one feather, so that none of them would ever be the strongest.",
+ "story": "When the world was young, every power sent it one feather as a promise. As long as it carries all twelve, fire does not burn the sea dry and winter ends. Harvests are good where it has slept. It has all twelve powers and has never used one of them to win. On the day after the war somebody saw it. It could fly over any mountain in the world, and it was walking on foot.",
+ "personality": "It is patient with weather and strict with giants. It bows to anybody who carries something heavy.",
+ "look": "A being of dusk-blue feathers with tall pale horns. In its breast is an open ring with a burning rim, and behind it stand twelve great feathers, each made of the matter of one class. At the end of its tail hangs a ring.",
+ "motion": "It stands without a sound, and its twelve great feathers turn slowly like a clock with no hands. Idle, one feather drifts away and it watches it come back. To attack, the feathers stop first, all at once, and that silence is the warning.",
+ "ring": {
+  "look": "a dusk-blue band with twelve small feathers standing round it, one of each class; between two of them is a gap just wide enough for one more",
+  "motif": "twelve feathers and a gap"
+ },
+ "colors": [
+  "#3a4470",
+  "#efe6d2",
+  "#ffb765",
+  "#6f8fd0",
+  "#cdbb8a"
+ ],
+ "food": "anything shared",
+ "size": 14,
+ "soft": null,
+ "tough": null,
+ "stats": {
+  "hp": 232,
+  "atk": 37,
+  "def": 34,
+  "spd": 8
+ },
+ "moves": [
+  {
+   "id": "myth_nature_m1",
+   "name": "One Feather",
+   "kind": "slash",
+   "power": 18,
+   "cost": 0,
+   "cool": 1.2,
+   "range": 9,
+   "text": "A single feather sweeps past, and afterwards you could not say of which class it was.",
+   "stage": 1
+  },
+  {
+   "id": "myth_nature_m2",
+   "name": "Turn of the Wheel",
+   "kind": "buff",
+   "power": 0,
+   "cost": 20,
+   "cool": 14,
+   "range": 0,
+   "text": "Its feathers turn one place, and with them its class and its weakness.",
+   "stage": 1
+  },
+  {
+   "id": "myth_nature_m3",
+   "name": "The Twelve",
+   "kind": "volley",
+   "power": 34,
+   "cost": 26,
+   "cool": 8,
+   "range": 30,
+   "text": "All twelve feathers fly out, each with its own element, and come home again.",
+   "stage": 2
+  },
+  {
+   "id": "myth_nature_m4",
+   "name": "Even Ground",
+   "kind": "heal",
+   "power": 44,
+   "cost": 26,
+   "cool": 14,
+   "range": 14,
+   "text": "It gives back to its side as much as the fight has taken from the weakest of them.",
+   "stage": 2
+  },
+  {
+   "id": "myth_nature_m5",
+   "name": "Where It Slept",
+   "kind": "pool",
+   "power": 40,
+   "cost": 30,
+   "cool": 12,
+   "range": 18,
+   "text": "Spring comes up out of the ground so fast that it lifts you off your feet.",
+   "stage": 3
+  },
+  {
+   "id": "myth_nature_m6",
+   "name": "All the Seasons",
+   "kind": "rain",
+   "power": 46,
+   "cost": 36,
+   "cool": 14,
+   "range": 26,
+   "text": "Petals, hail, leaves and sparks, in this order, and then once more.",
+   "stage": 3
+  }
+ ],
+ "finisher": {
+  "id": "myth_nature_f",
+  "name": "The Balance",
+  "kind": "burst",
+  "power": 105,
+  "cost": 70,
+  "cool": 42,
+  "range": 24,
+  "text": "All twelve powers at once, each of them exactly as strong as the others.",
+  "stage": 4
+ },
+ "stages": [
+  {
+   "name": "Twelvane",
+   "look": "Dusk-blue feathers, tall pale horns, an open burning ring in the breast, and twelve great feathers, one of each class."
+  },
+  {
+   "name": "Twelvarion",
+   "look": "The promise is awake. The twelve feathers stand open like a crown, each at its brightest, and none of them is brighter than another."
+  }
+ ],
+ "risen": {
+  "name": "Twelvarion",
+  "size": 16.8,
+  "move": {
+   "id": "myth_nature_m7",
+   "name": "The Promise Kept",
+   "kind": "volley",
+   "power": 53,
+   "cost": 40,
+   "cool": 17,
+   "range": 32,
+   "text": "Twelve feathers rise for you, and for one breath none of them is weaker than another.",
+   "stage": 3,
+   "risen": true
+  },
+  "relics": [
+   {
+    "id": "myth_nature_r1",
+    "name": "Twelve Crumbs of One Loaf",
+    "region": "any",
+    "hint": "Everybody at one table,"
+   },
+   {
+    "id": "myth_nature_r2",
+    "name": "The Year in a Walnut",
+    "region": "Bloomvale",
+    "hint": "Where it slept, all four seasons,"
+   },
+   {
+    "id": "myth_nature_r3",
+    "name": "A Weight of Nothing",
+    "region": "The Halo",
+    "hint": "The scales were level before you put something on,"
+   }
+  ],
+  "line": "Twelve powers bow to each other. Then all of them bow to you."
+ },
+ "told": [
+  {
+   "by": "A farmer, Goldgrass Plains",
+   "text": "Thirteen feathers. I counted them while it slept in my barley."
+  },
+  {
+   "by": "The farmer across the road",
+   "text": "Twelve. And it was my barley."
+  },
+  {
+   "by": "A traveller, Bloomvale",
+   "text": "I asked why it walks when it can fly. It looked at my shoes for a long time."
+  },
+  {
+   "by": "A weather book, year unknown",
+   "text": "Four seasons in one night. Nobody was cold."
+  }
+ ],
+ "blank": "Number of feathers"
+}

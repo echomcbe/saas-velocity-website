@@ -259,12 +259,12 @@
   ],
   "time": "day",
   "temper": "fierce",
-  "story": "Farmers on Goldgrass will tell you that Brandavar starts fires, and that is true. What they leave out is the great fire, the one that would have taken every village on the plain if a hawk had not flown low in front of it with a burning stick. The strip it burned was bare by the time the big flames came, and they had nothing left to eat. Brandavar has carried a branch ever since so that one is always ready. It would like to hear somebody say thank you, just once.",
-  "personality": "Its head never stops moving, tilting left and right as it measures the wind. It will drop its branch at your feet, step back and stare at you until you understand that this is a present.",
-  "motion": "It hovers on tilted wings with its tail steering, then walks on the ground with a stiff, busy hop. Idle, it turns the burning hoop round in one foot and blows on it; to attack it folds both wings, falls through its own smoke and pulls out at the last moment.",
+  "story": "Farmers on Goldgrass will tell you that Brandavar starts fires, and that is true. What they leave out is the great fire, the one that would have taken every village on the plain if a hawk had not pulled a feather from its own wing, lit it and flown low in front of the flames. The strip it burned was bare by the time the big flames came, and they had nothing left to eat. Brandavar has carried one burning feather ever since so that it is always ready. It would like to hear somebody say thank you, just once.",
+  "personality": "Its head never stops moving, tilting left and right as it measures the wind. It will drop its burning feather at your feet, step back and stare at you until you understand that this is a present.",
+  "motion": "It hovers on tilted wings with its tail steering, then walks on the ground with a stiff, busy hop. Idle, it draws one smouldering feather through its beak and blows on the tip; to attack it folds both wings, falls through its own smoke and pulls out at the last moment.",
   "ring": {
-   "look": "A dark twig bent into a hoop, its two ends joined by a flame, with a single soot-black feather tied beneath.",
-   "motif": "a branch burning in a closed hoop"
+   "look": "A long soot-black feather bent into a hoop, its quill and its tip joined by a flame, with a small ember hanging beneath.",
+   "motif": "a feather burning in a closed hoop"
   },
   "colors": [
    "#1f1a19",
@@ -294,13 +294,13 @@
    },
    {
     "id": "fire_03_m2",
-    "name": "Dropped Twig",
+    "name": "Dropped Feather",
     "kind": "trap",
     "power": 18,
     "cost": 12,
     "cool": 4,
     "range": 16,
-    "text": "It lets a lit twig fall, and the grass around it catches the moment something steps close.",
+    "text": "It lets a lit feather fall, and the grass around it catches the moment something steps close.",
     "stage": 1
    },
    {
@@ -322,7 +322,7 @@
     "cost": 20,
     "cool": 7,
     "range": 18,
-    "text": "Flying low, it drags the branch along the ground and a line of fire runs forward from it.",
+    "text": "Flying low, it drags one burning feather along the ground and a line of fire runs forward from it.",
     "stage": 2
    },
    {
@@ -356,21 +356,21 @@
    "cost": 60,
    "cool": 28,
    "range": 18,
-   "text": "It flies one full circle with the branch held low, and the closed ring of fire rushes inward.",
+   "text": "It flies one full circle with its burning feather held low, and the closed ring of fire rushes inward.",
    "stage": 4
   },
   "stages": [
    {
     "name": "Brandil",
-    "look": "A sooty puffball of a chick with a yellow beak, proudly dragging a twig that is far too long for it."
+    "look": "A sooty puffball of a chick with a yellow beak, proudly dragging one burning feather that is far too long for it."
    },
    {
     "name": "Brandarel",
-    "look": "All wings and no brakes, with patchy flight feathers, a first ember mask round the eyes and a stick that smokes but will not stay lit."
+    "look": "All wings and no brakes, with patchy flight feathers, a first ember mask round the eyes and one long feather that smokes but will not stay lit."
    },
    {
     "name": "Brandavar",
-    "look": "A wide-winged soot-black hawk with smouldering feather tips, a glowing goggle mask, and a burning branch bent into a closed hoop in its talons."
+    "look": "A wide-winged soot-black hawk with smouldering feather tips, a glowing ring of embers round each eye, and one burning feather always ready to fall."
    }
   ]
  },

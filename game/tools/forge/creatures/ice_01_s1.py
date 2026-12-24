@@ -46,7 +46,7 @@ AT, LK = (.110, -.004, .226), unit(V(.40, .05, .90)); a_ = np.array(AT)
 b.cut('head', h(*(a_ + LK * .030)), V(.110, .092, .044) * H, .040 * H, rot(0, 24, 4)); b.ell('head', h(*(a_ - LK * .058)), V(.098, .096, .066) * H, .012 * H, rot(0, 24, 0))
 EYES['leopard'] = [(-1.02, -.20), (-.66, .40), (-.08, .74), (.52, .74), (1.02, .36), (1.00, -.22), (.56, -.66), (-.10, -.82), (-.70, -.66)]
 K.look('leopard', at=AT, look=tuple(LK), size=.092, top='#2f45d8', low='#8ff6ff', tilt=3, lid=0, slit=.46, tall=.46, iris=(.00, .00, .92), glow=.42)
-exec(use('def lid', 'K.nline', ("lid(.34, .012, -.002, 0, 8, .030)", "lid(.23, .0066, -.002, 0, 8, .024)"), ('V(.0062, .0030, .110) * H, .006 * H', 'V(.0002, .0002, .0002) * H, .0001 * H'), ("ER = rot(-10, 26, -34); b.ell('head', h(.182, .192, -.020), V(.092, .112, .042) * H, .035, ER); b.cut('head', h(.194, .202, .026), V(.060, .080, .026) * H, .012, ER)", "ER = rot(-8, 24, -36); b.ell('head', h(.182, .192, -.020), V(.100, .118, .044) * H, .035, ER); b.cut('head', h(.194, .202, .026), V(.066, .084, .026) * H, .012, ER)")))
+exec(use('def lid', 'K.nline', ('(1 - .35 * abs(i - 4) / 4), r * H * (1 - .35 * abs(i - 3) / 4)', '(1 - .88 * abs(i - 4) / 4), r * H * (1 - .88 * abs(i - 3) / 4)'), ("lid(.34, .012, -.002, 0, 8, .030)", "lid(.23, .0066, -.002, 0, 8, .024)"), ('V(.0062, .0030, .110) * H, .006 * H', 'V(.0002, .0002, .0002) * H, .0001 * H'), ("ER = rot(-10, 26, -34); b.ell('head', h(.182, .192, -.020), V(.092, .112, .042) * H, .035, ER); b.cut('head', h(.194, .202, .026), V(.060, .080, .026) * H, .012, ER)", "ER = rot(-8, 24, -36); b.ell('head', h(.182, .192, -.020), V(.100, .118, .044) * H, .035, ER); b.cut('head', h(.194, .202, .026), V(.066, .084, .026) * H, .012, ER)")))
 K.nline = catmull([V(0, .40, .16), NK[0], NK[1], HC], 60); K.bline = catmull([NK[0] + V(0, 0, -.02), V(0, .43, .12), V(0, .41, .0), V(0, .41, -.14), V(0, .43, -.27), TAIL[0]], 60)
 K.freeze()
 from eyes import alive
@@ -67,7 +67,7 @@ for r_, t in enumerate(np.linspace(.08, .76, 9)):                               
 for J, J2, bn in ((FR[1], FR[2], 'fbR'), (FR[2], FR[3], 'fcR'), (BK[2], BK[3], 'bcR')):
     for r_, t in enumerate((.0, .32, .64)): ring(lerp(J, J2, t), 20, .5 * r_, lambda q: q * .30 + V(0, -1, .05), .055, .0085, bn, 'white')
 for r_, z in enumerate(np.linspace(.14, -.32, 11)):                                                                     # belly and flanks: a hem of down
-    for i in range(11): a = lerp(1.95, np.pi, (i + .5 * (r_ % 2)) / 10.5); p, n = K.hit(V(0, .385, z), V(np.sin(a), np.cos(a), 0), .6); (np.linalg.norm(p - V(0, .385, z)) < .215) and fuzz(p, V(.30 * np.sin(a), -.55, -.80), n, .075, .0105, 'spine' if z > -.16 else 'hips', 'white', .10, .10, rj(.8))
+    for i in range(11): a = lerp(1.95, np.pi, (i + .5 * (r_ % 2)) / 10.5); p, n = K.hit(V(0, .385, z), V(np.sin(a), np.cos(a), 0), .6); (np.linalg.norm(p - V(0, .385, z)) < .215 and (z > -.10 or a > 2.5)) and fuzz(p, V(.30 * np.sin(a), -.55, -.80), n, .075, .0105, 'spine' if z > -.16 else 'hips', 'white', .10, .10, rj(.8))
 for i, (x_, z_) in enumerate(((0, .10), (.026, .075), (.0, .055), (.030, .125))): p, n = K.hit(h(x_, .10, z_), V(0, 1, 0), .5); fuzz(p, V(x_ * 8, .75, -.65), n, .085 * H, .012 * H, 'head', 'coat', .20, .10, rj(.9))          # one tuft that will not lie down
 TN = unit3(np.gradient(TL, axis=0))
 for r_ in range(38):                                                                                                    # the tail: longer than the rest of him, and thicker than his legs
@@ -103,7 +103,7 @@ exec(use('def step', 'K.pose ='))
 K.pose = dict(chest=[-.03, .05, 0], neck=[-.10, .16, .04], head=[-.12, .22, .16], tail0=[0, .06, 0], tail2=[0, .10, 0], tail3=[0, .08, .06], tail5=[0, 0, .10], tail6=[0, 0, .14], tail7=[0, 0, .16])
 step(FR, 'fR', .10, .13); step(FR, 'fL', .01, .0); step(BK, 'bR', -.05, .0); step(BK, 'bL', .06, .0); K.pose['fcR'] = [K.pose['fcR'][0] + .55, 0, 0]
 dense_unwrap([(1.9, lambda c: (c[:, 2] > HC[2] - .10) & (np.linalg.norm(c - HC, axis=1) < .42) & (field(K.base, np.c_[np.abs(c[:, 0]), c[:, 1:]]) < .003))])
-def tip(A, N, q, P, fall=False): return (smooth(.80, .99, tailat(P)) * (.9 if fall else .75),)
+def tip(A, N, q, P, fall=False): return (smooth(.90, 1., tailat(P)) * (.9 if fall else .60),)
 from wonder import wonder
 wonder(K, ends=[tip], into='snow', shed=[lambda *q: tip(*q, fall=True)], trace='frost', power=tuple(h(0, .26, .04)), reach=.22)
 K.save(tris=26000, head_tex=1.)

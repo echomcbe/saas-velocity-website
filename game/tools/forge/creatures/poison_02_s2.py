@@ -28,7 +28,7 @@ lidrow(_S[:_i], .20, .019, .003); lidrow(_S[:_i], .36, .022, -.004, k=.016); lid
 # ------------------------------------------------------------------ eight legs: four pairs, one gesture, opened like a fan
 LEGS = [[(.155, .385, .28), (.350, .600, .390), (.545, .735, .500), (.690, .270, .650), (.720, .004, .690)], [(.175, .390, .16), (.395, .625, .205), (.620, .775, .262), (.790, .280, .335), (.820, .004, .350)],
         [(.175, .390, .04), (.395, .625, -.045), (.625, .775, -.130), (.800, .280, -.255), (.832, .004, -.285)], [(.160, .385, -.08), (.370, .610, -.250), (.565, .750, -.460), (.715, .275, -.700), (.745, .004, -.765)]]
-LR = [(.032, .040, .027), (.024, .034, .020), (.019, .026, .0130), (.0130, .0150, .0060)]  # thin start, swelling, narrow joint: hard blades, the last one a dagger
+LR = [(.058, .060, .034), (.033, .042, .023), (.021, .028, .0140), (.0135, .0155, .0060)]  # thin start, swelling, narrow joint: hard blades, the last one a dagger
 for i, l in enumerate(LEGS):
     P = [V(*q) for q in l]; par = 'chest'
     for j in range(4):
@@ -203,7 +203,8 @@ def _skin(P, N):
     lf = np.minimum.reduce([q_.query(A, workers=-1)[0] for q_ in LIDT]) / H; lm = smooth(.042, .020, lf) * hd * (1 - ch); lg = noise3(P * V(60, 24, 60), 1., 3) - .5; c = mix(c, mix(hexc('#3c2a6a'), hexc('#7258ac'), smooth(-.2, .9, N[:, 1] + .7 * lg)), .80 * lm); c = c * (1 + .45 * lg * lm)[:, None]; hm += .0020 * lg * lm; wear = np.maximum(wear, .45 * lm * smooth(.010, .004, lf))
     c, hm, ro = shell(P, N, c, hm, ro, np.maximum(leg, hd), occ, wear); aw, s_ = armway(P); on = leg * arm; c2, e2, h2 = vein(P, c, em, hm, aw, .75 + .30 * s_); return mix(c, c2, on), lerp(hm, h2, on), ro, mix(em, e2, on)
 _hard0 = K._hard; LOC = {0: 'crP', 1: 'crF', 2: 'cuP', 3: 'cuF'}
-def _plate(t, x, P, N, car):
+def _plate(t, x, P, N, car): und = (x > 1.5) * 1.; c, h_, r_, e = _plate0(t, x, P, N, car); c, e = lilac(c, e, P, np.where(x > 1.5, x - 2, x), t, und, float(car)); return c, h_, r_, e
+def _plate0(t, x, P, N, car):
     n = len(t); und = x > 1.5; x = np.where(und, x - 2, x); big = noise3(P, 4., 3) - .5; c = mix(hexc('#110d1c'), hexc('#2b1d46'), smooth(.45, 1., x + .35 * big)); hm = np.zeros(n); ro = np.full(n, .86); em = np.zeros((n, 3)); z = P[:, 2]; ax = np.abs(P[:, 0]); n0 = noise3(P, 7., 2) - .5
     gl = np.sin(t * (88 if car else 44) + 5 * n0) * (.5 + 1.1 * noise3(P + 3, 9., 2)); c = c * (1 + .17 * gl)[:, None]; hm += .0011 * gl  # rings of growth, as the plate grew
     if not car:
@@ -215,7 +216,11 @@ def _plate(t, x, P, N, car):
     c, hm, ro = shell(P, N, c, hm, ro, np.ones(n), hol, wear); mw = np.minimum.reduce([q[0] for q in W_]); c2, e2, hm = vein(P, c, em, hm, np.where(mw < .9, 9., dv), bv); c, em = c2, e2
     for i, (m, y_) in enumerate(W_): c, hm, ro, em = window(P, c, hm, ro, em, m, y_, br, 3. * i)
     c = np.where(und[:, None], mix(hexc('#2a1a44'), hexc('#0d0916'), smooth(.14, .50, x)), c); return c, hm, ro, em * (~und)[:, None]
-def _tile(t, x, P, N):  # the plates of the brow
+def lilac(c, e, P, x, t, und, front):  # x: from the middle (0) to the side (1), t: from the front to the rear edge
+    g = noise3(P + 33., 26., 3); k = np.maximum.reduce([smooth(.86, .965, np.abs(x)), smooth(.90, .965, t), .9 * smooth(.075, .018, t) * front]) * smooth(.22, .50, g + .16) * (1 - und); e = e * (1 - .8 * k)[:, None]
+    lo = np.maximum(und * smooth(.05, .20, t), smooth(.984, .996, np.abs(x)) * smooth(.10, .20, t)) * (.6 + .8 * g); return mix(mix(c, hexc('#b7a0ea'), .62 * k), hexc('#4f8a24'), .55 * np.clip(lo, 0, 1)), e + hexc('#8ef01f') * (.20 * lo)[:, None]
+def _tile(t, x, P, N): und = (x > 1.5) * 1.; c, h_, r_, e = _tile0(t, x, P, N); c, e = lilac(c, e, P, np.where(x > 1.5, x - 2, x), t, und, 1.); return c, h_, r_, e
+def _tile0(t, x, P, N):  # the plates of the brow
     n = len(t); x = np.where(x > 1.5, x - 2, x); n0 = noise3(P, 9., 2) - .5; c = mix(hexc('#0f0b19'), hexc('#241739'), smooth(.8, .0, t + .3 * n0)); gl = np.sin(t * 64 + 6 * n0) * (.5 + noise3(P + 3, 9., 2)); cr = np.sin(x * 15 + 17 * P[:, 2] + 9 * n0) * smooth(.46, .66, noise3(P + 21, 15., 2)) * smooth(.60, .78, t + .22 * n0) * smooth(.95, .86, t); return (*shell(P, N, c * (1 + .26 * gl + .16 * cr)[:, None], .0016 * gl + .0012 * cr, np.full(n, .86), np.ones(n), .55 * smooth(.35, .75, x) * smooth(.9, .5, t), np.maximum.reduce([smooth(.92, .97, t), smooth(.935, .97, x), .95 * smooth(.050, .025, t)])), np.zeros((n, 3)))
 def _lame(t, x, P, N):  # the rings of armour on arms and legs
     n = len(t); arm = x > .5; n0 = noise3(P, 9., 2) - .5; up_ = smooth(-.4, .7, N[:, 1] + .4 * n0); ft = np.where(arm, 0, smooth(.45, .80, np.abs(P[:, 0]))); c = mix(mix(hexc('#2c1d48'), hexc('#130e20'), up_), mix(hexc('#4a3768'), hexc('#2a1c42'), up_), ft); c = mix(c, hexc('#6f5a9c'), .46 * smooth(.50, .95, t) * ~arm); gl = np.sin(t * 30 + 5 * n0); hm = .0011 * gl; c, hm, ro = shell(P, N, c * (1 + .17 * gl)[:, None], hm, np.full(n, .86), np.ones(n), smooth(.42, .05, t), smooth(.80, .90, t)); aw, s_ = armway(P); c2, em, h2 = vein(P, c, np.zeros((n, 3)), hm, aw, (.75 + .30 * s_) * (.45 + .55 * smooth(.1, .4, t))); return mix(c, c2, arm), np.where(arm, h2, hm), ro, em * arm[:, None]

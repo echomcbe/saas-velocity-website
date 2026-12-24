@@ -3,7 +3,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from electric_09_kit import *
 GLOW = '#6fa8ff'
 H = .80; Y = 1.0; K, F = bones('electric_09_s2', ('#4f8cff', '#e6f2ff'), Y, (.15, .15, .42), 2, [(0, Y + .05, .38), (0, Y + .07, .46)], (0, Y + .078, .560), H); K.lift = .55; b, h = K.b, K.h
-b.ell('chest', (0, Y - .020, .180), (.176, .172, .235), .07); b.ell('chest', (.105, Y + .055, .185), (.080, .058, .130), .06); b.ell('spine', (0, Y + .010, -.02), (.130, .122, .25), .08); b.cap('hips', (0, Y + .020, -.16), (0, Y + .034, -.47), .084, .024, .08); b.ell('neck', (0, Y + .030, .38), (.122, .112, .22), .09); b.ell('head', K.hc, (.104, .080, .136), .06); b.cap('head', h(0, -.012, .06), h(0, -.030, .205), .076, .030, .05); K.freeze()
+b.ell('chest', (0, Y - .020, .180), (.176, .172, .235), .07); b.ell('chest', (.105, Y + .055, .185), (.080, .058, .130), .06); b.ell('spine', (0, Y + .010, -.02), (.130, .122, .25), .08); b.cap('hips', (0, Y + .020, -.16), (0, Y + .034, -.47), .084, .024, .08); b.ell('neck', (0, Y + .022, .36), (.140, .130, .24), .12); b.ell('head', K.hc, (.104, .080, .136), .06); b.cap('head', h(0, -.012, .06), h(0, -.030, .205), .076, .030, .05); K.freeze()
 F.fn('horn_', lambda p, t, x, P, N: (ramp(['#3a4060', '#232844', '#15182c'], t), 0 * t, 0 * t + .32, np.zeros((len(t), 3)))); bill(K, F, [(-.026, .196), (-.025, .236), (-.031, .272), (-.045, .292)], .0205, 'horn_', low=[(-.036, .196), (-.038, .232), (-.043, .266)], flat=.62)
 ER = .037; EC, EG = kind_eye(K, F, h(0, .016, .080), (.80, .10, .60), ER, ('#1b2f8c', '#3f8cff', '#bfe6ff'), sink=.74, tilt=5, pupil=.46, look=(.70, .10, .70), iris_=.98, hi=47, lo=44, glow=.45)
 F.fn('prim', feather(('#1d2a84', '#2a44b0', '#4a7cf0', '#a9d0ff'), '#7fb0ff', '#9cc4ff', .25, .7)); F.fn('sec', feather(('#1d2a84', '#2a44b0', '#3c62dc'), '#7fa8ff', '#86aef8')); F.fn('cov', feather(('#1f2c8a', '#2c44b4', '#4163d6'), '#6f92ee')); TP = [F.glass(f'tips{j}', bolt_tip(30 + j, asp=.32), 512, .6) for j in range(3)]
@@ -28,7 +28,7 @@ F.fn('coat_', living(plume, .08, .18, lambda P, t, a: (lambda z: hexc('#2f74ff')
 def flow(p):
     if p[0] > .16: return V(.12, 0, -1)
     d = unit(p - BP); k = smooth(.30, .16, np.linalg.norm(p - K.hc)); return unit(d * k + V(0, -.05, -1))
-Ps, Ns = scatter_skin(K, 40000, (0, .75, -.30), (.80, 1.40, .80), lambda P: np.interp(P[:, 2], [-.2, .2, .45, .62], [.022, .017, .0140, .0120]), lambda P, N: (np.linalg.norm(P - EC, axis=1) > ER * 1.12) & ~((np.abs(P[:, 0]) < .036) & (P[:, 2] > BP[2] - .012)), 4); print('feathers', lay(K, F, Ps, Ns, flow, lambda p: np.interp(p[2], [-.2, .2, .45, .62], [.052, .042, .034, .027]), 'coat_', lambda p: ('wcR' if p[0] > .54 else 'wbR' if p[0] > .31 else 'waR') if p[0] > .16 else 'head' if p[2] > .47 else 'neck' if p[2] > .36 else 'chest' if p[2] > .03 else 'spine', 2, eye=(EC, ER), lift=.030, sit=.030, camber=.030))
+Ps, Ns = scatter_skin(K, 40000, (0, .75, -.30), (.80, 1.40, .80), lambda P: np.interp(P[:, 2], [-.2, .2, .45, .62], [.020, .0155, .0130, .0115]), lambda P, N: (np.linalg.norm(P - EC, axis=1) > ER * 1.12) & ~((np.abs(P[:, 0]) < .036) & (P[:, 2] > BP[2] - .012)), 4); print('feathers', lay(K, F, Ps, Ns, flow, lambda p: np.interp(p[2], [-.2, .2, .45, .62], [.052, .042, .034, .027]), 'coat_', lambda p: ('wcR' if p[0] > .54 else 'wbR' if p[0] > .31 else 'waR') if p[0] > .16 else 'head' if p[2] > .47 else 'neck' if p[2] > .36 else 'chest' if p[2] > .03 else 'spine', 2, eye=(EC, ER), lift=.012, sit=.020, camber=.022))
 g = np.random.default_rng(92)
 for bn, a_, e_, r0, r1, m_ in (('waR', (.09, Y + .070, .24), (.31, Y + .165, .12), .060, .040, 9), ('wbR', (.31, Y + .165, .12), (.54, Y + .245, .29), .040, .030, 9), ('wcR', (.54, Y + .245, .29), (.76, Y + .315, .27), .030, .012, 8)):      # small coverts wrap the arm from its front edge back
     for row, (th, l_) in enumerate(((-8, .075), (28, .080), (62, .085))):
@@ -38,7 +38,7 @@ AR = catmull([V(.11, Y + .045, .22), V(.31, Y + .135, .10), V(.54, Y + .220, .27
 for bn, a, e in (('waR', 0, 5), ('wbR', 4, 9), ('wcR', 8, 13)): G = AR[a:e][None] + V(.10, -.02, -1.) * (vv * .40)[:, None, None] - V(-.34, .92, 0) * (.030 + .05 * np.sin(np.pi * vv))[:, None, None]; F.pane('cloud', G, np.stack(np.meshgrid(vv, np.linspace(a / 12, (e - 1) / 12, e - a), indexing='ij')[::-1], -1), bn, True)
 drops(K, F, ((.34, Y - .30, .30, 1.), (-.46, Y + .30, .16, .8), (.55, Y - .30, -.05, .9), (-.28, Y - .34, .10, 1.), (.10, Y + .36, -.30, .7)), .015, 'chest')
 K.coat('#3553cc', '#3049bc', '#eaf0ff', 'feather', .030, .3, marks=[lambda A, N, q, P: (np.ones(len(P)), plume(P) * .9, 0.), lambda A, N, q, P: (lambda z: (np.maximum(z[0], z[1]), hexc('#a9d4ff'), .9))(branch(P)), lambda A, N, q, P: (smooth(.115, .16, A[:, 0]), hexc('#2940ac'), 0.)], bellyw=.10, tone=.12, gap=.30, mouthc='#3a1a20')
-K.pose = {'hips': [-.06, .12, -.72], 'chest': [-.04, .04, .14], 'neck': [.0, .03, .04], 'head': [.04, .18, .30], 'tail0': [-.05, -.06, 0]}
+K.pose = {'hips': [-.06, .12, -.72], 'chest': [-.04, .04, .14], 'neck': [.0, .0, .0], 'head': [.04, .19, .32], 'tail0': [-.05, -.06, 0]}
 wonder(K, trace='sparks', power=(0, Y, .3), reach=.3)
 from solid import solid; solid(K)
 F.save(res=.0065, tris=30000)

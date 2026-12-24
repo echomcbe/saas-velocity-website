@@ -37,7 +37,7 @@ def cl(ph, y, o=0.): s = np.clip((.96 - y) / .76, 0, 1.25); rx, rz = np.interp(s
 CUT = [152, 126, 96, 66]; BN = ['wa', 'wb', 'wc', 'wd']; pr = 'chest'      # four bones round the body: opened, they unroll the cloak like a curtain
 for q, a in zip(BN, CUT): K.pair(q, pr, cl(a, .925)); pr = q
 bone_of = lambda ph: BN[int(np.sum(ph < np.array(CUT[1:])))] + 'R'
-CE = [152, 116, 82, 50]; WT = lambda ph: {q + 'R': np.interp(-ph, -np.array(CE, float), np.eye(4)[i]) for i, q in enumerate(BN)}
+CE = [152, 128.5, 123.5, 98.5, 93.5, 68.5, 63.5]; WT = lambda ph: {q + 'R': np.interp(-ph, -np.array(CE, float), np.eye(4)[i][[0, 0, 1, 1, 2, 2, 3]]) for i, q in enumerate(BN)}      # the lining turns with the very feathers it lies on, so it can never slip behind them
 for j in range(3): F.glass(f'tip{j}', bolt_tip(20 + j), 512, .6)
 ROWS = ((.560, .46, .062, 13, 10), (.685, .29, .058, 13, 8), (.785, .21, .050, 14, 7), (.862, .155, .042, 14, 6), (.922, .110, .035, 14, 6))      # long at the hem, short on the shoulder
 for r, (y, l, w, nr, m) in enumerate(ROWS):
@@ -55,8 +55,9 @@ def clouds(u, v):
     core, d, w = LT(np.c_[x, y]); gl = np.exp(-d / .055); c = ramp(['#121048', '#1f1c74', '#3435a4', '#5c68d8'], np.clip(.10 + puff * .46 + (lit - .5) * .55 * puff + .16 * v, 0, 1)); c = mix(c, ramp(['#4a68e8', '#9cc4ff', '#f2f8ff'], np.clip(puff * .55 + lit * .45, 0, 1)), np.clip(gl * (.30 + .85 * puff), 0, 1)); st_ = smooth(.80, .86, noise3(np.stack([x * 95, y * 95, 0 * x], 1), 1., 1)) * smooth(.30, .10, puff) * smooth(.5, .1, v); c = mix(c, hexc('#ffffff'), st_); hem = smooth(.72, .95, v) + smooth(.06, .0, u); c = mix(c, hexc('#7fb0ff'), np.clip(hem, 0, 1) * .5)
     return c, c * (.50 + .95 * gl * puff)[:, None], smooth(.93, .70, v + .34 * (noise3(np.stack([x * 13, y * 9, 0 * x + 1], 1), 1., 4) - .42)) * smooth(0, .004, u) * smooth(1., .97, v)
 def bolts(u, v): core, d, w = LT(np.c_[u * SW, v * SH]); near = np.exp(-(d / (w * 2.4 + .0025)) ** 1.3); far = np.exp(-d / .022) * .30; c = mix(ramp(['#5f9cff', '#a9d0ff', '#ffffff'], np.clip(near, 0, 1)), hexc('#ffffff'), core); return c, c * np.max([core, near * .8, far], 0)[:, None], np.max([core, near * .8, far], 0) * smooth(1., .93, v) * smooth(0, .02, u)
-F.glass('storm', clouds, 1024, .8, cull=.0); F.glass('bolts', bolts, 1024, .8, cull=.004); PH, YS = np.linspace(38, 174, 25), np.linspace(.930, .062, 19)
-F.pane('storm', np.array([[cl(a, y, -.033) for a in PH] for y in YS]), None, WT(np.tile(PH, 19)), True); F.pane('bolts', np.array([[cl(a, y, -.050) for a in PH] for y in YS]), None, WT(np.tile(PH, 19)), True)
+F.glass('storm', clouds, 1024, .8, cull=.0); F.glass('bolts', bolts, 1024, .8, cull=.004); PH, YS = np.unique(np.r_[np.linspace(38, 174, 21), 63.5, 68.5, 93.5, 98.5, 123.5, 128.5]), np.linspace(.880, .062, 19); OF = lambda y: lerp(.050, .012, smooth(.70, .88, y))
+UV_ = np.stack(np.meshgrid((PH - 38) / 136, np.linspace(0, 1, 19)), -1)
+F.pane('storm', np.array([[cl(a, y, -OF(y) * .72) for a in PH] for y in YS]), UV_, WT(np.tile(PH, 19)), True); F.pane('bolts', np.array([[cl(a, y, -OF(y) * 1.05) for a in PH] for y in YS]), UV_, WT(np.tile(PH, 19)), True)
 # ------------------------------------------------------------ the forked tail of the story: two long swept tails that end in lightning
 F.fn('tailf', feather(('#241f68', '#2f3498', '#4668dc', '#9cc8ff'), '#8fb8ff', '#7f9cf0', .3, .78)); K.pair('tfa', 'tail0', (.028, .435, -.200))
 for x, l, w, sd in ((.10, .24, .046, 0.), (.22, .34, .050, .02), (.33, .46, .052, .08), (.43, .60, .052, .16)): p = V(.012 + x * .07, .440 - x * .02, -.185); d = unit(V(x * 1.25, -.50, -.82)); K.leaf(p, d, (.90, .42, -.10), l, w, 'tailf', 'tfaR', 'feather', .10, -sd, .12, thick=.003, m=11, grow=False); tip(K, F, f'tip{int(x * 10) % 3}', p, d, (.90, .42, -.10), l, w, 'tfaR', .56, 1.42, .10, -sd)

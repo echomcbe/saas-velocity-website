@@ -106,6 +106,7 @@ c('head', (.032, .010, .395), (.0175, -.012, .505), .013, .0125, .018)          
 EO, ED = V(.122, .004, .200), unit(V(.64, .02, .77)); EU = unit(np.cross(V(0, 1, 0), ED)); EV = np.cross(ED, EU)
 b.ell('head', h(*(EO - ED * .044)), V(.126, .080, .054) * H, .020 * H, np.stack([EU, EV, ED], 1))                                              # the eyeball under its skin, wide and set deep
 BROW = [(.030, .052, .350), (.070, .056, .288), (.130, .068, .218), (.180, .084, .122), (.160, .088, .036), (.088, .078, -.080)]; BR_ = [.009, .0150, .0165, .0120, .0075, .004]
+e('head', (.118, .070, .062), (.066, .040, .096), .05)   # closes the pit between the brow and the skull
 CHEEK = [(.050, -.046, .360), (.098, -.059, .270), (.146, -.068, .180), (.178, -.052, .050), (.186, -.020, -.090)]; CK_ = [.004, .017, .023, .016, .003]
 for P_c, R_c, n_, bl_ in ((BROW, BR_, (-.25, 1, .35), (.030, .022, .022, .030, .036, .036)), (CHEEK, CK_, (.8, .4, .1), (.040, .034, .028, .024, .022))):   # the brow: it starts low on the keel, roofs the eye and runs out behind like a wing. The cheekbone, one clean stroke. Both are one drawn line without knuckles
     q9 = np.linspace(0, len(P_c) - 1, 17); C9 = catmull([V(*q) for q in P_c], 17); R9 = PchipInterpolator(range(len(R_c)), R_c)(q9); B9 = np.interp(q9, range(len(bl_)), bl_)
@@ -182,10 +183,10 @@ for i, t in enumerate((.10, .32, .54, .76, .97)):  # and down the back of the up
     for x in ((-.55, .1, .75) if i % 2 == 0 else (-.25, .45)): lay(o, (x, 0, -1), (.06 * x, -1, -.20), .40 - .03 * i, .064, 'mane2' if i < 2 else 'mane', 'faR', .16, bend=-.05, m=6, shape='lockf')
 for i in range(6):  # the upper arm from the front and outside
     t = lerp(.08, .93, i / 5); o = lerp(LG[0], LG[1], t)
-    for a in ((-30, 12, 54, 96) if i % 2 == 0 else (-9, 33, 75, 117)): lay(o, (np.sin(np.radians(a)), 0, np.cos(np.radians(a))), (.05 * np.sin(np.radians(a)), -1, .02), lerp(.25, .18, i / 5), lerp(.052, .038, i / 5), 'legf', 'faR', .13, bend=-.06, m=5, shape='lockf')
+    for a in ((-30, 12, 54, 96) if i % 2 == 0 else (-9, 33, 75, 117)): lay(o, (np.sin(np.radians(a)), 0, np.cos(np.radians(a))), (.05 * np.sin(np.radians(a)), -1, .02), lerp(.31, .23, i / 5), lerp(.068, .052, i / 5), 'legf', 'faR', .13, bend=-.06, m=5, shape='lockf')
 for i in range(7):  # the forearm, down to the wrist
     t = lerp(.03, .92, i / 6); o = lerp(LG[1], LG[2], t)
-    for a in ((-26, 14, 54, 94) if i % 2 == 0 else (-6, 34, 74)): lay(o, (np.sin(np.radians(a)), 0, np.cos(np.radians(a))), (.04 * np.sin(np.radians(a)), -1, .40), lerp(.170, .095, i / 6), lerp(.036, .021, i / 6), 'legf', 'fbR', .12, bend=-.06, m=5, shape='lockf')
+    for a in ((-26, 14, 54, 94) if i % 2 == 0 else (-6, 34, 74)): lay(o, (np.sin(np.radians(a)), 0, np.cos(np.radians(a))), (.04 * np.sin(np.radians(a)), -1, .40), lerp(.200, .115, i / 6), lerp(.046, .029, i / 6), 'legf', 'fbR', .12, bend=-.06, m=5, shape='lockf')
 for t, L_ in ((.02, .42), (.22, .36), (.42, .28), (.62, .20)):  # feathering behind the forearm
     o = lerp(LG[1], LG[2], t)
     for x, k in ((.18, 1.), (.75, .8)): lay(o, (x, 0, -1), (.10 + .2 * x, -.66, -.75), L_ * k, .046 * k ** .5, 'mane' if x < .5 else 'mane2', 'fbR', .22, bend=-.12, two=True, shape='lockf', m=6)

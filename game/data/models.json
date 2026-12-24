@@ -5778,11 +5778,11 @@
  "water_L2": {
   "file": "assets/creatures/water_L2.glb",
   "far": "assets/creatures/water_L2_far.glb",
-  "tris": 41995,
+  "tris": 33984,
   "head": [
    0,
-   8.75,
-   5.5
+   10.35,
+   5.7
   ],
   "H": 6.2,
   "lift": 0,

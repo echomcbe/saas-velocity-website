@@ -115,13 +115,13 @@ for z, q, fb_ in ((1, 'R', 'fall1'), (-1, 'L', 'fall2')): S.sheet('sea' + q, P *
 # the surf runs out over the ground in front of her
 nf, mf_ = 105, 16; xf = np.linspace(-1, 1, nf); E_ = catmull([V(0, 0, -1.40), V(.62, 0, -1.18), V(1.06, 0, -.66), V(1.26, 0, -.05), V(1.24, 0, .62), V(.98, 0, .98), V(.52, 0, 1.18), V(0, 0, 1.24), V(-.52, 0, 1.18), V(-.98, 0, .98), V(-1.24, 0, .62), V(-1.26, 0, -.05), V(-1.06, 0, -.66), V(-.62, 0, -1.18), V(0, 0, -1.40)], nf); cr = .035 + .20 * (.5 + .5 * np.sin(xf * 13 + 1.1)) ** 1.6 + .03 * np.sin(xf * 41); cr = .012 + (cr - .012) * smooth(-.10, .55, E_[:, 2]); PF = np.zeros((mf_, nf, 3))
 for j in range(nf): o = unit(E_[j] - V(0, 0, -.25)); e0 = E_[j] + o * .09 * np.sin(xf[j] * 9 + 2); a = V(0, .020, -.25) + o * .02; q = cr[j]; PF[:, j] = even(catmull([a, lerp(a, e0, .5) + up * (.020 + .006 * np.sin(xf[j] * 23)), lerp(a, e0, .86) + up * (.020 + .10 * q), e0 + up * (.02 + .30 * q), e0 + o * .22 * q + up * (.02 + .85 * q), e0 + o * .62 * q + up * (.02 + .95 * q), e0 + o * .95 * q + up * (.02 + .60 * q)], 120), mf_)
-NF = unit3(np.cross(np.gradient(PF, axis=1), np.gradient(PF, axis=0))); NF = NF * np.sign(NF[4, nf // 2, 1]); S.sheet('surf', PF, NF, np.linspace(0, 1, mf_)[:, None], xf[None], 'hips')
+B('swell', 'root', V(0, .02, -.25)); NF = unit3(np.cross(np.gradient(PF, axis=1), np.gradient(PF, axis=0))); NF = NF * np.sign(NF[4, nf // 2, 1]); S.sheet('surf', PF, NF, np.linspace(0, 1, mf_)[:, None], xf[None], 'swell')
 # torn foam leaves every crest and falls, spray above it
 g = np.random.default_rng(9); shred = lambda p, o, L, w, bn, mir: S.ribbon('foam', catmull([p - o * .10 * L, p + o * .22 * L + up * .05 * L, p + o * .42 * L - up * .02 * L, p + o * .56 * L - up * .16 * L], 6), unit(up + o * .4), np.array([1., 1.3, 1.5, 1.5, 1.3, 1.1]) * w, bn, cup=.35, k=3, mirror=mir)
 for j in range(1, n - 1, 2):
     q = siz[j]; o = unit(out[j] + V(-out[j][2], 0, out[j][0]) * g.uniform(-.45, .45)); bn = 'hips'; shred(P[-3, j], o, .26 * q * g.uniform(.6, 1.4), .036 * (.5 + q), bn, True)
     if j % 6 == 1: [S.card('mist', (P[-6, j] + o * .10 + up * .10) * V(z, 1, 1), .20 * q, bn, dirs=((o[0] * z, .3, o[2]),)) for z in (1, -1)]
-for j in [q for q in range(5, nf - 5, 4) if E_[q, 2] > .2]: o = unit(E_[j] - V(0, 0, -.25)); shred(PF[-3, j], o, .9 * cr[j] + .05, .03 + .12 * cr[j], 'hips', False)
+for j in [q for q in range(5, nf - 5, 4) if E_[q, 2] > .2]: o = unit(E_[j] - V(0, 0, -.25)); shred(PF[-3, j], o, .9 * cr[j] + .05, .03 + .12 * cr[j], 'swell', False)
 # whiskers: long, silver, they feel every ship
 for i in range(5): a = i / 4; p = h(.098, -.060 - .024 * (i % 2), .310 + .080 * a); d = unit(V(1., -.35 + .30 * (i % 2), .10 + .55 * a)); L = (.30 + .10 * np.sin(PI * a)) * .85; S.tube('whisk', catmull([p, p + d * L * .45 + V(0, .035, .03), p + d * L * .85 + V(0, -.02, -.02), p + d * L * 1.02 + V(0, -.12, -.10)], 12), np.linspace(1., .15, 12) * .0026, 'head', seg=4, mirror=True)
 # ================================================================ skin: ink above, cold silver below, leopard spots

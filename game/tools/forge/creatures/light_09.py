@@ -47,16 +47,19 @@ def mk(pts):
     P = catmull([V(*p) for p in pts], 80)
     for _ in range(12): P = P - grads(K.base, P) * field(K.base, P)[:, None] * .8
     return P
-VEIN = [mk(p) for p in (((.10, .375, .19), (.115, .50, .19), (.085, .62, .165), (.075, .74, .14)), ((.13, .35, .17), (.20, .45, .11), (.185, .60, .06), (.13, .74, .03)), ((.115, .50, .19), (.155, .56, .15), (.15, .66, .13), (.17, .70, .08)), ((.14, .33, .20), (.255, .36, .05), (.235, .48, -.08), (.15, .62, -.10)), ((.255, .36, .05), (.28, .30, -.10), (.21, .34, -.24), (.12, .48, -.24)), ((.13, .28, .26), (.27, .27, .18), (.34, .20, .08), (.30, .09, .02), (.28, .09, .24)), ((.02, .43, .21), (.03, .54, .195), (.022, .66, .165), (.02, .76, .14)))]
+VEIN = [mk(p) for p in (((.10, .375, .19), (.115, .50, .19), (.085, .62, .165), (.075, .74, .14)), ((.13, .35, .17), (.20, .45, .11), (.185, .60, .06), (.13, .74, .03)), ((.115, .50, .19), (.155, .56, .15), (.15, .66, .13), (.17, .70, .08)), ((.14, .33, .20), (.255, .36, .05), (.235, .48, -.08), (.15, .62, -.10)), ((.255, .36, .05), (.28, .30, -.10), (.21, .34, -.24), (.12, .48, -.24)), ((.02, .43, .21), (.03, .54, .195), (.022, .66, .165), (.02, .76, .14)))]
 VT = cKDTree(np.vstack(VEIN)); VK = np.tile(np.linspace(0, 1, 80), len(VEIN))
 GA = np.pi * (3 - np.sqrt(5)); SN = np.arange(1, 420); SR = .0148 * np.sqrt(SN); SEED = np.c_[SR * np.cos(SN * GA), SR * np.sin(SN * GA)]; ST = cKDTree(SEED); SC0 = V(0, -.022)
+def seg(P, a, c): d = c - a; t = np.clip((P - a) @ d / (d @ d), 0, 1); return np.linalg.norm(P - a - t[:, None] * d, axis=1)
 def coat(A, N, q, P):
     n = len(A); w = noise3(P, 5., 3) - .5; f1 = noise3(P * V(1, .5, 1), 22., 2) - .5
     y = A[:, 1]; bk = smooth(.12, -.12, A[:, 2] - .08 * smooth(.40, .28, y) + .22 * w); c = ramp(['#6e3628', '#a8562c', '#d07f32', '#e8a23e', '#f4bc55'], y / .60 + .25 * w); grn = ramp(['#4c5a26', '#5f7a2c', '#86a23a', '#b4bf55'], (y - .10) / .72 + .4 * w); c = mix(c, grn, bk * smooth(.07, .20, y) * .95)
-    sun = np.exp(-(np.linalg.norm((P - PC) * V(1, .82, 1), axis=1) / .215) ** 2) * smooth(-.35, .25, N[:, 2]); c = mix(c, hexc('#ffbe4a'), sun * .55); e = hexc('#ff8a22') * (.30 * sun)[:, None]
+    arm = smooth(.012, -.012, np.minimum(np.minimum(seg(A, FR[0], FR[1]) - .078, seg(A, FR[1], FR[2]) - .060), seg(A, FR[2], FR[3] + V(0, -.02, .02)) - .052)) * smooth(.62, .50, y); c = mix(c, ramp(['#6e3626', '#a05a2e', '#c98440'], (y - .34) / .22 + .4 * w), arm * .92)      # arms darker than the belly they rest on
+    bel = smooth(1.05, .55, np.linalg.norm((A - V(0, .24, .27)) / V(.22, .21, .16), axis=1)); c = mix(c, hexc('#ffd890'), bel * .60 * (1 - arm))
+    sun = (1 - .8 * arm) * np.exp(-(np.linalg.norm((P - PC) * V(1, .82, 1), axis=1) / .215) ** 2) * smooth(-.35, .25, N[:, 2]); c = mix(c, hexc('#ffbe4a'), sun * .55); e = hexc('#ff8a22') * (.30 * sun)[:, None]
     root = smooth(.15, .045, y); st_ = noise3(P * V(7, 2.2, 1.3), 9., 3) - .5; c = mix(c, ramp(['#33191a', '#5c2f26', '#8d4c34', '#c07848'], .45 + 2.4 * st_ + .3 * N[:, 1]), root * .95)
-    d, j = VT.query(A); t = VK[j]; ln = np.exp(-(d / .0060) ** 2); ha = np.exp(-(d / .026) ** 2); c = mix(c, hexc('#ffe48a'), ln * .85); e += hexc('#ffa92e') * (.85 * ln + .09 * ha)[:, None]
-    ins = smooth(1.10, .90, np.linalg.norm((P - V(0, .335, .290)) / V(.118, .070, .095), axis=1)) * (N[:, 2] > -.4); de = np.clip((y - .27) / .115, 0, 1); c = mix(c, ramp(['#ff9a30', '#d8501e', '#6e2018', '#3a1214'], de), ins); e = mix(e, ramp(['#ff9022', '#d2420f', '#5a1408', '#200606'], de) * .55, ins)
+    d, j = VT.query(A); t = VK[j]; ln = np.exp(-(d / .0048) ** 2) * (.45 + .55 * smooth(.35, .6, noise3(P, 11., 2))); ha = np.exp(-(d / .026) ** 2); c = mix(c, hexc('#ffe48a'), ln * .85); e += hexc('#ffa92e') * (.60 * ln + .08 * ha)[:, None]
+    ins = smooth(1.10, .90, np.linalg.norm((P - V(0, .335, .290)) / V(.118, .070, .095), axis=1)) * (N[:, 2] > -.4); de = np.clip((y - .27) / .115, 0, 1); c = mix(c, ramp(['#ffb43a', '#d9781e', '#7a3a16', '#3a1a10'], de), ins); e = mix(e, ramp(['#ffa426', '#c8640f', '#4a2008', '#1a0a04'], de) * .40, ins)
     # the face: a seed disc, ember at the rim, umber in the middle, seeds that wander outwards
     x, yy, z = q[:, 0], q[:, 1], q[:, 2]; hd = smooth(.33, .27, np.linalg.norm(q * V(1, 1, .9), axis=1)) * smooth(-.075, -.035, z) * smooth(-.24, -.17, yy); r = np.hypot(x, (yy - SC0[1]) * 1.05); fc = ramp(['#c98444', '#c07838', '#b0622c', '#a04e26', '#b85a24', '#f0902e'], r / .245 + .16 * w)
     ds, js = ST.query(np.c_[x, yy - SC0[1]]); g = smooth(.0072, .0030, ds) * smooth(.120, .185, r) * smooth(.275, .225, r); near = eyed(np.c_[np.abs(P[:, 0]), P[:, 1:]]); g = g * smooth(1.25, 1.7, near); arm = .5 + .5 * np.sin(js * TAU / 21. * 1. + 0 * r); fc = mix(fc, hexc('#ffd27a'), g * (.40 + .50 * arm)); fe = hexc('#ffa838') * (g * (.25 + .75 * arm) * .9)[:, None]
@@ -85,10 +88,10 @@ def flen(P, N):
 K.pelt([0, .03, -.66], [.40, 1.26, .42], keep, flow, flen, lambda P, N: .0070 + .135 * flen(P, N), lambda P, N: bone_of(P), lambda P, N: np.full(len(P), 'fur'), lift=.040, width=.17, sag=.05, n0=190000, m=3, sway=.24)
 K.pal('leaf', ['#5b7028', '#7f9a34', '#a8b946', '#dcd06a'], glow=(.0, .10)); K.pal('leaf2', ['#46602c', '#64843a', '#8fa844', '#c8c75c'], glow=(.0, .08))
 def lkeep(P, N): q = hq(P); return (P[:, 1] > .13) & (P[:, 2] < np.where(P[:, 1] > .64, -.005, .10 - .22 * smooth(.42, .15, P[:, 1]))) & ~((q[:, 1] > .10) & (q[:, 2] > -.08)) & (P[:, 2] > -.36) & ~np.isin(bone_of(P), ['fbR', 'fcR', 'bbR', 'bcR'])
-K.pelt([0, .10, -.40], [.40, 1.20, .20], lkeep, lambda P, N: np.tile(V(0, -1., -.10), (len(P), 1)) + V(.25, 0, 0), lambda P, N: np.interp(P[:, 1], [.12, .40, .75], [.080, .110, .100]), .044, lambda P, N: bone_of(P), lambda P, N: np.where(noise3(P, 9., 2) > .5, 'leaf', 'leaf2'), lift=.13, width=.24, sag=.10, n0=50000, m=5, sway=.22, seed=5, name='leaves')
+K.pelt([0, .10, -.40], [.40, 1.20, .20], lkeep, lambda P, N: np.tile(V(0, -1., -.10), (len(P), 1)) + V(.25, 0, 0), lambda P, N: np.interp(P[:, 1], [.12, .40, .75], [.080, .110, .100]), .044, lambda P, N: bone_of(P), lambda P, N: np.where(noise3(P, 9., 2) > .5, 'leaf', 'leaf2'), lift=.13, width=.24, sag=.10, n0=90000, m=5, sway=.22, seed=5, name='leaves')
 K.pal('leafg', ['#a8892c', '#d8a838', '#f2c650', '#ffe694'], glow=(.0, .22))      # towards the light the leaves turn to gold and grow smaller, until they are fur again
-def gkeep(P, N): z0 = .10 - .22 * smooth(.42, .15, P[:, 1]); return (P[:, 1] > .11) & (P[:, 1] < .60) & (P[:, 2] >= z0 - .05) & (P[:, 2] < z0 + .17) & (P[:, 0] > .10) & (pouch(P) > 1.5) & ~np.isin(bone_of(P), ['fcR', 'bcR'])
-K.pelt([0, .10, -.40], [.40, .80, .34], gkeep, lambda P, N: np.tile(V(.1, -1., -.45), (len(P), 1)), lambda P, N: .070 - .10 * np.clip(P[:, 2] - (.10 - .22 * smooth(.42, .15, P[:, 1])), 0, .35), lambda P, N: .040 + .10 * np.clip(P[:, 2] - (.10 - .22 * smooth(.42, .15, P[:, 1])), 0, .3), lambda P, N: bone_of(P), lambda P, N: np.where(noise3(P, 7., 2) + (P[:, 2] - .02) * 1.6 > .5, 'leafg', 'leaf'), lift=.12, width=.23, sag=.10, n0=40000, m=4, sway=.3, seed=6, name='gold leaves')
+def gkeep(P, N): z0 = .10 - .22 * smooth(.42, .15, P[:, 1]); return (P[:, 1] > .11) & (P[:, 1] < .60) & (P[:, 2] >= z0 - .09) & (P[:, 2] < z0 + .20) & (P[:, 0] > .09) & (pouch(P) > 1.5) & ~np.isin(bone_of(P), ['fcR', 'bcR'])
+K.pelt([0, .10, -.40], [.40, .80, .34], gkeep, lambda P, N: np.tile(V(.1, -1., -.45), (len(P), 1)), lambda P, N: .070 - .10 * np.clip(P[:, 2] - (.10 - .22 * smooth(.42, .15, P[:, 1])), 0, .35), lambda P, N: .027 + .13 * np.clip(P[:, 2] - (.10 - .22 * smooth(.42, .15, P[:, 1])), 0, .3), lambda P, N: bone_of(P), lambda P, N: np.where(noise3(P, 7., 2) + (P[:, 2] - (.05 - .22 * smooth(.42, .15, P[:, 1]))) * 2.6 > .5, 'leafg', 'leaf'), lift=.12, width=.23, sag=.10, n0=90000, m=4, sway=.3, seed=6, name='gold leaves')
 # ================================================================ the collar: three rows of petals, and the last row is light
 SEC = 8
 for i in range(SEC): a = (i + .5) / SEC * TAU; B(f'sep{"abcdefgh"[i]}', 'head', h(.20 * np.sin(a), .02 + .20 * np.cos(a), -.05))
@@ -99,7 +102,7 @@ def petal_(cs, glow, s):
 G.tex('petA', 192, 512, petal_(['#c8401c', '#ee7a1e', '#ffb01e', '#ffcf30', '#ffe677', '#fff4c0'], .55, 1), True); G.tex('petB', 192, 512, petal_(['#a8341c', '#dc621c', '#f7981c', '#ffbe2a', '#ffd95a', '#ffefa6'], .40, 2), True); G.tex('petC', 192, 512, petal_(['#8f2c1e', '#c8501e', '#ee861e', '#ffac2a', '#ffcc55', '#ffe89a'], .32, 3), True)
 def lightpet(t, x): v = nz(t, x, .8, 3.2, 4, 2); a = smooth(1., .15, np.abs(x)) * smooth(.12, .40, t) * smooth(1., .40, t) ** 1.2 * (.45 + .8 * v); return ramp2(['#ffb030', '#ffcf60', '#ffe9a8', '#fff6da'], t), a * .85, ramp2(['#ff9a26', '#ffc044', '#ffdc88', '#ffeec0'], t) * .70
 G.tex('petL', 128, 512, lightpet)
-PM, PN = 13, 7; pt = np.linspace(0, 1, PM); PWID = PchipInterpolator([0, .15, .42, .68, .86, .96, 1], [.30, .58, 1., .88, .50, .20, .015])(pt)
+PM, PN = 13, 7; pt = np.linspace(0, 1, PM); PWID = PchipInterpolator([0, .15, .42, .68, .86, .96, 1], [.30, .58, 1., .84, .42, .13, .005])(pt)
 def petal(name, a, r0, L, w, lean, curl, z0, cup=.34, tw=0., bend=0.):
     """One petal at angle a (0 = up). lean: forwards at the root; curl: how far the tip goes back."""
     o = V(np.sin(a), np.cos(a), 0); s = V(np.cos(a), -np.sin(a), 0); down = smooth(-.15, -.95, np.array([np.cos(a)]))[0]; L = L * (1 - .34 * down); lean = lean + .50 * down; z0 = z0 + .060 * down
@@ -109,31 +112,34 @@ for row, (n, r0, L, w, lean, curl, z0, nm) in enumerate(((21, .196, .250, .053, 
     for i in range(n):
         a = (i + .5 * (row % 2) + rg.uniform(-.16, .16)) / n * TAU; nr = np.exp(-((abs((a + np.pi) % TAU - np.pi) - .62) / .30) ** 2) * (row < 2)      # behind the ears the petals lie back
         petal(nm[i % len(nm)], a, r0, L * rg.uniform(.88, 1.10), w * rg.uniform(.9, 1.1), (lean + rg.uniform(-.07, .07)) * (1 - 1.1 * nr), curl + rg.uniform(-.10, .14), z0 - .05 * nr, tw=rg.uniform(-.25, .25), bend=rg.uniform(-.12, .12))
-for i in range(16): a = (i + .3 + rg.uniform(-.2, .2)) / 16 * TAU; petal('petL', a, .20, .60 * rg.uniform(.85, 1.15) * (1 - .35 * (np.cos(a) < -.5)), .085, .04, .22, -.125, bend=rg.uniform(-.2, .2))
+for i in range(16): a = (i + .3 + rg.uniform(-.2, .2)) / 16 * TAU; petal('petL', a, .20, .60 * rg.uniform(.85, 1.15) * (1 - .35 * (np.cos(a) < -.5)), .115, .04, .22, -.125, bend=rg.uniform(-.2, .2))
 K.pal('sepal', ['#4a6428', '#6f8c34', '#9db244', '#d6cf6c'], rib='#d6cf6c', glow=(.02, .10))
 for row, (n, r0, L, w, z0) in enumerate(((13, .172, .215, .044, -.140), (11, .118, .190, .048, -.196))):      # green sepals close the flower from behind
-    for i in range(n): a = (i + .5 * row + rg.uniform(-.12, .12)) / n * TAU; o = V(np.sin(a), np.cos(a), 0); p = h(o[0] * r0, .02 + o[1] * r0, z0); l = L * rg.uniform(.85, 1.15); G.petal([p - o * .03, p + o * l * .5 - Z_ * .030, p + o * l - Z_ * rg.uniform(.02, .06)], V(0, 0, -1) + o * .3, w, 'sepal', 'head', 'leaf', cup=-.20, m=8, q=5)
+    for i in range(n):
+        a = (i + .5 * row + rg.uniform(-.12, .12)) / n * TAU; o = V(np.sin(a), np.cos(a), 0)
+        if o[1] < -.45: continue
+        p = h(o[0] * r0, .02 + o[1] * r0, z0); l = L * rg.uniform(.85, 1.15); G.petal([p - o * .03, p + o * l * .5 - Z_ * .030, p + o * l - Z_ * rg.uniform(.02, .06)], V(0, 0, -1) + o * .3, w, 'sepal', 'head', 'leaf', cup=-.20, m=8, q=5)
 K.pal('floret', ['#7a2c1c', '#c85a20', '#ffae2c', '#fff0a8'], glow=(.10, .75))
 for i in range(74):      # the ring of small florets between face and petals
     a = i * GA; r = .206 + .018 * ((i * 7) % 5) / 4.; o = V(np.sin(a), np.cos(a), 0)
     if o[1] > .45 and abs(abs(o[0]) - .60) < .20: continue
     p0 = h(o[0] * r * .96, .018 + o[1] * r * .92, -.052 + .01 * (i % 3) + .05 * (o[1] < -.3)); l = rg.uniform(.030, .046); d = unit(o * .55 + Z_ * .85); G.tube([p0 - d * .02, p0 + d * l * .6, p0 + d * l + o * .006], [.0055, .0060, .0030], 'floret', 'head', n=4, seg=5)
 # ================================================================ the afternoon in the pouch
-SUN = PC + V(0, .022, .016); B('sol', 'hips', SUN); K.pal('sol', ['#ff8a26', '#ffb83a', '#ffe07a'], glow=.9); G.ball(SUN, .044, 'sol', 'sol', seg=18, n=11); NM = 14; MR = .030 + .085 * np.linspace(0, 1, NM) ** 1.2; MA = .26 * (1 - np.linspace(0, 1, NM)) ** 1.6 + .004
-def mist(t, x): k_ = np.clip((t * NM).astype(int), 0, NM - 1); q = k_ / (NM - 1.); return ramp2(['#fff0b0', '#ffcf58', '#ffa838', '#ff8a3a'], q), MA[k_], ramp2(['#ffe9a0', '#ffc04a', '#ff962e', '#ff7a2c'], q) * .9
+SUN = PC + V(0, .022, .016); B('sol', 'hips', SUN); K.pal('sol', ['#ff9c1e', '#ffb82e', '#ffd458'], glow=.75); G.ball(SUN, .044, 'sol', 'sol', seg=18, n=11); NM = 14; MR = .030 + .085 * np.linspace(0, 1, NM) ** 1.2; MA = .13 * (1 - np.linspace(0, 1, NM)) ** 1.6 + .004
+def mist(t, x): k_ = np.clip((t * NM).astype(int), 0, NM - 1); q = k_ / (NM - 1.); return ramp2(['#ffe27a', '#ffcc48', '#ffb634', '#ffa62c'], q), MA[k_], ramp2(['#ffd45a', '#ffb834', '#ffa222', '#ff961e'], q) * .55
 G.tex('mist', 16, 280, mist)
 for k_, r_ in enumerate(MR): th_, ph_ = np.meshgrid(np.linspace(.02, np.pi - .02, 8), np.linspace(0, TAU, 13), indexing='ij'); dr = np.stack([np.sin(th_) * np.cos(ph_), np.cos(th_), np.sin(th_) * np.sin(ph_)], -1); G.sheet('mist', SUN + dr * r_, 'sol', dr, np.full(th_.shape, (k_ + .5) / NM), 0 * th_)
-def glowup(t, x): a = np.exp(-(x / .45) ** 2) * smooth(0, .12, 1 - t) * (1 - t) * 0 + np.exp(-(x / (.25 + .35 * t)) ** 2) * smooth(0, .10, t) * smooth(1., .15, t) ** 1.4 * (.55 + .5 * nz(t, x, 1.2, 4, 12, 3)); return ramp2(['#ffd060', '#ffe08a', '#fff0c0'], t), np.clip(a, 0, 1) * .26 * smooth(1., .7, np.abs(x)), ramp2(['#ff9a28', '#ffb64a', '#ffd27a'], t) * .6
+def glowup(t, x): a = np.exp(-(x / .45) ** 2) * smooth(0, .12, 1 - t) * (1 - t) * 0 + np.exp(-(x / (.25 + .35 * t)) ** 2) * smooth(0, .10, t) * smooth(1., .15, t) ** 1.4 * (.55 + .5 * nz(t, x, 1.2, 4, 12, 3)); return ramp2(['#ffd060', '#ffe08a', '#fff0c0'], t), np.clip(a, 0, 1) * .17 * smooth(1., .7, np.abs(x)), ramp2(['#ff9a28', '#ffb64a', '#ffd27a'], t) * .6
 G.tex('rise', 128, 384, glowup)
 for a in np.linspace(-.75, .75, 6): d = unit(V(np.sin(a) * .8, 1., .42)); G.band('rise', [SUN, SUN + d * .16, SUN + d * .34], [.045, .070, .11], unit(np.cross(d, V(.2, .1, 1))), 'sol', m=8, n=5)
 def star(t, x): g = rays(x, 2 * t - 1, .95); c = ramp2(['#ffc850', '#fff2c0'], g * 1.4); return c, g * smooth(1, .85, np.hypot(x, 2 * t - 1)), c
 G.tex('star', 128, 128, star)
 for i, (x, y, z, r) in enumerate(((-.09, .47, .33, .022), (.05, .53, .36, .016), (.12, .60, .34, .026), (-.15, .62, .33, .018), (.03, .44, .37, .012))): G.sprite('star', V(x, y, z), r, 'sol')
 # ================================================================ roots: feet and tail end in fine root hairs
-K.pal('root', ['#5c2f26', '#7a402e', '#b06a44', '#ffc27a'], glow=(.0, .30), rough=.95)
+K.pal('root', ['#6a3828', '#7a4430', '#8a5238', '#b07a4a'], rough=.95)
 for i in range(13):
     j = 14 + i * 2 + rg.integers(0, 3); a = i * 2.4; o = X_ * np.sin(a) + V(0, abs(np.cos(a)) * .5, 0); d = unit(TL[min(48, j + 4)] - TL[j - 2]); L = rg.uniform(.07, .16); p = TL[min(j, 48)]; e2 = p + d * L + o * L * .55; e2[1] = max(e2[1], .012); G.tube([p, p + d * L * .5 + o * L * .18, e2], [.011, .007, .0015], 'root', f'tail{min(3, j // 12)}', n=7, seg=6)
-for dx, dz, L in ((-.036, .040, .055), (.0, .066, .070), (.038, .034, .060)): p = BK[3] + V(dx, -.012, dz); L *= 1.5; q_ = p + V(dx * .4, .004, L * .45); G.tube([p - V(0, 0, .03), q_, p + V(dx * 1.3 - .008, -.014, L)], [.021, .013, .002], 'root', 'bcR', n=8, seg=7, mirror=True); G.tube([p, q_, p + V(dx * .5 + .022, -.014, L * .85)], [.015, .010, .002], 'root', 'bcR', n=8, seg=6, mirror=True)
+for dx, dz, L in ((-.036, .040, .055), (.0, .066, .070), (.038, .034, .060)): p = BK[3] + V(dx, -.012, dz); L *= 1.15; q_ = p + V(dx * .4, .004, L * .45); G.tube([p - V(0, 0, .03), q_, p + V(dx * 1.3 - .008, -.014, L)], [.024, .016, .004], 'root', 'bcR', n=8, seg=7, mirror=True)
 # ================================================================ the eye: pale leaf green round a low old sun
 def eye(x, y, shape, **k):
     n = x.shape; d = poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(n); ix, iy, ir = .02, -.04, .96; r = np.hypot(x - ix, y - iy) / ir; an = np.arctan2(y - iy, x - ix)

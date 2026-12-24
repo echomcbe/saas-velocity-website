@@ -139,7 +139,7 @@ flamewing('v', BC - FW * .02 + UP * .04 + V(.09, 0, 0), (.46, 1.92, -.20), (.92,
 B('orbheart', 'chest', HEART)
 def heart(p, t, x, P, N): c = np.ones((len(t), 3)) * X_('#fff0c8'); return c, 0 * t, np.full(len(t), .8), c * .75
 F.fn('heart', heart); hN = unit(-UP * .85 + FW * .10 + V(0, 0, .5)); ball(HEART + UP * .035, .050, 'heart', 'chest', False, sq=(1., 1.35, .7), n=10, m=14)
-for k in range(12): a = 2 * PI * (k + .5) / 12; A3 = unit(np.cross(V(1, 0, 0), hN)); d = V(1, 0, 0) * np.cos(a) * .75 + A3 * np.sin(a) * 1.15; plume(HEART + UP * .030 + d * .070, unit(d + hN * .34), unit(hN - d * .34), .125 + .045 * abs(np.sin(a)), .036, 'gold', 'chest', 'leaf', bend=-.26, fold=.16, mirror=False, m=8)
+for k in range(12): a = 2 * PI * (k + .5) / 12; A3 = unit(np.cross(V(1, 0, 0), hN)); d = V(1, 0, 0) * np.cos(a) * .75 + A3 * np.sin(a) * 1.15; plume(HEART + UP * .018 + d * .064, unit(d + hN * .10), unit(hN - d * .12), .125 + .045 * abs(np.sin(a)), .036, 'gold', 'chest', 'leaf', bend=-.26, fold=.16, mirror=False, m=8)
 # breast, back and neck in rows, from white to red to ash
 n9 = len(PL)
 for r, t0 in enumerate(np.linspace(.0, 1., 9)):

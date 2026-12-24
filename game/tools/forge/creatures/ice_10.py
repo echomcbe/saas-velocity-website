@@ -80,7 +80,7 @@ def whitem(P):
     q = qa(P); face_ = smooth(1.08, .92, np.linalg.norm((q - V(.130, -.020, .13)) / V(.215, .220, .26), axis=1) + .0) * smooth(.95, 1.10, tri_m(q)) * (P[:, 1] > .76)
     belly = smooth(-.06, .06, P[:, 2] - .035 - .28 * np.abs(P[:, 0])) * smooth(.70, .62, P[:, 1]) * smooth(.25, .20, np.abs(P[:, 0])); return np.maximum(face_, belly)
 def bk(P): q = qa(P); return (P[:, 1] > .14) & (np.linalg.norm((q - EYE) / V(.105, .105, .12), axis=1) > 1) & ~((q[:, 2] > .14) & (q[:, 0] < .10) & (q[:, 1] > -.22) & (q[:, 1] < .13))
-P = roots((0, .12, -.45), (.45, 1.28, .50), bk, lambda P: np.where(P[:, 1] > .80, .032, .040), 90000, 5); N = grads(K.base, P); face = P[:, 1] > .80; q = qa(P)
+P = roots((0, .12, -.45), (.45, 1.28, .50), bk, lambda P: np.where(P[:, 1] > .80, .033, .042), 90000, 5); N = grads(K.base, P); face = P[:, 1] > .80; q = qa(P)
 d = np.tile(V(0, -1, -.35), (len(P), 1)); d[face] = unit3((P - (hc + V(0, .02, .25) * H))[face] * V(1.8, 1., .6)) + V(0, -.25, -.5); d = unit3(d - N * (d * N).sum(1, keepdims=True)); Bn = unit3(np.cross(d, N))
 L = np.where(face, .066, .125) * rg.uniform(.85, 1.2, len(P)); W = L * .26; isw = whitem(P) > .5; X = np.array([-1., 0, 1]); print('down', len(P) * 2)
 C = [P - N * .006]
@@ -155,4 +155,4 @@ K.extra = dict(lid='#1a2650')
 from wonder import wonder
 wonder(K, trace='frost', power='beak', reach=.40)
 from solid import solid; solid(K)
-K.save(res=.0060, tris=8000)
+K.save(res=.0060, tris=6400)

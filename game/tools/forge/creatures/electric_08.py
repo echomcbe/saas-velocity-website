@@ -27,7 +27,7 @@ pc_, pr_ = fin('pfR', [(.22, Y - .20, .46), (.56, Y - .38, .28), (.86, Y - .50, 
 b.cap('head', V(.70, Y + .13, 1.05), V(.99, Y + .14, .99), .030, .045, .03); b.cap('head', V(-.70, Y + .13, 1.05), V(-.99, Y + .14, .99), .030, .045, .03)
 K.freeze()
 EG = unit(V(.50, .20, .84)); ER = .092
-EC, _ = kind_eye(K, F, V(.90, Y + .05, .98), EG, ER, ('#5a2c04', '#ffa81e', '#ffefaa'), lid=('#0c1c48', '#1c3c80', '#3466ac'), hi=28, lo=40, tilt=9, sink=.60, pupil=.50, look=(.38, .10, .92), iris_=.95, glow=.45)
+EC, _ = kind_eye(K, F, V(.90, Y + .05, .98), EG, ER, ('#5a2c04', '#ffa81e', '#ffefaa'), lid=('#0c1c48', '#1c3c80', '#3466ac'), hi=46, lo=40, tilt=4, sink=.60, pupil=.50, look=(.38, .10, .92), iris_=.95, glow=.45)
 # ---- iron sand: long soft blades that lie back along him like a mane, black at the root, violet at the point
 F.fn('sand', lambda p, t, x, P, N: (lambda c: (c, .0008 * np.cos(x * 9), 0 * t + .55, hexc('#8f7bff')[None] * (smooth(.55, 1., t) * .55)[:, None]))(ramp(['#08071a', '#0f0d2c', '#1d174c', '#463590', '#b9a8ff'], np.clip(t * 1.05 + .08 * (1 - np.abs(x)), 0, 1))))
 def card(p, d, n, L, w, bone, bend=0.):
@@ -65,7 +65,7 @@ for rise, fwd, w_ in ((.20, .34, .022), (.40, .24, .016)):
     F.ribbon('arcs', C, w_, 'head', cross=2)
 # ---- skin: deep blue back, pale belly with a clean border, gills, the two ends of the compass, the field as lines of light
 yb = lambda P: (P[:, 1] - Y - .05) / np.interp(P[:, 2], [-1.7, -1.4, -.95, -.45, .02, .42, .78, 1.0], [.06, .085, .16, .29, .39, .36, .22, .11])
-def belly(A, N, q, P): v = yb(P) + .08 * np.sin(P[:, 2] * 4.2) + .07 * (noise3(P, 6., 3) - .5); on = smooth(-.14, -.34, v); head = P[:, 2] > .88; on = np.where(head, smooth(.0, -.45, N[:, 1]), on) * smooth(.62, .45, A[:, 0]); return on, ramp(['#c6d8ee', '#f4f8ff'], np.clip(.5 - v, 0, 1)), 0.
+def belly(A, N, q, P): v = yb(P) + .08 * np.sin(P[:, 2] * 4.2) + .07 * (noise3(P, 6., 3) - .5); on = smooth(-.14, -.34, v); head = P[:, 2] > .88; on = np.where(head, smooth(.0, -.45, N[:, 1]), on) * smooth(.62, .45, A[:, 0]); return on, ramp(['#f0cbb8', '#fff1e2'], np.clip(.5 - v, 0, 1)), 0.
 def deep(A, N, q, P): return smooth(.25, .85, yb(P) + .25 * (noise3(P, 5., 3) - .5)) * smooth(.55, .40, A[:, 0]), hexc('#112a63'), 0.
 def spots(A, N, q, P): return smooth(.68, .76, noise3(P, 30., 2)) * smooth(-.1, .3, yb(P)) * .30 * (P[:, 2] < .8), hexc('#5f9cd8'), .08
 def gills(A, N, q, P):
@@ -76,11 +76,15 @@ def field(A, N, q, P):
 def ends(A, N, q, P):      # the two poles: colour that fades softly into the blue, no edge anywhere
     w = noise3(P, 7., 3) - .5; x = A[:, 0] + .10 * w; on = smooth(.22, .92, x) * smooth(.50, .80, P[:, 2]); return on, np.where(P[:, :1] > 0, ramp(['#3f7cd0', '#6fb0f4', '#b4dcff', '#e4f4ff'], smooth(.30, .98, x)), ramp(['#53267a', '#b02a5a', '#f0403a', '#ff8a58'], smooth(.30, .98, x))), .45 * smooth(.45, .95, x)
 def crown(A, N, q, P): return smooth(.35, .80, N[:, 1] + .2 * (noise3(P, 6., 3) - .5)) * smooth(.75, .95, P[:, 2]) * smooth(.75, .30, A[:, 0]), hexc('#122b66'), 0.
-def edge(A, N, q, P):      # the seam round the front of the bow and the two nostril nicks by the ends
-    y = P[:, 1] - Y - .03; front = smooth(.55, .85, N[:, 2]) * smooth(.90, 1.0, P[:, 2]); nick = smooth(1.2, .7, np.linalg.norm(np.c_[(A[:, 0] - .72) / .045, (y - .0) / .014], axis=1)) * (N[:, 2] > .4); return np.maximum(smooth(.016, .006, np.abs(y + .012 - .012 * np.sin(A[:, 0] * 9))) * front * smooth(.90, .60, A[:, 0]) * .7, nick), hexc('#0a1230'), 0.
-def line(A, N, q, P):      # the closed mouth under the bow
-    y = P[:, 1] - Y; return smooth(.014, .005, np.abs(y - (-.105 + .04 * (A[:, 0] / .17) ** 2))) * (A[:, 0] < .17) * (P[:, 2] > .86), hexc('#2a1430'), 0.
-K.coat('#1d4488', '#2b68ac', '#dce8f8', 'scales', .030, .9, marks=[deep, spots, belly, gills, field, crown, line, ends, edge], tone=.14, gap=.25, mouthc='#2a1424')
+def needle(A, N, q, P):    # a needle of light lying IN the skin of the brow, warm to one side and cool to the other, and the little marks of a dial along the top edge
+    y = P[:, 1] - Y; x = A[:, 0]; front = smooth(.30, .65, N[:, 2]) * smooth(.95, 1.05, P[:, 2])
+    nd = smooth(1.15, .55, np.abs(y - .052 + .012 * (x / .5) ** 2) / np.maximum(.002, .024 * (1 - x / .56))) * (x < .55)
+    k = np.abs((x / .095 + .5) % 1 - .5) * .095; tk = smooth(.016, .007, np.hypot(k, (y - .092 + .02 * (x / .6) ** 2) * 1.3)) * (x < .64) * (x > .05)
+    on = np.maximum(nd, tk) * front; c = np.where(P[:, :1] > 0, mix(hexc('#ffffff'), hexc('#8fd0ff'), smooth(.0, .5, x)), mix(hexc('#fff2c0'), hexc('#ff6a2a'), smooth(.0, .4, x))); return on, c, .8
+def line(A, N, q, P):      # a wide soft smile across the front of the bow, and warm cheeks at its corners
+    y = P[:, 1] - Y; x = A[:, 0]; front = smooth(.25, .6, N[:, 2]) * smooth(.95, 1.05, P[:, 2]); sm = smooth(.015, .006, np.abs(y - (-.038 + .050 * (x / .34) ** 2))) * smooth(.36, .32, x); return sm * front, hexc('#1c0f30'), 0.
+def cheek(A, N, q, P): y = P[:, 1] - Y; return smooth(1.3, .3, np.linalg.norm(np.c_[(A[:, 0] - .43) / .10, (y + .012) / .045], axis=1)) * smooth(.95, 1.05, P[:, 2]) * .65, hexc('#ff8aa8'), .12
+K.coat('#1d4488', '#2b68ac', '#f6ddcc', 'scales', .030, .9, marks=[deep, spots, belly, gills, field, crown, ends, cheek, needle, line], tone=.14, gap=.25, mouthc='#2a1424')
 K.pose = {'body1': [.12, .08, -.24], 'head': [.12, .08, -.08], 'jaw': [.03, 0, 0], 'body2': [0, -.08, 0], 'body3': [.0, -.16, 0], 'body4': [.02, -.20, 0], 'body5': [.02, -.18, 0], 'pfR': [0, 0, .10], 'pfL': [0, 0, -.04]}
 wonder(K, trace='sparks', power=(0, Y + .1, 1.25), reach=.6)
 from solid import solid; solid(K)

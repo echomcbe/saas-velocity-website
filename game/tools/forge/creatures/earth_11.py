@@ -47,7 +47,8 @@ CA = catmull([h(0, .10, -.10), h(0, .27, -.10), h(0, .39, -.01), h(0, .46, .11),
 AXU = unit(V(0, .42, .91)); E1 = V(1, 0, 0); E2 = unit(np.cross(E1, AXU)); E2 = E2 if E2[1] > 0 else -E2
 TOPC = h(0, .50, .23); LB = .27 * H; BOT = TOPC - AXU * LB; circ = np.outer(np.cos(an), E1) + np.outer(np.sin(an), E2)
 prof = lambda t: H * (.212 + .016 * t + .040 * np.sin(np.pi * np.clip(t, 0, 1)) ** .75)
-STEM = catmull([h(0, .07, -.11), h(0, .22, -.11), h(0, .31, -.06), BOT + AXU * .02 * H], 16); SR = np.interp(np.linspace(0, 1, 16), [0, .35, 1], [.190, .158, .168]) * H
+STEM = catmull([h(0, .08, -.08), h(0, .21, -.08), h(0, .30, -.05), BOT + AXU * .02 * H], 16); SR = np.interp(np.linspace(0, 1, 16), [0, .35, .7, 1], [.140, .152, .172, .200]) * H
+stemdir = lambda i, a: np.cos(a) * E1 + np.sin(a) * V(0, T_[i][2], -T_[i][1]); T_ = unit3(np.gradient(STEM, axis=0))
 def lathe(rows, xs, paint, out_=1):
     n = len(rows); v = np.vstack(rows); f = np.array([z for l in range(n - 1) for j in range(nS) for z in ([l * nS + j, l * nS + (j + 1) % nS, (l + 1) * nS + j], [l * nS + (j + 1) % nS, (l + 1) * nS + (j + 1) % nS, (l + 1) * nS + j])]); m = ((n - 1) // 2) * nS * 2; nn = np.cross(v[f[m, 1]] - v[f[m, 0]], v[f[m, 2]] - v[f[m, 0]])
     f = f if (nn @ (v[f[m, 0]] - rows[n // 2].mean(0))) * out_ > 0 else f[:, ::-1]; K.put(v, f, np.repeat(xs, nS), paint, 'head', hard=False)
@@ -70,7 +71,24 @@ def hide(P, N, x):      # the drum skin: stretched hide, dark amber, and rings o
     c, e = amberline(c, c * .14, m); return c, .0016 * g - .0012 * m, np.full(len(P), .55), e
 def rimp(P, N, x): g = noise3(P, 40., 3) - .5; w = noise3(P, 11., 2) - .5; c = ramp(['#3a1424', '#7a3424', '#c07832', '#f0c878'], np.clip(.42 + .45 * N[:, 1] + .7 * w + .5 * g, 0, 1)); return c, .003 * (noise3(P, 30., 2) - .5), np.full(len(P), .38), c * .08
 def pegp(P, N, x): c, hm, r, e = rimp(P, N, x); q = P - TOPC; phi = np.arctan2(q @ E2, q @ E1); per = 6.2832 / 10; dphi = np.abs((phi / per + .5) % 1 - .5) * per; c, e = amberline(c, e, smooth(.010, .006, dphi * np.linalg.norm(q - np.outer(q @ AXU, AXU), axis=1)), .9); return c, hm, r, e
-T_ = unit3(np.gradient(STEM, axis=0)); lathe([STEM[i] + (np.outer(np.cos(an), E1) + np.outer(np.sin(an), V(0, T_[i][2], -T_[i][1]))) * SR[i] for i in range(16)], np.linspace(0, .38, 16), casque)
+def vein(k, az, ys):      # points: the peg, the drum's neck at the peg's angle, then the skin (found from inside outwards)
+    a = k * 6.2832 / 10; AX = catmull([h(0, .10, -.10), h(0, -.10, -.14), V(0, 1.33, .50), V(0, 1.19, .53)], 40)
+    pts = [TOPC + (np.cos(a) * E1 + np.sin(a) * E2) * prof(1.) * 1.10, BOT + (np.cos(a) * E1 + np.sin(a) * E2) * prof(0) * 1.0] + [STEM[i] + stemdir(i, a) * SR[i] * 1.02 for i in (14, 11, 8, 5)]
+    for i, y in enumerate(ys):
+        c = AX[np.argmin(np.abs(AX[:, 1] - y))]; w_ = np.radians(az + 8 * np.sin(i * 2.1) + 3 * np.sin(i * 5.3)); p, _ = K.hit(V(0, y, c[2]), V(np.sin(w_), 0, np.cos(w_)), .35); pts.append(V(abs(p[0]), p[1], p[2]))
+    C = catmull([V(abs(q_[0]), q_[1], q_[2]) for q_ in pts], 500); return C, cKDTree(C)
+VN = [vein(0, 82, np.linspace(1.52, 1.20, 9)), vein(1, 112, np.linspace(1.52, 1.14, 10)), vein(2, 150, np.linspace(1.54, 1.14, 10))]
+def veins(A, wd=.0132):
+    m = np.zeros(len(A))
+    for C, T in VN:
+        d, j = T.query(A); tt = j / 499.; w_ = wd * (1 - .68 * tt ** 1.3) * (.88 + .24 * noise3(A, 26., 2)); r_ = d / w_; m = np.maximum(m, np.maximum(smooth(1.15, .65, r_), .50 * smooth(2.6, .8, r_) ** 1.5) * smooth(1.0, .9, tt))
+    return m
+def stalk(P, N, x):      # the drum's own neck: the blue of the head, soft small feather grain
+    g = noise3(P, 55., 3) - .5; w = noise3(P, 12., 2) - .5; t = np.clip(x / .38, 0, 1); sc = np.abs((P[:, 1] / .020 + 1.5 * noise3(P, 30., 2)) % 1 - .5) * 2
+    c = ramp(['#0c2a6a', '#1f6ab8', '#4fc0dc'], np.clip(.50 + .9 * w + .7 * g - .25 * smooth(.6, 1., sc) - .25 * t, 0, 1)); m = veins(np.c_[np.abs(P[:, 0]), P[:, 1:]])
+    c = mix(c, X('#ff9c10'), m); return c, .002 * g, np.full(len(P), .65), c * (.10 * (1 - m))[:, None] + X('#ff8a06') * (.9 * m)[:, None]
+def neckveins(A, N, q, P): return veins(A), X('#ff9c10'), .9
+lathe([STEM[i] + (np.outer(np.cos(an), E1) + np.outer(np.sin(an), V(0, T_[i][2], -T_[i][1]))) * SR[i] for i in range(16)], np.linspace(0, .38, 16), stalk)
 lathe([BOT + AXU * LB * t + circ * prof(t) for t in np.linspace(0, 1, 12)], np.linspace(.48, 1, 12), casque)
 lathe([BOT + circ * prof(0) * r_ - AXU * .012 * H * (1 - r_) for r_ in (.60, .99)], [.45, .46], casque, -1)
 mid_ = TOPC; SK = [mid_ + circ * prof(1.) * r_ + AXU * (.016 * (1 - r_ ** 2)) for r_ in (1.0, .91, .80, .68, .555, .43, .315, .20, .09, .015)]; v = np.vstack(SK); f = np.array([z for l in range(9) for j in range(nS) for z in ([l * nS + j, l * nS + (j + 1) % nS, (l + 1) * nS + j], [l * nS + (j + 1) % nS, (l + 1) * nS + (j + 1) % nS, (l + 1) * nS + j])]); f = f if np.cross(v[f[0, 1]] - v[f[0, 0]], v[f[0, 2]] - v[f[0, 0]]) @ AXU > 0 else f[:, ::-1]; K.put(v, f, np.repeat([1., .91, .80, .68, .555, .43, .315, .20, .09, .015], nS), hide, 'head', hard=False)
@@ -86,18 +104,22 @@ for j, (y0, n_, L0, w_, pal) in enumerate(((-.030, 6, .50, .050, 'sec'), (.020, 
     for i in range(n_):
         t = i / (n_ - 1); o, nn = K.hit(V(.02, .97 + .15 * (1 - t) + y0, .24 - .30 * t), V(1, .22, 0), .6); d = unit(WD + V(0, -.42 * (1 - t), 0)); q = o + nn * (.020 + .010 * j); K.leaf(q, d, nn, L0 * (.80 + .30 * t), w_, pal, 'chest', 'feather')
         if j == 0: K.shard(q + d * L0 * (.80 + .30 * t) * .86, d, .115, .032, sand, 'chest', True, sides=5, seed=10 + i, flat=.35)      # stone tips
-def slatep(P, N, x): w = noise3(P * V(1, 3.5, 1), 9., 3) - .5; g = noise3(P, 50., 2) - .5; c = ramp(['#2a3246', '#4c586e', '#7c889e', '#bcc4d4'], np.clip(.46 + .35 * N[:, 1] + 1.5 * w + .6 * g, 0, 1)); return c, .004 * w + .002 * g, np.full(len(P), .66), c * .08
-def goldp(P, N, x): g = noise3(P, 60., 2) - .5; c = ramp(['#a86a14', '#e8ac34', '#ffe08a'], np.clip(.55 + .5 * N[:, 1] + g, 0, 1)); return c, 0 * g, np.full(len(P), .3), c * .22
-def slate(q, d, n, L_, w, bone, mirror=True):      # one flat leaf of slate with a thin gold edge: 22 triangles
-    d = unit(V(*d)); n = unit(V(*n) - d * np.dot(V(*n), d)); sd = np.cross(d, n)
-    O = np.array([q + d * L_ * a + sd * w * b_ + n * .004 for a, b_ in ((0, 0), (.22, .95), (.68, .80), (1., .05), (.74, -.72), (.26, -.92))]); cen = q + d * L_ * .48; I = cen + (O - cen) * np.array([.90, .86, .86, .90, .86, .86])[:, None]; top = cen + n * .022
-    for vv, ff, pt, sg in ((np.vstack([I + n * .003, top]), [[i, (i + 1) % 6, 6] for i in range(6)], slatep, 1), (np.vstack([O, I + n * .003]), [t for i in range(6) for t in ([i, (i + 1) % 6, 6 + i], [(i + 1) % 6, 6 + (i + 1) % 6, 6 + i])], goldp, 1), (np.vstack([O, cen - n * .014]), [[i, (i + 1) % 6, 6] for i in range(6)], slatep, -1)):
-        ff = np.array(ff); nn = np.cross(vv[ff[:, 1]] - vv[ff[:, 0]], vv[ff[:, 2]] - vv[ff[:, 0]]); fl = (nn @ n) * sg < 0; ff[fl] = ff[fl][:, ::-1]
-        K.put(vv, ff, .5, pt, bone, mirror)
-for j, (y0, n_, L0, w_, lift) in enumerate(((-.012, 4, .34, .068, .082), (.070, 4, .26, .058, .092))):
-    for i in range(n_):
-        t = (i + .5) / n_; o, nn = K.hit(V(.02, .97 + .15 * (1 - t) + y0, .20 - .34 * t), V(1, .22, 0), .6); d = unit(WD + V(0, -.42 * (1 - t), 0)); slate(o + nn * lift + d * (.16 - .03 * j), d, nn, L0 * (.85 + .30 * t), w_, 'chest')
-for i, a in enumerate(np.linspace(-.375, .375, 4)): slate(K.tail[0] + K.bf * .02 + unit(V(a * .9, -.55, -1)) * .20 + V(0, .065, -.02), V(a * .9, -.50, -1), (0, 1, -.55), .42 - .10 * abs(a), .060, 'tail0', False)
+def slatep(P, N, x): w = noise3(P * V(1, 3.0, 1), 11., 3) - .5; g = noise3(P, 60., 2) - .5; c = ramp(['#141030', '#2c2660', '#4a4488', '#7e78b4'], np.clip(.46 + .30 * N[:, 1] + 1.7 * w + .9 * g + .9 * (x - .6), 0, 1)); return c, .006 * w + .003 * g, np.full(len(P), .72), c * .05
+def goldp(P, N, x): g = noise3(P, 60., 2) - .5; c = ramp(['#a86a14', '#e8ac34', '#ffe08a'], np.clip(.55 + .5 * N[:, 1] + g, 0, 1)); return c, 0 * g, np.full(len(P), .3), c * .25
+OUT = ((0, 0), (.12, .66), (.34, .98), (.50, .72), (.54, .92), (.76, .60), (1., .02), (.82, -.30), (.70, -.66), (.64, -.48), (.44, -.92), (.16, -.68))
+def slate(q, d, n, L_, w, bone, mirror=True, glint=False):      # a feather of slate: long, pointed, chipped edge, a raised spine
+    d = unit(V(*d)); n = unit(V(*n) - d * np.dot(V(*n), d)); sd = np.cross(d, n); m_ = len(OUT)
+    O = np.array([q + d * L_ * a + sd * w * b_ for a, b_ in OUT]); cen = q + d * L_ * .50
+    I = cen + (O - cen) * .82 + n * .014; side = [t for i in range(m_) for t in ([i, (i + 1) % m_, m_ + i], [(i + 1) % m_, m_ + (i + 1) % m_, m_ + i])]
+    for vv, ff, sg, x in ((np.vstack([I, cen + n * .024]), [[i, (i + 1) % m_, m_] for i in range(m_)], 1, .45), (np.vstack([O, I]), side, 1, .95), (np.vstack([O, cen - n * .006]), [[i, (i + 1) % m_, m_] for i in range(m_)], -1, .4)):
+        ff = np.array(ff); nn = np.cross(vv[ff[:, 1]] - vv[ff[:, 0]], vv[ff[:, 2]] - vv[ff[:, 0]]); fl = (nn @ n) * sg < 0; ff[fl] = ff[fl][:, ::-1]; K.put(vv, ff, x, slatep, bone, mirror)
+    if glint:      # a hair of gold along the tip
+        E = O[[3, 4, 5, 6, 7]] + n * .006; I = E + (cen - E) * .07; vv = np.vstack([E, I]); ff = np.array([t for i in range(4) for t in ([i, i + 1, 5 + i], [i + 1, 6 + i, 5 + i])]); nn = np.cross(vv[ff[:, 1]] - vv[ff[:, 0]], vv[ff[:, 2]] - vv[ff[:, 0]]); fl = (nn @ n) < 0; ff[fl] = ff[fl][:, ::-1]; K.put(vv, ff, .5, goldp, bone, mirror)
+for j, (y0, n_, L0, w_, pal) in enumerate(((-.030, 6, .50, .050, 'sec'), (.020, 6, .36, .046, 'gloss'), (.065, 5, .22, .040, 'ink'))):      # the slate feathers: between the real ones, in every row
+    for i in range(n_ - 1):
+        t = (i + .5) / (n_ - 1); o, nn = K.hit(V(.02, .97 + .15 * (1 - t) + y0, .24 - .30 * t), V(1, .22, 0), .6); d = unit(WD + V(0, -.42 * (1 - t), 0)); q = o + nn * (.078 + .018 * j) + d * (.11 - .02 * j)
+        slate(q, d, nn, L0 * (.80 + .30 * t), w_ * 1.12, 'chest', glint=(i + j) % 2 == 0)
+for i, a in enumerate(np.linspace(-.375, .375, 4)): slate(K.tail[0] + K.bf * .02 + V(0, .022, 0), V(a * .9, -.55, -1), (0, 1, -.55), .48 - .10 * abs(a), .056, 'tail0', False, glint=i % 2 == 1)
 for i, a in enumerate(np.linspace(-.5, .5, 5)): K.leaf(K.tail[0] + K.bf * .02, V(a * .9, -.55, -1), (0, 1, -.4), .46 - .10 * abs(a), .060, 'prim' if i % 2 else 'sec', 'tail0', 'feather', mirror=False)
 for i in range(6): t = i / 5; K.tuft(h(.02 + .02 * (i % 2), .10 - .22 * t, -.20 - .03 * t), V(.15 * (i % 2), -.35 + .1 * t, -1), V(0, .5, -1), .20 - .05 * t, .022, 'head', 'ink', .25, .05)
 for i, q in enumerate(()):
@@ -107,16 +129,14 @@ eo = V(*EO)
 def skin(A, N, q, P):
     n_ = noise3(A, 12., 2) - .5; m = smooth(1.13, 1.18, A[:, 1] + .05 * n_) * smooth(.36, .40, A[:, 2]); wt = smooth(.60, .635, A[:, 2] + .04 * n_) * smooth(1.30, 1.22, A[:, 1]); m = np.maximum(m, wt * (A[:, 1] < 1.25)); fold = np.abs((A[:, 1] / .024 + 1.1 * noise3(A, 9., 2) + 2.5 * A[:, 2]) % 1 - .5) * 2; rd = np.clip(smooth(.545, .60, A[:, 2] + .06 * n_) * smooth(1.44, 1.34, A[:, 1]), 0, 1); g = noise3(A, 60., 2) - .5; v = np.clip(.62 - .5 * smooth(.6, 1., fold) + .8 * g, 0, 1); c = mix(ramp(['#0c2a6a', '#1f6ab8', '#4fc0dc'], v), ramp(['#6a1024', '#d8323a', '#ff8a5a'], v), rd); return m, c, .03 + .06 * rd
 def facec(A, N, q, P): m = smooth(1.05, .92, np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - eo) / V(.30, .30, .34), axis=1)) ; return m, ramp(['#0c2a6a', '#1f6ab8', '#4fc0dc'], np.clip(.5 + 1.2 * (noise3(A, 20., 3) - .5) + 1.5 * (q[:, 1] - eo[1]), 0, 1)), .10
-def neckline(t0, az, ys, wd):      # a thin vein on the skin: points found from the middle of the neck outwards
-    AX = catmull([h(0, .10, -.10), h(0, -.10, -.14), V(0, 1.33, .50), V(0, 1.19, .53)], 40); pts = []
-    for i, y in enumerate(ys):
-        c = AX[np.argmin(np.abs(AX[:, 1] - y))]; a = np.radians(az + 7 * np.sin(i * 2.1)); a = np.radians(az + 9 * np.sin(i * 2.1) + 4 * np.sin(i * 5.3)); p, _ = K.hit(V(0, y, c[2]), V(np.sin(a), 0, np.cos(a)), .35); pts.append((abs(p[0]), p[1], p[2]))
-    C = catmull([V(*q_) for q_ in pts], 300)
-    def fn(A, N, q, P): d, j = cKDTree(C).query(A); tt = j / 299.; return smooth(1.15, .75, d / (wd * (1 - .60 * tt) * (.8 + .4 * noise3(A, 26., 2)))), X('#ff9c10'), .9
-    return fn
-NK = [neckline(0, 100, np.linspace(1.57, 1.20, 11), .0062), neckline(0, 135, np.linspace(1.60, 1.14, 12), .0072), neckline(0, 172, np.linspace(1.62, 1.14, 12), .0062)]
+K.pal('bluehead', ['#0a2260', '#1f62b0', '#46b4d8'], rough=.55)
+for row, (i, L_, w_, n_, off) in enumerate(((5, .100, .020, 9, .0), (9, .092, .019, 9, .5), (13, .062, .017, 10, .0))):      # feathers lying up the drum's neck
+    for k_ in range(n_):
+        a = -1.5708 + (k_ + off) / n_ * 6.2832; d_ = stemdir(i, a)
+        if d_[0] < -.02: continue
+        q = STEM[i] + d_ * SR[i] * .99; K.leaf(q, unit(T_[i] + d_ * .16 - V(0, 0, .25)), d_, L_, w_, 'bluehead', 'head', 'feather', mirror=d_[0] > .03)
 K.pal('claw', ['#5a3a3a', '#d09a5c', '#ffeccb'], rough=.6)
-K.coat('#2a2048', '#1a1430', '#120e22', tex='feather', size=.035, relief=.5, tone=.2, gap=.35, legs='#c88a50', mouthc='#e8485a', rough=.65, marks=[skin, facec, K.m_head('#160c26', eo, (.128, .094, .13), .22)] + NK); K.claw(1.4)
+K.coat('#2a2048', '#1a1430', '#120e22', tex='feather', size=.035, relief=.5, tone=.2, gap=.35, legs='#c88a50', mouthc='#e8485a', rough=.65, marks=[skin, facec, K.m_head('#160c26', eo, (.128, .094, .13), .22), neckveins]); K.claw(1.4)
 skin0_ = K._skin
 def feet(P, N):
     c, hm, r, e = skin0_(P, N); m = smooth(.44, .34, P[:, 1])

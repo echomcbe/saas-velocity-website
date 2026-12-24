@@ -121,8 +121,8 @@ def shorten(v, jw):
     u = (v - K.hc) / H; w = smooth(-.24, -.06, u[:, 2]) * smooth(-.46, -.30, u[:, 1]); o = u.copy()
     d = np.maximum(u[:, 2] - .165, 0); d = np.where(d < .05, d * d / .10, d - .025); k = .36 - .15 * jw
     low = np.maximum(-.075 - u[:, 1], 0)
-    o[:, 0] = u[:, 0] * (1 + w * (.11 + .14 * smooth(.0, -.14, u[:, 1]) + .10 * smooth(.19, .30, u[:, 2]) + .13 * np.exp(-((u[:, 1] + .055) / .065) ** 2)))
-    o[:, 1] = u[:, 1] - w * low * (.20 * smooth(.02, .16, u[:, 2]) + .28)
+    o[:, 0] = u[:, 0] * (1 + w * (.11 + .09 * smooth(.0, -.14, u[:, 1]) + .10 * smooth(.19, .30, u[:, 2]) + .13 * np.exp(-((u[:, 1] + .055) / .065) ** 2)))
+    o[:, 1] = u[:, 1] - w * low * (.20 * smooth(.02, .16, u[:, 2]) + .08)
     o[:, 2] = u[:, 2] - w * d * k
     return o * H + K.hc
 def warp_part(q, bi):
@@ -318,7 +318,7 @@ for k_, (num, Lw, back) in enumerate(((26, .22, 0.), (24, .40, .08), (20, .55, .
         if not f_: continue
         L = .93 * Lw * WH * f_ * R1.uniform(.88, 1.12); t_ = np.linspace(0, 1, 17); bb = a0 + 55 * t_ + 25 * np.clip((t_ - .8) / .2, 0, 1); zz = -back * WH - .60 * L * t_ ** 2
         C = np.array([ring(180 - b_, .42 * WH + q * L, z_) for b_, q, z_ in zip(bb, t_, zz)])
-        low_ = np.clip((.66 - C[:, 1]) / .24, 0, 1) * np.clip((np.abs(C[:, 0]) - .20) / .20, 0, 1); C = C - V(0, 0, .20) * (low_ * t_ ** 2)[:, None]; C[:, 1] = np.where(C[:, 1] < .27, .27 - (.27 - C[:, 1]) * .5, C[:, 1])
+        low_ = np.clip((.66 - C[:, 1]) / .24, 0, 1) * np.clip((np.abs(C[:, 0]) - .20) / .20, 0, 1); C = C - V(0, 0, .04) * (low_ * t_ ** 2)[:, None]; C[:, 1] = np.where(C[:, 1] < .27, .27 - (.27 - C[:, 1]) * .5, C[:, 1])
         if k_ == 2: C = C + V(0, .045, -.22) * (np.clip((C[:, 1] - .80) / .30, 0, 1) * t_ ** 3 * R1.uniform(.3, 1.4))[:, None]
         lock(C, RN, .085 * WH, k_, ([0, .33, .62, .84, 1], [.72, 1., .66, .34, .01])); RINGS.append(len(LOCKS) - 1)
         if k_ == 2 and f_ > .9: TIPS.append((C, RN, 180 - bb[-1], .42 * WH + L, zz[-1]))

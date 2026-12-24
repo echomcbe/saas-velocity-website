@@ -47,7 +47,7 @@ for i, P in enumerate(LEG):
     for k, r in enumerate((.026, .023, .021, .020)): a_, z_ = P[2] + T * (k / 4 + .04), P[2] + T * ((k + 1) / 4 - .02); b.cap(f'l{i}cR', a_, z_, r * .82, r, .006)
 K.freeze()
 # ------------------------------------------------------------------ eyes: dark leaf green under a strict brow of bark
-EY_ = [(-.98, -.04), (-.62, .46), (.0, .72), (.62, .72), (1.00, .28), (.92, -.26), (.50, -.62), (-.10, -.72), (-.70, -.50)]
+EY_ = [(-.98, -.04), (-.62, .46), (.0, .72), (.62, .72), (1.00, .28), (.92, -.26), (.50, -.62), (-.10, -.72), (-.66, -.54), (-.91, -.30)]
 K.decal(q_(.196, .020, .170), (.50, .02, .86), .096 * U, EY_, 5, .010, dict(top='#0c8068', low='#d8ff8a', pupil='#14081e', lash='#2a0830', slit=.36, tall=.42, iris=(.02, -.10, 1.02), edge=.030, glow=.12))
 def soft_eye(x, y, shape, base=hero.eye_paint, **k):
     """One iris from rim to rim, laid out in small cells like the eye of an insect: gold round the pupil, leaf green, deep green at the edge. No corner, no white; the dark rim is a thin broken line."""

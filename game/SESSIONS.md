@@ -14,6 +14,30 @@ Four cloud sessions build this game at the same time, each on its own machine an
 2. `tools/board.sh` is the board for the agents on your machine. News of the main session: `BOARD.md` after `git fetch origin claude/funny-heisenberg-0pf1al`. Export yours with `tools/board.sh export NAME` (writes `BOARD-NAME.md`) before you push.
 3. Split the work among agents on your machine: one per class, or one per village. The machine has 4 cores and 16 GB, so four to six at once. All heavy runs go through the queues (`tools/play.sh`, `tools/forge/*.sh`), never around them.
 
+## Saving usage (24 December, the person's order, for every session)
+
+> "Change all of your tests to Sonnet 5.6 so that way we slow down the rate we are using our usage. Just keep an eye on it more." "Make sure that all of our different sessions are all running on that idea as well for the rules and stuff."
+
+The weekly limit of the plan is close (it starts again on Saturday 26 December, 16:00 UTC). All sessions share it. If it runs out, everything stands still.
+
+1. **Every test runs on Sonnet 5.6**: robot plays, browser runs, motion_check, map check, doors, balance, story_check, pairs render / game, packing and final renders of a creature whose design is already approved. Start such a helper with `model: "sonnet"`. ONE tester per machine; it stays and gets all test orders, instead of a new one for each test.
+2. **Opus 5.6 only for design and hard code**: form, face, light, fight, a fault nobody understands. Few at the same time: main at most 8, the other sessions at most 3 each.
+3. A builder tests nothing by itself any more beyond one quick look at its own preview. It writes one line on the board: `TEST what, file or id, what must be true`. The tester answers with faults only.
+4. A script costs nothing, a model that waits and looks costs much: put waiting, backups and queues into shell scripts, never wake a model every few minutes.
+5. Short messages, only when something is finished or decided. No reports in between, no thank-you messages. One picture sheet instead of five pictures, at most 1200 px wide.
+6. At most two rounds per creature before it comes to main; proportion in plain grey first, so that nothing expensive is built twice.
+7. Every session looks at its use every few hours (`get_session` without an id: `rate_limit_info`, `usage`) and does less at once if the warning stays.
+
+### Who works now on the main machine (24 December, 01:30 UTC)
+
+- **Group A, goes on** (Opus): aeonyx, parity, light (thinning, then Solaryn), effects, combat, sky-light, fire (Pyraxis first). Same rules: tests go to the tester.
+- **Tester** (Sonnet 5.6): reads the board for lines that start with TEST.
+- **Group B, everybody else**: finish ONLY the piece in your hands, no new piece, no new round.
+  1. Leave the game in a state that runs: what is live stays live, what is half done stays in your work folder.
+  2. Heavy runs that already wait in a line may stay there, but do not wait for them. For every creature whose design main has passed, write on the board: `TEST final ID: file /path/ID.glb (or build command), azimuth N, then pack, motion_check, pair`. The tester does the rest and shows the sheet to main.
+  3. Write what is open into `work/<your part>/OPEN.md`: what is done, what comes next, which file, which notes of main are not met yet. Short.
+  4. Hand back in at most 8 lines and stop. Main wakes you when your turn comes; you keep everything you know.
+
 ## Rules for all
 - Only your own files. Creatures: `tools/forge/creatures/<id>*.py`, `assets/creatures/<id>*`, your ids in `data/models.json` and `data/motion.json`, kits of your own in new files. Map: your places in `js/world/places/towns/` (and their files), new kit files. If something else must change, write to the main session what and why. `data/dex*.json` belongs to main.
 - Commit often, push only to your own branch, no pull request. Merge the main branch into yours about once per finished creature or place. Never rewrite pushed history.

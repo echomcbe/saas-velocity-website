@@ -33,7 +33,7 @@ for i, P in enumerate(LEG):
     for k_, r_ in enumerate((.024, .021, .020)): b.cap(f'l{i}cR', P[2] + T * (k_ / 3 + .06), P[2] + T * ((k_ + 1) / 3 - .04), r_ * .80, r_, .005)
 K.freeze()
 # ------------------------------------------------------------------ eyes: as round as they go, he does not want to miss anything
-EY_ = [(-.98, -.12), (-.68, .44), (-.04, .72), (.60, .62), (1.00, .14), (.92, -.38), (.50, -.76), (-.10, -.86), (-.70, -.62)]
+EY_ = [(-.98, -.12), (-.68, .44), (-.04, .72), (.60, .62), (1.00, .14), (.92, -.38), (.50, -.76), (-.10, -.86), (-.66, -.67), (-.91, -.40)]
 K.decal(q_(.156, .000, .150), (.50, .03, .86), .116 * U, EY_, 4, .010, dict(top='#0c8068', low='#d8ff8a', pupil='#14081e', lash='#2a0830', slit=.46, tall=.50, iris=(.02, -.09, 1.02), edge=.030, glow=.14))
 borrow(G_, 'leaf_05', 'soft_eye'); hero.eye_paint = soft_eye; eyes0 = K._eyes; borrow(G_, 'leaf_05', 'eyes'); K._eyes = eyes
 borrow(G_, 'leaf_05', 'mesh', 'tube', 'egg', 'thorn', 'blade', 'bristle', 'saw', change={'saw': [('== 0, 1.13, .90)', '== 0, 1.02, .98)')], 'bristle': [('r = .0022', 'r = .0015')]})

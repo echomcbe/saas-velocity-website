@@ -86,7 +86,7 @@ K.pal('pu', ['#fbdfe8', '#fff0f3', '#fffbfa'], glow=(.34, .42))
 def fur():
     HT = h(0, -.040, .262); hd_ = lambda P: np.linalg.norm(((P - K.hc) / H - V(0, .02, .06)) * V(1, 1, .72), axis=1) < .222; tp = lambda P: np.linalg.norm(P - HT, axis=1) / H; ex = lambda P: ((P - ep) @ KQ['u'] / KQ['z'], (P - ep) @ KQ['v'] / KQ['z']); fk_ = [h(*onskin(a, c)) for a, c in ((-.28, -1.04), (.13, -1.10), (.52, -1.02))]
     def keep(P, N):
-        x, y = ex(P); q = (P - K.hc) / H; hh = hd_(P); moon = (np.hypot(q[:, 0], q[:, 1] - .120) < .042) & (q[:, 2] > .05); mouth = (np.abs(P[:, 1] - K.my(P)) < .007) & (q[:, 2] > .13); fr = np.min([np.linalg.norm(P - f, axis=1) for f in fk_], 0) < .009
+        x, y = ex(P); q = (P - K.hc) / H; hh = hd_(P); moon = (np.hypot(q[:, 0], (q[:, 1] - .120 + .010) * .86) < .042 + .006) & (q[:, 2] > .05); mouth = (np.abs(P[:, 1] - K.my(P)) < .007) & (q[:, 2] > .13); fr = np.min([np.linalg.norm(P - f, axis=1) for f in fk_], 0) < .009
         return ~(hh & (((np.hypot((x + .06) / .84, y / .70) < 1.) & (q[:, 2] > .02)) | moon | mouth | fr | (np.linalg.norm(q - V(0, -.026, .292), axis=1) < .036))) & (P[:, 1] > .034)
     SG = [('faR', FR[0], FR[1], .062), ('fbR', FR[1], FR[2], .046), ('fcR', FR[2], FR[3], .040), ('baR', BK[0], BK[1], .110), ('bbR', BK[1], BK[2], .062), ('bcR', BK[2], BK[3], .044)]
     def seg(P): dd = np.array([np.linalg.norm(P - (a + (c - a) * np.clip((P - a) @ (c - a) / ((c - a) @ (c - a)), 0, 1)[:, None]), axis=1) / r for _, a, c, r in SG]); w = dd.argmin(0); ok = ((dd.min(0) < 1) | (P[:, 1] < .300)) & ~hd_(P) & ((w % 3 > 0) | ((np.abs(P[:, 0]) > .052) & (P[:, 1] < np.where(w == 0, .520, .600)))); return np.where(ok, w, -1)

@@ -123,3 +123,7 @@ Emmet is no longer "the last Ringbearer" but the man who carried the bag before 
 | Backstory, clues, opening, ending, pages, wrong theories | story (main) |
 | Dex, balance, growth, book pages | growth, training, ui (main) |
 | Review of every design | main session |
+
+## Aeonyx: not sculpted (24 December, 01:50)
+Words of the person: "Lowkey the all powerful one needs to be looking a little better looks a little to scylpted".
+This counts for all four mythical beings: a living animal, not a carved statue. The outline (body and horns are one circle, rings inside, twelve parts with their signs) stays. Real legs with shoulder, elbow, wrist and toes that carry weight; muscles, skin folds, a belly that breathes; soft velvet fur and a flowing mane against grown, chipped, overgrown horn; left and right not mirrored; wet deep eyes; a pose with weight in it. Plain grey head and body are judged first.

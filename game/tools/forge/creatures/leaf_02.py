@@ -55,7 +55,7 @@ def mouthy(P):   # an animal's mouth: split under the nose, down over the edge o
     a, z = np.abs(P[:, 0]) / H, (P[:, 2] - K.hc[2]) / H; return K.hc[1] + H * (MY0 - .013 * smooth(.0, .030, a) + .010 * smooth(MZ1 - .05, MZ0, z))
 K.my = lambda P: K.hc[1] + H * (MY0 - .012) + 0 * P[:, 0]   # level; the painted line is short and lies in the beard
 b.cut('head', h(.128, .010, .256), V(.066, .056, .040) * H, .032 * H, rot(0, 28)); b.ell('head', h(.122, .008, .164), V(.070, .064, .050) * H, .012 * H)
-EY_ = [(-.90, -.10), (-.66, .32), (-.06, .54), (.56, .40), (.90, -.06), (.78, -.50), (.32, -.80), (-.28, -.82), (-.74, -.54)]
+EY_ = [(-.90, -.10), (-.66, .32), (-.06, .54), (.56, .40), (.90, -.06), (.78, -.50), (.32, -.80), (-.28, -.82), (-.68, -.62), (-.86, -.36)]
 K.decal((.124, .008, .218), (.55, -.02, .83), .067, EY_, -5, .015, dict(top='#2f5a2a', low='#ffc24a', pupil='#06140f', lash='#1b3a22', slit=.48, tall=.48, iris=(.0, -.16, .86), edge=.022, glow=.20)); LIFT = True
 def old_eye(x, y, shape, base=hero.eye_paint, **k):
     """Amber that runs into the green of deep moss: one great round pupil, no white anywhere, and very much time."""

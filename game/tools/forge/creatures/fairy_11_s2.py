@@ -10,6 +10,8 @@ import hero as hero_
 from eyes import alive
 _s1 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fairy_11_s1.py')).read()
 exec(compile(_s1[_s1.index('# ================================================================ SHARED (fairy_11_s2'):_s1.index('# ================================================================ SHARED END')], 'fairy_11_s1', 'exec'), globals())
+ROSE = (.88, .60); SCALP = '#a2a066'
+PETAL = [('(1.0 * np.clip(lamp * 1.2 - .05', '(1.60 * np.clip(lamp * 1.2 + .04'), ('ed_ * .75); e = c * .05', 'ed_ * .75); e = c * .20')]      # the roses shine from their hearts
 K = Lit('fairy_11_s2'); G = Glow(K); b = K.b; B = b.bone; h = K.h; c_, e_ = K._c, K._e; rg = np.random.default_rng(112)
 # ================================================================ the body: narrow, on legs that are too long for it
 H = K.H = .80; K.S, K.L = .45, .20; K.alive = .05; K.shade = (.80, .66, .66); HC = K.hc = V(0, .590, .140); K.nk = [V(0, .485, .045), V(0, .525, .085)]; K.nb = K.nk[0]
@@ -46,6 +48,12 @@ def lid_one():
 lid_one()
 # ================================================================ the pose is built in: feet wide, arms out; only the chest comes out and the head goes in
 K.pose = dict(chest=[D(5), D(2), D(-3)], neck=[D(3), 0, 0], head=[D(-5), D(12), D(-7)], eaR=[D(-20), 0, D(-24)], eaL=[D(-16), 0, D(20)])
+# the heart of the rose that sits crooked over his ear shines: its warm light lies on the ear and cheek under it
+def LIGHT(c, P):
+    hd_ = np.linalg.norm((P - HC) / H, axis=1) < .31; PB = lambda n: (n, b.bones[b.names[n]][2]); ch = [PB('hips'), PB('spine'), PB('chest')]
+    rose_ = world(K, ch, V(-.165, .728, .140))[0]; t_, M_ = world(K, ch + [PB('neck'), PB('head')], V(0, 0, 0)); Q = P.copy(); Q[hd_] = P[hd_] @ M_.T + t_
+    k = np.clip(1.35 * np.exp(-(np.linalg.norm(Q - rose_, axis=1) / .165) ** 2), 0, 1)
+    return mix(c, np.clip(c * V(1.16, .66, .70) + V(.36, .03, .12), 0, 1), k), .62 * k
 plants()
 def bush():
     B('veil1', 'chest', (-.30, .52, .12))
@@ -53,10 +61,15 @@ def bush():
     def bone_at(p): return 'chest' if p[1] > .43 else 'spine' if p[1] > .33 else 'hips'
     def onhead(d):
         p, n = K.hit(HC, d, .45); q = (p - HC) / H
-        if q_spine(p[None])[0] > -.004 or (q[1] < .012 and q[2] > -.075) or q[1] < -.10 or np.linalg.norm(p - EC * V(np.sign(p[0]), 1, 1)) < .060 * H: return
+        if q_spine(p[None])[0] > -.030 or (q[1] < .012 and q[2] > -.075) or q[1] < -.10 or np.linalg.norm(p - EC * V(np.sign(p[0]), 1, 1)) < .060 * H: return
         front = smooth(-.08, .03, q[2])
-        for k_ in range(2 if front < .5 else 1): one(p + rg.normal(0, .006, 3), n + rg.normal(0, .34, 3), rg.uniform(.055, .105) + .020 * (1 - front), .0095, 'head', 'spG' if rg.random() < .5 else 'spA', rg.uniform(.5, 1.2))
-    rows(HC, .027, .032, onhead)
+        for k_ in range(2 if front < .5 else 1): one(p + rg.normal(0, .006, 3), n + rg.normal(0, .34, 3), rg.uniform(.062, .115) + .020 * (1 - front), .0102, 'head', 'hdG' if rg.random() < .5 else 'hdA', rg.uniform(.5, 1.2))
+    rows(HC, .031, .037, onhead)
+    def onedge(d):
+        p, n = K.hit(HC, d, .45); q = (p - HC) / H; v = q_spine(p[None])[0]
+        if v > .003 or v <= -.030 or (q[1] < .012 and q[2] > -.075) or q[1] < -.10 or np.linalg.norm(p - EC * V(np.sign(p[0]), 1, 1)) < .054 * H: return
+        soft(p, n + rg.normal(0, .10, 3), rg.uniform(.024, .034) + .6 * max(0., -v), .0072, 'head')
+    rows(HC, .017, .019, onedge)
     AR = ARMS
     def onback(d, gap=.004):
         p, n = K.hit(DC, d, .6); x = abs(p[0])

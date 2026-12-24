@@ -11,6 +11,7 @@ from lightkit2 import *
 import hero as hero_
 from eyes import alive
 GREY = bool(os.environ.get('GREY'))
+ROSE = (1.0, .52); SCALP = '#b0946a'; LIGHT = None      # rose in the quill tips (how much, from where along the quill), colour of the scalp under them, light painted on the skin
 K = Lit('fairy_11'); G = Glow(K); b = K.b; B = b.bone; h = K.h; c_, e_ = K._c, K._e; rg = np.random.default_rng(11)
 # ================================================================ the body: a round pear standing on two short legs, the back a dome
 H = K.H = 1.0; K.S, K.L = .55, .24; K.alive = .05; K.shade = (.80, .66, .66); HC = K.hc = V(0, .790, .105); K.nk = [V(0, .60, .015), V(0, .69, .055)]; K.nb = K.nk[0]
@@ -66,6 +67,7 @@ def coat(A, N, q, P):
     fc = fc * (1 + .07 * f1)[:, None]
     c = mix(c, fc, hd)
     ear = smooth(.110, .082, np.linalg.norm(A - EC, axis=1)) * (yy > .11); c = mix(c, ramp(['#7a4628', '#a86a3a', '#d8a070'], (yy - .12) / .12), ear); inn = ear * smooth(.052, .034, np.linalg.norm((A - EC) @ ER * V(1, .9, 0), axis=1)) * (N[:, 2] > 0); c = mix(c, hexc('#e89a8a'), inn * .85)
+    sc = smooth(.000, -.012, q_spine(P)) * smooth(.30, .26, np.linalg.norm(q, axis=1)) * (1 - ear); c = mix(c, hexc(SCALP) * (1 + .5 * w)[:, None], sc)
     # soft tufts, painted along the growth: outwards from the nose on the face, downwards on the body; more light than dark, never a line
     d_ = q - V(0, -.036, .318); r_ = np.linalg.norm(d_, axis=1) + 1e-6; u_ = d_ / r_[:, None]
     face_ = .6 * noise3(np.c_[u_[:, 0] * 26, u_[:, 1] * 26, r_ * 30], 1., 2) + .4 * noise3(np.c_[u_[:, 0] * 46, u_[:, 1] * 46, r_ * 55], 1., 2)
@@ -73,6 +75,8 @@ def coat(A, N, q, P):
     st_ = np.where(hd > .5, face_, body_) - .5; calm = 1. - .65 * np.maximum(bel, mask * hd) ; k_ = np.clip(st_ * 1.5 + .012, -.09, .12) * calm * (1 - paw)
     c = c * (1 + k_)[:, None]
     e = c * (.05 * hd * mask)[:, None]
+    if LIGHT:
+        c, lit = LIGHT(c, P); e = e + c * lit[:, None]
     return c, e
 K.coatfn = coat; K.furtip = .05
 def paint(A, N, q, P): c, e = K.coatfn(A, N, q, P); return np.ones(len(A)), c, e.max(1) / np.maximum(c.max(1), .05)
@@ -99,6 +103,14 @@ def eye(x, y, shape, **k):
         w = k_ * smooth(1.12, .80, np.hypot(x - px, y - py) / s_); c[..., :3] = c[..., :3] + (1 - c[..., :3]) * w[..., None]; e = e + (.7 * w)[..., None]
     return c, np.clip(e, 0, 1)
 hero_.eye_paint = eye
+def lid_ring():
+    """A thin, smooth, closed lid along the outline of the drawn eye: it hides the saw-tooth where the simplified skin meets the ball."""
+    q = K.dec[0]; sh = np.array(K.eshape, float); P = catmull(np.c_[np.vstack([sh[-2:], sh, sh[:3]]), np.zeros(len(sh) + 5)], 24 * (len(sh) + 5))[:, :2]
+    i0 = int(np.argmin(np.linalg.norm(P[:len(P) // 2] - sh[0], axis=1))); i1 = len(P) // 2 + int(np.argmin(np.linalg.norm(P[len(P) // 2:] - sh[0], axis=1))); P = P[i0:i1 + 1]; P = P[np.linspace(0, len(P) - 1, 41).astype(int)]; P[-1] = P[0]
+    o = K.ep + (q['u'] * P[:, :1] * 1.01 + q['v'] * P[:, 1:] * 1.01) * q['z']; o = K.drop(b.arrays(), o, K.ed) + K.ed * .0022
+    for _ in range(3): o[1:-1] = o[1:-1] * .5 + (o[:-2] + o[2:]) * .25
+    K.pal('rim', ['#6a4430'], rough=.8); G.tube(o, (.0040 + .0016 * smooth(-.2, .7, P[:, 1])) * K.H, 'rim', 'head', n=len(o), seg=5, mirror=True, closed=True)
+lid_ring()
 # ================================================================ the pose: upright, shy, head a little down and to the side
 K.pose = dict(hips=[D(-9), 0, D(3)], spine=[D(-5), 0, D(-3)], chest=[D(1), D(3), D(-2)], neck=[D(11), D(3), D(5)], head=[D(12), D(19), D(13)], eaR=[D(-10), 0, D(-12)], eaL=[D(-4), 0, D(8)])
 PB = lambda n: (n, b.bones[b.names[n]][2]); CH = [PB('hips'), PB('spine'), PB('chest')]
@@ -232,7 +244,7 @@ def garden():
     # ------------------------------------------------------------ the coat: real single spines in even rows, like roof tiles, all back and out
     def spine_tex(root, band, tip):
         def f(t, x):
-            c = ramp2([root, root, band, band, tip], np.interp(t, [0, .28, .46, .72, .90, 1], [0, .25, .50, .75, 1., 1.])); c = c * (1 + .10 * np.sin(x * 9))[..., None]; return c, 1. + 0 * t, c * .06
+            c = ramp2([root, root, band, band, tip], np.interp(t, [0, .28, .46, .72, .90, 1], [0, .25, .50, .75, 1., 1.])); c = c * (1 + .10 * np.sin(x * 9))[..., None]; k = smooth(ROSE[1], .96, t) * ROSE[0]; c = mix(c, hexc('#f25a7e'), k); return c, 1. + 0 * t, c * (.06 + .34 * k)[..., None]
         return f
     G.tex('spA', 32, 128, spine_tex('#3a281a', '#e2c692', '#3c2a1c'), True); G.tex('spG', 32, 128, spine_tex('#44361e', '#c8cc80', '#3e5a26'), True); G.tex('spN', 32, 128, spine_tex('#221c1a', '#c4c2ae', '#202a2e'), True)
     COUNT = [0]
@@ -247,11 +259,21 @@ def garden():
             for j in range(m):
                 ph = (j + .5 * (i % 2)) / m * TAU; a = th + rg.uniform(-.015, .015); fn(V(np.sin(a) * np.sin(ph), np.sin(a) * np.cos(ph), np.cos(a)))
             th += gap_t / R0; i += 1
+    G.tex('hdA', 32, 128, spine_tex(SCALP, '#e2c692', '#e8c8a0'), True); G.tex('hdG', 32, 128, spine_tex(SCALP, '#c8cc80', '#c0c480'), True); G.tex('eA', 32, 64, spine_tex(SCALP, SCALP, '#dcc090'), True)
+    def soft(p, n, L, r, bone):
+        """A short fur-quill, closed at both ends, its root in the colour of the scalp."""
+        n = unit(V(*n)); f = V(0, -.22, -1.); d = unit(f - n * (f @ n) + n * .35 + V(0, -.10, 0)); e1 = unit(np.cross(d, V(.3, 1., .1))); e2 = np.cross(d, e1); a = np.arange(5) / 4. * TAU; ring = e1 * np.cos(a)[:, None] + e2 * np.sin(a)[:, None]
+        p = V(*p) - n * .006; C = [p, p + d * L * .42 + n * L * .20, p + d * L + n * L * .24]; G.sheet('eA', np.array([C[i] + ring * rr for i, rr in enumerate((.0006, r, .0002))]), bone, ring[None] * np.ones((3, 1, 1))); COUNT[0] += 1
     def onhead(d):
         p, n = K.hit(HC, d, .5); q = p - HC
-        if q_spine(p[None])[0] > -.004 or (q[1] < .012 and q[2] > -.075) or p[1] < .645 or np.linalg.norm(p - EC * V(np.sign(p[0]), 1, 1)) < .066: return
-        front = smooth(-.08, .03, q[2]); one(p, n + rg.normal(0, .04, 3), rg.uniform(.068, .086) + .022 * (1 - front), .0100, 'head', 'spA', .55 + .25 * front)
-    rows(HC, .025, .030, onhead)
+        if q_spine(p[None])[0] > -.030 or (q[1] < .012 and q[2] > -.075) or p[1] < .645 or np.linalg.norm(p - EC * V(np.sign(p[0]), 1, 1)) < .066: return
+        front = smooth(-.08, .03, q[2]); one(p, n + rg.normal(0, .04, 3), rg.uniform(.072, .092) + .022 * (1 - front), .0104, 'head', 'hdA', .55 + .25 * front)
+    rows(HC, .0286, .0350, onhead)
+    def onedge(d):
+        p, n = K.hit(HC, d, .5); q = p - HC; v = q_spine(p[None])[0]
+        if v > .003 or v <= -.030 or (q[1] < .012 and q[2] > -.075) or p[1] < .645 or np.linalg.norm(p - EC * V(np.sign(p[0]), 1, 1)) < .058: return
+        soft(p, n + rg.normal(0, .08, 3), rg.uniform(.026, .038) + .9 * max(0., -v), .0076, 'head')
+    rows(HC, .017, .019, onedge)
     AR = _A[_m]
     def onback_(d):
         p, n = K.hit(DC, d, .9); x = abs(p[0])

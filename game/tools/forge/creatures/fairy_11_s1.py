@@ -18,6 +18,7 @@ def piece(a, b_, change=()):
     exec(compile(textwrap.dedent(c), 'fairy_11', 'exec'), globals())
 def eyed(P): d = P - K.ep; return np.hypot(d @ EDX['u'], (d @ EDX['v']) * 1.10) / EDX['z'] + 9. * (np.abs(d @ K.ed) > .10)
 MUZZLE = 0.
+ROSE = (.45, .74); SCALP = '#9c9c5c'; LIGHT = None; PETAL = ()
 def head_and_face(eye_size, ear_k=1.):
     """The grown one's head, eyes, mouth and ears, K.H times as large; young eyes are bigger."""
     global EDX, MT, EC, ER
@@ -47,10 +48,12 @@ def colours(mouth=()):
     piece('ellipsoid(h(0, -.034, .315)', "K.pal('claw'", [("K.pal('glint', ['#fff8ee'], glow=.55, rough=.2); ", ''), ('h(0, -.034, .315)', f'h(0, -.034, {.315 + MUZZLE})'), ('h(-.010, -.017, .336)', f'h(-.010, -.017, {.336 + MUZZLE})'), ('(.030, .026, .025)', '(.030 * H, .026 * H, .025 * H)'), ('(.0095, .0058, .004)', '(.0095 * H, .0058 * H, .004 * H)')])
     K.pal('claw', ['#c89a84', '#f0d8c4'], rough=.5)
     piece('def eye(x, y, shape, **k):', 'hero_.eye_paint = eye'); hero_.eye_paint = eye
+    piece('def lid_ring():', 'lid_ring()\n# ===')
+    lid_ring()
 NIGHTY = -1.           # the young carry their leaves and buds in daylight colours
 def plants():
     """Leaves, sprigs, roses, stalks and single spines of the grown one."""
-    piece("    K.pal('thorn', ", '    def mark():', [('p[1] < .46 + .14 * rg.random()', 'p[1] < NIGHTY + .14 * rg.random()')])
+    piece("    K.pal('thorn', ", '    def mark():', [('p[1] < .46 + .14 * rg.random()', 'p[1] < NIGHTY + .14 * rg.random()'), *PETAL])
     piece('    def rose(c, up, R', '    def onback(d', [('c[1] < .56', 'c[1] < NIGHTY')])
     piece('    def spine_tex(', '    def onhead(d):')
     K.pal('thorn', ['#6a6a30', '#a8a860', '#e8dca8', '#fff0cc'], rough=.7, glow=(.0, .05)); K.pal('thorn2', ['#5a5428', '#94904c', '#dcd098', '#f8e8c0'], rough=.7)
@@ -76,12 +79,14 @@ K = Lit('fairy_11_s1'); G = Glow(K); b = K.b; B = b.bone; h = K.h; c_, e_ = K._c
 H = K.H = .80; K.S, K.L = .28, .18; K.alive = .05; K.shade = (.80, .66, .66); HC = K.hc = V(0, .340, .060); K.nk = [V(0, .250, .000), V(0, .290, .030)]; K.nb = K.nk[0]
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, .12, -.03]); B('spine', 'hips', [0, .17, -.05]); B('chest', 'spine', [0, .21, -.02]); B('neck', 'chest', K.nk[0]); B('head', 'neck', h(0, -.13, -.07)); B('jaw', 'head', h(0, -.10, .03))
 b.ell('hips', [0, .158, -.035], [.190, .160, .180], .10); b.ell('spine', [0, .250, -.095], [.200, .195, .165], .09); b.ell('chest', [0, .210, .030], [.150, .125, .115], .07)
-BK = [V(.095, .120, .010), V(.185, .085, .090), V(.205, .050, .145), V(.250, .100, .215)]; FR = [V(.128, .212, .150), V(.182, .180, .214), V(.162, .170, .278), V(.124, .184, .332)]; K.fr, K.bk = FR, BK
+BK = [V(.095, .120, .010), V(.185, .085, .090), V(.212, .050, .150), V(.240, .112, .196)]; FR = [V(.128, .212, .150), V(.182, .180, .214), V(.162, .170, .278), V(.124, .184, .332)]; K.fr, K.bk = FR, BK
 for n, J, par in (('f', FR, 'chest'), ('b', BK, 'hips')):
     p_ = par
     for q, j in zip('abc', J): K.pair(n + q, p_, j); p_ = n + q
 b.cap('baR', BK[0], BK[1], .072, .052, .035); b.cap('bbR', BK[1], BK[2], .048, .034, .020); b.cap('bcR', BK[2], BK[3], .030, .034, .016)
-for i in range(3): q = BK[3] + V((i - 1) * .022, .012 - .004 * (i != 1), .010); b.cap('bcR', q - V(0, .012, .012), q, .0165, .0150, .006)
+FU = unit(BK[3] - BK[2]); FS = unit(np.cross(FU, V(0, 0, 1))); FN = unit(V(0, 0, 1) - FU * FU[2])
+TOE = [BK[3] + FS * (i - 1.5) * .0215 + FU * (.031 - .006 * abs(i - 1.5)) for i in range(4)]
+for q in TOE: b.cap('bcR', q - FU * .020, q, .0100, .0112, .0025)
 b.cap('faR', FR[0], FR[1], .060, .052, .025); b.cap('fbR', FR[1], FR[2], .050, .042, .012); ax_ = unit(FR[3] - FR[2]); b.cap('fcR', FR[2], lerp(FR[2], FR[3], .75), .038, .036, .010); PAW = lerp(FR[2], FR[3], .80); b.ell('fcR', PAW, [.040, .036, .038], .008)
 for i in range(3): q = PAW + V((i - 1) * .006, (i - 1) * .020, -.003 * abs(i - 1)) + ax_ * .020; b.cap('fcR', q, q + ax_ * .012, .0140, .0125, .005)
 head_and_face(.066, .95)
@@ -93,9 +98,22 @@ def body_colour(A, N, q, P, w):
     bk = np.maximum(smooth(-.01, -.08, A[:, 2] - .09 * smooth(.10, .20, A[:, 0])), smooth(.02, -.03, q_spine(P))) * smooth(.03, .08, y); c = mix(c, ramp(['#384020', '#4c5428', '#667038'], (y - .1) / .4 + .2 * w), bk * .9)
     paw = np.maximum(arm * smooth(.050, .038, np.linalg.norm(A - PAW - ax_ * .012, axis=1)), smooth(.095, .055, np.linalg.norm(A - lerp(BK[2], BK[3], .6), axis=1))); c = mix(c, ramp(['#b86a5c', '#dc9488', '#f4bcac'], .5 + .4 * N[:, 1] + .6 * w), paw)
     return c, paw, bel
-colours([('+ .007 * smooth(.010, .032, P[:, 0])', '- .0050 * smooth(.012, .032, np.abs(P[:, 0]))')])
-for i in range(3):
-    q = BK[3] + V((i - 1) * .022, .012, .022); G.tube([q - V(0, .002, .008), q + V(0, 0, .004), q + V(0, -.006, .012)], [.0050, .0038, .0006], 'claw', 'bcR', n=4, seg=5, mirror=True)
+colours([('+ .007 * smooth(.010, .032, P[:, 0])', '+ .0050 * smooth(.008, .030, np.abs(P[:, 0]))')])
+K.pal('pad', ['#d85c74', '#ee7c8c'], rough=.55, glow=(.04, .10))
+for q in TOE: G.tube([q + FU * .007, q + FU * .016 + FN * .002, q + FU * .022 + FN * .006], [.0040, .0028, .0005], 'claw', 'bcR', n=4, seg=4, mirror=True)
+for sg, sd in ((1, 'R'), (-1, 'L')):      # the soft pad and a bean under every toe
+    ellipsoid((BK[3] - FU * .012 + FN * .031) * V(sg, 1, 1), (.021, .018, .009), 'pad', 'bc' + sd, 12, 7)
+    for q in TOE: ellipsoid((q - FU * .002 + FN * .0100) * V(sg, 1, 1), (.0070, .0080, .0045), 'pad', 'bc' + sd, 7, 5)
+# the bud is a little lantern: its warm light lies on nose, chin and paws
+K.pal('nose', ['#220c16', '#451a24', '#8a3c3c'], rough=.10, glow=(.05, .12))
+def LIGHT(c, P):
+    Q = P.copy(); hd_ = np.linalg.norm((P - HC) / H, axis=1) < .31
+    t_, M_ = world(K, CH + [PB('neck'), PB('head')], V(0, 0, 0)); Q[hd_] = P[hd_] @ M_.T + t_
+    for sg, sd in ((1, 'R'), (-1, 'L')):
+        F_ = V(sg, 1, 1); m = (~hd_) & (P[:, 0] * sg > .03) & (np.linalg.norm(P - lerp(FR[2], FR[3], .6) * F_, axis=1) < .085)
+        t_, M_ = world(K, CH + [(n + sd, b.bones[b.names[n + sd]][2]) for n in ('fa', 'fb', 'fc')], V(0, 0, 0)); Q[m] = P[m] @ M_.T + t_
+    k = np.clip(1.25 * np.exp(-(np.linalg.norm(Q - BUD - V(0, -.050, -.010), axis=1) / .115) ** 2), 0, 1)
+    return mix(c, np.clip(c * V(1.18, .72, .66) + V(.34, .05, .08), 0, 1), k), .62 * k
 for i in range(3):      # short claws on the little paws
     q = PAW + V((i - 1) * .006, (i - 1) * .020, -.003 * abs(i - 1)) + ax_ * .040; G.tube([q - ax_ * .006, q + ax_ * .006, q + ax_ * .014 + V(0, -.006, 0)], [.0060, .0044, .0007], 'claw', 'fcR', n=4, seg=5, mirror=True)
 K.pose = dict(head=[D(7), D(8), D(9)], eaR=[D(-14), 0, D(-16)], eaL=[D(-8), 0, D(12)])
@@ -111,7 +129,7 @@ def garden():
     leaf(C[9], (-.85, .45, .1), (.1, .4, 1), .095, .038, 'chest', 'leafa')
     def bud_tex(t, x):
         w = nz(t, x, 3., 3., 41, 3) - .5; c = ramp2(['#ff9a44', '#ff8450', '#f8607a', '#e03c74', '#c02864'], t * .95 + .14 * w); edge = smooth(.55, 1., x); c = mix(c, hexc('#8c1448'), edge * .60); c = mix(c, hexc('#ffd0b0'), smooth(-.55, -1., x) * .55)
-        e = c * (.55 * np.exp(-((t - .30) / .42) ** 2) * (1 - .6 * edge) + .10)[..., None]; return c, 1. + 0 * t, e
+        c = mix(c, hexc('#5c0a30'), smooth(.40, 1., np.abs(x)) * .72); h_ = np.exp(-((t - .36) / .34) ** 2) * (1 - .9 * np.abs(x) ** 1.6); c = mix(c, hexc('#ffa850'), h_ ** 2 * .55); e = hexc('#ff6a30') * (.80 * h_ ** 1.5 * (1 - .7 * edge))[..., None] + c * .10; return c, 1. + 0 * t, e
     G.tex('budL', 64, 128, bud_tex, True)
     AX = unit(V(0, -1, .16)); e1 = unit(np.cross(AX, V(0, 0, 1))); e2 = np.cross(e1, AX); LEN = .140; U = [0, .10, .24, .40, .58, .76, .90, 1.]; RR = [.016, .042, .056, .058, .047, .030, .014, .001]
     def around(u, a, k=1.): u, a = np.broadcast_arrays(u, a); r = np.interp(u, U, RR) * k; return BUD + AX * (u * LEN)[..., None] + (e1 * np.cos(a)[..., None] + e2 * np.sin(a)[..., None]) * r[..., None]
@@ -126,17 +144,22 @@ def garden():
         for p0, p1, rad, bone in ((FR[0], FR[1], .056, 'fa' + sd), (FR[1], FR[2], .047, 'fb' + sd)):
             ax = unit(p1 - p0); f1_ = unit(np.cross(ax, V(0, 0, 1))); f2_ = np.cross(ax, f1_)
             for i, t_ in enumerate((.12, .34, .56, .78, .98)):
-                for j in range(15):
-                    a = (j + .5 * (i % 2)) / 15 * TAU; o = f1_ * np.cos(a) + f2_ * np.sin(a)
+                for j in range(13):
+                    a = (j + .5 * (i % 2)) / 13 * TAU; o = f1_ * np.cos(a) + f2_ * np.sin(a)
                     if o[0] < -.3: continue
                     q = lerp(p0, p1, t_) + o * (rad * .92); G.petal([q * V(sg, 1, 1), (q + ax * .013 + o * .003) * V(sg, 1, 1), (q + ax * .026 + o * .003) * V(sg, 1, 1)], o * V(sg, 1, 1), .0048, 'tuft', bone, 'lock', cup=.3, m=4, q=3)
     # ------------------------------------------------------------ short soft spines, turning green
     DC = V(0, .17, -.05)
     def onhead(d):
         p, n = K.hit(HC, d, .45); q = (p - HC) / H
-        if q_spine(p[None])[0] > -.004 or (q[1] < .012 and q[2] > -.075) or q[1] < -.13 or np.linalg.norm(p - EC * V(np.sign(p[0]), 1, 1)) < .060 * H: return
-        front = smooth(-.08, .03, q[2]); one(p, n + rg.normal(0, .05, 3), rg.uniform(.044, .056) + .014 * (1 - front), .0086, 'head', 'spG' if rg.random() < .55 else 'spA', .55 + .25 * front)
-    rows(HC, .024, .028, onhead)
+        if q_spine(p[None])[0] > -.030 or (q[1] < .012 and q[2] > -.075) or q[1] < -.13 or np.linalg.norm(p - EC * V(np.sign(p[0]), 1, 1)) < .060 * H: return
+        front = smooth(-.08, .03, q[2]); one(p, n + rg.normal(0, .05, 3), rg.uniform(.048, .062) + .014 * (1 - front), .0092, 'head', 'hdG' if rg.random() < .55 else 'hdA', .55 + .25 * front)
+    rows(HC, .028, .034, onhead)
+    def onedge(d):
+        p, n = K.hit(HC, d, .45); q = (p - HC) / H; v = q_spine(p[None])[0]
+        if v > .003 or v <= -.030 or (q[1] < .012 and q[2] > -.075) or q[1] < -.13 or np.linalg.norm(p - EC * V(np.sign(p[0]), 1, 1)) < .054 * H: return
+        soft(p, n + rg.normal(0, .08, 3), rg.uniform(.019, .027) + .6 * max(0., -v), .0066, 'head')
+    rows(HC, .016, .018, onedge)
     AR = ARMS
     def onback(d, gap=.004):
         p, n = K.hit(DC, d, .6); x = abs(p[0])
@@ -145,7 +168,7 @@ def garden():
     def back(d):
         q = onback(d)
         if q: one(q[0], q[1] + rg.normal(0, .06, 3), rg.uniform(.050, .064), .0100, 'spine' if q[0][1] > .17 else 'hips', 'spG' if rg.random() < .6 else 'spA', .75)
-    rows(DC, .028, .032, back)
+    rows(DC, .0294, .0335, back)
     print('spines', COUNT[0])
     # ------------------------------------------------------------ between them small tight green buds
     K.pal('budg', ['#3c5c24', '#6c9434', '#a8c858', '#f4e4b0'], rough=.6, glow=(.02, .14))

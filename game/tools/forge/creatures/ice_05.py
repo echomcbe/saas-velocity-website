@@ -72,7 +72,7 @@ lid((0, 1, 2, 3, 4), .22, .0095, .002, .013); lid((0, 7, 6, 5, 4), -.18, .0072, 
 def paddle(n, parent, C_, W_, nrm, flat, bones, k0=.08):
     P = catmull([V(*q) for q in C_], 61); w = PI(np.linspace(0, 1, len(W_)), W_)(np.linspace(0, 1, 61)); par = parent; M = catmull([V(*q) for q in nrm], 61)
     for i in range(bones): K.pair(n + 'abc'[i], par, P[int(60 * i / bones)]); par = n + 'abc'[i]
-    for i in range(60): T = unit(P[i + 1] - P[i]); m = unit(M[i] - T * (M[i] @ T)); b.slab(n + 'abc'[min(bones - 1, i * bones // 60)] + 'R', P[i], P[i + 1], w[i], w[i + 1], m, flat * (1.45 - .8 * i / 60), k0 if i < 7 else .024)          # sixty short pieces: with fewer the fin has steps
+    for i in range(60): T = unit(P[i + 1] - P[i]); m = unit(M[i] - T * (M[i] @ T)); b.slab(n + 'abc'[min(bones - 1, i * bones // 60)] + 'R', P[i], P[i + 1], w[i], w[i + 1], m, flat * (1.45 - .8 * i / 60), k0 if i < 2 else .005)          # sixty short pieces: with fewer the fin has steps
     return P, w
 PF, PW = paddle('pf', 'body0', [(.255, 1.035, .600), (.410, .925, .565), (.580, .850, .460), (.720, .870, .330), (.790, .955, .230)], [.105, .150, .175, .130, .022], [(.45, .85, .20), (.45, .85, .2), (.25, .95, .2), (-.35, .90, .2), (-.75, .60, .2)], .20, 2)
 K.pair('fla', 'body5', V(.045, 1.252, -1.30)); B('veil0', 'flaR', V(.55, 1.29, -1.80)); B('veil1', 'flaL', V(-.55, 1.29, -1.80))

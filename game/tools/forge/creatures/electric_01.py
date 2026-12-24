@@ -209,12 +209,12 @@ for i in range(5):  # from drum to drum. In the middle the stroke crosses the op
     (p, _, r0), (q, _, r1) = SLOT[i], SLOT[i + 1]; d = unit(q - p); m_ = i == 2; q_ = strike(p + d * r0 * 1.04 + V(0, 0, .03), q - d * r1 * 1.04 + V(0, 0, .03), (0, .10 if m_ else 0, 0), .075 if m_ else .085, .0085 if m_ else .0070, 40 + i, 2 if m_ else 1, 0, (.7, .7)); lightning(q_, f'drumorb{i}'); LIT.append(np.vstack([w for w, _ in q_]))
 p_ = K.hit(h(.082, -.156, .10), V(.02, 0, 1.), .6)[0]; K.hard2([p_ + V(-.001, -.026, -.026) * H, p_ + V(.001, -.003, -.009) * H, p_ + V(.003, .012, -.005) * H, p_ + V(.002, .027, -.008) * H], .76 * np.array([.0110, .0126, .0082, .0007]) * H, 'tusk', 'jaw', True, n=6, seg=7)  # two short strong fangs of pale lightning crystal, the gum swells round their roots
 # rain falls out of the flat base of the cloud, thins, and is gone before it reaches the ground
-g_ = np.random.default_rng(6)
+g_ = np.random.default_rng(6); drop = lambda: g_.choice([.28, .45, .70, 1., 1.45], p=[.22, .24, .24, .18, .12]) * g_.uniform(.85, 1.15)  # every drop its own length, else it is a comb
 for n, (bn, par, C_, sx, sz, top, cnt) in enumerate((('veil0', 'spine', V(.17, 0, .06), .17, .17, .80, 26), ('veil1', 'hips', V(.20, 0, -.70), .20, .24, .78, 26), ('veil2', 'faR', V(1.02, 0, -.10), .10, .15, 1.02, 14))):
     K.pair(bn, par[:-1] if par.endswith('R') else par, C_ + V(0, top, 0))
-    for j in range(cnt): u = ((j * .618) % 1) ** 1.25; x, z = C_[0] + g_.uniform(-1, 1) * sx, C_[2] + g_.uniform(-1, 1) * sz; y = top - .03 - u * (top - .12); l = .205 * (1 - .66 * u) * g_.uniform(.8, 1.2); r = .0046 * (1 - .55 * u); K.hard2([V(max(x, .02), y, z), V(max(x, .02), y - l * .5, z), V(max(x, .02), y - l, z)], [r * .08, r * .75, r], 'rain', bn + 'R', n=5, seg=4)
+    for j in range(cnt): u = ((j * .618) % 1) ** 1.25; x, z = C_[0] + g_.uniform(-1, 1) * sx, C_[2] + g_.uniform(-1, 1) * sz; y = top - .03 - u * (top - .12); l = .205 * (1 - .66 * u) * drop(); r = .0046 * (1 - .55 * u); K.hard2([V(max(x, .02), y, z), V(max(x, .02), y - l * .5, z), V(max(x, .02), y - l, z)], [r * .08, r * .75, r], 'rain', bn + 'R', n=5, seg=4)
 K.pair('veil3', 'jaw', h(.03, -.44, .17))
-for j in range(12): u = ((j * .618) % 1) ** 1.2; x = g_.uniform(.012, .085); q = h(x, -.42 - .30 * u - .5 * max(0, .05 - x), .17 + g_.uniform(-.05, .05)); l = .165 * (1 - .60 * u); r = .0044 * (1 - .50 * u); K.hard2([q, q - UP * l * .5, q - UP * l], [r * .08, r * .75, r], 'rain', 'veil3R', n=5, seg=4)
+for j in range(12): u = ((j * .618) % 1) ** 1.2; x = g_.uniform(.012, .085); q = h(x, -.42 - .30 * u - .5 * max(0, .05 - x), .17 + g_.uniform(-.05, .05)); l = .165 * (1 - .60 * u) * drop(); r = .0044 * (1 - .50 * u); K.hard2([q, q - UP * l * .5, q - UP * l], [r * .08, r * .75, r], 'rain', 'veil3R', n=5, seg=4)
 # ------------------------------------------------------------ light: a bolt in the chest, cracks down the arms, slow lightning in the cloud
 BOLT = np.array([(-.020, .200), (.085, .200), (.030, .035), (.092, .035), (-.062, -.215), (-.012, -.030), (-.078, -.030)])
 def poly(P, Q):  # signed distance to a polygon in 2D, negative inside
@@ -388,3 +388,4 @@ def done_(out, *a, **k):  # the power belongs to the fist, but the nearest bone 
 K.done = done_
 from zapkit import firm; firm(K)
 K.save(tris=70000)
+from dab import dab; dab(sys.argv[1], auto=True)  # tiny black flecks of the shadow pass

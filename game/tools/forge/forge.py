@@ -125,7 +125,8 @@ def grid(A, lo, n, s):
     return G
 
 def grads(A, P, e=.0015):
-    g = np.stack([field(A, P + np.eye(3)[i] * e) - field(A, P - np.eye(3)[i] * e) for i in range(3)], 1); return g / (np.linalg.norm(g, axis=1, keepdims=True) + 1e-12)
+    """Directions of the skin. Every shape is asked: in the fast cells of field() the value jumps between neighbours where a giant's wide blends meet, and single directions pointed anywhere (specks of belly colour on the shoulder)."""
+    P = np.ascontiguousarray(P, np.float64); g = np.stack([_field_all(A, P + np.eye(3)[i] * e) - _field_all(A, P - np.eye(3)[i] * e) for i in range(3)], 1); return g / (np.linalg.norm(g, axis=1, keepdims=True) + 1e-12)
 
 def polygonise(A, lo, hi, s):
     from skimage.measure import marching_cubes
@@ -135,7 +136,7 @@ def polygonise(A, lo, hi, s):
     v = v * s; v[:, 0] -= (half.shape[0] - 1) * s; v[:, 1] += lo[1]; v[:, 2] += lo[2]; return v, f[:, ::-1]
 
 @njit(parallel=True, fastmath=True, cache=True)
-def skin(A, P, nb, side):
+def _skin(A, P, nb, side):
     """Bone weights from how close each point is to the muscles owned by each bone."""
     W = np.zeros((P.shape[0], nb), np.float32)
     for q in prange(P.shape[0]):
@@ -148,6 +149,11 @@ def skin(A, P, nb, side):
         for b in range(nb): w = math.exp(-(m[b] - mm) / wd) if m[b] < 1e2 else 0.; W[q, b] = w; t += w
         for b in range(nb): W[q, b] /= t
     return W
+JOINT = [.022, ()]  # how wide the skin passes from one bone to the next (metres), and the bones that keep a sharp border (head, jaw). kit.finish sets it to fit the size of the triangles
+def skin(A, P, nb, side):
+    W = _skin(A, P, nb, side); w, hd = JOINT
+    if w <= .0221: return W
+    m = np.clip((.30 - W[:, list(hd)].sum(1)) / .25, 0, 1); m = (m * m * (3 - 2 * m))[:, None]; U = W.astype(float) ** (.022 / w); U /= U.sum(1, keepdims=True); np.put_along_axis(U, np.argsort(-U, axis=1)[:, 4:], 0., 1); U /= U.sum(1, keepdims=True); return (W * (1 - m) + U * m).astype(np.float32)
 
 # ---- Hard parts: horns, claws, teeth, spines and wing fingers as swept tubes ----
 def catmull(P, n):

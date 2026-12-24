@@ -62,8 +62,8 @@ toes('fcR', W_, ((-.075, .110, -.30, 1., .20), (-.022, .135, -.06, 1., .27), (.0
 c, e = K._c, K._e; K.nz = 1.5; K.nos = []; h = K.h; i0 = len(b.p)
 e('head', (0, .030, -.030), (.270, .250, .270), .08); e('head', (.140, -.070, .080), (.150, .140, .170), .08); e('head', (0, .060, .150), (.170, .130, .160), .08); e('head', (.165, .115, .110), (.075, .050, .085), .06); e('head', (.070, -.085, .235), (.100, .085, .150), .09)
 BK = catmull([V(*q) for q in ((0, -.010, .200), (0, -.045, .460), (0, -.125, .770), (0, -.270, 1.090), (0, -.455, 1.370), (0, -.625, 1.550))], 25); br_ = lambda t: float(np.interp(t, [0, .2, .45, .7, .90, 1.], [.150, .100, .067, .048, .036, .026]))
-for i in range(0, 24, 3): c('head', BK[i], BK[i + 3], br_(i / 24), br_((i + 3) / 24), .035)
-for i in range(0, 15, 3): c('head', BK[i] + UP * br_(i / 24) * .72, BK[i + 3] + UP * br_((i + 3) / 24) * .72, .036 - .0018 * i, .036 - .0018 * (i + 3), .030)  # the keel of the beak
+for i in range(24): c('head', BK[i], BK[i + 1], br_(i / 24), br_((i + 1) / 24), .008 if i else .035)  # many short pieces with a small seam: long ones with a wide seam swell where they meet, and the beak gets lumps
+for i in range(15): c('head', BK[i] + UP * br_(i / 24) * .72, BK[i + 1] + UP * br_((i + 1) / 24) * .72, .036 - .0018 * i, .036 - .0018 * (i + 1), .010 if i else .030)  # the keel of the beak
 for i in range(12, 24, 3): c('jaw', BK[i] - UP * br_(i / 24) * .55, BK[min(24, i + 3)] - UP * br_((i + 3) / 24) * .55 - V(0, 0, .02 * (i == 21)), .024, .020, .015)
 c('head', (.060, .150, .235), (.150, .165, .140), .034, .044, .045); c('head', (.150, .165, .140), (.235, .110, .010), .044, .032, .050)  # soft brow
 EY, ER = V(.1500, .0480, .1480), .0640; D0 = unit(V(.66, .06, .75)); LK = ER / .0585; U0 = unit(np.cross(UP, D0)); V0 = np.cross(D0, U0)
@@ -223,7 +223,7 @@ K.pose = {n: list(map(float, v)) for n, v in G.p.items()}
 # ------------------------------------------------------------ the tip of the beak feels for the ground with light
 def back(n): R, t = G.g(n); return lambda v: (np.asarray(v) - t) @ R
 HR, HT = G.g('head'); TP = HR @ h(*BK[-1]) + HT + V(0, -.012, .010)
-for j, (dx, dz, l) in enumerate(((.05, .10, .20), (-.45, .35, .13), (.55, .30, .12))): q_ = strike(TP, TP + unit(V(dx, -1, dz)) * l, (0, 0, 0), .10, .0046 if j == 0 else .0026, 150 + j, 2 if j == 0 else 1, 0, (1., .08)); lightning(q_, 'head', back('head'), hw=5.)
+for j, (dx, dz, l) in enumerate(((.05, .10, .20), (-.45, .35, .13), (.55, .30, .12))): q_ = strike(TP, TP + unit(V(dx, -1, dz)) * l, (0, 0, 0), .10, .0046 if j == 0 else .0026, 150 + j, 2 if j == 0 else 1, 0, (1., .08)); q_ = [(P_, R_ * np.linspace(.62, .05, len(R_))) for P_, R_ in q_]; lightning(q_, 'head', back('head'), hw=5.)
 from wonder import wonder
 # the amber back stays painted: as a window its mark also fell on the rods and the lightning above it, and they turned into flat yellow sheets
 wonder(K, colors=['#5a1430', '#f0761e', '#8ff4f0'], heart=(0, .62, -.10), ends=[('halo', .1, 2.6)], shed=[('halo', -.10, 1.)], into='light', trace='sparks', power='ring0', reach=.42)

@@ -74,7 +74,7 @@ else:
 b.p.pop(); K.nos = []; borrow('def ear(P, prof', 'EAR = ear(')
 EAR = ear([(.086, .072, -.060), (.150, .096, -.100), (.232, .096, -.150), (.312, .062, -.200), (.372, .010, -.235)] if AGE == 1 else [(.082, .082, -.065), (.142, .130, -.105), (.226, .178, -.170), (.312, .210, -.255), (.388, .222, -.345)], ([0, .12, .42, .72, .90, 1], [.44, .64, 1., .76, .44, .18]), ag(.094, .080), (.50, .20, .84))
 EA, EL, EZ, ET_ = ag(V(.110, .012, .106), V(.100, .018, .122)), ag((.82, .03, .57), (.78, .04, .63)), ag(.094, .094), 2.
-borrow("ed = unit(V(*EL)); eu = unit(", '_a = np.radians(74)', *([('iris=(.02, -.01, .86)', 'iris=(.02, .00, .92)')] if AGE == 1 else []))
+borrow("ed = unit(V(*EL)); eu = unit(", '_a = np.radians(74)', *([('iris=(.02, -.01, .86)', 'iris=(.02, .02, .94)'), ('ALM = [(-1.12, -.24), (-.74, .20), (-.08, .46), (.56, .42), (1.16, .04), (.88, -.30), (.36, -.50), (-.22, -.54), (-.80, -.42)]', 'ALM = [(-1.08, -.08), (-.74, .42), (-.08, .70), (.56, .64), (1.10, .20), (.90, -.26), (.36, -.54), (-.22, -.58), (-.80, -.40)]')] if AGE == 1 else []))
 _a = np.radians(ag(82, 76)); hd = V(0, np.sin(_a), -np.cos(_a)); hb = V(0, np.cos(_a), np.sin(_a)); GH = ag(.104, .330); H0 = ag(h(0, .152, -.020), h(0, .126, -.040))
 b.cap('head', H0 + V(ag(.044, .032), -.045, 0), H0 + V(ag(.044, .036), .008, 0), ag(.030, .034), ag(.026, .029), .030); K.freeze()
 if AGE == 2: borrow('_c = catmull(np.c_[np.array(ALM[1:5])', '# ------------------------------------------------------------------ softer skin')
@@ -97,10 +97,14 @@ else:
 # ------------------------------------------------------------------ mist
 BY = ag(.415, .845); borrow('rooted = lambda C', 'FLOW = [', ('V(0, 1.01, z)', 'V(0, BY, z)'), ('V(0, 1.08, -.50)', 'TL[0]'), ('TAIL = catmull([TL[0], *TL[1:]]', 'TAIL = catmull([*TL]')) if AGE == 1 else borrow('rooted = lambda C', 'FLOW = [', ('V(0, 1.01, z)', 'V(0, BY, z)'), ('V(0, 1.08, -.50)', 'TL[0]'))
 borrow('CR = catmull([h(0, .150', 'MA = [(', ('V(0, 1.03, .16)', 'V(0, BY, .06)'))
+K.pal('puff', ['#d9c4ea', '#f3e6f8', '#fffaff'], glow=.10, rough=.95)
+def puff(c, r, bone, n=8, m=12):
+    a, q = np.meshgrid(np.linspace(-pi / 2, pi / 2, n), np.linspace(0, 2 * pi, m, endpoint=False), indexing='ij'); v = np.stack([np.cos(a) * np.cos(q), np.sin(a), np.cos(a) * np.sin(q)], 2).reshape(-1, 3) * r + c; f = np.array([z for i in range(n - 1) for j in range(m) for z in ([i * m + j, (i + 1) * m + j, i * m + (j + 1) % m], [i * m + (j + 1) % m, (i + 1) * m + j, (i + 1) * m + (j + 1) % m])]); e = v[f[m * 6]]; f = f if np.cross(e[1] - e[0], e[2] - e[0]) @ (e.mean(0) - c) > 0 else f[:, ::-1]; K.parts.append(((v, f, np.c_[np.repeat(np.linspace(0, .995, n), m) + 2 * K.T('puff'), np.full(len(v), .5)]), 8, bone, True))
 if AGE == 1:   # fog that clings to four small feet, and a tuft of it on the tail
     for bone, P, sd_ in (('fcR', F, 0), ('bcR', R_, 1)):
-        for k, (a0, y0, y1, r_, l_, w) in enumerate(((.3, .016, .046, .054, .030, .0150), (2.4, .012, .026, .066, .024, .0165), (4.5, .034, .092, .044, .040, .0125))):
-            t = np.linspace(0, 1, 28); q = a0 + sd_ * .8 + 5.0 * t; pe = smooth(.60, 1., t); cz = np.interp(lerp(y0, y1, t), [.0, P[3][1], P[2][1]], [P[3][2] + .030, P[3][2], P[2][2]]); C = np.c_[P[3][0] + np.sin(q) * r_ * (1 - pe * .35), np.maximum(lerp(y0, y1, t) + .028 * pe ** 2, .010), cz + np.cos(q) * r_ * (1 - pe * .6) - l_ * pe ** 1.4]; tongue(C, C - np.c_[np.full(28, P[3][0]), C[:, 1], cz], w, 'fog', bone, mirror=True, wob=k, ink=False)
+        for k in range(8):   # a small boot of cloud: puffs, large and small, open in front where the hoof looks out
+            q = .62 + (2 * pi - 1.24) * k / 7; r9 = (.0200, .0165, .0225, .0180, .0235, .0170, .0215, .0185)[(k + 3 * sd_) % 8]; puff(V(P[3][0] + .036 * np.sin(q), .050 + .010 * np.sin(k * 2.4 + sd_), P[3][2] + .004 + .036 * np.cos(q)), r9, bone)
+        t = np.linspace(0, 1, 28); q = 1.2 + sd_ + 3.6 * t; pe = smooth(.45, 1., t); yy = lerp(.062, .108, t); cz = np.interp(yy, [P[3][1], P[2][1]], [P[3][2], P[2][2]]); C = np.c_[P[3][0] + np.sin(q) * .036, yy, cz + np.cos(q) * .036 * (1 - pe * .5) - .050 * pe ** 1.4]; tongue(C, C - np.c_[np.full(28, P[3][0]), C[:, 1], cz], .0095, 'fog', bone, mirror=True, wob=sd_, ink=False)
     for k, (x, L) in enumerate(((0., 1.), (.016, .82), (-.016, .76))): C = catmull([TL[2] + V(x * .3, .010, .006), TL[2] + V(x, -.028, -.014), TL[3] + V(x * 1.4, .008 + .02 * (1 - L), -.020), TL[3] + V(x * 1.2, -.052 * L, .004), TL[3] + V(x * .6, -.088 * L, .034)], 26); tongue(C, C * 0 + V(.2, .1, -1.), .024, 'fog', 'tail2', mirror=False, wob=k, ink=False)
 else:
     for k, (ct, w, mir) in enumerate((
@@ -134,7 +138,7 @@ else:          # ready to jump: neck up, ears in two directions, one hind foot a
 
 # ------------------------------------------------------------------ lids, ear rims, the sign that is not finished
 borrow('def sk(az, y, zc=.05)', 'inlay(SK([(.4, .138)'); p = onskin([sk(0, ag(.070, .084))])[0]; mote(p * V(0, 1, 1), ag(.0070, .0055), 'head', 'ink'); INL.append(np.array([p]))
-borrow('# the lids: skin that runs', '# a soft round rim on the ears', ('eu * 1.48', 'eu * 1.34'), ('ev * 1.06', 'ev * .95')); borrow('# a soft round rim on the ears', '# ------------------------------------------------------------------ the coat', )
+borrow('# the lids: skin that runs', '# a soft round rim on the ears', ('eu * 1.48', 'eu * 1.34'), ('ev * 1.06', 'ev * .95')); borrow('# a soft round rim on the ears', '# ------------------------------------------------------------------ the coat', *ag([('(.0112 - .0036', '(.0140 - .0036')], []))
 BROW = onskin([EO + (eu * x + ev * y) * ez + ed * .012 for x, y in catmull([(-.80, 1.00, 0), (-.20, 1.24, 0), (.45, 1.24, 0), (1.00, .98, 0)], 30)[:, :2]]); BT = cKDTree(BROW); BRW_ = ag(.0165, .0085)   # white eyebrows
 
 # ------------------------------------------------------------------ the coat: longer and softer than the mother's; on the little one it is still damp and lies in points

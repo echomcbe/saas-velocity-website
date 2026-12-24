@@ -260,3 +260,5 @@ def silkend(A, N, q, P): d_, i_ = VT_.query(A); return smooth(.64, 1., i_ / 60.)
 wonder(K, flow=['fin', 'silk'], colors=['#12143f', '#7a3fb8', '#ff9ad2'], ends=[silkend, ('halo', -.10, 1.), ('lamp', -.5, 1.4)], into='light', trace='ripples', heart=tuple(back(LC)), power=tuple(float(q_) for q_ in h(*(HG + GM * .25))), reach=.55)
 from zapkit import firm; firm(K)
 K.save(tris=84000)
+from dab import dab  # the shadow pass leaves two dark flecks on the cheek and three pale splinters under the jaw: filled from the skin around them
+dab(sys.argv[1], spots=[(m * x, y, z, r) for x, y, z, r in ((.316, 1.010, 11.345, .042), (.172, .711, 11.640, .034), (.129, .711, 11.602, .032), (.131, .757, 11.235, .046), (.2255, .796, 11.650, .036)) for m in (1, -1)], auto=True)

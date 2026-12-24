@@ -166,5 +166,24 @@
    }
   ],
   "line": "For the first time in a thousand years it finishes a movement."
- }
+ },
+ "told": [
+  {
+   "by": "A fisher, Coral Shallows",
+   "text": "Older than the sea. My grandmother was there when it was born."
+  },
+  {
+   "by": "Her grandmother",
+   "text": "Nonsense. It was tiny, and it asked me the way home."
+  },
+  {
+   "by": "A clockmaker, Cogspire",
+   "text": "I will never forget it. I saw it tomorrow."
+  },
+  {
+   "by": "Written on a harbour wall",
+   "text": "Do not hurry. It has waited for you already."
+  }
+ ],
+ "blank": "Age"
 }

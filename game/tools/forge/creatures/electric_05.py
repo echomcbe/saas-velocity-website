@@ -20,7 +20,7 @@ borrow(G_, GP, '_ray', 'owner'); _ray = njit(fastmath=True)(_ray); owner = njit(
 A3 = lambda a, b_, c_: (a, b_, c_)[ST - 1]
 K = Beast('electric_05' + (f'_s{YOUNG}' if YOUNG else '')); b = K.b; B = b.bone; rnd = np.random.default_rng(5); UP = V(0, 1, 0); K.shade = (.74, .66, .92)
 K.pal('neonP', ['#ffd6ec', '#ff8cc8', '#ff4fa3'], glow=A3(.55, .8, .92), rough=.5); K.pal('neonC', ['#e6fdff', '#8af2fa', '#3fd6f0'], glow=A3(.55, .8, .92), rough=.5); K.pal('fur5', ['#251c46', '#45346e', '#77589e'], rough=.8); K.pal('furP', ['#251c46', '#4a3474', '#b84f9c', '#ff8ac6'], glow=(.0, .55), rough=.8); K.pal('furC', ['#251c46', '#3a3f7c', '#4a9cc0', '#8af2fa'], glow=(.0, .55), rough=.8); K.pal('pale', ['#4a3a74', '#8f7cba', '#d9ccf2'], rough=.8)
-K.pal('lamp', ['#ffffff']); K.pal('clawP', ['#2a1838', '#a83a86', '#ff9ad0'], glow=(.0, .6), rough=.45); K.pal('clawC', ['#2a1838', '#2f86a8', '#a6f6ff'], glow=(.0, .6), rough=.45); K.pal('fang5', ['#b9a6d8', '#fff8f0'], glow=.05, rough=.5); K.pal('whisk', ['#4a3a74', '#b86ad0', '#ffd6ec'], glow=(.0, .7), rough=.6)
+K.pal('lamp', ['#ffffff']); K.pal('claw5', ['#1a1230', '#4a3a78', '#a896d8', '#efe6ff'], glow=(.0, .22), rough=.5); K.pal('fang5', ['#b9a6d8', '#fff8f0'], glow=.05, rough=.5); K.pal('whisk', ['#4a3a74', '#b86ad0', '#ffd6ec'], glow=(.0, .7), rough=.6)
 K.pal('core', ['#ffffff', '#ffffff', '#ffffff'], glow=1.); K.pal('halo', ['#ffe9f6', '#e68cff', '#7a5cff'], glow=.95)
 # ------------------------------------------------------------ bones: long back, high hips, clever hands
 K.S, K.L, K.H = A3(.24, .42, .50), A3(.2, .35, .45), A3(.47, .50, .60); H = K.H; K.hc = A3(V(0, .355, .190), V(0, .535, .345), V(0, .610, .470)); NK = A3(V(0, .270, .110), V(0, .440, .225), V(0, .515, .300)); K.nk = [NK, K.hc]; K.nb = NK; h = K.h
@@ -54,9 +54,9 @@ mark('tail', i0)
 c, e = K._c, K._e; K.nz = .44; K.nos = []; i0 = len(b.p); mz_ = A3(.80, 1.02, 1.)  # the snout grows last
 e('head', (0, .045, -.030), A3((.265, .245, .255), (.225, .205, .235), (.235, .208, .240)), .06); e('head', (.135, -.050, .045), A3((.145, .125, .140), (.112, .105, .130), (.132, .112, .142)), .07); e('head', (0, .050, .120), (.150, .110, .130), .07)
 c('head', (0, -.035, .150), (0, -.078, .150 + .235 * mz_), .108, .056, .060); e('head', (.032, -.098, .120 + .250 * mz_), (.044, .036, .056), .024); e('head', (0, -.052, .152 + .278 * mz_), (.034, .027, .027), .010); c('jaw', (0, -.130, .130), (0, -.138, .120 + .230 * mz_), .058, .030, .026); NZ = V(0, -.052, .152 + .278 * mz_)
-EN = unit(V(.42, .16, .90)); EX = unit(np.cross(unit(V(.36, 1., -.06)), EN)); eb, et = A3((V(.170, .165, -.035), V(.235, .290, -.060)), (V(.140, .160, -.035), V(.225, .345, -.065)), (V(.148, .165, -.035), V(.232, .335, -.065))); b.slab('head', h(*eb), h(*et), .086 * H, A3(.050, .034, .040) * H, EN, .30, .022 * H); em_ = lerp(eb, et, .60) + EN * .030; b.cut('head', h(*em_), V(.048, .098, .026) * H, .014 * H, np.stack([np.cross(unit(et - eb), EN), unit(et - eb), EN], 1)); mark('face', i0)
+EN = unit(V(.42, .16, .90)); EX = unit(np.cross(unit(V(.36, 1., -.06)), EN)); eb, et = A3((V(.170, .165, -.035), V(.235, .290, -.060)), (V(.140, .160, -.035), V(.225, .345, -.065)), (V(.148, .165, -.035), V(.232, .335, -.065))); b.slab('head', h(*eb), h(*et), .086 * H, A3(.050, .034, .040) * H, EN, .30, .022 * H); em_ = lerp(eb, et, .52) + EN * .036; b.cut('head', h(*em_), V(.044, .080, .022) * H, .014 * H, np.stack([np.cross(unit(et - eb), EN), unit(et - eb), EN], 1)); mark('face', i0)
 EY, ER, D0 = A3((V(.128, .010, .150), .092, unit(V(.40, .02, .92))), (V(.112, .022, .160), .074, unit(V(.44, .03, .90))), (V(.118, .026, .162), .076, unit(V(.46, .03, .89)))); LK = ER / .0585; U0 = unit(np.cross(UP, D0)); V0 = np.cross(D0, U0); borrow(G_, 'electric_03_s1', 'shell')
-i0 = len(b.p); shell(0., A3(-.02, -.06, -.14), .86, A3(.76, .70, .60), 1.20, A3(4., 10., 13.)); mark('face', i0)
+i0 = len(b.p); shell(0., A3(-.02, -.06, -.14), .86, A3(.76, .70, .60), A3(1.20, 1.22, 1.26), A3(4., 10., 13.)); mark('face', i0)
 K.my = lambda P: np.full(len(P), K.hc[1] - .115 * H); K.mz = (.16, .46); K.dec.append(dict(o=h(*(EY + D0 * ER)), d=D0, z=ER * .9 * H))
 borrow(G_, GP, 'eyeballs', change={'eyeballs': [("g = unit(V(.50 * m + .10, .02, 1.))", "g = unit(V(.32 * m + A3(.04, .10, .14), A3(-.10, .06, .0), 1.))"), ("RI, PU = 77., 40.", "RI, PU = 77., A3(42., 34., 32.)"), ("['#f59a3a', '#cf6420', '#973a1a', '#5a1f1e', '#2c0f22']", "['#ffc4e4', '#ff6fb4', '#6fe8f2', '#2f8fc4', '#241a48']"), ("top=.22", "top=A3(.34, .30, .20)"), ("'#2a0f28'", "'#1a1230'")]})
 K._eyes = eyeballs; NP0 = len(b.p); K.freeze(); K.hit = lambda o, d, far=.9: _ray(K.base, np.asarray(o, float), np.asarray(unit(d), float), float(far)); BASE = b.arrays()[:NP0]; LAB = np.zeros(NP0, int)
@@ -92,7 +92,7 @@ for bn, a_, c_, n_, wl in (('faR', S_, E_, 3, 1.), ('baR', A_, N_, 3, 1.15)):
         for j in range(4):
             an = np.radians(-60 + j * 44 + 20 * (i % 2)); ax_ = unit(c_ - a_); e1 = unit(V(1, 0, 0) - ax_ * ax_[0]); u = unit(e1 * np.cos(an) + np.cross(ax_, e1) * np.sin(an)); p, n = K.hit(lerp(a_, c_, (i + .5) / n_), u, .5)
             if np.linalg.norm(p - lerp(a_, c_, (i + .5) / n_)) < .15 * w_: lock(p, n, ax_ + V(0, 0, -.35), .085 * w_ * wl * rnd.uniform(.85, 1.2), .0155 * w_, 'fur5', bn, True, .16)
-for bn, q, d, l, k in CL: K.hard2([q - d * l * .35, q + d * l * .35 + UP * l * .10, q + d * l * .75, q + d * l - UP * l * .22], np.array([.30, .32, .20, .02]) * l, 'clawC' if k else 'clawP', bn, True, n=9, seg=8)
+for bn, q, d, l, k in CL: K.hard2([q - d * l * .35, q + d * l * .35 + UP * l * .10, q + d * l * .75, q + d * l - UP * l * .22], np.array([.30, .32, .20, .02]) * l, 'claw5', bn, True, n=9, seg=8)
 # ------------------------------------------------------------ the mask: two lines of neon that leave the face
 def onface(x, y, z, up=.0060): o = h(0, -.01, .02); p, n = K.hit(o, h(x, y, z) - o); return p + n * up * H
 FA = [(.028, .068, .30), (.075, .122, .26), (.140, .140, .20), (.205, .112, .11), (.250, .062, .02)]; FB = [(.062, -.040, .30), (.112, -.066, .24), (.172, -.068, .17), (.226, -.046, .08), (.255, -.012, .00)]
@@ -127,7 +127,8 @@ K.pose = {n: list(map(float, v)) for n, v in G.p.items()}
 # ------------------------------------------------------------ the hoard
 def lamp(p, r, k, bn):
     """One stolen light: a round drop that still knows it was a bulb. k: 0 yellow, 1 rose, 2 mint."""
-    nu, nv = 18, 11; th = np.linspace(-np.pi / 2, np.pi / 2, nv); v = np.array([V(np.cos(a) * np.cos(q), np.sin(a) + .34 * max(0, np.sin(a)) ** 5, np.cos(a) * np.sin(q)) for a in th for q in np.arange(nu) / nu * 6.2832]); f = np.array([t for i in range(nv - 1) for j in range(nu) for t in ([i * nu + j, (i + 1) * nu + j, i * nu + (j + 1) % nu], [i * nu + (j + 1) % nu, (i + 1) * nu + j, (i + 1) * nu + (j + 1) % nu])]); q = v[f[len(f) // 2]]; f = f if np.cross(q[1] - q[0], q[2] - q[0]) @ q.mean(0) > 0 else f[:, ::-1]; tt_ = (np.repeat(np.linspace(0, 1, nv), nu) * .28 + .02 + k / 3.)
+    PR = np.array([(-1., .02), (-.95, .31), (-.80, .60), (-.55, .84), (-.25, .97), (.05, 1.), (.34, .92), (.60, .75), (.80, .57), (.86, .55), (.87, .66), (1.02, .64), (1.16, .52), (1.27, .32), (1.33, .13), (1.50, .10), (1.52, .02)]); nu, nv = 18, len(PR)
+    v = np.array([V(w_ * np.cos(q), y_, w_ * np.sin(q)) for y_, w_ in PR for q in np.arange(nu) / nu * 6.2832]); f = np.array([t for i in range(nv - 1) for j in range(nu) for t in ([i * nu + j, (i + 1) * nu + j, i * nu + (j + 1) % nu], [i * nu + (j + 1) % nu, (i + 1) * nu + j, (i + 1) * nu + (j + 1) % nu])]); q = v[f[len(f) // 2 - 60]]; f = f if np.cross(q[1] - q[0], q[2] - q[0]) @ (q.mean(0) * V(1, 0, 1)) > 0 else f[:, ::-1]; tt_ = np.repeat((PR[:, 0] + 1.) / 2.52, nu) * .28 + .02 + k / 3.
     K.parts.append(((np.asarray(p) + v * r, f, np.c_[2 * K.T('lamp') + np.clip(tt_, .01, .98), np.zeros(len(v))]), 8, bn, False)); light(np.asarray(p) + v[::5] * r, 2)
 def arc(a, c_, amp, r_, seed, br, bn, tip=(1., .10), bk=None): lightning(strike(a, c_, (0, 0, 0), amp, r_, seed, br, 0, tip), bn, bk, hw=4.5)
 for i, (p, r, k) in enumerate(HOLD): bn = 'veil2'; q = back('chest')(p); B(bn, 'chest', q); lamp(q, r, k, bn); [arc(q + unit(V(*d)) * r * .9, q + unit(V(*d)) * r * 2.3, .13, .0022, 90 + j, 0, bn) for j, d in enumerate(((-.6, .8, .3), (.7, .6, .3), (.1, 1., -.3)))]
@@ -170,12 +171,13 @@ def skin(P, N):
     # every light it carries falls on its fur
     for k, col, w, a in ((0, PK, .115, .34), (1, CY, .105, .30), (2, YE, .150, .46)):
         if LTR[k] is None: continue
-        d = LTR[k].query(P, workers=-1)[0]; g = np.exp(-(d / (w * A3(.55, .75, 1.))) ** 1.3) * (.45 + .55 * ao); c_ = mix(c_, col * .9 + .06, g * a); em = em + col * (g * a * .26)[:, None]
+        d = LTR[k].query(P, workers=-1)[0]; g = np.exp(-(d / (w * A3(.55, .75, 1.) * (1 - z * (.72 if k < 2 else .35)))) ** 1.3) * (.45 + .55 * ao) * (1 - z * (.35 if k < 2 else .78)); c_ = mix(c_, col * .9 + .06, g * a); em = em + col * (g * a * .26)[:, None]
     return c_, hm, np.clip(ro, .3, .98), em
 K._skin = skin; _pal = K._pal
 def palpaint(p, t, x, P, N, wob=0.):
     if p is K.pals['lamp']:
-        k = np.clip(np.floor(t * 3 + 1e-4), 0, 2).astype(int); u = np.clip((t - k / 3.) / .30, 0, 1); n1 = noise3(P, 30., 3) - .5; fil = smooth(.09, .0, np.abs(n1)); C = [ramp(q, np.clip(u + .5 * n1, 0, 1)) for q in (['#ff8a2a', '#ffc048', '#ffe27a', '#fff6d0'], ['#c03a9a', '#ff6fb4', '#ffb0d8', '#fff0f8'], ['#2a9ac0', '#5fe0d8', '#b0fbe8', '#f2fffb'])]; c_ = np.where(k[:, None] == 0, C[0], np.where(k[:, None] == 1, C[1], C[2])); c_ = mix(c_, hexc('#fffdf0'), fil * .75); return c_, .001 * fil, np.full(len(P), .7), c_ * (.66 + .34 * fil)[:, None]
+        k = np.clip(np.floor(t * 3 + 1e-4), 0, 2).astype(int); u = np.clip((t - k / 3. - .02) / .28, 0, 1); n1 = noise3(P, 26., 3) - .5; C = [ramp(q, np.clip(1 - u / .74 + .10 * n1, 0, 1)) for q in (['#e8641a', '#ff9a2e', '#ffc850', '#fff0b0', '#fffdf0'], ['#a82a8a', '#f050a4', '#ff9ccc', '#ffe0f0', '#fffafd'], ['#1f86b4', '#3fd0d8', '#96f4e8', '#e0fff6', '#fbfffe'])]; c_ = np.where(k[:, None] == 0, C[0], np.where(k[:, None] == 1, C[1], C[2])); cup = smooth(.725, .745, u)
+        cc_ = ramp(['#1a1232', '#3a2a66', '#7a5fb0'], np.clip(.25 + .45 * N[:, 1] + 1.2 * n1, 0, 1)); return mix(c_, cc_, cup), .0008 * n1 * cup, .5 + .3 * cup, c_ * ((1 - cup) * (.96 - .30 * smooth(.35, .72, u)))[:, None]
     return _pal(p, t, x, P, N, wob)
 K._pal = palpaint
 from wonder import wonder

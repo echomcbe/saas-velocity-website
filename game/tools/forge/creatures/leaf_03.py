@@ -214,6 +214,9 @@ K.coat('#8fe03a', '#8fe03a', '#ffe9a0', 'bare', .04, 1., tone=.06, gap=.1, nose=
 skin0, pal0 = K._skin, K._pal
 def skin(P, N): c_, hm, ro, em = skin0(P, N); tn, br_, ed = wet(P); return c_, hm + .0010 * (br_ - .5), ro - .06 * ed, em
 SLIT = cKDTree(np.vstack([hull(np.linspace(al(.30), al(.88), 40), np.full(40, np.radians(80.)), np.zeros(40)) * V(m_, 1, 1) for m_ in (1, -1)]))
+def dew(N):   # one drop of clear water: the sky lies on top of it, a horizon runs round it, light gathers at the bottom
+    az = np.arctan2(N[:, 0], N[:, 2]); up_ = N @ unit(V(-.18, .92, .34)) - .05 * np.sin(az * 3 + .6) - .03 * np.sin(az * 7); w = np.maximum(smooth(.945, .975, N @ unit(V(-.42, .52, .74))), smooth(.965, .985, N @ unit(V(.50, .48, -.72)))); lo = smooth(.35, .98, N @ unit(V(.25, -.88, .40)))
+    c = ramp(['#1c6cf0', '#0e3fb4', '#123f9e', '#2f86f4'], .5 + .5 * N[:, 1]); c = mix(c, ramp(['#e6fbff', '#9fdcff', '#58aeff'], smooth(.16, 1., up_)), smooth(.13, .19, up_) * .92); c = mix(c, hexc('#86f4ff'), lo * .85); c = mix(c, np.ones(3), w); return c, c * .16 + hexc('#6fe6ff') * (lo * .35)[:, None] + w[:, None] * .7
 def pal(p, t, x, P, N, wob=0.):
     c_, hm, ro, em = pal0(p, t, x, P, N, wob); nm = next(k for k, v in K.pals.items() if v is p); s = x - .5
     if nm in ('great', 'hood', 'mask', 'fern', 'loose', 'sail'):
@@ -227,6 +230,7 @@ def pal(p, t, x, P, N, wob=0.):
         if nm == 'loose': bl = smooth(.23, .07, np.linalg.norm(P - TC, axis=1)); c_ = mix(c_, ramp(['#3a2ad0', '#2f8bff', '#a8ecff'], np.clip(.35 * (1 - a_) + .6 * vn + .15 * bl, 0, 1)), bl); em = mix(em, c_ * .8, bl) + c_ * .10
     elif nm == 'blade':   # young green where it leaves the sail, red where it has flown round once
         k = HKD.query(P, workers=-1)[1] / 399; a_ = np.abs(s) * 2; g_ = noise3(np.c_[t * 3, s * 60, 0 * t + k * 9], 1., 2); c_ = ramp(['#23b060', '#5fd23c', '#c4e436', '#ffc42a', '#ff7a26', '#f03a30', '#c4183f', '#8a1550'], np.clip(k * 1.02 + .10 * (g_ - .5) + .05 * a_, 0, 1)); c_ = c_ * (.80 + .34 * g_)[:, None]; mid = smooth(.20, .06, a_) * smooth(1., .85, t); ed = smooth(.74, .95, a_); lt = mix(c_, X('#fff2b0'), .72); c_ = mix(c_, lt, np.clip(mid * .85 + ed * .55, 0, 1)); em = c_ * (.16 + .50 * mid + .34 * ed)[:, None]; ro = ro * 0 + .32
+    elif nm == 'drop': c_, em = dew(N); hm = hm * 0; ro = ro * 0 + .10
     elif nm == 'sprig': a_, vn, mid = veined(t, x, 4., .8); c_ = mix(ramp(['#1f9a4c', '#59d04a', '#c8ef5a'], np.clip(t * .9 + .2 * a_, 0, 1)), LITE, vn * .8); em = LITE * (vn * .25)[:, None] + c_ * .05
     elif nm == 'vine': c_ = ramp(['#2c9448', '#4fc64c', '#b6ea4e', '#ffe27a'], t); em = X('#ffd04a') * (smooth(.45, 1., t) * .55)[:, None]
     elif nm in ('petal', 'petal2'):   # blossom at the eye, leaf at the tip

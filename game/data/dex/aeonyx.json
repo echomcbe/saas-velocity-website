@@ -134,5 +134,24 @@
    "look": "The Whole: the plates have broken open and six long blades stand along his back like wings. The same creature, turned inside out, bright with a little dark."
   }
  ],
- "tier": 15
+ "tier": 15,
+ "told": [
+  {
+   "by": "An old gatekeeper, The Halo",
+   "text": "He made all the rings himself, one rainy afternoon, because he was bored."
+  },
+  {
+   "by": "A smith, Cinderhorn",
+   "text": "He never made a ring in his life. Somebody asked him to be one."
+  },
+  {
+   "by": "A child, Goldgrass Plains",
+   "text": "When you look at his back, it gets dark. That is what evening is."
+  },
+  {
+   "by": "Eleven chronicles, the same page",
+   "text": "Here a night is missing."
+  }
+ ],
+ "blank": "Drawing of his back"
 }

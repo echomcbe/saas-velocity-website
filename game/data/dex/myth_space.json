@@ -1,0 +1,189 @@
+{
+ "id": "myth_space",
+ "cls": "myth",
+ "allClasses": true,
+ "mythic": true,
+ "legendary": true,
+ "multiplayer": false,
+ "n": 2,
+ "tier": 14,
+ "name": "Vastaryn",
+ "title": "the Far and the Near",
+ "animal": "the Far and the Near",
+ "lives": "air",
+ "regions": [],
+ "home": "The Skyshards",
+ "time": "any",
+ "temper": "calm",
+ "why": "The twelve classes belong to places. This one belongs to what lies between them.",
+ "story": "Above the last island stones go on upwards, one step at a time, until the sky is black at noon. Up there something rests that has never been far away from anything. In one night, long ago, it took a road and folded it, and since then nobody has found the house at the end of it. It has never told anybody whose house it was. People who have met it say it looked at one of their hands and seemed, for a moment, to be looking for another one.",
+ "personality": "It never attacks first. It measures you, from the soles of your feet to the furthest thing you have ever thought of.",
+ "look": "An immense creature with a hide like dark violet velvet and a few huge, smooth shapes. Two great round openings stand in the air at its sides like wings, and their rims grow out of its body. Its neck goes into one and comes out of the other, somewhere else, and through them you see a place far away, as it is right now.",
+ "motion": "It lies in the air and never needs to go anywhere, because it is already there. However far you walk, it stays the same size. When it wants to look at you from behind, it does not turn round, it bends its neck into the near opening and out of the far one.",
+ "ring": {
+  "look": "a dark violet band that runs into a small round opening and comes out of another on the far side; put your finger near one, and it feels the air of somewhere else",
+  "motif": "a band through two openings"
+ },
+ "colors": [
+  "#2a1f4e",
+  "#6b4fb0",
+  "#d9d2ff",
+  "#e8b06a",
+  "#120d26"
+ ],
+ "food": "nothing anybody has found",
+ "size": 30,
+ "soft": null,
+ "tough": null,
+ "stats": {
+  "hp": 238,
+  "atk": 40,
+  "def": 33,
+  "spd": 6
+ },
+ "moves": [
+  {
+   "id": "myth_space_m1",
+   "name": "Out of Thin Air",
+   "kind": "slash",
+   "power": 20,
+   "cost": 0,
+   "cool": 1.2,
+   "range": 14,
+   "text": "Its claw goes into one opening and comes out of the other, beside you.",
+   "stage": 1
+  },
+  {
+   "id": "myth_space_m2",
+   "name": "Nearer Than It Looks",
+   "kind": "dash",
+   "power": 24,
+   "cost": 10,
+   "cool": 4,
+   "range": 26,
+   "text": "The way between you folds, and it is beside you.",
+   "stage": 1
+  },
+  {
+   "id": "myth_space_m3",
+   "name": "The Ground Lets Go",
+   "kind": "wave",
+   "power": 36,
+   "cost": 24,
+   "cool": 9,
+   "range": 22,
+   "text": "For a while up is down, and everybody finds out what they were holding on to.",
+   "stage": 2
+  },
+  {
+   "id": "myth_space_m4",
+   "name": "The Long Way Round",
+   "kind": "shield",
+   "power": 52,
+   "cost": 24,
+   "cool": 13,
+   "range": 0,
+   "text": "Your blows go into one opening and come out somewhere in the sea.",
+   "stage": 2
+  },
+  {
+   "id": "myth_space_m5",
+   "name": "The Small Dark Point",
+   "kind": "grab",
+   "power": 42,
+   "cost": 30,
+   "cool": 12,
+   "range": 24,
+   "text": "No bigger than an apple, and everything that has weight wants to go there.",
+   "stage": 3
+  },
+  {
+   "id": "myth_space_m6",
+   "name": "From Everywhere",
+   "kind": "volley",
+   "power": 46,
+   "cost": 36,
+   "cool": 13,
+   "range": 28,
+   "text": "Openings bloom all round you, and out of each one comes the same blow.",
+   "stage": 3
+  }
+ ],
+ "finisher": {
+  "id": "myth_space_f",
+  "name": "Everywhere Is Here",
+  "kind": "burst",
+  "power": 108,
+  "cost": 70,
+  "cool": 44,
+  "range": 26,
+  "text": "It folds the arena until every place in it is the same place, and strikes there.",
+  "stage": 4
+ },
+ "stages": [
+  {
+   "name": "Vastaryn",
+   "look": "A creature for whom there is no distance, with two openings in the air for wings."
+  },
+  {
+   "name": "Vastarynth",
+   "look": "The two openings have become many, one behind the other, and it lies through all of them like a road that has no end."
+  }
+ ],
+ "risen": {
+  "name": "Vastarynth",
+  "size": 36,
+  "move": {
+   "id": "myth_space_m7",
+   "name": "The Folded Road",
+   "kind": "beam",
+   "power": 54,
+   "cost": 40,
+   "cool": 17,
+   "range": 34,
+   "text": "The road that nobody could find runs straight through your enemy.",
+   "stage": 3,
+   "risen": true
+  },
+  "relics": [
+   {
+    "id": "myth_space_r1",
+    "name": "The Place Too Many",
+    "region": "The Old Empire",
+    "hint": "Somebody drew a map with more on it than there is,"
+   },
+   {
+    "id": "myth_space_r2",
+    "name": "Stone From the Other Side",
+    "region": "The Skyshards",
+    "hint": "The last step is not the last,"
+   },
+   {
+    "id": "myth_space_r3",
+    "name": "A Night Counted to the End",
+    "region": "any",
+    "hint": "Seven hundred and nine, seven hundred and ten,"
+   }
+  ],
+  "line": "It has measured you to the end, and makes room."
+ },
+ "told": [
+  {
+   "by": "A map maker, The Skyshards",
+   "text": "It is larger than the island it was lying on. I measured twice."
+  },
+  {
+   "by": "The same map maker, one day later",
+   "text": "It fits into a hat box. I measured three times."
+  },
+  {
+   "by": "A shepherd, Frostmantle",
+   "text": "It stood behind me. I turned round, and I stood behind it."
+  },
+  {
+   "by": "A letter without a sender",
+   "text": "There is one house that it will not show to anybody."
+  }
+ ],
+ "blank": "Size"
+}

@@ -129,8 +129,6 @@ for i in range(5): a = i * 2 * pi / 5; r = TU * np.cos(a) + TW * np.sin(a); leaf
 for i in range(9): a = i * 2 * pi / 9; r = TU * np.cos(a) + TW * np.sin(a); l = .085 * rr.uniform(.8, 1.2); p, n = K.hit(TB + r * .040 - TD * .10, TD, .3) or (TB, TD); lock([p - TD * .015, p + TD * l * .30 + r * .012, p + TD * l * .60 + r * .030, p + TD * l * .80 + r * .060], r + TD * .2, .020, 'mane', 'hips', False, .42, 7, 6)
 # ------------------------------------------------------------------ one petal that will not land; it flies ahead and the fawn wants it
 PP = h(-.060, .125, .560); B('orb0', 'root', PP); d = unit(V(.55, .35, -.75)); n = unit(V(.55, .55, .60)); l = .105; leafg([PP - d * l * .5, PP - d * l * .15 + n * l * .10, PP + d * l * .2 + n * l * .16, PP + d * l * .5 + n * l * .30], n, .044, 'petal', 'orb0', False, .22, .10, .0, 2, 9, 5, PET, .0025)
-PL = catmull([PP + V(-.02, -.02, .0), PP + V(-.09, -.08, .01), PP + V(-.12, -.18, -.02), PP + V(-.06, -.29, -.06)], 30)
-for i, (j, r) in enumerate(((3, .0062), (8, .0050), (13, .0052), (18, .0038), (23, .0034), (28, .0024))): egg(PL[j] + V(np.sin(i * 2.4), np.cos(i * 2.4), 0) * .008, V(1, 1, 1) * r, 'mote', 'orb0', False, (0, 1, 0), 5, 7)
 # ------------------------------------------------------------------ sprouts between the toes
 for bn, C, d in TOES:
     q = V(d[2], 0, -d[0])

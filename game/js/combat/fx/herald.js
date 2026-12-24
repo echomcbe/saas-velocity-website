@@ -10,14 +10,14 @@ const VS = /* glsl */`
 #include <common>
 #include <skinning_pars_vertex>
 invariant gl_Position;
-uniform vec4 uP; uniform vec3 uM; attribute vec2 _wonder; varying vec3 vN2,vV2,vR2; varying float vGo; varying vec2 vU2; // uP: where its feet are, 1 / height. uM: how far it still has to rise
+uniform vec4 uP; uniform vec3 uM,uH; attribute vec2 _wonder; varying vec3 vN2,vV2,vR2; varying float vGo; varying vec2 vU2; // uP: where its feet are, 1 / height. uM: how far it still has to rise
 void main(){ vGo=_wonder.x; vU2=uv;
   #include <beginnormal_vertex>
   #include <skinbase_vertex>
   #include <skinnormal_vertex>
   #include <begin_vertex>
   #include <skinning_vertex>
-  vec4 w=modelMatrix*vec4(transformed,1.); vR2=(w.xyz-uP.xyz)*uP.w; w.xyz+=uM; vN2=normalize(mat3(modelMatrix)*objectNormal); vV2=cameraPosition-w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
+  vec4 w=modelMatrix*vec4(transformed,1.); vR2=(w.xyz-uP.xyz)*uP.w; w.xyz+=uM; vN2=normalize(mat3(modelMatrix)*objectNormal); vV2=cameraPosition-w.xyz; vec4 e=viewMatrix*w; gl_Position=projectionMatrix*e; float zr=(viewMatrix*vec4(uH,1.)).z,zz=zr+min(e.z-zr,0.)*.10; vec4 d=projectionMatrix*vec4(0.,0.,zz,1.); gl_Position.z=d.z/d.w*gl_Position.w; }`; // for the eye of the camera it is as large and deep as it is, but in the order of things it stands right behind the ring: flames, stones and waves are its background
 const FS = /* glsl */`
 uniform vec3 uD_,uA_,uB_; uniform vec4 uS; varying vec3 vN2,vV2,vR2; varying float vGo; varying vec2 vU2; // uS: how much has risen, how much is gone, night 0..1, strength
 #ifdef CUT
@@ -45,7 +45,7 @@ const v = new THREE.Vector3(), out = (x) => 1 - (1 - Math.min(1, Math.max(0, x))
 export class Herald {
   constructor(parent, o) {
     this.parent = parent; this.o = o; const k = o.kit, dark = k.cls === 'dark', C = (c) => ({ value: new THREE.Color(c[0], c[1], c[2]) }); this.t = -1; this.life = 2.6; this.home = null; this.mats = []; this.ready = false;
-    this.u = { uP: { value: new THREE.Vector4(0, 0, 0, 1) }, uM: { value: new THREE.Vector3() }, uS: { value: new THREE.Vector4(0, 0, dark ? 1 : 0, 0) }, uD_: C(dark ? [0.0146, 0.0106, 0.0554] : k.c('deep', 1.0)), uA_: C(dark ? [0.0572, 0.0337, 0.2337] : k.c('main', 1.15)), uB_: C(k.c('hot', dark ? 1.2 : 1.6)) };
+    this.u = { uP: { value: new THREE.Vector4(0, 0, 0, 1) }, uM: { value: new THREE.Vector3() }, uH: { value: new THREE.Vector3() }, uS: { value: new THREE.Vector4(0, 0, dark ? 1 : 0, 0) }, uD_: C(dark ? [0.0146, 0.0106, 0.0554] : k.c('deep', 0.6)), uA_: C(dark ? [0.0572, 0.0337, 0.2337] : k.c('main', 1.15)), uB_: C(k.c('hot', dark ? 1.2 : 1.6)) };
     this.load().catch((e) => { this.dispose(); console.warn('figure of ' + o.id + ': ' + (e?.message || e)); });
   }
   async load() {
@@ -60,7 +60,7 @@ export class Herald {
   }
   /** as large as the picture allows: head and shoulders over the ring, the rest behind it. The lens of the forge stands 7.6 m before the ring with 34 degrees */
   place(p) {
-    this.home = p.clone(); if (!this.ready) return; const c = this.o.camera, B = this.box, w = B.max.x - B.min.x, h = B.max.y - B.min.y, d = B.max.z - B.min.z, see = 2 * Math.tan((c?.fov || 34) * Math.PI / 360), a = Math.min(2, c?.aspect || 1.78); let far = 11.7, s = 1; for (let i = 0; i < 3; i++) { s = Math.min(see * far * a * 0.80 / w, see * far * 0.86 / h); far = 7.6 + Math.max(2.6, 0.7 + s * d * 0.5); }
+    this.home = p.clone(); this.u.uH.value.copy(p); this.u.uH.value.z -= 0.45; if (!this.ready) return; const c = this.o.camera, B = this.box, w = B.max.x - B.min.x, h = B.max.y - B.min.y, d = B.max.z - B.min.z, see = 2 * Math.tan((c?.fov || 34) * Math.PI / 360), a = Math.min(2, c?.aspect || 1.78); let far = 11.7, s = 1; for (let i = 0; i < 3; i++) { s = Math.min(see * far * a * 0.80 / w, see * far * 0.86 / h); far = 7.6 + Math.max(2.6, 0.7 + s * d * 0.5); }
     const R = this.m.root, top = p.y + 0.44 * see * far - 0.10 + 0.55; R.scale.setScalar(s); R.position.set(p.x - s * (B.min.x + B.max.x) / 2, Math.min(top - s * B.max.y, p.y + 1.2 - s * B.min.y), p.z - (far - 7.6) - s * (B.min.z + B.max.z) / 2); R.updateMatrixWorld(true); this.u.uP.value.set(R.position.x, R.position.y + s * B.min.y, R.position.z, 1 / (s * h)); this.size = s * h; const an = (this.an = this.an_); an.first = true; an.feet.reset = an.springs.reset = true; if (an.snake) an.snake.trail.length = 0; an.update(1 / 60);
   }
   show(life = 2.6) { if (!this.home || this.t >= 0) return; this.life = life; this.t = 0; this.called = false; }

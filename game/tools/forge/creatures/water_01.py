@@ -7,14 +7,14 @@ REAL ANIMAL: neck longer than the body (made longer and prouder), small wedge he
 belly-rib plates, four wing-like flippers with many-jointed fingers (the beads in the fin rays), short tail with a fan. Dark back and pearl belly:
 the colouring of an open-sea ambush hunter.
 RING: the inner edge of the wave and the nape of the neck carry one line of light that closes to a circle.
-MOTIF: the breaking wave curl. Big: neck and wave. Medium: sails, fan, plumes with hooked tips. Small: running-wave border on neck and flank, plates.
+MOTIF: the breaking wave. Big: neck and wave. Medium: sails, fan, plumes with hooked tips. Small: rows of torn breaking crests on neck and flank, no two alike, smaller towards the head, plates.
 POSE: a real plesiosaur's underwater flight. Gliding and banking into a turn, front sails pressing down with the tips bent up by the water, rear
 pair in the opposite phase, the neck leading the turn and the tail fan steering against it.
 """
 import sys, os, io, json, struct; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from plans import *
 import kit, hero, forge
-from eyes import alive
+from eyes import alive; from family import ball_socket
 from scipy.ndimage import map_coordinates
 GLOW = '#3f8f9f'; X = hexc; TAU = 6.283185
 ABYSS, DEEP, TEAL, SEA, AQUA, FOAM, PEARL, SHADE, LIGHT = [X(q) for q in ('#062530', '#0a3a48', '#0f5a69', '#1b8c97', '#4fd3d6', '#c9f3ea', '#f4f0e2', '#8fc3c4', '#7dfff0')]
@@ -26,7 +26,7 @@ class Plesio(Beast):
     def _skin(s, P, N):
         """Wet skin, and the moving net of sunlight that shallow water throws on every back."""
         c, hm, ro, em = super()._skin(P, N); f = 1 - s.fm['on']; w = np.stack([noise3(P + o, 1.7, 2) for o in (0., 9.)], 1) - .5; Q = np.c_[P[:, 0] + .5 * w[:, 0], P[:, 1] * .45, P[:, 2] + .5 * w[:, 1]]
-        l = .65 * smooth(.20, .0, cracks(Q, .21, 5, .5)[2]) ** 1.6 + .35 * smooth(.22, .0, cracks(Q + 3., .13, 9, .5)[2]) ** 1.6; l = l * smooth(.10, .75, N[:, 1]) * (1 - s.wet) * (1 - s.hd * .82); c = mix(c, AQUA * .9 + FOAM * .25, l * .23); return c, hm + s.rel * f, np.where(f > .5, lerp(.33, .27, s.wet), .36), em + s.em_ * f[:, None]
+        l = .65 * smooth(.20, .0, cracks(Q, .21, 5, .5)[2]) ** 1.6 + .35 * smooth(.22, .0, cracks(Q + 3., .13, 9, .5)[2]) ** 1.6; l = l * smooth(.10, .75, N[:, 1]) * (1 - s.wet) * (1 - s.hd * .82); c = mix(c, AQUA * .9 + FOAM * .25, l * .23); return c, hm + s.rel * f, np.where(f > .5, lerp(.33 + .19 * s.hd, .27 + .10 * s.hd, s.wet), .36), em + s.em_ * f[:, None]
     def sail(s, rays, pal, bone, mirror=True, K_=6, T_=24, th=.012, rb=.010, rw=.17, sc=.10, skew=.7, bead=0, taper=.7, mid=0.):
         """Fin with real thickness: rays are curves from root to tip, raised fingers on both faces, the edge dips between them and hooks at every tip. Paint gets t (root to edge) and u (across)."""
         R = np.array([catmull([V(*q) for q in r], T_) for r in rays]); n = len(R); U = (n - 1) * K_ + 1; uu = np.linspace(0, n - 1, U); Q = np.stack([catmull(R[:, j], U) for j in range(T_)], 1); fr = np.clip(uu - np.floor(uu + 1e-6), 0, 1); tm = 1 - sc * np.sin(np.pi * fr ** skew) ** .8; tt = np.linspace(0, 1, T_) ** .9
@@ -99,9 +99,10 @@ for i in range(12): b.slab('head', h(*BR[i]), h(*BR[i + 1]), BW[i] * H, BW[i + 1
 c_('head', (.066, -.020, .300), (.142, -.018, .095), .012, .024, .035); c_('head', (.142, -.018, .095), (.142, -.022, -.070), .024, .022, .05); e_('head', (.100, -.060, -.050), (.052, .085, .115), .06)   # cheekbone and jaw muscle
 sl('jaw', (0, -.102, .00), (0, -.106, .28), .108, .078, .035, .029, .04); sl('jaw', (0, -.108, .28), (0, -.106, .465), .078, .035, .032, .023, .03); e_('jaw', (0, -.108, .470), (.029, .024, .030), .025); e_('jaw', (.088, -.100, .02), (.038, .036, .110), .05); e_('neck6', (0, -.082, -.11), (.100, .066, .125), .07)
 K.b.cut('head', h(.152, .034, .215), np.array([.040, .038, .080]) * H, .030 * H, rot(0, 24, 0)); K.b.cut('head', h(.128, -.056, .200), np.array([.030, .016, .085]) * H, .030 * H, rot(4, 20, 0)); K.nz = .53; K.nos = []; K.mouth(-.084, .110, .58, .0052, .22, 2.6); K.mz = (.128, K.mz[1])
+ball_socket(K, (.108, .036, .215), (.64, .08, .77), .086, 11)
 K.look('noble', at=(.108, .036, .215), look=(.64, .08, .77), size=.086, top='#0a7486', low='#a6fbee', slit=.17, tall=.88, tilt=11, lid=0, lash='#021219', pupil='#021016', glow=.70)
 # the upper lid: a slim fold that starts at nothing in the inner corner, swells over the pupil and runs out behind the eye
-E_ = K.dec[-1]; sh_ = np.array(E_['shape'], float); ends_ = np.interp(sh_[:, 0], [sh_[:, 0].min(), sh_[:, 0].max()], [sh_[np.argmin(sh_[:, 0]), 1], sh_[np.argmax(sh_[:, 0]), 1]]); E_['shape'] = np.c_[sh_[:, 0], np.where(sh_[:, 1] > ends_, ends_ + (sh_[:, 1] - ends_) * .80, sh_[:, 1])]; tp = E_['shape'][:int(np.argmax(E_['shape'][:, 0])) + 1]; tc = catmull(np.c_[tp, tp[:, 0] * 0], 15)[:, :2] + V(0, .085); tq = K.drop(b.arrays(), E_['o'] + (E_['u'] * tc[:, :1] + E_['v'] * tc[:, 1:]) * E_['z'], E_['d']); tr = np.interp(np.linspace(0, 1, 15), [0, .25, .6, 1], [.0025, .0085, .0125, .005]) * H
+E_ = K.dec[-1]; sh_ = np.array(E_['shape'], float); ends_ = np.interp(sh_[:, 0], [sh_[:, 0].min(), sh_[:, 0].max()], [sh_[np.argmin(sh_[:, 0]), 1], sh_[np.argmax(sh_[:, 0]), 1]]); E_['shape'] = np.c_[sh_[:, 0], np.where(sh_[:, 1] > ends_, ends_ + (sh_[:, 1] - ends_) * .80, sh_[:, 1])]; tp = E_['shape'][:int(np.argmax(E_['shape'][:, 0])) + 1]; tc = catmull(np.c_[tp, tp[:, 0] * 0], 15)[:, :2] + V(0, .165); tq = K.drop(b.arrays(), E_['o'] + (E_['u'] * tc[:, :1] + E_['v'] * tc[:, 1:]) * E_['z'], E_['d']); tr = np.interp(np.linspace(0, 1, 15), [0, .25, .6, 1], [.0025, .0085, .0125, .005]) * H
 for i in range(1, 14): b.cap('head', tq[i] - E_['d'] * tr[i] * .3, tq[i + 1] - E_['d'] * tr[i + 1] * .3, tr[i], tr[i + 1], .012 * H)
 K.freeze()
 # ------------------------------------------------ the wave that grows out of the spine and breaks towards her head
@@ -153,10 +154,17 @@ for L_, n0, bn, k_ in ((FL, 11, 'f', 1.), (RL, 9, 'b', .76)):
     for q in range(n0):
         f = q / (n0 - 1); i = int(lerp(9, 50, f)); T = unit(L_[i + 2] - L_[i]); p, n = K.hit(L_[i], V(0, 1, .55), .4); K.lock(p, T + V(0, 0, -.18), n, lerp(.27, .15, f) * k_, lerp(.072, .024, f) * k_, bn + ('a' if i < 20 else 'b' if i < 40 else 'c') + 'R', .06, .05, flat=.24, tint=K.T('plate'))
 # ------------------------------------------------ head dress: heron plumes and a gill fan
+def sunk(p, deep=.030):
+    """The point p, moved the shortest way until it lies `deep` under the skin."""
+    for _ in range(12):
+        f = field(K.base, p + np.vstack([np.zeros(3), np.eye(3) * .004]))
+        if f[0] < -deep: break
+        p = p - unit(f[1:] - f[0]) * min(.02, max(f[0] + deep + .002, .003))
+    return p
 def plume(top, low, n, tilt_, pal, th, sc=.05, T_=18):
     """A plume built like the wave: flow lines that share one root and end one after the other in hooked foam tips. top, low: its two edges in head units."""
     A_, B_ = catmull([V(*q) for q in top], 40), catmull([V(*q) for q in low], 40); o = []
-    for i in range(n): f = i / (n - 1); L_ = A_ + (B_ - A_) * f; m = lerp(39, 39 * tilt_, f); o.append([h(*L_[int(m * k)]) for k in (0, .25, .5, .75, 1)])
+    for i in range(n): f = i / (n - 1); L_ = A_ + (B_ - A_) * f; m = lerp(39, 39 * tilt_, f); q = [h(*L_[int(m * k)]) for k in (0, .25, .5, .75, 1)]; q[0] = sunk(q[0]); o.append(q)
     K.pal(pal, ['#0f5a69']); K.sail(o, pal, 'head', True, 4, T_, th=th, rb=.006, rw=.22, sc=sc, skew=.6, taper=.8, mid=.8); K.pals[pal]['fn'] = plumepaint(n - 1)
 def plumepaint(n):
     def fn(t, u, P, N):
@@ -173,23 +181,33 @@ def fang(z, L_, r, up=False):
 for z, L_ in ((.488, .022), (.462, .018), (.432, .027), (.402, .018), (.374, .023), (.346, .016), (.318, .019), (.291, .013), (.265, .014), (.240, .010)): fang(z, L_, .0040 * (L_ / .026) ** .5)
 for z, L_ in ((.479, .023), (.447, .015), (.417, .019), (.388, .013), (.360, .015), (.332, .011), (.304, .011)): fang(z, L_, .0036 * (L_ / .022) ** .5, True)      # the lower teeth stand in the gaps of the upper ones
 # ------------------------------------------------ paint that follows the spine line
-WV = catmull(np.c_[np.array([(-.42, -.02), (-.18, .07), (.08, .26), (.30, .55), (.50, .82), (.74, .98), (.98, .94), (1.13, .74), (1.12, .52), (.98, .40), (.86, .45), (.93, .54), (.95, .66), (.86, .76), (.73, .74), (.62, .58), (.57, .36), (.62, .14), (.76, .02), (.80, -.02)]), np.zeros(20)], 160)[:, :2]
-gx, gy = np.meshgrid(np.linspace(0, 1, 160), np.linspace(-.3, 1.3, 256)); WG = np.min([poly(gx.ravel() + o, gy.ravel(), WV) for o in (-1, 0, 1)], 0).reshape(gx.shape)
-hh = .50 * CR ** .72; wl = 1.50 * hh; AB = np.interp(np.arange(M_), [0, at(.0), at(y=1.5), M_ - 1], [2.05, 2.10, 2.28, 2.30]); PH = np.r_[0, np.cumsum(np.diff(CS) / wl[1:])]; CT_ = cKDTree(C)
+WV = catmull(np.c_[np.array([(-.44, -.03), (-.20, .02), (.02, .11), (.22, .27), (.40, .50), (.56, .76), (.71, .95), (.86, 1.02), (1.00, .95), (1.055, .83), (.97, .86), (.885, .80), (.835, .62), (.83, .40), (.87, .20), (.95, .07), (1.08, .0), (1.10, -.03)]), np.zeros(18)], 160)[:, :2]      # one breaking wave: a long back, a steep hollow front, the crest leans over and hangs open. Nothing curls back into itself
+gx, gy = np.meshgrid(np.linspace(-.9, 1.6, 384), np.linspace(-.3, 1.4, 256)); WG = poly(gx.ravel(), gy.ravel(), WV).reshape(gx.shape); rnd_ = lambda i, s: (np.sin(np.floor(i) * 12.9898 + s * 78.233) * 43758.5453) % 1
+def crests(ph, v, seed, P):
+    """Signed distance (in wave lengths) to a row of breaking crests. No two are alike: height, width, lean and the torn edge belong to each wave alone. ph: how many waves along, v: height."""
+    n0 = np.floor(ph); b = np.where(v < 0, -.2, np.clip(v, 0, .4))
+    for o in (-1, 0, 1):
+        i = n0 + o; k = .62 + .62 * rnd_(i, seed); w = .92 + .36 * rnd_(i, seed + 1.7); x = (ph - i - .16 * (rnd_(i, seed + 3.1) - .5) - .88) / w + .88 - (rnd_(i, seed + 5.3) - .62) * .34 * np.clip(v / k, 0, 1.2)
+        d = map_coordinates(WG, [np.clip((v / k + .3) / 1.7, 0, 1) * 255, np.clip((x + .9) / 2.5, 0, 1) * 383], order=1, mode='nearest'); b = np.minimum(b, np.where(np.abs(x - .35) < 1.2, d, .4) * np.minimum(1, k))
+    return b + smooth(.12, .70, v) * ((noise3(P, 24., 3) - .5) * .17 + (noise3(P + 5, 60., 2) - .5) * .09)
+hh = .54 * CR ** .72 * np.interp(np.arange(M_), [0, at(y=1.5), M_ - 1], [1., 1., .66]); wl = 1.45 * hh; AB = np.interp(np.arange(M_), [0, at(.0), at(y=1.5), M_ - 1], [2.05, 2.10, 2.28, 2.30]); PH = np.r_[0, np.cumsum(np.diff(CS) / wl[1:])]; CT_ = cKDTree(C)
 def coat(A, N, q, P):
     d, j = CT_.query(A, workers=-1); D = A - C[j]; a = np.arctan2(A[:, 0] / CW[j], (D * CU[j]).sum(1) / CH[j]); r = CR[j]; z, y, x = q[:, 2], q[:, 1], np.abs(q[:, 0]); s = CS[j]; hd = smooth(-.34, -.10, z) * (y > -.42) * (P[:, 1] > 2.7); arm = smooth(1.15, 1.35, d / np.maximum(r, .05)) * (1 - hd) * ((P[:, 1] < 1.6) | (P[:, 2] < .15))      # flipper arms and the foot of the wave
     # dark back, sea-green side
     n1 = noise3(P, 2.2, 3) - .5; c = mix(ABYSS, DEEP, smooth(.1, .8, a + n1 * .5)); c = mix(c, TEAL, smooth(.7, 1.5, a + n1 * .5)); jj = lambda p: CT_.query(np.c_[np.abs(p[:, 0]), p[:, 1:]])[1]
     rl, rn, ed = plates(K, P, N, lambda p: np.where(p[:, 1] > K.hc[1] - .20, .021, np.clip(CR[jj(p)] * .16, .024, .052)), lambda p, n: np.ones(len(p)), lambda p, n: -CT[jj(p)], .060, 1.2, .10)
-    ab = AB[j]; v = (ab - a) * r / hh[j]; v = np.where(hd > .5, 9., v); ph = PH[j] % 1; sd = map_coordinates(WG, [np.clip((v + .3) / 1.6, 0, 1) * 255, ph * 159], order=1, mode='nearest'); sd = np.where(v < 0, -.2, np.where(v > 1.25, .4, sd)); aa = .012; tl = smooth(.30, .62, s); pearl = smooth(aa, -aa, sd) * (1 - arm) * tl
+    ab = AB[j]; v = (ab - a) * r / hh[j]; v = np.where(hd > .5, 9., v); ph = PH[j] + (D * CT[j]).sum(1) / wl[j]; sd = np.where(hd > .5, .4, crests(ph, v, 0., P)); aa = .012; tl = smooth(.30, .62, s); pearl = smooth(aa, -aa, sd) * (1 - arm) * tl
     yb = np.interp(z, [-.4, -.1, .10, .35, .6], [-.045, -.070, -.078, -.082, -.090]); pearl = lerp(pearl, smooth(.006, -.006, y - yb), smooth(.45, .55, hd))
     sc = (1 - pearl); c = c * (1 + .30 * (rn - .5) * sc)[:, None] * (1 - .34 * ed * sc)[:, None]; rel = rl * sc * .75
     # pearl: warm and cool like the inside of a shell, crossed by belly-rib plates
     pp = PH[j] * 2.; fr = pp - np.floor(pp); inn = smooth(-.10, .06, a - ab) * (1 - hd) * (1 - arm); nac = noise3(P, 2.6, 2) - .5; ed_ = np.clip((a - ab) / (np.pi - ab), 0, 1) + nac * .35     # each belly plate: warm cream in the middle, sea light toward its sides and its lower lip, one rosy sheen like the inside of a shell
-    pc = ramp(['#9fdcd8', '#cdece2', '#f1ead4', '#f6e2bf'], np.where(inn > 0, ed_ * 1.15, .55)); pc = mix(pc, X('#86cfd0'), smooth(.50, 1., fr) * .62 * inn); pc = mix(pc, X('#f0c4b4'), np.exp(-((fr - .30) / .13) ** 2) * inn * .34 * smooth(.25, .8, ed_)); sm = smooth(.085, .02, fr) * inn; pc = mix(pc, X('#2f8a92'), sm * .92)
+    pc = ramp(['#9fdcd8', '#cdece2', '#f1ead4', '#f6e2bf'], np.where(inn > 0, ed_ * 1.15, lerp(np.clip(nac * .40 + (ab - .10 - a) * 2.2, 0, .55), .55, hd))); pc = mix(pc, X('#86cfd0'), smooth(.50, 1., fr) * .62 * inn); pc = mix(pc, X('#f0c4b4'), np.exp(-((fr - .30) / .13) ** 2) * inn * .34 * smooth(.25, .8, ed_)); sm = smooth(.085, .02, fr) * inn; pc = mix(pc, X('#2f8a92'), sm * .92)
     gl = np.exp(-((P[:, 1] - 2.80) / .30) ** 2) * (P[:, 2] > .6) * (1 - .55 * hd) * np.clip(pearl + .30 * smooth(1.2, 2.2, a), 0, 1); c = mix(c, X('#c9fff4'), gl * .55); GLOWT = (LIGHT * .55 + FOAM * .15) * (gl * (.42 + .75 * smooth(.16, .0, np.minimum(fr, 1 - fr))))[:, None]
     K.hd = hd; rel = rel + pearl * inn * r * .065 * smooth(0, .12, fr) * (1 - .75 * fr); K.wet = pearl * (1 - sm); c = mix(c, pc, pearl)
-    ol = smooth(.016, .006, np.abs(sd - .055)) * (v > -.05) * (v < 1.24) * (1 - arm) * (hd < .3) * tl; c = mix(c, AQUA, ol * .9)
+    # her sign: rows of breaking crests. The first is the edge of the pale belly itself with torn foam and spray, two more run behind it as lines of foam, each smaller than the one before
+    side_ = (1 - arm) * (hd < .3) * tl; fo_ = pearl * smooth(-.16, -.03, sd) * smooth(.15, .6, v) * side_; c = mix(c, X('#fbfffa'), fo_ * .9); c = mix(c, AQUA, smooth(.030, .012, np.abs(sd - .055)) * smooth(.10, .40, v) * (v < 1.5) * side_ * .75)
+    c = mix(c, FOAM, smooth(.66, .74, noise3(P + 9, 44., 2)) * smooth(.34, .10, sd) * smooth(.02, .06, sd) * smooth(.50, .85, v) * smooth(1.40, 1.1, v) * side_ * .9)
+    for n_, (v0, k_, am) in enumerate(((1.10, .52, .75), (1.70, .34, .50))): c = mix(c, mix(AQUA, FOAM, .6), smooth(.050, .018, np.abs(crests(ph + .45 + .3 * n_, (v - v0) / k_, 3. + n_, P))) * smooth(.20, .55, (v - v0) / k_) * (v > v0) * side_ * am)
     # the arm of each flipper
     ac = mix(DEEP, TEAL, .4) * (1 + .3 * (rn - .5) - .3 * ed)[:, None]; ac = mix(ac, PEARL, smooth(-.25, -.55, N[:, 1])); c = mix(c, ac, arm); em = np.zeros((len(P), 3)) + GLOWT
     # the ring of light on the nape

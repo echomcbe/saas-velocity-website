@@ -154,7 +154,7 @@ def pelt(n0=110000, m=4):
     ld = []; 
     for l in LG: C = np.vstack([lerp(l[i], l[i + 1], np.linspace(0, 1, 20)[:, None]) for i in range(3)]); d, j = cKDTree(C).query(P); ld.append((d, j))
     arm = np.stack([np.where((d < .052) & (j > 5) & ~hd, d, 9.) for d, j in ld]); which = arm.argmin(0); on = arm.min(0) < 1; aj = np.choose(which, [ld[0][1], ld[1][1]]); x, y = eyexy(P); tipz = np.linalg.norm(q - V(0, -.046, .195), axis=1)
-    ok = ~(hd & (rimd(x, y) < .055)) & ~(hd & (tipz < .030)) & ~(on & (aj > 41)) & ((P[:, 1] > 1.235) | on); P, N, q, hd, on, which, aj, tipz = [z[ok] for z in (P, N, q, hd, on, which, aj, tipz)]
+    ok = ~(hd & (rimd(x, y) < .055)) & ~(hd & (tipz < .019)) & ~(on & (aj > 47)) & ((P[:, 1] > 1.235) | on); P, N, q, hd, on, which, aj, tipz = [z[ok] for z in (P, N, q, hd, on, which, aj, tipz)]
     need = np.where(on, .0165, np.where(hd, lerp(.0072, .0160, smooth(.03, .20, tipz)), .0225)); T_ = cKDTree(P); dead = np.zeros(len(P), bool); keep = []
     for k in range(len(P)):
         if dead[k]: continue
@@ -321,7 +321,7 @@ VN = []; VF = []
 for k, g_ in enumerate(_G):
     c = catmull(g_, 120)
     for _ in range(5): g0 = grads(K.base, c); c = c - g0 * field(K.base, c)[:, None]
-    VN.append(c); VF.append(np.linspace(1., .55, 120) if k < 3 else np.linspace(.75, .55, 120))
+    VN.append(c); VF.append(np.linspace(1., .55, 120) if k < 3 else np.interp(np.linspace(0, 1, 120), [0, .50, .66, 1], [.75, .60, 0, 0]))
 VT = cKDTree(np.vstack(VN)); VF = np.concatenate(VF)
 def m_veins(A, N, q, P):
     """Light runs from her heart to the roots of the wings, down to the gown and along the arms."""

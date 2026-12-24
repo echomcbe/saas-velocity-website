@@ -62,21 +62,21 @@ b.cap('neck1', NK[2] + V(0, .010, -.010), h(0, .010, -.130), nr[3] * .95, .112 *
 E3('head', ((0, .050, -.045), (.205, .172, .198)), ((0, .025, -.065), (.168, .152, .200)), .06); E3('head', ((0, .080, .060), (.150, .098, .128)), ((0, .066, .080), (.128, .086, .138)), .06); E3('head', ((.108, -.062, .078), (.088, .078, .098)), ((.118, -.088, .030), (.056, .064, .105)), .045)
 c_('head', g((0, .020, .135), (0, .050, .170)), g((0, -.028, .222), (0, -.018, .282)), .050, .030, .05); E3('head', ((0, -.076, .165), (.078, .050, .076)), ((0, -.070, .200), (.078, .052, .090)), .040); E3('head', ((.036, -.068, .216), (.040, .034, .042)), ((.041, -.068, .262), (.045, .040, .052)), .016); E3('head', ((.0105, -.0285, .247), (.0135, .0100, .016)), ((.0120, -.0215, .306), (.0150, .0110, .018)), .008); E3('head', ((0, -.0400, .247), (.0090, .0120, .015)), ((0, -.0345, .305), (.0100, .0135, .017)), .010)
 E3('jaw', ((0, -.120, .060), (.092, .038, .112)), ((0, -.124, .075), (.088, .040, .130)), .05); E3('jaw', ((0, -.122, .195), (.034, .028, .030)), ((0, -.126, .247), (.033, .032, .031)), .020)
-n0 = len(b.p); K.mouth(float(g(-.100, -.105)), .10, float(g(.21, .27)), .0022, .125, 5., -.030); b.p[n0:] = [(*q[:-2], .0045 * H, q[-1]) for q in b.p[n0:]]
+n0 = len(b.p); MW = ag(.066, .092); K.mouth(float(g(-.100, -.105)), .10, float(g(.21, .27)), .0022, MW, 5., ag(-.012, -.018)); my0 = K.my; K.my = lambda P: my0(np.c_[np.clip(P[:, 0], -MW * H, MW * H), P[:, 1:]]) - 4. * np.maximum(np.abs(P[:, 0]) - MW * H, 0); b.p[n0:] = [(*q[:-2], .0045 * H, q[-1]) for q in b.p[n0:]]
 b.cut('head', h(*g((.0145, -.036, .268), (.0165, -.030, .334))), np.array([.0050, .0036, .010]) * H, .004 * H, rot(0, -24, -28))
 borrow('def ear(P, prof', 'EAR = ear(', ("b.slab('head'", "b.slab('earR'"), ("b.cap('head'", "b.cap('earR'"))
 EAR = ear(ag([(.140, .085, -.045), (.196, .210, -.060), (.262, .355, -.080), (.312, .490, -.090), (.338, .595, -.080)], [(.132, .075, -.040), (.182, .215, -.055), (.248, .390, -.080), (.302, .545, -.090), (.334, .665, -.075)]), ag(([0, .10, .28, .55, .80, .93, 1], [.66, .92, 1., .90, .60, .28, .02]), ([0, .10, .28, .55, .80, .93, 1], [.74, .95, 1., .80, .47, .20, .02])), ag(.186, .164), (.34, .02, 1.))
 # eyes
 EA, EL, EZ, ET = V(*g((.106, .010, .170), (.114, .034, .190))), g((.52, .06, .86), (.56, .10, .82)), float(g(.081, .074)), float(g(1.5, 4.))
 ed = unit(V(*EL)); eu = unit(np.cross(V(0, 1, 0), ed)); ev = np.cross(ed, eu); a_ = np.radians(ET); eu, ev = eu * np.cos(a_) + ev * np.sin(a_), ev * np.cos(a_) - eu * np.sin(a_)
-ez = EZ * H; pf = h(*EA) - ed * .010 * H; b.slab('head', pf - ed * .016 * H, pf + ed * .20 * H, 1.20 * ez, 1.20 * ez, ev, float(g(.70, .57)), .020 * H, -1); b.ell('head', pf - ed * .07 * H, [1.5 * ez, 1.02 * ez, .07 * H], .005 * H, np.stack([eu, ev, ed], 1))
-ALM = [tuple(q) for q in g([(-1.05, -.20), (-.68, .30), (-.08, .62), (.50, .64), (1.06, .38), (.96, -.08), (.50, -.52), (-.12, -.66), (-.74, -.50)], [(-1.08, -.30), (-.66, .12), (-.08, .42), (.48, .50), (1.14, .42), (.92, .02), (.46, -.33), (-.12, -.51), (-.72, -.46)])]
+ez = EZ * H; pf = h(*EA) - ed * .010 * H; b.slab('head', pf - ed * .016 * H, pf + ed * .20 * H, 1.20 * ez, 1.20 * ez, ev, ag(.77, .74), ag(.042, .024) * H, -1); b.ell('head', pf - ed * .07 * H, [1.5 * ez, 1.02 * ez, .07 * H], .005 * H, np.stack([eu, ev, ed], 1))
+ALM = [tuple(q) for q in ag([(-1.02, -.16), (-.74, .46), (-.10, .86), (.56, .80), (1.04, .26), (.94, -.24), (.48, -.64), (-.14, -.76), (-.76, -.56)], [(-1.10, -.30), (-.72, .30), (-.08, .70), (.54, .70), (1.18, .38), (.96, -.06), (.46, -.48), (-.14, -.64), (-.76, -.52)])]
 BALL = lambda x, y: (-.080 + .07 * np.sqrt(np.clip(1 - (x / 1.5) ** 2 - (y / 1.02) ** 2, .02, 1))) * H
 on_eye = lambda x, y: h(*EA) + (np.multiply.outer(x, eu) + np.multiply.outer(y, ev)) * ez + np.multiply.outer(BALL(x, y), ed)
-for pts, off, rad in ((ALM[:5], .085, [.0020, .0065, .0100, .0105, .0090, .0060, .0020]), ([ALM[4], *ALM[5:], ALM[0]], .110, [.0018, .0042, .0060, .0062, .0054, .0038, .0018])):
+for pts, off, rad in ((ALM[:5], .085, ag([.0020, .0050, .0070, .0072, .0064, .0046, .0020], [.0020, .0052, .0076, .0080, .0070, .0050, .0020])), ([ALM[4], *ALM[5:], ALM[0]], .110, [.0018, .0042, .0060, .0062, .0054, .0038, .0018])):
     C = catmull(np.c_[np.array(pts), np.zeros(len(pts))], 17)[:, :2]; T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); C = C + np.c_[-T[:, 1], T[:, 0]] * off; Lp = on_eye(C[:, 0], C[:, 1]); rr = np.interp(np.linspace(0, 1, 17), np.linspace(0, 1, 7), rad) * H
     for i in range(16): b.cap('head', Lp[i] - ed * rr[i] * .25, Lp[i + 1] - ed * rr[i + 1] * .25, rr[i], rr[i + 1], .007 * H)
-IR, PU = ((.03, -.01, .74), (.40, .52)) if AGE == 1 else ((.05, .00, .68), (.24, .56))
+IR, PU = ((.02, .03, .84), (.44, .54)) if AGE == 1 else ((.04, .02, .76), (.30, .56))
 K.decal(tuple(EA), tuple(EL), EZ, ALM, tilt=ET, lid=0, paint=dict(top='#0a5f96', low='#7dfcf0', pupil='#0a0620', lash='#0b0620', slit=PU[0], tall=PU[1], iris=IR, edge=.10, glow=.50))
 from eyes import alive
 hero_paint = hero.eye_paint
@@ -123,7 +123,7 @@ def hours(at, th, r, lit, bone, off=0.):
     """The twelve settings of a hoop, asleep (dark lapis) or awake (starlight)."""
     for i in range(12):
         p, o = at(2 * pi * i / 12 + off, th), unit(at(2 * pi * i / 12 + off, 1.) - at(2 * pi * i / 12 + off, 0.)); R9 = align(o); on = i in lit
-        K.ball(p, 1., 'star' if on else 'sleep', bone, False, sq=(r * (1.15 if on else 1), r * .62, r * (1.15 if on else 1)), R=R9)
+        K.ball(p, 1., 'star' if on else 'sleep', bone, False, sq=(r * (ag(1.55, 1.2) if on else 1), r * .62, r * (ag(1.55, 1.2) if on else 1)), R=R9)
 borrow('def strip(P, th', 'for r_, th, pal, n in ((.690'); rl = np.random.default_rng(5)
 def lash_line():   # the third eye
     gn = unit(grads(K.base, gp[None])[0] * V(0, 1, 1)); return gn, unit(V(0, 1, 0) - gn * gn[1])
@@ -159,7 +159,7 @@ def ik(a, b_, c, tgt, pole):
     A = where(a); W0 = world(PAR[a]); l1, l2 = np.linalg.norm(AT[b_] - AT[a]), np.linalg.norm(AT[c] - AT[b_]); d = V(*tgt) - A; L_ = min(np.linalg.norm(d), (l1 + l2) * .995); d = unit(d); x = (l1 * l1 - l2 * l2 + L_ * L_) / (2 * L_); e = V(*pole) - d * (V(*pole) @ d); E = A + d * x + unit(e) * np.sqrt(max(0, l1 * l1 - x * x)); put(a, between(W0 @ (AT[b_] - AT[a]), E - A) @ W0); W1 = world(a); put(b_, between(W1 @ (AT[c] - AT[b_]), A + d * L_ - E) @ W1)
 if AGE == 1:
     turn('neck', 4, 4); turn('neck1', 2, 8); turn('head', -8, 20, -13); turn('jaw', -10, 20, -13); K.pose['hoop'] = [0, 0, .05]; Wd['hoop'] = world('neck') @ rot(0, 0, 3)
-    sp = where('hoop') + world('hoop') @ (STAR - AT['hoop']); print('star', sp.round(3)); ik('faR', 'fbR', 'fcR', sp + V(.020, .052, -.030), (.5, -.3, -.8)); turn('fcR', 62, 0); turn('fdR', 34, 0)
+    sp = where('hoop') + world('hoop') @ (STAR - AT['hoop']); print('star', sp.round(3)); ik('faR', 'fbR', 'fcR', sp + V(.026, .074, -.038), (.5, -.3, -.8)); turn('fcR', 62, 0); turn('fdR', 34, 0)
     K.pose['earL'] = [0, -.30, .22]; K.pose['tail2'] = [0, .30, 0]
 else:
     turn('neck', -2, 7); turn('neck1', -6, 16); turn('head', -15, 27, -6); turn('jaw', -17, 27, -6)
@@ -171,9 +171,11 @@ borrow('def edge(d, w, s=.0018)', 'TT = np.linspace(0, 1, 200)'); borrow('EC, ER
 def belly(A, N): x, y, z = A.T; q = y / K.S; dn = smooth(.10, .85, -N[:, 1] + .12 * (noise3(A, 6., 2) - .5)) * .95; fr = smooth(.40, 1., N[:, 2]) * (z > K.L * .55) * smooth(1.45, 1.10, q) * .55; return np.clip(np.maximum(dn, fr), 0, 1) * smooth(.14, .40, q)
 def m_nose(A, N, q, P): y0 = float(g(.0085, 0.)); y, z0 = q[:, 1] + y0, float(g(.232, .285)); w = .0245 * np.clip((y + .0510) / .030, 0, 1) ** .62; return smooth(.0016, -.0016, np.abs(q[:, 0]) - w) * smooth(-.0085, -.0125, y) * (q[:, 2] > z0), '#b0607c', 0.
 def m_socks(A, N, q, P): return smooth(.42, .12, A[:, 1] / K.S) * .80, '#21164a', 0.
-def m_pink(A, N, q, P): t, u, v, F_ = earpos(A); return (q[:, 1] > .12) * smooth(.30, .95, t) * (1 - earinner(u, v, A, t)) * .30, '#8a5a9c', 0.
+def m_pink(A, N, q, P): t, u, v, F_ = earpos(A); return (q[:, 1] > .12) * smooth(.30, .95, t) * smooth(.30, -.20, (N * F_).sum(1)) * .30, '#8a5a9c', 0.
+def m_earin(A, N, q, P):   # where the shell looks forward it is pink, fading out softly at root and tip
+    t, u, v, F_ = earpos(A); ins = (q[:, 1] > .06) * smooth(.02, .36, t) * smooth(1.01, .90, t) * smooth(.95, .84, np.abs(u)) * smooth(-.05, .40, (N * F_).sum(1)); return ins, ramp(['#4a2658', '#9c5a86', '#d49aa6', '#e9bdb4'], np.clip(.05 + .55 * np.abs(u) + .50 * t, 0, 1)), 0.
 mz = float(g(.225, .270))
-MK = [m_socks, m_pink, K.m_head('#a585c4', (.034, -.078, mz), (.085, .062, .085), .5), K.m_head('#8f70ae', (0, -.13, mz - .05), (.09, .05, .10), .5), K.m_head('#24174a', (.105, .004, .200), (.130, .098, .10), .55), K.m_head('#c79ac0', (.120, -.075, .155), (.055, .040, .07), .6), m_earin, m_earveins, m_nose]
+MK = [m_socks, m_pink, K.m_head('#a585c4', (.034, -.078, mz), (.085, .062, .085), .5), K.m_head('#8f70ae', (0, -.13, mz - .05), (.09, .05, .10), .5), K.m_head('#24174a', (.105, .004, .200), (.130, .098, .10), ag(.24, .50)), K.m_head('#c79ac0', (.120, -.075, .155), (.055, .040, .07), .6), m_earin, m_earveins, m_nose]
 if AGE == 1:
     L9 = [gp + V(np.sin(a) * .0165 * 1., 0, 0) * H + gu * (-.004 + .0105 * np.cos(a) - .010) * H for a in np.linspace(-1.35, 1.35, 9)]; LL = catmull(onskin([gp + V(.0165 * H * x, 0, 0) - gu * .0075 * H * np.sqrt(max(0, 1 - x * x)) for x in np.linspace(0, 1, 7)]), 60); MK += [stroke(GOLDL, LL, .0032, [1, 1, .8, .3], .10)] + [stroke(GOLDL, [LL[j], LL[j] - gu * .008 * H + V(.0040 * x, 0, 0), LL[j] - gu * .014 * H + V(.0075 * x, 0, 0)], .0021, [1, .7, .1], .10) for j, x in ((0, 0), (28, 1), (50, 2))]
 else:
@@ -194,7 +196,7 @@ def skin(P, N):
     N = N * np.c_[np.where(P[:, 0] < 0, -1., 1.), np.ones((len(P), 2))]; N0 = N * np.c_[np.where(P[:, 0] < 0, -1., 1.), np.ones((len(P), 2))]; c, hm, ro, em = base_skin(P, N); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; q = K.hp(P); dk = np.zeros(len(P))
     for T_, pr, w, dp, dark in CR: d, j = T_.query(A, workers=-1, distance_upper_bound=w * 4); m = np.isfinite(d); x = np.exp(-(d[m] / w) ** 2) * pr[np.minimum(j[m], 299)]; hm[m] -= dp * x; dk[m] = np.maximum(dk[m], dark * x)
     E9 = 2.2e-3; cav = np.clip((field(K.base, P + N0 * .014) / .014 - .62) * -1.9, 0, 1); dk = np.maximum(dk, cav * .45)   # colour gathers in the folds
-    t, u, v, F_ = earpos(A); thr = (q[:, 1] > .12) * smooth(.10, .5, t) * smooth(1.02, .55, np.abs(u)); em = np.clip(np.asarray(em) + hexc('#ff7fa0') * (thr * .13)[:, None] + hexc('#35c6e6') * (lamp(P, N0) * ag(.62, .50))[:, None], 0, 1)
+    t, u, v, F_ = earpos(A); thr = (q[:, 1] > .12) * smooth(.10, .5, t) * smooth(1.02, .55, np.abs(u)); em = np.clip(np.asarray(em) + hexc('#ff7fa0') * (thr * .13)[:, None] + hexc('#35c6e6') * (lamp(P, N0) * ag(.62, .36))[:, None], 0, 1)
     return c * (1 - dk)[:, None], hm, ro, em
 K._skin = skin; K.shade = (.50, .44, .74)
 from wonder import wonder

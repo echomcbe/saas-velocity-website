@@ -10,14 +10,14 @@
 //   arena.match                    null, or {engine (js/arena/engine.js Match, read only), me:0, view, title}. While it is there nothing else should take the keys or start a fight.
 //   arena.giveUp()
 //   Legendaries that have risen may show it (rings: [{id, risen: true}]): stronger, with their seventh attack, but both sides are brought to the same total (engine.js, liftOf).
-//   Aeonyx, the First Ring, never takes part (js/arena/fair.js). Three rings, one legendary, 8 points of trinkets, tempering evened out.
+//   The four mythical beings, Aeonyx the First Ring among them, never take part (js/arena/fair.js). Three rings, one legendary, 8 points of trinkets, tempering evened out.
 //   Events: 'match:start {me, title, foe}', 'match:swap {side, id}', 'match:say {text, cls}', 'match:end {won, result:{foe, tally, reward, draw, why, time}}', 'champion {cls, npc, first}', 'league {step, of, name}', and the normal 'reaction'
 // Inside: engine.js decides, brain.js plays, net.js connects (hands, computer, recording, friend over a line), stage.js and round.js show it, hud.js adds moves and choices, code.js + fair.js check, league.js knows people.
 import { DT, IN, Match, dirBits, reactionOn, stageAt, isRisen } from './engine.js';
 import { movesOf } from '../combat/moves.js';
 import { Session, Hands, Ai } from './net.js';
 import { pack, unpack, Habits } from './code.js';
-import { barred, refusal, trim, POLITE } from './fair.js';
+import { barred, refusal, trim, polite } from './fair.js';
 import { LEAGUE, PRIZE, skillAt, championSkill, rivalSkill, drawTeam } from './league.js';
 import { Stage } from './stage.js';
 import { ArenaHud } from './hud.js';
@@ -43,8 +43,8 @@ export class Arena {
   get champions() { return Object.keys(this.champs).length; }
   ring(u) { return typeof u === 'object' && u ? u : this.g.rings?.get?.(u) || this.g.rings?.owned?.find((r) => r.uid === u) || null; }
   spec(r) { const t = r.trinkets || this.g.rings?.trinketsOf?.(r.uid) || []; return { id: r.id, uid: r.uid, level: r.level || 1, stage: Math.min(3, r.stage || 0) || undefined, risen: isRisen(this.g.data, r) || undefined, moves: r.moves?.length ? r.moves.map((m) => m?.id || m).filter((m) => movesOf(this.g.data.byId[r.id], isRisen(this.g.data, r)).some((q) => q.id === m)) : undefined, trinkets: t.map?.((q) => q?.id || q).filter(Boolean) || [] }; }
-  /** Own rings, made fair: the First Ring stays home and the next best ring steps in. */
-  own(uids, size) { const g = this.g, L = (uids || g.rings?.equipped || []).map((u) => this.ring(u)).filter((r) => r && g.data.byId[r.id]), out = []; let polite = false; for (const r of L) if (barred(g.data.byId[r.id], r.id)) polite = true; else if (out.length < size && !out.some((o) => o.id === r.id)) out.push(r); if (polite) { this.say(POLITE); for (const r of [...(g.rings?.owned || [])].sort((a, b) => b.level - a.level)) if (out.length < size && !barred(g.data.byId[r.id], r.id) && !out.some((o) => o.id === r.id)) out.push(r); } return out.map((r) => this.spec(r)); }
+  /** Own rings, made fair: a mythical being stays home and the next best ring steps in. */
+  own(uids, size) { const g = this.g, L = (uids || g.rings?.equipped || []).map((u) => this.ring(u)).filter((r) => r && g.data.byId[r.id]), out = []; let why = ''; for (const r of L) if (barred(g.data.byId[r.id], r.id)) why ||= polite(g.data.byId[r.id], r.id); else if (out.length < size && !out.some((o) => o.id === r.id)) out.push(r); if (why) { this.say(why); for (const r of [...(g.rings?.owned || [])].sort((a, b) => b.level - a.level)) if (out.length < size && !barred(g.data.byId[r.id], r.id) && !out.some((o) => o.id === r.id)) out.push(r); } return out.map((r) => this.spec(r)); }
   say(t, o) { if (this.g.time - this.told < 2 && this.last === t) return; this.told = this.g.time; this.last = t; this.g.ui?.toast?.(t, { icon: 'arena', ...o }); }
   exportTeam(uids) { const g = this.g, L = (uids || g.rings?.equipped || []).map((u) => this.ring(u)).filter(Boolean).map((r) => this.spec(r)); if (!L.length) return ''; const why = refusal(g.data, L.map((r) => ({ ...r, trinkets: [] }))); if (why) { this.say(why); return ''; } try { return pack(g.data, trim(g.data, L).rings, { ...this.style, moves: L.map((r) => this.likes[r.id] || [0.5, 0.5, 0.5, 0.5]) }); } catch (e) { return ''; } }
   importTeam(code) { const r = unpack(this.g.data, code); if (!r.ok) { if (code) this.say(r.why); return r; } if (!this.echoes.includes(r.code)) this.echoes = [r.code, ...this.echoes].slice(0, 8); return { ...r, title: 'Echo of a friend', rules: { level: 'match' }, echo: true }; }
@@ -74,7 +74,7 @@ export class Arena {
   // ---------- one match from the first card to the last ----------
   async startTeam(o = {}) {
     const g = this.g, R = { size: 3, level: 'even', ...o.rules }; if (this.match || this.busy) return null; const size = Math.max(1, Math.min(3, R.size || 3)), mine = this.own(o.mine, size), foe = o.foe || {}, ids = new Set(); if (!mine.length) { this.say('You need a ring for that.'); return null; }
-    let rings = (foe.rings || []).map((r) => (typeof r === 'string' ? { id: r } : { ...r })).filter((r) => g.data.byId[r.id] && !ids.has(r.id) && ids.add(r.id)); if (rings.some((r) => barred(g.data.byId[r.id], r.id))) { this.say(POLITE); return null; } rings = rings.slice(0, size); if (!rings.length) return null;
+    let rings = (foe.rings || []).map((r) => (typeof r === 'string' ? { id: r } : { ...r })).filter((r) => g.data.byId[r.id] && !ids.has(r.id) && ids.add(r.id)); const no = rings.find((r) => barred(g.data.byId[r.id], r.id)); if (no) { this.say(polite(g.data.byId[no.id], no.id)); return null; } rings = rings.slice(0, size); if (!rings.length) return null;
     const friend = !!(foe.code || foe.echo), at = R.level === 'match' ? 50 : Math.max(...mine.map((r) => r.level)); let a = mine.map((r) => ({ ...r })); if (R.level !== 'match') for (const l of [a, rings]) for (const r of l) { if (R.level === 'even') r.level = Math.min(60, at + (r.up || 0)); else r.level ||= at; r.stage = l === rings ? r.stage || stageAt(r.level) : Math.max(r.stage || 1, stageAt(r.level)); }
     const cut = trim(g.data, a); a = cut.rings; if (cut.out.length) this.say(`Too many trinket points. ${cut.out.join(', ')} stays in your bag.`); const rules = { size, level: R.level === 'match' ? 'match' : 'own', at: 50, time: R.time || (size === 1 ? 120 : 240), items: false, legends: R.legends ?? (friend || R.level === 'match' ? 1 : 3), finisher: size > 1, trinkets: true }, why = refusal(g.data, a, rules.legends) || refusal(g.data, rings, rules.legends); if (why) { this.say(why); return null; }
     this.busy = true; const who = foe.npc && g.data.npcs?.[foe.npc], name = foe.name || who?.name || 'A friend', met = foe.npc === 'tamsin' ? this.rivalMet++ : 0, skill = foe.skill ?? (foe.npc === 'tamsin' ? rivalSkill(met) : 2); if (g.rings?.worn) await g.rings.unwear?.({ quick: true }); if (g.rings?.companion) await g.rings.recall?.({ quick: true }); g.player.lockTarget = null; const was = { controlled: g.player.controlled }; g.player.controlled = false;

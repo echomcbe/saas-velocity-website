@@ -103,7 +103,7 @@ export class Goals {
 
   // ---------- friendly matches ----------
   /** The rings you carry, filled up with your best others. */
-  team(n) { const g = this.g, mine = [], no = (u) => g.rings?.get?.(u)?.id === 'aeonyx'; for (const u of g.rings?.equipped || []) if (u != null && !no(u) && mine.length < n) mine.push(u); for (const r of [...(g.rings?.owned || [])].sort((a, b) => b.level - a.level)) if (mine.length < n && r.id !== 'aeonyx' && !mine.includes(r.uid)) mine.push(r.uid); return mine; }
+  team(n) { const g = this.g, mine = [], no = (u) => !!g.data.byId[g.rings?.get?.(u)?.id]?.mythic; for (const u of g.rings?.equipped || []) if (u != null && !no(u) && mine.length < n) mine.push(u); for (const r of [...(g.rings?.owned || [])].sort((a, b) => b.level - a.level)) if (mine.length < n && r.id !== 'aeonyx' && !mine.includes(r.uid)) mine.push(r.uid); return mine; }
   /** goal {do:'match', who, foe:{name, rings:[{id, level?}]}, size, win?:true}. Resolves true when won. */
   async match(goal) {
     const g = this.g, S = this.S, n = goal.size || goal.foe.rings.length, mine = this.team(n); if (!mine.length) return false;

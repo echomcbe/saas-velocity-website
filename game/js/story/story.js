@@ -73,9 +73,9 @@ export class Story {
   takeItem(id, n = 1) { return this.take(id, n); }
   /** How many legendary rings can take their fourth stage (all = count every legendary ring). The First Ring itself does not count. */
   /** Legendary rings that have risen to their second stage (js/rings/rise.js); all = every legendary you own. */
-  awake(all) { const R = this.g.rings, D = this.g.data.byId; let n = 0; for (const r of R?.owned || []) if (D[r.id]?.legendary && r.id !== 'aeonyx' && (all || r.risen || !R.canRise)) n++; return n; }
+  awake(all) { const R = this.g.rings, D = this.g.data.byId; let n = 0; for (const r of R?.owned || []) if (D[r.id]?.legendary && !D[r.id].mythic && (all || r.risen || !R.canRise)) n++; return n; }
   /** Relics found so far; sets = legendaries of which you have all three. */
-  relics(sets) { const R = this.g.rings?.relics, D = this.g.data.byId; if (!R?.of) return 0; let n = 0; for (const id in D) if (D[id].legendary && D[id].risen) { const L = R.of(id), k = L.filter((q) => q.have).length; n += sets ? (L.length && k === L.length ? 1 : 0) : k; } return n; }
+  relics(sets) { const R = this.g.rings?.relics, D = this.g.data.byId; if (!R?.of) return 0; let n = 0; for (const id in D) if (D[id].legendary && !D[id].mythic && D[id].risen) { const L = R.of(id), k = L.filter((q) => q.have).length; n += sets ? (L.length && k === L.length ? 1 : 0) : k; } return n; }
   /** A ring smith's anvil. The ring system or the menus show it; without them the hammer simply does its work on the ring in your hand. */
   smith(id, n) { const g = this.g, R = g.rings, cls = n.smith; g.bus.emit('smith', { npc: id, cls }); if (g.ui?.pages?.has?.('temper')) return g.ui.open('temper', { npc: id, cls }); const r = R?.current; if (r && R.temper) return R.temper(r.uid, { npc: id, cls }); g.ui?.toast?.('The anvil is still cold today.', { icon: 'info' }); }
 

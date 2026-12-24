@@ -205,6 +205,18 @@
    "village": "Stiltham"
   }
  },
+ "beyond": {
+  "myth": {
+   "name": "Mythical",
+   "color": "#e9dcc0",
+   "color2": "#8f98c8",
+   "strong": [],
+   "weak": [],
+   "home": null,
+   "village": null,
+   "none": true
+  }
+ },
  "creatures": [
   {
    "id": "fire_01",
@@ -596,11 +608,11 @@
    "stages": [
     {
      "name": "Brandil",
-     "look": "A sooty puffball of a chick with a yellow beak, proudly dragging a twig that is far too long for it."
+     "look": "A sooty puffball of a chick with a yellow beak, proudly dragging one burning feather that is far too long for it."
     },
     {
      "name": "Brandarel",
-     "look": "All wings and no brakes, with patchy flight feathers, a first ember mask round the eyes and a stick that smokes but will not stay lit."
+     "look": "All wings and no brakes, with patchy flight feathers, a first ember mask round the eyes and one long feather that smokes but will not stay lit."
     },
     {
      "name": "Brandavar",
@@ -19708,7 +19720,7 @@
    "look": "gentle faceless giant of night sky, crescent crown, long cloak, stars fall from its hands",
    "ring": {
     "look": "A broad silver band the colour of a clear night, with a crescent crown standing on it and one star that drifts slowly from side to side.",
-    "motif": "a full moon behind a quiet head"
+    "motif": "a full moon behind a crescent crown, and in the crown a robin on its nest"
    },
    "colors": [
     "#101a45",
@@ -23803,10 +23815,580 @@
    "tough": "light"
   },
   {
-   "id": "aeonyx",
-   "cls": "light",
+   "id": "myth_time",
+   "cls": "myth",
    "allClasses": true,
-   "n": 15,
+   "mythic": true,
+   "legendary": true,
+   "multiplayer": false,
+   "n": 1,
+   "tier": 14,
+   "name": "Kairoth",
+   "title": "the Hour That Waits",
+   "animal": "the Hour That Waits",
+   "lives": "land",
+   "regions": [],
+   "home": "Coral Shallows",
+   "time": "any",
+   "temper": "calm",
+   "why": "The twelve classes belong to things that happen. This one belongs to when.",
+   "story": "A wave stands over the sea and has been about to break for a thousand years. Under it something waits that is a young animal and a very old one at the same moment. Fishermen wish it good morning and good night in one breath, to be polite. Once it gave somebody a gift: as long as a certain ring was worn, no day could touch the hand that wore it. Nobody knows what it asked for in return. When they ask, both of its eyes look away, in different directions.",
+   "personality": "It never hurries and never waits for anybody. If you run towards it, it is further away. If you sit down, it is beside you.",
+   "look": "A large, proud creature through which time runs. From one side it is young, smooth and bright, with short horns and a clear eye; from the other it is ancient, cracked and overgrown, with a horn as long as a tree and an eye like deep amber. In its amber parts, small, moments are caught that never finish: a drop, a leaf, a spark.",
+   "motion": "The young side steps lightly and the old side follows as if it remembered each step. The crest on its back throws a shadow like the hand of a clock, and the shadow turns, wherever the sun may be. Where it treads, grass grows, flowers and withers. Before it strikes, the place that will be hit already glows.",
+   "ring": {
+    "look": "a band that is polished amber on one side and cracked, mossy bark on the other, and the place where they meet moves when you do not look; one drop inside is always about to fall",
+    "motif": "half young, half old, with one drop"
+   },
+   "colors": [
+    "#e7a03a",
+    "#0f4f57",
+    "#fff0cf",
+    "#2c8a86",
+    "#7a4a1c"
+   ],
+   "food": "anything you saved for later",
+   "size": 18,
+   "soft": null,
+   "tough": null,
+   "stats": {
+    "hp": 226,
+    "atk": 38,
+    "def": 32,
+    "spd": 9
+   },
+   "moves": [
+    {
+     "id": "myth_time_m1",
+     "name": "Hand of the Clock",
+     "kind": "wave",
+     "power": 18,
+     "cost": 0,
+     "cool": 1.2,
+     "range": 12,
+     "text": "Its shadow sweeps round once. Whatever stood in it is a little older.",
+     "stage": 1
+    },
+    {
+     "id": "myth_time_m2",
+     "name": "It Has Already Hurt",
+     "kind": "trap",
+     "power": 28,
+     "cost": 10,
+     "cool": 4,
+     "range": 24,
+     "text": "The wound glows on the ground first. A moment later it is true.",
+     "stage": 1
+    },
+    {
+     "id": "myth_time_m3",
+     "name": "Three Seconds Back",
+     "kind": "heal",
+     "power": 42,
+     "cost": 26,
+     "cool": 14,
+     "range": 0,
+     "text": "It takes back the last three seconds, and what hurt it in them never did.",
+     "stage": 2
+    },
+    {
+     "id": "myth_time_m4",
+     "name": "You, a Moment Ago",
+     "kind": "summon",
+     "power": 34,
+     "cost": 26,
+     "cool": 9,
+     "range": 26,
+     "text": "Your own last blows come walking back out of the amber and strike.",
+     "stage": 2
+    },
+    {
+     "id": "myth_time_m5",
+     "name": "Everyone but One",
+     "kind": "beam",
+     "power": 40,
+     "cost": 30,
+     "cool": 11,
+     "range": 28,
+     "text": "The world stops in the middle of a breath. Only one may go on moving.",
+     "stage": 3
+    },
+    {
+     "id": "myth_time_m6",
+     "name": "All the Rain at Once",
+     "kind": "rain",
+     "power": 46,
+     "cost": 36,
+     "cool": 13,
+     "range": 26,
+     "text": "Every drop that never finished falling finishes now.",
+     "stage": 3
+    }
+   ],
+   "finisher": {
+    "id": "myth_time_f",
+    "name": "The Hour Comes",
+    "kind": "burst",
+    "power": 106,
+    "cost": 70,
+    "cool": 42,
+    "range": 24,
+    "text": "What it was, what it is and what it will be strike in the same moment.",
+    "stage": 4
+   },
+   "stages": [
+    {
+     "name": "Kairoth",
+     "look": "One body, young on one side and ancient on the other."
+    },
+    {
+     "name": "Kairaeon",
+     "look": "The two sides have found each other. The caught moments move again, slowly, and both eyes look at you together."
+    }
+   ],
+   "risen": {
+    "name": "Kairaeon",
+    "size": 21.6,
+    "move": {
+     "id": "myth_time_m7",
+     "name": "Once More, From the Start",
+     "kind": "summon",
+     "power": 52,
+     "cost": 40,
+     "cool": 17,
+     "range": 26,
+     "text": "The whole fight runs again beside you, and this time it is on your side.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "myth_time_r1",
+      "name": "The Drop That Fell",
+      "region": "Coral Shallows",
+      "hint": "It only falls while nobody is waiting,"
+     },
+     {
+      "id": "myth_time_r2",
+      "name": "The Minute Nobody Used",
+      "region": "Cogspire",
+      "hint": "One clock was right, once,"
+     },
+     {
+      "id": "myth_time_r3",
+      "name": "Leaf of the Same Tree",
+      "region": "any",
+      "hint": "What you put into the ground and forgot,"
+     }
+    ],
+    "line": "For the first time in a thousand years it finishes a movement."
+   },
+   "told": [
+    {
+     "by": "A fisher, Coral Shallows",
+     "text": "Older than the sea. My grandmother was there when it was born."
+    },
+    {
+     "by": "Her grandmother",
+     "text": "Nonsense. It was tiny, and it asked me the way home."
+    },
+    {
+     "by": "A clockmaker, Cogspire",
+     "text": "I will never forget it. I saw it tomorrow."
+    },
+    {
+     "by": "Written on a harbour wall",
+     "text": "Do not hurry. It has waited for you already."
+    }
+   ],
+   "blank": "Age"
+  },
+  {
+   "id": "myth_space",
+   "cls": "myth",
+   "allClasses": true,
+   "mythic": true,
+   "legendary": true,
+   "multiplayer": false,
+   "n": 2,
+   "tier": 14,
+   "name": "Vastaryn",
+   "title": "the Far and the Near",
+   "animal": "the Far and the Near",
+   "lives": "air",
+   "regions": [],
+   "home": "The Skyshards",
+   "time": "any",
+   "temper": "calm",
+   "why": "The twelve classes belong to places. This one belongs to what lies between them.",
+   "story": "Above the last island stones go on upwards, one step at a time, until the sky is black at noon. Up there something rests that has never been far away from anything. In one night, long ago, it took a road and folded it, and since then nobody has found the house at the end of it. It has never told anybody whose house it was. People who have met it say it looked at one of their hands and seemed, for a moment, to be looking for another one.",
+   "personality": "It never attacks first. It measures you, from the soles of your feet to the furthest thing you have ever thought of.",
+   "look": "An immense creature with a hide like dark violet velvet and a few huge, smooth shapes. Two great round openings stand in the air at its sides like wings, and their rims grow out of its body. Its neck goes into one and comes out of the other, somewhere else, and through them you see a place far away, as it is right now.",
+   "motion": "It lies in the air and never needs to go anywhere, because it is already there. However far you walk, it stays the same size. When it wants to look at you from behind, it does not turn round, it bends its neck into the near opening and out of the far one.",
+   "ring": {
+    "look": "a dark violet band that runs into a small round opening and comes out of another on the far side; put your finger near one, and it feels the air of somewhere else",
+    "motif": "a band through two openings"
+   },
+   "colors": [
+    "#2a1f4e",
+    "#6b4fb0",
+    "#d9d2ff",
+    "#e8b06a",
+    "#120d26"
+   ],
+   "food": "nothing anybody has found",
+   "size": 30,
+   "soft": null,
+   "tough": null,
+   "stats": {
+    "hp": 238,
+    "atk": 40,
+    "def": 33,
+    "spd": 6
+   },
+   "moves": [
+    {
+     "id": "myth_space_m1",
+     "name": "Out of Thin Air",
+     "kind": "slash",
+     "power": 20,
+     "cost": 0,
+     "cool": 1.2,
+     "range": 14,
+     "text": "Its claw goes into one opening and comes out of the other, beside you.",
+     "stage": 1
+    },
+    {
+     "id": "myth_space_m2",
+     "name": "Nearer Than It Looks",
+     "kind": "dash",
+     "power": 24,
+     "cost": 10,
+     "cool": 4,
+     "range": 26,
+     "text": "The way between you folds, and it is beside you.",
+     "stage": 1
+    },
+    {
+     "id": "myth_space_m3",
+     "name": "The Ground Lets Go",
+     "kind": "wave",
+     "power": 36,
+     "cost": 24,
+     "cool": 9,
+     "range": 22,
+     "text": "For a while up is down, and everybody finds out what they were holding on to.",
+     "stage": 2
+    },
+    {
+     "id": "myth_space_m4",
+     "name": "The Long Way Round",
+     "kind": "shield",
+     "power": 52,
+     "cost": 24,
+     "cool": 13,
+     "range": 0,
+     "text": "Your blows go into one opening and come out somewhere in the sea.",
+     "stage": 2
+    },
+    {
+     "id": "myth_space_m5",
+     "name": "The Small Dark Point",
+     "kind": "grab",
+     "power": 42,
+     "cost": 30,
+     "cool": 12,
+     "range": 24,
+     "text": "No bigger than an apple, and everything that has weight wants to go there.",
+     "stage": 3
+    },
+    {
+     "id": "myth_space_m6",
+     "name": "From Everywhere",
+     "kind": "volley",
+     "power": 46,
+     "cost": 36,
+     "cool": 13,
+     "range": 28,
+     "text": "Openings bloom all round you, and out of each one comes the same blow.",
+     "stage": 3
+    }
+   ],
+   "finisher": {
+    "id": "myth_space_f",
+    "name": "Everywhere Is Here",
+    "kind": "burst",
+    "power": 108,
+    "cost": 70,
+    "cool": 44,
+    "range": 26,
+    "text": "It folds the arena until every place in it is the same place, and strikes there.",
+    "stage": 4
+   },
+   "stages": [
+    {
+     "name": "Vastaryn",
+     "look": "A creature for whom there is no distance, with two openings in the air for wings."
+    },
+    {
+     "name": "Vastarynth",
+     "look": "The two openings have become many, one behind the other, and it lies through all of them like a road that has no end."
+    }
+   ],
+   "risen": {
+    "name": "Vastarynth",
+    "size": 36,
+    "move": {
+     "id": "myth_space_m7",
+     "name": "The Folded Road",
+     "kind": "beam",
+     "power": 54,
+     "cost": 40,
+     "cool": 17,
+     "range": 34,
+     "text": "The road that nobody could find runs straight through your enemy.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "myth_space_r1",
+      "name": "The Place Too Many",
+      "region": "The Old Empire",
+      "hint": "Somebody drew a map with more on it than there is,"
+     },
+     {
+      "id": "myth_space_r2",
+      "name": "Stone From the Other Side",
+      "region": "The Skyshards",
+      "hint": "The last step is not the last,"
+     },
+     {
+      "id": "myth_space_r3",
+      "name": "A Night Counted to the End",
+      "region": "any",
+      "hint": "Seven hundred and nine, seven hundred and ten,"
+     }
+    ],
+    "line": "It has measured you to the end, and makes room."
+   },
+   "told": [
+    {
+     "by": "A map maker, The Skyshards",
+     "text": "It is larger than the island it was lying on. I measured twice."
+    },
+    {
+     "by": "The same map maker, one day later",
+     "text": "It fits into a hat box. I measured three times."
+    },
+    {
+     "by": "A shepherd, Frostmantle",
+     "text": "It stood behind me. I turned round, and I stood behind it."
+    },
+    {
+     "by": "A letter without a sender",
+     "text": "There is one house that it will not show to anybody."
+    }
+   ],
+   "blank": "Size"
+  },
+  {
+   "id": "myth_nature",
+   "cls": "myth",
+   "allClasses": true,
+   "mythic": true,
+   "legendary": true,
+   "multiplayer": false,
+   "n": 3,
+   "tier": 14,
+   "name": "Twelvane",
+   "title": "the Keeper of the Twelve",
+   "animal": "the Keeper of the Twelve",
+   "lives": "land",
+   "regions": [],
+   "home": "The Halo",
+   "time": "any",
+   "temper": "calm",
+   "why": "Every class gave it one feather, so that none of them would ever be the strongest.",
+   "story": "When the world was young, every power sent it one feather as a promise. As long as it carries all twelve, fire does not burn the sea dry and winter ends. Harvests are good where it has slept. It has all twelve powers and has never used one of them to win. On the day after the war somebody saw it. It could fly over any mountain in the world, and it was walking on foot.",
+   "personality": "It is patient with weather and strict with giants. It bows to anybody who carries something heavy.",
+   "look": "A being of dusk-blue feathers with tall pale horns. In its breast is an open ring with a burning rim, and behind it stand twelve great feathers, each made of the matter of one class. At the end of its tail hangs a ring.",
+   "motion": "It stands without a sound, and its twelve great feathers turn slowly like a clock with no hands. Idle, one feather drifts away and it watches it come back. To attack, the feathers stop first, all at once, and that silence is the warning.",
+   "ring": {
+    "look": "a dusk-blue band with twelve small feathers standing round it, one of each class; between two of them is a gap just wide enough for one more",
+    "motif": "twelve feathers and a gap"
+   },
+   "colors": [
+    "#3a4470",
+    "#efe6d2",
+    "#ffb765",
+    "#6f8fd0",
+    "#cdbb8a"
+   ],
+   "food": "anything shared",
+   "size": 14,
+   "soft": null,
+   "tough": null,
+   "stats": {
+    "hp": 232,
+    "atk": 37,
+    "def": 34,
+    "spd": 8
+   },
+   "moves": [
+    {
+     "id": "myth_nature_m1",
+     "name": "One Feather",
+     "kind": "slash",
+     "power": 18,
+     "cost": 0,
+     "cool": 1.2,
+     "range": 9,
+     "text": "A single feather sweeps past, and afterwards you could not say of which class it was.",
+     "stage": 1
+    },
+    {
+     "id": "myth_nature_m2",
+     "name": "Turn of the Wheel",
+     "kind": "buff",
+     "power": 0,
+     "cost": 20,
+     "cool": 14,
+     "range": 0,
+     "text": "Its feathers turn one place, and with them its class and its weakness.",
+     "stage": 1
+    },
+    {
+     "id": "myth_nature_m3",
+     "name": "The Twelve",
+     "kind": "volley",
+     "power": 34,
+     "cost": 26,
+     "cool": 8,
+     "range": 30,
+     "text": "All twelve feathers fly out, each with its own element, and come home again.",
+     "stage": 2
+    },
+    {
+     "id": "myth_nature_m4",
+     "name": "Even Ground",
+     "kind": "heal",
+     "power": 44,
+     "cost": 26,
+     "cool": 14,
+     "range": 14,
+     "text": "It gives back to its side as much as the fight has taken from the weakest of them.",
+     "stage": 2
+    },
+    {
+     "id": "myth_nature_m5",
+     "name": "Where It Slept",
+     "kind": "pool",
+     "power": 40,
+     "cost": 30,
+     "cool": 12,
+     "range": 18,
+     "text": "Spring comes up out of the ground so fast that it lifts you off your feet.",
+     "stage": 3
+    },
+    {
+     "id": "myth_nature_m6",
+     "name": "All the Seasons",
+     "kind": "rain",
+     "power": 46,
+     "cost": 36,
+     "cool": 14,
+     "range": 26,
+     "text": "Petals, hail, leaves and sparks, in this order, and then once more.",
+     "stage": 3
+    }
+   ],
+   "finisher": {
+    "id": "myth_nature_f",
+    "name": "The Balance",
+    "kind": "burst",
+    "power": 105,
+    "cost": 70,
+    "cool": 42,
+    "range": 24,
+    "text": "All twelve powers at once, each of them exactly as strong as the others.",
+    "stage": 4
+   },
+   "stages": [
+    {
+     "name": "Twelvane",
+     "look": "Dusk-blue feathers, tall pale horns, an open burning ring in the breast, and twelve great feathers, one of each class."
+    },
+    {
+     "name": "Twelvarion",
+     "look": "The promise is awake. The twelve feathers stand open like a crown, each at its brightest, and none of them is brighter than another."
+    }
+   ],
+   "risen": {
+    "name": "Twelvarion",
+    "size": 16.8,
+    "move": {
+     "id": "myth_nature_m7",
+     "name": "The Promise Kept",
+     "kind": "volley",
+     "power": 53,
+     "cost": 40,
+     "cool": 17,
+     "range": 32,
+     "text": "Twelve feathers rise for you, and for one breath none of them is weaker than another.",
+     "stage": 3,
+     "risen": true
+    },
+    "relics": [
+     {
+      "id": "myth_nature_r1",
+      "name": "Twelve Crumbs of One Loaf",
+      "region": "any",
+      "hint": "Everybody at one table,"
+     },
+     {
+      "id": "myth_nature_r2",
+      "name": "The Year in a Walnut",
+      "region": "Bloomvale",
+      "hint": "Where it slept, all four seasons,"
+     },
+     {
+      "id": "myth_nature_r3",
+      "name": "A Weight of Nothing",
+      "region": "The Halo",
+      "hint": "The scales were level before you put something on,"
+     }
+    ],
+    "line": "Twelve powers bow to each other. Then all of them bow to you."
+   },
+   "told": [
+    {
+     "by": "A farmer, Goldgrass Plains",
+     "text": "Thirteen feathers. I counted them while it slept in my barley."
+    },
+    {
+     "by": "The farmer across the road",
+     "text": "Twelve. And it was my barley."
+    },
+    {
+     "by": "A traveller, Bloomvale",
+     "text": "I asked why it walks when it can fly. It looked at my shoes for a long time."
+    },
+    {
+     "by": "A weather book, year unknown",
+     "text": "Four seasons in one night. Nobody was cold."
+    }
+   ],
+   "blank": "Number of feathers"
+  },
+  {
+   "id": "aeonyx",
+   "cls": "myth",
+   "allClasses": true,
+   "mythic": true,
+   "legendary": true,
+   "multiplayer": false,
+   "n": 4,
    "name": "Aeonyx",
    "title": "the First Ring",
    "animal": "the First Ring",
@@ -23817,20 +24399,20 @@
    "home": "The Halo",
    "time": "any",
    "temper": "calm",
-   "why": "Every class was cut from it, so it belongs to all of them.",
-   "story": "Before there was anything there was one ring, and it was alone. It said hello and nobody said it back, so it cut twelve pieces out of itself and gave them away, and the world filled with life. Then it gave its middle too, and the middle became people. It has slept ever since with an empty place in its chest, and it has forgotten that it was a gift.",
-   "personality": "It moves as if it had all the time in the world, because it had. It tilts its head at small things: a bootlace, a cup, you.",
-   "motion": "It stands without a sound and its twelve great feathers turn slowly around the empty middle like a clock with no hands. Idle, one feather drifts away and it watches it come back. To attack, the feathers stop first, all at once, and that silence is the warning.",
-   "look": "A vast being of dusk blue and moonstone, grown from the night sky around the first ring. The ring in its chest is empty, and through it you can see the very first night. Each of its twelve great feathers is one class still alive.",
+   "why": "He commands all twelve classes, so he cannot belong to one of them.",
+   "story": "A man made the rings, one after another, by listening. This was the last one, and nobody knows how he found the creature in it, or why it agreed. It was not made. It was asked. As long as that man wore the ring, no creature harmed a village, and he never gave an order. Then he took it off. There is a night missing in every chronicle, and it is the same night everywhere.",
+   "personality": "He is older than the word for ring. He does not hurry, he does not threaten and he does not explain. When he looks at your hand, he looks for a long time.",
+   "motion": "Each step takes as long as a breath, and the ground is quiet under it. When he turns his head, the horns turn with it, and all the rings in them swing and answer. Before he strikes the rings stop, all at once, and that silence is the warning.",
+   "look": "An enormous creature with a neck like a tower, a deep breast and four long limbs that narrow to blades. Two immense horns grow from his brow, sweep back over his shoulders and close behind him into one perfect circle, and in it hang all the rings of the world. His hide is dark and warm, with a few large plates of old ivory over it and a glow underneath, like embers behind closed fingers.",
    "ring": {
-    "look": "twelve linked parts, one for each class, around an empty middle",
-    "motif": "twelve linked parts"
+    "look": "two horns of old ivory, grown together into one circle without a seam; the inside is dark and warm, and something small is scratched there that no light reaches",
+    "motif": "two horns that close into a circle"
    },
    "colors": [
-    "#efe6d2",
-    "#3a4470",
-    "#ffffff",
-    "#cdbb8a"
+    "#1b1a33",
+    "#e9dcc0",
+    "#ffb765",
+    "#3a3158"
    ],
    "food": "anything shared",
    "size": 20,
@@ -23856,24 +24438,24 @@
     },
     {
      "id": "aeonyx_m2",
-     "name": "Turn of the Wheel",
-     "kind": "buff",
-     "power": 0,
-     "cost": 20,
-     "cool": 14,
-     "range": 0,
-     "text": "Its feathers turn one place, and with them its class and its weakness.",
+     "name": "He Only Asked",
+     "kind": "summon",
+     "power": 32,
+     "cost": 22,
+     "cool": 9,
+     "range": 30,
+     "text": "One ring leaves his horns, and the creature that lives in it strikes for him.",
      "stage": 1
     },
     {
      "id": "aeonyx_m3",
-     "name": "The Twelve",
-     "kind": "volley",
-     "power": 34,
+     "name": "The Glow Below",
+     "kind": "beam",
+     "power": 36,
      "cost": 26,
-     "cool": 8,
-     "range": 30,
-     "text": "All twelve feathers fly out, each with its own element, and come home again.",
+     "cool": 9,
+     "range": 28,
+     "text": "The plates lift a hand wide, and what shines under them comes out in one line.",
      "stage": 2
     },
     {
@@ -23884,18 +24466,18 @@
      "cost": 30,
      "cool": 11,
      "range": 28,
-     "text": "A line with nothing in it. What it touches forgets for a moment how strong it was.",
+     "text": "He looks at you, and for a moment you forget how strong you were.",
      "stage": 2
     },
     {
      "id": "aeonyx_m5",
-     "name": "Hand in the Middle",
+     "name": "Where the Horns Close",
      "kind": "grab",
      "power": 38,
      "cost": 28,
      "cool": 12,
-     "range": 16,
-     "text": "The empty ring opens under you and gently, very strongly, pulls.",
+     "range": 18,
+     "text": "He lowers his head, and the circle of his horns comes down round you.",
      "stage": 3
     },
     {
@@ -23906,7 +24488,7 @@
      "cost": 36,
      "cool": 14,
      "range": 26,
-     "text": "The sky goes dark, and small new stars fall where you stand.",
+     "text": "The light goes out of everything, and all the rings of the world come down like rain.",
      "stage": 3
     }
    ],
@@ -23918,26 +24500,44 @@
     "cost": 70,
     "cool": 45,
     "range": 24,
-    "text": "Every blow of the fight comes back once, in order, and the ring closes.",
+    "text": "Every blow of the fight comes back once, in order, and the circle closes.",
     "stage": 4
    },
    "stages": [
     {
      "name": "The Circle",
-     "look": "Closed and resting, all twelve feathers folded into one ring."
+     "look": "He lies curled in the middle of his own horns, asleep, a hill of ivory and dark, and you are standing on the circle of all rings."
     },
     {
      "name": "The Twelve",
-     "look": "The feathers spread, each glowing in its class."
+     "look": "He has risen. The rings hang in his horns, one class after another lights up, and the glow under his plates takes its colour."
     },
     {
      "name": "Aeonyx",
-     "look": "The Whole: every feather home, brighter than morning."
+     "look": "The Whole: the plates have broken open and six long blades stand along his back like wings. The same creature, turned inside out, bright with a little dark."
     }
    ],
-   "creator": true,
-   "multiplayer": false,
-   "legendary": true
+   "tier": 15,
+   "told": [
+    {
+     "by": "An old gatekeeper, The Halo",
+     "text": "He made all the rings himself, one rainy afternoon, because he was bored."
+    },
+    {
+     "by": "A smith, Cinderhorn",
+     "text": "He never made a ring in his life. Somebody asked him to be one."
+    },
+    {
+     "by": "A child, Goldgrass Plains",
+     "text": "When you look at his back, it gets dark. That is what evening is."
+    },
+    {
+     "by": "Eleven chronicles, the same page",
+     "text": "Here a night is missing."
+    }
+   ],
+   "blank": "Drawing of his back",
+   "creator": true
   }
  ]
 }

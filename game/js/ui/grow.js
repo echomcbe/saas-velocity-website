@@ -55,9 +55,10 @@ export class GrowView {
 
 // ---------- the relics of a legendary ----------
 /** [{id, name, region, hint, have}] whatever the ring system knows so far. */
-export function relics(ui, d, r) { const q = r ? rises(ui.g, r) : null, L = q?.relics?.length ? q.relics : d?.risen?.relics || [], K = ui.g.rings; return L.map((x) => ({ ...x, have: x.have ?? !!(K?.relics?.has?.(x.id) ?? (ui.S.count(x.id) > 0 || r?.risen)) })); }
+export function relics(ui, d, r) { const q = r ? rises(ui.g, r) : null, L = q?.relics?.length ? q.relics : d?.risen?.relics || [], K = ui.g.rings; return L.map((x) => ({ ...x, veil: !!d?.mythic, have: x.have ?? !!(K?.relics?.has?.(x.id) ?? (ui.S.count(x.id) > 0 || r?.risen)) })); }
 export const rises = (g, r) => { try { return g.rings?.canRise?.(r.uid) || null; } catch (e) { return null; } };
-export const relicRows = (L) => `<ul class="rel">${L.map((x) => `<li class="${x.have ? 'got' : ''}"><span class="seat">${thing(x.id, { name: x.name, relic: true })}</span><div><b>${esc(x.name)}</b><p>${x.have ? 'Found.' : `${x.region ? `<em>${esc(x.region)}.</em> ` : ''}${esc(x.hint || '')}`}</p></div></li>`).join('')}</ul>`;
+/* what the mythical beings are waiting for has no name until you hold it: only half a sentence that somebody once said */
+export const relicRows = (L) => `<ul class="rel">${L.map((x) => x.veil && !x.have ? `<li class="veil"><span class="seat"></span><div><p>${esc(x.hint || '')}</p></div></li>` : `<li class="${x.have ? 'got' : ''}"><span class="seat">${thing(x.id, { name: x.name, relic: true })}</span><div><b>${esc(x.name)}</b><p>${x.have ? 'Found.' : `${x.region ? `<em>${esc(x.region)}.</em> ` : ''}${esc(x.hint || '')}`}</p></div></li>`).join('')}</ul>`;
 
 /** While you play: a thin arc fills beside the medallion for two seconds. A full circle glows quietly until you let the ring grow. */
 export class Grown {

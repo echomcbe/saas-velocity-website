@@ -436,4 +436,4 @@ K._skin = skin; K.shade = (.50, .40, .70)
 from wonder import wonder
 def m_pane(A, N, q, P): X = A - H0; t_ = X @ hd / GH; o = X @ hb - lean_(np.clip(t_, 0, 1)); return ((np.abs(o) < .0042) & (np.abs(N @ hb) > .80) & (t_ > 0) & (A[:, 0] < GP(np.clip(t_, 0, 1)) + .03)).astype(float), 0, 0.  # exactly the pane, not the skin beside it
 wonder(K, sky='land', window=[m_pane], colors=['#3a2490', '#ff86c0', '#fff0c4'], heart=tuple(float(q) for q in G0), ends=[('fog', .40, .99), ('mane', .70, 1.05)], into='mist', power=tuple(float(q) for q in gate(0., .40, .05)), reach=.24, flow=[('fog', .30), 'mane', ('beam', .10)], trace='light')
-if __name__ == '__main__': K.save(tris=24500)
+if __name__ == '__main__': from fairykit import follow; follow(K); K.save(tris=24500)

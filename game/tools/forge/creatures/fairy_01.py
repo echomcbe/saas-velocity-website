@@ -40,7 +40,7 @@ K.S, K.L, K.H = .95, .45, 1.06; H = K.H; h = K.h; K.alive = .05; K.shade = (.94,
 NK = [V(0, .985, .325), V(0, 1.095, .378), V(0, 1.185, .395)]; K.nk = NK; K.nb = NK[0]; PH = V(0, .770, -.330)
 B('root', None, [0, 0, 0]); B('hips', 'root', PH); B('spine', 'hips', [0, .835, -.09]); B('chest', 'spine', [0, .845, .125]); B('neck', 'chest', NK[0]); B('neck1', 'neck', NK[1]); B('head', 'neck1', h(0, -.07, -.09)); B('jaw', 'head', h(0, -.09, .03))
 b.ell('hips', [0, .780, -.370], [.170, .212, .228], .10, rot(-10)); b.cap('spine', [0, .845, -.24], [0, .850, .05], .150, .134, .12); b.ell('chest', [0, .850, .165], [.142, .190, .205], .08, rot(-16)); b.ell('chest', [0, .905, .285], [.112, .152, .118], .08, rot(-24))
-b.chain(['chest', 'neck', 'neck1', 'neck1'], [V(0, .935, .295), NK[0], NK[1], NK[2], h(0, -.03, -.085)], (.134, .108, .082, .067, .072), .09)
+b.chain(['chest', 'neck', 'neck1', 'neck1'], [V(0, .935, .295), NK[0], NK[1], NK[2], h(0, -.03, -.085)], (.134, .112, .096, .094, .104), .10)
 FR = [V(.094, .835, .240), V(.116, .590, .130), V(.090, .325, .235), V(.086, .034, .265)]; BK = [V(.112, .755, -.330), V(.190, .560, -.060), V(.156, .325, -.500), V(.152, .034, -.420)]; K.fr, K.bk = FR, BK
 for n, J, par in (('f', FR, 'chest'), ('b', BK, 'hips')):
     p_ = par
@@ -330,12 +330,12 @@ def fur():
         x, y = (P - ep) @ KQ['u'] / KQ['z'], (P - ep) @ KQ['v'] / KQ['z']; q = (P - K.hc) / H; hh = hd_(P); moon = (np.hypot(q[:, 0], q[:, 1] - .120) < .046) & (q[:, 2] > .05); mouth = (np.abs(P[:, 1] - K.my(P)) < .007) & (q[:, 2] > .13); fr = np.min([np.linalg.norm(P - f, axis=1) for f in fk_], 0) < .009; star = np.min([np.linalg.norm(P - c, axis=1) / r for c, r in S3], 0) < .62
         return ~(hh & (((np.hypot((x + .06) / .86, y / .70) < 1.) & (q[:, 2] > .02)) | moon | mouth | fr | (np.linalg.norm(q - V(0, -.026, .292), axis=1) < .036))) & ~star & (P[:, 1] > .325)
     def flow(P, N):
-        q = (P - K.hc) / H; f = q - V(0, -.03, .27); f = f / (np.linalg.norm(f, axis=1, keepdims=True) + 1e-9) + V(0, -.20, 0) * smooth(.02, -.10, q[:, 1])[:, None] + V(0, .10, -.3) * smooth(.04, .12, q[:, 1])[:, None] + V(0, -.25, -.60) * smooth(.05, .11, np.abs(q[:, 0]))[:, None] + V(0, -.80, 0) * (smooth(-.075, -.125, q[:, 1]) * smooth(.12, .20, tp(P)))[:, None]; g_ = seg(P)
+        q = (P - K.hc) / H; f = q - V(0, -.03, .27); f = f / (np.linalg.norm(f, axis=1, keepdims=True) + 1e-9) + V(0, -.20, 0) * smooth(.02, -.10, q[:, 1])[:, None] + V(0, .10, -.3) * smooth(.04, .12, q[:, 1])[:, None] + V(0, -.25, -.60) * smooth(.05, .11, np.abs(q[:, 0]))[:, None] + V(0, -.22, 0) * (smooth(-.075, -.125, q[:, 1]) * smooth(.12, .20, tp(P)))[:, None]; g_ = seg(P)
         return np.where(hd_(P)[:, None], f, np.where((g_ >= 0)[:, None], SD[np.maximum(g_, 0)] + V(0, 0, -.30), lerp(V(0, -.30, -1.), V(0, -1., -.45), smooth(-.02, .16, P[:, 2])[:, None])))
     def pal(P, N):
         A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; s_ = np.where(hd_(P), 1.2 * np.clip(-.02 - (P[:, 2] - K.hc[2]) / H, 0, 1), dusk(A, P)) + .16 * (noise3(P + 7., 30., 2) - .5) + .05; o = np.array([f'fu{i}' for i in range(6)])[np.clip((s_ * 6.4).astype(int), 0, 5)]
         return np.where((P[:, 1] < .40) & ~hd_(P), 'ful', np.where((N[:, 1] < -.10) & (s_ < .30), 'fuw', o))
-    pelt(K, (0, .30, -.72), (.36, 1.62, .98), keep, flow, lambda P, N: np.where(hd_(P), lerp(.010, .032, smooth(.03, .24, tp(P))) + .056 * smooth(-.055, -.115, (P[:, 1] - K.hc[1]) / H) * smooth(.12, .20, tp(P)), np.where(low(P), lerp(.020, .034, fade(P)), lerp(.050, .086, smooth(.08, .26, P[:, 2]) * smooth(.74, .92, P[:, 1])))),
+    pelt(K, (0, .30, -.72), (.36, 1.62, .98), keep, flow, lambda P, N: np.where(hd_(P), lerp(.010, .032, smooth(.03, .24, tp(P))) + .010 * smooth(-.055, -.115, (P[:, 1] - K.hc[1]) / H) * smooth(.12, .20, tp(P)), np.where(low(P), lerp(.020, .034, fade(P)), lerp(.050, .086, smooth(.08, .26, P[:, 2]) * smooth(.74, .92, P[:, 1])))),
          lambda P, N: np.where(hd_(P), lerp(.0072, .0136, smooth(.03, .22, tp(P))), np.where(low(P), .0165, .0225)), lambda P, N: [('neck1' if y < K.hc[1] - .125 * H and z < K.hc[2] + .06 * H else 'head') if hh else SG[g_][0] if g_ >= 0 else 'neck1' if y > 1.13 else 'neck' if y > 1.00 and z > .02 else 'chest' if z > .0 else 'spine' if z > -.22 else 'hips' for hh, g_, y, z in zip(hd_(P), seg(P), P[:, 1], P[:, 2])], pal, lift=lambda P, N: np.where(hd_(P), .10, np.where(low(P), .12, .17)), width=.150, sway=.13, n0=520000, m=3)
 fur()
 K.coat('#fdf4f8', '#fffafc', '#fffdfd', 'fur', .030, .34, tone=.04, gap=.08, nose=None, mouthc='#f3e2ec', marks=[

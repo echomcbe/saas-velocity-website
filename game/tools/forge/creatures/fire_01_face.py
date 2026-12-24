@@ -28,6 +28,19 @@ hp = lambda P: np.c_[np.abs(P[:, 0]), P[:, 1:]] @ np.eye(3) / H - hc / H
 g, V_ = wonder.load(IN); V_ = [bytes(q) for q in V_]; prim = [(m, p) for m in g['meshes'] for p in m['primitives']]; nm = lambda p: g['materials'][p['material']]['name']; J_ = g['skins'][0]['joints']; bn = [g['nodes'][j]['name'] for j in J_]; bi = {q: i for i, q in enumerate(bn)}; one = lambda m, q: np.tile(np.eye(len(bn), dtype=np.float32)[bi[q]], (m, 1))
 for m in g['meshes']: m['primitives'] = [p for p in m['primitives'] if nm(p) not in ('eye', 'steam_ground', 'steam_fire', 'face', 'nose')]
 MESH, SK = next((m, p) for m in g['meshes'] for p in m['primitives'] if nm(p) == 'skin'); at = SK['attributes']; get = lambda k: wonder.arr(g, V_, at[k]).astype(np.float64); P, N, U, W0, JT = get('POSITION'), get('NORMAL'), get('TEXCOORD_0'), get('WEIGHTS_0'), wonder.arr(g, V_, at['JOINTS_0']); IX = wonder.arr(g, V_, SK['indices']).reshape(-1, 3).astype(np.int64); W = np.zeros((len(P), len(bn))); np.add.at(W, (np.arange(len(P))[:, None], JT), W0)
+unit3 = lambda a: a / (np.linalg.norm(a, axis=-1, keepdims=True) + 1e-9)
+def straighten(P):
+    """Blades, flames and plates are thin: the grid cut their edges into little steps. Every point near an edge goes out to the edge the sculpture means."""
+    from scipy.spatial import cKDTree; Q = np.c_[np.abs(P[:, 0]), P[:, 1:]]; TQ = cKDTree(Q); best = np.full(len(Q), 9.); new = Q.copy()
+    for C, R, sd, tint in K.locks:
+        if tint >= 5: continue      # armour lies too close together
+        C, R = np.asarray(C, float), np.asarray(R, float); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; z = np.linspace(0, s[-1], 160); C = np.stack([np.interp(z, s, C[:, k]) for k in range(3)], 1); R = np.interp(z, s, R); T = unit3(np.gradient(C, axis=0)); w9 = unit3(sd - T * (T @ sd)[:, None]); n9 = np.cross(T, w9)
+        m = np.unique(np.concatenate([np.array(q, int) for q in TQ.query_ball_point(C[::4], R.max() * 1.3)] or [np.zeros(0, int)])).astype(int)
+        if not len(m): continue
+        _, j = cKDTree(C).query(Q[m]); q = Q[m] - C[j]; r = np.maximum(R[j], .004); u, v, t = (q * w9[j]).sum(1) / r, (q * n9[j]).sum(1), (q * T[j]).sum(1); au = np.abs(u); ok = (au > .50) & (au < 1.25) & (np.abs(v) < .42 * r) & (np.abs(t) < .03) & (j > 28); sc = np.abs(v) / r + np.abs(au - 1); ok &= sc < best[m]
+        g9 = np.interp(au, [.50, .76, 1.25], [.50, 1., 1.]); d = C[j] + w9[j] * (np.sign(u) * g9 * R[j])[:, None] + n9[j] * (v * np.interp(au, [.50, .78], [1., .22]))[:, None] + T[j] * t[:, None] - Q[m]; l = np.linalg.norm(d, axis=1); d *= np.minimum(1, .030 / np.maximum(l, 1e-9))[:, None]; k = m[ok]; new[k] = Q[k] + d[ok]; best[k] = sc[ok]
+    print('edges drawn clean:', (best < 9).sum(), 'points, mean step', np.linalg.norm(new - Q, axis=1)[best < 9].mean().round(4)); new[:, 0] *= np.where(P[:, 0] < 0, -1, 1); return new
+P = straighten(P)
 r_ = .85 * np.exp(-(np.linalg.norm(np.c_[np.abs(P[:, 0]), P[:, 1:]] - V(.135, .73, -.88), axis=1) / .17) ** 2)      # the skin behind the thigh stays with the hips, so nothing comes out of the body when he lies down
 for q in ('baR', 'baL'): t = W[:, bi[q]] * r_; W[:, bi[q]] -= t; W[:, bi['hips']] += t
 def view(raw): g['bufferViews'].append(dict(buffer=0)); V_.append(bytes(raw)); return len(V_) - 1
@@ -101,7 +114,7 @@ ou = smooth(.004, .012, field(A0, X)) * (q[:, 2] > .05) * (q[:, 1] < -.125) * (q
 C[m], Em[m], NM[m] = c, e, nm_; w3 = m.astype(float); im8 = lambda a: Image.fromarray((srgb(a) * 255 + .5).clip(0, 255).astype(np.uint8)); C, Em = bleed_near(C, MK) if 'bleed_near' in globals() else C, Em
 def setim(i, a): t = g['images'][i]['mimeType'].split('/')[1].upper(); f = io.BytesIO(); im8(a).save(f, t, **(dict(quality=95) if t != 'PNG' else {})); V_[g['images'][i]['bufferView']] = f.getvalue()
 setim(ic, C); setim(ie, Em)
-BWD = lambda y: np.interp(y, [1.05, 1.25, 1.6, 1.9], [.178, .176, .134, .104]); BY0 = 1.832; s_ = np.isin(W.argmax(1), [bi[z_] for z_ in ('neck', 'chest', 'spine') if z_ in bi]) & (P[:, 2] > .45); P = P - N * (.030 * s_ * smooth(1.02, .84, np.abs(P[:, 0]) / BWD(P[:, 1])) * smooth(1.02, 1.07, P[:, 1]) * smooth(BY0 + .01, BY0 - .03, P[:, 1]) * smooth(.02, .30, N[:, 2]))[:, None]; used = np.unique(IX); rm = np.full(len(P), -1); rm[used] = np.arange(len(used)); keep = {k: v for k, v in SK.items() if k not in ('attributes', 'indices')}; SK.clear(); SK.update({**keep, **geo(P[used], N[used], U[used], rm[IX], W[used])})
+BWD = lambda y: np.interp(y, [1.05, 1.25, 1.6, 1.9], [.178, .176, .134, .104]); BY0 = 1.832; s_ = np.isin(W.argmax(1), [bi[z_] for z_ in ('neck', 'chest', 'spine') if z_ in bi]) & (P[:, 2] > .45); AT = A0[np.isin(A0[:, 1], [b.names[z_] for z_ in ('neck', 'chest', 'spine') if z_ in b.names])]; GA = np.zeros_like(P); m9 = s_ & (P[:, 1] > 1.) & (P[:, 1] < 1.86) & (np.abs(P[:, 0]) < .20); GA[m9] = grads(AT, P[m9], .006); P = P - GA * (.042 * s_ * smooth(1.02, .84, np.abs(P[:, 0]) / BWD(P[:, 1])) * smooth(1.02, 1.07, P[:, 1]) * smooth(BY0 + .01, BY0 - .03, P[:, 1]) * smooth(.05, .35, GA[:, 2]))[:, None]; used = np.unique(IX); rm = np.full(len(P), -1); rm[used] = np.arange(len(used)); keep = {k: v for k, v in SK.items() if k not in ('attributes', 'indices')}; SK.clear(); SK.update({**keep, **geo(P[used], N[used], U[used], rm[IX], W[used])})
 # ============================================================ new parts. Six pictures in one atlas; every part gives (points, normals, (tile, u, v), triangles, weights)
 T_ = 512; TILES = 4, 2; VV, NN, UU, FF, WW = [], [], [], [], []; cntv = 0
 def part(v, f, tile, uv, w, mir=True, n=None):

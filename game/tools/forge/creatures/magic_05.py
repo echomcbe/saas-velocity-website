@@ -213,7 +213,7 @@ SM = [((-.030, .010, .37), (.05, .35, .9), (0, 1, 0), .40, .9), ((.055, .050, .3
       ((.100, .115, .330), (.30, .45, .84), (.2, 1, 0), .36, .9), ((-.105, .110, .330), (-.34, .40, .84), (-.2, 1, 0), .40, 1.0), ((.010, .090, .370), (-.05, .55, .83), (.1, 1, 0), .34, 1.0), ((.205, -.030, .285), (.72, -.20, .66), (.6, .7, .2), .50, 1.0), ((.110, -.040, .350), (.30, -.10, .95), (.3, .9, 0), .48, 1.1), ((-.095, -.030, .355), (-.26, -.20, .94), (-.3, .9, 0), .52, 1.0), ((.215, -.190, .240), (.62, -.76, .20), (.8, .4, .2), .60, 1.1), ((-.210, -.040, .280), (-.74, -.20, .60), (-.6, .7, .2), .48, 1.0)]
 for k, (p, d, n, L, tn) in enumerate(SM): C, R = arm(h(*(V(*p) + V(0, .055, 0))), d, n, L * H, tn, (.0205, .0175, .0190)[k % 3] * H, .0030 * H, .45, .50, m=56, lean=.03); ARM.append((C, R, None, None, 'arm2')); b.cap('head', C[0] - unit(C[3] - C[0]) * .04, C[7], R[0] * 1.9, R[7] * 1.55, .014)
 K.freeze()
-for C, R, i, nm, pal in ARM: s_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; ph = s_ / (.017 if pal == 'arm' else .012); tube(C, R * (1 + .075 * np.cos(2 * pi * ph / (1 + .0 * ph))), V(0, -1, -.1), pal, 'neck', seg=12 if pal == 'arm' else 7)
+for C, R, i, nm, pal in ARM: s_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; ph = s_ / (.017 if pal == 'arm' else .012); tube(C, R * (1 + .075 * np.cos(2 * pi * ph / (1 + .0 * ph))), V(0, -1, -.1), pal, 'neck', seg=12 if pal == 'arm' else 6)
 # weights: every arm bends over its own five bones; a thin arm goes with the long arm next to it
 nm_ = [q[0] for q in b.bones]; ix = {q: i for i, q in enumerate(nm_)}; BIGA = [a for a in ARM if a[4] == 'arm']; KN = np.array([0, 14, 32, 54, 78]) / 109.
 aT = cKDTree(np.vstack([a[0] for a in ARM])); aI = np.concatenate([np.full(len(a[0]), k) for k, a in enumerate(ARM)]); aS = np.concatenate([np.linspace(0, 1, len(a[0])) for a in ARM])
@@ -258,7 +258,7 @@ def m_hoodlow(A, N, q, P): return hd(q) * smooth(.12, .0, hq(q)) * .6, '#2c1a5e'
 def m_face(A, N, q, P): return smooth(.10, .34, q[:, 2]) * (1 - hd(q)) * .75, '#a873cf', 0.
 def m_eyebag(A, N, q, P): d = np.linalg.norm(A - h(*EA), axis=1); return smooth(.150, .085, d) * (1 - hd(q)) * .55, '#3b2470', 0.
 MK = [m_face, m_eyebag, m_hood, m_hoodlow, m_spots, m_rim]
-K.coat('#5a3aa4', '#7a4fc0', '#c08ad4', 'hide', .040, .8, bellyw=.35, marks=MK, nose=None, mouthc='#241748', tone=.20, gap=.36, rough=.50)
+K.coat('#5a3aa4', '#7a4fc0', '#c08ad4', 'hide', .040, .5, bellyw=.35, marks=MK, nose=None, mouthc='#241748', tone=.20, gap=.36, rough=.50)
 base_hard = K._hard
 def hard(k, P, sv, N, ed_):
     c, hm, r, e = base_hard(k, P, sv, N, ed_)
@@ -271,14 +271,15 @@ def hard(k, P, sv, N, ed_):
         # flames: over the outer back, thinner towards the flank, none near the mouth
         fq = th / .185 + 1.1 * w1 + .55 * np.sin(ph * 2.3 + th); cell = np.floor(fq); fr = np.abs(fq - cell - .5) * 2; rnd = np.modf(np.abs(np.sin(cell * 12.9898)) * 43758.5453)[0]; reach = np.radians(34 + 26 * rnd); full = lerp(.72, .0, np.clip(ph / reach, 0, 1) ** 1.6); on = smooth(full + .06, full - .06, fr) * smooth(1.02, .96, ph / reach) * smooth(np.radians(38), np.radians(70), th + .5 * w1); fl = ramp(['#4a2a94', '#7a4fc0', '#b17fd0'], np.clip(ph / reach + .3 * w1, 0, 1)); col = mix(pearl, fl, on * .94)
         g = np.sin(th * 95 + 6 * w1) * .5 + .5; col = col * (1 - .055 * g * smooth(.2, .9, noise3(Pz, 12., 2)))[:, None]; seam = smooth(.055, .0, np.minimum(u, 1 - u)) * (ri >= 0) * smooth(np.radians(40), np.radians(60), ph); col = mix(col, hexc('#b79ad0'), seam * .35); dk = smooth(PB, pi, ph) * .45; col = col * (1 - dk)[:, None]
-        glowr = np.exp(-((u - .5) / .34) ** 2) * np.exp(-((ph - (PA + PB) / 2 + .12) / .46) ** 2); wall = np.minimum(np.minimum(u - UA, 1 - UA - u) * 1.6, np.minimum(ph - PA - ar, PB - ar - ph)); lamp = mix(ramp(['#120a34', '#24146a', '#4326a8'], np.clip(1.1 - glowr, 0, 1)), hexc('#ffc46a'), smooth(.20, .0, wall) * .80); lamp = lamp + hexc('#ffb84e') * (np.exp(-((u - .5) / .17) ** 2 - ((ph - (PA + PB) / 2) / .24) ** 2) * .30)[:, None]; col = mix(col, lamp, inside * 1.); near = (ri >= 0) & (ri < NR); spill = near * ~inside * np.exp(-np.maximum(np.abs(u - .5) - (.5 - UA), 0) / .05) * np.exp(-np.maximum(np.maximum(PA + ar - ph, ph - PB + ar), 0) / .10); col = mix(col, hexc('#ffd894'), spill * .30)
-        alg = smooth(.52, .70, noise3(Pz, 6.5, 4) + .22 * smooth(np.radians(50), 0, ph)) * smooth(np.radians(35), np.radians(75), th) * ~inside * smooth(np.radians(58), np.radians(30), ph); col = mix(col, mix(hexc('#2f4a63'), hexc('#5f9a8c'), noise3(Pz, 30., 2)), alg * .62); g = np.maximum(g, alg); pit = smooth(.70, .82, noise3(Pz, 55., 2)) * ~inside; col = col * (1 - .22 * pit)[:, None]; c[z] = col; e[z] = lamp * (inside * .62)[:, None] + hexc('#ffc46a') * (spill * .10)[:, None]; hm[z] = -.0012 * g * ~inside; r[z] = np.where(inside, .7, .24 + .10 * g)
+        glowr = np.exp(-((u - .5) / .34) ** 2) * np.exp(-((ph - (PA + PB) / 2 + .12) / .46) ** 2); wall = np.minimum(np.minimum(u - UA, 1 - UA - u) * 1.6, np.minimum(ph - PA - ar, PB - ar - ph)); rd = np.hypot((u - .5) / (.5 - UA), (ph - (PA + PB) / 2) / ((PB - PA) / 2)); lamp = ramp(['#ff9a46', '#e0607a', '#8a3aa8', '#432290', '#24145e'], np.clip(rd * 1.02 + .10 * w1, 0, 1)); lamp = mix(lamp, hexc('#ffcf80'), smooth(.030, .0, wall) * .55)   # the light comes out of the sign and dies away towards the corners of the room
+        col = mix(col, lamp, inside * 1.); near = (ri >= 0) & (ri < NR); spill = near * ~inside * np.exp(-np.maximum(np.abs(u - .5) - (.5 - UA), 0) / .05) * np.exp(-np.maximum(np.maximum(PA + ar - ph, ph - PB + ar), 0) / .10); col = mix(col, hexc('#ffd894'), spill * .30)
+        alg = smooth(.52, .70, noise3(Pz, 6.5, 4) + .22 * smooth(np.radians(50), 0, ph)) * smooth(np.radians(35), np.radians(75), th) * ~inside * smooth(np.radians(58), np.radians(30), ph); col = mix(col, mix(hexc('#2f4a63'), hexc('#5f9a8c'), noise3(Pz, 30., 2)), alg * .62); g = np.maximum(g, alg); pit = smooth(.70, .82, noise3(Pz, 55., 2)) * ~inside; col = col * (1 - .22 * pit)[:, None]; c[z] = col; e[z] = lamp * (inside * lerp(.80, .30, np.clip(rd, 0, 1)))[:, None] + hexc('#ffc46a') * (spill * .10)[:, None]; hm[z] = -.0012 * g * ~inside; r[z] = np.where(inside, .7, .24 + .10 * g)
     for nm, cl in (('arm', ['#4a2f8c', '#6d47b6', '#9d6bd0', '#d79fdc']), ('arm2', ['#6d47b6', '#a26fd2', '#dca9de', '#f3dcf2'])):
         z = i == K.pi[nm]
         if z.any():
             tt = t[z]; c[z] = ramp(cl, np.clip(tt * 1.0 + .12 * (noise3(P[z], 14., 2) - .5), 0, 1)); L = .86 if nm == 'arm' else .5; rg = np.cos(2 * pi * tt * L / (.017 if nm == 'arm' else .012)); c[z] = c[z] * (.90 + .12 * rg)[:, None]
             if nm == 'arm':  # its handwriting: dots and small rings of light, smaller and smaller towards the tip
-                q = np.log(1.06 - np.clip(tt, 0, 1)) * -9.; cell = np.floor(q); v_ = (q - cell - .5); u_ = (np.abs((x[z] + .0) % 1 - .5) - .0); W_ = .046 * H * (1.06 - tt) ** .85; ds = v_ * (1.06 - tt) / 9. * L; dx = (np.abs((x[z] - HALF) % 1.) ) ; dx = np.minimum(dx, 1 - dx) * 2 * pi * W_; rad = .50 * W_ + .0012; rr = np.hypot(ds, dx) / rad; ring = cell.astype(int) % 3 == 0; on = np.where(ring, smooth(.30, .18, np.abs(rr - .80)), smooth(.56, .44, rr)) * smooth(.06, .12, tt) * smooth(.97, .90, tt); c[z] = mix(c[z], hexc('#ffe39a'), on); e[z] = hexc('#f7cf62') * (on * .80)[:, None]
+                q = np.log(1.06 - np.clip(tt, 0, 1)) * -9.; cell = np.floor(q); v_ = (q - cell - .5); u_ = (np.abs((x[z] + .0) % 1 - .5) - .0); W_ = .046 * H * (1.06 - tt) ** .85; ds = v_ * (1.06 - tt) / 9. * L; dx = (np.abs((x[z] - HALF) % 1.) ) ; dx = np.minimum(dx, 1 - dx) * 2 * pi * W_; rad = .50 * W_ + .0012; rr = np.hypot(ds, dx) / rad; ring = cell.astype(int) % 3 == 0; on = smooth(.74, .40, rr * np.where(ring, .78, 1.12)) * smooth(.06, .12, tt) * smooth(.97, .90, tt); c[z] = mix(c[z], hexc('#ffe39a'), on); e[z] = hexc('#f7cf62') * (on * .80)[:, None]
     return c, hm, r, e
 HALF = .5
 K._hard = hard
@@ -288,4 +289,4 @@ K._skin = skin; K.shade = (.50, .42, .72)
 from wonder import wonder
 PWR = PL(np.radians(74.), .52)
 wonder(K, colors=['#140b3a', '#7a4fe0', '#ffe39a'], ends=[('next', .55)], flow=['arm'], into='light', trace='light', power=tuple(float(q) for q in PWR), reach=.24)
-if __name__ == '__main__': K.save(tris=24000)
+if __name__ == '__main__': K.save(tris=21500)

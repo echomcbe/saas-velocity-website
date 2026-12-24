@@ -5,7 +5,7 @@ THE MARK that goes through all three stages: the green thread she is wound from.
 WHAT IS STILL A CHILD: an egg with fins, a brow like a ball, eyes low and wide, freckles, a tooth no longer than his flipper.
 SHAPE MOTIF: the ball and the small curl. OUTLINE: an egg with a tooth in front and a curl of thread behind."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from family import reader, ball_socket
+from family import reader, ball_socket, settle
 use = reader('ice_05')
 exec(use('import sys', "K = Whale("))
 GREY, DUSK, MILK = X_('#8a8fb8'), X_('#4d4f86'), X_('#f3f4ff')
@@ -29,7 +29,7 @@ for a, c in zip(g_[:-1], g_[1:]): z = (CZ[a] + CZ[c]) / 2; bn = 'head' if z > .2
 e, c = K._e, K._c
 e('head', (0, .095, .085), (.300, .290, .275), .08); e('head', (0, -.085, .285), (.140, .070, .092), .05); e('jaw', (0, -.185, .165), (.170, .096, .176), .06); e('head', (.200, -.110, .050), (.135, .140, .170), .08)          # brow like a ball, upper lip, chin, cheek
 MZ, MYY = np.array([.395, .410, .432, .462, .530]), np.array([.5418, .5412, .5404, .5394, .5385]); my_ = PI(MZ, MYY); K.nz = .30; K.nos = []; K.my = lambda P: my_(np.clip(P[:, 2], MZ[0], MZ[-1])); K.mz = (MZ[0] - HC[2], MZ[-1] - HC[2])
-AT, LK = (.2560, -.0050, .1360), unit(V(.72, .04, .69)); a_ = np.array(AT); yw = np.degrees(np.arctan2(LK[0], LK[2])); K.tilt = 3
+AT, LK = (.2560, -.0050, .1360), unit(V(.72, .04, .69)); AT, LK = settle(K, AT, LK, .1040); a_ = np.array(AT); yw = np.degrees(np.arctan2(LK[0], LK[2])); K.tilt = 3
 ball_socket(K, AT, LK, .1040, 3)
 EYES['narwal'] = [(-1.03, -.22), (-.68, .34), (-.06, .64), (.56, .62), (1.03, .24), (.92, -.28), (.44, -.66), (-.16, -.78), (-.74, -.60)]
 K.look('narwal', at=AT, look=tuple(LK), size=.1040, top='#2ff2a2', low='#ff4fcb', tilt=-2, lid=0, slit=.54, tall=.54, iris=(.00, .00, .88), glow=.42)

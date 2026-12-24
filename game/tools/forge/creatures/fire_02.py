@@ -28,7 +28,7 @@ for q, p, j in (('fa', 'chest', S_), ('fb', 'fa', E_), ('fc', 'fb', W_), ('ba', 
 b.cap('faR', S_, E_, .112, .084, .05); b.ell('faR', lerp(S_, E_, .42) + V(.012, 0, .012), [.108, .18, .112], .04, align(E_ - S_)); b.cap('fbR', E_, W_, .084, .058, .03); b.ell('fbR', lerp(E_, W_, .36), [.096, .160, .098], .04, align(W_ - E_))
 b.cap('baR', A_, N_, .150, .100, .07); b.ell('baR', lerp(A_, N_, .45), [.135, .21, .140], .05, align(N_ - A_)); b.cap('bbR', N_, F_, .094, .056, .04); b.ell('bbR', lerp(N_, F_, .36), [.088, .14, .092], .04, align(F_ - N_))
 # the ground the pools stand on
-b.ell('chest', [0, .835, -.29], [.285, .200, .235], .07); b.ell('chest', [.300, .950, -.02], [.150, .115, .150], .06); b.ell('spine', [0, .640, -.50], [.200, .125, .130], .07)
+b.ell('chest', [0, .835, -.29], [.285, .200, .235], .07); b.ell('chest', [.345, .945, -.045], [.190, .150, .195], .07); b.ell('spine', [0, .640, -.50], [.200, .125, .130], .07)
 NAILS = []
 def ball(c, r, pal, bone, mirror=True, sq=(1, 1, 1), R=None, n=8, m=10):
     a, b_ = np.linspace(-PI / 2, PI / 2, n), np.arange(m) / m * 2 * PI; v = np.stack([np.outer(np.cos(a), np.cos(b_)), np.outer(np.sin(a), np.ones(m)), np.outer(np.cos(a), np.sin(b_))], 2)[1:-1].reshape(-1, 3); v = np.vstack([v, [0, -1, 0], [0, 1, 0]]) * V(*sq) * r; v = v if R is None else v @ np.asarray(R).T; q = n - 2; f = [x for i in range(q - 1) for j in range(m) for k in [(j + 1) % m] for x in ([i * m + j, (i + 1) * m + j, i * m + k], [i * m + k, (i + 1) * m + j, (i + 1) * m + k])] + [[q * m, j, (j + 1) % m] for j in range(m)] + [[q * m + 1, (q - 1) * m + (j + 1) % m, (q - 1) * m + j] for j in range(m)]; f = np.array(f); g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = np.where(((g * v[f].mean(1)).sum(1) > 0)[:, None], f, f[:, ::-1]); K.parts.append(((v + c, f, np.c_[np.clip((v[:, 1] / r / sq[1] + 1) / 2, 0, 1) * .9995 + 2 * K.T(pal), np.zeros(len(v))]), 8, bone, mirror))
@@ -67,7 +67,7 @@ def ripple_eye(x, y, shape, **k):
 hero_.eye_paint = ripple_eye
 eyeball(K, 'monk', at=(.066, .008, .190), look=(.20, -.03, .98), size=.055, tilt=-3, k=1.22, lift=.42, rim=(.0060, .0165))
 K.nline = catmull([V(0, .82, -.05), K.nk[0], HC], 40); K.bline = catmull([V(0, .93, .05), V(0, .62, -.26), V(0, .36, -.38)], 40); K.freeze()
-part = lambda *q: K.base[np.isin(K.base[:, 1], [b.names[z] for z in q])]; TORSO, SKULL, ARM = part('hips', 'spine', 'chest', 'neck'), part('head', 'jaw'), part('faR', 'fbR'); HULL = np.vstack([TORSO, part('faR')])
+part = lambda *q: K.base[np.isin(K.base[:, 1], [b.names[z] for z in q])]; TORSO, SKULL, ARM = part('hips', 'spine', 'chest', 'neck'), part('head', 'jaw'), part('faR', 'fbR'); HULL = TORSO      # the stone stands on the shoulders, not on the arms: they move
 def hits(O, D, far=.9, A=None, n=180):
     A = K.base if A is None else A; O, D = [np.array(q) for q in np.broadcast_arrays(np.atleast_2d(np.asarray(O, float)), unit3(np.atleast_2d(np.asarray(D, float))))]; t = np.linspace(0, far, n); F = field(A, (O[:, None] + D[:, None] * t[None, :, None]).reshape(-1, 3)).reshape(len(O), n); i = np.maximum(np.where((F > 0).any(1), np.argmax(F > 0, 1), n - 1), 1); q = np.arange(len(O)); f0, f1 = F[q, i - 1], F[q, i]; P = O + D * (t[i - 1] + (t[1] - t[0]) * np.clip(-f0 / (f1 - f0 + 1e-9), 0, 1))[:, None]; return P, grads(A, P)
 TON = []; LOCKS = []                                                       # centre line, weight bones, for the soft skinning
@@ -106,27 +106,30 @@ p, n = onhead(0, .1, -1); blaze(p, n + V(0, .2, 0), V(.12, 1, -.62), .66, .150, 
 # ================= the ruff: steam of his own springs that froze on his cheeks. It grows out all round the heart, longest under the chin
 RFQ = catmull([V(.090, .104, 0), V(.120, .076, 0), V(.133, .028, 0), V(.127, -.030, 0), V(.108, -.086, 0), V(.078, -.136, 0), V(.040, -.170, 0), V(.006, -.183, 0)], 40); RG = np.random.default_rng(31)
 for sg in (1, -1):
-    for row, (k_, dz, l0, m_) in enumerate(((1.10, -.040, .190, 13), (1.04, -.020, .150, 13), (.97, -.004, .095, 12))):      # three rows, short and dense, like the breath of a hot pool in frost
+    for row, (k_, dz, l0, m_) in enumerate(((1.12, -.050, .185, 17), (1.05, -.026, .150, 17), (.98, -.006, .100, 15))):      # three rows, short and dense, like the breath of a hot pool in frost
         for i in range(m_):
             q0 = RFQ[int(np.clip((i + .5 + RG.uniform(-.25, .25)) / m_, 0, .999) * 40)]; q_ = unit(V(q0[0] * sg, q0[1] * 1.05 + .010, 0) + V(*RG.normal(0, .010, 3))); y = q0[1] * k_; low = smooth(.0, -.16, q0[1]); bn = ('jaw', 'veilC') if q0[1] < -.12 else ('head', 'veilR' if sg > 0 else 'veilL')
-            p = front(q0[0] * k_ * sg, max(y, -.186)); lock(p + V(0, 0, dz), q_ * .75 + V(0, 0, .60), lambda P, u, q_=q_: q_ + V(0, .10 - .30 * u, -.25 - .45 * u), l0 * lerp(1., 1.18, low) * RG.uniform(.82, 1.18), .024 * RG.uniform(.9, 1.2) * (1.1 if row < 2 else .85), (sg * .3, .2, 1), 0, bones=bn, bend=1.2, n=7, seg=6, flat=.55)
+            p = front(q0[0] * k_ * sg, max(y, -.186)); lock(p + V(0, 0, dz), q_ * .75 + V(0, 0, .60), lambda P, u, q_=q_: q_ + V(0, .10 - .55 * u, -.40 - .75 * u), l0 * lerp(1., 1.18, low) * RG.uniform(.80, 1.15), .034 * RG.uniform(.85, 1.2) * (1.1 if row < 2 else .80), (sg * .3, .2, 1), 0, bones=bn, bend=1.0, n=7, seg=6, flat=.60)
 # ================= basalt: six-sided columns, the way lava cools. They hold the pools
 def column(p, d, r, L_, bone, water=False, sink=.05, mirror=True):
     d = unit(V(*d)); u = unit(np.cross(d, V(.3, .1, 1))); w_ = np.cross(d, u); a = np.arange(6) / 6 * 2 * PI + R_.uniform(0, .5); rr = r * R_.uniform(.90, 1.08, 6); ring_ = lambda k, o: p + d * o + (u * np.cos(a)[:, None] + w_ * np.sin(a)[:, None]) * (rr * k)[:, None]; tl = unit(u * R_.uniform(-1, 1) + w_ * R_.uniform(-1, 1)) * .10; top = lambda k, o: (lambda q: q + d * ((q - p) @ tl)[:, None])(ring_(k, o)); rows = [(ring_(1.04, -sink), 0.), (ring_(1., L_ * .5), .5), (top(1., L_ - r * .16), .92), (top(.90, L_), .97)] + ([(top(.74, L_), .985), (top(.70, L_ - r * .12), .99)] if water else [(top(.45, L_ + r * .02), .985)])
     v = np.vstack([q for q, _ in rows] + [rows[-1][0].mean(0)[None]]); tt = np.r_[np.repeat([t for _, t in rows], 6), .999]; m = len(rows); f = [x for i in range(m - 1) for j in range(6) for k in [(j + 1) % 6] for x in ([i * 6 + j, i * 6 + k, (i + 1) * 6 + j], [i * 6 + k, (i + 1) * 6 + k, (i + 1) * 6 + j])] + [[(m - 1) * 6 + j, (m - 1) * 6 + (j + 1) % 6, len(v) - 1] for j in range(6)]; f = np.array(f); z = v[f]; g = np.cross(z[:, 1] - z[:, 0], z[:, 2] - z[:, 0]); f = f if (g * (z.mean(1) - (p + d * L_ * .4))).sum() > 0 else f[:, ::-1]; v2 = v[f].reshape(-1, 3); K.parts.append(((v2, np.arange(len(v2)).reshape(-1, 3), np.c_[tt[f].ravel() + 2 * K.T('column'), np.full(len(v2), 1. if water else 0.)]), 8, bone, mirror))
-DM = .100, .120      # how high the water stands when it boils
-POOLS = [(V(.338, 1.100, -.045), .140, .150, True, 11), (V(0, 1.035, -.330), .235, .175, False, 16), (V(0, .800, -.600), .165, .100, False, 13)]      # shoulders, back, and the lowest terrace
+DM = .120, .130      # how high the water stands when it boils
+POOLS = [(V(.345, 1.135, -.045), .140, .150, True, 11), (V(0, 1.035, -.330), .235, .175, False, 16), (V(0, .800, -.600), .165, .100, False, 13)]      # shoulders, back, and the lowest terrace
+def dig(top, d, far, A):
+    """How far it is from this point down to the body."""
+    t = np.linspace(0, far, 160); i = np.nonzero(field(A, top - d * t[:, None]) < 0)[0]; return float(t[i[0]]) if len(i) else None
 def grow(top, d, r, water=False, mirror=True, far=.50):
     """A column from the body up to this point."""
-    q, _ = hits(top, -d, far, HULL); L_ = np.linalg.norm(q[0] - top)
-    if L_ < far * .97: column(q[0] - d * .035, d, r, L_ + .035, 'chest' if top[2] > -.48 else 'spine', water, .04, mirror)
+    L_ = dig(top, d, far, HULL)
+    if L_ is not None: column(top - d * (L_ + .035), d, r, L_ + .035, 'chest' if top[2] > -.48 else 'spine', water, .04, mirror)
 for c_, rx, rz, mir, n_ in POOLS:
     for ring_, (k, dr, r_) in enumerate(((1., .030, .043), (1., .100, .046), (1., .168, .040))):
         m_ = n_ + ring_ * (3 if mir else 4)
         for i in range(m_):
             a = (i + .5 * (ring_ % 2) + .25) / m_ * 2 * PI; o = V(np.cos(a), 0, np.sin(a))
             if not mir and o[0] < -.02: continue
-            top = c_ + o * V(rx + dr, 0, rz + dr) + V(0, (.030, -.045, -.130)[ring_] + R_.uniform(-.022, .022), 0)
+            top = c_ + o * V(rx + dr, 0, rz + dr) + V(0, ((-.018, -.085, -.165) if mir else (.012, -.055, -.135))[ring_] + R_.uniform(-.022, .022), 0)
             if top[0] < .17 and top[2] > .02 or np.linalg.norm((top - HC) * V(1, 1, 1)) < .27: continue                          # not into neck and head
             if any(np.hypot(*((top - c2) / V(r2 + .015, 1, z2 + .015))[[0, 2]]) < 1 for c2, r2, z2, _, _ in POOLS if c2 is not c_): continue
             grow(top, unit(V(o[0] * (.10 + .12 * ring_), 1, o[2] * (.10 + .12 * ring_))), r_ * R_.uniform(.94, 1.06), ring_ > 0 and R_.uniform() < .22, True)
@@ -188,7 +191,7 @@ def p_column(p, t, x, P, N):
 def p_water(p, t, x, P, N):
     th = x * 2 * PI; w = .5 + .5 * np.cos((t + .02 * np.sin(th * 5)) * 6.283 * 5.5); c = ramp(['#dcfff6', '#5cf0de', '#1fc9c4', '#12a3aa', '#1b9a94', '#f2c05a', '#ff8a34'], np.clip(t, 0, 1)); c = mix(c, X_('#e6fffa'), smooth(.72, .98, w) * smooth(.85, .5, t) * .75); return c, .003 * w, np.full(len(t), .10), c * lerp(.60, .30, t)[:, None]
 PAINT.update(fire=p_fire, wisp=p_steam, foam=lambda p, t, x, P, N: (ramp(['#7fe9de', '#e9fffb', '#ffffff'], t), 0 * t, np.full(len(t), .6), np.tile(V(.10, .16, .16), (len(t), 1))), steam=p_steam, coal=p_coal, column=p_column, water=p_water)
-FACE = [(-.01, .086), (.0, .086), (.034, .110), (.078, .112), (.116, .084), (.130, .030), (.124, -.030), (.106, -.085), (.076, -.135), (.040, -.168), (.0, -.182), (-.01, -.182)]
+FACE = [(-.10, .086), (.0, .086), (.034, .110), (.078, .112), (.116, .084), (.130, .030), (.124, -.030), (.106, -.085), (.076, -.135), (.040, -.168), (.0, -.182), (-.10, -.182)]
 SG_ = [('faR', S_, E_, .112), ('fbR', E_, W_, .085), ('baR', A_, N_, .135), ('bbR', N_, F_, .085)]
 def seg(A):
     """Which part of the body a point belongs to: 0 to 3 the limbs, 4 trunk. And the direction the fur lies in."""
@@ -200,7 +203,7 @@ def region(A):
     hand_ = (A[:, 1] < W_[1] + .015) & (A[:, 2] > .135); foot_ = (A[:, 1] < .115) & ~hand_; be = np.linalg.norm((A - V(0, .60, .10)) / V(.150, .30, .16), axis=1); return hand_, foot_, be
 def paint(P, N):
     n = len(P); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; q = K.hp(P); Q = np.c_[np.abs(q[:, 0]), q[:, 1:]]; x, y, z = Q.T; n1, n2 = noise3(P, 5., 3) - .5, noise3(P, 38., 3) - .5; hd = np.linalg.norm(P - HC, axis=1) < .30 * H; ha_, fo_, be = region(A)
-    gl = np.clip(.16 + .9 * smooth(1.25, .55, be) + .5 * smooth(.50, .26, A[:, 1]) * (ha_ | fo_ | (A[:, 2] > .1)), 0, 1) * smooth(.24, .52, noise3(P + 7, 3.2, 2)); c, hm, ro, em = stone(P, N, .125, gl); fm = smooth(1.0, 1.25, be) * ~ha_ * ~fo_ * ~hd; c = mix(c, X_('#4a4140'), fm * .62); hm = hm * (1 - .6 * fm)
+    gl = np.clip(.16 + .9 * smooth(1.25, .55, be) + .5 * smooth(.50, .26, A[:, 1]) * (ha_ | fo_ | (A[:, 2] > .1)), 0, 1) * smooth(.24, .52, noise3(P + 7, 3.2, 2)); c, hm, ro, em = stone(P, N, .165, gl * .75); fm = smooth(1.0, 1.25, be) * ~ha_ * ~fo_ * ~hd; c = mix(c, X_('#4a4140'), fm * .62); hm = hm * (1 - .6 * fm)
     # naked palms and soles: the stone gets hotter towards the knuckles
     ho = np.where(ha_, smooth(W_[1], .02, A[:, 1] + .05 * n1), np.where(fo_, smooth(-.10, .16, A[:, 2] + .05 * n1), 0)); ec = ramp(['#2c1214', '#541a14', '#8e2a14', '#c8481a', '#ee7a30'], ho * .92); c = mix(c, ec, smooth(.0, .30, ho)); em = em * (1 - .6 * smooth(.0, .4, ho))[:, None] + ec * (smooth(.25, 1., ho) * .10)[:, None]; hm = hm * (1 - .55 * smooth(0, .3, ho)) - .0022 * smooth(.5, .9, .5 + .5 * np.cos(noise3(P, 9., 2) * 60)) * smooth(.1, .4, ho)
     # face: a naked heart of lava skin. Calm in the middle, at the rim it cools and cracks
@@ -272,7 +275,7 @@ def fire_card(bn, bi, one, S=512):
 SEE = 'steam_' if sys.argv[1].endswith('x.glb') else ''      # my preview only knows see-through things by this name; in the game fall_ and film_ move by themselves
 def water_card(bn, bi, one, S=256):
     """Clear water with bright threads: you see his arms through it."""
-    y, x = np.mgrid[0:2 * S, 0:S] / S; an = x * 2 * PI; Q = np.stack([np.cos(an) * 1.3, np.sin(an) * 1.3, y * 1.1], -1).reshape(-1, 3); s1, s2 = noise3(Q * V(1, 1, .45), 3.2, 3).reshape(x.shape), noise3(Q * V(1, 1, .3) + 4, 8., 2).reshape(x.shape); v = y / 2; th = smooth(.52, .72, .6 * s1 + .4 * s2 + .22 * smooth(.6, 1, v)); c = mix(ramp(['#0f9aa4', '#33d3c9', '#a5f6ea'], np.clip(s1.ravel() * 1.2 - .1, 0, 1)).reshape(*x.shape, 3), V(.95, 1, 1), th * .9); a = np.clip(.40 + .50 * th, 0, .92) * smooth(0, .05, v); q = lambda z_: (np.clip(z_, 0, 1) * 255 + .5).astype(np.uint8); V_, F_, U_, W_ = [], [], [], []; k = 0
+    y, x = np.mgrid[0:2 * S, 0:S] / S; an = x * 2 * PI; Q = np.stack([np.cos(an) * 1.3, np.sin(an) * 1.3, y * 1.1], -1).reshape(-1, 3); s1, s2 = noise3(Q * V(1, 1, .45), 3.2, 3).reshape(x.shape), noise3(Q * V(1, 1, .3) + 4, 8., 2).reshape(x.shape); v = y / 2; th = smooth(.52, .72, .6 * s1 + .4 * s2 + .22 * smooth(.6, 1, v)); c = mix(ramp(['#0f9aa4', '#33d3c9', '#a5f6ea'], np.clip(s1.ravel() * 1.2 - .1, 0, 1)).reshape(*x.shape, 3), V(.95, 1, 1), th * .9); a = np.clip(.40 + .50 * th, 0, .92) * smooth(0, .16, v); q = lambda z_: (np.clip(z_, 0, 1) * 255 + .5).astype(np.uint8); V_, F_, U_, W_ = [], [], [], []; k = 0
     for pts, rad, bone in JET: n, sg = 16, 6; v3, f, t = kit_.sweep(pts, rad, n=n, seg=sg, up=(0, 0, 1)); uv = np.c_[np.r_[np.tile(np.abs(np.arange(sg) / sg * 2 - 1), n), .5] * .96 + .02, np.clip(t, .002, .998)]; V_.append(v3); F_.append(np.asarray(f) + k); U_.append(uv); W_.append(one(len(v3), bone)); k += len(v3)
     v3, f = np.vstack(V_), np.vstack(F_); return dict(name=SEE + 'fall_spring', v=v3, n=kit_.normals(v3, f), uv=np.vstack(U_), f=f, w=np.vstack(W_), color=Image.fromarray(np.dstack([q(srgb(c)), q(a)]), 'RGBA'), emit=Image.fromarray(q(srgb(c * .22))), rough=.12, double=True)
 def pool_card(bn, bi, one, S=256):

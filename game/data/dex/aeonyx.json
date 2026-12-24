@@ -1,18 +1,157 @@
-{"id":"aeonyx","cls":"light","allClasses":true,"n":15,"name":"Aeonyx","title":"the First Ring","animal":"the First Ring","lives":"land","regions":["The Halo"],"home":"The Halo","time":"any","temper":"calm",
-"why":"Every class was cut from it, so it belongs to all of them.",
-"story":"Before there was anything there was one ring, and it was alone. It said hello and nobody said it back, so it cut twelve pieces out of itself and gave them away, and the world filled with life. Then it gave its middle too, and the middle became people. It has slept ever since with an empty place in its chest, and it has forgotten that it was a gift.",
-"personality":"It moves as if it had all the time in the world, because it had. It tilts its head at small things: a bootlace, a cup, you.",
-"motion":"It stands without a sound and its twelve great feathers turn slowly around the empty middle like a clock with no hands. Idle, one feather drifts away and it watches it come back. To attack, the feathers stop first, all at once, and that silence is the warning.",
-"look":"A vast being of dusk blue and moonstone, grown from the night sky around the first ring. The ring in its chest is empty, and through it you can see the very first night. Each of its twelve great feathers is one class still alive.",
-"ring":{"look":"twelve linked parts, one for each class, around an empty middle","motif":"twelve linked parts"},
-"colors":["#efe6d2","#3a4470","#ffffff","#cdbb8a"],"food":"anything shared","size":20,"soft":null,"tough":null,
-"stats":{"hp":260,"atk":44,"def":30,"spd":7},
-"moves":[
-{"id":"aeonyx_m1","name":"First Word","kind":"wave","power":18,"cost":0,"cool":1.2,"range":12,"text":"A ring of pale light rolls outward, as slow as a breath.","stage":1},
-{"id":"aeonyx_m2","name":"Turn of the Wheel","kind":"buff","power":0,"cost":20,"cool":14,"range":0,"text":"Its feathers turn one place, and with them its class and its weakness.","stage":1},
-{"id":"aeonyx_m3","name":"The Twelve","kind":"volley","power":34,"cost":26,"cool":8,"range":30,"text":"All twelve feathers fly out, each with its own element, and come home again.","stage":2},
-{"id":"aeonyx_m4","name":"Unmake","kind":"beam","power":40,"cost":30,"cool":11,"range":28,"text":"A line with nothing in it. What it touches forgets for a moment how strong it was.","stage":2},
-{"id":"aeonyx_m5","name":"Hand in the Middle","kind":"grab","power":38,"cost":28,"cool":12,"range":16,"text":"The empty ring opens under you and gently, very strongly, pulls.","stage":3},
-{"id":"aeonyx_m6","name":"Before the First Day","kind":"rain","power":46,"cost":36,"cool":14,"range":26,"text":"The sky goes dark, and small new stars fall where you stand.","stage":3}],
-"finisher":{"id":"aeonyx_f","name":"Full Circle","kind":"burst","power":110,"cost":70,"cool":45,"range":24,"text":"Every blow of the fight comes back once, in order, and the ring closes.","stage":4},
-"stages":[{"name":"The Circle","look":"Closed and resting, all twelve feathers folded into one ring."},{"name":"The Twelve","look":"The feathers spread, each glowing in its class."},{"name":"Aeonyx","look":"The Whole: every feather home, brighter than morning."}]}
+{
+ "id": "aeonyx",
+ "cls": "myth",
+ "allClasses": true,
+ "mythic": true,
+ "legendary": true,
+ "multiplayer": false,
+ "n": 4,
+ "name": "Aeonyx",
+ "title": "the First Ring",
+ "animal": "the First Ring",
+ "lives": "land",
+ "regions": [
+  "The Halo"
+ ],
+ "home": "The Halo",
+ "time": "any",
+ "temper": "calm",
+ "why": "He commands all twelve classes, so he cannot belong to one of them.",
+ "story": "A man made the rings, one after another, by listening. This was the last one, and nobody knows how he found the creature in it, or why it agreed. It was not made. It was asked. As long as that man wore the ring, no creature harmed a village, and he never gave an order. Then he took it off. There is a night missing in every chronicle, and it is the same night everywhere.",
+ "personality": "He is older than the word for ring. He does not hurry, he does not threaten and he does not explain. When he looks at your hand, he looks for a long time.",
+ "motion": "Each step takes as long as a breath, and the ground is quiet under it. When he turns his head, the horns turn with it, and all the rings in them swing and answer. Before he strikes the rings stop, all at once, and that silence is the warning.",
+ "look": "An enormous creature with a neck like a tower, a deep breast and four long limbs that narrow to blades. Two immense horns grow from his brow, sweep back over his shoulders and close behind him into one perfect circle, and in it hang all the rings of the world. His hide is dark and warm, with a few large plates of old ivory over it and a glow underneath, like embers behind closed fingers.",
+ "ring": {
+  "look": "two horns of old ivory, grown together into one circle without a seam; the inside is dark and warm, and something small is scratched there that no light reaches",
+  "motif": "two horns that close into a circle"
+ },
+ "colors": [
+  "#1b1a33",
+  "#e9dcc0",
+  "#ffb765",
+  "#3a3158"
+ ],
+ "food": "anything shared",
+ "size": 20,
+ "soft": null,
+ "tough": null,
+ "stats": {
+  "hp": 260,
+  "atk": 44,
+  "def": 30,
+  "spd": 7
+ },
+ "moves": [
+  {
+   "id": "aeonyx_m1",
+   "name": "First Word",
+   "kind": "wave",
+   "power": 18,
+   "cost": 0,
+   "cool": 1.2,
+   "range": 12,
+   "text": "A ring of pale light rolls outward, as slow as a breath.",
+   "stage": 1
+  },
+  {
+   "id": "aeonyx_m2",
+   "name": "He Only Asked",
+   "kind": "summon",
+   "power": 32,
+   "cost": 22,
+   "cool": 9,
+   "range": 30,
+   "text": "One ring leaves his horns, and the creature that lives in it strikes for him.",
+   "stage": 1
+  },
+  {
+   "id": "aeonyx_m3",
+   "name": "The Glow Below",
+   "kind": "beam",
+   "power": 36,
+   "cost": 26,
+   "cool": 9,
+   "range": 28,
+   "text": "The plates lift a hand wide, and what shines under them comes out in one line.",
+   "stage": 2
+  },
+  {
+   "id": "aeonyx_m4",
+   "name": "Unmake",
+   "kind": "beam",
+   "power": 40,
+   "cost": 30,
+   "cool": 11,
+   "range": 28,
+   "text": "He looks at you, and for a moment you forget how strong you were.",
+   "stage": 2
+  },
+  {
+   "id": "aeonyx_m5",
+   "name": "Where the Horns Close",
+   "kind": "grab",
+   "power": 38,
+   "cost": 28,
+   "cool": 12,
+   "range": 18,
+   "text": "He lowers his head, and the circle of his horns comes down round you.",
+   "stage": 3
+  },
+  {
+   "id": "aeonyx_m6",
+   "name": "Before the First Day",
+   "kind": "rain",
+   "power": 46,
+   "cost": 36,
+   "cool": 14,
+   "range": 26,
+   "text": "The light goes out of everything, and all the rings of the world come down like rain.",
+   "stage": 3
+  }
+ ],
+ "finisher": {
+  "id": "aeonyx_f",
+  "name": "Full Circle",
+  "kind": "burst",
+  "power": 110,
+  "cost": 70,
+  "cool": 45,
+  "range": 24,
+  "text": "Every blow of the fight comes back once, in order, and the circle closes.",
+  "stage": 4
+ },
+ "stages": [
+  {
+   "name": "The Circle",
+   "look": "He lies curled in the middle of his own horns, asleep, a hill of ivory and dark, and you are standing on the circle of all rings."
+  },
+  {
+   "name": "The Twelve",
+   "look": "He has risen. The rings hang in his horns, one class after another lights up, and the glow under his plates takes its colour."
+  },
+  {
+   "name": "Aeonyx",
+   "look": "The Whole: the plates have broken open and six long blades stand along his back like wings. The same creature, turned inside out, bright with a little dark."
+  }
+ ],
+ "tier": 15,
+ "told": [
+  {
+   "by": "An old gatekeeper, The Halo",
+   "text": "He made all the rings himself, one rainy afternoon, because he was bored."
+  },
+  {
+   "by": "A smith, Cinderhorn",
+   "text": "He never made a ring in his life. Somebody asked him to be one."
+  },
+  {
+   "by": "A child, Goldgrass Plains",
+   "text": "When you look at his back, it gets dark. That is what evening is."
+  },
+  {
+   "by": "Eleven chronicles, the same page",
+   "text": "Here a night is missing."
+  }
+ ],
+ "blank": "Drawing of his back"
+}

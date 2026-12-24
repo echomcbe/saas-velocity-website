@@ -1,0 +1,189 @@
+{
+ "id": "myth_time",
+ "cls": "myth",
+ "allClasses": true,
+ "mythic": true,
+ "legendary": true,
+ "multiplayer": false,
+ "n": 1,
+ "tier": 14,
+ "name": "Kairoth",
+ "title": "the Hour That Waits",
+ "animal": "the Hour That Waits",
+ "lives": "land",
+ "regions": [],
+ "home": "Coral Shallows",
+ "time": "any",
+ "temper": "calm",
+ "why": "The twelve classes belong to things that happen. This one belongs to when.",
+ "story": "A wave stands over the sea and has been about to break for a thousand years. Under it something waits that is a young animal and a very old one at the same moment. Fishermen wish it good morning and good night in one breath, to be polite. Once it gave somebody a gift: as long as a certain ring was worn, no day could touch the hand that wore it. Nobody knows what it asked for in return. When they ask, both of its eyes look away, in different directions.",
+ "personality": "It never hurries and never waits for anybody. If you run towards it, it is further away. If you sit down, it is beside you.",
+ "look": "A large, proud creature through which time runs. From one side it is young, smooth and bright, with short horns and a clear eye; from the other it is ancient, cracked and overgrown, with a horn as long as a tree and an eye like deep amber. In its amber parts, small, moments are caught that never finish: a drop, a leaf, a spark.",
+ "motion": "The young side steps lightly and the old side follows as if it remembered each step. The crest on its back throws a shadow like the hand of a clock, and the shadow turns, wherever the sun may be. Where it treads, grass grows, flowers and withers. Before it strikes, the place that will be hit already glows.",
+ "ring": {
+  "look": "a band that is polished amber on one side and cracked, mossy bark on the other, and the place where they meet moves when you do not look; one drop inside is always about to fall",
+  "motif": "half young, half old, with one drop"
+ },
+ "colors": [
+  "#e7a03a",
+  "#0f4f57",
+  "#fff0cf",
+  "#2c8a86",
+  "#7a4a1c"
+ ],
+ "food": "anything you saved for later",
+ "size": 18,
+ "soft": null,
+ "tough": null,
+ "stats": {
+  "hp": 226,
+  "atk": 38,
+  "def": 32,
+  "spd": 9
+ },
+ "moves": [
+  {
+   "id": "myth_time_m1",
+   "name": "Hand of the Clock",
+   "kind": "wave",
+   "power": 18,
+   "cost": 0,
+   "cool": 1.2,
+   "range": 12,
+   "text": "Its shadow sweeps round once. Whatever stood in it is a little older.",
+   "stage": 1
+  },
+  {
+   "id": "myth_time_m2",
+   "name": "It Has Already Hurt",
+   "kind": "trap",
+   "power": 28,
+   "cost": 10,
+   "cool": 4,
+   "range": 24,
+   "text": "The wound glows on the ground first. A moment later it is true.",
+   "stage": 1
+  },
+  {
+   "id": "myth_time_m3",
+   "name": "Three Seconds Back",
+   "kind": "heal",
+   "power": 42,
+   "cost": 26,
+   "cool": 14,
+   "range": 0,
+   "text": "It takes back the last three seconds, and what hurt it in them never did.",
+   "stage": 2
+  },
+  {
+   "id": "myth_time_m4",
+   "name": "You, a Moment Ago",
+   "kind": "summon",
+   "power": 34,
+   "cost": 26,
+   "cool": 9,
+   "range": 26,
+   "text": "Your own last blows come walking back out of the amber and strike.",
+   "stage": 2
+  },
+  {
+   "id": "myth_time_m5",
+   "name": "Everyone but One",
+   "kind": "beam",
+   "power": 40,
+   "cost": 30,
+   "cool": 11,
+   "range": 28,
+   "text": "The world stops in the middle of a breath. Only one may go on moving.",
+   "stage": 3
+  },
+  {
+   "id": "myth_time_m6",
+   "name": "All the Rain at Once",
+   "kind": "rain",
+   "power": 46,
+   "cost": 36,
+   "cool": 13,
+   "range": 26,
+   "text": "Every drop that never finished falling finishes now.",
+   "stage": 3
+  }
+ ],
+ "finisher": {
+  "id": "myth_time_f",
+  "name": "The Hour Comes",
+  "kind": "burst",
+  "power": 106,
+  "cost": 70,
+  "cool": 42,
+  "range": 24,
+  "text": "What it was, what it is and what it will be strike in the same moment.",
+  "stage": 4
+ },
+ "stages": [
+  {
+   "name": "Kairoth",
+   "look": "One body, young on one side and ancient on the other."
+  },
+  {
+   "name": "Kairaeon",
+   "look": "The two sides have found each other. The caught moments move again, slowly, and both eyes look at you together."
+  }
+ ],
+ "risen": {
+  "name": "Kairaeon",
+  "size": 21.6,
+  "move": {
+   "id": "myth_time_m7",
+   "name": "Once More, From the Start",
+   "kind": "summon",
+   "power": 52,
+   "cost": 40,
+   "cool": 17,
+   "range": 26,
+   "text": "The whole fight runs again beside you, and this time it is on your side.",
+   "stage": 3,
+   "risen": true
+  },
+  "relics": [
+   {
+    "id": "myth_time_r1",
+    "name": "The Drop That Fell",
+    "region": "Coral Shallows",
+    "hint": "It only falls while nobody is waiting,"
+   },
+   {
+    "id": "myth_time_r2",
+    "name": "The Minute Nobody Used",
+    "region": "Cogspire",
+    "hint": "One clock was right, once,"
+   },
+   {
+    "id": "myth_time_r3",
+    "name": "Leaf of the Same Tree",
+    "region": "any",
+    "hint": "What you put into the ground and forgot,"
+   }
+  ],
+  "line": "For the first time in a thousand years it finishes a movement."
+ },
+ "told": [
+  {
+   "by": "A fisher, Coral Shallows",
+   "text": "Older than the sea. My grandmother was there when it was born."
+  },
+  {
+   "by": "Her grandmother",
+   "text": "Nonsense. It was tiny, and it asked me the way home."
+  },
+  {
+   "by": "A clockmaker, Cogspire",
+   "text": "I will never forget it. I saw it tomorrow."
+  },
+  {
+   "by": "Written on a harbour wall",
+   "text": "Do not hurry. It has waited for you already."
+  }
+ ],
+ "blank": "Age"
+}

@@ -1,5 +1,6 @@
 // What is fair in the Round. Used by codes, echoes, the league, friend matches and the engine itself, on both sides, so a changed code or a changed game cannot bring in what is not allowed.
-//   - The First Ring (Aeonyx) stays out of battles between players: any record with `multiplayer: false`, and also by name, in case somebody edits their copy of the creature book.
+//   - The four mythical beings (Aeonyx, Kairoth, Vastaryn, Twelvane) stay out of battles between players: any record with `multiplayer: false` or cls 'myth', and also by name, in case somebody edits their copy of the creature book.
+//     Each has its own friendly sentence that says why: polite(record, id).
 //   - One legendary ring in a team. Every ring once.
 //   - Tempering is evened out: whatever step the rings have, everybody fights at the same one (rules.temper, 0 to 5). Recut moves count as the move they came from.
 //   - Trinkets cost points by rarity (1 to 4, or `points` in the record). A team may carry BUDGET points and three per ring. In the Round a trinket works as plain factors: its own `duel` record if it has one, such as {"atk": 1.04, "cool": 0.95}, or else what its `mods` (js/combat/mods.js) are worth between equals, see WORTH.
@@ -7,9 +8,16 @@ import { clamp, settle } from './fixed.js';
 
 export const BUDGET = 8, SLOTS = 3, TEMPER = 0.04;
 export const DUEL = { hp: [0.85, 1.15], atk: [0.85, 1.15], def: [0.85, 1.15], walk: [0.85, 1.15], cool: [0.8, 1.2], cost: [0.8, 1.2], energy: [0.7, 1.4], basic: [0.8, 1.25] }; // everything a trinket may change in a duel, and how far
-const BARRED = /aeonyx|^first[_-]?ring$|^creator/i, RARE = { common: 1, fine: 2, uncommon: 2, rare: 3, epic: 4, legendary: 4, mythic: 4 };
-export const barred = (d, id) => (d ? d.multiplayer === false || d.creator === true || BARRED.test(d.id) || BARRED.test(d.name || '') : BARRED.test(String(id || '')));
-export const POLITE = 'The First Ring made every other ring. It would not be a fair fight, so it stays home and watches.';
+const RARE = { common: 1, fine: 2, uncommon: 2, rare: 3, epic: 4, legendary: 4, mythic: 4 };
+export const POLITE = 'The First Ring commands all the others. It would not be a fair fight, so it stays home and watches.';
+const BEINGS = [[/aeonyx|^first[_-]?ring$|^creator/i, POLITE],
+  [/^myth_time|kairoth|kairaeon/i, 'Kairoth has already seen how this fight ends. That would not be fair, so Kairoth waits outside.'],
+  [/^myth_space|vastaryn/i, 'Vastaryn can be on both sides of a fight at once. That would not be fair, so Vastaryn stays outside.'],
+  [/^myth_nature|twelvane|twelvenant/i, 'Twelvane keeps the balance of all twelve powers and takes no side. Twelvane only watches.'],
+  [/^myth[_-]/i, 'The mythical beings do not fight for anybody. They stay outside and watch.']], who = (t) => BEINGS.find(([q]) => q.test(String(t || '')));
+export const barred = (d, id) => (d ? d.multiplayer === false || d.creator === true || d.mythic === true || d.cls === 'myth' || !!(who(d.id) || who(d.name)) : !!who(id));
+/** The friendly sentence for a ring that may not come. */
+export const polite = (d, id) => (who(d?.id) || who(d?.name) || who(id) || (d?.creator ? BEINGS[0] : BEINGS[4]))[1];
 
 /** The trinkets as a list in the order of the file. New ones must be added at the end, because codes hold their number. */
 export function trinketsOf(data) { if (data._trinkets && data._from === data.trinkets) return data._trinkets; const T = data.trinkets, l = !T ? [] : Array.isArray(T) ? T : Array.isArray(T.trinkets) ? T.trinkets : Object.entries(T.trinkets || T).filter(([, v]) => v && typeof v === 'object' && !Array.isArray(v)).map(([id, v]) => ({ id, ...v })); try { Object.defineProperty(data, '_trinkets', { value: l, writable: true, enumerable: false }); Object.defineProperty(data, '_from', { value: T, writable: true, enumerable: false }); } catch (e) { /* frozen book */ } return l; }
@@ -17,7 +25,7 @@ export const pointsOf = (t) => clamp(Math.round(t?.points ?? (typeof t?.rarity =
 /** Plain reason why these rings may not fight, or ''. */
 export function refusal(data, rings, legends = 1) {
   if (!Array.isArray(rings) || !rings.length) return 'A team needs at least one ring.'; if (rings.length > 3) return 'A team has three rings.'; const seen = new Set(); let gold = 0, pts = 0; const T = trinketsOf(data);
-  for (const r of rings) { const d = data.byId?.[r?.id]; if (barred(d, r?.id)) return POLITE; if (!d) return 'This team holds a creature nobody knows.'; if (seen.has(d.id)) return 'A ring may be in a team only once.'; seen.add(d.id); if (d.legendary) gold++; const l = r.trinkets || []; if (l.length > SLOTS) return 'A ring carries three trinkets at most.'; const own = new Set(); for (const id of l) { const t = T.find((q) => q.id === id); if (!t) return 'One of the trinkets is unknown here.'; if (own.has(id)) return 'The same trinket twice on one ring does not work.'; own.add(id); pts += pointsOf(t); } }
+  for (const r of rings) { const d = data.byId?.[r?.id]; if (barred(d, r?.id)) return polite(d, r?.id); if (!d) return 'This team holds a creature nobody knows.'; if (seen.has(d.id)) return 'A ring may be in a team only once.'; seen.add(d.id); if (d.legendary) gold++; const l = r.trinkets || []; if (l.length > SLOTS) return 'A ring carries three trinkets at most.'; const own = new Set(); for (const id of l) { const t = T.find((q) => q.id === id); if (!t) return 'One of the trinkets is unknown here.'; if (own.has(id)) return 'The same trinket twice on one ring does not work.'; own.add(id); pts += pointsOf(t); } }
   if (gold > legends) return legends === 1 ? 'Only one legendary ring is allowed in a team.' : `Only ${legends} legendary rings are allowed in a team.`; if (pts > BUDGET) return `The trinkets of this team cost ${pts} points. ${BUDGET} are allowed.`; return '';
 }
 /** Makes an own team fair instead of refusing it: too dear trinkets stay in the bag, in the order of the rings. */

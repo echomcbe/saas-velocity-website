@@ -44,5 +44,6 @@ async function loadData(g) {
   const get = async (n, d) => { try { return await loadJSON(`data/${n}.json`); } catch (e) { console.warn('no data/' + n); return d; } };
   const [world, dex, places, quests, npcs, items, motion, models, villages, recipes, wildlife, food, pieces, trinkets, balance] = await Promise.all(['world', 'dex', 'places', 'quests', 'npcs', 'items', 'motion', 'models', 'villages', 'recipes', 'wildlife', 'food', 'buildparts', 'trinkets', 'balance'].map((n) => get(n, {})));
   Object.assign(g.data, { world, places, quests, npcs, items, motion, models, villages, recipes, wildlife, food, buildparts: pieces, trinkets, balance, classes: dex.classes || {}, creatures: dex.creatures || [], byId: {} }); for (const c of g.data.creatures) g.data.byId[c.id] = c;
+  for (const k in dex.beyond || {}) Object.defineProperty(g.data.classes, k, { value: dex.beyond[k], configurable: true }); // 'myth': the word for a being without a class. It can be looked up, but nobody who counts the classes ever meets it: there are twelve
 }
 boot().catch((e) => { report(e, 'boot'); const t = document.querySelector('.boot-text'); if (t) t.textContent = 'Something went wrong while starting. Please reload the page.'; });

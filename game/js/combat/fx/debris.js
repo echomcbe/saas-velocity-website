@@ -77,12 +77,12 @@ export class Debris {
   /** a burst of pieces. shapes as in sprites: sphere, up, cone, disc, ring, circle (orbiting at radius R) */
   spray(P, x, y, z, n, k = 1, dir = null, R = 0, delay = 0) {
     const sl = paceOf(k); n = Math.max(1, Math.round(n * this.fx.density * manyOf(k))); const fl = P.g < 0 ? this.fx.floorAt(x, y, z) : -1e4;
-    for (let j = 0; j < n; j++) {
+    const body = this.fx.frame(); for (let j = 0; j < n; j++) {
       const a = Math.random() * 6.283, af = ((j + Math.random() * 0.6) / n) * 6.283, sp = r(P.speed || 0) * k / sl, sh = P.shape || 'sphere'; let vx = 0, vy = 0, vz = 0, px = x, py = y, pz = z;
       if (sh === 'sphere') { const c = Math.random() * 2 - 1, s = Math.sqrt(1 - c * c); vx = Math.cos(a) * s; vy = Math.abs(c) * (P.lift ?? 1); vz = Math.sin(a) * s; } else if (sh === 'up') { const s = Math.sqrt(Math.random()) * (P.spread ?? 0.45); vx = Math.cos(a) * s; vy = 1; vz = Math.sin(a) * s; } else if (sh === 'cone') { const s = P.spread ?? 0.3; vx = dir.x + (Math.random() - 0.5) * 2 * s; vy = dir.y + (Math.random() - 0.5) * 2 * s; vz = dir.z + (Math.random() - 0.5) * 2 * s; } else { vx = Math.cos(af); vz = Math.sin(af); vy = P.lift ?? 0; }
       if (R) { if (sh === 'up') { const t = Math.sqrt(Math.random()) * R; px += Math.cos(a) * t; pz += Math.sin(a) * t; } else { px += vx * R; pz += vz * R; if (sh !== 'ring' && sh !== 'circle') py += vy * R; } }
       if (sh === 'circle') { vx = 0; vz = 0; py += Math.random() * (P.h || 0) * k; }
-      const s = r(P.size) * k, l = P.long ? r(P.long) : 1; if (P.face) { D3.set(vx, vy + 1e-4, vz).normalize(); Q.setFromUnitVectors(UP, D3); } else { E.set(Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28); Q.setFromEuler(E); }
+      const s = body ? Math.min(r(P.size) * k, 0.28 * body) : r(P.size) * k, l = P.long ? r(P.long) : 1; if (P.face) { D3.set(vx, vy + 1e-4, vz).normalize(); Q.setFromUnitVectors(UP, D3); } else { E.set(Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28); Q.setFromEuler(E); }
       const f2 = P.g < 0 && (sh !== 'sphere' || sp > 0) ? this.fx.floorAt(px + vx * sp * 0.4, y + 0.5, pz + vz * sp * 0.4) : fl;
       this.one(P, px, py, pz, vx * sp, vy * sp + r(P.up || 0) * k / sl, vz * sp, r(P.life) * sl, s, s * l, s, Q, delay + (P.over ? Math.random() * P.over : 0), f2, x, z, P.omega ? r(P.omega) : 0, P.pull || 0, sh === 'circle' ? 2 : P.mode || 0);
     }

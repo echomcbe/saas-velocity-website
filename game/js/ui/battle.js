@@ -1,6 +1,6 @@
 // Everything that belongs to a fight: the lock-on ring, bars over heads, warnings from behind, the boss bar and its cards.
 import * as THREE from 'three';
-import { icon } from './icons.js';
+import { icon, has } from './icons.js';
 import { arc, setArc, medal, emblem } from './art.js';
 import { thing } from './things.js';
 import { charmPic, trinkets } from './charms.js';
@@ -13,15 +13,41 @@ export class Battle {
     this.el = el(`<div class="battle"><div class="heads"></div>
       <div class="lock"><svg viewBox="0 0 100 100" aria-hidden="true"><g class="l1">${[0, 1, 2].map((i) => `<path transform="rotate(${i * 120} 50 50)" d="M22.6 18.8A41 41 0 0 1 77.4 18.8"/>`).join('')}</g><g class="l2">${[0, 1, 2].map((i) => `<path transform="rotate(${60 + i * 120} 50 50)" d="M50 21L54.4 12.6L50 8L45.6 12.6Z"/>`).join('')}</g></svg></div>
       <svg class="threat" viewBox="-100 -100 200 200" aria-hidden="true">${[0, 1, 2, 3].map(() => '<path d="M-27 -82.7A87 87 0 0 1 27 -82.7A128 128 0 0 0 4.6 -90L0 -96L-4.6 -90A128 128 0 0 0 -27 -82.7Z"/>').join('')}</svg>
-      <section class="boss" aria-label="Boss"><div class="b-face">${medal('none', '')}</div><div class="b-main"><p class="b-mem">A memory</p><div class="b-top"><h2></h2><span class="b-title"></span><span class="b-wheel" aria-hidden="true"></span><span class="b-rage">Enraged</span></div><div class="b-bar"><i class="lag"></i><i class="fill"></i><i class="glint"></i><div class="b-marks"></div></div><div class="b-shell"><i></i></div><p class="b-key">${icon('crown')}<span></span></p><div class="b-stag"><i></i><em>Open to attack</em></div></div></section>
-      <div class="rider" role="status"><span class="dr-c">${arc('hold', { w: 8, r: 43 })}<span class="key"></span></span><b></b></div><div class="card-in" aria-live="assertive"></div><div class="banner"></div><div class="won"></div></div>`); root.append(this.el);
-    const q = (s) => $(this.el, s); this.n = { ride: q('.rider'), rideA: q('.a-hold'), rideK: q('.rider .key'), rideB: q('.rider b'), heads: q('.heads'), lock: q('.lock'), boss: q('.boss'), face: q('.b-face .medal'), faceIn: q('.b-face .in'), name: q('.boss h2'), title: q('.b-title'), wheel: q('.b-wheel'), bar: q('.b-bar'), marks: q('.b-marks'), stag: q('.b-stag'), shell: q('.b-shell'), key: q('.b-key span'), card: q('.card-in'), banner: q('.banner'), won: q('.won') }; this.threatEls = [...this.el.querySelectorAll('.threat path')];
+      <section class="boss" aria-label="Boss"><div class="b-face"><span class="b-ring" aria-hidden="true"></span>${medal('none', '')}</div><div class="b-main"><p class="b-mem">A memory</p><div class="b-top"><h2></h2><span class="b-title"></span><span class="b-wheel" aria-hidden="true"></span><span class="b-rage">Enraged</span></div><div class="b-bar"><i class="lag"></i><i class="fill"></i><i class="glint"></i><div class="b-marks"></div></div><div class="b-shell"><i></i></div><p class="b-key">${icon('crown')}<span></span></p><div class="b-stag"><i></i><em>Open to attack</em></div></div></section>
+      <div class="rider" role="status"><span class="dr-c">${arc('hold', { w: 8, r: 43 })}<span class="key"></span></span><b></b></div>
+      <div class="reach" role="status"><div class="rc-r"><button class="rc-c" tabindex="-1" aria-label="Hold to call it back">${arc('gone', { w: 2.6, r: 48 })}${arc('hold', { w: 9, r: 40 })}<svg class="rc-b" viewBox="0 0 100 100" aria-hidden="true"><path d="M46 10A40 40 0 0 0 53 90L48 76L55 62L45 50L54 36L45 24Z"/><path d="M54 10A40 40 0 0 1 57 89.500L52 76L59 62L49 50L58 36L49 24Z"/></svg><span class="key"></span></button></div><b></b></div><div class="card-in" aria-live="assertive"></div><div class="banner"></div><div class="won"></div></div>`); root.append(this.el);
+    const q = (s) => $(this.el, s); this.n = { ride: q('.rider'), rideA: q('.a-hold'), rideK: q('.rider .key'), rideB: q('.rider b'), rc: q('.reach'), rcC: q('.rc-c'), rcK: q('.rc-c .a-hold'), rcL: q('.a-gone'), rcKey: q('.rc-c .key'), rcB: q('.reach b'), heads: q('.heads'), lock: q('.lock'), boss: q('.boss'), face: q('.b-face .medal'), faceIn: q('.b-face .in'), name: q('.boss h2'), title: q('.b-title'), wheel: q('.b-wheel'), ring: q('.b-ring'), rcR: q('.rc-r'), bar: q('.b-bar'), marks: q('.b-marks'), stag: q('.b-stag'), shell: q('.b-shell'), key: q('.b-key span'), card: q('.card-in'), banner: q('.banner'), won: q('.won') }; this.threatEls = [...this.el.querySelectorAll('.threat path')];
     for (let i = 0; i < 8; i++) { const e = el(`<div class="head"><div class="h-top">${emblem('fire')}<b></b><span class="h-lv"></span><span class="h-eff"></span></div><p class="h-pal">Friendly match</p><div class="h-bar"><i class="lag"></i><i class="fill"></i></div><div class="h-stag"><i></i></div></div>`); this.n.heads.append(e); this.bars.push({ e, em: $(e, '.emblem'), name: $(e, 'b'), lv: $(e, '.h-lv'), eff: $(e, '.h-eff'), bar: $(e, '.h-bar'), stag: $(e, '.h-stag'), who: null }); }
+    this.hands();
+  }
+  /** A finger on the call holds it as long as it stays down. */
+  hands() {
+    const c = this.n.rcC; c.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!this.rcU || this.rcF != null) return; this.rcF = e.pointerId; try { c.setPointerCapture(e.pointerId); } catch (_) { /* the finger is gone already */ } c.classList.add('in'); this.g.input.setAction('interact', true); });
+    const up = (e) => { if (this.rcF === e.pointerId) this.letGo(); }; for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) c.addEventListener(t, up); this.g.bus.on('menu:open', () => this.letGo());
   }
   /** On the back of a giant: how long you can hold on, and when to jump. */
   rides(R) {
     const n = this.n, on = !!R && num(R.left, 1) > 0; cls(n.ride, 'on', on); if (!on) return; const len = Math.max(1, num(R.len, 3.4)); setArc(n.rideA, num(R.left, len) / len); cls(n.ride, 'now', !!R.warned); text(n.rideB, R.warned ? 'Jump now' : 'Hold on and strike'); const K = this.ui.keys, d = K.dev + (R.warned ? 1 : 0); if (this.rideD !== d) { this.rideD = d; html(n.rideK, K.cap(R.warned ? 'jump' : 'attack')); }
   }
+  /** The First Ring reaches for one of your rings: hold the button and the creature hears you. q = combat.call */
+  reach(q) {
+    const n = this.n, live = !!q && q.state !== 'kept' && q.state !== 'lost', id = live ? q.uid || 's' + q.slot : null, r = this.ui.root;
+    if (live) {
+      if (this.rcU !== id) { this.rcU = id; this.rcMax = 0; this.rcEnd = 0; n.rc.classList.remove('kept', 'lost'); this.trio(q); const x = this.S.ring(q.uid) || this.S.slot(q.slot); this.rcN = q.name || (x ? this.S.ringName(x) : 'your creature'); n.rc.dataset.cls = x ? this.S.cls(x.id) : 'none'; text(n.rcB, `Hold: call ${this.rcN} back`); if (!this.rcT || !n.rc.classList.contains('on')) { restart(n.rc, 'on'); this.ui.sound('horn'); } r.toggleAttribute('data-reach', true); }
+      const left = num(q.left, 1), k = clamp(num(q.k)); this.rcMax = Math.max(this.rcMax, left, 0.01); setArc(n.rcK, k); setArc(n.rcL, left / this.rcMax); cls(n.rc, 'pull', !q.soon); cls(n.rc, 'held', k > 0.01 && k >= (this.rcWas || 0)); cls(n.rc, 'hurry', !q.soon && left < 1); this.rcWas = k; const K = this.ui.keys; if (this.rcD !== K.dev) { this.rcD = K.dev; html(n.rcKey, K.cap('interact')); }
+    } else if (this.rcU) { if (q) this.reached(q.state); else this.unreach(); }
+    if (this.rcEnd && this.ui.time > this.rcEnd) this.unreach();
+  }
+  /** His last command goes to all of your rings: three circles in a row, the one he is pulling at is the button. */
+  trio(q) {
+    const n = this.n; if (q && !this.rcT && q.queue?.length) { this.rcT = [q.slot, ...q.queue].slice(0, 3).map((slot, i) => { const r = this.S.slot(slot), e = el(`<span class="rc-s" style="order:${i * 2}">${medal(r ? this.S.cls(r.id) : 'none', r ? this.ui.face(r.id, this.S.look(r)) : '')}<span class="eyes"><i></i><i></i></span>${icon('check')}</span>`); n.rcR.append(e); return { slot, e, i, now: false, end: '' }; }); n.rc.classList.add('trio'); }
+    if (!this.rcT) return; const at = q && this.rcT.find((t) => t.slot === q.slot); if (!at) { for (const t of this.rcT) t.e.replaceWith(); this.rcT = null; n.rc.classList.remove('trio'); n.rcC.style.order = ''; return; }
+    for (const t of this.rcT) { t.now = t === at; t.e.classList.toggle('now', t.now); } n.rcC.style.order = at.i * 2 + 1;
+  }
+  /** How it ended: it stayed with you, or he has it for a while. */
+  reached(state) { if (!this.rcU || (state !== 'kept' && state !== 'lost')) return; const n = this.n, ok = state === 'kept', T = this.rcT?.find((t) => t.now); this.rcU = null; this.letGo(); if (T) { T.now = false; T.end = ok ? 'ok' : 'bad'; T.e.classList.add(T.end); } if (ok) setArc(n.rcK, 1); text(n.rcB, ok ? `${this.rcN} heard you` : `${this.rcN} is under his spell`); n.rc.classList.remove('pull', 'held', 'hurry'); restart(n.rc, state); this.rcEnd = this.ui.time + (ok ? 1 : 1.9); this.ui.sound(ok ? 'hint_ok' : 'denied'); }
+  unreach() { this.rcU = null; this.trio(null); this.rcEnd = 0; this.letGo(); this.n.rc.classList.remove('on', 'pull', 'held', 'hurry'); this.ui.root.toggleAttribute('data-reach', false); }
+  letGo() { if (this.rcF == null) return; this.rcF = null; this.n.rcC.classList.remove('in'); this.g.input.setAction('interact', false); }
   touched(c) { if (c && c !== this.g.player && c.team !== 'player') this.recent.set(c, this.ui.time); }
   warn(a, time, hard) { if (!a?.pos) return; this.threats.push({ a, end: this.ui.time + (time || 1) + 0.2, hard }); if (this.threats.length > 6) this.threats.shift(); }
 
@@ -32,7 +58,7 @@ export class Battle {
     const { g, S, n } = this, p = g.player; if (!p?.pos) return; const me = S.body || p, boss = g.combat?.boss, now = this.ui.time, lock = p.lockTarget && p.lockTarget.alive !== false ? p.lockTarget : null, foe = g.combat?.foe, my = S.partner?.cls || null;
     g.camera.updateMatrixWorld(); g.camera.matrixWorldInverse.copy(g.camera.matrixWorld).invert();
     this.dt = dt; this.pn = 0; if ((this.zt = (this.zt || 0) - dt) <= 0) { this.zt = 0.3; this.zones(); }
-    this.rides(g.combat?.me?.fight?.ride || null);
+    this.rides(g.combat?.me?.fight?.ride || null); this.reach(g.combat?.call || null);
     // ---- bars over heads
     let k = 0, look = null, ld = 1e9; const o = this.o || (this.o = { x: 0, y: 0, z: 0 }), W2 = innerWidth, H2 = innerHeight;
     for (const c of g.creatures?.list || []) {
@@ -75,26 +101,29 @@ export class Battle {
   // ---------- the boss ----------
   boss(B, dt) {
     const n = this.n, c = B?.creature || (B && B.pos ? B : null); cls(n.boss, 'on', !!c && !this.hush && B.state !== 'sink'); if (!c) { this.bc = null; return; } cls(n.boss, 'memory', !!B.memory);
-    if (this.bc !== c) { this.bc = c; const cl = B.cls || c.cls || this.S.cls(c.id); n.boss.dataset.cls = n.face.dataset.cls = cl; html(n.faceIn, icon('c-' + cl)); text(n.name, B.name || this.S.bodyName(c)); text(n.title, B.title || c.data?.title || ''); this.marks(B); n.bar.classList.add('still'); css(n.bar, '--v', 100); requestAnimationFrame(() => n.bar.classList.remove('still')); }
+    if (this.bc !== c) { this.bc = c; const cl = B.cls || c.cls || this.S.cls(c.id); const my = this.mythic(c); n.boss.dataset.cls = cl; n.face.dataset.cls = my ? 'myth' : cl; html(n.faceIn, icon(my || 'c-' + cl)); cls(n.boss, 'mythic', !!my); text(n.name, B.name || this.S.bodyName(c)); text(n.title, B.title || c.data?.title || ''); this.marks(B); n.bar.classList.add('still'); css(n.bar, '--v', 100); requestAnimationFrame(() => n.bar.classList.remove('still')); }
     const hp = share(B.hp ?? c.hp, B.max ?? c.maxHp); css(n.bar, '--v', tenth(hp)); const f = c.fight, st = typeof B.stagger === 'number' ? B.stagger : f ? share(f.stag, f.stagMax) : 0, open = f?.stagT > 0 || B.state === 'staggered'; css(n.stag, '--v', tenth(st)); cls(n.stag, 'open', open);
-    const w = B.wheel, cl = B.cls || c.cls; if (cl && cl !== n.boss.dataset.cls && B.cls) { n.boss.dataset.cls = n.face.dataset.cls = cl; html(n.faceIn, icon('c-' + cl)); }
-    cls(n.boss, 'wheeled', !!w); if (w) { // the Creator wears two classes at a time; the parts that came home stay lit
-      if (!this.gems) { n.wheel.innerHTML = Object.keys(this.g.data.classes || {}).map((k) => `<i data-cls="${k}">${icon('c-' + k)}</i>`).join(''); this.gems = [...n.wheel.children]; }
-      const free = B.phase === 1, soon = !free && num(w.k) > 0.88; for (const e of this.gems) { const k = e.dataset.cls; cls(e, 'on', !free && w.now.includes(k)); cls(e, 'soon', soon && w.next.includes(k)); cls(e, 'home', !!w.lit?.includes(k)); }
+    const w = B.wheel, cl = B.cls || c.cls; if (cl && cl !== n.boss.dataset.cls && B.cls) { n.boss.dataset.cls = cl; if (!this.mythic(c)) { n.face.dataset.cls = cl; html(n.faceIn, icon('c-' + cl)); } }
+    cls(n.boss, 'wheeled', !!w); if (w) { // twelve lights round his sign: the class that is awake shines, the next one flickers, the ones that came home stay lit. The words beside his name say it without colour.
+      if (!this.gems) { n.ring.innerHTML = Object.keys(this.g.data.classes || {}).map((k, i) => `<i data-cls="${k}" style="--a:${i * 30}deg"></i>`).join(''); this.gems = [...n.ring.children]; }
+      const all = (w.lit?.length || 0) >= 12, now = B.phase === 1 && !all && w.now?.length !== 1 ? '' : (w.now || []).filter(Boolean).join(); if (this.wNow !== now) { this.wNow = now; html(n.wheel, now ? now.split(',').map((k) => `<span data-cls="${k}">${icon('c-' + k)}${esc(this.S.classOf(k).name)}</span>`).join('') : ''); if (now) restart(n.wheel, 'new'); }
+      const free = B.phase === 1 && w.now?.length !== 1, soon = !free && num(w.k) > 0.88; for (const e of this.gems) { const k = e.dataset.cls; cls(e, 'on', !free && !!w.now?.includes(k)); cls(e, 'soon', soon && !!w.next?.includes(k)); cls(e, 'home', !!w.lit?.includes(k)); }
     }
     const rage = B.state !== 'sink' && hp > 0 && !!(B.enraged || B.rage === true || /rage/.test(B.state || '') || c.enraged || (B.phases?.length > 1 && B.phase >= B.phases.length - 1 && hp < 0.25)); cls(n.boss, 'rage', rage); if (rage && !this.raged) { this.raged = true; this.ui.sound('boss_rage'); } if (!rage) this.raged = false;
     const sh = B.shell && !B.shell.broken ? B.shell : null; cls(n.boss, 'shell', !!sh); if (sh) { css(n.shell, '--v', tenth(share(sh.hp, sh.max))); const me = this.S.partner, can = !!me && (typeof B.opens === 'function' ? !!B.opens(me) : sh.needs === 'risenLegendary' ? !!me.risen : num(me.form) >= 4); cls(n.boss, 'can', can && !sh.wait); text(n.key, sh.wait ? String(sh.wait) : can ? 'Now! This one can crack the shell' : sh.needs === 'risenLegendary' && this.S.owned.some((r) => r.risen) ? 'Call your risen legendary to crack this shell' : sh.text || 'Only a risen legendary can crack this shell'); }
     const ph = B.phase | 0; if (this.ph !== ph) { this.ph = ph; [...n.marks.children].forEach((m, i) => m.classList.toggle('past', i < ph)); }
   }
+  /** The sign of a being without a class, or null. */
+  mythic(c) { const d = c?.data || this.S.creature(c?.id); return d?.mythic ? (has('m-' + d.id) ? 'm-' + d.id : 'c-myth') : null; }
   marks(B) { const P = Array.isArray(B.phases) ? B.phases : [], out = []; P.forEach((p, i) => { if (!i) return; let at = typeof p === 'object' ? p.at : p; if (typeof at !== 'number') at = 1 - i / P.length; if (at > 1) at /= 100; out.push(`<span style="left:${(at * 100).toFixed(1)}%" title="${esc(p.name || '')}"></span>`); }); this.n.marks.innerHTML = out.join(''); this.ph = -1; }
   /** The name card at the start of a boss fight. */
   intro(c) {
-    const B = this.g.combat?.boss || {}, d = c?.data || {}, cl = B.cls || c?.cls || d.cls || 'fire', n = this.n.card; if (!c) return; this.hush = true; for (const k of ['won', 'banner']) this.n[k].classList.remove('on'); this.ui.root.toggleAttribute('data-intro', true); this.ui.cancel(this.inT); n.innerHTML = `<div class="ci-line"></div><div class="ci-ros" data-cls="${cl}"></div><div class="ci" data-cls="${cl}">${medal(cl, icon('c-' + cl))}<div>${B.memory ? '<small>A memory</small>' : ''}<h1>${esc(B.name || this.S.bodyName(c))}</h1><p>${esc(B.title || d.title || '')}</p></div></div>`; n.dataset.cls = cl; restart(n, 'on'); this.inT = this.ui.after(3.1, () => { n.classList.remove('on'); this.hush = false; this.ui.root.toggleAttribute('data-intro', false); });
+    const B = this.g.combat?.boss || {}, d = c?.data || {}, cl = B.cls || c?.cls || d.cls || 'fire', n = this.n.card; if (!c) return; this.hush = true; for (const k of ['won', 'banner']) this.n[k].classList.remove('on'); this.ui.root.toggleAttribute('data-intro', true); this.ui.cancel(this.inT); n.innerHTML = `<div class="ci-line"></div><div class="ci-ros" data-cls="${cl}"></div><div class="ci" data-cls="${cl}">${medal(this.mythic(c) ? 'myth' : cl, icon(this.mythic(c) || 'c-' + cl))}<div>${B.memory ? '<small>A memory</small>' : ''}<h1>${esc(B.name || this.S.bodyName(c))}</h1><p>${esc(B.title || d.title || '')}</p></div></div>`; n.dataset.cls = cl; restart(n, 'on'); this.inT = this.ui.after(3.1, () => { n.classList.remove('on'); this.hush = false; this.ui.root.toggleAttribute('data-intro', false); });
   }
   phase(i, name) { const B = this.g.combat?.boss, n = this.n.banner; if (!name) name = B?.phases?.[i]?.name; if (i < 1 && !name) return; n.dataset.cls = B?.cls || this.n.boss.dataset.cls || 'none'; n.innerHTML = `<i></i><b>${esc(name || 'Phase ' + (i + 1))}</b><i></i>`; restart(n, 'on'); this.ui.cancel(this.banT); this.banT = this.ui.after(2.6, () => n.classList.remove('on')); }
   /** The ring you won, held up to the light. */
   victory({ id, uid, first, boss, name, title } = {}) {
-    const d = this.S.creature(id), r = this.S.ring(uid), cl = d?.cls || 'light', n = this.n.won; if (!d && !name) return; const lines = r ? [r.copies > 1 ? `Ring ${Math.min(3, r.copies)} of 3. ${r.copies === 2 ? 'Stage 4 is open.' : r.copies >= 3 ? 'Stage 5 is open.' : ''}` : 'A new ring for your bag.', `Level ${r.level}`] : [];
+    const d = this.S.creature(id), r = this.S.ring(uid), cl = d?.cls || 'light', n = this.n.won; if (!d && !name) return; const lines = r ? [r.copies > 1 ? `Ring ${Math.min(3, r.copies)} of 3. ${r.copies === 2 ? 'Stage 4 is open.' : r.copies >= 3 ? 'Stage 5 is open.' : ''}` : d?.mythic ? 'There is only one.' : 'A new ring for your bag.', `Level ${r.level}`] : [];
     n.innerHTML = `<div class="w-ros" data-cls="${cl}"></div><div class="w-body" data-cls="${cl}"><div class="w-ring">${this.ui.ringPic(id, r ? this.S.look(r) : 3)}</div><p class="w-over">${boss ? 'Victory' : first ? 'New ring' : 'Ring won'}</p><h1>${esc(name || this.S.stageName(d, r ? this.S.look(r) : 3))}</h1><p class="w-sub">${esc(title || d?.title || '')}</p>${lines.length ? `<p class="w-line">${lines.map((q) => `<span>${esc(q)}</span>`).join('')}</p>` : ''}</div>`; restart(n, 'on'); n.classList.toggle('small', !boss && !first); this.ui.sound(boss ? 'victory' : 'ring_won'); this.ui.cancel(this.wonT); this.wonT = this.ui.after(boss ? 6 : first ? 4.4 : 3, () => n.classList.remove('on'));
   }
   /** A legendary met again for pride: its time, and what it left for you. */

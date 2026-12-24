@@ -19,7 +19,7 @@ const detailNow = () => (G()?.quality?.name === 'low' ? 0.75 : 1);
 
 function shapes(id, cls, stage, detail, record, risen) {
   const key = `${id}|${stage}${risen ? 'r' : ''}|${detail}`; let e = cache.get(key); if (e) { cache.delete(key); cache.set(key, e); return e; }
-  const j = new Jewel({ stage, detail, seed: seedOf(id) }), fn = SPECIAL[id] || DESIGNS[record?.ringLike] || DESIGNS[id] || Object.entries(DESIGNS).find(([k]) => k.startsWith(cls))?.[1];
+  const j = new Jewel({ stage, detail, seed: seedOf(id) }), fn = DESIGNS[id] || SPECIAL[id] || DESIGNS[record?.ringLike] || (cls === 'myth' ? firstRing : Object.entries(DESIGNS).find(([k]) => k.startsWith(cls + '_'))?.[1]);
   if (fn) fn(j); else j.band({}); if (risen) secondCut(j, id, cls); e = j.finish(); e.key = key; e.users = 0; cache.set(key, e);
   if (cache.size > MAX) for (const [k, q] of cache) { if (q.users > 0 || k === key) continue; q.solid?.dispose(); q.veil?.dispose(); cache.delete(k); if (cache.size <= MAX) break; }
   return e;

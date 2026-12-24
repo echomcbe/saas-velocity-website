@@ -144,6 +144,7 @@ for row, (t, L_, n_, W) in enumerate(((.95, .34, 7, .042), (.83, .42, 8, .046), 
     for i in range(n_):
         a = (i + (.5 if row % 2 else .08)) / n_ * pi * .985; fr = smooth(1.9, 2.9, a)
         if row > 2 and fr > .15: continue   # the hollow stays open
+        if row == 0 and a > 2.5: continue   # here hangs the beard
         p, n, T = nring(t, a); L2 = L_ * rr.uniform(.86, 1.12) * (1 - .10 * fr * (row > 1)); dn = unit(V(.04 * np.sin(a), -1, lerp(-.55, .30, fr))); sd = np.cross(dn, n); wv = rr.uniform(.5, 1.1) * (-1) ** (i + row) * .030
         P = np.array([p - n * .03 + V(0, .03, 0), p + dn * L2 * .22, p + dn * L2 * .50 + sd * wv, p + dn * L2 * .78 - sd * wv * .7, p + dn * L2 + sd * wv * 1.2]); C, g = lay(P, .012 + .006 * (5 - row)); lock(C, g, W * rr.uniform(.85, 1.15), 'mane', 'neck1' if t > .60 else 'neck' if t > .30 else 'chest')
 # ------------------------------------------------------------------ cape: the fibres of the trunk loosen on the shoulder and blow back over the flank as fur
@@ -176,7 +177,7 @@ for x, z0, L_, W, dx in ((0, .070, .235, .0165, 0), (.022, .060, .200, .0150, .0
     for u in (0., .25, .55, .80, 1.): zz = z0 + L_ * u; pts.append(K.hit(h(x + dx * np.sin(u * 2.4) - .004 * u * (x > 0), .06, zz), V(0, 1, .22), .4)[0])
     P = np.array([pts[0] - V(0, .012, .02)] + pts); C, g = lay(P, .006, 11, .003); lock(C, g, W, 'mane', 'head', x > 0, .40, 11, 6, .5)
 for i in range(13):   # moss on temple, cheek and jaw: many small flat tufts, all lie to the back
-    y = lerp(.128, -.142, i / 12); z0 = np.interp(y, [-.142, -.10, -.05, .0, .05, .10, .128], [.235, .200, .125, .045, .018, .010, -.010]); z = z0 - .017 * (i % 2) + rr.uniform(-.004, .004)
+    y = lerp(.128, -.142, i / 12); z0 = np.interp(y, [-.142, -.10, -.05, .0, .05, .10, .128], [.235, .200, .125, .060, .108, .085, .020]); z = z0 - .017 * (i % 2) + rr.uniform(-.004, .004)
     while z > -.135:
         q = K.hit(h(.02, y + rr.uniform(-.005, .005), z), V(1, .04, .05), .4); low = smooth(-.03, -.12, y) * smooth(.12, -.08, z); z -= .031 + .010 * low
         if q is None or q[1][0] < .25 or np.linalg.norm((q[0] - h(.142, .030, .205)) / H * V(.6, 1, 1)) < .072: continue

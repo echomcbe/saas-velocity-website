@@ -1,4 +1,5 @@
 """Shared parts of the three rough bodies for Vastaryn (step B): velvet hide, grown rims, places seen through them, the small person for scale. Metres, y up, +z to the viewer."""
+import os
 from water_a_kit import *
 import plans
 VELV, DEEP, SOFT, PALE, WARM = [X(q) for q in ('#3b2b78', '#150e36', '#6552ab', '#ddd2f4', '#ffc477')]
@@ -20,7 +21,9 @@ def velvet(K, extra=None, tips=()):
         for p, r in tips: c = mix(c, PALE, smooth(r, r * .35, np.linalg.norm(A - V(*p), axis=1)))
         g = 0 * c
         if extra: c, g = extra(A, N, q, P, c, g)
-        return c, .0 * P[:, 0], g
+        rl = getattr(K, 'relief_', None); z = rl(q, N, P) if rl else .0 * P[:, 0]
+        if os.environ.get('GREY'): c = np.tile(X('#a9a6a2'), (len(P), 1)); g = 0 * c
+        return c, z, g
     K.paint(coat, mouthc='#140c30', rough=.80)
 def hide(t, q, P): n = noise3(P, .35, 3) - .5; c = mix(np.tile(VELV, (len(t), 1)), SOFT, .25 * smooth(.2, .9, q) + 0 * t); return c * (1 + .25 * n)[:, None], 1., 0 * c      # for parts that are not mirrored
 def rimp(t, q, P): c = mix(np.tile(VELV, (len(t), 1)), PALE, smooth(.02, .24, t) * smooth(.98, .76, t)); return c, 1., c * .10

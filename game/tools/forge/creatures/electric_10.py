@@ -7,19 +7,20 @@ K = Beast('electric_10'); GLOW = '#ffd24a'; F = Volt(K, ('#ffc21e', '#fff6c8'));
 H = .62; DC = V(0, 1.06, -.34); DR = .50
 lg = lambda a, r1, r2, r3, up, mid: [(.17 * np.sin(np.radians(a)) + .04, .46, .08 + .19 * np.cos(np.radians(a))), (r1 * np.sin(np.radians(a)), up, .08 + r1 * np.cos(np.radians(a))), (r2 * np.sin(np.radians(a)), mid, .08 + r2 * np.cos(np.radians(a))), (r3 * np.sin(np.radians(a)), .030, .08 + r3 * np.cos(np.radians(a)))]
 K.bug(head=((0, .640, .300), (.270, .235, .230), 0), thorax=((0, .540, .030), (.235, .190, .270), 0), abdomen=[((0, .620, -.270), (.135, .135, .160), 30)],
-      legs=[lg(44, .52, .70, .82, .56, .24), lg(76, .54, .70, .80, .66, .27), lg(112, .52, .68, .78, .64, .27), lg(150, .52, .70, .82, .60, .26)], legr=(.082, .070, .052, .032), H=H, neck=.17, k=.03)
+      legs=[lg(24, .40, .46, .52, .40, .17), lg(76, .54, .70, .80, .66, .27), lg(112, .52, .68, .78, .64, .27), lg(150, .52, .70, .82, .60, .26)], legr=(.082, .070, .052, .032), H=H, neck=.17, k=.03)
 b, B = K.b, K.b.bone; h = K.h; K.hc = V(0, .640, .300)
 b.ell('tail0', DC + V(0, 0, .0), V(DR, DR * .98, .105), .06); b.ell('tail0', DC + V(0, -.06, -.05), V(.30, .34, .17), .10); b.cap('tail0', V(0, .62, -.27), DC + V(0, -.28, -.03), .12, .11, .10)
-for x in (.075,): b.cap('jaw', V(x, .530, .465), V(x + .020, .405, .540), .052, .047, .04)
+for x in (.075,): b.cap('jaw', V(x + .025, .500, .480), V(x - .005, .455, .545), .050, .056, .03)
 b.ell('head', V(.10, .80, .34), V(.10, .09, .09), .09)
+for i, (a, r3) in enumerate(((24, .52), (76, .80), (112, .78), (150, .82))): b.ell(f'l{i}cR', V(r3 * np.sin(np.radians(a)), .045, .08 + r3 * np.cos(np.radians(a))), V(.052, .042, .058), .035)
 K.freeze()
-EG = unit(V(.24, .04, .97)); ER = .128
-EC, _ = kind_eye(K, F, V(.130, .665, .36), EG, ER, ('#0a2a70', '#2496d0', '#b8fff4'), lid=('#0b1038', '#1c2670', '#3c4cac'), hi=56, lo=52, tilt=8, sink=.66, pupil=.60, look=(.14, .04, .99), iris_=1.0, glow=.35)
+EG = unit(V(.24, .04, .97)); ER = .136
+EC, _ = kind_eye(K, F, V(.136, .668, .36), EG, ER, ('#0a2a70', '#2496d0', '#b8fff4'), lid=('#0b1038', '#1c2670', '#3c4cac'), hi=50, lo=50, tilt=6, sink=.66, pupil=.60, look=(.14, .04, .99), iris_=1.0, glow=.35)
 e2 = unit(V(.82, .22, .52)); c2 = seat(K, V(.16, .72, .30), e2, .050, .9); ball_eye(F, 'eye2_', c2, e2, .050, ('#0a2a70', '#2496d0', '#b8fff4'), rim='#060a20', white='#0c1238', pupil=(.7, .7), size=1.1, glow=.35)
 # ---- the woven sun, painted on the shield and carried on into its hairs
 def sun(P):
     d = P[:, :2] - DC[:2]; r = np.linalg.norm(d, axis=1) / DR; th = np.arctan2(d[:, 1], d[:, 0]); w = noise3(P, 6., 3) - .5
-    turns = r * 8.5 + th / (2 * np.pi) + .10 * np.sin(th * 16) + .5 * w; thread = smooth(.10, .02, np.abs(turns % 1 - .5)) * smooth(.22, .34, r) * smooth(.94, .80, r) * .55
+    turns = r * 8.5 + th / (2 * np.pi) + .10 * np.sin(th * 16) + .5 * w; thread = smooth(.16, .03, np.abs(turns % 1 - .5)) * smooth(.22, .34, r) * smooth(.94, .80, r) * .38
     k = th * 16 / (2 * np.pi) + .30 * np.sin(r * 9.) + .35 * w; idx = np.floor(k + .5) % 2; reach = np.where(idx == 0, .97, .66); ray = smooth(1., .5, np.abs(k - np.floor(k + .5)) / np.maximum(.01, .44 * (1 - smooth(.10, 1., r / reach)) + .03)) * smooth(reach, reach - .14, r) * smooth(.12, .20, r)
     heart = smooth(.26, .12, r); rim = smooth(.040, .010, np.abs(r - .94 - .018 * np.sin(th * 16))); line = np.clip(np.maximum.reduce([thread, ray, rim * .8]), 0, 1)
     on = (P[:, 2] < DC[2] + .24) * smooth(1.06, .96, r); return line * on, heart * on, np.exp(-((r - .12) / .30) ** 2) * on
@@ -30,7 +31,7 @@ ond = lambda P: (np.linalg.norm(P[:, :2] - DC[:2], axis=1) < DR * 1.1) & (P[:, 2
 F.fn('rim_', living(lambda P: mix(velvet(P), hexc('#3a2f8c'), .4), .05, .10, lambda P, t, a: hexc('#ffc22a')[None] * (smooth(.45, 1., t) * .85)[:, None]))
 def legc(P): A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; far = smooth(.34, .50, np.hypot(A[:, 0], A[:, 2] - .08)) * smooth(.80, .62, A[:, 1]); c = velvet(P); c = mix(c, hexc('#2fa8d0'), far * smooth(.55, .85, np.cos(A[:, 1] * 38) * .5 + .5) * smooth(.40, .20, A[:, 1]) * .8); c = mix(c, ramp(['#e8a21c', '#ffe27a'], np.clip(.5 + noise3(P, 30., 2) - .5, 0, 1)), smooth(.13, .05, A[:, 1])); face_ = smooth(1.15, .75, np.linalg.norm((A - V(.0, .545, .50)) / V(.20, .08, .12), axis=1)); c = mix(c, hexc('#c8ecff'), face_); palp = smooth(1.2, .8, np.linalg.norm((A - V(.085, .45, .53)) / V(.075, .12, .09), axis=1)); return mix(c, hexc('#dff4ff'), palp)
 F.fn('coat_', living(legc, .09, .12))
-P, N = scatter_skin(K, 60000, (0, .02, -.45), (.95, .95, .62), .0345, lambda P, N: (np.linalg.norm(P - EC, axis=1) > ER * 1.14) & (np.linalg.norm(P - c2, axis=1) > .066) & ~ond(P), 4)
+P, N = scatter_skin(K, 60000, (0, .02, -.45), (.95, .95, .62), .037, lambda P, N: (np.linalg.norm(P - EC, axis=1) > ER * 1.14) & (np.linalg.norm(P - c2, axis=1) > .066) & ~ond(P), 4)
 def flow(p):
     if np.hypot(p[0], p[2] - .08) > .34: return unit(V(p[0], -.55, p[2] - .08))
     return unit((p - V(0, .60, .56)) + V(0, -.20, -.2))
@@ -49,8 +50,8 @@ for i, t in enumerate(a):
     for dz in (.045, -.045):
         p = DC + d * DR * .955 + V(0, 0, dz); e = unit(d + V(0, 0, dz * 3) + g.normal(0, .12, 3)); q = unit(np.cross(e, V(0, 0, 1))) * .019; v = np.array([p - q, p + q, p + e * l * .55 + q * .6, p + e * l * .55 - q * .6, p + e * l]); f = np.array([[0, 1, 2], [0, 2, 3], [3, 2, 4]]); two(v, f, 'rim_', np.r_[0, 0, .55, .55, 1.], 'tail0', False)
 K.coat('#2a3592', '#1d2672', '#171d5c', 'fur', .022, .5, marks=[lambda A, N, q, P: (np.ones(len(P)), legc(P), 0.), lambda A, N, q, P: (ond(P) * 1., shield(P)[0], shield(P)[1] * .95)], tone=.14, gap=.3, mouthc='#0a0c24')
-K.pose = {'chest': [-.06, .05, 0], 'head': [-.04, .16, .06], 'tail0': [.06, 0, 0], 'l0aR': [-.16, .04, .06], 'l0aL': [-.05, 0, 0]}
+K.pose = {'chest': [-.06, .05, 0], 'head': [-.04, .16, .06], 'tail0': [.06, 0, 0], 'l0aR': [-.04, 0, 0], 'l0aL': [-.02, 0, 0]}
 wonder(K, trace='sparks', power=(0, 1.06, -.22), reach=.4)
 from solid import solid; solid(K)
 print('tris parts', sum(len(q_[0][1]) * (2 if q_[3] else 1) for q_ in K.parts))
-F.save(res=.0070, tris=8000)
+F.save(res=.0070, tris=7500)

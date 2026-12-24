@@ -67,7 +67,7 @@ def fan(seg, F9, off, pal):
         cols.append((p_, d, L_, 0.))
         q = rib[min(i + 1, len(rib) - 1)]; cols.append(((p_ + q[0]) / 2 + (ax * .030 if i == len(rib) - 1 else 0), unit(d + q[1] + (ax * .20 if i == len(rib) - 1 else 0)), (L_ + q[2]) / 2 * (.80 if i < len(rib) - 1 else .70), 1.))
     ax = rib[0][3]; n = unit(np.cross(rib[len(rib) // 2][1], ax)); n = n if n @ face > 0 else -n
-    rows = np.array([.13, .40, .70, 1.]); G = np.array([[p_ + d * L_ * s_ + n * (off + .06 * L_ * s_ ** 2 + (.007 if x == 0 else 0) * (1 - s_)) for s_ in rows] for p_, d, L_, x in cols]); m, k = G.shape[:2]; I = np.arange(m * k).reshape(m, k); o = I[:-1, :-1].ravel(); f = np.vstack([np.c_[o, o + k, o + 1], np.c_[o + 1, o + k, o + k + 1]])
+    rows = np.array([.07, .37, .68, 1.]); G = np.array([[p_ + d * L_ * s_ + n * (off + .06 * L_ * s_ ** 2 + (.007 if x == 0 else 0) * (1 - s_)) for s_ in rows] for p_, d, L_, x in cols]); m, k = G.shape[:2]; I = np.arange(m * k).reshape(m, k); o = I[:-1, :-1].ravel(); f = np.vstack([np.c_[o, o + k, o + 1], np.c_[o + 1, o + k, o + k + 1]])
     v = np.vstack([G.reshape(-1, 3), (G - n * .005).reshape(-1, 3)]); g_ = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]).sum(0); f = f if g_ @ n > 0 else f[:, ::-1]
     x = np.array([c_[3] for c_ in cols]); sv = np.tile(rows * .99, m); K.parts.append(((v, np.vstack([f, f[:, ::-1] + m * k]), np.c_[np.r_[sv, sv] + 2 * K.T(pal), np.r_[np.repeat(x * .96, k), np.repeat(x * .60, k)]]), 8, bn, True))
 fan(2, [(t * .92, lerp(.80, .98, t), lerp(.60, .14, t), .50 + .27 * np.sin(np.pi * (.15 + .62 * t))) for t in np.linspace(0, 1, 9)], .004, 'page')

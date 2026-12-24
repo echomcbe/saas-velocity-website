@@ -36,6 +36,8 @@ const HOME = { farm: 'goldgrass', mill: 'goldgrass', nell: 'goldgrass', beecotta
 export function frieze(B, K, R, E) {
   const L = SIGN[home(R.place)], C = [pl(K.D.cloth[0]), pl(K.D.cloth[1]), pl(K.D.ware[1])], y = R.H - .3; if (y < 2.25) return; for (const e of E) { const h = e.hole; if (h && h.y1 + h.ar > y - .16) continue; const n = max(1, round(e.L / .62)); if (e.L < .5) continue; B.at(e.x, 0, e.z, e.yaw, () => { flat(B, C[1], BAR(e.L / 2, .008).map((p) => [p[0], p[1] + y - .16])); for (let i = 0; i < n; i++) { const x = lerp(-e.L / 2, e.L / 2, (i + .5) / n); let z = .004; L[(i + e.i) % L.length]((P, c, px, py, k, r = 0) => { flat(B, C[c], at(P, x + px, y + py, k, r), (z += .0015)); }); } }); }
 }
+/** One sign of a village, about .24 high at k 1, on a wall or a door (draw it in a frame that lies on the surface). mono: all in the pale colour, for cloth. */
+export function sign(B, K, place, i, x, y, k = 1, mono) { const L = SIGN[home(place)], C = mono ? [K.c3, K.c3, K.c1] : [pl(K.D.cloth[0]), pl(K.D.cloth[1]), pl(K.D.ware[1])]; let z = .002; L[i % L.length]((P, c, px, py, s, r = 0) => { flat(B, C[c], at(P, x + px * k, y + py * k, s * k, r), (z += .0015)); }); }
 // ---------- carpets, drawn round (0,0), w along x and d along z
 const ring = (B, s, r, y, n = 26, o = {}) => B.lathe(s, 0, y, 0, [[r, 0], [r - .015, .008], [0, .009]], n, o), sheet = (B, s, w, d, y) => B.box(s, 0, y, 0, w, .008, d);
 const fringe = (B, K, w, d) => { for (const q of [-1, 1]) for (let i = 0; i < 12; i++) flat(B, K.c3, [[q * w / 2, lerp(-d / 2, d / 2, (i + .2) / 12)], [q * (w / 2 + .1), lerp(-d / 2, d / 2, (i + .5) / 12)], [q * w / 2, lerp(-d / 2, d / 2, (i + .8) / 12)]], .004, true); };

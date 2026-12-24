@@ -107,8 +107,9 @@ EO, ED = V(.122, .004, .200), unit(V(.64, .02, .77)); EU = unit(np.cross(V(0, 1,
 b.ell('head', h(*(EO - ED * .044)), V(.126, .080, .054) * H, .020 * H, np.stack([EU, EV, ED], 1))                                              # the eyeball under its skin, wide and set deep
 BROW = [(.030, .052, .350), (.070, .056, .288), (.130, .068, .218), (.180, .084, .122), (.160, .088, .036), (.088, .078, -.080)]; BR_ = [.009, .0150, .0165, .0120, .0075, .004]
 CHEEK = [(.050, -.046, .360), (.098, -.059, .270), (.146, -.068, .180), (.178, -.052, .050), (.186, -.020, -.090)]; CK_ = [.004, .017, .023, .016, .003]
-for P_c, R_c, n_, bl_ in ((BROW, BR_, (-.25, 1, .35), (.030, .036, .036, .040, .040)), (CHEEK, CK_, (.8, .4, .1), (.040, .030, .022, .018))):   # the brow: it starts low on the keel, roofs the eye and runs out behind like a wing. The cheekbone, one clean stroke
-    for i in range(len(P_c) - 1): sl(P_c[i], P_c[i + 1], R_c[i], R_c[i + 1], n_, .52, bl_[i])
+for P_c, R_c, n_, bl_ in ((BROW, BR_, (-.25, 1, .35), (.030, .022, .022, .030, .036, .036)), (CHEEK, CK_, (.8, .4, .1), (.040, .034, .028, .024, .022))):   # the brow: it starts low on the keel, roofs the eye and runs out behind like a wing. The cheekbone, one clean stroke. Both are one drawn line without knuckles
+    q9 = np.linspace(0, len(P_c) - 1, 17); C9 = catmull([V(*q) for q in P_c], 17); R9 = PchipInterpolator(range(len(R_c)), R_c)(q9); B9 = np.interp(q9, range(len(bl_)), bl_)
+    for i in range(16): sl(C9[i], C9[i + 1], R9[i], R9[i + 1], n_, .52, float(B9[i]))
 b.cut('head', h(.128, -.120, .200), V(.030, .030, .100) * H, .034 * H, rot(-8, 14, 0))                                                         # the hollow under it
 c('jaw', (.064, -.124, .000), (.016, -.122, .420), .050, .022, .035); c('jaw', (0, -.120, .02), (0, -.122, .440), .060, .023, .045); e('jaw', (0, -.126, .456), (.022, .024, .038), .022)   # a real jaw, no lip on it, only bone under scale
 sl((.100, -.112, .010), (.062, -.152, .150), .032, .020, (.8, -.4, 0), .6, .03, 'jaw'); sl((0, -.142, .350), (0, -.172, .452), .015, .005, (1, 0, 0), .8, .02, 'jaw')     # its corner, and a small keel under the chin

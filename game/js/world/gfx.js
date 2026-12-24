@@ -10,7 +10,9 @@ export const G = {
   uHeight: { value: null }, uHeightN: { value: 2048 }, uField: { value: null }, uNrm: { value: null }, uCtrl1: { value: null }, uCtrl2: { value: null }, uId: { value: null }, uNoise: { value: null },
   uPalA: { value: null }, uPalB: { value: null }, uPalR: { value: null }, uTex: { value: null },
   uShade: { value: null }, uSkyMap: { value: null }, uIsles: { value: [] },
-  uFog: { value: new THREE.Vector4(1, 1, 0, 0) }, uFogTint: { value: new THREE.Color(1, 1, 1) }, uWet: { value: 0 }, uSnowfall: { value: 0 }, uCave: { value: 0 }, uSub: { value: 0 }, uVeil: { value: new THREE.Vector4(1, 1, 1, 0) }, uFlash: { value: 0 }, uMist: { value: new THREE.Vector4(18, 0, 9, 0) }, uVale: { value: null }, uCloud: { value: new THREE.Vector4(0.4, 560, 0.3, 720) }, uCloudT: { value: new THREE.Color(1, 1, 1) },
+  uFog: { value: new THREE.Vector4(1, 1, 0, 0) }, uFogTint: { value: new THREE.Color(1, 1, 1) }, uWet: { value: 0 }, uSnowfall: { value: 0 }, uCave: { value: 0 }, uSub: { value: 0 }, uVeil: { value: new THREE.Vector4(1, 1, 1, 0) }, uFlash: { value: 0 }, uMist: { value: new THREE.Vector4(18, 0, 9, 0) },
+  // weather of the calendar: what lies on the land (colour, how much) and its kind, waves of wind in the grass, banks of fog (how much, height, size, drift) and their colour, curtains far off (how much, streaks, turn, height), rainbow (middle, how much), ring round the sun, shimmering air
+  uFilm: { value: new THREE.Vector4(1, 1, 1, 0) }, uFilmK: { value: 0 }, uGust: { value: 0 }, uBank: { value: new THREE.Vector4(0, 9, 90, 0) }, uBankC: { value: new THREE.Color(1, 1, 1) }, uWall: { value: new THREE.Vector4(0, 1, 0, 600) }, uBow: { value: new THREE.Vector4(0, 1, 0, 0) }, uHalo: { value: 0 }, uHeat: { value: 0 }, uVale: { value: null }, uCloud: { value: new THREE.Vector4(0.4, 560, 0.3, 720) }, uCloudT: { value: new THREE.Color(1, 1, 1) },
 };
 // Values the shared light chunk needs, packed in a plain array so that every material of the whole game sees the same live copy.
 //  0 sun direction, on | 1 cover, night, time, world size | 2 cave, lamps on, -, - | 3..5 near box, 6..8 middle box, 9..11 far box (three rows of a matrix each)
@@ -24,7 +26,7 @@ export const GLSL_COMMON = /* glsl */`
 #define RW_COMMON
 uniform float uTime, uWorld, uNight, uCover, uDark, uHeightN, uWet, uSnowfall, uCave, uFlash;
 uniform vec3 uCam, uSunDir, uSunCol, uTrueSun, uZen, uMid, uHor, uBack, uGlowCol, uAmb, uWind, uFogTint;
-uniform vec4 uPlayer, uFog, uMist; uniform sampler2D uVale;
+uniform vec4 uPlayer, uFog, uMist, uFilm; uniform float uFilmK, uGust; uniform sampler2D uVale;
 uniform highp sampler2D uHeight; uniform highp sampler2D uField; uniform sampler2D uNrm, uCtrl1, uCtrl2, uNoise, uSkyMap; uniform highp sampler2D uShade;
 vec2 wuv(vec2 xz){ return xz/uWorld+.5; }
 // Exact height, the same smooth surface as heightAt() on the CPU

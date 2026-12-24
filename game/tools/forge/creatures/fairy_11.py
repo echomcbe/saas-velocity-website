@@ -62,7 +62,7 @@ def coat(A, N, q, P):
     fc = mix(hc, cream, mask)
     near = eyed(np.c_[np.abs(P[:, 0]), P[:, 1:]]); ring = np.exp(-((near - 1.22) / .24) ** 2); fc = mix(fc, hexc('#7e5a3c'), ring * .60 * smooth(.050, -.020, yy)); fc = mix(fc, hexc('#c8a47a'), np.exp(-((ax / .085) ** 2 + ((yy - .040) / .055) ** 2)) * smooth(.06, .11, z) * .75)
     ns = smooth(1.15, .90, np.linalg.norm((np.c_[ax, yy, z] - V(0, -.034, .318)) / V(.035, .030, .030), axis=1)); fc = mix(fc, hexc('#3a1c22'), ns)
-    mt = MT.query(np.c_[np.abs(P[:, 0]), P[:, 1:]])[0]; fc = mix(fc, hexc('#4a2420'), np.exp(-(mt / .0056) ** 2)); fc = mix(fc, hexc('#8a4a3c'), np.exp(-(x / .0034) ** 2) * smooth(-.080, -.070, yy) * smooth(-.042, -.052, yy) * (z > .25) * .85)
+    mt = MT.query(np.c_[np.abs(P[:, 0]), P[:, 1] + .007 * smooth(.010, .032, P[:, 0]), P[:, 2]])[0]; fc = mix(fc, hexc('#4a2420'), np.exp(-(mt / .0056) ** 2)); fc = mix(fc, hexc('#8a4a3c'), np.exp(-(x / .0034) ** 2) * smooth(-.080, -.070, yy) * smooth(-.042, -.052, yy) * (z > .25) * .85)
     fc = fc * (1 + .07 * f1)[:, None]
     c = mix(c, fc, hd)
     ear = smooth(.110, .082, np.linalg.norm(A - EC, axis=1)) * (yy > .11); c = mix(c, ramp(['#7a4628', '#a86a3a', '#d8a070'], (yy - .12) / .12), ear); inn = ear * smooth(.052, .034, np.linalg.norm((A - EC) @ ER * V(1, .9, 0), axis=1)) * (N[:, 2] > 0); c = mix(c, hexc('#e89a8a'), inn * .85)
@@ -259,29 +259,30 @@ def garden():
         up = smooth(.56, .68, p[1] + rg.uniform(-.04, .04)); low = False
         one(p, n + rg.normal(0, .05, 3), rg.uniform(.085, .105) * (1 + .40 * up), .0112, 'spine' if p[1] > .36 else 'hips', 'spG' if up > .5 else 'spN' if low else 'spA', .62)
     rows(DC, .030, .034, onback_)
+    G.tex('spF', 32, 128, spine_tex('#8a6c4c', '#e2c692', '#6a4c34'), True)
     for sg, sd in ((1, 'R'), (-1, 'L')):      # down the outside of the upper arms
         ax = unit(FR[1] - FR[0]); e1 = unit(np.cross(ax, V(0, 0, 1))); e2 = np.cross(ax, e1)
         for i, t in enumerate(np.linspace(-.05, .85, 6)):
             for j in range(12):
                 a = (j + .5 * (i % 2)) / 12 * TAU; o = e1 * np.cos(a) + e2 * np.sin(a)
                 if o[0] < .25 and o[2] > -.4: continue
-                c0 = lerp(FR[0], FR[1], t); pp, n = K.hit(c0, o, .16); pp = c0 + o * min(np.linalg.norm(pp - c0), .082); one(pp * V(sg, 1, 1), o * V(sg, 1, 1), rg.uniform(.060, .075), .0088, 'fa' + sd, 'spA', .45)
+                c0 = lerp(FR[0], FR[1], t); pp, n = K.hit(c0, o, .16); pp = c0 + o * min(np.linalg.norm(pp - c0), .072); one(pp * V(sg, 1, 1), o * V(sg, 1, 1), rg.uniform(.060, .075), .0088, 'fa' + sd, 'spF', .45)
     print('spines', COUNT[0])
-    for nm, cs in (('qA', ('#3a281a', '#e2c692', '#3c2a1c')), ('qG', ('#44361e', '#c8cc80', '#3e5a26'))): G.tex(nm, 32, 128, spine_tex(*cs), True, 'quill')
+    for nm, cs in (('qA', ('#8a6a48', '#c4a47c', '#d8bc92')), ('qG', ('#847048', '#bcb07a', '#cccc90'))): G.tex(nm, 32, 128, spine_tex(*cs), True, 'quill')
     Q = [0]
     def quill(p, n, L, bone, pic, lift):
         n = unit(V(*n)); f = V(0, -.22, -1.); d = unit(f - n * (f @ n) + n * lift + V(0, -.12, 0)); e1 = unit(np.cross(d, V(.3, 1., .1))); e2 = np.cross(d, e1); a = np.arange(5) / 4. * TAU; ring = e1 * np.cos(a)[:, None] + e2 * np.sin(a)[:, None] * .7
-        p = V(*p) - n * .010; G.sheet(pic, np.array([p + ring * .021, p + d * L + n * L * .02 + ring * .002]), bone, ring[None] * np.ones((2, 1, 1))); Q[0] += 1
+        p = V(*p) - n * .010; G.sheet(pic, np.array([p + ring * .024, p + d * L + n * L * .02 + ring * .002]), bone, ring[None] * np.ones((2, 1, 1))); Q[0] += 1
     def qhead(d):
         p, n = K.hit(HC, d, .5); q = p - HC
         if q_spine(p[None])[0] > -.02 or (q[1] < .03 and q[2] > -.085) or p[1] < .655 or np.linalg.norm(p - EC * V(np.sign(p[0]), 1, 1)) < .085: return
-        quill(p, n, .062, 'head', 'qA', .42 + .2 * smooth(-.08, .03, q[2]))
-    rows(HC, .094, .102, qhead)
+        quill(p, n, .055, 'head', 'qA', .42 + .2 * smooth(-.08, .03, q[2]))
+    rows(HC, .130, .140, qhead)
     def qback(d):
         p, n = K.hit(DC, d, .9); x = abs(p[0])
         if p[1] < .13 or p[2] > -.065 + .125 * smooth(.12, .235, x) * smooth(.62, .50, p[1]) or np.linalg.norm(p - HC) < .25 or field(AR, p[None] * V(np.sign(p[0]) if p[0] else 1, 1, 1))[0] < .025: return
-        up = smooth(.56, .68, p[1]); quill(p, n, .080 * (1 + .35 * up), 'spine' if p[1] > .36 else 'hips', 'qG' if up > .5 else 'qA', .46)
-    rows(DC, .102, .110, qback)
+        up = smooth(.56, .68, p[1]); quill(p, n, .068 * (1 + .35 * up), 'spine' if p[1] > .36 else 'hips', 'qG' if up > .5 else 'qA', .46)
+    rows(DC, .140, .152, qback)
     print('quills', Q[0])
     def cord(C, r, pic, bone, seg=8):
         T = unit3(np.gradient(C, axis=0)); e1 = unit3(np.cross(T, V(.2, .1, 1.))); e2 = np.cross(T, e1); a = np.arange(seg + 1) / seg * TAU; o = e1[:, None] * np.cos(a)[None, :, None] + e2[:, None] * np.sin(a)[None, :, None]; G.sheet(pic, C[:, None] + o * r[:, None, None], bone, o)

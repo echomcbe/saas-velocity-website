@@ -90,7 +90,7 @@ for i in range(34):
     S.ribbon('w' if i % 3 else 'u', line([p, p + o * l * .16 * (.3 + f_) + d * l * .34, p + o * l * .30 * (.3 + f_) + d * l * .72, p + o * l * .26 * (.3 + f_) + d * l], 9), np.cross(d, o), [.012, .050, .058, .034, .003], NB[0], n=4, cup=.3, wave=.05, ph=i)
 # the moon: old, pitted, silver, and one spot of ember rose where the breath lands
 OB = 's22'; GM = G[OB]; MR = L[J_[22]] + GM.T @ (MC - PS[OB]); B('orb0', OB, MR)      # it hangs on the body where he rises from the ground: so it lies in the coil and comes along beside him when he crawls (on the root it stayed at the tail)
- MW = toW(h(0, -.10, .50)); BD = unit(MW - MC)
+MW = toW(h(0, -.10, .50)); BD = unit(MW - MC)
 def moonp(t, x):
     a = x * PI; N = np.stack([np.sin(PI * t) * np.sin(a + PI), np.cos(PI * t), np.sin(PI * t) * np.cos(a + PI)], -1) @ GM.T; n_ = noise3((N * 3.2).reshape(-1, 3), 1., 4).reshape(t.shape) - .5; g = np.random.default_rng(4); c = R3(['#7a86b4', '#b9c4e0', '#eef3fd', '#ffffff'], .55 + 1.3 * n_)
     for _ in range(46): u = unit(g.normal(size=3)); r = .06 + .20 * g.random() ** 3; d = np.arccos(np.clip(N @ u, -1, 1)) / r; c = mix(c, c * .70, smooth(1., .75, d) * .8); c = mix(c, V(1, 1, 1), .6 * bump(d - 1.02, .10))

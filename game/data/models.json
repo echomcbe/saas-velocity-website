@@ -7820,7 +7820,7 @@
  "fire_12": {
   "file": "assets/creatures/fire_12.glb",
   "far": "assets/creatures/fire_12_far.glb",
-  "tris": 25998,
+  "tris": 25966,
   "head": [
    0,
    1.02,
@@ -8021,7 +8021,7 @@
  "fire_11": {
   "file": "assets/creatures/fire_11.glb",
   "far": "assets/creatures/fire_11_far.glb",
-  "tris": 25998,
+  "tris": 25938,
   "head": [
    0,
    0.355,

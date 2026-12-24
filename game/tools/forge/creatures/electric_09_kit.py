@@ -33,11 +33,11 @@ def wing(K, F, A, E, W, T, nrm, bk, ot, Lp, Ls, w, pals, np_=9, ns=8, arm=.05, t
         if tips:
             nn = unit(n - d * (n @ d)); s_ = np.linspace(start, long_, 13); C = p + d * (s_ * L)[:, None] + nn * (.03 * L * s_ ** 2)[:, None] + q * (sd * L * s_ ** 2)[:, None] + n * .001; X = np.linspace(-1, 1, 5); F.pane(tips if isinstance(tips, str) else tips[i % len(tips)], C[:, None] + q * (X[None] * w * (1 - .22 * t) * 1.02)[..., None], None, {k_: np.full(65, q_) for k_, q_ in soft(p).items() if q_ > 0} if soft else 'wcR', True)
     at = lambda t: (lerp(A, E, t * 2), 'waR') if t < .5 else (lerp(E, W, t * 2 - 1), 'wbR') if t < 1 else (lerp(W, T, min(1., (t - 1) / .45)), 'wcR')
-    for i in range(ns): t = (i + .2) / ns; p, bn = at(t); K.leaf(p + n * .003, unit(bk + ot * .12 * t + V(away * max(0, 1 - 2 * t), 0, 0)), n, Ls * (1.02 - .12 * t), (w2 or w) * 1.15, pals[1], bn, 'feather', .03, 0, .10, thick=.004, m=10, grow=False)
+    for i in range(ns): t = (i + .2) / ns; p, bn = at(t); K.leaf(p + n * .003, unit(bk + ot * .12 * t + V(away * max(0, 1 - 2 * t), 0, 0)), n, Ls * (1.02 - .12 * t) * (lerp(.48, 1, smooth(.0, .34, t)) if away else 1), (w2 or w) * 1.15, pals[1], bn, 'feather', .03, 0, .10, thick=.004, m=10, grow=False)
     m = ns + np_ - 1; w = w2 or w
     for r in range(cov):
         for i in range(m):
-            t = (i + .5 * (r % 2)) / (m - .5) * 1.42; p, bn = at(t); d = unit(bk + ot * (.12 * t if t < 1 else .12 + 1.5 * (t - 1) / .42) + V(away * max(0, 1 - 2 * t), 0, 0)); l = Ls * (.66 - .17 * r) * (1 - .22 * t)
+            t = (i + .5 * (r % 2)) / (m - .5) * 1.42; p, bn = at(t); d = unit(bk + ot * (.12 * t if t < 1 else .12 + 1.5 * (t - 1) / .42) + V(away * max(0, 1 - 2 * t), 0, 0)); l = Ls * (.66 - .17 * r) * (1 - .22 * t) * (lerp(.62, 1, smooth(.0, .34, t)) if away else 1)
             for sg in (1, -1)[:1 if r > 2 else 2]: K.leaf(p - bk * arm * (.25 + .35 * r) + n * sg * (.012 + .011 * r), d, n * sg, l, w * (1.05 - .13 * r), pals[2], bn, 'feather', .012, .04 * (-1) ** i, .10, thick=.0022, m=6, grow=False)
 def feather(cs, edge=None, shaft=None, glow=0., g0=.6, barb=.07):   # colour along a feather, a paler hem, a fine shaft
     def f(p, t, x, P, N):
@@ -111,12 +111,12 @@ def arm_soft(K, C, trunk):
             k = smooth(1.35, 1.06, trunk(v * V(sg, 1, 1))) * ~m; q = w[:, bi['wa' + sd]] * k; w[:, bi['wa' + sd]] -= q; w[:, bi['chest']] += q
         print('fan of the wing', len(PV))
     HOOKS.append(hook); return lambda p: dict(zip(NB, mix4(place(V(*p)))))
-def lay(K, F, P, N, flow, size, pal, bone, seed=1, lift=.035, wide=.44, mirror=True, lean=False, eye=None, sit=.035, camber=.10):
+def lay(K, F, P, N, flow, size, pal, bone, seed=1, lift=.035, wide=.44, mirror=True, lean=False, eye=None, sit=.035, camber=.10, flat=None):
     if not n_(P): return 0
     if eye is not None:      # no feather may lie over the eye
         D = np.array([flow(p) for p in P]); D = unit3(D - N * (D * N).sum(1)[:, None]); L = np.array([size(p) for p in P]); ok = np.min([np.linalg.norm(P + D * (L * q)[:, None] - eye[0], axis=1) for q in (0, .35, .7, 1.05)], 0) > eye[1] * 1.42; P, N = P[ok], N[ok]
     g = np.random.default_rng(seed); n = len(P); D = np.array([flow(p) for p in P]); D = unit3(D - N * (D * N).sum(1)[:, None] + g.normal(0, .10, (n, 3))); D = unit3(D - N * (D * N).sum(1)[:, None]); Q = np.cross(D, N); L = np.array([size(p) for p in P]) * g.uniform(.85, 1.15, n); t, W = (np.array([0, .60, 1.]), np.array([.85, 1., .22])) if lean else (np.array([0, .42, .80, 1.]), np.array([.74, 1., .84, .16])); m_ = len(t); E_ = 1 + g.uniform(-.07, .07, (n, m_, 3)); S_ = g.uniform(-.10, .10, n); x = np.array([-1., 0, 1]); sh = g.integers(0, 8, n)
-    v = P[:, None, None] + D[:, None, None] * (t[None, :, None] * L[:, None, None])[..., None] + Q[:, None, None] * (W[None, :, None] * x[None, None] * E_ * (L * wide)[:, None, None] + (S_ * L)[:, None, None] * t[None, :, None] ** 2)[..., None] + N[:, None, None] * ((lift * t[None, :, None] + sit - camber * np.abs(x)[None, None] * W[None, :, None]) * L[:, None, None])[..., None]
+    v = P[:, None, None] + D[:, None, None] * (t[None, :, None] * L[:, None, None])[..., None] + Q[:, None, None] * (W[None, :, None] * x[None, None] * E_ * (L * wide)[:, None, None] + (S_ * L)[:, None, None] * t[None, :, None] ** 2)[..., None] + N[:, None, None] * ((lift * t[None, :, None] + sit - camber * np.abs(x)[None, None] * W[None, :, None]) * (L * (1 - .8 * np.array([flat(p) for p in P]) if flat else L))[:, None, None])[..., None]
     f = gridf(m_, 3); e = v[0].reshape(-1, 3)[f[1]]; f = f if np.cross(e[1] - e[0], e[2] - e[0]) @ N[0] > 0 else f[:, ::-1]; bn = np.array([bone(p) for p in P])
     COAT.append(v.reshape(-1, 3)); COAT.append(v.reshape(-1, 3) * V(-1, 1, 1)); SKIN_K[:] or (SKIN_K.append(K), soften())
     for b_ in np.unique(bn): i = np.nonzero(bn == b_)[0]; m = len(i); F.mesh(v[i].reshape(-1, 3), (f[None] + np.arange(m)[:, None, None] * 3 * m_).reshape(-1, 3), pal, np.tile(np.repeat(t, 3), m), (sh[i][:, None, None] + .999 * np.abs(x)[None, None] * np.ones((1, m_, 1))).reshape(-1), str(b_), mirror)
@@ -143,9 +143,9 @@ def storm_eye(F, look, size=1.02, pupil=.5, seed=3, col='#5f9cff'):   # call bef
 def drops(K, F, at, r=.016, parent='root'):   # rain that hangs in the air round him: few solid drops, each on a veil bone of its own, so that they drift
     F.fn('drop', lambda p, t, x, P, N: (lambda up, rim: (mix(ramp(['#e6f2ff', '#8fbaff', '#3f6ce0'], np.clip(.55 - .5 * up, 0, 1)), hexc('#ffffff'), smooth(.80, .95, N @ unit(V(.45, .75, .48)))), 0 * t, 0 * t + .10, hexc('#6fa4ff')[None] * (.18 + .55 * smooth(-.2, -.9, up))[:, None]))(N[:, 1], 0)); u = np.array([0, .12, .32, .55, .78, 1.]); w = np.array([.02, .62, 1., .80, .36, .02])
     for i, (x, y, z, k) in enumerate(at): n = f'veil{i + 1}'; K.b.bone(n, parent, V(x, y, z)); q = r * k; F.tube(V(x, y - q, z) + V(0, 1, 0) * (u * q * 3.0)[:, None], np.maximum(w * q, 1e-4), 'drop', n, seg=9, raw=True, cap=False)
-def cloud_paint(seed, tree, w=1., h=1., tone=('#1c1f74', '#3440a8', '#5f74dc', '#a9bcff'), a0=.8):   # a torn piece of thundercloud with light in it, for under a wing
+def cloud_paint(seed, tree, w=1., h=1., tone=('#1c1f74', '#3440a8', '#5f74dc', '#a9bcff'), a0=.8, hot='#ffffff', dim=1.):   # a torn piece of thundercloud with light in it, for under a wing
     L = light_of(tree, .002)
     def f(u, v):
-        x, y = u * w, v * h; o = 0 * x + seed; wx = noise3(np.stack([x * 6, y * 6, o], 1), 1., 3) - .5; n = noise3(np.stack([x * 7 + wx * 2.4, y * 8 - wx * 2, o + 3], 1), 1., 5); n2 = noise3(np.stack([x * 7 + wx * 2.4 + .1, y * 8 - wx * 2 - .2, o + 3], 1), 1., 5); lit = np.clip(.5 + (n - n2) * 5, 0, 1); core, d, _ = L(np.c_[x, y]); gl = np.exp(-d / .05); near = np.exp(-(d / .010) ** 1.2); c = ramp(list(tone), np.clip(.15 + .5 * n + .5 * (lit - .5), 0, 1)); c = mix(c, hexc('#b4d2ff'), np.clip(gl * (.25 + .6 * lit), 0, 1)); c = mix(c, hexc('#ffffff'), np.maximum(core, near * .6)); ed_ = np.minimum(np.minimum(u, 1 - u) * 5, np.minimum(v * 9, (1 - v) * 3)); a = smooth(.10, .55, ed_ + (n - .5) * 1.6) * smooth(0, .12, ed_)
-        return c, c * (.20 + .5 * gl)[:, None] + np.maximum(core, near * .5)[:, None] * .6, np.clip(a * a0 + core * smooth(0, .2, ed_), 0, 1)
+        x, y = u * w, v * h; o = 0 * x + seed; wx = noise3(np.stack([x * 6, y * 6, o], 1), 1., 3) - .5; n = noise3(np.stack([x * 7 + wx * 2.4, y * 8 - wx * 2, o + 3], 1), 1., 5); n2 = noise3(np.stack([x * 7 + wx * 2.4 + .1, y * 8 - wx * 2 - .2, o + 3], 1), 1., 5); lit = np.clip(.5 + (n - n2) * 5, 0, 1); core, d, _ = L(np.c_[x, y]); gl = np.exp(-d / .05); near = np.exp(-(d / .010) ** 1.2); c = ramp(list(tone), np.clip(.15 + .5 * n + .5 * (lit - .5), 0, 1)); c = mix(c, hexc('#b4d2ff'), np.clip(gl * (.25 + .6 * lit) * dim, 0, 1)); c = mix(c, hexc(hot), np.maximum(core, near * .6)); ed_ = np.minimum(np.minimum(u, 1 - u) * 5, np.minimum(v * 9, (1 - v) * 3)); a = smooth(.10, .55, ed_ + (n - .5) * 1.6) * smooth(0, .12, ed_)
+        return c, c * (.20 + .5 * gl * dim)[:, None] + np.maximum(core, near * .5)[:, None] * .6 * hexc(hot), np.clip(a * a0 + core * smooth(0, .2, ed_), 0, 1)
     return f

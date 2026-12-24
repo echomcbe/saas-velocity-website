@@ -11,14 +11,18 @@ F.fn('horn_', lambda p, t, x, P, N: (ramp(['#3a4060', '#232844', '#15182c'], t),
 ER = .037; EC, EG = kind_eye(K, F, h(0, .016, .080), (.80, .10, .60), ER, ('#1b2f8c', '#3f8cff', '#bfe6ff'), sink=.74, tilt=5, pupil=.46, look=(.70, .10, .70), iris_=.83, hi=35, lo=44, glow=.45)
 F.fn('prim', feather(('#1d2a84', '#2a44b0', '#4a7cf0', '#a9d0ff'), '#7fb0ff', '#9cc4ff', .25, .7)); F.fn('sec', feather(('#223294', '#2f4cc0', '#4a72ea'), '#7fa8ff', '#86aef8', barb=.16)); F.fn('cov', feather(('#223294', '#3049bc', '#4d72e4'), '#7c9ef4', '#6a90ee', barb=.16)); TP = [F.glass(f'tips{j}', bolt_tip(30 + j, asp=.32, fade=True), 512, .6) for j in range(3)]
 ARM = ((.09, Y + .070, .24), (.31, Y + .165, .215), (.54, Y + .245, .29), (.76, Y + .315, .27))
-def trunk(P): x = np.abs(P[:, 0]); return np.min([np.linalg.norm((np.c_[x, P[:, 1:]] - V(*c)) / V(*r), axis=1) for c, r in (((0, Y - .020, .180), (.176, .186, .235)), ((.105, Y + .055, .185), (.080, .058, .130)), ((0, Y + .010, -.02), (.106, .098, .25)))], 0)
+def trunk(P): x = np.abs(P[:, 0]); return np.min([np.linalg.norm((np.c_[x, P[:, 1:]] - V(*c)) / V(*r), axis=1) for c, r in (((0, Y - .020, .180), (.176, .186, .235)), ((.105, Y + .055, .185), (.080, .058, .130)), ((0, Y + .010, -.02), (.106, .098, .25)), ((0, Y + .022, .36), (.140, .130, .24)))], 0)
 fan = arm_soft(K, ARM, trunk)
 F.fn('cv0', feather(('#22329a', '#2c44b4', '#4664cc'), '#8fb0ff', '#7c9ef4', barb=.08)); F.fn('cv1', feather(('#1c2880', '#2a3fac', '#4766d4'), '#8fb0ff', '#7c9ef4', barb=.08)); F.fn('cv2', feather(('#1c2a86', '#3450c4', '#5c86ee'), '#b4d0ff', '#9cc0ff', barb=.08))
 def card(p, d, n, L, w, pal, bone, bend=0., cam=.34, shape=(.62, 1., .80), ts=(0, .42, .78)):
     """One lean feather of 10 triangles: a rounded point, the edges falling away so that the light leans outwards."""
     d = unit(d); n = unit(n - d * (n @ d)); q = np.cross(d, n); t = np.array(ts); C = p + d * (t * L)[:, None] + n * (bend * L * t ** 2)[:, None]; x = np.array([-1., 0, 1]); v = (C[:, None] + q[None, None] * (np.array(shape)[:, None] * x[None] * w)[..., None] - n[None, None] * (cam * w * np.abs(x)[None] * np.array(shape)[:, None])[..., None]).reshape(-1, 3); v = np.vstack([v, p + d * L + n * bend * L - n * cam * w * .3])
     f = np.vstack([gridf(3, 3), [[6, 7, 9], [7, 8, 9]]]); m = f[0]; flip = np.cross(v[m[1]] - v[m[0]], v[m[2]] - v[m[0]]) @ n < 0
-    f = f[:, ::-1] if flip else f; F.mesh(v, f, pal, np.r_[np.repeat(t, 3), 1.], np.r_[np.tile(np.abs(x), 3), 0.], bone, True)
+    f = f[:, ::-1] if flip else f
+    if bone == 'waR' and trunk(v).min() < 1.04:      # its root lies in the body: it belongs to the breast (unseen underneath: left out)
+        if n[1] < 0: return
+        bone = 'chest'
+    F.mesh(v, f, pal, np.r_[np.repeat(t, 3), 1.], np.r_[np.tile(np.abs(x), 3), 0.], bone, True)
 def sickle(A, E, W, T, nrm, bk, ot):
     """The swallow's sickle: deep where it leaves the body, three rows of small feathers lapping each other over the arm, the long flight feathers behind."""
     A, E, W, T = map(lambda q: V(*q), (A, E, W, T)); K.pair('wa', 'chest', A); K.pair('wb', 'wa', E); K.pair('wc', 'wb', W + V(0, 0, .035)); n = unit(V(*nrm)); bk, ot = unit(V(*bk)), unit(V(*ot)); g = np.random.default_rng(11)
@@ -30,8 +34,8 @@ def sickle(A, E, W, T, nrm, bk, ot):
         for sg in (1, -1): card(p + n * sg * .004, d + q * sd * .5, n * sg, L, w, 'prim', 'wcR', .02 * sg, .22, (.55, 1., .72), (0, .34, .72))
         nn = unit(n - d * (n @ d)); s_ = np.linspace(.66, 1.68, 13); C = p + d * (s_ * L)[:, None] + nn * (.03 * L * s_ ** 2)[:, None] + q * (sd * L * s_ ** 2)[:, None] + n * .006; X = np.linspace(-1, 1, 5); F.pane(TP[i % 3], C[:, None] + q * (X[None] * w * 1.05)[..., None], None, {k_: np.full(65, q_) for k_, q_ in fan(p).items() if q_ > 0}, True)
     for i in range(15):      # secondaries, long at the body
-        u = i / 15 * 1.03; p, bn = at(u); L = np.interp(u, [0, .12, .40, .75, 1], [.60, .66, .55, .44, .42]) * g.uniform(.97, 1.03)
-        for sg in (1, -1): card(p + bk * .035 + n * sg * (.008 - .0003 * i), back(u), n * sg, L, .044, 'sec', bn, .02 * sg, .22, (.66, 1., .84), (0, .36, .76))
+        u = i / 15 * 1.03; p, bn = at(u); L = np.interp(u, [0, .12, .40, .75, 1], [.54, .62, .55, .44, .42]) * g.uniform(.97, 1.03)
+        for sg in (1, -1): card(p + bk * .035 + n * sg * (.008 - .0003 * i), back(u), n * sg, L, .044, 'sec', 'chest' if u < .15 else bn, .02 * sg, .22, (.66, 1., .84), (0, .36, .76))
     for r, (s0, ln, wd, hi_, num, pal) in enumerate(((-.022, .105, .029, .033, 30, 'cv0'), (.038, .140, .032, .026, 25, 'cv1'), (.105, .215, .037, .018, 20, 'cv2'))):      # three rows of coverts, staggered
         for sg in (1, -1):
             for i in range(num if sg > 0 else int(num * .6)):
@@ -64,7 +68,7 @@ PT = cKDTree(np.array(PUFF)); puffed = lambda P: smooth(1.35, 1.05, np.min(np.li
 Ps, Ns = scatter_skin(K, 40000, (0, .75, -.30), (.80, 1.40, .80), lambda P: np.interp(P[:, 2], [-.2, .2, .45, .62], [.0320, .0255, .0156, .0134]), lambda P, N: (np.linalg.norm(P - EC, axis=1) > ER * 1.12) & ~((np.abs(P[:, 0]) < .036) & (P[:, 2] > BP[2] - .012)) & ~((np.abs(P[:, 0]) > .15) & (trunk(np.c_[np.abs(P[:, 0]), P[:, 1:]]) > 1.18)) & (np.min(np.linalg.norm(np.c_[np.abs(P[:, 0]), P[:, 1:]][:, None] - np.array(PUFF), axis=2) - np.array(PR), 1) > .040), 4); hd_ = Ps[:, 2] > .44; print('head', lay(K, F, Ps[hd_ & (throat_(Ps) < .05)], Ns[hd_ & (throat_(Ps) < .05)], flow, lambda p: np.interp(p[2], [.44, .62], [.038, .028]), 'coath_', lambda p: 'head' if p[2] > .47 else 'neck', 7, eye=(EC, ER * .85), lift=.022, sit=.030, camber=.070, wide=.43)); rest = ~(hd_ & (throat_(Ps) < .05)); Ps, Ns = Ps[rest], Ns[rest]; print('feathers', lay(K, F, Ps, Ns, flow, lambda p: np.interp(p[2], [-.2, .2, .45, .62], [.072, .058, .038, .030]), 'coat_', lambda p: 'head' if p[2] > .47 else 'neck' if p[2] > .36 else 'chest' if p[2] > .03 else 'spine', 2, eye=(EC, ER * .85), lift=.034, sit=.035, camber=.100, lean=True))
 # the brow: small feathers over the upper lid, running back
 ex = unit(np.cross(V(0, 1, 0), EG)); ex = ex if ex[2] < 0 else -ex; ey = unit(np.cross(EG, ex)); ey = ey if ey[1] > 0 else -ey
-for r_, (el, rad, num, a0, a1) in enumerate(((46, 1.11, 10, -68, 84), (57, 1.12, 9, -62, 88), (69, 1.10, 7, -50, 92))):
+for r_, (el, rad, num, a0, a1) in enumerate(((46, 1.11, 10, -68, 84), (57, 1.12, 9, -62, 88), (69, 1.10, 6, -50, 92))):
     for i in range(num):
         az = np.radians(a0 + (a1 - a0) * (i + .5 * (r_ % 2)) / num); el_ = np.radians(el + 7 * np.sin(np.pi * np.clip((np.degrees(az) + 62) / 150, 0, 1)) - 4); nr = (ex * np.sin(az) + EG * np.cos(az)) * np.cos(el_) + ey * np.sin(el_); d = ex * np.cos(az) - EG * np.sin(az) + ey * .12; card(EC + nr * ER * rad, d - nr * (d @ nr) - nr * .06, nr, .027 + .003 * r_, .0088, 'coath_', 'head', -.34, .30)
 # the two storm clouds: the chick's down, lit from deep inside
@@ -74,7 +78,7 @@ PD, ND = scatter_skin(K, 40000, (0, Y - .12, -.52), (.20, Y + .16, -.24), .0215,
 CT = storm_tree(12, (.10, .03), (.62, .30), .0050, 5, .08, .40, 1); F.glass('cloud', cloud_paint(2, CT, .70, .36, tone=('#141a66', '#2838a0', '#3f5ad4', '#6688ee'), a0=.7, hot='#8fbcff', dim=.35), 768, .8)      # thundercloud hangs under the wings
 AR = catmull([V(.11, Y + .045, .22), V(.31, Y + .135, .195), V(.54, Y + .220, .27), V(.78, Y + .280, .20)], 13); vv = np.linspace(0, 1, 6)
 for bn, a, e in (('waR', 0, 5), ('wbR', 4, 9), ('wcR', 8, 13)): G = AR[a:e][None] + V(.05, 0, -1.) * (vv * .26)[:, None, None] - V(-.36, .92, 0) * .020; F.pane('cloud', G, np.stack(np.meshgrid(vv, np.linspace(a / 12, (e - 1) / 12, e - a), indexing='ij')[::-1], -1), {k_: np.tile([fan(AR[q_])[k_] for q_ in range(a, e)], (6, 1)).ravel() for k_ in ('chest', 'waR', 'wbR', 'wcR')}, True)
-drops(K, F, ((.34, Y - .30, .30, 1.), (-.46, Y + .30, .16, .8), (.55, Y - .30, -.05, .9), (-.28, Y - .34, .10, 1.), (.10, Y + .36, -.30, .7)), .015, 'chest')
+drops(K, F, ((.34, Y - .30, .30, 1.), (-.22, Y - .27, .42, .8), (.55, Y - .30, -.05, .9), (-.28, Y - .34, .10, 1.), (.10, Y + .36, -.30, .7)), .015, 'chest')
 K.coat('#3553cc', '#3049bc', '#eaf0ff', 'feather', .030, .3, marks=[lambda A, N, q, P: (np.ones(len(P)), plume(P) * .9, 0.), lambda A, N, q, P: (puffed(P), cloud(P), 0.), lambda A, N, q, P: (lambda z: (np.maximum(z[0], z[1]), hexc('#a9d4ff'), .9))(branch(P)), lambda A, N, q, P: (smooth(.115, .16, A[:, 0]), hexc('#3450c0'), 0.), lambda A, N, q, P: (throat_(P), hexc('#f58a20'), .30)], bellyw=.10, tone=.12, gap=.30, mouthc='#3a1a20')
 K.pose = {'hips': [-.06, .12, -.72], 'chest': [-.04, .04, .14], 'waL': [0, .30, 0], 'neck': [.0, .0, .0], 'head': [.04, .19, .32], 'tail0': [-.05, -.06, 0]}
 wonder(K, trace='sparks', power=(0, Y, .3), reach=.3)
@@ -82,4 +86,4 @@ from solid import solid; solid(K)
 N_ = {}
 for q_ in K.parts: k_ = (q_[2][:2], len(q_[0][1]) > 40); N_[k_] = N_.get(k_, 0) + len(q_[0][1]) * (2 if q_[3] else 1)
 print('tris', sum(N_.values()), sorted(N_.items(), key=lambda z: -z[1])[:14], 'glass', sum(len(g_[1]) for q_ in F.GL.values() for g_ in q_['g']))
-F.save(res=.0065, tris=3600)
+F.save(res=.0065, tris=3100)

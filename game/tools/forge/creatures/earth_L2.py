@@ -9,7 +9,7 @@ from earth_a_kit import *
 import earth_a_kit as ea
 GLOW = '#c8f0ff'; H = .80
 K = Rock('earth_L2'); K.joint = .055; K.shade = (.46, .52, .66); b = K.b; B = b.bone
-eyes_with(iris=(.0, -.02, .84), pupil=(.44, .46), edge=.10)
+eyes_with(iris=(.02, .0, .90), pupil=(.50, .52), edge=.055)
 # ================================================================ body
 K.S, K.L, K.H = 1.35, .9, H; K.hc = V(0, 3.16, 2.44); hc = K.hc; h = K.h; N_ = [V(0, 1.52, .98), V(0, 1.88, 1.36), V(0, 2.32, 1.62), V(0, 2.72, 1.80), V(0, 3.00, 2.04)]; K.nk = N_; K.nb = N_[0]
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, 1.26, -.62]); B('spine', 'hips', [0, 1.36, -.05]); B('chest', 'spine', [0, 1.36, .48]); B('neck', 'chest', N_[0]); B('neck1', 'neck', N_[1]); B('neck2', 'neck1', N_[2]); B('neck3', 'neck2', N_[3]); B('head', 'neck3', h(0, -.05, -.22)); B('jaw', 'head', h(0, -.10, .0))
@@ -26,20 +26,26 @@ for n, P, par in (('f', FL, 'chest'), ('b', BL, 'hips')):
     K.pair(n + 'a', par, P[0]); K.pair(n + 'b', n + 'a', P[1]); K.pair(n + 'c', n + 'b', P[2]); b.cap(n + 'aR', P[0], P[1], .225, .172, .09); b.cap(n + 'bR', P[1], P[2], .168, .158, .05); b.cap(n + 'cR', P[2] + V(0, .0, 0), P[2] + V(0, -.055, .02), .175, .192, .05)
     fw = 1 if n == 'f' else -1; b.ell(n + 'aR', lerp(P[0], P[1], .22), [.225, .25, .235], .10); b.ell(n + 'bR', P[1] + V(0, -.02, -.035 * fw), [.172, .15, .175], .09); b.ell(n + 'bR', lerp(P[1], P[2], .34) + V(0, 0, .022 * fw), [.170, .17, .172], .09); b.ell(n + 'aR', lerp(P[0], P[1], .62) + V(.015, 0, .03 * fw), [.175, .19, .175], .08)
     for a in np.linspace(-1., 1., 5): b.ell(n + 'cR', P[2] + V(np.sin(a) * .182, -.098, .02 + np.cos(a) * .182), [.046, .050, .042], .015, rot(0, np.degrees(a)))
-K._e('head', (0, .045, -.07), (.158, .150, .220), .06); K._e('head', (.100, -.055, -.01), (.078, .110, .150), .06); K._c('head', (0, .030, .08), (0, -.035, .41), .130, .100, .06); K._c('head', (0, .115, .02), (0, .048, .37), .064, .044, .05)
-K._e('head', (0, -.048, .445), (.115, .092, .098), .045); K._e('head', (.055, -.085, .41), (.066, .062, .095), .035)      # a broad soft end with full lip pads
-K._c('head', (.092, .092, -.04), (.052, .070, .26), .036, .024, .035); K._c('head', (.110, -.035, .06), (.085, -.060, .37), .042, .030, .045); K._e('jaw', (0, -.142, .09), (.108, .058, .198), .05); K._c('jaw', (0, -.146, .20), (0, -.140, .39), .088, .064, .045)
+K._e('head', (0, .045, -.07), (.162, .156, .220), .06); K._e('head', (.100, -.055, -.01), (.080, .112, .148), .06); K._c('head', (0, .030, .07), (0, -.030, .34), .132, .110, .06); K._c('head', (0, .115, .02), (0, .052, .31), .066, .048, .05)
+K._e('head', (0, -.042, .372), (.124, .112, .112), .05); K._e('head', (.056, -.082, .342), (.072, .070, .096), .04)      # a short round end with soft lip pads
+K._e('head', (.092, .048, .100), (.070, .078, .085), .05)      # the eye mound
+K._c('head', (.092, .092, -.04), (.056, .068, .20), .034, .022, .04); K._c('head', (.108, -.040, .05), (.090, -.060, .30), .042, .032, .045); K._e('jaw', (0, -.138, .09), (.108, .058, .172), .05); K._c('jaw', (0, -.142, .18), (0, -.134, .33), .088, .070, .045)
 K._e('head', (0, -.070, -.085), (.112, .105, .145), .07); K._c('jaw', (0, -.138, .03), (0, -.095, -.10), .072, .085, .06)      # the throat flows into the neck: no hole under the jaw
-K.nz = .52; K.nos = []; K.mouth(-.112, .03, .56, .0032, .17, 0., bow=-.026)
-b.ell('head', h(.050, -.014, .500), V(.042, .034, .040) * H, .030 * H); b.cut('head', h(.052, .000, .534), V(.022, .015, .028) * H, .018 * H, rot(-20, 30, 25))      # soft rims, deep nostrils
+K.nz = .45; K.nos = []; K.mouth(-.108, .03, .478, .0030, .150, 0., bow=-.012)
+b.ell('head', h(.048, -.002, .434), V(.042, .034, .038) * H, .032 * H); b.cut('head', h(.050, .012, .468), V(.021, .014, .026) * H, .018 * H, rot(-20, 30, 25))      # soft rims, deep nostrils
 for z, w in ((-.16, .14), (-.26, .13)): K._c('head', (0, -.12, z), (w, .02, z - .04), .030, .024, .035)
-K.freeze(); ED = unit(V(.80, .08, .60)); p, n = K.hit(h(0, .045, .115), ED, .6); EO = (p - hc) / H
-R_ = np.stack([unit(np.cross(V(0, 1, 0), ED)), np.cross(ED, unit(np.cross(V(0, 1, 0), ED))), ED], 1); b.cut('head', h(*(EO + ED * .012)), V(.064, .048, .028) * H, .010 * H, R_); b.ell('head', h(*(EO - ED * .036)), V(.060, .050, .038) * H, .006 * H)
-for o_, w_, r_ in ((-.054, .066, .013),):      # a heavy old brow over the eye and a soft fold under it
-    pts = [EO + R_[:, 0] * (w_ * t_) + R_[:, 1] * (o_ * (1 - .30 * t_ * t_) - (.040 * t_ if o_ > 0 else 0)) - ED * (.006 + .016 * t_ * t_) for t_ in (-1.15, -.4, .4, 1.15)]
-    for a_, c_ in zip(pts[:-1], pts[1:]): K._c('head', tuple(a_), tuple(c_), r_, r_ * .9, .022)
-EYES['far'] = [(-1.06, .06), (-.62, .30), (-.02, .34), (.56, .24), (1.08, -.16), (.78, -.38), (.28, -.50), (-.28, -.50), (-.76, -.28)]
-K.look('far', at=tuple(EO - ED * .002), look=tuple(ED), size=.066, top='#2a1408', low='#c88a40', tilt=-10, lid=.022, glow=.18, lash='#5a4458', pupil='#0c0810')
+K.freeze(); ED = unit(V(.70, .10, .71)); p, n = K.hit(h(0, .045, .105), ED, .6); EO = (p - hc) / H; ES = .090
+R_ = np.stack([unit(np.cross(V(0, 1, 0), ED)), np.cross(ED, unit(np.cross(V(0, 1, 0), ED))), ED], 1); b.cut('head', h(*(EO + ED * .016)), V(.086, .072, .030) * H, .012 * H, R_); b.ell('head', h(*(EO - ED * .040)), V(.084, .072, .052) * H, .008 * H)
+K.freeze()
+eyept = lambda u, v, out: (lambda q: (K.hit(q, ED, .12)[0] - hc) / H + ED * out)(h(*(EO + R_[:, 0] * u * ES + R_[:, 1] * v * ES)))
+def lidline(uv, r_, out, k_=.018):      # a soft fold of skin that follows the round of the eye
+    pts = [eyept(u, v, out) for u, v in uv]; n_ = len(pts) - 1
+    for i, (a_, c_) in enumerate(zip(pts[:-1], pts[1:])): K._c('head', tuple(a_), tuple(c_), r_ * (.45 + .55 * np.sin(np.pi * i / n_)), r_ * (.45 + .55 * np.sin(np.pi * (i + 1) / n_)), k_)
+ang = lambda a0, a1, n_, ru, rv, v0=0.: [(ru * np.cos(a), rv * np.sin(a) + v0) for a in np.radians(np.linspace(a0, a1, n_))]
+UP_ = ang(188, -8, 9, 1.06, .98); LO_ = ang(198, 342, 7, 1.02, .90); UP2 = ang(160, 22, 7, 1.22, 1.28, .04); LO2 = ang(215, 325, 6, 1.22, 1.22)
+lidline(UP_, .017, -.002, .014); lidline(LO_, .011, -.004, .012); lidline(UP2, .012, -.012, .022); lidline(LO2, .009, -.010, .020)
+EYES['old'] = [(-1.00, -.02), (-.80, .50), (-.38, .77), (.14, .83), (.62, .68), (.94, .32), (1.02, -.06), (.82, -.50), (.34, -.74), (-.22, -.76), (-.72, -.54)]
+K.look('old', at=tuple(EO + ED * .001), look=tuple(ED), size=ES, top='#1e0c04', low='#c4863c', iris=(.02, .0, .90), tilt=-4, lid=0, glow=.22, lash='#4a3448', pupil='#0c0608')
 K.freeze()
 # ================================================================ rock, forest, snow
 ROSE = ['#d88a94', '#a85a70', '#f0b4a8', '#7a5088', '#c87888', '#8a7ab0', '#f4d0bc']
@@ -128,13 +134,13 @@ for i in range(26): p = SC + V(rg.uniform(-.06, .14), -.09 - rg.uniform(0, .16),
 # ================================================================ painting: meadow above, storm violet in the shade below
 eo = V(*EO)
 def land(A, N, q, P):
-    w = noise3(A, 2.4, 3) - .5; g = noise3(A, 16., 3) - .5; g2 = noise3(A, 60., 2) - .5; f_ = np.abs(noise3(A, 34., 2) - .5); v = np.clip(.36 + .34 * N[:, 1] + .6 * w + .7 * g + .9 * g2, 0, 1); c = ramp(['#0f3030', '#23573c', '#5a8a48', '#b4c06a'], v); rk = ramp(['#30263f', '#6b566e', '#a78c98', '#e0ccc0'], np.clip(.45 + .35 * N[:, 1] + 1.2 * (noise3(A * V(1, .25, 1), 14., 3) - .5) + .8 * g2, 0, 1)); st = smooth(.35, .05, N[:, 1] + .9 * w + .3 * g); lo = smooth(.95, .55, A[:, 1] + .3 * w); c = mix(c, rk, np.clip(st * .75 + lo * .9, 0, 1)); y = A[:, 1] + .35 * w + .10 * g; hdd = np.linalg.norm(A - hc, axis=1) / H; ny = smooth(2.0, 2.7, y) * np.where(hdd < .85, smooth(.45, .8, N[:, 1] + .5 * w) * smooth(.10, .06, np.abs(q[:, 0])) * smooth(-.05, -.11, q[:, 2]), 1.); c = mix(c, mix(rk, X('#8f9cc0'), .35), smooth(1.75, 2.05, y) * .8 * smooth(.5, .9, hdd)); c = mix(c, rk * .9, smooth(.80, .55, hdd) * .94); c = mix(c, ramp(['#8797bc', '#c6d2ea', '#ffffff'], np.clip(.5 + .5 * N[:, 1] + .8 * g, 0, 1)), ny * smooth(-.35, .25, N[:, 1] + .6 * w)); mist = smooth(.10, .0, np.abs(A[:, 1] - 1.02 - .12 * w)) * smooth(.3, -.2, N[:, 1]) * .30; mj = smooth(.030, .008, f_) * smooth(-.25, .35, N[:, 1] + .8 * w) * smooth(2.1, 1.5, A[:, 1]); c = mix(c, X('#4a7a3c') * (.7 + .8 * g2)[:, None], mj * .8); return np.ones(len(A)), mix(c, X('#a9b8d8'), mist), 0
+    w = noise3(A, 2.4, 3) - .5; g = noise3(A, 16., 3) - .5; g2 = noise3(A, 60., 2) - .5; f_ = np.abs(noise3(A, 34., 2) - .5); v = np.clip(.36 + .34 * N[:, 1] + .6 * w + .7 * g + .9 * g2, 0, 1); c = ramp(['#0f3030', '#23573c', '#5a8a48', '#b4c06a'], v); rk = ramp(['#30263f', '#6b566e', '#a78c98', '#e0ccc0'], np.clip(.45 + .35 * N[:, 1] + 1.2 * (noise3(A * V(1, .25, 1), 14., 3) - .5) + .8 * g2, 0, 1)); st = smooth(.35, .05, N[:, 1] + .9 * w + .3 * g); lo = smooth(.95, .55, A[:, 1] + .3 * w); c = mix(c, rk, np.clip(st * .75 + lo * .9, 0, 1)); y = A[:, 1] + .35 * w + .10 * g; hdd = np.linalg.norm(A - hc, axis=1) / H; ny = smooth(2.0, 2.7, y) * np.where(hdd < .85, smooth(.45, .8, N[:, 1] + .5 * w) * smooth(.10, .06, np.abs(q[:, 0])) * smooth(-.05, -.11, q[:, 2]), 1.); c = mix(c, mix(rk, X('#8f9cc0'), .35), smooth(1.75, 2.05, y) * .8 * smooth(.5, .9, hdd)); c = mix(c, mix(rk, X('#a89ab0'), .30), smooth(1.60, .55, hdd) * .92); c = mix(c, ramp(['#8797bc', '#c6d2ea', '#ffffff'], np.clip(.5 + .5 * N[:, 1] + .8 * g, 0, 1)), ny * smooth(-.35, .25, N[:, 1] + .6 * w)); mist = smooth(.10, .0, np.abs(A[:, 1] - 1.02 - .12 * w)) * smooth(.3, -.2, N[:, 1]) * .30; mj = smooth(.030, .008, f_) * smooth(-.25, .35, N[:, 1] + .8 * w) * smooth(2.1, 1.5, A[:, 1]); c = mix(c, X('#4a7a3c') * (.7 + .8 * g2)[:, None], mj * .8); return np.ones(len(A)), mix(c, X('#a9b8d8'), mist), 0
 def brow_snow(A, N, q, P):      # thin snow on the crown of the skull between the horns, running down into the nape; nothing above the eyes
     w = noise3(A, 17., 3) - .5; w2 = noise3(A, 55., 2) - .5; near_ = smooth(.70, .52, np.linalg.norm(A - hc, axis=1) / H)
     m = smooth(.085, .045, np.abs(q[:, 0]) + .07 * w) * smooth(-.02, -.09, q[:, 2] + .08 * w) * smooth(.08, .13, q[:, 1] + .06 * w) * smooth(.05, .40, N[:, 1] + w) * near_
     return m, ramp(['#93a6d0', '#d4def4', '#ffffff'], np.clip(.55 + .5 * N[:, 1] + 1.0 * w2 + .5 * w, 0, 1)), .06
 K.pal('claw', ['#5a4a70', '#c8b0b8', '#f4ead8'], rough=.7); K.pal('leaf', ['#b87a1a', '#ffcf4a', '#fff2a8'], rough=.6)
-K.coat('#4a9a70', '#3a7a78', '#5a4a88', tex='scales', size=.036, relief=.9, tone=.14, gap=.42, mouthc='#4a2a4a', rough=.9, marks=[land, K.m_head('#cbb4b4', (0, -.07, .45), (.14, .10, .14), .5), K.m_head('#2c2238', eo, (.052, .040, .052), .35), brow_snow])
+K.coat('#4a9a70', '#3a7a78', '#5a4a88', tex='scales', size=.036, relief=.9, tone=.14, gap=.42, mouthc='#4a2a4a', rough=.9, marks=[land, K.m_head('#d8c4c0', (0, -.06, .39), (.14, .10, .13), .5), K.m_head('#5c4660', eo, (.070, .058, .070), .30), brow_snow])
 for bn, P in (('fcR', FL), ('bcR', BL)):
     for a in np.linspace(-1., 1., 5): K.shard(P[2] + V(np.sin(a) * .208, -.108, .02 + np.cos(a) * .208), V(np.sin(a), -.2, np.cos(a)), .050, .034, base_, bn, True, sides=5, seed=int(a * 9 + 20), flat=.75)
 def horn_(o, d_, L_):      # below the rock of the brow, above it bare rose stone, snow only on the last third
@@ -152,12 +158,12 @@ def river(P, N, x): w = noise3(P * V(.6, .25, 1), 60., 3); g = noise3(P, 26., 2)
 ks = 60; v = v[ks * 7:]; OUTW = OUTW[ks:]; f = f[f.min(1) >= ks * 7] - ks * 7; K.glass(np.vstack([v, v - np.repeat(OUTW, 7, 0) * .003]), np.vstack([f, f[:, ::-1] + len(v)]), np.tile(1 - np.abs(u), 2 * (90 - ks)), river, 'spine', hard=False)
 skin0_ = K._skin
 FOLD = [catmull([V(*q_) for q_ in c_], 60) for c_ in (
-    [(0, .030, .40), (.070, .010, .39), (.110, -.045, .37)], [(0, .062, .33), (.065, .048, .31), (.112, .000, .28)], [(.045, -.020, .46), (.100, -.055, .43), (.105, -.095, .36)],
-    [(EO[0] - .030, EO[1] - .062, EO[2] + .050), (EO[0] + .012, EO[1] - .075, EO[2]), (EO[0] + .022, EO[1] - .050, EO[2] - .070)], [(EO[0] - .030, EO[1] - .092, EO[2] + .075), (EO[0] + .014, EO[1] - .110, EO[2]), (EO[0] + .030, EO[1] - .085, EO[2] - .085)],
-    [(.100, -.085, .22), (.120, -.125, .14), (.105, -.170, .08)], [(.085, -.090, .29), (.100, -.140, .24), (.080, -.180, .20)])]
+    [(0, .040, .34), (.068, .018, .33), (.110, -.035, .31)], [(.045, -.020, .39), (.098, -.052, .36), (.104, -.090, .30)],
+    [(EO[0] - .040, EO[1] - .105, EO[2] + .060), (EO[0] + .012, EO[1] - .125, EO[2]), (EO[0] + .030, EO[1] - .095, EO[2] - .085)], [(EO[0] - .030, EO[1] - .140, EO[2] + .080), (EO[0] + .016, EO[1] - .162, EO[2]), (EO[0] + .034, EO[1] - .130, EO[2] - .095)],
+    [(.100, -.085, .20), (.120, -.125, .13), (.105, -.170, .08)])]
 FT = cKDTree(np.vstack(FOLD))
 def old_skin(P, N):
-    c, h_, r, e = skin0_(P, N); wh = smooth(.80, .56, np.linalg.norm(P - hc, axis=1) / H)
+    c, h_, r, e = skin0_(P, N); wh = smooth(1.45, .55, np.linalg.norm(P - hc, axis=1) / H)
     if not np.any(wh > 0): return c, h_, r, e
     keep = dict(K.coatf); K.coatf.update(tex='hide', size=.110, gap=.16, tone=.10, relief=.7); c2, h2, r2, e2 = skin0_(P, N); K.coatf.update(keep)
     q = K.hp(P); d, j = FT.query(np.c_[np.abs(q[:, 0]), q[:, 1:]]); t = (j % 60) / 59.; k = np.sin(np.pi * (.08 + .84 * t)) ** .6; cr = np.exp(-(d / (.014 * k + .002)) ** 2) * k; roll = np.exp(-((d - .022) / .012) ** 2) * k

@@ -116,7 +116,7 @@ NLT, NTT = cKDTree(NL), unit3(np.gradient(NL, axis=0))
 def npl(P): return NLT.query(np.c_[0 * P[:, 0], P[:, 1:]])[1]
 def nm_(P, N): j = npl(P); return (j >= 0) & (K.hp(P)[:, 2] < .10) & (K.hp(P)[:, 1] + .55 * K.hp(P)[:, 2] < -.125) & (np.linalg.norm(P - NL[j], axis=1) < .25) & (np.linalg.norm(P - HEART, axis=1) > .185) & (np.linalg.norm((P - HEART - V(0, .14, .02)) / V(.15, .19, .16), axis=1) > 1)
 def nd(P, N): z = np.clip((-.10 - K.hp(P)[:, 1]) / .45, 0, 1)[:, None]; return lerp(unit3(P - h(0, .0, .34)) + V(0, -.5, -.3), -NTT[npl(P)], z) + N * .02
-n5 = len(K.parts); pelt(K, V(0, 1.90, .0), V(.30, 2.72, .52), nm_, nd, lambda P, N: np.interp(npl(P), [0, 14, 30, 48, 59], [.150, .110, .080, .058, .044]), lambda P, N: np.interp(npl(P), [0, 14, 30, 48, 59], [.0250, .0188, .0140, .0112, .0100]), lambda P, N: nearbone(K, P), lambda P, N: np.where(noise3(P, 40., 2) < .34, 'plm', 'pln'), lift=.012, width=.21, sag=.05, m=3, sway=.10, n0=260000, name='neck'); lean(n5)      # one coat that grows longer without a break from the cheek down to the breast
+n5 = len(K.parts); pelt(K, V(0, 1.90, .0), V(.30, 2.72, .52), nm_, nd, lambda P, N: np.interp(npl(P), [0, 14, 30, 48, 59], [.150, .110, .080, .058, .044]), lambda P, N: np.interp(npl(P), [0, 14, 30, 48, 59], [.0260, .0196, .0146, .0118, .0106]), lambda P, N: nearbone(K, P), lambda P, N: np.where(noise3(P, 40., 2) < .34, 'plm', 'pln'), lift=.012, width=.21, sag=.05, m=3, sway=.10, n0=260000, name='neck'); lean(n5)      # one coat that grows longer without a break from the cheek down to the breast
 # ================= four wings: own bones, three layers of flame feathers, the longest at two thirds
 def flamewing(nm, A_, E_, W_, T_, back, out, face, Ls, ages, arm=.050, n=(17, 14, 10), w=.080, side=-.16):
     A_, E_, W_, T_ = [V(*q) for q in (A_, E_, W_, T_)]; a, bb, cc = nm + 'a', nm + 'b', nm + 'c'; K.pair(a, 'chest', A_); K.pair(bb, a, E_); K.pair(cc, bb, W_); fc = unit(V(*face)); C = catmull([A_, E_, W_, T_], 60); u6 = np.linspace(0, 1, 60); tE, tW = u6[np.argmin(np.linalg.norm(C - E_, axis=1))], u6[np.argmin(np.linalg.norm(C - W_, axis=1))]
@@ -160,7 +160,7 @@ soften_(n8)
 B('crest', 'head', h(0, .10, -.05)); F.stuff('crown', ['#ffe08a', '#ffa828', '#ff6418', '#e0283a', '#98306a'], glow=(.80, .55), dense=1.1, streak=.8, rag=1.0)
 for k, (x9, z9, L_, up) in enumerate(((0, .06, .62, 1.0), (.30, .02, .60, .86), (.60, -.03, .54, .66), (.95, -.08, .44, .42), (0, -.10, .56, .72), (.45, -.14, .50, .48))):
     p, n = K.hit(h(0, .02, z9), V(x9 * .8, 1, 0), .3); d = unit(V(x9 * .26, up * .62, -1.)); plume(p - n * .012, d, V(x9 * .3 + .2, .5, .8), L_ * .52, .015, 'plrf', 'crest', 'leaf', bend=.16, fold=.16, mirror=x9 > 0, m=8)
-    for tw in (0, 1): sd = unit(np.cross(d, V(1, 0, 0) if tw else V(.2, .3, 1))); Q = [p - n * .010, p + d * L_ * .30, p + unit(d + V(0, .16, 0)) * L_ * .70 + sd * .02, p + unit(d + V(0, .02, -.20)) * L_ * 1.25 - sd * .02]; F.veil(Q, [.014, .036, .032, .004], 'crown', 'crest', V(.2, .3, 1) if tw else V(1, .1, .1), None, .16, 1.3, mirror=x9 > 0, n=9, m=4)
+    for tw in (0, 1): sd = unit(np.cross(d, V(1, 0, 0) if tw else V(.2, .3, 1))); Q = [p - n * .010, p + d * L_ * .30, p + unit(d + V(0, .16, 0)) * L_ * .70 + sd * .02, p + unit(d + V(0, .02, -.20)) * L_ * 1.25 - sd * .02]; F.veil(Q, [.014, .036, .032, .004], 'crown', 'crest', V(.2, .3, 1) if tw else V(1, .1, .1), None, .16, 1.3, mirror=x9 > 0, n=9, m=3)
 # ================= the train: seven lives on seven long threads
 F.stuff('train', ['#ffc45a', '#f2606a', '#c85a9a', '#a894b8'], glow=(.24, .14), dense=.78, streak=.7, edge='#ffc070', rag=1.1); TA = BC - FW * .42
 COL = [('#fffdf0', '#fff0c0'), ('#fff0b0', '#ffce50'), ('#ffc84a', '#ff9420'), ('#ff9a3a', '#f2502a'), ('#ff7a5a', '#dc2f6a'), ('#e07ab0', '#a05a9c'), ('#d8ccd8', '#9c8ea6')]; b0 = TA
@@ -168,7 +168,7 @@ TRN = catmull([TA + FW * .06, V(.02, 1.20, -.45), V(.15, .80, -.60), V(.50, .44,
 for k in range(7): pr = B(f'veil{k}', pr, TRN[int((0 if k == 0 else CU[k - 1]) * 79)])      # one long curve on a chain of bones; the seven comets follow each other along it, white and big first, small and ash-grey last
 for k in range(7):
     j0, j1 = int(max(0, (CU[k] - .20)) * 79), int(min(1, CU[k] + .10) * 79); w = lerp(.20, .10, k / 6); Q = [TRN[int(q)] for q in np.linspace(j0, j1, 5)]
-    for tw in (0, 1): F.veil([q + V(0, .03 * tw, .03 * tw) for q in Q], [.05, w * .8, w, w * .7, .02], 'train', f'veil{max(0, k - 1)}', unit(np.cross(TTN[int(CU[k] * 79)], V(0, .25 - .5 * tw, 1.)) + V(0, 0, .35)), f'veil{k}', .18, 1.1, n=12, m=5)
+    for tw in (0, 1): F.veil([q + V(0, .03 * tw, .03 * tw) for q in Q], [.05, w * .8, w, w * .7, .02], 'train', f'veil{max(0, k - 1)}', unit(np.cross(TTN[int(CU[k] * 79)], V(0, .25 - .5 * tw, 1.)) + V(0, 0, .35)), f'veil{k}', .18, 1.1, n=12, m=4)
     end = TRN[int(CU[k] * 79)]; T = TTN[int(CU[k] * 79)]; r = lerp(.125, .055, k / 6); n3 = f'orbc{k}'; B(n3, f'veil{k}', end); nm = f'comet{k}'
     F.fn(nm, (lambda c0, c1, g0, z0: lambda p, t, x, P, N: (lambda f: (lambda c: (c, -.002 * f, np.full(len(t), .8), c * (f * g0)[:, None]))(mix(X_('#6a1a1a'), mix(X_(c1), X_(c0), smooth(.5, 1., f) * .6), f)))(smooth(.30, .03, cracks(P, z0, 4, .5, .04)[2]) * .9 + .1 * noise3(P, 30., 2)))(*COL[k], (.95, .90, .80, .65, .50, .2, .1)[k], lerp(.045, .026, k / 6))); ball(end, r * .5, nm, n3) if k < 5 else None; F.lick(end - T * r * .3, -T + V(0, .10, 0), r * 4.2, r * .85, n3, .10, .4, phase=k * 1.9, more=1, core=k < 4) if k < 5 else None
     for j in range(3 if k < 5 else 0): sd = unit(np.cross(T, V(0, 0, 1.))) * (j - 1); plume(end - T * r * .2 + sd * r * .55, unit(T + sd * .22), V(0, 0, 1), r * (5.6 if j == 1 else 3.8), r * .50, f'age{min(4, k)}', n3, 'leaf', bend=.08, side=.14 * (j - 1), fold=.2, mirror=False, m=8)
@@ -183,7 +183,14 @@ K.pose = dict(root=[0, -.05, 0], hips=[0, 0, .40], chest=[0, .06, .04], neck=[0,
 from wonder import wonder
 wonder(K, flow=[('age1', .35), ('age2', .35), ('age3', .35)], into='embers', trace='light', power=tuple(HEART), reach=.34)
 from solid import solid; solid(K)
-F.save(tris=11000)
+_eyes0 = K._eyes
+def eyes_front(*a, **k):      # the eye is a fine grid with the almond painted on it: what lies wholly outside the painted shape is clear and is left out; the eye itself keeps every triangle
+    from scipy.ndimage import maximum_filter
+    q = dict(_eyes0(*a, **k)); al = maximum_filter(np.asarray(q['color'])[..., 3], 25); uv = np.asarray(q['uv']); f = np.asarray(q['f']); hh, ww = al.shape; on = al[np.clip((uv[:, 1] * hh).astype(int), 0, hh - 1), np.clip((uv[:, 0] * ww).astype(int), 0, ww - 1)] > 8; f = f[on[f].any(1)]; used = np.unique(f); re_ = np.full(len(uv), -1); re_[used] = np.arange(len(used))
+    for key in ('v', 'n', 'uv', 'w'): q[key] = np.asarray(q[key])[used]
+    q['f'] = re_[f]; return q
+K._eyes = eyes_front
+F.save(tris=9000)
 # the last flame feathers drift off as embers: the cards get the two numbers of wonder here, since wonder only knows the painted skin
 from wonder import load, store
 g_, V_ = load(sys.argv[1])

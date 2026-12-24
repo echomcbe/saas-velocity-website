@@ -21,7 +21,7 @@ def pane(P, N, t, x, c, e):
         for sg in (-1, 1): a, b_ = u - .02 * np.sin(2.5) - sg * .030 * s_, v - h - .016 * s_; ca, sa = np.cos(.6 * sg), np.sin(.6 * sg); lf = np.maximum(lf, smooth(1.15, .85, ((a * ca + b_ * sa) / (.036 * s_)) ** 2 + ((-a * sa + b_ * ca) / (.017 * s_)) ** 2))
         sh = np.maximum(sh, np.maximum(st_, lf))
     c = mix(g, hexc('#0f3a3a'), np.maximum(bar, sh * .92)); rim = smooth(.80, .90, np.maximum(x, smooth(.80, 1.02, t) * 1.0)); c = mix(c, hexc('#d6378f'), rim); lit = (1 - np.maximum(bar, sh)) * (1 - rim); return c, .03 * bar, c * (.12 + .62 * core * lit)[:, None]
-K.paint('win', ['#ffffff'], pane, rough=.55); K.paint('thorn', ['#1a3a44', '#d6378f', '#ffd0e0'], rough=.45); K.paint('claw', ['#5a5a3a', '#c8b87a', '#efe2b0'], rough=.55); K.paint('moss', ['#24523c', '#5f9a3a', '#c8dc4a'], veined('#e8f0a0', 5, .1, amt=.3), rough=.7); K.paint('bloom', ['#ffe0a0', '#f07ab0', '#d6378f'], rough=.5); K.paint('heart', ['#ffd45a', '#fff0a0'], glow=.3)
+K.paint('win', ['#ffffff'], pane, rough=.55); K.paint('thorn', ['#2a3a4c', '#d6378f', '#ff7ac0', '#ffd8ec'], glow=(.05, .75), rough=.4); K.paint('bark', ['#2a1c22', '#5a3a30', '#9a6a44', '#c89a62'], lambda P, N, t, x, c, e: (c * (.62 + .60 * noise3(np.c_[P[:, 0] * 9, P[:, 1] * 9, P[:, 2] * 1.6], 2.2, 3))[:, None], .012 * noise3(np.c_[P[:, 0] * 9, P[:, 1] * 9, P[:, 2] * 1.6], 2.2, 3), e), rough=.8); K.paint('fan', ['#2f7a3a', '#8ccc3a', '#e8f47a', '#f07ab0'], veined('#fffad0', 7, .07, amt=.5), glow=(.03, .28), rough=.55); K.paint('claw', ['#5a5a3a', '#c8b87a', '#efe2b0'], rough=.55); K.paint('moss', ['#24523c', '#5f9a3a', '#c8dc4a'], veined('#e8f0a0', 5, .1, amt=.3), rough=.7); K.paint('bloom', ['#ffe0a0', '#f07ab0', '#d6378f'], rough=.5); K.paint('heart', ['#ffd45a', '#fff0a0'], glow=.3)
 # ---- a long low hill of an animal
 H = 2.45; hc = V(0, 1.78, 4.30); K.H, K.hc, K.S, K.L = H, hc, 4., 11.; M = lambda x, y, z: hc + V(x, y, z) * H; K.nk, K.nb = [V(0, 2.05, 2.55), hc], V(0, 2.05, 2.55)
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, 3.20, -.95]); B('spine', 'hips', [0, 3.05, .05]); B('chest', 'spine', [0, 2.65, 1.15]); B('neck', 'chest', [0, 2.20, 2.20]); B('neck1', 'neck', [0, 1.80, 3.05]); B('head', 'neck1', M(0, .02, -.32)); B('jaw', 'head', M(0, -.12, .0))
@@ -44,16 +44,26 @@ from eyes import alive
 import hero
 from hero import eye_paint
 EY = [(-1.02, -.10), (-.70, .32), (-.10, .50), (.52, .46), (1.02, .12), (.90, -.32), (.40, -.60), (-.24, -.62), (-.78, -.44)]
-b.cut('head', M(.335, .030, .145), V(.105, .085, .140) * H, .035 * H)          # a clean shallow socket, or the cheek swallows half the eye
-b.cap('head', M(.222, .094, .225), M(.236, .092, .070), .021 * H, .021 * H, .022 * H); b.cap('head', M(.215, -.036, .205), M(.226, -.034, .085), .014 * H, .014 * H, .020 * H)          # heavy lids of scale above and below
+b.cut('head', M(.335, .030, .145), V(.110, .106, .160) * H, .035 * H)          # a clean shallow socket, or the cheek swallows half the eye
+b.cap('head', M(.226, .118, .240), M(.244, .116, .060), .021 * H, .021 * H, .022 * H); b.cap('head', M(.215, -.060, .215), M(.228, -.058, .080), .014 * H, .014 * H, .020 * H)          # heavy lids of scale above and below
 def eyefn(x, y, shape, **k): c, e = eye_paint(x, y, shape, top='#a85a1a', low='#ffe08a', slit=.01, tall=.01, iris=k['iris'], edge=k['edge'], glow=.1, spark=0., lash='#0a2026'); return alive(c, e, x, y, iris=k['iris'], pupil=(.42, .42), calm=.3, edge=k['edge'], glow=.6)
 hero.eye_paint = eyefn
 K.freeze()
 EYC, EYD = M(.205, .028, .150), unit(V(.90, .04, .40))
+E1 = unit(np.cross(V(0, 1, 0), EYD)); E2 = np.cross(EYD, E1)
 def eyeb(P, N, t, x, c, e):
-    """A calm old eye: brown gold with fine spokes, a round dark pupil, one small light."""
-    f = np.clip((t - .5) * 2, 0, 1) ** 1.45; an = noise3(N * 9., 1., 3); c = ramp(['#0a1c20', '#0a1c20', '#0a1c20', '#7a4416', '#d8902a', '#ffd070', '#ffb83a', '#0a0c0e', '#050608', '#050608'], f); iris = smooth(.28, .36, f) * smooth(.76, .70, f); c = c * (1 - .35 * iris * smooth(.45, .62, an))[:, None]; sp = smooth(.984, .992, N @ unit(EYD + V(.05, .42, .22))); return mix(c, hexc('#fffbe8'), sp), 0 * t, c * (.25 * iris)[:, None] + sp[:, None] * .8
-K.paint('eyeb', ['#ffffff'], eyeb, rough=.15); K.orb(EYC, (.070 * H, .058 * H, .070 * H), 'eyeb', 'head', EYD, 25, 36, mirror=True)
+    """The iris is a young leaf held against the sun: a midrib, side veins, light between them; the pupil is the gap of a bud."""
+    u, v, w = N @ E1, N @ E2, N @ EYD; r_ = np.arccos(np.clip(w, -1, 1)); ir = smooth(1.02, .94, r_); n = noise3(N * 6., 1., 3) - .5
+    I = ramp(['#fff6a0', '#e6f050', '#a4d832', '#4f9a2a', '#143c24', '#08201c'], np.clip(r_ / .98 + .10 * n, 0, 1)); k = (v * 5.2 - np.abs(u) * 3.0 + .15 * n) % 1; rib = np.maximum(smooth(.050, .018, np.abs(u)), .85 * smooth(.13, .04, np.minimum(k, 1 - k))); I = mix(I, hexc('#2a6a20'), .75 * rib)
+    pu = smooth(1.08, .92, (np.abs(u) / .20) ** 1.35 + (np.abs(v) / .40) ** 1.35); c = mix(np.tile(hexc('#08181a'), (len(P), 1)), I, ir); c = mix(c, hexc('#04080a'), pu); sp = smooth(.986, .993, N @ unit(EYD + V(.05, .40, .24)))
+    return mix(c, hexc('#fffbe8'), sp), 0 * t, c * (.62 * ir * (1 - pu) * (1 - .6 * rib))[:, None] + sp[:, None] * .8
+K.paint('eyeb', ['#ffffff'], eyeb, rough=.15); K.orb(EYC, (.080 * H, .084 * H, .092 * H), 'eyeb', 'head', EYD, 29, 40, mirror=True)
+# ---- a brow of overlapping bark plates that runs back over the skull, a fan of small leaves at each cheek
+for k, (y0, x0, n_, L) in enumerate(((.60, 1.0, 5, .150), (.95, .72, 5, .165), (1.6, .40, 5, .170))):
+    for i in range(n_):
+        z = lerp(.33, -.17, i / (n_ - 1)) - .03 * (k % 2); p, n = K.hit(M(0, .02, z), V(x0, y0, 0), .6 * H); d = unit(V(.16 * x0, .16 + .22 * i / n_, -1)); d = unit(d - n * (d @ n) * .72); K.blades([(p - d * .050 * H - n * .004 * H, d, n, L * H * (1 + .10 * i), .052 * H, .06, 0.)], 'bark', 'head', 'broad', 9, 7, fold=.22, wave=.05, waves=3, thick=.20, mirror=True)
+for q, (L, w) in enumerate(((.21, .040), (.27, .050), (.31, .056), (.29, .052), (.22, .044))):
+    a = lerp(-.75, .95, q / 4); p, n = K.hit(M(0, -.075 + .030 * q, -.045 - .014 * q), X_, .6 * H); d = unit(V(.62, np.sin(a), -.72 * np.cos(a))); K.blades([(p - n * .02 * H, d, unit(V(.75, .1, .65)), L * H, w * H, .12, 0.)], 'fan', 'head', 'mango', 13, 7, fold=.22, wave=.04, waves=3, thick=.04, mirror=True)
 # ---- the street of leaves
 SP = catmull([V(0, 0, 3.05), V(0, 0, 2.2), V(0, 0, 1.2), V(0, 0, .1), V(0, 0, -1.0), V(0, 0, -2.2), V(0, 0, -3.5), V(0, 0, -4.8)], 80); LFS = [(2.75, .80), (2.25, 1.25), (1.65, 1.85), (.95, 2.55), (.15, 3.25), (-.72, 3.75), (-1.62, 3.55), (-2.45, 2.85), (-3.20, 2.10), (-3.88, 1.45), (-4.50, .95)]
 seg = lambda z: 'neck1' if z > 2.9 else 'neck' if z > 2. else 'chest' if z > .7 else 'spine' if z > -.4 else 'hips' if z > -1.9 else 'tail0' if z > -2.9 else 'tail1' if z > -4. else 'tail2'
@@ -65,14 +75,22 @@ for i, (z, L) in enumerate(LFS):
 it = {}
 for z in np.arange(-4.6, 2.9, .17): x = rr.uniform(.0, .42); p, n = K.hit(V(0, mid_y(z), z), V(x * np.interp(abs(z + .7), [0, 4], [1.6, .9]), 1, 0), 2.2); it.setdefault(seg(z), []).append((p - n * .03, n + V(rr.uniform(-.1, .8), .1, rr.normal(0, .6)), unit(V(.4, 1, 0)), rr.uniform(.35, .65), rr.uniform(.09, .14), -.35))
 for bn, q in it.items(): K.blades(q, 'moss', bn, 'mango', 9, 5, fold=.25, thick=.05, mirror=True)
-for q_, a, L in ((9.4, .35, 1.25), (11.0, .20, 1.10)): j = int(q_); p = lerp(TL[j], TL[j + 1], q_ - j); K.tube([p, p + V(.55, .30, -.12) * L * .55, p + V(.80, .62, -.40) * L], [.150, .100, .006], 'thorn', 'tail3', 12, 9, True)
+for q_, a, L in ((9.2, .35, 1.95), (11.0, .20, 1.70)): j = int(q_); p = lerp(TL[j], TL[j + 1], q_ - j); K.tube([p, p + V(.55, .30, -.12) * L * .55, p + V(.80, .62, -.40) * L], [.215, .150, .008], 'thorn', 'tail3', 12, 9, True)
 K.claw(1.6)
 # ---- hide: big pebbles, light from the leaves falls on the back
 def light(A, N, q, P): top_ = smooth(.15, .95, N[:, 1]) * smooth(1.2, .2, A[:, 0]) * smooth(3.4, 2.2, A[:, 2]) * smooth(-5., -3.8, A[:, 2]); return top_ * .75, ramp(['#4f9a3a', '#b8dc4a'], noise3(P, 2.2, 2)), .16 * top_
-def dark(A, N, q, P): return smooth(1.5, .2, A[:, 1]) * .8, '#10262e', 0.
-def dapple(A, N, q, P): n = noise3(P, 1.15, 3); return smooth(.48, .70, n) * smooth(1.2, 2.4, A[:, 1]) * .40, '#2f7a6c', 0.
-def muzz(A, N, q, P): return smooth(.50, .62, (A[:, 2] - hc[2]) / H + .05 * noise3(P, 8., 2)), ramp(['#1c3a38', '#3f5a48', '#8f9060', '#b8ac78'], np.clip(.15 + .75 * smooth(.55, .80, (A[:, 2] - hc[2]) / H) + .5 * (noise3(P * V(3.5, 3.5, .7), 2.2, 3) - .5), 0, 1)), 0.
-K.coat('#1f5a5e', '#17424c', '#3f7a62', 'scales', .16, marks=[dark, dapple, light, muzz], nose='#2a3a3a', mouthc='#10262a', tone=.20, gap=.45); K.shade = (.45, .60, .72)
+def dark(A, N, q, P): return smooth(.50, .05, A[:, 1]) * .55, '#2a3a30', 0.
+def dapple(A, N, q, P): n = noise3(P, 1.15, 3); return smooth(.48, .70, n) * smooth(1.2, 2.4, A[:, 1]) * .40, '#3f9a80', 0.
+def warm(A, N, q, P):
+    """Belly and legs stand in the light of the sail: warm olive gold below, soft edges."""
+    n = noise3(P, 1.3, 3) - .5; lo = smooth(2.5, 1.2, A[:, 1] + .5 * n); un = smooth(.25, -.6, N[:, 1] + .3 * n) * smooth(3.0, 2.0, A[:, 1]); return np.maximum(lo * .62, un * .85), ramp(['#6f9a5a', '#a8b868', '#dccf88'], np.clip(.35 + .5 * un + .8 * n, 0, 1)), .02
+def veins(A, N, q, P):
+    """The light of the leaves runs down between the scales, from the back to the feet, and grows thinner on its way."""
+    w = P * V(1.25, .42, 1.25) + .16 * np.stack([noise3(P + k, 1.1, 2) for k in (0, 7, 13)], 1); g = cracks(w, .52, 3, .45)[2]; y = np.clip(A[:, 1] / 3.6, 0, 1); wd = lerp(.45, 1., y); body = smooth(4.05, 3.5, A[:, 2]) * smooth(-6.4, -5.2, A[:, 2]) * smooth(-.75, -.2, N[:, 1]); core = smooth(.050, .014, g / wd) * body
+    return core * .95, ramp(['#ffb0c8', '#ffe88a', '#d8f45a', '#e8ff8a'], y), (.55 + .45 * y) * core
+def muzz(A, N, q, P):          # the beak: a polished seed, dark at the seam, honey at the tip, with long grain
+    z = (A[:, 2] - hc[2]) / H; g = noise3(np.c_[P[:, 0] * 5.5, P[:, 1] * 5.5 + .5 * np.sin(P[:, 2] * 4), P[:, 2] * .8], 2.0, 3); ln = smooth(.46, .56, noise3(np.c_[P[:, 0] * 13, P[:, 1] * 13, P[:, 2] * 1.2], 2.0, 2)); k = smooth(.47, .53, z + .05 * (noise3(P, 6., 2) - .5)); seam = smooth(.05, .01, np.abs(z - .49)); c = ramp(['#3a1c14', '#7a3e1e', '#c07a34', '#eebc6a'], np.clip(.10 + 1.1 * smooth(.50, .78, z) + .7 * (g - .5), 0, 1)); return k, c * (1 - .28 * ln)[:, None] * (1 - .45 * seam)[:, None], .015
+K.coat('#2a7a74', '#23665f', '#a8b070', 'scales', .16, marks=[warm, dark, dapple, light, veins, muzz], nose='#3a1c14', mouthc='#10262a', tone=.20, gap=.45); K.shade = (.45, .60, .72)
 K.pose = dict(spine=[-.02, .03, 0], chest=[.0, .06, 0], neck=[.02, .16, 0], neck1=[-.06, .16, 0], head=[.02, .20, .06], jaw=[-.046, 0, 0], tail0=[.0, .06, 0], tail1=[-.04, .10, 0], tail2=[-.06, .12, 0], faR=[-.20, 0, 0], faL=[.16, 0, 0], baR=[.12, 0, 0], baL=[-.14, 0, 0], root=[0, -.62, 0])
 from wonder import wonder
 wonder(K, flow=[('win', .5), ('moss', .3)], trace='leaves', power='leaf5', reach=2.2, colors=['#0f3a3a', '#a8dc3a', '#fff6a8'])

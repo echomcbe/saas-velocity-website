@@ -6393,7 +6393,7 @@
  "ice_08": {
   "file": "assets/creatures/ice_08.glb",
   "far": "assets/creatures/ice_08_far.glb",
-  "tris": 25993,
+  "tris": 25996,
   "head": [
    0,
    1.67,

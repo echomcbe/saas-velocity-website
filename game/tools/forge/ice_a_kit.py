@@ -52,7 +52,7 @@ class Film:
                 F.append(f + o); o += len(v); k_ = np.zeros((len(v), len(bn)), np.float32)
                 for q, k in wt: k_[:, bi[q]] += k
                 W.append(k_ / np.maximum(k_.sum(1, keepdims=True), 1e-6))
-            out.append(dict(name='film_' + name, v=np.vstack([q[1] for q in z]), n=np.vstack([q[2] for q in z]), uv=np.clip(np.vstack([q[3] for q in z]), 1.5 / min(h, w), 1 - 1.5 / min(h, w)), f=np.vstack(F), w=np.vstack(W), color=Image.fromarray(np.dstack([U8(c), a8]), 'RGBA'), emit=Image.fromarray(U8(e)), rough=d['rough'], double=True, blend=d['blend']))
+            out.append(dict(name='veil_' + name, v=np.vstack([q[1] for q in z]), n=np.vstack([q[2] for q in z]), uv=np.clip(np.vstack([q[3] for q in z]), 1.5 / min(h, w), 1 - 1.5 / min(h, w)), f=np.vstack(F), w=np.vstack(W), color=Image.fromarray(np.dstack([U8(c), a8]), 'RGBA'), emit=Image.fromarray(U8(e)), rough=d['rough'], double=True, blend=d['blend']))
         return out
 class Frost(Plume):
     def __init__(s, name):
@@ -60,7 +60,7 @@ class Frost(Plume):
         def write(path, bones, parts, quality=90):
             bn = [q[0] for q in bones]; ex = s.film.parts(bn, {q: i for i, q in enumerate(bn)}); print('films', sum(len(q['f']) for q in ex), 'tris'); wg(path, bones, parts + ex, quality); d = open(path, 'rb').read(); l = struct_.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
             for m in j['materials']:
-                if m['name'].startswith('film_') and s.film.tx[m['name'][5:]]['blend']: m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
+                if m['name'].startswith('veil_') and s.film.tx[m['name'][5:]]['blend']: m['alphaMode'] = 'BLEND'; m.pop('alphaCutoff', None)
             j = json.dumps(j, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct_.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct_.pack('<II', len(j), 0x4E4F534A) + j + r)
         kit_.write_glb = write
     joint = .022        # how wide the skin passes from one bone to the next, in metres; giants need more, or single triangles turn over at the shoulder

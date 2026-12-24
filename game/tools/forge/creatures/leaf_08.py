@@ -34,7 +34,7 @@ AR = [V(.62, Y0 - .42, .92), V(1.02, Y0 - .80, .84), V(1.20, Y0 - 1.12, .62)]; K
 b.slab('faR', AR[0], AR[1], .23, .22, unit(V(.75, .55, .15)), .48, .10); b.slab('fbR', AR[1], AR[2], .22, .17, unit(V(.85, .40, .15)), .40, .05)
 # ---- head: broad soft muzzle, small wise eyes
 b.ell('head', hc, [.50, .46, .52], .12); b.ell('head', M(.17, -.14, .36), [.27, .25, .28], .14); b.ell('head', M(.145, -.20, .55), [.185, .235, .165], .05); b.ell('head', M(0, .015, .54), [.17, .12, .13], .08); b.ell('jaw', M(0, -.34, .30), [.24, .12, .28], .08); b.cap('jaw', M(0, -.24, .0), [0, Y0 - .35, 1.05], .34, .55, .2)
-b.cap('head', M(.20, .23, .30), M(.40, .17, .10), .085, .075, .10); b.cut('head', M(.075, .10, .630), [.034, .026, .05], .015); K.nz = .55; K.mouth(-.345, .24, .50, .004, .10, 0.); K.nos = [M(.075, .10, .64)]
+b.cap('head', M(.20, .23, .30), M(.40, .17, .10), .085, .075, .10); b.cut('head', M(.075, .10, .630), [.034, .026, .05], .015); K.nz = .55; K.mouth(-.292, .26, .52, .0055, .17, 0., .018); K.nos = [M(.075, .10, .64)]
 b.cap('head', M(.440, .172, .275), M(.462, .182, .125), .020, .018, .045); b.cap('head', M(.452, -.004, .260), M(.462, .000, .150), .013, .012, .035)          # soft folds of skin above and below, no line, no colour
 K.freeze()
 EYP, EYN = K.hit(M(0, .086, .200), V(1, 0, .0), 1.2); EYD = unit(EYN + V(0, -.02, .16)); EYC = EYP - EYN * .040
@@ -89,7 +89,7 @@ def shaft(P, N, x): t = np.clip((WY + WB + .1 - P[:, 1]) / 1.15, 0, 1); a = (1 -
 for z, x, w0, w1 in [(z_, x_ * q_, a_, b_) for q_ in (1, -1) for z_, x_, a_, b_ in ((WZ + .55, .24, .05, .20), (WZ + .05, .20, .07, .26), (WZ - .50, .26, .05, .18))]: u = np.linspace(-1, 1, 7); t = np.linspace(0, 1, 9); v = np.array([V(x, lerp(WY + WB * .97, WY - WB * .75, q), z - .22 * q + a * lerp(w0, w1, q)) for q in t for a in u]); f = np.array([q for r0 in range(8) for c0_ in range(6) for q in ([r0 * 7 + c0_, r0 * 7 + c0_ + 1, r0 * 7 + 7 + c0_], [r0 * 7 + c0_ + 1, r0 * 7 + 8 + c0_, r0 * 7 + 7 + c0_])]); xs = np.tile(u, 9); K.glass(v, f, xs, shaft, 'spine', hard=False); K.glass(v, f[:, ::-1], xs, shaft, 'spine', hard=False)
 def pane(P, N, x):
     w = P + .10 * np.stack([noise3(P + k, 2.4, 2) for k in (0, 7, 13)], 1); g = cracks(w * V(1, 1.3, 1), .27, 3, .45)[2]; y = np.clip((P[:, 1] - WY + WB) / (2 * WB), 0, 1); li = smooth(.060, .012, g) * smooth(.45, 1., y); ed = smooth(.38, .92, x + .22 * (noise3(P, 2.6, 3) - .5)); c = ramp(['#0f6a5a', '#2fa880', '#a8f0c0'], y); c = mix(c, hexc('#f4ffd8'), np.maximum(li, 0)); _, sk, _g = deep(P, N, P, P); c = mix(c, sk, np.clip(ed * 1.6, 0, 1))          # at the rim the water has the colour of the skin: no edge
-    return c, .002 * li, np.clip(.10 + .10 * (1 - y) + .40 * li + .95 * ed ** 1.3, 0, 1.) * smooth(1.28, 1.08, x), c * (.10 + .25 * li)[:, None]
+    return c, .002 * li, np.clip(.10 + .10 * (1 - y) + .40 * li + .95 * ed ** 1.3, 0, 1.) * smooth(1.28, .98, x + .30 * (noise3(P, 2.1, 2) - .5)) * smooth(1.30, 1.18, x), c * (.10 + .25 * li)[:, None]
 nr, na = 17, 56; PN = []; QN = np.linspace(0, 1.30, nr)
 for q in QN:
     for a in np.linspace(0, 2 * PI, na + 1)[:-1]: qy = min(q, 1 + (q - 1) * .3); y, z = WY + WB * qy * np.sin(a), WZ + WA * q * np.cos(a); p, n = K.hit(V(0, y, z), X_, 1.6); PN.append(p + n * .007)
@@ -100,9 +100,8 @@ for i, (z, dr) in enumerate(((.92, .50), (.50, .80), (.10, .95), (-.28, .75), (-
     for a in (2.55, 2.95): p, n = K.hit(V(0, Y0, z + .1 * (a > 2.7)), V(np.sin(a), np.cos(a), 0), 1.6); L = dr * (1 if a < 2.7 else .7); K.tube([p - n * .03, p + V(.02, -L * .35, -.10), p + V(-.02, -L * .7, -.26), p + V(.03, -L, -.46)], [.020, .014, .008, .002], 'root', bz(z), 14, 5, True)
 for x, y, z, r_ in ((.35, .60, .75, .050), (.10, .46, -.30, .040), (.55, .72, -.85, .045), (.66, .40, -.10, .036), (.22, .30, .30, .028)): K.orb(V(x, y, z), (r_, r_ * 1.45, r_), 'drop', 'hips' if z < -.5 else B(f'drop{len(K.parts)}', 'spine', V(x, y, z)), (0, 1, 0), 9, 12, True, prof=[.55, .95, 1., .62, .16])
 # ---- whiskers of reed
-g8 = np.random.default_rng(8)
-for i in range(24):          # short stiff bristles, each out of its own dot in the muzzle pads
-    u, v = g8.uniform(-.9, 1.), g8.uniform(-.9, .75); p, n = K.hit(M(.145, -.20, .48), V(u, v, 1.05), .6); L = g8.uniform(.05, .11); K.tube([p - n * .01, p + n * L * .6 + V(0, -.01, 0), p + n * L + V(0, -.035, 0)], [.0040, .003, .0008], 'reed', 'head', 4, 4, True)
+for u, v, L in ((-.55, .55, .10), (.05, .62, .11), (.62, .52, .12), (-.80, .10, .10), (-.25, .16, .12), (.32, .14, .13), (.88, .08, .14), (-.55, -.28, .11), (.02, -.24, .13), (.58, -.26, .14), (.98, -.34, .14), (.30, .82, .10), (.95, .62, .12), (.80, -.62, .12)):          # few and strong: thick at the root, three-sided, each one fixed to the upper lip
+    p, n = K.hit(M(.145, -.17, .48), V(u, v * .8, 1.05), .6); K.tube([p - n * .02, p + n * L * .5 + V(0, -.012, 0), p + n * L * .92 + V(0, -.045, 0)], [.0105, .0075, .0012], 'reed', 'head', 4, 3, True)
 # ---- skin: water. Light net near the top, deep below; the flank is a window into the pond
 def deep(A, N, q, P):
     """Water: light at the top, deep green below."""
@@ -120,9 +119,12 @@ K.coat('#2f9a70', '#1f7a60', '#0f5a4e', 'hide', .10, marks=[deep, net, pale, pad
 K.pose = dict(spine=[-.03, .03, 0], chest=[-.03, .05, 0], neck=[.04, .10, 0], head=[.06, .14, .05], tail0=[.05, -.05, 0], tail1=[.10, -.08, 0], tail2=[.20, -.08, .10], faR=[.10, 0, -.05], faL=[-.15, 0, .05], root=[-.03, -.56, .03])
 from wonder import wonder
 wonder(K, flow=['root', ('lily', .5), ('lilyw', .5)], trace='ripples', power=(0, Y0, .30), reach=1.2, colors=['#0a3f3a', '#2f9a6a', '#fff0a8'])
+from scipy.spatial import cKDTree
+def fit(G0, B0):          # the water skin of the window bends with the body under it (it hung on one bone, so its front edge stood off the turning chest)
+    k = np.abs(G0['v'][:, 0]) > .42; d, j = cKDTree(B0['v']).query(G0['v'][k], 16); w = 1 / (d + .02) ** 2; W = np.einsum('ij,ijk->ik', w / w.sum(1, keepdims=True), B0['w'][j]); np.put_along_axis(W, np.argsort(-W, axis=1)[:, 4:], 0., 1); G0['w'][k] = W / W.sum(1, keepdims=True); print('window fitted', k.sum()); return G0
 W0 = kit.write_glb
 def write(path, bones, parts, **q):
-    W0(path, bones, parts + [K._glass(bones)], **q); d = open(path, 'rb').read(); n = struct.unpack('<I', d[12:16])[0]; J = json.loads(d[20:20 + n]); [(m.update(alphaMode='BLEND'), m.pop('alphaCutoff', None)) for m in J['materials'] if m['name'] == 'water']; j = json.dumps(J, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); d = d[:8] + struct.pack('<I', 12 + 8 + len(j) + len(d) - 20 - n) + struct.pack('<I', len(j)) + b'JSON' + j + d[20 + n:]; open(path, 'wb').write(d)
+    W0(path, bones, parts + [fit(K._glass(bones), next(p for p in parts if p['name'] == 'skin'))], **q); d = open(path, 'rb').read(); n = struct.unpack('<I', d[12:16])[0]; J = json.loads(d[20:20 + n]); [(m.update(alphaMode='BLEND'), m.pop('alphaCutoff', None)) for m in J['materials'] if m['name'] == 'water']; j = json.dumps(J, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); d = d[:8] + struct.pack('<I', 12 + 8 + len(j) + len(d) - 20 - n) + struct.pack('<I', len(j)) + b'JSON' + j + d[20 + n:]; open(path, 'wb').write(d)
 kit.write_glb = write
 K.save(res=.024, tris=40000)
 J = json.load(open(sys.argv[1] + '.json')); J['whole'] = True; json.dump(J, open(sys.argv[1] + '.json', 'w'))

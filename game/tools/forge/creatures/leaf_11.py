@@ -1,6 +1,6 @@
 """LEAF 11. CHISELM, the river carpenter.
 
-One idea: a canal runs through the carpenter: in at the shoulder, down three little lock gates along its flank, out round the ringed tail.
+One idea: his whole flank is a stair of water: broad steps of wood from tail to shoulder, a full bright pool on each, and the water falls up from step to step.
 Power: the water in the top lock, it piles up behind the gates, the gates let go and the whole river arrives with the timber, The Dam Lets Go
 Real animal, still readable: a beaver sitting up on its haunches, by the chisel teeth, the broad head and the paddle tail. Everything else is built: a stair of water with three gates, a tail that is the slice of an old tree with a moat in its bark.
 What cannot be: the water climbs the steps upward; barges as small as acorns wait at the gates of a living flank.
@@ -38,15 +38,10 @@ for i in range(4): p = AR[2] + V(.030 - .030 * i, .012 - .004 * i, .070); d = un
 b.ell('head', hc, [.205, .165, .185], .05); b.cap('head', M(.100, .070, -.07), M(.095, .055, .10), .092, .078, .05); b.ell('head', M(.150, -.050, .020), [.092, .105, .115], .05); b.cap('head', M(.058, -.025, .10), M(.056, -.045, .180), .100, .082, .05); b.ell('jaw', M(0, -.130, .085), [.105, .052, .105], .05); b.cap('jaw', M(0, -.09, -.02), [0, .84, .16], .11, .16, .08); b.ell('head', M(0, .020, .245), [.058, .038, .030], .015)
 b.ell('head', M(.165, .150, -.085), [.040, .046, .024], .02); b.cut('head', M(.171, .154, -.062), [.024, .028, .016], .008)
 K.nz = .42; K.mouth(-.170, .22, .42, .004, .16, 2.); K.nos = [M(.028, .022, .272)]
-def eyepaint(x, y):
-    S = x.shape; ix, iy, ir = -.02, .0, .92; dx, dy = x - ix, y - iy; r = np.hypot(dx, dy) / ir; an = np.arctan2(dy, dx); st = (noise3(np.stack([np.cos(an) * 5, np.sin(an) * 5, r * 1.2], 2).reshape(-1, 3), 3., 3) - .5).reshape(S)
-    C = ramp(['#7a4a24', '#4a2a1a', '#2a1614', '#160c10', '#0c060a'], np.clip((r.ravel() - .40) / .58 + .14 * st.ravel(), 0, 1)).reshape(*S, 3); C = mix(C, hexc('#10081a'), smooth(.66, .60, r)); E = C * (.22 * smooth(.46, .56, r) * smooth(1., .8, r) * smooth(.4, -.6, y))[..., None]
-    return alive(C, E, x, y, iris=(ix, iy, ir), pupil=(.64, .64), calm=.35, glow=.6, top=.5, light=(-.28, .30))
-K.eyeball((.27, .085, .16), (.80, .05, .60), 0, .062, 1.40, [(-1.0, .0), (-.74, .58), (-.14, .84), (.50, .74), (.98, .16), (.86, -.46), (.38, -.82), (-.26, -.84), (-.80, -.50)], sink=.010, hollow=(1.5, 1.4, .8), lift=.38, rim=(.0080, .0130), paint=eyepaint)
 b.cap('head', M(.080, .124, .135), M(.182, .112, .060), .030, .026, .030)          # the bone over the eye
 # ---- the canal: one broad stair of water down the flank, in over the shoulder, out to the tail
-ZG, YL, HW, SK = [.005, -.175, -.355], [.885, .690, .495, .325], .120, .075          # where the gates stand, height of the locks, half width, how far the gates lie slanted
-ZA, ZE = .215, -.505; XC = lambda z: np.interp(z, [-.505, -.355, -.10, .10, .215], [.300, .335, .325, .300, .225])
+ZG, YL, HW, SK = [.030, -.155, -.345], [.900, .705, .510, .325], .165, .060          # where the gates stand, height of the locks, half width, how far the gates lie slanted
+ZA, ZE = .225, -.545; XC = lambda z: np.interp(z, [-.505, -.355, -.10, .10, .215], [.415, .400, .365, .325, .250])
 def level(z, w): z = z - SK * w; return YL[0] + sum((YL[i + 1] - YL[i]) * smooth(ZG[i] + .012, ZG[i] - .026, z) for i in range(3))
 def canal(z, w, h=0.): return V(XC(z) + w * HW * .84, level(z, w) - w * HW * .55, z) + V(.55, .84, 0) * h
 LB = lambda z: 'chest' if z > ZG[0] else 'spine' if z > ZG[1] else 'hips'
@@ -60,6 +55,10 @@ b.ell('tail1', TC, [RX * .97, RZ * .97, .052], .02, np.stack([X_, TU, TN], 1))
 for i in range(26): a0, a1 = [PI * q / 26 for q in (i, i + 1)]; b.cap('tail1', tq(a0, .97), tq(a1, .97), .060, .060, .012)
 for i in range(40): a0, a1 = [PI * q / 40 for q in (i, i + 1)]; b.slab('tail1', tq(a0, .88, .062), tq(a1, .88, .062), .046, .046, TN, 1., .004, -1)
 K.freeze()
+EYP, EYN = K.hit(M(.10, .070, .08), V(.80, .05, .60), .4); EYD = unit(EYN + V(0, .0, .25)); EYC = EYP - EYN * .012
+def eyeb(P, N, t, x, c, e):          # round, dark, beaver; one fixed light
+    f = np.clip((t - .5) * 2, 0, 1) ** 1.3; c = ramp(['#0c060a', '#0c060a', '#160c10', '#4a2a16', '#8a5a2a', '#5a3418', '#080508', '#040304', '#040304'], f); sp = smooth(.976, .988, N @ unit(EYD + V(.0, .42, .20))); return mix(c, hexc('#fff8ec'), sp), 0 * t, sp[:, None] * .9 + c * .12
+K.paint('eyeb', ['#ffffff'], eyeb, rough=.1); K.orb(EYC, (.031, .031, .026), 'eyeb', 'head', EYD, 19, 26, mirror=True)
 # ---- the coat: long wet strands, plum on the back, tangerine down the belly
 def strandart(P, N, t, x, c, e):
     fr = smooth(-.10, .55, N[:, 2] * .7 - .3 * N[:, 1]) * smooth(.26, .10, np.abs(P[:, 0])) * smooth(1.02, .85, P[:, 1]); back = ramp(['#2e1226', '#5a2438', '#8a3e46', '#c0705a'], np.clip(t * 1.0 + .25 * (noise3(P, 9., 2) - .5), 0, 1)); fro = ramp(['#8a3428', '#d8642a', '#f59a3c', '#ffd08a'], np.clip(t + .2 * (noise3(P, 9., 2) - .5), 0, 1)); c = mix(back, fro, fr); wet_ = smooth(.30, .05, x) * smooth(.15, .4, t); fine = noise3(np.c_[x * 9, t * 1.2, P[:, 1] * 3], 1.5, 2) - .5; return c * (1 + .5 * fine)[:, None] + .10 * wet_[:, None], .0014 * wet_, e
@@ -74,9 +73,9 @@ def rows(o0, o1, cnt, a0, a1, m_, sz, bones, down=V(0, -1, 0), skip=lambda p: Fa
             mid = a < .04 or a > 3.10; p, n = K.hit(o, V(np.sin(a), .0, np.cos(a)), .6); p[0] *= not mid
             if skip(p) or WT.query(p)[0] < near: continue
             K.hug(p, down + V(rr.normal(0, .10) * (not mid), 0, rr.normal(0, .10)), n, sz * rr.uniform(.8, 1.35), sz * rr.uniform(.13, .18), 'strand', bones(p), 'petal', .004, rr.uniform(.008, .024), .22, side=rr.normal(0, .12) * (not mid), mirror=not mid, m=8, nx=3)
-rows((0, .90, .08), (0, .20, -.18), 13, 0, PI, 13, .150, lambda p: 'chest' if p[1] > .68 else 'spine' if p[1] > .42 else 'hips', skip=lambda p: np.linalg.norm(p - V(.225, .235, .06)) < .13 or (p[2] > .16 and p[0] > .15 and p[1] > .55))
+rows((0, .90, .08), (0, .20, -.18), 11, .55, PI, 10, .135, lambda p: 'chest' if p[1] > .68 else 'spine' if p[1] > .42 else 'hips', skip=lambda p: np.linalg.norm(p - V(.225, .235, .06)) < .13 or (p[2] > .16 and p[0] > .15 and p[1] > .55))
 rows((.215, .36, .04), (.225, .14, .06), 5, .35, 2.6, 7, .120, lambda p: 'baR')
-rows(tuple(M(0, .06, -.04)), tuple(M(0, -.12, -.02)), 6, .95, PI, 8, .105, lambda p: 'head', down=V(0, -.8, -.5), skip=lambda p: np.linalg.norm(p - K.ball['c']) < .11 or p[2] > hc[2] + .05)
+rows(tuple(M(0, .06, -.04)), tuple(M(0, -.12, -.02)), 6, .95, PI, 8, .105, lambda p: 'head', down=V(0, -.8, -.5), skip=lambda p: np.linalg.norm(p - EYC) < .11 or p[2] > hc[2] + .05)
 for i in range(6): p, n = K.hit(lerp(AR[0], AR[1], .15 + .16 * i), V(.9, .2, .3), .3); [K.hug(p + V(0, 0, dz), AR[1] - AR[0] + V(0, 0, rr.normal(0, .05)), n, .110, .017, 'strand', 'faR', 'petal', .004, .012, .22, mirror=True, m=7, nx=3) for dz in (-.045, 0, .045)]
 K.lay()
 # ---- water: one bright sheet over three steps, white where it falls
@@ -89,27 +88,27 @@ WS = np.linspace(-1.0, 1.0, 11)
 for z0, z1, bn in ((ZA, ZG[0] + .09, 'chest'), (ZG[0] + .09, ZG[1] + .09, 'spine'), (ZG[1] + .09, ZE, 'hips')): sheet_(np.linspace(z0, z1, int(abs(z0 - z1) / .0075)), WS, bn)
 for i, zg in enumerate(ZG):          # foam where it lands
     for k in range(13): w = lerp(-.92, .98, k / 12); K.orb(canal(zg + SK * w - .040 - .010 * (k % 2), w, .006), .014 + .007 * ((k * 7) % 3 == 0), 'foam', LB(zg - .03), (0, 1, 0), 5, 7, True)
-def fall(P, w, bone, wx=X_): K.tube(P, w, 'canal', bone, 18, 11, True, 0., flat=.30, up=wx)
-fall([canal(ZE + .03, 0, -.01), canal(ZE, 0, -.005) + V(-.02, -.03, -.05), V(.20, .262, -.640), V(.115, .300, -.720), tq(PI - .30, .88, .050)], [.110, .100, .075, .055, .042], 'tail0', V(0, 1, 0))
+def fall(P, w, bone, wx=X_): K.tube(P, w, 'canal', bone, 20, 11, True, 0., flat=.34, up=wx)
+fall([tq(PI - .42, .86, .050), tq(PI - .20, .98, .10), V(.255, .43, -.66), canal(ZE - .02, 0, .05), canal(ZE + .05, 0, .010)], [.050, .066, .088, .110, .105], 'tail0', V(0, 1, 0))
 MO = np.array([tq(a, .88, .044) for a in np.linspace(0, 2 * PI, 61)]); K.tube(MO, [.042, .042], 'canal', 'tail1', seg=10, raw=True)
 # ---- quays of split logs along both edges, three gates that meet in a point
 for w, h, rad_ in ((-1.13, .014, .020), (1.13, .012, .022)):
     for i in range(4):
         z0, z1 = ([ZA] + ZG)[i] + SK * w, (ZG + [ZE])[i] + SK * w; z0, z1 = min(z0, ZA + .02) - .004, max(z1, ZE - .01) + .004
         if z0 - z1 > .03: K.tube([V(XC(z) + w * HW * .84, YL[i] - w * HW * .55, z) + V(.55, .84, 0) * h for z in np.linspace(z0, z1, 5)], [rad_, rad_], 'plank', LB((z0 + z1) / 2 - SK * w), 7, 7, True, .06)
+def upfall(p0, p1, bone, wx, w0, w1, rise=.085, out=.05, m=15, nx=9):          # the water leaves the lower pool, climbs in one smooth sheet and lies down in the upper one
+    q = np.linspace(0, 1, m); C = lerp(p0, p1, q ** 1.5) if False else np.array([p0 * (1 - k) + p1 * k + V(0, rise * np.sin(PI * k) ** .8 * (.35 + .65 * k), 0) + V(1, 0, -.4) * out * np.sin(PI * k) for k in q]); W = lerp(w0, w1, q); X = np.linspace(-1, 1, nx); v = np.concatenate([C + wx * (W * x_)[:, None] + V(0, .010, 0) * np.sin(x_ * 6 + q * 5)[:, None] - V(0, .030, 0) * x_ ** 2 for x_ in X]); f = np.array([g for i in range(nx - 1) for j in range(m - 1) for g in ([i * m + j, i * m + j + 1, i * m + m + j], [i * m + m + j, i * m + j + 1, i * m + m + j + 1])])
+    for k in (1, -1): K.mesh(v, f[:, ::k], np.tile(q, nx), np.repeat(np.abs(X), m), 'up', bone, True)
+K.paint('up', ['#12b4cc', '#4af0e4', '#c8fff6', '#ffffff'], lambda P, N, t, x, c, e: (mix(c, hexc('#ffffff'), .75 * smooth(.52, .66, noise3(np.c_[x * 9, t * 1.6, 0 * t], 1.4, 2))), 0 * t, c * .55), rough=.25)
 for i, zg in enumerate(ZG):
-    bn = LB(zg + .01); at_ = lambda w, h: V(XC(zg) + w * HW * .84, YL[i] - w * HW * .55, zg + SK * w + .012 + .040 * (1 - abs(w))) + V(.42, .91, 0) * h
-    for w in (-1.13, 1.13): K.tube([at_(w, -.07), at_(w, .062)], [.0260, .0235], 'beam', bn, 4, 8, True); K.orb(at_(w, .064), (.026, .010, .026), 'cut', bn, V(.42, .91, 0), 4, 9, True)
-    for w0, w1 in ((-1.05, -.06), (1.05, .06)):
-        for k in range(3): w = lerp(w0, w1, (k + .5) / 3); K.tube([at_(w, -.030), at_(w, .040)], [.0195, .0195], 'plank', bn, 4, 5, True, flat=.6)
-        K.tube([at_(w0 * 1.02, .044), at_(w1, .044)], [.0145, .0105], 'beam', bn, 5, 7, True)
+    wx = V(HW * .84, -HW * .55, SK); p0 = canal(zg - .075, 0, .004); p0[1] = YL[i + 1] + .004; p1 = canal(zg + .070, 0, .010); p1[1] = YL[i] + .008; upfall(p0, p1, LB(zg - .03), wx, .84, .72)
 def barge(o, L, bone, cargo, d=V(0, 0, 1)):
     u_ = V(0, 1, 0); K.tube([o + d * L * .62 + u_ * .026, o + d * L * .42 + u_ * .005, o, o - d * L * .42 + u_ * .005, o - d * L * .58 + u_ * .024], [.007, .028, .035, .029, .011], 'hull', bone, 12, 9, True, flat=.7, up=(1, 0, 0)); 
     for k in range(4): K.orb(o - d * L * (.06 + .10 * k) + V(.011 * (-1) ** k, .032, 0), .0145, 'fruit', bone, (0, 1, 0), 5, 7, True)
 barge(canal(.120, .0, .012), .095, 'chest', 'moss'); barge(canal(-.060, .25, .012), .085, 'spine', 'moss'); barge(canal(-.250, .10, .012), .085, 'hips', 'moss')
 def slab_face(): n, m = 12, 48; T = np.linspace(.01, 1, n); A = np.linspace(0, 2 * PI, m + 1); G = np.array([tq(a, .80 * t, .054 * np.sqrt(max(.0, 1 - (.80 * t) ** 2 * .55)) + .006) for t in T for a in A]); M_ = m + 1; F = np.array([q for i in range(n - 1) for j in range(m) for q in ([i * M_ + j, i * M_ + j + 1, (i + 1) * M_ + j], [(i + 1) * M_ + j, i * M_ + j + 1, (i + 1) * M_ + j + 1])]); q = np.cross(G[F[M_, 1]] - G[F[M_, 0]], G[F[M_, 2]] - G[F[M_, 0]]); F = F if q @ TN > 0 else F[:, ::-1]; K.mesh(G, F, np.repeat(T, M_), np.repeat(T, M_), 'cut', 'tail1', False)
 slab_face()
-K.tube([M(.031, -.070, .228), M(.031, -.140, .246), M(.030, -.232, .230)], [.028, .030, .023], 'tooth', 'head', 7, 8, True, flat=.55, up=(1, 0, 0))
+K.tube([M(.027, -.080, .222), M(.027, -.140, .236), M(.027, -.196, .222)], [.024, .026, .019], 'tooth', 'head', 7, 8, True, flat=.55, up=(1, 0, 0))
 # ---- moss on the shoulders and along the back, leaf scales for the coat
 it = {}
 for i in range(150):
@@ -127,7 +126,7 @@ def tail(A, N, q, P): d = (A - TC) @ TN; m = smooth(-.68, -.74, A[:, 2]); g = no
 def belly(A, N, q, P): return smooth(.24, .13, A[:, 0]) * smooth(.0, .5, N[:, 2]) * smooth(.98, .85, A[:, 1]) * (A[:, 2] > -.05), ramp(['#a8442a', '#e8832b'], noise3(P, 8., 2)), 0.
 def paws(A, N, q, P): return np.maximum(smooth(.10, .05, A[:, 1]), smooth(.13, .07, np.linalg.norm(A - AR[2] - V(0, 0, .05), axis=1))) * .9, '#3a1628', 0.
 def muzz(A, N, q, P): D = (A - M(.05, -.06, .19)) / V(.13, .085, .12); return smooth(1.2, .8, np.linalg.norm(D, axis=1)) * .7, '#c88a6a', 0.
-K.coat('#4a2036', '#7a3a44', '#c07a5a', 'fur', .045, marks=[belly, paws, muzz, quay, wet, tail, K.m_lid('#1a0a18', .003, .008, .7)], nose='#2a1020', mouthc='#5a1a2a', tone=.18, gap=.42); K.shade = (.62, .46, .66)
+K.coat('#4a2036', '#7a3a44', '#c07a5a', 'fur', .045, marks=[belly, paws, muzz, quay, wet, tail], nose='#2a1020', mouthc='#5a1a2a', tone=.18, gap=.42); K.shade = (.62, .46, .66)
 K.pose = dict(spine=[.02, .04, 0], chest=[.02, .05, 0], neck=[.0, .12, 0], head=[.04, .20, .04], tail0=[-.05, -.20, 0], tail1=[.10, -.12, -.36], root=[0, -.56, 0], faL=[-.22, 0, 0], faR=[.06, 0, 0])
 from wonder import wonder
 wonder(K, flow=['canal', 'foam'], trace='ripples', power=tuple(canal(.10, 0)), reach=.28, colors=['#0f7a8a', '#28dcd8', '#e8fffa'])

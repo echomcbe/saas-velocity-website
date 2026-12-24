@@ -20,20 +20,17 @@ for i, j in enumerate(TJ): B(TB[i], TB[i - 1] if i else 'chest', L[j])
 for j in range(6, 42, 3): b.cap('head' if j < 26 else 'neck', L[j], L[j + 3], .017 + .010 * float(bump(j - 12, 5)), .017 + .010 * float(bump(j - 9, 5)), .02)      # only a fine frosted nerve runs through the clear head ...
 b.ell('head', h(0, .010, -.02), [.030, .028, .026], .02)
 K.freeze()
-# the eyes: no ball. Two deep pools of night stand inside the clear head, soft at their edge from every side; in each floats a small star of real ice with a light behind it
-def pool(c0, c1, k):
-    return lambda t, x: (lambda n_: (mix(np.broadcast_to(hexc(c1), (*t.shape, 3)), hexc(c0), n_), np.full(t.shape, k), np.zeros((*t.shape, 3)) + hexc(c1) * .04))(.5 + .5 * np.cos(PI * t))
-for i, (c0, c1, k, rr) in enumerate((('#1a2a8c', '#4a5ae0', .30, 1.0), ('#101c70', '#2c3cc0', .45, .91), ('#060c40', '#141f80', .66, .83), ('#02041c', '#2446c4', 1., .74))):
-    S.tex(f'pool{i}', 64, 64, pool(c0, c1, k), rough=.9, blend=k < 1)
-tn('star', ['#e2f8ff', '#ffffff', '#ffffff'], glow=(2.2, 1.6), rough=.4); S.tex('starl', 128, 128, halo('#8fd4ff', '#2f6cf4', 1.3, .36))
+# the eyes: no ball and no disc. Two shallow bowls of night are let into the inside of the clear hood, solid, so that nothing see-through can cut them; the colour sinks from pale blue at the rim to deep night, and a small star of real ice floats above the bottom
+def bowlp(t, x): c = R3(['#030722', '#061040', '#12268a', '#3a62d6', '#86baf6', '#bfeafc'], np.clip(t ** 1.5 + .05 * (nz(t, np.cos(x * PI), 3, 3, 5, 3) - .5) * smooth(.2, .7, t), 0, 1)); return c, np.ones(t.shape), c * (.30 + .25 * smooth(.6, 1., t))[..., None]
+S.tex('bowl', 256, 256, bowlp, blend=False, rough=.9); tn('star', ['#d4f3ff', '#f4fdff', '#ffffff'], glow=(1.5, 1.2), rough=.4)
 for sg in (1, -1):
-    c_ = h(.094 * sg, .002, .054); D_ = unit(V(.34 * sg, .02, .94)); e1 = unit(np.cross(Y_, D_)); e2 = np.cross(D_, e1); RR = align(D_) if False else np.stack([e1, e2, D_], 1)
-    for i, rr in enumerate((1.0, .88, .74, .58)): S.shell(f'pool{i}', c_ - D_ * .002 * i, V(.071, .080, .026) * rr, 'head', n=13, m=22, R=RR)
-    p_ = c_ + D_ * .0225; S.card('starl', c_ + D_ * .0195, .062, 'head', face=D_)
+    c_ = h(.094 * sg, .002, .074); D_ = unit(V(.34 * sg, .02, .94)); e1 = unit(np.cross(Y_, D_)); e2 = np.cross(D_, e1); rr, aa = np.meshgrid(np.linspace(0, 1, 12), np.linspace(-PI, PI, 33), indexing='ij'); rad_ = e1 * .070 * np.cos(aa)[..., None] + e2 * .079 * np.sin(aa)[..., None]
+    S.grid('bowl', c_ + rad_ * rr[..., None] - D_ * (.046 * (1 - rr ** 2.2))[..., None], unit3((D_ - rad_ / .075 * (.75 * rr ** 1.2)[..., None]).reshape(-1, 3)).reshape(*rr.shape, 3), rr, aa / TAU + .5, 'head')
+    p_ = c_ - D_ * .016
     for k in range(6):
-        a = TAU * k / 6 + PI / 2; d = e1 * np.cos(a) + e2 * np.sin(a); K.crystal(p_, d, .047, .0040, 'star', 'head', mirror=False, sides=4)
+        a = TAU * k / 6 + PI / 2; d = e1 * np.cos(a) + e2 * np.sin(a); K.crystal(p_, d, .040, .0027, 'star', 'head', mirror=False, sides=4)
         for u in (.42, .68):
-            for z in (1, -1): d2 = e1 * np.cos(a + z * 1.0) + e2 * np.sin(a + z * 1.0); K.crystal(p_ + d * .047 * u, d2, .0165 * (1.25 - u * .6), .0026, 'star', 'head', mirror=False, sides=4)
+            for z in (1, -1): d2 = e1 * np.cos(a + z * 1.0) + e2 * np.sin(a + z * 1.0); K.crystal(p_ + d * .040 * u, d2, .0140 * (1.25 - u * .6), .0018, 'star', 'head', mirror=False, sides=4)
 # the frost flower that grows behind the eyes
 tn('flo', ['#ff8f98', '#b9b2ff', '#8fd8ff', '#ffffff'], glow=(.10, .35), rough=.35); FL = h(0, .085, -.060)
 for ring, (n_, l_, w_, tilt, ph) in enumerate(((9, .205, .0380, .04, .0), (9, .160, .0330, .30, .35), (6, .090, .0250, .80, .2))):
@@ -62,9 +59,13 @@ for i, (j, a, q, l) in enumerate(((39, .6, .70, .040), (43, 2.6, .78, .030), (47
 def glass(t, x):
     a = np.abs(x); th = nz(t, np.cos(x * PI), 2.4, 1.2, 3, 3) - .5; c = R3(['#d8f6ff', '#bfeeff', '#a9e4fb', '#a4dcfa', '#97b6f8', '#8f7af0', '#7a5ce2', '#b9a2ff'], np.clip(t * 1.05 + .10 * th, 0, 1)); hp = np.exp(-((t - .370) / .125) ** 2); c = mix(c, hexc('#ff7566'), .60 * hp); fr = np.abs(nz(t, np.cos(x * PI) + .3 * np.sin(x * PI), 9, 5, 21, 4) - .5) * 2; fern = smooth(.09, .0, fr) * (smooth(.30, .22, t) * smooth(.05, .12, t) * .0 + smooth(.62, .85, t) * .5)
     rimh = (bump(np.abs(x + .42), .055) + bump(np.abs(x - .58), .055)) * smooth(.012, .05, t) * smooth(.21, .14, t); sh = .8 * rimh + bump(x + .20 + .10 * (t - .4), .030) * smooth(.17, .23, t) * smooth(.62, .46, t) + .8 * np.maximum(bump(x + .17 + .5 * (t - .10), .022), .55 * bump(x - .27 - .4 * (t - .10), .050)) * smooth(.035, .07, t) * smooth(.175, .11, t) + .55 * bump(x + .30 + .10 * (t - .4), .013) * smooth(.20, .26, t) * smooth(.58, .44, t) + .5 * bump(x - .42, .03) * smooth(.16, .26, t) * smooth(.66, .5, t); c = mix(c, V(1, 1, 1), np.clip(.9 * sh + fern, 0, 1))
-    al = .12 + .20 * smooth(.02, .09, t) * smooth(.34, .15, t) + .30 * smooth(.055, .0, t) + .14 * hp + .40 * smooth(.60, .90, t) + .62 * sh + .3 * fern + .06 * th; tE = float(np.argmin(np.abs(L[:60, 1] - (hc[1] + .002)))) / 120; win = smooth(1.30, .85, np.hypot((t - tE) / .034, (a - .215) / .185)); wall = smooth(.44, .70, a) * smooth(.004, .05, t) * smooth(.245, .19, t); c = mix(c, hexc('#a6ecff'), .55 * wall); al = al * (1 - .88 * win) + .46 * wall + .10 * bump(np.hypot((t - tE) / .034, (a - .215) / .185) - 1.2, .10); return c, np.clip(al, 0, .95), c * (.03 + .60 * hp + .05 * smooth(.6, .9, t) + .22 * wall)[..., None]
+    al = .12 + .20 * smooth(.02, .09, t) * smooth(.34, .15, t) + .30 * smooth(.055, .0, t) + .14 * hp + .40 * smooth(.60, .90, t) + .62 * sh + .3 * fern + .06 * th; tE = float(np.argmin(np.abs(L[:60, 1] - (hc[1] + .002)))) / 120; win = smooth(1.30, .85, np.hypot((t - tE) / .034, (a - .215) / .185)); wall = smooth(.44, .70, a) * smooth(.004, .05, t) * smooth(.245, .19, t); c = mix(c, hexc('#a6ecff'), .55 * wall); al = al * (1 - .88 * win) + .05 * wall + .10 * bump(np.hypot((t - tE) / .034, (a - .215) / .185) - 1.2, .10); return c, np.clip(al, 0, .95), c * (.03 + .60 * hp + .05 * smooth(.6, .9, t) + .22 * wall)[..., None]
 S.tex('glass', 1280, 512, glass, rough=.5); names = ['head', 'neck', 'chest', *TB]; ctr = np.array([11, 22, 45, *[j + 4 for j in TJ]]) / 120.; m = 81; jj = np.linspace(0, 1, m); C = np.stack([np.interp(jj, tq, L[:, k]) for k in range(3)], 1); R_ = np.interp(jj, tq, MR); T = unit3(np.gradient(C, axis=0)); F_ = unit3(np.cross(X_, T)); F_ = F_ * np.sign(F_[30] @ V(0, 0, 1)); a = np.linspace(-PI, PI, 37); tt, xx = np.meshgrid(jj, a / TAU + .5, indexing='ij'); N = F_[:, None] * np.cos(a)[None, :, None] + X_ * np.sin(a)[None, :, None]
 wt = [(q, np.tile(np.interp(jj, ctr, np.eye(len(ctr))[i])[:, None], (1, 37))) for i, q in enumerate(names)]; S.grid('glass', C[:, None] + N * R_[:, None, None], N, tt, xx, wt)
+# the back of the hood is a sheet of its own and is drawn first: the game draws see-through things in the order they were made, and this one must never lie over the eyes
+def wallp(t, x): a = np.abs(x); w = smooth(.42, .68, a) * smooth(.004, .05, t) * smooth(.245, .19, t); c = mix(np.broadcast_to(hexc('#c4f3ff'), (*t.shape, 3)), hexc('#8fdcff'), smooth(.5, 1., a)); return c, .56 * w, c * (.22 * w)[..., None]
+S.tex('wall', 256, 512, wallp, rough=.6)
+for sl in (slice(0, 12), slice(25, 37)): S.grid('wall', (C[:, None] + N * (R_ * .975)[:, None, None])[:22, sl], N[:22, sl], tt[:22, sl], xx[:22, sl], [(q, w[:22, sl]) for q, w in wt]); S.q.insert(0, S.q.pop())
 def inner(t, x): c, al, e_ = glass(t, x); return c, np.clip(.05 + .22 * smooth(.26, .32, t) * smooth(.60, .52, t) + .35 * smooth(.55, .8, t), 0, 1), e_
 S.tex('inner', 256, 64, inner, rough=.5); s0 = 20; S.grid('inner', C[s0:, None] + N[s0:] * (R_[s0:] * .84)[:, None, None], N[s0:], tt[s0:], xx[s0:], [(q, w[s0:]) for q, w in wt])
 S.tex('glow', 128, 128, halo('#ff9a7c', '#ff5a50', .75, .48)); S.card('glow', HC + V(0, 0, -.08), .560, 'heart')

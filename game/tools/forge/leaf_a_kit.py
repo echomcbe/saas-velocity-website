@@ -63,6 +63,15 @@ class Leafy(Beast):
         if callable(p.get('art')): c, h2, e = p['art'](P, N, t, x, c, e); h = h + h2
         return c, h, r, e
     def mesh(s, v, f, t, x, pal, bone, mirror=False): s.parts.append(((np.asarray(v, float), np.asarray(f), np.c_[np.clip(t, 0, 1) * .9995 + 2 * s.T(pal), np.clip(x, 0, 1)]), 8, bone, mirror))
+    def glassy(s, rough=.6):
+        """Allows K.glass(v, f, x, paint, bone): veils that thin out (paint returns colour, height, alpha, light). Call once before the first veil."""
+        import types, struct, kit, json as js, earth_a_kit as EK
+        s.GL = []; s.glass_rough = rough; s.glass = types.MethodType(EK.Rock.glass, s); s._glass = types.MethodType(EK.Rock._glass, s); W0 = kit.write_glb
+        def write(path, bones, parts, **q):
+            W0(path, bones, parts + ([s._glass(bones)] if s.GL else []), **q)
+            if not s.GL: return
+            d = open(path, 'rb').read(); n = struct.unpack('<I', d[12:16])[0]; J = js.loads(d[20:20 + n]); [(m.update(alphaMode='BLEND'), m.pop('alphaCutoff', None)) for m in J['materials'] if m['name'] == 'water']; j = js.dumps(J, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); d = d[:8] + struct.pack('<I', 12 + 8 + len(j) + len(d) - 20 - n) + struct.pack('<I', len(j)) + b'JSON' + j + d[20 + n:]; open(path, 'wb').write(d)
+        kit.write_glb = write
     def leaflets(s, items, pal, bone, fold=.3, curl=.12, back=True, mirror=False):
         """Lean leaves for crowns: 6 triangles in front and 4 behind, so that the pack has nothing to melt. items as in blades: (root, direction, face, length, half width[, bend])."""
         TT = np.array([0, .30, .66, 1, .66, .30, .45]); XX = np.array([0, .86, .80, 0, -.80, -.86, 0]); UP = np.array([0, 0, -.02, -.05, -.02, 0, 1.]); F1 = np.array([[6, i, (i + 1) % 6] for i in range(6)]); F2 = np.array([[0, 5, 1], [1, 5, 4], [1, 4, 2], [2, 4, 3]]); VV, FF = [], []

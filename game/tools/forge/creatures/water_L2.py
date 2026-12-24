@@ -103,25 +103,26 @@ def shore(g):      # three gates, three shores and three times: morning mist, re
             c = mix(c, ramp(['#b8fff0', '#4fe0d8', '#18a8c8', '#0c6aa0'], np.clip(depth * 1.05 + .25 * (N_(3, 9, 2) - .5), 0, 1)), smooth(hz + .004, hz - .004, y)); fl = .085 + .13 * noise3(np.c_[x * 3.5 + 2, o, o], 1., 4); id_ = cracks(np.c_[x * 1.0, y * hh / w, o], .10, 6, .2); reef = smooth(.01, -.01, y - fl - .035 * id_[2]); c = mix(c, ramp(['#ff5a6e', '#ff9a4a', '#ffd86a', '#c86ae0', '#ff7fb0'], id_[1]) * (.75 + .5 * id_[2])[:, None], reef)
             ray = smooth(.60, .75, noise3(np.c_[(x + y * .35) * 6, o, o + 3], 1., 2)) * depth ** .3 * (1 - depth) * (y < hz); c = mix(c, WHITE, ray * .45); gl = .42
         else:      # night: stars and a thin moon, dark hills, the lamps of a harbour and their long lights on the water
-            c = ramp(['#3a4a8a', '#24306c', '#141c4a', '#0a1030'], sky); st = smooth(.66, .80, cracks(np.c_[x, y * hh / w, o], .060, 8, .1)[2]) * (cracks(np.c_[x, y * hh / w, o], .060, 8, .1)[1] > .45) * smooth(.15, .35, sky); mo = np.hypot(x - .34, (y - .72) * hh / w); mn = smooth(.145, .13, mo) * smooth(.115, .13, np.hypot(x - .285, (y - .745) * hh / w)); lt = np.clip(st + mn, 0, 1); c = mix(c, X('#fff8dc'), lt); c = mix(c, X('#8fa0e0'), np.exp(-(mo / .30) ** 2) * .30)
+            c = ramp(['#6f86c8', '#4058a4', '#263a80', '#1a2860'], sky); st = smooth(.66, .80, cracks(np.c_[x, y * hh / w, o], .060, 8, .1)[2]) * (cracks(np.c_[x, y * hh / w, o], .060, 8, .1)[1] > .45) * smooth(.15, .35, sky); mo = np.hypot(x + .12, (y - .66) * hh / w); mn = smooth(.215, .20, mo) * (.82 + .30 * noise3(np.c_[x * 7, y * 9, o], 1., 3)); lt = np.clip(st + mn, 0, 1); c = mix(c, X('#fff8dc'), lt); c = mix(c, X('#8fa0e0'), np.exp(-(mo / .48) ** 2) * .55)
             L = hill(.02, .26, 2.4, 5.); c = mix(c, X('#0c1434'), smooth(.008, -.006, y - L)); cel = cracks(np.c_[x, y * hh / w, o], .075, 4, .15); lamp = smooth(.52, .72, cel[2]) * (cel[1] > .35) * (y > hz + .005) * (y < np.minimum(L - .015, hz + .17)); col = ramp(['#ff9a3a', '#ffd070', '#fff0c0'], cel[1]); c = mix(c, col, lamp)
-            sea = smooth(hz + .004, hz - .004, y); c = mix(c, ramp(['#2a3a78', '#141f50', '#0a1234'], np.clip(depth + .3 * (rf - .5), 0, 1)), sea); tr = smooth(.60, .74, noise3(np.c_[x * 13, o, o + 6], 1., 2)) * smooth(.40, .62, rf) * smooth(1.05, .1, depth) * sea; c = mix(c, X('#ffc860'), tr * .95); e = X('#ffc860') * (lamp + .8 * tr)[:, None] + X('#fff4d0') * (lt * .8)[:, None]; gl = .30
-        c = mix(c, FOAM, smooth(.93, .99, t) * .5); return c, .97, c * gl + e
+            sea = smooth(hz + .004, hz - .004, y); c = mix(c, ramp(['#2a3a78', '#141f50', '#0a1234'], np.clip(depth + .3 * (rf - .5), 0, 1)), sea); tr = smooth(.10 + .22 * depth, .02, np.abs(x + .12)) * smooth(.40, .56, N_(4, 60, 3)) * sea; c = mix(c, X('#fff0c4'), tr * .95); e = X('#fff0c4') * (.75 * tr)[:, None] + X('#ffc860') * lamp[:, None] + X('#fff4d0') * (lt * .8)[:, None]; gl = .30
+        c = mix(c, FOAM, smooth(.95, .995, t) * .35) * (.70, .74, .95)[g]; return c, 1., c * gl * .75 + e
     return fn
 def card(g, dz, paint, bulge=0., px=300, k=.985):      # an arch shaped picture inside the ring at its own distance; bulge: its middle lies still deeper
     cx, cz, w, hh, r = GATE[g]; s = np.linspace(0, 1, 14)[:, None]; a = np.linspace(0, np.pi, 40)[None]; W.sheet(np.stack([cx + np.cos(a) * w * s * k, .12 + np.sin(a) ** .86 * hh * s * k, cz + dz * r - bulge * r * (1 - s ** 2) * np.ones_like(a)], 2), paint, f'coil{g}', 'gate', px)
-def land(g, L_, cols, alpha=1., glow=.25, sun=None, foot=None):      # one range of land or reef: everything under a jagged line, clear above it
-    cx, cz, w, hh, r = GATE[g]
-    def fn(t, q, P): x, y = (P[:, 0] - cx) / w, P[:, 1] / hh; o = 0 * x; top = L_(x, o); n_ = noise3(np.c_[x * 7, y * 9, o + 2], 1., 4); d = np.clip((top - y) / .22, 0, 1); c = ramp(cols, np.clip(d + .45 * (n_ - .5), 0, 1)); al = smooth(-.006, .008, top - y) * alpha; al = al if foot is None else al * smooth(foot - .03, foot + .05, y); return c, np.maximum(al, .03), c * glow
-    return fn
+def land(g, dz, L_, cols, glow=.18, n=56):      # one range of land or reef at its own distance: a real shape cut along its crest, nothing clear above it
+    cx, cz, w, hh, r = GATE[g]; x = np.linspace(-.985, .985, n); arch = .12 / hh + .985 * np.clip(1 - x ** 2, 0, 1) ** .43; top = np.clip(L_(x, 0 * x), .02, 1.); top = np.minimum(top, arch); v = np.linspace(0, 1, 4)[:, None]; y = .012 + (top - .012) * v
+    def fn(t, q, P): xx, yy = (P[:, 0] - cx) / w, P[:, 1] / hh; n_ = noise3(np.c_[xx * 7, yy * 9, 0 * xx + 2], 1., 4); d = np.clip((1 - t) * .9 + .55 * (n_ - .5), 0, 1); c = ramp(cols, d) * .74; return c, 1., c * glow
+    W.sheet(np.stack([cx + x[None] * w * np.ones_like(y), .10 + y * hh, 0 * y + cz + dz * r], 2)[:, ::-1], fn, f'coil{g}', 'land', 200)
 NZ = lambda x, o, f, sd, k=4: noise3(np.c_[x * f + sd, o, o], 1., k)
-LAYERS = [
-    [(-.30, land(0, lambda x, o: .33 + .34 * NZ(x, o, 2.0, 9.) * smooth(-.15, .75, np.abs(x + .1)), ['#c2d2e2', '#8fb0c8', '#dfe6e6'], .96, .45, foot=.27)), (.12, land(0, lambda x, o: .17 + .30 * NZ(x, o, 2.6, 21.) * smooth(.12, .85, np.abs(x)), ['#6f9ab0', '#3f7484', '#285a66'], .97, .22)), (.50, land(0, lambda x, o: .035 + .24 * np.maximum(0, NZ(x, o, 30., 3., 2) - .38) * smooth(.30, .85, np.abs(x)) * 3.2, ['#2a6a60', '#164a48', '#0c3234'], .98, .10))],
-    [(-.25, land(1, lambda x, o: .13 + .26 * NZ(x, o, 3.0, 5.) * smooth(-.1, .8, np.abs(x)), ['#5fc6c8', '#2f9fb4', '#1f7f9c'], .85, .40)), (.12, land(1, lambda x, o: .08 + .30 * NZ(x, o, 5.0, 13.) ** 1.3 * smooth(.0, .8, np.abs(x - .1)), ['#ffb0a0', '#ff7a7a', '#b04a8a'], .98, .28)), (.50, land(1, lambda x, o: .03 + .30 * NZ(x, o, 9., 31., 3) ** 1.5 * smooth(.25, .9, np.abs(x)), ['#ffc46a', '#e0603f', '#6a2a5a'], .98, .16))],
-    [(-.25, land(2, lambda x, o: .30 + .20 * NZ(x, o, 3., 17.) * smooth(-.1, .7, np.abs(x)), ['#26356e', '#141f4c', '#0e1638'], .97, .12, foot=.27)), (.35, land(2, lambda x, o: .05 + .22 * NZ(x, o, 6., 41., 3) * smooth(.25, .85, np.abs(x)), ['#121a44', '#0a1030', '#070a20'], .98, .05))]]
-for g in range(3):
-    card(g, -.62, shore(g), .85, 520 if g == 0 else 360, .985)
-    for dz, fn_ in LAYERS[g]: card(g, dz, fn_, 0., 200)
+land(0, -.28, lambda x, o: .30 + .36 * NZ(x, o, 2.0, 9.) * smooth(-.15, .75, np.abs(x + .1)), ['#dfe6e6', '#8fb0c8', '#6f94b4'])
+land(0, .10, lambda x, o: .10 + .36 * NZ(x, o, 2.6, 21.) * smooth(.08, .85, np.abs(x)), ['#7fa8b8', '#3f7484', '#285a66'])
+land(0, .46, lambda x, o: .03 + .34 * NZ(x, o, 7., 3., 3) ** 1.5 * smooth(.25, .85, np.abs(x)), ['#3f7a6a', '#1f5450', '#123c3e'], .10)
+land(1, -.24, lambda x, o: .13 + .26 * NZ(x, o, 3.0, 5.) * smooth(-.1, .8, np.abs(x)), ['#6fd0d0', '#2f9fb4', '#1f7f9c'], .28)
+land(1, .10, lambda x, o: .07 + .32 * NZ(x, o, 5.0, 13.) ** 1.3 * smooth(.0, .8, np.abs(x - .1)), ['#ffb0a0', '#ff7a7a', '#a0407a'])
+land(1, .46, lambda x, o: .03 + .32 * NZ(x, o, 7., 31., 3) ** 1.5 * smooth(.25, .9, np.abs(x)), ['#ffc46a', '#e0603f', '#6a2a5a'], .12)
+land(2, .34, lambda x, o: .05 + .24 * NZ(x, o, 5., 41., 3) * smooth(.25, .85, np.abs(x)), ['#2a3a74', '#18245a', '#101a44'], .10)
+for g in range(3): card(g, -.62, shore(g), .85, 520 if g == 0 else 360, .985)
 # a small shoal of real fish swims between the layers of the reef; the lamps of the harbour hang at two distances
 cx, cz, w, hh, r = GATE[1]; FR = np.random.default_rng(8); fs = []
 for k in range(9): u = k / 8; c_f = V(cx - 1.5 + 3.0 * u + FR.uniform(-.12, .12), 1.35 + .55 * np.sin(u * 5.) + FR.uniform(-.18, .18), cz + r * FR.choice([-.06, .30, .34])); fs.append(fish(c_f, V(1., .25 * np.cos(u * 5.), .05), FR.uniform(.26, .40), bend=FR.uniform(-.2, .2)))
@@ -134,16 +135,16 @@ for g, (cx, cz, w, hh, r) in enumerate(GATE):
 # ------------------------------------------------ where the body stops it turns to falling water: a collar of foam round every foot
 SPR = np.random.default_rng(77)
 def collar(p, r, bn, sd, up=1.9):      # a wave that breaks round the foot: a clear green wall, a lip that curls outwards, foam only where it tears, spray above it
-    m = 121; a = np.linspace(0, TAU, m); C_ = np.c_[np.cos(a), np.sin(a), 0 * a]; big = noise3(C_ * 1.3 + sd, 1., 3); tn = noise3(C_ * 5.5 + sd + 3, 1., 2); hgt = up * r * (.30 + .55 * big + .55 * smooth(.45, .8, tn)); rad = np.stack([np.sin(a), 0 * a, np.cos(a)], 1); wob = 1 + .26 * (noise3(C_ * 1.1 + sd + 7, 1., 2) - .5); rg = up * r * (.10 + .16 * noise3(C_ * 1.7 + sd + 11, 1., 2))
+    m = 121; a = np.linspace(0, TAU, m); C_ = np.c_[np.cos(a), np.sin(a), 0 * a]; big = noise3(C_ * 1.3 + sd, 1., 3); tn = noise3(C_ * 5.5 + sd + 3, 1., 2); hgt = up * r * (.48 + .75 * big + .60 * smooth(.45, .8, tn)); rad = np.stack([np.sin(a), 0 * a, np.cos(a)], 1); wob = 1 + .26 * (noise3(C_ * 1.1 + sd + 7, 1., 2) - .5); rg = up * r * (.16 + .26 * noise3(C_ * 1.7 + sd + 11, 1., 2))
     prof = [(1.02, 1.0, 0), (1.06, .74, 0), (1.13, .50, 0), (1.25, .30, 0), (1.44, .15, .12), (1.70, .05, .30), (1.98, .0, .72), (2.18, .0, 1.), (2.30, .0, .86), (2.46, .0, .34), (2.75, .0, .10), (3.3, .0, .02)]; W.sheet(np.stack([p * V(1, 0, 1) + rad * (r * (1 + (k - 1) * lerp(1., wob, min(1., (k - 1) * 1.4))))[:, None] + V(0, 1, 0) * (hgt * y + rg * z + .015)[:, None] for k, y, z in prof]), wavep(sd), bn, 'water', 150)
     its = []
     for k in range(34 if r > .7 else 20): q = SPR.integers(0, m - 1); k_ = SPR.uniform(1.08, 1.7); y = hgt[q] * SPR.uniform(.7, 1.7) * (1.5 - .5 * k_); its.append(orb(p * V(1, 0, 1) + rad[q] * r * k_ + V(0, max(.08, y), 0) + SPR.normal(size=3) * .06, SPR.uniform(.016, .050) * (r + .5), 3, 5))
     W.blobs(*shoal(its), lambda t, q, P: (mix(X('#bff2e2') * np.ones((len(t), 1)), FOAM, q * .5 + .5), 1, mix(X('#bff2e2') * np.ones((len(t), 1)), FOAM, q * .5 + .5) * .12), bn, 'solid', 16)
 def wavep(sd):
     def fn(t, q, P):
-        wz = 1 - smooth(.0, .42, t); st = noise3(np.c_[np.cos(q * np.pi) * 7 + sd, np.sin(q * np.pi) * 7, t * 1.2], 1., 4); lace = 1 - smooth(.015, .085, np.abs(noise3(P * V(1.7, .5, 1.7) + sd, 1., 4) - .5)); th = noise3(P * 5. + sd, 1., 2); cr = np.exp(-((t - .66) / .055) ** 2)
+        wz = 1 - smooth(.0, .42, t); st = noise3(np.c_[np.cos(q * np.pi) * 7 + sd, np.sin(q * np.pi) * 7, t * 1.2], 1., 4); lace = 1 - smooth(.015, .085, np.abs(noise3(P * V(1.7, .5, 1.7) + sd, 1., 4) - .5)); th = noise3(P * 5. + sd, 1., 2); cr = np.exp(-((t - .66) / .055) ** 2); la = np.abs(noise3(np.c_[np.cos(q * np.pi) * 2.6 + sd, np.sin(q * np.pi) * 2.6, t * 15.], 1., 3) - .5); ln_ = smooth(.055, .012, la) * smooth(.42, .58, noise3(np.c_[np.cos(q * np.pi) * 6 + sd, np.sin(q * np.pi) * 6, t * 5. + 9], 1., 2))
         c = ramp(['#2fae90', '#178270', '#0f665c', '#1a8474', '#0f5e56'], np.clip(t + .25 * (st - .5), 0, 1)); c = mix(c, X('#7fdcc0'), cr * .55)      # light shines through the crest
-        fo = np.clip(smooth(.10, .0, t - .05 * st) * .85 + wz * smooth(.56, .70, st) * .75 + lace * (.25 + .6 * th) * smooth(.30, .50, t) + cr * smooth(.40, .62, th) * .85, 0, 1); c = mix(c, FOAM, fo); return c, np.clip(lerp(.62, .80, smooth(0., .5, t)) * smooth(1., .76, t) + fo * .4 * smooth(1., .85, t), .03, 1), c * .04
+        fo = np.clip(smooth(.10, .0, t - .05 * st) * .85 + wz * smooth(.60, .72, st) * .55 + lace * .30 * smooth(.30, .50, t) * smooth(.95, .7, t) + ln_ * .90 * smooth(.22, .40, t) * smooth(1., .82, t), 0, 1); c = mix(c, FOAM, fo); return c, np.clip(lerp(.62, .80, smooth(0., .5, t)) * smooth(1., .62, t) + fo * .4 * smooth(1., .80, t), .03, 1), c * .04
     return fn
 for g, (C, R) in enumerate(ARCH): collar(C[0], R[0], f'coil{g}', g * 2.); collar(C[-1], R[-1], f'coil{g}', g * 2. + 1)
 collar(NK[0], NR[0], 'body0', 7.); collar(TL[0], TR[0], 'tail0', 9., 2.6)
@@ -163,7 +164,8 @@ def plates(P, N):      # real scales: rows laid over one another from the snout 
             for a in (np.arange(26) + .5 * (i % 2)) / 26 * TAU: hs.append((np.sin(a), np.cos(a), z))
         hs = np.array(hs); o = np.stack([h(0, -.02 + .02 * (z > .3), z) for *_, z in hs]); d = np.c_[hs[:, 0], hs[:, 1], 0 * hs[:, 0]]; g = rays(A0, o, d, .32 * H, 120, inner=True); ok = np.isfinite(g); sd.append((o + d * np.nan_to_num(g)[:, None])[ok]); fl.append(np.tile(V(0, .10, -1), (ok.sum(), 1))); pq = (sd[-1] - K.hc) / H; ey = np.linalg.norm((np.c_[np.abs(pq[:, 0]), pq[:, 1:]] - V(.118, .052, .205)) / V(.12, .10, .15), axis=1); sz.append(np.interp(hs[ok, 2], [-.4, .1, .7], [.25, .165, .080]) * (1 + .55 * smooth(.3, .95, hs[ok, 1]) * smooth(.45, .15, hs[ok, 2])) * lerp(.58, 1., smooth(.7, 1.5, ey)))
         dd = np.array([V(np.sin(t) * np.sin(f), np.sin(t) * np.cos(f), np.cos(t)) for t in np.linspace(.05, 1.35, 9) for f in np.arange(max(1, int(20 * np.sin(t)))) / max(1, int(20 * np.sin(t))) * TAU]); o = np.tile(h(0, -.01, .64), (len(dd), 1)); g = rays(A0, o, dd, .25 * H, 120, inner=True); ok = np.isfinite(g); sd.append((o + dd * np.nan_to_num(g)[:, None])[ok]); fl.append(np.tile(V(0, .5, -1), (ok.sum(), 1)) + dd[ok] * V(1, 1, 0)); sz.append(np.full(ok.sum(), .135)); SC = np.vstack(sd), np.vstack(fl), np.concatenate(sz)
-    h_, who, ed_ = shingles(P, N, SC[0], SC[2], SC[1], 1.35, 9, .10); return np.clip(h_, 0, 1.1), np.random.default_rng(3).random(len(SC[0]))[who], smooth(.78, 1., ed_)
+    far_ = KD(SC[0]).query(P)[0]
+    h_, who, ed_ = shingles(P, N, SC[0], SC[2], SC[1], 1.35, 9, .10); ok_ = smooth(.98, .74, far_ / SC[2][KD(SC[0]).query(P)[1]]); return lerp(.42, np.clip(h_, 0, 1.1), ok_), lerp(.5, np.random.default_rng(3).random(len(SC[0]))[who], ok_), smooth(.78, 1., ed_) * ok_
 SC = None; SZR = np.random.default_rng(31)
 def coat(A, N, q, P, Na):
     j = XT.query(P)[1]; out = np.einsum('ij,ij->i', N, AO[j]); hd = np.exp(-(np.linalg.norm((q - V(0, 0, .12)) / V(.36, .42, .92), axis=1)) ** 6); w1, w2, w3 = noise3(P, .7, 3) - .5, noise3(P + 5, 3., 3) - .5, noise3(P + 9, 14., 2) - .5; rise, idn, li = plates(P, N)

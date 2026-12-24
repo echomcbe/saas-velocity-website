@@ -31,7 +31,7 @@ def moon(x, y):
     return alive(C, E, x, y, iris=(.0, -.02, 1.22), pupil=(.30, .30), calm=.45, glow=.5, shadow=.5, top=.66, light=(-.24, .30), glint=.45)
 K.lean = 5; K.flat = True
 LID = [(-1.02, -.06), (-.72, .38), (-.20, .62), (.36, .68), (.84, .46), (1.05, .02), (.90, -.48), (.46, -.82), (-.10, -.90), (-.62, -.72), (-.95, -.42)]
-K.eyeball((.122, .012, .150), (.34, -.02, .94), 4, .1040, 1.24, LID, sink=.030, hollow=(1.45, 1.45, .75), lift=.08, rim=(.0040, .0060), paint=moon); K.freeze(); K.dec[-1]['z'] *= .72
+K.eyeball((.122, .012, .150), (.34, -.02, .94), 4, .1040, 1.24, LID, sink=.030, hollow=(1.45, 1.45, .52), lift=.08, rim=(.0040, .0060), paint=moon); K.freeze(); K.dec[-1]['z'] *= .72
 E_ = K.ball
 K.hard2([h(0, .040, .190), h(0, -.004, .244), h(0, -.066, .276), h(0, -.130, .256), h(0, -.176, .214)], np.array([.017, .026, .022, .012, .001]) * H, 'beak', 'head', mirror=False, n=26, seg=14, up=(1, 0, 0))
 def sprig(p, d, L, r, side, sd):
@@ -56,32 +56,34 @@ ULT = ['#ffffff', '#dfeaff', '#9db4fb', '#6f6cf0', '#5a3fd0']; WHT = ['#ffffff',
 S.tex('white', 1024, 384, comb(WHT, 3.1, .62, .10), blend=False); S.tex('white2', 1024, 384, comb(WHT, 5.3, .46, .10), blend=False); S.tex('ultra', 1024, 384, comb(ULT, 8.2, .56, .07), blend=False); S.tex('deep', 1024, 384, comb(DEEP, 11.4, .60, .03, lit='#a9a4ff'), blend=False); S.tex('mist', 512, 256, snowstream(['#ffffff', '#eef4ff', '#c9d2ff', '#b0a4f8'], 7.7, 1., .22, .50))
 from chicks import field
 A8 = K.b.arrays()
-def wind(p, d0, L, bend=(.05, .75), m=10, wob=.10, up=0., wd=None):
+def wind(p, d0, L, bend=(.05, .75), m=9, wob=.10, up=0., wd=None):
     """A path that starts in direction d0 and is taken along by the wind; neighbours ripple together."""
     P = [np.asarray(p, float)]; d0 = unit(d0); W_ = WD if wd is None else wd
     for i in range(m - 1): t = i / (m - 2.); q = P[-1]; d = unit(lerp(d0, W_ + Y_ * up, smooth(*bend, t))); s = 5.2 * (q @ WD) + 2.6 * q[1] + 1.7 * q[2]; P.append(q + unit(d + (Y_ * np.sin(s) + np.cross(WD, Y_) * np.cos(s * .8)) * wob * 4 * t) * L / (m - 1))
     return np.array(P)
 def sail(name, p, d0, L, w, side, bone, cup=.22, wave=.10, **k):
     C = wind(p, d0, L, **k); m = len(C)
-    if bone in ('waL', 'waR'): g_ = np.tile(smooth(.34, .10, np.maximum(field(A8, C), 0))[:, None], (1, 4)); bone = [('chest', g_), (bone, 1 - g_)]      # what lies in the snow of the body stays with the body when the wing opens
-    S.ribbon(name, C, side, w * np.interp(np.linspace(0, 1, 8), [0, .15, .5, 1], [.30, .95, 1.2, 1.35]), bone, n=4, cup=cup, wave=wave, ph=rg.uniform(0, 6))
+    if bone in ('waL', 'waR'): g_ = np.tile(smooth(.34, .10, np.maximum(field(A8, C), 0))[:, None], (1, 3)); bone = [('chest', g_), (bone, 1 - g_)]      # what lies in the snow of the body stays with the body when the wing opens
+    S.ribbon(name, C, side, w * np.interp(np.linspace(0, 1, 8), [0, .15, .5, 1], [.30, .95, 1.2, 1.35]), bone, n=3, cup=cup, wave=wave, ph=rg.uniform(0, 6))
 def wing(sd, pts, dirs, lens, near):
     """Arm of down, two rows of true feathers at the shoulder, everything else torn snow, in three layers: deep shadow, blue, white on top."""
-    AC = catmull([I(*p) for p in pts], 101); AT = unit3(np.gradient(AC, axis=0)); kn = np.linspace(0, 1, len(dirs)); DV = pch(kn, [unit(I(*q)) for q in dirs]); LV = pch(kn, lens); nm = [f'w{q}{sd}' for q in 'abc']; U0 = .09 if near else .20; B(nm[0], 'chest', AC[int(U0 * 100)]); B(nm[1], nm[0], AC[30]); B(nm[2], nm[1], AC[62]); wb = lambda u: 'chest' if u < U0 else nm[0] if u < .30 else nm[1] if u < .62 else nm[2]; at = lambda u: AC[int(np.clip(u, 0, 1) * 100)]; tg = lambda u: AT[int(np.clip(u, 0, 1) * 100)]
+    AC = catmull([I(*p) for p in pts], 101); AT = unit3(np.gradient(AC, axis=0)); kn = np.linspace(0, 1, len(dirs)); DV = pch(kn, [unit(I(*q)) for q in dirs]); LV = pch(kn, lens); nm = [f'w{q}{sd}' for q in 'abc']; U0, U1, U2 = (.09, .30, .62) if near else (.34, .54, .76); B(nm[0], 'chest', AC[int(U0 * 100)]); B(nm[1], nm[0], AC[int(U1 * 100)]); B(nm[2], nm[1], AC[int(U2 * 100)]); wb = lambda u: 'chest' if u < U0 else nm[0] if u < U1 else nm[1] if u < U2 else nm[2]; at = lambda u: AC[int(np.clip(u, 0, 1) * 100)]; tg = lambda u: AT[int(np.clip(u, 0, 1) * 100)]
     def nrm(u): d = DV(u); n = unit(np.cross(tg(u), d)); return n if n @ I(0, .1, 1) > 0 else -n
-    for i in range(4): s_ = slice([0, int(U0 * 100) - 2, 28, 60][i], [int(U0 * 100) + 2, 32, 64, 101][i]); K.rope(AC[s_], np.interp(np.linspace(0, 1, 101)[s_], [0, .3, .7, 1], [.105, .070, .046, .012]), 'arm', ['chest', *nm][i], seg=9, mirror=False, t=np.linspace(0, 1, 101)[s_])
+    for i in range(4): s_ = slice([0, int(U0 * 100) - 2, int(U1 * 100) - 2, int(U2 * 100) - 2][i], [int(U0 * 100) + 2, int(U1 * 100) + 2, int(U2 * 100) + 2, 101][i]); K.rope(AC[s_], np.interp(np.linspace(0, 1, 101)[s_], [0, .3, .7, 1], [.070, .046, .030, .006]), 'arm', ['chest', *nm][i], seg=9, mirror=False, t=np.linspace(0, 1, 101)[s_])
     for nme, n_, kl, w, off, back, da0 in (('deep', 15, 1.02, .150, -.055, .0, .06), ('ultra', 17, 1.0, .135, -.022, .0, .0), ('ultra', 9, .84, .10, .004, -.01, .02), ('white2', 17, .92, .125, .014, -.01, -.03), ('white', 16, .60, .115, .040, -.02, -.02), ('white', 15, .34, .100, .062, -.03, .02)):
         if near and nme in ('white', 'white2'): n_, w = int(n_ * 1.9), w * .52
         for i in range(n_):
             u = lerp(.03, .99, (i + rg.uniform(.2, .8)) / n_)
             if near and nme == 'deep' and u > .62: continue
             d = unit(DV(u) + tg(u) * (da0 + rg.normal(0, .05))); sail(nme, at(u) + nrm(u) * off + d * back, d, LV(u) * kl * (rg.uniform(.95, 1.05) if near else rg.uniform(.86, 1.14)), w * rg.uniform(.85, 1.15), tg(u), wb(u), bend=(.12, .95), up=rg.uniform(-.10, .10))
-    # the arm itself is dressed all round in the same driven snow as the wing: short soft strands, row over row, tip over root
-    for k, bt in enumerate((-160, 175, -125, 145, -90, 112, -55, 80, -22, 48, 14)):
-        n2 = 17 if near else 11
+    # the arm itself is dressed all round in the same driven snow as the wing: long soft strands that lie flat along it, row over row, tip over root
+    for k, bt in enumerate((-160, 172, -122, 140, -84, 104, -46, 68, -10, 30)):
+        n2 = 13 if near else 9
         for i in range(n2):
-            u = np.clip((i + .5 * (k % 2) + rg.uniform(-.2, .2)) / (n2 - .5), 0, .99); n = nrm(u); lead = -unit(DV(u)); o = lead * np.cos(rad(bt)) + n * np.sin(rad(bt)); ar = float(np.interp(u, [0, .3, .7, 1], [.122, .085, .058, .020])); d = -lead * 1. + tg(u) * rg.uniform(.45, .8); d = unit(unit(d - o * (d @ o)) + o * .10); l = lerp(.34, .20, u) * rg.uniform(.85, 1.2); sail(('white', 'white2', 'white')[(i + k) % 3], at(u) + o * ar, d, l, lerp(.070, .040, u) * rg.uniform(.9, 1.15), np.cross(o, d), wb(u), cup=-.30, wave=.03, bend=(.05, .45), up=0.)
-            if near and (i + k) % 5 == 0: K.quill(at(u) + o * (ar + .02) + d * l * .5, d, o, .040, .0045, 'ice', wb(u), 'shard', camber=.4, m=4, nx=3, mirror=False)
+            u = np.clip((i + .5 * (k % 2) + rg.uniform(-.15, .15)) / (n2 - .5), 0, .97); n = nrm(u); lead = -unit(DV(u)); o = lead * np.cos(rad(bt)) + n * np.sin(rad(bt)); ar = float(np.interp(u, [0, .3, .7, 1], [.098, .068, .044, .014])); l = lerp(.40, .22, u) * rg.uniform(.9, 1.2); tm = np.linspace(0, 1, 7); back = smooth(.1, 1., tm) * (.95 if abs(bt) > 50 else .55)
+            C = np.array([at(min(1., u + l * q * .62)) for q in tm]); O_ = np.array([(lambda ld, nn: ld * np.cos(rad(bt)) + nn * np.sin(rad(bt)))(-unit(DV(min(1., u + l * q * .62))), nrm(min(1., u + l * q * .62))) for q in tm]); C = C + O_ * np.linspace(ar * .92, ar * .95, 7)[:, None] + (-lead)[None] * (back * l * .42)[:, None] + O_ * (.030 * tm)[:, None]
+            T0 = unit3(np.gradient(C, axis=0)); S.ribbon(('white', 'white2', 'white')[(i + k) % 3], C, np.cross(O_, T0), lerp(.066, .038, u) * rg.uniform(.9, 1.15) * np.array([.55, .95, 1.15, 1.25]), wb(u), n=3, cup=-.32)
+            if near and (i + k) % 4 == 0: K.quill(C[3] + O_[3] * .022, unit(C[4] - C[3]), O_[3], .040, .0045, 'ice', wb(u), 'shard', camber=.4, m=4, nx=3, mirror=False)
     if not near:
         for k, (n_, L, w, pl, off) in enumerate(((9, .30, .052, 'cov', .066), (9, .20, .044, 'cov2', .078))):
             for sg in (1, -1):
@@ -108,9 +110,9 @@ for i in range(30): p = I(lerp(-.24, .35, i / 29.), lerp(1.46, .96, (i * .618) %
 # the face is a snowfield in the wind: fine drifts run out of both eyes in two spirals that turn against each other, meet on the ridge and pour down to the beak
 tn('d0', ['#f0cf88', '#ffffff', '#ffffff', '#a9cffb', '#6f9cf0'], under=.06, glow=(.05, .05)); tn('d1', ['#f8dfa8', '#fffdf6', '#ffffff', '#cfe4fe', '#7f8cf0'], under=.06, glow=(.05, .05)); tn('d2', ['#e2b468', '#c9e2ff', '#8fc4f6', '#6f9cee', '#6a6ae0'], under=.06, glow=(.05, .05))
 EC = E_['c'] + E_['d'] * E_['R'] * .8
-for lay, (n_, r0, r1, sw, w_, off) in enumerate(((46, .70, 2.45, 1.45, .0190, .010), (44, .74, 2.20, 1.35, .0135, .017), (44, 1.02, 2.90, 1.60, .0170, .014), (30, .95, 2.80, 1.70, .0110, .023))):
+for lay, (n_, r0, r1, sw, w_, off) in enumerate(((40, .70, 2.45, 1.45, .0215, .013), (34, .74, 2.30, 1.35, .0165, .021), (34, 1.02, 2.95, 1.60, .0200, .018))):
     for i in range(n_):
-        a0 = TAU * (i + .5 * (lay % 2)) / n_ + rg.normal(0, .03); t_ = np.linspace(0, 1, 17); rr = E_['z'] * lerp(r0, r1 * rg.uniform(.86, 1.12), t_ ** 1.05); an = a0 - sw * t_ ** .85; q = EC + (E_['u'] * np.cos(an)[:, None] + E_['v'] * np.sin(an)[:, None]) * rr[:, None]
+        a0 = TAU * (i + .5 * (lay % 2)) / n_ + rg.normal(0, .03); t_ = np.linspace(0, 1, 17); K.lean = 10; rr = E_['z'] * lerp(r0, r1 * rg.uniform(.86, 1.12), t_ ** 1.05); an = a0 - sw * t_ ** .85; q = EC + (E_['u'] * np.cos(an)[:, None] + E_['v'] * np.sin(an)[:, None]) * rr[:, None]
         q[:, 0] = np.where(q[:, 0] < .035, .010 + .025 * np.exp((q[:, 0] - .035) / .06), q[:, 0]); C, N_ = K.snug(q, 6)
         if np.linalg.norm(C - q, axis=1).max() > .20: continue
         for _ in range(2): C[1:-1] = (C[:-2] + 2 * C[1:-1] + C[2:]) / 4; N_ = unit3(N_ + np.r_[N_[:1], N_[:-1]] + np.r_[N_[1:], N_[-1:]])
@@ -121,6 +123,7 @@ for i in range(170):      # the rim of the face dissolves: short strands start i
     ph = TAU * (i + rg.random() * .6) / 170 * 2; th = rad((44, 56)[i // 85] + rg.uniform(-6, 6)); U = V(np.sin(th) * np.cos(ph), np.sin(th) * np.sin(ph), np.cos(th)); p, n = K.rays(h(0, 0, -.02), U, .9); p, n = p[0], n[0]; de = min(np.linalg.norm(p - q) for q in EY)
     if de < E_['z'] * 1.75 or (abs(p[0]) < .075 * H and p[1] < h(0, .06, 0)[1]): continue
     K.quill(p + n * .012, unit(V(U[0], U[1], -.42) + WH * .28 + V(-U[1], U[0], 0) * .25), n, rg.uniform(.15, .27), rg.uniform(.011, .019), ('rim', 'rim2', 'rim')[i % 3], 'head', 'shard', bend=-.10, side=rg.normal(0, .10), camber=.30, m=8, nx=3, mirror=False)
+K.lean = 5
 for i in range(96):      # a last bed of plumes closes the crease between head and storm
     a = TAU * (i + rg.random()) / 48.; d = V(np.cos(a), np.sin(a), 0); z = (.075, .010)[i // 48]; p, n = K.rays(h(0, 0, z), d, .9); K.quill(p[0] + n[0] * .010, unit(d * .55 + V(0, 0, -.85) + WH * .45), unit(d + V(0, 0, .6)), rg.uniform(.22, .34), rg.uniform(.026, .038), ('v1', 'v2', 'v1')[i % 3], 'head', 'shard', bend=-.05, camber=.25, m=7, nx=3, mirror=False)
 for i in range(46):      # and then the veil is snow: it streams off the rim of the head, over neck and shoulder, into the storm
@@ -135,4 +138,4 @@ from wonder import wonder
 wonder(K, shed=['cov'], into='snow', trace='frost', power=tuple(h(0, .0, .26)), reach=.40)
 from solid import solid; solid(K)
 from fairykit import follow; follow(K)      # feathers, fur and scales bend with the skin
-K.save(tris=14000)
+K.save(tris=9000)

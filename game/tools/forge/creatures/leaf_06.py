@@ -38,7 +38,7 @@ for bn, P_, n_, w_ in (('fbR', K.fleg[-1], 4, .30), ('bbR', K.bleg[-1], 3, .33))
     b.ell(bn, P_ + V(0, -.14, .10), [.46, .24, .48], .12)
     for i in range(n_): a = lerp(-.85, .85, i / (n_ - 1)); d = V(np.sin(a), 0, np.cos(a)); q = P_ + V(0, -.17, .10) + d * V(.40, 0, .46); b.ell(bn, q, [.135, .165, .19], .035, rot(0, np.degrees(a), 0)); K.claws.append((bn, q + d * .11 + V(0, .0, 0), unit(d + V(0, -.30, 0)), 3.6))
 # ---- head: long, narrow, a beak of horn, cheeks; the bone runs out over the eye
-b.ell('head', hc, V(.24, .235, .34) * H, .08 * H); b.cap('head', M(0, .02, .15), M(0, -.045, .43), .215 * H, .128 * H, .07 * H); b.ell('head', M(.115, -.09, .10), V(.13, .15, .26) * H, .08 * H); b.cap('head', M(.08, .12, .24), M(.13, .13, -.10), .070 * H, .080 * H, .08 * H); b.ell('jaw', M(0, -.205, .245), V(.115, .062, .265) * H, .05 * H); b.cap('head', M(0, -.050, .42), M(0, -.098, .570), .112 * H, .058 * H, .035 * H); b.cap('head', M(.135, .118, .27), M(.215, .118, -.02), .034 * H, .040 * H, .05 * H); b.cap('head', M(.0, .110, .30), M(0, -.030, .580), .034 * H, .020 * H, .022 * H); b.cut('head', M(.116, .012, .424), V(.030, .013, .036) * H, .010 * H, rot(38, 0, 0))
+b.ell('head', hc, V(.24, .235, .34) * H, .08 * H); b.cap('head', M(0, .02, .15), M(0, -.045, .43), .215 * H, .128 * H, .07 * H); b.ell('head', M(.115, -.09, .10), V(.13, .15, .26) * H, .08 * H); b.cap('head', M(.08, .12, .24), M(.13, .13, -.10), .070 * H, .080 * H, .08 * H); b.ell('jaw', M(0, -.205, .245), V(.115, .062, .265) * H, .05 * H); b.cap('jaw', M(0, -.200, .40), M(0, -.182, .560), .066 * H, .030 * H, .035 * H); b.cap('head', M(0, -.050, .42), M(0, -.098, .570), .112 * H, .058 * H, .035 * H); b.cap('head', M(.135, .118, .27), M(.215, .118, -.02), .034 * H, .040 * H, .05 * H); b.cap('head', M(.0, .110, .30), M(0, -.030, .580), .034 * H, .020 * H, .022 * H); b.cut('head', M(.116, .012, .424), V(.030, .013, .036) * H, .010 * H, rot(38, 0, 0))
 K.nz = .30; K.mouth(-.150, .24, .60, .013, .16, 4.); K.nos = [(.108, .012, .424)]
 from eyes import alive
 import hero
@@ -59,9 +59,10 @@ def eyeb(P, N, t, x, c, e):
     return mix(c, hexc('#fffbe8'), sp), 0 * t, c * (.62 * ir * (1 - pu) * (1 - .6 * rib))[:, None] + sp[:, None] * .8
 K.paint('eyeb', ['#ffffff'], eyeb, rough=.15); K.orb(EYC, (.080 * H, .084 * H, .092 * H), 'eyeb', 'head', EYD, 29, 40, mirror=True)
 # ---- the point of the beak: a nut's tip, drawn down over the lower half; it is hard and stays with the skull
-def nutc(P):
-    z = (P[:, 2] - hc[2]) / H; g = noise3(np.c_[P[:, 0] * 5.5, P[:, 1] * 5.5 + .5 * np.sin(P[:, 2] * 4), P[:, 2] * .8], 2.0, 3); ln = smooth(.50, .60, noise3(np.c_[P[:, 0] * 8, P[:, 1] * 8 + .8 * np.sin(P[:, 2] * 3), P[:, 2] * .9], 2.4, 3)); c = ramp(['#4a2416', '#8a4a22', '#c47e36', '#e4b062', '#5a2c18'], np.clip(.06 + .92 * smooth(.40, .68, z) + .5 * (g - .5), 0, 1)); return c * (1 - .42 * ln)[:, None]
-K.paint('nut', ['#ffffff'], lambda P, N, t, x, c, e: (nutc(P) * lerp(.58, 1., smooth(.50, .63, (P[:, 2] - hc[2]) / H))[:, None], 0 * t, e), rough=.32); K.tube([M(0, -.070, .500), M(0, -.092, .575), M(0, -.145, .632), M(0, -.235, .650)], [.062 * H, .060 * H, .040 * H, .004 * H], 'nut', 'head', 14, 14, flat=.92)
+def nutc(P):          # polished nut: warm brown, a little lighter to the tip, fine lines that run from the root to the tip
+    z = (P[:, 2] - hc[2]) / H; y = (P[:, 1] - hc[1]) / H - np.interp(z, [.40, .56, .63], [-.045, -.090, -.140]); th = np.arctan2(P[:, 0] / H, y); ln = noise3(np.c_[np.cos(th) * 11, np.sin(th) * 11, z * 2.6], 1.6, 3); f = smooth(.47, .60, ln) * .34 + smooth(.52, .57, noise3(np.c_[np.cos(th) * 26, np.sin(th) * 26, z * 3.2], 1.6, 2)) * .16
+    return ramp(['#74401f', '#94572a', '#b27434', '#c48c48'], np.clip(.12 + .75 * smooth(.38, .66, z) + .10 * (noise3(P, 1.2, 2) - .5), 0, 1)) * (1 - f)[:, None]
+K.paint('nut', ['#ffffff'], lambda P, N, t, x, c, e: (nutc(P) * .86, 0 * t, e), rough=.30); K.tube([M(0, .046, .385), M(0, .012, .490), M(0, -.046, .580), M(0, -.112, .624), M(0, -.176, .628)], [.030 * H, .060 * H, .056 * H, .037 * H, .005 * H], 'nut', 'head', 22, 16, flat=.94)          # one curve from the brow to the point
 # ---- bark: one line from the root of the beak over the brow and the skull to the first leaf of the sail, moss between the plates
 mid_y = lambda z: np.interp(z, [-6.6, -5.9, -5., -4., -2.9, -1.8, -.95, .25, 1.3, 3.], [2.95, 2.55, 2.35, 2.55, 2.95, 3.15, 3.1, 2.75, 2.35, 1.8])
 it, mo = {}, {}; mid = lambda z: M(0, .02, z) if z > -.22 else V(0, mid_y(hc[2] + z * H), hc[2] + z * H); bnz = lambda z: 'head' if z > -.24 else 'neck1' if hc[2] + z * H > 2.9 else 'neck'
@@ -69,8 +70,7 @@ for k, (x0, n_, L, z0, z1) in enumerate(((.20, 11, .165, .385, -.56), (.62, 10, 
     for i in range(n_):
         u = i / (n_ - 1); z = lerp(z0, z1, u); p, n = K.hit(mid(z), V(x0, 1, 0), .6 * H); g_ = np.sin(PI * (.18 + .74 * u)); d = unit(V(.30 * x0, .10, -1)); d = unit(d - n * (d @ n) * .74); it.setdefault(bnz(z), []).append((p - d * .045 * H - n * .004 * H, d, n, L * H * (.62 + .45 * g_), .054 * H * (.55 + .55 * g_), .06, rr.normal(0, .06)))
         if i % 2 == k % 2: q, m_ = K.hit(mid(z - .03), V(x0 + .24, 1, 0), .6 * H); [mo.setdefault(bnz(z), []).append((q - m_ * .02, m_ + V(rr.normal(0, .7), .1, rr.normal(-.4, .6)), unit(V(.3, 1, .2)), rr.uniform(.13, .24), rr.uniform(.030, .050), -.3)) for _ in range(3)]
-for i in range(4):          # the ledge that shades the eye: four broad plates, each over the next, grown out of the skull
-    z = lerp(.285, .045, i / 3); it['head'].append((M(.165, .148 - .010 * abs(i - 1.5), z), V(.86, -.20 + .04 * i, -.44), V(.22, 1, .08), .130 * H * (1, 1.08, 1.05, .9)[i], .070 * H, -.12, 0.))
+K.tube([M(.120, .112, .372), M(.180, .124, .290), M(.222, .122, .170), M(.222, .112, .060), M(.190, .100, -.050)], [.004 * H, .036 * H, .052 * H, .040 * H, .004 * H], 'bark', 'head', 16, 10, True, .10, flat=.46, up=(0, 1, 0))          # one ledge of bark, grown out of the skull and thin at both ends: it shades the eye
 for bn, q in it.items(): K.blades(q, 'bark', bn, 'broad', 7, 5, fold=.22, wave=.05, waves=3, thick=.20, mirror=True)
 for bn, q in mo.items(): K.leaflets(q, 'moss', bn, mirror=True)
 for q, (L, w) in enumerate(((.21, .040), (.27, .050), (.31, .056), (.29, .052), (.22, .044))):
@@ -106,7 +106,7 @@ def veins(A, N, q, P):
 def muzz(A, N, q, P):          # the beak is a nut: smooth, with long grain; it meets the scales in a clear scalloped line
     z = (A[:, 2] - hc[2]) / H; th = np.arctan2(A[:, 0], A[:, 1] - (hc[1] - .06 * H)); ed = z - (.418 + .030 * np.abs(np.sin(th * 3.5))); k = smooth(-.003, .003, ed); sm = smooth(.012, .004, np.abs(ed)); return np.maximum(k, sm), nutc(P + V(0, 0, .11 * H) * smooth(-.14 * H, -.17 * H, A[:, 1] - hc[1])[:, None]) * (1 - .70 * sm)[:, None], .01
 K.coat('#2a7a74', '#23665f', '#a8b070', 'scales', .16, marks=[warm, dark, dapple, light, veins, muzz], nose='#3a1c14', mouthc='#10262a', tone=.20, gap=.45, sizef=lambda p: .16 * np.where(np.linalg.norm(p - hc, axis=1) < .55 * H, .55, 1.) * np.where(p[:, 1] < 1.4, .7, 1.) * np.where(p[:, 2] > hc[2] + .43 * H, 9., 1.)); K.shade = (.45, .60, .72)
-K.pose = dict(spine=[-.02, .03, 0], chest=[.0, .06, 0], neck=[.02, .16, 0], neck1=[-.06, .16, 0], head=[.02, .20, .06], jaw=[-.046, 0, 0], tail0=[.0, .06, 0], tail1=[-.04, .10, 0], tail2=[-.06, .12, 0], faR=[-.20, 0, 0], faL=[.16, 0, 0], baR=[.12, 0, 0], baL=[-.14, 0, 0], root=[0, -.62, 0])
+K.pose = dict(spine=[-.02, .03, 0], chest=[.0, .06, 0], neck=[.02, .16, 0], neck1=[-.06, .16, 0], head=[.02, .20, .06], jaw=[-.078, 0, 0], tail0=[.0, .06, 0], tail1=[-.04, .10, 0], tail2=[-.06, .12, 0], faR=[-.20, 0, 0], faL=[.16, 0, 0], baR=[.12, 0, 0], baL=[-.14, 0, 0], root=[0, -.62, 0])
 from wonder import wonder
 wonder(K, flow=[('win', .5), ('moss', .3)], trace='leaves', power='leaf5', reach=2.2, colors=['#0f3a3a', '#a8dc3a', '#fff6a8'])
 from solid import solid; solid(K)

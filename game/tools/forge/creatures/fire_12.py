@@ -21,7 +21,7 @@ e('head', (0, .015, -.02), (.150, .150, .200), .06); e('head', (0, .060, .080), 
 K.pal('beak', ['#e88a4a', '#a8502c', '#5a2a2a', '#2c1820'], rough=.55); K.beak([(.070, .145), (.062, .270), (.035, .420), (.000, .545), (-.045, .590)], r=(.150, .145, .195), width=.056, low=[(-.022, .130), (-.024, .300), (-.031, .440), (-.034, .520)], lowr=.80)
 EYES['keen'] = [(np.cos(a), np.sin(a) * (.36 if np.sin(a) > 0 else .76)) for a in np.radians(np.arange(180, -180, -30))]; K.look('keen', at=(.112, .036, .118), look=(.80, .02, .60), size=.054, top='#5a1410', low='#ffb23c', pupil='#12060c', lash='#2a1018', slit=.40, tall=.50, iris=(.0, .02, .74), tilt=8, lid=0, glow=1.); K.dec[-1]['paint']['edge'] = .04
 # ================= long legs in armour of cracked earth, in full stride
-K.limb('b', 'hips', [(.074, .684, -.040), (.120, .520, .110), (.130, .285, -.085), (.138, .045, -.010)], [.078, .056, .026, .022], 'talon', 1.0, 3, (1.35, 1.1), k=.04)
+K.limb('b', 'hips', [(.094, .688, -.040), (.134, .520, .110), (.130, .285, -.085), (.138, .045, -.010)], [.078, .056, .026, .022], 'talon', 1.0, 3, (1.35, 1.1), k=.04)
 K.freeze(); F = FireA(K); F.eyes(glow=.70, calm=0., fibre=1.5, glint=.45, shadow=.45, edge=.04)
 # ================= paper: cream, a pen line in gold, a charred and glowing edge
 def page(p, t, x, P, N, dark=0.):
@@ -32,7 +32,7 @@ def small(p, t, x, P, N):      # small body pages: cream at the root, saffron, a
     fib = noise3(P, 40., 2) - .5; d = np.maximum(x * lerp(.80, 1.02, t), t) + .10 * fib; c = ramp(['#7a2416', '#d8521e', '#ff9a30', '#ffc860'], np.clip(t * 1.05 + .1 * fib, 0, 1)); rib = smooth(.08, .02, x) * smooth(.9, .4, t); c = mix(c, X_('#c8641c'), rib * .6); gl = smooth(.74, .88, d) * smooth(1.0, .93, d); ch = smooth(.93, .99, d); c = mix(mix(c, X_('#ff8a24'), gl), X_('#6a1a1c'), ch * .8); return c, .001 * rib, np.full(len(t), .85), X_('#ff7a1c') * (gl * .80)[:, None]
 F.fn('cov', small); F.fn('covd', lambda p, t, x, P, N: (lambda r: (mix(r[0] * .45, X_('#3a1420'), .55), r[1], r[2], r[3] * .7))(small(p, t, x, P, N))); F.fn('pageb', lambda p, t, x, P, N: (lambda r: (mix(r[0], X_('#e2401c'), .75 * smooth(.9, .05, t) + .35 * smooth(.3, .9, t)), *r[1:]))(page(p, t, x, P, N)))
 # wings: swept back and a little open, like a cloak in the wind
-K.wing((.085, .800, .150), (.300, .980, -.030), (.470, 1.130, .070), (.640, 1.250, -.080), pals=('page', 'pageb', 'cov'), prim=9, sec=8, Lp=.78, Ls=.54, w=.068, back=(.12, .10, -1), out=(.45, .55, -.85), arm=.040, face=(.45, .85, .1), cov=2)
+K.wing((.085, .800, .150), (.300, .980, -.030), (.470, 1.130, .070), (.640, 1.250, -.080), pals=('page', 'pageb', 'cov'), prim=9, sec=8, Lp=.78, Ls=.46, w=.092, back=(.12, .10, -1), out=(.45, .55, -.85), arm=.040, face=(-.64, .77, .0), cov=3)      # the feathers lie in the plane of the arm, or the folded wing falls into strips
 # crest: five long pages laid back by the wind
 B('crest', 'head', h(0, .13, -.06))
 for k, (x9, y9, L_, up) in enumerate(((0, .16, .44, .62), (.16, .16, .38, .50), (.34, .15, .42, .36), (.55, .13, .32, .26), (.80, .10, .34, .12))): p, n = K.hit(h(0, .05, -.05), V(x9, 1, -.15), .3); K.leaf(p - n * .014, V(x9 * .35, up, -1), V(.75 if x9 == 0 else .9, .5, .1), L_ * 1.1, .024, 'covd' if k % 2 else 'cov', 'crest', 'leaf', bend=.16, side=.10, fold=.22, mirror=x9 > 0, m=12)

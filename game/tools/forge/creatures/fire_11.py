@@ -14,14 +14,14 @@ K = Beast('fire_11'); b = K.b; B = b.bone; K.alive = .09; K.shade = (.48, .42, .
 H = K.H = .66; K.S, K.L = .3, .3; HC = K.hc = V(0, .355, .300); h = K.h; e, c = K._e, K._c
 B('root', None, [0, 0, 0]); B('chest', 'root', [0, .285, .02]); B('neck', 'chest', [0, .30, .13]); B('head', 'neck', HC + V(0, -.04, -.10)); B('jaw', 'head', HC + V(0, -.07, .02))
 b.ell('chest', [0, .290, .030], [.180, .135, .165], .05); b.ell('chest', [0, .275, -.13], [.120, .085, .110], .06); b.cap('neck', [0, .30, .08], [0, .33, .22], .12, .11, .05)
-KNEE = [(.275, .365, .200), (.330, .375, .005), (.290, .365, -.190)]
+KNEE = [(.275, .365, .200), (.330, .375, .005), (.330, .318, -.165)]
 LEG = []
-for i, (hip, kn, an, toe) in enumerate((((.110, .260, .110), KNEE[0], (.345, .105, .300), (.360, .020, .375)), ((.130, .255, .000), KNEE[1], (.415, .110, .010), (.470, .020, .030)), ((.110, .260, -.100), KNEE[2], (.355, .105, -.290), (.385, .020, -.365)))):      # insect legs: inside only a thin core, the armour follows below
+for i, (hip, kn, an, toe) in enumerate((((.110, .260, .110), KNEE[0], (.345, .105, .300), (.360, .020, .375)), ((.130, .255, .000), KNEE[1], (.415, .110, .010), (.470, .020, .030)), ((.130, .262, -.106), KNEE[2], (.355, .105, -.290), (.385, .020, -.365)))):      # insect legs: inside only a thin core, the armour follows below
     K.limb(f'l{i}', 'chest', [hip, kn, an, toe], [.013, .010, .0075, .0055], None, bulge=(0, 0, 0), k=.012); LEG.append([V(*q) for q in (hip, kn, an, toe)])
     q, w = V(*an), V(*toe)
     for sg in (-1, 1): d = unit(unit((w - q) * V(1, 0, 1)) + np.cross(V(0, 1, 0), unit(w - q)) * sg * .5); K.claws.append((f'l{i}cR', w + d * .004, d + V(0, -.2, 0), .55))
 # the neck shield behind the head
-b.ell('chest', [0, .372, .105], [.175, .120, .095], .035, rot(14)); b.cap('chest', [0, .468, .170], [.120, .430, .165], .018, .016, .02); b.cap('chest', [.120, .430, .165], [.182, .345, .140], .016, .014, .02)
+b.ell('chest', [0, .360, .080], [.176, .112, .105], .10, rot(14)); b.ell('chest', [.070, .320, .060], [.120, .110, .130], .09)      # one smooth shield, clear of the head
 # ================= head: a beetle's own: low, broad, a plate of horn over strong jaws, great eyes of many cells at the sides
 K.nz = .30; e('head', (0, .0, .0), (.225, .170, .200), .07); b.slab('head', h(0, .060, .110), h(0, -.105, .200), .088 * H, .060 * H, V(0, .45, 1), .40, .025 * H); b.cut('head', h(0, -.020, .232), V(.090, .0050, .030) * H, .004 * H, rot(18)); e('head', (0, -.135, .195), (.046, .022, .030), .010); e('head', (.206, .044, .095), (.132, .152, .140), .010); e('jaw', (0, -.120, .100), (.110, .050, .100), .04); c('head', (0, .158, .118), (.086, .150, .098), .013, .012, .006)      # the hard front rim of the head shield, level, between the eyes
 K.my = lambda P: HC[1] - .60 * H + 0 * P[:, 0]; K.mz = (.06, .36); K.nos = []

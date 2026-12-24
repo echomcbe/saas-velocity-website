@@ -113,6 +113,9 @@ for r0 in range(0, 9):
         if q < .75:
             for z_ in range(2): p2, n2 = K.rays(BL[min(59, j + 4 * z_)], u_ * np.cos(a + z_ * PI / n_) + X_ * np.sin(a + z_ * PI / n_), .5); p2, n2 = p2[0], n2[0]; fea(p2 - n2 * .014, T + n2 * .24, n2, .34 * rg.uniform(.85, 1.15), .088 * rg.uniform(.9, 1.1), (0, 1, 0, 0, 2)[(k * 3 + r0 + z_) % 5] if top > -.5 else (1, 2)[k % 2], bn, side=rg.normal(0, .08))
         if r0 >= 2 and (q > .5 or k % 3 == 0): sail(('white', 'white2', 'ultra')[(k + r0) % 3] if top > -.35 or q < .5 else ('ultra', 'deep')[k % 2], p + n * .012, T + n * .22, lerp(.55, 1.15, q) * rg.uniform(.8, 1.2), .045 if q < .6 else .085, np.cross(n, T), bn if q < .9 else 'tail0', bend=(.15, .9), up=rg.uniform(-.15, .10))
+for r0 in range(4):      # the throat and the nape: the same soft feathers, from under the face down to the breast
+    c2 = lerp(hc + V(0, -.16, -.06), K.nb + V(0, -.04, -.04), r0 / 3.)
+    for k in range(15): a = TAU * (k + .5 * (r0 % 2)) / 15.; p, n = K.rays(c2, V(np.sin(a), 0, np.cos(a)), .6); fea(p[0] - n[0] * .012, V(0, -1, -.45) + n[0] * .22, n[0], .26 * rg.uniform(.85, 1.15), .070 * rg.uniform(.9, 1.1), (0, 1, 0, 2)[(k + r0) % 4], 'neck' if r0 < 2 else 'chest', side=rg.normal(0, .08))
 for i in range(9): B(f'veil{i}', 'tail0' if i < 5 else 'wcL', T0) if i < 2 else None
 for i in range(7): a = TAU * i / 7; o = X_ * np.sin(a) + Y_ * np.cos(a); sail(('white2', 'ultra', 'deep')[i % 3], T0 + o * .05 + V(0, 0, .06), V(0, -.15, -1.) + o * .35, rg.uniform(1.0, 1.45), .13, np.cross(o, WD), f'veil{i % 2}', bend=(.05, .7), up=.05 * np.cos(a))
 for i in range(6): p = I(lerp(.5, 1.5, i / 5.), lerp(.85, 2.1, (i * .618) % 1), lerp(.5, -.8, (i * .38) % 1)); S.ribbon('mist', wind(p, WD, 1.15, wob=.14), Y_, .16, f'veil{i % 2}', n=5, cup=.2, wave=.15, ph=i)

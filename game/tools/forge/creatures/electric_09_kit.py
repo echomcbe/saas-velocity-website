@@ -24,24 +24,24 @@ def tip_paint(col='#4f8cff', hot='#ffffff', edge='#2f5cf0', seed=1, a0=.42):   #
         for t, s, l in br: q = (v - t) / l; on = (q > 0) & (q < 1); y = np.interp(t, k, wob) + s * np.maximum(q, 0) ** .8 * .62 + .05 * np.sin(q * 9 + t * 30) * np.clip(q, 0, 1); d = np.abs(x - y); core = np.maximum(core, on * smooth(1.3, .5, d / (.050 * (1 - .8 * np.clip(q, 0, 1)) + .008))); near = np.maximum(near, on * np.exp(-(d / .14) ** 2) * .8)
         rim = np.exp(-((np.abs(x) / np.maximum(prof, .02) - .93) / .07) ** 2) * ins; core = core * ins; near = near * ins; c = mix(mix(np.tile(hexc(col), (len(u), 1)), hexc(edge), rim), hexc(hot), np.maximum(core, near * .5)); a = np.max([ins * a0 * (1 - .55 * v), rim * .75, near * .55, core], 0) * smooth(0, .22, v); return c, hexc(col)[None] * (.25 * ins)[:, None] + hexc(hot)[None] * np.maximum(core, near * .4)[:, None], a
     return f
-def wing(K, F, A, E, W, T, nrm, bk, ot, Lp, Ls, w, pals, np_=9, ns=8, arm=.05, tips=None, parent='chest', cov=3, point=.5, long_=1.30, sweep=.10, start=.52):
+def wing(K, F, A, E, W, T, nrm, bk, ot, Lp, Ls, w, pals, np_=9, ns=8, arm=.05, tips=None, parent='chest', cov=3, point=.5, long_=1.30, sweep=.10, start=.52, soft=None, w2=None):
     """One pair of real wings. A shoulder, E elbow, W wrist, T hand tip. The outermost feathers are the longest (point: length of the innermost as part of it), so that the wing ends in a point."""
     A, E, W, T = map(lambda q: V(*q), (A, E, W, T)); K.pair('wa', parent, A); K.pair('wb', 'wa', E); K.pair('wc', 'wb', W); n = unit(V(*nrm)); bk, ot = unit(V(*bk)), unit(V(*ot))
     for p, q, r0, r1, bn in ((A, E, 1.5, 1.0, 'waR'), (E, W, 1.0, .75, 'wbR'), (W, T, .75, .28, 'wcR')): K.b.slab(bn, p, q, arm * r0, arm * r1, n, .55, .02)
     for i in range(np_):
         t = i / (np_ - 1); d = unit(bk * (1 - t) ** 1.1 + ot * t ** .8); L = Lp * (point + (1 - point) * t ** .9) * (.94 if i == np_ - 1 else 1); q = np.cross(d, unit(n - d * (n @ d))); sd = sweep * (1 if q @ bk > 0 else -1) * t; p = lerp(W, T, t * .96) - n * .0045 * i; K.leaf(p, d, n, L, w * (1 - .22 * t), pals[0], 'wcR', 'feather', .03, sd, .10, thick=.004, m=12, grow=False)
         if tips:
-            nn = unit(n - d * (n @ d)); s_ = np.linspace(start, long_, 13); C = p + d * (s_ * L)[:, None] + nn * (.03 * L * s_ ** 2)[:, None] + q * (sd * L * s_ ** 2)[:, None] + n * .001; X = np.linspace(-1, 1, 5); F.pane(tips if isinstance(tips, str) else tips[i % len(tips)], C[:, None] + q * (X[None] * w * (1 - .22 * t) * 1.02)[..., None], None, 'wcR', True)
+            nn = unit(n - d * (n @ d)); s_ = np.linspace(start, long_, 13); C = p + d * (s_ * L)[:, None] + nn * (.03 * L * s_ ** 2)[:, None] + q * (sd * L * s_ ** 2)[:, None] + n * .001; X = np.linspace(-1, 1, 5); F.pane(tips if isinstance(tips, str) else tips[i % len(tips)], C[:, None] + q * (X[None] * w * (1 - .22 * t) * 1.02)[..., None], None, {k_: np.full(65, q_) for k_, q_ in soft(p).items() if q_ > 0} if soft else 'wcR', True)
     at = lambda t: (lerp(A, E, t * 2), 'waR') if t < .5 else (lerp(E, W, t * 2 - 1), 'wbR') if t < 1 else (lerp(W, T, min(1., (t - 1) / .45)), 'wcR')
-    for i in range(ns): t = (i + .2) / ns; p, bn = at(t); K.leaf(p + n * .003, unit(bk + ot * .12 * t), n, Ls * (1.02 - .12 * t), w * 1.15, pals[1], bn, 'feather', .03, 0, .10, thick=.004, m=10, grow=False)
-    m = ns + np_ - 1
+    for i in range(ns): t = (i + .2) / ns; p, bn = at(t); K.leaf(p + n * .003, unit(bk + ot * .12 * t), n, Ls * (1.02 - .12 * t), (w2 or w) * 1.15, pals[1], bn, 'feather', .03, 0, .10, thick=.004, m=10, grow=False)
+    m = ns + np_ - 1; w = w2 or w
     for r in range(cov):
         for i in range(m):
             t = (i + .5 * (r % 2)) / (m - .5) * 1.42; p, bn = at(t); d = unit(bk + ot * (.12 * t if t < 1 else .12 + 1.5 * (t - 1) / .42)); l = Ls * (.66 - .17 * r) * (1 - .22 * t)
-            for sg in (1, -1): K.leaf(p - bk * arm * (.25 + .35 * r) + n * sg * (.012 + .011 * r), d, n * sg, l, w * (1.05 - .13 * r), pals[2], bn, 'feather', .012, .04 * (-1) ** i, .10, thick=.0022, m=6, grow=False)
-def feather(cs, edge=None, shaft=None, glow=0., g0=.6):   # colour along a feather, a paler hem, a fine shaft
+            for sg in (1, -1)[:1 if r > 2 else 2]: K.leaf(p - bk * arm * (.25 + .35 * r) + n * sg * (.012 + .011 * r), d, n * sg, l, w * (1.05 - .13 * r), pals[2], bn, 'feather', .012, .04 * (-1) ** i, .10, thick=.0022, m=6, grow=False)
+def feather(cs, edge=None, shaft=None, glow=0., g0=.6, barb=.07):   # colour along a feather, a paler hem, a fine shaft
     def f(p, t, x, P, N):
-        a = np.clip(x, 0, 1); c = ramp(list(cs), t); br = .5 + .5 * np.cos((t * 34 - a * 6) * 2 * np.pi); c = c * (.93 + .07 * br)[:, None]; e = np.zeros((len(t), 3))
+        a = np.clip(x, 0, 1); c = ramp(list(cs), t); br = .5 + .5 * np.cos((t * 34 - a * 6) * 2 * np.pi); c = c * (1 - barb + barb * br)[:, None] * (1 - (barb > .1) * .35 * smooth(.45, .0, t))[:, None]; e = np.zeros((len(t), 3))
         if edge: h_ = np.maximum(smooth(.80, .97, a), smooth(.90, .98, t)) * smooth(.05, .3, t); c = mix(c, hexc(edge), h_ * .75); e = e + hexc(edge) * (h_ * glow)[:, None]
         if shaft: q = smooth(.10, .03, a) * smooth(1, .85, t); c = mix(c, hexc(shaft), q * .7)
         return c, .0006 * br, 0 * t + .6, e + ramp(list(cs), t) * (glow * .5 * smooth(g0, 1., t))[:, None]
@@ -75,7 +75,7 @@ def bolt_tip(seed, col='#4f8cff', edge='#7fb4ff', a0=.30, asp=.30, fade=False): 
     L = light_of(storm_tree(seed, (0., -.02), (.01, .97), .0125, 5, .055, .34, 1), .002)
     def f(u, v):
         x = (u * 2 - 1); prof = np.interp(v, [0, .35, .7, .9, 1], [1., .96, .70, .36, .03]); r_ = np.abs(x) / np.maximum(prof, .02); ins = smooth(1.0, .93, r_); core, d, w = L(np.c_[x * asp * .5, v]); near = np.exp(-(d / .022) ** 1.2) * ins; core = core * ins; rim = np.exp(-((r_ - .94) / .05) ** 2) * ins; film = smooth(.62, .10, v) * smooth(1., .55, r_) if fade else 1.; rim = rim * (smooth(.40, .05, v) if fade else 1.)
-        c = mix(np.tile(hexc(col), (len(u), 1)), hexc(edge), rim); c = mix(c, hexc('#eaf4ff'), near * .7); c = mix(c, hexc('#ffffff'), core); a = np.max([ins * a0 * (1 - .4 * v) * film, rim * .55, near * .62, core], 0) * smooth(0, .16, v); return c, hexc(col)[None] * (.22 * ins * film)[:, None] + hexc('#d8eaff')[None] * np.maximum(core, near * .45)[:, None], a
+        c = mix(np.tile(hexc(col), (len(u), 1)), hexc(edge), rim); c = mix(c, hexc('#2a62ff' if fade else '#eaf4ff'), near * .7); c = mix(c, hexc('#ffffff'), core); a = np.max([ins * a0 * (1 - .4 * v) * film, rim * .55, near * (.85 if fade else .62), core], 0) * smooth(0, .16, v); return c, hexc(col)[None] * (.22 * ins * film)[:, None] + hexc('#d8eaff')[None] * np.maximum(core, near * (.12 if fade else .45))[:, None], a
     return f
 def tip(K, F, name, p, d, n, L, w, bone, a=.62, b=1.25, bend=.03, side=0., mirror=True):   # the clear end on a K.leaf with the same numbers
     d = unit(V(*d)); n = np.asarray(n, float); n = unit(n - d * (d @ n)); q = np.cross(d, n); s_ = np.linspace(a, b, 11); C = np.asarray(p, float) + d * (s_ * L)[:, None] + n * (bend * L * s_ ** 2)[:, None] + q * (side * L * s_ ** 2)[:, None] + n * .0015; X = np.linspace(-1, 1, 5); F.pane(name, C[:, None] + q * (X[None] * w)[..., None], None, bone, mirror)
@@ -88,9 +88,29 @@ def soften():
     import electric_a_kit as E
     wg = E.kit_.write_glb
     def write(path, bones, parts, *a, **k):
-        q = parts[0]; v, w = np.asarray(q['v']), np.array(q['w'], np.float32); C = np.vstack(COAT); mine = cKDTree(C).query(v, workers=2)[0] < 2e-5; sv, sf = SKIN_K[0].mesh[:2]; ix = np.unique(np.asarray(sf)); ix = ix[~mine[ix]]; d, j = cKDTree(np.asarray(sv)[ix]).query(v[mine], k=4, workers=2); u = 1 / (d + .004); u /= u.sum(1, keepdims=True); W = (w[ix[j]] * u[..., None]).sum(1); top = np.sort(W, 1)[:, -4][:, None]; W = np.where(W >= top, W, 0); w[mine] = W / W.sum(1, keepdims=True); q['w'] = w; print('soft feathers', int(mine.sum())); return wg(path, bones, parts, *a, **k)
+        q = parts[0]; v, w = np.asarray(q['v']), np.array(q['w'], np.float32); C = np.vstack(COAT); mine = cKDTree(C).query(v, workers=2)[0] < 2e-5; sv, sf = SKIN_K[0].mesh[:2]; ix = np.unique(np.asarray(sf)); ix = ix[~mine[ix]]; d, j = cKDTree(np.asarray(sv)[ix]).query(v[mine], k=4, workers=2); u = 1 / (d + .004); u /= u.sum(1, keepdims=True); W = (w[ix[j]] * u[..., None]).sum(1); top = np.sort(W, 1)[:, -4][:, None]; W = np.where(W >= top, W, 0); w[mine] = W / W.sum(1, keepdims=True); [h_(v, w, {b_[0]: i for i, b_ in enumerate(bones)}) for h_ in HOOKS]; q['w'] = w; print('soft feathers', int(mine.sum())); return wg(path, bones, parts, *a, **k)
     E.kit_.write_glb = write
 SKIN_K = []
+HOOKS = []      # further changes of the joints, called with (points, weights, name -> bone)
+def arm_soft(K, C, trunk):
+    """Wing feathers hang on the arm like a fan: every whole feather takes a mix of the two bones next to its root, so nothing breaks at elbow and wrist; what grows on or in the trunk (trunk(P) < 1) belongs to the breast. C: shoulder, elbow, wrist, hand tip."""
+    C = [V(*c) for c in C]; NB = ('chest', 'waR', 'wbR', 'wcR')
+    def place(p):
+        best = (9, 0)
+        for i in range(3): d = C[i + 1] - C[i]; t = np.clip((p - C[i]) @ d / (d @ d), 0, 1); best = min(best, (np.linalg.norm(p - C[i] - d * t), i + t))
+        return best[1]
+    def mix4(u, k=0.): a, b_ = smooth(.62, 1.38, u), smooth(1.62, 2.38, u); W = np.array([0, 1 - a, a * (1 - b_), a * b_]); k = max(k, smooth(.52, .14, u)); return W * (1 - k) + np.array([k, 0, 0, 0])
+    def hook(v, w, bi):
+        PV, PW = [], []
+        for (g, mat, bn, mir) in K.parts:
+            if bn not in NB[1:] or len(g[0]) > 400: continue
+            P = np.asarray(g[0]); t = np.asarray(g[2])[:, 0] % 2; r = P[t < t.min() + .08].mean(0); u = place(r); PV.append(P); PW.append(np.tile(mix4(u, float(u < .75 and trunk(P).min() < 1.)), (len(P), 1)))
+        PV, PW = np.vstack(PV), np.vstack(PW)
+        for sg, sd in ((1, 'R'), (-1, 'L')):
+            d, j = cKDTree(PV * V(sg, 1, 1)).query(v, workers=2); m = d < 2e-5; ix = [bi['chest']] + [bi[n[:-1] + sd] for n in NB[1:]]; w[m] = 0; w[np.ix_(m, ix)] = PW[j[m]]
+            k = smooth(1.35, 1.06, trunk(v * V(sg, 1, 1))) * ~m; q = w[:, bi['wa' + sd]] * k; w[:, bi['wa' + sd]] -= q; w[:, bi['chest']] += q
+        print('fan of the wing', len(PV))
+    HOOKS.append(hook); return lambda p: dict(zip(NB, mix4(place(V(*p)))))
 def lay(K, F, P, N, flow, size, pal, bone, seed=1, lift=.035, wide=.44, mirror=True, lean=False, eye=None, sit=.035, camber=.10):
     if not n_(P): return 0
     if eye is not None:      # no feather may lie over the eye

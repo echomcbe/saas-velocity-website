@@ -2,7 +2,7 @@
 //   stair_path.js   where every stone hangs          stair_shapes.js   torn stones, calm stones, ribs
 //   stair_things.js what the lower stones carry      stair_far.js      the openings with another place in them      stair_top.js   the great stone
 // Frame: x and z as in the world, zero = middle of the first stone, y 0 = 399.5 m. Every stone is built in its own frame, +z the way up.
-import { PI, cos, sin, max } from './kit/mesh.js';
+import { PI, cos, sin, max, abs } from './kit/mesh.js';
 import { WAY, rib } from './stair_path.js';
 import * as T from './stair_things.js';
 import { calm, tongue, ribStone, torn, S, rockCol, rgb, skin } from './stair_shapes.js';
@@ -21,9 +21,9 @@ export default { id: 'star_stair', seed: 6507, finish: { cell: 1.2, floorY: null
     // two openings beside the way: an evening somewhere, and the lip where you began
     const at = (kind, i, x, y, z, turn, r, view, a0) => { const st = WAY.stones.filter((s) => s.kind === kind)[i]; stand(B, st, () => B.at(x, y, z, turn, () => opening(B, r, view, { a0 }))); };
     at('rock', 4, -6.6, 2.6, 2.2, PI * .5 + .75, 2.1, 'evening', .7); at('last', 0, 8.6, 3.2, 5.4, -PI * .5 - .7, 2.7, 'lip', 1.9);
-    const t = WAY.top; B.at(t.x, t.y, t.z, t.yaw, () => { great(B); moons(B); behind(B); B.spot('lair', 1.5, ground(13.1), 13, { yaw: PI }); B.spot('start', 0, ground(31), -31, { yaw: 0 }); B.spot('rest', 0, ground(31), -31, { n: 4 }); });
+    const t = WAY.top; B.at(t.x, t.y, t.z, t.yaw, () => { great(B); moons(B); behind(B); B.spot('lair', 1.5, ground(13.1), 13, { yaw: PI }); B.spot('start', 0, ground(31), -31, { yaw: 0 }); B.spot('rest', 0, ground(31), -31, { n: 5 }); });
     // where one stands again after a fall: the first stone, then the three wide ones
-    for (const [n, k] of ['meadow', 'hill', 'last', 'wide'].entries()) stand(B, WAY.stones.find((s) => s.kind === k), () => B.spot('rest', 0, 0, 0, { n }));
+    for (const [n, k] of ['meadow', 'hill', 'last', 'wide'].entries()) stand(B, WAY.stones.find((s) => s.kind === k), () => B.spot('rest', 0, 0, 0, { n })); { const y = (WAY.top.y + WAY.stones.find((s) => s.kind === 'wide').y) / 2, c = WAY.stones.filter((s) => s.kind === 'calm').sort((a, b) => abs(a.y - y) - abs(b.y - y))[0]; stand(B, c, () => B.spot('rest', 0, 0, 0, { n: 4 })); } // half way between the wide stone and the top
   },
   far(B) {
     for (const st of WAY.stones) {

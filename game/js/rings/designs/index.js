@@ -12,4 +12,8 @@ import { dark } from './dark.js';
 import { light } from './light.js';
 import { poison } from './poison.js';
 import { bonus } from './bonus.js';
-export const DESIGNS = { ...fire, ...water, ...ice, ...earth, ...leaf, ...magic, ...sky, ...electric, ...fairy, ...dark, ...light, ...poison, ...bonus };
+import { myth } from './myth.js';
+import { signed } from './mark.js';
+const ALL = { ...fire, ...water, ...ice, ...earth, ...leaf, ...magic, ...sky, ...electric, ...fairy, ...dark, ...light, ...poison, ...bonus, ...myth };
+/** every ring of the Ringmaker, with his thumb in it (mark.js) */
+export const DESIGNS = { ...Object.fromEntries(Object.entries(ALL).map(([id, fn]) => [id, signed(fn)])) };

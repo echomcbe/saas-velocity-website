@@ -106,7 +106,8 @@ export class UI {
   /** Throws the saved game away and starts again from the first morning. */
   restart() { const g = this.g; g.save.wipe(); g.save.write = () => false; const q = new URLSearchParams(location.search); q.set('new', '1'); q.set('skip', '1'); q.set('story', '1'); location.search = q.toString(); }
   begin(fresh) { const q = new URLSearchParams(location.search); if (q.get('new') && (q.get('story') || !q.get('flat')) && !q.get('keep')) { fresh = true; for (const k of ['new', 'skip', 'story']) q.delete(k); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '')); } this.setOpen(null); this.g.bus.emit('game:start', { fresh }); this.teach?.start?.(fresh); const r = this.g.world?.regionAt?.(this.g.player.pos.x, this.g.player.pos.z); if (r) this.after(1.4, () => this.region(r)); }
-  fade(on, s = 0.5) { this.veil.style.transitionDuration = s + 's'; this.veil.classList.toggle('on', !!on); }
+  /** The black veil. It opens only after three more turns of the game: the first picture of a new place draws every shadow at once, nobody has to see that hitch. */
+  fade(on, s = 0.5) { this.veil.style.transitionDuration = s + 's'; if (on) { this.lift = 0; this.veil.classList.add('on'); } else if (this.veil.classList.contains('on')) this.lift = 3; }
 
   /** Closes the eyes, sleeps, opens them again. */
   async sleepy(h, o) {
@@ -118,7 +119,7 @@ export class UI {
   rise() { this.front?.rise?.(); this.fade(false, 1.2); }
 
   update(dt) {
-    this.time += dt; const g = this.g, I = g.input; const Q = this.taps; if (Q?.length) for (let i = Q.length - 1; i >= 0; i--) if (g.frame >= Q[i][1]) { I.setAction(Q[i][0], false); Q.splice(i, 1); }
+    this.time += dt; if (this.lift && --this.lift === 0) this.veil.classList.remove('on'); const g = this.g, I = g.input; const Q = this.taps; if (Q?.length) for (let i = Q.length - 1; i >= 0; i--) if (g.frame >= Q[i][1]) { I.setAction(Q[i][0], false); Q.splice(i, 1); }
     for (let i = this.timers.length - 1; i >= 0; i--) if (this.time >= this.timers[i].end) { const t = this.timers.splice(i, 1)[0]; t.f(); }
     this.keys.pad(dt); this.hotkeys(I);
     if (!g.paused && this.current !== 'title') { this.hud.update(dt); this.battle.update(dt); this.teach?.update(dt); this.touch?.update?.(dt); this.field?.update(dt); this.wild?.update(dt); this.grown?.update(dt); this.yard?.update(dt); if (!this.g.building?.hud) this.builder?.update(dt); this.match?.update(dt); if (!this.current) this.played = (this.played || 0) + dt; } const hot = !!this.g.combat?.inFight || !!this.g.combat?.boss; if (hot !== this.hot) { this.hot = hot; this.root.toggleAttribute('data-fight', hot); } if (this.heldLore && !hot && !this.talk?.on && !this.current) { const q = this.heldLore; this.heldLore = null; this.lore(...q); } this.hud.age(); this.talk?.update?.(dt); this.pages?.update?.(dt); this.front?.update?.(dt); this.stage?.update?.(dt); this.wmap?.update?.(dt);

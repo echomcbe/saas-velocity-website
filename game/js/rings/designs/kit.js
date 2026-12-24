@@ -47,8 +47,8 @@ export class Jewel {
   /** parts made in fn turn forever about an axis through a point (local space) */
   spin(axis, speed, piv, fn) { const m = this.stack.at(-1), p = new THREE.Vector3(...piv).applyMatrix4(m), a = new THREE.Vector3(...axis).transformDirection(m), old = this.spinNow; this.spinNow = { a, speed, p }; fn(this); this.spinNow = old; return this; }
 
-  /** parts made in fn move by themselves: 'hover' (to and fro along the axis, amp in ring units), 'sway' (turns to and fro, amp in radians), 'drip' (falls along the axis again and again), 'lid' (shrinks along the axis towards piv and shuts now and then, amp 0..0.95), 'beat' (swells) */
-  move(kind, axis, amp, speed, piv, fn) { const m = this.stack.at(-1), p = new THREE.Vector3(...piv).applyMatrix4(m), k = { hover: 2, sway: 3, drip: 4, lid: 5, beat: 6 }[kind], a = new THREE.Vector3(...axis).transformDirection(m).multiplyScalar(k + clamp(amp * (k === 2 || k === 4 ? m.getMaxScaleOnAxis() : 1), 0, 0.95)), old = this.spinNow; this.spinNow = { a, speed, p }; fn(this); this.spinNow = old; return this; }
+  /** parts made in fn move by themselves: 'hover' (to and fro along the axis, amp in ring units), 'sway' (turns to and fro, amp in radians), 'drip' (falls along the axis again and again), 'lid' (shrinks along the axis towards piv and shuts now and then, amp 0..0.95), 'beat' (swells), 'orbit' (runs round the axis, amp = part of a full turn, then starts again; speed = rounds a second) */
+  move(kind, axis, amp, speed, piv, fn) { const m = this.stack.at(-1), p = new THREE.Vector3(...piv).applyMatrix4(m), k = { hover: 2, sway: 3, drip: 4, lid: 5, beat: 6, orbit: 7 }[kind], a = new THREE.Vector3(...axis).transformDirection(m).multiplyScalar(k + clamp(amp * (k === 2 || k === 4 ? m.getMaxScaleOnAxis() : 1), 0, 0.95)), old = this.spinNow; this.spinNow = { a, speed, p }; fn(this); this.spinNow = old; return this; }
 
   // ---- raw surfaces ----
   /** grid of points f(u,v) -> [x,y,z], u and v 0..1. o: substance s, colour c, wrapU, wrapV, uvS [su,sv], uvO, flip */

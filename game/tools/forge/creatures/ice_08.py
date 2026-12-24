@@ -19,9 +19,9 @@ WD = unit(I(1, .10, -.10) - I(0, 0, 0))
 H = 1.50; hc = V(0, 1.67, .35); c = V(0, 1.26, .02); K.H, K.hc, K.S, K.L = H, hc, 1.2, .5; h = K.h; K.nb = V(0, 1.44, .22); K.nk = [K.nb, hc]; T0 = V(0, 1.06, -.52); K.tail = [T0, T0 + V(0, -.05, -.3)]
 B('root', None, [0, 0, 0]); B('hips', 'root', c - V(0, .08, .22)); B('spine', 'hips', c); B('chest', 'spine', c + V(0, .08, .12)); B('neck', 'chest', K.nb); B('head', 'neck', h(0, -.10, -.08)); B('jaw', 'head', h(0, -.09, .10)); B('tail0', 'hips', T0)
 b.ell('chest', c + V(0, .07, .12), [.25, .25, .26], .10, rot(-28)); b.ell('spine', c - V(0, .02, .10), [.22, .21, .32], .10, rot(-20)); b.cap('hips', c - V(0, .08, .26), T0, .15, .04, .10); b.cap('neck', K.nb, hc - V(0, .06, .08), .20, .24, .10)
-K.limb('b', 'hips', [(.10, 1.16, -.06), (.125, .98, .02), (.13, .90, -.10)], [.085, .060, .034], None, bulge=(1.2, 1.1)); K.pair('bc', 'bb', V(.13, .90, -.10))
+K.limb('t', 'hips', [(.10, 1.16, -.06), (.125, .98, .02), (.13, .90, -.10)], [.085, .060, .034], None, bulge=(1.2, 1.1)); K.pair('tc', 'tb', V(.13, .90, -.10))
 for i, a in enumerate((-.5, .0, .5)):
-    d = unit(V(np.sin(a), -.75, -.35 + .5 * np.cos(a))); p = V(.13, .895, -.10); m_ = p + d * .07; q = p + d * .12; b.cap('bcR', p, m_, .028, .024, .02); b.cap('bcR', m_, q, .024, .018, .012); e_ = unit(d + V(0, -.3, -1.)); K.hard2([q - d * .012, q + d * .022, q + d * .034 + e_ * .035, q + d * .020 + e_ * .075], [.0160, .0145, .0090, .0010], 'claw', 'bcR', n=14, seg=9)
+    d = unit(V(np.sin(a), -.75, -.35 + .5 * np.cos(a))); p = V(.13, .895, -.10); m_ = p + d * .07; q = p + d * .12; b.cap('tcR', p, m_, .028, .024, .02); b.cap('tcR', m_, q, .024, .018, .012); e_ = unit(d + V(0, -.3, -1.)); K.hard2([q - d * .012, q + d * .022, q + d * .034 + e_ * .035, q + d * .020 + e_ * .075], [.0160, .0145, .0090, .0010], 'claw', 'tcR', n=14, seg=9)
 # ================================================================ head: a snow moon
 e, cc = K._e, K._c; K.nz = .28
 e('head', (0, .006, -.030), (.236, .226, .232), .05); e('head', (.105, .000, .085), (.140, .160, .120), .06); b.ell('head', h(.122, .010, .300), V(.105, .112, .120) * H, .050 * H, rot(0, 18, 0), -1); cc('head', (0, .190, .120), (0, .010, .222), .046, .040, .05); cc('head', (.020, .066, .205), (.180, .132, .130), .026, .018, .045); e('head', (0, -.110, .160), (.085, .075, .070), .07); cc('neck', (0, -.06, -.10), (0, -.22, -.14), .200, .190, .10)
@@ -52,7 +52,7 @@ for k in range(17):
         gold = V(U[0], U[1]) @ V(.55, -.70) - .62 * far - .10 + rg.normal(0, .16)
         K.hug(p, d, n, lerp(.075, .30, far ** 1.2) * rg.uniform(.85, 1.2), lerp(.014, .030, far) * rg.uniform(.85, 1.15), ('g0' if half > .0 else 'g1') if disc else 'v0' if gold > .50 else 'v1' if far + rg.normal(0, .07) < .50 else 'v2' if far + rg.normal(0, .10) < .85 else 'v2' if k < 13 else 'v1', 'head', 'shard', .004 + .010 * (1 - far), .012 + .05 * far, .16, side=.10 * rg.normal(), mirror=False, m=6, nx=3)
 # ================================================================ one wind for everything
-ULT = ['#ffffff', '#dfeaff', '#9db4fb', '#6f6cf0', '#5a3fd0']; WHT = ['#ffffff', '#ffffff', '#eaf3ff', '#bcd2ff', '#9a93f4']; DEEP = ['#c3ccff', '#9aa6fa', '#7f86f2', '#6f68e6', '#5b48d2']
+ULT = ['#ffffff', '#e2ecff', '#c4d5ff', '#b0c5fd', '#a0b6fc', '#96aaf9', '#8f9ff7', '#8a96f5', '#848ef3', '#6f58d6']; WHT = ['#ffffff', '#ffffff', '#eaf3ff', '#bcd2ff', '#9a93f4']; DEEP = ['#c6d4ff', '#b4c6fd', '#a6bafc', '#9cadfa', '#95a3f8', '#8f9bf6', '#8a94f4', '#868ef2', '#8288f0', '#6f58d6']
 def lit_(p, k=V(.13, .17, .30)):
     def q(t, x): c, a, e = p(t, x); return c, a, np.maximum(e, c * k)
     return q
@@ -67,7 +67,7 @@ def wind(p, d0, L, bend=(.05, .75), m=9, wob=.10, up=0., wd=None):
     return np.array(P)
 def sail(name, p, d0, L, w, side, bone, cup=.22, wave=.10, m=7, **k):
     C = wind(p, d0, L, m=m, **k); m = len(C)
-    if bone in ('waL', 'waR'): g_ = np.tile(smooth(.10, .0, np.maximum(field(A8, C), 0))[:, None], (1, 3)); bone = [('chest', g_), (bone, 1 - g_)]      # what lies in the snow of the body stays with the body when the wing opens
+    if bone in ('skaL', 'skaR'): g_ = np.tile(smooth(.10, .0, np.maximum(field(A8, C), 0))[:, None], (1, 3)); bone = [('chest', g_), (bone, 1 - g_)]      # what lies in the snow of the body stays with the body when the wing opens
     soft = bone in ('chest', 'neck', 'head', 'spine')      # on the body each strand is a soft curved feather that runs out to a point
     S.ribbon(name, C, side, w * np.interp(np.linspace(0, 1, 8), [0, .15, .5, .8, 1], [.35, .85, 1.0, .75, .05] if soft else [.30, .95, 1.15, .85, .06]), bone, n=3, cup=.42 if soft else cup, wave=wave, ph=rg.uniform(0, 6))
 def plumep(cs, sd):
@@ -83,7 +83,7 @@ def fea(p, d, n, L, w, k, bone, bend=-.16, arch=.42, side=0., m=4):
     P = C[:, None] + Q[:, None] * (w * X)[None, :, None] + N[:, None] * (arch * w * (1 - X ** 2) * (1 - .4 * t[:, None]))[..., None]; Nn = unit3((N[:, None] + Q[:, None] * (.75 * X)[None, :, None]).reshape(-1, 3)).reshape(P.shape); S.grid(f'fe{k}', P, Nn, np.tile(t[:, None], (1, len(X))), np.tile(X[None] * .5 + .5, (m, 1)), bone)
 def wing(sd, pts, dirs, lens, near):
     """Arm of down, two rows of true feathers at the shoulder, everything else torn snow, in three layers: deep shadow, blue, white on top."""
-    AC = catmull([I(*p) for p in pts], 101); AT = unit3(np.gradient(AC, axis=0)); kn = np.linspace(0, 1, len(dirs)); DV = pch(kn, [unit(I(*q)) for q in dirs]); LV = pch(kn, lens); nm = [f'w{q}{sd}' for q in 'abc']; U0, U1, U2 = (.05, .30, .62) if near else (.05, .36, .66); B(nm[0], 'chest', AC[int(U0 * 100)]); B(nm[1], nm[0], AC[int(U1 * 100)]); B(nm[2], nm[1], AC[int(U2 * 100)]); wb = lambda u: 'chest' if u < U0 else nm[0] if u < U1 else nm[1] if u < U2 else nm[2]; at = lambda u: AC[int(np.clip(u, 0, 1) * 100)]; tg = lambda u: AT[int(np.clip(u, 0, 1) * 100)]
+    AC = catmull([I(*p) for p in pts], 101); AT = unit3(np.gradient(AC, axis=0)); kn = np.linspace(0, 1, len(dirs)); DV = pch(kn, [unit(I(*q)) for q in dirs]); LV = pch(kn, lens); nm = [f'sk{q}{sd}' for q in 'abc']; U0, U1, U2 = (.05, .30, .62) if near else (.05, .36, .66); B(nm[0], 'chest', AC[int(U0 * 100)]); B(nm[1], nm[0], AC[int(U1 * 100)]); B(nm[2], nm[1], AC[int(U2 * 100)]); wb = lambda u: 'chest' if u < U0 else nm[0] if u < U1 else nm[1] if u < U2 else nm[2]; at = lambda u: AC[int(np.clip(u, 0, 1) * 100)]; tg = lambda u: AT[int(np.clip(u, 0, 1) * 100)]
     def nrm(u): d = DV(u); n = unit(np.cross(tg(u), d)); return n if n @ I(0, .1, 1) > 0 else -n
     for i in range(4): s_ = slice([0, int(U0 * 100) - 2, int(U1 * 100) - 2, int(U2 * 100) - 2][i], [int(U0 * 100) + 2, int(U1 * 100) + 2, int(U2 * 100) + 2, 101][i]); z_ = np.unique(np.r_[np.arange(101)[s_][::6], np.arange(101)[s_][-1]]); K.rope(AC[z_], np.interp(z_ / 100., [0, .3, .7, 1], [.070, .046, .030, .006]), 'arm', ['chest', *nm][i], seg=6, mirror=False, t=z_ / 100.)
     for nme, n_, kl, w, off, back, da0 in (('deep', 19, 1.0, .115, -.055, .0, .06), ('ultra', 17, 1.0, .135, -.022, .0, .0), ('ultra', 9, .84, .10, .004, -.01, .02), ('white2', 17, .92, .125, .014, -.01, -.03), ('white', 16, .60, .115, .040, -.02, -.02), ('white', 15, .34, .100, .062, -.03, .02)):
@@ -122,7 +122,7 @@ for r0 in range(0, 9):
 for r0 in range(4):      # the throat and the nape: the same soft feathers, from under the face down to the breast
     c2 = lerp(hc + V(0, -.16, -.06), K.nb + V(0, -.04, -.04), r0 / 3.)
     for k in range(19): a = TAU * (k + .5 * (r0 % 2)) / 19.; p, n = K.rays(c2, V(np.sin(a), 0, np.cos(a)), .6); fea(p[0] - n[0] * .012, V(0, -1, -.45) + n[0] * .06, n[0], .20 * rg.uniform(.85, 1.15), .056 * rg.uniform(.9, 1.1), (0, 1, 0, 2)[(k + r0) % 4], 'neck' if r0 < 2 else 'chest', side=rg.normal(0, .08))
-for i in range(9): B(f'veil{i}', 'tail0' if i < 5 else 'wcL', T0) if i < 2 else None
+for i in range(9): B(f'veil{i}', 'tail0' if i < 5 else 'skcL', T0) if i < 2 else None
 for i in range(18): a = i * 2.39996; f_ = np.sqrt((i + .5) / 18.); o = X_ * np.sin(a) + Y_ * np.cos(a); sail(('white2', 'ultra', 'white', 'deep')[i % 4], T0 + o * .06 * f_ + V(0, 0, .08), V(0, -.15, -1.) + o * .34 * f_, lerp(1.65, .75, f_) * rg.uniform(.88, 1.12), .088, np.cross(o, WD), f'veil{i % 2}', bend=(.05, .7), up=.05 * np.cos(a), m=8)
 for i in range(6): p = I(lerp(.5, 1.5, i / 5.), lerp(.85, 2.1, (i * .618) % 1), lerp(.5, -.8, (i * .38) % 1)); S.ribbon('mist', wind(p, WD, 1.15, wob=.14), Y_, .16, f'veil{i % 2}', n=5, cup=.2, wave=.15, ph=i)
 K.lay()
@@ -162,6 +162,6 @@ for q_ in range(len(S.q)):
     nme, v, nn, uv, f, W = S.q[q_]
     if nme == 'mist': continue
     big = max(W, key=lambda z: z[1].mean())[0]; ax = np.stack([0 * v[:, 0], np.clip(v[:, 1], 1.05, 1.62), np.interp(v[:, 1], [1.05, 1.4, 1.65], [-.35, .05, .2])], 1); o = unit3(v - ax); s_ = np.sign((nn * o).sum() or 1)
-    if big[0] == 'w': up_ = Y_ * .8 + o * .4; s_ = np.sign((nn * up_).sum() or 1); o = unit3(up_)
-    g = nn * s_ * (.45 if big[0] == 'w' else .40) + o * .75; S.q[q_] = (nme, v, unit3(g), uv, f if s_ > 0 else f[:, ::-1], W)
+    if big[:2] == 'sk': up_ = Y_ * .8 + o * .4; s_ = np.sign((nn * up_).sum() or 1); o = unit3(up_)
+    g = nn * s_ * (.45 if big[:2] == 'sk' else .40) + o * .75; S.q[q_] = (nme, v, unit3(g), uv, f if s_ > 0 else f[:, ::-1], W)
 K.save(tris=5200)

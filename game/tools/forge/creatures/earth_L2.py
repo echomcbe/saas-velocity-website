@@ -31,15 +31,15 @@ K._e('head', (0, -.048, .445), (.115, .092, .098), .045); K._e('head', (.055, -.
 K._c('head', (.092, .092, -.04), (.052, .070, .26), .036, .024, .035); K._c('head', (.110, -.035, .06), (.085, -.060, .37), .042, .030, .045); K._e('jaw', (0, -.142, .09), (.108, .058, .198), .05); K._c('jaw', (0, -.146, .20), (0, -.140, .39), .088, .064, .045)
 K._e('head', (0, -.070, -.085), (.112, .105, .145), .07); K._c('jaw', (0, -.138, .03), (0, -.095, -.10), .072, .085, .06)      # the throat flows into the neck: no hole under the jaw
 K.nz = .52; K.nos = []; K.mouth(-.112, .03, .56, .0032, .17, 0., bow=-.026)
-b.ell('head', h(.050, -.014, .500), V(.040, .032, .038) * H, .020 * H); b.cut('head', h(.052, .000, .530), V(.022, .015, .028) * H, .008 * H, rot(-20, 30, 25))      # soft rims, deep nostrils
+b.ell('head', h(.050, -.014, .500), V(.042, .034, .040) * H, .030 * H); b.cut('head', h(.052, .000, .534), V(.022, .015, .028) * H, .018 * H, rot(-20, 30, 25))      # soft rims, deep nostrils
 for z, w in ((-.16, .14), (-.26, .13)): K._c('head', (0, -.12, z), (w, .02, z - .04), .030, .024, .035)
 K.freeze(); ED = unit(V(.80, .08, .60)); p, n = K.hit(h(0, .045, .115), ED, .6); EO = (p - hc) / H
 R_ = np.stack([unit(np.cross(V(0, 1, 0), ED)), np.cross(ED, unit(np.cross(V(0, 1, 0), ED))), ED], 1); b.cut('head', h(*(EO + ED * .012)), V(.064, .048, .028) * H, .010 * H, R_); b.ell('head', h(*(EO - ED * .036)), V(.060, .050, .038) * H, .006 * H)
-for o_, w_, r_ in ((.062, .078, .016), (-.052, .066, .014)):      # a heavy old brow over the eye and a soft fold under it
+for o_, w_, r_ in ((-.054, .066, .013),):      # a heavy old brow over the eye and a soft fold under it
     pts = [EO + R_[:, 0] * (w_ * t_) + R_[:, 1] * (o_ * (1 - .30 * t_ * t_) - (.040 * t_ if o_ > 0 else 0)) - ED * (.006 + .016 * t_ * t_) for t_ in (-1.15, -.4, .4, 1.15)]
     for a_, c_ in zip(pts[:-1], pts[1:]): K._c('head', tuple(a_), tuple(c_), r_, r_ * .9, .022)
 EYES['far'] = [(-1.06, .06), (-.62, .30), (-.02, .34), (.56, .24), (1.08, -.16), (.78, -.38), (.28, -.50), (-.28, -.50), (-.76, -.28)]
-K.look('far', at=tuple(EO - ED * .002), look=tuple(ED), size=.066, top='#2a1408', low='#c88a40', tilt=-15, lid=.020, glow=.18, lash='#241a2e', pupil='#0c0810')
+K.look('far', at=tuple(EO - ED * .002), look=tuple(ED), size=.066, top='#2a1408', low='#c88a40', tilt=-10, lid=.022, glow=.18, lash='#5a4458', pupil='#0c0810')
 K.freeze()
 # ================================================================ rock, forest, snow
 ROSE = ['#d88a94', '#a85a70', '#f0b4a8', '#7a5088', '#c87888', '#8a7ab0', '#f4d0bc']
@@ -134,7 +134,7 @@ def brow_snow(A, N, q, P):      # thin snow on the crown of the skull between th
     m = smooth(.085, .045, np.abs(q[:, 0]) + .07 * w) * smooth(-.02, -.09, q[:, 2] + .08 * w) * smooth(.08, .13, q[:, 1] + .06 * w) * smooth(.05, .40, N[:, 1] + w) * near_
     return m, ramp(['#93a6d0', '#d4def4', '#ffffff'], np.clip(.55 + .5 * N[:, 1] + 1.0 * w2 + .5 * w, 0, 1)), .06
 K.pal('claw', ['#5a4a70', '#c8b0b8', '#f4ead8'], rough=.7); K.pal('leaf', ['#b87a1a', '#ffcf4a', '#fff2a8'], rough=.6)
-K.coat('#4a9a70', '#3a7a78', '#5a4a88', tex='scales', size=.036, relief=.9, tone=.14, gap=.42, mouthc='#4a2a4a', rough=.9, marks=[land, K.m_head('#cbb4b4', (0, -.07, .45), (.14, .10, .14), .5), K.m_head('#2c2238', eo, (.052, .040, .052), .35), K.m_head('#9c8a98', (EO[0], EO[1] + .065, EO[2]), (.085, .050, .100), .9), brow_snow])
+K.coat('#4a9a70', '#3a7a78', '#5a4a88', tex='scales', size=.036, relief=.9, tone=.14, gap=.42, mouthc='#4a2a4a', rough=.9, marks=[land, K.m_head('#cbb4b4', (0, -.07, .45), (.14, .10, .14), .5), K.m_head('#2c2238', eo, (.052, .040, .052), .35), brow_snow])
 for bn, P in (('fcR', FL), ('bcR', BL)):
     for a in np.linspace(-1., 1., 5): K.shard(P[2] + V(np.sin(a) * .208, -.108, .02 + np.cos(a) * .208), V(np.sin(a), -.2, np.cos(a)), .050, .034, base_, bn, True, sides=5, seed=int(a * 9 + 20), flat=.75)
 def horn_(o, d_, L_):      # below the rock of the brow, above it bare rose stone, snow only on the last third
@@ -160,8 +160,9 @@ def old_skin(P, N):
     c, h_, r, e = skin0_(P, N); wh = smooth(.80, .56, np.linalg.norm(P - hc, axis=1) / H)
     if not np.any(wh > 0): return c, h_, r, e
     keep = dict(K.coatf); K.coatf.update(tex='hide', size=.110, gap=.16, tone=.10, relief=.7); c2, h2, r2, e2 = skin0_(P, N); K.coatf.update(keep)
-    q = K.hp(P); d, j = FT.query(np.c_[np.abs(q[:, 0]), q[:, 1:]]); t = (j % 60) / 59.; k = np.sin(np.pi * (.08 + .84 * t)) ** .6; cr = np.exp(-(d / (.010 * k + .002)) ** 2) * k; roll = np.exp(-((d - .022) / .012) ** 2) * k
-    c2 = c2 * (1 - .24 * cr + .06 * roll)[:, None]; h2 = h2 - .0075 * cr + .0030 * roll
+    q = K.hp(P); d, j = FT.query(np.c_[np.abs(q[:, 0]), q[:, 1:]]); t = (j % 60) / 59.; k = np.sin(np.pi * (.08 + .84 * t)) ** .6; cr = np.exp(-(d / (.014 * k + .002)) ** 2) * k; roll = np.exp(-((d - .022) / .012) ** 2) * k
+    calm_ = smooth(.62, .40, np.linalg.norm(P - hc, axis=1) / H) * smooth(.05, .20, q[:, 2]) * (1 - np.clip(e2.max(1) * 4, 0, 1)); soft = ramp(['#8a7486', '#b29ea8', '#cdbcbc'], np.clip(.5 + .35 * N[:, 1] + .9 * (noise3(P, 9., 2) - .5), 0, 1)); dy_ = (P[:, 1] - K.my(P)) / H; c2 = mix(c2, soft, calm_ * .65 * smooth(.012, .030, np.abs(dy_)))
+    c2 = c2 * (1 - .42 * cr + .14 * roll)[:, None]; h2 = h2 - .012 * cr + .005 * roll
     return mix(c, c2, wh), lerp(h_, h2, wh), lerp(r, r2, wh), mix(e, e2, wh)
 K._skin = old_skin
 # ================================================================ pose: one slow step; the head comes down out of the sky to see who is there

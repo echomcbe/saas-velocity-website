@@ -10051,5 +10051,50 @@
    ]
   },
   "stage": 3
+ },
+ "electric_09_s2": {
+  "file": "assets/creatures/electric_09_s2.glb",
+  "far": "assets/creatures/electric_09_s2_far.glb",
+  "tris": 27994,
+  "head": [
+   0,
+   1.078,
+   0.56
+  ],
+  "H": 0.8,
+  "lift": 0.55,
+  "pose": {
+   "hips": [
+    -0.06,
+    0.12,
+    -0.72
+   ],
+   "chest": [
+    -0.04,
+    0.04,
+    0.14
+   ],
+   "neck": [
+    0,
+    0,
+    0
+   ],
+   "head": [
+    0.04,
+    0.19,
+    0.32
+   ],
+   "tail0": [
+    -0.05,
+    -0.06,
+    0
+   ],
+   "waL": [
+    0,
+    0.3,
+    0
+   ]
+  },
+  "stage": 3
  }
 }

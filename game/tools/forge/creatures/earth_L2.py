@@ -6,6 +6,9 @@ Outline: a long sawtooth ridge that falls to the tail and one endless neck, cros
 45 jade and forest / 20 rose rock / 20 snow and cloud / 15 storm violet. SIZE: the smallest head and eyes of all, trees like moss, peaks behind peaks. Differs from Montestudo (one tall peak floating over a flat walker) and Stratusk (square, open): the longest and highest line of the class."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from earth_a_kit import *
+import collections, sys as sy_; TC = collections.Counter(); put0 = Rock.put
+def put_(s, v, f, *a, **k): fr = sy_._getframe(1); fr = fr if fr.f_code.co_name == '<module>' else fr.f_back; TC[fr.f_lineno] += len(f); return put0(s, v, f, *a, **k)
+Rock.put = put_
 import earth_a_kit as ea
 GLOW = '#c8f0ff'; H = .80
 K = Rock('earth_L2'); K.joint = .09; K.shade = (.46, .52, .66); b = K.b; B = b.bone
@@ -125,4 +128,4 @@ K.pose = {'neck': [D(-4), D(6), 0], 'neck1': [D(2), D(6), 0], 'neck2': [D(6), D(
 from wonder import wonder
 wonder(K, trace='leaves', power='ring0', reach=.6)
 from solid import solid; solid(K)
-K.save(res=.0105, tris=36000)
+print('TRI', TC.most_common(16)); K.save(res=.0105, tris=36000)

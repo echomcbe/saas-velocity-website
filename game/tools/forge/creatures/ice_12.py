@@ -10,7 +10,7 @@ DIFFERS: the smallest of the class; the only clear one; one single form without 
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from ice_a_kit import *
 K = Frost('ice_12'); S = K.film; b = K.b; B = b.bone; tn = K.tint; K.alive = .02; K.shade = (.74, .74, .95)
-tn('heart', ['#ff3a3a', '#ff5a40', '#ff8a58', '#ffe0a8'], glow=1.5, rough=.5); tn('arm', ['#ffd9d0', '#ffa294', '#ff8574'], glow=.08, rough=.6); tn('feel', ['#eefaff', '#cfe6fb', '#a58cf0', '#ff7f72'], glow=(.02, .35)); tn('frost', ['#a9b8f8', '#e6f4ff', '#ffffff'], glow=(.05, .30)); tn('lid', ['#8a9be6', '#cfe2fb', '#e9f6ff', '#f2faff'])
+tn('heart', ['#ff3a3a', '#ff5a40', '#ff8a58', '#ffe0a8'], glow=1.5, rough=.5); tn('arm', ['#ffd9d0', '#ffa294', '#ff8574'], glow=.08, rough=.6); tn('feel', ['#9fd6f2', '#a9cdf6', '#9c86ee', '#ff7f72'], glow=(.02, .35)); tn('frost', ['#a9b8f8', '#e6f4ff', '#ffffff'], glow=(.05, .30)); tn('lid', ['#8a9be6', '#cfe2fb', '#e9f6ff', '#f2faff'])
 L = line([(0, 2.020, -.060), (0, 1.840, -.005), (0, 1.620, .030), (-.045, 1.420, .060), (-.105, 1.200, .080), (-.075, .960, .050), (.045, .730, .000), (.200, .560, -.030), (.370, .470, .000), (.520, .510, .050), (.590, .635, .080), (.545, .740, .080), (.470, .720, .070)], 121); tq = np.linspace(0, 1, 121)
 MR = pch([0, .014, .042, .080, .120, .170, .240, .320, .400, .490, .590, .690, .800, .910, 1], [.004, .092, .162, .188, .186, .198, .254, .306, .300, .240, .160, .098, .056, .028, .003])(tq)
 H = .80; hc = V(0, 1.820, .000); K.H, K.hc, K.S, K.L = H, hc, 1.2, .3; h = K.h; HC = L[44] + V(0, 0, .01); K.nk = [L[40], hc]; K.nb = L[40]; K.tail = [L[60], L[80]]
@@ -20,17 +20,26 @@ for i, j in enumerate(TJ): B(TB[i], TB[i - 1] if i else 'chest', L[j])
 for j in range(6, 42, 3): b.cap('head' if j < 26 else 'neck', L[j], L[j + 3], .017 + .010 * float(bump(j - 12, 5)), .017 + .010 * float(bump(j - 9, 5)), .02)      # only a fine frosted nerve runs through the clear head ...
 b.ell('head', h(0, .010, -.02), [.030, .028, .026], .02)
 K.freeze()
-# the eyes: no ball and no disc. Two shallow bowls of night are let into the inside of the clear hood, solid, so that nothing see-through can cut them; the colour sinks from pale blue at the rim to deep night, and a small star of real ice floats above the bottom
-def bowlp(t, x): c = R3(['#030722', '#061040', '#12268a', '#3a62d6', '#86baf6', '#bfeafc'], np.clip(t ** 1.5 + .05 * (nz(t, np.cos(x * PI), 3, 3, 5, 3) - .5) * smooth(.2, .7, t), 0, 1)); return c, np.ones(t.shape), c * (.30 + .25 * smooth(.6, 1., t))[..., None]
-S.tex('bowl', 256, 256, bowlp, blend=False, rough=.9); tn('star', ['#d4f3ff', '#f4fdff', '#ffffff'], glow=(1.5, 1.2), rough=.4)
+# the eyes: shallow bowls of night whose rim lies flush in the glass skin; a pale back closes them, a clear dome rounds them (drawn after the glass), so that no side shows a cup. A small star of real ice floats above the bottom
+def skin(P, D, off=0.):  # moves the points P along D onto the glass skin (off = outwards)
+    P = np.asarray(P, float); sh = P.shape; P = P.reshape(-1, 3); s = np.full(len(P), .30); done = np.zeros(len(P), bool); LL = np.stack([np.interp(np.linspace(0, 45, 400), np.arange(121), L[:, q]) for q in range(3)], 1); RR = np.interp(np.linspace(0, 45, 400), np.arange(121), MR)
+    for _ in range(160): d = (np.linalg.norm((P + D * s[:, None])[:, None] - LL[None], axis=2) - RR[None] - off).min(1); s = s - .9 * np.maximum(d, 0.)
+    return (P + D * s[:, None]).reshape(sh)
+def bowlp(t, x): c = R3(['#030722', '#061040', '#10237e', '#2f55c4', '#6c9fe4', '#a3d2f0', '#b4e0f6'], np.clip(t ** 1.35 + .05 * (nz(t, np.cos(x * PI), 3, 3, 5, 3) - .5) * smooth(.2, .7, t), 0, 1)); return c, np.ones(t.shape), c * (.26 + .16 * smooth(.6, 1., t))[..., None]
+def cupp(t, x): c = np.broadcast_to(hexc('#a9d8f4'), (*t.shape, 3)); return c, np.ones(t.shape), c * .22
+def domep(t, x): c = np.broadcast_to(hexc('#dff4ff'), (*t.shape, 3)); e_ = smooth(.70, .97, t) * smooth(1., .985, t); return c, np.clip(.05 + .30 * e_, 0, 1), c * (.10 * e_)[..., None]
+S.tex('bowl', 256, 256, bowlp, blend=False, rough=.9); S.tex('cup', 32, 32, cupp, blend=False, rough=.8); S.tex('dome', 128, 128, domep, rough=.12); tn('star', ['#d4f3ff', '#f4fdff', '#ffffff'], glow=(1.3, 1.1), rough=.4); domes = []
 for sg in (1, -1):
-    c_ = h(.094 * sg, .002, .074); D_ = unit(V(.34 * sg, .02, .94)); e1 = unit(np.cross(Y_, D_)); e2 = np.cross(D_, e1); rr, aa = np.meshgrid(np.linspace(0, 1, 12), np.linspace(-PI, PI, 33), indexing='ij'); rad_ = e1 * .070 * np.cos(aa)[..., None] + e2 * .079 * np.sin(aa)[..., None]
-    S.grid('bowl', c_ + rad_ * rr[..., None] - D_ * (.046 * (1 - rr ** 2.2))[..., None], unit3((D_ - rad_ / .075 * (.75 * rr ** 1.2)[..., None]).reshape(-1, 3)).reshape(*rr.shape, 3), rr, aa / TAU + .5, 'head')
-    p_ = c_ - D_ * .016
+    c_ = h(.086 * sg, .002, .0); D_ = unit(V(.24 * sg, .02, .97)); e1 = unit(np.cross(Y_, D_)); e2 = np.cross(D_, e1); rr, aa = np.meshgrid(np.linspace(0, 1, 12), np.linspace(-PI, PI, 33), indexing='ij'); rad_ = e1 * .058 * np.cos(aa)[..., None] + e2 * .066 * np.sin(aa)[..., None]
+    F0 = skin(c_ + rad_ * rr[..., None], D_, -.003); u_ = rad_ / .062
+    S.grid('bowl', F0 - D_ * (.023 * (1 - rr ** 2.2))[..., None], unit3((D_ - u_ * (.45 * rr ** 1.2)[..., None]).reshape(-1, 3)).reshape(*rr.shape, 3), rr, aa / TAU + .5, 'head')
+    S.grid('cup', F0 - D_ * (.036 * (1 - rr ** 2) ** .6 + .0015)[..., None], unit3((-D_ * (1.02 - rr)[..., None] + u_ * rr[..., None]).reshape(-1, 3)).reshape(*rr.shape, 3), rr, aa / TAU + .5, 'head')
+    domes.append((F0 + D_ * (.003 + .022 * (1 - rr ** 2) ** .7)[..., None], unit3((D_ * (1.05 - .6 * rr)[..., None] + u_ * (.8 * rr)[..., None]).reshape(-1, 3)).reshape(*rr.shape, 3), rr, aa / TAU + .5))
+    p_ = F0[0, 0] - D_ * .009
     for k in range(6):
-        a = TAU * k / 6 + PI / 2; d = e1 * np.cos(a) + e2 * np.sin(a); K.crystal(p_, d, .040, .0027, 'star', 'head', mirror=False, sides=4)
+        a = TAU * k / 6 + PI / 2; d = e1 * np.cos(a) + e2 * np.sin(a); K.crystal(p_, d, .033, .0024, 'star', 'head', mirror=False, sides=4)
         for u in (.42, .68):
-            for z in (1, -1): d2 = e1 * np.cos(a + z * 1.0) + e2 * np.sin(a + z * 1.0); K.crystal(p_ + d * .040 * u, d2, .0140 * (1.25 - u * .6), .0018, 'star', 'head', mirror=False, sides=4)
+            for z in (1, -1): d2 = e1 * np.cos(a + z * 1.0) + e2 * np.sin(a + z * 1.0); K.crystal(p_ + d * .033 * u, d2, .0116 * (1.25 - u * .6), .0016, 'star', 'head', mirror=False, sides=4)
 # the frost flower that grows behind the eyes
 tn('flo', ['#ff8f98', '#b9b2ff', '#8fd8ff', '#ffffff'], glow=(.10, .35), rough=.35); FL = h(0, .085, -.060)
 for ring, (n_, l_, w_, tilt, ph) in enumerate(((9, .205, .0380, .04, .0), (9, .160, .0330, .30, .35), (6, .090, .0250, .80, .2))):
@@ -68,6 +77,7 @@ S.tex('wall', 256, 512, wallp, rough=.6)
 for sl in (slice(0, 12), slice(25, 37)): S.grid('wall', (C[:, None] + N * (R_ * .975)[:, None, None])[:22, sl], N[:22, sl], tt[:22, sl], xx[:22, sl], [(q, w[:22, sl]) for q, w in wt]); S.q.insert(0, S.q.pop())
 def inner(t, x): c, al, e_ = glass(t, x); return c, np.clip(.05 + .22 * smooth(.26, .32, t) * smooth(.60, .52, t) + .35 * smooth(.55, .8, t), 0, 1), e_
 S.tex('inner', 256, 64, inner, rough=.5); s0 = 20; S.grid('inner', C[s0:, None] + N[s0:] * (R_[s0:] * .84)[:, None, None], N[s0:], tt[s0:], xx[s0:], [(q, w[s0:]) for q, w in wt])
+for d_ in domes: S.grid('dome', *d_, 'head')
 S.tex('glow', 128, 128, halo('#ff9a7c', '#ff5a50', .75, .48)); S.card('glow', HC + V(0, 0, -.08), .560, 'heart')
 # ================================================================ two broad wings in one slow stroke
 def petal(t, x):
@@ -78,7 +88,7 @@ for sd, s_, pts in (('R', 1, [(.070, 1.415, .010), (.50, 1.620, -.120), (.84, 1.
     W_ = line([V(*p) * V(s_, 1, 1) for p in pts], 44); nm = [f'w{q}{sd}' for q in 'abc']; [B(q, 'chest' if i == 0 else nm[i - 1], W_[[0, 14, 28][i]]) for i, q in enumerate(nm)]; u = np.tile(np.linspace(0, 1, 44)[:, None], (1, 13)) + .06 * np.linspace(-1, 1, 13)[None] ** 2; ro_ = .40 if sd == 'L' else .24; hb = smooth(.02, .78, u); hc_ = .52 * smooth(.30, 1.05, u); ww = [('chest', smooth(ro_, .0, u)), (nm[0], (1 - hb) * (1 - smooth(ro_, .0, u))), (nm[1], hb * (1 - hc_) * (1 - smooth(ro_, .0, u))), (nm[2], hb * hc_ * (1 - smooth(ro_, .0, u)))]      # the bend runs through the whole wing
     for off in (0., .022): S.ribbon('petal', W_ + V(0, 0, off), V(-.22 * s_, .92, .32), [.13, .30, .40, .40, .32], ww, n=13, cup=.24, wave=.04)
 # ================================================================ two feelers that grow out of the head
-C = line([h(.075, .150, .040), h(.120, .300, .075), h(.190, .430, .070), h(.290, .500, .010), h(.360, .465, -.060)], 22); K.pair('fe', 'head', C[0]); K.rope(C, [.003, .027, .034, .031, .027, .023, .019, .016, .0135, .0115, .010, .0095, .009, .0095, .011, .012, .009, .002], 'feel', 'feR', seg=9, mirror=True)
+C = line([h(.075, .150, .040), h(.120, .300, .075), h(.190, .430, .070), h(.290, .500, .010), h(.360, .465, -.060)], 60); r0 = np.linalg.norm(C[:, None] - L[None, :45], axis=2) - MR[None, :45]; k0 = int(np.argmax(r0.min(1) > -.004)); C = line(list(C[k0::6]) + [C[-1]], 22); K.pair('fe', 'head', C[0]); K.rope(C, [.026, .029, .030, .029, .026, .023, .019, .016, .0135, .0115, .010, .0095, .009, .0095, .011, .012, .009, .002], 'feel', 'feR', seg=9, mirror=True)
 # ================================================================ coat and pose
 def m_lamp(A, N, q, P): d = HC - P; r = np.linalg.norm(d, axis=1); return smooth(.52, .12, r) * np.clip((N * d).sum(1) / r + .55, 0, 1), '#ff7566', .40
 def m_ice(A, N, q, P): fr = np.abs(noise3(P * V(1, .8, 1), 9., 4) - .5) * 2; return smooth(.07, .0, fr) * .55 * smooth(.10, -.02, q[:, 2]), '#ffffff', .05

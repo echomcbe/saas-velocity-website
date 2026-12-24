@@ -6,6 +6,9 @@ Outline: a high back over an open arch, two square ears, the trunk rolled round 
 60 terracotta rose and ochre / 20 violet shade / 15 turquoise / 5 cream. SIZE: small old eyes, legs like towers, juniper trees like moss on the shelves. Differs from all others: the only one with a hole through it; heavy, high and square."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from earth_a_kit import *
+import collections, sys as sy_; TC = collections.Counter(); put0 = Rock.put
+def put_(s, v, f, *a, **k): fr = sy_._getframe(1); fr = fr if fr.f_code.co_name == '<module>' else fr.f_back; TC[fr.f_lineno] += len(f); return put0(s, v, f, *a, **k)
+Rock.put = put_
 GLOW = '#4ff0e0'; H = .78
 K = Rock('earth_08'); K.joint = .09; K.shade = (.56, .42, .58); b = K.b; B = b.bone
 eyes_with(iris=(.0, -.04, .70), pupil=(.50, .60), edge=.08)
@@ -120,4 +123,4 @@ K.pose = {'hips': [0, 0, D(-3)], 'chest': [0, D(4), D(2)], 'neck': [D(2), D(10),
 from wonder import wonder
 wonder(K, trace='ripples', power='spine', reach=.5)
 from solid import solid; solid(K)
-K.save(res=.0095, tris=40000, head_tex=3.0)
+print('TRI', TC.most_common(16)); K.save(res=.0095, tris=40000, head_tex=3.0)

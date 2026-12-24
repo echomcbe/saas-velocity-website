@@ -1247,7 +1247,7 @@
  "light_01": {
   "file": "assets/creatures/light_01.glb",
   "far": "assets/creatures/light_01_far.glb",
-  "tris": 27499,
+  "tris": 44978,
   "head": [
    0,
    1.89,

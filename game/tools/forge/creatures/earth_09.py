@@ -22,7 +22,7 @@ HOOF = []
 def hoof(bone, j, k=1., g=1.): HOOF.append((bone, V(*j)))
 K.hoof = hoof
 NK = [(0, S * .95, L + .02), (0, S * 1.13, L + .17), (0, S * 1.30, L + .28)]
-K.quad(S=S, L=L, H=H, neck=NK, head=(0, S * 1.30 + .09, L + .39), nr=(.150, .105, .088), limb=.84, wide=.92, deep=1.08, waist=.90, hoof=True, stance=.95, tail=[(0, S * .97, -L - .16), (0, S * 1.04, -L - .24), (0, S * 1.12, -L - .27), (0, S * 1.18, -L - .26), (0, S * 1.22, -L - .23), (0, S * 1.25, -L - .19)], tr=(.045, .040, .034, .026, .018, .008))
+K.quad(S=S, L=L, H=H, neck=NK, head=(0, S * 1.30 + .09, L + .39), nr=(.150, .105, .088), limb=1.12, wide=1.0, deep=1.08, waist=.90, hoof=True, stance=.95, tail=[(0, S * .97, -L - .16), (0, S * 1.04, -L - .24), (0, S * 1.12, -L - .27), (0, S * 1.18, -L - .26), (0, S * 1.22, -L - .23), (0, S * 1.25, -L - .19)], tr=(.045, .040, .034, .026, .018, .008))
 K.b.ell('chest', [0, S * .96, L * .35], [.085, .085, .20], .09)      # the high withers
 m0 = K.mouth; K.mouth = lambda y, z0, z1, o, half, ang: m0(y - .004, z0 + .05, z1, .0008, .11, -3., bow=.065)      # an animal's mouth: a thin split that falls towards the corners
 K.long(ml=.92, mw=.86, deep=.92, brow=1.25, nose=.95, cheek=1.05); h = K.h; b = K.b
@@ -31,7 +31,7 @@ K.nos = []; K.freeze(); ED = unit(V(.84, .10, .50)); p, n = K.hit(h(0, .036, .12
 b.cut('head', h(*(EO + ED * .012)), V(.095, .030, .075) * H, .030 * H, align(ED)); b.ell('head', h(*(EO - ED * .040)), V(.090, .046, .074) * H, .012 * H, align(ED))
 EYES['king'] = [(-1.06, -.30), (-.60, .06), (.0, .20), (.60, .20), (1.10, .14), (.80, -.24), (.30, -.50), (-.25, -.56), (-.76, -.46)]
 K.look('king', at=tuple(EO - ED * .004), look=tuple(ED), size=.104, top='#6a2a90', low='#ffb45a', tilt=8, lid=.026, glow=.45, lash='#2a0f2c', pupil='#12040f')
-K.ear((.120, .060, -.075), (.420, .015, -.150), .072, face=(.25, -.25, 1), mid=.05)
+K.ear((.135, .030, -.085), (.335, -.085, -.175), .088, face=(.25, -.25, 1), mid=.05)
 K.freeze()
 # ================================================================ the coat hangs in ledges, each tier a layer of the canyon
 BANDS = [('t1', ['#a8382c', '#e8734a', '#ffb88a']), ('t2', ['#c88a5a', '#f6c890', '#fff0d2']), ('t3', ['#6a2030', '#b03a3a', '#e8785a']), ('t4', ['#4a1c4a', '#8a2f5a', '#d0607a']), ('t5', ['#b06038', '#f0a060', '#ffd8a0']), ('t6', ['#341a4a', '#6a2f7a', '#a860a0'])]
@@ -39,7 +39,7 @@ for n_, c_ in BANDS: K.pal(n_, c_, rough=.85)
 K.pal('crest', ['#b04038', '#f0a070', '#fff0d6'], rough=.8); bl = K.bline; nm = lambda t: 'chest' if t < .42 else 'spine' if t < .70 else 'hips'
 def band(P, N):      # layers of the canyon run through the coat from throat to haunch
     y = (P[:, 1] + .10 * (noise3(P, 2.6, 2) - .5) - .12 * np.clip(P[:, 2], -.6, .8)) / .085; i = np.floor(y).astype(int); return np.where(P[:, 1] < S * .70, np.where(i % 2 == 0, 't6', 't4'), np.array(['t1', 't2', 't3', 't5', 't4', 't1', 't5'])[i % 7])
-K.pelt((0, S * .55, -L - .42), (.42, S * 1.42, L + .48), lambda P, N: (np.linalg.norm(P - K.hc, axis=1) > .25 * H) & ~((P[:, 1] > K.hc[1] - .16) & (P[:, 2] > K.hc[2] - .24)) & (P[:, 1] > S * .67 - .06 * (P[:, 2] < 0)) & ~((P[:, 1] < S * .72) & (P[:, 2] > L + .12)), lambda P, N: np.c_[0 * P[:, 0], -.42 - .75 * smooth(.95, -.1, N[:, 1]), np.full(len(P), -.85)], lambda P, N: (.15 + .09 * smooth(.5, -.4, N[:, 1]) + .05 * noise3(P, 5., 2)) * np.where(P[:, 1] < S * .78, .75, 1.), .031, band, lift=.16, width=.105, sag=.24, m=5, sway=.22)
+K.pelt((0, S * .55, -L - .42), (.42, S * 1.42, L + .48), lambda P, N: (np.linalg.norm(P - K.hc, axis=1) > .25 * H) & ~((P[:, 1] > K.hc[1] - .16) & (P[:, 2] > K.hc[2] - .24)) & (P[:, 1] > S * .67 - .06 * (P[:, 2] < 0)) & ~((P[:, 1] < S * .72) & (P[:, 2] > L + .12)), lambda P, N: np.c_[0 * P[:, 0], -.42 - .75 * smooth(.95, -.1, N[:, 1]), np.full(len(P), -.85)], lambda P, N: (.11 + .06 * smooth(.5, -.4, N[:, 1]) + .035 * noise3(P, 5., 2)) * np.where(P[:, 1] < S * .78, .75, 1.), .031, band, lift=.12, width=.135, sag=.22, m=5, sway=.22)
 for t_ in (.35, .62): 
     for s_ in (0, .5): K.tuft(h(.05 + s_ * .1, .19, .0 - t_ * .15), (.15, .35, .9), V(0, 1, 0), .11, .024, 'head', 'crest', .20, .05)
 K.around([V(*q) for q in K.tail], [.3, .55, .8], [0, 1.2, 2.4], .12, .016, 'tail2', 't2', out=(0, .3, -.4))
@@ -54,7 +54,7 @@ eo = V(*EO);
 marks = [wall, face, K.m_head('#5a2030', eo, (.105, .058, .098), .45), K.m_head('#5a2038', (0, -.070, .62), (.070, .036, .07), .5), K.m_line('#3a1030', [(.018, -.095, .66), (.024, -.066, .655), (.044, -.050, .635)], .009, head=True)]
 K.coat('#e8734a', '#c2503a', '#8a2f62', tex='fur', size=.045, relief=.55, marks=marks, tone=.16, gap=.35, mouthc='#5a2a30', nose='#6a2448', rough=.85)
 # ================================================================ clear horns: a stack of cut layers, the evening inside
-E_ = unit(V(.74, 0, -.67)); U_ = unit(V(.34, 1, -.10)); P0 = V(.100, .075, -.005)
+E_ = unit(V(.74, 0, -.67)); U_ = unit(V(.34, 1, -.10)); P0 = V(.115, .085, -.085)
 def arc(t):
     t = np.maximum(t, 0.); a = np.radians(-14 + 318 * t); R = .80 * (1 - .24 * t); c = P0 + E_ * .74 + U_ * .20; return c + (-E_) * (np.cos(a) * R)[..., None] + U_ * (np.sin(a) * R)[..., None]
 hr = lambda t: .178 * (1 - .66 * np.maximum(t, 0) ** 1.25) + .004
@@ -67,11 +67,10 @@ def clear(P, N, x):      # thick clear layers, a milky step where the next one b
     A, t = where(P); w = noise3(A, 9., 3) - .5; f_ = noise3(A * V(1, 3, 1), 30., 2) - .5; ed = smooth(.45, 1., x); c = mix(bands(t, w, 1.), X('#fff0e4'), ed * .72); sd = np.linalg.norm(A - SC_, axis=1) / SR; near = smooth(2.1, 1.0, sd); al = np.clip(.40 + .16 * w + .45 * ed + .12 * f_, .2, .9) * (1 - .86 * near); return c, .003 * w, al, c * (.10 + .10 * ed)[:, None] + X('#ffb040') * (smooth(3.6, .9, sd) * .35)[:, None]
 n_, m_, nl = 240, 21, 13; tt = np.linspace(0, 1, n_); st0 = np.cumsum(np.r_[0, rg.uniform(.7, 1.5, nl)]); st0 = st0 / st0[-1]; k_ = np.clip(np.searchsorted(st0, tt, side='right') - 1, 0, nl - 1); fr0 = (tt - st0[k_]) / (st0[k_ + 1] - st0[k_]); prof = 1.17 - .30 * fr0 ** .75; prof = np.convolve(np.pad(prof, 1, 'edge'), np.ones(3) / 3, 'valid'); prof *= np.clip((1 - tt) / .05, .03, 1) ** .55 * np.interp(tt, [0, .05], [.70, 1.]); an_ = np.arange(m_) / m_ * 6.283; v = []
 for t, k, i in zip(tt, prof, k_): T, o, w = frame(t); q7 = (an_ + .5 * (i % 2)) % (6.283 / 7) - 6.283 / 14; v.append([h(*(arc(t) + (o * np.cos(a) * .88 + w * np.sin(a)) * hr(t) * k * z)) for a, z in zip(an_, .93 / np.cos(q7))])      # seven flat sides, turned a little from layer to layer
-v = np.array(v).reshape(-1, 3); f = np.array([q for l in range(n_ - 1) for z in range(m_) for q in ([l * m_ + z, l * m_ + (z + 1) % m_, (l + 1) * m_ + z], [l * m_ + (z + 1) % m_, (l + 1) * m_ + (z + 1) % m_, (l + 1) * m_ + z])] + [[(n_ - 1) * m_, (n_ - 1) * m_ + z, (n_ - 1) * m_ + z + 1] for z in range(1, m_ - 1)]); nn = np.cross(v[f[0, 1]] - v[f[0, 0]], v[f[0, 2]] - v[f[0, 0]]); f = f if nn @ (v[0] - v[:m_].mean(0)) > 0 else f[:, ::-1]; K.glass(v, f, np.repeat(np.maximum(smooth(.14, .0, fr0), smooth(.94, 1., fr0)), m_), clear, 'head', mirror=True, hard=False)
 def evening(P, N, x): A, t = where(P); w = noise3(A, 6., 3) - .5; sd = np.linalg.norm(A - SC_, axis=1) / SR; c = bands(t, w * 2, 1.); g = smooth(3.4, .9, sd); c = mix(c, X('#ffe07a'), g * .8); return c, 0 * t, np.full(len(P), .6), c * (.20 + .75 * g)[:, None]
-CT = np.linspace(.0, .955, 60); q = sweep([h(*arc(t)) for t in CT], [hr(t) * H * .50 for t in CT], n=80, seg=12, up=(1, 0, 0)); K.put(q[0], q[1], .5, evening, 'head', True, hard=False)
+CT = np.linspace(.0, .985, 120); q = sweep([h(*arc(t)) for t in CT], [hr(t) * H * .72 * (1 + .13 * (1 - ((t * 15.5) % 1)) ** 2 - .05) * min(1., (1 - t) / .08 + .08) for t in CT], n=120, seg=14, up=(1, 0, 0)); K.put(q[0], q[1], .5, evening, 'head', True, hard=False)
 def sun(P, N, x): return np.tile(X('#fff4c0'), (len(P), 1)), np.zeros(len(P)), np.full(len(P), .6), np.tile(X('#ffe28a') * 2.2, (len(P), 1))
-v, f = ek.blob(np.random.default_rng(1), 3); K.put(unit3(v) * SR + SC_, f, .5, sun, 'head', True, hard=False)
+
 for i in range(30):      # a crust of small salt crystals where the horn comes out of the brow
     a = i * 2.4; T, o, w = frame(.02); e = o * np.cos(a) + w * np.sin(a); k = rg.uniform(.035, .075); K.shard(h(*(arc(k) + e * hr(.03) * rg.uniform(.78, 1.0))), unit(e * rg.uniform(.5, 1.1) + T * .9), rg.uniform(.05, .125) * H, rg.uniform(.018, .034) * H, salt, 'head', True, sides=5, seed=i)
 # ================================================================ legs of salt, split hooves
@@ -80,9 +79,9 @@ def shin(bone, a, c, r0, r1, seed, back):
     m = V_[f].mean(1); n0 = len(V_); f2 = np.concatenate([np.c_[f[:, [0, 1]], np.arange(len(f)) + n0], np.c_[f[:, [1, 2]], np.arange(len(f)) + n0], np.c_[f[:, [2, 0]], np.arange(len(f)) + n0]]); K.put(np.vstack([V_, m]), f2, np.r_[np.full(n0, .08), np.full(len(m), .8)], salt, bone, True)
     for i, (t, L_) in enumerate(((.02, .13), (.10, .095), (.02, .10))): K.shard(a + T * l * t + fr[:, 0] * (i - 1) * r0 * .5 + V(0, 0, back * r0 * .6), V((i - 1) * .22, 1, back * .42), L_, .020, salt, bone, True, seed=seed + i)
 fr_, bk_ = K.fr, K.bk
-shin('fcR', fr_[2] + V(0, .045, 0), V(fr_[3][0], .085, fr_[3][2]), .043, .037, 3, -1); shin('bcR', bk_[2] + V(0, .035, -.004), V(bk_[3][0], .085, bk_[3][2]), .043, .037, 5, -1)
+shin('fcR', fr_[2] + V(0, .045, 0), V(fr_[3][0], .085, fr_[3][2]), .074, .056, 3, -1); shin('bcR', bk_[2] + V(0, .035, -.004), V(bk_[3][0], .085, bk_[3][2]), .072, .056, 5, -1)
 for bone, j in HOOF:
-    for sx in (-1, 1): K.poly_slab([(-.030, -.060), (.024, -.062), (.034, .0), (.026, .062), (.002, .092), (-.020, .060)] * V(sx, 1), .0, .088, salt, bone, True, o=(j[0] + sx * .031, .0, j[2] + .012), bevel=.35, tilt=(0, -.22), taper=-.12, frame=rot(0, sx * 9))
+    for sx in (-1, 1): K.poly_slab([(-.044, -.072), (.036, -.076), (.050, .0), (.040, .072), (.004, .108), (-.030, .072)] * V(sx, 1), .0, .105, salt, bone, True, o=(j[0] + sx * .046, .0, j[2] + .012), bevel=.35, tilt=(0, -.22), taper=-.12, frame=rot(0, sx * 9))
 for t_ in np.linspace(.04, .98, 13):      # the ridge
     p, T, n = K.aim(bl, t_, 0.); s_ = np.sin(np.pi * (.15 + .75 * t_)) * (1 if int(t_ * 12 + .5) % 2 else .66); K.shard(p - n * .015, n * 1. - T * -.0 + unit(T) * .8, .165 * s_, .030 * (.6 + .5 * s_), salt, nm(t_), False, seed=int(t_ * 100), flat=.7)
 K.pal('root', ['#5a2450', '#a8485e', '#f0b48a', '#fff0dc'], rough=.8); rg = np.random.default_rng(6)
@@ -98,7 +97,7 @@ for q, T in F.items(): s_ = V(-1 if q[1] == 'L' else 1, 1, 1); K.reach([q[0] + z
 def ledge(c, r, seed, bone, grow=1., deep=1.):
     c = V(*c); rg = np.random.default_rng(seed)
     q = irregular(8, r * .84, seed, .28, (.80, 1.15)); K.poly_slab(q, -.028, .002, salt, bone, o=c, bevel=.10, taper=.15, tilt=(0, 0), jag=.012, seed=seed)      # salt grown on the hoof: one broken plate under it,
-    for i in range(4):      # and a few large ones that lean against its sides
+    for i in range(0):      # and a few large ones that lean against its sides
         a = i * 1.57 + rg.uniform(.2, 1.1); e = V(np.cos(a), 0, np.sin(a)); K.poly_slab(irregular(6, r * rg.uniform(.34, .52), seed * 7 + i, .30), -.012, .014, salt, bone, frame=align(unit(e * rg.uniform(.7, 1.3) + V(0, 1, 0))), o=c + e * V(.72, 1, 1.0) * r * .62 + V(0, .022, 0), bevel=.12, tilt=(0, 0), jag=.006, seed=seed * 3 + i)
 K.up = .10
 for i, q in enumerate(('fL', 'fR', 'bL', 'bR')): c = (tipf if q[0] == 'f' else tipb) * V(-1 if q[1] == 'L' else 1, 1, 1); K.b.bone(f'orb{i}', q[0] + 'c' + q[1], c - V(0, .04, 0)); ledge(c, .150 if q != 'fR' else .135, 11 + i, f'orb{i}', 1.6 if q == 'fR' else .8)

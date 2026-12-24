@@ -51,21 +51,21 @@ for k in range(13):      # the lower jaw: small scales at the side, plates under
         a = lerp(1.35, 2.45, (i + .5 * (k % 2)) / 5.); p, n = K.rays(c_, V(np.sin(a), np.cos(a), 0), .5); K.hug(p[0], V(.05, 0, -1), n[0], .058, .0165, 'bell' if (i + k) % 3 else 'scal', 'jaw', 'cov', .004, .006, .22, m=5, nx=3)
     p, n = K.rays(c_, V(0, -1, 0), .5); K.hug(p[0], V(0, 0, -1), n[0], .060, .050, 'bell', 'jaw', 'cov', .006, .006, .06, mirror=False, m=5, nx=7)
 # the same scales run on down the neck and over the back: larger and sparser with the girth, gone towards the belly
-tn('scalv', ['#1b2f94', '#3f58cc', '#7f9cf0', '#d9e4ff'], rough=.35, glow=(0, .08)); LT = unit3(np.gradient(L, axis=0)); OUT = np.tile(Y_, (N_L, 1)); arc = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L, axis=0), axis=1))]; s_, k = .02, 0
+tn('scalv', ['#1b2f94', '#3f58cc', '#7f9cf0', '#d9e4ff'], rough=.35, glow=(0, .08)); LT = unit3(np.gradient(L, axis=0)); OUT = np.tile(Y_, (N_L, 1)); arc = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L, axis=0), axis=1))]; s_, k = .02, 0; LC = lambda q: np.array([np.interp(q, arc, L[:, i]) for i in range(3)])      # rows sit exactly where they belong, not on the coarse points of the line
 while s_ < arc[N_L - 4]:
     j = int(np.searchsorted(arc, s_)); r_ = NR[j]; thin = smooth(.17, .11, r_); l_ = max(.056, .62 * r_) * lerp(.80, 1.08, smooth(0, .9, s_)); da = lerp(.24, .33, smooth(0, 1.2, s_)); bn = nb(j)
     da = lerp(da, .50, thin)
     for i in range(int(lerp(2.35, PI, thin) / da)):
         a = (i + .5 * (k % 2)) * da + .03
         if rg.random() < (smooth(1.35, 2.7, a) * .75 + .03) * (1 - thin): continue
-        p, n = K.rays(L[j], OUT[j] * np.cos(a) + X_ * np.sin(a), r_ * 1.8)
-        if np.linalg.norm(p[0] - L[j]) > 1.45 * r_: continue
-        K.hug(p[0], LT[j], n[0], l_ * rg.uniform(.88, 1.12) * lerp(1, .68, smooth(1.0, 2.2, a)), max(.014, r_ * da * lerp(.56, .54, thin)) * lerp(1, .70, smooth(1.0, 2.2, a) * (1 - thin)), ('scal', 'scalv', 'scal', 'ice', 'scalv')[int(rg.integers(5))], bn, 'cov', lerp(.004, .034, thin), lerp(.010, .008, thin), lerp(.25, .42, thin), m=5, nx=3)
+        p, n = K.rays(LC(s_), OUT[j] * np.cos(a) + X_ * np.sin(a), r_ * 1.8)
+        if np.linalg.norm(p[0] - LC(s_)) > 1.45 * r_: continue
+        K.hug(p[0], LT[j], n[0], l_ * rg.uniform(.88, 1.12) * lerp(1, .68, smooth(1.0, 2.2, a)), max(.014, r_ * da * lerp(.56, .54, thin)) * lerp(1, .70, smooth(1.0, 2.2, a) * (1 - thin)), ('scal', 'scalv', 'scal', 'ice', 'scalv')[int(rg.integers(5))], bn, 'cov', lerp(.004, .012, thin), .010, lerp(.25, .42, thin), m=5, nx=3)
     s_ += l_ * lerp(.66, .54, thin); k += 1
 s_ = .0      # one row of broad plates along the belly, like a snake's
 while s_ < arc[N_L - 11]:
-    j = int(np.searchsorted(arc, s_)); r_ = NR[j]; p, n = K.rays(L[j], -OUT[j], r_ * 1.8); s_ += .40 * r_ + .008
-    if np.linalg.norm(p[0] - L[j]) > 1.35 * r_ or r_ < .14: continue
+    j = int(np.searchsorted(arc, s_)); r_ = NR[j]; o_ = LC(s_); p, n = K.rays(o_, -OUT[j], r_ * 1.8); s_ += .40 * r_ + .008
+    if np.linalg.norm(p[0] - o_) > 1.35 * r_ or r_ < .14: continue
     K.hug(p[0], LT[j], n[0], .70 * r_ + .02, .98 * r_ * lerp(.70, 1, smooth(.08, .20, r_)), 'bell', nb(j), 'cov', .006, .012, .05, mirror=False, m=5, nx=9)
 K.lay()
 # antlers: two forks of frozen lightning

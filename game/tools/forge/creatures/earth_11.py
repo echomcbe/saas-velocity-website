@@ -6,11 +6,11 @@ Outline: a haystack of plumes on two strong striding legs, a snake's neck, a pic
 50 aubergine black / 25 sandstone gold / 12 cream / 13 rose and turquoise at face and throat. Differs from all others: the only bird, the tallest crown, magic that goes outward in rings."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from earth_a_kit import *
-GLOW = '#ffc060'; H = .50
+GLOW = '#ffc060'; H = .66
 K = Rock('earth_11'); K.shade = (.52, .42, .62); b = K.b
 eyes_with(iris=(.02, -.04, .74), pupil=(.52, .62), edge=.07)
 # ================================================================ body: high legs, a deep breast, the neck an S with the throat full
-K.bird(ht=.97, body=(.225, .235, .375), pitch=10, neck=[(0, 1.17, .56), (0, 1.36, .50)], head=(0, 1.55, .62), H=H, legs=1.05, legr=1.45, foot=1.15, stance=1.0, nr=(.150, .088, .074)); h = K.h; hc = K.hc
+K.bird(ht=.94, body=(.285, .290, .420), pitch=14, neck=[(0, 1.18, .54), (0, 1.33, .50)], head=(0, 1.50, .62), H=H, legs=.92, legr=2.15, foot=1.35, stance=1.05, nr=(.200, .128, .100)); h = K.h; hc = K.hc
 b.ell('neck', [0, 1.255, .585], [.070, .150, .070], .06); b.cap('neck', [.022, 1.17, .635], [.030, 1.045, .665], .026, .018, .03)      # the full throat runs down the neck, two wattles hang from it
 K._e('head', (0, .02, -.02), (.185, .175, .215), .05); K._c('head', (.04, .115, .16), (.155, .085, -.02), .035, .035, .05); K.nz = .95; K.nos = []
 K.freeze(); ED = unit(V(.86, .10, .50)); p, n = K.hit(h(0, .028, .060), ED, .5); EO = (p - hc) / H
@@ -39,7 +39,7 @@ UP = [(0, 1.), (.62, .72), (1, .22), (.86, 0), (-.86, 0), (-1, .22), (-.62, .72)
 loft(beakrows([(.150, -.080, .06), (.190, -.085, .24), (.180, -.095, .46), (.125, -.120, .70), (.010, -.180, .94), (-.110, -.225, 1.08), (-.235, -.265, 1.14)], [.104, .090, .072, .052, .034, .019, .004], UP), [.4, .1, .05, .05, .05, .05, 0], beakstone, 'head')
 loft(beakrows([(-.092, -.180, .06), (-.100, -.200, .24), (-.110, -.206, .46), (-.138, -.216, .68), (-.200, -.236, .90)], [.084, .070, .052, .034, .005], LO), [.4, .1, .05, .05, 0], beakstone, 'jaw')
 # ================================================================ the drum: four courses, open at the top, with sound slits
-CA = catmull([h(0, .06, .02), h(0, .28, .00), h(0, .50, .03), h(0, .70, .14), h(0, .86, .32)], 34); CT = unit3(np.gradient(CA, axis=0)); CR_ = np.interp(np.linspace(0, 1, 34), [0, .18, .42, .7, .92, 1.], [.275, .245, .250, .305, .365, .380]) * H; AXU = CT[-1]; AX0 = CA[-1]; nS = 40; an = np.arange(nS) / nS * 6.283
+CA = catmull([h(0, .06, .00), h(0, .24, -.04), h(0, .40, .00), h(0, .50, .12), h(0, .54, .30)], 34); CT = unit3(np.gradient(CA, axis=0)); CR_ = np.interp(np.linspace(0, 1, 34), [0, .18, .42, .7, .92, 1.], [.250, .200, .180, .200, .245, .265]) * H; AXU = CT[-1]; AX0 = CA[-1]; nS = 40; an = np.arange(nS) / nS * 6.283
 def tube(R, sg):      # rows of a drum round the curved axis: ribs like a horn, long and narrow where it leaves the skull
     out = []
     for i in range(34): x_ = V(1, 0, 0); z_ = np.cross(x_, CT[i]); t = i / 33; rib = 1 + sg * (.045 * np.cos(an * 9) * (1 - t) ** .5 + .03 * np.cos(an * 4 + 5 * t)); out.append(CA[i] + (np.outer(np.cos(an), x_) * lerp(.72, 1., smooth(0, .5, t)) + np.outer(np.sin(an), z_) * lerp(1.18, 1., smooth(0, .5, t))) * (R[i] * rib)[:, None])
@@ -73,9 +73,6 @@ K.pal('claw', ['#5a3a3a', '#d09a5c', '#ffeccb'], rough=.6)
 K.coat('#2a2048', '#1a1430', '#120e22', tex='feather', size=.035, relief=.5, tone=.2, gap=.35, legs='#c88a50', mouthc='#e8485a', rough=.65, marks=[skin, facec, K.m_head('#160c26', eo, (.128, .094, .13), .22)]); K.claw(1.4)
 # ================================================================ the call: three thin hoops of stone leave the drum, each wider than the last
 def beat(P, N, x): w = noise3(P, 18., 3) - .5; g = noise3(P, 70., 2) - .5; q = P - AX0; d = q - np.outer(q @ AXU, AXU); k = smooth(.0, .8, -(N * unit3(d)).sum(1)); c = ramp(['#a85a34', '#e0a868', '#fff0cc'], np.clip(.5 + w + g, 0, 1)); return mix(c, X('#ffcf6a'), k * .8), .004 * w, np.full(len(P), .8), X('#ffae40') * (k * .8 + .10)[:, None]
-fr = align(AXU)
-for i, (dd, R, th) in enumerate(((.15, .205, .0100), (.40, .265, .0078), (.72, .330, .0058))):
-    c = AX0 + AXU * dd; K.b.bone(f'ring{i}', 'head', c); a = np.arange(72) / 72 * 6.283; R_a = R * (1 + .012 * np.sin(a * 5 + i)); C_ = c + fr[:, 0] * (np.cos(a) * R_a)[:, None] + fr[:, 2] * (np.sin(a) * R_a)[:, None]; E_ = unit3(C_ - c); m = 8; b_ = np.arange(m) / m * 6.283; T_ = th * (1 + .25 * np.sin(a * 3 + 2 * i)); v = np.array([C_[k] + E_[k] * np.cos(z) * T_[k] + AXU * np.sin(z) * T_[k] * 1.9 for k in range(72) for z in b_]); f = np.array([q for k in range(72) for z in range(m) for q in ([k * m + z, ((k + 1) % 72) * m + z, k * m + (z + 1) % m], [k * m + (z + 1) % m, ((k + 1) % 72) * m + z, ((k + 1) % 72) * m + (z + 1) % m])]); nn = np.cross(v[f[0, 1]] - v[f[0, 0]], v[f[0, 2]] - v[f[0, 0]]); f = f if nn @ E_[0] > 0 else f[:, ::-1]; K.glass(v, f, .5, (lambda op: lambda P, N, x: (lambda q: (q[0], q[1], np.clip(op + .5 * (noise3(P, 9., 2) - .5), .05, .97), q[3]))(beat(P, N, x)))((.95, .70, .42)[i]), f'ring{i}', hard=False)
 # ================================================================ pose: one step, breast out, chin tucked: it booms
 D = np.radians
 K.pose = {'hips': [D(-2), 0, 0], 'chest': [D(-4), D(6), 0], 'neck': [D(-6), D(8), D(2)], 'head': [D(8), D(8), D(-5)], 'jaw': [D(8), 0, 0], 'baR': [D(6), 0, D(2)], 'bbR': [D(-4), 0, 0], 'bcR': [D(0), 0, 0], 'baL': [D(-46), 0, D(-2)], 'bbL': [D(62), 0, 0], 'bcL': [D(30), 0, 0]}

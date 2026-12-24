@@ -1,26 +1,23 @@
 // The Ring Forge on Cinderhorn. The missing piece of the Halo came down here, seventy metres of it, and stuck in the mountain like a splinter. The Ringmasters dug a hall into its foot,
-// led the lava in from behind, and made rings in the place where a ring had broken. You see it from the whole north-west: a leaning tower of pale stone with twelve marks and a red door.
+// led the lava in from behind, and made rings in the place where a ring had broken. You see it from the whole north-west: a leaning stump of the same pale horn, torn in two places, and a red door.
 import { S } from './kit/layers.js';
 import { V, TAU, PI, sin, cos, abs, min, max, hypot, round, lerp, clamp, noise } from './kit/mesh.js';
 import * as P from './kit/parts.js';
 import * as W from './kit/village.js';
 import { CLASSES, PAL } from './kit/palette.js';
-import { X, SF, bodyS } from './halo.js';
+import { bodyS } from './halo.js';
+import { stump } from './halo_horn.js';
 import { spike, limb } from './arenas/stage.js';
 
 export const K = W.palette({ wall: S('basalt', '#6a5a5c', { scale: 1.1 }), wall2: S('brick', '#8f4a3c'), inner: S('brick', '#7a463c'), trim: S('ashlar', '#d8ccb0', { scale: 1 }), stone: S('basalt', '#5c5054'), foot: S('basalt', '#4c4248'), step: S('ashlar', '#a8987f'), beam: S('metal', '#5a4a44'), wood: S('plank', '#6a4430'), roof: S('plate', '#7a5a4c'), ridge: S('metal', '#c47a44'), door: S('plate', '#8a5a40'), metal: S('metal', '#6a5a54'), gold: S('gold', '#f0b850'), cloth: S('cloth', '#c84a2c'), cloth2: S('cloth', '#f0c878'), light: '#ffb060', lampGlass: W.LAMP('#ffb868', 1.9), pave: S('basalt', '#6a5e60', { scale: .6 }), leaf: S('leaves', '#8a7a3c', { kind: 'leaf' }), flower: S('blossom', '#ff9a4c', { kind: 'leaf' }) });
-const hotS = W.G('#ff7a24', 2.1), torn = S('rock', '#b0a288', { scale: 1.6 }), goldL = S('gold', '#f0c868', { scale: 3 });
+const hotS = W.G('#ff7a24', 2.1);
 const T = 27, D = 23, TOP = 74; // width, depth and height of the splinter
 
-/** The splinter: a piece of the Halo standing on end, leaning back and to the side. y0 = where it begins above the hall. */
+/** The splinter: a piece of the Halo standing on end, leaning back and to the side; the same grown thing as the ring over the plain (halo_horn.js). y0 = where it begins above the hall. */
 function splinter(B, far, y0 = 13.5) {
-  const n = far ? 14 : 40, bend = (y) => [.0016 * (y - y0) ** 2 + .05 * (y - y0), -.10 * (y - y0)], cuts = [38, 60], notch = (y) => { let k = 0, l = 0; for (const c of cuts) { const q = abs(y - c); k = max(k, clamp((6 - q) / 2.6)); l = max(l, clamp(1 - abs(q - 8) / 3)); } return [k, l]; };
-  const put = (v, q, z) => { const y = lerp(y0, TOP, v), [bx, bz] = bend(y), e = clamp((y - TOP + 13) / 13), [k, l] = notch(y), out = q < -.1 ? (-q - .1) / .9 : 0, w = (noise(y * .16, q * 2 + z) * .5 + noise(y * .5, q * 3) * .25) * (1 + 2.4 * e); return [bx + q * T / 2 * (1 - .18 * e) - out * (l * 2.6 - k * 8) + w, y + e * 6 * noise(q * 2.3 + 3, z * 2.1), bz + z * D / 2 * (1 - .14 * e - .3 * k * out) + w * .6]; };
-  for (let i = 0; i < X.length - 1; i++) { const [q0, z0] = X[i], [q1, z1] = X[i + 1], w = hypot((q1 - q0) * T / 2, (z1 - z0) * D / 2); B.surf(SF[i], far ? 1 : max(1, round(w / 5)), n, (u, v) => put(v, lerp(q0, q1, u), lerp(z0, z1, u)), { su: w, sv: TOP - y0 }); }
-  B.surf(torn, X.length - 1, 4, (u, v) => { const i = min(X.length - 1, round(u * (X.length - 1))), p = put(1, X[i][0] * (1 - v), X[i][1] * (1 - v)); p[1] += 3.4 * v + 2.2 * noise(X[i][0] * 4 + v * 3, X[i][1] * 4) * (v > .05 ? 1 : 0); return p; }, { su: 70, sv: 14 }); B.surf(S('basalt', '#4a3c3c'), 6, 6, (u, v) => { const p = put(0, lerp(-1, 1, u), lerp(-1, 1, v)); p[1] = y0; return p; }); // broken head, dark ceiling
-  for (const z of [-1, 1]) for (const q of [-.7, .54]) B.surf(goldL, 1, n, (u, v) => { const p = put(v * .97, q + (u - .5) * .05, z); p[2] += z * .22; return p; }, { su: 1, sv: 60, flip: z < 0 });
-  cuts.forEach((c, i) => { const g = W.SEAM('fire', '#e8c890', { layer: 'plaster', power: 3 }); B.surf(g, 5, 8, (u, v) => { const p = put((c + (v - .5) * 9 - y0) / (TOP - y0), -1, lerp(-.95, .95, u)); p[0] -= .3; return p; }, { su: 20, sv: 9, both: true }); for (const z of [-1, 1]) { const p = put((c - y0) / (TOP - y0), .1, z * .86); B.at(p[0], p[1], p[2] + z * .6, z > 0 ? 0 : PI, () => P.emblem(B, g, 4.4, i ? 'fire' : 'ring', 0), 1, z > 0 ? .1 : -.1); } });
-  for (const [q, z] of [[-.6, 1], [.1, 1], [.75, 1], [-.4, -1], [.5, -1], [1, .3]]) { const Q = []; let a = q; for (let i = 0; i < 9; i++) { a += noise(i * 1.7 + q * 9, z) * .09; const p = put(i * .055, a, z); p[2] += z * .12; if (abs(q) === 1) p[0] += .15; Q.push(p); } B.tube(hotS, Q, (t) => .26 * (1 - t) + .03, 4); } // heat climbs into it
+  const path = (y) => [.0016 * (y - y0) ** 2 + .05 * (y - y0), -.10 * (y - y0)], at = stump(B, far, { path, T: T * 1.04, D: D * 1.1, y0, top: TOP, cuts: [38, 60], cls: 'fire' });
+  B.surf(S('basalt', '#4a3c3c'), 6, 6, (u, v) => [lerp(-T / 2, T / 2, u), y0, lerp(-D / 2, D / 2, v)]); // dark ceiling
+  for (const b of [.5, 1.35, 2.3, -.7, -1.9, -2.6]) { const Q = []; let a = b; for (let i = 0; i < 12; i++) { a += noise(i * 1.7 + b * 9, 2) * .07; Q.push(at(y0 + .3 + i * 2.7, a, .06).p); } B.tube(hotS, Q, (t) => .24 * (1 - t) + .03, 4); } // heat climbs into it
 }
 export const forge = { id: 'forge', seed: 501, finish: { cell: 1.05 }, farFinish: { ao: 0, cell: 3 },
   far(B) { splinter(B, true, -2); B.box(K.wall, 0, -4, 0, 42, 18, 36, { top: .92 }); for (const q of [-1, 1]) for (const z of [-1, 1]) B.box(K.stone, q * 19, -4, z * 16, 7, 23, 7, { top: .7 }); B.lamp(0, 9, 24, '#ff8a3c', 60, 1.2); B.lamp(0, 60, 14, '#ffb060', 50, .7); },

@@ -388,4 +388,5 @@ def done_(out, *a, **k):  # the power belongs to the fist, but the nearest bone 
 K.done = done_
 from zapkit import firm; firm(K)
 K.save(tris=70000)
-from dab import dab; dab(sys.argv[1], auto=True)  # tiny black flecks of the shadow pass
+from dab import dab; dab(sys.argv[1], auto=True)
+if os.path.basename(sys.argv[1]) == 'electric_01.glb' and os.path.exists(sys.argv[1]): import subprocess; subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'silverstorm.py'), sys.argv[1], sys.argv[1]], check=True)  # pale face, silver back, light from the chest into the arms, clean gaps in the texture  # tiny black flecks of the shadow pass

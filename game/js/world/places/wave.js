@@ -4,7 +4,7 @@
 //   wave_things.js  boat, gulls, drops, what the wave carries              wave_small.js   the small secrets
 import { S } from './kit/layers.js';
 import { PI, hypot, clamp, sstep } from './kit/mesh.js';
-import { SEA, wall, light, veil, cap, lustre, foam, spray, burst, collar, solid } from './wave_water.js';
+import { SEA, wall, light, amber, veil, cap, lace, lustre, foam, spray, burst, collar, solid } from './wave_water.js';
 import { ground, meadow, trees, sapling, ledges, way, rubble } from './wave_shore.js';
 import { boat, gulls, drops, shells, drowned } from './wave_things.js';
 import { small } from './wave_small.js';
@@ -16,7 +16,7 @@ function pool(B) {
 }
 export default { id: 'still_wave', seed: 7411, finish: { cell: 1.7, floorY: null, ao: .8 }, farAo: 0,
   build(B, env) {
-    wall(B, 280, 92, 1); light(B, 150, 44); veil(B); cap(B); lustre(B); collar(B); foam(B); B.detail(1, () => spray(B, 640)); burst(B); solid(B); drowned(B); boat(B);
+    wall(B, 240, 80, 1); light(B, 150, 44); amber(B); veil(B, 260); cap(B); lace(B); lustre(B); collar(B); foam(B); B.detail(1, () => spray(B, 480)); burst(B); solid(B); drowned(B); boat(B);
     pool(B); ground(B); const P = ledges(B); way(B, P); meadow(B, P); trees(B); sapling(B); rubble(B);
     gulls(B); drops(B); shells(B); small(B);
     B.spot('lair', 0, B.ground(0, 37), 37, { yaw: PI }); B.spot('start', 0, B.ground(0, 7), 7, { yaw: 0 });

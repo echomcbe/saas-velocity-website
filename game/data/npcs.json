@@ -184,6 +184,7 @@
   {"say":["wick: My sister is going to be the Ringbearer. ...Oh. It is you. Do you want to see my scab?"]}
  ],
  "extra":[
+  {"when":"done:m06 !act:4","say":["wick: Dob puts eyes on EVERYTHING. He has drawn the First Ring, and he put eyes on it. I told him that rings have not got eyes. He said, \"Then who is looking?\""]},
   {"when":"done:m06 !act:4","say":["wick: I think that they are bored. I break things when I am bored."]},
   {"when":"act:4","say":["wick: There is a big one that lets us slide down it! It goes round and it gets back in the QUEUE!"]},
   {"when":"weather:rain","say":["wick: I have got a ship! It is a shoe. It was Dob's shoe."]},
@@ -199,6 +200,7 @@
   {"say":["dob: Perish died in our kitchen. He does it when there is washing-up."]}
  ],
  "extra":[
+  {"when":"done:m06 !act:4","say":["dob: This is the First Ring. These are the eyes.","dob: Dot said that it is a very good circle, and what are the dots."]},
   {"when":"done:m18 gates>=8","say":["dob: There was a hole in the pond. There was a kitchen in it.","dob: I waved.","> hear far"]},
   {"when":"done:m06 !act:4","say":["dob: It said hello."]},
   {"when":"act:4","say":["dob: It has stopped saying it. We say other things now."]},
@@ -620,7 +622,7 @@
 
 "ned":{"name":"Ned Fallow","job":"Wholehearted","region":"lanternport","at":"soup_kitchen","spot":[-5,6],"age":17,"pronoun":"he","look":{"age":17,"height":1.75,"build":"slim","skin":"#f1cdb0","hair":{"style":"long","color":"#c9a25c"},"top":{"type":"tunic","color":"#7c8b8f","trim":"#4f5d61","under":"#e6dcc6"},"legs":{"type":"trousers","color":"#2b3335"},"boots":{"color":"#323839"},"notes":"jumper; sleeves over his hands, badge"},"voice":{"pitch":1,"speed":0.85,"sound":"soft"},"likes":["silver_sprats","She used to... they were her favourite. No. No, it is all right. Thank you. I will have one."],"ties":["bettany","perrin"],"day":[{"hour":7},{"hour":12,"place":"harbour_end","spot":[4,4],"doing":"sit"},{"hour":17},{"hour":22,"place":"indoors"}],
  "lines":[
-  {"when":"act:4","say":["ned: She came back fat. FAT! She has been hanging in a god's horns for a year, and she put on weight."]},
+  {"when":"act:4","say":["ned: She came back fat. FAT! She has been hanging in the middle of a god for a year, and she put on weight."]},
   {"say":["ned: I had a seal. She used to push the door open with her nose. I still leave it open a bit.","ned: Emmet sat with me for three days. He did not say anything clever. That is how I knew."]}
  ],
  "extra":[
@@ -880,6 +882,7 @@
   {"say":["petra: Glass is only sand that somebody was patient with."]}
  ],
  "extra":[
+  {"when":"done:m07","say":["petra: I made the round window for the Hall of the Houses. The great circle, with all the twelve signs. It was after a very old pattern. And at the top the pattern had two small round holes, side by side. Nobody could tell me what they were for. So I left them out. I expect that they were for hanging it up."]},
   {"when":"!act:4","say":["petra: My first big job was windows for the Hall of the Houses. Twelve colours. They were broken in one night. I have still got the pieces. I put a bit of them into everything."]},
   {"when":"act:4","say":["petra: One of them came in and looked at itself in a vase. For an hour. I have given it the vase."]},
   {"when":"weather:rain","say":["petra: Shut the door, quick! One drop on hot glass, and we have both got new eyebrows."]},

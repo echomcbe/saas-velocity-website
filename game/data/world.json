@@ -2,16 +2,16 @@
  "size_km": 8,
  "boss": {
   "name": "Aeonyx", "title": "the First Ring", "region": "The Halo", "home": "behind the great gate of the Halo, at the exact centre of the world",
-  "body": "An enormous creature with a neck like a tower, dark warm hide and plates of old ivory. Two immense horns grow from his brow, sweep back over his shoulders and close behind him into one circle, and in it hang all 168 rings of the world. When he turns his head, they answer.",
-  "story": "One man made all the rings, by listening. This was the last one, and it could command every other. He wore it for nine hundred years and never once gave an order. Then he took it off, nobody knows why, and everybody else wanted it. It has been asleep for eighteen years. It is waiting for somebody.",
+  "body": "The old walls show a circle with twelve signs in it. It is not a picture of a thing. Breast, neck and tail are one half of the ring, two immense horns are the other half, and they close round the tip of the tail. The ivory is fire in one place and frost in another, and in the middle of him hang all 168 rings of the world. When he moves his head, they answer.",
+  "story": "One man made all the rings, by listening. The last one he did not make. He asked somebody very old whether they would like to be it. It can command every other ring, and he wore it for nine hundred years and never once gave an order. Then he took it off, nobody knows why, and everybody else wanted it. It has been asleep for eighteen years. It is waiting for somebody.",
   "unlock": "Light the lamps at all twelve gates. Then the Halo turns, and the great gate at the top of the steps can be knocked on. Only a legendary ring that trusts you and has risen can crack the ivory. One is a hope. Three is a plan.",
   "reward": "The First Ring moves into the empty ring in your pocket. It can never be bought, and it takes no part in matches: it would not be polite.",
   "phases": [
-   {"name": "The Circle", "does": "He is asleep, rolled up in his own horns, and the floor under you is all the rings of the world. He fights in his dreams."},
-   {"name": "The Twelve", "does": "He is awake. One class after another lights up in his horns and fights with him, and the ones you leave alone help each other."},
+   {"name": "The Circle", "does": "He is asleep, a closed ring on the floor of the hall, and you are standing in the middle of him, on all the rings of the world. He fights in his dreams."},
+   {"name": "The Twelve", "does": "He is awake. One part of the ring after another lights up, with the sign of its class, and fights with him. The ones you leave alone help each other."},
    {"name": "The Whole", "does": "The ivory opens, the glow comes out, and all twelve classes answer at once."}],
   "attacks": [
-   {"name": "Turn of the Wheel", "does": "turns his head until another class hangs at the top, and with it every weakness changes"},
+   {"name": "Turn of the Wheel", "does": "the light runs along the ring to another sign, and with it every weakness changes"},
    {"name": "Unmake", "does": "he looks at your creature, and for a few seconds it forgets its last stage"},
    {"name": "Full Circle", "does": "every blow of the fight comes back once, in order"}]
  },

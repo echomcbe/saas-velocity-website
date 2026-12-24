@@ -31,8 +31,8 @@ def rc(P): q = P - C0; x, u, d = q @ X_, q @ U_, q @ F_; return np.hypot(x, u), 
 # ------------------------------------------------------------------ bones
 H = 2.02; K.H, K.S, K.L, K.leg = H, 1.60, .4, 1.6; B = b.bone
 NB = rg(90, .54, -.03); NK = [lerp(NB, V(0, 2.80, -.22), .42), V(0, 2.80, -.22), V(0, 3.18, -.22), V(0, 3.53, .02)]; K.nk = NK; K.nb = NK[0]; K.hc = V(0, 3.80, .46)
-WS = [rg(-90, .52, -.08), V(0, 1.06, -.26), V(0, .64, -.58), V(0, .31, -.98)]; NT = 14; TL = 5.3
-tz = np.linspace(0, 1, NT + 1); TP = [V(0, PchipInterpolator([0, .10, .55, .80, .91, 1], [.31, .205, .105, .085, .20, .47])(t), -.98 - t * TL) for t in tz]; TR = lambda t: np.interp(t, [0, .12, .4, .75, 1], [.225, .205, .155, .085, .030]); K.tail = TP
+WS = [rg(-90, .52, -.08), V(0, 1.24, -.34), V(0, .92, -.80), V(0, .42, -1.12)]; NT = 14; TL = 5.3
+tz = np.linspace(0, 1, NT + 1); TP = [V(0, PchipInterpolator([0, .10, .55, .80, .91, 1], [.42, .235, .105, .085, .20, .47])(t), -1.12 - t * TL) for t in tz]; TR = lambda t: np.interp(t, [0, .12, .4, .75, 1], [.285, .235, .160, .085, .030]); K.tail = TP
 B('root', None, [0, 0, 0]); B('hips', 'root', WS[2]); B('spine', 'hips', WS[1]); B('chest', 'spine', C0 - V(0, .40, .05)); p_ = 'chest'
 for i, q in enumerate(('neck', 'neck1', 'neck2')): p_ = B(q, p_, NK[i])
 B('head', p_, K.hc + V(0, -.06, -.17) * H); B('jaw', 'head', K.hc + V(0, -.11, .02) * H); p_ = 'hips'
@@ -41,19 +41,19 @@ for i in range(NT): p_ = B(f'tail{i}', p_, TP[i])
 A = np.linspace(-90, 90, 13); tube = np.interp(A, [-90, -55, -15, 25, 60, 90], [.135, .130, .150, .155, .140, .145])
 for i in range(12): b.slab('chest', rg(A[i]), rg(A[i + 1]), tube[i], tube[i + 1], F_, .98, .07)
 b.ell('chest', rg(4, .66, -.09), [.110, .215, .125], .08, rot(-6, 0, -8)); b.ell('chest', rg(50, .60, -.10), [.120, .110, .110], .08); b.ell('chest', rg(-46, .56, .0), [.095, .150, .120], .07, rot(0, 0, 40))  # shoulder, trapezius, breast
-b.ell('chest', rg(-90, .56, -.05), [.150, .090, .135], .09); b.chain(['spine', 'spine', 'hips'], WS, [.165, .190, .220, .225], .12)
+b.ell('chest', rg(-90, .56, -.05), [.150, .090, .135], .09); b.chain(['spine', 'spine', 'hips'], WS, [.180, .235, .300, .285], .12)
 b.cap('chest', NB, NK[0], .215, .200, .16); b.cap('neck', NK[0], NK[1], .215, .208, .05); b.cap('neck1', NK[1], NK[2], .208, .196, .08); b.cap('neck2', NK[2], NK[3], .196, .190, .07); b.cap('neck2', NK[3], K.hc + V(0, -.02, -.08) * H, .190, .180, .06)
 for i in range(NT): b.cap(f'tail{i}', TP[i], TP[i + 1], TR(tz[i]), TR(tz[i + 1]), .06)
 b.ell('chest', C0 + F_ * .275, V(.665, .665, .265), .03, np.stack([X_, U_, F_], 1), -1); b.ell('chest', C0, V(.392, .392, 1.2), .035, np.stack([X_, U_, F_], 1), -1)  # the empty middle
 # ------------------------------------------------------------------ the pillars
 LG = [rg(-3, .66, -.10), V(.735, 1.27, -.20), V(.665, .70, .030), V(.635, .165, -.01)]
 K.pair('fa', 'chest', LG[0]); K.pair('fb', 'fa', LG[1]); K.pair('fc', 'fb', LG[2])
-G = 1.30; gv = lambda *o: V(*o) * V(G, 1, G)   # he is twenty metres tall: columns, not legs
+G = 1.48; gv = lambda *o: V(*o) * V(G, 1, G)   # he is twenty metres tall: columns, not legs
 lm = lambda i, t, *o: lerp(LG[i], LG[i + 1], t) + gv(*o); ell = lambda bn, i, t, o, r, k, a=0.: b.ell(bn, lm(i, t, *o), list(gv(*r)), k, rot(a))
 b.cap('faR', LG[0], LG[1], .112 * G, .082 * G, .06)                                                                             # upper arm: shoulder cap, the two heads of the great muscle behind, the lifter in front, and the grooves between them
 ell('faR', 0, .20, (.050, 0, .020), (.086, .205, .120), .030, -4); ell('faR', 0, .46, (.004, 0, -.092), (.084, .255, .092), .026, 6); ell('faR', 0, .60, (.074, 0, -.040), (.046, .180, .074), .018, 4); ell('faR', 0, .60, (.002, 0, .078), (.066, .200, .062), .022, 4)
 b.ell('fbR', LG[1] + gv(.004, .020, -.092), gv(.044, .070, .044), .030); b.ell('fbR', LG[1] + gv(.050, -.01, .010), gv(.042, .052, .052), .025)  # the point and the outer knob of the elbow
-G = 1.62   # and heavier still below the elbow
+G = 1.92   # and heavier still below the elbow
 b.cap('fbR', LG[1], LG[2], .078 * G, .054 * G, .04); ell('fbR', 1, .27, (.030, 0, .052), (.058, .190, .056), .018, -22); ell('fbR', 1, .30, (-.010, 0, -.060), (.060, .185, .052), .018, -22); ell('fbR', 1, .24, (.070, 0, -.008), (.038, .165, .050), .016, -22); ell('fbR', 1, .26, (-.056, 0, .012), (.036, .150, .048), .018, -22)
 for x_, r_ in ((.034, .0150), (-.012, .0135)): b.cap('fbR', lm(1, .46, x_ * 1.2, 0, .056), LG[2] + gv(x_ * .9, -.01, .058), r_ * 1.2, r_, .010)   # tendons that stand out towards the wrist
 b.cap('fbR', lm(1, .46, 0, 0, -.060), LG[2] + gv(0, .02, -.060), .021, .018, .012)
@@ -94,7 +94,7 @@ P_('da1', ['#04040f'], rough=.8); P_('da2', ['#e9e6ff', '#b9aaff'], glow=gl(.35,
 for c_ in CLS: P_('ba_' + c_, ['#0b1030', '#2c3a7c', '#aab8e2', HOT[c_]] if c_ != 'dark' else ['#0b1030', '#2c3a7c', '#8a7ae0', '#c8b8ff'], rib=HOT[c_], barbs=.3, rough=.66, glow=(0., gl(.03, .22, .4)))
 for c_ in CLS: P_('sh_' + c_, [HOT[c_], HOT[c_], MAIN[c_]], glow=(gl(.4, .95, 1.15), gl(.2, .7, 1.)), rough=.6)
 P_('halo', ['#ffe9b0', '#fff3cf', '#ffd88a', '#c9a0ff'], rough=.7, glow=(gl(.5, 1.05, 1.25), gl(.4, .9, 1.1)))
-foot('fcR', LG[3], 2.05)
+foot('fcR', LG[3], 2.30)
 P_('mote', ['#ffffff', '#dfe8ff', '#ffe6b0'], glow=gl(.5, 1., 1.2), rough=.8)
 # ------------------------------------------------------------------ the face: dragon, stag and eagle, and none of them. A long keel, a brow like a wing, a jaw that has kept silent for ages
 h, c, e = K.h, K._c, K._e; K.nz = .660; sl = lambda a, z, ra, rb, n, fl, k, bn='head': b.slab(bn, h(*a), h(*z), ra * H, rb * H, V(*n), fl, k * H)
@@ -105,16 +105,14 @@ c('head', (.038, -.050, .240), (.009, -.064, .520), .043, .014, .035)           
 c('head', (.032, .010, .395), (.0175, -.012, .505), .013, .0125, .018)                                                                        # the nostril's proud ridge
 EO, ED = V(.122, .004, .200), unit(V(.64, .02, .77)); EU = unit(np.cross(V(0, 1, 0), ED)); EV = np.cross(ED, EU)
 b.ell('head', h(*(EO - ED * .044)), V(.126, .080, .054) * H, .020 * H, np.stack([EU, EV, ED], 1))                                              # the eyeball under its skin, wide and set deep
-BROW = [(.030, .052, .350), (.070, .056, .288), (.130, .068, .218), (.180, .084, .122), (.160, .088, .036), (.088, .078, -.080)]; BR_ = [.014, .024, .028, .017, .010, .006]
+BROW = [(.030, .052, .350), (.070, .056, .288), (.130, .068, .218), (.180, .084, .122), (.160, .088, .036), (.088, .078, -.080)]; BR_ = [.009, .0150, .0165, .0120, .0075, .004]
 CHEEK = [(.050, -.046, .360), (.098, -.059, .270), (.146, -.068, .180), (.178, -.052, .050), (.186, -.020, -.090)]; CK_ = [.004, .017, .023, .016, .003]
-for P_c, R_c, n_, bl_ in ((BROW, BR_, (-.25, 1, .35), (.018, .016, .016, .024, .034)), (CHEEK, CK_, (.8, .4, .1), (.040, .030, .022, .018))):   # the brow: it starts low on the keel, roofs the eye and runs out behind like a wing. The cheekbone, one clean stroke
+for P_c, R_c, n_, bl_ in ((BROW, BR_, (-.25, 1, .35), (.030, .036, .036, .040, .040)), (CHEEK, CK_, (.8, .4, .1), (.040, .030, .022, .018))):   # the brow: it starts low on the keel, roofs the eye and runs out behind like a wing. The cheekbone, one clean stroke
     for i in range(len(P_c) - 1): sl(P_c[i], P_c[i + 1], R_c[i], R_c[i + 1], n_, .52, bl_[i])
 b.cut('head', h(.128, -.120, .200), V(.030, .030, .100) * H, .034 * H, rot(-8, 14, 0))                                                         # the hollow under it
 c('jaw', (.064, -.124, .000), (.016, -.122, .420), .050, .022, .035); c('jaw', (0, -.120, .02), (0, -.122, .440), .060, .023, .045); e('jaw', (0, -.126, .456), (.022, .024, .038), .022)   # a real jaw, no lip on it, only bone under scale
 sl((.100, -.112, .010), (.062, -.152, .150), .032, .020, (.8, -.4, 0), .6, .03, 'jaw'); sl((0, -.142, .350), (0, -.172, .452), .015, .005, (1, 0, 0), .8, .02, 'jaw')     # its corner, and a small keel under the chin
 b.cut('head', h(.0275, .004, .484), V(.0045, .0065, .028) * H, .004 * H, rot(32, 14, 26)); K.mouth(-.1144, .23, .62, .0048, .2, -6.); K.nos = []                      # slit nostrils, a clear mouth line
-for i, (t_, l_, r_) in enumerate(((.18, .030, .0095), (.36, .040, .0115), (.54, .052, .0130), (.72, .066, .0135), (.90, .078, .0120))):  # the ridge over the eye is no brow: a row of short horn thorns, longer towards the back, as on an old lizard
-    q_ = np.array([np.interp(t_, np.linspace(0, 1, len(BROW)), [p_[j_] for p_ in BROW]) for j_ in range(3)]); a_ = q_ + V(.004, .010, 0); d_ = unit(V(.34, .62, -.78)); K.hard2([h(*(a_ - d_ * .012)), h(*(a_ + d_ * l_ * .55)), h(*(a_ + d_ * l_ + V(0, -.004, -.006)))], [r_ * H, r_ * .66 * H, .0010 * H], 'thorn', 'head', n=5, seg=6, up=(0, 1, 0))
 K.ear((.128, .040, -.120), (.350, .060, -.420), .056, face=(.45, .15, 1), flat=.32, inner=.64)
 EYE = [(-1.10, -.52), (-.74, -.18), (-.20, .04), (.42, .15), (1.04, .17), (.94, -.10), (.56, -.40), (-.06, -.58), (-.72, -.62)]
 if PHASE == 1: EYE = [(x, y if y < -.1 or abs(x) > 1 else y * .30 - .20) for x, y in EYE]  # heavy with sleep
@@ -122,10 +120,10 @@ K.decal(EO, ED, .097, EYE, 7, .008, dict(lash='#0a0f30', edge=.05))
 import hero, colorsys
 from eyes import alive
 def ring_eye(x, y, shape, base=hero.eye_paint, lash='#070b20', edge=.10, **k):
-    """A dark disc, round it one thin ring of all twelve colours, and round that the first gold there ever was."""
+    """A dark disc and round it one deep amber, the first gold there ever was, closed by a dark ring."""
     ix, iy, R0 = .06, -.08, .53; c, e = base(x, y, shape, top=lash, low=lash, pupil=lash, lash=lash, slit=0, iris=(ix, iy, R0), edge=edge, glow=0., spark=0.); ins = smooth(.012, -.012, poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(x.shape) + .02); r = np.hypot(x - ix, y - iy); an = np.arctan2(y - iy, x - ix)
-    lidv = ph(.45, 1., 1.25); ry = .5 + .25 * np.sin(an * 13 + .6) + .25 * np.sin(an * 29 + 2.); q = np.clip((r - .290) / (R0 - .290), 0, 1); C = mix(X('#0c1236'), X('#33479a'), smooth(.25, -.55, y)); G = ramp(['#fff3c8', '#f7c65a', '#b8741f', '#3a2350', '#121642'], np.clip(q ** (.8 + .7 * ry), 0, 1).ravel()).reshape(*x.shape, 3); iris = smooth(R0 + .012, R0 - .012, r); C = mix(C, G, iris)
-    t = (np.pi / 2 - an) / (2 * np.pi) % 1 * 12; i = np.floor(t).astype(int) % 12; f = t - np.floor(t); P12 = np.array([mix(X(MAIN[z]), X(HOT[z]), .12) for z in CLS]); P12[11] = X('#6a5cff'); col = P12[i] * (1 - smooth(.75, 1., f))[..., None] + P12[(i + 1) % 12] * smooth(.75, 1., f)[..., None]; band = smooth(.050, .038, np.abs(r - .238)); C = mix(C, X('#04050f'), smooth(.300, .288, r)); C = mix(C, col, band)
+    lidv = ph(.45, 1., 1.25); ry = .5 + .25 * np.sin(an * 13 + .6) + .25 * np.sin(an * 29 + 2.); q = np.clip((r - .290) / (R0 - .290), 0, 1); C = mix(X('#0c1236'), X('#33479a'), smooth(.25, -.55, y)); G = ramp(['#ffe2a0', '#f0a93a', '#b8641a', '#5a2a1c', '#14122e'], np.clip(q ** (.8 + .7 * ry), 0, 1).ravel()).reshape(*x.shape, 3); iris = smooth(R0 + .012, R0 - .012, r); C = mix(C, G, iris)
+    t = (np.pi / 2 - an) / (2 * np.pi) % 1 * 12; i = np.floor(t).astype(int) % 12; f = t - np.floor(t); P12 = np.array([mix(X(MAIN[z]), X(HOT[z]), .12) for z in CLS]); P12[11] = X('#6a5cff'); col = P12[i] * (1 - smooth(.75, 1., f))[..., None] + P12[(i + 1) % 12] * smooth(.75, 1., f)[..., None]; band = smooth(.050, .038, np.abs(r - .238)); C = mix(C, X('#04050f'), smooth(.300, .288, r)); band = band * .0; C = mix(C, X('#0a0c24'), smooth(.070, .0, np.abs(r - R0)) * .85)
     E = G * (iris * (1 - q) ** 1.5 * (r > .290) * .80 * lidv)[..., None] + col * (band * .85 * lidv)[..., None]; c, e = np.dstack([mix(c[..., :3], C, ins), c[..., 3:]]), E * ins[..., None]; return alive(c, e, x, y, iris=(ix, iy, R0), pupil=(.355, .355), calm=1, edge=edge, glow=ph(.55, 1.05, 1.25))
 hero.eye_paint = ring_eye
 K.freeze(); K.nline = catmull([rg(90, .40)] + NK[1:] + [K.hc], 60)
@@ -148,7 +146,7 @@ def lay(o, dr, d, L_, w, pal, bone, lift=.10, far=.6, **k):
             tip = p + unit(d) * L_ + n * k.get('bend', -.1) * L_
             if min(rc(tip)[0], rc(lerp(p, tip, .7))[0]) > .60: break
             L_ *= .86
-        if L_ < .10: return
+        if L_ < (.22 if bone == 'chest' else .10): return
     quill(p - n * .007 - unit(d) * L_ * .06, d, n, L_, w, pal, bone, mirror=not mid, **k)
 # ------------------------------------------------------------------ crown: twelve horns
 CC, CR_ = V(0, .425, -.200), .385   # all twelve bend along the same circle, their tips stand on it like the hours: a broken ring over the head
@@ -161,8 +159,8 @@ for i in range(12):  # the mane: long soft locks from the crown down the neck; a
     for a in ((0., .50, 1.02, 1.55) if i % 2 == 0 else (.25, .76, 1.28, 1.82)):
         L_ = (.52 + .040 * i) * (1 - .13 * a); L_ = L_ if a > .4 else min(L_, max(.14, (K.nline[j][1] - 2.44) * 1.10)); lay(K.nline[j], u_ * np.cos(a) + X_ * np.sin(a), -T * (1 - .55 * pt * (a > .4)) + V((.16 + .42 * pt) * min(a, 1.1), .05, -.26), L_, .070 + .002 * i, 'mane2' if a < .6 else 'mane3', 'chest' if t < .19 else 'neck' if t < .40 else 'neck1' if t < .66 else 'neck2', lerp(.10, .24, smooth(.15, .5, t)), bend=-.16, side=(-.10, .12, .0)[i % 3], shape='lockf', two=a > .9, m=7 if a < .6 else 6, wave=.045 * (1 if i % 2 else -1))
 for row, (dz, kL, kw, pal, k0) in enumerate(((-.150, 1.55, 1.45, 'ruff2', 1.), (-.075, 1.22, 1.30, 'ruff3', 1.), (.0, .86, 1.05, 'ruff', 1.))):  # the ruff that frames the face, three rows, dark behind, moonlit in front
-    for i, (y, z, L_, w) in enumerate(((.100, -.040, .30, .040), (.052, -.026, .36, .042), (.000, -.016, .40, .044), (-.050, .004, .40, .044), (-.095, .048, .37, .042), (-.126, .100, .28, .036), (-.136, .160, .17, .028))):
-        dy = (.74, .38, .04, -.26, -.56, -.80, -.92)[i]; lay(h(0, y, z + dz * (1 if i < 5 else .5)), (1, 0, -.05), (.74, dy, -.92 + .16 * row), L_ * H * kL * .80, w * H * kw * .80, pal, 'head', .34 + .10 * row, bend=-.12, two=row < 2, shape='lockf', side=.08, m=7)
+    for i, (y, z, L_, w) in enumerate(((.100, -.040, .30, .040), (.052, -.026, .36, .042), (.000, -.016, .40, .044), (-.050, .004, .40, .044), (-.095, .048, .37, .042), (-.126, .100, .28, .036))):
+        dy = (.74, .38, .04, -.26, -.56, -.80)[i]; lay(h(0, y, z + dz * (1 if i < 5 else .5)), (1, 0, -.05), (.74, dy, -.92 + .16 * row), L_ * H * kL * .80, w * H * kw * .80, pal, 'head', .34 + .10 * row, bend=-.12, two=row < 2, shape='lockf', side=.08, m=7)
 for x, z, L_ in ((0., .100, .130), (.030, .092, .095), (.058, .070, .115), (.086, .035, .095), (.108, -.015, .115), (.120, -.070, .100)): lay(h(x * .5, .02, z), (x * 4.2, 1, .10), (x * 5.5, .85, -.85), L_ * H, .024 * H, 'ruff', 'head', .55, bend=-.12, two=True, m=6)   # the small collar from which the horns grow
 for x, z, L_, w in ((0, .440, .30, .018), (.018, .40, .25, .015), (0, .36, .30, .018), (.024, .31, .24, .015), (0, .27, .26, .018), (.032, .22, .20, .015)): lay(h(x, -.12, z), (x * 3, -1, 0), (x * 5, -1, -.42), L_ * H * .8, w * H, 'beard', 'jaw', .75, shape='lockf', bend=.14, two=True, m=8, wave=.03)
 # ------------------------------------------------------------------ the breast mane: it parts at the top of the ring and streams away from it on both sides, like hair in a wind that comes out of the hole
@@ -170,7 +168,7 @@ for d0, m, L_, w, pal, turn, r0, off, fr in ((-.13, 12, 1.02, .088, 'mane2', 66,
     for i in range(m):
         t = (i + off) / (m - .5); a = lerp(84, -86, t)
         if fr < 0 and a > 62: continue
-        O = unit(rg(a, 1.) - rg(a, 0.)); T = unit(rg(a - 1, 1.) - rg(a, 1.)); be = np.radians(turn * smooth(1.02, .72, t) + 30 * smooth(.30, 0., t)); k = np.interp(t, [0, .22, .5, .8, 1], [.50, .86, 1., .86, .66]); d = O * np.cos(be) + T * np.sin(be) - F_ * .16 * np.sign(fr); n = F_ * fr + O * .55
+        O = unit(rg(a, 1.) - rg(a, 0.)); T = unit(rg(a - 1, 1.) - rg(a, 1.)); be = np.radians(turn * smooth(1.02, .72, t) + 30 * smooth(.30, 0., t)); k = np.interp(t, [0, .22, .5, .8, 1], [.50, .86, 1., .74, .46]); d = O * np.cos(be) + T * np.sin(be) - F_ * .16 * np.sign(fr); n = F_ * fr + O * .55
         SD_ = .20 * np.sign(np.cross(unit(d), unit(n)) @ (O * .55 - V(0, 1, 0) * .4)); quill(rg(a, r0, d0), d, n, L_ * k * (1, .84, 1.12)[i % 3], w * k ** .5, pal, 'chest', 'long', bend=-.22, side=SD_, fold=-.18, two=d0 < -.1 and fr > 0, m=8, wave=.035 * (1 if i % 2 else -1))
 for r0, d0, m, L_, w, pal, lf in ((.560, .150, 22, .36, .052, 'lip2', .62), (.462, .100, 24, .30, .042, 'lip', .70)):  # and two rows grow right out of the lip, so that the ring lies in the body and not on it
     for i in range(m):
@@ -195,7 +193,7 @@ for r_, (t, L_, w, pal) in enumerate(((.10, .34, .046, 'mane2'), (.32, .30, .044
     for i in range(10): q = (i + .5 * (r_ % 2)) / 10 * 2 * pi; dr = V(np.cos(q), 0, np.sin(q)); p, n = K.hit(o, dr, .3); d = V(0, -1, 0) + dr * (.30 if r_ == 1 else .22); quill(p - n * .006, d, n, L_ * (1 + .30 * np.sin(-q)), w, pal, 'fcR', 'lockf', bend=-.10, fold=-.18, m=6, side=.05)
 tl = catmull([rg(-90, .30, -.3), WS[2] + V(0, .02, 0), WS[3]] + TP[1:], 200); K.tl = tl
 for i in range(40):
-    t = .030 + .885 * (i / 39) ** 1.06; z_ = np.interp(t, np.linspace(0, 1, 200), tl[:, 2]); k = np.interp(t, [.03, .10, .25, .5, .9], [.80, .92, 1., .8, .45]); ti = int(np.clip((-.98 - z_) / TL * NT, -1, NT - 1)); bn = f'tail{ti}' if z_ < -.98 else 'hips' if z_ < -.55 else 'spine'
+    t = .030 + .885 * (i / 39) ** 1.06; z_ = np.interp(t, np.linspace(0, 1, 200), tl[:, 2]); k = np.interp(t, [.03, .10, .25, .5, .9], [.80, .92, 1., .8, .45]); ti = int(np.clip((-1.12 - z_) / TL * NT, -1, NT - 1)); bn = f'tail{ti}' if z_ < -1.12 else 'hips' if z_ < -.66 else 'spine'
     for a in ((0., .62, 1.24) if i % 2 == 0 else (.31, .93)): p, T, n = K.aim(tl, t, a, .5); K.lock(p, T, n, .32 * k, .066 * k * (1.08 if a < .1 else .92), bn, .10 + .16 * smooth(.20, .05, t), .05, 0, 0, .28, K.T('back'))
 # ------------------------------------------------------------------ wings: the night, and in front of it the twelve
 A_, E_, W_, T_ = V(.46, 2.30, -.20), V(.94, 2.72, -.44), V(1.22, 3.18, -.54), V(1.34, 3.56, -.58); K.pair('wa', 'chest', A_); K.pair('wb', 'wa', E_); K.pair('wc', 'wb', W_)
@@ -446,7 +444,7 @@ def lit_pal(p, t, x, P, N, wob=0.):  # fine barbs, and the streams shine through
 K._pal = lit_pal
 def m_rim(A_, N, q, P): r, a, d = rc(P); k = smooth(.500, .392, r); g = smooth(-.085, .045, d); c = ramp(['#c8641c', '#ffab3c', '#ffe08e', '#fffbe8'], k); dk = ramp(['#07061c', '#1d1238', '#7a3a2c', '#e89a44'], g); return smooth(.470, .425, r + .012 * (noise3(P, 12., 2) - .5)) * (np.abs(d) < .34), mix(dk, c, g ** 1.6), ph(.30, .85, 1.15) * g ** 1.3   # the light sits on the edge only, the walls lose it at once
 def m_dish(A_, N, q, P): r, a, d = rc(P); w = noise3(P, 9., 2) - .5; k = smooth(.60, .47, r); return smooth(.650, .585, r + .02 * w) * (np.abs(d) < .30) * (d > -.02), mix(np.tile(X('#0b1030'), (len(P), 1)), X('#5a3040'), k ** 3 * .8), 0.
-def tailt(P): return (-.98 - P[:, 2]) / TL
+def tailt(P): return (-1.12 - P[:, 2]) / TL
 def m_night(A_, N, q, P):  # the sky before the first day: nape, back of the ring, shoulders behind, the whole tail
     r, a, d = rc(P); w = noise3(P, 3., 3) - .5; hd = np.linalg.norm(P - K.hc, axis=1) / H; bk = smooth(-.15, .30, -N[:, 2] + .5 * w) * (P[:, 2] < .1) * (P[:, 1] > .9) * (hd > .5); tl_ = smooth(-.45, .05, N[:, 1] + .4 * w) * (P[:, 2] < -.30) * (P[:, 1] < 1.15); hh_ = smooth(.02, .16, -q[:, 2] + .10 * w) * (hd < .62); c, em = nebula(P); K.sky_em = em; return np.maximum.reduce([bk, tl_, hh_]), c, .55 * em.max(1) / np.maximum(c.max(1), 1e-3)
 def m_leg(A_, N, q, P):  # outside dusk-blue skin, inside the night shines through, as light does through an ear
@@ -469,7 +467,7 @@ def near(q, pts, rad, soft=.35): C = catmull([V(*p) for p in pts], 120); R_ = np
 def m_face(A_, N, q, P):  # the face itself is evening: deep at the eye and the lip, paler towards nose and cheek, with the first stars on it
     hd = np.linalg.norm(q - V(0, -.01, .22), axis=1); ax = np.abs(q[:, 0]); on = smooth(-.14, -.02, q[:, 2]) * (hd < .62); lum = np.clip(.42 + .30 * N[:, 1] + .55 * smooth(.30, .55, q[:, 2]) - .35 * smooth(.05, -.02, q[:, 1] + .085) + .30 * (noise3(P, 6., 3) - .5), 0, 1); c = ramp(['#141b4c', '#2a3880', '#5a6dbc', '#a4b2e4'], lum); nos = np.exp(-(np.linalg.norm((np.c_[ax, q[:, 1:]] - V(.0275, .004, .484)) / V(.013, .012, .034), axis=1)) ** 2); lip = np.exp(-((q[:, 1] + .1144 - .105 * (q[:, 2] - .425)) / .006) ** 2) * smooth(.21, .28, q[:, 2]); return on, mix(c, X('#0c1138'), np.maximum(nos, lip) * .9), 0.
 def m_moon(A_, N, q, P):  # and over it lies a mask of moonstone: the keel, the two brows, the cheekbones, the chin
-    x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; w = np.interp(z, [-.10, .02, .12, .22, .32, .44, .53, .60], [.10, .092, .066, .034, .020, .016, .018, .026]); keel = smooth(.008, -.006, x - w) * smooth(-.105, -.080, y + .055 * smooth(.52, .40, z)) * (z > -.12); chin = smooth(-.119, -.128, y - .105 * (z - .425)) * smooth(.24, .44, z); a = np.maximum.reduce([keel, near(q, BROW, [.020, .030, .034, .025, .010, .001]), near(q, CHEEK, [.001, .022, .035, .030, .018], .25), chin * .9]); c = mix(np.tile(X('#f6eedd'), (len(P), 1)), X('#c5cfee'), np.clip(.45 - .7 * N[:, 1] + .9 * (noise3(P, 7., 3) - .5), 0, 1)); return a, c, ph(.05, .15, .24)
+    x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; w = np.interp(z, [-.10, .02, .12, .22, .32, .44, .53, .60], [.10, .092, .066, .034, .020, .016, .018, .026]); keel = smooth(.008, -.006, x - w) * smooth(-.105, -.080, y + .055 * smooth(.52, .40, z)) * (z > -.12); chin = smooth(-.119, -.128, y - .105 * (z - .425)) * smooth(.24, .44, z); a = np.maximum.reduce([keel, near(q, BROW, [.013, .021, .024, .017, .008, .001]), near(q, CHEEK, [.001, .022, .035, .030, .018], .25), chin * .9]); c = mix(np.tile(X('#f6eedd'), (len(P), 1)), X('#c5cfee'), np.clip(.45 - .7 * N[:, 1] + .9 * (noise3(P, 7., 3) - .5), 0, 1)); return a, c, ph(.05, .15, .24)
 def m_tear(pts, w): f = K.m_line('#9fb6ff', pts, w, glow=ph(.05, .30, .6), head=True); return f
 FLK = [(-.030, .262, .0060), (-.021, .298, .0072), (-.016, .336, .0064), (-.016, .374, .0054), (-.021, .409, .0044), (-.030, .440, .0034)]
 def m_fleck(A_, N, q, P):  # a few tiny stars in one curve under the eye, where a tear would run
@@ -499,12 +497,11 @@ paper('sun', np.array([[TC + (TE * a + Tu * b_) * RT_ * 2. for a in g_[::2]] for
 paper('sun', np.array([[C0 + (X_ * a + U_ * b_) * .80 + F_ * .060 for a in g_] for b_ in g_]), F_, 'chest')
 for s_ in (1, -1):  # light under each foot goes with the foot: on the ground it is a ring round the paw, lifted it hangs under the claws
     paper('rip', np.array([[V(LG[3][0] * s_ + a * .50, .012, .22 + b_ * .50) for a in g_[::2]] for b_ in g_[::2]]), V(0, 1, 0), 'fcR' if s_ > 0 else 'fcL')
-    if PHASE > 1: hoop(V(LG[3][0] * s_, .016, .22), (0, 1, 0), .47, .0125, 'halo', 'fcR' if s_ > 0 else 'fcL', 32)
 def aura(bn, bi, one, S):
     Z = np.zeros((1024, 1024, 4)); img_ = lambda q: Image.fromarray((srgb(q.clip(0, 1)) * 255 + .5).astype(np.uint8)); E_ = np.zeros((1024, 1024, 3)); y, x = np.mgrid[0:512, 0:64]; u, s_ = y / 511, (x + .5) / 32 - 1
     for i, c_ in enumerate(CLS): a = np.exp(-(s_ / .42) ** 2) * smooth(0, .10, u) * smooth(1., .55, u) * smooth(1., .75, np.abs(s_)); hot = mix(X(DEEP[c_] if c_ == 'dark' else MAIN[c_]), X(HOT[c_]), np.exp(-(s_ / .22) ** 2) * .5); Z[:512, i * 64:i * 64 + 64] = np.dstack([hot, a * ph(.16, .46, .66)]); E_[:512, i * 64:i * 64 + 64] = hot * ph(.3, .75, 1.)
     y, x = np.mgrid[0:256, 0:256]; r = np.hypot((x + .5) / 128 - 1, (y + .5) / 128 - 1); an = np.arctan2(y - 127.5, x - 127.5); q = r * .80; a = np.where(q < .40, np.exp(-((q - .40) / .014) ** 2), .75 * np.exp(-(q - .40) / .045) + .25 * np.exp(-(q - .40) / .16)) * smooth(1., .7, r) * .75 * (1 + .25 * np.cos(an * 24) * smooth(.45, .7, q)); col = mix(np.tile(X('#ff9a34'), (256, 256, 1)), X('#fff0c4'), np.exp(-np.abs(q - .40) / .05)); Z[256:512, 768:] = np.dstack([col, np.clip(a, 0, 1) * ph(.35, .8, 1.)]); E_[256:512, 768:] = col * ph(.4, .9, 1.1)
-    a = (np.exp(-((r - .36) / .014) ** 2) + .7 * np.exp(-((r - .60) / .012) ** 2) + .4 * np.exp(-((r - .88) / .010) ** 2) + .30 * np.exp(-(r / .42) ** 2)) * smooth(1., .93, r); col = mix(np.tile(X('#7fa0ff'), (256, 256, 1)), X('#ffe9bd'), smooth(.7, .3, r)); Z[:256, 768:] = np.dstack([col, np.clip(a, 0, 1) * ph(.25, .7, .9)]); E_[:256, 768:] = col * ph(.3, .8, 1.)
+    a = (.34 * np.exp(-((r - .40) / .075) ** 2) + .22 * np.exp(-((r - .70) / .090) ** 2) + .50 * np.exp(-(r / .40) ** 2)) * smooth(1., .72, r); col = mix(np.tile(X('#7fa0ff'), (256, 256, 1)), X('#ffe9bd'), smooth(.7, .3, r)); Z[:256, 768:] = np.dstack([col, np.clip(a, 0, 1) * ph(.25, .7, .9)]); E_[:256, 768:] = col * ph(.3, .8, 1.)
     y, x = np.mgrid[0:512, 0:512]; r = np.hypot(x - 255.5, y - 255.5) / 256; an = np.arctan2(y - 255.5, x - 255.5)
     for x0, n_, r0, r1, wd_, seed, al in ((0, 34, .40, .94, .0062, 5, .95), (512, 60, .22, .95, .0042, 6, .75)):  # star trails on two sheets of nothing, one nearer, one farther: when you move, they slide over each other
         g = np.random.default_rng(seed); A9, C9 = np.zeros((512, 512)), np.tile(X('#cfdcff'), (512, 512, 1))
@@ -514,7 +511,7 @@ def aura(bn, bi, one, S):
 K.extra = [aura]
 # ------------------------------------------------------------------ pose
 K.pose = ph({'neck': [.02, .02, -.03], 'neck1': [.16, .05, 0], 'neck2': [.26, .05, .03], 'head': [.34, .05, .05], 'faR': [-.06, 0, .02], 'fbR': [.04, 0, 0], 'faL': [.02, 0, -.02], 'waR': [0, -.10, .02], 'waL': [0, .10, -.02], 'wbR': [0, -.12, .03], 'wbL': [0, .12, -.03], 'wcR': [0, -.06, .04], 'wcL': [0, .06, -.04], 'hips': [0, .05, 0]},
-    {'chest': [-.10, 0, .02], 'neck': [-.12, .02, -.05], 'neck1': [.02, .12, -.04], 'neck2': [.20, .14, .05], 'head': [.30, .14, .07], 'faR': [-1.22, 0, .05], 'fbR': [.95, 0, 0], 'fcR': [.22, 0, 0], 'faL': [.10, 0, -.02], 'waR': [0, .02, .12], 'waL': [0, .16, -.02], 'wbR': [0, -.06, .06], 'wbL': [0, .16, .14], 'wcL': [0, .05, .08], 'hips': [0, .05, 0]},
+    {'chest': [-.10, 0, .02], 'neck': [-.12, .02, -.05], 'neck1': [.02, .12, -.04], 'neck2': [.20, .14, .05], 'head': [.30, .14, .07], 'faR': [-.42, 0, .05], 'fbR': [.62, 0, 0], 'fcR': [-.10, 0, 0], 'faL': [.26, 0, -.02], 'fbL': [0, 0, 0], 'fcL': [-.16, 0, 0], 'waR': [0, .02, .12], 'waL': [0, .30, -.08], 'wbR': [0, -.06, .06], 'wbL': [0, .30, .02], 'wcL': [0, .06, -.04], 'hips': [0, -.28, 0], 'spine': [0, .33, 0]},   # both feet on the ground in a slow step, the breast turned to us, the hind body and the tail visible behind it; the left wing opens as far as the right one
     {'chest': [-.16, 0, 0], 'neck': [-.14, .02, .03], 'neck1': [-.02, .08, .02], 'neck2': [.22, .10, -.02], 'head': [.36, .10, -.03], 'faR': [-.30, 0, .10], 'fbR': [.34, 0, -.04], 'fcR': [.12, 0, 0], 'faL': [.26, 0, -.06], 'fbL': [-.06, 0, .03], 'fcL': [-.04, 0, 0], 'waR': [0, 0, .06], 'waL': [0, .20, -.06], 'wbR': [0, -.06, .05], 'wbL': [0, .16, -.03], 'wcR': [0, 0, .03], 'wcL': [0, .06, -.02], 'hips': [0, .05, 0]})
 K.pose['jaw'] = [-.045, 0, 0]
 if PHASE == 3:  # wide open, every feather burns

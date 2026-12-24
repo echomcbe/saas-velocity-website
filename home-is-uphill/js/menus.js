@@ -6,8 +6,10 @@ const top = () => ORDER.find(on), key = (type, k) => dispatchEvent(new KeyboardE
 // Goes back one step. Returns false when there is nowhere to go back to (the title), so an app may close itself.
 export function stepBack() {
   if (on('stove')) { key('keydown', 'Escape'); return true; } if (on('closet')) { $('closetx').click(); return true; } if (on('camp')) { $('closecamp').click(); return true; }
-  if (on('title') || on('who') || on('load')) return false; if (on('film-text') || on('letter') || on('summit')) return true; key('keydown', 'Escape'); return true;
+  if (on('who')) { $('whox').click(); return true; } if (on('title') || on('load')) return false; if (on('film-text') || on('letter') || on('summit')) return true; key('keydown', 'Escape'); return true;
 }
+// The ring around the chosen button is for people who use keys. It goes away at the first tap or click.
+addEventListener('keydown', e => { if (e.isTrusted) document.documentElement.classList.add('keys'); }, true); addEventListener('pointerdown', () => document.documentElement.classList.remove('keys'), true);
 let was = {}, lock = false, rep = 0, t0 = 0, lit = null, pulling = false;
 const things = s => [...s.querySelectorAll('button, input, select')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 4 && !e.disabled && getComputedStyle(e).visibility !== 'hidden'; });
 function light(e) { if (lit && lit !== e) lit.style.outline = lit.style.outlineOffset = ''; lit = e; if (e) { e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); e.style.outline = '3px solid #ffcf7d'; e.style.outlineOffset = '3px'; } }

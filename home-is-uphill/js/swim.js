@@ -26,7 +26,7 @@ export class Swim {
     const press = (id, k) => { const e = $(id), off = () => { this.hold[k] = false; e.classList.remove('down'); }; e.addEventListener('pointerdown', q => { q.preventDefault(); this.g.snd.wake(); try { e.setPointerCapture(q.pointerId); } catch (_) { } this.hold[k] = true; e.classList.add('down'); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) e.addEventListener(n, off); e.addEventListener('contextmenu', q => q.preventDefault()); }; press('swimup', 'up'); press('swimdn', 'down');
   }
   get mode() { return this.mode_; }
-  set mode(m) { const was = this.mode_; this.mode_ = m; if (!!was === !!m) return; document.body.classList.toggle('swimming', !!m); const C = this.J.cam; C.low = m ? -1.2 : undefined; if (!m) { C.pit = clamp(C.pit, -.3, 1.1); this.g.snd.muffle && this.g.snd.muffle(0); this.hold.up = this.hold.down = false; } }
+  set mode(m) { const was = this.mode_; this.mode_ = m; if (!!was === !!m) return; document.body.classList.toggle('swimming', !!m); $('runb').textContent = m ? 'Fast' : 'Run'; const C = this.J.cam; C.low = m ? -1.2 : undefined; if (!m) { C.pit = clamp(C.pit, -.3, 1.1); this.g.snd.muffle && this.g.snd.muffle(0); this.hold.up = this.hold.down = false; } }
   get on() { return !!this.mode_; }
   get W() { return this.waters; }
   told(k) { return this.g.save.told.includes(k); }

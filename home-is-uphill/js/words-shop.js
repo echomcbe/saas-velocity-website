@@ -18,7 +18,7 @@ export default {
     head: { stones: 'Buy five warm stones?', sack: 'Buy twenty warm stones?', parcel: 'Buy a parcel?', supporter: 'Buy the supporter pack?', tip: 'Buy us a pot of tea?' },
     text: { stones: 'Each one works once.', sack: 'Each one works once.', parcel: 'You get it once, for this journey.', supporter: 'Three outfits, paid for once and yours to keep.', tip: 'A thank-you, paid once. It unlocks nothing.' },
     price: p => p + ' in real money.', noPrice: 'The store shows you the price before you pay.',
-    gate: 'A grown-up does this part. What is', wrong: 'Not that. Here is another one.', shut: 'That\u2019s three tries. Fetch a grown-up and come back.',
+    gate: 'A grown-up does this part.', ask: 'What is ', wrong: 'Not that. Here is another one.', shut: 'That\u2019s three tries. Fetch a grown-up and come back.',
     pay: p => p ? 'Pay ' + p : 'Go to the store',
     yes: { supporter: p => p ? 'Pay ' + p : 'Go to the store', tip: p => p ? 'Pay ' + p : 'Go to the store' }, no: 'Not now', rub: 'Rub out' },
   busy: 'Asking the store.', cancel: 'Nothing was bought.', fail: 'The store didn\u2019t answer. Nothing was bought.', away: 'The store has opened its own page. Come back when you\u2019re done.',

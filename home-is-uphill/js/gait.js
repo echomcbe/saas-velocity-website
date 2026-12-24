@@ -4,7 +4,7 @@
 import * as T from '../vendor/three.module.js';
 import { U } from './air.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k, sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Qn = () => new T.Quaternion(), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-export const CREDIT = 'Walking and running from the Open Motion Project by ACCAD, The Ohio State University, used under CC BY 3.0 and re-fitted for this game.';
+export const CREDIT = 'Walking and running from the Open Motion Project by ACCAD, The Ohio State University, used under CC BY 3.0 and refitted for this game.';
 const N = 64, C = {}; const MI = new Uint8Array(N), SG = new Float32Array(N).fill(1); for (let i = 0; i < N; i++) MI[i] = i; { SG[0] = -1; for (const b of [3, 6, 9]) SG[b + 1] = SG[b + 2] = -1; for (const [a, b, n] of [[12, 27, 15], [42, 53, 11]]) for (let i = 0; i < n; i++) { MI[a + i] = b + i; MI[b + i] = a + i; } for (const b of [12, 27]) { SG[b + 1] = SG[b + 2] = -1; for (const k of [3, 6, 9, 12]) SG[b + k] = -1; } for (const b of [42, 53]) { SG[b] = SG[b + 4] = SG[b + 5] = SG[b + 6] = -1; } }
 export async function loadGait(url) { const j = await fetch(url).then(r => r.json()); for (const [k, c] of Object.entries(j.clips)) { const b = atob(c.d), u = new Uint8Array(b.length); for (let i = 0; i < u.length; i++) u[i] = b.charCodeAt(i); const s = new Int16Array(u.buffer), f = new Float32Array(s.length); for (let i = 0; i < s.length; i++) f[i] = s[i] / 8000; C[k] = { ...c, a: f }; } return C; }
 export const ready = () => !!C.walk;

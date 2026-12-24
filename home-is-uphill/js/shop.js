@@ -9,6 +9,7 @@
 import W from './words-shop.js';
 import { PACKS, unpack } from './stone.js';
 import { pic } from './pics.js';
+import { soft } from './fit.js';
 import { WARDROBE, PACK, OUTFITS, showPack } from './wardrobe.js';
 const KEY = 'homeisuphill.shop', KEEPS = ['supporter'], SELLS = ['supporter', 'stones', 'sack', 'parcel', 'tip'], USED = ['stones', 'sack', 'parcel'];
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
@@ -76,7 +77,7 @@ export class Shop {
 
   // ---------- the screen
   build() {
-    const s = this.sec = el('section', 'screen'); s.id = 'stove'; const v = el('div', 'spin'); v.setAttribute('aria-hidden', 'true'); this.sheet = el('div', 'sheet'); s.append(v, this.sheet); document.getElementById('ui').append(s);
+    const s = this.sec = el('section', 'screen'); s.id = 'stove'; const v = el('div', 'spin'); v.setAttribute('aria-hidden', 'true'); this.sheet = soft(el('div', 'sheet')); s.append(v, this.sheet); document.getElementById('ui').append(s);
     let x0 = null; v.addEventListener('pointerdown', e => { x0 = e.clientX; try { v.setPointerCapture(e.pointerId); } catch (q) { /* gone already */ } }); v.addEventListener('pointermove', e => { if (x0 === null) return; this.g.closet.spin += (e.clientX - x0) * .011; x0 = e.clientX; }); for (const k of ['pointerup', 'pointercancel']) v.addEventListener(k, () => { x0 = null; });
     addEventListener('keydown', e => { if (!this.on || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (this.busy) return; if (this.paying) this.back(); else this.leave(); } else if (this.paying && !this.busy && (/^\d$/.test(e.key) || e.key === 'Backspace')) { e.preventDefault(); e.stopImmediatePropagation(); this.type(e.key); } }, true);
   }
@@ -103,7 +104,7 @@ export class Shop {
   get right() { return this.grown || this.typed === String(this.q[0] + this.q[1]); }
   type(k) { if (k === 'Backspace') this.typed = this.typed.slice(0, -1); else if (this.right || this.typed.length > 1) return; else this.typed += k; this.note = ''; this.g.snd.fx('tap'); if (this.typed.length === 2 && !this.right) { if (++this.miss > 2) { this.paying = null; this.note = W.pay.shut; this.draw(); return; } this.sum(); this.note = W.pay.wrong; } this.bill(); const y = this.sheet.querySelector(this.right ? '.big' : '.sum b'); if (this.right && y) y.focus({ preventScroll: false }); }
   bill() {
-    const id = this.paying, p = this.goods[id], P = W.pay, kids = [this.head(P.head[id])], pad = el('div', 'pad'), box = el('div', 'gate'), sum = el('p', 'sum', P.gate + ' '), q = el('span', 'q', this.q[0] + ' + ' + this.q[1] + '? '), ans = el('b', this.right ? 'ok' : '', this.typed.padEnd(2, '\u2007')); if (this.store.test) kids.push(el('p', 'test', W.test)); kids.push(el('p', '', P.text[id] + ' ' + (p.price ? P.price(p.price) : P.noPrice)));
+    const id = this.paying, p = this.goods[id], P = W.pay, kids = [this.head(P.head[id])], pad = el('div', 'pad'), box = el('div', 'gate'), sum = el('p', 'sum', P.gate + ' '), q = el('span', 'q', P.ask + this.q[0] + ' + ' + this.q[1] + '? '), ans = el('b', this.right ? 'ok' : '', this.typed.padEnd(2, '\u2007')); if (this.store.test) kids.push(el('p', 'test', W.test)); kids.push(el('p', '', P.text[id] + ' ' + (p.price ? P.price(p.price) : P.noPrice)));
     q.append(ans); sum.append(q); for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Backspace', '0']) { const b = el('button', 'mid', k === 'Backspace' ? '\u232b' : k); if (k === 'Backspace') b.setAttribute('aria-label', P.rub); b.disabled = this.busy || (this.right && k !== 'Backspace'); b.dataset.k = k; b.onclick = () => { this.type(k); const n = this.paying && !this.right && this.sheet.querySelector(`[data-k="${k}"]`); if (n) n.focus({ preventScroll: true }); }; pad.append(b); }
     if (this.grown) box.classList.add('known'); const yes = el('button', 'big', P.yes[id] ? P.yes[id](p.price) : P.pay(p.price)), no = el('button', 'mid', P.no); yes.disabled = this.busy || !this.right; no.disabled = this.busy; yes.onclick = () => this.pay(); no.onclick = () => this.back(); const say = this.say(); const end = el('div', 'ends'); end.append(say, yes, no); box.append(...(this.grown ? [] : [sum, pad]), end); kids.push(box); this.sec.classList.add('paying'); this.sheet.replaceChildren(...kids);
   }

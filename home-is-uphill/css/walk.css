@@ -1,0 +1,74 @@
+/* Where everything goes on the walking screen. js/fit.js measures and sets four numbers:
+   --lid how far down the bars reach, --floor how far up the buttons reach, --lead and --tail how much the bars and the bag button take at the sides. */
+#bars { grid-template-columns: minmax(0, 1fr); } #kit { display: flex; flex-wrap: wrap; gap: 7px; width: max-content; max-width: calc(100vw - 36px); } #kit:not(:has(span)) { display: none; } #ammo { margin: 0; gap: 7px; } #ammo:empty { display: none; } #ragged { gap: 7px; }
+#ragged span { width: 40px; height: 42px; border-radius: 9px; } #ragged .pic { width: 33px; height: 33px; } #ragged .left { left: 4px; right: 4px; bottom: 4px; } #ammo span { min-height: 42px; }
+/* One place for words: under the bars, or at the top between the bars and the bag. A tip comes before a card, and a card before a note about an animal. */
+#tell { transition: opacity .45s, transform .45s, top .3s; }
+body.trail #tell, #warnc { top: var(--lid, 220px); }
+body.trail #tell { max-width: min(34em, calc(100% - 28px)) !important; }
+#warnc { width: max-content; max-width: min(400px, calc(100% - 24px)); padding: 11px 20px 13px 12px; gap: 10px; } #warnc .pic { width: 56px; height: 56px; } #warnc b { font-size: 18px; text-wrap: balance; display: block; } #warnc p { text-wrap: pretty; }
+#wildt { left: 50%; right: auto; top: var(--lid, 220px); bottom: auto; translate: -50% 0; box-sizing: border-box; max-width: min(24em, calc(100% - 36px)); text-align: center; font-size: 15px; line-height: 1.35; transition: opacity .3s; } body:has(#tell.on) #wildt, body:has(#warnc.on) #wildt { opacity: 0; } body.hunt #wildt, body.trail.hunt #tell, body.trail.hunt #warnc { top: auto; bottom: var(--floor, 170px); }
+#got { font-size: 15px; line-height: 1.3; padding: 8px 12px; text-wrap: balance; width: max-content; max-width: calc(100% - 222px); }
+#tell.story { padding: 14px 34px; text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 14px rgba(0, 0, 0, .75); } #tell.story::before { content: ''; position: absolute; inset: -30px -44px; z-index: -1; background: rgba(9, 13, 19, .34); --sx: linear-gradient(90deg, transparent, rgba(0, 0, 0, .35) 9%, #000 24%, #000 76%, rgba(0, 0, 0, .35) 91%, transparent); --sy: linear-gradient(transparent, rgba(0, 0, 0, .3) 16%, #000 42%, #000 58%, rgba(0, 0, 0, .3) 84%, transparent); -webkit-mask: var(--sx), var(--sy); -webkit-mask-composite: source-in; mask: var(--sx), var(--sy); mask-composite: intersect; pointer-events: none; }
+/* buttons */
+#walk .foot { position: absolute; left: max(18px, env(safe-area-inset-left)); right: max(18px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); gap: 12px; }
+#acts { display: flex; flex-flow: row wrap; justify-content: center; align-items: center; gap: 10px; } #act:not(.on), #act2:not(.on) { display: none; } #act.on, #act2.on { animation: arrive .25s ease-out; } #act, #act2 { max-width: 100%; white-space: normal; text-wrap: balance; } @keyframes arrive { from { opacity: 0; } }
+.tools2 { flex-wrap: nowrap; width: 100%; align-items: flex-end; justify-content: flex-end; gap: 10px; } .side, .near2, .bites { display: flex; gap: 10px; align-items: flex-end; } .tools2 button { white-space: nowrap; }
+.bites:not(:has(button:not([hidden]))) { display: none; } #draw { position: static; min-width: 148px; flex: none; }
+/* under two thumbs: what you do now and then on the left, what you do all the time on the right */
+@media (pointer: coarse) {
+  .tools2 { justify-content: space-between; } .side { flex-flow: row wrap; align-items: flex-end; align-content: flex-end; flex: 0 1 auto; max-width: 190px; } .near2, .bites { flex-direction: column; align-items: flex-end; } .near2 { flex: none; margin-left: auto; }
+}
+.bites button { display: flex; align-items: center; gap: 8px; padding-left: 10px; } .bites .pic { width: 32px; height: 32px; margin: -4px 0; } .bites .few { display: none; }
+@media (max-width: 599px) { .side { flex: 1 1 0; max-width: none; } .tools2 button { padding: 0 13px; font-size: 15px; } #jumpb, #runb { padding: 0 !important; } .bites { flex-direction: row; } .bites button { padding: 0 12px 0 7px !important; gap: 5px; } .bites .all { display: none; } .bites .few { display: inline; } }
+/* A wide touch screen: the actions stand between the two thumbs. */
+@media (pointer: coarse) and (min-width: 600px) {
+  #walk .foot { display: flex; flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 12px; } .tools2 { display: contents; } .side { order: 0; flex: 0 0 190px; } #acts { order: 1; flex: 1 1 0; min-width: 0; margin: 0 auto; } .near2 { order: 2; flex: 0 0 auto; min-width: 190px; margin: 0; }
+}
+/* A phone held sideways: the words go to the top, between the bars and the bag. */
+@media (max-height: 460px) {
+  #walk .foot { bottom: max(14px, env(safe-area-inset-bottom)); } #kit { max-width: 290px; } #ammo span { min-height: 34px; padding-right: 9px; } #ammo b { font-size: 16px; } #ragged span { width: 34px; height: 34px; } #ragged .pic { width: 27px; height: 27px; } #ragged .left { bottom: 3px; } #ragged span:nth-child(n+5) { display: none; }
+  body.trail #tell, body.trail #wildt, body.trail.hunt #tell, body.trail.hunt #warnc, #warnc { top: max(14px, env(safe-area-inset-top)); left: calc((var(--lead, 210px) + 100% - var(--tail, 190px)) / 2); max-width: calc(100% - var(--lead, 210px) - var(--tail, 190px)) !important; } body.trail #tell { font-size: 15px; line-height: 1.35; padding: 8px 14px; } body.trail #tell.story { font-size: 16px; padding: 4px 6px; } body.hunt #wildt, body.trail.hunt #tell, body.trail.hunt #warnc { bottom: auto; }
+  #warnc { padding: 8px 14px 10px 8px; } #warnc .pic { width: 44px; height: 44px; } #warnc b { font-size: 16px; } #warnc p { font-size: 14px; line-height: 1.3; }
+  #got { max-width: 172px; font-size: 14px; }
+}
+@media (min-width: 900px) and (min-height: 461px) { body.trail #tell, body.trail #wildt, #warnc { top: 76px; } body.trail #tell { max-width: min(34em, calc(100% - 500px)) !important; } body.hunt #wildt, body.trail.hunt #tell, body.trail.hunt #warnc { top: 76px; bottom: auto; } }
+/* Being chased, and in a film: only the words. */
+body.chase #tell { top: max(24px, env(safe-area-inset-top)) !important; left: 50% !important; max-width: min(34em, calc(100% - 28px)) !important; }
+body.wide #tell { top: auto !important; bottom: calc(9% + 22px); left: 50% !important; max-width: min(34em, calc(100% - 40px)) !important; } @media (orientation: portrait) { body.wide #tell { bottom: calc(6% + 26px); } }
+@media (prefers-reduced-motion: reduce) { #act.on, #act2.on { animation: none; } #tell { transition-duration: .01s; } }
+
+/* Soft edges where a list goes on. */
+@property --edge-u { syntax: '<length>'; inherits: false; initial-value: 0px; } @property --edge-d { syntax: '<length>'; inherits: false; initial-value: 0px; } @property --edge-l { syntax: '<length>'; inherits: false; initial-value: 0px; } @property --edge-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+[data-soft]:not(.sheet) { --edge-u: 0px; --edge-d: 0px; --edge-l: 0px; --edge-r: 0px; -webkit-mask: linear-gradient(transparent, #000 var(--edge-u), #000 calc(100% - var(--edge-d)), transparent), linear-gradient(to right, transparent, #000 var(--edge-l), #000 calc(100% - var(--edge-r)), transparent); -webkit-mask-composite: source-in; mask: linear-gradient(transparent, #000 var(--edge-u), #000 calc(100% - var(--edge-d)), transparent), linear-gradient(to right, transparent, #000 var(--edge-l), #000 calc(100% - var(--edge-r)), transparent); mask-composite: intersect; transition: --edge-u .2s, --edge-d .2s, --edge-l .2s, --edge-r .2s; }
+[data-soft]:not(.sheet).up { --edge-u: 26px; } [data-soft]:not(.sheet).dn { --edge-d: 34px; } [data-soft]:not(.sheet).lt { --edge-l: 34px; } [data-soft]:not(.sheet).rt { --edge-r: 44px; }
+.sheet[data-soft]::after { content: ''; position: sticky; bottom: calc(-1 * var(--pad, 14px)); display: block; flex: none; height: 44px; margin: calc(-44px - var(--gap, 0px)) calc(-1 * var(--padx, 14px)) 0; grid-column: 1 / -1; align-self: end; background: linear-gradient(transparent, rgba(20, 12, 6, .92)); pointer-events: none; z-index: 2; animation: arrive .2s; } .sheet[data-soft]:not(.dn)::after { display: none; } #stove .sheet[data-soft]::after { align-self: stretch; } .sheet { overflow-x: hidden !important; }
+/* Hands full: no other buttons under the big ones. */
+body:is(.chase, .shaking, .vining, .cave.busy) #walk .tools2 > * { opacity: 0 !important; } body:is(.chase, .shaking, .vining, .cave.busy) #walk .tools2 * { pointer-events: none !important; }
+body.wide:is(.vining, .shaking) #tell { top: calc(9% + 14px) !important; bottom: auto; } @media (orientation: portrait) { body.wide:is(.vining, .shaking) #tell { top: calc(6% + 26px) !important; bottom: auto; } }
+body.wide :is(#vinebar, #skyhold) { bottom: calc(9% + 14px); gap: 10px; } @media (orientation: portrait) { body.wide :is(#vinebar, #skyhold) { bottom: calc(6% + 26px); } } :is(#vinebar, #skyhold) :is(b, button) { font-weight: 600; }
+#rafttop, #rafthold { z-index: 2; } @media (max-width: 700px) and (min-height: 461px) { body.raft #tell { top: calc(max(18px, env(safe-area-inset-top)) + 162px) !important; } }
+.slot { scroll-margin: 38px 0; }
+/* While a film runs only its own words. */
+body:has(#film-text.on) #tell { opacity: 0 !important; }
+/* Asleep: nothing on the black. */
+#veil:not(.off) ~ #ui #walk { opacity: 0; transition: opacity .3s; }
+/* Fallen: only the dark and its words. */
+body:has(#dark.on) :is(#tell, #tell2, #got, #warnc, #wildt, #walk) { opacity: 0 !important; }
+@media (max-height: 460px) { #fire { align-items: flex-start; } }
+/* Paused, or looking at the map: only that. */
+body:has(#menu.on, #map.on) :is(#walk, #hud, #skihud, #tell, #tell2, #got, #warnc) { opacity: 0 !important; transition: opacity .2s; }
+@media (max-width: 400px) and (min-height: 461px) { #tell.story { font-size: 16px; padding: 10px 8px; } }
+/* No single word alone on the last line. */
+.sheet p, .paper p { text-wrap: pretty; }
+
+/* Clothes on the smallest phones: three in a row, so that nothing hides below the edge without a sign of it. */
+@media (max-width: 380px) and (max-aspect-ratio: 9/10) { #closet #rack { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } }
+#closet .cfoot p { text-wrap: balance; }
+#title .sub { text-wrap: balance; }
+#who p, #fire .sheet > p { text-wrap: balance; }
+/* The six jacket colours in even rows. */
+.jackets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 480px; }
+@media (max-width: 480px) { .jackets { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* The distance marker has to be readable on snow too. */
+#mark { text-shadow: 0 0 2px rgba(10, 14, 20, .95), 0 1px 3px rgba(10, 14, 20, .9), 0 0 9px rgba(10, 14, 20, .75), 0 0 20px rgba(10, 14, 20, .5); }

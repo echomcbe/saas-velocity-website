@@ -12,7 +12,7 @@ class Head(Clay):
     warp = False
     def w(s, P):
         P = np.atleast_2d(np.asarray(P, float))
-        if s.warp: P = P.copy(); m = P[:, 2] > .42; P[m, 2] = .42 + (P[m, 2] - .42) * .92
+        if s.warp: P = P.copy(); m = P[:, 2] > .42; P[m, 2] = .42 + (P[m, 2] - .42) * .72
         return Clay.w(s, P)
 C = Head()
 hc = V(0, 7.10, 3.35); HM = rot(11, 15, -5); HS = 1.20
@@ -46,12 +46,12 @@ def foreleg(s, P, W, E, yaw):
     Sh = V(.80 * s, 3.72, 1.10); wr = V(*W); el = V(*E)
     C.ell(Sh + V(-.02 * s, .10, -.12), (.44, .90, .56), .24, rot(-28, 0, -8 * s))
     C.ell(Sh + V(.12 * s, -.22, .10), (.34, .55, .40), .10, rot(-20, 0, -10 * s))      # point of the shoulder
-    C.chain([Sh + V(0, -.15, .12), lerp(Sh, el, .55) + V(.05 * s, 0, .02), el], [.47, .37, .25], .2)
+    C.chain([Sh + V(0, -.15, .12), lerp(Sh, el, .55) + V(.05 * s, 0, .02), el], [.52, .42, .29], .2)
     C.ell(lerp(Sh, el, .70) + V(.05 * s, .04, -.24), (.24, .50, .31), .09, rot(-42))
     C.ell(el + V(0, .02, -.16), (.15, .18, .19), .08)
-    C.chain([el, lerp(el, wr, .45), wr], [.28, .24, .17], .12); C.ell(lerp(el, wr, .27) + V(.05 * s, 0, .08), (.22, .44, .25), .09, rot(24))
+    C.chain([el, lerp(el, wr, .45), wr], [.33, .29, .21], .12); C.ell(lerp(el, wr, .27) + V(.05 * s, 0, .08), (.22, .44, .25), .09, rot(24))
     C.chain([el + V(0, -.05, -.20), wr + V(0, .02, -.15)], [.095, .058], .08); C.ell(wr, (.21, .21, .21), .08)
-    C.chain([wr, lerp(wr, V(*P) + V(0, .42, -.06), .55) + V(0, 0, .04), V(*P) + V(0, .34, .02)], [.185, .185, .225], .12)
+    C.chain([wr, lerp(wr, V(*P) + V(0, .42, -.06), .55) + V(0, 0, .04), V(*P) + V(0, .34, .02)], [.22, .22, .255], .12)
     paw(P, yaw, s)
 foreleg(1, (1.24, .22, 2.15), (1.15, .98, 1.78), (1.15, 2.10, .82), 8)
 foreleg(-1, (-1.06, 0, 1.05), (-1.04, .86, .92), (-1.13, 2.14, .48), -10)
@@ -75,32 +75,30 @@ h.chain([(0, .07, .22), (0, .005, .62), (0, -.030, 1.06)], [.220, .140, .096], .
 h.chain([(0, .235, .30), (0, .150, .62), (0, .095, .98), (0, .060, 1.12)], [.075, .060, .050, .040], .06)
 for s in (1, -1):
     q = lambda *p: [(s * a, b, c) for a, b, c in p]
-    # the brow: from the bridge over the eye and back into the horn
-    h.chain(q((.070, .150, .86), (.180, .262, .62), (.300, .300, .40), (.340, .292, .18), (.285, .300, -.04), (.175, .310, -.20)), [.012, .026, .046, .054, .058, .080], .125, n=60)
-    h.chain(q((.200, .205, .62), (.335, .235, .42), (.390, .220, .22), (.380, .210, .06)), [.006, .012, .012, .005], .040, cut=True, n=32)      # crease under the brow
+    # the brow: a soft swelling of the skull that shades the eye and runs back into the horn
+    h.chain(q((.070, .140, .82), (.150, .205, .62), (.238, .232, .42), (.262, .246, .22), (.240, .262, .0), (.170, .300, -.18)), [.040, .066, .082, .086, .090, .096], .140, n=60)
+    h.ell((s * .165, .190, .34), (.110, .095, .230), .120)
     h.ell((s * .245, -.175, -.06), (.175, .240, .275), .06, rot(20))      # jaw muscle
-    h.chain(q((.150, -.030, .72), (.275, -.050, .42), (.345, -.040, .12), (.330, .050, -.12)), [.028, .062, .070, .045], .045, n=40)      # cheekbone
-    h.ell((s * .325, -.150, .36), (.045, .045, .170), .12, cut=True)      # hollow below it
+    h.chain(q((.150, -.030, .72), (.275, -.050, .42), (.345, -.040, .12), (.330, .050, -.12)), [.018, .034, .038, .028], .100, n=40)      # cheekbone
+    h.ell((s * .235, -.190, .34), (.085, .075, .200), .09)      # hollow below it
     h.ell((s * .058, -.038, 1.105), (.062, .062, .100), .050)
     h.chain(q((.028, -.130, 1.135), (.090, -.142, .94), (.160, -.165, .66), (.225, -.180, .32)), [.042, .050, .054, .052], .045)      # upper lip
     h.chain(q((.028, -.256, 1.00), (.088, -.282, .70), (.170, -.285, .38), (.236, -.250, .06)), [.046, .060, .082, .122], .06)      # lower jaw
 h.ell((0, -.262, .93), (.062, .060, .120), .07).ell((0, -.066, 1.14), (.068, .074, .078), .06)
 for s in (1, -1):
-    h.chain([(0, -.200, 1.24), (s * .058, -.204, 1.13), (s * .112, -.226, .92), (s * .172, -.232, .68), (s * .228, -.224, .50), (s * .252, -.242, .38)], [.011, .013, .013, .012, .009, .003], .014, cut=True, tone=.5, n=48)
-    h.chain([(s * .030, -.045, 1.20), (s * .085, -.085, .95), (s * .155, -.110, .70)], [.002, .005, .001], .020, cut=True)      # crease above the lip
-    # nostril: a slanted slit under a rolled rim
-    h.chain([(s * .066, .022, 1.150), (s * .112, .004, 1.130), (s * .128, -.028, 1.060)], [.014, .022, .010], .022)
-    h.chain([(s * .060, -.004, 1.212), (s * .102, -.022, 1.165), (s * .124, -.055, 1.085)], [.008, .016, .004], .013, cut=True, tone=.45, n=24)
+    h.chain([(0, -.212, 1.24), (s * .058, -.219, 1.13), (s * .115, -.236, .92), (s * .178, -.228, .70), (s * .238, -.188, .53), (s * .268, -.142, .45)], [.007, .008, .008, .007, .005, .002], .008, cut=True, tone=.35, n=64)
+    h.chain([(s * .052, .004, 1.150), (s * .092, -.012, 1.085)], [.030, .024], .050)
+    h.chain([(s * .074, .012, 1.205), (s * .112, -.028, 1.120)], [.010, .008], .008, cut=True, tone=.3, n=24)
 EYES = []; ER = .132
 for s in (1, -1):
     c = V(s * .232, .082, .40); g = unit(V(s * .56, .0, .83)); r = unit(np.cross(V(0, 1, 0), g)); u = np.cross(g, r); F = np.stack([r, u, g], 1); EYES.append((c, g, u))
     d = np.radians; P = lambda az, el, k=1.07: c + ER * k * (np.cos(el) * np.sin(az) * r * s + np.sin(el) * u + np.cos(el) * np.cos(az) * g)
-    h.ell(c - g * .020, (ER * 1.24, ER * 1.20, ER * 1.16), .060, F)
+    h.ell(c - g * .024, (ER * 1.18, ER * 1.10, ER * 1.12), .090, F)
     h.ell(c, (ER,) * 3, .012, cut=True, tone=.6)
     h.ell(c + g * ER * 1.0, (ER * 1.12, ER * .70, ER * 1.0), .016, F @ rot(0, 0, 16 * s), cut=True, tone=.55)
     up = [P(d(a), d(e)) for a, e in ((-66, -9), (-40, 17), (-10, 32), (22, 36), (52, 32), (76, 18))]
     lo = [P(d(a), d(e), 1.05) for a, e in ((-66, -9), (-34, -27), (2, -33), (42, -19), (76, 18))]
-    h.chain(up, [.013, .021, .025, .026, .022, .012], .014, n=44); h.chain(lo, [.013, .017, .018, .016, .012], .014, n=36)
+    h.chain(up, [.013, .021, .025, .026, .022, .012], .014, n=44); h.chain(lo, [.008, .009, .009, .008, .007], .022, n=36)
     h.chain([P(d(72), d(17), 1.12), P(d(94), d(20), 1.18) + V(0, .0, -.05)], [.012, .003], .012, cut=True, tone=.55)
 C.warp = False
 # smooth horns out of the brow, narrow soft ears under them
@@ -158,10 +156,11 @@ def wing(s):
             lm = Image.new('L', (N, N), 0) if i == 0 else lm; ImageDraw.Draw(lm).line(px_(b[i:i + 4]), fill=255, width=max(2, int(w_ * per * (1 - .75 * i / 99))))
         shadow = np.maximum(shadow, gaussian_filter(np.asarray(lm, float) / 255, .035 * per))
     am = Image.new('L', (N, N), 0); ImageDraw.Draw(am).line(px_(bones[0]), fill=255, width=int(.8 * per)); alpha = alpha * (1 - .95 * gaussian_filter(np.asarray(am, float) / 255, .25 * per))
-    skin_col = V(.66, .645, .63) * (1 + .10 * (noise(np.stack([xx * 60, yy * 60, 0 * xx], -1).reshape(-1, 3), 1., 2).reshape(N, N) - .5))[..., None]
+    nz_ = lambda f_, o_, sd: noise(np.stack([xx * f_, yy * f_, 0 * xx], -1).reshape(-1, 3), 1., o_, sd).reshape(N, N)
+    skin_col = lerp(V(.16, .24, .60), V(.80, .78, .95), smooth(.05, .85, yy + .25 * (nz_(5, 3, 1.) - .5))[..., None]); skin_col = lerp(skin_col, V(.62, .92, .90), (smooth(.5, .75, nz_(9, 3, 4.)) * .35)[..., None]) * (1 + .12 * (nz_(60, 2, 0.) - .5))[..., None]
     col = lerp(skin_col, view, alpha[..., None]); col = lerp(col, skin_col * .62, (shadow * .36)[..., None])
     im = lambda a: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
-    S.mats[f'view{s}'] = dict(color=im(col), rough=.75, emit=im(col * (.45 * alpha * (1 - .7 * shadow))[..., None]))
+    S.mats[f'view{s}'] = dict(color=im(col), rough=.42, emit=im(col * (.45 * alpha * (1 - .7 * shadow))[..., None]))
     f = grid_faces(nu, nv); nn = normals(P, f)
     if (nn @ nrm).sum() < 0: f = f[:, ::-1]; nn = -nn
     S.add(f'view{s}', P + nn * .006, f, uv=uvf(P), n=nn)
@@ -185,19 +184,19 @@ WIND = unit(V(0, .10, -1.))
 def blown(a, out, L_, w, lift, droop, seed, side=0.):
     j = rg.uniform(.92, 1.08); L_ *= j; wave = V(side * .06, .13 * np.sin(seed * 1.7) + .10, 0)
     plume([a, a + out * lift + WIND * L_ * .30, a + out * lift * 1.15 + WIND * L_ * .66 + wave - V(0, droop * .35, 0), a + out * lift * .9 + WIND * L_ + V(side * .08, -droop, 0)], w, out + V(side * 1.2, .1, 0), seed=seed)
-for row, (z, y, n_, L_, w, lift, droop) in enumerate(((.14, .31, 5, 2.3, .11, .20, .35), (-.02, .31, 7, 2.9, .13, .18, .55), (-.18, .26, 7, 3.1, .15, .15, .75), (-.32, .13, 6, 2.6, .17, .10, .85))):
+for row, (z, y, n_, L_, w, lift, droop) in enumerate(((.14, .31, 10, 2.9, .040, .20, .35), (-.02, .31, 14, 3.6, .046, .18, .55), (-.18, .26, 14, 3.9, .052, .15, .75), (-.32, .13, 12, 3.3, .058, .10, .85))):
     for k in range(n_):
         u = k / (n_ - 1) * 2 - 1; a = hw((u * (.11 + .055 * row), y - .13 * u * u, z - .04 * abs(u)))[0]; out = unit(HM @ V(u * .7, 1. - .5 * abs(u), 0))
         blown(a, out, L_ * (1 - .22 * abs(u)), w * HS, lift, droop * (.7 + .6 * abs(u)), row * 7 + k, side=u)
 for s in (1, -1):      # below the ears, the feathers of the cheek
     for i, (y, z, L_) in enumerate(((-.06, -.26, 1.3), (-.18, -.28, 1.5), (-.28, -.24, 1.1))):
-        a = hw((s * .27, y, z))[0]; blown(a, unit(V(s, -.1, 0)), L_, .15 * HS, .12, .35 + .1 * i, i + 2 * s, side=s * .8)
+        a = hw((s * .27, y, z))[0]; blown(a, unit(V(s, -.1, 0)), L_ * 1.25, .052 * HS, .12, .35 + .1 * i, i + 2 * s, side=s * .8)
 NK = catmull(NECK, 200); NT = unit(np.gradient(NK, axis=0)); back = unit(np.stack([0 * NT[:, 0], NT[:, 2], -NT[:, 1]], 1)); NR = np.interp(np.linspace(0, 1, 200), np.linspace(0, 1, 5), NR0)
-for i, u in enumerate(np.linspace(.90, .04, 17)):      # down the nape to the withers, each over the next
-    j = int(u * 199); p = NK[j] + back[j] * NR[j] * .70; L_ = 1.9 - 1.0 * (1 - u)
+for i, u in enumerate(np.linspace(.90, .04, 34)):      # down the nape to the withers, each over the next
+    j = int(u * 199); p = NK[j] + back[j] * NR[j] * .70; L_ = 2.5 - 1.2 * (1 - u)
     for s in (0, 1, -1):
-        if s and i % 2 == 0: continue
-        a = p + V(s * NR[j] * .40, -.05 * abs(s), 0); blown(a, unit(back[j] + V(s * .5, 0, 0)), L_ * (.85 if s else 1.), .24, .20, .30 + .4 * abs(s), i + s, side=s * .6)
+        if s == 0 and i % 2: continue
+        a = p + V(s * NR[j] * .40, -.05 * abs(s), 0); blown(a, unit(back[j] + V(s * .5, 0, 0)), L_ * (.85 if s else 1.), .080, .20, .30 + .4 * abs(s), i + s, side=s * .6)
 tg = unit(V(*TAIL[-1]) - V(*TAIL[-2])); side = unit(np.cross(tg, V(0, 0, 1)))
 for i in range(11):      # tail: the same feathers, a soft fan
     a_ = (i - 5) / 5; j_ = i % 2; st = V(*TAIL[-1]) - tg * (.55 - .25 * abs(a_)); e = st + tg * (2.9 - 1.1 * abs(a_) - .4 * j_) + side * a_ * 1.0
@@ -206,7 +205,7 @@ for i in range(11):      # tail: the same feathers, a soft fan
 NB = catmull([(0, 2.55, 1.6), (0, 3.45, 2.34), (0, 4.6, 2.90), (0, 5.62, 2.90), (0, 6.45, 3.02), (0, 6.75, 3.40)], 500); NBs = np.r_[0, np.cumsum(np.linalg.norm(np.diff(NB, axis=0), axis=1))]; KB = cKDTree(NB)
 NKs = np.r_[0, np.cumsum(np.linalg.norm(np.diff(NK, axis=0), axis=1))]; KN = cKDTree(NK)
 EW = [hw(c * V(1, 1, 1))[0] for c, g, u in EYES]
-tip_local = V(0, -.04, .42 + (1.13 - .42) * .92); NOSE = hw(tip_local)[0]
+tip_local = V(0, -.04, .42 + (1.13 - .42) * .72); NOSE = hw(tip_local)[0]
 def lying(a, b):
     """overlapping scales on a sheet: a runs from head to tail, b across, both counted in scales. -> height 0..1 (rises to the free hind edge), shadow at the edges"""
     h = np.zeros(len(a)); sh = np.zeros(len(a)); done = np.zeros(len(a), bool); i0 = np.floor(a).astype(int)
@@ -238,8 +237,30 @@ def clay(res, **k):
 mid = hc + HM @ V(0, -.02, .24) * HS; RH = 1.42
 clay(.033, blur=.45, ao=.7, keep=lambda P: np.linalg.norm(P - mid, axis=1) > RH - .02)
 clay(.0092, lo=mid - RH - .05, hi=mid + RH + .05, blur=.6, ao=.7, keep=lambda P: np.linalg.norm(P - mid, axis=1) < RH + .03)
-eye_picture(S, 'eye', '#e4ded4', '#6f6862', '#8d8884', pupil=(.34, .46), ir=.97)
+eye_picture(S, 'eye', '#ffe27a', '#c2761a', '#4a3426', pupil=(.26, .44), ir=.98)
 for c, g, u in EYES:
     v, f, uv = eyeball(hw(c)[0], ER * HS * .985, HM @ g, HM @ u); S.add('eye', v, f, uv=uv)
 person(S, (3.0, 3.0), .58)
+for lst in S.parts.values():
+    for v_, f_, n_, uv in lst: v_[:, 1] += .32 * smooth(.45, 2.6, v_[:, 1]) * smooth(-2.0, .6, v_[:, 2])
+silk(S, 'skin', ['#fbf7f2', '#f8e2ea', '#dbf2ec', '#dcd8f6', '#a8c0f2', '#5c7ad6', '#2c43a4', '#1a2766', '#6c4670'], '#8a82b8', .30, .05)
+silk(S, 'plume', ['#eef0fc', '#b9d4f6', '#6f92e4', '#3a54bc', '#222f80'], '#7a78b4', .38, .14)
+silk(S, 'claw', ['#f2d9a8', '#fff3d8', '#fffaf0'], '#a890a8', .22, .08)
+def pearl(v, n, old):
+    W_ = 1 / 8.; shim = (np.clip((noise(v, 1.3, 3, 5) - .5) * 2.6 + .5, 0, 1) * 3 + .35 * np.clip((noise(v, 5., 2, 8) - .5) * 2, -1, 1)) * W_
+    back = smooth(.05, 1.0, n[:, 1] - .25 * n[:, 2] * (v[:, 1] > 5) + .12 * (noise(v, 1.2, 2, 2) - .5))
+    back = np.maximum(back, smooth(1.3, 2.4, np.abs(v[:, 0])) * smooth(3.6, 4.8, v[:, 1]))      # the wing arms
+    back = np.maximum(back, smooth(-3.6, -6.0, v[:, 2]) * .9)
+    back = np.maximum(back, smooth(2.2, .0, v[:, 1]) * .42)      # the feet
+    back *= 1 - .6 * smooth(1.3, .7, np.linalg.norm(v - (hc + V(0, .3, .6)), axis=1))
+    u = lerp(shim, (5.2 + 1.6 * smooth(.6, 1., back)) * W_, back)
+    def line(pts, r0, r1):      # a drawn line along the mouth / in the nostril
+        P = np.array(pts, float); P[P[:, 2] > .42, 2] = .42 + (P[P[:, 2] > .42, 2] - .42) * .72; W = hw(catmull(P, 160)); W[:, 1] += .32 * smooth(.45, 2.6, W[:, 1]); d = cKDTree(W).query(v)[0]; return smooth(r1, r0, d)
+    ink = 0 * u
+    for s_ in (1, -1):
+        ink = np.maximum(ink, line([(0, -.212, 1.25), (s_ * .060, -.219, 1.14), (s_ * .118, -.236, .93), (s_ * .182, -.228, .71), (s_ * .245, -.188, .54), (s_ * .276, -.142, .46)], .022, .046))
+        ink = np.maximum(ink, line([(s_ * .075, .012, 1.205), (s_ * .093, -.008, 1.163), (s_ * .112, -.028, 1.120)], .018, .040))
+    return lerp(u, 1.0, ink)
+paint(S, 'skin', pearl)
+paint(S, 'plume', lambda v, n, old: .08 + .85 * smooth(.3, 4.2, hc[2] - v[:, 2] + .9 * (v[:, 1] - hc[1])) + .2 * (noise(v, 2.2, 3, 3) - .5))
 S.save(OUT, hc + HM @ V(0, 0, -.3), H=3.2, hc=mid + HM @ V(0, .02, .0))

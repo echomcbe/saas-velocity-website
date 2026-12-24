@@ -63,14 +63,14 @@ for s in (1, -1):
     h.chain(q((.030, -.258, .76), (.090, -.280, .56), (.165, -.278, .28), (.235, -.235, .0)), [.050, .068, .090, .125], .07)
 h.ell((0, -.285, .70), (.105, .085, .130), .08)
 for s in (1, -1):
-    h.chain([(0, -.195, .965), (s * .075, -.200, .905), (s * .135, -.208, .72), (s * .175, -.215, .52), (s * .222, -.214, .36), (s * .255, -.188, .24)], [.015, .018, .019, .018, .014, .004], .016, cut=True, tone=1., n=40)
+    h.chain([(0, -.195, .965), (s * .075, -.200, .905), (s * .135, -.208, .72), (s * .175, -.215, .52), (s * .222, -.214, .36), (s * .255, -.188, .24)], [.008, .012, .014, .014, .011, .003], .016, cut=True, tone=.75, n=40)
 # nose leather with real nostrils and the groove below
-h.ell((0, .010, .935), (.098, .076, .064), .025, tone=.82)
+h.ell((0, .016, .940), (.092, .068, .060), .025, tone=.82)
 for s in (1, -1):
     h.ell((s * .048, .004, .955), (.050, .048, .048), .028, tone=.82)
     h.ell((s * .070, .012, 1.020), (.024, .034, .040), .012, rot(0, 30 * s, -35 * s), cut=True, tone=1.)
     h.chain([(s * .082, .000, 1.000), (s * .120, -.022, .945)], [.016, .005], .012, cut=True, tone=1.)
-h.chain([(0, -.045, 1.022), (0, -.110, 1.000), (0, -.190, .985)], [.008, .010, .009], .012, cut=True, tone=.6)
+h.chain([(0, -.045, 1.022), (0, -.110, 1.000), (0, -.190, .985)], [.005, .007, .005], .012, cut=True, tone=.25)
 for s in (1, -1):
     for row in range(3):
         for k in range(4): h.ell((s * (.070 + .022 * k), -.095 - .030 * row, .945 - .030 * k - .004 * row), (.008, .008, .012), .006, cut=True, tone=.45)
@@ -212,14 +212,14 @@ def coat(mesh, spacing, seed):
         else:
             front = smooth(.2, .7, nn[2]) * smooth(-.3, 1.0, p[2])
             neck = smooth(4.2, 5.2, y) * smooth(.5, 1.5, p[2]); leg = smooth(2.6, 1.8, y); tail = smooth(-2.7, -3.3, p[2])
-            L = .36 + .50 * front * (1 - leg) + .42 * neck + .30 * tail - .20 * leg; L *= g.uniform(.75, 1.25)
-            fl = V(0, -.45, -1.0); fl = lerp(fl, V(0, -1., -.25), max(front, leg)); w = L * .24; lift = .45
+            L = .34 + .28 * front * (1 - leg) + .20 * neck + .30 * tail - .18 * leg; L *= g.uniform(.75, 1.25)
+            fl = V(0, -.45, -1.0); fl = lerp(fl, V(0, -1., -.25), max(front, leg)); w = L * .15; lift = .45
             if tail > .5: fl = V(.45, -.5, -.8) if p[2] > -5.0 else V(.7, .35, -.4)
         d = unit(fl - nn * (fl @ nn))
         if not np.isfinite(d).all() or np.linalg.norm(d) < .5: continue
         a = p - nn * .02; vv, ff, ss = lock([a - d * L * .25, a + d * L * .40 + nn * (lift * (.035 * L + .02)), a + d * L + nn * (lift * .07 * L)], w, nn, thick=.024 * min(1., L * 2.5) * (.4 + lift), depth=.006 * min(1., L * 2), strands=2, seed=i % 7, n=9, m=7)
         S.add('fur', vv, ff, np.clip(.45 + .55 * ss, 0, 1) * np.clip(sh[i] * 1.1, 0, 1))
-coat(BODY, .150, 1); coat(HEAD, .064, 2)
+coat(BODY, .118, 1); coat(HEAD, .064, 2)
 # the dark rims of a wolf's eyes
 for k_, (v_, f_, n_, uv) in enumerate(S.parts[('fur', 'root')]):
     if len(v_) > 200000:

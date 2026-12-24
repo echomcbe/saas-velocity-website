@@ -225,3 +225,15 @@ def prism(S, mat, base, tip, r, sides=6, twist=0.):
     for i in range(sides):
         j = (i + 1) % sides; f += [[i, j, sides + j], [i, sides + j, sides + i], [sides + i, sides + j, 2 * sides], [j, i, 2 * sides + 1]]
     facet(S, mat, v, f)
+
+def silk(S, name, rows, shadow='#8c86b4', rough=.5, emit=0.):
+    """a coloured soft coat: rows = colours picked by u; v = shade, and shadows turn toward a colour instead of grey"""
+    hx = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]); C = np.array([hx(h) for h in rows]); u = np.linspace(0, 1, 256) * (len(C) - 1); col = np.stack([np.interp(u, np.arange(len(C)), C[:, j]) for j in range(3)], 1)
+    k = np.linspace(0, 1, 64)[:, None, None]; dark = col[None] * hx(shadow) ; im = lerp(dark, col[None], k)
+    to = lambda a: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)); S.mats[name] = dict(color=to(im), rough=rough, emit=to(im * emit) if emit else None)
+def paint(S, mat, fn):
+    """give every corner of a material its colour place: u = fn(v, n, old_u); the shade stays"""
+    for key, L in S.parts.items():
+        if key[0] != mat: continue
+        for i, (v, f, n, uv) in enumerate(L):
+            uv = uv.copy(); uv[:, 0] = np.clip(fn(v, n, uv[:, 0]), 0, 1) * (255 / 256) + .5 / 256; L[i] = (v, f, n, uv)

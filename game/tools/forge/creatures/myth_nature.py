@@ -106,6 +106,7 @@ c('head', (.032, .010, .395), (.0175, -.012, .505), .013, .0125, .018)          
 EO, ED = V(.122, .004, .200), unit(V(.64, .02, .77)); EU = unit(np.cross(V(0, 1, 0), ED)); EV = np.cross(ED, EU)
 b.ell('head', h(*(EO - ED * .044)), V(.126, .080, .054) * H, .020 * H, np.stack([EU, EV, ED], 1))                                              # the eyeball under its skin, wide and set deep
 BROW = [(.030, .052, .350), (.070, .056, .288), (.130, .068, .218), (.180, .084, .122), (.160, .088, .036), (.088, .078, -.080)]; BR_ = [.009, .0150, .0165, .0120, .0075, .004]
+e('head', (.118, .070, .062), (.066, .040, .096), .05)   # closes the pit between the brow and the skull
 CHEEK = [(.050, -.046, .360), (.098, -.059, .270), (.146, -.068, .180), (.178, -.052, .050), (.186, -.020, -.090)]; CK_ = [.004, .017, .023, .016, .003]
 for P_c, R_c, n_, bl_ in ((BROW, BR_, (-.25, 1, .35), (.030, .022, .022, .030, .036, .036)), (CHEEK, CK_, (.8, .4, .1), (.040, .034, .028, .024, .022))):   # the brow: it starts low on the keel, roofs the eye and runs out behind like a wing. The cheekbone, one clean stroke. Both are one drawn line without knuckles
     q9 = np.linspace(0, len(P_c) - 1, 17); C9 = catmull([V(*q) for q in P_c], 17); R9 = PchipInterpolator(range(len(R_c)), R_c)(q9); B9 = np.interp(q9, range(len(bl_)), bl_)
@@ -182,10 +183,10 @@ for i, t in enumerate((.10, .32, .54, .76, .97)):  # and down the back of the up
     for x in ((-.55, .1, .75) if i % 2 == 0 else (-.25, .45)): lay(o, (x, 0, -1), (.06 * x, -1, -.20), .40 - .03 * i, .064, 'mane2' if i < 2 else 'mane', 'faR', .16, bend=-.05, m=6, shape='lockf')
 for i in range(6):  # the upper arm from the front and outside
     t = lerp(.08, .93, i / 5); o = lerp(LG[0], LG[1], t)
-    for a in ((-30, 12, 54, 96) if i % 2 == 0 else (-9, 33, 75, 117)): lay(o, (np.sin(np.radians(a)), 0, np.cos(np.radians(a))), (.05 * np.sin(np.radians(a)), -1, .02), lerp(.25, .18, i / 5), lerp(.052, .038, i / 5), 'legf', 'faR', .13, bend=-.06, m=5, shape='lockf')
+    for a in ((-30, 12, 54, 96) if i % 2 == 0 else (-9, 33, 75, 117)): lay(o, (np.sin(np.radians(a)), 0, np.cos(np.radians(a))), (.05 * np.sin(np.radians(a)), -1, .02), lerp(.31, .23, i / 5), lerp(.068, .052, i / 5), 'legf', 'faR', .13, bend=-.06, m=5, shape='lockf')
 for i in range(7):  # the forearm, down to the wrist
     t = lerp(.03, .92, i / 6); o = lerp(LG[1], LG[2], t)
-    for a in ((-26, 14, 54, 94) if i % 2 == 0 else (-6, 34, 74)): lay(o, (np.sin(np.radians(a)), 0, np.cos(np.radians(a))), (.04 * np.sin(np.radians(a)), -1, .40), lerp(.170, .095, i / 6), lerp(.036, .021, i / 6), 'legf', 'fbR', .12, bend=-.06, m=5, shape='lockf')
+    for a in ((-26, 14, 54, 94) if i % 2 == 0 else (-6, 34, 74)): lay(o, (np.sin(np.radians(a)), 0, np.cos(np.radians(a))), (.04 * np.sin(np.radians(a)), -1, .40), lerp(.200, .115, i / 6), lerp(.046, .029, i / 6), 'legf', 'fbR', .12, bend=-.06, m=5, shape='lockf')
 for t, L_ in ((.02, .42), (.22, .36), (.42, .28), (.62, .20)):  # feathering behind the forearm
     o = lerp(LG[1], LG[2], t)
     for x, k in ((.18, 1.), (.75, .8)): lay(o, (x, 0, -1), (.10 + .2 * x, -.66, -.75), L_ * k, .046 * k ** .5, 'mane' if x < .5 else 'mane2', 'fbR', .22, bend=-.12, two=True, shape='lockf', m=6)
@@ -449,7 +450,7 @@ def tailt(P): return (-1.12 - P[:, 2]) / TL
 def m_night(A_, N, q, P):  # the sky before the first day: nape, back of the ring, shoulders behind, the whole tail
     r, a, d = rc(P); w = noise3(P, 3., 3) - .5; hd = np.linalg.norm(P - K.hc, axis=1) / H; bk = smooth(-.15, .30, -N[:, 2] + .5 * w) * (P[:, 2] < .1) * (P[:, 1] > .9) * (hd > .5); tl_ = smooth(-.45, .05, N[:, 1] + .4 * w) * (P[:, 2] < -.30) * (P[:, 1] < 1.15); hh_ = smooth(.02, .16, -q[:, 2] + .10 * w) * (hd < .62); c, em = nebula(P); K.sky_em = em; return np.maximum.reduce([bk, tl_, hh_]), c, .55 * em.max(1) / np.maximum(c.max(1), 1e-3)
 def m_leg(A_, N, q, P):  # outside dusk-blue skin, inside the night shines through, as light does through an ear
-    c, em = nebula(P, 2.2, .08); w = noise3(P, 5., 3) - .5; inn = smooth(.02, -.62, N[:, 0] * np.sign(P[:, 0]) + .5 * w) * smooth(.10, .30, P[:, 1]); sk = ramp(['#0d1338', '#22306f', '#4f61a8', '#9caddd'], np.clip(.40 + .30 * N[:, 2] + .16 * N[:, 1] + .9 * w - .22 * smooth(.5, .1, P[:, 1]), 0, 1)); em = em * (inn * 1.7)[:, None] + X('#5a4ae0') * (inn * .10)[:, None]; c = mix(sk, c, inn); return smooth(2.15, 1.60, P[:, 1] + .16 * w) * (P[:, 2] > -.40) * (np.abs(P[:, 0]) > .38), c, .8 * em.max(1) / np.maximum(c.max(1), 1e-3)
+    c, em = nebula(P, 2.2, .08); w = noise3(P, 5., 3) - .5; inn = smooth(.02, -.62, N[:, 0] * np.sign(P[:, 0]) + .5 * w) * smooth(.10, .30, P[:, 1]); sk = ramp(['#0d1338', '#22306f', '#4f61a8', '#9caddd'], np.clip(.40 + .30 * N[:, 2] + .16 * N[:, 1] + .9 * w - .22 * smooth(.5, .1, P[:, 1]), 0, 1)); em = em * (inn * 1.7)[:, None] + X('#5a4ae0') * (inn * .10)[:, None]; c = mix(sk, c, inn); return smooth(2.15, 1.60, P[:, 1] + .16 * w) * (P[:, 2] > -.40) * (np.abs(P[:, 0]) > np.where(P[:, 1] < .45, .05, .38)), c, .8 * em.max(1) / np.maximum(c.max(1), 1e-3)
 def m_tip(A_, N, q, P): k = smooth(.945, 1., tailt(P)); return k, ramp(['#3a4a9a', '#c98a6a', '#ffe9b0'], k), ph(.25, .7, .9)
 def flow(p, n_):
     d = np.zeros_like(p); d[:] = V(0, -1., -.25); z = p[:, 2] < -.45; d[z] = V(0, 0, -1.); r, a, dd = rc(p); m = (r < .85) & (p[:, 1] > 1.) & (p[:, 1] < 2.5); d[m] = (p[m] - C0) + V(0, 0, -.12); return unit3(d)
@@ -481,7 +482,7 @@ base_skin, base_map = K._skin, K.furmap
 def keep_map(P): K.lastmap = base_map(P); return K.lastmap
 def my_skin(P, N):
     c, hm, ro, em = base_skin(P, N); bare = 1 - K.lastmap['on']; hd = np.linalg.norm((P - K.hc) / H - V(0, 0, .15), axis=1); r, a, d = rc(P); dish = smooth(.62, .56, r) * (d > 0); ax = np.abs(P[:, 0]) / H; hy = (P[:, 1] - K.hc[1]) / H; hz = (P[:, 2] - K.hc[2]) / H; fine = smooth(.060, .100, ax) * smooth(.36, .27, hz) * (1 - np.exp(-(np.linalg.norm((np.c_[ax, hy, hz] - V(.118, .03, .222)) / V(.05, .075, .11), axis=1)) ** 4)); fade = bare * np.maximum(smooth(.30, .55, hd), .85 * fine * (hd < .6)) * (1 - dish) * smooth(.35, .75, np.where(P[:, 2] > -.4, P[:, 1], 9.)) * (1 - np.clip(em.max(1) * 3, 0, 1))
-    leg = smooth(.40, .46, np.abs(P[:, 0])) * (P[:, 1] < 1.75) * (P[:, 2] > -.45) * (1 - dish); fade = np.where(leg > .5, bare * smooth(.06, .14, P[:, 1]), fade)
+    leg = np.where(P[:, 1] < .45, smooth(.05, .08, np.abs(P[:, 0])), smooth(.40, .46, np.abs(P[:, 0]))) * (P[:, 1] < 1.75) * (P[:, 2] > -.45) * (1 - dish); fade = np.where(leg > .5, bare * smooth(.06, .14, P[:, 1]), fade)
     size = lambda p: np.where(np.linalg.norm((p - K.hc) / H - V(0, 0, .15), axis=1) < .50, .021, np.where(p[:, 1] > 2.45, .030, np.where(p[:, 2] < -.6, .055, np.where((np.abs(p[:, 0]) > .40) & (p[:, 1] < 1.6), .027, .040)))); hh, rr, ee = plates(K, P, N, size, lambda p, n_: np.ones(len(p)), flow, .036, 1.7, .22, 3); k_ = fade * (1 + 1.1 * leg); c = c * (1 + .13 * (rr - .5) * k_)[:, None] * (1 - .19 * ee * np.minimum(k_, 1.6))[:, None]
     bar_ = leg * smooth(.25, .55, N[:, 2]) * smooth(.24, .30, P[:, 1]) * smooth(.70, .64, P[:, 1]); y_ = P[:, 1] / .043; y_ = y_ - np.floor(y_); sc = smooth(0, .22, y_) * smooth(1., .90, y_); hm = hm * (1 - bar_) + bar_ * .0042 * sc; hh = hh * (1 - bar_); c = c * (1 - .34 * bar_ * (1 - sc))[:, None]   # broad shields on the shin, as on an eagle
     return c, hm + hh * k_, np.maximum(ro, .62 + .26 * leg), em

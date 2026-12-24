@@ -45,12 +45,12 @@ export const LOOK = {
   skyshards: { a: g('#8cba68', L.grass), b: g('#a99ac4', L.slab), rock: g('#8b7ba4', L.rock), path: g('#c9bfe0', L.slab), sand: '#d9cfe6', flower: ['#c89af0', '#fbe9a0'], steep: 0.3, band: 0.2, green: 1, cliff: [7, 0.8, 0, 0.7], canopy: '#6a9a62',
     air: { fog: 0.55, low: 0.4, tint: '#e0d2ff', sun: '#ffeaf0', amb: '#e2dcff', cover: 0.5, sat: 1.12, gain: '#fbf8ff', sky: '#dccfff', dusk: '#ff90d0', night: '#a890ff', shade: '#3a2a86', mist: [10, 0.2, 6], cloud: ['#f4ecff', 0.5, 620, 0.7, 820], dust: 0.9, curve: 0.15 }, weather: { clear: 7, cloudy: 2 }, motes: 'rune' },
 };
-/** What each weather does. cover = clouds, dark = grey light, fog = thicker air, wet = wet ground, wind, fall = what comes down and how much, bolt = lightning per minute. */
+/** What each plain weather does; the spells of the lands are in calendar.js. cover = clouds, dark = grey light, fog = thicker air, wet = wet ground, wind, fall = what comes down and how much, bolt = lightning per minute. */
 export const WEATHER = {
   clear: { cover: 0, dark: 0, fog: 1, wet: 0, wind: 1 }, cloudy: { cover: 0.28, dark: 0.16, fog: 1.15, wet: 0, wind: 1.3 },
   mist: { cover: 0.12, dark: 0.08, fog: 3, wet: 0.12, wind: 0.5, veil: ['#cfd8dc', 0.0010] }, rain: { cover: 0.42, dark: 0.38, fog: 1.7, wet: 1, wind: 1.6, veil: ['#93a2ad', 0.0009], fall: 'rain', rate: 0.7 },
-  storm: { cover: 0.55, dark: 0.6, veil: ['#71808c', 0.0014], fog: 1.9, wet: 1, wind: 3, fall: 'rain', rate: 1, bolt: 7 }, snow: { cover: 0.5, dark: 0.2, veil: ['#dbe5ef', 0.0017], fog: 1.7, wet: 0, wind: 0.8, fall: 'snow', rate: 0.6 },
-  blizzard: { cover: 0.5, dark: 0.3, veil: ['#e2eaf2', 0.011], fog: 3, wet: 0, wind: 3.4, fall: 'snow', rate: 1 }, ash: { cover: 0.34, dark: 0.3, veil: ['#8a736a', 0.0017], fog: 2, wet: 0, wind: 0.9, fall: 'ash', rate: 0.7 },
+  storm: { cover: 0.55, dark: 0.6, veil: ['#71808c', 0.0014], fog: 1.9, wet: 1, wind: 3, fall: 'rain', rate: 1, bolt: 7 }, snow: { cover: 0.5, dark: 0.2, veil: ['#dbe5ef', 0.0017], fog: 1.7, wet: 0, wind: 0.8, fall: 'snow', rate: 0.6, white: 1 },
+  blizzard: { cover: 0.5, dark: 0.3, veil: ['#e2eaf2', 0.011], fog: 3, wet: 0, wind: 3.4, fall: 'snow', rate: 1, white: 1 }, ash: { cover: 0.34, dark: 0.3, veil: ['#8a736a', 0.0017], fog: 2, wet: 0, wind: 0.9, fall: 'ash', rate: 0.7 },
   embers: { cover: 0.2, dark: 0.18, fog: 1.5, wet: 0, wind: 1.4, fall: 'ember', rate: 0.6 }, sandstorm: { cover: 0.1, dark: 0.12, veil: ['#dca35c', 0.0095], fog: 3, wet: 0, wind: 4, fall: 'sand', rate: 1 },
   petals: { cover: 0.05, dark: 0, fog: 1, wet: 0, wind: 1.8, fall: 'petal', rate: 0.6 },
 };

@@ -18,7 +18,7 @@ function arc(B, { R, cy, a0, a1, T, q, low }) {
 }
 /** Five arcs, half in the ground, between the gates and never in front of one. [angle in twelfths of the circle, distance, turn, arc] */
 export function arcs(B, low) {
-  for (const [k, d, yaw, o] of [[1.03, 70, .75, { R: 19, cy: -8, a0: 2.72, a1: .3, T: 4.4, q: 1 }], [4.02, 68, -.5, { R: 27, cy: -17, a0: 2.45, a1: .55, T: 5.2, q: 5 }], [5.98, 74, .3, { R: 11, cy: 1.5, a0: -.4, a1: 1.75, T: 2.9, q: 9 }], [8.05, 70, 1.05, { R: 36, cy: -29.5, a0: 2.2, a1: .75, T: 4, q: 13 }], [9.97, 73, -.8, { R: 15, cy: -2.5, a0: 3.3, a1: 1.05, T: 3.6, q: 17 }]]) {
+  for (const [k, d, yaw, o] of [[1, 73, .6, { R: 19, cy: -8, a0: 2.72, a1: .3, T: 4.4, q: 1 }], [4.25, 76, -.1, { R: 27, cy: -17, a0: 2.45, a1: .55, T: 5.2, q: 5 }], [5.98, 74, .3, { R: 11, cy: 1.5, a0: -.4, a1: 1.75, T: 2.9, q: 9 }], [8, 74, .85, { R: 36, cy: -29.5, a0: 2.2, a1: .75, T: 4, q: 13 }], [9.97, 73, -.8, { R: 15, cy: -2.5, a0: 3.3, a1: 1.05, T: 3.6, q: 17 }]]) {
     const a = TAU * k / 12; B.at(sin(a) * d, FLOOR, cos(a) * d, a + yaw, () => arc(B, { ...o, low }));
   }
 }

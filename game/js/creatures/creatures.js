@@ -1,5 +1,6 @@
 // All living creatures: spawning, updating by distance, looking them up. See body.js (how they move), life.js (what they do), spawn.js (who lives where), companion.js (the one that walks with you), view.js (models), nature.js (species facts).
 import * as THREE from 'three';
+import { lookFrame } from './look.js';
 import { Creature } from './body.js';
 import { Spawner, stageFor } from './spawn.js';
 import { Companion } from './companion.js';
@@ -88,7 +89,7 @@ export class Creatures {
 
   // ---- every frame -------------------------------------------------------------------------------------------
   update(dt) {
-    const g = this.g, cam = g.camera, D = FAR[this.q], p = g.player?.pos; if (!p) return; this.tick++; cam.updateMatrixWorld(); this.pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this.frustum.setFromProjectionMatrix(this.pm); const st = this.stats; st.shown = st.near = st.moved = 0; this.gloom = 0.12 + 0.88 * dark(g.world.hour ?? 12);
+    const g = this.g, cam = g.camera, D = FAR[this.q], p = g.player?.pos; if (!p) return; this.tick++; cam.updateMatrixWorld(); lookFrame(g); this.pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this.frustum.setFromProjectionMatrix(this.pm); const st = this.stats; st.shown = st.near = st.moved = 0; this.gloom = 0.12 + 0.88 * dark(g.world.hour ?? 12);
     for (let i = this.list.length - 1; i >= 0; i--) {
       const c = this.list[i]; if (!c) continue; if (c.team === 'player' && !c.settler && !c.hold && c.alive) foldTick(c, dt); if (c.worn) { c.body.visible = true; c.view.shadows(true); if (c.view.level) c.view.want(0); c.ride(dt); st.shown++; continue; }
       if (c.leaving && g.time > c.leaving) { g.fx?.burst?.(c.bonePos('chest', v), { cls: c.cls, size: c.size, power: 0.7 }); c.dispose(); continue; } if (c.faintAt && !c.keep && !c.friendly && g.time - c.faintAt > 7 && c.wild) { c.dispose(); continue; }

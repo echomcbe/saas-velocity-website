@@ -1,0 +1,38 @@
+// People outside, each at some work of their own. A village sets places for them:
+//   B.spot('work', x, y, z, { yaw, act: 'sweep', tool: 'broom', trade: 'baker', kid: 0 | 1 | 'old', sit: 0 | 1, from: 7, to: 19, rain: 0 | 1 })
+//     act = a clip of js/people, tool = a thing of props.js, trade = a word of kit/owners.js (dress and hat), rain: 1 for places under a roof
+// The nearest places are filled with people of that village. A quarter stays empty, other ones every day. When their hours are over, or when it rains, they walk to the nearest door and go in.
+import * as THREE from 'three';
+import { SAME } from './kit/owners.js';
+import { hash, of, nameFor, wet } from './household.js';
+
+const hypot = Math.hypot, V = new THREE.Vector3(), SPH = new THREE.Sphere(), FR = new THREE.Frustum(), PM = new THREE.Matrix4(), SEATED = new Set(['sit', 'sitground', 'kneel', 'sleep', 'forage']);
+const SAY = { // a word about what they do, said now and then in place of the usual talk
+  sweep: ['I sweep it out, the wind brings it in. We have an understanding.', 'Lift your feet. No, both.'], hammer: ['One more nail and it is either finished or broken.', 'If you hear a word you should not hear, that was my thumb.'], stir: ['Do not look into the pot. It gets shy and burns.', 'It needs salt. Everything needs salt. You need salt.'], fish: ['Quiet. He is thinking about it.', 'I caught one this big in spring. It was a boot, but it was this big.'], paint: ['I paint what I see. Today I see that I am out of blue.', 'Stand there. A bit left. No, further. Lovely, now you are out of the picture.'], fiddle: ['I know three songs and one of them twice.', 'That was the sad one. The happy one sounds the same but faster.'], knit: ['It is a scarf. It was a sock. Things grow.', 'For my nephew. He has two heads at the moment, it seems.'], water: ['They drink more than my uncle.'], chop: ['Wood warms you twice. Three times, if you miss.'], write: ['I write down who comes by. You are the first with a beast.'], read: ['The hero has just made a very bad decision. I am so happy.'], cheer: ['Go on! Oh, it was nothing. I practise.'], carry: ['It is not heavy. It is only very far away from where it should be.'], tinker: ['It worked before I repaired it.', 'There is always one piece left over. I keep them all.'], pickberry: ['One for the basket, one for me. That is the law.'], forage: ['The good ones hide. That is how you know they are good.'],
+};
+export class Street {
+  constructor(I) { this.I = I; this.g = I.g; this.live = new Map(); this.t = 0; this.last = new THREE.Vector3(1e9, 0, 0); this.going = []; const q = this.g.quality?.name; this.max = { low: 3, medium: 7, high: 10 }[q] || 7; this.far = { low: 46, medium: 62, high: 85 }[q] || 62; }
+  /** Is somebody expected here today at this hour? */
+  open(s, id) { const w = this.g.world, h = w.hour ?? 12, a = s.from ?? 7, b = s.to ?? 19; if (wet(w) && !s.rain) return false; if (a < b ? h < a || h >= b : h < a && h >= b) return false; return hash(id + (w.day | 0)) < .75; }
+  update(dt) {
+    const g = this.g, p = g.player?.pos; if (!p || !g.people?.spawn || this.I.P.g !== g) return; this.leave(dt); if ((this.t -= dt) > 0) return; this.t = .9; const jump = hypot(p.x - this.last.x, p.z - this.last.z) > 25; this.last.copy(p); const L = [], cam = g.camera; PM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); FR.setFromProjectionMatrix(PM);
+    for (const s of this.I.P.on.values()) { if (!s.spots || hypot(s.p.x - p.x, s.p.z - p.z) > (s.p.r || 60) + this.far) continue; if (!s.work) s.work = s.spots.filter((o) => o.kind === 'work').map((o, i) => ({ s: o, id: `street:${s.p.id}:${i}`, place: s.p.id, x: o.x + s.p.x, y: o.y + s.p.y, z: o.z + s.p.z })); for (const o of s.work) { o.d = hypot(o.x - p.x, o.z - p.z); if (o.d < this.far) L.push(o); } }
+    L.sort((a, b) => a.d - b.d); let n = 0; const want = new Set(); for (const o of L) { if (n >= this.max) break; if (this.open(o.s, o.id)) { want.add(o); n++; } }
+    for (const [o, f] of this.live) { if (want.has(o)) continue; const seen = f.npc && o.d < this.far && this.sees(f.npc.pos); if (!f.npc) { if (!f.asked) this.live.delete(o); continue; } if (seen && o.d < 45 && !jump && !this.open(o.s, o.id)) this.home(o, f); else if (!seen || o.d > this.far || jump) this.gone(o, f); }
+    if (this.live.size >= this.max) return; for (const o of want) { if (this.live.has(o)) continue; V.set(o.x, o.y + 1, o.z); if (!jump && o.d < 26 && this.sees(V)) continue; this.come(o); if (!jump) return; }
+  }
+  sees(v) { SPH.center.set(v.x, v.y + .8, v.z); SPH.radius = 1.4; return FR.intersectsSphere(SPH); }
+  come(o) {
+    const g = this.g, s = o.s, kind = s.kid === 'old' ? 'old' : s.kid ? 'kid' : '', trade = SAME[s.trade] || s.trade || 'gardener', id = o.id + (kind === 'kid' ? ':k' : ''), f = { npc: null, asked: true, kind, id, clip: s.act }; this.live.set(o, f); const D = g.data.npcs;
+    f.data = { id, name: nameFor(id, D), job: s.trade && kind !== 'kid' ? String(s.trade) : 'lives here', region: o.place, look: this.I.home.look({ place: o.place, R: { o: { owner: trade } } }, id, kind), voice: { pitch: kind === 'kid' ? 1.35 : .85 + hash(id + 'v') * .35, speed: 1, sound: 'soft' } }; if (D && !D[id]) Object.defineProperty(D, id, { value: f.data, enumerable: false, configurable: true });
+    const clip = s.sit && !SEATED.has(s.act) ? 'sit' : s.act || null, at = new THREE.Vector3(o.x, o.y, o.z); f.clip = clip; Promise.resolve(g.people.spawn(f.data, at, { doing: clip, yaw: s.yaw || 0 })).then((n) => { f.asked = false; if (!n) return; if (this.live.get(o) !== f) { g.people.remove(n); return; } f.npc = n; if (s.tool) { n.kit = s.tool; n.equip(s.tool); } if (s.sit) { const y = o.y; n.ground = () => { n.pos.y = y; }; } f.off = g.player.addInteract?.({ pos: () => n.pos, r: 1.9, high: 2, text: 'Talk to ' + f.data.name, when: () => !n.busy && !n.scared && !f.end, fn: () => this.talk(o, f) }); }, () => { f.asked = false; });
+  }
+  async talk(o, f) { const g = this.g, own = SAY[o.s.act], n = f.npc; if (!own || f.kind === 'kid' || f.told % 2) return this.I.home.talk({ place: o.place }, f); f.told = (f.told || 0) + 1; n.busy = true; g.player.face?.(n.pos); try { await g.ui?.dialogue?.([{ who: f.id, text: of(own, hash(f.id + f.told + (g.world.day | 0))) }]); } finally { n.busy = false; n.do(null); n.do(f.clip); n.want = n.homeYaw; } }
+  /** Work is over: to the nearest door, and in. */
+  home(o, f) { const n = f.npc; if (f.end) return; f.end = 1; let q = null, bd = 34; for (const r of this.I.list(o.place)) { const d = hypot(r.x - n.pos.x, r.z - n.pos.z); if (d < bd && Math.abs(r.y - n.pos.y) < 2.5) { bd = d; q = r; } } f.t = 0; f.q = q; f.o = o; f.step = 0; delete n.ground; n.do(null); if (q) n.walkTo(this.I.world(q, 0, 0, .9, new THREE.Vector3()), { fast: wet(this.g.world) }); this.going.push(f); }
+  leave(dt) {
+    for (let i = this.going.length - 1; i >= 0; i--) { const f = this.going[i], n = f.npc; f.t += dt; if (!n) { this.going.splice(i, 1); continue; } if (f.q && !f.step && hypot(n.pos.x - f.q.x, n.pos.z - f.q.z) < 1.5) { f.step = 1; f.t = 0; this.I.hold(f.o.place, f.q.i, 2.2); n.walkTo(this.I.world(f.q, 0, 0, -1.2, new THREE.Vector3())); } const l = f.step ? this.I.local(f.q, n.pos.x, n.pos.y, n.pos.z).z : 1; if ((f.step && (l < -.7 || f.t > 3)) || (f.t > 6 && !this.sees(n.pos)) || f.t > 45) { this.going.splice(i, 1); this.gone(f.o, f); } }
+  }
+  gone(o, f) { f.off?.(); f.off = null; if (f.npc) this.g.people.remove(f.npc); f.npc = null; this.live.delete(o); }
+  dispose() { for (const [o, f] of [...this.live]) this.gone(o, f); this.going.length = 0; }
+}

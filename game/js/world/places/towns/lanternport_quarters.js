@@ -31,10 +31,10 @@ export function lock(B) {
   const [x, z, h] = T.LOCK, ax = -.1; B.at(x, 0, z, ax, () => {
     for (const e of [-1, 1]) B.at(0, 0, e * (h - 4), 0, () => {
       for (const q of [-1, 1]) { B.box(STONE, q * 5.6, -9, 0, 4.2, 9.05, 3.4, { bev: .08 }); B.box(K.trim, q * 5.5, .02, 0, 4.4, .14, 3.6, { bev: .04 }); B.floor(q * 5.6, 0, 4.3, 3.5, .16); // stone cheeks
-        B.at(q * 3.5, 0, e * .1, 0, () => { B.at(0, 0, 0, q * (PI / 2 + .32 * e) + (q > 0 ? PI : PI) , () => { B.box(pk('#5a4a3e', 1.4), 0, -8.4, 1.9, .34, 8.1, 3.8); B.detail(1, () => { for (let j = 0; j < 5; j++) B.box(L.IRON, 0, -5 + j * .95, 1.9, .42, .12, 3.7); }); }); B.beam(pk('#c04438'), [0, .75, 0], [q * 5.2, .95, e * .9], .42); B.box(K.stone, q * 5.1, .3, e * .9, .9, 1, .9, { bev: .08 }); B.cyl(L.IRON, 0, -.2, 0, .16, .16, 1.2, 8); }); }
+        B.at(q * 3.5, 0, e * .1, 0, () => { B.at(0, 0, 0, q * (PI / 2 + .32 * e) + (q > 0 ? PI : PI) , () => { B.box(pk('#5a4a3e', 1.4), 0, -8.4, 1.9, .34, 8.1, 3.8); B.detail(1, () => { for (let j = 0; j < 5; j++) B.box(L.IRON, 0, -5 + j * .95, 1.9, .42, .12, 3.7); }); }); B.beam(pk('#c04438'), [0, .75, e * 1.02], [q * 5.2, .95, e * 1.3], .42); B.box(K.stone, q * 5.1, .3, e * 1.3, .9, 1, .9, { bev: .08 }); B.cyl(L.IRON, 0, -.2, 0, .16, .16, 1.2, 8); }); }
       B.box(K.wood, 0, -.02, 0, 8, .16, 1.5); B.floor(0, 0, 8.4, 1.6, .16); for (const s of [-1, 1]) L.railed(B, K, [[-3.9, .16, s * .72], [0, .16, s * .72], [3.9, .16, s * .72]], 'plain', 1);
       for (const q of [-1, 1]) { L.post(B, K, q * 6.6, -e * 1.2, e > 0 ? 1 : 2, q + 2, { y: .16 }); mirror(B, q * 1.8, -e * 3, 0, q > 0 ? '#ffb050' : '#70e0d0', 5, 1.2); }
-      B.at(5.9, .16, e * -.7, 0, () => { B.cyl(L.IRON, 0, 0, 0, .3, .24, .9, 10); for (let j = 0; j < 4; j++) B.beam(K.wood, [0, .8, 0], [sin(j * PI / 2) * .95, .86, cos(j * PI / 2) * .95], .08); B.post(0, 0, .5, 1); });
+      B.at(6, .16, e * -1.4, 0, () => { B.cyl(L.IRON, 0, 0, 0, .3, .24, .9, 10); for (let j = 0; j < 4; j++) B.beam(K.wood, [0, .8, 0], [sin(j * PI / 2) * .95, .86, cos(j * PI / 2) * .95], .08); B.post(0, 0, .5, 1); });
     });
     // chamber walls, a depth board, chains; a loaded boat waits inside
     for (const q of [-1, 1]) B.detail(1, () => { for (let j = 0; j < 6; j++) B.box(pl(j % 2 ? '#f0e6cc' : '#c04438'), q * 5.86, -4.3 + j * .62, 2.5, .06, .6, .5); B.tube(L.IRON, Array.from({ length: 9 }, (_, j) => [q * 5.8, -1.1 - .6 * abs(sin(j * PI / 4)), lerp(-6, 1.5, j / 8)]), .05, 4); });

@@ -82,7 +82,10 @@ Emmet is no longer "the last Ringbearer" but the man who carried the bag before 
 
 ## VASTARYN, the Far and the Near (space)
 
-**A creature for whom there is no distance.** A real, immense body, with head, breast, wings or fins, tail, hide like dark violet velvet, a few huge smooth shapes. Its sign: **two great round openings in the air that belong to it like wings**; its neck, a wing or the tail goes into the one and comes out of the other, somewhere else. Everybody understands at once: this creature is in two places. (The openings have a rim that grows out of its body; through them you see another place of the world, not stars.) The artists try this, and two other ways to make space visible in a BODY.
+**A creature for whom there is no distance.** 24 December, 03:05, the person: "I also don't care for vasterynes body is so weird I don't like it scrap the design and redesign it". So the old form is gone: no openings that belong to the body, no neck, limb or tail that goes in and comes out elsewhere, no part in another size, no four eyes.
+
+NEW, binding: ONE whole, strong, beautiful animal that you understand in half a second, with a noble face and two clear eyes; the wonder of space lies ON it. Measure: Pyraxis. Three directions are being drawn (session creatures-a), the person chooses: 1. the sky leviathan (whale and manta, islands circle over its back), 2. the horizon dragon (two great wings, inside each a true view into another land), 3. the far wolf (mane that becomes evening sky, shards of crystal that show other places).
+His POWERS and his story stay (distance, folding the arena, gates in the air through which he strikes or steps); a gate is something he opens in a fight, never a part of his body.
 - Small moons may circle its horns, three at most. They are its toys, not its limbs.
 - Distance is wrong near it: it looks the same size however far you walk. A step towards it can put you behind it.
 - In the fight: up becomes down for a while; it folds the arena so that you are suddenly beside it; its claw strikes out of an opening behind you (the rim shows a second before); at last a dark point pulls everything in.
@@ -127,3 +130,8 @@ Emmet is no longer "the last Ringbearer" but the man who carried the bag before 
 ## Aeonyx: not sculpted (24 December, 01:50)
 Words of the person: "Lowkey the all powerful one needs to be looking a little better looks a little to scylpted".
 This counts for all four mythical beings: a living animal, not a carved statue. The outline (body and horns are one circle, rings inside, twelve parts with their signs) stays. Real legs with shoulder, elbow, wrist and toes that carry weight; muscles, skin folds, a belly that breathes; soft velvet fur and a flowing mane against grown, chipped, overgrown horn; left and right not mirrored; wet deep eyes; a pose with weight in it. Plain grey head and body are judged first.
+
+## Aeonyx: back to the picture the person loved (24 December, 04:20, main)
+The person said of `review/aeonyx_loved.png`: "I love the living ring and the whole thing there but it needs more detail more of the symbols of all the different classes and more stuff around it", and later only "a little better", "a little to sculpted". Main then let the body be made anew in grey as a lion-stag with a mane. That was wrong: it lost what was loved. The lion-stag (heads A, king.py) is OUT.
+Binding now: the OUTLINE, the long bone-white mask that runs in one line into the horns, the night-violet body, the glowing seams, the long legs that narrow, the rainbow of 168 rings and the closed circle stay exactly as in that picture. What changes: the skin lives (short velvet fur, soft muscle at shoulder and thigh, folds where he bends, no turned grooves), the legs have real joints and small dark hooves, two clear wet eyes look out of the mask, the twelve classes grow along the circle with their signs, and things drift round him. Every new picture lies beside the loved one. Question for each: would the person who loved the left one love the right one more?
+Rule for everybody, all creatures: when the person loves a picture, that picture hangs beside every later one.

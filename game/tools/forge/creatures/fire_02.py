@@ -15,6 +15,7 @@ class Monk(Beast):
     def _skin(s, P, N): return paint(P, N)
 K = Monk('fire_02'); b = K.b; B = b.bone; K.shade = (.60, .42, .46); R_ = np.random.default_rng(11)
 for n in ('steam', 'wisp', 'coal', 'column', 'water', 'foam', 'flame', 'fire'): K.pal(n, ['#ffffff']); K.pals[n]['fn'] = n
+K.pal('ice', ['#bfe9f4', '#e9fbff', '#ffffff'], rough=.35, glow=.06)
 K.pal('nail', ['#1d1014', '#2c1a1c', '#4a2c28'], rough=.45)
 K.pal('ash', ['#6a5f5c', '#857c79', '#a69e9a', '#c9c2bc'], rough=.92); K.pal('ashd', ['#4a4141', '#605858', '#7f7875', '#a39b96'], rough=.92); K.pal('ashe', ['#6a5c58', '#857872', '#a88e80', '#ff8a32'], rough=.90, glow=(0., .55))
 # ================= the body of a macaque: heavy shoulders, sloping back, arms longer than the legs
@@ -28,7 +29,7 @@ for q, p, j in (('fa', 'chest', S_), ('fb', 'fa', E_), ('fc', 'fb', W_), ('ba', 
 b.cap('faR', S_, E_, .112, .084, .05); b.ell('faR', lerp(S_, E_, .42) + V(.012, 0, .012), [.108, .18, .112], .04, align(E_ - S_)); b.cap('fbR', E_, W_, .084, .058, .03); b.ell('fbR', lerp(E_, W_, .36), [.096, .160, .098], .04, align(W_ - E_))
 b.cap('baR', A_, N_, .150, .100, .07); b.ell('baR', lerp(A_, N_, .45), [.135, .21, .140], .05, align(N_ - A_)); b.cap('bbR', N_, F_, .094, .056, .04); b.ell('bbR', lerp(N_, F_, .36), [.088, .14, .092], .04, align(F_ - N_))
 # the ground the pools stand on
-b.ell('chest', [0, .835, -.29], [.285, .200, .235], .07); b.ell('chest', [.420, .845, -.050], [.215, .135, .225], .07); b.ell('spine', [0, .640, -.50], [.200, .125, .130], .07)
+b.ell('chest', [0, .835, -.29], [.285, .200, .235], .07); b.ell('chest', [.410, .845, -.050], [.250, .140, .240], .07); b.ell('spine', [0, .640, -.50], [.200, .125, .130], .07)
 NAILS = []
 def ball(c, r, pal, bone, mirror=True, sq=(1, 1, 1), R=None, n=8, m=10):
     a, b_ = np.linspace(-PI / 2, PI / 2, n), np.arange(m) / m * 2 * PI; v = np.stack([np.outer(np.cos(a), np.cos(b_)), np.outer(np.sin(a), np.ones(m)), np.outer(np.cos(a), np.sin(b_))], 2)[1:-1].reshape(-1, 3); v = np.vstack([v, [0, -1, 0], [0, 1, 0]]) * V(*sq) * r; v = v if R is None else v @ np.asarray(R).T; q = n - 2; f = [x for i in range(q - 1) for j in range(m) for k in [(j + 1) % m] for x in ([i * m + j, (i + 1) * m + j, i * m + k], [i * m + k, (i + 1) * m + j, (i + 1) * m + k])] + [[q * m, j, (j + 1) % m] for j in range(m)] + [[q * m + 1, (q - 1) * m + (j + 1) % m, (q - 1) * m + j] for j in range(m)]; f = np.array(f); g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = np.where(((g * v[f].mean(1)).sum(1) > 0)[:, None], f, f[:, ::-1]); K.parts.append(((v + c, f, np.c_[np.clip((v[:, 1] / r / sq[1] + 1) / 2, 0, 1) * .9995 + 2 * K.T(pal), np.zeros(len(v))]), 8, bone, mirror))
@@ -114,22 +115,25 @@ for sg in (1, -1):
 def column(p, d, r, L_, bone, water=False, sink=.05, mirror=True):
     d = unit(V(*d)); u = unit(np.cross(d, V(.3, .1, 1))); w_ = np.cross(d, u); a = np.arange(6) / 6 * 2 * PI + R_.uniform(0, .5); rr = r * R_.uniform(.90, 1.08, 6); ring_ = lambda k, o: p + d * o + (u * np.cos(a)[:, None] + w_ * np.sin(a)[:, None]) * (rr * k)[:, None]; tl = unit(u * R_.uniform(-1, 1) + w_ * R_.uniform(-1, 1)) * .10; top = lambda k, o: (lambda q: q + d * ((q - p) @ tl)[:, None])(ring_(k, o)); rows = [(ring_(1.04, -sink), 0.), (ring_(1., L_ * .5), .5), (top(1., L_ - r * .16), .92), (top(.90, L_), .97)] + ([(top(.74, L_), .985), (top(.70, L_ - r * .12), .99)] if water else [(top(.45, L_ + r * .02), .985)])
     v = np.vstack([q for q, _ in rows] + [rows[-1][0].mean(0)[None]]); tt = np.r_[np.repeat([t for _, t in rows], 6), .999]; m = len(rows); f = [x for i in range(m - 1) for j in range(6) for k in [(j + 1) % 6] for x in ([i * 6 + j, i * 6 + k, (i + 1) * 6 + j], [i * 6 + k, (i + 1) * 6 + k, (i + 1) * 6 + j])] + [[(m - 1) * 6 + j, (m - 1) * 6 + (j + 1) % 6, len(v) - 1] for j in range(6)]; f = np.array(f); z = v[f]; g = np.cross(z[:, 1] - z[:, 0], z[:, 2] - z[:, 0]); f = f if (g * (z.mean(1) - (p + d * L_ * .4))).sum() > 0 else f[:, ::-1]; v2 = v[f].reshape(-1, 3); K.parts.append(((v2, np.arange(len(v2)).reshape(-1, 3), np.c_[tt[f].ravel() + 2 * K.T('column'), np.full(len(v2), 1. if water else 0.)]), 8, bone, mirror))
-DM = .120, .130      # how high the water stands when it boils
-POOLS = [(V(.445, 1.010, -.050), .150, .158, True, 12), (V(0, 1.035, -.330), .235, .175, False, 16), (V(0, .800, -.600), .165, .100, False, 13)]      # shoulders, back, and the lowest terrace
+DM = .016, .020      # how high the water stands where it wells up: a flat hot pool in a rim of stone
+LOW = {0: (66, 14), 1: (-40, 220), 2: (-62, 242)}
+POOLS = [(V(.405, 1.000, -.050), .124, .136, True, 11), (V(0, 1.035, -.330), .235, .175, False, 16), (V(0, .800, -.600), .165, .100, False, 13)]      # shoulders, back, and the lowest terrace
 def dig(top, d, far, A):
     """How far it is from this point down to the body."""
     t = np.linspace(0, far, 160); i = np.nonzero(field(A, top - d * t[:, None]) < 0)[0]; return float(t[i[0]]) if len(i) else None
 def grow(top, d, r, water=False, mirror=True, far=.50):
     """A column from the body up to this point."""
     L_ = dig(top, d, far, HULL)
-    if L_ is not None: column(top - d * (L_ + .035), d, r, L_ + .035, 'chest' if top[2] > -.48 else 'spine', water, .04, mirror)
-for c_, rx, rz, mir, n_ in POOLS:
-    for ring_, (k, dr, r_) in enumerate(((1., .030, .043), (1., .100, .046), (1., .168, .040))):
+    if L_ is not None: column(top - d * (L_ + .10), d, r, L_ + .10, 'chest' if top[2] > -.48 else 'spine', water, .04, mirror)
+for q9, (c_, rx, rz, mir, n_) in enumerate(POOLS):
+    for ring_, (k, dr, r_) in enumerate(((1., .028, .040), (1., .088, .042), (1., .142, .037)) if mir else ((1., .030, .043), (1., .100, .046), (1., .168, .040))):
         m_ = n_ + ring_ * (3 if mir else 4)
         for i in range(m_):
             a = (i + .5 * (ring_ % 2) + .25) / m_ * 2 * PI; o = V(np.cos(a), 0, np.sin(a))
             if not mir and o[0] < -.02: continue
-            top = c_ + o * V(rx + dr, 0, rz + dr) + V(0, ((-.018, -.085, -.165) if mir else (.012, -.055, -.135))[ring_] + R_.uniform(-.022, .022), 0)
+            top = c_ + o * V(rx + dr, 0, rz + dr) + V(0, ((.034 - .014 * o[2] if mir else .046), -.018, -.080)[ring_] + R_.uniform(-.020, .026) * (1 if ring_ else 1.3), 0)
+            if ring_ == 0 and any(abs((np.degrees(a) - l9 + 180) % 360 - 180) < 200 / m_ for l9 in LOW[q9]): top = top * V(1, 0, 1) + V(0, c_[1] - .012, 0)      # here the rim is low and lets the water out
+            if ring_ == 1 and any(abs((np.degrees(a) - l9 + 180) % 360 - 180) < 200 / m_ for l9 in LOW[q9]): top = top * V(1, 0, 1) + V(0, c_[1] - .050, 0)
             if top[0] < .17 and top[2] > .02 or np.linalg.norm((top - HC) * V(1, 1, 1)) < .27: continue                          # not into neck and head
             if any(np.hypot(*((top - c2) / V(r2 + .015, 1, z2 + .015))[[0, 2]]) < 1 for c2, r2, z2, _, _ in POOLS if c2 is not c_): continue
             grow(top, unit(V(o[0] * (.10 + .12 * ring_), 1, o[2] * (.10 + .12 * ring_))), r_ * R_.uniform(.94, 1.06), ring_ > 0 and R_.uniform() < .22, True)
@@ -138,25 +142,20 @@ for t, y, L_ in ((.34, .75, .10), (.42, -.1, .09), (.48, .95, .08), (.58, .35, .
 def disc(c, r0, r1, bone, n=9, m=36, pal='water', mirror=False, dome=0.):
     rr, a = np.meshgrid(np.linspace(0, 1, n), np.arange(m) / m * 2 * PI, indexing='ij'); v = np.stack([c[0] + rr * r0 * np.cos(a), c[1] + .0045 * np.cos(rr * 20) * (1 - rr * .6) + dome * (1 - rr ** 2) ** 1.5, c[2] + rr * r1 * np.sin(a)], -1).reshape(-1, 3); f = np.array([x for i in range(n - 1) for j in range(m) for k in [(j + 1) % m] for x in ([i * m + j, i * m + k, (i + 1) * m + j], [i * m + k, (i + 1) * m + k, (i + 1) * m + j])]); g = np.cross(v[f[5, 1]] - v[f[5, 0]], v[f[5, 2]] - v[f[5, 0]]); f = f if g[1] > 0 else f[:, ::-1]; K.parts.append(((v, f, np.c_[rr.ravel() * .9995 + 2 * K.T(pal), a.ravel() / (2 * PI)]), 8, bone, mirror))
 DR = np.random.default_rng(9); JET = []
-def run(p0, out, L_, r, bone, push=.115, n=15):
-    """Water that spills over the rim: outward over the tops of the columns, then down, always close to the body."""
-    out = unit(V(*out)); C = [p0, p0 + out * push * .55 + V(0, .012, 0), p0 + out * push + V(0, -.030, 0)]
-    for i in range(n):
-        q = C[-1] + V(0, -L_ / n, 0) + out * .004
-        for _ in range(3): f_ = field(HULL, q[None])[0]; q = q - grads(HULL, q[None])[0] * max(f_ - .040, 0) * .5 * smooth(2, 8, i) - grads(HULL, q[None])[0] * min(f_ - .034, 0)
-        C.append(q)
-    us = np.linspace(0, 1, len(C)); JET.append((C, r * np.interp(us, [0, .15, .5, .85, 1], [.75, 1., .85, .62, .15]), bone))
-    for i in range(9): u = DR.uniform(.35, 1.); q = C[int(u * (len(C) - 1))] + DR.normal(0, .016, 3) * u; r_ = DR.uniform(.005, .011); ball(q, r_, 'foam', bone, False, (1, 1.3, 1), n=5, m=6)
+def run(c, rx, rz, a, M_, L_, r, bone):
+    """Hot water finds the lowest stone of the rim, slides over it and climbs down the steps of the basalt, always close to the rock. Only its last drops are ice."""
+    o = V(np.cos(a), 0, np.sin(a)); sd = V(-o[2], 0, o[0]); R9 = V(rx, 0, rz); at = lambda dr, y, w=0.: (c + o * R9 + o * dr + sd * w + V(0, y, 0)) * M_; w9 = DR.uniform(-.012, .012, 5)
+    k = .84 if c[0] > .2 else .55 if c[2] < -.5 else 1.; C = [at(-.030, .004), at(.012, .010), at(.052 * k, .006, w9[0]), at(.082 * k, -.022, w9[0]), at(.118 * k, -.032, w9[1]), at(.146 * k, -.054, w9[1]), at(.170 * k, -.090, w9[2]), at(.198 * k, -.100, w9[2]), at(.214 * k, -.140, w9[3]), at(.215 * k, -.140 - L_ * .5, w9[3]), at(.206 * k, -.140 - L_, w9[4])]
+    JET.append((C, r * np.array([.55, 1., 1.15, .95, 1.10, 1.10, .85, 1.05, .85, .70, .20]), bone))
+    for i in range(6): q = C[4 + i] + DR.normal(0, .010, 3); ball(q, DR.uniform(.004, .009), 'foam', bone, False, (1, 1.2, 1), n=5, m=6)
+    for x9, l9 in ((-.030, .050), (-.008, .085), (.016, .060), (.036, .036)): p = C[-1] + sd * M_ * x9 + V(0, .030 - .2 * abs(x9), 0); K.hard2([p, p - V(0, l9 * .5, 0) + o * M_ * .003, p - V(0, l9, 0)], [.0105, .0070, .0008], 'ice', bone, False, n=7, seg=7)
+SPILL = {0: ((66, .040, .036), (14, .060, .030)), 1: ((-40, .050, .026),), 2: ((-62, .090, .026),)}      # where the rim is low: angle, how far it falls, how broad it is
 for c_, rx, rz, mir, n_ in POOLS:
-    disc(c_ - V(0, .004, 0), rx + .012, rz + .012, 'chest' if c_[2] > -.5 else 'spine', 9, 30, mirror=mir, dome=DM[0] if mir else DM[1])
-    for i in range(16 if mir else 26): a9 = DR.uniform(0, 6.28); u = DR.uniform(0, .95) ** .5; r_ = DR.uniform(.005, .014); ball(c_ + V(np.cos(a9) * rx * u, (DM[0] if mir else DM[1]) * .97 * (1 - u * u) ** 1.5 + r_ * .2, np.sin(a9) * rz * u), r_, 'foam', 'chest' if c_[2] > -.5 else 'spine', mir, (1, .72, 1), n=5, m=7)
+    disc(c_ - V(0, .004, 0), rx + .020, rz + .020, 'chest' if c_[2] > -.5 else 'spine', 9, 30, mirror=mir, dome=DM[0] if mir else DM[1])
+    for i in range(16 if mir else 26): a9 = DR.uniform(0, 6.28); u = DR.uniform(0, .80) ** .5; r_ = DR.uniform(.005, .015); ball(c_ + V(np.cos(a9) * rx * u, (DM[0] if mir else DM[1]) * (1 - u * u) ** 1.5 + r_ * .1, np.sin(a9) * rz * u), r_, 'foam', 'chest' if c_[2] > -.5 else 'spine', mir, (1, .60, 1), n=5, m=7)
 for sg in (1, -1):
-    c_, rx, rz = POOLS[0][:3]; M_ = V(sg, 1, 1)
-    for a, L_, r_ in ((78, .34, .026), (52, .46, .032), (20, .40, .024), (112, .22, .020)): a = np.radians(a); o = V(np.cos(a), 0, np.sin(a)); run((c_ + o * V(rx, 0, rz) + V(0, .016, 0)) * M_, o * M_, L_, r_, 'chest')
-    c_, rx, rz = POOLS[1][:3]
-    for a, L_, r_ in ((-35, .20, .026), (-62, .16, .022)): a = np.radians(a); o = V(np.cos(a), 0, np.sin(a)); run((c_ + o * V(rx, 0, rz) + V(0, .016, 0)) * M_, o * M_, L_, r_, 'chest')
-    c_, rx, rz = POOLS[2][:3]
-    for a, L_, r_ in ((-40, .30, .022), (-80, .34, .024)): a = np.radians(a); o = V(np.cos(a), 0, np.sin(a)); run((c_ + o * V(rx, 0, rz) + V(0, .016, 0)) * M_, o * M_, L_, r_, 'spine')
+    for q9, (c_, rx, rz, _, _) in enumerate(POOLS):
+        for a, L_, r_ in SPILL[q9]: run(c_, rx, rz, np.radians(a), V(sg, 1, 1), L_, r_, 'chest' if c_[2] > -.5 else 'spine')
 # ================= the coals: a slow circle, every one on a bone of its own
 RC, RN, RR = V(-.02, .790, .02), unit(V(.20, 1, .52)), 1.04; B('ring', 'chest', RC); ru = unit(np.cross(RN, V(0, 0, 1))); rw = np.cross(ru, RN); NB = 11; BC, BR, LEV = [], [], []
 aa9 = np.linspace(0, 2 * PI, 720, endpoint=False); az9 = np.degrees(np.arctan2(*[(ru * np.cos(aa9)[:, None] + rw * np.sin(aa9)[:, None])[:, q] for q in (0, 2)])); A0 = aa9[np.argmin(np.abs(az9 - 12))]; GAP = np.radians(138); ANG = A0 - np.radians(2) + GAP / 2 + np.arange(NB) / (NB - 1) * (2 * PI - GAP)
@@ -189,7 +188,7 @@ def stone(P, N, cell, glow, seed=2):
 def p_column(p, t, x, P, N):
     n1, n2 = noise3(P, 12., 3) - .5, noise3(P, 50., 2) - .5; c = ramp(['#1a1417', '#2c2328', '#47393f', '#6b575c'], np.clip(t * .75 + .5 * n1 + .15 * N[:, 1], 0, 1)); bd = smooth(.42, .5, np.abs(((P[:, 1] * 17 + 1.2 * n1) % 1) - .5)); c = c * (1 - .35 * bd * (t < .9))[:, None]; lo = smooth(.24, .02, t); c = mix(c, X_('#b8360c'), lo * .7); em = X_('#ff5a18') * (lo * .40)[:, None]; wt = x > .5; rim = wt * smooth(.955, .972, t) * smooth(.992, .984, t); c = mix(c, X_('#f3d9a6'), rim * .95); wa = wt * smooth(.985, .989, t); wc = mix(X_('#1fbfbe'), X_('#b9fff0'), smooth(.990, .999, t)); c = mix(c, wc, wa); em = em * (1 - np.clip(rim + wa, 0, 1))[:, None] + X_('#22d8cf') * (wa * .55)[:, None]; dr = wt * smooth(.20, .55, t) * smooth(.955, .90, t) * smooth(.60, .72, noise3(np.c_[np.arctan2(N[:, 0], N[:, 2]) * 1.2, P[:, 1] * .8, P[:, 0] * 3], 1.5, 2)); c = mix(c, X_('#59e6d8'), dr); em = em + X_('#1fc8c0') * (dr * .35)[:, None]; return c, .003 * n2 - .002 * bd, np.where(wa > .5, .12, .66), em
 def p_water(p, t, x, P, N):
-    th = x * 2 * PI; w = .5 + .5 * np.cos((t + .02 * np.sin(th * 5)) * 6.283 * 5.5); c = ramp(['#dcfff6', '#5cf0de', '#1fc9c4', '#12a3aa', '#1b9a94', '#f2c05a', '#ff8a34'], np.clip(t, 0, 1)); c = mix(c, X_('#e6fffa'), smooth(.72, .98, w) * smooth(.85, .5, t) * .75); return c, .003 * w, np.full(len(t), .10), c * lerp(.60, .30, t)[:, None]
+    th = x * 2 * PI; w = .5 + .5 * np.cos((t + .02 * np.sin(th * 5)) * 6.283 * 5.5); c = ramp(['#8ff2e4', '#2fd2ca', '#12a0a8', '#0d8490', '#1a9a98', '#7fd8b8', '#d8a050', '#a8481c'], np.clip(t, 0, 1)); c = mix(c, X_('#e6fffa'), smooth(.72, .98, w) * smooth(.85, .5, t) * .75); return c, .003 * w, np.full(len(t), .10), c * lerp(.60, .30, t)[:, None]
 PAINT.update(fire=p_fire, wisp=p_steam, foam=lambda p, t, x, P, N: (ramp(['#7fe9de', '#e9fffb', '#ffffff'], t), 0 * t, np.full(len(t), .6), np.tile(V(.10, .16, .16), (len(t), 1))), steam=p_steam, coal=p_coal, column=p_column, water=p_water)
 FACE = [(-.10, .086), (.0, .086), (.034, .110), (.078, .112), (.116, .084), (.130, .030), (.124, -.030), (.106, -.085), (.076, -.135), (.040, -.168), (.0, -.182), (-.10, -.182)]
 SG_ = [('faR', S_, E_, .112), ('fbR', E_, W_, .085), ('baR', A_, N_, .135), ('bbR', N_, F_, .085)]
@@ -213,7 +212,7 @@ def paint(P, N):
     dy = q[:, 1] - lipy(q[:, 0]); lip = smooth(1., .30, np.abs(dy) / (.0034 * (1 - .75 * smooth(.046, .070, x)))) * (z > .1) * (x < .072); nost = smooth(1.2, .8, np.linalg.norm((Q - V(.0125, -.0585, .250)) / V(.0085, .0055, .03), axis=1)); s = mix(s, X_('#2a0608'), np.clip(lip * .85 + nost, 0, 1) * .95); s = s * (1 + .5 * n2)[:, None]
     fr = np.maximum(face, ear * .999); em = em * (1 - fr)[:, None] + (s * (.10 + .10 * smooth(.2, .8, n1 + .5))[:, None] + X_('#ff7a20') * (cr * .40)[:, None]) * fr[:, None]; c = mix(c, s, fr); hm = lerp(hm, .0011 * n2 - .0030 * cr - .0018 * fold - .0016 * lip, fr); ro = lerp(ro, .62, fr); ed_ = hd * (1 - fr); c = mix(c, X_('#5a2018'), ed_ * .9); em = em * (1 - ed_)[:, None] + X_('#ff4a18') * (ed_ * smooth(.0, .12, y) * .30)[:, None]
     # light of the springs on stone and fur round them
-    for c_, rx, rz, _, _ in POOLS: d = np.linalg.norm((A - c_ - V(0, .02, 0)) / V(rx * 1.7, .16, rz * 1.7), axis=1); g = np.exp(-d ** 2) * ~hd; c = mix(c, X_('#2f8f8e'), g * .45); em = em + X_('#1fc8c0') * (g * .20)[:, None]
+    for c_, rx, rz, _, _ in POOLS: d = np.linalg.norm((A - c_ - V(0, .02, 0)) / V(rx * 1.7, .16, rz * 1.7), axis=1); g = np.exp(-d ** 2) * ~hd; c = mix(c, X_('#2b272c'), np.clip(g * 1.5, 0, .92)); em = em * (1 - np.clip(g * 1.3, 0, .85))[:, None] + X_('#1fc8c0') * (g * .035)[:, None]      # wet dark basalt between the columns, only a breath of the water's light
     return c, hm, ro, em
 for bn, p, d, u, k in NAILS: Q = np.stack([unit(np.cross(d, u)), d, u], 1); ball(p, k, 'nail', bn, True, (.80, 1.15, .42), Q)
 K.coat('#2b2126', '#2b2126', '#2b2126')
@@ -276,7 +275,7 @@ SEE = 'steam_' if sys.argv[1].endswith('x.glb') else ''      # my preview only k
 def water_card(bn, bi, one, S=256):
     """Clear water with bright threads: you see his arms through it."""
     y, x = np.mgrid[0:2 * S, 0:S] / S; an = x * 2 * PI; Q = np.stack([np.cos(an) * 1.3, np.sin(an) * 1.3, y * 1.1], -1).reshape(-1, 3); s1, s2 = noise3(Q * V(1, 1, .45), 3.2, 3).reshape(x.shape), noise3(Q * V(1, 1, .3) + 4, 8., 2).reshape(x.shape); v = y / 2; th = smooth(.52, .72, .6 * s1 + .4 * s2 + .22 * smooth(.6, 1, v)); c = mix(ramp(['#0f9aa4', '#33d3c9', '#a5f6ea'], np.clip(s1.ravel() * 1.2 - .1, 0, 1)).reshape(*x.shape, 3), V(.95, 1, 1), th * .9); a = np.clip(.40 + .50 * th, 0, .92) * smooth(0, .16, v); q = lambda z_: (np.clip(z_, 0, 1) * 255 + .5).astype(np.uint8); V_, F_, U_, W_ = [], [], [], []; k = 0
-    for pts, rad, bone in JET: n, sg = 16, 6; v3, f, t = kit_.sweep(pts, rad, n=n, seg=sg, up=(0, 0, 1)); uv = np.c_[np.r_[np.tile(np.abs(np.arange(sg) / sg * 2 - 1), n), .5] * .96 + .02, np.clip(t, .002, .998)]; V_.append(v3); F_.append(np.asarray(f) + k); U_.append(uv); W_.append(one(len(v3), bone)); k += len(v3)
+    for pts, rad, bone in JET: n, sg = 26, 8; v3, f, t = kit_.sweep(pts, rad, n=n, seg=sg, up=tuple(np.cross(unit((np.array(pts[-1]) - np.array(pts[0])) * V(1, 0, 1)), V(0, 1, 0))), flat=.34); uv = np.c_[np.r_[np.tile(np.abs(np.arange(sg) / sg * 2 - 1), n), .5] * .96 + .02, np.clip(t, .002, .998)]; V_.append(v3); F_.append(np.asarray(f) + k); U_.append(uv); W_.append(one(len(v3), bone)); k += len(v3)
     v3, f = np.vstack(V_), np.vstack(F_); return dict(name=SEE + 'fall_spring', v=v3, n=kit_.normals(v3, f), uv=np.vstack(U_), f=f, w=np.vstack(W_), color=Image.fromarray(np.dstack([q(srgb(c)), q(a)]), 'RGBA'), emit=Image.fromarray(q(srgb(c * .22))), rough=.12, double=True)
 def pool_card(bn, bi, one, S=256):
     """The skin of the boiling pools: rings that run outward, clear in the middle, white where they touch the stone."""

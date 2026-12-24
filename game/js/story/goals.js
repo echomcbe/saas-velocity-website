@@ -14,6 +14,7 @@ export class Goals {
   constructor(S) {
     this.S = S; this.g = S.g; this.foes = new Map(); this.fight = null; this.foe = null; const on = (n, f) => S.g.bus.on(n, f);
     const cls = (id) => S.g.data.byId?.[id]?.cls;
+    on('fight:start', () => this.face());
     on('ring:throw', () => this.count('throw')); on('ring:wear', () => this.count('wear')); on('ring:transform', () => this.count('form'));
     on('care', (e) => this.count('care', (q) => !q.kind || q.kind === e.kind)); on('cook', (e) => this.count('cook', (q) => !q.id || [].concat(q.id).includes(e?.id))); on('eat', (e) => this.count('eat', (q) => !q.id || q.id === e?.id));
     on('catch', (e) => this.count('catch', (q) => !q.kind || q.kind === e?.kind)); on('hunt', (e) => this.count('hunt', (q) => !q.kind || q.kind === e?.kind)); on('gather', (e) => this.count('gather', (q) => !q.id || [].concat(q.id).some((k) => String(e?.id).includes(k)), e?.n || 1));
@@ -34,8 +35,14 @@ export class Goals {
   count(kind, ok, n = 1) { for (const a of [...this.active()]) if (a.goal.do === kind && (!ok || ok(a.goal))) this.add(a, n); }
   add(a, n = 1) { const t = need(a.goal), was = a.q.p[a.i] || 0, now = Math.min(t, was + n); if (now === was) return; a.q.p[a.i] = now; this.S.touch(); if (now < t && t > 1) this.g.audio?.play?.('ui_ok', { gain: 0.5 }); this.g.bus.emit('quest:progress', { id: a.id, i: a.i, n: now, of: t }); }
 
+  /** The first handshakes: the view turns to the quest's creature by itself, once for each; F lets go of it as always. */
+  face() { const p = this.g.player, c = this.foe, f = c && [...this.foes.values()].find((q) => q.c === c); if (!f || f.goal.boss || (f.goal.level || 99) > 3 || c.faced || c.alive === false || p.lockTarget || p.ownsLock || Math.hypot(c.pos.x - p.pos.x, c.pos.z - p.pos.z) > 24) return; c.faced = true; p.lockTarget = c; }
+  /** A small one that somebody is meant to find never drowns in the grass: it has trodden a round place for itself. */
+  trodden() { const g = this.g, c = this.foe; if (!c || c.gone || c.alive === false || g.combat?.inFight || (c.height || 9) > 1.3) return; const p = g.player.pos; if (Math.hypot(c.pos.x - p.x, c.pos.z - p.z) < 34 && Math.abs(c.pos.y - p.y) < 12) g.world.flora?.clearing?.(c.pos, 3.4); }
+
   // ---------- every moment ----------
   update(dt) {
+    this.trodden();
     const S = this.S, g = this.g, me = g.player.pos, P = S.places; this.tick = (this.tick || 0) - dt; const slow = this.tick <= 0; if (slow) this.tick = 0.25; const L = this.active(); let foeKeys = null;
     for (const a of L) {
       const q = a.goal; switch (q.do) {

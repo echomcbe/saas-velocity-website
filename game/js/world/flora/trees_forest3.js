@@ -41,12 +41,12 @@ const ALEAF = { top: '#6e9a78', bot: '#1c2440', b: '#a882d8', cell: ['round2', '
 const CATKIN = { cell: 'raceme', a: '#6c3c9c', a1: '#c090f0', b: '#d4aaff' };
 /** One black stem with its narrow stacked head. */
 function alderStem(b, P, r0, s, k) { const T = spline(P, 12); b.tube(T, taper(r0, 0.04, 0, 0.9), { ...ALDER, sides: 10, lobe: foot(5, 0.7, 12, k), ground: 0.9 });
-  for (let i = 0; i < 6; i++) { const t = 0.36 + i * 0.11, a = k * 5 + i * 2.4, w = s * (1.1 - i * 0.11), L = limb(b, at(T, t), a, 0.12 + 0.07 * i, w * 1.15, r0 * 0.28 * (1.2 - t), 0.014, { ...ALDER, sides: 5, n: 4, wob: 0.24 }); b.crown(add(L[4], [0, 0.1, 0]), [w * 0.8, w * 0.52, w * 0.8], { ...ALEAF, n: 15, size: 1.2, ph: k + i * 0.17 }); hang(b, add(L[3], [0, -w * 0.25, 0]), w * 0.8, 4, 1.2 + 0.35 * s, { ...CATKIN, w: 0.5 }); }
+  for (let i = 0; i < 5; i++) { const t = 0.38 + i * 0.132, a = k * 5 + i * 2.4, w = s * (1.1 - i * 0.11), L = limb(b, at(T, t), a, 0.12 + 0.07 * i, w * 1.15, r0 * 0.28 * (1.2 - t), 0.014, { ...ALDER, sides: 5, n: 4, wob: 0.24 }); b.crown(add(L[4], [0, 0.1, 0]), [w * 0.8, w * 0.52, w * 0.8], { ...ALEAF, n: 15, size: 1.2, ph: k + i * 0.17 }); hang(b, add(L[3], [0, -w * 0.25, 0]), w * 0.8, 4, 1.2 + 0.35 * s, { ...CATKIN, w: 0.5 }); }
   b.crown(T[12], [s * 0.5, s * 0.85, s * 0.5], { ...ALEAF, n: 16 }); }
 def('dusk_alder', { h: 11, size: [0.75, 1.25], seed: 8801, sway: 0.35, build(b) { // black alder: a clump of dark poles on root knees, violet catkins
   alderStem(b, [[0.15, -0.3, 0], [0.5, 2.8, 0.1], [0.4, 5.8, 0.25], [0.8, 8.2, 0.2], [0.9, 10.2, 0.1]], 0.34, 1.6, 0.3); alderStem(b, [[-0.25, -0.3, 0.1], [-0.9, 2.4, 0.2], [-1.3, 4.6, 0.3], [-1.6, 6.4, 0.2], [-2.0, 8.0, 0.4]], 0.24, 1.3, 1.9); alderStem(b, [[0, -0.3, -0.3], [0, 1.8, -0.8], [0.3, 3.6, -1.3], [0.4, 5.0, -1.8], [0.3, 6.4, -2.0]], 0.19, 1.05, 3.5);
-  roots(b, 8, 0.5, 1.8, { ...ALDER, up: 0.9, ph: 0.4 }); b.col(0, 0, 0.75, 5);
-  if (!b.lod) for (let i = 0; i < 9; i++) { const a = i * 2.4, q = 1.1 + 1.2 * b.r(), h = 0.2 + 0.4 * b.r(), x = Math.sin(a) * q, z = Math.cos(a) * q; b.tube([[x, -0.3, z], [x + 0.03, h * 0.6, z], [x, h, z]], [0.13, 0.05], { ...ALDER, sides: 6, cap: true, sway: () => 0 }); }
+  roots(b, 6, 0.5, 1.8, { ...ALDER, up: 0.9, ph: 0.4 }); b.col(0, 0, 0.75, 5);
+  if (!b.lod) for (let i = 0; i < 6; i++) { const a = i * 2.4, q = 1.1 + 1.2 * b.r(), h = 0.2 + 0.4 * b.r(), x = Math.sin(a) * q, z = Math.cos(a) * q; b.tube([[x, -0.3, z], [x + 0.03, h * 0.6, z], [x, h, z]], [0.13, 0.05], { ...ALDER, sides: 6, cap: true, sway: () => 0 }); }
 } });
 def('dusk_alder_y', { h: 3.3, size: [0.7, 1.3], seed: 8802, sway: 0.25, build(b) { // young alder: a black rod with a leaning tip and tiers of twigs
   const T = spline([[0, -0.2, 0], [0.04, 1.1, 0], [-0.03, 2.2, 0.04], [0.14, 2.9, 0.02], [0.4, 3.25, 0]], 10); b.tube(T, taper(0.09, 0.014), { ...ALDER, sides: 6 }); b.col(0, 0, 0.12, 2);
@@ -63,7 +63,7 @@ function crooked(b, p, a, len, el, r0, spots, k, o = {}) { const P = [p]; let q 
 /** Pale flowers that are shut by day and open and shine at night. */
 function nightFlowers(b, spots, per, size) {
   const r = b.R(), F = []; for (const [p, s] of spots) for (let i = 0; i < (b.lod ? 1 : per); i++) { const n = norm([r() - 0.5, r() * 0.9 + 0.15, r() - 0.5]); F.push([add(p, [(r() - 0.5) * s * 2, (r() - 0.2) * s * 1.3, (r() - 0.5) * s * 2]), n, norm([r() - 0.5, 0.1, r() - 0.5]), size * (0.75 + 0.5 * r()) * (b.lod ? 1.6 : 1)]); }
-  b.opens({ when: 'night', glow: 'pulse' }, (k) => { for (const [p, n, up, w] of F) { const s = w * (0.45 + 0.55 * k); b.flat(p, n, up, s, s, 'blossom2', '#c8bce0', '#f6eeff', { em: 0.32, flut: 0.15 }); } });
+  b.opens({ when: 'night', glow: 'pulse' }, (k) => { for (const [p, n, up, w] of F) { const s = w * (0.45 + 0.55 * k); b.card(p, n, s, s, 'blossom2', '#c8bce0', '#f6eeff', { em: 0.32, flut: 0.2, rot: up[0] * 3 }); } });
 }
 def('dusk_thorn', { h: 5.4, size: [0.75, 1.3], seed: 8811, sway: 0.18, glow: true, build(b) { // night thorn: zigzag arms, dark small leaves, pale flowers that open after sunset
   const T = spline([[0, -0.3, 0], [0.4, 0.8, 0.1], [-0.15, 1.8, 0.2], [0.3, 2.6, 0]], 9); b.tube(T, taper(0.42, 0.26), { ...NTHORN, sides: 11, lobe: (a, t) => foot(5, 0.9, 8, 0.3)(a, t) + 0.15 * Math.sin(a * 3 + t * 9), ground: 0.9 }); roots(b, 6, 0.4, 1.5, { ...NTHORN, up: 0.7 }); b.col(0.1, 0, 0.55, 2.6);

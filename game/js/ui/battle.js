@@ -69,7 +69,7 @@ export class Battle {
     if (look && k < 8 && this.spot(look, o, 'head', 0.55 + (look.height || 2) * 0.12)) { this.bar(this.bars[k++], look, o, look.pos.distanceTo(me.pos), false, my, false); this.ui.saw(look.id, look); }
     for (; k < 8; k++) { cls(this.bars[k].e, 'on', false); this.bars[k].who = null; if (this.bars[k].at) this.bars[k].at.c = null; }
     // ---- lock-on ring
-    if (lock && this.spot(lock, o, 'chest')) { if (this.locked !== lock) { this.locked = lock; restart(n.lock, 'snap'); n.lock.dataset.cls = lock.cls || S.cls(lock.id); this.ui.sound('ui_lock'); } const z = clamp(((lock.height || 2) * 0.62 + 0.5) * H2 / (o.z * 1.1), 46, H2 * 0.2); css(n.lock, '--lw', Math.round(clamp(250 / z, 1.3, 3.4) * 10) / 10); n.lock.style.transform = `translate3d(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px,0) scale(${(z / 100).toFixed(3)})`; cls(n.lock, 'on', true); } else { cls(n.lock, 'on', false); this.locked = null; }
+    if (lock && this.spot(lock, o, 'chest')) { if (this.locked !== lock) { this.locked = lock; restart(n.lock, 'snap'); n.lock.dataset.cls = lock.cls || S.cls(lock.id); this.ui.sound('ui_lock'); } const lh = lock.height || 2, wee = clamp((1.1 - lh) / 0.6, 0, 1), z = clamp((lh * 0.62 + 0.5 + 0.42 * wee) * H2 / (o.z * 1.1), 46, H2 * 0.2); css(n.lock, '--lw', Math.round(clamp(250 / z, 1.3, 3.4 - 1.3 * wee) * 10) / 10); /* round a small one the ring is wider and thinner: it frames, it does not cover */ n.lock.style.transform = `translate3d(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px,0) scale(${(z / 100).toFixed(3)})`; cls(n.lock, 'on', true); } else { cls(n.lock, 'on', false); this.locked = null; }
     this.threat(me, now); this.boss(boss, dt);
   }
   bar(b, c, o, d, locked, my, full) {

@@ -2,7 +2,11 @@
 //   node tools/sweep.mjs                      the main island
 //   node tools/sweep.mjs --isle stray         another island
 //   options: --points 500 (per part), --seconds 5, --seed 1, --only 6 (one part, by its mask of open trails), --roam (the whole island open), --json
-// Needs Playwright with Chromium (set PLAYWRIGHT to its folder if it is not installed here). Ends with an error code if somebody would be stuck for good.
+// A new island works by itself as soon as it is in the list in js/isle.js: give its name to --isle. Nothing on the island has to be prepared.
+// Takes about half a minute with --points 60, some minutes with 500. The same --seed gives the same runs, so a find can be tried again after a fix.
+// How to read it: "One-way spots" are squares of ground you can step onto but not walk back from by the slope rule alone (the walker may still go back the way he came).
+// Places in the list are where a run ended badly: x, z, height, then where it started. Go there in the game and try it by hand.
+// Needs Playwright with Chromium. If it is not installed here, set PLAYWRIGHT to the node_modules folder that holds it. Ends with an error code if somebody would be stuck for good.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : A[i + 1]; }, has = k => A.includes('--' + k), ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url))), isle = opt('isle', ''), N = +opt('points', 500), SEC = +opt('seconds', 5), SEED = +opt('seed', 1);
 const { chromium } = createRequire(process.env.PLAYWRIGHT ? process.env.PLAYWRIGHT + '/x.js' : import.meta.url)('playwright'), TYPE = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', wasm: 'application/wasm' };

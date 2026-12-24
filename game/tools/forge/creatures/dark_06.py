@@ -115,7 +115,7 @@ K._skin = skin_
 def grin(v):
     u = (v - K.hc) / H; g = lambda c0, r: np.exp(-(((u - V(*c0)) / V(*r)) ** 2).sum(1)); a = g((.150, -.082, .205), (.075, .050, .080)); f = g((.112, -.095, .330), (.055, .040, .050)); l = g((-.150, -.085, .200), (.075, .050, .080))
     return v + H * (V(.006, .020, -.004) * a[:, None] + V(.012, .012, .010) * f[:, None] + V(0, -.010, 0) * l[:, None])
-CLOUD = ('cloud', 'bolt', 'sign', 'leaves', 'veilrim', 'wisps', 'storm', 'air')
+CLOUD = ('cloud', 'sign', 'leaves', 'veilrim', 'wisps', 'storm', 'air')
 def shorten(v, jw):
     """the muzzle pushed back (the lower jaw less: an under-bite), the whole head broader, the jaws deeper. jw: share of the jaw bone at every point"""
     u = (v - K.hc) / H; w = smooth(-.24, -.06, u[:, 2]) * smooth(-.46, -.30, u[:, 1]); o = u.copy()
@@ -360,31 +360,40 @@ for sg in (1, -1):
             for i in range(len(path) - 1):
                 for t in np.linspace(0, 1, 6)[:-1]: p.append(lerp(path[i], path[i + 1], t) + (R1.uniform(-.011, .011, 3) if t else 0))
             p, g = settle(np.array(p + [path[-1]])); FL.append((p, w0)); BOLTS.append((p, g, w0))
-def cloud_look():   # one small picture read by two numbers: how lit (across) and how near a flash (up)
-    Z = 256; y, x = np.mgrid[0:Z, 0:Z] / (Z - 1.); c = ramp(['#030207', '#080512', '#120c28', '#251a50', '#4f3c94', '#9d86e0'], x.ravel()).reshape(Z, Z, 3)
-    g = y[..., None]; c = mix(c, hexc('#7c58d8'), np.clip(y * 1.25, 0, 1)); c = mix(c, hexc('#f1eaff'), smooth(.78, .98, y)); e = c * .03 + hexc('#8a5cff') * (smooth(.02, .8, y) * .55)[..., None] + hexc('#e6dcff') * smooth(.8, 1., y)[..., None]
-    return dk.img_(c), dk.img_(e)
-def cloud_part(bn, bi, one, S):
-    ao = np.clip(cfield(cv + cn * .055) / .052, 0, 1) * np.clip(cfield(cv + cn * .14) / .12, .25, 1); roll = noise3(cv, 9., 3) - .5
-    lit = .10 + .16 * cn[:, 1] + .30 * ao + roll * .34 - .20 * (1 - ao) + .60 * smooth(.42, .93, cn[:, 1] + roll * .6) * smooth(.45, .95, ao)
-    glow = np.zeros(len(cv))
+# how far a place bulges out of its surroundings (billow) or lies sunk between (hollow)
+bulge = ((cv - relax(cv.copy(), cf, 45)) * cn).sum(1); bulge = np.clip(bulge / .035, -1, 1)
+CLOW = np.clip(cfield(cv + cn * .09) / .08, 0, 1)
+def cloud_part(bn, bi, one, S, Z=1024):   # matte and grainy, painted texel by texel: the light lies on top of every billow, the hollows are night
+    import xatlas
+    vm, idx, uv = xatlas.parametrize(cv.astype(np.float32), cf.astype(np.uint32)); idx = idx.astype(np.int64); v, n = cv[vm], cn[vm]
+    O, MK = kit.raster(uv, idx, np.c_[v, n, bulge[vm], CLOW[vm]].astype(np.float32), Z); M = MK.astype(bool); q = O[M].astype(float); P, N, bl, op = q[:, :3], unit3(q[:, 3:6]), q[:, 6], q[:, 7]
+    soft = noise3(P, 11., 4) - .5; grain = noise3(P, 55., 3) - .5; warp = P + .03 * np.stack([noise3(P + k, 9., 2) - .5 for k in (1.3, 4.1, 7.7)], 1); curl = noise3(warp * V(1, 1.7, 1), 16., 3) - .5
+    lit = .20 + .20 * N[:, 1] + .26 * bl + .10 * op + soft * .50 + curl * .45 + grain * .22 + .36 * smooth(.35, .95, N[:, 1] + soft) * smooth(-.15, .5, bl + curl * .4)
+    lit = lerp(lit, .16 + soft * .3, smooth(.60, .44, P[:, 1]))
+    c = ramp(['#030208', '#090615', '#140f2a', '#241d42', '#3f3568', '#7a6ca8', '#aea2d2'], np.clip(lit, 0, 1))
+    bolt, halo = np.zeros(len(P)), np.zeros(len(P))
     for p, g, w0 in BOLTS:
-        T_ = cKDTree(p); d, i = T_.query(cv); glow = np.maximum(glow, np.exp(-(d / .060) ** 2) * (.62 - .42 * i / len(p)) * (w0 / .0085) ** .5)
-    lit = lerp(lit, .12, smooth(.56, .42, cv[:, 1]) * .6); uv = np.c_[np.clip(lit, .02, .98), np.clip(glow, .01, .7)]
-    col, em = cloud_look(); return dict(name='cloud', v=cv, n=cn, uv=uv, f=cf, w=bodyw(cv, bn, bi), color=col, emit=em, rough=1., double=False)
-def bolt_part(bn, bi, one, S):
-    vv, nn, uv, ff = [], [], [], []; o = 0
-    for p, g, w0 in BOLTS:
-        n = len(p); T = unit3(np.gradient(p, axis=0)); s_ = unit3(np.cross(T, g)); wd = w0 * (1 - .85 * np.linspace(0, 1, n)) ; q = p + g * .006
-        vv.append(np.stack([q - s_ * wd[:, None], q + g * (wd * .6)[:, None], q + s_ * wd[:, None]], 1).reshape(-1, 3)); nn.append(np.repeat(g, 3, 0)); uv.append(np.tile((.9, .99), (3 * n, 1)))
-        f = np.array([z for i in range(n - 1) for j in (0, 1) for a in [3 * i + j] for z in ([a, a + 1, a + 3], [a + 1, a + 4, a + 3])]); c = np.cross(vv[-1][f[:, 1]] - vv[-1][f[:, 0]], vv[-1][f[:, 2]] - vv[-1][f[:, 0]]); ff.append((f if (c * g[f[:, 0] // 3]).sum() > 0 else f[:, ::-1]) + o); o += 3 * n
-    v = np.vstack(vv); col, em = cloud_look(); return dict(name='bolt', v=v, n=np.vstack(nn), uv=np.vstack(uv), f=np.vstack(ff), w=bodyw(v, bn, bi), color=col, emit=em, rough=.8, double=True)
+        d, i = cKDTree(np.vstack([lerp(p[:-1], p[1:], t) for t in np.linspace(0, 1, 9)])).query(P); at = (i % (len(p) - 1) + i // (len(p) - 1) / 8) / len(p); k = (1 - .75 * at) * (w0 / .0085) ** .4
+        halo = np.maximum(halo, np.exp(-((d * (1 + soft + curl)) / .070) ** 2) * k); bolt = np.maximum(bolt, smooth(.013, .003, d) * k)
+    c = mix(c, hexc('#6e4ec8'), np.clip(halo * .80, 0, 1)); c = mix(c, hexc('#c8b4ff'), np.clip(bolt, 0, 1))
+    em = c * .03 + hexc('#8660ff') * (halo ** 1.6 * .45)[:, None] + hexc('#cdbcff') * (bolt * .6)[:, None]
+    def im(a_): z = np.zeros((Z, Z, 3)); z[M] = a_; return dk.img_(kit.bleed(z, MK))
+    return dict(name='cloud', v=v, n=n, uv=uv, f=idx, w=bodyw(v, bn, bi), color=im(c), emit=im(em), rough=1., double=False)
+def fuzz_part(bn, bi, one, S, Z=512):   # a breath of vapour just off the skin of the cloud: the only see-through part of it
+    import xatlas
+    v, f = fs_.simplify(cv.astype(np.float32), cf.astype(np.int32), target_count=3200, agg=3); v = v.astype(float); n = vnormals(v, f); v = v + n * .020
+    vm, idx, uv = xatlas.parametrize(v.astype(np.float32), f.astype(np.uint32)); idx = idx.astype(np.int64); v, n = v[vm], n[vm]
+    O, MK = kit.raster(uv, idx, np.c_[v, n].astype(np.float32), Z); M = MK.astype(bool); q = O[M].astype(float); P, N = q[:, :3], q[:, 3:]
+    al = smooth(.47, .78, noise3(P, 15., 4)) * .42 * smooth(.45, .65, P[:, 1]); c = mix(np.broadcast_to(hexc('#171030'), (len(P), 3)).copy(), hexc('#8a7cc0'), smooth(-.1, .9, N[:, 1]))
+    def im(a_): z = np.zeros((Z, Z, 3)); z[M] = a_; return kit.bleed(z, MK)
+    A_ = np.zeros((Z, Z)); A_[M] = al
+    return dict(name='veilrim', v=v, n=n, uv=uv, f=idx, w=bodyw(v, bn, bi), color=dk.rgba_(im(c), A_), emit=dk.img_(im(c * .06)), rough=1., double=False, blend=True)
 def sign_part(bn, bi, one, S):   # a signpost board he has bitten off: one pointed end, one end with the marks of his teeth, no letters
     na, nb = 36, 9; L_, Hh = .205, .075; bb = np.linspace(-1, 1, nb)
     bite = lambda b0, r, d: d * np.sqrt(np.maximum(0, 1 - ((bb - b0) / r) ** 2))
     left = -L_ + bite(.45, .55, .080) + bite(-.45, .50, .055) + .012 * (np.arange(nb) % 2); right = L_ - .072 * np.abs(bb)
     a = left[None] + (right - left)[None] * np.linspace(0, 1, na)[:, None]; b_ = np.tile(bb * Hh, (na, 1)); b_[:, -1] -= .030 * np.sqrt(np.maximum(0, 1 - ((a[:, -1] + .02) / .045) ** 2))
-    ex = unit(V(.62, .42, -.66)); ez = unit(V(.72, .02, .70) - ex * (V(.72, .02, .70) @ ex)); ey = np.cross(ez, ex); ey = ey * np.sign(ey[1]); O_ = V(.270, .905, -.135)
+    ex = unit(V(.62, .42, -.66)); ez = unit(V(.72, .02, .70) - ex * (V(.72, .02, .70) @ ex)); ey = np.cross(ez, ex); ey = ey * np.sign(ey[1]); O_ = V(.335, .930, -.110)
     vv, nn, uv, ff = [], [], [], []; o = 0
     def add(P, uvw, out):
         nonlocal o; n_, m_ = P.shape[:2]; f = np.array([t for i in range(n_ - 1) for j in range(m_ - 1) for p in [i * m_ + j] for t in ([p, p + 1, p + m_], [p + 1, p + m_ + 1, p + m_])]); v = P.reshape(-1, 3); g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]).sum(0)
@@ -453,7 +462,7 @@ def solid(fn):   # fur is cut out, not see-through: it writes depth and stays de
 def board(fn):   # no holes at all: these blades are for the far model
     def g(*a): o = fn(*a); o['blend'] = False; o['color'] = o['color'].convert('RGB'); return o
     return g
-PARTS = [cloud_part, bolt_part, sign_part, leaf_part]
+PARTS = [cloud_part, fuzz_part, sign_part, leaf_part]
 extras(PARTS if os.environ.get('GREY') else PARTS + [board(strokes(lst=CREST, edge=.18, root=.6, deep='#100c20', main='#231e3b', rim='#584b9c', hot='#8175c4', glow=.05, dry=.8, name='crest', strong=1., seed=12.)), strokes(lst=WSP, thread=True, main='#231d3e', rim='#40367c', hot='#8175c4', glow=.12, fade=.10, name='wisps', strong=.92, seed=5.), strokes(lst=STV, thread=True, main='#0b0a18', rim='#221b50', hot='#4a3ca0', glow=.08, fade=.45, name='air', strong=.55, seed=7.), strokes(lst=STB, thread=True, main='#0d0b1c', rim='#2a2258', hot='#6355b0', glow=.12, fade=.35, name='storm', strong=.88, seed=2.),
         solid(strokes(lst=HA, edge=.18, root=.7, deep='#100c20', main='#1f1a34', rim='#453c80', hot='#7468b0', glow=.03, dry=.80, name='fur', strong=1., seed=9.)), solid(strokes(lst=HR, edge=.38, root=.7, deep='#100c20', main='#2b2549', rim='#7565c8', hot='#b3a6f2', glow=.10, dry=.62, name='furrim', strong=1., seed=12.)), solid(strokes(lst=HC_, edge=.05, root=0., deep='#8a7f8c', main='#ddd3c2', rim='#f1ead9', hot='#fdf8ea', glow=.08, dry=.9, name='moonfur', strong=1., seed=31.)), solid(strokes(lst=HE, edge=.30, root=.4, deep='#120d22', main='#2a2350', rim='#6a58c8', hot='#a394ee', glow=.05, dry=.70, name='earfur', strong=1., seed=3.)), solid(strokes(lst=HD, edge=.05, root=0., deep='#1d1932', main='#28223f', rim='#332c50', hot='#3e365c', glow=.0, dry=.95, name='facefur', strong=1., seed=21.)), solid(strokes(lst=HX, edge=.05, root=0., deep='#322a4b', main='#3e3559', rim='#4a4066', hot='#544a70', glow=.0, dry=.95, name='midfur', strong=1., seed=22.)), solid(strokes(lst=HM, edge=.05, root=0., deep='#443b62', main='#554a74', rim='#62577f', hot='#6d6289', glow=.0, dry=.95, name='palefur', strong=1., seed=23.))])
 from wonder import wonder
@@ -462,12 +471,12 @@ def greyed(path):   # first step of a design round: plain clay, only the shapes 
     d = open(path, 'rb').read(); l = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + l])
     for m in j['materials']:
         if m['name'].startswith('eye') or m['name'] == 'mouth': continue
-        g = .20 if m['name'] in ('cloud', 'bolt') else .42 if m['name'] == 'skin' else .30
+        g = .20 if m['name'] in ('cloud',) else .42 if m['name'] == 'skin' else .30
         for k in ('normalTexture', 'emissiveTexture', 'occlusionTexture', 'emissiveFactor', 'extensions'): m.pop(k, None)
         m['pbrMetallicRoughness'] = dict(baseColorFactor=[g, g, g, 1], metallicFactor=0, roughnessFactor=.9)
         if m['name'] == 'veilrim': m['pbrMetallicRoughness']['baseColorFactor'] = [g, g, g, 0]; m['alphaMode'] = 'BLEND'
     j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
 import struct, json
 if __name__ == '__main__':
-    K.save(res=.0060, tris=25000); import json; p_ = sys.argv[1] + '.json'; J_ = json.load(open(p_)); J_['whole'] = ['cloud', 'bolt', 'storm']; J_['lid'] = '#262040'; json.dump(J_, open(p_, 'w'))
+    K.save(res=.0060, tris=25000); import json; p_ = sys.argv[1] + '.json'; J_ = json.load(open(p_)); J_['whole'] = ['cloud', 'storm']; J_['lid'] = '#262040'; json.dump(J_, open(p_, 'w'))
     if os.environ.get('GREY'): greyed(sys.argv[1])

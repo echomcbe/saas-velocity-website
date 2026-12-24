@@ -9,8 +9,10 @@ H = .90; Y = .80
 K.swimmer([(1.00, Y, .16, .11), (.78, Y + .03, .25, .22), (.42, Y + .06, .31, .36), (.02, Y + .06, .31, .39), (-.45, Y + .05, .23, .29), (-.95, Y + .06, .12, .16), (-1.40, Y + .09, .058, .085), (-1.70, Y + .13, .040, .060)], H=H, head=(0, Y, 1.05), bones=6)
 b = K.b
 # ---- the head: one broad bow, arched in front, the ends a little swept back and rounded
-ARC = even(catmull([V(0, Y + .02, 1.13), V(.28, Y + .022, 1.17), V(.56, Y + .03, 1.13), V(.82, Y + .04, 1.02), V(.98, Y + .045, .93)], 100), 30); AW = np.interp(np.linspace(0, 1, 30), [0, .35, .75, 1], [.230, .185, .145, .120])
-for i in range(0, 28, 2): b.slab('head', ARC[i], ARC[i + 2], AW[i], AW[i + 2], V(0, 1, 0), .46, .05)
+ARC = even(catmull([V(0, Y + .02, 1.13), V(.28, Y + .022, 1.17), V(.56, Y + .03, 1.13), V(.82, Y + .04, 1.02), V(.98, Y + .045, .93)], 100), 30); AW = np.interp(np.linspace(0, 1, 30), [0, .35, .75, 1], [.250, .215, .185, .140])
+for i in range(0, 28, 2): b.slab('head', ARC[i], ARC[i + 2], AW[i], AW[i + 2], V(0, 1, 0), .40, .05)
+for s_ in (1, -1): b.cap('head', V(0, Y + .10, 1.00), V(.62 * s_, Y + .08, .99), .055, .030, .09); b.cap('head', V(.62 * s_, Y + .085, 1.02), V(.93 * s_, Y + .085, .97), .032, .050, .05)
+b.cut('head', V(0, Y + .02, 1.43), V(.035, .12, .055), .05)
 b.ell('head', V(0, Y + .03, .96), V(.24, .15, .28), .14); b.ell('jaw', V(0, Y - .10, .86), V(.18, .09, .24), .08); b.cut('jaw', V(0, Y - .105, 1.10), V(.14, .012, .19), .008)
 # ---- fins: sickles that grow out of the body
 def fin(bone, pts, chord, nrm, flat=.24):
@@ -23,12 +25,12 @@ tu_, tur_ = fin('body5', [(0, Y + .12, -1.62), (0, Y + .42, -1.96), (0, Y + .76,
 fin('body5', [(0, Y + .12, -1.64), (0, Y - .12, -1.86), (0, Y - .36, -1.98)], [.11, .07, .010], (1, 0, 0)); fin('body4', [(0, Y + .16, -.98), (0, Y + .34, -1.14), (0, Y + .38, -1.30)], [.09, .05, .008], (1, 0, 0))
 pc_, pr_ = fin('pfR', [(.22, Y - .20, .46), (.56, Y - .38, .28), (.86, Y - .50, -.02), (1.06, Y - .52, -.34)], [.19, .15, .085, .012], (-.25, 1, 0))
 K.freeze()
-EG = unit(V(.66, .16, .74)); ER = .082
-EC, _ = kind_eye(K, F, V(.90, Y + .05, .95), EG, ER, ('#5a2c04', '#ffa81e', '#ffefaa'), lid=('#0c1c48', '#1c3c80', '#3466ac'), hi=30, lo=40, tilt=9, sink=.62, pupil=.50, look=(.45, .08, .90), iris_=.95, glow=.45)
+EG = unit(V(.66, .16, .74)); ER = .074
+EC, _ = kind_eye(K, F, V(.91, Y + .045, .96), EG, ER, ('#5a2c04', '#ffa81e', '#ffefaa'), lid=('#0c1c48', '#1c3c80', '#3466ac'), hi=26, lo=34, tilt=9, sink=.86, pupil=.50, look=(.45, .08, .90), iris_=.95, glow=.45)
 # ---- iron sand: long soft blades that lie back along him like a mane, black at the root, violet at the point
-F.fn('sand', lambda p, t, x, P, N: (lambda c: (c, .0008 * np.cos(x * 9), 0 * t + .55, hexc('#8f7bff')[None] * (smooth(.55, 1., t) * .55)[:, None]))(ramp(['#0e0c26', '#1c1848', '#35297e', '#6a54c8', '#c4b8ff'], np.clip(t * 1.05 + .08 * (1 - np.abs(x)), 0, 1))))
+F.fn('sand', lambda p, t, x, P, N: (lambda c: (c, .0008 * np.cos(x * 9), 0 * t + .55, hexc('#8f7bff')[None] * (smooth(.55, 1., t) * .55)[:, None]))(ramp(['#08071a', '#0f0d2c', '#1d174c', '#463590', '#b9a8ff'], np.clip(t * 1.05 + .08 * (1 - np.abs(x)), 0, 1))))
 def card(p, d, n, L, w, bone, bend=0.):
-    d = unit(d); n = unit(n - d * (n @ d)); q = np.cross(d, n); t = np.array([0, .38, .72]); sh = np.array([.60, 1., .62]); C = p + d * (t * L)[:, None] + n * (bend * L * t ** 2)[:, None]; x = np.array([-1., 0, 1]); v = (C[:, None] + q[None, None] * (sh[:, None] * x[None] * w)[..., None] - n[None, None] * (.3 * w * np.abs(x)[None] * sh[:, None])[..., None]).reshape(-1, 3); v = np.vstack([v, p + d * L + n * bend * L])
+    d = unit(d); n = unit(n - d * (n @ d)); q = np.cross(d, n); t = np.array([0, .34, .68]); sh = np.array([.80, 1., .55]); C = p + d * (t * L)[:, None] + n * (bend * L * t ** 2)[:, None] - V(0, .16, 0) * (L * t ** 2)[:, None]; x = np.array([-1., 0, 1]); v = (C[:, None] + q[None, None] * (sh[:, None] * x[None] * w)[..., None] - n[None, None] * (.3 * w * np.abs(x)[None] * sh[:, None])[..., None]).reshape(-1, 3); v = np.vstack([v, p + d * L + n * bend * L - V(0, .16, 0) * L])
     f = np.vstack([gridf(3, 3), [[6, 7, 9], [7, 8, 9]]]); m = f[0]
     if np.cross(v[m[1]] - v[m[0]], v[m[2]] - v[m[0]]) @ n < 0: f = f[:, ::-1]
     for k_, f_ in enumerate((f, f[:, ::-1])): F.mesh(v + n * (.0015 if k_ == 0 else 0), f_, 'sand', np.r_[np.repeat(t, 3), 1.], np.r_[x, x, x, 0.], bone, False)
@@ -36,30 +38,33 @@ bz = lambda z: 'body0' if z > .62 else 'body1' if z > .18 else 'body2' if z > -.
 for k, off in enumerate((0., -1., 1.)):      # the mane along the ridge
     zs = np.linspace(.86 - .08 * abs(off), -1.45 + .3 * abs(off), 46 if k == 0 else 34)
     for i, z in enumerate(zs):
-        t = i / (len(zs) - 1); p, n = K.hit(V(0, Y + .05, z), unit(V(off * .30, 1, 0)), 1.2); L = np.interp(t, [0, .12, .32, .62, 1], [.16, .34, .46, .34, .20]) * (1 - .30 * abs(off)) * g.uniform(.82, 1.15)
-        card(p - n * .012, V(off * .22, .55 - .25 * abs(off) + g.normal(0, .06) + .12 * np.sin(i * .7), -1), V(1, off * -.3, 0), L, .030 * (1 - .2 * abs(off)), bz(z), .06 * np.sin(i * .55))
+        t = i / (len(zs) - 1); p, n = K.hit(V(0, Y + .05, z), unit(V(off * .30, 1, 0)), 1.2); L = np.interp(t, [0, .12, .32, .62, 1], [.26, .56, .74, .56, .34]) * (1 - .30 * abs(off)) * g.uniform(.82, 1.15)
+        card(p - n * .012, V(off * .16 + g.normal(0, .03), .50 - .20 * abs(off) + g.normal(0, .04) + .14 * np.sin(i * .45), -1), V(1, off * -.3, 0), L, .034 * (1 - .2 * abs(off)), bz(z), .08 * np.sin(i * .45))
 for sg in (1, -1):      # field lines of filings standing along the back, bowing down and in again
     for a0, a1, z0, z1 in ((24, 58, .84, -.95), (20, 88, .90, -.70)):
         n_ = 36
         for i in range(n_):
             t = i / (n_ - 1); z = lerp(z0, z1, t); a = np.radians(lerp(a0, a1, np.sin(np.pi * t) ** .8)); p, n = K.hit(V(0, Y + .05, z), V(sg * np.sin(a), np.cos(a), 0), 1.2)
-            card(p - n * .008, unit(n * .55 + V(0, .1, -1)), unit(np.cross(n, V(0, 0, 1))), .055 + .060 * np.sin(np.pi * t), .013, bz(z), .05)
+            card(p - n * .008, unit(n * .55 + V(0, .1, -1)), unit(np.cross(n, V(0, 0, 1))), .070 + .085 * np.sin(np.pi * t), .011, bz(z), .05)
 def fringe(C, R, back, n_, L0, bone, up, mirror=False):      # the trailing edge of a fin dissolves into blades of sand
     at = lambda Q, u: np.array([np.interp(u, np.arange(12), Q[:, q]) for q in range(3)])
     for i in range(n_):
         t = .12 + .86 * i / (n_ - 1); p = at(C, t * 11); r = np.interp(t * 11, np.arange(12), R); T = unit(at(C, min(11, t * 11 + 1)) - at(C, max(0, t * 11 - 1))); bk = unit(V(*back) - T * (V(*back) @ T))
-        for sg in (1, -1)[:2 if mirror else 1]: card((p + bk * r * .55) * V(sg, 1, 1), unit(bk * .7 + T * .75) * V(sg, 1, 1), V(*up) * V(sg, 1, 1), L0 * (.55 + .6 * np.sin(np.pi * t)) * g.uniform(.8, 1.2), .026, (bone[:-1] + ('R' if sg > 0 else 'L')) if mirror else bone, .04)
-fringe(d_, dr_, (0, -.2, -1), 17, .24, 'body2', (1, 0, 0)); fringe(tu_, tur_, (0, -.35, -1), 15, .24, 'body5', (1, 0, 0)); fringe(pc_, pr_, (0, 0, -1), 15, .20, 'pfR', (0, 1, 0), True)
+        for sg in (1, -1)[:2 if mirror else 1]: card((p + bk * r * .55) * V(sg, 1, 1), unit(bk * 1. + T * .35) * V(sg, 1, 1), V(*up) * V(sg, 1, 1), L0 * (.55 + .6 * np.sin(np.pi * t)) * g.uniform(.8, 1.2), .026, (bone[:-1] + ('R' if sg > 0 else 'L')) if mirror else bone, .04)
+fringe(d_, dr_, (0, -.15, -1), 16, .36, 'body2', (1, 0, 0)); fringe(tu_, tur_, (0, -.25, -1), 14, .34, 'body5', (1, 0, 0)); fringe(pc_, pr_, (0, 0, -1), 12, .24, 'pfR', (0, 1, 0), True)
 # ---- the field between the two ends: a few thin arcs of light, nothing more
-F.fn('arc', lambda p, t, x, P, N: (lambda c: (c, 0 * t, 0 * t + .4, c * .9))(ramp(['#ff6a5a', '#c78cff', '#e8e4ff', '#a8c8ff', '#f4fbff'], np.clip(P[:, 0] / 2.0 + .5, 0, 1))))
-for rise, fwd, r in ((.02, .34, .0085), (.22, .50, .0070), (-.14, .46, .0060)):
-    a, c = ARC[-1] + V(.02, 0, .08), ARC[-1] * V(-1, 1, 1) + V(-.02, 0, .08)
-    F.tube([a, V(.86, Y + .05 + rise * .65, 1.05 + fwd * .65), V(.45, Y + .04 + rise, 1.10 + fwd), V(0, Y + .03 + rise * 1.05, 1.14 + fwd * 1.05), V(-.45, Y + .04 + rise, 1.10 + fwd), V(-.86, Y + .05 + rise * .65, 1.05 + fwd * .65), c], [r * .3, r, r, r, r, r, r * .3], 'arc', 'head', seg=4, m=36, cap=False)
+def arcp(u, v):
+    x = np.abs(u * 2 - 1); c = ramp(['#ff6a5a', '#c78cff', '#e8e4ff', '#a8c8ff', '#f4fbff'], v); a = (np.exp(-(x / .16) ** 2) + .30 * np.exp(-(x / .6) ** 2)) * smooth(0, .10, v) * smooth(1, .90, v) * (.75 + .25 * np.sin(v * 37) ** 2); return c, c * .9, np.clip(a, 0, 1)
+F.glass('arcs', arcp, 512)
+for rise, fwd, w_ in ((.20, .34, .022), (.40, .24, .016)):
+    a, c = ARC[-1] + V(0, .06, 0), ARC[-1] * V(-1, 1, 1) + V(0, .06, 0)
+    C = even(catmull([c, V(-.80, Y + rise * .80, 1.05 + fwd * .65), V(-.40, Y + rise, 1.10 + fwd), V(0, Y + rise * 1.08, 1.14 + fwd), V(.40, Y + rise, 1.10 + fwd), V(.80, Y + rise * .80, 1.05 + fwd * .65), a], 90), 40)
+    F.ribbon('arcs', C, w_, 'head', cross=2)
 # ---- skin: deep blue back, pale belly with a clean border, gills, the two ends of the compass, the field as lines of light
 yb = lambda P: (P[:, 1] - Y - .05) / np.interp(P[:, 2], [-1.7, -1.4, -.95, -.45, .02, .42, .78, 1.0], [.06, .085, .16, .29, .39, .36, .22, .11])
 def belly(A, N, q, P): v = yb(P) + .08 * np.sin(P[:, 2] * 4.2) + .07 * (noise3(P, 6., 3) - .5); on = smooth(-.14, -.34, v); head = P[:, 2] > .88; on = np.where(head, smooth(.0, -.45, N[:, 1]), on) * smooth(.62, .45, A[:, 0]); return on, ramp(['#c6d8ee', '#f4f8ff'], np.clip(.5 - v, 0, 1)), 0.
 def deep(A, N, q, P): return smooth(.25, .85, yb(P) + .25 * (noise3(P, 5., 3) - .5)) * smooth(.55, .40, A[:, 0]), hexc('#112a63'), 0.
-def spots(A, N, q, P): return smooth(.68, .76, noise3(P, 30., 2)) * smooth(-.1, .3, yb(P)) * .55 * (P[:, 2] < .8), hexc('#7fc0e8'), .15
+def spots(A, N, q, P): return smooth(.68, .76, noise3(P, 30., 2)) * smooth(-.1, .3, yb(P)) * .30 * (P[:, 2] < .8), hexc('#5f9cd8'), .08
 def gills(A, N, q, P):
     z = P[:, 2] + .12 * ((P[:, 1] - Y) / .25) ** 2; y = P[:, 1] - Y; d = np.min([np.abs(z - z0) for z0 in (.80, .73, .66, .59, .52)], 0); return smooth(.016, .005, d) * smooth(.19, .09, np.abs(y + .03)) * (A[:, 0] > .12) * (A[:, 0] < .36), hexc('#0a1636'), 0.
 def field(A, N, q, P):
@@ -70,7 +75,7 @@ def ends(A, N, q, P):      # the two poles: colour that fades softly into the bl
 def line(A, N, q, P):      # the closed mouth under the bow
     y = P[:, 1] - Y; return smooth(.014, .005, np.abs(y - (-.105 + .04 * (A[:, 0] / .17) ** 2))) * (A[:, 0] < .17) * (P[:, 2] > .86), hexc('#2a1430'), 0.
 K.coat('#1d4488', '#2b68ac', '#dce8f8', 'hide', .028, .7, marks=[deep, spots, belly, gills, field, line, ends], tone=.14, gap=.25, mouthc='#2a1424')
-K.pose = {'body1': [.02, .10, -.10], 'head': [.06, .05, -.04], 'jaw': [.03, 0, 0], 'body2': [0, -.08, 0], 'body3': [.0, -.16, 0], 'body4': [.02, -.20, 0], 'body5': [.02, -.18, 0], 'pfR': [0, 0, .10], 'pfL': [0, 0, -.04]}
+K.pose = {'body1': [.22, .06, -.12], 'head': [.14, .03, -.06], 'jaw': [.03, 0, 0], 'body2': [0, -.08, 0], 'body3': [.0, -.16, 0], 'body4': [.02, -.20, 0], 'body5': [.02, -.18, 0], 'pfR': [0, 0, .10], 'pfL': [0, 0, -.04]}
 wonder(K, trace='sparks', power=(0, Y + .1, 1.25), reach=.6)
 from solid import solid; solid(K)
 print('tris parts', sum(len(q_[0][1]) * (2 if q_[3] else 1) for q_ in K.parts))

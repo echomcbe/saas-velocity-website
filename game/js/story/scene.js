@@ -17,7 +17,7 @@ export class Scenes {
   /** Plays a list of scene lines. o.who = person you are talking to, for the picture. */
   async run(list, o = {}) {
     if (!list?.length) return; const g = this.g, p = g.player, S = this.S; this.on++; const first = this.on === 1;
-    if (first) { this.had = p.controlled; p.controlled = false; p.vel?.set?.(0, 0, 0); S.unfocus(); this.manual = JSON.stringify(list).includes('"> cam'); this.auto = !!o.who; this.partner = o.who || null; this.lastWho = null; this.lines = 0; if (o.who) this.greet(o.who); }
+    if (first) { this.had = p.controlled; p.controlled = false; p.vel?.set?.(0, 0, 0); S.unfocus(); this.manual = JSON.stringify(list).includes('"> cam'); this.auto = !!o.who; this.partner = o.who || null; this.lastWho = null; this.lines = 0; this.staged = new Set(); if (o.who) this.greet(o.who); }
     try { await this.list(list); } catch (e) { console.error('scene: ' + (e?.stack || e)); }
     this.on--; if (first) this.end();
   }
@@ -90,14 +90,25 @@ export class Scenes {
   /** Somebody speaks: they move their hands, and in a talk without camera orders the picture follows the speaker. */
   line(e) {
     if (!this.busy) return; const n = this.S.cast.get(e.who), who = n ? e.who : null; this.lines++; if (n) { this.S.cast.speak(n, e.text, this.partner === e.who || this.near(n)); }
-    if (!this.auto || this.manual && this.shot) return; if (!n) return; if (this.lastWho === who) { if (e.text.length > 84 && this.kind !== 'close') this.cam('close', who); return; } this.cam(this.lastWho ? 'close' : 'over', who); this.lastWho = who;
+    if (!n || this.cine) return; const s = this.shot; if (s && this.manual) { if (!s.near || s.still || this.near(n) && this.inFrame(n)) return; } else if (!this.auto && !this.near(n)) return; // orders of the writer come first, but nobody speaks from outside the picture
+    if (this.lastWho === who && s) { if (e.text.length > 84 && this.kind !== 'close') this.cam('close', who); return; } this.cam(this.lastWho ? 'close' : 'over', who); this.lastWho = who;
   }
   near(n) { return n.pos.distanceTo(this.g.player.pos) < 14; }
+  /** Is this person inside the picture that is running, and near enough to be the one who speaks? */
+  inFrame(n) { const s = this.shot, f = s.fov * Math.PI / 360 * 1.25, a = Math.atan2(s.look.x - s.from.x, s.look.z - s.from.z), dx = n.pos.x - s.from.x, dz = n.pos.z - s.from.z, d = Math.hypot(dx, dz); let b = Math.atan2(dx, dz) - a; b = Math.atan2(Math.sin(b), Math.cos(b)); return d < 7.5 && Math.abs(b) < f; }
+  /** Somebody who speaks from far away or from behind a wall comes up to you. It happens in the moment of a cut, afterwards they walk home by themselves. */
+  stage(n) {
+    const S = this.S, W = this.g.world, me = this.g.player.pos; if (!n?.pos || !n.id || !S.cast.get(n.id) || (this.staged ||= new Set()).has(n.id) || this.cine || /sit|sleep|lie|bed/.test(n.doing || '')) return; this.staged.add(n.id); const dx = n.pos.x - me.x, dz = n.pos.z - me.z, d = Math.hypot(dx, dz); if (d > 14 || d < 0.3) return;
+    const open = (x, z) => { if (!W.collide) return true; const L = Math.hypot(x - me.x, z - me.z), k = Math.ceil(L / 0.3); for (let i = 2; i <= k; i++) { A.set(me.x + (x - me.x) * i / k, me.y + 0.3, me.z + (z - me.z) * i / k); B.copy(A); W.collide(B, 0.2, 1.1); if (Math.hypot(A.x - B.x, A.z - B.z) > 0.02) return false; } return true; };
+    if (d < 3.6 && open(n.pos.x, n.pos.z) || d < 2.4) return; const y0 = Math.atan2(dx, dz), others = [...S.cast.live.values()].filter((q) => q !== n && q.pos.distanceTo(me) < 5);
+    for (const a of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, 3.1]) { const x = me.x + Math.sin(y0 + a) * 2.1, z = me.z + Math.cos(y0 + a) * 2.1; if (others.some((q) => Math.hypot(q.pos.x - x, q.pos.z - z) < 1)) continue; const y = W.groundAt(x, me.y + 0.8, z); if (Math.abs(y - me.y) > 0.45 || !open(x, z)) continue; S.cast.put(n, V().set(x, y, z)); S.cast.busy(n.id, true); S.cast.turn(n, me); if (typeof n.yaw === 'number') n.yaw = Math.atan2(me.x - x, me.z - z); return; }
+  }
 
   // ---------- camera ----------
   cam(kind, a, b, c) {
     if (kind === 'hold') { if (this.shot) this.shot.still = true; return; } const S = this.S, g = this.g, W = g.world; let secs = 0, p2 = null; for (const x of [b, c]) if (x !== undefined) { if (Number.isFinite(+x)) secs = +x; else p2 = x; } if (Number.isFinite(+a) && a !== undefined) { secs = +a; a = null; }
-    const act = this.actor(a), look = V(), from = V(), look2 = V(), from2 = V(), P = g.player.pos; let fov = 42; const dir = (yaw, side) => A.set(Math.sin(yaw + side), 0, Math.cos(yaw + side)); this.kind = kind; let axis = null;
+    const act = this.actor(a); if (['two', 'over', 'close', 'low'].includes(kind) && act && act !== g.player) { this.stage(act); if (kind !== 'close' && kind !== 'low') { const y = Math.atan2(act.pos.x - g.player.pos.x, act.pos.z - g.player.pos.z); if (act.pos.distanceTo(g.player.pos) < 9) { g.player.yaw = y; if (g.player.walker) g.player.walker.yaw = y; } } }
+    const look = V(), from = V(), look2 = V(), from2 = V(), P = g.player.pos; let fov = 42; const dir = (yaw, side) => A.set(Math.sin(yaw + side), 0, Math.cos(yaw + side)); this.kind = kind; let axis = null;
     if (kind === 'boss') { const t = this.actor('boss') || act; if (!t) return; const h = t.height || 4, r = (t.radius || 1.5) + h * 1.1 + 3, y = Math.atan2(P.x - t.pos.x, P.z - t.pos.z); look.set(t.pos.x, t.pos.y + h * 0.25, t.pos.z); look2.set(t.pos.x, t.pos.y + h * 0.72, t.pos.z); from.set(t.pos.x + Math.sin(y - 0.7) * r * 0.8, t.pos.y + 0.9, t.pos.z + Math.cos(y - 0.7) * r * 0.8); from2.set(t.pos.x + Math.sin(y + 0.35) * r, t.pos.y + h * 0.55, t.pos.z + Math.cos(y + 0.35) * r); fov = 50; secs = secs || 4; }
     else if (kind === 'pan') { const s = S.places.at(a) || P; from.set(P.distanceTo(s) < 30 ? P.x : s.x, 0, P.distanceTo(s) < 30 ? P.z : s.z); from.y = (W.groundAt?.(from.x, (s.y ?? 0) + 3, from.z) ?? s.y) + 3.4; this.spot(p2 || 'halo', look2); const y = Math.atan2(look2.x - from.x, look2.z - from.z), d = Math.max(60, Math.hypot(look2.x - from.x, look2.z - from.z)); look.set(from.x + Math.sin(y + 1.35) * d, look2.y * 0.6 + from.y * 0.4, from.z + Math.cos(y + 1.35) * d); from2.copy(from).add(A.set(Math.sin(y), 0.22, Math.cos(y)).multiplyScalar(4)); fov = 54; secs = secs || 7; }
     else if (kind === 'wide') { if (!this.spot(a, look)) return; const s = S.places.at(a), r = a === 'halo' ? 0 : Math.min(26, (s?.r || 8) * 0.8 + 9); if (a === 'halo') { const y = Math.atan2(look.x - P.x, look.z - P.z); from.set(P.x - Math.sin(y + 0.5) * 6, P.y + 4.5, P.z - Math.cos(y + 0.5) * 6); from2.set(P.x - Math.sin(y + 0.2) * 2, P.y + 9, P.z - Math.cos(y + 0.2) * 2); fov = 40; } else { const y = Math.atan2(P.x - look.x, P.z - look.z) + 0.6; from.set(look.x + Math.sin(y) * r, look.y + r * 0.34, look.z + Math.cos(y) * r); from2.set(look.x + Math.sin(y - 0.25) * r * 0.86, look.y + r * 0.28, look.z + Math.cos(y - 0.25) * r * 0.86); fov = 48; } look2.copy(look); secs = secs || 4; }
@@ -112,7 +123,7 @@ export class Scenes {
     if (axis && axis.lengthSq() > 0.5) this.side2(axis, look, from, look2, from2, fov);
     for (const [f, l] of [[from, look], [from2, look2]]) { if (kind !== 'wide' && kind !== 'pan') this.clear(l, f); const y = W.heightAt?.(f.x, f.z) ?? -1e9, fl = y + 0.35; if (f.y < fl && fl - f.y < 12) f.y = fl; }
     if (g.settings.v.reducedMotion) { from.lerp(from2, 0.6); look.lerp(look2, 0.6); from2.copy(from); look2.copy(look); }
-    const glide = this.shot && (kind === 'close' || kind === 'over') ? 0 : 0; this.out = 0; this.shot = { from, look, from2, look2, fov, secs, t: 0, glide }; void smooth;
+    const glide = this.shot && (kind === 'close' || kind === 'over') ? 0 : 0; this.out = 0; this.shot = { from, look, from2, look2, fov, secs, t: 0, glide, near: !['wide', 'pan', 'boss'].includes(kind) }; void smooth;
   }
   /** A wall or a shelf that fills a part of the picture: the camera goes to the other side of the two if there is more room. */
   side2(u, look, from, look2, from2, fov) {

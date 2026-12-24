@@ -100,22 +100,22 @@ def('sun_shade', { h: 4.6, size: [0.8, 1.25], yaw: 2.2, seed: 9035, sway: 0.25, 
 const LMAP = { a: '#1e1618', a1: '#4a3436', b: '#6c8a40', cover: 0.2, uv: 1.1 };
 /** One round leaf of thin paper with a wavy edge: gold at the stalk, red at the rim, three fine veins. s = stalk end, d = which way it looks, R = radius. */
 function paper(b, s, d, R, roll, hot, sway, ph) {
-  const n = norm([d[0], 0.35, d[2]]), u0 = norm([d[2], 0, -d[0]]), v0 = [-d[0] * 0.3, 0.95, -d[2] * 0.3], u = norm(add(u0, v0, roll)), v = norm(add(v0, u0, -roll)), K = b.lod ? 6 : 9, base = b.n, em = 0.16 + 0.22 * hot;
-  const vert = (p, c, q, e = em) => b.vert(p, n, 0.5, q, c, 1, c, e, SURF.skin, { flut: 0.75 * q, ph, sway, x: 0, y: 0 }), gold = mixC('#ffb428', '#ffd450', hot), red = mixC('#a40c22', '#e8301c', hot);
+  const n = norm([d[0], 0.35, d[2]]), u0 = norm([d[2], 0, -d[0]]), v0 = [-d[0] * 0.3, 0.95, -d[2] * 0.3], u = norm(add(u0, v0, roll)), v = norm(add(v0, u0, -roll)), K = b.lod ? 6 : 10, base = b.n, em = 0.16 + 0.22 * hot;
+  const vert = (p, c, q, e = em) => b.vert(p, n, 0.5, 0.5, c, 1, c, e, SURF.skin, { flut: 0.75 * q, ph, sway, x: 0, y: 0 }), gold = mixC('#ffb428', '#ffd450', hot), red = mixC('#a40c22', '#e8301c', hot);
   const at2 = (x, y, lift = 0) => add(add(add(s, u, x * R), v, y * R), n, lift);
   vert(at2(0, -0.45), mixC(gold, '#ff7a1c', 0.3), 0.35); vert(s, gold, 0, em + 0.08);
-  for (let i = 0; i < K; i++) { const t = (i + 0.5) / K * TAU, w = 1 + (i % 2 ? 0.09 : -0.05); vert(at2(Math.sin(t) * w, -1 + Math.cos(t) * w, (i % 2 ? 0.08 : -0.03) * R), red, 1); }
+  for (let i = 0; i < K; i++) { const t = (i + 0.5) / K * TAU, w = 1 + 0.07 * Math.sin(t * 3 + ph * 6); vert(at2(Math.sin(t) * w, -1 + Math.cos(t) * w, 0.07 * Math.sin(t * 2 + ph * 9) * R), red, 1); }
   for (let i = 0; i < K - 1; i++) b.tri(base, base + 2 + i, base + 3 + i); b.tri(base, base + 1, base + 2); b.tri(base, base + 1 + K, base + 1);
-  if (!b.lod) for (const [x, y] of [[0, -1.75], [-0.68, -1.25], [0.68, -1.25]]) { const k = b.n, c = '#c8400c'; vert(at2(-0.05, -0.05, 0.012), c, 0); vert(at2(0.05, -0.05, 0.012), c, 0); vert(at2(x, y, 0.012), c, 0.9); b.tri(k, k + 1, k + 2); }
+  if (!b.lod) for (const [x, y] of [[0, -1.75], [-0.68, -1.25], [0.68, -1.25]]) { const k = b.n, c = mixC('#d85014', '#d85014', 0); vert(at2(-0.05, -0.05, 0.012), c, 0); vert(at2(0.05, -0.05, 0.012), c, 0); vert(at2(x, y, 0.012), c, 0.9); b.tri(k, k + 1, k + 2); }
 }
 /** Round paper leaves hung under and along a twig, small ones between large ones. */
 function discs(b, p, rad, n, w) { const r = b.R(), N = b.lod ? Math.ceil(n * 0.45) : n; for (let i = 0; i < N; i++) { const a = i * 2.39996 + r() * 0.5, q = Math.sqrt((i + 0.5) / N) * rad, high = 1 - q / rad, c = [p[0] + Math.sin(a) * q, p[1] + rad * 0.55 * (high - 0.35) - r() * r() * rad * 0.9, p[2] + Math.cos(a) * q], k = r(), R = w * (0.22 + 0.62 * k * k + 0.12 * r()) * (b.lod ? 1.45 : 1); paper(b, c, norm([Math.sin(a + (r() - 0.5)), 0, Math.cos(a + (r() - 0.5))]), R, (r() - 0.5) * 0.9, r(), b.sway(c[1]) + 0.06, r()); } }
 def('lan_maple', { h: 6, size: [0.8, 1.25], seed: 9041, sway: 0.3, glow: true, build(b) { // paper maple: black bowing stems, open twigs, round scarlet leaves like a street of little lamps
   const A = spline([[0, -0.3, 0], [0.45, 1.2, 0.1], [0.3, 2.6, 0.3], [-0.5, 3.7, 0.2], [-0.8, 4.9, 0]], 12), B = spline([[0.1, -0.3, -0.1], [-0.55, 0.9, -0.3], [-1.4, 1.8, -0.4], [-2.4, 2.4, -0.2]], 8);
   b.tube(A, taper(0.36, 0.05), { ...LMAP, sides: 11, lobe: (a, t) => foot(5, 0.9, 9)(a, t) + 0.1 * Math.sin(a * 3 + t * 10), ground: 0.8 }); b.tube(B, taper(0.24, 0.04), { ...LMAP, sides: 8 }); roots(b, 6, 0.32, 1.3, { ...LMAP, up: 0.7 }); b.col(0.1, 0, 0.45, 3);
-  for (const [T, t, a, len, s] of [[A, 0.42, 1.3, 2.8, 1.25], [A, 0.55, 3.6, 2.2, 1.15], [A, 0.68, 0.4, 2.5, 1.2], [A, 0.82, 4.7, 1.9, 1.05], [A, 0.92, 2.2, 1.6, 1.0]]) { const L = limb(b, at(T, t), a, 0.35, len, 0.08, 0.012, { ...LMAP, sides: 6, up: 0.0, sag: 0.3 }); discs(b, L[6], s, 34, 0.34); const M = limb(b, at(L, 0.5), a + 1.1, 0.45, len * 0.45, 0.035, 0.008, { ...LMAP, sides: 4, n: 3 }); discs(b, M[3], s * 0.6, 12, 0.3); }
-  discs(b, add(A[12], [0, 0.2, 0]), 1.3, 42, 0.34); discs(b, add(B[8], [-0.2, 0.1, 0]), 1.15, 32, 0.34);
-  if (!b.lod) for (let i = 0; i < 14; i++) { const a = i * 2.4, q = 0.6 + 2.2 * b.r(); b.flat([Math.sin(a) * q, 0.03 + 0.002 * i, Math.cos(a) * q], [0, 1, 0], polar(i), 0.3, 0.3, 'dot', '#b81824', '#ff8040', {}); }
+  for (const [T, t, a, len, s] of [[A, 0.42, 1.3, 2.8, 1.25], [A, 0.55, 3.6, 2.2, 1.15], [A, 0.68, 0.4, 2.5, 1.2], [A, 0.82, 4.7, 1.9, 1.05], [A, 0.92, 2.2, 1.6, 1.0]]) { const L = limb(b, at(T, t), a, 0.35, len, 0.08, 0.012, { ...LMAP, sides: 6, up: 0.0, sag: 0.3 }); discs(b, L[6], s, 25, 0.39); const M = limb(b, at(L, 0.5), a + 1.1, 0.45, len * 0.45, 0.035, 0.008, { ...LMAP, sides: 4, n: 3 }); discs(b, M[3], s * 0.6, 9, 0.34); }
+  discs(b, add(A[12], [0, 0.2, 0]), 1.3, 32, 0.39); discs(b, add(B[8], [-0.2, 0.1, 0]), 1.15, 24, 0.39);
+  if (!b.lod) for (let i = 0; i < 14; i++) { const a = i * 2.4, q = 0.6 + 2.2 * b.r(); b.flat([Math.sin(a) * q, 0.03 + 0.002 * i, Math.cos(a) * q], [0, 1, 0], polar(i), 0.3, 0.3, 'dot', '#b81824', '#c82818', {}); }
 } });
 def('lan_maple_y', { h: 1.9, size: [0.7, 1.35], seed: 9042, sway: 0.25, glow: true, build(b) { // young paper maple: a small bowed stem with a few lamps
   const T = spline([[0, -0.2, 0], [0.12, 0.5, 0], [0.02, 1.1, 0.04], [0.2, 1.55, 0], [0.55, 1.75, 0]], 10); b.tube(T, taper(0.05, 0.01), { ...LMAP, sides: 6 }); b.col(0, 0, 0.1, 1.2);

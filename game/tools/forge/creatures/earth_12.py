@@ -47,8 +47,9 @@ def zone(P):
     body = ~head & (x + .05 * w < .075 + .045 * smooth(1.2, .9, y)) & (z > .10 + .25 * smooth(.95, .75, y) - .1) & (y > .66) & (y < 1.46)
     muz = head & (((q[:, 1] + .05 * w < -.060) & (q[:, 2] > -.02)) | ((q[:, 2] > .23 + .05 * w) & (q[:, 1] < -.040)))
     return np.clip(v, 0, 1), body | muz
+THIGH = lerp(L_[0], L_[1], .36)
 def deep(P, N):      # where the fur is dark: along the spine and over the thighs
-    sp = smooth(.25, .85, N[:, 1]) * smooth(.22, .08, np.abs(P[:, 0])) * smooth(.34, .10, P[:, 2]); th = smooth(.34, .20, np.linalg.norm((np.c_[np.abs(P[:, 0]), P[:, 1:]] - lerp(L_[0], L_[1], .36)) * V(1, .9, 1), axis=1)) * smooth(.0, .5, np.abs(N[:, 0]) + .5 * N[:, 1]); return np.maximum(sp, th * .85)
+    sp = smooth(.25, .85, N[:, 1]) * smooth(.22, .08, np.abs(P[:, 0])) * smooth(.34, .10, P[:, 2]); th = smooth(.34, .20, np.linalg.norm((np.c_[np.abs(P[:, 0]), P[:, 1:]] - THIGH) * V(1, .9, 1), axis=1)) * smooth(.0, .5, np.abs(N[:, 0]) + .5 * N[:, 1]); return np.maximum(sp, th * .85)
 def coatpal(P, N):
     v, cr = zone(P); r = (noise3(P * V(1, 3, 1), 6., 2) - .5) * .5
     dk = deep(P, N); fk = (dk > .35) & (noise3(P, 31., 2) > .66); return np.where(cr, 'cream', np.where(fk, 'freck', np.where(v + r > .66, 'viol', np.where(v + r > .26, 'rose', np.where(dk + r * .6 > .48, 'deep', 'terra')))))

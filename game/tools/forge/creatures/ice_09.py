@@ -16,7 +16,7 @@ B('root', None, [0, 0, 0]); B('hips', 'root', V(0, .50, -.75)); B('spine', 'hips
 # ---------------------------------------------------------------- one heavy smooth body
 b.ell('hips', V(0, .46, -.80), [.58, .46, .72], .22); b.ell('spine', V(0, .76, -.24), [.76, .70, .72], .24); b.ell('chest', V(0, 1.06, .24), [.76, .78, .60], .24); b.ell('neck', V(0, 1.30, .62), [.56, .55, .42], .22); b.cap('tail0', V(0, .36, -1.20), V(0, .17, -1.85), .34, .12, .16)
 # soft thick folds, only at the neck, each one a short uneven swelling
-for bn, c, r, R_ in (('neck', (.30, .93, .86), (.30, .085, .20), rot(8, 0, 22)), ('neck', (-.14, .76, .84), (.40, .085, .22), rot(12, 0, -7)), ('chest', (.56, 1.52, .42), (.12, .28, .16), rot(-18, 0, 24)), ('chest', (-.62, 1.20, .50), (.11, .26, .14), rot(-8, 0, -18))): b.ell(bn, V(*c), list(r), .045, R_)
+for bn, c, r, R_ in (('neck', (.30, .93, .86), (.30, .085, .20), rot(8, 0, 22)), ('neck', (-.14, .76, .84), (.40, .085, .22), rot(12, 0, -7))): b.ell(bn, V(*c), list(r), .045, R_)
 b.slab('tail0', V(.10, .12, -1.78), V(.36, .06, -2.14), .11, .19, V(0, 1, 0), .30, .05)
 K.limb('f', 'chest', [(.56, .86, .46), (.84, .40, .60), (.94, .13, .82)], [.27, .18, .125], None, bulge=(1.1, None), k=.10); b.slab('faR', V(.70, .50, .52), V(.96, .14, .82), .20, .19, V(-.5, 1, .2), .40, .08); b.slab('fbR', V(.93, .12, .80), V(1.20, .055, 1.16), .20, .27, V(-.10, 1, .08), .24, .08)
 for i in range(4):
@@ -28,10 +28,10 @@ cc('head', (0, .03, .10), (0, -.04, .26), .155, .115, .09)
 e('head', (.125, -.135, .245), (.158, .132, .135), .040); e('head', (0, -.050, .300), (.085, .070, .085), .05)
 e('head', (.190, .165, .150), (.135, .058, .125), .060, rot(0, 24, -14))      # the heavy soft fold that the eye lies under
 e('jaw', (0, -.270, .100), (.150, .085, .160), .07); cc('neck', (0, -.10, -.16), (0, -.26, -.30), .27, .24, .14)
-for g_ in (-1,): b.ell('head', h(.044, .000, .388), V(.020, .015, .030) * H, .008 * H, rot(-20, 26, 20), -1)
+b.ell('head', h(.042, .004, .385), V(.024, .016, .040) * H, .008 * H, rot(-25, 28, 25), -1)
 b.cut('jaw', h(0, -.248, .20), np.array([.12, .006, .09]) * H, .008, rot(6))
 EY = V(.212, .075, .212)
-orb(K, tuple(EY), (.64, .02, .74), .0560, ['#ffe2a8', '#c98a3a', '#4a3040', '#140e24'], pupil=.54, opn=.80, top=.56, tilt=-5, sink=-.006, hol=.40)
+orb(K, tuple(EY), (.64, .02, .74), .0680, ['#ffe2a8', '#c98a3a', '#4a3040', '#140e24'], pupil=.54, opn=.86, top=.50, tilt=-5, sink=-.006, hol=.40)
 hq = lambda P: (P - hc) / H
 # ---------------------------------------------------------------- tusks: two pillars of old clear ice, light standing at the root
 def old_ice(t, x):
@@ -43,17 +43,17 @@ S.tex('tusk', 768, 256, old_ice, blend=True, rough=.08)
 TU = [h(.108, -.175, .315), h(.122, -.36, .395), h(.145, -.60, .430), h(.168, -.86, .420), h(.170, -1.08, .360)]
 for sg in (1, -1): tube(K, 'tusk', line([p * V(sg, 1, 1) for p in TU], 26), [.092 * H, .085 * H, .068 * H, .044 * H, .003], ['head'], n=13)
 # ---------------------------------------------------------------- the moustache: a frozen waterfall of soft strands
-PM = roots(K, (0, hc[1] - .34, hc[2] + .18), (.42, hc[1] - .02, hc[2] + .60), lambda P, N: (hq(P)[:, 1] < -.075) & (hq(P)[:, 2] > .22) & (np.linalg.norm((hq(P) - V(.125, -.135, .25)) / V(.19, .17, .18), axis=1) < 1.05) & (N[:, 2] > -.1), .030, seed=21)
+PM = roots(K, (0, hc[1] - .34, hc[2] + .18), (.42, hc[1] - .02, hc[2] + .60), lambda P, N: (hq(P)[:, 1] < -.075) & (hq(P)[:, 2] > .22) & (np.linalg.norm((hq(P) - V(.125, -.135, .25)) / V(.19, .17, .18), axis=1) < 1.05) & (N[:, 2] > -.1), .0215, seed=21)
 q = hq(PM); n_ = len(PM); side = smooth(.11, .27, q[:, 0]); mid = smooth(.10, .02, q[:, 0])
-L = (lerp(.17, .56, side) + .10 * mid) * rg.uniform(.75, 1.25, n_) * np.where(q[:, 1] < -.19, 1.15, 1.)
+L = (lerp(.24, .80, side) + .10 * mid) * rg.uniform(.75, 1.25, n_) * np.where(q[:, 1] < -.19, 1.15, 1.)
 D = np.c_[lerp(.02, .85, side) + rg.normal(0, .05, n_), np.full(n_, -.55), lerp(.55, .12, side)]
 pal = np.array(['w0', 'w1', 'w2'])[rg.integers(0, 3, n_)]
-strands(K, PM, D, L, rg.uniform(.011, .019, n_), pal, 'head', m=7, lift=.14, grav=1.5, floor=.04, sway=.07, clear=.010, name='moustache')
+strands(K, PM, D, L, rg.uniform(.009, .017, n_), pal, 'head', m=6, lift=.13, grav=1.6, floor=.04, sway=.07, clear=.010, name='moustache')
 def veil(t, x):
     fi = nz(t, x, 1.5, 7., 4, 3) - .5; a = smooth(1., .15, np.abs(x)) * smooth(1., .35, t) * np.clip(.55 + 1.6 * fi, 0, 1); c = R3(['#cfe2fa', '#f4faff', '#ffffff'], t + fi); return c, a * .75, c * (.20 * a)[..., None]
 S.tex('soft', 512, 64, veil, blend=True, rough=.3)
-for i in np.argsort(rg.random(n_))[:34]:
-    d = unit(V(*D[i])); p = PM[i] + d * .03 + V(0, 0, .025); C = line([p, p + V(d[0] * L[i] * .35, -L[i] * .25, d[2] * L[i] * .25), p + V(d[0] * L[i] * .55, -L[i] * .85, d[2] * L[i] * .25), p + V(d[0] * L[i] * .62, -L[i] * 1.45, .05)], 8); C[:, 1] = np.maximum(C[:, 1], .04); S.ribbon('soft', C, V(1, 0, -.4 if d[0] > .4 else 0), [.018, .035, .026, .002], 'head', n=3, mirror=True)
+for i in np.argsort(rg.random(n_))[:44]:
+    d = unit(V(*D[i])); p = PM[i] + d * .03 + V(0, 0, .025); C = line([p, p + V(d[0] * L[i] * .35, -L[i] * .25, d[2] * L[i] * .25), p + V(d[0] * L[i] * .55, -L[i] * .85, d[2] * L[i] * .25), p + V(d[0] * L[i] * .62, -L[i] * 1.45, .05)], 8); C[:, 1] = np.maximum(C[:, 1], .04); S.ribbon('soft', C, V(1, 0, -.4 if d[0] > .4 else 0), [.022, .048, .040, .002], 'head', n=3, mirror=True)
 # ---------------------------------------------------------------- frost pictures: fine silver drawings laid on the hide
 def pen(lines, w=.012):
     """Painter: silver-white lines in the square -1..1 (x right, y up), each line a list of points, thinning at its ends."""
@@ -75,24 +75,24 @@ wave_lines = [([(-.95, -.25), (-.55, -.05), (-.20, .30), (.20, .42), (.45, .22),
 def walrus_lines(dx, dy, k):
     P_ = lambda pts: [(dx + x * k, dy + y * k) for x, y in pts]
     return [(P_([(-.90, -.30), (-.62, .05), (-.20, .22), (.14, .26), (.28, .52), (.52, .60), (.72, .46), (.80, .24), (.70, .12)]), 1.2), (P_([(-.90, -.30), (-1.0, -.45), (-.80, -.44), (-.45, -.38), (.05, -.36), (.30, -.22), (.46, .06), (.66, .10)]), 1.1), (P_([(.18, -.28), (.30, -.50), (.55, -.50)]), 1.0), (P_([(.68, .12), (.66, -.18), (.56, -.40)]), .9), (P_([(.79, .16), (.82, -.10), (.76, -.34)]), .9), (P_([(.55, .40), (.60, .42)]), 1.4)]
-S.tex('fern', 768, 768, pen(fern_lines(), .017), blend=True, rough=.3); S.tex('wave', 512, 768, pen(wave_lines, .022), blend=True, rough=.3); S.tex('pair', 768, 768, pen(walrus_lines(-.22, .30, .66) + walrus_lines(.30, -.40, .50), .015), blend=True, rough=.3)
+S.tex('fern', 768, 768, pen(fern_lines(), .022), blend=True, rough=.3); S.tex('wave', 512, 768, pen(wave_lines, .028), blend=True, rough=.3); S.tex('pair', 768, 768, pen(walrus_lines(-.22, .30, .66) + walrus_lines(.30, -.40, .50), .022), blend=True, rough=.3)
 def decal(name, o, out, hw, hh, bone, roll=0., n=22):
     """A picture laid on the skin: rays from o (inside the body) towards a flat frame that stands `out` from it."""
     d = unit(V(*out)); e1 = unit(np.cross(Y_, d)); e2 = np.cross(d, e1); c_, s_ = np.cos(rad(roll)), np.sin(rad(roll)); e1, e2 = e1 * c_ + e2 * s_, e2 * c_ - e1 * s_; t, x = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, n), indexing='ij')
     T_ = V(*o) + d * 1.0 + e1 * ((x * 2 - 1) * hw)[..., None] + e2 * ((1 - 2 * t) * hh)[..., None]; U = unit3((T_ - V(*o)).reshape(-1, 3)); P, N = K.rays(np.tile(V(*o), (len(U), 1)), U, 1.6, 240); S.grid(name, (P + N * .016).reshape(n, n, 3), N.reshape(n, n, 3), t, x, bone)
-decal('fern', (.05, 1.05, .00), (1., .55, -.05), .44, .42, 'chest', roll=-12)
-decal('wave', (.05, .80, -.25), (1., -.06, -.02), .50, .30, 'spine', roll=6)
-decal('pair', (.0, .60, -.80), (1., .50, -.20), .46, .44, 'hips', roll=4)
+decal('fern', (.05, 1.05, .05), (1., .60, .08), .56, .52, 'chest', roll=-8)
+decal('wave', (.05, .72, -.16), (1., -.02, .05), .62, .36, 'spine', roll=10)
+decal('pair', (.0, .62, -.72), (1., .55, -.05), .55, .52, 'hips', roll=12)
 decal('fern', (-.05, 1.05, -.10), (-1., .5, -.1), .40, .38, 'chest', roll=20)
 # ---------------------------------------------------------------- the hide
 def mottle(A, N, q, P): n_ = noise3(P, 2.2, 4); return smooth(.48, .72, n_) * .45, '#1a3158', 0.
 def rose(A, N, q, P): return smooth(.55, -.45, N[:, 1] + .5 * (noise3(P, 1.8, 3) - .5)) * smooth(1.35, .55, P[:, 1]) * .8, '#8f6c88', 0.
 def creases(A, N, q, P): n_ = np.abs(noise3(P * V(1.0, 2.6, 1.0), 2.4, 3) - .5) * 2; return smooth(.07, .0, n_) * .30 * smooth(.8, .4, np.linalg.norm(P - V(0, 1.1, .8), axis=1) - .2), '#141c36', 0.
 def pores(A, N, q, P): n_ = noise3(P, 24., 2); return smooth(.66, .80, n_) * .30 * (np.linalg.norm((q - V(.125, -.135, .25)) / V(.19, .17, .2), axis=1) < 1.2), '#2a1c30', 0.
-K.coat('#213e66', '#35587f', '#6c5c80', 'hide', .045, .75, tone=.12, gap=.18, rough=.50, nose='#2a2038', mouthc='#201428', marks=[mottle, rose, creases, K.m_head('#8b7390', (.11, -.12, .28), (.19, .16, .18), .6), pores, K.m_head('#9db4d8', (0, .24, .02), (.16, .08, .2), 1.), K.m_head('#1c1830', (.212, .082, .225), (.085, .058, .07), .8)])
-K.nz = .5; K.pose = dict(root=[0, -.20, 0], neck=[.04, .12, 0], head=[.05, .20, .04]); K.extra = dict(lid='#6a5a78')
+K.coat('#213e66', '#35587f', '#6c5c80', 'hide', .040, 1.25, tone=.20, gap=.28, rough=.60, nose='#2a2038', mouthc='#201428', marks=[mottle, rose, creases, K.m_head('#8b7390', (.11, -.12, .28), (.19, .16, .18), .6), pores, K.m_head('#9db4d8', (0, .24, .02), (.16, .08, .2), 1.), K.m_head('#1c1830', (.212, .082, .225), (.085, .058, .07), .8), K.m_head('#0c0818', (.042, .006, .392), (.022, .018, .03), .6), K.m_head('#8f88ac', (.205, .17, .17), (.14, .045, .11), .9)])
+K.nz = .5; K.pose = dict(root=[0, -.62, 0], neck=[.04, .24, 0], head=[.04, .42, .06]); K.extra = dict(lid='#6a5a78')
 from wonder import wonder
 wonder(K, trace='frost', power=tuple(h(.14, -.3, .4)), reach=.4)
 from solid import solid; solid(K)
 from fairykit import follow; follow(K)
-K.save(res=.0085, tris=14000)
+K.save(res=.0085, tris=12000)

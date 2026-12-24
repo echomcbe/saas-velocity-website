@@ -18,6 +18,13 @@ A picture reads as deep when all of these are true. Check every picture against 
 7. **Air.** Haze in the valleys, sun shafts through trees and gates, drifting motes, smoke from chimneys, distant weather.
 8. **Three sizes of detail**: a big silhouette, middle shapes that explain it, small things you discover at arm's length. Calm areas between them; detail everywhere is noise.
 
+## 1b. Woods and plants, placed with a purpose (24 December, 02:56)
+
+> "Make sure there's a lot of more trees and like forest and variety there, because there needs more trees and plants that are just scattered throughout the game, because it doesn't seem like there's a lot or like a bunch well placed. It needs to be purposeful, please."
+
+- WHERE and WHY woods stand: `js/world/flora/woods.js` (session map). Every wood has a name, a reason, an edge and a clearing with something to find. Avenues along roads, orchards at villages, river woods, lone trees that lead the eye to the next place.
+- The trees, bushes, flowers, rocks and the open land between: main machine (builder "variety"). At least 4 trees, 3 bushes, 3 grasses of its own per land, in three sizes, in groups with a sense.
+
 ## 2. Villages: each one could be nowhere else
 
 A village is made of what its land gives, lit by what its class can do, and lives by one idea. If the sign were removed, a player must know from one picture which village it is. **No two villages share a wall colour, a roof form, a street lamp, a paving or a night colour.** The colours below lead; a third of the area may be neutral, one strong accent per view.

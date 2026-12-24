@@ -9457,7 +9457,7 @@
  "electric_09_s2": {
   "file": "assets/creatures/electric_09_s2.glb",
   "far": "assets/creatures/electric_09_s2_far.glb",
-  "tris": 27994,
+  "tris": 27810,
   "head": [
    0,
    1.078,

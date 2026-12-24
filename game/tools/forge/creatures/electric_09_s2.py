@@ -35,14 +35,22 @@ def sickle(A, E, W, T, nrm, bk, ot):
         nn = unit(n - d * (n @ d)); s_ = np.linspace(.66, 1.68, 13); C = p + d * (s_ * L)[:, None] + nn * (.03 * L * s_ ** 2)[:, None] + q * (sd * L * s_ ** 2)[:, None] + n * .006; X = np.linspace(-1, 1, 5); F.pane(TP[i % 3], C[:, None] + q * (X[None] * w * 1.05)[..., None], None, {k_: np.full(65, q_) for k_, q_ in fan(p).items() if q_ > 0}, True)
     for i in range(15):      # secondaries, long at the body
         u = i / 15 * 1.03; p, bn = at(u); L = np.interp(u, [0, .12, .40, .75, 1], [.54, .62, .55, .44, .42]) * g.uniform(.97, 1.03)
-        for sg in (1, -1): card(p + bk * .035 + n * sg * (.008 - .0003 * i), back(u), n * sg, L, .044, 'sec', 'chest' if u < .15 else bn, .02 * sg, .22, (.66, 1., .84), (0, .36, .76))
+        for sg in (1, -1):
+            if u < .20: ROOTS.append(len(K.parts))
+            card(p + bk * .035 + n * sg * (.008 - .0003 * i), back(u), n * sg, L * (.45 if sg < 0 and u < .30 else 1.), .044, 'sec', bn, .02 * sg, .22, (.66, 1., .84), (0, .36, .76))
     for r, (s0, ln, wd, hi_, num, pal) in enumerate(((-.022, .105, .029, .033, 30, 'cv0'), (.038, .140, .032, .026, 25, 'cv1'), (.105, .215, .037, .018, 20, 'cv2'))):      # three rows of coverts, staggered
         for sg in (1, -1):
             for i in range(num if sg > 0 else int(num * .6)):
                 m_ = num if sg > 0 else int(num * .6); u = (i + .5 * (r % 2) + .25) / m_ * 1.36; p, bn = at(u); d = unit(back(u) + V(*g.normal(0, .045, 3))); deep = np.interp(u, [0, .15, .45, 1, 1.36], [1.25, 1.45, 1.10, .85, .42]); p = p + bk * s0 * min(deep, 1.25) * (1 if u < 1 else .5) + n * sg * hi_ * np.interp(u, [0, 1, 1.36], [1., .80, .35]); d = unit(d + n * sg * (.22 if r == 0 else .0))
                 if r == 0: p = p - n * sg * (hi_ - .010) * np.interp(u, [0, 1, 1.36], [1., .80, .35]); d = unit(d + n * sg * .16)      # top and underside meet in a round front edge
                 card(p, d, n * sg, ln * deep * g.uniform(.9, 1.1), wd * np.interp(u, [0, 1, 1.36], [1.1, 1., .6]) * (1.25 if sg < 0 else 1), pal, bn, -.30 if r == 0 else -.03, .40 if sg > 0 else .06)
+ROOTS = []
 sickle(*ARM, (-.38, .92, 0), (.05, 0, -1), (.80, .24, -.52))
+RV = np.vstack([np.asarray(K.parts[i][0][0]) for i in ROOTS if i < len(K.parts)])
+def half_wing(v, w, bi):      # the innermost long feathers go half with the arm, half with the breast: they swing softly and the root of the wing stays in the body
+    for sg, sd in ((1, 'R'), (-1, 'L')):
+        m = cKDTree(RV * V(sg, 1, 1)).query(v, workers=2)[0] < 2e-5; w[m] = 0; w[m, bi['wa' + sd]] = .56; w[m, bi['chest']] = .44
+HOOKS.append(half_wing)
 # the tail: a short fan of feathers, and the fork as two soft ribbons of light
 for x, l, w in ((.05, .24, .040), (.16, .30, .040), (.30, .38, .036)): K.leaf(V(.012 + x * .06, Y + .030, -.41), unit(V(x, .03, -1)), (0, 1, 0), l, w * 1.25, 'prim', 'tail0', 'feather', .02, 0, .08, thick=.004, m=5, grow=False)
 RL = light_of(storm_tree(3, (0, 0), (.062, 2.50), .0095, 9, .018, .11, 1) + storm_tree(9, (.012, .80), (-.070, 2.10), .0068, 6, .024, .13, 1), .002)

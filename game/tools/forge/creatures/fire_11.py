@@ -53,7 +53,7 @@ for j in range(9):
     for sg in (1, -1): d = unit(sd * sg + T_ * .85); K.hard2([q, q + d * L_ * .5, q + d * L_ * .8 + T_ * L_ * .35], np.array([.0042, .0030, .0003]), 'horn', 'feR', True, n=4, seg=3)
 K.hard2([h(.085, -.115, .19), h(.150, -.150, .29), h(.120, -.165, .385), h(.030, -.160, .415)], np.array([.042, .038, .024, .003]) * H, 'horn', 'jaw', True, n=16, seg=9)
 K.hard2([h(.070, -.150, .17), h(.090, -.215, .23), h(.075, -.240, .30), h(.085, -.265, .33)], np.array([.016, .012, .012, .007]) * H, 'horn', 'jaw', True, n=12, seg=7)
-F.fn('hair', strand(['#4a1026', '#a8401c', '#f09a38'], hot='#ffc870', lines=1))
+F.fn('hair', strand(['#8a2c1c', '#d0641c', '#ffb850'], hot='#ffd880', lines=1))
 def lean(n0):      # the blades of pelt() with 5 triangles instead of 8
     for i in range(n0, len(K.parts)):
         (v, f, sl), mat, bone, mir = K.parts[i]; k = len(v) // 9; use = [0, 2, 3, 4, 5, 7]; nv = v.reshape(k, 9, 3)[:, use].reshape(-1, 3); ns = sl.reshape(k, 9, 2)[:, use].reshape(-1, 2)
@@ -61,7 +61,7 @@ def lean(n0):      # the blades of pelt() with 5 triangles instead of 8
         old = FK._soft.pop(id(v), None); old and FK._soft.__setitem__(id(nv), (K, nv, np.arange(len(nv)) // 6 * 6, bone))
 CE = h(.198, .040, .085); n9 = len(K.parts)
 def fuzz(P, N): return (np.linalg.norm((P - CE) / (V(.180, .185, .180) * H), axis=1) > 1) & ~((K.hp(P)[:, 0] < .12) & (K.hp(P)[:, 2] > .08) & (K.hp(P)[:, 1] > -.17)) & (((N[:, 1] < -.12) & (P[:, 2] > .04)) | ((np.abs(P[:, 2] - .175 - .2 * (P[:, 1] - .3)) < .042) & (N[:, 1] < .40)))
-pelt(K, (0, .12, -.02), (.24, .46, .52), fuzz, lambda P, N: N * .12 + V(0, -.62, -.72), lambda P, N: .062 + .024 * smooth(.30, .20, P[:, 1]), .0112, lambda P, N: np.where(P[:, 2] > .20, 'head', 'chest'), lambda P, N: np.full(len(P), 'hair'), lift=.12, width=.085, sag=.16, m=3, sway=.16, n0=160000, name='hair')
+pelt(K, (0, .12, -.02), (.24, .46, .52), fuzz, lambda P, N: N * .12 + V(0, -.62, -.72), lambda P, N: .062 + .024 * smooth(.30, .20, P[:, 1]), .0100, lambda P, N: np.where(P[:, 2] > .20, 'head', 'chest'), lambda P, N: np.full(len(P), 'hair'), lift=.06, width=.068, sag=.14, m=3, sway=.16, n0=160000, name='hair')
 for i in range(n9, len(K.parts)):      # a hair needs 3 triangles
     (v, f, sl), mat, bone, mir = K.parts[i]; k = len(v) // 9; use = [0, 2, 4, 7]; nv = v.reshape(k, 9, 3)[:, use].reshape(-1, 3); ns = sl.reshape(k, 9, 2)[:, use].reshape(-1, 2)
     F_ = np.array([[0, 1, 2], [0, 2, 3], [1, 3, 2]]); F_ = F_ if list(f[0]) == [0, 1, 3] else F_[:, ::-1]; K.parts[i] = ((nv, (F_[None] + np.arange(k)[:, None, None] * 4).reshape(-1, 3), ns), mat, bone, mir)

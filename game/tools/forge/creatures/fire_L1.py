@@ -27,6 +27,9 @@ def ember_eye(x, y, shape, **k):      # dark as a banked fire; behind the pupil 
     c = ramp(['#ff9a34', '#f0701c', '#c84414', '#8a2412', '#4a1010', '#220810'], np.clip((q - .30) / .58, 0, 1).ravel()).reshape(*n, 3); g = smooth(.80, .34, q); e_ = c * (.08 + .55 * g ** 1.5)[..., None]; pu = smooth(.345, .315, r); c = mix(c, hexc('#0c0408'), pu); e_ = e_ * (1 - pu)[..., None]; sh = smooth(-.05, .42, y); c = c * (1 - .75 * sh)[..., None]; e_ = e_ * (1 - .7 * sh)[..., None]
     gl = smooth(.105, .075, np.hypot(x + .20, (y - .22) * 1.1)); c = mix(c, np.ones(3), gl * .9); inn = smooth(.012, -.012, d + .05); c = mix(np.broadcast_to(hexc('#2a0e14'), c.shape), c, inn); e_ = e_ * inn[..., None]; rm = smooth(.032, .008, np.abs(d + .026)); c = mix(c, hexc('#ffb23c'), rm); e_ = e_ * (1 - rm)[..., None] + (hexc('#ff9420') * .85) * rm[..., None]; return np.dstack([c, smooth(.012, -.012, d - .02)]), e_
 hero_.eye_paint = ember_eye; K.freeze(); F = FireA(K); RG = np.random.default_rng(21); HEART = BC + FW * .16 - UP * .226
+def glowed(f, k=.09):
+    def g(p, t, x, P, N): c, h_, r_, e_ = f(p, t, x, P, N); return c, h_, r_, e_ + c * k
+    return g
 # ================= the ages: every flame feather takes its colour from its place in the life of the bird
 AGES = [['#c8701c', '#f8a82c', '#ffc64a', '#ff8a34', '#e0506a', '#b8a0a8'], ['#ffe48a', '#ff9a2a', '#f8503a', '#dc2a78', '#a0608e', '#aa9cac'], ['#ff9a2a', '#f0403a', '#dc2a78', '#9a4a8a', '#9688a0', '#b4aab8'], ['#f0403a', '#d42a78', '#8e4a88', '#8a7a98', '#a89eb0', '#c4bcc8'], ['#d42a78', '#86548a', '#8c84a0', '#aca4b6', '#c6bec8', '#d8d2d8']]
 def agepaint(k):
@@ -37,11 +40,11 @@ def goldp(p, t, x, P, N):      # neck, breast and back: soft old gold, fine barb
     n = noise3(P, 14., 3) - .5; br = .5 + .5 * np.sin((t - .3 * x) * 90 + 6 * n); c = ramp(['#8a3818', '#d47a24', '#f6ac3c', '#ffcb66'], np.clip(t * .95 + .16 * n, 0, 1)); c = c * (1 - .22 * br)[:, None]; ed = smooth(.72, .98, np.maximum(x * lerp(.8, 1.02, t), t) + .10 * n); c = mix(c, X_('#ffd98a'), ed * .9); return c, -.0008 * br, np.full(len(t), .97), X_('#ff9a3a') * (.32 * ed + .05 * t)[:, None]
 F.fn('gold', goldp); F.fn('plrf', strand(['#ffe8a0', '#ff9a2a', '#e0402a'], hot='#ffd070', lines=2))
 def goldm(p, t, x, P, N):      # the skin of the arm, painted with the same gold feathers laid like tiles: a gap between two cards shows one more feather, never a smooth or a dark place
-    a = (np.abs(P[:, 0]) + .45 * P[:, 2]) / .050; b_ = (P[:, 1] - .30 * P[:, 2]) / .030; r = np.floor(b_); a = a + .5 * (r % 2); fa_ = a % 1 - .5; fb = b_ - r; tt_ = np.clip(1 - fb + .9 * fa_ ** 2 - .15, 0, 1); c, hm_, ro_, e_ = goldp(p, .22 + .70 * tt_, np.clip(np.abs(fa_) * 1.9, 0, 1), P, N); return c, hm_, ro_, e_
-F.fn('goldm', goldm); F.fn('plu', strand(['#9a4a1c', '#e8982e', '#ffcc62'], hot='#ffe4a0', lines=3)); F.fn('pln', strand(['#b04c1a', '#f09430', '#ffca64'], hot='#ffdc90', lines=5)); F.fn('plr', strand(['#3a1018', '#8a2a1e', '#e0642a'], hot='#ffb050', lines=3))
+    a = (np.abs(P[:, 0]) + .45 * P[:, 2]) / .050; b_ = (P[:, 1] - .30 * P[:, 2]) / .030; r = np.floor(b_); a = a + .5 * (r % 2); fa_ = a % 1 - .5; fb = b_ - r; tt_ = np.clip(1 - fb + .9 * fa_ ** 2 - .15, 0, 1); c, hm_, ro_, e_ = goldp(p, .22 + .70 * tt_, np.clip(np.abs(fa_) * 1.9, 0, 1), P, N); return c, hm_, ro_, e_ + c * .22
+F.fn('goldm', goldm); F.fn('plu', strand(['#9a4a1c', '#e8982e', '#ffcc62'], hot='#ffe4a0', lines=3)); F.fn('pln', glowed(strand(['#b04c1a', '#f09430', '#ffca64'], hot='#ffdc90', lines=5))); F.fn('plr', strand(['#3a1018', '#8a2a1e', '#e0642a'], hot='#ffb050', lines=3))
 EYE = h(.106, .030, .112)
 # ================= lean plumes: every single feather is a card of 6 or 10 triangles with a drawn outline and barbs, one face, seen from both sides
-CW, CH, NC, NV = 170, 512, 12, 3; CPAL = ['gold', 'age0', 'age1', 'age2', 'age3', 'age4', 'plrf', 'mask0', 'mask1', 'mask2', 'mask3']; PL = []; CRG = np.random.default_rng(5); XG = 1.25      # XG: half width of a cell, in half widths of a feather
+CW, CH, NC, NV = 170, 512, 12, 3; CPAL = ['gold', 'age0', 'age1', 'age2', 'age3', 'age4', 'plrf', 'mask0', 'mask1', 'mask2', 'mask3', 'pln']; PL = []; CRG = np.random.default_rng(5); XG = 1.25      # XG: half width of a cell, in half widths of a feather
 LSH = PchipInterpolator(*K.SHAPES['leaf'])
 def plume(p, d, n, L_, w, pal, bone, shape='leaf', bend=.12, side=0., fold=.18, mirror=True, grow=True, thick=.004, m=11):
     d = unit(V(*d)); n = np.asarray(n, float); n = unit(n - d * np.dot(n, d)); q = np.cross(d, n); o = K.orn if grow else 1.; L_ *= o; w *= o ** .7
@@ -59,7 +62,7 @@ def plume(p, d, n, L_, w, pal, bone, shape='leaf', bend=.12, side=0., fold=.18, 
     PL.append(dict(v=v, f=f, uv=U, t=uv[:, 1], n=kit_.normals(v, f), bone=bone, mirror=mirror, root=np.asarray(p, float), soft=False, flow=int(pal in ('age1', 'age2', 'age3'))))
 def paint_plumes():
     S_ = (4 * CH, NC * CW); rgb, al, hm, ro, ao, em = np.zeros((*S_, 3)), np.zeros(S_), np.zeros(S_), np.ones(S_), np.ones(S_), np.zeros((*S_, 3)); tt, uu = np.mgrid[0:CH, 0:CW]; t = (tt.ravel() + .5) / CH; u = ((uu.ravel() + .5) / CW * 2 - 1) * XG
-    FN = dict(gold=goldp, plrf=strand(['#ffe8a0', '#ff9a2a', '#e0402a'], hot='#ffd070', lines=2), **{f'age{k}': agepaint(k) for k in range(5)}, **{f'mask{k}': maskp for k in range(4)})
+    FN = dict(gold=goldp, pln=glowed(strand(['#b04c1a', '#f09430', '#ffca64'], hot='#ffdc90', lines=5)), plrf=strand(['#ffe8a0', '#ff9a2a', '#e0402a'], hot='#ffd070', lines=2), **{f'age{k}': agepaint(k) for k in range(5)}, **{f'mask{k}': maskp for k in range(4)})
     for c, name in enumerate(CPAL):
         for va in range(NV):
             w_, L_ = (.010, .11) if name.startswith('mask') else (.015, .28) if name == 'plrf' else (.055, .24); sh = np.maximum(LSH(t), .02) * 1.07; x = np.abs(u) / sh
@@ -68,9 +71,9 @@ def paint_plumes():
             col, hh, r_, e_ = FN[name](None, t, np.minimum(x, 1.), P, np.tile(V(0, 1, 0), (len(t), 1)))
             saw = ((t * 17 - np.minimum(x, 1.) * 4.2 + va * .37 + .6 * noise3(P, 40., 2)) % 1.); lim = 1. - .20 * saw * smooth(.18, .55, t) - .10 * (noise3(P + 3, 70., 2) - .3) * smooth(.2, .5, t)
             a = smooth(.04, -.04, x - lim); a[t < .02] = 1. * (x[t < .02] < .9)
-            barb = np.abs(np.sin((t - .30 * np.minimum(x, 1.)) * 95 + va)); col = col * (1 - .10 * smooth(.45, 0, barb) * smooth(.05, .25, x))[:, None] * (1 + .05 * smooth(.8, 1., barb))[:, None]
+            barb = np.abs(np.sin((t - .30 * np.minimum(x, 1.)) * 95 + va)); col = col * (1 - .065 * smooth(.45, 0, barb) * smooth(.05, .25, x))[:, None] * (1 + .03 * smooth(.8, 1., barb))[:, None]
             cx, cy = (c * NV + va) % NC, (c * NV + va) // NC; sl_ = (slice(cy * CH, cy * CH + CH), slice(cx * CW, cx * CW + CW)); Q = lambda z: z.reshape(CH, CW, *z.shape[1:])
-            rgb[sl_] = Q(col); al[sl_] = Q(a); hm[sl_] = Q(np.asarray(hh) * np.ones(len(t))); ro[sl_] = Q(np.asarray(r_) * np.ones(len(t))); ao[sl_] = Q(lerp(.62, 1., smooth(0., .62, t))); em[sl_] = Q(np.asarray(e_) * np.ones((len(t), 3)))
+            rgb[sl_] = Q(col); al[sl_] = Q(a); hm[sl_] = Q(np.asarray(hh) * np.ones(len(t))); ro[sl_] = Q(np.asarray(r_) * np.ones(len(t))); ao[sl_] = Q(lerp(.62, 1., smooth(0., .62, t))); em[sl_] = Q(np.asarray(e_) * np.ones((len(t), 3)) + col * (.02 if name.startswith('mask') else .09))
     cv = np.clip((hm - gaussian_filter(hm, 6)) * 150, -1, 1); rgb = rgb * (1 + .22 * cv)[..., None]; z_ = np.clip((1 - ao) * 1.05, 0, 1)[..., None]; rgb = rgb * (1 + (V(*K.shade) - 1) * z_)
     U8 = lambda z: (np.clip(z, 0, 1) * 255 + .5).astype(np.uint8)
     return Image.fromarray(np.dstack([U8(srgb(rgb.clip(0, 1))), U8(al)]), 'RGBA'), Image.fromarray(U8(np.dstack([ao, ro, 0 * ro]))), Image.fromarray(U8(srgb(em.clip(0, 1))))
@@ -104,7 +107,7 @@ def ball(c, r, pal, bone, mirror=False, sq=(1, 1, 1), n=8, m=12):
 def eyr(P): d9 = (P - h(.106, .022, .112)) / H; return np.linalg.norm(d9 / V(.060, .033, .058), axis=1)
 def hk(P, N): q = K.hp(P); return (q[:, 1] + .55 * q[:, 2] > -.150 + .07 * (noise3(P, 16., 2) - .5)) & (eyr(P) > 1) & ~((q[:, 0] < .030) & (q[:, 2] > .235) & (q[:, 1] > -.08)) 
 def ff(P): return np.clip((.24 - K.hp(P)[:, 2]) / .46, 0, 1)      # fine as velvet at the beak, longer towards the nape
-F.fn('plm', strand(['#b8481a', '#e87e26', '#ffb048'], hot='#ffd070', lines=2)); F.fn('plh', strand(['#cc6620', '#f6a238', '#ffd47c'], hot='#ffe0a0', lines=2))
+F.fn('plm', glowed(strand(['#b8481a', '#e87e26', '#ffb048'], hot='#ffd070', lines=2))); F.fn('plh', strand(['#cc6620', '#f6a238', '#ffd47c'], hot='#ffe0a0', lines=2))
 F.fn('mkd', strand(['#5a1020', '#a8202c', '#ec4a24'], hot='#ff8a34', lines=2)); F.fn('mkh', strand(['#8a1a28', '#f04a20', '#ffa038'], hot='#ffe08a', lines=2))
 def msk(P):      # 1 in the band that runs from the bill through the eye up to the root of the crest
     q = K.hp(P); x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; u = np.clip((.20 - z) / .34, 0, 1); mid = np.interp(u, [0, .3, .65, 1], [.024, .026, .052, .080]); hw = np.interp(u, [0, .3, .65, 1], [.026, .080, .088, .095]); return smooth(1.20, .70, np.abs(y - mid) / hw) * smooth(-.30, -.20, z) * smooth(.235, .195, z)
@@ -136,13 +139,23 @@ flamewing('v', BC - FW * .02 + UP * .04 + V(.09, 0, 0), (.46, 1.92, -.20), (.92,
 B('orbheart', 'chest', HEART)
 def heart(p, t, x, P, N): c = np.ones((len(t), 3)) * X_('#fff0c8'); return c, 0 * t, np.full(len(t), .8), c * .75
 F.fn('heart', heart); hN = unit(-UP * .85 + FW * .10 + V(0, 0, .5)); ball(HEART + UP * .035, .050, 'heart', 'chest', False, sq=(1., 1.35, .7), n=10, m=14)
-for k in range(12): a = 2 * PI * (k + .5) / 12; A3 = unit(np.cross(V(1, 0, 0), hN)); d = V(1, 0, 0) * np.cos(a) * .75 + A3 * np.sin(a) * 1.15; plume(HEART + UP * .022 + d * .055, unit(d + hN * .12), unit(hN - d * .15), .140 + .045 * abs(np.sin(a)), .040, 'gold', 'chest', 'leaf', bend=-.22, fold=.16, mirror=False, m=8)
+for k in range(12): a = 2 * PI * (k + .5) / 12; A3 = unit(np.cross(V(1, 0, 0), hN)); d = V(1, 0, 0) * np.cos(a) * .75 + A3 * np.sin(a) * 1.15; plume(HEART + UP * .022 + d * .055, unit(d + hN * .34), unit(hN - d * .34), .140 + .045 * abs(np.sin(a)), .040, 'gold', 'chest', 'leaf', bend=-.26, fold=.16, mirror=False, m=8)
 # breast, back and neck in rows, from white to red to ash
 n9 = len(PL)
 for r, t0 in enumerate(np.linspace(.0, 1., 9)):
     for a in np.radians((0, 30, 60, 90, 120) if r % 2 == 0 else (15, 45, 75, 105)): p, T, n = K.aim(K.bline, t0, a); plume(p - n * .008, T + n * .14, n, .20 + .10 * t0, .044, ('gold' if t0 < .45 else f'age{int(np.clip(1 + t0 * 3.2, 1, 4))}'), 'chest' if t0 < .35 else 'spine' if t0 < .65 else 'hips', 'leaf', bend=.10, fold=.14, mirror=a > .01, m=7)
 for r, t0 in enumerate(np.linspace(.0, .05, 1)):
     for a in np.radians((0, 36, 72, 108, 144) if r % 2 == 0 else (18, 54, 90, 126, 162)): p, T, n = K.aim(NL, t0, a, .3); plume(p - n * .006, -T + n * .16, n, .125 - .05 * t0, .030 - .012 * t0, 'gold', ('neck', 'neck1', 'neck2', 'neck3')[min(3, int(t0 * 4))], 'leaf', bend=.10, fold=.14, mirror=a > .01, m=6)
+# the foot of the neck bulges towards the breast and in the game the neck bends there: short lifted strands lie over every place where the skin would push through the long fur
+from forge import field, grads
+g5 = np.random.default_rng(41); P5 = g5.uniform(V(0, 1.90, -.05), V(.30, 2.34, .52), (120000, 3)); P5 = P5[np.abs(field(K.base, P5)) < .035]
+for _ in range(9): P5 = P5 - grads(K.base, P5) * field(K.base, P5)[:, None] * .9
+P5 = P5[(np.abs(field(K.base, P5)) < .002) & (P5[:, 0] > .006)]; P5 = P5[nm_(P5, None) | ((cKDTree(NL[:30]).query(P5)[0] < .27) & (np.linalg.norm(P5 - HEART, axis=1) > .20) & (P5[:, 2] > NL[npl(P5), 2]))]; P5 = P5[npl(P5) < 32]; T5 = cKDTree(P5); dead = np.zeros(len(P5), bool); n5 = 0
+for i in range(len(P5)):
+    if dead[i]: continue
+    dead[T5.query_ball_point(P5[i], .043)] = True; p = P5[i]; n = grads(K.base, p[None])[0]; d = -NTT[npl(p[None])[0]]; d = unit(d - n * (d @ n) + V(g5.normal(0, .10), 0, 0)); n5 += 1
+    plume(p + n * .006, unit(d + n * .12), n, .095 * g5.uniform(.85, 1.2), .017, 'pln', ('neck', 'neck1')[int(npl(p[None])[0] > 16)], 'leaf', bend=.10, fold=.12, m=6)
+print('foot of the neck', n5, 'strands')
 soften_(n9)
 def maskp(p, t, x, P, N): n = noise3(P, 20., 3) - .5; b9 = smooth(.14, -.16, K.hp(P)[:, 2]); c = mix(ramp(['#6a1020', '#c02428', '#f05a1e', '#ffa040'], np.clip(t + .2 * n, 0, 1)), ramp(['#d83820', '#ff7a1e', '#ffb440', '#ffe69a'], np.clip(t + .2 * n, 0, 1)), b9); rib = np.exp(-(x / .16) ** 2) * smooth(1, .4, t); return c, .0006 * rib, np.full(len(t), .85), c * (lerp(.06, .34, b9) + .40 * t * lerp(.5, 1., b9) + .16 * rib)[:, None]
 F.fn('maskf', maskp); n8 = len(PL)
@@ -176,9 +189,10 @@ for k in range(7):
 for i, a in enumerate(np.radians([0, 28, 56])): plume(TA + V(np.sin(a) * .03, 0, 0), unit(-FW + V(np.sin(a) * .7, 0, 0)), UP, .62 - .12 * i, .062, 'age4', 'hips', 'leaf', bend=-.05, fold=.14, mirror=a > .01, m=9)
 # ================= paint
 def ages(A, N, q, P): t = ((BC + FW * .3 - P) @ FW) / .8; c = ramp(['#c87a24', '#c06a20', '#b8481c', '#a82a50', '#8a7090'], np.clip(t, 0, 1)); return np.ones(len(P)), c, .05
+def underfur(A, N, q, P): d = cKDTree(NL).query(P)[0]; return smooth(.34, .27, d) * smooth(.14, .06, K.hp(P)[:, 2]) * smooth(-.04, -.14, K.hp(P)[:, 1]), '#eda63e', .30      # under the fur of the neck the skin has the colour of the fur and a little light of its own: the game darkens what lies under feathers to black
 def heartlight(A, N, q, P): d = np.linalg.norm(P - HEART, axis=1); return smooth(.17, .05, d), '#ffdc90', .6
 K.hard2([h(.019, .050, .222), h(.023, .049, .245), h(.022, .045, .264)], np.array([.006, .008, .003]) * H, 'nost', 'head', True, n=6, seg=8)
-K.coat('#c8741e', '#e89a34', '#ffc860', tex='feather', size=.024, relief=.9, rough=.85, tone=.20, gap=.42, mouthc='#6a1c3a', marks=[ages, heartlight, velvet])
+K.coat('#c8741e', '#e89a34', '#ffc860', tex='feather', size=.024, relief=.9, rough=.85, tone=.20, gap=.42, mouthc='#6a1c3a', marks=[ages, underfur, heartlight, velvet])
 K.pose = dict(root=[0, -.05, 0], hips=[0, 0, .40], chest=[0, .06, .04], neck=[0, .10, -.14], neck1=[0, .10, 0], neck2=[0, .18, -.14], neck3=[0, .20, 0], head=[-.04, .46, -.06], waR=[0, -.05, .08], waL=[0, .10, -.02], wbR=[0, 0, .10], vaR=[0, 0, -.05], vaL=[0, .10, .10])
 from wonder import wonder
 wonder(K, flow=[('age1', .35), ('age2', .35), ('age3', .35)], into='embers', trace='light', power=tuple(HEART), reach=.34)

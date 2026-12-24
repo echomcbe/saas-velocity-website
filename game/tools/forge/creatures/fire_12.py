@@ -49,19 +49,19 @@ def card(p, d, n, L_, w, pal, bone, bend=.06, mirror=True, side=0., ww=(.45, 1.,
     v = np.vstack([top, bot]); f = np.array(ft + fb); if_ = np.cross(v[f[0, 1]] - v[f[0, 0]], v[f[0, 2]] - v[f[0, 0]]) @ n; f = f if if_ > 0 else f[:, ::-1]
     sv = np.r_[np.repeat(t[:3], 3), 1., np.repeat(t[:3], 2), 1.] * .99; xv = np.r_[np.tile([.96, 0, .96], 3), 0, np.full(6, .42), 0]; K.parts.append(((v, f, np.c_[sv + 2 * K.T(pal), xv]), 8, bone, mirror))
 # ================= wings: feathers lie nearly along the arm bones, so that the game can fold them flat on the back (wings.js turns arm and trailing edge together)
-A_, E_, W_, T_ = V(.075, .850, .095), V(.255, .945, -.055), V(.405, 1.040, .060), V(.545, 1.125, -.105); face = unit(V(-.64, .77, 0)); bk = unit(V(.12, .10, -1))
+A_, E_, W_, T_ = V(.078, .874, .095), V(.258, .968, -.055), V(.408, 1.062, .060), V(.548, 1.146, -.105); face = unit(V(-.64, .77, 0)); bk = unit(V(.12, .10, -1))
 K.pair('wa', 'chest', A_); K.pair('wb', 'wa', E_); K.pair('wc', 'wb', W_)
 for q, q1, r0, r1, bn, k in ((A_, E_, .066, .046, 'waR', .05), (E_, W_, .046, .034, 'wbR', .03), (W_, T_, .034, .010, 'wcR', .02)): b.slab(bn, q, q1, r0, r1, face, .60, k)
 def arm(seg, t):
     a, e_ = ((A_, E_), (E_, W_), (W_, T_))[seg]; ax = unit(e_ - a); tr = unit(bk - ax * (bk @ ax)); return lerp(a, e_, t), ax, tr, ('waR', 'wbR', 'wcR')[seg]
 def plume(seg, t, ca, sb, L_, w, pal, off=0., bend=.04):
     p, ax, tr, bn = arm(seg, t); d = unit(ax * ca + tr * sb); n = unit(np.cross(d, ax * sb - tr * ca)); n = n if n @ face > 0 else -n; card(p + n * off, d, n, L_, w, pal, bn, bend, ww=(.42, 1., .90, 0.))
-for i in range(9): t = i / 8; plume(2, t * .92, lerp(.72, .97, t), lerp(.72, .18, t), .46 + .26 * np.sin(np.pi * (.15 + .62 * t)), .080, 'page' if i % 3 else 'pageb', -.0016 * i)
-for i in range(8): t = (i + .4) / 8; plume(1, t, lerp(-.60, -.28, t) + .7 * t ** 3, lerp(.78, .90, t), .45 + .05 * t, .088, 'page' if i % 3 else 'pageb', -.014 - .001 * i)
-for i in range(4): plume(0, .3 + .22 * i, lerp(.30, -.35, i / 3), .92, .30, .072, 'page', -.006 * i)
+for i in range(9): t = i / 8; plume(2, t * .92, lerp(.80, .98, t), lerp(.60, .14, t), .48 + .26 * np.sin(np.pi * (.15 + .62 * t)), .080, 'page' if i % 3 else 'pageb', -.0016 * i)
+for i in range(8): t = (i + .4) / 8; plume(1, t, lerp(-.80, -.45, t) + .7 * t ** 3, lerp(.66, .80, t), .46 + .05 * t, .092, 'page' if i % 3 else 'pageb', -.014 - .001 * i)
+for i in range(4): plume(0, .3 + .22 * i, lerp(.40, -.20, i / 3), .80, .28, .070, 'page', -.006 * i)
 for r, (off, L_, w) in enumerate(((.016, .165, .056), (.032, .095, .042))):
     for seg, n9 in ((0, 4), (1, 6), (2, 6)):
-        for i in range(n9): t = (i + .5 * r + .2) / n9; plume(seg, min(t, .98), (.55, -.45, .90)[seg], (.82, .88, .42)[seg], L_ * (1 - .25 * t * (seg == 2)), w, 'covd' if r else 'cov', off, -.02)
+        for i in range(n9): t = (i + .5 * r + .2) / n9; plume(seg, min(t, .98), (.55, -.45, .90)[seg], (.82, .88, .42)[seg], L_ * (1 - .25 * t * (seg == 2)), w, 'cov', off, -.02)
 # ================= crest: the same fire as the tail, grown out of the crown
 F.stuff('flame', ['#ffd858', '#ff9c10', '#f25806', '#c82404', '#860c08', '#46060e'], glow=(.34, .16), dense=1., streak=.45, rag=.75, root=.05)
 def tongue_(p, d, up, L_, w, bone, tip=None, curl=.12, mirror=False):

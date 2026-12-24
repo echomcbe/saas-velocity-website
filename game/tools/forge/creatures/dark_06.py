@@ -69,12 +69,6 @@ def fang(x, L_, r, out=.012, lean=0.):   # grows in the lower jaw behind the lip
 fang(.130, .098, .0165, out=.010, lean=.22); fang(.078, .036, .0074, out=.004); fang(.188, .042, .0082, out=.004)
 K.pal('tongue', ['#5a1626', '#9c3246', '#b8485a', '#a83c4e'], rough=.30)
 K.hard2([h(0, -.112, .075), h(0, -.120, .150), h(0, -.128, .230), h(0, -.134, .290), h(0, -.136, .322)], [.050 * H, .066 * H, .068 * H, .054 * H, .012 * H], 'tongue', 'jaw', False, flat=.26, up=(0, 1, 0), n=22, seg=18)
-def inner(a, up, L_, r, lean=0.):   # a tooth inside the lips. a: angle round the muzzle in degrees
-    a = np.radians(a); D_ = V(np.sin(a), 0, np.cos(a)); g = []
-    for sg in (.018, -.018): q_ = (K.hit(h(0, my_(.33) + sg, .150), D_, .4 * H)[0] - K.hc) / H; g.append(np.hypot(q_[0], q_[2] - .150))
-    x, z = (np.array([D_[0], D_[2]]) * (min(g) - .034)) + np.array([0, .150]); y = my_(z); s_ = -1. if up else 1.; o = V(np.cos(a), 0, -np.sin(a)) * lean; P_ = lambda k, i=0.: h(*(V(x, y + s_ * k, z) - D_ * i + o * max(k, 0) / .05 * .012)); K.hard2([P_(-.028), P_(-.004), P_(L_ * .55, .002), P_(L_, .010)], [r * .9 * H, r * H, r * .72 * H, .0014], 'tooth', 'head' if up else 'jaw', False, n=11, seg=10)
-for a, L_, r, l in ((-58, .062, .0165, .3), (57, .055, .0155, -.4), (-34, .026, .0085, 0), (-20, .032, .0090, .5), (-7, .024, .0080, 0), (9, .030, .0090, -.3), (24, .024, .0080, 0), (37, .030, .0090, .4), (-76, .034, .0120, 0), (76, .032, .0120, 0)): inner(a, True, L_, r, l)
-for a, L_, r, l in ((-66, .042, .0130, .4), (-46, .056, .0145, -.3), (-27, .026, .0085, .3), (-12, .032, .0090, 0), (3, .022, .0080, .4), (15, .028, .0085, 0), (66, .036, .0120, 0)): inner(a, False, L_, r, l)
 for bn, p, d, s in TOE: K.hard2([p - d * .014, p + d * .014 * s + V(0, .003, 0), p + d * .042 * s + V(0, -.002, 0), p + d * .064 * s + V(0, -.012, 0)], [.0130 * s, .0135 * s, .0085 * s, .0010], 'claw', bn, n=12, seg=10)
 EB, ET = (.172, .160, -.048), (.252, .296, -.085)
 EC, EW, EF, ES = dish(EB, ET, .082, (.42, .05, 1.), cup=.36, m=40, n=25, prof=([0, .15, .4, .68, .88, 1], [.80, .95, 1., .90, .62, .0]))
@@ -109,7 +103,7 @@ brow = lambda A, N, q, P: (smooth(1.1, .4, np.linalg.norm((np.c_[np.abs(q[:, 0])
 VW = unit(V(.50, .15, .85)); rimv = lambda A, N, q, P: (np.clip(smooth(.55, .08, np.abs(N @ VW)) * .40, 0, 1) * (q[:, 2] < .10), '#4f4596', .02)
 paw = lambda A, N, q, P: (smooth(.20, .06, P[:, 1]) * .65, '#3a3264', .0)
 crescent = lambda A, N, q, P: (smooth(.008, -.010, moonw(P)) * (P[:, 2] > .15), '#ebe6fb', .30)
-lipe = lambda A, N, q, P: (smooth(.034, .016, np.abs(q[:, 1] - my_(q[:, 2]) - .010)) * smooth(.150, .200, q[:, 2]) * .60, '#7d6f9e', .0)   # a paler lip, so that the grin can be read in the dark
+lipe = lambda A, N, q, P: (smooth(.034, .016, np.abs(q[:, 1] - my_(q[:, 2]) - .010)) * smooth(.195, .260, q[:, 2]) * .60, '#7d6f9e', .0)   # a paler lip, so that the grin can be read in the dark
 K.coat('#1f1b34', '#1e1a32', '#352e50', 'fur', .018, .5, tone=.40, bellyw=.35, nose=None, mouthc='#2a0f1c', rough=.86, flow=comb, marks=[rimv, throat, muz, chk, brow, paw, crescent, lipe, slit, nose, scarl, scar])
 _sk = K._skin
 def skin_(P, N): c_, hm, ro, em = _sk(P, N); q = K.hp(P); o = smooth(1.12, .96, ns_(q)); hm = hm * (1 - .75 * smooth(.012, -.006, moonw(P)) * (P[:, 2] > .15)); hm = hm * (1 - o) * (1 - smooth(2.2, 1.2, groove(q))) - .004 * smooth(1.5, .2, groove(q)) - .005 * o * smooth(.0055, .001, np.abs(q[:, 0])) * (q[:, 1] < .012); return c_, hm, lerp(ro, .22, o), em
@@ -128,11 +122,16 @@ def lips():   # how far the skin reaches from the middle of the mouth, above and
         r = []
         for a in an:
             z = .33
-            for _ in range(3): p_, _n = K.hit(h(0, my_(z) + sg * .017, .150), V(np.sin(a), 0, np.cos(a)), .42 * H); q = (p_ - K.hc) / H; z = q[2]
-            r.append(np.hypot(q[0], q[2] - .150))
+            for _ in range(3): t_ = np.linspace(.36, .02, 341); q = V(0, my_(z) + sg * .017, .150) + V(np.sin(a), 0, np.cos(a)) * t_[:, None]; i_ = int(np.argmax(field_(K.base, q * H + K.hc) < 0)); z = q[i_, 2]   # from outside inwards: the slit inside does not count
+            r.append(t_[i_])
         o.append(np.array(r))
     return an, o[0], o[1]
 LA, RU, RL = lips(); ang_ = lambda u: np.arctan2(u[:, 0], u[:, 2] - .150); rad_ = lambda u: np.hypot(u[:, 0], u[:, 2] - .150)
+def inner(a, up, L_, r, lean=0.):   # a tooth inside the lips. a: angle round the muzzle in degrees
+    a = np.radians(a); D_ = V(np.sin(a), 0, np.cos(a)); g = (np.interp(a, LA, RU), np.interp(a, LA, RL))
+    x, z = (np.array([D_[0], D_[2]]) * (min(g) - .034)) + np.array([0, .150]); y = my_(z); s_ = -1. if up else 1.; o = V(np.cos(a), 0, -np.sin(a)) * lean; P_ = lambda k, i=0.: h(*(V(x, y + s_ * k, z) - D_ * i + o * max(k, 0) / .05 * .012)); K.hard2([P_(-.028), P_(-.004), P_(L_ * .55, .002), P_(L_, .010)], [r * .9 * H, r * H, r * .72 * H, .0014], 'tooth', 'head' if up else 'jaw', False, n=11, seg=10)
+for a, L_, r, l in ((-58, .062, .0165, .3), (57, .055, .0155, -.4), (-34, .026, .0085, 0), (-20, .032, .0090, .5), (-7, .024, .0080, 0), (9, .030, .0090, -.3), (24, .024, .0080, 0), (37, .030, .0090, .4), (-76, .034, .0120, 0), (76, .032, .0120, 0)): inner(a, True, L_, r, l)
+for a, L_, r, l in ((-66, .042, .0130, .4), (-46, .056, .0145, -.3), (-27, .026, .0085, .3), (-12, .032, .0090, 0), (3, .022, .0080, .4), (15, .028, .0085, 0), (66, .036, .0120, 0)): inner(a, False, L_, r, l)
 def cutskin(q, bi):   # q: the skin part before the grin. Cuts triangles on the line, takes the old inner walls out, gives every side its own points
     v, f = np.asarray(q['v'], float), np.asarray(q['f']); own = np.zeros(len(v), bool); own[np.unique(K.mesh[1])] = True; assert len(K.mesh[0]) == len(v)
     u = (v - K.hc) / H; d = u[:, 1] - my_(u[:, 2]); near = own & (u[:, 2] > -.12) & (u[:, 1] < .12); sk = own[f].all(1); reg = sk & (u[f][:, :, 2] > ZC).all(1); dv = d[f]; up = reg & (dv >= 0).all(1); lo = reg & (dv < 0).all(1); cr = np.nonzero(reg & ~up & ~lo)[0]
@@ -147,7 +146,7 @@ def cutskin(q, bi):   # q: the skin part before the grin. Cuts triangles on the 
     for i in cr:
         t = f[i]; sg = d[t] >= 0; k = int(np.nonzero(sg == (sg.sum() == 1))[0][0]); a, b, c_ = t[k], t[(k + 1) % 3], t[(k + 2) % 3]; s1 = 1 if sg[k] else -1; NF += [(a, cutpt(a, b, s1), cutpt(a, c_, s1)), (cutpt(a, b, -s1), b, c_), (cutpt(a, b, -s1), c_, cutpt(a, c_, -s1))]
     keepf = np.ones(len(f), bool); keepf[cr] = False; f = np.vstack([f[keepf], np.array(NF, int)]); V2, N2, U2, W2 = [np.vstack([a, np.array(b)]) for a, b in zip(A_, new)]; sidev = np.r_[np.where(near & (u[:, 2] > ZC), np.where(d >= 0, 1, -1), 0), NS]; near = np.r_[near, np.ones(len(NS), bool)]
-    u = (V2 - K.hc) / H; own2 = np.r_[own, np.ones(len(NS), bool)]; dd = u[:, 1] - my_(u[:, 2]); inset = np.where(sidev >= 0, np.interp(ang_(u), LA, RU), np.interp(ang_(u), LA, RL)) - rad_(u); inn = own2 & (np.abs(dd) < .045) & (inset > .016) & (u[:, 2] > ZC - .06) & (np.abs(ang_(u)) < 2.0); f = f[~inn[f].all(1)]
+    u = (V2 - K.hc) / H; own2 = np.r_[own, np.ones(len(NS), bool)]; dd = u[:, 1] - my_(u[:, 2]); inset = np.where(sidev >= 0, np.interp(ang_(u), LA, RU), np.interp(ang_(u), LA, RL)) - rad_(u); inn = own2 & (np.abs(dd) < .045) & (inset > .016) & (u[:, 2] > .04) & ((u[:, 2] > .17) | (np.abs(u[:, 0]) < .20)); f = f[~inn[f].all(1)]
     j_, hd = bi['jaw'], bi['head']; t = W2[:, j_] + W2[:, hd]; fr = smooth(-.10, .05, u[:, 2]) * near * (u[:, 1] < .10); g = jawpart(u, sidev); W2[near, hd] = lerp(W2[:, hd], t * (1 - g), fr)[near]; W2[near, j_] = lerp(W2[:, j_], t * g, fr)[near]; hard_jaw = None
     q.update(v=V2, n=N2 / (np.linalg.norm(N2, axis=1, keepdims=True) + 1e-9), uv=U2, w=W2.astype(np.float32), f=f); print('mouth cut:', len(cr), 'triangles cut,', int(inn.sum()), 'inner points out')
 def bag(bi, nb):   # palate and floor in one: both start behind their lip and meet in the throat
@@ -162,15 +161,19 @@ def bag(bi, nb):   # palate and floor in one: both start behind their lip and me
             for j in range(m - 1): o = p0 + i * m + j; FF += [[o, o + 1, o + m], [o + 1, o + m + 1, o + m]] if p0 else [[o, o + m, o + 1], [o + 1, o + m, o + m + 1]]
     v, f, w = np.vstack(VV), np.array(FF), np.vstack(WW); S = 512; y, x = np.mgrid[0:S, 0:S] / (S - 1.); t = (y % .5) * 2; t = np.clip((t - .02) / .96, 0, 1); ns = noise3(np.stack([x * 14, y * 14, 0 * x], -1).reshape(-1, 3), 1., 3).reshape(S, S) - .5; rid = np.sin(t * 46 + 5 * np.abs(x - .5) + ns * 2) * (y < .5) * smooth(.12, .25, t) * smooth(.75, .5, t)
     c_ = np.zeros((S, S, 3))
-    for a, b_, p_, q_ in ((0., .10, '#0b0510', '#3a0d18'), (.10, .40, '#3a0d18', '#7a1a22'), (.40, 1.01, '#7a1a22', '#a8241c')): z = (t >= a) & (t < b_); c_[z] = lerp(hexc(p_), hexc(q_), ((t - a) / (b_ - a))[..., None])[z]
+    for a, b_, p_, q_ in ((0., .05, '#0b0510', '#3a0d18'), (.05, .40, '#3a0d18', '#7a1a22'), (.40, 1.01, '#7a1a22', '#a8241c')): z = (t >= a) & (t < b_); c_[z] = lerp(hexc(p_), hexc(q_), ((t - a) / (b_ - a))[..., None])[z]
     c_ = c_ * (1 + .35 * ns + .16 * rid)[..., None]; e_ = hexc('#ff4a1e') * (smooth(.42, .98, t) ** 1.6 * .55 * (1 + .6 * ns))[..., None]; nn = unit3(V(0, -1, 0) * np.r_[np.ones(m * n), -np.ones(m * n)][:, None] + (V(0, .02, .20) - (v - K.hc) / H) * V(4, 0, 4)); return dict(name='mouth', v=v, n=nn, uv=np.vstack(UU), f=f, w=w, color=dk.img_(c_), emit=dk.img_(e_), rough=.38, double=True)
 def follow(q, bi):   # a hair of the face goes with the lip or cheek it is rooted in, whole and unbent
-    j_, hd = bi['jaw'], bi['head']; w = np.asarray(q['w']).copy(); v = np.asarray(q['v'], float)
+    j_, hd = bi['jaw'], bi['head']; w = np.asarray(q['w']).copy(); v = np.asarray(q['v'], float); F2, G2, n2 = [], [], 0
     for a, b_ in q.get('groups', []):
         ix = np.unique(q['f'][a:b_])
+        if len(ix):   # nothing grows on the inside of the lips
+            u = ((v[ix[:2]].mean(0) - K.hc) / H)[None]
+            if u[0, 2] > .06 and abs(u[0, 1] - my_(u[0, 2])) < .055 and min(np.interp(ang_(u), LA, RU)[0], np.interp(ang_(u), LA, RL)[0]) - rad_(u)[0] > .022: continue
+        F2.append(q['f'][a:b_]); G2.append((n2, n2 + b_ - a)); n2 += b_ - a
         if not len(ix) or (w[ix, j_] + w[ix, hd]).min() < .99: continue
         u = ((v[ix[:2]].mean(0) - K.hc) / H)[None]; g = float(jawpart(u, np.zeros(1))[0]) if u[0, 1] < .10 and u[0, 2] > -.18 else 0.; g *= float(smooth(-.10, .05, u[0, 2])); w[ix] = 0; w[ix, j_] = g; w[ix, hd] = 1 - g
-    q['w'] = w
+    q['w'] = w; q['f'] = np.vstack(F2); q['groups'] = G2
 _wg0 = kit.write_glb
 def write_grin(path, bones, body, quality=90):
     bi = {q[0]: i for i, q in enumerate(bones)}; cutskin(body[0], bi)
@@ -281,4 +284,4 @@ extras([board(strokes(lst=CREST, edge=.18, root=.6, deep='#100c20', main='#231e3
 from wonder import wonder
 wonder(K, trace='shadow', heart=tuple(C0), pulse=1.0, power='chest', reach=.35)
 if __name__ == '__main__':
-    K.save(res=.0060, tris=40000); import json; p_ = sys.argv[1] + '.json'; J_ = json.load(open(p_)); J_['whole'] = ['storm']; J_['lid'] = '#262040'; json.dump(J_, open(p_, 'w'))
+    K.save(res=.0060, tris=38000); import json; p_ = sys.argv[1] + '.json'; J_ = json.load(open(p_)); J_['whole'] = ['storm']; J_['lid'] = '#262040'; json.dump(J_, open(p_, 'w'))

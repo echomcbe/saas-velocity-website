@@ -80,7 +80,7 @@ def tri_m(q):      # the puffin's dark triangle round the eye, with its streak r
 def qa(P): return np.c_[np.abs(P[:, 0] - 0) / H, (P[:, 1:] - hc[1:]) / H]
 def whitem(P):
     q = qa(P); face_ = smooth(1.08, .92, np.linalg.norm((q - V(.130, -.020, .13)) / V(.215, .220, .26), axis=1) + .0) * smooth(.95, 1.10, tri_m(q)) * (P[:, 1] > .76)
-    belly = smooth(-.06, .06, P[:, 2] - .035 - .28 * np.abs(P[:, 0])) * smooth(.70, .62, P[:, 1]) * smooth(.25, .20, np.abs(P[:, 0])); return np.maximum(face_, belly)
+    belly = smooth(-.06, .06, P[:, 2] - .035 - .28 * np.abs(P[:, 0])) * smooth(.70, .62, P[:, 1]) * smooth(.25, .20, np.abs(P[:, 0])) * smooth(.17, .23, P[:, 1]); return np.maximum(face_, belly)
 def bk(P): q = qa(P); return (P[:, 1] > .14) & ~((P[:, 1] > .77) & (q[:, 2] > -.11)) & ~((P[:, 1] > .69) & (whitem(P) > .3)) & (np.linalg.norm((q - EYE) / V(.105, .105, .12), axis=1) > 1) & ~((q[:, 2] > .14) & (q[:, 0] < .10) & (q[:, 1] > -.22) & (q[:, 1] < .13))
 P = roots((0, .12, -.45), (.45, 1.28, .50), bk, lambda P: np.where(P[:, 1] > .80, .033, np.where(whitem(P) > .5, .037, .042)), 90000, 5); N = grads(K.base, P); face = P[:, 1] > .80; q = qa(P)
 d = np.tile(V(0, -1, -.35), (len(P), 1)); d[face] = unit3((P - (hc + V(0, .02, .25) * H))[face] * V(1.8, 1., .6)) + V(0, -.25, -.5); d = unit3(d - N * (d * N).sum(1, keepdims=True)); Bn = unit3(np.cross(d, N))

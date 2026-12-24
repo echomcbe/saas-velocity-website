@@ -40,19 +40,20 @@ def old_ice(t, x):
     lit = np.exp(-(t / .22) ** 2); e = hexc('#ffd488')[None, None] * (lit * 1.0)[..., None] + hexc('#8fd8ff')[None, None] * (.16 + .30 * crack + .35 * smooth(.9, 1, t))[..., None] * (1 - lit)[..., None]
     return c, np.clip(.88 + .12 * crack + .12 * lit - .10 * smooth(-.05, -.25, st), 0, 1), e
 S.tex('tusk', 768, 256, old_ice, blend=True, rough=.08)
-TU = [h(.108, -.175, .315), h(.122, -.36, .395), h(.145, -.60, .430), h(.168, -.86, .420), h(.170, -1.08, .360)]
-for sg in (1, -1): tube(K, 'tusk', line([p * V(sg, 1, 1) for p in TU], 26), [.092 * H, .085 * H, .068 * H, .044 * H, .003], ['head'], n=13)
+TU = [h(.105, -.175, .325), h(.125, -.34, .455), h(.160, -.60, .530), h(.195, -.88, .540), h(.205, -1.11, .480)]
+for sg in (1, -1): tube(K, 'tusk', line([p * V(sg, 1, 1) for p in TU], 26), [.098 * H, .094 * H, .076 * H, .050 * H, .003], ['head'], n=13)
 # ---------------------------------------------------------------- the moustache: a frozen waterfall of soft strands
 PM = roots(K, (0, hc[1] - .34, hc[2] + .18), (.42, hc[1] - .02, hc[2] + .60), lambda P, N: (hq(P)[:, 1] < -.075) & (hq(P)[:, 2] > .22) & (np.linalg.norm((hq(P) - V(.125, -.135, .25)) / V(.19, .17, .18), axis=1) < 1.05) & (N[:, 2] > -.1), .0215, seed=21)
 q = hq(PM); n_ = len(PM); side = smooth(.11, .27, q[:, 0]); mid = smooth(.10, .02, q[:, 0])
 L = (lerp(.24, .80, side) + .10 * mid) * rg.uniform(.75, 1.25, n_) * np.where(q[:, 1] < -.19, 1.15, 1.)
-D = np.c_[lerp(.02, .85, side) + rg.normal(0, .05, n_), np.full(n_, -.55), lerp(.55, .12, side)]
+D = np.c_[lerp(.02, .42, side) + rg.normal(0, .04, n_), np.full(n_, -.80), lerp(.26, .06, side)]
+at_tusk = np.exp(-((q[:, 0] - .12) / .055) ** 2); L = L * (1 - .58 * at_tusk)
 pal = np.array(['w0', 'w1', 'w2'])[rg.integers(0, 3, n_)]
-strands(K, PM, D, L, rg.uniform(.009, .017, n_), pal, 'head', m=6, lift=.13, grav=1.6, floor=.04, sway=.07, clear=.010, name='moustache')
+strands(K, PM, D, L, rg.uniform(.009, .017, n_), pal, 'head', m=6, lift=.05, grav=2.4, floor=.04, sway=.06, clear=.010, name='moustache')
 def veil(t, x):
     fi = nz(t, x, 1.5, 7., 4, 3) - .5; a = smooth(1., .15, np.abs(x)) * smooth(1., .35, t) * np.clip(.55 + 1.6 * fi, 0, 1); c = R3(['#cfe2fa', '#f4faff', '#ffffff'], t + fi); return c, a * .75, c * (.20 * a)[..., None]
 S.tex('soft', 512, 64, veil, blend=True, rough=.3)
-for i in np.argsort(rg.random(n_))[:44]:
+for i in [i for i in np.argsort(rg.random(n_)) if at_tusk[i] < .35][:44]:
     d = unit(V(*D[i])); p = PM[i] + d * .03 + V(0, 0, .025); C = line([p, p + V(d[0] * L[i] * .35, -L[i] * .25, d[2] * L[i] * .25), p + V(d[0] * L[i] * .55, -L[i] * .85, d[2] * L[i] * .25), p + V(d[0] * L[i] * .62, -L[i] * 1.45, .05)], 8); C[:, 1] = np.maximum(C[:, 1], .04); S.ribbon('soft', C, V(1, 0, -.4 if d[0] > .4 else 0), [.022, .048, .040, .002], 'head', n=3, mirror=True)
 # ---------------------------------------------------------------- frost pictures: fine silver drawings laid on the hide
 def pen(lines, w=.012):
@@ -61,7 +62,7 @@ def pen(lines, w=.012):
         y = 1 - 2 * t; X = np.c_[x.ravel(), y.ravel()]; a = np.zeros(len(X)); halo_ = np.zeros(len(X))
         for pts, k in lines:
             P2 = np.array([(px, py, 0) for px, py in pts], float); C = catmull(P2, 300)[:, :2] if len(P2) > 2 else np.linspace(P2[0], P2[1], 300)[:, :2]; d, j = cKDTree(C).query(X, workers=-1); tt = j / 299.; wd = w * k * np.clip(np.sin(PI * (tt * .86 + .07)) * 1.7, .25, 1.); a = np.maximum(a, smooth(wd * 1.5, wd * .6, d)); halo_ = np.maximum(halo_, np.exp(-(d / (wd * 4)) ** 2))
-        a = a.reshape(t.shape); halo_ = halo_.reshape(t.shape); c = mix(np.broadcast_to(hexc('#8fd4ff'), (*t.shape, 3)), hexc('#f4fbff'), a); al = np.clip(a * .96 + halo_ * .16, 0, 1); return c, al, c * (a * .55 + halo_ * .12)[..., None]
+        a = a.reshape(t.shape); halo_ = halo_.reshape(t.shape); c = mix(np.broadcast_to(hexc('#8fd4ff'), (*t.shape, 3)), hexc('#f4fbff'), a); al = np.clip(a * .90 + halo_ * .14, 0, 1); return c, al, c * (a * .40 + halo_ * .12)[..., None]
     return paint
 def fern_lines():
     stem = [(-.75, -.85), (-.45, -.30), (-.05, .20), (.40, .55), (.70, .62), (.80, .48), (.70, .40)]; C = catmull(np.array([(x, y, 0) for x, y in stem]), 100)[:, :2]; out = [(stem, 1.5)]
@@ -75,14 +76,14 @@ wave_lines = [([(-.95, -.25), (-.55, -.05), (-.20, .30), (.20, .42), (.45, .22),
 def walrus_lines(dx, dy, k):
     P_ = lambda pts: [(dx + x * k, dy + y * k) for x, y in pts]
     return [(P_([(-.90, -.30), (-.62, .05), (-.20, .22), (.14, .26), (.28, .52), (.52, .60), (.72, .46), (.80, .24), (.70, .12)]), 1.2), (P_([(-.90, -.30), (-1.0, -.45), (-.80, -.44), (-.45, -.38), (.05, -.36), (.30, -.22), (.46, .06), (.66, .10)]), 1.1), (P_([(.18, -.28), (.30, -.50), (.55, -.50)]), 1.0), (P_([(.68, .12), (.66, -.18), (.56, -.40)]), .9), (P_([(.79, .16), (.82, -.10), (.76, -.34)]), .9), (P_([(.55, .40), (.60, .42)]), 1.4)]
-S.tex('fern', 768, 768, pen(fern_lines(), .022), blend=True, rough=.3); S.tex('wave', 512, 768, pen(wave_lines, .028), blend=True, rough=.3); S.tex('pair', 768, 768, pen(walrus_lines(-.22, .30, .66) + walrus_lines(.30, -.40, .50), .022), blend=True, rough=.3)
+S.tex('fern', 768, 768, pen(fern_lines(), .018), blend=True, rough=.3); S.tex('wave', 512, 768, pen(wave_lines, .028), blend=True, rough=.3); S.tex('pair', 768, 768, pen(walrus_lines(-.22, .30, .66) + walrus_lines(.30, -.40, .50), .022), blend=True, rough=.3)
 def decal(name, o, out, hw, hh, bone, roll=0., n=22):
     """A picture laid on the skin: rays from o (inside the body) towards a flat frame that stands `out` from it."""
     d = unit(V(*out)); e1 = unit(np.cross(Y_, d)); e2 = np.cross(d, e1); c_, s_ = np.cos(rad(roll)), np.sin(rad(roll)); e1, e2 = e1 * c_ + e2 * s_, e2 * c_ - e1 * s_; t, x = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, n), indexing='ij')
     T_ = V(*o) + d * 1.0 + e1 * ((x * 2 - 1) * hw)[..., None] + e2 * ((1 - 2 * t) * hh)[..., None]; U = unit3((T_ - V(*o)).reshape(-1, 3)); P, N = K.rays(np.tile(V(*o), (len(U), 1)), U, 1.6, 240); S.grid(name, (P + N * .016).reshape(n, n, 3), N.reshape(n, n, 3), t, x, bone)
 decal('fern', (.05, 1.05, .05), (1., .60, .08), .56, .52, 'chest', roll=-8)
 decal('wave', (.05, .72, -.16), (1., -.02, .05), .62, .36, 'spine', roll=10)
-decal('pair', (.0, .62, -.72), (1., .55, -.05), .55, .52, 'hips', roll=12)
+decal('pair', (.0, .62, -.68), (1., .50, .10), .58, .56, 'hips', roll=10)
 decal('fern', (-.05, 1.05, -.10), (-1., .5, -.1), .40, .38, 'chest', roll=20)
 # ---------------------------------------------------------------- the hide
 def mottle(A, N, q, P): n_ = noise3(P, 2.2, 4); return smooth(.48, .72, n_) * .45, '#1a3158', 0.
@@ -90,7 +91,7 @@ def rose(A, N, q, P): return smooth(.55, -.45, N[:, 1] + .5 * (noise3(P, 1.8, 3)
 def creases(A, N, q, P): n_ = np.abs(noise3(P * V(1.0, 2.6, 1.0), 2.4, 3) - .5) * 2; return smooth(.07, .0, n_) * .30 * smooth(.8, .4, np.linalg.norm(P - V(0, 1.1, .8), axis=1) - .2), '#141c36', 0.
 def pores(A, N, q, P): n_ = noise3(P, 24., 2); return smooth(.66, .80, n_) * .30 * (np.linalg.norm((q - V(.125, -.135, .25)) / V(.19, .17, .2), axis=1) < 1.2), '#2a1c30', 0.
 K.coat('#213e66', '#35587f', '#6c5c80', 'hide', .040, 1.25, tone=.20, gap=.28, rough=.60, nose='#2a2038', mouthc='#201428', marks=[mottle, rose, creases, K.m_head('#8b7390', (.11, -.12, .28), (.19, .16, .18), .6), pores, K.m_head('#9db4d8', (0, .24, .02), (.16, .08, .2), 1.), K.m_head('#1c1830', (.212, .082, .225), (.085, .058, .07), .8), K.m_head('#0c0818', (.042, .006, .392), (.022, .018, .03), .6), K.m_head('#8f88ac', (.205, .17, .17), (.14, .045, .11), .9)])
-K.nz = .5; K.pose = dict(root=[0, -.62, 0], neck=[.04, .24, 0], head=[.04, .42, .06]); K.extra = dict(lid='#6a5a78')
+K.nz = .5; K.pose = dict(root=[0, -.40, 0], neck=[.03, .14, 0], head=[.0, .26, .05]); K.extra = dict(lid='#6a5a78')
 from wonder import wonder
 wonder(K, trace='frost', power=tuple(h(.14, -.3, .4)), reach=.4)
 from solid import solid; solid(K)

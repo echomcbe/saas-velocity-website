@@ -103,7 +103,7 @@ def lockpaint(cs, seed, glow, n=9, bend=.22):
     def paint(t, x):
         g = np.random.default_rng(seed); al = np.zeros(t.shape); tone = np.zeros(t.shape); mid = np.ones(t.shape); cen = bend * np.sin(1.9 * t ** 1.4) * t - bend * .5 * t
         for k in g.permutation(n):
-            b0 = -.80 + 1.60 * k / (n - 1); end = .99 - .36 * abs(b0) * g.uniform(.2, 1.2) - .08 * g.random(); q = np.clip(t / end, 0, 1); cx = cen + b0 * (1 - .78 * t ** 1.15) + .05 * np.sin(4 * t + 6 * g.random()) * t; hw = (.165 * (1 - q ** 1.35)) * smooth(-.02, .13, t - .09 * abs(np.sin(7 * k + seed))) * (t < end)
+            b0 = -.80 + 1.60 * k / (n - 1); end = .99 - .36 * abs(b0) * g.uniform(.2, 1.2) - .08 * g.random(); q = np.clip(t / end, 0, 1); cx = cen + b0 * (1 - .78 * t ** 1.15) + .05 * np.sin(4 * t + 6 * g.random()) * t; hw = (.165 * (1 - q ** 1.35)) * smooth(-.03, .08, t - .06 * abs(np.sin(7 * k + seed))) * (t < end)
             d = hw - np.abs(x - cx); a_ = smooth(0., .03, d); on = a_ > .5; tone = np.where(on, g.uniform(-1, 1), tone); mid = np.where(on, np.clip(np.abs(x - cx) / np.maximum(hw, 1e-3), 0, 1), mid); al = np.maximum(al, a_)
         fi = nz(t, x, 1.6, 26., seed + 4, 2) - .5; c = R3(cs, .02 + 1.02 * t + .09 * tone + .24 * fi - .08 * mid ** 2 * (1 - .6 * t)); return c, al, c * (glow * (.4 + .6 * t))[..., None]
     return paint
@@ -136,12 +136,14 @@ def length(P):      # a great mantle over shoulders and arms, shorter on throat,
 P = skinpoints((-1.8, .2, -1.2), (1.8, 2.8, 1.0), 420000, 5); P = P[body_keep(P)]; i = inland(P) & (P[:, 1] > 1.35); cov = np.zeros(len(P)); cov[i] = land(P[i, 0], P[i, 2]) - P[i, 1]; P = P[cov < .02]; onrock = np.zeros(len(P), bool)
 g = np.random.default_rng(31); x, z = g.uniform(-1.42, 1.42, 60000), g.uniform(-1.25, .22, 60000); y = land(x, z); n = landn(x, z, .05); up = y - bodytop(x, z); lim = .17 + .34 * (noise3(np.c_[x, y, z], 2.6, 2) - .5) + .10 * smooth(-.6, -1.0, z); ok = (up > 0) & (up < np.where(bodytop(x, z) < .6, 9, lim)) & (y > 1.4) & (y < 2.95) & (g.random(60000) < np.clip(.35 / n[:, 1], 0, 1))
 P = np.vstack([P, np.c_[x, y, z][ok]]); onrock = np.r_[onrock, np.ones(ok.sum(), bool)]; NR = np.vstack([np.zeros((len(onrock) - ok.sum(), 3)), n[ok]]); o_ = np.random.default_rng(8).permutation(len(P)); P, onrock, NR = P[o_], onrock[o_], NR[o_]
-kp = thin(P, (.062 + .122 * np.clip(length(P), 0, .8)) * np.where(onrock, .80, .69)); P, onrock, NR = P[kp], onrock[kp], NR[kp]; N = np.where(onrock[:, None], NR, grads(K.base, P)); A = ab(P); sx = np.where(P[:, :1] < 0, V(-1, 1, 1), V(1, 1, 1))
+def zone(P):      # where no lock hangs down from above: the shoulder under the mountain's foot, the throat. Denser and whiter there
+    near = np.zeros(len(P)); i = inland(P + V(0, 0, -.30)); near[i] = smooth(.95, .15, P[i, 1] - land(P[i, 0], np.minimum(P[i, 2], -.02))) * smooth(2.05, 2.30, P[i, 1]); return np.maximum(near, smooth(.52, .26, np.linalg.norm(ab(P) - V(0, 2.12, .50), axis=1)))
+kp = thin(P, (.062 + .122 * np.clip(length(P), 0, .8)) * np.where(onrock, .80, .70 - .22 * zone(P))); P, onrock, NR = P[kp], onrock[kp], NR[kp]; N = np.where(onrock[:, None], NR, grads(K.base, P)); A = ab(P); sx = np.where(P[:, :1] < 0, V(-1, 1, 1), V(1, 1, 1))
 du = segd(A, SH, EL)[0]; warm = (smooth(.66, .44, du) * smooth(.60, .86, A[:, 0]))[:, None]; up_ = smooth(.15, .85, N[:, 1])[:, None]
 d = unit3_(lerp(np.tile(V(.10, -1, -.22), (len(P), 1)), unit(EL - SH) + V(.16, -.15, -.25), warm) + up_ * np.where((P[:, 2:] > .22) & (A[:, :1] < .62), V(.25, -.60, .55), V(.80, -.25, -.40))) * sx; d = np.where(onrock[:, None], unit3_(N * V(1, 0, 1) * .8 + V(0, -1, 0)), d)
 L = length(P) * rg.uniform(.84, 1.22, len(P)); L = np.where(onrock, rg.uniform(.30, .54, len(P)), L)
 frozen = (smooth(1.70, 1.42, P[:, 1]) * ((segd(A, EL, WR)[0] < .56) & (A[:, 0] > .92)) > rg.random(len(P)) * .9) & ~onrock; d = np.where(frozen[:, None], ax_ * sx, d); L = np.where(frozen, rg.uniform(.34, .62, len(P)), L)
-near = np.zeros(len(P)); i = inland(P); near[i] = smooth(.30, .02, P[i, 1] - land(P[i, 0], P[i, 2])); white = onrock | (rg.random(len(P)) < near * .8)
+near = zone(P); white = onrock | (rg.random(len(P)) < near * .7)
 tex = np.select([frozen, white], ['iced', np.where(rg.random(len(P)) < .5, 'snow0', 'snow1')], np.where(noise3(A, 2.6, 2) > .56, 'fur2', np.where(rg.random(len(P)) < .5, 'fur0', 'fur1'))); bn = bone_(P); bn = np.where(onrock | ((P[:, 1] > 1.7) & (P[:, 2] < -.2)), 'chest', bn).astype(object)
 for i in range(len(P)):
     if P[i, 0] < 0 and bn[i][-1] == 'R': bn[i] = bn[i][:-1] + 'L'
@@ -221,7 +223,7 @@ def glacier(A, N, q, P):
     c = mix(c, hexc('#8fd6f0'), .60 * knuck(P)); c = mix(c, hexc('#0c2a58'), .80 * kn)
     fr = .13 * smooth(.40, .75, noise3(P, 11., 3)) + .14 * smooth(1.05, 1.30, P[:, 1]); c = mix(c, hexc('#cfe4f4'), fr); c = mix(c, hexc('#f2f7ff'), .68 * dust(P, N) * (1 - .8 * halo))
     return icemask(P), c, (.035 + .10 * (1 - core) + .06 * knuck(P)) * (1 - .6 * kn) + .34 * sm * depth
-K.coat('#c2cbf4', '#aeb9ec', '#9ba7e0', 'fur', .05, .35, tone=.08, gap=.18, mouthc='#18203c', marks=[skin, socket, nosepad, lips, hands, glacier])
+K.coat('#d9e1fb', '#c3cef6', '#a9b5ea', 'fur', .05, .35, tone=.08, gap=.18, mouthc='#18203c', marks=[skin, socket, nosepad, lips, hands, glacier])
 sk0 = K._skin
 def sk(P, N):
     c, hm, ro, em = sk0(P, N); m = icemask(P); s_ = skinm(P); du_ = dust(P, N); kn_ = knuck(P); ro = lerp(ro, lerp(.36 + .22 * (noise3(P, 9., 3) - .5) - .16 * kn_, .85, du_), m); hm = hm * (1 - m) * (1 - s_) + m * (.003 * flow(P) + .010 * (rid_(P, 4.5, 2) - .7) + .0016 * (noise3(P, 45., 2) - .5) + .006 * du_ - .003 * cracks(P, 2.6, .014, 1.)) + s_ * (-.004 * folds(P) - .005 * lips(P, N, None, P)[0] + .0022 * (noise3(P, 40., 2) - .5) + .004 * (noise3(P, 16., 2) - .5)); ro = lerp(ro, .52, s_); return c, hm, ro, em

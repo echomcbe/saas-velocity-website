@@ -33,7 +33,7 @@ b.cut('head', h(.032, -.010, .366), V(.014, .009, .018) * H, .008 * H, rot(-10, 
 K.freeze(); ED = unit(V(.52, .08, .85)); p, n = K.hit(h(0, .042, .060), ED, .5); EO = (p - hc) / H
 RE = np.stack([unit(np.cross(V(0, 1, 0), ED)), np.cross(ED, unit(np.cross(V(0, 1, 0), ED))), ED], 1); b.cut('head', h(*(EO + ED * .012)), V(.082, .068, .028) * H, .012 * H, RE); b.ell('head', h(*(EO - ED * .040)), V(.078, .066, .048) * H, .008 * H, RE)
 EYES['champ'] = [(-1.02, -.06), (-.76, .36), (-.30, .58), (.24, .60), (.74, .42), (1.04, .02), (.80, -.36), (.28, -.56), (-.32, -.56), (-.80, -.38)]
-K.look('champ', at=tuple(EO - ED * .001), look=tuple(ED), size=.104, top='#2a0e04', low='#ffb040', tilt=0, lid=.024, glow=.22, lash='#2a0f1c', pupil='#0c0508')
+K.look('champ', at=tuple(EO - ED * .001), look=tuple(ED), size=.104, top='#2a0e04', low='#ffb040', tilt=0, lid=.015, glow=.22, lash='#2a0f1c', pupil='#0c0508')
 ET = (.300, .660, -.200)
 K.ear((.092, .140, -.060), ET, .128, face=(.35, .05, 1), mid=.055)
 K.freeze()
@@ -124,11 +124,11 @@ def lipp(a, y):      # a point on the muzzle's skin, in head units
     a = np.radians(a); p, _ = K.hit(h(0, y, .14), V(np.sin(a), 0, np.cos(a)), .6); return tuple((p - hc) / H)
 eo = V(*EO)
 def dust(A, N, q, P):
-    v, cr = zone(P); w = noise3(P * V(1, 3.0, 1), 9., 3) - .5; t = np.clip(.46 + .22 * N[:, 1] + .9 * w, 0, 1); c = ramp(TERRA, t); c = mix(c, ramp(ROSE, t), smooth(.14, .42, v)); c = mix(c, ramp(VIOL, t), smooth(.54, .82, v)); c = mix(c, ramp(CRM, t), cr.astype(float)); dk = deep(P, N); c = mix(c, ramp(['#3a1010', '#621c16', '#8a2c1c', '#b0482c'], t), dk * .9); fk = smooth(.70, .76, noise3(P, 38., 2)) * smooth(.15, .5, dk + .25 * smooth(.45, .2, np.abs(P[:, 1] - .62))) * ~cr; c = mix(c, X('#a858e8'), fk); return np.ones(len(A)), c, fk * .25
+    v, cr = zone(P); w = noise3(P * V(1, 3.0, 1), 9., 3) - .5; gf = noise3(P * V(1, .45, .35), 95., 2) - .5; t = np.clip(.46 + .22 * N[:, 1] + .9 * w + 1.1 * gf, 0, 1); c = ramp(TERRA, t); c = mix(c, ramp(ROSE, t), smooth(.14, .42, v)); c = mix(c, ramp(VIOL, t), smooth(.54, .82, v)); soft = np.mean([zone(P + V(.022 * a_, .02 * a_ * b_, .02 * b_))[1].astype(float) for a_, b_ in ((-1, -1), (1, -1), (-1, 1), (1, 1), (0, 0))], axis=0); c = mix(c, ramp(CRM, t), np.clip(soft + 1.3 * gf * (soft > 0) * (soft < 1), 0, 1)); dk = deep(P, N); c = mix(c, ramp(['#3a1010', '#621c16', '#8a2c1c', '#b0482c'], t), dk * .9); fk = smooth(.70, .76, noise3(P, 38., 2)) * smooth(.15, .5, dk + .25 * smooth(.45, .2, np.abs(P[:, 1] - .62))) * ~cr; c = mix(c, X('#a858e8'), fk); return np.ones(len(A)), c, fk * .25
 def pouch(A, N, q, P):
     d, j = cKDTree(CL).query(P); under = P[:, 1] - CL[j, 1]; m = smooth(.15, .02, d) * smooth(.012, -.010, under) * smooth(.21, .08, np.abs(P[:, 0])) * (P[:, 2] > 0); return m, '#ff9c1c', 1.8
 def shine(A, N, q, P):      # violet light of the two bowls: on the cheek by the raised one, on chest and throat
-    ck = smooth(.30, .08, np.linalg.norm(P - h(.17, -.07, .08), axis=1)) * smooth(-.2, .5, N[:, 0]); ch = smooth(.42, .14, np.linalg.norm((P - V(-.12, 1.06, .42)) * V(1, .9, 1), axis=1)) * smooth(-.2, .6, N[:, 2] - .4 * N[:, 0]); m = np.maximum(ck, ch); return m * .62, '#b450f0', .42
+    ck = smooth(.15, .03, np.linalg.norm(P - h(.17, -.08, .07), axis=1)) * smooth(.1, .8, N[:, 0]); ch = smooth(.30, .08, np.linalg.norm((P - V(-.13, 1.04, .40)) * V(1, .9, 1), axis=1)) * smooth(-.2, .6, N[:, 2] - .4 * N[:, 0]); m = np.maximum(ck, ch); return m * .36, '#b450f0', .50
 def rimlight(A, N, q, P):
     d, j = cKDTree(CL).query(P); m = smooth(.042, .022, d) * (P[:, 2] > 0); return m, '#ffc030', .9
 K.pal('claw', ['#2a1030', '#6a3a60', '#c89ab0'], rough=.5)

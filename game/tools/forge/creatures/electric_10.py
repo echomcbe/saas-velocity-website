@@ -12,7 +12,10 @@ b, B = K.b, K.b.bone; h = K.h; K.hc = V(0, .640, .300)
 b.ell('tail0', DC + V(0, 0, .0), V(DR, DR * .98, .105), .06); b.ell('tail0', DC + V(0, -.06, -.05), V(.30, .34, .17), .10); b.cap('tail0', V(0, .62, -.27), DC + V(0, -.28, -.03), .12, .11, .10)
 for x in (.075,): b.ell('jaw', V(x - .020, .512, .512), V(.060, .046, .048), .035)
 b.ell('head', V(.10, .80, .34), V(.10, .09, .09), .09)
-for i, (a, r3) in enumerate(((24, .52), (76, .80), (112, .78), (150, .82))): b.ell(f'l{i}cR', V(r3 * np.sin(np.radians(a)), .045, .08 + r3 * np.cos(np.radians(a))), V(.072, .062, .072), .045)
+PAWS = []
+for i, (a, r3) in enumerate(((24, .56), (76, .80), (112, .78), (150, .82))):
+    c = V(r3 * np.sin(np.radians(a)), .045, .08 + r3 * np.cos(np.radians(a))); d = unit(V(np.sin(np.radians(a)) * .6, 0, np.cos(np.radians(a)) * .6 + .7)); s_ = unit(np.cross(V(0, 1, 0), d)); PAWS.append((c, d, s_)); b.ell(f'l{i}cR', c, V(.053, .046, .052), .036)
+    for q in (1, -1): b.ell(f'l{i}cR', c + d * .033 + s_ * q * .021 - V(0, .014, 0), V(.027, .026, .027), .009)
 K.freeze()
 EG = unit(V(.24, .04, .97)); ER = .136
 EC, _ = kind_eye(K, F, V(.136, .668, .36), EG, ER, ('#050c34', '#104a90', '#3fb4e4'), lid=('#0b1038', '#1c2670', '#3c4cac'), hi=50, lo=50, tilt=6, sink=.66, pupil=.60, look=(.14, .04, .99), iris_=.90, glow=.18)
@@ -46,8 +49,12 @@ def velvet(P):      # fine fur painted stroke by stroke, short on the face
 def shield(P):
     bolt, glow_, web, heart, hal = sun(P); c = ramp(['#090a28', '#10134a', '#1c1a5e'], np.clip(.5 + noise3(P, 11., 3) - .5, 0, 1)); c = mix(c, hexc('#6a74d8'), web); c = mix(c, hexc('#8a5cff'), np.clip(glow_ * .75 + hal, 0, 1)); c = mix(c, hexc('#ece4ff'), bolt); c = mix(c, hexc('#ffffff'), heart); return c, np.clip(np.maximum.reduce([bolt, heart, glow_ * .55, hal * .7, web * .18]), 0, 1)
 ond = lambda P: (np.linalg.norm(P[:, :2] - DC[:2], axis=1) < DR * 1.1) & (P[:, 2] < DC[2] + .22) & (P[:, 1] > .70)
-F.fn('rim_', living(lambda P: mix(velvet(P), hexc('#4a38b0'), .4), .05, .10, lambda P, t, a: hexc('#b48cff')[None] * (smooth(.55, 1., t) * .7)[:, None]))
-def legc(P): A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; far = smooth(.34, .50, np.hypot(A[:, 0], A[:, 2] - .08)) * smooth(.80, .62, A[:, 1]); c = velvet(P); c = mix(c, hexc('#2fa8d0'), far * smooth(.55, .85, np.cos(A[:, 1] * 38) * .5 + .5) * smooth(.40, .20, A[:, 1]) * .8); c = mix(c, ramp(['#c9b8f0', '#fff3d0'], np.clip(.5 + .4 * (noise3(P, 14., 2) - .5), 0, 1)), smooth(.14, .06, A[:, 1])); face_ = smooth(1.25, .65, np.linalg.norm((A - V(.0, .512, .53)) / V(.135, .068, .10), axis=1)); c = mix(c, hexc('#b4d8f8'), face_); smile = smooth(.011, .004, np.abs(A[:, 1] - (.474 + 2.6 * (A[:, 0] - .028) ** 2))) * (A[:, 0] < .075) * (A[:, 2] > .49); c = mix(c, hexc('#141a4c'), smile); c = mix(c, hexc('#d070b8'), smooth(1.3, .5, np.linalg.norm((A - V(.175, .530, .47)) / V(.055, .035, .08), axis=1)) * .55); palp = smooth(1.2, .8, np.linalg.norm((A - V(.085, .45, .53)) / V(.075, .12, .09), axis=1)); return mix(c, hexc('#dff4ff'), palp)
+F.fn('rim_', living(lambda P: mix(velvet(P), hexc('#4a38b0'), .4), .05, .10, lambda P, t, a: hexc('#a88cf4')[None] * (smooth(.45, 1., t) * .5)[:, None]))
+def paw(A, P, c):
+    st_ = noise3(P * V(120, 30, 120), 1., 2) - .5; p_ = ramp(['#8d78cc', '#a590de', '#bda9ec', '#d2c2f6'], np.clip(.55 + 5.0 * (P[:, 1] - .05) + .5 * (noise3(P, 22., 3) - .5) + .9 * st_, 0, 1)); on = smooth(.215, .060, A[:, 1] + .045 * st_ + .03 * (noise3(P, 30., 2) - .5)); c = mix(c, p_, on)
+    for q, d, s_ in PAWS: r = A - q; c = mix(c, hexc('#5c489c'), smooth(.0065, .0015, np.abs(r @ s_)) * smooth(.022, .045, r @ d) * smooth(.09, .055, A[:, 1]) * .9)
+    return c
+def legc(P): A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; far = smooth(.34, .50, np.hypot(A[:, 0], A[:, 2] - .08)) * smooth(.80, .62, A[:, 1]); c = velvet(P); c = mix(c, hexc('#2fa8d0'), far * smooth(.55, .85, np.cos(A[:, 1] * 38) * .5 + .5) * smooth(.40, .20, A[:, 1]) * .8); c = paw(A, P, c); face_ = smooth(1.25, .65, np.linalg.norm((A - V(.0, .512, .53)) / V(.135, .068, .10), axis=1)); c = mix(c, hexc('#b4d8f8'), face_); smile = smooth(.011, .004, np.abs(A[:, 1] - (.474 + 2.6 * (A[:, 0] - .028) ** 2))) * (A[:, 0] < .075) * (A[:, 2] > .49); c = mix(c, hexc('#141a4c'), smile); c = mix(c, hexc('#d070b8'), smooth(1.3, .5, np.linalg.norm((A - V(.175, .530, .47)) / V(.055, .035, .08), axis=1)) * .55); palp = smooth(1.2, .8, np.linalg.norm((A - V(.085, .45, .53)) / V(.075, .12, .09), axis=1)); return mix(c, hexc('#dff4ff'), palp)
 F.fn('coat_', living(legc, .09, .12))
 def two(v, f, pal, t, bone, mirror):
     for q, f_ in ((v, f), (v + unit(np.cross(v[f[0, 1]] - v[f[0, 0]], v[f[0, 2]] - v[f[0, 0]])) * -.0012, f[:, ::-1])): F.mesh(q, f_, pal, t, np.zeros(len(t)), bone, mirror)
@@ -62,17 +69,18 @@ for i, pts in enumerate(JP):
             two(np.array([p_ - n_ * .006 - w, p_ - n_ * .006 + w, p_ + d * L_ * .55 + w * .55, p_ + d * L_ * .55 - w * .55, p_ + d * L_]), np.array([[0, 1, 2], [0, 2, 3], [3, 2, 4]]), 'coat_', np.r_[.3, .3, .7, .7, 1.], f'l{i}{name}R', True)
     for fr, rot_ in ((.22, .4), (.55, -.7)):      # little static sparks at the leg bands
         c_ = lerp(Q[2], Q[3], fr); o = unit(V(Q[2][0], 0, Q[2][2] - .08) * 1.0 + V(rot_ * .6, .35, .3)); p_, n_ = K.hit(c_, o, .3); q = unit(np.cross(n_, V(0, 1, 0))); u_ = V(0, 1, 0)
-        for k2 in range(4):      # a few hair-fine crackles flying off in different ways
-            d_ = unit(n_ + g.normal(0, .8, 3)); P_ = [p_]
-            for m in range(3): P_.append(P_[-1] + d_ * .014 + g.normal(0, .009, 3))
-            F.tube(np.array(P_), np.linspace(.0030, .0005, 4), 'bolt_', f'l{i}cR', seg=3, mirror=True, raw=True, cap=False)
-# the hairs round the edge of the shield, gold at their points
-a = np.linspace(0, 2 * np.pi, 111)[:-1]
-for i, t in enumerate(a):
+        for k2 in range(3):      # a few fine crackles flying off in different ways
+            d_ = unit(n_ * 1.3 + g.normal(0, .8, 3)); P_ = [p_]
+            for m in range(3): P_.append(P_[-1] + d_ * .022 + g.normal(0, .012, 3))
+            F.tube(np.array(P_), np.linspace(.0050, .0009, 4), 'bolt_', f'l{i}cR', seg=3, mirror=True, raw=True, cap=False)
+            f_ = [P_[1], P_[1] + unit(d_ + g.normal(0, .9, 3)) * .030]; f_.append(f_[1] + unit(d_ + g.normal(0, .9, 3)) * .022); F.tube(np.array(f_), np.array([.0034, .0022, .0007]), 'bolt_', f'l{i}cR', seg=3, mirror=True, raw=True, cap=False)
+# the hairs round the edge of the shield: many fine ones of uneven length, combed gently upward
+for t in np.linspace(0, 2 * np.pi, 231)[:-1]:
     if np.sin(t) < -.80: continue
-    d = V(np.cos(t), np.sin(t), 0); l = (.085 + .030 * np.sin(i * 1.7)) * g.uniform(.85, 1.15)
-    for dz in (.045, -.045):
-        p = DC + d * DR * .955 + V(0, 0, dz); e = unit(d + V(0, 0, dz * 3) + g.normal(0, .12, 3)); q = unit(np.cross(e, V(0, 0, 1))) * .019; v = np.array([p - q, p + q, p + e * l * .55 + q * .6, p + e * l * .55 - q * .6, p + e * l]); f = np.array([[0, 1, 2], [0, 2, 3], [3, 2, 4]]); two(v, f, 'rim_', np.r_[0, 0, .55, .55, 1.], 'tail0', False)
+    for dz, ln, out_ in ((.040, .052, .965), (0., .070, .975), (-.040, .052, .965)):
+        t_ = t + g.uniform(-.014, .014); d = V(np.cos(t_), np.sin(t_), 0); sw = V(-np.sin(t_), np.cos(t_), 0) * (1 if np.cos(t_) > 0 else -1); l = ln * g.uniform(.65, 1.3)
+        p = DC + d * DR * out_ + V(0, 0, dz + g.uniform(-.008, .008)); e = unit(d + V(0, 0, dz * 3) + sw * .38 + g.normal(0, .09, 3)); q = unit(np.cross(e, V(0, 0, 1))) * .0085; m_ = p + e * l * .55 + sw * l * .03
+        two(np.array([p - q, p + q, m_ + q * .55, m_ - q * .55, p + e * l + sw * l * .16]), np.array([[0, 1, 2], [0, 2, 3], [3, 2, 4]]), 'rim_', np.r_[0, 0, .5, .5, 1.], 'tail0', False)
 K.coat('#2a3592', '#1d2672', '#171d5c', 'fur', .022, .5, marks=[lambda A, N, q, P: (np.ones(len(P)), legc(P), 0.), lambda A, N, q, P: (ond(P) * 1., shield(P)[0], shield(P)[1] * .8)], tone=.14, gap=.3, mouthc='#0a0c24')
 K.pose = {'chest': [-.06, .05, 0], 'head': [-.04, .16, .06], 'tail0': [.06, 0, 0], 'l0aR': [-.04, 0, 0], 'l0aL': [-.02, 0, 0]}
 wonder(K, trace='sparks', power=(0, 1.06, -.22), reach=.4)

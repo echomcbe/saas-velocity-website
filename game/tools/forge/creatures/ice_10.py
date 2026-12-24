@@ -106,11 +106,6 @@ def wing(sx, nrm, out=0.):
         for row, (cnt, a_, c_, Ln, w_, lift) in enumerate(((6, j0, j1, .150, .048, .062), (5, lerp(j0, j1, .75), lerp(j1, j2, .30), .170, .046, .050))):
             for i in range(cnt):
                 u = i / (cnt - 1.); p = lerp(a_, c_, u) + nn * (lift + out - .006 * i) + acr * (.010 + .02 * rg.random()); plate('dnv' if row == 0 else 'plate', p, unit(hand + acr * (.45 - .25 * u)), nn, Ln * rg.uniform(.9, 1.1), w_, bn_a if row == 0 else bn_b, curl=-.04, mirror=False)
-    sc = .55 if sx > 0 else .50
-    for i, (spread, ln, st, w_) in enumerate(((-.16, .50, .10, .050), (.02, .45, .08, .050), (.22, .36, .06, .046), (.42, .27, .04, .040), (.66, .19, .02, .034))):
-        p = lerp(j1, j2, st) + acr * (.016 * i) + n * (.030 + out - .007 * i); plate('blade', p, unit(hand + acr * spread), n, ln * sc, w_, bn_b, shape=(.55, .95, 1., .86, .55, .02), curl=0., mirror=False)
-    K.rope(line([j0 + n * .06, j1 + n * .055, j1 + hand * .14 + n * .035, j1 + unit(hand - acr * .16) * .55 + n * .03], 14), [.012, .011, .008, .001], 'rim', bn_b if False else bn_a, seg=6, up=n) if False else None
-    if sx > 0: K.rope(line([lerp(j1, j2, .12) + n * .042, j1 + unit(hand - acr * .15) * .30 + n * .034, j1 + unit(hand - acr * .16) * .58 + n * .030], 12), [.011, .009, .006, .001], 'rim', bn_b, seg=6, up=n)
 wing(1, (1, .25, .35)); wing(-1, G2.T @ unit(V(.12, -.05, 1)), .050)
 # the guard: a long blade of clear ice, held out beside the body, clear of it, tip up
 Gc = eulerm(*chest_p); G1 = eulerm(*K.pose['waL']) @ Gc; m_ = V(-1, 1, 1); piv = V(0, .57, .02); wr = piv + Gc @ (J0 * m_ - piv) + G1 @ ((J1 - J0) * m_)      # where the wrist is after the pose
@@ -118,56 +113,51 @@ def back_(q): return J1 * m_ + G2.T @ (V(*q) - wr)      # a place as one sees it
 hand_ = wr + G2 @ (unit(J2 * m_ - J1 * m_) * .17); print('wrist', np.round(wr, 3), 'hand', np.round(hand_, 3))
 def ice(t, x):
     a = x * PI; ed = np.abs(np.sin(a)); run = nz(t, x, 2.0, 5., 4, 3) - .5
-    c = R3(['#0e2c80', '#1c66c8', '#44b4ea', '#a4e8fc', '#f4feff'], .16 + .55 * t + .55 * run + .28 * np.cos(a)); c = mix(c, hexc('#ffffff'), np.clip(smooth(.90, .99, np.abs(np.cos(a * .5 + 0))) * 0 + smooth(.93, 1.0, ed) + .7 * smooth(.9, 1, t), 0, 1)); return c, np.ones(t.shape), c * (.30 + .30 * smooth(.93, 1.0, ed))[..., None]
-S.tex('sword', 256, 64, ice, blend=False, rough=.05)
-d_ = unit(V(-.30, .93, .16)); foot = hand_ - d_ * .06; LB = .68; q_ = unit(np.cross(d_, V(.16, 0, 1))); f_ = unit(np.cross(q_, d_)); f_ = f_ if f_[2] > 0 else -f_
-tq = np.array([0, .10, .16, .34, .60, .80, .92, 1.0]); wd = np.array([.022, .030, .070, .082, .074, .056, .032, .001])
-G = np.array([[back_(foot + d_ * LB * t + q_ * w * cx + f_ * w * .30 * cz) for cx, cz in ((1, 0), (0, 1), (-1, 0), (0, -1), (1, 0))] for t, w in zip(tq, wd)])
+    c = R3(['#0e2c80', '#1c66c8', '#44b4ea', '#a4e8fc', '#f4feff'], .14 + .62 * t + .45 * run + .24 * np.cos(a)); c = mix(c, hexc('#ffffff'), np.clip(smooth(.93, 1.0, ed) + .8 * smooth(.86, 1, t), 0, 1))
+    lx = np.abs(np.abs(x) - .5 - .14 * np.sin(8.5 * t)); line_ = smooth(.17, .03, lx) * smooth(.10, .26, t) * smooth(.90, .70, t); au = R3(['#4ff0b0', '#6fe8ff', '#8a78f0', '#d88af0', '#7df0c4'], (t - .1) * 1.25 + .2 * run); c = mix(c, au, .92 * line_)      # the aurora, deep in the ice
+    return c, np.ones(t.shape), c * (.28 + .30 * smooth(.93, 1.0, ed) + .45 * line_)[..., None]
+S.tex('sword', 256, 128, ice, blend=False, rough=.05)
+d_ = unit(V(-.30, .93, .16)); foot = hand_ - d_ * .08; LB = .85; q_ = unit(np.cross(d_, V(.16, 0, 1))); f_ = unit(np.cross(q_, d_)); f_ = f_ if f_[2] > 0 else -f_
+tq = np.array([0, .08, .18, .36, .56, .74, .88, 1.0]); wd = np.array([.020, .034, .051, .055, .050, .039, .022, .0005])
+G = np.array([[back_(foot + d_ * LB * t + q_ * w * cx + f_ * w * .34 * cz) for cx, cz in ((1, 0), (0, 1), (-1, 0), (0, -1), (1, 0))] for t, w in zip(tq, wd)])
 for k in range(4):      # four flat faces, each with its own light
-    P_ = G[:, k:k + 2]; nn = unit3(np.cross(P_[2, 1] - P_[2, 0], P_[3, 0] - P_[2, 0])[None])[0]; mid = P_[2].mean(0) - G[2, :4].mean(0); nn = nn if nn @ mid > 0 else -nn
+    P_ = G[:, k:k + 2]; nn = unit3(np.cross(P_[3, 1] - P_[3, 0], P_[4, 0] - P_[3, 0])[None])[0]; mid = P_[3].mean(0) - G[3, :4].mean(0); nn = nn if nn @ mid > 0 else -nn
     S.grid('sword', P_, np.tile(nn, (8, 2, 1)), np.tile(tq[:, None], (1, 2)), np.tile(np.array([k / 4., (k + 1) / 4.])[None], (8, 1)), 'wbL')
-for sd in (1, -1):      # the guard of the hilt: two short points
-    c0 = foot + d_ * LB * .12; plate('plate', back_(c0), unit(G2.T @ unit(q_ * sd + d_ * .35)), unit(G2.T @ f_), .14, .030, 'wbL', shape=(.8, 1., .6, .02), curl=0., mirror=False)
-for k in range(5): a_ = k / 5 * 2.6 - 1.6; o = f_ * np.cos(a_) * .050 - q_ * np.sin(a_) * .050; plate('plate' if k % 2 else 'dnv', back_(hand_ + o + d_ * (.02 * k - .05) - V(-.05, .02, .06)), unit(G2.T @ unit(V(-.55, .25 + .05 * k, .5) * .4 + d_ * .1 - q_ * .5)), unit(G2.T @ unit(o)), .12, .038, 'wbL', curl=-.08, mirror=False)      # the paddle closes round the grip
+for k, (sq, sf, ln, w_, lean_, tex) in enumerate(((.9, .5, .36, .044, .16, 'dnv'), (-.9, .5, .33, .042, -.14, 'dnv'), (.3, 1., .30, .046, .07, 'plate'), (-.35, 1., .25, .042, -.09, 'dnv'), (.6, .9, .22, .038, .24, 'plate'), (.9, -.5, .34, .044, .14, 'dnv'), (-.8, -.6, .30, .042, -.12, 'plate'), (0, -1., .27, .048, .02, 'dnv'))):      # the wing's own feathers run up round its root
+    c0 = hand_ - d_ * (.12 - .008 * k) + q_ * sq * .030 + f_ * sf * .026 - G2 @ (unit(J2 * m_ - J1 * m_) * .03); plate(tex, back_(c0), unit(G2.T @ unit(d_ + q_ * lean_)), unit(G2.T @ unit(f_ * sf + q_ * sq * .6)), ln, w_, 'wbL', shape=(.75, 1., .78, .02), curl=-.02, mirror=False)
 # ---- the cape of frosted feathers: from the nape to the ground, wider as it falls, its hem turned to frost
 def capepaint(t, x):
-    u = (x + 1) / 2; rows = 7.; r = t * rows; row = np.floor(r); uu = u * 11 + .5 * (row % 2); fx = np.abs((uu % 1) - .5) * 2; edge = (r - row) - (1 - fx ** 1.6) * .55; k = (edge % 1.0)
-    c = R3(['#3f62b8', '#8aa4e6', '#d8e6ff', '#ffffff'], .06 + 1.0 * k); c = mix(c, hexc('#7fd0f4'), smooth(.55, 1.0, t) * .65); c = mix(c, hexc('#ffffff'), smooth(.10, .02, fx) * .5)
-    c = mix(c, hexc('#2f8ad8'), smooth(.86, .96, np.abs(x))); c = mix(c, hexc('#f2fdff'), np.clip(smooth(.95, .99, np.abs(x)) + smooth(.95, .99, t), 0, 1)); return c, np.ones(t.shape), c * (.08 + .12 * smooth(.6, 1, t))[..., None]
-S.tex('mantle', 384, 256, capepaint, blend=False, rough=.6)
+    fold = np.cos(x * PI * 5.5); soft = nz(t, x, 2.5, 5., 12, 3) - .5; fr = nz(t, x, 26., 40., 7, 2) - .5
+    c = R3(['#1e1760', '#2e2a8c', '#3d55b4', '#62a0e0', '#a8d8f6', '#eefaff'], t * 1.02 + .14 * soft - .02); c = c * (1 - .24 * smooth(.2, -.9, fold) * smooth(.03, .3, t))[..., None]; c = mix(c, hexc('#cfe4ff'), .16 * smooth(.3, 1., fold) * smooth(.08, .4, t))
+    hem = smooth(.70, .98, t + .20 * soft); c = mix(c, hexc('#ffffff'), np.clip(smooth(.10, .30, fr) * hem * 1.3, 0, 1))      # frost on the hem
+    al = 1 - .24 * smooth(.76, .96, t) * (1 - smooth(.08, .26, fr)); return c, al, c * (.05 + .16 * hem)[..., None]
+S.tex('mantle', 384, 384, capepaint, blend=True, rough=.5)
 def mantle():
-    nu, m = 43, 15; u = np.linspace(-1, 1, nu); pt = np.abs(((u * 5.25 + .5) % 1) - .5) * 2; G = np.zeros((m, nu, 3))      # pt: 0 at the middle of a hem point, 1 between two
+    nu, m = 49, 15; u = np.linspace(-1, 1, nu); G = np.zeros((m, nu, 3)); fc = np.cos(u * PI * 5.5)
     for j, v in enumerate(np.linspace(0, 1, m)):
-        hw = np.interp(v, [0, .2, .5, .8, 1], [.22, .40, .58, .76, .90]); x = hw * np.sin(u * 1.35) / np.sin(1.35)
-        y = np.interp(v, [0, .2, .5, .8, .9, 1], [.765, .61, .31, .050, .022, .015]) - .035 * u * u * (1 - v)
-        zc = np.interp(v, [0, .2, .5, .8, 1], [-.17, -.31, -.45, -.58, -.86]); ze = np.interp(v, [0, .2, .5, .8, 1], [-.02, -.02, -.01, -.04, -.16]); z = lerp(zc, ze, np.abs(u) ** 2.2)
-        fold = np.cos(u * PI * 4.0) * .035 * smooth(.05, .6, v); z = z - fold; y = y + .012 * np.clip(fold / .035, -1, 1) * (v < .85)
-        if j >= m - 2: z = z + (.085 if j == m - 1 else .03) * pt; x = x * (1 - .02 * pt)
-        G[j] = np.stack([x, np.maximum(y, .012), z], 1)
-    N = np.cross(np.gradient(G, axis=1), np.gradient(G, axis=0)); N = unit3(N.reshape(-1, 3)).reshape(G.shape); N = N * (-np.sign(N[7, nu // 2, 2]) or 1.); N = unit3((N + V(0, .25, 0)).reshape(-1, 3)).reshape(G.shape)
-    tt, xx = np.meshgrid(np.linspace(0, 1, m), (u + 1) / 2, indexing='ij'); v_ = tt
-    S.grid('mantle', G, N, tt, xx, [('chest', 1 - smooth(.15, .75, v_)), ('hips', smooth(.15, .75, v_))])
+        hw = np.interp(v, [0, .12, .3, .55, .8, 1], [.245, .37, .50, .62, .70, .76]); x = hw * np.sin(u * 1.3) / np.sin(1.3)
+        y = np.interp(v, [0, .12, .3, .55, .8, .9, 1], [.735, .675, .50, .26, .050, .018, .012]) - .03 * u * u * (1 - v)
+        zc = np.interp(v, [0, .12, .3, .55, .8, 1], [-.195, -.30, -.40, -.50, -.62, -.90]); ze = np.interp(v, [0, .12, .3, .55, .8, 1], [.015, -.02, -.03, -.04, -.08, -.22]); z = lerp(zc, ze, np.abs(u) ** 2.2)
+        deep = .068 * smooth(.02, .45, v) * (1 - .35 * smooth(.85, 1, v)); z = z - fc * deep; x = x + np.sin(u * PI * 5.5) * deep * .35
+        y = y + .016 * fc * smooth(.75, .9, v) * (v < .95)
+        G[j] = np.stack([x, np.maximum(y, .010), z], 1)
+    N = np.cross(np.gradient(G, axis=1), np.gradient(G, axis=0)); N = unit3(N.reshape(-1, 3)).reshape(G.shape); N = N * (-np.sign(N[5, nu // 2, 2]) or 1.); N = unit3((N + V(0, .2, 0)).reshape(-1, 3)).reshape(G.shape)
+    tt, xx = np.meshgrid(np.linspace(0, 1, m), (u + 1) / 2, indexing='ij'); S.grid('mantle', G, N, tt, xx, [('chest', 1 - smooth(.15, .75, tt)), ('hips', smooth(.15, .75, tt))])
 mantle()
-def capefeather(p0, end, w, tex, bone, out):
-    p0, end = V(*p0), V(*end); mid = lerp(p0, end, .45) + V(*out); t = np.linspace(0, 1, 5); C = (1 - t)[:, None] ** 2 * p0 + (2 * t * (1 - t))[:, None] * mid + (t ** 2)[:, None] * end
-    T_ = unit3(np.gradient(C, axis=0)); n = unit(V(end[0] * 1.2, .25, -1)); Q = unit3(np.cross(T_, n)); X = np.array([-1., 0, 1]); W = np.array([.60, 1.05, 1.15, .85, .06]) * w
-    G = C[:, None] + Q[:, None] * (W[:, None] * X[None])[..., None] + n * (W * .25)[:, None, None] * (X == 0)[None, :, None]; Nn = unit3((n + V(0, .25, 0) + .3 * X[:, None, None] * Q[None, :]).transpose(1, 0, 2).reshape(-1, 3)).reshape(5, 3, 3)
-    S.grid(tex, G, Nn, np.tile(t[:, None], (1, 3)), np.tile(X[None] * .5 + .5, (5, 1)), bone, False)
-for i in range(11):      # a collar of long feathers over its top
-    u = lerp(-1, 1, i / 10.); p0 = V(.20 * u, .775 - .05 * u * u, -.13 - .07 * (1 - u * u)); end = V(.36 * u, .52 + .04 * u * u + rg.uniform(-.02, .02), -.38 + .24 * u * u)
-    capefeather(p0, end, .062, 'cape' if i % 2 else 'frost', 'chest', (.03 * u, .03, -.10))
 # ================================================================ the plume: long frost feathers swept back from the brows
-S.tex('plume', 256, 64, lambda t, x: (lambda st: (lambda c: (c, np.ones(t.shape), c * (.10 + .16 * smooth(.5, 1, t))[..., None]))(mix(R3(['#1f62c0', '#48aee8', '#a8e2fa', '#eefbff', '#ffffff'], t * .9 + .08 + .55 * st), hexc('#ffffff'), smooth(.20, .02, np.abs(x)) * .5)))(nz(t, x, 1.5, 9., 6, 3) - .5), blend=False, rough=.45)
-CREST = [(0, .185, .150), (0, .400, .060), (0, .520, -.170), (0, .525, -.460), (0, .445, -.730), (0, .320, -.940), (0, .170, -1.090)]
-def plume(off, ln, w, ph):
-    C = line([h(*p) for p in CREST], 40); n = 9; q = np.linspace(0, ln, n); C = np.array([C[int(round(a * 39))] for a in q]); t = np.linspace(0, 1, n)
-    C = C + np.c_[off[0] * np.sin(PI * np.clip(t * .85, 0, 1)) + off[0] * t * .4, off[1] * smooth(0, .35, t), np.zeros(n)]
-    C[:, 0] += .40 * smooth(.12, 1., t) ** 1.4
-    T_ = unit3(np.gradient(C, axis=0)); Q = unit3(np.cross(T_, V(1., 0, 0))); X = np.array([-1., 0, 1]); W = np.interp(t, [0, .18, .42, .66, .86, 1], [.35, .90, 1.15, .95, .55, .02]) * w
-    G = C[:, None] + Q[:, None] * (W[:, None] * X[None])[..., None]; G[:, 1, 0] += W * .42 * (1 if off[0] >= 0 else -1)
-    N = np.stack([unit3(np.tile(V(1. if off[0] >= 0 else -1., .25, 0), (n, 1)) + .45 * x * Q) for x in X], 1); S.grid('plume', G, N, np.tile(t[:, None], (1, 3)), np.tile(X[None] * .5 + .5, (n, 1)), 'head')
-for sd in (1, -1):
-    for off, ln, w, ph in (((.012, .000), 1.0, .100, 0), ((.050, -.050), .88, .078, 1), ((.030, .045), .80, .066, 2), ((.072, -.105), .66, .056, 3)): plume((off[0] * sd, off[1]), ln * (1 if sd > 0 else .97), w, ph)
+def plume():
+    n_ = 14
+    for i in range(n_):
+        u = i / (n_ - 1.); ph = rad(lerp(48, 142, u)); sd = 1 if i % 2 else -1; sp = sd * (.012 + .030 * ((i * 3) % 4) / 3.) * (.6 + .4 * np.sin(PI * u))
+        root = (0, .012 + .238 * np.sin(ph), -.005 + .236 * np.cos(ph))
+        pts = [root, (sp * .8 + .012, lerp(.450, .315, u), lerp(.085, -.300, u)), (sp * 1.8 + .085, lerp(.610, .360, u), lerp(-.190, -.480, u)), (sp * 2.4 + .235, lerp(.500, .160, u), lerp(-.500, -.600, u)), (sp * 2.6 + .370, lerp(.215, -.150, u), lerp(-.650, -.610, u)), (sp * 2.6 + .430, lerp(-.070, -.340, u), lerp(-.670, -.575, u))]
+        C = line([h(*p) for p in pts], 26); K.rope(C[::2], [.0085, .007, .0055, .004, .002, .001], 'quill', 'head', seg=4, up=V(1, .2, 0))
+        T_ = unit3(np.gradient(C, axis=0)); side = unit3(np.cross(T_, np.tile(unit(V(1, .12, 0)), (len(C), 1)))); roll = sd * .45 + .2 * np.sin(2.3 * i); side = side * np.cos(roll) + np.cross(T_, side) * np.sin(roll); w = .118 * (1 - .15 * u); nb = 10
+        for k in range(nb):
+            a = (k + .9) / (nb + .7); j = int(a * 25); wl = w * np.sin(PI * (a * .80 + .14)) ** .6 * rg.uniform(.9, 1.1)
+            for s_ in (1, -1):
+                d = unit(T_[j] * .93 + side[j] * s_ * (.40 if s_ > 0 else .34)); plate('blade' if a > .66 else ('cape' if (k + i) % 3 else 'frost'), C[j], d, unit(np.cross(side[j], T_[j])), wl * (2.3 if s_ > 0 else 1.9), wl * .25, 'head', shape=(.7, 1., .04), curl=0., mirror=False)
+plume()
 # ---- frost claws
 for q in toes: d_ = unit(q - V(.145, .03, .03)); K.crystal(q + d_ * .004 + V(0, -.004, 0), unit(d_ + V(0, -.25, 0)), .058, .011, 'claw', 'baR', sides=5)
 # ================================================================ paint

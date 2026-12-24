@@ -21,9 +21,9 @@ e2 = unit(V(.82, .22, .52)); c2 = seat(K, V(.16, .72, .30), e2, .050, .9); ball_
 def sun(P):      # mirror-equal about the middle line: straight rays of three fine threads each, shorter waving ones between them, and a sagging web strung from ray to ray; nothing turns
     d = P[:, :2] - DC[:2]; r = np.linalg.norm(d, axis=1) / DR; th = np.arctan2(np.abs(d[:, 0]), d[:, 1]); n = 8; step = np.pi / n
     k = th / step; u = k - np.floor(k + .5); arc = np.abs(u) * step * r      # distance to the nearest long ray
-    spread = .058 * np.sin(np.pi * np.clip((r - .12) / .80, 0, 1)); thr = lambda off: smooth(.022, .008, np.abs(arc - off))
+    spread = .058 * np.sin(np.pi * np.clip((r - .12) / .80, 0, 1)); thr = lambda off: smooth(.017, .006, np.abs(arc - off))
     ray = np.maximum.reduce([thr(0 * r), thr(spread) * .9]) * smooth(.93, .86, r) * smooth(.12, .20, r)
-    u2 = (k % 1) - .5; wav = np.abs(u2 * step * r - .022 * np.sin(r * 26)); short = smooth(.028, .011, wav) * smooth(.66, .56, r) * smooth(.18, .26, r)
+    u2 = (k % 1) - .5; wav = np.abs(u2 * step * r - .022 * np.sin(r * 26)); short = smooth(.022, .009, wav) * smooth(.66, .56, r) * smooth(.18, .26, r)
     sag = .045 * (1 - (2 * u) ** 2); web = 0 * r
     for c in (.40, .60, .78): web = np.maximum(web, smooth(.022, .008, np.abs(r - (c - sag * c * 1.3))) * .7)
     heart = smooth(.24, .12, r); rim = smooth(.034, .012, np.abs(r - (.93 - sag * .9))); line = np.clip(np.maximum.reduce([ray, short, web, rim]), 0, 1)
@@ -53,7 +53,7 @@ for i, t in enumerate(a):
     d = V(np.cos(t), np.sin(t), 0); l = (.085 + .030 * np.sin(i * 1.7)) * g.uniform(.85, 1.15)
     for dz in (.045, -.045):
         p = DC + d * DR * .955 + V(0, 0, dz); e = unit(d + V(0, 0, dz * 3) + g.normal(0, .12, 3)); q = unit(np.cross(e, V(0, 0, 1))) * .019; v = np.array([p - q, p + q, p + e * l * .55 + q * .6, p + e * l * .55 - q * .6, p + e * l]); f = np.array([[0, 1, 2], [0, 2, 3], [3, 2, 4]]); two(v, f, 'rim_', np.r_[0, 0, .55, .55, 1.], 'tail0', False)
-K.coat('#2a3592', '#1d2672', '#171d5c', 'fur', .022, .5, marks=[lambda A, N, q, P: (np.ones(len(P)), legc(P), 0.), lambda A, N, q, P: (ond(P) * 1., shield(P)[0], shield(P)[1] * .95)], tone=.14, gap=.3, mouthc='#0a0c24')
+K.coat('#2a3592', '#1d2672', '#171d5c', 'fur', .022, .5, marks=[lambda A, N, q, P: (np.ones(len(P)), legc(P), 0.), lambda A, N, q, P: (ond(P) * 1., shield(P)[0], shield(P)[1] * .6)], tone=.14, gap=.3, mouthc='#0a0c24')
 K.pose = {'chest': [-.06, .05, 0], 'head': [-.04, .16, .06], 'tail0': [.06, 0, 0], 'l0aR': [-.04, 0, 0], 'l0aL': [-.02, 0, 0]}
 wonder(K, trace='sparks', power=(0, 1.06, -.22), reach=.4)
 from solid import solid; solid(K)

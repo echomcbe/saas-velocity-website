@@ -1,6 +1,7 @@
 // Arenas of fire, water, ice, earth, leaf and magic.
 import { S, V, TAU, PI, sin, cos, abs, min, max, sqrt, hypot, round, lerp, clamp, noise, W, P, H0, annulus, stage, rays, ringOf, gy, spike, limb, entry } from './stage.js';
 import { tideLand, brokenGeode } from './lands.js';
+import { lavaOrgan, frozenGeyser, stoneWood, figTowers } from './lands2.js';
 import * as N from '../kit/nature.js';
 import * as H from '../kit/shapes.js';
 import { K as KF } from '../towns/cinderhorn.js';
@@ -21,6 +22,7 @@ export const fire = { id: 'arena_fire', seed: 201, finish: { cell: 1.35 }, build
   // the nest: a bowl of glass feathers with ash and one white-hot egg-shaped ember
   B.at(-19, gy(B, -19, -F - 13), -F - 13, .35, () => { B.lathe(spire, 0, -1, 0, [[9.5, 0], [8.6, 2.2], [6.8, 3], [6.2, 2.9], [4, 2.1], [0, 1.9]], 26); B.post(0, 0, 8.4, 2); for (let i = 0; i < 24; i++) { const a = TAU * i / 24 + .1 * (i % 2); B.at(sin(a) * 7, 1.6, cos(a) * 7, a, () => spike(B, i % 3 ? glass2 : spire, .8, 4.5 + (i * 7 % 5) * .7, { lean: .42 - .2 * (i % 2), sink: .4, solid: false, m: 4 })); } B.ball(W.G('#fff0c8', 2.4), 0, .8, 0, 1.4, 14, { sy: 1.25 }); B.lamp(0, 3.5, 0, '#ffb060', 24, 1.8); for (let i = 0; i < 5; i++) W.feather(B, sin(i * 1.3) * 5, 1.4, cos(i * 1.3) * 5, i * 1.3 + .4, .35, 4.2, .6, '#ff8a2c', '#fff0b0'); }); W.feather(B, 9, H0 + .05, -36, 2.2, .1, 5, .7, '#ff8a2c', '#fff0b0'); B.spot('lair', -14, H0, -F + 3, { yaw: PI });
   for (let i = 0; i < 6; i++) { const a = 1 + i * .8; B.at(sin(a) * 35, H0 + .02, cos(a) * 35, a, () => W.claws(B, 0, 0, 0, 2.6, 4, '#ff7a30'), 1, -PI / 2); } W.offering(B, KF, 14, F + 5.5, PI - .3, 'fire', {}); entry(B, KF, F, 'fire', { glow: '#ff9a50', stone: S('basalt', '#6a5a5c') });
+  lavaOrgan(B);
 } };
 
 // ---------- The Tide Bowl: a white shell as wide as a harbour. Serpontis lies round it, and its shed skin stands out of the sea like bridges.
@@ -50,6 +52,7 @@ export const ice = { id: 'arena_ice', seed: 203, finish: { cell: 1.35 }, build(B
   // throne: seat worn hollow, back like a wall of glacier, two great fists beaten into the arm rests
   B.at(20, gy(B, 20, -F - 14), -F - 14, -.4, () => { B.box(berg, 0, -1, 0, 15, 5, 10, { bev: .7, top: .94 }); B.box(snow, 0, 3.6, .3, 12, .8, 7.6, { bev: .38 }); B.block(0, 0, 14, 10, 4); for (let i = 0; i < 7; i++) { const x = (i - 3) * 2.25; B.at(x, 0, -4.4, 0, () => spike(B, berg, 1.75, 17 - abs(i - 3) * 2.6, { lean: -.05, tip: .1, sink: 1 })); } for (const q of [-1, 1]) { B.box(berg, q * 7.2, 0, .6, 3, 7.2, 8, { bev: .6, top: .9 }); B.block(q * 7.2, .6, 3, 8, 7.2); B.box(snow, q * 7.2, 7, .4, 2.6, .5, 7, { bev: .24 }); B.detail(1, () => { for (let k = 0; k < 4; k++) B.ball(S('ice', '#6fb4d4'), q * 7.2 - .9 + k * .6, 7.05, 3.2, .42, 7, { sy: .5 }); }); } B.lamp(0, 9, 5, '#a8dcff', 26, 1.2); }); B.spot('lair', 17, H0, -F + 6, { yaw: PI });
   for (let i = 0; i < 7; i++) B.at(12 + i * 1.6 + (i % 2) * 2.6, H0 + .02, -F + 6 + i * 6.4, -.25, () => foot(B, S('ice', '#6fb4d4'), 1.7, 4)); W.offering(B, KI, -13, F + 5, PI + .3, 'ice', {}); entry(B, KI, F, 'ice', {});
+  frozenGeyser(B);
 } };
 function N0(B, s, r) { P.boulder(B, s, 0, 0, 0, r * .5, { sy: .34, n: 14, m: 6, solid: false }); }
 /** Footprint lying on the floor. toes: number */
@@ -67,6 +70,7 @@ export const earth = { id: 'arena_earth', seed: 204, finish: { cell: 1.35 }, bui
   ringOf(B, 9, F + 13, (i) => { const y = 9 + (i * 5 % 9), r = 2 + (i % 3) * .8; B.mover(0, y, 0, { type: 'float', speed: .4 + (i % 4) * .06, amp: .6, far: 900 }, () => { P.boulder(B, rock, 0, 0, 0, r, { solid: false }); B.at(0, r * .1, r * .95, 0, () => P.emblem(B, W.SEAM('earth', '#ffe0a0', { layer: 'plaster', power: 2.4 }), r * .32, i % 2 ? 'earth' : 'ring', .1)); if (i === 4) N.tree(B, 0, r * .7, 0, { kind: 'oak', h: 5, solid: false }); }); }, { gap: .2, gapN: .5 });
   W.classGate(B, KE, 0, H0, -F - 1, 0, 'earth', { r: 7, w: 1.8, d: 2.1, skin: carve, foot: S('ashlar', '#b8804c'), glow: '#ffc060', seamBase: '#e0b480', shape: (a) => [1 + .035 * sign(sin(a * 10)), .12 * sign(sin(a * 10))] }); B.spot('lair', 0, H0, -F + 12, { yaw: PI });
   ringOf(B, 14, F + 3.6, (i) => { if (i % 2) { W.campfire; B.lathe(S('adobe', '#d8a070'), 0, -.4, 0, [[.8, 0], [.7, 1.4], [.95, 1.9], [.95, 2], [0, 1.9]], 12); W.fire(B, 0, 1.6, 0, .7); B.lamp(0, 2.8, .6, '#ffa850', 16, 1.2); B.post(0, 0, .9, 2); } else P.boulder(B, rock, 0, .2, 0, 1.5 + (i % 3) * .5); }, { gap: .16, gapN: .5 }); for (let i = 0; i < 5; i++) B.at(-20 + i * 3 + (i % 2) * 4, H0 + .02, 28 - i * 11, .2, () => foot(B, S('dirt', '#a87448'), 2.4, 3)); W.offering(B, KE, 13, F + 5, PI - .3, 'earth', {}); entry(B, KE, F, 'earth', { stone: carve });
+  stoneWood(B);
 } };
 const sign = (v) => v / (abs(v) + .12);
 
@@ -81,6 +85,7 @@ export const leaf = { id: 'arena_leaf', seed: 205, finish: { cell: 1.35 }, build
   B.at(0, gy(B, 0, -F - 20), -F - 20, 0, () => { const g = N.giant(B, { ...T, leaf: S('leaves', '#6f9440', { kind: 'leaf', jit: .18 }) }, 0, 0, 0, { h: 46, r: 6.4 }); void g; for (const q of [-1, 1]) { B.at(q * 2.9, 12.5, 5.0, q * .35, () => { for (const [R2, s, z] of [[2.3, bark, 0], [1.65, S('bark', '#4a3626'), .5]]) W.hoop(B, s, 0, 0, z * .3, R2, .55, 20); B.lathe(S('plaster', '#1d1610'), 0, 0, 0, [[1.9, 0], [0, .05]], 18, {}); B.at(0, 0, .5, 0, () => { B.ball(S('plaster', '#f0c85a', { glow: 'pulse', power: 1.1 }), 0, -.95, -.3, .95, 14); B.ball(S('plaster', '#1d1610'), 0, -.42, .42, .42, 10); }); }, 1, 0); limb(B, bark, [[q * .6, 14.4, 6.2], [q * 2.6, 15.8, 6.3], [q * 5.4, 16.6, 5]], .75, .3, { seg: 7 }); } limb(B, bark, [[0, 13.2, 6.1], [0, 11.2, 7.2], [0, 9.4, 6.6]], .9, .25, { seg: 7 }); limb(B, S('moss', '#a8b878', { scale: .8 }), [[-2.6, 9, 6], [0, 5, 7.2], [2.6, 9, 6]], .6, .5, { seg: 6 }); B.lamp(0, 12, 9, '#ffd870', 20, 1); });
   W.classGate(B, KL, 0, H0, -F - .5, 0, 'leaf', { r: 6.6, w: 1.4, d: 1.8, skin: bark, foot: S('ashlar', '#a8a884'), glow: '#b8f07a', seamBase: '#c8a870', shape: (a) => [1 + .045 * sin(a * 5 + 1), .15 * sin(a * 7)], deco: (b, at, q) => { for (let i = 0; i < 26; i++) { const a = PI * (i + .5) / 26, p = at(a, q.w * .9, .4 * ((i % 3) - 1)); N.leafStrip(b, i % 3 ? KL.leaf : KL.flower, p, i, .5, .5, 1.5, 40, 3); } } }); B.spot('lair', 0, H0, -F + 9, { yaw: PI });
   W.offering(B, KL, 13, F + 6.5, PI - .3, 'leaf', { stone: S('ashlar', '#b8b494') }); entry(B, KL, F + 1, 'leaf', { stone: bark });
+  figTowers(B);
 } };
 
 // ---------- The Turning Room: brass rings as wide as the island go round a floor of stars. In the middle everything is quiet.

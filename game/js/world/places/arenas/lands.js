@@ -2,9 +2,9 @@
 import { S, TAU, PI, sin, cos, abs, min, max, lerp, clamp, noise, W, P, limb } from './stage.js';
 import { breath } from '../kit/deco_b.js';
 
-const ground = (B, x, z) => (B.ground ? B.ground(x, z) : 0);
+export const ground = (B, x, z) => (B.ground ? B.ground(x, z) : 0);
 /** Something at angle a (0 = south, PI = north) and distance R, on the real ground, front to the middle. Left out where the ground falls away more than deep metres. */
-const put = (B, a, R, fn, deep = 6) => { const x = sin(a) * R, z = cos(a) * R, y = ground(B, x, z); if (y < -deep) return; B.at(x, y, z, a + PI, fn); };
+export const put = (B, a, R, fn, deep = 6) => { const x = sin(a) * R, z = cos(a) * R, y = ground(B, x, z); if (y < -deep) return; B.at(x, y, z, a + PI, fn); };
 
 /** A weathered pillar of layers. bands: [[to, surface], ...] with to = share of the height; prof(v) = radius factor. The layers share one skin, so there are no gaps; hard ones stand out a little. */
 export function stack(B, bands, r, h, o = {}) {
@@ -15,7 +15,7 @@ export function stack(B, bands, r, h, o = {}) {
   const top = bands[bands.length - 1][1], dome = o.dome ?? r * .34; B.surf(o.cap || top, seg, 5, (u, t) => { const a = u * TAU, p = at(a, 1, .1 * sin(min(1, t * 4) * PI)), q = 1 - Math.pow(t, 1.4), c = at(0, 1, -1), m = 1 - Math.pow(1 - t, 2); return [c[0] + (p[0] - c[0]) * q, lerp(p[1] - (o.cap && dome > 0 ? .16 * r * (1 - min(1, t * 5)) * (1 + sin(a * 5 + sd)) : 0), h + dome * m, min(1, t * 1.6)) + .12 * r * ro * noise(sd + a, t * 3) * t, c[2] + (p[2] - c[2]) * q]; }, { wrap: true, su: TAU * r * .7, sv: r });
   if (o.solid !== false) B.post(0, 0, r * 1.02, h * .8); return at;
 }
-const round2 = (n) => Math.min(9, Math.round(n));
+export const round2 = (n) => Math.min(9, Math.round(n));
 /** A round basin with a lumpy rim, full of water. */
 const basin = (B, rim, liq, r, h, sd = 1) => { B.lathe(rim, 0, -.8, 0, [[r * 1.3, 0], [r * 1.16, h * .55 + .8], [r * 1.08, h + .8], [r * .96, h + .82], [r * .9, h * .5 + .8]], 22, { flute: (a) => 1 + .07 * sin(a * 3 + sd) + .04 * sin(a * 7 + sd * 2) }); P.inlay(B, liq, 0, h - .16, 0, r * .97, r * .06, 22); B.post(0, 0, r * 1.05, h + .1); };
 
@@ -47,13 +47,13 @@ export function glassWood(B) {
 export function brokenGeode(B) {
   const husk = S('rock', '#7a6a98', { scale: .8 }), husk2 = S('rock', '#a08cc0', { scale: .6 }), rind = S('marble', '#f0e4ff', { scale: 1 }), lining = S('shell', '#8a60d8', { scale: 1.2 }), gems = [S('ice', '#a070f0', { glow: 'pulse', power: .5, scale: .4 }), S('ice', '#d0a0ff', { glow: 'pulse', power: .35, scale: .4 }), S('ice', '#70d8f0', { glow: 'pulse', power: .6, scale: .4 })];
   // half a hollow egg, open towards +z. R half width, H height
-  const half = (R, H, sd, n) => { const D = R * .86, th = .1, sh = (u, v, k) => { const a = lerp(-PI / 2, PI / 2, u), t = lerp(.06, PI - .02, v), w = sin(t) * (1 - .12 * cos(t)), b = 1 + .05 * noise(sd + u * 6, v * 7) + .03 * noise(sd + u * 15, v * 17); return [sin(a) * w * R * k * b, H * .5 * (1 - cos(t) * k) - 1.2, -cos(a) * w * D * k * b]; };
+  const half = (R, H, sd, n) => { const D = R * .86, th = .17, tooth = (v, e) => .3 * noise(sd + e * 9, v * 9) + .2 * noise(sd + e * 5, v * 23) + .16 * abs(((v * 7 + e * .37 + sd) % 1) - .5), sh = (u, v, k) => { const a = lerp(-PI / 2 - .1 - tooth(v, 0), PI / 2 + .1 + tooth(v, 1), u), t = lerp(.06, PI - .02, v), w = sin(t) * (1 - .12 * cos(t)), b = 1 + .05 * noise(sd + u * 6, v * 7) + .03 * noise(sd + u * 15, v * 17); return [sin(a) * w * R * k * b, H * .5 * (1 - cos(t) * k) - 1.2, -cos(a) * w * D * k * b]; };
     B.surf(husk, 26, 22, (u, v) => sh(u, v, 1), { flip: true, su: PI * R, sv: H * 1.3, tint: (u, v) => .78 + .3 * v }); B.surf(lining, 22, 18, (u, v) => sh(u, v, 1 - th), { su: PI * R, sv: H * 1.3 });
     for (const e of [0, 1]) B.surf(rind, 2, 26, (u, v) => { const p = sh(e, v, lerp(1, 1 - th, u)); return [p[0], p[1], p[2] + .25 * sin(u * PI)]; }, { both: true, su: 2, sv: H * 1.3 });
-    for (let i = 0; i < n; i++) { const u = .07 + .86 * ((i * .618) % 1), v = .1 + .8 * ((i + .5) / n), p = sh(u, v, 1 - th * .8), c = [0, H * .5 - 1.2, 0], d = [c[0] - p[0], (c[1] - p[1]) * .7, c[2] - p[2]], l = Math.hypot(...d) || 1, L = R * (.16 + .2 * ((i * .37) % 1)), w = L * .19, s = gems[i % 7 === 3 ? 2 : i % 2], q = d.map((x) => x / l); B.tube(s, [p, [p[0] + q[0] * L * .74, p[1] + q[1] * L * .74, p[2] + q[2] * L * .74], [p[0] + q[0] * L, p[1] + q[1] * L, p[2] + q[2] * L]], (t) => (t > .9 ? .02 : w), 6, { cap: false }); }
+    for (let i = 0; i < n; i++) { const u = .07 + .86 * ((i * .618) % 1), v = .1 + .8 * ((i + .5) / n), p = sh(u, v, 1 - th * .8), c = [0, H * .5 - 1.2, 0], d = [c[0] - p[0], (c[1] - p[1]) * .7, c[2] - p[2]], l = Math.hypot(...d) || 1, L = R * (.24 + .38 * ((i * .37) % 1)), w = L * .15, s = gems[i % 7 === 3 ? 2 : i % 2], q = d.map((x) => x / l); B.tube(s, [p, [p[0] + q[0] * L * .6, p[1] + q[1] * L * .6, p[2] + q[2] * L * .6], [p[0] + q[0] * L, p[1] + q[1] * L, p[2] + q[2] * L]], (t) => (t > .9 ? .02 : w * (1 - .25 * t)), 6, { cap: false }); }
     B.lamp(0, H * .42, R * .4, '#c090ff', H * 1.3, 1.6); for (const x of [-.55, 0, .55]) B.post(x * R, -D * (x ? .5 : .8), R * .36, H * .8); };
   // the tall sign: both halves beside the gate, leaning away from each other
-  put(B, PI * .81, 78, () => B.at(0, 0, 0, .12, () => half(12, 33, 2, 84), 1, -.05, -.1), 14); put(B, -PI * .8, 75, () => B.at(0, 0, 0, -.2, () => half(9.6, 24, 8, 64), 1, -.08, .16), 14);
+  put(B, PI * .81, 78, () => B.at(0, 0, 0, .12, () => half(12, 33, 2, 58), 1, -.05, -.1), 14); put(B, -PI * .8, 75, () => B.at(0, 0, 0, -.2, () => half(9.6, 24, 8, 44), 1, -.08, .16), 14);
   // splinters stuck in the grass, and slabs that still hang in the air
   for (const [a, R, h] of [[-.7, 64, 7], [-1.15, 70, 10], [-1.5, 62, 5], [.72, 66, 9], [1.2, 63, 6], [1.55, 71, 11], [2, 65, 5]]) put(B, a, R, () => B.at(0, 0, 0, a * 3, () => { stack(B, [[.86, husk], [1, rind]], h * .2, h, { sd: a * 7, prof: (v) => 1.25 - 1.05 * v, dome: .2, tilt: .3, seg: 10, sink: 1.5 }); for (let k = 0; k < 3; k++) { const e = k * 2.1 + a; B.at(sin(e) * h * .3, 0, cos(e) * h * .3, e, () => B.tube(gems[k], [[0, -.5, 0], [0, h * .22, h * .06], [0, h * .3, h * .08]], (t) => (t > .9 ? .02 : h * .05), 6, { cap: false })); } }, 1, .16 * sin(a * 5), .2 * cos(a * 4)), 12);
   for (let i = 0; i < 11; i++) { const a = -2.2 + i * .43, R = 74 + (i % 3) * 5, y = 9 + i * 2.1, r = 2.2 + (i * 7 % 5) * .55; if (abs(a) < .5) continue; B.mover(sin(a) * R, y, cos(a) * R, { type: 'float', speed: .28 + (i % 4) * .05, amp: .8, far: 1400 }, () => B.at(0, 0, 0, i * 1.3, () => { const n = 9, q = (u, k) => { const e = u * TAU; return r * k * (1 + .24 * sin(e * 2 + i) + .13 * sin(e * 5 + i * 2)); }; B.surf(husk, n * 2, 4, (u, v) => { const k = q(u, sin(clamp(v * .92 + .08) * PI * .5)), e = u * TAU; return [sin(e) * k, -r * .55 * (1 - v), cos(e) * k]; }, { wrap: true }); B.surf(husk2, n * 2, 2, (u, v) => { const k = q(u, 1 - v), e = u * TAU; return [sin(e) * k, .06 * v, cos(e) * k]; }, { wrap: true }); B.tube(gems[i % 3], [[0, -r * .3, 0], [.2, -r * .85, 0], [.25, -r * 1.05, 0]], (t) => (t > .9 ? .02 : r * .16), 6, { cap: false }); }, 1, .2 * sin(i * 2), .2 * cos(i * 3))); }

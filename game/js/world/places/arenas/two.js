@@ -1,6 +1,7 @@
 // Arenas of sky, electric, fairy, poison, dark and light.
 import { S, V, TAU, PI, sin, cos, abs, min, max, sqrt, hypot, round, lerp, clamp, noise, W, P, H0, annulus, stage, rays, ringOf, gy, spike, limb, entry } from './stage.js';
 import { glassWood, springTowers } from './lands.js';
+import { windSails, dewLand, lastRoof, dawnPrisms } from './lands2.js';
 import * as N from '../kit/nature.js';
 import * as H from '../kit/shapes.js';
 import { K as KS, plume, harp, kite } from '../towns/stormbreak.js';
@@ -21,6 +22,7 @@ export const sky = { id: 'arena_sky', seed: 211, finish: { cell: 1.35 }, build(B
   // broken pillar with the nest
   B.at(24, gy(B, 24, -F - 13), -F - 13, -.3, () => { const rk = S('ashlar', '#b8bcc4'); B.lathe(rk, 0, -2, 0, [[5.6, 0], [4.8, 3], [4.2, 9], [4.5, 16], [5.2, 18], [5.2, 18.4], [0, 18.4]], 14, { flute: (a) => 1 + .05 * sin(a * 9) }); B.post(0, 0, 5, 17); B.surf(S('thatch', '#b08a58', { scale: .8 }), 28, 5, (u, v) => { const a = u * TAU, R = 4.4 + 2.8 * v + .3 * sin(a * 9 + v * 5); return [sin(a) * R, 16 + v * 2.6 + .4 * sin(a * 6), cos(a) * R]; }, { both: true, wrap: true, su: 40, sv: 5 }); for (let i = 0; i < 34; i++) { const a = i * 2.4, y = 16.4 + (i % 5) * .6, R = 5.6 + (i % 5) * .45; B.beam(S('bark', '#8a6a48'), [sin(a) * R, y, cos(a) * R], [sin(a + .5) * (R + 1.6), y + B.rr(-.4, 1), cos(a + .5) * (R + 1.6)], .22); } for (let i = 0; i < 6; i++) W.feather(B, sin(i) * 5.5, 18.2, cos(i) * 5.5, i + .5, .25, 4.4, .6, '#fdf8ee', '#c89a4a'); W.claws(B, .4, 9, 4.4, 2.4, 4, '#5f646c'); W.claws(B, -1.4, 5, 4.7, 2, 4, '#5f646c'); B.lamp(0, 20, 2, '#ffd890', 16, .8); }); W.feather(B, 17, H0 + .05, -34, 2.4, .1, 4.6, .6, '#fdf8ee', '#c89a4a'); W.feather(B, -9, H0 + .05, -25, .6, .1, 4, .5, '#fdf8ee', '#c89a4a'); B.spot('lair', 18, H0, -F + 6, { yaw: PI });
   for (const [x, z, a] of [[-60, 12, 1.4], [-62, -10, 1.7], [60, 16, -1.4]]) harp(B, x, z, a, 14); kite(B, 58, -18, 34, 0, .8); kite(B, -56, 34, 30, 2, 1.6); W.offering(B, KS, 13, F + 5, PI - .3, 'sky', { things: () => { for (let i = 0; i < 3; i++) W.feather(B, -.9 + i * .7, 1.2, .1, i * 1.1, .4, 1.3, .2, '#fdf8ee', '#3f86d0'); } }); entry(B, KS, F, 'sky', { stone: white });
+  windSails(B);
 } };
 
 // ---------- The Coil House: copper hexagons over the turbine of the old dam. Eight coils pass one spark from hand to hand, and Brontavis roosts on the tallest because it tickles.
@@ -51,6 +53,7 @@ export const fairy = { id: 'arena_fairy', seed: 213, finish: { cell: 1.35 }, bui
   W.classGate(B, KF, 0, H0, -F - 1, 0, 'fairy', { r: 7, w: 1.1, d: 1.4, skin: S('marble', '#fff0f0'), foot: S('ashlar', '#f0d4d8'), glow: '#ff9fd0', seamBase: '#ffe4ea', deco: (b, at, q) => { for (let i = 0; i < 34; i++) { const a = -.1 + (PI + .2) * i / 33, p = at(a, q.w * .75, .45); N.leafStrip(b, i % 3 ? KF.leaf : KF.flower, p, i, .4, .3, 1.1, 20, 3); if (i % 3 === 0) b.at(p[0], p[1], p[2] + .3, 0, () => { for (let k = 0; k < 6; k++) b.at(0, 0, 0, 0, () => b.surf(pk2, 2, 3, (u, v) => { const e = (u - .5) * 2, t = TAU * k / 6; const r = .15 + v * .75, w = e * .34 * sin(clamp(v * .85 + .12) * PI); return [cos(t) * r - sin(t) * w, sin(t) * r + cos(t) * w, .25 * v * v]; }, { both: true })); b.ball(gold, 0, -.18, .1, .2, 7); }); } } });
   // bower of ribbons with pearls and shed whiskers
   B.at(-20, gy(B, -20, -F - 15), -F - 15, .4, () => { for (let i = 0; i < 7; i++) { const a = -1.2 + i * .4; limb(B, S('bark', '#b88a78'), [[sin(a) * 9, -1, -cos(a) * 9], [sin(a) * 9.4, 6, -cos(a) * 9], [sin(a) * 5, 11, -cos(a) * 5], [0, 12, 0]], .5, .2, { seg: 6 }); B.detail(1, () => { for (let k = 0; k < 12; k++) N.leafStrip(B, k % 3 ? KF.flower : KF.leaf, [sin(a) * (9.3 - k * .4), 3 + k * .7, -cos(a) * (9 - k * .4)], k, .3, .4, 1.4, -40, 3); }); } B.lathe(ribbon[0], 0, -.5, 0, [[8.6, 0], [8.2, 1.4], [6.2, 1.9], [4, 1.2], [0, 1]], 24, { flute: (a) => 1 + .04 * sin(a * 11) }); for (let i = 0; i < 12; i++) { const a = TAU * i / 12; limb(B, ribbon[i % 4], [[sin(a) * 6, 1.4, cos(a) * 6], [sin(a + .4) * 7.4, 1.9, cos(a + .4) * 7.4], [sin(a + .9) * 8.8, .8, cos(a + .9) * 8.8], [sin(a + 1.1) * 10.4, .15, cos(a + 1.1) * 10.4]], .42, .16, { seg: 5 }); } for (let i = 0; i < 9; i++) B.ball(S('shell', '#fffaf4'), sin(i * 2.2) * 3.4, .9, cos(i * 2.2) * 3.4, .5 + (i % 3) * .16, 12); B.lamp(0, 5, 2, '#ffc0dc', 18, 1.2); B.post(0, 0, 8, 1.6); }); B.spot('lair', -15, H0, -F + 6, { yaw: PI }); W.offering(B, KF, 13, F + 5, PI - .3, 'fairy', {}); entry(B, KF, F, 'fairy', {});
+  dewLand(B);
 } };
 
 // ---------- The Five Hoods: one warm pool, five flowers, five moods. Whatever Lernantha drinks from comes up as medicine a week later.
@@ -77,6 +80,7 @@ export const dark = { id: 'arena_dark', seed: 215, finish: { cell: 1.35 }, build
   P.inlay(B, mir, 0, 0, F + 2.4, F + 3.8, .1, 84);
   W.classGate(B, KD, 0, H0, -F + 1, 0, 'dark', { r: 7, w: 1.3, d: 1.7, skin: S('basalt', '#4a465e', { scale: 1.2 }), foot: stone, glow: '#a890ff', seamBase: '#8a84a8', shape: (a) => [1 + .02 * sin(a * 13), 0] }); for (const [r, o] of [[30, .9], [20, 1.9], [12, 3.0], [23, 3.9], [34, 4.6]]) B.at(sin(o) * r, H0 + .02, cos(o) * r, o + 1.3, () => foot(B, W.SEAM('dark', '#8a80c0', { layer: 'plaster', power: .9 }), 2.9, 0)); // footprints of light
   B.spot('lair', 6, H0, -F + 13, { yaw: PI }); W.offering(B, KD, 13, F + 5.5, PI - .3, 'dark', { stone, things: () => { for (let i = 0; i < 3; i++) P.lantern(B, KD, -.9 + i * .8, 1.15, .1, .8); } }); entry(B, KD, F + 1, 'dark', { stone, glow: '#ffc070' });
+  lastRoof(B);
 } };
 
 // ---------- The Dawn Dial: twelve mirrors, one shadow, and Winnie's lamp. When Qilindor walks across it, the hours turn round to look.
@@ -91,4 +95,5 @@ export const light = { id: 'arena_light', seed: 216, finish: { cell: 1.35 }, bui
   W.classGate(B, KG, 0, H0, -F - .5, 0, 'light', { r: 7, w: 1.2, d: 1.5, skin: white, foot: honey, glow: '#ffe08a', seamBase: '#fff0d0', deco: (b, at, q) => { for (let i = 0; i < 24; i++) { const a = TAU * i / 24, L = i % 2 ? 1.6 : 2.7; if (sin(a) < -.55) continue; b.use(gold); const p = (t, r) => { const c = at(a + t, q.w + r, 0); return c; }; b._quad(p(-.07, 0), p(.07, 0), p(.004, L), p(-.004, L)); b._quad(p(.07, 0), p(-.07, 0), p(-.004, L), p(.004, L)); } } });
   ringOf(B, 20, F + 2.8, (i) => { B.box(white, 0, -.4, 0, .9, 1.9, .9, { bev: .08 }); B.box(honey, 0, 1.5, 0, 1.15, .2, 1.15, { bev: .05 }); if (i % 2) { B.lathe(gold, 0, 1.7, 0, [[.3, 0], [.6, .3], [.7, .5], [.7, .5], [0, .4]], 14); W.fire(B, 0, 2, 0, .34); B.lamp(0, 2.8, .6, '#ffc060', 13, 1.1); } else sunDisc ? P.finial(B, KG, 0, 1.7, 0, 1.2) : 0; B.post(0, 0, .6, 1.8); }, { gap: .15, gapN: .3 }); B.spot('lair', 0, H0, -F + 11, { yaw: PI });
   W.offering(B, KG, 13, F + 5, PI - .3, 'light', {}); entry(B, KG, F, 'light', { stone: white });
+  dawnPrisms(B);
 } };

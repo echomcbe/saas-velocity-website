@@ -7,7 +7,7 @@ SHAPE MOTIF: the long shield, just begun, against the round of the down. OUTLINE
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from family import reader
 use, cat, kid = reader('ice_03'), reader('ice_01'), reader('ice_03_s1')
-exec(use('import sys', 'K = Night('))
+exec(use('import sys', 'K = Night(', ("['#0b3444', '#b0506e', '#ff8f86', '#ffb04a', '#ffe08a']", "['#0b3444', '#14485a', '#7a6a4a', '#f0a24a', '#ffcf7a']")))
 FURV = []; WHITE = X_('#fbfcff'); exec(cat('def soft_normals', 'class Snow')); exec(kid('class Chick', 'K = Chick('))
 K = Chick('ice_03_s2'); b = K.b; B = b.bone; K.alive = .30; K.shade = (.44, .48, .80)
 exec(use('def pal(', '# ================= body')); pal('down', 'down'); K.pals['down']['fur'] = 'coat'

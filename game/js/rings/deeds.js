@@ -133,7 +133,7 @@ export const DEEDS = {
     /** why the bowls do not stay level, or '' */
     why(S, s) {
       const R = S.R, L = R.equipped.map((u) => R.get(u)).filter(Boolean), D = s.D; if (S.g.player.mode !== 'human' || R.worn || R.companion) return D.hands; if (L.length < 3) return D.three; const cls = new Set(L.map((r) => R.data(r)?.cls)); if (cls.size < 3) return D.same; L.sort((a, b) => a.bond - b.bond); const lo = L[0], hi = L[2];
-      return hi.bond - lo.bond > 10 ? D.love.replace('{a}', R.name(hi)).replace('{b}', R.name(lo)) : lo.bond < 50 ? D.cold : '';
+      return hi.bond - lo.bond > 10 ? D.love.replaceAll('{a}', R.name(hi)).replaceAll('{b}', R.name(lo)) : lo.bond < 50 ? D.cold : '';
     },
     async weigh(S, s) {
       s.asking = true; try { await S.g.story?.scenes?.run?.(s.D.say); if (!(await S.choose(s.D.choose))) return; const why = DEEDS.scales.why(S, s); if (why) { S.sound('place_metal', { pos: s.home, gain: 0.5 }); await S.g.ui?.dialogue?.([{ who: '', text: why }]); return; } S.sound('ring_equip', { pos: s.home }); s.pos.copy(s.home); await S.find(s); } finally { s.asking = false; }

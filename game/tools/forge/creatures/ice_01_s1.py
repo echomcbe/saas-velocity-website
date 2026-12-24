@@ -67,7 +67,7 @@ for r_, t in enumerate(np.linspace(.08, .76, 9)):                               
 for J, J2, bn in ((FR[1], FR[2], 'fbR'), (FR[2], FR[3], 'fcR'), (BK[2], BK[3], 'bcR')):
     for r_, t in enumerate((.0, .32, .64)): ring(lerp(J, J2, t), 20, .5 * r_, lambda q: q * .30 + V(0, -1, .05), .055, .0085, bn, 'white')
 for r_, z in enumerate(np.linspace(.14, -.32, 11)):                                                                     # belly and flanks: a hem of down
-    for i in range(11): a = lerp(1.95, np.pi, (i + .5 * (r_ % 2)) / 10.5); p, n = K.hit(V(0, .385, z), V(np.sin(a), np.cos(a), 0), .6); (np.linalg.norm(p - V(0, .385, z)) < .215) and fuzz(p, V(.30 * np.sin(a), -.55, -.80), n, .075, .0105, 'spine' if z > -.16 else 'hips', 'white', .10, .10, rj(.8))
+    for i in range(11): a = lerp(1.95, np.pi, (i + .5 * (r_ % 2)) / 10.5); p, n = K.hit(V(0, .385, z), V(np.sin(a), np.cos(a), 0), .6); (np.linalg.norm(p - V(0, .385, z)) < .215 and (z > -.10 or a > 2.5)) and fuzz(p, V(.30 * np.sin(a), -.55, -.80), n, .075, .0105, 'spine' if z > -.16 else 'hips', 'white', .10, .10, rj(.8))
 for i, (x_, z_) in enumerate(((0, .10), (.026, .075), (.0, .055), (.030, .125))): p, n = K.hit(h(x_, .10, z_), V(0, 1, 0), .5); fuzz(p, V(x_ * 8, .75, -.65), n, .085 * H, .012 * H, 'head', 'coat', .20, .10, rj(.9))          # one tuft that will not lie down
 TN = unit3(np.gradient(TL, axis=0))
 for r_ in range(38):                                                                                                    # the tail: longer than the rest of him, and thicker than his legs

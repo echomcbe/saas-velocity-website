@@ -1,7 +1,7 @@
 """WATER 4, STAGE 1. CORALET, the crab that will be Coralcazar. The eyes, the coral and the way of painting come from water_04.py, body and house are its own.
 
-Power: the sea stands upright in its window, thin as a breath; a little of it runs over the sill, and it is embarrassed about that.
-ONE IDEA: it lives behind one round window and watches you go by. Only the eyes and two mittens on the sill are outside, and they are ready to be gone.
+Power: the sea stands upright in its window, thin as a breath, and does not run out. It has no idea how it does that.
+ONE IDEA: it lives behind one round window and watches you go by. Only the eyes and two tiny claws on the sill are outside, and they are ready to be gone.
 THE MARK that goes through all three stages: a lit round window with standing water. Here one, at stage 2 a cottage has three, at stage 3 a whole castle is full of them.
 WHAT IS STILL A CHILD: the shell is smooth, a snail's house nobody has built on yet; one sprig of coral has moved in. Eyes as large as the window allows, six short legs that carry it all.
 RING: the window. SHAPE MOTIF: the round arch. OUTLINE: a round snail's house on tiptoe with a coral sprig on top.
@@ -13,7 +13,7 @@ exec(G4('def iris', 'hero.eye_paint', ('ix, iy, ir = -.02, -.03, .66', 'ix, iy, 
 K = Crab('water_04_s1'); K.lift = 0.; K.alive = .5; K.shade = (.86, .46, .62); b = K.b; B = b.bone
 K.H = H = .62; K.hc = V(0, .370, .200); K.S, K.L = .5, .6; K.nk = [V(0, .32, .1)]; K.nb = V(0, .32, .05); K.tail = [V(0, .40, -.2)] * 2; h = K.h
 B('root', None, [0, 0, 0]); B('chest', 'root', V(0, .260, .040)); B('head', 'chest', V(0, .280, .110)); B('castle', 'chest', V(0, .200, -.060)); B('perch', 'root', V(0, 0, 0)); exec(G4('UP = V(0, 1, 0)', '# ---'))
-# ================= the crab: a round face in the window, two mittens on the sill, six short legs under the house
+# ================= the crab: a round face in the window, two tiny claws on the sill, six short legs under the house
 b.ell('head', (0, .300, .150), (.200, .150, .160), .06); b.ell('chest', (0, .250, .030), (.190, .130, .190), .06); b.ell('chest', (0, .165, .010), (.215, .070, .215), .05)
 SB, EC, ER = V(.078, .345, .205), V(.112, .418, .262), .097
 B('eyesR', 'head', SB); B('eyesL', 'head', SB * V(-1, 1, 1)); b.cap('eyesR', SB, EC, .070, .080, .04); b.ell('eyesR', EC, V(1, 1, 1) * (ER - .003), .014)
@@ -38,12 +38,11 @@ def skinpt(a, t, k=1.): a, t = np.broadcast_arrays(np.atleast_1d(a) * 1., np.atl
 AC, AN, RA = V(0, .462, .262), unit(V(0, .13, 1.)), .250; AF = FR(UP, AN); AF = np.stack([AF[:, 0], unit(np.cross(AN, AF[:, 0])), AN], 1); AF = AF * V(1 if AF[0, 0] > 0 else -1, 1, 1)
 exec(G4('def ringpt(', 'def archring'))
 CLA = np.radians(-58.); pin = lambda da, r, z: ringpt(np.array([CLA + da]), np.array([r]), np.array([z]))[0]
-K.pair('cla', 'chest', V(.150, .225, .200)); K.pair('clb', 'cla', pin(0, .205, .062)); b.cap('claR', V(.130, .225, .200), pin(.02, .165, .050), .038, .044, .03); PA = pin(0, .222, .086); b.ell('clbR', PA, (.066, .058, .052), .02, rot(0, 0, 45)); CL = [(PA, PA, .064)]
-for da in (.235, -.235): q = [PA, pin(da * .98, .276, .112), pin(da * .70, .328, .086)]; b.cap('clbR', q[0], q[1], .044, .038, .016); b.cap('clbR', q[1], q[2], .038, .017, .010); CL += [(q[0], q[1], .041), (q[1], q[2], .030)]      # two fat fingers over the sill, tips closing
-b.cap('claR', V(.130, .225, .200), V(.130, .225, .200), .030, .030, .02); CL.append((V(.130, .225, .200), pin(.02, .165, .050), .042)); CP = np.concatenate([np.c_[np.linspace(p, q, 14), np.full(14, r_)] for p, q, r_ in CL]); CK = KD(CP[:, :3]); clq = lambda Q: (lambda d, j: (d / CP[j, 3]).min(1))(*CK.query(Q, k=30))
+K.pair('cla', 'chest', V(.130, .225, .200)); WR = V(.182, .262, .352); q = [V(.130, .225, .200), pin(.10, .190, .062), WR]; b.cap('claR', q[0], q[1], .036, .036, .03); b.cap('claR', q[1], q[2], .034, .029, .02); CL = [(q[0], q[1], .040), (q[1], q[2], .034)]      # two short arms over the sill, the claws at their ends come later
+CP = np.concatenate([np.c_[np.linspace(p, q, 14), np.full(14, r_)] for p, q, r_ in CL]); CK = KD(CP[:, :3]); clq = lambda Q: (lambda d, j: (d / CP[j, 3]).min(1))(*CK.query(Q, k=28))
 K.nz = .35; K.nos = []; EYES['peep'] = [(-1.00, -.06), (-.76, .46), (-.26, .72), (.30, .74), (.80, .46), (1.02, -.02), (.74, -.54), (.20, -.80), (-.36, -.78), (-.80, -.52)]
-K.look('peep', at=tuple((EC - K.hc) / H), look=(.30, .02, .95), size=.086 / H, top='#1a78a8', low='#c8ffff', tilt=3, lid=0); exec(G4('E_ = K.dec[-1]', 'for f in np.linspace(-.8')); K.freeze()
-exec(G4('def part(', 'def doors')); K.base = b.arrays(); exec(G4('def lids(', "K.pal('lid'", ('lerp(.030, .042, hv)', 'lerp(.016, .024, hv)'), ('lerp(.0075, .0170, hv)', 'lerp(.0036, .0070, hv)'), ('.0010 - .016 *', '.0007 - .0110 *')))
+K.look('peep', at=tuple((EC - K.hc) / H), look=(.30, .02, .95), size=.086 / H, top='#1a78a8', low='#c8ffff', tilt=3, lid=0); exec(G4('E_ = K.dec[-1]', 'K.freeze()')); K.freeze()
+exec(G4('def part(', 'def combs')); K.base = b.arrays(); exec(G4('def lids(', "K.pal('lid'", ('lerp(.022, .030, hv)', 'lerp(.016, .024, hv)'), ('lerp(.0060, .0092, hv)', 'lerp(.0036, .0070, hv)'), ('.0010 - .016 *', '.0007 - .0110 *')))
 K.pal('lid', ['#d64f78']); K.pals['lid']['fn'] = lambda t, u, P, N: (ramp([X('#8f2a56'), X('#e2587a'), X('#ff8f8c')], np.clip(t * 1.6, 0, 1)), 0 * t, 0 * t + .36, 0 * P); lids()
 m = 80; nq = int(round((NW - T0 + 1) * KR)) + 1; I_, J_ = [i.ravel() for i in np.meshgrid(np.arange(nq), np.arange(m), indexing='ij')]; t_ = np.clip(T0 - 1 + (I_ + KR * J_ / m) / KR, T0, NW); f_ = (T0 + I_ / KR + 1e-9) % 1; v = hp(J_ / m * TAU, YT(t_), shellr(t_, f_))
 i, j = [k.ravel() for k in np.meshgrid(np.arange(nq - 1), np.arange(m), indexing='ij')]; up = np.where(j == m - 1, KR, 0); idx = lambda i, j: np.minimum(i, nq - 1) * m + j % m; f = np.concatenate([np.c_[idx(i, j), idx(i + 1, j), idx(i + up, j + 1)], np.c_[idx(i + 1, j), idx(i + 1 + up, j + 1), idx(i + up, j + 1)]])
@@ -74,11 +73,15 @@ bush(np.radians(38), 1.22, .062, .0165, 5); rg = np.random.default_rng(5); K.pal
 for a1, p1, r in ((np.radians(4), .30, .022), (np.radians(-7), .44, .016), (np.radians(13), .46, .013)): p = skinpt(a1, p1)[0]; d = unit(p - core(np.array([a1]))[0][0]); lathe([(r * 1.1, -.010), (r * .92, r * .35), (r * .58, r * 1.0), (r * .46, r * 1.05), (r * .30, r * .70), (.001, r * .62)], 11, p, d, 'barn', 'castle', None, [0, .3, .72, .78, .92, .998])
 # ================= the sea in the window: a pane that is only there near the rim, and what runs over the sill
 WAT = []; WS = (320, 1024); K.pal('drop', ['#c8fbe4']); K.pals['drop']['fn'] = lambda t, u, P, N: (0 * P + X('#d4fbe6'), 0 * t, 0 * t + .3, 0 * P + X('#8eebc8') * .5)
+# ================= two tiny claws hold on to the sill. One is already the larger one, and it will stay that way
+exec(G4('PEG, PEG2', 'def chain')); GATE = NIP = None; exec(G4('def clawp(', "K.pal('arm'", ('(k is GATE or k is NIP)', '1.'), ('smooth(.0215, .0125, np.hypot(dr, da))', 'smooth(.030, .018, np.hypot(dr, da)) * (ri == 2)'), ("X('#3b1a24'), tip * .85); em", "X('#c9486f'), tip * .7); em"), ("X('#3b1a24'), tip * .85); pg", "X('#c9486f'), tip * .7); pg"))); HG = V(0, .640, .170)
+def claw(tag, sd, Gd, Gn, S, op, steps, tr):
+    W = WR * V(sd, 1, 1); Gd = unit(V(sd * Gd[0], *Gd[1:])); Gn = V(sd * Gn[0], *Gn[1:]); M_ = FR(Gd, np.cross(Gn, Gd)); M_ = M_ if M_[:, 0] @ Gn > 0 else M_ * V(-1, 1, 1); M_ = M_ if M_[0, 2] * sd > 0 else M_ * V(1, 1, -1); W = W - Gd * .010; FO = W + M_ @ HG * S; FM = M_ @ rot(op, 0, 0); side = 'R' if sd > 0 else 'L'; B('clb' + side, 'cla' + side, W); B('clc' + side, 'clb' + side, FO); K.pal(tag, ['#ff7f77']); K.pal(tag + 'f', ['#ff7f77'])
+    solid(palm, (.30, 1.30, .62), steps[0], tr[0], M_, W, S, tag, 'clb' + side, 1.18); solid(finger, (.20, .66, .34), steps[1], tr[1], FM, FO, S, tag + 'f', 'clc' + side, .56); K.pals[tag]['fn'] = clawp((M_, W, S, HG)); K.pals[tag + 'f']['fn'] = fingp((FM, FO, S))
+claw('gate', -1, (.42, .30, .86), (-.10, .90, .10), .215, 14, (.016, .014), (3200, 1500)); claw('nip', 1, (.36, .22, .90), (-.10, .90, .10), .132, 18, (.020, .018), (1800, 900))
 def pane():
     nr, na = 10, 72; r = np.linspace(0, 1, nr); a = np.linspace(0, TAU, na); Rr, Aa = [i.ravel() for i in np.meshgrid(r, a, indexing='ij')]; rr_ = lerp(.150, RA - .022, Rr); v = ringpt(Aa, rr_, .062 + .030 * (1 - Rr) + .004 * np.sin(Rr * 19.)); f = grid(nr, na, False); g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f if (g @ AN).sum() > 0 else f[:, ::-1]; WAT.append((v, f, np.c_[.004 + .992 * Aa / TAU, (4 + Rr * 152) / WS[0]]))
-def spill():
-    lo = -np.pi / 2; C = catmull([ringpt(np.array([lo + d_]), np.array([r_]), np.array([z_]))[0] for d_, r_, z_ in ((.10, .216, .056), (.08, .242, .078), (.05, .276, .072), (.02, .308, .058), (.0, .352, .054), (-.01, .398, .058))], 34); T = unit3(np.gradient(C, axis=0)); x = unit3(np.cross(T, AN + 0 * T)); n = np.cross(x, T); n = n * np.sign((n * AN).sum(1, keepdims=True) + 1e-9); s = np.linspace(0, 1, 34); w = np.interp(s, [0, .2, .45, .75, .92, 1], [.043, .036, .025, .016, .013, .002]); m = 13; q = np.linspace(0, TAU, m); v = (C[:, None] + x[:, None] * (np.cos(q)[None] * w[:, None])[..., None] + n[:, None] * (np.sin(q)[None] * np.minimum(w * .5, .013)[:, None])[..., None]).reshape(-1, 3); f = grid(34, m, False); g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f if (g * (v[f].mean(1) - C[f[:, 0] // m])).sum() > 0 else f[:, ::-1]; WAT.append((v, f, np.c_[.004 + .992 * np.repeat(s, m), (168 + np.tile(q / TAU, 34) * 146) / WS[0]])); return C[-1]
-pane(); tip_ = spill(); B('veil0', 'castle', tip_); K.ball(tip_ + V(0, -.006, 0), .0125, 'drop', 'veil0', False, (1, 1.2, 1))
+pane()
 for a_, r_, z_, s_ in ((1.25, .195, .140, .0105), (1.50, .235, .180, .0070), (2.10, .180, .125, .0062)): K.ball(ringpt(np.array([a_]), np.array([r_]), np.array([z_]))[0], s_, 'drop', 'castle', False)
 def waterimage():
     H_, W_ = WS; C, AL, EM = np.zeros((H_, W_, 3)), np.zeros((H_, W_)), np.zeros((H_, W_, 3)); im = lambda a: (a.clip(0, 1) * 255 + .5).astype(np.uint8)
@@ -98,7 +101,7 @@ def coat(A, N, q, P):
     e = np.linalg.norm(A - EC, axis=1); ey = smooth(.124, .104, e) * smooth(.17, .22, z) * smooth(.31, .36, y); c = mix(c, X('#ef5f86'), ey * .6); c = c * (1 + .12 * w2 + .08 * w3)[:, None]; dk = smooth(.17, .05, z) * smooth(.20, .27, y); c = c * (1 - .45 * dk)[:, None]      # darker where it goes into the house
     K.em_ = mix(GREEN, LIGHT, .2) * (on * smooth(.62, .95, L3) * .38)[:, None] + X('#ffb46a') * (.10 * (1 - on) * (1 - cl) * smooth(.22, .10, z))[:, None]; K.rel = .0030 * kn * cl + .0010 * w3; K.ro = .08 * w2; return np.ones(n), c, 0.
 K.coat('#f7708a', '#f7708a', '#ffd3bd', 'slick', .05, relief=.12, tone=.0, bellyw=.5, rough=.42, marks=[coat])
-K.pose = dict(chest=[-.05, .10, -.05], head=[0, .06, 0], castle=[-.02, 0, -.04], eyesR=[-.02, .10, .04], eyesL=[.03, .22, .06], l0aR=[0, -.10, 0], l1aL=[0, .12, 0], l2aR=[0, .10, 0], clbL=[.0, .0, .10])
+K.pose = dict(chest=[-.05, .10, -.05], head=[0, .06, 0], castle=[-.02, 0, -.04], eyesR=[-.02, .10, .04], eyesL=[.03, .22, .06], l0aR=[0, -.10, 0], l1aL=[0, .12, 0], l2aR=[0, .10, 0], claL=[.0, .06, .0])
 from wonder import wonder
 K.pal('feel', ['#7c2338', '#d9463f', '#ffb8a6'], rings=0); B('feelR', 'head', V(.048, .425, .270)); B('feelL', 'head', V(-.048, .425, .270)); exec(G4("K.pals['feel']['fn']", 'K.hard2([(.225')); K.hard2([(.044, .405, .262), (.054, .440, .305), (.092, .500, .352), (.150, .535, .372), (.196, .518, .366), (.205, .482, .356)], np.array([.0105, .0090, .0070, .0052, .0040, .0015]), 'feel', 'feelR', n=34, seg=6)
 wonder(K, trace='bubbles', power=tuple(AC + AN * .05), reach=.30)

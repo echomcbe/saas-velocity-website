@@ -111,10 +111,10 @@ def eyepaint(x, y):
     """The minute before the sun comes up over the sea: gold on the horizon low in the eye, rose above it, then day, then the last of the night under the lid."""
     S = x.shape; dx, dy = x + .03, y + .01; r = np.hypot(dx, dy) / .93; an = np.arctan2(dy, dx); un = np.stack([np.cos(an), np.sin(an), r * .1], 2).reshape(-1, 3); st = (noise3(un, 9., 3) - .5).reshape(S) + .5 * (noise3(un + 5, 26., 2) - .5).reshape(S)
     C = ramp(['#ff8f4a', '#ffbf5a', '#ffe9a0', '#ffc24a', '#ff8a5a', '#e07ab0', '#6a78e8', '#2a3cb0', '#1a2480'], np.clip((dy.ravel() + .92) / 1.62 + .07 * st.ravel(), 0, 1)).reshape(*S, 3) * (1 + .5 * st * smooth(.36, .50, r))[..., None]
-    fr_ = np.maximum(0, np.cos(an - PI)) ** 5; rp_ = r / (1 + .62 * fr_); C = mix(C, hexc('#0a0c2c'), smooth(.255, .218, rp_));   # a fish's pupil, drawn to a point towards where it swims
-    C = mix(C, hexc('#0b1040'), smooth(.80, .965, r)); E = C * ((.10 + .55 * smooth(.45, -.5, dy)) * smooth(.30, .46, r) * smooth(.90, .70, r))[..., None]
-    return gleam(*alive(C, C * .04 + E, x, y, iris=(-.03, -.01, .93), pupil=(.240, .240), calm=.85, glow=.65, top=1.0, light=(-.28, .26), glint=0.), x, y, at=(-.25, .17), size=(.085, .115), k=.60)
-K.eyeball((.226, .046, .128), (.88, .10, .46), 0, .104, 1.50, [(np.cos(a), np.sin(a) * (.97 if a < PI else 1.)) for a in np.arange(12) / 12 * 2 * PI], sink=-.032, hollow=(1.03, 1.03, .36), lift=.15, rim=(.0135, .0155), paint=eyepaint)
+    fr_ = np.maximum(0, np.cos(an - PI)) ** 5; rp_ = r / (1 + .62 * fr_); C = mix(C, hexc('#0a0c2c'), smooth(.318, .278, rp_));   # a fish's pupil, drawn to a point towards where it swims
+    C = mix(C, hexc('#0b1040'), smooth(.80, .965, r)); E = C * ((.05 + .50 * smooth(.45, -.5, dy)) * smooth(.30, .46, r) * smooth(.90, .70, r))[..., None]
+    return gleam(*alive(C, C * .04 + E, x, y, iris=(-.03, -.01, .93), pupil=(.300, .300), calm=.85, glow=.65, top=1.0, light=(-.28, .26), glint=0.), x, y, at=(-.25, .17), size=(.085, .115), k=.60)
+K.eyeball((.226, .046, .128), (.88, .10, .46), 0, .104, 1.50, [(np.cos(a), np.sin(a) * (.97 if a < PI else 1.)) for a in np.arange(12) / 12 * 2 * PI], sink=-.019, hollow=(1.06, 1.06, .95), lift=.25, rim=(.0150, .0175), paint=eyepaint)
 WP = K.drop(b.arrays(), h(.090, -.105, .330)[None], unit(V(.9, -.1, .2)))[0]; b.cap('head', WP - V(.012, 0, 0), WP + V(.006, -.005, -.008), .0060, .0036, .012)   # a small cone of skin for the whisker
 # ---- the gills: three soft folds of his own skin, a deep groove behind each. He breathes clouds, and in the grooves one sees the light they come from
 GILL = []
@@ -214,7 +214,7 @@ MASK = stroke(CH((.062, .400), (.072, .320), (.080, .200), (.086, .020), (.070, 
 FRECK = K.m_dots('#ffe9c8', CH((.010, .330), (-.008, .290), (.004, .250), (-.040, -.140), (-.075, -.175), (-.115, -.200)), np.array([.0060, .0090, .0070, .0075, .0100, .0080]), head=True, glow=.6)
 def breathlight(A, N, q, P):   # the light that clouds have inside: it stands in the groove and spills backwards on to the next fold, never forwards, so the lap in front stays a clean edge
     d, i = GT_.query(A, workers=-1); d = d / H; sd = ((A - GT_.data[i]) * GS_[i]).sum(1) / H; m = np.exp(-(d / lerp(.013, .036, smooth(-.004, .010, sd))) ** 1.5) * smooth(-.016, -.004, sd) * GW_[i]; return np.clip(1.15 * m, 0, 1), ramp(['#ff9a78', '#ffc58e', '#ffecc0', '#fffaf0'], np.clip(m * 1.1, 0, 1)), 1.15 * m
-K.coat('#1a2f9e', '#2f55e0', '#ffffff', 'scales', .036, marks=[paint, dawn, MASK, K.m_lid('#0a0f3c', .0030, .0034, .95), breathlight], tone=.10, gap=.20, under=lambda A, N: np.zeros(len(A)))
+K.coat('#1a2f9e', '#2f55e0', '#ffffff', 'scales', .036, marks=[paint, dawn, MASK, K.m_lid('#0a0f3c', .0036, .0044, .95), breathlight], tone=.10, gap=.20, under=lambda A, N: np.zeros(len(A)))
 K.shade = (.76, .82, 1.)
 # ---- pose: out of the door, up into the air, banked, four sails open
 K.lift = .06; K.pose = dict(body1=[-.52, .0, -.08], body0=[-.06, .05, 0], head=[.26, .16, .05], waR=[0, -.05, .06], waL=[0, -.52, -.30], pfL=[0, -.25, -.15]); K.alive = .05

@@ -192,7 +192,7 @@ for i, (an, L_, cnt, sp, gap) in enumerate(((21, 1.30, 5, 15, .12), (-5, 1.18, 5
 rw = np.random.default_rng(6); WT, WB = V(0, 1.20, -.30), V(-.02, .07, .02)
 for i, q in enumerate((('#ffeec2', '#ffdc92'), ('#ffe0bd', '#ffc798'), ('#ffd3c8', '#ffb2a6'), ('#ffcbdc', '#f9a5c6'), ('#f0c9f0', '#d9a2ea'), ('#dccbf8', '#b9a2f0'), ('#ccd3fb', '#9fadf3'), ('#c4dcfc', '#93bbf4'))): pal(f'air{i}', ['#ffffff', *q], vane=0, glow=.20, rough=.8)
 for i in range(7):
-    q = i / 7; R = lerp(.80, .17, q ** .80); o = lerp(WT, WB, q ** .92) + V(.07 * np.sin(q * 5.), 0, .05 * np.cos(q * 4.) - .05); n_ = unit(V(.16 * np.sin(i * 2.4) * (1 - .5 * q), 1, lerp(.42, .04, q) + .10 * np.cos(i * 2.1))); air.ring(o, n_, R, lerp(.090, .052, q), f'ring{i + 1}', 'hips' if i < 4 else 'root', flare=.30 - .15 * q, e0=lerp(.52, .30, q), e1=lerp(.70, .56, q), edge=.12, streaks=1.4, nx=9, m=int(lerp(110, 44, q)), seed=.23 * i, pal=f'air{i}')
+    q = i / 7; R = lerp(.80, .17, q ** .80); o = lerp(WT, WB, q ** .92) + V(.07 * np.sin(q * 5.), 0, .05 * np.cos(q * 4.) - .05); n_ = unit(V(.16 * np.sin(i * 2.4) * (1 - .5 * q), 1, lerp(.42, .04, q) + .10 * np.cos(i * 2.1))); air.ring(o, n_, R, lerp(.090, .052, q), f'ring{i + 1}', 'hips' if i < 4 else 'root', flare=.30 - .15 * q, e0=lerp(.47, .28, q), e1=lerp(.67, .55, q), edge=.12, streaks=1.4, nx=9, m=int(lerp(110, 44, q)), seed=.23 * i, pal=f'air{i}')
     a0 = unit(np.cross(n_, V(0, 0, 1))); a1 = np.cross(n_, a0)
     for j in range((4, 0, 5, 0, 4, 0, 3)[i]):   # gold drops and small feathers that the current carries
         a = 2 * PI * (j + rw.uniform(-.2, .2)) / (4, 1, 5, 1, 4, 1, 3)[i] + i; rd = a0 * np.cos(a) + a1 * np.sin(a); T_ = a1 * np.cos(a) - a0 * np.sin(a); p = o + rd * (R + rw.uniform(.03, .09)) + n_ * rw.uniform(-.06, .08)

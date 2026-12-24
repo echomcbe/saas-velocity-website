@@ -101,7 +101,8 @@ def skin(P, N):
 K._skin = skin; _pal = K._pal
 def palpaint(p, t, x, P, N, wob=0.):
     if p is K.pals['rod']:
-        n1 = noise3(P, 9., 4) - .5; c_ = ramp(at2(['#8a3a22', '#c8642c', '#f0a050', '#ffd890', '#fff6dc'], ['#5a1c18', '#a8401c', '#e07626', '#ffb43e', '#fffbe8']), np.clip(t * 1.02 + .14 * n1, 0, 1)); cw = np.cos(t * at2(20., 30.) * 2 * np.pi); gr = .55 * smooth(.45, .95, cw) * smooth(.04, .12, t) * smooth(.88, .70, t); c_ = c_ * (1 - .5 * gr)[:, None]; rt = smooth(.12, .02, t); c_ = mix(c_, hexc('#b8fff4'), rt * .8); return c_, -.0008 * gr, np.full(len(P), .5), hexc('#ff7a22') * (.08 + .22 * smooth(.35, 1., t))[:, None] + hexc('#fff0c4') * (.65 * smooth(.80, 1., t))[:, None] + AQ * (rt * .55)[:, None]
+        t = np.interp(t, np.linspace(0, 1, 5), [0, .10, .42, .76, 1.]); n1 = noise3(P, 9., 4) - .5; u = np.clip(t + .06 * n1, 0, 1); pos = [0, .14, .30, .46, .60, .74, .88, 1.]; col = np.array([hexc(q) for q in at2(('#4a1c4c', '#6a2456', '#9a3c50', '#d8743c', '#f4ab58', '#ffd48c', '#fff0cc', '#fffef4'), ('#260e36', '#421450', '#701f56', '#b84a24', '#f0901e', '#ffc460', '#ffeec0', '#fffef4'))])
+        c_ = np.stack([np.interp(u, pos, col[:, i]) for i in range(3)], 1); rt = smooth(.06, .02, t); c_ = mix(c_, hexc('#9ff5f0'), rt); return c_, 0 * t, np.full(len(P), .42), hexc('#ff7a1e') * (.14 * smooth(.34, .62, u))[:, None] + hexc('#ffe9b0') * (.72 * smooth(.64, .90, u))[:, None] + AQ * (rt * .5)[:, None]
     return _pal(p, t, x, P, N, wob)
 K._pal = palpaint
 # ------------------------------------------------------------ pose

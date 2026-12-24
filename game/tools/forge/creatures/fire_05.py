@@ -101,7 +101,7 @@ GC, GR = V(0, 0, -.10), (1.12, 1.72)
 # ================= colours
 def p_flame(p, t, x, P, N): n = noise3(P * V(1, .5, 1), 16., 3); q = np.clip(t * 1.05 + .30 * (n - .5), 0, 1); c = ramp(['#ffcc50', '#ff9c22', '#ff6410', '#dc340a', '#8a160a'], q); return c, -.002 * n, np.full(len(t), .5), c * lerp(.62, .50, t)[:, None]
 def p_gill(p, t, x, P, N): n = noise3(P, 22., 3); q = np.clip(t * 1.0 + .22 * (n - .5), 0, 1); c = ramp(['#7a1420', '#c62a14', '#f8600f', '#ffa42a', '#ffe27a'], q); return c, -.002 * n, np.full(len(t), .45), c * lerp(.22, .62, smooth(.1, .8, t))[:, None]
-def p_sun(p, t, x, P, N): n = noise3(P, 30., 3); c = ramp(['#fff0a0', '#ffd848', '#ffa420', '#f8640e', '#b8280a'], np.clip(t * 1.10 + .55 * (n - .5), 0, 1)); return c, 0 * t, np.full(len(t), .45), c * lerp(.72, .52, t)[:, None]
+def p_sun(p, t, x, P, N): n = noise3(P, 30., 3); c = ramp(['#ffe27a', '#ffc23a', '#ff8e18', '#f2540c', '#a8240a'], np.clip(.10 + t * 1.05 + .95 * (n - .5), 0, 1)); return c, 0 * t, np.full(len(t), .6), c * lerp(.50, .42, t)[:, None]
 def p_ray(p, t, x, P, N): c = ramp(['#ffd848', '#ffb02c', '#ff7a14', '#ff9a24'], t); return c, 0 * t, np.full(len(t), .4), c * .65
 def p_core(p, t, x, P, N): _, i, e_ = cracks(P, .085, 4, .5, .04); n = noise3(P, 24., 3); v = np.clip(.15 + .85 * smooth(.02, .30, e_) * (.6 + .8 * (n - .1)), 0, 1); c = ramp(['#fff6c8', '#ffd850', '#ff9a1c', '#e8480c'], v); return c, -.004 * smooth(.12, 0, e_), np.full(len(t), .5), c * .85
 def p_scorch(p, t, x, P, N):

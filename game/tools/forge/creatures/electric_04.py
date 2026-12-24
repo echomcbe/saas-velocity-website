@@ -96,6 +96,8 @@ for i, n in enumerate(('trunk', 'limb', 'face')): LAB[GR[n]] = i
 # ------------------------------------------------------------ the shell that let go: rows of rods hang over the amber back and roll in a slow wave
 ROWS, FI, PIT = 11, (0, 17, 34, 51, 68, 84), []; RODS, CREST = [], []
 def back_pt(s, f): d = unit(V(np.sin(f), np.cos(f), 0) * (1 - .35 * s) + V(0, 0, lerp(.55, -.95, s))); return K.hit(V(0, .60, lerp(.26, -.40, s)), d)
+LN = np.random.default_rng(21); LONG = lambda: LN.choice([.62, .82, 1., 1.22, 1.42], p=[.18, .24, .24, .20, .14]) * LN.uniform(.92, 1.08)  # no two the same length
+SLIM = lambda p0: (1.05 - .42 * np.clip((abs(p0[0]) - .16) / .22, 0, 1)) * LN.uniform(.88, 1.08)  # the outer ones are thinner
 def rod(p0, d, L_, r, bn, mirror, bend=0.):
     q = [p0 + d * L_ * t + V(0, -1, -.25) * bend * L_ * t * t for t in (0, .10, .42, .76, 1.)]; K.hard2(q, np.array([.30, 1., .94, .56, .02]) * r, 'rod', bn, mirror, n=13 if L_ > .5 else 8, seg=9 if L_ > .5 else 6)
 for i in range(ROWS):
@@ -103,10 +105,10 @@ for i in range(ROWS):
     for j, f0 in enumerate(FI):
         f = np.radians(f0 + (8.5 if i % 2 and f0 else 0)); mir = f0 > 0
         if f0 >= 84 and i % 2: continue
-        p, n = back_pt(s, f); ph = 2 * np.pi * (1.45 * s + .02) - f * 1.3; w = .5 + .5 * np.sin(ph); T = unit(V(.10 * np.sin(f), .10, -1) - n * (V(.10 * np.sin(f), .10, -1) @ n)); st_ = .34 + .62 * w; d = unit(n * st_ + T * (1.06 - st_)); mid_ = (f0 in (34, 51) or (f0 < 34 and (i < 1 or i > 8))) and w > .30; L_ = (.46 if mid_ else .175) * (.80 + .25 * env) * rnd.uniform(.94, 1.06); gap = .055 + .070 * w; p0 = p + n * gap; rod(p0, d, L_, (.0092 + .0165 * L_), bn, mir, .05 * (1 - w)); PIT.append(p * V(1, 1, 1)); RODS.append((bn, p0, p0 + d * L_, f0, i))
+        p, n = back_pt(s, f); ph = 2 * np.pi * (1.45 * s + .02) - f * 1.3; w = .5 + .5 * np.sin(ph); T = unit(V(.10 * np.sin(f), .10, -1) - n * (V(.10 * np.sin(f), .10, -1) @ n)); st_ = .34 + .62 * w; d = unit(n * st_ + T * (1.06 - st_)); mid_ = (f0 in (34, 51) or (f0 < 34 and (i < 1 or i > 8))) and w > .30; L_ = (.46 if mid_ else .175) * (.80 + .25 * env) * rnd.uniform(.94, 1.06); gap = .055 + .070 * w; p0 = p + n * gap; r_ = (.0092 + .0165 * L_) * SLIM(p0); L_ = L_ * LONG(); rod(p0, d, L_, r_, bn, mir, .05 * (1 - w)); PIT.append(p * V(1, 1, 1)); RODS.append((bn, p0, p0 + d * L_, f0, i))
         if f0 == 0: CREST.append((bn, p0 + d * L_, p0, p))
 # the wave breaks behind it: loose rods trail off, each smaller than the one before
-for i in range(4): t = i / 3; p0 = V(0, .90 - .12 * t + .05 * np.sin(t * 5.), -.98 - .52 * t); bn = f'veil{ROWS + i}'; B(bn, 'hips', p0); [rod(p0 + V(x * (1 - .5 * t), y, z), unit(V(x * .8, .30 - .4 * t + y, -1)), (.30 - .17 * t) * k, .024 - .010 * t, bn, x > 0, 0.) for x, y, z, k in ((0, .06, 0, 1.), (.17, -.06, .05, .85))]
+for i in range(4): t = i / 3; p0 = V(0, .90 - .12 * t + .05 * np.sin(t * 5.), -.98 - .52 * t); bn = f'veil{ROWS + i}'; B(bn, 'hips', p0); [rod(p0 + V(x * (1 - .5 * t), y, z), unit(V(x * .8, .30 - .4 * t + y, -1)), (.30 - .17 * t) * k * (1.25 * LONG() + .35), (.024 - .010 * t) * .46, bn, x > 0, 0.) for x, y, z, k in ((0, .06, 0, 1.), (.17, -.06, .05, .85))]
 # the wheel: twelve long rods have risen over the back and turn slowly round an axis of their own
 AX = unit(V(0, 1, -.34)); W0 = V(0, 1.215, -.20); WX = V(1, 0, 0); WZ = np.cross(WX, AX); WH = []
 for i in range(12): a = np.radians(15 + 30 * i); u = WX * np.cos(a) + WZ * np.sin(a); WH.append((W0 + u * .235, unit(AX * .70 + u * .72), (.86 if i % 2 else .68)))
@@ -119,8 +121,8 @@ def lock(p, n, d, L_, w, pal, bn, mir=True, lift=.20):
 EDGE = np.radians(99); near = lambda p: 'chest' if p[2] > .12 else 'spine' if p[2] > -.34 else 'hips'
 for row, (df, l0, w0) in enumerate(((.02, .115, .026), (.13, .135, .029))):
     for i in range(26): s = (i + .5 * row) / 25.5 * 1.10 - .06; f = EDGE + df - .55 * smooth(.80, 1.05, s) * 0; p, n = back_pt(s, f); lock(p, n, V(.25, -.42, -1.), l0 * rnd.uniform(.85, 1.15), w0, 'tuft', near(p))
-for row, (z, l0) in enumerate(((-.10, .115), (-.17, .130), (-.24, .145), (-.32, .150))):
-    for i in range(13): f = np.radians(6 + i * 13.2 + 6.6 * (row % 2)); p, n = K.hit(h(0, .0, z), V(np.sin(f), np.cos(f), .0)); lock(p, n, V(.35 * np.sin(f), .35 * np.cos(f) - .15, -1.), l0 * rnd.uniform(.85, 1.15), .021, 'ruff', 'head' if row < 2 else 'neck', True, .20)
+for row, (z, l0) in enumerate(((-.10, .062), (-.17, .070), (-.24, .078), (-.32, .081))):
+    for i in range(13): f = np.radians(6 + i * 13.2 + 6.6 * (row % 2)); p, n = K.hit(h(0, .0, z), V(np.sin(f), np.cos(f), .0)); lock(p, n, V(.35 * np.sin(f), .35 * np.cos(f) - .15, -1.), l0 * rnd.uniform(.85, 1.15), .0113, 'ruff', 'head' if row < 2 else 'neck', True, .20)
 for bn, a_, c_, n_, w_ in (('faR', S_, E_, 5, 1.), ('fbR', E_, W_, 3, .72), ('baR', A_, N_, 5, 1.05), ('bbR', N_, F_, 2, .66)):
     for i in range(n_):
         for j in range(6):
@@ -189,9 +191,9 @@ def skin(P, N):
     d = TIPS.query(P, workers=-1)[0]; gl = np.exp(-(d / .20) ** 1.5) * (1 - .6 * k); c_ = mix(c_, hexc('#9ff5f0'), gl * .22); em = em + AQ * (gl * .10)[:, None]; return c_, hm, np.clip(ro, .16, .95), em
 K._skin = skin; _pal = K._pal
 def palpaint(p, t, x, P, N, wob=0.):
-    if p is K.pals['rod']:  # amber glass: honey with a core of light, a cold spark at the root
-        n1, n2 = noise3(P, 7., 4) - .5, noise3(P * V(1, .5, 1), 30., 3) - .5; c_ = ramp(['#5a1c18', '#a8401c', '#e07626', '#ffb43e', '#fffbe8'], np.clip(t * 1.02 + .14 * n1, 0, 1)); li = smooth(.25, .95, N[:, 1] * .7 + N[:, 2] * .4 + .5 * n2); c_ = mix(c_, hexc('#ffe6b0'), li * .28); cw = np.cos((t * 44. + .30 * N[:, 0] + .22 * N[:, 2]) * 2 * np.pi); gr = .62 * smooth(.45, .95, cw) * smooth(.04, .10, t) * smooth(.90, .74, t); c_ = c_ * (1 - .58 * gr)[:, None]; rt = smooth(.12, .02, t)  # a fine coil is wound into every rod
-        c_ = mix(c_, hexc('#b8fff4'), rt * .8); return c_, -.0011 * gr, np.full(len(P), .42), hexc('#ff7a22') * (.08 + .22 * smooth(.35, 1., t))[:, None] + hexc('#fff0c4') * (.72 * smooth(.78, 1., t))[:, None] + AQ * (rt * .55)[:, None]
+    if p is K.pals['rod']:  # glass needles: root of night violet, an ember in the middle, the last third pale and glowing, a cold spark where the current leaves
+        t = np.interp(t, [0, .25, .5, .75, 1.], [0, .10, .42, .76, 1.]); n1, n2 = noise3(P, 9., 4) - .5, noise3(P, 60., 3) - .5; u = np.clip(t + .05 * n1, 0, 1); pos = [0, .14, .30, .44, .58, .70, .84, 1.]; col = np.array([hexc(q) for q in ('#1c0a30', '#341048', '#5c1a50', '#b04422', '#f0901e', '#ffc460', '#ffeec0', '#fffef4')])
+        c_ = np.stack([np.interp(u, pos, col[:, i]) for i in range(3)], 1) * (1 + .30 * n2 * smooth(.75, .45, u))[:, None]; rt = smooth(.045, .015, t); c_ = mix(c_, hexc('#9ff5f0'), rt); return c_, 0 * t, np.full(len(P), .34), hexc('#ff7a1e') * (.16 * smooth(.34, .62, u))[:, None] + hexc('#ffe9b0') * (.80 * smooth(.62, .86, u))[:, None] + AQ * (rt * .5)[:, None]
     if p is K.pals['claw4']:
         n1 = noise3(P, 12., 4) - .5; c_ = ramp(['#2a0f30', '#7a2030', '#e8641a', '#ffb648', '#fff2c8'], np.clip(t + .15 * n1, 0, 1)); return c_, .002 * n1, np.full(len(P), .20), hexc('#ff8a22') * (.24 * smooth(.3, 1., t))[:, None]
     return _pal(p, t, x, P, N, wob)

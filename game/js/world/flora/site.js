@@ -4,6 +4,7 @@ import { clamp, noise, smooth, lerp } from '../../util.js';
 import * as Y from '../layout.js';
 import { LOOK } from '../regions.js';
 import { lakeR } from '../shape.js';
+import { isleTop } from '../places/isles.js';
 
 const FROZEN = Y.LAKES.filter((l) => l.kind === 'ice');
 
@@ -68,7 +69,7 @@ export class Site {
   }
   /** Grass on top of a floating island, or false. */
   isle(I, x, z, o) {
-    const d = Math.hypot(x - I.x, z - I.z); if (d > I.r * 0.96) return false; const top = I.y + 90, h = (a, b) => this.w.groundAt(a, top, b), y = h(x, z), low = this.height(x, z); if (y < I.y - 45 || y < low + 25) return false; const e = 1.6, a = h(x - e, z), b = h(x + e, z), c = h(x, z - e), f = h(x, z + e); if (Math.min(a, b, c, f) < y - 6) return false;
+    const d = Math.hypot(x - I.x, z - I.z); if (d > I.r * 0.96) return false; const h = (a, b) => isleTop(I, a, b), y = h(x, z), low = this.height(x, z); /* the island's own grass, never a stone that hangs beside or above it */ if (y < I.y - 45 || y < low + 25) return false; const e = 1.6, a = h(x - e, z), b = h(x + e, z), c = h(x, z - e), f = h(x, z + e); if (Math.min(a, b, c, f) < y - 6) return false;
     const nx = (a - b) / (2 * e), nz = (c - f) / (2 * e), l = 1 / Math.sqrt(nx * nx + nz * nz + 1); o.y = y; o.top = 1e4; o.nx = nx * l; o.ny = l; o.nz = nz * l; o.st = 1 - l; o.reg = o.reg2 = 'skyshards'; o.mix = 0; o.forest = smooth(0, 0.4, noise(x / 60, z / 60 + 5)); o.snow = o.wet = o.bare = o.heat = 0; o.patch = smooth(-0.1, 0.3, noise(x / 40, z / 40)); o.flower = smooth(0, 0.35, noise(x / 38 + 9, z / 38)); o.road = 28;
     o.free = 34; for (const s of [Y.REGIONS.skyshards.site, Y.ARENAS.magic]) o.free = Math.min(o.free, Math.hypot(x - s.x, z - s.z) - s.r - 2); o.water = this.level(x, z, y); if (o.water < y - 60) o.water = -Infinity; o.depth = o.water - y; return true;
   }

@@ -26,6 +26,8 @@ import { Tend } from './fx/tend.js';
 import { Drops } from './fx/drops.js';
 import { Halo, haloData } from './fx/halo.js';
 import { Gods } from './fx/gods.js';
+import { Late } from './fx/time.js';
+import { Far } from './fx/gate.js';
 import { windup, tagIn, reaction, REACTIONS, SIMPLE, fishline, status } from './fx/moments.js';
 
 const UP = new THREE.Vector3(0, 1, 0), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), v4 = new THREE.Vector3(), q1 = new THREE.Quaternion();
@@ -56,15 +58,22 @@ export class FX {
   spirit(id, o) { return this.gods.spirits.call(id, o); }
   eyes(actor, on) { return on || this.gods_ ? this.gods.eyes.set(actor, on) : false; }
   thread(from, to, o) { return this.gods.threads.add(from, to, o); }
+  /** Kairoth: the shadow acts now, the body some seconds later (time.js) */
+  late(actor, secs, o) { const L = new Late(this, actor, secs, o); (this.lates ||= []).push(L); return L; }
+  /** Vastaryn: openings in the air, a body in two places, the point that pulls light in (gate.js) */
+  get far() { return (this.far_ ||= new Far(this)); }
+  opening(pos, normal, radius, o) { return this.far.opening(pos, normal, radius, o); }
+  through(actor) { return this.far.through(actor); }
+  sink(pos, o) { return this.far.sink(pos, o); }
   outside(on, o) { if (on || this.gods_) this.gods.sky.set(on, o, this.g); }
-  dispose() { for (const h of [...(this.halos || [])]) h.dispose(); this.gods_?.dispose(); this.off?.(); this.tend?.dispose(); for (const o of [this.decals, this.warn, this.walls, this.domes, this.hoops, this.strands, this.trails, this.sprites.pool, this.debris, this.numbers, this.lights, this.screen, this.night, this.shades, this.ghosts, this.ground, this.surf, this.wonders]) o.dispose(); if (!this.g.fxTex) for (const t of Object.values(this.tex)) t.dispose(); this.root.removeFromParent(); this.jobs.length = this.drivers.length = 0; }
+  dispose() { for (const h of [...(this.halos || [])]) h.dispose(); this.gods_?.dispose(); for (const l of [...(this.lates || [])]) l.stop(); this.far_?.dispose(); this.off?.(); this.tend?.dispose(); for (const o of [this.decals, this.warn, this.walls, this.domes, this.hoops, this.strands, this.trails, this.sprites.pool, this.debris, this.numbers, this.lights, this.screen, this.night, this.shades, this.ghosts, this.ground, this.surf, this.wonders]) o.dispose(); if (!this.g.fxTex) for (const t of Object.values(this.tex)) t.dispose(); this.root.removeFromParent(); this.jobs.length = this.drivers.length = 0; }
 
   update(dt) {
     this.time += dt; U.uT.value = this.time; const s = this.g.world?.sun; if (s?.isLight) { v1.copy(s.position).sub(s.target.position); if (v1.lengthSq() > 0) U.uSunD.value.copy(v1.normalize()); const i = Math.min(1.25, s.intensity / 3); U.uSunC.value.copy(s.color).multiplyScalar(0.85 * i); const a = 0.3 + 0.24 * i; U.uAmbC.value.setRGB(a * 0.96, a, a * 1.06); const E = s.intensity * (s.color.r * 0.3 + s.color.g * 0.59 + s.color.b * 0.11); this.day = Math.min(1, Math.max(0, (E - 0.9) / 1.9)); /* the light itself, not its number: the moon has intensity 1 too, but a dark colour */ }
     if ((this.look -= dt) < 0) { this.look = 0.7; const W = this.g.world, p = this.g.player?.pos; if (p && W?.floorKind) this.paleTo = PALE[W.floorKind(p.x, p.z, p.y)] ?? 0; } this.pale += (this.paleTo - this.pale) * Math.min(1, dt * 3); U.uPaint.value.set(this.pale * this.day, 1 - (0.12 + 0.7 * this.pale) * this.day);
     for (let i = this.jobs.length - 1; i >= 0; i--) if (this.jobs[i].t <= this.time) { const j = this.jobs[i]; this.jobs[i] = this.jobs[this.jobs.length - 1]; this.jobs.pop(); if (!j.off) j.fn(); }
     for (let i = this.drivers.length - 1; i >= 0; i--) { const d = this.drivers[i]; if (d.off || this.time >= d.end) { this.drivers[i] = this.drivers[this.drivers.length - 1]; this.drivers.pop(); d.done?.(!!d.off); continue; } const age = this.time - d.t0; if (age >= 0 && d.fn(age / d.T, dt, age) === false) d.off = true; }
-    this.sprites.face(this.frame() ? this.duel : null, this.g.camera); this.trails.update(dt); this.lights.update(); this.ghosts.update(); this.wonders.update(dt); this.tend?.update(dt); if (this.halos) for (const h of this.halos) h.update(dt); this.gods_?.update(dt); const real = this.g.dt || dt; this.screen.update(real); this.night.update(real); this.shaker.update(real);
+    this.sprites.face(this.frame() ? this.duel : null, this.g.camera); this.trails.update(dt); this.lights.update(); this.ghosts.update(); this.wonders.update(dt); this.tend?.update(dt); if (this.halos) for (const h of this.halos) h.update(dt); this.gods_?.update(dt); if (this.lates) for (const l of [...this.lates]) l.update(dt); this.far_?.update(dt); const real = this.g.dt || dt; this.screen.update(real); this.night.update(real); this.shaker.update(real);
     if (this.slow.length) { let m = 1; for (const q of this.slow) { q.t -= real; if (q.t > 0) m = Math.min(m, q.s); } this.slow = this.slow.filter((q) => q.t > 0); this.g.timeScale = this.slow.length ? m : this.baseScale; }
     this.flush();
   }

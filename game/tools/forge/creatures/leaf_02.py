@@ -17,7 +17,7 @@ Colour: lime moss, teal shade, clear water, orchid pink, honey light. Light: the
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from plans import *
 from scipy.spatial.transform import Rotation
-import hero
+import hero, kit
 K = Beast('leaf_02'); GLOW = '#ffc65a'; b = K.b; B = b.bone; X = hexc; pi = np.pi; rr = np.random.default_rng(22)
 MOSS = ['#06363c', '#0c5c50', '#2f8f45', '#8cc63c', '#dcee7a']; HON = X('#ffc65a')
 for n in ('moss', 'hood', 'beard', 'grass', 'fern', 'crown', 'inner', 'trunk', 'root', 'sproutl', 'stone', 'cloth', 'claw'): K.pal(n, ['#2f8f45', '#8cc63c'], rough=.7)
@@ -183,11 +183,13 @@ for i, (zq, L_, w, off) in enumerate(((-.17, .36, .066, .020), (-.05, .32, .056,
 BE = ((.0, .238, .46, .036), (.022, .236, .30, .013), (.036, .230, .40, .024), (.058, .215, .34, .012), (.072, .200, .42, .034), (.094, .172, .28, .014), (.106, .150, .37, .026), (.124, .118, .24, .013), (.134, .090, .33, .032), (.146, .055, .26, .018), (.014, .17, .50, .030), (.048, .14, .42, .040), (.086, .10, .40, .024), (.112, .06, .32, .034), (.0, .09, .38, .040), (.045, .05, .34, .034))
 BE += ((.012, .225, .36, .018), (.046, .19, .47, .020), (.083, .185, .25, .010), (.118, .10, .40, .018), (.030, .20, .27, .010), (.070, .12, .45, .022))
 for k, (x, z, L_, W) in enumerate(BE):
-    L_, W = L_ * .92, W * .80
-    p, n = K.hit(h(x * 1.2, -.12, .045 + (z - .05) * .42), V(x * 3, -1, .02), .4); w = rr.uniform(-.04, .04); Pb = [p - n * .02, p + V(x * .3 + w * .3, -L_ * .30, .034), p + V(x * .5 - w, -L_ * .64, .012 + w * .5), p + V(x * .35 + w, -L_, -.030)]; lock(Pb, V(x * 5, .1, 1), W, 'beard', 'head', x > 0, .50 if W > .02 else .8, 9, 6 if W > .02 else 4, ([0, .15, .4, .7, .9, 1], [.7, 1., .90 + .2 * np.sin(k * 2.), .52, .22, .06]))
+    L_, W = L_ * .92 * rr.uniform(.80, 1.15), W * .80 * rr.uniform(.70, 1.18)
+    p, n = K.hit(h(x * 1.2, -.12, .045 + (z - .05) * .42), V(x * 3, -1, .02), .4); w = rr.uniform(-.04, .04); Pb = [p - n * .02, p + V(x * .3 + w * .3, -L_ * .22, .034), p + V(x * .5 - w * 1.2, -L_ * .46, .020 + w * .5), p + V(x * .42 + w * 1.1, -L_ * .74, .004 - w * .4), p + V(x * .35 + w * .3, -L_, -.030)]; lock(Pb, V(x * 5, .1, 1), W, 'beard', 'head', x > 0, .50 if W > .02 else .8, 9, 6 if W > .02 else 4, ([0, .15, .4, .7, .9, 1], [.7, 1., .90 + .2 * np.sin(k * 2.), .52, .22, .06]))
     if W < .015: continue
-    Cb = catmull(Pb, 20)
+    Cb = catmull(Pb, 20); TB = globals().setdefault('TB_', [])
+    for r in range(7): jt = int(rr.integers(1, 17)); f = rr.uniform(-1.2, 1.2); o_ = unit(V(np.sin(f), .1, np.cos(f))); TB.append((Cb[jt] + o_ * W * .45, unit(V(0, -1., 0) + o_ * .55 + rr.normal(size=3) * .16), o_, rr.uniform(.030, .062), rr.uniform(.0060, .0105)))
     for r in range(3): j_ = (13, 15, 17)[r]; o = Cb[j_]; a = k * 2.1 + r * 2.4; e_ = V(np.sin(a), 0, .5 * np.cos(a)); l = L_ * rr.uniform(.20, .32); tube([o, o + e_ * .012 + V(0, -l * .35, 0), o + e_ * rr.uniform(.018, .036) + V(0, -l * .72, .006), o + e_ * rr.uniform(.004, .030) + V(0, -l, 0)], [W * .24, W * .17, .0035, .0012], 'beard', 'head', 6, 3, x > 0, .72, 1.)
+flats(TB_, 'hood', 'head', True)   # moss that has caught in the beard: no strand is a smooth rope
 # small leaves and tufts of moss grow in over the edge of the wood
 onface = lambda x, y: K.hit(h(x, y, .02), V(0, 0, 1.), .6); PLC, PLR = V(0, -.030), V(.222, .186)
 its, lea = [], []
@@ -366,10 +368,10 @@ def pal(p, t, x, P, N, wob=0.):
     c_, hm, ro, em = pal0(p, t, x, P, N, wob); nm = next(k for k, v in K.pals.items() if v is p); s_ = np.abs(x - .5) * 2; one = np.ones(len(t))
     if nm in ('moss', 'hood', 'beard'):
         g = noise3(np.c_[x * 9, t * 1.6, P[:, 1] * 1.2 + P[:, 2] + P[:, 0]], 1., 3); f = noise3(P, 60., 3); v = hgt(P) + {'moss': -.02, 'hood': .10, 'beard': .20}[nm] + np.interp(t, [0, .3, .75, 1], [.0, .02, .16, .40]) + .46 * (g - .5) + .24 * (f - .5) - .16 * s_ ** 2; c_ = mossc(P, N, v); em = em + c_ * (.10 * smooth(.6, 1., t))[:, None]; hm = hm + .0030 * (g - .5) + .0030 * (f - .5); ro = one * .78
-        st = noise3(np.c_[x * (20 if nm == 'moss' else 11) + .5 * np.sin(t * 6), t * 1.7, P[:, 0] * 3 + P[:, 2] * 3], 1., 2); c_ = c_ * (.62 + .72 * smooth(.22, .78, st))[:, None]; hm = hm + .0055 * (st - .5)
+        st = noise3(np.c_[x * (20 if nm == 'moss' else 5 if nm == 'beard' else 11) + .5 * np.sin(t * 6), t * 1.7, P[:, 0] * 3 + P[:, 2] * 3], 1., 2); c_ = c_ * (.62 + .72 * smooth(.22, .78, st))[:, None]; hm = hm + .0055 * (st - .5)
         if nm == 'beard': c_ = mix(c_, X('#e6dca8'), smooth(.80, 1., t) * .75)
         if nm == 'moss': bd = mossc(P, N, hgt(P) + .42 * (noise3(P, 38., 3) - .5) + .30 * (noise3(P, 6., 2) - .5) + .10 * N[:, 1]); w = smooth(.62, .10, t); c_ = mix(c_, bd, w); hm = hm + .010 * (noise3(P, 70., 3) - .5) * w
-        if nm == 'beard': c_ = mix(c_, X('#ffe9bd'), smooth(.3, 1., t) * .45)
+        if nm == 'beard': bd = mossc(P, N, v + .50 * (noise3(P, 44., 3) - .5)); w = .75 * smooth(.95, .35, t); c_ = mix(c_, bd, w); c_ = mix(c_, X('#ffe9bd'), smooth(.45, 1., t) * .45); hm = hm + .012 * (noise3(P, 70., 3) - .5) * w; ro = one * .88
     elif nm in ('grass', 'crown', 'fern', 'sproutl', 'inner'):
         q = {'grass': ['#0f6a50', '#4fa83c', '#b8dc4c', '#f2f49a'], 'crown': ['#0c5c50', '#2f8f45', '#8cc63c', '#dcee7a'], 'fern': ['#0b5a4e', '#249058', '#86d060', '#dcf69a'], 'sproutl': ['#1f7a48', '#4fb848', '#b4e65a', '#ecfaa0'], 'inner': ['#06363c', '#0a4a46', '#0f6a50', '#1f7a48']}[nm]; g = noise3(P, 13., 2); u = P[:, 0] * 0 + (t * .8 + .1 if nm != 'crown' else .15 + .35 * t + .35 * smooth(-.4, .9, N[:, 1])) + .5 * (g - .5); c_ = ramp(q, np.clip(u, 0, 1)); w = (sun(P, N) if nm != 'crown' else smooth(-.1, .7, N @ SUN)) * (.85 if nm != 'inner' else .3); c_ = mix(c_, c_ * V(1.2, .95, .5) + HON * .30, w * (P[:, 1] > 1.2)); rb = smooth(.22, .06, s_) if nm in ('crown', 'sproutl') else 0 * t; c_ = mix(c_, X('#f4fbb0'), rb * .35); em = c_ * (.05 + .10 * smooth(.4, 1., t))[:, None]
     elif nm == 'trunk': a = x * 2 * pi; g = noise3(np.c_[np.cos(a) * 1.6, np.sin(a) * 1.6, t * 8.], 2.4, 3); c_ = ramp(['#1d1a2c', '#41303e', '#7a5550', '#c08f6a'], np.clip(.42 + 1.2 * (g - .5) + .1 * N[:, 1], 0, 1)); c_ = mix(c_, c_ * V(1.3, 1., .6) + HON * .25, smooth(.1, .9, N @ SUN) * .8); c_ = mix(c_, X('#5fae45'), smooth(.45, .9, N[:, 1] + .5 * (g - .5)) * .7); hm = hm + .004 * (g - .5)
@@ -383,7 +385,7 @@ def pal(p, t, x, P, N, wob=0.):
     elif nm == 'moth': k = np.hypot((x - .5) * 2.2, (t - .62) * 2.6); c_ = ramp(['#d4ffd0', '#8fe8b0', '#3fb898'], np.clip(t * .8 + .3 * s_, 0, 1)); c_ = mix(c_, X('#fff6c0'), smooth(.42, .30, k)); c_ = mix(c_, X('#f07aa8'), smooth(.22, .12, k)); em = c_ * .55
     return c_, hm, ro, em
 def oldskin(P, N):   # his own skin: worn wood on the face, moss on the rest (skin above is the one of the young ones)
-    c_, hm, ro, em = skin0(P, N); f = np.c_[np.abs(P[:, 0]), P[:, 1:]]; pl, _ = plate((P - K.hc) / H, P); hd_ = hand(f); m = 1 - np.maximum(pl, hd_); g, ring, cr = grain(P); return c_, hm + (.0060 * (g - .5) - .0016 * ring - .0060 * cr) * pl + .011 * (noise3(P, 110., 3) - .5) * m + .006 * (noise3(P * V(1, 1, .22), 62., 3) - .5) * hd_, ro * 0 + lerp(.76, .88, m), em
+    c_, hm, ro, em = skin0(P, N); f = np.c_[np.abs(P[:, 0]), P[:, 1:]]; pl, _ = plate((P - K.hc) / H, P); hd_ = hand(f); m = 1 - np.maximum(pl, hd_); g, ring, cr = grain(P); ns = smooth(1.06, .92, np.linalg.norm((hq((P - K.hc) / H) - V(0, -.050, .384)) / V(.054, .037, .044), axis=1)); pb = smooth(.0, .15, np.abs(noise3(P, 58., 2) - .5)); c_ = c_ * (1 + ns * (.55 * (pb - .62) + .35 * (noise3(P, 16., 2) - .5)))[:, None]; hm = hm + ns * (.0075 * (pb - .5) + .004 * (noise3(P, 130., 2) - .5)); return c_, hm + (.0060 * (g - .5) - .0016 * ring - .0060 * cr) * pl + .011 * (noise3(P, 110., 3) - .5) * m + .006 * (noise3(P * V(1, 1, .22), 62., 3) - .5) * hd_, ro * 0 + lerp(.76, .88, m), em
 K._skin, K._pal = oldskin, pal; K.shade = (.50, .58, .62); K.alive = .08
 # ------------------------------------------------------------------ pose: he has half sat up, one hand on the ground, the other calls the stones
 PO = {}
@@ -402,4 +404,11 @@ if os.environ.get('COUNT'):
 # ------------------------------------------------------------------ alive in the game: moss, beard, tree and falling water move by themselves; blossoms where he sets his hands
 from wonder import wonder
 wonder(K, flow=['moss', 'beard', 'grass', 'crown', 'fall'], trace='blossoms', power='fcL', reach=.42)
+U0_ = kit.unwrap
+def unwrap(v, f, n, tex):   # the great paws stand nearest to you: their skin gets finer paint than the back
+    w = v.copy()
+    for c_ in (at_h, at_f):
+        for sg in (1, -1): o = c_ * V(sg, 1, 1); w += (v - o) * (.75 * smooth(.50, .32, np.linalg.norm(v - o, axis=1)))[:, None]
+    return U0_(w, f, n, tex)
+kit.unwrap = unwrap
 K.save(res=.0085, tris=25000, head_tex=2.4)

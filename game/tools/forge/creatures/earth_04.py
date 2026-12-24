@@ -180,10 +180,6 @@ def _gap(P, N): return lerp(.0088, .0180, smooth(.16, .60, _far(P))) - .0035 * s
 def _tone(P, N): v = .40 + 1.5 * (noise3(P, 5.5, 3) - .5) + .9 * (noise3(P, 60., 1) - .5) + .34 * N[:, 1] + .24 * smooth(.50, .20, _far(P)); return np.array(['v0', 'v1', 'v2', 'v3'])[np.clip(np.searchsorted([.26, .56, .90], v), 0, 3)]
 _bone = lambda P, N: ek.bone_at(K, P)
 pelt(K, (0, .0, -1.0), (.85, 1.25, 1.25), _velvet, _lie, _len, _gap, _bone, _tone, lift=lambda P, N: .05 + .16 * smooth(-.050, -.012, _edge(P)), width=.135, sag=.05, m=3, sway=.13, n0=260000)
-# the brow: one fringe of longer hair, it looks out from under it
-for r_, (rr, L_, m) in enumerate(((.086, .046, 9), (.108, .056, 11))):
-    ex = unit(np.cross(V(0, 1, 0), ED)); ey = np.cross(ED, ex); rf = np.random.default_rng(6 + r_)
-    for a in np.linspace(-1.05, 1.10, m): o_ = eo + (ex * np.sin(a) + ey * np.cos(a)) * rr * H; p, n = K.hit(h(0, .02, .02), o_ - h(0, .02, .02), .6); d = unit(unit(eo - o_) * .45 + ex * np.sin(a) * .9 + V(0, .10, -.35)); d = unit(d - n * np.dot(d, n)); l = L_ * rf.uniform(.8, 1.25); K.hard2([p - n * .004, p + d * l * .5 + n * .012, p + d * l + n * .008], [.0052, .0042, .0004], ('v1', 'v2', 'v3')[rf.integers(3)], 'head', n=6, seg=4, flat=.45, up=tuple(n))
 # ================================================================ colour that is skin, and the pose: it has just come up and feels the air towards you
 K.keep = lambda q: np.clip(smooth(1.05, .80, np.linalg.norm((q - V(*EO)) / V(.112, .104, .112), axis=1)) * .95 + smooth(.42, .49, q[:, 2]) + smooth(1.2, .8, np.linalg.norm((q - V(0, -.17, .24)) / V(.12, .07, .20), axis=1)) * .6, 0, 1)
 K.coat('#7a1a3a', '#8f2442', '#c65a5a', 'plain', .040, 1., tone=.10, rough=.6, marks=[K.m_head('#3a0826', tuple(EO), (.150, .130, .150), .95), K.m_head('#e8566a', (0, -.03, .50), (.21, .20, .17), .9), K.m_head('#c23a58', (.10, .03, .36), (.13, .16, .15), .55), (lambda A, N, q, P: (BARE(A, q), '#a8264a', 0.)), (lambda A, N, q, P: (BARE(A, q) * smooth(-.04, .17, (A - F_[3]) @ fw) * (A[:, 0] > .4), '#ff7a66', 0.)), (lambda A, N, q, P: (BARE(A, q) * smooth(.12, .22, (A - F_[3]) @ fw) * (A[:, 0] > .4), '#ffb38c', 0.))])

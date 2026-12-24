@@ -91,7 +91,7 @@ def paint(s, P, N):
     d = A - EY['o']; u, w = d @ EY['u'] / EY['z'], d @ EY['v'] / EY['z']; rr_ = np.hypot(u / 1.05, w + .03); near = (np.linalg.norm(d, axis=1) < EY['z'] * 2.2) & hd; c = mix(c, X_('#3d5a70'), smooth(1.16, 1.00, rr_) * near * .42)
     nz_ = smooth(1.10, 1.0, np.linalg.norm((Q - V(0, .000, .356)) / V(.0530, .0375, .0360), axis=1)) * hd; c = mix(c, X_('#0b1a26'), nz_); c = mix(c, X_('#5f9ab0'), nz_ * smooth(.45, .95, N[:, 1]) * .45); hm = hm * (1 - nz_) + nz_ * .0012 * noise3(P, 160., 2); ro = lerp(ro, .40, nz_)
     li = np.maximum(smooth(.0044, .0014, np.abs(y - lipy(x))) * smooth(.082, .045, x) * smooth(.110, .160, z), smooth(.0050, .0020, x) * smooth(-.072, -.066, y) * smooth(-.028, -.034, y) * smooth(.26, .29, z)) * hd; c = mix(c, X_('#40566c'), li * .75)
-    ins = hd * smooth(1.05, .75, np.linalg.norm((Q - V(.145, .144, -.068)) / V(.034, .038, .026), axis=1)) * smooth(-.2, .2, N[:, 2]); c = mix(c, X_('#7f9fb6'), ins * .8)
+    ins = hd * smooth(1.05, .75, np.linalg.norm((Q - V(.158, .206, -.060)) / V(.044, .060, .032), axis=1)) * smooth(-.2, .2, N[:, 2]); c = mix(c, mix(X_('#5f86a0'), X_('#b4cad8'), smooth(.165, .250, y)), ins * .8)
     for J, k_, L_, tw in ((FR[3], 1.06, 1., -10), (BK[3], .92, 1.16, -6)):          # the pads under his paws; he shows us one of them
         R = rot(0, tw); o = (A - V(J[0], 0, J[2] + .045 * L_)) @ R / k_; so = smooth(.055, .030, P[:, 1]) * smooth(-.35, -.70, N[:, 1]); m_ = np.hypot(o[:, 0] / .080, (o[:, 2] + .010) / (.056 * L_)); v_ = m_
         for i in range(5): a = (i - 2) / 2; v_ = np.minimum(v_, np.hypot(o[:, 0] - a * .112, o[:, 2] - (.142 - .036 * a * a) * L_) / .024)

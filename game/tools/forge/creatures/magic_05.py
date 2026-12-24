@@ -116,7 +116,7 @@ def strokes(k):
     if k == 3: q = np.linspace(0, 1, 26); g_ = np.radians(560 * q); return [(np.c_[np.cos(g_), np.sin(g_)] * (.10 + .84 * q ** 1.2)[:, None], np.interp(q, [0, .7, 1], [.07, .13, .03]))]    # the shell
     if k == 4: q = np.linspace(0, 1, 20); g_ = 2 * pi * q; return [(np.c_[np.sin(g_) * .62 * np.sin(g_ / 2) ** .8, np.cos(g_) * -.80 - .06], th(20, .10, .5)), dot(0, .28, .16)][:2]          # drop
     if k == 5: x = np.linspace(-.9, .9, 14); return [(np.c_[x, .16 * np.sin(x * 5.2) - y0], th(14, .10, .15)) for y0 in (.0, .48)] + [dot(0, .56, .19)]                                       # moon over two waves
-    if k == 7: y = np.linspace(-.92, .70, 12); st = lambda v: .20 * np.sin(v * 3.1); tw = lambda y0, sd: (np.c_[st(y0) + sd * np.linspace(0, .50, 6), y0 + .34 * np.linspace(0, 1, 6) ** .6], th(6, .085, .5)); return [(np.c_[st(y), y], th(12, .11, .45)), tw(-.45, 1), tw(-.05, -1), dot(st(-.45) + .56, .03, .15), dot(st(-.05) - .56, .43, .15), dot(st(.70), .92, .16)]    # twig with three seeds
+    if k == 7: q = np.linspace(0, 1, 14); return [(np.c_[sd * (.05 + .66 * np.sin(q * 2.25)) * (.35 + .65 * q), -.88 + 1.62 * q], th(14, .115, .35)) for sd in (1, -1)] + [dot(0, .40, .17), dot(0, -.10, .11)]    # a flower that opens over two seeds
     q = np.linspace(0, 1, 9); return [(np.c_[np.cos(c) * q - np.sin(c) * .30 * sg_ * np.sin(pi * q), np.sin(c) * q + np.cos(c) * .30 * sg_ * np.sin(pi * q)], th(9, .085, .2)) for c in np.radians([90, 210, 330]) for sg_ in (1, -1)]    # three petals
 def sign(k, o, e1, e2, size, pal, bone, seg=5, coarse=1, thick=1.):
     for P, q in strokes(k % 8): P, q = (P[::coarse] if len(P) > 8 else P), (q[::coarse] if len(P) > 8 else q); tube(o + (P[:, :1] * e1 + P[:, 1:] * e2) * size, q * size * thick, np.cross(e1, e2), pal, bone, seg=seg, s0=.2, s1=.9)
@@ -131,7 +131,7 @@ for sg in (1., -1.):
         tube(S(room(i, np.array(up_)), np.array(vp), sg, -.006), .0070 * big ** .95, V(sg, 0, 0), 'frame', 'hips', seg=6 if i < 14 else 4, closed=True)
         if i > 22: continue
         pm_ = (PA + PB) / 2; o = S(room(i, .5), pm_, sg, .02); e2 = S(room(i, .5), pm_ - .1, sg, .02) - S(room(i, .5), pm_ + .1, sg, .02); e1 = S(room(i, .55), pm_, sg, .02) - S(room(i, .45), pm_, sg, .02); wu, hv = np.linalg.norm(S(room(i, 1 - UA), pm_, sg) - S(room(i, UA), pm_, sg)), np.linalg.norm(S(room(i, .5), PA, sg) - S(room(i, .5), PB, sg)); e2 = unit(e2); nrm = unit(np.cross(e1, e2)); nrm = nrm if nrm[0] * sg > 0 else -nrm; e1 = unit(e1 - e2 * (e1 @ e2)); e1 = e1 if np.cross(e1, e2)[0] * sg > 0 else -e1
-        sign(1 if i == 11 else (3, 0, 6, 2, 5, 7, 4)[i % 7], o + nrm * .010 * big, e1, e2, .37 * min(wu, hv), 'sign', 'hips', 5 if i < 9 else 4 if i < 16 else 3, 1 if i < 9 else 2, 1.1)
+        sign(1 if i == 17 else (3, 0, 6, 2, 5, 7, 4)[i % 7], o + nrm * .010 * big, e1, e2, .37 * min(wu, hv), 'sign', 'hips', 5 if i < 9 else 4 if i < 16 else 3, 1 if i < 9 else 2, 1.1)
 # the next turn, written in light before it is grown: outer line, walls, one sign to a chamber
 B('veil0', 'hips', C0); real = lambda a: rout((AL0 - a) % (2 * pi)); A0, A1 = np.radians(38.), np.radians(246.); gap = lambda a: np.interp(np.degrees(a), [38, 70, 150, 215, 246], [.20, .33, .46, .56, .60]); PL = lambda a, k, x=0.: np.stack([np.broadcast_to(x, np.shape(a)) * 1., C0[1] + (real(a) + .035 + gap(a) * k) * np.sin(a), C0[2] + (real(a) + .035 + gap(a) * k) * np.cos(a)], -1)
 aa = np.linspace(A0, A1, 90); q = np.linspace(0, 1, 90); tube(PL(aa, 1.), .0140 * np.interp(q, [0, .1, .6, 1], [.55, 1., .9, .55]), V(1, 0, 0), 'next', 'veil0', seg=6); tube(PL(aa[:78], 1.075), .0078 * np.interp(np.linspace(0, 1, 78), [0, .1, .6, 1], [.6, 1., .95, .7]), V(1, 0, 0), 'next', 'veil0', seg=4)
@@ -174,7 +174,7 @@ c_('head', (.385, -.040, -.190), (.388, .165, -.090), .050, .048, .07); c_('head
 # funnel
 b.chain(['jaw', 'jaw', 'jaw'], [h(0, -.27, -.06), h(0, -.37, .10), h(0, -.44, .27)], [.150 * H, .115 * H, .092 * H], .05); b.cut('jaw', h(0, -.452, .30), [.052 * H, .052 * H, .11 * H], .012, rot(23))
 # eyes: large, gold, calm; the visor lies over them like a lid
-EA, EL, EZ, ET_ = V(.440, -.012, .215), (.82, .04, .57), .106, 5.
+EA, EL, EZ, ET_ = V(.440, -.012, .215), (.82, .04, .57), .114, 5.
 ed = unit(V(*EL)); eu = unit(np.cross(V(0, 1, 0), ed)); ev = np.cross(ed, eu); a_ = np.radians(ET_); eu, ev = eu * np.cos(a_) + ev * np.sin(a_), ev * np.cos(a_) - eu * np.sin(a_); ez = EZ * H; pf = K.drop(b.arrays(), h(*EA)[None], ed)[0] - ed * .022 * H; EO = pf + ed * .002 * H
 b.slab('head', pf - ed * .012 * H, pf + ed * .11 * H, 1.28 * ez, 1.28 * ez, ev, .72, .020 * H, -1); b.ell('head', pf - ed * .100 * H, [1.42 * ez, 1.20 * ez, .100 * H], .005 * H, np.stack([eu, ev, ed], 1))
 ALM = [(-1.10, -.12), (-.78, .20), (-.10, .35), (.56, .28), (1.08, -.06), (.84, -.44), (.28, -.72), (-.32, -.72), (-.86, -.50)]
@@ -256,7 +256,7 @@ SPOT = PT[keep]; SPR = .0040 + .0095 * rs_.random(len(SPOT)) ** 2.2; spT = cKDTr
 def m_hood(A, N, q, P): n1 = noise3(P, 7., 3); return hd(q), mix(hexc('#3d2676'), hexc('#6a43b4'), smooth(.35, .70, n1)), 0.
 def m_spots(A, N, q, P): d, j = spT.query(A, workers=-1); return edge(d, SPR[j] * (1 + .25 * (noise3(P, 60., 2) - .5) * 2), .0016) * smooth(.05, .10, hq(q)) * .70, '#cdb2e6', 0.
 def edge(d, w, s=.0016): return smooth(w + s, w - s, d)
-def m_rim(A, N, q, P): d = np.abs(hq(q) - .016) * H; return smooth(.0070, .0048, d) * .95, '#f1c55b', .22
+def m_rim(A, N, q, P): d = np.abs(hq(q) - .010 - .016 * (noise3(P, 16., 2) - .5)) * H; return smooth(.0100, .0010, d) * (.30 + .45 * smooth(.35, .65, noise3(P + 4, 9., 2))), '#d3a0e4', .10   # a soft pale hem, no drawn border
 def m_hoodlow(A, N, q, P): return hd(q) * smooth(.12, .0, hq(q)) * .6, '#2c1a5e', 0.
 def m_face(A, N, q, P): return smooth(.10, .34, q[:, 2]) * (1 - hd(q)) * .75, '#a873cf', 0.
 def m_eyebag(A, N, q, P): d = np.linalg.norm(A - h(*EA), axis=1); return smooth(.150, .085, d) * (1 - hd(q)) * .55, '#3b2470', 0.

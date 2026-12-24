@@ -187,10 +187,10 @@ def crests(ph, v, seed, P):
     """Signed distance (in wave lengths) to a row of breaking crests. No two are alike: height, width, lean and the torn edge belong to each wave alone. ph: how many waves along, v: height."""
     n0 = np.floor(ph); b = np.where(v < 0, -.2, np.clip(v, 0, .4))
     for o in (-1, 0, 1):
-        i = n0 + o; k = .62 + .62 * rnd_(i, seed); w = .92 + .36 * rnd_(i, seed + 1.7); x = (ph - i - .16 * (rnd_(i, seed + 3.1) - .5) - .88) / w + .88 - (rnd_(i, seed + 5.3) - .62) * .34 * np.clip(v / k, 0, 1.2)
+        i = n0 + o; k = .72 + .50 * rnd_(i, seed); w = .88 + .22 * rnd_(i, seed + 1.7); x = (ph - i - .16 * (rnd_(i, seed + 3.1) - .5) - .88) / w + .88 - (rnd_(i, seed + 5.3) - .62) * .34 * np.clip(v / k, 0, 1.2)
         d = map_coordinates(WG, [np.clip((v / k + .3) / 1.7, 0, 1) * 255, np.clip((x + .9) / 2.5, 0, 1) * 383], order=1, mode='nearest'); b = np.minimum(b, np.where(np.abs(x - .35) < 1.2, d, .4) * np.minimum(1, k))
-    return b + smooth(.12, .70, v) * ((noise3(P, 24., 3) - .5) * .17 + (noise3(P + 5, 60., 2) - .5) * .09)
-hh = .54 * CR ** .72 * np.interp(np.arange(M_), [0, at(y=1.5), M_ - 1], [1., 1., .66]); wl = 1.45 * hh; AB = np.interp(np.arange(M_), [0, at(.0), at(y=1.5), M_ - 1], [2.05, 2.10, 2.28, 2.30]); PH = np.r_[0, np.cumsum(np.diff(CS) / wl[1:])]; CT_ = cKDTree(C)
+    return b + smooth(.12, .70, v) * ((noise3(P, 30., 3) - .5) * .13 + (noise3(P + 5, 75., 2) - .5) * .07)
+hh = .385 * CR ** .72 * np.interp(np.arange(M_), [0, at(y=1.5), M_ - 1], [1., 1., .66]); wl = 1.80 * hh; AB = np.interp(np.arange(M_), [0, at(.0), at(y=1.5), M_ - 1], [2.05, 2.10, 2.28, 2.30]); PH = np.r_[0, np.cumsum(np.diff(CS) / wl[1:])]; CT_ = cKDTree(C)
 def coat(A, N, q, P):
     d, j = CT_.query(A, workers=-1); D = A - C[j]; a = np.arctan2(A[:, 0] / CW[j], (D * CU[j]).sum(1) / CH[j]); r = CR[j]; z, y, x = q[:, 2], q[:, 1], np.abs(q[:, 0]); s = CS[j]; hd = smooth(-.34, -.10, z) * (y > -.42) * (P[:, 1] > 2.7); arm = smooth(1.15, 1.35, d / np.maximum(r, .05)) * (1 - hd) * ((P[:, 1] < 1.6) | (P[:, 2] < .15))      # flipper arms and the foot of the wave
     # dark back, sea-green side
@@ -201,7 +201,7 @@ def coat(A, N, q, P):
     sc = (1 - pearl); c = c * (1 + .30 * (rn - .5) * sc)[:, None] * (1 - .34 * ed * sc)[:, None]; rel = rl * sc * .75
     # pearl: warm and cool like the inside of a shell, crossed by belly-rib plates
     pp = PH[j] * 2.; fr = pp - np.floor(pp); inn = smooth(-.10, .06, a - ab) * (1 - hd) * (1 - arm); nac = noise3(P, 2.6, 2) - .5; ed_ = np.clip((a - ab) / (np.pi - ab), 0, 1) + nac * .35     # each belly plate: warm cream in the middle, sea light toward its sides and its lower lip, one rosy sheen like the inside of a shell
-    pc = ramp(['#9fdcd8', '#cdece2', '#f1ead4', '#f6e2bf'], np.where(inn > 0, ed_ * 1.15, lerp(np.clip(nac * .40 + (ab - .10 - a) * 2.2, 0, .55), .55, hd))); pc = mix(pc, X('#86cfd0'), smooth(.50, 1., fr) * .62 * inn); pc = mix(pc, X('#f0c4b4'), np.exp(-((fr - .30) / .13) ** 2) * inn * .34 * smooth(.25, .8, ed_)); sm = smooth(.085, .02, fr) * inn; pc = mix(pc, X('#2f8a92'), sm * .92)
+    pc = ramp(['#9fdcd8', '#cdece2', '#f1ead4', '#f6e2bf'], lerp(lerp(np.clip(nac * .40 + (ab - .10 - a) * 2.2, 0, .55), .55, hd), ed_ * 1.15, smooth(0, .30, inn))); pc = mix(pc, X('#86cfd0'), smooth(.50, 1., fr) * .62 * inn); pc = mix(pc, X('#f0c4b4'), np.exp(-((fr - .30) / .13) ** 2) * inn * .34 * smooth(.25, .8, ed_)); sm = smooth(.085, .02, fr) * inn; pc = mix(pc, X('#2f8a92'), sm * .92)
     gl = np.exp(-((P[:, 1] - 2.80) / .30) ** 2) * (P[:, 2] > .6) * (1 - .55 * hd) * np.clip(pearl + .30 * smooth(1.2, 2.2, a), 0, 1); c = mix(c, X('#c9fff4'), gl * .55); GLOWT = (LIGHT * .55 + FOAM * .15) * (gl * (.42 + .75 * smooth(.16, .0, np.minimum(fr, 1 - fr))))[:, None]
     K.hd = hd; rel = rel + pearl * inn * r * .065 * smooth(0, .12, fr) * (1 - .75 * fr); K.wet = pearl * (1 - sm); c = mix(c, pc, pearl)
     # her sign: rows of breaking crests. The first is the edge of the pale belly itself with torn foam and spray, two more run behind it as lines of foam, each smaller than the one before

@@ -105,7 +105,7 @@ def lid(rng, off, r, d_, k):
     for i in range(8): b.cap('head', o[i], o[i + 1], r * (1 - .40 * abs(i - 4) / 4), r * (1 - .40 * abs(i - 3) / 4), k)
 lid((0, 1, 2, 3, 4), .30, .0140, .002, .014); lid((0, 7, 6, 5, 4), -.26, .0075, -.003, .010)
 MX, MY = [0, .018, .040, .066, .095, .130], [-.068, -.082, -.100, -.122, -.144, -.164]; lipy = lambda x_: np.interp(np.abs(x_), MX, MY)
-for x_ in np.linspace(.004, .080, 9): b.cut('jaw', h(x_, lipy(x_), .215), V(.0066, .0032, .140) * H, .006 * H, rot(3, 0, np.degrees(np.arctan2(lipy(x_ + .004) - lipy(max(x_ - .004, 0)), .008))))
+for x_ in (): b.cut('jaw', h(x_, lipy(x_), .215), V(.0066, .0032, .140) * H, .006 * H, rot(3, 0, np.degrees(np.arctan2(lipy(x_ + .004) - lipy(max(x_ - .004, 0)), .008))))
 K.my = lambda P: K.hc[1] + H * lipy(P[:, 0] / H); K.mz = (.10, .36)
 b.ell('head', h(0, .002, .352), V(.0480, .0330, .0240) * H, .008 * H, rot(-14)); b.cut('head', h(.0205, -.002, .377), V(.0100, .0080, .0140) * H, .005 * H, rot(0, 26, -26)); b.cut('head', h(0, -.040, .368), V(.0022, .024, .016) * H, .006 * H)      # broad black nose, nostrils, the split of the lip
 ER = rot(-8, 24, -26); b.ell('head', h(.146, .196, -.094), V(.068, .092, .036) * H, .016 * H, ER); b.cut('head', h(.159, .208, -.052), V(.045, .062, .026) * H, .010 * H, ER)                          # small round ears
@@ -214,9 +214,10 @@ def cellf(P, i, nn=14):
     for k in j:
         if k != i: v = SEED[k] - SEED[i]; L_ = np.linalg.norm(v) + 1e-9; q = np.minimum(q, L_ / 2 + (RS[i] ** 2 - RS[k] ** 2) * WP / (2 * L_) - (P - SEED[i]) @ v / L_)
     return q
+def earhole(P): m = K.hp(P); return (np.linalg.norm((np.c_[np.abs(m[:, 0]), m[:, 1], m[:, 2]] - V(.152, .214, -.090)) / V(.122, .128, .104), axis=1) - 1) * .09          # no floe grows over the ears
 def holes(P):
     """Openings that belong to the face: eyes, nose, mouth, the healed crack."""
-    A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d = A - EY['o']; u, v = d @ EY['u'] / EY['z'], d @ EY['v'] / EY['z']; q = (np.hypot(u / 1.14, (v + .09 - .06 * u) / .78) - 1) * EY['z'] * .85; q = np.where(np.abs(d @ EY['d']) > .09, 9., q); m = K.hp(P); x, y, z = np.abs(m[:, 0]), m[:, 1], m[:, 2]; no = (np.linalg.norm((np.c_[x, y, z] - V(0, .002, .360)) / V(.058, .042, .046), axis=1) - 1) * .045; mo = np.where(z > .175, np.abs(y - lipy(x)) - .0030, 9.); s_, _ = SK_.query(P); q = np.minimum(q, (np.linalg.norm((np.c_[x, y, z] - V(.148, .214, -.086)) / V(.112, .122, .092), axis=1) - 1) * .09); return np.minimum(np.minimum(q, no), np.minimum(mo, np.where(P[:, 0] > 0, s_ - .0125, 9.)))
+    A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d = A - EY['o']; u, v = d @ EY['u'] / EY['z'], d @ EY['v'] / EY['z']; q = (np.hypot(u / 1.14, (v + .09 - .06 * u) / .78) - 1) * EY['z'] * .85; q = np.where(np.abs(d @ EY['d']) > .09, 9., q); m = K.hp(P); x, y, z = np.abs(m[:, 0]), m[:, 1], m[:, 2]; no = (np.linalg.norm((np.c_[x, y, z] - V(0, .002, .360)) / V(.058, .042, .046), axis=1) - 1) * .045; s_, _ = SK_.query(P); return np.minimum(np.minimum(q, no), np.minimum(earhole(P), np.where(P[:, 0] > 0, s_ - .0125, 9.)))          # the mouth needs no cut: it is the crack between the floe of the muzzle and the floe of the jaw
 def FSF(p): return np.where(np.linalg.norm(p - HC, axis=1) < .36, .017, np.where(p[:, 1] < .60, .027, .036))
 def FFL(p, n_):
     nk = smooth(.45, .75, p[:, 2])[:, None]; leg = smooth(.62, .45, p[:, 1])[:, None]; f_ = np.c_[p[:, 0] * .3, np.full(len(p), -.25), np.full(len(p), -1.)] * (1 - leg) + np.c_[p[:, 0] * 0, np.full(len(p), -1.), np.full(len(p), -.15)] * leg; r_ = (p - h(0, -.03, .42)) * V(1.2, .8, 1.); return unit3(f_ * (1 - nk) + r_ / (np.linalg.norm(r_, axis=1, keepdims=True) + 1e-6) * nk)
@@ -226,7 +227,7 @@ def one_floe(i):
     fine = SFINE[i]; V_, F_, N_ = HD if fine else BD; c0 = SEED[i]; rad = .34 if fine else .62; near = np.linalg.norm(V_ - c0, axis=1) < rad; T_ = F_[near[F_].all(1)]
     if not len(T_): return
     us, inv = np.unique(T_, return_inverse=True); T_ = inv.reshape(-1, 3); P, N = V_[us], N_[us]; q = cellf(P, i) - lead(P)
-    if fine: q = np.minimum(q, holes(P))
+    q = np.minimum(q, holes(P) if fine else earhole(P))
     q = np.where((N @ N[np.argmin(np.linalg.norm(P - c0, axis=1))] < (-.6 if fine or c0[1] < .17 else -.25)), -.02, q); q[np.abs(q) < 1e-5] = 1e-5; ins = q > 0
     if ins.sum() < 3: return
     pts, nor, qv, em, tr, seg = list(P), list(N), list(q), {}, [], []
@@ -364,7 +365,7 @@ def paint(s, P, N):
     pw = smooth(.34, .20, P[:, 1]); c = mix(c, mix(X_('#2fb2ba'), X_('#0c5c70'), smooth(.0, .045, w)), pw * .85)          # in the paws the water is shallow: no black hole between the plates
     ro, hm = np.full(n, .20), .003 * (sw - .5)
     d_ = A - EY['o']; u, v_ = d_ @ EY['u'] / EY['z'], d_ @ EY['v'] / EY['z']; near = (np.linalg.norm(d_, axis=1) < EY['z'] * 2.6) & hd; so = smooth(1.36, .96, np.hypot(u / 1.08, v_ + .08)) * near; c = mix(c, X_('#0b4052'), so); em = em * (1 - so)[:, None]; lp = smooth(.30, .10, np.abs(np.hypot(u / 1.20, (v_ + .05 - .1 * u) / .72) - 1.02)) * near; c = mix(c, X_('#1b7d8c'), lp * .55); ro = lerp(ro, .55, so)
-    no = smooth(1.10, 1.0, np.linalg.norm((np.c_[x, y, z] - V(0, .000, .356)) / V(.0530, .0375, .0360), axis=1)) * hd; c = mix(c, X_('#0a1c28'), no); c = mix(c, X_('#5fb9c4'), no * smooth(.35, .95, N[:, 1]) * .55); hm = hm * (1 - no) + no * .0012 * noise3(P, 160., 2); ro = lerp(ro, .36, no); em = em * (1 - no)[:, None]; mo = smooth(.013, .006, np.abs(y - lipy(x))) * smooth(.150, .175, z) * hd * (1 - no); c = mix(c, X_('#123644'), mo * .9); em = em * (1 - mo)[:, None]
+    no = smooth(1.10, 1.0, np.linalg.norm((np.c_[x, y, z] - V(0, .000, .356)) / V(.0530, .0375, .0360), axis=1)) * hd; c = mix(c, X_('#0a1c28'), no); c = mix(c, X_('#5fb9c4'), no * smooth(.35, .95, N[:, 1]) * .55); hm = hm * (1 - no) + no * .0012 * noise3(P, 160., 2); ro = lerp(ro, .36, no); em = em * (1 - no)[:, None]; mo = smooth(-.060, -.085, y) * smooth(.120, .160, z) * hd * (1 - no); c = mix(c, X_('#1c5a6c'), mo * .8); em = em * (1 - .85 * mo)[:, None]
     er = hd * smooth(1.05, .75, np.linalg.norm((np.c_[x, y, z] - V(.158, .206, -.062)) / V(.044, .060, .032), axis=1)) * smooth(-.2, .2, N[:, 2]); ea = hd * smooth(1.25, 1.10, np.linalg.norm((np.c_[x, y, z] - V(.148, .212, -.086)) / V(.110, .120, .090), axis=1)); c = mix(c, furcol(P, N), ea); em = em * (1 - ea)[:, None]; ro = lerp(ro, .75, ea); c = mix(c, mix(X_('#4f7690'), X_('#b9d0de'), smooth(.165, .250, y)), er * .85); em = em * (1 - er)[:, None]; return c, hm, ro, em
 K.coat('#f6f9ff', '#f6f9ff', '#6fa3bd')
 # ================= pose: head low, one heavy forepaw put down in front of him, eyes on you

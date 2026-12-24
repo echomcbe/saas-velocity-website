@@ -47,13 +47,17 @@ for i, P in enumerate(LEG):
     for k, r in enumerate((.026, .023, .021, .020)): a_, z_ = P[2] + T * (k / 4 + .04), P[2] + T * ((k + 1) / 4 - .02); b.cap(f'l{i}cR', a_, z_, r * .82, r, .006)
 K.freeze()
 # ------------------------------------------------------------------ eyes: dark leaf green under a strict brow of bark
-EY_ = [(-1.05, -.34), (-.60, .06), (.0, .30), (.62, .46), (1.12, .44), (1.00, .02), (.56, -.36), (-.06, -.52), (-.68, -.50)]
-K.decal(q_(.196, .020, .170), (.50, .02, .86), .096 * U, EY_, 5, .010, dict(top='#0c8068', low='#d8ff8a', pupil='#14081e', lash='#2a0830', slit=.40, tall=.46, iris=(-.02, -.06, .66), edge=.06, glow=.12))
+EY_ = [(-.98, -.04), (-.62, .46), (.0, .72), (.62, .72), (1.00, .28), (.92, -.26), (.50, -.62), (-.10, -.72), (-.70, -.50)]
+K.decal(q_(.196, .020, .170), (.50, .02, .86), .096 * U, EY_, 5, .010, dict(top='#0c8068', low='#d8ff8a', pupil='#14081e', lash='#2a0830', slit=.36, tall=.42, iris=(.02, -.10, 1.02), edge=.030, glow=.12))
 def soft_eye(x, y, shape, base=hero.eye_paint, **k):
-    c, e = base(x, y, shape, **dict(k, spark=0., pupil=k['low'], slit=.01)); ins = smooth(.0, -.12, poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(x.shape)); ix, iy, ir = k['iris']; r = np.hypot((x - ix) / ir, (y - iy) / ir)
-    I = np.stack([np.interp((y - iy) / ir, [-1, -.45, .1, .7], [X(z)[i] for z in ('#eaff9a', '#8af0a0', '#22c08c', '#0a6a6a')]) for i in range(3)], -1); I = mix(I, X('#ffb84a'), smooth(.62, .42, r) * .75); I = mix(I, X('#2a0a3a'), smooth(.90, 1.08, r)); pu = smooth(1.12, .86, np.hypot((x - ix) / (k['slit'] * ir), (y - iy) / (k['tall'] * ir))); I = mix(I, X(k['pupil']), pu); rgb = mix(c[..., :3], I, ins)
+    """One iris from rim to rim, laid out in small cells like the eye of an insect: gold round the pupil, leaf green, deep green at the edge. No corner, no white; the dark rim is a thin broken line."""
+    c, e = base(x, y, shape, **dict(k, spark=0., pupil=k['low'], slit=.01)); ins = smooth(.0, -.06, poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(x.shape)); ix, iy, ir = k['iris']; u, v = (x - ix) / ir, (y - iy) / ir; r = np.hypot(u, v); CN = k.get('cells', 15)
+    G = np.stack([u, v], -1) * (np.arcsin(np.minimum(r / 1.28, .98)) / np.maximum(r, 1e-4))[..., None] * CN; sz = np.array([1., 3 ** .5]); g1, g2 = np.mod(G, sz) - sz / 2, np.mod(G - sz / 2, sz) - sz / 2; g = np.where(((g1 ** 2).sum(-1) < (g2 ** 2).sum(-1))[..., None], g1, g2); ce = (G - g) / CN; ln = np.linalg.norm(ce, axis=-1); cu = ce * (1.28 * np.sin(np.minimum(ln, 1.5)) / np.maximum(ln, 1e-4))[..., None]   # hexagons on a ball, and the middle of each one
+    wall = smooth(.36, .50, np.maximum(np.abs(g[..., 0]), np.abs(g[..., 0]) * .5 + np.abs(g[..., 1]) * 3 ** .5 / 2)); tone = noise3(np.c_[ce.reshape(-1, 2) * CN * 1.37, np.full(r.size, 3.)], 1., 1).reshape(r.shape) - .5; m = .45 * np.stack([u, v], -1) + .55 * cu; rm = np.hypot(m[..., 0], m[..., 1])
+    I = np.stack([np.interp(rm + .22 * tone, [.36, .50, .66, .84, 1.08], [X(z)[i] for z in ('#ffc83c', '#e8f060', '#5fd668', '#12946a', '#0a4a50')]) for i in range(3)], -1); I = I * (1 + .35 * smooth(.2, -.8, v) - .28 * smooth(.0, .8, v))[..., None]; I = mix(I, I * .42, wall * .70); I = I + (.20 * smooth(.30, .04, np.hypot(g[..., 0] + .12, g[..., 1] - .16)) * smooth(1.05, .8, r))[..., None] * mix(I, V(1, 1, .9), .4)
+    pu = smooth(1.10, .92, np.hypot(m[..., 0] / k['slit'], m[..., 1] / k['tall'])); I = mix(I, X(k['pupil']), pu); an = np.arctan2(v, u); gap = smooth(.46, .58, noise3(np.c_[np.cos(an).ravel() * 2.4, np.sin(an).ravel() * 2.4, np.full(r.size, 9.)], 1., 2).reshape(r.shape)); rgb = mix(mix(c[..., :3], I * .55, gap * .85), I, ins)
     from eyes import alive
-    return alive(np.dstack([rgb, c[..., 3:]]), e * 0 + I * (ins * (1 - pu) * .25 * smooth(1.1, .8, r))[..., None], x, y, iris=(ix, iy, ir), pupil=(k['slit'], k['tall']), calm=.3, edge=k['edge'])
+    return alive(np.dstack([rgb, c[..., 3:]]), e * 0 + I * (ins * (1 - pu) * .30 * smooth(1.1, .7, r))[..., None], x, y, iris=(ix, iy, ir), pupil=(k['slit'], k['tall']), calm=1., edge=k['edge'], glint=.85)
 hero.eye_paint = soft_eye; eyes0 = K._eyes
 def eyes(*a, **k):   # the eye lies on the skin all the way round, the brow never cuts into it
     from scipy.ndimage import gaussian_filter
@@ -118,8 +122,8 @@ def cutleaf(o, up, n, r, pal, bone):  # a round piece, cut as ants cut: one long
     v2 = np.vstack([v, v - n * .005]); F = np.vstack([F, F[:, ::-1] + len(v)]); y = ((v2 - o) @ up) / r; mesh(v2, F, np.clip((y + 1) / 2, 0, 1), np.abs((v2 - o) @ s_) / r, pal, bone, False)
 cutleaf(jt - JW * .060 + JN * .004, -JW, JN + V(0, .2, .1), .092, 'leafg', 'head')
 # ------------------------------------------------------------------ feelers with an elbow
-K.pair('ana', 'head', h(*q_(.070, -.060, .195))); F0 = K.hit(h(*q_(.070, -.070, .05)), V(0, 0, 1), .5)[0]; F1 = V(.235, 1.545, .640); K.pair('anb', 'ana', F1); egg(F0, V(.030, .030, .022), 'feeler', 'anaR', True, (0, 0, 1), 7, 10)
-tube([F0 - V(0, 0, .01), F0 + V(.030, .13, .105), lerp(F0, F1, .62) + V(.015, .02, .075), F1], [.013, .0125, .014, .0185], 'feeler', 'anaR', 20, 8, True)
+K.pair('ana', 'head', h(*q_(.056, -.060, .195))); F0 = K.hit(h(*q_(.056, -.070, .05)), V(0, 0, 1), .5)[0]; F1 = V(.290, 1.600, .580); K.pair('anb', 'ana', F1); egg(F0, V(.030, .030, .022), 'feeler', 'anaR', True, (0, 0, 1), 7, 10)
+tube([F0 - V(0, 0, .01), F0 + V(.006, .150, .064), lerp(F0, F1, .62) + V(-.045, .050, .062), F1], [.013, .0125, .014, .0185], 'feeler', 'anaR', 20, 8, True)
 FL = catmull([F1, F1 + V(.085, .055, .085), F1 + V(.165, .040, .200), F1 + V(.205, -.035, .325)], 80); FR = .0125 * (1 + .18 * np.abs(np.sin(np.linspace(0, 11 * pi, 80)))) * np.interp(np.linspace(0, 1, 80), [0, .6, .9, 1], [1., 1.05, 1.5, .5]); tube(FL, FR, 'feeler', 'anbR', 0, 8, True)
 # ------------------------------------------------------------------ the banner: one perfect leaf in a saddle of vine
 TI = np.radians(14); BO, BU, BN, BL, BW = V(0, 1.50, -.16), V(0, np.cos(TI), -np.sin(TI)), V(0, np.sin(TI), np.cos(TI)), 1.24, .53; B('veil0', 'chest', BO)
@@ -176,9 +180,9 @@ for k in range(46): a, q = rr.uniform(-.3, .9), rr.uniform(-1.25, .1); p, n = K.
 for (bone, mir), L in BR.items(): o = np.cumsum([0] + [4] * len(L)); mesh(np.vstack([q[0] for q in L]), np.vstack([q[1] + a for q, a in zip(L, o)]), np.tile([0, 0, 0, 1.], len(L)), np.zeros(4 * len(L)), 'hair', bone, mir)
 # ------------------------------------------------------------------ paint
 hq = lambda q: np.c_[np.abs(q[:, 0]), q[:, 1:]] * H
-def m_face(A, N, q, P): a = hq(q); d = np.linalg.norm((a - V(0, -.09, .16)) / V(.24, .16, .16), axis=1); return smooth(1.15, .55, d) * .8, '#e8446a', 0.
-def m_clyp(A, N, q, P): a = hq(q); d = np.linalg.norm((a - V(0, -.190, .19)) / V(.112, .085, .10), axis=1); r = .5 + .5 * np.cos(a[:, 0] * 2 * pi / .032); return smooth(1.12, .80, d) * .70, mix(X('#86164c'), X('#d23c64'), smooth(.0, 1.1, N[:, 1] + .5) * (.45 + .55 * r)), 0.   # the shield over the jaws: fine ridges, no lip
-def m_eye(A, N, q, P): e_ = K.dec[0]; return smooth(1.75, 1.05, np.linalg.norm((A - e_['o']) / (e_['z'] * V(1.05, .85, 1.3)), axis=1)) * .55, '#5e0f40', 0.
+def m_face(A, N, q, P): a = hq(q); d = np.linalg.norm((a - V(0, -.09, .16)) / V(.24, .16, .16), axis=1); return smooth(1.15, .55, d) * .60, '#e8446a', 0.
+def m_clyp(A, N, q, P): a = hq(q); d = np.linalg.norm((a - V(0, -.190, .19)) / V(.112, .085, .10), axis=1); r = .5 + .5 * np.cos(a[:, 0] * 2 * pi / .032); return smooth(1.12, .80, d) * .82, mix(mix(X('#86164c'), X('#a42852'), smooth(.0, 1.1, N[:, 1] + .5) * (.45 + .55 * r)), X('#4a0c3c'), smooth(-.140, -.235, a[:, 1]) * .80), 0.   # the shield over the jaws: fine ridges, no lip
+def m_eye(A, N, q, P): e_ = K.dec[0]; return smooth(1.40, 1.02, np.linalg.norm((A - e_['o']) / (e_['z'] * V(1.05, .85, 1.3)), axis=1)) * .30, '#5e0f40', 0.
 def m_groove(A, N, q, P): a = hq(q); return smooth(.006, .0015, a[:, 0]) * (a[:, 1] > -.16) * (a[:, 2] > .02) * .7, '#3a0a3c', 0.
 def gz(P): return np.arctan2((P - GC)[:, 2], np.linalg.norm((P - GC)[:, :2], axis=1))   # along the abdomen
 def rG(P): r = (P - GC) / GR; return r / np.maximum(1e-6, np.linalg.norm(r, axis=1))[:, None]

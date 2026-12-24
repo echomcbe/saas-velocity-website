@@ -89,7 +89,7 @@ class Leaf extends Hoops {
 }
 class Sky extends Hoops {
   set() { const p = this.body.powers || {}; this.flies = !!p.fly; const g = p.gravity || 24; this.apex = clamp((p.jump || 9) ** 2 / (2 * g), 0.8, 5); this.goal = Math.round(this.mix(17, 27)); this.word = 'rings'; this.hint = this.flies ? 'Fly through the bright ring. Jump twice to take off, hold jump to climb' : 'Jump through the bright ring'; this.hoops(true); }
-  heightOf() { return this.flies ? 2.6 + this.C.rng() * 4 : this.tall * 0.55 + this.apex * (0.45 + this.C.rng() * 0.3); }
+  heightOf() { /* the first ones hang low, right in front of the eyes */ const k = clamp((this.made = (this.made || 0) + 1) / 5); return this.flies ? Math.max(this.r + 0.3, 1.9 + 0.7 * k) + this.C.rng() * (0.4 + 3.6 * k) : this.tall * 0.55 + this.apex * (0.45 + this.C.rng() * 0.3); }
 }
 
 class Light extends Task {

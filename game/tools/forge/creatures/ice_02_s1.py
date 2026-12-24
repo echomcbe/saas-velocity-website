@@ -58,7 +58,7 @@ wool_ = wool
 def wool(p, d, n, L_, w, bone, *q, **k):
     """No lock may hang in the air or grow out of the cheek below the eye."""
     if field(K.base, V(abs(p[0]), p[1], p[2])[None])[0] > .02 or (bone in ('neck', 'chest') and p[2] > HC[2] + .03) or L_ < .05: print('no wool at', np.round(p, 2), bone); return
-    wool_(p, d, n, L_, w, bone, *q, **k)
+    wool_(p, d, n, min(L_, (p[1] - .06) / 1.16), w, bone, *q, **k)
 def woolly(o, y, dx, dz, L_, w, bn, i, pal_='fall'):
     p, n = K.hit(V(0, y, o), unit(V(dx, .0, dz)), .5); n = unit(n * V(1, .25, 1)); wool(p, n * .8 + V(0, .10, 0), n, min(L_, p[1] - .075), w, bn, pal_, i, 9, out=.42, mirror=abs(dx) > .06, m=8)
 for r_, (y, L_, w, m_) in enumerate(((.340, .26, .0215, 14), (.420, .28, .0220, 14), (.500, .28, .0220, 13), (.570, .26, .0215, 12), (.630, .22, .0200, 10))):
@@ -85,12 +85,12 @@ for i, t in enumerate((.35, .62, .90)):
 # ================= paint
 TT = cKDTree(TP); exec(use('def along', 'def crack_line'))
 def paint(s, P, N):
-    n = len(P); q = s.hp(P); x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; hm, em, ro = np.zeros(n), np.zeros((n, 3)), np.full(n, .62); big = noise3(P, 6., 3); c = mix(INK * np.ones((n, 3)), PETROL, smooth(-.4, .7, N[:, 1] + (big - .5)))
+    n = len(P); q = s.hp(P); x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; hm, em, ro = np.zeros(n), np.zeros((n, 3)), np.full(n, .78); big = noise3(P, 6., 3); c = mix(INK * np.ones((n, 3)), PETROL, smooth(-.4, .7, N[:, 1] + (big - .5)))
     D, J = TT.query(P, workers=-1); TG = unit3(np.gradient(TP, axis=0)); sl_ = np.linalg.norm(np.diff(TP, axis=0), axis=1).mean(); tr = np.clip(along(TT, np.arange(43.), TP, TG / sl_, P, 10, .030)[0], 0, 42) / 42.; hd = np.linalg.norm(P - HC, axis=1) < .34; tm = smooth(.080, .025, D - TRAD[J]) * smooth(.02, .12, tr); face = np.maximum(hd * smooth(.0, .10, z) * smooth(.30, .16, y), tm)
-    sk = ramp(['#2b43a8', '#3357bc', '#4a80d4', '#79bfe6', '#bff0e6'], np.clip(tr * tm, 0, 1)); sk = sk * (1 + .24 * (noise3(P, 16., 3) - .5) + .22 * N[:, 1])[:, None]; c = mix(c, sk, face); wr = (.5 + .5 * np.cos(tr * 6.283 * 21 + 2.2 * noise3(P, 9., 2))) ** 4 * smooth(.25, .65, noise3(P, 14., 2)); wm = wr * tm * smooth(.05, .2, tr); c = c * (1 - .30 * wm)[:, None]; hm -= .0028 * wm
+    sk = ramp(['#2b43a8', '#3357bc', '#4a80d4', '#79bfe6', '#bff0e6'], np.clip(tr * tm, 0, 1)); sk = sk * (1 + .24 * (noise3(P, 16., 3) - .5) + .22 * N[:, 1])[:, None]; c = mix(c, sk, face); wr = (.5 + .5 * np.cos(tr * 6.283 * 21 + 2.2 * noise3(P, 9., 2))) ** 4 * smooth(.25, .65, noise3(P, 14., 2)); wm = wr * tm * smooth(.05, .2, tr); c = c * (1 - .30 * wm)[:, None]; hm -= .0028 * wm; hm += .0010 * face * (noise3(P * V(1, .35, 1), 150., 2) - .5)
     fz = noise3(P * V(1, .45, 1), 60., 2); c = mix(c, X_('#8fb0ee'), face * smooth(.50, .80, fz) * .16 * (1 - .7 * tm))          # peach down on the skin
     ear = hd * smooth(.205, .225, x) * smooth(.03, -.02, z) * (y < .10) * (y > -.16) * (z > -.20); c = mix(c, mix(X_('#1d2c86'), X_('#5478d4'), smooth(.205, .27, x)), ear)
-    e_ = s.dec[0]; A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d = A - e_['o']; u, v = d @ e_['u'] / e_['z'], d @ e_['v'] / e_['z']; r = np.hypot(u * .92, v); near = (np.linalg.norm(d, axis=1) < e_['z'] * 3) * 1.; c = mix(c, X_('#8db4f6'), smooth(2.1, 1.1, r) * near * .30); c = mix(c, X_('#141a56'), smooth(1.14, 1.00, r) * near * .55)
+    e_ = s.dec[0]; A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d = A - e_['o']; u, v = d @ e_['u'] / e_['z'], d @ e_['v'] / e_['z']; r = np.hypot(u * .92, v); near = (np.linalg.norm(d, axis=1) < e_['z'] * 3) * 1.; c = mix(c, X_('#8db4f6'), smooth(2.1, 1.1, r) * near * .10); c = mix(c, X_('#141a56'), smooth(1.14, 1.00, r) * near * .55)
     dm = np.min([np.linalg.norm(A - q, axis=1) for q in catmull(MO, 30)], 0); ml = smooth(.0060, .0018, dm); c = mix(c, X_('#141a56'), ml * .75); hm -= .004 * ml
     un_ = (1 - face) * smooth(.10, .20, P[:, 1]) * (1 - ear) * (1 - hd * smooth(.0, .06, z)); hs = noise3(np.c_[P[:, 0] * 90, P[:, 1] * 8, P[:, 2] * 90], 1., 3); c = mix(c, ramp(['#0f0a30', '#2a1a70', '#4c36a4'], np.clip(.15 + 1.1 * (hs - .25), 0, 1)), un_ * .92); hm += .003 * un_ * hs
     low = smooth(.20, .03, P[:, 1]) * (1 - face); c = mix(c, ramp(['#1b2a78', '#2f55b0', '#5fa4d8'], low), low * .85); g = np.exp(-(np.linalg.norm(P - HT, axis=1) / .09) ** 2) * hd; c = mix(c, X_('#8ffbe2'), g * .16); em += LAMP * (.12 * g)[:, None]; return c, hm, ro, em

@@ -83,8 +83,8 @@ function photo(renderer) {
 }
 /** draws a ring model into the current render target or canvas area, framed like a catalogue picture */
 export function frameRing(root, cam, o = {}) {
-  const box = new THREE.Box3(), v = new THREE.Vector3(); root.rotation.set(o.pitch ?? 0.2, o.yaw ?? -0.42, 0); root.updateMatrixWorld(true); root.traverse((q) => { if (!q.geometry) return; const g = q.geometry.attributes.position, step = Math.max(1, Math.floor(g.count / 900)); for (let i = 0; i < g.count; i += step) box.expandByPoint(v.fromBufferAttribute(g, i).applyMatrix4(q.matrixWorld)); });
-  const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3()), h = Math.max(s.x, s.y) * 0.5 * (o.pad ?? 1.1), d = h / Math.tan((cam.fov * Math.PI) / 360) + s.z * 0.3; cam.position.set(c.x, c.y, c.z + d); cam.lookAt(c); cam.updateMatrixWorld();
+  const box = new THREE.Box3(), v = new THREE.Vector3(); root.rotation.set(o.pitch ?? 0.2, o.yaw ?? -0.42, 0); root.updateMatrixWorld(true); root.traverse((q) => { if (!q.geometry) return; const g = q.geometry.attributes.position, step = Math.max(1, Math.floor(g.count / 40000)); /* every tip counts, or the crest is cut off */ for (let i = 0; i < g.count; i += step) box.expandByPoint(v.fromBufferAttribute(g, i).applyMatrix4(q.matrixWorld)); });
+  const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3()), h = Math.max(s.x, s.y) * 0.5 * (o.pad ?? 1.07), d = h / Math.tan((cam.fov * Math.PI) / 360) + s.z * 0.5; cam.position.set(c.x, c.y, c.z + d); cam.lookAt(c); cam.updateMatrixWorld();
 }
 const DEV = {}; // the darkroom: a sharp picture with real highlights, then film curve and screen colours
 function darkroom(k) {

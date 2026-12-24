@@ -37,7 +37,7 @@ def bigpaw(bone, j, k):
     for i in range(4): a = (i - 1.5) / 1.5; q = c + V(a * .068, -.006, .074 - .024 * abs(a) ** 1.6) * k; b.ell(bone, q, V(.0300, .043, .046) * k, .010, rot(0, a * 20)); K.claws.append((bone, q + V(a * .012, -.014, .040) * k, unit(V(a * .34, -.35, 1)), k * .9))
     for i in range(3): a = (i - 1) * .55; b.cut(bone, c + V(a * .072, .028, .112 - .014 * abs(a)) * k, V(.0045, .034, .034) * k, .011, rot(22, a * 20))
 bigpaw('fcR', FR[3], 1.10); bigpaw('bcR', BK[3], 1.02)
-TR = np.interp(np.linspace(0, 1, 121), [0, .08, .25, .45, .62, .76, .86, .93, 1], [.047, .042, .044, .047, .045, .033, .019, .012, .005])
+TR = np.interp(np.linspace(0, 1, 121), [0, .08, .25, .45, .62, .72, .79, .90, 1], [.047, .042, .044, .047, .045, .037, .017, .007, .003])
 for i in range(0, 120, 4): b.cap(f'tail{min(NT - 1, i // 15)}', TL[i], TL[min(120, i + 4)], TR[i], TR[min(120, i + 4)], .04)
 b.cap('hips', [0, .725, -.40], TAIL[0], .098, .070, .07)
 # ================= head: between the child and the hunter

@@ -1,7 +1,7 @@
 // For people who come close: things that stopped in the middle, and one shadow that goes its own way.
 import { S } from './kit/layers.js';
 import { V, TAU, PI, sin, cos, max, lerp, sstep, noise, atan2 } from './kit/mesh.js';
-import { SEA } from './wave_water.js';
+import { SEA, bead } from './wave_water.js';
 import { stone } from './wave_shore.js';
 
 const leaf = (l, c, o = {}) => S(l, c, { kind: 'leaf', jit: .06, ...o });
@@ -24,4 +24,10 @@ export function small(B) {
   { const x = 38, z = 20, y = G(x, z) + .12, a0 = S('shell', '#e0a48e', { scale: .4 }), a1 = S('rock', '#77727c', { scale: .4 }), W = (o, n) => (u, v) => { const t = lerp(o, n, v) * TAU, q = .52 * Math.exp(-.2 * t), a = u * TAU, r = q * .52 * (1 + .06 * sin(t * 9)); return [x + cos(t) * (q * .62 + r * cos(a)), y + .24 + sin(t) * (q * .62 + r * cos(a)), z + r * sin(a) + .02 * t]; }; B.surf(a0, 12, 34, W(0, 1.25), { wrap: true, both: true, tint: (u, v) => .86 + .3 * (sin(v * 70) > .3 ? 1 : 0) }); B.surf(a1, 12, 40, W(1.25, 3), { wrap: true, both: true }); stone(B, x - .3, y - .22, z - .1, .55, .36, { n: 9, m: 5, solid: false, c: '#77727c' }); B.spot('shell', x, y, z + 1.6, { yaw: PI }); }
   // 5. the needle, and its shadow: the only thing here that moves, and it does not ask the sun
   { const x = -47, z = 33, y = G(x, z); stone(B, x, y - .5, z, .82, 5.6, { sd: 31, p: 3.2, wide: 1, sz: .42, n: 14, m: 16, lx: .13, lz: -.05, c: '#978a96' }); let top = y; for (let i = 0; i < 24; i++) for (const r of [2, 5, 8]) top = max(top, G(x + sin(i / 24 * TAU) * r, z + cos(i / 24 * TAU) * r)); const sh = leaf('dirt', '#4d463f', { jit: 0 }); B.mover(x, top + .22, z, { type: 'spin', axis: [0, 1, 0], speed: -.012 }, () => B.surf(sh, 4, 22, (u, v) => { const l = v * 8.6, w = lerp(.78, .1, Math.pow(v, .8)) * (1 + .12 * noise(v * 6, 3)); return [(u - .5) * 2 * w, 0, l]; }, { both: true, fade: (u, v) => .82 * sstep(0, .22, .5 - Math.abs(u - .5)) * sstep(1, .9, v) })); }
+  // 6. three things in the middle of falling, each over its own shadow, beside the level ground
+  { const shade = (x, z, yaw, w, l) => dent(B, x, z, yaw, w, l, '#5a5048', .85), drop = (x, y, z, r, d, long) => bead(B, [214, 236, 226], [x, y, z], r, 7, d, long);
+    { const x = -38.4, z = 29, y = G(x, z), c = S('plaster', '#c9b9a2', { scale: .4 }), n = 9; B.at(x, y + 1.15, z, .6, () => { B.lathe(c, 0, 0, 0, [[.03, 0], [.1, .015], [.135, .1], [.145, .24], [.13, .24], [.12, .1], [.02, .04]], 14); B.tube(c, [...Array(7)].map((_, i) => [.13 + .085 * sin(i / 6 * PI), .06 + .13 * i / 6, 0]), .016, 5); }, 1.7, 1.95, .2); for (let i = 0; i < n; i++) { const t = i / n, q = [x + sin(.6) * (.32 + .55 * t), y + 1.02 - .85 * t * t, z + cos(.6) * (.32 + .55 * t)]; drop(q[0], q[1], q[2], lerp(.05, .024, t), V.norm([.4 * sin(.6), -.2 - 1.6 * t, .4 * cos(.6)]), 1.9); } shade(x + .05, z + .1, .6, .17, .24); shade(x + .42, z + .62, .6, .08, .22); B.spot('cup', x, y, z + 1.6, { yaw: PI }); }
+    { const x = 38.2, z = 8, y = G(x, z), rope = S('cloth', '#b8a076'), at = (t) => [x + (.3 + .16 * t) * sin(t * 17) + .3 * t, y + .5 + 2.3 * t + .1 * sin(t * 9), z + (.3 + .1 * t) * cos(t * 17) - .5 * t * t], P = []; for (let i = 0; i <= 70; i++) P.push(at(i / 70)); P.unshift([x + .5, y + .16, z + .5], [x + .34, y + .3, z + .46]); B.tube(rope, P, .032, 5); for (let i = 0; i < 3; i++) shade(x + .16 * sin(i * 2.1), z + .16 * cos(i * 2.1), i * 1.1, .12, .42); }
+    { const x = -39.5, z = 36.5, y = G(x, z); for (let i = 0; i < 15; i++) { const a = i / 15 * TAU, d = [sin(a) * .5, 1, cos(a) * .5], h = B.rr(.8, 1.2); drop(x + sin(a) * .2, y + .15 + .13 * h, z + cos(a) * .2, .022, V.norm(d), 6 * h); drop(x + sin(a) * .31, y + .15 + .34 * h, z + cos(a) * .31, .02, V.norm(d), 1.4); } for (const [h, r] of [[.62, .05], [1.25, .062], [2.1, .055], [3.3, .07]]) drop(x, y + h, z, r, [0, 1, 0], 1.5); shade(x, z, 0, .3, .3); }
+  }
 }

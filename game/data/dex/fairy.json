@@ -1260,7 +1260,7 @@
   ]
  },
  {
-  "id": "fairy_11",
+  "id": "fairy_11", "look": "a shy hedgehog whose spines turn green and grow into a whole rose garden with glowing lantern buds; he holds out a rose to you",
   "name": "Hedgelantine",
   "title": "the Rose Behind the Hedge",
   "regions": [
@@ -1271,7 +1271,7 @@
   "temper": "shy",
   "story": "A note is nailed to a garden gate in Bloomvale. \"Whoever leaves roses on our step every night, thank you, they are lovely, please stop, we have no more jars.\" Under it, in very small muddy footprints, somebody has walked out the word NO. Hedgelantine once spent a hard winter under that step, and it means to pay the rent.",
   "personality": "It hides behind its own paws and comes out one eye at a time. When a friend is in danger it forgets to be shy, and is embarrassed afterwards.",
-  "motion": "It trundles nose down on quick short legs, snuffling, and stops dead at every sound. At rest it picks up a fallen petal and tries to put it back; to attack it tucks in its nose, becomes a ball of roses and thorns, and rolls.",
+  "motion": "He walks on his two hind feet, a little bent under his garden, and holds his best rose out in front of him with both paws. At every sound he stops dead and looks over the flower. Asleep he hugs it. To attack he tucks in his nose, becomes a ball of roses and thorns, and rolls.",
   "ring": {
    "look": "A thorny green stem is bent into a circle and closed with one red rose, and the thorns lie flat for the person it trusts.",
    "motif": "a rose wreath with soft thorns"
@@ -1381,7 +1381,7 @@
    },
    {
     "name": "Hedgelantine",
-    "look": "A shy, brave cream face looks out from under a whole bush of open red roses and soft green thorns."
+    "look": "A shy hedgehog who carries a whole rose garden on his back, crimson and apricot, with lantern buds that glow in the evening, and who holds the finest one out to you."
    }
   ]
  },

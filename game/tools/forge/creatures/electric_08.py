@@ -9,8 +9,8 @@ H = .90; Y = .80
 K.swimmer([(1.00, Y, .16, .11), (.78, Y + .03, .25, .22), (.42, Y + .06, .31, .36), (.02, Y + .06, .31, .39), (-.45, Y + .05, .23, .29), (-.95, Y + .06, .12, .16), (-1.40, Y + .09, .058, .085), (-1.70, Y + .13, .040, .060)], H=H, head=(0, Y, 1.05), bones=6)
 b = K.b
 # ---- the head: one broad bow, arched in front, the ends a little swept back and rounded
-ARC = even(catmull([V(0, Y + .02, 1.13), V(.28, Y + .022, 1.17), V(.56, Y + .03, 1.13), V(.82, Y + .04, 1.02), V(.98, Y + .045, .93)], 100), 30); AW = np.interp(np.linspace(0, 1, 30), [0, .35, .75, 1], [.250, .215, .185, .140])
-for i in range(0, 28, 2): b.slab('head', ARC[i], ARC[i + 2], AW[i], AW[i + 2], V(0, 1, 0), .40, .05)
+ARC = even(catmull([V(0, Y + .02, 1.13), V(.28, Y + .022, 1.17), V(.56, Y + .03, 1.13), V(.82, Y + .04, 1.02), V(.98, Y + .045, .93)], 100), 30); AW = np.interp(np.linspace(0, 1, 30), [0, .35, .75, 1], [.275, .225, .185, .140])
+for i in range(0, 28, 2): b.slab('head', ARC[i], ARC[i + 2], AW[i], AW[i + 2], V(0, 1, 0), .32, .05)
 for s_ in (1, -1): b.cap('head', V(0, Y + .10, 1.00), V(.62 * s_, Y + .08, .99), .055, .030, .09); b.cap('head', V(.62 * s_, Y + .085, 1.02), V(.93 * s_, Y + .085, .97), .032, .050, .05)
 b.cut('head', V(0, Y + .02, 1.43), V(.035, .12, .055), .05)
 b.ell('head', V(0, Y + .03, .96), V(.24, .15, .28), .14); b.ell('jaw', V(0, Y - .10, .86), V(.18, .09, .24), .08); b.cut('jaw', V(0, Y - .105, 1.10), V(.14, .012, .19), .008)
@@ -76,10 +76,12 @@ def field(A, N, q, P):
 def ends(A, N, q, P):      # the two poles: colour that fades softly into the blue, no edge anywhere
     w = noise3(P, 7., 3) - .5; x = A[:, 0] + .10 * w; on = smooth(.22, .92, x) * smooth(.50, .80, P[:, 2]); return on, np.where(P[:, :1] > 0, ramp(['#3f7cd0', '#6fb0f4', '#b4dcff', '#e4f4ff'], smooth(.30, .98, x)), ramp(['#53267a', '#b02a5a', '#f0403a', '#ff8a58'], smooth(.30, .98, x))), .45 * smooth(.45, .95, x)
 def crown(A, N, q, P): return smooth(.35, .80, N[:, 1] + .2 * (noise3(P, 6., 3) - .5)) * smooth(.75, .95, P[:, 2]) * smooth(.75, .30, A[:, 0]), hexc('#122b66'), 0.
+def edge(A, N, q, P):      # the seam round the front of the bow and the two nostril nicks by the ends
+    y = P[:, 1] - Y - .03; front = smooth(.55, .85, N[:, 2]) * smooth(.90, 1.0, P[:, 2]); nick = smooth(1.2, .7, np.linalg.norm(np.c_[(A[:, 0] - .72) / .045, (y - .0) / .014], axis=1)) * (N[:, 2] > .4); return np.maximum(smooth(.016, .006, np.abs(y + .012 - .012 * np.sin(A[:, 0] * 9))) * front * smooth(.90, .60, A[:, 0]) * .7, nick), hexc('#0a1230'), 0.
 def line(A, N, q, P):      # the closed mouth under the bow
     y = P[:, 1] - Y; return smooth(.014, .005, np.abs(y - (-.105 + .04 * (A[:, 0] / .17) ** 2))) * (A[:, 0] < .17) * (P[:, 2] > .86), hexc('#2a1430'), 0.
-K.coat('#1d4488', '#2b68ac', '#dce8f8', 'hide', .028, .7, marks=[deep, spots, belly, gills, field, crown, line, ends], tone=.14, gap=.25, mouthc='#2a1424')
-K.pose = {'body1': [.20, .04, -.30], 'head': [.14, .06, -.10], 'jaw': [.03, 0, 0], 'body2': [0, -.08, 0], 'body3': [.0, -.16, 0], 'body4': [.02, -.20, 0], 'body5': [.02, -.18, 0], 'pfR': [0, 0, .10], 'pfL': [0, 0, -.04]}
+K.coat('#1d4488', '#2b68ac', '#dce8f8', 'scales', .030, .9, marks=[deep, spots, belly, gills, field, crown, line, ends, edge], tone=.14, gap=.25, mouthc='#2a1424')
+K.pose = {'body1': [.12, .08, -.24], 'head': [.12, .08, -.08], 'jaw': [.03, 0, 0], 'body2': [0, -.08, 0], 'body3': [.0, -.16, 0], 'body4': [.02, -.20, 0], 'body5': [.02, -.18, 0], 'pfR': [0, 0, .10], 'pfL': [0, 0, -.04]}
 wonder(K, trace='sparks', power=(0, Y + .1, 1.25), reach=.6)
 from solid import solid; solid(K)
 print('tris parts', sum(len(q_[0][1]) * (2 if q_[3] else 1) for q_ in K.parts))

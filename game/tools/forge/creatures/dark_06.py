@@ -44,7 +44,7 @@ K.freeze(); LK = unit(V(.69, .10, .72)); q_ = h(.050, .070, .110); t_ = np.linsp
 _g = np.array([(-1.04, .02), (-.70, .50), (-.10, .74), (.52, .64), (.90, .14), (.68, -.46), (.06, -.72), (-.62, -.50)])
 _c = catmull(np.c_[np.vstack([_g[-3:], _g, _g[:3]]), np.zeros(14)], 14 * 12 - 11)[:, :2]; EYES['guest'] = [tuple(q) for q in _c[36:36 + 96:4]]   # one round line without corners
 ball_socket(K, AT, tuple(LK), .036, -10, ahead=.40)
-K.look('guest', at=AT, look=tuple(LK), size=.036, top='#1c1238', low='#6f4fd0', tilt=-10, lid=.0085, slit=.62, tall=.62, iris=(.0, .0, .90), glow=.30, white='#120d1e', lash='#0a0812', pupil='#040308')
+K.look('guest', at=AT, look=tuple(LK), size=.036, top='#1c1238', low='#5038a8', tilt=-10, lid=.0085, slit=.68, tall=.68, iris=(.0, .0, .90), glow=.30, white='#120d1e', lash='#0a0812', pupil='#040308')
 b.cut('head', h(.021, .010, .404), V(.011, .009, .016) * H, .006 * H, rot(0, 30, -20))
 e('head', (.184, .158, -.082), (.046, .048, .034), .045)   # thick root of the ear
 K.my = lambda P: K.hc[1] + H * my_((P[:, 2] - K.hc[2]) / H); K.mz = (9., 9.1); K.nos = []
@@ -53,12 +53,13 @@ NL = catmull([V(0, .56, .15), V(0, .60, .30), HC], 60); BL = catmull([V(0, .58, 
 # ============================================================ teeth, claws, ears
 K.pal('tooth', ['#7a6f88', '#ddd5da', '#fbf6ee'], rough=.30); K.pal('claw', ['#241d38', '#8f86b8', '#f1edff'], glow=.06, rough=.30); K.pal('earin', ['#4a0f1c', '#d8352a', '#ff7a3c'], rim='#3a1428', rimw=.12, glow=.42, rough=.85); K.pal('earout', ['#15112a', '#241d44'], rough=.9); K.pal('white', ['#8a80c0', '#d9d4f2', '#f2f0ff'], glow=.05, rough=.5)
 def fang(x, L_, r, out=.012, lean=0.):   # grows in the lower jaw behind the lip, comes out of the line of the mouth and lies over the upper lip. x: place along the lip, its sign = side; L_: how far it shows
-    sd = np.sign(x); u = unit(V(x, 0, .19)); at = lambda y, x_=0.: K.hit(h(x_, my_(.33) + y, .20), u, .4); lo, n = at(-.030); hi, n1 = at(.032); dn = unit(V(*u)); mid = (lo if lo @ dn > hi @ dn else hi)
-    B_ = lambda y, k: np.array([(mid + dn * k * H)[0] + sd * lean * y * H, K.hc[1] + (my_(.33) + y) * H, (mid + dn * k * H)[2]]); K.hard2([B_(-.034, -.040), B_(-.006, -.014), B_(L_ * .45, out), B_(L_, out * .75)], [r * .95 * H, r * H, r * .78 * H, .0024], 'tooth', 'jaw', False, n=20, seg=16)
-fang(.135, .088, .0225, out=.016, lean=.25); fang(.072, .030, .0105, out=.006); fang(.200, .034, .0115, out=.008); fang(-.140, .030, .0110, out=.006)
+    sd = np.sign(x); u = unit(V(x, 0, .19)); at = lambda y: K.hit(h(0, my_(.33) + y, .20), u, .4)[0]; lo, hi, top = at(-.034), at(.030), at(max(.034, L_ * .9)); dn = unit(V(*u)); Y = lambda y: K.hc[1] + (my_(.33) + y) * H; S_ = V(sd * lean, 0, 0) * H
+    B_ = lambda p, k, y: V((p + dn * k * H)[0], Y(y), (p + dn * k * H)[2]) + S_ * max(y, 0)
+    K.hard2([B_(lo, -.045, -.050), B_(lerp(lo, hi, .35), -.022, -.012), B_(hi, out * .5, .022), B_(lerp(hi, top, .6), out, L_ * .62), B_(top, out * .6, L_)], [r * .9 * H, r * H, r * .96 * H, r * .62 * H, .0024], 'tooth', 'jaw', False, n=26, seg=16)
+fang(.130, .094, .0205, out=.010, lean=.22); fang(.074, .036, .0100, out=.004); fang(.196, .040, .0110, out=.004); fang(-.135, .036, .0105, out=.004)
 for bn, p, d, s in TOE: K.hard2([p - d * .014, p + d * .014 * s + V(0, .003, 0), p + d * .042 * s + V(0, -.002, 0), p + d * .064 * s + V(0, -.012, 0)], [.0130 * s, .0135 * s, .0085 * s, .0010], 'claw', bn, n=12, seg=10)
 EB, ET = (.172, .160, -.048), (.252, .296, -.085)
-_, Wd_, _, _ = dish(EB, ET, .082, (.42, .05, 1.), cup=.36, m=40, n=25, prof=([0, .15, .4, .68, .88, 1], [.80, .95, 1., .90, .62, .0]))
+EC, EW, EF, ES = dish(EB, ET, .082, (.42, .05, 1.), cup=.36, m=40, n=25, prof=([0, .15, .4, .68, .88, 1], [.80, .95, 1., .90, .62, .0]))
 (v_, f_, uv_), i8, bone_, _ = K.parts.pop(); K.parts.append(((v_, f_, uv_), i8, bone_, False))
 ax_ = unit(h(*ET) - h(*EB)); fc_ = unit(V(.42, .05, 1.) - ax_ * (V(.42, .05, 1.) @ ax_)); sx_ = np.cross(ax_, fc_); sx_ = sx_ * np.sign(sx_[0]); u_ = (v_ - h(*EB)) / H; X2, Y2 = u_ @ sx_, u_ @ ax_   # the torn ear: one clean old notch, the edge drawn in towards the middle
 ny_, nr_, nd_ = .100, .034, .050; k_ = np.clip(1 - np.abs(Y2 - ny_) / nr_, 0, 1); lim = .082 - nd_ * smooth(0, .75, k_); X3 = np.where(k_ > 0, np.minimum(X2, lim), X2); w_ = (v_ + sx_ * ((X3 - X2) * H)[:, None]) * V(-1, 1, 1); K.parts.append(((w_, f_[:, ::-1], uv_), i8, bone_, False))
@@ -72,20 +73,20 @@ ns_ = lambda q: np.linalg.norm((q - V(0, .006, .392)) / V(.044, .034, .034), axi
 nose = lambda A, N, q, P: (smooth(1.12, .96, ns_(q)), '#1a1424', 0.)
 scar = lambda A, N, q, P: (smooth(1.3, .5, groove(q)) * .85, '#7a5a86', .04)
 scarl = lambda A, N, q, P: (smooth(2.6, 1.6, groove(q)) * .45, '#4a4076', 0.)
-slit = lambda A, N, q, P: (smooth(.014, .004, np.abs(q[:, 1] - my_(q[:, 2]))) * smooth(.205, .225, q[:, 2]) * (ns_(q) > 1.2), '#220c18', 0.)
+slit = lambda A, N, q, P: (smooth(.014, .004, np.abs(q[:, 1] - my_(q[:, 2]))) * smooth(.205, .225, q[:, 2]) * (ns_(q) > 1.2), '#0b0510', 0.)
 CR = catmull([V(-.185, .455, 0), V(-.135, .372, 0), V(-.050, .325, 0), V(.050, .325, 0), V(.135, .372, 0), V(.185, .455, 0)], 41)   # the crescent on the breast, a young moon lying on its back
 CP = np.array([K.hit(V(x, y, .10), V(x * .8, -.10, 1), .5)[0] for x, y, _ in CR]); CT = cKDTree(CP); CWD = lambda j: .046 * np.sin(np.pi * (j + 1) / 42) ** .6; moonw = lambda P: (lambda d, j: d - CWD(j))(*CT.query(P))
 AXL = np.vstack([BL[::-1], NL[30:], HC + V(0, 0, .3)]); AXT = cKDTree(AXL); AXD = unit3(np.gradient(np.vstack([catmull([V(*q) for q in TAIL[::-1]], 40), AXL]), axis=0)); AXL = np.vstack([catmull([V(*q) for q in TAIL[::-1]], 40), AXL]); AXT = cKDTree(AXL)
 def whirl(P, N):   # one turn for the whole coat: round the body and back, always the same way round
     j = AXT.query(P)[1]; r = P - AXL[j]; T = AXD[j]; o = np.cross(T, r); o /= np.linalg.norm(o, axis=1, keepdims=True) + 1e-6; return o, T
 def comb(P, N): o, T = whirl(P, N); w = (smooth(.30, .10, (P[:, 2] - HC[2]) / H) * smooth(.16, .30, P[:, 1]))[:, None]; f = o * .75 * w - T * .8 + V(0, -.9, .2) * (1 - smooth(.16, .30, P[:, 1]))[:, None]; f = f - N * (f * N).sum(1, keepdims=True); return f / (np.linalg.norm(f, axis=1, keepdims=True) + 1e-6)
-muz = lambda A, N, q, P: (smooth(.16, .36, q[:, 2] - .3 * np.maximum(0, q[:, 1] - .10)) * .80, '#4a4070', .0)
-chk = lambda A, N, q, P: (smooth(1.1, .5, np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.20, -.06, .10)) / V(.12, .12, .14), axis=1)) * .35, '#40366e', .0)
-brow = lambda A, N, q, P: (smooth(1.1, .4, np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.095, .165, .17)) / V(.050, .032, .06), axis=1)) * .55, '#6a5ca4', .03)   # a pale spot over the inner corner of the eye: warmth
+muz = lambda A, N, q, P: (smooth(.16, .36, q[:, 2] - .3 * np.maximum(0, q[:, 1] - .10)) * .80, '#5b5080', .0)
+chk = lambda A, N, q, P: (smooth(1.1, .5, np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.20, -.06, .10)) / V(.12, .12, .14), axis=1)) * .45, '#443a68', .0)
+brow = lambda A, N, q, P: (smooth(1.1, .4, np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.095, .165, .17)) / V(.050, .032, .06), axis=1)) * .45, '#6e62a0', .02)   # a pale spot over the inner corner of the eye: warmth
 VW = unit(V(.50, .15, .85)); rimv = lambda A, N, q, P: (np.clip(smooth(.55, .08, np.abs(N @ VW)) * .40, 0, 1) * (q[:, 2] < .10), '#4f4596', .02)
 paw = lambda A, N, q, P: (smooth(.20, .06, P[:, 1]) * .65, '#3a3264', .0)
 crescent = lambda A, N, q, P: (smooth(.008, -.010, moonw(P)) * (P[:, 2] > .15), '#f1edff', .30)
-K.coat('#1d1838', '#191430', '#141027', 'fur', .018, .5, tone=.40, bellyw=.35, nose=None, mouthc='#2a0f1c', rough=.86, flow=comb, marks=[rimv, muz, chk, brow, paw, crescent, slit, nose, scarl, scar])
+K.coat('#1f1b34', '#1a162c', '#141022', 'fur', .018, .5, tone=.40, bellyw=.35, nose=None, mouthc='#2a0f1c', rough=.86, flow=comb, marks=[rimv, muz, chk, brow, paw, crescent, slit, nose, scarl, scar])
 _sk = K._skin
 def skin_(P, N): c_, hm, ro, em = _sk(P, N); q = K.hp(P); o = smooth(1.12, .96, ns_(q)); hm = hm * (1 - o) * (1 - smooth(2.2, 1.2, groove(q))) - .004 * smooth(1.5, .2, groove(q)) - .005 * o * smooth(.0055, .001, np.abs(q[:, 0])) * (q[:, 1] < .012); return c_, hm, lerp(ro, .22, o), em
 K._skin = skin_
@@ -106,28 +107,29 @@ def hair(q, n, d, L_, w, bone, d2=None, to=None, sink=.008, m=5, prof=([0, .15, 
 A0 = K.base; pos_ = np.nonzero(A0[:, 21] > 0)[0]; P = R0.uniform((-.48, .10, -1.0), (.48, 1.0, .85), (60000, 3)); f0 = field_(A0, P); P = P[np.abs(f0) < .06]
 for _ in range(5): P = P - forge_.grads(A0, P) * field_(A0, P)[:, None] * .9
 P = P[np.abs(field_(A0, P)) < .003]; N = forge_.grads(A0, P); q = (P - HC) / H; hd = q[:, 2] > -.10
-ok = (P[:, 1] > .17) & (q[:, 2] < .10 - .25 * smooth(.02, .16, q[:, 1])) & (moonw(P) > .012); EY = np.linalg.norm(np.c_[np.abs(P[:, 0]), P[:, 1:]] - K.dec[0]['o'], axis=1); ok &= EY > .11 * H; P, N, q = P[ok], N[ok], q[ok]
+ok = (P[:, 1] > .17) & (q[:, 2] < .23 - .06 * smooth(.02, .16, q[:, 1])) & (moonw(P) > .012); EY = np.linalg.norm(np.c_[np.abs(P[:, 0]), P[:, 1:]] - K.dec[0]['o'], axis=1); ok &= (EY > .085 * H) & (np.linalg.norm((np.c_[np.abs(q[:, 0]), q[:, 1:]] - V(.15, -.09, .22)) / V(.10, .075, .09), axis=1) > 1) & (groove(q) > 5); P, N, q = P[ok], N[ok], q[ok]
 OWN = pos_[np.argmin(np.stack([field_(A0[i:i + 1], P) for i in pos_], 1), 1)]; bnm = [t[0] for t in b.bones]; F_, T_ = whirl(P, N); up_ = N[:, 1]
-S_n = lambda y: smooth(-.25, .55, y); LEN = lerp(.055, .150, S_n(up_)) * lerp(1., .50, smooth(-.10, .06, q[:, 2])) * lerp(1., .62, smooth(-.55, -.95, P[:, 2])) * lerp(.55, 1., smooth(.18, .40, P[:, 1])); GAP = .030 + .012 * S_n(up_)
-KP = []; G_ = {}
+HF_ = lerp(1., .16, smooth(-.20, .16, q[:, 2]) ** .8); S_n = lambda y: smooth(-.25, .55, y); LEN = lerp(.055, .150, S_n(up_)) * HF_ * lerp(1., .62, smooth(-.55, -.95, P[:, 2])) * lerp(.55, 1., smooth(.18, .40, P[:, 1])); GAP = (.027 + .008 * S_n(up_)) * lerp(.62, 1., np.clip(HF_ * 1.6, 0, 1))
+KP = []; G_ = {}; hd_ = HF_ < .97
 for i in range(len(P)):   # places that keep their distance
     c0 = tuple((P[i] / .045).astype(int)); near = [j for a in (-1, 0, 1) for b_ in (-1, 0, 1) for c_ in (-1, 0, 1) for j in G_.get((c0[0] + a, c0[1] + b_, c0[2] + c_), ())]
     if near and np.min(np.linalg.norm(P[near] - P[i], axis=1)) < GAP[i]: continue
     G_.setdefault(c0, []).append(i); KP.append(i)
 for i in KP:
-    bn = bnm[int(A0[OWN[i], 1])]; bn = 'head' if bn == 'jaw' else bn; bn = bn[:-1] + ('R' if P[i, 0] > 0 else 'L') if bn[0] in 'fb' and len(bn) == 3 else bn; leg = smooth(.40, .24, P[i, 1]); s_ = S_n(up_[i]); d = F_[i] * .75 - T_[i] * .75 + V(0, -1., 0) * leg + N[i] * .10; d2 = F_[i] * 1.0 - T_[i] * .35 + V(0, -.7, 0) * leg + N[i] * (.15 + .75 * s_) * (1 - leg)
-    hair(P[i], N[i], d, LEN[i] * J(.25), (.017 + .011 * s_) * J(.15), bn, d2, to=HR if s_ > .45 and R0.random() < .75 else HA, lift=.008 + .010 * s_)
+    bn = bnm[int(A0[OWN[i], 1])]; bn = 'head' if bn == 'jaw' else bn; bn = bn[:-1] + ('R' if P[i, 0] > 0 else 'L') if bn[0] in 'fb' and len(bn) == 3 else bn; leg = smooth(.40, .24, P[i, 1]); s_ = S_n(up_[i]); d = F_[i] * .90 * HF_[i] - T_[i] * .60 + V(0, -1., 0) * leg + N[i] * .10; d2 = F_[i] * 1.15 - T_[i] * .22 + V(0, -.7, 0) * leg + N[i] * (.15 + .75 * s_) * (1 - leg)
+    hair(P[i], N[i], d, LEN[i] * J(.25), (.0145 + .0085 * s_) * lerp(.42, 1., np.clip(HF_[i] * 1.5, 0, 1)) * J(.15), bn, d2 * HF_[i] + d * (1 - HF_[i]) if hd_[i] else d2, to=HR if s_ > .45 and HF_[i] > .5 and R0.random() < .70 else HA, lift=(.008 + .010 * s_) * HF_[i])
 print('spikes', len(KP), 'light', len(HR))
 for k in range(420):   # the white crescent: short clean fur, combed along the moon. It does not turn
     s_ = (k + .5) / 420; j = int(s_ * 40); x, y, _ = CR[j]; T = unit(CR[min(40, j + 1)] - CR[max(0, j - 1)]); N2 = V(-T[1], T[0], 0); o = (k * .618) % 1 * 2 - 1; q_, n = K.hit(V(x, y, .10) + N2 * CWD(j) * o * .9, V(x * .8, -.10, 1), .5)
     hair(q_, n, T + N2 * o * .16, .046 * J(.2) * (.45 + .55 * np.sin(np.pi * s_)), .0075, 'chest', to=HC_, sink=.002, lift=.004, m=4, prof=([0, .2, .5, 1], [.7, 1., .8, .2]))
 for sg in (1, -1):   # a thin edge of fur on the ears, a tuft at their root
-    CC = [h(*lerp(np.array(EB), np.array(ET), t)) for t in np.linspace(0, 1, 60)]; Wt = PchipInterpolator([0, .15, .4, .68, .88, 1], [.80, .95, 1., .90, .62, .0])(np.linspace(0, 1, 60)) * .082
-    for j in range(2, 59, 2):
+    M_ = V(sg, 1, 1); so_ = np.sign(ES[0])
+    for j in range(1, 40):
         for sd in (1, -1):
-            if sg < 0 and sd > 0 and abs(np.linspace(0, 1, 60)[j] * np.linalg.norm(np.array(ET) - np.array(EB)) - ny_) < nr_: continue
-            M_ = V(sg, 1, 1); o = CC[j] + sx_ * sd * Wt[j] * H * .96 + fc_ * .20 * Wt[j] * H; hair(o * M_, fc_ * M_, (sx_ * sd * (.8 - .5 * j / 60) + ax_ * (.4 + .8 * (j / 60) ** 2) - fc_ * .2) * M_, .026 * J(.3), .0075, 'head', to=HE, sink=.0, lift=.001, m=4)
-    for x in np.linspace(-.7, .7, 6): M_ = V(sg, 1, 1); hair((CC[1] + sx_ * Wt[1] * H * x - fc_ * .010) * M_, fc_ * M_, (ax_ - sx_ * x * .3 + fc_ * .35) * M_, .062 * J(.3), .012, 'head', to=HE, lift=.002)
+            yy = (EC[j] - h(*EB)) @ ax_ / H; out_ = sd * so_ > 0
+            if sg < 0 and out_ and abs(yy - ny_) < nr_ * 1.05: continue
+            o = EC[j] + ES * sd * EW[j] * .97 + EF * .17 * EW[j]; hair(o * M_, EF * M_, (ES * sd * (.9 - .7 * j / 40) + ax_ * (.35 + (j / 40) ** 2) - EF * .15) * M_, .024 * J(.35), .0060, 'head', to=HE, sink=.0, lift=.001, m=4)
+    for x in np.linspace(-.8, .8, 7): hair((EC[2] + ES * EW[2] * x - EF * EW[2] * (.16 - .36 * x * x)) * M_, EF * M_, (ax_ - ES * x * .35 + EF * .25) * M_, .040 * J(.35), .0085, 'head', to=HE, lift=.002)
     for i, (y, z) in enumerate(((-.045, .335), (-.062, .310), (-.050, .285), (-.078, .345))):   # whiskers
         q_, n = K.hit(h(.02 * sg, y, z), V(sg, 0, .2), .3); l = (.13, .17, .19, .12)[i]; u1 = (.10, -.06, .16, -.16)[i]; K.hard2([q_ - n * .004, q_ + V(.5 * sg, u1 * .5, .10) * l, q_ + V(.95 * sg, u1 - .04, -.10) * l, q_ + V(1.25 * sg, u1 * 1.2 - .14, -.40) * l], [.0013, .0011, .0007, .0002], 'white', 'head', False, n=12, seg=6)
 # ============================================================ the shadow turns slowly round his feet: torn curls, never a closed circle, a few climb the legs
@@ -149,7 +151,7 @@ def solid(fn):   # fur is cut out, not see-through: it writes depth and stays de
     def g(*a): o = fn(*a); o['blend'] = False; return o
     return g
 extras([strokes(lst=THR, thread=True, main='#1a1638', rim='#5a48bc', hot='#b0a2f8', glow=.25, name='threads', seed=5., strong=.92), strokes(lst=STV, deep='#05050d', main='#100e26', rim='#2c2468', hot='#5a46c8', glow=.12, dry=.55, edge=.35, fade=.25, name='air', strong=.45, seed=7.), strokes(lst=STB, deep='#05050d', main='#110f2a', rim='#4a3cae', hot='#a596f6', glow=.20, dry=.30, edge=.55, fade=.20, name='storm', strong=.88, seed=2.),
-        solid(strokes(lst=HC_, thread=True, main='#e6e0fa', rim='#f6f2ff', hot='#ffffff', glow=.25, fade=.35, name='crescent', strong=1.)), solid(strokes(lst=HA, edge=.18, root=.7, deep='#100c20', main='#211b3e', rim='#4c4098', hot='#7a6cc4', glow=.03, dry=.70, name='fur', strong=1., seed=9.)), solid(strokes(lst=HR, edge=.38, root=.7, deep='#100c20', main='#262048', rim='#6a58c8', hot='#a394ee', glow=.08, dry=.70, name='furrim', strong=1., seed=12.)), solid(strokes(lst=HE, edge=.30, root=.4, deep='#120d22', main='#2a2350', rim='#6a58c8', hot='#a394ee', glow=.05, dry=.70, name='earfur', strong=1., seed=3.))])
+        solid(strokes(lst=HC_, thread=True, main='#e6e0fa', rim='#f6f2ff', hot='#ffffff', glow=.25, fade=.35, name='crescent', strong=1.)), solid(strokes(lst=HA, edge=.18, root=.7, deep='#100c20', main='#1f1a34', rim='#453c80', hot='#7468b0', glow=.03, dry=.70, name='fur', strong=1., seed=9.)), solid(strokes(lst=HR, edge=.38, root=.7, deep='#100c20', main='#241f3c', rim='#6557b4', hot='#a89bea', glow=.07, dry=.70, name='furrim', strong=1., seed=12.)), solid(strokes(lst=HE, edge=.30, root=.4, deep='#120d22', main='#2a2350', rim='#6a58c8', hot='#a394ee', glow=.05, dry=.70, name='earfur', strong=1., seed=3.))])
 from wonder import wonder
 wonder(K, trace='shadow', heart=(0, .36, .32), pulse=1.0, power='chest', reach=.35)
 if __name__ == '__main__':

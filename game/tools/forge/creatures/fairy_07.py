@@ -12,7 +12,7 @@ borrow(globals(), 'sky_03', 'along', 'Plume')
 class Selkie(Plume):
     def _skin(s, P, N):   # the mouth is closed: one long dark line, no cut, no lips
         c, h, r, e = Beast._skin(s, P, N); q = s.hp(P); dy = np.abs(P[:, 1] - s.my(P)) / s.H; z = q[:, 2]; lip = smooth(.012, .004, dy) * (z > s.mz[0]) * (z < s.mz[1]); ins = smooth(.018, .011, dy) * smooth(.40, .72, np.abs(N[:, 1])); c = c / (1 - .55 * lip * (1 - ins))[:, None]
-        ln = smooth(.0062, .0018, dy) * smooth(s.mz[0], s.mz[0] + .10, z); return mix(c, hexc('#04070c'), .92 * ln), h * (1 - ln) - .0016 * ln, r, e
+        ln = smooth(.0080, .0030, dy) * smooth(s.mz[0], s.mz[0] + .10, z); return mix(c, hexc('#04070c'), .92 * ln), h * (1 - ln) - .0016 * ln, r, e
     def _pal(s, p, t, x, P, N, wob=0.):
         n = len(t)
         if p.get('moon'):   # a pearl that is the moon: soft seas, a layer of nacre, light from inside
@@ -68,15 +68,17 @@ K.freeze()
 # ================================================================ crown of shell thorns, grown out of the brow, and the moon
 for (x, y, z), d, L, r in (((.000, .125, .050), (0, .95, -.10), .62, .034), ((.052, .120, .020), (.34, .90, -.22), .56, .032), ((.098, .100, -.030), (.66, .76, -.34), .46, .029), ((.130, .062, -.090), (.90, .46, -.46), .36, .025), ((.040, .120, -.085), (.18, .80, -.62), .40, .026)):
     p = h(x, y, z); d = unit(V(*d)); L *= .68; r *= .86; K.hard2([p - d * .05, p + d * L * .30, p + d * L * .66 + V(0, .02, .02) * L, p + d * L + V(-d[0] * .16, .06, .16) * L], [r * 1.25, r, r * .55, r * .06], 'thorn', 'head', mirror=x > .001, n=22, seg=10)
-MOON = HC + V(0, .39, .66); B('moon0', 'head', MOON); ma, mb = np.linspace(-PI / 2, PI / 2, 25), np.arange(44) / 44 * TAU; mv = np.stack([np.outer(np.cos(ma), np.cos(mb)), np.outer(np.sin(ma), np.ones(44)), np.outer(np.cos(ma), np.sin(mb))], 2).reshape(-1, 3); i_, j_ = [q.ravel() for q in np.meshgrid(np.arange(24), np.arange(44), indexing='ij')]; a_, b_ = i_ * 44 + j_, i_ * 44 + (j_ + 1) % 44; mf = np.vstack([np.c_[a_, a_ + 44, b_], np.c_[b_, a_ + 44, b_ + 44]]); K.parts.append(((MOON + mv * .165, mf, np.c_[np.full(len(mv), .5) + 2 * K.T('moon'), np.zeros(len(mv))]), 8, 'moon0', False))
+MOON = HC + V(0, .43, .78); B('moon0', 'head', MOON); ma, mb = np.linspace(-PI / 2, PI / 2, 25), np.arange(44) / 44 * TAU; mv = np.stack([np.outer(np.cos(ma), np.cos(mb)), np.outer(np.sin(ma), np.ones(44)), np.outer(np.cos(ma), np.sin(mb))], 2).reshape(-1, 3); i_, j_ = [q.ravel() for q in np.meshgrid(np.arange(24), np.arange(44), indexing='ij')]; a_, b_ = i_ * 44 + j_, i_ * 44 + (j_ + 1) % 44; mf = np.vstack([np.c_[a_, a_ + 44, b_], np.c_[b_, a_ + 44, b_ + 44]]); K.parts.append(((MOON + mv * .165, mf, np.c_[np.full(len(mv), .5) + 2 * K.T('moon'), np.zeros(len(mv))]), 8, 'moon0', False))
 # ================================================================ the coat: the sea at night
 from forge import field, grads
 S = Paper(K, dict(seaR=('coat', .5, 0, 1, 1), seaL=('coat', 0, 0, .5, 1), surf=('surf', 0, 0, 1, 1), foam=('spray', 0, 0, .5, 1), mist=('spray', .5, 0, 1, 1), whisk=('hair', 0, 0, 1, 1)), dict(coat=2048, surf=1024, spray=1024, hair=64), blend=('spray', 'surf'), mask=('coat',), rough=dict(coat=.50, surf=.30, spray=1., hair=.6))
-HZ = .315; towns = ((-.76, .07, 8), (-.50, .07, 11), (-.26, .035, 4), (.24, .03, 4), (.46, .10, 14), (.80, .05, 6)); g_ = np.random.default_rng(12); WIN = [(g_.normal(c, w), HZ - .006 - .085 * g_.uniform(0, 1) ** 1.3, g_.uniform(.75, 1.25), g_.choice(['#ffb84e', '#ffd07a', '#ff9440'])) for c, w, n_ in towns for _ in range(n_)] + [(-.385, HZ - .100, 2.0, '#fff0c0')]
+HZ = .315; towns = ((-.76, .07, 8), (-.50, .07, 11), (-.26, .035, 4), (.24, .03, 4), (.45, .07, 10), (.66, .06, 15), (.84, .045, 11)); g_ = np.random.default_rng(12); WIN = [(g_.normal(c, w), HZ - .006 - .085 * g_.uniform(0, 1) ** 1.3, g_.uniform(.75, 1.25), g_.choice(['#ffb84e', '#ffd07a', '#ff9440'])) for c, w, n_ in towns for _ in range(n_)] + [(-.385, HZ - .100, 2.0, '#fff0c0')]
 def sea_(t, X):
     """t: shoulder .. hem, X: left wrist -1 .. right wrist 1, one picture without a seam. Sky, cliffs with a harbour, the sea with trembling lights, one path of the moon in the middle, the glass of the wave."""
     n1, n2, n3, n4 = nz(t, X, 5, 4, 1), nz(t, X, 34, 7, 2), nz(t, X, 60, 22, 3), nz(t, X, 170, 70, 13); g = np.random.default_rng(5); c = rampt(['#131f38', '#13204a', '#1a3a70', '#33708c'], t / HZ); e = c * .30
-    cl = HZ - .012 - .13 * smooth(.40, .74, nz(t * 0, X, 1, 3.1, 21)) * smooth(.07, .24, np.abs(X)) - .016 * nz(t * 0, X, 1, 30, 22); land = smooth(-.002, .002, t - cl) * smooth(HZ + .002, HZ - .001, t); c = mix(c, hexc('#03060c'), land); e = e * (1 - land)[..., None]
+    near = np.clip(sum(np.exp(-((X - a) / (w_ * 2.)) ** 2) for a, w_, _ in towns), 0, 1); q = X * 62; i_ = np.floor(q); hh = np.abs(np.sin(i_ * 12.9898) * 43758.5453) % 1; roof = (.003 + .013 * hh + .0065 * (1 - 2 * np.abs(q - i_ - .5))) * near
+    cl = HZ - .008 - .078 * smooth(.40, .78, nz(t * 0, X, 1, 3.1, 21)) * smooth(.07, .24, np.abs(X)) * smooth(1.0, .72, np.abs(X)) - .007 * nz(t * 0, X, 1, 30, 22) - roof; hz_ = smooth(.70, .97, np.abs(X) + .05 * (n1 - .5)); land = smooth(-.0015, .0015, t - cl) * smooth(HZ + .002, HZ - .001, t) * (1 - .92 * hz_); lc = mix(np.ones((*t.shape, 3)) * hexc('#0a1430'), hexc('#2b5a80'), .65 * smooth(HZ - .05, HZ, t)); c = mix(c, lc, land); e = mix(e, lc * .22, land)
+    fog = np.exp(-((t - HZ) / .022) ** 2) * (.22 + .5 * hz_); c = mix(c, hexc('#6fa3b8'), fog * .7); e = e + hexc('#6fa3b8') * (fog * .12)[..., None]
     w = smooth(HZ, HZ + .003, t); d = ((t - HZ) / (1 - HZ)).clip(0, 1); wave = smooth(.50, .72, n2) * smooth(.0, .6, d); sc = rampt(['#23607a', '#134a66', '#0f4058', '#14606c', '#2a9c96', '#9ce4d8'], d ** 1.35 + .08 * (n1 - .5) + .05 * wave) * (1 + .55 * (wave - .3))[..., None]; c = mix(c, sc, w); e = mix(e, sc * (.24 + .22 * smooth(.70, .95, d))[..., None], w)
     gl = np.exp(-(X / (.022 + .10 * d)) ** 2) * w * smooth(.53, .66, n4) * smooth(.95, .35, d); c = mix(c, hexc('#f2f6ea'), gl * .85); e = e + hexc('#e6f2ea') * (gl * .55)[..., None]
     for a, y, r, q in WIN:   # single warm windows; below each one its light trembles on the water in short broken strokes
@@ -87,7 +89,7 @@ def sea_(t, X):
         o = np.clip(o, 0, 1); c = mix(c, col, o); e = e + col * (o * .85)[..., None]
     for _ in range(150): a, y, r = g.uniform(-1, 1), g.uniform(.0, .27), g.uniform(.0010, .0032) * g.uniform(.6, 1.); q = np.exp(-((X - a) ** 2 + (t - y) ** 2) / (r * r)) * (1 - land); c = mix(c, hexc('#e6f2ff'), q); e = e + q[..., None] * .7
     lace = smooth(.075, .015, np.abs(n3 - .5)) * smooth(.72, .98, t); f = np.clip(smooth(.93, 1.0, t + .10 * (n1 - .5) + .10 * (n3 - .5)) + lace * .55, 0, 1); c = mix(c, hexc('#dcefe9'), f * .92); e = mix(e, hexc('#a8d4d0') * .20, f)
-    al = smooth(.0, .012, 1 - .16 * n2 - .10 * n3 + .03 - t) * smooth(.0, .012, 1.0 - .05 * n2 - .035 * n3 + .018 - np.abs(X)); return c, al, e
+    al = smooth(.0, .012, 1 - .07 * n2 - .05 * n3 + .02 - t) * smooth(.0, .012, 1.0 - .05 * n2 - .035 * n3 + .018 - np.abs(X)); return c, al, e
 def surf_(t, x):
     """The last of the wave: black glass over the floor, foam lace, a torn lip."""
     n1, n2, n3 = nz(t, x, 4, 9, 31), nz(t, x, 12, 40, 32), nz(t, x, 26, 80, 33); lace = smooth(.09, .015, np.abs(n2 - .5)) * smooth(.15, .7, t); lip = smooth(.84, .97, t + .22 * (n2 - .5) + .12 * (n3 - .5)); f = np.clip(lace * .42 + lip, 0, 1); c = mix(rampt(['#07141f', '#0a3040', '#14686a', '#58b8ae'], t + .3 * (n1 - .5)), hexc('#e2f3ee'), f); g = np.random.default_rng(8); e = c * (.10 + .10 * f)[..., None]
@@ -100,7 +102,7 @@ m, n = 34, 56; u = np.linspace(0, 1, n); U = lambda a: catmull([V(*q) for q in a
 top = U([(0, 1.72, -.06), (.10, 1.68, -.06), (.20, 1.55, -.02), (.28, 1.38, .05), (.33, 1.22, .12), (.36, 1.06, .18), (.37, .90, .20), (.37, .76, .18)])
 for _ in range(12): top = top - grads(K.base, top) * (field(K.base, top) + .014)[:, None] * .7   # the coat begins inside the skin: no edge
 top[0, 0] = 0
-hem = U([(0, .37, -1.42), (.22, .10, -1.44), (.50, .04, -1.40), (.82, .04, -1.22), (1.08, .05, -.94), (1.21, .05, -.66), (1.22, .05, -.42), (1.12, .05, -.24)])
+hem = U([(0, .37, -1.42), (.28, .10, -1.48), (.66, .04, -1.48), (1.06, .04, -1.34), (1.36, .05, -1.08), (1.47, .05, -.78), (1.32, .05, -.44), (1.06, .05, -.14)])
 out = unit3((hem - V(0, 0, -.1)) * V(1, 0, 1)); siz = .30 + .85 * (.5 + .5 * np.sin(u * 17. + .9)) ** 1.5 + .12 * np.sin(u * 47 + 1); siz *= smooth(1.08, .82, u) * .5 + .5; P = np.zeros((m, n, 3)); up = V(0, 1, 0)
 for j in range(n):
     a, z, o, q = top[j], hem[j], out[j], siz[j] * .62; back = V(0, 0, -.16) * np.exp(-(u[j] / .35) ** 2); C = catmull([a, lerp(a, z, .22) - o * .03 + back * .2, lerp(a, z, .52) - o * .10 + back * .1, lerp(a, z, .82) - o * .07, z, z + o * .13 * q + up * .03 * q, z + o * .22 * q + up * .18 * q, z + o * .31 * q + up * .34 * q, z + o * .47 * q + up * .38 * q, z + o * .62 * q + up * .27 * q], 200); P[:, j] = even(C, m)
@@ -121,23 +123,27 @@ for j in range(1, n - 1, 2):
     if j % 6 == 1: [S.card('mist', (P[-6, j] + o * .10 + up * .10) * V(z, 1, 1), .20 * q, bn, dirs=((o[0] * z, .3, o[2]),)) for z in (1, -1)]
 for j in [q for q in range(5, nf - 5, 4) if E_[q, 2] > .2]: o = unit(E_[j] - V(0, 0, -.25)); shred(PF[-3, j], o, .9 * cr[j] + .05, .03 + .12 * cr[j], 'hips', False)
 # whiskers: long, silver, they feel every ship
-for i in range(7): a = i / 6; p = h(.098, -.060 - .024 * (i % 2), .310 + .080 * a); d = unit(V(1., -.35 + .30 * (i % 2), .10 + .55 * a)); L = (.30 + .10 * np.sin(PI * a)) * .85; S.tube('whisk', catmull([p, p + d * L * .5 + V(0, .02, 0), p + d * L + V(0, -.06, -.03)], 12), np.linspace(1., .15, 12) * .0026, 'head', seg=4, mirror=True)
+for i in range(5): a = i / 4; p = h(.098, -.060 - .024 * (i % 2), .310 + .080 * a); d = unit(V(1., -.35 + .30 * (i % 2), .10 + .55 * a)); L = (.30 + .10 * np.sin(PI * a)) * .85; S.tube('whisk', catmull([p, p + d * L * .45 + V(0, .035, .03), p + d * L * .85 + V(0, -.02, -.02), p + d * L * 1.02 + V(0, -.12, -.10)], 12), np.linspace(1., .15, 12) * .0026, 'head', seg=4, mirror=True)
 # ================================================================ skin: ink above, cold silver below, leopard spots
 def under(A, N): return smooth(.05, .75, N[:, 2] * smooth(.35, .8, A[:, 1]) - N[:, 1] * .8 + .25 * (noise3(A, 6., 3) - .5))
-def m_spot(A, N, q, P): w = noise3(P, 13., 2); z = noise3(P + 5, 24., 2); return np.clip(smooth(.60, .78, w) * .6 + smooth(.62, .76, z), 0, 1) * .50 * smooth(1.45, .95, P[:, 1]), '#070c14', 0.
+def m_spot(A, N, q, P):
+    Q = P + .030 * np.stack([noise3(P + z, 26., 3) - .5 for z in (0, 7, 13)], 1) + .016 * (noise3(P * V(170., 38., 170.), 1., 2) - .5)[:, None] * V(1, 1, 1); d, i = sS_.query(Q, k=3); return (smooth(1.12, .60, d / sW[i]) * sK[i]).max(1) * smooth(1.52, 1.12, P[:, 1]), '#0a121c', 0.
+def m_throat(A, N, q, P): return smooth(.05, .75, N[:, 2]) * smooth(1.02, 1.30, P[:, 1]) * smooth(1.66, 1.50, P[:, 1]) * .42, '#a3bcc0', 0.
+def m_sheen(A, N, q, P): w = noise3(P * V(60., 60., 9.), 1., 3); return smooth(.25, .95, N[:, 1]) * smooth(.02, .22, q[:, 2]) * smooth(.12, .05, np.abs(q[:, 0])) * smooth(.36, .70, w) * .42, '#cfe2e4', .03
 def m_moonlit(A, N, q, P): d = MOON - P; l = np.linalg.norm(d, axis=1); return smooth(-.2, .9, (N * d).sum(1) / l) * np.exp(-(l / .55) ** 2) * .62, '#c9dcd6', .10
-def m_fleck(A, N, q, P): w = noise3(P + 9, 30., 2); return smooth(.72, .76, w) * .45 * smooth(1.5, 1.0, P[:, 1]), '#7fa6ac', .05
+def m_fleck(A, N, q, P): w = noise3(P + 9, 30., 2); return smooth(.62, .80, w) * .26 * smooth(1.5, 1.0, P[:, 1]), '#7fa6ac', .05
 NT = cKDTree(np.vstack([even(top, 300), even(top, 300) * V(-1, 1, 1)]))
 def nightly(P): w = noise3(P, 5., 3) - .5; d = NT.query(P)[0]; return np.maximum(smooth(.24, .02, d + .22 * w), smooth(.45, .95, np.abs(P[:, 0]) + .3 * w) * .9)
 def m_night(A, N, q, P): return nightly(P), '#121e42', .10
 def m_harbour(A, N, q, P): w = noise3(P * V(3, 16, 3), 5., 3); return smooth(.15, 1., np.abs(N[:, 0])) * smooth(.12, .50, P[:, 1]) * smooth(1.30, .80, P[:, 1]) * (.10 + .12 * smooth(.40, .80, w)) * (np.abs(P[:, 0]) < .45), '#c98a58', .16
-def spots_(seed, n, ok):
-    g = np.random.default_rng(seed); P = g.uniform((-1.4, .9, -.5), (1.4, 2.25, .8), (60000, 3)); P = P[np.abs(field(K.base, P)) < .05]
+def spots_(seed, n, ok, lo=.9):
+    g = np.random.default_rng(seed); P = g.uniform((-1.4, lo, -.5), (1.4, 2.25, .8), (60000, 3)); P = P[np.abs(field(K.base, P)) < .05]
     for _ in range(6): P = P - grads(K.base, P) * field(K.base, P)[:, None] * .9
     return P[ok(P) > g.uniform(0, 1, len(P))][:n]
 sP = spots_(4, 420, lambda P: np.maximum(smooth(.80, 1.45, P[:, 1]) * smooth(1.66, 1.50, P[:, 1]) * .8, nightly(P))); sR = .0028 + .0065 * np.random.default_rng(6).uniform(0, 1, len(sP)) ** 3; sT_ = cKDTree(sP); print('stars', len(sP))
 def m_star(A, N, q, P): d, i = sT_.query(P, k=2); return .9 * smooth(1.25, .70, d / sR[i]).max(1), '#dcecff', .45
-K.coat('#142236', '#1e3450', '#58757f', 'hide', .05, .12, under=under, tone=.10, gap=.18, nose='#0a0f16', mouthc='#1c2d38', rough=.46, marks=[m_spot, m_fleck, m_harbour, m_moonlit, m_night, m_star, lid_line(K, '#03060a', .0030, .0070)])
+sS = spots_(11, 330, lambda P: smooth(.12, .30, P[:, 1]) * smooth(1.48, 1.05, P[:, 1]) * (.35 + .65 * smooth(.10, .34, np.abs(P[:, 0]))), .1); sr_ = np.random.default_rng(12); sW = .013 + .030 * sr_.uniform(0, 1, len(sS)) ** 2.2; sK = sr_.uniform(.30, .68, len(sS)); sS_ = cKDTree(sS)
+K.coat('#142236', '#1e3450', '#58757f', 'fur', .026, .42, under=under, tone=.13, gap=.26, nose='#0a0f16', mouthc='#1c2d38', rough=.44, marks=[m_throat, m_spot, m_fleck, m_sheen, m_harbour, m_moonlit, m_night, m_star, lid_line(K, '#03060a', .0030, .0070)])
 K.pose = dict(head=[.10, .10, 0], neck1=[0, .08, 0])
 from wonder import wonder
 S.install(); wonder(K, power=tuple(MOON), reach=.30)

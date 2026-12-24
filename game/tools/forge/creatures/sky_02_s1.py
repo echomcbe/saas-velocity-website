@@ -19,7 +19,7 @@ K.H = H = 2.05; K.hc = hc = V(0, .640, 0); K.S, K.L = .4, .2; h = K.h; K.nk = [V
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, .44, -.04]); B('spine', 'hips', [0, .50, 0]); B('chest', 'spine', [0, .55, 0]); B('head', 'chest', [0, .60, 0]); B('jaw', 'head', h(0, -.028, .10)); B('tail0', 'hips', [0, .45, -.22])
 e, cc = K._e, K._c; K.nz = .5
 e('head', (0, .006, -.010), (.158, .146, .152), .05); e('head', (.054, -.030, .040), (.094, .082, .098), .05); b.ell('chest', [0, .500, -.010], [.262, .215, .250], .10); b.ell('hips', [0, .430, -.050], [.170, .130, .180], .08); cc('head', (0, -.006, .120), (0, -.012, .168), .040, .026, .03)
-K.eyeball((.108, .006, .092), (.72, .03, .69), 6, .0640, 1.36, [(-1.02, -.16), (-.82, .30), (-.34, .62), (.22, .68), (.76, .50), (1.02, .06), (.84, -.46), (.38, -.76), (-.20, -.80), (-.74, -.54)], sink=.0, hollow=(1.30, 1.22, .60), lift=.40, rim=(.0040, .0062), paint=iris(['#fff3b0', '#ffd45e', '#ff9e54', '#f2688a', '#a044b0', '#4a2a90'], rim='#160a34', dark='#0a0620', pupil=.50, top=.40, size=1.10))
+K.eyeball((.108, .006, .092), (.72, .03, .69), 6, .0640, 1.36, [(-1.02, -.16), (-.82, .30), (-.34, .62), (.22, .68), (.76, .50), (1.02, .06), (.84, -.46), (.38, -.76), (-.20, -.80), (-.74, -.54)], sink=.0, hollow=(1.30, 1.22, .60), lift=.40, rim=(.0040, .0062), deep=1., paint=iris(['#fff3b0', '#ffd45e', '#ff9e54', '#f2688a', '#a044b0', '#4a2a90'], rim='#160a34', dark='#0a0620', pupil=.50, top=.40, size=1.10, window=.62))
 # ---- feet: two little hooks that nobody told what to do
 claws = legs(K, [V(.085, .345, .010), V(.112, .268, .046), V(.118, .205, .014), V(.128, .150, .034)], [.046, .024, .0135, .0115], ((-36, .058, .0098), (2, .068, .0104), (38, .058, .0098), (180, .044, .0092)), foot=.0150, base=.108, hang=.42)
 K.freeze(); claws(1.)
@@ -60,7 +60,7 @@ flow = lambda P, N: unit3(P - h(0, 0, .19)) + V(0, -.25, -.45)
 down(K, keep, lambda P, N: lerp(.024, .060, smooth(.0, .26, near(P))), lambda P, N: lerp(.0125, .0245, smooth(.0, .20, near(P))), lambda P, N: np.where(near(P) < .07, 'fz_f', np.where(P[:, 1] < .46, 'fz_u', np.where((N[:, 1] > .45) | (N[:, 2] < -.35), 'fz_b', 'fz'))), lambda P, N: np.where(P[:, 1] < .44, 'hips', np.where(P[:, 1] < .58, 'chest', 'head')), (0, .26, -.36), (.40, 1.02, .36), flow=flow, lift=lambda P, N: np.where(near(P) < .05, .12, .32), width=.42)
 # ---- skin: a dark stroke through the eye, like the grown one
 def shanks(A, N, q, P): return smooth(.335, .30, A[:, 1]), ramp(['#c8509c', '#6a44b8', '#2a6a9c'], np.clip((A[:, 1] - .13) / .18, 0, 1)), .03
-K.coat('#0a5a74', '#17a08e', '#7ce6c8', 'slick', .05, marks=[shanks, K.m_lid('#0a0830', .003, .0085, .7)], tone=.10, gap=.2)
+K.coat('#0a5a74', '#17a08e', '#7ce6c8', 'slick', .05, marks=[shanks, K.m_lid('#0a0830', .0014, .0036, .7)], tone=.10, gap=.2)
 K.shade = (.72, .84, 1.); K.lift = .10; K.pose = dict(hips=[-.10, .0, .20], head=[.0, .08, -.06], waR=[0, 0, .10], waL=[0, 0, .14], baR=[-.35, 0, .16], baL=[.30, 0, .10]); K.alive = .06
 from wonder import wonder
 wonder(K, ends=[AIR.fade], into='light', trace='light', colors=['#5a3fd0', '#dcebff', '#fffaf0'], power=(0, .62, -.02), reach=.34)

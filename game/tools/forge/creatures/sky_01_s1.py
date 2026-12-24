@@ -9,7 +9,7 @@ from chicks import *
 GLOW = '#8cc4f7'
 G_ = globals(); K = Bird('sky_01_s1'); b, B, pal, AIR = start(K); X_ = V(1, 0, 0); rg = np.random.default_rng(4)
 NIGHT, ROYAL, DAY, SKY, PALE, WHITE, GOLD = '#0e2158', '#1c49a4', '#3a80da', '#8cc4f7', '#d3e9ff', '#ffffff', '#ffbe3a'
-pal('dn', ['#7f9fdc', '#b9cff6', '#e2ecfd', '#f8fbff'], rough=.9, fluff=.10); pal('dn_s', ['#0f1a4c', '#1f3f93', '#3568c4'], rough=.9, fluff=.06); pal('dn_b', ['#5f8ada', '#9fc0f4', '#d3e4fb', '#f0f6ff'], rough=.9, fluff=.08); pal('dn_u', ['#7f98d8', '#a9bfec', '#d2def6'], rough=.9, fluff=.05); pal('dn_f', ['#a9c0ea', '#dfeafc', '#f8fbff'], rough=.9, fluff=.10); pal('dn_l', [ROYAL, DAY, SKY], rough=.8)
+pal('dn', ['#b6caf0', '#d3e1fa', '#ebf2fe', '#f8fbff'], rough=.9, fluff=.16); pal('dn_s', ['#0f1a4c', '#1f3f93', '#3568c4'], rough=.9, fluff=.06); pal('dn_b', ['#5f8ada', '#9fc0f4', '#d3e4fb', '#f0f6ff'], rough=.9, fluff=.08); pal('dn_u', ['#a3b7e6', '#bfd0f2', '#dce6f9'], rough=.9, fluff=.10); pal('dn_f', ['#a9c0ea', '#dfeafc', '#f8fbff'], rough=.9, fluff=.10); pal('dn_l', [ROYAL, DAY, SKY], rough=.8)
 pal('brow', ['#0c1340', '#152566', '#234698', '#3a78d8'], rib='#2f5fb4', rough=.6); pal('beak', ['#ffd77a', '#f8b040', '#e8762e', '#a33c4e', '#46246c'], horn=1., rough=.66); pal('beaklo', ['#ffd77a', '#f6a83c', '#e07030'], horn=1., rough=.66); pal('claw', ['#ffb42e', '#ffd468', '#fff0c0'], rough=.5)
 pal('quill_', [NIGHT, ROYAL, DAY, SKY, WHITE], rib='#dff0ff', barbs=.35, vane=30, rough=.6); pal('crown', ['#dbe8fb', WHITE, WHITE, '#ffd97a', '#ffb42e'], glow=(0, .45), rough=.6); pal('cloud_', ['#ffffff', '#d2ccff', '#938df0', '#5a55c8', '#33318c'], glow=(.24, .14), rough=.9); pal('bolt', ['#ffffff', '#f4efff', '#cfc0ff'], glow=1., rough=.4); pal('flash', ['#ffffff', '#e6dcff', '#a793ff'], glow=(1., .7), rough=.8)
 # ---- body: one ball on another
@@ -18,14 +18,14 @@ B('root', None, [0, 0, 0]); B('hips', 'root', [0, .36, -.04]); B('spine', 'hips'
 b.ell('hips', [0, .385, -.045], [.285, .230, .268], .08); b.ell('spine', [0, .450, .000], [.306, .262, .288], .08); b.ell('chest', [0, .560, .035], [.236, .190, .222], .08); b.ell('tail0', [0, .415, -.265], [.090, .062, .110], .06)
 e, cc = K._e, K._c; K.nz = .45
 e('head', (0, .008, -.020), (.146, .136, .146), .05); e('head', (.052, -.040, .040), (.090, .078, .092), .05); e('head', (0, .040, .050), (.110, .082, .092), .05); cc('head', (0, .000, .100), (0, -.006, .150), .056, .040, .035); e('jaw', (0, -.044, .098), (.046, .026, .050), .03)
-K.eyeball((.102, .004, .096), (.70, .01, .71), 8, .0620, 1.42, [(-1.06, -.18), (-.84, .20), (-.40, .46), (.14, .62), (.64, .60), (1.04, .24), (.92, -.36), (.48, -.76), (-.10, -.84), (-.66, -.66), (-.96, -.44)], sink=.002, hollow=(1.55, 1.42, .74), lift=.40, rim=(.0046, .0072), paint=iris(['#fff0a8', '#ffcf52', '#ffab2e', '#e8741e', '#a8421c'], rim='#1c1038', dark='#0e0a24', pupil=.47, radial=True, top=.52))
+K.eyeball((.102, .004, .096), (.70, .01, .71), 8, .0620, 1.42, [(-1.06, -.18), (-.84, .20), (-.40, .46), (.14, .62), (.64, .60), (1.04, .24), (.92, -.36), (.48, -.76), (-.10, -.84), (-.66, -.66), (-.96, -.44)], sink=.002, hollow=(1.55, 1.42, .74), lift=.40, rim=(.0046, .0072), deep=1., paint=iris(['#fff0a8', '#ffcf52', '#ffab2e', '#e8741e', '#a8421c'], rim='#1c1038', dark='#0e0a24', pupil=.47, radial=True, top=.52, window=.62))
 bl = lambda t: catmull([h(.036, .020, .158), h(.082, .041, .132), h(.128, .050, .080), h(.149, .043, .010), h(.141, .022, -.075)], 60)[int(np.clip(t, 0, 1) * 59)]   # an eagle's ridge: begins at the corner of the beak, a flat roof over the eye, runs out to the nape
 for t0, t1, r0, r1 in ((0, .30, .006, .012), (.30, .60, .012, .011), (.60, 1., .011, .003)): b.cap('head', bl(t0), bl(t1), r0 * H, r1 * H, .024 * H)
 # ---- mittens: one broad lobe and a thumb
 SH = V(.215, .585, .020); HA = V(.400, .440, .070); [B('wa' + s_, 'chest', SH * V(q, 1, 1)) for q, s_ in ((-1, 'L'), (1, 'R'))]
 b.cap('waR', SH - X_ * .04, lerp(SH, HA, .7), .085, .074, .06); b.ell('waR', HA, [.080, .118, .062], .05, rot(0, 0, 34)); b.ell('waR', HA + V(.024, .058, .060), [.034, .052, .034], .028, rot(20, 0, -36))
 # ---- legs
-claws = legs(K, [V(.120, .300, -.020), V(.142, .205, .046), V(.130, .118, -.016), V(.140, .040, .030)], [.088, .062, .034, .030], ((-34, .125, .0235), (4, .150, .0255), (40, .128, .0235), (180, .085, .0215)), foot=.040, thigh=([.122, .270, .000], [.098, .092, .100], .05))
+claws = legs(K, [V(.120, .300, -.020), V(.142, .205, .046), V(.130, .118, -.016), V(.140, .040, .030)], [.088, .062, .034, .030], ((-34, .100, .0200), (4, .120, .0215), (40, .102, .0200), (180, .068, .0182)), foot=.035, thigh=([.122, .270, .000], [.098, .092, .100], .05))
 K.freeze(); claws(.8)
 # ---- beak: short and round now, with the hook that will come
 UPL = [(-.016, .108), (-.018, .150), (-.021, .182), (-.034, .204), (-.049, .213)]
@@ -55,7 +55,7 @@ def keep(P, N): return (el(P) > np.where((P - EO) @ eb['v'] > .2 * eb['z'], .030
 near = lambda P: np.maximum(0, np.minimum(np.minimum(el(P), bk(P)), br(P) + .012))
 def flow(P, N):
     q = (P - h(0, .01, .16)); f = np.where(hd(P)[:, None], unit3(q * V(1, 1, 1)) + V(0, -.10, -.55), V(0, -1., -.30) + N * V(.4, 0, .2)); w = (P[:, 0] > .315) & (P[:, 1] < .62); f[w] = fd; return f
-down(K, keep, lambda P, N: np.where(hd(P), lerp(.026, .058, smooth(.01, .16, near(P))), np.where(P[:, 0] > .32, .054, .076)), lambda P, N: np.where(hd(P), lerp(.0130, .0245, smooth(.01, .14, near(P))), np.where(P[:, 0] > .32, .0200, .0250)), lambda P, N: np.where(hd(P) & (stripe(P) < 1.), 'dn_s', np.where(hd(P) & (near(P) < .10), 'dn_f', np.where(P[:, 1] < .24, 'dn_u', np.where((N[:, 2] < -.25) & ~hd(P), 'dn_b', np.where(N[:, 1] < -.35, 'dn_u', 'dn'))))),
+down(K, keep, lambda P, N: np.where(hd(P), lerp(.026, .058, smooth(.01, .16, near(P))), np.where(P[:, 0] > .32, .054, .084)), lambda P, N: np.where(hd(P), lerp(.0130, .0245, smooth(.01, .14, near(P))), np.where(P[:, 0] > .32, .0200, .0225)), lambda P, N: np.where(hd(P) & (stripe(P) < 1.), 'dn_s', np.where(hd(P) & (near(P) < .10), 'dn_f', np.where(P[:, 1] < .24, 'dn_u', np.where((N[:, 2] < -.25) & ~hd(P), 'dn_b', np.where(N[:, 1] < -.35, 'dn_u', 'dn'))))),
      lambda P, N: np.where(P[:, 0] > .312, np.where(P[:, 1] < .66, 'waR', 'chest'), np.where(hd(P) & (P[:, 1] > .70), 'head', np.where(P[:, 1] > .55, 'chest', np.where(P[:, 1] > .40, 'spine', np.where((P[:, 1] < .30) & (P[:, 0] > .05), 'baR', 'hips'))))), (0, .12, -.42), (.56, 1.20, .40), flow=flow, lift=lambda P, N: np.where(near(P) < .05, .14, .40), width=.33, sway=.42)
 # ---- the scarf: once round the neck, one end hangs over the shoulder and will not lie still
 scarf(K, AIR, (0, .690, .040), (0, 1, .16), .205, .088, 'chest', 'cloud_', n=30, thick=(1.12, .90))

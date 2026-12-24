@@ -1,11 +1,11 @@
 // Small questions the story asks about the world, written as text in the data files, and the names that are filled into lines.
 //   done:m05  quest:m05 (running)  gate:fire  flag:name  !anything  key=value  gates>=3  act:2 (or later)  ending:come  time:night|day|morning|evening
 //   weather:rain  with:light_08 (that creature is out beside you or worn)  withcls:fire  owns:dark_07  has:item_id  region:coral  nights>=2 (in a row in this village)  awake>=3 (legendary rings that have risen to their second stage)  legends>=1 (legendary rings you own)  relics>=1 (relics found)  hungry  hurt  piece:r_dentelion.0 (you have that broken piece, or the whole ring)
-// Words with a space between them must all be true. An empty text is always true.
+// a|b = one of them is enough. Words with a space between them must all be true. An empty text is always true.
 const RAIN = /rain|storm|shower|thunder|drizzle/;
 export function check(S, cond) {
   if (!cond) return true;
-  for (const w of cond.trim().split(/\s+/)) if (!one(S, w)) return false;
+  for (const w of cond.trim().split(/\s+/)) if (!(w.includes('|') ? w.split('|').some((x) => one(S, x)) : one(S, w))) return false;
   return true;
 }
 function one(S, w) {
@@ -40,7 +40,7 @@ function number(S, k) { if (k === 'gates') return S.gates; if (k === 'act') retu
 export function fill(S, text) {
   if (text.indexOf('{') < 0) return text; const d = S.g.data;
   return text.replace(/\{(\w+)(?::(\w+))?\}/g, (all, k, id) => {
-    const c = d.byId?.[id]; if (k === 'c') return c?.name || id; if (k === 's1') return c?.stages?.[0]?.name || c?.name || id; if (k === 'a') return (c?.animal || id).toLowerCase(); if (k === 'n') return d.npcs?.[id]?.name || id; if (k === 'i') return d.items?.[id]?.name || id; if (k === 'me') return S.g.player?.name || 'Ringbearer'; if (k === 'gates') return String(S.gates); if (k === 'left') return String(12 - S.gates);
+    const c = d.byId?.[id]; if (k === 'c') return c?.name || id; if (k === 's1') return c?.stages?.[0]?.name || c?.name || id; if (k === 'a') return (c?.animal || id).toLowerCase(); if (k === 'n') return d.npcs?.[id]?.name || id; if (k === 'i') return d.items?.[id]?.name || id; if (k === 'me') return S.flags.name || S.g.player?.name || 'Ringbearer'; if (k === 'gates') return String(S.gates); if (k === 'left') return String(12 - S.gates);
     if (k === 'ring') { const r = S.g.rings?.companion || S.g.rings?.owned?.[0]; return d.byId?.[r?.id]?.name || 'Your ring'; } return all;
   });
 }

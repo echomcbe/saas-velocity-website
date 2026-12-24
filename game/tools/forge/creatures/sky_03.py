@@ -168,11 +168,12 @@ for i in range(20): t0, t1 = i / 20, (i + 1) / 20; b.cap(nb_((t0 + t1) / 2), nl[
 e, cc = K._e, K._c; h = K.h; K.nz = .4
 e('head', (0, .008, -.030), (.118, .108, .148), .045); e('head', (.038, -.030, .035), (.072, .070, .105), .045)
 from eyes import alive
+from fairykit import gleam
 def eyepaint(x, y):
     """A morning in the eye: gold at the lower rim where the sun comes up, rose, then day, then night under the lid."""
     S = x.shape; dx, dy = x + .04, y + .06; r = np.hypot(dx, dy) / .92; an = np.arctan2(dy, dx); un = np.stack([np.cos(an), np.sin(an), r * .1], 2).reshape(-1, 3); st = (noise3(un, 9., 3) - .5).reshape(S) + .5 * (noise3(un + 5, 26., 2) - .5).reshape(S)
     C = ramp(['#fff0b0', '#ffc24a', '#ff7a4a', '#c86aa8', '#5a62d0', '#23267e'], np.clip((dy.ravel() + .80) / 1.35 + .10 * st.ravel(), 0, 1)).reshape(*S, 3) * (1 + .5 * st * smooth(.46, .60, r))[..., None]
-    C = mix(C, hexc('#0d0e33'), smooth(.56, .50, r + .010 * st)); C = mix(C, hexc('#141650'), smooth(.93, 1.0, r)); E = C * (.30 * smooth(.1, -.5, dy) * smooth(.54, .62, r) * smooth(.98, .90, r))[..., None]; return alive(C, C * .05 + E, x, y, iris=(-.04, -.06, .92), pupil=(.53, .53), calm=.9, glow=.6, top=.66, light=(-.28, .33))
+    C = mix(C, hexc('#0d0e33'), smooth(.56, .50, r + .010 * st)); C = mix(C, hexc('#141650'), smooth(.93, 1.0, r)); E = C * (.30 * smooth(.1, -.5, dy) * smooth(.54, .62, r) * smooth(.98, .90, r))[..., None]; return gleam(*alive(C, C * .05 + E, x, y, iris=(-.04, -.06, .92), pupil=(.53, .53), calm=.9, glow=.6, top=.66, light=(-.28, .33), glint=0.), x, y, at=(-.28, .28), size=(.095, .125), k=.62)
 K.eyeball((.104, .006, .066), (.92, .03, .38), 0, .072, 1.45, [(-1.02, -.12), (-.78, .36), (-.30, .66), (.26, .68), (.76, .40), (1.04, -.06), (.78, -.52), (.18, -.76), (-.44, -.72), (-.86, -.46)], sink=-.012, hollow=(1.65, 1.45, .80), lift=.36, rim=(.0055, .0105), paint=eyepaint)
 b.cap('head', h(.040, .072, .110), h(.106, .078, .020), .010 * H, .008 * H, .075 * H); cc('head', (0, .004, .070), (0, -.012, .195), .072, .034, .05); K.freeze()
 # the bill: folded, three planes above and two below
@@ -321,7 +322,7 @@ def folds(A, N, q, P):
     pl = np.where(side, 1.02, .85) - .10 * np.exp(-((1 - f_) / .10) ** 2) + .14 * np.exp(-(f_ / .10) ** 2); rim = 2.05 + .20 * f_
     d, j = FT_.query(Pa, k=2, workers=-1); g = d[:, 1] - d[:, 0]; fc = .84 + .20 * FN[j[:, 0]] + .12 * np.exp(-((g - .0022) / .0012) ** 2) - .16 * np.exp(-(g / .0010) ** 2)
     k = smooth(rim + .03, rim - .03, r_); tone = fc * (1 - k) + pl * k; tone = tone * (1 - .22 * np.exp(-((r_ - rim) / .05) ** 2)); c_ = mix(hexc('#b9b0e2'), hexc('#fbf8ff'), np.clip((tone - .66) / .38, 0, 1)); return smooth(.30, .26, np.linalg.norm(A - hc, axis=1)) * smooth(-.14, -.11, q[:, 1]), c_, 0.
-K.coat('#eeeaf8', '#d9d3ee', '#aaa2d6', 'feather', .045, marks=[lamp, legs, folds, dawn, STROKE, K.m_lid('#141650', .004, .012, .6)], sizef=lambda p: np.where(p[:, 1] < .62, .020, np.where(np.linalg.norm(p - hc, axis=1) < .2, .015, np.where(p[:, 1] > 1.52, .022, .040))), tone=.06, gap=.15)
+K.coat('#eeeaf8', '#d9d3ee', '#aaa2d6', 'feather', .045, marks=[lamp, legs, folds, dawn, STROKE, K.m_lid('#141650', .0022, .0060, .6)], sizef=lambda p: np.where(p[:, 1] < .62, .020, np.where(np.linalg.norm(p - hc, axis=1) < .2, .015, np.where(p[:, 1] > 1.52, .022, .040))), tone=.06, gap=.15)
 K.shade = (.56, .57, .88)
 # ---- pose: the dance. Standing on the left leg, the right one drawn up, head bowed and turned to you
 K.pose = dict(hips=[0, 0, 0], neck=[.02, .0, 0], neck1=[.02, -.02, 0], neck2=[.06, -.04, .02], head=[.16, .02, .06], baL=[0, 0, -.115], bdL=[0, 0, .115], baR=[-.90, 0, .05], bbR=[-1.12, 0, 0], bcR=[2.10, 0, 0], bdR=[1.15, 0, 0], tail0=[0, 0, 0]); K.alive = .04; K.lift = .0

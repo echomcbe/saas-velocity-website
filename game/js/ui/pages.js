@@ -46,7 +46,7 @@ class Settings {
     root.addEventListener('click', async (e) => {
       const t = e.target, tab = t.closest('[data-g]'); if (tab) { this.at = tab.dataset.g; $$(root, '[data-g]').forEach((n) => (n === tab ? n.setAttribute('aria-current', 'true') : n.removeAttribute('aria-current'))); $$(root, '[data-s]').forEach((n) => (n.hidden = n.dataset.s !== this.at)); return; }
       const s = t.closest('[data-sw]'); if (s) { const on = s.getAttribute('aria-checked') !== 'true'; s.setAttribute('aria-checked', on); set(s.dataset.sw, on); return; } const p = t.closest('.pick button'); if (p) { $$(p.parentNode, 'button').forEach((n) => n.setAttribute('aria-pressed', n === p)); set('quality', p.dataset.v); $(root, '.re').hidden = false; return; }
-      if (t.closest('[data-name]')) { const b = t.closest('[data-name]'); b.textContent = await u.label({ again: true }); return; }
+      if (t.closest('[data-name]')) { const b = t.closest('[data-name]'); b.textContent = (await u.label({ again: true })) || 'Write it down'; return; }
       if (t.closest('[data-re]')) { g.save.write(); location.reload(); } if (t.closest('[data-save]')) { w.textContent = g.save.write() ? 'Saved just now' : 'This browser does not allow saving'; } if (t.closest('[data-wipe]') && await u.confirm('Delete everything and start from nothing?', { yes: 'Delete it all', no: 'Keep my game', bad: true })) u.restart?.();
       if (t.closest('[data-stock]')) { u.keys.reset(); this.redraw(root); } const b = t.closest('[data-a]'); if (b) { b.classList.add('wait'); $(b, 'em').innerHTML = '<kbd>Press a key</kbd>'; u.keys.bind(b.dataset.a, () => { this.redraw(root); u.keys.focus($(root, `[data-a="${b.dataset.a}"]`), true); }); }
     });

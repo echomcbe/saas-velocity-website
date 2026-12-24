@@ -1,13 +1,14 @@
 // Plays the scenes written in data/quests.json: talk, choices, small camera work, people acting, gifts. One scene at a time.
 //   "who: words"   "- the storyteller"   "> command"   {ask:[{t, say, set, take, ring, track}]}   {if, then, else}
 // Commands: fade black|in s|out s · hour h · wait s · sound name [far] · music mood · cinema on|off · title [end|nights|act n] · play prologue|finale · piece recipe number · place player anchor · anim who name
-//   cam close|two|low|wide|pan|boss|over|hold target [target] [seconds] · give item [n] · take item [n] · ring id [level] · gate cls · fx cls target · fx quake · fx release · walk who anchor · face who target
+//   cam close|two|low|wide|pan|boss|over|hold target [target] [seconds] · give item [n] · take item [n] · ring id [level] · gate cls · fx cls target · fx quake · fx release · walk who anchor · face who target · name (asks for your name) · hear rumour (somebody has told you about it: flag heard:<rumour>)
 import * as THREE from 'three';
 import { check, fill } from './when.js';
+import { askName } from './name.js';
 
 const V = () => new THREE.Vector3(), A = V(), B = V(), C = V(), D = V(), UP = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), smooth = (t) => t * t * (3 - 2 * t), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
-const ACTS = { 2: ['Part Two', 'Twelve Doors'], 3: ['Part Three', 'The Middle'] };
+const ACTS = { 2: ['Part Two', 'Twelve Doors'], 3: ['Part Three', 'Both Hands'] };
 
 export class Scenes {
   constructor(S) { this.S = S; this.g = S.g; this.on = 0; this.waits = []; this.shot = null; this.out = 0; this.pos = V(); this.quat = new THREE.Quaternion(); this.fov = 50; this.lastWho = null; this.auto = false; this.token = 0; S.g.bus.on('dialogue:line', (e) => this.line(e)); }
@@ -55,6 +56,8 @@ export class Scenes {
       case 'ring': S.giveRing(a, num(b, 0)); break;
       case 'piece': S.piece(a, num(b, 0)); break;
       case 'gate': S.light(a); break;
+      case 'name': S.rename(await askName(S)); break;
+      case 'hear': if (!S.flags['heard:' + a]) S.set('heard:' + a); break;
       case 'fx': this.fx(a, b); break;
       default: console.warn('unknown scene command: ' + k);
     }

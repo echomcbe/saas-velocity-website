@@ -8,7 +8,7 @@ Power: it writes the next turn of its shell before it has grown. Over its back t
 each with its sign, unfinished at the end; the pull of that spiral makes small things of the sea circle round it.
 Ring: the shell itself, a spiral that is lit from inside and goes in further than it should.
 Why each part: chambers of light (what it remembers) - flames like the marbled boards of an old book - hood like a heavy door - one calm golden eye on
-each side, whose iris is the same spiral - curling arms with dots and rings of light (its handwriting) - thin beard of small arms - funnel.
+each side, whose iris is the library once more, small rooms with a lamp in each - curling arms with dots and rings of light (its handwriting) - thin beard of small arms - funnel.
 A giant: small eye, and on its back what settles in a few hundred years: barnacles, corals, sponges, kelp, a shoal that lives in its light.
 Shape motif: the spiral. Big: the shell and the turn of light. Medium: the curled arms. Small: signs, iris, corals.
 Colour: 55 pearl, 32 violet, 13 gold light.
@@ -60,7 +60,7 @@ forge._field_cells, forge.grid = _cells, _blocks
 GLOW = '#f1c55b'; rgn = np.random.default_rng(8); pi = np.pi
 K = Beast('magic_05'); b = K.b; B = b.bone; H = K.H = .70; K.lift = .32
 VE = lambda *c, **k: dict(c=list(c), **k)
-K.pal('shell', ['#f3ecf7', '#e6dcf0'], rough=.26); K.pal('frame', ['#a9741f', '#f1c55b', '#ffe6a0'], glow=.12, rough=.30); K.pal('lamp', ['#ffd98a', '#fff3cf'], glow=1., rough=.5); K.pal('sign', ['#ffc85a', '#fff0bd'], glow=(.80, 1.), rough=.5); K.pal('next', ['#ffe6a0', '#ffd070', '#c98af0', '#7a4fe0'], glow=(.95, .45), rough=.5); K.pal('nsign', ['#fff0bd', '#ffd98a'], glow=.95, rough=.5)
+K.pal('shell', ['#f3ecf7', '#e6dcf0'], rough=.26); K.pal('frame', ['#a9741f', '#f1c55b', '#ffe6a0'], glow=.12, rough=.30); K.pal('grow', ['#ffd89a', '#fff0d0'], glow=.62, rough=.55); K.pal('lamp', ['#ffd98a', '#fff3cf'], glow=1., rough=.5); K.pal('sign', ['#ffc85a', '#fff0bd'], glow=(.80, 1.), rough=.5); K.pal('next', ['#ffe6a0', '#ffd070', '#c98af0', '#7a4fe0'], glow=(.95, .45), rough=.5); K.pal('nsign', ['#fff0bd', '#ffd98a'], glow=.95, rough=.5)
 K.pal('barn', ['#b9a6c8', '#efe6f2', '#fffaf4'], rough=.75); K.pal('coral', ['#8a2f6e', '#e0709a', '#ffd0c0'], glow=.05, rough=.7); K.pal('coralb', ['#2f5a8a', '#58b4b8', '#d8fbe6'], glow=.06, rough=.7); K.pal('kelp', ['#2a3f5e', '#3f7f7a', '#a8d89a'], rough=.6); K.pal('fish', ['#7fd8e8', '#ffe9b8', '#ff9f8a'], glow=.30, rough=.45)
 K.pal('arm', ['#4a2f8c', '#7a4fc0', '#c98fd6'], rough=.42); K.pal('arm2', ['#7a4fc0', '#c98fd6', '#f0d3ee'], rough=.42); K.pal('lash', ['#160f30'], rough=.6)
 # ------------------------------------------------------------------ the spiral: one rule for shell, rooms, shelves and books
@@ -105,7 +105,7 @@ def tube(C, r, up, pal, bone, seg=8, closed=False, s0=0., s1=1., xs=1., mirror=F
     for i in range(M):
         for q in range(seg): j, p = ((i + 1) % m) * seg, (q + 1) % seg; f += [[i * seg + q, j + q, i * seg + p], [i * seg + p, j + q, j + p]]
     f = np.array(f); e = v[f[0]]; f = f if np.cross(e[1] - e[0], e[2] - e[0]) @ (e.mean(0) - C[0]) > 0 else f[:, ::-1]; t = np.linspace(s0, s1, m); K.parts.append(((v, f, np.c_[np.repeat(t, seg) * .995 + 2 * K.T(pal), np.tile(a / (2 * pi), m) * xs]), 8, bone, mirror))
-pl = np.linspace(0, 2 * pi, 72, endpoint=False); LP = S(.0, np.where(pl > pi, 2 * pi - pl, pl), np.where(pl > pi, -1., 1.), .02); tube(LP, .0125, V(0, .3, .95), 'frame', 'hips', seg=8, closed=True)
+pl = np.linspace(0, 2 * pi, 72, endpoint=False); LP = S(.0, np.where(pl > pi, 2 * pi - pl, pl), np.where(pl > pi, -1., 1.), .02); LW = .0088 * (1 + .34 * np.sin(pl * 5 + .6) + .26 * np.sin(pl * 11 + 2.) + .16 * np.sin(pl * 23.)); LP = LP + V(0, np.cos(AL0), -np.sin(AL0)) * (.006 * np.sin(pl * 7 + 1.) + .004 * np.sin(pl * 17))[:, None]; tube(LP, LW, V(0, .3, .95), 'grow', 'hips', seg=7, closed=True)   # the edge where it grows: uneven, still soft, still light
 # frames of the chambers, and in every chamber its sign
 def strokes(k):
     """Invented signs, as brush lines in a circle of radius 1: (points, thickness along the line)."""
@@ -116,9 +116,10 @@ def strokes(k):
     if k == 3: q = np.linspace(0, 1, 26); g_ = np.radians(560 * q); return [(np.c_[np.cos(g_), np.sin(g_)] * (.10 + .84 * q ** 1.2)[:, None], np.interp(q, [0, .7, 1], [.07, .13, .03]))]    # the shell
     if k == 4: q = np.linspace(0, 1, 20); g_ = 2 * pi * q; return [(np.c_[np.sin(g_) * .62 * np.sin(g_ / 2) ** .8, np.cos(g_) * -.80 - .06], th(20, .10, .5)), dot(0, .28, .16)][:2]          # drop
     if k == 5: x = np.linspace(-.9, .9, 14); return [(np.c_[x, .16 * np.sin(x * 5.2) - y0], th(14, .10, .15)) for y0 in (.0, .48)] + [dot(0, .56, .19)]                                       # moon over two waves
+    if k == 7: q = np.linspace(0, 1, 14); return [(np.c_[sd * (.05 + .66 * np.sin(q * 2.25)) * (.35 + .65 * q), -.88 + 1.62 * q], th(14, .115, .35)) for sd in (1, -1)] + [dot(0, .40, .17), dot(0, -.10, .11)]    # a flower that opens over two seeds
     q = np.linspace(0, 1, 9); return [(np.c_[np.cos(c) * q - np.sin(c) * .30 * sg_ * np.sin(pi * q), np.sin(c) * q + np.cos(c) * .30 * sg_ * np.sin(pi * q)], th(9, .085, .2)) for c in np.radians([90, 210, 330]) for sg_ in (1, -1)]    # three petals
 def sign(k, o, e1, e2, size, pal, bone, seg=5, coarse=1, thick=1.):
-    for P, q in strokes(k % 7): P, q = (P[::coarse] if len(P) > 8 else P), (q[::coarse] if len(P) > 8 else q); tube(o + (P[:, :1] * e1 + P[:, 1:] * e2) * size, q * size * thick, np.cross(e1, e2), pal, bone, seg=seg, s0=.2, s1=.9)
+    for P, q in strokes(k % 8): P, q = (P[::coarse] if len(P) > 8 else P), (q[::coarse] if len(P) > 8 else q); tube(o + (P[:, :1] * e1 + P[:, 1:] * e2) * size, q * size * thick, np.cross(e1, e2), pal, bone, seg=seg, s0=.2, s1=.9)
 for sg in (1., -1.):
     for i in range(NR):
         big = rout(room(i, .5)) / R0; per = np.linspace(0, 1, 40 if i < 12 else 24 if i < 20 else 14, endpoint=False); up_, vp = [], []
@@ -130,14 +131,14 @@ for sg in (1., -1.):
         tube(S(room(i, np.array(up_)), np.array(vp), sg, -.006), .0070 * big ** .95, V(sg, 0, 0), 'frame', 'hips', seg=6 if i < 14 else 4, closed=True)
         if i > 22: continue
         pm_ = (PA + PB) / 2; o = S(room(i, .5), pm_, sg, .02); e2 = S(room(i, .5), pm_ - .1, sg, .02) - S(room(i, .5), pm_ + .1, sg, .02); e1 = S(room(i, .55), pm_, sg, .02) - S(room(i, .45), pm_, sg, .02); wu, hv = np.linalg.norm(S(room(i, 1 - UA), pm_, sg) - S(room(i, UA), pm_, sg)), np.linalg.norm(S(room(i, .5), PA, sg) - S(room(i, .5), PB, sg)); e2 = unit(e2); nrm = unit(np.cross(e1, e2)); nrm = nrm if nrm[0] * sg > 0 else -nrm; e1 = unit(e1 - e2 * (e1 @ e2)); e1 = e1 if np.cross(e1, e2)[0] * sg > 0 else -e1
-        sign((3, 0, 6, 2, 5, 1, 4)[i % 7], o + nrm * .010 * big, e1, e2, .37 * min(wu, hv), 'sign', 'hips', 5 if i < 9 else 4 if i < 16 else 3, 1 if i < 9 else 2, 1.1)
+        sign(1 if i == 17 else (3, 0, 6, 2, 5, 7, 4)[i % 7], o + nrm * .010 * big, e1, e2, .37 * min(wu, hv), 'sign', 'hips', 5 if i < 9 else 4 if i < 16 else 3, 1 if i < 9 else 2, 1.1)
 # the next turn, written in light before it is grown: outer line, walls, one sign to a chamber
 B('veil0', 'hips', C0); real = lambda a: rout((AL0 - a) % (2 * pi)); A0, A1 = np.radians(38.), np.radians(246.); gap = lambda a: np.interp(np.degrees(a), [38, 70, 150, 215, 246], [.20, .33, .46, .56, .60]); PL = lambda a, k, x=0.: np.stack([np.broadcast_to(x, np.shape(a)) * 1., C0[1] + (real(a) + .035 + gap(a) * k) * np.sin(a), C0[2] + (real(a) + .035 + gap(a) * k) * np.cos(a)], -1)
-aa = np.linspace(A0, A1, 90); q = np.linspace(0, 1, 90); tube(PL(aa, 1.), .0135 * np.interp(q, [0, .1, .6, 1], [.4, 1., .9, .12]), V(1, 0, 0), 'next', 'veil0', seg=6); tube(PL(aa[:78], 1.075), .0045 * np.interp(np.linspace(0, 1, 78), [0, .1, .6, 1], [.3, 1., .8, .1]), V(1, 0, 0), 'next', 'veil0', seg=4)
+aa = np.linspace(A0, A1, 90); q = np.linspace(0, 1, 90); tube(PL(aa, 1.), .0140 * np.interp(q, [0, .1, .6, 1], [.55, 1., .9, .55]), V(1, 0, 0), 'next', 'veil0', seg=6); tube(PL(aa[:78], 1.075), .0078 * np.interp(np.linspace(0, 1, 78), [0, .1, .6, 1], [.6, 1., .95, .7]), V(1, 0, 0), 'next', 'veil0', seg=4)
 NW = 8
 for i in range(NW + 1):
-    a = lerp(A0 + .03, A1 - .20, i / NW); k = np.linspace(0, 1, 16); f0 = i / NW; ln = 1. if f0 < .7 else lerp(1., .45, (f0 - .7) / .3); tube(PL(a - .17 * np.sin(pi * k * ln) , k * ln), .0085 * np.interp(k, [0, .5, 1], [.5, 1., .55]) * lerp(1., .55, f0), V(1, 0, 0), 'next', 'veil0', seg=5, s0=f0 * .8, s1=f0 * .8 + .1)
-    if i < NW: am = a + (A1 - .20 - A0 - .03) / NW * .5 - .10; o = PL(am, .52); e2 = V(0, np.sin(am), np.cos(am)); e1 = V(0, -np.cos(am), np.sin(am)); sign((1, 3, 6, 5, 0, 2, 4, 1)[i], o, -e1, e2, gap(am) * .30 * lerp(1., .8, f0), 'nsign', 'veil0', 6, 1, 1. - .35 * f0)
+    a = lerp(A0 + .03, A1 - .20, i / NW); k = np.linspace(0, 1, 16); f0 = i / NW; ln = 1. if f0 < .7 else lerp(1., .45, (f0 - .7) / .3); tube(PL(a - .17 * np.sin(pi * k * ln) , k * ln), .0100 * np.interp(k, [0, .5, 1], [.75, 1., .8]) * lerp(1., .8, f0), V(1, 0, 0), 'next', 'veil0', seg=5, s0=f0 * .8, s1=f0 * .8 + .1)
+    if i < NW: am = a + (A1 - .20 - A0 - .03) / NW * .5 - .10; o = PL(am, .52); e2 = V(0, np.sin(am), np.cos(am)); e1 = V(0, -np.cos(am), np.sin(am)); sign((7, 3, 6, 5, 0, 2, 4, 3)[i], o, -e1, e2, gap(am) * .30 * lerp(1., .8, f0), 'nsign', 'veil0', 6, 1, 1. - .35 * f0)
 # what settles on a giant in a few hundred years
 def on_shell(th, ph, sg): p = S(th, ph, sg); a_, b_ = S(th + .02, ph, sg) - S(th - .02, ph, sg), S(th, ph + .03, sg) - S(th, max(ph - .03, 0), sg); n = unit(np.cross(a_, b_)); return p, (n if n @ (p - S(th, ph, sg, .5)) > 0 else -n), unit(a_)
 def barnacle(p, n, q):
@@ -166,20 +167,20 @@ B('root', None, [0, 0, 0]); B('hips', 'root', C0); B('chest', 'hips', AP - FW * 
 K.fr = K.bk = [V(.1, .8, 0)] * 4; K.S, K.L, K.nk, K.nb, K.tail = .1, .4, [AP], AP, [C0, C0]
 c_, e_ = K._c, K._e; K.nz = .42; Rm = np.stack([V(1, 0, 0), UPa, FW], 1)
 b.ell('chest', AP - FW * .02, [.372, .326, .15], .05, Rm); e_('head', (0, .0, .0), (.385, .330, .330), .10); e_('head', (0, -.04, .22), (.270, .235, .180), .10)
-e_('head', (.330, .015, .130), (.150, .185, .185), .07)  # the bulge that carries the eye
+e_('head', (.325, .010, .130), (.158, .205, .205), .07)  # the bulge that carries the eye
 # hood: a leather door that lies on the head; its rim runs down behind the eyes and ends in front in a short visor
 b.slab('head', h(0, .270, -.36), h(0, .300, .10), .300 * H, .325 * H, unit(V(0, 1, -.10)), .30, .09 * H); b.slab('head', h(0, .300, .10), h(0, .255, .335), .325 * H, .170 * H, unit(V(0, 1, .22)), .32, .07 * H); c_('head', (0, .385, -.26), (0, .345, .26), .060, .028, .12)
 c_('head', (.385, -.040, -.190), (.388, .165, -.090), .050, .048, .07); c_('head', (.388, .165, -.090), (.372, .222, .110), .050, .042, .06); c_('head', (.372, .222, .110), (.215, .262, .330), .042, .038, .06); c_('head', (.215, .262, .330), (0, .262, .425), .038, .040, .06)
 # funnel
 b.chain(['jaw', 'jaw', 'jaw'], [h(0, -.27, -.06), h(0, -.37, .10), h(0, -.44, .27)], [.150 * H, .115 * H, .092 * H], .05); b.cut('jaw', h(0, -.452, .30), [.052 * H, .052 * H, .11 * H], .012, rot(23))
 # eyes: large, gold, calm; the visor lies over them like a lid
-EA, EL, EZ, ET_ = V(.440, -.010, .215), (.82, .04, .57), .084, 5.
+EA, EL, EZ, ET_ = V(.440, -.012, .215), (.82, .04, .57), .114, 5.
 ed = unit(V(*EL)); eu = unit(np.cross(V(0, 1, 0), ed)); ev = np.cross(ed, eu); a_ = np.radians(ET_); eu, ev = eu * np.cos(a_) + ev * np.sin(a_), ev * np.cos(a_) - eu * np.sin(a_); ez = EZ * H; pf = K.drop(b.arrays(), h(*EA)[None], ed)[0] - ed * .022 * H; EO = pf + ed * .002 * H
 b.slab('head', pf - ed * .012 * H, pf + ed * .11 * H, 1.28 * ez, 1.28 * ez, ev, .72, .020 * H, -1); b.ell('head', pf - ed * .100 * H, [1.42 * ez, 1.20 * ez, .100 * H], .005 * H, np.stack([eu, ev, ed], 1))
 ALM = [(-1.10, -.12), (-.78, .20), (-.10, .35), (.56, .28), (1.08, -.06), (.84, -.44), (.28, -.72), (-.32, -.72), (-.86, -.50)]
 BALL = lambda x, y: (-.100 + .114 * np.sqrt(np.clip(1 - (x / 1.42) ** 2 - (y / 1.20) ** 2, .02, 1))) * H
 on_eye = lambda x, y: EO + (np.multiply.outer(x, eu) + np.multiply.outer(y, ev)) * ez + np.multiply.outer(BALL(x, y), ed)
-for pts, off, rad in ((ALM[:5], .13, [.0060, .0160, .0230, .0250, .0230, .0160, .0070]), ([(-1.05, .40), (-.60, .70), (0, .82), (.60, .72), (1.10, .34)], .08, [.0040, .0100, .0140, .0150, .0140, .0100, .0040]), ([ALM[4], *ALM[5:], ALM[0]], .11, [.0070, .0130, .0170, .0180, .0170, .0130, .0060]), ([(1.12, -.62), (.45, -1.06), (-.35, -1.08), (-1.05, -.74)], .06, [.0030, .0080, .0110, .0115, .0110, .0080, .0030])):
+for pts, off, rad in ((ALM[:5], .13, [.0070, .0190, .0290, .0320, .0290, .0190, .0080]), ([(-1.20, .30), (-.66, .74), (0, .88), (.66, .76), (1.22, .26)], .08, [.0060, .0150, .0220, .0240, .0220, .0150, .0060]), ([ALM[4], *ALM[5:], ALM[0]], .11, [.0070, .0130, .0170, .0180, .0170, .0130, .0060]), ([(1.12, -.62), (.45, -1.06), (-.35, -1.08), (-1.05, -.74)], .06, [.0050, .0120, .0165, .0175, .0165, .0120, .0050])):
     C = catmull(np.c_[np.array(pts), np.zeros(len(pts))], 21)[:, :2]; T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); C = C + np.c_[-T[:, 1], T[:, 0]] * off; Lp = on_eye(C[:, 0], C[:, 1]); rr = np.interp(np.linspace(0, 1, 21), np.linspace(0, 1, 7), rad) * H * .74
     for i in range(20): b.cap('head', Lp[i] - ed * rr[i] * .25, Lp[i + 1] - ed * rr[i + 1] * .25, rr[i], rr[i + 1], .009 * H)
 K.decal(tuple(EA), EL, EZ, ALM, tilt=ET_, lid=0, paint=dict(top='#8a5a1c', low='#241748', pupil='#150c2c', lash='#160f30', slit=.60, tall=.46, iris=(-.02, -.15, .66), edge=.10, glow=.05))
@@ -187,11 +188,13 @@ K.dec[-1]['o'] = EO
 import hero
 from eyes import alive
 def spiral_eye(x, y, shape, base=hero.eye_paint, **k):
-    """Lamp gold, with a spiral in the iris that turns into a level, patient pupil."""
+    """An iris of small lit rooms along a spiral, and a level, wavy slit, like the old animals of the sea have it."""
     c, e = base(x, y, shape, **dict(k, spark=0., pupil=k['low'], slit=.01)); ins = smooth(.0, -.08, poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(x.shape)); ix, iy, ir = k['iris']; r = np.hypot(x - ix, y - iy) / ir; an = np.arctan2(y - iy, x - ix)
-    G = ramp(['#fff0b8', '#f7cf62', '#d8902c', '#8a4d1c'], np.clip((r - .25) / .75, 0, 1).ravel()).reshape(x.shape + (3,)); sp = np.abs((np.log(np.maximum(r, .05)) / np.log(1.62) * 1. - an / (2 * pi)) % 1 - .5) * 2; G = mix(G, hexc('#7a3f1c'), smooth(.34, .14, sp) * smooth(.30, .42, r) * .75); G = G * (1 + .12 * np.sin(an * 40 + r * 5) * smooth(.4, .8, r))[..., None]
-    I = mix(hexc('#2c1c58'), hexc('#1a1036'), smooth(-.5, .4, y)); I = mix(I, G, smooth(1.03, .97, r)); I = mix(I, hexc('#4a2410'), smooth(.90, 1., r) * smooth(1.05, 1., r)); pm = smooth(1.08, .94, (np.abs((x - ix) / (.46 * ir)) ** 2.4 + np.abs((y - iy) / (.23 * ir)) ** 2.4) ** (1 / 2.4)); I = mix(I, hexc(k['pupil']), pm); I = I * (1 - .50 * smooth(.10, .44, y))[..., None]
-    rgb = mix(c[..., :3], I, ins); iris = smooth(1.03, .97, r) * (1 - pm) * ins; return alive(np.dstack([rgb, c[..., 3:]]), mix(e * 0, I * .55, iris), x, y, iris=(ix, iy, ir), calm=1, edge=.10)
+    # rooms: walls run along a spiral that widens outwards, cross walls between them; every room has a small lamp of its own, brighter near the pupil
+    lr = np.log(np.maximum(r, .04)) / np.log(1.42) - an / (2 * pi); ring_ = np.floor(lr); fr_ = lr - ring_; cq = (an + 2 * pi * ring_) * 15 / (2 * pi) + .23 * ring_; cc = np.floor(cq); fc = cq - cc; rnd = np.modf(np.abs(np.sin(cc * 12.9898 + ring_ * 78.233)) * 43758.5453)[0]
+    wl = np.minimum(np.minimum(fr_, 1 - fr_), np.minimum(fc, 1 - fc)); lamp = np.exp(-(((fr_ - .5) / .30) ** 2 + ((fc - .5) / .30) ** 2)) * (.45 + .55 * rnd); G = ramp(['#8a4a86', '#a8583a', '#8a4d1c', '#5a2a4a'], np.clip((r - .2) / .8, 0, 1).ravel()).reshape(x.shape + (3,)); G = mix(G, ramp(['#fff0b8', '#ffd268', '#f0a23c'], np.clip((r - .2) / .8, 0, 1).ravel()).reshape(x.shape + (3,)), lamp); G = mix(G, hexc('#2e1540'), smooth(.13, .04, wl) * .8)
+    I = mix(hexc('#2c1c58'), hexc('#1a1036'), smooth(-.5, .4, y)); I = mix(I, G, smooth(1.03, .97, r)); I = mix(I, hexc('#2a1030'), smooth(.86, 1., r) * smooth(1.05, 1., r)); wv = .13 * (1 + .30 * np.sin((x - ix) / ir * 9.)); pm = smooth(1.10, .92, (np.abs((x - ix) / (.74 * ir)) ** 1.7 + np.abs((y - iy) / (wv * ir)) ** 1.7) ** (1 / 1.7)); I = mix(I, hexc('#ffdf8a'), smooth(1.55, 1.15, (np.abs((x - ix) / (.74 * ir)) ** 1.7 + np.abs((y - iy) / (wv * ir)) ** 1.7) ** (1 / 1.7)) * (1 - pm) * .55); I = mix(I, hexc(k['pupil']), pm); I = I * (1 - .55 * smooth(.08, .42, y))[..., None]
+    rgb = mix(c[..., :3], I, ins); iris = smooth(1.03, .97, r) * (1 - pm) * ins; return alive(np.dstack([rgb, c[..., 3:]]), mix(e * 0, I * (.18 + .62 * np.clip(lamp, 0, 1))[..., None], iris), x, y, iris=(ix, iy, ir), calm=1, edge=.10)
 hero.eye_paint = spiral_eye
 def seat_eyes(iris, one, S=512, base=K._eyes):
     d = base(iris, one, S); n = len(d['v']) // 2; X, Y = np.meshgrid(np.linspace(-1.5, 1.5, 49), np.linspace(-1.1, 1.1, 37)); v = on_eye(X.ravel(), Y.ravel()) + ed * .0022; N = np.cross(np.gradient(v.reshape(37, 49, 3), axis=1), np.gradient(v.reshape(37, 49, 3), axis=0)).reshape(-1, 3); N = unit3(N); N = N if N[n // 2] @ ed > 0 else -N
@@ -205,13 +208,13 @@ def arm(p, d, n, L, turns, r0, r1, sag=.5, start=.46, m=110, lean=.05, wave=.0):
 for sg, S_ in ((1, [((.215, .055, .270), (.62, .16, .80), (.25, 1., -.1), .86, 1.40, .042, .5, .42), ((.235, -.085, .230), (.80, -.42, .55), (.55, .85, .25), 1.10, 1.45, .046, .6, .46), ((.140, -.190, .250), (.42, -.86, .42), (.35, .30, .9), 1.12, 1.50, .046, .4, .48), ((.075, -.050, .360), (.16, -.42, .95), (.10, 1., .10), .92, 1.55, .042, .5, .44)]),
                (-1, [((.215, .050, .270), (.55, .30, .80), (.30, 1., -.2), .74, 1.45, .042, .4, .40), ((.235, -.090, .230), (.88, -.25, .50), (.30, .95, .30), 1.02, 1.40, .046, .6, .44), ((.140, -.195, .250), (.52, -.80, .34), (.80, .30, .4), 1.18, 1.45, .046, .4, .52), ((.075, -.060, .355), (.30, -.62, .80), (.20, .75, .70), 1.02, 1.50, .042, .5, .50)])):
     for i, (p, d, n, L, tn, r0, sag, st_) in enumerate(S_):
-        mx = V(sg, 1, 1); C, R = arm(h(*(V(*p) * mx + V(0, .055, 0))), V(*d) * mx, V(*n) * mx, L * H * 1.12, tn, r0 * H, .0052 * H, sag, st_); nm = 'RL'[sg < 0]; ii = [0, 14, 32, 54, 78]
+        mx = V(sg, 1, 1); C, R = arm(h(*(V(*p) * mx + V(0, .055, 0))), V(*d) * mx, V(*n) * mx, L * H * 1.12, tn, r0 * H, .0085 * H, sag, st_); nm = 'RL'[sg < 0]; ii = [0, 14, 32, 54, 78]
         for j, q in enumerate(ii): B(f't{i}{"abcde"[j]}{nm}', f't{i}{"abcde"[j-1]}{nm}' if j else 'neck', C[q])
         ARM.append((C, R, i, nm, 'arm')); b.cap('head', C[0] - unit(C[4] - C[0]) * .05, C[9], R[0] * 1.62, R[9] * 1.34, .022)
 SM = [((-.030, .010, .37), (.05, .35, .9), (0, 1, 0), .40, .9), ((.055, .050, .36), (.25, .38, .9), (.3, 1, 0), .44, 1.0), ((.150, .005, .325), (.5, .02, .85), (.5, .8, .2), .55, 1.0), ((-.150, .000, .325), (-.45, -.05, .85), (-.5, .8, .2), .52, 1.1), ((.120, -.100, .325), (.35, -.55, .75), (.4, .5, .7), .72, 1.1), ((-.125, -.110, .32), (-.30, -.60, .75), (-.4, .5, .7), .66, 1.0),
       ((.020, -.120, .355), (.06, -.75, .65), (.1, .3, .9), .78, 1.0), ((-.045, -.145, .345), (-.12, -.85, .52), (-.2, .3, .9), .84, 1.2), ((.070, -.180, .325), (.16, -.92, .38), (.2, .2, .9), .86, 1.1), ((-.090, -.200, .305), (-.22, -.92, .32), (-.4, .2, .8), .74, 1.1), ((.0, -.215, .30), (.02, -.98, .22), (.1, .2, .9), .92, 1.2), ((.185, -.135, .285), (.60, -.66, .46), (.7, .5, .3), .62, 1.0), ((-.190, -.140, .285), (-.62, -.62, .46), (-.7, .5, .3), .66, 1.1), ((.0, -.040, .385), (.02, -.15, .98), (.1, .9, 0), .46, 1.2),
       ((.100, .115, .330), (.30, .45, .84), (.2, 1, 0), .36, .9), ((-.105, .110, .330), (-.34, .40, .84), (-.2, 1, 0), .40, 1.0), ((.010, .090, .370), (-.05, .55, .83), (.1, 1, 0), .34, 1.0), ((.205, -.030, .285), (.72, -.20, .66), (.6, .7, .2), .50, 1.0), ((.110, -.040, .350), (.30, -.10, .95), (.3, .9, 0), .48, 1.1), ((-.095, -.030, .355), (-.26, -.20, .94), (-.3, .9, 0), .52, 1.0), ((.215, -.190, .240), (.62, -.76, .20), (.8, .4, .2), .60, 1.1), ((-.210, -.040, .280), (-.74, -.20, .60), (-.6, .7, .2), .48, 1.0)]
-for k, (p, d, n, L, tn) in enumerate(SM): C, R = arm(h(*(V(*p) + V(0, .055, 0))), d, n, L * H, tn, (.0205, .0175, .0190)[k % 3] * H, .0030 * H, .45, .50, m=56, lean=.03); ARM.append((C, R, None, None, 'arm2')); b.cap('head', C[0] - unit(C[3] - C[0]) * .04, C[7], R[0] * 1.9, R[7] * 1.55, .014)
+for k, (p, d, n, L, tn) in enumerate(SM): C, R = arm(h(*(V(*p) + V(0, .055, 0))), d, n, L * H, tn, (.0205, .0175, .0190)[k % 3] * H, .0072 * H, .45, .50, m=56, lean=.03); ARM.append((C, R, None, None, 'arm2')); b.cap('head', C[0] - unit(C[3] - C[0]) * .04, C[7], R[0] * 1.9, R[7] * 1.55, .014)
 K.freeze()
 for C, R, i, nm, pal in ARM: s_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; ph = s_ / (.017 if pal == 'arm' else .012); tube(C, R * (1 + .075 * np.cos(2 * pi * ph / (1 + .0 * ph))), V(0, -1, -.1), pal, 'neck', seg=12 if pal == 'arm' else 6)
 # weights: every arm bends over its own five bones; a thin arm goes with the long arm next to it
@@ -253,7 +256,7 @@ SPOT = PT[keep]; SPR = .0040 + .0095 * rs_.random(len(SPOT)) ** 2.2; spT = cKDTr
 def m_hood(A, N, q, P): n1 = noise3(P, 7., 3); return hd(q), mix(hexc('#3d2676'), hexc('#6a43b4'), smooth(.35, .70, n1)), 0.
 def m_spots(A, N, q, P): d, j = spT.query(A, workers=-1); return edge(d, SPR[j] * (1 + .25 * (noise3(P, 60., 2) - .5) * 2), .0016) * smooth(.05, .10, hq(q)) * .70, '#cdb2e6', 0.
 def edge(d, w, s=.0016): return smooth(w + s, w - s, d)
-def m_rim(A, N, q, P): d = np.abs(hq(q) - .016) * H; return smooth(.0070, .0048, d) * .95, '#f1c55b', .22
+def m_rim(A, N, q, P): d = np.abs(hq(q) - .010 - .016 * (noise3(P, 16., 2) - .5)) * H; return smooth(.0100, .0010, d) * (.30 + .45 * smooth(.35, .65, noise3(P + 4, 9., 2))), '#d3a0e4', .10   # a soft pale hem, no drawn border
 def m_hoodlow(A, N, q, P): return hd(q) * smooth(.12, .0, hq(q)) * .6, '#2c1a5e', 0.
 def m_face(A, N, q, P): return smooth(.10, .34, q[:, 2]) * (1 - hd(q)) * .75, '#a873cf', 0.
 def m_eyebag(A, N, q, P): d = np.linalg.norm(A - h(*EA), axis=1); return smooth(.150, .085, d) * (1 - hd(q)) * .55, '#3b2470', 0.
@@ -267,13 +270,17 @@ def hard(k, P, sv, N, ed_):
     z = i == K.pi['shell']
     if z.any():
         th, ph = t[z] * TM, x[z] * pi; u = (th - TH0) / DT; ri = np.floor(u); u = u - ri; ar = arch(u); inside = (ri >= 0) & (ri < NR) & (u > UA) & (u < 1 - UA) & (ph > PA + ar) & (ph < PB - ar); arc = rout(th) * .667; Pz = P[z]
-        w1, w2 = noise3(Pz, 5., 3) - .5, noise3(Pz * V(1, 1, 1), 1.7, 2) - .5; pearl = mix(hexc('#f6f0f8'), hexc('#e3d6ee'), smooth(-.2, .3, w1)); ir = .5 + .5 * np.sin(9 * w2 + ph * 3.2 + th * 1.1); pearl = mix(pearl, ramp(['#f7d9e6', '#e9e2fb', '#d7ecf0', '#f8efdc'], np.clip(ir, 0, 1)), .42)
+        w1, w2 = noise3(Pz, 5., 3) - .5, noise3(Pz * V(1, 1, 1), 1.7, 2) - .5; ir = (.42 * (N[z][:, 1] + .6 * np.abs(N[z][:, 0])) + .30 * w2 * 2 + th * .16 + .10 * np.sin(ph * 3.2 + th * 1.1)) % 1.; pearl = ramp(['#e9b4c9', '#c2a6e2', '#9fb4e6', '#a8d6dc', '#efdcc0', '#eebfa6', '#e9b4c9'], ir); pearl = mix(pearl, hexc('#f2e8f4'), .34 + .22 * smooth(-.2, .3, w1)); pearl = mix(pearl, hexc('#8f74bd'), smooth(1.2, 11., th) * .42)   # the colour follows the direction of the surface: rose, lilac, sea blue, the last gold
         # flames: over the outer back, thinner towards the flank, none near the mouth
         fq = th / .185 + 1.1 * w1 + .55 * np.sin(ph * 2.3 + th); cell = np.floor(fq); fr = np.abs(fq - cell - .5) * 2; rnd = np.modf(np.abs(np.sin(cell * 12.9898)) * 43758.5453)[0]; reach = np.radians(34 + 26 * rnd); full = lerp(.72, .0, np.clip(ph / reach, 0, 1) ** 1.6); on = smooth(full + .06, full - .06, fr) * smooth(1.02, .96, ph / reach) * smooth(np.radians(38), np.radians(70), th + .5 * w1); fl = ramp(['#4a2a94', '#7a4fc0', '#b17fd0'], np.clip(ph / reach + .3 * w1, 0, 1)); col = mix(pearl, fl, on * .94)
         g = np.sin(th * 95 + 6 * w1) * .5 + .5; col = col * (1 - .055 * g * smooth(.2, .9, noise3(Pz, 12., 2)))[:, None]; seam = smooth(.055, .0, np.minimum(u, 1 - u)) * (ri >= 0) * smooth(np.radians(40), np.radians(60), ph); col = mix(col, hexc('#b79ad0'), seam * .35); dk = smooth(PB, pi, ph) * .45; col = col * (1 - dk)[:, None]
+        grow = smooth(.34, .0, th) * (.5 + .5 * np.sin(th * 150 + 5 * w1)); col = mix(col, hexc('#fff0d2'), smooth(.20, .0, th) * .45); col = col * (1 - .16 * grow)[:, None]   # the youngest finger of shell, still in fine steps
+        scar = np.zeros(len(th)); deep_ = np.zeros(len(th))
+        for t0, sl, p0, p1, sd_, wd in SCARS: q_ = (ph - p0) / (p1 - p0); d_ = np.abs(th - t0 - sl * q_ - .035 * np.sin(ph * 9 + t0 * 7) - .05 * w1) * rout(th); lv = smooth(-.02, .10, q_) * smooth(1.02, .85, q_) * ((Pz[:, 0] * sd_ > 0) | (ph < .25)) * ~inside; scar = np.maximum(scar, lv * smooth(wd * 2.6, wd * 1.1, d_)); deep_ = np.maximum(deep_, lv * smooth(wd, wd * .35, d_))
+        col = mix(col, hexc('#f6e7dc'), scar * .75); col = mix(col, hexc('#5a3a6c'), deep_ * .85)   # old bites and cracks, healed with a pale seam
         glowr = np.exp(-((u - .5) / .34) ** 2) * np.exp(-((ph - (PA + PB) / 2 + .12) / .46) ** 2); wall = np.minimum(np.minimum(u - UA, 1 - UA - u) * 1.6, np.minimum(ph - PA - ar, PB - ar - ph)); rd = np.hypot((u - .5) / (.5 - UA), (ph - (PA + PB) / 2) / ((PB - PA) / 2)); lamp = ramp(['#ff9a46', '#e0607a', '#8a3aa8', '#432290', '#24145e'], np.clip(rd * 1.02 + .10 * w1, 0, 1)); lamp = mix(lamp, hexc('#ffcf80'), smooth(.030, .0, wall) * .55)   # the light comes out of the sign and dies away towards the corners of the room
         col = mix(col, lamp, inside * 1.); near = (ri >= 0) & (ri < NR); spill = near * ~inside * np.exp(-np.maximum(np.abs(u - .5) - (.5 - UA), 0) / .05) * np.exp(-np.maximum(np.maximum(PA + ar - ph, ph - PB + ar), 0) / .10); col = mix(col, hexc('#ffd894'), spill * .30)
-        alg = smooth(.52, .70, noise3(Pz, 6.5, 4) + .22 * smooth(np.radians(50), 0, ph)) * smooth(np.radians(35), np.radians(75), th) * ~inside * smooth(np.radians(58), np.radians(30), ph); col = mix(col, mix(hexc('#2f4a63'), hexc('#5f9a8c'), noise3(Pz, 30., 2)), alg * .62); g = np.maximum(g, alg); pit = smooth(.70, .82, noise3(Pz, 55., 2)) * ~inside; col = col * (1 - .22 * pit)[:, None]; c[z] = col; e[z] = lamp * (inside * lerp(.80, .30, np.clip(rd, 0, 1)))[:, None] + hexc('#ffc46a') * (spill * .10)[:, None]; hm[z] = -.0012 * g * ~inside; r[z] = np.where(inside, .7, .24 + .10 * g)
+        alg = smooth(.52, .70, noise3(Pz, 6.5, 4) + .22 * smooth(np.radians(50), 0, ph)) * smooth(np.radians(35), np.radians(75), th) * ~inside * smooth(np.radians(58), np.radians(30), ph); col = mix(col, mix(hexc('#2f4a63'), hexc('#5f9a8c'), noise3(Pz, 30., 2)), alg * .62); g = np.maximum(g, alg); pit = smooth(.70, .82, noise3(Pz, 55., 2)) * ~inside; col = col * (1 - .22 * pit)[:, None]; c[z] = col; e[z] = lamp * (inside * lerp(.80, .30, np.clip(rd, 0, 1)))[:, None] + hexc('#ffc46a') * (spill * .10)[:, None]; hm[z] = -.0012 * g * ~inside + .0034 * scar - .0060 * deep_ - .0010 * grow; r[z] = np.where(inside, .7, .24 + .10 * g)
     for nm, cl in (('arm', ['#4a2f8c', '#6d47b6', '#9d6bd0', '#d79fdc']), ('arm2', ['#6d47b6', '#a26fd2', '#dca9de', '#f3dcf2'])):
         z = i == K.pi[nm]
         if z.any():
@@ -282,11 +289,12 @@ def hard(k, P, sv, N, ed_):
                 q = np.log(1.06 - np.clip(tt, 0, 1)) * -9.; cell = np.floor(q); v_ = (q - cell - .5); u_ = (np.abs((x[z] + .0) % 1 - .5) - .0); W_ = .046 * H * (1.06 - tt) ** .85; ds = v_ * (1.06 - tt) / 9. * L; dx = (np.abs((x[z] - HALF) % 1.) ) ; dx = np.minimum(dx, 1 - dx) * 2 * pi * W_; rad = .50 * W_ + .0012; rr = np.hypot(ds, dx) / rad; ring = cell.astype(int) % 3 == 0; on = smooth(.74, .40, rr * np.where(ring, .78, 1.12)) * smooth(.06, .12, tt) * smooth(.97, .90, tt); c[z] = mix(c[z], hexc('#ffe39a'), on); e[z] = hexc('#f7cf62') * (on * .80)[:, None]
     return c, hm, r, e
 HALF = .5
+SCARS = [(1.05, .42, .0, 1.02, 1., .0075), (1.24, -.20, .10, .80, 1., .0060), (2.55, .50, .0, 1.00, -1., .0075), (3.60, -.45, .05, .95, 1., .0070), (4.55, .30, .0, .90, -1., .0060)]   # angle, slant, from, to, side, width
 K._hard = hard
 base_skin = K._skin
 def skin(P, N): N = N * np.c_[np.where(P[:, 0] < 0, -1., 1.), np.ones((len(P), 2))]; return base_skin(P, N)
 K._skin = skin; K.shade = (.50, .42, .72)
 from wonder import wonder
 PWR = PL(np.radians(74.), .52)
-wonder(K, colors=['#140b3a', '#7a4fe0', '#ffe39a'], ends=[('next', .55)], flow=['arm'], into='light', trace='light', power=tuple(float(q) for q in PWR), reach=.24)
+wonder(K, colors=['#140b3a', '#7a4fe0', '#ffe39a'], ends=[('next', .60, .99)], flow=['arm'], into='light', trace='light', power=tuple(float(q) for q in PWR), reach=.24)
 if __name__ == '__main__': K.save(tris=21500)

@@ -6,7 +6,7 @@
 //   haloShape(cls, 0|1)       { p, n, s, i, tris }: bare shape; s = 0 band (colour a), 1 crest (colour b), 2 light (c, glowing)
 import * as THREE from 'three';
 const { PI, sin, cos } = Math, TAU = PI * 2, TOP = PI / 2;
-export const HALO_ORDER = ['light', 'electric', 'leaf', 'poison', 'water', 'ice', 'sky', 'dark', 'magic', 'fairy', 'fire', 'earth'];
+export const HALO_ORDER = ['fire', 'earth', 'light', 'electric', 'poison', 'leaf', 'water', 'ice', 'sky', 'dark', 'magic', 'fairy']; // the same list as RAINBOW (world/places/halo_bed.js) and CIRCLE (combat/fx/halo.js)
 
 /** the light of each class: the glowing stones of its rings, and what runs through a group when Aeonyx wakes it */
 export const HALO_LIGHT = { light: '#ffe7a0', electric: '#fff04a', leaf: '#9cf06a', poison: '#c6ff3e', water: '#4fe0ff', ice: '#d4f6ff', sky: '#9ecbff', dark: '#8f7dff', magic: '#b884ff', fairy: '#ff9fd4', fire: '#ff8a3c', earth: '#ffc070' };

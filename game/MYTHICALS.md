@@ -18,6 +18,12 @@ What follows from it, without discussion:
 5. More mythical beings outside the twelve classes: **time** (Kairoth) and **space** (Vastaryn), and **the feather being stays exactly as the person saw it** and becomes the fourth: **Twelvane**, who keeps the balance of all twelve powers. They are not the main story.
 6. Each of them has an insane backstory: you learn a lot, and never enough.
 
+**24 December, about the sheet with three outlines of Aeonyx (sent to the person at 00:50). The newest word about him, it wins:**
+
+> "I love the living ring and the whole thing there but it needs more detail more of the symbols of all the different classes and more stuff around it"
+
+So Aeonyx is **outline 3, THE LIVING RING**: he does not carry the First Ring, **he is it**. Neck, breast and tail are one half of the circle, his horns the other half, and they close round the tip of his tail. The 168 rings hang inside. Details in his own section below.
+
 ## How a mythical creature looks (for all of them)
 
 Study first, then draw. Look at pictures of the great legendary and mythical designs (Arceus, Giratina, Dialga, Palkia, Necrozma and its bright form, Rayquaza, Xerneas, Yveltal, Lunala, Zygarde, Eternatus; the legendary Pals) and write down for each in one line WHY it works. Never copy a shape, a name, a colour scheme or a sign. What they have in common:
@@ -36,6 +42,10 @@ Study first, then draw. Look at pictures of the great legendary and mythical des
 
 **The sign: his own horns are the First Ring.** Two immense horns grow from his brow, sweep back and up over his shoulders and close behind him into one perfect circle, taller than the rest of him. In that circle hang **the 168 rings of the world**, small and shining, twelve groups in the colours of the classes, and they move when he moves his head. That is how he commands them. Nobody has to explain it.
 
+- **THE LIVING RING (chosen by the person, wins over every line below).** Seen from the side his whole body IS a circle: breast like a ship's prow, two high pillars in front, two small ones behind, tail rising behind him, horns running back from the brow to meet it.
+- **Twelve parts, twelve classes.** The great circle has twelve parts in the order RAINBOW (fire earth light electric poison leaf water ice sky dark magic fairy). In each part the horn takes on the nature of its class in a small, noble way (ember cracks, quartz, thin glowing horn, storm glass, thorns, bark and moss, running water and shells, frost, quills, a piece of night, floating crystal, petals and dew), and in its middle stands **the sign of the class**, deep in the horn, glowing in its colour. One ivory ground for all twelve: he is one being, not a patchwork. When a class wakes in the fight, its part lights up first.
+- **Around him.** Stones and broken arches hang in the air and turn slowly with him; twelve small spirits of light travel along the circle; embers, petals, snow and drops drift, each near its part; threads of light run from the rings to his body.
+- **Asleep** he is a closed circle on the floor of the arena. **At the end** the ring opens to his full length. In the fight he stands three-quarter to you and circles sideways, so that circle and head are both seen.
 - **Body.** A real, enormous creature. Four long limbs like pillars that narrow to blades, a deep breast, narrow hips, a neck like a tower, a long tail that lies on the ground in a curve. Hide deep and dark (ink blue to black violet, warm, living, with fine folds), over it a few large pale plates of horn, smooth as old ivory, on brow, breast, shoulders, back of the limbs. Between plates and hide a warm glow like embers seen through closed fingers.
 - **Head.** Long, narrow, closed, with a brow plate that runs without a break into the horns. Two eyes like rings of light, narrow, calm, very old. When he recognises you, a point of light appears in them.
 - **Back.** Six long blades of horn lie folded along the spine. In the last phase they open like wings.
@@ -113,3 +123,7 @@ Emmet is no longer "the last Ringbearer" but the man who carried the bag before 
 | Backstory, clues, opening, ending, pages, wrong theories | story (main) |
 | Dex, balance, growth, book pages | growth, training, ui (main) |
 | Review of every design | main session |
+
+## Aeonyx: not sculpted (24 December, 01:50)
+Words of the person: "Lowkey the all powerful one needs to be looking a little better looks a little to scylpted".
+This counts for all four mythical beings: a living animal, not a carved statue. The outline (body and horns are one circle, rings inside, twelve parts with their signs) stays. Real legs with shoulder, elbow, wrist and toes that carry weight; muscles, skin folds, a belly that breathes; soft velvet fur and a flowing mane against grown, chipped, overgrown horn; left and right not mirrored; wet deep eyes; a pose with weight in it. Plain grey head and body are judged first.

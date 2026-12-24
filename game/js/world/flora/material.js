@@ -79,11 +79,11 @@ vec3 bend(vec3 p,mat4 M,bool still){
 export const PLANT_F = /* glsl */`
 uniform sampler2D uAtlas; uniform mediump sampler2DArray uSurf; uniform float uT,uAtlasN,uNight,uCut;
 varying vec4 vA,vB,vM; varying vec2 vU; varying vec3 vN2;
-float gWrap=0.,gTr=0.,gGl=0.; vec3 gEm=vec3(0.); float gH=0.,gBump=0.;
+float gWrap=0.,gTr=0.,gGl=0.,gIn=0.; vec3 gEm=vec3(0.); float gH=0.,gBump=0.;
 float cut(float a,vec2 uv,float n){ vec2 x=dFdx(uv*n),y=dFdy(uv*n); float l=max(0.,.5*log2(max(dot(x,x),dot(y,y)))); return a*(1.+l*.32); }
 vec4 paintIt(){
   vec3 c; float a=1.;
-  if(vM.x>31.5){ vec4 t=texture2D(uAtlas,vU); a=cut(t.a,vU,uAtlasN); if(a<.3) discard; a=clamp((a-.5)/max(fwidth(a),.0001)+.5,0.,1.); if(a<uCut) discard; float v=t.r*2.; c=mix(vA.rgb,vB.rgb,t.g)*v*mix(1.,v,.75)*vA.a; gWrap=.3; gTr=t.b*vA.a*vA.a*(1.-.9*t.g*smoothstep(.7,.95,vB.b)); gEm=vB.rgb*(vB.a*4.*t.g*v); }
+  if(vM.x>31.5){ vec4 t=texture2D(uAtlas,vU); a=cut(t.a,vU,uAtlasN); if(a<.3) discard; a=clamp((a-.5)/max(fwidth(a),.0001)+.5,0.,1.); if(a<uCut) discard; float v=t.r*2.; c=mix(vA.rgb,vB.rgb,t.g)*v*mix(1.,v,.75)*vA.a; gWrap=.3; gTr=t.b*vA.a*vA.a*(1.-.9*t.g*smoothstep(.7,.95,vB.b)); gIn=gTr; gEm=vB.rgb*(vB.a*4.*t.g*v); }
   else { vec4 t=texture(uSurf,vec3(vU,floor(vM.x+.5))); float v=t.r*2.; vec3 A=vA.rgb*v*mix(1.,v,.75); float up=normalize(vN2).y,m=vM.y>0.?smoothstep(1.-vM.y*1.15,1.25-vM.y*1.15,up+(t.r-.5)*.6):0.; c=mix(A,vB.rgb*mix(1.,v,.7),max(t.g*.55*step(-.5,vM.y),m))*vA.a; gH=t.b; gBump=(1.-m*.7); gWrap=.12+m*.25; gGl=vM.z*(1.-m);
     
 #ifdef WONDER
@@ -104,7 +104,7 @@ void RE_Direct_Lambert(const in IncidentLight directLight,const in vec3 geometry
   if(gTr>0.){ float t=pow(clamp(dot(geometryViewDir,-directLight.direction)*.55+.45,0.,1.),3.)*(.35+.65*clamp(.6-nl*.7,0.,1.)); reflectedLight.directDiffuse+=directLight.color*B*vec3(1.25,1.12,.55)*t*gTr*.9; }
   if(gGl>0.){ vec3 h=normalize(directLight.direction+geometryViewDir); float s=pow(clamp(dot(geometryNormal,h),0.,1.),mix(12.,140.,gGl)); reflectedLight.directSpecular+=directLight.color*s*gGl*gGl*step(0.,nl)*.9; }
 }
-void RE_IndirectDiffuse_Lambert(const in vec3 irradiance,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in LambertMaterial material,inout ReflectedLight reflectedLight){ reflectedLight.indirectDiffuse+=irradiance*BRDF_Lambert(material.diffuseColor); }
+void RE_IndirectDiffuse_Lambert(const in vec3 irradiance,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in LambertMaterial material,inout ReflectedLight reflectedLight){ reflectedLight.indirectDiffuse+=irradiance*BRDF_Lambert(material.diffuseColor)*(1.+gIn*vec3(.85,.85,.3)); /* light from the sky that comes through a leaf from behind */ }
 #define RE_Direct RE_Direct_Lambert
 #define RE_IndirectDiffuse RE_IndirectDiffuse_Lambert
 `;
@@ -162,7 +162,7 @@ export function farMaterial() { // instanced picture cards: iPos = place, iSize 
         float sc=iTurn.y*(iLod.x>0.?step(iLod.x*.9,ed):1.)*(iLod.y<0.?1.-smoothstep(iLod.y*-.84,-iLod.y,ed):step(ed,iLod.y)),h=position.y*iSize.y+iSize.z; float sway=.012*uWind.z*position.y*position.y*iSize.y*(gust(iPos.xz)*1.3-.2)*min(1.,60./iSize.y); vec3 transformed=iPos+(rt*(position.x*iSize.x+sway*dot(uWind.xy,rt.xz))+up*h)*sc;
         float vw=fract((atan(f.x,f.y)-iTurn.x)/6.2831853+1.)*8.,v0=floor(vw),v1=mod(v0+1.,8.); vec2 u=vec2(position.x*.5+.5,position.y); float cx=mod(iSize.w,2.)*8.,cy=floor(iSize.w/2.); vCell=vec4(cx+mod(v0,8.),cy,cx+v1,cy);
         vUV2=vec4((vec2(cx+mod(v0,8.),cy)+u)/uFarG.x,(vec2(cx+v1,cy)+u)/uFarG.x); vI=vec4(fract(vw),sin(iTurn.x),cos(iTurn.x),1.); vTint=iTurn.w*mix(vec3(1.),hue(iTurn.z),.88);`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uFar,uFarN; uniform vec2 uFarG; uniform float uNight,uCut; varying vec4 vUV2,vCell; varying vec4 vI; varying vec3 vTint; float gWrap=.3,gTr=.35,gGl=0.; vec3 gN;`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uFar,uFarN; uniform vec2 uFarG; uniform float uNight,uCut; varying vec4 vUV2,vCell; varying vec4 vI; varying vec3 vTint; float gWrap=.3,gTr=.35,gGl=0.,gIn=.35; vec3 gN;`)
       .replace('#include <map_fragment>', `vec2 gx=dFdx(vUV2.xy)*1.25,gy=dFdy(vUV2.xy)*1.25,dx=gx*uFarG.x*uFarG.y,dy=gy*uFarG.x*uFarG.y; float lq=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy)))),ee=min(.5*exp2(ceil(lq))/uFarG.y,.25),mx=smoothstep(.3,.7,vI.x); // two of the eight pictures melt into each other
         vec4 t=vec4(0.),n4=vec4(0.); if(mx<1.){ vec2 ce=floor(vCell.xy+.5),fu=(ce+clamp(vUV2.xy*uFarG.x-ce,ee,1.-ee))/uFarG.x; t+=textureGrad(uFar,fu,gx,gy)*(1.-mx); n4+=textureGrad(uFarN,fu,gx,gy)*(1.-mx); } if(mx>0.){ vec2 ce=floor(vCell.zw+.5),fu=(ce+clamp(vUV2.zw*uFarG.x-ce,ee,1.-ee))/uFarG.x; t+=textureGrad(uFar,fu,gx,gy)*mx; n4+=textureGrad(uFarN,fu,gx,gy)*mx; }
         float lv=min(lq,3.); float al=t.a*(1.+lv*.4); al=clamp((al-.42)/max(fwidth(al),.05)+.5,0.,1.); if(al<uCut) discard; vec3 cc=t.rgb/max(t.a,.05); diffuseColor=vec4(cc*cc*vTint,al);
@@ -186,7 +186,7 @@ export function grassMaterial(range, thin, at) { // thin = how much is left far 
         float ll=length(lean); lean*=min(1.,hh*.92/max(ll,1e-4)); ll=min(ll,hh*.92); float up=sqrt(max(hh*hh-ll*ll,.0004)); vec3 transformed=root+vec3(q.x,0.,q.z)*(.85+.15*keep); vec2 side=vec2(-sd.y,sd.x); transformed.xz+=side*position.y*wd; float cv=t*t*.55+t*.45; transformed.xz+=lean*cv; transformed.y+=up*t*(1.-dn*.35)*(1.-min(fl,1.)*.88);
         vH=t; vec3 cr=lin(iR.rgb),ct=lin(iG.rgb); ct=mix(ct,cr*1.25,.72*smoothstep(uRange*.4,uRange*.95,dist)); vC=mix(cr,ct,t*t*.35+t*.65)*(.82+.36*fract(iB.w*13.7+uv.x*2.3))*mix(.74,1.,smoothstep(0.,.5,t)); vC*=1.+.16*(g-.5)*t*uWind.z;`)
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHTS > 0\n worldPosition.y+=.05;\n#endif');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vC; varying float vH; float gWrap=.55,gTr=.0,gGl=0.; ').replace('#include <map_fragment>', 'gTr=.75*vH; diffuseColor=vec4(vC,1.);').replace('#include <color_fragment>', '').replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;').replace('#include <lights_lambert_pars_fragment>', LIGHT_F);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vC; varying float vH; float gWrap=.55,gTr=.0,gGl=0.,gIn=0.; ').replace('#include <map_fragment>', 'gTr=.75*vH; diffuseColor=vec4(vC,1.);').replace('#include <color_fragment>', '').replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;').replace('#include <lights_lambert_pars_fragment>', LIGHT_F);
   };
   m.customProgramCacheKey = () => 'flora-grass'; return m;
 }

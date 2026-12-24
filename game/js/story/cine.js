@@ -1,13 +1,14 @@
 // Plays the opening (prologue.json) and the ending (finale.json). When the game has a stage for them (game.cinema.play(id, data, {ending})) it does it with real pictures;
 // without one the storyteller speaks over a quiet drawing: one ring, and what happens to it.
 // A shot: {id, secs, place, picture, action, camera, actors, light, say:[{at, text}], sound:[{at, name, gain?}], music?, fx?, when?}. when = 'come' | 'stay' | 'ask' (only for that ending) or a question of when.js.
+import { fill } from './when.js';
 export class Cine {
   constructor(S) { this.S = S; this.g = S.g; this.on = null; this.data = {}; }
   async load(id) { if (!this.data[id]) { const r = await fetch(new URL(`./${id}.json`, import.meta.url)); if (!r.ok) throw new Error('no ' + id); this.data[id] = await r.json(); } return this.data[id]; }
   shots(D) { const e = this.S.flags.ending; return D.shots.filter((s) => !s.when || (/^(come|stay|ask)$/.test(s.when) ? s.when === (e || 'come') : this.S.is(s.when))); }
   async play(id) {
     const g = this.g, S = this.S; if (g.query?.get('skip') && !g.query.get('story') && id === 'prologue') return; let D; try { D = await this.load(id); } catch (e) { console.warn('story: ' + e.message); return; }
-    const o = { ending: S.flags.ending || null, shots: this.shots(D) }; g.bus.emit('cine:start', { id }); let shown = false; try { const C = await this.stage(); if (C) { await C.play(id, D, o); shown = true; } } catch (e) { console.error('cine: ' + (e?.stack || e)); } if (!shown) { await this.plain(D, o.shots); if (o.shots.at(-1)?.title) await S.scenes.title(true); } S.flags['seen:' + id] = true; S.touch(); g.bus.emit('cine:end', { id });
+    const o = { ending: S.flags.ending || null, shots: this.shots(D).map((s) => ({ ...s, say: (s.say || []).map((l) => ({ ...l, text: fill(S, l.text) })) })), name: S.name }; g.bus.emit('cine:start', { id }); let shown = false; try { const C = await this.stage(); if (C) { await C.play(id, D, o); shown = true; } } catch (e) { console.error('cine: ' + (e?.stack || e)); } if (!shown) { await this.plain(D, o.shots); if (o.shots.at(-1)?.title) await S.scenes.title(true); } S.flags['seen:' + id] = true; S.touch(); g.bus.emit('cine:end', { id });
   }
   /** The stage that shows them with real pictures (cinema.js). ?plain=1 asks for the quiet drawing. */
   async stage() { const g = this.g; if (g.query?.get('plain')) return null; if (g.cinema?.play) return g.cinema; if (!g.renderer?.domElement) return null; const m = await import('./cinema.js'); return (g.cinema ||= new m.Cinema(g)); }
@@ -30,4 +31,4 @@ export class Cine {
   }
 }
 // gap = how far the big ring is open, far = how far the twelve have gone, dim = how bright they are, fall = sinking to the ground, ring = how bright the big one is
-const SIGN = { one: { gap: 0, far: 0, dim: 0, ring: 1 }, cut: { gap: 0.55, far: 0.3, dim: 1, ring: 0.9 }, apart: { gap: 0.55, far: 1.1, dim: 0.9, ring: 0.5 }, near: { gap: 0.55, far: 0.55, dim: 1, ring: 0.35 }, gold: { gap: 0.55, far: 0.75, dim: 1, ring: 0.7 }, names: { gap: 0.55, far: 0.42, dim: 0.55, ring: 0.25 }, war: { gap: 0.55, far: 0.16, dim: 1, ring: 0.12 }, fallen: { gap: 0.55, far: 1.7, dim: 0.35, fall: 2.4, ring: 0.08 }, knock: { gap: 0.55, far: 0.8, dim: 0.75, ring: 0.2 }, home: { gap: 0.3, far: 0.3, dim: 1, ring: 1 }, whole: { gap: 0, far: 0.36, dim: 1, ring: 1 } };
+const SIGN = { before: { gap: 0, far: 0.95, dim: 0.6, ring: 0 }, made: { gap: 0, far: 0.5, dim: 1, ring: 0.06 }, off: { gap: 0, far: 0.9, dim: 0.16, ring: 1 }, one: { gap: 0, far: 0, dim: 0, ring: 1 }, cut: { gap: 0, far: 0.3, dim: 1, ring: 0.9 }, apart: { gap: 0, far: 1.1, dim: 0.9, ring: 0.5 }, near: { gap: 0, far: 0.55, dim: 1, ring: 0.35 }, gold: { gap: 0, far: 0.75, dim: 1, ring: 0.7 }, names: { gap: 0, far: 0.42, dim: 0.55, ring: 0.25 }, war: { gap: 0, far: 0.16, dim: 1, ring: 0.12 }, fallen: { gap: 0, far: 1.7, dim: 0.35, fall: 2.4, ring: 0.08 }, knock: { gap: 0, far: 0.8, dim: 0.75, ring: 0.2 }, home: { gap: 0, far: 0.3, dim: 1, ring: 1 }, whole: { gap: 0, far: 0.36, dim: 1, ring: 1 } };

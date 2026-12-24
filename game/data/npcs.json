@@ -40,7 +40,7 @@
   {"about":"wick","say":["tamsin: My brothers are very well behaved. That is a lie. One of them has eaten a candle."]}
  ]},
 
-"emmet":{"name":"Emmet Loam","job":"the last Ringbearer","region":"goldgrass","at":"barleymow","spot":[-18,14],"age":45,"pronoun":"he","look":{"age":45,"height":1.82,"build":"slim","skin":"#e0b48f","hair":{"style":"long","color":"#6d5a45"},"top":{"type":"coat","color":"#5b6652","trim":"#a8926a","under":"#e9dcc0"},"legs":{"type":"trousers","color":"#5c503a"},"boots":{"color":"#242921"},"beard":"stubble","notes":"long coat; stubble, filled-circle badge, worn boots"},"voice":{"pitch":0.9,"speed":0.85,"sound":"soft"},"likes":["travel_bread","You need this more than I do. ...All right. Half."],"ties":["oda","bettany"],"day":[{"hour":6},{"hour":12,"doing":"sit"},{"hour":14},{"hour":20,"doing":"sitground"},{"hour":23,"place":"indoors"}],"after":[{"hour":7,"place":"barley_road","spot":[-4,2]},{"hour":12,"place":"hask_farm","spot":[-5,6],"doing":"sit"},{"hour":15,"place":"nell_gate","spot":[-4,5]},{"hour":19,"place":"mill_yard","spot":[2,3],"doing":"sit"},{"hour":23,"place":"indoors"}],
+"emmet":{"name":"Emmet Loam","job":"carried the bag before you","region":"goldgrass","at":"barleymow","spot":[-18,14],"age":45,"pronoun":"he","look":{"age":45,"height":1.82,"build":"slim","skin":"#e0b48f","hair":{"style":"long","color":"#6d5a45"},"top":{"type":"coat","color":"#5b6652","trim":"#a8926a","under":"#e9dcc0"},"legs":{"type":"trousers","color":"#5c503a"},"boots":{"color":"#242921"},"beard":"stubble","notes":"long coat; stubble, filled-circle badge, worn boots"},"voice":{"pitch":0.9,"speed":0.85,"sound":"soft"},"likes":["travel_bread","You need this more than I do. ...All right. Half."],"ties":["oda","bettany"],"day":[{"hour":6},{"hour":12,"doing":"sit"},{"hour":14},{"hour":20,"doing":"sitground"},{"hour":23,"place":"indoors"}],"after":[{"hour":7,"place":"barley_road","spot":[-4,2]},{"hour":12,"place":"hask_farm","spot":[-5,6],"doing":"sit"},{"hour":15,"place":"nell_gate","spot":[-4,5]},{"hour":19,"place":"mill_yard","spot":[2,3],"doing":"sit"},{"hour":23,"place":"indoors"}],
  "moves":[{"when":"act:4","at":"barleymow"},{"when":"done:m22","at":"ringfoot"},{"when":"done:m20","at":"lastlight"},{"when":"done:m06","at":"soup_kitchen"}],
  "lines":[
   {"when":"act:4","say":["emmet: Two hundred and six so far. I still cannot get used to it when they open the door and they are laughing.","emmet: You have to knock. Even with good news. Especially with good news. They will want a minute.","emmet: I washed up. You looked busy."]},
@@ -117,6 +117,8 @@
  ],
  "extra":[
   {"when":"!done:f_first done:f_cold !piece:r_dentelion.0","say":["corwin: By the long stone there is a yellow flower that will not close at night. My cattle go and look at it. They have never been interested in anything before."]},
+  {"when":"gates>=4","say":["corwin: Every spring I pick up things that shape, in the top wood. A bit smaller.","- He goes on whittling. He does not seem to think that he has said anything."]},
+  {"when":"done:m18 gates>=8","say":["corwin: Something slept in our top field. There is a big round place, and the clover is up to my knees. We had put that field down as finished. If it wants a pillow next time, it only has to say.","> hear feather"]},
   {"when":"done:m06 !act:4","say":["corwin: They want the good grass, by the river. I would. We only put a fence there because we could."]},
   {"when":"act:4","say":["corwin: I counted four hundred last night. Then I counted again and there were five hundred. The new ones had just come to sit down."]},
   {"when":"weather:rain","say":["corwin: Listen to that. Four hundred of them, all breathing out."]},
@@ -133,6 +135,8 @@
   {"say":["hettie: A bed is six washers. An opinion is free, and you get one with the bed.","hettie: Every ring that came back mended used to get a drink on the house. I have not poured one in a month."]}
  ],
  "extra":[
+  {"when":"done:m04","say":["hettie: Rings on the windowsill, and then you pick up the baby. I asked my mother why, and she said, \"Because.\" It is the oldest thing that I know."]},
+  {"when":"done:m18 gates>=8","say":["hettie: My gran said that there was once a day so good that somebody asked it to stay. And it did. It is still out there, somewhere in the west. She said that you must not shout at it.","> hear hour"]},
   {"when":"!act:4","say":["hettie: My mother had this inn in the war. Both sides ate here, on the last evening. They sat at separate tables, and they passed each other the salt."]},
   {"when":"act:4","say":["hettie: I have put a bowl out at the back. And a second one. And a trough. I am going to need a bigger back."]},
   {"when":"weather:rain","say":["hettie: Boots! BOOTS! I have only just... oh, never mind. Come in and be wet by the fire."]},
@@ -149,6 +153,7 @@
   {"say":["gil: You paid me in half a sandwich. Best fare of the week.","gil: I would drive you further, but the horse has a rule about hills."]}
  ],
  "extra":[
+  {"when":"act:4","say":["gil: I had an old fellow on the night cart last week. He got down at the end of your lane. He asked me if the step was still there. I said, which step? \"Good,\" he said. He paid me with a biscuit. He asked first if I liked biscuits."]},
   {"when":"!act:4","say":["gil: I was twenty when it ended. I drove the cart along the Halo road, and for a whole mile the wheels were going \"ting, ting, ting\". It was rings. I got down and I moved them. It took all day."]},
   {"when":"weather:rain","say":["gil: The cart has got a roof. It is only that the roof has not got a middle."]},
   {"when":"time:night","say":["gil: My favourite time. Everybody you meet at night has a story, or they would be in bed."]},
@@ -163,6 +168,7 @@
   {"say":["ismene: If I do not have it, you do not need it. If you do need it, it is in the bottom drawer and that will take an hour."]}
  ],
  "extra":[
+  {"when":"done:m20","say":["ismene: He sold it, of course. Everybody sells, dear. It only depends on who comes past, and on what sort of day."]},
   {"when":"done:m06 !act:4","say":["ismene: What do they want? A bargain. Everybody wants a bargain."]},
   {"when":"act:4","say":["ismene: I have got nineteen bells left that keep wild rings away. I am selling them as door bells. Same bell. Better sign."]},
   {"when":"weather:rain","say":["ismene: Umbrellas are nine washers. When it is raining they are eleven. I am sorry, I do not make the weather. Talk to Dot."]},
@@ -178,6 +184,7 @@
   {"say":["wick: My sister is going to be the Ringbearer. ...Oh. It is you. Do you want to see my scab?"]}
  ],
  "extra":[
+  {"when":"done:m06 !act:4","say":["wick: Dob puts eyes on EVERYTHING. He has drawn the First Ring, and he put eyes on it. I told him that rings have not got eyes. He said, \"Then who is looking?\""]},
   {"when":"done:m06 !act:4","say":["wick: I think that they are bored. I break things when I am bored."]},
   {"when":"act:4","say":["wick: There is a big one that lets us slide down it! It goes round and it gets back in the QUEUE!"]},
   {"when":"weather:rain","say":["wick: I have got a ship! It is a shoe. It was Dob's shoe."]},
@@ -193,6 +200,8 @@
   {"say":["dob: Perish died in our kitchen. He does it when there is washing-up."]}
  ],
  "extra":[
+  {"when":"done:m06 !act:4","say":["dob: This is the First Ring. These are the eyes.","dob: Dot said that it is a very good circle, and what are the dots."]},
+  {"when":"done:m18 gates>=8","say":["dob: There was a hole in the pond. There was a kitchen in it.","dob: I waved.","> hear far"]},
   {"when":"done:m06 !act:4","say":["dob: It said hello."]},
   {"when":"act:4","say":["dob: It has stopped saying it. We say other things now."]},
   {"when":"weather:rain","say":["dob: I am a frog."]},
@@ -208,6 +217,8 @@
   {"say":["clementine: Welcome to Sweetwick! Please do not walk on the grass, the borders, the edging or the path.","clementine: We used to have fights here, you know. Dreadful. So much more civilised now. Is it not? It is. Is it not?"]}
  ],
  "extra":[
+  {"when":"gates>=1","say":["clementine: The Halo? It is a monument, my dear. My great-great-grandmother ordered it. She forgot to write down what for."]},
+  {"when":"done:m18 gates>=8","say":["clementine: I have saved four whole years in meetings, and I never saw one minute of them again. They say that there is something in the west that lives on them. I should like to see its waistline.","> hear hour"]},
   {"when":"gate:fairy !act:4","say":["clementine: The guardian came to tea. It was very gentle with the cups. I had always been told that it was FURIOUS. Nobody had ever asked it to sit down."]},
   {"when":"!act:4","say":["clementine: We had a hedge maze. The masters used to come and lose each other in it for fun. It was a very good year for marrows. Then they fell out about who had won."]},
   {"when":"act:4","say":["clementine: They have come in on the lawn. All over the lawn. In no ORDER. And I find that I have not blown my whistle since Tuesday."]},
@@ -239,6 +250,7 @@
  ],
  "extra":[
   {"when":"done:f_first !piece:r_rhodoceros.1","say":["marguerite: My girls have found something up on the bee hill. They have done the dance for it four times today. If you are not in a hurry, they will show you. If you are in a hurry, they will also show you something."]},
+  {"when":"done:m18 gates>=8","say":["marguerite: My girls came home with honey that tastes of all twelve months. They will not tell me where they were. They only dance it, and the dance is a circle.","> hear feather"]},
   {"when":"!act:4","say":["marguerite: My husband was called up by the House of Flowers. Flowers! You would think that they at least would have stayed at home."]},
   {"when":"done:m06 !act:4","say":["marguerite: My bees get cross when they have lost the queen. They do not know that they have lost her. They only know that something is not there."]},
   {"when":"act:4","say":["marguerite: The bees have stopped posting guards at the door. I did not know that they could do that."]},
@@ -314,6 +326,7 @@
  ],
  "extra":[
   {"when":"done:f_first !piece:r_cervonde.0","say":["sorrel: There is a puddle near the gate of roots that has never dried up. The deer drink from it one at a time. As if they were taking turns with somebody."]},
+  {"when":"gates>=1","say":["sorrel: The rings are a present. From the forest, to people with cold hands. That is what we say here. Ask in the desert, and they will tell you that it was the desert."]},
   {"when":"done:m06 !act:4","say":["sorrel: A tree that has lost its neighbour leans into the gap. I do not think that they are attacking. I think that they are leaning."]},
   {"when":"act:4","say":["sorrel: I have not written a fine for eleven days. I do not know what to do with my face."]},
   {"when":"weather:rain","say":["sorrel: The paths go to look at the stream when it is wet. Follow the snails. Snails are never late."]},
@@ -329,6 +342,8 @@
   {"say":["aldith: That oak and I are the same age. It has done more with it.","aldith: I buried a husband, two dogs and a very good biscuit tin. I miss them in that order. Mostly."]}
  ],
  "extra":[
+  {"when":"gates>=2","say":["aldith: There was a man who mended our ladders. We called him Stay-for-Supper, because he never did. I was four. He stood in the door with his hat in his hand, and he looked at all of us round the table, for such a long time that my soup went cold."]},
+  {"when":"gates>=5","say":["aldith: My gran used to look up at the Halo and say, \"That is the one, dear. I wonder where the other one is.\" I thought that she meant gloves."]},
   {"when":"!act:4","say":["aldith: I was old already when the war came. They rode right through here, so many of them, and not one of them wiped his feet."]},
   {"when":"act:4","say":["aldith: My grandmother told me that they used to come in and lie down by the stove. I thought that she was making it up. Lift your feet, dear, you are standing on one."]},
   {"when":"weather:rain","say":["aldith: My knee said so on Monday. It is a better forecast than that child on the plains, but it does not do requests."]},
@@ -357,6 +372,7 @@
   {"say":["wilf: I shall see that beaver in COURT!","wilf: Exhibit A: my planks. Exhibit B: my planks, in a dam. A better dam than I have ever built. Strike that from the record."]}
  ],
  "extra":[
+  {"when":"gates>=2","say":["wilf: Some man made those rings. One man, one after the other. You can tell, if you work with your hands. They are all in the same good mood."]},
   {"when":"act:4","say":["wilf: HE has got two apprentices now. Wild ones. They are building a dam. I am allowed to hold the string."]},
   {"when":"weather:rain","say":["wilf: Wet wood. Nobody can work with... HE can. Of course HE can. Look at him."]},
   {"when":"with:leaf_11","say":["wilf: Good morning, colleague."]},
@@ -432,6 +448,8 @@
   {"say":["philippa: Four hundred thousand lamps. Every one of them on time. Do not touch that.","philippa: What is behind the red door? Maintenance. What kind? The kind that breathes."]}
  ],
  "extra":[
+  {"when":"gates>=3","say":["philippa: The position of this city is that the Halo is a cog. We are still looking for the rest of the machine."]},
+  {"when":"done:m20","say":["philippa: He took it off because he had retired. It happens. Somebody should have filled in the form."]},
   {"when":"gate:electric !act:4","say":["philippa: Incidents are down by half since the lamp. We did not change the fence. We did not change the guards. The only thing that changed is that somebody turned up. I have not got a column for that."]},
   {"when":"!act:4","say":["philippa: My father signed the order for the lamps on the Halo road. So that the Houses could march at night. I have got the form. I look at it when I am about to sign something quickly."]},
   {"when":"act:4","say":["philippa: Incidents this week: nought. I have had to design a new chart. The old one just said \"nought\", over and over, and people were getting emotional."]},
@@ -506,6 +524,7 @@
   {"say":["perpetua: Tell my sister that I am not speaking to her.","perpetua: She keeps her half of the gate filthy. I can see it from my half. I look every day."]}
  ],
  "extra":[
+  {"when":"gate:earth","say":["perpetua: We have agreed about everything for eight weeks now. Before that we agreed about one thing in eight years. Rings off, before you pick up a baby."]},
   {"when":"gate:earth !act:4","say":["perpetua: The big one used to throw rocks. Now it moves its foot if you ask. Tell my sister that I asked FIRST."]},
   {"when":"!act:4","say":["perpetua: We had a cousin on each side. That is how it started, with us and the line. Tell my sister that I do not remember which of them was hers."]},
   {"when":"act:4","say":["perpetua: They drink from the well in the evening. We each take a side and we work the pump. She is still too slow. I have told her so. To her FACE."]},
@@ -523,6 +542,7 @@
   {"say":["prudence: Tell my sister that I heard that.","prudence: She started it. I remember it clearly. I remember it every night."]}
  ],
  "extra":[
+  {"when":"gate:earth","say":["prudence: She will have told you about the one thing that we always agreed about. The rings, and the baby. No, I do not know why either. That is the other thing that we agree about."]},
   {"when":"!act:4","say":["prudence: Two cousins. One went east and one went west. They had the same ears. Tell my sister that hers was the good-looking one."]},
   {"when":"act:4","say":["prudence: A camel came and sat on the line. Right in the middle. We looked at it, and we looked at each other, and we moved the LINE."]},
   {"when":"weather:rain","say":["prudence: Tell my sister that I SAW it. I saw it FIRST."]},
@@ -539,6 +559,7 @@
  ],
  "extra":[
   {"when":"done:f_first !piece:r_gravelucan.2","say":["yusuf: A caravan stopped out there once, and never went on. I water the thorn bush for them. Something fell off the last cart, and even the sand will not cover it."]},
+  {"when":"gates>=2","say":["yusuf: Mister Thursday mended that bucket. It was before my time. It was before my father's time. He asked the well first. That is all that anybody remembers about him."]},
   {"when":"act:4","say":["yusuf: I put out the buckets. And they come, and they drink, and they do not hit the bucket. One of them looked at me over the edge, like an old friend in a café."]},
   {"when":"weather:rain","say":["yusuf: Look at them all. Standing there with their mouths open, like little birds. I will not sell a drop today. It is wonderful."]},
   {"when":"withcls:fire","say":["yusuf: That one makes people thirsty. You and I, my friend, could go into business."]},
@@ -554,6 +575,8 @@
  ],
  "extra":[
   {"when":"done:f_first !piece:r_gravelucan.1","say":["kit: And THERE, under the red arch, lies the lost ring of the Mole King! ...All right. There is something there. At noon, when the shadow is this big. I am honest about that one."]},
+  {"when":"gates>=2","say":["kit: Somebody very big got engaged up there! And she said NO! And she THREW it! ...That one is not true. Everybody likes it best."]},
+  {"when":"done:m18 gates>=8","say":["kit: It has wings as long as the harbour! And it eats lightning, and it can sing in twelve voices, and the day after the war it walked across that field on foot. ...The last bit is true. It is funny. Everybody tells the last bit in the same way.","> hear feather"]},
   {"when":"done:m06 !act:4","say":["kit: It is a CURSE! ...It is not. I do not know what it is. I hate it when I do not know what it is."]},
   {"when":"act:4","say":["kit: I tell them now that it used to be dangerous here! Nobody believes me! It is the only TRUE one, and nobody BELIEVES me!"]},
   {"when":"weather:rain","say":["kit: And here you see RAIN, a thing that happens in SALTWELL, which is TRUE, look, it is HAPPENING."]},
@@ -569,6 +592,7 @@
  ],
  "extra":[
   {"when":"done:f_first !piece:r_rhodoceros.0","say":["rosalind: There is one flower on the whole salt flat. I jump over it, every lap. It is standing on something, you know. It is on tiptoe."]},
+  {"when":"done:m18 gates>=8","say":["rosalind: There is a GARDEN on my salt flat! Since yesterday! It is right on the racing line! I run round it. Everybody runs round it. You would, if you saw it.","> hear feather"]},
   {"when":"done:m06 !act:4","say":["rosalind: We walked past a very cross one last year. It charged. By the time that it got to us, he had put his head in and gone to sleep. It stood there. And then it sat down. I have often thought about that."]},
   {"when":"act:4","say":["rosalind: They walk with us for a while. All of them slow down for him. It is good manners. I did not teach them that."]},
   {"when":"weather:rain","say":["rosalind: He has put his head in. So we wait. It has been twenty minutes. I have looked at a puddle. It was very interesting, about two-thirds of the way down."]},
@@ -586,6 +610,7 @@
   {"say":["bettany: Sit. Eat. Nobody here is going to ask what happened. You can tell us or you can have seconds. You can have both."]}
  ],
  "extra":[
+  {"when":"done:m20","say":["bettany: I know why he took it off. Washing-up. You take your rings off for the washing-up. People do not start a war about it, as a rule."]},
   {"when":"!act:4","say":["bettany: I cooked for both sides, that week. I have thought about it ever since. If I had only made it take longer. If I had done a pudding."]},
   {"when":"act:4","say":["bettany: They come to the back door when it gets dark. I have got a very big pot. I put out one more bowl. That was always the idea, was it not?"]},
   {"when":"weather:rain","say":["bettany: Rain means forty more for supper. Hold this. And this. You have got two hands, have you not?"]},
@@ -597,7 +622,7 @@
 
 "ned":{"name":"Ned Fallow","job":"Wholehearted","region":"lanternport","at":"soup_kitchen","spot":[-5,6],"age":17,"pronoun":"he","look":{"age":17,"height":1.75,"build":"slim","skin":"#f1cdb0","hair":{"style":"long","color":"#c9a25c"},"top":{"type":"tunic","color":"#7c8b8f","trim":"#4f5d61","under":"#e6dcc6"},"legs":{"type":"trousers","color":"#2b3335"},"boots":{"color":"#323839"},"notes":"jumper; sleeves over his hands, badge"},"voice":{"pitch":1,"speed":0.85,"sound":"soft"},"likes":["silver_sprats","She used to... they were her favourite. No. No, it is all right. Thank you. I will have one."],"ties":["bettany","perrin"],"day":[{"hour":7},{"hour":12,"place":"harbour_end","spot":[4,4],"doing":"sit"},{"hour":17},{"hour":22,"place":"indoors"}],
  "lines":[
-  {"when":"act:4","say":["ned: She came back fat. FAT! She has been asleep inside a god for a year and she put on weight."]},
+  {"when":"act:4","say":["ned: She came back fat. FAT! She has been hanging in the middle of a god for a year, and she put on weight."]},
   {"say":["ned: I had a seal. She used to push the door open with her nose. I still leave it open a bit.","ned: Emmet sat with me for three days. He did not say anything clever. That is how I knew."]}
  ],
  "extra":[
@@ -616,6 +641,7 @@
  ],
  "extra":[
   {"when":"done:f_first !piece:r_aconitrax.2","say":["lucia: In the garden on the hill there is a flower bed with a sign that says NO. No what? No WHOM? I have been trying to get it into a play for years. There is something in there, darling, and it glitters."]},
+  {"when":"done:m18","say":["lucia: We have a painting of the opening night, darling. It is three hundred years old. There is a man in the corner, with a bucket. He is the only one who is not looking at the painter. He is looking at the monster, to see if it is comfortable."]},
   {"when":"act:4","say":["lucia: We had a WOLF in the second row, darling. It cried at the end. I have told the whole city. Nobody from the whole city has ever cried at the end."]},
   {"when":"weather:rain","say":["lucia: Listen to that! They are CLAPPING!"]},
   {"when":"withcls:water","say":["lucia: Can it cry on command? Can it cry in PROFILE?"]},
@@ -646,6 +672,7 @@
  ],
  "extra":[
   {"when":"done:f_first !piece:r_urelios.2","say":["mei: There is a coal behind the old kiln that never goes out and never burns anything. I tried to cook on it. The noodles came out TRUE. I do not know how else to put it."]},
+  {"when":"gates>=2","say":["mei: It is the edge of a very big pot. Look at it. What else is that shape?"]},
   {"when":"!act:4","say":["mei: My teacher made his great soup for the peace. They had the bowls out. It was the last time that anybody made it. He did not write it down. He just stopped cooking."]},
   {"when":"act:4","say":["mei: One of them came to the counter, and put a turnip on it, and sat down. It wanted SOUP. It had brought its own TURNIP."]},
   {"when":"weather:rain","say":["mei: Soup weather. Somebody up there is on my side."]},
@@ -662,6 +689,7 @@
   {"say":["amara: I look after the gate. From over here. With this.","amara: If you see a long green shape out there, it is not a wave. Spit."]}
  ],
  "extra":[
+  {"when":"done:m18 gates>=8","say":["amara: My mum sang us one about it. \"Near is far, and far is near. Shut your eyes, and you are here.\" We always fell asleep before we could ask who.","> hear far"]},
   {"when":"gate:water !act:4","say":["amara: No boat has been bumped since you lit it. I do not say thank you to the sea. But I have been nodding at it."]},
   {"when":"!act:4","say":["amara: We lost eleven boats, the last night. Not fighting. They had only borrowed the boats. Nobody ever brought them back."]},
   {"when":"done:m02 !gates>=4","say":["amara: You are one of those. The ones with the rings. The last time that one of your lot said \"good morning\" to me, I lost a harbour."]},
@@ -680,6 +708,7 @@
  ],
  "extra":[
   {"when":"done:f_first !piece:r_orcanum.1","say":["nerys: At low tide the big wreck hums. It is not the wind. I have catalogued the wind."]},
+  {"when":"done:m18 gates>=8","say":["nerys: Seven ships went down here. But I have got eight cards. The eighth captain saw the wave come, and he said, \"Not now.\" It is still not now. She is out there somewhere under it, with her kettle on. I have put DUE on the card.","> hear hour"]},
   {"when":"act:4","say":["nerys: I have had a wild octopus in every afternoon this week. Eight books at a time. All of them back on Friday. DRY. I could weep."]},
   {"when":"weather:rain","say":["nerys: Everything BELOW! Books below! Not you, you can hold this. It is a sail. It is the only cover that I have."]},
   {"when":"with:magic_05","say":["nerys: Do you know that they write it all down? On the inside. One room for each year. I am so jealous."]},
@@ -694,6 +723,7 @@
  ],
  "extra":[
   {"when":"done:f_first !piece:r_cervonde.2","say":["coco: You know the turtle beach? They come up at night, a hundred of them, and they all walk round the same bit of sand. Round it! I have not got one guest with manners like that."]},
+  {"when":"gates>=2","say":["coco: I have seen old Fitch put nine rings in a bucket, one after the other, because somebody wanted him to hold a baby. Even pirates do it, darling."]},
   {"when":"act:4","say":["coco: There is a queue! For houses! They are LINING UP, and they brought their own SHELLS!"]},
   {"when":"weather:rain","say":["coco: I have got forty tenants and forty roofs. Not one single leak. You will not find THAT in Lanternport."]},
   {"when":"with:water_04","say":["coco: Is he looking for something? I have got a nice one. One bedroom. Whelk."]},
@@ -708,6 +738,8 @@
   {"say":["fitch: I was a terrible pirate. I always kept the receipt."]}
  ],
  "extra":[
+  {"when":"gates>=2","say":["fitch: Porthole. Off a very, very big ship. I would not like to meet the captain."]},
+  {"when":"done:m18 gates>=8","say":["fitch: They say it stole them. Twelve feathers, off twelve big ones, in one night. I say, that is no thief. A thief would have used one of them by now.","> hear feather"]},
   {"when":"!act:4","say":["fitch: I was at sea when it happened. The whole sky went white, and then it rained rings. One of them went straight through my sail. I left a receipt on it. I did not know who to make it out to."]},
   {"when":"act:4","say":["fitch: Forty years I was afraid of what was under the boat. It turns out that it only wanted to look at the bottom. It says that I need paint."]},
   {"when":"weather:rain","say":["fitch: Forty years at sea, and I never once liked getting wet. You see why I was no good at it."]},
@@ -736,6 +768,7 @@
   {"say":["greta: One long, two short. That means \"all well\". I send it every night. You have to tell somebody."]}
  ],
  "extra":[
+  {"when":"done:t_hour","say":["greta: Thursday. Wave to the west, off Duskmoor. \"About to break.\" I have put a question mark."]},
   {"when":"!act:4","say":["greta: We saw it from here. One white light, and then nothing. And then a sound like somebody dropping a tray of glasses, that went on for an hour."]},
   {"when":"act:4","say":["greta: All well. I have been saying it for forty years to cheer people up. It is very odd to say it because it is."]},
   {"when":"weather:rain","say":["greta: All hands. That is me. Aye aye."]},
@@ -751,6 +784,7 @@
   {"say":["quentin: It is nearly finished. It has been nearly finished for nine years."]}
  ],
  "extra":[
+  {"when":"gates>=4","say":["quentin: I believe that the Halo is the rim of a glass. The sea used to be in it. I have not told the sea."]},
   {"when":"done:m06 !act:4","say":["quentin: My theory is currents. My theory about everything is currents."]},
   {"when":"act:4","say":["quentin: They are holding the other end of my measuring line. I did not ask. It has gone tight, and it stays tight, and it is exactly where I wanted it."]},
   {"when":"weather:rain","say":["quentin: More of it! They keep on ADDING to it! How am I ever to finish?"]},
@@ -766,6 +800,7 @@
   {"say":["beck: I live in the cellar. For the wine. There is no wine.","beck: Nineteen years on the ground. I recommend it. It hardly ever drops you."]}
  ],
  "extra":[
+  {"when":"gates>=3","say":["beck: The Halo is where the sky is fastened on. I tested it, once. I pulled. Then I did not feel very well."]},
   {"when":"gate:sky !act:4","say":["beck: They do not dive at the nets any more. Ollo says that they were never attacking. He says that they were trying to get somebody to come OUT."]},
   {"when":"act:4","say":["beck: I was on the ledge, and I sneezed. Nine of them were under me before I had finished sneezing. NINE. I did not even fall. They just like to be sure."]},
   {"when":"weather:rain","say":["beck: I am not looking down. I am looking at my boots. My boots just happen to be on the edge."]},
@@ -797,6 +832,8 @@
  ],
  "extra":[
   {"when":"done:f_first !piece:r_cirrupard.1","say":["ollo: Everybody at the lookout looks OUT. Forty-one birds, today. But behind you, there is something that all forty-one of them were looking at."]},
+  {"when":"done:m18 gates>=8","say":["ollo: There are nineteen gulls off the west coast of Duskmoor. My father counted nineteen. My grandfather counted nineteen. One of them has a bent feather. It had a bent feather in my grandfather's book. They do not land, you see. They are in the middle of it.","> hear hour"]},
+  {"when":"done:t_hour","say":["ollo: Twenty. I counted TWENTY. There is a new one, out there with the others. I had to sit down."]},
   {"when":"!act:4","say":["ollo: I counted that night as well. I thought that they were birds, coming down. Four thousand and eleven. I wrote \"birds\". I have never crossed it out."]},
   {"when":"act:4","say":["ollo: They come and stand in a row, on the ledge, so that I can count them. One of them pushes in twice. I put down both."]},
   {"when":"weather:rain","say":["ollo: They all sit down when it is wet. It is much easier. It feels like cheating."]},
@@ -828,6 +865,8 @@
   {"say":["gusto: Best bread on the mountain! Secret oven! Do not ask about the oven!","gusto: You smell that? That is six hundred years of... yeast. I was going to say yeast."]}
  ],
  "extra":[
+  {"when":"gates>=2","say":["gusto: Old Handy built this oven! My grandfather's grandfather paid him in BUNS! He asked the fire if it had any wishes! WHO ASKS A FIRE?","- He looks into the oven for a moment.","gusto: It likes the door on the left."]},
+  {"when":"done:m20","say":["gusto: DOUGH! That is why he took it off! You cannot knead with a ring on! He was making BREAD!"]},
   {"when":"gate:fire !act:4","say":["gusto: Not one dent in the door since Thursday! I do not understand it! All I did was light the oven, and give the big bird a bun, and ask it how it WAS!"]},
   {"when":"act:4","say":["gusto: I put out the tray, and they do not headbutt the door any more. They KNOCK. With one horn. Very politely. I have cried into the sourdough."]},
   {"when":"weather:rain","say":["gusto: Rain is only flour that has not met its flour yet! ...That is not right. That is dough. Rain is... have a roll."]},
@@ -843,6 +882,7 @@
   {"say":["petra: Glass is only sand that somebody was patient with."]}
  ],
  "extra":[
+  {"when":"done:m07","say":["petra: I made the round window for the Hall of the Houses. The great circle, with all the twelve signs. It was after a very old pattern. And at the top the pattern had two small round holes, side by side. Nobody could tell me what they were for. So I left them out. I expect that they were for hanging it up."]},
   {"when":"!act:4","say":["petra: My first big job was windows for the Hall of the Houses. Twelve colours. They were broken in one night. I have still got the pieces. I put a bit of them into everything."]},
   {"when":"act:4","say":["petra: One of them came in and looked at itself in a vase. For an hour. I have given it the vase."]},
   {"when":"weather:rain","say":["petra: Shut the door, quick! One drop on hot glass, and we have both got new eyebrows."]},
@@ -874,6 +914,7 @@
  ],
  "extra":[
   {"when":"done:f_first !piece:r_lapyrelle.2","say":["cole: We empty the stoves behind the ash camp. Something in that heap has been shining for years. I wrote it down as \"not a fire\", and closed the book."]},
+  {"when":"done:m20","say":["cole: It will have been too heavy. I have carried people out of houses. You do not put somebody down because you do not like them. Your arms just stop."]},
   {"when":"act:4","say":["cole: Nothing has been on fire for two weeks, except on PURPOSE. I have been helping with the drying up."]},
   {"when":"weather:rain","say":["cole: It is doing my JOB!"]},
   {"when":"withcls:fire","say":["cole: Is that on purpose? Is ALL of that on purpose?"]},
@@ -889,6 +930,8 @@
   {"say":["inge: Are you allowed to be here? I have to look it up.","inge: I have been the Keeper for a hundred and ninety days. I have not done anything wrong yet. I think."]}
  ],
  "extra":[
+  {"when":"done:m07","say":["inge: Rule fourteen. Rings off before you pick up a baby. I did not write that one. It was on the post when I got here."]},
+  {"when":"gates>=2","say":["inge: The Halo? It is a hoop. For whales. From the time before somebody told them to stay in the water."]},
   {"when":"gate:ice !act:4","say":["inge: They used to howl outside the gate. Now they only sit there. I looked for the rule for that, and there is not one. So I sat down as well."]},
   {"when":"act:4","say":["inge: I took down rule nine. It was \"Run\". I have put up a new rule nine. It is \"Say good morning\"."]},
   {"when":"weather:rain","say":["inge: It is not supposed to rain here. It is supposed to SNOW. I am going to have to write to somebody."]},
@@ -921,6 +964,8 @@
  ],
  "extra":[
   {"when":"done:f_first !piece:r_borealoup.2","say":["signe: I had a letter once, addressed to \"The North Cape, on the ground, on the left\". I went. I put it down on the left. There was something there already, and it was humming."]},
+  {"when":"gates>=2","say":["signe: I have a letter here for \"The One Who Asks, Warmwater\". It was in the bag when my grandmother had the bag. I knock on a different door with it every year. Everybody says that they wish it was them."]},
+  {"when":"done:m18 gates>=8","say":["signe: There are poppies on the high pass. In the snow. In a ring. I bring everything that comes to Frostmantle, and I did NOT bring those.","> hear feather"]},
   {"when":"!act:4","say":["signe: I had post for both sides, that last night. I got there in the morning. I have still got the bag. I do not open it. I just make sure that it stays dry."]},
   {"when":"act:4","say":["signe: The wolves run with the sled now. On the outside, where the wind is. I did not ask. You do not ask. You just say thank you when you get in."]},
   {"when":"weather:rain","say":["signe: Snow, I can walk on. Ice, I can slide on. This is just WET."]},
@@ -952,6 +997,7 @@
   {"say":["leopold: The First Master! Taker of the Twelve! He held the chisel, so the rings were his! It is carved on every wall, so it must be... well. It is on every wall."]}
  ],
  "extra":[
+  {"when":"done:m20","say":["leopold: There is one custom that is in all twelve histories, in the same words. Rings off, before you pick up a baby. No law. No date. No reason. It is just as if everybody had once seen somebody do it."]},
   {"when":"!act:4","say":["leopold: I was a student, here, when it all came down. I went back in for one book. It was the wrong book. I have been apologising to the library ever since."]},
   {"when":"!done:m18","say":["leopold: They need a firm hand, the wild ones! It says so here! It says so on every wall!"]},
   {"when":"act:4","say":["leopold: I have written a new chapter, \"On the Firm Hand\". It is very short. It says, \"No.\""]},
@@ -968,6 +1014,8 @@
  ],
  "extra":[
   {"when":"done:f_first !piece:r_urelios.1","say":["dorothea: One of Us wore a ring on Our smallest finger, and it cracked. It is somewhere on the king's road. Everybody has walked over it. That is more than you can say for most of Us."]},
+  {"when":"done:m18","say":["dorothea: There is a man at the back of all Our portraits. He is holding the coats. Five Dorotheas, four hundred years, and always the same man. We suppose that it runs in his family."]},
+  {"when":"gates>=4","say":["dorothea: That is Our crown, up there. We took it off because it was heavy. We always meant to go back for it."]},
   {"when":"!act:4","say":["dorothea: My great-aunt was a master, or so We were told. Or she did their laundry. Both would explain the crown."]},
   {"when":"act:4","say":["dorothea: One has guests! They walk straight in! One of the good things about having no walls!"]},
   {"when":"weather:rain","say":["dorothea: The throne room is flooded. One must simply receive in boots."]},
@@ -984,6 +1032,8 @@
  ],
  "extra":[
   {"when":"done:f_first !piece:r_orcanum.0","say":["rumi: Something fell down behind the shelves in the old library, a very long time ago. I can hear it when I read aloud. It likes the sad ones."]},
+  {"when":"done:m18","say":["rumi: I have found him nine times now. The man with the ladder. The books are six hundred years apart. He must have been a very good model."]},
+  {"when":"done:m18 gates>=8","say":["rumi: I have got eleven chronicles of the war, from eleven towns. They all write down the battle. Then they write down breakfast. And there is a whole night missing in between. It is the same night in all of them. It is not torn out. Nobody seems to have noticed."]},
   {"when":"done:m06 !act:4","say":["rumi: I have looked it up. Before the war there is not one report of a wild one attacking a village. Not one. Not in six hundred years. There is a report of one attending a wedding."]},
   {"when":"act:4","say":["rumi: They come in the evenings, when I read aloud. They like the ones with ships. I tried them on the tax records, and they left."]},
   {"when":"weather:rain","say":["rumi: EVERYBODY GRAB A SHELF!"]},
@@ -1000,6 +1050,7 @@
  ],
  "extra":[
   {"when":"done:f_first !piece:r_cirrupard.2","say":["shen: I walk under the broken aqueduct when the koi are asleep. Something fell down there once from very high up. It still looks surprised."]},
+  {"when":"done:m18 gates>=8","say":["shen: There is a bell on the king's road, and it has not got a clapper. It has rung twice since I came here. Both times somebody had said a name near it. No, I am not going to tell you which name. The koi are asleep."]},
   {"when":"act:4","say":["shen: The big heron comes and stands next to the pond. He does not take the fish. He only looks at them. And they look at him. It is very tense, and nothing happens. I could watch it all day."]},
   {"when":"weather:rain","say":["shen: They like it. They all come up. They think that somebody is knocking."]},
   {"when":"with:magic_09","say":["shen: Ah. Look at him, how he does not want to be anything else."]},
@@ -1015,6 +1066,7 @@
   {"say":["zuleika: Not now. Not now. Nearly now. No. We have missed it. Next one is in nine years."]}
  ],
  "extra":[
+  {"when":"done:m18 gates>=8","say":["zuleika: I will tell you a secret about the sky. There is no such thing as far. Somebody is only being polite, and pretending. I have seen it stop pretending, once, for about a second. I was in my own garden. I was four hundred miles away at the time.","> hear far"]},
   {"when":"gate:magic !act:4","say":["zuleika: They gather under the gate in the evening, and they hum. I have worked out the note. It is the one you make when somebody has finally opened the door."]},
   {"when":"done:m06 !act:4","say":["zuleika: It is not the stars. I checked the stars first. The stars are perfectly polite."]},
   {"when":"act:4","say":["zuleika: It happened on a Tuesday, at ten to four in the afternoon! Nothing was right! Nothing was in line with ANYTHING! It was PERFECT!"]},
@@ -1031,6 +1083,7 @@
   {"say":["mabel: I tie the islands together. If I stop they drift off. I have not had a day off since I was twelve."]}
  ],
  "extra":[
+  {"when":"done:m18 gates>=8","say":["mabel: I know every island that is tied on here. Forty-three. Last week I counted them again, and I was standing on the forty-fourth. I said excuse me, and I got off.","> hear far"]},
   {"when":"act:4","say":["mabel: They land on my ropes and they do not even bend them. I have put up a few extra. With nothing on them. Just to sit on."]},
   {"when":"weather:rain","say":["mabel: Wet rope shrinks. If you feel that we are all getting closer, then we are."]},
   {"when":"with:leaf_08","say":["mabel: How much does it WEIGH? And you are standing HERE?"]},
@@ -1045,6 +1098,7 @@
   {"say":["pascal: I have fourteen parcels for an address that is underneath us. Underneath! Who lives underneath?"]}
  ],
  "extra":[
+  {"when":"done:t_far","say":["pascal: It is gone! The letter for the house at the end of the road! I did not deliver it. There was a draught in the bag, and then there was a biscuit in there instead. ...I ate it. Was that wrong?"]},
   {"when":"act:4","say":["pascal: A wild eagle brought ME a letter. It was not for me. It just wanted a turn."]},
   {"when":"weather:rain","say":["pascal: Rain comes from above. So if you hang under a balloon you are the only dry postman in the world. I am a genius."]},
   {"when":"with:magic_07","say":["pascal: Mister Drop! ...Is it another Mister Drop? Are there more? Do they all need POST?"]},
@@ -1059,6 +1113,7 @@
   {"say":["garnet: Mind your head. Mind the other side of your head.","garnet: Down here you say who you are before you come round a corner. It is only manners."]}
  ],
  "extra":[
+  {"when":"gates>=2","say":["garnet: The Halo is a mine. Somebody dug out the middle and took it home."]},
   {"when":"!act:4","say":["garnet: The roof came down on the third level that night. Nobody was near the Halo, down here. We only heard it. We all just took off our helmets. We did not know why."]},
   {"when":"act:4","say":["garnet: QUIET SHIFT, they have asked for! Because of the ones asleep in tunnel four! ...I am whispering. This is me whispering."]},
   {"when":"with:dark_10","say":["garnet: Morning. Anything? No? Good. That is what I like to hear. Nothing."]},
@@ -1088,6 +1143,7 @@
   {"say":["silas: I say goodnight to my brother down that tunnel. He always answers. He was never one for getting out of bed."]}
  ],
  "extra":[
+  {"when":"done:m20","say":["silas: End of the shift. You take your things off at the end of the shift, and you go home. That is all that is. Nobody ever writes a song about the going home."]},
   {"when":"done:m06 !act:4","say":["silas: Three knocks. Then a stop. Then three knocks. Do you know what that is, down a mine? It is not anger. It is somebody who can hear you."]},
   {"when":"act:4","say":["silas: I knock on the wall, and something knocks back. Every time now. I have had to get up earlier, to fit it in."]},
   {"when":"time:night","say":["silas: Shh, now. It is nearly time to say it."]},
@@ -1103,6 +1159,8 @@
   {"say":["lull: I sit up with folk who cannot sleep. Some of them are old and some of them are four.","lull: The dark is only a room with nobody talking in it yet."]}
  ],
  "extra":[
+  {"when":"done:m22","say":["lull: People bring the new ones to me, to say good evening. And the first thing that I hear, every time, is rings being put down on the table. It is a nice small sound."]},
+  {"when":"done:t_hour","say":["lull: You have seen the coat, then. Somebody had the loan of it for nine hundred years. When he brought it back, I asked him if it had got too small. No, he said. But he had somebody to be late for."]},
   {"when":"act:4","say":["lull: They come and sit with the ones who are on their last night. The wild ones. They seem to know. They lie down across the foot of the bed, and that is all."]},
   {"when":"weather:rain","say":["lull: Good night for it. It is easier to say things in the rain. It covers up the ends."]},
   {"when":"time:night","say":["lull: You are up late. That is all right. So is everything."]},
@@ -1167,6 +1225,8 @@
   {"say":["constance: Same view, every day, for eleven years. And I have never once got it right."]}
  ],
  "extra":[
+  {"when":"gates>=5","say":["constance: It has got lines in it. Very fine ones, all close together, like the ones in a... No. It will come to me. I always paint them last."]},
+  {"when":"done:t_feather","say":["constance: There is YELLOW in the foreground. I have never needed that yellow. I have had to send for some."]},
   {"when":"act:4","say":["constance: There was something wild in the foreground this morning. It sat down in the middle of my view. I have painted it in. It is the only one of the four thousand that is RIGHT."]},
   {"when":"weather:rain","say":["constance: It is running. ...It is BETTER. Oh, that is so annoying."]},
   {"when":"withcls:light","say":["constance: Would you ask it to stand there? No, THERE. Now I need nine hundred more yellows."]},
@@ -1181,6 +1241,9 @@
   {"say":["barnaby: Nobody has come up here for eighteen years. That is no reason for it to be dirty when they do."]}
  ],
  "extra":[
+  {"when":"gates>=3","say":["barnaby: I have swept round that thing for eighteen years. No joins. You would think that you would get ONE crumb of mortar."]},
+  {"when":"done:m18 gates>=8","say":["barnaby: My dad saw it. The one with the feathers. The day after. It came down these steps and went right across the field, on foot. \"It could have flown,\" he always said. \"It could have flown, and it walked.\"","> hear feather"]},
+  {"when":"done:t_feather","say":["barnaby: It is all in flower over there, where the field was. I do not know what to do. You cannot sweep that. I have swept round it."]},
   {"when":"!act:4","say":["barnaby: My dad gave me the broom the week after. There was so much ash. I thought, I will stop when it is clean."]},
   {"when":"act:4","say":["barnaby: They wipe their feet. All of them. I do not know who told them."]},
   {"when":"weather:rain","say":["barnaby: It thinks that it is helping."]},
@@ -1211,6 +1274,7 @@
   {"say":["hal: We carry the quiet ones up the steps and we let them go into the middle. I write down the names. Somebody should."]}
  ],
  "extra":[
+  {"when":"done:m20","say":["hal: I do not write \"the First Master\" in my notes any more. I write \"the Ringmaker\". It is shorter, and it has not got a nose."]},
   {"when":"act:4","say":["hal: They come up to the table where I write. They look at the page, and then they look at me. I think that they would like to be in it. I have started a new book. It is not a sad one."]},
   {"when":"weather:rain","say":["hal: I wrote all of them in ink. I ought to have written them in something that runs. No. No, I ought not."]},
   {"when":"act:4","say":["hal: I read out the names, and they ANSWER. Two hundred and nine. It takes the whole morning. I would like it to take longer."]},
@@ -1224,6 +1288,7 @@
   {"say":["dunning: Forty-one lamps stolen. No fingerprints. A great many paw prints. I am keeping an open mind."]}
  ],
  "extra":[
+  {"when":"done:m20","say":["dunning: That great ring was stolen. I have got a suspect. The suspect is nine hundred years old, so I am taking it slowly."]},
   {"when":"!act:4","say":["dunning: My sergeant went to keep order between the Houses. One sergeant. He took his notebook."]},
   {"when":"act:4","say":["dunning: I have nobody to arrest. I arrested a hedgehog on Thursday for being asleep in a doorway. I let it off with a biscuit."]},
   {"when":"weather:rain","say":["dunning: It is a crime to have weather like this and no hat. It is not. I checked."]},
@@ -1239,17 +1304,18 @@
   {"say":["philomena: I walk at the back so that nobody gets left. Emmet asked me to. He used to do it himself."]}
  ],
  "extra":[
+  {"when":"done:m18 gates>=8","say":["philomena: I saw one thing, that morning, when I was folding up the blankets. Something very big was going home across that field. It had wings. It went on foot. I think that it did not want to be above anybody.","> hear feather"]},
   {"when":"!act:4","say":["philomena: I walked behind them, that last night, with the blankets. Somebody always has to come after. I had brought four hundred blankets. I brought them all back."]},
   {"when":"act:4","say":["philomena: They walk at the back with me now. I count them in as well."]},
   {"when":"weather:rain","say":["philomena: Those are not my gloves. I gave mine to somebody. Then somebody gave me these. It goes round, I find."]},
   {"when":"time:night","say":["philomena: I count everyone in. Then I count them once more. Then I can take off my shoes."]},
-  {"about":"emmet","say":["philomena: He was the best Ringbearer that we ever had. He ought to have been told so on a Tuesday, for no reason. I do not think that anybody ever did."]},
+  {"about":"emmet","say":["philomena: Nobody ever carried that bag as carefully as he did. He ought to have been told so on a Tuesday, for no reason. I do not think that anybody ever did."]},
   {"about":"hal","say":["philomena: Hal writes down their names. I hold his ink. When he had to stop, I went on holding it."]}
  ]},
 
 "perrin":{"name":"Perrin Shaw","job":"lights the harbour","region":"lanternport","at":"lanternport","spot":[24,30],"age":12,"pronoun":"they","look":{"age":12,"height":1.47,"build":"slim","skin":"#b97a50","hair":{"style":"short","color":"#1f1a18"},"top":{"type":"tunic","color":"#2f5d7a","trim":"#e0a93a","under":"#f4e9d3"},"legs":{"type":"trousers","color":"#7b5d20"},"boots":{"color":"#132531"},"child":true,"notes":"shirt; string of lanterns round the neck"},"voice":{"pitch":1.3,"speed":1.1,"sound":"bright"},"likes":["resin","For the wicks! It burns blue at the bottom! Do you know anybody who needs a blue one?"],"ties":["ned","nik"],"day":[{"hour":9,"place":"lanternport","spot":[30,24]},{"hour":14},{"hour":18,"place":"harbour_end","spot":[3,2],"doing":"lampup"},{"hour":23,"place":"indoors"}],
  "lines":[
-  {"when":"act:4","say":["perrin: I put one up for the First Ring as well. It is shaped like a hand."]},
+  {"when":"act:4","say":["perrin: I put one up for the First Ring as well. It is shaped like a hand. It turned out as a right hand. I do not know why, I am left-handed."]},
   {"say":["perrin: One lantern for every boat that is out. When you are home I take yours down.","perrin: You are not a boat, but I put one up for you."]}
  ],
  "extra":[
@@ -1270,6 +1336,7 @@
  ],
  "extra":[
   {"when":"done:f_first !piece:r_umbraquila.2","say":["agnes: I can see the black glass from this step. When the sun comes over the ridge, every single piece of it flashes. All but one. I say good morning to that one separately."]},
+  {"when":"done:f_first","say":["agnes: You hold it right up by the head. There was a man who did that. He came to mend the buckets. \"You will get tired, like that,\" I told him. And he said that he had not noticed it yet."]},
   {"when":"!act:4","say":["agnes: She shut that door the week after the war. She gave me the keys, and she had something under her coat. I thought that it was a cat. It sounded very cross, for a cat."]},
   {"when":"act:4","say":["agnes: They come and sit on the step. I sweep round them. I would not dream of asking them to move. It is a warm step."]},
   {"when":"weather:rain","say":["agnes: It does the step for me. Never in the corners, though."]},
@@ -1285,6 +1352,8 @@
   {"say":["marten: Shh. She has only just gone off. ...No, that was me whispering. Go on, you may breathe."]}
  ],
  "extra":[
+  {"when":"done:m02","say":["marten: You can hold her, if you like. Rings off first. ...I do not know why. You just do. My gran did, and her gran did."]},
+  {"when":"done:m20","say":["marten: I had it, last night. Why he took that ring off. It was all perfectly clear to me. And then she woke up, and I needed both hands, and it was gone."]},
   {"when":"!act:4","say":["marten: My big brother carried a flag for the House of the Sun. He was nineteen. They told him that it would be over by breakfast. It was."]},
   {"when":"act:4","say":["marten: I have not got a fence any more. I have got nineteen benches. Would you like a bench?"]},
   {"when":"weather:rain","say":["marten: She likes the sound. Shh. Listen. ...No, now I have woken her up by listening."]},
@@ -1331,6 +1400,8 @@
   {"say":["jem: She said that I held a hammer like a soup spoon. So I do spoons, too."]}
  ],
  "extra":[
+  {"when":"done:m05","say":["jem: Give it here. ...It is warm. Have you been sitting on it?"]},
+  {"when":"gates>=3","say":["jem: The Halo is a practice ring. You always make the first one too big."]},
   {"when":"act:4","say":["jem: A wild one put its ring on my bench and went to sleep on the floor. It did not want anything done to it. It just wanted to be in the shop."]},
   {"when":"weather:rain","say":["jem: I leave the door open when it rains. It hisses. It is company."]},
   {"when":"withcls:light","say":["jem: It is a light one! Those I know. Mind, it will look at you while I am doing it. Look back."]},
@@ -1344,6 +1415,7 @@
   {"say":["brannoch: Slowly. You put it down slowly. There."]}
  ],
  "extra":[
+  {"when":"done:m07","say":["brannoch: It is warm! I did not do anything! I only LOOKED at it!"]},
   {"when":"act:4","say":["brannoch: A very small one sat on my hand, a wild one. I did not move for an hour. My arm went to sleep. So did it. I have never been so happy."]},
   {"when":"weather:rain","say":["brannoch: I put my hand over things. It is a good size for that."]},
   {"when":"withcls:fire","say":["brannoch: It is all right, little one. I am going to be very gentle. ...It is taller than I am. That is nice. That does not happen often."]},
@@ -1370,6 +1442,7 @@
   {"say":["eskil: Everybody thinks that you need it hot. You do not need it hot. You need it to hold still."]}
  ],
  "extra":[
+  {"when":"done:m07","say":["eskil: I work cold. That ring has been on the ice since this morning. And then you hold it for a minute, and look. Steam."]},
   {"when":"act:4","say":["eskil: They leave footprints right up to the door in the snow, and then a round place where they have sat. I step over the round places."]},
   {"when":"weather:rain","say":["eskil: It is too warm. I will do the thinking parts today."]},
   {"when":"withcls:ice","say":["eskil: Look at it, how still it can be. This will take no time at all."]},
@@ -1396,6 +1469,7 @@
   {"say":["linnet: If you hit it right, it does not say \"clang\". It says \"oh\". Listen."]}
  ],
  "extra":[
+  {"when":"done:m07","say":["linnet: Further DOWN the handle! No? Well, please yourself. There was an odd-job man who held a hammer like that. He mended this bench for my great-grandmother. It has wobbled ever since. Nobody is allowed to touch it."]},
   {"when":"act:4","say":["linnet: I found a badger asleep in the wood shavings. I have been working very quietly since Monday. It is good for my dovetails."]},
   {"when":"weather:rain","say":["linnet: Do you hear? The roof is practising."]},
   {"when":"withcls:leaf","say":["linnet: Oh, hello. It will hardly feel this. It will be like being told something nice."]},
@@ -1435,6 +1509,7 @@
   {"say":["magda: The machine does it in four seconds. Then I do it again properly. Do not tell the machine."]}
  ],
  "extra":[
+  {"when":"done:m07","say":["magda: Temperature of the ring on arrival: warm. There is no box for that. I have written it in the margin. I have never written in a margin."]},
   {"when":"done:m06 !act:4","say":["magda: Up four per cent a year. Exactly four. I would like to meet whoever is doing the counting."]},
   {"when":"act:4","say":["magda: Down one hundred per cent. I checked the machine. I checked it with another machine. Then I went outside and I sat on a kerb, and something put its head on my knee."]},
   {"when":"weather:rain","say":["magda: Humidity: seventy-eight. Mood: sixty. That is good, for a Tuesday."]},
@@ -1462,6 +1537,7 @@
   {"say":["wenna: I do not need a light. It tells you when it is done. Hush."]}
  ],
  "extra":[
+  {"when":"done:m07","say":["wenna: It hums lower when you have got it in your hand. Like somebody who has just sat down."]},
   {"when":"act:4","say":["wenna: Do you hear that? No. Exactly. For eighteen years there was a sort of a scratching, under everything. I had thought that it was me."]},
   {"when":"weather:rain","say":["wenna: Four hundred small hammers, and not one of them in time. Lovely."]},
   {"when":"withcls:dark","say":["wenna: I did not hear it come in. WELL done."]},

@@ -7,14 +7,17 @@ import { report } from '../core/core.js';
 import { forgeScene } from './forgescene.js';
 
 export const COST = { material: 8, crystal: 4, bond: 60 };
+/** The mythical beings have no class: day and night for the one that is time, the sky and the ground for the one that is distance, a little of all twelve for the one that keeps the balance. */
+const TWELVE = ['fire', 'water', 'ice', 'earth', 'leaf', 'magic', 'sky', 'electric', 'fairy', 'poison', 'dark', 'light'], MYTH = { myth_time: [['m_light', 8], ['m_dark', 8], ['crystal', 12]], myth_space: [['m_sky', 8], ['m_earth', 8], ['crystal', 12]], myth_nature: TWELVE.map((c) => ['m_' + c, 2]) };
+const price = (d) => (d.mythic ? MYTH[d.id] || [['crystal', 12]] : [['m_' + d.cls, COST.material], ['crystal', COST.crystal]]);
 const { sin, cos, max, atan2, PI } = Math, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), hide = (c, on) => { if (c?.root) c.root.visible = on; }, list = (L) => (L.length < 2 ? L.join('') : `${L.slice(0, -1).join(', ')} and ${L.at(-1)}`);
 
 export class Rise {
   constructor(g, rings) { this.g = g; this.R = rings; }
   can(uid) {
-    const g = this.g, R = this.R, r = typeof uid === 'object' ? uid : R.get(uid), d = r && R.data(r), S = R.smithy, near = !!S?.near, no = (why) => ({ ok: false, why, relics: [], needs: [], bond: { have: Math.round(r?.bond || 0), need: COST.bond }, near }); if (!r) return no('This ring is not in your bag.'); if (!d.legendary || !d.risen) return no('Only a legendary has a second stage. Other rings grow through training, battles, tasks and finds.');
-    const bag = S?.bag?.(), count = (id) => +(bag?.count?.(id) || 0), relics = R.relics?.of?.(r.id) || (d.risen.relics || []).map((q) => ({ ...q, have: !!r.risen })), needs = [['m_' + d.cls, COST.material], ['crystal', COST.crystal]].map(([id, need]) => ({ id, need, have: count(id) })), bond = { have: Math.round(r.bond || 0), need: COST.bond };
-    const lack = relics.filter((q) => !q.have), poor = needs.filter((q) => q.have < q.need), name = R.name(r), P = []; if (lack.length) P.push(lack.length === relics.length ? `its three relics` : list(lack.map((q) => q.name))); for (const q of poor) P.push(`${q.need - q.have} more ${g.data.items?.[q.id]?.name || (q.id === 'crystal' ? 'Cave Crystal' : q.id)}`);
+    const g = this.g, R = this.R, r = typeof uid === 'object' ? uid : R.get(uid), d = r && R.data(r), S = R.smithy, near = !!S?.near, no = (why) => ({ ok: false, why, relics: [], needs: [], bond: { have: Math.round(r?.bond || 0), need: COST.bond }, near }); if (!r) return no('This ring is not in your bag.'); if (!d.risen) return no(d.mythic ? 'It has always been whole. There is nothing to add.' : 'Only a legendary has a second stage. Other rings grow through training, battles, tasks and finds.'); if (!d.legendary && !d.mythic) return no('Only a legendary has a second stage.');
+    const bag = S?.bag?.(), count = (id) => +(bag?.count?.(id) || 0), relics = R.relics?.of?.(r.id) || (d.risen.relics || []).map((q) => ({ ...q, have: !!r.risen })), needs = price(d).map(([id, need]) => ({ id, need, have: count(id) })), bond = { have: Math.round(r.bond || 0), need: COST.bond };
+    const lack = relics.filter((q) => !q.have), poor = needs.filter((q) => q.have < q.need), name = R.name(r), P = []; if (lack.length) P.push(d.mythic ? ['', 'one more thing that nobody can name', 'two more things that nobody can name', 'three things that nobody can name'][lack.length] : lack.length === relics.length ? `its three relics` : list(lack.map((q) => q.name))); if (poor.length > 3) P.push(`a little of ${poor.length === needs.length ? 'every class' : `${poor.length} more classes`}`); else for (const q of poor) P.push(`${q.need - q.have} more ${g.data.items?.[q.id]?.name || (q.id === 'crystal' ? 'Cave Crystal' : q.id)}`);
     const why = r.risen ? `${name} has risen already.` : P.length ? `${name} still needs ${list(P)}.${bond.have < bond.need ? ' It must also trust you more.' : ''}` : bond.have < bond.need ? `${name} does not trust you enough yet. Feed it, pet it and fight beside it.` : ''; return { ok: !why, why, relics, needs, bond, near };
   }
 

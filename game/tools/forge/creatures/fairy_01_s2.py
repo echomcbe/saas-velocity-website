@@ -76,8 +76,8 @@ WW = PchipInterpolator([0, .10, .35, .65, .88, 1], [.010, .034, .062, .066, .040
 for j in range(24): u = (j + .5) / 24 * .92 + .04; i = int(u * 89); a = j * 2.4; o = WW[i] * (.2 + 1.3 * ((j * 7) % 11) / 11); sprite(WC[i] + S0[i] * o * np.cos(a) + N0[i] * (o * np.sin(a) * .8 + .02), (.013, .018, .015, .034, .016, .024)[j % 6], lambda t, u=u: wh(np.full_like(t, u)))
 # ---- light opens under her toes
 for n_, J in (('halof', FR), ('halob', BK)):
-    if J is FR: B('halofR', 'fcR', J[3])
-    for s in ((1,) if J is FR else ()): lathe(J[3] + V(0, -.010, .004), np.eye(3), [(.0060, 0), (.0040, .0040), (.0004, .0060)], [0, .5, 1], 'heart', 'halofR', 6); disc('ripple', J[3] * V(s, 0, 1) + V(0, -.012, .010), V(0, 1, 0), .120, [(n_ + ('R' if s > 0 else 'L'), np.ones(1))])
+    if J is FR: B('halofoot', 'fcR', J[3])
+    for s in ((1,) if J is FR else ()): lathe(J[3] + V(0, -.010, .004), np.eye(3), [(.0060, 0), (.0040, .0040), (.0004, .0060)], [0, .5, 1], 'heart', 'halofoot', 6); disc('ripple', J[3] * V(s, 0, 1) + V(0, -.012, .010), V(0, 1, 0), .120, [('halofoot', np.ones(1))])
 # ---- her scut
 for sg, (y, z) in ((1, (.590, -.395)),): q, _ = K.hit(V(0, y, -.25), V(0, .25, -1.), .4); [down(q + V(dx, dy, .01), V(dx * 9, .55 + dy * 8, -1), .085, .024, 'hips', .75, abs(dx) > .001, m=9) for dx, dy in ((0, 0), (.016, -.012), (.012, .016))]
 # ---- short soft fur on head, throat and breast; on the haunch the skin itself carries the evening
@@ -86,7 +86,7 @@ K.pal('pu', ['#fbdfe8', '#fff0f3', '#fffbfa'], glow=(.34, .42))
 def fur():
     HT = h(0, -.040, .262); hd_ = lambda P: np.linalg.norm(((P - K.hc) / H - V(0, .02, .06)) * V(1, 1, .72), axis=1) < .222; tp = lambda P: np.linalg.norm(P - HT, axis=1) / H; ex = lambda P: ((P - ep) @ KQ['u'] / KQ['z'], (P - ep) @ KQ['v'] / KQ['z']); fk_ = [h(*onskin(a, c)) for a, c in ((-.28, -1.04), (.13, -1.10), (.52, -1.02))]
     def keep(P, N):
-        x, y = ex(P); q = (P - K.hc) / H; hh = hd_(P); moon = (np.hypot(q[:, 0], q[:, 1] - .120) < .042) & (q[:, 2] > .05); mouth = (np.abs(P[:, 1] - K.my(P)) < .007) & (q[:, 2] > .13); fr = np.min([np.linalg.norm(P - f, axis=1) for f in fk_], 0) < .009
+        x, y = ex(P); q = (P - K.hc) / H; hh = hd_(P); moon = (np.hypot(q[:, 0], (q[:, 1] - .120 + .010) * .86) < .042 + .006) & (q[:, 2] > .05); mouth = (np.abs(P[:, 1] - K.my(P)) < .007) & (q[:, 2] > .13); fr = np.min([np.linalg.norm(P - f, axis=1) for f in fk_], 0) < .009
         return ~(hh & (((np.hypot((x + .06) / .84, y / .70) < 1.) & (q[:, 2] > .02)) | moon | mouth | fr | (np.linalg.norm(q - V(0, -.026, .292), axis=1) < .036))) & (P[:, 1] > .034)
     SG = [('faR', FR[0], FR[1], .062), ('fbR', FR[1], FR[2], .046), ('fcR', FR[2], FR[3], .040), ('baR', BK[0], BK[1], .110), ('bbR', BK[1], BK[2], .062), ('bcR', BK[2], BK[3], .044)]
     def seg(P): dd = np.array([np.linalg.norm(P - (a + (c - a) * np.clip((P - a) @ (c - a) / ((c - a) @ (c - a)), 0, 1)[:, None]), axis=1) / r for _, a, c, r in SG]); w = dd.argmin(0); ok = ((dd.min(0) < 1) | (P[:, 1] < .300)) & ~hd_(P) & ((w % 3 > 0) | ((np.abs(P[:, 0]) > .052) & (P[:, 1] < np.where(w == 0, .520, .600)))); return np.where(ok, w, -1)
@@ -98,7 +98,7 @@ def fur():
 fur()
 # ---- the mushroom of the kit has found the best place
 p, nq = K.hit(h(.0, .050, -.030), V(.50, .84, .34), .4); mushroom(p - nq * .004, nq * .8 + V(.10, .5, .1), .042, 'head', 1); sprite(p + nq * .06, .075, 'head', 'light')
-for y, z, L, dy in ((-.052, .245, .23, .10), (-.066, .238, .20, -.16)): p, n_ = K.hit(h(0, y, z), V(1, 0, .25), .2); d = unit(V(1, dy, .10)); L *= H; K.hard2([p - d * .006, p + d * L * .4 + V(0, .016, 0), p + d * L * .8 + V(0, .006, -.03), p + d * L + V(0, .022, -.07)], [.0016, .0013, .0009, .0004], 'whisk', 'head', n=14, seg=5)
+for y, z, L, dy in ((-.056, .245, .23, -.06), (-.070, .238, .20, -.30)): p, n_ = K.hit(h(0, y, z), V(1, 0, .25), .2); d = unit(V(1, dy, .10)); L *= H; K.hard2([p - d * .006, p + d * L * .4 + V(0, .016, 0), p + d * L * .8 + V(0, .006, -.03), p + d * L + V(0, .022, -.07)], [.0016, .0013, .0009, .0004], 'whisk', 'head', n=14, seg=5)
 # ================================================================ painting: the sheets of the grown one, younger colours, a new moon
 borrow(G_, 'fairy_01', 'put', 'axes', 'nz', 'spark', 'DUSK', 'THREE', 'R3', 'paint', 'extra', change={
     'paint': [("al = al * smooth(0, .03, t) * smooth(1., .90, t); c = R3(['#fff3d0'", "al = al * smooth(0, .34, t) * smooth(1., .50, t); c = R3(['#fff3d0'"), ("* smooth(0, .06, t) * smooth(1., .92, t); c = R3(['#ffdf98'", "* smooth(0, .34, t) * smooth(1., .50, t); c = R3(['#ffdf98'"), ("e = mix(e, hexc('#ffcf6e') * .95, cr)", "e = mix(e, hexc('#ffcf6e') * .95, cr); ly = ry - .006 + 3.2 * rx ** 2; lm = smooth(1.16, 1.06, r) * smooth(-.0015, .0015, ly); c = mix(c, hexc('#e59fd0'), lm); e = mix(e, hexc('#e59fd0') * .20, lm); la = smooth(1.16, 1.06, r) * np.exp(-(ly / .0032) ** 2); c = mix(c, hexc('#54327f'), la * .9); e = e * (1 - la)[..., None]"), ("['#fff2f4', '#ffd0df', '#f3a6cf', '#cf88cb', '#a169ba', '#7c50a4', '#633d8e', '#6d4598', '#b98ad0']", "['#fff4f4', '#ffdbe4', '#fbbad5', '#ec9fcf', '#d08ace', '#b57ac6', '#a06cba', '#a873c0', '#d3a6de']"), ("put(N_, Ne, 'moon', c * .55, 1, c * .62)", "lit = smooth(.16, .52, (q @ unit(V(-.86, .34, .16))).reshape(t.shape))[..., None]; dk = hexc('#a98acd'); put(N_, Ne, 'moon', mix(dk * np.ones_like(c), c, lit[..., 0]) * .55, 1, c * .85 * lit + dk * .26 * (1 - lit))")],
@@ -121,7 +121,7 @@ plant('f', FR, .020, 1); aim('f', FR, [(-.06, -.46, .88), (.05, -.90, -.42), (.0
 for n_, s_ in (('f', 'R'),):
     G = np.eye(3)
     for q in 'abc': G = euler_m(K.pose[f'{n_}{q}{s_}']) @ G
-    K.pose[f'halo{n_}{s_}'] = euler(G.T)
+    K.pose['halofoot'] = euler(G.T)
 from fairykit import follow; follow(K)      # the fur bends with the skin
 from wonder import wonder
 wonder(K, trace='blossoms', power='orb0', reach=.18)

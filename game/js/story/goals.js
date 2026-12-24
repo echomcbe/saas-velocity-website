@@ -44,7 +44,7 @@ export class Goals {
         case 'relic': case 'relicset': case 'awake': if (slow) { if (this.missing(q.do)) this.add(a); else { const n = Math.min(q.n, q.do === 'awake' ? S.awake() : S.relics(q.do === 'relicset')); if (n !== (a.q.p[a.i] || 0)) { a.q.p[a.i] = n; S.touch(); } } } break;
         case 'piece': case 'forge': if (slow) this.mend(a); break;
         case 'level': if (slow && S.level >= q.n) this.add(a); break;
-        case 'time': if (slow) { const h = g.world.hour ?? 12; if (q.from <= q.to ? h >= q.from && h < q.to : h >= q.from || h < q.to) this.add(a); } break;
+        case 'time': if (slow && (!q.at || P.near(q.at, me, q.r || 30))) { const h = g.world.hour ?? 12; if (q.from <= q.to ? h >= q.from && h < q.to : h >= q.from || h < q.to) this.add(a); } break;
         case 'flag': if (slow && check(S, q.when)) this.add(a); break;
         case 'nights': if (slow && S.nights.count(q.place) >= q.n) this.add(a); break;
         case 'stay': { if (P.near(q.at, me, q.r || 8)) { a.q.t = (a.q.t || 0) + dt; if (a.q.t >= q.secs) { a.q.t = 0; this.add(a); } } else a.q.t = Math.max(0, (a.q.t || 0) - dt); break; }
@@ -85,12 +85,12 @@ export class Goals {
   standIn(id) { const g = this.g, w = g.data.world, b = (w?.boss || w?.final || Object.values(w || {}).find((x) => x?.name === 'Aeonyx')) || {}; if (g.data.byId[id]) return id; const base = g.data.byId.light_L1; g.data.byId[id] = { ...base, ...b, id, cls: b.cls || 'light', multiplayer: false, name: b.name || 'Aeonyx', title: b.title || 'the First Ring', legendary: true, model: base?.id, moves: b.moves?.length >= 4 ? b.moves : base.moves, stats: b.stats || base.stats, stages: b.stages || base.stages }; return id; }
   stand(at, q, id) { const p = new THREE.Vector3(at.x, at.y, at.z); if (q.boss) return p; const a = (id.charCodeAt(id.length - 1) * 1.3) % 6.28; p.x += Math.cos(a) * 4; p.z += Math.sin(a) * 4; p.hint = at.hint; return this.S.places.flat ? this.S.places.floor(p) : this.S.places.free(p, 1.4); }
   arenaOf(q) { const p = this.S.places.at(q.at); return { pos: new THREE.Vector3(p.x, p.y, p.z), radius: q.at.startsWith('arena_') ? Math.min(p.r || 40, 60) : q.radius || 26 }; }
-  bossLevel(q) { if (q.final) return 60; if (q.second) return 52; return Math.round(6 + this.S.gates * 3.9); }
+  bossLevel(q) { if (q.final) return 60; if (q.mythic) return 56; if (q.second) return 52; return Math.round(6 + this.S.gates * 3.9); }
 
   /** A guardian or legendary: a short scene, then the fight. */
   async begin(f, a) {
     const S = this.S, g = this.g, q = f.goal, c = f.c; this.fight = f; f.a = a; f.won = null; const st = a.st, again = a.q.lost > 0; const intro = q.intro || st.intro; if (intro && !again) await S.scenes.run(intro); else if (again) { S.scenes.on++; S.scenes.cam('boss', '2.2'); await S.scenes.wait(2.2); S.scenes.on--; S.scenes.end(); }
-    if (c.gone) { this.fight = null; return; } c.hold = false; const cls = g.data.byId[c.id]?.cls, tier = q.final ? 15 : q.second ? 13 : S.tier(cls); let ok = null; try { ok = await g.combat.startBoss?.(c, { tier, arena: { ...this.arenaOf(q), id: q.at.replace('arena_', ''), cls }, quest: a.id }); } catch (e) { console.error('boss: ' + (e?.stack || e)); }
+    if (c.gone) { this.fight = null; return; } c.hold = false; const cls = g.data.byId[c.id]?.cls, tier = q.final ? 15 : q.mythic ? 14 : q.second ? 13 : S.tier(cls); let ok = null; try { ok = await g.combat.startBoss?.(c, { tier, arena: { ...this.arenaOf(q), id: q.at.replace('arena_', ''), cls }, quest: a.id }); } catch (e) { console.error('boss: ' + (e?.stack || e)); }
     if (!ok && (!g.combat || g.combat instanceof stubs.Combat)) { S.after(1, () => { g.bus.emit('boss:end', { won: true, creature: c }); g.bus.emit('win', { creature: c, boss: true }); c.dispose?.(); }); } else if (!ok && !g.combat.boss) { c.hold = true; this.fight = null; S.fallen = g.time + 3; }
   }
   bossEnd(e) {

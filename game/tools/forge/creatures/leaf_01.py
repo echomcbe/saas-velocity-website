@@ -182,10 +182,6 @@ for i in range(13):   # moss on temple, cheek and jaw: many small flat tufts, al
         q = K.hit(h(.02, y + rr.uniform(-.005, .005), z), V(1, .04, .05), .4); low = smooth(-.03, -.12, y) * smooth(.12, -.08, z); z -= .031 + .010 * low
         if q is None or q[1][0] < .25 or np.linalg.norm((q[0] - h(.142, .030, .205)) / H * V(.6, 1, 1)) < .072: continue
         p, n = q; d = unit(V(.02, -.16 - .55 * low + rr.uniform(-.16, .16), -1.)); d = unit(d - n * (d @ n)); l = (.074 + .050 * low) * rr.uniform(.8, 1.3); P = np.array([p - n * .008 - d * .012, p + d * l * .35, p + d * l * .70, p + d * l]); C, g = lay(P, .0022, 5, .0030); lock(C, g, .0088 * rr.uniform(.8, 1.25), 'mane', 'head', True, .11, 5, 4, .08)
-for x, y, dx, dy, L_, W in ((.096, -.056, -.35, -.62, .036, .0065), (.090, -.068, -.32, -.66, .042, .0070), (.084, -.080, -.30, -.70, .038, .0065), (.079, -.090, -.28, -.72, .030, .0060), (.103, -.046, -.40, -.55, .030, .0060), (.110, -.036, -.42, -.50, .026, .0055)):   # and it creeps in over the edge of the mask under the cheekbone
-    q = K.hit(h(x, y, .02), V(0, 0, 1), .6)
-    if q is None: continue
-    p, n = q; d = unit(V(dx, dy, .35)); d = unit(d - n * (d @ n)); P = np.array([p - n * .004 - d * .008, p + d * L_ * .35, p + d * L_ * .7, p + d * L_]); C, g = lay(P, .0025, 5, .0015); lock(C, g, W, 'mane', 'head', True, .17, 5, 4, .45)
 # ------------------------------------------------------------------ the ring: two plaited branches grown together
 LEAN = .42; EX, EY, EZ = V(1, 0, 0), V(0, np.cos(LEAN), -np.sin(LEAN)), V(0, np.sin(LEAN), np.cos(LEAN)); B0 = h(.066, .150, -.020); RX, RY = .60, .62; CC = V(0, B0[1], B0[2]) + EY * (RY + .10)
 def ring(deg, dr=0., dz=0.): a = np.radians(deg); return CC + EX * (RX + dr) * np.sin(a) - EY * (RY + dr) * np.cos(a) + EZ * (dz - .10 * np.sin(a) ** 2)

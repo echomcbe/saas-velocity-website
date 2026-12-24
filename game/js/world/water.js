@@ -3,7 +3,11 @@ import * as THREE from 'three';
 import { smooth, clamp } from '../util.js';
 import * as Y from './layout.js';
 import { lakeR, lakeEdge } from './shape.js';
-import { G, GLSL_COMMON, clipGeometry, CLIP_GLSL } from './gfx.js';
+import { G, GLSL_COMMON, CAST_GLSL, clipGeometry, CLIP_GLSL } from './gfx.js';
+// The shade of houses, masts and trees on the water, and the lamps of a village drawn out into long streaks (maps of shade.js)
+const ON_WATER = /* glsl */`${CAST_GLSL} uniform highp sampler2D rwLamp;
+  vec3 lampAt(vec2 q){ q=(q-rwW[17].xy)*rwW[17].z; float e=max(abs(q.x),abs(q.y)); return e<1.?textureLod(rwLamp,q*.5+.5,0.).rgb*(1.-smoothstep(.8,1.,e)):vec3(0.); }
+  vec3 lampWater(vec3 p,vec3 R,float F){ if(rwW[2].y<.01) return vec3(0.); vec2 s=R.xz/max(R.y,.10); return ((lampAt(p.xz+s*1.6)+lampAt(p.xz+s*3.4))*(.10+.9*F)*.5+lampAt(p.xz)*.05)*rwW[2].y; }`;
 
 // direction x, z, wavelength, amplitude. The same table drives the shader and the height under a swimmer.
 const WV = [[0.86, 0.5, 64, 0.60], [0.35, 0.94, 39, 0.36], [-0.5, 0.87, 23, 0.20], [0.97, -0.26, 13.5, 0.11], [0.1, -0.99, 8.2, 0.06]];
@@ -35,19 +39,19 @@ export function makeOcean(quality) {
     vertexShader: `${GLSL_COMMON}\n${CLIP_GLSL}\nuniform float uSwell; varying vec3 vW; varying vec2 vB; varying float vA;\n${wave}
       void main(){ vec2 xz=clipXZ(position); float dep=max(abs(xz.x),abs(xz.y))>uWorld*.499?60.:-Hf(xz); float a=smoothstep(0.,9.,dep)*(.12+.88*textureLod(uCtrl2,wuv(xz),0.).a); if(max(abs(xz.x),abs(xz.y))>uWorld*.49) a=1.; a*=smoothstep(1500.,500.,length(xz-uCam.xz))*uSwell;
         float y; vec2 o; vec3 n; wave(xz,y,o,n); vB=xz; vA=a; vW=vec3(xz.x+o.x*a,y*a,xz.y+o.y*a); gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.); }`,
-    fragmentShader: `precision highp float; ${GLSL_COMMON}\nvarying vec3 vW; varying vec2 vB; varying float vA; uniform vec3 uMire,uCoral;\n${wave}\n${REFLECT}
+    fragmentShader: `precision highp float; ${GLSL_COMMON}\n${ON_WATER}\nvarying vec3 vW; varying vec2 vB; varying float vA; uniform vec3 uMire,uCoral;\n${wave}\n${REFLECT}
       float NS(vec2 p){ return texture2D(uNoise,p*.061+uTime*vec2(.013,.006)).r+texture2D(uNoise,p*.147-uTime*vec2(.011,.019)).g*.55+texture2D(uNoise,p*.37+uTime*vec2(-.02,.024)).a*.22; }
       void main(){ vec3 V=uCam-vW; float dist=length(V); V/=dist; gF=max(length(dFdx(vB)),length(dFdy(vB))); /* metres under one pixel: waves smaller than that turn into gloss */ float yy; vec2 oo; vec3 n; wave(vB,yy,oo,n); n=normalize(vec3(n.x*vA,1.,n.z*vA)); bool off=max(abs(vW.x),abs(vW.z))>uWorld*.498;
         float dep=off?80.:max(vW.y-Hf(vW.xz),0.); vec2 q=vW.xz; float lod=smoothstep(1200.,60.,dist);
         float s0=NS(q),sx=NS(q+vec2(.45,0.)),sz=NS(q+vec2(0.,.45)); float rip=mix(.12,.42,lod)*(.4+.6*smoothstep(0.,3.,dep))/(1.+gF*.9); n=normalize(n+vec3(s0-sx,0.,s0-sz)*rip*2.1);
         bool under=uCam.y<vW.y; if(under) n=-n; float nv=max(dot(n,V),.02); float F=.02+.98*pow(1.-nv,5.)/(1.+.9*smoothstep(.0,2.5,gF)); vec3 R=reflect(-V,n); R.y=abs(R.y)+.004; R=normalize(R);
         float mire=smoothstep(uMire.z,uMire.z*.62,length(q-uMire.xy)+(texture2D(uNoise,q*.0021).r-.5)*260.),coral=smoothstep(uCoral.z,uCoral.z*.6,length(q-uCoral.xy));
-        float sun=terrainSun(vW+vec3(0.,.5,0.)); vec2 rq=q-n.xz*min(dep,4.)*.9; float rd=off?80.:max(vW.y-Hf(rq),0.); if(rd<.02) rd=dep; float path=rd*(1.+1./max(V.y,.22))*.62;
+        float sun=terrainSun(vW+vec3(0.,.5,0.))*(dist<420.?rwRay(vW+vec3(n.x,.5,n.z)):1.); vec2 rq=q-n.xz*min(dep,4.)*.9; float rd=off?80.:max(vW.y-Hf(rq),0.); if(rd<.02) rd=dep; float path=rd*(1.+1./max(V.y,.22))*.62;
         vec4 bc=texture2D(uCtrl2,wuv(rq)); vec3 bed=mix(vec3(.50,.43,.29),vec3(.10,.12,.09),smoothstep(5.,22.,rd)); bed=mix(bed,vec3(.70,.60,.43),coral*smoothstep(16.,4.,rd)); bed=mix(bed,vec3(.40,.18,.16),coral*smoothstep(.55,.7,texture2D(uNoise,rq*.02).b*.7+texture2D(uNoise,rq*.0113).r*.4)*smoothstep(.8,2.4,rd)*.7); bed=mix(bed,vec3(.05),bc.g*.85); bed=mix(bed,vec3(.16,.115,.06),mire*.85);
         float ca=texture2D(uNoise,rq*.12+uTime*.012).b*texture2D(uNoise,rq*.17-uTime*.015).b; bed*=1.+smoothstep(.25,.6,ca)*1.7*sun*exp(-rd*.25)*lod*(1.-uNight);
         vec3 light=uSunCol*max(uSunDir.y,.08)*sun*.34+uAmb*.65; vec3 scat=mix(vec3(.006,.062,.095),vec3(.012,.135,.150),exp(-rd*.075)); scat=mix(scat,vec3(.02,.27,.26),coral*exp(-rd*.06)); scat=mix(scat,vec3(.055,.065,.022),mire); vec3 ab=mix(vec3(.42,.105,.080),vec3(.55,.42,.75),mire);
         vec3 body=waterBody(bed,ab,scat,path,light); body+=vec3(.02,.28,.22)*uSunCol*pow(max(dot(-V,uSunDir),0.),3.)*clamp(vW.y*.9+.15,0.,1.)*.10*sun;
-        vec3 c=mix(body,trace(vW+vec3(0.,.15,0.),R),F); c+=uSunCol*glint(n,V,mix(.13,.032,lod)+min(gF*.03,.12))*sun*.22;
+        vec3 c=mix(body,trace(vW+vec3(0.,.15,0.),R),F); c+=uSunCol*glint(n,V,mix(.13,.032,lod)+min(gF*.03,.12))*sun*.22; if(dist<160.) c+=lampWater(vW,R,F);
         float fn=texture2D(uNoise,q*.11+uTime*.008).a*.6+texture2D(uNoise,q*.043-uTime*.006).b*.6; float band=sin(dep*3.1-uTime*1.25+fn*5.)*.5+.5; float foam=(smoothstep(1.5,.05,dep)*smoothstep(.35,.75,band*.65+fn*.5)+smoothstep(.38,.0,dep)*.75)*(1.-mire*.85); foam+=smoothstep(.62,1.35,vW.y+fn*.55)*vA*smoothstep(.45,.75,fn)*.8;
         float ring=length(q-uPlayer.xz); foam+=smoothstep(.5,.0,abs(ring-1.2-fract(uTime*.9)*2.2)-.15)*uPlayer.w*step(uPlayer.y,1.5)*(1.-fract(uTime*.9))*.6; foam=clamp(foam,0.,1.)*smoothstep(1300.,300.,dist); c=mix(c,vec3(.82,.88,.9)*light*1.55,foam);
         c+=vec3(.10,.55,.50)*uNight*coral*smoothstep(.55,.9,fn)*smoothstep(3.,.4,dep)*.25;
@@ -80,19 +84,19 @@ export function makeInland(quality, pools = []) {
   const mat = new THREE.ShaderMaterial({
     uniforms: { ...G, uIs: { value: isl } }, side: THREE.DoubleSide, defines: { RT: Math.round(quality.rt * 0.6), NI: isl.length },
     vertexShader: 'attribute vec4 aF; attribute float aK; attribute vec2 aU; varying vec2 vU; varying vec3 vW; varying vec4 vF; varying float vK; void main(){ vW=position; vU=aU; vF=aF; vK=aK; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }',
-    fragmentShader: `precision highp float; ${GLSL_COMMON}\nvarying vec3 vW; varying vec4 vF; varying float vK; varying vec2 vU; uniform float uSub;\n${REFLECT}
+    fragmentShader: `precision highp float; ${GLSL_COMMON}\n${ON_WATER}\nvarying vec3 vW; varying vec4 vF; varying float vK; varying vec2 vU; uniform float uSub;\n${REFLECT}
       float N2(vec2 p){ return texture2D(uNoise,p*.09).r+texture2D(uNoise,p*.23).g*.6+texture2D(uNoise,p*.51).a*.3; }
       void main(){ vec3 V=uCam-vW; float dist=length(V); V/=dist; vec2 q=vW.xz,fl=normalize(vF.xy+1e-4)*vF.z; float lod=smoothstep(700.,40.,dist),fall=smoothstep(.05,.9,vF.w); int kd=int(vK+.5);
         float cyc=.45,t0=fract(uTime*cyc),t1=fract(uTime*cyc+.5),wm=abs(t0*2.-1.); vec2 p0=q-fl*t0/cyc*1.3,p1=q-fl*t1/cyc*1.3+7.3; vec2 e=vec2(.4,0.);
         float h0=mix(N2(p0),N2(p1),wm),hx=mix(N2(p0+e),N2(p1+e),wm),hz=mix(N2(p0+e.yx),N2(p1+e.yx),wm); float amp=(.35+.5*min(vF.z*.3,1.)+fall)*mix(.25,1.,lod); vec3 n=normalize(vec3((h0-hx)*amp,1.,(h0-hz)*amp)); if(fall>.3) n=normalize(n+vec3(fl.x,0.,fl.y)*.25);
         bool under=uCam.y<vW.y&&!gl_FrontFacing==false&&uCam.y>vW.y-30.&&uCam.y<vW.y-.02; float nv=max(abs(dot(n,V)),.02),F=.02+.98*pow(1.-nv,5.); vec3 R=reflect(-V,n); R.y=abs(R.y)+.004; R=normalize(R);
-        float gh=Hf(q); bool deep=gh>vW.y+3.; float dep=(kd==4||deep)?3.:max(vW.y-gh,0.); vec2 rq=q-n.xz*min(dep,3.)*.8; float rd=(kd==4||deep)?3.:max(vW.y-Hf(rq),0.); if(rd<.02) rd=dep; float path=rd*(1.+1./max(V.y,.22))*.62; float sun=deep?0.:terrainSun(vW+vec3(0.,.6,0.));
+        float gh=Hf(q); bool deep=gh>vW.y+3.; float dep=(kd==4||deep)?3.:max(vW.y-gh,0.); vec2 rq=q-n.xz*min(dep,3.)*.8; float rd=(kd==4||deep)?3.:max(vW.y-Hf(rq),0.); if(rd<.02) rd=dep; float path=rd*(1.+1./max(V.y,.22))*.62; float sun=deep?0.:terrainSun(vW+vec3(0.,.6,0.))*rwRay(vW+vec3(n.x,.5,n.z));
         vec3 light=uSunCol*max(uSunDir.y,.08)*sun*.34+uAmb*.65; vec3 pa=textureLod(uPalR,wuv(q),2.).rgb; vec3 bed=mix(pa*pa*.9+.03,vec3(.13,.12,.085),smoothstep(.6,5.,rd)),ab=vec3(.42,.17,.15),sc=vec3(.012,.085,.085);
         if(kd==2){ float rim=smoothstep(3.6,.2,rd+(h0-1.)*1.2); bed=mix(vec3(.12,.42,.44),mix(vec3(.62,.55,.12),vec3(.62,.23,.05),smoothstep(1.6,.3,rd)),rim); ab=vec3(.55,.06,.05); sc=vec3(.01,.30,.36); }
         else if(kd==3){ bed=mix(vec3(.80,.52,.50),vec3(.86,.78,.70),smoothstep(.6,.05,rd)); ab=vec3(.12,.55,.35); sc=vec3(.55,.17,.23); }
         else if(kd==4){ float sw=texture2D(uNoise,q*.011+vec2(uTime*.004,h0*.05)).r*.6+texture2D(uNoise,q*.031-uTime*.006).g*.4; bed=mix(vec3(.42,.60,.86),vec3(.94,.93,.98),smoothstep(.34,.62,sw)); ab=vec3(.05); sc=vec3(.5,.6,.8); }
         float ca=texture2D(uNoise,rq*.14+uTime*.014).b*texture2D(uNoise,rq*.19-uTime*.017).b; bed*=1.+smoothstep(.25,.6,ca)*1.3*sun*exp(-rd*.4)*lod*(1.-uNight)*step(vK,3.5);
-        vec3 body=waterBody(bed,ab,sc,path,light); vec3 refl=deep?vec3(.02,.018,.03):trace(vW+vec3(0.,.15,0.),R); if(kd==4) F*=.6; vec3 c=mix(body,refl,F); c+=uSunCol*glint(n,V,mix(.09,.035,lod))*sun*.2;
+        vec3 body=waterBody(bed,ab,sc,path,light); vec3 refl=deep?vec3(.02,.018,.03):trace(vW+vec3(0.,.15,0.),R); if(kd==4) F*=.6; vec3 c=mix(body,refl,F); c+=uSunCol*glint(n,V,mix(.09,.035,lod))*sun*.2+lampWater(vW,R,F);
         vec2 s0=vec2(vU.x*.16,(vU.y-vF.z*t0/cyc*1.3)*.03),s1=vec2(vU.x*.16+.37,(vU.y-vF.z*t1/cyc*1.3)*.03); float st=mix(texture2D(uNoise,s0).a+texture2D(uNoise,p0*.13).r,texture2D(uNoise,s1).a+texture2D(uNoise,p1*.13).r,wm)*.5;
         float foam=smoothstep(.62,.80,st+fall*.55+min(vF.z*.03,.12))*(.2+.8*fall)+fall*.35; float bank=smoothstep(.55,.02,dep)*smoothstep(.45,.62,st+.05)*(kd<2?.55:0.); foam=clamp(foam+bank,0.,1.);
         if(vF.w>.35){ float fk=smoothstep(.35,.8,vF.w),y=vU.y,x=vU.x+(texture2D(uNoise,vec2(vU.x*.03,y*.012-uTime*.10)).g-.5)*3.; // falling water: long threads, fast fine ones over slow broad ones, open gaps

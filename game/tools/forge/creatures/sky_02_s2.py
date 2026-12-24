@@ -12,7 +12,7 @@ pal('fz', ['#0a5a6c', '#18a890', '#6fe6c2'], rough=.8, fluff=.08); pal('fz_u', [
 pal('back', ['#06304a', '#0b6c7c', '#18b79a'], barbs=.35, under=.30, sheen=.40, rough=.6); pal('flank', ['#0b6c7c', '#1fbfa2', '#8cf0cf'], barbs=.3, under=.22, edgec='#4ec3e8', rough=.6); pal('belly', ['#2fb8a4', '#7eeccd', '#c4ffe6'], barbs=.15, under=.12, glow=(.02, .10), rough=.7); pal('hind', ['#0b6c7c', '#3f6fe0', '#8a50e0', '#e050b8'], barbs=.2, rough=.6)
 pal('dawn0', ['#ff8a4a', '#ffc04e', '#fff0a0'], glow=(.25, .60), rough=.6); pal('dawn1', ['#d42c88', '#ff4f78', '#ff9a5e'], glow=(.15, .45), rough=.6); pal('dawn2', ['#7a34c0', '#d42c9c', '#ff5a8a'], glow=(.10, .35), rough=.6)
 pal('beak', ['#241a66', '#5a2ca8', '#b444a4', '#ff8a5e', '#ffd88a'], horn=.8, rough=.62); pal('crown', ['#1cc0a0', '#ff6a56', '#ffb04a', '#fff3bd'], glow=(0, .5), rough=.6); pal('claw', ['#5a3a8c', '#c8509c'], rough=.6)
-pal('prim', ['#7fb4ea', '#cfe9ff', '#f6fcff', '#ffffff'], barbs=.3, under=.20, rib='#ffffff', rough=.6, glow=(.02, .12)); pal('wcov', ['#0b6c7c', '#1fbfa2', '#7fe8e0', '#d9f6ff'], barbs=.25, under=.36, rough=.65); pal('ribb', ['#8a50e0', '#e050b8', '#ff8a74', '#ffd07a'], barbs=.15, glow=(.05, .35), rough=.6)
+pal('prim', ['#7fc0f0', '#d4ecff', '#f8fdff', '#ffffff'], barbs=.22, under=.06, rib='#ffffff', rough=.6, glow=(.14, .24)); pal('wcov', ['#0b6c7c', '#1fbfa2', '#7fe8e0', '#d9f6ff'], barbs=.25, under=.36, rough=.65); pal('ribb', ['#8a50e0', '#e050b8', '#ff8a74', '#ffd07a'], barbs=.15, glow=(.05, .35), rough=.6)
 for i, c_ in enumerate((['#ffe9a0', '#ffd468', '#fff0b4'], ['#ffae90', '#ff8a78', '#ffcfc0'])): pal(f'hour{i}', c_, glow=(.35, .30), rough=.8)
 for i, c_ in enumerate((['#ffffff', '#fff0cc', '#ffdf9a'], ['#ffffff', '#ffd6d0', '#ffb2a6'], ['#ffffff', '#f0d2f4', '#d9a2ea'], ['#ffffff', '#d8e8ff', '#a8ccfa'])): pal(f'air{i}', c_, glow=.22, rough=.8)
 # ---- body leaning back against its own speed
@@ -21,7 +21,7 @@ B('root', None, [0, 0, 0]); B('hips', 'root', c - fw * .16); B('spine', 'hips', 
 b.ell('spine', c - fw * .02, [.150, .146, .250], .08, R_); b.ell('chest', c + fw * .11 - up * .020, [.168, .164, .180], .08, R_); b.ell('hips', c - fw * .20, [.112, .110, .150], .08, R_); b.chain('neck', [N0 - fw * .06, hc + V(0, -.07, -.03)], [.130, .118], .09)
 e, cc = K._e, K._c; K.nz = .45
 e('head', (0, .010, -.024), (.138, .128, .158), .05); e('head', (.050, -.030, .036), (.082, .074, .098), .05); cc('head', (0, .000, .100), (0, -.010, .190), .062, .028, .04); e('jaw', (0, -.034, .100), (.040, .022, .070), .03)
-K.eyeball((.110, .010, .078), (.82, .03, .57), 7, .0660, 1.40, [(-1.02, -.14), (-.82, .32), (-.34, .60), (.22, .64), (.76, .46), (1.05, .04), (.86, -.46), (.38, -.79), (-.20, -.82), (-.74, -.56)], sink=.0, hollow=(1.32, 1.24, .62), lift=.40, rim=(.0042, .0066), paint=iris(['#fff3b0', '#ffd45e', '#ff9e54', '#f2688a', '#a044b0', '#4a2a90'], rim='#160a34', dark='#0a0620', pupil=.45, top=.44, size=1.08))
+K.eyeball((.110, .010, .078), (.82, .03, .57), 7, .0660, 1.40, [(-1.02, -.14), (-.82, .32), (-.34, .60), (.22, .64), (.76, .46), (1.05, .04), (.86, -.46), (.38, -.79), (-.20, -.82), (-.74, -.56)], sink=.0, hollow=(1.32, 1.24, .62), lift=.40, rim=(.0042, .0066), deep=1., paint=iris(['#fff3b0', '#ffd45e', '#ff9e54', '#f2688a', '#a044b0', '#4a2a90'], rim='#160a34', dark='#0a0620', pupil=.45, top=.44, size=1.08, window=.62))
 # ---- both feet out in front, as if that ever helped
 claws = legs(K, [c - fw * .17 + up * .035 + X_ * .080, V(.108, .705, .175), V(.112, .640, .290), V(.122, .660, .400)], [.050, .030, .0170, .0145], ((-34, .084, .0120), (3, .098, .0126), (36, .084, .0120), (180, .060, .0110)), foot=.0190, base=.612, hang=-.30)
 K.freeze(); claws(1.1)
@@ -76,7 +76,7 @@ down(K, kf, lambda P, N: lerp(.022, .056, smooth(.0, .15, near(P))), lambda P, N
 def kd(P, N): return ~hd(P) & (noise3(P + 1.7, 5.4, 2) > .60) & (P[:, 1] > .74) & (P[:, 1] < 1.24) & (P[:, 0] < .24) & (P[:, 2] < .10)
 down(K, kd, .070, .028, lambda P, N: np.where(noise3(P, 9., 2) > .5, 'fz', 'fz_u'), lambda P, N: np.where(P[:, 1] > 1.10, 'chest', np.where(P[:, 1] > .90, 'spine', 'hips')), (0, .70, -.32), (.30, 1.28, .20), lift=.55, width=.42, name='rest of the fuzz')
 def shanks(A, N, q, P): return smooth(.150, .185, A[:, 2]) * (A[:, 1] < .74), ramp(['#2a6a9c', '#6a44b8', '#c8509c'], np.clip((A[:, 2] - .16) / .22, 0, 1)), .03
-K.coat('#06304a', '#0f8a8c', '#7ce6c8', 'feather', .035, marks=[shanks, K.m_lid('#0a0830', .003, .0085, .7)], tone=.10, gap=.2)
+K.coat('#06304a', '#0f8a8c', '#7ce6c8', 'feather', .035, marks=[shanks, K.m_lid('#0a0830', .0016, .0044, .7)], tone=.10, gap=.2)
 K.shade = (.72, .84, 1.); K.lift = .12; K.pose = dict(spine=[.0, .06, .04], neck=[.10, -.06, 0], head=[.12, .16, .14], waR=[0, -.10, .06], waL=[0, .14, -.12], baR=[-.12, 0, .06], baL=[.16, 0, -.02]); K.alive = .06
 from wonder import wonder
 wonder(K, ends=[AIR.fade], into='light', trace='light', colors=['#5a3fd0', '#dcebff', '#fffaf0'], power='ring1', reach=.34)

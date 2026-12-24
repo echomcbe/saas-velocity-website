@@ -17,7 +17,7 @@ B('root', None, [0, 0, 0]); B('hips', 'root', [0, .600, -.120]); B('spine', 'hip
 b.ell('hips', [0, .610, -.130], [.262, .235, .235], .09); b.ell('spine', [0, .585, -.010], [.268, .238, .230], .09); b.ell('chest', [0, .555, .110], [.232, .215, .200], .09); b.ell('tail0', [0, .720, -.285], [.090, .080, .090], .07)
 e, cc = K._e, K._c; K.nz = .45
 e('head', (0, .008, -.020), (.146, .136, .144), .05); e('head', (.052, -.038, .036), (.088, .076, .090), .05); e('head', (0, .040, .046), (.108, .080, .090), .05); cc('head', (0, .000, .095), (0, -.006, .146), .048, .030, .035); e('jaw', (0, -.036, .092), (.040, .022, .050), .03)
-K.eyeball((.104, .006, .090), (.74, .06, .67), 7, .0640, 1.38, [(-1.04, -.12), (-.82, .32), (-.34, .56), (.22, .62), (.74, .48), (1.05, .12), (.88, -.42), (.42, -.77), (-.16, -.83), (-.70, -.60)], sink=.0, hollow=(1.32, 1.24, .60), lift=.40, rim=(.0040, .0064), paint=iris(['#fff0b0', '#ffd468', '#ffa048', '#f0625c', '#a03a78', '#46246c'], rim='#1a0e1e', dark='#0c0812', pupil=.49, top=.44, size=1.06))
+K.eyeball((.104, .006, .090), (.74, .06, .67), 7, .0640, 1.38, [(-1.04, -.12), (-.82, .32), (-.34, .56), (.22, .62), (.74, .48), (1.05, .12), (.88, -.42), (.42, -.77), (-.16, -.83), (-.70, -.60)], sink=.0, hollow=(1.32, 1.24, .60), lift=.40, rim=(.0040, .0064), deep=1., paint=iris(['#fff0b0', '#ffd468', '#ffa048', '#f0625c', '#a03a78', '#46246c'], rim='#1a0e1e', dark='#0c0812', pupil=.49, top=.44, size=1.06, window=.62))
 # ---- stub wings held out to the sides, as for a curtain call
 SH, HA = V(.195, .600, .050), V(.385, .560, -.060); [B('wa' + s_, 'chest', SH * V(q, 1, 1)) for q, s_ in ((-1, 'L'), (1, 'R'))]
 b.cap('waR', SH - X_ * .04, lerp(SH, HA, .7), .074, .062, .06); b.ell('waR', HA, [.082, .050, .068], .05, rot(0, 0, -16))
@@ -48,7 +48,7 @@ down(K, keep, lambda P, N: np.where(hd(P), lerp(.026, .062, smooth(.01, .15, nea
      lambda P, N: np.where((P[:, 0] > .262) & (P[:, 1] > .48) & ~hd(P), 'waR', np.where(hd(P) & (P[:, 2] > .20), 'head', np.where(P[:, 2] > .14, 'neck', np.where(P[:, 2] > .05, 'chest', np.where((P[:, 1] < .42) & (P[:, 0] > .04), 'baR', np.where(P[:, 2] > -.06, 'spine', 'hips')))))), (0, .24, -.46), (.52, .98, .62), flow=flow, lift=lambda P, N: np.where(near(P) < .05, .14, .40), width=.36, sway=.42)
 # ---- skin
 def shanks(A, N, q, P): return smooth(.300, .265, A[:, 1]), ramp(['#15131c', '#235662', '#3f7c84'], np.clip(A[:, 1] / .28, 0, 1)), 0.
-K.coat('#5a3a24', '#936840', '#d8b080', 'feather', .035, marks=[shanks, K.m_lid('#120a0e', .003, .0085, .7)], sizef=lambda p: np.where(p[:, 1] < .30, .018, .028), tone=.10, gap=.2)
+K.coat('#5a3a24', '#936840', '#d8b080', 'feather', .035, marks=[shanks, K.m_lid('#120a0e', .0014, .0036, .7)], sizef=lambda p: np.where(p[:, 1] < .30, .018, .028), tone=.10, gap=.2)
 K.shade = (.92, .80, .84); K.lift = 0.; K.pose = dict(hips=[.02, .0, .03], neck=[-.02, .04, 0], head=[-.20, .14, .10], waR=[0, 0, .22], waL=[0, 0, -.10], baL=[.30, 0, .04], bdL=[-.10, 0, -.04]); K.alive = .05
 from wonder import wonder
 wonder(K, ends=[AIR.fade], into='light', trace='light', colors=['#17b8b0', '#ffdcc0', '#fffaf0'], power=tuple(p + FD * .12), reach=.26)

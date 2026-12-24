@@ -20,10 +20,11 @@ export class Post {
       void main() { vec3 c = vec3(0.0); for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) c += texture2D(t, vUv + vec2(float(i), float(j)) * px).rgb * (i == 0 ? 2.0 : 1.0) * (j == 0 ? 2.0 : 1.0);
         gl_FragColor = vec4(texture2D(u, vUv).rgb + c / 16.0 * k, 1.0); }`,
       { t: { value: null }, u: { value: null }, px: { value: new THREE.Vector2() }, k: { value: 1 } });
-    this.rays = mat(`varying vec2 vUv; uniform sampler2D t; uniform vec2 sun; uniform float k;
+    // Rays around the sun come from the sky alone: a glittering sea drew a pale column over the ground in front of it.
+    this.rays = mat(`varying vec2 vUv; uniform sampler2D t, dep; uniform vec2 sun; uniform float k;
       void main() { vec2 d = (sun - vUv) / 26.0 * 0.92; vec2 p = vUv + d * fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453); vec3 c = vec3(0.0); float w = 1.0;
-        for (int i = 0; i < 26; i++) { c += min(texture2D(t, clamp(p, 0.002, 0.998)).rgb, vec3(5.0)) * w; w *= 0.945; p += d; } gl_FragColor = vec4(c / 26.0 * k, 1.0); }`,
-      { t: { value: null }, sun: { value: new THREE.Vector2() }, k: { value: 1 } });
+        for (int i = 0; i < 26; i++) { vec2 q = clamp(p, 0.002, 0.998); if (texture2D(dep, q).r > .99999) c += min(texture2D(t, q).rgb, vec3(5.0)) * w; w *= 0.945; p += d; } gl_FragColor = vec4(c / 26.0 * k, 1.0); }`,
+      { t: { value: null }, dep: { value: null }, sun: { value: new THREE.Vector2() }, k: { value: 1 } });
     this.final = mat(`varying vec2 vUv; uniform sampler2D t, b, g, soft, dep, occ, beam; uniform sampler2D lum; uniform float key, fine, focus, dof, near, far; uniform float expo, time, speed, fade, white, flash, aspect; uniform vec3 warm, cool, fadeCol; uniform vec2 px;
       vec3 aces(vec3 v) { v = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777) * v; vec3 a = v * (v + 0.0245786) - 0.000090537, q = v * (0.983729 * v + 0.4329510) + 0.238081;
         return clamp(mat3(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602) * (a / q), 0.0, 1.0); }
@@ -91,7 +92,7 @@ export class Post {
     for (let i = d.length - 2; i >= 0; i--) { this.up.uniforms.t.value = src; this.up.uniforms.u.value = d[i].texture; this.up.uniforms.px.value.set(1 / w, 1 / h); this.up.uniforms.k.value = 1.0; this.pass(this.up, u[i]); src = u[i].texture; w = u[i].width; h = u[i].height; }
     this.sun.copy(U.uSun.value).multiplyScalar(1000).add(camera.position).project(camera);
     const ahead = this.sun.z < 1 ? Math.max(0, 1 - Math.max(0, Math.max(Math.abs(this.sun.x), Math.abs(this.sun.y)) - 0.8) / 0.7) : 0;
-    this.rays.uniforms.t.value = d[1].texture; this.rays.uniforms.sun.value.set(this.sun.x * 0.5 + 0.5, this.sun.y * 0.5 + 0.5); this.rays.uniforms.k.value = U.uSub.value.x > .5 ? 0 : 0.30 * ahead * look.glow;
+    this.rays.uniforms.t.value = d[1].texture; this.rays.uniforms.dep.value = this.main.depthTexture; this.rays.uniforms.sun.value.set(this.sun.x * 0.5 + 0.5, this.sun.y * 0.5 + 0.5); this.rays.uniforms.k.value = U.uSub.value.x > .5 ? 0 : 0.30 * ahead * look.glow;
     this.pass(this.rays, this.ray);
     { const q = this.eyeM.uniforms; q.t.value = this.main.texture; q.was.value = this.e1.texture; q.k.value = this.first || o.cut ? 1 : Math.min(1, (o.dt || 0) * 1.1); this.first = false; this.pass(this.eyeM, this.e2); [this.e1, this.e2] = [this.e2, this.e1]; this.final.uniforms.lum.value = this.e1.texture; this.final.uniforms.key.value = look.key; }
     const f = this.final.uniforms; f.dof.value = o.dof || 0; f.fine.value = this.occ ? 1 : 0;

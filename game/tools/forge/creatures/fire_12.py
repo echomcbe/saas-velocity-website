@@ -51,7 +51,7 @@ def card(p, d, n, L_, w, pal, bone, bend=.06, mirror=True, side=0., ww=(.45, 1.,
 # ================= wings: feathers lie nearly along the arm bones, so that the game can fold them flat on the back (wings.js turns arm and trailing edge together)
 A_, E_, W_, T_ = V(.078, .874, .095), V(.258, .968, -.055), V(.408, 1.062, .060), V(.548, 1.146, -.105); face = unit(V(-.64, .77, 0)); bk = unit(V(.12, .10, -1))
 K.pair('wa', 'chest', A_); K.pair('wb', 'wa', E_); K.pair('wc', 'wb', W_)
-for q, q1, r0, r1, bn, k in ((A_, E_, .066, .046, 'waR', .05), (E_, W_, .046, .034, 'wbR', .03), (W_, T_, .034, .010, 'wcR', .02)): b.slab(bn, q, q1, r0, r1, face, .60, k)
+for q, q1, r0, r1, bn, k in ((A_, E_, .040, .024, 'waR', .04), (E_, W_, .024, .018, 'wbR', .025), (W_, T_, .018, .006, 'wcR', .015)): b.slab(bn, q, q1, r0, r1, face, .60, k)
 def arm(seg, t):
     a, e_ = ((A_, E_), (E_, W_), (W_, T_))[seg]; ax = unit(e_ - a); tr = unit(bk - ax * (bk @ ax)); return lerp(a, e_, t), ax, tr, ('waR', 'wbR', 'wcR')[seg]
 def plume(seg, t, ca, sb, L_, w, pal, off=0., bend=.04):
@@ -67,14 +67,13 @@ def fan(seg, F9, off, pal):
         cols.append((p_, d, L_, 0.))
         q = rib[min(i + 1, len(rib) - 1)]; cols.append(((p_ + q[0]) / 2 + (ax * .030 if i == len(rib) - 1 else 0), unit(d + q[1] + (ax * .20 if i == len(rib) - 1 else 0)), (L_ + q[2]) / 2 * (.80 if i < len(rib) - 1 else .70), 1.))
     ax = rib[0][3]; n = unit(np.cross(rib[len(rib) // 2][1], ax)); n = n if n @ face > 0 else -n
-    rows = np.array([0, .30, .65, 1.]); G = np.array([[p_ + d * L_ * s_ + n * (off + .06 * L_ * s_ ** 2 + (.007 if x == 0 else 0) * (1 - s_)) for s_ in rows] for p_, d, L_, x in cols]); m, k = G.shape[:2]; I = np.arange(m * k).reshape(m, k); o = I[:-1, :-1].ravel(); f = np.vstack([np.c_[o, o + k, o + 1], np.c_[o + 1, o + k, o + k + 1]])
+    rows = np.array([.13, .40, .70, 1.]); G = np.array([[p_ + d * L_ * s_ + n * (off + .06 * L_ * s_ ** 2 + (.007 if x == 0 else 0) * (1 - s_)) for s_ in rows] for p_, d, L_, x in cols]); m, k = G.shape[:2]; I = np.arange(m * k).reshape(m, k); o = I[:-1, :-1].ravel(); f = np.vstack([np.c_[o, o + k, o + 1], np.c_[o + 1, o + k, o + k + 1]])
     v = np.vstack([G.reshape(-1, 3), (G - n * .005).reshape(-1, 3)]); g_ = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]).sum(0); f = f if g_ @ n > 0 else f[:, ::-1]
     x = np.array([c_[3] for c_ in cols]); sv = np.tile(rows * .99, m); K.parts.append(((v, np.vstack([f, f[:, ::-1] + m * k]), np.c_[np.r_[sv, sv] + 2 * K.T(pal), np.r_[np.repeat(x * .96, k), np.repeat(x * .60, k)]]), 8, bn, True))
 fan(2, [(t * .92, lerp(.80, .98, t), lerp(.60, .14, t), .50 + .27 * np.sin(np.pi * (.15 + .62 * t))) for t in np.linspace(0, 1, 9)], .004, 'page')
 fan(1, [(t, lerp(-.80, -.45, t) + .7 * t ** 3, lerp(.66, .80, t), .47 + .05 * t) for t in (np.arange(8) + .4) / 8], -.006, 'page')
-fan(0, [(.25 + .23 * i, lerp(.40, -.20, i / 3), .80, .30) for i in range(4)], -.016, 'pageb')
-for seg, n9 in ((0, 3), (1, 5), (2, 5)):      # one short row of small feathers over the roots
-    for i in range(n9): t = (i + .4) / n9; plume(seg, min(t, .98), (.55, -.45, .90)[seg], (.82, .88, .42)[seg], .125 * (1 - .2 * t * (seg == 2)), .046, 'cov', .022, -.02)
+for seg, n9 in ((0, 4), (1, 5), (2, 4)):      # one short row of small feathers over the roots, lifted clear of the sail so that it throws little baked shade
+    for i in range(n9): t = (i + .4) / n9; plume(seg, min(t, .98), (.55, -.45, .90)[seg], (.82, .88, .42)[seg], .125 * (1 - .2 * t * (seg == 2)), .046, 'cov', .046, -.01)
 # ================= crest: the same fire as the tail, grown out of the crown
 F.stuff('flame', ['#ffd858', '#ff9c10', '#f25806', '#c82404', '#860c08', '#46060e'], glow=(.34, .16), dense=1., streak=.45, rag=.75, root=.05)
 def tongue_(p, d, up, L_, w, bone, tip=None, curl=.12, mirror=False):

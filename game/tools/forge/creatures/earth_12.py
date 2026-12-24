@@ -50,16 +50,16 @@ def zone(P):
 def coatpal(P, N):
     v, cr = zone(P); r = (noise3(P * V(1, 3, 1), 6., 2) - .5) * .5
     return np.where(cr, 'cream', np.where(v + r > .66, 'viol', np.where(v + r > .26, 'rose', 'terra')))
-for nm, cs, rib in (('terra', TERRA[1:], None), ('rose', ROSE[1:], None), ('viol', VIOL[1:], None), ('cream', CRM[1:], None)): K.pal(nm, cs, rough=.92)
+for nm, cs, rib in (('terra', TERRA[1:], None), ('rose', ROSE[1:], None), ('viol', VIOL[1:], None), ('cream', CRM[1:], None)): K.pal(nm, [cs[0], cs[0], cs[1]], rough=.95)
 def inhead(P): return (P[:, 1] > hc[1] - .15) & (P[:, 2] > hc[2] - .15)
 def eyefar(P): d = np.c_[np.abs(P[:, 0]), P[:, 1:]] - h(*EO); return np.hypot((d @ RE[:, 0]) / (.125 * H), (d @ RE[:, 1]) / (.095 * H)) + 9 * ((d @ ED) < -.09 * H)
 def flow(P, N):
     leg = smooth(.72, .50, P[:, 1]) * (P[:, 2] > -.45); tail = smooth(-.35, -.60, P[:, 2]); d = np.c_[N[:, 0] * .2, np.full(len(P), -.45), np.full(len(P), -1.)]; d = lerp(d, np.array([0, -1., -.25]), leg[:, None]); return lerp(d, np.array([0, -.40, -1.]), tail[:, None])
 def keepb(P, N):
     return ~inhead(P) & (np.linalg.norm(P - A_[2], axis=1) > .13) & ~((np.linalg.norm((P - A_[1]) / V(1, 1, 1), axis=1) < .075)) & ~((P[:, 1] < .12)) & (np.linalg.norm((P - V(0, .83, .09)) / V(1.3, 1, 1), axis=1) > .17)
-K.pelt((0, .08, -2.0), (.55, 1.62, .66), keepb, flow, lambda P, N: np.where(P[:, 1] < .48, .052, .082) * np.where(P[:, 2] > .15, .86, 1.), lambda P, N: np.where(P[:, 1] < .48, .034, .046), coatpal, lift=.050, width=.20, m=3, sway=.16, name='coat')
+K.pelt((0, .08, -2.0), (.55, 1.62, .66), keepb, flow, lambda P, N: np.where(P[:, 1] < .48, .052, .082) * np.where(P[:, 2] > .15, .86, 1.), lambda P, N: np.where(P[:, 1] < .48, .034, .046), coatpal, lift=.038, width=.19, m=3, sway=.16, name='coat')
 def hflow(P, N): d = unit3(P - h(0, .00, .62)); return d * V(1, .8, 1) + V(0, -.12, -.7)
-K.pelt((0, hc[1] - .15, hc[2] - .15), (.30, hc[1] + .22, hc[2] + .34), lambda P, N: inhead(P) & (eyefar(P) > 1.) & (((P - hc)[:, 2] / H) < .39) & (np.abs((P[:, 1] - K.my(P)) / H) > .030) & (((P - hc)[:, 1] / H) < .19), hflow, lambda P, N: lerp(.048, .026, smooth(.0, .35, (P[:, 2] - hc[2]) / H)), lambda P, N: lerp(.028, .019, smooth(.0, .35, (P[:, 2] - hc[2]) / H)), coatpal, lift=.07, width=.19, m=3, name='head fur')
+K.pelt((0, hc[1] - .15, hc[2] - .15), (.30, hc[1] + .22, hc[2] + .34), lambda P, N: inhead(P) & (eyefar(P) > 1.) & (((P - hc)[:, 2] / H) < .39) & (np.abs((P[:, 1] - K.my(P)) / H) > .030) & (((P - hc)[:, 1] / H) < .19), hflow, lambda P, N: lerp(.040, .022, smooth(.0, .35, (P[:, 2] - hc[2]) / H)), lambda P, N: lerp(.022, .016, smooth(.0, .35, (P[:, 2] - hc[2]) / H)), coatpal, lift=.035, width=.22, m=3, name='head fur')
 # ================================================================ rock and crystal
 ROCK = stone(['#1c1228', '#44304a', '#7a5458', '#bc8c7a'], 5., .80, .50, .65, rim='#e8bca0', strata=((0, 1, .25), .075, ['#8a4a48', '#b07460', '#6a3c58', '#c08a70'], .45), seed=3, mirror=False)
 def geo_in(P, N, x):      # the cut face: rock rim, a cream agate band, amethyst, gold in the depth
@@ -75,9 +75,9 @@ def geode(C, R_, axis, front, split, bone, seed, sq=(1., 1.18, 1.)):
     """A rough boulder with corners and edges, split open towards `front` along the plane across `split`. All given in the picture's world; kept in the rest frame of `bone`."""
     G, J, A0 = K.G_[bone], K.J_[bone], K.A_[bone]; back = lambda v: A0 + (v - J) @ G      # picture -> rest
     g = np.random.default_rng(seed); ax = unit(V(*axis)); s = unit(V(*split)); fr = unit(V(*front) - s * np.dot(V(*front), s)); Q = np.stack([unit(np.cross(ax, V(0, 0, 1) if abs(ax[2]) < .9 else V(1, 0, 0))), ax, unit(np.cross(unit(np.cross(ax, V(0, 0, 1) if abs(ax[2]) < .9 else V(1, 0, 0))), ax))], 1)
-    n = 24; i = np.arange(n) + .5; ph = np.arccos(1 - 2 * i / n); th = i * 2.39996; D_ = np.c_[np.sin(ph) * np.cos(th), np.cos(ph), np.sin(ph) * np.sin(th)] + g.normal(0, .16, (n, 3)); D_ = unit3(D_); d = R_ * g.uniform(.72, 1.16, n) * np.linalg.norm(D_ * np.array(sq), axis=1); N = D_ @ Q.T
-    for side, ang, off in ((1, 7., .24), (-1, 9., -.14)):
-        gap = .045
+    n = 30; i = np.arange(n) + .5; ph = np.arccos(1 - 2 * i / n); th = i * 2.39996; D_ = np.c_[np.sin(ph) * np.cos(th), np.cos(ph), np.sin(ph) * np.sin(th)] + g.normal(0, .16, (n, 3)); D_ = unit3(D_); d = R_ * g.uniform(.72, 1.16, n) * np.linalg.norm(D_ * np.array(sq), axis=1); N = D_ @ Q.T
+    for side, ang, off in ((1, 3.5, .10), (-1, 4.0, -.06)):
+        gap = .022
         m = s * side      # this half lies on the side m of the split
         HS = np.vstack([np.c_[N, -(N @ C + d)], np.r_[-m, m @ C + (gap + off * side) * R_]]); iv = HalfspaceIntersection(HS, C + s * R_ * (off + side * .36)).intersections; f = hull(iv); nn = unit3(np.cross(iv[f[:, 1]] - iv[f[:, 0]], iv[f[:, 2]] - iv[f[:, 0]])); cutf = (nn @ -m) > .995
         hinge = C - fr * R_ * .85; hx = unit(np.cross(fr, m)); a = np.radians(ang); ca, sa = np.cos(a), np.sin(a)
@@ -90,13 +90,13 @@ def geode(C, R_, axis, front, split, bone, seed, sq=(1., 1.18, 1.)):
         if np.cross(v[ff[0, 1]] - v[ff[0, 0]], v[ff[0, 2]] - v[ff[0, 0]]) @ -m < 0: ff = ff[:, ::-1]
         K.put(back(turn(v)), ff, xs, geo_in, bone, False, ang=25.)
         for q in range(13):      # crystals stand in the split
-            r_ = np.sqrt((q + .5) / 13) * .60; a_ = q * 2.4 + side; base_ = cen + (u1 * np.cos(a_) + u2 * np.sin(a_)) * r_ * R_ * .95 + m * R_ * .16; tip = unit(-m + (u1 * np.cos(a_) + u2 * np.sin(a_)) * .5 + fr * .25); L_ = R_ * g.uniform(.24, .44) * (1.15 - .5 * r_)
+            r_ = np.sqrt((q + .5) / 13) * .60; a_ = q * 2.4 + side; base_ = cen + (u1 * np.cos(a_) + u2 * np.sin(a_)) * r_ * R2 * 1.05 + m * R_ * .12; tip = unit(-m + (u1 * np.cos(a_) + u2 * np.sin(a_)) * .5 + fr * .25); L_ = R_ * g.uniform(.20, .36) * (1.25 - .3 * r_)
             bp = back(turn(base_[None]))[0]; tp = back(turn((base_ + tip * .1)[None]))[0]; K.shard(bp, tp - bp, L_, R_ * g.uniform(.070, .120), gem, bone, False, sides=5, seed=seed * 40 + q + side, point=.42)
-    v, f = ek.blob(np.random.default_rng(seed + 1), 1); K.put(back(C + s * .05 * R_ + unit3(v) * R_ * .34), f, .5, core, bone, False, ang=8.)
+    v, f = ek.blob(np.random.default_rng(seed + 1), 1); K.put(back(C + s * .02 * R_ + unit3(v) * R_ * .55 * np.where(np.abs(unit3(v) @ s) > .2, .2 / np.maximum(np.abs(unit3(v) @ s), .2), 1.)[:, None]), f, .5, core, bone, False, ang=8.)
     for q in range(20):      # sharp knobs of rock on the outside
         e = unit(g.normal(0, 1, 3)); j = np.argmin(d / np.maximum(N @ e, 1e-6) + (N @ e <= 0) * 99); r_ = min(d[k_] / (N[k_] @ e) for k_ in range(n) if N[k_] @ e > 1e-6)
         if abs(e @ s) < .36: continue
-        m = s * np.sign(e @ s); hinge = C - fr * R_ * .85; hx = unit(np.cross(fr, m)); a = np.radians(8.); p_ = C + e * r_ * .95; p_ = hinge + (p_ - hinge) * np.cos(a) + np.cross(hx, p_ - hinge) * np.sin(a) + hx * np.dot(p_ - hinge, hx) * (1 - np.cos(a)); K.chunk(back(p_), R_ * g.uniform(.17, .33), ROCK, bone, seed * 9 + q, (1., .85, 1.), 9, None, False)
+        m = s * np.sign(e @ s); hinge = C - fr * R_ * .85; hx = unit(np.cross(fr, m)); a = np.radians(3.5); p_ = C + e * r_ * .95; p_ = hinge + (p_ - hinge) * np.cos(a) + np.cross(hx, p_ - hinge) * np.sin(a) + hx * np.dot(p_ - hinge, hx) * (1 - np.cos(a)); K.chunk(back(p_), R_ * g.uniform(.17, .33), ROCK, bone, seed * 9 + q, (1., .85, 1.), 9, None, False)
 # ================================================================ pose: the leap gathers: long and low, one fist low and heavy, one raised
 D = np.radians
 K.pose = {'hips': [D(14), D(4), 0], 'spine': [D(5), D(3), 0], 'chest': [D(3), D(4), 0], 'neck': [D(-10), D(4), 0], 'head': [D(-10), D(8), D(-4)], 'tail0': [D(-4), D(-8), 0], 'tail1': [D(-2), D(-10), 0], 'tail2': [D(-3), D(-6), 0], 'tail3': [D(-6), D(-4), 0]}
@@ -111,8 +111,8 @@ def fore(bone, w):      # the rock begins at the elbow and swallows the forearm
 fore('fbR', .95); fore('fbL', 1.10)
 def put_geode(side, R_, out, front, split, seed):
     bone = 'fc' + side; wr = A_[2] * V(1 if side == 'R' else -1, 1, 1); W = J_[bone] + G_[bone] @ (wr - K.A_[bone]); el = J_['fb' + side] ; ax = unit(W - el); geode(W + ax * R_ * out, R_, ax, front, split, bone, seed)
-put_geode('R', .185, .62, (.55, -.05, .83), (.25, .93, -.25), 5)
-put_geode('L', .235, .55, (.05, .15, 1.), (-.85, .50, -.05), 11)
+put_geode('R', .190, .62, (.55, -.05, .83), (.85, .45, -.28), 5)
+put_geode('L', .235, .55, (.05, .25, 1.), (-.70, .72, -.05), 11)
 # ================================================================ pouch: a soft pocket, light inside
 PC = V(0, .815, .06)
 def rimc(a): x = np.sin(a) * .165; y = .850 + .075 * np.sin(a) ** 2; p, _ = K.hit(V(x, y, -.10), V(0, 0, 1), .7); return p
@@ -126,7 +126,7 @@ def pouch(A, N, q, P):
     d, j = cKDTree(CL).query(P); under = P[:, 1] - CL[j, 1]; m = smooth(.13, .03, d) * smooth(.012, -.010, under) * smooth(.21, .08, np.abs(P[:, 0])) * (P[:, 2] > 0); return m, '#ffc468', .55
 K.pal('claw', ['#3a1c44', '#b89098', '#fff0dc'], rough=.6)
 K.coat('#c24a28', '#c24a28', '#ffe8cc', tex='fur', size=.035, relief=.45, tone=.10, gap=.18, mouthc='#6a1a30', rough=.9, marks=[dust, pouch,
-    K.m_head('#5a1c34', eo, (.078, .064, .080), .45), K.m_head('#b06478', (0, -.020, .420), (.130, .085, .080), .9), K.m_head('#2c0e30', (0, -.006, .446), (.088, .052, .056), .20), K.m_line('#3a1030', [(0, -.045, .466), (0, -.104, .436)], .0085, head=True), K.m_head('#e8808a', (.20, .42, -.12), (.07, .20, .045), .5)])
+    K.m_head('#5a1c34', eo, (.078, .064, .080), .45), K.m_head('#d89878', (0, -.040, .385), (.120, .075, .100), .9), K.m_head('#2c0e30', (0, -.006, .446), (.088, .052, .056), .20), K.m_line('#3a1030', [(0, -.045, .466), (0, -.104, .436)], .0085, head=True), K.m_head('#d87084', (.20, .42, -.12), (.062, .19, .045), .5)])
 K.claw(1.5)
 # crystals on the tips of the ears
 tip = h(*ET); d0 = unit(tip - h(.088, .140, -.060))

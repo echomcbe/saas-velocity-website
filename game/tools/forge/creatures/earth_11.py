@@ -63,12 +63,12 @@ for j in range(0, nS, 4): v_, f_ = ek.blob(np.random.default_rng(j), 1); K.put(u
 # ================================================================ feathers
 K.pal('ink', ['#080c26', '#14286a', '#2a66c8'], rough=.45); K.pal('gloss', ['#14082c', '#3a1670', '#8a48cc'], rough=.45); K.pal('moss', ['#04161c', '#0a4a40', '#22a878'], rough=.45); K.pal('prim', ['#f0d8c0', '#fff4e6', '#ffffff'], rough=.7, rib='#d8a878'); K.pal('sec', ['#140e26', '#2c2050', '#5a4488'], rough=.6); K.pal('lashes', ['#0c0616', '#1c1030'])
 bf = lambda P: (P - K.bc) @ K.bf
-K.pelt((0, .42, -.62), (.40, 1.62, .74), lambda P, N: (P[:, 1] > .62) & (P[:, 1] < 1.20 - .06 * (P[:, 2] > .55)) & ~((P[:, 1] > 1.02) & (P[:, 2] > .62)) & (np.linalg.norm(P - hc, axis=1) > .20 * H + .02), lambda P, N: np.c_[N[:, 0] * .5, np.full(len(P), -.75), np.full(len(P), -.85)], lambda P, N: np.interp(P[:, 1], [.66, .91, 1.10, 1.22], [.27, .22, .11, .07]), lambda P, N: np.interp(P[:, 1], [.8, 1.1, 1.25], [.040, .034, .024]), lambda P, N: (lambda v_: np.where(v_ > .56, 'gloss', np.where(v_ < .49, 'moss', 'ink')))(noise3(P * V(1, 1.6, 1), 3.2, 2) + .10 * (P[:, 1] - .9)), lift=.16, width=.17, sag=.35, m=5)
-K.pair('wa', 'chest', V(.20, 1.10, .22)); WD = unit(V(.05, -.34, -1))
+K.pelt((0, .42, -.62), (.40, 1.62, .74), lambda P, N: (P[:, 1] > .62) & (P[:, 1] < 1.20 - .06 * (P[:, 2] > .55)) & ~((P[:, 1] > 1.02) & (P[:, 2] > .62)) & (np.linalg.norm(P - hc, axis=1) > .20 * H + .02), lambda P, N: np.c_[N[:, 0] * .5, np.full(len(P), -.75), np.full(len(P), -.85)], lambda P, N: np.interp(P[:, 1], [.66, .91, 1.10, 1.22], [.27, .22, .11, .07]), lambda P, N: np.interp(P[:, 1], [.8, 1.1, 1.25], [.047, .040, .028]), lambda P, N: (lambda v_: np.where(v_ > .56, 'gloss', np.where(v_ < .49, 'moss', 'ink')))(noise3(P * V(1, 1.6, 1), 3.2, 2) + .10 * (P[:, 1] - .9)), lift=.16, width=.185, sag=.35, m=4)
+WD = unit(V(.05, -.34, -1))
 for j, (y0, n_, L0, w_, pal) in enumerate(((-.030, 6, .50, .050, 'sec'), (.020, 6, .36, .046, 'gloss'), (.065, 5, .22, .040, 'ink'))):      # three rows, laid like tiles; behind its back like a professor
     for i in range(n_):
-        t = i / (n_ - 1); o, nn = K.hit(V(.02, .97 + .15 * (1 - t) + y0, .24 - .30 * t), V(1, .22, 0), .6); d = unit(WD + V(0, -.42 * (1 - t), 0)); q = o + nn * (.020 + .010 * j); K.leaf(q, d, nn, L0 * (.80 + .30 * t), w_, pal, 'waR', 'feather')
-        if j == 0: K.shard(q + d * L0 * (.80 + .30 * t) * .86, d, .115, .032, sand, 'waR', True, sides=5, seed=10 + i, flat=.35)      # stone tips
+        t = i / (n_ - 1); o, nn = K.hit(V(.02, .97 + .15 * (1 - t) + y0, .24 - .30 * t), V(1, .22, 0), .6); d = unit(WD + V(0, -.42 * (1 - t), 0)); q = o + nn * (.020 + .010 * j); K.leaf(q, d, nn, L0 * (.80 + .30 * t), w_, pal, 'chest', 'feather')
+        if j == 0: K.shard(q + d * L0 * (.80 + .30 * t) * .86, d, .115, .032, sand, 'chest', True, sides=5, seed=10 + i, flat=.35)      # stone tips
 for i, a in enumerate(np.linspace(-.5, .5, 5)): K.leaf(K.tail[0] + K.bf * .02, V(a * .9, -.55, -1), (0, 1, -.4), .46 - .10 * abs(a), .060, 'prim' if i % 2 else 'sec', 'tail0', 'feather', mirror=False)
 for i in range(6): t = i / 5; K.tuft(h(.02 + .02 * (i % 2), .10 - .22 * t, -.20 - .03 * t), V(.15 * (i % 2), -.35 + .1 * t, -1), V(0, .5, -1), .20 - .05 * t, .022, 'head', 'ink', .25, .05)
 for i, q in enumerate(()):

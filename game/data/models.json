@@ -9523,7 +9523,7 @@
  "fire_L1": {
   "file": "assets/creatures/fire_L1.glb",
   "far": "assets/creatures/fire_L1_far.glb",
-  "tris": 41807,
+  "tris": 43496,
   "head": [
    0,
    2.69,

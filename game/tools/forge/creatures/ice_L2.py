@@ -74,6 +74,10 @@ strands(P, N, d, L, np.clip(L * .24, .040, .11), tex, bone_(P), lift=.09, sag=.2
 def head_keep(P): q = hq(P); return ishead(P) & ~isface(P) & (q[:, 1] > -.16) & (q[:, 2] < .17)
 P = roots((0, 1.8, .1), (.7, 3.0, 1.3), head_keep, lambda P: np.full(len(P), .058), 200000, 9); N = grads(K.base, P); q = hq(P); o = q * V(1, 1, 0); o = unit3_(o); L = lerp(.14, .36, smooth(.12, -.14, q[:, 2])) * rg.uniform(.8, 1.2, len(P)); print('head strands', len(P) * 2)
 strands(P, N, o * V(.8, .5, 1) + V(0, -.45, -1.0), L, np.clip(L * .20, .030, .065), np.char.add('hair', rg.integers(0, 3, len(P)).astype(str)), np.full(len(P), 'head'), lift=.14, sag=.08)
+hy = np.linspace(-1.95, 1.95, 62)
+for row, (rx, ry, z_, l_) in enumerate(((.172, .182, .085, .15), (.190, .200, .030, .24), (.212, .222, -.040, .32))):
+    a_ = hy + row * .03; P = np.array([h(rx * np.sin(q), -.035 + ry * np.cos(q), z_) for q in a_[a_ > 0]]); P, N = K.snug(P, 4); P = P + N * (.030 - .006 * row); o = unit3_(np.c_[np.sin(a_[a_ > 0]) * .55, np.cos(a_[a_ > 0]) * .55 - .25, -np.full(len(P), .75)])
+    strands(P, N, o, l_ * H * .62 * rg.uniform(.85, 1.15, len(P)), np.full(len(P), .048), np.char.add('hair', rg.integers(0, 3, len(P)).astype(str)), np.full(len(P), 'head'), lift=.20 - .04 * row, sag=.06, lean=.6)
 # ================================================================ the beard: one waterfall of silver from cheeks and chin, its ends freezing to ice
 S.tex('beard', 1024, 256, comb(['#aab8e6', '#dce4fc', '#ffffff', '#f4f8ff', '#cfeefd', '#86d4f6'], 6.3, .62, .14, n=6), blend=False, rough=.55)
 def fall(p, L, w, out, bone, side=0.):
@@ -99,7 +103,7 @@ for i in range(4): x = .80 + .145 * i; cry(V(x, .34, .93), (.12 * (i - 1.5), .75
 def facets(C, R, sides, tone, bone, jit=.16, squash=1.):
     """A shell of flat ice planes round the line C: every triangle keeps its own corners, so it shines as one cut face."""
     T_ = unit3_(np.gradient(C, axis=0)); a0 = np.cross(T_, V(0, 0, 1.) if abs(T_[:, 2]).max() < .9 else V(1., 0, 0)); a0 = unit3_(a0); a1 = np.cross(T_, a0); n = len(C)
-    rings = [np.array([C[k] + (a0[k] * np.cos(q) + a1[k] * np.sin(q) * squash) * R[k] * (1 + jit * rg.uniform(-1, 1)) for q in (np.arange(sides) + .5 * (k % 2)) / sides * TAU]) for k in range(n)]
+    rings = [np.array([C[k] + (a0[k] * np.cos(q) + a1[k] * np.sin(q) * squash) * R[k] * (1 + jit * rg.uniform(-1, 1)) for q in (np.arange(sides) + .12 * k) / sides * TAU]) for k in range(n)]
     vv, tt = [], []
     for k in range(n - 1):
         for i in range(sides):
@@ -107,9 +111,9 @@ def facets(C, R, sides, tone, bone, jit=.16, squash=1.):
             for tri in ((A_, B_, D_), (B_, E_, D_)) if not k % 2 else ((A_, E_, D_), (A_, B_, E_)):
                 tri = list(tri); nn = np.cross(tri[1] - tri[0], tri[2] - tri[0]); mid = np.mean(tri, 0)
                 if nn @ (mid - (C[k] + C[k + 1]) / 2) < 0: tri = tri[::-1]
-                j = rg.uniform(-.16, .16) + (.42 if sides == 8 and i in ((k + 1) % sides, (k + 5) % sides) else 0); vv += tri; tt += [float(np.clip(tone[k if q is A_ or q is B_ else k + 1] + j + rg.uniform(-.07, .07), 0, .99)) for q in tri]
+                j = .20 * np.sin(2.4 * i + 1.3 * k) + (.30 if sides == 7 and i == (k + 1) % sides else 0); vv += tri; tt += [float(np.clip(tone[k if q is A_ or q is B_ else k + 1] + j + rg.uniform(-.015, .015), 0, .99)) for q in tri]
     K.parts.append(((np.array(vv), np.arange(len(vv)).reshape(-1, 3), np.c_[np.array(tt) + 2 * K.T('ice'), np.zeros(len(vv))]), 8, bone, True))
-facets(line([lerp(EL, WR, t) for t in (.02, .22, .45, .68, .86, 1.02)], 6), [.24, .33, .39, .41, .36, .25], 8, [.95, .68, .52, .36, .24, .16], 'fbR')
+facets(line([lerp(EL, WR, t) for t in (.02, .40, .74, 1.02)], 4), [.25, .40, .42, .26], 7, [.92, .60, .34, .16], 'fbR', .13)
 facets(np.array([V(1.02, .52, .66), V(1.02, .40, .72), V(1.02, .28, .78), V(1.02, .17, .80)]), [.24, .34, .30, .16], 9, [.22, .30, .22, .12], 'fcR', .10, .82)
 for i in range(4):
     x = .80 + .145 * i; z = .94 - .035 * abs(i - 1.3); facets(np.array([V(x, .42, z - .13), V(x, .34, z - .01), V(x, .25, z + .045), V(x, .13, z - .02), V(x, .06, z - .09)]), [.05, .100, .102, .085, .045], 6, [.55, .60, .40, .20, .10], 'fcR', .10)
@@ -118,7 +122,7 @@ facets(np.array([V(.84, .44, .66), V(.69, .26, .80), V(.71, .13, .88), V(.77, .0
 def mix3(n, c): return np.broadcast_to(hexc(c), (n, 3))
 def folds(P):
     q = hq(P); x, y, z = q[:, 0], q[:, 1], q[:, 2]; wob = noise3(P, 9., 2) - .5
-    brow = sum(smooth(.010, .003, np.abs(y - c + 1.1 * x * x - .014 * wob)) for c in (.112, .134)) * smooth(.14, .08, x) * smooth(.12, .2, z)
+    brow = sum(smooth(.010, .003, np.abs(y - c + 1.1 * x * x - .014 * wob)) for c in (.140,)) * smooth(.14, .08, x) * smooth(.12, .2, z)
     under = sum(smooth(.009, .003, np.abs(np.hypot((x - .082) * .9, y - .030) - r + .01 * wob)) for r in (.068, .088)) * smooth(.022, -.002, y)
     muz = sum(smooth(.009, .003, np.abs(x - c - .55 * np.maximum(-.03 - y, 0) + .012 * wob)) for c in (.074, .100)) * smooth(-.120, -.100, y) * smooth(-.020, -.045, y) * smooth(.16, .22, z)
     top = smooth(.008, .002, np.abs(y + .012 - .35 * x * x + .010 * wob)) * smooth(.07, .05, x) * smooth(.24, .29, z)
@@ -128,11 +132,11 @@ def skin(A, N, q, P):
     qq = hq(P); c = mix(mix3(len(P), '#48628c'), hexc('#6680a8'), smooth(.35, .75, noise3(P, 5., 3)))
     c = mix(c, hexc('#89a3c4'), smooth(1.25, .55, np.linalg.norm((qq - V(0, -.085, .28)) / V(.13, .085, .13), axis=1))); c = mix(c, hexc('#9bb6d6'), .7 * smooth(.35, .9, N[:, 1])); c = mix(c, hexc('#141d36'), .75 * folds(P))
     c = c * (1 - .16 * smooth(.60, .80, noise3(P, 38., 2)))[:, None]
-    fr = .8 * smooth(.60, .74, noise3(P, 55., 2)) * smooth(.085, .12, qq[:, 1] + .5 * qq[:, 0] ** 2); c = mix(c, hexc('#e4f4ff'), np.clip(fr + .30 * smooth(.130, .165, qq[:, 1]), 0, 1))
+    fr = .5 * smooth(.66, .78, noise3(P, 70., 2)) * smooth(.11, .15, qq[:, 1]); c = mix(c, hexc('#e4f4ff'), np.clip(fr, 0, 1))
     return skinm(P), c, .05
 def socket(A, N, q, P): d = np.linalg.norm((hq(P) - V(.082, .024, .158)) * V(1, 1.25, .8), axis=1); return smooth(.088, .068, d), '#2a3a5e', .0
 def nosepad(A, N, q, P): q_ = hq(P); return smooth(1.2, .85, np.linalg.norm((q_ - V(0, -.045, .325)) / V(.085, .042, .050), axis=1)), mix(mix3(len(P), '#2a3a60'), hexc('#56749e'), smooth(.2, .8, N[:, 1])), .0
-def lips(A, N, q, P): q_ = hq(P); y0 = -.130 - .45 * q_[:, 0] ** 2; return smooth(.018, .006, np.abs(q_[:, 1] - y0)) * smooth(.15, .10, q_[:, 0]) * smooth(.14, .2, q_[:, 2]), '#141a34', .0
+def lips(A, N, q, P): q_ = hq(P); y0 = -.130 - .45 * q_[:, 0] ** 2; return smooth(.010, .003, np.abs(q_[:, 1] - y0)) * smooth(.15, .10, q_[:, 0]) * smooth(.14, .2, q_[:, 2]), '#141a34', .0
 def hands(A, N, q, P): b_ = (P[:, 1] < .20) & (P[:, 2] > -.40); return b_.astype(float), mix(mix3(len(P), '#2c3c62'), hexc('#5a749e'), smooth(.45, .75, noise3(P, 8., 3))), .0
 def glacier(A, N, q, P):
     w = noise3(P, 2.2, 3); k = np.clip((P[:, 1] - .05) / 1.25 + .60 * (w - .5) + .20 * N[:, 1], 0, 1); c = ramp(['#0a2f7e', '#1257b4', '#1e8ad6', '#52c4ee', '#b4eefc', '#eef8ff'], k)

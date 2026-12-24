@@ -102,7 +102,7 @@ hero_.eye_paint = eye
 # ================================================================ the pose: upright, shy, head a little down and to the side
 K.pose = dict(hips=[D(-9), 0, D(3)], spine=[D(-5), 0, D(-3)], chest=[D(1), D(3), D(-2)], neck=[D(11), D(3), D(5)], head=[D(12), D(19), D(13)], eaR=[D(-10), 0, D(-12)], eaL=[D(-4), 0, D(8)])
 PB = lambda n: (n, b.bones[b.names[n]][2]); CH = [PB('hips'), PB('spine'), PB('chest')]
-HELD = {1: V(.050, .425, .335), -1: V(-.075, .485, .325)}
+OUT = V(-.046, -.050, .004); HELD = {1: V(.050, .425, .335) + OUT, -1: V(-.075, .485, .325) + OUT}
 for s_ in (1, -1): plant(K, 'f', FR, HELD[s_], s_, CH, unit(V(-s_ * .70, .05, .70)))
 plant(K, 'b', BK, V(.150, .036, .120), 1, [PB('hips')], (-.15, -.12, 1.)); plant(K, 'b', BK, V(-.105, .036, .185), -1, [PB('hips')], (.85, -.14, .55))      # weight on the right foot, the left one turns in
 def torest(chain, p):
@@ -111,11 +111,11 @@ def torest(chain, p):
 # ================================================================ the garden
 def garden():
     DC = V(0, .46, -.11)                                                  # the middle of the back, from where the spines point
-    for n_, at, par in (('orb1', (.17, .66, -.22), 'spine'), ('orb2', (-.17, .62, -.20), 'spine'), ('orb3', (0, .45, -.30), 'spine'), ('veil1', (.005, 1.325, .070), 'chest')): B(n_, par, at)
+    for n_, at, par in (('veil1', (.005, 1.325, .070), 'chest'),): B(n_, par, at)
     K.pal('thorn', ['#2e2a16', '#4c4c22', '#8c8a44', '#ecd9a0'], rough=.7, glow=(.0, .05))
     K.pal('thorn2', ['#241a10', '#4a3222', '#8a6844', '#f4dcb4'], rough=.7)
     K.pal('stem', ['#3c3a1c', '#545c28', '#6c7c34', '#869a44'], rough=.8, glow=(.0, .06))
-    K.pal('heart', ['#ffd060', '#ffeaa0', '#fffbe4'], glow=1.)
+    K.pal('heart', ['#ff7a28', '#ff9a30', '#ffbc50'], glow=1.)
     # ------------------------------------------------------------ pictures: dark petals outside, a warm bright core inside; leaves with a rib
     NIGHT = hexc('#17414e')
     def petal_tex(base, mid, tip, rim, warm, kind, seed, night):
@@ -123,17 +123,18 @@ def garden():
             w = nz(t, x, 3., 3.2, seed, 3) - .5; v = smooth(.55, .95, np.abs(np.sin((x * (3.4 - 1.2 * t) + seed) * np.pi))) * smooth(.05, .3, t) * smooth(.95, .5, t)
             ed_ = np.maximum(smooth(.84, .99, t), smooth(.76, .99, np.abs(x)) * smooth(.3, .7, t))
             if kind == 'out':      # two steps darker, only the rim catches the light
-                c = ramp2([base, mid, mid, rim], t * .8 + .14 + .2 * w) * .92; c = c * (1 - .12 * v)[..., None]; c = mix(c, hexc(tip), ed_ * .65); e = c * .05
+                c = ramp2([base, mid, mid, rim], t * .8 + .14 + .2 * w) * .92; c = c * (1 - .12 * v)[..., None]; c = mix(c, hexc(base) * .6, ed_ * .75); e = c * .05
             else:
                 lamp = np.exp(-((t - .36) / .44) ** 2) * (1 - .45 * x ** 2); c = ramp2([tip, rim, tip, mid, base], t * .95 + .12 * w); c = mix(c, hexc(warm), np.clip(lamp * 1.2 - .25, 0, 1)); c = c * (1 - .09 * v - .28 * smooth(.62, 1., np.abs(x)) * smooth(.2, .6, t))[..., None]
-                e = hexc(warm) * (.78 * np.clip(lamp * 1.15 - .12, 0, 1) * (1 - .4 * v))[..., None] + c * .10
-            if night: c = mix(c, NIGHT, .42); e = e * .55
+                e = hexc(warm) * (1.0 * np.clip(lamp * 1.2 - .05, 0, 1) * (1 - .3 * v))[..., None] + c * .28
+            if night: c = mix(c, NIGHT, .42 if kind == 'out' else .18); e = e * (.55 if kind == 'out' else .85)
             return c, 1. + 0 * t, e
         return f
     COL = dict(wine=('#62083c', '#a8105a', '#d8326e', '#ff8cb0', '#ffb45e'), rose=('#6e0c34', '#a81e50', '#f86a90', '#ffc0c6', '#ffd27a'), apri=('#8a2418', '#b8421e', '#ff9448', '#ffd294', '#ffe27a'), moon=('#8c6a90', '#b89cb4', '#fbeede', '#fffdf4', '#ffe7a0'))
+    LIT = dict(wine=('#70083c', '#b81458', '#f8486c', '#ff8088', '#ff7c28'), rose=('#8a1040', '#cc285a', '#ff6478', '#ff9890', '#ff8c30'), apri=('#a02412', '#d8421a', '#ff7c2c', '#ffa04c', '#ff9418'), moon=('#a83458', '#dc5468', '#ff8668', '#ffac88', '#ff9830'))
     for i, (k_, q) in enumerate(COL.items()):
         for night, sfx in ((False, ''), (True, 'N')):
-            G.tex(k_ + sfx, 96, 160, petal_tex(*q, 'out', i + 1, night), True); G.tex(k_ + 'L' + sfx, 96, 160, petal_tex(*q, 'lit', i + 11, night), True)
+            G.tex(k_ + sfx, 96, 160, petal_tex(*q, 'out', i + 1, night), True); G.tex(k_ + 'L' + sfx, 96, 160, petal_tex(*LIT[k_], 'lit', i + 11, night), True)
     def leaf_tex(cs, seed, vein='#b4cc7a', edge='#8a3a3a'):
         def f(t, x):
             w = nz(t, x, 4., 3., seed, 3) - .5; c = ramp2(cs, t * .8 + .1 + .5 * w); rib = np.exp(-(x / .07) ** 2) * smooth(.98, .6, t); side = np.exp(-(np.abs(((t * 4.2 - np.abs(x) * 1.6) % 1) - .5) / .09) ** 2) * smooth(.06, .2, np.abs(x)) * smooth(.95, .7, np.abs(x))
@@ -155,6 +156,14 @@ def garden():
     def thorn(p, n, d, L, r, bone, pal='thorn'):
         n, d = unit(V(*n)), unit(V(*d)); p = V(*p)
         G.tube([p - n * r, p + unit(n + d * .25) * L * .45, p + unit(n + d * .9) * L], [r, r * .62, .0007], pal, bone, n=3, seg=4)
+    def mark(): return len(G.sh), len(K.parts)
+    def stay(mk, bone):
+        """The pose turns the chest a little further than the spine: what now rides on the chest is set back by that, so the picture stays as it was."""
+        if bone != 'chest': return
+        t0, M0 = world(K, CH[:2], V(0, 0, 0)); t1, M1 = world(K, CH, V(0, 0, 0)); A_ = M1.T @ M0; d_ = M1.T @ (t0 - t1)
+        for k in range(mk[0], len(G.sh)): n_, v, nn, uv, f, w = G.sh[k]; G.sh[k] = (n_, v @ A_.T + d_, nn @ A_.T, uv, f, w)
+        for k in range(mk[1], len(K.parts)):
+            q, mat, bn, mir = K.parts[k]; assert not mir; K.parts[k] = ((q[0] @ A_.T + d_, *q[1:]), mat, bn, mir)
     # ------------------------------------------------------------ one rose
     def rose(c, up, R, kind, col, bone, spin=0., stemto=None):
         c = V(*c); N_ = 'N' if c[1] < .56 else ''; A = align(unit(V(*up)), (0, 0, 1) if abs(unit(V(*up))[2]) < .9 else (0, 1, 0)); ax, up_, az = A[:, 0], A[:, 1], A[:, 2]
@@ -190,18 +199,20 @@ def garden():
             j = 2 + i * 8 // max(1, thorns); T = unit(C[j + 1] - C[j - 1]); o = unit(np.cross(T, rg.normal(0, 1, 3))); thorn(C[j] + o * r * .6, o, -T, .034, .0065, bone, 'thorn2')
         return C
     def onback(d, inset=.012): p, n = K.hit(DC, unit(V(*d)), .9); return p - n * inset, n
-    # ------------------------------------------------------------ the roses: a wild hill, high on one side. (centre, size, kind, colour, facing, bone)
-    ROSES = [((.335, .640, -.040), .092, 'open', 'wine', (.75, .50, .60), 'orb1'), ((.250, .930, -.200), .112, 'open', 'rose', (.45, .60, .66), 'orb1'), ((-.385, .680, .000), .090, 'open', 'apri', (-.55, .50, .65), 'orb2'), ((-.405, .940, -.010), .096, 'open', 'rose', (-.50, .50, .70), 'orb2'), ((-.405, 1.100, -.030), .084, 'open', 'apri', (-.35, .55, .76), 'orb2'), ((-.485, .805, -.005), .074, 'half', 'wine', (-.75, .40, .55), 'orb2'),
-             ((.405, .800, -.190), .078, 'half', 'apri', (.80, .55, .25), 'orb1'), ((.085, 1.105, -.245), .082, 'half', 'wine', (.05, .85, .50), 'orb1'), ((-.270, 1.060, -.120), .074, 'half', 'apri', (-.55, .62, .55), 'orb2'),
-             ((.385, .460, -.210), .076, 'half', 'rose', (.95, .30, .10), 'orb3'), ((.110, .690, -.385), .085, 'open', 'apri', (.35, .40, -.85), 'orb3'), ((-.190, .520, -.335), .072, 'half', 'wine', (-.55, .30, -.75), 'orb3'),
-             ((.345, 1.085, -.160), .056, 'bud', 'apri', (.45, .88, .10), 'orb1'), ((.180, 1.200, -.210), .048, 'bud', 'moon', (.15, .98, .05), 'orb1'), ((.465, .960, -.150), .046, 'bud', 'wine', (.72, .68, .05), 'orb1'),
-             ((-.140, 1.150, -.180), .054, 'bud', 'apri', (-.25, .95, .10), 'orb2'), ((-.500, .930, -.080), .050, 'bud', 'moon', (-.70, .70, .15), 'orb2'), ((-.390, .520, -.140), .044, 'bud', 'wine', (-.92, .38, .10), 'orb2'),
-             ((.270, .280, -.305), .046, 'bud', 'moon', (.75, .15, -.60), 'orb3'), ((.020, .895, -.345), .064, 'bud', 'rose', (.05, .80, -.55), 'orb3'), ((.335, .640, -.320), .056, 'bud', 'wine', (.70, .45, -.50), 'orb3'), ((-.300, .710, -.290), .052, 'bud', 'apri', (-.65, .55, -.50), 'orb2')]
-    for i, (c, R, kind, col, up, bone) in enumerate(ROSES):
+    # ------------------------------------------------------------ the roses: a wild hill, high on one side. (centre, size, kind, colour, facing)
+    ROSES = [((.335, .640, -.040), .092, 'open', 'wine', (.75, .50, .60)), ((.250, .930, -.200), .112, 'open', 'rose', (.45, .60, .66)), ((-.385, .680, .000), .090, 'open', 'apri', (-.55, .50, .65)), ((-.405, .940, -.010), .096, 'open', 'rose', (-.50, .50, .70)), ((-.405, 1.100, -.030), .084, 'open', 'apri', (-.35, .55, .76)), ((-.485, .805, -.005), .074, 'half', 'wine', (-.75, .40, .55)),
+             ((.405, .800, -.190), .078, 'half', 'apri', (.80, .55, .25)), ((.085, 1.105, -.245), .082, 'half', 'wine', (.05, .85, .50)), ((-.270, 1.060, -.120), .074, 'half', 'apri', (-.55, .62, .55)),
+             ((.385, .460, -.210), .076, 'half', 'rose', (.95, .30, .10)), ((.110, .690, -.385), .085, 'open', 'apri', (.35, .40, -.85)), ((-.190, .520, -.335), .072, 'half', 'wine', (-.55, .30, -.75)),
+             ((.345, 1.085, -.160), .056, 'bud', 'apri', (.45, .88, .10)), ((.180, 1.200, -.210), .048, 'bud', 'moon', (.15, .98, .05)), ((.465, .960, -.150), .046, 'bud', 'wine', (.72, .68, .05)),
+             ((-.140, 1.150, -.180), .054, 'bud', 'apri', (-.25, .95, .10)), ((-.500, .930, -.080), .050, 'bud', 'moon', (-.70, .70, .15)), ((-.390, .520, -.140), .044, 'bud', 'wine', (-.92, .38, .10)),
+             ((.270, .280, -.305), .046, 'bud', 'moon', (.75, .15, -.60)), ((.020, .895, -.345), .064, 'bud', 'rose', (.05, .80, -.55)), ((.335, .640, -.320), .056, 'bud', 'wine', (.70, .45, -.50)), ((-.300, .710, -.290), .052, 'bud', 'apri', (-.65, .55, -.50))]
+    for i, (c, R, kind, col, up) in enumerate(ROSES):
+        bone = 'chest' if c[1] > .75 else 'spine'; mk = mark()
         c, up = V(*c), unit(V(*up)); root, n = onback(c - DC); base = c - up * R * .12
         stalk(root, base, (n + V(0, .3, 0) - up * .2) * .05, .016 if R > .07 else .012, bone, 3); rose(c, up, R, kind, col, bone, i * 1.9)
         side = unit(np.cross(up, V(.2, .1, 1)))
         for k_, sg in enumerate((1, -1)): sprig(lerp(root, base, .55 + .2 * k_), side * sg - up * .1 + n * .2, up + V(0, 0, .5), .085 if R > .07 else .065, bone)
+        stay(mk, bone)
     # ------------------------------------------------------------ leaves over the upper back, spines everywhere lower down
     GA = np.pi * (3 - 5 ** .5)
     def sphere(n):
@@ -211,11 +222,13 @@ def garden():
         if d[2] > .25 or d[1] < -.15: continue
         p, n = onback(d)
         if not clear(p) or p[1] < .54: continue
-        t = unit(V(n[0] * .5, -.6, n[2] * .5) + rg.normal(0, .35, 3)); sprig(p + n * .015, t + n * .35, n + V(0, .5, 0), rg.uniform(.075, .105) * (1.1 if p[1] > .55 else .9), 'orb1' if p[0] > .08 and p[1] > .55 else 'orb2' if p[0] < -.08 and p[1] > .5 else 'spine' if p[1] > .36 else 'hips')
-    for c_, bn in (((.22, .83, -.21), 'orb1'), ((.17, 1.01, -.23), 'orb1'), ((.33, .90, -.17), 'orb1'), ((.02, .98, -.27), 'orb1'), ((-.21, .80, -.20), 'orb2'), ((-.20, .98, -.20), 'orb2'), ((-.33, .77, -.13), 'orb2'), ((-.40, .66, -.10), 'orb2'), ((-.37, .95, -.13), 'orb2'), ((-.36, 1.05, -.09), 'orb2'), ((.34, .55, -.17), 'orb3')):
+        t = unit(V(n[0] * .5, -.6, n[2] * .5) + rg.normal(0, .35, 3)); bn = 'chest' if p[1] > .75 else 'spine'; mk = mark(); sprig(p + n * .015, t + n * .35, n + V(0, .5, 0), rg.uniform(.075, .105) * (1.1 if p[1] > .55 else .9), bn); stay(mk, bn)
+    for c_ in ((.22, .83, -.21), (.17, 1.01, -.23), (.33, .90, -.17), (.02, .98, -.27), (-.21, .80, -.20), (-.20, .98, -.20), (-.33, .77, -.13), (-.40, .66, -.10), (-.37, .95, -.13), (-.36, 1.05, -.09), (.34, .55, -.17)):
+        bn = 'chest' if c_[1] > .75 else 'spine'; mk = mark()
         c_ = V(*c_); root, n = onback(c_ - DC); stalk(root, c_, (0, .02, -.02), .010, bn, 2)
         for i in range(5):
             g = i * 1.3 + rg.uniform(0, .6); d = V(np.cos(g), np.sin(g), rg.uniform(-.2, .2)); leaf(c_ + d * .012, d, (rg.uniform(-.25, .25), .25, 1), rg.uniform(.080, .110), rg.uniform(.030, .040), bn)
+        stay(mk, bn)
     # ------------------------------------------------------------ the coat: real single spines in even rows, like roof tiles, all back and out
     def spine_tex(root, band, tip):
         def f(t, x):
@@ -254,6 +267,25 @@ def garden():
                 if o[0] < .25 and o[2] > -.4: continue
                 c0 = lerp(FR[0], FR[1], t); pp, n = K.hit(c0, o, .16); pp = c0 + o * min(np.linalg.norm(pp - c0), .082); one(pp * V(sg, 1, 1), o * V(sg, 1, 1), rg.uniform(.060, .075), .0088, 'fa' + sd, 'spA', .45)
     print('spines', COUNT[0])
+    for nm, cs in (('qA', ('#3a281a', '#e2c692', '#3c2a1c')), ('qG', ('#44361e', '#c8cc80', '#3e5a26'))): G.tex(nm, 32, 128, spine_tex(*cs), True, 'quill')
+    Q = [0]
+    def quill(p, n, L, bone, pic, lift):
+        n = unit(V(*n)); f = V(0, -.22, -1.); d = unit(f - n * (f @ n) + n * lift + V(0, -.12, 0)); e1 = unit(np.cross(d, V(.3, 1., .1))); e2 = np.cross(d, e1); a = np.arange(5) / 4. * TAU; ring = e1 * np.cos(a)[:, None] + e2 * np.sin(a)[:, None] * .7
+        p = V(*p) - n * .010; G.sheet(pic, np.array([p + ring * .021, p + d * L + n * L * .02 + ring * .002]), bone, ring[None] * np.ones((2, 1, 1))); Q[0] += 1
+    def qhead(d):
+        p, n = K.hit(HC, d, .5); q = p - HC
+        if q_spine(p[None])[0] > -.02 or (q[1] < .03 and q[2] > -.085) or p[1] < .655 or np.linalg.norm(p - EC * V(np.sign(p[0]), 1, 1)) < .085: return
+        quill(p, n, .062, 'head', 'qA', .42 + .2 * smooth(-.08, .03, q[2]))
+    rows(HC, .094, .102, qhead)
+    def qback(d):
+        p, n = K.hit(DC, d, .9); x = abs(p[0])
+        if p[1] < .13 or p[2] > -.065 + .125 * smooth(.12, .235, x) * smooth(.62, .50, p[1]) or np.linalg.norm(p - HC) < .25 or field(AR, p[None] * V(np.sign(p[0]) if p[0] else 1, 1, 1))[0] < .025: return
+        up = smooth(.56, .68, p[1]); quill(p, n, .080 * (1 + .35 * up), 'spine' if p[1] > .36 else 'hips', 'qG' if up > .5 else 'qA', .46)
+    rows(DC, .102, .110, qback)
+    print('quills', Q[0])
+    def cord(C, r, pic, bone, seg=8):
+        T = unit3(np.gradient(C, axis=0)); e1 = unit3(np.cross(T, V(.2, .1, 1.))); e2 = np.cross(T, e1); a = np.arange(seg + 1) / seg * TAU; o = e1[:, None] * np.cos(a)[None, :, None] + e2[:, None] * np.sin(a)[None, :, None]; G.sheet(pic, C[:, None] + o * r[:, None, None], bone, o)
+    G.tex('qS', 32, 64, lambda t, x: (ramp2(['#4a5424', '#68782e', '#7e9440'], .5 + .4 * np.cos(x * np.pi) + .3 * (nz(t, x, 3., 3., 7, 3) - .5)), 1. + 0 * t, hexc('#10140a') * np.ones(t.shape + (1,))), True, 'quill')
     # ------------------------------------------------------------ the roof of his garden: stems twisted round each other
     def side_(pts, strands, spread, bn):
         C = catmull([V(*p) for p in pts], 26); T = unit3(np.gradient(C, axis=0)); n1 = unit3(np.cross(T, V(.1, .1, 1.))); n2 = np.cross(T, n1); u = np.linspace(0, 1, 26)
@@ -279,8 +311,8 @@ def garden():
     ellipsoid((.010, 1.128, .108), (.019, .025, .019), 'heart', 'veil1', 8, 6)
     # ------------------------------------------------------------ the one perfect rose he holds out
     TOR = lambda p: torest(CH + [PB('faR'), PB('fbR'), PB('fcR')], p)
-    g0, g1 = V(.046, .418, .355), V(-.078, .480, .345); top = V(-.245, .625, .345); up = unit(V(.10, .50, .86))
-    C = catmull([g0 + V(.035, -.022, 0), g0, g1, lerp(g1, top, .55) + V(0, .018, .012), top - up * .012], 16); G.tube(np.array([TOR(p) for p in C]), [.0095, .0105], 'stem', 'fcR', seg=7)
+    g0, g1 = V(.046, .418, .355) + OUT, V(-.078, .480, .345) + OUT; top = V(-.245, .625, .345) + OUT; up = unit(V(.10, .50, .86))
+    C = catmull([g0 + V(.035, -.022, 0), g0, g1, lerp(g1, top, .55) + V(0, .018, .012), top - up * .012], 16); cord(np.array([TOR(p) for p in C]), np.linspace(.0140, .0152, 16), 'qS', 'fcR')
     r0, r1 = TOR(top), TOR(top + up)
     rose(r0, r1 - r0, .072, 'open', 'rose', 'fcR', 2.4)
     for p_, d_ in ((lerp(g1, top, .35), (-1, .15, .2)), (lerp(g0, g1, .45), (.9, -.5, .3))):
@@ -291,6 +323,13 @@ wonder(K, trace='none', power=tuple(V(0, .80, -.25)), reach=.35)
 _fin = K.finish
 def finish(*a, **k): k.update(res=.0056, tris=16000); return _fin(*a, **k)      # a small creature: the coarse draft grid would lose the face
 K.finish = finish
+G.cut = ('hair', 'quill')      # solid, its own material, so it can be named for the far model
+_atlas = G._atlas
+def atlases():
+    all_, size = G.t, G.size; out = {}
+    for grp, sz in (('painted', size), ('quill', 256)): G.t = {n: q for n, q in all_.items() if q[4] == grp}; G.size = sz; out.update(_atlas())
+    G.t, G.size = all_, size; return out
+G._atlas = atlases
 if G.sh or G.t: G.install()
 K.save(res=.0056, tris=16000, head_tex=2.6)
-import json; J_ = json.load(open(sys.argv[1] + '.json')); J_.update(lid='#5e3e2a', whole=[]); json.dump(J_, open(sys.argv[1] + '.json', 'w'))
+import json; J_ = json.load(open(sys.argv[1] + '.json')); J_.update(lid='#9a7b58', whole=['quill']); json.dump(J_, open(sys.argv[1] + '.json', 'w'))

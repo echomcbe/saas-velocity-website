@@ -80,13 +80,13 @@ def flow(P, N):
     f = onface(P)[:, None]; o = unit3(P - h(0, -.046, .245)) + V(.03, -.12, -.30); bd = V(.05, -1., -.25) + V(.8, 0, .4) * (noise3(P, 7., 2)[:, None] - .5); return np.where(f, o, bd)
 def flen(P, N):
     q = hq(P); dn = np.linalg.norm(P - h(0, -.046, .245), axis=1); fl = np.interp(dn, [.035, .09, .17, .25, .33], [.006, .011, .022, .040, .046]); bd = np.interp(P[:, 1], [.08, .15, .35, .65], [.016, .030, .042, .042]) * np.where(np.isin(bone_of(P), ['fbR', 'fcR', 'bcR']), .45, 1.); return np.where(onface(P), fl, bd)
-K.pelt([0, .05, -.35], [.34, 1.09, .38], keep, flow, flen, lambda P, N: .0122 + .18 * flen(P, N), lambda P, N: bone_of(P), lambda P, N: np.full(len(P), 'fur'), lift=lambda P, N: np.where(onface(P), .006, .028), width=.27, sag=.04, n0=150000, m=3, sway=.20)
+K.pelt([0, .05, -.35], [.34, 1.09, .38], keep, flow, flen, lambda P, N: .0150 + .21 * flen(P, N), lambda P, N: bone_of(P), lambda P, N: np.full(len(P), 'fur'), lift=lambda P, N: np.where(onface(P), .006, .028), width=.33, sag=.04, n0=150000, m=3, sway=.20)
 # ---------------------------------------------------------------- nose, claws
 K.pal('nose', ['#24101a', '#3a1a24', '#5a2c34'], rough=.18)
 def ellipsoid(c, r, pal, bone, seg=18, n=11):
     a = np.linspace(-np.pi / 2, np.pi / 2, n); d = np.arange(seg + 1) / seg * TAU; v = V(*c) + np.stack([np.outer(np.cos(a), np.sin(d)), np.outer(np.sin(a), np.ones(seg + 1)), np.outer(np.cos(a), np.cos(d))], 2).reshape(-1, 3) * V(*r)
     i, j = [z.ravel() for z in np.meshgrid(np.arange(n - 1), np.arange(seg), indexing='ij')]; q = i * (seg + 1) + j; f = np.concatenate([np.c_[q, q + 1, q + seg + 1], np.c_[q + 1, q + seg + 2, q + seg + 1]]); G._part(v, f, np.repeat(np.linspace(0, 1, n), seg + 1), np.zeros(len(v)), pal, bone, False)
-ellipsoid(h(0, -.040, .244), (.026, .019, .019), 'nose', 'head')
+ellipsoid(h(0, -.040, .244), (.026, .019, .019), 'nose', 'head', 12, 8)
 K.pal('glint', ['#fff8ee'], glow=.55, rough=.2); ellipsoid(h(-.007, -.029, .260), (.0065, .0042, .003), 'glint', 'head', 8, 5)
 K.pal('claw', ['#c89a84', '#f0d8c4'], rough=.5)
 for i in range(3):
@@ -138,23 +138,23 @@ def garden():
     G.tex('leafa', 96, 160, leaf_tex(['#1c3a22', '#2f5a2c', '#4c7c38', '#78a04a'], 21), True); G.tex('leafb', 96, 160, leaf_tex(['#12343a', '#1c5250', '#2e746a', '#5a9c86'], 22), True)
     def leaf(p, d, n, L, w, bone, pic=None):
         """A rose leaflet: pointed, saw-toothed, folded along its rib."""
-        d = unit(V(*d)); n = unit(V(*n) - d * (V(*n) @ d)); s_ = np.cross(d, n); t = np.linspace(0, 1, 7); W = w * np.interp(t, [0, .16, .40, .62, .82, 1], [.12, .74, 1., .86, .50, .0]) * (1 + .13 * (np.arange(7) % 2) * (t < .9)); x = np.array([-1, -.5, 0, .5, 1.])
+        d = unit(V(*d)); n = unit(V(*n) - d * (V(*n) @ d)); s_ = np.cross(d, n); t = np.linspace(0, 1, 7); W = w * np.interp(t, [0, .16, .40, .62, .82, 1], [.12, .74, 1., .86, .50, .0]) * (1 + .13 * (np.arange(7) % 2) * (t < .9)); x = np.array([-1, 0, 1.])
         C = V(*p) + d * (t * L)[:, None] - n * (L * .16 * t ** 2)[:, None]; P = C[:, None] + s_[None, None] * (W[:, None] * x[None])[..., None] + n[None, None] * (w * .34 * (np.abs(x) - .4)[None] * np.sin(np.pi * t * .9)[:, None])[..., None]
         G.sheet(pic or ('leafa' if rg.random() < .6 else 'leafb'), P, bone, n)
     def sprig(p, d, n, L, bone):
         """A short stalk with three leaflets."""
         d = unit(V(*d)); n = unit(V(*n) - d * (V(*n) @ d)); s_ = np.cross(d, n); p = V(*p); q = p + d * L * .7 + n * L * .1
-        G.tube([p, lerp(p, q, .5) + n * L * .08, q], [.0060, .0030], 'stem', bone, n=4, seg=4)
+        G.tube([p, lerp(p, q, .5) + n * L * .08, q], [.0060, .0030], 'stem', bone, n=3, seg=3)
         leaf(q, d, n, L, L * .36, bone)
         for sg in (1, -1): leaf(lerp(p, q, .55), d * .5 + s_ * sg, n + d * .2, L * .72, L * .26, bone)
     def thorn(p, n, d, L, r, bone, pal='thorn'):
         n, d = unit(V(*n)), unit(V(*d)); p = V(*p)
-        G.tube([p - n * r, p + unit(n + d * .25) * L * .45, p + unit(n + d * .9) * L], [r, r * .62, .0007], pal, bone, n=4, seg=5)
+        G.tube([p - n * r, p + unit(n + d * .25) * L * .45, p + unit(n + d * .9) * L], [r, r * .62, .0007], pal, bone, n=3, seg=4)
     # ------------------------------------------------------------ one rose
     def rose(c, up, R, kind, col, bone, spin=0., stemto=None):
         c = V(*c); A = align(unit(V(*up)), (0, 0, 1) if abs(unit(V(*up))[2]) < .9 else (0, 1, 0)); ax, up_, az = A[:, 0], A[:, 1], A[:, 2]
         def petal(phi, span, prof, pic, curl=0., tilt=0.):
-            m, k = 7, 6; u = np.linspace(0, 1, m); v = np.linspace(-1, 1, k); pr = np.array(prof, float); C = catmull(np.c_[pr, np.zeros(len(pr))], m)
+            m, k = 6, 6; u = np.linspace(0, 1, m); v = np.linspace(-1, 1, k); pr = np.array(prof, float); C = catmull(np.c_[pr, np.zeros(len(pr))], m)
             wid = np.interp(u, [0, .2, .55, .8, .93, 1], [.35, .78, 1., .95, .72, .36])
             rho = np.clip(C[:, 0], .02, None)[:, None] * R * (1 + .07 * v[None] + curl * (u ** 4)[:, None] * (1 - .55 * v[None] ** 2)); zz = C[:, 1][:, None] * R - R * .16 * (u ** 3)[:, None] * (v[None] ** 2) + tilt * R * u[:, None] * v[None]
             ph = phi + v[None] * (span * wid)[:, None]; P = c + up_ * zz[..., None] + (ax * np.cos(ph)[..., None] + az * np.sin(ph)[..., None]) * rho[..., None]
@@ -165,7 +165,7 @@ def garden():
             ring(3, 1.20, [(.14, 0), (.66, .14), (.90, .58), (.84, 1.02), (.54, 1.38), (.20, 1.58)], col + 'L', 0.)
             ring(3, 1.20, [(.14, -.01), (.74, .10), (1.00, .52), (.96, .94), (.74, 1.22), (.58, 1.34)], col + 'L', 1.05, .05)
         elif kind == 'half':
-            ellipsoid(c + up_ * R * .45, (R * .30, R * .34, R * .30), 'heart', bone, 8, 6)
+            ellipsoid(c + up_ * R * .45, (R * .30, R * .34, R * .30), 'heart', bone, 7, 5)
             ring(5, .92, [(.14, 0), (.72, .06), (1.04, .40), (1.10, .76), (1.14, .98)], col, 0., .12)
             ring(3, 1.22, [(.12, .06), (.60, .20), (.80, .56), (.70, .92), (.62, 1.08)], col + 'L', .7, .05)
             ring(3, 1.10, [(.08, .12), (.36, .30), (.50, .66), (.38, .94), (.30, 1.02)], col + 'L', 1.75)
@@ -174,13 +174,13 @@ def garden():
             ring(5, .90, [(.12, .04), (.62, .10), (.94, .34), (1.04, .60), (1.14, .74)], col, .5, .08)
             ring(4, 1.02, [(.10, .08), (.48, .20), (.66, .46), (.66, .70), (.70, .82)], col, .2, .03)
             ring(3, 1.20, [(.06, .10), (.30, .24), (.40, .48), (.30, .66), (.26, .72)], col + 'L', 1.1)
-            ellipsoid(c + up_ * R * .42, (R * .17, R * .15, R * .17), 'heart', bone, 8, 6)
+            ellipsoid(c + up_ * R * .42, (R * .17, R * .15, R * .17), 'heart', bone, 7, 5)
         for i in range(5):      # green sepals under the flower
             g = spin + i / 5 * TAU + .3; d = ax * np.cos(g) + az * np.sin(g); P_ = [c - up_ * R * .03, c + d * R * .55 - up_ * R * .02, c + d * R * (.92 if kind == 'bud' else 1.05) + up_ * R * (.36 if kind == 'bud' else -.14)]
-            G.petal(P_, up_, R * .20, 'stem', bone, 'lance', cup=.2, m=4, q=3)
-        ellipsoid(c - up_ * R * .06, (R * .26, R * .22, R * .26), 'stem', bone, 8, 5)
+            G.petal(P_, up_, R * .20, 'stem', bone, 'lance', cup=.2, m=3, q=3)
+        ellipsoid(c - up_ * R * .06, (R * .26, R * .22, R * .26), 'stem', bone, 6, 4)
     def stalk(a, b_, bend, r, bone, thorns=3):
-        a, b_ = V(*a), V(*b_); C = catmull([a, lerp(a, b_, .34) + V(*bend), lerp(a, b_, .72) + V(*bend) * .7, b_], 12); G.tube(C, [r, r * .62], 'stem', bone, seg=6)
+        a, b_ = V(*a), V(*b_); C = catmull([a, lerp(a, b_, .34) + V(*bend), lerp(a, b_, .72) + V(*bend) * .7, b_], 12); G.tube(C, [r, r * .62], 'stem', bone, seg=5)
         for i in range(thorns):
             j = 2 + i * 8 // max(1, thorns); T = unit(C[j + 1] - C[j - 1]); o = unit(np.cross(T, rg.normal(0, 1, 3))); thorn(C[j] + o * r * .6, o, -T, .034, .0065, bone, 'thorn2')
         return C
@@ -249,8 +249,8 @@ if not GREY: garden()
 from wonder import wonder
 wonder(K, trace='none', power=tuple(V(0, .80, -.25)), reach=.35)
 _fin = K.finish
-def finish(*a, **k): k.update(res=.0056, tris=22000); return _fin(*a, **k)      # a small creature: the coarse draft grid would lose the face
+def finish(*a, **k): k.update(res=.0056, tris=17000); return _fin(*a, **k)      # a small creature: the coarse draft grid would lose the face
 K.finish = finish
 if G.sh or G.t: G.install()
-K.save(res=.0056, tris=22000, head_tex=2.6)
+K.save(res=.0056, tris=17000, head_tex=2.6)
 import json; J_ = json.load(open(sys.argv[1] + '.json')); J_.update(lid='#b8855c'); json.dump(J_, open(sys.argv[1] + '.json', 'w'))

@@ -8089,7 +8089,7 @@
  "dark_06": {
   "file": "assets/creatures/dark_06.glb",
   "far": "assets/creatures/dark_06_far.glb",
-  "tris": 74954,
+  "tris": 80570,
   "head": [
    0,
    0.625,

@@ -18,8 +18,8 @@ NL = catmull([V(0, .77, .18), V(0, .83, .31), V(0, .91, .43), V(0, .985, .53), H
 for i in range(29): b.cap('chest' if i < 8 else 'neck' if i < 18 else 'neck2', NL[i], NL[i + 1], NR[i], NR[i + 1], .05)
 # ================= head: narrow and quick, long straight bill with a hooked tip
 e('head', (0, .015, -.02), (.150, .150, .200), .06); e('head', (0, .060, .080), (.105, .090, .130), .05); e('head', (.080, -.04, .04), (.070, .080, .110), .05); c('head', (.040, .088, .185), (.134, .076, .105), .018, .025, .028); c('head', (.134, .076, .105), (.132, .066, -.030), .025, .008, .04)      # a ridge of bone roofs the eye
-K.pal('beak', ['#e88a4a', '#a8502c', '#5a2a2a', '#2c1820'], rough=.55); K.beak([(.070, .145), (.062, .270), (.035, .420), (.000, .545), (-.045, .590)], r=(.150, .145, .195), width=.056, low=[(-.030, .130), (-.040, .300), (-.050, .440), (-.045, .530)], lowr=.80)
-EYES['keen'] = [(np.cos(a), np.sin(a) * (.50 if np.sin(a) > 0 else .80)) for a in np.radians(np.arange(180, -180, -30))]; K.look('keen', at=(.112, .036, .118), look=(.80, .02, .60), size=.054, top='#5a1410', low='#ffb23c', pupil='#12060c', lash='#2a1018', slit=.40, tall=.50, iris=(.0, .02, .74), tilt=8, lid=0, glow=1.); K.dec[-1]['paint']['edge'] = .04
+K.pal('beak', ['#e88a4a', '#a8502c', '#5a2a2a', '#2c1820'], rough=.55); K.beak([(.070, .145), (.062, .270), (.035, .420), (.000, .545), (-.045, .590)], r=(.150, .145, .195), width=.056, low=[(-.022, .130), (-.024, .300), (-.031, .440), (-.034, .520)], lowr=.80)
+EYES['keen'] = [(np.cos(a), np.sin(a) * (.36 if np.sin(a) > 0 else .76)) for a in np.radians(np.arange(180, -180, -30))]; K.look('keen', at=(.112, .036, .118), look=(.80, .02, .60), size=.054, top='#5a1410', low='#ffb23c', pupil='#12060c', lash='#2a1018', slit=.40, tall=.50, iris=(.0, .02, .74), tilt=8, lid=0, glow=1.); K.dec[-1]['paint']['edge'] = .04
 # ================= long legs in armour of cracked earth, in full stride
 K.limb('b', 'hips', [(.074, .684, -.040), (.120, .520, .110), (.130, .285, -.085), (.138, .045, -.010)], [.078, .056, .026, .022], 'talon', 1.0, 3, (1.35, 1.1), k=.04)
 K.freeze(); F = FireA(K); F.eyes(glow=.70, calm=0., fibre=1.5, glint=.45, shadow=.45, edge=.04)
@@ -35,7 +35,7 @@ F.fn('cov', small); F.fn('covd', lambda p, t, x, P, N: (lambda r: (mix(r[0] * .4
 K.wing((.085, .800, .150), (.300, .980, -.030), (.470, 1.130, .070), (.640, 1.250, -.080), pals=('page', 'pageb', 'cov'), prim=9, sec=8, Lp=.78, Ls=.54, w=.068, back=(.12, .10, -1), out=(.45, .55, -.85), arm=.040, face=(.45, .85, .1), cov=2)
 # crest: five long pages laid back by the wind
 B('crest', 'head', h(0, .13, -.06))
-for k, (x9, y9, L_, up) in enumerate(((0, .16, .40, .62), (.35, .15, .36, .40), (.75, .10, .30, .16))): p, n = K.hit(h(0, .05, -.05), V(x9, 1, -.15), .3); K.leaf(p - n * .014, V(x9 * .35, up, -1), V(.75 if x9 == 0 else .9, .5, .1), L_ * 1.1, .040, 'pageb', 'crest', 'leaf', bend=.10, side=.18, fold=.15, mirror=x9 > 0)
+for k, (x9, y9, L_, up) in enumerate(((0, .16, .44, .62), (.16, .16, .38, .50), (.34, .15, .42, .36), (.55, .13, .32, .26), (.80, .10, .34, .12))): p, n = K.hit(h(0, .05, -.05), V(x9, 1, -.15), .3); K.leaf(p - n * .014, V(x9 * .35, up, -1), V(.75 if x9 == 0 else .9, .5, .1), L_ * 1.1, .024, 'covd' if k % 2 else 'cov', 'crest', 'leaf', bend=.16, side=.10, fold=.22, mirror=x9 > 0, m=12)
 F.fn('hdk', strand(['#1c0a12', '#4a1620', '#8a3024'], lines=3)); F.fn('hlt', strand(['#8a2c14', '#e0702a', '#ffb458'], lines=3)); EYE = h(.118, .034, .114)
 def hk(P, N): q = K.hp(P); return (q[:, 1] > -.24) & (np.linalg.norm((P - EYE) / (V(.066, .040, .064) * H), axis=1) > 1) & ~((q[:, 0] < .058) & (q[:, 2] > .150))
 def ff(P): return np.clip((.20 - K.hp(P)[:, 2]) / .36, 0, 1)

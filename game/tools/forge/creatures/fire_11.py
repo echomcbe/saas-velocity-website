@@ -26,7 +26,7 @@ b.ell('chest', [0, .372, .105], [.175, .120, .095], .035, rot(14)); b.cap('chest
 K.nz = .30; e('head', (0, .0, .0), (.225, .170, .200), .07); b.slab('head', h(0, .060, .110), h(0, -.105, .200), .088 * H, .060 * H, V(0, .45, 1), .40, .025 * H); b.cut('head', h(0, -.020, .232), V(.090, .0050, .030) * H, .004 * H, rot(18)); e('head', (0, -.135, .195), (.046, .022, .030), .010); e('head', (.206, .044, .095), (.132, .152, .140), .010); e('jaw', (0, -.120, .100), (.110, .050, .100), .04); c('head', (0, .158, .118), (.086, .150, .098), .013, .012, .006)      # the hard front rim of the head shield, level, between the eyes
 K.my = lambda P: HC[1] - .60 * H + 0 * P[:, 0]; K.mz = (.06, .36); K.nos = []
 EYES['cells'] = [(np.cos(a) * 1., np.sin(a) * .98) for a in np.radians(np.arange(180, -180, -36))]
-EL = unit(V(.72, .10, .68)); K.look('cells', at=V(.206, .044, .095) + EL * .120, look=EL, size=.106, top='#4a1410', low='#ffb43c', pupil='#14060c', lash='#1c1026', tilt=-6, lid=0, iris=(.0, .0, 1.02))
+EL = unit(V(.72, .10, .68)); K.look('cells', at=V(.206, .044, .095) + EL * .121, look=EL, size=.112, top='#4a1410', low='#ffb43c', pupil='#14060c', lash='#1c1026', tilt=-6, lid=0, iris=(.0, .0, 1.02))
 def cells(x, y, s):      # honeycomb, after creatures/fairy_03.py
     r3 = 3 ** .5; X, Y = x / s, y / s; a = np.stack([X % 1 - .5, Y % r3 - r3 / 2]); b_ = np.stack([(X - .5) % 1 - .5, (Y - r3 / 2) % r3 - r3 / 2]); z = (a ** 2).sum(0) < (b_ ** 2).sum(0); g = np.where(z[None], a, b_); q = np.abs(g); f = np.modf(np.abs(np.sin(np.round((X - g[0]) * 2) * 12.9898 + np.round((Y - g[1]) * 2 / r3) * 78.233) * 43758.5453))[0]; return 1 - 2 * np.maximum(q[0] * .5 + q[1] * r3 / 2, q[0]), f
 def coal_eye(x, y, shape, **k):      # dark as plum, the furnace light gathered at its foot
@@ -70,8 +70,8 @@ for i, (a, kn, an, toe) in enumerate(LEG):
     for t in (.08, .40, .70): K.hard2([lerp(an, toe, t), lerp(an, toe, t + .17), lerp(an, toe, t + .29)], np.array([.0070, .0115, .0060]), 'chit', f'l{i}cR', True, n=7, seg=8)
 # ================= the two barrels
 def barrel(p, t, x, P, N):      # a closed joint of the shell: plum like the plates, ribbed, embers only in its last seams
-    rg = smooth(.80, .96, .5 + .5 * np.cos(t * 30)); n = noise3(P, 14., 3) - .5; c = ramp(['#3a2654', '#5a3f7e', '#6a4c92', '#523872'], t) * (1 + .20 * n)[:, None]; c = mix(c, X_('#2a1a3c'), rg * .75); return c, -.0025 * rg, np.full(len(t), .56), c * .03
-F.fn('barrel', barrel); ax = unit(V(.26, .30, 1.)); P0 = V(.225, .375, -.245); F.lathe(P0, ax, [(0, .004), (.004, .036), (.030, .060), (.080, .072), (.130, .074), (.180, .068), (.225, .055), (.260, .036), (.280, .018), (.286, .003)], 'barrel', 'chest', True, 22)
+    hot = smooth(.80, .90, t); rg = smooth(.90, .99, .5 + .5 * np.cos(t * 19)) * (t < .7); n = noise3(P, 14., 3) - .5; c = ramp(['#3a2654', '#5a3f7e', '#6a4c92', '#523872'], t) * (1 + .20 * n)[:, None]; c = mix(c, X_('#2a1a3c'), rg * .6); c = mix(c, ramp(['#c8501a', '#ff9a30', '#ffd070'], np.clip((t - .82) / .18, 0, 1)), hot); return c, -.0015 * rg, np.full(len(t), .56), c * (.03 + .75 * hot)[:, None]
+F.fn('barrel', barrel); ax = unit(V(.26, .30, 1.)); P0 = V(.225, .375, -.245); F.lathe(P0, ax, [(0, .004), (.004, .036), (.030, .060), (.080, .072), (.130, .074), (.180, .066), (.225, .054), (.262, .046), (.276, .043), (.280, .037), (.270, .031), (.225, .026), (.190, .002)], 'barrel', 'chest', True, 22)
 K.hard2([V(.10, .30, -.10), V(.18, .33, -.17), P0 + ax * .06], np.array([.050, .050, .040]), 'horn', 'chest', True, n=10, seg=10)
 # ================= paint
 def lit(A, N, q, P): d = np.linalg.norm(P - SC, axis=1); return smooth(.50, .17, d) * smooth(-.2, .7, ((SC - P) * N).sum(1) / d) * .8, '#ff8a3c', .30

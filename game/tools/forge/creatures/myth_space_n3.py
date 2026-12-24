@@ -95,7 +95,7 @@ for s in (1, -1):
     # the ruff of the cheeks: many long soft locks sweeping back into the mane
     for i in range(120):
         u = rg.random(); v_ = rg.random(); y = .16 - .56 * u; z = -.08 - .26 * v_; L = .80 + .75 * rg.random() + .35 * u; dn = -.22 + .95 * u
-        x = .39 + .06 * v_ - .12 * u * u
+        x = .50 + .06 * v_ - .14 * u * u
         a = hw((s * x, y, z))[0]; b = hw((s * (x + .24 + .10 * v_), y - dn * L * .22, z - L * .36))[0]; e = hw((s * (x + .26 + .20 * v_), y - dn * L * .80 - .08, z - L * .80))[0]
         hair([a, b, e], (.040 + .024 * rg.random()) * HS, HM @ V(s, .15, .35), thick=.026, depth=.005, strands=3, seed=i + s * 9, n=22, m=9)
 # ------------------------------------------------------------ the mane that rises and becomes the evening
@@ -202,7 +202,7 @@ coat(BODY, .090, 1); coat(HEAD, .052, 2)
 HV = HEAD[0]; KH = cKDTree(HV); S.ramp('ink', ['#4a3458'], .75, .4)
 for s_ in (1, -1):
     pts = np.array([(0, -.195, 1.0), (s_ * .082, -.202, .935), (s_ * .148, -.208, .76), (s_ * .190, -.212, .56), (s_ * .244, -.196, .38), (s_ * .296, -.130, .22)], float); m_ = pts[:, 2] > .42; pts[m_, 2] = .42 + (pts[m_, 2] - .42) * 1.10
-    W = HV[KH.query(hw(catmull(pts, 90)))[1]]; W = gaussian_filter(W, (2.0, 0), mode='nearest'); v, f = tube(W, [.012, .018, .018, .015, .002], 10, 120); S.add('ink', v, f, .9)
+    j_ = KH.query(hw(catmull(pts, 90)))[1]; W = HV[j_] + HEAD[2][j_] * .016; W = gaussian_filter(W, (2.0, 0), mode='nearest'); v, f = tube(W, [.012, .018, .018, .015, .002], 10, 120); S.add('ink', v, f, .9)
 eye_picture(S, 'eye', '#ffc24a', '#b4561a', '#4a3040', pupil=(.30, .32), ir=1.0)
 for c, g, u in EYES:
     v, f, uv = eyeball(hw(c)[0], ER * HS * .985, HM @ g, HM @ u); S.add('eye', v, f, uv=uv)

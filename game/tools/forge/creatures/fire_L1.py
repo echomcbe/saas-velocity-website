@@ -71,7 +71,7 @@ def paint_plumes():
             barb = np.abs(np.sin((t - .30 * np.minimum(x, 1.)) * 95 + va)); col = col * (1 - .10 * smooth(.45, 0, barb) * smooth(.05, .25, x))[:, None] * (1 + .05 * smooth(.8, 1., barb))[:, None]
             cx, cy = (c * NV + va) % NC, (c * NV + va) // NC; sl_ = (slice(cy * CH, cy * CH + CH), slice(cx * CW, cx * CW + CW)); Q = lambda z: z.reshape(CH, CW, *z.shape[1:])
             rgb[sl_] = Q(col); al[sl_] = Q(a); hm[sl_] = Q(np.asarray(hh) * np.ones(len(t))); ro[sl_] = Q(np.asarray(r_) * np.ones(len(t))); ao[sl_] = Q(lerp(.62, 1., smooth(0., .62, t))); em[sl_] = Q(np.asarray(e_) * np.ones((len(t), 3)))
-    cv = np.clip((hm - gaussian_filter(hm, 6)) * 150, -1, 1); rgb = rgb * (1 + .22 * cv)[..., None]; rgb = rgb * mix(np.ones(3), V(*K.shade), np.clip((1 - ao) * 1.05, 0, 1)[..., None])
+    cv = np.clip((hm - gaussian_filter(hm, 6)) * 150, -1, 1); rgb = rgb * (1 + .22 * cv)[..., None]; z_ = np.clip((1 - ao) * 1.05, 0, 1)[..., None]; rgb = rgb * (1 + (V(*K.shade) - 1) * z_)
     U8 = lambda z: (np.clip(z, 0, 1) * 255 + .5).astype(np.uint8)
     return Image.fromarray(np.dstack([U8(srgb(rgb.clip(0, 1))), U8(al)]), 'RGBA'), Image.fromarray(U8(np.dstack([ao, ro, 0 * ro]))), Image.fromarray(U8(srgb(em.clip(0, 1))))
 def plume_part(bn, bi, one):

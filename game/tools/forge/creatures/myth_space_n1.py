@@ -20,11 +20,14 @@ def deep_sky(N=1400):
         a = np.zeros((N, N)); a[g.integers(0, N, n_), g.integers(0, N, n_)] = br * (.4 + g.random(n_)); st += gaussian_filter(a, sg) * sg * sg * 2.
     img = img + (np.clip(st, 0, 1) * smooth(.45, .12, r))[..., None]
     md = np.hypot(x - .50, y - .40); img = img + hx('#a8c8ff') * (np.exp(-(md / .07) ** 2) * .4)[..., None]; img = lerp(img, lerp(hx('#f8f8ff'), hx('#b8c4ea'), smooth(.45, .6, nz(x * 40, y * 40, 1., 4))[..., None]), smooth(.032, .029, md)[..., None])
+    dawn_ = smooth(.30, .62, r + .10 * (nz(x * 5, y * 9, 1., 4, 7.) - .5))
+    warm = np.stack([np.interp(r, [.3, .45, .55, .65, .8], [hx(c)[j] for c in ('#6a6ac0', '#c888c0', '#ff9c80', '#ffc870', '#fff0b8')]) for j in range(3)], -1)
+    img = lerp(img, warm, (dawn_ * .85)[..., None])
     return img.clip(0, 1)
 SKY = deep_sky()
 def sky_mat(name, col):
-    im = lambda a: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)); S.mats[name] = dict(color=im(col), rough=.7, emit=im(col * .38))
-grey = hx('#b5b2ae')
+    im = lambda a: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)); S.mats[name] = dict(color=im(col), rough=.7, emit=im(col * .45))
+grey = hx('#dbe6fa')
 def framed(edge):
     """the sky with grey skin where edge -> 0"""
     y, x = np.mgrid[0:1400, 0:1400] / 1399; a = smooth(.0, 1., edge(x, y) + .5 * (nz(x * 11, y * 11, 1., 4) - .5)); return lerp(grey * (1 + .08 * (nz(x * 70, y * 70, 1., 2) - .5))[..., None], SKY, a[..., None])
@@ -44,17 +47,17 @@ for s in (1, -1):
     C.chain([(0, 5.34, 6.62), (s * .75, 5.33, 6.40), (s * 1.45, 5.30, 5.86), (s * 1.95, 5.34, 5.00), (s * 2.07, 5.50, 4.20)], [.07, .09, .10, .09, .04], .12)      # upper lip
     C.chain([(s * .20, 7.02, 5.55), (s * .42, 7.10, 5.20)], [.06, .05], .05, cut=True, tone=.6)      # blowholes
 # wing roots melt into the flanks
-def lead(u): return np.stack([1.3 + 9.2 * u, 5.45 + 3.7 * u ** 2.0, 3.0 - 4.9 * u ** 1.7], -1)
+def lead(u): return np.stack([1.3 + 8.6 * u, 5.45 + 5.2 * u ** 1.5, 3.0 - 4.9 * u ** 1.7], -1)
 def chord(u): return 5.6 * np.clip(1 - u, 0, 1) ** .72 + .04
 for s in (1, -1):
     for dz, rr, umax in ((.62, (.80, .46, .12), .42), (1.9, (.75, .34, .06), .28)):
         P = lead(np.linspace(0, umax, 8)) - np.array([0, .03, dz]); P[0, 0] = .7; C.chain(P * [s, 1, 1], rr, .55, .45, (0, 1, 0), n=40)
-EYES = []; ER = .40
+EYES = []; ER = .47
 for s in (1, -1):
-    g = unit(V(s * .78, -.02, .62)); c = V(s * 1.84, 5.86, 4.98); r = unit(np.cross(V(0, 1, 0), g)); u = np.cross(g, r); F = np.stack([r, u, g], 1); EYES.append((c, g, u))
+    g = unit(V(s * .78, -.02, .62)); c = V(s * 1.81, 5.86, 4.96); r = unit(np.cross(V(0, 1, 0), g)); u = np.cross(g, r); F = np.stack([r, u, g], 1); EYES.append((c, g, u))
     d = np.radians; P = lambda az, el, k=1.07: c + ER * k * (np.cos(el) * np.sin(az) * r * s + np.sin(el) * u + np.cos(el) * np.cos(az) * g)
     C.ell(c - g * .08, (ER * 1.30, ER * 1.22, ER * 1.14), .22, F)
-    C.ell(c, (ER,) * 3, .02, cut=True, tone=.6); C.ell(c + g * ER, (ER * 1.14, ER * .80, ER), .03, F @ rot(0, 0, 8 * s), cut=True, tone=.55)
+    C.ell(c, (ER,) * 3, .02, cut=True, tone=.6); C.ell(c + g * ER, (ER * 1.14, ER * .84, ER), .03, F @ rot(0, 0, 5 * s), cut=True, tone=.55)
     up = [P(d(a), d(e)) for a, e in ((-64, -8), (-38, 22), (-8, 38), (24, 42), (52, 34), (74, 14))]; lo = [P(d(a), d(e), 1.05) for a, e in ((-64, -8), (-32, -33), (2, -38), (42, -23), (74, 14))]
     C.chain(up, [.035, .065, .080, .080, .065, .035], .045, n=48); C.chain(lo, [.030, .040, .045, .040, .030], .06, n=40)
     C.chain([P(d(-55), d(38), 1.45), P(d(0), d(58), 1.50), P(d(55), d(44), 1.45)], [.02, .05, .02], .10, cut=True, tone=.3)      # the fold above the lid
@@ -76,7 +79,7 @@ belly = lambda c, n: (n[:, 1] < -.30) & (c[:, 1] < 4.75) & (c[:, 2] < 4.6) & (c[
 mid, RH = V(0, 5.9, 5.0), 2.75
 m_ = C.mesh(.062, disp=throat, blur=.5, ao=.7, keep=lambda P: np.linalg.norm(P - mid, axis=1) > RH - .03); put(m_, belly_uv, belly)
 m_ = C.mesh(.022, lo=mid - RH - .08, hi=mid + RH + .08, disp=throat, blur=.6, ao=.7, keep=lambda P: np.linalg.norm(P - mid, axis=1) < RH + .05); put(m_, belly_uv, belly)
-eye_picture(S, 'eye', '#8a9ac8', '#2c3668', '#3a3c48', pupil=(.36, .40), ir=1.0)
+eye_picture(S, 'eye', '#9ad8ff', '#1f4a9c', '#2a3050', pupil=(.40, .44), ir=1.0)
 for c, g, u in EYES:
     v, f, uv = eyeball(c, ER * .985, g, u); S.add('eye', v, f, uv=uv)
 # ------------------------------------------------------------ wings and flukes: thick in front, thinning to a soft wavy hem
@@ -84,6 +87,7 @@ def sheet(top_mat, under_mat, leadf, chordf, thick, s, nu=200, nv=90, wave=1.):
     u = np.linspace(0, 1, nu)[:, None]; v = np.linspace(0, 1, nv)[None]; L = leadf(u[:, 0])[:, None, :]; c = chordf(u[:, 0])[:, None]
     P = np.repeat(L, nv, 1).copy(); P[..., 2] -= c * v + wave * .22 * np.sin(u * 17) * u * (1 - u) * 3 * v ** 3
     P[..., 1] += wave * (.42 * np.sin(u * 7.0 - v * 2.6) * (u * (.3 + v)) - .30 * np.sin(np.pi * v) * (1 - u))
+    P[..., 1] -= wave * c * v * np.tan(np.radians(16 + 40 * u))
     t = thick * (np.clip(1 - u, 0, 1) ** 1.6 + .06) * np.sqrt(v + .002) * (1 - v) * 2.4
     rib = .030 * wave * np.clip(np.sin((u * 22 - v * 2) * np.pi), 0, 1) ** 2 * smooth(.25, .8, v) * (1 - u)
     top = P.copy(); top[..., 1] += t + rib; bot = P.copy(); bot[..., 1] -= t; P1, P2 = top.reshape(-1, 3) * [s, 1, 1], bot.reshape(-1, 3) * [s, 1, 1]
@@ -99,10 +103,6 @@ def sheet(top_mat, under_mat, leadf, chordf, thick, s, nu=200, nv=90, wave=1.):
 for s in (1, -1):
     sheet('skin', 'skyW', lead, chord, .50, s)
     sheet('skin', 'skyW', lambda u: np.stack([.05 + 3.3 * u, 5.15 + .75 * u ** 2, -7.9 - 1.9 * u ** 1.5], -1), lambda u: 1.9 * np.clip(1 - u, 0, 1) ** .6 * (.55 + .45 * smooth(0, .3, u)) + .03, .20, s, 90, 40, .3)
-# two long slow streamers from the chin
-for s in (1, -1):
-    pts = [(s * .9, 4.45, 5.3), (s * 1.9, 3.5, 4.4), (s * 3.0, 3.1, 2.4), (s * 3.6, 3.6, .2), (s * 4.5, 3.3, -1.8)]
-    v_, f_ = tube(catmull(np.array(pts), 90), [.13, .085, .055, .03, .006], 12, 90); S.add('skin', v_, f_, .95)
 # ------------------------------------------------------------ islands that wander above the back
 y_, x_ = np.mgrid[0:512, 0:256] / np.array([511, 255])[:, None, None]
 streak = nz(x_ * 26, y_ * 2.2, 1., 4, 3.); wcol = lerp(hx('#8fc4ee'), hx('#f4fbff'), smooth(.42, .68, streak)[..., None]); wcol = lerp(wcol, hx('#d6e6fa'), smooth(.55, 1., y_)[..., None]); S.picture('water', wcol, emit=.45, rough=.3)
@@ -132,7 +132,20 @@ def island(at, R, seed, fall):
     W = np.stack([at[0] + x + wid * q + .03 * R * np.sin(t * 17 + q * 3) * t, yy + 0 * q, zz + .05 * R * (1 - q ** 2) + 0 * t], -1).reshape(-1, 3); f = grid_faces(60, 15)
     if normals(W, f)[:, 2].sum() < 0: f = f[:, ::-1]
     S.add('water', W, f, uv=np.c_[np.tile((q[0] + 1) / 2, 60), np.repeat(t[:, 0], 15)].clip(.002, .998))
-for i, (at, R, fall) in enumerate((((-4.3, 10.5, -1.2), 1.35, .25), ((-.4, 11.3, -4.6), 1.85, -.2), ((3.9, 10.2, -3.4), 1.0, .3), ((1.2, 9.6, .4), .62, -.3), ((-2.3, 9.0, -6.6), .75, .1))):
+for i, (at, R, fall) in enumerate((((-4.3, 11.0, -1.6), 1.35, .25), ((-.4, 11.8, -4.8), 1.85, -.2), ((3.8, 10.8, -3.8), 1.0, .3), ((1.2, 9.8, .2), .62, -.3), ((-2.3, 9.0, -6.6), .75, .1))):
     island(at, R, 21 + i, fall)
+def ocean(v, n, old):
+    cloud = smooth(.54, .66, noise(v * V(1, 1, .45), .75, 5, 3) ) * smooth(.3, .8, n[:, 1])
+    top = smooth(-.75, .15, n[:, 1] + .25 * (noise(v, .9, 3, 9) - .5) + .12 * (v[:, 1] - 5.4))
+    deep = lerp(3.4, 4.9, smooth(-.1, .7, n[:, 1])); u = lerp(.15 + .5 * (noise(v, 1.6, 3, 4) - .3), deep, top)
+    u = lerp(u, 1.0, cloud * .9) / 6
+    return lerp(u, 5 / 6, smooth(.12, .5, old))
+silk(S, 'skin', ['#f4f2ff', '#cfdcf8', '#6f9ce0', '#2a5cb4', '#163a86', '#0c2460', '#141848'], '#6a64a8', .62, .03)
+paint(S, 'skin', ocean)
+R_ = rot(-15); O_ = V(0, 5.4, 0)
+for key, L in S.parts.items():
+    if key[0] in ('skin', 'skyW', 'skyB', 'eye'):
+        for i, (v, f, n, uv) in enumerate(L): L[i] = ((v - O_) @ R_.T + O_, f, n @ R_.T, uv)
 person(S, (3.6, 5.6), .60)
-S.save(OUT, V(0, 5.8, 4.6), H=5.2, hc=V(0, 5.8, 5.0))
+turn = lambda q: (V(*q) - O_) @ R_.T + O_
+S.save(OUT, turn((0, 5.8, 4.6)), H=5.2, hc=turn((0, 5.8, 5.0)))

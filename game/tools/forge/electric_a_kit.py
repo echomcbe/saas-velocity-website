@@ -56,7 +56,7 @@ class Volt(Fire):
     def pane(s, name, G, U=None, bone='chest', mirror=False):
         """G: points (n, m, 3). U: places in the picture (n, m, 2), left out: 0..1 across m, 0..1 along n."""
         n, m = G.shape[:2]; U = np.stack(np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, m), indexing='ij')[::-1], -1) if U is None else U; s.GL[name]['g'].append((G.reshape(-1, 3), gridf(n, m), U.reshape(-1, 2), bone))
-        if mirror: s.GL[name]['g'].append((G.reshape(-1, 3) * V(-1, 1, 1), gridf(n, m)[:, ::-1], U.reshape(-1, 2), bone[:-1] + 'L' if bone[-1] == 'R' else bone))
+        if mirror: s.GL[name]['g'].append((G.reshape(-1, 3) * V(-1, 1, 1), gridf(n, m)[:, ::-1], U.reshape(-1, 2), {(q[:-1] + 'L' if q[-1] == 'R' else q): w_ for q, w_ in bone.items()} if isinstance(bone, dict) else bone[:-1] + 'L' if bone[-1] == 'R' else bone))      # bone may be a dict name -> weight for each point: a soft joint
     def ribbon(s, name, C, w, bone, up=None, cross=1, v=(0, 1), mirror=False):
         """A flat see-through band along a curve; cross=2: a second one at right angles, so that it has body from every side."""
         C = np.asarray(C, float); T, B, n = frames(C, up); w = np.interp(np.linspace(0, 1, len(C)), np.linspace(0, 1, len(w)), w) if np.ndim(w) else np.full(len(C), w); x = np.linspace(-1, 1, 3); U = np.stack(np.meshgrid(np.linspace(v[0], v[1], len(C)), x * .5 + .5, indexing='ij')[::-1], -1)
@@ -70,7 +70,7 @@ class Volt(Fire):
             for V_, F_, U_, b in q['g']:
                 lo, hi = np.clip(np.floor(U_[F_].min(1) * S).astype(int), 0, S - 1), np.clip(np.ceil(U_[F_].max(1) * S).astype(int), 1, S); hi = np.maximum(hi, lo + 1); mean = (II[hi[:, 1], hi[:, 0]] - II[lo[:, 1], hi[:, 0]] - II[hi[:, 1], lo[:, 0]] + II[lo[:, 1], lo[:, 0]]) / ((hi - lo).prod(1)); F_ = F_[mean > q['cull']]
                 if not len(F_): continue
-                us, inv = np.unique(F_, return_inverse=True); V_, U_, F_ = V_[us], U_[us], inv.reshape(F_.shape); v.append(V_); f.append(F_ + k); u.append(np.clip(U_, .002, .998)); w.append(one(len(V_), b)); k += len(V_)
+                us, inv = np.unique(F_, return_inverse=True); V_, U_, F_ = V_[us], U_[us], inv.reshape(F_.shape); v.append(V_); f.append(F_ + k); u.append(np.clip(U_, .002, .998)); w.append(one(len(V_), b) if isinstance(b, str) else sum(one(len(V_), q_) * np.asarray(w_, np.float32)[us][:, None] for q_, w_ in b.items())); k += len(V_)
             v, f = np.vstack(v), np.vstack(f); out.append(dict(name='steam_' + name, v=v, n=kit_.normals(v, f), uv=np.vstack(u), f=f, w=np.vstack(w), color=Image.fromarray(np.dstack([im(srgb(np.clip(c, 0, 1)), 3), im(np.asarray(a), 1)]), 'RGBA'), emit=Image.fromarray(im(srgb(np.clip(e, 0, 1)), 3)), rough=q['rough'], double=True))
         return out[0] if len(out) == 1 else out
     # ------------------------------------------------------------ lightning

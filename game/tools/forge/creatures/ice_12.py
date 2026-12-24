@@ -28,8 +28,8 @@ for i, (c0, c1, k, rr) in enumerate((('#1a2a8c', '#4a5ae0', .30, 1.0), ('#101c70
 tn('star', ['#e2f8ff', '#ffffff', '#ffffff'], glow=(2.2, 1.6), rough=.4); S.tex('starl', 128, 128, halo('#8fd4ff', '#2f6cf4', 1.3, .36))
 for sg in (1, -1):
     c_ = h(.094 * sg, .002, .054); D_ = unit(V(.34 * sg, .02, .94)); e1 = unit(np.cross(Y_, D_)); e2 = np.cross(D_, e1); RR = align(D_) if False else np.stack([e1, e2, D_], 1)
-    for i, rr in enumerate((1.0, .88, .74, .58)): S.shell(f'pool{i}', c_ - D_ * .004 * i, V(.071, .080, .042) * rr, 'head', n=13, m=22, R=RR)
-    p_ = c_ + D_ * .036; S.card('starl', c_ + D_ * .0325, .062, 'head', face=D_)
+    for i, rr in enumerate((1.0, .88, .74, .58)): S.shell(f'pool{i}', c_ - D_ * .002 * i, V(.071, .080, .026) * rr, 'head', n=13, m=22, R=RR)
+    p_ = c_ + D_ * .0225; S.card('starl', c_ + D_ * .0195, .062, 'head', face=D_)
     for k in range(6):
         a = TAU * k / 6 + PI / 2; d = e1 * np.cos(a) + e2 * np.sin(a); K.crystal(p_, d, .047, .0040, 'star', 'head', mirror=False, sides=4)
         for u in (.42, .68):
@@ -38,7 +38,7 @@ for sg in (1, -1):
 tn('flo', ['#ff8f98', '#b9b2ff', '#8fd8ff', '#ffffff'], glow=(.10, .35), rough=.35); FL = h(0, .085, -.060)
 for ring, (n_, l_, w_, tilt, ph) in enumerate(((9, .205, .0380, .04, .0), (9, .160, .0330, .30, .35), (6, .090, .0250, .80, .2))):
     for i in range(n_):
-        a = TAU * i / n_ + ph + PI / 2; o = V(np.cos(a), np.sin(a), 0); d = unit(o + V(0, 0, tilt)); L__ = l_ * (1 + .10 * np.sin(i * 2.4)); K.quill(FL + d * .010, d, unit(V(0, 0, 1) - d * d[2]), L__, w_, 'flo', 'head', 'shard', bend=-.10, camber=.35, m=8, nx=3, mirror=False)
+        a = TAU * i / n_ + ph + PI / 2; o = V(np.cos(a), np.sin(a), 0); d = unit(o + V(0, 0, tilt)); L__ = l_ * (1 + .10 * np.sin(i * 2.4)) * (.55 if np.sin(a) < -.35 else 1.); K.quill(FL + d * .010, d, unit(V(0, 0, 1) - d * d[2]), L__, w_, 'flo', 'head', 'shard', bend=-.10, camber=.35, m=8, nx=3, mirror=False)
         for u, sg in ((.45, 1), (.45, -1), (.68, 1), (.68, -1)): sd = np.cross(V(0, 0, 1), o) * sg; K.crystal(FL + d * L__ * u, unit(d + sd * 1.1), L__ * .26 * (1.2 - u), .0036, 'snowc' if 'snowc' in K.pi else tn('snowc', ['#bfe6ff', '#ffffff'], glow=(.10, .40), rough=.3) or 'snowc', 'head', mirror=False, sides=4)
 # six mouth cones, folded like a blossom under the chin; each on its own bone at its base, and they fold outward in the attack
 tn('mcone', ['#f4f0ff', '#ffe3e2', '#ffc4b8', '#ffdccb', '#fffaf4'], glow=(.08, .25), rough=.5); tn('mthr', ['#ff8f80', '#ff4f48', '#ff7a5c', '#ffc9a0'], glow=(.35, .30), rough=.5); MU = unit(np.cross(X_, MA)) * -1.; MU = MU * np.sign(MU[1])
@@ -71,7 +71,7 @@ S.tex('glow', 128, 128, halo('#ff9a7c', '#ff5a50', .75, .48)); S.card('glow', HC
 # ================================================================ two broad wings in one slow stroke
 def petal(t, x):
     w = pch([0, .05, .20, .42, .64, .84, .95, 1], [.84, .90, .96, .99, .92, .62, .30, .0])(np.clip(t, 0, 1)); d = w - np.abs(x); th = nz(t, x, 2.5, 3, 5, 3) - .5; hot = smooth(.52, .0, t + .20 * np.abs(x) + .10 * th); c = R3(['#ffc4b8', '#bfeaff', '#7fcdf8', '#6fa2f6', '#8a72ee'], t + .12 * th); c = mix(c, hexc('#ff7566'), .88 * hot); rb = np.max([bump(x / np.maximum(w, .05) - q0 * smooth(0, .45, t), .055) for q0 in (-.72, -.38, 0, .38, .72)], 0) * smooth(.95, .35, t); fr = np.abs(nz(t, x, 8, 8, 21, 4) - .5) * 2; fern = smooth(.12, .0, fr) * smooth(.34, .03, d); c = mix(c, V(1, 1, 1), np.clip(.38 * rb + .75 * fern, 0, 1)); e1 = smooth(.13, .02, d); c = mix(c, hexc('#9d86f2'), .75 * e1); fin = smooth(.032, .008, d); c = mix(c, V(1, 1, 1), .7 * fin)
-    al = smooth(-.004, .012, d) * np.clip(.56 + .24 * hot + .14 * rb + .30 * fern + .40 * e1 + .12 * th, 0, .97) * smooth(0, .05, t); return c, al, c * (.05 + .85 * hot + .10 * fern)[..., None]
+    al = smooth(-.004, .012, d) * np.clip(.56 - .24 * smooth(.55, .15, t) + .24 * hot + .14 * rb + .30 * fern + .40 * e1 + .12 * th, 0, .97) * smooth(0, .05, t); return c, al, c * (.05 + .85 * hot + .10 * fern)[..., None]
 S.tex('petal', 1024, 640, petal, rough=.6)
 for sd, s_, pts in (('R', 1, [(.070, 1.415, .010), (.50, 1.620, -.120), (.84, 1.900, -.180), (1.20, 2.060, -.080), (1.46, 2.020, .160)]), ('L', -1, [(.050, 1.420, .010), (.50, 1.360, .040), (.80, 1.160, .180), (.98, .880, .360), (1.00, .600, .520)])):
     W_ = line([V(*p) * V(s_, 1, 1) for p in pts], 44); nm = [f'w{q}{sd}' for q in 'abc']; [B(q, 'chest' if i == 0 else nm[i - 1], W_[[0, 14, 28][i]]) for i, q in enumerate(nm)]; u = np.tile(np.linspace(0, 1, 44)[:, None], (1, 13)) + .06 * np.linspace(-1, 1, 13)[None] ** 2; ro_ = .40 if sd == 'L' else .24; hb = smooth(.02, .78, u); hc_ = .52 * smooth(.30, 1.05, u); ww = [('chest', smooth(ro_, .0, u)), (nm[0], (1 - hb) * (1 - smooth(ro_, .0, u))), (nm[1], hb * (1 - hc_) * (1 - smooth(ro_, .0, u))), (nm[2], hb * hc_ * (1 - smooth(ro_, .0, u)))]      # the bend runs through the whole wing

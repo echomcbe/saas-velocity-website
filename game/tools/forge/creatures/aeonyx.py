@@ -462,6 +462,11 @@ def rings():
 parts.append(rings())
 
 # ================================================================ write it, in metres
+def dump():   # raw parts for the fast picture maker of the work folder (units)
+    d = {}
+    for i, p in enumerate(parts): d.update({f'{i}_{q}': np.asarray(p[q]) for q in ('v', 'n', 'uv', 'f')}); d.update({f'{i}_{q}': np.asarray(p[q].convert('RGB')) for q in ('color', 'emit', 'normal', 'orm') if q in p}); d[f'{i}_name'] = p['name']
+    d['head'] = HOL; d['eyes'] = [e['o'] for e in EYES]; d['eyen'] = [e['n'] for e in EYES]; np.savez(out + '.npz', **d)
+if os.environ.get('DUMP'): dump(); say('dumped', sum(len(p['f']) for p in parts), 'tris', {p['name']: len(p['f']) for p in parts}); sys.exit(0)
 for p in parts: p['v'] = p['v'] * 10
 write_glb(out, [(a, b, c * 10) for a, b, c in BONES], parts, quality=92)
 import json

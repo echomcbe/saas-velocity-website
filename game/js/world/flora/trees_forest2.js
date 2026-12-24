@@ -43,7 +43,7 @@ def('emp_plane', { h: 13, size: [0.8, 1.2], seed: 8411, sway: 0.3, build(b) { //
 } });
 def('emp_plane_y', { h: 4, size: [0.75, 1.25], seed: 8412, build(b) { // young plane: a leaning patched pole, side twigs low down, big leaves
   const T = spline([[0, -0.2, 0], [0.04, 1.2, 0], [0.1, 2.4, 0.04], [0.42, 3.4, 0]], 10), R = taper(0.12, 0.035); b.tube(T, R, { ...PLANE, sides: 8, lobe: foot(4, 0.5, 14) }); plates(b, T, R, 0.05, 0.6, 12, '#e6dcb4', '#f8f0d0', 1.06); b.col(0, 0, 0.18, 3);
-  const leaf = { ...PLEAF, size: 0.56, core: 0 }; for (const [t, a, len] of [[0.36, 0.7, 0.85], [0.47, 3.5, 1.0], [0.58, 2.0, 0.75], [0.67, 5.0, 0.9], [0.76, 1.1, 0.65], [0.86, 4.0, 0.6]]) { const L = limb(b, at(T, t), a, 0.45, len, 0.03, 0.007, { ...PLANE, sides: 4, n: 3 }); b.crown(L[3], [0.34, 0.24, 0.34], { ...leaf, n: 9 }); b.crown(at(L, 0.55), [0.2, 0.16, 0.2], { ...leaf, n: 4 }); } b.crown(T[10], [0.36, 0.4, 0.36], { ...leaf, n: 14 }); b.crown(at(T, 0.93), [0.24, 0.2, 0.24], { ...leaf, n: 6 });
+  const leaf = { ...PLEAF, size: 0.56, core: 0 }; for (const [t, a, len] of [[0.29, 0.7, 0.85], [0.42, 3.5, 1.0], [0.58, 2.0, 0.75], [0.67, 5.0, 0.9], [0.76, 1.1, 0.65], [0.86, 4.0, 0.6]]) { const L = limb(b, at(T, t), a, 0.45, len, 0.03, 0.007, { ...PLANE, sides: 4, n: 3 }); b.crown(L[3], [0.34, 0.24, 0.34], { ...leaf, n: 9 }); b.crown(at(L, 0.55), [0.2, 0.16, 0.2], { ...leaf, n: 4 }); } b.crown(T[10], [0.36, 0.4, 0.36], { ...leaf, n: 14 }); b.crown(at(T, 0.93), [0.24, 0.2, 0.24], { ...leaf, n: 6 });
 } });
 
 // ---- Frostmantle: the snow birch -----------------------------------------------------------------------------------------
@@ -97,28 +97,35 @@ def('frost_snag', { h: 11.5, size: [0.7, 1.25], seed: 8521, sway: 0.05, build(b)
 
 // ---- Cinderhorn: the burnt tree and the same one waking ------------------------------------------------------------------
 const CHAR = { a: '#1e191b', a1: '#453c3c', b: '#8a7a74', uv: 1.3 };
-/** Cracks in charred wood with the fire still behind them. */
-function cracks(b, T, R, list) { for (const [t0, t1, a0, tw] of list) { const P = []; for (let i = 0; i <= 8; i++) { const q = i / 8, t = lerp(t0, t1, q), a = a0 + tw * q + (i % 2 ? 0.2 : -0.2) * (i ? 1 : 0); P.push(add(at(T, t), polar(a), R(t) * 1.045)); } b.tube(P, (q) => 0.075 * Math.sin(Math.PI * (0.06 + 0.88 * q)), { a: '#ff5a10', a1: '#ffb030', b: '#ff5a10', surf: 'skin', sides: 4, em: 0.85, ao: 1.2 }); } }
+/** One thread of a crack on the skin of a trunk, from the hot end to where it dies in the bark. S(t, a) = a place on the skin. */
+function thread(b, S, t0, a0, t1, a1, w, heat) { const P = []; for (let i = 0; i <= 6; i++) { const q = i / 6, j = i && i < 6 ? (i % 2 ? 1 : -1) * 0.07 : 0; P.push(S(lerp(t0, t1, q), lerp(a0, a1, q) + j)); } b.tube(P, (q) => w * (1 - 0.9 * q), { a: mixC('#3a1a12', '#ff5204', heat), a1: '#2a1412', b: '#ff5204', surf: 'skin', sides: 4, ao: 1.15, em: 0.8 * heat, emFn: (q) => Math.pow(1 - q, 1.6) }); }
+/** Cracks in charred wood with the fire still behind them: they follow the turn of the trunk, branch, and glow most in the middle. */
+function cracks(b, S, list) { for (const [t0, t1, a0, tw] of list) { const tm = (t0 + t1) / 2, am = a0 + tw / 2; for (const s of [-1, 1]) { const te = s < 0 ? t0 : t1, ae = a0 + (s < 0 ? 0 : tw); thread(b, S, tm, am, te, ae, 0.04, 1); if (b.lod) continue; for (const [q, side] of [[0.3, 1], [0.66, -1]]) { const t = lerp(tm, te, q), a = lerp(am, ae, q); thread(b, S, t, a, t + s * (t1 - t0) * 0.16, a + side * s * 0.55, 0.02 * (1.3 - q), 1 - q * 0.7); } } } }
 function burnt(b) {
-  const T = spline([[0, -0.4, 0], [0.3, 1.6, 0.1], [-0.25, 3.4, 0.3], [0.2, 5.2, 0], [-0.1, 6.8, -0.2]], 16), R = taper(0.64, 0.26); b.tube(T, R, { ...CHAR, sides: 16, lobe: (a, t) => foot(5, 0.9, 9, 0.6)(a, t) + 0.1 * Math.sin(a * 6 + t * 7), ground: 0.9 }); roots(b, 6, 0.6, 2.0, { ...CHAR, ph: 0.2 }); b.col(0, 0, 0.7, 6);
+  const T = spline([[0, -0.4, 0], [0.3, 1.6, 0.1], [-0.25, 3.4, 0.3], [0.2, 5.2, 0], [-0.1, 6.8, -0.2]], 16), R = taper(0.64, 0.26), W = (a, t) => foot(5, 0.9, 9, 0.6)(a, t) + 0.1 * Math.sin(a * 4 - t * 9); b.tube(T, R, { ...CHAR, sides: 16, lobe: W, ground: 0.9 }); roots(b, 6, 0.6, 2.0, { ...CHAR, ph: 0.2 }); b.col(0, 0, 0.7, 6);
   const top = T[16]; for (const [a, o, h] of [[0.6, 0.16, 1.9], [2.6, 0.14, 1.0], [4.5, 0.18, 1.4]]) { const d = polar(a); b.tube(spline([add(top, d, o * 0.6), add(add(top, d, o), [0, h * 0.6, 0]), add(add(top, d, o * 2), [0, h, 0])], 4), [0.15, 0.006], { ...CHAR, sides: 5 }); }
   const arms = [[0.4, 0.5, 0.3, 3.2, 0.25], [0.55, 3.4, 0.45, 3.4, 0.23], [0.72, 1.9, 0.55, 2.4, 0.18], [0.86, 5.0, 0.5, 2.2, 0.15]].map(([t, a, el, len, r]) => ({ a, L: deadLimb(b, at(T, t), a, el, len, r, CHAR) }));
-  cracks(b, T, R, [[0.06, 0.34, 3.3, 0.7], [0.12, 0.5, 0.9, -0.5], [0.38, 0.7, 4.6, 0.9], [0.6, 0.92, 2.2, -0.6], [0.04, 0.2, 5.4, -0.4]]);
-  hollow(b, add(at(T, 0.19), polar(2.9), R(0.19) * 1.1), 2.9, 0.18, 0.55, { ...CHAR, a: '#ff6a18', a1: '#ffa030' }, { em: 0.2 });
+  cracks(b, (t, a) => add(at(T, t), polar(a), R(t) * W(a, t) + 0.012), [[0.07, 0.4, 2.9, 1.3], [0.14, 0.52, 0.5, 1.2], [0.4, 0.74, 4.2, 1.4], [0.56, 0.9, 1.7, 1.2], [0.05, 0.24, 5.1, 0.7]]);
+  hollow(b, add(at(T, 0.19), polar(2.9), R(0.19) * 1.1), 2.9, 0.18, 0.55, { ...CHAR, a: '#8c2a08', a1: '#d85010' }, { em: 0.1 });
   if (!b.lod) for (let i = 0; i < 16; i++) { const a = i * 2.4, q = 0.8 + 1.2 * b.r(), d = polar(a); b.blob([d[0] * q, 0.05, d[2] * q], [0.14, 0.07, 0.12], 0, { a: i % 4 ? '#2c2628' : '#ff7020', em: i % 4 ? 0 : 0.6, surf: 'stone' }); }
   return { T, R, arms };
 }
 def('cinder_burnt', { h: 9, size: [0.7, 1.3], seed: 8601, sway: 0.08, glow: true, build(b) { burnt(b); } });
-const RED = { top: '#ff5432', bot: '#80101e', b: '#ff8a40', cell: ['lance', 'spray', 'lance2'], size: 0.72, core: 0, grad: 0.9, lit: 0.06 };
-/** A young red shoot with its tuft. */
-function shoot(b, p, a, el, len, s) { const L = limb(b, p, a, el, len, 0.045, 0.01, { a: '#7a1e26', a1: '#e0503a', surf: 'skin', sides: 5, n: 4, up: 0.14, wob: 0.14 }); b.crown(L[4], [s, s * 1.05, s], { ...RED, n: 13 }); b.crown(at(L, 0.55), [s * 0.7, s * 0.6, s * 0.7], { ...RED, n: 7, size: 0.6 }); }
-def('cinder_sprout', { h: 9, size: [0.7, 1.25], seed: 8602, sway: 0.1, glow: true, build(b) { // it was not dead: red shoots out of the black wood and from its foot
+const RED = { top: '#ff5432', bot: '#80101e', b: '#ff8a40', cell: ['lance', 'spray', 'lance2'], size: 0.74, core: 0, grad: 0.9, lit: 0.06 };
+const SHOOT = { a: '#7a1e26', a1: '#e0503a', surf: 'skin' };
+/** A flat ragged flame of young leaves that the hot wind draws towards +x. */
+function flame(b, p, len, w, k) {
+  for (let i = 0; i < 5; i++) { const q = i / 4, s = w * (1 - 0.66 * q) * (i % 2 ? 0.86 : 1.1), c = [p[0] + len * q, p[1] + len * 0.26 * q * q + w * 0.22 * Math.sin(i * 2.3 + k * 9), p[2] + w * 0.34 * Math.sin(i * 1.9 + k * 7)]; b.crown(c, [s * 1.3, s * 0.34, s * 0.8], { ...RED, n: Math.round(16 - 7 * q), size: RED.size * (0.5 + w * 0.6), ph: k + i * 0.13 }); }
+  const r = b.R(); for (let i = 0; i < (b.lod ? 3 : 10); i++) { const q = 0.35 + 1.05 * r(), c = [p[0] + len * q, p[1] + len * 0.26 * q * q + w * (r() - 0.45) * 1.1, p[2] + w * (r() - 0.5) * 1.6]; b.card(c, polar(r() * 6, 0.3), w * 0.22, w * 0.42, 'lance', r() < 0.5 ? '#ff5a30' : '#c8202a', '#ff9a48', { rot: 1.1 + r(), sway: b.sway(c[1]) + 0.1, flut: 0.9, ph: r() }); }
+}
+/** The red twig that carries a flame: from p to where the flame begins. */
+function stalk(b, p, to, r0) { b.tube(spline([p, [lerp(p[0], to[0], 0.35), lerp(p[1], to[1], 0.75), lerp(p[2], to[2], 0.4)], to, add(to, [0.6, 0.12, 0])], 7), [r0, 0.012], { ...SHOOT, sides: 5 }); }
+def('cinder_sprout', { h: 9, size: [0.7, 1.25], yaw: 0.4, seed: 8602, sway: 0.1, glow: true, build(b) { // it was not dead: three flames of red leaves out of the black wood, one small one at its foot
   const { T, arms } = burnt(b);
-  for (const { a, L } of arms) { shoot(b, at(L, 0.5), a + 1, 0.8, 1.2, 0.48); shoot(b, at(L, 0.85), a - 0.8, 0.7, 1.0, 0.44); shoot(b, at(L, 0.97), a, 0.85, 0.8, 0.4); }
-  shoot(b, T[16], 1.4, 0.9, 1.5, 0.56); shoot(b, T[15], 4.0, 0.7, 1.3, 0.5); shoot(b, at(T, 0.66), 0.2, 0.5, 0.9, 0.4);
-  for (const [a, s] of [[0.4, 1.3], [2.3, 1.0], [4.4, 1.5]]) shoot(b, [Math.sin(a) * 0.8, -0.05, Math.cos(a) * 0.8], a, 0.82, s, 0.42);
+  for (const [from, to, len, w, k] of [[T[16], [0.1, 8.3, -0.1], 2.9, 0.98, 0.1], [at(arms[1].L, 0.6), [-2.2, 5.0, -0.7], 2.3, 0.82, 0.45], [at(arms[0].L, 0.7), [1.8, 5.1, 1.0], 2.4, 0.86, 0.8]]) { stalk(b, from, to, 0.09); flame(b, to, len, w, k); }
+  stalk(b, [0.5, -0.1, 0.6], [1.0, 0.9, 1.0], 0.05); flame(b, [1.0, 0.9, 1.0], 1.0, 0.4, 0.3);
 } });
-def('cinder_sprout_y', { h: 2.4, size: [0.7, 1.3], seed: 8603, sway: 0.2, glow: true, build(b) { // a fan of red whips round a burnt stump
-  const S = [[0, -0.3, 0], [0.04, 0.35, 0], [0.1, 0.75, 0.03]]; b.tube(S, [0.26, 0.17], { ...CHAR, sides: 9, lobe: foot(5, 0.8, 4), cap: true, capH: 2.2 }); b.col(0, 0, 0.3, 1); cracks(b, spline(S, 8), () => 0.2, [[0.3, 0.95, 2.6, 0.5]]);
-  for (let i = 0; i < 6; i++) { const a = i * 2.4; shoot(b, [Math.sin(a) * 0.15, 0.4, Math.cos(a) * 0.15], a, 0.68 + 0.04 * i, 1.1 + 0.7 * b.r(), 0.22); }
+def('cinder_sprout_y', { h: 2.4, size: [0.7, 1.3], yaw: 0.4, seed: 8603, sway: 0.2, glow: true, build(b) { // three red whips out of a burnt stump, leaning with the wind
+  const S = [[0, -0.3, 0], [0.04, 0.35, 0], [0.1, 0.75, 0.03]]; b.tube(S, [0.26, 0.17], { ...CHAR, sides: 9, lobe: foot(5, 0.8, 4), cap: true, capH: 2.2 }); b.col(0, 0, 0.3, 1); const P = spline(S, 8); cracks(b, (t, a) => add(at(P, t), polar(a), lerp(0.26, 0.17, t) * 1.06), [[0.3, 0.95, 2.4, 0.9]]);
+  for (const [a, to, len, w, k] of [[0.4, [0.2, 2.0, 0.1], 1.1, 0.36, 0.2], [3.9, [-0.65, 1.35, -0.35], 0.85, 0.3, 0.55], [1.8, [0.35, 1.15, 0.55], 0.8, 0.27, 0.85]]) { stalk(b, [Math.sin(a) * 0.14, 0.45, Math.cos(a) * 0.14], to, 0.035); flame(b, to, len, w, k); }
 } });

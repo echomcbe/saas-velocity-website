@@ -15060,21 +15060,21 @@
    "time": "any",
    "temper": "curious",
    "why": "the sailors' sign that a storm is coming",
-   "story": "Sailors out of Lanternport used to throw boots at it. Wherever the little dark bird came walking over the waves, a storm was an hour behind, and so they thought that it brought the bad weather. An old cook was the first to see that it only ever looked at the boats, never at the clouds. He turned his ship round, and he was the one who lived to tell it. Now they leave crumbs on the rail for Tempetrel, and it still ducks a little when somebody bends down to tie a shoe.",
-   "personality": "It fusses round you in quick circles until you do what it wants, which is usually to go home. It is the smallest thing in any storm, and the only one that is not worried.",
-   "look": "walks on waves before the storm: rain-dark feathers, lightning-forked tail, spark-lit feet",
+   "story": "Sailors out of Lanternport used to throw boots at it. Wherever the falcon with the white breast came in low over the waves, a storm was an hour behind, and so they thought that it brought the bad weather. An old cook was the first to see that it only ever looked at the boats, never at the clouds. He turned his ship round, and he was the one who lived to tell it. What the others never knew is that it had caught the worst of that storm already, and was carrying it home folded under its wings. Now they leave crumbs on the rail for Tempetrel, and it still ducks a little when somebody bends down to tie a shoe.",
+   "personality": "It flies tight circles round you until you do what it wants, which is usually to go home. It frowns at everybody and means it kindly, and it is the only one in any storm that is not worried.",
+   "look": "storm falcon: deep blue back, white breast with a branch of lightning in it, and a whole thunderstorm as the lining of its wings",
    "ring": {
     "look": "Three thin rings of pale light spread out from one dark drop and never quite reach the edge.",
     "motif": "ripples of light"
    },
    "colors": [
-    "#33363f",
+    "#2b2f9c",
     "#ffffff",
-    "#4aa8ff",
-    "#8f98a8"
+    "#6cc3ff",
+    "#f0a035"
    ],
    "food": "Kelp Rolls",
-   "size": 0.8,
+   "size": 1.5,
    "stats": {
     "hp": 90,
     "atk": 24,
@@ -15084,13 +15084,13 @@
    "moves": [
     {
      "id": "electric_09_m1",
-     "name": "Fork Tail",
+     "name": "Split Sky",
      "kind": "slash",
      "power": 11,
      "cost": 0,
      "cool": 0.6,
      "range": 3,
-     "text": "The split tail flicks round and leaves two small burning cuts.",
+     "text": "One wing comes down, and two thin burning lines stay behind in the air.",
      "stage": 1
     },
     {
@@ -15112,7 +15112,7 @@
      "cost": 14,
      "cool": 5,
      "range": 16,
-     "text": "It runs on the spot, and a spark jumps from every step.",
+     "text": "Its wings beat like rain on a tin roof, and a spark jumps from every feather.",
      "stage": 2
     },
     {
@@ -15134,7 +15134,7 @@
      "cost": 22,
      "cool": 8,
      "range": 16,
-     "text": "One touch of a toe sends three rings of light out over the ground.",
+     "text": "One beat of the open wings sends three rings of light out over the ground.",
      "stage": 3
     },
     {
@@ -15157,24 +15157,24 @@
     "cost": 60,
     "cool": 29,
     "range": 26,
-    "text": "It lands in the middle of the arena, looks up, and steps politely aside.",
+    "text": "It lands in the middle of the arena, looks up, opens both wings, and lets the storm out.",
     "stage": 4
    },
    "stages": [
     {
      "name": "Tempeep",
-     "look": "A ball of charcoal fluff that is scared of puddles, with one toe that glows when it gets wet."
+     "look": "A round blue petrel chick on a thundercloud of its own, white breast, first spark, and one toe that makes a ring of light at each step."
     },
     {
      "name": "Tempaddle",
-     "look": "A busy young bird with a tail that is only half split, tripping over small waves and its own feet."
+     "look": "A quick young swallow with an orange throat, whose feathers and forked tail run out into lightning, and who has not yet learned to land."
     },
     {
      "name": "Tempetrel",
-     "look": "A small, rain-dark storm petrel with a lightning-forked tail and feet that light up the water at each step."
+     "look": "A proud storm falcon, deep blue and white, with a branch of lightning on its breast and a whole thunderstorm inside its open wings."
     }
    ],
-   "motion": "It flutters low with its legs hanging down and really does walk on water, patter, patter, stop, as storm petrels do. Idle it dances on the spot while small rings of light spread from its toes, and it attacks by running up an invisible wave and coming down off the top with its forked tail.",
+   "motion": "It stands very straight and very still, with the rain hanging in drops around it, and only its eyes follow you. In the air it hardly beats its wings: it opens them, the storm inside lights up, and the wind does the rest. It attacks by folding everything and falling like a stone, and the thunder arrives after it does.",
    "home": "Cogspire",
    "soft": "dark",
    "tough": "fairy"
@@ -17302,7 +17302,7 @@
    "why": "lives under garden hedges",
    "story": "A note is nailed to a garden gate in Bloomvale. \"Whoever leaves roses on our step every night, thank you, they are lovely, please stop, we have no more jars.\" Under it, in very small muddy footprints, somebody has walked out the word NO. Hedgelantine once spent a hard winter under that step, and it means to pay the rent.",
    "personality": "It hides behind its own paws and comes out one eye at a time. When a friend is in danger it forgets to be shy, and is embarrassed afterwards.",
-   "look": "rose-bush hedgehog, back full of roses and soft thorns, shy brave face",
+   "look": "a shy hedgehog whose spines turn green and grow into a whole rose garden with glowing lantern buds; he holds out a rose to you",
    "ring": {
     "look": "A thorny green stem is bent into a circle and closed with one red rose, and the thorns lie flat for the person it trusts.",
     "motif": "a rose wreath with soft thorns"
@@ -17412,10 +17412,10 @@
     },
     {
      "name": "Hedgelantine",
-     "look": "A shy, brave cream face looks out from under a whole bush of open red roses and soft green thorns."
+     "look": "A shy hedgehog who carries a whole rose garden on his back, crimson and apricot, with lantern buds that glow in the evening, and who holds the finest one out to you."
     }
    ],
-   "motion": "It trundles nose down on quick short legs, snuffling, and stops dead at every sound. At rest it picks up a fallen petal and tries to put it back; to attack it tucks in its nose, becomes a ball of roses and thorns, and rolls.",
+   "motion": "He walks on his two hind feet, a little bent under his garden, and holds his best rose out in front of him with both paws. At every sound he stops dead and looks over the flower. Asleep he hugs it. To attack he tucks in his nose, becomes a ball of roses and thorns, and rolls.",
    "home": "Bloomvale",
    "soft": "earth",
    "tough": "leaf"

@@ -30,6 +30,7 @@ def cold(x, y):
     """No white and no iris rim: a deep hole, and far down in it a cold light with a slow dark heart."""
     g_ = np.hypot(x + .02, (y + .16) * 1.12); fi = nz(np.cos(np.arctan2(y + .16, x)) * .5, np.sin(np.arctan2(y + .16, x)), 9, 9, 3) - .5; k = smooth(.86, .10, g_ + .10 * fi); c = R3(['#04061c', '#0a1c58', '#1674c8', '#38d0f4', '#7ff2ff'], k); c = mix(c, hexc('#052050'), .92 * smooth(.20, .11, g_)); return c, c * (1.5 * smooth(.25, .9, k))[..., None]
 L_ = [(-1.02, -.10), (-.72, .10), (-.20, .20), (.36, .24), (.84, .16), (1.05, -.06), (.88, -.44), (.44, -.70), (-.10, -.78), (-.62, -.62), (-.95, -.38)]; K.eyeball((.128, .022, .170), (.62, -.02, .78), 6, .0940, 1.24, L_, sink=.018, hollow=(1.30, 1.25, .62), lift=.26, rim=(.0035, .0055), paint=cold); K.freeze(); K.lids(L_, 'lid', k=1.06, out=1.12)
+K.lean = 5
 # ================================================================ the mountain: peaks on the shoulders, one range from left to right, higher behind the head
 MX, MS = np.meshgrid(np.linspace(-1.08, .90, 96), np.linspace(-1, 1, 33)); PKS = ((-.98, .30, .30), (-.62, .74, .36), (-.30, .50, .26), (.10, 1.12, .44), (.44, .66, .28), (.76, .42, .28))
 crest = np.max([q[1] * np.clip(1 - np.abs(MX - q[0]) / (q[2] * 1.35), 0, 1) ** 1.15 for q in PKS], 0) * 1.22 + .16; rid = np.abs(noise3(np.c_[(MX * 5.2).ravel(), (MS * .9).ravel(), 0 * MX.ravel()], 1., 4).reshape(MX.shape) - .5) * 2; rid2 = noise3(np.c_[(MX * 9).ravel(), (MS * 3.2).ravel(), 0 * MX.ravel() + 4], 1., 3).reshape(MX.shape) - .5
@@ -112,4 +113,4 @@ K.extra = dict(lid='#5a56a0')
 from wonder import wonder
 wonder(K, trace='frost', power=(1.2, 3.5, .1), reach=.50)
 from solid import solid; solid(K)
-K.nz = .5; K.joint = .09; K.save(res=.0110, tris=23000)
+K.nz = .5; K.joint = .09; K.save(res=.0110, tris=18000)

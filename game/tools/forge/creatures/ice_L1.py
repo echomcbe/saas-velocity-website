@@ -8,6 +8,7 @@ DIFFERS: a ring in the air with a hole in the middle; the largest; its magic is 
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from ice_a_kit import *
 K = Frost('ice_L1'); S = K.film; b = K.b; B = b.bone; tn = K.tint; rg = np.random.default_rng(21); K.shade = (.50, .52, .95)
+K.lean = 5
 tn('ice', ['#2a48c0', '#5f9cec', '#bfe9ff', '#ffffff'], glow=(.02, .35), rough=.25); tn('bolt', ['#5a4ad0', '#9fb4ff', '#eaf6ff', '#ffffff'], glow=(.10, .75), rough=.25); tn('scal', ['#153a9c', '#2f74d4', '#7cc4f0', '#dff6ff'], rough=.35, glow=(0, .08)); tn('snow', ['#8fa0f0', '#dfeaff', '#ffffff'], barbs=.3); tn('sil', ['#7f8ab8', '#c9d3ea', '#f4f8ff'], rough=.4); tn('lid', ['#2f74d4', '#6fbcee', '#bfeafb']); tn('lock', ['#7f8cf0', '#cbd8ff', '#ffffff', '#ffffff'], barbs=.45); tn('claw', ['#dff2ff', '#7f9ae0'])
 # the ring lies in the plane x = 0 and is turned to the viewer by the pose; it opens a little so that the head comes to lie before the tail
 MC = V(0, 1.75, 0); RG = lambda a: 1.22 + .10 * np.cos(a * 1.) + .16 * smooth(200, 330, a * 57.3); TH = np.linspace(rad(-20), rad(318), 160); L = np.array([MC + V(0, np.sin(rad(128) - a) * RG(a), np.cos(rad(128) - a) * RG(a)) for a in TH])      # a grows from the neck backwards
@@ -93,4 +94,4 @@ K.lift = .15; K.pose = dict(root=[0, -1.02, 0], neck=[.0, .25, 0], head=[.10, .4
 from wonder import wonder
 wonder(K, trace='frost', power=tuple(MC), reach=.60)
 from solid import solid; solid(K)
-K.joint = .06; K.save(res=.0100, tris=24000)
+K.joint = .06; K.save(res=.0100, tris=18000)

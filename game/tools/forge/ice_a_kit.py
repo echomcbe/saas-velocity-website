@@ -64,7 +64,14 @@ class Frost(Plume):
             j = json.dumps(j, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct_.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct_.pack('<II', len(j), 0x4E4F534A) + j + r)
         kit_.write_glb = write
     joint = .022        # how wide the skin passes from one bone to the next, in metres; giants need more, or single triangles turn over at the shoulder
+    lean = 0; flat = False      # lean: feathers and scales get only this many points along their length (few triangles, so the pack does not melt their points); flat: no back side
+    def grid(s, G, S, X, n, pal, bone, mirror=True, back=True, th=.003):
+        if s.lean and len(S) > s.lean: i = np.unique(np.r_[np.linspace(0, len(S) - 4, s.lean - 1).round().astype(int), len(S) - 1]); G, S = G[:, i], np.asarray(S)[i]
+        super().grid(G, S, X, n, pal, bone, mirror, back and not s.flat, th)
     def save(s, *a, **k):
+        tl = {}; inv = {v: q for q, v in s.pi.items()} if hasattr(s, 'pi') else {}
+        for p in s.parts: q = inv.get(int(p[0][2][0, 0] // 2), '?'); tl[q] = tl.get(q, 0) + len(p[0][1]) * (2 if p[-1] else 1)
+        print('parts', dict(sorted(tl.items(), key=lambda q: -q[1])))
         import kit; skin0 = kit.skin
         def skin(A, P, nb, side):
             W = skin0(A, P, nb, side)

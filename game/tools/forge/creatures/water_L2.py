@@ -135,7 +135,7 @@ for g, (cx, cz, w, hh, r) in enumerate(GATE):
 SPR = np.random.default_rng(77)
 def collar(p, r, bn, sd, up=1.9):      # a wave that breaks round the foot: a clear green wall, a lip that curls outwards, foam only where it tears, spray above it
     m = 65; a = np.linspace(0, TAU, m); hgt = up * r * (.62 + .42 * noise3(np.c_[np.cos(a) * 1.4 + sd, np.sin(a) * 1.4, 0 * a], 1., 3) + .16 * np.sin(a * 3 + sd) + .10 * np.sin(a * 5 + 2 * sd)); rad = np.stack([np.sin(a), 0 * a, np.cos(a)], 1); ln_ = 1 + .10 * np.sin(a * 4 + sd)
-    prof = [(1.02, .10), (1.10, .42), (1.22, .74), (1.42, .96), (1.68, 1.02), (1.90, .90), (2.00, .70), (1.93, .55)]; W.sheet(np.stack([p * V(1, 0, 1) + rad * (r * k * (ln_ if k > 1.2 else 1))[:, None] + V(0, 1, 0) * (hgt * y)[:, None] if not np.isscalar(r * k * ln_) else p for k, y in prof]), wavep(sd), bn, 'water', 130)
+    prof = [(1.02, .10), (1.10, .42), (1.22, .74), (1.42, .96), (1.68, 1.02), (1.90, .90), (2.00, .70), (1.93, .55)]; W.sheet(np.stack([p * V(1, 0, 1) + rad * (r * k * (ln_ if k > 1.2 else 0 * a + 1))[:, None] + V(0, 1, 0) * (hgt * y)[:, None] for k, y in prof]), wavep(sd), bn, 'water', 130)
     prof = [(1.86, .72), (2.02, .46), (2.12, .22), (2.34, .07), (2.9, .025), (3.6, .012)]; W.sheet(np.stack([p * V(1, 0, 1) + rad * (r * k * ln_)[:, None] + V(0, 1, 0) * (hgt * y + .015)[:, None] for k, y in prof]), poolp(sd), bn, 'water', 110)
     its = []
     for k in range(34 if r > .7 else 20): q = SPR.integers(0, m - 1); k_ = SPR.uniform(1.3, 2.5); y = hgt[q] * SPR.uniform(.95, 1.75) * (1.25 - .22 * k_); its.append(orb(p * V(1, 0, 1) + rad[q] * r * k_ + V(0, max(.08, y), 0) + SPR.normal(size=3) * .06, SPR.uniform(.020, .062) * (r + .5), 5, 7))

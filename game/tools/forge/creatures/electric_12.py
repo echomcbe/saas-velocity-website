@@ -42,7 +42,10 @@ def lock(p, n, R_, bone, mir, rings=13, seg=6):
     for q in a_:
         if q < k1: w_ = q / k1; Q.append(d * R_ * (-1.35 + 1.35 * w_) + sd * R_ + n * R_ * (-.55 + .87 * w_ ** .7))                 # the strand comes from under its neighbour
         else: w_ = (q - k1) / (1 - k1); an_ = w_ * 2 * np.pi * 1.22; r_ = R_ * (1 - .80 * w_ ** .9); Q.append(d * np.sin(an_) * r_ + sd * np.cos(an_) * r_ + n * R_ * (.32 + .50 * w_))      # and rolls up, the middle highest
-    F.tube(p + np.array(Q), R_ * np.interp(a_, [0, .22, .6, 1], [.10, .46, .42, .20]), 'lock', bone, seg=seg, mirror=mir, raw=True, up=tuple(n))
+    # an open channel, its back to the skin: no triangle is spent where nobody looks, so that the thinning leaves the horns round
+    C_ = p + np.array(Q); m_ = len(C_); T_ = unit3(np.gradient(C_, axis=0)); B_ = unit3(np.cross(T_, np.tile(n, (m_, 1)))); O_ = np.cross(B_, T_); an_ = np.radians(np.linspace(-40, 220, seg + 1)); w_ = R_ * np.interp(a_, [0, .22, .6, 1], [.10, .46, .42, .12])
+    v = (C_[:, None] + (B_[:, None] * np.cos(an_)[None, :, None] + O_[:, None] * np.sin(an_)[None, :, None]) * w_[:, None, None]).reshape(-1, 3); f = gridf(m_, seg + 1); k = f[len(f) // 2]; k0 = m_ // 2 * (seg + 1) + seg // 2; tri = f[np.any(f == k0, axis=1)][0]
+    f = f if np.cross(v[tri[1]] - v[tri[0]], v[tri[2]] - v[tri[0]]) @ (v[tri].mean(0) - C_[m_ // 2]) > 0 else f[:, ::-1]; F.mesh(v, f, 'lock', np.repeat(np.linspace(0, 1, m_), seg + 1), np.tile(np.linspace(0, 1, seg + 1), m_), bone, mir)
 cn = [0, 0]; sizes = {}
 wool_ = lambda P: (cl_(P) < 1.70) & (P[:, 1] > .60) & (P[:, 2] > -.04) & ((P[:, 1] > .74) | (np.abs(P[:, 0]) < .13))
 for part, gap_, keep_ in ((0, .064, lambda P, N: wool_(P) & face_free(P)), (1, .066, lambda P, N: ~wool_(P) & (P[:, 1] > .76) & (P[:, 2] > -.66) & (P[:, 2] < .16) & face_free(P))):
@@ -50,7 +53,7 @@ for part, gap_, keep_ in ((0, .064, lambda P, N: wool_(P) & face_free(P)), (1, .
         back = smooth(.12, -.66, p[2]); low_ = smooth(1.00, .70, p[1])
         if part and g.random() > 1.25 - .60 * back - .62 * low_: continue
         m_ = p[0] < .03; p = p * V(not m_, 1, 1); n = unit(n * V(not m_, 1, 1)); R_ = lerp(.050, .020, np.clip(back * .75 + low_ * .45, 0, 1)) * g.uniform(.88, 1.14) if part else g.uniform(.048, .066) * (.80 if p[2] > .62 and p[1] > 1.10 else 1.)
-        lock(p, n, R_, bnm(p), not m_, *((13, 5) if part else (20, 6))); cn[part] += 1
+        lock(p, n, R_, bnm(p), not m_, *((10, 4) if part else (14, 5))); cn[part] += 1
 print('locks', cn)
 # ------------------------------------------------------------ the horns: thunder, stacked and rolled up
 TURN, SH = 2.10, .50; n_ax = unit(V(.60, .06, .80)); Cc = K.hc + V(.565, .335, -.10); e1 = unit(V(1, 0, 0) - n_ax * n_ax[0]); e2 = np.cross(n_ax, e1); e2 = e2 if e2[1] > 0 else -e2; R0 = .535; A0 = np.radians(206)

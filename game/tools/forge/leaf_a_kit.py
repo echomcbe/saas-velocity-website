@@ -42,6 +42,11 @@ class Leafy(Beast):
     joint = .022        # how wide the skin passes from one bone to the next, in metres; giants need more, or single triangles turn over at the shoulder
     def save(s, *a, **k):
         import kit, sys; skin0 = kit.skin
+        cnt = {}          # triangles per paint: shows where the budget goes
+        for q in s.parts:
+            try: (v_, f_, u_), bn_, mi_ = q[0], q[2], q[3]; k_ = int(np.median(u_[:, 0]) // 2); cnt[k_] = cnt.get(k_, 0) + len(f_) * (2 if mi_ else 1)
+            except Exception: pass
+        nm = {k: q for q, k in s.pi.items()}; print('triangles by paint:', sorted(((nm.get(k, k), n) for k, n in cnt.items()), key=lambda q: -q[1]))
         def skin(A, P, nb, side):
             W = skin0(A, P, nb, side)
             hd = [i for i, b in enumerate(s.b.bones) if b[0] in ('head', 'jaw')]; m = smooth(.30, .05, W[:, hd].sum(1))[:, None]; U = W.astype(float) ** (.022 / s.joint); U /= U.sum(1, keepdims=True); o = np.argsort(-U, axis=1)[:, 4:]; np.put_along_axis(U, o, 0., 1); U /= U.sum(1, keepdims=True); return (W * (1 - m) + U * m).astype(np.float32)
@@ -58,6 +63,20 @@ class Leafy(Beast):
         if callable(p.get('art')): c, h2, e = p['art'](P, N, t, x, c, e); h = h + h2
         return c, h, r, e
     def mesh(s, v, f, t, x, pal, bone, mirror=False): s.parts.append(((np.asarray(v, float), np.asarray(f), np.c_[np.clip(t, 0, 1) * .9995 + 2 * s.T(pal), np.clip(x, 0, 1)]), 8, bone, mirror))
+    def leaflets(s, items, pal, bone, fold=.3, curl=.12, back=True, mirror=False):
+        """Lean leaves for crowns: 6 triangles in front and 4 behind, so that the pack has nothing to melt. items as in blades: (root, direction, face, length, half width[, bend])."""
+        TT = np.array([0, .30, .66, 1, .66, .30, .45]); XX = np.array([0, .86, .80, 0, -.80, -.86, 0]); UP = np.array([0, 0, -.02, -.05, -.02, 0, 1.]); F1 = np.array([[6, i, (i + 1) % 6] for i in range(6)]); F2 = np.array([[0, 5, 1], [1, 5, 4], [1, 4, 2], [2, 4, 3]]); VV, FF = [], []
+        for k, it in enumerate(items):
+            o, d, n, L, w = it[:5]; bend = it[5] if len(it) > 5 else 0.; d = unit(V(*d)); n = V(*n) - d * np.dot(V(*n), d); n = unit(n if np.linalg.norm(n) > 1e-3 else np.cross(d, V(.3, .8, .5))); q = np.cross(n, d)
+            v = V(*o) + d * (TT * L)[:, None] + q * (XX * w)[:, None] + n * (UP * fold * w + (bend + curl) * L * TT ** 2 - curl * L * TT)[:, None]; g = np.cross(v[F1[0, 1]] - v[6], v[F1[0, 2]] - v[6]) @ n > 0; VV.append(v); FF.append((F1 if g else F1[:, ::-1]) + 14 * k); VV.append(v - n * .02 * w); FF.append((F2 if g else F2[:, ::-1]) + 14 * k + 7) if back else None
+            if back: b0 = FF[-1] - 14 * k - 7; b0 = b0 if np.cross(v[b0[0, 1]] - v[b0[0, 0]], v[b0[0, 2]] - v[b0[0, 0]]) @ n < 0 else b0[:, ::-1]; FF[-1] = b0 + 14 * k + 7
+        if items: s.mesh(np.vstack(VV), np.vstack(FF), np.tile(TT, 2 * len(items)), np.tile(np.abs(XX), 2 * len(items)), pal, bone, mirror)
+    def ridges(s, items, pal, bone, high=.55, mirror=False):
+        """Lean bark: a folded ridge of 6 triangles, open towards the wood. items: (root, direction, face, length, half width[, bend])."""
+        TT = np.array([0, .16, .78, 1, .78, .16, .20, .72]); XX = np.array([0, 1, .72, 0, -.72, -1, 0, 0]); UP = np.array([0, 0, 0, 0, 0, 0, 1., .85]); F1 = np.array([[0, 1, 6], [1, 2, 7], [1, 7, 6], [2, 3, 7], [3, 4, 7], [4, 5, 6], [4, 6, 7], [5, 0, 6]]); VV, FF = [], []
+        for k, it in enumerate(items):
+            o, d, n, L, w = it[:5]; bend = it[5] if len(it) > 5 else 0.; d = unit(V(*d)); n = V(*n) - d * np.dot(V(*n), d); n = unit(n); q = np.cross(n, d); v = V(*o) + d * (TT * L)[:, None] + q * (XX * w)[:, None] + n * (UP * high * w + bend * L * TT ** 2)[:, None]; g = np.cross(v[2] - v[1], v[7] - v[1]) @ n > 0; VV.append(v); FF.append((F1 if g else F1[:, ::-1]) + 8 * k)
+        if items: s.mesh(np.vstack(VV), np.vstack(FF), np.tile(TT, len(items)), np.tile(np.abs(XX), len(items)), pal, bone, mirror)
     def tube(s, pts, r, pal, bone, n=24, seg=9, mirror=False, gnarl=0., tw=3., flat=1., up=(0, 0, 1), closed=False, t0=0., t1=1., raw=False):
         C = np.asarray(pts, float) if raw else catmull([V(*p) for p in pts], n); n = len(C); T = unit3(np.gradient(C, axis=0)); t = np.linspace(0, 1, n); R = np.interp(t, np.linspace(0, 1, len(r)), r); u = V(*up); u = u if np.linalg.norm(np.cross(T[0], u)) > .1 else V(1, .1, .2); A = [unit(np.cross(T[0], u))]
         for i in range(1, n): A.append(unit(A[-1] - T[i] * np.dot(A[-1], T[i])))

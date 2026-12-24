@@ -101,7 +101,7 @@ for i, (z, dr) in enumerate(((.92, .50), (.50, .80), (.10, .95), (-.28, .75), (-
 for x, y, z, r_ in ((.35, .60, .75, .050), (.10, .46, -.30, .040), (.55, .72, -.85, .045), (.66, .40, -.10, .036), (.22, .30, .30, .028)): K.orb(V(x, y, z), (r_, r_ * 1.45, r_), 'drop', 'hips' if z < -.5 else B(f'drop{len(K.parts)}', 'spine', V(x, y, z)), (0, 1, 0), 9, 12, True, prof=[.55, .95, 1., .62, .16])
 # ---- whiskers of reed
 for u, v, L in ((-.55, .55, .10), (.05, .62, .11), (.62, .52, .12), (-.80, .10, .10), (-.25, .16, .12), (.32, .14, .13), (.88, .08, .14), (-.55, -.28, .11), (.02, -.24, .13), (.58, -.26, .14), (.98, -.34, .14), (.30, .82, .10), (.95, .62, .12), (.80, -.62, .12)):          # few and strong: thick at the root, three-sided, each one fixed to the upper lip
-    p, n = K.hit(M(.145, -.17, .48), V(u, v * .8, 1.05), .6); K.tube([p - n * .02, p + n * L * .5 + V(0, -.012, 0), p + n * L * .92 + V(0, -.045, 0)], [.0105, .0075, .0012], 'reed', 'head', 4, 3, True)
+    p, n = K.hit(M(.145, -.17, .48), V(u, v * .8, 1.05), .6); K.tube([p - n * .02, p + n * L * .5 + V(0, -.012, 0), p + n * L * 1.12 + V(0, -.050, 0)], [.0085, .0062, .0010], 'reed', 'head', 4, 3, True)
 # ---- skin: water. Light net near the top, deep below; the flank is a window into the pond
 def deep(A, N, q, P):
     """Water: light at the top, deep green below."""

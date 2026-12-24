@@ -63,7 +63,7 @@ def bull(o, k, yaw, pitch, bone, sw):
     R_ = rot(pitch, yaw, 0); CP_ = gait(sw)
     def pr(Q):
         for a, b_, r0, r1, m in CP_: Q.cap('x', V(*a), V(*b_), r0, r1, m)
-    K.shell(pr, bone, mat=8, res=.0125, gap=-9., tris=int(6000 * min(1, k) ** 1.7)); loc, f = K.parts.pop()[0][:2]; v = V(*o) + (loc * k) @ R_.T      # built in the middle, then put in its place: shell() cuts off what lies left of the middle
+    K.shell(pr, bone, mat=8, res=.0125, gap=-9., tris=int(3600 * min(1, k) ** 1.5)); loc, f = K.parts.pop()[0][:2]; loc, f = kit_.fs.simplify(np.asarray(loc, np.float32), np.asarray(f, np.int32), target_count=int(3600 * min(1, k) ** 1.0), agg=4); loc = loc.astype(float); v = V(*o) + (loc * k) @ R_.T      # built in the middle, then put in its place: shell() cuts off what lies left of the middle
     F.mesh(v, f, 'spirit', np.clip((loc[:, 2] + .66) / 1.10, 0, 1), np.max([smooth(.027, .018, np.linalg.norm(loc - V(s_ * .072, .520, .490), axis=1)) for s_ in (1, -1)] + [.45 * smooth(.055, .080, np.abs(loc[:, 0])) * smooth(.425, .450, loc[:, 2]) * smooth(.560, .580, loc[:, 1])], 0), bone)
 HB_ = (((.64, .06, -1.10), 1.12, -16, -5, 'hips', 1, 'veil3'), ((-.20, .92, -1.98), 1.00, -14, 1, 'hips', -1, 'veil4'), ((.36, .60, -2.22), .60, -14, -6, None, -1, 'veil3'), ((-.02, 1.12, -2.72), .54, -14, 2, None, 1, 'veil4'), ((.82, .04, -2.24), .50, -16, -4, None, 1, 'veil3'))      # two large ones in front, three small ones far behind
 for o, k, yw, pt, par, sw, bn_ in HB_:

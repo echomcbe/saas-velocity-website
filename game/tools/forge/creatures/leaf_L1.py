@@ -64,7 +64,7 @@ for i, (x, y, z, r, p) in enumerate(CL):
     bn = B(f'cr{i}', 'crown', V(x * .5, 13.6, z * .5)); K.tube([V(x * .30, 12.4, z * .30), V(x * .62, lerp(12.4, y, .5) - .3, z * .62), V(x, y - r * .2, z)], [.40, .30, .18], 'hood', bn, 10, 7); o, R = V(x, y, z), V(r, r * .66, r); K.orb(o, R * .92, p, bn, (0, 1, 0), 9, 14, bump=.22, freq=7.); N_ = 172; it = []
     for k in range(N_):
         h = lerp(-.93, 1., (k + .5) / N_); a = k * 2.39996 + rr.normal(0, .15); q = np.sqrt(max(0, 1 - h * h)); nl = V(q * np.cos(a), h, q * np.sin(a)); nn = unit(nl / R); d = unit(-V(0, 1, 0) + nn * nn[1] + V(1e-3, 0, 0)); L = r * .27 * rr.uniform(.75, 1.25); it.append((o + nl * R * .95 - d * L * .45, d + nn * .5 + rr.normal(size=3) * .25, nn, L, L * .44, .2))
-    K.blades(it, p + 'l', bn, 'broad', 5, 3, fold=.2, thick=.05)
+    K.leaflets(it, p + 'l', bn, fold=.22)
 # roots and a few leaves hang over the arch, front and back
 g7 = np.random.default_rng(7)
 for z in (1, -1):
@@ -97,7 +97,7 @@ for ring, (r0_, k_, L_) in enumerate(((.74, 13, .42), (.96, 12, .52))):
         p, n = K.hit(EC + rd * r0_ - ED * .9, ED, 2.6)
         if p[0] < .12: continue
         PL['head'].append((p - n * .05, rd + V(0, -.35, 0) + n * .22, n, L_ * g5.uniform(.8, 1.2), .085 + .03 * ring, -.18, g5.normal(0, .1)))
-for bn, q in PL.items(): K.blades(q, 'plate', bn, 'plank', 6, 3, fold=-.55, cup=.0, wave=.07, thick=.20, mirror=True)
+for bn, q in PL.items(): K.ridges(q, 'plate', bn, high=.80, mirror=True)
 RL = []
 BRC = catmull(BRW, 17)
 for t in range(17):

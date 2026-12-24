@@ -48,7 +48,7 @@ frontpt = lambda dx, dy, out: (K.hit(h(EO[0] + dx, EO[1] + dy, .05), V(0, 0, 1),
 def lid(pts, r_, out, k_):      # drawn as seen from the front: a level arc above, a full soft one below
     q_ = catmull([V(x_, y_, 0) for x_, y_ in pts], 11); p_ = [frontpt(a_[0], a_[1], out) for a_ in q_]
     for i, (a_, c_) in enumerate(zip(p_[:-1], p_[1:])): K._c('head', tuple(a_), tuple(c_), r_ * (.45 + .55 * np.sin(np.pi * i / 10)), r_ * (.45 + .55 * np.sin(np.pi * (i + 1) / 10)), k_)
-lid([(-.066, .026), (-.040, .060), (.000, .070), (.040, .060), (.070, .024)], .012, -.006, .014); lid([(-.062, -.028), (-.035, -.060), (.002, -.068), (.040, -.056), (.066, -.022)], .019, -.008, .018); lidline(LO2, .010, -.010, .018) if False else None
+lid([(-.056, .038), (-.032, .064), (.002, .072), (.040, .060), (.070, .024)], .012, -.009, .028); lid([(-.056, -.036), (-.032, -.062), (.002, -.068), (.040, -.056), (.066, -.022)], .019, -.005, .014); lidline(LO2, .010, -.010, .018) if False else None
 EYES['old'] = [(-1.00, -.04), (-.82, .34), (-.44, .66), (0, .74), (.44, .66), (.82, .34), (1.02, -.08), (.82, -.50), (.34, -.74), (-.22, -.76), (-.72, -.54)]
 K.look('old', at=tuple(EO - ED * .006), look=tuple(ED), size=ES, top='#2a1206', low='#c0843a', iris=(.02, -.02, .86), tilt=TL, lid=0, glow=.22, lash='#4a3448', pupil='#0c0608')
 K.freeze()

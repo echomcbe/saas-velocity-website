@@ -82,7 +82,7 @@ DAWN = unit(V(.86, .22, .46))
 def rangepaint(t, x):
     sh = t.shape; X = (x * 1.45).ravel(); Z = (.24 - 1.56 * t).ravel(); q = np.c_[X, np.zeros(X.size), Z]; H0 = land(X, Z); H_ = H0 + .085 * (rid_(q, 11., 4) - .7) + .012 * (noise3(q, 30., 2) - .5); H2 = H_.reshape(sh)
     dz_, dx_ = np.gradient(H2, 1.56 / sh[0], 2.90 / sh[1]); n = unit3_(np.c_[-dx_.ravel(), np.ones(X.size), dz_.ravel()]); up = H0 - bodytop(X, Z); q3 = np.c_[X, H_, Z]
-    s_ = gaussian_filter(n[:, 1].reshape(sh), 2.0).ravel() + .30 * (noise3(q3 * V(1, .35, 1), 5.0, 4) - .5) + .07 * smooth(3.6, 4.05, H0); hi = (up > .30) & (H0 > 2.4); thr = np.quantile(s_[hi], .47)
+    s_ = gaussian_filter(n[:, 1].reshape(sh), 2.0).ravel() + .30 * (noise3(q3 * V(1, .35, 1), 5.0, 4) - .5) + .07 * smooth(3.6, 4.05, H0); hi = (up > .30) & (H0 > 2.4); thr = np.quantile(s_[hi], .40)
     snow = smooth(thr - .018, thr + .022, s_ + .9 * smooth(.42, .16, up + .25 * (noise3(q, 5., 2) - .5)))
     lay = noise3(np.c_[X * .9, H_ * 7.5, Z * .9], 1.6, 3); crack = smooth(.035, .006, np.abs(noise3(q3, 6., 3) - .5)); lf = n @ unit(V(.55, .50, .66)); shade = smooth(-.25, .85, lf)
     rock = ramp(['#14264f', '#22407a', '#34599c', '#5b82bf', '#93b3e0'], np.clip(.05 + .55 * shade + .55 * (lay - .5) + .25 * (noise3(q3, 20., 2) - .5), 0, 1)); rock = mix(rock, hexc('#0e1c40'), .55 * crack)

@@ -19,9 +19,9 @@ function shape(far) {
     // broken ends: the grain splits, long splinters stay
     const spl = (q) => 3 + 7 * abs(noise(cb * 2.3 + q, sb * 2.3)) + 5 * hash(round(b * 4.5) + q), e0 = clamp(1 - s / 26), e1 = clamp(1 - left / 22); a += (-spl(3) * e0 * e0 + spl(8) * e1 * e1) / r;
     // growth: wide ridges where it is old and thick, close ones towards the thin end, never two the same, bent like the edge of a shell
-    const P = (far ? .42 : 1) * 160 * Math.log(18 / (18 - 9.6 * u)) + 1.2 * noise(s * .011, 3) + .75 * noise(s * .045, 6) + (far ? .15 : .5) * cb + .16 * noise(cb * 1.4 + s * .02, sb * 1.4), i = floor(P), f = P - i, rise = swell(f), amp = (1.35 + 1.25 * hash(i) ** 2) * (far ? 1.15 : 1) * th * (1 - .2 * u), big = noise(s * .021, 9);
+    const P = (far ? .42 : 1) * 160 * Math.log(18 / (18 - 9.6 * u)) + 1.2 * noise(s * .011, 3) + 1.05 * noise(s * .045, 6) + .1 * noise(s * .3, 12) + (far ? .15 : .5) * cb + .16 * noise(cb * 1.4 + s * .02, sb * 1.4), i = floor(P), f = P - i, rise = swell(f), amp = (.7 + 2.1 * hash(i) ** 1.5) * (.8 + .35 * noise(b * 1.3 + i * 3, s * .05)) * (far ? 1.15 : 1) * th * (1 - .2 * u), big = noise(s * .021, 9);
     const keel = max(0, cos(b - lerp(-.7, .8, u))) ** 5, groove = max(0, cos(b - lerp(-.7, .8, u) - 1.25)) ** 14 + max(0, cos(b - lerp(-.7, .8, u) + 1.15)) ** 14;
-    const k = 1 + .09 * keel - .06 * groove + .03 * big, h = t / 2 * th, rc = rim - h, w = d / 2 * th * 1.12; // round: an egg on its side, never a plank
+    const k = 1 + .09 * keel - .06 * groove + .07 * big - .13 * clamp(noise(s * .16, cb * 2.4 + sb * 1.7 + 5) * 2.4 - .9), h = t / 2 * th, rc = rim - h, w = d / 2 * th * 1.12; // round: an egg on its side, never a plank
     let R = rc + cb * (h * k + (rise - .55) * amp + off), Z = sb * (w * k + (rise - .55) * amp * 1.1 + off) + 2.4 * sin(a * 1.7 + 1), bite = 0, near = 9, who = -1, step = 0, deep = 0;
     // the twelve places where something is missing: torn out down to the core, sheath after sheath, each one split a little further back than the one below it
     for (let c = 0; c < 12; c++) {
@@ -36,7 +36,7 @@ function shape(far) {
 const paint = (q, b) => {
   const n = noise(q.s * .013, b * 1.3) * .5 + .5, y = q.p[1], fib = noise(b * 24 + q.i * .3, q.s * .03) * .5 + .5; let c = mix('#fffdf4', '#fff3d8', n); c = mix(c, '#f2dcb0', .4 * sstep(.75, 1, q.u) * n); c = mix(c, '#f0dcb4', .3 * fib);
   c = mix(c, mix(mix(hash(q.i + 7) > .45 ? '#a27d4c' : '#c8a878', '#ecd6aa', clamp(q.rise * 3)), c, sstep(.08, .42, q.rise)), q.far ? .6 : 1); if (hash(q.i + 40) > .8) c = mix(c, '#ead2a0', .3); c = mix(c, '#b08c5c', .35 * q.groove);
-  c = mix(c, '#a0a67a', .5 * sstep(60, 2, y) * sstep(.4, .8, noise(q.s * .06, b * 2 + 4) * .5 + .55)); if (q.near < 1.35) c = mix(c, '#c8a26a', .45 * sstep(1.35, 1, q.near));
+  c = mix(c, '#a0a67a', .5 * sstep(60, 2, y) * sstep(.4, .8, noise(q.s * .06, b * 2 + 4) * .5 + .55)); c = mix(c, '#6f8a45', .85 * sstep(17, 1, y + 7 * noise(q.s * .11, b * 3)) * sstep(.25, .6, noise(q.s * .2, b * 4 + 2) * .5 + .5 + .3 * (1 - q.rise))); if (q.near < 1.35) c = mix(c, '#c8a26a', .45 * sstep(1.35, 1, q.near));
   if (!q.bite) return c; const core = mix(mix('#fbeccb', '#d8b078', clamp(q.deep * 1.5)), '#4e3424', sstep(.45, 1, q.deep)); return mix(core, '#5c3e28', .55 * sstep(.34, 0, q.step) * (q.deep < .98 ? 1 : 0)); // every sheath has a pale edge and a dark foot
 };
 export function great(B, far) {

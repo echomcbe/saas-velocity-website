@@ -54,7 +54,7 @@ JT = []
 for i in range(4): JT += [q[0] and K.b.bones[K.b.names[f'l{i}{c}R']][2] for q, c in (((1,), 'b'), ((1,), 'c'))]
 JT = np.array(JT); legm = lambda A: smooth(.26, .34, np.linalg.norm(A - V(0, .92, .36), axis=1)) * smooth(1.10, 1.25, np.linalg.norm((A - V(0, .955, .565)) / V(.21, .20, .20), axis=1))      # never on the head
 bandm = lambda A, N, q, P: (legm(A) * smooth(.35, .55, .5 + .5 * np.cos(A[:, 1] * 2 * np.pi * 7)) * smooth(1.35, .5, A[:, 1]), hexc('#2fb8d0'), .18)
-K.coat('#26388c', '#1a2668', '#141c52', 'fur', .024, .5, marks=[lambda A, N, q, P: (legm(A), ramp(['#fff0a0', '#3fd0d8', '#2446a8', '#1b2668'], np.clip(A[:, 1] / 1.1, 0, 1)), 0.), bandm, lambda A, N, q, P: (legm(A) * smooth(.16, .02, A[:, 1]), hexc('#ffe45a'), .8), K.m_dots('#ffe45a', JT, .034, .75), K.m_head('#8fd8f0', (0, .02, .22), (.030, .10, .08), .5), K.m_head('#5a78d8', (.048, -.17, .20), (.05, .05, .08), .5)], tone=.2, gap=.35, mouthc='#0a0c24')
+K.coat('#3448a4', '#283a86', '#222f72', 'fur', .024, .5, marks=[lambda A, N, q, P: (legm(A), ramp(['#fff0a0', '#3fd0d8', '#2c50b4', '#283a86'], np.clip(A[:, 1] / 1.1, 0, 1)), 0.), bandm, lambda A, N, q, P: (legm(A) * smooth(.16, .02, A[:, 1]), hexc('#ffe45a'), .8), K.m_dots('#ffe45a', JT, .034, .75), K.m_head('#8fd8f0', (0, .02, .22), (.030, .10, .08), .5), K.m_head('#5a78d8', (.048, -.17, .20), (.05, .05, .08), .5)], tone=.2, gap=.35, mouthc='#0a0c24')
 K.pose = {'chest': [-.06, .06, 0], 'head': [.04, .30, .08], 'l0aR': [-.05, .06, .04]}
 wonder(K, trace='sparks', power=tuple(C[85]), reach=.32, flow=['s_lemon'])
 from solid import solid; solid(K)      # small holes must not dissolve into the skin

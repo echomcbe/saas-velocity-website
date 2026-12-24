@@ -74,7 +74,7 @@ K._skin = skin
 mask = lambda A, N, q, P: (smooth(.06, .085, q[:, 2] + .35 * np.abs(q[:, 0]) - .5 * np.maximum(-q[:, 1] - .03, 0)) * smooth(-.19, -.15, q[:, 1]) * smooth(.185, .165, q[:, 1]), hexc('#f4f3fb'), .10)
 tear = lambda A, N, q, P: (smooth(.018, .010, np.abs(np.abs(q[:, 0]) - (.105 - .10 * (q[:, 1] + .0) * 0) - .10 * (-q[:, 1]) * .3)) * smooth(-.17, -.12, q[:, 1]) * (q[:, 1] < .02) * (q[:, 2] > .05), hexc('#f7c83a'), .35)
 cav = lambda A, N, q, P: (smooth(1.12, .92, np.linalg.norm((P - CV - V(0, 0, .06)) / V(.30, .40, .36), axis=1)), hexc('#1a0f30'), 0.); cavg = lambda A, N, q, P: (smooth(1.12, .92, np.linalg.norm((P - CV - V(0, 0, .06)) / V(.30, .40, .36), axis=1)) * smooth(.75, .45, P[:, 2]) * .75, hexc('#ff9a3a'), .35)
-K.coat('#26316e', '#18204e', '#121739', 'feather', .045, .55, marks=[K.m_head('#8f9bea', (0, .13, .02), (.15, .07, .30), .75), K.m_head('#6f7cd0', (.13, -.02, -.06), (.07, .15, .26), .6), cav, cavg], legs='#1a1c40', tone=.30, gap=.6, mouthc='#1a1030')
+K.coat('#3a478e', '#2b3672', '#242c60', 'feather', .045, .55, marks=[K.m_head('#8f9bea', (0, .13, .02), (.15, .07, .30), .75), K.m_head('#6f7cd0', (.13, -.02, -.06), (.07, .15, .26), .6), cav, cavg], legs='#2b2f66', tone=.30, gap=.6, mouthc='#1a1030')
 K.pose = {'hips': [-.13, .04, -.15], 'chest': [-.05, .03, 0], 'neck': [.06, -.04, 0], 'head': [.16, .0, .10], 'veil4': [.21, 0, -.08], 'veil1': [.14, -.95, .10], 'waR': [0, .10, -.04], 'wbR': [0, .06, -.05], 'waL': [0, -.06, -.10], 'wbL': [0, -.05, .05], 'baR': [1.25, 0, 0], 'bbR': [.10, 0, 0], 'bcR': [.75, 0, 0], 'baL': [1.15, 0, 0], 'bbL': [.20, 0, 0], 'bcL': [.80, 0, 0]}
 wonder(K, trace='sparks', power=tuple(BO - V(0, .13, 0)), reach=.55)
 from solid import solid; solid(K)      # small holes must not dissolve into the skin

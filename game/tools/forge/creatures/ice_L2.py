@@ -39,7 +39,7 @@ SNOW = smooth(.34, .68, N_[..., 1] + .55 * (.5 - rid) * .8 + .25 * rid2)
 def pk(t, x):
     from scipy.ndimage import map_coordinates as mc; i, j = np.clip(t, 0, 1) * 32, np.clip(x * .5 + .5, 0, 1) * 95; f = lambda A: mc(A, [i, j], order=1, mode='nearest'); n_ = nz(t, x, 14, 22, 3., 4) - .5; st = nz(t * 1. + .15 * n_, x, 26, 5, 8., 3) - .5; sn = smooth(.38, .62, f(SNOW) + .55 * n_); c = mix(R3(['#262456', '#4a4796', '#7f84d0', '#b4bdf0'], .45 + .9 * st + .5 * n_), R3(['#b9c8f8', '#eef3ff', '#ffffff'], .7 + .9 * n_), sn); return c, np.ones(t.shape), c * .04
 S.tex('peak', 1024, 1536, pk, blend=False, rough=.85); S.grid('peak', G_, N_, MS * .5 + .5, np.broadcast_to(np.linspace(0, 1, 96)[None], MS.shape), 'chest')
-S.tex('wind', 384, 768, torn(['#ffffff', '#eaf1ff', '#c4d4ff'], 5.2, .42, .06), blend=False)
+S.tex('wind', 384, 768, comb(['#ffffff', '#eaf1ff', '#c4d4ff'], 5.2, .30, .06, n=4), blend=False)
 for k, (x_, h_, w_) in enumerate(PKS):      # wind blows the snow off every crest
     j = int(np.argmin(np.abs(MX[0] - x_))); p = G_[16, j]; [S.ribbon('wind', line([p + V(.05, -.03, 0), p + V(-.12, .03 + .02 * q, -.02), p + V(-.34 - .2 * h_, .10 + .05 * q, -.05 * q), p + V(-.60 - .45 * h_, .08 + .10 * q, -.12)], 14), V(0, 1, .4 * (q - .5)), [.012, .035 + .03 * h_, .055 + .03 * h_, .035], 'chest', n=5, cup=.2, wave=.15, ph=k + q) for q in range(2)]
 for i in range(13):      # snow that has thawed and frozen again hangs from the cornice in small drops, longer to the temples
@@ -52,7 +52,7 @@ for i, j in ok[:420]:
     if min(np.linalg.norm(p - q) for q in GR) < .17 and rg.random() < .75: pine(p - V(0, .015, 0), rg.uniform(.075, .135), 'chest')
 for i, (x, l) in enumerate(((.03, .13), (.085, .17), (.140, .15), (.190, .10))): K.crystal(h(x, .222 - .9 * max(0, x - .12), .165 - .5 * max(0, x - .10)), V(x * 1.6, 1, .25), l * H, .034, 'aqua', 'head', mirror=x > 0, twist=i)
 # ================================================================ the beard: a frozen waterfall, and long snow for a coat
-S.tex('fall', 1024, 384, torn(['#ffffff', '#d4fbff', '#8fe6f6', '#4fb8e0', '#bfeaff'], 4.4, .86, .16, .5), blend=False, rough=.4)
+S.tex('fall', 1024, 384, comb(['#ffffff', '#d4fbff', '#8fe6f6', '#4fb8e0', '#bfeaff'], 4.4, .70, .16), blend=False, rough=.4)
 for i in range(17):
     u = lerp(-1, 1, i / 16.); p = h(.120 * np.sin(u * 1.5), -.200 + .10 * abs(u) ** 2, .10 + .20 * np.cos(u * 1.4)); l = lerp(1.0, .48, abs(u) ** 1.3) * rg.uniform(.50, 1.1); S.ribbon('fall', line([p, p + V(u * .06, -.10, .12), p + V(u * .14, -l * .55, .14), p + V(u * .17, -l, .05)], 14), X_ + V(0, 0, -.5 * u), [.045, .075, .058, .012], 'jaw', n=5, cup=.35, wave=.10, ph=i)
 for i in range(27):      # icicles of every length and thickness; one in five has broken off
@@ -99,7 +99,7 @@ for nme in ('wav', 'blk'):
         if (n[1] > .45) == (nme == 'blk'): vv += list(t_); tt += [float(np.clip((q[1] - 3.35) / .85, 0, .99)) for q in t_]
     K.parts.append(((np.array(vv), np.arange(len(vv)).reshape(-1, 3), np.c_[np.array(tt) + 2 * K.T(nme), np.zeros(len(vv))]), 8, 'veil0', False))
 for i, (x_, y_, z_, l) in enumerate(((2.30, 3.40, .30, .17), (2.18, 3.18, .22, .11), (2.42, 3.60, .16, .09))): d = unit(V(.5, -.8, .2 * i - .1)); K.crystal(V(x_, y_, z_), d, l, l * .34, 'wav', 'veil0', mirror=False, twist=i, sides=5)      # and the last drops of its crest
-S.tex('pow', 768, 512, torn(['#ffffff', '#f1f6ff', '#d5e0ff', '#b4c4fa'], 9.4, .40, .07, 1.3), blend=False)
+S.tex('pow', 768, 512, comb(['#ffffff', '#f1f6ff', '#d5e0ff', '#b4c4fa'], 9.4, .25, .07, n=4), blend=False)
 for i in range(20):      # powder that streams off them to one side
     u = i / 19.; p = AC[int(u * 39)] + V(*rg.normal(0, .06, 3)); l = rg.uniform(.45, .85); S.ribbon('pow', line([p, p + V(-.20 * l, .10, -.12), p + V(-.60 * l, .20 + .1 * np.sin(i), -.22), p + V(-1.05 * l, .16, -.30)], 12), unit(V(.2, 1, .5 * np.sin(i * 2.))), [.015, .055, .085, .06], 'veil0', n=5, cup=.35, wave=.14, ph=i)
 def skin(A, N, q, P): q = hq(P); f = smooth(.12, .20, q[:, 2]) * hd(P); return f, mix(np.broadcast_to(hexc('#5a59ae'), (len(P), 3)), hexc('#a9b6f0'), smooth(.45, .75, noise3(P, 9., 3)) * smooth(-.10, .10, q[:, 1])), .0

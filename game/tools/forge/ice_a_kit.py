@@ -117,6 +117,14 @@ def torn(cs, seed=3., solid=.55, glow=.10, frag=1., lit='#ffffff'):
         q = smooth(solid - .30, 1.02, t + .35 * lo); ed = smooth(.55, 1.08, ax + .55 * lo + .30 * th * (.4 + t)); d = .86 - 1.12 * q - 1.05 * ed + (1.30 * th + 1.0 * fi) * (.80 + .7 * q) + .17 * gr * frag * (.25 + q); al = smooth(.02, .12, d) * smooth(1., .97, t) * smooth(1., .97, ax)
         v = .5 + 1.15 * th + .7 * fi; c = R3(cs, .10 + .62 * t + .80 * (.5 - v) + .12 * ax); c = mix(c, hexc(lit), np.clip(smooth(.60, .92, v) * .65 + smooth(.26, .02, d) * .55, 0, 1)); return c, al, c * glow
     return paint
+def comb(cs, seed=3., solid=.55, glow=.10, lit='#ffffff', n=5):
+    """Painter like torn(), but made for the game: a few broad strands side by side, each runs out to its own clean point. No flakes, no threads thinner than a pixel."""
+    def paint(t, x):
+        g = np.random.default_rng(int(seed * 100)); al = np.zeros(t.shape); id_ = np.zeros(t.shape); mid = np.zeros(t.shape); wv = .10 * np.sin(5.2 * t + seed) * smooth(.15, .9, t)
+        for k in range(n):
+            c_ = -1 + (2 * k + 1) / n; end = lerp(.80, .99, g.random()) - .16 * abs(c_) ** 2; s0 = solid * g.uniform(.45, .95); q = np.clip((t - s0) / (end - s0), 0, 1); hw = (1.22 / n) * (1 - q ** 1.5) * (t < end); cx = c_ * .86 + (wv + g.normal(0, .05) * t) * smooth(0, .5, t); d = hw - np.abs(x - cx); a_ = smooth(0., .022, d); z = a_ > al; id_ = np.where(z, g.random(), id_); mid = np.where(z, np.clip(np.abs(x - cx) / np.maximum(hw, 1e-3), 0, 1), mid); al = np.maximum(al, a_)
+        al = al * smooth(1.0, .93, np.abs(x)); fi = nz(t, x, 2.2, 26., seed + 4, 2) - .5; c = R3(cs, .06 + .66 * t + .42 * (id_ - .5) + .30 * fi + .16 * mid ** 2); c = mix(c, hexc(lit), np.clip(smooth(.55, .0, mid) * .45 * (id_ > .35) + smooth(.1, .4, fi) * .4, 0, 1)); return c, al, c * glow
+    return paint
 def euler(R): return [float(np.arctan2(R[2, 1], R[2, 2])), float(-np.arcsin(np.clip(R[2, 0], -1, 1))), float(np.arctan2(R[1, 0], R[0, 0]))]
 def eulerm(p, y, r): return rot(0, 0, np.degrees(r)) @ rot(0, np.degrees(y), 0) @ rot(np.degrees(p), 0, 0)
 def aim_chain(K, names, J, dirs, G0=None):

@@ -32,7 +32,7 @@ BD = [.040, .520, .690, .845]     # where the dark hoops lie
 def amber(u, v):
     a = np.abs(((u + .5) % 1) - .5) * 2; sad = .034 * smooth(.75, .0, a) ** 1.3; d = np.min([np.abs(v - q - sad * .9) - (.010 + sad) for q in BD], 0); dark = smooth(.004, -.004, d); rim = smooth(.016, .002, np.abs(d - .004)); c = ramp(['#f08a14', '#ffa21c', '#f07c0c', '#c94a06', '#6a1c06'], np.clip(v * 1.05, 0, 1)); sh = np.exp(-((u - .12) / .018) ** 2) * .55 + np.exp(-((u - .84) / .010) ** 2) * .4
     c = mix(c, hexc('#fff4d4'), sh * (1 - dark) * smooth(.95, .5, v)); al = .26 + .48 * smooth(.48, 1., v) + .16 * smooth(.14, .02, v) + .40 * sh; al = np.maximum(al, np.maximum(dark, rim * .55)); c = mix(c, hexc('#ffc870'), rim * (1 - dark) * .7); c = mix(c, np.tile(hexc('#1c1026'), (len(u), 1)), dark); e = c * (.46 * (1 - dark) + .10 * rim)[:, None]; return c, e, al
-F.glass('amber', amber, 1024, .28); G, t, a = drop(); F.pane('amber', G, np.stack(np.meshgrid(t, a / (2 * np.pi), indexing='ij')[::-1], -1), 'tail1')
+F.glass('amber', amber, 1024, .28); G, t, a = drop(hi=.945); F.pane('amber', G, np.stack(np.meshgrid(t, a / (2 * np.pi), indexing='ij')[::-1], -1), 'tail1')
 # noon: a small white sun, its breath, and the line of light to the sting
 SUN = AX[int(.37 * 59)]; SR = .078; F.fn('sun', lambda p, t, x, P, N: (np.tile(hexc('#fffaf0'), (len(t), 1)), 0 * t, 0 * t + .9, np.tile(hexc('#fff6e0'), (len(t), 1)))); K.ball(SUN, SR, 'sun', 'tail1', False)
 def corona(u, v):
@@ -41,7 +41,7 @@ F.glass('corona', corona, 384); q_ = np.linspace(-1, 1, 3)
 for e1, e2 in ((V(1, 0, 0), V(0, 1, 0)), (V(0, 0, 1), V(0, 1, 0)), (V(1, 0, 0), V(0, 0, 1))): F.pane('corona', SUN + (e1[None, None] * q_[None, :, None] + e2[None, None] * q_[:, None, None]) * .185, None, 'tail1')
 F.bolt(SUN + T_[20] * SR * .8, AX[-1], .0050, 'tail1', forks=2, amp=.05, seed=4, fork=.22, thin=.9, deep=0)
 def plasma(u, v): x = np.abs(u * 2 - 1); n = noise3(np.stack([u * 3, v * 2.2, 0 * u], 1), 2., 3) - .5; w = (.70 * (1 - v) ** .65 + .02) * smooth(0, .10, v) ** .6; d = x / w + .5 * n * v; c = ramp(['#f4fbff', '#9fd8ff', '#3f8cff', '#2a4be0'], np.clip(.75 * d + .35 * v, 0, 1)); return c, c, smooth(1.05, .25, d) * smooth(1, .7, v)
-F.glass('plasma', plasma, 384); e = T_[-1]; F.ribbon('plasma', AX[-1] + e * np.linspace(-.05, .36, 14)[:, None] + V(0, -1, 0) * (np.linspace(0, 1, 14) ** 2 * .03)[:, None], .062, 'tail1', cross=2); F.tube(AX[-1] + e * np.linspace(-.03, .24, 8)[:, None], [.010, .013, .009, .001], 'vcore', 'tail1', seg=8, m=10)
+F.glass('plasma', plasma, 384); e = T_[-1]; F.ribbon('plasma', AX[-1] + e * np.linspace(-.05, .36, 14)[:, None] + V(0, -1, 0) * (np.linspace(0, 1, 14) ** 2 * .03)[:, None], .062, 'tail1', cross=2); F.tube(AX[-1] + e * np.linspace(-.075, .24, 12)[:, None], [.0005, .0145, .0150, .013, .009, .001], 'vcore', 'tail1', seg=10, m=14)      # the light closes the end of the glass, so that its open rim never shows
 # ------------------------------------------------------------ the shutters: her ring
 K.pal('shut', ['#5a2408', '#d87a12', '#ffb52e', '#ffe6a6'], rim='#fff0c0', rimw=.12, glow=(.02, .30), rough=.5); K.pal('hoop', ['#170d20', '#2a1836'], rough=.5)
 j = int(.10 * 59); O, ax = AX[j], T_[j]; B('ring1', 'tail1', O); NN = 13

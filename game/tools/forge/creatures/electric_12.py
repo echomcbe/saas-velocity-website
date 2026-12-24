@@ -35,7 +35,7 @@ K.freeze()
 CLOUD = np.array([[*q[2:5], *q[5:8]] for q in b.p[i0:]])
 # the fleece: one kind of lock, a thick strand that hangs with the others, lifts and rolls itself up. No cards. Large and dense on neck and breast, small and sparse on the haunch
 def lockc(p, t, x, P, N):   # violet storm below, copper light above; fine hairs run along the strand; a thin breath of the storm where it leaves the skin
-    n1 = noise3(P, 5.5, 3) - .5; y = np.clip((P[:, 1] - .62) / .66 + .75 * n1, 0, 1); c = ramp(['#2a2468', '#4a3786', '#7c4f94', '#b86c7c', '#e0966c', '#f2bd90'], y); hair = .5 + .5 * np.cos(2 * np.pi * 5 * x + 3 * noise3(P, 14., 2)); c = c * (.34 + .66 * smooth(.02, .42, t))[:, None] * (.58 + .56 * hair)[:, None]; c = mix(c, hexc('#fff0dc'), smooth(.55, 1., t) * .22 * hair); return c, .0016 * hair, np.full(len(t), .92), hexc('#5f7cff')[None] * (.34 * smooth(.22, .02, t))[:, None]
+    n1 = noise3(P, 5.5, 3) - .5; y = np.clip((P[:, 1] - .62) / .66 + .75 * n1, 0, 1); c = ramp(['#2a2468', '#4a3786', '#7c4f94', '#b86c7c', '#e0966c', '#f2bd90'], y); hair = .5 + .5 * np.cos(2 * np.pi * 5 * x + 3 * noise3(P, 14., 2)); c = mix(c * .62, c, smooth(.02, .42, t)) * (.58 + .56 * hair)[:, None]; c = mix(c, hexc('#fff0dc'), smooth(.55, 1., t) * .22 * hair); return c, .0016 * hair, np.full(len(t), .92), 0 * c      # no light at the root: the packed locks have fewer corners, and a lit root shows as a flat blue chip
 F.fn('lock', lockc)
 def lock(p, n, R_, bone, mir, rings=13, seg=6):
     d = V(0, -1, -.62) + g.normal(size=3) * .16; d = unit(d - n * (d @ n)); sd = np.cross(n, d) * g.choice([-1, 1]); a_ = np.r_[0, .16, np.linspace(.30, 1, rings - 2)]; k1 = .30; Q = []
@@ -75,8 +75,8 @@ for n_, J in (('f', K.fr), ('b', K.bk)):
         for t in ts: i = min(2, int(t)); j = [3, 2, 1, 0]; p = lerp(J[j[i]], J[j[i + 1]], t - i); a += gg.uniform(-.55, .55); Q.append(p + V(np.cos(a), 0, np.sin(a)) * .10)
         Q = K.proj(np.array(Q)); VN.append(np.c_[even(Q, 220), np.linspace(.0052, .0010, 220)])
 VN = np.vstack(VN); VT = cKDTree(VN[:, :3]); veins = lambda A, N, q, P: (lambda d, j: (smooth(1.15, .85, d / VN[j, 3]), hexc('#bfe8ff'), smooth(.0008, .0035, VN[j, 3])))(*VT.query(A, workers=2)); veinh = lambda A, N, q, P: (lambda d, j: (smooth(5.5, 1., d / VN[j, 3]) * .55, hexc('#2f7cff'), .6))(*VT.query(A, workers=2))
-def cloudskin(P, N):   # under the locks: night, and the storm as thin veins of light that show only in the seams
-    A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d = np.min([np.linalg.norm((A - q[:3]) / q[3:], axis=1) for q in CLOUD], 0); on = smooth(1.34, 1.10, d) * face_free(P) * smooth(-.16, .02, P[:, 2]); v_ = np.exp(-(np.abs(noise3(P, 9., 3) - .5) / .035) ** 2); c = np.tile(hexc('#1a1548'), (len(P), 1)); c = mix(c, hexc('#6f86ff'), v_ * .5); return on, c, 0 * d, hexc('#5f7cff')[None] * (.10 + .50 * v_)[:, None]
+def cloudskin(P, N):   # under the locks: the same plum and copper as the locks, only deeper, so that a gap between them is not seen as a gap
+    A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d = np.min([np.linalg.norm((A - q[:3]) / q[3:], axis=1) for q in CLOUD], 0); on = smooth(1.34, 1.10, d) * face_free(P) * smooth(-.16, .02, P[:, 2]); v_ = np.exp(-(np.abs(noise3(P, 9., 3) - .5) / .035) ** 2); y = np.clip((P[:, 1] - .62) / .66 + .75 * (noise3(P, 5.5, 3) - .5), 0, 1); c = ramp(['#2a2468', '#4a3786', '#7c4f94', '#b86c7c', '#e0966c', '#f2bd90'], y) * (.50 + .10 * v_)[:, None]; return on, c, 0 * d, 0 * c
 sk0 = K._skin
 def skin(P, N):
     c, hm, ro, em = sk0(P, N); q = K.hp(P); hd = smooth(.62, .50, np.linalg.norm(P - K.hc, axis=1) / H) * (np.linalg.norm(em, axis=1) < .02)      # the head wears short hair that runs from the horns down to the nose

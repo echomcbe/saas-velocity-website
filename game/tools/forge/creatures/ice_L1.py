@@ -61,7 +61,7 @@ def bolt(p, d, L_, r, dep, sd):
         for k in (1, 2, 3): o = unit(d * .7 + V(*g.normal(0, .75, 3)) + V(.30, .15, 0)); bolt(P[k], o, L_ * (.62 - .10 * k), r * .62, dep - 1, sd * 3 + k)
 bolt(h(.085, .125, -.02), V(.45, 1.0, -.30), 1.25, .056, 2, 5); bolt(h(.110, .085, -.06), V(.80, .45, -.60), .75, .040, 1, 9)
 # mane of standing snow and a crest of ice down the outer side of the ring
-S.tex('w', 1024, 384, torn(['#ffffff', '#eef4ff', '#c9d6ff', '#9fb0fa', '#7f7cf0'], 3.1, .60, .10), blend=False); S.tex('u', 1024, 384, torn(['#cfe0ff', '#8fa8f8', '#5a66e6', '#4a3fc8'], 8.2, .58, .07), blend=False)
+S.tex('w', 1024, 384, comb(['#ffffff', '#eef4ff', '#c9d6ff', '#9fb0fa', '#7f7cf0'], 3.1, .60, .10), blend=False); S.tex('u', 1024, 384, comb(['#cfe0ff', '#8fa8f8', '#5a66e6', '#4a3fc8'], 8.2, .58, .07), blend=False)
 LT = unit3(np.gradient(L, axis=0)); OUT = unit3(L - MC)
 for i in range(14, 64):
     j = int(2 + 34 * (i / 64.)); a = rg.uniform(-1.5, 1.5); o = OUT[j] * np.cos(a) + X_ * np.sin(a); p = L[j] + o * NR[j] * .62; q = i / 64.; C = line([p, p + o * .20 + LT[j] * .14, p + o * .30 + LT[j] * .42, p + o * .26 + LT[j] * .75], 12); S.ribbon('w' if i % 3 else 'u', C, np.cross(LT[j], o), np.array([.004, .045, .105, .10, .07]) * lerp(.10, 1, min(1, (i - 14) / 30.)), NB[int(np.argmin(np.abs(J_ - j)))], n=4, cup=.25, wave=.08, ph=i)

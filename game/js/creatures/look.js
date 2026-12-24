@@ -16,7 +16,7 @@ export const LOOK = {
   lkFilm: { value: new THREE.Vector4(1.3, 1.08, 0.2, 0) }, lkShade: { value: new THREE.Vector3() }, lkHigh: { value: new THREE.Vector3(1, 1, 1) }, lkEye: { value: new THREE.Vector4(0.5, 0.5, 0.1, 1) }, lkMoon: { value: new THREE.Vector4(1, 1, 1, 0) },
 };
 /** Dials; tools and tests may turn them. rig: 1 = our own edge, soft light, folds and wet eyes instead of the edge light of the world; 0 = only the film (read when a creature is dressed). rim, fill, night, eye: strength. film: how bright the neutral curve is exposed against the film of the world. moon: how much of their colour they keep when moonlight takes it from the land. */
-export const DIAL = { rim: 1, fill: 1, night: 1, eye: 1, film: 0.88, moon: 0.6, on: 1, rig: 0 };
+export const DIAL = { rim: 1, fill: 1, night: 1, eye: 1, film: 0.88, moon: 0.6, on: 1, rig: 1 };
 
 const PARS = /* glsl */`uniform vec3 lkRim,lkRimD,lkFill,lkFillD,lkShade,lkHigh; uniform vec4 lkFilm,lkEye,lkMoon;
 #ifdef LK_AO

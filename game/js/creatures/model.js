@@ -44,7 +44,7 @@ function fetchNear(line) {
 function fetchYoung(file, line, stage, key, animal) {
   const id = `${file}@${stage}`; let e = cache.get(id); if (!e) { const from = fetchModel(file); from.users++; e = { file: id, users: 0, used: 0, tpl: null, from, rec: null }; e.ready = from.ready.then((tpl) => { const y = childOf(tpl, line, stage, rigs.get(key), animal); e.rec = y.rec; e.tpl = y.tpl; return e.tpl; }); e.ready.catch(() => { cache.delete(id); from.users--; }); cache.set(id, e); } e.used = ++clock; return e;
 }
-function tidy() { const all = [...cache.values()].filter((e) => e.users <= 0 && e.tpl).sort((a, b) => a.used - b.used), big = all.filter((e) => /_near\.glb$/.test(e.file)), idle = all.filter((e) => !big.includes(e)), out = big.slice(0, Math.max(0, big.length - KEEP_NEAR)); /* near models are large */ while (out.length || idle.length > KEEP) { const e = out.shift() || idle.shift(); cache.delete(e.file); if (e.from) { for (const m of e.tpl.meshes) m.geometry.dispose(); e.from.users--; continue; } for (const m of e.tpl.meshes) { m.geometry.dispose(); const t = m.material; for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) if (t[k]) { t[k].dispose(); t[k].source?.data?.close?.(); } t.dispose(); } } }
+function tidy() { const all = [...cache.values()].filter((e) => e.users <= 0 && e.tpl).sort((a, b) => a.used - b.used), big = all.filter((e) => /_near\.glb$/.test(e.file)), idle = all.filter((e) => !big.includes(e)), out = big.slice(0, Math.max(0, big.length - KEEP_NEAR)); /* near models are large */ while (out.length || idle.length > KEEP) { const e = out.shift() || idle.shift(); cache.delete(e.file); for (const s of e.tpl.shade || []) { s.geometry.dispose(); if (!e.from) { s.material.map?.dispose(); s.material.emissiveMap?.dispose(); } } if (e.from) { for (const m of e.tpl.meshes) m.geometry.dispose(); e.from.users--; continue; } for (const m of e.tpl.meshes) { m.geometry.dispose(); const t = m.material; for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) if (t[k]) { t[k].dispose(); t[k].source?.data?.close?.(); } t.dispose(); } } }
 /** Thin blades whose front and back share their points can have a normal of length zero; the shader divides by it and draws black and white blocks. Such a point takes the normal of a neighbour. */
 function mendNormals(meshes) {
   for (const m of meshes) {
@@ -53,10 +53,18 @@ function mendNormals(meshes) {
     if (left) for (let i = 0; i < n.count; i++) if (bad[i]) n.setXYZ(i, 0, 1, 0); n.needsUpdate = true;
   }
 }
+/** A great shadow that stands behind the animal in its picture (dark_01, material `shade…`, packed on the bone `perch`): it is not a stump. It leaves the skeleton and becomes a card of its own that turns so that it is always behind him. */
+function shades(scene, meshes) {
+  const out = []; for (let n = meshes.length - 1; n >= 0; n--) { const m = meshes[n]; if (!/^shade/.test(m.material.name)) continue; const g = m.geometry.clone(), j = m.geometry.attributes.skinIndex.getX(0), bone = m.skeleton.bones[j], M = bone.matrixWorld.clone().multiply(m.skeleton.boneInverses[j]).multiply(m.bindMatrix), N = new THREE.Matrix3().getNormalMatrix(M), v = new THREE.Vector3();
+    for (const [k, T] of [['position', M], ['normal', N]]) { const a = g.getAttribute(k), f = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i); if (k === 'normal') v.applyMatrix3(T).normalize(); else v.applyMatrix4(T); v.toArray(f, i * 3); } g.setAttribute(k, new THREE.BufferAttribute(f, 3)); }
+    g.deleteAttribute('skinIndex'); g.deleteAttribute('skinWeight'); g.computeBoundingSphere(); const q = g.attributes.normal; out.push({ geometry: g, material: m.material, az: Math.atan2(q.getX(0), q.getZ(0)), name: m.material.name }); meshes.splice(n, 1); m.removeFromParent(); }
+  return out;
+}
+const eyeAt = new THREE.Vector3();
 function prepare(g) {
-  const scene = g.scene, meshes = []; scene.updateMatrixWorld(true); scene.traverse((o) => { if (o.isSkinnedMesh) meshes.push(o); }); stump(meshes); mendNormals(meshes); try { scene.userData.moved = reseat(meshes); } catch (e) { /* an unusual skeleton keeps its skin as it is */ } let lid = null;
+  const scene = g.scene, meshes = []; scene.updateMatrixWorld(true); scene.traverse((o) => { if (o.isSkinnedMesh) meshes.push(o); }); const shade = shades(scene, meshes); stump(meshes); mendNormals(meshes); try { scene.userData.moved = reseat(meshes); } catch (e) { /* an unusual skeleton keeps its skin as it is */ } let lid = null;
   for (const m of meshes) { const t = m.material; if (t.map) t.map.anisotropy = 4; if (/eye/.test(t.name)) { t.userData.eye = true; t.userData.rows = t.map?.image ? Math.max(1, Math.round(t.map.image.height / t.map.image.width)) : 1; } }
-  const eye = meshes.find((m) => m.material.userData.eye), skin = meshes.find((m) => !m.material.userData.eye); if (eye && skin) lid = lidColor(eye, skin); return { scene, meshes, lid };
+  const eye = meshes.find((m) => m.material.userData.eye), skin = meshes.find((m) => !m.material.userData.eye); if (eye && skin) lid = lidColor(eye, skin); return { scene, meshes, lid, shade };
 }
 /** Skin that hangs on nothing but the root of an animal with hips is not the animal: it is the stump or stone it was painted on. It gets a bone of its own, `perch`, so the game can take it away. */
 function stump(meshes) {
@@ -129,6 +137,7 @@ export async function loadCreature(id, { stage = 3, risen = false, far = false, 
   };
   if (rec.variant) applyVariant(info, rec.variant); /* forged creatures wear their own colours from the first frame */ else if (placeholder) info.setTint(cls.color, 0.62);
   try { attachWonder(info, root, tpl.scene, rec.cls || id.split('_')[0]); } catch (e) { console.error('wonder ' + id + ': ' + (e?.stack || e)); } // travelling light, windows into another sky, dissolving ends, circling orbs, rim light
+  for (const s of tpl.shade || []) { const mat = dress(s.material, u, false, false), m = new THREE.Mesh(s.geometry, mat); mats.push(mat); m.name = s.name; m.frustumCulled = false; m.renderOrder = -1; m.onBeforeRender = (r, sc, cam) => { root.worldToLocal(eyeAt.setFromMatrixPosition(cam.matrixWorld)); m.rotation.y = Math.atan2(eyeAt.x, eyeAt.z) - s.az; m.updateMatrixWorld(); }; root.add(m); }
   return { root, info, dispose: info.dispose };
 }
 /** Reads a model into memory ahead of time (transformations, bosses). */

@@ -102,9 +102,9 @@ for bn, P in (('fcR', FL), ('bcR', BL)):
 def snow_(P, N, x): w = noise3(P, 9., 3) - .5; c = ramp(['#5f78bc', '#a4baea', '#eaf2ff', '#ffffff'], np.clip(.42 + .52 * N[:, 1] + .7 * w, 0, 1)); return c, .006 * w, np.full(len(P), .75), X('#c8dcff') * np.full(len(P), .07)[:, None]
 ice_ = lambda P, N, x: (ramp(['#5aa8d8', '#c4f0ff', '#ffffff'], np.clip(.5 + .4 * N[:, 1] + .5 * (noise3(P, 30., 2) - .5), 0, 1)), 0 * x, np.full(len(P), .2), np.tile(X('#8fdcff') * .22, (len(P), 1)))
 BF = np.stack([unit(np.cross(V(0, 1, 0), unit(V(.62, 0, .78)))), V(0, 1, 0), unit(V(.62, 0, .78))], 1)      # snow cornices for brows: they hang over the eyes, with icicles
-bo = h(*(EO + V(-.020, .068, -.020)))
-for q, y0, y1, sd in (([(-.105, -.060), (.085, -.070), (.128, -.030), (.120, .020), (.085, .052), (.040, .046), (-.005, .062), (-.050, .048), (-.098, .040), (-.122, -.010)], -.006, .030, 1), ([(-.080, -.070), (.070, -.075), (.100, -.030), (.076, .018), (.020, .026), (-.040, .020), (-.090, .006)], .026, .056, 2)): K.poly_slab(np.array(q) * H, y0 * H, y1 * H, snow_, 'head', True, frame=BF @ rot(-6, 0, -9), o=bo, bevel=.30, jag=.010, tilt=(0, -.12), seed=sd)
-for x_, z_, l_ in ((-.092, .034, .034), (-.060, .044, .020), (.078, .046, .028), (.112, .018, .048)): K.shard(bo + BF @ rot(-6, 0, -9) @ (V(x_, .002, z_) * H), V(0, -1, 0), l_ * H, .0075, ice_, 'head', True, sides=5, seed=int(x_ * 999) % 50, point=.7)
+bo = h(*(EO + V(.004, .066, -.022)))
+for q, y0, y1, sd in (([(-.058, -.050), (.050, -.066), (.098, -.040), (.112, .004), (.074, .040), (.040, .034), (.006, .052), (-.030, .036), (-.066, .020)], -.004, .024, 1), ([(-.030, -.050), (.050, -.062), (.078, -.030), (.052, .010), (.010, .020), (-.034, .004)], .020, .044, 2)): K.poly_slab(np.array(q) * H, y0 * H, y1 * H, snow_, 'head', True, frame=BF @ rot(-6, 0, -15), o=bo, bevel=.30, jag=.010, tilt=(0, -.12), seed=sd)
+for x_, z_, l_ in ((-.052, .018, .026), (-.034, .028, .014), (.066, .034, .024), (.096, .006, .044)): K.shard(bo + BF @ rot(-6, 0, -15) @ (V(x_, .002, z_) * H), V(0, -1, 0), l_ * H, .0075, ice_, 'head', True, sides=5, seed=int(x_ * 999) % 50, point=.7)
 def horn_(o, d_, L_):      # below the rock of the brow, above it bare rose stone, snow only on the last third
     pk = peak(o[1], 9., 0.)
     def fn(P, N, x):

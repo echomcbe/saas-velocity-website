@@ -66,7 +66,7 @@ class Frost(Plume):
     joint = .022        # how wide the skin passes from one bone to the next, in metres; giants need more, or single triangles turn over at the shoulder
     lean = 0; flat = False      # lean: feathers and scales get only this many points along their length (few triangles, so the pack does not melt their points); flat: no back side
     def grid(s, G, S, X, n, pal, bone, mirror=True, back=True, th=.003):
-        if s.lean and len(S) > s.lean: i = np.unique(np.r_[np.linspace(0, len(S) - 4, s.lean - 1).round().astype(int), len(S) - 1]); G, S = G[:, i], np.asarray(S)[i]
+        if s.lean and 20 > len(S) > s.lean: i = np.unique(np.r_[np.linspace(0, len(S) - 4, s.lean - 1).round().astype(int), len(S) - 1]); G, S = G[:, i], np.asarray(S)[i]
         super().grid(G, S, X, n, pal, bone, mirror, back and not s.flat, th)
     def save(s, *a, **k):
         tl = {}; inv = {v: q for q, v in s.pi.items()} if hasattr(s, 'pi') else {}

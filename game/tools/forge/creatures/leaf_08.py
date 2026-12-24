@@ -100,8 +100,12 @@ for i, (z, dr) in enumerate(((.92, .50), (.50, .80), (.10, .95), (-.28, .75), (-
     for a in (2.55, 2.95): p, n = K.hit(V(0, Y0, z + .1 * (a > 2.7)), V(np.sin(a), np.cos(a), 0), 1.6); L = dr * (1 if a < 2.7 else .7); K.tube([p - n * .03, p + V(.02, -L * .35, -.10), p + V(-.02, -L * .7, -.26), p + V(.03, -L, -.46)], [.020, .014, .008, .002], 'root', bz(z), 14, 5, True)
 for x, y, z, r_ in ((.35, .60, .75, .050), (.10, .46, -.30, .040), (.55, .72, -.85, .045), (.66, .40, -.10, .036), (.22, .30, .30, .028)): K.orb(V(x, y, z), (r_, r_ * 1.45, r_), 'drop', 'hips' if z < -.5 else B(f'drop{len(K.parts)}', 'spine', V(x, y, z)), (0, 1, 0), 9, 12, True, prof=[.55, .95, 1., .62, .16])
 # ---- whiskers of reed
-for u, v, L in ((-.55, .55, .10), (.05, .62, .11), (.62, .52, .12), (-.80, .10, .10), (-.25, .16, .12), (.32, .14, .13), (.88, .08, .14), (-.55, -.28, .11), (.02, -.24, .13), (.58, -.26, .14), (.98, -.34, .14), (.30, .82, .10), (.95, .62, .12), (.80, -.62, .12)):          # few and strong: thick at the root, three-sided, each one fixed to the upper lip
-    p, n = K.hit(M(.145, -.17, .48), V(u, v * .8, 1.05), .6); K.tube([p - n * .02, p + n * L * .5 + V(0, -.012, 0), p + n * L * 1.12 + V(0, -.050, 0)], [.0085, .0062, .0010], 'reed', 'head', 4, 3, True)
+K.paint('whisk', ['#5fa67a', '#c4e6b0', '#f4ffe6', '#ffffff'], rough=.5)
+g8 = np.random.default_rng(8)
+for r_ in range(3):          # three rows on each pad, from dot to dot: fine, pale at the tip, outwards and back, bent softly down
+    for k in range(5):
+        u = lerp(-.62, 1.05, (k + .25 * (r_ % 2)) / 4.2); v = (.50, .06, -.36)[r_] + g8.normal(0, .03); p, n = K.hit(M(.145, -.17, .48), V(u, v * .8, 1.05), .6); L = lerp(.13, .20, k / 4) * g8.uniform(.92, 1.08); d = unit(n * .9 + V(.35 + .25 * k / 4, .06, -.30 - .35 * k / 4))
+        K.tube([p - n * .02, p + d * L * .33, p + d * L * .68 + V(0, -.022, -.008), p + d * L + V(0, -.066, -.020)], [.0056, .0050, .0036, .0010], 'whisk', 'head', 6, 3, True)
 # ---- skin: water. Light net near the top, deep below; the flank is a window into the pond
 def deep(A, N, q, P):
     """Water: light at the top, deep green below."""

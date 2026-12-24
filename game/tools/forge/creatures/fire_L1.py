@@ -139,7 +139,7 @@ flamewing('v', BC - FW * .02 + UP * .04 + V(.09, 0, 0), (.46, 1.92, -.20), (.92,
 B('orbheart', 'chest', HEART)
 def heart(p, t, x, P, N): c = np.ones((len(t), 3)) * X_('#fff0c8'); return c, 0 * t, np.full(len(t), .8), c * .75
 F.fn('heart', heart); hN = unit(-UP * .85 + FW * .10 + V(0, 0, .5)); ball(HEART + UP * .035, .050, 'heart', 'chest', False, sq=(1., 1.35, .7), n=10, m=14)
-for k in range(12): a = 2 * PI * (k + .5) / 12; A3 = unit(np.cross(V(1, 0, 0), hN)); d = V(1, 0, 0) * np.cos(a) * .75 + A3 * np.sin(a) * 1.15; plume(HEART + UP * .022 + d * .055, unit(d + hN * .34), unit(hN - d * .34), .140 + .045 * abs(np.sin(a)), .040, 'gold', 'chest', 'leaf', bend=-.26, fold=.16, mirror=False, m=8)
+for k in range(12): a = 2 * PI * (k + .5) / 12; A3 = unit(np.cross(V(1, 0, 0), hN)); d = V(1, 0, 0) * np.cos(a) * .75 + A3 * np.sin(a) * 1.15; plume(HEART + UP * .030 + d * .070, unit(d + hN * .34), unit(hN - d * .34), .125 + .045 * abs(np.sin(a)), .036, 'gold', 'chest', 'leaf', bend=-.26, fold=.16, mirror=False, m=8)
 # breast, back and neck in rows, from white to red to ash
 n9 = len(PL)
 for r, t0 in enumerate(np.linspace(.0, 1., 9)):
@@ -189,7 +189,7 @@ for k in range(7):
 for i, a in enumerate(np.radians([0, 28, 56])): plume(TA + V(np.sin(a) * .03, 0, 0), unit(-FW + V(np.sin(a) * .7, 0, 0)), UP, .62 - .12 * i, .062, 'age4', 'hips', 'leaf', bend=-.05, fold=.14, mirror=a > .01, m=9)
 # ================= paint
 def ages(A, N, q, P): t = ((BC + FW * .3 - P) @ FW) / .8; c = ramp(['#c87a24', '#c06a20', '#b8481c', '#a82a50', '#8a7090'], np.clip(t, 0, 1)); return np.ones(len(P)), c, .05
-def underfur(A, N, q, P): d = cKDTree(NL).query(P)[0]; return smooth(.34, .27, d) * smooth(.14, .06, K.hp(P)[:, 2]) * smooth(-.04, -.14, K.hp(P)[:, 1]), '#eda63e', .45      # under the fur of the neck the skin has the colour of the fur and a little light of its own: the game darkens what lies under feathers to black
+def underfur(A, N, q, P): d = cKDTree(NL).query(P)[0]; return smooth(.34, .27, d) * smooth(.14, .06, K.hp(P)[:, 2]) * smooth(-.22, -.32, K.hp(P)[:, 1]), '#eda63e', .45      # under the fur of the neck the skin has the colour of the fur and a little light of its own: the game darkens what lies under feathers to black
 def heartlight(A, N, q, P): d = np.linalg.norm(P - HEART, axis=1); return smooth(.17, .05, d), '#ffdc90', .6
 K.hard2([h(.019, .050, .222), h(.023, .049, .245), h(.022, .045, .264)], np.array([.006, .008, .003]) * H, 'nost', 'head', True, n=6, seg=8)
 K.coat('#c8741e', '#e89a34', '#ffc860', tex='feather', size=.024, relief=.9, rough=.85, tone=.20, gap=.42, mouthc='#6a1c3a', marks=[ages, heartlight, velvet, underfur])

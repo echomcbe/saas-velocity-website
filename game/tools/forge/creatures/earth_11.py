@@ -51,13 +51,13 @@ STEM = catmull([h(0, .07, -.11), h(0, .22, -.11), h(0, .31, -.06), BOT + AXU * .
 def lathe(rows, xs, paint, out_=1):
     n = len(rows); v = np.vstack(rows); f = np.array([z for l in range(n - 1) for j in range(nS) for z in ([l * nS + j, l * nS + (j + 1) % nS, (l + 1) * nS + j], [l * nS + (j + 1) % nS, (l + 1) * nS + (j + 1) % nS, (l + 1) * nS + j])]); m = ((n - 1) // 2) * nS * 2; nn = np.cross(v[f[m, 1]] - v[f[m, 0]], v[f[m, 2]] - v[f[m, 0]])
     f = f if (nn @ (v[f[m, 0]] - rows[n // 2].mean(0))) * out_ > 0 else f[:, ::-1]; K.put(v, f, np.repeat(xs, nS), paint, 'head', hard=False)
-AXL = np.vstack([STEM, BOT + AXU * np.linspace(0, LB, 24)[:, None]]); AT = cKDTree(AXL)
+AXL = np.vstack([catmull(list(STEM), 200), BOT + AXU * np.linspace(0, LB, 160)[:, None]]); AT = cKDTree(AXL); TL_ = np.vstack([unit3(np.gradient(catmull(list(STEM), 200), axis=0)), np.tile(AXU, (160, 1))])
 def amberline(c, e, m, k=1.):
     return mix(c, X('#ffc23a'), m), e * (1 - m)[:, None] + X('#ff9a18') * (m * 1.25 * k)[:, None]
 def casque(P, N, x):      # dark horn at the root, above it the warm barrel; ten thin amber veins run down from the ten pegs
-    g = noise3(P, 40., 3) - .5; w = noise3(P, 7., 3) - .5; t = np.clip((P - BOT) @ AXU / LB, 0, 1); br = smooth(.40, .46, x)
+    x = np.clip(x - 2 * np.floor(x / 2 + 1e-4), 0, 1); g = noise3(P, 40., 3) - .5; w = noise3(P, 7., 3) - .5; t = np.clip((P - BOT) @ AXU / LB, 0, 1); br = smooth(.40, .46, x)
     c = ramp(['#160e26', '#33264e', '#7a5a78'], np.clip(.4 + 1.0 * g + .5 * x, 0, 1)); wood = ramp(['#7a3a20', '#b86c30', '#e0a456', '#f6d594'], np.clip(.46 + .7 * w + .35 * g + .18 * np.sin(t * 22 + 5 * w), 0, 1)); wood = wood * (1 - .35 * smooth(.20, .03, np.minimum(t, 1 - t)))[:, None]; c = mix(c, wood, br)
-    _, j = AT.query(P); d = P - AXL[j]; phi = np.arctan2(d @ E2, d @ E1); per = 6.2832 / 10; dphi = np.abs((phi / per + .5) % 1 - .5) * per; r_ = np.linalg.norm(d - np.outer(d @ AXU, AXU), axis=1); ln = smooth(.0085, .0045, dphi * r_)
+    _, j = AT.query(P); d = P - AXL[j]; d = d - TL_[j] * (d * TL_[j]).sum(1)[:, None]; phi = np.arctan2(d @ E2, d @ E1); per = 6.2832 / 10; dphi = np.abs((phi / per + .5) % 1 - .5) * per; r_ = np.linalg.norm(d - np.outer(d @ AXU, AXU), axis=1); ln = smooth(.0085, .0045, dphi * r_)
     c, e = amberline(c, c * .05, ln); return c, .003 * g - .002 * ln, np.full(len(P), .62), e
 def hide(P, N, x):      # the drum skin: stretched hide, dark amber, and rings of light running outwards from the struck middle
     r_ = np.clip(x - 2 * np.floor(x / 2 + 1e-4), 0, 1); w = noise3(P, 14., 3) - .5; g = noise3(P, 70., 2) - .5

@@ -116,7 +116,7 @@ def back_(q): return J1 * m_ + G2.T @ (V(*q) - wr)      # a place as one sees it
 S.tex('sword', 256, 32, grad(['#0f2f86', '#1f72d0', '#6fd0f6', '#f4feff'], .55, (1., .92), '#ffffff'), blend=True, rough=.04)
 p0, p1 = back_((-.215, .500, .350)), back_((.285, .815, .360)); n_ = unit(G2.T @ unit(V(.20, -.12, 1))); hd = unit(p1 - p0); l_ = float(np.linalg.norm(p1 - p0))
 plate('sword', p0, hd, n_, l_, .066, 'wbL', shape=(.42, .80, 1., .98, .86, .62, .02), curl=0., mirror=False)
-K.rope(line([p0 + n_ * .022, p0 + hd * l_ * .5 + n_ * .024, p1 + n_ * .006], 10), [.013, .010, .001], 'rim', 'wbL', seg=6, up=n_)
+K.rope(line([p0 + hd * l_ * .22 + n_ * .022, p0 + hd * l_ * .6 + n_ * .022, p1 + n_ * .006], 10), [.004, .011, .001], 'rim', 'wbL', seg=6, up=n_)
 for k in range(4): plate('plate' if k % 2 else 'dnv', back_((-.245 + .012 * k, .545 - .030 * k, .300 + .014 * k)), unit(G2.T @ unit(V(.85, .15 + .06 * k, .35))), n_, .13, .040, 'wbL', curl=-.05, mirror=False)      # the hand closes round its foot
 # ---- the cape of frosted feathers: from the nape to the ground, wider as it falls, its hem turned to frost
 def capefeather(p0, end, w, tex, bone, out):

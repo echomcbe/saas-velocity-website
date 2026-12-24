@@ -296,7 +296,7 @@ TILT = np.radians(75); RC = V(0, .640, .468)   # THE CURVE: middle of the neck r
 WH = .84   # width of the head with its ears
 RN = V(0, np.cos(TILT), np.sin(TILT)); RGU, RGW = V(1, 0, 0), V(0, np.sin(TILT), -np.cos(TILT))
 def ring(th, r, n=0.): a = np.radians(th); return RC + (RGU * np.cos(a) + RGW * np.sin(a)) * r + RN * n
-LOCKS, TIPS = [], []   # (path, side, face, half widths, colour column)
+LOCKS, TIPS, RINGS = [], [], []   # (path, side, face, half widths, colour column)
 def bez(P, n): P = np.array(P, float); t = np.linspace(0, 1, n)[:, None]; return (1 - t) ** 3 * P[0] + 3 * t * (1 - t) ** 2 * P[1] + 3 * t * t * (1 - t) * P[2] + t ** 3 * P[3]
 def lock(C, face, w, col, prof=([0, .16, .40, .68, .86, 1], [.55, 1., .94, .55, .26, .015])):
     n = len(C); t = np.linspace(0, 1, n); T = unit3(np.gradient(C, axis=0)); F = np.tile(face, (n, 1)); F = unit3(F - T * (F * T).sum(1, keepdims=True)); side = np.cross(T, F)
@@ -311,22 +311,40 @@ def reach(a):   # length factor by the root angle (0 = one side, 90 = top, 270 =
     a = a % 360
     if 220 < a < 320: return 0.
     return 1. if a <= 180 else 1. - .65 * min(1., (a - 180) / 40.) if a <= 220 else 1. - .65 * min(1., (360 - a) / 40.)
-for k_, (num, Lw, back) in enumerate(((26, .22, 0.), (24, .40, .05), (20, .55, .11))):
+def vane(a0, L, root, sweep, k_, smax=1., wd=.085, r0=.42 * WH, twist=1., grow=1.):   # one lock of the wheel, from angle a0, clockwise; smax cuts it short before it would end under the chin
+    t_ = np.linspace(0, 1, 13); bb = a0 + twist * (55 * t_ + 25 * np.clip((t_ - .8) / .2, 0, 1)) * smax; zz = root - sweep * L * t_ ** 2
+    C = np.array([ring(180 - b_, r0 + q * L * grow * smax ** .5, z_) for b_, q, z_ in zip(bb, t_, zz)])
+    lock(C, RN, wd * WH, k_, ([0, .33, .62, .84, 1], [.72, 1., .66, .34, .01])); RINGS.append(len(LOCKS) - 1); return C, bb, zz
+def inside(P):   # under the chin, or in front of a foreleg
+    a_ = (180 - np.degrees(np.arctan2((P - RC) @ RGW, P[0]))) % 360
+    return (222 < a_ < 318 and np.linalg.norm([P[0], (P - RC) @ RGW]) > .2) or (.13 < abs(P[0]) < .46 and P[1] < .42 and P[2] > .16)
+for k_, (num, Lw, back, sweep) in enumerate(((26, .22, 0., .45), (24, .40, .10, .80), (20, .57, .22, 1.20))):
     for j in range(num):
-        a0 = 360. * (j + .5 * k_) / num + R1.uniform(-4, 4); f_ = reach(a0) * (1. - .55 * min(1., max(0., (a0 % 360 - 135.) / 45.)) * (a0 % 360 <= 220))   # those on his left end under the chin: shorter
-        if not f_: continue
-        L = .93 * Lw * WH * f_ * R1.uniform(.88, 1.12); t_ = np.linspace(0, 1, 17); bb = a0 + 55 * t_ + 25 * np.clip((t_ - .8) / .2, 0, 1); zz = -back * WH - .30 * L * t_ ** 2
-        C = np.array([ring(180 - b_, .42 * WH + q * L, z_) for b_, q, z_ in zip(bb, t_, zz)])
-        lock(C, RN, .085 * WH, k_, ([0, .33, .62, .84, 1], [.72, 1., .66, .34, .01]))
-        if k_ == 2 and f_ > .9: TIPS.append((C, RN, 180 - bb[-1], .42 * WH + L, zz[-1]))
+        a0 = (360. * (j + .5 * k_) / num + R1.uniform(-4, 4)) % 360
+        if 215 < a0 < 285: continue
+        L = .93 * Lw * WH * R1.uniform(.88, 1.12) * (1. if a0 <= 180 or a0 >= 320 else .72)
+        grow = (1., 1.22, 1.34)[k_] * (1.12 if a0 < 60 or a0 > 325 else 1.); left = a0 < 100 or a0 > 320
+        swp = sweep * (.35 if left else .75 if a0 < 140 else 1.)   # on the far side the wheel stays upright, or the head hides it   # as large as before, seen from the front quarter
+        for smax in (1., .85, .70, .55, .42):   # by where it ENDS
+            a_end = (a0 + 80 * smax) % 360; end = ring(180 - a_end, .42 * WH + L * grow * smax ** .5, -back * WH - swp * L)
+            if not (220 < a_end < 320) and not inside(end): break
+        else: continue
+        col = 4 if k_ == 2 and 180 < a_end < 360 and a_end > 140 and end[1] < .66 else k_
+        C, bb, zz = vane(a0, L, -back * WH * (.6 if left else 1.), swp, col, smax, grow=grow, wd=.085 * grow ** .8)
+        if k_ == 2 and smax == 1. and col == 2: TIPS.append((C, RN, 180 - bb[-1], .42 * WH + L * grow, zz[-1]))
+for a0 in (292, 303, 314, 325, 336):   # low on his right
+    vane(a0 + R1.uniform(-2, 2), .25 * R1.uniform(.9, 1.1), -.07, .8, 4 if a0 < 315 else 1, wd=.075)
+for j in range(11):   # short black locks behind the crown: no daylight between head and ring
+    vane(30 + 12 * j + R1.uniform(-3, 3), .17 * R1.uniform(.9, 1.1), -.07, .45, 0, wd=.10, r0=.25, twist=.6)
 # behind the ring the whirl flows out: a coat blown backwards, longest at the withers, short at the rump
-for z, a_list, L_, wd, rise in ((.24, (-72, -44, -15, 15, 44, 72), .42, .062, .0), (.08, (-86, -58, -29, 0, 29, 58, 86), .40, .058, .0), (-.07, (-84, -56, -28, 0, 28, 56, 84), .38, .058, .0), (-.19, (-82, -54, -27, 0, 27, 54, 82), .32, .052, .0),
-                             (-.30, (-70, -42, -14, 14, 42, 70), .27, .046, .0), (-.40, (-52, -17, 18, 50), .19, .040, .0)):
+for z, a_list, L_, wd, rise in ((.20, (-66, -40, -13, 13, 40, 66), .58, .072, .34), (.06, (-84, -56, -28, 0, 28, 56, 84), .50, .066, .23), (-.08, (-84, -56, -28, 0, 28, 56, 84), .42, .060, .13),
+                             (-.21, (-82, -54, -27, 0, 27, 54, 82), .34, .052, .07), (-.32, (-70, -42, -14, 14, 42, 70), .27, .046, .03), (-.41, (-52, -17, 18, 50), .19, .040, .0)):
     for a in a_list:
         a = np.radians(a + R1.uniform(-9, 9)); d = V(np.sin(a), np.cos(a), 0); o = V(0, .42, z + R1.uniform(-.03, .03)); s_ = np.linspace(.60, 0, 300); P_ = o + d * s_[:, None]; i = int(np.argmax(field_(K.base, P_) < 0))
         if not i: continue
         p = P_[i]; n_ = forge_.grads(A0, p[None])[0]; l = L_ * R1.uniform(.85, 1.15); tw = V(np.cos(a), -np.sin(a), 0)   # tw: the way of the turning, round the body
-        C = bez([p - n_ * .012, p + n_ * .022 + V(0, 0, -.30) * l + tw * .04 * l, p + n_ * .022 + V(0, 0, -.68 * l) + tw * .12 * l, p + n_ * .018 + V(0, -.03, -1.0 * l) + tw * .22 * l], 11)
+        up = rise * max(0., n_[1]) ** 2
+        C = bez([p - n_ * .012, p + n_ * .022 + V(0, up * .8, -.28 * l) + tw * .04 * l, p + n_ * .022 + V(0, up, -.64 * l) + tw * .12 * l, p + n_ * .018 + V(0, up * .72 - .03, -1.0 * l) + tw * .22 * l], 11)
         face = unit(n_ + V(0, .2, 0))
         if C[:, 1].min() < .36: continue
         lock(C, face, wd * R1.uniform(.85, 1.15), 2 if (z > -.2 and n_[1] > .55 and R1.random() < .55) else 1)
@@ -334,9 +352,8 @@ for x, l in ((0, .24), (.04, .17), (-.04, .18)):   # the last wisp on the tail
     p = V(x, .34, -.84); lock(bez([p + V(0, -.02, .08), p + V(x, .03, -.03), p + V(x * 2.2, .02, -l * .65), p + V(x * .5 - .05, .07, -l)], 10), V(0, 1, .2), .030, 1)
 # lightning deep between the middle and the outer ring
 BOLTS = []
-zb = lambda r: -.05 * WH - .30 * .40 * WH * np.clip((r - .42 * WH) / (.40 * WH), 0, 1) ** 2 - .025
-for path, w0 in ((((78, .430), (66, .485), (70, .520), (52, .565), (50, .615), (36, .650)), .0062), (((52, .565), (64, .600), (62, .655)), .0034), (((172, .435), (158, .470), (160, .515), (142, .550), (140, .610), (126, .655)), .0058),
-                 (((142, .550), (158, .590), (158, .640)), .0032), (((6, .430), (-10, .480), (-6, .520), (-24, .560), (-26, .610)), .0052)):
+zb = lambda r: .04 - .5 * WH * (.10 + .22) - .5 * (.80 * .31 + 1.20 * .44) * np.clip((r - .42 * WH) / (.40 * WH), 0, 1) ** 2
+for path, w0 in ((((78, .430), (66, .485), (70, .520), (52, .565), (50, .615), (36, .650)), .0068), (((160, .450), (148, .490), (152, .530), (134, .570), (132, .620), (118, .650)), .0064)):
     p = []
     for i in range(len(path) - 1):
         for t in np.linspace(0, 1, 4)[:-1]: q = lerp(V(*path[i], 0), V(*path[i + 1], 0), t) + (R1.uniform(-1, 1, 3) * V(3., .012, 0) if t else 0); p.append(ring(q[0], q[1] + .08, zb(q[1] + .08)))
@@ -344,9 +361,16 @@ for path, w0 in ((((78, .430), (66, .485), (70, .520), (52, .565), (50, .615), (
 BT_ = cKDTree(np.vstack([b_[0] for b_ in BOLTS]))
 for k, (C, side, F, w, col) in enumerate(LOCKS):
     lit_ = BT_.query(C[len(C) // 2])[0] < .075
-    if lit_ and col > 0: LOCKS[k] = (C, side, F, w, 3)
-    strands(C, side, F, w, (2, 3, 4, 4)[col], HA if col < 2 else HR, 'chest' if C[0, 2] > -.04 else 'spine' if C[0, 2] > -.24 else 'hips', wd=(.0075, .0085, .0095, .0085)[col])
+    if lit_ and col in (1, 2): LOCKS[k] = (C, side, F, w, 3)
+    strands(C, side, F, w, (2, 3, 4, 4, 2)[col], HA if col in (0, 1, 4) else HR, 'chest' if C[0, 2] > -.04 else 'spine' if C[0, 2] > -.24 else 'hips', wd=(.0075, .0085, .0095, .0085, .0085)[col])
 print('locks', len(LOCKS))
+def ringw(v, bn, bi):   # the wheel sits on neck base and chest so that the head turns inside it; the coat lies on spine and hips
+    w = bodyw(v, bn, bi); n = 0
+    for i, l_ in enumerate(LOCKS):
+        m = 5 * len(l_[0])
+        if i in RINGS: w[n:n + m] = 0; w[n:n + m, bi['chest']] = 1
+        n += m
+    return w
 def mane_part(bn, bi, one, S, Z=1024):
     vv, nn, uv, ff = [], [], [], []; o = 0; X5 = np.array([-1, -.5, 0, .5, 1.])
     for C, side, F, w, col in LOCKS:
@@ -355,30 +379,30 @@ def mane_part(bn, bi, one, S, Z=1024):
         v = v.reshape(-1, 3); nr = unit3(F[:, None] + side[:, None] * X5[None, :, None] * .55).reshape(-1, 3)
         f = np.array([z for i in range(n - 1) for j in range(4) for a in [5 * i + j] for z in ([a, a + 1, a + 5], [a + 1, a + 6, a + 5])]); g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
         if (g * nr[f[:, 0]]).sum() < 0: f = f[:, ::-1]
-        vv.append(v); nn.append(nr); uv.append(np.stack([np.tile((col + .015 + .97 * (X5 * .5 + .5)) / 4, n), np.repeat(t * .99 + .005, 5)], 1)); ff.append(f + o); o += 5 * n
-    v = np.vstack(vv); y, x = np.mgrid[0:Z, 0:Z] / (Z - 1.); j = np.minimum((x * 4).astype(int), 3); u = (x * 4 % 1) * 2 - 1
+        vv.append(v); nn.append(nr); uv.append(np.stack([np.tile((col + .015 + .97 * (X5 * .5 + .5)) / 5, n), np.repeat(t * .99 + .005, 5)], 1)); ff.append(f + o); o += 5 * n
+    v = np.vstack(vv); y, x = np.mgrid[0:Z, 0:Z] / (Z - 1.); j = np.minimum((x * 5).astype(int), 4); u = (x * 5 % 1) * 2 - 1
     N3 = lambda a, b_, s, o_=3: noise3(np.stack([a, b_, a * 0 + s], -1).reshape(-1, 3), 1., o_).reshape(Z, Z) - .5
     hair_ = N3(u * 17 + j * 7 + N3(u * 2, y * 3, 5.) * 3, y * 2.6, 1.); fine = N3(u * 46 + j * 3, y * 6., 2., 2); soft = N3(u * 2 + j * 5, y * 4, 3.)
     c = np.zeros((Z, Z, 3))
-    for k, cols in enumerate((['#030207', '#08050f', '#140d26'], ['#05030a', '#160e2c', '#33245e'], ['#0b0717', '#2f2450', '#877ba8'], ['#0d081c', '#2c1c58', '#7d68c0'])):
+    for k, cols in enumerate((['#030207', '#08050f', '#140d26'], ['#05030a', '#160e2c', '#33245e'], ['#0b0717', '#2f2450', '#7a6e9c'], ['#0d081c', '#2c1c58', '#7d68c0'], ['#090613', '#251b40', '#5b5280'])):
         z = j == k; c[z] = ramp(cols, np.clip(y + soft * .35 + hair_ * .5, 0, 1)[z])
     c = c * (1 + hair_ * 1.1 + fine * .7)[..., None]; c = c * (1 - .45 * smooth(.20, .0, np.abs(u + soft * .5)) * smooth(.9, .2, y))[..., None]   # a dark parting down the middle
-    edge = smooth(.55, .97, np.abs(u) + hair_ * .6) * smooth(.10, .5, y); c = mix(c, hexc('#4d3a86'), edge * np.where(j == 3, .0, np.where(j == 2, .35, .14))); c = mix(c, hexc('#8b6ee6'), edge * (j == 3) * .85)
+    edge = smooth(.55, .97, np.abs(u) + hair_ * .6) * smooth(.10, .5, y); c = mix(c, hexc('#4d3a86'), edge * np.where(j == 3, .0, np.where(j == 2, .35, np.where(j == 4, .22, .14)))); c = mix(c, hexc('#8b6ee6'), edge * (j == 3) * .85)
     c = np.clip(c, 0, 1); em = c * .03 + hexc('#6a48d8') * (edge * (j == 3) * .30)[..., None]
-    return dict(name='mane', v=v, n=np.vstack(nn), uv=np.vstack(uv), f=np.vstack(ff), w=bodyw(v, bn, bi), color=dk.img_(c), emit=dk.img_(em), rough=1., double=True)
+    return dict(name='mane', v=v, n=np.vstack(nn), uv=np.vstack(uv), f=np.vstack(ff), w=ringw(v, bn, bi), color=dk.img_(c), emit=dk.img_(em), rough=1., double=True)
 def bolt_part(bn, bi, one, S):
     vv, nn, uv, ff = [], [], [], []; o = 0
     for p, w0 in BOLTS:
         n = len(p); T = unit3(np.gradient(p, axis=0)); s_ = unit3(np.cross(T, np.tile(RN, (n, 1)))); wd = w0 * (1 - .8 * np.linspace(0, 1, n))
         vv.append(np.stack([p - s_ * wd[:, None], p + RN * (wd * .5)[:, None], p + s_ * wd[:, None]], 1).reshape(-1, 3)); nn.append(np.tile(RN, (3 * n, 1))); uv.append(np.tile((.5, .5), (3 * n, 1)))
         ff.append(np.array([z for i in range(n - 1) for j in (0, 1) for a in [3 * i + j] for z in ([a, a + 1, a + 3], [a + 1, a + 4, a + 3])]) + o); o += 3 * n
-    v = np.vstack(vv); c = np.ones((4, 4, 3)) * hexc('#d9ccff'); return dict(name='bolt', v=v, n=np.vstack(nn), uv=np.vstack(uv), f=np.vstack(ff), w=bodyw(v, bn, bi), color=dk.img_(c), emit=dk.img_(c * .8), rough=1., double=True)
+    v = np.vstack(vv); c = np.ones((4, 4, 3)) * hexc('#efe8ff'); return dict(name='bolt', v=v, n=np.vstack(nn), uv=np.vstack(uv), f=np.vstack(ff), w=bodyw(v, bn, bi), color=dk.img_(c), emit=dk.img_(c * .98), rough=1., double=True)
 def veil_part(bn, bi, one, S, Z=512):   # the outer tips dissolve into torn vapour, and loose shreds fly on round the same circle
     vv, nn, uv, ff = [], [], [], []; o = 0; g = np.random.default_rng(8); paths = []
     for C, face, th, ra, sb in TIPS:
         paths.append((bez([C[-4], C[-1], ring(th - 7, ra * 1.0, sb - .02), ring(th - 17, ra * .97, sb - .04)], 8), face, g.uniform(.026, .040)))
-    for th in (20, 74, 128, 160, 194, -12):
-        r = g.uniform(.80, .86) * (.82 if th < 0 or th > 185 else 1.); paths.append((bez([ring(th, r, -.20), ring(th - 6, r * 1.02, -.21), ring(th - 12, r, -.22), ring(th - 19, r * .96, -.23)], 8), RN, g.uniform(.030, .046)))
+    for th in (20, 74, 128, 160):
+        r = g.uniform(.88, .95) * (.82 if th < 0 or th > 185 else 1.); paths.append((bez([ring(th, r, -.46), ring(th - 6, r * 1.02, -.49), ring(th - 12, r, -.52), ring(th - 19, r * .96, -.55)], 8), RN, g.uniform(.030, .046)))
     for p, face, w0 in paths:
         m = len(p); t = np.linspace(0, 1, m); T = unit3(np.gradient(p, axis=0)); side = unit3(np.cross(np.tile(face, (m, 1)), T)); wd = w0 * np.sin(np.pi * (t * .86 + .10)); v = np.stack([p - side * wd[:, None], p + side * wd[:, None]], 1).reshape(-1, 3); j = int(g.integers(4))
         vv.append(v); nn.append(np.tile(face, (2 * m, 1))); uv.append(np.stack([np.tile((j + .03, j + .97), m) / 4, np.repeat(t * .99 + .005, 2)], 1)); ff.append(np.array([z for q in range(m - 1) for b_ in [2 * q] for z in ([b_, b_ + 2, b_ + 1], [b_ + 1, b_ + 2, b_ + 3])]) + o); o += 2 * m
@@ -391,7 +415,7 @@ def sign_part(bn, bi, one, S):   # a signpost board he has bitten off: one point
     bite = lambda b0, r, d: d * np.sqrt(np.maximum(0, 1 - ((bb - b0) / r) ** 2))
     left = -L_ + bite(.45, .55, .080) + bite(-.45, .50, .055) + .012 * (np.arange(nb) % 2); right = L_ - .072 * np.abs(bb)
     a = left[None] + (right - left)[None] * np.linspace(0, 1, na)[:, None]; b_ = np.tile(bb * Hh, (na, 1)); b_[:, -1] -= .030 * np.sqrt(np.maximum(0, 1 - ((a[:, -1] + .02) / .045) ** 2))
-    ex = unit(ring(-60, 1.) - RC); ez = unit(RN - ex * (RN @ ex)); ey = np.cross(ez, ex); ey = ey * np.sign(ey[1]); O_ = ring(30, .80, -.21)
+    ex = unit(ring(-60, 1.) - RC); ez = unit(RN - ex * (RN @ ex)); ey = np.cross(ez, ex); ey = ey * np.sign(ey[1]); O_ = ring(30, .88, -.22)
     vv, nn, uv, ff = [], [], [], []; o = 0
     def add(P, uvw, out):
         nonlocal o; n_, m_ = P.shape[:2]; f = np.array([t for i in range(n_ - 1) for j in range(m_ - 1) for p in [i * m_ + j] for t in ([p, p + 1, p + m_], [p + 1, p + m_ + 1, p + m_])]); v = P.reshape(-1, 3); g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]).sum(0)
@@ -409,7 +433,7 @@ LEAVES = []   # (middle, long axis, normal, size, colour, bone)
 def on_swirl(k, t, lift, sd):
     C, out, side, r, share, S_ = EDGE[k]; i = int(t * (len(C) - 1)); return C[i] + out[i] * r[i] * lift + side * r[i] * sd, out[i], side, S_['bone']
 for th, r in ((92, .83), (118, .82), (66, .80), (146, .84), (178, .80), (204, .66), (6, .81), (-20, .66), (222, .62), (44, .86), (162, .76)):
-    T_ = unit(ring(th - 8, r) - ring(th, r)); p = ring(th, r, -.21 + R1.uniform(-.02, .03)); LEAVES.append((p, unit(T_ + R1.normal(size=3) * .25), unit(RN + R1.normal(size=3) * .45), R1.uniform(.040, .056), int(R1.integers(4)), 'orbA' if 45 < th < 135 else 'orbB' if th >= 135 else 'orbC'))
+    r = r * (1.10 if 20 < th < 180 else 1.0); T_ = unit(ring(th - 8, r) - ring(th, r)); p = ring(th, r, -.25 + R1.uniform(-.03, .05)); LEAVES.append((p, unit(T_ + R1.normal(size=3) * .25), unit(RN + R1.normal(size=3) * .45), R1.uniform(.040, .056), int(R1.integers(4)), 'orbA' if 45 < th < 135 else 'orbB' if th >= 135 else 'orbC'))
 def leaf_part(bn, bi, one, S):
     vv, nn, uv, ff, ww = [], [], [], [], []; o = 0; s_ = np.linspace(0, 1, 9); wd = np.sin(np.pi * s_ ** .75) * (1 - .15 * (np.arange(9) % 2))
     for p, a, n, L_, col, b_ in LEAVES:
@@ -421,8 +445,8 @@ def leaf_part(bn, bi, one, S):
     u = (x * 4 % 1) * 2 - 1; c = c * (1 - .45 * smooth(.10, .0, np.abs(u)) - .25 * smooth(.14, .0, np.abs(((y * 6 - np.abs(u) * 1.3) % 1) - .5)))[..., None]
     return dict(name='leaves', v=np.vstack(vv), n=np.vstack(nn), uv=np.vstack(uv), f=np.vstack(ff), w=np.vstack(ww), color=dk.img_(c), emit=dk.img_(c * .18), rough=.85, double=True)
 K.pal('twig', ['#2a1b18', '#5a4030', '#8a6a48'], rough=.95)
-for th, r, bone in ((106, .79, 'orbA'), (164, .80, 'orbB'), (-4, .78, 'orbC')):
-    T_ = unit(ring(th - 10, r) - ring(th, r)); p = ring(th, r, -.21); o_ = unit(p - RC); m_ = p + T_ * .085 + o_ * .012
+for th, r, bone in ((106, .88, 'orbA'), (164, .90, 'orbB'), (-4, .80, 'orbC')):
+    T_ = unit(ring(th - 10, r) - ring(th, r)); p = ring(th, r, -.26); o_ = unit(p - RC); m_ = p + T_ * .085 + o_ * .012
     K.hard2([p - T_ * .03, p + T_ * .03, m_, p + T_ * .15 + o_ * .02], [.012, .011, .008, .0022], 'twig', bone, False, n=10, seg=6)
     for q_, dd in ((m_, unit(T_ + o_ * 1.2)), (lerp(p, m_, .5), unit(T_ - o_ * .9 + RN * .4))): K.hard2([q_, q_ + dd * .038, q_ + dd * .070], [.0060, .0042, .0014], 'twig', bone, False, n=8, seg=5)
 # the fur between the ears and the shoulders grows into long dark strands that run up into the cloud
@@ -468,6 +492,6 @@ def matt(path):
     j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
 import struct, json
 if __name__ == '__main__':
-    K.save(res=.0060, tris=22000); import json; p_ = sys.argv[1] + '.json'; J_ = json.load(open(p_)); J_['whole'] = ['mane', 'storm']; J_['lid'] = '#262040'; json.dump(J_, open(p_, 'w'))
+    K.save(res=.0060, tris=21500); import json; p_ = sys.argv[1] + '.json'; J_ = json.load(open(p_)); J_['whole'] = ['mane', 'storm']; J_['lid'] = '#262040'; json.dump(J_, open(p_, 'w'))
     matt(sys.argv[1])
     if os.environ.get('GREY'): greyed(sys.argv[1])

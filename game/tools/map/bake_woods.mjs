@@ -2,7 +2,7 @@
 //     node tools/map/bake_woods.mjs        about half a minute; again after every change to land, roads, places or to COVER
 // Woods follow the land: hollows, streams, coasts, shaded slopes, ridges where the wind is. Every land gets the share of forest that suits it; named woods (woods.js) pull the forest towards them.
 import fs from 'node:fs'; import { fileURLToPath } from 'node:url'; const R = fileURLToPath(new URL('../../', import.meta.url)), { land, site, Y } = await (await import('./woods_site.mjs')).open(R), { noise, smooth, clamp } = await import(R + 'js/util.js'), { newSpot } = await import(R + 'js/world/flora/site.js'), F = R + 'js/world/flora/', { PLACES } = await import(R + 'js/world/places/registry.js');
-for (const f of fs.readdirSync(F)) if (/^(trees_|plants|rocks|wonders|giants)/.test(f)) await import(F + f); // so that every kind has a name
+for (const f of fs.readdirSync(F)) if (/^(trees_|plants|rocks|wonders|giants|bushes|forms|edge_)/.test(f)) await import(F + f); // so that every kind has a name
 // small places where somebody rests or works
 const SMALL = PLACES.filter((p) => p.r > 6 && p.r < 40 && !/^(road|sign|span|arena|names|bridge|print|fall_|northisle|mossisle|buoy|star|hollow|longpier|eastpier|wreck|mooring|nightgate|icecave)/.test(p.id)).map((p) => ({ id: p.id, x: p.x, z: p.z, r: p.r }));
 // Second step, in its own process because it reads the finished map: where every grove stands -> js/world/flora/woods_plan.js, so that the game does not work it out at every start.

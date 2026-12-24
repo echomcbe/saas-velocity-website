@@ -74,12 +74,9 @@ S = 512; yy, xx = np.mgrid[0:S, 0:S] / (S - 1.); gx, gy = xx * 2 - 1, 1 - 2 * yy
 C_ = mix(ramp2(['#2a1a44', '#1a1030'], rr), X('#efe6ff'), np.clip(hl, 0, 1)); ex.picture('glass', C_, C_ * (.35 * hl)[..., None], np.clip(.05 + .50 * smooth(.55, 1.05, rr) + .34 * hl, 0, 1), rough=.35)
 # one closed, soft flame: two quiet sheets one behind the other that follow the hollow and nowhere cut the wall, the gold or each other; every edge fades out
 S = 768; yy, xx = np.mgrid[0:S, 0:S] / (S - 1.); gx, vv = xx * 2 - 1, 1 - yy
-from scipy.ndimage import gaussian_filter
-def wall(x, y): z = np.linspace(.36, -.12, 385); f = field(K.base, np.c_[np.full(385, x), np.full(385, y), z]); i = np.nonzero(f < 0)[0]; return z[i[0]] if len(i) else 0.
-for q, (sd, w_, y0, y1, dz) in enumerate(((3., .150, .955, 1.440, .010), (14., .120, .965, 1.400, .028))):
-    G = np.zeros((13, 19, 3)); Zz = np.array([[wall(w_ * a, y) for y in np.linspace(y0, y1, 19)] for a in np.linspace(-1, 1, 13)]); mid = np.median(Zz[4:9, 3:16]); Zz = gaussian_filter(np.minimum(Zz, mid + .05), 1.5)
-    for i, a in enumerate(np.linspace(-1, 1, 13)):
-        for j, y in enumerate(np.linspace(y0, y1, 19)): G[i, j] = (w_ * a, y, Zz[i, j] + dz)
+for q, (sd, w_, y0, y1, dz) in enumerate(((3., .135, 1.000, 1.400, .030), (14., .105, 1.010, 1.370, .014))):
+    ys = np.linspace(y0, y1, 19); hw = w_ * np.interp(np.linspace(0, 1, 19), [0, .3, .55, .8, 1], [.6, .85, .85, .6, .4]); Zr = VC[2] - VR[2] * np.sqrt(np.clip(1 - ((ys - VC[1]) / VR[1]) ** 2 - (hw / VR[0]) ** 2, .02, 1)); Zr = np.convolve(np.pad(np.maximum(Zr, .150), 2, 'edge'), np.ones(5) / 5, 'valid') + dz      # each row stands straight, in front of the hollow wall over its whole width
+    G = np.stack([np.stack([np.full(19, w_ * a), ys, Zr], 1) for a in np.linspace(-1, 1, 13)])
     ex.sheet(f'sink{q}', G, 'chest', look=V(0, 0, 1), n=V(0, .1, 1), soft=1.)
     w0 = n2(xx * 2.2, vv * 2.2, 1., 3, sd) - .5; tw = gx + .42 * np.sin(vv * 6.2 + sd) * smooth(.05, .6, vv) + .35 * w0; st = n2(tw * 3.2, vv * 1.7 + w0, 1., 3, sd + 9); fi = n2(tw * 9., vv * 2.6, 1., 3, sd + 4); bd = .62 * st + .38 * fi
     wd = pch([0, .10, .30, .55, .80, 1.], [.30, .52, .74, .70, .46, .14])(vv); a = smooth(1., .35, np.abs(gx + .10 * np.sin(vv * 5 + sd) * vv) / wd) * smooth(0, .12, vv) * smooth(.98, .62, vv + .10 * w0); a = a * (1. if q == 0 else smooth(.38, .62, bd)); a = a * smooth(1., .86, np.abs(gx))

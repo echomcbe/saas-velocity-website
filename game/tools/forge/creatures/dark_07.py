@@ -102,23 +102,23 @@ q = 'root'   # not on the breast: in the game the ghost has to stay upright when
 GJ = (0, 40)
 SG = 1.32; sU = lambda v: G0 + (np.asarray(v, float) - G0) * SG   # everything of the ghost is built small and grows at the end
 for i, j in enumerate(GJ): q = B(f'ghost{i}', q, sU(SP[j]))
-B('ghosthead', 'ghost1', sU(GC + V(0, -.05, -.05) * GH)); GA = [V(.046, .668, .088), V(.152, .700, .108), V(.236, .612, .196)]   # shoulders, high elbows, hands held over the sleeper
+B('ghosthead', 'ghost1', sU(GC + V(0, -.05, -.05) * GH)); GA = [V(.046, .668, .088), V(.150, .694, .118), V(.214, .580, .214)]   # shoulders, high elbows, hands held over the sleeper
 for c_, s_ in (('L', -1), ('R', 1)): B('ghostarm' + c_, 'ghost1', sU(GA[0] * V(s_, 1, 1))); B('ghosthand' + c_, 'ghostarm' + c_, sU(GA[1] * V(s_, 1, 1)))
 g_ = Body(); g_.names = dict(b.names); RT = PchipInterpolator([0, .10, .30, .45, .62, .78, .90, 1.], [.0035, .0050, .0120, .030, .052, .064, .054, .048])
 for i in range(40): u0, u1 = i / 40, (i + 1) / 40; g_.cap('chest', SP[int(u0 * 79)], SP[int(u1 * 79)], float(RT(u0)), float(RT(u1)), .012 if u0 > .4 else .004)
 skull(lambda bn, q, r, k: g_.ell('chest', gh(*q), V(*r) * GH, k * GH), lambda bn, p, q, r0, r1, k: g_.cap('chest', gh(*p), gh(*q), r0 * GH, r1 * GH, k * GH * 2.))
 ED = unit(V(.62, .10, .78)); EY = gh(.098, .045, .190); SK = EY + ED * .010 * GH   # hollow sockets
-g_.cut('chest', SK, V(.052, .046, .052) * GH, .012 * GH); g_.ell('chest', gh(.088, .098, .180), V(.052, .020, .060) * GH, .030 * GH, rot(0, 30, -8))   # and a brow over them
+g_.cut('chest', SK, V(.058, .046, .056) * GH, .024 * GH)
 g_.cap('chest', GA[0], GA[1], .021, .013, .02); g_.cap('chest', GA[1], GA[2], .0135, .0085, .010); g_.ell('chest', GA[2] + V(.004, -.006, .012), V(.017, .009, .017), .008); FS = []
 for a in (-.95, -.45, -.02, .40, .85):   # long fingers that end in claws
     d = unit(V(np.sin(a + .30), -.30, np.cos(a + .30))); k_ = .78 if a < -.9 else 1.; f0 = GA[2] + d * .010; f1 = f0 + unit(d + V(0, .25, 0)) * .040 * k_; f2 = f1 + unit(d + V(0, -.35, 0)) * .036 * k_; f3 = f2 + unit(d + V(0, -1.1, 0)) * .040 * k_
     g_.cap('chest', f0, f1, .0066, .0056, .005); g_.cap('chest', f1, f2, .0058, .0046, .002); g_.cap('chest', f2, f3, .0046, .0014, .002); FS += [(f0, f1), (f1, f2), (f2, f3)]
 FT = cKDTree(np.array([b_ for i_, (a_, b_) in enumerate(FS) if i_ % 3 == 2]))
 GAr = g_.arrays()
-VS = [unit(V(.55, .05, .83)), unit(V(-.55, .05, .83)), V(0, 0, -1), V(0, 0, 1)]
+VS = [unit(V(np.sin(a_), .0, np.cos(a_))) for a_ in np.arange(8) * np.pi / 4]
 def tint(P, N):   # its colour: deep night teal inside, bright only at the edge
-    rim = np.clip(1 - np.max([N @ v_ for v_ in VS], axis=0), 0, 1); rim = smooth(.16, .80, rim); q = (P - GC) / GH; x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; low = smooth(.600, .490, P[:, 1]) * (A[:, 0] < .10); tip = smooth(.050, .004, FT.query(A)[0]); sd_ = np.linalg.norm((A - SK) / GH, axis=1); so = smooth(.0560, .0490, sd_); lip = smooth(.016, .003, np.abs(sd_ - .0590)); no = smooth(1.15, .85, np.linalg.norm((q - V(0, -.050, .462)) / V(.040, .034, .034), axis=1)); br = smooth(.10, .34, z) * smooth(.045, .0, x) * (N[:, 1] > .3)
-    g = np.clip(rim + .55 * tip + .55 * low + .30 * lip + .25 * br, 0, 1); c = ramp(['#06303c', '#0b4f5a', '#25a19f', '#9df7e8'], g); c = mix(c, X('#04202a'), no * .75); c = mix(c, X('#010a10'), so); a = np.clip(.80 + .16 * g, 0, .96); a = np.maximum(a, .97 * so) * lerp(1., smooth(.478, .610, P[:, 1] + .010 * np.sin(P[:, 0] * 160.) + .008 * np.sin(P[:, 2] * 130.)), (A[:, 0] < .10).astype(float)); em = c * (.10 + .95 * g ** 1.5)[:, None] * (1 - so)[:, None]; return c, em, a
+    rim = np.clip(1 - np.max([N @ v_ for v_ in VS], axis=0), 0, 1); rim = smooth(.14, .72, rim) * np.where(N[:, 1] < 0, .55, 1.); q = (P - GC) / GH; x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; low = smooth(.600, .490, P[:, 1]) * (A[:, 0] < .10); tip = smooth(.050, .004, FT.query(A)[0]); sd_ = np.linalg.norm((A - SK) / GH, axis=1); so = smooth(.074, .040, sd_); lip = smooth(.020, .0, np.abs(sd_ - .078)) * (N[:, 1] > -.2); no = smooth(1.15, .85, np.linalg.norm((q - V(0, -.050, .462)) / V(.040, .034, .034), axis=1)); br = smooth(.10, .34, z) * smooth(.045, .0, x) * (N[:, 1] > .3)
+    g = np.clip(rim + .55 * tip + .55 * low + .16 * lip + .22 * br, 0, 1); c = ramp(['#052430', '#083c49', '#1f8f92', '#9df7e8'], g); c = mix(c, X('#03161f'), no * .75); c = mix(c, X('#010a10'), so); a = np.clip(.90 + .07 * g, 0, .97); a = np.maximum(a, .97 * so) * lerp(1., smooth(.478, .610, P[:, 1] + .010 * np.sin(P[:, 0] * 160.) + .008 * np.sin(P[:, 2] * 130.)), (A[:, 0] < .10).astype(float)); em = c * (.12 + .95 * g ** 1.5)[:, None] * (1 - so)[:, None]; return c, em, a
 def ghost(bn, bi, one, S):
     v, f = polygonise(GAr, [0, .12, -.10], [.38, 1.02, .46], .0042); f = f[v[f].mean(1)[:, 1] > .474 + .014 * np.sin(np.arctan2(v[f].mean(1)[:, 0], v[f].mean(1)[:, 2] - .10) * 7.)]; v, f = fs.simplify(v.astype(np.float32), f.astype(np.int32), target_count=11000, agg=3); v = v.astype(float); n = grads(GAr, v); fn_ = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f if (fn_ * n[f].mean(1)).sum() > 0 else f[:, ::-1]
     Z = 1024; x0, x1, y0, y1, z0, z1 = -.37, .37, .44, .94, -.12, .44; col, emi, al = np.zeros((Z, 3 * Z, 3)), np.zeros((Z, 3 * Z, 3)), np.zeros((Z, 3 * Z)); gy, gx = np.mgrid[0:Z, 0:Z]; A_, Y_ = ((gx + .5) / Z).ravel(), (y0 + (gy + .5) / Z * (y1 - y0)).ravel()
@@ -138,10 +138,10 @@ def ghost(bn, bi, one, S):
     return dict(name='ghost', v=sU(np.vstack(V_)), n=np.vstack(N_), uv=np.vstack(U_), f=np.vstack(F_), w=np.vstack(W_), color=rgba_(col, al), emit=img_(emi), rough=.6, double=False, blend=True, groups=[(0, len(f))])
 def star(D, sg): d0 = ED * V(sg, 1, 1); r = np.arccos(np.clip(D @ d0, -1, 1)); c = mix(np.tile(X('#eafffb'), (len(D), 1)), X('#4fd6cf'), smooth(.7, 1.5, r)); return c, c * 1.6
 EYS = [ball(f'star{i}', tuple(sU((EY - ED * .012 * GH) * V(sg, 1, 1))), .0052 * SG, 'ghosthead', lambda D, sg=sg: star(D, sg), Z=64, n=9, m=14, rough=.5) for i, sg in enumerate((1, -1))]   # a small cold light, deep in the dark
-def halo_(x, y): r = np.hypot(x, y); ry = np.exp(-np.abs(x) * 16.) * np.exp(-np.abs(y) * 3.6) + np.exp(-np.abs(y) * 16.) * np.exp(-np.abs(x) * 3.6); a = np.clip(.55 * np.exp(-(r / .26) ** 2) + .75 * ry, 0, 1) * smooth(1., .7, r); c = np.ones(x.shape + (3,)) * X('#a8f7ee'); return c, c * (1.3 * a)[..., None], a
-EYS += [dk.disc(f'gleam{i}', tuple(sU((EY + ED * .010 * GH) * V(sg, 1, 1))), .021 * SG, 'ghosthead', halo_, axis=tuple(ED * V(sg, 1, 1)), Z=128) for i, sg in enumerate((1, -1))]
+def halo_(x, y): r = np.hypot(x, y); ry = np.exp(-np.abs(x) * 16.) * np.exp(-np.abs(y) * 3.6) + np.exp(-np.abs(y) * 16.) * np.exp(-np.abs(x) * 3.6); a = np.clip(.50 * np.exp(-(r / .30) ** 2) + .42 * ry + .10 * np.exp(-(r / .6) ** 2), 0, 1) * smooth(1., .6, r); c = np.ones(x.shape + (3,)) * X('#a8f7ee'); return c, c * (1.3 * a)[..., None], a
+EYS += [dk.disc(f'gleam{i}', tuple(sU((EY + ED * .010 * GH) * V(sg, 1, 1))), .027 * SG, 'ghosthead', halo_, axis=tuple(ED * V(sg, 1, 1)), Z=128) for i, sg in enumerate((1, -1))]
 # what is loose on it streams: cheeks, breast and shoulders thin out like breath
-def wisp(q, n, d, L_, w, bone, d2, mirror=True): n0 = len(ST); d, d2 = unit(V(*d)), unit(V(*d2)); s_ = unit(np.cross(d, n)) * R0.uniform(-.10, .10) * L_; stroke([q - n * .002, q + d * L_ * .3 + n * .006 + s_, q + lerp(d, d2, .6) * L_ * .68 + n * .012 - s_ * .5, q + lerp(d, d2, .9) * L_ + s_], w, n, bone, mirror, prof=([0, .2, .5, .8, 1], [.7, 1., .75, .4, .1]), cross=0., m=6, cup=.1, nc=2); HW.extend(ST[n0:]); del ST[n0:]
+def wisp(q, n, d, L_, w, bone, d2, mirror=True): n0 = len(ST); d, d2 = unit(V(*d)), unit(V(*d2)); s_ = unit(np.cross(d, n)) * R0.uniform(-.05, .05) * L_; stroke([q - n * .002, q + d * L_ * .3 + n * .006 + s_, q + lerp(d, d2, .6) * L_ * .68 + n * .012 - s_ * .5, q + lerp(d, d2, .9) * L_ + s_], w, n, bone, mirror, prof=([0, .2, .5, .8, 1], [.7, 1., .75, .4, .1]), cross=0., m=9, cup=.1, nc=2); HW.extend(ST[n0:]); del ST[n0:]
 def on(o, d, far=.2): t = np.linspace(0, far, 200); f = field(GAr, V(*o) + unit(V(*d)) * t[:, None]); k = np.nonzero(f > 0)[0]; p = V(*o) + unit(V(*d)) * t[k[0] if len(k) else -1]; return p, grads(GAr, p[None])[0]
 HV = []
 for r, z in enumerate((-.01, -.05, -.09, -.13)):   # cheeks and neck: long fine hair that is already half air
@@ -149,6 +149,12 @@ for r, z in enumerate((-.01, -.05, -.09, -.13)):   # cheeks and neck: long fine 
         an = -1.55 + 3.0 * i / 19 + .06 * (r % 2); q, n = on(gh(0, .0, z), V(np.cos(an), np.sin(an), -.05))
         if q[1] > gh(0, .07, 0)[1] or r < 1 and an < -.9: continue
         wisp(q, n, V(.35 * n[0], .4 * n[1], -1) + n * .10, (.050 + .012 * r) * J(.35), .0029, 'ghosthead', V(.25 * n[0], .3 * n[1] - .55, -1))
+for i in range(230):   # his fur, now a short coat of light that streams back over the head
+    zc = gz.uniform(-.10, .30); an = gz.uniform(-1.2, 1.5708); q, n = on(gh(0, lerp(.02, -.055, max(0, zc) / .43), zc), V(np.cos(an), np.sin(an), -.1)); u = (q - GC) / GH
+    if np.linalg.norm((q - SK) / GH) < .100 or q[0] < .001: continue
+    dd = V(.10 * n[0], .10 * n[1], -1); dd = unit(dd - n * (dd @ n)); wisp(q, n, dd + n * .06, (.022 + .060 * max(0, .32 - u[2])) * J(.25), .0021, 'ghosthead', dd + n * .16 + V(0, -.10, 0))
+for a_, b_, bn_, m_ in ((GA[0], GA[1], 'ghostarmR', 9), (GA[1], GA[2], 'ghosthandR', 12)):   # sleeves of the same light hang from the arms
+    for i in range(m_): o = lerp(a_, b_, (i + .5) / m_); q, n = on(o, V(0, -1, -.5 + (i % 3) * .5)); wisp(q, n, unit(b_ - a_) * .45 + V(0, -1, -.2), lerp(.062, .034, i / m_ if bn_[5:7] == 'ha' else 0.) * J(.3), .0028, bn_, V(.1, -1, -.35))
 for i in range(9):
     for a in np.linspace(.1, 3.05, 12) + (.13 if i % 2 else 0): j = min(76, 50 + 3 * i); o = SP[j]; q, n = on(o, V(np.sin(a), 0, -np.cos(a))); wisp(q, n, V(0, -1, 0) + n * .12, .100 * J(.4), .0029, 'ghost1', V(0, -1, -.15) + n * .02)
 for k in range(12):   # the lower half is only threads of light, they run together in the sleeper's breast
@@ -182,11 +188,11 @@ reach(('baR', 'bbR', 'bcR'), 0, LR(.045, .135, .045), LR(-.6, .2, .6)); reach(('
 for q, r_ in (('fcR', 70), ('fcL', 60), ('bcR', 14), ('bcL', 18)): R9 = dk.world(dk.par[q])[0]; K.pose[q] = dk.eul(R9 @ rot(r_, 0, 0) @ R9.T)
 face_to('ghost0', rot(0, 24, 0) @ rot(0, 0, 4)); face_to('ghost1', rot(0, 44, 0) @ rot(0, 0, -5)); face_to('ghosthead', rot(0, 16, 0) @ rot(8, 0, -5))
 HE = []; TG = lambda p: gh(*uh(p))   # his own ears, his own whiskers, now of light
-n0 = len(ST); EP = np.array([TG(p) for p in EC]); stroke(EP, .085 * GH, tuple(-EF), 'ghosthead', True, prof=([0, .15, .4, .68, .88, 1], [.55, .84, 1., .90, .58, .03]), cross=0., along=True, cup=.42, nc=9, kind=0); HE += ST[n0:]; del ST[n0:]
+n0 = len(ST); EP = np.array([TG(p) for p in EC]); stroke(EP, .112 * GH, tuple(-EF), 'ghosthead', True, prof=([0, .15, .4, .68, .88, 1], [.55, .84, 1., .90, .58, .03]), cross=0., along=True, cup=.42, nc=9, kind=0); HE += ST[n0:]; del ST[n0:]
 for i, (y, z) in enumerate(((-.050, .400), (-.065, .385), (-.055, .365), (-.075, .355))): q, n = on(gh(.004, y, z), V(1, 0, .2), .1); l = (.085, .105, .125, .110)[i]; up = (.25, .0, .15, -.25)[i]; n0 = len(ST); stroke([q - n * .002, q + V(.50, up * .5 + .05, .05) * l, q + V(.92, up + .02, -.22) * l, q + V(1.12, up * 1.1 - .10, -.55) * l], .0016, (0, 1, .3), 'ghosthead', True, prof=([0, .3, 1], [1., .8, .25]), cross=0., m=9, nc=2); HV += ST[n0:]; del ST[n0:]
 HW, HV, HE = [[(sU(t_[0]),) + tuple(t_[1:]) for t_ in l_] for l_ in (HW, HV, HE)]
 def leaf(bn, bi, one, S):   # ears: night inside, a burning edge
-    o = strokes(lst=HE, name='gear')(bn, bi, one, S); Z = 512; y, x = np.mgrid[0:Z, 0:Z]; u = (x % (Z // 4) + .5) / (Z // 4) * 2 - 1; u = u / .96; t = (y + .5) / Z; g = np.maximum(smooth(.62, .98, np.abs(u)), smooth(.90, .99, t)); g = np.clip(g + .18 * np.exp(-(u / .10) ** 2) * smooth(.9, .3, t), 0, 1); c = ramp(['#06303c', '#0b4f5a', '#25a19f', '#9df7e8'], g.ravel()).reshape(Z, Z, 3); o['color'] = rgba_(c, (.80 + .16 * g) * smooth(.0, .10, t)); o['emit'] = img_(c * (.10 + .95 * g ** 1.5)[..., None]); return o
+    o = strokes(lst=HE, name='gear')(bn, bi, one, S); Z = 512; y, x = np.mgrid[0:Z, 0:Z]; u = (x % (Z // 4) + .5) / (Z // 4) * 2 - 1; u = u / .96; t = (y + .5) / Z; g = np.maximum(smooth(.62, .98, np.abs(u)), smooth(.90, .99, t)); g = np.clip(g + .18 * np.exp(-(u / .10) ** 2) * smooth(.9, .3, t), 0, 1); c = ramp(['#052430', '#083c49', '#1f8f92', '#9df7e8'], g.ravel()).reshape(Z, Z, 3); o['color'] = rgba_(c, (.80 + .16 * g) * smooth(.0, .10, t)); o['emit'] = img_(c * (.10 + .95 * g ** 1.5)[..., None]); return o
 extras([ghost, leaf] + EYS + [strokes(lst=HL, edge=.15, root=.5, deep='#120f1a', main='#241f30', rim='#4a4458', hot='#7a7488', glow=.0, dry=.15, name='legs', strong=1., seed=3.), strokes(lst=HA, edge=.25, root=.75, deep='#2a2634', main='#5a5566', rim='#8f8a9e', hot='#cfcad4', glow=.0, dry=.18, name='fur', strong=1., seed=9.), strokes(lst=HF, thread=True, fade=.40, main='#cfc8c6', rim='#ece6de', hot='#fffaf2', glow=.0, name='face', strong=1., seed=4.), strokes(lst=HG, thread=True, main='#8f8a9e', rim='#d6d0d8', hot='#f3efe6', glow=.0, name='guard', seed=6.), strokes(lst=HW, thread=True, main='#0f6a74', rim='#3cb8b2', hot='#b4f7ea', glow=.60, name='breath', seed=8., strong=.62), strokes(lst=HV, thread=True, main='#3cb8b2', rim='#8fe9dd', hot='#c9fbf0', glow=.8, name='silk', seed=3., strong=.90, fade=.02)])
 def done(out, tex, skin, hard, sheet=None, res=.0040, tris=40000, head_tex=2.8):   # as in hero.py, but the draft of something this small needs a finer grid than 9 mm
     if os.environ.get('DRAFT'): res, tris = .0050, 34000

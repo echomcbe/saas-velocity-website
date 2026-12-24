@@ -80,8 +80,8 @@ rg = np.random.default_rng(31); G = {}
 for c, n, q in TOPS:
     if n[1] < .30: continue
     bn_ = 'chest' if c[2] > .35 else 'spine' if c[2] > -.45 else 'hips'
-    for _ in range(int(16 + 60 * np.linalg.norm(q - c, axis=1).mean() / .2)): j = rg.integers(len(q)); e = lerp(q[j], q[(j + 1) % len(q)], rg.uniform()); G.setdefault(bn_, []).append((c + (e - c) * (rg.uniform(.72, .90) if rg.uniform() < .65 else rg.uniform(.1, .7)), n))
-for bn_, l in G.items(): K.grass(np.array([z[0] for z in l]), np.array([z[1] for z in l]), bn_, .046, meadow, seed=len(bn_), n=4)
+    for _ in range(int(5 + 20 * np.linalg.norm(q - c, axis=1).mean() / .2)): j = rg.integers(len(q)); e = lerp(q[j], q[(j + 1) % len(q)], rg.uniform()); G.setdefault(bn_, []).append((c + (e - c) * (rg.uniform(.72, .90) if rg.uniform() < .65 else rg.uniform(.1, .7)), n))
+for bn_, l in G.items(): K.grass(np.array([z[0] for z in l]), np.array([z[1] for z in l]), bn_, .062, meadow, seed=len(bn_), n=4, spare=True)
 # the waterfall: out of a cleft in the peak, over the broken root, into the lake; strands that part and join
 def fall(P, N, x):
     q = P[:, 1]; w = noise3(P * V(1, .07, 1), 60., 3); g = noise3(P * V(1, .35, 1), 22., 3) - .5; k = np.clip(w * 2.2 - .62 + 1.1 * g, 0, 1); c = ramp(['#2f9fb8', '#9fe8ea', '#ffffff'], k); al = np.clip(.18 + 1.0 * k - .75 * (1 - x) ** 1.5, .0, .97); return c, .010 * w, al, c * (.10 + .34 * k)[:, None]
@@ -121,11 +121,11 @@ def layer(cols, sd): return stone(cols, 5., .8, .44, .35, rim='#f6dcc4', rough=.
 RED, CREAM, VIO = layer(['#8a3a50', '#b85268', '#d07a78'], 21), layer(['#d8a088', '#f0c8a4', '#f8e0c4'], 22), layer(['#5a3270', '#7a4a86', '#a0648e'], 23)
 FR = rot(5, 0, 0)
 for w, zf, zb_, y0, y1, pt, sd in ((.206, .128, .27, .092, .122, VIO, 1), (.226, .158, .29, .116, .148, CREAM, 2), (.204, .134, .27, .143, .172, RED, 3), (.156, .085, .23, .166, .184, CREAM, 4)): K.poly_slab(led(w, zf, zb_, sd), y0 * H, (y1 + .006) * H, pt, 'head', frame=FR, o=hc, bevel=.09, jag=.022, seed=sd)      # the brow: a ledge of the same bent layers, hanging over the eyes
-gx = np.random.default_rng(3); GP = np.array([hc + FR @ (V(np.sin(a) * .205 * k_, 0, np.cos(a) * (.115 if np.cos(a) > 0 else .25) * k_) * H + V(0, (.170 if k_ > .72 else .184) * H - .002, 0)) for a, k_ in zip(gx.uniform(0, 6.28, 90), np.sqrt(gx.uniform(.02, .92, 90)))]); K.grass(GP, np.tile(V(0, 1, 0), (90, 1)), 'head', .040, meadow, seed=4, n=4)
+gx = np.random.default_rng(3); GP = np.array([hc + FR @ (V(np.sin(a) * .205 * k_, 0, np.cos(a) * (.115 if np.cos(a) > 0 else .25) * k_) * H + V(0, (.170 if k_ > .72 else .184) * H - .002, 0)) for a, k_ in zip(gx.uniform(0, 6.28, 90), np.sqrt(gx.uniform(.02, .92, 90)))]); K.grass(GP, np.tile(V(0, 1, 0), (90, 1)), 'head', .040, meadow, seed=4, n=4, spare=True)
 K.fir(hc + FR @ (V(.075, .182, -.06) * H), .115, 'head', 77, ea.needles)      # and one tiny tree
 P, N, r = K.seeds(tuple(hc + V(.05, -.12, -.12)), tuple(hc + V(.20, .015, .125)), .058, lambda P, N: (N[:, 0] > .35) & (np.linalg.norm(P - h(*EO), axis=1) > .125 * H) & (P[:, 1] < hc[1] + .010) & (P[:, 1] > hc[1] - .10), seed=5); print('cheek plates', len(P)); K.mosaic(P, N, r, layer(['#7a6a70', '#b8a496', '#e4d0b8'], 25), 'head', thick=.013, gap=.008, bevel=.30, tilt=.08, sink=.012, seed=3, most=.62)      # cheeks: large worn plates, moss in the joints
 for sg in (1, -1):      # four small tufts at the edge of the jaw
-    for j, z in enumerate((.035, .150)): q_ = np.array([K.hit(h(0, -.13, z + dz), unit(V(sg * 1., -.55 + da, 0)), .4) for dz, da in ((-.018, 0), (0, .1), (.018, 0), (0, -.15))]); K.grass(q_[:, 0], q_[:, 1], 'jaw', .050, meadow, seed=14 + sg + j, n=4, lean=(0, -.9, -.4))
+    for j, z in enumerate((.035, .150)): q_ = np.array([K.hit(h(0, -.13, z + dz), unit(V(sg * 1., -.55 + da, 0)), .4) for dz, da in ((-.018, 0), (0, .1), (.018, 0), (0, -.15))]); K.grass(q_[:, 0], q_[:, 1], 'jaw', .050, meadow, seed=14 + sg + j, n=4, lean=(0, -.9, -.4), spare=True)
 # ================================================================ pose: one long step, the head low and forward, turned a little to look at you
 D = np.radians
 K.pose = {'neck': [D(4), D(12), 0], 'head': [D(-4), D(16), D(-4)], 'faR': [D(-15), 0, 0], 'fbR': [D(9), 0, 0], 'fcR': [D(6), 0, 0], 'faL': [D(12), 0, 0], 'fbL': [D(-6), 0, 0], 'fcL': [D(-6), 0, 0], 'baR': [D(10), 0, 0], 'bbR': [D(-5), 0, 0], 'bcR': [D(-5), 0, 0], 'baL': [D(-10), 0, 0], 'bbL': [D(5), 0, 0], 'bcL': [D(5), 0, 0], 'tail1': [0, D(-14), 0]}

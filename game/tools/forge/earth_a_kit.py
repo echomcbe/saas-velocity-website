@@ -168,12 +168,14 @@ class Rock(Beast):
             q = rg.dirichlet([1, 1, 1]) @ TRI[j]
             if len(pts) < n and all(np.linalg.norm(q - z) > gap for z in pts): pts.append(q); s.fir(q - V(0, size * .08, 0), size * rg.uniform(.7, 1.25), bone(q) if callable(bone) else bone, seed * 100 + len(pts), paint)
         return len(pts)
-    def grass(s, P, N, bone, size, paint, seed=0, n=5, lean=(0, 0, 0)):
+    def grass(s, P, N, bone, size, paint, seed=0, n=5, lean=(0, 0, 0), spare=False):
         """Clumps of flat matt blades at points P (all on one bone): n blades of 2 faces, both sides."""
         rg = np.random.default_rng(seed); v, f, x = [], [], []; m = 0
         for p, nn in zip(P, N):
             for _ in range(n):
-                a = rg.uniform(0, 6.283); d = V(np.cos(a), 0, np.sin(a)); L = size * rg.uniform(.55, 1.3); r = p + d * size * rg.uniform(0, .35) - nn * size * .12; up = unit(unit(nn + V(0, .8, 0)) + d * rg.uniform(.15, .8) + V(*lean)); w = np.cross(up, d); w = unit(w) * L * .095; v += [r - w, r + w, r + up * L * .55 + w * .75, r + up * L * .55 - w * .75, r + up * L * .95 + d * L * .22 - V(0, L * .08, 0)]; x += [.1, .1, .5, .5, .95]
+                a = rg.uniform(0, 6.283); d = V(np.cos(a), 0, np.sin(a)); L = size * rg.uniform(.55, 1.3); r = p + d * size * rg.uniform(0, .35) - nn * size * .12; up = unit(unit(nn + V(0, .8, 0)) + d * rg.uniform(.15, .8) + V(*lean)); w = np.cross(up, d); w = unit(w) * L * .095
+                if spare: tip = r + up * L * .95 + d * L * .22 - V(0, L * .08, 0); v += [r - w * 1.25, r + w * 1.25, tip, r - w * 1.25, r + w * 1.25, tip]; x += [.15, .15, .95] * 2; f += [[m, m + 1, m + 2], [m + 4, m + 3, m + 5]]; m += 6; continue      # one face to each side, with corners of its own
+                v += [r - w, r + w, r + up * L * .55 + w * .75, r + up * L * .55 - w * .75, r + up * L * .95 + d * L * .22 - V(0, L * .08, 0)]; x += [.1, .1, .5, .5, .95]
                 q = [[m, m + 1, m + 2], [m, m + 2, m + 3], [m + 3, m + 2, m + 4]]; f += q + [z[::-1] for z in q]; m += 5
         s.put(np.array(v), np.array(f), np.array(x), paint, bone, hard=False)
     def nearbone(s, P):
@@ -215,7 +217,10 @@ class Rock(Beast):
         try: super().save(*a, **k)
         finally: kit.skin = skin0
         from leaf_a_kit import calm; calm(sys.argv[1])
-        if up: J = json.load(open(sys.argv[1] + '.json')); J['hc'][1] += up; json.dump(J, open(sys.argv[1] + '.json', 'w'))
+        J = json.load(open(sys.argv[1] + '.json'))
+        if up: J['hc'][1] += up
+        if s.joint > .022: J['points'] = False      # cut stones are not blades: the pack would hold every facet and starve the body
+        json.dump(J, open(sys.argv[1] + '.json', 'w'))
     # ------------------------------------------------------------ pose
     def fk(s, pose=None):
         """Where every bone is in the pose: {name: (turn, place)}. A rest point p of bone n moves to turn @ (p - rest) + place."""

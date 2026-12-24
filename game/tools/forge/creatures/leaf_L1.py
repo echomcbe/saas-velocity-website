@@ -14,10 +14,10 @@ GLOW = '#ffb04a'
 K = Leafy('leaf_L1'); K.joint = 0.24; b = K.b; B = b.bone; X_ = V(1, 0, 0); rr = np.random.default_rng(21)
 for n_, d_, l_ in (('c0', '#55701a', ['#7a9a2a', '#b8c83a', '#f0ea7a']), ('c1', '#8a7a1e', ['#b8a02e', '#e8d04a', '#fff2a0']), ('c2', '#9a4a62', ['#d8648a', '#f8b0c0', '#fff0ec'])): K.paint(n_, [d_, d_, l_[0]], lambda P, N, t, x, c, e: (c * (lambda a_, b_, q_: a_ + (b_ - a_) * q_)(.30, 1., smooth(-.55, .35, N[:, 1]))[:, None] * (.70 + .60 * noise3(P, 3.2, 2))[:, None], 0 * t, e), rough=.9); K.paint(n_ + 'l', l_, lambda P, N, t, x, c, e: ((lambda up, inn: (c * (.34 + .66 * up)[:, None] * (.86 + .28 * noise3(P, 1.1, 2))[:, None], 0 * t, mix(c, hexc('#ffc860'), .6) * (.42 * inn * (1.15 - up))[:, None]))(smooth(-.25, .30, N[:, 1]), smooth(.50, .0, t))), rough=.65)
 K.paint('inner', ['#ffb040', '#ffd87a', '#f0e07a'], glow=(.85, .35), rough=.8); K.paint('ember', ['#c04a14', '#f08428', '#ffb050'], glow=.60, rough=.9); K.paint('lit', ['#ff9a2a', '#ffd070', '#fff0b0'], glow=.95, rough=.5); K.paint('hood', ['#2e1630', '#5a3044'], rough=.9); K.paint('shelf', ['#8a4a2a', '#e0a04a', '#fff0c8'], rough=.7); K.paint('claw', ['#2a1428', '#4a2a3a'], rough=.6)
-def gaze(P, N, t, x, c, e):          # an eye as old as the tree: its iris is the wood's own growth rings, a dark heart, and one point of light deep inside
+def gaze(P, N, t, x, c, e):          # an eye as old as the tree: its iris is the wood's own growth rings, a dark heart, and one small fixed point of light high in the ring
     r = 1 - np.clip((t - .5) * 2, 0, 1); an = noise3(N * 2.6, 1., 3) - .5; q = r + .030 * an; ring = smooth(.45, .90, .5 + .5 * np.sin(q * 165 + 4 * an)); fine = noise3(N * 26., 1., 2)
     I = ramp(['#ffd070', '#ffbe4c', '#ffa02e', '#e86c18', '#98380e', '#3a120c', '#10060a', '#0c050c'], np.clip((q - .05) / .36, 0, 1)); I = mix(I, I * V(.62, .34, .22), .66 * ring * smooth(.36, .26, q)) * (.90 + .20 * fine)[:, None]
-    h = smooth(.105, .050, q); I = mix(I, hexc('#34100a'), h); A = np.c_[np.abs(N[:, 0]), N[:, 1:]]; s_ = smooth(.0125, .0045, r); I = mix(I, hexc('#fff3cc'), s_)
+    h = smooth(.105, .050, q); I = mix(I, hexc('#34100a'), h); A = np.c_[np.abs(N[:, 0]), N[:, 1:]]; s_ = smooth(.9925, .9960, unit3(A) @ unit(ED + V(-.10, .46, 0))); I = mix(I, hexc('#fff3cc'), s_)
     gl = smooth(.36, .14, q) * (1 - h) * (1 - .55 * ring); return I, 0 * t, I * (.80 * gl)[:, None] + hexc('#fff0c0') * (s_ * .95)[:, None]
 K.paint('knot', ['#ffffff'], gaze, rough=.55)
 DW, DY0, DY1 = 1.55, .9, 6.7
@@ -133,7 +133,7 @@ for nm, a, far in RT:          # bark runs down the root legs too
 # a mouth, only hinted: a crack in the bark, light behind it; the lower lip hangs on the jaw and opens it when he calls
 YC = lambda x: 7.84 + .07 * np.sin(x * 4.5 + .6) - .26 * x
 def face(x, y): return K.hit(V(0, y, 0), unit(V(x, 0, 2.75)), 5.)
-u_ = np.linspace(-1.02, 1.02, 21); w_ = .07 * np.sqrt(np.clip(1.04 - (u_ / 1.02) ** 2, 0, 1)); PV = np.array([face(q, YC(abs(q)) + k_ * h_)[0] + V(0, 0, .035) for k_ in (-1, 1) for q, h_ in zip(u_, w_)]); K.mesh(PV, np.array([g for k in range(20) for g in ([k, k + 1, k + 21], [k + 21, k + 1, k + 22])]), np.tile(1 - np.abs(u_) * .6, 2), np.zeros(42), 'ember', 'head')
+u_ = np.linspace(-1.02, 1.02, 21); w_ = .07 * np.sqrt(np.clip(1.04 - (u_ / 1.02) ** 2, 0, 1)); PV = np.array([face(q, YC(abs(q)) + .165 + k_ * h_)[0] + V(0, 0, .012) for k_ in (-1, 1) for q, h_ in zip(u_, w_)]); K.mesh(PV, np.array([g for k in range(20) for g in ([k, k + 1, k + 21], [k + 21, k + 1, k + 22])]), np.tile(1 - np.abs(u_) * .6, 2), np.zeros(42), 'ember', 'jaw')          # the ember hangs on the jaw, hidden behind the upper lip: it comes to light only when he opens his mouth
 for i in range(9):          # upper and lower bark meet; only slivers of light stay between them
     x = .055 + .125 * i; yc = YC(x); dy = .045 * np.sin(i * 2.3); up_ = .60 + .35 * abs(np.sin(i * 1.9)); p, n = face(x, yc + up_); q, m_ = face(x, yc - .20 + 1.5 * dy); PL['head'].append((p - n * .03, q - p + m_ * .15, n, np.linalg.norm(q - p) * 1.02, .092, 0.)); x += .06; p, n = face(x, yc - .50 - .12 * abs(np.sin(i * 1.3))); q, m_ = face(x, yc + .13 + dy); PL.setdefault('jaw', []).append((p - n * .03, q - p + m_ * .10, n, np.linalg.norm(q - p) * 1.0, .092, 0.))
 for bn, q in PL.items(): K.ridges([z_[:6] for z_ in q], 'plate', bn, high=.80, mirror=True)

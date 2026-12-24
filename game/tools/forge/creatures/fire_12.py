@@ -56,12 +56,25 @@ def arm(seg, t):
     a, e_ = ((A_, E_), (E_, W_), (W_, T_))[seg]; ax = unit(e_ - a); tr = unit(bk - ax * (bk @ ax)); return lerp(a, e_, t), ax, tr, ('waR', 'wbR', 'wcR')[seg]
 def plume(seg, t, ca, sb, L_, w, pal, off=0., bend=.04):
     p, ax, tr, bn = arm(seg, t); d = unit(ax * ca + tr * sb); n = unit(np.cross(d, ax * sb - tr * ca)); n = n if n @ face > 0 else -n; card(p + n * off, d, n, L_, w, pal, bn, bend, ww=(.42, 1., .90, 0.))
-for i in range(9): t = i / 8; plume(2, t * .92, lerp(.80, .98, t), lerp(.60, .14, t), .48 + .26 * np.sin(np.pi * (.15 + .62 * t)), .080, 'page' if i % 3 else 'pageb', -.0016 * i)
-for i in range(8): t = (i + .4) / 8; plume(1, t, lerp(-.80, -.45, t) + .7 * t ** 3, lerp(.66, .80, t), .46 + .05 * t, .092, 'page' if i % 3 else 'pageb', -.014 - .001 * i)
-for i in range(4): plume(0, .3 + .22 * i, lerp(.40, -.20, i / 3), .80, .28, .070, 'page', -.006 * i)
-for r, (off, L_, w) in enumerate(((.016, .165, .056), (.032, .095, .042))):
-    for seg, n9 in ((0, 4), (1, 6), (2, 6)):
-        for i in range(n9): t = (i + .5 * r + .2) / n9; plume(seg, min(t, .98), (.55, -.45, .90)[seg], (.82, .88, .42)[seg], L_ * (1 - .25 * t * (seg == 2)), w, 'cov', off, -.02)
+def fan(seg, F9, off, pal):
+    """All long feathers of one arm bone as ONE sail with a toothed edge: nothing lies over anything, so no feather shades another when the wing closes (the pack measures shade in the open pose).
+    F9: per feather (place on the bone, share along the arm, share trailing, length). x of the paint is 0 on each rib and 1 between two feathers."""
+    rib = []
+    for t, ca, sb, L_ in F9: p_, ax, tr, bn = arm(seg, t); rib.append((p_, unit(ax * ca + tr * sb), L_, ax))
+    cols = []
+    for i, (p_, d, L_, ax) in enumerate(rib):
+        if not i: cols.append((p_ - ax * .030, unit(d - ax * .10), L_ * .72, 1.))
+        cols.append((p_, d, L_, 0.))
+        q = rib[min(i + 1, len(rib) - 1)]; cols.append(((p_ + q[0]) / 2 + (ax * .030 if i == len(rib) - 1 else 0), unit(d + q[1] + (ax * .20 if i == len(rib) - 1 else 0)), (L_ + q[2]) / 2 * (.80 if i < len(rib) - 1 else .70), 1.))
+    ax = rib[0][3]; n = unit(np.cross(rib[len(rib) // 2][1], ax)); n = n if n @ face > 0 else -n
+    rows = np.array([0, .30, .65, 1.]); G = np.array([[p_ + d * L_ * s_ + n * (off + .06 * L_ * s_ ** 2 + (.007 if x == 0 else 0) * (1 - s_)) for s_ in rows] for p_, d, L_, x in cols]); m, k = G.shape[:2]; I = np.arange(m * k).reshape(m, k); o = I[:-1, :-1].ravel(); f = np.vstack([np.c_[o, o + k, o + 1], np.c_[o + 1, o + k, o + k + 1]])
+    v = np.vstack([G.reshape(-1, 3), (G - n * .005).reshape(-1, 3)]); g_ = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]).sum(0); f = f if g_ @ n > 0 else f[:, ::-1]
+    x = np.array([c_[3] for c_ in cols]); sv = np.tile(rows * .99, m); K.parts.append(((v, np.vstack([f, f[:, ::-1] + m * k]), np.c_[np.r_[sv, sv] + 2 * K.T(pal), np.r_[np.repeat(x * .96, k), np.repeat(x * .60, k)]]), 8, bn, True))
+fan(2, [(t * .92, lerp(.80, .98, t), lerp(.60, .14, t), .50 + .27 * np.sin(np.pi * (.15 + .62 * t))) for t in np.linspace(0, 1, 9)], .004, 'page')
+fan(1, [(t, lerp(-.80, -.45, t) + .7 * t ** 3, lerp(.66, .80, t), .47 + .05 * t) for t in (np.arange(8) + .4) / 8], -.006, 'page')
+fan(0, [(.25 + .23 * i, lerp(.40, -.20, i / 3), .80, .30) for i in range(4)], -.016, 'pageb')
+for seg, n9 in ((0, 3), (1, 5), (2, 5)):      # one short row of small feathers over the roots
+    for i in range(n9): t = (i + .4) / n9; plume(seg, min(t, .98), (.55, -.45, .90)[seg], (.82, .88, .42)[seg], .125 * (1 - .2 * t * (seg == 2)), .046, 'cov', .022, -.02)
 # ================= crest: the same fire as the tail, grown out of the crown
 F.stuff('flame', ['#ffd858', '#ff9c10', '#f25806', '#c82404', '#860c08', '#46060e'], glow=(.34, .16), dense=1., streak=.45, rag=.75, root=.05)
 def tongue_(p, d, up, L_, w, bone, tip=None, curl=.12, mirror=False):

@@ -28,7 +28,7 @@ def ember_eye(x, y, shape, **k):      # dark as a banked fire; behind the pupil 
     gl = smooth(.105, .075, np.hypot(x + .20, (y - .22) * 1.1)); c = mix(c, np.ones(3), gl * .9); inn = smooth(.012, -.012, d + .05); c = mix(np.broadcast_to(hexc('#2a0e14'), c.shape), c, inn); e_ = e_ * inn[..., None]; rm = smooth(.032, .008, np.abs(d + .026)); c = mix(c, hexc('#ffb23c'), rm); e_ = e_ * (1 - rm)[..., None] + (hexc('#ff9420') * .85) * rm[..., None]; return np.dstack([c, smooth(.012, -.012, d - .02)]), e_
 hero_.eye_paint = ember_eye; K.freeze(); F = FireA(K); RG = np.random.default_rng(21); HEART = BC + FW * .16 - UP * .226
 def glowed(f, k=.09):
-    def g(p, t, x, P, N): c, h_, r_, e_ = f(p, t, x, P, N); return c, h_, r_, e_ + c * k
+    def g(p, t, x, P, N): c, h_, r_, e_ = f(p, t, x, P, N); return c, h_, r_, e_ + c * (k + .24 * smooth(.19, .08, np.abs(P[:, 1] - 2.17)) * (np.abs(P[:, 2]) < .6))[:, None]
     return g
 # ================= the ages: every flame feather takes its colour from its place in the life of the bird
 AGES = [['#c8701c', '#f8a82c', '#ffc64a', '#ff8a34', '#e0506a', '#b8a0a8'], ['#ffe48a', '#ff9a2a', '#f8503a', '#dc2a78', '#a0608e', '#aa9cac'], ['#ff9a2a', '#f0403a', '#dc2a78', '#9a4a8a', '#9688a0', '#b4aab8'], ['#f0403a', '#d42a78', '#8e4a88', '#8a7a98', '#a89eb0', '#c4bcc8'], ['#d42a78', '#86548a', '#8c84a0', '#aca4b6', '#c6bec8', '#d8d2d8']]
@@ -189,7 +189,7 @@ for k in range(7):
 for i, a in enumerate(np.radians([0, 28, 56])): plume(TA + V(np.sin(a) * .03, 0, 0), unit(-FW + V(np.sin(a) * .7, 0, 0)), UP, .62 - .12 * i, .062, 'age4', 'hips', 'leaf', bend=-.05, fold=.14, mirror=a > .01, m=9)
 # ================= paint
 def ages(A, N, q, P): t = ((BC + FW * .3 - P) @ FW) / .8; c = ramp(['#c87a24', '#c06a20', '#b8481c', '#a82a50', '#8a7090'], np.clip(t, 0, 1)); return np.ones(len(P)), c, .05
-def underfur(A, N, q, P): d = cKDTree(NL).query(P)[0]; return smooth(.34, .27, d) * smooth(.14, .06, K.hp(P)[:, 2]) * smooth(-.04, -.14, K.hp(P)[:, 1]), '#eda63e', .30      # under the fur of the neck the skin has the colour of the fur and a little light of its own: the game darkens what lies under feathers to black
+def underfur(A, N, q, P): d = cKDTree(NL).query(P)[0]; return smooth(.34, .27, d) * smooth(.14, .06, K.hp(P)[:, 2]) * smooth(-.04, -.14, K.hp(P)[:, 1]), '#eda63e', .45      # under the fur of the neck the skin has the colour of the fur and a little light of its own: the game darkens what lies under feathers to black
 def heartlight(A, N, q, P): d = np.linalg.norm(P - HEART, axis=1); return smooth(.17, .05, d), '#ffdc90', .6
 K.hard2([h(.019, .050, .222), h(.023, .049, .245), h(.022, .045, .264)], np.array([.006, .008, .003]) * H, 'nost', 'head', True, n=6, seg=8)
 K.coat('#c8741e', '#e89a34', '#ffc860', tex='feather', size=.024, relief=.9, rough=.85, tone=.20, gap=.42, mouthc='#6a1c3a', marks=[ages, underfur, heartlight, velvet])

@@ -86,7 +86,7 @@ for j, (y0, n_, L0, w_, pal) in enumerate(((-.030, 6, .50, .050, 'sec'), (.020, 
     for i in range(n_):
         t = i / (n_ - 1); o, nn = K.hit(V(.02, .97 + .15 * (1 - t) + y0, .24 - .30 * t), V(1, .22, 0), .6); d = unit(WD + V(0, -.42 * (1 - t), 0)); q = o + nn * (.020 + .010 * j); K.leaf(q, d, nn, L0 * (.80 + .30 * t), w_, pal, 'chest', 'feather')
         if j == 0: K.shard(q + d * L0 * (.80 + .30 * t) * .86, d, .115, .032, sand, 'chest', True, sides=5, seed=10 + i, flat=.35)      # stone tips
-def slatep(P, N, x): w = noise3(P * V(1, 3.5, 1), 9., 3) - .5; g = noise3(P, 50., 2) - .5; c = ramp(['#3a4256', '#66728a', '#98a4ba', '#d0d6e2'], np.clip(.46 + .35 * N[:, 1] + 1.5 * w + .6 * g, 0, 1)); return c, .004 * w + .002 * g, np.full(len(P), .66), c * .08
+def slatep(P, N, x): w = noise3(P * V(1, 3.5, 1), 9., 3) - .5; g = noise3(P, 50., 2) - .5; c = ramp(['#2a3246', '#4c586e', '#7c889e', '#bcc4d4'], np.clip(.46 + .35 * N[:, 1] + 1.5 * w + .6 * g, 0, 1)); return c, .004 * w + .002 * g, np.full(len(P), .66), c * .08
 def goldp(P, N, x): g = noise3(P, 60., 2) - .5; c = ramp(['#a86a14', '#e8ac34', '#ffe08a'], np.clip(.55 + .5 * N[:, 1] + g, 0, 1)); return c, 0 * g, np.full(len(P), .3), c * .22
 def slate(q, d, n, L_, w, bone, mirror=True):      # one flat leaf of slate with a thin gold edge: 22 triangles
     d = unit(V(*d)); n = unit(V(*n) - d * np.dot(V(*n), d)); sd = np.cross(d, n)
@@ -121,7 +121,7 @@ skin0_ = K._skin
 def feet(P, N):
     c, hm, r, e = skin0_(P, N); m = smooth(.44, .34, P[:, 1])
     if not np.any(m > 0): return c, hm, r, e
-    l, i_, e_ = cracks(P, .052, 5, .30, .10); g = noise3(P, 60., 2) - .5; earth = ramp(['#2a1610', '#4e2c1c', '#7a4c2e', '#a87a4e'], np.clip(.55 + .8 * (i_ - .5) + .7 * g + .2 * N[:, 1], 0, 1)); c = mix(c, earth, m); dk = smooth(.24, .10, e_) * m; c = c * (1 - .40 * dk)[:, None]; k = l * m; c = mix(c, X('#ffa418'), k)
+    l, i_, e_ = cracks(P, .062, 5, .30, .062); g = noise3(P, 60., 2) - .5; earth = ramp(['#2a1610', '#4e2c1c', '#7a4c2e', '#a87a4e'], np.clip(.55 + .8 * (i_ - .5) + .7 * g + .2 * N[:, 1], 0, 1)); c = mix(c, earth, m); dk = smooth(.16, .07, e_) * m; c = c * (1 - .40 * dk)[:, None]; k = l * m; c = mix(c, X('#ffa418'), k)
     e = e * (1 - m)[:, None] + X('#ff8a06') * (k * 1.3)[:, None]; hm = hm * (1 - m) + m * (.007 * smooth(.0, .35, e_) - .006 * l + .003 * g); return c, hm, lerp(r, .8, m), e
 K._skin = feet
 # ================================================================ the call: three thin hoops of stone leave the drum, each wider than the last

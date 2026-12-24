@@ -24,9 +24,10 @@ d_, dr_ = fin('body2', [(0, Y + .30, .20), (0, Y + .68, .04), (0, Y + .98, -.24)
 tu_, tur_ = fin('body5', [(0, Y + .12, -1.62), (0, Y + .42, -1.96), (0, Y + .76, -2.20), (0, Y + 1.00, -2.48)], [.13, .11, .070, .012], (1, 0, 0))
 fin('body5', [(0, Y + .12, -1.64), (0, Y - .12, -1.86), (0, Y - .36, -1.98)], [.11, .07, .010], (1, 0, 0)); fin('body4', [(0, Y + .16, -.98), (0, Y + .34, -1.14), (0, Y + .38, -1.30)], [.09, .05, .008], (1, 0, 0))
 pc_, pr_ = fin('pfR', [(.22, Y - .20, .46), (.56, Y - .38, .28), (.86, Y - .50, -.02), (1.06, Y - .52, -.34)], [.19, .15, .085, .012], (-.25, 1, 0))
+b.cap('head', V(.70, Y + .13, 1.05), V(.99, Y + .14, .99), .030, .045, .03); b.cap('head', V(-.70, Y + .13, 1.05), V(-.99, Y + .14, .99), .030, .045, .03)
 K.freeze()
-EG = unit(V(.66, .16, .74)); ER = .074
-EC, _ = kind_eye(K, F, V(.91, Y + .045, .96), EG, ER, ('#5a2c04', '#ffa81e', '#ffefaa'), lid=('#0c1c48', '#1c3c80', '#3466ac'), hi=26, lo=34, tilt=9, sink=.86, pupil=.50, look=(.45, .08, .90), iris_=.95, glow=.45)
+EG = unit(V(.50, .20, .84)); ER = .092
+EC, _ = kind_eye(K, F, V(.90, Y + .05, .98), EG, ER, ('#5a2c04', '#ffa81e', '#ffefaa'), lid=('#0c1c48', '#1c3c80', '#3466ac'), hi=28, lo=40, tilt=9, sink=.60, pupil=.50, look=(.38, .10, .92), iris_=.95, glow=.45)
 # ---- iron sand: long soft blades that lie back along him like a mane, black at the root, violet at the point
 F.fn('sand', lambda p, t, x, P, N: (lambda c: (c, .0008 * np.cos(x * 9), 0 * t + .55, hexc('#8f7bff')[None] * (smooth(.55, 1., t) * .55)[:, None]))(ramp(['#08071a', '#0f0d2c', '#1d174c', '#463590', '#b9a8ff'], np.clip(t * 1.05 + .08 * (1 - np.abs(x)), 0, 1))))
 def card(p, d, n, L, w, bone, bend=0.):
@@ -35,11 +36,11 @@ def card(p, d, n, L, w, bone, bend=0.):
     if np.cross(v[m[1]] - v[m[0]], v[m[2]] - v[m[0]]) @ n < 0: f = f[:, ::-1]
     for k_, f_ in enumerate((f, f[:, ::-1])): F.mesh(v + n * (.0015 if k_ == 0 else 0), f_, 'sand', np.r_[np.repeat(t, 3), 1.], np.r_[x, x, x, 0.], bone, False)
 bz = lambda z: 'body0' if z > .62 else 'body1' if z > .18 else 'body2' if z > -.28 else 'body3' if z > -.85 else 'body4' if z > -1.35 else 'body5'
-for k, off in enumerate((0., -1., 1.)):      # the mane along the ridge
-    zs = np.linspace(.86 - .08 * abs(off), -1.45 + .3 * abs(off), 46 if k == 0 else 34)
+for k, off in enumerate((0., -.7, .7, -1.5, 1.5)):      # the mane along the ridge
+    zs = np.linspace(.86 - .08 * abs(off), -1.45 + .3 * abs(off), 46 if k == 0 else 30)
     for i, z in enumerate(zs):
         t = i / (len(zs) - 1); p, n = K.hit(V(0, Y + .05, z), unit(V(off * .30, 1, 0)), 1.2); L = np.interp(t, [0, .12, .32, .62, 1], [.26, .56, .74, .56, .34]) * (1 - .30 * abs(off)) * g.uniform(.82, 1.15)
-        card(p - n * .012, V(off * .16 + g.normal(0, .03), .50 - .20 * abs(off) + g.normal(0, .04) + .14 * np.sin(i * .45), -1), V(1, off * -.3, 0), L, .034 * (1 - .2 * abs(off)), bz(z), .08 * np.sin(i * .45))
+        card(p - n * .012, V(off * .16 + g.normal(0, .03), .50 - .20 * abs(off) + g.normal(0, .04) + .14 * np.sin(i * .45), -1), V(1, off * -.3, 0), L * g.uniform(.85, 1.15), .022, bz(z), .08 * np.sin(i * .45))
 for sg in (1, -1):      # field lines of filings standing along the back, bowing down and in again
     for a0, a1, z0, z1 in ((24, 58, .84, -.95), (20, 88, .90, -.70)):
         n_ = 36
@@ -50,7 +51,9 @@ def fringe(C, R, back, n_, L0, bone, up, mirror=False):      # the trailing edge
     at = lambda Q, u: np.array([np.interp(u, np.arange(12), Q[:, q]) for q in range(3)])
     for i in range(n_):
         t = .12 + .86 * i / (n_ - 1); p = at(C, t * 11); r = np.interp(t * 11, np.arange(12), R); T = unit(at(C, min(11, t * 11 + 1)) - at(C, max(0, t * 11 - 1))); bk = unit(V(*back) - T * (V(*back) @ T))
-        for sg in (1, -1)[:2 if mirror else 1]: card((p + bk * r * .55) * V(sg, 1, 1), unit(bk * 1. + T * .35) * V(sg, 1, 1), V(*up) * V(sg, 1, 1), L0 * (.55 + .6 * np.sin(np.pi * t)) * g.uniform(.8, 1.2), .026, (bone[:-1] + ('R' if sg > 0 else 'L')) if mirror else bone, .04)
+        for j in range(2):
+            d = unit(bk * g.uniform(.55, .9) + T * g.uniform(.6, 1.0)); p_ = p + bk * r * g.uniform(.25, .7) + T * g.uniform(-.03, .03); L = L0 * (.45 + .7 * np.sin(np.pi * t * .9)) * g.uniform(.65, 1.25)
+            for sg in (1, -1)[:2 if mirror else 1]: card(p_ * V(sg, 1, 1), d * V(sg, 1, 1), V(*up) * V(sg, 1, 1), L, .017, (bone[:-1] + ('R' if sg > 0 else 'L')) if mirror else bone, .05)
 fringe(d_, dr_, (0, -.15, -1), 16, .36, 'body2', (1, 0, 0)); fringe(tu_, tur_, (0, -.25, -1), 14, .34, 'body5', (1, 0, 0)); fringe(pc_, pr_, (0, 0, -1), 12, .24, 'pfR', (0, 1, 0), True)
 # ---- the field between the two ends: a few thin arcs of light, nothing more
 def arcp(u, v):
@@ -71,11 +74,12 @@ def field(A, N, q, P):
     z, y = P[:, 2], P[:, 1] - Y; flank = smooth(.10, .17, A[:, 0]) * (A[:, 0] < .40) * smooth(.62, .40, z) * smooth(-1.45, -1.0, z); d = np.min([np.abs(y - (y0 + a * np.sin(np.clip((z - .5) * -1.9, 0, np.pi)))) for y0, a in ((-.02, .085), (-.06, -.030))], 0)
     return smooth(.018, .006, d) * flank, ramp(['#8f7bff', '#e4e0ff'], np.clip(1 - d / .012, 0, 1)), .85
 def ends(A, N, q, P):      # the two poles: colour that fades softly into the blue, no edge anywhere
-    w = noise3(P, 7., 3) - .5; x = A[:, 0] + .10 * w; on = smooth(.22, .92, x) * smooth(.50, .80, P[:, 2]); return on, np.where(P[:, :1] > 0, ramp(['#4a86d8', '#9cccff', '#eef8ff', '#ffffff'], smooth(.30, .98, x)), ramp(['#53267a', '#b02a5a', '#f0403a', '#ff8a58'], smooth(.30, .98, x))), .50 * smooth(.45, .95, x)
+    w = noise3(P, 7., 3) - .5; x = A[:, 0] + .10 * w; on = smooth(.22, .92, x) * smooth(.50, .80, P[:, 2]); return on, np.where(P[:, :1] > 0, ramp(['#3f7cd0', '#6fb0f4', '#b4dcff', '#e4f4ff'], smooth(.30, .98, x)), ramp(['#53267a', '#b02a5a', '#f0403a', '#ff8a58'], smooth(.30, .98, x))), .45 * smooth(.45, .95, x)
+def crown(A, N, q, P): return smooth(.35, .80, N[:, 1] + .2 * (noise3(P, 6., 3) - .5)) * smooth(.75, .95, P[:, 2]) * smooth(.75, .30, A[:, 0]), hexc('#122b66'), 0.
 def line(A, N, q, P):      # the closed mouth under the bow
     y = P[:, 1] - Y; return smooth(.014, .005, np.abs(y - (-.105 + .04 * (A[:, 0] / .17) ** 2))) * (A[:, 0] < .17) * (P[:, 2] > .86), hexc('#2a1430'), 0.
-K.coat('#1d4488', '#2b68ac', '#dce8f8', 'hide', .028, .7, marks=[deep, spots, belly, gills, field, line, ends], tone=.14, gap=.25, mouthc='#2a1424')
-K.pose = {'body1': [.22, .06, -.12], 'head': [.14, .03, -.06], 'jaw': [.03, 0, 0], 'body2': [0, -.08, 0], 'body3': [.0, -.16, 0], 'body4': [.02, -.20, 0], 'body5': [.02, -.18, 0], 'pfR': [0, 0, .10], 'pfL': [0, 0, -.04]}
+K.coat('#1d4488', '#2b68ac', '#dce8f8', 'hide', .028, .7, marks=[deep, spots, belly, gills, field, crown, line, ends], tone=.14, gap=.25, mouthc='#2a1424')
+K.pose = {'body1': [.20, .04, -.30], 'head': [.14, .06, -.10], 'jaw': [.03, 0, 0], 'body2': [0, -.08, 0], 'body3': [.0, -.16, 0], 'body4': [.02, -.20, 0], 'body5': [.02, -.18, 0], 'pfR': [0, 0, .10], 'pfL': [0, 0, -.04]}
 wonder(K, trace='sparks', power=(0, Y + .1, 1.25), reach=.6)
 from solid import solid; solid(K)
 print('tris parts', sum(len(q_[0][1]) * (2 if q_[3] else 1) for q_ in K.parts))

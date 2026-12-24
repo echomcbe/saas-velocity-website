@@ -38,7 +38,7 @@ def wing(K, F, A, E, W, T, nrm, bk, ot, Lp, Ls, w, pals, np_=9, ns=8, arm=.05, t
     for r in range(cov):
         for i in range(m):
             t = (i + .5 * (r % 2)) / (m - .5) * 1.42; p, bn = at(t); d = unit(bk + ot * (.12 * t if t < 1 else .12 + 1.5 * (t - 1) / .42)); l = Ls * (.66 - .17 * r) * (1 - .22 * t)
-            for sg in (1, -1): K.leaf(p - bk * arm * (.25 + .35 * r) + n * sg * (.012 + .011 * r), d, n * sg, l, w * (1.05 - .13 * r), pals[2], bn, 'feather', -.03, 0, -.08, thick=.003, m=8, grow=False)
+            for sg in (1, -1): K.leaf(p - bk * arm * (.25 + .35 * r) + n * sg * (.012 + .011 * r), d, n * sg, l, w * (1.05 - .13 * r), pals[2], bn, 'feather', .012, .04 * (-1) ** i, .10, thick=.0022, m=6, grow=False)
 def feather(cs, edge=None, shaft=None, glow=0., g0=.6):   # colour along a feather, a paler hem, a fine shaft
     def f(p, t, x, P, N):
         a = np.clip(x, 0, 1); c = ramp(list(cs), t); br = .5 + .5 * np.cos((t * 34 - a * 6) * 2 * np.pi); c = c * (.93 + .07 * br)[:, None]; e = np.zeros((len(t), 3))
@@ -84,14 +84,14 @@ def tip(K, F, name, p, d, n, L, w, bone, a=.62, b=1.25, bend=.03, side=0., mirro
 n_ = len
 def lay(K, F, P, N, flow, size, pal, bone, seed=1, lift=.035, wide=.44, mirror=True, lean=False):
     if not n_(P): return 0
-    g = np.random.default_rng(seed); n = len(P); D = np.array([flow(p) for p in P]); D = unit3(D - N * (D * N).sum(1)[:, None] + g.normal(0, .10, (n, 3))); D = unit3(D - N * (D * N).sum(1)[:, None]); Q = np.cross(D, N); L = np.array([size(p) for p in P]) * g.uniform(.85, 1.15, n); t, W = (np.array([0, .52, 1.]), np.array([.80, 1., .10])) if lean else (np.array([0, .40, .76, 1.]), np.array([.72, 1., .70, .07])); m_ = len(t); E_ = 1 + g.uniform(-.16, .16, (n, m_, 3)); S_ = g.uniform(-.10, .10, n); x = np.array([-1., 0, 1]); sh = g.integers(0, 8, n)
+    g = np.random.default_rng(seed); n = len(P); D = np.array([flow(p) for p in P]); D = unit3(D - N * (D * N).sum(1)[:, None] + g.normal(0, .10, (n, 3))); D = unit3(D - N * (D * N).sum(1)[:, None]); Q = np.cross(D, N); L = np.array([size(p) for p in P]) * g.uniform(.85, 1.15, n); t, W = (np.array([0, .60, 1.]), np.array([.85, 1., .22])) if lean else (np.array([0, .42, .80, 1.]), np.array([.74, 1., .84, .16])); m_ = len(t); E_ = 1 + g.uniform(-.07, .07, (n, m_, 3)); S_ = g.uniform(-.10, .10, n); x = np.array([-1., 0, 1]); sh = g.integers(0, 8, n)
     v = P[:, None, None] + D[:, None, None] * (t[None, :, None] * L[:, None, None])[..., None] + Q[:, None, None] * (W[None, :, None] * x[None, None] * E_ * (L * wide)[:, None, None] + (S_ * L)[:, None, None] * t[None, :, None] ** 2)[..., None] + N[:, None, None] * ((lift * t[None, :, None] + .035 - .10 * np.abs(x)[None, None] * W[None, :, None]) * L[:, None, None])[..., None]
     f = gridf(m_, 3); e = v[0].reshape(-1, 3)[f[1]]; f = f if np.cross(e[1] - e[0], e[2] - e[0]) @ N[0] > 0 else f[:, ::-1]; bn = np.array([bone(p) for p in P])
     for b_ in np.unique(bn): i = np.nonzero(bn == b_)[0]; m = len(i); F.mesh(v[i].reshape(-1, 3), (f[None] + np.arange(m)[:, None, None] * 3 * m_).reshape(-1, 3), pal, np.tile(np.repeat(t, 3), m), (sh[i][:, None, None] + .999 * np.abs(x)[None, None] * np.ones((1, m_, 1))).reshape(-1), str(b_), mirror)
     return n
 def living(base, hem=.16, root=.24, glow=None):   # colour of a lay() coat: base(P) -> colour, each feather a little different, darker at the root, soft pale hem, fine barbs
     def f(p, t, x, P, N):
-        sh, a = np.floor(x + 1e-4), np.clip(x - np.floor(x + 1e-4), 0, 1); c = base(P) * (.93 + .14 * ((sh * 3) % 8) / 7)[:, None]; c = c * (1 - root * smooth(.55, .0, t))[:, None]; h_ = np.maximum(smooth(.60, 1., a) * .7, smooth(.72, 1., t)); c = np.clip(c + hem * h_[:, None] * (1.1 - c), 0, 1); br = .5 + .5 * np.cos((t * 9 - a * 2.4) * 2 * np.pi); c = c * (.965 + .035 * br)[:, None]; sf = smooth(.13, .04, a) * smooth(.98, .7, t) * smooth(.1, .4, t); c = np.clip(c + .14 * sf[:, None] * (1.15 - c), 0, 1); return c, .0004 * br, 0 * t + .68, glow(P, t, a) if glow else np.zeros((len(t), 3))
+        sh, a = np.floor(x + 1e-4), np.clip(x - np.floor(x + 1e-4), 0, 1); c = base(P) * (.93 + .14 * ((sh * 3) % 8) / 7)[:, None]; c = c * (1 - root * smooth(.55, .0, t))[:, None]; h_ = np.maximum(smooth(.80, 1., a) * .5, smooth(.90, 1., t)) * smooth(.3, .8, t); c = np.clip(c + hem * h_[:, None] * (1.1 - c), 0, 1); br = .5 + .5 * np.cos((t * 9 - a * 2.4) * 2 * np.pi); c = c * (.965 + .035 * br)[:, None]; sf = smooth(.13, .04, a) * smooth(.98, .7, t) * smooth(.1, .4, t); c = np.clip(c + .14 * sf[:, None] * (1.15 - c), 0, 1); return c, .0004 * br, 0 * t + .68, glow(P, t, a) if glow else np.zeros((len(t), 3))
     return f
 def talons(K, F, knee, hock, ank, toe, r=.016, skin=('#e8942a', '#ffb23a', '#ffdf98'), claw=('#2a2650', '#4a4a86', '#9fb0e8'), par='hips', grip=1.):
     """A bird of prey's foot: bare shank with plates, three long toes forward, one back, knuckles, curved claws that hold on."""
@@ -108,3 +108,12 @@ def storm_eye(F, look, size=1.02, pupil=.5, seed=3, col='#5f9cff'):   # call bef
             c, a, b_, e = f(p, t, X, P, N); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; d = unit3(A - box['c']); r_ = np.arccos(np.clip(d @ z, -1, 1)) / size; th = np.arctan2(d @ y, d @ x); u, v = r_ * np.cos(th), r_ * np.sin(th); on = smooth(pupil, pupil * .8, r_) * (np.max(c, 1) < .5); core, ds, w = L(np.c_[u, v]); fog = smooth(.0, -.45, v) * .30 + np.exp(-(ds / .10) ** 1.2) * .5; k = np.clip(on * np.maximum(core * .9, fog), 0, 1); q = mix(np.tile(hexc(col), (len(t), 1)), hexc('#ffffff'), core); return mix(c, q, k), a, b_, e + q * (k * .6)[:, None]
         return fn0(name, h_)
     F.fn = fn; return box
+def drops(K, F, at, r=.016, parent='root'):   # rain that hangs in the air round him: few solid drops, each on a veil bone of its own, so that they drift
+    F.fn('drop', lambda p, t, x, P, N: (lambda up, rim: (mix(ramp(['#e6f2ff', '#8fbaff', '#3f6ce0'], np.clip(.55 - .5 * up, 0, 1)), hexc('#ffffff'), smooth(.80, .95, N @ unit(V(.45, .75, .48)))), 0 * t, 0 * t + .10, hexc('#6fa4ff')[None] * (.18 + .55 * smooth(-.2, -.9, up))[:, None]))(N[:, 1], 0)); u = np.array([0, .12, .32, .55, .78, 1.]); w = np.array([.02, .62, 1., .80, .36, .02])
+    for i, (x, y, z, k) in enumerate(at): n = f'veil{i + 1}'; K.b.bone(n, parent, V(x, y, z)); q = r * k; F.tube(V(x, y - q, z) + V(0, 1, 0) * (u * q * 3.0)[:, None], np.maximum(w * q, 1e-4), 'drop', n, seg=9, raw=True, cap=False)
+def cloud_paint(seed, tree, w=1., h=1., tone=('#1c1f74', '#3440a8', '#5f74dc', '#a9bcff'), a0=.8):   # a torn piece of thundercloud with light in it, for under a wing
+    L = light_of(tree, .002)
+    def f(u, v):
+        x, y = u * w, v * h; o = 0 * x + seed; wx = noise3(np.stack([x * 6, y * 6, o], 1), 1., 3) - .5; n = noise3(np.stack([x * 7 + wx * 2.4, y * 8 - wx * 2, o + 3], 1), 1., 5); n2 = noise3(np.stack([x * 7 + wx * 2.4 + .1, y * 8 - wx * 2 - .2, o + 3], 1), 1., 5); lit = np.clip(.5 + (n - n2) * 5, 0, 1); core, d, _ = L(np.c_[x, y]); gl = np.exp(-d / .05); near = np.exp(-(d / .010) ** 1.2); c = ramp(list(tone), np.clip(.15 + .5 * n + .5 * (lit - .5), 0, 1)); c = mix(c, hexc('#b4d2ff'), np.clip(gl * (.25 + .6 * lit), 0, 1)); c = mix(c, hexc('#ffffff'), np.maximum(core, near * .6)); ed_ = np.minimum(np.minimum(u, 1 - u) * 5, np.minimum(v * 9, (1 - v) * 3)); a = smooth(.10, .55, ed_ + (n - .5) * 1.6) * smooth(0, .12, ed_)
+        return c, c * (.20 + .5 * gl)[:, None] + np.maximum(core, near * .5)[:, None] * .6, np.clip(a * a0 + core * smooth(0, .2, ed_), 0, 1)
+    return f
